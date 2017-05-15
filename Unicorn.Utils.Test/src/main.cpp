@@ -1,0 +1,162 @@
+#include <iostream>
+#include <memory>
+#include <string>
+
+#include "poly.hpp"
+#include "cloneable.hpp"
+#include "Macros/CloneableMacros.hpp"
+
+using namespace std;
+using namespace Unicorn::Utils;
+
+class Base :
+	public cloneable<Base>
+{
+	public:
+		virtual string to_string() const = 0;
+};
+
+class A :
+	public Base
+{
+	public:
+		const int Value;
+
+		A() : A(0) {}
+		A(int value) : Value(value) {}
+
+		virtual string to_string() const override { return "A " + std::to_string(Value); }
+
+		DECLARE_AND_DEFINE_CLONE_OVERRIDES(Base, A);
+};
+
+class B :
+	public Base
+{
+	public:
+		virtual string to_string() const override { return "B"; }
+
+		DECLARE_AND_DEFINE_CLONE_OVERRIDES(Base, B);
+};
+
+namespace std
+{
+	template<>
+	struct hash<Base>
+	{
+		std::size_t operator()(const Base &obj) const
+		{
+			return std::hash<string>()(obj.to_string());
+		}
+	};
+}
+
+bool TestClone()
+{
+	cout << "### Testing Clone ###" << endl;
+
+	cout << "- Clone -" << endl;
+	{
+		A a = A(1);
+		Base *ar = a.clone();
+		cout << "TODO: Assert " << &a << " != " << ar << endl;
+		cout << "TODO: Assert " << a.to_string() << " == " << ar->to_string() << endl;
+		delete ar;
+	}
+
+	cout << "- Move Clone -" << endl;
+	{
+		A a = A(2);
+		Base *ar = a.move_clone();
+		cout << "TODO: Assert " << &a << " != " << ar << endl;
+		cout << "TODO: Assert A 2 == " << ar->to_string() << endl;
+		delete ar;
+	}
+
+	cout << "- Clone Shared -" << endl;
+	{
+		A a = A(3);
+		shared_ptr<Base> as = a.clone_shared();
+		cout << "TODO: Assert " << &a << " != " << as.get() << endl;
+		cout << "TODO: Assert " << a.to_string() << " == " << as->to_string() << endl;
+	}
+
+	cout << "- Move Clone Shared -" << endl;
+	{
+		A a = A(4);
+		shared_ptr<Base> as = a.move_clone_shared();
+		cout << "TODO: Assert " << &a << " != " << as.get() << endl;
+		cout << "TODO: Assert A 4 == " << as->to_string() << endl;
+	}
+
+	cout << "- Clone Unique -" << endl;
+	{
+		A a = A(5);
+		unique_ptr<Base> au = a.clone_unique();
+		cout << "TODO: Assert " << &a << " != " << au.get() << endl;
+		cout << "TODO: Assert " << a.to_string() << " == " << au->to_string() << endl;
+	}
+
+	cout << "- Move Clone Unique -" << endl;
+	{
+		A a = A(6);
+		unique_ptr<Base> au = a.move_clone_unique();
+		cout << "TODO: Assert " << &a << " != " << au.get() << endl;
+		cout << "TODO: Assert A 6 == " << au->to_string() << endl;
+	}
+
+	// TODO: Return result.
+	cout << endl;
+	return true;
+}
+
+bool TestPoly()
+{
+	cout << "### Testing Poly ###" << endl;
+
+	cout << "- Copy and Move Value Construct -" << endl;
+	poly<A> cm0 = A(1001);
+	poly<Base> cm1 = (const A &)cm0;
+	cout << "TODO: Assert A 1001 == " << ((Base &)(cm0)).to_string() << endl;
+	cout << "TODO: Assert A 1001 == " << ((Base &)(cm1)).to_string() << endl;
+
+	cout << "- Construct from Unique Ptr -" << endl;
+	poly<Base> itemA(make_unique<A>());
+
+	cout << "- Move Construct -" << endl;
+	poly<Base> itemB(poly<B>(make_unique<B>()));
+
+	cout << "- Readonly Access -" << endl;
+	cout << "TODO: Assert A == " << ((const Base &)((const poly<Base> &)(itemA))).to_string() << endl;
+	cout << "TODO: Assert B == " << ((const Base &)((const poly<Base> &)(itemB))).to_string() << endl;
+
+	cout << "- Regular Access -" << endl;
+	cout << "TODO: Assert A == " << ((Base &)(itemA)).to_string() << endl;
+	cout << "TODO: Assert B == " << ((Base &)(itemB)).to_string() << endl;
+
+	cout << "- Swaps -" << endl;
+	//void swap(poly<T> &other)
+	swap(itemA, itemB);
+	itemA.swap(itemB);
+	swap(itemA, itemB);
+	cout << "TODO: Assert B == " << ((Base &)(itemA)).to_string() << endl;
+	cout << "TODO: Assert A == " << ((Base &)(itemB)).to_string() << endl;
+	swap(itemA, itemB);
+
+	cout << "- Hashes -" << endl;
+	cout << "TODO: Assert " << std::hash<Base>()(A()) << " == " << std::hash<poly<Base>>()(itemA) << endl;
+	cout << "TODO: Assert " << std::hash<Base>()(B()) << " == " << std::hash<poly<Base>>()(itemB) << endl;
+
+	// TODO: Use proper unit test stuff.
+	cout << endl;
+	return true;
+}
+
+int main()
+{
+	TestClone();
+	TestPoly();
+
+	return 0;
+}
+

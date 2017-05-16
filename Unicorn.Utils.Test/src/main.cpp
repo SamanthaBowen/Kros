@@ -2,9 +2,9 @@
 #include <memory>
 #include <string>
 
-#include "poly.hpp"
-#include "cloneable.hpp"
-#include "Macros/CloneableMacros.hpp"
+#include "Utils/cloneable.hpp"
+#include "Utils/poly.hpp"
+#include "Utils/Macros/CloneableMacros.hpp"
 
 using namespace std;
 using namespace Unicorn::Utils;
@@ -133,6 +133,13 @@ bool TestPoly()
 	cout << "- Regular Access -" << endl;
 	cout << "TODO: Assert A == " << ((Base &)(itemA)).to_string() << endl;
 	cout << "TODO: Assert B == " << ((Base &)(itemB)).to_string() << endl;
+
+	// TODO: Test
+	//cout << "- Compare -" << endl;
+	//cout << "TODO: Assert " << (poly<A>(A(42)) == poly<A>(A(42))) << endl;
+	//cout << "TODO: Assert " << (poly<Base>(A(42)) == poly<Base>(A(42))) << endl;
+	//cout << "TODO: Assert " << (poly<A>(A(42)) != poly<A>(A(47))) << endl;
+	//cout << "TODO: Assert " << (poly<Base>(A(42)) == poly<Base>(B())) << endl;
 
 	cout << "- Swaps -" << endl;
 	//void swap(poly<T> &other)

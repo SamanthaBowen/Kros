@@ -48,6 +48,36 @@ namespace Utils
 				return *mValue;
 			}
 
+			template <typename U>
+			bool operator==(const poly<U> &other)
+			{
+				return *mValue == *(other.mValue);
+			}
+
+			template <typename U>
+			bool operator<(const poly<U> &other)
+			{
+				return *mValue < *(other.mValue);
+			}
+
+			template <typename U>
+			bool operator>(const poly<U> &other)
+			{
+				return *mValue > *(other.mValue);
+			}
+
+			template <typename U>
+			bool operator<=(const poly<U> &other)
+			{
+				return *mValue <= *(other.mValue);
+			}
+
+			template <typename U>
+			bool operator>=(const poly<U> &other)
+			{
+				return *mValue >= *(other.mValue);
+			}
+
 			poly &operator =(const T &value)
 			{
 				mValue = (T*)value.clone();

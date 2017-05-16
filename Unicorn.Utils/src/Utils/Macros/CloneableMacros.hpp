@@ -1,11 +1,11 @@
 #ifndef Unicorn_Utils_CloneableMacros_hpp
 #define Unicorn_Utils_CloneableMacros_hpp
 
-#define DECLARE_CLONE_OVERRIDES(x) \
+#define DECLARE_CLONE_OVERRIDES(base, x) \
 	virtual x *clone() const override; \
 	virtual x *move_clone() override; \
-	virtual std::shared_ptr< x > clone_shared() override; \
-	virtual std::shared_ptr< x > move_clone_shared() override
+	virtual std::shared_ptr< base > clone_shared() const override; \
+	virtual std::shared_ptr< base > move_clone_shared() override
 
 #define DEFINE_CLONE_OVERRIDES(base, x) \
 	x * x :: clone() const \
@@ -18,11 +18,11 @@
 	} \
 	std::shared_ptr< base > x :: clone_shared() const \
 	{ \
-		return make_shared< x >(*this); \
+		return std::make_shared< x >(*this); \
 	} \
 	std::shared_ptr< base > x :: move_clone_shared() \
 	{ \
-		return make_shared< x >(std::move(*this)); \
+		return std::make_shared< x >(std::move(*this)); \
 	} \
 	void SemicolonRequirement()
 
@@ -37,11 +37,11 @@
 	} \
 	virtual std::shared_ptr< base > clone_shared() const override \
 	{ \
-		return make_shared< x >(*this); \
+		return std::make_shared< x >(*this); \
 	} \
 	virtual std::shared_ptr< base > move_clone_shared() override \
 	{ \
-		return make_shared< x >(std::move(*this)); \
+		return std::make_shared< x >(std::move(*this)); \
 	} \
 	void SemicolonRequirement()
 

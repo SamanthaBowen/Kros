@@ -1,0 +1,34 @@
+#ifndef Unicorn_Core_ExpressionOf_hpp
+#define Unicorn_Core_ExpressionOf_hpp
+
+#include <memory>
+#include "Utils/Macros/CloneableMacros.hpp"
+
+#include "Expression.hpp"
+
+namespace Unicorn
+{
+namespace Core
+{
+namespace Expressive
+{
+	class ExpressionOf :
+		public Expression
+	{
+		public:
+			ExpressionOf() = delete;
+			ExpressionOf(const Expression &expression);
+			ExpressionOf(Expression &&expression);
+
+			DECLARE_CLONE_OVERRIDES(Expression, ExpressionOf);
+
+			virtual std::string ToString() const override;
+			virtual ExpressionType GetType() const override;
+		private:
+			std::shared_ptr<const Expression> mExpression;
+	};
+}
+}
+}
+
+#endif

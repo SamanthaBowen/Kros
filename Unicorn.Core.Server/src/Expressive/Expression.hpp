@@ -1,0 +1,45 @@
+#ifndef Unicorn_Core_Expression_hpp
+#define Unicorn_Core_Expression_hpp
+
+#include <string>
+#include "Utils/cloneable.hpp"
+
+namespace Unicorn
+{
+namespace Core
+{
+namespace Expressive
+{
+	class Expression :
+		public Utils::cloneable<Expression>
+	{
+		public:
+			enum class ExpressionType
+			{
+				// Regular
+				Literal			= 0x10,
+				Root			= 0x11,
+				Access			= 0x12,
+				Apply			= 0x13,
+
+				// Reflection
+				ExpressionOf	= 0x20,
+				SymbolOf		= 0x21,
+
+				// Placeholders
+				Placeholder		= 0x30,
+
+				// Procedural
+				Invoke			= 0x40,
+			};
+
+			virtual ~Expression();
+
+			virtual std::string ToString() const = 0;
+			virtual ExpressionType GetType() const = 0;
+	};
+}
+}
+}
+
+#endif

@@ -14,6 +14,9 @@ namespace Expressive
 		public Expression
 	{
 		public:
+			virtual bool equals(const Expression &other) const override;
+			virtual std::size_t hash_code() const override;
+
 			DECLARE_CLONE_OVERRIDES(Expression, Root);
 
 			virtual std::string ToString() const override;

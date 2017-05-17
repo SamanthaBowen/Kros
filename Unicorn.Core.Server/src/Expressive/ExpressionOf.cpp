@@ -13,6 +13,16 @@ ExpressionOf::ExpressionOf(Expression &&expression) :
 {
 }
 
+bool ExpressionOf::equals(const Expression &other) const
+{
+	if (ExpressionType::ExpressionOf == other.GetType())
+	{
+		const ExpressionOf &otherExpressionOf = static_cast<const ExpressionOf &>(other);
+
+		return mExpression->equals(*otherExpressionOf.mExpression);
+	}
+}
+
 DEFINE_CLONE_OVERRIDES(Expression, ExpressionOf);
 
 std::string ExpressionOf::ToString() const

@@ -13,6 +13,16 @@ Invoke::Invoke(Expression &&procedure) :
 {
 }
 
+bool Invoke::equals(const Expression &other) const
+{
+	if (ExpressionType::Invoke == other.GetType())
+	{
+		const Invoke &otherInvoke = static_cast<const Invoke &>(other);
+
+		return mProcedure->equals(*otherInvoke.mProcedure);
+	}
+}
+
 DEFINE_CLONE_OVERRIDES(Expression, Invoke);
 
 std::string Invoke::ToString() const

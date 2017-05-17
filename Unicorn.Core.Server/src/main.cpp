@@ -1,19 +1,48 @@
 #include <iostream>
+#include <memory>
 #include <string>
+#include <unordered_map>
 
+#include <boost/uuid/nil_generator.hpp>
+
+#include "Interface.hpp"
+#include "Expressive/Access.hpp"
 #include "Expressive/Apply.hpp"
 #include "Expressive/Expression.hpp"
 #include "Expressive/ExpressionOf.hpp"
 #include "Expressive/Invoke.hpp"
 #include "Expressive/Root.hpp"
+#include "Expressive/Symbol.hpp"
+#include "Expressive/SymbolOf.hpp"
 
 using namespace std;
+using namespace boost::uuids;
+using namespace Unicorn::Utils;
+
+using namespace Unicorn::Core;
 using namespace Unicorn::Core::Expressive;
+
+static unordered_map<string, shared_ptr<Symbol>> gSymbolMap;
+
+void AddSymbol(shared_ptr<Symbol> symbol)
+{
+	gSymbolMap[symbol->GetFullName()] = symbol;
+}
 
 shared_ptr<Expression> ProcessExpression(const char *&c);
 
 int main()
 {
+	cout << "Adding Symbols" << endl;
+	shared_ptr<Interface> standard = make_shared<Interface>(Id(nil_uuid(), "Standard"));
+	shared_ptr<Symbol> standardObject = standard->CreateSubsymbol("object");
+	shared_ptr<Symbol> standardCollections = standard->CreateSubsymbol("Collections");
+	shared_ptr<Symbol> standardCollectionsList = standardCollections->CreateSubsymbol("list");
+	AddSymbol(standard);
+	AddSymbol(standardObject);
+	AddSymbol(standardCollections);
+	AddSymbol(standardCollectionsList);
+
 	cout << "Here we go..." << endl;
 
 	string input;
@@ -33,10 +62,12 @@ int main()
 	return 0;
 }
 
+shared_ptr<Access> ProcessAccess(const char *&c);
 shared_ptr<Apply> ProcessApply(const char *&c);
 shared_ptr<ExpressionOf> ProcessExpressionOf(const char *&c);
 shared_ptr<Invoke> ProcessInvoke(const char *&c);
 shared_ptr<Root> ProcessRoot(const char *&c);
+shared_ptr<SymbolOf> ProcessSymbolOf(const char *&c);
 
 shared_ptr<Expression> ProcessExpression(const char *&c)
 {
@@ -46,7 +77,9 @@ shared_ptr<Expression> ProcessExpression(const char *&c)
 
 		switch (t)
 		{
-			case 'a':
+			case 'c':
+				return ProcessAccess(c);
+			case 'p':
 				return ProcessApply(c);
 			case 'e':
 				return ProcessExpressionOf(c);
@@ -54,6 +87,8 @@ shared_ptr<Expression> ProcessExpression(const char *&c)
 				return ProcessInvoke(c);
 			case 'r':
 				return ProcessRoot(c);
+			case 's':
+				return ProcessSymbolOf(c);
 			case '(':
 			case ')':
 			case ',':
@@ -64,6 +99,38 @@ shared_ptr<Expression> ProcessExpression(const char *&c)
 	}
 
 	return nullptr;
+}
+
+shared_ptr<Symbol> ProcessSymbol(const char *&c)
+{
+	char delimiter = c[0];
+
+	if (delimiter == '\0')
+		return nullptr;
+
+	const char *start = ++c;
+
+	while (c[0] != '\0')
+	{
+		char t = (c++)[0];
+
+		if (t == delimiter)
+		{
+			string symbolName = string(start, (c - 1) - start);
+
+			return gSymbolMap[symbolName];
+		}
+	}
+
+	return nullptr;
+}
+
+shared_ptr<Access> ProcessAccess(const char *&c)
+{
+	auto &&container = ProcessExpression(c);
+	auto &&member = ProcessSymbol(c);
+
+	return make_shared<Access>(*container, member);
 }
 
 shared_ptr<Apply> ProcessApply(const char *&c)
@@ -87,4 +154,9 @@ shared_ptr<Invoke> ProcessInvoke(const char *&c)
 shared_ptr<Root> ProcessRoot(const char *&c)
 {
 	return make_shared<Root>();
+}
+
+shared_ptr<SymbolOf> ProcessSymbolOf(const char *&c)
+{
+	return make_shared<SymbolOf>(ProcessSymbol(c));
 }

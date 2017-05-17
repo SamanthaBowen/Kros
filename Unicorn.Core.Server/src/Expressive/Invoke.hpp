@@ -20,6 +20,9 @@ namespace Expressive
 			Invoke(const Expression &procedure);
 			Invoke(Expression &&procedure);
 
+			virtual bool equals(const Expression &other) const override;
+			virtual std::size_t hash_code() const override;
+
 			DECLARE_CLONE_OVERRIDES(Expression, Invoke);
 
 			virtual std::string ToString() const override;

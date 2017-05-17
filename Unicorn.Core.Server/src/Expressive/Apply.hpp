@@ -20,6 +20,9 @@ namespace Expressive
 			Apply(const Expression &function, const Expression &argument);
 			Apply(Expression &&function, Expression &&argument);
 
+			virtual bool equals(const Expression &other) const override;
+			virtual std::size_t hash_code() const override;
+
 			DECLARE_CLONE_OVERRIDES(Expression, Apply);
 
 			virtual std::string ToString() const override;

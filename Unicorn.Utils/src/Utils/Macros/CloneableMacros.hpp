@@ -24,7 +24,7 @@
 	{ \
 		return std::make_shared< x >(std::move(*this)); \
 	} \
-	void SemicolonRequirement()
+	struct SemicolonRequirement
 
 #define DECLARE_AND_DEFINE_CLONE_OVERRIDES(base, x) \
 	virtual x *clone() const override \
@@ -43,6 +43,6 @@
 	{ \
 		return std::make_shared< x >(std::move(*this)); \
 	} \
-	void SemicolonRequirement()
+	struct SemicolonRequirement
 
 #endif

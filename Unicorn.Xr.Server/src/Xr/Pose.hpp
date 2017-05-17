@@ -1,6 +1,11 @@
 #ifndef Unicorn_Xr_Pose_hpp
 #define Unicorn_Xr_Pose_hpp
 
+#include <boost/qvm/quat.hpp>
+#include <boost/qvm/quat_operations.hpp>
+#include <boost/qvm/vec.hpp>
+#include <boost/qvm/vec_operations.hpp>
+
 namespace Unicorn
 {
 namespace Xr
@@ -9,18 +14,28 @@ namespace Xr
 	{
 		public:
 			Pose() :
-				Pose(0, 0, 0, 1, 0, 0, 0)
+				Pose(boost::qvm::zero_vec<double, 3>(), boost::qvm::identity_quat<double>())
 			{
 			}
 
-			Pose(double x, double y, double z, double qw, double qx, double qy, double qz) :
-				X(x), Y(y), Z(z),
-				Qw(qw), Qx(qx), Qy(qy), Qz(qz)
+			Pose(const boost::qvm::vec<double, 3> &position, const boost::qvm::quat<double> &orientation) :
+				Position(position),
+				Orientation(orientation)
 			{
 			}
 
-			double X, Y, Z;
-			double Qw, Qx, Qy, Qz;
+			Pose(double x, double y, double z) :
+				Pose({{x, y, z}}, boost::qvm::identity_quat<double>())
+			{
+			}
+
+			Pose(double x, double y, double z, const boost::qvm::quat<double> &orientation) :
+				Pose({{x, y, z}}, orientation)
+			{
+			}
+
+			boost::qvm::vec<double, 3> Position;
+			boost::qvm::quat<double> Orientation;
 	};
 }
 }

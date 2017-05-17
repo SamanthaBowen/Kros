@@ -13,6 +13,16 @@ Apply::Apply(Expression &&function, Expression &&argument) :
 {
 }
 
+bool Apply::equals(const Expression &other) const
+{
+	if (ExpressionType::Apply == other.GetType())
+	{
+		const Apply &otherApply = static_cast<const Apply &>(other);
+
+		return mFunction->equals(*otherApply.mFunction) && mArgument->equals(*otherApply.mArgument);
+	}
+}
+
 DEFINE_CLONE_OVERRIDES(Expression, Apply);
 
 std::string Apply::ToString() const

@@ -5,6 +5,8 @@
 #include <string>
 #include <unordered_set>
 
+#include <boost/signals2/signal.hpp>
+#include <Utils/auto_shared.hpp>
 #include "OgreSceneNode.h"
 
 #include "Pose.hpp"
@@ -14,7 +16,7 @@ namespace Unicorn
 namespace Xr
 {
 	class Entity :
-		public std::enable_shared_from_this<Entity>
+		public Utils::auto_shared<Entity>
 	{
 		friend class Root;
 
@@ -22,18 +24,20 @@ namespace Xr
 			// TODO: Events, or whatever.
 			// TODO: BoundingBoxes
 
+			//template <typename T>
+			//using PropertyChangedHandler = typename void(T old, T new);
+
 			Entity();
 			Entity(const std::string &name);
 
 			virtual ~Entity();
 
-			// TODO: Fix this weirdness.
-			Entity *GetParent() const;
+			std::weak_ptr<Entity> GetParent() const;
 			const std::unordered_set<std::shared_ptr<Entity>> &GetChildren() const;
 			const std::string &GetName() const;
 			const Pose &GetPose() const;
 
-			void SetParent(Entity *parent);
+			void SetParent(std::weak_ptr<Entity> parent);
 
 			bool AddChild(std::shared_ptr<Entity> child);
 			bool RemoveChild(std::shared_ptr<Entity> child);
@@ -44,7 +48,9 @@ namespace Xr
 			Ogre::SceneNode *GetSceneNode();
 			virtual void UpdateSceneNode();
 		private:
-			Entity *mParent;
+			//boost::signals2::signal<PropertyChangedHandler<std::weak_ptr<Entity>>> ParentChanged;
+
+			std::weak_ptr<Entity> mParent;
 			std::unordered_set<std::shared_ptr<Entity>> mChildren;
 			std::string mName;
 			Pose mPose;

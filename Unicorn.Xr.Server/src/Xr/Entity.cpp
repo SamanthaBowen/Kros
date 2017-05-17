@@ -1,7 +1,11 @@
+#include <boost/qvm/quat_access.hpp>
+#include <boost/qvm/vec_access.hpp>
 #include <OgreSceneManager.h>
+
 #include "Entity.hpp"
 
 using namespace std;
+using namespace boost::qvm;
 using namespace Unicorn::Xr;
 
 Entity::Entity() :
@@ -10,7 +14,7 @@ Entity::Entity() :
 }
 
 Entity::Entity(const string &name) :
-	mParent(nullptr),
+	mParent(),
 	mName(name),
 	mSceneNode(nullptr)
 {
@@ -20,7 +24,7 @@ Entity::~Entity()
 {
 }
 
-Entity *Entity::GetParent() const
+weak_ptr<Entity> Entity::GetParent() const
 {
 	return mParent;
 }
@@ -40,19 +44,20 @@ const Pose &Entity::GetPose() const
 	return mPose;
 }
 
-void Entity::SetParent(Entity *parent)
+void Entity::SetParent(weak_ptr<Entity> parent)
 {
-	if (mParent != parent)
-	{
-		Entity *oldParent = mParent;
+	shared_ptr<Entity> oldParentSp = mParent.lock();
+	shared_ptr<Entity> parentSp = parent.lock();
 
+	if (oldParentSp != parentSp)
+	{
 		mParent = parent;
 
-		if (oldParent)
-			oldParent->RemoveChild(shared_from_this());
+		if (oldParentSp)
+			oldParentSp->RemoveChild(shared_from_this());
 
-		if (parent)
-			parent->AddChild(shared_from_this());
+		if (parentSp)
+			parentSp->AddChild(shared_from_this());
 
 		UpdateSceneNodes();
 
@@ -65,7 +70,7 @@ bool Entity::AddChild(std::shared_ptr<Entity> child)
 	if (!mChildren.count(child))
 	{
 		mChildren.insert(child);
-		child->SetParent(this);
+		child->SetParent(weak_from_this());
 
 		// TODO: Event.
 		return true;
@@ -74,11 +79,11 @@ bool Entity::AddChild(std::shared_ptr<Entity> child)
 		return false;
 }
 
-bool Entity::RemoveChild(std::shared_ptr<Entity> child)
+bool Entity::RemoveChild(shared_ptr<Entity> child)
 {
 	if (mChildren.erase(child) > 0)
 	{
-		child->SetParent(nullptr);
+		child->SetParent(weak_ptr<Entity>());
 
 		// TODO: Event.
 		return true;
@@ -100,8 +105,8 @@ void Entity::SetPose(const Pose &pose)
 
 	if (mSceneNode)
 	{
-		mSceneNode->setPosition(pose.X, pose.Y, pose.Z);
-		mSceneNode->setOrientation(pose.Qw, pose.Qx, pose.Qy, pose.Qz);
+		mSceneNode->setPosition(Ogre::Vector3(X(pose.Position), Y(pose.Position), Z(pose.Position)));
+		mSceneNode->setOrientation(Ogre::Quaternion(S(pose.Orientation), X(pose.Orientation), Y(pose.Orientation), Z(pose.Orientation)));
 	}
 
 	// TODO: Event.
@@ -123,8 +128,10 @@ Ogre::SceneManager *Entity::GetSceneManager()
 
 void Entity::UpdateSceneNodes()
 {
+	shared_ptr<Entity> parent = mParent.lock();
+
 	Ogre::SceneManager *sceneManagerOld = GetSceneManager();
-	Ogre::SceneManager *sceneManagerNew = mParent ? mParent->GetSceneManager() : nullptr;
+	Ogre::SceneManager *sceneManagerNew = parent ? parent->GetSceneManager() : nullptr;
 
 	if (sceneManagerOld == sceneManagerNew)
 	{
@@ -135,7 +142,7 @@ void Entity::UpdateSceneNodes()
 			if (snParentOld)
 				snParentOld->removeChild(mSceneNode);
 
-			mParent->mSceneNode->addChild(mSceneNode);
+			parent->mSceneNode->addChild(mSceneNode);
 		}
 	}
 	else
@@ -151,10 +158,10 @@ void Entity::UpdateSceneNodes()
 
 			mSceneNode->detachAllObjects();
 
-			auto &&parent = mSceneNode->getParentSceneNode();
+			auto &&snParent = mSceneNode->getParentSceneNode();
 
-			if (parent)
-				parent->removeChild(mSceneNode);
+			if (snParent)
+				snParent->removeChild(mSceneNode);
 
 			sceneManagerOld->destroySceneNode(mSceneNode);
 			mSceneNode = nullptr;
@@ -163,10 +170,10 @@ void Entity::UpdateSceneNodes()
 		if (sceneManagerNew)
 		{
 			mSceneNode =
-				mParent->mSceneNode->createChildSceneNode
+					parent->mSceneNode->createChildSceneNode
 				(
-					Ogre::Vector3(mPose.X, mPose.Y, mPose.Z),
-					Ogre::Quaternion(mPose.Qw, mPose.Qx, mPose.Qy, mPose.Qz)
+					Ogre::Vector3(X(mPose.Position), Y(mPose.Position), Z(mPose.Position)),
+					Ogre::Quaternion(S(mPose.Orientation), X(mPose.Orientation), Y(mPose.Orientation), Z(mPose.Orientation))
 				);
 
 			UpdateSceneNode();

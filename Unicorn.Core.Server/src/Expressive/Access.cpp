@@ -1,0 +1,49 @@
+#include <string>
+#include "Access.hpp"
+
+using namespace std;
+using namespace Unicorn::Core::Expressive;
+
+Access::Access(const Expression &container, shared_ptr<Symbol> member) :
+	mContainer(container.clone_shared()),
+	mMember(member)
+{
+}
+
+Access::Access(Expression &&container, shared_ptr<Symbol> member) :
+	mContainer(container.move_clone_shared()),
+	mMember(member)
+{
+}
+
+bool Access::equals(const Expression &other) const
+{
+	if (ExpressionType::Access == other.GetType())
+	{
+		const Access &otherAccess = static_cast<const Access &>(other);
+
+		return mContainer->equals(*otherAccess.mContainer) && (mMember == otherAccess.mMember);
+	}
+}
+
+DEFINE_CLONE_OVERRIDES(Expression, Access);
+
+string Access::ToString() const
+{
+	if (mMember)
+	{
+		string memberName = mMember->GetFullName();
+
+		if (memberName.find('.') == string::npos)
+			return mContainer->ToString() + '.' + mMember->GetFullName();
+		else
+			return mContainer->ToString() + ".'" + mMember->GetFullName() + "'";
+	}
+	else
+		return mContainer->ToString() + ".' '";
+}
+
+Expression::ExpressionType Access::GetType() const
+{
+	return ExpressionType::Access;
+}

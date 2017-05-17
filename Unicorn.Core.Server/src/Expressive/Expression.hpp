@@ -3,6 +3,7 @@
 
 #include <string>
 #include "Utils/cloneable.hpp"
+#include "Utils/equatable.hpp"
 
 namespace Unicorn
 {
@@ -11,7 +12,7 @@ namespace Core
 namespace Expressive
 {
 	class Expression :
-		public Utils::cloneable<Expression>
+		public Utils::equatable<Expression>, public Utils::cloneable<Expression>
 	{
 		public:
 			enum class ExpressionType

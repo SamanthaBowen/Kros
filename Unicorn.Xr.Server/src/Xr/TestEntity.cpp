@@ -1,3 +1,6 @@
+#include <cmath>
+#include <boost/qvm/quat_operations.hpp>
+
 #include <OgreEntity.h>
 #include <OgreManualObject.h>
 #include <OgreMesh.h>
@@ -6,6 +9,9 @@
 #include "TestEntity.hpp"
 
 using namespace std;
+using namespace boost::qvm;
+using namespace Unicorn::Utils;
+
 using namespace Unicorn::Xr;
 
 //static Ogre::MeshPtr sMesh;
@@ -16,8 +22,8 @@ TestEntity::TestEntity(int extra, float alpha) :
 {
 	if (extra > 0)
 	{
-		shared_ptr<TestEntity> next = make_shared<TestEntity>(extra - 1, alpha * 0.75);
-		next->SetPose(Pose(32, 0, 0, 1, 0, 0, 0));
+		shared_ptr<TestEntity> next = yield_shared(new TestEntity(extra - 1, alpha * 0.75));
+		next->SetPose(Pose(0, 32, 0, identity_quat<double>() * rotx_quat<double>( acos(-1.0)*2 * (1.0/32.0) )));
 
 		AddChild(next);
 	}

@@ -12,6 +12,8 @@ namespace Core
 {
 namespace Expressive
 {
+	class Expression;
+
 	class Apply :
 		public Expression
 	{

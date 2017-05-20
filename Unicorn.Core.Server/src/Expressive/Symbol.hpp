@@ -25,6 +25,7 @@ namespace Core
 				std::string GetFullName() const;
 
 				std::shared_ptr<Symbol> CreateSubsymbol(const std::string &name);
+				std::shared_ptr<Symbol> CreateSubsymbol(std::string &&name);
 			private:
 				std::shared_ptr<Symbol> mSupersymbol;
 				std::string mName;

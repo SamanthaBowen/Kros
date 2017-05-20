@@ -55,6 +55,12 @@ namespace Utils
 			}
 
 			template <typename U>
+			bool operator!=(const poly<U> &other)
+			{
+				return *mValue != *(other.mValue);
+			}
+
+			template <typename U>
 			bool operator<(const poly<U> &other)
 			{
 				return *mValue < *(other.mValue);
@@ -76,6 +82,42 @@ namespace Utils
 			bool operator>=(const poly<U> &other)
 			{
 				return *mValue >= *(other.mValue);
+			}
+
+			template <typename U>
+			bool operator==(const U &otherValue)
+			{
+				return *mValue == otherValue;
+			}
+
+			template <typename U>
+			bool operator!=(const U &otherValue)
+			{
+				return *mValue != otherValue;
+			}
+
+			template <typename U>
+			bool operator<(const U &otherValue)
+			{
+				return *mValue < otherValue;
+			}
+
+			template <typename U>
+			bool operator>(const U &otherValue)
+			{
+				return *mValue > otherValue;
+			}
+
+			template <typename U>
+			bool operator<=(const U &otherValue)
+			{
+				return *mValue <= otherValue;
+			}
+
+			template <typename U>
+			bool operator>=(const U &otherValue)
+			{
+				return *mValue >= otherValue;
 			}
 
 			poly &operator =(const T &value)

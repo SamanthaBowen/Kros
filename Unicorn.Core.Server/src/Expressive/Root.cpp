@@ -1,5 +1,10 @@
 #include <memory>
+#include "Utils/combined_hash.hpp"
+
 #include "Root.hpp"
+
+using namespace std;
+using namespace Unicorn::Utils;
 
 using namespace Unicorn::Core::Expressive;
 
@@ -8,9 +13,14 @@ bool Root::equals(const Expression &other) const
 	return ExpressionType::Root == other.GetType();
 }
 
+size_t Root::hash_code() const
+{
+	return combined_hash(ExpressionType::Root);
+}
+
 DEFINE_CLONE_OVERRIDES(Expression, Root);
 
-std::string Root::ToString() const
+string Root::ToString() const
 {
 	return "~";
 }

@@ -1,8 +1,14 @@
 #ifndef Unicorn_Xr_Pose_hpp
 #define Unicorn_Xr_Pose_hpp
 
+#include <boost/qvm/mat.hpp>
+#include <boost/qvm/mat_operations.hpp>
+#include <boost/qvm/map_mat_vec.hpp>
+#include <boost/qvm/map_vec_mat.hpp>
 #include <boost/qvm/quat.hpp>
 #include <boost/qvm/quat_operations.hpp>
+#include <boost/qvm/quat_vec_operations.hpp>
+#include <boost/qvm/swizzle.hpp>
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_operations.hpp>
 
@@ -36,6 +42,34 @@ namespace Xr
 
 			boost::qvm::vec<double, 3> Position;
 			boost::qvm::quat<double> Orientation;
+
+			boost::qvm::mat<double, 4, 4> GetSelfToParentTransformationMatrix() const
+			{
+				//Eigen::Matrix4d m;
+
+				//m.col(0) = Eigen::Vector4d(Orientation * Eigen::Vector3d::UnitX(), 0);
+				//m.col(1) = Eigen::Vector4d(Orientation * Eigen::Vector3d::UnitY(), 0);
+				//m.col(2) = Eigen::Vector4d(Orientation * Eigen::Vector3d::UnitZ(), 0);
+				//m.col(3) = Eigen::Vector4d(Position, 1);
+
+				//return m;
+
+				boost::qvm::mat<double, 4, 4> m;
+
+				XYZ(boost::qvm::col<0>(m)) = Orientation * boost::qvm::vec<double, 3>({{1, 0, 0}});
+				XYZ(boost::qvm::col<1>(m)) = Orientation * boost::qvm::vec<double, 3>({{0, 1, 0}});
+				XYZ(boost::qvm::col<2>(m)) = Orientation * boost::qvm::vec<double, 3>({{0, 0, 1}});
+				XYZ(boost::qvm::col<3>(m)) = Position;
+
+				boost::qvm::row<3>(m) = boost::qvm::vec<double, 4>({{0, 0, 0, 1}});
+
+				return m;
+			}
+
+			boost::qvm::mat<double, 4, 4> GetParentToSelfTransformationMatrix() const
+			{
+				return boost::qvm::inverse(GetSelfToParentTransformationMatrix());
+			}
 	};
 }
 }

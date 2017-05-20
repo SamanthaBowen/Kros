@@ -3,16 +3,23 @@
 #include <string>
 
 #include "Utils/cloneable.hpp"
+#include "Utils/equatable.hpp"
 #include "Utils/poly.hpp"
 #include "Utils/Macros/CloneableMacros.hpp"
+#include "Utils/Macros/EquatableMacros.hpp"
 
 using namespace std;
 using namespace Unicorn::Utils;
 
 class Base :
-	public cloneable<Base>
+	public equatable<Base>, public cloneable<Base>
 {
 	public:
+		virtual size_t hash_code() const override
+		{
+			return std::hash<string>()(to_string());
+		}
+
 		virtual string to_string() const = 0;
 };
 
@@ -25,6 +32,21 @@ class A :
 		A() : A(0) {}
 		A(int value) : Value(value) {}
 
+		virtual bool equals(const Base &other) const override
+		{
+			const A *otherA = dynamic_cast<const A *>(&other);
+
+			if (otherA)
+				return Value == otherA->Value;
+			else
+				return false;
+		}
+
+		virtual size_t hash_code() const override
+		{
+			return Value;
+		}
+
 		virtual string to_string() const override { return "A " + std::to_string(Value); }
 
 		DECLARE_AND_DEFINE_CLONE_OVERRIDES(Base, A);
@@ -34,22 +56,17 @@ class B :
 	public Base
 {
 	public:
+		virtual bool equals(const Base &other) const override
+		{
+			return dynamic_cast<const B *>(&other);
+		}
+
 		virtual string to_string() const override { return "B"; }
 
 		DECLARE_AND_DEFINE_CLONE_OVERRIDES(Base, B);
 };
 
-namespace std
-{
-	template<>
-	struct hash<Base>
-	{
-		std::size_t operator()(const Base &obj) const
-		{
-			return std::hash<string>()(obj.to_string());
-		}
-	};
-}
+DECLARE_AND_DEFINE_STD_HASH(Base);
 
 bool TestClone()
 {
@@ -134,12 +151,15 @@ bool TestPoly()
 	cout << "TODO: Assert A == " << ((Base &)(itemA)).to_string() << endl;
 	cout << "TODO: Assert B == " << ((Base &)(itemB)).to_string() << endl;
 
-	// TODO: Test
-	//cout << "- Compare -" << endl;
-	//cout << "TODO: Assert " << (poly<A>(A(42)) == poly<A>(A(42))) << endl;
-	//cout << "TODO: Assert " << (poly<Base>(A(42)) == poly<Base>(A(42))) << endl;
-	//cout << "TODO: Assert " << (poly<A>(A(42)) != poly<A>(A(47))) << endl;
-	//cout << "TODO: Assert " << (poly<Base>(A(42)) == poly<Base>(B())) << endl;
+	cout << "- Compare -" << endl;
+	cout << "TODO: Assert " << (poly<A>(A(42)) == A(42)) << endl;
+	cout << "TODO: Assert " << (poly<A>(A(42)) == poly<A>(A(42))) << endl;
+	cout << "TODO: Assert " << (poly<Base>(A(42)) == poly<Base>(A(42))) << endl;
+	cout << "TODO: Assert " << (poly<Base>(A(42)) == A(42)) << endl;
+	cout << "TODO: Assert " << (poly<A>(A(42)) != poly<A>(A(47))) << endl;
+	cout << "TODO: Assert " << (poly<A>(A(42)) != A(47)) << endl;
+	cout << "TODO: Assert " << (poly<Base>(A(42)) != poly<Base>(B())) << endl;
+	cout << "TODO: Assert " << (poly<Base>(A(42)) != B()) << endl;
 
 	cout << "- Swaps -" << endl;
 	//void swap(poly<T> &other)

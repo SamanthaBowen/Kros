@@ -53,10 +53,23 @@ int main()
 
 		const char *c = input.c_str();
 		auto &&expr = ProcessExpression(c);
+		shared_ptr<Expression> exprSc = expr->clone_shared();
+		unique_ptr<Expression> exprUc = expr->clone_unique();
 
 		cout << expr->ToString() << endl;
-		cout << expr->clone_shared()->ToString() << endl;
-		cout << expr->clone_unique()->ToString() << endl;
+
+		if ((*expr == *exprSc) && (*expr == *exprUc))
+			cout << "all equal" << endl;
+		else
+			cout << "NOT all equal" << endl;
+
+		hash<Expression> hasher;
+		size_t hash = hasher(*expr);
+
+		if ((hash == hasher(*exprSc) && (hash == hasher(*exprUc))))
+			cout << "all hashes equal (" << hash << ')' << endl;
+		else
+			cout << "NOT all hashes equal (" << hash << ')' << endl;
 	}
 
 	return 0;

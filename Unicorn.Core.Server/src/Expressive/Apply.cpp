@@ -1,5 +1,10 @@
 #include <memory>
+#include "Utils/combined_hash.hpp"
+
 #include "Apply.hpp"
+
+using namespace std;
+using namespace Unicorn::Utils;
 
 using namespace Unicorn::Core::Expressive;
 
@@ -21,11 +26,18 @@ bool Apply::equals(const Expression &other) const
 
 		return mFunction->equals(*otherApply.mFunction) && mArgument->equals(*otherApply.mArgument);
 	}
+	else
+		return false;
+}
+
+size_t Apply::hash_code() const
+{
+	return combined_hash(ExpressionType::Apply, *mFunction, *mArgument);
 }
 
 DEFINE_CLONE_OVERRIDES(Expression, Apply);
 
-std::string Apply::ToString() const
+string Apply::ToString() const
 {
 	return mFunction->ToString() + "(" + mArgument->ToString() + ")";
 }

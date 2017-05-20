@@ -1,3 +1,4 @@
+#include <limits>
 #include <boost/qvm/quat_access.hpp>
 #include <boost/qvm/vec_access.hpp>
 #include <OgreSceneManager.h>
@@ -6,7 +7,10 @@
 
 using namespace std;
 using namespace boost::qvm;
+
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Gestures;
 
 Entity::Entity() :
 	Entity("Unnamed Entity")
@@ -16,6 +20,13 @@ Entity::Entity() :
 Entity::Entity(const string &name) :
 	mParent(),
 	mName(name),
+	mBoundingBoxGesture
+	(
+		Pose(),
+		numeric_limits<double>::infinity(),
+		numeric_limits<double>::infinity(),
+		numeric_limits<double>::infinity()
+	),
 	mSceneNode(nullptr)
 {
 }
@@ -29,24 +40,10 @@ weak_ptr<Entity> Entity::GetParent() const
 	return mParent;
 }
 
-const unordered_set<shared_ptr<Entity>> &Entity::GetChildren() const
-{
-	return mChildren;
-}
-
-const string &Entity::GetName() const
-{
-	return mName;
-}
-
-const Pose &Entity::GetPose() const
-{
-	return mPose;
-}
-
 void Entity::SetParent(weak_ptr<Entity> parent)
 {
-	shared_ptr<Entity> oldParentSp = mParent.lock();
+	weak_ptr<Entity> oldParent = mParent;
+	shared_ptr<Entity> oldParentSp = oldParent.lock();
 	shared_ptr<Entity> parentSp = parent.lock();
 
 	if (oldParentSp != parentSp)
@@ -61,8 +58,13 @@ void Entity::SetParent(weak_ptr<Entity> parent)
 
 		UpdateSceneNodes();
 
-		// TODO: Event.
+		mParentChanged(oldParent, parent);
 	}
+}
+
+const unordered_set<shared_ptr<Entity>> &Entity::GetChildren() const
+{
+	return mChildren;
 }
 
 bool Entity::AddChild(std::shared_ptr<Entity> child)
@@ -72,7 +74,7 @@ bool Entity::AddChild(std::shared_ptr<Entity> child)
 		mChildren.insert(child);
 		child->SetParent(weak_from_this());
 
-		// TODO: Event.
+		mChildAdded(child);
 		return true;
 	}
 	else
@@ -85,23 +87,37 @@ bool Entity::RemoveChild(shared_ptr<Entity> child)
 	{
 		child->SetParent(weak_ptr<Entity>());
 
-		// TODO: Event.
+		mChildRemoved(child);
 		return true;
 	}
 	else
 		return false;
 }
 
+const string &Entity::GetName() const
+{
+	return mName;
+}
+
 void Entity::SetName(const string &name)
 {
-	mName = name;
+	if (mName != name)
+	{
+		string oldName = mName;
+		mName = name;
 
-	// TODO: Event.
+		mNameChanged(oldName, mName);
+	}
+}
+
+const Pose &Entity::GetPose() const
+{
+	return mPose;
 }
 
 void Entity::SetPose(const Pose &pose)
 {
-	mPose = pose;
+	Pose oldPose = exchange(mPose, pose);
 
 	if (mSceneNode)
 	{
@@ -109,7 +125,70 @@ void Entity::SetPose(const Pose &pose)
 		mSceneNode->setOrientation(Ogre::Quaternion(S(pose.Orientation), X(pose.Orientation), Y(pose.Orientation), Z(pose.Orientation)));
 	}
 
-	// TODO: Event.
+	mPoseChanged(oldPose, mPose);
+}
+
+const Box &Entity::GetGestureBoundingBox() const
+{
+	return mBoundingBoxGesture;
+}
+
+void Entity::SetGestureBoundingBox(const Box &box)
+{
+	Box oldBox = exchange(mBoundingBoxGesture, box);
+
+	mBoundingBoxGestureChanged(oldBox, mBoundingBoxGesture);
+}
+
+void Entity::OnGestureMade(shared_ptr<Gesture> gesture)
+{
+}
+
+void Entity::OnGestureUnmade(shared_ptr<Gesture> gesture)
+{
+}
+
+void Entity::InjectGesture(shared_ptr<Gesture> gesture)
+{
+	if (!mGestureInfosByBase.count(gesture))
+	{
+		shared_ptr<Gesture> gestureLocal = gesture->RelativeTo(shared_from_this());
+
+		if (gestureLocal)
+		{
+			mGestureInfosByBase[gesture].GestureLocal = gestureLocal;
+
+			mGestureInfosByBase[gesture].UpdatedConnection =
+				gestureLocal->AddUpdatedHandler
+				(
+					[this, gesture]()
+					{
+						InjectGesture(gesture);
+					}
+				);
+
+			mGestureInfosByBase[gesture].UnmadeConnection =
+				gestureLocal->AddUnmadeHandler
+				(
+					[this, gesture]()
+					{
+						mGestureInfosByBase.erase(gesture);
+						OnGestureUnmade(gesture);
+					}
+				);
+
+			OnGestureMade(gestureLocal);
+			InjectGesturePropogate(gestureLocal);
+		}
+	}
+	else
+		InjectGesturePropogate(mGestureInfosByBase[gesture].GestureLocal);
+}
+
+void Entity::InjectGesturePropogate(shared_ptr<Gesture> gestureLocal)
+{
+	for (auto &&child : GetChildren())
+		child->InjectGesture(gestureLocal);
 }
 
 Ogre::SceneNode *Entity::GetSceneNode()

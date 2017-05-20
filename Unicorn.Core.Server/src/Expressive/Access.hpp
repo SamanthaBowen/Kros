@@ -13,6 +13,8 @@ namespace Core
 {
 namespace Expressive
 {
+	class Expression;
+
 	class Access :
 		public Expression
 	{

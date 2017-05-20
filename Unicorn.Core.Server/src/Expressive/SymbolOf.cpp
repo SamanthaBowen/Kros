@@ -1,7 +1,11 @@
 #include <string>
+#include "Utils/combined_hash.hpp"
+
 #include "SymbolOf.hpp"
 
 using namespace std;
+using namespace Unicorn::Utils;
+
 using namespace Unicorn::Core::Expressive;
 
 SymbolOf::SymbolOf(shared_ptr<Symbol> symbol) :
@@ -17,6 +21,13 @@ bool SymbolOf::equals(const Expression &other) const
 
 		return mSymbol == otherSymbolOf.mSymbol;
 	}
+	else
+		return false;
+}
+
+size_t SymbolOf::hash_code() const
+{
+	return combined_hash(ExpressionType::SymbolOf, mSymbol);
 }
 
 DEFINE_CLONE_OVERRIDES(Expression, SymbolOf);

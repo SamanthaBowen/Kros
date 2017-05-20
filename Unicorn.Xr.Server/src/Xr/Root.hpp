@@ -15,6 +15,17 @@ namespace Xr
 
 		public:
 			Root(Ogre::SceneNode *sceneNode);
+
+			// Let child system be public for Root.
+			using Entity::GetChildren;
+			using Entity::AddChild;
+			using Entity::RemoveChild;
+			using Entity::AddChildAddedHandler;
+			using Entity::RemoveChildAddedHandler;
+			using Entity::AddChildRemovedHandler;
+			using Entity::RemoveChildRemovedHandler;
+
+			using Entity::InjectGesture;
 		protected:
 			virtual void UpdateSceneNode() override;
 	};

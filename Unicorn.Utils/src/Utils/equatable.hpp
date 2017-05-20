@@ -34,7 +34,7 @@ namespace std
 	{
 		std::size_t operator()(const Unicorn::Utils::equatable<T> &obj) const
 		{
-			return std::hash<T>()(obj);
+			return obj.hash_code();
 		}
 	};
 }

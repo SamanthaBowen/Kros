@@ -1,7 +1,11 @@
 #include <string>
+#include "Utils/combined_hash.hpp"
+
 #include "Access.hpp"
 
 using namespace std;
+using namespace Unicorn::Utils;
+
 using namespace Unicorn::Core::Expressive;
 
 Access::Access(const Expression &container, shared_ptr<Symbol> member) :
@@ -24,6 +28,13 @@ bool Access::equals(const Expression &other) const
 
 		return mContainer->equals(*otherAccess.mContainer) && (mMember == otherAccess.mMember);
 	}
+	else
+		return false;
+}
+
+size_t Access::hash_code() const
+{
+	return combined_hash(ExpressionType::Access, *mContainer, mMember);
 }
 
 DEFINE_CLONE_OVERRIDES(Expression, Access);

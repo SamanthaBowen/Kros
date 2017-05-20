@@ -1,5 +1,10 @@
 #include <memory>
+#include "Utils/combined_hash.hpp"
+
 #include "ExpressionOf.hpp"
+
+using namespace std;
+using namespace Unicorn::Utils;
 
 using namespace Unicorn::Core::Expressive;
 
@@ -21,11 +26,18 @@ bool ExpressionOf::equals(const Expression &other) const
 
 		return mExpression->equals(*otherExpressionOf.mExpression);
 	}
+	else
+		return false;
+}
+
+size_t ExpressionOf::hash_code() const
+{
+	return combined_hash(ExpressionType::ExpressionOf, *mExpression);
 }
 
 DEFINE_CLONE_OVERRIDES(Expression, ExpressionOf);
 
-std::string ExpressionOf::ToString() const
+string ExpressionOf::ToString() const
 {
 	return "expressionof(" + mExpression->ToString() + ")";
 }

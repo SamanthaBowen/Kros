@@ -15,6 +15,8 @@ namespace Core
 	{
 		public:
 			Interface(const Utils::Id &id);
+			Interface(Utils::Id &&id);
+			Interface(boost::uuids::uuid &&uuid, std::string &&reverseDomainName);
 			virtual ~Interface() = default;
 
 			Utils::Id GetId() const;

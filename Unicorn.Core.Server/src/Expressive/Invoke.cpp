@@ -1,5 +1,10 @@
 #include <memory>
+#include "Utils/combined_hash.hpp"
+
 #include "Invoke.hpp"
+
+using namespace std;
+using namespace Unicorn::Utils;
 
 using namespace Unicorn::Core::Expressive;
 
@@ -21,11 +26,18 @@ bool Invoke::equals(const Expression &other) const
 
 		return mProcedure->equals(*otherInvoke.mProcedure);
 	}
+	else
+		return false;
+}
+
+size_t Invoke::hash_code() const
+{
+	return combined_hash(ExpressionType::Invoke, *mProcedure);
 }
 
 DEFINE_CLONE_OVERRIDES(Expression, Invoke);
 
-std::string Invoke::ToString() const
+string Invoke::ToString() const
 {
 	return mProcedure->ToString() + "!";
 }

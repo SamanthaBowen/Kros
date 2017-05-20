@@ -34,6 +34,12 @@ shared_ptr<Symbol> Symbol::CreateSubsymbol(const string &name)
 	return shared_ptr<Symbol>(new Symbol(shared_from_this(), name));
 }
 
+shared_ptr<Symbol> Symbol::CreateSubsymbol(string &&name)
+{
+	// TODO: Use make_shared.
+	return shared_ptr<Symbol>(new Symbol(shared_from_this(), move(name)));
+}
+
 Symbol::Symbol(shared_ptr<Symbol> supersymbol, const string &name) :
 	mSupersymbol(supersymbol),
 	mName(name)

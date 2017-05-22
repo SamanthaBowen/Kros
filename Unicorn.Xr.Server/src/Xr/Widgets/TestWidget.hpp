@@ -1,8 +1,9 @@
 #ifndef Unicorn_Xr_Widgets_TestWidget_hpp
 #define Unicorn_Xr_Widgets_TestWidget_hpp
 
-#include <OgreEntity.h>
+#include <memory>
 
+#include "../Parts/Cube.hpp"
 #include "Widget.hpp"
 
 namespace Unicorn
@@ -16,13 +17,10 @@ namespace Widgets
 	{
 		public:
 			TestWidget();
-		protected:
-			virtual void UpdateSceneNode() override;
 		private:
-			Ogre::Entity *mEntity;
+			std::shared_ptr<Parts::Cube> mCube;
 			int mPointings;
 
-			void HandleSizeChanged();
 			void HandleGestureMade(std::shared_ptr<Gestures::Gesture> gesture);
 			void HandleGestureUnmade(std::shared_ptr<Gestures::Gesture> gesture);
 			void HandlePointingMade();

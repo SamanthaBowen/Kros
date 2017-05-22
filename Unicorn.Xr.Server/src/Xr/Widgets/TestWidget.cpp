@@ -1,11 +1,5 @@
 #include <cmath>
 #include <boost/qvm/quat_operations.hpp>
-#include <boost/qvm/vec_access.hpp>
-
-#include <OgreEntity.h>
-#include <OgreManualObject.h>
-#include <OgreMesh.h>
-#include <OgreSceneManager.h>
 
 #include "../Gestures/Pointing.hpp"
 
@@ -17,50 +11,20 @@ using namespace boost::qvm;
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets;
 
 TestWidget::TestWidget() :
 	Widget("Test Widget"),
+	mCube(yield_shared(new Cube())),
 	mPointings(0)
 {
-	AddSizeChangedHandler([this](auto &&, auto &&){HandleSizeChanged();});
+	AddChild(mCube);
+
+	AddSizeChangedHandler([this](auto &&, auto &&newSize){ mCube->SetSize(newSize); });
 
 	AddGestureMadeHandler([this](auto &&g) { HandleGestureMade(g); });
 	AddGestureUnmadeHandler([this](auto &&g) { HandleGestureUnmade(g); });
-}
-
-void TestWidget::UpdateSceneNode()
-{
-	mEntity = nullptr;
-
-	auto &&sceneNode = GetSceneNode();
-
-	if (sceneNode)
-	{
-		auto &&size = GetSize();
-
-		sceneNode->scale(X(size), Y(size), Z(size));
-
-		mEntity = sceneNode->getCreator()->createEntity(GetRoot().lock()->GetTheme().GetCubeMesh());
-
-		// Since we have a SceneNode, we presumably have a existant parent, so we can lock.
-		if (mPointings > 0)
-			mEntity->setMaterial(GetRoot().lock()->GetTheme().GetHighlightedMaterial());
-		else
-			mEntity->setMaterial(GetRoot().lock()->GetTheme().GetRegularMaterial());
-
-		sceneNode->attachObject(mEntity);
-	}
-}
-
-void TestWidget::HandleSizeChanged()
-{
-	auto &&sceneNode = GetSceneNode();
-
-	auto &&size = GetSize();
-
-	if (sceneNode)
-		sceneNode->scale(X(size), Y(size), Z(size));
 }
 
 void TestWidget::HandleGestureMade(shared_ptr<Gesture> gesture)
@@ -78,11 +42,11 @@ void TestWidget::HandleGestureUnmade(shared_ptr<Gesture> gesture)
 void TestWidget::HandlePointingMade()
 {
 	if (++mPointings == 1)
-		mEntity->setMaterial(GetRoot().lock()->GetTheme().GetHighlightedMaterial());
+		mCube->SetHighlighted(true);
 }
 
 void TestWidget::HandlePointingUnmade()
 {
 	if (--mPointings == 0)
-		mEntity->setMaterial(GetRoot().lock()->GetTheme().GetRegularMaterial());
+		mCube->SetHighlighted(false);
 }

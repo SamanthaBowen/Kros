@@ -1,0 +1,45 @@
+#ifndef Unicorn_Xr_Widgets_Fencing_Corner_hpp
+#define Unicorn_Xr_Widgets_Fencing_Corner_hpp
+
+#include <memory>
+
+#include "../../Parts/Cube.hpp"
+#include "../Widget.hpp"
+#include "FencePiece.hpp"
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace Widgets
+{
+namespace Fencing
+{
+	class Edge;
+	class Face;
+
+	class Corner :
+		public FencePiece
+	{
+		public:
+			Corner();
+		private:
+			std::shared_ptr<Parts::Cube> mCube;
+
+			std::weak_ptr<Edge> mEdgeX;
+			std::weak_ptr<Edge> mEdgeY;
+			std::weak_ptr<Edge> mEdgeZ;
+
+			std::weak_ptr<Face> mFaceXY;
+			std::weak_ptr<Face> mFaceYZ;
+			std::weak_ptr<Face> mFaceZX;
+	};
+}
+}
+}
+}
+
+#include "Edge.hpp"
+#include "Face.hpp"
+
+#endif

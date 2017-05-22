@@ -47,7 +47,6 @@ namespace Widgets
 			boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)> mSizeChanged;
 			boost::qvm::vec<double, 3> mSize;
 
-
 			boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mGestureMade;
 			boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mGestureUnmade;
 

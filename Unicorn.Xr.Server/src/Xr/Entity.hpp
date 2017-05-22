@@ -23,6 +23,8 @@ namespace Xr
 		class Gesture;
 	}
 
+	class Root;
+
 	class Entity :
 		public Utils::auto_shared<Entity>
 	{
@@ -35,6 +37,7 @@ namespace Xr
 			virtual ~Entity();
 
 			std::weak_ptr<Entity> GetParent() const;
+			std::weak_ptr<Root> GetRoot() const;
 			void SetParent(std::weak_ptr<Entity> parent);
 
 			template <typename Func>
@@ -123,5 +126,7 @@ namespace Xr
 	};
 }
 }
+
+#include "Root.hpp"
 
 #endif

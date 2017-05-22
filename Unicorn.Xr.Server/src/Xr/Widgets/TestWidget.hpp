@@ -1,6 +1,8 @@
 #ifndef Unicorn_Xr_Widgets_TestWidget_hpp
 #define Unicorn_Xr_Widgets_TestWidget_hpp
 
+#include <OgreEntity.h>
+
 #include "Widget.hpp"
 
 namespace Unicorn
@@ -17,6 +19,7 @@ namespace Widgets
 		protected:
 			virtual void UpdateSceneNode() override;
 		private:
+			Ogre::Entity *mEntity;
 			int mPointings;
 
 			void HandleSizeChanged();

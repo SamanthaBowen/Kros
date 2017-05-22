@@ -11,7 +11,7 @@ namespace Xr
 		public Entity
 	{
 		public:
-			TestEntity(int extra = 7, float alpha = 1.0);
+			TestEntity(int extra = 15, float alpha = 1.0);
 		protected:
 			virtual void UpdateSceneNode() override;
 		private:

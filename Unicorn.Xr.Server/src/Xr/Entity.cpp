@@ -40,6 +40,21 @@ weak_ptr<Entity> Entity::GetParent() const
 	return mParent;
 }
 
+std::weak_ptr<Root> Entity::GetRoot() const
+{
+	shared_ptr<Entity> parent = mParent.lock();
+
+	if (parent)
+	{
+		if (auto &&parentRoot = dynamic_pointer_cast<Root>(parent))
+			return parentRoot;
+		else
+			return parent->GetRoot();
+	}
+	else
+		return weak_ptr<Root>();
+}
+
 void Entity::SetParent(weak_ptr<Entity> parent)
 {
 	weak_ptr<Entity> oldParent = mParent;

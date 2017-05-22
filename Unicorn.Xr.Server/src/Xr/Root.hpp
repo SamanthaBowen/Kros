@@ -2,7 +2,9 @@
 #define Unicorn_Xr_Root_hpp
 
 #include <OgreSceneNode.h>
+
 #include "Entity.hpp"
+#include "detail/Theme.hpp"
 
 namespace Unicorn
 {
@@ -26,8 +28,12 @@ namespace Xr
 			using Entity::RemoveChildRemovedHandler;
 
 			using Entity::InjectGesture;
+
+			detail::Theme &GetTheme();
 		protected:
 			virtual void UpdateSceneNode() override;
+		private:
+			detail::Theme mTheme;
 	};
 }
 }

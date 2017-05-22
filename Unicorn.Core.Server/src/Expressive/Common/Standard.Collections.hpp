@@ -30,7 +30,7 @@ namespace Common
 				extern const std::shared_ptr<Symbol> symbol;
 				Access expression()
 				{
-					return Math::expression().Acs(symbol);
+					return Collections::expression().Acs(symbol);
 				}
 
 				Apply Apply(Expression &&elementType)
@@ -49,7 +49,7 @@ namespace Common
 				extern const std::shared_ptr<Symbol> symbol;
 				Access expression()
 				{
-					return Math::expression().Acs(symbol);
+					return Collections::expression().Acs(symbol);
 				}
 
 				Apply Apply(Expression &&elementType)
@@ -65,7 +65,7 @@ namespace Common
 				extern const std::shared_ptr<Symbol> symbol;
 				Access expression()
 				{
-					return Math::expression().Acs(symbol);
+					return Collections::expression().Acs(symbol);
 				}
 
 				Apply Apply(Expression &&elementType)

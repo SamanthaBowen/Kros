@@ -36,6 +36,11 @@ namespace Common
 				extern const std::shared_ptr<Symbol> symbol;
 			}
 
+			namespace Equals
+			{
+				// TODO:
+			}
+
 			namespace Is
 			{
 				extern const std::shared_ptr<Symbol> symbol;
@@ -57,6 +62,16 @@ namespace Common
 			inline Access expression()
 			{
 				return Standard::expression().Acs(symbol);
+			}
+
+			namespace Instance
+			{
+				extern const std::shared_ptr<Symbol> symbol;
+			}
+
+			namespace InstanceWith
+			{
+				extern const std::shared_ptr<Symbol> symbol;
 			}
 		}
 
@@ -93,7 +108,6 @@ namespace Common
 }
 }
 
-#include "internal/Standard.Primitives.hpp"
-#include "internal/Standard.Math.hpp"
+#include "detail/Standard.Primitives.hpp"
 
 #endif

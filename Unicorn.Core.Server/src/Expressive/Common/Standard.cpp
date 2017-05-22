@@ -21,7 +21,11 @@ const shared_ptr<Symbol> Standard::Object::Type::symbol = Standard::Object::symb
 const shared_ptr<Symbol> Standard::Object::Is::symbol = Standard::Object::symbol->CreateSubsymbol(":_");
 
 const shared_ptr<Symbol> Standard::Namespace::symbol = Standard::symbol->CreateSubsymbol("namespace");
+
 const shared_ptr<Symbol> Standard::Type::symbol = Standard::symbol->CreateSubsymbol("type");
+const shared_ptr<Symbol> Standard::Type::Instance::symbol = Standard::Type::symbol->CreateSubsymbol("instance");
+const shared_ptr<Symbol> Standard::Type::InstanceWith::symbol = Standard::Type::symbol->CreateSubsymbol("instancewith");
+
 const shared_ptr<Symbol> Standard::Function::symbol = Standard::symbol->CreateSubsymbol("function");
 const shared_ptr<Symbol> Standard::Procedure::symbol = Standard::symbol->CreateSubsymbol("procedure");
 
@@ -29,17 +33,3 @@ const shared_ptr<Symbol> Standard::Bool::symbol = Standard::symbol->CreateSubsym
 const shared_ptr<Symbol> Standard::Number::symbol = Standard::symbol->CreateSubsymbol("number");
 const shared_ptr<Symbol> Standard::Int::symbol = Standard::symbol->CreateSubsymbol("int");
 // TODO: Finish
-
-const shared_ptr<Symbol> Standard::Math::symbol = Standard::symbol->CreateSubsymbol("Math");
-const shared_ptr<Symbol> Standard::Math::Not::symbol = Standard::Math::symbol->CreateSubsymbol("!_");
-const shared_ptr<Symbol> Standard::Math::Or::symbol = Standard::Math::symbol->CreateSubsymbol("_|_");
-const shared_ptr<Symbol> Standard::Math::And::symbol = Standard::Math::symbol->CreateSubsymbol("_&_");
-const shared_ptr<Symbol> Standard::Math::Plus::symbol = Standard::Math::symbol->CreateSubsymbol("_+_");
-const shared_ptr<Symbol> Standard::Math::Negate::symbol = Standard::Math::symbol->CreateSubsymbol("-_");
-const shared_ptr<Symbol> Standard::Math::Minus::symbol = Standard::Math::symbol->CreateSubsymbol("_-_");
-const shared_ptr<Symbol> Standard::Math::Multiply::symbol = Standard::Math::symbol->CreateSubsymbol("_*_");
-const shared_ptr<Symbol> Standard::Math::Divide::symbol = Standard::Math::symbol->CreateSubsymbol("_/_");
-const shared_ptr<Symbol> Standard::Math::Modulo::symbol = Standard::Math::symbol->CreateSubsymbol("_%_");
-const shared_ptr<Symbol> Standard::Math::Abs::symbol = Standard::Math::symbol->CreateSubsymbol("abs");
-
-

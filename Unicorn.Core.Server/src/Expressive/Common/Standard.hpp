@@ -7,6 +7,8 @@
 #include "../Expression.hpp"
 #include "../Root.hpp"
 
+#include "detail/DeclarationMacros.hpp"
+
 namespace Unicorn
 {
 namespace Core
@@ -23,18 +25,9 @@ namespace Common
 			return Root().Acs(symbol);
 		}
 
-		namespace Object
+		DECLARE_GLOBAL_NAMESPACE(Standard, Object)
 		{
-			extern const std::shared_ptr<Symbol> symbol;
-			inline Access expression()
-			{
-				return Standard::expression().Acs(symbol);
-			}
-
-			namespace Type
-			{
-				extern const std::shared_ptr<Symbol> symbol;
-			}
+			DECLARE_FIELD(Type);
 
 			namespace Equals
 			{
@@ -45,34 +38,19 @@ namespace Common
 			{
 				extern const std::shared_ptr<Symbol> symbol;
 			}
+
+			DECLARE_FIELD(Convert);
+			DECLARE_FIELD(ConvertWith);
 		}
 
-		namespace Namespace
+		DECLARE_GLOBAL_MEMBER(Standard, Namespace);
+
+		DECLARE_GLOBAL_NAMESPACE(Standard, Type)
 		{
-			extern const std::shared_ptr<Symbol> symbol;
-			inline Access expression()
-			{
-				return Standard::expression().Acs(symbol);
-			}
-		}
-
-		namespace Type
-		{
-			extern const std::shared_ptr<Symbol> symbol;
-			inline Access expression()
-			{
-				return Standard::expression().Acs(symbol);
-			}
-
-			namespace Instance
-			{
-				extern const std::shared_ptr<Symbol> symbol;
-			}
-
-			namespace InstanceWith
-			{
-				extern const std::shared_ptr<Symbol> symbol;
-			}
+			DECLARE_FIELD(Instance);
+			DECLARE_FIELD(InstanceWith);
+			DECLARE_FIELD(Construct);
+			DECLARE_FIELD(ConstructWith);
 		}
 
 		namespace Function

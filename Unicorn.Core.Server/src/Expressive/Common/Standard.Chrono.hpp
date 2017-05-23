@@ -4,32 +4,13 @@
 #include <memory>
 
 #include "Standard.hpp"
-
-#define DECLARE_FIELD(x) \
-	namespace x \
-	{ \
-		extern const std::shared_ptr<Symbol> symbol; \
-	}
+#include "detail/DeclarationMacros.hpp"
 
 #define DECLARE_MONTH(x) \
-	namespace x \
-	{ \
-		extern const std::shared_ptr<Symbol> symbol; \
-		Access expression() \
-		{ \
-			return Standard::Chrono::Month::expression().Acs(symbol); \
-		} \
-	}
+	DECLARE_GLOBAL_MEMBER(Standard::Chrono::Month, x)
 
 #define DECLARE_DAYOFWEEK(x) \
-	namespace x \
-	{ \
-		extern const std::shared_ptr<Symbol> symbol; \
-		Access expression() \
-		{ \
-			return Standard::Chrono::DayOfWeek::expression().Acs(symbol); \
-		} \
-	}
+	DECLARE_GLOBAL_MEMBER(Standard::Chrono::DayOfWeek, x)
 
 namespace Unicorn
 {
@@ -41,35 +22,17 @@ namespace Common
 {
 	namespace Standard
 	{
-		namespace Chrono
+		DECLARE_STANDARD_GLOBAL_NAMESPACE(Chrono)
 		{
-			extern const std::shared_ptr<Symbol> symbol;
-			Access expression()
+			DECLARE_GLOBAL_NAMESPACE(Chrono, Date)
 			{
-				return Standard::expression().Acs(symbol);
-			}
-
-			namespace Date
-			{
-				extern const std::shared_ptr<Symbol> symbol;
-				Access expression()
-				{
-					return Chrono::expression().Acs(symbol);
-				}
-
 				DECLARE_FIELD(Year);
 				DECLARE_FIELD(Month);
 				DECLARE_FIELD(Day);
 			}
 
-			namespace Month
+			DECLARE_GLOBAL_NAMESPACE(Chrono, Month)
 			{
-				extern const std::shared_ptr<Symbol> symbol;
-				Access expression()
-				{
-					return Chrono::expression().Acs(symbol);
-				}
-
 				DECLARE_MONTH(January);
 				DECLARE_MONTH(February);
 				DECLARE_MONTH(March);
@@ -84,14 +47,8 @@ namespace Common
 				DECLARE_MONTH(December);
 			}
 
-			namespace DayOfWeek
+			DECLARE_GLOBAL_NAMESPACE(Chrono, DayOfWeek)
 			{
-				extern const std::shared_ptr<Symbol> symbol;
-				Access expression()
-				{
-					return Chrono::expression().Acs(symbol);
-				}
-
 				DECLARE_DAYOFWEEK(Monday);
 				DECLARE_DAYOFWEEK(Tuesday);
 				DECLARE_DAYOFWEEK(Wednesday);

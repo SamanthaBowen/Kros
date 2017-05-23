@@ -1,3 +1,4 @@
+#include "detail/DefinitionMacros.hpp"
 #include "Standard.hpp"
 
 using namespace std;
@@ -16,20 +17,24 @@ const shared_ptr<Interface> Standard::symbol =
 		"u.Standard"
 	);
 
-const shared_ptr<Symbol> Standard::Object::symbol = Standard::symbol->CreateSubsymbol("object");
-const shared_ptr<Symbol> Standard::Object::Type::symbol = Standard::Object::symbol->CreateSubsymbol("type");
-const shared_ptr<Symbol> Standard::Object::Is::symbol = Standard::Object::symbol->CreateSubsymbol(":_");
+DEFINE_MEMBER(Standard, Object, "object");
+	DEFINE_MEMBER(Standard::Object, Type, "type");
+	DEFINE_MEMBER(Standard::Object, Is, ":_");
+	DEFINE_MEMBER(Standard::Object, Convert, "convert");
+	DEFINE_MEMBER(Standard::Object, ConvertWith, "convertwith");
 
-const shared_ptr<Symbol> Standard::Namespace::symbol = Standard::symbol->CreateSubsymbol("namespace");
+DEFINE_MEMBER(Standard, Namespace, "namespace");
 
-const shared_ptr<Symbol> Standard::Type::symbol = Standard::symbol->CreateSubsymbol("type");
-const shared_ptr<Symbol> Standard::Type::Instance::symbol = Standard::Type::symbol->CreateSubsymbol("instance");
-const shared_ptr<Symbol> Standard::Type::InstanceWith::symbol = Standard::Type::symbol->CreateSubsymbol("instancewith");
+DEFINE_MEMBER(Standard, Type, "type");
+	DEFINE_MEMBER(Standard::Type, Instance, "instance");
+	DEFINE_MEMBER(Standard::Type, InstanceWith, "instancewith");
+	DEFINE_MEMBER(Standard::Type, Construct, "construct");
+	DEFINE_MEMBER(Standard::Type, ConstructWith, "constructwith");
 
-const shared_ptr<Symbol> Standard::Function::symbol = Standard::symbol->CreateSubsymbol("function");
-const shared_ptr<Symbol> Standard::Procedure::symbol = Standard::symbol->CreateSubsymbol("procedure");
+DEFINE_MEMBER(Standard, Function, "function");
+DEFINE_MEMBER(Standard, Procedure, "procedure");
 
-const shared_ptr<Symbol> Standard::Bool::symbol = Standard::symbol->CreateSubsymbol("bool");
-const shared_ptr<Symbol> Standard::Number::symbol = Standard::symbol->CreateSubsymbol("number");
-const shared_ptr<Symbol> Standard::Int::symbol = Standard::symbol->CreateSubsymbol("int");
+DEFINE_MEMBER(Standard, Bool, "bool");
+DEFINE_MEMBER(Standard, Number, "number");
+DEFINE_MEMBER(Standard, Int, "int");
 // TODO: Finish

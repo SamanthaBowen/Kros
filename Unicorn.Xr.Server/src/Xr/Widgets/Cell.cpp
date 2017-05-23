@@ -10,6 +10,7 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
 Cell::Cell() :
+	Widget("Cell"),
 	mCornerX0Y0Z0(AddChild(yield_shared(new Corner()))),
 	mCornerX0Y0Z1(AddChild(yield_shared(new Corner()))),
 	mCornerX0Y1Z0(AddChild(yield_shared(new Corner()))),

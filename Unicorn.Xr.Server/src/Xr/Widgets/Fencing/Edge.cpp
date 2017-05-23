@@ -7,7 +7,8 @@ using namespace Unicorn::Xr::Widgets::Fencing;
 
 static const double cThickness = 0.02;
 
-Edge::Edge()
+Edge::Edge() :
+	FencePiece("Fence Edge")
 {
 	mCube = AddChild(yield_shared(new Cube()));
 	AddSizeChangedHandler([this](auto &&, auto &&newSize) { mCube->SetSize(newSize); });

@@ -1,4 +1,5 @@
 #include <utility>
+#include <iostream>
 #include "Pointing.hpp"
 
 using namespace std;
@@ -6,6 +7,17 @@ using namespace boost::qvm;
 
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+
+Pointing::Pointing()
+{
+	AddUnmadeHandler
+	(
+		[this]()
+		{
+			mRayChanged.disconnect_all_slots();
+		}
+	);
+}
 
 shared_ptr<Gesture> Pointing::RelativeTo(shared_ptr<Entity> entity)
 {
@@ -48,6 +60,14 @@ Ray RelativePointing::Transform(const Pose &pose, const Ray &ray)
 RelativePointing::RelativePointing(std::shared_ptr<Pointing> baseGesture, std::shared_ptr<Entity> entity) :
 	RelativeGesture(baseGesture, entity)
 {
+	AddUnmadeHandler
+		(
+			[this]()
+			{
+				mBaseRayChangedConnection.disconnect();
+			}
+		);
+
 	mBaseRayChangedConnection =
 		baseGesture->AddRayChangedHandler
 		(

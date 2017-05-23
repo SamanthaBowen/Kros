@@ -17,6 +17,8 @@ namespace Gestures
 		public Gesture, public std::enable_shared_from_this<Pointing>
 	{
 		public:
+			Pointing();
+
 			virtual Geometry::Ray GetRay() const = 0;
 
 			template <typename F>

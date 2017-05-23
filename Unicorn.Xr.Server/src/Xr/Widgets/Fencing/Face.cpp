@@ -9,7 +9,8 @@ using namespace Unicorn::Xr::Widgets::Fencing;
 
 static const double cThickness = 0.01;
 
-Face::Face()
+Face::Face() :
+	FencePiece("Fence Face")
 {
 	mPlane = AddChild(yield_shared(new Plane()));
 	AddSizeChangedHandler([this](auto &&, auto &&newSize) { mPlane->SetSize(newSize); });

@@ -11,11 +11,12 @@ using namespace Unicorn::Xr::Parts;
 // TODO: Background and Highlighted Background Materials
 
 Plane::Plane() :
-		Plane({{0, 0, 0}})
+	Plane({{0, 0, 0}})
 {
 }
 
 Plane::Plane(vec<double, 3> size) :
+	Entity("Plane"),
 	mSize(size),
 	mHighlighted(false),
 	mOgreEntity(nullptr)

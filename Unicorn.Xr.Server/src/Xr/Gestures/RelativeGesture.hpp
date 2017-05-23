@@ -21,9 +21,20 @@ namespace Gestures
 				mBaseGesture(baseGesture),
 				mEntity(entity)
 			{
-				mBaseUnmadeConnection = baseGesture->AddUnmadeHandler([this]() { Gesture::mUnmade(); });
+				mBaseUnmadeConnection = baseGesture->AddUnmadeHandler
+				(
+					[this]()
+					{
+						mBaseUnmadeConnection.disconnect();
+						mEntityPoseChangedConnection.disconnect();
+						Gesture::mUnmade();
+					}
+				);
+
 				mEntityPoseChangedConnection = entity->AddPoseChangedHandler([this](auto &&o, auto &&n) { HandleEntityPoseChanged(o, n); });
 			}
+
+			virtual ~RelativeGesture() = default;
 
 			virtual void HandleEntityPoseChanged(const Pose &oldPose, const Pose &newPose) = 0;
 		protected:

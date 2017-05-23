@@ -108,7 +108,7 @@ MaterialPtr GenerateTestMaterial()
 
 MeshPtr GenerateCubeMesh(MaterialPtr mat)
 {
-	Ogre::ManualObject *mo = new Ogre::ManualObject("Unicorn_Xr_Mo_Cube");
+	shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Cube"));
 	mo->setDynamic(false);
 
 	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, cResourceGroupName);
@@ -184,7 +184,7 @@ MeshPtr GenerateCubeMesh(MaterialPtr mat)
 
 MeshPtr GeneratePlaneMesh(MaterialPtr mat)
 {
-	Ogre::ManualObject *mo = new Ogre::ManualObject("Unicorn_Xr_Mo_Plane");
+	shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Plane"));
 	mo->setDynamic(false);
 
 	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, cResourceGroupName);
@@ -221,7 +221,7 @@ MeshPtr GeneratePlaneMesh(MaterialPtr mat)
 
 MeshPtr GenerateTestCubeMesh(MaterialPtr mat)
 {
-	Ogre::ManualObject *mo = new Ogre::ManualObject("Unicorn_Xr_Mo_Cube_Test");
+	shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Cube_Test"));
 
 	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, cResourceGroupName);
 	{

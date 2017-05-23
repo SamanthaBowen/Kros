@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Widgets_Fencing_FencePiece_hpp
 
 #include <memory>
+#include <string>
 
 #include "../Widget.hpp"
 
@@ -16,6 +17,9 @@ namespace Fencing
 	class FencePiece :
 		public Widget
 	{
+		public:
+			FencePiece();
+			FencePiece(const std::string &name);
 	};
 }
 }

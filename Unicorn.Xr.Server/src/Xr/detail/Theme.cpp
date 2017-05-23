@@ -18,6 +18,10 @@ static const ColourValue cColorShade2 = ColourValue(0.75, 0.75, 1, cRegluarAlpha
 static const ColourValue cColorShade1 = ColourValue(0.50, 0.50, 1, cRegluarAlpha);
 static const ColourValue cColorShade0 = ColourValue(0.00, 0.00, 1, cRegluarAlpha);
 
+static const double cBackgroundAlpha = 0.25;
+static const ColourValue cBackgroundColorShade1 = ColourValue(0.50, 0.50, 1, cBackgroundAlpha);
+static const ColourValue cBackgroundColorShade0 = ColourValue(0.00, 0.00, 1, cBackgroundAlpha);
+
 static const string cResourceGroupName = "Unicorn Xr";
 
 void CreateResourceGroup()
@@ -58,6 +62,22 @@ MaterialPtr GenerateHighlightedMaterial()
 	p0->setVertexColourTracking(TVC_EMISSIVE | TVC_AMBIENT | TVC_DIFFUSE | TVC_SPECULAR);
 	p0->setEmissive(0.5, 0.5, 0.5);
 	p0->setDiffuse(cColorShade2);
+
+	p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
+	p0->setDepthWriteEnabled(false);
+
+	return mat;
+}
+
+MaterialPtr GenerateBackgroundMaterial()
+{
+	MaterialManager &matMan = MaterialManager::getSingleton();
+	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Background", cResourceGroupName);
+
+	Technique *t0 = mat->getTechnique(0);
+	Pass *p0 = t0->getPass(0);
+
+	p0->setLightingEnabled(false);
 
 	p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
 	p0->setDepthWriteEnabled(false);
@@ -162,6 +182,43 @@ MeshPtr GenerateCubeMesh(MaterialPtr mat)
 	return mo->convertToMesh("Unicorn_Xr_Cube");
 }
 
+MeshPtr GeneratePlaneMesh(MaterialPtr mat)
+{
+	Ogre::ManualObject *mo = new Ogre::ManualObject("Unicorn_Xr_Mo_Plane");
+	mo->setDynamic(false);
+
+	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, cResourceGroupName);
+	{
+		const float width = 1;
+		const float r = width / 2;
+
+		auto &&shadeMid = 0.5 * cBackgroundColorShade1 + 0.5 * cBackgroundColorShade0;
+
+		// Right Upper Front = 0
+		mo->position(r, r, 0);
+		mo->colour(cBackgroundColorShade1);
+
+		// Right Lower Front = 1
+		mo->position(r, -r, 0);
+		mo->colour(shadeMid);
+
+		// Left Upper Front = 2
+		mo->position(-r, r, 0);
+		mo->colour(shadeMid);
+
+		// Left Lower Front = 3
+		mo->position(-r, -r, 0);
+		mo->colour(cBackgroundColorShade0);
+
+		// Front
+		mo->triangle(0, 1, 2);
+		mo->triangle(2, 1, 3);
+	}
+	mo->end();
+
+	return mo->convertToMesh("Unicorn_Xr_Plane");
+}
+
 MeshPtr GenerateTestCubeMesh(MaterialPtr mat)
 {
 	Ogre::ManualObject *mo = new Ogre::ManualObject("Unicorn_Xr_Mo_Cube_Test");
@@ -238,8 +295,11 @@ Theme::Theme(SceneManager *sceneManager)
 
 	mMaterialRegular = GenerateRegularMaterial();
 	mMaterialHighlighted = GenerateHighlightedMaterial();
+	mMaterialBackground = GenerateBackgroundMaterial();
 	mMaterialTest = GenerateTestMaterial();
+
 	mMeshCube = GenerateCubeMesh(mMaterialRegular);
+	mMeshPlane = GeneratePlaneMesh(mMaterialBackground);
 	mMeshCubeTest = GenerateTestCubeMesh(mMaterialTest);
 }
 
@@ -253,6 +313,11 @@ const MaterialPtr &Theme::GetHighlightedMaterial()
 	return mMaterialHighlighted;
 }
 
+const MaterialPtr &Theme::GetBackgroundMaterial()
+{
+	return mMaterialBackground;
+}
+
 const MaterialPtr &Theme::GetTestMaterial()
 {
 	return mMaterialTest;
@@ -261,6 +326,11 @@ const MaterialPtr &Theme::GetTestMaterial()
 const MeshPtr &Theme::GetCubeMesh()
 {
 	return mMeshCube;
+}
+
+const MeshPtr &Theme::GetPlaneMesh()
+{
+	return mMeshPlane;
 }
 
 const MeshPtr &Theme::GetTestCubeMesh()

@@ -23,14 +23,19 @@ namespace Fencing
 	{
 		public:
 			Edge();
+
+			double GetLength() const;
+			void SetLength(double length);
 		private:
 			std::shared_ptr<Parts::Cube> mCube;
 
+			/*
 			std::weak_ptr<Corner> mCornerX0;
 			std::weak_ptr<Corner> mCornerX1;
 
 			std::weak_ptr<Face> mFaceY0;
 			std::weak_ptr<Face> mFaceY1;
+			*/
 	};
 }
 }

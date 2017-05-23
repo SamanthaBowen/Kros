@@ -16,13 +16,12 @@ using namespace Unicorn::Xr;
 
 //static Ogre::MeshPtr sMesh;
 
-TestEntity::TestEntity(int extra, float alpha) :
-	Entity("Test Entity"),
-	mAlpha(alpha)
+TestEntity::TestEntity(int extra) :
+	Entity("Test Entity")
 {
 	if (extra > 0)
 	{
-		shared_ptr<TestEntity> next = yield_shared(new TestEntity(extra - 1, alpha * 0.75));
+		shared_ptr<TestEntity> next = yield_shared(new TestEntity(extra - 1));
 
 		auto &&orientation = rotx_quat<double>( acos(-1.0)*2 * (1.0/64.0) );
 

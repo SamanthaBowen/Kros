@@ -20,7 +20,7 @@ namespace Parts
 	{
 		public:
 			Cube();
-			Cube(boost::qvm::vec<double, 3> size);
+			explicit Cube(boost::qvm::vec<double, 3> size);
 
 			const boost::qvm::vec<double, 3> &GetSize() const;
 			void SetSize(const boost::qvm::vec<double, 3> &size);

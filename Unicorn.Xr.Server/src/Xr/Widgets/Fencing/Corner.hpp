@@ -26,6 +26,7 @@ namespace Fencing
 		private:
 			std::shared_ptr<Parts::Cube> mCube;
 
+			/*
 			std::weak_ptr<Edge> mEdgeX;
 			std::weak_ptr<Edge> mEdgeY;
 			std::weak_ptr<Edge> mEdgeZ;
@@ -33,6 +34,7 @@ namespace Fencing
 			std::weak_ptr<Face> mFaceXY;
 			std::weak_ptr<Face> mFaceYZ;
 			std::weak_ptr<Face> mFaceZX;
+			*/
 	};
 }
 }

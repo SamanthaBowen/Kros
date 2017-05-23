@@ -3,7 +3,7 @@
 
 #include <memory>
 
-#include "../../Parts/Cube.hpp"
+#include "../../Parts/Plane.hpp"
 #include "../Widget.hpp"
 #include "FencePiece.hpp"
 
@@ -23,9 +23,13 @@ namespace Fencing
 	{
 		public:
 			Face();
-		private:
-			std::shared_ptr<Parts::Cube> mCube;
 
+			boost::qvm::vec<double, 2> GetWidthAndHeight() const;
+			void SetWidthAndHeight(const boost::qvm::vec<double, 2> &widthAndHeight);
+		private:
+			std::shared_ptr<Parts::Plane> mPlane;
+
+			/*
 			std::weak_ptr<Corner> mCornerX0Y0;
 			std::weak_ptr<Corner> mCornerX0Y1;
 			std::weak_ptr<Corner> mCornerX1Y0;
@@ -35,6 +39,7 @@ namespace Fencing
 			std::weak_ptr<Corner> mEdgeX1;
 			std::weak_ptr<Corner> mEdgeY0;
 			std::weak_ptr<Corner> mEdgeY1;
+			*/
 	};
 }
 }

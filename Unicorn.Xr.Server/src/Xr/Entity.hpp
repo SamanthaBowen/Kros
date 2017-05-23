@@ -71,7 +71,13 @@ namespace Xr
 			template <typename Func>
 			void RemoveGestureBoundingBoxChangedHandler(Func &&func) { mBoundingBoxGestureChanged.disconnect(func); }
 		protected:
-			bool AddChild(std::shared_ptr<Entity> child);
+			template <typename T>
+			T AddChild(T &&child)
+			{
+				AddChildImpl(child);
+				return child;
+			}
+
 			bool RemoveChild(std::shared_ptr<Entity> child);
 
 			template <typename Func>
@@ -117,6 +123,8 @@ namespace Xr
 			std::unordered_map<std::shared_ptr<Gestures::Gesture>, GestureInfo> mGestureInfosByBase;
 
 			Ogre::SceneNode *mSceneNode;
+
+			void AddChildImpl(std::shared_ptr<Entity> child);
 
 			void InjectGesture(std::shared_ptr<Gestures::Gesture> gesture);
 			void InjectGesturePropogate(std::shared_ptr<Gestures::Gesture> gestureLocal);

@@ -82,7 +82,7 @@ const unordered_set<shared_ptr<Entity>> &Entity::GetChildren() const
 	return mChildren;
 }
 
-bool Entity::AddChild(std::shared_ptr<Entity> child)
+void Entity::AddChildImpl(std::shared_ptr<Entity> child)
 {
 	if (!mChildren.count(child))
 	{
@@ -90,10 +90,7 @@ bool Entity::AddChild(std::shared_ptr<Entity> child)
 		child->SetParent(weak_from_this());
 
 		mChildAdded(child);
-		return true;
 	}
-	else
-		return false;
 }
 
 bool Entity::RemoveChild(shared_ptr<Entity> child)

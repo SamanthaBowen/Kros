@@ -22,6 +22,7 @@ TestWidget::TestWidget() :
 	AddChild(mCube);
 
 	AddSizeChangedHandler([this](auto &&, auto &&newSize){ mCube->SetSize(newSize); });
+	SetSize({{1, 1, 1}});
 
 	AddGestureMadeHandler([this](auto &&g) { HandleGestureMade(g); });
 	AddGestureUnmadeHandler([this](auto &&g) { HandleGestureUnmade(g); });

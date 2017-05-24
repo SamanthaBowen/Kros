@@ -1,0 +1,23 @@
+#ifndef Unicorn_Xr_Widgets_Containers_Space_hpp
+#define Unicorn_Xr_Widgets_Containers_Space_hpp
+
+#include "Container.hpp"
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace Widgets
+{
+namespace Containers
+{
+	class Space :
+		public Container
+	{
+	};
+}
+}
+}
+}
+
+#endif

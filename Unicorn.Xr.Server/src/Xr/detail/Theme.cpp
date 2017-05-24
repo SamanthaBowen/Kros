@@ -13,6 +13,8 @@ using namespace Ogre;
 
 using namespace Unicorn::Xr::detail;
 
+static const double cFenceThickness = 0.04;
+
 static const double cRegluarAlpha = 0.75;
 static const ColourValue cColorShade2 = ColourValue(0.75, 0.75, 1, cRegluarAlpha);
 static const ColourValue cColorShade1 = ColourValue(0.50, 0.50, 1, cRegluarAlpha);
@@ -303,6 +305,11 @@ Theme::Theme(SceneManager *sceneManager)
 	mMeshCubeTest = GenerateTestCubeMesh(mMaterialTest);
 }
 
+double Theme::GetFenceThickness() const
+{
+	return cFenceThickness;
+}
+
 const MaterialPtr &Theme::GetRegularMaterial()
 {
 	return mMaterialRegular;
@@ -335,6 +342,5 @@ const MeshPtr &Theme::GetPlaneMesh()
 
 const MeshPtr &Theme::GetTestCubeMesh()
 {
-	//return mMeshCubeTest;
-	return mMeshCube;
+	return mMeshCubeTest;
 }

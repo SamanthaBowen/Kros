@@ -30,6 +30,11 @@ namespace Xr
 			{
 			}
 
+			explicit Pose(const boost::qvm::vec<double, 3> &position) :
+				Pose(position, boost::qvm::identity_quat<double>())
+			{
+			}
+
 			Pose(double x, double y, double z) :
 				Pose({{x, y, z}}, boost::qvm::identity_quat<double>())
 			{
@@ -72,7 +77,7 @@ namespace Xr
 			}
 	};
 
-	static Pose operator*(const boost::qvm::quat<double> &left, const Pose &right)
+	inline Pose operator*(const boost::qvm::quat<double> &left, const Pose &right)
 	{
 		return
 			Pose

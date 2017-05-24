@@ -13,6 +13,7 @@
 #include "Pose.hpp"
 #include "Geometry/Box.hpp"
 #include "Gestures/Gesture.hpp"
+#include "detail/Theme.hpp"
 
 namespace Unicorn
 {
@@ -36,16 +37,14 @@ namespace Xr
 
 			virtual ~Entity();
 
-			std::weak_ptr<Entity> GetParent() const;
-			std::weak_ptr<Root> GetRoot() const;
+			std::shared_ptr<Entity> GetParent() const;
+			std::shared_ptr<Root> GetRoot();
 			void SetParent(std::weak_ptr<Entity> parent);
 
 			template <typename Func>
 			boost::signals2::connection AddParentChangedHandler(Func &&func) { return mParentChanged.connect(func); }
 			template <typename Func>
 			void RemoveParentChangedHandler(Func &&func) { mParentChanged.disconnect(func); }
-
-			const std::unordered_set<std::shared_ptr<Entity>> &GetChildren() const;
 
 			const std::string &GetName() const;
 			void SetName(const std::string &name);
@@ -63,6 +62,9 @@ namespace Xr
 			template <typename Func>
 			void RemovePoseChangedHandler(Func &&func) { mPoseChanged.disconnect(func); }
 
+			bool GetVisible() const;
+			void SetVisible(bool visible);
+
 			const Geometry::Box &GetGestureBoundingBox() const;
 
 			template <typename Func>
@@ -71,6 +73,8 @@ namespace Xr
 			template <typename Func>
 			void RemoveGestureBoundingBoxChangedHandler(Func &&func) { mBoundingBoxGestureChanged.disconnect(func); }
 		protected:
+			const std::unordered_set<std::shared_ptr<Entity>> &GetChildren() const;
+
 			template <typename T>
 			T AddChild(T &&child)
 			{
@@ -97,6 +101,14 @@ namespace Xr
 			virtual void OnGestureMade(std::shared_ptr<Gestures::Gesture> gesture);
 			virtual void OnGestureUnmade(std::shared_ptr<Gestures::Gesture> gesture);
 
+			detail::Theme *GetTheme();
+
+			template <typename Func>
+			boost::signals2::connection AddThemeChangedHandler(Func &&func) { return mThemeChanged.connect(func); }
+
+			template <typename Func>
+			void RemoveThemeChangedHandler(Func &&func) { mThemeChanged.disconnect(func); }
+
 			Ogre::SceneNode *GetSceneNode();
 			virtual void UpdateSceneNode();
 		private:
@@ -112,19 +124,25 @@ namespace Xr
 			boost::signals2::signal<void (std::shared_ptr<Entity>)> mChildRemoved;
 			boost::signals2::signal<void (const std::string &, const std::string &)> mNameChanged;
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
+			boost::signals2::signal<void (bool, bool)> mVisibleChanged;
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxGestureChanged;
 
 			std::weak_ptr<Entity> mParent;
+			boost::signals2::scoped_connection mParentThemeChangedConnection;
 			std::unordered_set<std::shared_ptr<Entity>> mChildren;
 			std::string mName;
 			Pose mPose;
+			bool mVisible;
+			bool mVisibleGlobal;
 			Geometry::Box mBoundingBoxGesture;
 
 			std::unordered_map<std::shared_ptr<Gestures::Gesture>, GestureInfo> mGestureInfosByBase;
 
+			boost::signals2::signal<void ()> mThemeChanged;
 			Ogre::SceneNode *mSceneNode;
 
 			void AddChildImpl(std::shared_ptr<Entity> child);
+			void UpdateVisibile();
 
 			void InjectGesture(std::shared_ptr<Gestures::Gesture> gesture);
 			void InjectGesturePropogate(std::shared_ptr<Gestures::Gesture> gestureLocal);

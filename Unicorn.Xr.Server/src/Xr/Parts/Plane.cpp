@@ -50,9 +50,9 @@ void Plane::SetHighlighted(bool highlighted)
 	if (mOgreEntity)
 	{
 		if (mHighlighted)
-			mOgreEntity->setMaterial(GetRoot().lock()->GetTheme().GetBackgroundMaterial());
+			mOgreEntity->setMaterial(GetTheme()->GetBackgroundMaterial());
 		else
-			mOgreEntity->setMaterial(GetRoot().lock()->GetTheme().GetBackgroundMaterial());
+			mOgreEntity->setMaterial(GetTheme()->GetBackgroundMaterial());
 	}
 }
 
@@ -68,13 +68,13 @@ void Plane::UpdateSceneNode()
 
 		sceneNode->setScale(X(size), Y(size), 1);
 
-		mOgreEntity = sceneNode->getCreator()->createEntity(GetRoot().lock()->GetTheme().GetPlaneMesh());
+		mOgreEntity = sceneNode->getCreator()->createEntity(GetTheme()->GetPlaneMesh());
 
 		// Since we have a SceneNode, we presumably have a existant parent, so we can lock.
 		if (mHighlighted)
-			mOgreEntity->setMaterial(GetRoot().lock()->GetTheme().GetBackgroundMaterial());
+			mOgreEntity->setMaterial(GetTheme()->GetBackgroundMaterial());
 		else
-			mOgreEntity->setMaterial(GetRoot().lock()->GetTheme().GetBackgroundMaterial());
+			mOgreEntity->setMaterial(GetTheme()->GetBackgroundMaterial());
 
 		sceneNode->attachObject(mOgreEntity);
 	}

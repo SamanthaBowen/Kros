@@ -11,6 +11,7 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::detail;
 
 Entity::Entity() :
 	Entity("Unnamed Entity")
@@ -20,6 +21,8 @@ Entity::Entity() :
 Entity::Entity(const string &name) :
 	mParent(),
 	mName(name),
+	mVisible(true),
+	mVisibleGlobal(true),
 	mBoundingBoxGesture
 	(
 		Pose(),
@@ -35,24 +38,24 @@ Entity::~Entity()
 {
 }
 
-weak_ptr<Entity> Entity::GetParent() const
+shared_ptr<Entity> Entity::GetParent() const
 {
-	return mParent;
+	return mParent.lock();
 }
 
-std::weak_ptr<Root> Entity::GetRoot() const
+std::shared_ptr<Root> Entity::GetRoot()
 {
-	shared_ptr<Entity> parent = mParent.lock();
+	shared_ptr<Entity> entity = shared_from_this();
 
-	if (parent)
+	if (entity)
 	{
-		if (auto &&parentRoot = dynamic_pointer_cast<Root>(parent))
-			return parentRoot;
-		else
+		if (auto &&entityRoot = dynamic_pointer_cast<Root>(entity))
+			return entityRoot;
+		else if (shared_ptr<Entity> parent = entity->GetParent())
 			return parent->GetRoot();
 	}
-	else
-		return weak_ptr<Root>();
+
+	return nullptr;
 }
 
 void Entity::SetParent(weak_ptr<Entity> parent)
@@ -66,14 +69,24 @@ void Entity::SetParent(weak_ptr<Entity> parent)
 		mParent = parent;
 
 		if (oldParentSp)
+		{
+			mVisibleGlobal = true;
+			mParentThemeChangedConnection.disconnect();
 			oldParentSp->RemoveChild(shared_from_this());
+		}
 
 		if (parentSp)
+		{
+			mVisibleGlobal = parentSp->mVisibleGlobal && mVisible;
 			parentSp->AddChild(shared_from_this());
+			mParentThemeChangedConnection = parentSp->AddThemeChangedHandler([this](){ mThemeChanged(); });
+		}
 
 		UpdateSceneNodes();
 
 		mParentChanged(oldParent, parent);
+		mThemeChanged();
+
 	}
 }
 
@@ -140,6 +153,46 @@ void Entity::SetPose(const Pose &pose)
 	mPoseChanged(oldPose, mPose);
 }
 
+bool Entity::GetVisible() const
+{
+	return mVisible;
+}
+
+void Entity::SetVisible(bool visible)
+{
+	if (mVisible != visible)
+	{
+		bool old = exchange(mVisible, visible);
+
+		UpdateVisibile();
+		mVisibleChanged(old, mVisible);
+	}
+}
+
+void Entity::UpdateVisibile()
+{
+	if (auto &&parentSp = GetParent())
+		mVisibleGlobal = parentSp->mVisibleGlobal && mVisible;
+	else
+		mVisibleGlobal = mVisible;
+
+	if (mSceneNode)
+	{
+		if (mVisibleGlobal)
+		{
+			mSceneNode->setVisible(true);
+
+			for (auto &&child : mChildren)
+			{
+				if (child->mSceneNode)
+					child->UpdateVisibile();
+			}
+		}
+		else
+			mSceneNode->setVisible(false);
+	}
+}
+
 const Box &Entity::GetGestureBoundingBox() const
 {
 	return mBoundingBoxGesture;
@@ -203,6 +256,16 @@ void Entity::InjectGesturePropogate(shared_ptr<Gesture> gestureLocal)
 		child->InjectGesture(gestureLocal);
 }
 
+Theme *Entity::GetTheme()
+{
+	shared_ptr<Root> root = GetRoot();
+
+	if (root)
+		return &(root->GetTheme());
+	else
+		return nullptr;
+}
+
 Ogre::SceneNode *Entity::GetSceneNode()
 {
 	return mSceneNode;
@@ -234,6 +297,7 @@ void Entity::UpdateSceneNodes()
 				snParentOld->removeChild(mSceneNode);
 
 			parent->mSceneNode->addChild(mSceneNode);
+			UpdateVisibile();
 		}
 	}
 	else
@@ -261,13 +325,14 @@ void Entity::UpdateSceneNodes()
 		if (sceneManagerNew)
 		{
 			mSceneNode =
-					parent->mSceneNode->createChildSceneNode
+				parent->mSceneNode->createChildSceneNode
 				(
 					Ogre::Vector3(X(mPose.Position), Y(mPose.Position), Z(mPose.Position)),
 					Ogre::Quaternion(S(mPose.Orientation), X(mPose.Orientation), Y(mPose.Orientation), Z(mPose.Orientation))
 				);
 
 			UpdateSceneNode();
+			UpdateVisibile();
 		}
 
 		for (auto &&child : mChildren)

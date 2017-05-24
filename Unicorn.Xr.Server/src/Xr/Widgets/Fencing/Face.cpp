@@ -7,7 +7,7 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-static const double cThickness = 0.01;
+static constexpr double cThickness = 0.01/0.04;
 
 Face::Face() :
 	FencePiece("Fence Face")
@@ -15,7 +15,19 @@ Face::Face() :
 	mPlane = AddChild(yield_shared(new Plane()));
 	AddSizeChangedHandler([this](auto &&, auto &&newSize) { mPlane->SetSize(newSize); });
 
-	SetSize({{cThickness, cThickness, cThickness}});
+	AddThemeChangedHandler
+	(
+		[this]()
+		{
+			auto &&theme = GetTheme();
+
+			if (theme)
+			{
+				double thickness = cThickness * theme->GetFenceThickness();
+				SetSize({{X(GetSize()), Y(GetSize()), thickness}});
+			}
+		}
+	);
 }
 
 vec<double, 2> Face::GetWidthAndHeight() const

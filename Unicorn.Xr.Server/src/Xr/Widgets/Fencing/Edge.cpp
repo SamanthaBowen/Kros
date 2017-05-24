@@ -5,7 +5,7 @@
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-static const double cThickness = 0.02;
+static constexpr double cThickness = 0.02/0.04;
 
 Edge::Edge() :
 	FencePiece("Fence Edge")
@@ -13,7 +13,19 @@ Edge::Edge() :
 	mCube = AddChild(yield_shared(new Cube()));
 	AddSizeChangedHandler([this](auto &&, auto &&newSize) { mCube->SetSize(newSize); });
 
-	SetSize({{cThickness, cThickness, cThickness}});
+	AddThemeChangedHandler
+	(
+		[this]()
+		{
+			auto &&theme = GetTheme();
+
+			if (theme)
+			{
+				double thickness = cThickness * theme->GetFenceThickness();
+				SetSize({{GetLength(), thickness, thickness}});
+			}
+		}
+	);
 }
 
 double Edge::GetLength() const

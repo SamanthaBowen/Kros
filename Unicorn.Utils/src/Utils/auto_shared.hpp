@@ -16,9 +16,19 @@ namespace Utils
 				return std::exchange(mSharedSelf, nullptr);
 			}
 
+			std::shared_ptr<const T> shared_from_this() const
+			{
+				return mWeakSelf.lock();
+			}
+
 			std::shared_ptr<T> shared_from_this()
 			{
 				return mWeakSelf.lock();
+			}
+
+			std::weak_ptr<const T> weak_from_this() const
+			{
+				return mWeakSelf;
 			}
 
 			std::weak_ptr<T> weak_from_this()

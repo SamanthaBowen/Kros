@@ -48,9 +48,9 @@ void Cube::SetHighlighted(bool highlighted)
 	if (mOgreEntity)
 	{
 		if (mHighlighted)
-			mOgreEntity->setMaterial(GetRoot().lock()->GetTheme().GetHighlightedMaterial());
+			mOgreEntity->setMaterial(GetTheme()->GetHighlightedMaterial());
 		else
-			mOgreEntity->setMaterial(GetRoot().lock()->GetTheme().GetRegularMaterial());
+			mOgreEntity->setMaterial(GetTheme()->GetRegularMaterial());
 	}
 }
 
@@ -66,13 +66,13 @@ void Cube::UpdateSceneNode()
 
 		sceneNode->setScale(X(size), Y(size), Z(size));
 
-		mOgreEntity = sceneNode->getCreator()->createEntity(GetRoot().lock()->GetTheme().GetCubeMesh());
+		mOgreEntity = sceneNode->getCreator()->createEntity(GetTheme()->GetCubeMesh());
 
 		// Since we have a SceneNode, we presumably have a existant parent, so we can lock.
 		if (mHighlighted)
-			mOgreEntity->setMaterial(GetRoot().lock()->GetTheme().GetHighlightedMaterial());
+			mOgreEntity->setMaterial(GetTheme()->GetHighlightedMaterial());
 		else
-			mOgreEntity->setMaterial(GetRoot().lock()->GetTheme().GetRegularMaterial());
+			mOgreEntity->setMaterial(GetTheme()->GetRegularMaterial());
 
 		sceneNode->attachObject(mOgreEntity);
 	}

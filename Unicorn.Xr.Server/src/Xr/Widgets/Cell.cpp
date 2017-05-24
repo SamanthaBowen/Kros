@@ -42,7 +42,50 @@ Cell::Cell(shared_ptr<Widget> inner) :
 	mFaceZ0(AddChild(yield_shared(new Face()))),
 	mFaceZ1(AddChild(yield_shared(new Face())))
 {
+	auto &&innerSize = mInner->GetSize();
+	double width = X(innerSize);
+	double height = Y(innerSize);
+	double depth = Z(innerSize);
+
 	AddSizeChangedHandler([this](auto &&, auto &&newSize) { HandleSizeChanged(newSize); });
+	SetSize({{width + cInnerMargin2, height + cInnerMargin2, depth + cInnerMargin2}});
+}
+
+bool Cell::GetFenceVisible() const
+{
+	return mFenceVisible;
+}
+
+void Cell::SetFenceVisible(bool fenceVisible)
+{
+	mFenceVisible = fenceVisible;
+
+	mCornerX0Y0Z0->SetVisible(mFenceVisible);
+	mCornerX0Y0Z1->SetVisible(mFenceVisible);
+	mCornerX0Y1Z0->SetVisible(mFenceVisible);
+	mCornerX0Y1Z1->SetVisible(mFenceVisible);
+	mCornerX1Y0Z0->SetVisible(mFenceVisible);
+	mCornerX1Y0Z1->SetVisible(mFenceVisible);
+	mCornerX1Y1Z0->SetVisible(mFenceVisible);
+	mCornerX1Y1Z1->SetVisible(mFenceVisible);
+	mEdgeX0b00->SetVisible(mFenceVisible);
+	mEdgeX0b01->SetVisible(mFenceVisible);
+	mEdgeX0b10->SetVisible(mFenceVisible);
+	mEdgeX0b11->SetVisible(mFenceVisible);
+	mEdgeY0b00->SetVisible(mFenceVisible);
+	mEdgeY0b01->SetVisible(mFenceVisible);
+	mEdgeY0b10->SetVisible(mFenceVisible);
+	mEdgeY0b11->SetVisible(mFenceVisible);
+	mEdgeZ0b00->SetVisible(mFenceVisible);
+	mEdgeZ0b01->SetVisible(mFenceVisible);
+	mEdgeZ0b10->SetVisible(mFenceVisible);
+	mEdgeZ0b11->SetVisible(mFenceVisible);
+	mFaceX0->SetVisible(mFenceVisible);
+	mFaceX1->SetVisible(mFenceVisible);
+	mFaceY0->SetVisible(mFenceVisible);
+	mFaceY1->SetVisible(mFenceVisible);
+	mFaceZ0->SetVisible(mFenceVisible);
+	mFaceZ1->SetVisible(mFenceVisible);
 }
 
 void Cell::HandleSizeChanged(const vec<double, 3> &newSize)

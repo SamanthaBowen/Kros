@@ -12,6 +12,8 @@ namespace detail
 	class Theme
 	{
 		public:
+			double GetFenceThickness() const;
+
 			const Ogre::MaterialPtr &GetRegularMaterial();
 			const Ogre::MaterialPtr &GetHighlightedMaterial();
 			const Ogre::MaterialPtr &GetBackgroundMaterial();

@@ -36,7 +36,7 @@ namespace Geometry
 		std::pair<bool, double> Intersects(const Box &box);
 	};
 
-	static Ray operator*(const boost::qvm::mat<double, 4, 4> &left, const Ray &right)
+	inline Ray operator*(const boost::qvm::mat<double, 4, 4> &left, const Ray &right)
 	{
 		boost::qvm::vec<double, 4> start;
 		boost::qvm::vec<double, 4> direction;

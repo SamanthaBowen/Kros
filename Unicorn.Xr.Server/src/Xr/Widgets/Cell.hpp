@@ -19,8 +19,12 @@ namespace Widgets
 	{
 		public:
 			Cell(std::shared_ptr<Widget> inner);
+
+			bool GetFenceVisible() const;
+			void SetFenceVisible(bool fenceVisible);
 		private:
 			std::shared_ptr<Widget> mInner;
+			bool mFenceVisible;
 
 			std::shared_ptr<Fencing::Corner>
 				mCornerX0Y0Z0, mCornerX0Y0Z1, mCornerX0Y1Z0, mCornerX0Y1Z1,

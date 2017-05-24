@@ -31,6 +31,9 @@ namespace Geometry
 			Box(pose, boost::qvm::vec<double, 3>({{width, height, depth}}))
 		{
 		}
+
+		bool Contains(const boost::qvm::vec<double, 3> &point) const;
+		// TODO: bool Intersects(const Box &otherBox) const;
 	};
 }
 }

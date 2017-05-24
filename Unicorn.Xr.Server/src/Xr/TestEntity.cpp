@@ -36,5 +36,5 @@ void TestEntity::UpdateSceneNode()
 	auto &&sceneNode = GetSceneNode();
 
 	auto &&inner = sceneNode->createChildSceneNode();
-	inner->attachObject(sceneNode->getCreator()->createEntity(GetRoot().lock()->GetTheme().GetTestCubeMesh()));
+	inner->attachObject(sceneNode->getCreator()->createEntity(GetTheme()->GetTestCubeMesh()));
 }

@@ -87,5 +87,6 @@ namespace Common
 }
 
 #include "detail/Standard.Primitives.hpp"
+#include "detail/Standard.Misc.hpp"
 
 #endif

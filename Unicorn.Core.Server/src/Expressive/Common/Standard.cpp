@@ -38,3 +38,6 @@ DEFINE_MEMBER(Standard, Bool, "bool");
 DEFINE_MEMBER(Standard, Number, "number");
 DEFINE_MEMBER(Standard, Int, "int");
 // TODO: Finish
+
+DEFINE_MEMBER(Standard, Entry, "entry");
+DEFINE_MEMBER(Standard, Unit, "unit");

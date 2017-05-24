@@ -9,8 +9,12 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-Cell::Cell() :
+static const double cInnerMargin = 0.02;
+static const double cInnerMargin2 = 2 * cInnerMargin;
+
+Cell::Cell(shared_ptr<Widget> inner) :
 	Widget("Cell"),
+	mInner(AddChild(inner)),
 	mCornerX0Y0Z0(AddChild(yield_shared(new Corner()))),
 	mCornerX0Y0Z1(AddChild(yield_shared(new Corner()))),
 	mCornerX0Y1Z0(AddChild(yield_shared(new Corner()))),
@@ -46,6 +50,8 @@ void Cell::HandleSizeChanged(const vec<double, 3> &newSize)
 	double width = X(newSize);
 	double height = Y(newSize);
 	double depth = Z(newSize);
+
+	mInner->SetSize({{width - cInnerMargin2, height - cInnerMargin2, depth - cInnerMargin2}});
 
 	double x = width/2;
 	double y = height/2;

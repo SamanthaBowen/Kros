@@ -1,5 +1,4 @@
 #include <utility>
-#include <iostream>
 #include "Pointing.hpp"
 
 using namespace std;
@@ -10,18 +9,19 @@ using namespace Unicorn::Xr::Gestures;
 
 Pointing::Pointing()
 {
-	AddUnmadeHandler
-	(
-		[this]()
-		{
-			mRayChanged.disconnect_all_slots();
-		}
-	);
+	mUnmadeConnection =
+		AddUnmadeHandler
+		(
+			[this]()
+			{
+				mRayChanged.disconnect_all_slots();
+			}
+		);
 }
 
 shared_ptr<Gesture> Pointing::RelativeTo(shared_ptr<Entity> entity)
 {
-	shared_ptr<RelativePointing> g = make_shared<RelativePointing>(shared_from_this(), entity);
+	shared_ptr<RelativePointing> g = make_shared<RelativePointing>(static_pointer_cast<Pointing>(shared_from_this()), entity);
 
 	if (g->Check())
 		return g;
@@ -47,11 +47,6 @@ void AbsolutePointing::SetRay(const Ray &ray)
 	mUpdated();
 }
 
-void AbsolutePointing::Unmake()
-{
-	mUnmade();
-}
-
 Ray RelativePointing::Transform(const Pose &pose, const Ray &ray)
 {
 	return pose.GetParentToSelfTransformationMatrix() * ray;
@@ -60,14 +55,6 @@ Ray RelativePointing::Transform(const Pose &pose, const Ray &ray)
 RelativePointing::RelativePointing(std::shared_ptr<Pointing> baseGesture, std::shared_ptr<Entity> entity) :
 	RelativeGesture(baseGesture, entity)
 {
-	AddUnmadeHandler
-		(
-			[this]()
-			{
-				mBaseRayChangedConnection.disconnect();
-			}
-		);
-
 	mBaseRayChangedConnection =
 		baseGesture->AddRayChangedHandler
 		(
@@ -78,6 +65,11 @@ RelativePointing::RelativePointing(std::shared_ptr<Pointing> baseGesture, std::s
 Ray RelativePointing::GetRay() const
 {
 	return Transform(mEntity->GetPose(), mBaseGesture->GetRay());
+}
+
+void RelativePointing::HandleUnmade()
+{
+	mBaseRayChangedConnection.disconnect();
 }
 
 void RelativePointing::HandleEntityPoseChanged(const Pose &oldPose, const Pose &newPose)
@@ -92,7 +84,7 @@ void RelativePointing::OnRayChanged(const Ray &oldRay, const Ray &newRay)
 	if (Check())
 		mUpdated();
 	else
-		mUnmade();
+		Unmake();
 }
 
 bool RelativePointing::Check()

@@ -18,8 +18,10 @@ namespace Widgets
 		public Widget
 	{
 		public:
-			Cell();
+			Cell(std::shared_ptr<Widget> inner);
 		private:
+			std::shared_ptr<Widget> mInner;
+
 			std::shared_ptr<Fencing::Corner>
 				mCornerX0Y0Z0, mCornerX0Y0Z1, mCornerX0Y1Z0, mCornerX0Y1Z1,
 				mCornerX1Y0Z0, mCornerX1Y0Z1, mCornerX1Y1Z0, mCornerX1Y1Z1;

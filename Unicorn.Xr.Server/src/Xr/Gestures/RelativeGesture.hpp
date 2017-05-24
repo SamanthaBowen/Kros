@@ -27,7 +27,8 @@ namespace Gestures
 					{
 						mBaseUnmadeConnection.disconnect();
 						mEntityPoseChangedConnection.disconnect();
-						Gesture::mUnmade();
+						HandleUnmade();
+						Gesture::Unmake();
 					}
 				);
 
@@ -36,7 +37,8 @@ namespace Gestures
 
 			virtual ~RelativeGesture() = default;
 
-			virtual void HandleEntityPoseChanged(const Pose &oldPose, const Pose &newPose) = 0;
+			virtual void HandleUnmade() {};
+			virtual void HandleEntityPoseChanged(const Pose &oldPose, const Pose &newPose) {};
 		protected:
 			const std::shared_ptr<TGesture> mBaseGesture;
 			const std::shared_ptr<Entity> mEntity;

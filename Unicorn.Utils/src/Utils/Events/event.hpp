@@ -39,8 +39,7 @@ namespace Events
 
 			inline void unsubscribe()
 			{
-				if (mEvent)
-					std::exchange(mEvent, nullptr)->unsubscribe(*this);
+				mEvent->unsubscribe(*this);
 			}
 		private:
 			event_base *mEvent;
@@ -75,16 +74,21 @@ namespace Events
 
 			virtual void unsubscribe(subscription& sub) override
 			{
-				sub.unsubscribe();
+				boost::unique_lock<boost::shared_mutex> lock(mMutex);
 
-				{
-					boost::unique_lock<boost::shared_mutex> lock(mMutex);
-
-					mSubscribers.erase(&sub);
-				}
+				sub.mEvent = nullptr;
+				mSubscribers.erase(&sub);
 			}
 		protected:
-			~event() = default;
+			~event()
+			{
+				boost::unique_lock<boost::shared_mutex> lock(mMutex);
+
+				for (auto &&sub : mSubscribers)
+					sub->mEvent = nullptr;
+
+				mSubscribers.clear();
+			}
 
 			void invoke(TArgs... args)
 			{

@@ -14,7 +14,7 @@ namespace Xr
 namespace Gestures
 {
 	class Pointing :
-		public Gesture, public std::enable_shared_from_this<Pointing>
+		public Gesture
 	{
 		public:
 			Pointing();
@@ -27,6 +27,8 @@ namespace Gestures
 				return mRayChanged.connect(handler);
 			}
 		protected:
+			boost::signals2::scoped_connection mUnmadeConnection;
+
 			boost::signals2::signal<void (const Geometry::Ray &oldRay, const Geometry::Ray &newRay)> mRayChanged;
 
 			virtual std::shared_ptr<Gesture> RelativeTo(std::shared_ptr<Entity> entity) override;
@@ -40,7 +42,6 @@ namespace Gestures
 
 			virtual Geometry::Ray GetRay() const override;
 			void SetRay(const Geometry::Ray &ray);
-			void Unmake();
 		private:
 			Geometry::Ray mRay;
 	};
@@ -59,7 +60,9 @@ namespace Gestures
 
 			static Geometry::Ray Transform(const Pose &pose, const Geometry::Ray &ray);
 
+			virtual void HandleUnmade() override;
 			virtual void HandleEntityPoseChanged(const Pose &oldPose, const Pose &newPose) override;
+
 			void OnRayChanged(const Geometry::Ray &oldRay, const Geometry::Ray &newRay);
 			bool Check();
 	};

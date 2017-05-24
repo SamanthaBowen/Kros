@@ -8,6 +8,8 @@
 #include "Utils/Macros/CloneableMacros.hpp"
 #include "Utils/Macros/EquatableMacros.hpp"
 
+#include "TestEvents.hpp"
+
 using namespace std;
 using namespace Unicorn::Utils;
 
@@ -181,8 +183,9 @@ bool TestPoly()
 
 int main()
 {
-	TestClone();
-	TestPoly();
+	//TestClone();
+	//TestPoly();
+	TestEvents();
 
 	return 0;
 }

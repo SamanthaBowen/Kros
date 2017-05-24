@@ -1,3 +1,4 @@
+#include "detail/DefinitionMacros.hpp"
 #include "Standard.Math.hpp"
 
 using namespace std;
@@ -11,10 +12,11 @@ const shared_ptr<Symbol> Standard::Math::Not::symbol = Standard::Math::symbol->C
 const shared_ptr<Symbol> Standard::Math::Or::symbol = Standard::Math::symbol->CreateSubsymbol("_|_");
 const shared_ptr<Symbol> Standard::Math::And::symbol = Standard::Math::symbol->CreateSubsymbol("_&_");
 
-const shared_ptr<Symbol> Standard::Math::LessThan::symbol = Standard::Math::symbol->CreateSubsymbol("_<_");
-const shared_ptr<Symbol> Standard::Math::GreaterThan::symbol = Standard::Math::symbol->CreateSubsymbol("_>_");
-const shared_ptr<Symbol> Standard::Math::LessThanOrEquals::symbol = Standard::Math::symbol->CreateSubsymbol("_<=_");
-const shared_ptr<Symbol> Standard::Math::GreaterThanOrEquals::symbol = Standard::Math::symbol->CreateSubsymbol("_>=_");
+DEFINE_MEMBER(Standard::Math, Equals, "_=_");
+DEFINE_MEMBER(Standard::Math, LessThan, "_<_");
+DEFINE_MEMBER(Standard::Math, GreaterThan, "_>_");
+DEFINE_MEMBER(Standard::Math, LessThanOrEquals, "_<=_");
+DEFINE_MEMBER(Standard::Math, GreaterThanOrEquals, "_>=_");
 
 const shared_ptr<Symbol> Standard::Math::Plus::symbol = Standard::Math::symbol->CreateSubsymbol("_+_");
 const shared_ptr<Symbol> Standard::Math::Negate::symbol = Standard::Math::symbol->CreateSubsymbol("-_");

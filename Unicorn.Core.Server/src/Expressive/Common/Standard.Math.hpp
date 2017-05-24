@@ -4,33 +4,20 @@
 #include <memory>
 
 #include "Standard.hpp"
+#include "detail/DeclarationMacros.hpp"
 
-#define DECLARE_GLOBAL_UNARY_OPERATOR(container, x) \
-	namespace x \
+#define DECLARE_GLOBAL_UNARY_OPERATOR(container, memberCppName) \
+	DECLARE_GLOBAL_NAMESPACE(container, memberCppName) \
 	{ \
-		extern const std::shared_ptr<Symbol> symbol; \
-		\
-		inline Access expression() \
-		{ \
-			return container ::expression().Acs(symbol); \
-		} \
-		\
 		inline Apply Apply(Expression &&un) \
 		{ \
 			return Expressive::Apply(expression(), un); \
 		} \
 	}
 
-#define DECLARE_GLOBAL_BINARY_OPERATOR(container, x) \
-	namespace x \
+#define DECLARE_GLOBAL_BINARY_OPERATOR(container, memberCppName) \
+	DECLARE_GLOBAL_NAMESPACE(container, memberCppName) \
 	{ \
-		extern const std::shared_ptr<Symbol> symbol; \
-		\
-		inline Access expression() \
-		{ \
-			return container ::expression().Acs(symbol); \
-		} \
-		\
 		inline Apply Apply(Expression &&left, Expression &&right) \
 		{ \
 			return Expressive::Apply(Expressive::Apply(expression(), left), right); \
@@ -47,18 +34,13 @@ namespace Common
 {
 	namespace Standard
 	{
-		namespace Math
+		DECLARE_STANDARD_GLOBAL_NAMESPACE(Math)
 		{
-			extern const std::shared_ptr<Symbol> symbol;
-			inline Access expression()
-			{
-				return Standard::expression().Acs(symbol);
-			}
-
 			DECLARE_GLOBAL_UNARY_OPERATOR(Math, Not);
 			DECLARE_GLOBAL_BINARY_OPERATOR(Math, Or);
 			DECLARE_GLOBAL_BINARY_OPERATOR(Math, And);
 
+			DECLARE_GLOBAL_BINARY_OPERATOR(Math, Equals);
 			DECLARE_GLOBAL_BINARY_OPERATOR(Math, LessThan);
 			DECLARE_GLOBAL_BINARY_OPERATOR(Math, GreaterThan);
 			DECLARE_GLOBAL_BINARY_OPERATOR(Math, LessThanOrEquals);

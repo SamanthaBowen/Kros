@@ -3,7 +3,11 @@
 
 #include <memory>
 #include <unordered_map>
-#include "../Cell.hpp"
+
+#include <boost/range/any_range.hpp>
+#include <boost/range/adaptor/transformed.hpp>
+
+#include "../Compartment.hpp"
 #include "../Widget.hpp"
 
 namespace Unicorn
@@ -17,7 +21,16 @@ namespace Containers
 	class Container :
 		public Widget
 	{
+		private:
+			static std::shared_ptr<Widget> GetKey(std::pair<std::shared_ptr<Widget>, std::shared_ptr<Compartment>> kvPair);
+
+			std::unordered_map<std::shared_ptr<Widget>, std::shared_ptr<Compartment>> mCellsByWidget;
 		public:
+			inline auto GetWidgets() const// -> decltype(mCellsByWidget | boost::adaptors::transformed(GetKey))
+			{
+				return mCellsByWidget | boost::adaptors::transformed([](auto &&kv) { return kv.first; });
+			}
+
 			template <typename T>
 			std::shared_ptr<T> AddWidget(std::shared_ptr<T> widget)
 			{
@@ -39,13 +52,12 @@ namespace Containers
 
 			template <typename Func>
 			void RemoveWidgetRemovedHandler(Func &&func) { mWidgetRemoved.disconnect(func); }
-		protected:
-			const std::unordered_map<std::shared_ptr<Widget>, std::shared_ptr<Cell>> &GetCellsByWidget() const;
 
+			std::shared_ptr<Compartment> GetCompartment(std::shared_ptr<Widget> widget);
+		protected:
 			virtual void HandleWidgetAdd(std::shared_ptr<Widget> widget) = 0;
 			virtual void HandleWidgetRemove(std::shared_ptr<Widget> widget) = 0;
 		private:
-			std::unordered_map<std::shared_ptr<Widget>, std::shared_ptr<Cell>> mCellsByWidget;
 			boost::signals2::signal<void (std::shared_ptr<Widget>)> mWidgetAdded;
 			boost::signals2::signal<void (std::shared_ptr<Widget>)> mWidgetRemoved;
 

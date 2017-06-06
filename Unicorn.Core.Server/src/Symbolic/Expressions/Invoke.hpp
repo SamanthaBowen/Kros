@@ -1,0 +1,49 @@
+#ifndef Unicorn_Core_Symbolic_Expressions_Invoke_hpp
+#define Unicorn_Core_Symbolic_Expressions_Invoke_hpp
+
+#include <memory>
+#include "Utils/Macros/CloneableMacros.hpp"
+
+#include "Expression.hpp"
+
+namespace Unicorn
+{
+namespace Core
+{
+namespace Symbolic
+{
+namespace Expressions
+{
+	class Invoke :
+		public Expression
+	{
+		public:
+			template <typename Stream>
+			friend Stream &operator <<(Stream &stream, Invoke &expression)
+			{
+				return stream << ExpressionType::Invoke << *expression.mProcedure;
+			}
+
+			Invoke() = delete;
+			Invoke(const Expression &procedure);
+			Invoke(Expression &&procedure);
+
+			virtual bool equals(const Expression &other) const override;
+			virtual std::size_t hash_code() const override;
+
+			DECLARE_CLONE_OVERRIDES(Expression, Invoke);
+
+			virtual std::string ToString() const override;
+			virtual ExpressionType GetType() const override;
+		private:
+			std::shared_ptr<const Expression> mProcedure;
+	};
+}
+}
+}
+}
+
+#define Unicorn_Core_Symbolic_Expressions_Invoke_hpp_1
+#include "ExpressionIo.hpp"
+
+#endif

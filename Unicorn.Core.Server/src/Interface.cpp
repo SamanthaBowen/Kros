@@ -6,24 +6,29 @@ using namespace boost::uuids;
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Core;
-using namespace Unicorn::Core::Expressive;
+using namespace Unicorn::Core::Symbolic;
 
 Interface::Interface(const Id &id) :
-	Symbol(nullptr, id.GetReverseDomainName()),
+	Symbol(nullptr, nullptr, id.GetReverseDomainName()),
 	mUuid(id.GetUuid())
 {
 }
 
 Interface::Interface(Id &&id) :
-	Symbol(nullptr, std::move(id.GetReverseDomainName())),
+	Symbol(nullptr, nullptr, std::move(id.GetReverseDomainName())),
 	mUuid(std::move(id.GetUuid()))
 {
 }
 
 Interface::Interface(uuid &&uuid, string &&reverseDomainName) :
-	Symbol(nullptr, std::move(reverseDomainName)),
+	Symbol(nullptr, nullptr, std::move(reverseDomainName)),
 	mUuid(std::move(uuid))
 {
+}
+
+shared_ptr<Interface> Interface::GetInterface()
+{
+	return shared_from_this();
 }
 
 Id Interface::GetId() const

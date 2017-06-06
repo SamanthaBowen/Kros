@@ -1,0 +1,53 @@
+#ifndef Unicorn_Core_Symbolic_Expressions_Access_hpp
+#define Unicorn_Core_Symbolic_Expressions_Access_hpp
+
+#include <memory>
+#include "Utils/Macros/CloneableMacros.hpp"
+
+#include "Expression.hpp"
+#include "../Symbol.hpp"
+
+namespace Unicorn
+{
+namespace Core
+{
+namespace Symbolic
+{
+namespace Expressions
+{
+	class Expression;
+
+	class Access :
+		public Expression
+	{
+		public:
+			template <typename Stream>
+			friend Stream &operator <<(Stream &stream, Access &expression)
+			{
+				return stream << ExpressionType::Access << *expression.mContainer << *expression.mMember;
+			}
+
+			Access() = delete;
+			Access(const Expression &container, std::shared_ptr<Symbol> member);
+			Access(Expression &&container, std::shared_ptr<Symbol> member);
+
+			virtual bool equals(const Expression &other) const override;
+			virtual std::size_t hash_code() const override;
+
+			DECLARE_CLONE_OVERRIDES(Expression, Access);
+
+			virtual std::string ToString() const override;
+			virtual ExpressionType GetType() const override;
+		private:
+			std::shared_ptr<const Expression> mContainer;
+			std::shared_ptr<Symbol> mMember;
+	};
+}
+}
+}
+}
+
+#define Unicorn_Core_Symbolic_Expressions_Access_hpp_1
+#include "ExpressionIo.hpp"
+
+#endif

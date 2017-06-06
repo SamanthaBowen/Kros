@@ -1,0 +1,75 @@
+#ifndef Unicorn_Core_Expressive_Common_Standard_hpp
+#define Unicorn_Core_Expressive_Common_Standard_hpp
+
+#include <memory>
+
+#include "../../Interface.hpp"
+#include "detail/DeclarationMacros.hpp"
+#include "detail/DeclarationMacros.hpp"
+#include "../../Symbolic/Expressions/Root.hpp"
+#include "../../Symbolic/Expressions/Expression.hpp"
+
+namespace Unicorn
+{
+namespace Core
+{
+namespace Symbolic
+{
+namespace Common
+{
+	DECLARE_INTERFACE(Standard)
+	{
+		DECLARE_SYMBOL(Accesslevel);
+
+		namespace Accesslevel
+		{
+			DECLARE_SYMBOL(Private);
+			DECLARE_SYMBOL(ProtectedFragment);
+		}
+
+		DECLARE_GLOBAL_NAMESPACE(Standard, Object)
+		{
+			DECLARE_FIELD(Type);
+
+			DECLARE_GLOBAL_BINARY_OPERATOR(Object, Equals);
+			DECLARE_GLOBAL_BINARY_OPERATOR(Object, Is);
+
+			DECLARE_FIELD(Convert);
+			DECLARE_FIELD(ConvertWith);
+		}
+
+		DECLARE_GLOBAL_MEMBER(Standard, Namespace);
+
+		DECLARE_GLOBAL_NAMESPACE(Standard, Type)
+		{
+			DECLARE_FIELD(Instance);
+			DECLARE_FIELD(InstanceWith);
+			DECLARE_FIELD(Construct);
+			DECLARE_FIELD(ConstructWith);
+		}
+
+		DECLARE_GLOBAL_NAMESPACE(Standard, Function)
+		{
+			inline Expressions::Apply Apply(Expressions::Expression &&parameterType, Expressions::Expression &&resultType)
+			{
+				return expression().Aply(std::move(parameterType)).Aply(std::move(resultType));
+			}
+		}
+
+		DECLARE_GLOBAL_NAMESPACE(Standard, Procedure)
+		{
+			inline Expressions::Apply Apply(Expressions::Expression &&resultType)
+			{
+				return expression().Aply(std::move(resultType));
+			}
+		}
+	}
+}
+}
+}
+}
+
+#include "../../Symbolic/Common/detail/Standard.Primitives.hpp"
+#include "../../Symbolic/Common/detail/Standard.Misc.hpp"
+
+#endif

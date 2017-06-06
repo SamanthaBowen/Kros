@@ -1,0 +1,42 @@
+#ifndef Unicorn_Core_Symbolic_Expressions_Root_hpp
+#define Unicorn_Core_Symbolic_Expressions_Root_hpp
+
+#include "Utils/Macros/CloneableMacros.hpp"
+
+#include "Expression.hpp"
+
+namespace Unicorn
+{
+namespace Core
+{
+namespace Symbolic
+{
+namespace Expressions
+{
+	class Root :
+		public Expression
+	{
+		public:
+			template <typename Stream>
+			friend Stream &operator <<(Stream &stream, Root &expression)
+			{
+				return stream << ExpressionType::Root;
+			}
+
+			virtual bool equals(const Expression &other) const override;
+			virtual std::size_t hash_code() const override;
+
+			DECLARE_CLONE_OVERRIDES(Expression, Root);
+
+			virtual std::string ToString() const override;
+			virtual ExpressionType GetType() const override;
+	};
+}
+}
+}
+}
+
+#define Unicorn_Core_Symbolic_Expressions_Root_hpp_1
+#include "ExpressionIo.hpp"
+
+#endif

@@ -1,0 +1,57 @@
+#ifndef Unicorn_Core_Symbolic_Expressions_ExpressionIo_hpp
+
+#if \
+	defined(Unicorn_Core_Symbolic_Expressions_Access_hpp_1) && \
+	defined(Unicorn_Core_Symbolic_Expressions_Apply_hpp_1) && \
+	defined(Unicorn_Core_Symbolic_Expressions_ExpressionOf_hpp_1) && \
+	defined(Unicorn_Core_Symbolic_Expressions_Invoke_hpp_1) && \
+	defined(Unicorn_Core_Symbolic_Expressions_Root_hpp_1) && \
+	defined(Unicorn_Core_Symbolic_Expressions_SymbolOf_hpp_1)
+#define Unicorn_Core_Symbolic_Expressions_ExpressionIo_hpp
+
+namespace Unicorn
+{
+namespace Core
+{
+namespace Symbolic
+{
+namespace Expressions
+{
+	template <typename Stream>
+	Stream &operator <<(Stream &stream, Expression &expression)
+	{
+		switch (expression.GetType())
+		{
+			case Expression::ExpressionType::Literal:
+				// TODO: Implement.
+				break;
+			case Expression::ExpressionType::Root:
+				return stream << static_cast<Root&>(expression);
+			case Expression::ExpressionType::Access:
+				return stream << static_cast<Access&>(expression);
+			case Expression::ExpressionType::Apply:
+				return stream << static_cast<Apply&>(expression);
+			case Expression::ExpressionType::ExpressionOf:
+				return stream << static_cast<ExpressionOf&>(expression);
+			case Expression::ExpressionType::SymbolOf:
+				return stream << static_cast<SymbolOf&>(expression);
+			case Expression::ExpressionType::Placeholder:
+				// TODO: Implement.
+				break;
+			case Expression::ExpressionType::Invoke:
+				return stream << static_cast<Invoke&>(expression);
+			default:
+				// TODO: Exception.
+				break;
+		}
+
+		return stream;
+	}
+}
+}
+}
+}
+
+#endif
+
+#endif

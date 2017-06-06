@@ -9,7 +9,7 @@ void Container::AddWidgetImpl(shared_ptr<Widget> widget)
 {
 	if (!mCellsByWidget.count(widget))
 	{
-		mCellsByWidget[widget] = AddChild(yield_shared(new Cell(widget)));
+		mCellsByWidget[widget] = AddChild(yield_shared(new Compartment(widget)));
 		HandleWidgetAdd(widget);
 		mWidgetAdded(widget);
 	}
@@ -29,7 +29,7 @@ bool Container::RemoveWidget(shared_ptr<Widget> widget)
 		return false;
 }
 
-const unordered_map<std::shared_ptr<Widget>, std::shared_ptr<Cell>> &Container::GetCellsByWidget() const
+shared_ptr<Compartment> Container::GetCompartment(shared_ptr<Widget> widget)
 {
-	return mCellsByWidget;
+	return mCellsByWidget[widget];
 }

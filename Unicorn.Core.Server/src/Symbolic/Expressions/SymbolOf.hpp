@@ -1,0 +1,49 @@
+#ifndef Unicorn_Core_Symbolic_Expressions_SymbolOf_hpp
+#define Unicorn_Core_Symbolic_Expressions_SymbolOf_hpp
+
+#include <memory>
+#include "Utils/Macros/CloneableMacros.hpp"
+
+#include "../Symbol.hpp"
+#include "Expression.hpp"
+
+namespace Unicorn
+{
+namespace Core
+{
+namespace Symbolic
+{
+namespace Expressions
+{
+	class SymbolOf :
+		public Expression
+	{
+		public:
+			template <typename Stream>
+			friend Stream &operator <<(Stream &stream, SymbolOf &expression)
+			{
+				return stream << ExpressionType::SymbolOf << *expression.mSymbol;
+			}
+
+			SymbolOf() = delete;
+			SymbolOf(std::shared_ptr<Symbol> symbol);
+
+			virtual bool equals(const Expression &other) const override;
+			virtual std::size_t hash_code() const override;
+
+			DECLARE_CLONE_OVERRIDES(Expression, SymbolOf);
+
+			virtual std::string ToString() const override;
+			virtual ExpressionType GetType() const override;
+		private:
+			std::shared_ptr<Symbol> mSymbol;
+	};
+}
+}
+}
+}
+
+#define Unicorn_Core_Symbolic_Expressions_SymbolOf_hpp_1
+#include "ExpressionIo.hpp"
+
+#endif

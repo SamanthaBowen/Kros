@@ -1,0 +1,52 @@
+#ifndef Unicorn_Core_Symbolic_Expressions_Apply_hpp
+#define Unicorn_Core_Symbolic_Expressions_Apply_hpp
+
+#include <memory>
+#include "Utils/Macros/CloneableMacros.hpp"
+
+#include "Expression.hpp"
+
+namespace Unicorn
+{
+namespace Core
+{
+namespace Symbolic
+{
+namespace Expressions
+{
+	class Expression;
+
+	class Apply :
+		public Expression
+	{
+		public:
+			template <typename Stream>
+			friend Stream &operator <<(Stream &stream, Apply &expression)
+			{
+				return stream << ExpressionType::Apply << *expression.mFunction << *expression.mArgument;
+			}
+
+			Apply() = delete;
+			Apply(const Expression &function, const Expression &argument);
+			Apply(Expression &&function, Expression &&argument);
+
+			virtual bool equals(const Expression &other) const override;
+			virtual std::size_t hash_code() const override;
+
+			DECLARE_CLONE_OVERRIDES(Expression, Apply);
+
+			virtual std::string ToString() const override;
+			virtual ExpressionType GetType() const override;
+		private:
+			std::shared_ptr<const Expression> mFunction;
+			std::shared_ptr<const Expression> mArgument;
+	};
+}
+}
+}
+}
+
+#define Unicorn_Core_Symbolic_Expressions_Apply_hpp_1
+#include "ExpressionIo.hpp"
+
+#endif

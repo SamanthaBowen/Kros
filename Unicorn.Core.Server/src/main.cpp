@@ -6,21 +6,26 @@
 #include <boost/uuid/nil_generator.hpp>
 
 #include "Interface.hpp"
-#include "Expressive/Access.hpp"
-#include "Expressive/Apply.hpp"
-#include "Expressive/Expression.hpp"
-#include "Expressive/ExpressionOf.hpp"
-#include "Expressive/Invoke.hpp"
-#include "Expressive/Root.hpp"
-#include "Expressive/Symbol.hpp"
-#include "Expressive/SymbolOf.hpp"
+
+#include "Symbolic/Symbol.hpp"
+
+#include "Symbolic/Expressions/Access.hpp"
+#include "Symbolic/Expressions/Apply.hpp"
+#include "Symbolic/Expressions/Expression.hpp"
+#include "Symbolic/Expressions/ExpressionOf.hpp"
+#include "Symbolic/Expressions/Invoke.hpp"
+#include "Symbolic/Expressions/Root.hpp"
+#include "Symbolic/Expressions/SymbolOf.hpp"
+
+#include "Symbolic/Common/Standard.hpp"
 
 using namespace std;
 using namespace boost::uuids;
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Core;
-using namespace Unicorn::Core::Expressive;
+using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::Expressions;
 
 static unordered_map<string, shared_ptr<Symbol>> gSymbolMap;
 
@@ -34,14 +39,7 @@ shared_ptr<Expression> ProcessExpression(const char *&c);
 int main()
 {
 	cout << "Adding Symbols" << endl;
-	shared_ptr<Interface> standard = make_shared<Interface>(Id(nil_uuid(), "Standard"));
-	shared_ptr<Symbol> standardObject = standard->CreateSubsymbol("object");
-	shared_ptr<Symbol> standardCollections = standard->CreateSubsymbol("Collections");
-	shared_ptr<Symbol> standardCollectionsList = standardCollections->CreateSubsymbol("list");
-	AddSymbol(standard);
-	AddSymbol(standardObject);
-	AddSymbol(standardCollections);
-	AddSymbol(standardCollectionsList);
+	AddSymbol(Common::Standard::symbol);
 
 	cout << "Here we go..." << endl;
 
@@ -90,9 +88,9 @@ shared_ptr<Expression> ProcessExpression(const char *&c)
 
 		switch (t)
 		{
-			case 'c':
+			case 'm':
 				return ProcessAccess(c);
-			case 'p':
+			case 'a':
 				return ProcessApply(c);
 			case 'e':
 				return ProcessExpressionOf(c);
@@ -121,17 +119,36 @@ shared_ptr<Symbol> ProcessSymbol(const char *&c)
 	if (delimiter == '\0')
 		return nullptr;
 
+	shared_ptr<Symbol> symbol = nullptr;
+
 	const char *start = ++c;
 
 	while (c[0] != '\0')
 	{
 		char t = (c++)[0];
 
-		if (t == delimiter)
+		if (t == '.' || t == delimiter)
 		{
 			string symbolName = string(start, (c - 1) - start);
 
-			return gSymbolMap[symbolName];
+			shared_ptr<Symbol> subsymbol;
+
+			if (symbol == nullptr)
+				subsymbol = gSymbolMap[symbolName];
+			else
+				subsymbol = symbol->GetSubsymbol(symbolName);
+
+			if (subsymbol)
+			{
+				symbol = subsymbol;
+
+				if (t == delimiter)
+					return symbol;
+				else
+					start = c;
+			}
+			else if (t == delimiter)
+				return nullptr;
 		}
 	}
 

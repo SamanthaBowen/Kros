@@ -4,14 +4,14 @@
 #include <boost/uuid/uuid.hpp>
 #include "Utils/Id.hpp"
 
-#include "Expressive/Symbol.hpp"
+#include "Symbolic/Symbol.hpp"
 
 namespace Unicorn
 {
 namespace Core
 {
 	class Interface :
-		public Expressive::Symbol
+		public Symbolic::Symbol, public std::enable_shared_from_this<Interface>
 	{
 		public:
 			Interface(const Utils::Id &id);
@@ -19,6 +19,7 @@ namespace Core
 			Interface(boost::uuids::uuid &&uuid, std::string &&reverseDomainName);
 			virtual ~Interface() = default;
 
+			virtual std::shared_ptr<Interface> GetInterface() override;
 			Utils::Id GetId() const;
 		private:
 			boost::uuids::uuid mUuid;

@@ -1,0 +1,3 @@
+[submodule "modified-external/OIS"]
+	path = modified-external/OIS
+	url = https://github.com/wgois/OIS.git

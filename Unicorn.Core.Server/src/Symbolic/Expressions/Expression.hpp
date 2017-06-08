@@ -17,13 +17,6 @@ namespace Symbolic
 {
 namespace Expressions
 {
-	class Root;
-	class Access;
-	class Apply;
-	class ExpressionOf;
-	class SymbolOf;
-	class Invoke;
-
 	class Expression :
 		public Utils::equatable<Expression>, public Utils::cloneable<Expression>
 	{
@@ -49,19 +42,16 @@ namespace Expressions
 			};
 
 			template <typename Stream>
-			friend Stream &operator <<(Stream &stream, Expression &expression);
-
-			template <typename Stream>
 			static std::shared_ptr<Expression> deserialize(Stream &stream);
 
 			virtual ~Expression();
 
 			virtual std::string ToString() const = 0;
 			virtual ExpressionType GetType() const = 0;
-
-			Access Acs(std::shared_ptr<Symbol> member) const;
-			Apply Aply(Expression &&argument) const;
 	};
+
+	template <typename Stream>
+	Stream &operator <<(Stream &stream, const Expression &expression);
 }
 }
 }
@@ -69,12 +59,6 @@ namespace Expressions
 
 DECLARE_AND_DEFINE_STD_HASH(Unicorn::Core::Symbolic::Expressions::Expression);
 
-#include "Root.hpp"
-#include "Access.hpp"
-#include "Apply.hpp"
-#include "ExpressionOf.hpp"
-#include "SymbolOf.hpp"
-#include "Invoke.hpp"
-#include "ExpressionIo.hpp"
+#include "Expressions.hpp"
 
 #endif

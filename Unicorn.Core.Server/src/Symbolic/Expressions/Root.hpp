@@ -18,7 +18,7 @@ namespace Expressions
 	{
 		public:
 			template <typename Stream>
-			friend Stream &operator <<(Stream &stream, Root &expression)
+			friend Stream &operator <<(Stream &stream, const Root &expression)
 			{
 				return stream << ExpressionType::Root;
 			}
@@ -43,6 +43,6 @@ namespace Expressions
 }
 
 #define Unicorn_Core_Symbolic_Expressions_Root_hpp_1
-#include "ExpressionIo.hpp"
+#include "Expressions.hpp"
 
 #endif

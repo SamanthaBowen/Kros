@@ -22,9 +22,9 @@ namespace Expressions
 	{
 		public:
 			template <typename Stream>
-			friend Stream &operator <<(Stream &stream, Access &expression)
+			friend Stream &operator <<(Stream &stream, const Access &expression)
 			{
-				return stream << ExpressionType::Access << *expression.mContainer << *expression.mMember;
+				return stream << ExpressionType::Access << *expression.mContainer << expression.mMember;
 			}
 
 			template <typename Stream>
@@ -34,7 +34,7 @@ namespace Expressions
 				std::shared_ptr<Symbol> member;
 				stream >> member;
 
-				return std::make_shared<Access>(container, member);
+				return std::make_shared<Access>(*container, member);
 			}
 
 			Access() = delete;
@@ -58,6 +58,6 @@ namespace Expressions
 }
 
 #define Unicorn_Core_Symbolic_Expressions_Access_hpp_1
-#include "ExpressionIo.hpp"
+#include "Expressions.hpp"
 
 #endif

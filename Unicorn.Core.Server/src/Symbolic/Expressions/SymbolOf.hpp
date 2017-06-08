@@ -20,9 +20,9 @@ namespace Expressions
 	{
 		public:
 			template <typename Stream>
-			friend Stream &operator <<(Stream &stream, SymbolOf &expression)
+			friend Stream &operator <<(Stream &stream, const SymbolOf &expression)
 			{
-				return stream << ExpressionType::SymbolOf << *expression.mSymbol;
+				return stream << ExpressionType::SymbolOf << expression.mSymbol;
 			}
 
 			template <typename Stream>
@@ -53,6 +53,6 @@ namespace Expressions
 }
 
 #define Unicorn_Core_Symbolic_Expressions_SymbolOf_hpp_1
-#include "ExpressionIo.hpp"
+#include "Expressions.hpp"
 
 #endif

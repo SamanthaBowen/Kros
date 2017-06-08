@@ -19,7 +19,7 @@ namespace Expressions
 	{
 		public:
 			template <typename Stream>
-			friend Stream &operator <<(Stream &stream, Invoke &expression)
+			friend Stream &operator <<(Stream &stream, const Invoke &expression)
 			{
 				return stream << ExpressionType::Invoke << *expression.mProcedure;
 			}
@@ -27,7 +27,7 @@ namespace Expressions
 			template <typename Stream>
 			static std::shared_ptr<Invoke> deserialize(Stream &stream)
 			{
-				return std::make_shared<Invoke>(Expression::deserialize(stream));
+				return std::make_shared<Invoke>(*Expression::deserialize(stream));
 			}
 
 			Invoke() = delete;
@@ -50,6 +50,6 @@ namespace Expressions
 }
 
 #define Unicorn_Core_Symbolic_Expressions_Invoke_hpp_1
-#include "ExpressionIo.hpp"
+#include "Expressions.hpp"
 
 #endif

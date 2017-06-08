@@ -52,7 +52,16 @@ namespace Common
 		{
 			inline Expressions::Apply Apply(Expressions::Expression &&parameterType, Expressions::Expression &&resultType)
 			{
-				return expression().Aply(std::move(parameterType)).Aply(std::move(resultType));
+				return
+					Expressions::Apply
+					(
+						Expressions::Apply
+						(
+							expression(),
+							std::move(parameterType)
+						),
+						std::move(resultType)
+					);
 			}
 		}
 
@@ -60,7 +69,7 @@ namespace Common
 		{
 			inline Expressions::Apply Apply(Expressions::Expression &&resultType)
 			{
-				return expression().Aply(std::move(resultType));
+				return Expressions::Apply(expression(), std::move(resultType));
 			}
 		}
 	}

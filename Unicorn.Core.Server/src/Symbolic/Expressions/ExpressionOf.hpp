@@ -19,7 +19,7 @@ namespace Expressions
 	{
 		public:
 			template <typename Stream>
-			friend Stream &operator <<(Stream &stream, ExpressionOf &expression)
+			friend Stream &operator <<(Stream &stream, const ExpressionOf &expression)
 			{
 				return stream << ExpressionType::ExpressionOf << *expression.mExpression;
 			}
@@ -27,7 +27,7 @@ namespace Expressions
 			template <typename Stream>
 			static std::shared_ptr<ExpressionOf> deserialize(Stream &stream)
 			{
-				return std::make_shared<ExpressionOf>(Expression::deserialize(stream));
+				return std::make_shared<ExpressionOf>(*Expression::deserialize(stream));
 			}
 
 			ExpressionOf() = delete;
@@ -50,6 +50,6 @@ namespace Expressions
 }
 
 #define Unicorn_Core_Symbolic_Expressions_ExpressionOf_hpp_1
-#include "ExpressionIo.hpp"
+#include "Expressions.hpp"
 
 #endif

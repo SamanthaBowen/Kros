@@ -21,7 +21,7 @@ namespace Expressions
 	{
 		public:
 			template <typename Stream>
-			friend Stream &operator <<(Stream &stream, Apply &expression)
+			friend Stream &operator <<(Stream &stream, const Apply &expression)
 			{
 				return stream << ExpressionType::Apply << *expression.mFunction << *expression.mArgument;
 			}
@@ -32,7 +32,7 @@ namespace Expressions
 				auto function = Expression::deserialize(stream);
 				auto argument = Expression::deserialize(stream);
 
-				return std::make_shared<Apply>(function, argument);
+				return std::make_shared<Apply>(*function, *argument);
 			}
 
 			Apply() = delete;
@@ -56,6 +56,6 @@ namespace Expressions
 }
 
 #define Unicorn_Core_Symbolic_Expressions_Apply_hpp_1
-#include "ExpressionIo.hpp"
+#include "Expressions.hpp"
 
 #endif

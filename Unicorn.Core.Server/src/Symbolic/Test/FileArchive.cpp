@@ -1,9 +1,69 @@
+#include <array>
+#include <boost/endian/conversion.hpp>
+
 #include "FileArchive.hpp"
 
 using namespace std;
+using namespace boost::endian;
 
 using namespace Unicorn::Core::Symbolic;
 using namespace Unicorn::Core::Symbolic::Expressions;
+
+ofstream &Unicorn::Core::Symbolic::operator<<(ofstream &file, const FileArchive &archive)
+{
+	uint64_t symbolCountL = native_to_little(archive.mSymbols.size());
+
+	file.write(reinterpret_cast<char*>(&symbolCountL), sizeof(symbolCountL));
+
+	for (int i = 0; i < archive.mIndexNext; ++i)
+	{
+		auto symbol = archive.mSymbols.right.at(i);
+		uint64_t supersymbolIndexL;
+
+		if (auto supersymbol = symbol->GetSupersymbol())
+			supersymbolIndexL = native_to_little(archive.mSymbols.left.at(supersymbol));
+		else
+			supersymbolIndexL = numeric_limits<uint64_t>::max();
+
+		file.write(reinterpret_cast<char*>(&supersymbolIndexL), sizeof(supersymbolIndexL));
+		file << symbol->GetName() << '\0';
+	}
+
+	for (char c : archive.mData)
+		file.put(c);
+
+	return file;
+}
+
+ifstream &Unicorn::Core::Symbolic::operator>>(ifstream &file, FileArchive &archive)
+{
+	uint64_t symbolCountN;
+
+	file.read(reinterpret_cast<char*>(&symbolCountN), sizeof(symbolCountN));
+	symbolCountN = little_to_native(symbolCountN);
+
+	for (int i = 0; i < symbolCountN; ++i)
+	{
+		uint64_t supersymbolIndexN;
+
+		file.read(reinterpret_cast<char*>(&supersymbolIndexN), sizeof(supersymbolIndexN));
+		supersymbolIndexN = little_to_native(supersymbolIndexN);
+
+		string name;
+		getline(file, name, '\0');
+
+		if (supersymbolIndexN != numeric_limits<uint64_t>::max())
+			archive.mSymbols.left.insert({archive.mSymbols.right.at(supersymbolIndexN)->GetSubsymbol(name), archive.mIndexNext++});
+		else
+			archive.mSymbols.left.insert({archive.mInterfaces[name], archive.mIndexNext++});
+	}
+
+	char c;
+	while (file.get(c))
+		archive.mData.push_back(c);
+
+	return file;
+}
 
 FileArchive::FileArchive() :
 	mIndexNext(0)
@@ -20,8 +80,49 @@ FileArchive &FileArchive::operator<<(Expression::ExpressionType expressionType)
 FileArchive &FileArchive::operator<<(shared_ptr<Symbol> symbol)
 {
 	if (!mSymbols.left.count(symbol))
-		mSymbols.left.insert(symbol, mIndexNext++);
+	{
+		if (auto supersymbol = symbol->GetSupersymbol())
+		{
+			if (!mSymbols.left.count(supersymbol))
+				*this << supersymbol;
+		}
+
+		mSymbols.left.insert({symbol, mIndexNext++});
+	}
 
 	uint64_t index = mSymbols.left.at(symbol);
-	// TODO: Endian.
+	index = native_to_little(index);
+
+	for (int i = 0; i < sizeof(index); ++i)
+		mData.push_back(reinterpret_cast<char*>(&index)[i]);
+
+	return *this;
+}
+
+FileArchive &FileArchive::operator>>(Expression::ExpressionType &expressionType)
+{
+	expressionType = Expression::ExpressionType(mData.front());
+	mData.pop_front();
+
+	return *this;
+}
+
+FileArchive &FileArchive::operator>>(shared_ptr<Symbol> &symbol)
+{
+	uint64_t index;
+
+	for (int i = 0; i < sizeof(index); ++i)
+	{
+		reinterpret_cast<char*>(&index)[i] = mData.front();
+		mData.pop_front();
+	}
+
+	symbol = mSymbols.right.at(little_to_native(index));
+
+	return *this;
+}
+
+void FileArchive::AddInterface(shared_ptr<Interface> interface)
+{
+	mInterfaces[interface->GetName()] = interface;
 }

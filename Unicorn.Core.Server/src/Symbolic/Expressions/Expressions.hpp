@@ -1,4 +1,14 @@
-#ifndef Unicorn_Core_Symbolic_Expressions_ExpressionIo_hpp
+#ifndef Unicorn_Core_Symbolic_Expressions_Expressions_hpp
+
+#include "Expression.hpp"
+#include "Access.hpp"
+#include "Apply.hpp"
+#include "ExpressionOf.hpp"
+#include "Invoke.hpp"
+#include "Root.hpp"
+#include "SymbolOf.hpp"
+
+#ifndef Unicorn_Core_Symbolic_Expressions_Expressions_hpp
 
 #if \
 	defined(Unicorn_Core_Symbolic_Expressions_Access_hpp_1) && \
@@ -7,7 +17,7 @@
 	defined(Unicorn_Core_Symbolic_Expressions_Invoke_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_Root_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_SymbolOf_hpp_1)
-#define Unicorn_Core_Symbolic_Expressions_ExpressionIo_hpp
+#define Unicorn_Core_Symbolic_Expressions_Expressions_hpp
 
 namespace Unicorn
 {
@@ -18,7 +28,7 @@ namespace Symbolic
 namespace Expressions
 {
 	template <typename Stream>
-	Stream &operator <<(Stream &stream, Expression &expression)
+	Stream &operator <<(Stream &stream, const Expression &expression)
 	{
 		switch (expression.GetType())
 		{
@@ -26,20 +36,20 @@ namespace Expressions
 				// TODO: Implement.
 				break;
 			case Expression::ExpressionType::Root:
-				return stream << static_cast<Root&>(expression);
+				return stream << static_cast<const Root&>(expression);
 			case Expression::ExpressionType::Access:
-				return stream << static_cast<Access&>(expression);
+				return stream << static_cast<const Access&>(expression);
 			case Expression::ExpressionType::Apply:
-				return stream << static_cast<Apply&>(expression);
+				return stream << static_cast<const Apply&>(expression);
 			case Expression::ExpressionType::ExpressionOf:
-				return stream << static_cast<ExpressionOf&>(expression);
+				return stream << static_cast<const ExpressionOf&>(expression);
 			case Expression::ExpressionType::SymbolOf:
-				return stream << static_cast<SymbolOf&>(expression);
+				return stream << static_cast<const SymbolOf&>(expression);
 			case Expression::ExpressionType::Placeholder:
 				// TODO: Implement.
 				break;
 			case Expression::ExpressionType::Invoke:
-				return stream << static_cast<Invoke&>(expression);
+				return stream << static_cast<const Invoke&>(expression);
 			default:
 				// TODO: Exception.
 				break;
@@ -86,6 +96,8 @@ namespace Expressions
 }
 }
 
-#endif
+#endif // #if ...
 
-#endif
+#endif // #ifndef Unicorn_Core_Symbolic_Expressions_Expressions_hpp
+
+#endif // #ifndef Unicorn_Core_Symbolic_Expressions_Expressions_hpp

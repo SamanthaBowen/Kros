@@ -1,3 +1,4 @@
+#include <fstream>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -9,15 +10,20 @@
 
 #include "Symbolic/Symbol.hpp"
 
-#include "Symbolic/Expressions/Access.hpp"
-#include "Symbolic/Expressions/Apply.hpp"
-#include "Symbolic/Expressions/Expression.hpp"
-#include "Symbolic/Expressions/ExpressionOf.hpp"
-#include "Symbolic/Expressions/Invoke.hpp"
-#include "Symbolic/Expressions/Root.hpp"
-#include "Symbolic/Expressions/SymbolOf.hpp"
+#define UC_FAIL
+
+#include "Symbolic/Expressions/Expressions.hpp"
+//#include "Symbolic/Expressions/Access.hpp"
+//#include "Symbolic/Expressions/Apply.hpp"
+//#include "Symbolic/Expressions/Expression.hpp"
+//#include "Symbolic/Expressions/ExpressionOf.hpp"
+//#include "Symbolic/Expressions/Invoke.hpp"
+//#include "Symbolic/Expressions/Root.hpp"
+//#include "Symbolic/Expressions/SymbolOf.hpp"
 
 #include "Symbolic/Common/Standard.hpp"
+
+#include "Symbolic/Test/FileArchive.hpp"
 
 using namespace std;
 using namespace boost::uuids;
@@ -41,13 +47,30 @@ int main()
 	cout << "Adding Symbols" << endl;
 	AddSymbol(Common::Standard::symbol);
 
+	/*{
+		cout << "Printing Saved Expression" << endl;
+
+		FileArchive fa;
+		fa.AddInterface(Common::Standard::symbol);
+		ifstream file("/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/Unicorn.Core.Server/SomeExpression.bin");
+
+		file >> fa;
+		auto expr = Expression::deserialize(fa);
+		cout << expr->ToString() << endl;
+
+		file.close();
+	}*/
+
 	cout << "Here we go..." << endl;
 
 	string input;
 
-	while (input != "q")
+	while (true)
 	{
 		cin >> input;
+
+		if (input == "q")
+			break;
 
 		const char *c = input.c_str();
 		auto &&expr = ProcessExpression(c);
@@ -68,6 +91,12 @@ int main()
 			cout << "all hashes equal (" << hash << ')' << endl;
 		else
 			cout << "NOT all hashes equal (" << hash << ')' << endl;
+
+		FileArchive fa;
+		ofstream file("/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/Unicorn.Core.Server/SomeExpression.bin");
+
+		file << (fa << *expr);
+		file.close();
 	}
 
 	return 0;

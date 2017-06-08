@@ -25,11 +25,13 @@ namespace Xr
 	}
 
 	class Root;
+	class XrSesssion;
 
 	class Entity :
 		public Utils::auto_shared<Entity>
 	{
 		friend class Root;
+		friend class XrSession;
 
 		public:
 			Entity();

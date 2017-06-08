@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include <OgreConfigFile.h>
 #include <OgreRoot.h>
 #include <OgreRenderWindow.h>
@@ -14,14 +16,22 @@
 #include "Gestures/Pointing.hpp"
 #include "Tests/Playground.hpp"
 
+#include "Reference/HumanScale.hpp"
+
 using namespace std;
 using namespace OIS;
 
 using namespace Unicorn::Xr;
 
+template <typename T>
+constexpr const T &clamp(const T &val, const T &low, const T &high)
+{
+	return max(low, min(val, high));
+}
+
 XrSession::XrSession() :
 	mXrMouseMode(MouseMode::Cursor),
-	mXrMouseZ(1),
+	mXrMouseZ(Reference::Human::ThumbTipReach::cFemale5p),
 	mShutdown(false)
 {
 	SetupOgreAndOis();
@@ -72,7 +82,7 @@ bool XrSession::SetupOgreAndOis()
 	mSceneManager->addRenderQueueListener(mOverlaySystem.get());
 
 	mCamera = mSceneManager->createCamera("Camera");
-	mCamera->setPosition(Ogre::Vector3(0,0,8));
+	mCamera->setPosition(Ogre::Vector3(0,0,2));
 	mCamera->lookAt(Ogre::Vector3(0,0,-300));
 	mCamera->setNearClipDistance(0.001);
 
@@ -117,13 +127,14 @@ bool XrSession::SetupOgreAndOis()
 
 bool XrSession::SetupXr()
 {
-	mSceneManager->setAmbientLight(Ogre::ColourValue(0.5, 0.5, 0.5));
+	mSceneManager->setAmbientLight(Ogre::ColourValue(0.75, 0.75, 0.75));
 	Ogre::Entity* ogreEntity = mSceneManager->createEntity("ogrehead.mesh");
 	Ogre::SceneNode* ogreNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
 	ogreNode->setPosition(0, -64, -64);
 	ogreNode->attachObject(ogreEntity);
 	Ogre::Light* light = mSceneManager->createLight("MainLight");
-	light->setPosition(20, 80, 50);
+	light->setType(Ogre::Light::LightTypes::LT_POINT);
+	light->setPosition(0, 0, 2);
 
 	Ogre::SceneNode* xrRootNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
 	xrRootNode->setPosition(0, 0, 0);
@@ -132,6 +143,8 @@ bool XrSession::SetupXr()
 	mXrRoot->AddChild(yield_shared(new Xr::Tests::Playground()));
 	mXrPointing = make_shared<Gestures::AbsolutePointing>(Geometry::Ray({{0, 0, 0}}, {{1, 0, 0}}));
 	mXrRoot->InjectGesture(mXrPointing);
+
+	//mXrCursor->mSceneNode->attachObject(light);
 
 	return true;
 }
@@ -268,7 +281,7 @@ bool XrSession::mouseMoved(const MouseEvent &arg)
 	auto &&mouseZ = arg.state.Z.rel;
 
 	if (mouseZ != 0)
-		mXrMouseZ += mouseZ * 0.001;
+		mXrMouseZ = clamp(mXrMouseZ + mouseZ * 0.01/120, 0.0, Reference::Human::ThumbTipReach::cMale95p);
 
 	if (mXrMouseMode == MouseMode::Freelook)
 		mCameraMan->injectMouseMove(arg);

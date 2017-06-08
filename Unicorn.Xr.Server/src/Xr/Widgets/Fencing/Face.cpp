@@ -7,7 +7,7 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-static constexpr double cThickness = 0.01/0.04;
+static constexpr double cThickness = 0.005/0.02;
 
 Face::Face() :
 	FencePiece("Fence Face")

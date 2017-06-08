@@ -5,7 +5,7 @@ using namespace std;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-static constexpr double cWidth = 0.04/0.04;
+static constexpr double cWidth = 0.02/0.02;
 
 Corner::Corner()
 {

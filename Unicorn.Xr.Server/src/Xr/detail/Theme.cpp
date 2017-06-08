@@ -13,7 +13,7 @@ using namespace Ogre;
 
 using namespace Unicorn::Xr::detail;
 
-static const double cFenceThickness = 0.04;
+static const double cFenceThickness = 0.02;
 
 static const double cRegluarAlpha = 0.75;
 static const ColourValue cColorShade2 = ColourValue(0.75, 0.75, 1, cRegluarAlpha);
@@ -95,7 +95,7 @@ MaterialPtr GenerateTestMaterial()
 	Technique *t0 = mat->getTechnique(0);
 	Pass *p0 = t0->getPass(0);
 
-	p0->setLightingEnabled(true);
+	p0->setLightingEnabled(false);
 
 	//p0->setVertexColourTracking(TVC_EMISSIVE | TVC_AMBIENT | TVC_DIFFUSE | TVC_SPECULAR);
 	p0->setVertexColourTracking(TVC_DIFFUSE);

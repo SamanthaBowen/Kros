@@ -1,0 +1,64 @@
+#include "../TestEntity.hpp"
+#include "../Widgets/TestWidget.hpp"
+#include "../Widgets/Containers/Space.hpp"
+#include "../Reference/HumanScale.hpp"
+#include "../Reference/HumanDummy.hpp"
+
+#include "Playground.hpp"
+
+using namespace std;
+
+using namespace Unicorn::Utils;
+
+using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Widgets;
+using namespace Unicorn::Xr::Widgets::Containers;
+using namespace Unicorn::Xr::Tests;
+using namespace Unicorn::Xr::Reference;
+
+Playground::Playground()
+{
+	auto testEntity = yield_shared(new TestEntity());
+	testEntity->SetPose(Pose(0, 8, 0));
+	AddChild(testEntity);
+
+	auto dummy = yield_shared(new HumanDummy());
+	dummy->SetPose(Pose(0, -(Human::Height::cMean - Human::Head::Length::cRoughAvg/2)/2, 2 + Human::Head::Length::cRoughAvg));
+	AddChild(dummy);
+
+	auto superspace = yield_shared(new Space());
+	superspace->SetPose(Pose(0, 0, 0));
+	superspace->SetSize({{numeric_limits<double>::infinity(), numeric_limits<double>::infinity(), numeric_limits<double>::infinity()}});
+
+	AddChild(superspace);
+
+	auto space0 = yield_shared(new Space());
+	space0->SetSize({{1, 1, 1}});
+	superspace->AddWidget(space0);
+
+	space0->AddWidget(yield_shared(new TestWidget()));
+	space0->AddWidget(yield_shared(new TestWidget()));
+	space0->AddWidget(yield_shared(new TestWidget()));
+	space0->AddWidget(yield_shared(new TestWidget()));
+
+	space0->AddWidget(yield_shared(new TestWidget()));
+	space0->AddWidget(yield_shared(new TestWidget()));
+	space0->AddWidget(yield_shared(new TestWidget()));
+	space0->AddWidget(yield_shared(new TestWidget()));
+
+	auto space1 = yield_shared(new Space());
+	space1->SetSize({{1, 1, 1}});
+	superspace->AddWidget(space1);
+
+	space1->AddWidget(yield_shared(new TestWidget()));
+	space1->AddWidget(yield_shared(new TestWidget()));
+	space1->AddWidget(yield_shared(new TestWidget()));
+	space1->AddWidget(yield_shared(new TestWidget()));
+
+	space1->AddWidget(yield_shared(new TestWidget()));
+	space1->AddWidget(yield_shared(new TestWidget()));
+	space1->AddWidget(yield_shared(new TestWidget()));
+	space1->AddWidget(yield_shared(new TestWidget()));
+}

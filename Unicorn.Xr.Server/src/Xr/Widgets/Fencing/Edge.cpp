@@ -5,7 +5,7 @@
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-static constexpr double cThickness = 0.02/0.04;
+static constexpr double cThickness = 0.01/0.02;
 
 Edge::Edge() :
 	FencePiece("Fence Edge")

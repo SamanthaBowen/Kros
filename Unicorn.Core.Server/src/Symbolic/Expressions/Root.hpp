@@ -23,6 +23,12 @@ namespace Expressions
 				return stream << ExpressionType::Root;
 			}
 
+			template <typename Stream>
+			static std::shared_ptr<Root> deserialize(Stream &stream)
+			{
+				return std::make_shared<Root>();
+			}
+
 			virtual bool equals(const Expression &other) const override;
 			virtual std::size_t hash_code() const override;
 

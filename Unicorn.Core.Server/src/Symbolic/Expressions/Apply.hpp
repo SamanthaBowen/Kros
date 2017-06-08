@@ -26,6 +26,15 @@ namespace Expressions
 				return stream << ExpressionType::Apply << *expression.mFunction << *expression.mArgument;
 			}
 
+			template <typename Stream>
+			static std::shared_ptr<Apply> deserialize(Stream &stream)
+			{
+				auto function = Expression::deserialize(stream);
+				auto argument = Expression::deserialize(stream);
+
+				return std::make_shared<Apply>(function, argument);
+			}
+
 			Apply() = delete;
 			Apply(const Expression &function, const Expression &argument);
 			Apply(Expression &&function, Expression &&argument);

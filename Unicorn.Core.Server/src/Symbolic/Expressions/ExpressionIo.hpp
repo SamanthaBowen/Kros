@@ -47,6 +47,40 @@ namespace Expressions
 
 		return stream;
 	}
+
+	template <typename Stream>
+	std::shared_ptr<Expression> Expression::deserialize(Stream &stream)
+	{
+		ExpressionType et;
+		stream >> et;
+
+		switch (et)
+		{
+			case Expression::ExpressionType::Literal:
+				// TODO: Implement.
+				break;
+			case Expression::ExpressionType::Root:
+				return Root::deserialize(stream);
+			case Expression::ExpressionType::Access:
+				return Access::deserialize(stream);
+			case Expression::ExpressionType::Apply:
+				return Apply::deserialize(stream);
+			case Expression::ExpressionType::ExpressionOf:
+				return ExpressionOf::deserialize(stream);
+			case Expression::ExpressionType::SymbolOf:
+				return SymbolOf::deserialize(stream);
+			case Expression::ExpressionType::Placeholder:
+				// TODO: Implement.
+				break;
+			case Expression::ExpressionType::Invoke:
+				return Invoke::deserialize(stream);
+			default:
+				// TODO: Exception.
+				break;
+		}
+
+		return nullptr;
+	}
 }
 }
 }

@@ -27,6 +27,16 @@ namespace Expressions
 				return stream << ExpressionType::Access << *expression.mContainer << *expression.mMember;
 			}
 
+			template <typename Stream>
+			static std::shared_ptr<Access> deserialize(Stream &stream)
+			{
+				auto container = Expression::deserialize(stream);
+				std::shared_ptr<Symbol> member;
+				stream >> member;
+
+				return std::make_shared<Access>(container, member);
+			}
+
 			Access() = delete;
 			Access(const Expression &container, std::shared_ptr<Symbol> member);
 			Access(Expression &&container, std::shared_ptr<Symbol> member);

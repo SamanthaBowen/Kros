@@ -24,6 +24,12 @@ namespace Expressions
 				return stream << ExpressionType::ExpressionOf << *expression.mExpression;
 			}
 
+			template <typename Stream>
+			static std::shared_ptr<ExpressionOf> deserialize(Stream &stream)
+			{
+				return std::make_shared<ExpressionOf>(Expression::deserialize(stream));
+			}
+
 			ExpressionOf() = delete;
 			ExpressionOf(const Expression &expression);
 			ExpressionOf(Expression &&expression);

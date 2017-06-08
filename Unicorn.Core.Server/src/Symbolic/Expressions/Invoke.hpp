@@ -24,6 +24,12 @@ namespace Expressions
 				return stream << ExpressionType::Invoke << *expression.mProcedure;
 			}
 
+			template <typename Stream>
+			static std::shared_ptr<Invoke> deserialize(Stream &stream)
+			{
+				return std::make_shared<Invoke>(Expression::deserialize(stream));
+			}
+
 			Invoke() = delete;
 			Invoke(const Expression &procedure);
 			Invoke(Expression &&procedure);

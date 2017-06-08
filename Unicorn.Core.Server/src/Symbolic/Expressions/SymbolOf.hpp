@@ -25,6 +25,15 @@ namespace Expressions
 				return stream << ExpressionType::SymbolOf << *expression.mSymbol;
 			}
 
+			template <typename Stream>
+			static std::shared_ptr<SymbolOf> deserialize(Stream &stream)
+			{
+				std::shared_ptr<Symbol> symbol;
+				stream >> symbol;
+
+				return std::make_shared<SymbolOf>(symbol);
+			}
+
 			SymbolOf() = delete;
 			SymbolOf(std::shared_ptr<Symbol> symbol);
 

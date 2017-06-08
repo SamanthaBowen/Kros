@@ -1,0 +1,295 @@
+#include <OgreConfigFile.h>
+#include <OgreRoot.h>
+#include <OgreRenderWindow.h>
+#include <OgreSceneManager.h>
+#include <OgreOverlaySystem.h>
+#include <OgreCamera.h>
+#include <OgreViewport.h>
+
+#include "XrSession.hpp"
+#include <SdkCameraMan.h>
+
+#include "Root.hpp"
+#include "Cursor.hpp"
+#include "Gestures/Pointing.hpp"
+#include "Tests/Playground.hpp"
+
+using namespace std;
+using namespace OIS;
+
+using namespace Unicorn::Xr;
+
+XrSession::XrSession() :
+	mXrMouseMode(MouseMode::Cursor),
+	mXrMouseZ(1),
+	mShutdown(false)
+{
+	SetupOgreAndOis();
+	SetupXr();
+}
+
+XrSession::~XrSession()
+{
+	mTrayManager.reset();
+	mCameraMan.reset();
+	mOverlaySystem.reset();
+
+	Ogre::WindowEventUtilities::removeWindowEventListener(mWindow, this);
+	windowClosed(mWindow);
+}
+
+bool XrSession::SetupOgreAndOis()
+{
+	mConfigResources = "resources.cfg";
+	mConfigPlugins = "plugins.cfg";
+
+	mOgreRoot = make_unique<Ogre::Root>(mConfigPlugins);
+
+	Ogre::ConfigFile cf;
+	cf.load(mConfigResources);
+
+	for (auto &&section : cf.getSettingsBySection())
+	{
+		auto sectionName = section.first;
+		const Ogre::ConfigFile::SettingsMultiMap &settings = section.second;
+
+		for (auto &&setting : settings)
+		{
+			auto locType = setting.first;
+			auto name = setting.second;
+
+			Ogre::ResourceGroupManager::getSingleton().addResourceLocation(name, locType, sectionName);
+		}
+	}
+
+	if (!mOgreRoot->showConfigDialog())
+		return false;
+
+	mWindow = mOgreRoot->initialise(true, "Unicorn XR Server Simulator");
+
+	mSceneManager = mOgreRoot->createSceneManager(Ogre::ST_GENERIC);
+	mOverlaySystem = make_unique<Ogre::OverlaySystem>();
+	mSceneManager->addRenderQueueListener(mOverlaySystem.get());
+
+	mCamera = mSceneManager->createCamera("Camera");
+	mCamera->setPosition(Ogre::Vector3(0,0,8));
+	mCamera->lookAt(Ogre::Vector3(0,0,-300));
+	mCamera->setNearClipDistance(0.001);
+
+	mCameraMan = make_unique<OgreBites::SdkCameraMan>(mCamera);
+	mCameraMan->setTopSpeed(4);
+
+	Ogre::Viewport *vp = mWindow->addViewport(mCamera);
+	vp->setBackgroundColour(Ogre::ColourValue(0, 0, 0));
+
+	mCamera->setAspectRatio
+	(
+		Ogre::Real(vp->getActualWidth()) / Ogre::Real(vp->getActualHeight())
+	);
+
+	Ogre::TextureManager::getSingleton().setDefaultNumMipmaps(5);
+	Ogre::ResourceGroupManager::getSingleton().initialiseAllResourceGroups();
+
+	size_t windowHnd;
+	mWindow->getCustomAttribute("WINDOW", &windowHnd);
+	mInputManager = OIS::InputManager::createInputSystem(windowHnd);
+
+	mKeyboard = static_cast<OIS::Keyboard*>(mInputManager->createInputObject(OIS::OISKeyboard, true));
+	mMouse = static_cast<OIS::Mouse*>(mInputManager->createInputObject(OIS::OISMouse, true));
+	mMouse->setGrab(false);
+	mMouse->setHide(false);
+	mKeyboard->setEventCallback(this);
+	mMouse->setEventCallback(this);
+	windowResized(mWindow);
+	Ogre::WindowEventUtilities::addWindowEventListener(mWindow, this);
+
+	mInputContext.mKeyboard = mKeyboard;
+	mInputContext.mMouse = mMouse;
+	mTrayManager = make_unique<OgreBites::SdkTrayManager>("InterfaceName", mWindow, mInputContext, (OgreBites::SdkTrayListener*)this);
+	mTrayManager->showFrameStats(OgreBites::TL_BOTTOMLEFT);
+	mTrayManager->showLogo(OgreBites::TL_BOTTOMRIGHT);
+	mTrayManager->hideCursor();
+
+	mOgreRoot->addFrameListener(this);
+
+	return true;
+}
+
+bool XrSession::SetupXr()
+{
+	mSceneManager->setAmbientLight(Ogre::ColourValue(0.5, 0.5, 0.5));
+	Ogre::Entity* ogreEntity = mSceneManager->createEntity("ogrehead.mesh");
+	Ogre::SceneNode* ogreNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
+	ogreNode->setPosition(0, -64, -64);
+	ogreNode->attachObject(ogreEntity);
+	Ogre::Light* light = mSceneManager->createLight("MainLight");
+	light->setPosition(20, 80, 50);
+
+	Ogre::SceneNode* xrRootNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
+	xrRootNode->setPosition(0, 0, 0);
+	mXrRoot = yield_shared(new Xr::Root(xrRootNode));
+	mXrRoot->AddChild(mXrCursor = yield_shared(new Xr::Cursor()));
+	mXrRoot->AddChild(yield_shared(new Xr::Tests::Playground()));
+	mXrPointing = make_shared<Gestures::AbsolutePointing>(Geometry::Ray({{0, 0, 0}}, {{1, 0, 0}}));
+	mXrRoot->InjectGesture(mXrPointing);
+
+	return true;
+}
+
+bool XrSession::Run()
+{
+	/*
+	while (true)
+	{
+		Ogre::WindowEventUtilities::messagePump();
+
+		if (!mOgreRoot->renderOneFrame())
+			return false;
+	}*/
+	mOgreRoot->startRendering();
+	return true;
+}
+
+void XrSession::SetMouseMode(MouseMode mouseMode)
+{
+	mXrMouseMode = mouseMode;
+
+	switch (mouseMode)
+	{
+		case MouseMode::Freelook:
+			mMouse->setGrab(true);
+			mMouse->setHide(true);
+			break;
+		case MouseMode::Cursor:
+			mMouse->setGrab(false);
+			mMouse->setHide(false);
+			break;
+	}
+}
+
+void XrSession::windowResized(Ogre::RenderWindow* rw)
+{
+	unsigned int width, height, depth;
+	int left, top;
+	rw->getMetrics(width, height, depth, left, top);
+
+	const OIS::MouseState &ms = mMouse->getMouseState();
+	ms.width = width;
+	ms.height = height;
+}
+
+void XrSession::windowClosed(Ogre::RenderWindow* rw)
+{
+	if (rw == mWindow)
+	{
+		if (mInputManager)
+		{
+			mInputManager->destroyInputObject(mMouse);
+			mInputManager->destroyInputObject(mKeyboard);
+
+			OIS::InputManager::destroyInputSystem(mInputManager);
+			mInputManager = nullptr;
+		}
+	}
+}
+
+bool XrSession::frameStarted(const Ogre::FrameEvent& evt)
+{
+	mMouse->capture();
+
+	Ogre::Ray oRay;
+
+	if (mXrMouseMode == MouseMode::Freelook)
+		oRay = mCamera->getCameraToViewportRay(0.5, 0.5);
+	else if (mXrMouseMode == MouseMode::Cursor)
+	{
+		auto &&mouseState = mMouse->getMouseState();
+		auto mouseX = double(mouseState.X.abs) / mouseState.width;
+		auto mouseY = double(mouseState.Y.abs) / mouseState.height;
+
+		oRay = mCamera->getCameraToViewportRay(mouseX, mouseY);
+	}
+
+	Unicorn::Xr::Geometry::Ray ray;
+
+	ray.Start = {{oRay.getOrigin().x, oRay.getOrigin().y, oRay.getOrigin().z}};
+	ray.Direction = {{oRay.getDirection().x, oRay.getDirection().y, oRay.getDirection().z}};
+
+	mXrCursor->SetPose(ray.Start + normalized(ray.Direction) * mXrMouseZ);
+	mXrPointing->SetRay(ray);
+
+	return true;
+}
+
+bool XrSession::frameRenderingQueued(const Ogre::FrameEvent& evt)
+{
+	if (mShutdown || mWindow->isClosed())
+		return false;
+
+	mKeyboard->capture();
+	mTrayManager->frameRenderingQueued(evt);
+
+	if (!mTrayManager->isDialogVisible())
+		mCameraMan->frameRenderingQueued(evt);
+
+	return true;
+}
+
+bool XrSession::keyPressed(const KeyEvent &arg)
+{
+	if (arg.key == KC_ESCAPE)
+		mShutdown = true;
+
+	if (mXrMouseMode == MouseMode::Freelook)
+		mCameraMan->injectKeyDown(arg);
+
+	if (arg.key == KeyCode::KC_LSHIFT)
+		SetMouseMode(MouseMode::Freelook);
+
+	return true;
+}
+
+bool XrSession::keyReleased(const KeyEvent &arg)
+{
+	if (arg.key == KeyCode::KC_LSHIFT)
+		SetMouseMode(MouseMode::Cursor);
+
+	if (mXrMouseMode == MouseMode::Freelook)
+		mCameraMan->injectKeyUp(arg);
+
+	return true;
+}
+
+bool XrSession::mouseMoved(const MouseEvent &arg)
+{
+	if (mTrayManager->injectMouseMove(arg))
+		return true;
+
+	auto &&mouseZ = arg.state.Z.rel;
+
+	if (mouseZ != 0)
+		mXrMouseZ += mouseZ * 0.001;
+
+	if (mXrMouseMode == MouseMode::Freelook)
+		mCameraMan->injectMouseMove(arg);
+
+	return true;
+}
+
+bool XrSession::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
+{
+	if (mTrayManager->injectMouseDown(arg, id))
+		return true;
+
+	mCameraMan->injectMouseDown(arg, id);
+	return true;
+}
+
+bool XrSession::mouseReleased(const MouseEvent &arg, OIS::MouseButtonID id)
+{
+	if (mTrayManager->injectMouseUp(arg, id))
+		return true;
+
+	mCameraMan->injectMouseUp(arg, id);
+	return true;
+}

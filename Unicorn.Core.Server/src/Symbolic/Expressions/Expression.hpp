@@ -51,6 +51,9 @@ namespace Expressions
 			template <typename Stream>
 			friend Stream &operator <<(Stream &stream, Expression &expression);
 
+			template <typename Stream>
+			static std::shared_ptr<Expression> deserialize(Stream &stream);
+
 			virtual ~Expression();
 
 			virtual std::string ToString() const = 0;

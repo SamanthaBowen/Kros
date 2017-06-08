@@ -2,7 +2,9 @@
 #define Unicorn_Xr_Gestures_Pointing_hpp
 
 #include <boost/signals2/signal.hpp>
+
 #include "../Geometry/Ray.hpp"
+#include "../Entity.hpp"
 
 #include "Gesture.hpp"
 #include "RelativeGesture.hpp"
@@ -44,6 +46,7 @@ namespace Gestures
 			void SetRay(const Geometry::Ray &ray);
 		private:
 			Geometry::Ray mRay;
+			std::shared_ptr<Entity> mTarget;
 	};
 
 	class RelativePointing :

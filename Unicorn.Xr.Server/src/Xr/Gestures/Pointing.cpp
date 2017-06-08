@@ -89,5 +89,5 @@ void RelativePointing::OnRayChanged(const Ray &oldRay, const Ray &newRay)
 
 bool RelativePointing::Check()
 {
-	return GetRay().Intersects(mEntity->GetGestureBoundingBox()).first;
+	return bool(GetRay().Intersects(mEntity->GetGestureBoundingBox()));
 }

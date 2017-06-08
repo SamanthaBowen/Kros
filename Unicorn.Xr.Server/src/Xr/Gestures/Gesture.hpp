@@ -21,6 +21,12 @@ namespace Xr
 
 			public:
 				template <typename Func>
+				boost::signals2::connection AddTargetingChangedHandler(Func &&func) { return mTargetingChanged.connect(func); }
+
+				template <typename Func>
+				void RemoveTargetingChangedHandler(Func &&func) { mTargetingChanged.disconnect(func); }
+
+				template <typename Func>
 				boost::signals2::connection AddUnmadeHandler(Func &&func) { return mUnmade.connect(func); }
 
 				template <typename Func>
@@ -31,11 +37,14 @@ namespace Xr
 				virtual ~Gesture() = default;
 
 				virtual std::shared_ptr<Gesture> RelativeTo(std::shared_ptr<Entity> entity) = 0;
+				void SetTargeting(bool targeting);
 				void Unmake();
 
 				template <typename Func>
 				boost::signals2::connection AddUpdatedHandler(Func &&func) { return mUpdated.connect(func); }
 			private:
+				bool mTargeting;
+				boost::signals2::signal<void (bool targets)> mTargetingChanged;
 				boost::signals2::signal<void ()> mUnmade;
 		};
 	}

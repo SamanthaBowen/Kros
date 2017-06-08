@@ -1,12 +1,13 @@
 #ifndef Unicorn_Xr_Geometry_Ray_hpp
 #define Unicorn_Xr_Geometry_Ray_hpp
 
-#include <utility>
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/swizzle.hpp>
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/vec_mat_operations.hpp>
+
+#include <boost/optional.hpp>
 
 #include "Box.hpp"
 
@@ -33,7 +34,7 @@ namespace Geometry
 		{
 		}
 
-		std::pair<bool, double> Intersects(const Box &box);
+		boost::optional<double> Intersects(const Box &box);
 	};
 
 	inline Ray operator*(const boost::qvm::mat<double, 4, 4> &left, const Ray &right)

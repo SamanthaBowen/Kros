@@ -3,9 +3,11 @@
 
 #include "Ray.hpp"
 
+using namespace boost;
+
 using namespace Unicorn::Xr::Geometry;
 
-std::pair<bool, double> Ray::Intersects(const Box &box)
+optional<double> Ray::Intersects(const Box &box)
 {
 	Ray ray = box.Pose.GetParentToSelfTransformationMatrix() * *this;
 
@@ -23,5 +25,10 @@ std::pair<bool, double> Ray::Intersects(const Box &box)
 			Ogre::Vector3(X(box.Size)/2, Y(box.Size)/2, Z(box.Size)/2)
 		);
 
-	return oRay.intersects(oBox);
+	auto pair = oRay.intersects(oBox);
+
+	if (pair.first)
+		return pair.second;
+	else
+		return none;
 }

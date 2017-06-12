@@ -10,6 +10,8 @@ namespace Unicorn
 		class Cursor :
 			public Entity
 		{
+			public:
+				Cursor();
 			protected:
 				virtual void UpdateSceneNode() override;
 		};

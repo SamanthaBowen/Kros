@@ -33,27 +33,33 @@ namespace Widgets
 			void RemoveSizeChangedHandler(Func &&func) { mSizeChanged.disconnect(func); }
 
 			template <typename Func>
-			boost::signals2::connection AddGestureMadeHandler(Func &&func) { return mGestureMade.connect(func); }
+			boost::signals2::connection AddTargetedByGestureHandler(Func &&func) { return mTargetedByGesture.connect(func); }
+			template <typename Func>
+			void RemoveTargetedByGestureHandler(Func &&func) { mTargetedByGesture.disconnect(func); }
 
 			template <typename Func>
-			void RemoveGestureMadeHandler(Func &&func) { mGestureMade.disconnect(func); }
-
+			boost::signals2::connection AddUntargetedByGestureHandler(Func &&func) { return mUntargetedByGesture.connect(func); }
 			template <typename Func>
-			boost::signals2::connection AddGestureUnmadeHandler(Func &&func) { return mGestureUnmade.connect(func); }
+			void RemoveUntargetedByGestureHandler(Func &&func) { mUntargetedByGesture.disconnect(func); }
 
-			template <typename Func>
-			void RemoveGestureUnmadeHandler(Func &&func) { mGestureUnmade.disconnect(func); }
+			virtual bool GetGestureTargetable() const override;
+		protected:
+			virtual void HandlePointingStarted();
+			virtual void HandlePointingEnded();
 		private:
 			boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)> mSizeChanged;
 			boost::qvm::vec<double, 3> mSize;
 
-			boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mGestureMade;
-			boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mGestureUnmade;
+			boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mTargetedByGesture;
+			boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mUntargetedByGesture;
+
+			std::unordered_set<std::shared_ptr<Gestures::Gesture>> mGestures;
+			int mPointings;
 
 			using Entity::SetGestureBoundingBox;
 
-			virtual void OnGestureMade(std::shared_ptr<Gestures::Gesture> gesture) override;
-			virtual void OnGestureUnmade(std::shared_ptr<Gestures::Gesture> gesture) override;
+			virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture) override;
+			virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture) override;
 	};
 }
 }

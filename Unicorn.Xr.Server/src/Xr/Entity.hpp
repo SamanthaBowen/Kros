@@ -3,10 +3,11 @@
 
 #include <memory>
 #include <string>
-#include <unordered_map>
 #include <unordered_set>
 
+#include <boost/qvm/mat.hpp>
 #include <boost/signals2/signal.hpp>
+
 #include <Utils/auto_shared.hpp>
 #include "OgreSceneNode.h"
 
@@ -33,6 +34,8 @@ namespace Xr
 		friend class Root;
 		friend class XrSession;
 
+		friend class Gestures::Gesture;
+
 		public:
 			Entity();
 			Entity(const std::string &name);
@@ -47,6 +50,8 @@ namespace Xr
 			boost::signals2::connection AddParentChangedHandler(Func &&func) { return mParentChanged.connect(func); }
 			template <typename Func>
 			void RemoveParentChangedHandler(Func &&func) { mParentChanged.disconnect(func); }
+
+			const std::unordered_set<std::shared_ptr<Entity>> &GetChildren() const;
 
 			const std::string &GetName() const;
 			void SetName(const std::string &name);
@@ -69,6 +74,8 @@ namespace Xr
 			template <typename Func>
 			void RemovePoseChangedHandler(Func &&func) { mPoseChanged.disconnect(func); }
 
+			boost::qvm::mat<double, 4, 4> GetSelfToWorldTransformationMatrix() const;
+
 			bool GetVisible() const;
 			void SetVisible(bool visible);
 
@@ -76,12 +83,11 @@ namespace Xr
 
 			template <typename Func>
 			boost::signals2::connection AddGestureBoundingBoxChangedHandler(Func &&func) { return mBoundingBoxGestureChanged.connect(func); }
-
 			template <typename Func>
 			void RemoveGestureBoundingBoxChangedHandler(Func &&func) { mBoundingBoxGestureChanged.disconnect(func); }
-		protected:
-			const std::unordered_set<std::shared_ptr<Entity>> &GetChildren() const;
 
+			virtual bool GetGestureTargetable() const;
+		protected:
 			template <typename T>
 			T AddChild(T &&child)
 			{
@@ -93,39 +99,26 @@ namespace Xr
 
 			template <typename Func>
 			boost::signals2::connection AddChildAddedHandler(Func &&func) { return mChildAdded.connect(func); }
-
 			template <typename Func>
 			void RemoveChildAddedHandler(Func &&func) { mChildAdded.disconnect(func); }
 
 			template <typename Func>
 			boost::signals2::connection AddChildRemovedHandler(Func &&func) { return mChildRemoved.connect(func); }
-
 			template <typename Func>
 			void RemoveChildRemovedHandler(Func &&func) { mChildRemoved.disconnect(func); }
 
 			void SetGestureBoundingBox(const Geometry::Box &box);
 
-			virtual void OnGestureMade(std::shared_ptr<Gestures::Gesture> gesture);
-			virtual void OnGestureUnmade(std::shared_ptr<Gestures::Gesture> gesture);
-
 			detail::Theme *GetTheme();
 
 			template <typename Func>
 			boost::signals2::connection AddThemeChangedHandler(Func &&func) { return mThemeChanged.connect(func); }
-
 			template <typename Func>
 			void RemoveThemeChangedHandler(Func &&func) { mThemeChanged.disconnect(func); }
 
 			Ogre::SceneNode *GetSceneNode();
 			virtual void UpdateSceneNode();
 		private:
-			struct GestureInfo
-			{
-				std::shared_ptr<Gestures::Gesture> GestureLocal;
-				boost::signals2::scoped_connection UpdatedConnection;
-				boost::signals2::scoped_connection UnmadeConnection;
-			};
-
 			boost::signals2::signal<void (std::weak_ptr<Entity>, std::weak_ptr<Entity>)> mParentChanged;
 			boost::signals2::signal<void (std::shared_ptr<Entity>)> mChildAdded;
 			boost::signals2::signal<void (std::shared_ptr<Entity>)> mChildRemoved;
@@ -143,8 +136,6 @@ namespace Xr
 			bool mVisibleGlobal;
 			Geometry::Box mBoundingBoxGesture;
 
-			std::unordered_map<std::shared_ptr<Gestures::Gesture>, GestureInfo> mGestureInfosByBase;
-
 			boost::signals2::signal<void ()> mThemeChanged;
 			Ogre::SceneNode *mSceneNode;
 
@@ -152,7 +143,8 @@ namespace Xr
 			void UpdateVisibile();
 
 			void InjectGesture(std::shared_ptr<Gestures::Gesture> gesture);
-			void InjectGesturePropogate(std::shared_ptr<Gestures::Gesture> gestureLocal);
+			virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);
+			virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);
 
 			Ogre::SceneManager *GetSceneManager();
 			void UpdateSceneNodes();

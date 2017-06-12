@@ -1,93 +1,100 @@
+#include <limits>
+#include <map>
+#include <memory>
 #include <utility>
+
+#include <boost/qvm/mat_operations.hpp>
+
 #include "Pointing.hpp"
 
 using namespace std;
+
 using namespace boost::qvm;
 
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
-Pointing::Pointing()
+Pointing::Pointing(Ray &&ray) :
+	mRay(move(ray))
 {
-	mUnmadeConnection =
-		AddUnmadeHandler
-		(
-			[this]()
-			{
-				mRayChanged.disconnect_all_slots();
-			}
-		);
 }
 
-shared_ptr<Gesture> Pointing::RelativeTo(shared_ptr<Entity> entity)
+boost::optional<double> Distance(shared_ptr<Entity> entity, const Ray &ray)
 {
-	shared_ptr<RelativePointing> g = make_shared<RelativePointing>(static_pointer_cast<Pointing>(shared_from_this()), entity);
+	const Box &box = entity->GetGestureBoundingBox();
+	const Ray &rayLocal = inverse(entity->GetSelfToWorldTransformationMatrix()) * ray;
 
-	if (g->Check())
-		return g;
-	else
-		return nullptr;
+	return rayLocal.Intersects(box);
+}
+
+void Pointing::Propogate(shared_ptr<Entity> entity)
+{
+	if (entity->GetParent() == nullptr)
+		PropogateImpl(entity);
+}
+
+Ray Pointing::GetRay() const
+{
+	return mRay;
+}
+
+bool Pointing::PropogateImpl(shared_ptr<Entity> entity)
+{
+	bool result = false;
+
+	if (entity->GetGestureTargetable())
+	{
+		Target(entity);
+		result = true;
+	}
+
+	multimap<double, shared_ptr<Entity>> cannidates;
+
+	for (auto &&child : entity->GetChildren())
+	{
+		boost::optional<double> distance = Distance(child, mRay);
+
+		if (distance)
+			cannidates.insert(make_pair(*distance, child));
+		else
+			UntargetAll(child);
+	}
+
+	bool untargeting = false;
+
+	for (auto &&cannidatePair : cannidates)
+	{
+		auto &&cannidate = cannidatePair.second;
+
+		if (untargeting)
+			UntargetAll(cannidate);
+		else if (PropogateImpl(cannidate))
+		{
+			result = true;
+			untargeting = true;
+		}
+	}
+
+	return result;
+}
+
+void Pointing::UntargetAll(shared_ptr<Entity> entity)
+{
+	Untarget(entity);
+
+	for (auto &&child : entity->GetChildren())
+		UntargetAll(child);
 }
 
 AbsolutePointing::AbsolutePointing(Ray &&ray) :
-	mRay(std::move(ray))
+	Pointing(move(ray))
 {
-}
-
-Ray AbsolutePointing::GetRay() const
-{
-	return mRay;
 }
 
 void AbsolutePointing::SetRay(const Ray &ray)
 {
 	auto &&oldRay = exchange(mRay, ray);
 
-	mRayChanged(oldRay, mRay);
 	mUpdated();
-}
-
-Ray RelativePointing::Transform(const Pose &pose, const Ray &ray)
-{
-	return pose.GetParentToSelfTransformationMatrix() * ray;
-}
-
-RelativePointing::RelativePointing(std::shared_ptr<Pointing> baseGesture, std::shared_ptr<Entity> entity) :
-	RelativeGesture(baseGesture, entity)
-{
-	mBaseRayChangedConnection =
-		baseGesture->AddRayChangedHandler
-		(
-			[this](auto &&o, auto &&n) { OnRayChanged(Transform(mEntity->GetPose(), o), Transform(mEntity->GetPose(), n)); }
-		);
-}
-
-Ray RelativePointing::GetRay() const
-{
-	return Transform(mEntity->GetPose(), mBaseGesture->GetRay());
-}
-
-void RelativePointing::HandleUnmade()
-{
-	mBaseRayChangedConnection.disconnect();
-}
-
-void RelativePointing::HandleEntityPoseChanged(const Pose &oldPose, const Pose &newPose)
-{
-	OnRayChanged(Transform(oldPose, mBaseGesture->GetRay()), Transform(newPose, mBaseGesture->GetRay()));
-}
-
-void RelativePointing::OnRayChanged(const Ray &oldRay, const Ray &newRay)
-{
-	mRayChanged(oldRay, newRay);
-
-	if (Check())
-		mUpdated();
-	else
-		Unmake();
-}
-
-bool RelativePointing::Check()
-{
-	return bool(GetRay().Intersects(mEntity->GetGestureBoundingBox()));
 }

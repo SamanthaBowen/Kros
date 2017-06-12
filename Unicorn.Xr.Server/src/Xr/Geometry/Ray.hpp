@@ -34,7 +34,7 @@ namespace Geometry
 		{
 		}
 
-		boost::optional<double> Intersects(const Box &box);
+		boost::optional<double> Intersects(const Box &box) const;
 	};
 
 	inline Ray operator*(const boost::qvm::mat<double, 4, 4> &left, const Ray &right)

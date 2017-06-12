@@ -1,6 +1,9 @@
 #include "Root.hpp"
 
+using namespace std;
+
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Gestures;
 
 Root::Root(Ogre::SceneNode *sceneNode) :
 	Entity("Root"),

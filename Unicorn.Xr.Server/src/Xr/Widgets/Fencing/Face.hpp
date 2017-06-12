@@ -26,6 +26,8 @@ namespace Fencing
 
 			boost::qvm::vec<double, 2> GetWidthAndHeight() const;
 			void SetWidthAndHeight(const boost::qvm::vec<double, 2> &widthAndHeight);
+
+			virtual bool GetGestureTargetable() const override;
 		private:
 			std::shared_ptr<Parts::Plane> mPlane;
 

@@ -19,12 +19,9 @@ namespace Widgets
 			TestWidget();
 		private:
 			std::shared_ptr<Parts::Cube> mCube;
-			int mPointings;
 
-			void HandleGestureMade(std::shared_ptr<Gestures::Gesture> gesture);
-			void HandleGestureUnmade(std::shared_ptr<Gestures::Gesture> gesture);
-			void HandlePointingMade();
-			void HandlePointingUnmade();
+			virtual void HandlePointingStarted() override;
+			virtual void HandlePointingEnded() override;
 	};
 }
 }

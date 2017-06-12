@@ -6,6 +6,11 @@
 using namespace std;
 using namespace Unicorn::Xr;
 
+Cursor::Cursor() :
+	Entity("Cursor")
+{
+}
+
 void Cursor::UpdateSceneNode()
 {
 	auto &&sceneNode = GetSceneNode();

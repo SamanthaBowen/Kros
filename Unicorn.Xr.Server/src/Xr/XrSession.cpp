@@ -105,9 +105,12 @@ bool XrSession::SetupOgreAndOis()
 	mInputManager = OIS::InputManager::createInputSystem(windowHnd);
 
 	mKeyboard = static_cast<OIS::Keyboard*>(mInputManager->createInputObject(OIS::OISKeyboard, true));
+	mKeyboard->setGrab(false);
+	mKeyboard->capture();
 	mMouse = static_cast<OIS::Mouse*>(mInputManager->createInputObject(OIS::OISMouse, true));
 	mMouse->setGrab(false);
 	mMouse->setHide(false);
+	mMouse->capture();
 	mKeyboard->setEventCallback(this);
 	mMouse->setEventCallback(this);
 	windowResized(mWindow);
@@ -230,6 +233,9 @@ bool XrSession::frameStarted(const Ogre::FrameEvent& evt)
 
 	mXrCursor->SetPose(ray.Start + normalized(ray.Direction) * mXrMouseZ);
 	mXrPointing->SetRay(ray);
+
+	// TODO: Hack, use events instead.
+	mXrRoot->InjectGesture(mXrPointing);
 
 	return true;
 }

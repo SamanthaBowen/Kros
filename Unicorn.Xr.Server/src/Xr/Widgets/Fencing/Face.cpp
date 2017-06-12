@@ -30,6 +30,11 @@ Face::Face() :
 	);
 }
 
+bool Face::GetGestureTargetable() const
+{
+	return false;
+}
+
 vec<double, 2> Face::GetWidthAndHeight() const
 {
 	return XY(GetSize());

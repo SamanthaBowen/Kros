@@ -15,6 +15,7 @@ using namespace Unicorn::Xr::Widgets::Layouts;
 Space::Space() :
 	mLayout(make_shared<FreeformVolumeLayout>())
 {
+	SetName("Unnamed Space");
 }
 
 shared_ptr<const VolumeLayout> Space::GetLayout() const

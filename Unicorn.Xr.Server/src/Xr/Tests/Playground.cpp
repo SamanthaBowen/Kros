@@ -18,7 +18,8 @@ using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Reference;
 
-Playground::Playground()
+Playground::Playground() :
+	Entity("Playground")
 {
 	auto testEntity = yield_shared(new TestEntity());
 	testEntity->SetPose(Pose(0, 8, 0));

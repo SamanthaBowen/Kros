@@ -1,15 +1,18 @@
 #include "Gesture.hpp"
 
 using namespace std;
+
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Gestures;
 
-void Gesture::SetTargeting(bool targeting)
+void Gesture::Target(shared_ptr<Entity> entity)
 {
-	if (mTargeting != targeting)
-	{
-		mTargeting = targeting;
-		mTargetingChanged(targeting);
-	}
+	entity->OnTargetedByGesture(shared_from_this());
+}
+
+void Gesture::Untarget(shared_ptr<Entity> entity)
+{
+	entity->OnUntargetedByGesture(shared_from_this());
 }
 
 void Gesture::Unmake()

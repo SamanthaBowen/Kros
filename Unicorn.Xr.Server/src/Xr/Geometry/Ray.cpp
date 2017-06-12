@@ -7,7 +7,7 @@ using namespace boost;
 
 using namespace Unicorn::Xr::Geometry;
 
-optional<double> Ray::Intersects(const Box &box)
+optional<double> Ray::Intersects(const Box &box) const
 {
 	Ray ray = box.Pose.GetParentToSelfTransformationMatrix() * *this;
 

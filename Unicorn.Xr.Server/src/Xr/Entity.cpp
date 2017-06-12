@@ -1,6 +1,9 @@
 #include <limits>
+
+#include <boost/qvm/mat_operations.hpp>
 #include <boost/qvm/quat_access.hpp>
 #include <boost/qvm/vec_access.hpp>
+
 #include <OgreSceneManager.h>
 
 #include "Entity.hpp"
@@ -153,6 +156,14 @@ void Entity::SetPose(const Pose &pose)
 	mPoseChanged(oldPose, mPose);
 }
 
+mat<double, 4, 4> Entity::GetSelfToWorldTransformationMatrix() const
+{
+	if (auto parent = mParent.lock())
+		return parent->GetSelfToWorldTransformationMatrix() * mPose.GetSelfToParentTransformationMatrix();
+	else
+		return mPose.GetSelfToParentTransformationMatrix();
+}
+
 bool Entity::GetVisible() const
 {
 	return mVisible;
@@ -205,55 +216,22 @@ void Entity::SetGestureBoundingBox(const Box &box)
 	mBoundingBoxGestureChanged(oldBox, mBoundingBoxGesture);
 }
 
-void Entity::OnGestureMade(shared_ptr<Gesture> gesture)
+bool Entity::GetGestureTargetable() const
 {
-}
-
-void Entity::OnGestureUnmade(shared_ptr<Gesture> gesture)
-{
+	return false;
 }
 
 void Entity::InjectGesture(shared_ptr<Gesture> gesture)
 {
-	if (!mGestureInfosByBase.count(gesture))
-	{
-		shared_ptr<Gesture> gestureLocal = gesture->RelativeTo(shared_from_this());
-
-		if (gestureLocal)
-		{
-			mGestureInfosByBase[gesture].GestureLocal = gestureLocal;
-
-			mGestureInfosByBase[gesture].UpdatedConnection =
-				gestureLocal->AddUpdatedHandler
-				(
-					[this, gesture]()
-					{
-						InjectGesture(gesture);
-					}
-				);
-
-			mGestureInfosByBase[gesture].UnmadeConnection =
-				gestureLocal->AddUnmadeHandler
-				(
-					[this, gesture]()
-					{
-						mGestureInfosByBase.erase(gesture);
-						OnGestureUnmade(gesture);
-					}
-				);
-
-			OnGestureMade(gestureLocal);
-			InjectGesturePropogate(gestureLocal);
-		}
-	}
-	else
-		InjectGesturePropogate(mGestureInfosByBase[gesture].GestureLocal);
+	gesture->Propogate(shared_from_this());
 }
 
-void Entity::InjectGesturePropogate(shared_ptr<Gesture> gestureLocal)
+void Entity::OnTargetedByGesture(shared_ptr<Gesture> gesture)
 {
-	for (auto &&child : GetChildren())
-		child->InjectGesture(gestureLocal);
+}
+
+void Entity::OnUntargetedByGesture(shared_ptr<Gesture> gesture)
+{
 }
 
 Theme *Entity::GetTheme()

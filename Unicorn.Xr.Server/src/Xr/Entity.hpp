@@ -64,6 +64,8 @@ namespace Xr
 			const Pose &GetPose() const;
 			void SetPose(const Pose &pose);
 
+			Pose GetWorldPose() const;
+
 			inline boost::qvm::vec<double, 3> GetPosition() const
 			{
 				return GetPose().Position;
@@ -93,7 +95,9 @@ namespace Xr
 			template <typename Func>
 			void RemoveGestureBoundingBoxChangedHandler(Func &&func) { mBoundingBoxGestureChanged.disconnect(func); }
 
-			virtual bool GetGestureTargetable() const;
+			virtual bool GetPointingTargetable() const;
+			virtual bool GetTouchTargetable() const;
+			virtual bool GetGrabTargetable() const;
 		protected:
 			template <typename T>
 			T AddChild(T &&child)

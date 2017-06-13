@@ -26,6 +26,8 @@ namespace Fencing
 
 			double GetLength() const;
 			void SetLength(double length);
+
+			virtual bool GetTouchTargetable() const override;
 		protected:
 			virtual void HandleTouchStarted() override;
 			virtual void HandleTouchEnded() override;

@@ -23,6 +23,8 @@ namespace Fencing
 	{
 		public:
 			Corner();
+
+			virtual bool GetTouchTargetable() const override;
 		protected:
 			virtual void HandleTouchStarted() override;
 			virtual void HandleTouchEnded() override;

@@ -76,7 +76,27 @@ namespace Xr
 			{
 				return boost::qvm::inverse(GetSelfToParentTransformationMatrix());
 			}
+
+			inline Pose RelativeTo(const Pose &origin)
+			{
+				return
+					Pose
+					(
+						(boost::qvm::inverse(origin.Orientation) * Position) - origin.Position,
+						boost::qvm::inverse(origin.Orientation) * Orientation
+					);
+			}
 	};
+
+	inline Pose operator*(const Pose &left, const Pose &right)
+	{
+		return
+			Pose
+			(
+				left.Position + (left.Orientation * right.Position),
+				left.Orientation * right.Orientation
+			);
+	}
 
 	inline Pose operator*(const boost::qvm::quat<double> &left, const Pose &right)
 	{

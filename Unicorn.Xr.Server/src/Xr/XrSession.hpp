@@ -56,6 +56,7 @@ namespace Unicorn
 		{
 			class AbsolutePointing;
 			class AbsoluteTouch;
+			class AbsoluteGrab;
 		}
 
 		class XrSession :
@@ -78,6 +79,7 @@ namespace Unicorn
 				std::shared_ptr<Root> mXrRoot;
 				std::shared_ptr<Gestures::AbsolutePointing> mXrGesturePointing;
 				std::shared_ptr<Gestures::AbsoluteTouch> mXrGestureTouch;
+				std::shared_ptr<Gestures::AbsoluteGrab> mXrGestureGrab;
 				std::shared_ptr<Cursor> mXrCursor;
 				MouseMode mXrMouseMode;
 				double mXrMouseZ;

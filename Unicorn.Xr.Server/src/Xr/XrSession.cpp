@@ -17,6 +17,7 @@
 
 #include "Gestures/Pointing.hpp"
 #include "Gestures/Touch.hpp"
+#include "Gestures/Grab.hpp"
 
 #include "Reference/HumanScale.hpp"
 
@@ -25,6 +26,7 @@ using namespace OIS;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Gestures;
 
 template <typename T>
 constexpr const T &clamp(const T &val, const T &low, const T &high)
@@ -247,6 +249,9 @@ bool XrSession::frameStarted(const Ogre::FrameEvent& evt)
 	mXrRoot->InjectGesture(mXrGesturePointing);
 	mXrRoot->InjectGesture(mXrGestureTouch);
 
+	if (mXrGestureGrab)
+		mXrRoot->InjectGesture(mXrGestureGrab);
+
 	return true;
 }
 
@@ -310,7 +315,10 @@ bool XrSession::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
 	if (mTrayManager->injectMouseDown(arg, id))
 		return true;
 
-	mCameraMan->injectMouseDown(arg, id);
+	if (id == OIS::MB_Left)
+		mXrGestureGrab = make_shared<AbsoluteGrab>(Sphere(mXrCursor->GetPosition(), 0), mXrCursor->GetPose().Orientation);
+
+	//mCameraMan->injectMouseDown(arg, id);
 	return true;
 }
 
@@ -319,6 +327,12 @@ bool XrSession::mouseReleased(const MouseEvent &arg, OIS::MouseButtonID id)
 	if (mTrayManager->injectMouseUp(arg, id))
 		return true;
 
-	mCameraMan->injectMouseUp(arg, id);
+	if (id == OIS::MB_Left)
+	{
+		mXrGestureGrab->Unmake();
+		mXrGestureGrab = nullptr;
+	}
+
+	//mCameraMan->injectMouseUp(arg, id);
 	return true;
 }

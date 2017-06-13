@@ -40,6 +40,11 @@ void Edge::SetLength(double length)
 	SetSize({{length, Y(size), Z(size)}});
 }
 
+bool Edge::GetTouchTargetable() const
+{
+	return true;
+}
+
 void Edge::HandleTouchStarted()
 {
 	mCube->SetHighlighted(true);

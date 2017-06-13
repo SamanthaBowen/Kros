@@ -156,6 +156,16 @@ void Entity::SetPose(const Pose &pose)
 	mPoseChanged(oldPose, mPose);
 }
 
+Pose Entity::GetWorldPose() const
+{
+	if (auto parent = mParent.lock())
+	{
+		return parent->GetWorldPose() * mPose;
+	}
+	else
+		return mPose;
+}
+
 vec<double, 3> Entity::GetWorldPosition() const
 {
 	if (auto parent = mParent.lock())
@@ -230,14 +240,25 @@ void Entity::SetGestureBoundingBox(const Box &box)
 	mBoundingBoxGestureChanged(oldBox, mBoundingBoxGesture);
 }
 
-bool Entity::GetGestureTargetable() const
+bool Entity::GetPointingTargetable() const
+{
+	return false;
+}
+
+bool Entity::GetTouchTargetable() const
+{
+	return false;
+}
+
+bool Entity::GetGrabTargetable() const
 {
 	return false;
 }
 
 void Entity::InjectGesture(shared_ptr<Gesture> gesture)
 {
-	gesture->Propogate(shared_from_this());
+	if (gesture->GetMade())
+		gesture->Propogate(shared_from_this());
 }
 
 void Entity::OnTargetedByGesture(shared_ptr<Gesture> gesture)

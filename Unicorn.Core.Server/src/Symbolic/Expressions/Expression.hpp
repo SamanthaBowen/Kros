@@ -48,6 +48,7 @@ namespace Expressions
 
 			virtual std::string ToString() const = 0;
 			virtual ExpressionType GetType() const = 0;
+			//virtual bool PatternMatches(std::shared_ptr<Expression> expression, std::unordered_map<std::shared_ptr<Symbol>, std::shared_ptr<Expression>> &placeholderValues) = 0;
 	};
 
 	template <typename Stream>

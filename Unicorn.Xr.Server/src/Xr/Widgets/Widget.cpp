@@ -5,7 +5,9 @@
 #include "Widget.hpp"
 
 using namespace std;
+
 using namespace boost::qvm;
+using namespace boost::signals2;
 
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
@@ -33,16 +35,21 @@ void Widget::SetSize(const vec<double, 3> &size)
 	mSizeChanged(oldSize, size);
 }
 
-bool Widget::GetGestureTargetable() const
+Widget::GestureSubscription::GestureSubscription(connection &&unmadeConnection) :
+	UnmadeConnection(unmadeConnection)
 {
-	return true;
 }
 
 void Widget::OnTargetedByGesture(shared_ptr<Gesture> gesture)
 {
-	if (GetGestureTargetable() && !mGestures.count(gesture))
+	if (!mGestureSubscriptions.count(gesture))
 	{
-		mGestures.insert(gesture);
+		mGestureSubscriptions.emplace
+		(
+			piecewise_construct,
+			make_tuple(gesture),
+			make_tuple(gesture->AddUnmadeHandler([this, gesture] (){ OnUntargetedByGesture(gesture); }))
+		);
 		mTargetedByGesture(gesture);
 
 		if (dynamic_pointer_cast<const Pointing>(gesture))
@@ -55,14 +62,16 @@ void Widget::OnTargetedByGesture(shared_ptr<Gesture> gesture)
 			if (++mTouchCount == 1)
 				HandleTouchStarted();
 		}
+		else if (const auto &grab = dynamic_pointer_cast<Grab>(gesture))
+			HandleGrabStarted(grab);
 	}
 }
 
 void Widget::OnUntargetedByGesture(shared_ptr<Gesture> gesture)
 {
-	if (mGestures.count(gesture))
+	if (mGestureSubscriptions.count(gesture))
 	{
-		mGestures.erase(gesture);
+		mGestureSubscriptions.erase(gesture);
 		mUntargetedByGesture(gesture);
 
 		if (dynamic_pointer_cast<const Pointing>(gesture))
@@ -75,6 +84,8 @@ void Widget::OnUntargetedByGesture(shared_ptr<Gesture> gesture)
 			if (--mTouchCount == 0)
 				HandleTouchEnded();
 		}
+		else if (const auto &grab = dynamic_pointer_cast<Grab>(gesture))
+			HandleGrabEnded(grab);
 	}
 }
 
@@ -91,5 +102,13 @@ void Widget::HandleTouchStarted()
 }
 
 void Widget::HandleTouchEnded()
+{
+}
+
+void Widget::HandleGrabStarted(shared_ptr<Grab> grab)
+{
+}
+
+void Widget::HandleGrabEnded(shared_ptr<Grab> grab)
 {
 }

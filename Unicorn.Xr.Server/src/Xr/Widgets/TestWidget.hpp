@@ -17,9 +17,12 @@ namespace Widgets
 	{
 		public:
 			TestWidget();
+
+			virtual bool GetPointingTargetable() const override;
 		private:
 			std::shared_ptr<Parts::Cube> mCube;
 
+			void HandleGestureTargeting(std::shared_ptr<Gestures::Gesture> gesture);
 			virtual void HandlePointingStarted() override;
 			virtual void HandlePointingEnded() override;
 	};

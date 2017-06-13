@@ -27,6 +27,11 @@ Corner::Corner()
 	);
 }
 
+bool Corner::GetTouchTargetable() const
+{
+	return true;
+}
+
 void Corner::HandleTouchStarted()
 {
 	mCube->SetHighlighted(true);

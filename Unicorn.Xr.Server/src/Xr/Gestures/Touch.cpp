@@ -11,7 +11,7 @@ Touch::Touch(Sphere &&sphere) :
 {
 }
 
-bool Intersects(shared_ptr<Entity> entity, const Sphere &sphere)
+static bool Intersects(shared_ptr<Entity> entity, const Sphere &sphere)
 {
 	const Box &box = entity->GetGestureBoundingBox();
 	const Sphere &sphereLocal = Sphere::MutliplyToSphere(inverse(entity->GetSelfToWorldTransformationMatrix()), sphere);
@@ -32,7 +32,7 @@ Sphere Touch::GetSphere() const
 
 void Touch::PropogateImpl(shared_ptr<Entity> entity)
 {
-	if (entity->GetGestureTargetable())
+	if (entity->GetTouchTargetable())
 		Target(entity);
 
 	for (auto &&child : entity->GetChildren())

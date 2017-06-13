@@ -1,7 +1,7 @@
 #include <cmath>
 #include <boost/qvm/quat_operations.hpp>
 
-#include "../Gestures/Pointing.hpp"
+#include "../Gestures/Grab.hpp"
 
 #include "TestWidget.hpp"
 
@@ -22,6 +22,11 @@ TestWidget::TestWidget() :
 
 	AddSizeChangedHandler([this](auto &&, auto &&newSize){ mCube->SetSize(newSize); });
 	SetSize({{0.1, 0.1, 0.1}});
+}
+
+bool TestWidget::GetPointingTargetable() const
+{
+	return true;
 }
 
 void TestWidget::HandlePointingStarted()

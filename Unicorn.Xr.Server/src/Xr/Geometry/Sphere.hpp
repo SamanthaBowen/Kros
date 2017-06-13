@@ -3,11 +3,12 @@
 
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/vec.hpp>
+#include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/vec_operations.hpp>
+#include <boost/qvm/vec_mat_operations.hpp>
 #include <boost/qvm/swizzle.hpp>
 
 #include "../Pose.hpp"
-#include "Box.hpp"
 
 namespace Unicorn
 {
@@ -15,6 +16,8 @@ namespace Unicorn
 	{
 		namespace Geometry
 		{
+			struct Box;
+
 			struct Sphere
 			{
 				inline static Sphere MutliplyToSphere(const boost::qvm::mat<double, 4, 4> &left, const Sphere &right)
@@ -40,13 +43,17 @@ namespace Unicorn
 				{
 				}
 
-				inline bool Intersects(const Box &box) const
-				{
-					return box.Intersects(*this);
-				}
+				bool Intersects(const Box &box) const;
 			};
 		}
 	}
+}
+
+#include "Box.hpp"
+
+inline bool Unicorn::Xr::Geometry::Sphere::Intersects(const Unicorn::Xr::Geometry::Box &box) const
+{
+	return box.Intersects(*this);
 }
 
 #endif

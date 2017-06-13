@@ -48,10 +48,23 @@ namespace Geometry
 				std::abs(boost::qvm::Z(pointAdapted)) <= boost::qvm::Z(Size)/2;
 		}
 
+		bool Contains(const Sphere &sphere) const;
 		bool Intersects(const Sphere &sphere) const;
 	};
 }
 }
+}
+
+#include "detail/BoxSphere.hpp"
+
+inline bool Unicorn::Xr::Geometry::Box::Contains(const Unicorn::Xr::Geometry::Sphere &sphere) const
+{
+	Unicorn::Xr::Geometry::Sphere sphereAdapted = Unicorn::Xr::Geometry::Sphere::MutliplyToSphere(Pose.GetParentToSelfTransformationMatrix(), sphere);
+
+	return
+		Unicorn::Xr::Geometry::detail::BoxSphereContainmentCheck<0>(*this, sphere) &&
+		Unicorn::Xr::Geometry::detail::BoxSphereContainmentCheck<1>(*this, sphere) &&
+		Unicorn::Xr::Geometry::detail::BoxSphereContainmentCheck<2>(*this, sphere);
 }
 
 #endif

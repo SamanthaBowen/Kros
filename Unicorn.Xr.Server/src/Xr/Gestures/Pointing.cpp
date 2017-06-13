@@ -44,7 +44,7 @@ bool Pointing::PropogateImpl(shared_ptr<Entity> entity)
 {
 	bool result = false;
 
-	if (entity->GetGestureTargetable())
+	if (entity->GetPointingTargetable())
 	{
 		Target(entity);
 		result = true;

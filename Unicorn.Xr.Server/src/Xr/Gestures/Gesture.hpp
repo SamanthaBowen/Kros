@@ -24,6 +24,8 @@ namespace Xr
 			friend class Unicorn::Xr::Entity;
 
 			public:
+				bool GetMade() const;
+
 				template <typename Func>
 				boost::signals2::connection AddUnmadeHandler(Func &&func) { return mUnmade.connect(func); }
 				template <typename Func>
@@ -31,6 +33,7 @@ namespace Xr
 			protected:
 				boost::signals2::signal<void ()> mUpdated;
 
+				Gesture();
 				virtual ~Gesture() = default;
 
 				virtual void Propogate(std::shared_ptr<Entity> entity) = 0;
@@ -41,6 +44,7 @@ namespace Xr
 				template <typename Func>
 				boost::signals2::connection AddUpdatedHandler(Func &&func) { return mUpdated.connect(func); }
 			private:
+				bool mMade;
 				boost::signals2::signal<void ()> mUnmade;
 		};
 	}

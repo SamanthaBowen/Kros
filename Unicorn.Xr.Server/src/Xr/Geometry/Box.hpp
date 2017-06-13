@@ -2,6 +2,9 @@
 #define Unicorn_Xr_Geometry_Box_hpp
 
 #include <boost/qvm/vec.hpp>
+#include <boost/qvm/vec_access.hpp>
+#include <boost/qvm/vec_mat_operations.hpp>
+#include <boost/qvm/swizzle.hpp>
 
 #include "../Pose.hpp"
 
@@ -11,6 +14,8 @@ namespace Xr
 {
 namespace Geometry
 {
+	struct Sphere;
+
 	struct Box
 	{
 		Xr::Pose Pose;
@@ -32,8 +37,18 @@ namespace Geometry
 		{
 		}
 
-		bool Contains(const boost::qvm::vec<double, 3> &point) const;
-		// TODO: bool Intersects(const Box &otherBox) const;
+		inline bool Contains(const boost::qvm::vec<double, 3> &point) const
+		{
+			boost::qvm::vec<double, 4> pointAdapted = {{boost::qvm::X(point), boost::qvm::Y(point), boost::qvm::Z(point), 1}};
+			pointAdapted = Pose.GetParentToSelfTransformationMatrix() * pointAdapted;
+
+			return
+				std::abs(boost::qvm::X(pointAdapted)) <= boost::qvm::X(Size)/2 &&
+				std::abs(boost::qvm::Y(pointAdapted)) <= boost::qvm::Y(Size)/2 &&
+				std::abs(boost::qvm::Z(pointAdapted)) <= boost::qvm::Z(Size)/2;
+		}
+
+		bool Intersects(const Sphere &sphere) const;
 	};
 }
 }

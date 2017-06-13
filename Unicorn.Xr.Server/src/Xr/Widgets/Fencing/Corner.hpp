@@ -23,6 +23,9 @@ namespace Fencing
 	{
 		public:
 			Corner();
+		protected:
+			virtual void HandleTouchStarted() override;
+			virtual void HandleTouchEnded() override;
 		private:
 			std::shared_ptr<Parts::Cube> mCube;
 

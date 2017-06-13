@@ -26,3 +26,13 @@ Corner::Corner()
 		}
 	);
 }
+
+void Corner::HandleTouchStarted()
+{
+	mCube->SetHighlighted(true);
+}
+
+void Corner::HandleTouchEnded()
+{
+	mCube->SetHighlighted(false);
+}

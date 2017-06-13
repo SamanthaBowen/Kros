@@ -1,9 +1,6 @@
 #ifndef Unicorn_Xr_Gestures_Pointing_hpp
 #define Unicorn_Xr_Gestures_Pointing_hpp
 
-#include <stack>
-
-#include <boost/optional.hpp>
 #include <boost/signals2/signal.hpp>
 
 #include "../Geometry/Ray.hpp"

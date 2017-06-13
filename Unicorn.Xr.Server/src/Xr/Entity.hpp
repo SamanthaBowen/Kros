@@ -64,6 +64,13 @@ namespace Xr
 			const Pose &GetPose() const;
 			void SetPose(const Pose &pose);
 
+			inline boost::qvm::vec<double, 3> GetPosition() const
+			{
+				return GetPose().Position;
+			}
+
+			boost::qvm::vec<double, 3> GetWorldPosition() const;
+
 			inline void SetPose(const boost::qvm::vec<double, 3> position)
 			{
 				SetPose(Pose(position));

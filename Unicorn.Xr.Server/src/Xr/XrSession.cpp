@@ -13,8 +13,10 @@
 
 #include "Root.hpp"
 #include "Cursor.hpp"
-#include "Gestures/Pointing.hpp"
 #include "Tests/Playground.hpp"
+
+#include "Gestures/Pointing.hpp"
+#include "Gestures/Touch.hpp"
 
 #include "Reference/HumanScale.hpp"
 
@@ -22,6 +24,7 @@ using namespace std;
 using namespace OIS;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
 
 template <typename T>
 constexpr const T &clamp(const T &val, const T &low, const T &high)
@@ -87,7 +90,7 @@ bool XrSession::SetupOgreAndOis()
 	mCamera->setNearClipDistance(0.001);
 
 	mCameraMan = make_unique<OgreBites::SdkCameraMan>(mCamera);
-	mCameraMan->setTopSpeed(4);
+	mCameraMan->setTopSpeed(2);
 
 	Ogre::Viewport *vp = mWindow->addViewport(mCamera);
 	vp->setBackgroundColour(Ogre::ColourValue(0, 0, 0));
@@ -144,8 +147,12 @@ bool XrSession::SetupXr()
 	mXrRoot = yield_shared(new Xr::Root(xrRootNode));
 	mXrRoot->AddChild(mXrCursor = yield_shared(new Xr::Cursor()));
 	mXrRoot->AddChild(yield_shared(new Xr::Tests::Playground()));
-	mXrPointing = make_shared<Gestures::AbsolutePointing>(Geometry::Ray({{0, 0, 0}}, {{1, 0, 0}}));
-	mXrRoot->InjectGesture(mXrPointing);
+
+	mXrGesturePointing = make_shared<Gestures::AbsolutePointing>(Geometry::Ray({{0, 0, 0}}, {{1, 0, 0}}));
+	mXrRoot->InjectGesture(mXrGesturePointing);
+
+	mXrGestureTouch = make_shared<Gestures::AbsoluteTouch>(Geometry::Sphere({{0, 0, 0}}, 0.01));
+	mXrRoot->InjectGesture(mXrGestureTouch);
 
 	//mXrCursor->mSceneNode->attachObject(light);
 
@@ -232,10 +239,13 @@ bool XrSession::frameStarted(const Ogre::FrameEvent& evt)
 	ray.Direction = {{oRay.getDirection().x, oRay.getDirection().y, oRay.getDirection().z}};
 
 	mXrCursor->SetPose(ray.Start + normalized(ray.Direction) * mXrMouseZ);
-	mXrPointing->SetRay(ray);
+	ray.Start = mXrCursor->GetPosition();
+	mXrGesturePointing->SetRay(ray);
+	mXrGestureTouch->SetSphere(Sphere(mXrCursor->GetPosition(), 0.01));
 
 	// TODO: Hack, use events instead.
-	mXrRoot->InjectGesture(mXrPointing);
+	mXrRoot->InjectGesture(mXrGesturePointing);
+	mXrRoot->InjectGesture(mXrGestureTouch);
 
 	return true;
 }

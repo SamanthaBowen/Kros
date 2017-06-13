@@ -46,6 +46,8 @@ namespace Widgets
 		protected:
 			virtual void HandlePointingStarted();
 			virtual void HandlePointingEnded();
+			virtual void HandleTouchStarted();
+			virtual void HandleTouchEnded();
 		private:
 			boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)> mSizeChanged;
 			boost::qvm::vec<double, 3> mSize;
@@ -53,8 +55,9 @@ namespace Widgets
 			boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mTargetedByGesture;
 			boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mUntargetedByGesture;
 
-			std::unordered_set<std::shared_ptr<Gestures::Gesture>> mGestures;
-			int mPointings;
+			std::unordered_set<std::shared_ptr<const Gestures::Gesture>> mGestures;
+			int mPointingCount;
+			int mTouchCount;
 
 			using Entity::SetGestureBoundingBox;
 

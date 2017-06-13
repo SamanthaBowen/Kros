@@ -156,6 +156,20 @@ void Entity::SetPose(const Pose &pose)
 	mPoseChanged(oldPose, mPose);
 }
 
+vec<double, 3> Entity::GetWorldPosition() const
+{
+	if (auto parent = mParent.lock())
+	{
+		vec<double, 4> position;
+		XYZ(position) = mPose.Position;
+		Z(position) = 1;
+
+		return XYZ(parent->GetSelfToWorldTransformationMatrix() * position);
+	}
+	else
+		return mPose.Position;
+}
+
 mat<double, 4, 4> Entity::GetSelfToWorldTransformationMatrix() const
 {
 	if (auto parent = mParent.lock())

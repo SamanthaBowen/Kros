@@ -26,6 +26,9 @@ namespace Fencing
 
 			double GetLength() const;
 			void SetLength(double length);
+		protected:
+			virtual void HandleTouchStarted() override;
+			virtual void HandleTouchEnded() override;
 		private:
 			std::shared_ptr<Parts::Cube> mCube;
 

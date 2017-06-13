@@ -39,3 +39,13 @@ void Edge::SetLength(double length)
 
 	SetSize({{length, Y(size), Z(size)}});
 }
+
+void Edge::HandleTouchStarted()
+{
+	mCube->SetHighlighted(true);
+}
+
+void Edge::HandleTouchEnded()
+{
+	mCube->SetHighlighted(false);
+}

@@ -3,6 +3,7 @@
 #include <memory>
 #include <utility>
 
+#include <boost/optional.hpp>
 #include <boost/qvm/mat_operations.hpp>
 
 #include "Pointing.hpp"

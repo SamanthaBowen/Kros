@@ -6,6 +6,7 @@
 #include <boost/qvm/map_mat_vec.hpp>
 #include <boost/qvm/map_vec_mat.hpp>
 #include <boost/qvm/quat.hpp>
+#include <boost/qvm/quat_access.hpp>
 #include <boost/qvm/quat_operations.hpp>
 #include <boost/qvm/quat_vec_operations.hpp>
 #include <boost/qvm/swizzle.hpp>

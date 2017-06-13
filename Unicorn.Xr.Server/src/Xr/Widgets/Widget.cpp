@@ -1,6 +1,7 @@
 #include <utility>
 
 #include "../Gestures/Pointing.hpp"
+#include "../Gestures/Touch.hpp"
 #include "Widget.hpp"
 
 using namespace std;
@@ -13,7 +14,8 @@ using namespace Unicorn::Xr::Widgets;
 Widget::Widget(const std::string &name) :
 	Entity(name),
 	mSize({{1, 1, 1}}),
-	mPointings(0)
+	mPointingCount(0),
+	mTouchCount(0)
 {
 	SetGestureBoundingBox(Box(Pose(), mSize));
 }
@@ -43,10 +45,15 @@ void Widget::OnTargetedByGesture(shared_ptr<Gesture> gesture)
 		mGestures.insert(gesture);
 		mTargetedByGesture(gesture);
 
-		if (dynamic_pointer_cast<Pointing>(gesture))
+		if (dynamic_pointer_cast<const Pointing>(gesture))
 		{
-			if (++mPointings == 1)
+			if (++mPointingCount == 1)
 				HandlePointingStarted();
+		}
+		else if (dynamic_pointer_cast<const Touch>(gesture))
+		{
+			if (++mTouchCount == 1)
+				HandleTouchStarted();
 		}
 	}
 }
@@ -58,10 +65,15 @@ void Widget::OnUntargetedByGesture(shared_ptr<Gesture> gesture)
 		mGestures.erase(gesture);
 		mUntargetedByGesture(gesture);
 
-		if (dynamic_pointer_cast<Pointing>(gesture))
+		if (dynamic_pointer_cast<const Pointing>(gesture))
 		{
-			if (--mPointings == 0)
+			if (--mPointingCount == 0)
 				HandlePointingEnded();
+		}
+		else if (dynamic_pointer_cast<const Touch>(gesture))
+		{
+			if (--mTouchCount == 0)
+				HandleTouchEnded();
 		}
 	}
 }
@@ -71,5 +83,13 @@ void Widget::HandlePointingStarted()
 }
 
 void Widget::HandlePointingEnded()
+{
+}
+
+void Widget::HandleTouchStarted()
+{
+}
+
+void Widget::HandleTouchEnded()
 {
 }

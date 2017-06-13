@@ -1,0 +1,41 @@
+#ifndef Unicorn_Xr_Gestures_Touch_hpp
+#define Unicorn_Xr_Gestures_Touch_hpp
+
+#include "../Geometry/Sphere.hpp"
+#include "Gesture.hpp"
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace Gestures
+{
+	class Touch :
+		public Gesture
+	{
+		public:
+			Geometry::Sphere GetSphere() const;
+		protected:
+			Geometry::Sphere mSphere;
+
+			Touch(Geometry::Sphere &&sphere);
+
+			virtual void Propogate(std::shared_ptr<Entity> entity) override;
+		private:
+			void PropogateImpl(std::shared_ptr<Entity> entity);
+			void UntargetAll(std::shared_ptr<Entity> entity);
+	};
+
+	class AbsoluteTouch :
+		public Touch
+	{
+		public:
+			AbsoluteTouch(Geometry::Sphere &&sphere);
+
+			void SetSphere(const Geometry::Sphere &sphere);
+	};
+}
+}
+}
+
+#endif

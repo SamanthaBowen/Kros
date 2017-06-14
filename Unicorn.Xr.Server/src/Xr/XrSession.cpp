@@ -245,6 +245,9 @@ bool XrSession::frameStarted(const Ogre::FrameEvent& evt)
 	mXrGesturePointing->SetRay(ray);
 	mXrGestureTouch->SetSphere(Sphere(mXrCursor->GetPosition(), 0.01));
 
+	if (mXrGestureGrab)
+		mXrGestureGrab->SetPose(mXrCursor->GetPose());
+
 	// TODO: Hack, use events instead.
 	mXrRoot->InjectGesture(mXrGesturePointing);
 	mXrRoot->InjectGesture(mXrGestureTouch);

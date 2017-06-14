@@ -1,11 +1,12 @@
-#include "Compartment.hpp"
-
 #include <cmath>
 #include <boost/qvm/vec_access.hpp>
+
+#include "Compartment.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Fencing;
@@ -34,10 +35,33 @@ bool Compartment::GetGrabTargetable() const
 
 void Compartment::HandleGrabStarted(shared_ptr<Grab> grab)
 {
+	if (!mGrabs.size())
+		mPoseOriginalLayout = GetPose();
+
+	const auto &relativeGrab = make_shared<RelativeGrab>(grab, GetParent());
+
+	mGrabs.emplace
+	(
+		piecewise_construct,
+		make_tuple(grab),
+		make_tuple
+		(
+			relativeGrab,
+			relativeGrab->AddPoseChangedHandler
+			(
+				[this, grab](auto &&o, auto &&n)
+				{
+					const auto &pose = GetPose();
+					HandleGrabMove(grab, o, n);
+				}
+			)
+		)
+	);
 }
 
 void Compartment::HandleGrabEnded(shared_ptr<Grab> grab)
 {
+	mGrabs.erase(grab);
 }
 
 shared_ptr<Widget> Compartment::GetInnerWidget() const
@@ -63,4 +87,19 @@ void Compartment::HandleSizeChanged(const vec<double, 3> &newSize)
 
 	mInner->SetSize({{width - cInnerMargin2, height - cInnerMargin2, depth - cInnerMargin2}});
 	mFence->SetSize({{width, height, depth}});
+}
+
+void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, const Pose &newPose)
+{
+	if (mGrabs.size() == 1)
+	{
+		const Pose &selfOldPose = GetPose();
+		quat<double> orientationDelta = newPose.Orientation * inverse(oldPose.Orientation);
+
+		SetPose
+		(
+			orientationDelta*(selfOldPose.Position - oldPose.Position) + newPose.Position,
+			orientationDelta * selfOldPose.Orientation
+		);
+	}
 }

@@ -1,7 +1,6 @@
 #ifndef Unicorn_Xr_Gestures_RelativeGrab_hpp
 #define Unicorn_Xr_Gestures_RelativeGrab_hpp
 
-#include <vector>
 #include <boost/signals2/connection.hpp>
 #include <boost/signals2/signal.hpp>
 
@@ -24,13 +23,20 @@ namespace Gestures
 			std::shared_ptr<Entity> GetTarget() const;
 			Pose GetPose() const;
 			Pose GetOriginalPose() const;
+
+			template <typename Func>
+			boost::signals2::connection AddPoseChangedHandler(Func &&func) { return mPoseChanged.connect(func); }
+			template <typename Func>
+			void RemovePoseChangedHandler(Func &&func) { mPoseChanged.disconnect(func); }
 		private:
 			std::shared_ptr<Grab> mAbsolute;
 			std::shared_ptr<Entity> mOrigin;
 			Pose mPoseOriginal;
-			std::vector<boost::signals2::scoped_connection> mOriginPoseChangedConnections;
+			boost::signals2::scoped_connection mAbsolutePoseChangedConnection;
+			boost::signals2::scoped_connection mOriginAbsolutePoseChangedConnection;
 
 			boost::signals2::signal<void ()> mUpdated;
+			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
 	};
 }
 }

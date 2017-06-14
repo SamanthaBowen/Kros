@@ -64,24 +64,33 @@ namespace Xr
 			const Pose &GetPose() const;
 			void SetPose(const Pose &pose);
 
-			Pose GetWorldPose() const;
-
-			inline boost::qvm::vec<double, 3> GetPosition() const
-			{
-				return GetPose().Position;
-			}
-
-			boost::qvm::vec<double, 3> GetWorldPosition() const;
-
 			inline void SetPose(const boost::qvm::vec<double, 3> position)
 			{
 				SetPose(Pose(position));
+			}
+
+			inline void SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation)
+			{
+				SetPose(Pose(position, orientation));
 			}
 
 			template <typename Func>
 			boost::signals2::connection AddPoseChangedHandler(Func &&func) { return mPoseChanged.connect(func); }
 			template <typename Func>
 			void RemovePoseChangedHandler(Func &&func) { mPoseChanged.disconnect(func); }
+
+			inline boost::qvm::vec<double, 3> GetPosition() const
+			{
+				return GetPose().Position;
+			}
+
+			Pose GetAbsolutePose() const;
+			boost::qvm::vec<double, 3> GetAbsolutePosition() const;
+
+			template <typename Func>
+			boost::signals2::connection AddAbsolutePoseChangedHandler(Func &&func) { return mAbsolutePoseChanged.connect(func); }
+			template <typename Func>
+			void RemoveAbsolutePoseChangedHandler(Func &&func) { mAbsolutePoseChanged.disconnect(func); }
 
 			boost::qvm::mat<double, 4, 4> GetSelfToWorldTransformationMatrix() const;
 
@@ -99,12 +108,14 @@ namespace Xr
 			virtual bool GetTouchTargetable() const;
 			virtual bool GetGrabTargetable() const;
 		protected:
+		public:
 			template <typename T>
 			T AddChild(T &&child)
 			{
 				AddChildImpl(child);
 				return child;
 			}
+		protected:
 
 			bool RemoveChild(std::shared_ptr<Entity> child);
 
@@ -135,10 +146,12 @@ namespace Xr
 			boost::signals2::signal<void (std::shared_ptr<Entity>)> mChildRemoved;
 			boost::signals2::signal<void (const std::string &, const std::string &)> mNameChanged;
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
+			boost::signals2::signal<void (const Pose &, const Pose &)> mAbsolutePoseChanged;
 			boost::signals2::signal<void (bool, bool)> mVisibleChanged;
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxGestureChanged;
 
 			std::weak_ptr<Entity> mParent;
+			boost::signals2::scoped_connection mParentAbsolutePoseChangedConnection;
 			boost::signals2::scoped_connection mParentThemeChangedConnection;
 			std::unordered_set<std::shared_ptr<Entity>> mChildren;
 			std::string mName;

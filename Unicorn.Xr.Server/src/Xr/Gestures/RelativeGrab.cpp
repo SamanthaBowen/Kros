@@ -8,15 +8,33 @@ using namespace Unicorn::Xr::Gestures;
 RelativeGrab::RelativeGrab(const shared_ptr<Grab> &absolute, const shared_ptr<Entity> &origin) :
 	mAbsolute(absolute),
 	mOrigin(origin),
-	mPoseOriginal(mAbsolute->GetPose().RelativeTo(mOrigin->GetWorldPose()))
+	mPoseOriginal(mAbsolute->GetPose().RelativeTo(mOrigin->GetAbsolutePose()))
 {
-	for (shared_ptr<Entity> entity = mOrigin; entity != nullptr; entity = entity->GetParent())
-	{
-		mOriginPoseChangedConnections.push_back
+	mAbsolutePoseChangedConnection =
+		mAbsolute->AddPoseChangedHandler
 		(
-			entity->AddPoseChangedHandler([this] (auto &&o, auto &&n){ mUpdated(); })
+			[this](auto &&o, auto &&n)
+			{
+				const Pose &originAbsPose = mOrigin->GetAbsolutePose();
+
+				mUpdated();
+				mPoseChanged(o.RelativeTo(originAbsPose), n.RelativeTo(originAbsPose));
+			}
 		);
-	}
+
+	mOriginAbsolutePoseChangedConnection =
+	(
+		mOrigin->AddAbsolutePoseChangedHandler
+		(
+			[this](auto &&oldOrigin, auto &&newOrigin)
+			{
+				const Pose &abs = mAbsolute->GetPose();
+
+				mUpdated();
+				mPoseChanged(abs.RelativeTo(oldOrigin), abs.RelativeTo(newOrigin));
+			}
+		)
+	);
 }
 
 shared_ptr<Entity> RelativeGrab::GetTarget() const
@@ -26,7 +44,7 @@ shared_ptr<Entity> RelativeGrab::GetTarget() const
 
 Pose RelativeGrab::GetPose() const
 {
-	return mAbsolute->GetPose().RelativeTo(mOrigin->GetWorldPose());
+	return mAbsolute->GetPose().RelativeTo(mOrigin->GetAbsolutePose());
 }
 
 Pose RelativeGrab::GetOriginalPose() const

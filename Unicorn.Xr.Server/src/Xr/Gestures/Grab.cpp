@@ -18,7 +18,7 @@ Grab::Grab(const Sphere &sphere, const quat<double> &orientation) :
 static bool Contains(shared_ptr<Entity> entity, const Sphere &sphere)
 {
 	const Box &box = entity->GetGestureBoundingBox();
-	const Sphere &sphereLocal = Sphere::MutliplyToSphere(inverse(entity->GetSelfToWorldTransformationMatrix()), sphere);
+	const Sphere &sphereLocal = sphere.RelativeTo(entity->GetAbsolutePose());
 
 	return box.Contains(sphereLocal);
 }
@@ -54,20 +54,22 @@ Pose Grab::GetPose() const
 
 bool Grab::PropogateImpl(shared_ptr<Entity> entity)
 {
-	for (auto &&child : entity->GetChildren())
+	if (Contains(entity, mSphere))
 	{
-		if (Contains(child, mSphere))
+		for (auto &&child : entity->GetChildren())
 		{
 			if (PropogateImpl(child))
 				return true;
 		}
-	}
 
-	if (entity->GetGrabTargetable())
-	{
-		Target(entity);
-		mGrabbedEntity = entity;
-		return true;
+		if (entity->GetGrabTargetable())
+		{
+			Target(entity);
+			mGrabbedEntity = entity;
+			return true;
+		}
+		else
+			return false;
 	}
 	else
 		return false;
@@ -80,22 +82,25 @@ AbsoluteGrab::AbsoluteGrab(const Sphere &sphere, const quat<double> &orientation
 
 void AbsoluteGrab::SetSphere(const Sphere &sphere)
 {
-	auto &&oldSphere = exchange(mSphere, sphere);
+	const auto &oldSphere = exchange(mSphere, sphere);
 
 	mUpdated();
+	mPoseChanged(Pose(oldSphere.Center, mOrientation), GetPose());
 }
 
 void AbsoluteGrab::SetOrientation(const quat<double> &orientation)
 {
-	exchange(mOrientation, orientation);
+	const auto &oldOrientation = exchange(mOrientation, orientation);
 
 	mUpdated();
+	mPoseChanged(Pose(mSphere.Center, oldOrientation), GetPose());
 }
 
 void AbsoluteGrab::SetPose(const Pose &pose)
 {
-	exchange(mSphere.Center, pose.Position);
-	exchange(mOrientation, pose.Orientation);
+	const auto &oldSphereCenter = exchange(mSphere.Center, pose.Position);
+	const auto &oldOrientation = exchange(mOrientation, pose.Orientation);
 
 	mUpdated();
+	mPoseChanged(Pose(oldSphereCenter, oldOrientation), GetPose());
 }

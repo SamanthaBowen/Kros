@@ -15,7 +15,7 @@ using namespace Unicorn::Xr::Geometry;
 
 bool Box::Intersects(const Sphere &sphere) const
 {
-	Sphere sphereAdapted = Sphere::MutliplyToSphere(Pose.GetParentToSelfTransformationMatrix(), sphere);
+	Sphere sphereAdapted = sphere.RelativeTo(Pose);
 
 	Ogre::AxisAlignedBox oBox =
 		Ogre::AxisAlignedBox

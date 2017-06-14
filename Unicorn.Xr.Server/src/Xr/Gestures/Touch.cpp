@@ -14,7 +14,7 @@ Touch::Touch(Sphere &&sphere) :
 static bool Intersects(shared_ptr<Entity> entity, const Sphere &sphere)
 {
 	const Box &box = entity->GetGestureBoundingBox();
-	const Sphere &sphereLocal = Sphere::MutliplyToSphere(inverse(entity->GetSelfToWorldTransformationMatrix()), sphere);
+	const Sphere &sphereLocal = sphere.RelativeTo(entity->GetAbsolutePose());
 
 	return sphereLocal.Intersects(box);
 }

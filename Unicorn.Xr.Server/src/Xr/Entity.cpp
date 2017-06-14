@@ -74,6 +74,7 @@ void Entity::SetParent(weak_ptr<Entity> parent)
 		if (oldParentSp)
 		{
 			mVisibleGlobal = true;
+			mParentAbsolutePoseChangedConnection.disconnect();
 			mParentThemeChangedConnection.disconnect();
 			oldParentSp->RemoveChild(shared_from_this());
 		}
@@ -82,7 +83,16 @@ void Entity::SetParent(weak_ptr<Entity> parent)
 		{
 			mVisibleGlobal = parentSp->mVisibleGlobal && mVisible;
 			parentSp->AddChild(shared_from_this());
-			mParentThemeChangedConnection = parentSp->AddThemeChangedHandler([this](){ mThemeChanged(); });
+			mParentThemeChangedConnection = parentSp->AddThemeChangedHandler([this]() { mThemeChanged(); });
+
+			mParentAbsolutePoseChangedConnection =
+				parentSp->AddAbsolutePoseChangedHandler
+				(
+					[this](auto &&po, auto &&pn)
+					{
+						mAbsolutePoseChanged(po * mPose, pn * mPose);
+					}
+				);
 		}
 
 		UpdateSceneNodes();
@@ -146,6 +156,7 @@ const Pose &Entity::GetPose() const
 void Entity::SetPose(const Pose &pose)
 {
 	Pose oldPose = exchange(mPose, pose);
+	const Pose &newPose = mPose;
 
 	if (mSceneNode)
 	{
@@ -153,20 +164,29 @@ void Entity::SetPose(const Pose &pose)
 		mSceneNode->setOrientation(Ogre::Quaternion(S(pose.Orientation), X(pose.Orientation), Y(pose.Orientation), Z(pose.Orientation)));
 	}
 
-	mPoseChanged(oldPose, mPose);
+	mPoseChanged(oldPose, newPose);
+
+	if (const auto &parent = mParent.lock())
+	{
+		auto parentAbsPose = parent->GetAbsolutePose();
+
+		mAbsolutePoseChanged(parentAbsPose * oldPose, parentAbsPose * newPose);
+	}
+	else
+		mAbsolutePoseChanged(oldPose, newPose);
 }
 
-Pose Entity::GetWorldPose() const
+Pose Entity::GetAbsolutePose() const
 {
 	if (auto parent = mParent.lock())
 	{
-		return parent->GetWorldPose() * mPose;
+		return parent->GetAbsolutePose() * mPose;
 	}
 	else
 		return mPose;
 }
 
-vec<double, 3> Entity::GetWorldPosition() const
+vec<double, 3> Entity::GetAbsolutePosition() const
 {
 	if (auto parent = mParent.lock())
 	{

@@ -19,12 +19,14 @@ namespace Widgets
 			TestWidget();
 
 			virtual bool GetPointingTargetable() const override;
+			virtual bool GetGrabTargetable() const override;
 		private:
 			std::shared_ptr<Parts::Cube> mCube;
 
-			void HandleGestureTargeting(std::shared_ptr<Gestures::Gesture> gesture);
 			virtual void HandlePointingStarted() override;
 			virtual void HandlePointingEnded() override;
+			virtual void HandleGrabStarted(std::shared_ptr<Gestures::Grab> grab) override;
+			virtual void HandleGrabEnded(std::shared_ptr<Gestures::Grab> grab) override;
 	};
 }
 }

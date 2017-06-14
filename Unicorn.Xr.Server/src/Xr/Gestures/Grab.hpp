@@ -3,6 +3,7 @@
 
 #include <boost/qvm/quat.hpp>
 #include <boost/qvm/vec.hpp>
+#include <boost/signals2/signal.hpp>
 
 #include "../Pose.hpp"
 #include "../Geometry/Sphere.hpp"
@@ -21,10 +22,17 @@ namespace Gestures
 			std::shared_ptr<Entity> GetTarget() const;
 			Geometry::Sphere GetSphere() const;
 			boost::qvm::quat<double> GetOrientation() const;
+
 			Pose GetPose() const;
+
+			template <typename Func>
+			boost::signals2::connection AddPoseChangedHandler(Func &&func) { return mPoseChanged.connect(func); }
+			template <typename Func>
+			void RemovePoseChangedHandler(Func &&func) { mPoseChanged.disconnect(func); }
 		protected:
 			Geometry::Sphere mSphere;
 			boost::qvm::quat<double> mOrientation;
+			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
 
 			Grab(const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
 

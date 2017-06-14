@@ -11,7 +11,6 @@ namespace Unicorn
 namespace Xr
 {
 	class Entity;
-	class Widget;
 
 	template <typename TGesture>
 	class RelativeGesture;

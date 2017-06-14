@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <boost/qvm/quat_access.hpp>
 
 #include <OgreConfigFile.h>
 #include <OgreRoot.h>
@@ -22,6 +23,7 @@
 #include "Reference/HumanScale.hpp"
 
 using namespace std;
+using namespace boost::qvm;
 using namespace OIS;
 
 using namespace Unicorn::Xr;
@@ -240,7 +242,14 @@ bool XrSession::frameStarted(const Ogre::FrameEvent& evt)
 	ray.Start = {{oRay.getOrigin().x, oRay.getOrigin().y, oRay.getOrigin().z}};
 	ray.Direction = {{oRay.getDirection().x, oRay.getDirection().y, oRay.getDirection().z}};
 
-	mXrCursor->SetPose(ray.Start + normalized(ray.Direction) * mXrMouseZ);
+	auto oOrientation = mCamera->getOrientation();
+	quat<double> orientation;
+	S(orientation) = oOrientation.w;
+	X(orientation) = oOrientation.x;
+	Y(orientation) = oOrientation.y;
+	Z(orientation) = oOrientation.z;
+
+	mXrCursor->SetPose(ray.Start + normalized(ray.Direction) * mXrMouseZ, orientation);
 	ray.Start = mXrCursor->GetPosition();
 	mXrGesturePointing->SetRay(ray);
 	mXrGestureTouch->SetSphere(Sphere(mXrCursor->GetPosition(), 0.01));

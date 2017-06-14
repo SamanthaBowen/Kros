@@ -13,13 +13,13 @@ namespace Unicorn
 			namespace detail
 			{
 				template <int I>
-				inline bool BoxSphereContainmentCheck(const Box &box, const Sphere &sphere)
+				inline bool BoxSphereContainmentCheck(const boost::qvm::vec<double, 3> &boxHalfSize, const Sphere &sphere)
 				{
 					double sphCenter = boost::qvm::A<I>(sphere.Center);
 
 					return
-						(-boost::qvm::A<I>(box.Size) <= sphCenter - sphere.Radius) &&
-						(sphCenter + sphere.Radius <= boost::qvm::A<I>(box.Size));
+						(-boost::qvm::A<I>(boxHalfSize) <= sphCenter - sphere.Radius) &&
+						(sphCenter + sphere.Radius <= boost::qvm::A<I>(boxHalfSize));
 				}
 			}
 		}

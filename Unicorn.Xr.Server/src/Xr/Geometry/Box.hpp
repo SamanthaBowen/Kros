@@ -59,12 +59,13 @@ namespace Geometry
 
 inline bool Unicorn::Xr::Geometry::Box::Contains(const Unicorn::Xr::Geometry::Sphere &sphere) const
 {
-	Unicorn::Xr::Geometry::Sphere sphereAdapted = Unicorn::Xr::Geometry::Sphere::MutliplyToSphere(Pose.GetParentToSelfTransformationMatrix(), sphere);
+	Unicorn::Xr::Geometry::Sphere sphereAdapted = sphere.RelativeTo(Pose);
+	auto boxHalfSize = Size/2;
 
 	return
-		Unicorn::Xr::Geometry::detail::BoxSphereContainmentCheck<0>(*this, sphere) &&
-		Unicorn::Xr::Geometry::detail::BoxSphereContainmentCheck<1>(*this, sphere) &&
-		Unicorn::Xr::Geometry::detail::BoxSphereContainmentCheck<2>(*this, sphere);
+		Unicorn::Xr::Geometry::detail::BoxSphereContainmentCheck<0>(boxHalfSize, sphereAdapted) &&
+		Unicorn::Xr::Geometry::detail::BoxSphereContainmentCheck<1>(boxHalfSize, sphereAdapted) &&
+		Unicorn::Xr::Geometry::detail::BoxSphereContainmentCheck<2>(boxHalfSize, sphereAdapted);
 }
 
 #endif

@@ -26,18 +26,27 @@ Playground::Playground() :
 	AddChild(testEntity);
 
 	auto dummy = yield_shared(new HumanDummy());
-	dummy->SetPose(Pose(0, -(Human::Height::cMean - Human::Head::Length::cRoughAvg/2)/2, 2 + Human::Head::Length::cRoughAvg));
+
+	dummy->SetPose
+	(
+		Pose
+		(
+			0,
+			-(Human::Height::cMean - Human::Head::Length::cRoughAvg/2)/2,
+			Human::Head::Length::cRoughAvg
+		)
+	);
 	AddChild(dummy);
 
 	auto superspace = yield_shared(new Space());
-	superspace->SetPose(Pose(0, 0, 0));
+	superspace->SetPose(Pose(0, 0, -0.70));
 	superspace->SetSize({{numeric_limits<double>::infinity(), numeric_limits<double>::infinity(), numeric_limits<double>::infinity()}});
 	superspace->SetAllowUserArrangement(true);
 
 	AddChild(superspace);
 
 	auto space0 = yield_shared(new Space());
-	space0->SetSize({{1, 1, 1}});
+	space0->SetSize({{0.5, 0.5, 0.5}});
 	space0->SetAllowUserArrangement(true);
 	superspace->AddWidget(space0);
 
@@ -52,7 +61,7 @@ Playground::Playground() :
 	space0->AddWidget(yield_shared(new TestWidget()));
 
 	auto space1 = yield_shared(new Space());
-	space1->SetSize({{1, 1, 1}});
+	space1->SetSize({{0.5, 0.5, 0.5}});
 	space1->SetAllowUserArrangement(true);
 	superspace->AddWidget(space1);
 

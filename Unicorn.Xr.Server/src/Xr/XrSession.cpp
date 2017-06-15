@@ -22,6 +22,8 @@
 
 #include "Reference/HumanScale.hpp"
 
+#include "../MovableText.h"
+
 using namespace std;
 using namespace boost::qvm;
 using namespace OIS;
@@ -89,7 +91,7 @@ bool XrSession::SetupOgreAndOis()
 	mSceneManager->addRenderQueueListener(mOverlaySystem.get());
 
 	mCamera = mSceneManager->createCamera("Camera");
-	mCamera->setPosition(Ogre::Vector3(0,0,2));
+	mCamera->setPosition(Ogre::Vector3(0,0,0));
 	mCamera->lookAt(Ogre::Vector3(0,0,-300));
 	mCamera->setNearClipDistance(0.001);
 
@@ -138,13 +140,31 @@ bool XrSession::SetupOgreAndOis()
 bool XrSession::SetupXr()
 {
 	mSceneManager->setAmbientLight(Ogre::ColourValue(0.75, 0.75, 0.75));
+	Ogre::Light* light = mSceneManager->createLight("MainLight");
+	light->setType(Ogre::Light::LightTypes::LT_POINT);
+	light->setPosition(0, 0, 0);
+
 	Ogre::Entity* ogreEntity = mSceneManager->createEntity("ogrehead.mesh");
 	Ogre::SceneNode* ogreNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
 	ogreNode->setPosition(0, -64, -64);
 	ogreNode->attachObject(ogreEntity);
-	Ogre::Light* light = mSceneManager->createLight("MainLight");
-	light->setType(Ogre::Light::LightTypes::LT_POINT);
-	light->setPosition(0, 0, 2);
+
+	Ogre::MovableText* text =
+		new Ogre::MovableText
+		(
+			"UnicornXrTextTest",
+			"Move yourself around the world by holding down Shift and using WASD.\n"
+			"The colored cube attached to your cursor is a 3D cursor that can simulate VR gestures.\n"
+			"Use the scroll wheel to move the 3D cursor towards/away from you.\n"
+			"Hold the mouse's left button to grab and drag the big or small boxes around.",
+			"BlueHighway-96"
+		);
+
+	text->setTextAlignment(Ogre::MovableText::HorizontalAlignment::H_CENTER, Ogre::MovableText::VerticalAlignment::V_CENTER);
+	text->setCharacterHeight(0.1);
+	Ogre::SceneNode* textNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
+	textNode->setPosition(0, 1, -2);
+	textNode->attachObject(text);
 
 	Ogre::SceneNode* xrRootNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
 	xrRootNode->setPosition(0, 0, 0);
@@ -222,17 +242,19 @@ void XrSession::windowClosed(Ogre::RenderWindow* rw)
 
 bool XrSession::frameStarted(const Ogre::FrameEvent& evt)
 {
+	static double oldX, oldY;
+
 	mMouse->capture();
 
 	Ogre::Ray oRay;
 
 	if (mXrMouseMode == MouseMode::Freelook)
-		oRay = mCamera->getCameraToViewportRay(0.5, 0.5);
+		oRay = mCamera->getCameraToViewportRay(oldX, oldY);
 	else if (mXrMouseMode == MouseMode::Cursor)
 	{
 		auto &&mouseState = mMouse->getMouseState();
-		auto mouseX = double(mouseState.X.abs) / mouseState.width;
-		auto mouseY = double(mouseState.Y.abs) / mouseState.height;
+		auto mouseX = oldX = double(mouseState.X.abs) / mouseState.width;
+		auto mouseY = oldY = double(mouseState.Y.abs) / mouseState.height;
 
 		oRay = mCamera->getCameraToViewportRay(mouseX, mouseY);
 	}
@@ -300,7 +322,7 @@ bool XrSession::keyReleased(const KeyEvent &arg)
 	if (arg.key == KeyCode::KC_LSHIFT)
 		SetMouseMode(MouseMode::Cursor);
 
-	if (mXrMouseMode == MouseMode::Freelook)
+	if (mXrMouseMode == MouseMode::Freelook || arg.key != KeyCode::KC_LSHIFT)
 		mCameraMan->injectKeyUp(arg);
 
 	return true;

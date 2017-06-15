@@ -33,6 +33,31 @@ bool Compartment::GetGrabTargetable() const
 	return true;
 }
 
+shared_ptr<Widget> Compartment::GetInnerWidget() const
+{
+	return mInner;
+}
+
+bool Compartment::GetFenceVisible() const
+{
+	return mFence->GetVisible();
+}
+
+void Compartment::SetFenceVisible(bool fenceVisible)
+{
+	mFence->SetVisible(fenceVisible);
+}
+
+bool Compartment::GetAllowUserMovement() const
+{
+	return mAllowUserMovement;
+}
+
+void Compartment::SetAllowUserMovement(bool allowUserMovement)
+{
+	mAllowUserMovement = allowUserMovement;
+}
+
 void Compartment::HandleGrabStarted(shared_ptr<Grab> grab)
 {
 	if (!mGrabs.size())
@@ -64,21 +89,6 @@ void Compartment::HandleGrabEnded(shared_ptr<Grab> grab)
 	mGrabs.erase(grab);
 }
 
-shared_ptr<Widget> Compartment::GetInnerWidget() const
-{
-	return mInner;
-}
-
-bool Compartment::GetFenceVisible() const
-{
-	return mFence->GetVisible();
-}
-
-void Compartment::SetFenceVisible(bool fenceVisible)
-{
-	mFence->SetVisible(fenceVisible);
-}
-
 void Compartment::HandleSizeChanged(const vec<double, 3> &newSize)
 {
 	double width = X(newSize);
@@ -91,7 +101,7 @@ void Compartment::HandleSizeChanged(const vec<double, 3> &newSize)
 
 void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, const Pose &newPose)
 {
-	if (mGrabs.size() == 1)
+	if (mAllowUserMovement && mGrabs.size() == 1)
 	{
 		const Pose &selfOldPose = GetPose();
 		quat<double> orientationDelta = newPose.Orientation * inverse(oldPose.Orientation);

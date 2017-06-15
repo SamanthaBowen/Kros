@@ -108,14 +108,12 @@ namespace Xr
 			virtual bool GetTouchTargetable() const;
 			virtual bool GetGrabTargetable() const;
 		protected:
-		public:
 			template <typename T>
 			T AddChild(T &&child)
 			{
 				AddChildImpl(child);
 				return child;
 			}
-		protected:
 
 			bool RemoveChild(std::shared_ptr<Entity> child);
 

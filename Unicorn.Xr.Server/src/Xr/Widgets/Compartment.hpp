@@ -32,6 +32,9 @@ namespace Widgets
 
 			bool GetFenceVisible() const;
 			void SetFenceVisible(bool fenceVisible);
+
+			bool GetAllowUserMovement() const;
+			void SetAllowUserMovement(bool allowUserMovement);
 		private:
 			struct GrabInfo
 			{
@@ -48,6 +51,8 @@ namespace Widgets
 			std::shared_ptr<Widget> mInner;
 			std::shared_ptr<Fencing::Fence> mFence;
 			Pose mPoseOriginalLayout;
+
+			bool mAllowUserMovement;
 
 			std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;
 

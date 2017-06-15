@@ -12,48 +12,18 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Layouts;
 
-Space::Space() :
-	mLayout(make_shared<FreeformVolumeLayout>())
+Space::Space()
 {
 	SetName("Unnamed Space");
+	Space::SetLayout(make_shared<FreeformVolumeLayout>());
 }
 
 shared_ptr<const VolumeLayout> Space::GetLayout() const
 {
-	return mLayout;
+	return static_pointer_cast<const VolumeLayout>(Container::GetLayout());
 }
 
 void Space::SetLayout(std::shared_ptr<Layouts::VolumeLayout> layout)
 {
-	mLayout = layout;
-
-	const auto &arrangement = mLayout->ArrangeAll(static_pointer_cast<Container>(shared_from_this()));
-
-	for (auto &&widgetAndBox : arrangement)
-	{
-		GetCompartment(widgetAndBox.first)->SetPose(widgetAndBox.second.Pose);
-		GetCompartment(widgetAndBox.first)->SetSize(widgetAndBox.second.Size);
-	}
-}
-
-void Space::HandleWidgetAdd(shared_ptr<Widget> widget)
-{
-	const auto &arrangement = mLayout->ArrangeAdded(static_pointer_cast<Container>(shared_from_this()), widget);
-
-	for (auto &&widgetAndBox : arrangement)
-	{
-		GetCompartment(widgetAndBox.first)->SetPose(widgetAndBox.second.Pose);
-		GetCompartment(widgetAndBox.first)->SetSize(widgetAndBox.second.Size);
-	}
-}
-
-void Space::HandleWidgetRemove(shared_ptr<Widget> widget)
-{
-	const auto &arrangement = mLayout->ArrangeRemoved(static_pointer_cast<Container>(shared_from_this()), widget);
-
-	for (auto &&widgetAndBox : arrangement)
-	{
-		GetCompartment(widgetAndBox.first)->SetPose(widgetAndBox.second.Pose);
-		GetCompartment(widgetAndBox.first)->SetSize(widgetAndBox.second.Size);
-	}
+	Container::SetLayout(layout);
 }

@@ -22,11 +22,6 @@ namespace Containers
 
 			std::shared_ptr<const Layouts::VolumeLayout> GetLayout() const;
 			void SetLayout(std::shared_ptr<Layouts::VolumeLayout> layout);
-		protected:
-			virtual void HandleWidgetAdd(std::shared_ptr<Widget> widget) override;
-			virtual void HandleWidgetRemove(std::shared_ptr<Widget> widget) override;
-		private:
-			std::shared_ptr<Layouts::VolumeLayout> mLayout;
 	};
 }
 }

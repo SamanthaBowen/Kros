@@ -1,6 +1,7 @@
 #include <iterator>
 #include <boost/qvm/vec_access.hpp>
 
+#include "../Containers/Container.hpp"
 #include "FreeformVolumeLayout.hpp"
 
 using namespace std;
@@ -11,6 +12,11 @@ using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Layouts;
 
 // TODO: Receive Pose and Size of Cell and not Widget.
+
+bool FreeformVolumeLayout::GetAllowUserMovement() const
+{
+	return true;
+}
 
 Layout::Arrangement FreeformVolumeLayout::ArrangeAll(shared_ptr<Container> container) const
 {

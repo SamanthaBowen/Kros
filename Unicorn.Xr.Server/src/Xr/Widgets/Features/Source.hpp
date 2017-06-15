@@ -1,0 +1,34 @@
+#ifndef Unicorn_Xr_Widgets_Features_Source_hpp
+#define Unicorn_Xr_Widgets_Features_Source_hpp
+
+#include <boost/signals2/signal.hpp>
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace Widgets
+{
+namespace Features
+{
+	template <typename T>
+	class Source
+	{
+		public:
+			using ValueChangedHandler = typename boost::signals2::signal<void (const T &oldValue, const T &newValue)>::slot_type;
+
+			virtual ~Source() = default;
+
+			virtual bool CanGetValue() const = 0;
+			virtual T GetValue() const = 0;
+			virtual bool CanSetValue() const = 0;
+			virtual void SetValue(const T &value) = 0;
+
+			virtual boost::signals2::connection AddValueChangedHandler(const ValueChangedHandler &handler) = 0;
+	};
+}
+}
+}
+}
+
+#endif

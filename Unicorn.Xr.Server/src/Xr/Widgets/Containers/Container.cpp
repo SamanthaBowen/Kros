@@ -7,7 +7,7 @@ using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Layouts;
 
 Container::Container() :
-	mAllowUserArrangement(true)
+	mAllowUserArrangement(false)
 {
 }
 

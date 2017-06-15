@@ -32,11 +32,13 @@ Playground::Playground() :
 	auto superspace = yield_shared(new Space());
 	superspace->SetPose(Pose(0, 0, 0));
 	superspace->SetSize({{numeric_limits<double>::infinity(), numeric_limits<double>::infinity(), numeric_limits<double>::infinity()}});
+	superspace->SetAllowUserArrangement(true);
 
 	AddChild(superspace);
 
 	auto space0 = yield_shared(new Space());
 	space0->SetSize({{1, 1, 1}});
+	space0->SetAllowUserArrangement(true);
 	superspace->AddWidget(space0);
 
 	space0->AddWidget(yield_shared(new TestWidget()));
@@ -51,6 +53,7 @@ Playground::Playground() :
 
 	auto space1 = yield_shared(new Space());
 	space1->SetSize({{1, 1, 1}});
+	space1->SetAllowUserArrangement(true);
 	superspace->AddWidget(space1);
 
 	space1->AddWidget(yield_shared(new TestWidget()));

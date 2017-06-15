@@ -43,6 +43,33 @@ Fence::Fence() :
 	AddSizeChangedHandler([this](auto &&, auto &&newSize) { HandleSizeChanged(newSize); });
 }
 
+void Fence::SetHighlighted(bool highlighted)
+{
+	mCornerX0Y0Z0->SetHighlighted(highlighted);
+	mCornerX0Y0Z1->SetHighlighted(highlighted);
+	mCornerX0Y1Z0->SetHighlighted(highlighted);
+	mCornerX0Y1Z1->SetHighlighted(highlighted);
+	mCornerX1Y0Z0->SetHighlighted(highlighted);
+	mCornerX1Y0Z1->SetHighlighted(highlighted);
+	mCornerX1Y1Z0->SetHighlighted(highlighted);
+	mCornerX1Y1Z1->SetHighlighted(highlighted);
+
+	mEdgeX0b00->SetHighlighted(highlighted);
+	mEdgeX0b01->SetHighlighted(highlighted);
+	mEdgeX0b10->SetHighlighted(highlighted);
+	mEdgeX0b11->SetHighlighted(highlighted);
+
+	mEdgeY0b00->SetHighlighted(highlighted);
+	mEdgeY0b01->SetHighlighted(highlighted);
+	mEdgeY0b10->SetHighlighted(highlighted);
+	mEdgeY0b11->SetHighlighted(highlighted);
+
+	mEdgeZ0b00->SetHighlighted(highlighted);
+	mEdgeZ0b01->SetHighlighted(highlighted);
+	mEdgeZ0b10->SetHighlighted(highlighted);
+	mEdgeZ0b11->SetHighlighted(highlighted);
+}
+
 void Fence::HandleSizeChanged(const vec<double, 3> &newSize)
 {
 	double width = X(newSize);

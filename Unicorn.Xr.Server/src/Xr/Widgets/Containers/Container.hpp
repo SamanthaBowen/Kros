@@ -23,15 +23,24 @@ namespace Widgets
 			public Widget
 		{
 			private:
+				struct WidgetInfo
+				{
+					std::shared_ptr<Compartment> Compartment;
+					boost::signals2::scoped_connection CompartmentGrabbedChanged;
+					boost::signals2::scoped_connection CompartmentPoseChangedConnection;
+
+					WidgetInfo(Container &container, const std::shared_ptr<Widget> &inner);
+				};
+
 				static std::shared_ptr<Widget> GetKey(std::pair<std::shared_ptr<Widget>, std::shared_ptr<Compartment>> kvPair);
 
-				std::unordered_map<std::shared_ptr<Widget>, std::shared_ptr<Compartment>> mCellsByWidget;
+				std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mWidgetInfos;
 			public:
 				Container();
 
 				inline auto GetWidgets() const// -> decltype(mCellsByWidget | boost::adaptors::transformed(GetKey))
 				{
-					return mCellsByWidget | boost::adaptors::transformed([](auto &&kv) { return kv.first; });
+					return mWidgetInfos | boost::adaptors::transformed([](auto &&kv) { return kv.first; });
 				}
 
 				template <typename T>
@@ -77,6 +86,9 @@ namespace Widgets
 
 				void AddWidgetImpl(std::shared_ptr<Widget> widget);
 				void Arrange(const Layouts::Layout::Arrangement &arrangement);
+
+				void HandleCompartmentGrabbedChanged(bool grabbed);
+				void HandleCompartmentMoved();
 		};
 	}
 }

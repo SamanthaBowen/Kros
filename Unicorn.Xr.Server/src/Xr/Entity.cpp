@@ -155,6 +155,8 @@ const Pose &Entity::GetPose() const
 
 void Entity::SetPose(const Pose &pose)
 {
+	// TODO: Consider only triggering event if newPose != oldPose.
+
 	Pose oldPose = exchange(mPose, pose);
 	const Pose &newPose = mPose;
 

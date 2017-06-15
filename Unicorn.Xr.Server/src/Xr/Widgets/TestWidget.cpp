@@ -36,12 +36,12 @@ bool TestWidget::GetGrabTargetable() const
 
 void TestWidget::HandlePointingStarted()
 {
-	mCube->SetHighlighted(true);
+	//mCube->SetHighlighted(true);
 }
 
 void TestWidget::HandlePointingEnded()
 {
-	mCube->SetHighlighted(false);
+	//mCube->SetHighlighted(false);
 }
 
 void TestWidget::HandleGrabStarted(shared_ptr<Grab> grab)

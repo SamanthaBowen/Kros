@@ -11,7 +11,11 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Layouts;
 
-// TODO: Receive Pose and Size of Cell and not Widget.
+template <typename T>
+constexpr const T &clamp(const T &val, const T &low, const T &high)
+{
+	return max(low, min(val, high));
+}
 
 bool FreeformVolumeLayout::GetAllowUserMovement() const
 {
@@ -20,7 +24,34 @@ bool FreeformVolumeLayout::GetAllowUserMovement() const
 
 Layout::Arrangement FreeformVolumeLayout::ArrangeAll(shared_ptr<Container> container) const
 {
-	return Arrangement();
+	Arrangement a;
+
+	auto containerSize = container->GetSize();
+	auto containerHalfSize = containerSize/2;
+
+	const double &minX = -X(containerHalfSize);
+	const double &maxX = X(containerHalfSize);
+	const double &minY = -Y(containerHalfSize);
+	const double &maxY = Y(containerHalfSize);
+	const double &minZ = -Z(containerHalfSize);
+	const double &maxZ = Z(containerHalfSize);
+
+	for (auto &&widget : container->GetWidgets())
+	{
+		auto &&compartment = container->GetCompartment(widget);
+		Pose pose = compartment->GetPose();
+
+		if (!Box(Pose(), containerSize).Contains(pose.Position))
+		{
+			X(pose.Position) = clamp(X(pose.Position), minX, maxX);
+			Y(pose.Position) = clamp(Y(pose.Position), minY, maxY);
+			Z(pose.Position) = clamp(Z(pose.Position), minZ, maxZ);
+
+			a[widget] = Box(pose, compartment->GetSize());
+		}
+	}
+
+	return a;
 }
 
 Layout::Arrangement FreeformVolumeLayout::ArrangeAdded(shared_ptr<Container> container, shared_ptr<Widget> addedWidget) const
@@ -60,10 +91,11 @@ Layout::Arrangement FreeformVolumeLayout::ArrangeAdded(shared_ptr<Container> con
 	double deltaZ = maxZ - minZ;
 
 	Pose suggestedPose;
+	const auto &addedCompartment = container->GetCompartment(addedWidget);
 
 	if (deltaX <= deltaY && deltaX <= deltaZ)
 	{
-		double cellWidthDiv2 = X(addedWidget->GetSize())/2;
+		double cellWidthDiv2 = X(addedCompartment->GetSize())/2;
 
 		if (midX < 0)
 			suggestedPose = Pose(maxX + cellWidthDiv2, midY, midZ);
@@ -72,7 +104,7 @@ Layout::Arrangement FreeformVolumeLayout::ArrangeAdded(shared_ptr<Container> con
 	}
 	else if (deltaY <= deltaX && deltaY <= deltaZ)
 	{
-		double cellHeightDiv2 = Y(addedWidget->GetSize())/2;
+		double cellHeightDiv2 = Y(addedCompartment->GetSize())/2;
 
 		if (midY < 0)
 			suggestedPose = Pose(midX, maxY + cellHeightDiv2, midZ);
@@ -81,7 +113,7 @@ Layout::Arrangement FreeformVolumeLayout::ArrangeAdded(shared_ptr<Container> con
 	}
 	else
 	{
-		double cellDepthDiv2 = Z(addedWidget->GetSize())/2;
+		double cellDepthDiv2 = Z(addedCompartment->GetSize())/2;
 
 		if (midZ < 0)
 			suggestedPose = Pose(midX, midY, maxZ + cellDepthDiv2);
@@ -91,7 +123,7 @@ Layout::Arrangement FreeformVolumeLayout::ArrangeAdded(shared_ptr<Container> con
 
 	Arrangement a;
 
-	a[addedWidget] = Box(suggestedPose, container->GetCompartment(addedWidget)->GetSize());
+	a[addedWidget] = Box(suggestedPose, addedCompartment->GetSize());
 	return a;
 }
 

@@ -8,7 +8,9 @@ using namespace Unicorn::Xr::Widgets::Fencing;
 static constexpr double cThickness = 0.01/0.02;
 
 Edge::Edge() :
-	FencePiece("Fence Edge")
+	FencePiece("Fence Edge"),
+	mHighlightedExternally(false),
+	mHighlightedInternally(false)
 {
 	mCube = AddChild(yield_shared(new Cube()));
 	AddSizeChangedHandler([this](auto &&, auto &&newSize) { mCube->SetSize(newSize); });
@@ -45,12 +47,20 @@ bool Edge::GetTouchTargetable() const
 	return true;
 }
 
+void Edge::SetHighlighted(bool highlighted)
+{
+	mHighlightedExternally = highlighted;
+	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
+}
+
 void Edge::HandleTouchStarted()
 {
-	mCube->SetHighlighted(true);
+	mHighlightedInternally = true;
+	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
 }
 
 void Edge::HandleTouchEnded()
 {
-	mCube->SetHighlighted(false);
+	mHighlightedInternally = false;
+	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
 }

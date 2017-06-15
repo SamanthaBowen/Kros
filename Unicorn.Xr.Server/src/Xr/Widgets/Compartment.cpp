@@ -1,6 +1,7 @@
 #include <cmath>
 #include <boost/qvm/vec_access.hpp>
 
+#include "Containers/Container.hpp"
 #include "Compartment.hpp"
 
 using namespace std;
@@ -9,6 +10,7 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets;
+using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
 static const double cInnerMargin = 0.02;
@@ -26,6 +28,11 @@ Compartment::Compartment(shared_ptr<Widget> inner) :
 
 	AddSizeChangedHandler([this](auto &&, auto &&newSize) { HandleSizeChanged(newSize); });
 	SetSize({{width + cInnerMargin2, height + cInnerMargin2, depth + cInnerMargin2}});
+}
+
+bool Compartment::GetTouchTargetable() const
+{
+	return true;
 }
 
 bool Compartment::GetGrabTargetable() const
@@ -58,10 +65,30 @@ void Compartment::SetAllowUserMovement(bool allowUserMovement)
 	mAllowUserMovement = allowUserMovement;
 }
 
+bool Compartment::GetGrabbed() const
+{
+	return mGrabs.size() > 0;
+}
+
+void Compartment::HandleTouchStarted()
+{
+	return mFence->SetHighlighted(true);
+}
+
+void Compartment::HandleTouchEnded()
+{
+	return mFence->SetHighlighted(false);
+}
+
 void Compartment::HandleGrabStarted(shared_ptr<Grab> grab)
 {
+	bool firstGrab = false;
+
 	if (!mGrabs.size())
+	{
 		mPoseOriginalLayout = GetPose();
+		firstGrab = true;
+	}
 
 	const auto &relativeGrab = make_shared<RelativeGrab>(grab, GetParent());
 
@@ -76,17 +103,22 @@ void Compartment::HandleGrabStarted(shared_ptr<Grab> grab)
 			(
 				[this, grab](auto &&o, auto &&n)
 				{
-					const auto &pose = GetPose();
 					HandleGrabMove(grab, o, n);
 				}
 			)
 		)
 	);
+
+	if (firstGrab)
+		mGrabbedChanged(true);
 }
 
 void Compartment::HandleGrabEnded(shared_ptr<Grab> grab)
 {
 	mGrabs.erase(grab);
+
+	if (mGrabs.size() <= 0)
+		mGrabbedChanged(false);
 }
 
 void Compartment::HandleSizeChanged(const vec<double, 3> &newSize)

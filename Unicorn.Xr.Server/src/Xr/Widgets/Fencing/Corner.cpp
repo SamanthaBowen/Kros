@@ -7,7 +7,10 @@ using namespace Unicorn::Xr::Widgets::Fencing;
 
 static constexpr double cWidth = 0.02/0.02;
 
-Corner::Corner()
+Corner::Corner() :
+	FencePiece("Fence Corner"),
+	mHighlightedExternally(false),
+	mHighlightedInternally(false)
 {
 	mCube = AddChild(yield_shared(new Cube()));
 	AddSizeChangedHandler([this](auto &&, auto &&newSize) { mCube->SetSize(newSize); });
@@ -32,12 +35,20 @@ bool Corner::GetTouchTargetable() const
 	return true;
 }
 
+void Corner::SetHighlighted(bool highlighted)
+{
+	mHighlightedExternally = highlighted;
+	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
+}
+
 void Corner::HandleTouchStarted()
 {
-	mCube->SetHighlighted(true);
+	mHighlightedInternally = true;
+	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
 }
 
 void Corner::HandleTouchEnded()
 {
-	mCube->SetHighlighted(false);
+	mHighlightedInternally = false;
+	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
 }

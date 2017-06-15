@@ -5,6 +5,7 @@
 #include <unordered_map>
 
 #include <boost/signals2/connection.hpp>
+#include <boost/signals2/signal.hpp>
 
 #include "../Gestures/Grab.hpp"
 #include "../Gestures/RelativeGrab.hpp"
@@ -18,23 +19,41 @@ namespace Xr
 {
 namespace Widgets
 {
+	namespace Containers
+	{
+		class Container;
+	}
+
 	class Compartment :
 		public Widget
 	{
-		public:
-			Compartment(std::shared_ptr<Widget> inner);
+		friend class Containers::Container;
 
+		public:
+			virtual bool GetTouchTargetable() const override;
 			virtual bool GetGrabTargetable() const override;
-			virtual void HandleGrabStarted(std::shared_ptr<Gestures::Grab> grab) override;
-			virtual void HandleGrabEnded(std::shared_ptr<Gestures::Grab> grab) override;
 
 			std::shared_ptr<Widget> GetInnerWidget() const;
 
 			bool GetFenceVisible() const;
 			void SetFenceVisible(bool fenceVisible);
 
+			void SetFenceHighlighted(bool highlighted);
+
 			bool GetAllowUserMovement() const;
 			void SetAllowUserMovement(bool allowUserMovement);
+
+			bool GetGrabbed() const;
+
+			template <typename Func>
+			boost::signals2::connection AddGrabbedChangedHandler(Func &&func) { return mGrabbedChanged.connect(func); }
+			template <typename Func>
+			void RemoveGrabbedChangedHandler(Func &&func) { mGrabbedChanged.disconnect(func); }
+		protected:
+			virtual void HandleTouchStarted() override;
+			virtual void HandleTouchEnded() override;
+			virtual void HandleGrabStarted(std::shared_ptr<Gestures::Grab> grab) override;
+			virtual void HandleGrabEnded(std::shared_ptr<Gestures::Grab> grab) override;
 		private:
 			struct GrabInfo
 			{
@@ -54,7 +73,10 @@ namespace Widgets
 
 			bool mAllowUserMovement;
 
+			boost::signals2::signal<void (bool grabbed)> mGrabbedChanged;
 			std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;
+
+			Compartment(std::shared_ptr<Widget> inner);
 
 			void HandleSizeChanged(const boost::qvm::vec<double, 3> &newSize);
 			void HandleGrabMove(std::shared_ptr<Gestures::Grab> grab, const Pose &oldPose, const Pose &newPose);

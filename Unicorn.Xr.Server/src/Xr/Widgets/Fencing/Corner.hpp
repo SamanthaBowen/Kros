@@ -25,10 +25,13 @@ namespace Fencing
 			Corner();
 
 			virtual bool GetTouchTargetable() const override;
+			void SetHighlighted(bool highlighted);
 		protected:
 			virtual void HandleTouchStarted() override;
 			virtual void HandleTouchEnded() override;
 		private:
+			bool mHighlightedExternally;
+			bool mHighlightedInternally;
 			std::shared_ptr<Parts::Cube> mCube;
 
 			/*

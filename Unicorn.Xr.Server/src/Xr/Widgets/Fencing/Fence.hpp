@@ -19,6 +19,8 @@ namespace Fencing
 	{
 		public:
 			Fence();
+
+			void SetHighlighted(bool highlighted);
 		private:
 			std::shared_ptr<Corner>
 				mCornerX0Y0Z0, mCornerX0Y0Z1, mCornerX0Y1Z0, mCornerX0Y1Z1,

@@ -93,10 +93,10 @@ int main()
 			cout << "NOT all hashes equal (" << hash << ')' << endl;
 
 		FileArchive fa;
-		ofstream file("/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/Unicorn.Core.Server/SomeExpression.bin");
+		//ofstream file("/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/Unicorn.Core.Server/SomeExpression.bin");
 
-		file << (fa << *expr);
-		file.close();
+		/*file <<*/ (fa << *expr);
+		//file.close();
 	}
 
 	return 0;
@@ -106,6 +106,7 @@ shared_ptr<Access> ProcessAccess(const char *&c);
 shared_ptr<Apply> ProcessApply(const char *&c);
 shared_ptr<ExpressionOf> ProcessExpressionOf(const char *&c);
 shared_ptr<Invoke> ProcessInvoke(const char *&c);
+shared_ptr<Placeholder> ProcessPlaceholder(const char *&c);
 shared_ptr<Root> ProcessRoot(const char *&c);
 shared_ptr<SymbolOf> ProcessSymbolOf(const char *&c);
 
@@ -125,6 +126,8 @@ shared_ptr<Expression> ProcessExpression(const char *&c)
 				return ProcessExpressionOf(c);
 			case 'i':
 				return ProcessInvoke(c);
+			case 'p':
+				return ProcessPlaceholder(c);
 			case 'r':
 				return ProcessRoot(c);
 			case 's':
@@ -208,6 +211,11 @@ shared_ptr<ExpressionOf> ProcessExpressionOf(const char *&c)
 shared_ptr<Invoke> ProcessInvoke(const char *&c)
 {
 	return make_shared<Invoke>(*ProcessExpression(c));
+}
+
+shared_ptr<Placeholder> ProcessPlaceholder(const char *&c)
+{
+	return make_shared<Placeholder>(ProcessSymbol(c));
 }
 
 shared_ptr<Root> ProcessRoot(const char *&c)

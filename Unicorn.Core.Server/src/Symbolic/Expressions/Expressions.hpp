@@ -5,6 +5,7 @@
 #include "Apply.hpp"
 #include "ExpressionOf.hpp"
 #include "Invoke.hpp"
+#include "Placeholder.hpp"
 #include "Root.hpp"
 #include "SymbolOf.hpp"
 
@@ -15,6 +16,7 @@
 	defined(Unicorn_Core_Symbolic_Expressions_Apply_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_ExpressionOf_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_Invoke_hpp_1) && \
+	defined(Unicorn_Core_Symbolic_Expressions_Placeholder_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_Root_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_SymbolOf_hpp_1)
 #define Unicorn_Core_Symbolic_Expressions_Expressions_hpp
@@ -46,7 +48,7 @@ namespace Expressions
 			case Expression::ExpressionType::SymbolOf:
 				return stream << static_cast<const SymbolOf&>(expression);
 			case Expression::ExpressionType::Placeholder:
-				// TODO: Implement.
+				return stream << static_cast<const Placeholder&>(expression);
 				break;
 			case Expression::ExpressionType::Invoke:
 				return stream << static_cast<const Invoke&>(expression);
@@ -80,7 +82,7 @@ namespace Expressions
 			case Expression::ExpressionType::SymbolOf:
 				return SymbolOf::deserialize(stream);
 			case Expression::ExpressionType::Placeholder:
-				// TODO: Implement.
+				return Placeholder::deserialize(stream);
 				break;
 			case Expression::ExpressionType::Invoke:
 				return Invoke::deserialize(stream);

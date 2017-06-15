@@ -46,3 +46,12 @@ Expression::ExpressionType ExpressionOf::GetType() const
 {
 	return ExpressionType::ExpressionOf;
 }
+
+bool ExpressionOf::PatternMatches
+(
+	const shared_ptr<const Expression> &expression,
+	unordered_map<shared_ptr<Symbol>, shared_ptr<const Expression>> &placeholderValues
+) const
+{
+	return equals(*expression);
+}

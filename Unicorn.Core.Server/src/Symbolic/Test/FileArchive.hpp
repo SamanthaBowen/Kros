@@ -14,7 +14,11 @@
 #include "../../Interface.hpp"
 #include "../Expressions/Expression.hpp"
 
-namespace Unicorn::Core::Symbolic
+namespace Unicorn
+{
+namespace Core
+{
+namespace Symbolic
 {
 	class FileArchive;
 
@@ -48,6 +52,8 @@ namespace Unicorn::Core::Symbolic
 			uint64_t mIndexNext;
 			std::deque<char> mData;
 	};
+}
+}
 }
 
 #endif

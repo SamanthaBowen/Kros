@@ -59,3 +59,19 @@ Expression::ExpressionType Access::GetType() const
 {
 	return ExpressionType::Access;
 }
+
+bool Access::PatternMatches
+(
+	const std::shared_ptr<const Expression> &expression,
+	unordered_map<shared_ptr<Symbol>, shared_ptr<const Expression>> &placeholderValues
+) const
+{
+	if (ExpressionType::Access == expression->GetType())
+	{
+		const Access &otherAccess = static_cast<const Access &>(*expression);
+
+		return mContainer->PatternMatches(otherAccess.mContainer, placeholderValues) && (mMember == otherAccess.mMember);
+	}
+	else
+		return false;
+}

@@ -2,6 +2,7 @@
 #define Unicorn_Core_Symbolic_Expressions_Expression_hpp
 
 #include <string>
+#include <unordered_map>
 
 #include "Utils/cloneable.hpp"
 #include "Utils/equatable.hpp"
@@ -48,7 +49,12 @@ namespace Expressions
 
 			virtual std::string ToString() const = 0;
 			virtual ExpressionType GetType() const = 0;
-			//virtual bool PatternMatches(std::shared_ptr<Expression> expression, std::unordered_map<std::shared_ptr<Symbol>, std::shared_ptr<Expression>> &placeholderValues) = 0;
+
+			virtual bool PatternMatches
+			(
+				const std::shared_ptr<const Expression> &expression,
+				std::unordered_map<std::shared_ptr<Symbol>, std::shared_ptr<const Expression>> &placeholderValues
+			) const { return false; }
 	};
 
 	template <typename Stream>

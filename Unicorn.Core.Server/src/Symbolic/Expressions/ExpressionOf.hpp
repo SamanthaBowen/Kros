@@ -14,7 +14,7 @@ namespace Symbolic
 {
 namespace Expressions
 {
-	class ExpressionOf :
+	class ExpressionOf final :
 		public Expression
 	{
 		public:
@@ -41,6 +41,12 @@ namespace Expressions
 
 			virtual std::string ToString() const override;
 			virtual ExpressionType GetType() const override;
+
+			virtual bool PatternMatches
+			(
+				const std::shared_ptr<const Expression> &expression,
+				std::unordered_map<std::shared_ptr<Symbol>, std::shared_ptr<const Expression>> &placeholderValues
+			) const override;
 		private:
 			std::shared_ptr<const Expression> mExpression;
 	};

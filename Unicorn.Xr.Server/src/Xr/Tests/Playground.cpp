@@ -1,6 +1,9 @@
 #include "../TestEntity.hpp"
+
 #include "../Widgets/TestWidget.hpp"
 #include "../Widgets/Containers/Space.hpp"
+#include "../Widgets/Features/Label.hpp"
+
 #include "../Reference/HumanScale.hpp"
 #include "../Reference/HumanDummy.hpp"
 
@@ -15,6 +18,7 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
+using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Reference;
 
@@ -44,6 +48,11 @@ Playground::Playground() :
 	superspace->SetAllowUserArrangement(true);
 
 	AddChild(superspace);
+
+	// TODO: Setting position of Widget should move Compartment, not Inner Widget.
+
+	auto label = yield_shared(new Label());
+	superspace->AddWidget(label);
 
 	auto space0 = yield_shared(new Space());
 	space0->SetSize({{0.5, 0.5, 0.5}});

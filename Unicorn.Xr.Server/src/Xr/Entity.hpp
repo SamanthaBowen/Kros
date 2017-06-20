@@ -74,6 +74,11 @@ namespace Xr
 				SetPose(Pose(position, orientation));
 			}
 
+			inline void SetPosition(double x, double y, double z)
+			{
+				SetPose(Pose(x, y, z, mPose.Orientation));
+			}
+
 			template <typename Func>
 			boost::signals2::connection AddPoseChangedHandler(Func &&func) { return mPoseChanged.connect(func); }
 			template <typename Func>

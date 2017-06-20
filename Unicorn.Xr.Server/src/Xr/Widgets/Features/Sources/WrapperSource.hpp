@@ -1,0 +1,115 @@
+#ifndef Unicorn_Xr_Widgets_Features_Sources_WrapperSource_hpp
+#define Unicorn_Xr_Widgets_Features_Sources_WrapperSource_hpp
+
+#include <functional>
+
+#include "../Source.hpp"
+#include "AdapterSource.hpp"
+#include "StorageSource.hpp"
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace Widgets
+{
+namespace Features
+{
+namespace Sources
+{
+	template <typename T>
+	class WrapperSource :
+		public Source<T>
+	{
+		private:
+			std::shared_ptr<Source<T>> mInnerSource;
+			boost::signals2::scoped_connection mInnerValueChangedConnection;
+			boost::signals2::signal<void (const std::shared_ptr<Source<T>> &oldSource, const std::shared_ptr<Source<T>> &newSource)> mInnerSourceChanged;
+			typename Source<T>::ValueChangedEvent mValueChanged;
+		public:
+			// TODO: Support null source.
+
+			template <typename U>
+			WrapperSource(const std::shared_ptr<Source<U>> &inner)
+			{
+				SetInnerSource(inner);
+			}
+
+			WrapperSource(const T &value)
+			{
+				SetInnerSource(std::make_shared<StorageSource<T>>(value));
+			}
+
+			virtual ~WrapperSource() override = default;
+
+			virtual bool CanGetValue() const override
+			{
+				return mInnerSource->CanGetValue();
+			}
+
+			virtual T GetValue() const override
+			{
+				return mInnerSource->GetValue();
+			}
+
+			virtual bool CanSetValue() const override
+			{
+				return mInnerSource->CanSetValue();
+			}
+
+			virtual void SetValue(const T &value) override
+			{
+				mInnerSource->SetValue(value);
+			}
+
+			virtual boost::signals2::connection AddValueChangedHandler(const typename Source<T>::ValueChangedHandler &handler) override
+			{
+				return mValueChanged.connect(handler);
+			}
+
+			std::shared_ptr<Source<T>> GetInnerSource() const
+			{
+				return mInnerSource;
+			}
+
+			void SetInnerSource(const std::shared_ptr<Source<T>> &inner)
+			{
+				auto oldSource = std::exchange(mInnerSource, inner);
+
+				mInnerValueChangedConnection =
+					inner->AddValueChangedHandler
+					(
+						[this](const boost::optional<T> &oldValue, const boost::optional<T> &newValue)
+						{
+							mValueChanged(oldValue, newValue);
+						}
+					);
+
+				mInnerSourceChanged(oldSource, inner);
+
+				mValueChanged
+				(
+					(oldSource && oldSource->CanGetValue()) ? boost::optional<T>(oldSource->GetValue()) : boost::none,
+					inner->CanGetValue() ? boost::optional<T>(inner->GetValue()) : boost::none
+				);
+			}
+
+			template <typename U>
+			void SetInnerSource(const std::shared_ptr<Source<U>> &inner)
+			{
+				SetInnerSource(std::make_shared<AdapterSource<T>>(inner));
+			}
+
+			template <typename Func>
+			boost::signals2::connection AddInnerSourceChangedHandler(Func &&handler)
+			{
+				return mInnerSourceChanged.connect(handler);
+			}
+	};
+}
+}
+}
+}
+}
+
+#endif

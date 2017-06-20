@@ -1,0 +1,64 @@
+#ifndef Unicorn_Xr_detail_MovableText_hpp
+#define Unicorn_Xr_detail_MovableText_hpp
+
+// Inspiration and Plenty of Code from http://www.ogre3d.org/tikiwiki/tiki-index.php?page=MovableText, which is placed in the Public Domain.
+
+#include <string>
+#include <boost/utility/string_view.hpp>
+
+#include <OgreFont.h>
+#include <OgreSimpleRenderable.h>
+#include <OgreRenderOperation.h>
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace detail
+{
+	class MovableText :
+		public Ogre::SimpleRenderable
+	{
+		public:
+			MovableText();
+
+			Ogre::Real GetMaxWidth() const;
+			Ogre::Real GetMaxHeight() const;
+
+			void SetFont(const Ogre::FontPtr &font);
+			void SetFont(const Ogre::String &fontName);
+			void SetCharacterHeight(Ogre::Real characterHeight);
+			void SetLineHeightRatio(Ogre::Real lineHeightRatio);
+			void SetAlignment(const Ogre::Vector2 &alignment);
+			void SetColour(const Ogre::ColourValue &colour);
+			void SetDoubleSided(bool doubleSided);
+			void SetText(const std::u32string &textUtf32);
+			void SetText(std::u32string &&textUtf32);
+		protected:
+			virtual void getRenderOperation(Ogre::RenderOperation& op) override;
+			virtual Ogre::Real getSquaredViewDepth(const Ogre::Camera *cam) const override;
+			virtual Ogre::Real getBoundingRadius() const override;
+		private:
+			bool mNeedsUpdate;
+
+			Ogre::FontPtr mFont;
+			Ogre::Real mCharacterHeight;
+			Ogre::Real mLineHeightRatio;
+			Ogre::Vector2 mAlignment;
+			Ogre::RGBA mColour;
+			bool mDoubleSided;
+			std::u32string mTextUtf32;
+
+			Ogre::Real mMaxWidth;
+			Ogre::Real mMaxHeight;
+
+			Ogre::Real GetCharacterWidth(char32_t ucp);
+			void WriteLogicial(const std::u32string &text);
+			void WriteLtrVisual(const std::u32string &text);
+			void WriteLtrVisualLine(const boost::u32string_view &text, void *&buf, Ogre::Vector3 left);
+	};
+}
+}
+}
+
+#endif

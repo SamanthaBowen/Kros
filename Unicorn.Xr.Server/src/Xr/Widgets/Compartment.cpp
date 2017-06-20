@@ -19,7 +19,8 @@ static const double cInnerMargin2 = 2 * cInnerMargin;
 Compartment::Compartment(shared_ptr<Widget> inner) :
 	Widget("Compartment"),
 	mInner(AddChild(inner)),
-	mFence(AddChild(yield_shared(new Fence())))
+	mFence(AddChild(yield_shared(new Fence()))),
+	mAllowUserMovement()
 {
 	auto &&innerSize = mInner->GetSize();
 	double width = X(innerSize);

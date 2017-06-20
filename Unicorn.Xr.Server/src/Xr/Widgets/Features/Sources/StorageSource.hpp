@@ -59,7 +59,7 @@ namespace Sources
 	{
 		private:
 			using detail::StorageSourceBase<T>::mValue;
-			boost::signals2::signal<void (const T &oldValue, const T &newValue)> mValueChanged;
+			typename Source<T>::ValueChangedEvent mValueChanged;
 		public:
 			StorageSource() = default;
 			StorageSource(const StorageSource &other) = delete;

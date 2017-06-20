@@ -1,0 +1,402 @@
+#include <OgreFontManager.h>
+#include <OgreHardwareBufferManager.h>
+#include <OgreMaterialManager.h>
+#include <OgreNode.h>
+#include <OgreRoot.h>
+
+#include "MovableText.hpp"
+
+using namespace std;
+using namespace boost;
+
+using namespace Ogre;
+
+using namespace Unicorn::Xr::detail;
+
+MovableText::MovableText() :
+	mNeedsUpdate(false),
+	mCharacterHeight(),
+	mLineHeightRatio(),
+	mColour(),
+	mDoubleSided(true),
+	mMaxWidth(0),
+	mMaxHeight(0)
+{
+	mMaterial.reset();
+}
+
+Ogre::Real MovableText::GetMaxWidth() const
+{
+	return mMaxWidth;
+}
+
+Ogre::Real MovableText::GetMaxHeight() const
+{
+	return mMaxHeight;
+}
+
+void MovableText::SetFont(const FontPtr &font)
+{
+	mFont = font;
+	mFont->load();
+
+	if (mMaterial)
+	{
+		MaterialManager::getSingleton().remove(mMaterial->getName());
+		mMaterial.reset();
+	}
+
+	mMaterial = mFont->getMaterial()->clone(mName + "Material");
+	if (!mMaterial->isLoaded())
+		mMaterial->load();
+
+	mMaterial->setDepthCheckEnabled(true);
+	mMaterial->setDepthBias(1.0,1.0);
+	mMaterial->setDepthWriteEnabled(false);
+	mMaterial->setLightingEnabled(false);
+
+	mNeedsUpdate = true;
+
+	if (!mRenderOp.vertexData)
+			WriteLogicial(mTextUtf32);
+}
+
+void MovableText::SetFont(const Ogre::String &fontName)
+{
+	SetFont(Ogre::FontManager::getSingleton().getByName(fontName));
+}
+
+void MovableText::SetCharacterHeight(Real characterHeight)
+{
+	mCharacterHeight = characterHeight;
+	mNeedsUpdate = true;
+}
+
+void MovableText::SetLineHeightRatio(Real lineHeightRatio)
+{
+	mLineHeightRatio = lineHeightRatio;
+	mNeedsUpdate = true;
+}
+
+void MovableText::SetAlignment(const Vector2 &alignment)
+{
+	mAlignment = alignment;
+	mNeedsUpdate = true;
+}
+
+void MovableText::SetColour(const ColourValue &colour)
+{
+	Root::getSingleton().convertColourValue(colour, &mColour);
+	mNeedsUpdate = true;
+}
+
+void MovableText::SetDoubleSided(bool doubleSided)
+{
+	mDoubleSided = doubleSided;
+	mNeedsUpdate = true;
+}
+
+void MovableText::SetText(const std::u32string &textUtf32)
+{
+	mTextUtf32 = textUtf32;
+	mNeedsUpdate = true;
+
+	if (!mRenderOp.vertexData && mFont)
+		WriteLogicial(mTextUtf32);
+}
+
+void MovableText::SetText(std::u32string &&textUtf32)
+{
+	mTextUtf32 = std::move(textUtf32);
+	mNeedsUpdate = true;
+
+	if (!mRenderOp.vertexData && mFont)
+		WriteLogicial(mTextUtf32);
+}
+
+void MovableText::getRenderOperation(Ogre::RenderOperation& op)
+{
+	if (mNeedsUpdate)
+		WriteLogicial(mTextUtf32);
+
+	return SimpleRenderable::getRenderOperation(op);
+}
+
+Ogre::Real MovableText::getSquaredViewDepth(const Camera *cam) const
+{
+	return mParentNode->getSquaredViewDepth(cam);
+}
+
+Ogre::Real MovableText::getBoundingRadius() const
+{
+	auto box = getBoundingBox();
+	const auto &mn = box.getMinimum();
+	const auto &mx = box.getMaximum();
+
+	Ogre::Real x = max(abs(mn.x), abs(mx.x));
+	Ogre::Real y = max(abs(mn.y), abs(mx.y));
+	Ogre::Real z = max(abs(mn.z), abs(mx.z));
+
+	return Ogre::Vector3(x, y, z).length();
+}
+
+Ogre::Real MovableText::GetCharacterWidth(char32_t ucp)
+{
+	switch (ucp)
+	{
+		case U' ':
+			return mFont->getGlyphAspectRatio(U'_') * mCharacterHeight;
+			break;
+		default:
+			return mFont->getGlyphAspectRatio(ucp) * mCharacterHeight;
+			break;
+	}
+}
+
+void MovableText::WriteLogicial(const u32string &text)
+{
+	// TODO: Support RTL stuff.
+	WriteLtrVisual(text);
+}
+
+bool isspace(char32_t ucp)
+{
+	switch (ucp)
+	{
+		case U' ':
+		case U'\t':
+		case U'\n':
+		case U'\r':
+			return true;
+		default:
+			return false;
+	}
+}
+
+void MovableText::WriteLtrVisual(const u32string &text)
+{
+	if (mRenderOp.vertexData)
+	{
+		delete mRenderOp.vertexData;
+		mRenderOp.vertexData = 0;
+	}
+
+	mRenderOp.vertexData = new VertexData();
+
+	mRenderOp.indexData = 0;
+	mRenderOp.vertexData->vertexStart = 0;
+	mRenderOp.operationType = RenderOperation::OT_TRIANGLE_LIST;
+	mRenderOp.useIndexes = false;
+
+	VertexDeclaration *decl = mRenderOp.vertexData->vertexDeclaration;
+	VertexBufferBinding *bind = mRenderOp.vertexData->vertexBufferBinding;
+
+	size_t offset = 0;
+	decl->addElement(0, offset, VET_FLOAT3, VES_POSITION);
+	offset += VertexElement::getTypeSize(VET_FLOAT3);
+	decl->addElement(0, offset, Ogre::VET_FLOAT2, Ogre::VES_TEXTURE_COORDINATES, 0);
+	offset += VertexElement::getTypeSize(VET_FLOAT2);
+	decl->addElement(0, offset, Ogre::VET_COLOUR, Ogre::VES_DIFFUSE, 0);
+
+	size_t lineCount = 1;
+	Ogre::Real maxWidth = 0;
+	Ogre::Real currentWidth = 0;
+	size_t nonspaces = 0;
+
+	for (auto ucp : text)
+	{
+		if (!isspace(ucp))
+			++nonspaces;
+
+		if (ucp == U'\n')
+		{
+			maxWidth = max(maxWidth, currentWidth);
+			currentWidth = 0;
+			++lineCount;
+		}
+		else
+			currentWidth += GetCharacterWidth(ucp);
+	}
+
+	mRenderOp.vertexData->vertexCount = nonspaces * (mDoubleSided ? 12 : 6);
+
+	HardwareVertexBufferSharedPtr buffer =
+		HardwareBufferManager::getSingleton().createVertexBuffer
+		(
+			decl->getVertexSize(0),
+			mRenderOp.vertexData->vertexCount,
+			HardwareBuffer::HBU_DYNAMIC_WRITE_ONLY
+		);
+	bind->setBinding(0, buffer);
+
+	void *buf = static_cast<void*>(buffer->lock(HardwareBuffer::HBL_DISCARD));
+
+	maxWidth = max(maxWidth, currentWidth);
+	Ogre::Real lineHeight = mCharacterHeight * mLineHeightRatio;
+	Ogre::Real maxHeight = mCharacterHeight + (lineCount - 1)*lineHeight;
+
+	Ogre::Real left = (-0.5 - mAlignment.x/2) * maxWidth;
+	Ogre::Real top = (0.5 - mAlignment.y/2) * maxHeight;
+
+	setBoundingBox(AxisAlignedBox(Vector3(left, top - maxHeight, 0), Vector3(left + maxWidth, top, 0)));
+
+	mMaxWidth = maxWidth;
+	mMaxHeight = maxHeight;
+
+	size_t lineStart = 0;
+	Ogre::Real lineTop = top;
+
+	for (size_t line = 0; line < lineCount; ++line)
+	{
+		Ogre::Real lineWidth = 0;
+		size_t lineLength = 0;
+
+		for (size_t i = lineStart; i < text.length(); ++i)
+		{
+			auto ucp = text[i];
+
+			if (ucp == U'\n')
+				break;
+			else
+			{
+				lineWidth += GetCharacterWidth(ucp);
+				++lineLength;
+			}
+		}
+
+		Ogre::Vector3 lineLeft = Vector3((-0.5 - mAlignment.x/2) * lineWidth, lineTop, 0);
+
+		WriteLtrVisualLine(u32string_view(text.data() + lineStart, lineLength), buf, lineLeft);
+
+		// Add length and length of '\n'.
+		lineStart += lineLength + 1;
+		lineTop -= lineHeight;
+	}
+
+	buffer->unlock();
+	mNeedsUpdate = false;
+}
+
+template <typename T>
+inline T *&Ve(void *&buf)
+{
+	return (T*&)(buf);
+}
+
+void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vector3 left)
+{
+	for (auto ucp : text)
+	{
+		Ogre::Real charWidth = GetCharacterWidth(ucp);
+
+		if (!isspace(ucp))
+		{
+			auto uvr = mFont->getGlyphTexCoords(ucp);
+			const auto &u0 = uvr.left;
+			const auto &u1 = uvr.right;
+			const auto &v0 = uvr.top;
+			const auto &v1 = uvr.bottom;
+
+			// Left Top Triangle, Left Top Corner
+			*Ve<float>(buf)++ = left.x;
+			*Ve<float>(buf)++ = left.y;
+			*Ve<float>(buf)++ = left.z;
+			*Ve<float>(buf)++ = u0;
+			*Ve<float>(buf)++ = v0;
+			*Ve<RGBA>(buf)++ = mColour;
+
+			// Left Top Triangle, Left Bottom Corner
+			*Ve<float>(buf)++ = left.x;
+			*Ve<float>(buf)++ = left.y - mCharacterHeight;
+			*Ve<float>(buf)++ = left.z;
+			*Ve<float>(buf)++ = u0;
+			*Ve<float>(buf)++ = v1;
+			*Ve<RGBA>(buf)++ = mColour;
+
+			// Left Top Triangle, Right Top Corner
+			*Ve<float>(buf)++ = left.x + charWidth;
+			*Ve<float>(buf)++ = left.y;
+			*Ve<float>(buf)++ = left.z;
+			*Ve<float>(buf)++ = u1;
+			*Ve<float>(buf)++ = v0;
+			*Ve<RGBA>(buf)++ = mColour;
+
+			// Right Bottom Triangle, Left Bottom Corner
+			*Ve<float>(buf)++ = left.x;
+			*Ve<float>(buf)++ = left.y - mCharacterHeight;
+			*Ve<float>(buf)++ = left.z;
+			*Ve<float>(buf)++ = u0;
+			*Ve<float>(buf)++ = v1;
+			*Ve<RGBA>(buf)++ = mColour;
+
+			// Right Bottom Triangle, Right Bottom Corner
+			*Ve<float>(buf)++ = left.x + charWidth;
+			*Ve<float>(buf)++ = left.y - mCharacterHeight;
+			*Ve<float>(buf)++ = left.z;
+			*Ve<float>(buf)++ = u1;
+			*Ve<float>(buf)++ = v1;
+			*Ve<RGBA>(buf)++ = mColour;
+
+			// Right Bottom Triangle, Right Top Corner
+			*Ve<float>(buf)++ = left.x + charWidth;
+			*Ve<float>(buf)++ = left.y;
+			*Ve<float>(buf)++ = left.z;
+			*Ve<float>(buf)++ = u1;
+			*Ve<float>(buf)++ = v0;
+			*Ve<RGBA>(buf)++ = mColour;
+
+			if (mDoubleSided)
+			{
+				// Left Top Triangle, Left Top Corner
+				*Ve<float>(buf)++ = left.x;
+				*Ve<float>(buf)++ = left.y;
+				*Ve<float>(buf)++ = left.z;
+				*Ve<float>(buf)++ = u0;
+				*Ve<float>(buf)++ = v0;
+				*Ve<RGBA>(buf)++ = mColour;
+
+				// Left Top Triangle, Right Top Corner
+				*Ve<float>(buf)++ = left.x + charWidth;
+				*Ve<float>(buf)++ = left.y;
+				*Ve<float>(buf)++ = left.z;
+				*Ve<float>(buf)++ = u1;
+				*Ve<float>(buf)++ = v0;
+				*Ve<RGBA>(buf)++ = mColour;
+
+				// Left Top Triangle, Left Bottom Corner
+				*Ve<float>(buf)++ = left.x;
+				*Ve<float>(buf)++ = left.y - mCharacterHeight;
+				*Ve<float>(buf)++ = left.z;
+				*Ve<float>(buf)++ = u0;
+				*Ve<float>(buf)++ = v1;
+				*Ve<RGBA>(buf)++ = mColour;
+
+				// Right Bottom Triangle, Left Bottom Corner
+				*Ve<float>(buf)++ = left.x;
+				*Ve<float>(buf)++ = left.y - mCharacterHeight;
+				*Ve<float>(buf)++ = left.z;
+				*Ve<float>(buf)++ = u0;
+				*Ve<float>(buf)++ = v1;
+				*Ve<RGBA>(buf)++ = mColour;
+
+				// Right Bottom Triangle, Right Top Corner
+				*Ve<float>(buf)++ = left.x + charWidth;
+				*Ve<float>(buf)++ = left.y;
+				*Ve<float>(buf)++ = left.z;
+				*Ve<float>(buf)++ = u1;
+				*Ve<float>(buf)++ = v0;
+				*Ve<RGBA>(buf)++ = mColour;
+
+				// Right Bottom Triangle, Right Bottom Corner
+				*Ve<float>(buf)++ = left.x + charWidth;
+				*Ve<float>(buf)++ = left.y - mCharacterHeight;
+				*Ve<float>(buf)++ = left.z;
+				*Ve<float>(buf)++ = u1;
+				*Ve<float>(buf)++ = v1;
+				*Ve<RGBA>(buf)++ = mColour;
+			}
+		}
+
+		left.x += charWidth;
+	}
+}

@@ -1,6 +1,7 @@
 #ifndef Unicorn_Xr_Widgets_Features_Source_hpp
 #define Unicorn_Xr_Widgets_Features_Source_hpp
 
+#include <boost/optional/optional.hpp>
 #include <boost/signals2/signal.hpp>
 
 namespace Unicorn
@@ -15,7 +16,8 @@ namespace Features
 	class Source
 	{
 		public:
-			using ValueChangedHandler = typename boost::signals2::signal<void (const T &oldValue, const T &newValue)>::slot_type;
+			using ValueChangedEvent = typename boost::signals2::signal<void (const boost::optional<T> &oldValue, const boost::optional<T> &newValue)>;
+			using ValueChangedHandler = typename ValueChangedEvent::slot_type;
 
 			virtual ~Source() = default;
 

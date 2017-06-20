@@ -6,7 +6,10 @@
 
 #include <boost/signals2/signal.hpp>
 
+#include "Sources/AdapterSource.hpp"
 #include "Sources/StorageSource.hpp"
+#include "Sources/WrapperSource.hpp"
+
 #include "../Widget.hpp"
 
 namespace Unicorn
@@ -21,31 +24,27 @@ namespace Features
 	class Feature :
 		public Widget
 	{
-		// TODO: Support null source.
-
 		private:
-			std::shared_ptr<Source<T>> mSource;
-			boost::signals2::connection mSourceValueChangedConnection;
-			boost::signals2::signal<void (const std::shared_ptr<Source<T>> &oldSource, const std::shared_ptr<Source<T>> &newSource)> mSourceChanged;
-			boost::signals2::signal<void (const T &oldValue, const T &newValue)> mValueChanged;
+			Sources::WrapperSource<T> mWrapperSource;
 		public:
 			Feature() = default;
 
 			Feature(const std::string &name) :
 				Widget(name),
-				mSource(std::make_shared<Sources::StorageSource<T>>())
+				mWrapperSource(std::make_shared<Sources::StorageSource<T>>())
 			{
 			}
 
-			Feature(const std::string &name, const std::shared_ptr<Source<T>> &source) :
+			template <typename U>
+			Feature(const std::string &name, const std::shared_ptr<Source<U>> &source) :
 				Widget(name),
-				mSource(source)
+				mWrapperSource(source)
 			{
 			}
 
 			Feature(const std::string &name, const T &value) :
 				Widget(name),
-				mSource(std::make_shared<Sources::StorageSource<T>>(value))
+				mWrapperSource(std::make_shared<Sources::StorageSource<T>>(value))
 			{
 			}
 
@@ -53,35 +52,24 @@ namespace Features
 
 			std::shared_ptr<Source<T>> GetSource() const
 			{
-				return mSource;
+				return mWrapperSource.GetInnerSource();
 			}
 
-			void SetSource(std::shared_ptr<Source<T>> source)
+			template <typename U>
+			void SetSource(std::shared_ptr<Source<U>> source)
 			{
-				auto oldSource = std::exchange(mSource, source);
-
-				if (mSource)
-				{
-					mSourceValueChangedConnection =
-						mSource->AddValueChangedHandler
-						(
-							[this](auto &&ov, auto &&nv)
-							{
-								mValueChanged(ov, nv);
-							}
-						);
-				}
-
-				mSourceChanged(oldSource, mSource);
-
-				if (oldSource->CanGetValue() && mSource->CanGetValue())
-					mValueChanged(oldSource->GetValue(), mSource->GetValue());
+				mWrapperSource.SetInnerSource(source);
 			}
 
 			template <typename Func>
-			boost::signals2::connection AddSourceChangedHandler(Func &&func) { return mSourceChanged.connect(func); }
+			boost::signals2::connection AddSourceChangedHandler(Func &&func) { return mWrapperSource.AddInnerSourceChangedHandler(func); }
 			template <typename Func>
-			void RemoveSourceChangedHandler(Func &&func) { mSourceChanged.disconnect(func); }
+			void RemoveSourceChangedHandler(Func &&func) { mWrapperSource.RemoveInnerSourceChangedHandler(func); }
+
+			template <typename Func>
+			boost::signals2::connection AddValueChangedHandler(Func &&func) { return mWrapperSource.AddValueChangedHandler(func); }
+			template <typename Func>
+			void RemoveValueChangedHandler(Func &&func) { mWrapperSource.RemoveValueChangedHandler(func); }
 	};
 }
 }

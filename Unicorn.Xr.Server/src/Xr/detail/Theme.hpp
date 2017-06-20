@@ -1,6 +1,7 @@
 #ifndef Unicorn_Xr_detail_Theme_hpp
 #define Unicorn_Xr_detail_Theme_hpp
 
+#include <OgreFont.h>
 #include <OgrePrerequisites.h>
 
 namespace Unicorn
@@ -12,6 +13,8 @@ namespace detail
 	class Theme
 	{
 		public:
+			Ogre::FontPtr GetFont();
+
 			double GetFenceThickness() const;
 
 			const Ogre::MaterialPtr &GetRegularMaterial();
@@ -25,6 +28,8 @@ namespace detail
 
 			Theme(Ogre::SceneManager *sceneManager);
 		private:
+			Ogre::FontPtr mFont;
+
 			Ogre::MaterialPtr mMaterialRegular;
 			Ogre::MaterialPtr mMaterialHighlighted;
 			Ogre::MaterialPtr mMaterialBackground;

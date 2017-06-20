@@ -1,0 +1,75 @@
+#ifndef Unicorn_Xr_Widgets_Features_Label_hpp
+#define Unicorn_Xr_Widgets_Features_Label_hpp
+
+#include "Utils/Text/unicode.hpp"
+
+#include "../../Alignment.hpp"
+
+#include "../../detail/MovableText.hpp"
+#include "Feature.hpp"
+
+namespace Unicorn
+{
+namespace Xr
+{
+	namespace detail
+	{
+		class Theme;
+	}
+
+	namespace Widgets
+	{
+		namespace Features
+		{
+			class Label :
+				public Feature<Utils::Text::utf8>
+			{
+				public:
+					enum class OverflowMode
+					{
+						Scale,
+						// TODO: Ellipsis,
+					};
+
+					Label();
+					Label(const std::string &name);
+					Label(const std::string &name, const std::shared_ptr<Source<Utils::Text::utf8>> &source);
+
+					template <typename U>
+					Label(const std::string &name, const std::shared_ptr<Source<U>> &source) :
+						Label(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(source))
+					{
+					}
+
+					Label(const std::string &name, const Utils::Text::utf8 &value);
+					Label(const std::string &name, const Utils::Text::utf32 &value);
+
+					virtual ~Label() = default;
+
+					double GetCharacterHeight() const;
+					void SetCharacterHeight(double characterHeight);
+
+					OverflowMode GetOverflowMode() const;
+					void SetOverflowMode(OverflowMode overflowMode);
+				private:
+					boost::signals2::scoped_connection mValueChangedConnection;
+					boost::signals2::scoped_connection mSizeChangedConnection;
+					boost::signals2::scoped_connection mThemeChangedConnection;
+					std::unique_ptr<detail::MovableText> mOgreText;
+
+					Sources::WrapperSource<double> mCharacterHeightSource;
+					Sources::WrapperSource<OverflowMode> mOverflowModeSource;
+
+					virtual void UpdateSceneNode() override;
+					void HandleValueChanged(const boost::optional<Utils::Text::utf8> &value);
+					void HandleSizeChanged(const boost::qvm::vec<double, 3> &size);
+					void HandleThemeChanged(detail::Theme *theme);
+
+					void UpdateOverflow();
+			};
+		}
+	}
+}
+}
+
+#endif

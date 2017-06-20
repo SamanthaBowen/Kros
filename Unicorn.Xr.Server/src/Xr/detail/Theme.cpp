@@ -1,5 +1,6 @@
 #include <cmath>
 
+#include <OgreFontManager.h>
 #include <OgreManualObject.h>
 #include <OgreMaterial.h>
 #include <OgreMaterialManager.h>
@@ -32,6 +33,18 @@ void CreateResourceGroup()
 	rgMan.createResourceGroup(cResourceGroupName);
 	rgMan.initialiseResourceGroup(cResourceGroupName);
 	rgMan.loadResourceGroup(cResourceGroupName);
+}
+
+FontPtr GenerateFont()
+{
+	auto font = Ogre::FontManager::getSingleton().create("Unifont", cResourceGroupName);
+
+	font->setType(Ogre::FontType::FT_TRUETYPE);
+	font->setSource("Unifont.ttf");
+	font->setTrueTypeSize(96);
+	font->addCodePointRange(make_pair(0x0000, 0x28FF));
+
+	return font;
 }
 
 MaterialPtr GenerateRegularMaterial()
@@ -295,6 +308,8 @@ Theme::Theme(SceneManager *sceneManager)
 {
 	CreateResourceGroup();
 
+	mFont = GenerateFont();
+
 	mMaterialRegular = GenerateRegularMaterial();
 	mMaterialHighlighted = GenerateHighlightedMaterial();
 	mMaterialBackground = GenerateBackgroundMaterial();
@@ -303,6 +318,11 @@ Theme::Theme(SceneManager *sceneManager)
 	mMeshCube = GenerateCubeMesh(mMaterialRegular);
 	mMeshPlane = GeneratePlaneMesh(mMaterialBackground);
 	mMeshCubeTest = GenerateTestCubeMesh(mMaterialTest);
+}
+
+FontPtr Theme::GetFont()
+{
+	return mFont;
 }
 
 double Theme::GetFenceThickness() const

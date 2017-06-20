@@ -74,11 +74,6 @@ namespace Xr
 				SetPose(Pose(position, orientation));
 			}
 
-			inline void SetPosition(double x, double y, double z)
-			{
-				SetPose(Pose(x, y, z, mPose.Orientation));
-			}
-
 			template <typename Func>
 			boost::signals2::connection AddPoseChangedHandler(Func &&func) { return mPoseChanged.connect(func); }
 			template <typename Func>
@@ -87,6 +82,16 @@ namespace Xr
 			inline boost::qvm::vec<double, 3> GetPosition() const
 			{
 				return GetPose().Position;
+			}
+
+			inline void SetPosition(double x, double y, double z)
+			{
+				SetPose(Pose(x, y, z, mPose.Orientation));
+			}
+
+			inline boost::qvm::quat<double> GetOrientation() const
+			{
+				return GetPose().Orientation;
 			}
 
 			Pose GetAbsolutePose() const;

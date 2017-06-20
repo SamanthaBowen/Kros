@@ -3,9 +3,11 @@
 
 #include "Utils/Text/unicode.hpp"
 
-#include "../../Alignment.hpp"
+#include "../../ContentAlignment.hpp"
+#include "../../ContentDirection.hpp"
 
 #include "../../detail/MovableText.hpp"
+
 #include "Feature.hpp"
 
 namespace Unicorn
@@ -46,8 +48,14 @@ namespace Xr
 
 					virtual ~Label() = default;
 
+					ContentAlignment GetAlignment() const;
+					void SetAlignment(const ContentAlignment &alignment);
+
 					double GetCharacterHeight() const;
 					void SetCharacterHeight(double characterHeight);
+
+					ContentDirection GetDirection() const;
+					void SetDirection(const ContentDirection &direction);
 
 					OverflowMode GetOverflowMode() const;
 					void SetOverflowMode(OverflowMode overflowMode);
@@ -57,7 +65,9 @@ namespace Xr
 					boost::signals2::scoped_connection mThemeChangedConnection;
 					std::unique_ptr<detail::MovableText> mOgreText;
 
+					Sources::WrapperSource<ContentAlignment> mAlignmentSource;
 					Sources::WrapperSource<double> mCharacterHeightSource;
+					Sources::WrapperSource<ContentDirection> mDirectionSource;
 					Sources::WrapperSource<OverflowMode> mOverflowModeSource;
 
 					virtual void UpdateSceneNode() override;
@@ -65,6 +75,8 @@ namespace Xr
 					void HandleSizeChanged(const boost::qvm::vec<double, 3> &size);
 					void HandleThemeChanged(detail::Theme *theme);
 
+					void UpdateAlignmentAll();
+					void UpdateAlignmentExternalOnly();
 					void UpdateOverflow();
 			};
 		}

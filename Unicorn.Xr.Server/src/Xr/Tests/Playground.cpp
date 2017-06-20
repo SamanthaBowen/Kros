@@ -51,7 +51,31 @@ Playground::Playground() :
 
 	// TODO: Setting position of Widget should move Compartment, not Inner Widget.
 
-	auto label = yield_shared(new Label());
+	auto label =
+		yield_shared
+		(
+			new Label
+			(
+				"Demo Explain Label",
+				"Move yourself around the world by holding down Shift and using WASD.\n"
+				"The colored cube attached to your cursor is a 3D cursor that can simulate VR gestures.\n"
+				"Use the scroll wheel to move the 3D cursor towards/away from you.\n"
+				"Hold the mouse's left button to grab and drag the big or small boxes around."
+			)
+		);
+	label->SetSize({{1, 0.5, 0.05}});
+	label->SetAlignment
+	(
+		ContentAlignment
+		(
+			ContentAlignmentMode::HorizontalLogical,
+			{{
+				ContentAlignment::LinearPosition::Start,
+				ContentAlignment::LinearPosition::Center,
+				ContentAlignment::LinearPosition::End
+			}}
+		)
+	);
 	superspace->AddWidget(label);
 
 	auto space0 = yield_shared(new Space());

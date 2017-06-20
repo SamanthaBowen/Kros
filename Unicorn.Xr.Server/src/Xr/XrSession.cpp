@@ -22,7 +22,6 @@
 
 #include "Reference/HumanScale.hpp"
 
-#include "../MovableText.h"
 #include "detail/MovableText.hpp"
 
 using namespace std;
@@ -149,22 +148,6 @@ bool XrSession::SetupXr()
 	Ogre::SceneNode* ogreNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
 	ogreNode->setPosition(0, -64, -64);
 	ogreNode->attachObject(ogreEntity);
-
-	/*
-	Ogre::MovableText* text =
-		new Ogre::MovableText
-		(
-			"UnicornXrTextTest",
-			"X Move yourself around the world by holding down Shift and using WASD.\n"
-			"X The colored cube attached to your cursor is a 3D cursor that can simulate VR gestures.\n"
-			"Use the scroll wheel to move the 3D cursor towards/away from you.\n"
-			"Hold the mouse's left button to grab and drag the big or small boxes around.",
-			"BlueHighway-96"
-		);
-
-	text->setTextAlignment(Ogre::MovableText::HorizontalAlignment::H_LEFT, Ogre::MovableText::VerticalAlignment::V_CENTER);
-	text->setCharacterHeight(0.1);
-	*/
 
 	Ogre::SceneNode* xrRootNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
 	xrRootNode->setPosition(0, 0, 0);

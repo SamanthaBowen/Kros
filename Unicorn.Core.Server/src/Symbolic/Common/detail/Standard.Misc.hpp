@@ -55,8 +55,10 @@ namespace Common
 			}
 
 			DECLARE_FIELD(Subscribe);
-			DECLARE_FIELD(Unsubscribe);
+			//DECLARE_FIELD(Unsubscribe);
 		}
+
+		DECLARE_GLOBAL_MEMBER(Standard, Subscription);
 
 		DECLARE_GLOBAL_MEMBER(Standard, Null);
 

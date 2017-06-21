@@ -64,7 +64,9 @@ DEFINE_MEMBER(Standard, Enumtype, "enumtype");
 
 DEFINE_MEMBER(Standard, Event, "event");
 	DEFINE_MEMBER(Standard::Event, Subscribe, "Subscribe");
-	DEFINE_MEMBER(Standard::Event, Unsubscribe, "Unsubscribe");
+	//DEFINE_MEMBER(Standard::Event, Unsubscribe, "Unsubscribe");
+
+DEFINE_MEMBER(Standard, Subscription, "subscription");
 
 DEFINE_MEMBER(Standard, Exception, "exception");
 DEFINE_MEMBER(Standard, Throws, "throws");

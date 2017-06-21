@@ -1,17 +1,22 @@
+#include "Utils/Text/unicode.hpp"
+
 #include "../TestEntity.hpp"
+
+#include "../Reference/HumanScale.hpp"
+#include "../Reference/HumanDummy.hpp"
+
+#include "../Widgets/Features/Sources/PropertySource.hpp"
 
 #include "../Widgets/TestWidget.hpp"
 #include "../Widgets/Containers/Space.hpp"
 #include "../Widgets/Features/Label.hpp"
-
-#include "../Reference/HumanScale.hpp"
-#include "../Reference/HumanDummy.hpp"
 
 #include "Playground.hpp"
 
 using namespace std;
 
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
@@ -19,6 +24,7 @@ using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
+using namespace Unicorn::Xr::Widgets::Features::Sources;
 using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Reference;
 
@@ -77,6 +83,42 @@ Playground::Playground() :
 		)
 	);
 	superspace->AddWidget(label);
+
+	shared_ptr<Label> poseLabel = yield_shared(new Label("Test Pose Label"));
+	poseLabel->SetSource
+	(
+		static_pointer_cast<Source<utf8>>
+		(
+			make_shared<PropertySource<utf8>>
+			(
+				[&label]() -> utf8
+				{
+					auto pose = label->GetAbsolutePose();
+
+					return to_string(pose);
+				},
+				nullptr,
+				[poseLabel](auto &&fn) -> boost::signals2::connection
+				{
+					return poseLabel->AddAbsolutePoseChangedHandler([fn](auto &&o, auto &&n) { fn(to_string(o), to_string(n)); });
+				}
+			)
+		)
+	);
+	poseLabel->SetSize({{1, 0.25, 0.05}});
+	poseLabel->SetAlignment
+	(
+		ContentAlignment
+		(
+			ContentAlignmentMode::HorizontalLogical,
+			{{
+				ContentAlignment::LinearPosition::Center,
+				ContentAlignment::LinearPosition::Center,
+				ContentAlignment::LinearPosition::Center
+			}}
+		)
+	);
+	superspace->AddWidget(poseLabel);
 
 	auto space0 = yield_shared(new Space());
 	space0->SetSize({{0.5, 0.5, 0.5}});

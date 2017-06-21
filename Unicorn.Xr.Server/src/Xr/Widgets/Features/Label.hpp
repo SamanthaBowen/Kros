@@ -71,7 +71,7 @@ namespace Xr
 					Sources::WrapperSource<OverflowMode> mOverflowModeSource;
 
 					virtual void UpdateSceneNode() override;
-					void HandleValueChanged(const boost::optional<Utils::Text::utf8> &value);
+					void HandleValueChanged(boost::optional<const Utils::Text::utf8 &> value);
 					void HandleSizeChanged(const boost::qvm::vec<double, 3> &size);
 					void HandleThemeChanged(detail::Theme *theme);
 

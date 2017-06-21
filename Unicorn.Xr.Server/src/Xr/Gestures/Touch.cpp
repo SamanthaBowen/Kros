@@ -30,18 +30,23 @@ Sphere Touch::GetSphere() const
 	return mSphere;
 }
 
-void Touch::PropogateImpl(shared_ptr<Entity> entity)
+bool Touch::PropogateImpl(shared_ptr<Entity> entity)
 {
-	if (entity->GetTouchTargetable())
-		Target(entity);
-
-	for (auto &&child : entity->GetChildren())
+	if (Intersects(entity, mSphere))
 	{
-		if (Intersects(child, mSphere))
-			PropogateImpl(child);
-		else
-			UntargetAll(child);
+		if (entity->GetTouchTargetable())
+			Target(entity);
+
+		for (auto &&child : entity->GetChildren())
+		{
+			if (!PropogateImpl(child))
+				UntargetAll(child);
+		}
+
+		return true;
 	}
+	else
+		return false;
 }
 
 void Touch::UntargetAll(shared_ptr<Entity> entity)

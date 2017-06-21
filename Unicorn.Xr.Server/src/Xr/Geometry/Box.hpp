@@ -68,4 +68,15 @@ inline bool Unicorn::Xr::Geometry::Box::Contains(const Unicorn::Xr::Geometry::Sp
 		Unicorn::Xr::Geometry::detail::BoxSphereContainmentCheck<2>(boxHalfSize, sphereAdapted);
 }
 
+inline bool Unicorn::Xr::Geometry::Box::Intersects(const Unicorn::Xr::Geometry::Sphere &sphere) const
+{
+	Unicorn::Xr::Geometry::Sphere sphereAdapted = sphere.RelativeTo(Pose);
+	auto boxHalfSize = Size/2;
+
+	return
+		Unicorn::Xr::Geometry::detail::BoxSphereIntersectionCheck<0>(boxHalfSize, sphereAdapted) &&
+		Unicorn::Xr::Geometry::detail::BoxSphereIntersectionCheck<1>(boxHalfSize, sphereAdapted) &&
+		Unicorn::Xr::Geometry::detail::BoxSphereIntersectionCheck<2>(boxHalfSize, sphereAdapted);
+}
+
 #endif

@@ -16,7 +16,7 @@ namespace Features
 	class Source
 	{
 		public:
-			using ValueChangedEvent = typename boost::signals2::signal<void (const boost::optional<T> &oldValue, const boost::optional<T> &newValue)>;
+			using ValueChangedEvent = typename boost::signals2::signal<void (boost::optional<const T &> oldValue, boost::optional<const T &> newValue)>;
 			using ValueChangedHandler = typename ValueChangedEvent::slot_type;
 
 			virtual ~Source() = default;

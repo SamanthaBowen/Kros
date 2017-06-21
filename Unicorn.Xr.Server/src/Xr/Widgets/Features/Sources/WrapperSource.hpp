@@ -79,7 +79,7 @@ namespace Sources
 				mInnerValueChangedConnection =
 					inner->AddValueChangedHandler
 					(
-						[this](const boost::optional<T> &oldValue, const boost::optional<T> &newValue)
+						[this](boost::optional<const T &> oldValue, boost::optional<const T &> newValue)
 						{
 							mValueChanged(oldValue, newValue);
 						}
@@ -87,10 +87,13 @@ namespace Sources
 
 				mInnerSourceChanged(oldSource, inner);
 
+				boost::optional<const T> oldValueOpt = (oldSource && oldSource->CanGetValue()) ? boost::optional<const T>(oldSource->GetValue()) : boost::none;
+				boost::optional<const T> newValueOpt = inner->CanGetValue() ? boost::optional<const T>(inner->GetValue()) : boost::none;
+
 				mValueChanged
 				(
-					(oldSource && oldSource->CanGetValue()) ? boost::optional<T>(oldSource->GetValue()) : boost::none,
-					inner->CanGetValue() ? boost::optional<T>(inner->GetValue()) : boost::none
+					oldValueOpt ? boost::optional<const T &>(*oldValueOpt) : boost::none,
+					newValueOpt ? boost::optional<const T &>(*newValueOpt) : boost::none
 				);
 			}
 

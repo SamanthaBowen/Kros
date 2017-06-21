@@ -11,6 +11,7 @@
 #include <boost/qvm/quat_vec_operations.hpp>
 #include <boost/qvm/swizzle.hpp>
 #include <boost/qvm/vec.hpp>
+#include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/vec_operations.hpp>
 
 namespace Unicorn
@@ -106,6 +107,19 @@ namespace Xr
 				left * right.Position,
 				left * right.Orientation
 			);
+	}
+
+	inline std::string to_string(const Pose &pose)
+	{
+		return
+			std::string("[(") +
+			std::to_string(boost::qvm::X(pose.Position)) + ", " +
+			std::to_string(boost::qvm::Y(pose.Position)) + ", " +
+			std::to_string(boost::qvm::Z(pose.Position)) + "), (" +
+			std::to_string(boost::qvm::S(pose.Orientation)) + ", " +
+			std::to_string(boost::qvm::X(pose.Orientation)) + ", " +
+			std::to_string(boost::qvm::Y(pose.Orientation)) + ", " +
+			std::to_string(boost::qvm::Z(pose.Orientation)) + ")]";
 	}
 }
 }

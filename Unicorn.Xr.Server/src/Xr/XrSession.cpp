@@ -191,6 +191,7 @@ void XrSession::SetMouseMode(MouseMode mouseMode)
 			mMouse->setHide(true);
 			break;
 		case MouseMode::Cursor:
+			mMouse->setMousePosition(X(mXrMouseXYi), Y(mXrMouseXYi));
 			mMouse->setGrab(false);
 			mMouse->setHide(false);
 			break;
@@ -225,19 +226,17 @@ void XrSession::windowClosed(Ogre::RenderWindow* rw)
 
 bool XrSession::frameStarted(const Ogre::FrameEvent& evt)
 {
-	static double oldX, oldY;
-
 	mMouse->capture();
 
 	Ogre::Ray oRay;
+	auto &&mouseState = mMouse->getMouseState();
 
 	if (mXrMouseMode == MouseMode::Freelook)
-		oRay = mCamera->getCameraToViewportRay(oldX, oldY);
+		oRay = mCamera->getCameraToViewportRay(double(X(mXrMouseXYi))  / mouseState.width, double(Y(mXrMouseXYi))  / mouseState.height);
 	else if (mXrMouseMode == MouseMode::Cursor)
 	{
-		auto &&mouseState = mMouse->getMouseState();
-		auto mouseX = oldX = double(mouseState.X.abs) / mouseState.width;
-		auto mouseY = oldY = double(mouseState.Y.abs) / mouseState.height;
+		auto mouseX = double(X(mXrMouseXYi) = mouseState.X.abs) / mouseState.width;
+		auto mouseY = double(Y(mXrMouseXYi) = mouseState.Y.abs) / mouseState.height;
 
 		oRay = mCamera->getCameraToViewportRay(mouseX, mouseY);
 	}
@@ -257,7 +256,8 @@ bool XrSession::frameStarted(const Ogre::FrameEvent& evt)
 	mXrCursor->SetPose(ray.Start + normalized(ray.Direction) * mXrMouseZ, orientation);
 	ray.Start = mXrCursor->GetPosition();
 	mXrGesturePointing->SetRay(ray);
-	mXrGestureTouch->SetSphere(Sphere(mXrCursor->GetPosition(), 0.01));
+	//mXrGestureTouch->SetSphere(Sphere(mXrCursor->GetPosition(), 0.01));
+	mXrGestureTouch->SetSphere(Sphere(mXrCursor->GetPosition(), 0));
 
 	if (mXrGestureGrab)
 		mXrGestureGrab->SetPose(mXrCursor->GetPose());

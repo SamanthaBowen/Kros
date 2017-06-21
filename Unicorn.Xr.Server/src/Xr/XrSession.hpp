@@ -4,6 +4,8 @@
 #include <memory>
 #include <iomanip>
 
+#include <boost/qvm/vec.hpp>
+
 #include <OgreString.h>
 #include <OgreFrameListener.h>
 #include <OgreWindowEventUtilities.h>
@@ -82,6 +84,7 @@ namespace Unicorn
 				std::shared_ptr<Gestures::AbsoluteGrab> mXrGestureGrab;
 				std::shared_ptr<Cursor> mXrCursor;
 				MouseMode mXrMouseMode;
+				boost::qvm::vec<int, 2> mXrMouseXYi;
 				double mXrMouseZ;
 
 				std::unique_ptr<Ogre::Root> mOgreRoot;

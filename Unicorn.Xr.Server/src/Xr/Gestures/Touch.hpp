@@ -22,7 +22,7 @@ namespace Gestures
 
 			virtual void Propogate(std::shared_ptr<Entity> entity) override;
 		private:
-			void PropogateImpl(std::shared_ptr<Entity> entity);
+			bool PropogateImpl(std::shared_ptr<Entity> entity);
 			void UntargetAll(std::shared_ptr<Entity> entity);
 	};
 

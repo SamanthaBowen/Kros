@@ -247,12 +247,6 @@ void SimulatorViewer::windowClosed(Ogre::RenderWindow* rw)
 
 bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 {
-	/*
-		0,
-		,
-
-	*/
-
 	switch (arg.key)
 	{
 		case KC_ESCAPE:
@@ -307,36 +301,27 @@ bool SimulatorViewer::mouseMoved(const MouseEvent &arg)
 	if (mouseZ != 0)
 		mXrMouseZ = clamp(mXrMouseZ + mouseZ * 0.01/120, 0.0, Reference::Human::ThumbTipReach::cMale95p);
 
-	// TODO: Movement
-	//if (mXrMouseMode == MouseMode::Freelook)
-	//	mCameraMan->injectMouseMove(arg);
-
 	return true;
 }
 
 bool SimulatorViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
 {
-	//if (mTrayManager && mTrayManager->injectMouseDown(arg, id))
-	//	return true;
-
 	if (id == OIS::MB_Left)
 		mXrGestureGrab = make_shared<AbsoluteGrab>(Sphere(mXrCursor->GetPosition(), 0), mXrCursor->GetPose().Orientation);
 
-	//mCameraMan->injectMouseDown(arg, id);
 	return true;
 }
 
 bool SimulatorViewer::mouseReleased(const MouseEvent &arg, OIS::MouseButtonID id)
 {
-	//if (mTrayManager && mTrayManager->injectMouseUp(arg, id))
-	//	return true;
-
 	if (id == OIS::MB_Left)
 	{
-		mXrGestureGrab->Unmake();
-		mXrGestureGrab = nullptr;
+		if (mXrGestureGrab)
+		{
+			mXrGestureGrab->Unmake();
+			mXrGestureGrab = nullptr;
+		}
 	}
 
-	//mCameraMan->injectMouseUp(arg, id);
 	return true;
 }

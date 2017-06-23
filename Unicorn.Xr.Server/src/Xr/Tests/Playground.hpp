@@ -13,7 +13,7 @@ namespace Unicorn
 				public Entity
 			{
 				public:
-					Playground();
+					Playground(std::shared_ptr<Entity> poseTracked = nullptr);
 			};
 		}
 	}

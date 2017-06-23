@@ -71,32 +71,30 @@ std::shared_ptr<Root> Entity::GetRoot()
 	return nullptr;
 }
 
-void Entity::SetParent(weak_ptr<Entity> parent)
+void Entity::SetParent(shared_ptr<Entity> parent)
 {
-	weak_ptr<Entity> oldParent = mParent;
-	shared_ptr<Entity> oldParentSp = oldParent.lock();
-	shared_ptr<Entity> parentSp = parent.lock();
+	shared_ptr<Entity> oldParent = mParent.lock();
 
-	if (oldParentSp != parentSp)
+	if (oldParent != parent)
 	{
 		mParent = parent;
 
-		if (oldParentSp)
+		if (oldParent)
 		{
 			mVisibleGlobal = true;
 			mParentAbsolutePoseChangedConnection.disconnect();
 			mParentThemeChangedConnection.disconnect();
-			oldParentSp->RemoveChild(shared_from_this());
+			oldParent->RemoveChild(shared_from_this());
 		}
 
-		if (parentSp)
+		if (parent)
 		{
-			mVisibleGlobal = parentSp->mVisibleGlobal && mVisible;
-			parentSp->AddChild(shared_from_this());
-			mParentThemeChangedConnection = parentSp->AddThemeChangedHandler([this]() { mThemeChanged(); });
+			mVisibleGlobal = parent->mVisibleGlobal && mVisible;
+			parent->AddChild(shared_from_this());
+			mParentThemeChangedConnection = parent->AddThemeChangedHandler([this]() { mThemeChanged(); });
 
 			mParentAbsolutePoseChangedConnection =
-				parentSp->AddAbsolutePoseChangedHandler
+				parent->AddAbsolutePoseChangedHandler
 				(
 					[this](auto &&po, auto &&pn)
 					{
@@ -123,7 +121,7 @@ void Entity::AddChildImpl(std::shared_ptr<Entity> child)
 	if (!mChildren.count(child))
 	{
 		mChildren.insert(child);
-		child->SetParent(weak_from_this());
+		child->SetParent(shared_from_this());
 
 		mChildAdded(child);
 	}
@@ -133,7 +131,7 @@ bool Entity::RemoveChild(shared_ptr<Entity> child)
 {
 	if (mChildren.erase(child) > 0)
 	{
-		child->SetParent(weak_ptr<Entity>());
+		child->SetParent(nullptr);
 
 		mChildRemoved(child);
 		return true;

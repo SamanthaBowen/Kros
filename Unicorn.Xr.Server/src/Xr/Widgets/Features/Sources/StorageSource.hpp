@@ -46,6 +46,11 @@ namespace Sources
 					return mValue;
 				}
 
+				virtual boost::optional<T> TryGetValue() const override
+				{
+					return mValue;
+				}
+
 				virtual bool CanSetValue() const override
 				{
 					return !std::is_const<T>::value;
@@ -78,6 +83,12 @@ namespace Sources
 				mValueChanged(oldValue, mValue);
 			}
 
+			virtual bool TrySetValue(const T &value) override
+			{
+				SetValue(value);
+				return true;
+			}
+
 			virtual boost::signals2::connection AddValueChangedHandler(const typename Source<T>::ValueChangedHandler &handler) override
 			{
 				return mValueChanged.connect(handler);
@@ -99,6 +110,11 @@ namespace Sources
 			virtual void SetValue(const T &value) override
 			{
 				throw std::logic_error("StorageSources of const-type elements do not support SetValue.");
+			}
+
+			virtual bool TrySetValue(const T &value) override
+			{
+				return false;
 			}
 
 			virtual boost::signals2::connection AddValueChangedHandler(const typename Source<T>::ValueChangedHandler &handler) override

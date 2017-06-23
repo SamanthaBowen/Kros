@@ -52,6 +52,11 @@ namespace Sources
 				return mInnerSource->GetValue();
 			}
 
+			virtual boost::optional<T> TryGetValue() const override
+			{
+				return mInnerSource->TryGetValue();
+			}
+
 			virtual bool CanSetValue() const override
 			{
 				return mInnerSource->CanSetValue();
@@ -60,6 +65,11 @@ namespace Sources
 			virtual void SetValue(const T &value) override
 			{
 				mInnerSource->SetValue(value);
+			}
+
+			virtual bool TrySetValue(const T &value) override
+			{
+				return mInnerSource->TrySetValue(value);
 			}
 
 			virtual boost::signals2::connection AddValueChangedHandler(const typename Source<T>::ValueChangedHandler &handler) override

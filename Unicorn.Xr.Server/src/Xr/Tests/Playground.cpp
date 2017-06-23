@@ -26,27 +26,13 @@ using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Widgets::Features::Sources;
 using namespace Unicorn::Xr::Tests;
-using namespace Unicorn::Xr::Reference;
 
-Playground::Playground() :
+Playground::Playground(std::shared_ptr<Entity> poseTracked) :
 	Entity("Playground")
 {
 	auto testEntity = yield_shared(new TestEntity());
 	testEntity->SetPose(Pose(0, 8, 0));
 	AddChild(testEntity);
-
-	auto dummy = yield_shared(new HumanDummy());
-
-	dummy->SetPose
-	(
-		Pose
-		(
-			0,
-			-(Human::Height::cMean - Human::Head::Length::cRoughAvg/2)/2,
-			Human::Head::Length::cRoughAvg
-		)
-	);
-	AddChild(dummy);
 
 	auto superspace = yield_shared(new Space());
 	superspace->SetPose(Pose(0, 0, -0.70));
@@ -86,22 +72,23 @@ Playground::Playground() :
 	superspace->AddWidget(label);
 
 	shared_ptr<Label> poseLabel = yield_shared(new Label("Test Pose Label"));
+	poseTracked = poseTracked ? poseTracked : poseLabel;
 	poseLabel->SetSource
 	(
 		static_pointer_cast<Source<utf8>>
 		(
 			make_shared<PropertySource<utf8>>
 			(
-				[&label]() -> utf8
+				[poseTracked]() -> utf8
 				{
-					auto pose = label->GetAbsolutePose();
+					auto pose = poseTracked->GetAbsolutePose();
 
 					return to_string(pose);
 				},
 				nullptr,
-				[poseLabel](auto &&fn) -> boost::signals2::connection
+				[poseTracked](auto &&fn) -> boost::signals2::connection
 				{
-					return poseLabel->AddAbsolutePoseChangedHandler([fn](auto &&o, auto &&n) { fn(to_string(o), to_string(n)); });
+					return poseTracked->AddAbsolutePoseChangedHandler([fn](auto &&o, auto &&n) { fn(to_string(o), to_string(n)); });
 				}
 			)
 		)

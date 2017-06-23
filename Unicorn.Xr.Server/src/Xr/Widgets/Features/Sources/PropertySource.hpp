@@ -47,6 +47,14 @@ namespace Sources
 				return mGet();
 			}
 
+			virtual boost::optional<T> TryGetValue() const override
+			{
+				if (mGet)
+					return mGet();
+				else
+					return boost::none;
+			}
+
 			virtual bool CanSetValue() const override
 			{
 				return bool(mSet);
@@ -55,6 +63,17 @@ namespace Sources
 			virtual void SetValue(const T &value) override
 			{
 				mSet(value);
+			}
+
+			virtual bool TrySetValue(const T &value) override
+			{
+				if (mSet)
+				{
+					mSet(value);
+					return true;
+				}
+				else
+					return false;
 			}
 
 			virtual boost::signals2::connection AddValueChangedHandler(const typename Source<T>::ValueChangedHandler &handler) override

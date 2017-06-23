@@ -1,4 +1,5 @@
 #include <boost/algorithm/clamp.hpp>
+#include <boost/qvm/vec_mat_operations.hpp>
 
 #include <OgreCamera.h>
 #include <OgreRenderWindow.h>
@@ -10,6 +11,7 @@
 #include "../Gestures/Grab.hpp"
 
 #include "../Reference/HumanScale.hpp"
+#include "../Reference/HumanDummy.hpp"
 
 #include "../Cursor.hpp"
 #include "../XrSession.hpp"
@@ -26,6 +28,7 @@ using namespace OIS;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Viewers;
 
 constexpr double cTouchRadius = 0.0;
@@ -36,6 +39,7 @@ SimulatorViewer::SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* 
 	mCameraMono(nullptr),
 	mInputManager(inputManager),
 	mXrCursor(AddChild(yield_shared(new Cursor()))),
+	mXrDummy(yield_shared(new Reference::HumanDummy())),
 	mXrGesturePointing(make_shared<Gestures::AbsolutePointing>(Geometry::Ray({{0, 0, 0}}, {{1, 0, 0}}))),
 	mXrGestureTouch(make_shared<Gestures::AbsoluteTouch>(Geometry::Sphere({{0, 0, 0}}, cTouchRadius))),
 	mXrMouseMode(MouseMode::Cursor),
@@ -238,6 +242,12 @@ void SimulatorViewer::windowClosed(Ogre::RenderWindow* rw)
 
 bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 {
+	/*
+		0,
+		,
+
+	*/
+
 	switch (arg.key)
 	{
 		case KC_ESCAPE:
@@ -246,6 +256,29 @@ bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 			break;
 		case KeyCode::KC_LSHIFT:
 			SetMouseMode(MouseMode::Freelook);
+			break;
+		case KeyCode::KC_P:
+			if (mXrDummy->GetParent())
+				mXrDummy->SetParent(nullptr);
+			else
+			{
+				mXrDummy->SetParent(GetRoot());
+				mXrDummy->SetPose
+				(
+					XYZ
+					(
+						GetSelfToWorldTransformationMatrix() *
+						vec<double, 4>
+						{{
+							0,
+							-(Human::Height::cMean - Human::Head::Length::cRoughAvg - 2*cm)/2,
+							Human::Head::Length::cRoughAvg,
+							1
+						}}
+					),
+					GetAbsoluteOrientation()
+				);
+			}
 			break;
 		default:
 			break;

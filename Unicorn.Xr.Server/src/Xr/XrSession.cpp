@@ -108,7 +108,7 @@ bool XrSession::SetupXr()
 	xrRootNode->setPosition(0, 0, 0);
 	mXrRoot = yield_shared(new Xr::Root(this, xrRootNode));
 	mXrRoot->AddChild(mXrViewer);
-	mXrRoot->AddChild(yield_shared(new Xr::Tests::Playground()));
+	mXrRoot->AddChild(yield_shared(new Xr::Tests::Playground(mXrViewer)));
 
 	return true;
 }

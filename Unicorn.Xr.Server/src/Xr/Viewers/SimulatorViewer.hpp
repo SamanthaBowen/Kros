@@ -33,6 +33,11 @@ namespace Xr
 		class AbsoluteGrab;
 	}
 
+	namespace Reference
+	{
+		class HumanDummy;
+	}
+
 	namespace Viewers
 	{
 		class SimulatorViewer :
@@ -61,6 +66,7 @@ namespace Xr
 				OIS::Mouse* mMouse;
 
 				std::shared_ptr<Cursor> mXrCursor;
+				std::shared_ptr<Reference::HumanDummy> mXrDummy;
 				std::shared_ptr<Gestures::AbsolutePointing> mXrGesturePointing;
 				std::shared_ptr<Gestures::AbsoluteTouch> mXrGestureTouch;
 				std::shared_ptr<Gestures::AbsoluteGrab> mXrGestureGrab;

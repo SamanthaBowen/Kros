@@ -47,7 +47,7 @@ namespace Xr
 			virtual XrSession *GetSession() const;
 			std::shared_ptr<Entity> GetParent() const;
 			std::shared_ptr<Root> GetRoot();
-			void SetParent(std::weak_ptr<Entity> parent);
+			void SetParent(std::shared_ptr<Entity> parent);
 
 			template <typename Func>
 			boost::signals2::connection AddParentChangedHandler(Func &&func) { return mParentChanged.connect(func); }
@@ -141,7 +141,7 @@ namespace Xr
 			Ogre::SceneManager *GetSceneManager();
 			virtual void HandleSceneChanged();
 		private:
-			boost::signals2::signal<void (std::weak_ptr<Entity>, std::weak_ptr<Entity>)> mParentChanged;
+			boost::signals2::signal<void (std::shared_ptr<Entity>, std::shared_ptr<Entity>)> mParentChanged;
 			boost::signals2::signal<void (std::shared_ptr<Entity>)> mChildAdded;
 			boost::signals2::signal<void (std::shared_ptr<Entity>)> mChildRemoved;
 			boost::signals2::signal<void (const Utils::Text::utf8 &, const Utils::Text::utf8 &)> mNameChanged;

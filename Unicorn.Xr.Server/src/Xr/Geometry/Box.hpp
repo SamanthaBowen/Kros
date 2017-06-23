@@ -37,6 +37,8 @@ namespace Geometry
 		{
 		}
 
+		double GetVolume() const;
+
 		inline bool Contains(const boost::qvm::vec<double, 3> &point) const
 		{
 			boost::qvm::vec<double, 4> pointAdapted = {{boost::qvm::X(point), boost::qvm::Y(point), boost::qvm::Z(point), 1}};
@@ -56,6 +58,11 @@ namespace Geometry
 }
 
 #include "detail/BoxSphere.hpp"
+
+inline double Unicorn::Xr::Geometry::Box::GetVolume() const
+{
+	return boost::qvm::X(Size) * boost::qvm::Y(Size) * boost::qvm::Z(Size);
+}
 
 inline bool Unicorn::Xr::Geometry::Box::Contains(const Unicorn::Xr::Geometry::Sphere &sphere) const
 {

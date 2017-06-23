@@ -72,6 +72,11 @@ SimulatorViewer::~SimulatorViewer()
 	windowClosed(mWindow);
 }
 
+double SimulatorViewer::GetAverageFps()
+{
+	return mWindow->getStatistics().avgFPS;
+}
+
 void SimulatorViewer::HandleSceneChanged()
 {
 	auto sceneNode = GetSceneNode();

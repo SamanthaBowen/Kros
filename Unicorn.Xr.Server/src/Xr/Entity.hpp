@@ -68,6 +68,7 @@ namespace Xr
 			void SetPose(const Pose &pose);
 			void SetPose(const boost::qvm::vec<double, 3> position);
 			void SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation);
+			void SetPose(double x, double y, double z);
 
 			template <typename Func>
 			boost::signals2::connection AddPoseChangedHandler(Func &&func) { return mPoseChanged.connect(func); }
@@ -182,6 +183,11 @@ namespace Xr
 	inline void Entity::SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation)
 	{
 		SetPose(Pose(position, orientation));
+	}
+
+	inline void Entity::SetPose(double x, double y, double z)
+	{
+		SetPose({{x, y, z}});
 	}
 
 	inline boost::qvm::vec<double, 3> Entity::GetPosition() const

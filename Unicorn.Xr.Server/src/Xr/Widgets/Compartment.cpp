@@ -13,22 +13,21 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-static const double cInnerMargin = 0.02;
-static const double cInnerMargin2 = 2 * cInnerMargin;
+constexpr double cInnerMargin2 = 2 * Compartment::InnerMargin;
 
 Compartment::Compartment(shared_ptr<Widget> inner) :
 	Widget("Compartment"),
-	mInner(AddChild(inner)),
+	mInner(inner),
 	mFence(AddChild(yield_shared(new Fence()))),
 	mAllowUserMovement()
 {
-	auto &&innerSize = mInner->GetSize();
-	double width = X(innerSize);
-	double height = Y(innerSize);
-	double depth = Z(innerSize);
-
 	AddSizeChangedHandler([this](auto &&, auto &&newSize) { HandleSizeChanged(newSize); });
-	SetSize({{width + cInnerMargin2, height + cInnerMargin2, depth + cInnerMargin2}});
+
+	mInnerPoseChangedConnection = mInner->AddPoseChangedHandler([this](auto &&o, auto &&n) { HandleInnerPoseChanged(n); });
+	mInnerSizeChangedConnection = mInner->AddSizeChangedHandler([this](auto &&o, auto &&n) { HandleInnerSizeChanged(n); });
+
+	HandleInnerPoseChanged(mInner->GetPose());
+	HandleInnerSizeChanged(mInner->GetSize());
 }
 
 bool Compartment::GetTouchTargetable() const
@@ -128,21 +127,30 @@ void Compartment::HandleSizeChanged(const vec<double, 3> &newSize)
 	double height = Y(newSize);
 	double depth = Z(newSize);
 
-	mInner->SetSize({{width - cInnerMargin2, height - cInnerMargin2, depth - cInnerMargin2}});
 	mFence->SetSize({{width, height, depth}});
+}
+
+void Compartment::HandleInnerPoseChanged(const Pose &newInnerPose)
+{
+	SetPose(newInnerPose);
+}
+
+void Compartment::HandleInnerSizeChanged(const boost::qvm::vec<double, 3> &newInnerSize)
+{
+	SetSize(newInnerSize + vec<double, 3>{{cInnerMargin2, cInnerMargin2, cInnerMargin2}});
 }
 
 void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, const Pose &newPose)
 {
 	if (mAllowUserMovement && mGrabs.size() == 1)
 	{
-		const Pose &selfOldPose = GetPose();
+		const Pose &innerOldPose = mInner->GetPose();
 		quat<double> orientationDelta = newPose.Orientation * inverse(oldPose.Orientation);
 
-		SetPose
+		mInner->SetPose
 		(
-			orientationDelta*(selfOldPose.Position - oldPose.Position) + newPose.Position,
-			orientationDelta * selfOldPose.Orientation
+			orientationDelta*(innerOldPose.Position - oldPose.Position) + newPose.Position,
+			orientationDelta * innerOldPose.Orientation
 		);
 	}
 }

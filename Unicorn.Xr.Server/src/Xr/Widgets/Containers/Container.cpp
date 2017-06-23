@@ -2,6 +2,8 @@
 
 using namespace std;
 
+using namespace boost::qvm;
+
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Layouts;
@@ -12,7 +14,7 @@ Container::Container() :
 }
 
 Container::WidgetInfo::WidgetInfo(Container &container, const shared_ptr<Widget> &inner) :
-	Compartment(container.AddChild(yield_shared(new class Compartment(static_pointer_cast<Container>(inner)))))
+	Compartment(container.AddChild(yield_shared(new class Compartment(inner))))
 {
 	CompartmentGrabbedChanged =
 		Compartment->AddGrabbedChangedHandler
@@ -38,6 +40,8 @@ void Container::AddWidgetImpl(shared_ptr<Widget> widget)
 {
 	if (!mWidgetInfos.count(widget))
 	{
+		AddChild(widget);
+
 		mWidgetInfos.emplace
 		(
 			piecewise_construct,
@@ -65,6 +69,7 @@ bool Container::RemoveWidget(shared_ptr<Widget> widget)
 		Arrange(arrangement);
 
 		mWidgetInfos.erase(widget);
+		RemoveChild(widget);
 		mWidgetRemoved(widget);
 		return true;
 	}
@@ -114,12 +119,13 @@ void Container::Arrange(const Layout::Arrangement &arrangement)
 {
 	for (auto &&widgetAndBox : arrangement)
 	{
-		const auto &compartment = GetCompartment(widgetAndBox.first);
+		const auto &widget = widgetAndBox.first;
+		const auto &compartment = GetCompartment(widget);
 
 		if (!compartment->GetGrabbed())
 		{
-			compartment->SetPose(widgetAndBox.second.Pose);
-			compartment->SetSize(widgetAndBox.second.Size);
+			widget->SetPose(widgetAndBox.second.Pose);
+			widget->SetSize(widgetAndBox.second.Size - Compartment::InnerMargin * vec<double, 3>{{2, 2, 2}});
 		}
 	}
 }

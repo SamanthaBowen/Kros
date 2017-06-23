@@ -28,7 +28,7 @@ Pointing::Pointing(const Ray &ray) :
 boost::optional<double> Distance(shared_ptr<Entity> entity, const Ray &ray)
 {
 	const Box &box = entity->GetGestureBoundingBox();
-	const Ray &rayLocal = inverse(entity->GetSelfToWorldTransformationMatrix()) * ray;
+	const Ray &rayLocal = entity->GetWorldToSelfTransformationMatrix() * ray;
 
 	return rayLocal.Intersects(box);
 }

@@ -63,6 +63,7 @@ namespace Xr
 					boost::signals2::scoped_connection mValueChangedConnection;
 					boost::signals2::scoped_connection mSizeChangedConnection;
 					boost::signals2::scoped_connection mThemeChangedConnection;
+					Ogre::SceneNode *mInnerSceneNode;
 					std::unique_ptr<detail::MovableText> mOgreText;
 
 					Sources::WrapperSource<ContentAlignment> mAlignmentSource;

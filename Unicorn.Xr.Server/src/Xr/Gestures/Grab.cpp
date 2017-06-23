@@ -1,7 +1,7 @@
+#include <set>
 #include "Grab.hpp"
 
 using namespace std;
-
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
@@ -52,11 +52,30 @@ Pose Grab::GetPose() const
 	return Pose(mSphere.Center, mOrientation);
 }
 
+struct EntityVolumeComparer
+{
+	bool operator()(const shared_ptr<Entity> &a, const shared_ptr<Entity> &b)
+	{
+		return std::less<double>()(a->GetGestureBoundingBox().GetVolume(), b->GetGestureBoundingBox().GetVolume());
+	}
+};
+
 bool Grab::PropogateImpl(shared_ptr<Entity> entity)
 {
 	if (Contains(entity, mSphere))
 	{
-		for (auto &&child : entity->GetChildren())
+		// Maybe not a hack. It makes since to prioritize small ones.
+		// HACK: This was to get around Compartments not getting grabbed when they should be.
+
+		const auto &childrenUnsorted = entity->GetChildren();
+
+		multiset<shared_ptr<Entity>, EntityVolumeComparer> children
+		(
+			childrenUnsorted.cbegin(),
+			childrenUnsorted.cend()
+		);
+
+		for (auto &&child : children)
 		{
 			if (PropogateImpl(child))
 				return true;

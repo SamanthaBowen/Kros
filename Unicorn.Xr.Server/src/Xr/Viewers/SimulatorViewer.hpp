@@ -4,6 +4,7 @@
 #include <iomanip>
 #include <boost/qvm/vec.hpp>
 
+#include <OgreFrameListener.h>
 #include <OgreString.h>
 #include <OgreWindowEventUtilities.h>
 
@@ -48,6 +49,8 @@ namespace Xr
 			public:
 				SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* inputManager);
 				virtual ~SimulatorViewer() override;
+
+				double GetAverageFps();
 			protected:
 				virtual void HandleSceneChanged() override;
 			private:

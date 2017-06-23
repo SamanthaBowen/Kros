@@ -47,7 +47,7 @@ namespace Unicorn
 
 inline Unicorn::Xr::Geometry::Sphere Unicorn::Xr::Geometry::Sphere::RelativeTo(const Unicorn::Xr::Pose &pose) const
 {
-	return Unicorn::Xr::Geometry::Sphere(pose.Orientation * (Center - pose.Position), Radius);
+	return Unicorn::Xr::Geometry::Sphere(inverse(pose.Orientation) * (Center - pose.Position), Radius);
 }
 
 inline bool Unicorn::Xr::Geometry::Sphere::Intersects(const Unicorn::Xr::Geometry::Box &box) const

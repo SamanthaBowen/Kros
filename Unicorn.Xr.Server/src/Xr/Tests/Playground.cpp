@@ -1,3 +1,6 @@
+#include <cmath>
+#include <string>
+
 #include "Utils/Text/unicode.hpp"
 
 #include "../TestEntity.hpp"
@@ -5,15 +8,18 @@
 #include "../Reference/HumanScale.hpp"
 #include "../Reference/HumanDummy.hpp"
 
-#include "../Widgets/Features/Sources/PropertySource.hpp"
+#include "../Viewers/SimulatorViewer.hpp"
 
 #include "../Widgets/TestWidget.hpp"
 #include "../Widgets/Containers/Space.hpp"
 #include "../Widgets/Features/Label.hpp"
+#include "../Widgets/Features/Sources/PropertySource.hpp"
+#include "../Widgets/Features/Sources/FramePolledPropertySource.hpp"
 
 #include "Playground.hpp"
 
 using namespace std;
+using namespace boost::qvm;
 
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
@@ -26,8 +32,9 @@ using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Widgets::Features::Sources;
 using namespace Unicorn::Xr::Tests;
+using namespace Unicorn::Xr::Viewers;
 
-Playground::Playground(std::shared_ptr<Entity> poseTracked) :
+Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	Entity("Playground")
 {
 	auto testEntity = yield_shared(new TestEntity());
@@ -35,7 +42,6 @@ Playground::Playground(std::shared_ptr<Entity> poseTracked) :
 	AddChild(testEntity);
 
 	auto superspace = yield_shared(new Space());
-	superspace->SetPose(Pose(0, 0, -0.70));
 	superspace->SetSize({{numeric_limits<double>::infinity(), numeric_limits<double>::infinity(), numeric_limits<double>::infinity()}});
 	superspace->SetAllowUserArrangement(true);
 
@@ -56,6 +62,8 @@ Playground::Playground(std::shared_ptr<Entity> poseTracked) :
 				u8"Hold the mouse's left button to grab and drag the big or small boxes around."
 			)
 		);
+	superspace->AddWidget(label);
+	label->SetPose(0.0, 0.0, -1.0);
 	label->SetSize({{1, 0.5, 0.05}});
 	label->SetAlignment
 	(
@@ -69,30 +77,30 @@ Playground::Playground(std::shared_ptr<Entity> poseTracked) :
 			}}
 		)
 	);
-	superspace->AddWidget(label);
 
 	shared_ptr<Label> poseLabel = yield_shared(new Label("Test Pose Label"));
-	poseTracked = poseTracked ? poseTracked : poseLabel;
 	poseLabel->SetSource
 	(
 		static_pointer_cast<Source<utf8>>
 		(
 			make_shared<PropertySource<utf8>>
 			(
-				[poseTracked]() -> utf8
+				[poseLabel]() -> utf8
 				{
-					auto pose = poseTracked->GetAbsolutePose();
+					auto pose = poseLabel->GetAbsolutePose();
 
 					return to_string(pose);
 				},
 				nullptr,
-				[poseTracked](auto &&fn) -> boost::signals2::connection
+				[poseLabel](auto &&fn) -> boost::signals2::connection
 				{
-					return poseTracked->AddAbsolutePoseChangedHandler([fn](auto &&o, auto &&n) { fn(to_string(o), to_string(n)); });
+					return poseLabel->AddAbsolutePoseChangedHandler([fn](auto &&o, auto &&n) { fn(to_string(o), to_string(n)); });
 				}
 			)
 		)
 	);
+	superspace->AddWidget(poseLabel);
+	poseLabel->SetPose({{-0.96, 0, -0.58}}, roty_quat(acos(0.0)/2));
 	poseLabel->SetSize({{1, 0.25, 0.05}});
 	poseLabel->SetAlignment
 	(
@@ -102,22 +110,52 @@ Playground::Playground(std::shared_ptr<Entity> poseTracked) :
 			{{
 				ContentAlignment::LinearPosition::Center,
 				ContentAlignment::LinearPosition::Center,
-				ContentAlignment::LinearPosition::Center
+				ContentAlignment::LinearPosition::End
 			}}
 		)
 	);
-	superspace->AddWidget(poseLabel);
+
+	shared_ptr<Label> fpsLabel = yield_shared(new Label("FPS Label"));
+	fpsLabel->SetSource
+	(
+		static_pointer_cast<Source<utf8>>
+		(
+			make_shared<FramePolledPropertySource<utf8>>
+			(
+				[viewer]() -> utf8
+				{
+					return "FPS: " + std::to_string(viewer->GetAverageFps());
+				},
+				nullptr
+			)
+		)
+	);
+	superspace->AddWidget(fpsLabel);
+	fpsLabel->SetPose({{0.0, 0.45, -0.85}}, rotx_quat(acos(0.0)/2));
+	fpsLabel->SetSize({{1, 0.25, 0.05}});
+	fpsLabel->SetAlignment
+	(
+		ContentAlignment
+		(
+			ContentAlignmentMode::HorizontalLogical,
+			{{
+				ContentAlignment::LinearPosition::Center,
+				ContentAlignment::LinearPosition::Center,
+				ContentAlignment::LinearPosition::End
+			}}
+		)
+	);
 
 	auto testSpace = yield_shared(new Space());
+	superspace->AddWidget(testSpace);
+	testSpace->SetPose({{1.2, 0, -0.9}}, roty_quat(-acos(0.0)/2));
 	testSpace->SetSize({{0.75, 0.75, 0.75}});
 	testSpace->SetAllowUserArrangement(true);
-	superspace->AddWidget(testSpace);
 
 	testSpace->AddWidget(yield_shared(new TestWidget()));
 	testSpace->AddWidget(yield_shared(new TestWidget()));
 	testSpace->AddWidget(yield_shared(new TestWidget()));
 	testSpace->AddWidget(yield_shared(new TestWidget()));
-
 	testSpace->AddWidget(yield_shared(new TestWidget()));
 	testSpace->AddWidget(yield_shared(new TestWidget()));
 	testSpace->AddWidget(yield_shared(new TestWidget()));

@@ -29,6 +29,7 @@ Label::Label(const utf8 &name) :
 
 Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	Feature(name, source),
+	mInnerSceneNode(nullptr),
 	mOgreText(make_unique<MovableText>()),
 	mAlignmentSource
 	(
@@ -167,12 +168,10 @@ void Label::SetOverflowMode(OverflowMode overflowMode)
 
 void Label::HandleSceneChanged()
 {
-	if (auto sceneNode = GetSceneNode())
-	{
-		sceneNode->attachObject(mOgreText.get());
-		UpdateAlignmentExternalOnly();
-		UpdateOverflow();
-	}
+	mInnerSceneNode = GetSceneNode()->createChildSceneNode();
+	mInnerSceneNode->attachObject(mOgreText.get());
+	UpdateAlignmentExternalOnly();
+	UpdateOverflow();
 }
 
 void Label::HandleValueChanged(boost::optional<const Utils::Text::utf8 &> value)
@@ -202,27 +201,27 @@ void Label::UpdateAlignmentAll()
 
 	mOgreText->SetAlignment(Ogre::Vector2(X(vec), Y(vec)));
 
-	if (auto sceneNode = GetSceneNode())
-		sceneNode->setPosition(X(GetSize())/2 * X(vec), Y(GetSize())/2 * Y(vec), Z(GetSize())/2 * Z(vec));
+	if (GetSceneNode())
+		mInnerSceneNode->setPosition(X(GetSize())/2 * X(vec), Y(GetSize())/2 * Y(vec), Z(GetSize())/2 * Z(vec));
 }
 
 void Label::UpdateAlignmentExternalOnly()
 {
 	auto vec = mAlignmentSource.GetValue().GetXYZ(mDirectionSource.GetValue());
 
-	if (auto sceneNode = GetSceneNode())
-		sceneNode->setPosition(X(GetSize())/2 * X(vec), Y(GetSize())/2 * Y(vec), Z(GetSize())/2 * Z(vec));
+	if (GetSceneNode())
+		mInnerSceneNode->setPosition(X(GetSize())/2 * X(vec), Y(GetSize())/2 * Y(vec), Z(GetSize())/2 * Z(vec));
 }
 
 void Label::UpdateOverflow()
 {
 	if (mOverflowModeSource.GetValue() == OverflowMode::Scale)
 	{
-		if (auto sceneNode = GetSceneNode())
+		if (GetSceneNode())
 		{
 			auto size = GetSize();
 
-			sceneNode->setScale
+			mInnerSceneNode->setScale
 			(
 				min(1.0, X(size)/mOgreText->GetMaxWidth()),
 				min(1.0, Y(size)/mOgreText->GetMaxHeight()),

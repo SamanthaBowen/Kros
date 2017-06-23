@@ -14,8 +14,6 @@ using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr;
 
-//static Ogre::MeshPtr sMesh;
-
 TestEntity::TestEntity(int extra) :
 	Entity("Test Entity")
 {
@@ -31,7 +29,7 @@ TestEntity::TestEntity(int extra) :
 	}
 }
 
-void TestEntity::UpdateSceneNode()
+void TestEntity::HandleSceneChanged()
 {
 	auto &&sceneNode = GetSceneNode();
 

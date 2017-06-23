@@ -56,7 +56,7 @@ void Plane::SetHighlighted(bool highlighted)
 	}
 }
 
-void Plane::UpdateSceneNode()
+void Plane::HandleSceneChanged()
 {
 	mOgreEntity = nullptr;
 

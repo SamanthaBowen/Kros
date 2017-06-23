@@ -22,7 +22,7 @@ namespace Widgets
 	{
 		public:
 			Widget() = default;
-			Widget(const std::string &name);
+			Widget(const Utils::Text::utf8 &name);
 
 			const boost::qvm::vec<double, 3> &GetSize() const;
 			void SetSize(const boost::qvm::vec<double, 3> &size);

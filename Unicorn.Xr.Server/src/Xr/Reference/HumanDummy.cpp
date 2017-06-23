@@ -22,7 +22,7 @@ HumanDummy::HumanDummy() :
 {
 }
 
-void HumanDummy::UpdateSceneNode()
+void HumanDummy::HandleSceneChanged()
 {
 	auto &&sceneNode = GetSceneNode();
 

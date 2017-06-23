@@ -9,11 +9,13 @@ using namespace std;
 using namespace boost::qvm;
 using namespace boost::signals2;
 
+using namespace Unicorn::Utils::Text;
+
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets;
 
-Widget::Widget(const std::string &name) :
+Widget::Widget(const utf8 &name) :
 	Entity(name),
 	mSize({{1, 1, 1}}),
 	mPointingCount(0),

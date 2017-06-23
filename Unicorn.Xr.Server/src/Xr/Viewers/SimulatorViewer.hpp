@@ -1,0 +1,92 @@
+#ifndef Unicorn_Xr_Viewers_SimulatorViewer_hpp
+#define Unicorn_Xr_Viewers_SimulatorViewer_hpp
+
+#include <iomanip>
+
+#include <OgreString.h>
+#include <OgreWindowEventUtilities.h>
+
+#include <OISEvents.h>
+#include <OISInputManager.h>
+#include <OISKeyboard.h>
+#include <OISMouse.h>
+
+#include "Viewer.hpp"
+
+namespace Ogre
+{
+	class Camera;
+	class Viewport;
+}
+
+namespace Unicorn
+{
+namespace Xr
+{
+	class Cursor;
+
+	namespace Gestures
+	{
+		class AbsolutePointing;
+		class AbsoluteTouch;
+		class AbsoluteGrab;
+	}
+
+	namespace Viewers
+	{
+		class SimulatorViewer :
+			public Viewer,
+			private Ogre::FrameListener, private Ogre::WindowEventListener,
+			private OIS::KeyListener, private OIS::MouseListener
+		{
+			public:
+				SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* inputManager);
+				virtual ~SimulatorViewer() override;
+			protected:
+				virtual void HandleSceneChanged() override;
+			private:
+				enum class MouseMode
+				{
+					Freelook = 0,
+					Cursor = 1,
+				};
+
+				Ogre::RenderWindow *mWindow;
+				Ogre::Camera *mCameraMono;
+				std::unique_ptr<Ogre::Viewport> mViewportMono;
+
+				OIS::InputManager* mInputManager;
+				OIS::Keyboard* mKeyboard;
+				OIS::Mouse* mMouse;
+
+				std::shared_ptr<Cursor> mXrCursor;
+				std::shared_ptr<Gestures::AbsolutePointing> mXrGesturePointing;
+				std::shared_ptr<Gestures::AbsoluteTouch> mXrGestureTouch;
+				std::shared_ptr<Gestures::AbsoluteGrab> mXrGestureGrab;
+				MouseMode mXrMouseMode;
+				boost::qvm::vec<int, 2> mXrMouseXYi;
+				double mXrMouseZ;
+
+				void SetMouseMode(MouseMode mouseMode);
+
+				virtual bool frameStarted(const Ogre::FrameEvent& evt) override;
+				virtual bool frameRenderingQueued(const Ogre::FrameEvent& evt) override;
+
+				//virtual void windowMoved(Ogre::RenderWindow* rw) override;
+				virtual void windowResized(Ogre::RenderWindow* rw) override;
+				//virtual bool windowClosing(Ogre::RenderWindow* rw) override;
+				virtual void windowClosed(Ogre::RenderWindow* rw) override;
+				//virtual void windowFocusChange(Ogre::RenderWindow* rw) override;
+
+				virtual bool keyPressed(const OIS::KeyEvent &arg) override;
+				virtual bool keyReleased(const OIS::KeyEvent &arg) override;
+
+				virtual bool mouseMoved(const OIS::MouseEvent &arg) override;
+				virtual bool mousePressed(const OIS::MouseEvent &arg, OIS::MouseButtonID id) override;
+				virtual bool mouseReleased(const OIS::MouseEvent &arg, OIS::MouseButtonID id) override;
+		};
+	}
+}
+}
+
+#endif

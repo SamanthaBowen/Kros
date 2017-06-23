@@ -54,7 +54,7 @@ void Cube::SetHighlighted(bool highlighted)
 	}
 }
 
-void Cube::UpdateSceneNode()
+void Cube::HandleSceneChanged()
 {
 	mOgreEntity = nullptr;
 

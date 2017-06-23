@@ -13,7 +13,7 @@ namespace Unicorn
 			public:
 				Cursor();
 			protected:
-				virtual void UpdateSceneNode() override;
+				virtual void HandleSceneChanged() override;
 		};
 	}
 }

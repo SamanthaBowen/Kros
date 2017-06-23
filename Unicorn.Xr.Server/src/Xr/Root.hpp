@@ -16,7 +16,7 @@ namespace Xr
 		// TODO: Throw exception on SetParent.
 
 		public:
-			Root(Ogre::SceneNode *sceneNode);
+			Root(XrSession *session, Ogre::SceneNode *sceneNode);
 
 			// Let child system be public for Root.
 			using Entity::GetChildren;
@@ -29,10 +29,13 @@ namespace Xr
 
 			using Entity::InjectGesture;
 
+			virtual XrSession *GetSession() const override;
+
 			detail::Theme &GetTheme();
 		protected:
-			virtual void UpdateSceneNode() override;
+			virtual void HandleSceneChanged() override;
 		private:
+			XrSession *mSession;
 			detail::Theme mTheme;
 	};
 }

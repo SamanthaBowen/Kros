@@ -29,20 +29,20 @@ namespace Features
 		public:
 			Feature() = default;
 
-			Feature(const std::string &name) :
+			Feature(const Utils::Text::utf8 &name) :
 				Widget(name),
 				mWrapperSource(std::make_shared<Sources::StorageSource<T>>())
 			{
 			}
 
 			template <typename U>
-			Feature(const std::string &name, const std::shared_ptr<Source<U>> &source) :
+			Feature(const Utils::Text::utf8 &name, const std::shared_ptr<Source<U>> &source) :
 				Widget(name),
 				mWrapperSource(source)
 			{
 			}
 
-			Feature(const std::string &name, const T &value) :
+			Feature(const Utils::Text::utf8 &name, const T &value) :
 				Widget(name),
 				mWrapperSource(std::make_shared<Sources::StorageSource<T>>(value))
 			{

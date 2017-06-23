@@ -28,7 +28,7 @@ namespace Parts
 			bool GetHighlighted() const;
 			void SetHighlighted(bool highlighted);
 		protected:
-			virtual void UpdateSceneNode() override;
+			virtual void HandleSceneChanged() override;
 		private:
 			boost::qvm::vec<double, 3> mSize;
 			bool mHighlighted;

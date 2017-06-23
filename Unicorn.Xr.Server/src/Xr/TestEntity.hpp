@@ -13,7 +13,7 @@ namespace Xr
 		public:
 			TestEntity(int extra = 15);
 		protected:
-			virtual void UpdateSceneNode() override;
+			virtual void HandleSceneChanged() override;
 	};
 }
 }

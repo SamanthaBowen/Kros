@@ -34,17 +34,17 @@ namespace Xr
 					};
 
 					Label();
-					Label(const std::string &name);
-					Label(const std::string &name, const std::shared_ptr<Source<Utils::Text::utf8>> &source);
+					Label(const Utils::Text::utf8 &name);
+					Label(const Utils::Text::utf8 &name, const std::shared_ptr<Source<Utils::Text::utf8>> &source);
 
 					template <typename U>
-					Label(const std::string &name, const std::shared_ptr<Source<U>> &source) :
+					Label(const Utils::Text::utf8 &name, const std::shared_ptr<Source<U>> &source) :
 						Label(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(source))
 					{
 					}
 
-					Label(const std::string &name, const Utils::Text::utf8 &value);
-					Label(const std::string &name, const Utils::Text::utf32 &value);
+					Label(const Utils::Text::utf8 &name, const Utils::Text::utf8 &value);
+					Label(const Utils::Text::utf8 &name, const Utils::Text::utf32 &value);
 
 					virtual ~Label() = default;
 
@@ -70,7 +70,7 @@ namespace Xr
 					Sources::WrapperSource<ContentDirection> mDirectionSource;
 					Sources::WrapperSource<OverflowMode> mOverflowModeSource;
 
-					virtual void UpdateSceneNode() override;
+					virtual void HandleSceneChanged() override;
 					void HandleValueChanged(boost::optional<const Utils::Text::utf8 &> value);
 					void HandleSizeChanged(const boost::qvm::vec<double, 3> &size);
 					void HandleThemeChanged(detail::Theme *theme);

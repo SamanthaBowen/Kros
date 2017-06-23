@@ -11,6 +11,8 @@
 using namespace std;
 using namespace boost::qvm;
 
+using namespace Unicorn::Utils::Text;
+
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
@@ -21,7 +23,7 @@ Entity::Entity() :
 {
 }
 
-Entity::Entity(const string &name) :
+Entity::Entity(const utf8 &name) :
 	mParent(),
 	mName(name),
 	mVisible(true),
@@ -39,6 +41,14 @@ Entity::Entity(const string &name) :
 
 Entity::~Entity()
 {
+}
+
+XrSession *Entity::GetSession() const
+{
+	if (auto parent = GetParent())
+		return parent->GetSession();
+	else
+		return nullptr;
 }
 
 shared_ptr<Entity> Entity::GetParent() const
@@ -132,16 +142,16 @@ bool Entity::RemoveChild(shared_ptr<Entity> child)
 		return false;
 }
 
-const string &Entity::GetName() const
+utf8 Entity::GetName() const
 {
 	return mName;
 }
 
-void Entity::SetName(const string &name)
+void Entity::SetName(const utf8 &name)
 {
 	if (mName != name)
 	{
-		string oldName = mName;
+		utf8 oldName = mName;
 		mName = name;
 
 		mNameChanged(oldName, mName);
@@ -200,6 +210,22 @@ vec<double, 3> Entity::GetAbsolutePosition() const
 	}
 	else
 		return mPose.Position;
+}
+
+quat<double> Entity::GetAbsoluteOrientation() const
+{
+	if (auto parent = mParent.lock())
+		return parent->GetAbsoluteOrientation() * mPose.Orientation;
+	else
+		return mPose.Orientation;
+}
+
+void Entity::SetAbsoluteOrientation(const quat<double> &orientation)
+{
+	if (auto parent = mParent.lock())
+		SetOrientation(inverse(parent->GetAbsoluteOrientation()) * orientation);
+	else
+		SetOrientation(orientation);
 }
 
 mat<double, 4, 4> Entity::GetSelfToWorldTransformationMatrix() const
@@ -306,7 +332,7 @@ Ogre::SceneNode *Entity::GetSceneNode()
 	return mSceneNode;
 }
 
-void Entity::UpdateSceneNode()
+void Entity::HandleSceneChanged()
 {
 }
 
@@ -366,7 +392,7 @@ void Entity::UpdateSceneNodes()
 					Ogre::Quaternion(S(mPose.Orientation), X(mPose.Orientation), Y(mPose.Orientation), Z(mPose.Orientation))
 				);
 
-			UpdateSceneNode();
+			HandleSceneChanged();
 			UpdateVisibile();
 		}
 

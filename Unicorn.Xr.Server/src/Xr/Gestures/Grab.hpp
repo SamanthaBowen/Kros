@@ -52,6 +52,7 @@ namespace Gestures
 			void SetSphere(const Geometry::Sphere &sphere);
 			void SetOrientation(const boost::qvm::quat<double> &orientation);
 			void SetPose(const Pose &pose);
+			void SetRadius(double radius);
 
 			using Gesture::Unmake;
 	};

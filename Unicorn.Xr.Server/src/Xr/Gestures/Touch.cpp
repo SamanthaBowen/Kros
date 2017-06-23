@@ -6,8 +6,12 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
-Touch::Touch(Sphere &&sphere) :
-	mSphere(move(sphere))
+Touch::Touch()
+{
+}
+
+Touch::Touch(const Sphere &sphere) :
+	mSphere(sphere)
 {
 }
 
@@ -57,8 +61,12 @@ void Touch::UntargetAll(shared_ptr<Entity> entity)
 		UntargetAll(child);
 }
 
-AbsoluteTouch::AbsoluteTouch(Sphere &&sphere) :
-	Touch(move(sphere))
+AbsoluteTouch::AbsoluteTouch()
+{
+}
+
+AbsoluteTouch::AbsoluteTouch(const Sphere &sphere) :
+	Touch(sphere)
 {
 }
 

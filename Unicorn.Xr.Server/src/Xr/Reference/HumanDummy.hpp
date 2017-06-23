@@ -15,7 +15,7 @@ namespace Reference
 		public:
 			HumanDummy();
 		protected:
-			virtual void UpdateSceneNode() override;
+			virtual void HandleSceneChanged() override;
 	};
 }
 }

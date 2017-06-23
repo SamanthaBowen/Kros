@@ -25,7 +25,12 @@ namespace Unicorn
 				boost::qvm::vec<double, 3> Center;
 				double Radius;
 
-				Sphere(const boost::qvm::vec<double, 3> &center, double radius) :
+				inline Sphere() :
+					Radius(0.0)
+				{
+				}
+
+				inline Sphere(const boost::qvm::vec<double, 3> &center, double radius) :
 					Center(center),
 					Radius(radius)
 				{

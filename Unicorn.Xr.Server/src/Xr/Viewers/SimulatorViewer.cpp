@@ -1,0 +1,270 @@
+#include <boost/algorithm/clamp.hpp>
+
+#include <OgreCamera.h>
+#include <OgreRenderWindow.h>
+#include <OgreRoot.h>
+#include <OgreViewport.h>
+
+#include "../Gestures/Pointing.hpp"
+#include "../Gestures/Touch.hpp"
+#include "../Gestures/Grab.hpp"
+
+#include "../Reference/HumanScale.hpp"
+
+#include "../Cursor.hpp"
+#include "../XrSession.hpp"
+
+#include "SimulatorViewer.hpp"
+
+using namespace std;
+
+using namespace boost::algorithm;
+using namespace boost::qvm;
+
+using namespace OIS;
+
+using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Viewers;
+
+constexpr double cTouchRadius = 0.0;
+
+SimulatorViewer::SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* inputManager) :
+	Viewer("Simulator Viewer"),
+	mWindow(window),
+	mCameraMono(nullptr),
+	mInputManager(inputManager),
+	mXrCursor(AddChild(yield_shared(new Cursor()))),
+	mXrGesturePointing(make_shared<Gestures::AbsolutePointing>(Geometry::Ray({{0, 0, 0}}, {{1, 0, 0}}))),
+	mXrGestureTouch(make_shared<Gestures::AbsoluteTouch>(Geometry::Sphere({{0, 0, 0}}, cTouchRadius))),
+	mXrMouseMode(MouseMode::Cursor),
+	mXrMouseZ(Reference::Human::ThumbTipReach::cFemale5p)
+{
+	mKeyboard = static_cast<OIS::Keyboard*>(mInputManager->createInputObject(OIS::OISKeyboard, true));
+	mKeyboard->setGrab(false);
+	mKeyboard->capture();
+	mKeyboard->setEventCallback(this);
+
+	mMouse = static_cast<OIS::Mouse*>(mInputManager->createInputObject(OIS::OISMouse, true));
+	mMouse->setGrab(false);
+	mMouse->setHide(false);
+	mMouse->capture();
+	mMouse->setEventCallback(this);
+
+	windowResized(mWindow);
+	Ogre::WindowEventUtilities::addWindowEventListener(mWindow, this);
+
+	Ogre::Root::getSingleton().addFrameListener(this);
+
+	mXrGesturePointing = make_shared<Gestures::AbsolutePointing>();
+	mXrGestureTouch = make_shared<Gestures::AbsoluteTouch>();
+}
+
+SimulatorViewer::~SimulatorViewer()
+{
+	Ogre::WindowEventUtilities::removeWindowEventListener(mWindow, this);
+	windowClosed(mWindow);
+}
+
+void SimulatorViewer::HandleSceneChanged()
+{
+	auto sceneNode = GetSceneNode();
+
+	mCameraMono = sceneNode->getCreator()->createCamera("Camera");
+	mCameraMono->setNearClipDistance(0.001);
+
+	auto cameraNode = sceneNode->createChildSceneNode();
+	cameraNode->lookAt(Ogre::Vector3(0, 0, -256), Ogre::Node::TransformSpace::TS_PARENT);
+	cameraNode->attachObject(mCameraMono);
+
+	mWindow->removeAllViewports();
+	mViewportMono = unique_ptr<Ogre::Viewport>(mWindow->addViewport(mCameraMono));
+	mViewportMono->setBackgroundColour(Ogre::ColourValue(0, 0, 0));
+
+	mCameraMono->setAspectRatio
+	(
+		Ogre::Real(mViewportMono->getActualWidth()) / Ogre::Real(mViewportMono->getActualHeight())
+	);
+}
+
+void SimulatorViewer::SetMouseMode(MouseMode mouseMode)
+{
+	mXrMouseMode = mouseMode;
+
+	switch (mouseMode)
+	{
+		case MouseMode::Freelook:
+			mMouse->setGrab(true);
+			mMouse->setHide(true);
+			break;
+		case MouseMode::Cursor:
+			mMouse->setMousePosition(X(mXrMouseXYi), Y(mXrMouseXYi));
+			mMouse->setGrab(false);
+			mMouse->setHide(false);
+			break;
+	}
+}
+
+bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
+{
+	if (!mCameraMono)
+		return true;
+
+	mMouse->capture();
+
+	Ogre::Ray oRay;
+	auto &&mouseState = mMouse->getMouseState();
+
+	if (mXrMouseMode == MouseMode::Cursor)
+	{
+		X(mXrMouseXYi) = mouseState.X.abs;
+		Y(mXrMouseXYi) = mouseState.Y.abs;
+	}
+
+	oRay = mCameraMono->getCameraToViewportRay(double(X(mXrMouseXYi))  / mouseState.width, double(Y(mXrMouseXYi))  / mouseState.height);
+
+	Unicorn::Xr::Geometry::Ray ray;
+
+	ray.Start = {{oRay.getOrigin().x, oRay.getOrigin().y, oRay.getOrigin().z}};
+	ray.Direction = {{oRay.getDirection().x, oRay.getDirection().y, oRay.getDirection().z}};
+
+	auto cursorPosition = ray.Start + normalized(ray.Direction) * mXrMouseZ;
+	cursorPosition *= -mXrMouseZ/Z(cursorPosition);
+
+	mXrCursor->SetPose(cursorPosition);
+
+	auto cursorAbsPose = mXrCursor->GetAbsolutePose();
+
+	ray.Start = cursorAbsPose.Position;
+	mXrGesturePointing->SetRay(ray);
+	mXrGestureTouch->SetSphere(Sphere(cursorAbsPose.Position, cTouchRadius));
+
+	if (mXrGestureGrab)
+	{
+		mXrGestureGrab->SetPose(mXrCursor->GetAbsolutePose());
+		mXrGestureGrab->SetRadius(0);
+	}
+
+	// TODO: Hack, use events instead.
+	if (auto root = GetRoot())
+	{
+		root->InjectGesture(mXrGesturePointing);
+		root->InjectGesture(mXrGestureTouch);
+
+		if (mXrGestureGrab)
+			root->InjectGesture(mXrGestureGrab);
+	}
+
+	return true;
+}
+
+bool SimulatorViewer::frameRenderingQueued(const Ogre::FrameEvent& evt)
+{
+	if (mWindow->isClosed())
+		return false;
+
+	mKeyboard->capture();
+
+	// TODO: Movement
+	// mCameraMan->frameRenderingQueued(evt);
+
+	return true;
+}
+
+void SimulatorViewer::windowResized(Ogre::RenderWindow* rw)
+{
+	unsigned int width, height, depth;
+	int left, top;
+	rw->getMetrics(width, height, depth, left, top);
+
+	const OIS::MouseState &ms = mMouse->getMouseState();
+	ms.width = width;
+	ms.height = height;
+}
+
+void SimulatorViewer::windowClosed(Ogre::RenderWindow* rw)
+{
+	if (rw == mWindow)
+	{
+		if (mInputManager)
+		{
+			mInputManager->destroyInputObject(mMouse);
+			mInputManager->destroyInputObject(mKeyboard);
+
+			OIS::InputManager::destroyInputSystem(mInputManager);
+			mInputManager = nullptr;
+		}
+	}
+}
+
+bool SimulatorViewer::keyPressed(const KeyEvent &arg)
+{
+	if (arg.key == KC_ESCAPE)
+	{
+		if (auto session = GetSession())
+			session->Stop();
+	}
+
+	// TODO: Movement
+	//if (mXrMouseMode == MouseMode::Freelook)
+	//	mCameraMan->injectKeyDown(arg);
+
+	if (arg.key == KeyCode::KC_LSHIFT)
+		SetMouseMode(MouseMode::Freelook);
+
+	return true;
+}
+
+bool SimulatorViewer::keyReleased(const KeyEvent &arg)
+{
+	if (arg.key == KeyCode::KC_LSHIFT)
+		SetMouseMode(MouseMode::Cursor);
+
+	// TODO: Movement
+	//if (mXrMouseMode == MouseMode::Freelook || arg.key != KeyCode::KC_LSHIFT)
+	//	mCameraMan->injectKeyUp(arg);
+
+	return true;
+}
+
+bool SimulatorViewer::mouseMoved(const MouseEvent &arg)
+{
+	auto &&mouseZ = arg.state.Z.rel;
+
+	if (mouseZ != 0)
+		mXrMouseZ = clamp(mXrMouseZ + mouseZ * 0.01/120, 0.0, Reference::Human::ThumbTipReach::cMale95p);
+
+	// TODO: Movement
+	//if (mXrMouseMode == MouseMode::Freelook)
+	//	mCameraMan->injectMouseMove(arg);
+
+	return true;
+}
+
+bool SimulatorViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
+{
+	//if (mTrayManager && mTrayManager->injectMouseDown(arg, id))
+	//	return true;
+
+	if (id == OIS::MB_Left)
+		mXrGestureGrab = make_shared<AbsoluteGrab>(Sphere(mXrCursor->GetPosition(), 0), mXrCursor->GetPose().Orientation);
+
+	//mCameraMan->injectMouseDown(arg, id);
+	return true;
+}
+
+bool SimulatorViewer::mouseReleased(const MouseEvent &arg, OIS::MouseButtonID id)
+{
+	//if (mTrayManager && mTrayManager->injectMouseUp(arg, id))
+	//	return true;
+
+	if (id == OIS::MB_Left)
+	{
+		mXrGestureGrab->Unmake();
+		mXrGestureGrab = nullptr;
+	}
+
+	//mCameraMan->injectMouseUp(arg, id);
+	return true;
+}

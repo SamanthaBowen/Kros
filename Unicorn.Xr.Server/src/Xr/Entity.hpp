@@ -8,7 +8,9 @@
 #include <boost/qvm/mat.hpp>
 #include <boost/signals2/signal.hpp>
 
+#include <Utils/Text/unicode.hpp>
 #include <Utils/auto_shared.hpp>
+
 #include "OgreSceneNode.h"
 
 #include "Pose.hpp"
@@ -26,7 +28,7 @@ namespace Xr
 	}
 
 	class Root;
-	class XrSesssion;
+	class XrSession;
 
 	class Entity :
 		public Utils::auto_shared<Entity>
@@ -38,10 +40,11 @@ namespace Xr
 
 		public:
 			Entity();
-			Entity(const std::string &name);
+			Entity(const Utils::Text::utf8 &name);
 
 			virtual ~Entity();
 
+			virtual XrSession *GetSession() const;
 			std::shared_ptr<Entity> GetParent() const;
 			std::shared_ptr<Root> GetRoot();
 			void SetParent(std::weak_ptr<Entity> parent);
@@ -53,8 +56,8 @@ namespace Xr
 
 			const std::unordered_set<std::shared_ptr<Entity>> &GetChildren() const;
 
-			const std::string &GetName() const;
-			void SetName(const std::string &name);
+			Utils::Text::utf8 GetName() const;
+			void SetName(const Utils::Text::utf8 &name);
 
 			template <typename Func>
 			boost::signals2::connection AddNameChangedHandler(Func &&func) { return mNameChanged.connect(func); }
@@ -63,44 +66,30 @@ namespace Xr
 
 			const Pose &GetPose() const;
 			void SetPose(const Pose &pose);
-
-			inline void SetPose(const boost::qvm::vec<double, 3> position)
-			{
-				SetPose(Pose(position));
-			}
-
-			inline void SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation)
-			{
-				SetPose(Pose(position, orientation));
-			}
+			void SetPose(const boost::qvm::vec<double, 3> position);
+			void SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation);
 
 			template <typename Func>
 			boost::signals2::connection AddPoseChangedHandler(Func &&func) { return mPoseChanged.connect(func); }
 			template <typename Func>
 			void RemovePoseChangedHandler(Func &&func) { mPoseChanged.disconnect(func); }
 
-			inline boost::qvm::vec<double, 3> GetPosition() const
-			{
-				return GetPose().Position;
-			}
+			boost::qvm::vec<double, 3> GetPosition() const;
+			void SetPosition(double x, double y, double z);
 
-			inline void SetPosition(double x, double y, double z)
-			{
-				SetPose(Pose(x, y, z, mPose.Orientation));
-			}
-
-			inline boost::qvm::quat<double> GetOrientation() const
-			{
-				return GetPose().Orientation;
-			}
+			boost::qvm::quat<double> GetOrientation() const;
+			void SetOrientation(const boost::qvm::quat<double> &orientation);
 
 			Pose GetAbsolutePose() const;
-			boost::qvm::vec<double, 3> GetAbsolutePosition() const;
 
 			template <typename Func>
 			boost::signals2::connection AddAbsolutePoseChangedHandler(Func &&func) { return mAbsolutePoseChanged.connect(func); }
 			template <typename Func>
 			void RemoveAbsolutePoseChangedHandler(Func &&func) { mAbsolutePoseChanged.disconnect(func); }
+
+			boost::qvm::vec<double, 3> GetAbsolutePosition() const;
+			boost::qvm::quat<double> GetAbsoluteOrientation() const;
+			void SetAbsoluteOrientation(const boost::qvm::quat<double> &orientation);
 
 			boost::qvm::mat<double, 4, 4> GetSelfToWorldTransformationMatrix() const;
 
@@ -147,12 +136,13 @@ namespace Xr
 			void RemoveThemeChangedHandler(Func &&func) { mThemeChanged.disconnect(func); }
 
 			Ogre::SceneNode *GetSceneNode();
-			virtual void UpdateSceneNode();
+			Ogre::SceneManager *GetSceneManager();
+			virtual void HandleSceneChanged();
 		private:
 			boost::signals2::signal<void (std::weak_ptr<Entity>, std::weak_ptr<Entity>)> mParentChanged;
 			boost::signals2::signal<void (std::shared_ptr<Entity>)> mChildAdded;
 			boost::signals2::signal<void (std::shared_ptr<Entity>)> mChildRemoved;
-			boost::signals2::signal<void (const std::string &, const std::string &)> mNameChanged;
+			boost::signals2::signal<void (const Utils::Text::utf8 &, const Utils::Text::utf8 &)> mNameChanged;
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
 			boost::signals2::signal<void (const Pose &, const Pose &)> mAbsolutePoseChanged;
 			boost::signals2::signal<void (bool, bool)> mVisibleChanged;
@@ -162,13 +152,14 @@ namespace Xr
 			boost::signals2::scoped_connection mParentAbsolutePoseChangedConnection;
 			boost::signals2::scoped_connection mParentThemeChangedConnection;
 			std::unordered_set<std::shared_ptr<Entity>> mChildren;
-			std::string mName;
+			Utils::Text::utf8 mName;
 			Pose mPose;
 			bool mVisible;
 			bool mVisibleGlobal;
 			Geometry::Box mBoundingBoxGesture;
 
 			boost::signals2::signal<void ()> mThemeChanged;
+
 			Ogre::SceneNode *mSceneNode;
 
 			void AddChildImpl(std::shared_ptr<Entity> child);
@@ -178,9 +169,38 @@ namespace Xr
 			virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);
 			virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);
 
-			Ogre::SceneManager *GetSceneManager();
 			void UpdateSceneNodes();
 	};
+
+	inline void Entity::SetPose(const boost::qvm::vec<double, 3> position)
+	{
+		SetPose(Pose(position));
+	}
+
+	inline void Entity::SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation)
+	{
+		SetPose(Pose(position, orientation));
+	}
+
+	inline boost::qvm::vec<double, 3> Entity::GetPosition() const
+	{
+		return GetPose().Position;
+	}
+
+	inline void Entity::SetPosition(double x, double y, double z)
+	{
+		SetPose(Pose(x, y, z, mPose.Orientation));
+	}
+
+	inline boost::qvm::quat<double> Entity::GetOrientation() const
+	{
+		return GetPose().Orientation;
+	}
+
+	inline void Entity::SetOrientation(const boost::qvm::quat<double> &orientation)
+	{
+		SetPose(Pose(mPose.Position, orientation));
+	}
 }
 }
 

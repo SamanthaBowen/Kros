@@ -104,3 +104,11 @@ void AbsoluteGrab::SetPose(const Pose &pose)
 	mUpdated();
 	mPoseChanged(Pose(oldSphereCenter, oldOrientation), GetPose());
 }
+
+void AbsoluteGrab::SetRadius(double radius)
+{
+	const auto &oldSphereRadius = exchange(mSphere.Radius, radius);
+
+	mUpdated();
+	// TODO: Radius event?
+}

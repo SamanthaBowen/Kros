@@ -15,22 +15,12 @@
 #include <OISKeyboard.h>
 #include <OISMouse.h>
 
-#include "OgreBorderPanelOverlayElement.h"
-#include "OgreOverlay.h"
-#include "OgreOverlayContainer.h"
-#include "OgreOverlayManager.h"
-#include "OgreTextAreaOverlayElement.h"
-#include "OgreFont.h"
-#include "OgreFontManager.h"
-#include <SdkTrays.h>
-#include <SdkCameraMan.h>
-
 namespace Ogre
 {
 	class Root;
 	class RenderWindow;
 	class SceneManager;
-	class OverlaySystem;
+	class FontManager;
 	class Camera;
 }
 
@@ -39,12 +29,6 @@ namespace OIS
 	class InputManager;
 	class Keyboard;
 	class Mouse;
-}
-
-namespace OgreBites
-{
-	class SdkCameraMan;
-	class SdkTrayManager;
 }
 
 namespace Unicorn
@@ -61,16 +45,20 @@ namespace Unicorn
 			class AbsoluteGrab;
 		}
 
+		namespace Viewers
+		{
+			class SimulatorViewer;
+		}
+
 		class XrSession :
-			private Ogre::WindowEventListener, private Ogre::FrameListener,
-			private OIS::KeyListener, private OIS::MouseListener,
-			private OgreBites::SdkTrayListener
+			private Ogre::FrameListener
 		{
 			public:
 				XrSession();
 				~XrSession();
 
 				bool Run();
+				void Stop();
 			private:
 				enum class MouseMode
 				{
@@ -78,52 +66,25 @@ namespace Unicorn
 					Cursor = 1,
 				};
 
+				std::shared_ptr<Viewers::SimulatorViewer> mXrViewer;
 				std::shared_ptr<Root> mXrRoot;
-				std::shared_ptr<Gestures::AbsolutePointing> mXrGesturePointing;
-				std::shared_ptr<Gestures::AbsoluteTouch> mXrGestureTouch;
-				std::shared_ptr<Gestures::AbsoluteGrab> mXrGestureGrab;
-				std::shared_ptr<Cursor> mXrCursor;
-				MouseMode mXrMouseMode;
-				boost::qvm::vec<int, 2> mXrMouseXYi;
-				double mXrMouseZ;
 
 				std::unique_ptr<Ogre::Root> mOgreRoot;
 				Ogre::String mConfigResources;
 				Ogre::String mConfigPlugins;
 				Ogre::RenderWindow *mWindow;
 				Ogre::SceneManager *mSceneManager;
-				std::unique_ptr<Ogre::OverlaySystem> mOverlaySystem;
-				Ogre::Camera *mCamera;
-				std::unique_ptr<OgreBites::SdkCameraMan> mCameraMan;
-				OgreBites::InputContext mInputContext;
-				std::unique_ptr<OgreBites::SdkTrayManager> mTrayManager;
+				std::unique_ptr<Ogre::FontManager> mFontManager;
 
 				OIS::InputManager* mInputManager;
-				OIS::Mouse* mMouse;
-				OIS::Keyboard* mKeyboard;
 
 				bool mShutdown;
 
 				bool SetupOgreAndOis();
 				bool SetupXr();
 
-				void SetMouseMode(MouseMode mouseMode);
-
-				//virtual void windowMoved(Ogre::RenderWindow* rw) override;
-				virtual void windowResized(Ogre::RenderWindow* rw) override;
-				//virtual bool windowClosing(Ogre::RenderWindow* rw) override;
-				virtual void windowClosed(Ogre::RenderWindow* rw) override;
-				//virtual void windowFocusChange(Ogre::RenderWindow* rw) override;
-
 				virtual bool frameStarted(const Ogre::FrameEvent& evt) override;
 				virtual bool frameRenderingQueued(const Ogre::FrameEvent& evt) override;
-
-				virtual bool keyPressed(const OIS::KeyEvent &arg) override;
-				virtual bool keyReleased(const OIS::KeyEvent &arg) override;
-
-				virtual bool mouseMoved(const OIS::MouseEvent &arg) override;
-				virtual bool mousePressed(const OIS::MouseEvent &arg, OIS::MouseButtonID id) override;
-				virtual bool mouseReleased(const OIS::MouseEvent &arg, OIS::MouseButtonID id) override;
 		};
 	}
 }

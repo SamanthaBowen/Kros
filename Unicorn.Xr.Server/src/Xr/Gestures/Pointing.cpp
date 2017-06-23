@@ -16,8 +16,12 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
-Pointing::Pointing(Ray &&ray) :
-	mRay(move(ray))
+Pointing::Pointing()
+{
+}
+
+Pointing::Pointing(const Ray &ray) :
+	mRay(ray)
 {
 }
 
@@ -88,7 +92,11 @@ void Pointing::UntargetAll(shared_ptr<Entity> entity)
 		UntargetAll(child);
 }
 
-AbsolutePointing::AbsolutePointing(Ray &&ray) :
+AbsolutePointing::AbsolutePointing()
+{
+}
+
+AbsolutePointing::AbsolutePointing(const Ray &ray) :
 	Pointing(move(ray))
 {
 }

@@ -22,12 +22,12 @@ Label::Label() :
 {
 }
 
-Label::Label(const string &name) :
-	Label(name, U"Unicorn XR ÿΔא")
+Label::Label(const utf8 &name) :
+	Label(name, u8"Unicorn XR ÿΔא")
 {
 }
 
-Label::Label(const std::string &name, const shared_ptr<Source<utf8>> &source) :
+Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	Feature(name, source),
 	mOgreText(make_unique<MovableText>()),
 	mAlignmentSource
@@ -116,12 +116,12 @@ Label::Label(const std::string &name, const shared_ptr<Source<utf8>> &source) :
 	);
 }
 
-Label::Label(const string &name, const utf8 &value) :
+Label::Label(const utf8 &name, const utf8 &value) :
 	Label(name, static_pointer_cast<Source<utf8>>(make_shared<StorageSource<utf8>>(value)))
 {
 }
 
-Label::Label(const string &name, const utf32 &value) :
+Label::Label(const utf8 &name, const utf32 &value) :
 	Label(name, utf8(value))
 {
 }
@@ -166,7 +166,7 @@ void Label::SetOverflowMode(OverflowMode overflowMode)
 	mOverflowModeSource.SetValue(overflowMode);
 }
 
-void Label::UpdateSceneNode()
+void Label::HandleSceneChanged()
 {
 	if (auto sceneNode = GetSceneNode())
 	{

@@ -11,7 +11,7 @@ Cursor::Cursor() :
 {
 }
 
-void Cursor::UpdateSceneNode()
+void Cursor::HandleSceneChanged()
 {
 	auto &&sceneNode = GetSceneNode();
 

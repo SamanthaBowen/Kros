@@ -19,7 +19,7 @@ namespace Fencing
 	{
 		public:
 			FencePiece();
-			FencePiece(const std::string &name);
+			FencePiece(const Utils::Text::utf8 &name);
 	};
 }
 }

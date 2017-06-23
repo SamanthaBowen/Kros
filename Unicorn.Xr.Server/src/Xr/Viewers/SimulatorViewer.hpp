@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Viewers_SimulatorViewer_hpp
 
 #include <iomanip>
+#include <boost/qvm/vec.hpp>
 
 #include <OgreString.h>
 #include <OgreWindowEventUtilities.h>
@@ -66,6 +67,8 @@ namespace Xr
 				MouseMode mXrMouseMode;
 				boost::qvm::vec<int, 2> mXrMouseXYi;
 				double mXrMouseZ;
+
+				double mTopSpeed;
 
 				void SetMouseMode(MouseMode mouseMode);
 

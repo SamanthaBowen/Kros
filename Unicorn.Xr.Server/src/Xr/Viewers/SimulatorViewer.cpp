@@ -39,7 +39,8 @@ SimulatorViewer::SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* 
 	mXrGesturePointing(make_shared<Gestures::AbsolutePointing>(Geometry::Ray({{0, 0, 0}}, {{1, 0, 0}}))),
 	mXrGestureTouch(make_shared<Gestures::AbsoluteTouch>(Geometry::Sphere({{0, 0, 0}}, cTouchRadius))),
 	mXrMouseMode(MouseMode::Cursor),
-	mXrMouseZ(Reference::Human::ThumbTipReach::cFemale5p)
+	mXrMouseZ(Reference::Human::ThumbTipReach::cFemale5p),
+	mTopSpeed(1)
 {
 	mKeyboard = static_cast<OIS::Keyboard*>(mInputManager->createInputObject(OIS::OISKeyboard, true));
 	mKeyboard->setGrab(false);
@@ -111,23 +112,65 @@ bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
 	if (!mCameraMono)
 		return true;
 
+	const double &timeDelta = evt.timeSinceLastFrame;
+
+	mKeyboard->capture();
 	mMouse->capture();
 
-	Ogre::Ray oRay;
+	vec<double, 3> positionDelta = {{0, 0, 0}};
+
+	if (mKeyboard->isKeyDown(KC_S) || mKeyboard->isKeyDown(KC_LEFT))
+		X(positionDelta) -= 1;
+	if (mKeyboard->isKeyDown(KC_F) || mKeyboard->isKeyDown(KC_RIGHT))
+		X(positionDelta) += 1;
+	if (mKeyboard->isKeyDown(KC_E) || mKeyboard->isKeyDown(KC_UP))
+		Z(positionDelta) -= 1;
+	if (mKeyboard->isKeyDown(KC_D) || mKeyboard->isKeyDown(KC_DOWN))
+		Z(positionDelta) += 1;
+	if (mKeyboard->isKeyDown(KC_X))
+		Y(positionDelta) -= 1;
+	if (mKeyboard->isKeyDown(KC_R))
+		Y(positionDelta) += 1;
+
+	if (mag_sqr(positionDelta) != 0)
+		normalize(positionDelta);
+
+	auto oldPose = GetPose();
+
+	positionDelta = (oldPose.Orientation * (timeDelta * mTopSpeed * positionDelta));
+	SetPosition(oldPose.Position + positionDelta);
+
 	auto &&mouseState = mMouse->getMouseState();
+	quat<double> orientationDelta = identity_quat<double>();
 
 	if (mXrMouseMode == MouseMode::Cursor)
 	{
 		X(mXrMouseXYi) = mouseState.X.abs;
 		Y(mXrMouseXYi) = mouseState.Y.abs;
 	}
+	else if (mXrMouseMode == MouseMode::Freelook)
+	{
+		auto dx = double(mouseState.X.rel) / mouseState.width;
+		auto dy = double(mouseState.Y.rel) / mouseState.height;
+		auto fovY = mCameraMono->getFOVy();
 
-	oRay = mCameraMono->getCameraToViewportRay(double(X(mXrMouseXYi))  / mouseState.width, double(Y(mXrMouseXYi))  / mouseState.height);
+		double dYaw = -(fovY * mCameraMono->getAspectRatio() * dx).valueRadians();
+		double dPitch = -(fovY * dy).valueRadians();
+
+		SetOrientation(roty_quat(dYaw) * oldPose.Orientation * rotx_quat(dPitch));
+		orientationDelta = inverse(oldPose.Orientation) * roty_quat(dYaw) * oldPose.Orientation * rotx_quat(dPitch);
+	}
+
+	Ogre::Ray oRay = mCameraMono->getCameraToViewportRay(double(X(mXrMouseXYi))  / mouseState.width, double(Y(mXrMouseXYi))  / mouseState.height);
 
 	Unicorn::Xr::Geometry::Ray ray;
 
-	ray.Start = {{oRay.getOrigin().x, oRay.getOrigin().y, oRay.getOrigin().z}};
-	ray.Direction = {{oRay.getDirection().x, oRay.getDirection().y, oRay.getDirection().z}};
+	// HACK: Apply deltas to avoid cursor lagging behind.
+
+	ray.Start = vec<double, 3>{{oRay.getOrigin().x, oRay.getOrigin().y, oRay.getOrigin().z}} + positionDelta;
+	ray.Direction = vec<double, 3>{{oRay.getDirection().x, oRay.getDirection().y, oRay.getDirection().z}};
+
+	ray = orientationDelta*(this->GetWorldToSelfTransformationMatrix() * ray);
 
 	auto cursorPosition = ray.Start + normalized(ray.Direction) * mXrMouseZ;
 	cursorPosition *= -mXrMouseZ/Z(cursorPosition);
@@ -164,11 +207,6 @@ bool SimulatorViewer::frameRenderingQueued(const Ogre::FrameEvent& evt)
 	if (mWindow->isClosed())
 		return false;
 
-	mKeyboard->capture();
-
-	// TODO: Movement
-	// mCameraMan->frameRenderingQueued(evt);
-
 	return true;
 }
 
@@ -200,18 +238,18 @@ void SimulatorViewer::windowClosed(Ogre::RenderWindow* rw)
 
 bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 {
-	if (arg.key == KC_ESCAPE)
+	switch (arg.key)
 	{
-		if (auto session = GetSession())
-			session->Stop();
+		case KC_ESCAPE:
+			if (auto session = GetSession())
+				session->Stop();
+			break;
+		case KeyCode::KC_LSHIFT:
+			SetMouseMode(MouseMode::Freelook);
+			break;
+		default:
+			break;
 	}
-
-	// TODO: Movement
-	//if (mXrMouseMode == MouseMode::Freelook)
-	//	mCameraMan->injectKeyDown(arg);
-
-	if (arg.key == KeyCode::KC_LSHIFT)
-		SetMouseMode(MouseMode::Freelook);
 
 	return true;
 }
@@ -220,10 +258,6 @@ bool SimulatorViewer::keyReleased(const KeyEvent &arg)
 {
 	if (arg.key == KeyCode::KC_LSHIFT)
 		SetMouseMode(MouseMode::Cursor);
-
-	// TODO: Movement
-	//if (mXrMouseMode == MouseMode::Freelook || arg.key != KeyCode::KC_LSHIFT)
-	//	mCameraMan->injectKeyUp(arg);
 
 	return true;
 }

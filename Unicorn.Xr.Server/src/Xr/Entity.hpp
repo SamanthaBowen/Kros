@@ -75,6 +75,7 @@ namespace Xr
 			void RemovePoseChangedHandler(Func &&func) { mPoseChanged.disconnect(func); }
 
 			boost::qvm::vec<double, 3> GetPosition() const;
+			void SetPosition(const boost::qvm::vec<double, 3> &position);
 			void SetPosition(double x, double y, double z);
 
 			boost::qvm::quat<double> GetOrientation() const;
@@ -92,6 +93,7 @@ namespace Xr
 			void SetAbsoluteOrientation(const boost::qvm::quat<double> &orientation);
 
 			boost::qvm::mat<double, 4, 4> GetSelfToWorldTransformationMatrix() const;
+			boost::qvm::mat<double, 4, 4> GetWorldToSelfTransformationMatrix() const;
 
 			bool GetVisible() const;
 			void SetVisible(bool visible);
@@ -187,9 +189,14 @@ namespace Xr
 		return GetPose().Position;
 	}
 
+	inline void Entity::SetPosition(const boost::qvm::vec<double, 3> &position)
+	{
+		SetPose(Pose(position, mPose.Orientation));
+	}
+
 	inline void Entity::SetPosition(double x, double y, double z)
 	{
-		SetPose(Pose(x, y, z, mPose.Orientation));
+		SetPosition({{x, y, z}});
 	}
 
 	inline boost::qvm::quat<double> Entity::GetOrientation() const

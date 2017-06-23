@@ -26,7 +26,7 @@ namespace Xr
 			{
 			}
 
-			Pose(const boost::qvm::vec<double, 3> &position, const boost::qvm::quat<double> &orientation) :
+			explicit Pose(const boost::qvm::vec<double, 3> &position, const boost::qvm::quat<double> &orientation) :
 				Position(position),
 				Orientation(orientation)
 			{
@@ -37,12 +37,12 @@ namespace Xr
 			{
 			}
 
-			Pose(double x, double y, double z) :
+			explicit Pose(double x, double y, double z) :
 				Pose({{x, y, z}}, boost::qvm::identity_quat<double>())
 			{
 			}
 
-			Pose(double x, double y, double z, const boost::qvm::quat<double> &orientation) :
+			explicit Pose(double x, double y, double z, const boost::qvm::quat<double> &orientation) :
 				Pose({{x, y, z}}, orientation)
 			{
 			}
@@ -52,15 +52,6 @@ namespace Xr
 
 			boost::qvm::mat<double, 4, 4> GetSelfToParentTransformationMatrix() const
 			{
-				//Eigen::Matrix4d m;
-
-				//m.col(0) = Eigen::Vector4d(Orientation * Eigen::Vector3d::UnitX(), 0);
-				//m.col(1) = Eigen::Vector4d(Orientation * Eigen::Vector3d::UnitY(), 0);
-				//m.col(2) = Eigen::Vector4d(Orientation * Eigen::Vector3d::UnitZ(), 0);
-				//m.col(3) = Eigen::Vector4d(Position, 1);
-
-				//return m;
-
 				boost::qvm::mat<double, 4, 4> m;
 
 				XYZ(boost::qvm::col<0>(m)) = Orientation * boost::qvm::vec<double, 3>({{1, 0, 0}});

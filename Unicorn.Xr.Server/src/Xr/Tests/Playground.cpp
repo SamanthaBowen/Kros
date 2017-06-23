@@ -62,11 +62,12 @@ Playground::Playground() :
 		(
 			new Label
 			(
-				"Demo Explain Label",
-				"Move yourself around the world by holding down Shift and using WASD.\n"
-				"The colored cube attached to your cursor is a 3D cursor that can simulate VR gestures.\n"
-				"Use the scroll wheel to move the 3D cursor towards/away from you.\n"
-				"Hold the mouse's left button to grab and drag the big or small boxes around."
+				u8"Demo Explain Label",
+				u8"Rotate yourself by holding down Left Shift and moving your mouse.\n"
+				u8"Move yourself around the world using ESDF or the arrow keys (↑←↓→).\n"
+				u8"The colored cube attached to your cursor is a 3D cursor that can simulate VR gestures.\n"
+				u8"Use the scroll wheel to move the 3D cursor towards/away from you.\n"
+				u8"Hold the mouse's left button to grab and drag the big or small boxes around."
 			)
 		);
 	label->SetSize({{1, 0.5, 0.05}});
@@ -120,33 +121,18 @@ Playground::Playground() :
 	);
 	superspace->AddWidget(poseLabel);
 
-	auto space0 = yield_shared(new Space());
-	space0->SetSize({{0.5, 0.5, 0.5}});
-	space0->SetAllowUserArrangement(true);
-	superspace->AddWidget(space0);
+	auto testSpace = yield_shared(new Space());
+	testSpace->SetSize({{0.75, 0.75, 0.75}});
+	testSpace->SetAllowUserArrangement(true);
+	superspace->AddWidget(testSpace);
 
-	space0->AddWidget(yield_shared(new TestWidget()));
-	space0->AddWidget(yield_shared(new TestWidget()));
-	space0->AddWidget(yield_shared(new TestWidget()));
-	space0->AddWidget(yield_shared(new TestWidget()));
+	testSpace->AddWidget(yield_shared(new TestWidget()));
+	testSpace->AddWidget(yield_shared(new TestWidget()));
+	testSpace->AddWidget(yield_shared(new TestWidget()));
+	testSpace->AddWidget(yield_shared(new TestWidget()));
 
-	space0->AddWidget(yield_shared(new TestWidget()));
-	space0->AddWidget(yield_shared(new TestWidget()));
-	space0->AddWidget(yield_shared(new TestWidget()));
-	space0->AddWidget(yield_shared(new TestWidget()));
-
-	auto space1 = yield_shared(new Space());
-	space1->SetSize({{0.5, 0.5, 0.5}});
-	space1->SetAllowUserArrangement(true);
-	superspace->AddWidget(space1);
-
-	space1->AddWidget(yield_shared(new TestWidget()));
-	space1->AddWidget(yield_shared(new TestWidget()));
-	space1->AddWidget(yield_shared(new TestWidget()));
-	space1->AddWidget(yield_shared(new TestWidget()));
-
-	space1->AddWidget(yield_shared(new TestWidget()));
-	space1->AddWidget(yield_shared(new TestWidget()));
-	space1->AddWidget(yield_shared(new TestWidget()));
-	space1->AddWidget(yield_shared(new TestWidget()));
+	testSpace->AddWidget(yield_shared(new TestWidget()));
+	testSpace->AddWidget(yield_shared(new TestWidget()));
+	testSpace->AddWidget(yield_shared(new TestWidget()));
+	testSpace->AddWidget(yield_shared(new TestWidget()));
 }

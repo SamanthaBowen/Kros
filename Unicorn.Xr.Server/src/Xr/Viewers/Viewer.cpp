@@ -23,7 +23,6 @@ Viewer::Viewer(const utf8 &name) :
 void Viewer::LookAt(vec<double, 3> absoluteTarget)
 {
 	vec<double, 3> relativeTarget = absoluteTarget - GetAbsolutePosition();
-	double angleYZ;
 
 	const auto &quatZX = roty_quat(atan2(-Z(relativeTarget), -X(relativeTarget)));
 	relativeTarget = quatZX * relativeTarget;

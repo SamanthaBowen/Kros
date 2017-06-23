@@ -50,6 +50,11 @@ namespace Geometry
 
 		return Ray(boost::qvm::XYZ(left * start), boost::qvm::XYZ(left * direction));
 	}
+
+	inline Ray operator*(const boost::qvm::quat<double> &left, const Ray &right)
+	{
+		return Ray(left * right.Start, left * right.Direction);
+	}
 }
 }
 }

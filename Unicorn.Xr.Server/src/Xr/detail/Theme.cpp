@@ -43,6 +43,7 @@ FontPtr GenerateFont()
 	font->setSource("Unifont.ttf");
 	font->setTrueTypeSize(96);
 	font->addCodePointRange(make_pair(0x0000, 0x28FF));
+	//font->addCodePointRange(make_pair(0x1F5B0, 0x1F5B1));
 
 	return font;
 }

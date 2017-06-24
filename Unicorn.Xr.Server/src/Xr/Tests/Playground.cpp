@@ -55,11 +55,16 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 			new Label
 			(
 				u8"Demo Explain Label",
-				u8"Rotate yourself by holding down Left Shift and moving your mouse.\n"
-				u8"Move yourself around the world using ESDF or the arrow keys (↑←↓→).\n"
-				u8"The colored cube attached to your cursor is a 3D cursor that can simulate VR gestures.\n"
-				u8"Use the scroll wheel to move the 3D cursor towards/away from you.\n"
-				u8"Hold the mouse's left button to grab and drag the big or small boxes around."
+				u8"The colored cube attached to your normal cursor is a 3D cursor that" u8"\n"
+				u8"can simulate VR gestures." u8"\n"
+				u8"\n"
+				u8"       Hold Left Shift + Mouse Move: Rotate Self" u8"\n"
+				u8"                          ESDF/↑←↓→: Move Self" u8"\n"
+				u8"Hold Left Mouse Button + Mouse Move: Grab and Drag Highlighted Box" u8"\n"
+				u8"                 Mouse Scroll Wheel: Move 3D Cursor    " u8"\n"
+				u8"                                     Forwards/Backwards" u8"\n"
+				u8"                                  P: Place Human Dummy at" u8"\n"
+				u8"                                     Current Location"
 			)
 		);
 	superspace->AddWidget(label);

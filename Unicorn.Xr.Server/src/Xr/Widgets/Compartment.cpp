@@ -316,7 +316,7 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 			}
 		}
 
-		/*if (mAllowUserMovement)
+		if (mAllowUserMovement)
 		{
 			quat<double> orientationDelta;
 			const auto &v0 = oldPose.Position - other.Position;
@@ -378,6 +378,6 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 
 				mInner->SetSize(size);
 			}
-		}*/
+		}
 	}
 }

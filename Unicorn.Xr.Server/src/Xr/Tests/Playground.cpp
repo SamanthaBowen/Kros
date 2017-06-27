@@ -61,6 +61,8 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 				u8"       Hold Left Shift + Mouse Move: Rotate Self" u8"\n"
 				u8"                          ESDF/↑←↓→: Move Self" u8"\n"
 				u8"Hold Left Mouse Button + Mouse Move: Grab and Drag Highlighted Box" u8"\n"
+				u8"                 Right Mouse Button: Place/Remove Second" u8"\n"
+				u8"                                     Stationary Grab" u8"\n"
 				u8"                 Mouse Scroll Wheel: Move 3D Cursor    " u8"\n"
 				u8"                                     Forwards/Backwards" u8"\n"
 				u8"                                  P: Place Human Dummy at" u8"\n"
@@ -69,7 +71,7 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 		);
 	superspace->AddWidget(label);
 	label->SetPose(0.0, 0.0, -1.0);
-	label->SetSize({{1, 0.5, 0.05}});
+	label->SetSize({{1.25, 0.5, 0.05}});
 	label->SetAlignment
 	(
 		ContentAlignment
@@ -105,7 +107,7 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 		)
 	);
 	superspace->AddWidget(poseLabel);
-	poseLabel->SetPose({{-0.96, 0, -0.58}}, roty_quat(acos(0.0)/2));
+	poseLabel->SetPose({{-1.1, 0, -0.57}}, roty_quat(acos(0.0)/2));
 	poseLabel->SetSize({{1, 0.25, 0.05}});
 	poseLabel->SetAlignment
 	(

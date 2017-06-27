@@ -104,13 +104,13 @@ namespace Xr
 	{
 		return
 			std::string("[(") +
-			std::to_string(boost::qvm::X(pose.Position)) + ", " +
-			std::to_string(boost::qvm::Y(pose.Position)) + ", " +
-			std::to_string(boost::qvm::Z(pose.Position)) + "), (" +
-			std::to_string(boost::qvm::S(pose.Orientation)) + ", " +
-			std::to_string(boost::qvm::X(pose.Orientation)) + ", " +
-			std::to_string(boost::qvm::Y(pose.Orientation)) + ", " +
-			std::to_string(boost::qvm::Z(pose.Orientation)) + ")]";
+			"x=" + std::to_string(boost::qvm::X(pose.Position)) + ", " +
+			"y=" + std::to_string(boost::qvm::Y(pose.Position)) + ", " +
+			"z=" + std::to_string(boost::qvm::Z(pose.Position)) + "), (" +
+			"qs=" + std::to_string(boost::qvm::S(pose.Orientation)) + ", " +
+			"qx=" + std::to_string(boost::qvm::X(pose.Orientation)) + ", " +
+			"qy=" + std::to_string(boost::qvm::Y(pose.Orientation)) + ", " +
+			"qz=" + std::to_string(boost::qvm::Z(pose.Orientation)) + ")]";
 	}
 }
 }

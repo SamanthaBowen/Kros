@@ -41,8 +41,7 @@ namespace Geometry
 
 		inline bool Contains(const boost::qvm::vec<double, 3> &point) const
 		{
-			boost::qvm::vec<double, 4> pointAdapted = {{boost::qvm::X(point), boost::qvm::Y(point), boost::qvm::Z(point), 1}};
-			pointAdapted = Pose.GetParentToSelfTransformationMatrix() * pointAdapted;
+			boost::qvm::vec<double, 4> pointAdapted = Pose.GetParentToSelfTransformationMatrix() * boost::qvm::XYZ1(point);
 
 			return
 				std::abs(boost::qvm::X(pointAdapted)) <= boost::qvm::X(Size)/2 &&

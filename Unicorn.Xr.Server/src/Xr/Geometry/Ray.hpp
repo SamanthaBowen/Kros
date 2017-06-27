@@ -39,16 +39,12 @@ namespace Geometry
 
 	inline Ray operator*(const boost::qvm::mat<double, 4, 4> &left, const Ray &right)
 	{
-		boost::qvm::vec<double, 4> start;
-		boost::qvm::vec<double, 4> direction;
-
-		boost::qvm::XYZ(start) = right.Start;
-		boost::qvm::W(start) = 1;
-
-		boost::qvm::XYZ(direction) = right.Direction;
-		boost::qvm::W(direction) = 0;
-
-		return Ray(boost::qvm::XYZ(left * start), boost::qvm::XYZ(left * direction));
+		return
+			Ray
+			(
+				boost::qvm::XYZ(left * boost::qvm::XYZ1(right.Start)),
+				boost::qvm::XYZ(left * boost::qvm::XYZ0(right.Direction))
+			);
 	}
 
 	inline Ray operator*(const boost::qvm::quat<double> &left, const Ray &right)

@@ -2,6 +2,7 @@
 #include <boost/qvm/quat_access.hpp>
 #include <boost/qvm/swizzle.hpp>
 #include <boost/qvm/vec_access.hpp>
+#include <boost/qvm/map_mat_vec.hpp>
 
 #include "Containers/Container.hpp"
 #include "Compartment.hpp"
@@ -217,6 +218,12 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 
 			if (gci0 && gci1)
 			{
+				vec<bool, 3> gcir;
+				X(gcir) = X(*gci0) xor X(*gci1);
+				Y(gcir) = Y(*gci0) xor Y(*gci1);
+				Z(gcir) = Z(*gci0) xor Z(*gci1);
+
+				/*
 				quat<double> orientationDelta;
 				const auto &v0 = oldPose.Position - other.Position;
 				const auto &v1 = newPose.Position - other.Position;
@@ -227,37 +234,79 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 				Z(orientationDelta) = Z(crossed);
 				S(orientationDelta) = sqrt(mag_sqr(v0) * mag_sqr(v1)) + dot(v0, v1);
 
+				// Canceling
+				quat<double> canceling;
+				{
+					const auto &innerOldOrientationInverse = inverse(innerOldPose.Orientation);
+
+					vec<double, 3> v0r = innerOldOrientationInverse * v0;
+					X(v0r) = (X(gcir) == !(Y(gcir))) && (X(gcir) == !(Z(gcir))) ? 0 : X(v0r);
+					Y(v0r) = (Y(gcir) == !(X(gcir))) && (Y(gcir) == !(Z(gcir))) ? 0 : Y(v0r);
+					Z(v0r) = (Z(gcir) == !(X(gcir))) && (Z(gcir) == !(Y(gcir))) ? 0 : Z(v0r);
+					v0r = innerOldPose.Orientation * v0r;
+
+					vec<double, 3> v1r = innerOldOrientationInverse * v1;
+					X(v1r) = (X(gcir) == !(Y(gcir))) && (X(gcir) == !(Z(gcir))) ? 0 : X(v1r);
+					Y(v1r) = (Y(gcir) == !(X(gcir))) && (Y(gcir) == !(Z(gcir))) ? 0 : Y(v1r);
+					Z(v1r) = (Z(gcir) == !(X(gcir))) && (Z(gcir) == !(Y(gcir))) ? 0 : Z(v1r);
+					v1r = innerOldPose.Orientation * v1r;
+
+					const auto &crossedR = cross(v0r, v1r);
+					X(canceling) = X(crossedR);
+					Y(canceling) = Y(crossedR);
+					Z(canceling) = Z(crossedR);
+					S(canceling) = sqrt(mag_sqr(v0r) * mag_sqr(v1r)) + dot(v0r, v1r);
+
+					if (mag_sqr(canceling) != 0)
+						normalize(canceling);
+					else
+						canceling = identity_quat<double>();
+				}
+
 				if (mag_sqr(orientationDelta) != 0)
 					orientationDelta = normalized(orientationDelta);
 				else
 					orientationDelta = identity_quat<double>();
+
+				orientationDelta = inverse(canceling) * orientationDelta;
 
 				mInner->SetPose
 				(
 					orientationDelta*(innerOldPose.Position - other.Position) + other.Position,
 					orientationDelta * innerOldPose.Orientation
 				);
+				*/
 
 				const Pose innerPose = mInner->GetPose();
 				const auto &innerOrientationInverse = inverse(innerPose.Orientation);
 
-				auto distanceDelta = mag(newPose.Position - other.Position) - mag(oldPose.Position - other.Position);
+				auto distanceNew = (innerOrientationInverse * (newPose.Position - other.Position));
+				auto distanceOld = (innerOrientationInverse * (oldPose.Position - other.Position));
+				auto strech = distanceNew - distanceOld;
 
-				vec<double, 3> strech = innerOrientationInverse * newPose.Position - innerOrientationInverse * other.Position;
-				normalize(strech);
+				X(distanceNew) = abs(X(distanceNew));
+				Y(distanceNew) = abs(Y(distanceNew));
+				Z(distanceNew) = abs(Z(distanceNew));
+				X(distanceOld) = abs(X(distanceOld));
+				Y(distanceOld) = abs(Y(distanceOld));
+				Z(distanceOld) = abs(Z(distanceOld));
+
+				X(strech) = X(gcir) ? X(strech) : 0;
+				Y(strech) = Y(gcir) ? Y(strech) : 0;
+				Z(strech) = Z(gcir) ? Z(strech) : 0;
 
 				mInner->SetPose
 				(
-					innerPose.Position + (innerPose.Orientation * (distanceDelta/2 * strech)),
+					innerPose.Position + (innerPose.Orientation * strech/2),
 					innerPose.Orientation
 				);
 
-				X(strech) = abs(X(strech));
-				Y(strech) = abs(Y(strech));
-				Z(strech) = abs(Z(strech));
-				strech *= distanceDelta;
+				auto distanceDelta = distanceNew - distanceOld;
+				X(distanceDelta) = X(gcir) ? X(distanceDelta) : 0;
+				Y(distanceDelta) = Y(gcir) ? Y(distanceDelta) : 0;
+				Z(distanceDelta) = Z(gcir) ? Z(distanceDelta) : 0;
 
-				vec<double, 3> size = mInner->GetSize() + strech;
+				vec<double, 3> size = mInner->GetSize() + distanceDelta;
 				X(size) = max(0.0, X(size));
 				Y(size) = max(0.0, Y(size));
 				Z(size) = max(0.0, Z(size));
@@ -267,8 +316,7 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 			}
 		}
 
-		/*
-		if (mAllowUserMovement)
+		/*if (mAllowUserMovement)
 		{
 			quat<double> orientationDelta;
 			const auto &v0 = oldPose.Position - other.Position;
@@ -300,7 +348,12 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 			auto distanceDelta = mag(newPose.Position - other.Position) - mag(oldPose.Position - other.Position);
 
 			vec<double, 3> strech = innerOrientationInverse * newPose.Position - innerOrientationInverse * other.Position;
-			normalize(strech);
+
+			if (mag_sqr(strech) == 0)
+				strech = innerOrientationInverse * oldPose.Position - innerOrientationInverse * other.Position;
+
+			if (mag_sqr(strech) != 0)
+				normalize(strech);
 
 			if (mAllowUserMovement)
 			{
@@ -325,7 +378,6 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 
 				mInner->SetSize(size);
 			}
-		}
-		*/
+		}*/
 	}
 }

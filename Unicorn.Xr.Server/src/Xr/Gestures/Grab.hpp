@@ -48,6 +48,7 @@ namespace Gestures
 	{
 		public:
 			AbsoluteGrab(const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
+			AbsoluteGrab(const Pose &pose, double radius);
 
 			void SetSphere(const Geometry::Sphere &sphere);
 			void SetOrientation(const boost::qvm::quat<double> &orientation);

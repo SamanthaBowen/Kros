@@ -91,7 +91,7 @@ void Entity::SetParent(shared_ptr<Entity> parent)
 		{
 			mVisibleGlobal = parent->mVisibleGlobal && mVisible;
 			parent->AddChild(shared_from_this());
-			mParentThemeChangedConnection = parent->AddThemeChangedHandler([this]() { mThemeChanged(); });
+			mParentThemeChangedConnection = parent->AddThemeChangedHandler([this]() { OnThemeChanged(); });
 
 			mParentAbsolutePoseChangedConnection =
 				parent->AddAbsolutePoseChangedHandler
@@ -106,7 +106,7 @@ void Entity::SetParent(shared_ptr<Entity> parent)
 		UpdateSceneNodes();
 
 		mParentChanged(oldParent, parent);
-		mThemeChanged();
+		OnThemeChanged();
 
 	}
 }
@@ -330,16 +330,18 @@ Theme *Entity::GetTheme()
 	if (root)
 		return &(root->GetTheme());
 	else
-		return nullptr;
+		return &(Theme::GetFallbackTheme());
+}
+
+void Entity::OnThemeChanged()
+{
+	HandleThemeChanged();
+	mThemeChanged();
 }
 
 Ogre::SceneNode *Entity::GetSceneNode()
 {
 	return mSceneNode;
-}
-
-void Entity::HandleSceneChanged()
-{
 }
 
 Ogre::SceneManager *Entity::GetSceneManager()

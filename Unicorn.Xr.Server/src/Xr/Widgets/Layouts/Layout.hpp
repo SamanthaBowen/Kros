@@ -27,6 +27,7 @@ namespace Widgets
 				virtual ~Layout() = default;
 
 				virtual bool GetAllowUserMovement() const = 0;
+				virtual bool GetAllowUserResizing() const = 0;
 
 				virtual Arrangement ArrangeAll(std::shared_ptr<Unicorn::Xr::Widgets::Containers::Container> container) const = 0;
 				virtual Arrangement ArrangeAdded(std::shared_ptr<Unicorn::Xr::Widgets::Containers::Container> container, std::shared_ptr<Unicorn::Xr::Widgets::Widget> addedWidget) const = 0;

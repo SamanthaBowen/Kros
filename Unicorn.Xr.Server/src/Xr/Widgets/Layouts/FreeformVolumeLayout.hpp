@@ -16,6 +16,7 @@ namespace Layouts
 	{
 		public:
 			virtual bool GetAllowUserMovement() const override;
+			virtual bool GetAllowUserResizing() const override;
 
 			virtual Arrangement ArrangeAll(std::shared_ptr<Unicorn::Xr::Widgets::Containers::Container> container) const override;
 			virtual Arrangement ArrangeAdded(std::shared_ptr<Unicorn::Xr::Widgets::Containers::Container> container, std::shared_ptr<Unicorn::Xr::Widgets::Widget> addedWidget) const override;

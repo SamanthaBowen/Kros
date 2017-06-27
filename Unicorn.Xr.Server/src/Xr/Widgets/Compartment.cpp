@@ -1,4 +1,6 @@
 #include <cmath>
+#include <boost/qvm/quat_access.hpp>
+#include <boost/qvm/swizzle.hpp>
 #include <boost/qvm/vec_access.hpp>
 
 #include "Containers/Container.hpp"
@@ -8,18 +10,18 @@ using namespace std;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-constexpr double cInnerMargin2 = 2 * Compartment::InnerMargin;
-
 Compartment::Compartment(shared_ptr<Widget> inner) :
 	Widget("Compartment"),
 	mInner(inner),
 	mFence(AddChild(yield_shared(new Fence()))),
-	mAllowUserMovement()
+	mAllowUserMovement(),
+	mAllowUserResizing()
 {
 	AddSizeChangedHandler([this](auto &&, auto &&newSize) { HandleSizeChanged(newSize); });
 
@@ -28,6 +30,18 @@ Compartment::Compartment(shared_ptr<Widget> inner) :
 
 	HandleInnerPoseChanged(mInner->GetPose());
 	HandleInnerSizeChanged(mInner->GetSize());
+
+	mFencePieceGrabChangedConnection =
+		mFence->AddPieceGrabChangedHandler
+		(
+			[this](auto &&g, auto &&b)
+			{
+				if (b)
+					HandleGrabStartedImpl(g);
+				else
+					HandleGrabEndedImpl(g);
+			}
+		);
 }
 
 bool Compartment::GetTouchTargetable() const
@@ -65,6 +79,16 @@ void Compartment::SetAllowUserMovement(bool allowUserMovement)
 	mAllowUserMovement = allowUserMovement;
 }
 
+bool Compartment::GetAllowUserResizing() const
+{
+	return mAllowUserResizing;
+}
+
+void Compartment::SetAllowUserResizing(bool allowUserResizing)
+{
+	mAllowUserResizing = allowUserResizing;
+}
+
 bool Compartment::GetGrabbed() const
 {
 	return mGrabs.size() > 0;
@@ -82,6 +106,25 @@ void Compartment::HandleTouchEnded()
 
 void Compartment::HandleGrabStarted(shared_ptr<Grab> grab)
 {
+	HandleGrabStartedImpl(grab);
+}
+
+void Compartment::HandleGrabEnded(shared_ptr<Grab> grab)
+{
+	HandleGrabEndedImpl(grab);
+}
+
+void Compartment::HandleGrabStartedImpl(shared_ptr<Grab> grab)
+{
+	// Throw out grab unless contained by grabbable fence piece or proper fitting in compartment.
+	if (grab->GetTarget().get() == this)
+	{
+		const auto &arrangementSize = GetSize() - GetTheme()->GetFenceCornerThickness() * vec<double, 3>{{1, 1, 1}};
+
+		if (!Box(GetAbsolutePose(), arrangementSize).Contains(grab->GetSphere()))
+			return;
+	}
+
 	bool firstGrab = false;
 
 	if (!mGrabs.size())
@@ -113,7 +156,7 @@ void Compartment::HandleGrabStarted(shared_ptr<Grab> grab)
 		mGrabbedChanged(true);
 }
 
-void Compartment::HandleGrabEnded(shared_ptr<Grab> grab)
+void Compartment::HandleGrabEndedImpl(shared_ptr<Grab> grab)
 {
 	mGrabs.erase(grab);
 
@@ -123,11 +166,7 @@ void Compartment::HandleGrabEnded(shared_ptr<Grab> grab)
 
 void Compartment::HandleSizeChanged(const vec<double, 3> &newSize)
 {
-	double width = X(newSize);
-	double height = Y(newSize);
-	double depth = Z(newSize);
-
-	mFence->SetSize({{width, height, depth}});
+	mFence->SetSize(newSize);
 }
 
 void Compartment::HandleInnerPoseChanged(const Pose &newInnerPose)
@@ -137,14 +176,17 @@ void Compartment::HandleInnerPoseChanged(const Pose &newInnerPose)
 
 void Compartment::HandleInnerSizeChanged(const boost::qvm::vec<double, 3> &newInnerSize)
 {
-	SetSize(newInnerSize + vec<double, 3>{{cInnerMargin2, cInnerMargin2, cInnerMargin2}});
+	double padding2 = 2 * GetTheme()->GetInnerMargin() + GetTheme()->GetFenceCornerThickness();
+
+	SetSize(newInnerSize + vec<double, 3>{{padding2, padding2, padding2}});
 }
 
 void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, const Pose &newPose)
 {
+	const Pose innerOldPose = mInner->GetPose();
+
 	if (mAllowUserMovement && mGrabs.size() == 1)
 	{
-		const Pose &innerOldPose = mInner->GetPose();
 		quat<double> orientationDelta = newPose.Orientation * inverse(oldPose.Orientation);
 
 		mInner->SetPose
@@ -152,5 +194,138 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 			orientationDelta*(innerOldPose.Position - oldPose.Position) + newPose.Position,
 			orientationDelta * innerOldPose.Orientation
 		);
+	}
+	else if (mGrabs.size() == 2)
+	{
+		shared_ptr<Grab> otherGrab;
+
+		for (const auto &grabCannidate : mGrabs)
+		{
+			if (grabCannidate.first != grab)
+			{
+				otherGrab = grabCannidate.first;
+				break;
+			}
+		}
+
+		const Pose &other = mGrabs.at(otherGrab).Relative->GetPose();
+
+		if (mAllowUserMovement && mAllowUserResizing)
+		{
+			const auto &gci0 = mFence->GetCornerInfo(grab->GetTarget());
+			const auto &gci1 = mFence->GetCornerInfo(otherGrab->GetTarget());
+
+			if (gci0 && gci1)
+			{
+				quat<double> orientationDelta;
+				const auto &v0 = oldPose.Position - other.Position;
+				const auto &v1 = newPose.Position - other.Position;
+
+				const auto &crossed = cross(v0, v1);
+				X(orientationDelta) = X(crossed);
+				Y(orientationDelta) = Y(crossed);
+				Z(orientationDelta) = Z(crossed);
+				S(orientationDelta) = sqrt(mag_sqr(v0) * mag_sqr(v1)) + dot(v0, v1);
+
+				if (mag_sqr(orientationDelta) != 0)
+					orientationDelta = normalized(orientationDelta);
+				else
+					orientationDelta = identity_quat<double>();
+
+				mInner->SetPose
+				(
+					orientationDelta*(innerOldPose.Position - other.Position) + other.Position,
+					orientationDelta * innerOldPose.Orientation
+				);
+
+				const Pose innerPose = mInner->GetPose();
+				const auto &innerOrientationInverse = inverse(innerPose.Orientation);
+
+				auto distanceDelta = mag(newPose.Position - other.Position) - mag(oldPose.Position - other.Position);
+
+				vec<double, 3> strech = innerOrientationInverse * newPose.Position - innerOrientationInverse * other.Position;
+				normalize(strech);
+
+				mInner->SetPose
+				(
+					innerPose.Position + (innerPose.Orientation * (distanceDelta/2 * strech)),
+					innerPose.Orientation
+				);
+
+				X(strech) = abs(X(strech));
+				Y(strech) = abs(Y(strech));
+				Z(strech) = abs(Z(strech));
+				strech *= distanceDelta;
+
+				vec<double, 3> size = mInner->GetSize() + strech;
+				X(size) = max(0.0, X(size));
+				Y(size) = max(0.0, Y(size));
+				Z(size) = max(0.0, Z(size));
+
+				mInner->SetSize(size);
+				return;
+			}
+		}
+
+		/*
+		if (mAllowUserMovement)
+		{
+			quat<double> orientationDelta;
+			const auto &v0 = oldPose.Position - other.Position;
+			const auto &v1 = newPose.Position - other.Position;
+
+			const auto &crossed = cross(v0, v1);
+			X(orientationDelta) = X(crossed);
+			Y(orientationDelta) = Y(crossed);
+			Z(orientationDelta) = Z(crossed);
+			S(orientationDelta) = sqrt(mag_sqr(v0) * mag_sqr(v1)) + dot(v0, v1);
+
+			if (mag_sqr(orientationDelta) != 0)
+				orientationDelta = normalized(orientationDelta);
+			else
+				orientationDelta = identity_quat<double>();
+
+			mInner->SetPose
+			(
+				orientationDelta*(innerOldPose.Position - other.Position) + other.Position,
+				orientationDelta * innerOldPose.Orientation
+			);
+		}
+
+		if (mAllowUserMovement || mAllowUserResizing)
+		{
+			const Pose innerPose = mInner->GetPose();
+			const auto &innerOrientationInverse = inverse(innerPose.Orientation);
+
+			auto distanceDelta = mag(newPose.Position - other.Position) - mag(oldPose.Position - other.Position);
+
+			vec<double, 3> strech = innerOrientationInverse * newPose.Position - innerOrientationInverse * other.Position;
+			normalize(strech);
+
+			if (mAllowUserMovement)
+			{
+				mInner->SetPose
+				(
+					innerPose.Position + (innerPose.Orientation * (distanceDelta/2 * strech)),
+					innerPose.Orientation
+				);
+			}
+
+			if (mAllowUserResizing)
+			{
+				X(strech) = abs(X(strech));
+				Y(strech) = abs(Y(strech));
+				Z(strech) = abs(Z(strech));
+				strech *= distanceDelta;
+
+				vec<double, 3> size = mInner->GetSize() + strech;
+				X(size) = max(0.0, X(size));
+				Y(size) = max(0.0, Y(size));
+				Z(size) = max(0.0, Z(size));
+
+				mInner->SetSize(size);
+			}
+		}
+		*/
 	}
 }

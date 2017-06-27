@@ -67,7 +67,11 @@ namespace Widgets
 
 				bool GetAllowUserArrangement() const;
 				void SetAllowUserArrangement(bool allowUserArrangement);
+
+				boost::qvm::vec<double, 3> GetWidgetArrangementSize(const std::shared_ptr<Widget> widget);
 			protected:
+				virtual void HandleThemeChanged() override;
+
 				std::shared_ptr<const Layouts::Layout> GetLayout() const;
 				void SetLayout(std::shared_ptr<Layouts::Layout> layout);
 

@@ -39,6 +39,7 @@ SimulatorViewer::SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* 
 	mCameraMono(nullptr),
 	mInputManager(inputManager),
 	mXrCursor(AddChild(yield_shared(new Cursor()))),
+	mXrCursorSecondaryGrab(yield_shared(new Cursor())),
 	mXrDummy(yield_shared(new Reference::HumanDummy())),
 	mXrGesturePointing(make_shared<Gestures::AbsolutePointing>(Geometry::Ray({{0, 0, 0}}, {{1, 0, 0}}))),
 	mXrGestureTouch(make_shared<Gestures::AbsoluteTouch>(Geometry::Sphere({{0, 0, 0}}, cTouchRadius))),
@@ -192,10 +193,10 @@ bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
 	mXrGesturePointing->SetRay(ray);
 	mXrGestureTouch->SetSphere(Sphere(cursorAbsPose.Position, cTouchRadius));
 
-	if (mXrGestureGrab)
+	if (mXrGestureGrabPrimary)
 	{
-		mXrGestureGrab->SetPose(mXrCursor->GetAbsolutePose());
-		mXrGestureGrab->SetRadius(0);
+		mXrGestureGrabPrimary->SetPose(mXrCursor->GetAbsolutePose());
+		mXrGestureGrabPrimary->SetRadius(0);
 	}
 
 	// TODO: Hack, use events instead.
@@ -204,8 +205,11 @@ bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
 		root->InjectGesture(mXrGesturePointing);
 		root->InjectGesture(mXrGestureTouch);
 
-		if (mXrGestureGrab)
-			root->InjectGesture(mXrGestureGrab);
+		if (mXrGestureGrabPrimary)
+			root->InjectGesture(mXrGestureGrabPrimary);
+
+		if (mXrGestureGrabSecondary)
+			root->InjectGesture(mXrGestureGrabSecondary);
 	}
 
 	return true;
@@ -306,8 +310,28 @@ bool SimulatorViewer::mouseMoved(const MouseEvent &arg)
 
 bool SimulatorViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
 {
-	if (id == OIS::MB_Left)
-		mXrGestureGrab = make_shared<AbsoluteGrab>(Sphere(mXrCursor->GetPosition(), 0), mXrCursor->GetPose().Orientation);
+	switch (id)
+	{
+		case OIS::MB_Left:
+			mXrGestureGrabPrimary = make_shared<AbsoluteGrab>(mXrCursor->GetAbsolutePose(), 0);
+			break;
+		case OIS::MB_Right:
+			if (mXrGestureGrabSecondary)
+			{
+				mXrCursorSecondaryGrab->SetParent(nullptr);
+				mXrGestureGrabSecondary->Unmake();
+				mXrGestureGrabSecondary = nullptr;
+			}
+			else
+			{
+				mXrCursorSecondaryGrab->SetParent(GetRoot());
+				mXrCursorSecondaryGrab->SetPose(mXrCursor->GetAbsolutePose());
+				mXrGestureGrabSecondary = make_shared<AbsoluteGrab>(mXrCursorSecondaryGrab->GetAbsolutePose(), 0);
+			}
+			break;
+		default:
+			break;
+	}
 
 	return true;
 }
@@ -316,10 +340,10 @@ bool SimulatorViewer::mouseReleased(const MouseEvent &arg, OIS::MouseButtonID id
 {
 	if (id == OIS::MB_Left)
 	{
-		if (mXrGestureGrab)
+		if (mXrGestureGrabPrimary)
 		{
-			mXrGestureGrab->Unmake();
-			mXrGestureGrab = nullptr;
+			mXrGestureGrabPrimary->Unmake();
+			mXrGestureGrabPrimary = nullptr;
 		}
 	}
 

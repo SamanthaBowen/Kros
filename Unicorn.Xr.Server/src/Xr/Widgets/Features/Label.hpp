@@ -74,7 +74,7 @@ namespace Xr
 					virtual void HandleSceneChanged() override;
 					void HandleValueChanged(boost::optional<const Utils::Text::utf8 &> value);
 					void HandleSizeChanged(const boost::qvm::vec<double, 3> &size);
-					void HandleThemeChanged(detail::Theme *theme);
+					virtual void HandleThemeChanged() override;
 
 					void UpdateAlignmentAll();
 					void UpdateAlignmentExternalOnly();

@@ -132,6 +132,7 @@ namespace Xr
 			void SetGestureBoundingBox(const Geometry::Box &box);
 
 			detail::Theme *GetTheme();
+			virtual void HandleThemeChanged() {}
 
 			template <typename Func>
 			boost::signals2::connection AddThemeChangedHandler(Func &&func) { return mThemeChanged.connect(func); }
@@ -140,7 +141,7 @@ namespace Xr
 
 			Ogre::SceneNode *GetSceneNode();
 			Ogre::SceneManager *GetSceneManager();
-			virtual void HandleSceneChanged();
+			virtual void HandleSceneChanged() {}
 		private:
 			boost::signals2::signal<void (std::shared_ptr<Entity>, std::shared_ptr<Entity>)> mParentChanged;
 			boost::signals2::signal<void (std::shared_ptr<Entity>)> mChildAdded;
@@ -171,6 +172,8 @@ namespace Xr
 			void InjectGesture(std::shared_ptr<Gestures::Gesture> gesture);
 			virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);
 			virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);
+
+			void OnThemeChanged();
 
 			void UpdateSceneNodes();
 	};

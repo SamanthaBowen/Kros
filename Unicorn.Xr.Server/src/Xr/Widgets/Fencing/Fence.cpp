@@ -9,7 +9,11 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-
+template <typename P, typename S>
+inline void AddGrabChangedHandler(P &&piece, S &&signal)
+{
+	piece->AddGrabChangedHandler([&signal](auto &&g, auto &&b) { signal(g, b); });
+}
 
 Fence::Fence() :
 	Widget("Fence"),
@@ -40,6 +44,15 @@ Fence::Fence() :
 	mFaceZ0(AddChild(yield_shared(new Face()))),
 	mFaceZ1(AddChild(yield_shared(new Face())))
 {
+	AddGrabChangedHandler(mCornerX0Y0Z0, mPieceGrabChangedHandler);
+	AddGrabChangedHandler(mCornerX0Y0Z1, mPieceGrabChangedHandler);
+	AddGrabChangedHandler(mCornerX0Y1Z0, mPieceGrabChangedHandler);
+	AddGrabChangedHandler(mCornerX0Y1Z1, mPieceGrabChangedHandler);
+	AddGrabChangedHandler(mCornerX1Y0Z0, mPieceGrabChangedHandler);
+	AddGrabChangedHandler(mCornerX1Y0Z1, mPieceGrabChangedHandler);
+	AddGrabChangedHandler(mCornerX1Y1Z0, mPieceGrabChangedHandler);
+	AddGrabChangedHandler(mCornerX1Y1Z1, mPieceGrabChangedHandler);
+
 	AddSizeChangedHandler([this](auto &&, auto &&newSize) { HandleSizeChanged(newSize); });
 }
 
@@ -70,11 +83,35 @@ void Fence::SetHighlighted(bool highlighted)
 	mEdgeZ0b11->SetHighlighted(highlighted);
 }
 
+boost::optional<vec<bool, 3>> Fence::GetCornerInfo(const shared_ptr<Entity> &corner) const
+{
+	if (corner == mCornerX0Y0Z0)
+		return {{{0, 0, 0}}};
+	else if (corner == mCornerX0Y0Z1)
+		return {{{0, 0, 1}}};
+	else if (corner == mCornerX0Y1Z0)
+		return {{{0, 1, 0}}};
+	else if (corner == mCornerX0Y1Z1)
+		return {{{0, 1, 1}}};
+	else if (corner == mCornerX1Y0Z0)
+		return {{{1, 0, 0}}};
+	else if (corner == mCornerX1Y0Z1)
+		return {{{1, 0, 1}}};
+	else if (corner == mCornerX1Y1Z0)
+		return {{{1, 1, 0}}};
+	else if (corner == mCornerX1Y1Z1)
+		return {{{1, 1, 1}}};
+
+	return boost::none;
+}
+
 void Fence::HandleSizeChanged(const vec<double, 3> &newSize)
 {
-	double width = X(newSize);
-	double height = Y(newSize);
-	double depth = Z(newSize);
+	const auto &arrangementSize = newSize - GetTheme()->GetFenceCornerThickness() * vec<double, 3>{{1, 1, 1}};
+
+	double width = X(arrangementSize);
+	double height = Y(arrangementSize);
+	double depth = Z(arrangementSize);
 
 	double x = width/2;
 	double y = height/2;

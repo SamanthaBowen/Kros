@@ -7,8 +7,6 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-static constexpr double cThickness = 0.005/0.02;
-
 Face::Face() :
 	FencePiece("Fence Face")
 {
@@ -23,7 +21,7 @@ Face::Face() :
 
 			if (theme)
 			{
-				double thickness = cThickness * theme->GetFenceThickness();
+				double thickness = theme->GetFenceFaceThickness();
 				SetSize({{X(GetSize()), Y(GetSize()), thickness}});
 			}
 		}

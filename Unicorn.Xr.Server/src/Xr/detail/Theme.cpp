@@ -14,8 +14,6 @@ using namespace Ogre;
 
 using namespace Unicorn::Xr::detail;
 
-static const double cFenceThickness = 0.02;
-
 static const double cRegluarAlpha = 0.75;
 static const ColourValue cColorShade2 = ColourValue(0.75, 0.75, 1, cRegluarAlpha);
 static const ColourValue cColorShade1 = ColourValue(0.50, 0.50, 1, cRegluarAlpha);
@@ -305,6 +303,17 @@ MeshPtr GenerateTestCubeMesh(MaterialPtr mat)
 	return mo->convertToMesh("Unicorn_Xr_Cube_Test");
 }
 
+Theme *const Theme::gThemeFallback = new Theme();
+
+Theme &Theme::GetFallbackTheme()
+{
+	return *gThemeFallback;
+}
+
+Theme::Theme()
+{
+}
+
 Theme::Theme(SceneManager *sceneManager)
 {
 	CreateResourceGroup();
@@ -326,9 +335,30 @@ FontPtr Theme::GetFont()
 	return mFont;
 }
 
-double Theme::GetFenceThickness() const
+double Theme::GetOuterMargin() const
 {
-	return cFenceThickness;
+	return 0;
+}
+
+double Theme::GetInnerMargin() const
+{
+	//return GetFenceCornerThickness()/2;
+	return 0.02;
+}
+
+double Theme::GetFenceCornerThickness() const
+{
+	return 0.02;
+}
+
+double Theme::GetFenceEdgeThickness() const
+{
+	return 0.01;
+}
+
+double Theme::GetFenceFaceThickness() const
+{
+	return 0.005;
 }
 
 const MaterialPtr &Theme::GetRegularMaterial()

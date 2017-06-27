@@ -5,10 +5,8 @@ using namespace std;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-static constexpr double cWidth = 0.02/0.02;
-
 Corner::Corner() :
-	FencePiece("Fence Corner"),
+	GrabbableFencePiece("Fence Corner"),
 	mHighlightedExternally(false),
 	mHighlightedInternally(false)
 {
@@ -23,7 +21,7 @@ Corner::Corner() :
 
 			if (theme)
 			{
-				double width = cWidth * theme->GetFenceThickness();
+				double width = theme->GetFenceCornerThickness();
 				SetSize({{width, width, width}});
 			}
 		}

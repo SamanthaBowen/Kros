@@ -1,3 +1,4 @@
+#include <stdexcept>
 #include <utility>
 
 #include "../Gestures/Pointing.hpp"
@@ -15,6 +16,11 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets;
 
+Widget::Widget() :
+	Widget("Unnamed Widget")
+{
+}
+
 Widget::Widget(const utf8 &name) :
 	Entity(name),
 	mSize({{1, 1, 1}}),
@@ -31,6 +37,9 @@ const vec<double, 3> &Widget::GetSize() const
 
 void Widget::SetSize(const vec<double, 3> &size)
 {
+	if (X(size) < 0 || Y(size) < 0 || Z(size) < 0)
+		throw invalid_argument("Widget size must have nonnegative dimensions.");
+
 	vec<double, 3> oldSize = exchange(mSize, size);
 
 	SetGestureBoundingBox(Box(Pose(), size));

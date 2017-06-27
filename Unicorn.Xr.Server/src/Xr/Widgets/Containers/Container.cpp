@@ -53,6 +53,7 @@ void Container::AddWidgetImpl(shared_ptr<Widget> widget)
 
 		widgetInfo.Compartment->SetFenceVisible(mAllowUserArrangement);
 		widgetInfo.Compartment->SetAllowUserMovement(mAllowUserArrangement && mLayout->GetAllowUserMovement());
+		widgetInfo.Compartment->SetAllowUserResizing(mAllowUserArrangement && mLayout->GetAllowUserResizing());
 
 		const auto &arrangement = mLayout->ArrangeAdded(static_pointer_cast<Container>(shared_from_this()), widget);
 		Arrange(arrangement);
@@ -92,11 +93,35 @@ void Container::SetAllowUserArrangement(bool allowUserArrangement)
 	mAllowUserArrangement = allowUserArrangement;
 
 	bool allowUserMovement = mAllowUserArrangement && mLayout->GetAllowUserMovement();
+	bool allowUserResizing = mAllowUserArrangement && mLayout->GetAllowUserResizing();
 
 	for (auto &&widgetInfoPair : mWidgetInfos)
 	{
 		widgetInfoPair.second.Compartment->SetFenceVisible(mAllowUserArrangement);
 		widgetInfoPair.second.Compartment->SetAllowUserMovement(allowUserMovement);
+		widgetInfoPair.second.Compartment->SetAllowUserResizing(allowUserResizing);
+	}
+}
+
+vec<double, 3> Container::GetWidgetArrangementSize(const shared_ptr<Widget> widget)
+{
+	return widget->GetSize() + GetTheme()->GetInnerMargin() * vec<double, 3>{{2, 2, 2}};
+}
+
+void Container::HandleThemeChanged()
+{
+	for (auto &&widgetInfoPair : mWidgetInfos)
+	{
+		const auto &theme = GetTheme();
+		const auto &widget = widgetInfoPair.first;
+		const auto &compartment = widgetInfoPair.second.Compartment;
+
+		widget->SetSize
+		(
+			compartment->GetSize()
+			- theme->GetFenceCornerThickness() * vec<double, 3>{{1, 1, 1}}
+			- theme->GetInnerMargin() * vec<double, 3>{{2, 2, 2}}
+		);
 	}
 }
 
@@ -109,6 +134,18 @@ void Container::SetLayout(shared_ptr<Layout> layout)
 {
 	auto oldLayout = exchange(mLayout, layout);
 
+	if (mAllowUserArrangement)
+	{
+		bool allowUserMovement = mLayout->GetAllowUserMovement();
+		bool allowUserResizing = mLayout->GetAllowUserResizing();
+
+		for (auto &&widgetInfoPair : mWidgetInfos)
+		{
+			widgetInfoPair.second.Compartment->SetAllowUserMovement(allowUserMovement);
+			widgetInfoPair.second.Compartment->SetAllowUserResizing(allowUserResizing);
+		}
+	}
+
 	const auto &arrangement = mLayout->ArrangeAll(static_pointer_cast<Container>(shared_from_this()));
 	Arrange(arrangement);
 
@@ -117,6 +154,8 @@ void Container::SetLayout(shared_ptr<Layout> layout)
 
 void Container::Arrange(const Layout::Arrangement &arrangement)
 {
+	const auto &theme = GetTheme();
+
 	for (auto &&widgetAndBox : arrangement)
 	{
 		const auto &widget = widgetAndBox.first;
@@ -124,8 +163,11 @@ void Container::Arrange(const Layout::Arrangement &arrangement)
 
 		if (!compartment->GetGrabbed())
 		{
-			widget->SetPose(widgetAndBox.second.Pose);
-			widget->SetSize(widgetAndBox.second.Size - Compartment::InnerMargin * vec<double, 3>{{2, 2, 2}});
+			if (!(compartment->GetGrabbed() && mLayout->GetAllowUserMovement()))
+				widget->SetPose(widgetAndBox.second.Pose);
+
+			if (!(compartment->GetGrabbed() && mLayout->GetAllowUserResizing()))
+				widget->SetSize(widgetAndBox.second.Size - theme->GetInnerMargin() * vec<double, 3>{{2, 2, 2}});
 		}
 	}
 }

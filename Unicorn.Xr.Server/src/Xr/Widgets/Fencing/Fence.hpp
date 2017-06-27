@@ -1,6 +1,8 @@
 #ifndef Unicorn_Xr_Widgets_Fencing_Fence_hpp
 #define Unicorn_Xr_Widgets_Fencing_Fence_hpp
 
+#include <boost/optional.hpp>
+
 #include "../Widget.hpp"
 #include "Corner.hpp"
 #include "Edge.hpp"
@@ -21,7 +23,14 @@ namespace Fencing
 			Fence();
 
 			void SetHighlighted(bool highlighted);
+
+			boost::optional<boost::qvm::vec<bool, 3>> GetCornerInfo(const std::shared_ptr<Entity> &corner) const;
+
+			template <typename Func>
+			boost::signals2::connection AddPieceGrabChangedHandler(Func &&func) { return mPieceGrabChangedHandler.connect(func); }
 		private:
+			boost::signals2::signal<void(std::shared_ptr<Gestures::Grab> grab, bool grabbed)> mPieceGrabChangedHandler;
+
 			std::shared_ptr<Corner>
 				mCornerX0Y0Z0, mCornerX0Y0Z1, mCornerX0Y1Z0, mCornerX0Y1Z1,
 				mCornerX1Y0Z0, mCornerX1Y0Z1, mCornerX1Y1Z0, mCornerX1Y1Z1;

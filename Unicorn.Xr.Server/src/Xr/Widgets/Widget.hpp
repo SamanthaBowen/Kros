@@ -21,11 +21,12 @@ namespace Widgets
 		public Entity
 	{
 		public:
-			Widget() = default;
+			Widget();
 			Widget(const Utils::Text::utf8 &name);
 
 			const boost::qvm::vec<double, 3> &GetSize() const;
 			void SetSize(const boost::qvm::vec<double, 3> &size);
+			void SetSize(double width, double height, double depth);
 
 			template <typename Func>
 			boost::signals2::connection AddSizeChangedHandler(Func &&func) { return mSizeChanged.connect(func); }
@@ -72,6 +73,11 @@ namespace Widgets
 			virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture) override final;
 			virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture) override final;
 	};
+
+	inline void Widget::SetSize(double width, double height, double depth)
+	{
+		SetSize(boost::qvm::vec<double, 3>{{width, height, depth}});
+	}
 }
 }
 }

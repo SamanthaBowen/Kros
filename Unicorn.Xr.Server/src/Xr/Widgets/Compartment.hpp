@@ -30,8 +30,6 @@ namespace Widgets
 		friend class Containers::Container;
 
 		public:
-			static constexpr double InnerMargin = 0.02;
-
 			virtual bool GetTouchTargetable() const override;
 			virtual bool GetGrabTargetable() const override;
 
@@ -44,6 +42,9 @@ namespace Widgets
 
 			bool GetAllowUserMovement() const;
 			void SetAllowUserMovement(bool allowUserMovement);
+
+			bool GetAllowUserResizing() const;
+			void SetAllowUserResizing(bool allowUserResizing);
 
 			bool GetGrabbed() const;
 
@@ -74,14 +75,19 @@ namespace Widgets
 			boost::signals2::scoped_connection mInnerSizeChangedConnection;
 
 			std::shared_ptr<Fencing::Fence> mFence;
+			boost::signals2::scoped_connection mFencePieceGrabChangedConnection;
 			Pose mPoseOriginalLayout;
 
 			bool mAllowUserMovement;
+			bool mAllowUserResizing;
 
 			boost::signals2::signal<void (bool grabbed)> mGrabbedChanged;
 			std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;
 
 			Compartment(std::shared_ptr<Widget> inner);
+
+			void HandleGrabStartedImpl(std::shared_ptr<Gestures::Grab> grab);
+			void HandleGrabEndedImpl(std::shared_ptr<Gestures::Grab> grab);
 
 			void HandleSizeChanged(const boost::qvm::vec<double, 3> &newSize);
 			void HandleInnerPoseChanged(const Pose &newInnerPose);

@@ -13,9 +13,15 @@ namespace detail
 	class Theme
 	{
 		public:
+			static Theme &GetFallbackTheme();
+
 			Ogre::FontPtr GetFont();
 
-			double GetFenceThickness() const;
+			double GetOuterMargin() const;
+			double GetInnerMargin() const;
+			double GetFenceCornerThickness() const;
+			double GetFenceEdgeThickness() const;
+			double GetFenceFaceThickness() const;
 
 			const Ogre::MaterialPtr &GetRegularMaterial();
 			const Ogre::MaterialPtr &GetHighlightedMaterial();
@@ -28,6 +34,8 @@ namespace detail
 
 			Theme(Ogre::SceneManager *sceneManager);
 		private:
+			static Theme *const gThemeFallback;
+
 			Ogre::FontPtr mFont;
 
 			Ogre::MaterialPtr mMaterialRegular;
@@ -38,6 +46,8 @@ namespace detail
 			Ogre::MeshPtr mMeshCube;
 			Ogre::MeshPtr mMeshPlane;
 			Ogre::MeshPtr mMeshCubeTest;
+
+			Theme();
 	};
 }
 }

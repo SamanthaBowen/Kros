@@ -83,8 +83,8 @@ bool Grab::PropogateImpl(shared_ptr<Entity> entity)
 
 		if (entity->GetGrabTargetable())
 		{
-			Target(entity);
 			mGrabbedEntity = entity;
+			Target(entity);
 			return true;
 		}
 		else
@@ -96,6 +96,11 @@ bool Grab::PropogateImpl(shared_ptr<Entity> entity)
 
 AbsoluteGrab::AbsoluteGrab(const Sphere &sphere, const quat<double> &orientation) :
 	Grab(sphere, orientation)
+{
+}
+
+AbsoluteGrab::AbsoluteGrab(const Pose &pose, double radius) :
+	AbsoluteGrab(Sphere(pose.Position, radius), pose.Orientation)
 {
 }
 

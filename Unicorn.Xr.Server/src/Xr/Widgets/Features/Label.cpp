@@ -65,15 +65,6 @@ Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 			}
 		);
 
-	mThemeChangedConnection =
-		AddThemeChangedHandler
-		(
-			[this]()
-			{
-				HandleThemeChanged(GetTheme());
-			}
-		);
-
 	UpdateAlignmentAll();
 	mOgreText->SetCharacterHeight(GetCharacterHeight());
 	mOgreText->SetColour(Ogre::ColourValue::White);
@@ -186,11 +177,11 @@ void Label::HandleSizeChanged(const vec<double, 3> &size)
 	UpdateOverflow();
 }
 
-void Label::HandleThemeChanged(Theme *theme)
+void Label::HandleThemeChanged()
 {
-	if (theme)
+	if (auto font = GetTheme()->GetFont())
 	{
-		mOgreText->SetFont(theme->GetFont());
+		mOgreText->SetFont(font);
 		UpdateOverflow();
 	}
 }

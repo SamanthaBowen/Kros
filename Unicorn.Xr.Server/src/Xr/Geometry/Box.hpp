@@ -1,6 +1,8 @@
 #ifndef Unicorn_Xr_Geometry_Box_hpp
 #define Unicorn_Xr_Geometry_Box_hpp
 
+#include <array>
+
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/vec_mat_operations.hpp>
@@ -27,12 +29,12 @@ namespace Geometry
 		}
 
 		Box(const Xr::Pose &pose, const boost::qvm::vec<double, 3> &size) :
-			Pose(std::move(pose)),
-			Size(std::move(size))
+			Pose(pose),
+			Size(size)
 		{
 		}
 
-		Box(Xr::Pose &&pose, double width, double height, double depth) :
+		Box(const Xr::Pose &pose, double width, double height, double depth) :
 			Box(pose, boost::qvm::vec<double, 3>({{width, height, depth}}))
 		{
 		}
@@ -49,9 +51,17 @@ namespace Geometry
 				std::abs(boost::qvm::Z(pointAdapted)) <= boost::qvm::Z(Size)/2;
 		}
 
+		Box RelativeTo(const Xr::Pose &pose) const;
+
 		bool Contains(const Sphere &sphere) const;
 		bool Intersects(const Sphere &sphere) const;
+		bool Intersects(const Box &other) const;
 	};
+
+	inline Box Box::RelativeTo(const Xr::Pose &pose) const
+	{
+		return Box(Pose.RelativeTo(pose), Size);
+	}
 }
 }
 }

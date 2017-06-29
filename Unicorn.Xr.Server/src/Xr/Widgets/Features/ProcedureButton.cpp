@@ -8,6 +8,7 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Widgets::Features::Sources;
 

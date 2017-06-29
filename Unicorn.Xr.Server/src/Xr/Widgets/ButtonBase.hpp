@@ -4,7 +4,7 @@
 #include <memory>
 #include <unordered_map>
 
-#include "../ContentAlignment.hpp"
+#include "../Flow/ContentAlignment.hpp"
 
 #include "Widget.hpp"
 
@@ -30,8 +30,8 @@ namespace Xr
 			public:
 				ButtonBase();
 
-				ContentAlignment::LinearPosition GetZAlignment() const;
-				void SetZAlignment(ContentAlignment::LinearPosition zAlignment);
+				Flow::ContentAlignment::LinearPosition GetZAlignment() const;
+				void SetZAlignment(Flow::ContentAlignment::LinearPosition zAlignment);
 
 				template <typename Func>
 				boost::signals2::connection AddTravelRatioChangedHandler(Func &&func) { return mTravelRatioChanged.connect(func); }
@@ -50,7 +50,7 @@ namespace Xr
 				boost::signals2::signal<void ()> mPressed;
 				boost::signals2::signal<void ()> mReleased;
 
-				ContentAlignment::LinearPosition mZAlignment;
+				Flow::ContentAlignment::LinearPosition mZAlignment;
 
 				std::shared_ptr<detail::ButtonBlock> mBlock;
 				std::shared_ptr<Xr::Parts::Plane> mPlaneTop;

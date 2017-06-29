@@ -13,6 +13,7 @@ using namespace boost::qvm;
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets;

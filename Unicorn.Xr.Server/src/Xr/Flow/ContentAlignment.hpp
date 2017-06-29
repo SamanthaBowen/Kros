@@ -1,16 +1,18 @@
-#ifndef Unicorn_Xr_ContentAlignment_hpp
-#define Unicorn_Xr_ContentAlignment_hpp
+#ifndef Unicorn_Xr_Flow_ContentAlignment_hpp
+#define Unicorn_Xr_Flow_ContentAlignment_hpp
 
 #include <stdexcept>
 
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 
-#include "ContentDirection.hpp"
+#include "ContentFlow.hpp"
 
 namespace Unicorn
 {
 namespace Xr
+{
+namespace Flow
 {
 	enum class ContentAlignmentMode
 	{
@@ -41,7 +43,7 @@ namespace Xr
 			{
 			}
 
-			boost::qvm::vec<double, 3> GetXYZ(ContentDirection direction) const;
+			boost::qvm::vec<double, 3> GetXYZ(ContentFlow flow) const;
 	};
 
 	inline double ContentAlignment::GetZ(ContentAlignment::LinearPosition position, ContentAlignmentMode mode)
@@ -62,27 +64,27 @@ namespace Xr
 		}
 	}
 
-	inline boost::qvm::vec<double, 3> ContentAlignment::GetXYZ(ContentDirection direction) const
+	inline boost::qvm::vec<double, 3> ContentAlignment::GetXYZ(ContentFlow flow) const
 	{
 		constexpr char zDirection = char(ContentLinearDirection::Decreasing);
 
 		switch (Mode)
 		{
 			case ContentAlignmentMode::AutoLogical:
-				switch (direction.Orientation)
+				switch (flow.Orientation)
 				{
 					case ContentOrientation::Horizontal:
 						return
 							{{
-								double(char(X(Positions)) * char(direction.PrimaryDirection)),
-								double(char(Y(Positions)) * char(direction.SecondaryDirection)),
+								double(char(X(Positions)) * char(flow.PrimaryDirection)),
+								double(char(Y(Positions)) * char(flow.SecondaryDirection)),
 								double(char(Z(Positions)) * zDirection)
 							}};
 					case ContentOrientation::Vertical:
 						return
 							{{
-								double(char(Y(Positions)) * char(direction.SecondaryDirection)),
-								double(char(X(Positions)) * char(direction.PrimaryDirection)),
+								double(char(Y(Positions)) * char(flow.SecondaryDirection)),
+								double(char(X(Positions)) * char(flow.PrimaryDirection)),
 								double(char(Z(Positions)) * zDirection)
 							}};
 					default:
@@ -90,20 +92,20 @@ namespace Xr
 				}
 				break;
 			case ContentAlignmentMode::HorizontalLogical:
-				switch (direction.Orientation)
+				switch (flow.Orientation)
 				{
 					case ContentOrientation::Horizontal:
 						return
 							{{
-								double(char(X(Positions)) * char(direction.PrimaryDirection)),
-								double(char(Y(Positions)) * char(direction.SecondaryDirection)),
+								double(char(X(Positions)) * char(flow.PrimaryDirection)),
+								double(char(Y(Positions)) * char(flow.SecondaryDirection)),
 								double(char(Z(Positions)) * zDirection)
 							}};
 					case ContentOrientation::Vertical:
 						return
 								{{
-									double(char(X(Positions)) * char(direction.SecondaryDirection)),
-									double(char(Y(Positions)) * char(direction.PrimaryDirection)),
+									double(char(X(Positions)) * char(flow.SecondaryDirection)),
+									double(char(Y(Positions)) * char(flow.PrimaryDirection)),
 									double(char(Z(Positions)) * zDirection)
 								}};
 					default:
@@ -121,6 +123,7 @@ namespace Xr
 				throw std::invalid_argument("Invalid Content Alignment Mode (not listed in enum)");
 		}
 	}
+}
 }
 }
 

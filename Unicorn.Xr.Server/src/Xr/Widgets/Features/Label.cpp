@@ -14,6 +14,7 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Widgets::Features::Sources;
 
@@ -44,7 +45,7 @@ Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 		)
 	),
 	mCharacterHeightSource(0.04),
-	mDirectionSource(ContentDirection::LtrTtb),
+	mDirectionSource(ContentFlow::LtrTtb),
 	mOverflowModeSource(OverflowMode::Scale)
 {
 	mValueChangedConnection =
@@ -128,12 +129,12 @@ void Label::SetCharacterHeight(double characterHeight)
 	mCharacterHeightSource.SetValue(characterHeight);
 }
 
-ContentDirection Label::GetDirection() const
+ContentFlow Label::GetDirection() const
 {
 	return mDirectionSource.GetValue();
 }
 
-void Label::SetDirection(const ContentDirection &direction)
+void Label::SetDirection(const ContentFlow &direction)
 {
 	mDirectionSource.SetValue(direction);
 }

@@ -1,9 +1,13 @@
-#ifndef Unicorn_Xr_ContentDirection_hpp
-#define Unicorn_Xr_ContentDirection_hpp
+#ifndef Unicorn_Xr_Flow_ContentFlow_hpp
+#define Unicorn_Xr_Flow_ContentFlow_hpp
+
+#include "ContentLinearDirection.hpp"
 
 namespace Unicorn
 {
 namespace Xr
+{
+namespace Flow
 {
 	enum class ContentOrientation
 	{
@@ -12,24 +16,16 @@ namespace Xr
 		// TODO: Auto,
 	};
 
-	enum class ContentLinearDirection :
-		char
-	{
-		Decreasing = -1,
-		Increasing = 1,
-		// TODO: Auto,
-	};
-
-	class ContentDirection
+	class ContentFlow
 	{
 		public:
-			static const ContentDirection LtrTtb;
+			static const ContentFlow LtrTtb;
 
 			ContentOrientation Orientation;
 			ContentLinearDirection PrimaryDirection;
 			ContentLinearDirection SecondaryDirection;
 
-			constexpr ContentDirection
+			constexpr ContentFlow
 			(
 				ContentOrientation orientation,
 				ContentLinearDirection primaryDirection,
@@ -42,13 +38,14 @@ namespace Xr
 			}
 	};
 
-	inline constexpr const ContentDirection ContentDirection::LtrTtb =
-		ContentDirection
+	inline constexpr const ContentFlow ContentFlow::LtrTtb =
+		ContentFlow
 		(
 			ContentOrientation::Horizontal,
 			ContentLinearDirection::Increasing,
 			ContentLinearDirection::Decreasing
 		);
+}
 }
 }
 

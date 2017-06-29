@@ -3,8 +3,8 @@
 
 #include "Utils/Text/unicode.hpp"
 
-#include "../../ContentAlignment.hpp"
-#include "../../ContentDirection.hpp"
+#include "../../Flow/ContentAlignment.hpp"
+#include "../../Flow/ContentDirection.hpp"
 
 #include "../../detail/MovableText.hpp"
 
@@ -48,14 +48,14 @@ namespace Xr
 
 					virtual ~Label() = default;
 
-					ContentAlignment GetAlignment() const;
-					void SetAlignment(const ContentAlignment &alignment);
+					Flow::ContentAlignment GetAlignment() const;
+					void SetAlignment(const Flow::ContentAlignment &alignment);
 
 					double GetCharacterHeight() const;
 					void SetCharacterHeight(double characterHeight);
 
-					ContentDirection GetDirection() const;
-					void SetDirection(const ContentDirection &direction);
+					Flow::ContentFlow GetDirection() const;
+					void SetDirection(const Flow::ContentFlow &direction);
 
 					OverflowMode GetOverflowMode() const;
 					void SetOverflowMode(OverflowMode overflowMode);
@@ -64,9 +64,9 @@ namespace Xr
 					Ogre::SceneNode *mInnerSceneNode;
 					std::unique_ptr<Xr::detail::MovableText> mOgreText;
 
-					Sources::WrapperSource<ContentAlignment> mAlignmentSource;
+					Sources::WrapperSource<Flow::ContentAlignment> mAlignmentSource;
 					Sources::WrapperSource<double> mCharacterHeightSource;
-					Sources::WrapperSource<ContentDirection> mDirectionSource;
+					Sources::WrapperSource<Flow::ContentFlow> mDirectionSource;
 					Sources::WrapperSource<OverflowMode> mOverflowModeSource;
 
 					virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;

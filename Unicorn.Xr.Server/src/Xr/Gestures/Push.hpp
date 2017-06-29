@@ -21,7 +21,14 @@ namespace Gestures
 			Geometry::Box GetBox() const;
 			boost::qvm::vec<double, 3> GetDirection() const;
 			Pose GetPose() const;
+
+			template <typename Func>
+			boost::signals2::connection AddBoxChangedHandler(Func &&func) { return mBoxChanged.connect(func); }
+			template <typename Func>
+			void RemoveBoxChangedHandler(Func &&func) { mBoxChanged.disconnect(func); }
 		protected:
+			boost::signals2::signal<void (const Geometry::Box &oldBox, const Geometry::Box &newBox)> mBoxChanged;
+
 			Geometry::Box mBox;
 			boost::qvm::vec<double, 3> mDirection;
 

@@ -31,7 +31,7 @@ static bool Intersects(shared_ptr<Entity> entity, const Box &box)
 	const Box &entityBox = entity->GetGestureBoundingBox();
 	const Box &boxLocal = box.RelativeTo(entity->GetAbsolutePose());
 
-	return entityBox.Intersects(boxLocal);
+	return bool(entityBox.Penetrates(boxLocal));
 }
 
 void Push::Propogate(shared_ptr<Entity> entity)
@@ -93,13 +93,17 @@ AbsolutePush::AbsolutePush(const Box &box, const vec<double, 3> &direction) :
 
 void AbsolutePush::SetPose(const Pose &pose)
 {
-	exchange(mBox.Pose, pose);
+	auto oldPose = exchange(mBox.Pose, pose);
+
+	mBoxChanged(Box(oldPose, mBox.Size), Box(pose, mBox.Size));
 	mUpdated();
 }
 
 void AbsolutePush::SetBox(const Box &box)
 {
-	exchange(mBox, box);
+	auto oldBox = exchange(mBox, box);
+
+	mBoxChanged(oldBox, box);
 	mUpdated();
 }
 

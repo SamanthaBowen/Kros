@@ -3,6 +3,8 @@
 
 #include <array>
 
+#include <boost/optional/optional.hpp>
+
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/vec_mat_operations.hpp>
@@ -55,7 +57,18 @@ namespace Geometry
 
 		bool Contains(const Sphere &sphere) const;
 		bool Intersects(const Sphere &sphere) const;
-		bool Intersects(const Box &other) const;
+
+		boost::optional<boost::qvm::vec<double, 3>> Penetrates
+		(
+			const Box &other,
+			const boost::optional<boost::qvm::vec<double, 3>> &direction = boost::none
+		) const;
+
+		boost::qvm::vec<double, 3> GetContactOffsetFrom
+		(
+			const Box &other,
+			const boost::qvm::vec<double, 3> &direction
+		) const;
 	};
 
 	inline Box Box::RelativeTo(const Xr::Pose &pose) const

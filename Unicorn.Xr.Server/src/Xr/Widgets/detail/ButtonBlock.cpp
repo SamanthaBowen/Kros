@@ -1,4 +1,5 @@
 #include <cmath>
+#include <limits>
 
 #include <boost/algorithm/clamp.hpp>
 #include <boost/qvm/quat_operations.hpp>
@@ -6,6 +7,7 @@
 #include "../../Gestures/Grab.hpp"
 #include "../../Gestures/Push.hpp"
 #include "../../Gestures/RelativeGrab.hpp"
+#include "../../Gestures/RelativePush.hpp"
 
 #include "../../Parts/Cube.hpp"
 
@@ -15,19 +17,28 @@ using namespace std;
 
 using namespace boost::algorithm;
 using namespace boost::qvm;
+using namespace boost::signals2;
 
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::detail;
 
-ButtonBlock::GrabInfo::GrabInfo(const std::shared_ptr<Gestures::RelativeGrab> &relative, boost::signals2::connection &&moveConnection) :
+ButtonBlock::GrabInfo::GrabInfo(const shared_ptr<RelativeGrab> &relative, connection &&moveConnection) :
 	Relative(relative),
 	Travel(0),
 	MoveConnection(move(moveConnection))
+{
+}
+
+ButtonBlock::PushInfo::PushInfo(const shared_ptr<RelativePush> &relative, connection &&boxChangedConnection, connection &&unmadeConnection) :
+	Relative(relative),
+	BoxChangedConnection(move(boxChangedConnection)),
+	UnmadeConnection(move(unmadeConnection))
 {
 }
 
@@ -126,6 +137,42 @@ void ButtonBlock::HandleGrabEnded(shared_ptr<Grab> grab)
 
 void ButtonBlock::HandlePushStarted(shared_ptr<Push> push)
 {
+	if (!mPushes.count(push))
+	{
+		shared_ptr<RelativePush> relative = make_shared<RelativePush>(push, GetParent());
+
+		auto pv = relative->GetBox().RelativeTo(GetPose()).Penetrates(GetGestureBoundingBox());
+
+		// Check if we are pushing on the front.
+		if (pv && Z(*pv) < 0)
+		{
+			mPushes.emplace
+			(
+				piecewise_construct,
+				make_tuple(push),
+				make_tuple
+				(
+					relative,
+					relative->AddBoxChangedHandler
+					(
+						[this, relative](auto &&o, auto &&n)
+						{
+							HandlePushBoxChanged(relative, o, n);
+						}
+					),
+					push->AddUnmadeHandler
+					(
+						[this, push]()
+						{
+							mPushes.erase(push);
+							const auto &positionOld = GetPosition();
+							SetPosition(X(positionOld), Y(positionOld), mMaxZ);
+						}
+					)
+				)
+			);
+		}
+	}
 }
 
 void ButtonBlock::HandlePushEnded(shared_ptr<Push> push)
@@ -170,4 +217,48 @@ void ButtonBlock::HandleGrabMoved(const shared_ptr<Gestures::RelativeGrab> &grab
 	const auto &positionOld = GetPosition();
 
 	SetPosition(X(positionOld), Y(positionOld), clamp(mMaxZ + travel, mMinZ, mMaxZ));
+}
+
+void ButtonBlock::HandlePushBoxChanged(const shared_ptr<RelativePush> &push, const Box &pushBoxOld, const Box &pushBoxNew)
+{
+	// Prioritize grabs and drop all pushes.
+	if (mGrabs.size())
+		mPushes.clear();
+	else
+	{
+		const auto &poseOld = GetPose();
+		const auto &pushBoxNewR = pushBoxNew.RelativeTo(poseOld);
+		const auto &gestureBoundingBox = GetGestureBoundingBox();
+
+		auto pv = pushBoxNewR.GetContactOffsetFrom(gestureBoundingBox, vec<double, 3>{{0, 0, -1}});
+
+		// Make sure there's still XY containment.
+		if
+		(
+			!pushBoxNewR.Penetrates
+			(
+				Box
+				(
+					gestureBoundingBox.Pose,
+					{{X(gestureBoundingBox.Size), Y(gestureBoundingBox.Size), numeric_limits<double>::infinity()}}
+				)
+			)
+		)
+		{
+			mPushes.erase(push->GetAbsolute());
+			SetPosition(X(poseOld.Position), Y(poseOld.Position), mMaxZ);
+		}
+		else
+		{
+			double newZ = Z(poseOld.Position) + Z(pv);
+
+			if (newZ > mMaxZ)
+			{
+				mPushes.erase(push->GetAbsolute());
+				SetPosition(X(poseOld.Position), Y(poseOld.Position), mMaxZ);
+			}
+			else
+				SetPosition(X(poseOld.Position), Y(poseOld.Position), clamp(newZ, mMinZ, mMaxZ));
+		}
+	}
 }

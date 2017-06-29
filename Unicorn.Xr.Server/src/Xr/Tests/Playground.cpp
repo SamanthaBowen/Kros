@@ -65,6 +65,8 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 				u8"Hold Left Mouse Button + Mouse Move: Grab and Drag Highlighted Box" u8"\n"
 				u8"                 Right Mouse Button: Place/Remove Second" u8"\n"
 				u8"                                     Stationary Grab" u8"\n"
+				u8"                Middle Mouse Button: Enable/Disable Pushing" u8"\n"
+				u8"                                     with 3D Cursor" u8"\n"
 				u8"                 Mouse Scroll Wheel: Move 3D Cursor    " u8"\n"
 				u8"                                     Forwards/Backwards" u8"\n"
 				u8"                                  P: Place Human Dummy at" u8"\n"
@@ -73,7 +75,7 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 		);
 	superspace->AddWidget(label);
 	label->SetPose(0.0, 0.0, -1.0);
-	label->SetSize({{1.25, 0.5, 0.05}});
+	label->SetSize({{1.25, 0.75, 0.05}});
 	label->SetAlignment
 	(
 		ContentAlignment
@@ -140,7 +142,7 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 		)
 	);
 	superspace->AddWidget(fpsLabel);
-	fpsLabel->SetPose({{0.0, 0.45, -0.85}}, rotx_quat(acos(0.0)/2));
+	fpsLabel->SetPose({{0.0, 0.6, -0.85}}, rotx_quat(acos(0.0)/2));
 	fpsLabel->SetSize({{1, 0.25, 0.05}});
 	fpsLabel->SetAlignment
 	(

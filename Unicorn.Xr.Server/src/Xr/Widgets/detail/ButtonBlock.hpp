@@ -13,6 +13,7 @@ namespace Xr
 	namespace Gestures
 	{
 		class RelativeGrab;
+		class RelativePush;
 	}
 
 	namespace Parts
@@ -53,13 +54,27 @@ namespace Xr
 					GrabInfo(const std::shared_ptr<Gestures::RelativeGrab> &relative, boost::signals2::connection &&moveConnection);
 				};
 
+				struct PushInfo
+				{
+					std::shared_ptr<Gestures::RelativePush> Relative;
+					boost::signals2::scoped_connection BoxChangedConnection;
+					boost::signals2::scoped_connection UnmadeConnection;
+
+					PushInfo
+					(
+						const std::shared_ptr<Gestures::RelativePush> &relative,
+						boost::signals2::connection &&boxChangedConnection,
+						boost::signals2::connection &&unmadeConnection
+					);
+				};
+
 				double mMinZ;
 				double mMaxZ;
 
 				std::shared_ptr<Parts::Cube> mCube;
 
 				std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;
-				std::unordered_map<std::shared_ptr<Gestures::Push>, boost::signals2::connection> mPushes;
+				std::unordered_map<std::shared_ptr<Gestures::Push>, PushInfo> mPushes;
 
 				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 				void UpdateParts();
@@ -70,6 +85,13 @@ namespace Xr
 				virtual void HandlePushEnded(std::shared_ptr<Gestures::Push> grab) override;
 
 				void HandleGrabMoved(const std::shared_ptr<Gestures::RelativeGrab> &grab, const Pose &grabPoseOld, const Pose &grabPoseNew);
+
+				void HandlePushBoxChanged
+				(
+					const std::shared_ptr<Gestures::RelativePush> &push,
+					const Geometry::Box &pushBoxOld,
+					const Geometry::Box &pushBoxNew
+				);
 		};
 	}
 	}

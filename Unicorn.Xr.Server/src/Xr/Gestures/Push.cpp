@@ -1,0 +1,110 @@
+#include <limits>
+#include <map>
+#include <memory>
+#include <utility>
+
+#include <boost/optional.hpp>
+#include <boost/qvm/mat_operations.hpp>
+
+#include "Push.hpp"
+
+using namespace std;
+
+using namespace boost::qvm;
+
+using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Gestures;
+
+Push::Push()
+{
+}
+
+Push::Push(const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction) :
+	mBox(box),
+	mDirection(direction)
+{
+}
+
+static bool Intersects(shared_ptr<Entity> entity, const Box &box)
+{
+	const Box &entityBox = entity->GetGestureBoundingBox();
+	const Box &boxLocal = box.RelativeTo(entity->GetAbsolutePose());
+
+	return entityBox.Intersects(boxLocal);
+}
+
+void Push::Propogate(shared_ptr<Entity> entity)
+{
+	if (entity->GetParent() == nullptr)
+		PropogateImpl(entity);
+}
+
+Box Push::GetBox() const
+{
+	return mBox;
+}
+
+vec<double, 3> Push::GetDirection() const
+{
+	return mDirection;
+}
+
+Pose Push::GetPose() const
+{
+	return mBox.Pose;
+}
+
+bool Push::PropogateImpl(shared_ptr<Entity> entity)
+{
+	if (Intersects(entity, mBox))
+	{
+		if (entity->GetPushTargetable())
+			Target(entity);
+
+		for (auto &&child : entity->GetChildren())
+		{
+			if (!PropogateImpl(child))
+				UntargetAll(child);
+		}
+
+		return true;
+	}
+	else
+		return false;
+}
+
+void Push::UntargetAll(shared_ptr<Entity> entity)
+{
+	Untarget(entity);
+
+	for (auto &&child : entity->GetChildren())
+		UntargetAll(child);
+}
+
+AbsolutePush::AbsolutePush()
+{
+}
+
+AbsolutePush::AbsolutePush(const Box &box, const vec<double, 3> &direction) :
+	Push(box, direction)
+{
+}
+
+void AbsolutePush::SetPose(const Pose &pose)
+{
+	exchange(mBox.Pose, pose);
+	mUpdated();
+}
+
+void AbsolutePush::SetBox(const Box &box)
+{
+	exchange(mBox, box);
+	mUpdated();
+}
+
+void AbsolutePush::SetDirection(const vec<double, 3> &direction)
+{
+	exchange(mDirection, direction);
+	mUpdated();
+}

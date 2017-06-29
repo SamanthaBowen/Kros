@@ -56,15 +56,6 @@ Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 			}
 		);
 
-	mSizeChangedConnection =
-		AddSizeChangedHandler
-		(
-			[this](auto &&o, auto &&n)
-			{
-				HandleSizeChanged(n);
-			}
-		);
-
 	UpdateAlignmentAll();
 	mOgreText->SetCharacterHeight(GetCharacterHeight());
 	mOgreText->SetColour(Ogre::ColourValue::White);
@@ -171,7 +162,7 @@ void Label::HandleValueChanged(boost::optional<const Utils::Text::utf8 &> value)
 	UpdateOverflow();
 }
 
-void Label::HandleSizeChanged(const vec<double, 3> &size)
+void Label::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
 	UpdateAlignmentExternalOnly();
 	UpdateOverflow();

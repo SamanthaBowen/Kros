@@ -30,6 +30,8 @@ namespace Xr
 				End = 1,
 			};
 
+			static double GetZ(LinearPosition position, ContentAlignmentMode mode = ContentAlignmentMode::AutoLogical);
+
 			ContentAlignmentMode Mode;
 			boost::qvm::vec<LinearPosition, 3> Positions;
 
@@ -41,6 +43,24 @@ namespace Xr
 
 			boost::qvm::vec<double, 3> GetXYZ(ContentDirection direction) const;
 	};
+
+	inline double ContentAlignment::GetZ(ContentAlignment::LinearPosition position, ContentAlignmentMode mode)
+	{
+		constexpr char zDirection = char(ContentLinearDirection::Decreasing);
+
+		switch (mode)
+		{
+			case ContentAlignmentMode::AutoLogical:
+			case ContentAlignmentMode::HorizontalLogical:
+				return double(char(position) * zDirection);
+				break;
+			case ContentAlignmentMode::XYZ:
+				return double(char(position));
+				break;
+			default:
+				throw std::invalid_argument("Invalid Content Alignment Mode (not listed in enum)");
+		}
+	}
 
 	inline boost::qvm::vec<double, 3> ContentAlignment::GetXYZ(ContentDirection direction) const
 	{

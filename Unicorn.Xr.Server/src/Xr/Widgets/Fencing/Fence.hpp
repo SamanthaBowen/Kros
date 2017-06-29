@@ -45,7 +45,7 @@ namespace Fencing
 				mFaceY0, mFaceY1,
 				mFaceZ0, mFaceZ1;
 
-			void HandleSizeChanged(const boost::qvm::vec<double, 3> &newSize);
+			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 	};
 }
 }

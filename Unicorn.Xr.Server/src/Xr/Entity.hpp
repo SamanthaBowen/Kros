@@ -109,6 +109,7 @@ namespace Xr
 			virtual bool GetPointingTargetable() const;
 			virtual bool GetTouchTargetable() const;
 			virtual bool GetGrabTargetable() const;
+			virtual bool GetPushTargetable() const;
 		protected:
 			template <typename T>
 			T AddChild(T &&child)

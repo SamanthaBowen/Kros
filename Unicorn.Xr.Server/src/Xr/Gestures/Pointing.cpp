@@ -103,7 +103,6 @@ AbsolutePointing::AbsolutePointing(const Ray &ray) :
 
 void AbsolutePointing::SetRay(const Ray &ray)
 {
-	auto &&oldRay = exchange(mRay, ray);
-
+	exchange(mRay, ray);
 	mUpdated();
 }

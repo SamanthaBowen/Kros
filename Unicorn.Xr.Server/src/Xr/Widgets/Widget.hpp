@@ -9,6 +9,7 @@
 #include <boost/signals2/signal.hpp>
 
 #include "../Gestures/Grab.hpp"
+#include "../Gestures/Push.hpp"
 #include "../Entity.hpp"
 
 namespace Unicorn
@@ -44,12 +45,16 @@ namespace Widgets
 			template <typename Func>
 			void RemoveUntargetedByGestureHandler(Func &&func) { mUntargetedByGesture.disconnect(func); }
 		protected:
+			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize);
+
 			virtual void HandlePointingStarted();
 			virtual void HandlePointingEnded();
 			virtual void HandleTouchStarted();
 			virtual void HandleTouchEnded();
 			virtual void HandleGrabStarted(std::shared_ptr<Gestures::Grab> grab);
 			virtual void HandleGrabEnded(std::shared_ptr<Gestures::Grab> grab);
+			virtual void HandlePushStarted(std::shared_ptr<Gestures::Push> push);
+			virtual void HandlePushEnded(std::shared_ptr<Gestures::Push> push);
 		private:
 			struct GestureSubscription
 			{

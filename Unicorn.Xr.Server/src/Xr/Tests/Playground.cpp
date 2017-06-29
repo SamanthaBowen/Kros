@@ -10,9 +10,11 @@
 
 #include "../Viewers/SimulatorViewer.hpp"
 
+#include "../Widgets/ButtonBase.hpp"
 #include "../Widgets/TestWidget.hpp"
 #include "../Widgets/Containers/Space.hpp"
 #include "../Widgets/Features/Label.hpp"
+#include "../Widgets/Features/ProcedureButton.hpp"
 #include "../Widgets/Features/Sources/PropertySource.hpp"
 #include "../Widgets/Features/Sources/FramePolledPropertySource.hpp"
 
@@ -159,6 +161,8 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	testSpace->SetSize({{0.75, 0.75, 0.75}});
 	testSpace->SetAllowUserArrangement(true);
 
+	testSpace->AddWidget(yield_shared(new ProcedureButton("Test Button", [label](){ label->SetValue(u8"Hello World!"); })));
+	/*
 	testSpace->AddWidget(yield_shared(new TestWidget()));
 	testSpace->AddWidget(yield_shared(new TestWidget()));
 	testSpace->AddWidget(yield_shared(new TestWidget()));
@@ -167,4 +171,5 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	testSpace->AddWidget(yield_shared(new TestWidget()));
 	testSpace->AddWidget(yield_shared(new TestWidget()));
 	testSpace->AddWidget(yield_shared(new TestWidget()));
+	*/
 }

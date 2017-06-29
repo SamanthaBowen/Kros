@@ -32,6 +32,7 @@ namespace Xr
 		class AbsolutePointing;
 		class AbsoluteTouch;
 		class AbsoluteGrab;
+		class AbsolutePush;
 	}
 
 	namespace Reference
@@ -76,6 +77,7 @@ namespace Xr
 				std::shared_ptr<Gestures::AbsoluteTouch> mXrGestureTouch;
 				std::shared_ptr<Gestures::AbsoluteGrab> mXrGestureGrabPrimary;
 				std::shared_ptr<Gestures::AbsoluteGrab> mXrGestureGrabSecondary;
+				std::shared_ptr<Gestures::AbsolutePush> mXrGesturePush;
 
 				MouseMode mXrMouseMode;
 				boost::qvm::vec<int, 2> mXrMouseXYi;

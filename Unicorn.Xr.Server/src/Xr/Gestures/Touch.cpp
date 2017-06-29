@@ -72,7 +72,6 @@ AbsoluteTouch::AbsoluteTouch(const Sphere &sphere) :
 
 void AbsoluteTouch::SetSphere(const Sphere &sphere)
 {
-	auto &&oldSphere = exchange(mSphere, sphere);
-
+	exchange(mSphere, sphere);
 	mUpdated();
 }

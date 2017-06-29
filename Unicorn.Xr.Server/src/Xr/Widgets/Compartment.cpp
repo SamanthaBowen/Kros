@@ -24,8 +24,6 @@ Compartment::Compartment(shared_ptr<Widget> inner) :
 	mAllowUserMovement(),
 	mAllowUserResizing()
 {
-	AddSizeChangedHandler([this](auto &&, auto &&newSize) { HandleSizeChanged(newSize); });
-
 	mInnerPoseChangedConnection = mInner->AddPoseChangedHandler([this](auto &&o, auto &&n) { HandleInnerPoseChanged(n); });
 	mInnerSizeChangedConnection = mInner->AddSizeChangedHandler([this](auto &&o, auto &&n) { HandleInnerSizeChanged(n); });
 
@@ -165,7 +163,7 @@ void Compartment::HandleGrabEndedImpl(shared_ptr<Grab> grab)
 		mGrabbedChanged(false);
 }
 
-void Compartment::HandleSizeChanged(const vec<double, 3> &newSize)
+void Compartment::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
 	mFence->SetSize(newSize);
 }

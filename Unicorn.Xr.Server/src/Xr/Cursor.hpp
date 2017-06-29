@@ -3,6 +3,11 @@
 
 #include "Entity.hpp"
 
+namespace Ogre
+{
+	class SceneNode;
+}
+
 namespace Unicorn
 {
 	namespace Xr
@@ -11,9 +16,23 @@ namespace Unicorn
 			public Entity
 		{
 			public:
+				enum class Mode
+				{
+					Normal,
+					Push
+				};
+
 				Cursor();
+
+				Mode GetMode() const;
+				void SetMode(Mode mode);
 			protected:
 				virtual void HandleSceneChanged() override;
+			private:
+				Mode mMode;
+				Ogre::SceneNode *mOgreInner;
+
+				void UpdateMode();
 		};
 	}
 }

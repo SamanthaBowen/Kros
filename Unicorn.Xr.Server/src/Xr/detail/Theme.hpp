@@ -12,6 +12,8 @@ namespace detail
 {
 	class Theme
 	{
+		// TODO: Switch to Textures
+
 		public:
 			static Theme &GetFallbackTheme();
 
@@ -19,18 +21,26 @@ namespace detail
 
 			double GetOuterMargin() const;
 			double GetInnerMargin() const;
+
 			double GetFenceCornerThickness() const;
 			double GetFenceEdgeThickness() const;
 			double GetFenceFaceThickness() const;
 
+			double GetButtonBlockDepth() const;
+			double GetButtonSlotDepth() const;
+			double GetButtonSlotInnerMargin() const;
+			double GetButtonMaxTravel() const;
+
 			const Ogre::MaterialPtr &GetRegularMaterial();
 			const Ogre::MaterialPtr &GetHighlightedMaterial();
+
 			const Ogre::MaterialPtr &GetBackgroundMaterial();
 			const Ogre::MaterialPtr &GetTestMaterial();
 
 			const Ogre::MeshPtr &GetCubeMesh();
 			const Ogre::MeshPtr &GetPlaneMesh();
 			const Ogre::MeshPtr &GetTestCubeMesh();
+			const Ogre::MeshPtr &GetTestDangerCubeMesh();
 
 			Theme(Ogre::SceneManager *sceneManager);
 		private:
@@ -46,6 +56,7 @@ namespace detail
 			Ogre::MeshPtr mMeshCube;
 			Ogre::MeshPtr mMeshPlane;
 			Ogre::MeshPtr mMeshCubeTest;
+			Ogre::MeshPtr mMeshCubeTestDanger;
 
 			Theme();
 	};

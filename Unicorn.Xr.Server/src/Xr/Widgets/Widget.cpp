@@ -43,6 +43,7 @@ void Widget::SetSize(const vec<double, 3> &size)
 	vec<double, 3> oldSize = exchange(mSize, size);
 
 	SetGestureBoundingBox(Box(Pose(), size));
+	HandleSizeChanged(oldSize, size);
 	mSizeChanged(oldSize, size);
 }
 
@@ -75,6 +76,8 @@ void Widget::OnTargetedByGesture(shared_ptr<Gesture> gesture)
 		}
 		else if (const auto &grab = dynamic_pointer_cast<Grab>(gesture))
 			HandleGrabStarted(grab);
+		else if (const auto &push = dynamic_pointer_cast<Push>(gesture))
+			HandlePushStarted(push);
 	}
 }
 
@@ -97,7 +100,13 @@ void Widget::OnUntargetedByGesture(shared_ptr<Gesture> gesture)
 		}
 		else if (const auto &grab = dynamic_pointer_cast<Grab>(gesture))
 			HandleGrabEnded(grab);
+		else if (const auto &push = dynamic_pointer_cast<Push>(gesture))
+			HandlePushEnded(push);
 	}
+}
+
+void Widget::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+{
 }
 
 void Widget::HandlePointingStarted()
@@ -121,5 +130,13 @@ void Widget::HandleGrabStarted(shared_ptr<Grab> grab)
 }
 
 void Widget::HandleGrabEnded(shared_ptr<Grab> grab)
+{
+}
+
+void Widget::HandlePushStarted(shared_ptr<Push> push)
+{
+}
+
+void Widget::HandlePushEnded(shared_ptr<Push> push)
 {
 }

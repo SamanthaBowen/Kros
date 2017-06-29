@@ -9,6 +9,7 @@
 #include "../Gestures/Pointing.hpp"
 #include "../Gestures/Touch.hpp"
 #include "../Gestures/Grab.hpp"
+#include "../Gestures/Push.hpp"
 
 #include "../Reference/HumanScale.hpp"
 #include "../Reference/HumanDummy.hpp"
@@ -195,8 +196,16 @@ bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
 
 	if (mXrGestureGrabPrimary)
 	{
-		mXrGestureGrabPrimary->SetPose(mXrCursor->GetAbsolutePose());
+		mXrGestureGrabPrimary->SetPose(cursorAbsPose);
 		mXrGestureGrabPrimary->SetRadius(0);
+	}
+
+	if (mXrGesturePush)
+	{
+		auto delta = cursorAbsPose.Position - mXrGesturePush->GetPose().Position;
+
+		mXrGesturePush->SetPose(cursorAbsPose);
+		mXrGesturePush->SetDirection(normalized(delta + GetAbsoluteOrientation() * vec<double, 3>{{0, 0, -2}}));
 	}
 
 	// TODO: Hack, use events instead.
@@ -210,6 +219,9 @@ bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
 
 		if (mXrGestureGrabSecondary)
 			root->InjectGesture(mXrGestureGrabSecondary);
+
+		if (mXrGesturePush)
+			root->InjectGesture(mXrGesturePush);
 	}
 
 	return true;
@@ -327,6 +339,25 @@ bool SimulatorViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
 				mXrCursorSecondaryGrab->SetParent(GetRoot());
 				mXrCursorSecondaryGrab->SetPose(mXrCursor->GetAbsolutePose());
 				mXrGestureGrabSecondary = make_shared<AbsoluteGrab>(mXrCursorSecondaryGrab->GetAbsolutePose(), 0);
+			}
+			break;
+		case OIS::MB_Middle:
+			if (mXrGesturePush)
+			{
+				mXrCursor->SetMode(Cursor::Mode::Normal);
+				mXrGesturePush->Unmake();
+				mXrGesturePush = nullptr;
+			}
+			else
+			{
+				mXrCursor->SetMode(Cursor::Mode::Push);
+
+				mXrGesturePush =
+					make_shared<AbsolutePush>
+					(
+						Box(mXrCursor->GetAbsolutePose(), {{0.01, 0.01, 0.01}}),
+						GetAbsoluteOrientation() * vec<double, 3>{{0, 0, -1}}
+					);
 			}
 			break;
 		default:

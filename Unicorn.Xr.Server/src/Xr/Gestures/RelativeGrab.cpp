@@ -51,3 +51,8 @@ Pose RelativeGrab::GetOriginalPose() const
 {
 	return mPoseOriginal;
 }
+
+shared_ptr<Grab> RelativeGrab::GetAbsolute() const
+{
+	return mAbsolute;
+}

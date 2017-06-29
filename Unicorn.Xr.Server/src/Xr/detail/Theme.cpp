@@ -117,7 +117,6 @@ MaterialPtr GenerateTestMaterial()
 	p0->setSpecular(ColourValue(1, 1, 1, 1));
 
 	return mat;
-
 }
 
 MeshPtr GenerateCubeMesh(MaterialPtr mat)
@@ -225,8 +224,8 @@ MeshPtr GeneratePlaneMesh(MaterialPtr mat)
 		mo->colour(cBackgroundColorShade0);
 
 		// Front
-		mo->triangle(0, 1, 2);
-		mo->triangle(2, 1, 3);
+		mo->triangle(2, 1, 0);
+		mo->triangle(3, 1, 2);
 	}
 	mo->end();
 
@@ -303,6 +302,76 @@ MeshPtr GenerateTestCubeMesh(MaterialPtr mat)
 	return mo->convertToMesh("Unicorn_Xr_Cube_Test");
 }
 
+MeshPtr GenerateTestDangerCubeMesh(MaterialPtr mat)
+{
+	shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Cube_TestDanger"));
+
+	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, cResourceGroupName);
+	{
+		const float width = 1;
+		const float r = width / 2;
+
+		// Right Upper Front = 0
+		mo->position(r, r, r);
+		mo->colour(Ogre::ColourValue(1, 0.5, 0.5, 1));
+
+		// Right Upper Back = 1
+		mo->position(r, r, -r);
+		mo->colour(Ogre::ColourValue(1, 0.5, 0, 1));
+
+		// Right Lower Front = 2
+		mo->position(r, -r, r);
+		mo->colour(Ogre::ColourValue(1, 0, 0.5, 1));
+
+		// Right Lower Back = 3
+		mo->position(r, -r, -r);
+		mo->colour(Ogre::ColourValue(1, 0, 0, 1));
+
+		// Left Upper Front = 4
+		mo->position(-r, r, r);
+		mo->colour(Ogre::ColourValue(0.5, 0.25, 0.25, 1));
+
+		// Left Upper Back = 5
+		mo->position(-r, r, -r);
+		mo->colour(Ogre::ColourValue(0.5, 0.25, 0, 1));
+
+		// Left Lower Front = 6
+		mo->position(-r, -r, r);
+		mo->colour(Ogre::ColourValue(0.5, 0, 0.05, 1));
+
+		// Left Lower Back = 7
+		mo->position(-r, -r, -r);
+		mo->colour(Ogre::ColourValue(0, 0, 0, 1));
+
+		// Front
+		mo->triangle(0, 6, 2);
+		mo->triangle(6, 0, 4);
+
+		// Back
+		mo->triangle(7, 5, 1);
+		mo->triangle(1, 3, 7);
+
+		// Top
+		mo->triangle(5, 4, 0);
+		mo->triangle(0, 1, 5);
+
+		// Bottom
+		mo->triangle(7, 3, 2);
+		mo->triangle(2, 6, 7);
+
+		// Right
+		mo->triangle(3, 1, 0);
+		mo->triangle(0, 2, 3);
+
+		// Left
+		mo->triangle(4, 5, 7);
+		mo->triangle(7, 6, 4);
+	}
+	mo->end();
+
+	return mo->convertToMesh("Unicorn_Xr_Cube_TestDanger");
+}
+
 Theme *const Theme::gThemeFallback = new Theme();
 
 Theme &Theme::GetFallbackTheme()
@@ -328,6 +397,7 @@ Theme::Theme(SceneManager *sceneManager)
 	mMeshCube = GenerateCubeMesh(mMaterialRegular);
 	mMeshPlane = GeneratePlaneMesh(mMaterialBackground);
 	mMeshCubeTest = GenerateTestCubeMesh(mMaterialTest);
+	mMeshCubeTestDanger = GenerateTestDangerCubeMesh(mMaterialTest);
 }
 
 FontPtr Theme::GetFont()
@@ -342,7 +412,6 @@ double Theme::GetOuterMargin() const
 
 double Theme::GetInnerMargin() const
 {
-	//return GetFenceCornerThickness()/2;
 	return 0.02;
 }
 
@@ -359,6 +428,26 @@ double Theme::GetFenceEdgeThickness() const
 double Theme::GetFenceFaceThickness() const
 {
 	return 0.005;
+}
+
+double Theme::GetButtonBlockDepth() const
+{
+	return 0.025;
+}
+
+double Theme::GetButtonSlotDepth() const
+{
+	return GetButtonBlockDepth();
+}
+
+double Theme::GetButtonSlotInnerMargin() const
+{
+	return 0.005;
+}
+
+double Theme::GetButtonMaxTravel() const
+{
+	return 0.75 * GetButtonSlotDepth();
 }
 
 const MaterialPtr &Theme::GetRegularMaterial()
@@ -394,4 +483,9 @@ const MeshPtr &Theme::GetPlaneMesh()
 const MeshPtr &Theme::GetTestCubeMesh()
 {
 	return mMeshCubeTest;
+}
+
+const MeshPtr &Theme::GetTestDangerCubeMesh()
+{
+	return mMeshCubeTestDanger;
 }

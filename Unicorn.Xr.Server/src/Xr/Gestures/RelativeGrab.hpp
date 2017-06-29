@@ -24,6 +24,8 @@ namespace Gestures
 			Pose GetPose() const;
 			Pose GetOriginalPose() const;
 
+			std::shared_ptr<Grab> GetAbsolute() const;
+
 			template <typename Func>
 			boost::signals2::connection AddPoseChangedHandler(Func &&func) { return mPoseChanged.connect(func); }
 			template <typename Func>

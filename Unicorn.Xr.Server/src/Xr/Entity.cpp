@@ -309,6 +309,11 @@ bool Entity::GetGrabTargetable() const
 	return false;
 }
 
+bool Entity::GetPushTargetable() const
+{
+	return false;
+}
+
 void Entity::InjectGesture(shared_ptr<Gesture> gesture)
 {
 	if (gesture->GetMade())

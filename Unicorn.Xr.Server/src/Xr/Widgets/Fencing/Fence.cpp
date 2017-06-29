@@ -52,8 +52,6 @@ Fence::Fence() :
 	AddGrabChangedHandler(mCornerX1Y0Z1, mPieceGrabChangedHandler);
 	AddGrabChangedHandler(mCornerX1Y1Z0, mPieceGrabChangedHandler);
 	AddGrabChangedHandler(mCornerX1Y1Z1, mPieceGrabChangedHandler);
-
-	AddSizeChangedHandler([this](auto &&, auto &&newSize) { HandleSizeChanged(newSize); });
 }
 
 void Fence::SetHighlighted(bool highlighted)
@@ -105,7 +103,7 @@ boost::optional<vec<bool, 3>> Fence::GetCornerInfo(const shared_ptr<Entity> &cor
 	return boost::none;
 }
 
-void Fence::HandleSizeChanged(const vec<double, 3> &newSize)
+void Fence::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
 	const auto &arrangementSize = newSize - GetTheme()->GetFenceCornerThickness() * vec<double, 3>{{1, 1, 1}};
 
@@ -160,18 +158,18 @@ void Fence::HandleSizeChanged(const vec<double, 3> &newSize)
 	mEdgeZ0b11->SetPose(Pose(x, y, 0, roty));
 	mEdgeZ0b11->SetLength(depth);
 
-	mFaceX0->SetPose(Pose(-x, 0, 0, rotym));
+	mFaceX0->SetPose(Pose(-x, 0, 0, roty));
 	mFaceX0->SetWidthAndHeight({{depth, height}});
-	mFaceX1->SetPose(Pose(x, 0, 0, roty));
+	mFaceX1->SetPose(Pose(x, 0, 0, rotym));
 	mFaceX1->SetWidthAndHeight({{depth, height}});
 
-	mFaceY0->SetPose(Pose(0, -y, 0, rotx));
+	mFaceY0->SetPose(Pose(0, -y, 0, rotxm));
 	mFaceY0->SetWidthAndHeight({{width, depth}});
-	mFaceY1->SetPose(Pose(0, y, 0, rotxm));
+	mFaceY1->SetPose(Pose(0, y, 0, rotx));
 	mFaceY1->SetWidthAndHeight({{width, depth}});
 
-	mFaceZ0->SetPose(Pose(0, 0, -z, roty_quat(tauDiv4 * 2.0)));
+	mFaceZ0->SetPose(Pose(0, 0, -z));
 	mFaceZ0->SetWidthAndHeight({{width, height}});
-	mFaceZ1->SetPose(Pose(0, 0, z));
+	mFaceZ1->SetPose(Pose(0, 0, z, roty_quat(tauDiv4 * 2.0)));
 	mFaceZ1->SetWidthAndHeight({{width, height}});
 }

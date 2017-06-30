@@ -112,7 +112,6 @@ Mpv BoxGetMpv(const Box &subject, const Box &other, DepthFunc &&getDepth)
 
 			if (IsGoodDepth(getDepth(axis, min0, max0, min1, max1), depth))
 			{
-				// TODO: Fix, since this can prioritize the opposite of what we want as long as it's "less"?
 				if (abs(depth) < minimumDepth)
 				{
 					minimumDepth = abs(depth);
@@ -127,6 +126,10 @@ Mpv BoxGetMpv(const Box &subject, const Box &other, DepthFunc &&getDepth)
 	return minimumVector;
 }
 
+array<vec<double, 3>, 8> Box::GetCorners() const
+{
+	return ::GetCorners(*this, *this);
+}
 
 bool Box::Contains(const Box &other) const
 {

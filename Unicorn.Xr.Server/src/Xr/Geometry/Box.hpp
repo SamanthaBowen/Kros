@@ -4,7 +4,6 @@
 #include <array>
 
 #include <boost/optional/optional.hpp>
-
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/vec_mat_operations.hpp>
@@ -42,6 +41,7 @@ namespace Geometry
 		}
 
 		double GetVolume() const;
+		std::array<boost::qvm::vec<double, 3>, 8> GetCorners() const;
 
 		inline bool Contains(const boost::qvm::vec<double, 3> &point) const
 		{

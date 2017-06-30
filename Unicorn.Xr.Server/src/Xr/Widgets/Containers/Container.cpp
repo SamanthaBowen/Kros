@@ -1,3 +1,4 @@
+#include "../../Parts/Cube.hpp"
 #include "Container.hpp"
 
 using namespace std;
@@ -9,8 +10,10 @@ using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Layouts;
 
 Container::Container() :
-	mAllowUserArrangement(false)
+	mAllowUserArrangement(false),
+	mDebugCube(AddChild(yield_shared(new Xr::Parts::Cube())))
 {
+	mDebugCube->SetVisible(false);
 }
 
 Container::WidgetInfo::WidgetInfo(Container &container, const shared_ptr<Widget> &inner) :
@@ -156,6 +159,8 @@ void Container::Arrange(const Layout::Arrangement &arrangement)
 {
 	const auto &theme = GetTheme();
 
+	bool setCube = false;
+
 	for (auto &&widgetAndBox : arrangement)
 	{
 		const auto &widget = widgetAndBox.first;
@@ -169,7 +174,17 @@ void Container::Arrange(const Layout::Arrangement &arrangement)
 			if (!(compartment->GetGrabbed() && mLayout->GetAllowUserResizing()))
 				widget->SetSize(widgetAndBox.second.Size - theme->GetInnerMargin() * vec<double, 3>{{2, 2, 2}});
 		}
+		else
+		{
+			setCube = true;
+			mDebugCube->SetPose(widgetAndBox.second.Pose);
+			mDebugCube->SetSize(widgetAndBox.second.Size);
+			mDebugCube->SetVisible(true);
+		}
 	}
+
+	if (!setCube)
+		mDebugCube->SetVisible(false);
 }
 
 void Container::HandleCompartmentGrabbedChanged(bool grabbed)

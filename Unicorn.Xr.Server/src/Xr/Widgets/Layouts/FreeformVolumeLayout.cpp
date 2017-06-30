@@ -1,10 +1,12 @@
 #include <iterator>
+#include <limits>
 #include <boost/qvm/vec_access.hpp>
 
 #include "../Containers/Container.hpp"
 #include "FreeformVolumeLayout.hpp"
 
 using namespace std;
+using namespace boost::qvm;
 
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
@@ -46,13 +48,57 @@ Layout::Arrangement FreeformVolumeLayout::ArrangeAll(shared_ptr<Container> conta
 		Pose pose = widget->GetPose();
 		const auto &containerBox = Box(Pose(), containerSize);
 		const auto &box = Box(pose, container->GetWidgetArrangementSize(widget));
+		bool arrange = false;
+		double minXOff = numeric_limits<double>::infinity();
+		double minYOff = numeric_limits<double>::infinity();
+		double minZOff = numeric_limits<double>::infinity();
+		double maxXOff = -numeric_limits<double>::infinity();
+		double maxYOff = -numeric_limits<double>::infinity();
+		double maxZOff = -numeric_limits<double>::infinity();
 
-		if (!containerBox.Contains(box))
+		for (auto &&corner : box.GetCorners())
 		{
-			pose.Position -= box.GetContainmentOffsetFrom(containerBox);
-			X(pose.Position) = clamp(X(pose.Position), minX, maxX);
-			Y(pose.Position) = clamp(Y(pose.Position), minY, maxY);
-			Z(pose.Position) = clamp(Z(pose.Position), minZ, maxZ);
+			minXOff = min(X(corner) - minX, minXOff);
+			minYOff = min(Y(corner) - minY, minYOff);
+			minZOff = min(Z(corner) - minZ, minZOff);
+			maxXOff = max(X(corner) - maxX, maxXOff);
+			maxYOff = max(Y(corner) - maxY, maxYOff);
+			maxZOff = max(Z(corner) - maxZ, maxZOff);
+
+			if (!containerBox.Contains(corner))
+				arrange = true;
+		}
+
+		if (arrange)
+		{
+			// If it's too big to fit anyway, let's just center.
+
+			if (-minXOff + maxXOff > 0)
+				X(pose.Position) = minXOff = maxXOff = 0;
+			else
+			{
+				minXOff = min(minXOff, 0.0);
+				maxXOff = max(maxXOff, 0.0);
+			}
+
+			if (-minYOff + maxYOff > 0)
+				Y(pose.Position) = minYOff = maxYOff = 0;
+			else
+			{
+				minYOff = min(minYOff, 0.0);
+				maxYOff = max(maxYOff, 0.0);
+			}
+
+			if (-minZOff + maxZOff > 0)
+				Z(pose.Position) = minZOff = maxZOff = 0;
+			{
+				minZOff = min(minZOff, 0.0);
+				maxZOff = max(maxZOff, 0.0);
+			}
+
+			X(pose.Position) = clamp(X(pose.Position) - minXOff - maxXOff, minX, maxX);
+			Y(pose.Position) = clamp(Y(pose.Position) - minYOff - maxYOff, minY, maxY);
+			Z(pose.Position) = clamp(Z(pose.Position) - minZOff - maxZOff, minZ, maxZ);
 
 			a[widget] = Box(pose, container->GetWidgetArrangementSize(widget));
 		}

@@ -3,6 +3,7 @@
 
 #include <memory>
 #include <unordered_map>
+#include <vector>
 
 #include <boost/range/any_range.hpp>
 #include <boost/range/adaptor/transformed.hpp>
@@ -30,28 +31,41 @@ namespace Xr
 				private:
 					struct WidgetInfo
 					{
+						size_t Index;
 						std::shared_ptr<Compartment> Compartment;
 						boost::signals2::scoped_connection CompartmentGrabbedChanged;
 						boost::signals2::scoped_connection CompartmentPoseChangedConnection;
 
-						WidgetInfo(Container &container, const std::shared_ptr<Widget> &inner);
+						WidgetInfo(Container &container, const std::shared_ptr<Widget> &inner, size_t index);
 					};
 
-					static std::shared_ptr<Widget> GetKey(std::pair<std::shared_ptr<Widget>, std::shared_ptr<Compartment>> kvPair);
-
 					std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mWidgetInfos;
+
+					// No container is good for arbitrary inserts, so might as well get blazing fast traversal.
+					std::vector<std::shared_ptr<Widget>> mWidgetsIndexed;
 				public:
 					Container();
 
-					inline auto GetWidgets() const// -> decltype(mCellsByWidget | boost::adaptors::transformed(GetKey))
+					auto GetWidgets() const // -> decltype(mWidgetInfos | boost::adaptors::transformed(GetKey))
 					{
 						return mWidgetInfos | boost::adaptors::transformed([](auto &&kv) { return kv.first; });
 					}
+
+					std::shared_ptr<Widget> GetWidgetByIndex(size_t index) const;
+					size_t GetIndexOfWidget(const std::shared_ptr<Widget> &widget) const;
 
 					template <typename T>
 					std::shared_ptr<T> AddWidget(std::shared_ptr<T> widget)
 					{
 						AddWidgetImpl(widget);
+
+						return widget;
+					}
+
+					template <typename T>
+					std::shared_ptr<T> AddWidget(std::shared_ptr<T> widget, size_t index)
+					{
+						AddWidgetImpl(widget, index);
 
 						return widget;
 					}
@@ -96,11 +110,22 @@ namespace Xr
 					std::shared_ptr<Parts::Cube> mDebugCube;
 
 					void AddWidgetImpl(std::shared_ptr<Widget> widget);
+					void AddWidgetImpl(std::shared_ptr<Widget> widget, size_t index);
 					void Arrange(const Layouts::Layout::Arrangement &arrangement);
 
 					void HandleCompartmentGrabbedChanged(bool grabbed);
 					void HandleCompartmentMoved();
 			};
+
+			inline std::shared_ptr<Widget> Container::GetWidgetByIndex(size_t index) const
+			{
+				return mWidgetsIndexed[index];
+			}
+
+			inline size_t Container::GetIndexOfWidget(const std::shared_ptr<Widget> &widget) const
+			{
+				return mWidgetInfos.at(widget).Index;
+			}
 		}
 	}
 }

@@ -6,7 +6,8 @@
 #include <OgreFrameListener.h>
 #include <OgreRoot.h>
 
-#include "PropertySource.hpp"
+#include "detail/MasterOgreFrameListener.hpp"
+#include "../Source.hpp"
 
 namespace Unicorn
 {
@@ -33,12 +34,12 @@ namespace Sources
 				mGet(get),
 				mSet(set)
 			{
-				Ogre::Root::getSingleton().addFrameListener(this);
+				detail::MasterOgreFrameListener::Instance.AddListener(this);
 			}
 
 			virtual ~FramePolledPropertySource() override
 			{
-				Ogre::Root::getSingleton().removeFrameListener(this);
+				detail::MasterOgreFrameListener::Instance.RemoveListener(this);
 			}
 
 			virtual bool CanGetValue() const override

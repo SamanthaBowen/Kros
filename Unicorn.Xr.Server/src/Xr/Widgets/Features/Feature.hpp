@@ -55,8 +55,7 @@ namespace Features
 				return mWrapperSource.GetInnerSource();
 			}
 
-			template <typename U>
-			void SetSource(std::shared_ptr<Source<U>> source)
+			void SetSource(std::shared_ptr<Source<T>> source)
 			{
 				mWrapperSource.SetInnerSource(source);
 			}

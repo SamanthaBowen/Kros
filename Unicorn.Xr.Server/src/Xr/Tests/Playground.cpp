@@ -91,22 +91,19 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	shared_ptr<Label> poseLabel = yield_shared(new Label("Test Pose Label"));
 	poseLabel->SetSource
 	(
-		static_pointer_cast<Source<utf8>>
+		make_shared<PropertySource<utf8>>
 		(
-			make_shared<PropertySource<utf8>>
-			(
-				[poseLabel]() -> utf8
-				{
-					auto pose = poseLabel->GetAbsolutePose();
+			[poseLabel]() -> utf8
+			{
+				auto pose = poseLabel->GetAbsolutePose();
 
-					return to_string(pose);
-				},
-				nullptr,
-				[poseLabel](auto &&fn) -> boost::signals2::connection
-				{
-					return poseLabel->AddAbsolutePoseChangedHandler([fn](auto &&o, auto &&n) { fn(to_string(o), to_string(n)); });
-				}
-			)
+				return to_string(pose);
+			},
+			nullptr,
+			[poseLabel](auto &&fn) -> boost::signals2::connection
+			{
+				return poseLabel->AddAbsolutePoseChangedHandler([fn](auto &&o, auto &&n) { fn(to_string(o), to_string(n)); });
+			}
 		)
 	);
 	superspace->AddWidget(poseLabel);
@@ -125,23 +122,27 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 		)
 	);
 
+	auto fpsLabelSpace = yield_shared(new Space());
+	superspace->AddWidget(fpsLabelSpace);
+	fpsLabelSpace->SetPose({{0.0, 0.6, -0.85}}, rotx_quat(acos(0.0)/2));
+	fpsLabelSpace->SetSize({{1, 0.25, 0.05}});
+	fpsLabelSpace->SetAllowUserArrangement(false);
+
 	shared_ptr<Label> fpsLabel = yield_shared(new Label("FPS Label"));
 	fpsLabel->SetSource
 	(
-		static_pointer_cast<Source<utf8>>
+		make_shared<FramePolledPropertySource<utf8>>
 		(
-			make_shared<FramePolledPropertySource<utf8>>
-			(
-				[viewer]() -> utf8
-				{
-					return "FPS: " + std::to_string(viewer->GetAverageFps());
-				},
-				nullptr
-			)
+			[viewer]() -> utf8
+			{
+				return "FPS: " + std::to_string(viewer->GetAverageFps());
+			},
+			nullptr
 		)
 	);
-	superspace->AddWidget(fpsLabel);
-	fpsLabel->SetPose({{0.0, 0.6, -0.85}}, rotx_quat(acos(0.0)/2));
+	fpsLabelSpace->AddWidget(fpsLabel);
+	//fpsLabel->SetPose({{0.0, 0.6, -0.85}}, rotx_quat(acos(0.0)/2));
+	fpsLabel->SetPose({{0.0, 0.0, 0.0}});
 	fpsLabel->SetSize({{1, 0.25, 0.05}});
 	fpsLabel->SetAlignment
 	(
@@ -156,13 +157,30 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 		)
 	);
 
+	static int sCounter = 0;
+
+	auto testButton =
+		yield_shared
+		(
+			new ProcedureButton
+			(
+				"Test Button",
+				[fpsLabel]()
+				{
+					fpsLabel->SetSource(make_shared<StorageSource<utf8>>());
+					fpsLabel->SetValue(u8"Button pressed " + std::to_string(++sCounter) + u8" times!");
+				}
+			)
+		);
+	fpsLabelSpace->AddWidget(testButton);
+	testButton->SetPose({{0.3, 0, 0}});
+	testButton->SetZAlignment(ContentAlignment::LinearPosition::End);
+
 	auto testSpace = yield_shared(new Space());
 	superspace->AddWidget(testSpace);
 	testSpace->SetPose({{1.2, 0, -0.9}}, roty_quat(-acos(0.0)/2));
 	testSpace->SetSize({{0.75, 0.75, 0.75}});
 	testSpace->SetAllowUserArrangement(true);
-
-	testSpace->AddWidget(yield_shared(new ProcedureButton("Test Button", [label](){ label->SetValue(u8"Hello World!"); })));
 
 	testSpace->AddWidget(yield_shared(new TestWidget()));
 	testSpace->AddWidget(yield_shared(new TestWidget()));

@@ -46,6 +46,8 @@ namespace Xr
 				virtual void HandlePressed();
 				virtual void HandleReleased();
 			private:
+				bool mIsPressed;
+
 				boost::signals2::signal<void (double oldTravelRatio, double newTravelRatio)> mTravelRatioChanged;
 				boost::signals2::signal<void ()> mPressed;
 				boost::signals2::signal<void ()> mReleased;

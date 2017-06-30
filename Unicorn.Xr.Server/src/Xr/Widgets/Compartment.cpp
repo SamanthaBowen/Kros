@@ -50,7 +50,7 @@ bool Compartment::GetTouchTargetable() const
 
 bool Compartment::GetGrabTargetable() const
 {
-	return true;
+	return mAllowUserMovement || mAllowUserResizing;
 }
 
 shared_ptr<Widget> Compartment::GetInnerWidget() const

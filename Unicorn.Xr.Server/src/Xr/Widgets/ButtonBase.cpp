@@ -1,8 +1,9 @@
 #include <cmath>
+#include <limits>
+
 #include <boost/qvm/quat_operations.hpp>
 
 #include "detail/ButtonBlock.hpp"
-
 #include "../Parts/Plane.hpp"
 
 #include "ButtonBase.hpp"
@@ -21,6 +22,7 @@ using namespace Unicorn::Xr::Widgets::detail;
 
 ButtonBase::ButtonBase() :
 	Widget("Button Base"),
+	mIsPressed(false),
 	mZAlignment(ContentAlignment::LinearPosition::Center),
 	mBlock(AddChild(yield_shared(new ButtonBlock()))),
 	mPlaneTop(AddChild(yield_shared(new Plane()))),
@@ -50,14 +52,16 @@ ButtonBase::ButtonBase() :
 				HandleTravelRatioChanged(oldRatio, newRatio);
 				mTravelRatioChanged(oldRatio, newRatio);
 
-				if (newRatio <= 0)
+				if (mIsPressed && newRatio <= 0)
 				{
+					mIsPressed = false;
 					mBlock->SetHighlighted(false);
 					HandleReleased();
 					mReleased();
 				}
-				else if (newRatio >= 1)
+				else if (!mIsPressed && newRatio >= 1)
 				{
+					mIsPressed = true;
 					mBlock->SetHighlighted(true);
 					HandlePressed();
 					mPressed();
@@ -136,8 +140,14 @@ void ButtonBase::UpdateParts()
 
 	double blockZ = blockAndSlotZ + blockAndSlotDepth/2 - Z(blockSize)/2;
 
+	// HACK: Temporarily make block unusable while we mutate it's position and size.
+	mBlock->SetMinZ(-numeric_limits<double>::infinity());
+	mBlock->SetMaxZ(numeric_limits<double>::infinity());
+
 	mBlock->SetPosition(0, 0, blockZ);
 	mBlock->SetSize(blockSize);
+
+	// Reenable Block
 	mBlock->SetMinZ(blockZ - maxTravel);
 	mBlock->SetMaxZ(blockZ);
 }

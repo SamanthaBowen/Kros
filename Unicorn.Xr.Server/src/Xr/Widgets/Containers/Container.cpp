@@ -16,7 +16,8 @@ Container::Container() :
 	mDebugCube->SetVisible(false);
 }
 
-Container::WidgetInfo::WidgetInfo(Container &container, const shared_ptr<Widget> &inner) :
+Container::WidgetInfo::WidgetInfo(Container &container, const shared_ptr<Widget> &inner, size_t index) :
+	Index(index),
 	Compartment(container.AddChild(yield_shared(new class Compartment(inner))))
 {
 	CompartmentGrabbedChanged =
@@ -41,15 +42,25 @@ Container::WidgetInfo::WidgetInfo(Container &container, const shared_ptr<Widget>
 
 void Container::AddWidgetImpl(shared_ptr<Widget> widget)
 {
+	AddWidgetImpl(widget, mWidgetsIndexed.size());
+}
+
+void Container::AddWidgetImpl(shared_ptr<Widget> widget, size_t index)
+{
 	if (!mWidgetInfos.count(widget))
 	{
 		AddChild(widget);
+
+		auto fixStart = mWidgetsIndexed.insert(mWidgetsIndexed.begin() + index, widget) + 1;
+
+		for (auto fixItr = fixStart; fixItr != mWidgetsIndexed.end(); ++fixItr)
+			--mWidgetInfos.at(*fixItr).Index;
 
 		mWidgetInfos.emplace
 		(
 			piecewise_construct,
 			make_tuple(widget),
-			tuple<Container&, const shared_ptr<Widget>&>(*this, widget)
+			tuple<Container&, const shared_ptr<Widget>&, size_t>(*this, widget, index)
 		);
 
 		const auto &widgetInfo = mWidgetInfos.at(widget);
@@ -69,6 +80,16 @@ bool Container::RemoveWidget(shared_ptr<Widget> widget)
 {
 	if (mWidgetInfos.count(widget))
 	{
+		// Unindex the Widget and Reindex the Ones After
+
+		size_t index = mWidgetInfos.at(widget).Index;
+		auto fixStart = mWidgetsIndexed.erase(mWidgetsIndexed.begin() + index);
+
+		for (auto fixItr = fixStart; fixItr != mWidgetsIndexed.end(); ++fixItr)
+			--mWidgetInfos.at(*fixItr).Index;
+
+		// Rearrange
+
 		const auto &arrangement = mLayout->ArrangeRemoved(static_pointer_cast<Container>(shared_from_this()), widget);
 		Arrange(arrangement);
 

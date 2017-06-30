@@ -44,9 +44,12 @@ Layout::Arrangement FreeformVolumeLayout::ArrangeAll(shared_ptr<Container> conta
 	for (auto &&widget : container->GetWidgets())
 	{
 		Pose pose = widget->GetPose();
+		const auto &containerBox = Box(Pose(), containerSize);
+		const auto &box = Box(pose, container->GetWidgetArrangementSize(widget));
 
-		if (!Box(Pose(), containerSize).Contains(pose.Position))
+		if (!containerBox.Contains(box))
 		{
+			pose.Position -= box.GetContainmentOffsetFrom(containerBox);
 			X(pose.Position) = clamp(X(pose.Position), minX, maxX);
 			Y(pose.Position) = clamp(Y(pose.Position), minY, maxY);
 			Z(pose.Position) = clamp(Z(pose.Position), minZ, maxZ);

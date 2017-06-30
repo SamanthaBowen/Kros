@@ -58,6 +58,8 @@ namespace Geometry
 		bool Contains(const Sphere &sphere) const;
 		bool Intersects(const Sphere &sphere) const;
 
+		bool Contains(const Box &other) const;
+
 		boost::optional<boost::qvm::vec<double, 3>> Penetrates
 		(
 			const Box &other,
@@ -69,6 +71,8 @@ namespace Geometry
 			const Box &other,
 			const boost::qvm::vec<double, 3> &direction
 		) const;
+
+		boost::qvm::vec<double, 3> GetContainmentOffsetFrom(const Box &other) const;
 	};
 
 	inline Box Box::RelativeTo(const Xr::Pose &pose) const

@@ -50,8 +50,6 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 
 	AddChild(superspace);
 
-	// TODO: Setting position of Widget should move Compartment, not Inner Widget.
-
 	auto label =
 		yield_shared
 		(
@@ -165,14 +163,13 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	testSpace->SetAllowUserArrangement(true);
 
 	testSpace->AddWidget(yield_shared(new ProcedureButton("Test Button", [label](){ label->SetValue(u8"Hello World!"); })));
-	/*
+
 	testSpace->AddWidget(yield_shared(new TestWidget()));
 	testSpace->AddWidget(yield_shared(new TestWidget()));
 	testSpace->AddWidget(yield_shared(new TestWidget()));
 	testSpace->AddWidget(yield_shared(new TestWidget()));
-	testSpace->AddWidget(yield_shared(new TestWidget()));
-	testSpace->AddWidget(yield_shared(new TestWidget()));
-	testSpace->AddWidget(yield_shared(new TestWidget()));
-	testSpace->AddWidget(yield_shared(new TestWidget()));
-	*/
+	//testSpace->AddWidget(yield_shared(new TestWidget()));
+	//testSpace->AddWidget(yield_shared(new TestWidget()));
+	//testSpace->AddWidget(yield_shared(new TestWidget()));
+	//testSpace->AddWidget(yield_shared(new TestWidget()));
 }

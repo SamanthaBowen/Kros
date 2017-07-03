@@ -9,13 +9,14 @@
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 
-#include "detail/Theme.hpp"
+#include "Unicorn/Xr/detail/Theme.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Tests;
 
 TestEntity::TestEntity(int extra) :
 	Entity("Test Entity")

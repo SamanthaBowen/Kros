@@ -4,8 +4,6 @@
 #include <memory>
 #include <boost/signals2/signal.hpp>
 
-#include "../Entity.hpp"
-
 namespace Unicorn
 {
 namespace Xr

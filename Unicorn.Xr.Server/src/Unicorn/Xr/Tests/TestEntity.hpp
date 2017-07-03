@@ -1,11 +1,13 @@
 #ifndef Unicorn_Xr_TestEntity_hpp
 #define Unicorn_Xr_TestEntity_hpp
 
-#include "Entity.hpp"
+#include "Unicorn/Xr/Entity.hpp"
 
 namespace Unicorn
 {
 namespace Xr
+{
+namespace Tests
 {
 	class TestEntity :
 		public Entity
@@ -15,6 +17,7 @@ namespace Xr
 		protected:
 			virtual void HandleSceneChanged() override;
 	};
+}
 }
 }
 

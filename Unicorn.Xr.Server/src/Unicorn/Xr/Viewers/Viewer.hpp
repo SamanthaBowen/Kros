@@ -1,7 +1,7 @@
 #ifndef Unicorn_Xr_Viewers_Viewer_hpp
 #define Unicorn_Xr_Viewers_Viewer_hpp
 
-#include "../Entity.hpp"
+#include "Unicorn/Xr/Entity.hpp"
 
 namespace Unicorn
 {

@@ -1,7 +1,7 @@
 #ifndef Unicorn_Xr_Reference_HumanDummy_hpp
 #define Unicorn_Xr_Reference_HumanDummy_hpp
 
-#include "../Entity.hpp"
+#include "Unicorn/Xr/Entity.hpp"
 
 namespace Unicorn
 {

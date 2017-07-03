@@ -24,7 +24,7 @@ Cube::Cube(vec<double, 3> size) :
 {
 }
 
-const vec<double, 3> &Cube::GetSize() const
+vec<double, 3> Cube::GetSize() const
 {
 	return mSize;
 }

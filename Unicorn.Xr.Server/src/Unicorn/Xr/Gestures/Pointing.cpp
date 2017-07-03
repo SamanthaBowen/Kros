@@ -1,3 +1,5 @@
+#include "Pointing.hpp"
+
 #include <limits>
 #include <map>
 #include <memory>
@@ -6,7 +8,7 @@
 #include <boost/optional.hpp>
 #include <boost/qvm/mat_operations.hpp>
 
-#include "Pointing.hpp"
+#include "Unicorn/Xr/Entity.hpp"
 
 using namespace std;
 

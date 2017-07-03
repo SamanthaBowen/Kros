@@ -56,13 +56,23 @@ namespace Xr
 			virtual ~Entity();
 
 			virtual XrSession *GetSession() const;		//!< \return The XR session that this entity is participating in.
-			std::shared_ptr<Entity> GetParent() const;	//!< \return The parent entity.
 			std::shared_ptr<Root> GetRoot();			//!< \return The Root this entity is a direct or indirect child of.
 
 			/*!
-				\brief Set this entity's parent.
+				\brief Get this entity's parent entity.
 
-				\param parent The new parent.
+				Get this entity's parent entity, which serves as the owner and origin of this entity.
+
+				\return The parent entity.
+			*/
+			std::shared_ptr<Entity> GetParent() const;
+
+			/*!
+				\brief Set this entity's parent entity.
+
+				Sets this entity's parent entity, which serves as the owner and origin of this entity.
+
+				\param parent The new parent entity.
 			*/
 			void SetParent(std::shared_ptr<Entity> parent);
 
@@ -73,7 +83,22 @@ namespace Xr
 
 			const std::unordered_set<std::shared_ptr<Entity>> &GetChildren() const;
 
+			/*!
+				\brief Get this entity's name.
+
+				Get this entity's name, which is a user-friendly tag for this entity.
+
+				\return The name.
+			*/
 			Utils::Text::utf8 GetName() const;
+
+			/*!
+				\brief Set this entity's name.
+
+				Sets this entity's name, which is a user-friendly tag for this entity.
+
+				\param name The new name.
+			*/
 			void SetName(const Utils::Text::utf8 &name);
 
 			template <typename Func>

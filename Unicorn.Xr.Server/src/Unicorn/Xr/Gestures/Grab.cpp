@@ -1,5 +1,6 @@
-#include <set>
 #include "Grab.hpp"
+
+#include <set>
 
 using namespace std;
 using namespace boost::qvm;

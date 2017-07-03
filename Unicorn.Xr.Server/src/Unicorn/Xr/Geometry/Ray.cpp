@@ -1,7 +1,7 @@
+#include "Ray.hpp"
+
 #include <OgreRay.h>
 #include <OgreAxisAlignedBox.h>
-
-#include "Ray.hpp"
 
 using namespace boost;
 

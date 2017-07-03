@@ -9,7 +9,7 @@
 #include <boost/qvm/vec_mat_operations.hpp>
 #include <boost/qvm/swizzle.hpp>
 
-#include "../Pose.hpp"
+#include "Unicorn/Xr/Pose.hpp"
 
 namespace Unicorn
 {

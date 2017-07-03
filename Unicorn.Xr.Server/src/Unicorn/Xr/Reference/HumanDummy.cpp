@@ -1,3 +1,5 @@
+#include "HumanDummy.hpp"
+
 #include <cmath>
 #include <boost/qvm/quat_operations.hpp>
 
@@ -8,8 +10,6 @@
 #include <OgreSceneNode.h>
 
 #include "HumanScale.hpp"
-
-#include "HumanDummy.hpp"
 
 using namespace std;
 using namespace boost::qvm;

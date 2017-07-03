@@ -1,6 +1,7 @@
+#include "Viewer.hpp"
+
 #include <cmath>
 #include <boost/qvm/quat_operations.hpp>
-#include "Viewer.hpp"
 
 using namespace std;
 using namespace boost::qvm;

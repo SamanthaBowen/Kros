@@ -1,10 +1,10 @@
+#include "Box.hpp"
+
 #include <array>
 #include <limits>
 
 #include <boost/optional.hpp>
 #include <boost/qvm/vec_operations.hpp>
-
-#include "Box.hpp"
 
 using namespace std;
 

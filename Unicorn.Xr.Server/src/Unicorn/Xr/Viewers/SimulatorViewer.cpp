@@ -1,3 +1,5 @@
+#include "SimulatorViewer.hpp"
+
 #include <boost/algorithm/clamp.hpp>
 #include <boost/qvm/vec_mat_operations.hpp>
 
@@ -7,19 +9,17 @@
 #include <OgreSceneNode.h>
 #include <OgreViewport.h>
 
-#include "../Gestures/Pointing.hpp"
-#include "../Gestures/Touch.hpp"
-#include "../Gestures/Grab.hpp"
-#include "../Gestures/Push.hpp"
-
-#include "../Reference/HumanScale.hpp"
-#include "../Reference/HumanDummy.hpp"
-
 #include "Unicorn/Xr/Cursor.hpp"
 #include "Unicorn/Xr/Root.hpp"
 #include "Unicorn/Xr/XrSession.hpp"
 
-#include "SimulatorViewer.hpp"
+#include "Unicorn/Xr/Gestures/Pointing.hpp"
+#include "Unicorn/Xr/Gestures/Touch.hpp"
+#include "Unicorn/Xr/Gestures/Grab.hpp"
+#include "Unicorn/Xr/Gestures/Push.hpp"
+
+#include "Unicorn/Xr/Reference/HumanScale.hpp"
+#include "Unicorn/Xr/Reference/HumanDummy.hpp"
 
 using namespace std;
 

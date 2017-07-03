@@ -1,10 +1,10 @@
+#include "MovableText.hpp"
+
 #include <OgreFontManager.h>
 #include <OgreHardwareBufferManager.h>
 #include <OgreMaterialManager.h>
 #include <OgreNode.h>
 #include <OgreRoot.h>
-
-#include "MovableText.hpp"
 
 using namespace std;
 using namespace boost;

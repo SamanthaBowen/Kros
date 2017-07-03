@@ -9,21 +9,23 @@ namespace Xr
 {
 namespace Flow
 {
+	//! \brief The orientation along which flow mostly occurs.
 	enum class ContentOrientation
 	{
-		Horizontal,
-		Vertical,
+		Horizontal,		//!< Content (such as text), is horizontal.
+		Vertical,		//!< Content (such as text), is vertical.
 		// TODO: Auto,
 	};
 
+	//! \brief The directions along which content (such as text) is placed.
 	class ContentFlow
 	{
 		public:
-			static const ContentFlow LtrTtb;
+			static const ContentFlow LtrTtb;	//!< Left-to-Right then Top-to-Bottom
 
-			ContentOrientation Orientation;
-			ContentLinearDirection PrimaryDirection;
-			ContentLinearDirection SecondaryDirection;
+			ContentOrientation Orientation;				//!< The orientation of lines of content (such as text).
+			ContentLinearDirection PrimaryDirection;	//!< The direction that a line of content is placed.
+			ContentLinearDirection SecondaryDirection;	//!< The direction that lines of content is placed.
 
 			constexpr ContentFlow
 			(

@@ -1,8 +1,8 @@
 #ifndef Unicorn_Xr_Gestures_Touch_hpp
 #define Unicorn_Xr_Gestures_Touch_hpp
 
-#include "../Geometry/Sphere.hpp"
 #include "Gesture.hpp"
+#include "Unicorn/Xr/Geometry/Sphere.hpp"
 
 namespace Unicorn
 {

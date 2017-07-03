@@ -3,10 +3,8 @@
 
 #include <boost/signals2/signal.hpp>
 
-#include "../Geometry/Ray.hpp"
-#include "../Entity.hpp"
-
 #include "Gesture.hpp"
+#include "Unicorn/Xr/Geometry/Ray.hpp"
 
 namespace Unicorn
 {

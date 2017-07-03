@@ -2,7 +2,7 @@
 #define Unicorn_Xr_Parts_Cube_hpp
 
 #include <boost/qvm/vec.hpp>
-#include "../Entity.hpp"
+#include "Unicorn/Xr/Entity.hpp"
 
 namespace Ogre
 {
@@ -22,7 +22,7 @@ namespace Parts
 			Cube();
 			explicit Cube(boost::qvm::vec<double, 3> size);
 
-			const boost::qvm::vec<double, 3> &GetSize() const;
+			boost::qvm::vec<double, 3> GetSize() const;
 			void SetSize(const boost::qvm::vec<double, 3> &size);
 
 			bool GetHighlighted() const;

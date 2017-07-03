@@ -1,3 +1,5 @@
+#include "Theme.hpp"
+
 #include <cmath>
 
 #include <OgreFontManager.h>
@@ -6,8 +8,6 @@
 #include <OgreMaterialManager.h>
 #include <OgreTechnique.h>
 #include <OgrePass.h>
-
-#include "Theme.hpp"
 
 using namespace std;
 using namespace Ogre;

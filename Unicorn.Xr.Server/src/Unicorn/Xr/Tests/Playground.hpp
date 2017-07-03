@@ -1,8 +1,7 @@
 #ifndef Unicorn_Xr_Tests_Playground_hpp
 #define Unicorn_Xr_Tests_Playground_hpp
 
-#include "../Entity.hpp"
-//#include "../Viewers/SimulatorViewer.hpp"
+#include "Unicorn/Xr/Entity.hpp"
 
 namespace Unicorn
 {

@@ -3,22 +3,19 @@
 #include <cmath>
 #include <string>
 
-#include "Unicorn/Utils/Text/unicode.hpp"
+#include <Unicorn/Utils/Text/unicode.hpp>
 
-#include "../TestEntity.hpp"
-
-#include "../Reference/HumanScale.hpp"
-#include "../Reference/HumanDummy.hpp"
-
-#include "../Viewers/SimulatorViewer.hpp"
-
-#include "../Widgets/ButtonBase.hpp"
-#include "../Widgets/TestWidget.hpp"
-#include "../Widgets/Containers/Space.hpp"
-#include "../Widgets/Features/Label.hpp"
-#include "../Widgets/Features/ProcedureButton.hpp"
-#include "../Widgets/Features/Sources/PropertySource.hpp"
-#include "../Widgets/Features/Sources/FramePolledPropertySource.hpp"
+#include "TestEntity.hpp"
+#include "Unicorn/Xr/Reference/HumanScale.hpp"
+#include "Unicorn/Xr/Reference/HumanDummy.hpp"
+#include "Unicorn/Xr/Viewers/SimulatorViewer.hpp"
+#include "Unicorn/Xr/Widgets/ButtonBase.hpp"
+#include "Unicorn/Xr/Widgets/TestWidget.hpp"
+#include "Unicorn/Xr/Widgets/Containers/Space.hpp"
+#include "Unicorn/Xr/Widgets/Features/Label.hpp"
+#include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"
+#include "Unicorn/Xr/Widgets/Features/Sources/PropertySource.hpp"
+#include "Unicorn/Xr/Widgets/Features/Sources/FramePolledPropertySource.hpp"
 
 using namespace std;
 using namespace boost::qvm;

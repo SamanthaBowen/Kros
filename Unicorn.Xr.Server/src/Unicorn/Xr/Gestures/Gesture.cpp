@@ -1,5 +1,7 @@
 #include "Gesture.hpp"
 
+#include "Unicorn/Xr/Entity.hpp"
+
 using namespace std;
 
 using namespace Unicorn::Xr;

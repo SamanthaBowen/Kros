@@ -4,8 +4,9 @@
 #include <boost/signals2/connection.hpp>
 #include <boost/signals2/signal.hpp>
 
-#include "../Pose.hpp"
-#include "../Geometry/Sphere.hpp"
+#include "Unicorn/Xr/Entity.hpp"
+#include "Unicorn/Xr/Pose.hpp"
+#include "Unicorn/Xr/Geometry/Sphere.hpp"
 
 #include "Push.hpp"
 

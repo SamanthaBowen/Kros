@@ -26,7 +26,7 @@ Plane::Plane(vec<double, 3> size) :
 {
 }
 
-const vec<double, 3> &Plane::GetSize() const
+vec<double, 3> Plane::GetSize() const
 {
 	return mSize;
 }

@@ -85,7 +85,7 @@ namespace Events
 				boost::unique_lock<boost::shared_mutex> lock(mMutex);
 
 				for (auto &&sub : mSubscribers)
-					sub->mEvent = nullptr;
+					sub.first->mEvent = nullptr;
 
 				mSubscribers.clear();
 			}

@@ -1,5 +1,7 @@
 #include "Root.hpp"
 
+#include <OgreSceneNode.h>
+
 using namespace std;
 
 using namespace Unicorn::Xr;

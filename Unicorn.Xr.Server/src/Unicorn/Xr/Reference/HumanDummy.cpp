@@ -5,6 +5,7 @@
 #include <OgreManualObject.h>
 #include <OgreMesh.h>
 #include <OgreSceneManager.h>
+#include <OgreSceneNode.h>
 
 #include "HumanScale.hpp"
 

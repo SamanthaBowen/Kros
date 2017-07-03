@@ -6,7 +6,7 @@
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 
-#include "Xr/detail/Theme.hpp"
+#include "Unicorn/Xr/detail/Theme.hpp"
 
 using namespace boost::qvm;
 using namespace Unicorn::Xr::Parts;

@@ -3,6 +3,8 @@
 #include <cmath>
 #include <boost/qvm/vec_access.hpp>
 
+#include "Unicorn/Xr/detail/Theme.hpp"
+
 using namespace std;
 using namespace boost::qvm;
 

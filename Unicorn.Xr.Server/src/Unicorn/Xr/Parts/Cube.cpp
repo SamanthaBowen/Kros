@@ -1,9 +1,12 @@
+#include "Cube.hpp"
+
 #include <boost/qvm/vec_access.hpp>
 
 #include <OgreEntity.h>
 #include <OgreSceneManager.h>
+#include <OgreSceneNode.h>
 
-#include "Cube.hpp"
+#include "Unicorn/Xr/detail/Theme.hpp"
 
 using namespace boost::qvm;
 using namespace Unicorn::Xr::Parts;

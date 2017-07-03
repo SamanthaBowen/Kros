@@ -4,6 +4,7 @@
 #include <OgreCamera.h>
 #include <OgreRenderWindow.h>
 #include <OgreRoot.h>
+#include <OgreSceneNode.h>
 #include <OgreViewport.h>
 
 #include "../Gestures/Pointing.hpp"
@@ -14,8 +15,9 @@
 #include "../Reference/HumanScale.hpp"
 #include "../Reference/HumanDummy.hpp"
 
-#include "../Cursor.hpp"
-#include "../XrSession.hpp"
+#include "Unicorn/Xr/Cursor.hpp"
+#include "Unicorn/Xr/Root.hpp"
+#include "Unicorn/Xr/XrSession.hpp"
 
 #include "SimulatorViewer.hpp"
 

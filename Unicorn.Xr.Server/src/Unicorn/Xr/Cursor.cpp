@@ -1,7 +1,10 @@
+#include "Cursor.hpp"
+
 #include <OgreEntity.h>
 #include <OgreSceneManager.h>
+#include <OgreSceneNode.h>
 
-#include "Cursor.hpp"
+#include "detail/Theme.hpp"
 
 using namespace std;
 using namespace Unicorn::Xr;

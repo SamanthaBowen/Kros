@@ -1,12 +1,14 @@
-#include <boost/qvm/vec_access.hpp>
+#include "Corner.hpp"
 
-#include "Edge.hpp"
+#include "Unicorn/Xr/detail/Theme.hpp"
+
+using namespace std;
 
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-Edge::Edge() :
-	FencePiece("Fence Edge"),
+Corner::Corner() :
+	GrabbableFencePiece("Fence Corner"),
 	mHighlightedExternally(false),
 	mHighlightedInternally(false)
 {
@@ -21,43 +23,31 @@ Edge::Edge() :
 
 			if (theme)
 			{
-				double thickness = theme->GetFenceEdgeThickness();
-				SetSize({{GetLength(), thickness, thickness}});
+				double width = theme->GetFenceCornerThickness();
+				SetSize({{width, width, width}});
 			}
 		}
 	);
 }
 
-double Edge::GetLength() const
-{
-	return X(GetSize());
-}
-
-void Edge::SetLength(double length)
-{
-	auto &&size = GetSize();
-
-	SetSize({{length, Y(size), Z(size)}});
-}
-
-bool Edge::GetTouchTargetable() const
+bool Corner::GetTouchTargetable() const
 {
 	return true;
 }
 
-void Edge::SetHighlighted(bool highlighted)
+void Corner::SetHighlighted(bool highlighted)
 {
 	mHighlightedExternally = highlighted;
 	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
 }
 
-void Edge::HandleTouchStarted()
+void Corner::HandleTouchStarted()
 {
 	mHighlightedInternally = true;
 	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
 }
 
-void Edge::HandleTouchEnded()
+void Corner::HandleTouchEnded()
 {
 	mHighlightedInternally = false;
 	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);

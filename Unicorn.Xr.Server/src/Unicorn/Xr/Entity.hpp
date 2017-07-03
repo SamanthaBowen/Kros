@@ -8,8 +8,8 @@
 #include <boost/qvm/mat.hpp>
 #include <boost/signals2/signal.hpp>
 
-#include <Utils/auto_shared.hpp>
-#include <Utils/Text/unicode.hpp>
+#include <Unicorn/Utils/auto_shared.hpp>
+#include <Unicorn/Utils/Text/unicode.hpp>
 
 #include "Pose.hpp"
 #include "Geometry/Box.hpp"
@@ -17,6 +17,7 @@
 
 namespace Ogre
 {
+	class SceneManager;
 	class SceneNode;
 }
 

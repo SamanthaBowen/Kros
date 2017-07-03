@@ -7,6 +7,10 @@
 #include <boost/qvm/vec_access.hpp>
 
 #include <OgreSceneManager.h>
+#include <OgreSceneNode.h>
+
+#include "Root.hpp"
+#include "detail/Theme.hpp"
 
 using namespace std;
 using namespace boost::qvm;

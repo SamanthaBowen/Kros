@@ -1,3 +1,5 @@
+#include "TestEntity.hpp"
+
 #include <cmath>
 #include <boost/qvm/quat_operations.hpp>
 
@@ -5,8 +7,9 @@
 #include <OgreManualObject.h>
 #include <OgreMesh.h>
 #include <OgreSceneManager.h>
+#include <OgreSceneNode.h>
 
-#include "TestEntity.hpp"
+#include "detail/Theme.hpp"
 
 using namespace std;
 using namespace boost::qvm;

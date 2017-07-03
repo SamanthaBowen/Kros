@@ -1,7 +1,9 @@
+#include "Playground.hpp"
+
 #include <cmath>
 #include <string>
 
-#include "Utils/Text/unicode.hpp"
+#include "Unicorn/Utils/Text/unicode.hpp"
 
 #include "../TestEntity.hpp"
 
@@ -17,8 +19,6 @@
 #include "../Widgets/Features/ProcedureButton.hpp"
 #include "../Widgets/Features/Sources/PropertySource.hpp"
 #include "../Widgets/Features/Sources/FramePolledPropertySource.hpp"
-
-#include "Playground.hpp"
 
 using namespace std;
 using namespace boost::qvm;

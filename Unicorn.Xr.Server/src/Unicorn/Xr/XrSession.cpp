@@ -10,6 +10,7 @@
 #include <OgreRenderWindow.h>
 #include <OgreRoot.h>
 #include <OgreSceneManager.h>
+#include <OgreSceneNode.h>
 #include <OgreTextureManager.h>
 #include <OgreViewport.h>
 

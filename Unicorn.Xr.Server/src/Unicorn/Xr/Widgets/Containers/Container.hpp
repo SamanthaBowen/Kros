@@ -51,6 +51,11 @@ namespace Xr
 						return mWidgetInfos | boost::adaptors::transformed([](auto &&kv) { return kv.first; });
 					}
 
+					auto GetWidgetsByIndex() const
+					{
+						return mWidgetsIndexed;
+					}
+
 					std::shared_ptr<Widget> GetWidgetByIndex(size_t index) const;
 					size_t GetIndexOfWidget(const std::shared_ptr<Widget> &widget) const;
 

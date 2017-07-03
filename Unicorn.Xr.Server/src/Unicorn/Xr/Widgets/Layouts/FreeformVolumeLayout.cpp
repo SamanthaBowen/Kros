@@ -100,7 +100,14 @@ Layout::Arrangement FreeformVolumeLayout::ArrangeAll(shared_ptr<Container> conta
 			Y(pose.Position) = clamp(Y(pose.Position) - minYOff - maxYOff, minY, maxY);
 			Z(pose.Position) = clamp(Z(pose.Position) - minZOff - maxZOff, minZ, maxZ);
 
-			a[widget] = Box(pose, container->GetWidgetArrangementSize(widget));
+			const auto box = Box(pose, container->GetWidgetArrangementSize(widget));
+
+			a.emplace
+			(
+				piecewise_construct,
+				make_tuple(widget),
+				make_tuple(box, container->GetIndexOfWidget(widget))
+			);
 		}
 	}
 
@@ -172,10 +179,23 @@ Layout::Arrangement FreeformVolumeLayout::ArrangeAdded(shared_ptr<Container> con
 			suggestedPose = Pose(midX, midY, minZ - cellDepthDiv2);
 	}
 
+	const auto box = Box(suggestedPose, addedSize);
+
 	Arrangement a;
 
-	a[addedWidget] = Box(suggestedPose, addedSize);
+	a.emplace
+	(
+		piecewise_construct,
+		make_tuple(addedWidget),
+		make_tuple(box, container->GetIndexOfWidget(addedWidget))
+	);
+
 	return a;
+}
+
+Layout::Arrangement FreeformVolumeLayout::ArrangeMoved(shared_ptr<Container> container, shared_ptr<Widget> movedWidget) const
+{
+	return Arrangement();
 }
 
 Layout::Arrangement FreeformVolumeLayout::ArrangeRemoved(shared_ptr<Container> container, shared_ptr<Widget> removedWidget) const

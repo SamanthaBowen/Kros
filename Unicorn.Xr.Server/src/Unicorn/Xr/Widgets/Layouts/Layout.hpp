@@ -3,8 +3,8 @@
 
 #include <unordered_map>
 
-#include "../../Geometry/Box.hpp"
-#include "../Widget.hpp"
+#include "Unicorn/Xr/Geometry/Box.hpp"
+#include "Unicorn/Xr/Widgets/Widget.hpp"
 
 namespace Unicorn
 {
@@ -22,7 +22,19 @@ namespace Widgets
 		class Layout
 		{
 			public:
-				using Arrangement = std::unordered_map<std::shared_ptr<Unicorn::Xr::Widgets::Widget>, Unicorn::Xr::Geometry::Box>;
+				struct Suggestion
+				{
+					Unicorn::Xr::Geometry::Box Box;
+					size_t Index;
+
+					Suggestion(const Unicorn::Xr::Geometry::Box &box, size_t index) :
+						Box(box),
+						Index(index)
+					{
+					}
+				};
+
+				using Arrangement = std::unordered_map<std::shared_ptr<Unicorn::Xr::Widgets::Widget>, Suggestion>;
 
 				virtual ~Layout() = default;
 
@@ -31,6 +43,7 @@ namespace Widgets
 
 				virtual Arrangement ArrangeAll(std::shared_ptr<Unicorn::Xr::Widgets::Containers::Container> container) const = 0;
 				virtual Arrangement ArrangeAdded(std::shared_ptr<Unicorn::Xr::Widgets::Containers::Container> container, std::shared_ptr<Unicorn::Xr::Widgets::Widget> addedWidget) const = 0;
+				virtual Arrangement ArrangeMoved(std::shared_ptr<Unicorn::Xr::Widgets::Containers::Container> container, std::shared_ptr<Unicorn::Xr::Widgets::Widget> movedWidget) const = 0;
 				virtual Arrangement ArrangeRemoved(std::shared_ptr<Unicorn::Xr::Widgets::Containers::Container> container, std::shared_ptr<Unicorn::Xr::Widgets::Widget> removedWidget) const = 0;
 		};
 	}

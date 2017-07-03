@@ -35,6 +35,9 @@ namespace Widgets
 			template <typename Func>
 			void RemoveSizeChangedHandler(Func &&func) { mSizeChanged.disconnect(func); }
 
+			virtual boost::optional<Flow::ContentFlow> GetSpecifiedFlow() const override;
+			void SetFlow(boost::optional<Flow::ContentFlow> flow);
+
 			template <typename Func>
 			boost::signals2::connection AddTargetedByGestureHandler(Func &&func) { return mTargetedByGesture.connect(func); }
 			template <typename Func>
@@ -66,6 +69,8 @@ namespace Widgets
 			boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)> mSizeChanged;
 			boost::qvm::vec<double, 3> mSize;
 
+			boost::optional<Flow::ContentFlow> mFlowSpecified;
+
 			boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mTargetedByGesture;
 			boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mUntargetedByGesture;
 
@@ -73,6 +78,7 @@ namespace Widgets
 			int mPointingCount;
 			int mTouchCount;
 
+			using Entity::OnSpecifiedFlowChange;
 			using Entity::SetGestureBoundingBox;
 
 			virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture) override final;

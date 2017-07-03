@@ -5,6 +5,7 @@
 #include <string>
 #include <unordered_set>
 
+#include <boost/optional/optional.hpp>
 #include <boost/qvm/mat.hpp>
 #include <boost/signals2/signal.hpp>
 
@@ -12,6 +13,7 @@
 #include <Unicorn/Utils/Text/unicode.hpp>
 
 #include "Pose.hpp"
+#include "Flow/ContentFlow.hpp"
 #include "Geometry/Box.hpp"
 #include "Gestures/Gesture.hpp"
 
@@ -141,6 +143,9 @@ namespace Xr
 			bool GetVisible() const;
 			void SetVisible(bool visible);
 
+			Flow::ContentFlow GetFlow() const;
+			virtual boost::optional<Flow::ContentFlow> GetSpecifiedFlow() const;
+
 			Geometry::Box GetGestureBoundingBox() const;
 
 			template <typename Func>
@@ -172,6 +177,8 @@ namespace Xr
 			template <typename Func>
 			void RemoveChildRemovedHandler(Func &&func) { mChildRemoved.disconnect(func); }
 
+			void OnSpecifiedFlowChange(const boost::optional<Flow::ContentFlow> &oldFlow, const boost::optional<Flow::ContentFlow> &newFlow);
+
 			void SetGestureBoundingBox(const Geometry::Box &box);
 
 			detail::Theme *GetTheme();
@@ -193,6 +200,7 @@ namespace Xr
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
 			boost::signals2::signal<void (const Pose &, const Pose &)> mAbsolutePoseChanged;
 			boost::signals2::signal<void (bool, bool)> mVisibleChanged;
+			boost::signals2::signal<void (const Flow::ContentFlow &, const Flow::ContentFlow &)> mFlowChanged;
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxGestureChanged;
 
 			std::weak_ptr<Entity> mParent;
@@ -211,6 +219,8 @@ namespace Xr
 
 			void AddChildImpl(std::shared_ptr<Entity> child);
 			void UpdateVisibile();
+
+			void OnFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow);
 
 			void InjectGesture(std::shared_ptr<Gestures::Gesture> gesture);
 			virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);

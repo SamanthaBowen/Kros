@@ -7,11 +7,13 @@
 
 using namespace std;
 
+using boost::optional;
 using namespace boost::qvm;
 using namespace boost::signals2;
 
 using namespace Unicorn::Utils::Text;
 
+using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets;
@@ -45,6 +47,18 @@ void Widget::SetSize(const vec<double, 3> &size)
 	SetGestureBoundingBox(Box(Pose(), size));
 	HandleSizeChanged(oldSize, size);
 	mSizeChanged(oldSize, size);
+}
+
+optional<ContentFlow> Widget::GetSpecifiedFlow() const
+{
+	return mFlowSpecified;
+}
+
+void Widget::SetFlow(optional<ContentFlow> flow)
+{
+	auto oldFlow = exchange(mFlowSpecified, flow);
+
+	OnSpecifiedFlowChange(oldFlow, flow);
 }
 
 Widget::GestureSubscription::GestureSubscription(connection &&unmadeConnection) :

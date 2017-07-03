@@ -14,7 +14,7 @@ namespace Flow
 	{
 		Horizontal,		//!< Content (such as text), is horizontal.
 		Vertical,		//!< Content (such as text), is vertical.
-		// TODO: Auto,
+		Auto,
 	};
 
 	//! \brief The directions along which content (such as text) is placed.
@@ -37,6 +37,32 @@ namespace Flow
 				PrimaryDirection(primaryDirection),
 				SecondaryDirection(secondaryDirection)
 			{
+			}
+
+			constexpr ContentLinearDirection GetHorizontalDirection() const
+			{
+				switch (Orientation)
+				{
+					case ContentOrientation::Horizontal:
+						return PrimaryDirection;
+					case ContentOrientation::Vertical:
+						return SecondaryDirection;
+					default:
+						throw std::invalid_argument("ContentFlow::GetHorizontalDirection expects a specific Orientation.");
+				}
+			}
+
+			constexpr ContentLinearDirection GetVerticalDirection() const
+			{
+				switch (Orientation)
+				{
+					case ContentOrientation::Horizontal:
+						return SecondaryDirection;
+					case ContentOrientation::Vertical:
+						return PrimaryDirection;
+					default:
+						throw std::invalid_argument("ContentFlow::GetHorizontalDirection expects a specific Orientation.");
+				}
 			}
 	};
 

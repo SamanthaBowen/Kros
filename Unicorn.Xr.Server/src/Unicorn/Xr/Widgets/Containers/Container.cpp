@@ -192,16 +192,16 @@ void Container::Arrange(const Layout::Arrangement &arrangement)
 		if (!compartment->GetGrabbed())
 		{
 			if (!(compartment->GetGrabbed() && mLayout->GetAllowUserMovement()))
-				widget->SetPose(widgetAndBox.second.Pose);
+				widget->SetPose(widgetAndBox.second.Box.Pose);
 
 			if (!(compartment->GetGrabbed() && mLayout->GetAllowUserResizing()))
-				widget->SetSize(widgetAndBox.second.Size - theme->GetInnerMargin() * vec<double, 3>{{2, 2, 2}});
+				widget->SetSize(widgetAndBox.second.Box.Size - theme->GetInnerMargin() * vec<double, 3>{{2, 2, 2}});
 		}
 		else
 		{
 			setCube = true;
-			mDebugCube->SetPose(widgetAndBox.second.Pose);
-			mDebugCube->SetSize(widgetAndBox.second.Size);
+			mDebugCube->SetPose(widgetAndBox.second.Box.Pose);
+			mDebugCube->SetSize(widgetAndBox.second.Box.Size);
 			mDebugCube->SetVisible(true);
 		}
 	}

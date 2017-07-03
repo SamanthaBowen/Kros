@@ -6,16 +6,25 @@
 #include <Unicorn/Utils/Text/unicode.hpp>
 
 #include "TestEntity.hpp"
+
+#include "Unicorn/Xr/Flow/ContentDirection.hpp"
+
 #include "Unicorn/Xr/Reference/HumanScale.hpp"
 #include "Unicorn/Xr/Reference/HumanDummy.hpp"
+
 #include "Unicorn/Xr/Viewers/SimulatorViewer.hpp"
+
 #include "Unicorn/Xr/Widgets/ButtonBase.hpp"
 #include "Unicorn/Xr/Widgets/TestWidget.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Space.hpp"
+
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"
+
 #include "Unicorn/Xr/Widgets/Features/Sources/PropertySource.hpp"
 #include "Unicorn/Xr/Widgets/Features/Sources/FramePolledPropertySource.hpp"
+
+#include "Unicorn/Xr/Widgets/Layouts/LinearVolumeLayout.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -31,6 +40,7 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Widgets::Features::Sources;
+using namespace Unicorn::Xr::Widgets::Layouts;
 using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Viewers;
 
@@ -177,12 +187,14 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	superspace->AddWidget(testSpace);
 	testSpace->SetPose({{1.2, 0, -0.9}}, roty_quat(-acos(0.0)/2));
 	testSpace->SetSize({{0.75, 0.75, 0.75}});
+	testSpace->SetLayout(make_shared<LinearVolumeLayout>(ContentDirection::Next));
 	testSpace->SetAllowUserArrangement(true);
 
-	testSpace->AddWidget(yield_shared(new TestWidget()));
-	testSpace->AddWidget(yield_shared(new TestWidget()));
-	testSpace->AddWidget(yield_shared(new TestWidget()));
-	testSpace->AddWidget(yield_shared(new TestWidget()));
+	testSpace->AddWidget(yield_shared(new Label("l0", "0")));
+	testSpace->AddWidget(yield_shared(new Label("l1", "1")));
+	testSpace->AddWidget(yield_shared(new Label("l2", "2")));
+	testSpace->AddWidget(yield_shared(new Label("l3", "3")));
+	//testSpace->AddWidget(yield_shared(new TestWidget()));
 	//testSpace->AddWidget(yield_shared(new TestWidget()));
 	//testSpace->AddWidget(yield_shared(new TestWidget()));
 	//testSpace->AddWidget(yield_shared(new TestWidget()));

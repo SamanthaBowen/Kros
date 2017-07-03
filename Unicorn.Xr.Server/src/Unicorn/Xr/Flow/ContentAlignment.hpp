@@ -104,29 +104,16 @@ namespace Flow
 								double(char(Z(Positions)) * zDirection)
 							}};
 					default:
-						throw std::invalid_argument("ContentAlignment::GetXYZ expects an exact Content Direction.");
+						throw std::invalid_argument("ContentAlignment::GetXYZ expects an exact Content Flow.");
 				}
 				break;
 			case ContentAlignmentMode::HorizontalLogical:
-				switch (flow.Orientation)
-				{
-					case ContentOrientation::Horizontal:
-						return
-							{{
-								double(char(X(Positions)) * char(flow.PrimaryDirection)),
-								double(char(Y(Positions)) * char(flow.SecondaryDirection)),
-								double(char(Z(Positions)) * zDirection)
-							}};
-					case ContentOrientation::Vertical:
-						return
-								{{
-									double(char(X(Positions)) * char(flow.SecondaryDirection)),
-									double(char(Y(Positions)) * char(flow.PrimaryDirection)),
-									double(char(Z(Positions)) * zDirection)
-								}};
-					default:
-						throw std::invalid_argument("ContentAlignment::GetXYZ expects an exact Content Direction.");
-				}
+				return
+					{{
+						double(char(X(Positions)) * char(flow.GetHorizontalDirection())),
+						double(char(Y(Positions)) * char(flow.GetVerticalDirection())),
+						double(char(Z(Positions)) * zDirection)
+					}};
 				break;
 			case ContentAlignmentMode::XYZ:
 				return

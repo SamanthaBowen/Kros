@@ -1,6 +1,9 @@
 #ifndef Unicorn_Xr_Flow_ContentDirection_hpp
 #define Unicorn_Xr_Flow_ContentDirection_hpp
 
+#include <boost/qvm/vec.hpp>
+
+#include "ContentFlow.hpp"
 #include "ContentLinearDirection.hpp"
 
 namespace Unicorn
@@ -24,10 +27,14 @@ namespace Flow
 	class ContentDirection
 	{
 		public:
-			static const ContentDirection Up;		//!< The physcial/visual up direction.
-			static const ContentDirection Down;		//!< The physcial/visual down direction.
-			static const ContentDirection Left;		//!< The physcial/visual left direction.
-			static const ContentDirection Right;	//!< The physcial/visual right direction.
+			static const ContentDirection Up;			//!< The physcial/visual up direction.
+			static const ContentDirection Down;			//!< The physcial/visual down direction.
+			static const ContentDirection Left;			//!< The physcial/visual left direction.
+			static const ContentDirection Right;		//!< The physcial/visual right direction.
+
+			static const ContentDirection Previous;		//!< The logical previous direction.
+			static const ContentDirection Next;			//!< The logical next direction.
+			static const ContentDirection NextLine;		//!< The logical next line direction.
 
 			ContentAxis Axis;							//! \brief The axis along which the direction points.
 			ContentLinearDirection LinearDirection;		//! \brief The direction along the axis.
@@ -41,6 +48,8 @@ namespace Flow
 				LinearDirection(linearDirection)
 			{
 			}
+
+			boost::qvm::vec<double, 3> GetPhysicalDirection(ContentFlow flow) const;
 	};
 
 	inline constexpr const ContentDirection ContentDirection::Up =
@@ -70,6 +79,86 @@ namespace Flow
 			ContentAxis::X,
 			ContentLinearDirection::Increasing
 		);
+
+	inline constexpr const ContentDirection ContentDirection::Previous =
+		ContentDirection
+		(
+			ContentAxis::LogicalPrimary,
+			ContentLinearDirection::Decreasing
+		);
+
+	inline constexpr const ContentDirection ContentDirection::Next =
+		ContentDirection
+		(
+			ContentAxis::LogicalPrimary,
+			ContentLinearDirection::Increasing
+		);
+
+	inline constexpr const ContentDirection ContentDirection::NextLine =
+		ContentDirection
+		(
+			ContentAxis::LogicalSecondary,
+			ContentLinearDirection::Increasing
+		);
+
+	inline boost::qvm::vec<double, 3> ContentDirection::GetPhysicalDirection(ContentFlow flow) const
+	{
+		switch (Axis)
+		{
+			case ContentAxis::LogicalPrimary:
+				switch (flow.Orientation)
+				{
+					case ContentOrientation::Horizontal:
+						return
+							{{
+								double(char(LinearDirection) * char(flow.PrimaryDirection)),
+								0,
+								0
+							}};
+					case ContentOrientation::Vertical:
+						return
+							{{
+								0,
+								double(char(LinearDirection) * char(flow.PrimaryDirection)),
+								0
+							}};
+					default:
+						throw std::invalid_argument("ContentDirection::GetPhysicalDirection expects an exact Content Flow.");
+				}
+				break;
+			case ContentAxis::LogicalSecondary:
+				switch (flow.Orientation)
+				{
+					case ContentOrientation::Horizontal:
+						return
+							{{
+								0,
+								double(char(LinearDirection) * char(flow.SecondaryDirection)),
+								0
+							}};
+					case ContentOrientation::Vertical:
+						return
+							{{
+								double(char(LinearDirection) * char(flow.SecondaryDirection)),
+								0,
+								0
+							}};
+					default:
+						throw std::invalid_argument("ContentDirection::GetPhysicalDirection expects an exact Content Flow.");
+				}
+				break;
+			case ContentAxis::LogicalTertiary:
+				return {{0, 0, double(-char(LinearDirection))}};
+			case ContentAxis::X:
+				return {{double(LinearDirection), 0, 0}};
+			case ContentAxis::Y:
+				return {{0, double(LinearDirection), 0}};
+			case ContentAxis::Z:
+				return {{0, 0, double(LinearDirection)}};
+			default:
+				throw std::invalid_argument("Invalid Flow Direction Axis (not listed in enum)");
+		}
+	}
 }
 }
 }

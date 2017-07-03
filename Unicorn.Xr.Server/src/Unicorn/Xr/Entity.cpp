@@ -11,16 +11,20 @@
 
 #include "Root.hpp"
 #include "detail/Theme.hpp"
+#include "Flow/ContentFlow.hpp"
 
 using namespace std;
+
+using boost::optional;
 using namespace boost::qvm;
 
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::detail;
 
 Entity::Entity() :
 	Entity("Unnamed Entity")
@@ -284,6 +288,71 @@ void Entity::UpdateVisibile()
 		else
 			mSceneNode->setVisible(false);
 	}
+}
+
+inline ContentFlow Calcuate(const Entity &entity, optional<ContentFlow> flow)
+{
+	// TODO: Use Culture and don't just assume LtrTtb.
+
+	if (flow)
+	{
+		auto flowC = *flow;
+
+		if (flowC.Orientation == ContentOrientation::Auto)
+			flowC.Orientation = ContentOrientation::Horizontal;
+
+		switch (flowC.Orientation)
+		{
+			case ContentOrientation::Horizontal:
+				if (flowC.PrimaryDirection == ContentLinearDirection::Auto)
+					flowC.PrimaryDirection = ContentLinearDirection::Increasing;
+				if (flowC.SecondaryDirection == ContentLinearDirection::Auto)
+					flowC.SecondaryDirection = ContentLinearDirection::Decreasing;
+				break;
+			case ContentOrientation::Vertical:
+				if (flowC.PrimaryDirection == ContentLinearDirection::Auto)
+					flowC.PrimaryDirection = ContentLinearDirection::Decreasing;
+				if (flowC.SecondaryDirection == ContentLinearDirection::Auto)
+					flowC.SecondaryDirection = ContentLinearDirection::Increasing;
+				break;
+			case ContentOrientation::Auto:
+				break;
+		}
+
+		return flowC;
+	}
+	else if (auto parent = entity.GetParent())
+		return parent->GetFlow();
+	else
+		return ContentFlow::LtrTtb;
+}
+
+ContentFlow Entity::GetFlow() const
+{
+	return Calcuate(*this, GetSpecifiedFlow());
+}
+
+optional<Flow::ContentFlow> Entity::GetSpecifiedFlow() const
+{
+	return boost::none;
+}
+
+void Entity::OnSpecifiedFlowChange(const optional<ContentFlow> &oldFlow, const optional<ContentFlow> &newFlow)
+{
+	OnFlowChanged(Calcuate(*this, oldFlow), Calcuate(*this, newFlow));
+}
+
+void Entity::OnFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
+{
+	for (auto &&child : mChildren)
+	{
+		auto childFlow = child->GetSpecifiedFlow();
+
+		if (!childFlow)
+			child->OnFlowChanged(oldFlow, newFlow);
+	}
+
+	mFlowChanged(oldFlow, newFlow);
 }
 
 Box Entity::GetGestureBoundingBox() const

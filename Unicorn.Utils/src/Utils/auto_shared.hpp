@@ -2,40 +2,82 @@
 #define Unicorn_Utils_auto_shared_hpp
 
 #include <memory>
+#include <stdexcept>
 
 namespace Unicorn
 {
 namespace Utils
 {
+	/*!
+		\brief A base class that create its own `shared_ptr`.
+
+		This class offers the advantage of `std::enable_shared_from_this` while also being
+		responsible for creating its first shared pointer so that a shared pointer is accessible
+		from a derived class's constructor.
+
+		Do not use make_shared<T>(...) or shared_ptr<T>(T*). Instead, use yield_shared(new T(...))
+		to obtain a valid shared pointer.
+
+		\param T The derived type.
+	*/
 	template <typename T>
 	class auto_shared
 	{
 		public:
+			/*!
+				\brief Forfeit shared pointer and return it.
+
+				If this object still has self ownership, forfeit it.
+				This function is safe to call multiple times.
+
+				\return A shared pointer to itself.
+			*/
 			std::shared_ptr<T> yield_shared_from_this()
 			{
-				return std::exchange(mSharedSelf, nullptr);
+				auto ptr = shared_from_this();
+
+				mSharedSelf = nullptr;
+				return ptr;
 			}
 
+			/*!
+				\return A shared pointer to itself.
+			*/
 			std::shared_ptr<const T> shared_from_this() const
 			{
 				return mWeakSelf.lock();
 			}
 
+			/*!
+				\return A shared pointer to itself.
+			*/
 			std::shared_ptr<T> shared_from_this()
 			{
 				return mWeakSelf.lock();
 			}
 
+			/*!
+				\return A weak pointer to itself.
+			*/
 			std::weak_ptr<const T> weak_from_this() const
 			{
 				return mWeakSelf;
 			}
 
+			/*!
+				\return A weak pointer to itself.
+			*/
 			std::weak_ptr<T> weak_from_this()
 			{
 				return mWeakSelf;
 			}
 		protected:
+			/*!
+				\brief Construct
+
+				Until you call yield_shared, this object will maintain ownership of itself by
+				holding a shared pointer to itself.
+			*/
 			auto_shared() :
 				mSharedSelf((T*)this),
 				mWeakSelf(mSharedSelf)
@@ -44,9 +86,15 @@ namespace Utils
 
 			~auto_shared()
 			{
-				if (mWeakSelf.use_count() > 0)
+				if (!mWeakSelf.expired())
 				{
-					// TODO: Throw exception.
+					throw
+						std::logic_error
+						(
+							"Independent set of shared pointers expired. "
+							"Be sure to never use make_shared<T>(...) or shared_ptr<T>(T*). "
+							"Use yield_shared(new T(...)) instead."
+						);
 				}
 			}
 		private:
@@ -55,12 +103,24 @@ namespace Utils
 
 	};
 
+	/*!
+		\brief Have object forfeit its own shared pointer and return it.
+
+		\param obj The object to have forfeit its self ownership.
+		\return A shared pointer to obj.
+	*/
 	template <typename T>
 	std::shared_ptr<T> yield_shared(T &obj)
 	{
 		return (std::shared_ptr<T>)(obj.yield_shared_from_this());
 	}
 
+	/*!
+		\brief Have object forfeit its own shared pointer and return it.
+
+		\param obj The object to have forfeit its self ownership.
+		\return A shared pointer to obj.
+	*/
 	template <typename T>
 	std::shared_ptr<T> yield_shared(T *obj)
 	{

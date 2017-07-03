@@ -8,20 +8,27 @@
 #include <boost/qvm/mat.hpp>
 #include <boost/signals2/signal.hpp>
 
-#include <Utils/Text/unicode.hpp>
 #include <Utils/auto_shared.hpp>
-
-#include "OgreSceneNode.h"
+#include <Utils/Text/unicode.hpp>
 
 #include "Pose.hpp"
 #include "Geometry/Box.hpp"
 #include "Gestures/Gesture.hpp"
-#include "detail/Theme.hpp"
+
+namespace Ogre
+{
+	class SceneNode;
+}
 
 namespace Unicorn
 {
 namespace Xr
 {
+	namespace detail
+	{
+		class Theme;
+	}
+
 	namespace Gestures
 	{
 		class Gesture;
@@ -30,6 +37,9 @@ namespace Xr
 	class Root;
 	class XrSession;
 
+	/*!
+		\brief Base class of all visible objects in an XR session.
+	*/
 	class Entity :
 		public Utils::auto_shared<Entity>
 	{
@@ -44,9 +54,15 @@ namespace Xr
 
 			virtual ~Entity();
 
-			virtual XrSession *GetSession() const;
-			std::shared_ptr<Entity> GetParent() const;
-			std::shared_ptr<Root> GetRoot();
+			virtual XrSession *GetSession() const;		//!< \return The XR session that this entity is participating in.
+			std::shared_ptr<Entity> GetParent() const;	//!< \return The parent entity.
+			std::shared_ptr<Root> GetRoot();			//!< \return The Root this entity is a direct or indirect child of.
+
+			/*!
+				\brief Set this entity's parent.
+
+				\param parent The new parent.
+			*/
 			void SetParent(std::shared_ptr<Entity> parent);
 
 			template <typename Func>
@@ -64,7 +80,7 @@ namespace Xr
 			template <typename Func>
 			void RemoveNameChangedHandler(Func &&func) { mNameChanged.disconnect(func); }
 
-			const Pose &GetPose() const;
+			Pose GetPose() const;
 			void SetPose(const Pose &pose);
 			void SetPose(const boost::qvm::vec<double, 3> position);
 			void SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation);
@@ -99,7 +115,7 @@ namespace Xr
 			bool GetVisible() const;
 			void SetVisible(bool visible);
 
-			const Geometry::Box &GetGestureBoundingBox() const;
+			Geometry::Box GetGestureBoundingBox() const;
 
 			template <typename Func>
 			boost::signals2::connection AddGestureBoundingBoxChangedHandler(Func &&func) { return mBoundingBoxGestureChanged.connect(func); }
@@ -220,7 +236,5 @@ namespace Xr
 	}
 }
 }
-
-#include "Root.hpp"
 
 #endif

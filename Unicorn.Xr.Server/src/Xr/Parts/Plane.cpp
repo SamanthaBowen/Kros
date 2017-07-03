@@ -1,9 +1,12 @@
+#include "Plane.hpp"
+
 #include <boost/qvm/vec_access.hpp>
 
 #include <OgreEntity.h>
 #include <OgreSceneManager.h>
+#include <OgreSceneNode.h>
 
-#include "Plane.hpp"
+#include "Xr/detail/Theme.hpp"
 
 using namespace boost::qvm;
 using namespace Unicorn::Xr::Parts;

@@ -7,30 +7,66 @@ namespace Unicorn
 {
 namespace Utils
 {
+	/*!
+		\brief A base class for cloneable polymorphic types.
+
+		\param T The derived type.
+	*/
 	template <typename T>
 	class cloneable
 	{
 		public:
 			virtual ~cloneable() {};
 
+			/*!
+				\brief Create a deep copy, or a copy that behaves as if it were a deep copy.
+
+				\return The copy.
+			*/
 			virtual T *clone() const = 0;
+
+			/*!
+				\brief Create a copy, potentially making this object invalid in the process.
+
+				\return The copy.
+			*/
 			virtual T *move_clone() = 0;
 
+			/*!
+				\brief Create a deep copy, or a copy that behaves as if it were a deep copy.
+
+				\return A shared pointer to the copy.
+			*/
 			virtual std::shared_ptr<T> clone_shared() const
 			{
 				return std::shared_ptr<T>(clone());
 			}
 
+			/*!
+				\brief Create a copy, potentially making this object invalid in the process.
+
+				\return A shared pointer to the copy.
+			*/
 			virtual std::shared_ptr<T> move_clone_shared()
 			{
 				return std::shared_ptr<T>(move_clone());
 			}
 
+			/*!
+				\brief Create a deep copy, or a copy that behaves as if it were a deep copy.
+
+				\return A unique pointer to the copy.
+			*/
 			std::unique_ptr<T> clone_unique() const
 			{
 				return std::unique_ptr<T>(clone());
 			}
 
+			/*!
+				\brief Create a copy, potentially making this object invalid in the process.
+
+				\return A unique pointer to the copy.
+			*/
 			std::unique_ptr<T> move_clone_unique()
 			{
 				return std::unique_ptr<T>(move_clone());

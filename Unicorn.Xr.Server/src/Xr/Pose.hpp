@@ -18,6 +18,9 @@ namespace Unicorn
 {
 namespace Xr
 {
+	/*!
+		\brief Represents a position and orientation.
+	*/
 	struct Pose
 	{
 		public:

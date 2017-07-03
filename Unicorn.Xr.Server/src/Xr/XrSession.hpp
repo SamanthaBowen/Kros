@@ -2,18 +2,11 @@
 #define Unicorn_Xr_XrSession_hpp
 
 #include <memory>
-#include <iomanip>
 
 #include <boost/qvm/vec.hpp>
 
 #include <OgreString.h>
 #include <OgreFrameListener.h>
-#include <OgreWindowEventUtilities.h>
-
-#include <OISEvents.h>
-#include <OISInputManager.h>
-#include <OISKeyboard.h>
-#include <OISMouse.h>
 
 namespace Ogre
 {
@@ -27,8 +20,6 @@ namespace Ogre
 namespace OIS
 {
 	class InputManager;
-	class Keyboard;
-	class Mouse;
 }
 
 namespace Unicorn
@@ -50,6 +41,9 @@ namespace Unicorn
 			class SimulatorViewer;
 		}
 
+		/*!
+			\brief A Unicorn Session where an XR interface is provided.
+		*/
 		class XrSession :
 			private Ogre::FrameListener
 		{
@@ -57,15 +51,16 @@ namespace Unicorn
 				XrSession();
 				~XrSession();
 
+				/*!
+					\brief Enter a loop that will run until the session is stopped.
+				*/
 				bool Run();
+
+				/*!
+					\brief Stop the session's execution loop.
+				*/
 				void Stop();
 			private:
-				enum class MouseMode
-				{
-					Freelook = 0,
-					Cursor = 1,
-				};
-
 				std::shared_ptr<Viewers::SimulatorViewer> mXrViewer;
 				std::shared_ptr<Root> mXrRoot;
 

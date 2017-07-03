@@ -1,3 +1,5 @@
+#include "XrSession.hpp"
+
 #include <algorithm>
 #include <boost/qvm/quat_access.hpp>
 
@@ -11,10 +13,9 @@
 #include <OgreTextureManager.h>
 #include <OgreViewport.h>
 
-#include "XrSession.hpp"
+#include <OISInputManager.h>
 
 #include "Root.hpp"
-
 #include "Reference/HumanScale.hpp"
 #include "Tests/Playground.hpp"
 #include "Viewers/SimulatorViewer.hpp"

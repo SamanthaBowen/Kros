@@ -7,6 +7,11 @@ namespace Unicorn
 {
 namespace Utils
 {
+	/*!
+		\brief A container for polymorphic types with value semantics.
+
+		\param T The base type of objects to be contained.
+	*/
 	template <typename T>
 	class poly
 	{
@@ -16,22 +21,42 @@ namespace Utils
 		public:
 			poly() = delete;
 
+			/*!
+				\brief Construct/Implicit Cast
+
+				\param value The initial value.
+			*/
 			poly(const T &value) :
 				mValue((T*)value.clone())
 			{
 			}
 
+			/*!
+				\brief Construct/Implicit Cast
+
+				\param value The initial value.
+			*/
 			poly(T &&value) :
 				mValue((T*)value.move_clone())
 			{
 			}
 
+			/*!
+				\brief Construct
+
+				\param value A unique pointer to the initial value.
+			*/
 			template <typename U>
 			explicit poly(std::unique_ptr<U> &&value) :
 				mValue(std::move(value))
 			{
 			}
 
+			/*!
+				\brief Construct/Implicit Cast
+
+				\param other The initial value.
+			*/
 			template <typename U>
 			poly(poly<U> &&other) :
 				mValue(std::move(other.mValue))

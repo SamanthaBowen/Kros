@@ -1,3 +1,5 @@
+#include "Entity.hpp"
+
 #include <limits>
 
 #include <boost/qvm/mat_operations.hpp>
@@ -5,8 +7,6 @@
 #include <boost/qvm/vec_access.hpp>
 
 #include <OgreSceneManager.h>
-
-#include "Entity.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -156,7 +156,7 @@ void Entity::SetName(const utf8 &name)
 	}
 }
 
-const Pose &Entity::GetPose() const
+Pose Entity::GetPose() const
 {
 	return mPose;
 }
@@ -282,7 +282,7 @@ void Entity::UpdateVisibile()
 	}
 }
 
-const Box &Entity::GetGestureBoundingBox() const
+Box Entity::GetGestureBoundingBox() const
 {
 	return mBoundingBoxGesture;
 }

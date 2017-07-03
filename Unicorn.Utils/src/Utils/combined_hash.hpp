@@ -44,6 +44,12 @@ namespace Utils
 		}
 	}
 
+	/*!
+		\brief Calculate a combined hash of a sequence of objects.
+
+		\param args The objects to calculate the hashes for.
+		\return The combined hash.
+	*/
 	template <typename... TArgs>
 	std::size_t combined_hash(TArgs&&... args)
 	{

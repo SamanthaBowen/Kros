@@ -5,6 +5,11 @@ namespace Unicorn
 {
 namespace Utils
 {
+	/*!
+		\brief A base class for equality comparable and hashable polymorphic types.
+
+		\param T The derived type.
+	*/
 	template <typename T>
 	class equatable
 	{
@@ -19,7 +24,18 @@ namespace Utils
 				return !(*this == other);
 			}
 
+			/*!
+				\brief Compare for equality.
+
+				\return Whether this and other are equal.
+			*/
 			virtual bool equals(const T &other) const = 0;
+
+			/*!
+				\brief Calculate the hash of this object.
+
+				\return The hash of this object.
+			*/
 			virtual std::size_t hash_code() const = 0;
 		protected:
 			virtual ~equatable() = default;

@@ -58,6 +58,7 @@ namespace Xr
 
 					std::shared_ptr<Widget> GetWidgetByIndex(size_t index) const;
 					size_t GetIndexOfWidget(const std::shared_ptr<Widget> &widget) const;
+					void SetIndexOfWidget(const std::shared_ptr<Widget> &widget, size_t index);
 
 					template <typename T>
 					std::shared_ptr<T> AddWidget(std::shared_ptr<T> widget)
@@ -118,7 +119,7 @@ namespace Xr
 					void AddWidgetImpl(std::shared_ptr<Widget> widget, size_t index);
 					void Arrange(const Layouts::Layout::Arrangement &arrangement);
 
-					void HandleCompartmentGrabbedChanged(bool grabbed);
+					void HandleCompartmentGrabbedChanged(const std::shared_ptr<Compartment> &compartment, bool grabbed);
 					void HandleCompartmentMoved();
 			};
 

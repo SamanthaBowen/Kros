@@ -2,6 +2,7 @@
 
 #include <iterator>
 #include <limits>
+#include <map>
 
 #include <boost/algorithm/clamp.hpp>
 #include <boost/optional/optional.hpp>
@@ -42,6 +43,11 @@ ContentDirection LinearVolumeLayout::GetDirection() const
 	return mDirection;
 }
 
+inline double cwise_product_sum(const vec<double, 3> &a, const vec<double, 3> &b)
+{
+	return + X(a) * X(b) + Y(a) * Y(b) + Z(a) * Z(b);
+}
+
 double OneWayClamp(double val, double clamp, double dir)
 {
 	if (dir == 0)
@@ -59,11 +65,22 @@ Layout::Arrangement LinearVolumeLayout::ArrangeAll(shared_ptr<Container> contain
 	auto containerSize = container->GetSize();
 	auto containerHalfSize = containerSize/2;
 	auto dir = GetDirection().GetPhysicalDirection(container->GetFlow());
-	auto widgets = container->GetWidgetsByIndex();
 
-	double widgetWidth = X(dir) == 0 ? X(containerSize) : X(containerSize)/widgets.size();
-	double widgetHeight = Y(dir) == 0 ? Y(containerSize) : Y(containerSize)/widgets.size();
-	double widgetDepth = Z(dir) == 0 ? Z(containerSize) : Z(containerSize)/widgets.size();
+	auto widgetsByIndex = container->GetWidgetsByIndex();
+	multimap<double, shared_ptr<Widget>> widgetsByL;
+	bool isAnyWidgetGrabbed = false;
+
+	for (auto &&widget : widgetsByIndex)
+	{
+		widgetsByL.insert(make_pair(cwise_product_sum(dir, widget->GetPosition()), widget));
+
+		if (!isAnyWidgetGrabbed && container->GetCompartment(widget)->GetGrabbed())
+			isAnyWidgetGrabbed = true;
+	}
+
+	double widgetWidth = X(dir) == 0 ? X(containerSize) : X(containerSize)/widgetsByIndex.size();
+	double widgetHeight = Y(dir) == 0 ? Y(containerSize) : Y(containerSize)/widgetsByIndex.size();
+	double widgetDepth = Z(dir) == 0 ? Z(containerSize) : Z(containerSize)/widgetsByIndex.size();
 
 	double x = X(dir) * (-X(containerHalfSize) + widgetWidth/2);
 	double y = Y(dir) * (-Y(containerHalfSize) + widgetHeight/2);
@@ -73,49 +90,74 @@ Layout::Arrangement LinearVolumeLayout::ArrangeAll(shared_ptr<Container> contain
 	double dy = Y(dir) * widgetHeight;
 	double dz = Z(dir) * widgetDepth;
 
-	optional<shared_ptr<Widget>> widgetPrevious = boost::none;
-
-	for (auto itr = widgets.begin(); itr != widgets.end(); ++itr)
+	if (isAnyWidgetGrabbed)
 	{
-		auto &&widget = *itr;
-		optional<shared_ptr<Widget>> widgetNext = (itr + 1 != widgets.end()) ? make_optional(*(itr + 1)) : boost::none;
+		shared_ptr<Widget> widgetPrevious = nullptr;
 
-		double ox = 0;
-		double oy = 0;
-		double oz = 0;
-
-		if (widgetPrevious && container->GetCompartment(*widgetPrevious)->GetGrabbed())
+		for (auto itr = widgetsByL.begin(); itr != widgetsByL.end(); /* increment during loop */)
 		{
-			const auto &wpPos = (*widgetPrevious)->GetPosition();
+			auto &&widget = itr->second;
+			shared_ptr<Widget> widgetNext = nullptr;
 
-			ox += OneWayClamp((x - dx) - X(wpPos), 0, X(dir));
-			oy += OneWayClamp((y - dy) - Y(wpPos), 0, Y(dir));
-			oz += OneWayClamp((z - dz) - Z(wpPos), 0, Z(dir));
+			if (++itr != widgetsByL.end())
+				widgetNext = itr->second;
+
+			double ox = 0;
+			double oy = 0;
+			double oz = 0;
+
+			if (widgetPrevious && container->GetCompartment(widgetPrevious)->GetGrabbed())
+			{
+				const auto &wpPos = widgetPrevious->GetPosition();
+
+				ox += OneWayClamp((x - dx) - X(wpPos), 0, X(dir));
+				oy += OneWayClamp((y - dy) - Y(wpPos), 0, Y(dir));
+				oz += OneWayClamp((z - dz) - Z(wpPos), 0, Z(dir));
+			}
+
+			if (widgetNext && container->GetCompartment(widgetNext)->GetGrabbed())
+			{
+				const auto &wnPos = widgetNext->GetPosition();
+
+				ox += OneWayClamp((x + dx) - X(wnPos), 0, -X(dir));
+				oy += OneWayClamp((y + dy) - Y(wnPos), 0, -Y(dir));
+				oz += OneWayClamp((z + dz) - Z(wnPos), 0, -Z(dir));
+			}
+
+			const auto box = Box(Pose(x + ox, y + oy, z + oz), {{widgetWidth, widgetHeight, widgetDepth}});
+
+			a.emplace
+			(
+				piecewise_construct,
+				make_tuple(widget),
+				make_tuple(box, container->GetIndexOfWidget(widget))
+			);
+
+			x += dx;
+			y += dy;
+			z += dz;
+
+			widgetPrevious = widget;
 		}
-
-		if (widgetNext && container->GetCompartment(*widgetNext)->GetGrabbed())
+	}
+	else
+	{
+		for (size_t i = 0; i < widgetsByIndex.size(); ++i)
 		{
-			const auto &wnPos = (*widgetNext)->GetPosition();
+			auto &&widget = widgetsByIndex[i];
+			const auto box = Box(Pose(x, y, z), {{widgetWidth, widgetHeight, widgetDepth}});
 
-			ox += OneWayClamp((x + dx) - X(wnPos), 0, -X(dir));
-			oy += OneWayClamp((y + dy) - Y(wnPos), 0, -Y(dir));
-			oz += OneWayClamp((z + dz) - Z(wnPos), 0, -Z(dir));
+			a.emplace
+			(
+				piecewise_construct,
+				make_tuple(widget),
+				make_tuple(box, i)
+			);
+
+			x += dx;
+			y += dy;
+			z += dz;
 		}
-
-		const auto box = Box(Pose(x + ox, y + oy, z + oz), {{widgetWidth, widgetHeight, widgetDepth}});
-
-		a.emplace
-		(
-			piecewise_construct,
-			make_tuple(widget),
-			make_tuple(box, container->GetIndexOfWidget(widget))
-		);
-
-		x += dx;
-		y += dy;
-		z += dz;
-
-		widgetPrevious = widget;
 	}
 
 	return a;
@@ -128,9 +170,41 @@ Layout::Arrangement LinearVolumeLayout::ArrangeAdded(shared_ptr<Container> conta
 
 Layout::Arrangement LinearVolumeLayout::ArrangeMoved(shared_ptr<Container> container, shared_ptr<Widget> movedWidget) const
 {
-	// TODO: ArrangeMoved?
+	Arrangement a;
 
-	return Arrangement();
+	auto dir = GetDirection().GetPhysicalDirection(container->GetFlow());
+	auto widgetsByIndex = container->GetWidgetsByIndex();
+	multimap<double, shared_ptr<Widget>> widgetsByL;
+
+	for (auto &&widget : widgetsByIndex)
+		widgetsByL.insert(make_pair(cwise_product_sum(dir, widget->GetPosition()), widget));
+
+	size_t i = 0;
+
+	for (auto &&widgetPair : widgetsByL)
+	{
+		auto &&widget = widgetPair.second;
+
+		if (widget == movedWidget)
+		{
+			a.emplace
+			(
+				piecewise_construct,
+				make_tuple(movedWidget),
+				make_tuple
+				(
+					Box(movedWidget->GetPose(), container->GetWidgetArrangementSize(movedWidget)),
+					i
+				)
+			);
+
+			return a;
+		}
+
+		++i;
+	}
+
+	return a;
 }
 
 Layout::Arrangement LinearVolumeLayout::ArrangeRemoved(shared_ptr<Container> container, shared_ptr<Widget> removedWidget) const

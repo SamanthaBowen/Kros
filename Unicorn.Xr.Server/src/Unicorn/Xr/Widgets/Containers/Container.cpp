@@ -25,9 +25,9 @@ Container::WidgetInfo::WidgetInfo(Container &container, const shared_ptr<Widget>
 	CompartmentGrabbedChanged =
 		Compartment->AddGrabbedChangedHandler
 		(
-			[&container](auto &&grabbed)
+			[this, &container](auto &&grabbed)
 			{
-				container.HandleCompartmentGrabbedChanged(grabbed);
+				container.HandleCompartmentGrabbedChanged(Compartment, grabbed);
 			}
 		);
 
@@ -40,6 +40,18 @@ Container::WidgetInfo::WidgetInfo(Container &container, const shared_ptr<Widget>
 					container.HandleCompartmentMoved();
 			}
 		);
+}
+
+void Container::SetIndexOfWidget(const std::shared_ptr<Widget> &widget, size_t index)
+{
+	size_t index0 = mWidgetInfos.at(widget).Index;
+	size_t index1 = index;
+
+	mWidgetsIndexed.erase(mWidgetsIndexed.begin() + index0);
+	mWidgetsIndexed.insert(mWidgetsIndexed.begin() + index1, widget);
+
+	for (size_t i = min(index0, index1); i <= max(index0, index1); ++i)
+		mWidgetInfos.at(mWidgetsIndexed[i]).Index = i;
 }
 
 void Container::AddWidgetImpl(shared_ptr<Widget> widget)
@@ -56,7 +68,7 @@ void Container::AddWidgetImpl(shared_ptr<Widget> widget, size_t index)
 		auto fixStart = mWidgetsIndexed.insert(mWidgetsIndexed.begin() + index, widget) + 1;
 
 		for (auto fixItr = fixStart; fixItr != mWidgetsIndexed.end(); ++fixItr)
-			--mWidgetInfos.at(*fixItr).Index;
+			++mWidgetInfos.at(*fixItr).Index;
 
 		mWidgetInfos.emplace
 		(
@@ -202,7 +214,7 @@ void Container::Arrange(const Layout::Arrangement &arrangement)
 			setCube = true;
 			mDebugCube->SetPose(widgetAndBox.second.Box.Pose);
 			mDebugCube->SetSize(widgetAndBox.second.Box.Size);
-			mDebugCube->SetVisible(true);
+			//mDebugCube->SetVisible(true);
 		}
 	}
 
@@ -210,10 +222,17 @@ void Container::Arrange(const Layout::Arrangement &arrangement)
 		mDebugCube->SetVisible(false);
 }
 
-void Container::HandleCompartmentGrabbedChanged(bool grabbed)
+void Container::HandleCompartmentGrabbedChanged(const shared_ptr<Compartment> &compartment, bool grabbed)
 {
 	if (!grabbed)
-		mLayout->GetAllowUserMovement();
+	{
+		auto &&movedWidget = compartment->GetInnerWidget();
+
+		const auto &moveArrangement = mLayout->ArrangeMoved(static_pointer_cast<Container>(shared_from_this()), movedWidget);
+
+		if (moveArrangement.count(movedWidget) != 0)
+			SetIndexOfWidget(movedWidget, moveArrangement.at(movedWidget).Index);
+	}
 
 	const auto &arrangement = mLayout->ArrangeAll(static_pointer_cast<Container>(shared_from_this()));
 	Arrange(arrangement);

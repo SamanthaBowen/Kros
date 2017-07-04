@@ -25,7 +25,7 @@ using namespace Unicorn::Xr::Widgets::detail;
 ButtonBase::ButtonBase() :
 	Widget("Button Base"),
 	mIsPressed(false),
-	mZAlignment(ContentAlignment::LinearPosition::Center),
+	mZAlignment(ContentAlignment::LinearPosition::End),
 	mBlock(AddChild(yield_shared(new ButtonBlock()))),
 	mPlaneTop(AddChild(yield_shared(new Plane()))),
 	mPlaneLeft(AddChild(yield_shared(new Plane()))),

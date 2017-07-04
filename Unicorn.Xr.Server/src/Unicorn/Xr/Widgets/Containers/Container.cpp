@@ -20,7 +20,7 @@ Container::Container() :
 
 Container::WidgetInfo::WidgetInfo(Container &container, const shared_ptr<Widget> &inner, size_t index) :
 	Index(index),
-	Compartment(container.AddChild(yield_shared(new class Compartment(inner))))
+	Compartment(container.AddChild(container.CreateCompartment(inner)))
 {
 	CompartmentGrabbedChanged =
 		Compartment->AddGrabbedChangedHandler
@@ -146,6 +146,12 @@ vec<double, 3> Container::GetWidgetArrangementSize(const shared_ptr<Widget> widg
 	return widget->GetSize() + GetTheme()->GetInnerMargin() * vec<double, 3>{{2, 2, 2}};
 }
 
+void Container::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+{
+	const auto &arrangement = mLayout->ArrangeAll(static_pointer_cast<Container>(shared_from_this()));
+	Arrange(arrangement);
+}
+
 void Container::HandleThemeChanged()
 {
 	for (auto &&widgetInfoPair : mWidgetInfos)
@@ -161,6 +167,9 @@ void Container::HandleThemeChanged()
 			- theme->GetInnerMargin() * vec<double, 3>{{2, 2, 2}}
 		);
 	}
+
+	const auto &arrangement = mLayout->ArrangeAll(static_pointer_cast<Container>(shared_from_this()));
+	Arrange(arrangement);
 }
 
 shared_ptr<const Layout> Container::GetLayout() const

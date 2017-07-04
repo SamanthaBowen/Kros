@@ -1,14 +1,13 @@
 #include "Edge.hpp"
 
 #include <boost/qvm/vec_access.hpp>
-
 #include "Unicorn/Xr/detail/Theme.hpp"
 
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
 Edge::Edge() :
-	FencePiece("Fence Edge"),
+	GrabbableFencePiece("Fence Edge"),
 	mHighlightedExternally(false),
 	mHighlightedInternally(false)
 {

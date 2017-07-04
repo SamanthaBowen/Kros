@@ -34,6 +34,7 @@ namespace Flow
 
 			static const ContentDirection Previous;		//!< The logical previous direction.
 			static const ContentDirection Next;			//!< The logical next direction.
+			static const ContentDirection PreviousLine;	//!< The logical previous line direction.
 			static const ContentDirection NextLine;		//!< The logical next line direction.
 
 			ContentAxis Axis;							//! \brief The axis along which the direction points.
@@ -93,6 +94,13 @@ namespace Flow
 			ContentAxis::LogicalPrimary,
 			ContentLinearDirection::Increasing
 		);
+
+	inline constexpr const ContentDirection ContentDirection::PreviousLine =
+			ContentDirection
+			(
+				ContentAxis::LogicalSecondary,
+				ContentLinearDirection::Decreasing
+			);
 
 	inline constexpr const ContentDirection ContentDirection::NextLine =
 		ContentDirection

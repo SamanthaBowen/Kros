@@ -1,8 +1,9 @@
-#ifndef Unicorn_Xr_Widgets_Layouts_LinearVolumeLayout_hpp
-#define Unicorn_Xr_Widgets_Layouts_LinearVolumeLayout_hpp
+#ifndef Unicorn_Xr_Widgets_Layouts_Area_LinearAreaLayout_hpp
+#define Unicorn_Xr_Widgets_Layouts_Area_LinearAreaLayout_hpp
 
-#include "VolumeLayout.hpp"
+#include "AreaLayout.hpp"
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
+#include "Unicorn/Xr/Widgets/Layouts/Volume/LinearVolumeLayout.hpp"
 
 namespace Unicorn
 {
@@ -12,11 +13,13 @@ namespace Widgets
 {
 namespace Layouts
 {
-	class LinearVolumeLayout :
-		public VolumeLayout
+namespace Area
+{
+	class LinearAreaLayout :
+		public AreaLayout
 	{
 		public:
-			LinearVolumeLayout(Flow::ContentDirection direction);
+			LinearAreaLayout(Flow::ContentDirection direction);
 
 			virtual bool GetAllowUserMovement() const override;
 			virtual bool GetAllowUserResizing() const override;
@@ -28,8 +31,9 @@ namespace Layouts
 			virtual Arrangement ArrangeMoved(std::shared_ptr<Unicorn::Xr::Widgets::Containers::Container> container, std::shared_ptr<Unicorn::Xr::Widgets::Widget> movedWidget) const override;
 			virtual Arrangement ArrangeRemoved(std::shared_ptr<Unicorn::Xr::Widgets::Containers::Container> container, std::shared_ptr<Unicorn::Xr::Widgets::Widget> removedWidget) const override;
 		private:
-			Flow::ContentDirection mDirection;
+			Volume::LinearVolumeLayout mVolumeLayout;
 	};
+}
 }
 }
 }

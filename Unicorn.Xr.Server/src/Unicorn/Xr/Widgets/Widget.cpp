@@ -39,10 +39,11 @@ const vec<double, 3> &Widget::GetSize() const
 
 void Widget::SetSize(const vec<double, 3> &size)
 {
-	if (X(size) < 0 || Y(size) < 0 || Z(size) < 0)
-		throw invalid_argument("Widget size must have nonnegative dimensions.");
-
 	vec<double, 3> oldSize = exchange(mSize, size);
+
+	X(mSize) = max(X(mSize), 0.0);
+	Y(mSize) = max(Y(mSize), 0.0);
+	Z(mSize) = max(Z(mSize), 0.0);
 
 	SetGestureBoundingBox(Box(Pose(), size));
 	HandleSizeChanged(oldSize, size);

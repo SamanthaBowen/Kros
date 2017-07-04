@@ -22,6 +22,7 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Layouts;
+using namespace Unicorn::Xr::Widgets::Layouts::Volume;
 
 LinearVolumeLayout::LinearVolumeLayout(ContentDirection direction) :
 	mDirection(direction)

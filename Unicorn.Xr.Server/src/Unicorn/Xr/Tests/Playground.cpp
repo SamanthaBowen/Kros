@@ -16,6 +16,8 @@
 
 #include "Unicorn/Xr/Widgets/ButtonBase.hpp"
 #include "Unicorn/Xr/Widgets/TestWidget.hpp"
+
+#include "Unicorn/Xr/Widgets/Containers/Panel.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Space.hpp"
 
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
@@ -24,7 +26,8 @@
 #include "Unicorn/Xr/Widgets/Features/Sources/PropertySource.hpp"
 #include "Unicorn/Xr/Widgets/Features/Sources/FramePolledPropertySource.hpp"
 
-#include "Unicorn/Xr/Widgets/Layouts/LinearVolumeLayout.hpp"
+#include "Unicorn/Xr/Widgets/Layouts/Area/LinearAreaLayout.hpp"
+#include "Unicorn/Xr/Widgets/Layouts/Volume/LinearVolumeLayout.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -41,6 +44,8 @@ using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Widgets::Features::Sources;
 using namespace Unicorn::Xr::Widgets::Layouts;
+using namespace Unicorn::Xr::Widgets::Layouts::Area;
+using namespace Unicorn::Xr::Widgets::Layouts::Volume;
 using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Viewers;
 
@@ -181,20 +186,19 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 		);
 	fpsLabelSpace->AddWidget(testButton);
 	testButton->SetPose({{0.3, 0, 0}});
-	testButton->SetZAlignment(ContentAlignment::LinearPosition::End);
 
-	auto testSpace = yield_shared(new Space());
+	auto testSpace = yield_shared(new Panel());
 	superspace->AddWidget(testSpace);
 	testSpace->SetPose({{1.2, 0, -0.9}}, roty_quat(-acos(0.0)/2));
 	testSpace->SetSize({{0.75, 0.75, 0.75}});
-	testSpace->SetLayout(make_shared<LinearVolumeLayout>(ContentDirection::Next));
+	//testSpace->SetLayout(make_shared<LinearVolumeLayout>(ContentDirection::NextLine));
+	testSpace->SetLayout(make_shared<LinearAreaLayout>(ContentDirection::NextLine));
 	testSpace->SetAllowUserArrangement(true);
 
-	testSpace->AddWidget(yield_shared(new Label("l0", "0")));
-	testSpace->AddWidget(yield_shared(new Label("l1", "1")));
-	testSpace->AddWidget(yield_shared(new Label("l2", "2")));
-	testSpace->AddWidget(yield_shared(new Label("l3", "3")));
-	//testSpace->AddWidget(yield_shared(new TestWidget()));
+	testSpace->AddWidget(yield_shared(new Label("l0", "0, zero")));
+	testSpace->AddWidget(yield_shared(new Label("l1", "1, one")));
+	testSpace->AddWidget(yield_shared(new Label("l2", "2, two")));
+	testSpace->AddWidget(yield_shared(new Label("l3", "3, three")));
 	//testSpace->AddWidget(yield_shared(new TestWidget()));
 	//testSpace->AddWidget(yield_shared(new TestWidget()));
 	//testSpace->AddWidget(yield_shared(new TestWidget()));

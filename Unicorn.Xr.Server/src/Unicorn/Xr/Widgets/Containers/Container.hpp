@@ -95,6 +95,7 @@ namespace Xr
 
 					boost::qvm::vec<double, 3> GetWidgetArrangementSize(const std::shared_ptr<Widget> widget);
 				protected:
+					virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 					virtual void HandleThemeChanged() override;
 
 					std::shared_ptr<const Layouts::Layout> GetLayout() const;
@@ -121,6 +122,8 @@ namespace Xr
 
 					void HandleCompartmentGrabbedChanged(const std::shared_ptr<Compartment> &compartment, bool grabbed);
 					void HandleCompartmentMoved();
+
+					virtual std::shared_ptr<Compartment> CreateCompartment(const std::shared_ptr<Widget> &inner) = 0;
 			};
 
 			inline std::shared_ptr<Widget> Container::GetWidgetByIndex(size_t index) const

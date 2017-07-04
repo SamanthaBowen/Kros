@@ -7,11 +7,10 @@
 #include <boost/signals2/connection.hpp>
 #include <boost/signals2/signal.hpp>
 
-#include "../Gestures/Grab.hpp"
-#include "../Gestures/RelativeGrab.hpp"
+#include "Unicorn/Xr/Gestures/Grab.hpp"
+#include "Unicorn/Xr/Gestures/RelativeGrab.hpp"
 
 #include "Widget.hpp"
-#include "Fencing/Fence.hpp"
 
 namespace Unicorn
 {
@@ -21,13 +20,20 @@ namespace Widgets
 {
 	namespace Containers
 	{
-		class Container;
+		class Panel;
+		class Space;
+	}
+
+	namespace Fencing
+	{
+		class Fence;
 	}
 
 	class Compartment :
 		public Widget
 	{
-		friend class Containers::Container;
+		friend class Containers::Panel;
+		friend class Containers::Space;
 
 		public:
 			virtual bool GetTouchTargetable() const override;
@@ -84,7 +90,7 @@ namespace Widgets
 			boost::signals2::signal<void (bool grabbed)> mGrabbedChanged;
 			std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;
 
-			Compartment(std::shared_ptr<Widget> inner);
+			Compartment(std::shared_ptr<Widget> inner, std::shared_ptr<Fencing::Fence> fence);
 
 			void HandleGrabStartedImpl(std::shared_ptr<Gestures::Grab> grab);
 			void HandleGrabEndedImpl(std::shared_ptr<Gestures::Grab> grab);

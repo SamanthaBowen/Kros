@@ -5,7 +5,7 @@
 
 #include "../../Parts/Cube.hpp"
 #include "../Widget.hpp"
-#include "FencePiece.hpp"
+#include "GrabbableFencePiece.hpp"
 
 namespace Unicorn
 {
@@ -19,7 +19,7 @@ namespace Fencing
 	class Face;
 
 	class Edge :
-		public FencePiece
+		public GrabbableFencePiece
 	{
 		public:
 			Edge();

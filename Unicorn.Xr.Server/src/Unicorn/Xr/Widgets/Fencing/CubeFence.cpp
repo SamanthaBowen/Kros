@@ -1,8 +1,7 @@
-#include "Fence.hpp"
+#include "Unicorn/Xr/Widgets/Fencing/CubeFence.hpp"
 
 #include <cmath>
 #include <boost/qvm/vec_access.hpp>
-
 #include "Unicorn/Xr/detail/Theme.hpp"
 
 using namespace std;
@@ -17,8 +16,8 @@ inline void AddGrabChangedHandler(P &&piece, S &&signal)
 	piece->AddGrabChangedHandler([&signal](auto &&g, auto &&b) { signal(g, b); });
 }
 
-Fence::Fence() :
-	Widget("Fence"),
+CubeFence::CubeFence() :
+	Fence("Cube Fence"),
 	mCornerX0Y0Z0(AddChild(yield_shared(new Corner()))),
 	mCornerX0Y0Z1(AddChild(yield_shared(new Corner()))),
 	mCornerX0Y1Z0(AddChild(yield_shared(new Corner()))),
@@ -46,17 +45,34 @@ Fence::Fence() :
 	mFaceZ0(AddChild(yield_shared(new Face()))),
 	mFaceZ1(AddChild(yield_shared(new Face())))
 {
-	AddGrabChangedHandler(mCornerX0Y0Z0, mPieceGrabChangedHandler);
-	AddGrabChangedHandler(mCornerX0Y0Z1, mPieceGrabChangedHandler);
-	AddGrabChangedHandler(mCornerX0Y1Z0, mPieceGrabChangedHandler);
-	AddGrabChangedHandler(mCornerX0Y1Z1, mPieceGrabChangedHandler);
-	AddGrabChangedHandler(mCornerX1Y0Z0, mPieceGrabChangedHandler);
-	AddGrabChangedHandler(mCornerX1Y0Z1, mPieceGrabChangedHandler);
-	AddGrabChangedHandler(mCornerX1Y1Z0, mPieceGrabChangedHandler);
-	AddGrabChangedHandler(mCornerX1Y1Z1, mPieceGrabChangedHandler);
+	AddGrabChangedHandler(mCornerX0Y0Z0, mPieceGrabChanged);
+	AddGrabChangedHandler(mCornerX0Y0Z1, mPieceGrabChanged);
+	AddGrabChangedHandler(mCornerX0Y1Z0, mPieceGrabChanged);
+	AddGrabChangedHandler(mCornerX0Y1Z1, mPieceGrabChanged);
+	AddGrabChangedHandler(mCornerX1Y0Z0, mPieceGrabChanged);
+	AddGrabChangedHandler(mCornerX1Y0Z1, mPieceGrabChanged);
+	AddGrabChangedHandler(mCornerX1Y1Z0, mPieceGrabChanged);
+	AddGrabChangedHandler(mCornerX1Y1Z1, mPieceGrabChanged);
+
+	AddGrabChangedHandler(mEdgeX0b00, mPieceGrabChanged);
+	AddGrabChangedHandler(mEdgeX0b01, mPieceGrabChanged);
+	AddGrabChangedHandler(mEdgeX0b10, mPieceGrabChanged);
+	AddGrabChangedHandler(mEdgeX0b11, mPieceGrabChanged);
+
+	AddGrabChangedHandler(mEdgeY0b00, mPieceGrabChanged);
+	AddGrabChangedHandler(mEdgeY0b01, mPieceGrabChanged);
+	AddGrabChangedHandler(mEdgeY0b10, mPieceGrabChanged);
+	AddGrabChangedHandler(mEdgeY0b11, mPieceGrabChanged);
+
+	AddGrabChangedHandler(mEdgeZ0b00, mPieceGrabChanged);
+	AddGrabChangedHandler(mEdgeZ0b01, mPieceGrabChanged);
+	AddGrabChangedHandler(mEdgeZ0b10, mPieceGrabChanged);
+	AddGrabChangedHandler(mEdgeZ0b11, mPieceGrabChanged);
+
+	// TODO: Faces
 }
 
-void Fence::SetHighlighted(bool highlighted)
+void CubeFence::SetHighlighted(bool highlighted)
 {
 	mCornerX0Y0Z0->SetHighlighted(highlighted);
 	mCornerX0Y0Z1->SetHighlighted(highlighted);
@@ -83,7 +99,7 @@ void Fence::SetHighlighted(bool highlighted)
 	mEdgeZ0b11->SetHighlighted(highlighted);
 }
 
-boost::optional<vec<bool, 3>> Fence::GetCornerInfo(const shared_ptr<Entity> &corner) const
+boost::optional<vec<bool, 3>> CubeFence::GetCornerInfo(const shared_ptr<Entity> &corner) const
 {
 	if (corner == mCornerX0Y0Z0)
 		return {{{0, 0, 0}}};
@@ -105,7 +121,7 @@ boost::optional<vec<bool, 3>> Fence::GetCornerInfo(const shared_ptr<Entity> &cor
 	return boost::none;
 }
 
-void Fence::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void CubeFence::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
 	const auto &arrangementSize = newSize - GetTheme()->GetFenceCornerThickness() * vec<double, 3>{{1, 1, 1}};
 

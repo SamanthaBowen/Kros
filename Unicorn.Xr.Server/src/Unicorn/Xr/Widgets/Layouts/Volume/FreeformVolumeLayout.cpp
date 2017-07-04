@@ -1,9 +1,10 @@
+#include "FreeformVolumeLayout.hpp"
+
 #include <iterator>
 #include <limits>
 #include <boost/qvm/vec_access.hpp>
 
-#include "../Containers/Container.hpp"
-#include "FreeformVolumeLayout.hpp"
+#include "Unicorn/Xr/Widgets/Containers/Container.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -12,6 +13,7 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Layouts;
+using namespace Unicorn::Xr::Widgets::Layouts::Volume;
 
 template <typename T>
 constexpr const T &clamp(const T &val, const T &low, const T &high)

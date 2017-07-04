@@ -4,7 +4,7 @@
 #include <memory>
 
 #include "Container.hpp"
-#include "../Layouts/VolumeLayout.hpp"
+#include "Unicorn/Xr/Widgets/Layouts/Volume/VolumeLayout.hpp"
 
 namespace Unicorn
 {
@@ -22,6 +22,8 @@ namespace Containers
 
 			std::shared_ptr<const Layouts::VolumeLayout> GetLayout() const;
 			void SetLayout(std::shared_ptr<Layouts::VolumeLayout> layout);
+		private:
+			virtual std::shared_ptr<Compartment> CreateCompartment(const std::shared_ptr<Widget> &inner) override;
 	};
 }
 }

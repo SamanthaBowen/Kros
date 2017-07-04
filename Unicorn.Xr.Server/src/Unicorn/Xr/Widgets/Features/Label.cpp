@@ -48,6 +48,8 @@ Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	mDirectionSource(ContentFlow::LtrTtb),
 	mOverflowModeSource(OverflowMode::Scale)
 {
+	SetSize(0.5, 0.5, 0);
+
 	mValueChangedConnection =
 		AddValueChangedHandler
 		(

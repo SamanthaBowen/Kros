@@ -8,6 +8,7 @@
 
 #include "Unicorn/Xr/detail/Theme.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Container.hpp"
+#include "Unicorn/Xr/Widgets/Fencing/Fence.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -19,10 +20,10 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-Compartment::Compartment(shared_ptr<Widget> inner) :
+Compartment::Compartment(shared_ptr<Widget> inner, shared_ptr<Fence> fence) :
 	Widget("Compartment"),
 	mInner(inner),
-	mFence(AddChild(yield_shared(new Fence()))),
+	mFence(AddChild(fence)),
 	mAllowUserMovement(),
 	mAllowUserResizing()
 {

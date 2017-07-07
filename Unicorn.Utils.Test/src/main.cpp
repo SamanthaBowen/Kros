@@ -2,13 +2,14 @@
 #include <memory>
 #include <string>
 
-#include "Utils/cloneable.hpp"
-#include "Utils/equatable.hpp"
-#include "Utils/poly.hpp"
-#include "Utils/Macros/CloneableMacros.hpp"
-#include "Utils/Macros/EquatableMacros.hpp"
+#include "Unicorn/Utils/cloneable.hpp"
+#include "Unicorn/Utils/equatable.hpp"
+#include "Unicorn/Utils/poly.hpp"
+#include "Unicorn/Utils/Macros/CloneableMacros.hpp"
+#include "Unicorn/Utils/Macros/EquatableMacros.hpp"
 
 #include "TestEvents.hpp"
+#include "TestText.hpp"
 
 using namespace std;
 using namespace Unicorn::Utils;
@@ -185,7 +186,8 @@ int main()
 {
 	//TestClone();
 	//TestPoly();
-	TestEvents();
+	//TestEvents();
+	TestText();
 
 	return 0;
 }

@@ -1,9 +1,8 @@
+#include <Unicorn/Utils/Text/utf.hpp>
 #include "Playground.hpp"
 
 #include <cmath>
 #include <string>
-
-#include <Unicorn/Utils/Text/unicode.hpp>
 
 #include "TestEntity.hpp"
 

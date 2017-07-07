@@ -1,8 +1,7 @@
 #ifndef Unicorn_Xr_Widgets_Features_Label_hpp
 #define Unicorn_Xr_Widgets_Features_Label_hpp
 
-#include <Unicorn/Utils/Text/unicode.hpp>
-
+#include <Unicorn/Utils/Text/utf.hpp>
 #include "Unicorn/Xr/detail/MovableText.hpp"
 #include "Unicorn/Xr/Flow/ContentAlignment.hpp"
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"

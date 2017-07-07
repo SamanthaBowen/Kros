@@ -10,8 +10,7 @@
 #include <boost/signals2/signal.hpp>
 
 #include <Unicorn/Utils/auto_shared.hpp>
-#include <Unicorn/Utils/Text/unicode.hpp>
-
+#include <Unicorn/Utils/Text/utf.hpp>
 #include "Pose.hpp"
 #include "Flow/ContentFlow.hpp"
 #include "Geometry/Box.hpp"

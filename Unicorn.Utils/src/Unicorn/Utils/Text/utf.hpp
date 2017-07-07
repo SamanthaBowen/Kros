@@ -1,0 +1,166 @@
+#ifndef Unicorn_Utils_Text_utf_hpp
+#define Unicorn_Utils_Text_utf_hpp
+
+#include <locale>
+#include <string>
+
+#include <boost/locale/encoding_utf.hpp>
+#include <boost/locale/utf.hpp>
+#include <boost/optional/optional.hpp>
+
+#include "segment_type.hpp"
+#include "detail/text_base.hpp"
+
+namespace Unicorn
+{
+namespace Utils
+{
+namespace Text
+{
+	class utf8;
+	class utf32;
+
+	/*!
+		\brief An explicitly UTF-8 string that can be implicitly converted.
+	*/
+	class utf8 :
+		public detail::text_base<std::string>
+	{
+		public:
+			class text_iterator
+			{
+				friend class utf8;
+
+				public:
+					bool operator !=(const text_iterator &rhs) const;
+
+					char32_t get_codepoint() const;
+					utf8 get_character() const;
+
+					text_iterator &offset(segment_type type, ssize_t amount);
+
+					size_t get_codepoint_index() const;
+					size_t get_character_index() const;
+					size_t get_line_index() const;
+					size_t get_linechar_index() const;
+				private:
+					const std::string *const mStr;
+					std::string::size_type mCodeUnitIndex;
+
+					text_iterator(const std::string *str, std::string::size_type codeUnitIndex);
+			};
+
+			template <size_t N>
+			utf8(const char (&data)[N]) :
+				text_base(data)
+			{
+			}
+
+			template <typename Itr>
+			utf8(Itr first, Itr last) :
+				text_base(first, last)
+			{
+			}
+
+			utf8() = default;
+			utf8(std::string &&data);
+			utf8(const utf32 &u32);
+
+			text_iterator begin() const;
+			text_iterator end() const;
+	};
+
+	/*!
+		\brief An explicitly UTF-32 string that can be implicitly converted.
+	*/
+	class utf32 :
+		public detail::text_base<std::u32string>
+	{
+		public:
+			class text_iterator
+			{
+				friend class utf32;
+
+				public:
+					bool operator !=(const text_iterator &rhs) const;
+
+					char32_t get_codepoint() const;
+					utf32 get_character() const;
+
+					text_iterator &offset(segment_type type, ssize_t amount);
+
+					size_t get_codepoint_index() const;
+					size_t get_character_index() const;
+					size_t get_line_index() const;
+					size_t get_linechar_index() const;
+				private:
+					const std::u32string *const mStr;
+					std::u32string::size_type mCodeUnitIndex;
+
+					text_iterator(const std::u32string *str, std::u32string::size_type codeUnitIndex);
+			};
+
+			template <size_t N>
+			utf32(const char32_t (&data)[N]) :
+				text_base(data)
+			{
+			}
+
+			template <typename Itr>
+			utf32(Itr first, Itr last) :
+				text_base(first, last)
+			{
+			}
+
+			utf32() = default;
+			utf32(std::u32string &&data);
+			utf32(const utf8 &u8);
+
+			text_iterator begin() const;
+			text_iterator end() const;
+	};
+
+	inline utf8::utf8(std::string &&data) :
+		text_base(data)
+	{
+	}
+
+	inline utf8::utf8(const utf32 &u32) :
+		text_base(boost::locale::conv::utf_to_utf<char, char32_t>(u32))
+	{
+	}
+
+	inline utf8::text_iterator utf8::begin() const
+	{
+		return text_iterator(&mData, 0);
+	}
+
+	inline utf8::text_iterator utf8::end() const
+	{
+		return text_iterator(&mData, mData.size());
+	}
+
+	inline utf32::utf32(std::u32string &&data) :
+		text_base(data)
+	{
+	}
+
+	inline utf32::utf32(const utf8 &u8)  :
+		text_base(boost::locale::conv::utf_to_utf<char32_t, char>(u8))
+	{
+	}
+
+	inline utf32::text_iterator utf32::begin() const
+	{
+		return text_iterator(&mData, 0);
+	}
+
+	inline utf32::text_iterator utf32::end() const
+	{
+		return text_iterator(&mData, mData.size());
+	}
+}
+}
+}
+
+#endif

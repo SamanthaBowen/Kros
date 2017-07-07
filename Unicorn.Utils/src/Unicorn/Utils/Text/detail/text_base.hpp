@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Text_text_base_hpp
-#define Unicorn_Utils_Text_text_base_hpp
+#ifndef Unicorn_Utils_Text_detail_text_base_hpp
+#define Unicorn_Utils_Text_detail_text_base_hpp
 
 #include <utility>
 
@@ -22,6 +22,8 @@ namespace Text
 			protected:
 				String mData;
 			public:
+				using size_type = size_t;
+
 				template <typename Stream>
 				friend Stream &&operator<<(Stream &&stream, const text_base<String> &text)
 				{
@@ -32,9 +34,15 @@ namespace Text
 				{
 				}
 
-				template <size_t N>
+				template <typename String::size_type N>
 				text_base(const typename String::value_type (&data)[N]) :
 					mData(data)
+				{
+				}
+
+				template <typename Itr>
+				text_base(Itr first, Itr last) :
+					mData(first, last)
 				{
 				}
 

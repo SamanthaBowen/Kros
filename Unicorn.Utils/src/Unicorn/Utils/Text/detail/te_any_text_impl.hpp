@@ -1,6 +1,7 @@
 #ifndef Unicorn_Utils_Text_detail_te_any_text_impl_hpp
 #define Unicorn_Utils_Text_detail_te_any_text_impl_hpp
 
+#include <Unicorn/Utils/Text/any_text_iterator.hpp>
 #include <memory>
 #include "any_text_impl.hpp"
 
@@ -14,7 +15,7 @@ namespace detail
 {
 	template<typename Text>
 	class te_any_text_impl :
-		any_text_impl<typename Text::value_type>
+		any_text_impl
 	{
 		private:
 			std::shared_ptr<Text> mText;
@@ -38,19 +39,29 @@ namespace detail
 
 			virtual ~te_any_text_impl() = default;
 
-			virtual reference at(size_type pos)
+			virtual utf8 to_utf8() const
 			{
-				return mText->at(pos);
+				return utf8(mText);
 			}
 
-			virtual const_reference at(size_type pos) const
+			virtual utf32 to_utf32() const
 			{
-				return mText->at(pos);
+				return utf32(mText);
 			}
 
-			virtual size_type size() const
+			virtual size_t length(segment_type segmentType) const
 			{
-				return mText->size();
+				return mText->length(segmentType);
+			}
+
+			virtual any_text_iterator characters_begin() const
+			{
+				// TODO: Use custom character iterator.
+			}
+
+			virtual any_text_iterator characters_end() const
+			{
+				// TODO: Use custom character iterator.
 			}
 	};
 }

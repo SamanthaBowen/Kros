@@ -73,6 +73,26 @@ namespace Utils
 				return *mValue;
 			}
 
+			const T &operator*() const
+			{
+				return *mValue;
+			}
+
+			T &operator*()
+			{
+				return *mValue;
+			}
+
+			const T *operator->() const
+			{
+				return &*mValue;
+			}
+
+			T *operator->()
+			{
+				return &*mValue;
+			}
+
 			template <typename U>
 			bool operator==(const poly<U> &other)
 			{

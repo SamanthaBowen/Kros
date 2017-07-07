@@ -1,6 +1,8 @@
 #ifndef Unicorn_Utils_Text_any_text_hpp
 #define Unicorn_Utils_Text_any_text_hpp
 
+#include "segment_type.hpp"
+#include "utf.hpp"
 #include "detail/any_text_impl.hpp"
 #include "detail/te_any_text_impl.hpp"
 #include "Unicorn/Utils/poly.hpp"
@@ -11,52 +13,55 @@ namespace Utils
 {
 namespace Text
 {
-	template<typename Char>
+	class any_text_iterator;
+
 	class any_text
 	{
 		private:
-			poly<detail::any_text_impl<typename Char>> mImpl;
+			poly<detail::any_text_impl> mImpl;
 		public:
-			using value_type = Char;
-			using reference = value_type&;
-			using const_reference = const value_type&;
-			using size_type = size_t;
-
 			template <typename String>
 			any_text(String *str) :
-				mImpl(make_unique<detail::te_any_text_impl<String>(str))
+				mImpl(std::make_unique<detail::te_any_text_impl<String>>(str))
 			{
 			}
 
 			template <typename String>
 			any_text(std::shared_ptr<String> str) :
-				mImpl(make_unique<detail::te_any_text_impl<String>(str))
+				mImpl(std::make_unique<detail::te_any_text_impl<String>>(str))
 			{
 			}
 
 			template <typename String>
 			any_text(std::unique_ptr<String> str) :
-				mImpl(make_unique<detail::te_any_text_impl<String>(str))
+				mImpl(std::make_unique<detail::te_any_text_impl<String>>(str))
 			{
 			}
 
-			reference at(size_type pos)
+			operator utf8() const
 			{
-				return mImpl.at(pos);
+				return mImpl->to_utf8();
 			}
 
-			const_reference at(size_type pos) const
+			operator utf32() const
 			{
-				return mImpl.at(pos);
+				return mImpl->to_utf32();
 			}
 
-			size_type size() const
+			size_t length(segment_type segmentType) const
 			{
-				return mImpl.size();
+				return mImpl->length(segmentType);
 			}
+
+			any_text_iterator begin() const;
+			any_text_iterator end() const;
+			any_text_iterator insert(const any_text_iterator &itr, const any_text &text) const;
+			any_text_iterator erase(const any_text_iterator &first, const any_text_iterator &last) const;
 	};
 }
 }
 }
+
+#include <Unicorn/Utils/Text/any_text_iterator.hpp>
 
 #endif

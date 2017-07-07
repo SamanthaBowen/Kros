@@ -32,6 +32,7 @@ namespace Text
 				friend class utf8;
 
 				public:
+					bool operator ==(const text_iterator &rhs) const;
 					bool operator !=(const text_iterator &rhs) const;
 
 					char32_t get_codepoint() const;
@@ -82,6 +83,7 @@ namespace Text
 				friend class utf32;
 
 				public:
+					bool operator ==(const text_iterator &rhs) const;
 					bool operator !=(const text_iterator &rhs) const;
 
 					char32_t get_codepoint() const;

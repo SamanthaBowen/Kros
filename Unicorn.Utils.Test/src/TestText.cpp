@@ -1,5 +1,4 @@
 #include <iostream>
-#include <boost/locale.hpp>
 
 #include "Unicorn/Utils/Text/utf.hpp"
 
@@ -10,17 +9,14 @@ using namespace Unicorn::Utils::Text;
 
 bool TestText()
 {
-	boost::locale::generator gen;
+	utf8 text = u8"ABC!ÿΔא\u0E01\u0E49\r\nX";
 
-	locale::global(gen("en_US"));
-
-	utf8 text = u8"ABC!ÿΔא";
-
-	for (auto itr = text.begin(); itr != text.end(); itr.offset(segment_type::CodePoint, 1))
+	for (auto itr = text.begin(); itr != text.end(); itr.offset(segment_type::Character, 1))
 	{
-		cout << "Code Point Index: " << itr.get_codepoint_index() << endl;
-		cout << "Character Index: " << itr.get_character_index() << endl;
-		cout << "Character: \'" << itr.get_character() << "\'" << endl;
+		cout << "Code Point: index" << itr.get_codepoint_index() << " " << itr.get_codepoint() << endl;
+		cout << "Character:  index" << itr.get_character_index() << " " << itr.get_character() << endl;
+		cout << "Line:       index" << itr.get_line_index() << endl;
+		cout << "Line Char:  index" << itr.get_linechar_index() << endl;
 	}
 
 	return true;

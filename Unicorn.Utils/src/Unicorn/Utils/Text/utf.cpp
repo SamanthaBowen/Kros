@@ -1,4 +1,7 @@
 #include "utf.hpp"
+
+#include <stdexcept>
+#include <boost/locale.hpp>
 #include <boost/locale/boundary/index.hpp>
 
 using namespace std;
@@ -10,10 +13,17 @@ using boost::optional;
 
 using namespace Unicorn::Utils::Text;
 
+static std::locale gCUtf8Locale = boost::locale::generator().generate("C.UTF-8");
+
 utf8::text_iterator::text_iterator(const string *str, string::size_type codeUnitIndex) :
 	mStr(str),
 	mCodeUnitIndex(codeUnitIndex)
 {
+}
+
+bool utf8::text_iterator::operator ==(const text_iterator &rhs) const
+{
+	return (mStr == rhs.mStr) && (mCodeUnitIndex == rhs.mCodeUnitIndex);
 }
 
 bool utf8::text_iterator::operator !=(const text_iterator &rhs) const
@@ -30,15 +40,19 @@ char32_t utf8::text_iterator::get_codepoint() const
 
 utf8 utf8::text_iterator::get_character() const
 {
-	segment_index<string::const_iterator> segIndex(boundary::boundary_type::character, mStr->begin() + mCodeUnitIndex, mStr->end());
+	segment_index<string::const_iterator> segIndex
+	(
+		boundary::boundary_type::character,
+		mStr->begin() + mCodeUnitIndex, mStr->end(),
+		gCUtf8Locale
+	);
+
 	const auto &segItr = segIndex.begin();
 
 	if (segItr != segIndex.end())
 		return utf8(segItr->first, segItr->second);
 	else
-	{
-		// TODO: Error.
-	}
+		throw out_of_range("utf8::text_iterator::get_character Internal Error! Sorry!");
 }
 
 utf8::text_iterator &utf8::text_iterator::offset(segment_type type, ssize_t amount)
@@ -78,17 +92,29 @@ utf8::text_iterator &utf8::text_iterator::offset(segment_type type, ssize_t amou
 
 				if (amount >= 0)
 				{
-					segment_index<string::const_iterator> segIndex(boundary::boundary_type::character, begin + mCodeUnitIndex, mStr->end());
+					segment_index<string::const_iterator> segIndex
+					(
+						boundary::boundary_type::character,
+						begin + mCodeUnitIndex, mStr->end(),
+						gCUtf8Locale);
+
 					segItr = segIndex.begin();
+					std::advance(segItr, amount);
+					mCodeUnitIndex = segItr->begin() - begin;
 				}
 				else
 				{
-					segment_index<string::const_iterator> segIndex(boundary::boundary_type::character, begin, mStr->end());
-					segItr = segIndex.find(begin + mCodeUnitIndex);
-				}
+					segment_index<string::const_iterator> segIndex
+					(
+						boundary::boundary_type::character,
+						begin, mStr->end(),
+						gCUtf8Locale
+					);
 
-				std::advance(segItr, amount);
-				mCodeUnitIndex = segItr->begin() - begin;
+					segItr = segIndex.find(begin + mCodeUnitIndex);
+					std::advance(segItr, amount);
+					mCodeUnitIndex = segItr->begin() - begin;
+				}
 			}
 			break;
 	}
@@ -113,7 +139,7 @@ size_t utf8::text_iterator::get_codepoint_index() const
 size_t utf8::text_iterator::get_character_index() const
 {
 	const auto &strItr = mStr->begin() + mCodeUnitIndex;
-	segment_index<string::const_iterator> segIndex(boundary::boundary_type::character, mStr->begin(), mStr->end());
+	segment_index<string::const_iterator> segIndex(boundary::boundary_type::character, mStr->begin(), mStr->end(), gCUtf8Locale);
 
 	size_t i = 0;
 	for (auto &seg : segIndex)
@@ -129,20 +155,127 @@ size_t utf8::text_iterator::get_character_index() const
 
 size_t utf8::text_iterator::get_line_index() const
 {
-	// TODO: Implement.
+	size_t lineCount = 0;
+	bool waitingForLf = false;
+	bool waitingForCr = false;
+
+	if (mStr->size() == 0)
+		return 0;
+
+	for (auto itr = text_iterator(mStr, 0); itr != *this; itr.offset(segment_type::CodePoint, 1))
+	{
+		switch (itr.get_codepoint())
+		{
+			case U'\f':
+			case U'\v':
+			case U'\u2028': // LS
+			case U'\u2029': // PS
+			case U'\u0085': // NL/NEL
+				++lineCount;
+				waitingForCr = false;
+				waitingForLf = false;
+				break;
+			case U'\r':
+				if (waitingForCr)
+					waitingForCr = false;
+				else
+				{
+					++lineCount;
+					waitingForLf = true;
+				}
+				break;
+			case U'\n':
+				if (waitingForLf)
+					waitingForLf = false;
+				else
+				{
+					++lineCount;
+					waitingForCr = true;
+				}
+				break;
+			default:
+				waitingForCr = false;
+				waitingForLf = false;
+				break;
+		}
+	}
+
+	return lineCount;
 }
 
 size_t utf8::text_iterator::get_linechar_index() const
 {
-	// TODO: Implement.
+	auto begin = text_iterator(mStr, 0);
+
+	bool breakLoop = false;
+	auto lineStartItr = *this;
+
+	if (lineStartItr == begin)
+		return 0;
+
+	lineStartItr.offset(segment_type::CodePoint, -1);
+	while (!breakLoop)
+	{
+		bool foundLineBreak = false;
+
+		switch (lineStartItr.get_codepoint())
+		{
+			case U'\f':
+			case U'\v':
+			case U'\u2028': // LS
+			case U'\u2029': // PS
+			case U'\u0085': // NL/NEL
+			case U'\r':
+			case U'\n':
+				foundLineBreak = true;
+				break;
+			default:
+				break;
+		}
+
+		if (foundLineBreak)
+		{
+			lineStartItr.offset(segment_type::CodePoint, 1);
+			break;
+		}
+		else if (lineStartItr == begin)
+			break;
+		else
+			lineStartItr.offset(segment_type::CodePoint, -1);
+	}
+
+	const auto &strItr = mStr->begin() + mCodeUnitIndex;
+
+	segment_index<string::const_iterator> segIndex
+	(
+		boundary::boundary_type::character,
+		mStr->begin() + lineStartItr.mCodeUnitIndex, mStr->end(),
+		gCUtf8Locale
+	);
+
+	size_t i = 0;
+	for (auto &seg : segIndex)
+	{
+		if (seg.begin() <= strItr  && strItr < seg.end())
+			return i;
+
+		++i;
+	}
+
+	return string::npos;
 }
 
-// TODO: Disable utf32 stuff.
+// TODO: Implement utf32::text_iterator with ICU or whatever.
 
 utf32::text_iterator::text_iterator(const u32string *str, u32string::size_type codePointIndex) :
 	mStr(str),
 	mCodeUnitIndex(codePointIndex)
 {
+}
+
+bool utf32::text_iterator::operator ==(const text_iterator &rhs) const
+{
+	return (mStr == rhs.mStr) && (mCodeUnitIndex == rhs.mCodeUnitIndex);
 }
 
 bool utf32::text_iterator::operator !=(const text_iterator &rhs) const
@@ -157,18 +290,9 @@ char32_t utf32::text_iterator::get_codepoint() const
 
 utf32 utf32::text_iterator::get_character() const
 {
-	/*
-	segment_index<u32string::const_iterator> segIndex(boundary::boundary_type::character, mStr->begin() + mCodeUnitIndex, mStr->end());
-	const auto &segItr = segIndex.begin();
-
-	if (segItr != segIndex.end())
-		return utf32(segItr->first, segItr->second);
-	else
-	{
-		// TODO: Error.
-	}
-	*/
 	// TODO: Implement
+
+	throw logic_error("utf32::text_iterator Not Implemented! Sorry!");
 }
 
 utf32::text_iterator &utf32::text_iterator::offset(segment_type type, ssize_t amount)
@@ -180,27 +304,8 @@ utf32::text_iterator &utf32::text_iterator::offset(segment_type type, ssize_t am
 			mCodeUnitIndex += amount;
 			break;
 		case segment_type::Character:
-			/*
-			{
-				const auto &begin = mStr->begin();
-				segment_index<u32string::const_iterator>::const_iterator segItr;
-
-				if (amount >= 0)
-				{
-					segment_index<u32string::const_iterator> segIndex(boundary::boundary_type::character, begin + mCodeUnitIndex, mStr->end());
-					segItr = segIndex.begin();
-				}
-				else
-				{
-					segment_index<u32string::const_iterator> segIndex(boundary::boundary_type::character, begin, mStr->end());
-					segItr = segIndex.find(begin + mCodeUnitIndex);
-				}
-
-				std::advance(segItr, amount);
-				mCodeUnitIndex = segItr->begin() - begin;
-			}
-			*/
 			// TODO: Implement
+			throw logic_error("utf32::text_iterator Not Implemented! Sorry!");
 			break;
 	}
 
@@ -214,30 +319,64 @@ size_t utf32::text_iterator::get_codepoint_index() const
 
 size_t utf32::text_iterator::get_character_index() const
 {
-	/*
-	const auto &strItr = mStr->begin() + mCodeUnitIndex;
-	segment_index<u32string::const_iterator> segIndex(boundary::boundary_type::character, mStr->begin(), mStr->end());
-
-	size_t i = 0;
-	for (auto &seg : segIndex)
-	{
-		if (seg.begin() <= strItr  && strItr < seg.end())
-			return i;
-
-		++i;
-	}
-
-	return string::npos;
-	*/
 	// TODO: Implement
+
+	throw logic_error("utf32::text_iterator Not Implemented! Sorry!");
 }
 
 size_t utf32::text_iterator::get_line_index() const
 {
-	// TODO: Implement.
+	size_t lineCount = 0;
+	bool waitingForLf = false;
+	bool waitingForCr = false;
+
+	if (mStr->size() == 0)
+		return 0;
+
+	for (auto itr = text_iterator(mStr, 0); itr != *this; itr.offset(segment_type::CodePoint, 1))
+	{
+		switch (itr.get_codepoint())
+		{
+			case U'\f':
+			case U'\v':
+			case U'\u2028': // LS
+			case U'\u2029': // PS
+			case U'\u0085': // NL/NEL
+				++lineCount;
+				waitingForCr = false;
+				waitingForLf = false;
+				break;
+			case U'\r':
+				if (waitingForCr)
+					waitingForCr = false;
+				else
+				{
+					++lineCount;
+					waitingForLf = true;
+				}
+				break;
+			case U'\n':
+				if (waitingForLf)
+					waitingForLf = false;
+				else
+				{
+					++lineCount;
+					waitingForCr = true;
+				}
+				break;
+			default:
+				waitingForCr = false;
+				waitingForLf = false;
+				break;
+		}
+	}
+
+	return lineCount;
 }
 
 size_t utf32::text_iterator::get_linechar_index() const
 {
 	// TODO: Implement.
+
+	throw logic_error("utf32::text_iterator Not Implemented! Sorry!");
 }

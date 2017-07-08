@@ -22,6 +22,26 @@ namespace Utils
 			poly() = delete;
 
 			/*!
+				\brief Copy Construtor
+
+				\param other The initial value.
+			*/
+			poly(const poly<T> &other) :
+				mValue(other.mValue->clone())
+			{
+			}
+
+			/*!
+				\brief Move Construtor
+
+				\param other The initial value.
+			*/
+			poly(poly<T> &&other) :
+				mValue(std::move(other.mValue))
+			{
+			}
+
+			/*!
 				\brief Construct/Implicit Cast
 
 				\param value The initial value.
@@ -49,6 +69,17 @@ namespace Utils
 			template <typename U>
 			explicit poly(std::unique_ptr<U> &&value) :
 				mValue(std::move(value))
+			{
+			}
+
+			/*!
+				\brief Construct/Implicit Cast
+
+				\param other The initial value.
+			*/
+			template <typename U>
+			poly(const poly<U> &other) :
+				mValue(other.mValue->clone())
 			{
 			}
 

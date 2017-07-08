@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <boost/locale.hpp>
 #include <boost/locale/boundary/index.hpp>
+#include "any_text_iterator.hpp"
 
 using namespace std;
 
@@ -120,6 +121,11 @@ utf8::text_iterator &utf8::text_iterator::offset(segment_type type, ssize_t amou
 	}
 
 	return *this;
+}
+
+size_t utf8::text_iterator::get_codeunit_index() const
+{
+	return mCodeUnitIndex;
 }
 
 size_t utf8::text_iterator::get_codepoint_index() const
@@ -265,6 +271,58 @@ size_t utf8::text_iterator::get_linechar_index() const
 	return string::npos;
 }
 
+size_t utf8::length(segment_type segmentType) const
+{
+	switch (segmentType)
+	{
+		case segment_type::CodeUnit:
+			return mData.size();
+			break;
+		case segment_type::CodePoint:
+		{
+			size_t i  = 0;
+			for (auto itr = mData.begin(); itr != mData.end(); ++itr)
+			{
+				if (utf_traits<char>::is_lead(*itr))
+					++i;
+			}
+
+			return i;
+		}
+			break;
+		case segment_type::Character:
+		{
+			segment_index<string::const_iterator> segIndex
+			(
+				boundary::boundary_type::character,
+				mData.begin(), mData.end(), gCUtf8Locale
+			);
+
+			size_t count = 0;
+			for (auto &&seg : segIndex)
+				++count;
+
+			return count;
+		}
+			break;
+	}
+}
+
+utf8::text_iterator utf8::insert(const any_text_iterator &itr, const utf8 &text)
+{
+	auto insertResult = mData.insert(mData.begin() + itr.get_codeunit_index(), text.mData.begin(), text.mData.end());
+
+	return text_iterator(&mData, insertResult - mData.begin());
+}
+
+utf8::text_iterator utf8::erase(const any_text_iterator &first, const any_text_iterator &last)
+{
+	auto beginBeforeErase = mData.begin();
+	auto eraseResult = mData.erase(beginBeforeErase + first.get_codeunit_index(), beginBeforeErase + last.get_codeunit_index());
+
+	return text_iterator(&mData, eraseResult - mData.begin());
+}
+
 // TODO: Implement utf32::text_iterator with ICU or whatever.
 
 utf32::text_iterator::text_iterator(const u32string *str, u32string::size_type codePointIndex) :
@@ -310,6 +368,11 @@ utf32::text_iterator &utf32::text_iterator::offset(segment_type type, ssize_t am
 	}
 
 	return *this;
+}
+
+size_t utf32::text_iterator::get_codeunit_index() const
+{
+	return mCodeUnitIndex;
 }
 
 size_t utf32::text_iterator::get_codepoint_index() const
@@ -379,4 +442,37 @@ size_t utf32::text_iterator::get_linechar_index() const
 	// TODO: Implement.
 
 	throw logic_error("utf32::text_iterator Not Implemented! Sorry!");
+}
+
+size_t utf32::length(segment_type segmentType) const
+{
+	switch (segmentType)
+	{
+		case segment_type::CodeUnit:
+		case segment_type::CodePoint:
+			return mData.size();
+			break;
+		case segment_type::Character:
+		{
+			// TODO: Implement
+
+			throw logic_error("utf32 Not Implemented! Sorry!");
+		}
+			break;
+	}
+}
+
+utf32::text_iterator utf32::insert(const any_text_iterator &itr, const utf32 &text)
+{
+	auto insertResult = mData.insert(mData.begin() + itr.get_codeunit_index(), text.mData.begin(), text.mData.end());
+
+	return text_iterator(&mData, insertResult - mData.begin());
+}
+
+utf32::text_iterator utf32::erase(const any_text_iterator &first, const any_text_iterator &last)
+{
+	auto beginBeforeErase = mData.begin();
+	auto eraseResult = mData.erase(beginBeforeErase + first.get_codeunit_index(), beginBeforeErase + last.get_codeunit_index());
+
+	return text_iterator(&mData, eraseResult - mData.begin());
 }

@@ -1,8 +1,8 @@
 #ifndef Unicorn_Utils_Text_detail_te_any_text_iterator_impl_hpp
 #define Unicorn_Utils_Text_detail_te_any_text_iterator_impl_hpp
 
-#include <Unicorn/Utils/Text/detail/any_text_iterator_impl.hpp>
 #include <memory>
+#include "any_text_iterator_impl.hpp"
 
 namespace Unicorn
 {
@@ -12,33 +12,76 @@ namespace Text
 {
 namespace detail
 {
-	template<typename CharIter>
+	template<typename TextIter>
 	class te_any_text_iterator_impl :
-		any_text_iterator_impl
+		public any_text_iterator_impl
 	{
 		private:
-			CharIter mIter;
+			TextIter mIter;
 		public:
-			te_any_text_iterator_impl(const CharIter &iter) :
+			te_any_text_iterator_impl(const TextIter &iter) :
 				mIter(iter)
 			{
 			}
 
+			te_any_text_iterator_impl(TextIter &&iter) :
+				mIter(std::move(iter))
+			{
+			}
+
 			virtual ~te_any_text_iterator_impl() = default;
+
+			virtual any_text_iterator_impl *clone() const override
+			{
+				return new te_any_text_iterator_impl<TextIter>(mIter);
+			}
+
+			virtual any_text_iterator_impl *move_clone() override
+			{
+				return new te_any_text_iterator_impl<TextIter>(std::move(mIter));
+			}
+
+			virtual bool equals(const any_text_iterator_impl &rhs) const override
+			{
+				if (auto *rhsT = dynamic_cast<const te_any_text_iterator_impl *>(&rhs))
+					return mIter == rhsT->mIter;
+				else
+					return false;
+			}
+
+			virtual bool not_equals(const any_text_iterator_impl &rhs) const override
+			{
+				if (auto *rhsT = dynamic_cast<const te_any_text_iterator_impl *>(&rhs))
+					return mIter != rhsT->mIter;
+				else
+					return true;
+			}
+
+			virtual std::size_t hash_code() const override
+			{
+				return std::hash<size_t>()(mIter.get_codeunit_index());
+			}
 
 			virtual char32_t get_codepoint() const override
 			{
 				return mIter.get_codepoint();
 			}
 
-			virtual any_text get_character() const override
-			{
-				return mIter.get_character();
-			}
+			virtual any_text get_character() const override;
 
 			virtual void offset(segment_type type, ssize_t amount) override
 			{
 				mIter.offset(type, amount);
+			}
+
+			virtual size_t get_codeunit_index() const override
+			{
+				return mIter.get_codeunit_index();
+			}
+
+			virtual size_t get_codepoint_index() const override
+			{
+				return mIter.get_codepoint_index();
 			}
 
 			virtual size_t get_character_index() const override
@@ -60,6 +103,14 @@ namespace detail
 }
 }
 }
+}
+
+#include "Unicorn/Utils/Text/any_text.hpp"
+
+template<typename TextIter>
+inline Unicorn::Utils::Text::any_text Unicorn::Utils::Text::detail::te_any_text_iterator_impl<TextIter>::get_character() const
+{
+	return mIter.get_character();
 }
 
 #endif

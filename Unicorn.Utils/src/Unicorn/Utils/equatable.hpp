@@ -14,14 +14,14 @@ namespace Utils
 	class equatable
 	{
 		public:
-			bool operator ==(const T & other)
+			bool operator ==(const T & other) const
 			{
 				return equals(other);
 			}
 
-			bool operator !=(const T &other)
+			bool operator !=(const T &other) const
 			{
-				return !(*this == other);
+				return not_equals(other);
 			}
 
 			/*!
@@ -30,6 +30,16 @@ namespace Utils
 				\return Whether this and other are equal.
 			*/
 			virtual bool equals(const T &other) const = 0;
+
+			/*!
+				\brief Compare for inequality.
+
+				\return Whether this and other are not equal.
+			*/
+			virtual bool not_equals(const T &other) const
+			{
+				return !equals(other);
+			}
 
 			/*!
 				\brief Calculate the hash of this object.

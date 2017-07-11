@@ -17,7 +17,6 @@ namespace Utils
 {
 namespace Text
 {
-	class any_text_iterator;
 	class utf8;
 	class utf32;
 
@@ -72,8 +71,8 @@ namespace Text
 			size_t length(segment_type segmentType) const;
 			text_iterator begin() const;
 			text_iterator end() const;
-			text_iterator insert(const any_text_iterator &itr, const utf8 &text);
-			text_iterator erase(const any_text_iterator &first, const any_text_iterator &last);
+			text_iterator insert(const text_iterator &itr, const utf8 &text);
+			text_iterator erase(const text_iterator &first, const text_iterator &last);
 	};
 
 	/*!
@@ -127,8 +126,8 @@ namespace Text
 			size_t length(segment_type segmentType) const;
 			text_iterator begin() const;
 			text_iterator end() const;
-			text_iterator insert(const any_text_iterator &itr, const utf32 &text);
-			text_iterator erase(const any_text_iterator &first, const any_text_iterator &last);
+			text_iterator insert(const text_iterator &itr, const utf32 &text);
+			text_iterator erase(const text_iterator &first, const text_iterator &last);
 	};
 
 	inline utf8::utf8(std::string &&data) :

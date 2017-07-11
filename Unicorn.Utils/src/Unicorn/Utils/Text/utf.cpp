@@ -3,7 +3,6 @@
 #include <stdexcept>
 #include <boost/locale.hpp>
 #include <boost/locale/boundary/index.hpp>
-#include "any_text_iterator.hpp"
 
 using namespace std;
 
@@ -308,17 +307,17 @@ size_t utf8::length(segment_type segmentType) const
 	}
 }
 
-utf8::text_iterator utf8::insert(const any_text_iterator &itr, const utf8 &text)
+utf8::text_iterator utf8::insert(const text_iterator &itr, const utf8 &text)
 {
-	auto insertResult = mData.insert(mData.begin() + itr.get_codeunit_index(), text.mData.begin(), text.mData.end());
+	auto insertResult = mData.insert(mData.begin() + itr.mCodeUnitIndex, text.mData.begin(), text.mData.end());
 
 	return text_iterator(&mData, insertResult - mData.begin());
 }
 
-utf8::text_iterator utf8::erase(const any_text_iterator &first, const any_text_iterator &last)
+utf8::text_iterator utf8::erase(const text_iterator &first, const text_iterator &last)
 {
 	auto beginBeforeErase = mData.begin();
-	auto eraseResult = mData.erase(beginBeforeErase + first.get_codeunit_index(), beginBeforeErase + last.get_codeunit_index());
+	auto eraseResult = mData.erase(beginBeforeErase + first.mCodeUnitIndex, beginBeforeErase + last.mCodeUnitIndex);
 
 	return text_iterator(&mData, eraseResult - mData.begin());
 }
@@ -462,17 +461,17 @@ size_t utf32::length(segment_type segmentType) const
 	}
 }
 
-utf32::text_iterator utf32::insert(const any_text_iterator &itr, const utf32 &text)
+utf32::text_iterator utf32::insert(const text_iterator &itr, const utf32 &text)
 {
-	auto insertResult = mData.insert(mData.begin() + itr.get_codeunit_index(), text.mData.begin(), text.mData.end());
+	auto insertResult = mData.insert(mData.begin() + itr.mCodeUnitIndex, text.mData.begin(), text.mData.end());
 
 	return text_iterator(&mData, insertResult - mData.begin());
 }
 
-utf32::text_iterator utf32::erase(const any_text_iterator &first, const any_text_iterator &last)
+utf32::text_iterator utf32::erase(const text_iterator &first, const text_iterator &last)
 {
 	auto beginBeforeErase = mData.begin();
-	auto eraseResult = mData.erase(beginBeforeErase + first.get_codeunit_index(), beginBeforeErase + last.get_codeunit_index());
+	auto eraseResult = mData.erase(beginBeforeErase + first.mCodeUnitIndex, beginBeforeErase + last.mCodeUnitIndex);
 
 	return text_iterator(&mData, eraseResult - mData.begin());
 }

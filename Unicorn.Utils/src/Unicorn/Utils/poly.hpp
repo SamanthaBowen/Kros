@@ -196,6 +196,18 @@ namespace Utils
 				return *mValue >= otherValue;
 			}
 
+			poly &operator =(const poly &other)
+			{
+				mValue = other.mValue->clone();
+				return *this;
+			}
+
+			poly &operator =(poly &&other)
+			{
+				mValue = std::move(other.mValue);
+				return *this;
+			}
+
 			poly &operator =(const T &value)
 			{
 				mValue = (T*)value.clone();

@@ -17,31 +17,32 @@ namespace detail
 		public any_text_impl
 	{
 		private:
-			static void NoOp(Text *arg0) {}
-
-			std::shared_ptr<Text> mText;
+			Text *mText;
+			bool mDeleteText;
 		public:
+			te_any_text_impl(const Text &text) :
+				mText(new Text(text)),
+				mDeleteText(true)
+			{
+			}
+
 			te_any_text_impl(Text &&text) :
-				mText(std::make_shared<Text>(std::move(text)))
+				mText(new Text(std::move(text))),
+				mDeleteText(true)
 			{
 			}
 
 			te_any_text_impl(Text *text) :
-				mText(text, &NoOp)
+				mText(text),
+				mDeleteText(false)
 			{
 			}
 
-			te_any_text_impl(const std::shared_ptr<Text> &text) :
-				mText(text)
+			virtual ~te_any_text_impl()
 			{
+				if (mDeleteText)
+					delete mText;
 			}
-
-			te_any_text_impl(std::unique_ptr<Text> &&text) :
-				mText(text.release())
-			{
-			}
-
-			virtual ~te_any_text_impl() = default;
 
 			virtual utf8 to_utf8() const override
 			{
@@ -85,13 +86,13 @@ inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::detail::te_
 template <typename Text>
 inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::detail::te_any_text_impl<Text>::insert(const any_text_iterator &itr, const any_text &text)
 {
-	return mText->insert(itr, text);
+	return mText->insert(itr.any_cast<typename Text::text_iterator>(), text);
 }
 
 template <typename Text>
 inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::detail::te_any_text_impl<Text>::erase(const any_text_iterator &first, const any_text_iterator &last)
 {
-	return mText->erase(first, last);
+	return mText->erase(first.any_cast<typename Text::text_iterator>(), last.any_cast<typename Text::text_iterator>());
 }
 
 #endif

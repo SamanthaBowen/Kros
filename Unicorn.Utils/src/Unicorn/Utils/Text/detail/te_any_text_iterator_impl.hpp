@@ -10,97 +10,99 @@ namespace Utils
 {
 namespace Text
 {
-namespace detail
-{
-	template<typename TextIter>
-	class te_any_text_iterator_impl :
-		public any_text_iterator_impl
+	class any_text_iterator;
+
+	namespace detail
 	{
-		private:
-			TextIter mIter;
-		public:
-			te_any_text_iterator_impl(const TextIter &iter) :
-				mIter(iter)
-			{
-			}
+		template<typename TextIter>
+		class te_any_text_iterator_impl :
+			public any_text_iterator_impl
+		{
+			public:
+				TextIter mIter;
 
-			te_any_text_iterator_impl(TextIter &&iter) :
-				mIter(std::move(iter))
-			{
-			}
+				te_any_text_iterator_impl(const TextIter &iter) :
+					mIter(iter)
+				{
+				}
 
-			virtual ~te_any_text_iterator_impl() = default;
+				te_any_text_iterator_impl(TextIter &&iter) :
+					mIter(std::move(iter))
+				{
+				}
 
-			virtual any_text_iterator_impl *clone() const override
-			{
-				return new te_any_text_iterator_impl<TextIter>(mIter);
-			}
+				virtual ~te_any_text_iterator_impl() = default;
 
-			virtual any_text_iterator_impl *move_clone() override
-			{
-				return new te_any_text_iterator_impl<TextIter>(std::move(mIter));
-			}
+				virtual any_text_iterator_impl *clone() const override
+				{
+					return new te_any_text_iterator_impl<TextIter>(mIter);
+				}
 
-			virtual bool equals(const any_text_iterator_impl &rhs) const override
-			{
-				if (auto *rhsT = dynamic_cast<const te_any_text_iterator_impl *>(&rhs))
-					return mIter == rhsT->mIter;
-				else
-					return false;
-			}
+				virtual any_text_iterator_impl *move_clone() override
+				{
+					return new te_any_text_iterator_impl<TextIter>(std::move(mIter));
+				}
 
-			virtual bool not_equals(const any_text_iterator_impl &rhs) const override
-			{
-				if (auto *rhsT = dynamic_cast<const te_any_text_iterator_impl *>(&rhs))
-					return mIter != rhsT->mIter;
-				else
-					return true;
-			}
+				virtual bool equals(const any_text_iterator_impl &rhs) const override
+				{
+					if (auto *rhsT = dynamic_cast<const te_any_text_iterator_impl *>(&rhs))
+						return mIter == rhsT->mIter;
+					else
+						return false;
+				}
 
-			virtual std::size_t hash_code() const override
-			{
-				return std::hash<size_t>()(mIter.get_codeunit_index());
-			}
+				virtual bool not_equals(const any_text_iterator_impl &rhs) const override
+				{
+					if (auto *rhsT = dynamic_cast<const te_any_text_iterator_impl *>(&rhs))
+						return mIter != rhsT->mIter;
+					else
+						return true;
+				}
 
-			virtual char32_t get_codepoint() const override
-			{
-				return mIter.get_codepoint();
-			}
+				virtual std::size_t hash_code() const override
+				{
+					return std::hash<size_t>()(mIter.get_codeunit_index());
+				}
 
-			virtual any_text get_character() const override;
+				virtual char32_t get_codepoint() const override
+				{
+					return mIter.get_codepoint();
+				}
 
-			virtual void offset(segment_type type, ssize_t amount) override
-			{
-				mIter.offset(type, amount);
-			}
+				virtual any_text get_character() const override;
 
-			virtual size_t get_codeunit_index() const override
-			{
-				return mIter.get_codeunit_index();
-			}
+				virtual void offset(segment_type type, ssize_t amount) override
+				{
+					mIter.offset(type, amount);
+				}
 
-			virtual size_t get_codepoint_index() const override
-			{
-				return mIter.get_codepoint_index();
-			}
+				virtual size_t get_codeunit_index() const override
+				{
+					return mIter.get_codeunit_index();
+				}
 
-			virtual size_t get_character_index() const override
-			{
-				return mIter.get_character_index();
-			}
+				virtual size_t get_codepoint_index() const override
+				{
+					return mIter.get_codepoint_index();
+				}
 
-			virtual size_t get_line_index() const override
-			{
-				return mIter.get_line_index();
-			}
+				virtual size_t get_character_index() const override
+				{
+					return mIter.get_character_index();
+				}
 
-			virtual size_t get_linechar_index() const override
-			{
-				return mIter.get_linechar_index();
-			}
+				virtual size_t get_line_index() const override
+				{
+					return mIter.get_line_index();
+				}
 
-	};
-}
+				virtual size_t get_linechar_index() const override
+				{
+					return mIter.get_linechar_index();
+				}
+
+		};
+	}
 }
 }
 }

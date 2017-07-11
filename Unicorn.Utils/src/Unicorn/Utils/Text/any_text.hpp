@@ -1,6 +1,8 @@
 #ifndef Unicorn_Utils_Text_any_text_hpp
 #define Unicorn_Utils_Text_any_text_hpp
 
+#include <type_traits>
+
 #include "segment_type.hpp"
 #include "utf.hpp"
 #include "Unicorn/Utils/poly.hpp"
@@ -21,40 +23,14 @@ namespace Text
 		class te_any_text_impl;
 	}
 
-	// TODO: Problem: This does not have proper value semantics.
+	class any_text;
 
-	class any_text
+	class any_text_base
 	{
 		private:
-			poly<detail::any_text_impl> mImpl;
-
 			template <typename Impl, typename... Args>
-			std::unique_ptr<Impl> MakeImplementation(Args &&... args);
+			static std::unique_ptr<Impl> MakeImplementation(Args &&... args);
 		public:
-			template <typename String>
-			any_text(String &&str) :
-				mImpl(MakeImplementation<detail::te_any_text_impl<String>>(std::move(str)))
-			{
-			}
-
-			template <typename String>
-			any_text(String *str) :
-				mImpl(MakeImplementation<detail::te_any_text_impl<String>>(str))
-			{
-			}
-
-			template <typename String>
-			any_text(std::shared_ptr<String> str) :
-				mImpl(MakeImplementation<detail::te_any_text_impl<String>>(str))
-			{
-			}
-
-			template <typename String>
-			any_text(std::unique_ptr<String> str) :
-				mImpl(MakeImplementation<detail::te_any_text_impl<String>>(str))
-			{
-			}
-
 			operator utf8() const;
 			operator utf32() const;
 
@@ -63,6 +39,59 @@ namespace Text
 			any_text_iterator end() const;
 			any_text_iterator insert(const any_text_iterator &itr, const any_text &text);
 			any_text_iterator erase(const any_text_iterator &first, const any_text_iterator &last);
+		protected:
+			poly<detail::any_text_impl> mImpl;
+
+			any_text_base(std::unique_ptr<detail::any_text_impl> &&impl) :
+				mImpl(std::move(impl))
+			{
+			}
+	};
+
+	class any_text :
+		public any_text_base
+	{
+		public:
+			template <typename String>
+			any_text(const String &str) :
+				any_text_base(MakeImplementation<detail::te_any_text_impl<String>>(str))
+			{
+			}
+
+			template <typename String>
+			any_text(String &&str) :
+				any_text_base(MakeImplementation<detail::te_any_text_impl<String>>(std::move(str)))
+			{
+			}
+
+			template <typename String>
+			any_text &operator =(const String &str)
+			{
+				mImpl = poly<detail::any_text_impl>(MakeImplementation<detail::te_any_text_impl<String>>(str));
+			}
+
+			template <typename String>
+			any_text &operator =(String &&str)
+			{
+				mImpl = poly<detail::any_text_impl>(MakeImplementation<detail::te_any_text_impl<String>>(std::move(str)));
+			}
+	};
+
+	class any_text_reference :
+		public any_text_base
+	{
+		public:
+			template <typename String>
+			any_text_reference(String *str) :
+				any_text_base(MakeImplementation<detail::te_any_text_impl<String>>(str))
+			{
+			}
+
+			template <typename String>
+			any_text &operator =(String *str)
+			{
+				mImpl = poly<detail::any_text_impl>(MakeImplementation<detail::te_any_text_impl<String>>(str));
+			}
 	};
 }
 }
@@ -72,42 +101,42 @@ namespace Text
 #include "detail/te_any_text_impl.hpp"
 
 template <typename Impl, typename... Args>
-inline std::unique_ptr<Impl> Unicorn::Utils::Text::any_text::MakeImplementation(Args &&... args)
+inline std::unique_ptr<Impl> Unicorn::Utils::Text::any_text_base::MakeImplementation(Args &&... args)
 {
 	return std::make_unique<Impl>(std::forward<Args>(args)...);
 }
 
-inline Unicorn::Utils::Text::any_text::operator utf8() const
+inline Unicorn::Utils::Text::any_text_base::operator utf8() const
 {
 	return mImpl->to_utf8();
 }
 
-inline Unicorn::Utils::Text::any_text::operator utf32() const
+inline Unicorn::Utils::Text::any_text_base::operator utf32() const
 {
 	return mImpl->to_utf32();
 }
 
-inline size_t Unicorn::Utils::Text::any_text::length(segment_type segmentType) const
+inline size_t Unicorn::Utils::Text::any_text_base::length(segment_type segmentType) const
 {
 	return mImpl->length(segmentType);
 }
 
-inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::any_text::begin() const
+inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::any_text_base::begin() const
 {
 	return mImpl->begin();
 }
 
-inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::any_text::end() const
+inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::any_text_base::end() const
 {
 	return mImpl->end();
 }
 
-inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::any_text::insert(const any_text_iterator &itr, const any_text &text)
+inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::any_text_base::insert(const any_text_iterator &itr, const any_text &text)
 {
 	return mImpl->insert(itr, text);
 }
 
-inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::any_text::erase(const any_text_iterator &first, const any_text_iterator &last)
+inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::any_text_base::erase(const any_text_iterator &first, const any_text_iterator &last)
 {
 	return mImpl->erase(first, last);
 }

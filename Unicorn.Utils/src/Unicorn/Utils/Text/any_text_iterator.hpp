@@ -58,6 +58,9 @@ namespace Text
 			size_t get_character_index() const;
 			size_t get_line_index() const;
 			size_t get_linechar_index() const;
+
+			template <typename TextIter>
+			TextIter any_cast() const;
 		private:
 			poly<detail::any_text_iterator_impl> mImpl;
 	};
@@ -72,6 +75,12 @@ template <typename Impl, typename... Args>
 inline std::unique_ptr<Impl> Unicorn::Utils::Text::any_text_iterator::MakeImplementation(Args &&... args)
 {
 	return std::make_unique<Impl>(std::forward<Args>(args)...);
+}
+
+template <typename TextIter>
+TextIter Unicorn::Utils::Text::any_text_iterator::any_cast() const
+{
+	return static_cast<const detail::te_any_text_iterator_impl<TextIter>&>(*mImpl).mIter;
 }
 
 #endif

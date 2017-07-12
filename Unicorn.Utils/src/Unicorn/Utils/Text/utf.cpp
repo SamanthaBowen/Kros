@@ -31,6 +31,16 @@ bool utf8::text_iterator::operator !=(const text_iterator &rhs) const
 	return (mStr != rhs.mStr) || (mCodeUnitIndex != rhs.mCodeUnitIndex);
 }
 
+bool utf8::text_iterator::operator <(const text_iterator &rhs) const
+{
+	return (mStr == rhs.mStr) && (mCodeUnitIndex < rhs.mCodeUnitIndex);
+}
+
+bool utf8::text_iterator::operator <=(const text_iterator &rhs) const
+{
+	return (mStr == rhs.mStr) && (mCodeUnitIndex <= rhs.mCodeUnitIndex);
+}
+
 char32_t utf8::text_iterator::get_codepoint() const
 {
 	auto itr = mStr->begin() + mCodeUnitIndex;
@@ -338,6 +348,16 @@ bool utf32::text_iterator::operator ==(const text_iterator &rhs) const
 bool utf32::text_iterator::operator !=(const text_iterator &rhs) const
 {
 	return (mStr != rhs.mStr) || (mCodeUnitIndex != rhs.mCodeUnitIndex);
+}
+
+bool utf32::text_iterator::operator <(const text_iterator &rhs) const
+{
+	return (mStr == rhs.mStr) && (mCodeUnitIndex < rhs.mCodeUnitIndex);
+}
+
+bool utf32::text_iterator::operator <=(const text_iterator &rhs) const
+{
+	return (mStr == rhs.mStr) && (mCodeUnitIndex <= rhs.mCodeUnitIndex);
 }
 
 char32_t utf32::text_iterator::get_codepoint() const

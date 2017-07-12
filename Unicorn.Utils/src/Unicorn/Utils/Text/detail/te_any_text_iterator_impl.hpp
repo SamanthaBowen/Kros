@@ -64,6 +64,22 @@ namespace Text
 					return std::hash<size_t>()(mIter.get_codeunit_index());
 				}
 
+				virtual bool operator <(const any_text_iterator_impl &rhs) const override
+				{
+					if (auto *rhsT = dynamic_cast<const te_any_text_iterator_impl *>(&rhs))
+						return mIter < rhsT->mIter;
+					else
+						return false;
+				}
+
+				virtual bool operator <=(const any_text_iterator_impl &rhs) const override
+				{
+					if (auto *rhsT = dynamic_cast<const te_any_text_iterator_impl *>(&rhs))
+						return mIter <= rhsT->mIter;
+					else
+						return false;
+				}
+
 				virtual char32_t get_codepoint() const override
 				{
 					return mIter.get_codepoint();

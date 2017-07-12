@@ -198,7 +198,7 @@ namespace Utils
 
 			poly &operator =(const poly &other)
 			{
-				mValue = other.mValue->clone();
+				mValue = other.mValue->clone_unique();
 				return *this;
 			}
 

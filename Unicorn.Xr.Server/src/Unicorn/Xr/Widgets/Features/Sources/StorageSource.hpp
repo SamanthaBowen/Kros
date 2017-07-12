@@ -41,12 +41,12 @@ namespace Sources
 					return true;
 				}
 
-				virtual typename std::remove_const<T>::type GetValue() const override
+				virtual const typename std::remove_const<T>::type GetValue() const override
 				{
 					return mValue;
 				}
 
-				virtual boost::optional<T> TryGetValue() const override
+				virtual const boost::optional<typename std::remove_const<T>::type> TryGetValue() const override
 				{
 					return mValue;
 				}

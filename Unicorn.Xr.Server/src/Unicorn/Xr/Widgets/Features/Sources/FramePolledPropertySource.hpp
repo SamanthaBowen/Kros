@@ -47,12 +47,12 @@ namespace Sources
 				return bool(mGet);
 			}
 
-			virtual T GetValue() const override
+			virtual const T GetValue() const override
 			{
 				return mGet();
 			}
 
-			virtual boost::optional<T> TryGetValue() const override
+			virtual const boost::optional<T> TryGetValue() const override
 			{
 				if (mGet)
 					return mGet();

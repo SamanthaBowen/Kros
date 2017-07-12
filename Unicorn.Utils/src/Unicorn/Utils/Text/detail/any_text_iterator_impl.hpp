@@ -20,6 +20,9 @@ namespace Text
 			public:
 				virtual ~any_text_iterator_impl() = default;
 
+				virtual bool operator <(const any_text_iterator_impl &rhs) const = 0;
+				virtual bool operator <=(const any_text_iterator_impl &rhs) const = 0;
+
 				virtual char32_t get_codepoint() const = 0;
 				virtual any_text get_character() const = 0;
 

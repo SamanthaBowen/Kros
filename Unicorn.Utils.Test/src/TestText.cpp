@@ -3,6 +3,7 @@
 #include "Unicorn/Utils/Text/any_text.hpp"
 #include "Unicorn/Utils/Text/any_text_iterator.hpp"
 #include "Unicorn/Utils/Text/utf.hpp"
+#include "Unicorn/Utils/Text/is_mutable_text.hpp"
 
 #include "TestText.hpp"
 
@@ -12,7 +13,13 @@ using namespace Unicorn::Utils::Text;
 bool TestText()
 {
 	utf8 textUtf8 = u8"ABC!ÿΔא\u0E01\u0E49\r\nX";
-	any_text_reference textAny = &textUtf8;
+	const_any_text_reference textAny = &textUtf8;
+
+	cout << "const utf8:   " << is_mutable_text_v<const utf8> << endl;
+	cout << "      utf8:   " <<  is_mutable_text_v<utf8> << endl;
+	cout << "      utf8 &: " << is_mutable_text_v<utf8&> << endl;
+	cout << is_mutable_text_v<const_any_text_reference> << endl;
+	cout << is_mutable_text_v<const any_text_reference> << endl;
 
 	for (auto itr = textAny.begin(); itr != textAny.end(); itr.offset(segment_type::Character, 1))
 	{

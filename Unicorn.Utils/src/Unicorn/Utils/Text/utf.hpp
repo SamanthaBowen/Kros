@@ -34,6 +34,8 @@ namespace Text
 				public:
 					bool operator ==(const text_iterator &rhs) const;
 					bool operator !=(const text_iterator &rhs) const;
+					bool operator <(const text_iterator &rhs) const;
+					bool operator <=(const text_iterator &rhs) const;
 
 					char32_t get_codepoint() const;
 					utf8 get_character() const;
@@ -89,6 +91,8 @@ namespace Text
 				public:
 					bool operator ==(const text_iterator &rhs) const;
 					bool operator !=(const text_iterator &rhs) const;
+					bool operator <(const text_iterator &rhs) const;
+					bool operator <=(const text_iterator &rhs) const;
 
 					char32_t get_codepoint() const;
 					utf32 get_character() const;

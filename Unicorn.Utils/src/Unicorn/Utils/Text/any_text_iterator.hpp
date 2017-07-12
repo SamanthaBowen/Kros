@@ -45,8 +45,23 @@ namespace Text
 
 			~any_text_iterator();
 
+			any_text_iterator &operator =(const any_text_iterator &other)
+			{
+				mImpl = other.mImpl;
+				return *this;
+			}
+
+			any_text_iterator &operator =(any_text_iterator &&other)
+			{
+				mImpl = std::move(other.mImpl);
+				return *this;
+			}
+
 			bool operator ==(const any_text_iterator &rhs) const;
 			bool operator !=(const any_text_iterator &rhs) const;
+
+			bool operator <(const any_text_iterator &rhs) const;
+			bool operator <=(const any_text_iterator &rhs) const;
 
 			char32_t get_codepoint() const;
 			any_text get_character() const;

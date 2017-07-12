@@ -22,8 +22,8 @@ namespace Features
 			virtual ~Source() = default;
 
 			virtual bool CanGetValue() const = 0;
-			virtual T GetValue() const = 0;
-			virtual boost::optional<T> TryGetValue() const = 0;
+			virtual const T GetValue() const = 0;
+			virtual const boost::optional<T> TryGetValue() const = 0;
 			virtual bool CanSetValue() const = 0;
 			virtual void SetValue(const T &value) = 0;
 			virtual bool TrySetValue(const T &value) = 0;

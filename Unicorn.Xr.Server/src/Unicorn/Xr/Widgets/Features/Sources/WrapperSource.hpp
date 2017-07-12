@@ -47,12 +47,12 @@ namespace Sources
 				return mInnerSource->CanGetValue();
 			}
 
-			virtual T GetValue() const override
+			virtual const T GetValue() const override
 			{
 				return mInnerSource->GetValue();
 			}
 
-			virtual boost::optional<T> TryGetValue() const override
+			virtual const boost::optional<T> TryGetValue() const override
 			{
 				return mInnerSource->TryGetValue();
 			}

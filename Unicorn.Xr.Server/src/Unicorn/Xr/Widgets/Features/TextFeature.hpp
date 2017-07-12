@@ -1,0 +1,128 @@
+#ifndef Unicorn_Xr_Widgets_Features_TextFeature_hpp
+#define Unicorn_Xr_Widgets_Features_TextFeature_hpp
+
+#include <memory>
+#include <unordered_set>
+#include <boost/qvm/vec.hpp>
+
+#include <Unicorn/Utils/Text/any_text_iterator.hpp>
+#include <Unicorn/Utils/Text/is_mutable_text.hpp>
+
+#include "Feature.hpp"
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace Widgets
+{
+	class TextCaret;
+	class TextSelection;
+
+	namespace Features
+	{
+		class TextFeatureBase
+		{
+			friend class Widgets::TextCaret;
+
+			template <typename Text>
+			friend class TextFeature;
+
+			public:
+				virtual ~TextFeatureBase() = default;
+
+				virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<double, 3> &spacePosition) const = 0;
+				virtual boost::qvm::vec<double, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const = 0;
+				virtual double GetFontHeight(const Utils::Text::any_text_iterator &textPosition) const = 0;
+
+				virtual void Insert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) = 0;
+				virtual void Delete(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) = 0;
+			private:
+				std::unordered_set<std::shared_ptr<TextCaret>> mCarets;
+
+				virtual void AddCaret(const std::shared_ptr<TextCaret> &caret) = 0;
+				virtual void RemoveCaret(const std::shared_ptr<TextCaret> &caret) = 0;
+				virtual void AddSelection(const std::shared_ptr<TextSelection> &selection) = 0;
+				virtual void RemoveSelection(const std::shared_ptr<TextSelection> &selection) = 0;
+		};
+
+		template <typename Text>
+		class TextFeature :
+			public Feature<Text>, public TextFeatureBase
+		{
+			public:
+				virtual void AddCaret(const std::shared_ptr<TextCaret> &caret) override
+				{
+					mCarets.insert(Feature<Text>::AddChild(caret));
+				}
+
+				virtual void RemoveCaret(const std::shared_ptr<TextCaret> &caret) override
+				{
+					Feature<Text>::RemoveChild(caret);
+					mCarets.erase(caret);
+				}
+
+				void Insert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text)
+				{
+					if (IsWritable())
+					{
+						// TODO: Write
+
+						for (auto &&caret : mCarets)
+						{
+							if (itr <= caret->GetTextPosition())
+								caret->Offset(segment_type::Character, text.length(segment_type::Character));
+						}
+
+						HandleInsert(itr, text);
+					}
+				}
+
+				void Delete(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end)
+				{
+					if (IsWritable())
+					{
+						// TODO: Write
+
+						for (auto &&caret : mCarets)
+						{
+							auto caretTextPosition = caret->GetTextPosition();
+
+							if (end <= caretTextPosition)
+								caret->Offset(segment_type::Character, begin.get_character_index() - end.get_character_index());
+							else if (begin <= caretTextPosition)
+								caret->MoveTo(begin);
+						}
+
+						HandleDelete(begin, end);
+					}
+				}
+			protected:
+				virtual void HandleInsert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text);
+				virtual void HandleDelete(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end);
+			private:
+				virtual void AddSelection(const std::shared_ptr<TextSelection> &selection) override
+				{
+					Feature<Text>::AddChild(selection);
+				}
+
+				virtual void RemoveSelection(const std::shared_ptr<TextSelection> &selection) override
+				{
+					Feature<Text>::RemoveChild(selection);
+				}
+
+				bool IsWritable() const
+				{
+					return
+						Utils::Text::is_mutable_text_v<Text> ||
+						Feature<Text>::GetSource()->GetCanSet();
+				}
+		};
+	}
+}
+}
+}
+
+#include "Unicorn/Xr/Widgets/TextCaret.hpp"
+
+#endif

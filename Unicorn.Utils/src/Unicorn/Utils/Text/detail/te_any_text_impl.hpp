@@ -64,6 +64,57 @@ namespace detail
 			virtual any_text_iterator insert(const any_text_iterator &itr, const any_text &text) override;
 			virtual any_text_iterator erase(const any_text_iterator &first, const any_text_iterator &last) override;
 	};
+
+	template<typename Text>
+	class te_any_text_impl<const Text> :
+		public const_any_text_impl
+	{
+		private:
+			const Text *mText;
+			bool mDeleteText;
+		public:
+			te_any_text_impl(const Text &text) :
+				mText(new Text(text)),
+				mDeleteText(true)
+			{
+			}
+
+			te_any_text_impl(Text &&text) :
+				mText(new Text(std::move(text))),
+				mDeleteText(true)
+			{
+			}
+
+			te_any_text_impl(const Text *text) :
+				mText(text),
+				mDeleteText(false)
+			{
+			}
+
+			virtual ~te_any_text_impl()
+			{
+				if (mDeleteText)
+					delete mText;
+			}
+
+			virtual utf8 to_utf8() const override
+			{
+				return utf8(*mText);
+			}
+
+			virtual utf32 to_utf32() const override
+			{
+				return utf32(*mText);
+			}
+
+			virtual size_t length(segment_type segmentType) const override
+			{
+				return mText->length(segmentType);
+			}
+
+			virtual any_text_iterator begin() const override;
+			virtual any_text_iterator end() const override;
+	};
 }
 }
 }
@@ -93,6 +144,18 @@ template <typename Text>
 inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::detail::te_any_text_impl<Text>::erase(const any_text_iterator &first, const any_text_iterator &last)
 {
 	return mText->erase(first.any_cast<typename Text::text_iterator>(), last.any_cast<typename Text::text_iterator>());
+}
+
+template <typename Text>
+inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::detail::te_any_text_impl<const Text>::begin() const
+{
+	return mText->begin();
+}
+
+template <typename Text>
+inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::detail::te_any_text_impl<const Text>::end() const
+{
+	return mText->end();
 }
 
 #endif

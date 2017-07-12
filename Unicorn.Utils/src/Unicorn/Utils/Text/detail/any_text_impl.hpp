@@ -17,16 +17,24 @@ namespace Text
 
 	namespace detail
 	{
-		class any_text_impl
+		class const_any_text_impl
 		{
 			public:
-				virtual ~any_text_impl() = default;
+				virtual ~const_any_text_impl() = default;
 
 				virtual utf8 to_utf8() const = 0;
 				virtual utf32 to_utf32() const = 0;
 				virtual size_t length(segment_type segmentType) const = 0;
 				virtual any_text_iterator begin() const = 0;
 				virtual any_text_iterator end() const = 0;
+		};
+
+		class any_text_impl :
+			public const_any_text_impl
+		{
+			public:
+				virtual ~any_text_impl() = default;
+
 				virtual any_text_iterator insert(const any_text_iterator &itr, const any_text &text) = 0;
 				virtual any_text_iterator erase(const any_text_iterator &first, const any_text_iterator &last) = 0;
 		};

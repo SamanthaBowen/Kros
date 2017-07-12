@@ -28,6 +28,16 @@ bool any_text_iterator::operator !=(const any_text_iterator &rhs) const
 	return *mImpl != *rhs.mImpl;
 }
 
+bool any_text_iterator::operator <(const any_text_iterator &rhs) const
+{
+	return *mImpl < *rhs.mImpl;
+}
+
+bool any_text_iterator::operator <=(const any_text_iterator &rhs) const
+{
+	return *mImpl <= *rhs.mImpl;
+}
+
 char32_t any_text_iterator::get_codepoint() const
 {
 	return mImpl->get_codepoint();

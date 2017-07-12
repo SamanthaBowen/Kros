@@ -2,7 +2,11 @@
 #define Unicorn_Xr_Widgets_TextSelection_hpp
 
 #include <memory>
+#include <boost/signals2/connection.hpp>
+#include <Unicorn/Utils/Text/any_text.hpp>
+
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
+#include "Unicorn/Xr/Widgets/Widget.hpp"
 
 namespace Unicorn
 {
@@ -12,13 +16,19 @@ namespace Widgets
 {
 	class TextCaret;
 
-	class TextSelection
+	class TextSelection :
+		public Widget
 	{
 		public:
-			any_text GetSelected() const;
+			TextSelection(const std::shared_ptr<TextCaret> &caret0, const std::shared_ptr<TextCaret> &caret1);
+
+			Utils::Text::any_text GetSelected() const;
 			void DeleteSelected();
 			std::array<std::shared_ptr<TextCaret>, 2> GetAttachedCarets();
 		private:
+			boost::signals2::scoped_connection mCaret0Moved;
+			boost::signals2::scoped_connection mCaret1Moved;
+
 			std::shared_ptr<TextCaret> mCaret0;
 			std::shared_ptr<TextCaret> mCaret1;
 	};

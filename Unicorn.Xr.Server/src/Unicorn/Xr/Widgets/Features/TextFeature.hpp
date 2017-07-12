@@ -66,12 +66,16 @@ namespace Widgets
 				{
 					if (IsWritable())
 					{
-						// TODO: Write
+						Text value = Feature<Text>::GetValue();
+						value.insert(itr, text);
+
+						if (Feature<Text>::GetSource()->GetCanSet())
+							Feature<Text>::SetValue(value);
 
 						for (auto &&caret : mCarets)
 						{
 							if (itr <= caret->GetTextPosition())
-								caret->Offset(segment_type::Character, text.length(segment_type::Character));
+								caret->Offset(Utils::Text::segment_type::Character, text.length(Utils::Text::segment_type::Character));
 						}
 
 						HandleInsert(itr, text);
@@ -82,14 +86,18 @@ namespace Widgets
 				{
 					if (IsWritable())
 					{
-						// TODO: Write
+						Text value = Feature<Text>::GetValue();
+						value.erase(begin, end);
+
+						if (Feature<Text>::GetSource()->GetCanSet())
+							Feature<Text>::SetValue(value);
 
 						for (auto &&caret : mCarets)
 						{
 							auto caretTextPosition = caret->GetTextPosition();
 
 							if (end <= caretTextPosition)
-								caret->Offset(segment_type::Character, begin.get_character_index() - end.get_character_index());
+								caret->Offset(Utils::Text::segment_type::Character, begin.get_character_index() - end.get_character_index());
 							else if (begin <= caretTextPosition)
 								caret->MoveTo(begin);
 						}
@@ -98,8 +106,8 @@ namespace Widgets
 					}
 				}
 			protected:
-				virtual void HandleInsert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text);
-				virtual void HandleDelete(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end);
+				virtual void HandleInsert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) {}
+				virtual void HandleDelete(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) {}
 			private:
 				virtual void AddSelection(const std::shared_ptr<TextSelection> &selection) override
 				{
@@ -114,7 +122,7 @@ namespace Widgets
 				bool IsWritable() const
 				{
 					return
-						Utils::Text::is_mutable_text_v<Text> ||
+						Utils::Text::is_mutable_text_v<const Text> ||
 						Feature<Text>::GetSource()->GetCanSet();
 				}
 		};

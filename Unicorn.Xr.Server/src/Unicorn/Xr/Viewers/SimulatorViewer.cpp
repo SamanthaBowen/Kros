@@ -30,6 +30,8 @@ using namespace boost::qvm;
 
 using namespace OIS;
 
+using namespace Unicorn::Utils::Text;
+
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
@@ -296,11 +298,21 @@ bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 			break;
 		case KeyCode::KC_HOME:
 			if (mXrCaret)
-				mXrCaret->Move(ContentDirection::Previous, TextCaret::Unit::Document);
+			{
+				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
+					mXrCaret->Move(ContentDirection::PreviousLine, TextCaret::Unit::Document);
+				else
+					mXrCaret->Move(ContentDirection::Previous, TextCaret::Unit::Document);
+			}
 			break;
 		case KeyCode::KC_END:
 			if (mXrCaret)
-				mXrCaret->Move(ContentDirection::Next, TextCaret::Unit::Document);
+			{
+				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
+					mXrCaret->Move(ContentDirection::NextLine, TextCaret::Unit::Document);
+				else
+					mXrCaret->Move(ContentDirection::Next, TextCaret::Unit::Document);
+			}
 			break;
 		case KeyCode::KC_P:
 			if (mXrDummy->GetParent())
@@ -336,6 +348,51 @@ bool SimulatorViewer::keyReleased(const KeyEvent &arg)
 {
 	if (arg.key == KeyCode::KC_LSHIFT)
 		SetMouseMode(MouseMode::Cursor);
+
+	return true;
+}
+
+bool SimulatorViewer::keyRepeated(const KeyEvent &arg)
+{
+	switch (arg.key)
+	{
+		case KeyCode::KC_LEFT:
+			if (mXrCaret)
+				mXrCaret->Move(ContentDirection::Previous);
+			break;
+		case KeyCode::KC_RIGHT:
+			if (mXrCaret)
+				mXrCaret->Move(ContentDirection::Next);
+			break;
+		case KeyCode::KC_UP:
+			if (mXrCaret)
+				mXrCaret->Move(ContentDirection::PreviousLine);
+			break;
+		case KeyCode::KC_DOWN:
+			if (mXrCaret)
+				mXrCaret->Move(ContentDirection::NextLine);
+			break;
+		case KeyCode::KC_HOME:
+			if (mXrCaret)
+			{
+				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
+					mXrCaret->Move(ContentDirection::PreviousLine, TextCaret::Unit::Document);
+				else
+					mXrCaret->Move(ContentDirection::Previous, TextCaret::Unit::Document);
+			}
+			break;
+		case KeyCode::KC_END:
+			if (mXrCaret)
+			{
+				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
+					mXrCaret->Move(ContentDirection::NextLine, TextCaret::Unit::Document);
+				else
+					mXrCaret->Move(ContentDirection::Next, TextCaret::Unit::Document);
+			}
+			break;
+		default:
+			break;
+	}
 
 	return true;
 }

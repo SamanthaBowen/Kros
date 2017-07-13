@@ -101,8 +101,23 @@ void TextCaret::Move(ContentDirection direction, Unit unit)
 					}
 					break;
 				case Unit::Page:
-				case Unit::Document:
 					throw logic_error("Not yet implemented. Sorry!");
+				case Unit::Document:
+					switch (direction.LinearDirection)
+					{
+						case ContentLinearDirection::Decreasing:
+							mTextPosition = mText->Begin();
+							OnTextPositionChanged();
+							break;
+						case ContentLinearDirection::Increasing:
+							mTextPosition = mText->End();
+							OnTextPositionChanged();
+							break;
+						case ContentLinearDirection::Auto:
+							throw invalid_argument("Auto Linear Direction makes no sense for Caret movement.");
+							break;
+					}
+					break;
 			}
 			break;
 		case ContentAxis::X:

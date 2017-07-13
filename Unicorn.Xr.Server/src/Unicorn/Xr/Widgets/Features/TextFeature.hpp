@@ -5,8 +5,9 @@
 #include <unordered_set>
 #include <boost/qvm/vec.hpp>
 
-#include <Unicorn/Utils/Text/any_text_iterator.hpp>
-#include <Unicorn/Utils/Text/is_mutable_text.hpp>
+#include "detail/SourceTextIterator.hpp"
+#include "Unicorn/Utils/Text/any_text_iterator.hpp"
+#include "Unicorn/Utils/Text/is_mutable_text.hpp"
 
 #include "Feature.hpp"
 
@@ -45,6 +46,9 @@ namespace Widgets
 				virtual void RemoveCaret(const std::shared_ptr<TextCaret> &caret) = 0;
 				virtual void AddSelection(const std::shared_ptr<TextSelection> &selection) = 0;
 				virtual void RemoveSelection(const std::shared_ptr<TextSelection> &selection) = 0;
+
+				virtual Utils::Text::any_text_iterator Begin() = 0;
+				virtual Utils::Text::any_text_iterator End() = 0;
 		};
 
 		template <typename Text>
@@ -129,6 +133,18 @@ namespace Widgets
 				virtual void RemoveSelection(const std::shared_ptr<TextSelection> &selection) override
 				{
 					Feature<Text>::RemoveChild(selection);
+				}
+
+				virtual Utils::Text::any_text_iterator Begin() override
+				{
+					return detail::SourceTextIterator<Text>::begin(Feature<Text>::GetWrapperSource());
+				}
+
+				virtual Utils::Text::any_text_iterator End() override
+				{
+					// TODO: text_iterator should have a offset(segment_type::Document, +-1).
+
+					return detail::SourceTextIterator<Text>::end(Feature<Text>::GetWrapperSource());
 				}
 
 				bool IsWritable() const

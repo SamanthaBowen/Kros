@@ -25,10 +25,20 @@ namespace detail
 			TextIter mIterator;
 			boost::signals2::scoped_connection mSourceValueChanged;
 		public:
-			SourceTextIterator(Source<Text> *source) :
+			static SourceTextIterator begin(Source<Text> *source)
+			{
+				return SourceTextIterator(source);
+			}
+
+			static SourceTextIterator end(Source<Text> *source)
+			{
+				return SourceTextIterator(source, true);
+			}
+
+			SourceTextIterator(Source<Text> *source, bool end = false) :
 				mSource(source),
 				mCache(mSource->GetValue()),
-				mIterator(mCache.begin())
+				mIterator(end ? mCache.end() : mCache.begin())
 			{
 				mSourceValueChanged =
 					source->AddValueChangedHandler

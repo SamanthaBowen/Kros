@@ -9,8 +9,9 @@
 #include <Unicorn/Utils/Text/any_text_iterator.hpp>
 
 #include "Widget.hpp"
-#include "Unicorn/Xr/Viewers/Viewer.hpp"
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
+#include "Unicorn/Xr/Parts/Cube.hpp"
+#include "Unicorn/Xr/Viewers/Viewer.hpp"
 
 namespace Unicorn
 {
@@ -45,21 +46,26 @@ namespace Widgets
 
 			void MoveTo(const boost::qvm::vec<double, 3> &spacePosition);
 			void MoveTo(const Utils::Text::any_text_iterator &textPosition);
-			void Move(Flow::ContentDirection direction, Unit unit);
+			void Move(Flow::ContentDirection direction, Unit unit = Unit::Character);
 			void Offset(Utils::Text::segment_type segmentType, ssize_t amount);
+			void Align(Utils::Text::segment_type segmentType);
 			void Delete(Flow::ContentDirection direction, Unit unit);
 			void Insert(const Utils::Text::any_text &text);
 
 			std::shared_ptr<TextSelection> GetAttachedSelection() const;
 			void StartAttachedSelection();
 			void StopAttachedSelection();
+		protected:
+			virtual void HandleThemeChanged() override;
 		private:
 			std::shared_ptr<Viewers::Viewer> mViewer;
 			std::shared_ptr<Features::TextFeatureBase> mText;
 			Utils::Text::any_text_iterator mTextPosition;
+			std::shared_ptr<Parts::Cube> mCube;
 			std::shared_ptr<TextSelection> mSelection;
 
 			void OnTextPositionChanged();
+			void UpdateCube();
 	};
 }
 }

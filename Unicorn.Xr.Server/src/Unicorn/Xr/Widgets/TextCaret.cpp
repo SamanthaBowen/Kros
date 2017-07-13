@@ -1,12 +1,14 @@
-#include "Unicorn/Xr/Widgets/Features/TextFeature.hpp"
 #include "TextCaret.hpp"
 
+#include "Unicorn/Xr/detail/Theme.hpp"
+#include "Unicorn/Xr/Widgets/Features/TextFeature.hpp"
 
 using namespace std;
 
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Viewers;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -15,9 +17,15 @@ TextCaret::TextCaret(const shared_ptr<Viewer> &viewer, const shared_ptr<TextFeat
 	Widget("Text Caret"),
 	mViewer(viewer),
 	mText(textFeature),
-	mTextPosition(mText->GetCaretTextPosition({{0, 0, 0}}))
+	mTextPosition(mText->GetCaretTextPosition({{0, 0, 0}})),
+	mCube(AddChild(yield_shared(new Cube())))
 {
 	mText->AddCaret(static_pointer_cast<TextCaret>(shared_from_this()));
+}
+
+void TextCaret::HandleThemeChanged()
+{
+	UpdateCube();
 }
 
 shared_ptr<Viewer> TextCaret::GetViewer() const
@@ -43,18 +51,127 @@ void TextCaret::MoveTo(const Utils::Text::any_text_iterator &textPosition)
 
 void TextCaret::Move(ContentDirection direction, Unit unit)
 {
-	// TODO: Move
+	switch (direction.Axis)
+	{
+		case ContentAxis::LogicalPrimary:
+			switch (unit)
+			{
+				case Unit::Character:
+					Offset(segment_type::Character, char(direction.LinearDirection));
+					break;
+				case Unit::Page:
+					throw logic_error("Not yet implemented. Sorry!");
+					break;
+				case Unit::Document:
+					switch (direction.LinearDirection)
+					{
+						case ContentLinearDirection::Decreasing:
+							mTextPosition.align(segment_type::Line);
+							OnTextPositionChanged();
+							break;
+						case ContentLinearDirection::Increasing:
+							mTextPosition.align(segment_type::Line).offset
+							(
+								segment_type::Character,
+								mTextPosition.get_line().length(segment_type::Character)
+							);
+							OnTextPositionChanged();
+							break;
+						case ContentLinearDirection::Auto:
+							throw invalid_argument("Auto Linear Direction makes no sense for Caret movement.");
+							break;
+					}
+					break;
+			}
+			break;
+		case ContentAxis::LogicalSecondary:
+			switch (unit)
+			{
+				case Unit::Character:
+					{
+						size_t linechar = mTextPosition.get_linechar_index();
+						mTextPosition
+							.align(segment_type::Line)
+							.offset(segment_type::Line, char(direction.LinearDirection));
+
+						auto lineLength = mTextPosition.get_line().length(segment_type::Character);
+						mTextPosition.offset(segment_type::Character, min(linechar, lineLength));
+
+						OnTextPositionChanged();
+					}
+					break;
+				case Unit::Page:
+				case Unit::Document:
+					throw logic_error("Not yet implemented. Sorry!");
+			}
+			break;
+		case ContentAxis::X:
+		case ContentAxis::Y:
+			throw logic_error("XY Caret Movement not yet implemented. Sorry!");
+		case ContentAxis::LogicalTertiary:
+		case ContentAxis::Z:
+			throw invalid_argument("Can not move Text Caret along the Z axis.");
+	}
 }
 
-void TextCaret::Offset(Utils::Text::segment_type segmentType, ssize_t amount)
+void TextCaret::Offset(segment_type segmentType, ssize_t amount)
 {
 	mTextPosition.offset(segmentType, amount);
 	OnTextPositionChanged();
 }
 
+void TextCaret::Align(segment_type segmentType)
+{
+	mTextPosition.align(segmentType);
+	OnTextPositionChanged();
+}
+
 void TextCaret::Delete(ContentDirection direction, Unit unit)
 {
-	// TODO: Delete
+	auto otherPosition = mTextPosition;
+
+	switch (direction.Axis)
+	{
+		case ContentAxis::LogicalPrimary:
+			switch (unit)
+			{
+				case Unit::Character:
+					otherPosition.offset(segment_type::Character, char(direction.LinearDirection));
+					break;
+				case Unit::Page:
+					throw logic_error("Not yet implemented. Sorry!");
+					break;
+				case Unit::Document:
+					switch (direction.LinearDirection)
+					{
+						case ContentLinearDirection::Decreasing:
+							otherPosition.align(segment_type::Line);
+							break;
+						case ContentLinearDirection::Increasing:
+							otherPosition.align(segment_type::Line).offset
+							(
+								segment_type::Character,
+								mTextPosition.get_line().length(segment_type::Character)
+							);
+							break;
+						case ContentLinearDirection::Auto:
+							throw invalid_argument("Auto Linear Direction makes no sense for text deletion.");
+							break;
+					}
+					break;
+			}
+			break;
+		case ContentAxis::LogicalSecondary:
+			throw logic_error("Caret-based line deletion not yet implemented. Sorry!");
+		case ContentAxis::X:
+		case ContentAxis::Y:
+			throw logic_error("XY Caret text deletion not yet implemented. Sorry!");
+		case ContentAxis::LogicalTertiary:
+		case ContentAxis::Z:
+			throw invalid_argument("Can not move Text Caret or delete Text along the Z axis.");
+	}
+
+	mText->Delete(min(mTextPosition, otherPosition), max(mTextPosition, otherPosition));
 }
 
 void TextCaret::Insert(const any_text &text)
@@ -100,5 +217,12 @@ void TextCaret::StopAttachedSelection()
 void TextCaret::OnTextPositionChanged()
 {
 	SetPosition(mText->GetCaretSpacePosition(mTextPosition));
-	// TODO: Set Caret Height
+	UpdateCube();
+}
+
+void TextCaret::UpdateCube()
+{
+	const auto theme = GetTheme();
+
+	mCube->SetSize({theme->GetCaretWidth(), mText->GetFontHeight(mTextPosition), theme->GetCaretDepth()});
 }

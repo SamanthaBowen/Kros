@@ -62,7 +62,47 @@ utf8 utf8::text_iterator::get_character() const
 	if (segItr != segIndex.end())
 		return utf8(segItr->first, segItr->second);
 	else
-		throw out_of_range("utf8::text_iterator::get_character Internal Error! Sorry!");
+		return u8"";
+}
+
+utf8 utf8::text_iterator::get_line() const
+{
+	auto end = text_iterator(mStr, mStr->size());
+
+	bool breakLoop = false;
+	auto lineEndItr = *this;
+
+	if (lineEndItr == end)
+		return u8"";
+
+	while (!breakLoop)
+	{
+		bool foundLineBreak = false;
+
+		switch (lineEndItr.get_codepoint())
+		{
+			case U'\f':
+			case U'\v':
+			case U'\u2028': // LS
+			case U'\u2029': // PS
+			case U'\u0085': // NL/NEL
+			case U'\r':
+			case U'\n':
+				foundLineBreak = true;
+				break;
+			default:
+				break;
+		}
+
+		if (foundLineBreak)
+			break;
+		else if (lineEndItr == end)
+			break;
+		else
+			lineEndItr.offset(segment_type::CodePoint, 1);
+	}
+
+	return mStr->substr(mCodeUnitIndex, lineEndItr.mCodeUnitIndex - mCodeUnitIndex);
 }
 
 utf8::text_iterator &utf8::text_iterator::offset(segment_type type, ssize_t amount)
@@ -127,6 +167,107 @@ utf8::text_iterator &utf8::text_iterator::offset(segment_type type, ssize_t amou
 				}
 			}
 			break;
+		case segment_type::Line:
+			{
+				if (amount < 0)
+				{
+					offset(segment_type::Character, -get_linechar_index());
+
+					while (amount < 0)
+					{
+						// Skip Past Hard Break
+						offset(segment_type::Character, -1);
+
+						// Realign
+						offset(segment_type::Character, -get_linechar_index());
+
+						++amount;
+					}
+				}
+				else
+				{
+					auto end = text_iterator(mStr, mStr->size());
+
+					while (amount > 0)
+					{
+						bool breakLoop = false;
+
+						if (*this != end)
+						{
+							while (!breakLoop)
+							{
+								bool foundLineBreak = false;
+
+								switch (get_codepoint())
+								{
+									case U'\f':
+									case U'\v':
+									case U'\u2028': // LS
+									case U'\u2029': // PS
+									case U'\u0085': // NL/NEL
+									case U'\r':
+									case U'\n':
+										foundLineBreak = true;
+										break;
+									default:
+										break;
+								}
+
+								if (foundLineBreak)
+								{
+									// Skip Hard Break
+									offset(segment_type::Character, 1);
+									break;
+								}
+								else if (*this == end)
+									break;
+								else
+									offset(segment_type::CodePoint, 1);
+							}
+						}
+
+						--amount;
+					}
+				}
+			}
+			break;
+	}
+
+	return *this;
+}
+
+utf8::text_iterator &utf8::text_iterator::align(segment_type type)
+{
+	switch (type)
+	{
+		case segment_type::CodeUnit:
+			break;
+		case segment_type::CodePoint:
+			{
+				while (0 < mCodeUnitIndex && utf_traits<char>::is_trail((*mStr)[mCodeUnitIndex]))
+					--mCodeUnitIndex;
+			}
+			break;
+		case segment_type::Character:
+			{
+				const auto &begin = mStr->begin();
+				segment_index<string::const_iterator>::const_iterator segItr;
+
+				segment_index<string::const_iterator> segIndex
+				(
+					boundary::boundary_type::character,
+					begin, mStr->end(),
+					gCUtf8Locale
+				);
+
+				segItr = segIndex.find(begin + mCodeUnitIndex);
+				mCodeUnitIndex = segItr->begin() - begin;
+			}
+			break;
+		case segment_type::Line:
+			align(segment_type::Character);
+			offset(segment_type::Character, -get_linechar_index());
+			break;
 	}
 
 	return *this;
@@ -165,7 +306,8 @@ size_t utf8::text_iterator::get_character_index() const
 		++i;
 	}
 
-	return string::npos;
+	// If it didn't find it, it's probably at the very end.
+	return i;
 }
 
 size_t utf8::text_iterator::get_line_index() const
@@ -277,7 +419,8 @@ size_t utf8::text_iterator::get_linechar_index() const
 		++i;
 	}
 
-	return string::npos;
+	// If it didn't find it, it's probably at the very end.
+	return i;
 }
 
 size_t utf8::length(segment_type segmentType) const
@@ -313,8 +456,29 @@ size_t utf8::length(segment_type segmentType) const
 
 			return count;
 		}
+		case segment_type::Line:
+		{
+			segment_index<string::const_iterator> segIndex
+			(
+				boundary::boundary_type::line,
+				mData.begin(), mData.end(),
+				boundary::line_hard,
+				gCUtf8Locale
+			);
+
+			size_t count = 0;
+			for (auto &&seg : segIndex)
+				++count;
+
+			return count;
+		}
 			break;
 	}
+}
+
+utf8 utf8::substr(const text_iterator &first, const text_iterator &last) const
+{
+	return mData.substr(first.mCodeUnitIndex, last.mCodeUnitIndex - first.mCodeUnitIndex);
 }
 
 utf8::text_iterator utf8::insert(const text_iterator &itr, const utf8 &text)
@@ -372,6 +536,47 @@ utf32 utf32::text_iterator::get_character() const
 	throw logic_error("utf32::text_iterator Not Implemented! Sorry!");
 }
 
+utf32 utf32::text_iterator::get_line() const
+{
+	auto end = text_iterator(mStr, mStr->size());
+
+	bool breakLoop = false;
+	auto lineEndItr = *this;
+
+	if (lineEndItr == end)
+		return U"";
+
+	lineEndItr.offset(segment_type::CodePoint, 1);
+	while (!breakLoop)
+	{
+		bool foundLineBreak = false;
+
+		switch (lineEndItr.get_codepoint())
+		{
+			case U'\f':
+			case U'\v':
+			case U'\u2028': // LS
+			case U'\u2029': // PS
+			case U'\u0085': // NL/NEL
+			case U'\r':
+			case U'\n':
+				foundLineBreak = true;
+				break;
+			default:
+				break;
+		}
+
+		if (foundLineBreak)
+			break;
+		else if (lineEndItr == end)
+			break;
+		else
+			lineEndItr.offset(segment_type::CodePoint, 1);
+	}
+
+	return mStr->substr(mCodeUnitIndex, lineEndItr.mCodeUnitIndex - mCodeUnitIndex);
+}
+
 utf32::text_iterator &utf32::text_iterator::offset(segment_type type, ssize_t amount)
 {
 	switch (type)
@@ -383,6 +588,30 @@ utf32::text_iterator &utf32::text_iterator::offset(segment_type type, ssize_t am
 		case segment_type::Character:
 			// TODO: Implement
 			throw logic_error("utf32::text_iterator Not Implemented! Sorry!");
+			break;
+		case segment_type::Line:
+			// TODO: Implement
+			throw logic_error("utf32::text_iterator Not Implemented! Sorry!");
+			break;
+	}
+
+	return *this;
+}
+
+utf32::text_iterator &utf32::text_iterator::align(segment_type type)
+{
+	switch (type)
+	{
+		case segment_type::CodeUnit:
+		case segment_type::CodePoint:
+			break;
+		case segment_type::Character:
+			// TODO: Implement
+			throw logic_error("utf32::text_iterator Not Implemented! Sorry!");
+			break;
+		case segment_type::Line:
+			align(segment_type::Character);
+			offset(segment_type::Character, -get_linechar_index());
 			break;
 	}
 
@@ -477,8 +706,19 @@ size_t utf32::length(segment_type segmentType) const
 
 			throw logic_error("utf32 Not Implemented! Sorry!");
 		}
+		case segment_type::Line:
+		{
+			// TODO: Implement
+
+			throw logic_error("utf32 Not Implemented! Sorry!");
+		}
 			break;
 	}
+}
+
+utf32 utf32::substr(const text_iterator &first, const text_iterator &last) const
+{
+	return mData.substr(first.mCodeUnitIndex, last.mCodeUnitIndex - first.mCodeUnitIndex);
 }
 
 utf32::text_iterator utf32::insert(const text_iterator &itr, const utf32 &text)

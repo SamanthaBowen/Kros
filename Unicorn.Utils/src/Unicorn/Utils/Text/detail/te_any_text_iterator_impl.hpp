@@ -86,10 +86,16 @@ namespace Text
 				}
 
 				virtual any_text get_character() const override;
+				virtual any_text get_line() const override;
 
 				virtual void offset(segment_type type, ssize_t amount) override
 				{
 					mIter.offset(type, amount);
+				}
+
+				virtual void align(segment_type type) override
+				{
+					mIter.align(type);
 				}
 
 				virtual size_t get_codeunit_index() const override
@@ -129,6 +135,12 @@ template<typename TextIter>
 inline Unicorn::Utils::Text::any_text Unicorn::Utils::Text::detail::te_any_text_iterator_impl<TextIter>::get_character() const
 {
 	return mIter.get_character();
+}
+
+template<typename TextIter>
+inline Unicorn::Utils::Text::any_text Unicorn::Utils::Text::detail::te_any_text_iterator_impl<TextIter>::get_line() const
+{
+	return mIter.get_line();
 }
 
 #endif

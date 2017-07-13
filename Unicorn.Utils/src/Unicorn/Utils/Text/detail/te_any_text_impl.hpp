@@ -61,6 +61,7 @@ namespace detail
 
 			virtual any_text_iterator begin() const override;
 			virtual any_text_iterator end() const override;
+			virtual any_text substr(const any_text_iterator &first, const any_text_iterator &last) const override;
 			virtual any_text_iterator insert(const any_text_iterator &itr, const any_text &text) override;
 			virtual any_text_iterator erase(const any_text_iterator &first, const any_text_iterator &last) override;
 	};
@@ -114,6 +115,7 @@ namespace detail
 
 			virtual any_text_iterator begin() const override;
 			virtual any_text_iterator end() const override;
+			virtual any_text substr(const any_text_iterator &first, const any_text_iterator &last) const override;
 	};
 }
 }
@@ -132,6 +134,15 @@ template <typename Text>
 inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::detail::te_any_text_impl<Text>::end() const
 {
 	return mText->end();
+}
+
+template <typename Text>
+inline
+Unicorn::Utils::Text::any_text
+Unicorn::Utils::Text::detail::te_any_text_impl<Text>::substr(const any_text_iterator &first, const any_text_iterator &last)
+const
+{
+	return mText->substr(first.any_cast<typename Text::text_iterator>(), last.any_cast<typename Text::text_iterator>());
 }
 
 template <typename Text>
@@ -156,6 +167,15 @@ template <typename Text>
 inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::detail::te_any_text_impl<const Text>::end() const
 {
 	return mText->end();
+}
+
+template <typename Text>
+inline
+Unicorn::Utils::Text::any_text
+Unicorn::Utils::Text::detail::te_any_text_impl<const Text>::substr(const any_text_iterator &first, const any_text_iterator &last)
+const
+{
+	return mText->substr(first.any_cast<typename Text::text_iterator>(), last.any_cast<typename Text::text_iterator>());
 }
 
 #endif

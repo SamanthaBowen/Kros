@@ -27,6 +27,8 @@ namespace Text
 				virtual size_t length(segment_type segmentType) const = 0;
 				virtual any_text_iterator begin() const = 0;
 				virtual any_text_iterator end() const = 0;
+				virtual any_text substr(const any_text_iterator &first, const any_text_iterator &last) const = 0;
+
 		};
 
 		class any_text_impl :

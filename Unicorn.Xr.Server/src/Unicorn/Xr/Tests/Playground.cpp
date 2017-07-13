@@ -14,6 +14,7 @@
 #include "Unicorn/Xr/Viewers/SimulatorViewer.hpp"
 
 #include "Unicorn/Xr/Widgets/ButtonBase.hpp"
+#include "Unicorn/Xr/Widgets/TextCaret.hpp"
 #include "Unicorn/Xr/Widgets/TestWidget.hpp"
 
 #include "Unicorn/Xr/Widgets/Containers/Panel.hpp"
@@ -71,7 +72,7 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 				u8"can simulate VR gestures." u8"\n"
 				u8"\n"
 				u8"       Hold Left Shift + Mouse Move: Rotate Self" u8"\n"
-				u8"                          ESDF/↑←↓→: Move Self" u8"\n"
+				u8"                               ESDF: Move Self" u8"\n"
 				u8"Hold Left Mouse Button + Mouse Move: Grab and Drag Highlighted Box" u8"\n"
 				u8"                 Right Mouse Button: Place/Remove Second" u8"\n"
 				u8"                                     Stationary Grab" u8"\n"
@@ -79,6 +80,7 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 				u8"                                     with 3D Cursor" u8"\n"
 				u8"                 Mouse Scroll Wheel: Move 3D Cursor    " u8"\n"
 				u8"                                     Forwards/Backwards" u8"\n"
+				u8"                               ↑←↓→: Move Caret" u8"\n"
 				u8"                                  P: Place Human Dummy at" u8"\n"
 				u8"                                     Current Location"
 			)
@@ -98,6 +100,8 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 			}}
 		)
 	);
+
+	viewer->mXrCaret = yield_shared(new TextCaret(viewer, label));
 
 	shared_ptr<Label> poseLabel = yield_shared(new Label("Test Pose Label"));
 	poseLabel->SetSource
@@ -146,7 +150,16 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 		(
 			[viewer]() -> utf8
 			{
-				return "FPS: " + std::to_string(viewer->GetAverageFps());
+				//return "FPS: " + std::to_string(viewer->GetAverageFps());
+
+				const auto &textPos = viewer->mXrCaret->GetTextPosition();
+
+				return "Caret: "s +
+					"\'"s + string(textPos.get_character().to_utf8()) + "\' "s
+					+ "["s + std::to_string(textPos.get_codeunit_index()) + "] "s
+					+ "("s + std::to_string(textPos.get_character_index()) + ") "s
+					+ std::to_string(textPos.get_line_index()) + ", "
+					+ std::to_string(textPos.get_linechar_index());
 			},
 			nullptr
 		)

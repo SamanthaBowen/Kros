@@ -31,10 +31,11 @@ namespace Widgets
 			public:
 				virtual ~TextFeatureBase() = default;
 
-				virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<double, 3> &spacePosition) const = 0;
+				virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<double, 3> &spacePosition) = 0;
 				virtual boost::qvm::vec<double, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const = 0;
 				virtual double GetFontHeight(const Utils::Text::any_text_iterator &textPosition) const = 0;
 
+				virtual Utils::Text::any_text Substring(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) const = 0;
 				virtual void Insert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) = 0;
 				virtual void Delete(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) = 0;
 			private:
@@ -51,6 +52,12 @@ namespace Widgets
 			public Feature<Text>, public TextFeatureBase
 		{
 			public:
+				template <typename Source>
+				TextFeature(const Utils::Text::utf8 &name, Source &&source) :
+					Feature<Text>(name, source)
+				{
+				}
+
 				virtual void AddCaret(const std::shared_ptr<TextCaret> &caret) override
 				{
 					mCarets.insert(Feature<Text>::AddChild(caret));
@@ -62,14 +69,19 @@ namespace Widgets
 					mCarets.erase(caret);
 				}
 
-				void Insert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text)
+				virtual Utils::Text::any_text Substring(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) const override
+				{
+					return Feature<Text>::GetValue().substr(begin.any_cast<typename Text::text_iterator>(), end.any_cast<typename Text::text_iterator>());
+				}
+
+				virtual void Insert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) override final
 				{
 					if (IsWritable())
 					{
 						Text value = Feature<Text>::GetValue();
-						value.insert(itr, text);
+						value.insert(itr.any_cast<typename Text::text_iterator>(), text);
 
-						if (Feature<Text>::GetSource()->GetCanSet())
+						if (!Utils::Text::is_mutable_text_v<const Text>)
 							Feature<Text>::SetValue(value);
 
 						for (auto &&caret : mCarets)
@@ -82,14 +94,14 @@ namespace Widgets
 					}
 				}
 
-				void Delete(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end)
+				virtual void Delete(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) override final
 				{
 					if (IsWritable())
 					{
 						Text value = Feature<Text>::GetValue();
-						value.erase(begin, end);
+						value.erase(begin.any_cast<typename Text::text_iterator>(), end.any_cast<typename Text::text_iterator>());
 
-						if (Feature<Text>::GetSource()->GetCanSet())
+						if (!Utils::Text::is_mutable_text_v<const Text>)
 							Feature<Text>::SetValue(value);
 
 						for (auto &&caret : mCarets)
@@ -123,7 +135,7 @@ namespace Widgets
 				{
 					return
 						Utils::Text::is_mutable_text_v<const Text> ||
-						Feature<Text>::GetSource()->GetCanSet();
+						Feature<Text>::GetSource()->CanSetValue();
 				}
 		};
 	}

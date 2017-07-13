@@ -2,6 +2,8 @@
 #define Unicorn_Xr_Widgets_Features_Label_hpp
 
 #include <Unicorn/Utils/Text/utf.hpp>
+
+#include "TextFeature.hpp"
 #include "Unicorn/Xr/detail/MovableText.hpp"
 #include "Unicorn/Xr/Flow/ContentAlignment.hpp"
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
@@ -22,7 +24,7 @@ namespace Xr
 		namespace Features
 		{
 			class Label :
-				public Feature<Utils::Text::utf8>
+				public TextFeature<Utils::Text::utf8>
 			{
 				public:
 					enum class OverflowMode
@@ -45,6 +47,10 @@ namespace Xr
 					Label(const Utils::Text::utf8 &name, const Utils::Text::utf32 &value);
 
 					virtual ~Label() = default;
+
+					virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<double, 3> &spacePosition) override;
+					virtual boost::qvm::vec<double, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const override;
+					virtual double GetFontHeight(const Utils::Text::any_text_iterator &textPosition) const override;
 
 					Flow::ContentAlignment GetAlignment() const;
 					void SetAlignment(const Flow::ContentAlignment &alignment);

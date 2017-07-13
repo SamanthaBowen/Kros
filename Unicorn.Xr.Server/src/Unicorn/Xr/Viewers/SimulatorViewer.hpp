@@ -40,6 +40,11 @@ namespace Xr
 		class HumanDummy;
 	}
 
+	namespace Widgets
+	{
+		class TextCaret;
+	}
+
 	namespace Viewers
 	{
 		class SimulatorViewer :
@@ -78,6 +83,10 @@ namespace Xr
 				std::shared_ptr<Gestures::AbsoluteGrab> mXrGestureGrabPrimary;
 				std::shared_ptr<Gestures::AbsoluteGrab> mXrGestureGrabSecondary;
 				std::shared_ptr<Gestures::AbsolutePush> mXrGesturePush;
+
+			public:
+				std::shared_ptr<Widgets::TextCaret> mXrCaret;
+			private:
 
 				MouseMode mXrMouseMode;
 				boost::qvm::vec<int, 2> mXrMouseXYi;

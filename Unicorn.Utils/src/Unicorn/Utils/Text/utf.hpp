@@ -39,8 +39,10 @@ namespace Text
 
 					char32_t get_codepoint() const;
 					utf8 get_character() const;
+					utf8 get_line() const;
 
 					text_iterator &offset(segment_type type, ssize_t amount);
+					text_iterator &align(segment_type type);
 
 					size_t get_codeunit_index() const;
 					size_t get_codepoint_index() const;
@@ -48,7 +50,7 @@ namespace Text
 					size_t get_line_index() const;
 					size_t get_linechar_index() const;
 				private:
-					const std::string *const mStr;
+					const std::string *mStr;
 					std::string::size_type mCodeUnitIndex;
 
 					text_iterator(const std::string *str, std::string::size_type codeUnitIndex);
@@ -73,6 +75,7 @@ namespace Text
 			size_t length(segment_type segmentType) const;
 			text_iterator begin() const;
 			text_iterator end() const;
+			utf8 substr(const text_iterator &first, const text_iterator &last) const;
 			text_iterator insert(const text_iterator &itr, const utf8 &text);
 			text_iterator erase(const text_iterator &first, const text_iterator &last);
 	};
@@ -96,8 +99,10 @@ namespace Text
 
 					char32_t get_codepoint() const;
 					utf32 get_character() const;
+					utf32 get_line() const;
 
 					text_iterator &offset(segment_type type, ssize_t amount);
+					text_iterator &align(segment_type type);
 
 					size_t get_codeunit_index() const;
 					size_t get_codepoint_index() const;
@@ -130,6 +135,7 @@ namespace Text
 			size_t length(segment_type segmentType) const;
 			text_iterator begin() const;
 			text_iterator end() const;
+			utf32 substr(const text_iterator &first, const text_iterator &last) const;
 			text_iterator insert(const text_iterator &itr, const utf32 &text);
 			text_iterator erase(const text_iterator &first, const text_iterator &last);
 	};

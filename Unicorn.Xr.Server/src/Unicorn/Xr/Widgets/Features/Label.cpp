@@ -3,8 +3,9 @@
 
 #include <OgreSceneNode.h>
 
-#include "../../detail/Theme.hpp"
 #include "Label.hpp"
+#include "detail/SourceTextIterator.hpp"
+#include "Unicorn/Xr/detail/Theme.hpp"
 
 using namespace std;
 
@@ -16,6 +17,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Widgets::Features;
+using namespace Unicorn::Xr::Widgets::Features::detail;
 using namespace Unicorn::Xr::Widgets::Features::Sources;
 
 Label::Label() :
@@ -29,7 +31,7 @@ Label::Label(const utf8 &name) :
 }
 
 Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
-	Feature(name, source),
+	TextFeature(name, source),
 	mInnerSceneNode(nullptr),
 	mOgreText(make_unique<MovableText>()),
 	mAlignmentSource
@@ -109,6 +111,51 @@ Label::Label(const utf8 &name, const utf8 &value) :
 Label::Label(const utf8 &name, const utf32 &value) :
 	Label(name, utf8(value))
 {
+}
+
+any_text_iterator Label::GetCaretTextPosition(const vec<double, 3> &spacePosition)
+{
+	if (mInnerSceneNode)
+	{
+		Ogre::Vector3 spacePositionOgre(X(spacePosition), Y(spacePosition), Z(spacePosition));
+		spacePositionOgre -= mInnerSceneNode->getPosition();
+
+		pair<size_t, size_t> lineAndLineChar = mOgreText->GetCaretLineAndLineChar(spacePositionOgre);
+
+		return
+			SourceTextIterator<utf8>(GetWrapperSource())
+				.offset(segment_type::Line, lineAndLineChar.first)
+				.offset(segment_type::Character, lineAndLineChar.second);
+	}
+	else
+		return SourceTextIterator<utf8>(GetWrapperSource());
+}
+
+vec<double, 3> Label::GetCaretSpacePosition(const any_text_iterator &textPosition) const
+{
+	auto lineStart = textPosition;
+	lineStart.align(segment_type::Line);
+
+	Ogre::Vector3 resultOgre =
+		mOgreText->GetCaretPosition
+		(
+			textPosition.get_line_index(),
+			textPosition.get_linechar_index(),
+			lineStart.get_line().to_utf32()
+		) += mInnerSceneNode->getPosition();
+
+	vec<double, 3> result;
+
+	X(result) = resultOgre.x;
+	Y(result) = resultOgre.y;
+	Z(result) = resultOgre.z;
+
+	return result;
+}
+
+double Label::GetFontHeight(const any_text_iterator &textPosition) const
+{
+	return GetCharacterHeight();
 }
 
 ContentAlignment Label::GetAlignment() const

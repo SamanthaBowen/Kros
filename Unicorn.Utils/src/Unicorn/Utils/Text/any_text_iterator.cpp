@@ -1,5 +1,7 @@
-#include <Unicorn/Utils/Text/any_text_iterator.hpp>
-#include <Unicorn/Utils/Text/detail/any_text_iterator_impl.hpp>
+#include "Unicorn/Utils/Text/any_text_iterator.hpp"
+
+#include <iostream>
+#include "Unicorn/Utils/Text/detail/any_text_iterator_impl.hpp"
 
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Utils::Text::detail;
@@ -48,9 +50,20 @@ any_text any_text_iterator::get_character() const
 	return mImpl->get_character();
 }
 
+any_text any_text_iterator::get_line() const
+{
+	return mImpl->get_line();
+}
+
 any_text_iterator &any_text_iterator::offset(segment_type type, ssize_t amount)
 {
 	mImpl->offset(type, amount);
+	return *this;
+}
+
+any_text_iterator &any_text_iterator::align(segment_type type)
+{
+	mImpl->align(type);
 	return *this;
 }
 

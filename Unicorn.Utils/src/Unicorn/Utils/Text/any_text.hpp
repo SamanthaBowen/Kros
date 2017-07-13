@@ -61,9 +61,13 @@ namespace Text
 			operator utf8() const;
 			operator utf32() const;
 
+			utf8 to_utf8() const;
+			utf32 to_utf32() const;
+
 			size_t length(segment_type segmentType) const;
 			any_text_iterator begin() const;
 			any_text_iterator end() const;
+			any_text substr(const text_iterator &first, const text_iterator &last) const;
 			any_text_iterator insert(const any_text_iterator &itr, const any_text &text);
 			any_text_iterator erase(const any_text_iterator &first, const any_text_iterator &last);
 	};
@@ -91,9 +95,13 @@ namespace Text
 			operator utf8() const;
 			operator utf32() const;
 
+			utf8 to_utf8() const;
+			utf32 to_utf32() const;
+
 			size_t length(segment_type segmentType) const;
 			any_text_iterator begin() const;
 			any_text_iterator end() const;
+			any_text substr(const text_iterator &first, const text_iterator &last) const;
 			any_text_iterator insert(const any_text_iterator &itr, const any_text &text) const;
 			any_text_iterator erase(const any_text_iterator &first, const any_text_iterator &last) const;
 	};
@@ -113,9 +121,12 @@ namespace Text
 
 			operator utf8() const;
 			operator utf32() const;
+			utf8 to_utf8() const;
+			utf32 to_utf32() const;
 			size_t length(segment_type segmentType) const;
 			any_text_iterator begin() const;
 			any_text_iterator end() const;
+			any_text substr(const text_iterator &first, const text_iterator &last) const;
 	};
 }
 }
@@ -132,10 +143,20 @@ inline std::unique_ptr<Unicorn::Utils::Text::detail::te_any_text_impl<Text>> Uni
 
 inline Unicorn::Utils::Text::any_text::operator utf8() const
 {
-	return mImpl->to_utf8();
+	return to_utf8();
 }
 
 inline Unicorn::Utils::Text::any_text::operator utf32() const
+{
+	return to_utf32();
+}
+
+inline Unicorn::Utils::Text::utf8 Unicorn::Utils::Text::any_text::to_utf8() const
+{
+	return mImpl->to_utf8();
+}
+
+inline Unicorn::Utils::Text::utf32 Unicorn::Utils::Text::any_text::to_utf32() const
 {
 	return mImpl->to_utf32();
 }
@@ -165,12 +186,27 @@ inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::any_text::e
 	return mImpl->erase(first, last);
 }
 
+inline Unicorn::Utils::Text::any_text Unicorn::Utils::Text::any_text::substr(const any_text_iterator &first, const any_text_iterator &last) const
+{
+	return mImpl->substr(first, last);
+}
+
 inline Unicorn::Utils::Text::any_text_reference::operator utf8() const
+{
+	return to_utf8();
+}
+
+inline Unicorn::Utils::Text::any_text_reference::operator utf32() const
+{
+	return to_utf32();
+}
+
+inline Unicorn::Utils::Text::utf8 Unicorn::Utils::Text::any_text_reference::to_utf8() const
 {
 	return mImpl->to_utf8();
 }
 
-inline Unicorn::Utils::Text::any_text_reference::operator utf32() const
+inline Unicorn::Utils::Text::utf32 Unicorn::Utils::Text::any_text_reference::to_utf32() const
 {
 	return mImpl->to_utf32();
 }
@@ -190,6 +226,11 @@ inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::any_text_re
 	return mImpl->end();
 }
 
+inline Unicorn::Utils::Text::any_text Unicorn::Utils::Text::any_text_reference::substr(const any_text_iterator &first, const any_text_iterator &last) const
+{
+	return mImpl->substr(first, last);
+}
+
 inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::any_text_reference::insert(const any_text_iterator &itr, const any_text &text) const
 {
 	return mImpl->insert(itr, text);
@@ -202,10 +243,20 @@ inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::any_text_re
 
 inline Unicorn::Utils::Text::const_any_text_reference::operator utf8() const
 {
-	return mImpl->to_utf8();
+	return to_utf8();
 }
 
 inline Unicorn::Utils::Text::const_any_text_reference::operator utf32() const
+{
+	return to_utf32();
+}
+
+inline Unicorn::Utils::Text::utf8 Unicorn::Utils::Text::const_any_text_reference::to_utf8() const
+{
+	return mImpl->to_utf8();
+}
+
+inline Unicorn::Utils::Text::utf32 Unicorn::Utils::Text::const_any_text_reference::to_utf32() const
 {
 	return mImpl->to_utf32();
 }
@@ -223,6 +274,11 @@ inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::const_any_t
 inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::const_any_text_reference::end() const
 {
 	return mImpl->end();
+}
+
+inline Unicorn::Utils::Text::any_text Unicorn::Utils::Text::const_any_text_reference::substr(const any_text_iterator &first, const any_text_iterator &last) const
+{
+	return mImpl->substr(first, last);
 }
 
 #endif

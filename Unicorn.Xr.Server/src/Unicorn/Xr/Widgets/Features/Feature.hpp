@@ -65,7 +65,7 @@ namespace Features
 			template <typename Func>
 			void RemoveSourceChangedHandler(Func &&func) { mWrapperSource.RemoveInnerSourceChangedHandler(func); }
 
-			T GetValue() const
+			const T GetValue() const
 			{
 				return mWrapperSource.GetValue();
 			}
@@ -79,6 +79,16 @@ namespace Features
 			boost::signals2::connection AddValueChangedHandler(Func &&func) { return mWrapperSource.AddValueChangedHandler(func); }
 			template <typename Func>
 			void RemoveValueChangedHandler(Func &&func) { mWrapperSource.RemoveValueChangedHandler(func); }
+		protected:
+			Sources::WrapperSource<T> *GetWrapperSource()
+			{
+				return &mWrapperSource;
+			}
+
+			const Sources::WrapperSource<T> *GetWrapperSource() const
+			{
+				return &mWrapperSource;
+			}
 	};
 }
 }

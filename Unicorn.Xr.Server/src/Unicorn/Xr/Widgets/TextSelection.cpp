@@ -15,6 +15,8 @@ TextSelection::TextSelection(const std::shared_ptr<TextCaret> &caret0, const std
 	if (mCaret0->mText != mCaret1->mText)
 		throw invalid_argument("Carets must be associated with the same TextFeature.");
 
+	SetPosition((mCaret0->GetPosition() + mCaret1->GetPosition()) / 2);
+
 	mCaret0Moved =
 		mCaret0->AddPoseChangedHandler
 		(
@@ -36,7 +38,10 @@ TextSelection::TextSelection(const std::shared_ptr<TextCaret> &caret0, const std
 
 any_text TextSelection::GetSelected() const
 {
-	// TODO: substring
+	const auto &minPos = min(mCaret0->mTextPosition, mCaret1->mTextPosition);
+	const auto &maxPos = max(mCaret0->mTextPosition, mCaret1->mTextPosition);
+
+	return mCaret0->mText->Substring(minPos, maxPos);
 }
 
 void TextSelection::DeleteSelected()

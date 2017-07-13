@@ -19,6 +19,7 @@ MovableText::MovableText() :
 	mLineHeightRatio(),
 	mColour(),
 	mDoubleSided(true),
+	mLineCount(0),
 	mMaxWidth(0),
 	mMaxHeight(0)
 {
@@ -33,6 +34,83 @@ Ogre::Real MovableText::GetMaxWidth() const
 Ogre::Real MovableText::GetMaxHeight() const
 {
 	return mMaxHeight;
+}
+
+Ogre::Vector3 MovableText::GetCaretPosition(size_t line, size_t lineChar, const u32string &lineText) const
+{
+	Ogre::Real leftOffset = 0;
+
+	for (size_t i = 0; i < lineChar; ++i)
+		leftOffset += GetCharacterWidth(lineText[i]);
+
+	Ogre::Real lineWidth = leftOffset;
+
+	for (size_t i = lineChar; i < lineText.size(); ++i)
+		lineWidth += GetCharacterWidth(lineText[i]);
+
+	Ogre::Real top = (0.5 - mAlignment.y/2) * mMaxHeight;
+	Ogre::Real left = (-0.5 - mAlignment.x/2) * lineWidth;
+	Ogre::Real lineHeight = mCharacterHeight * mLineHeightRatio;
+
+	return
+		Ogre::Vector3
+		(
+			left + leftOffset,
+			top - line * lineHeight - mCharacterHeight/2,
+			0
+		);
+}
+
+pair<size_t, size_t> MovableText::GetCaretLineAndLineChar(const Ogre::Vector3 &position) const
+{
+	const Ogre::Real top = (0.5 - mAlignment.y/2) * mMaxHeight;
+	const Ogre::Real lineHeight = mCharacterHeight * mLineHeightRatio;
+
+	size_t lineStart = 0;
+	Ogre::Real lineTop = top;
+
+	for (size_t line = 0; line < mLineCount; ++line)
+	{
+		Ogre::Real lineWidth = 0;
+		size_t lineLength = 0;
+
+		for (size_t i = lineStart; i < mTextUtf32.length(); ++i)
+		{
+			const auto ucp = mTextUtf32[i];
+
+			if (ucp == U'\n')
+				break;
+			else
+			{
+				lineWidth += GetCharacterWidth(ucp);
+				++lineLength;
+			}
+		}
+
+		if (lineTop - mCharacterHeight <= position.y && position.y <= lineTop)
+		{
+			Ogre::Vector3 lineLeft = Vector3((-0.5 - mAlignment.x/2) * lineWidth, lineTop, 0);
+			const auto lineText = u32string_view(mTextUtf32.data() + lineStart, lineLength);
+
+			for (size_t lineChar = 0; lineChar < lineText.size(); ++lineChar)
+			{
+				const auto current = lineText[lineChar];
+
+				Ogre::Real charWidth = GetCharacterWidth(current);
+
+				if (lineLeft.x <= position.x && position.x <= lineLeft.x + charWidth)
+					return make_pair(line, lineChar);
+
+				lineLeft.x += charWidth;
+			}
+		}
+
+		// Add length and length of '\n'.
+		lineStart += lineLength + 1;
+		lineTop -= lineHeight;
+	}
+
+	return make_pair(u32string::npos, u32string::npos);
 }
 
 void MovableText::SetFont(const FontPtr &font)
@@ -140,7 +218,7 @@ Ogre::Real MovableText::getBoundingRadius() const
 	return Ogre::Vector3(x, y, z).length();
 }
 
-Ogre::Real MovableText::GetCharacterWidth(char32_t ucp)
+Ogre::Real MovableText::GetCharacterWidth(char32_t ucp) const
 {
 	switch (ucp)
 	{
@@ -240,6 +318,7 @@ void MovableText::WriteLtrVisual(const u32string &text)
 
 	setBoundingBox(AxisAlignedBox(Vector3(left, top - maxHeight, 0), Vector3(left + maxWidth, top, 0)));
 
+	mLineCount = lineCount;
 	mMaxWidth = maxWidth;
 	mMaxHeight = maxHeight;
 

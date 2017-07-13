@@ -21,6 +21,8 @@
 #include "Unicorn/Xr/Reference/HumanScale.hpp"
 #include "Unicorn/Xr/Reference/HumanDummy.hpp"
 
+#include "Unicorn/Xr/Widgets/TextCaret.hpp"
+
 using namespace std;
 
 using namespace boost::algorithm;
@@ -29,10 +31,12 @@ using namespace boost::qvm;
 using namespace OIS;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Viewers;
+using namespace Unicorn::Xr::Widgets;
 
 constexpr double cTouchRadius = 0.0;
 
@@ -132,13 +136,13 @@ bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
 
 	vec<double, 3> positionDelta = {{0, 0, 0}};
 
-	if (mKeyboard->isKeyDown(KC_S) || mKeyboard->isKeyDown(KC_LEFT))
+	if (mKeyboard->isKeyDown(KC_S))
 		X(positionDelta) -= 1;
-	if (mKeyboard->isKeyDown(KC_F) || mKeyboard->isKeyDown(KC_RIGHT))
+	if (mKeyboard->isKeyDown(KC_F))
 		X(positionDelta) += 1;
-	if (mKeyboard->isKeyDown(KC_E) || mKeyboard->isKeyDown(KC_UP))
+	if (mKeyboard->isKeyDown(KC_E))
 		Z(positionDelta) -= 1;
-	if (mKeyboard->isKeyDown(KC_D) || mKeyboard->isKeyDown(KC_DOWN))
+	if (mKeyboard->isKeyDown(KC_D))
 		Z(positionDelta) += 1;
 	if (mKeyboard->isKeyDown(KC_X))
 		Y(positionDelta) -= 1;
@@ -273,6 +277,30 @@ bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 			break;
 		case KeyCode::KC_LSHIFT:
 			SetMouseMode(MouseMode::Freelook);
+			break;
+		case KeyCode::KC_LEFT:
+			if (mXrCaret)
+				mXrCaret->Move(ContentDirection::Previous);
+			break;
+		case KeyCode::KC_RIGHT:
+			if (mXrCaret)
+				mXrCaret->Move(ContentDirection::Next);
+			break;
+		case KeyCode::KC_UP:
+			if (mXrCaret)
+				mXrCaret->Move(ContentDirection::PreviousLine);
+			break;
+		case KeyCode::KC_DOWN:
+			if (mXrCaret)
+				mXrCaret->Move(ContentDirection::NextLine);
+			break;
+		case KeyCode::KC_HOME:
+			if (mXrCaret)
+				mXrCaret->Move(ContentDirection::Previous, TextCaret::Unit::Document);
+			break;
+		case KeyCode::KC_END:
+			if (mXrCaret)
+				mXrCaret->Move(ContentDirection::Next, TextCaret::Unit::Document);
 			break;
 		case KeyCode::KC_P:
 			if (mXrDummy->GetParent())

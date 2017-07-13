@@ -12,6 +12,7 @@ namespace Text
 		CodeUnit = 0,
 		CodePoint = 1,
 		Character = 2,
+		Line = 4,
 	};
 }
 }

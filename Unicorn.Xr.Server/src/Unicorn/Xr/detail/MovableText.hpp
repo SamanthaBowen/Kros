@@ -25,6 +25,9 @@ namespace detail
 			Ogre::Real GetMaxWidth() const;
 			Ogre::Real GetMaxHeight() const;
 
+			Ogre::Vector3 GetCaretPosition(size_t line, size_t lineChar, const std::u32string &lineText) const;
+			std::pair<size_t, size_t> GetCaretLineAndLineChar(const Ogre::Vector3 &position) const;
+
 			void SetFont(const Ogre::FontPtr &font);
 			void SetFont(const Ogre::String &fontName);
 			void SetCharacterHeight(Ogre::Real characterHeight);
@@ -49,10 +52,11 @@ namespace detail
 			bool mDoubleSided;
 			std::u32string mTextUtf32;
 
+			size_t mLineCount;
 			Ogre::Real mMaxWidth;
 			Ogre::Real mMaxHeight;
 
-			Ogre::Real GetCharacterWidth(char32_t ucp);
+			Ogre::Real GetCharacterWidth(char32_t ucp) const;
 			void WriteLogicial(const std::u32string &text);
 			void WriteLtrVisual(const std::u32string &text);
 			void WriteLtrVisualLine(const boost::u32string_view &text, void *&buf, Ogre::Vector3 left);

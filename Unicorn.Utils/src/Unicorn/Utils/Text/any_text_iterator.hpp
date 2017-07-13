@@ -34,7 +34,7 @@ namespace Text
 			any_text_iterator(const any_text_iterator &other);
 			any_text_iterator(any_text_iterator &&other);
 
-			template <typename TextIter, typename Enable = std::enable_if<!std::is_same<typename std::decay<TextIter>::type, any_text_iterator>::value>>
+			template <typename TextIter, typename Enable = std::enable_if_t<!std::is_same<typename std::decay<TextIter>::type, any_text_iterator>::value>>
 			any_text_iterator(TextIter &&iter) :
 				mImpl(MakeImplementation<TextIter>(std::forward<TextIter>(iter)))
 			{

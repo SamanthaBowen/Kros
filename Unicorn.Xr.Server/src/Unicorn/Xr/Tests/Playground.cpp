@@ -101,7 +101,7 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 		)
 	);
 
-	viewer->mXrCaret = yield_shared(new TextCaret(viewer, label));
+	viewer->mXrCaret = yield_shared(new TextCaret(viewer, label, {0.0, 0.0, 0.0}));
 
 	shared_ptr<Label> poseLabel = yield_shared(new Label("Test Pose Label"));
 	poseLabel->SetSource
@@ -152,14 +152,12 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 			{
 				//return "FPS: " + std::to_string(viewer->GetAverageFps());
 
-				const auto &textPos = viewer->mXrCaret->GetTextPosition();
+				const auto &selection = viewer->mXrCaret->GetAttachedSelection();
 
-				return "Caret: "s +
-					"\'"s + string(textPos.get_character().to_utf8()) + "\' "s
-					+ "["s + std::to_string(textPos.get_codeunit_index()) + "] "s
-					+ "("s + std::to_string(textPos.get_character_index()) + ") "s
-					+ std::to_string(textPos.get_line_index()) + ", "
-					+ std::to_string(textPos.get_linechar_index());
+				if (selection)
+					return selection->GetSelected();
+				else
+					return "<nothing selected>";
 			},
 			nullptr
 		)

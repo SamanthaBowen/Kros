@@ -56,3 +56,11 @@ array<shared_ptr<TextCaret>, 2> TextSelection::GetAttachedCarets()
 {
 	return { mCaret0, mCaret1 };
 }
+
+shared_ptr<TextCaret> TextSelection::GetOppositeCaret(const shared_ptr<TextCaret> &other)
+{
+	if (mCaret0 == other)
+		return mCaret1;
+	else
+		return mCaret0;
+}

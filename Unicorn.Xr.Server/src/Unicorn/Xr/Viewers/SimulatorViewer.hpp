@@ -108,6 +108,8 @@ namespace Xr
 				virtual bool keyPressed(const OIS::KeyEvent &arg) override;
 				virtual bool keyReleased(const OIS::KeyEvent &arg) override;
 				virtual bool keyRepeated(const OIS::KeyEvent &arg) override;
+				void HandleCaretMoveKey(const OIS::KeyEvent &arg);
+				void HandleCaretSelectKey();
 
 				virtual bool mouseMoved(const OIS::MouseEvent &arg) override;
 				virtual bool mousePressed(const OIS::MouseEvent &arg, OIS::MouseButtonID id) override;

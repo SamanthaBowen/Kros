@@ -1,31 +1,58 @@
 #include "TextCaret.hpp"
 
 #include "Unicorn/Xr/detail/Theme.hpp"
+#include "Unicorn/Xr/Gestures/RelativeGrab.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextFeature.hpp"
 
 using namespace std;
+using namespace boost::qvm;
 
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Viewers;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
-TextCaret::TextCaret(const shared_ptr<Viewer> &viewer, const shared_ptr<TextFeatureBase> &textFeature) :
+TextCaret::TextCaret
+(
+	const shared_ptr<Viewer> &viewer,
+	const shared_ptr<TextFeatureBase> &textFeature,
+	const vec<double, 3> &spacePosition
+) :
 	Widget("Text Caret"),
 	mViewer(viewer),
 	mText(textFeature),
-	mTextPosition(mText->GetCaretTextPosition({{0, 0, 0}})),
+	mTextPosition(mText->GetCaretTextPosition(spacePosition)),
 	mCube(AddChild(yield_shared(new Cube())))
 {
 	mText->AddCaret(static_pointer_cast<TextCaret>(shared_from_this()));
+	OnTextPositionChanged();
+	UpdateSize();
 }
 
-void TextCaret::HandleThemeChanged()
+TextCaret::TextCaret
+(
+	const shared_ptr<Viewer> &viewer,
+	const shared_ptr<TextFeatureBase> &textFeature,
+	any_text_iterator textPosition
+) :
+	Widget("Text Caret"),
+	mViewer(viewer),
+	mText(textFeature),
+	mTextPosition(textPosition),
+	mCube(AddChild(yield_shared(new Cube())))
 {
-	UpdateCube();
+	mText->AddCaret(static_pointer_cast<TextCaret>(shared_from_this()));
+	OnTextPositionChanged();
+	UpdateSize();
+}
+
+bool TextCaret::GetGrabTargetable() const
+{
+	return true;
 }
 
 shared_ptr<Viewer> TextCaret::GetViewer() const
@@ -203,9 +230,7 @@ void TextCaret::StartAttachedSelection()
 {
 	if (!mSelection)
 	{
-		const auto otherCaret = yield_shared(new TextCaret(mViewer, mText));
-
-		otherCaret->MoveTo(mTextPosition);
+		const auto otherCaret = yield_shared(new TextCaret(mViewer, mText, mTextPosition));
 
 		mSelection = yield_shared(new TextSelection(static_pointer_cast<TextCaret>(shared_from_this()), otherCaret));
 		mText->AddSelection(mSelection);
@@ -229,15 +254,76 @@ void TextCaret::StopAttachedSelection()
 	}
 }
 
+void TextCaret::HandleThemeChanged()
+{
+	UpdateSize();
+}
+
+void TextCaret::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+{
+	mCube->SetSize(newSize);
+}
+
+void TextCaret::HandleGrabStarted(shared_ptr<Grab> grab)
+{
+	// TODO: Check if Gesture is owned by Viewer.
+
+	if (mGrab)
+	{
+		if (!mSelection)
+			StartAttachedSelection();
+		else
+			mSelection->GetOppositeCaret(static_pointer_cast<TextCaret>(shared_from_this()))->MoveTo(mTextPosition);
+
+		mSelection->GetOppositeCaret(static_pointer_cast<TextCaret>(shared_from_this()))->AttachGrab(grab);
+	}
+	else
+		AttachGrab(grab);
+}
+
+void TextCaret::AttachGrab(const std::shared_ptr<Gestures::Grab> &grab)
+{
+	mTargetPosition = GetPosition();
+	mGrab = make_shared<RelativeGrab>(grab, GetParent());
+
+	mGrabUnmadeConnection =
+		mGrab->GetAbsolute()->AddUnmadeHandler
+		(
+			[this]()
+			{
+				mGrabUnmadeConnection.disconnect();
+				mGrabMoveConnection.disconnect();
+				mGrab = nullptr;
+			}
+		);
+
+	mGrabMoveConnection =
+		mGrab->AddPoseChangedHandler
+		(
+			[this](auto &&o, auto &&n)
+			{
+				OnGrabMoved(o, n);
+			}
+		);
+}
+
 void TextCaret::OnTextPositionChanged()
 {
 	SetPosition(mText->GetCaretSpacePosition(mTextPosition));
-	UpdateCube();
+	UpdateSize();
 }
 
-void TextCaret::UpdateCube()
+void TextCaret::OnGrabMoved(const Pose &oldPose, const Pose &newPose)
+{
+	mTargetPosition += (newPose.Position - oldPose.Position);
+
+	mTextPosition = mText->GetCaretTextPosition(mTargetPosition);
+	OnTextPositionChanged();
+}
+
+void TextCaret::UpdateSize()
 {
 	const auto theme = GetTheme();
 
-	mCube->SetSize({theme->GetCaretWidth(), mText->GetFontHeight(mTextPosition), theme->GetCaretDepth()});
+	SetSize({theme->GetCaretWidth(), mText->GetFontHeight(mTextPosition), theme->GetCaretDepth()});
 }

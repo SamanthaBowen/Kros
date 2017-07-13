@@ -4,6 +4,7 @@
 #include <memory>
 
 #include <boost/qvm/vec.hpp>
+#include <boost/signals2/connection.hpp>
 
 #include <Unicorn/Utils/Text/any_text.hpp>
 #include <Unicorn/Utils/Text/any_text_iterator.hpp>
@@ -17,57 +18,86 @@ namespace Unicorn
 {
 namespace Xr
 {
-namespace Widgets
-{
-	class TextSelection;
-
-	namespace Features
+	namespace Gestures
 	{
-		class TextFeatureBase;
+		class RelativeGrab;
 	}
 
-	class TextCaret :
-		public Widget
+	namespace Widgets
 	{
-		friend class TextSelection;
+		class TextSelection;
 
-		public:
-			enum class Unit
-			{
-				Character = 1,	// Left/Right,   Up/Down
-				Page = 2,		//    ?/?    , PgUp/PgDown
-				Document = 3,   // Home/End  ,    ?/?
-			};
+		namespace Features
+		{
+			class TextFeatureBase;
+		}
 
-			TextCaret(const std::shared_ptr<Viewers::Viewer> &viewer, const std::shared_ptr<Features::TextFeatureBase> &textFeature);
+		class TextCaret :
+			public Widget
+		{
+			friend class TextSelection;
 
-			std::shared_ptr<Viewers::Viewer> GetViewer() const;
-			Utils::Text::any_text_iterator GetTextPosition() const;
+			public:
+				enum class Unit
+				{
+					Character = 1,	// Left/Right,   Up/Down
+					Page = 2,		//    ?/?    , PgUp/PgDown
+					Document = 3,   // Home/End  ,    ?/?
+				};
 
-			void MoveTo(const boost::qvm::vec<double, 3> &spacePosition);
-			void MoveTo(const Utils::Text::any_text_iterator &textPosition);
-			void Move(Flow::ContentDirection direction, Unit unit = Unit::Character);
-			void Offset(Utils::Text::segment_type segmentType, ssize_t amount);
-			void Align(Utils::Text::segment_type segmentType);
-			void Delete(Flow::ContentDirection direction, Unit unit);
-			void Insert(const Utils::Text::any_text &text);
+				TextCaret
+				(
+					const std::shared_ptr<Viewers::Viewer> &viewer,
+					const std::shared_ptr<Features::TextFeatureBase> &textFeature,
+					const boost::qvm::vec<double, 3> &spacePosition
+				);
 
-			std::shared_ptr<TextSelection> GetAttachedSelection() const;
-			void StartAttachedSelection();
-			void StopAttachedSelection();
-		protected:
-			virtual void HandleThemeChanged() override;
-		private:
-			std::shared_ptr<Viewers::Viewer> mViewer;
-			std::shared_ptr<Features::TextFeatureBase> mText;
-			Utils::Text::any_text_iterator mTextPosition;
-			std::shared_ptr<Parts::Cube> mCube;
-			std::shared_ptr<TextSelection> mSelection;
+				TextCaret
+				(
+					const std::shared_ptr<Viewers::Viewer> &viewer,
+					const std::shared_ptr<Features::TextFeatureBase> &textFeature,
+					Utils::Text::any_text_iterator textPosition
+				);
 
-			void OnTextPositionChanged();
-			void UpdateCube();
-	};
-}
+				virtual bool GetGrabTargetable() const override;
+
+				std::shared_ptr<Viewers::Viewer> GetViewer() const;
+				Utils::Text::any_text_iterator GetTextPosition() const;
+
+				void MoveTo(const boost::qvm::vec<double, 3> &spacePosition);
+				void MoveTo(const Utils::Text::any_text_iterator &textPosition);
+				void Move(Flow::ContentDirection direction, Unit unit = Unit::Character);
+				void Offset(Utils::Text::segment_type segmentType, ssize_t amount);
+				void Align(Utils::Text::segment_type segmentType);
+				void Delete(Flow::ContentDirection direction, Unit unit);
+				void Insert(const Utils::Text::any_text &text);
+
+				std::shared_ptr<TextSelection> GetAttachedSelection() const;
+				void StartAttachedSelection();
+				void StopAttachedSelection();
+			protected:
+				virtual void HandleThemeChanged() override;
+			private:
+				std::shared_ptr<Viewers::Viewer> mViewer;
+				std::shared_ptr<Features::TextFeatureBase> mText;
+				Utils::Text::any_text_iterator mTextPosition;
+				std::shared_ptr<Parts::Cube> mCube;
+				std::shared_ptr<TextSelection> mSelection;
+
+				std::shared_ptr<Gestures::RelativeGrab> mGrab;
+				boost::signals2::connection mGrabUnmadeConnection;
+				boost::signals2::connection mGrabMoveConnection;
+				boost::qvm::vec<double, 3> mTargetPosition;
+
+				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+				virtual void HandleGrabStarted(std::shared_ptr<Gestures::Grab> grab) override;
+
+				void AttachGrab(const std::shared_ptr<Gestures::Grab> &grab);
+				void OnTextPositionChanged();
+				void OnGrabMoved(const Pose &oldPose, const Pose &newPose);
+				void UpdateSize();
+		};
+	}
 }
 }
 

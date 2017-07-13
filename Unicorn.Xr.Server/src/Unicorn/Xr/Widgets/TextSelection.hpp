@@ -25,6 +25,7 @@ namespace Widgets
 			Utils::Text::any_text GetSelected() const;
 			void DeleteSelected();
 			std::array<std::shared_ptr<TextCaret>, 2> GetAttachedCarets();
+			std::shared_ptr<TextCaret> GetOppositeCaret(const std::shared_ptr<TextCaret> &other);
 		private:
 			boost::signals2::scoped_connection mCaret0Moved;
 			boost::signals2::scoped_connection mCaret1Moved;

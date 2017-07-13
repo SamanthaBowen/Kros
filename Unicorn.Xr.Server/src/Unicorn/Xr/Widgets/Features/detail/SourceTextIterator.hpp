@@ -20,10 +20,58 @@ namespace detail
 	class SourceTextIterator
 	{
 		private:
-			Source<Text> *mSource;
-			Text mCache;
-			TextIter mIterator;
+			class CachedSource
+			{
+				public:
+					Source<Text> *Source;
+					Text Cache;
+				private:
+					boost::signals2::scoped_connection mSourceValueChanged;
+				public:
+					CachedSource(Features::Source<Text> *source) :
+						Source(source),
+						Cache(Source->GetValue())
+					{
+						mSourceValueChanged =
+							Source->AddValueChangedHandler
+							(
+								[this](auto &&o, auto &&n)
+								{
+									Cache = *n;
+								}
+							);
+					}
+			};
+
+			mutable std::shared_ptr<CachedSource> mCachedSource;
+			mutable TextIter mIterator;
 			boost::signals2::scoped_connection mSourceValueChanged;
+
+			bool SameSource(const SourceTextIterator &rhs) const
+			{
+				if (mCachedSource->Source == rhs.mCachedSource->Source)
+				{
+					if (mCachedSource != rhs.mCachedSource)
+					{
+						mCachedSource = rhs.mCachedSource;
+						ResetIterator();
+					}
+
+					return true;
+				}
+				else
+					return false;
+			}
+
+			void ResetIterator() const
+			{
+				mIterator =
+					mCachedSource->Cache.begin().offset
+					(
+						Utils::Text::segment_type::CodeUnit,
+						mIterator.get_codeunit_index()
+					);
+			}
 		public:
 			static SourceTextIterator begin(Source<Text> *source)
 			{
@@ -35,55 +83,47 @@ namespace detail
 				return SourceTextIterator(source, true);
 			}
 
-			SourceTextIterator(Source<Text> *source, bool end = false) :
-				mSource(source),
-				mCache(mSource->GetValue()),
-				mIterator(end ? mCache.end() : mCache.begin())
+			explicit SourceTextIterator(Source<Text> *source, bool end = false) :
+				mCachedSource(std::make_shared<CachedSource>(source)),
+				mIterator(end ? mCachedSource->Cache.end() : mCachedSource->Cache.begin())
 			{
 				mSourceValueChanged =
-					source->AddValueChangedHandler
+					mCachedSource->Source->AddValueChangedHandler
 					(
 						[this](auto &&o, auto &&n)
 						{
-							mCache = mSource->GetValue();
-
-							mIterator =
-								mCache.begin().offset
-								(
-									Utils::Text::segment_type::CodeUnit,
-									mIterator.get_codeunit_index()
-								);
+							// Cache reset, so must the iterator.
+							ResetIterator();
 						}
 					);
 			}
 
 			SourceTextIterator(const SourceTextIterator &other) :
-				mSource(other.mSource),
-				mCache(other.mCache),
-				mIterator(mCache.begin().offset(Utils::Text::segment_type::CodeUnit, other.mIterator.get_codeunit_index()))
+				mCachedSource(other.mCachedSource),
+				mIterator(other.mIterator)
 			{
 				mSourceValueChanged =
-					mSource->AddValueChangedHandler
+					mCachedSource->Source->AddValueChangedHandler
 					(
 						[this](auto &&o, auto &&n)
 						{
-							mCache = mSource->GetValue();
-
-							mIterator =
-								mCache.begin().offset
-								(
-									Utils::Text::segment_type::CodeUnit,
-									mIterator.get_codeunit_index()
-								);
+							// Cache reset, so must the iterator.
+							ResetIterator();
 						}
 					);
 			}
 
+			explicit operator TextIter() const
+			{
+				return mIterator;
+			}
+
 			bool operator ==(const SourceTextIterator &rhs) const
 			{
-				return
-					(mSource == rhs.mSource) &&
-					(mIterator == rhs.mIterator);
+				if (SameSource(rhs))
+					return mIterator == rhs.mIterator;
+				else
+					return false;
 			}
 
 			bool operator !=(const SourceTextIterator &rhs) const
@@ -93,16 +133,18 @@ namespace detail
 
 			bool operator <(const SourceTextIterator &rhs) const
 			{
-				return
-					(mSource == rhs.mSource) &&
-					(mIterator < rhs.mIterator);
+				if (SameSource(rhs))
+					return mIterator < rhs.mIterator;
+				else
+					return false;
 			}
 
 			bool operator <=(const SourceTextIterator &rhs) const
 			{
-				return
-					(mSource == rhs.mSource) &&
-					(mIterator <= rhs.mIterator);
+				if (SameSource(rhs))
+					return mIterator <= rhs.mIterator;
+				else
+					return false;
 			}
 
 			char32_t get_codepoint() const

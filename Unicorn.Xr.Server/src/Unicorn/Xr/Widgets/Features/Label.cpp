@@ -119,6 +119,7 @@ any_text_iterator Label::GetCaretTextPosition(const vec<double, 3> &spacePositio
 	{
 		Ogre::Vector3 spacePositionOgre(X(spacePosition), Y(spacePosition), Z(spacePosition));
 		spacePositionOgre -= mInnerSceneNode->getPosition();
+		spacePositionOgre /= mInnerSceneNode->getScale();
 
 		pair<size_t, size_t> lineAndLineChar = mOgreText->GetCaretLineAndLineChar(spacePositionOgre);
 
@@ -133,6 +134,9 @@ any_text_iterator Label::GetCaretTextPosition(const vec<double, 3> &spacePositio
 
 vec<double, 3> Label::GetCaretSpacePosition(const any_text_iterator &textPosition) const
 {
+	if (!mInnerSceneNode)
+		return {0.0, 0.0, 0.0};
+
 	auto lineStart = textPosition;
 	lineStart.align(segment_type::Line);
 
@@ -142,7 +146,10 @@ vec<double, 3> Label::GetCaretSpacePosition(const any_text_iterator &textPositio
 			textPosition.get_line_index(),
 			textPosition.get_linechar_index(),
 			lineStart.get_line().to_utf32()
-		) += mInnerSceneNode->getPosition();
+		);
+
+	resultOgre *= mInnerSceneNode->getScale();
+	resultOgre += mInnerSceneNode->getPosition();
 
 	vec<double, 3> result;
 
@@ -155,7 +162,7 @@ vec<double, 3> Label::GetCaretSpacePosition(const any_text_iterator &textPositio
 
 double Label::GetFontHeight(const any_text_iterator &textPosition) const
 {
-	return GetCharacterHeight();
+	return GetCharacterHeight() * (mInnerSceneNode ? mInnerSceneNode->getScale().y : 1.0);
 }
 
 ContentAlignment Label::GetAlignment() const

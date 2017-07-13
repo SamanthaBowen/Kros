@@ -75,7 +75,15 @@ namespace Widgets
 
 				virtual Utils::Text::any_text Substring(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) const override
 				{
-					return Feature<Text>::GetValue().substr(begin.any_cast<typename Text::text_iterator>(), end.any_cast<typename Text::text_iterator>());
+					// HACK: If this works, it's only because substr isn't picky about which string the iterator points to.
+					//       As long as the strings are the same value.
+
+					return
+						Feature<Text>::GetValue().substr
+						(
+							typename Text::text_iterator(begin.any_cast<detail::SourceTextIterator<Text>>()),
+							typename Text::text_iterator(end.any_cast<detail::SourceTextIterator<Text>>())
+						);
 				}
 
 				virtual void Insert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) override final

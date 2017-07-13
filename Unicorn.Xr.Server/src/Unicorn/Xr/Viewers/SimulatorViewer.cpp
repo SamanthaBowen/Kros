@@ -138,17 +138,17 @@ bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
 
 	vec<double, 3> positionDelta = {{0, 0, 0}};
 
-	if (mKeyboard->isKeyDown(KC_S))
+	if (mKeyboard->isKeyDown(KC_NUMPAD4))
 		X(positionDelta) -= 1;
-	if (mKeyboard->isKeyDown(KC_F))
+	if (mKeyboard->isKeyDown(KC_NUMPAD6))
 		X(positionDelta) += 1;
-	if (mKeyboard->isKeyDown(KC_E))
+	if (mKeyboard->isKeyDown(KC_NUMPAD8))
 		Z(positionDelta) -= 1;
-	if (mKeyboard->isKeyDown(KC_D))
+	if (mKeyboard->isKeyDown(KC_NUMPAD5) || mKeyboard->isKeyDown(KC_NUMPAD2))
 		Z(positionDelta) += 1;
-	if (mKeyboard->isKeyDown(KC_X))
+	if (mKeyboard->isKeyDown(KC_NUMPAD1))
 		Y(positionDelta) -= 1;
-	if (mKeyboard->isKeyDown(KC_R))
+	if (mKeyboard->isKeyDown(KC_NUMPAD9))
 		Y(positionDelta) += 1;
 
 	if (mag_sqr(positionDelta) != 0)
@@ -277,42 +277,9 @@ bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 			if (auto session = GetSession())
 				session->Stop();
 			break;
-		case KeyCode::KC_LSHIFT:
+		case KeyCode::KC_RSHIFT:
 			SetMouseMode(MouseMode::Freelook);
 			break;
-		case KeyCode::KC_LEFT:
-			if (mXrCaret)
-				mXrCaret->Move(ContentDirection::Previous);
-			break;
-		case KeyCode::KC_RIGHT:
-			if (mXrCaret)
-				mXrCaret->Move(ContentDirection::Next);
-			break;
-		case KeyCode::KC_UP:
-			if (mXrCaret)
-				mXrCaret->Move(ContentDirection::PreviousLine);
-			break;
-		case KeyCode::KC_DOWN:
-			if (mXrCaret)
-				mXrCaret->Move(ContentDirection::NextLine);
-			break;
-		case KeyCode::KC_HOME:
-			if (mXrCaret)
-			{
-				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
-					mXrCaret->Move(ContentDirection::PreviousLine, TextCaret::Unit::Document);
-				else
-					mXrCaret->Move(ContentDirection::Previous, TextCaret::Unit::Document);
-			}
-			break;
-		case KeyCode::KC_END:
-			if (mXrCaret)
-			{
-				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
-					mXrCaret->Move(ContentDirection::NextLine, TextCaret::Unit::Document);
-				else
-					mXrCaret->Move(ContentDirection::Next, TextCaret::Unit::Document);
-			}
 			break;
 		case KeyCode::KC_P:
 			if (mXrDummy->GetParent())
@@ -341,12 +308,13 @@ bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 			break;
 	}
 
+	HandleCaretMoveKey(arg);
 	return true;
 }
 
 bool SimulatorViewer::keyReleased(const KeyEvent &arg)
 {
-	if (arg.key == KeyCode::KC_LSHIFT)
+	if (arg.key == KeyCode::KC_RSHIFT)
 		SetMouseMode(MouseMode::Cursor);
 
 	return true;
@@ -354,47 +322,58 @@ bool SimulatorViewer::keyReleased(const KeyEvent &arg)
 
 bool SimulatorViewer::keyRepeated(const KeyEvent &arg)
 {
-	switch (arg.key)
+	HandleCaretMoveKey(arg);
+	return true;
+}
+
+void SimulatorViewer::HandleCaretMoveKey(const OIS::KeyEvent &arg)
+{
+	if (mXrCaret)
 	{
-		case KeyCode::KC_LEFT:
-			if (mXrCaret)
+		switch (arg.key)
+		{
+			case KeyCode::KC_LEFT:
+				HandleCaretSelectKey();
 				mXrCaret->Move(ContentDirection::Previous);
-			break;
-		case KeyCode::KC_RIGHT:
-			if (mXrCaret)
+				break;
+			case KeyCode::KC_RIGHT:
+				HandleCaretSelectKey();
 				mXrCaret->Move(ContentDirection::Next);
-			break;
-		case KeyCode::KC_UP:
-			if (mXrCaret)
+				break;
+			case KeyCode::KC_UP:
+				HandleCaretSelectKey();
 				mXrCaret->Move(ContentDirection::PreviousLine);
-			break;
-		case KeyCode::KC_DOWN:
-			if (mXrCaret)
+				break;
+			case KeyCode::KC_DOWN:
+				HandleCaretSelectKey();
 				mXrCaret->Move(ContentDirection::NextLine);
-			break;
-		case KeyCode::KC_HOME:
-			if (mXrCaret)
-			{
+				break;
+			case KeyCode::KC_HOME:
+				HandleCaretSelectKey();
 				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
 					mXrCaret->Move(ContentDirection::PreviousLine, TextCaret::Unit::Document);
 				else
 					mXrCaret->Move(ContentDirection::Previous, TextCaret::Unit::Document);
-			}
-			break;
-		case KeyCode::KC_END:
-			if (mXrCaret)
-			{
+				break;
+			case KeyCode::KC_END:
+				HandleCaretSelectKey();
 				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
 					mXrCaret->Move(ContentDirection::NextLine, TextCaret::Unit::Document);
 				else
 					mXrCaret->Move(ContentDirection::Next, TextCaret::Unit::Document);
-			}
-			break;
-		default:
-			break;
+				break;
+			default:
+				break;
+		}
 	}
+}
 
-	return true;
+void SimulatorViewer::HandleCaretSelectKey()
+{
+	if (mKeyboard->isKeyDown(KeyCode::KC_LSHIFT))
+		mXrCaret->StartAttachedSelection();
+	else
+		mXrCaret->StopAttachedSelection();
 }
 
 bool SimulatorViewer::mouseMoved(const MouseEvent &arg)

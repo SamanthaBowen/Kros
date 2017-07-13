@@ -228,6 +228,7 @@ namespace Xr
 			void OnThemeChanged();
 
 			void UpdateSceneNodes();
+			void InvalidateSceneNodes();
 	};
 
 	inline void Entity::SetPose(const boost::qvm::vec<double, 3> position)

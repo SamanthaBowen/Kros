@@ -87,7 +87,7 @@ pair<size_t, size_t> MovableText::GetCaretLineAndLineChar(const Ogre::Vector3 &p
 			}
 		}
 
-		if (lineTop - mCharacterHeight <= position.y && position.y <= lineTop)
+		if (lineTop - mCharacterHeight - (mCharacterHeight * (mLineHeightRatio - 1))/2 < position.y || line == mLineCount - 1)
 		{
 			Ogre::Vector3 lineLeft = Vector3((-0.5 - mAlignment.x/2) * lineWidth, lineTop, 0);
 			const auto lineText = u32string_view(mTextUtf32.data() + lineStart, lineLength);
@@ -98,11 +98,13 @@ pair<size_t, size_t> MovableText::GetCaretLineAndLineChar(const Ogre::Vector3 &p
 
 				Ogre::Real charWidth = GetCharacterWidth(current);
 
-				if (lineLeft.x <= position.x && position.x <= lineLeft.x + charWidth)
+				if (position.x < lineLeft.x + charWidth/2)
 					return make_pair(line, lineChar);
 
 				lineLeft.x += charWidth;
 			}
+
+			return make_pair(line, lineText.size());
 		}
 
 		// Add length and length of '\n'.
@@ -296,19 +298,6 @@ void MovableText::WriteLtrVisual(const u32string &text)
 			currentWidth += GetCharacterWidth(ucp);
 	}
 
-	mRenderOp.vertexData->vertexCount = nonspaces * (mDoubleSided ? 12 : 6);
-
-	HardwareVertexBufferSharedPtr buffer =
-		HardwareBufferManager::getSingleton().createVertexBuffer
-		(
-			decl->getVertexSize(0),
-			mRenderOp.vertexData->vertexCount,
-			HardwareBuffer::HBU_DYNAMIC_WRITE_ONLY
-		);
-	bind->setBinding(0, buffer);
-
-	void *buf = static_cast<void*>(buffer->lock(HardwareBuffer::HBL_DISCARD));
-
 	maxWidth = max(maxWidth, currentWidth);
 	Ogre::Real lineHeight = mCharacterHeight * mLineHeightRatio;
 	Ogre::Real maxHeight = mCharacterHeight + (lineCount - 1)*lineHeight;
@@ -322,37 +311,54 @@ void MovableText::WriteLtrVisual(const u32string &text)
 	mMaxWidth = maxWidth;
 	mMaxHeight = maxHeight;
 
-	size_t lineStart = 0;
-	Ogre::Real lineTop = top;
-
-	for (size_t line = 0; line < lineCount; ++line)
+	if (nonspaces > 0)
 	{
-		Ogre::Real lineWidth = 0;
-		size_t lineLength = 0;
+		mRenderOp.vertexData->vertexCount = nonspaces * (mDoubleSided ? 12 : 6);
 
-		for (size_t i = lineStart; i < text.length(); ++i)
+		HardwareVertexBufferSharedPtr buffer =
+			HardwareBufferManager::getSingleton().createVertexBuffer
+			(
+				decl->getVertexSize(0),
+				mRenderOp.vertexData->vertexCount,
+				HardwareBuffer::HBU_DYNAMIC_WRITE_ONLY
+			);
+		bind->setBinding(0, buffer);
+
+		void *buf = static_cast<void*>(buffer->lock(HardwareBuffer::HBL_DISCARD));
+
+		size_t lineStart = 0;
+		Ogre::Real lineTop = top;
+
+		for (size_t line = 0; line < lineCount; ++line)
 		{
-			auto ucp = text[i];
+			Ogre::Real lineWidth = 0;
+			size_t lineLength = 0;
 
-			if (ucp == U'\n')
-				break;
-			else
+			for (size_t i = lineStart; i < text.length(); ++i)
 			{
-				lineWidth += GetCharacterWidth(ucp);
-				++lineLength;
+				auto ucp = text[i];
+
+				if (ucp == U'\n')
+					break;
+				else
+				{
+					lineWidth += GetCharacterWidth(ucp);
+					++lineLength;
+				}
 			}
+
+			Ogre::Vector3 lineLeft = Vector3((-0.5 - mAlignment.x/2) * lineWidth, lineTop, 0);
+
+			WriteLtrVisualLine(u32string_view(text.data() + lineStart, lineLength), buf, lineLeft);
+
+			// Add length and length of '\n'.
+			lineStart += lineLength + 1;
+			lineTop -= lineHeight;
 		}
 
-		Ogre::Vector3 lineLeft = Vector3((-0.5 - mAlignment.x/2) * lineWidth, lineTop, 0);
-
-		WriteLtrVisualLine(u32string_view(text.data() + lineStart, lineLength), buf, lineLeft);
-
-		// Add length and length of '\n'.
-		lineStart += lineLength + 1;
-		lineTop -= lineHeight;
+		buffer->unlock();
 	}
 
-	buffer->unlock();
 	mNeedsUpdate = false;
 }
 

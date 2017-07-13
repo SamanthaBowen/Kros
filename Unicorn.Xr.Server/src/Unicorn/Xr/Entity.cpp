@@ -466,7 +466,7 @@ void Entity::UpdateSceneNodes()
 				snParent->removeChild(mSceneNode);
 
 			sceneManagerOld->destroySceneNode(mSceneNode);
-			mSceneNode = nullptr;
+			InvalidateSceneNodes();
 		}
 
 		if (sceneManagerNew)
@@ -485,4 +485,12 @@ void Entity::UpdateSceneNodes()
 		for (auto &&child : mChildren)
 			child->UpdateSceneNodes();
 	}
+}
+
+void Entity::InvalidateSceneNodes()
+{
+	mSceneNode = nullptr;
+
+	for (auto &&child : mChildren)
+		child->InvalidateSceneNodes();
 }

@@ -271,8 +271,6 @@ void SimulatorViewer::windowClosed(Ogre::RenderWindow* rw)
 
 bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 {
-	std::cout << arg.text << " '" << utf8(utf32{ arg.text }) << "'" << std::endl;
-
 	switch (arg.key)
 	{
 		case KC_ESCAPE:
@@ -368,6 +366,17 @@ void SimulatorViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
 				else
 					mXrCaret->Move(ContentDirection::Next, TextCaret::Unit::Document);
 				break;
+			case KeyCode::KC_NUMPAD0:
+			case KeyCode::KC_NUMPAD1:
+			case KeyCode::KC_NUMPAD2:
+			case KeyCode::KC_NUMPAD3:
+			case KeyCode::KC_NUMPAD4:
+			case KeyCode::KC_NUMPAD5:
+			case KeyCode::KC_NUMPAD6:
+			case KeyCode::KC_NUMPAD7:
+			case KeyCode::KC_NUMPAD8:
+			case KeyCode::KC_NUMPAD9:
+				return;
 			default:
 				break;
 		}

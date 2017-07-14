@@ -35,6 +35,7 @@ namespace Xr
 		class TextCaret :
 			public Widget
 		{
+			friend class Features::TextFeatureBase;
 			friend class TextSelection;
 
 			public:
@@ -93,7 +94,7 @@ namespace Xr
 				virtual void HandleGrabStarted(std::shared_ptr<Gestures::Grab> grab) override;
 
 				void AttachGrab(const std::shared_ptr<Gestures::Grab> &grab);
-				void OnTextPositionChanged();
+				void UpdatePosition();
 				void OnGrabMoved(const Pose &oldPose, const Pose &newPose);
 				void UpdateSize();
 		};

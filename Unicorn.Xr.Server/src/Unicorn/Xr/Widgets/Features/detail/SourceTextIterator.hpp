@@ -4,6 +4,8 @@
 #include <memory>
 #include <boost/signals2/connection.hpp>
 
+#include <Unicorn/Utils/Text/segment_type.hpp>
+
 #include "Unicorn/Xr/Widgets/Features/Source.hpp"
 
 namespace Unicorn

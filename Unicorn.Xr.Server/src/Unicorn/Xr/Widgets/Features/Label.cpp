@@ -266,6 +266,8 @@ void Label::UpdateOverflow()
 				min(1.0, Y(size)/mOgreText->GetMaxHeight()),
 				1
 			);
+
+			UpdateCarets();
 		}
 	}
 }

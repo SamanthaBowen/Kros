@@ -38,6 +38,9 @@ Ogre::Real MovableText::GetMaxHeight() const
 
 Ogre::Vector3 MovableText::GetCaretPosition(size_t line, size_t lineChar, const u32string &lineText) const
 {
+	if (!mFont)
+		return Ogre::Vector3::ZERO;
+
 	Ogre::Real leftOffset = 0;
 
 	for (size_t i = 0; i < lineChar; ++i)
@@ -137,8 +140,10 @@ void MovableText::SetFont(const FontPtr &font)
 
 	mNeedsUpdate = true;
 
+	UpdateTextInfo();
+
 	if (!mRenderOp.vertexData)
-			WriteLogicial(mTextUtf32);
+		WriteLogicial(mTextUtf32);
 }
 
 void MovableText::SetFont(const Ogre::String &fontName)
@@ -181,8 +186,13 @@ void MovableText::SetText(const std::u32string &textUtf32)
 	mTextUtf32 = textUtf32;
 	mNeedsUpdate = true;
 
-	if (!mRenderOp.vertexData && mFont)
-		WriteLogicial(mTextUtf32);
+	if (mFont)
+	{
+		UpdateTextInfo();
+
+		if (!mRenderOp.vertexData)
+			WriteLogicial(mTextUtf32);
+	}
 }
 
 void MovableText::SetText(std::u32string &&textUtf32)
@@ -190,8 +200,13 @@ void MovableText::SetText(std::u32string &&textUtf32)
 	mTextUtf32 = std::move(textUtf32);
 	mNeedsUpdate = true;
 
-	if (!mRenderOp.vertexData && mFont)
-		WriteLogicial(mTextUtf32);
+	if (mFont)
+	{
+		UpdateTextInfo();
+
+		if (!mRenderOp.vertexData)
+			WriteLogicial(mTextUtf32);
+	}
 }
 
 void MovableText::getRenderOperation(Ogre::RenderOperation& op)
@@ -253,6 +268,38 @@ bool isspace(char32_t ucp)
 	}
 }
 
+void MovableText::UpdateTextInfo()
+{
+	// TODO: Support RTL stuff.
+	const auto &text = mTextUtf32;
+
+	mLineCount = 1;
+	mMaxWidth = 0;
+	mNonspacesCount = 0;
+
+	Ogre::Real currentWidth = 0;
+
+	for (auto ucp : text)
+	{
+		if (!isspace(ucp))
+			++mNonspacesCount;
+
+		if (ucp == U'\n')
+		{
+			mMaxWidth = max(mMaxWidth, currentWidth);
+			currentWidth = 0;
+			++mLineCount;
+		}
+		else
+			currentWidth += GetCharacterWidth(ucp);
+	}
+
+	mMaxWidth = max(mMaxWidth, currentWidth);
+
+	Ogre::Real lineHeight = mCharacterHeight * mLineHeightRatio;
+	mMaxHeight = mCharacterHeight + (mLineCount - 1)*lineHeight;
+}
+
 void MovableText::WriteLtrVisual(const u32string &text)
 {
 	if (mRenderOp.vertexData)
@@ -278,42 +325,14 @@ void MovableText::WriteLtrVisual(const u32string &text)
 	offset += VertexElement::getTypeSize(VET_FLOAT2);
 	decl->addElement(0, offset, Ogre::VET_COLOUR, Ogre::VES_DIFFUSE, 0);
 
-	size_t lineCount = 1;
-	Ogre::Real maxWidth = 0;
-	Ogre::Real currentWidth = 0;
-	size_t nonspaces = 0;
+	Ogre::Real left = (-0.5 - mAlignment.x/2) * mMaxWidth;
+	Ogre::Real top = (0.5 - mAlignment.y/2) * mMaxHeight;
 
-	for (auto ucp : text)
+	setBoundingBox(AxisAlignedBox(Vector3(left, top - mMaxHeight, 0), Vector3(left + mMaxWidth, top, 0)));
+
+	if (mNonspacesCount > 0)
 	{
-		if (!isspace(ucp))
-			++nonspaces;
-
-		if (ucp == U'\n')
-		{
-			maxWidth = max(maxWidth, currentWidth);
-			currentWidth = 0;
-			++lineCount;
-		}
-		else
-			currentWidth += GetCharacterWidth(ucp);
-	}
-
-	maxWidth = max(maxWidth, currentWidth);
-	Ogre::Real lineHeight = mCharacterHeight * mLineHeightRatio;
-	Ogre::Real maxHeight = mCharacterHeight + (lineCount - 1)*lineHeight;
-
-	Ogre::Real left = (-0.5 - mAlignment.x/2) * maxWidth;
-	Ogre::Real top = (0.5 - mAlignment.y/2) * maxHeight;
-
-	setBoundingBox(AxisAlignedBox(Vector3(left, top - maxHeight, 0), Vector3(left + maxWidth, top, 0)));
-
-	mLineCount = lineCount;
-	mMaxWidth = maxWidth;
-	mMaxHeight = maxHeight;
-
-	if (nonspaces > 0)
-	{
-		mRenderOp.vertexData->vertexCount = nonspaces * (mDoubleSided ? 12 : 6);
+		mRenderOp.vertexData->vertexCount = mNonspacesCount * (mDoubleSided ? 12 : 6);
 
 		HardwareVertexBufferSharedPtr buffer =
 			HardwareBufferManager::getSingleton().createVertexBuffer
@@ -326,10 +345,12 @@ void MovableText::WriteLtrVisual(const u32string &text)
 
 		void *buf = static_cast<void*>(buffer->lock(HardwareBuffer::HBL_DISCARD));
 
+		Ogre::Real lineHeight = mCharacterHeight * mLineHeightRatio;
+
 		size_t lineStart = 0;
 		Ogre::Real lineTop = top;
 
-		for (size_t line = 0; line < lineCount; ++line)
+		for (size_t line = 0; line < mLineCount; ++line)
 		{
 			Ogre::Real lineWidth = 0;
 			size_t lineLength = 0;

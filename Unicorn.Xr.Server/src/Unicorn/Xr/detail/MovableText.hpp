@@ -55,8 +55,10 @@ namespace detail
 			size_t mLineCount;
 			Ogre::Real mMaxWidth;
 			Ogre::Real mMaxHeight;
+			size_t mNonspacesCount;
 
 			Ogre::Real GetCharacterWidth(char32_t ucp) const;
+			void UpdateTextInfo();
 			void WriteLogicial(const std::u32string &text);
 			void WriteLtrVisual(const std::u32string &text);
 			void WriteLtrVisualLine(const boost::u32string_view &text, void *&buf, Ogre::Vector3 left);

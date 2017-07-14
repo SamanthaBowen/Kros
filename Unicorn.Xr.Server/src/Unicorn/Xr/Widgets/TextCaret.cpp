@@ -29,7 +29,7 @@ TextCaret::TextCaret
 	mCube(AddChild(yield_shared(new Cube())))
 {
 	mText->AddCaret(static_pointer_cast<TextCaret>(shared_from_this()));
-	OnTextPositionChanged();
+	UpdatePosition();
 	UpdateSize();
 }
 
@@ -46,7 +46,7 @@ TextCaret::TextCaret
 	mCube(AddChild(yield_shared(new Cube())))
 {
 	mText->AddCaret(static_pointer_cast<TextCaret>(shared_from_this()));
-	OnTextPositionChanged();
+	UpdatePosition();
 	UpdateSize();
 }
 
@@ -73,7 +73,7 @@ void TextCaret::MoveTo(const boost::qvm::vec<double, 3> &spacePosition)
 void TextCaret::MoveTo(const Utils::Text::any_text_iterator &textPosition)
 {
 	mTextPosition = textPosition;
-	OnTextPositionChanged();
+	UpdatePosition();
 }
 
 void TextCaret::Move(ContentDirection direction, Unit unit)
@@ -94,7 +94,7 @@ void TextCaret::Move(ContentDirection direction, Unit unit)
 					{
 						case ContentLinearDirection::Decreasing:
 							mTextPosition.align(segment_type::Line);
-							OnTextPositionChanged();
+							UpdatePosition();
 							break;
 						case ContentLinearDirection::Increasing:
 							mTextPosition.align(segment_type::Line).offset
@@ -102,7 +102,7 @@ void TextCaret::Move(ContentDirection direction, Unit unit)
 								segment_type::Character,
 								mTextPosition.get_line().length(segment_type::Character)
 							);
-							OnTextPositionChanged();
+							UpdatePosition();
 							break;
 						case ContentLinearDirection::Auto:
 							throw invalid_argument("Auto Linear Direction makes no sense for Caret movement.");
@@ -124,7 +124,7 @@ void TextCaret::Move(ContentDirection direction, Unit unit)
 						auto lineLength = mTextPosition.get_line().length(segment_type::Character);
 						mTextPosition.offset(segment_type::Character, min(linechar, lineLength));
 
-						OnTextPositionChanged();
+						UpdatePosition();
 					}
 					break;
 				case Unit::Page:
@@ -134,11 +134,11 @@ void TextCaret::Move(ContentDirection direction, Unit unit)
 					{
 						case ContentLinearDirection::Decreasing:
 							mTextPosition = mText->Begin();
-							OnTextPositionChanged();
+							UpdatePosition();
 							break;
 						case ContentLinearDirection::Increasing:
 							mTextPosition = mText->End();
-							OnTextPositionChanged();
+							UpdatePosition();
 							break;
 						case ContentLinearDirection::Auto:
 							throw invalid_argument("Auto Linear Direction makes no sense for Caret movement.");
@@ -159,13 +159,13 @@ void TextCaret::Move(ContentDirection direction, Unit unit)
 void TextCaret::Offset(segment_type segmentType, ssize_t amount)
 {
 	mTextPosition.offset(segmentType, amount);
-	OnTextPositionChanged();
+	UpdatePosition();
 }
 
 void TextCaret::Align(segment_type segmentType)
 {
 	mTextPosition.align(segmentType);
-	OnTextPositionChanged();
+	UpdatePosition();
 }
 
 void TextCaret::Delete(ContentDirection direction, Unit unit)
@@ -307,7 +307,7 @@ void TextCaret::AttachGrab(const std::shared_ptr<Gestures::Grab> &grab)
 		);
 }
 
-void TextCaret::OnTextPositionChanged()
+void TextCaret::UpdatePosition()
 {
 	SetPosition(mText->GetCaretSpacePosition(mTextPosition));
 	UpdateSize();
@@ -318,7 +318,7 @@ void TextCaret::OnGrabMoved(const Pose &oldPose, const Pose &newPose)
 	mTargetPosition += (newPose.Position - oldPose.Position);
 
 	mTextPosition = mText->GetCaretTextPosition(mTargetPosition);
-	OnTextPositionChanged();
+	UpdatePosition();
 }
 
 void TextCaret::UpdateSize()

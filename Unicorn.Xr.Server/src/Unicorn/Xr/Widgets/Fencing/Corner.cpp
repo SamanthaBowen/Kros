@@ -4,6 +4,7 @@
 
 using namespace std;
 
+using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
@@ -41,14 +42,14 @@ void Corner::SetHighlighted(bool highlighted)
 	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
 }
 
-void Corner::HandleTouchStarted()
+void Corner::HandleTouchStarted(const shared_ptr<Touch> &touch)
 {
-	mHighlightedInternally = true;
+	mHighlightedInternally = GetIsBeingTouched();
 	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
 }
 
-void Corner::HandleTouchEnded()
+void Corner::HandleTouchEnded(const shared_ptr<Touch> &touch)
 {
-	mHighlightedInternally = false;
+	mHighlightedInternally = GetIsBeingTouched();
 	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
 }

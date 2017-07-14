@@ -18,8 +18,8 @@ namespace Gestures
 		protected:
 			Geometry::Sphere mSphere;
 
-			Touch();
-			Touch(const Geometry::Sphere &sphere);
+			Touch(const std::shared_ptr<Viewers::Viewer> &viewer);
+			Touch(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Sphere &sphere);
 
 			virtual void Propogate(std::shared_ptr<Entity> entity) override;
 		private:
@@ -31,8 +31,8 @@ namespace Gestures
 		public Touch
 	{
 		public:
-			AbsoluteTouch();
-			AbsoluteTouch(const Geometry::Sphere &sphere);
+			AbsoluteTouch(const std::shared_ptr<Viewers::Viewer> &viewer);
+			AbsoluteTouch(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Sphere &sphere);
 
 			void SetSphere(const Geometry::Sphere &sphere);
 	};

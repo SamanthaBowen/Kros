@@ -101,8 +101,6 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 		)
 	);
 
-	viewer->mXrCaret = yield_shared(new TextCaret(viewer, label, {0.0, 0.0, 0.0}));
-
 	shared_ptr<Label> poseLabel = yield_shared(new Label("Test Pose Label"));
 	poseLabel->SetSource
 	(
@@ -152,12 +150,31 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 			{
 				//return "FPS: " + std::to_string(viewer->GetAverageFps());
 
-				const auto &selection = viewer->mXrCaret->GetAttachedSelection();
+				double fps = viewer->GetAverageFps();
+				int fakeRandom = int(fps * 8);
 
-				if (selection)
-					return selection->GetSelected();
+				if (fakeRandom % 4 == 0)
+					return "FPS: " + std::to_string(viewer->GetAverageFps()) + "";
+				else if (fakeRandom % 4 == 1)
+					return "FPS: " + std::to_string(viewer->GetAverageFps()) + ".";
+				else if (fakeRandom % 4 == 2)
+					return "FPS: " + std::to_string(viewer->GetAverageFps()) + "..";
+				else// if (fakeRandom % 4 == 3)
+					return "FPS: " + std::to_string(viewer->GetAverageFps()) + "...";
+
+				/*
+				if (const auto caret = viewer->GetCaret())
+				{
+					const auto selection = caret->GetAttachedSelection();
+
+					if (selection)
+						return selection->GetSelected();
+					else
+						return "<nothing selected>";
+				}
 				else
-					return "<nothing selected>";
+					return "<no caret>";
+				*/
 			},
 			nullptr
 		)
@@ -172,7 +189,7 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 		(
 			ContentAlignmentMode::HorizontalLogical,
 			{{
-				ContentAlignment::LinearPosition::Center,
+				ContentAlignment::LinearPosition::Start,
 				ContentAlignment::LinearPosition::Center,
 				ContentAlignment::LinearPosition::End
 			}}

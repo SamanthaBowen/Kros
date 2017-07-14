@@ -59,10 +59,10 @@ namespace Widgets
 			template <typename Func>
 			void RemoveGrabbedChangedHandler(Func &&func) { mGrabbedChanged.disconnect(func); }
 		protected:
-			virtual void HandleTouchStarted() override;
-			virtual void HandleTouchEnded() override;
-			virtual void HandleGrabStarted(std::shared_ptr<Gestures::Grab> grab) override;
-			virtual void HandleGrabEnded(std::shared_ptr<Gestures::Grab> grab) override;
+			virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override;
+			virtual void HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch) override;
+			virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
+			virtual void HandleGrabEnded(const std::shared_ptr<Gestures::Grab> &grab) override;
 		private:
 			struct GrabInfo
 			{
@@ -92,8 +92,8 @@ namespace Widgets
 
 			Compartment(std::shared_ptr<Widget> inner, std::shared_ptr<Fencing::Fence> fence);
 
-			void HandleGrabStartedImpl(std::shared_ptr<Gestures::Grab> grab);
-			void HandleGrabEndedImpl(std::shared_ptr<Gestures::Grab> grab);
+			void HandleGrabStartedImpl(const std::shared_ptr<Gestures::Grab> &grab);
+			void HandleGrabEndedImpl(const std::shared_ptr<Gestures::Grab> &grab);
 
 			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 			void HandleInnerPoseChanged(const Pose &newInnerPose);

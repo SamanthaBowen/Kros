@@ -17,12 +17,15 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Viewers;
 
-Push::Push()
+Push::Push(const shared_ptr<Viewer> &viewer) :
+	Gesture(viewer)
 {
 }
 
-Push::Push(const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction) :
+Push::Push(const shared_ptr<Viewer> &viewer, const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction) :
+	Gesture(viewer),
 	mBox(box),
 	mDirection(direction)
 {
@@ -84,12 +87,13 @@ void Push::UntargetAll(shared_ptr<Entity> entity)
 		UntargetAll(child);
 }
 
-AbsolutePush::AbsolutePush()
+AbsolutePush::AbsolutePush(const shared_ptr<Viewer> &viewer) :
+	Push(viewer)
 {
 }
 
-AbsolutePush::AbsolutePush(const Box &box, const vec<double, 3> &direction) :
-	Push(box, direction)
+AbsolutePush::AbsolutePush(const shared_ptr<Viewer> &viewer, const Box &box, const vec<double, 3> &direction) :
+	Push(viewer, box, direction)
 {
 }
 

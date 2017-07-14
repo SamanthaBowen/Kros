@@ -14,7 +14,6 @@
 #include "Pose.hpp"
 #include "Flow/ContentFlow.hpp"
 #include "Geometry/Box.hpp"
-#include "Gestures/Gesture.hpp"
 
 namespace Ogre
 {

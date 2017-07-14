@@ -67,6 +67,11 @@ Widget::GestureSubscription::GestureSubscription(connection &&unmadeConnection) 
 {
 }
 
+bool Widget::GetIsBeingTouched() const
+{
+	return mTouchCount > 0;
+}
+
 void Widget::OnTargetedByGesture(shared_ptr<Gesture> gesture)
 {
 	if (!mGestureSubscriptions.count(gesture))
@@ -84,10 +89,10 @@ void Widget::OnTargetedByGesture(shared_ptr<Gesture> gesture)
 			if (++mPointingCount == 1)
 				HandlePointingStarted();
 		}
-		else if (dynamic_pointer_cast<const Touch>(gesture))
+		else if (const auto &touch = dynamic_pointer_cast<Touch>(gesture))
 		{
-			if (++mTouchCount == 1)
-				HandleTouchStarted();
+			++mTouchCount;
+			HandleTouchStarted(touch);
 		}
 		else if (const auto &grab = dynamic_pointer_cast<Grab>(gesture))
 			HandleGrabStarted(grab);
@@ -108,10 +113,11 @@ void Widget::OnUntargetedByGesture(shared_ptr<Gesture> gesture)
 			if (--mPointingCount == 0)
 				HandlePointingEnded();
 		}
-		else if (dynamic_pointer_cast<const Touch>(gesture))
+		else if (const auto &touch = dynamic_pointer_cast<Touch>(gesture))
 		{
-			if (--mTouchCount == 0)
-				HandleTouchEnded();
+			--mTouchCount;
+
+			HandleTouchEnded(touch);
 		}
 		else if (const auto &grab = dynamic_pointer_cast<Grab>(gesture))
 			HandleGrabEnded(grab);
@@ -132,26 +138,26 @@ void Widget::HandlePointingEnded()
 {
 }
 
-void Widget::HandleTouchStarted()
+void Widget::HandleTouchStarted(const shared_ptr<Touch> &touch)
 {
 }
 
-void Widget::HandleTouchEnded()
+void Widget::HandleTouchEnded(const shared_ptr<Touch> &touch)
 {
 }
 
-void Widget::HandleGrabStarted(shared_ptr<Grab> grab)
+void Widget::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
 }
 
-void Widget::HandleGrabEnded(shared_ptr<Grab> grab)
+void Widget::HandleGrabEnded(const shared_ptr<Grab> &grab)
 {
 }
 
-void Widget::HandlePushStarted(shared_ptr<Push> push)
+void Widget::HandlePushStarted(const shared_ptr<Push> &push)
 {
 }
 
-void Widget::HandlePushEnded(shared_ptr<Push> push)
+void Widget::HandlePushEnded(const shared_ptr<Push> &push)
 {
 }

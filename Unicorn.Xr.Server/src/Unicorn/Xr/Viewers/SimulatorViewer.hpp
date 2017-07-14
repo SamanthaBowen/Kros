@@ -40,11 +40,6 @@ namespace Xr
 		class HumanDummy;
 	}
 
-	namespace Widgets
-	{
-		class TextCaret;
-	}
-
 	namespace Viewers
 	{
 		class SimulatorViewer :
@@ -55,6 +50,14 @@ namespace Xr
 			public:
 				SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* inputManager);
 				virtual ~SimulatorViewer() override;
+
+				virtual std::shared_ptr<Widgets::TextCaret> ConsiderCaret
+				(
+					const std::shared_ptr<Widgets::Features::TextFeatureBase> &target,
+					const boost::qvm::vec<double, 3> &relativePosition
+				) override;
+
+				std::shared_ptr<Widgets::TextCaret> GetCaret();
 
 				double GetAverageFps();
 			protected:
@@ -84,9 +87,8 @@ namespace Xr
 				std::shared_ptr<Gestures::AbsoluteGrab> mXrGestureGrabSecondary;
 				std::shared_ptr<Gestures::AbsolutePush> mXrGesturePush;
 
-			public:
 				std::shared_ptr<Widgets::TextCaret> mXrCaret;
-			private:
+
 				MouseMode mXrMouseMode;
 				boost::qvm::vec<int, 2> mXrMouseXYi;
 				double mXrMouseZ;

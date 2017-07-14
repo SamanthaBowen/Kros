@@ -3,6 +3,9 @@
 #include <boost/qvm/vec_access.hpp>
 #include "Unicorn/Xr/detail/Theme.hpp"
 
+using namespace std;
+
+using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
@@ -52,14 +55,14 @@ void Edge::SetHighlighted(bool highlighted)
 	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
 }
 
-void Edge::HandleTouchStarted()
+void Edge::HandleTouchStarted(const shared_ptr<Touch> &touch)
 {
-	mHighlightedInternally = true;
+	mHighlightedInternally = GetIsBeingTouched();
 	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
 }
 
-void Edge::HandleTouchEnded()
+void Edge::HandleTouchEnded(const shared_ptr<Touch> &touch)
 {
-	mHighlightedInternally = false;
+	mHighlightedInternally = GetIsBeingTouched();
 	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
 }

@@ -8,8 +8,10 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Viewers;
 
-Grab::Grab(const Sphere &sphere, const quat<double> &orientation) :
+Grab::Grab(const shared_ptr<Viewer> &viewer, const Sphere &sphere, const quat<double> &orientation) :
+	Gesture(viewer),
 	mSphere(sphere),
 	mOrientation(orientation),
 	mGrabbedEntity(nullptr)
@@ -95,13 +97,13 @@ bool Grab::PropogateImpl(shared_ptr<Entity> entity)
 		return false;
 }
 
-AbsoluteGrab::AbsoluteGrab(const Sphere &sphere, const quat<double> &orientation) :
-	Grab(sphere, orientation)
+AbsoluteGrab::AbsoluteGrab(const shared_ptr<Viewer> &viewer, const Sphere &sphere, const quat<double> &orientation) :
+	Grab(viewer, sphere, orientation)
 {
 }
 
-AbsoluteGrab::AbsoluteGrab(const Pose &pose, double radius) :
-	AbsoluteGrab(Sphere(pose.Position, radius), pose.Orientation)
+AbsoluteGrab::AbsoluteGrab(const shared_ptr<Viewer> &viewer, const Pose &pose, double radius) :
+	AbsoluteGrab(viewer, Sphere(pose.Position, radius), pose.Orientation)
 {
 }
 

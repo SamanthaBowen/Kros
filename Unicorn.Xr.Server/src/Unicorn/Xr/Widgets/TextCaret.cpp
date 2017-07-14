@@ -2,6 +2,7 @@
 
 #include "Unicorn/Xr/detail/Theme.hpp"
 #include "Unicorn/Xr/Gestures/RelativeGrab.hpp"
+#include "Unicorn/Xr/Parts/Cube.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextFeature.hpp"
 
 using namespace std;
@@ -53,6 +54,11 @@ TextCaret::TextCaret
 bool TextCaret::GetGrabTargetable() const
 {
 	return true;
+}
+
+void TextCaret::RemoveSelf()
+{
+	mText->RemoveCaret(static_pointer_cast<TextCaret>(shared_from_this()));
 }
 
 shared_ptr<Viewer> TextCaret::GetViewer() const
@@ -264,7 +270,7 @@ void TextCaret::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<doubl
 	mCube->SetSize(newSize);
 }
 
-void TextCaret::HandleGrabStarted(shared_ptr<Grab> grab)
+void TextCaret::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
 	// TODO: Check if Gesture is owned by Viewer.
 

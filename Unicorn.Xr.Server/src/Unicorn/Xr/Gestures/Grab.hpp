@@ -35,7 +35,7 @@ namespace Gestures
 			boost::qvm::quat<double> mOrientation;
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
 
-			Grab(const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
+			Grab(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
 
 			virtual void Propogate(std::shared_ptr<Entity> entity) override;
 		private:
@@ -48,8 +48,8 @@ namespace Gestures
 		public Grab
 	{
 		public:
-			AbsoluteGrab(const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
-			AbsoluteGrab(const Pose &pose, double radius);
+			AbsoluteGrab(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
+			AbsoluteGrab(const std::shared_ptr<Viewers::Viewer> &viewer, const Pose &pose, double radius);
 
 			void SetSphere(const Geometry::Sphere &sphere);
 			void SetOrientation(const boost::qvm::quat<double> &orientation);

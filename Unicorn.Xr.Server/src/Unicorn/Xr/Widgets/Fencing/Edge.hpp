@@ -30,8 +30,8 @@ namespace Fencing
 			virtual bool GetTouchTargetable() const override;
 			void SetHighlighted(bool highlighted);
 		protected:
-			virtual void HandleTouchStarted() override;
-			virtual void HandleTouchEnded() override;
+			virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override;
+			virtual void HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch) override;
 		private:
 			bool mHighlightedExternally;
 			bool mHighlightedInternally;

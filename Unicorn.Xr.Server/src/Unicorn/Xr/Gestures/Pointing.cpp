@@ -17,12 +17,15 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Viewers;
 
-Pointing::Pointing()
+Pointing::Pointing(const shared_ptr<Viewer> &viewer) :
+	Gesture(viewer)
 {
 }
 
-Pointing::Pointing(const Ray &ray) :
+Pointing::Pointing(const shared_ptr<Viewer> &viewer, const Ray &ray) :
+	Gesture(viewer),
 	mRay(ray)
 {
 }
@@ -94,12 +97,13 @@ void Pointing::UntargetAll(shared_ptr<Entity> entity)
 		UntargetAll(child);
 }
 
-AbsolutePointing::AbsolutePointing()
+AbsolutePointing::AbsolutePointing(const shared_ptr<Viewer> &viewer) :
+	Pointing(viewer)
 {
 }
 
-AbsolutePointing::AbsolutePointing(const Ray &ray) :
-	Pointing(move(ray))
+AbsolutePointing::AbsolutePointing(const shared_ptr<Viewer> &viewer, const Ray &ray) :
+	Pointing(viewer, move(ray))
 {
 }
 

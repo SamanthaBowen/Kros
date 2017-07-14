@@ -18,12 +18,12 @@ bool GrabbableFencePiece::GetGrabTargetable() const
 	return true;
 }
 
-void GrabbableFencePiece::HandleGrabStarted(shared_ptr<Grab> grab)
+void GrabbableFencePiece::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
 	mGrabChangedHandler(grab, true);
 }
 
-void GrabbableFencePiece::HandleGrabEnded(shared_ptr<Grab> grab)
+void GrabbableFencePiece::HandleGrabEnded(const shared_ptr<Grab> &grab)
 {
 	mGrabChangedHandler(grab, false);
 }

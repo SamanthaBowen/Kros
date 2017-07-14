@@ -96,27 +96,27 @@ bool Compartment::GetGrabbed() const
 	return mGrabs.size() > 0;
 }
 
-void Compartment::HandleTouchStarted()
+void Compartment::HandleTouchStarted(const shared_ptr<Touch> &touch)
 {
-	return mFence->SetHighlighted(true);
+	return mFence->SetHighlighted(GetIsBeingTouched());
 }
 
-void Compartment::HandleTouchEnded()
+void Compartment::HandleTouchEnded(const shared_ptr<Touch> &touch)
 {
-	return mFence->SetHighlighted(false);
+	return mFence->SetHighlighted(GetIsBeingTouched());
 }
 
-void Compartment::HandleGrabStarted(shared_ptr<Grab> grab)
+void Compartment::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
 	HandleGrabStartedImpl(grab);
 }
 
-void Compartment::HandleGrabEnded(shared_ptr<Grab> grab)
+void Compartment::HandleGrabEnded(const shared_ptr<Grab> &grab)
 {
 	HandleGrabEndedImpl(grab);
 }
 
-void Compartment::HandleGrabStartedImpl(shared_ptr<Grab> grab)
+void Compartment::HandleGrabStartedImpl(const shared_ptr<Grab> &grab)
 {
 	// Throw out grab unless contained by grabbable fence piece or proper fitting in compartment.
 	if (grab->GetTarget().get() == this)
@@ -158,7 +158,7 @@ void Compartment::HandleGrabStartedImpl(shared_ptr<Grab> grab)
 		mGrabbedChanged(true);
 }
 
-void Compartment::HandleGrabEndedImpl(shared_ptr<Grab> grab)
+void Compartment::HandleGrabEndedImpl(const shared_ptr<Grab> &grab)
 {
 	mGrabs.erase(grab);
 

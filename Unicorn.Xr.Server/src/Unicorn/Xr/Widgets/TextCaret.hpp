@@ -11,8 +11,6 @@
 
 #include "Widget.hpp"
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
-#include "Unicorn/Xr/Parts/Cube.hpp"
-#include "Unicorn/Xr/Viewers/Viewer.hpp"
 
 namespace Unicorn
 {
@@ -21,6 +19,16 @@ namespace Xr
 	namespace Gestures
 	{
 		class RelativeGrab;
+	}
+
+	namespace Parts
+	{
+		class Cube;
+	}
+
+	namespace Viewers
+	{
+		class Viewer;
 	}
 
 	namespace Widgets
@@ -62,6 +70,8 @@ namespace Xr
 
 				virtual bool GetGrabTargetable() const override;
 
+				void RemoveSelf();
+
 				std::shared_ptr<Viewers::Viewer> GetViewer() const;
 				Utils::Text::any_text_iterator GetTextPosition() const;
 
@@ -91,7 +101,7 @@ namespace Xr
 				boost::qvm::vec<double, 3> mTargetPosition;
 
 				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
-				virtual void HandleGrabStarted(std::shared_ptr<Gestures::Grab> grab) override;
+				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
 
 				void AttachGrab(const std::shared_ptr<Gestures::Grab> &grab);
 				void UpdatePosition();
@@ -103,5 +113,6 @@ namespace Xr
 }
 
 #include "TextSelection.hpp"
+#include "Unicorn/Xr/Viewers/Viewer.hpp"
 
 #endif

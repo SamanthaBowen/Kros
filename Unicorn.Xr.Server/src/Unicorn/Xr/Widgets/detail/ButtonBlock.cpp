@@ -101,7 +101,7 @@ void ButtonBlock::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<dou
 	mCube->SetSize(newSize);
 }
 
-void ButtonBlock::HandleGrabStarted(shared_ptr<Grab> grab)
+void ButtonBlock::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
 	shared_ptr<RelativeGrab> relative = make_shared<RelativeGrab>(grab, GetParent());
 
@@ -123,7 +123,7 @@ void ButtonBlock::HandleGrabStarted(shared_ptr<Grab> grab)
 	);
 }
 
-void ButtonBlock::HandleGrabEnded(shared_ptr<Grab> grab)
+void ButtonBlock::HandleGrabEnded(const shared_ptr<Grab> &grab)
 {
 	mGrabs.erase(grab);
 
@@ -135,7 +135,7 @@ void ButtonBlock::HandleGrabEnded(shared_ptr<Grab> grab)
 	}
 }
 
-void ButtonBlock::HandlePushStarted(shared_ptr<Push> push)
+void ButtonBlock::HandlePushStarted(const shared_ptr<Push> &push)
 {
 	if (!mPushes.count(push))
 	{
@@ -175,7 +175,7 @@ void ButtonBlock::HandlePushStarted(shared_ptr<Push> push)
 	}
 }
 
-void ButtonBlock::HandlePushEnded(shared_ptr<Push> push)
+void ButtonBlock::HandlePushEnded(const shared_ptr<Push> &push)
 {
 }
 

@@ -20,8 +20,8 @@ namespace Gestures
 		protected:
 			Geometry::Ray mRay;
 
-			Pointing();
-			Pointing(const Geometry::Ray &ray);
+			Pointing(const std::shared_ptr<Viewers::Viewer> &viewer);
+			Pointing(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Ray &ray);
 
 			virtual void Propogate(std::shared_ptr<Entity> entity) override;
 		private:
@@ -33,8 +33,8 @@ namespace Gestures
 		public Pointing
 	{
 		public:
-			AbsolutePointing();
-			AbsolutePointing(const Geometry::Ray &ray);
+			AbsolutePointing(const std::shared_ptr<Viewers::Viewer> &viewer);
+			AbsolutePointing(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Ray &ray);
 
 			void SetRay(const Geometry::Ray &ray);
 	};

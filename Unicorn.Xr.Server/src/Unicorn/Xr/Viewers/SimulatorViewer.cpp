@@ -39,6 +39,7 @@ using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Viewers;
 using namespace Unicorn::Xr::Widgets;
+using namespace Unicorn::Xr::Widgets::Features;
 
 constexpr double cTouchRadius = 0.0;
 
@@ -50,8 +51,20 @@ SimulatorViewer::SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* 
 	mXrCursor(AddChild(yield_shared(new Cursor()))),
 	mXrCursorSecondaryGrab(yield_shared(new Cursor())),
 	mXrDummy(yield_shared(new Reference::HumanDummy())),
-	mXrGesturePointing(make_shared<Gestures::AbsolutePointing>(Geometry::Ray({{0, 0, 0}}, {{1, 0, 0}}))),
-	mXrGestureTouch(make_shared<Gestures::AbsoluteTouch>(Geometry::Sphere({{0, 0, 0}}, cTouchRadius))),
+	mXrGesturePointing
+	(
+		make_shared<Gestures::AbsolutePointing>
+		(
+			static_pointer_cast<Viewer>(shared_from_this())
+		)
+	),
+	mXrGestureTouch
+	(
+		make_shared<Gestures::AbsoluteTouch>
+		(
+			static_pointer_cast<Viewer>(shared_from_this())
+		)
+	),
 	mXrMouseMode(MouseMode::Cursor),
 	mXrMouseZ(Reference::Human::ThumbTipReach::cFemale5p),
 	mTopSpeed(1)
@@ -71,15 +84,33 @@ SimulatorViewer::SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* 
 	Ogre::WindowEventUtilities::addWindowEventListener(mWindow, this);
 
 	Ogre::Root::getSingleton().addFrameListener(this);
-
-	mXrGesturePointing = make_shared<Gestures::AbsolutePointing>();
-	mXrGestureTouch = make_shared<Gestures::AbsoluteTouch>();
 }
 
 SimulatorViewer::~SimulatorViewer()
 {
 	Ogre::WindowEventUtilities::removeWindowEventListener(mWindow, this);
 	windowClosed(mWindow);
+}
+
+shared_ptr<TextCaret> SimulatorViewer::ConsiderCaret
+(
+	const shared_ptr<TextFeatureBase> &target,
+	const vec<double, 3> &relativePosition
+)
+{
+	if (mXrCaret)
+	{
+		mXrCaret->StopAttachedSelection();
+		mXrCaret->RemoveSelf();
+	}
+
+	mXrCaret = yield_shared(new TextCaret(static_pointer_cast<Viewer>(shared_from_this()), target, relativePosition));
+	return mXrCaret;
+}
+
+shared_ptr<TextCaret> SimulatorViewer::GetCaret()
+{
+	return mXrCaret;
 }
 
 double SimulatorViewer::GetAverageFps()
@@ -456,7 +487,12 @@ bool SimulatorViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
 	switch (id)
 	{
 		case OIS::MB_Left:
-			mXrGestureGrabPrimary = make_shared<AbsoluteGrab>(mXrCursor->GetAbsolutePose(), 0);
+			mXrGestureGrabPrimary =
+				make_shared<AbsoluteGrab>
+				(
+					static_pointer_cast<Viewer>(shared_from_this()),
+					mXrCursor->GetAbsolutePose(), 0
+				);
 			break;
 		case OIS::MB_Right:
 			if (mXrGestureGrabSecondary)
@@ -469,7 +505,12 @@ bool SimulatorViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
 			{
 				mXrCursorSecondaryGrab->SetParent(GetRoot());
 				mXrCursorSecondaryGrab->SetPose(mXrCursor->GetAbsolutePose());
-				mXrGestureGrabSecondary = make_shared<AbsoluteGrab>(mXrCursorSecondaryGrab->GetAbsolutePose(), 0);
+				mXrGestureGrabSecondary =
+					make_shared<AbsoluteGrab>
+					(
+						static_pointer_cast<Viewer>(shared_from_this()),
+						mXrCursorSecondaryGrab->GetAbsolutePose(), 0
+					);
 			}
 			break;
 		case OIS::MB_Middle:
@@ -486,6 +527,7 @@ bool SimulatorViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
 				mXrGesturePush =
 					make_shared<AbsolutePush>
 					(
+						static_pointer_cast<Viewer>(shared_from_this()),
 						Box(mXrCursor->GetAbsolutePose(), {{0.01, 0.01, 0.01}}),
 						GetAbsoluteOrientation() * vec<double, 3>{{0, 0, -1}}
 					);

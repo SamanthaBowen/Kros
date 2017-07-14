@@ -7,19 +7,37 @@ namespace Unicorn
 {
 namespace Xr
 {
-namespace Viewers
-{
-	class Viewer :
-		public Entity
+	namespace Widgets
 	{
-		public:
-			Viewer();
-			Viewer(const Utils::Text::utf8 &name);
+		class TextCaret;
 
-			void LookAt(boost::qvm::vec<double, 3> absoluteTarget);
-	};
+		namespace Features
+		{
+			class TextFeatureBase;
+		}
+	}
+
+	namespace Viewers
+	{
+		class Viewer :
+			public Entity
+		{
+			public:
+				Viewer();
+				Viewer(const Utils::Text::utf8 &name);
+
+				void LookAt(const boost::qvm::vec<double, 3> &absoluteTarget);
+
+				virtual std::shared_ptr<Widgets::TextCaret> ConsiderCaret
+				(
+					const std::shared_ptr<Widgets::Features::TextFeatureBase> &target,
+					const boost::qvm::vec<double, 3> &relativePosition
+				) = 0;
+		};
+	}
 }
 }
-}
+
+#include "Unicorn/Xr/Widgets/TextCaret.hpp"
 
 #endif

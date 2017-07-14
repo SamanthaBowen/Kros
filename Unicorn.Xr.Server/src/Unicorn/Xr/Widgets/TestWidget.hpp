@@ -25,8 +25,8 @@ namespace Widgets
 
 			virtual void HandlePointingStarted() override;
 			virtual void HandlePointingEnded() override;
-			virtual void HandleGrabStarted(std::shared_ptr<Gestures::Grab> grab) override;
-			virtual void HandleGrabEnded(std::shared_ptr<Gestures::Grab> grab) override;
+			virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
+			virtual void HandleGrabEnded(const std::shared_ptr<Gestures::Grab> &grab) override;
 	};
 }
 }

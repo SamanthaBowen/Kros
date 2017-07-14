@@ -34,6 +34,11 @@ namespace Widgets
 				{
 				}
 
+				virtual bool GetTouchTargetable() const override
+				{
+					return true;
+				}
+
 				virtual void AddCaret(const std::shared_ptr<TextCaret> &caret) override
 				{
 					mCarets.insert(Feature<Text>::AddChild(caret));
@@ -117,6 +122,15 @@ namespace Widgets
 					}
 				}
 			protected:
+				virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override
+				{
+					touch->GetViewer()->ConsiderCaret
+					(
+						std::static_pointer_cast<TextFeature>(Widget::shared_from_this()),
+						touch->GetSphere().Center - Feature<Text>::GetPosition()
+					);
+				}
+
 				virtual void HandleInsert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) {}
 				virtual void HandleDelete(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) {}
 			private:

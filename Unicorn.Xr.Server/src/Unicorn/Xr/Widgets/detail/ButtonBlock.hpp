@@ -79,10 +79,10 @@ namespace Xr
 				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 				void UpdateParts();
 
-				virtual void HandleGrabStarted(std::shared_ptr<Gestures::Grab> grab) override;
-				virtual void HandleGrabEnded(std::shared_ptr<Gestures::Grab> grab) override;
-				virtual void HandlePushStarted(std::shared_ptr<Gestures::Push> grab) override;
-				virtual void HandlePushEnded(std::shared_ptr<Gestures::Push> grab) override;
+				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
+				virtual void HandleGrabEnded(const std::shared_ptr<Gestures::Grab> &grab) override;
+				virtual void HandlePushStarted(const std::shared_ptr<Gestures::Push> &grab) override;
+				virtual void HandlePushEnded(const std::shared_ptr<Gestures::Push> &grab) override;
 
 				void HandleGrabMoved(const std::shared_ptr<Gestures::RelativeGrab> &grab, const Pose &grabPoseOld, const Pose &grabPoseNew);
 

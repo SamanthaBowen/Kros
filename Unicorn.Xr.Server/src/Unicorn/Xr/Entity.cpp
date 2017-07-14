@@ -12,6 +12,7 @@
 #include "Root.hpp"
 #include "detail/Theme.hpp"
 #include "Flow/ContentFlow.hpp"
+#include "Gestures/Gesture.hpp"
 
 using namespace std;
 

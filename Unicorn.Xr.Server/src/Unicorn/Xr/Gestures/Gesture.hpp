@@ -10,8 +10,10 @@ namespace Xr
 {
 	class Entity;
 
-	template <typename TGesture>
-	class RelativeGesture;
+	namespace Viewers
+	{
+		class Viewer;
+	}
 
 	namespace Gestures
 	{
@@ -21,6 +23,7 @@ namespace Xr
 			friend class Unicorn::Xr::Entity;
 
 			public:
+				std::shared_ptr<Viewers::Viewer> GetViewer() const;
 				bool GetMade() const;
 
 				template <typename Func>
@@ -30,22 +33,26 @@ namespace Xr
 			protected:
 				boost::signals2::signal<void ()> mUpdated;
 
-				Gesture();
+				Gesture(const std::shared_ptr<Viewers::Viewer> &viewer);
 				virtual ~Gesture() = default;
 
-				virtual void Propogate(std::shared_ptr<Entity> entity) = 0;
 				void Target(std::shared_ptr<Entity> entity);
 				void Untarget(std::shared_ptr<Entity> entity);
 				void Unmake();
 
+				virtual void Propogate(std::shared_ptr<Entity> entity) = 0;
+
 				template <typename Func>
 				boost::signals2::connection AddUpdatedHandler(Func &&func) { return mUpdated.connect(func); }
 			private:
+				std::shared_ptr<Viewers::Viewer> mViewer;
 				bool mMade;
 				boost::signals2::signal<void ()> mUnmade;
 		};
 	}
 }
 }
+
+#include "Unicorn/Xr/Viewers/Viewer.hpp"
 
 #endif

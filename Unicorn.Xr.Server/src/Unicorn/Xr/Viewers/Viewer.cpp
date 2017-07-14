@@ -21,7 +21,7 @@ Viewer::Viewer(const utf8 &name) :
 {
 }
 
-void Viewer::LookAt(vec<double, 3> absoluteTarget)
+void Viewer::LookAt(const vec<double, 3> &absoluteTarget)
 {
 	vec<double, 3> relativeTarget = absoluteTarget - GetAbsolutePosition();
 

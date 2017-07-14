@@ -46,6 +46,12 @@ namespace Text
 			{
 			}
 
+			template <size_t N>
+			any_text(const char (&dataUtf8)[N]) :
+				any_text(utf8(dataUtf8))
+			{
+			}
+
 			template <typename String>
 			any_text &operator =(const String &str)
 			{

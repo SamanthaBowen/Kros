@@ -38,7 +38,7 @@ namespace Widgets
 
 				virtual Utils::Text::any_text Substring(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) const = 0;
 				virtual void Insert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) = 0;
-				virtual void Delete(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) = 0;
+				virtual void Delete(Utils::Text::any_text_iterator begin, Utils::Text::any_text_iterator end) = 0;
 			private:
 				std::unordered_set<std::shared_ptr<TextCaret>> mCarets;
 
@@ -91,7 +91,11 @@ namespace Widgets
 					if (IsWritable())
 					{
 						Text value = Feature<Text>::GetValue();
-						value.insert(itr.any_cast<typename Text::text_iterator>(), text);
+
+						// HACK: If this works, it's only because insert isn't picky about which string the iterator points to.
+						//       As long as the strings are the same value.
+
+						value.insert(typename Text::text_iterator(itr.any_cast<detail::SourceTextIterator<Text>>()), text);
 
 						if (!Utils::Text::is_mutable_text_v<const Text>)
 							Feature<Text>::SetValue(value);
@@ -106,15 +110,14 @@ namespace Widgets
 					}
 				}
 
-				virtual void Delete(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) override final
+				virtual void Delete(Utils::Text::any_text_iterator begin, Utils::Text::any_text_iterator end) override final
 				{
 					if (IsWritable())
 					{
 						Text value = Feature<Text>::GetValue();
-						value.erase(begin.any_cast<typename Text::text_iterator>(), end.any_cast<typename Text::text_iterator>());
 
-						if (!Utils::Text::is_mutable_text_v<const Text>)
-							Feature<Text>::SetValue(value);
+						// HACK: If this works, it's only because erase isn't picky about which string the iterator points to.
+						//       As long as the strings are the same value.
 
 						for (auto &&caret : mCarets)
 						{
@@ -126,7 +129,18 @@ namespace Widgets
 								caret->MoveTo(begin);
 						}
 
+						value.erase
+						(
+							typename Text::text_iterator(begin.any_cast<detail::SourceTextIterator<Text>>()),
+							typename Text::text_iterator(end.any_cast<detail::SourceTextIterator<Text>>())
+						);
+
+						if (!Utils::Text::is_mutable_text_v<const Text>)
+							Feature<Text>::SetValue(value);
+
 						HandleDelete(begin, end);
+
+						// TODO: Update Caret Position?
 					}
 				}
 			protected:

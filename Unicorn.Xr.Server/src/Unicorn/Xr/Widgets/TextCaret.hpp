@@ -69,7 +69,7 @@ namespace Xr
 				void Move(Flow::ContentDirection direction, Unit unit = Unit::Character);
 				void Offset(Utils::Text::segment_type segmentType, ssize_t amount);
 				void Align(Utils::Text::segment_type segmentType);
-				void Delete(Flow::ContentDirection direction, Unit unit);
+				void Delete(Flow::ContentDirection direction, Unit unit = Unit::Character);
 				void Insert(const Utils::Text::any_text &text);
 
 				std::shared_ptr<TextSelection> GetAttachedSelection() const;

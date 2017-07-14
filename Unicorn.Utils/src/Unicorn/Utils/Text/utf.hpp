@@ -71,6 +71,7 @@ namespace Text
 			utf8() = default;
 			utf8(std::string &&data);
 			utf8(const utf32 &u32);
+			utf8(std::initializer_list<char> l);
 
 			size_t length(segment_type segmentType) const;
 			text_iterator begin() const;
@@ -131,6 +132,7 @@ namespace Text
 			utf32() = default;
 			utf32(std::u32string &&data);
 			utf32(const utf8 &u8);
+			utf32(std::initializer_list<char32_t> l);
 
 			size_t length(segment_type segmentType) const;
 			text_iterator begin() const;
@@ -147,6 +149,11 @@ namespace Text
 
 	inline utf8::utf8(const utf32 &u32) :
 		text_base(boost::locale::conv::utf_to_utf<char, char32_t>(u32))
+	{
+	}
+
+	inline utf8::utf8(std::initializer_list<char> l) :
+		text_base(l)
 	{
 	}
 
@@ -167,6 +174,11 @@ namespace Text
 
 	inline utf32::utf32(const utf8 &u8)  :
 		text_base(boost::locale::conv::utf_to_utf<char32_t, char>(u8))
+	{
+	}
+
+	inline utf32::utf32(std::initializer_list<char32_t> l) :
+		text_base(l)
 	{
 	}
 

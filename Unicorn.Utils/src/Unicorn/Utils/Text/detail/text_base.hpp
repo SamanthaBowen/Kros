@@ -40,6 +40,11 @@ namespace Text
 				{
 				}
 
+				text_base(std::initializer_list<typename String::value_type> l) :
+					mData(l)
+				{
+				}
+
 				template <typename Itr>
 				text_base(Itr first, Itr last) :
 					mData(first, last)

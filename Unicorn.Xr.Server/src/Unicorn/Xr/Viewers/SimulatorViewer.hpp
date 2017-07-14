@@ -87,7 +87,6 @@ namespace Xr
 			public:
 				std::shared_ptr<Widgets::TextCaret> mXrCaret;
 			private:
-
 				MouseMode mXrMouseMode;
 				boost::qvm::vec<int, 2> mXrMouseXYi;
 				double mXrMouseZ;
@@ -108,7 +107,7 @@ namespace Xr
 				virtual bool keyPressed(const OIS::KeyEvent &arg) override;
 				virtual bool keyReleased(const OIS::KeyEvent &arg) override;
 				virtual bool keyRepeated(const OIS::KeyEvent &arg) override;
-				void HandleCaretMoveKey(const OIS::KeyEvent &arg);
+				void HandleCaretActionKey(const OIS::KeyEvent &arg);
 				void HandleCaretSelectKey();
 
 				virtual bool mouseMoved(const OIS::MouseEvent &arg) override;

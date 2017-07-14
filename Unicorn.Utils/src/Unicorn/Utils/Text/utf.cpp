@@ -319,6 +319,9 @@ size_t utf8::text_iterator::get_line_index() const
 	if (mStr->size() == 0)
 		return 0;
 
+	if (mCodeUnitIndex > mStr->size())
+		throw out_of_range("Text iterator after end.");
+
 	for (auto itr = text_iterator(mStr, 0); itr != *this; itr.offset(segment_type::CodePoint, 1))
 	{
 		switch (itr.get_codepoint())
@@ -702,15 +705,13 @@ size_t utf32::length(segment_type segmentType) const
 			break;
 		case segment_type::Character:
 		{
-			// TODO: Implement
-
-			throw logic_error("utf32 Not Implemented! Sorry!");
+			// HACK: Switch to ICU.
+			return utf8(*this).length(segment_type::Character);
 		}
 		case segment_type::Line:
 		{
-			// TODO: Implement
-
-			throw logic_error("utf32 Not Implemented! Sorry!");
+			// HACK: Switch to ICU.
+			return utf8(*this).length(segment_type::Line);
 		}
 			break;
 	}

@@ -271,6 +271,8 @@ void SimulatorViewer::windowClosed(Ogre::RenderWindow* rw)
 
 bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 {
+	std::cout << arg.text << " '" << utf8(utf32{ arg.text }) << "'" << std::endl;
+
 	switch (arg.key)
 	{
 		case KC_ESCAPE:
@@ -282,33 +284,37 @@ bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 			break;
 			break;
 		case KeyCode::KC_P:
-			if (mXrDummy->GetParent())
-				mXrDummy->SetParent(nullptr);
-			else
+			if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
 			{
-				mXrDummy->SetParent(GetRoot());
-				mXrDummy->SetPose
-				(
-					XYZ
+				if (mXrDummy->GetParent())
+					mXrDummy->SetParent(nullptr);
+				else
+				{
+					mXrDummy->SetParent(GetRoot());
+					mXrDummy->SetPose
 					(
-						GetSelfToWorldTransformationMatrix() *
-						vec<double, 4>
-						{{
-							0,
-							-(Human::Height::cMean - Human::Head::Length::cRoughAvg - 2*cm)/2,
-							Human::Head::Length::cRoughAvg,
-							1
-						}}
-					),
-					GetAbsoluteOrientation()
-				);
+						XYZ
+						(
+							GetSelfToWorldTransformationMatrix() *
+							vec<double, 4>
+							{{
+								0,
+								-(Human::Height::cMean - Human::Head::Length::cRoughAvg - 2*cm)/2,
+								Human::Head::Length::cRoughAvg,
+								1
+							}}
+						),
+						GetAbsoluteOrientation()
+					);
+				}
 			}
 			break;
 		default:
 			break;
 	}
 
-	HandleCaretMoveKey(arg);
+	HandleCaretActionKey(arg);
+
 	return true;
 }
 
@@ -322,11 +328,11 @@ bool SimulatorViewer::keyReleased(const KeyEvent &arg)
 
 bool SimulatorViewer::keyRepeated(const KeyEvent &arg)
 {
-	HandleCaretMoveKey(arg);
+	HandleCaretActionKey(arg);
 	return true;
 }
 
-void SimulatorViewer::HandleCaretMoveKey(const OIS::KeyEvent &arg)
+void SimulatorViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
 {
 	if (mXrCaret)
 	{
@@ -364,6 +370,56 @@ void SimulatorViewer::HandleCaretMoveKey(const OIS::KeyEvent &arg)
 				break;
 			default:
 				break;
+		}
+
+		if (arg.text != 0 && !mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
+		{
+			if
+			(
+				arg.text != '\x1B'					// Escape
+			)
+			{
+				if (arg.text == '\b')				// Backspace
+				{
+					if (auto selection = mXrCaret->GetAttachedSelection())
+					{
+						selection->DeleteSelected();
+						mXrCaret->StopAttachedSelection();
+					}
+					else
+						mXrCaret->Delete(ContentDirection::Previous);
+				}
+				else if (arg.text == '\x7F')		// Delete
+				{
+					if (auto selection = mXrCaret->GetAttachedSelection())
+					{
+						selection->DeleteSelected();
+						mXrCaret->StopAttachedSelection();
+					}
+					else
+						mXrCaret->Delete(ContentDirection::Next);
+				}
+				else if (arg.text == '\r')			// Carrage Return
+				{
+					if (auto selection = mXrCaret->GetAttachedSelection())
+					{
+						selection->DeleteSelected();
+						mXrCaret->StopAttachedSelection();
+					}
+
+					mXrCaret->Insert(u8"\n");
+				}
+				else								// Regular Text
+				{
+					if (auto selection = mXrCaret->GetAttachedSelection())
+					{
+						selection->DeleteSelected();
+						mXrCaret->StopAttachedSelection();
+					}
+
+					mXrCaret->Insert(utf32({arg.text}));
+				}
+			}
 		}
 	}
 }

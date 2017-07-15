@@ -29,6 +29,8 @@ namespace Sources
 		public:
 			// TODO: Support null source.
 
+			WrapperSource() = delete;
+
 			template <typename U>
 			WrapperSource(const std::shared_ptr<Source<U>> &inner)
 			{

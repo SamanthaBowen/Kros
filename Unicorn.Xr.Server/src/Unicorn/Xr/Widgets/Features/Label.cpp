@@ -52,15 +52,6 @@ Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 {
 	SetSize(0.5, 0.5, 0);
 
-	mValueChangedConnection =
-		AddValueChangedHandler
-		(
-			[this](auto &&o, auto &&n)
-			{
-				HandleValueChanged(n);
-			}
-		);
-
 	UpdateAlignmentAll();
 	mOgreText->SetCharacterHeight(GetCharacterHeight());
 	mOgreText->SetColour(Ogre::ColourValue::White);
@@ -213,9 +204,9 @@ void Label::HandleSceneChanged()
 	UpdateOverflow();
 }
 
-void Label::HandleValueChanged(boost::optional<const Utils::Text::utf8 &> value)
+void Label::HandleValueChanged(boost::optional<const Utils::Text::utf8 &> oldValue, boost::optional<const Utils::Text::utf8 &> newValue)
 {
-	mOgreText->SetText(value ? utf32(*value) : U"<unreadable source>");
+	mOgreText->SetText(newValue ? utf32(*newValue) : U"<unreadable source>");
 	UpdateOverflow();
 }
 

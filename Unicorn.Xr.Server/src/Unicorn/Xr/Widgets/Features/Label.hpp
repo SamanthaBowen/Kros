@@ -64,7 +64,6 @@ namespace Xr
 					OverflowMode GetOverflowMode() const;
 					void SetOverflowMode(OverflowMode overflowMode);
 				private:
-					boost::signals2::scoped_connection mValueChangedConnection;
 					Ogre::SceneNode *mInnerSceneNode;
 					std::unique_ptr<Xr::detail::MovableText> mOgreText;
 
@@ -76,7 +75,7 @@ namespace Xr
 					virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 					virtual void HandleSceneChanged() override;
 
-					void HandleValueChanged(boost::optional<const Utils::Text::utf8 &> value);
+					virtual void HandleValueChanged(boost::optional<const Utils::Text::utf8 &> oldValue, boost::optional<const Utils::Text::utf8 &> newValue) override;
 					virtual void HandleThemeChanged() override;
 
 					void UpdateAlignmentAll();

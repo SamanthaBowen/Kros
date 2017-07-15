@@ -134,6 +134,37 @@ namespace Widgets
 				virtual void HandleInsert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) {}
 				virtual void HandleDelete(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) {}
 			private:
+				virtual void HandleValueChanged(boost::optional<const T &> oldValue, boost::optional<const T &> newValue) override
+				{
+					FixCaretsFromValueChange
+					(
+						oldValue ? oldValue->length(Utils::Text::segment_type::Character) : std::string::npos,
+						newValue ? newValue->length(Utils::Text::segment_type::Character) : 0
+					);
+				}
+
+				virtual boost::signals2::connection AddValueChangedHandler
+				(
+					const std::function
+					<
+						void (boost::optional<Utils::Text::any_text> oldValue, boost::optional<Utils::Text::any_text> newValue)
+					> &func
+				) override
+				{
+					return
+						Feature<Text>::AddValueChangedHandler
+						(
+							[func](auto &&o, auto &&n)
+							{
+								func
+								(
+									o ? boost::optional<Utils::Text::any_text>(*o) : boost::none,
+									n ? boost::optional<Utils::Text::any_text>(*n) : boost::none
+								);
+							}
+						);
+				}
+
 				virtual void AddSelection(const std::shared_ptr<TextSelection> &selection) override
 				{
 					Feature<Text>::AddChild(selection);

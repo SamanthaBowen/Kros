@@ -1,6 +1,7 @@
 #ifndef Unicorn_Xr_Widgets_Features_TextFeatureBase_hpp
 #define Unicorn_Xr_Widgets_Features_TextFeatureBase_hpp
 
+#include <functional>
 #include <memory>
 #include <unordered_set>
 #include <boost/qvm/vec.hpp>
@@ -37,8 +38,17 @@ namespace Widgets
 				virtual Utils::Text::any_text Substring(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) const = 0;
 				virtual void Insert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) = 0;
 				virtual void Delete(Utils::Text::any_text_iterator begin, Utils::Text::any_text_iterator end) = 0;
+
+				virtual boost::signals2::connection AddValueChangedHandler
+				(
+					const std::function
+					<
+						void (boost::optional<Utils::Text::any_text> oldValue, boost::optional<Utils::Text::any_text> newValue)
+					> &func
+				) = 0;
 			protected:
 				void UpdateCarets();
+				void FixCaretsFromValueChange(size_t oldCharLength, size_t newCharLength);
 			private:
 				std::unordered_set<std::shared_ptr<TextCaret>> mCarets;
 

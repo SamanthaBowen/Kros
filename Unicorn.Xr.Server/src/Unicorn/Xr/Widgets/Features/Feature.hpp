@@ -5,6 +5,7 @@
 #include <string>
 
 #include <boost/signals2/signal.hpp>
+#include <boost/signals2/connection.hpp>
 
 #include "Sources/AdapterSource.hpp"
 #include "Sources/StorageSource.hpp"
@@ -26,12 +27,10 @@ namespace Features
 	{
 		private:
 			Sources::WrapperSource<T> mWrapperSource;
+			boost::signals2::connection mValueChangedConnection;
 		public:
-			Feature() = default;
-
 			Feature(const Utils::Text::utf8 &name) :
-				Widget(name),
-				mWrapperSource(std::make_shared<Sources::StorageSource<T>>())
+				Feature(name, std::make_shared<Sources::StorageSource<T>>())
 			{
 			}
 
@@ -40,11 +39,18 @@ namespace Features
 				Widget(name),
 				mWrapperSource(source)
 			{
+				mValueChangedConnection =
+					mWrapperSource.AddValueChangedHandler
+					(
+						[this](auto &&o, auto &&n)
+						{
+							HandleValueChanged(o, n);
+						}
+					);
 			}
 
 			Feature(const Utils::Text::utf8 &name, const T &value) :
-				Widget(name),
-				mWrapperSource(std::make_shared<Sources::StorageSource<T>>(value))
+				Feature(name, std::make_shared<Sources::StorageSource<T>>(value))
 			{
 			}
 
@@ -88,6 +94,10 @@ namespace Features
 			const Sources::WrapperSource<T> *GetWrapperSource() const
 			{
 				return &mWrapperSource;
+			}
+
+			virtual void HandleValueChanged(boost::optional<const T &> oldValue, boost::optional<const T &> newValue)
+			{
 			}
 	};
 }

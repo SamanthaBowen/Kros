@@ -2,7 +2,9 @@
 #define Unicorn_Xr_Widgets_TextSelection_hpp
 
 #include <memory>
+#include <deque>
 #include <boost/signals2/connection.hpp>
+
 #include <Unicorn/Utils/Text/any_text.hpp>
 
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
@@ -15,6 +17,7 @@ namespace Xr
 namespace Widgets
 {
 	class TextCaret;
+	class TextSelectionSpan;
 
 	namespace Features
 	{
@@ -41,6 +44,12 @@ namespace Widgets
 			std::shared_ptr<TextCaret> mCaret0;
 			std::shared_ptr<TextCaret> mCaret1;
 			bool mSelectedAll;
+
+			std::deque<std::shared_ptr<TextSelectionSpan>> mSpans;
+			ssize_t mLineDifference;
+
+			void UpdateSpan0(const std::shared_ptr<TextSelectionSpan> &span, ssize_t newLineDifference);
+			void UpdateSpan1(const std::shared_ptr<TextSelectionSpan> &span, ssize_t newLineDifference);
 	};
 }
 }

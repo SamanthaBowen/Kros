@@ -12,6 +12,8 @@ namespace Xr
 {
 namespace Flow
 {
+	class ContentFlow;
+
 	//! \brief The axis used by ContentDirection.
 	enum class ContentAxis
 	{
@@ -51,6 +53,7 @@ namespace Flow
 			}
 
 			boost::qvm::vec<double, 3> GetPhysicalDirection(ContentFlow flow) const;
+			ContentDirection GetLogicalDirection(ContentFlow flow) const;
 	};
 
 	inline constexpr const ContentDirection ContentDirection::Up =
@@ -163,6 +166,70 @@ namespace Flow
 				return {{0, double(LinearDirection), 0}};
 			case ContentAxis::Z:
 				return {{0, 0, double(LinearDirection)}};
+			default:
+				throw std::invalid_argument("Invalid Flow Direction Axis (not listed in enum)");
+		}
+	}
+
+	inline ContentDirection ContentDirection::GetLogicalDirection(ContentFlow flow) const
+	{
+		switch (Axis)
+		{
+			case ContentAxis::LogicalPrimary:
+			case ContentAxis::LogicalSecondary:
+			case ContentAxis::LogicalTertiary:
+				return *this;
+				break;
+			case ContentAxis::X:
+				switch (flow.Orientation)
+				{
+					case ContentOrientation::Horizontal:
+						return
+							ContentDirection
+							(
+								ContentAxis::LogicalPrimary,
+								ContentLinearDirection(char(flow.PrimaryDirection) * char(LinearDirection))
+							);
+					case ContentOrientation::Vertical:
+						return
+							ContentDirection
+							(
+								ContentAxis::LogicalSecondary,
+								ContentLinearDirection(char(flow.SecondaryDirection) * char(LinearDirection))
+							);
+					default:
+						throw std::invalid_argument("ContentDirection::GetLogicalDirection expects an exact Content Flow.");
+				}
+				break;
+			case ContentAxis::Y:
+				switch (flow.Orientation)
+				{
+					case ContentOrientation::Horizontal:
+						return
+							ContentDirection
+							(
+								ContentAxis::LogicalSecondary,
+								ContentLinearDirection(char(flow.SecondaryDirection) * char(LinearDirection))
+							);
+					case ContentOrientation::Vertical:
+						return
+							ContentDirection
+							(
+								ContentAxis::LogicalPrimary,
+								ContentLinearDirection(char(flow.PrimaryDirection) * char(LinearDirection))
+							);
+					default:
+						throw std::invalid_argument("ContentDirection::GetLogicalDirection expects an exact Content Flow.");
+				}
+				break;
+			case ContentAxis::Z:
+				return
+					ContentDirection
+					(
+						ContentAxis::LogicalTertiary,
+						ContentLinearDirection(-char(LinearDirection))
+					);
+				break;
 			default:
 				throw std::invalid_argument("Invalid Flow Direction Axis (not listed in enum)");
 		}

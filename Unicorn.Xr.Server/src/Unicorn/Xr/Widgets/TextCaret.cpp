@@ -30,8 +30,7 @@ TextCaret::TextCaret
 	mCube(AddChild(yield_shared(new Cube())))
 {
 	mText->AddCaret(static_pointer_cast<TextCaret>(shared_from_this()));
-	UpdatePosition();
-	UpdateSize();
+	OnTextPositionChanged();
 }
 
 TextCaret::TextCaret
@@ -47,8 +46,7 @@ TextCaret::TextCaret
 	mCube(AddChild(yield_shared(new Cube())))
 {
 	mText->AddCaret(static_pointer_cast<TextCaret>(shared_from_this()));
-	UpdatePosition();
-	UpdateSize();
+	OnTextPositionChanged();
 }
 
 bool TextCaret::GetGrabTargetable() const
@@ -79,7 +77,7 @@ void TextCaret::MoveTo(const boost::qvm::vec<double, 3> &spacePosition)
 void TextCaret::MoveTo(const Utils::Text::any_text_iterator &textPosition)
 {
 	mTextPosition = textPosition;
-	UpdatePosition();
+	OnTextPositionChanged();
 }
 
 void TextCaret::Move(ContentDirection direction, Unit unit)
@@ -100,7 +98,7 @@ void TextCaret::Move(ContentDirection direction, Unit unit)
 					{
 						case ContentLinearDirection::Decreasing:
 							mTextPosition.align(segment_type::Line);
-							UpdatePosition();
+							OnTextPositionChanged();
 							break;
 						case ContentLinearDirection::Increasing:
 							mTextPosition.align(segment_type::Line).offset
@@ -108,7 +106,7 @@ void TextCaret::Move(ContentDirection direction, Unit unit)
 								segment_type::Character,
 								mTextPosition.get_line().length(segment_type::Character)
 							);
-							UpdatePosition();
+							OnTextPositionChanged();
 							break;
 						case ContentLinearDirection::Auto:
 							throw invalid_argument("Auto Linear Direction makes no sense for Caret movement.");
@@ -130,7 +128,7 @@ void TextCaret::Move(ContentDirection direction, Unit unit)
 						auto lineLength = mTextPosition.get_line().length(segment_type::Character);
 						mTextPosition.offset(segment_type::Character, min(linechar, lineLength));
 
-						UpdatePosition();
+						OnTextPositionChanged();
 					}
 					break;
 				case Unit::Page:
@@ -140,11 +138,11 @@ void TextCaret::Move(ContentDirection direction, Unit unit)
 					{
 						case ContentLinearDirection::Decreasing:
 							mTextPosition = mText->Begin();
-							UpdatePosition();
+							OnTextPositionChanged();
 							break;
 						case ContentLinearDirection::Increasing:
 							mTextPosition = mText->End();
-							UpdatePosition();
+							OnTextPositionChanged();
 							break;
 						case ContentLinearDirection::Auto:
 							throw invalid_argument("Auto Linear Direction makes no sense for Caret movement.");
@@ -155,7 +153,11 @@ void TextCaret::Move(ContentDirection direction, Unit unit)
 			break;
 		case ContentAxis::X:
 		case ContentAxis::Y:
-			throw logic_error("XY Caret Movement not yet implemented. Sorry!");
+			{
+				const auto flow = mText->GetTextFlow(mTextPosition);
+				Move(direction.GetLogicalDirection(flow), unit);
+			}
+			break;
 		case ContentAxis::LogicalTertiary:
 		case ContentAxis::Z:
 			throw invalid_argument("Can not move Text Caret along the Z axis.");
@@ -165,13 +167,13 @@ void TextCaret::Move(ContentDirection direction, Unit unit)
 void TextCaret::Offset(segment_type segmentType, ssize_t amount)
 {
 	mTextPosition.offset(segmentType, amount);
-	UpdatePosition();
+	OnTextPositionChanged();
 }
 
 void TextCaret::Align(segment_type segmentType)
 {
 	mTextPosition.align(segmentType);
-	UpdatePosition();
+	OnTextPositionChanged();
 }
 
 void TextCaret::Delete(ContentDirection direction, Unit unit)
@@ -213,7 +215,11 @@ void TextCaret::Delete(ContentDirection direction, Unit unit)
 			throw logic_error("Caret-based line deletion not yet implemented. Sorry!");
 		case ContentAxis::X:
 		case ContentAxis::Y:
-			throw logic_error("XY Caret text deletion not yet implemented. Sorry!");
+			{
+				const auto flow = mText->GetTextFlow(mTextPosition);
+				Delete(direction.GetLogicalDirection(flow), unit);
+			}
+			break;
 		case ContentAxis::LogicalTertiary:
 		case ContentAxis::Z:
 			throw invalid_argument("Can not move Text Caret or delete Text along the Z axis.");
@@ -314,11 +320,12 @@ void TextCaret::AttachGrab(const std::shared_ptr<Gestures::Grab> &grab)
 		);
 }
 
-void TextCaret::UpdatePosition()
+void TextCaret::OnTextPositionChanged()
 {
 	UpdateSelectedAll();
 	SetPosition(mText->GetCaretSpacePosition(mTextPosition));
 	UpdateSize();
+	mTextPositionChanged(mTextPosition);
 }
 
 void TextCaret::UpdateSelectedAll()
@@ -343,12 +350,15 @@ void TextCaret::OnGrabMoved(const Pose &oldPose, const Pose &newPose)
 	mTargetPosition += (newPose.Position - oldPose.Position);
 
 	mTextPosition = mText->GetCaretTextPosition(mTargetPosition);
-	UpdatePosition();
+	OnTextPositionChanged();
 }
 
 void TextCaret::UpdateSize()
 {
 	const auto theme = GetTheme();
 
-	SetSize({theme->GetCaretWidth(), mText->GetFontHeight(mTextPosition), theme->GetCaretDepth()});
+	if (mText->GetTextFlow(mTextPosition).Orientation == ContentOrientation::Vertical)
+		SetSize({mText->GetFontSize(mTextPosition), theme->GetCaretThickness(), theme->GetCaretDepth()});
+	else
+		SetSize({theme->GetCaretThickness(), mText->GetFontSize(mTextPosition), theme->GetCaretDepth()});
 }

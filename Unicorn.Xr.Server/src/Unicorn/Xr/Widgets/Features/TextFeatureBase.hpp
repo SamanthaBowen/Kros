@@ -9,6 +9,7 @@
 #include <Unicorn/Utils/Text/any_text_iterator.hpp>
 
 #include "Feature.hpp"
+#include "Unicorn/Xr/Flow/ContentFlow.hpp"
 
 namespace Unicorn
 {
@@ -24,6 +25,7 @@ namespace Widgets
 		class TextFeatureBase
 		{
 			friend class Widgets::TextCaret;
+			friend class Widgets::TextSelection;
 
 			template <typename Text>
 			friend class TextFeature;
@@ -33,7 +35,8 @@ namespace Widgets
 
 				virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<double, 3> &spacePosition) = 0;
 				virtual boost::qvm::vec<double, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const = 0;
-				virtual double GetFontHeight(const Utils::Text::any_text_iterator &textPosition) const = 0;
+				virtual double GetFontSize(const Utils::Text::any_text_iterator &textPosition) const = 0;
+				virtual Flow::ContentFlow GetTextFlow(const Utils::Text::any_text_iterator &textPosition) const = 0;
 
 				virtual Utils::Text::any_text Substring(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) const = 0;
 				virtual void Insert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) = 0;

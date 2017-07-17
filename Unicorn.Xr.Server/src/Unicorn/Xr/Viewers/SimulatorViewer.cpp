@@ -231,7 +231,9 @@ bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
 
 	ray.Start = cursorAbsPose.Position;
 	mXrGesturePointing->SetRay(ray);
-	mXrGestureTouch->SetSphere(Sphere(cursorAbsPose.Position, cTouchRadius));
+
+	if (mXrGestureTouch)
+		mXrGestureTouch->SetSphere(Sphere(cursorAbsPose.Position, cTouchRadius));
 
 	if (mXrGestureGrabPrimary)
 	{
@@ -251,7 +253,9 @@ bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
 	if (auto root = GetRoot())
 	{
 		root->InjectGesture(mXrGesturePointing);
-		root->InjectGesture(mXrGestureTouch);
+
+		if (mXrGestureTouch)
+			root->InjectGesture(mXrGestureTouch);
 
 		if (mXrGestureGrabPrimary)
 			root->InjectGesture(mXrGestureGrabPrimary);
@@ -338,6 +342,21 @@ bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 				}
 			}
 			break;
+		case KeyCode::KC_T:
+			if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
+			{
+				if (mXrGestureTouch)
+					mXrGestureTouch = nullptr;
+				else
+				{
+					mXrGestureTouch =
+						make_shared<Gestures::AbsoluteTouch>
+						(
+							static_pointer_cast<Viewer>(shared_from_this())
+						);
+				}
+			}
+			break;
 		default:
 			break;
 	}
@@ -369,19 +388,19 @@ void SimulatorViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
 		{
 			case KeyCode::KC_LEFT:
 				HandleCaretSelectKey();
-				mXrCaret->Move(ContentDirection::Previous);
+				mXrCaret->Move(ContentDirection::Left);
 				break;
 			case KeyCode::KC_RIGHT:
 				HandleCaretSelectKey();
-				mXrCaret->Move(ContentDirection::Next);
+				mXrCaret->Move(ContentDirection::Right);
 				break;
 			case KeyCode::KC_UP:
 				HandleCaretSelectKey();
-				mXrCaret->Move(ContentDirection::PreviousLine);
+				mXrCaret->Move(ContentDirection::Up);
 				break;
 			case KeyCode::KC_DOWN:
 				HandleCaretSelectKey();
-				mXrCaret->Move(ContentDirection::NextLine);
+				mXrCaret->Move(ContentDirection::Down);
 				break;
 			case KeyCode::KC_HOME:
 				HandleCaretSelectKey();

@@ -81,6 +81,9 @@ namespace Xr
 				std::shared_ptr<Viewers::Viewer> GetViewer() const;
 				Utils::Text::any_text_iterator GetTextPosition() const;
 
+				template <typename Func>
+				boost::signals2::connection AddTextPositionChangedHandler(Func &&func) { return mTextPositionChanged.connect(func); }
+
 				void MoveTo(const boost::qvm::vec<double, 3> &spacePosition);
 				void MoveTo(const Utils::Text::any_text_iterator &textPosition);
 				void Move(Flow::ContentDirection direction, Unit unit = Unit::Character);
@@ -95,6 +98,11 @@ namespace Xr
 			protected:
 				virtual void HandleThemeChanged() override;
 			private:
+				boost::signals2::signal
+				<
+					void(const Utils::Text::any_text_iterator &newIter)
+				> mTextPositionChanged;
+
 				std::shared_ptr<Viewers::Viewer> mViewer;
 				std::shared_ptr<Features::TextFeatureBase> mText;
 				Utils::Text::any_text_iterator mTextPosition;
@@ -110,7 +118,7 @@ namespace Xr
 				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
 
 				void AttachGrab(const std::shared_ptr<Gestures::Grab> &grab);
-				void UpdatePosition();
+				void OnTextPositionChanged();
 				void UpdateSelectedAll();
 				void OnGrabMoved(const Pose &oldPose, const Pose &newPose);
 				void UpdateSize();

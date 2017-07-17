@@ -11,7 +11,7 @@ using namespace Unicorn::Xr::Widgets::Features;
 void TextFeatureBase::UpdateCarets()
 {
 	for (auto &&caret : mCarets)
-		caret->UpdatePosition();
+		caret->OnTextPositionChanged();
 }
 
 void TextFeatureBase::FixCaretsFromValueChange(size_t oldCodeunitLength, size_t newCodeunitLength)

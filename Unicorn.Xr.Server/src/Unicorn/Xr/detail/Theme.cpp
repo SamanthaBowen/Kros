@@ -450,7 +450,7 @@ double Theme::GetButtonMaxTravel() const
 	return 0.75 * GetButtonSlotDepth();
 }
 
-double Theme::GetCaretWidth() const
+double Theme::GetCaretThickness() const
 {
 	return 0.005;
 }

@@ -151,9 +151,14 @@ vec<double, 3> Label::GetCaretSpacePosition(const any_text_iterator &textPositio
 	return result;
 }
 
-double Label::GetFontHeight(const any_text_iterator &textPosition) const
+double Label::GetFontSize(const any_text_iterator &textPosition) const
 {
 	return GetCharacterHeight() * (mInnerSceneNode ? mInnerSceneNode->getScale().y : 1.0);
+}
+
+ContentFlow Label::GetTextFlow(const any_text_iterator &textPosition) const
+{
+	return ContentFlow::LtrTtb;
 }
 
 ContentAlignment Label::GetAlignment() const

@@ -50,7 +50,8 @@ namespace Xr
 
 					virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<double, 3> &spacePosition) override;
 					virtual boost::qvm::vec<double, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const override;
-					virtual double GetFontHeight(const Utils::Text::any_text_iterator &textPosition) const override;
+					virtual double GetFontSize(const Utils::Text::any_text_iterator &textPosition) const override;
+					virtual Flow::ContentFlow GetTextFlow(const Utils::Text::any_text_iterator &textPosition) const override;
 
 					Flow::ContentAlignment GetAlignment() const;
 					void SetAlignment(const Flow::ContentAlignment &alignment);

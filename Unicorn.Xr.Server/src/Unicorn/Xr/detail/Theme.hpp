@@ -31,7 +31,7 @@ namespace detail
 			double GetButtonSlotInnerMargin() const;
 			double GetButtonMaxTravel() const;
 
-			double GetCaretWidth() const;
+			double GetCaretThickness() const;
 			double GetCaretDepth() const;
 
 			const Ogre::MaterialPtr &GetRegularMaterial();

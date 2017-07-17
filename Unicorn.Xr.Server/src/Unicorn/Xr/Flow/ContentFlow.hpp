@@ -21,7 +21,10 @@ namespace Flow
 	class ContentFlow
 	{
 		public:
+			static const ContentLinearDirection TertiaryDirection;
 			static const ContentFlow LtrTtb;	//!< Left-to-Right then Top-to-Bottom
+			static const ContentFlow RtlTtb;	//!< Right-to-Left then Top-to-Bottom
+			static const ContentFlow TtbLtr;	//!< Top-to-Bottom then Left-to-Right
 
 			ContentOrientation Orientation;				//!< The orientation of lines of content (such as text).
 			ContentLinearDirection PrimaryDirection;	//!< The direction that a line of content is placed.
@@ -66,12 +69,30 @@ namespace Flow
 			}
 	};
 
+	inline constexpr const ContentLinearDirection TertiaryDirection = ContentLinearDirection::Decreasing;
+
 	inline constexpr const ContentFlow ContentFlow::LtrTtb =
 		ContentFlow
 		(
 			ContentOrientation::Horizontal,
 			ContentLinearDirection::Increasing,
 			ContentLinearDirection::Decreasing
+		);
+
+	inline constexpr const ContentFlow ContentFlow::RtlTtb =
+		ContentFlow
+		(
+			ContentOrientation::Horizontal,
+			ContentLinearDirection::Decreasing,
+			ContentLinearDirection::Decreasing
+		);
+
+	inline constexpr const ContentFlow ContentFlow::TtbLtr =
+		ContentFlow
+		(
+			ContentOrientation::Vertical,
+			ContentLinearDirection::Decreasing,
+			ContentLinearDirection::Increasing
 		);
 }
 }

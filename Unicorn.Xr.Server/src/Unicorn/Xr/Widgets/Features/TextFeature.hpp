@@ -137,7 +137,7 @@ namespace Widgets
 					touch->GetViewer()->ConsiderCaret
 					(
 						std::static_pointer_cast<TextFeature>(Widget::shared_from_this()),
-						touch->GetSphere().Center - Feature<Text>::GetPosition()
+						boost::qvm::XYZ(Entity::GetWorldToSelfTransformationMatrix() * boost::qvm::XYZ1(touch->GetSphere().Center))
 					);
 				}
 

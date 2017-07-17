@@ -272,19 +272,20 @@ void TextCaret::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<doubl
 
 void TextCaret::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
-	// TODO: Check if Gesture is owned by Viewer.
-
-	if (mGrab)
+	if (grab->GetViewer() == mViewer)
 	{
-		if (!mSelection)
-			StartAttachedSelection();
-		else
-			mSelection->GetOppositeCaret(static_pointer_cast<TextCaret>(shared_from_this()))->MoveTo(mTextPosition);
+		if (mGrab)
+		{
+			if (!mSelection)
+				StartAttachedSelection();
+			else
+				mSelection->GetOppositeCaret(static_pointer_cast<TextCaret>(shared_from_this()))->MoveTo(mTextPosition);
 
-		mSelection->GetOppositeCaret(static_pointer_cast<TextCaret>(shared_from_this()))->AttachGrab(grab);
+			mSelection->GetOppositeCaret(static_pointer_cast<TextCaret>(shared_from_this()))->AttachGrab(grab);
+		}
+		else
+			AttachGrab(grab);
 	}
-	else
-		AttachGrab(grab);
 }
 
 void TextCaret::AttachGrab(const std::shared_ptr<Gestures::Grab> &grab)

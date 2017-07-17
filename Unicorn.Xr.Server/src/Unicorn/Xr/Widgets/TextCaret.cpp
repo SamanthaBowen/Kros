@@ -154,7 +154,7 @@ void TextCaret::Move(ContentDirection direction, Unit unit)
 		case ContentAxis::X:
 		case ContentAxis::Y:
 			{
-				const auto flow = mText->GetTextFlow(mTextPosition);
+				const auto flow = mText->GetTextDirectionAt(mTextPosition);
 				Move(direction.GetLogicalDirection(flow), unit);
 			}
 			break;
@@ -216,7 +216,7 @@ void TextCaret::Delete(ContentDirection direction, Unit unit)
 		case ContentAxis::X:
 		case ContentAxis::Y:
 			{
-				const auto flow = mText->GetTextFlow(mTextPosition);
+				const auto flow = mText->GetTextDirectionAt(mTextPosition);
 				Delete(direction.GetLogicalDirection(flow), unit);
 			}
 			break;
@@ -357,7 +357,7 @@ void TextCaret::UpdateSize()
 {
 	const auto theme = GetTheme();
 
-	if (mText->GetTextFlow(mTextPosition).Orientation == ContentOrientation::Vertical)
+	if (mText->GetTextDirectionAt(mTextPosition).Orientation == ContentOrientation::Vertical)
 		SetSize({mText->GetFontSize(mTextPosition), theme->GetCaretThickness(), theme->GetCaretDepth()});
 	else
 		SetSize({theme->GetCaretThickness(), mText->GetFontSize(mTextPosition), theme->GetCaretDepth()});

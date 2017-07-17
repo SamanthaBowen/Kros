@@ -416,6 +416,14 @@ void SimulatorViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
 				else
 					mXrCaret->Move(ContentDirection::Next, TextCaret::Unit::Document);
 				break;
+			case KeyCode::KC_PGUP:
+				HandleCaretSelectKey();
+				mXrCaret->Move(ContentDirection::PreviousLine, TextCaret::Unit::Document);
+				break;
+			case KeyCode::KC_PGDOWN:
+				HandleCaretSelectKey();
+				mXrCaret->Move(ContentDirection::NextLine, TextCaret::Unit::Document);
+				break;
 			case KeyCode::KC_NUMPAD0:
 			case KeyCode::KC_NUMPAD1:
 			case KeyCode::KC_NUMPAD2:

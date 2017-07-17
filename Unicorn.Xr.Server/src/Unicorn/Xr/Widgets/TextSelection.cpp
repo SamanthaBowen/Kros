@@ -229,7 +229,7 @@ void TextSelection::SetSpan(const shared_ptr<TextSelectionSpan> &span, const any
 
 	span->SetPosition((iter0S + iter1S) / 2);
 
-	switch (text->GetTextFlow(iter0).Orientation)
+	switch (text->GetTextDirectionAt(iter0).Orientation)
 	{
 		case ContentOrientation::Vertical:
 			span->SetSize

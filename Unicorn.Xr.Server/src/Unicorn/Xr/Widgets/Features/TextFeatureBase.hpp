@@ -36,7 +36,7 @@ namespace Widgets
 				virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<double, 3> &spacePosition) = 0;
 				virtual boost::qvm::vec<double, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const = 0;
 				virtual double GetFontSize(const Utils::Text::any_text_iterator &textPosition) const = 0;
-				virtual Flow::ContentFlow GetTextFlow(const Utils::Text::any_text_iterator &textPosition) const = 0;
+				virtual Flow::ContentFlow GetTextDirectionAt(const Utils::Text::any_text_iterator &textPosition) const = 0;
 
 				virtual Utils::Text::any_text Substring(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) const = 0;
 				virtual void Insert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) = 0;

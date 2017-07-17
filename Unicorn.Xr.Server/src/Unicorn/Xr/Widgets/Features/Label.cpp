@@ -47,7 +47,7 @@ Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 		)
 	),
 	mCharacterHeightSource(0.04),
-	mDirectionSource(ContentFlow::LtrTtb),
+	mTextFlowSource(ContentFlow::LtrTtb),
 	mOverflowModeSource(OverflowMode::Scale)
 {
 	SetSize(0.5, 0.5, 0);
@@ -76,7 +76,7 @@ Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 		}
 	);
 
-	mDirectionSource.AddValueChangedHandler
+	mTextFlowSource.AddValueChangedHandler
 	(
 		[this](auto &&o, auto &&n)
 		{
@@ -156,7 +156,7 @@ double Label::GetFontSize(const any_text_iterator &textPosition) const
 	return GetCharacterHeight() * (mInnerSceneNode ? mInnerSceneNode->getScale().y : 1.0);
 }
 
-ContentFlow Label::GetTextFlow(const any_text_iterator &textPosition) const
+ContentFlow Label::GetTextDirectionAt(const any_text_iterator &textPosition) const
 {
 	return ContentFlow::LtrTtb;
 }
@@ -181,14 +181,14 @@ void Label::SetCharacterHeight(double characterHeight)
 	mCharacterHeightSource.SetValue(characterHeight);
 }
 
-ContentFlow Label::GetDirection() const
+ContentFlow Label::GetTextFlow() const
 {
-	return mDirectionSource.GetValue();
+	return mTextFlowSource.GetValue();
 }
 
-void Label::SetDirection(const ContentFlow &direction)
+void Label::SetTextFlow(const ContentFlow &textFlow)
 {
-	mDirectionSource.SetValue(direction);
+	mTextFlowSource.SetValue(textFlow);
 }
 
 Label::OverflowMode Label::GetOverflowMode() const
@@ -234,7 +234,7 @@ void Label::HandleThemeChanged()
 
 void Label::UpdateAlignmentAll()
 {
-	auto vec = mAlignmentSource.GetValue().GetXYZ(mDirectionSource.GetValue());
+	auto vec = mAlignmentSource.GetValue().GetXYZ(mTextFlowSource.GetValue());
 
 	mOgreText->SetAlignment(Ogre::Vector2(X(vec), Y(vec)));
 
@@ -244,7 +244,7 @@ void Label::UpdateAlignmentAll()
 
 void Label::UpdateAlignmentExternalOnly()
 {
-	auto vec = mAlignmentSource.GetValue().GetXYZ(mDirectionSource.GetValue());
+	auto vec = mAlignmentSource.GetValue().GetXYZ(mTextFlowSource.GetValue());
 
 	if (GetSceneNode())
 		mInnerSceneNode->setPosition(X(GetSize())/2 * X(vec), Y(GetSize())/2 * Y(vec), Z(GetSize())/2 * Z(vec));

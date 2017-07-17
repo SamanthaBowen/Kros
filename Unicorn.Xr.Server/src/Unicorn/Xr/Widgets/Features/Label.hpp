@@ -51,7 +51,7 @@ namespace Xr
 					virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<double, 3> &spacePosition) override;
 					virtual boost::qvm::vec<double, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const override;
 					virtual double GetFontSize(const Utils::Text::any_text_iterator &textPosition) const override;
-					virtual Flow::ContentFlow GetTextFlow(const Utils::Text::any_text_iterator &textPosition) const override;
+					virtual Flow::ContentFlow GetTextDirectionAt(const Utils::Text::any_text_iterator &textPosition) const override;
 
 					Flow::ContentAlignment GetAlignment() const;
 					void SetAlignment(const Flow::ContentAlignment &alignment);
@@ -59,8 +59,8 @@ namespace Xr
 					double GetCharacterHeight() const;
 					void SetCharacterHeight(double characterHeight);
 
-					Flow::ContentFlow GetDirection() const;
-					void SetDirection(const Flow::ContentFlow &direction);
+					Flow::ContentFlow GetTextFlow() const;
+					void SetTextFlow(const Flow::ContentFlow &textFlow);
 
 					OverflowMode GetOverflowMode() const;
 					void SetOverflowMode(OverflowMode overflowMode);
@@ -70,7 +70,7 @@ namespace Xr
 
 					Sources::WrapperSource<Flow::ContentAlignment> mAlignmentSource;
 					Sources::WrapperSource<double> mCharacterHeightSource;
-					Sources::WrapperSource<Flow::ContentFlow> mDirectionSource;
+					Sources::WrapperSource<Flow::ContentFlow> mTextFlowSource;
 					Sources::WrapperSource<OverflowMode> mOverflowModeSource;
 
 					virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;

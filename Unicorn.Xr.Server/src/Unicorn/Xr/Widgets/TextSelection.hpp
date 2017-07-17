@@ -50,6 +50,13 @@ namespace Widgets
 
 			void UpdateSpan0(const std::shared_ptr<TextSelectionSpan> &span, ssize_t newLineDifference);
 			void UpdateSpan1(const std::shared_ptr<TextSelectionSpan> &span, ssize_t newLineDifference);
+
+			void SetSpan
+			(
+				const std::shared_ptr<TextSelectionSpan> &span,
+				const Utils::Text::any_text_iterator &iter0,
+				const Utils::Text::any_text_iterator &iter1
+			);
 	};
 }
 }

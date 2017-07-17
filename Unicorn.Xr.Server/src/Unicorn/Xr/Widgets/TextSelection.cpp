@@ -8,6 +8,7 @@
 using namespace std;
 using namespace Unicorn::Utils::Text;
 
+using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Widgets;
 
 TextSelection::TextSelection(const std::shared_ptr<TextCaret> &caret0, const std::shared_ptr<TextCaret> &caret1) :
@@ -158,52 +159,26 @@ void TextSelection::UpdateSpan0(const std::shared_ptr<TextSelectionSpan> &span, 
 	{
 		auto lineStartT = lineCaretT;
 		lineStartT.align(segment_type::Line);
-		const auto lineStartS = text->GetCaretSpacePosition(lineStartT);
 
 		if (mLineDifference != newLineDifference)
 			lineCaretT.offset(segment_type::CodeUnit, lineCaretT.get_line().length(segment_type::CodeUnit));
 
-		const auto lineCaretS = text->GetCaretSpacePosition(lineCaretT);
-
-		span->SetPosition((lineCaretS + lineStartS) / 2);
-		span->SetSize
-		(
-			abs(X(lineCaretS) - X(lineStartS)),
-			text->GetFontSize(lineCaretT),
-			GetTheme()->GetCaretThickness()
-		);
+		SetSpan(span, lineCaretT, lineStartT);
 	}
 	else if (mLineDifference == 0)
 	{
 		if (mLineDifference < newLineDifference)
 			lineCaretT.offset(segment_type::CodeUnit, lineCaretT.get_line().length(segment_type::CodeUnit));
 
-		auto lineCaret0S = text->GetCaretSpacePosition(lineCaretT);
-
-		span->SetPosition((lineCaret0S + mCaret1->GetPosition()) / 2);
-		span->SetSize
-		(
-			abs(X(lineCaret0S) - X(mCaret1->GetPosition())),
-			text->GetFontSize(lineCaretT),
-			GetTheme()->GetCaretThickness()
-		);
+		SetSpan(span, lineCaretT, mCaret1->mTextPosition);
 	}
 	else //if (0 < mLineDifference)
 	{
 		auto lineEndT = lineCaretT;
 		lineEndT.align(segment_type::Line);
 		lineEndT.offset(segment_type::CodeUnit, lineEndT.get_line().length(segment_type::CodeUnit));
-		const auto lineEndS = text->GetCaretSpacePosition(lineEndT);
 
-		const auto lineCaretS = text->GetCaretSpacePosition(lineCaretT);
-
-		span->SetPosition((lineCaretS + lineEndS) / 2);
-		span->SetSize
-		(
-			abs(X(lineCaretS) - X(lineEndS)),
-			text->GetFontSize(lineCaretT),
-			GetTheme()->GetCaretThickness()
-		);
+		SetSpan(span, lineCaretT, lineEndT);
 	}
 }
 
@@ -223,51 +198,54 @@ void TextSelection::UpdateSpan1(const std::shared_ptr<TextSelectionSpan> &span, 
 	{
 		auto lineStartT = lineCaretT;
 		lineStartT.align(segment_type::Line);
-		const auto lineStartS = text->GetCaretSpacePosition(lineStartT);
 
 		if (mLineDifference != newLineDifference)
 			lineCaretT.offset(segment_type::CodeUnit, lineCaretT.get_line().length(segment_type::CodeUnit));
 
-		const auto lineCaretS = text->GetCaretSpacePosition(lineCaretT);
-
-		span->SetPosition((lineCaretS + lineStartS) / 2);
-		span->SetSize
-		(
-			abs(X(lineCaretS) - X(lineStartS)),
-			text->GetFontSize(lineCaretT),
-			GetTheme()->GetCaretThickness()
-		);
+		SetSpan(span, lineCaretT, lineStartT);
 	}
 	else if (mLineDifference == 0)
 	{
 		if (newLineDifference < mLineDifference)
 			lineCaretT.offset(segment_type::CodeUnit, lineCaretT.get_line().length(segment_type::CodeUnit));
 
-		auto lineCaret0S = text->GetCaretSpacePosition(lineCaretT);
-
-		span->SetPosition((lineCaret0S + mCaret0->GetPosition()) / 2);
-		span->SetSize
-		(
-			abs(X(lineCaret0S) - X(mCaret0->GetPosition())),
-			text->GetFontSize(lineCaretT),
-			GetTheme()->GetCaretThickness()
-		);
+		SetSpan(span, lineCaretT, mCaret0->mTextPosition);
 	}
 	else //if (0 < mLineDifference)
 	{
 		auto lineEndT = lineCaretT;
 		lineEndT.align(segment_type::Line);
 		lineEndT.offset(segment_type::CodeUnit, lineEndT.get_line().length(segment_type::CodeUnit));
-		const auto lineEndS = text->GetCaretSpacePosition(lineEndT);
 
-		const auto lineCaretS = text->GetCaretSpacePosition(lineCaretT);
+		SetSpan(span, lineCaretT, lineEndT);
+	}
+}
 
-		span->SetPosition((lineCaretS + lineEndS) / 2);
-		span->SetSize
-		(
-			abs(X(lineCaretS) - X(lineEndS)),
-			text->GetFontSize(lineCaretT),
-			GetTheme()->GetCaretThickness()
-		);
+void TextSelection::SetSpan(const shared_ptr<TextSelectionSpan> &span, const any_text_iterator &iter0, const any_text_iterator &iter1)
+{
+	const auto text = mCaret0->mText;
+	const auto iter0S = text->GetCaretSpacePosition(iter0);
+	const auto iter1S = text->GetCaretSpacePosition(iter1);
+
+	span->SetPosition((iter0S + iter1S) / 2);
+
+	switch (text->GetTextFlow(iter0).Orientation)
+	{
+		case ContentOrientation::Vertical:
+			span->SetSize
+			(
+				text->GetFontSize(iter0),
+				abs(Y(iter0S) - Y(iter1S)),
+				GetTheme()->GetCaretThickness()
+			);
+			break;
+		default:
+			span->SetSize
+			(
+				abs(X(iter0S) - X(iter1S)),
+				text->GetFontSize(iter0),
+				GetTheme()->GetCaretThickness()
+			);
+			break;
 	}
 }

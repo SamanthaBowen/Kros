@@ -16,9 +16,17 @@ namespace Widgets
 {
 	class TextCaret;
 
+	namespace Features
+	{
+		class TextFeatureBase;
+	}
+
 	class TextSelection :
 		public Widget
 	{
+		friend class TextCaret;
+		friend class Features::TextFeatureBase;
+
 		public:
 			TextSelection(const std::shared_ptr<TextCaret> &caret0, const std::shared_ptr<TextCaret> &caret1);
 
@@ -32,6 +40,7 @@ namespace Widgets
 
 			std::shared_ptr<TextCaret> mCaret0;
 			std::shared_ptr<TextCaret> mCaret1;
+			bool mSelectedAll;
 	};
 }
 }

@@ -38,13 +38,19 @@ namespace Xr
 		namespace Features
 		{
 			class TextFeatureBase;
+
+			template <typename Text>
+			class TextFeature;
 		}
 
 		class TextCaret :
 			public Widget
 		{
-			friend class Features::TextFeatureBase;
 			friend class TextSelection;
+			friend class Features::TextFeatureBase;
+
+			template <typename Text>
+			friend class Features::TextFeature;
 
 			public:
 				enum class Unit
@@ -105,6 +111,7 @@ namespace Xr
 
 				void AttachGrab(const std::shared_ptr<Gestures::Grab> &grab);
 				void UpdatePosition();
+				void UpdateSelectedAll();
 				void OnGrabMoved(const Pose &oldPose, const Pose &newPose);
 				void UpdateSize();
 		};

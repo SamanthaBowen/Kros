@@ -43,10 +43,16 @@ namespace detail
 								}
 							);
 					}
+
+					void Recache()
+					{
+						Cache = Source->GetValue();
+					}
 			};
 
 			mutable std::shared_ptr<CachedSource> mCachedSource;
-			mutable TextIter mIterator;
+			mutable TextIter mCachedIterator;
+			size_t mCodeUnitIndex;
 			boost::signals2::scoped_connection mSourceValueChanged;
 
 			bool SameSource(const SourceTextIterator &rhs) const
@@ -65,13 +71,24 @@ namespace detail
 					return false;
 			}
 
+			void HandleValueChanged()
+			{
+				size_t length = mCachedSource->Cache.length(Utils::Text::segment_type::CodeUnit);
+
+				if (mCodeUnitIndex > length)
+					mCodeUnitIndex = length;
+
+				// Cache reset, so must the iterator.
+				ResetIterator();
+			}
+
 			void ResetIterator() const
 			{
-				mIterator =
+				mCachedIterator =
 					mCachedSource->Cache.begin().offset
 					(
 						Utils::Text::segment_type::CodeUnit,
-						mIterator.get_codeunit_index()
+						mCodeUnitIndex
 					);
 			}
 		public:
@@ -87,43 +104,43 @@ namespace detail
 
 			explicit SourceTextIterator(Source<Text> *source, bool end = false) :
 				mCachedSource(std::make_shared<CachedSource>(source)),
-				mIterator(end ? mCachedSource->Cache.end() : mCachedSource->Cache.begin())
+				mCachedIterator(end ? mCachedSource->Cache.end() : mCachedSource->Cache.begin()),
+				mCodeUnitIndex(mCachedIterator.get_codeunit_index())
 			{
 				mSourceValueChanged =
 					mCachedSource->Source->AddValueChangedHandler
 					(
 						[this](auto &&o, auto &&n)
 						{
-							// Cache reset, so must the iterator.
-							ResetIterator();
+							HandleValueChanged();
 						}
 					);
 			}
 
 			SourceTextIterator(const SourceTextIterator &other) :
 				mCachedSource(other.mCachedSource),
-				mIterator(other.mIterator)
+				mCachedIterator(other.mCachedIterator),
+				mCodeUnitIndex(other.mCodeUnitIndex)
 			{
 				mSourceValueChanged =
 					mCachedSource->Source->AddValueChangedHandler
 					(
 						[this](auto &&o, auto &&n)
 						{
-							// Cache reset, so must the iterator.
-							ResetIterator();
+							HandleValueChanged();
 						}
 					);
 			}
 
 			explicit operator TextIter() const
 			{
-				return mIterator;
+				return mCachedIterator;
 			}
 
 			bool operator ==(const SourceTextIterator &rhs) const
 			{
 				if (SameSource(rhs))
-					return mIterator == rhs.mIterator;
+					return mCachedIterator == rhs.mCachedIterator;
 				else
 					return false;
 			}
@@ -136,7 +153,7 @@ namespace detail
 			bool operator <(const SourceTextIterator &rhs) const
 			{
 				if (SameSource(rhs))
-					return mIterator < rhs.mIterator;
+					return mCachedIterator < rhs.mCachedIterator;
 				else
 					return false;
 			}
@@ -144,61 +161,77 @@ namespace detail
 			bool operator <=(const SourceTextIterator &rhs) const
 			{
 				if (SameSource(rhs))
-					return mIterator <= rhs.mIterator;
+					return mCachedIterator <= rhs.mCachedIterator;
 				else
 					return false;
 			}
 
 			char32_t get_codepoint() const
 			{
-				return mIterator.get_codepoint();
+				return mCachedIterator.get_codepoint();
 			}
 
 			Text get_character() const
 			{
-				return mIterator.get_character();
+				return mCachedIterator.get_character();
 			}
 
 			Text get_line() const
 			{
-				return mIterator.get_line();
+				return mCachedIterator.get_line();
 			}
 
 			SourceTextIterator &offset(Utils::Text::segment_type type, ssize_t amount)
 			{
-				mIterator.offset(type, amount);
+				mCachedIterator.offset(type, amount);
+				mCodeUnitIndex = mCachedIterator.get_codeunit_index();
+
 				return *this;
 			}
 
 			SourceTextIterator &align(Utils::Text::segment_type type)
 			{
-				mIterator.align(type);
+				mCachedIterator.align(type);
+				mCodeUnitIndex = mCachedIterator.get_codeunit_index();
 				return *this;
 			}
 
 			size_t get_codeunit_index() const
 			{
-				return mIterator.get_codeunit_index();
+				return mCachedIterator.get_codeunit_index();
 			}
 
 			size_t get_codepoint_index() const
 			{
-				return mIterator.get_codepoint_index();
+				return mCachedIterator.get_codepoint_index();
 			}
 
 			size_t get_character_index() const
 			{
-				return mIterator.get_character_index();
+				return mCachedIterator.get_character_index();
 			}
 
 			size_t get_line_index() const
 			{
-				return mIterator.get_line_index();
+				return mCachedIterator.get_line_index();
 			}
 
 			size_t get_linechar_index() const
 			{
-				return mIterator.get_linechar_index();
+				return mCachedIterator.get_linechar_index();
+			}
+
+			void Recache()
+			{
+				mCachedSource->Recache();
+
+				size_t length = mCachedSource->Cache.length(Utils::Text::segment_type::CodeUnit);
+
+				if (mCodeUnitIndex > length)
+					mCodeUnitIndex = length;
+
+				// Cache reset, so must the iterator.
+				ResetIterator();
 			}
 	};
 }

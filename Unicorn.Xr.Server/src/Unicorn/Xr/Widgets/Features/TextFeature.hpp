@@ -27,10 +27,13 @@ namespace Widgets
 		class TextFeature :
 			public Feature<Text>, public TextFeatureBase
 		{
+			private:
+				bool mTextChangeWarrented;
 			public:
 				template <typename Source>
 				TextFeature(const Utils::Text::utf8 &name, Source &&source) :
-					Feature<Text>(name, source)
+					Feature<Text>(name, source),
+					mTextChangeWarrented(false)
 				{
 				}
 
@@ -68,19 +71,23 @@ namespace Widgets
 					if (IsWritable())
 					{
 						Text value = Feature<Text>::GetValue();
+						Text textToInsert = text;
 
 						// HACK: If this works, it's only because insert isn't picky about which string the iterator points to.
 						//       As long as the strings are the same value.
 
-						value.insert(typename Text::text_iterator(itr.any_cast<detail::SourceTextIterator<Text>>()), text);
+						value.insert(typename Text::text_iterator(itr.any_cast<detail::SourceTextIterator<Text>>()), textToInsert);
 
 						if (!Utils::Text::is_mutable_text_v<const Text>)
+						{
+							mTextChangeWarrented = true;
 							Feature<Text>::SetValue(value);
+						}
 
 						for (auto &&caret : mCarets)
 						{
 							if (itr <= caret->GetTextPosition())
-								caret->Offset(Utils::Text::segment_type::Character, text.length(Utils::Text::segment_type::Character));
+								caret->Offset(Utils::Text::segment_type::CodeUnit, textToInsert.length(Utils::Text::segment_type::CodeUnit));
 						}
 
 						HandleInsert(itr, text);
@@ -101,7 +108,7 @@ namespace Widgets
 							auto caretTextPosition = caret->GetTextPosition();
 
 							if (end <= caretTextPosition)
-								caret->Offset(Utils::Text::segment_type::Character, begin.get_character_index() - end.get_character_index());
+								caret->Offset(Utils::Text::segment_type::CodeUnit, begin.get_codeunit_index() - end.get_codeunit_index());
 							else if (begin <= caretTextPosition)
 								caret->MoveTo(begin);
 						}
@@ -113,7 +120,10 @@ namespace Widgets
 						);
 
 						if (!Utils::Text::is_mutable_text_v<const Text>)
+						{
+							mTextChangeWarrented = true;
 							Feature<Text>::SetValue(value);
+						}
 
 						HandleDelete(begin, end);
 
@@ -131,40 +141,26 @@ namespace Widgets
 					);
 				}
 
+				virtual void HandleValueChanged(boost::optional<const Text &> oldValue, boost::optional<const Text &> newValue) override
+				{
+					if (mTextChangeWarrented)
+						mTextChangeWarrented = false;
+					else
+					{
+						for (auto &&caret : mCarets)
+							caret->mTextPosition.template any_cast<detail::SourceTextIterator<Text>>().Recache();
+
+						FixCaretsFromValueChange
+						(
+							oldValue ? oldValue->length(Utils::Text::segment_type::CodeUnit) : std::string::npos,
+							newValue ? newValue->length(Utils::Text::segment_type::CodeUnit) : 0
+						);
+					}
+				}
+
 				virtual void HandleInsert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) {}
 				virtual void HandleDelete(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) {}
 			private:
-				virtual void HandleValueChanged(boost::optional<const T &> oldValue, boost::optional<const T &> newValue) override
-				{
-					FixCaretsFromValueChange
-					(
-						oldValue ? oldValue->length(Utils::Text::segment_type::Character) : std::string::npos,
-						newValue ? newValue->length(Utils::Text::segment_type::Character) : 0
-					);
-				}
-
-				virtual boost::signals2::connection AddValueChangedHandler
-				(
-					const std::function
-					<
-						void (boost::optional<Utils::Text::any_text> oldValue, boost::optional<Utils::Text::any_text> newValue)
-					> &func
-				) override
-				{
-					return
-						Feature<Text>::AddValueChangedHandler
-						(
-							[func](auto &&o, auto &&n)
-							{
-								func
-								(
-									o ? boost::optional<Utils::Text::any_text>(*o) : boost::none,
-									n ? boost::optional<Utils::Text::any_text>(*n) : boost::none
-								);
-							}
-						);
-				}
-
 				virtual void AddSelection(const std::shared_ptr<TextSelection> &selection) override
 				{
 					Feature<Text>::AddChild(selection);

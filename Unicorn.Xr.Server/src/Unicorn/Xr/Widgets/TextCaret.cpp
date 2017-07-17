@@ -315,8 +315,26 @@ void TextCaret::AttachGrab(const std::shared_ptr<Gestures::Grab> &grab)
 
 void TextCaret::UpdatePosition()
 {
+	UpdateSelectedAll();
 	SetPosition(mText->GetCaretSpacePosition(mTextPosition));
 	UpdateSize();
+}
+
+void TextCaret::UpdateSelectedAll()
+{
+	if (auto &&selection = mSelection)
+	{
+		size_t pos0 = selection->mCaret0->mTextPosition.get_codeunit_index();
+		size_t pos1 = selection->mCaret1->mTextPosition.get_codeunit_index();
+		size_t length = mText->End().get_codeunit_index();
+
+		if (pos0 == 0 && pos1 == length)
+			selection->mSelectedAll = true;
+		else if (pos1 == 0 && pos0 == length)
+			selection->mSelectedAll = true;
+		else
+			selection->mSelectedAll = false;
+	}
 }
 
 void TextCaret::OnGrabMoved(const Pose &oldPose, const Pose &newPose)

@@ -206,6 +206,8 @@ void Label::HandleSceneChanged()
 
 void Label::HandleValueChanged(boost::optional<const Utils::Text::utf8 &> oldValue, boost::optional<const Utils::Text::utf8 &> newValue)
 {
+	TextFeature::HandleValueChanged(oldValue, newValue);
+
 	mOgreText->SetText(newValue ? utf32(*newValue) : U"<unreadable source>");
 	UpdateOverflow();
 }

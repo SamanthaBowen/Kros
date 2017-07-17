@@ -320,7 +320,7 @@ size_t utf8::text_iterator::get_line_index() const
 		return 0;
 
 	if (mCodeUnitIndex > mStr->size())
-		throw out_of_range("Text iterator after end.");
+		throw out_of_range("Text iterator after end (" + std::to_string(mStr->size()) + " < " + std::to_string(mCodeUnitIndex) + ")");
 
 	for (auto itr = text_iterator(mStr, 0); itr != *this; itr.offset(segment_type::CodePoint, 1))
 	{

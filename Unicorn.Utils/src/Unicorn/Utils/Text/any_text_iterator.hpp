@@ -74,7 +74,10 @@ namespace Text
 			size_t get_linechar_index() const;
 
 			template <typename TextIter>
-			TextIter any_cast() const;
+			TextIter &any_cast();
+
+			template <typename TextIter>
+			const TextIter &any_cast() const;
 		private:
 			poly<detail::any_text_iterator_impl> mImpl;
 	};
@@ -94,7 +97,13 @@ Unicorn::Utils::Text::any_text_iterator::MakeImplementation(Args &&... args)
 }
 
 template <typename TextIter>
-TextIter Unicorn::Utils::Text::any_text_iterator::any_cast() const
+TextIter &Unicorn::Utils::Text::any_text_iterator::any_cast()
+{
+	return static_cast<detail::te_any_text_iterator_impl<TextIter>&>(*mImpl).mIter;
+}
+
+template <typename TextIter>
+const TextIter &Unicorn::Utils::Text::any_text_iterator::any_cast() const
 {
 	return static_cast<const detail::te_any_text_iterator_impl<TextIter>&>(*mImpl).mIter;
 }

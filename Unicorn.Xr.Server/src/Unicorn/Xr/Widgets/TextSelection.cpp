@@ -10,7 +10,8 @@ using namespace Unicorn::Xr::Widgets;
 
 TextSelection::TextSelection(const std::shared_ptr<TextCaret> &caret0, const std::shared_ptr<TextCaret> &caret1) :
 	mCaret0(caret0),
-	mCaret1(caret1)
+	mCaret1(caret1),
+	mSelectedAll(false)
 {
 	if (mCaret0->mText != mCaret1->mText)
 		throw invalid_argument("Carets must be associated with the same TextFeature.");

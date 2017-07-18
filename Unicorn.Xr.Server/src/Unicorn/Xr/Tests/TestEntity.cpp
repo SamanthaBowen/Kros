@@ -35,8 +35,12 @@ TestEntity::TestEntity(int extra) :
 
 void TestEntity::HandleSceneChanged()
 {
-	auto &&sceneNode = GetSceneNode();
+	auto sceneNode = GetSceneNode();
+	auto &&theme = GetTheme();
 
-	auto &&inner = sceneNode->createChildSceneNode();
-	inner->attachObject(sceneNode->getCreator()->createEntity(GetTheme()->GetTestCubeMesh()));
+	auto inner = sceneNode->createChildSceneNode();
+	auto entity = sceneNode->getCreator()->createEntity(theme->GetCubeMesh());
+
+	entity->setMaterial(theme->GetTestMaterial());
+	inner->attachObject(entity);
 }

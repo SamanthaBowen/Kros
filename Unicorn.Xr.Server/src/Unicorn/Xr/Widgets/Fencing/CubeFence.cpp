@@ -123,7 +123,9 @@ boost::optional<vec<bool, 3>> CubeFence::GetCornerInfo(const shared_ptr<Entity> 
 
 void CubeFence::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
-	const auto &arrangementSize = newSize - GetTheme()->GetFenceCornerThickness() * vec<double, 3>{{1, 1, 1}};
+	auto &&theme = GetTheme();
+	const auto cornerThickness = theme->GetFenceCornerThickness();
+	const auto &arrangementSize = newSize - cornerThickness * vec<double, 3>{{1, 1, 1}};
 
 	double width = X(arrangementSize);
 	double height = Y(arrangementSize);
@@ -148,6 +150,10 @@ void CubeFence::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<doubl
 	auto &&roty = roty_quat(tauDiv4);
 	auto &&rotym = roty_quat(-tauDiv4);
 	auto &&rotz = rotz_quat(tauDiv4);
+
+	width -= cornerThickness;
+	height -= cornerThickness;
+	depth -= cornerThickness;
 
 	mEdgeX0b00->SetPose(Pose(0, -y, -z));
 	mEdgeX0b00->SetLength(width);

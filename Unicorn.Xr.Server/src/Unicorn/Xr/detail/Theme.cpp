@@ -3,10 +3,13 @@
 #include <cmath>
 
 #include <OgreFontManager.h>
+#include <OgreHardwarePixelBuffer.h>
 #include <OgreManualObject.h>
 #include <OgreMaterial.h>
 #include <OgreMaterialManager.h>
 #include <OgreTechnique.h>
+#include <OgreTexture.h>
+#include <OgreTextureManager.h>
 #include <OgrePass.h>
 
 using namespace std;
@@ -15,11 +18,12 @@ using namespace Ogre;
 using namespace Unicorn::Xr::detail;
 
 static const double cRegluarAlpha = 0.75;
+static const double cBackgroundAlpha = 0.25;
+
 static const ColourValue cColorShade2 = ColourValue(0.75, 0.75, 1, cRegluarAlpha);
 static const ColourValue cColorShade1 = ColourValue(0.50, 0.50, 1, cRegluarAlpha);
 static const ColourValue cColorShade0 = ColourValue(0.00, 0.00, 1, cRegluarAlpha);
 
-static const double cBackgroundAlpha = 0.25;
 static const ColourValue cBackgroundColorShade1 = ColourValue(0.50, 0.50, 1, cBackgroundAlpha);
 static const ColourValue cBackgroundColorShade0 = ColourValue(0.00, 0.00, 1, cBackgroundAlpha);
 
@@ -46,8 +50,113 @@ FontPtr GenerateFont()
 	return font;
 }
 
-MaterialPtr GenerateRegularMaterial()
+static TexturePtr GenerateCubeTexture(const string &name, const array<ColourValue, 24> &cornerColours)
 {
+	auto pixelFormat = PixelFormat::PF_A8R8G8B8;
+
+	TexturePtr texture =
+		TextureManager::getSingleton().createManual
+		(
+			name, cResourceGroupName,
+			TextureType::TEX_TYPE_2D,
+			6, 4,
+			1, pixelFormat
+		);
+
+	HardwarePixelBufferSharedPtr texBuf = texture->getBuffer();
+
+	texBuf->lock(HardwareBuffer::HBL_DISCARD);
+	const auto &pixelBox = texBuf->getCurrentLock();
+
+	uint8_t *data = static_cast<uint8_t*>(pixelBox.data);
+	size_t delta = PixelUtil::getNumElemBytes(pixelFormat);
+
+	for (int s = 0; s < 2; ++s)
+	{
+		for (int vr = 0; vr < 2; ++vr)
+		{
+			for (int d = 0; d < 3; ++d)
+			{
+				for (int ur = 0; ur < 2; ++ur)
+				{
+					ColourValue colour =
+						cornerColours[(d << 3) + (s << 2) + (!vr << 1) + ur];
+
+					PixelUtil::packColour(colour, pixelFormat, data);
+					data += delta;
+				}
+			}
+
+			data += pixelBox.getRowSkip() * delta;
+		}
+	}
+
+	texBuf->unlock();
+	return texture;
+}
+
+static TexturePtr GenerateCubeTexture(const string &name, const array<ColourValue, 8> &cornerColours)
+{
+	return GenerateCubeTexture
+	(
+		name,
+		array<ColourValue, 24>
+		{
+			cornerColours[0],
+			cornerColours[4],
+			cornerColours[2],
+			cornerColours[6],
+
+			cornerColours[5],
+			cornerColours[1],
+			cornerColours[7],
+			cornerColours[3],
+
+			cornerColours[0],
+			cornerColours[1],
+			cornerColours[4],
+			cornerColours[5],
+
+			cornerColours[6],
+			cornerColours[7],
+			cornerColours[2],
+			cornerColours[3],
+
+			cornerColours[1],
+			cornerColours[0],
+			cornerColours[3],
+			cornerColours[2],
+
+			cornerColours[4],
+			cornerColours[5],
+			cornerColours[6],
+			cornerColours[7]
+		}
+	);
+}
+
+static MaterialPtr GenerateRegularMaterial()
+{
+	const auto &&sqrt2 = sqrt(2.0);
+	auto &&shade0h = (2 - sqrt2)/2 * cColorShade1 + sqrt2/2 * cColorShade0;
+	auto &&shade1h = sqrt2/2 * cColorShade1 + (2 - sqrt2)/2 * cColorShade0;
+
+	GenerateCubeTexture
+	(
+		"Unicorn_Xr_Tex_Regular",
+		array<ColourValue, 8>
+		{
+			cColorShade0,
+			shade0h,
+			shade0h,
+			shade1h,
+			shade0h,
+			shade1h,
+			shade1h,
+			cColorShade1
+		}
+	);
+
 	MaterialManager &matMan = MaterialManager::getSingleton();
 	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Regular", cResourceGroupName);
 
@@ -55,17 +164,35 @@ MaterialPtr GenerateRegularMaterial()
 	Pass *p0 = t0->getPass(0);
 
 	p0->setLightingEnabled(true);
-	p0->setVertexColourTracking(TVC_EMISSIVE | TVC_AMBIENT | TVC_DIFFUSE | TVC_SPECULAR);
-	p0->setDiffuse(cColorShade2);
-
 	p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
 	p0->setDepthWriteEnabled(false);
+
+	//p0->setDiffuse(cColorShade2);
+
+	auto texState = p0->createTextureUnitState("Unicorn_Xr_Tex_Regular");
+	texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
 
 	return mat;
 }
 
-MaterialPtr GenerateHighlightedMaterial()
+static MaterialPtr GenerateHighlightedMaterial()
 {
+	GenerateCubeTexture
+	(
+		"Unicorn_Xr_Tex_Highlighted",
+		array<ColourValue, 8>
+		{
+			cColorShade2,
+			cColorShade2,
+			cColorShade2,
+			cColorShade2,
+			cColorShade2,
+			cColorShade2,
+			cColorShade2,
+			cColorShade2
+		}
+	);
+
 	MaterialManager &matMan = MaterialManager::getSingleton();
 	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Highlighted", cResourceGroupName);
 
@@ -73,18 +200,35 @@ MaterialPtr GenerateHighlightedMaterial()
 	Pass *p0 = t0->getPass(0);
 
 	p0->setLightingEnabled(true);
-	p0->setVertexColourTracking(TVC_EMISSIVE | TVC_AMBIENT | TVC_DIFFUSE | TVC_SPECULAR);
-	p0->setEmissive(0.5, 0.5, 0.5);
-	p0->setDiffuse(cColorShade2);
-
 	p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
 	p0->setDepthWriteEnabled(false);
+
+	auto texState = p0->createTextureUnitState("Unicorn_Xr_Tex_Highlighted");
+	texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
 
 	return mat;
 }
 
-MaterialPtr GenerateBackgroundMaterial()
+static MaterialPtr GenerateBackgroundMaterial()
 {
+	auto &&shadeMid = 0.5 * cBackgroundColorShade1 + 0.5 * cBackgroundColorShade0;
+
+	GenerateCubeTexture
+	(
+		"Unicorn_Xr_Tex_Background",
+		array<ColourValue, 8>
+		{
+			cBackgroundColorShade0,
+			shadeMid,
+			shadeMid,
+			cBackgroundColorShade1,
+			cBackgroundColorShade0,
+			shadeMid,
+			shadeMid,
+			cBackgroundColorShade1
+		}
+	);
+
 	MaterialManager &matMan = MaterialManager::getSingleton();
 	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Background", cResourceGroupName);
 
@@ -92,110 +236,329 @@ MaterialPtr GenerateBackgroundMaterial()
 	Pass *p0 = t0->getPass(0);
 
 	p0->setLightingEnabled(false);
-
 	p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
 	p0->setDepthWriteEnabled(false);
+
+	auto texState = p0->createTextureUnitState("Unicorn_Xr_Tex_Background");
+	texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
 
 	return mat;
 }
 
-MaterialPtr GenerateTestMaterial()
+static MaterialPtr GenerateTestMaterial()
 {
+	GenerateCubeTexture
+	(
+		"Unicorn_Xr_Tex_Test",
+		array<ColourValue, 8>
+		{
+			ColourValue(0.0, 0.0, 0.0, 1.0),
+			ColourValue(1.0, 0.0, 0.0, 1.0),
+			ColourValue(0.0, 1.0, 0.0, 1.0),
+			ColourValue(1.0, 1.0, 0.0, 1.0),
+			ColourValue(0.0, 0.0, 1.0, 1.0),
+			ColourValue(1.0, 0.0, 1.0, 1.0),
+			ColourValue(0.0, 1.0, 1.0, 1.0),
+			ColourValue(1.0, 1.0, 1.0, 1.0),
+		}
+	);
+
 	MaterialManager &matMan = MaterialManager::getSingleton();
 	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Test", cResourceGroupName);
 
 	Technique *t0 = mat->getTechnique(0);
 	Pass *p0 = t0->getPass(0);
 
-	p0->setLightingEnabled(false);
+	p0->setLightingEnabled(true);
 
-	//p0->setVertexColourTracking(TVC_EMISSIVE | TVC_AMBIENT | TVC_DIFFUSE | TVC_SPECULAR);
-	p0->setVertexColourTracking(TVC_DIFFUSE);
-	p0->setSelfIllumination(ColourValue(0, 0, 0, 1));
-	p0->setAmbient(ColourValue(0, 0, 0, 1));
-	p0->setDiffuse(ColourValue(0, 0, 0, 1));
-	p0->setSpecular(ColourValue(1, 1, 1, 1));
+	auto texState = p0->createTextureUnitState("Unicorn_Xr_Tex_Test");
+	texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
 
 	return mat;
 }
 
-MeshPtr GenerateCubeMesh(MaterialPtr mat)
+static MaterialPtr GenerateDangerMaterial()
+{
+	auto texture = GenerateCubeTexture
+	(
+		"Unicorn_Xr_Tex_Danger",
+		array<ColourValue, 8>
+		{
+			ColourValue(0.0, 0.0, 0.0, 1.0),
+			ColourValue(0.5, 0.0, 0.0, 1.0),
+			ColourValue(0.5, 0.0, 0.0, 1.0),
+			ColourValue(1.0, 0.0, 0.0, 1.0),
+			ColourValue(0.5, 0.0, 0.0, 1.0),
+			ColourValue(1.0, 0.0, 0.0, 1.0),
+			ColourValue(1.0, 0.0, 0.0, 1.0),
+			ColourValue(1.0, 0.5, 0.5, 1.0),
+		}
+	);
+
+	MaterialManager &matMan = MaterialManager::getSingleton();
+	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Danger", cResourceGroupName);
+
+	Technique *t0 = mat->getTechnique(0);
+	Pass *p0 = t0->getPass(0);
+
+	p0->setLightingEnabled(false);
+
+	auto texState = p0->createTextureUnitState("Unicorn_Xr_Tex_Danger");
+	texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+
+	return mat;
+}
+
+enum class CubeFace
+{
+	X0 = 0,
+	Y0 = 1,
+	Z0 = 2,
+	X1 = 3,
+	Y1 = 4,
+	Z1 = 5,
+};
+
+static Vector2 GetUv(CubeFace face, bool x, bool y)
+{
+	Ogre::Real third = 1.0/3.0;
+	Ogre::Real pixHalfWidth = third/4;
+	Ogre::Real pixHalfHeight = 1.0/8.0;
+
+	Ogre::Real left = pixHalfWidth;
+	Ogre::Real right = third - pixHalfWidth;
+
+	Ogre::Real top = pixHalfHeight;
+	Ogre::Real bottom = 0.5 - pixHalfHeight;
+
+	switch (face)
+	{
+		case CubeFace::X0:
+			return Vector2(x ? right : left, y ? top : bottom);
+		case CubeFace::Y0:
+			return Vector2(third + (x ? right : left), y ? top : bottom);
+		case CubeFace::Z0:
+			return Vector2(2 * third + (x ? right : left), y ? top : bottom);
+		case CubeFace::X1:
+			return Vector2(x ? right : left, 0.5 + (y ? top : bottom));
+		case CubeFace::Y1:
+			return Vector2(third + (x ? right : left), 0.5 + (y ? top : bottom));
+		case CubeFace::Z1:
+			return Vector2(2 * third + (x ? right : left), 0.5 + (y ? top : bottom));
+		default:
+			return Vector2(6, 4);
+	}
+}
+
+static MeshPtr GenerateCubeMesh(MaterialPtr mat)
 {
 	shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Cube"));
-	mo->setDynamic(false);
 
 	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, cResourceGroupName);
 	{
 		const float width = 1;
 		const float r = width / 2;
 
-		const auto &&sqrt2 = sqrt(2.0);
-
-		auto &&shade0h = (2 - sqrt2)/2 * cColorShade1 + sqrt2/2 * cColorShade0;
-		auto &&shade1h = sqrt2/2 * cColorShade1 + (2 - sqrt2)/2 * cColorShade0;
-
-		// Right Upper Front = 0
-		mo->position(r, r, r);
-		mo->colour(cColorShade1);
-
-		// Right Upper Back = 1
-		mo->position(r, r, -r);
-		mo->colour(shade1h);
-
-		// Right Lower Front = 2
-		mo->position(r, -r, r);
-		mo->colour(shade1h);
-
-		// Right Lower Back = 3
-		mo->position(r, -r, -r);
-		mo->colour(shade0h);
-
-		// Left Upper Front = 4
-		mo->position(-r, r, r);
-		mo->colour(shade1h);
-
-		// Left Upper Back = 5
-		mo->position(-r, r, -r);
-		mo->colour(shade0h);
-
-		// Left Lower Front = 6
-		mo->position(-r, -r, r);
-		mo->colour(shade0h);
-
-		// Left Lower Back = 7
+		// X- Face
 		mo->position(-r, -r, -r);
-		mo->colour(cColorShade0);
+		mo->normal(-1, 0, 0);
+		mo->textureCoord(GetUv(CubeFace::X0, false, false));
+		mo->position(-r, r, -r);
+		mo->normal(-1, 0, 0);
+		mo->textureCoord(GetUv(CubeFace::X0, false, true));
+		mo->position(-r, r, r);
+		mo->normal(-1, 0, 0);
+		mo->textureCoord(GetUv(CubeFace::X0, true, true));
+		mo->position(-r, -r, r);
+		mo->normal(-1, 0, 0);
+		mo->textureCoord(GetUv(CubeFace::X0, true, false));
+		mo->quad(3, 2, 1, 0);
 
-		// Front
-		mo->triangle(0, 6, 2);
-		mo->triangle(6, 0, 4);
+		// X+ Face
+		mo->position(r, -r, r);
+		mo->normal(1, 0, 0);
+		mo->textureCoord(GetUv(CubeFace::X1, false, false));
+		mo->position(r, r, r);
+		mo->normal(1, 0, 0);
+		mo->textureCoord(GetUv(CubeFace::X1, false, true));
+		mo->position(r, r, -r);
+		mo->normal(1, 0, 0);
+		mo->textureCoord(GetUv(CubeFace::X1, true, true));
+		mo->position(r, -r, -r);
+		mo->normal(1, 0, 0);
+		mo->textureCoord(GetUv(CubeFace::X1, true, false));
+		mo->quad(7, 6, 5, 4);
 
-		// Back
-		mo->triangle(7, 5, 1);
-		mo->triangle(1, 3, 7);
+		// Y- Face
+		mo->position(-r, -r, -r);
+		mo->normal(0, -1, 0);
+		mo->textureCoord(GetUv(CubeFace::Y0, false, false));
+		mo->position(-r, -r, r);
+		mo->normal(0, -1, 0);
+		mo->textureCoord(GetUv(CubeFace::Y0, false, true));
+		mo->position(r, -r, r);
+		mo->normal(0, -1, 0);
+		mo->textureCoord(GetUv(CubeFace::Y0, true, true));
+		mo->position(r, -r, -r);
+		mo->normal(0, -1, 0);
+		mo->textureCoord(GetUv(CubeFace::Y0, true, false));
+		mo->quad(11, 10, 9, 8);
 
-		// Top
-		mo->triangle(5, 4, 0);
-		mo->triangle(0, 1, 5);
+		// Y+ Face
+		mo->position(-r, r, r);
+		mo->normal(0, 1, 0);
+		mo->textureCoord(GetUv(CubeFace::Y1, false, false));
+		mo->position(-r, r, -r);
+		mo->normal(0, 1, 0);
+		mo->textureCoord(GetUv(CubeFace::Y1, false, true));
+		mo->position(r, r, -r);
+		mo->normal(0, 1, 0);
+		mo->textureCoord(GetUv(CubeFace::Y1, true, true));
+		mo->position(r, r, r);
+		mo->normal(0, 1, 0);
+		mo->textureCoord(GetUv(CubeFace::Y1, true, false));
+		mo->quad(15, 14, 13, 12);
 
-		// Bottom
-		mo->triangle(7, 3, 2);
-		mo->triangle(2, 6, 7);
+		// Z- Face
+		mo->position(r, -r, -r);
+		mo->normal(0, 0, -1);
+		mo->textureCoord(GetUv(CubeFace::Z0, false, false));
+		mo->position(r, r, -r);
+		mo->normal(0, 0, -1);
+		mo->textureCoord(GetUv(CubeFace::Z0, false, true));
+		mo->position(-r, r, -r);
+		mo->normal(0, 0, -1);
+		mo->textureCoord(GetUv(CubeFace::Z0, true, true));
+		mo->position(-r, -r, -r);
+		mo->normal(0, 0, -1);
+		mo->textureCoord(GetUv(CubeFace::Z0, true, false));
+		mo->quad(19, 18, 17, 16);
 
-		// Right
-		mo->triangle(3, 1, 0);
-		mo->triangle(0, 2, 3);
-
-		// Left
-		mo->triangle(4, 5, 7);
-		mo->triangle(7, 6, 4);
+		// Z+ Face
+		mo->position(-r, -r, r);
+		mo->normal(0, 0, 1);
+		mo->textureCoord(GetUv(CubeFace::Z1, false, false));
+		mo->position(-r, r, r);
+		mo->normal(0, 0, 1);
+		mo->textureCoord(GetUv(CubeFace::Z1, false, true));
+		mo->position(r, r, r);
+		mo->normal(0, 0, 1);
+		mo->textureCoord(GetUv(CubeFace::Z1, true, true));
+		mo->position(r, -r, r);
+		mo->normal(0, 0, 1);
+		mo->textureCoord(GetUv(CubeFace::Z1, true, false));
+		mo->quad(23, 22, 21, 20);
 	}
 	mo->end();
 
 	return mo->convertToMesh("Unicorn_Xr_Cube");
 }
 
-MeshPtr GeneratePlaneMesh(MaterialPtr mat)
+static MeshPtr GenerateInsideOutCubeMesh(MaterialPtr mat)
+{
+	shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Cube_InsideOut"));
+
+	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, cResourceGroupName);
+	{
+		const float width = 1;
+		const float r = width / 2;
+
+		// X- Face
+		mo->position(-r, -r, -r);
+		mo->normal(-1, 0, 0);
+		mo->textureCoord(GetUv(CubeFace::X0, false, false));
+		mo->position(-r, r, -r);
+		mo->normal(-1, 0, 0);
+		mo->textureCoord(GetUv(CubeFace::X0, false, true));
+		mo->position(-r, r, r);
+		mo->normal(-1, 0, 0);
+		mo->textureCoord(GetUv(CubeFace::X0, true, true));
+		mo->position(-r, -r, r);
+		mo->normal(-1, 0, 0);
+		mo->textureCoord(GetUv(CubeFace::X0, true, false));
+		mo->quad(0, 1, 2, 3);
+
+		// X+ Face
+		mo->position(r, -r, r);
+		mo->normal(1, 0, 0);
+		mo->textureCoord(GetUv(CubeFace::X1, false, false));
+		mo->position(r, r, r);
+		mo->normal(1, 0, 0);
+		mo->textureCoord(GetUv(CubeFace::X1, false, true));
+		mo->position(r, r, -r);
+		mo->normal(1, 0, 0);
+		mo->textureCoord(GetUv(CubeFace::X1, true, true));
+		mo->position(r, -r, -r);
+		mo->normal(1, 0, 0);
+		mo->textureCoord(GetUv(CubeFace::X1, true, false));
+		mo->quad(4, 5, 6, 7);
+
+		// Y- Face
+		mo->position(-r, -r, -r);
+		mo->normal(0, -1, 0);
+		mo->textureCoord(GetUv(CubeFace::Y0, false, false));
+		mo->position(-r, -r, r);
+		mo->normal(0, -1, 0);
+		mo->textureCoord(GetUv(CubeFace::Y0, false, true));
+		mo->position(r, -r, r);
+		mo->normal(0, -1, 0);
+		mo->textureCoord(GetUv(CubeFace::Y0, true, true));
+		mo->position(r, -r, -r);
+		mo->normal(0, -1, 0);
+		mo->textureCoord(GetUv(CubeFace::Y0, true, false));
+		mo->quad(8, 9, 10, 11);
+
+		// Y+ Face
+		mo->position(-r, r, r);
+		mo->normal(0, 1, 0);
+		mo->textureCoord(GetUv(CubeFace::Y1, false, false));
+		mo->position(-r, r, -r);
+		mo->normal(0, 1, 0);
+		mo->textureCoord(GetUv(CubeFace::Y1, false, true));
+		mo->position(r, r, -r);
+		mo->normal(0, 1, 0);
+		mo->textureCoord(GetUv(CubeFace::Y1, true, true));
+		mo->position(r, r, r);
+		mo->normal(0, 1, 0);
+		mo->textureCoord(GetUv(CubeFace::Y1, true, false));
+		mo->quad(12, 13, 14, 15);
+
+		// Z- Face
+		mo->position(r, -r, -r);
+		mo->normal(0, 0, -1);
+		mo->textureCoord(GetUv(CubeFace::Z0, false, false));
+		mo->position(r, r, -r);
+		mo->normal(0, 0, -1);
+		mo->textureCoord(GetUv(CubeFace::Z0, false, true));
+		mo->position(-r, r, -r);
+		mo->normal(0, 0, -1);
+		mo->textureCoord(GetUv(CubeFace::Z0, true, true));
+		mo->position(-r, -r, -r);
+		mo->normal(0, 0, -1);
+		mo->textureCoord(GetUv(CubeFace::Z0, true, false));
+		mo->quad(16, 17, 18, 19);
+
+		// Z+ Face
+		mo->position(-r, -r, r);
+		mo->normal(0, 0, 1);
+		mo->textureCoord(GetUv(CubeFace::Z1, false, false));
+		mo->position(-r, r, r);
+		mo->normal(0, 0, 1);
+		mo->textureCoord(GetUv(CubeFace::Z1, false, true));
+		mo->position(r, r, r);
+		mo->normal(0, 0, 1);
+		mo->textureCoord(GetUv(CubeFace::Z1, true, true));
+		mo->position(r, -r, r);
+		mo->normal(0, 0, 1);
+		mo->textureCoord(GetUv(CubeFace::Z1, true, false));
+		mo->quad(20, 21, 22, 23);
+	}
+	mo->end();
+
+	return mo->convertToMesh("Unicorn_Xr_Cube_InsideOut");
+}
+
+static MeshPtr GeneratePlaneMesh(MaterialPtr mat)
 {
 	shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Plane"));
 	mo->setDynamic(false);
@@ -205,23 +568,21 @@ MeshPtr GeneratePlaneMesh(MaterialPtr mat)
 		const float width = 1;
 		const float r = width / 2;
 
-		auto &&shadeMid = 0.5 * cBackgroundColorShade1 + 0.5 * cBackgroundColorShade0;
-
 		// Right Upper Front = 0
 		mo->position(r, r, 0);
-		mo->colour(cBackgroundColorShade1);
+		mo->textureCoord(GetUv(CubeFace::Z0, true, true));
 
 		// Right Lower Front = 1
 		mo->position(r, -r, 0);
-		mo->colour(shadeMid);
+		mo->textureCoord(GetUv(CubeFace::Z0, true, false));
 
 		// Left Upper Front = 2
 		mo->position(-r, r, 0);
-		mo->colour(shadeMid);
+		mo->textureCoord(GetUv(CubeFace::Z0, false, true));
 
 		// Left Lower Front = 3
 		mo->position(-r, -r, 0);
-		mo->colour(cBackgroundColorShade0);
+		mo->textureCoord(GetUv(CubeFace::Z0, false, false));
 
 		// Front
 		mo->triangle(2, 1, 0);
@@ -230,146 +591,6 @@ MeshPtr GeneratePlaneMesh(MaterialPtr mat)
 	mo->end();
 
 	return mo->convertToMesh("Unicorn_Xr_Plane");
-}
-
-MeshPtr GenerateTestCubeMesh(MaterialPtr mat)
-{
-	shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Cube_Test"));
-
-	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, cResourceGroupName);
-	{
-		const float width = 1;
-		const float r = width / 2;
-
-		// Right Upper Front = 0
-		mo->position(r, r, r);
-		mo->colour(Ogre::ColourValue(1, 1, 1, 1));
-
-		// Right Upper Back = 1
-		mo->position(r, r, -r);
-		mo->colour(Ogre::ColourValue(1, 1, 0, 1));
-
-		// Right Lower Front = 2
-		mo->position(r, -r, r);
-		mo->colour(Ogre::ColourValue(1, 0, 1, 1));
-
-		// Right Lower Back = 3
-		mo->position(r, -r, -r);
-		mo->colour(Ogre::ColourValue(1, 0, 0, 1));
-
-		// Left Upper Front = 4
-		mo->position(-r, r, r);
-		mo->colour(Ogre::ColourValue(0, 1, 1, 1));
-
-		// Left Upper Back = 5
-		mo->position(-r, r, -r);
-		mo->colour(Ogre::ColourValue(0, 1, 0, 1));
-
-		// Left Lower Front = 6
-		mo->position(-r, -r, r);
-		mo->colour(Ogre::ColourValue(0, 0, 1, 1));
-
-		// Left Lower Back = 7
-		mo->position(-r, -r, -r);
-		mo->colour(Ogre::ColourValue(0, 0, 0, 1));
-
-		// Front
-		mo->triangle(0, 6, 2);
-		mo->triangle(6, 0, 4);
-
-		// Back
-		mo->triangle(7, 5, 1);
-		mo->triangle(1, 3, 7);
-
-		// Top
-		mo->triangle(5, 4, 0);
-		mo->triangle(0, 1, 5);
-
-		// Bottom
-		mo->triangle(7, 3, 2);
-		mo->triangle(2, 6, 7);
-
-		// Right
-		mo->triangle(3, 1, 0);
-		mo->triangle(0, 2, 3);
-
-		// Left
-		mo->triangle(4, 5, 7);
-		mo->triangle(7, 6, 4);
-	}
-	mo->end();
-
-	return mo->convertToMesh("Unicorn_Xr_Cube_Test");
-}
-
-MeshPtr GenerateTestDangerCubeMesh(MaterialPtr mat)
-{
-	shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Cube_TestDanger"));
-
-	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, cResourceGroupName);
-	{
-		const float width = 1;
-		const float r = width / 2;
-
-		// Right Upper Front = 0
-		mo->position(r, r, r);
-		mo->colour(Ogre::ColourValue(1, 0.5, 0.5, 1));
-
-		// Right Upper Back = 1
-		mo->position(r, r, -r);
-		mo->colour(Ogre::ColourValue(1, 0.5, 0, 1));
-
-		// Right Lower Front = 2
-		mo->position(r, -r, r);
-		mo->colour(Ogre::ColourValue(1, 0, 0.5, 1));
-
-		// Right Lower Back = 3
-		mo->position(r, -r, -r);
-		mo->colour(Ogre::ColourValue(1, 0, 0, 1));
-
-		// Left Upper Front = 4
-		mo->position(-r, r, r);
-		mo->colour(Ogre::ColourValue(0.5, 0.25, 0.25, 1));
-
-		// Left Upper Back = 5
-		mo->position(-r, r, -r);
-		mo->colour(Ogre::ColourValue(0.5, 0.25, 0, 1));
-
-		// Left Lower Front = 6
-		mo->position(-r, -r, r);
-		mo->colour(Ogre::ColourValue(0.5, 0, 0.05, 1));
-
-		// Left Lower Back = 7
-		mo->position(-r, -r, -r);
-		mo->colour(Ogre::ColourValue(0, 0, 0, 1));
-
-		// Front
-		mo->triangle(0, 6, 2);
-		mo->triangle(6, 0, 4);
-
-		// Back
-		mo->triangle(7, 5, 1);
-		mo->triangle(1, 3, 7);
-
-		// Top
-		mo->triangle(5, 4, 0);
-		mo->triangle(0, 1, 5);
-
-		// Bottom
-		mo->triangle(7, 3, 2);
-		mo->triangle(2, 6, 7);
-
-		// Right
-		mo->triangle(3, 1, 0);
-		mo->triangle(0, 2, 3);
-
-		// Left
-		mo->triangle(4, 5, 7);
-		mo->triangle(7, 6, 4);
-	}
-	mo->end();
-
-	return mo->convertToMesh("Unicorn_Xr_Cube_TestDanger");
 }
 
 Theme *const Theme::gThemeFallback = new Theme();
@@ -393,11 +614,11 @@ Theme::Theme(SceneManager *sceneManager)
 	mMaterialHighlighted = GenerateHighlightedMaterial();
 	mMaterialBackground = GenerateBackgroundMaterial();
 	mMaterialTest = GenerateTestMaterial();
+	mMaterialDanger = GenerateDangerMaterial();
 
 	mMeshCube = GenerateCubeMesh(mMaterialRegular);
 	mMeshPlane = GeneratePlaneMesh(mMaterialBackground);
-	mMeshCubeTest = GenerateTestCubeMesh(mMaterialTest);
-	mMeshCubeTestDanger = GenerateTestDangerCubeMesh(mMaterialTest);
+	mMeshInsideOutCube = GenerateInsideOutCubeMesh(mMaterialRegular);
 }
 
 FontPtr Theme::GetFont()
@@ -480,6 +701,11 @@ const MaterialPtr &Theme::GetTestMaterial()
 	return mMaterialTest;
 }
 
+const MaterialPtr &Theme::GetDangerMaterial()
+{
+	return mMaterialDanger;
+}
+
 const MeshPtr &Theme::GetCubeMesh()
 {
 	return mMeshCube;
@@ -490,12 +716,7 @@ const MeshPtr &Theme::GetPlaneMesh()
 	return mMeshPlane;
 }
 
-const MeshPtr &Theme::GetTestCubeMesh()
+const MeshPtr &Theme::GetInsideOutCubeMesh()
 {
-	return mMeshCubeTest;
-}
-
-const MeshPtr &Theme::GetTestDangerCubeMesh()
-{
-	return mMeshCubeTestDanger;
+	return mMeshInsideOutCube;
 }

@@ -6,6 +6,7 @@
 namespace Ogre
 {
 	class SceneNode;
+	class Entity;
 }
 
 namespace Unicorn
@@ -31,6 +32,7 @@ namespace Unicorn
 			private:
 				Mode mMode;
 				Ogre::SceneNode *mOgreInner;
+				Ogre::Entity *mOgreEntity;
 
 				void UpdateMode();
 		};

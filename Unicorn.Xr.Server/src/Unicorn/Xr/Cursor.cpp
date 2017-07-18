@@ -12,7 +12,8 @@ using namespace Unicorn::Xr;
 Cursor::Cursor() :
 	Entity("Cursor"),
 	mMode(Mode::Normal),
-	mOgreInner()
+	mOgreInner(),
+	mOgreEntity(nullptr)
 {
 }
 
@@ -30,33 +31,32 @@ void Cursor::SetMode(Cursor::Mode mode)
 
 void Cursor::HandleSceneChanged()
 {
-	auto &&sceneNode = GetSceneNode();
+	mOgreEntity = nullptr;
 
-	mOgreInner = sceneNode->createChildSceneNode();
-	mOgreInner->setScale(0.01, 0.01, 0.01);
+	if (auto &&sceneNode = GetSceneNode())
+	{
+		mOgreInner = sceneNode->createChildSceneNode();
+		mOgreInner->setScale(0.01, 0.01, 0.01);
+		mOgreEntity = sceneNode->getCreator()->createEntity(GetTheme()->GetCubeMesh());
+		mOgreEntity->setMaterial(GetTheme()->GetTestMaterial());
+		mOgreInner->attachObject(mOgreEntity);
 
-	UpdateMode();
+		UpdateMode();
+	}
 }
 
 void Cursor::UpdateMode()
 {
-	if (auto sceneNode = GetSceneNode())
+	if (mOgreEntity)
 	{
-		auto &&objectIter = mOgreInner->getAttachedObjectIterator();
-
-		while (objectIter.hasMoreElements())
-			sceneNode->getCreator()->destroyMovableObject(objectIter.getNext());
-
-		mOgreInner->detachAllObjects();
-
 		switch (mMode)
 		{
 			case Mode::Normal:
 			default:
-				mOgreInner->attachObject(sceneNode->getCreator()->createEntity(GetTheme()->GetTestCubeMesh()));
+				mOgreEntity->setMaterial(GetTheme()->GetTestMaterial());
 				break;
 			case Mode::Push:
-				mOgreInner->attachObject(sceneNode->getCreator()->createEntity(GetTheme()->GetTestDangerCubeMesh()));
+				mOgreEntity->setMaterial(GetTheme()->GetDangerMaterial());
 				break;
 		}
 

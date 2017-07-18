@@ -39,11 +39,11 @@ namespace detail
 
 			const Ogre::MaterialPtr &GetBackgroundMaterial();
 			const Ogre::MaterialPtr &GetTestMaterial();
+			const Ogre::MaterialPtr &GetDangerMaterial();
 
 			const Ogre::MeshPtr &GetCubeMesh();
 			const Ogre::MeshPtr &GetPlaneMesh();
-			const Ogre::MeshPtr &GetTestCubeMesh();
-			const Ogre::MeshPtr &GetTestDangerCubeMesh();
+			const Ogre::MeshPtr &GetInsideOutCubeMesh();
 
 			Theme(Ogre::SceneManager *sceneManager);
 		private:
@@ -55,11 +55,11 @@ namespace detail
 			Ogre::MaterialPtr mMaterialHighlighted;
 			Ogre::MaterialPtr mMaterialBackground;
 			Ogre::MaterialPtr mMaterialTest;
+			Ogre::MaterialPtr mMaterialDanger;
 
 			Ogre::MeshPtr mMeshCube;
 			Ogre::MeshPtr mMeshPlane;
-			Ogre::MeshPtr mMeshCubeTest;
-			Ogre::MeshPtr mMeshCubeTestDanger;
+			Ogre::MeshPtr mMeshInsideOutCube;
 
 			Theme();
 	};

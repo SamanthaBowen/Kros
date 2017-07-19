@@ -38,9 +38,6 @@ void TextFeatureBase::FixCaretsFromValueChange(size_t oldCodeunitLength, size_t 
 			}
 			else
 			{
-				// TODO: This is completely broken. Check SourceTextIterator for how it handles going out-of-bounds
-				//       due to value change.
-
 				// TODO: Readjust, don't discard.
 				caret->StopAttachedSelection();
 				caret->RemoveSelf();

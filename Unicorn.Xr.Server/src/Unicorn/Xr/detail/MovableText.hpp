@@ -28,6 +28,8 @@ namespace detail
 			Ogre::Vector3 GetCaretPosition(size_t line, size_t lineChar, const std::u32string &lineText) const;
 			std::pair<size_t, size_t> GetCaretLineAndLineChar(const Ogre::Vector3 &position) const;
 
+			bool GetMutliline() const;
+
 			void SetFont(const Ogre::FontPtr &font);
 			void SetFont(const Ogre::String &fontName);
 			void SetCharacterHeight(Ogre::Real characterHeight);
@@ -35,6 +37,7 @@ namespace detail
 			void SetAlignment(const Ogre::Vector2 &alignment);
 			void SetColour(const Ogre::ColourValue &colour);
 			void SetDoubleSided(bool doubleSided);
+			void SetMultiline(bool multiline);
 			void SetText(const std::u32string &textUtf32);
 			void SetText(std::u32string &&textUtf32);
 		protected:
@@ -50,6 +53,7 @@ namespace detail
 			Ogre::Vector2 mAlignment;
 			Ogre::RGBA mColour;
 			bool mDoubleSided;
+			bool mMultiline;
 			std::u32string mTextUtf32;
 
 			size_t mLineCount;

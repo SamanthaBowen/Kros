@@ -128,16 +128,31 @@ vec<double, 3> Label::GetCaretSpacePosition(const any_text_iterator &textPositio
 	if (!mInnerSceneNode)
 		return {0.0, 0.0, 0.0};
 
-	auto lineStart = textPosition;
-	lineStart.align(segment_type::Line);
+	Ogre::Vector3 resultOgre;
 
-	Ogre::Vector3 resultOgre =
-		mOgreText->GetCaretPosition
-		(
-			textPosition.get_line_index(),
-			textPosition.get_linechar_index(),
-			lineStart.get_line().to_utf32()
-		);
+	if (mOgreText->GetMutliline())
+	{
+		auto lineStart = textPosition;
+		lineStart.align(segment_type::Line);
+
+		resultOgre =
+			mOgreText->GetCaretPosition
+			(
+				textPosition.get_line_index(),
+				textPosition.get_linechar_index(),
+				lineStart.get_line().to_utf32()
+			);
+	}
+	else
+	{
+		resultOgre =
+			mOgreText->GetCaretPosition
+			(
+				0,
+				textPosition.get_character_index(),
+				utf32(GetValue())
+			);
+	}
 
 	resultOgre *= mInnerSceneNode->getScale();
 	resultOgre += mInnerSceneNode->getPosition();

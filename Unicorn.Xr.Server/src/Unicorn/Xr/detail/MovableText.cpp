@@ -19,9 +19,11 @@ MovableText::MovableText() :
 	mLineHeightRatio(),
 	mColour(),
 	mDoubleSided(true),
+	mMultiline(true),
 	mLineCount(0),
 	mMaxWidth(0),
-	mMaxHeight(0)
+	mMaxHeight(0),
+	mNonspacesCount()
 {
 	mMaterial.reset();
 }
@@ -77,14 +79,27 @@ pair<size_t, size_t> MovableText::GetCaretLineAndLineChar(const Ogre::Vector3 &p
 		Ogre::Real lineWidth = 0;
 		size_t lineLength = 0;
 
-		for (size_t i = lineStart; i < mTextUtf32.length(); ++i)
+		if (mMultiline)
 		{
-			const auto ucp = mTextUtf32[i];
-
-			if (ucp == U'\n')
-				break;
-			else
+			for (size_t i = lineStart; i < mTextUtf32.length(); ++i)
 			{
+				const auto ucp = mTextUtf32[i];
+
+				if (ucp == U'\n')
+					break;
+				else
+				{
+					lineWidth += GetCharacterWidth(ucp);
+					++lineLength;
+				}
+			}
+		}
+		else
+		{
+			for (size_t i = lineStart; i < mTextUtf32.length(); ++i)
+			{
+				const auto ucp = mTextUtf32[i];
+
 				lineWidth += GetCharacterWidth(ucp);
 				++lineLength;
 			}
@@ -116,6 +131,11 @@ pair<size_t, size_t> MovableText::GetCaretLineAndLineChar(const Ogre::Vector3 &p
 	}
 
 	return make_pair(u32string::npos, u32string::npos);
+}
+
+bool MovableText::GetMutliline() const
+{
+	return mMultiline;
 }
 
 void MovableText::SetFont(const FontPtr &font)
@@ -178,6 +198,12 @@ void MovableText::SetColour(const ColourValue &colour)
 void MovableText::SetDoubleSided(bool doubleSided)
 {
 	mDoubleSided = doubleSided;
+	mNeedsUpdate = true;
+}
+
+void MovableText::SetMultiline(bool multiline)
+{
+	mMultiline = multiline;
 	mNeedsUpdate = true;
 }
 
@@ -279,19 +305,32 @@ void MovableText::UpdateTextInfo()
 
 	Ogre::Real currentWidth = 0;
 
-	for (auto ucp : text)
+	if (mMultiline)
 	{
-		if (!isspace(ucp))
-			++mNonspacesCount;
-
-		if (ucp == U'\n')
+		for (auto ucp : text)
 		{
-			mMaxWidth = max(mMaxWidth, currentWidth);
-			currentWidth = 0;
-			++mLineCount;
+			if (!isspace(ucp))
+				++mNonspacesCount;
+
+			if (ucp == U'\n')
+			{
+				mMaxWidth = max(mMaxWidth, currentWidth);
+				currentWidth = 0;
+				++mLineCount;
+			}
+			else
+				currentWidth += GetCharacterWidth(ucp);
 		}
-		else
+	}
+	else
+	{
+		for (auto ucp : text)
+		{
+			if (!isspace(ucp) || (ucp == U'\n'))
+				++mNonspacesCount;
+
 			currentWidth += GetCharacterWidth(ucp);
+		}
 	}
 
 	mMaxWidth = max(mMaxWidth, currentWidth);
@@ -350,31 +389,45 @@ void MovableText::WriteLtrVisual(const u32string &text)
 		size_t lineStart = 0;
 		Ogre::Real lineTop = top;
 
-		for (size_t line = 0; line < mLineCount; ++line)
+		if (mMultiline)
+		{
+			for (size_t line = 0; line < mLineCount; ++line)
+			{
+				Ogre::Real lineWidth = 0;
+				size_t lineLength = 0;
+
+				for (size_t i = lineStart; i < text.length(); ++i)
+				{
+					auto ucp = text[i];
+
+					if (ucp == U'\n')
+						break;
+					else
+					{
+						lineWidth += GetCharacterWidth(ucp);
+						++lineLength;
+					}
+				}
+
+				Ogre::Vector3 lineLeft = Vector3((-0.5 - mAlignment.x/2) * lineWidth, lineTop, 0);
+
+				WriteLtrVisualLine(u32string_view(text.data() + lineStart, lineLength), buf, lineLeft);
+
+				// Add length and length of '\n'.
+				lineStart += lineLength + 1;
+				lineTop -= lineHeight;
+			}
+		}
+		else
 		{
 			Ogre::Real lineWidth = 0;
-			size_t lineLength = 0;
 
 			for (size_t i = lineStart; i < text.length(); ++i)
-			{
-				auto ucp = text[i];
-
-				if (ucp == U'\n')
-					break;
-				else
-				{
-					lineWidth += GetCharacterWidth(ucp);
-					++lineLength;
-				}
-			}
+				lineWidth += GetCharacterWidth(text[i]);
 
 			Ogre::Vector3 lineLeft = Vector3((-0.5 - mAlignment.x/2) * lineWidth, lineTop, 0);
 
-			WriteLtrVisualLine(u32string_view(text.data() + lineStart, lineLength), buf, lineLeft);
-
-			// Add length and length of '\n'.
-			lineStart += lineLength + 1;
-			lineTop -= lineHeight;
+			WriteLtrVisualLine(u32string_view(text.data()), buf, lineLeft);
 		}
 
 		buffer->unlock();
@@ -395,7 +448,7 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 	{
 		Ogre::Real charWidth = GetCharacterWidth(ucp);
 
-		if (!isspace(ucp))
+		if (!isspace(ucp) || ucp == U'\n')
 		{
 			auto uvr = mFont->getGlyphTexCoords(ucp);
 			const auto &u0 = uvr.left;

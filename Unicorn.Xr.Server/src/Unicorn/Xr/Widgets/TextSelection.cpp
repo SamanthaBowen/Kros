@@ -20,7 +20,7 @@ TextSelection::TextSelection(const std::shared_ptr<TextCaret> &caret0, const std
 	if (mCaret0->mText != mCaret1->mText)
 		throw invalid_argument("Carets must be associated with the same TextFeature.");
 
-	// TODO: Fix MEMORY LEAK due to Circular Reference!
+	// This shouldn't cause a memory leak since shared ownership is one-way from parent to child.
 	mSpans.push_front(AddChild(yield_shared(new TextSelectionSpan())));
 
 	mCaret0Moved =

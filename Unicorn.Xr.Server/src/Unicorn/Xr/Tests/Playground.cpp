@@ -67,7 +67,7 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	auto label =
 		yield_shared
 		(
-			new TextLineField
+			new TextField
 			(
 				u8"Demo Explain Label",
 				u8"The colored cube attached to your normal cursor is a 3D cursor that" u8"\n"

@@ -19,6 +19,7 @@ using namespace Unicorn::Xr::detail;
 
 static const double cRegluarAlpha = 0.75;
 static const double cBackgroundAlpha = 0.25;
+static const double cPaperAlpha = 0.875;
 
 static const ColourValue cColorShade2 = ColourValue(0.75, 0.75, 1, cRegluarAlpha);
 static const ColourValue cColorShade1 = ColourValue(0.50, 0.50, 1, cRegluarAlpha);
@@ -26,6 +27,8 @@ static const ColourValue cColorShade0 = ColourValue(0.00, 0.00, 1, cRegluarAlpha
 
 static const ColourValue cBackgroundColorShade1 = ColourValue(0.50, 0.50, 1, cBackgroundAlpha);
 static const ColourValue cBackgroundColorShade0 = ColourValue(0.00, 0.00, 1, cBackgroundAlpha);
+
+static const ColourValue cPaperColorShade = ColourValue(1, 1, 1, cPaperAlpha);
 
 static const string cResourceGroupName = "Unicorn Xr";
 
@@ -240,6 +243,42 @@ static MaterialPtr GenerateBackgroundMaterial()
 	p0->setDepthWriteEnabled(false);
 
 	auto texState = p0->createTextureUnitState("Unicorn_Xr_Tex_Background");
+	texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+
+	return mat;
+}
+
+static MaterialPtr GeneratePaperMaterial()
+{
+	auto &&shadeMid = 0.5 * cBackgroundColorShade1 + 0.5 * cBackgroundColorShade0;
+
+	GenerateCubeTexture
+	(
+		"Unicorn_Xr_Tex_Paper",
+		array<ColourValue, 8>
+		{
+			cPaperColorShade,
+			cPaperColorShade,
+			cPaperColorShade,
+			cPaperColorShade,
+			cPaperColorShade,
+			cPaperColorShade,
+			cPaperColorShade,
+			cPaperColorShade
+		}
+	);
+
+	MaterialManager &matMan = MaterialManager::getSingleton();
+	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Paper", cResourceGroupName);
+
+	Technique *t0 = mat->getTechnique(0);
+	Pass *p0 = t0->getPass(0);
+
+	p0->setLightingEnabled(false);
+	//p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
+	//p0->setDepthWriteEnabled(false);
+
+	auto texState = p0->createTextureUnitState("Unicorn_Xr_Tex_Paper");
 	texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
 
 	return mat;
@@ -613,6 +652,7 @@ Theme::Theme(SceneManager *sceneManager)
 	mMaterialRegular = GenerateRegularMaterial();
 	mMaterialHighlighted = GenerateHighlightedMaterial();
 	mMaterialBackground = GenerateBackgroundMaterial();
+	mMaterialPaper = GeneratePaperMaterial();
 	mMaterialTest = GenerateTestMaterial();
 	mMaterialDanger = GenerateDangerMaterial();
 
@@ -694,6 +734,11 @@ const MaterialPtr &Theme::GetHighlightedMaterial()
 const MaterialPtr &Theme::GetBackgroundMaterial()
 {
 	return mMaterialBackground;
+}
+
+const MaterialPtr &Theme::GetPaperMaterial()
+{
+	return mMaterialPaper;
 }
 
 const MaterialPtr &Theme::GetTestMaterial()

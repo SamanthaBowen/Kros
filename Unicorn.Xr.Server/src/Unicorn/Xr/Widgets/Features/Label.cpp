@@ -32,8 +32,8 @@ Label::Label(const utf8 &name) :
 
 Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	TextFeature(name, source),
-	mInnerSceneNode(nullptr),
 	mOgreText(make_unique<MovableText>()),
+	mInnerSceneNode(nullptr),
 	mAlignmentSource
 	(
 		ContentAlignment
@@ -230,6 +230,11 @@ void Label::HandleThemeChanged()
 		mOgreText->SetFont(font);
 		UpdateOverflow();
 	}
+}
+
+bool Label::IsWritable() const
+{
+	return false;
 }
 
 void Label::UpdateAlignmentAll()

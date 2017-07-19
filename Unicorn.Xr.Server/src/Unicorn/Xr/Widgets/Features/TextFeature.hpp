@@ -132,6 +132,13 @@ namespace Widgets
 					}
 				}
 			protected:
+				virtual bool IsWritable() const
+				{
+					return
+						Utils::Text::is_mutable_text_v<const Text> ||
+						Feature<Text>::GetSource()->CanSetValue();
+				}
+
 				virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override
 				{
 					touch->GetViewer()->ConsiderCaret
@@ -181,13 +188,6 @@ namespace Widgets
 					// TODO: text_iterator should have a offset(segment_type::Document, +-1).
 
 					return detail::SourceTextIterator<Text>::end(Feature<Text>::GetWrapperSource());
-				}
-
-				bool IsWritable() const
-				{
-					return
-						Utils::Text::is_mutable_text_v<const Text> ||
-						Feature<Text>::GetSource()->CanSetValue();
 				}
 		};
 	}

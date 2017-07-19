@@ -22,6 +22,7 @@
 
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"
+#include "Unicorn/Xr/Widgets/Features/TextField.hpp"
 
 #include "Unicorn/Xr/Widgets/Features/Sources/PropertySource.hpp"
 #include "Unicorn/Xr/Widgets/Features/Sources/FramePolledPropertySource.hpp"
@@ -65,7 +66,7 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	auto label =
 		yield_shared
 		(
-			new Label
+			new TextField
 			(
 				u8"Demo Explain Label",
 				u8"The colored cube attached to your normal cursor is a 3D cursor that" u8"\n"
@@ -95,8 +96,8 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 			ContentAlignmentMode::HorizontalLogical,
 			{{
 				ContentAlignment::LinearPosition::Start,
-				ContentAlignment::LinearPosition::Center,
-				ContentAlignment::LinearPosition::End
+				ContentAlignment::LinearPosition::Start,
+				ContentAlignment::LinearPosition::Center
 			}}
 		)
 	);

@@ -64,16 +64,20 @@ namespace Xr
 
 					OverflowMode GetOverflowMode() const;
 					void SetOverflowMode(OverflowMode overflowMode);
+				protected:
+					std::unique_ptr<Xr::detail::MovableText> mOgreText;
+
+					virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+
+					virtual bool IsWritable() const override;
 				private:
 					Ogre::SceneNode *mInnerSceneNode;
-					std::unique_ptr<Xr::detail::MovableText> mOgreText;
 
 					Sources::WrapperSource<Flow::ContentAlignment> mAlignmentSource;
 					Sources::WrapperSource<double> mCharacterHeightSource;
 					Sources::WrapperSource<Flow::ContentFlow> mTextFlowSource;
 					Sources::WrapperSource<OverflowMode> mOverflowModeSource;
 
-					virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 					virtual void HandleSceneChanged() override;
 
 					virtual void HandleValueChanged(boost::optional<const Utils::Text::utf8 &> oldValue, boost::optional<const Utils::Text::utf8 &> newValue) override;

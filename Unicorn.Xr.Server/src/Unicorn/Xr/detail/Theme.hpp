@@ -12,8 +12,6 @@ namespace detail
 {
 	class Theme
 	{
-		// TODO: Switch to Textures
-
 		public:
 			static Theme &GetFallbackTheme();
 
@@ -36,8 +34,8 @@ namespace detail
 
 			const Ogre::MaterialPtr &GetRegularMaterial();
 			const Ogre::MaterialPtr &GetHighlightedMaterial();
-
 			const Ogre::MaterialPtr &GetBackgroundMaterial();
+			const Ogre::MaterialPtr &GetPaperMaterial();
 			const Ogre::MaterialPtr &GetTestMaterial();
 			const Ogre::MaterialPtr &GetDangerMaterial();
 
@@ -54,6 +52,7 @@ namespace detail
 			Ogre::MaterialPtr mMaterialRegular;
 			Ogre::MaterialPtr mMaterialHighlighted;
 			Ogre::MaterialPtr mMaterialBackground;
+			Ogre::MaterialPtr mMaterialPaper;
 			Ogre::MaterialPtr mMaterialTest;
 			Ogre::MaterialPtr mMaterialDanger;
 

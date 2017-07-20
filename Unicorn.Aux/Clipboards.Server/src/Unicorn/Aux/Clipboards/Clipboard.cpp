@@ -1,0 +1,27 @@
+#include "Clipboard.hpp"
+
+using namespace std;
+using namespace Unicorn::Utils::Text;
+using namespace Unicorn::Aux::Clipboards;
+
+bool Clipboard::TimeCreatedLess::operator()(const unique_ptr<Clip> &lhs, const unique_ptr<Clip> &rhs) const
+{
+	return lhs->GetTimeCreated() < rhs->GetTimeCreated();
+}
+
+const multiset<unique_ptr<Clip>, Clipboard::TimeCreatedLess> &Clipboard::GetClips()
+{
+	return mClips;
+}
+
+Clip *Clipboard::GetPrimaryClip()
+{
+	return mClips.rbegin()->get();
+}
+
+Clip *Clipboard::MakeClip(const any_text &obj)
+{
+	// TODO: Keep history, but clean out old ones.
+	mClips.clear();
+	return mClips.insert(unique_ptr<Clip>(new Clip(obj)))->get();
+}

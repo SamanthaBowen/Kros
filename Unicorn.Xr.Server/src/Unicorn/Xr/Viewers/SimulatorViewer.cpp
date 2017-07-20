@@ -31,6 +31,7 @@ using namespace boost::qvm;
 using namespace OIS;
 
 using namespace Unicorn::Utils::Text;
+using namespace Unicorn::Aux::Clipboards;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
@@ -316,6 +317,30 @@ bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 			SetMouseMode(MouseMode::Freelook);
 			break;
 			break;
+		case KeyCode::KC_C:
+			if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
+			{
+				if (mXrCaret)
+				{
+					if (auto selection = mXrCaret->GetAttachedSelection())
+						mClipboard.MakeClip(selection->GetSelected());
+				}
+			}
+			break;
+		case KeyCode::KC_X:
+			if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
+			{
+				if (mXrCaret)
+				{
+					if (auto selection = mXrCaret->GetAttachedSelection())
+					{
+						mClipboard.MakeClip(selection->GetSelected());
+						selection->DeleteSelected();
+						mXrCaret->StopAttachedSelection();
+					}
+				}
+			}
+			break;
 		case KeyCode::KC_P:
 			if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
 			{
@@ -435,6 +460,26 @@ void SimulatorViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
 			case KeyCode::KC_NUMPAD8:
 			case KeyCode::KC_NUMPAD9:
 				return;
+			case KeyCode::KC_V:
+				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
+				{
+					if (auto clip = mClipboard.GetPrimaryClip())
+					{
+						if (auto value = clip->GetValue())
+						{
+							if (auto selection = mXrCaret->GetAttachedSelection())
+							{
+								selection->DeleteSelected();
+								mXrCaret->StopAttachedSelection();
+							}
+
+							mXrCaret->Insert(*value);
+						}
+					}
+
+					return;
+				}
+				break;
 			default:
 				break;
 		}

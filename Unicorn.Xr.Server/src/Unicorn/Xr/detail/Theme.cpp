@@ -250,8 +250,6 @@ static MaterialPtr GenerateBackgroundMaterial()
 
 static MaterialPtr GeneratePaperMaterial()
 {
-	auto &&shadeMid = 0.5 * cBackgroundColorShade1 + 0.5 * cBackgroundColorShade0;
-
 	GenerateCubeTexture
 	(
 		"Unicorn_Xr_Tex_Paper",

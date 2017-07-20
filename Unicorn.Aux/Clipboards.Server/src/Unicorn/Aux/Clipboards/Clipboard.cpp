@@ -16,7 +16,10 @@ const multiset<unique_ptr<Clip>, Clipboard::TimeCreatedLess> &Clipboard::GetClip
 
 Clip *Clipboard::GetPrimaryClip()
 {
-	return mClips.rbegin()->get();
+	if (mClips.size())
+		return mClips.rbegin()->get();
+	else
+		return nullptr;
 }
 
 Clip *Clipboard::MakeClip(const any_text &obj)

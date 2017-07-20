@@ -13,6 +13,8 @@
 #include <OISKeyboard.h>
 #include <OISMouse.h>
 
+#include <Unicorn/Aux/Clipboards/Clipboard.hpp>
+
 #include "Viewer.hpp"
 
 namespace Ogre
@@ -94,6 +96,8 @@ namespace Xr
 				double mXrMouseZ;
 
 				double mTopSpeed;
+
+				Aux::Clipboards::Clipboard mClipboard;
 
 				void SetMouseMode(MouseMode mouseMode);
 

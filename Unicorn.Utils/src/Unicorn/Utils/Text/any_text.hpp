@@ -24,7 +24,7 @@ namespace Text
 		class te_any_text_impl;
 
 		template <typename Text, typename... Args>
-		std::unique_ptr<te_any_text_impl<Text>> MakeImplementation(Args &&... args);
+		std::unique_ptr<te_any_text_impl<typename std::decay<Text>::type>> MakeImplementation(Args &&... args);
 	}
 
 	class any_text
@@ -142,9 +142,9 @@ namespace Text
 #include "detail/te_any_text_impl.hpp"
 
 template <typename Text, typename... Args>
-inline std::unique_ptr<Unicorn::Utils::Text::detail::te_any_text_impl<Text>> Unicorn::Utils::Text::detail::MakeImplementation(Args &&... args)
+inline std::unique_ptr<Unicorn::Utils::Text::detail::te_any_text_impl<typename std::decay<Text>::type>> Unicorn::Utils::Text::detail::MakeImplementation(Args &&... args)
 {
-	return std::make_unique<Unicorn::Utils::Text::detail::te_any_text_impl<Text>>(std::forward<Args>(args)...);
+	return std::make_unique<Unicorn::Utils::Text::detail::te_any_text_impl<typename std::decay<Text>::type>>(std::forward<Args>(args)...);
 }
 
 inline Unicorn::Utils::Text::any_text::operator utf8() const

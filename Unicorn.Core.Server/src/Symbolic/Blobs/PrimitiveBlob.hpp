@@ -47,6 +47,36 @@ namespace Blobs
 			}
 	};
 
+	template <typename T, typename Enabled>
+	class PrimitiveBlob<T, boost::endian::order::native, Enabled>
+	{
+		public:
+			template <typename U>
+			U Read(char *&data)
+			{
+				T val;
+
+				std::memcpy(&val, data, sizeof(T));
+				data = data + sizeof(T);
+
+				return val;
+			}
+
+			constexpr size_t GetWriteSize(T val)
+			{
+				return sizeof(T);
+			}
+
+			void Write(T obj, std::vector<char> &out)
+			{
+				size_t index = out.size();
+
+				out.resize(index + sizeof(T));
+
+				std::memcpy(out.data() + index, &obj, sizeof(T));
+			}
+	};
+
 	template <typename T, boost::endian::order EncodedOrder>
 	class PrimitiveBlob
 	<

@@ -28,8 +28,8 @@ namespace Containers
 			boost::signals2::signal<void (const std::shared_ptr<Widget> &)> mWidgetAdded;
 			boost::signals2::signal<void (const std::shared_ptr<Widget> &)> mWidgetRemoved;
 
+			// TODO: virtual void HandleCompartmentMoved(const std::shared_ptr<Widget> &widget) {}
 			// TODO: virtual void HandleCompartmentGrabbed(const std::shared_ptr<Widget> &widget) {}
-			// TODO: virtual void HandleCompartmentUserMoved(const std::shared_ptr<Widget> &widget) {}
 			// TODO: virtual void HandleCompartmentReleased(const std::shared_ptr<Widget> &widget) {}
 	};
 }

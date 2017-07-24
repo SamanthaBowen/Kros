@@ -23,21 +23,21 @@ namespace Utils
 
 				\return The copy.
 			*/
-			virtual T *clone() const = 0;
+			virtual T *clone() const& = 0;
 
 			/*!
 				\brief Create a copy, potentially making this object invalid in the process.
 
 				\return The copy.
 			*/
-			virtual T *move_clone() = 0;
+			virtual T *clone() && = 0;
 
 			/*!
 				\brief Create a deep copy, or a copy that behaves as if it were a deep copy.
 
 				\return A shared pointer to the copy.
 			*/
-			virtual std::shared_ptr<T> clone_shared() const
+			virtual std::shared_ptr<T> clone_shared() const&
 			{
 				return std::shared_ptr<T>(clone());
 			}
@@ -47,9 +47,9 @@ namespace Utils
 
 				\return A shared pointer to the copy.
 			*/
-			virtual std::shared_ptr<T> move_clone_shared()
+			virtual std::shared_ptr<T> clone_shared() &&
 			{
-				return std::shared_ptr<T>(move_clone());
+				return std::shared_ptr<T>(std::move(*this).clone());
 			}
 
 			/*!
@@ -57,7 +57,7 @@ namespace Utils
 
 				\return A unique pointer to the copy.
 			*/
-			std::unique_ptr<T> clone_unique() const
+			std::unique_ptr<T> clone_unique() const&
 			{
 				return std::unique_ptr<T>(clone());
 			}
@@ -67,9 +67,9 @@ namespace Utils
 
 				\return A unique pointer to the copy.
 			*/
-			std::unique_ptr<T> move_clone_unique()
+			std::unique_ptr<T> clone_unique() &&
 			{
-				return std::unique_ptr<T>(move_clone());
+				return std::unique_ptr<T>(std::move(*this).clone());
 			}
 	};
 }

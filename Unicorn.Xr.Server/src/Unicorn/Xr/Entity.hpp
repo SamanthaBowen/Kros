@@ -181,7 +181,7 @@ namespace Xr
 
 			void SetGestureBoundingBox(const Geometry::Box &box);
 
-			detail::Theme *GetTheme();
+			const detail::Theme *GetTheme() const;
 			virtual void HandleThemeChanged() {}
 
 			template <typename Func>

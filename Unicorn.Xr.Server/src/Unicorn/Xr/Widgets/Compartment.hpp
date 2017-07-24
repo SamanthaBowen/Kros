@@ -58,6 +58,11 @@ namespace Widgets
 			boost::signals2::connection AddGrabbedChangedHandler(Func &&func) { return mGrabbedChanged.connect(func); }
 			template <typename Func>
 			void RemoveGrabbedChangedHandler(Func &&func) { mGrabbedChanged.disconnect(func); }
+
+			boost::qvm::vec<double, 3> GetPadding() const;
+			boost::qvm::vec<double, 3> GetPaddingSizeDelta() const;
+			boost::qvm::vec<double, 3> GetMargin() const;
+			boost::qvm::vec<double, 3> GetMarginSizeDelta() const;
 		protected:
 			virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override;
 			virtual void HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch) override;

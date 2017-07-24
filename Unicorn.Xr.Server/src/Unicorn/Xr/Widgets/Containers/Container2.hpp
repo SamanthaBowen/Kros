@@ -2,6 +2,9 @@
 #define Unicorn_Xr_Widgets_Containers_Container2_hpp
 // TODO: Rename to Container.
 
+#include <unordered_map>
+#include <boost/range/adaptor/map.hpp>
+
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 
 namespace Unicorn
@@ -10,29 +13,47 @@ namespace Xr
 {
 namespace Widgets
 {
-namespace Containers
-{
-	// TODO: Rename to Container.
-	class Container2 :
-		public Widget
+	class Compartment;
+
+	namespace Containers
 	{
-		public:
-			// TODO: auto GetWidgets();
-		protected:
-			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
-			virtual void HandleThemeChanged() override;
+		// TODO: Rename to Container.
+		class Container2 :
+			public Widget
+		{
+			public:
+				auto GetWidgets() -> decltype(std::declval<std::unordered_map<std::shared_ptr<Widget>, std::shared_ptr<Compartment>>>() | boost::adaptors::map_keys);
+			protected:
+				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+				virtual void HandleThemeChanged() override;
 
-			bool GetAllowUserArrangement() const;
-			void SetAllowUserArrangement(bool allowUserArrangement);
-		private:
-			boost::signals2::signal<void (const std::shared_ptr<Widget> &)> mWidgetAdded;
-			boost::signals2::signal<void (const std::shared_ptr<Widget> &)> mWidgetRemoved;
+				std::shared_ptr<Compartment> GetCompartment(const std::shared_ptr<Widget> &widget);
+				boost::qvm::vec<double, 3> GetArrangementSize(const std::shared_ptr<Widget> &widget) const;
+				void SetArrangementBox(const std::shared_ptr<Widget> &widget, const Geometry::Box &box);
 
-			// TODO: virtual void HandleCompartmentMoved(const std::shared_ptr<Widget> &widget) {}
-			// TODO: virtual void HandleCompartmentGrabbed(const std::shared_ptr<Widget> &widget) {}
-			// TODO: virtual void HandleCompartmentReleased(const std::shared_ptr<Widget> &widget) {}
-	};
-}
+				bool GetAllowUserArrangement() const;
+				void SetAllowUserArrangement(bool allowUserArrangement);
+
+				void AddWidgetInternal(const std::shared_ptr<Widget> &widget);
+				void RemoveWidgetInternal(const std::shared_ptr<Widget> &widget);
+			private:
+				std::unordered_map<std::shared_ptr<Widget>, std::shared_ptr<Compartment>> mCompartmentsByWidget;
+				bool mAllowUserArrangement;
+
+				boost::signals2::signal<void (const std::shared_ptr<Widget> &)> mWidgetAdded;
+				boost::signals2::signal<void (const std::shared_ptr<Widget> &)> mWidgetRemoved;
+
+				virtual std::shared_ptr<Compartment> CreateCompartment(const std::shared_ptr<Widget> &widget) const = 0;
+				virtual void UpdateCompartment(const std::shared_ptr<Widget> &widget) {}
+
+				virtual void HandleCompartmentMoved(const std::shared_ptr<Widget> &widget, const Pose &oldPose, const Pose &newPose) {}
+				virtual void HandleCompartmentGrabbed(const std::shared_ptr<Widget> &widget) {}
+				virtual void HandleCompartmentReleased(const std::shared_ptr<Widget> &widget) {}
+
+				void OnCompartmentMoved(const std::shared_ptr<Widget> &widget, const Pose &oldPose, const Pose &newPose);
+				void OnCompartmentGrabbedChanged(const std::shared_ptr<Widget> &widget, bool grabbed);
+		};
+	}
 }
 }
 }

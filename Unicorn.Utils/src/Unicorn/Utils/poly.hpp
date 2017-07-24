@@ -57,7 +57,7 @@ namespace Utils
 				\param value The initial value.
 			*/
 			poly(T &&value) :
-				mValue((T*)value.move_clone())
+				mValue((T*)std::move(value).clone())
 			{
 			}
 
@@ -216,7 +216,7 @@ namespace Utils
 
 			poly &operator =(T &&value)
 			{
-				mValue = (T*)std::move(value).move_clone();
+				mValue = (T*)std::move(value).clone();
 				return *this;
 			}
 

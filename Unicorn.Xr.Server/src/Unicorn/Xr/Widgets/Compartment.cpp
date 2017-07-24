@@ -96,6 +96,34 @@ bool Compartment::GetGrabbed() const
 	return mGrabs.size() > 0;
 }
 
+boost::qvm::vec<double, 3> Compartment::GetPadding() const
+{
+	auto padding = GetTheme()->GetInnerMargin();
+
+	return {padding, padding, padding};
+}
+
+boost::qvm::vec<double, 3> Compartment::GetPaddingSizeDelta() const
+{
+	auto padding2 = 2 * GetTheme()->GetInnerMargin();
+
+	return {padding2, padding2, padding2};
+}
+
+boost::qvm::vec<double, 3> Compartment::GetMargin() const
+{
+	auto margin = GetTheme()->GetFenceCornerThickness() / 2;
+
+	return {margin, margin, margin};
+}
+
+boost::qvm::vec<double, 3> Compartment::GetMarginSizeDelta() const
+{
+	auto margin2 = GetTheme()->GetFenceCornerThickness();
+
+	return {margin2, margin2, margin2};
+}
+
 void Compartment::HandleTouchStarted(const shared_ptr<Touch> &touch)
 {
 	return mFence->SetHighlighted(GetIsBeingTouched());
@@ -121,7 +149,7 @@ void Compartment::HandleGrabStartedImpl(const shared_ptr<Grab> &grab)
 	// Throw out grab unless contained by grabbable fence piece or proper fitting in compartment.
 	if (grab->GetTarget().get() == this)
 	{
-		const auto &arrangementSize = GetSize() - GetTheme()->GetFenceCornerThickness() * vec<double, 3>{{1, 1, 1}};
+		const auto &arrangementSize = GetSize() - GetMarginSizeDelta();
 
 		if (!Box(GetAbsolutePose(), arrangementSize).Contains(grab->GetSphere()))
 			return;
@@ -178,9 +206,9 @@ void Compartment::HandleInnerPoseChanged(const Pose &newInnerPose)
 
 void Compartment::HandleInnerSizeChanged(const boost::qvm::vec<double, 3> &newInnerSize)
 {
-	double padding2 = 2 * GetTheme()->GetInnerMargin() + GetTheme()->GetFenceCornerThickness();
+	auto paddingMargin2 = GetPaddingSizeDelta() + GetMarginSizeDelta();
 
-	SetSize(newInnerSize + vec<double, 3>{{padding2, padding2, padding2}});
+	SetSize(newInnerSize + paddingMargin2);
 }
 
 void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, const Pose &newPose)

@@ -33,12 +33,12 @@ namespace Text
 
 				virtual ~te_any_text_iterator_impl() = default;
 
-				virtual any_text_iterator_impl *clone() const override
+				virtual any_text_iterator_impl *clone() const& override
 				{
 					return new te_any_text_iterator_impl<TextIter>(mIter);
 				}
 
-				virtual any_text_iterator_impl *move_clone() override
+				virtual any_text_iterator_impl *clone() && override
 				{
 					return new te_any_text_iterator_impl<TextIter>(std::move(mIter));
 				}

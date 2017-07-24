@@ -43,7 +43,7 @@ namespace Xr
 
 			virtual XrSession *GetSession() const override;
 
-			detail::Theme &GetTheme();
+			const detail::Theme &GetTheme() const;
 		protected:
 			virtual void HandleSceneChanged() override;
 		private:

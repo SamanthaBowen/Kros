@@ -402,9 +402,20 @@ void Entity::OnUntargetedByGesture(shared_ptr<Gesture> gesture)
 {
 }
 
-Theme *Entity::GetTheme()
+const Theme *Entity::GetTheme() const
 {
-	shared_ptr<Root> root = GetRoot();
+	shared_ptr<const Entity> entity = shared_from_this();
+	shared_ptr<const Root> root = nullptr;
+
+	while (entity)
+	{
+		root = dynamic_pointer_cast<const Root>(entity);
+
+		if (root)
+			break;
+
+		entity = entity->mParent.lock();
+	}
 
 	if (root)
 		return &(root->GetTheme());

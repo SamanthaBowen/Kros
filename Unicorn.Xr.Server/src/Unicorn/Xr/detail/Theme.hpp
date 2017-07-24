@@ -15,7 +15,7 @@ namespace detail
 		public:
 			static Theme &GetFallbackTheme();
 
-			Ogre::FontPtr GetFont();
+			Ogre::FontPtr GetFont() const;
 
 			double GetOuterMargin() const;
 			double GetInnerMargin() const;
@@ -32,16 +32,16 @@ namespace detail
 			double GetCaretThickness() const;
 			double GetCaretDepth() const;
 
-			const Ogre::MaterialPtr &GetRegularMaterial();
-			const Ogre::MaterialPtr &GetHighlightedMaterial();
-			const Ogre::MaterialPtr &GetBackgroundMaterial();
-			const Ogre::MaterialPtr &GetPaperMaterial();
-			const Ogre::MaterialPtr &GetTestMaterial();
-			const Ogre::MaterialPtr &GetDangerMaterial();
+			const Ogre::MaterialPtr &GetRegularMaterial() const;
+			const Ogre::MaterialPtr &GetHighlightedMaterial() const;
+			const Ogre::MaterialPtr &GetBackgroundMaterial() const;
+			const Ogre::MaterialPtr &GetPaperMaterial() const;
+			const Ogre::MaterialPtr &GetTestMaterial() const;
+			const Ogre::MaterialPtr &GetDangerMaterial() const;
 
-			const Ogre::MeshPtr &GetCubeMesh();
-			const Ogre::MeshPtr &GetPlaneMesh();
-			const Ogre::MeshPtr &GetInsideOutCubeMesh();
+			const Ogre::MeshPtr &GetCubeMesh() const;
+			const Ogre::MeshPtr &GetPlaneMesh() const;
+			const Ogre::MeshPtr &GetInsideOutCubeMesh() const;
 
 			Theme(Ogre::SceneManager *sceneManager);
 		private:

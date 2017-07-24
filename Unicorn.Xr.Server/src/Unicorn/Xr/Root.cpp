@@ -20,7 +20,7 @@ XrSession *Root::GetSession() const
 	return mSession;
 }
 
-detail::Theme &Root::GetTheme()
+const detail::Theme &Root::GetTheme() const
 {
 	return mTheme;
 }

@@ -659,7 +659,7 @@ Theme::Theme(SceneManager *sceneManager)
 	mMeshInsideOutCube = GenerateInsideOutCubeMesh(mMaterialRegular);
 }
 
-FontPtr Theme::GetFont()
+FontPtr Theme::GetFont() const
 {
 	return mFont;
 }
@@ -719,47 +719,47 @@ double Theme::GetCaretDepth() const
 	return 0.01;
 }
 
-const MaterialPtr &Theme::GetRegularMaterial()
+const MaterialPtr &Theme::GetRegularMaterial() const
 {
 	return mMaterialRegular;
 }
 
-const MaterialPtr &Theme::GetHighlightedMaterial()
+const MaterialPtr &Theme::GetHighlightedMaterial() const
 {
 	return mMaterialHighlighted;
 }
 
-const MaterialPtr &Theme::GetBackgroundMaterial()
+const MaterialPtr &Theme::GetBackgroundMaterial() const
 {
 	return mMaterialBackground;
 }
 
-const MaterialPtr &Theme::GetPaperMaterial()
+const MaterialPtr &Theme::GetPaperMaterial() const
 {
 	return mMaterialPaper;
 }
 
-const MaterialPtr &Theme::GetTestMaterial()
+const MaterialPtr &Theme::GetTestMaterial() const
 {
 	return mMaterialTest;
 }
 
-const MaterialPtr &Theme::GetDangerMaterial()
+const MaterialPtr &Theme::GetDangerMaterial() const
 {
 	return mMaterialDanger;
 }
 
-const MeshPtr &Theme::GetCubeMesh()
+const MeshPtr &Theme::GetCubeMesh() const
 {
 	return mMeshCube;
 }
 
-const MeshPtr &Theme::GetPlaneMesh()
+const MeshPtr &Theme::GetPlaneMesh() const
 {
 	return mMeshPlane;
 }
 
-const MeshPtr &Theme::GetInsideOutCubeMesh()
+const MeshPtr &Theme::GetInsideOutCubeMesh() const
 {
 	return mMeshInsideOutCube;
 }

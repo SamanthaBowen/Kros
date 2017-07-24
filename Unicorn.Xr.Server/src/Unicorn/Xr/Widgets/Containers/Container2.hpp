@@ -22,17 +22,21 @@ namespace Widgets
 			public Widget
 		{
 			public:
-				auto GetWidgets() -> decltype(std::declval<std::unordered_map<std::shared_ptr<Widget>, std::shared_ptr<Compartment>>>() | boost::adaptors::map_keys);
-			protected:
-				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
-				virtual void HandleThemeChanged() override;
+				Container2(const Utils::Text::utf8 &name);
 
-				std::shared_ptr<Compartment> GetCompartment(const std::shared_ptr<Widget> &widget);
-				boost::qvm::vec<double, 3> GetArrangementSize(const std::shared_ptr<Widget> &widget) const;
-				void SetArrangementBox(const std::shared_ptr<Widget> &widget, const Geometry::Box &box);
+				auto GetWidgets() -> decltype(std::declval<std::unordered_map<std::shared_ptr<Widget>, std::shared_ptr<Compartment>>>() | boost::adaptors::map_keys);
 
 				bool GetAllowUserArrangement() const;
 				void SetAllowUserArrangement(bool allowUserArrangement);
+			protected:
+				//virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+				//virtual void HandleThemeChanged() override;
+
+				std::shared_ptr<Compartment> GetCompartment(const std::shared_ptr<Widget> &widget);
+				Geometry::Box GetArrangementBox(const std::shared_ptr<Widget> &widget) const;
+				boost::qvm::vec<double, 3> GetArrangementSize(const std::shared_ptr<Widget> &widget) const;
+				void SetArrangementBox(const std::shared_ptr<Widget> &widget, const Geometry::Box &box);
+				void SetArrangementSize(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &size);
 
 				void AddWidgetInternal(const std::shared_ptr<Widget> &widget);
 				void RemoveWidgetInternal(const std::shared_ptr<Widget> &widget);
@@ -44,7 +48,7 @@ namespace Widgets
 				boost::signals2::signal<void (const std::shared_ptr<Widget> &)> mWidgetRemoved;
 
 				virtual std::shared_ptr<Compartment> CreateCompartment(const std::shared_ptr<Widget> &widget) const = 0;
-				virtual void UpdateCompartment(const std::shared_ptr<Widget> &widget) {}
+				virtual void UpdateCompartment(const std::shared_ptr<Widget> &widget, const std::shared_ptr<Compartment> &compartment) = 0;
 
 				virtual void HandleCompartmentMoved(const std::shared_ptr<Widget> &widget, const Pose &oldPose, const Pose &newPose) {}
 				virtual void HandleCompartmentGrabbed(const std::shared_ptr<Widget> &widget) {}

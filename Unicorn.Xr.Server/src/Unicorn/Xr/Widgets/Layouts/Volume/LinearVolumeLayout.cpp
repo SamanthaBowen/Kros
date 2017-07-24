@@ -44,12 +44,12 @@ ContentDirection LinearVolumeLayout::GetDirection() const
 	return mDirection;
 }
 
-inline double cwise_product_sum(const vec<double, 3> &a, const vec<double, 3> &b)
+static inline double cwise_product_sum(const vec<double, 3> &a, const vec<double, 3> &b)
 {
 	return + X(a) * X(b) + Y(a) * Y(b) + Z(a) * Z(b);
 }
 
-double OneWayClamp(double val, double clamp, double dir)
+static inline double OneWayClamp(double val, double clamp, double dir)
 {
 	if (dir == 0)
 		return clamp;

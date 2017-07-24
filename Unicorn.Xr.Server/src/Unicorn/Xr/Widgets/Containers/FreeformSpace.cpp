@@ -1,17 +1,26 @@
 #include "FreeformSpace.hpp"
 
+#include <boost/algorithm/clamp.hpp>
+
+#include "Unicorn/Xr/Widgets/Compartment.hpp"
+#include "Unicorn/Xr/Widgets/Fencing/CubeFence.hpp"
+
 using namespace std;
+
+using namespace boost::algorithm;
+using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
+using namespace Unicorn::Xr::Widgets::Fencing;
 
 void FreeformSpace::AddWidget(const std::shared_ptr<Widget> &widget, bool keepPose)
 {
-	if (keepPose)
-		AddWidgetInternal(widget);
-	else
+	AddWidgetInternal(widget);
+
+	if (!keepPose)
 	{
 		auto current = GetWidgets();
 
@@ -74,8 +83,7 @@ void FreeformSpace::AddWidget(const std::shared_ptr<Widget> &widget, bool keepPo
 		}
 
 		const auto box = Box(suggestedPose, addedSize);
-
-		AddWidget(widget, box);
+		SetArrangementBox(widget, box);
 	}
 }
 
@@ -88,4 +96,170 @@ void FreeformSpace::AddWidget(const std::shared_ptr<Widget> &widget, const Box &
 void FreeformSpace::RemoveWidget(const std::shared_ptr<Widget> &widget)
 {
 	RemoveWidgetInternal(widget);
+}
+
+void FreeformSpace::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+{
+	auto containerSize = GetSize();
+	auto containerHalfSize = containerSize/2;
+
+	const double &minX = -X(containerHalfSize);
+	const double &maxX = X(containerHalfSize);
+	const double &minY = -Y(containerHalfSize);
+	const double &maxY = Y(containerHalfSize);
+	const double &minZ = -Z(containerHalfSize);
+	const double &maxZ = Z(containerHalfSize);
+
+	const auto &containerBox = Box(Pose(), containerSize);
+
+	for (auto &&widget : GetWidgets())
+	{
+		auto box = GetArrangementBox(widget);
+		bool arrange = false;
+		double minXOff = numeric_limits<double>::infinity();
+		double minYOff = numeric_limits<double>::infinity();
+		double minZOff = numeric_limits<double>::infinity();
+		double maxXOff = -numeric_limits<double>::infinity();
+		double maxYOff = -numeric_limits<double>::infinity();
+		double maxZOff = -numeric_limits<double>::infinity();
+
+		for (auto &&corner : box.GetCorners())
+		{
+			minXOff = min(X(corner) - minX, minXOff);
+			minYOff = min(Y(corner) - minY, minYOff);
+			minZOff = min(Z(corner) - minZ, minZOff);
+			maxXOff = max(X(corner) - maxX, maxXOff);
+			maxYOff = max(Y(corner) - maxY, maxYOff);
+			maxZOff = max(Z(corner) - maxZ, maxZOff);
+
+			if (!containerBox.Contains(corner))
+				arrange = true;
+		}
+
+		if (arrange)
+		{
+			// If it's too big to fit anyway, let's just center.
+
+			if (-minXOff + maxXOff > 0)
+				X(box.Pose.Position) = minXOff = maxXOff = 0;
+			else
+			{
+				minXOff = min(minXOff, 0.0);
+				maxXOff = max(maxXOff, 0.0);
+			}
+
+			if (-minYOff + maxYOff > 0)
+				Y(box.Pose.Position) = minYOff = maxYOff = 0;
+			else
+			{
+				minYOff = min(minYOff, 0.0);
+				maxYOff = max(maxYOff, 0.0);
+			}
+
+			if (-minZOff + maxZOff > 0)
+				Z(box.Pose.Position) = minZOff = maxZOff = 0;
+			{
+				minZOff = min(minZOff, 0.0);
+				maxZOff = max(maxZOff, 0.0);
+			}
+
+			X(box.Pose.Position) = clamp(X(box.Pose.Position) - minXOff - maxXOff, minX, maxX);
+			Y(box.Pose.Position) = clamp(Y(box.Pose.Position) - minYOff - maxYOff, minY, maxY);
+			Z(box.Pose.Position) = clamp(Z(box.Pose.Position) - minZOff - maxZOff, minZ, maxZ);
+
+			SetArrangementBox(widget, box);
+		}
+	}
+}
+
+shared_ptr<Compartment> FreeformSpace::CreateCompartment(const shared_ptr<Widget> &widget) const
+{
+	return yield_shared(new Compartment(widget, yield_shared(new CubeFence())));
+}
+
+void FreeformSpace::UpdateCompartment(const shared_ptr<Widget> &widget, const shared_ptr<Compartment> &compartment)
+{
+	if (GetAllowUserArrangement())
+	{
+		compartment->SetFenceVisible(true);
+		compartment->SetAllowUserMovement(true);
+		compartment->SetAllowUserResizing(true);
+	}
+	else
+	{
+		compartment->SetFenceVisible(false);
+		compartment->SetAllowUserMovement(false);
+		compartment->SetAllowUserResizing(false);
+	}
+}
+
+void FreeformSpace::HandleCompartmentReleased(const std::shared_ptr<Widget> &widget)
+{
+	auto containerSize = GetSize();
+	auto containerHalfSize = containerSize/2;
+
+	const double &minX = -X(containerHalfSize);
+	const double &maxX = X(containerHalfSize);
+	const double &minY = -Y(containerHalfSize);
+	const double &maxY = Y(containerHalfSize);
+	const double &minZ = -Z(containerHalfSize);
+	const double &maxZ = Z(containerHalfSize);
+
+	const auto &containerBox = Box(Pose(), containerSize);
+
+	auto box = GetArrangementBox(widget);
+	bool arrange = false;
+	double minXOff = numeric_limits<double>::infinity();
+	double minYOff = numeric_limits<double>::infinity();
+	double minZOff = numeric_limits<double>::infinity();
+	double maxXOff = -numeric_limits<double>::infinity();
+	double maxYOff = -numeric_limits<double>::infinity();
+	double maxZOff = -numeric_limits<double>::infinity();
+
+	for (auto &&corner : box.GetCorners())
+	{
+		minXOff = min(X(corner) - minX, minXOff);
+		minYOff = min(Y(corner) - minY, minYOff);
+		minZOff = min(Z(corner) - minZ, minZOff);
+		maxXOff = max(X(corner) - maxX, maxXOff);
+		maxYOff = max(Y(corner) - maxY, maxYOff);
+		maxZOff = max(Z(corner) - maxZ, maxZOff);
+
+		if (!containerBox.Contains(corner))
+			arrange = true;
+	}
+
+	if (arrange)
+	{
+		// If it's too big to fit anyway, let's just center.
+
+		if (-minXOff + maxXOff > 0)
+			X(box.Pose.Position) = minXOff = maxXOff = 0;
+		else
+		{
+			minXOff = min(minXOff, 0.0);
+			maxXOff = max(maxXOff, 0.0);
+		}
+
+		if (-minYOff + maxYOff > 0)
+			Y(box.Pose.Position) = minYOff = maxYOff = 0;
+		else
+		{
+			minYOff = min(minYOff, 0.0);
+			maxYOff = max(maxYOff, 0.0);
+		}
+
+		if (-minZOff + maxZOff > 0)
+			Z(box.Pose.Position) = minZOff = maxZOff = 0;
+		{
+			minZOff = min(minZOff, 0.0);
+			maxZOff = max(maxZOff, 0.0);
+		}
+
+		X(box.Pose.Position) = clamp(X(box.Pose.Position) - minXOff - maxXOff, minX, maxX);
+		Y(box.Pose.Position) = clamp(Y(box.Pose.Position) - minYOff - maxYOff, minY, maxY);
+		Z(box.Pose.Position) = clamp(Z(box.Pose.Position) - minZOff - maxZOff, minZ, maxZ);
+
+		SetArrangementBox(widget, box);
+	}
 }

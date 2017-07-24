@@ -9,32 +9,22 @@ using namespace std::placeholders;
 using namespace boost::adaptors;
 using namespace boost::qvm;
 
+using namespace Unicorn::Utils::Text;
+
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 
+Container2::Container2(const utf8 &name) :
+	Widget(name),
+	mAllowUserArrangement(true)
+{
+}
+
 auto Container2::GetWidgets() -> decltype(mCompartmentsByWidget | map_keys)
 {
 	return mCompartmentsByWidget | map_keys;
-}
-
-shared_ptr<Compartment> Container2::GetCompartment(const shared_ptr<Widget> &widget)
-{
-	return mCompartmentsByWidget.at(widget);
-}
-
-vec<double, 3> Container2::GetArrangementSize(const std::shared_ptr<Widget> &widget) const
-{
-	const auto &compartment = mCompartmentsByWidget.at(widget);
-
-	return compartment->GetSize() - compartment->GetMarginSizeDelta();
-}
-
-void Container2::SetArrangementBox(const shared_ptr<Widget> &widget, const Box &box)
-{
-	widget->SetPose(box.Pose);
-	widget->SetSize(box.Size - mCompartmentsByWidget.at(widget)->GetPaddingSizeDelta());
 }
 
 bool Container2::GetAllowUserArrangement() const
@@ -47,7 +37,37 @@ void Container2::SetAllowUserArrangement(bool allowUserArrangement)
 	mAllowUserArrangement = allowUserArrangement;
 
 	for (auto &&pair : mCompartmentsByWidget)
-		UpdateCompartment(pair.first);
+		UpdateCompartment(pair.first, pair.second);
+}
+
+shared_ptr<Compartment> Container2::GetCompartment(const shared_ptr<Widget> &widget)
+{
+	return mCompartmentsByWidget.at(widget);
+}
+
+Box Container2::GetArrangementBox(const std::shared_ptr<Widget> &widget) const
+{
+	const auto &compartment = mCompartmentsByWidget.at(widget);
+
+	return Box(widget->GetPose(), compartment->GetSize() - compartment->GetMarginSizeDelta());
+}
+
+vec<double, 3> Container2::GetArrangementSize(const std::shared_ptr<Widget> &widget) const
+{
+	const auto &compartment = mCompartmentsByWidget.at(widget);
+
+	return compartment->GetSize() - compartment->GetMarginSizeDelta();
+}
+
+void Container2::SetArrangementBox(const shared_ptr<Widget> &widget, const Box &box)
+{
+	widget->SetPose(box.Pose);
+	SetArrangementSize(widget, box.Size);
+}
+
+void Container2::SetArrangementSize(const shared_ptr<Widget> &widget, const vec<double, 3> &size)
+{
+	widget->SetSize(size - mCompartmentsByWidget.at(widget)->GetPaddingSizeDelta());
 }
 
 void Container2::AddWidgetInternal(const shared_ptr<Widget> &widget)
@@ -66,6 +86,8 @@ void Container2::AddWidgetInternal(const shared_ptr<Widget> &widget)
 			forward_as_tuple(compartment)
 		);
 
+		AddChild(widget);
+		UpdateCompartment(widget, compartment);
 		mWidgetAdded(widget);
 	}
 }

@@ -10,11 +10,23 @@ using namespace std;
 using namespace boost::algorithm;
 using namespace boost::qvm;
 
+using namespace Unicorn::Utils::Text;
+
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Fencing;
+
+FreeformSpace::FreeformSpace() :
+	FreeformSpace("Freeform Space")
+{
+}
+
+FreeformSpace::FreeformSpace(const utf8 &name) :
+	Container2(name)
+{
+}
 
 void FreeformSpace::AddWidget(const std::shared_ptr<Widget> &widget, bool keepPose)
 {

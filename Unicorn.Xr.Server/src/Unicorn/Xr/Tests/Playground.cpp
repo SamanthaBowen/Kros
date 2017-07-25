@@ -21,6 +21,7 @@
 #include "Unicorn/Xr/Widgets/Containers/Space.hpp"
 #include "Unicorn/Xr/Widgets/Containers/FreeformSpace.hpp"
 #include "Unicorn/Xr/Widgets/Containers/LinearSpace.hpp"
+#include "Unicorn/Xr/Widgets/Containers/FreeformPanel.hpp"
 
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"
@@ -60,7 +61,7 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	testEntity->SetPose(Pose(0, 8, 0));
 	AddChild(testEntity);
 
-	auto superspace = yield_shared(new Space());
+	auto superspace = yield_shared(new FreeformSpace());
 	superspace->SetSize({{numeric_limits<double>::infinity(), numeric_limits<double>::infinity(), numeric_limits<double>::infinity()}});
 	superspace->SetAllowUserArrangement(true);
 
@@ -98,9 +99,9 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 		(
 			ContentAlignmentMode::HorizontalLogical,
 			{{
-				ContentAlignment::LinearPosition::Start,
-				ContentAlignment::LinearPosition::Start,
-				ContentAlignment::LinearPosition::Center
+				ContentLinearPosition::Start,
+				ContentLinearPosition::Start,
+				ContentLinearPosition::Center
 			}}
 		)
 	);
@@ -132,9 +133,9 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 		(
 			ContentAlignmentMode::HorizontalLogical,
 			{{
-				ContentAlignment::LinearPosition::Center,
-				ContentAlignment::LinearPosition::Center,
-				ContentAlignment::LinearPosition::End
+				ContentLinearPosition::Center,
+				ContentLinearPosition::Center,
+				ContentLinearPosition::End
 			}}
 		)
 	);
@@ -193,9 +194,9 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 		(
 			ContentAlignmentMode::HorizontalLogical,
 			{{
-				ContentAlignment::LinearPosition::Start,
-				ContentAlignment::LinearPosition::Center,
-				ContentAlignment::LinearPosition::End
+				ContentLinearPosition::Start,
+				ContentLinearPosition::Center,
+				ContentLinearPosition::End
 			}}
 		)
 	);
@@ -222,15 +223,24 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	superspace->AddWidget(testSpace);
 	testSpace->SetPose({{1.2, 0, -0.9}}, roty_quat(-acos(0.0)/2));
 	testSpace->SetSize({{0.75, 0.75, 0.75}});
-	testSpace->SetDirection(ContentDirection::NextLine);
+	//testSpace->SetDirection(ContentDirection::NextLine);
 	//testSpace->SetLayout(make_shared<LinearVolumeLayout>(ContentDirection::NextLine));
 	//testSpace->SetLayout(make_shared<LinearAreaLayout>(ContentDirection::NextLine));
 	testSpace->SetAllowUserArrangement(true);
+	testSpace->SetGravity(ContentLinearPosition::End);
 
-	testSpace->AddWidget(yield_shared(new Label("l0", "0, zero")));
-	testSpace->AddWidget(yield_shared(new Label("l1", "1, one")));
-	testSpace->AddWidget(yield_shared(new Label("l2", "2, two")));
-	testSpace->AddWidget(yield_shared(new Label("l3", "3, three")));
+	auto l0 = yield_shared(new Label("l0", "0, zero"));
+	l0->SetIsAutoSize(true);
+	auto l1 = yield_shared(new Label("l1", "1, one"));
+	l1->SetIsAutoSize(true);
+	auto l2 = yield_shared(new Label("l2", "2, two"));
+	l2->SetIsAutoSize(true);
+	auto l3 = yield_shared(new Label("l3", "3, three"));
+	l3->SetIsAutoSize(true);
+	testSpace->AddWidget(l0, false);
+	testSpace->AddWidget(l1, false);
+	testSpace->AddWidget(l2, false);
+	testSpace->AddWidget(l3, false);
 	//testSpace->AddWidget(yield_shared(new TestWidget()));
 	//testSpace->AddWidget(yield_shared(new TestWidget()));
 	//testSpace->AddWidget(yield_shared(new TestWidget()));

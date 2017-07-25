@@ -51,10 +51,12 @@ namespace Widgets
 				virtual void UpdateCompartment(const std::shared_ptr<Widget> &widget, const std::shared_ptr<Compartment> &compartment) = 0;
 
 				virtual void HandleCompartmentMoved(const std::shared_ptr<Widget> &widget, const Pose &oldPose, const Pose &newPose) {}
+				virtual void HandleCompartmentResized(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) {}
 				virtual void HandleCompartmentGrabbed(const std::shared_ptr<Widget> &widget) {}
 				virtual void HandleCompartmentReleased(const std::shared_ptr<Widget> &widget) {}
 
 				void OnCompartmentMoved(const std::shared_ptr<Widget> &widget, const Pose &oldPose, const Pose &newPose);
+				void OnCompartmentResized(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize);
 				void OnCompartmentGrabbedChanged(const std::shared_ptr<Widget> &widget, bool grabbed);
 		};
 	}

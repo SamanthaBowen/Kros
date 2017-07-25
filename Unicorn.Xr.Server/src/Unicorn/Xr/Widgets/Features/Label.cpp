@@ -40,9 +40,9 @@ Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 		(
 			ContentAlignmentMode::HorizontalLogical,
 			{{
-				ContentAlignment::LinearPosition::Center,
-				ContentAlignment::LinearPosition::Center,
-				ContentAlignment::LinearPosition::Center
+				ContentLinearPosition::Center,
+				ContentLinearPosition::Center,
+				ContentLinearPosition::Center
 			}}
 		)
 	),
@@ -234,8 +234,11 @@ void Label::HandleValueChanged(boost::optional<const Utils::Text::utf8 &> oldVal
 
 void Label::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
-	UpdateAlignmentExternalOnly();
-	UpdateOverflow();
+	if (oldSize != newSize)
+	{
+		UpdateAlignmentExternalOnly();
+		UpdateOverflow();
+	}
 }
 
 void Label::HandleThemeChanged()
@@ -276,6 +279,8 @@ void Label::UpdateOverflow()
 	{
 		if (GetSceneNode())
 		{
+			SetPreferredSize(mOgreText->GetMaxWidth(), mOgreText->GetMaxHeight(), 0);
+
 			auto size = GetSize();
 
 			mInnerSceneNode->setScale

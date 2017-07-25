@@ -32,8 +32,8 @@ namespace Xr
 
 					virtual ~ProcedureButton() = default;
 
-					Flow::ContentAlignment::LinearPosition GetZAlignment() const;
-					void SetZAlignment(Flow::ContentAlignment::LinearPosition zAlignment);
+					Flow::ContentLinearPosition GetZAlignment() const;
+					void SetZAlignment(Flow::ContentLinearPosition zAlignment);
 				private:
 					boost::signals2::scoped_connection mPressedConnection;
 					std::shared_ptr<ButtonBase> mButtonBase;

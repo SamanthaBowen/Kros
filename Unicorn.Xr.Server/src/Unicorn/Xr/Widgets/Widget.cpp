@@ -26,6 +26,8 @@ Widget::Widget() :
 Widget::Widget(const utf8 &name) :
 	Entity(name),
 	mSize({{1, 1, 1}}),
+	mSizePreferred({{0.04, 0.04, 0.04}}),
+	mIsAutoSized(false),
 	mPointingCount(0),
 	mTouchCount(0)
 {
@@ -48,6 +50,22 @@ void Widget::SetSize(const vec<double, 3> &size)
 	SetGestureBoundingBox(Box(Pose(), size));
 	HandleSizeChanged(oldSize, size);
 	mSizeChanged(oldSize, size);
+}
+
+void Widget::SetPreferredSize(const vec<double, 3> &preferredSize)
+{
+	mSizePreferred = preferredSize;
+
+	if (mIsAutoSized)
+		SetSize(mSizePreferred);
+}
+
+void Widget::SetIsAutoSize(bool isAutoSized)
+{
+	mIsAutoSized = isAutoSized;
+
+	if (mIsAutoSized)
+		SetSize(mSizePreferred);
 }
 
 optional<ContentFlow> Widget::GetSpecifiedFlow() const

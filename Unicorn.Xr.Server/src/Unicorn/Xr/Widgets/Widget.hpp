@@ -34,6 +34,10 @@ namespace Xr
 				void SetSize(const boost::qvm::vec<double, 3> &size);
 				void SetSize(double width, double height, double depth);
 
+				const boost::qvm::vec<double, 3> &GetPreferredSize() const;
+				bool GetIsAutoSized() const;
+				void SetIsAutoSize(bool isAutoSized);
+
 				template <typename Func>
 				boost::signals2::connection AddSizeChangedHandler(Func &&func) { return mSizeChanged.connect(func); }
 
@@ -53,6 +57,8 @@ namespace Xr
 				template <typename Func>
 				void RemoveUntargetedByGestureHandler(Func &&func) { mUntargetedByGesture.disconnect(func); }
 			protected:
+				void SetPreferredSize(const boost::qvm::vec<double, 3> &preferredSize);
+				void SetPreferredSize(double preferredWidth, double preferredHeight, double preferredDepth);
 				bool GetIsBeingTouched() const;
 
 				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize);
@@ -75,6 +81,8 @@ namespace Xr
 
 				boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)> mSizeChanged;
 				boost::qvm::vec<double, 3> mSize;
+				boost::qvm::vec<double, 3> mSizePreferred;
+				bool mIsAutoSized;
 
 				boost::optional<Flow::ContentFlow> mFlowSpecified;
 
@@ -95,6 +103,21 @@ namespace Xr
 		inline void Widget::SetSize(double width, double height, double depth)
 		{
 			SetSize(boost::qvm::vec<double, 3>{{width, height, depth}});
+		}
+
+		inline const boost::qvm::vec<double, 3> &Widget::GetPreferredSize() const
+		{
+			return mSizePreferred;
+		}
+
+		inline void Widget::SetPreferredSize(double preferredWidth, double preferredHeight, double preferredDepth)
+		{
+			SetPreferredSize({preferredWidth, preferredHeight, preferredDepth});
+		}
+
+		inline bool Widget::GetIsAutoSized() const
+		{
+			return mIsAutoSized;
 		}
 	}
 }

@@ -21,6 +21,7 @@ namespace Widgets
 	namespace Containers
 	{
 		class Panel;
+		class Panel2;
 		class Space;
 		class FreeformSpace;
 		class LinearSpace;
@@ -35,6 +36,7 @@ namespace Widgets
 		public Widget
 	{
 		friend class Containers::Panel;
+		friend class Containers::Panel2;
 		friend class Containers::Space;
 		friend class Containers::FreeformSpace;
 		friend class Containers::LinearSpace;

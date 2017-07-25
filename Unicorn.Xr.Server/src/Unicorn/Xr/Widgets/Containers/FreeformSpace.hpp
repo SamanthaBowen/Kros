@@ -15,6 +15,9 @@ namespace Containers
 		public Container2
 	{
 		public:
+			FreeformSpace();
+			FreeformSpace(const Utils::Text::utf8 &name);
+
 			void AddWidget(const std::shared_ptr<Widget> &widget, bool keepBox = false);
 			void AddWidget(const std::shared_ptr<Widget> &widget, const Geometry::Box &box);
 			void RemoveWidget(const std::shared_ptr<Widget> &widget);

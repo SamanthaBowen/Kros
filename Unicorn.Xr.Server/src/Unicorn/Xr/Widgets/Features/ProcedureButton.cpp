@@ -50,12 +50,12 @@ ProcedureButton::ProcedureButton(const utf8 &name, const function<void ()> &valu
 {
 }
 
-ContentAlignment::LinearPosition ProcedureButton::GetZAlignment() const
+ContentLinearPosition ProcedureButton::GetZAlignment() const
 {
 	return mButtonBase->GetZAlignment();
 }
 
-void ProcedureButton::SetZAlignment(ContentAlignment::LinearPosition zAlignment)
+void ProcedureButton::SetZAlignment(ContentLinearPosition zAlignment)
 {
 	mButtonBase->SetZAlignment(zAlignment);
 }

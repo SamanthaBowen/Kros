@@ -77,6 +77,7 @@ void Container2::AddWidgetInternal(const shared_ptr<Widget> &widget)
 		auto compartment = AddChild(CreateCompartment(widget));
 
 		compartment->AddPoseChangedHandler(bind(&Container2::OnCompartmentMoved, this, widget, _1, _2));
+		compartment->AddSizeChangedHandler(bind(&Container2::OnCompartmentResized, this, widget, _1, _2));
 		compartment->AddGrabbedChangedHandler(bind(&Container2::OnCompartmentGrabbedChanged, this, widget, _1));
 
 		mCompartmentsByWidget.emplace
@@ -106,6 +107,11 @@ void Container2::RemoveWidgetInternal(const shared_ptr<Widget> &widget)
 void Container2::OnCompartmentMoved(const shared_ptr<Widget> &widget, const Pose &oldPose, const Pose &newPose)
 {
 	HandleCompartmentMoved(widget, oldPose, newPose);
+}
+
+void Container2::OnCompartmentResized(const shared_ptr<Widget> &widget, const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+{
+	HandleCompartmentResized(widget, oldSize, newSize);
 }
 
 void Container2::OnCompartmentGrabbedChanged(const shared_ptr<Widget> &widget, bool grabbed)

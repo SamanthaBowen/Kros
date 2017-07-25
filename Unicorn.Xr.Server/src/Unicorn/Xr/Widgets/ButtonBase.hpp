@@ -30,8 +30,8 @@ namespace Xr
 			public:
 				ButtonBase();
 
-				Flow::ContentAlignment::LinearPosition GetZAlignment() const;
-				void SetZAlignment(Flow::ContentAlignment::LinearPosition zAlignment);
+				Flow::ContentLinearPosition GetZAlignment() const;
+				void SetZAlignment(Flow::ContentLinearPosition zAlignment);
 
 				template <typename Func>
 				boost::signals2::connection AddTravelRatioChangedHandler(Func &&func) { return mTravelRatioChanged.connect(func); }
@@ -52,7 +52,7 @@ namespace Xr
 				boost::signals2::signal<void ()> mPressed;
 				boost::signals2::signal<void ()> mReleased;
 
-				Flow::ContentAlignment::LinearPosition mZAlignment;
+				Flow::ContentLinearPosition mZAlignment;
 
 				std::shared_ptr<detail::ButtonBlock> mBlock;
 				std::shared_ptr<Xr::Parts::Plane> mPlaneTop;

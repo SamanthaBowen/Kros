@@ -7,6 +7,7 @@
 #include <boost/qvm/vec_access.hpp>
 
 #include "ContentFlow.hpp"
+#include "ContentLinearPosition.hpp"
 
 namespace Unicorn
 {
@@ -26,15 +27,6 @@ namespace Flow
 	class ContentAlignment
 	{
 		public:
-			//! \brief The position to align along a given axis.
-			enum class LinearPosition :
-				char
-			{
-				Start = -1,	//!< At the negative end or where the user would start reading.
-				Center = 0,	//!< At the center.
-				End = 1,	//!< At the positive end or where the user would stop reading.
-			};
-
 			/*!
 				\brief Get physical/visual Z alignment factor given a LinearPosition and a ContentAlignmentMode.
 
@@ -42,12 +34,12 @@ namespace Flow
 				\param mode The ContentAlignmentMode to use.
 				\return The physical/visual Z alignment factor.
 			*/
-			static double GetZ(LinearPosition position, ContentAlignmentMode mode = ContentAlignmentMode::AutoLogical);
+			static double GetZ(ContentLinearPosition position, ContentAlignmentMode mode = ContentAlignmentMode::AutoLogical);
 
 			ContentAlignmentMode Mode;						//! \brief The coordinate system to use.
-			boost::qvm::vec<LinearPosition, 3> Positions;	//! \brief The positions to align to for each axis.
+			boost::qvm::vec<ContentLinearPosition, 3> Positions;	//! \brief The positions to align to for each axis.
 
-			ContentAlignment(ContentAlignmentMode mode, const boost::qvm::vec<LinearPosition, 3> &positions) :
+			ContentAlignment(ContentAlignmentMode mode, const boost::qvm::vec<ContentLinearPosition, 3> &positions) :
 				Mode(mode),
 				Positions(positions)
 			{
@@ -62,7 +54,7 @@ namespace Flow
 			boost::qvm::vec<double, 3> GetXYZ(ContentFlow flow) const;
 	};
 
-	inline double ContentAlignment::GetZ(ContentAlignment::LinearPosition position, ContentAlignmentMode mode)
+	inline double ContentAlignment::GetZ(ContentLinearPosition position, ContentAlignmentMode mode)
 	{
 		constexpr char zDirection = char(ContentLinearDirection::Decreasing);
 

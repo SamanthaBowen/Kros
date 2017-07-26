@@ -24,7 +24,7 @@ namespace Text
 		class te_any_text_impl;
 
 		template <typename Text, typename... Args>
-		std::unique_ptr<te_any_text_impl<typename std::decay<Text>::type>> MakeImplementation(Args &&... args);
+		std::unique_ptr<te_any_text_impl<Text>> MakeImplementation(Args &&... args);
 	}
 
 	class any_text
@@ -36,13 +36,13 @@ namespace Text
 
 			template <typename String>
 			any_text(const String &str) :
-				mImpl(detail::MakeImplementation<String>(str))
+				mImpl(detail::MakeImplementation<typename std::decay<String>::type>(str))
 			{
 			}
 
 			template <typename String>
 			any_text(String &&str) :
-				mImpl(detail::MakeImplementation<String>(std::move(str)))
+				mImpl(detail::MakeImplementation<typename std::decay<String>::type>(std::move(str)))
 			{
 			}
 
@@ -55,13 +55,13 @@ namespace Text
 			template <typename String>
 			any_text &operator =(const String &str)
 			{
-				mImpl = poly<detail::any_text_impl>(detail::MakeImplementation<String>(str));
+				mImpl = poly<detail::any_text_impl>(detail::MakeImplementation<typename std::decay<String>::type>(str));
 			}
 
 			template <typename String>
 			any_text &operator =(String &&str)
 			{
-				mImpl = poly<detail::any_text_impl>(detail::MakeImplementation<String>(std::move(str)));
+				mImpl = poly<detail::any_text_impl>(detail::MakeImplementation<typename std::decay<String>::type>(std::move(str)));
 			}
 
 			operator utf8() const;
@@ -142,9 +142,9 @@ namespace Text
 #include "detail/te_any_text_impl.hpp"
 
 template <typename Text, typename... Args>
-inline std::unique_ptr<Unicorn::Utils::Text::detail::te_any_text_impl<typename std::decay<Text>::type>> Unicorn::Utils::Text::detail::MakeImplementation(Args &&... args)
+inline std::unique_ptr<Unicorn::Utils::Text::detail::te_any_text_impl<Text>> Unicorn::Utils::Text::detail::MakeImplementation(Args &&... args)
 {
-	return std::make_unique<Unicorn::Utils::Text::detail::te_any_text_impl<typename std::decay<Text>::type>>(std::forward<Args>(args)...);
+	return std::make_unique<Unicorn::Utils::Text::detail::te_any_text_impl<Text>>(std::forward<Args>(args)...);
 }
 
 inline Unicorn::Utils::Text::any_text::operator utf8() const

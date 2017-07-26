@@ -87,7 +87,7 @@ bool TestClone()
 	cout << "- Move Clone -" << endl;
 	{
 		A a = A(2);
-		Base *ar = a.move_clone();
+		Base *ar = std::move(a).clone();
 		cout << "TODO: Assert " << &a << " != " << ar << endl;
 		cout << "TODO: Assert A 2 == " << ar->to_string() << endl;
 		delete ar;
@@ -104,7 +104,7 @@ bool TestClone()
 	cout << "- Move Clone Shared -" << endl;
 	{
 		A a = A(4);
-		shared_ptr<Base> as = a.move_clone_shared();
+		shared_ptr<Base> as = std::move(a).clone_shared();
 		cout << "TODO: Assert " << &a << " != " << as.get() << endl;
 		cout << "TODO: Assert A 4 == " << as->to_string() << endl;
 	}
@@ -120,7 +120,7 @@ bool TestClone()
 	cout << "- Move Clone Unique -" << endl;
 	{
 		A a = A(6);
-		unique_ptr<Base> au = a.move_clone_unique();
+		unique_ptr<Base> au = std::move(a).clone_unique();
 		cout << "TODO: Assert " << &a << " != " << au.get() << endl;
 		cout << "TODO: Assert A 6 == " << au->to_string() << endl;
 	}

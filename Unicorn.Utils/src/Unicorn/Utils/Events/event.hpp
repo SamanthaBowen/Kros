@@ -20,6 +20,8 @@ namespace Events
 	{
 		public:
 			virtual void unsubscribe(subscription& sub) = 0;
+		protected:
+			~event_base() = default;
 	};
 
 	class subscription

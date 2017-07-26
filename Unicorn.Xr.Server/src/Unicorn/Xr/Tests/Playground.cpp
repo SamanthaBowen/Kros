@@ -231,6 +231,10 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	testSpace->AddWidget(l1, false);
 	testSpace->AddWidget(l2, false);
 	testSpace->AddWidget(l3, false);
+	//testSpace->AddWidget(l0);
+	//testSpace->AddWidget(l1);
+	//testSpace->AddWidget(l2);
+	//testSpace->AddWidget(l3);
 	//testSpace->AddWidget(yield_shared(new TestWidget()));
 	//testSpace->AddWidget(yield_shared(new TestWidget()));
 	//testSpace->AddWidget(yield_shared(new TestWidget()));

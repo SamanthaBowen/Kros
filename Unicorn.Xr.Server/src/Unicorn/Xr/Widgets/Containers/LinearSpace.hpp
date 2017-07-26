@@ -6,6 +6,7 @@
 
 #include "Space.hpp"
 #include "Unicorn/Xr/Flow/ContentLinearPosition.hpp"
+#include "detail/LinearContainer.hpp"
 
 namespace Unicorn
 {
@@ -15,54 +16,17 @@ namespace Widgets
 {
 namespace Containers
 {
+	namespace detail
+	{
+		extern template class LinearContainer<Space>;
+	}
+
 	class LinearSpace :
-		public Space
+		public detail::LinearContainer<Space>
 	{
 		public:
 			LinearSpace(const Utils::Text::utf8 &name, Flow::ContentDirection direction = Flow::ContentDirection::NextLine);
 			LinearSpace(Flow::ContentDirection direction = Flow::ContentDirection::NextLine);
-
-			void AddWidget(const std::shared_ptr<Widget> &widget, bool expand = false);
-			void AddWidget(const std::shared_ptr<Widget> &widget, size_t index, bool expand = false);
-			void RemoveWidget(const std::shared_ptr<Widget> &widget);
-			void RemoveWidget(size_t index);
-
-			std::shared_ptr<Widget> GetWidgetByIndex(size_t index) const;
-			size_t GetIndexOfWidget(const std::shared_ptr<Widget> &widget) const;
-			void SetIndexOfWidget(const std::shared_ptr<Widget> &widget, size_t index);
-			void SetWidgetExpand(const std::shared_ptr<Widget> &widget, bool expand);
-
-			Flow::ContentDirection GetDirection() const;
-			void SetDirection(Flow::ContentDirection direction);
-			Flow::ContentLinearPosition GetGravity() const;
-			void SetGravity(Flow::ContentLinearPosition gravity);
-		protected:
-			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
-		private:
-			struct WidgetInfo
-			{
-				size_t Index;
-				bool Expand;
-
-				explicit WidgetInfo(size_t index, bool expand);
-			};
-
-			std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mInfosByWidget;
-
-			// No container is good for arbitrary inserts, so might as well get blazing fast traversal.
-			std::vector<std::shared_ptr<Widget>> mWidgetsIndexed;
-
-			Flow::ContentDirection mDirection;
-			Flow::ContentLinearPosition mGravity;
-
-			virtual void UpdateCompartment(const std::shared_ptr<Widget> &widget, const std::shared_ptr<Compartment> &compartment) override;
-
-			virtual void HandleCompartmentMoved(const std::shared_ptr<Widget> &widget, const Pose &oldPose, const Pose &newPose) override;
-			virtual void HandleCompartmentResized(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
-			virtual void HandleCompartmentReleased(const std::shared_ptr<Widget> &widget) override;
-
-			void UpdateLayout();
-			void UpdatePlacement();
 	};
 }
 }

@@ -1,7 +1,7 @@
 #ifndef Unicorn_Xr_Widgets_Containers_FreeformSpace_hpp
 #define Unicorn_Xr_Widgets_Containers_FreeformSpace_hpp
 
-#include "Space2.hpp"
+#include "Space.hpp"
 
 namespace Unicorn
 {
@@ -12,7 +12,7 @@ namespace Widgets
 namespace Containers
 {
 	class FreeformSpace :
-		public Space2
+		public Space
 	{
 		public:
 			FreeformSpace();

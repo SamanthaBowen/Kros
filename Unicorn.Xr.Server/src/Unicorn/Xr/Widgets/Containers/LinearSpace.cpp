@@ -22,7 +22,7 @@ LinearSpace::WidgetInfo::WidgetInfo(size_t index, bool expand) :
 }
 
 LinearSpace::LinearSpace(const utf8 &name, ContentDirection direction) :
-	Space2(name),
+	Space(name),
 	mDirection(direction),
 	mGravity(ContentLinearPosition::Start)
 {

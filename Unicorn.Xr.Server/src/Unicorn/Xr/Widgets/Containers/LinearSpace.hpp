@@ -4,7 +4,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "Space2.hpp"
+#include "Space.hpp"
 #include "Unicorn/Xr/Flow/ContentLinearPosition.hpp"
 
 namespace Unicorn
@@ -16,7 +16,7 @@ namespace Widgets
 namespace Containers
 {
 	class LinearSpace :
-		public Space2
+		public Space
 	{
 		public:
 			LinearSpace(const Utils::Text::utf8 &name, Flow::ContentDirection direction = Flow::ContentDirection::NextLine);

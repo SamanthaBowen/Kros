@@ -22,7 +22,7 @@ FreeformSpace::FreeformSpace() :
 }
 
 FreeformSpace::FreeformSpace(const utf8 &name) :
-	Space2(name)
+	Space(name)
 {
 }
 

@@ -22,7 +22,7 @@ LinearPanel::WidgetInfo::WidgetInfo(size_t index, bool expand) :
 }
 
 LinearPanel::LinearPanel(const utf8 &name, ContentDirection direction) :
-	Panel2(name),
+	Panel(name),
 	mDirection(direction),
 	mGravity(ContentLinearPosition::Start)
 {

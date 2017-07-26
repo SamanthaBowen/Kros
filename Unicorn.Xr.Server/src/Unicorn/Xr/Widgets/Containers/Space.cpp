@@ -1,4 +1,4 @@
-#include "Space2.hpp"
+#include "Space.hpp"
 #include "Unicorn/Xr/Widgets/Compartment.hpp"
 #include "Unicorn/Xr/Widgets/Fencing/CubeFence.hpp"
 
@@ -10,12 +10,12 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-Space2::Space2(const utf8 &name) :
-	Container2(name)
+Space::Space(const utf8 &name) :
+	Container(name)
 {
 }
 
-shared_ptr<Compartment> Space2::CreateCompartment(const shared_ptr<Widget> &widget) const
+shared_ptr<Compartment> Space::CreateCompartment(const shared_ptr<Widget> &widget) const
 {
 	return yield_shared(new Compartment(widget, yield_shared(new CubeFence())));
 }

@@ -1,7 +1,7 @@
 #ifndef Unicorn_Xr_Widgets_Containers_FreeformPanel_hpp
 #define Unicorn_Xr_Widgets_Containers_FreeformPanel_hpp
 
-#include "Panel2.hpp"
+#include "Panel.hpp"
 
 namespace Unicorn
 {
@@ -12,7 +12,7 @@ namespace Widgets
 namespace Containers
 {
 	class FreeformPanel :
-		public Panel2
+		public Panel
 	{
 		public:
 			FreeformPanel();

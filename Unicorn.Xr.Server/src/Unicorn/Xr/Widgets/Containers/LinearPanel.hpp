@@ -4,7 +4,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "Panel2.hpp"
+#include "Panel.hpp"
 #include "Unicorn/Xr/Flow/ContentLinearPosition.hpp"
 
 namespace Unicorn
@@ -16,7 +16,7 @@ namespace Widgets
 namespace Containers
 {
 	class LinearPanel :
-		public Panel2
+		public Panel
 	{
 		public:
 			LinearPanel(const Utils::Text::utf8 &name, Flow::ContentDirection direction = Flow::ContentDirection::NextLine);

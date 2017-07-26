@@ -1,6 +1,5 @@
-#ifndef Unicorn_Xr_Widgets_Containers_Container2_hpp
-#define Unicorn_Xr_Widgets_Containers_Container2_hpp
-// TODO: Rename to Container.
+#ifndef Unicorn_Xr_Widgets_Containers_Container_hpp
+#define Unicorn_Xr_Widgets_Containers_Container_hpp
 
 #include <unordered_map>
 #include <boost/range/adaptor/map.hpp>
@@ -17,12 +16,11 @@ namespace Widgets
 
 	namespace Containers
 	{
-		// TODO: Rename to Container.
-		class Container2 :
+		class Container :
 			public Widget
 		{
 			public:
-				Container2(const Utils::Text::utf8 &name);
+				Container(const Utils::Text::utf8 &name);
 
 				auto GetWidgets() -> decltype(std::declval<std::unordered_map<std::shared_ptr<Widget>, std::shared_ptr<Compartment>>>() | boost::adaptors::map_keys);
 

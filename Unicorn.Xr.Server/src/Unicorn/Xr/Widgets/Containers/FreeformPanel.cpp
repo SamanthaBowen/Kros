@@ -22,7 +22,7 @@ FreeformPanel::FreeformPanel() :
 }
 
 FreeformPanel::FreeformPanel(const utf8 &name) :
-	Panel2(name)
+	Panel(name)
 {
 }
 

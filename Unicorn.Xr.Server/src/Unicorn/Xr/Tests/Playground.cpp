@@ -22,6 +22,7 @@
 #include "Unicorn/Xr/Widgets/Containers/FreeformSpace.hpp"
 #include "Unicorn/Xr/Widgets/Containers/LinearSpace.hpp"
 #include "Unicorn/Xr/Widgets/Containers/FreeformPanel.hpp"
+#include "Unicorn/Xr/Widgets/Containers/LinearPanel.hpp"
 
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"
@@ -219,15 +220,12 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	fpsLabelSpace->AddWidget(testButton);
 	testButton->SetPose({{0.3, 0, 0}});
 
-	auto testSpace = yield_shared(new LinearSpace());
+	auto testSpace = yield_shared(new LinearPanel());
 	superspace->AddWidget(testSpace);
 	testSpace->SetPose({{1.2, 0, -0.9}}, roty_quat(-acos(0.0)/2));
 	testSpace->SetSize({{0.75, 0.75, 0.75}});
-	//testSpace->SetDirection(ContentDirection::NextLine);
-	//testSpace->SetLayout(make_shared<LinearVolumeLayout>(ContentDirection::NextLine));
-	//testSpace->SetLayout(make_shared<LinearAreaLayout>(ContentDirection::NextLine));
 	testSpace->SetAllowUserArrangement(true);
-	testSpace->SetGravity(ContentLinearPosition::End);
+	testSpace->SetGravity(ContentLinearPosition::Start);
 
 	auto l0 = yield_shared(new Label("l0", "0, zero"));
 	l0->SetIsAutoSize(true);

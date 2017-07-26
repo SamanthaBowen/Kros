@@ -27,19 +27,60 @@ Widget::Widget(const utf8 &name) :
 	Entity(name),
 	mSize({{1, 1, 1}}),
 	mSizePreferred({{0.04, 0.04, 0.04}}),
-	mIsAutoSized(false),
+	mAutoSizing({false, false, false}),
+	mIsAutoSizedAny(false),
 	mPointingCount(0),
 	mTouchCount(0)
 {
 	SetGestureBoundingBox(Box(Pose(), mSize));
 }
 
-const vec<double, 3> &Widget::GetSize() const
+void Widget::SetSize(const vec<double, 3> &size)
 {
-	return mSize;
+	if (mIsAutoSizedAny)
+	{
+		vec<double, 3> autoSize;
+
+		X(autoSize) = X(mAutoSizing) ? X(mSizePreferred) : X(size);
+		Y(autoSize) = Y(mAutoSizing) ? Y(mSizePreferred) : Y(size);
+		Z(autoSize) = Z(mAutoSizing) ? Z(mSizePreferred) : Z(size);
+
+		SetSizeInternal(autoSize);
+	}
+	else
+		SetSizeInternal(size);
 }
 
-void Widget::SetSize(const vec<double, 3> &size)
+void Widget::SetPreferredSize(const vec<double, 3> &preferredSize)
+{
+	mSizePreferred = preferredSize;
+
+	if (mIsAutoSizedAny)
+		SetSizeInternal(GetAutomaticSize());
+}
+
+vec<double, 3> Widget::GetAutomaticSize() const
+{
+	vec<double, 3> autoSize;
+
+	X(autoSize) = X(mAutoSizing) ? X(mSizePreferred) : X(mSize);
+	Y(autoSize) = Y(mAutoSizing) ? Y(mSizePreferred) : Y(mSize);
+	Z(autoSize) = Z(mAutoSizing) ? Z(mSizePreferred) : Z(mSize);
+
+	return autoSize;
+}
+
+void Widget::SetAutoSizing(const vec<bool, 3> &autoSizing)
+{
+	mAutoSizing = autoSizing;
+
+	mIsAutoSizedAny = X(mAutoSizing) || Y(mAutoSizing) || Z(mAutoSizing);
+
+	if (mIsAutoSizedAny)
+		SetSizeInternal(GetAutomaticSize());
+}
+
+void Widget::SetSizeInternal(const vec<double, 3> &size)
 {
 	vec<double, 3> oldSize = exchange(mSize, size);
 
@@ -50,22 +91,6 @@ void Widget::SetSize(const vec<double, 3> &size)
 	SetGestureBoundingBox(Box(Pose(), size));
 	HandleSizeChanged(oldSize, size);
 	mSizeChanged(oldSize, size);
-}
-
-void Widget::SetPreferredSize(const vec<double, 3> &preferredSize)
-{
-	mSizePreferred = preferredSize;
-
-	if (mIsAutoSized)
-		SetSize(mSizePreferred);
-}
-
-void Widget::SetIsAutoSize(bool isAutoSized)
-{
-	mIsAutoSized = isAutoSized;
-
-	if (mIsAutoSized)
-		SetSize(mSizePreferred);
 }
 
 optional<ContentFlow> Widget::GetSpecifiedFlow() const

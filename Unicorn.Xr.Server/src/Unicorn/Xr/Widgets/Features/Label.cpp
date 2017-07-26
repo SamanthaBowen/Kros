@@ -46,6 +46,7 @@ Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 			}}
 		)
 	),
+	mIsAutoSized(false),
 	mCharacterHeightSource(0.04),
 	mTextFlowSource(ContentFlow::LtrTtb),
 	mOverflowModeSource(OverflowMode::Scale)
@@ -102,6 +103,17 @@ Label::Label(const utf8 &name, const utf8 &value) :
 Label::Label(const utf8 &name, const utf32 &value) :
 	Label(name, utf8(value))
 {
+}
+
+bool Label::GetIsAutoSized() const
+{
+	return mIsAutoSized;
+}
+
+void Label::SetIsAutoSized(bool autoSized)
+{
+	mIsAutoSized = autoSized;
+	UpdateAutoSizing();
 }
 
 any_text_iterator Label::GetCaretTextPosition(const vec<double, 3> &spacePosition)
@@ -196,9 +208,15 @@ void Label::SetCharacterHeight(double characterHeight)
 	mCharacterHeightSource.SetValue(characterHeight);
 }
 
-ContentFlow Label::GetTextFlow() const
+ContentFlow Label::GetSpecifiedTextFlow() const
 {
 	return mTextFlowSource.GetValue();
+}
+
+ContentFlow Label::GetTextFlow() const
+{
+	// TODO: Calcuate.
+	return GetSpecifiedTextFlow();
 }
 
 void Label::SetTextFlow(const ContentFlow &textFlow)
@@ -273,13 +291,23 @@ void Label::UpdateAlignmentExternalOnly()
 		mInnerSceneNode->setPosition(X(GetSize())/2 * X(vec), Y(GetSize())/2 * Y(vec), Z(GetSize())/2 * Z(vec));
 }
 
+void Label::UpdateAutoSizing()
+{
+	if (mIsAutoSized)
+	{
+		SetAutoSizing(true, true, true);
+	}
+	else
+		SetAutoSizing(false, false, false);
+}
+
 void Label::UpdateOverflow()
 {
 	if (mOverflowModeSource.GetValue() == OverflowMode::Scale)
 	{
 		if (GetSceneNode())
 		{
-			SetPreferredSize(mOgreText->GetMaxWidth(), mOgreText->GetMaxHeight(), 0);
+			SetPreferredSize(mOgreText->GetMaxWidth(), mOgreText->GetMaxHeight(), GetTheme()->GetCaretDepth());
 
 			auto size = GetSize();
 

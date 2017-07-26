@@ -34,6 +34,9 @@ namespace Features
 			virtual bool IsWritable() const override;
 		private:
 			std::shared_ptr<Parts::InsideOutCube> mPaper;
+
+			// TODO: Don't inherit from Label. Move stuff common to both this and Label to a base class.
+			virtual void UpdateAutoSizing() override;
 	};
 }
 }

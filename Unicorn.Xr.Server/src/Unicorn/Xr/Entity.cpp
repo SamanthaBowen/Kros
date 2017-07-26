@@ -251,7 +251,14 @@ mat<double, 4, 4> Entity::GetWorldToSelfTransformationMatrix() const
 		return mPose.GetParentToSelfTransformationMatrix();
 }
 
+/*
 bool Entity::GetVisible() const
+{
+	return mVisible;
+}
+*/
+
+bool Entity::GetSpecifiedVisible() const
 {
 	return mVisible;
 }

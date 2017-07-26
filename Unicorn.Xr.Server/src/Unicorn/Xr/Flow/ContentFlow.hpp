@@ -25,6 +25,9 @@ namespace Flow
 			static const ContentFlow LtrTtb;	//!< Left-to-Right then Top-to-Bottom
 			static const ContentFlow RtlTtb;	//!< Right-to-Left then Top-to-Bottom
 			static const ContentFlow TtbLtr;	//!< Top-to-Bottom then Left-to-Right
+			// TODO: static const ContentFlow AutoHorizontal;
+			// TODO: static const ContentFlow AutoVertical;
+			// TODO: static const ContentFlow Auto;
 
 			ContentOrientation Orientation;				//!< The orientation of lines of content (such as text).
 			ContentLinearDirection PrimaryDirection;	//!< The direction that a line of content is placed.

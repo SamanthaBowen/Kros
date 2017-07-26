@@ -231,7 +231,13 @@ void LinearContainer<BaseContainer>::UpdateLayout()
 
 	for (auto &&widgetInfoPair : mInfosByWidget)
 	{
-		if (!widgetInfoPair.second.Expand)
+		bool expand = widgetInfoPair.second.Expand;
+
+		expand = expand && ((X(dir) == 0) || !X(widgetInfoPair.first->GetAutoSizing()));
+		expand = expand && ((Y(dir) == 0) || !Y(widgetInfoPair.first->GetAutoSizing()));
+		expand = expand && ((Z(dir) == 0) || !Z(widgetInfoPair.first->GetAutoSizing()));
+
+		if (!expand)
 		{
 			--expandingWidgetCount;
 

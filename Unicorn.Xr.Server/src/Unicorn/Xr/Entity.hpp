@@ -140,7 +140,8 @@ namespace Xr
 			boost::qvm::mat<double, 4, 4> GetSelfToWorldTransformationMatrix() const;
 			boost::qvm::mat<double, 4, 4> GetWorldToSelfTransformationMatrix() const;
 
-			bool GetVisible() const;
+			//bool GetVisible() const;
+			bool GetSpecifiedVisible() const;
 			void SetVisible(bool visible);
 
 			Flow::ContentFlow GetFlow() const;

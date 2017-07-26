@@ -6,6 +6,7 @@ using namespace boost::qvm;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -46,4 +47,24 @@ void TextField::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<doubl
 bool TextField::IsWritable() const
 {
 	return TextFeature::IsWritable();
+}
+
+void TextField::UpdateAutoSizing()
+{
+	if (GetIsAutoSized())
+	{
+		switch (GetTextFlow().Orientation)
+		{
+			case ContentOrientation::Horizontal:
+				SetAutoSizing(false, true, true);
+				break;
+			case ContentOrientation::Vertical:
+				SetAutoSizing(true, false, true);
+				break;
+			default:
+				SetAutoSizing(false, false, false);
+		}
+	}
+	else
+		SetAutoSizing(false, false, false);
 }

@@ -35,8 +35,7 @@ namespace Xr
 				void SetSize(double width, double height, double depth);
 
 				const boost::qvm::vec<double, 3> &GetPreferredSize() const;
-				bool GetIsAutoSized() const;
-				void SetIsAutoSize(bool isAutoSized);
+				const boost::qvm::vec<bool, 3> &GetAutoSizing();
 
 				template <typename Func>
 				boost::signals2::connection AddSizeChangedHandler(Func &&func) { return mSizeChanged.connect(func); }
@@ -59,6 +58,8 @@ namespace Xr
 			protected:
 				void SetPreferredSize(const boost::qvm::vec<double, 3> &preferredSize);
 				void SetPreferredSize(double preferredWidth, double preferredHeight, double preferredDepth);
+				void SetAutoSizing(const boost::qvm::vec<bool, 3> &autoSizing);
+				void SetAutoSizing(bool autoSizedWidth, bool autoSizedHeight, bool autoSizedDepth);
 				bool GetIsBeingTouched() const;
 
 				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize);
@@ -82,7 +83,8 @@ namespace Xr
 				boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)> mSizeChanged;
 				boost::qvm::vec<double, 3> mSize;
 				boost::qvm::vec<double, 3> mSizePreferred;
-				bool mIsAutoSized;
+				boost::qvm::vec<bool, 3> mAutoSizing;
+				bool mIsAutoSizedAny;
 
 				boost::optional<Flow::ContentFlow> mFlowSpecified;
 
@@ -96,9 +98,17 @@ namespace Xr
 				using Entity::OnSpecifiedFlowChange;
 				using Entity::SetGestureBoundingBox;
 
+				boost::qvm::vec<double, 3> GetAutomaticSize() const;
+				void SetSizeInternal(const boost::qvm::vec<double, 3> &size);
+
 				virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture) override final;
 				virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture) override final;
 		};
+
+		inline const boost::qvm::vec<double, 3> &Widget::GetSize() const
+		{
+			return mSize;
+		}
 
 		inline void Widget::SetSize(double width, double height, double depth)
 		{
@@ -115,9 +125,14 @@ namespace Xr
 			SetPreferredSize({preferredWidth, preferredHeight, preferredDepth});
 		}
 
-		inline bool Widget::GetIsAutoSized() const
+		inline const boost::qvm::vec<bool, 3> &Widget::GetAutoSizing()
 		{
-			return mIsAutoSized;
+			return mAutoSizing;
+		}
+
+		inline void Widget::SetAutoSizing(bool autoSizedWidth, bool autoSizedHeight, bool autoSizedDepth)
+		{
+			SetAutoSizing({autoSizedWidth, autoSizedHeight, autoSizedDepth});
 		}
 	}
 }

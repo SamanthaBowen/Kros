@@ -62,12 +62,13 @@ shared_ptr<Widget> Compartment::GetInnerWidget() const
 
 bool Compartment::GetFenceVisible() const
 {
-	return mFence->GetVisible();
+	return mFence->GetSpecifiedVisible();
 }
 
 void Compartment::SetFenceVisible(bool fenceVisible)
 {
 	mFence->SetVisible(fenceVisible);
+	mInner->SetSize(GetSize() - GetMarginSizeDelta() - GetPaddingSizeDelta());
 }
 
 bool Compartment::GetAllowUserMovement() const
@@ -104,9 +105,14 @@ boost::qvm::vec<double, 3> Compartment::GetPadding() const
 
 boost::qvm::vec<double, 3> Compartment::GetPaddingSizeDelta() const
 {
-	auto padding2 = 2 * GetTheme()->GetInnerMargin();
+	if (mFence->GetSpecifiedVisible())
+	{
+		auto padding2 = 2 * GetTheme()->GetInnerMargin();
 
-	return {padding2, padding2, padding2};
+		return {padding2, padding2, padding2};
+	}
+	else
+		return {0.0, 0.0, 0.0};
 }
 
 boost::qvm::vec<double, 3> Compartment::GetMargin() const

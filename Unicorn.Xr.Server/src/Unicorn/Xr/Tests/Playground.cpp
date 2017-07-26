@@ -86,18 +86,7 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	superspace->AddWidget(label);
 	label->SetPose(0.0, 0.0, -1.0);
 	label->SetSize({{1.25, 0.75, 0.05}});
-	label->SetAlignment
-	(
-		ContentAlignment
-		(
-			ContentAlignmentMode::HorizontalLogical,
-			{{
-				ContentLinearPosition::Start,
-				ContentLinearPosition::Start,
-				ContentLinearPosition::Center
-			}}
-		)
-	);
+	label->SetAlignment(ContentAlignment::TextStart);
 
 	shared_ptr<Label> poseLabel = yield_shared(new Label("Test Pose Label"));
 	poseLabel->SetSource
@@ -216,27 +205,40 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	superspace->AddWidget(testSpace);
 	testSpace->SetPose({{1.2, 0, -0.9}}, roty_quat(-acos(0.0)/2));
 	testSpace->SetSize({{0.75, 0.75, 0.75}});
-	testSpace->SetAllowUserArrangement(true);
+	testSpace->SetAllowUserArrangement(false);
 	testSpace->SetGravity(ContentLinearPosition::Start);
 
-	auto l0 = yield_shared(new Label("l0", "0, zero"));
-	l0->SetIsAutoSize(true);
-	auto l1 = yield_shared(new Label("l1", "1, one"));
-	l1->SetIsAutoSize(true);
-	auto l2 = yield_shared(new Label("l2", "2, two"));
-	l2->SetIsAutoSize(true);
-	auto l3 = yield_shared(new Label("l3", "3, three"));
-	l3->SetIsAutoSize(true);
-	testSpace->AddWidget(l0, false);
-	testSpace->AddWidget(l1, false);
-	testSpace->AddWidget(l2, false);
-	testSpace->AddWidget(l3, false);
-	//testSpace->AddWidget(l0);
-	//testSpace->AddWidget(l1);
-	//testSpace->AddWidget(l2);
-	//testSpace->AddWidget(l3);
-	//testSpace->AddWidget(yield_shared(new TestWidget()));
-	//testSpace->AddWidget(yield_shared(new TestWidget()));
-	//testSpace->AddWidget(yield_shared(new TestWidget()));
-	//testSpace->AddWidget(yield_shared(new TestWidget()));
+	auto toL = yield_shared(new Label("To Label", "To"));
+	toL->SetIsAutoSized(true);
+	testSpace->AddWidget(toL, false);
+
+	auto toF = yield_shared(new TextLineField("To Field", "dev@example.com"));
+	toF->SetAlignment(ContentAlignment::TextStart);
+	toF->SetIsAutoSized(true);
+	testSpace->AddWidget(toF, true);
+
+	auto subjectL = yield_shared(new Label("Subject Label", "Subject"));
+	subjectL->SetIsAutoSized(true);
+	testSpace->AddWidget(subjectL, false);
+
+	auto subjectF = yield_shared(new TextLineField("Subject Field", "App Submission Results"));
+	subjectF->SetAlignment(ContentAlignment::TextStart);
+	subjectF->SetIsAutoSized(true);
+	testSpace->AddWidget(subjectF, true);
+
+	auto contentL = yield_shared(new Label("Content Label", "Content"));
+	contentL->SetIsAutoSized(true);
+	testSpace->AddWidget(contentL, false);
+
+	auto contentF = yield_shared(new TextField("Content Field", ""));
+	contentF->SetAlignment(ContentAlignment::TextStart);
+	contentF->SetIsAutoSized(true);
+	testSpace->AddWidget(contentF, true);
+
+	auto sendL = yield_shared(new Label("Send Label", "Send"));
+	sendL->SetIsAutoSized(true);
+	testSpace->AddWidget(sendL, false);
+
+	auto sendButton = yield_shared(new ProcedureButton("Send Button", [](){}));
+	testSpace->AddWidget(sendButton, true);
 }

@@ -3,7 +3,6 @@
 #include <boost/algorithm/clamp.hpp>
 
 #include "Unicorn/Xr/Widgets/Compartment.hpp"
-#include "Unicorn/Xr/Widgets/Fencing/CubeFence.hpp"
 
 using namespace std;
 
@@ -16,7 +15,6 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Fencing;
 
 FreeformSpace::FreeformSpace() :
 	FreeformSpace("Freeform Space")
@@ -24,7 +22,7 @@ FreeformSpace::FreeformSpace() :
 }
 
 FreeformSpace::FreeformSpace(const utf8 &name) :
-	Container2(name)
+	Space2(name)
 {
 }
 
@@ -182,11 +180,6 @@ void FreeformSpace::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<d
 			SetArrangementBox(widget, box);
 		}
 	}
-}
-
-shared_ptr<Compartment> FreeformSpace::CreateCompartment(const shared_ptr<Widget> &widget) const
-{
-	return yield_shared(new Compartment(widget, yield_shared(new CubeFence())));
 }
 
 void FreeformSpace::UpdateCompartment(const shared_ptr<Widget> &widget, const shared_ptr<Compartment> &compartment)

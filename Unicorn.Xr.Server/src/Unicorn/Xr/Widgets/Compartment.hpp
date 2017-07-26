@@ -20,9 +20,8 @@ namespace Widgets
 {
 	namespace Containers
 	{
-		class Panel;
 		class Panel2;
-		class Space;
+		class Space2;
 		class FreeformSpace;
 		class LinearSpace;
 	}
@@ -35,11 +34,8 @@ namespace Widgets
 	class Compartment :
 		public Widget
 	{
-		friend class Containers::Panel;
 		friend class Containers::Panel2;
-		friend class Containers::Space;
-		friend class Containers::FreeformSpace;
-		friend class Containers::LinearSpace;
+		friend class Containers::Space2;
 
 		public:
 			virtual bool GetTouchTargetable() const override;

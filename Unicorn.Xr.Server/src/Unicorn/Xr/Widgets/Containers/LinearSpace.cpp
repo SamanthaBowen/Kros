@@ -3,7 +3,6 @@
 #include <stdexcept>
 
 #include "Unicorn/Xr/Widgets/Compartment.hpp"
-#include "Unicorn/Xr/Widgets/Fencing/CubeFence.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -15,7 +14,6 @@ using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Fencing;
 
 LinearSpace::WidgetInfo::WidgetInfo(size_t index, bool expand) :
 	Index(index),
@@ -24,7 +22,7 @@ LinearSpace::WidgetInfo::WidgetInfo(size_t index, bool expand) :
 }
 
 LinearSpace::LinearSpace(const utf8 &name, ContentDirection direction) :
-	Container2(name),
+	Space2(name),
 	mDirection(direction),
 	mGravity(ContentLinearPosition::Start)
 {
@@ -136,14 +134,6 @@ void LinearSpace::SetGravity(Flow::ContentLinearPosition gravity)
 void LinearSpace::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
 	UpdateLayout();
-}
-
-shared_ptr<Compartment> LinearSpace::CreateCompartment(const shared_ptr<Widget> &widget) const
-{
-	auto compartment = yield_shared(new Compartment(widget, yield_shared(new CubeFence())));
-
-	compartment->SetAllowUserResizing(false);
-	return compartment;
 }
 
 void LinearSpace::UpdateCompartment(const shared_ptr<Widget> &widget, const shared_ptr<Compartment> &compartment)

@@ -17,8 +17,6 @@
 #include "Unicorn/Xr/Widgets/TextCaret.hpp"
 #include "Unicorn/Xr/Widgets/TestWidget.hpp"
 
-#include "Unicorn/Xr/Widgets/Containers/Panel.hpp"
-#include "Unicorn/Xr/Widgets/Containers/Space.hpp"
 #include "Unicorn/Xr/Widgets/Containers/FreeformSpace.hpp"
 #include "Unicorn/Xr/Widgets/Containers/LinearSpace.hpp"
 #include "Unicorn/Xr/Widgets/Containers/FreeformPanel.hpp"
@@ -31,9 +29,6 @@
 
 #include "Unicorn/Xr/Widgets/Features/Sources/PropertySource.hpp"
 #include "Unicorn/Xr/Widgets/Features/Sources/FramePolledPropertySource.hpp"
-
-#include "Unicorn/Xr/Widgets/Layouts/Area/LinearAreaLayout.hpp"
-#include "Unicorn/Xr/Widgets/Layouts/Volume/LinearVolumeLayout.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -49,9 +44,6 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Widgets::Features::Sources;
-using namespace Unicorn::Xr::Widgets::Layouts;
-using namespace Unicorn::Xr::Widgets::Layouts::Area;
-using namespace Unicorn::Xr::Widgets::Layouts::Volume;
 using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Viewers;
 
@@ -141,7 +133,7 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 		)
 	);
 
-	auto fpsLabelSpace = yield_shared(new Space());
+	auto fpsLabelSpace = yield_shared(new FreeformSpace());
 	superspace->AddWidget(fpsLabelSpace);
 	fpsLabelSpace->SetPose({{0.0, 0.6, -0.85}}, rotx_quat(acos(0.0)/2));
 	fpsLabelSpace->SetSize({{1, 0.25, 0.05}});

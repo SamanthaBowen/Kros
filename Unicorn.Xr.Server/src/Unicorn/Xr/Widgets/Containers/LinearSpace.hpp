@@ -4,7 +4,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "Container2.hpp"
+#include "Space2.hpp"
 #include "Unicorn/Xr/Flow/ContentLinearPosition.hpp"
 
 namespace Unicorn
@@ -16,7 +16,7 @@ namespace Widgets
 namespace Containers
 {
 	class LinearSpace :
-		public Container2
+		public Space2
 	{
 		public:
 			LinearSpace(const Utils::Text::utf8 &name, Flow::ContentDirection direction = Flow::ContentDirection::NextLine);
@@ -55,7 +55,6 @@ namespace Containers
 			Flow::ContentDirection mDirection;
 			Flow::ContentLinearPosition mGravity;
 
-			virtual std::shared_ptr<Compartment> CreateCompartment(const std::shared_ptr<Widget> &widget) const override;
 			virtual void UpdateCompartment(const std::shared_ptr<Widget> &widget, const std::shared_ptr<Compartment> &compartment) override;
 
 			virtual void HandleCompartmentMoved(const std::shared_ptr<Widget> &widget, const Pose &oldPose, const Pose &newPose) override;

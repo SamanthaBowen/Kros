@@ -147,6 +147,11 @@ namespace Xr
 			Flow::ContentFlow GetFlow() const;
 			virtual boost::optional<Flow::ContentFlow> GetSpecifiedFlow() const;
 
+			template <typename Func>
+			boost::signals2::connection AddFlowChangedHandler(Func &&func) { return mFlowChanged.connect(func); }
+			template <typename Func>
+			void RemoveFlowChangedHandler(Func &&func) { mFlowChanged.disconnect(func); }
+
 			Geometry::Box GetGestureBoundingBox() const;
 
 			template <typename Func>
@@ -179,6 +184,8 @@ namespace Xr
 			void RemoveChildRemovedHandler(Func &&func) { mChildRemoved.disconnect(func); }
 
 			void OnSpecifiedFlowChange(const boost::optional<Flow::ContentFlow> &oldFlow, const boost::optional<Flow::ContentFlow> &newFlow);
+
+			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) {}
 
 			void SetGestureBoundingBox(const Geometry::Box &box);
 

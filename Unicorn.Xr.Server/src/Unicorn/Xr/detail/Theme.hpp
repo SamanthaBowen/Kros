@@ -24,6 +24,7 @@ namespace detail
 			double GetFenceEdgeThickness() const;
 			double GetFenceFaceThickness() const;
 
+			double GetButtonMinimumThickness() const;
 			double GetButtonBlockDepth() const;
 			double GetButtonSlotDepth() const;
 			double GetButtonSlotInnerMargin() const;

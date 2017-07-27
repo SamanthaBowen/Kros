@@ -33,6 +33,14 @@ namespace Xr
 				Flow::ContentLinearPosition GetZAlignment() const;
 				void SetZAlignment(Flow::ContentLinearPosition zAlignment);
 
+				bool GetIsAutoSizedArea() const;
+				void SetIsAutoSizedArea(bool autoSizedArea);
+				bool GetIsAutoSizedDepth() const;
+				void SetIsAutoSizedDepth(bool autoSizedDepth);
+
+				const std::shared_ptr<Widget> &GetFaceWidget() const;
+				void SetFaceWidget(const std::shared_ptr<Widget> &faceWidget);
+
 				template <typename Func>
 				boost::signals2::connection AddTravelRatioChangedHandler(Func &&func) { return mTravelRatioChanged.connect(func); }
 
@@ -42,6 +50,7 @@ namespace Xr
 				template <typename Func>
 				boost::signals2::connection AddReleasedHandler(Func &&func) { return mReleased.connect(func); }
 			protected:
+				virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 				virtual void HandleTravelRatioChanged(double oldTravelRatio, double newTravelRatio);
 				virtual void HandlePressed();
 				virtual void HandleReleased();
@@ -53,6 +62,8 @@ namespace Xr
 				boost::signals2::signal<void ()> mReleased;
 
 				Flow::ContentLinearPosition mZAlignment;
+				bool mIsAutoSizedArea;
+				bool mIsAutoSizedDepth;
 
 				std::shared_ptr<detail::ButtonBlock> mBlock;
 				std::shared_ptr<Xr::Parts::Plane> mPlaneTop;
@@ -61,12 +72,25 @@ namespace Xr
 				std::shared_ptr<Xr::Parts::Plane> mPlaneBottom;
 				std::shared_ptr<Xr::Parts::Plane> mPlaneBack;
 
-				boost::signals2::connection mBlockPoseChangedConnection;
+				std::shared_ptr<Widget> mFaceWidget;
+
+				boost::signals2::scoped_connection mBlockPoseChangedConnection;
+				boost::signals2::scoped_connection mFaceWidgetSizeChangedConnection;
 
 				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 				virtual void HandleThemeChanged() override;
+				void HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose);
+				void UpdateFaceWidget();
+				void UpdateFaceWidgetPose();
 				void UpdateParts();
+				void UpdatePreferredSize();
+				void UpdateAutoSizing();
 		};
+
+		inline const std::shared_ptr<Widget> &ButtonBase::GetFaceWidget() const
+		{
+			return mFaceWidget;
+		}
 	}
 }
 }

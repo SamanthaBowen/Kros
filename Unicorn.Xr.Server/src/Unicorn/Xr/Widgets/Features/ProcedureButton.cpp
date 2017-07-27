@@ -9,6 +9,7 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Widgets::Features::Sources;
 
@@ -27,6 +28,16 @@ ProcedureButton::ProcedureButton(const utf8 &name, const shared_ptr<Source<funct
 	mButtonBase(AddChild(yield_shared(new ButtonBase())))
 {
 	SetSize(mButtonBase->GetSize());
+
+	mSizePreferredChangedConnection =
+		mButtonBase->AddPreferredSizeChangedHandler
+		(
+			[this](auto &&o, auto &&n)
+			{
+				SetPreferredSize(n);
+				SetAutoSizing(mButtonBase->GetAutoSizing());
+			}
+		);
 
 	mPressedConnection =
 		mButtonBase->AddPressedHandler
@@ -58,6 +69,36 @@ ContentLinearPosition ProcedureButton::GetZAlignment() const
 void ProcedureButton::SetZAlignment(ContentLinearPosition zAlignment)
 {
 	mButtonBase->SetZAlignment(zAlignment);
+}
+
+bool ProcedureButton::GetIsAutoSizedArea() const
+{
+	return mButtonBase->GetIsAutoSizedArea();
+}
+
+void ProcedureButton::SetIsAutoSizedArea(bool autoSizedArea)
+{
+	mButtonBase->SetIsAutoSizedArea(autoSizedArea);
+}
+
+bool ProcedureButton::GetIsAutoSizedDepth() const
+{
+	return mButtonBase->GetIsAutoSizedDepth();
+}
+
+void ProcedureButton::SetIsAutoSizedDepth(bool autoSizedDepth)
+{
+	mButtonBase->SetIsAutoSizedDepth(autoSizedDepth);
+}
+
+const shared_ptr<Widget> &ProcedureButton::GetFaceWidget() const
+{
+	return mButtonBase->GetFaceWidget();
+}
+
+void ProcedureButton::SetFaceWidget(const shared_ptr<Widget> &faceWidget)
+{
+	mButtonBase->SetFaceWidget(faceWidget);
 }
 
 void ProcedureButton::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)

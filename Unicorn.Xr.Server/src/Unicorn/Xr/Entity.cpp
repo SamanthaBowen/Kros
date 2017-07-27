@@ -360,6 +360,7 @@ void Entity::OnFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlo
 			child->OnFlowChanged(oldFlow, newFlow);
 	}
 
+	HandleFlowChanged(oldFlow, newFlow);
 	mFlowChanged(oldFlow, newFlow);
 }
 

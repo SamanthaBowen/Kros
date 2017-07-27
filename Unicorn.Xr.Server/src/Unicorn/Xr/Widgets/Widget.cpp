@@ -51,12 +51,27 @@ void Widget::SetSize(const vec<double, 3> &size)
 		SetSizeInternal(size);
 }
 
+void Widget::SetSizeInternal(const vec<double, 3> &size)
+{
+	vec<double, 3> oldSize = exchange(mSize, size);
+
+	X(mSize) = max(X(mSize), 0.0);
+	Y(mSize) = max(Y(mSize), 0.0);
+	Z(mSize) = max(Z(mSize), 0.0);
+
+	SetGestureBoundingBox(Box(Pose(), size));
+	HandleSizeChanged(oldSize, size);
+	mSizeChanged(oldSize, size);
+}
+
 void Widget::SetPreferredSize(const vec<double, 3> &preferredSize)
 {
-	mSizePreferred = preferredSize;
+	vec<double, 3> oldSizePreferred = exchange(mSizePreferred, preferredSize);
 
 	if (mIsAutoSizedAny)
 		SetSizeInternal(GetAutomaticSize());
+
+	mSizePreferredChanged(oldSizePreferred, mSizePreferred);
 }
 
 vec<double, 3> Widget::GetAutomaticSize() const
@@ -78,19 +93,6 @@ void Widget::SetAutoSizing(const vec<bool, 3> &autoSizing)
 
 	if (mIsAutoSizedAny)
 		SetSizeInternal(GetAutomaticSize());
-}
-
-void Widget::SetSizeInternal(const vec<double, 3> &size)
-{
-	vec<double, 3> oldSize = exchange(mSize, size);
-
-	X(mSize) = max(X(mSize), 0.0);
-	Y(mSize) = max(Y(mSize), 0.0);
-	Z(mSize) = max(Z(mSize), 0.0);
-
-	SetGestureBoundingBox(Box(Pose(), size));
-	HandleSizeChanged(oldSize, size);
-	mSizeChanged(oldSize, size);
 }
 
 optional<ContentFlow> Widget::GetSpecifiedFlow() const

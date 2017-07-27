@@ -12,3 +12,36 @@ const ContentAlignment ContentAlignment::TextStart =
 			ContentLinearPosition::Center
 		}
 	);
+
+const ContentAlignment ContentAlignment::TextEnd =
+	ContentAlignment
+	(
+		ContentAlignmentMode::AutoLogical,
+		{
+			ContentLinearPosition::End,
+			ContentLinearPosition::End,
+			ContentLinearPosition::Center
+		}
+	);
+
+const ContentAlignment ContentAlignment::Center =
+	ContentAlignment
+	(
+		ContentAlignmentMode::XYZ,
+		{
+			ContentLinearPosition::Center,
+			ContentLinearPosition::Center,
+			ContentLinearPosition::Center
+		}
+	);
+
+const ContentAlignment ContentAlignment::CenterBack =
+	ContentAlignment
+	(
+		ContentAlignmentMode::XYZ,
+		{
+			ContentLinearPosition::Center,
+			ContentLinearPosition::Center,
+			ContentLinearPosition::Start
+		}
+	);

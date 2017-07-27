@@ -28,6 +28,9 @@ namespace Flow
 	{
 		public:
 			static const ContentAlignment TextStart;
+			static const ContentAlignment TextEnd;
+			static const ContentAlignment Center;
+			static const ContentAlignment CenterBack;
 
 			/*!
 				\brief Get physical/visual Z alignment factor given a LinearPosition and a ContentAlignmentMode.

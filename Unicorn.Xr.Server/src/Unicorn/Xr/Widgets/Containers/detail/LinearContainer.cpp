@@ -19,8 +19,9 @@ using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Containers::detail;
 
 template <typename BaseContainer>
-LinearContainer<BaseContainer>::WidgetInfo::WidgetInfo(size_t index, bool expand) :
+LinearContainer<BaseContainer>::WidgetInfo::WidgetInfo(size_t index, const ContentAlignment &alignment, bool expand) :
 	Index(index),
+	Alignment(alignment),
 	Expand(expand)
 {
 }
@@ -41,11 +42,17 @@ LinearContainer<BaseContainer>::~LinearContainer()
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<Widget> &widget, bool expand)
 {
-	AddWidget(widget, mWidgetsIndexed.size(), expand);
+	AddWidget(widget, mWidgetsIndexed.size(), ContentAlignment::Center, expand);
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::AddWidget(const shared_ptr<Widget> &widget, size_t index, bool expand)
+void LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<Widget> &widget, const ContentAlignment &alignment, bool expand)
+{
+	AddWidget(widget, mWidgetsIndexed.size(), alignment, expand);
+}
+
+template <typename BaseContainer>
+void LinearContainer<BaseContainer>::AddWidget(const shared_ptr<Widget> &widget, size_t index, const ContentAlignment &alignment, bool expand)
 {
 	if (mWidgetsIndexed.size() < index)
 		throw out_of_range("Index must be within [0, size].");
@@ -54,7 +61,7 @@ void LinearContainer<BaseContainer>::AddWidget(const shared_ptr<Widget> &widget,
 	(
 		piecewise_construct,
 		forward_as_tuple(widget),
-		forward_as_tuple(index, expand)
+		forward_as_tuple(index, alignment, expand)
 	);
 
 	auto fixStart = mWidgetsIndexed.insert(mWidgetsIndexed.begin() + index, widget) + 1;
@@ -119,6 +126,13 @@ void LinearContainer<BaseContainer>::SetWidgetExpand(const shared_ptr<Widget> &w
 {
 	mInfosByWidget.at(widget).Expand = expand;
 	UpdateCompartment(widget, BaseContainer::GetCompartment(widget));
+	UpdateLayout();
+}
+
+template <typename BaseContainer>
+void LinearContainer<BaseContainer>::SetWidgetAlignment(const shared_ptr<Widget> &widget, const ContentAlignment &alignment)
+{
+	mInfosByWidget.at(widget).Alignment = alignment;
 	UpdateLayout();
 }
 
@@ -278,7 +292,7 @@ static inline double OneWayClamp(double val, double clamp, double dir)
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::UpdatePlacement()
 {
-	auto dir = GetDirection().GetPhysicalDirection(BaseContainer::GetFlow());
+	const auto dir = GetDirection().GetPhysicalDirection(BaseContainer::GetFlow());
 	multimap<double, shared_ptr<Widget>> widgetsByL;
 	bool isAnyWidgetGrabbed = false;
 
@@ -293,7 +307,8 @@ void LinearContainer<BaseContainer>::UpdatePlacement()
 			isAnyWidgetGrabbed = true;
 	}
 
-	vec<double, 3> xyz = char(mGravity) * cwise_product(dir, BaseContainer::GetSize()/2) - (occupiedLength * (char(mGravity) + 1)/2) * dir;
+	const auto &containerSizeHalf = BaseContainer::GetSize()/2;
+	vec<double, 3> xyz = char(mGravity) * cwise_product(dir, containerSizeHalf) - (occupiedLength * (char(mGravity) + 1)/2) * dir;
 
 	if (isAnyWidgetGrabbed)
 	{
@@ -358,7 +373,11 @@ void LinearContainer<BaseContainer>::UpdatePlacement()
 
 			xyz += cwise_product(dir, widgetArSizeHalf);
 
-			Box box = Box(Pose(xyz), BaseContainer::GetArrangementSize(widget));
+			vec<double, 3> alignment = mInfosByWidget.at(widget).Alignment.GetXYZ(BaseContainer::GetFlow());
+			alignment = cwise_product(alignment, vec<double, 3>{1 - abs(X(dir)), 1 - abs(Y(dir)), 1 - abs(Z(dir))});
+			alignment = cwise_product(alignment, containerSizeHalf - widgetArSizeHalf);
+
+			Box box = Box(Pose(xyz + alignment), BaseContainer::GetArrangementSize(widget));
 			BaseContainer::Constrict(box);
 			widget->SetPose(box.Pose);
 

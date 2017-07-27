@@ -209,36 +209,58 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	testSpace->SetGravity(ContentLinearPosition::Start);
 
 	auto toL = yield_shared(new Label("To Label", "To"));
-	toL->SetIsAutoSized(true);
-	testSpace->AddWidget(toL, false);
-
+	toL->SetIsAutoSizedArea(true);
+	testSpace->AddWidget(toL, ContentAlignment::TextStart, false);
 	auto toF = yield_shared(new TextLineField("To Field", "dev@example.com"));
 	toF->SetAlignment(ContentAlignment::TextStart);
-	toF->SetIsAutoSized(true);
+	toF->SetIsAutoSizedArea(true);
 	testSpace->AddWidget(toF, true);
 
-	auto subjectL = yield_shared(new Label("Subject Label", "Subject"));
-	subjectL->SetIsAutoSized(true);
-	testSpace->AddWidget(subjectL, false);
+	auto ccL = yield_shared(new Label("Cc Label", "Cc"));
+	ccL->SetIsAutoSizedArea(true);
+	testSpace->AddWidget(ccL, ContentAlignment::TextStart, false);
+	auto ccF = yield_shared(new TextLineField("Cc Field", ""));
+	ccF->SetAlignment(ContentAlignment::TextStart);
+	ccF->SetIsAutoSizedArea(true);
+	testSpace->AddWidget(ccF, true);
 
-	auto subjectF = yield_shared(new TextLineField("Subject Field", "App Submission Results"));
+	auto bccL = yield_shared(new Label("Bcc Label", "Bcc"));
+	bccL->SetIsAutoSizedArea(true);
+	testSpace->AddWidget(bccL, ContentAlignment::TextStart, false);
+	auto bccF = yield_shared(new TextLineField("Bcc Field", ""));
+	bccF->SetAlignment(ContentAlignment::TextStart);
+	bccF->SetIsAutoSizedArea(true);
+	testSpace->AddWidget(bccF, true);
+
+	auto fromL = yield_shared(new Label("From Label", "From"));
+	fromL->SetIsAutoSizedArea(true);
+	testSpace->AddWidget(fromL, ContentAlignment::TextStart, false);
+	auto fromF = yield_shared(new TextLineField("From Field", ""));
+	fromF->SetAlignment(ContentAlignment::TextStart);
+	fromF->SetIsAutoSizedArea(true);
+	testSpace->AddWidget(fromF, true);
+
+	auto subjectL = yield_shared(new Label("Subject Label", "Subject"));
+	subjectL->SetIsAutoSizedArea(true);
+	testSpace->AddWidget(subjectL, ContentAlignment::TextStart, false);
+	auto subjectF = yield_shared(new TextLineField("Subject Field", "Unicorn Media Published!"));
 	subjectF->SetAlignment(ContentAlignment::TextStart);
-	subjectF->SetIsAutoSized(true);
+	subjectF->SetIsAutoSizedArea(true);
 	testSpace->AddWidget(subjectF, true);
 
 	auto contentL = yield_shared(new Label("Content Label", "Content"));
-	contentL->SetIsAutoSized(true);
-	testSpace->AddWidget(contentL, false);
-
+	contentL->SetIsAutoSizedArea(true);
+	testSpace->AddWidget(contentL, ContentAlignment::TextStart, false);
 	auto contentF = yield_shared(new TextField("Content Field", ""));
 	contentF->SetAlignment(ContentAlignment::TextStart);
-	contentF->SetIsAutoSized(true);
+	contentF->SetIsAutoSizedArea(false);
 	testSpace->AddWidget(contentF, true);
 
 	auto sendL = yield_shared(new Label("Send Label", "Send"));
-	sendL->SetIsAutoSized(true);
-	testSpace->AddWidget(sendL, false);
-
+	sendL->SetAlignment(ContentAlignment::CenterBack);
+	sendL->SetIsAutoSizedArea(true);
 	auto sendButton = yield_shared(new ProcedureButton("Send Button", [](){}));
+	sendButton->SetFaceWidget(sendL);
+	sendButton->SetIsAutoSizedArea(true);
 	testSpace->AddWidget(sendButton, true);
 }

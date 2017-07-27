@@ -689,6 +689,11 @@ double Theme::GetFenceFaceThickness() const
 	return 0.005;
 }
 
+double Theme::GetButtonMinimumThickness() const
+{
+	return 0.1;
+}
+
 double Theme::GetButtonBlockDepth() const
 {
 	return 0.025;

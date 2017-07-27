@@ -7,6 +7,7 @@
 #include <boost/qvm/vec.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
+#include "Unicorn/Xr/Flow/ContentAlignment.hpp"
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
 #include "Unicorn/Xr/Flow/ContentLinearPosition.hpp"
 #include "Unicorn/Xr/Geometry/Box.hpp"
@@ -33,7 +34,8 @@ namespace Widgets
 				virtual ~LinearContainer();
 
 				void AddWidget(const std::shared_ptr<Widget> &widget, bool expand = false);
-				void AddWidget(const std::shared_ptr<Widget> &widget, size_t index, bool expand = false);
+				void AddWidget(const std::shared_ptr<Widget> &widget, const Flow::ContentAlignment &alignment, bool expand = false);
+				void AddWidget(const std::shared_ptr<Widget> &widget, size_t index, const Flow::ContentAlignment &alignment, bool expand = false);
 				void RemoveWidget(const std::shared_ptr<Widget> &widget);
 				void RemoveWidget(size_t index);
 
@@ -41,6 +43,7 @@ namespace Widgets
 				size_t GetIndexOfWidget(const std::shared_ptr<Widget> &widget) const;
 				void SetIndexOfWidget(const std::shared_ptr<Widget> &widget, size_t index);
 				void SetWidgetExpand(const std::shared_ptr<Widget> &widget, bool expand);
+				void SetWidgetAlignment(const std::shared_ptr<Widget> &widget, const Flow::ContentAlignment &alignment);
 
 				Flow::ContentDirection GetDirection() const;
 				void SetDirection(Flow::ContentDirection direction);
@@ -52,9 +55,10 @@ namespace Widgets
 				struct WidgetInfo
 				{
 					size_t Index;
+					Flow::ContentAlignment Alignment;
 					bool Expand;
 
-					explicit WidgetInfo(size_t index, bool expand);
+					explicit WidgetInfo(size_t index, const Flow::ContentAlignment &alignment, bool expand);
 				};
 
 				std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mInfosByWidget;

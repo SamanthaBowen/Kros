@@ -46,12 +46,14 @@ Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 			}}
 		)
 	),
-	mIsAutoSized(false),
+	mIsAutoSizedArea(false),
+	mIsAutoSizedDepth(true),
 	mCharacterHeightSource(0.04),
 	mTextFlowSource(ContentFlow::LtrTtb),
 	mOverflowModeSource(OverflowMode::Scale)
 {
 	SetSize(0.5, 0.5, 0);
+	UpdateAutoSizing();
 
 	UpdateAlignmentAll();
 	mOgreText->SetCharacterHeight(GetCharacterHeight());
@@ -105,14 +107,25 @@ Label::Label(const utf8 &name, const utf32 &value) :
 {
 }
 
-bool Label::GetIsAutoSized() const
+bool Label::GetIsAutoSizedArea() const
 {
-	return mIsAutoSized;
+	return mIsAutoSizedArea;
 }
 
-void Label::SetIsAutoSized(bool autoSized)
+void Label::SetIsAutoSizedArea(bool autoSizedArea)
 {
-	mIsAutoSized = autoSized;
+	mIsAutoSizedArea = autoSizedArea;
+	UpdateAutoSizing();
+}
+
+bool Label::GetIsAutoSizedDepth() const
+{
+	return mIsAutoSizedDepth;
+}
+
+void Label::SetIsAutoSizedDepth(bool autoSizedDepth)
+{
+	mIsAutoSizedDepth = autoSizedDepth;
 	UpdateAutoSizing();
 }
 
@@ -293,12 +306,7 @@ void Label::UpdateAlignmentExternalOnly()
 
 void Label::UpdateAutoSizing()
 {
-	if (mIsAutoSized)
-	{
-		SetAutoSizing(true, true, true);
-	}
-	else
-		SetAutoSizing(false, false, false);
+	SetAutoSizing(mIsAutoSizedArea, mIsAutoSizedArea, mIsAutoSizedDepth);
 }
 
 void Label::UpdateOverflow()

@@ -34,7 +34,16 @@ namespace Xr
 
 					Flow::ContentLinearPosition GetZAlignment() const;
 					void SetZAlignment(Flow::ContentLinearPosition zAlignment);
+
+					bool GetIsAutoSizedArea() const;
+					void SetIsAutoSizedArea(bool autoSizedArea);
+					bool GetIsAutoSizedDepth() const;
+					void SetIsAutoSizedDepth(bool autoSizedDepth);
+
+					const std::shared_ptr<Widget> &GetFaceWidget() const;
+					void SetFaceWidget(const std::shared_ptr<Widget> &faceWidget);
 				private:
+					boost::signals2::scoped_connection mSizePreferredChangedConnection;
 					boost::signals2::scoped_connection mPressedConnection;
 					std::shared_ptr<ButtonBase> mButtonBase;
 

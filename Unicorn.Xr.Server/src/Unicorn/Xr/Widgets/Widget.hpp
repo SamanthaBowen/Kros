@@ -34,14 +34,18 @@ namespace Xr
 				void SetSize(const boost::qvm::vec<double, 3> &size);
 				void SetSize(double width, double height, double depth);
 
+				template <typename Func>
+				boost::signals2::connection AddSizeChangedHandler(Func &&func) { return mSizeChanged.connect(func); }
+				template <typename Func>
+				void RemoveSizeChangedHandler(Func &&func) { mSizeChanged.disconnect(func); }
+
 				const boost::qvm::vec<double, 3> &GetPreferredSize() const;
 				const boost::qvm::vec<bool, 3> &GetAutoSizing();
 
 				template <typename Func>
-				boost::signals2::connection AddSizeChangedHandler(Func &&func) { return mSizeChanged.connect(func); }
-
+				boost::signals2::connection AddPreferredSizeChangedHandler(Func &&func) { return mSizePreferredChanged.connect(func); }
 				template <typename Func>
-				void RemoveSizeChangedHandler(Func &&func) { mSizeChanged.disconnect(func); }
+				void RemovePreferredSizeChangedHandler(Func &&func) { mSizePreferredChanged.disconnect(func); }
 
 				virtual boost::optional<Flow::ContentFlow> GetSpecifiedFlow() const override;
 				void SetFlow(boost::optional<Flow::ContentFlow> flow);
@@ -82,7 +86,10 @@ namespace Xr
 
 				boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)> mSizeChanged;
 				boost::qvm::vec<double, 3> mSize;
+
+				boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)> mSizePreferredChanged;
 				boost::qvm::vec<double, 3> mSizePreferred;
+
 				boost::qvm::vec<bool, 3> mAutoSizing;
 				bool mIsAutoSizedAny;
 

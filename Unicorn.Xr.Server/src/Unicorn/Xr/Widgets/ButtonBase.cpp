@@ -1,6 +1,9 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include "ButtonBase.hpp"
 
 #include <cmath>
+#include <functional>
 #include <limits>
 
 #include <boost/qvm/quat_operations.hpp>
@@ -11,8 +14,8 @@
 #include "Unicorn/Xr/Parts/Plane.hpp"
 
 using namespace std;
+using namespace std::placeholders;
 using namespace boost::qvm;
-
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr;
@@ -26,6 +29,8 @@ ButtonBase::ButtonBase() :
 	Widget("Button Base"),
 	mIsPressed(false),
 	mZAlignment(ContentLinearPosition::End),
+	mIsAutoSizedArea(false),
+	mIsAutoSizedDepth(true),
 	mBlock(AddChild(yield_shared(new ButtonBlock()))),
 	mPlaneTop(AddChild(yield_shared(new Plane()))),
 	mPlaneLeft(AddChild(yield_shared(new Plane()))),
@@ -33,6 +38,8 @@ ButtonBase::ButtonBase() :
 	mPlaneBottom(AddChild(yield_shared(new Plane()))),
 	mPlaneBack(AddChild(yield_shared(new Plane())))
 {
+	UpdateAutoSizing();
+
 	double tauDiv4 = acos(0.0);
 
 	mPlaneTop->SetOrientation(rotx_quat(tauDiv4));
@@ -40,36 +47,7 @@ ButtonBase::ButtonBase() :
 	mPlaneRight->SetOrientation(roty_quat(-tauDiv4));
 	mPlaneBottom->SetOrientation(rotx_quat(-tauDiv4));
 
-	mBlockPoseChangedConnection =
-		mBlock->AddPoseChangedHandler
-		(
-			[this](auto &&o, auto &&n)
-			{
-				double minZ = mBlock->GetMinZ();
-				double maxZ = mBlock->GetMaxZ();
-				double maxTravel = maxZ - minZ;
-				double oldRatio = (maxZ - Z(o.Position))/maxTravel;
-				double newRatio = (maxZ - Z(n.Position))/maxTravel;
-
-				HandleTravelRatioChanged(oldRatio, newRatio);
-				mTravelRatioChanged(oldRatio, newRatio);
-
-				if (mIsPressed && newRatio <= 0)
-				{
-					mIsPressed = false;
-					mBlock->SetHighlighted(false);
-					HandleReleased();
-					mReleased();
-				}
-				else if (!mIsPressed && newRatio >= 1)
-				{
-					mIsPressed = true;
-					mBlock->SetHighlighted(true);
-					HandlePressed();
-					mPressed();
-				}
-			}
-		);
+	mBlockPoseChangedConnection = mBlock->AddPoseChangedHandler(bind(&ButtonBase::HandleBlockPoseChanged, this, _1, _2));
 
 	SetSize({{0.1, 0.1, 0.1}});
 }
@@ -83,6 +61,54 @@ void ButtonBase::SetZAlignment(ContentLinearPosition zAlignment)
 {
 	mZAlignment = zAlignment;
 	UpdateParts();
+}
+
+bool ButtonBase::GetIsAutoSizedArea() const
+{
+	return mIsAutoSizedArea;
+}
+
+void ButtonBase::SetIsAutoSizedArea(bool autoSizedArea)
+{
+	mIsAutoSizedArea = autoSizedArea;
+	UpdateAutoSizing();
+}
+
+bool ButtonBase::GetIsAutoSizedDepth() const
+{
+	return mIsAutoSizedDepth;
+}
+
+void ButtonBase::SetIsAutoSizedDepth(bool autoSizedDepth)
+{
+	mIsAutoSizedDepth = autoSizedDepth;
+	UpdateAutoSizing();
+}
+
+void ButtonBase::SetFaceWidget(const shared_ptr<Widget> &faceWidget)
+{
+	if (mFaceWidget)
+	{
+		mFaceWidgetSizeChangedConnection.disconnect();
+		RemoveChild(mFaceWidget);
+		mFaceWidget = nullptr;
+	}
+
+	mFaceWidget = faceWidget;
+
+	if (mFaceWidget)
+	{
+		AddChild(mFaceWidget);
+		mFaceWidgetSizeChangedConnection = mFaceWidget->AddSizeChangedHandler(bind(&ButtonBase::UpdateFaceWidget, this));
+	}
+
+	UpdateFaceWidget();
+}
+
+void ButtonBase::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
+{
+	UpdatePreferredSize();
+	UpdateAutoSizing();
 }
 
 void ButtonBase::HandleTravelRatioChanged(double oldTravelRatio, double newTravelRatio)
@@ -105,6 +131,48 @@ void ButtonBase::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<doub
 void ButtonBase::HandleThemeChanged()
 {
 	UpdateParts();
+	UpdatePreferredSize();
+}
+
+void ButtonBase::HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose)
+{
+	double minZ = mBlock->GetMinZ();
+	double maxZ = mBlock->GetMaxZ();
+	double maxTravel = maxZ - minZ;
+	double oldRatio = (maxZ - Z(oldPose.Position))/maxTravel;
+	double newRatio = (maxZ - Z(newPose.Position))/maxTravel;
+
+	HandleTravelRatioChanged(oldRatio, newRatio);
+	mTravelRatioChanged(oldRatio, newRatio);
+
+	if (mIsPressed && newRatio <= 0)
+	{
+		mIsPressed = false;
+		mBlock->SetHighlighted(false);
+		HandleReleased();
+		mReleased();
+	}
+	else if (!mIsPressed && newRatio >= 1)
+	{
+		mIsPressed = true;
+		mBlock->SetHighlighted(true);
+		HandlePressed();
+		mPressed();
+	}
+
+	UpdateFaceWidgetPose();
+}
+
+void ButtonBase::UpdateFaceWidget()
+{
+	UpdateFaceWidgetPose();
+	UpdatePreferredSize();
+}
+
+void ButtonBase::UpdateFaceWidgetPose()
+{
+	if (mFaceWidget)
+		mFaceWidget->SetPose(mBlock->GetPosition() + _00Z(mBlock->GetSize())/2 + _00Z(mFaceWidget->GetSize())/2);
 }
 
 void ButtonBase::UpdateParts()
@@ -152,4 +220,76 @@ void ButtonBase::UpdateParts()
 	// Reenable Block
 	mBlock->SetMinZ(blockZ - maxTravel);
 	mBlock->SetMaxZ(blockZ);
+}
+
+void ButtonBase::UpdatePreferredSize()
+{
+	auto &&theme = GetTheme();
+	double preferredDepth = theme->GetButtonBlockDepth() + theme->GetButtonMaxTravel();
+	const double preferredThickness = theme->GetButtonMinimumThickness();
+
+	if (mFaceWidget)
+	{
+		const auto buttonSlotPadding = theme->GetButtonSlotInnerMargin();
+		const auto faceWidgetSize = mFaceWidget->GetSize() + vec<double, 3>{buttonSlotPadding, buttonSlotPadding, buttonSlotPadding};
+		preferredDepth += Z(faceWidgetSize);
+
+		switch (GetFlow().Orientation)
+		{
+			case ContentOrientation::Horizontal:
+			default:
+				SetPreferredSize
+				(
+					max(X(faceWidgetSize), 4 * preferredThickness),
+					max(Y(faceWidgetSize), preferredThickness),
+					preferredDepth
+				);
+				break;
+			case ContentOrientation::Vertical:
+				SetPreferredSize
+				(
+					max(X(faceWidgetSize), preferredThickness),
+					max(Y(faceWidgetSize), 4 * preferredThickness),
+					preferredDepth
+				);
+				break;
+		}
+	}
+	else
+	{
+		switch (GetFlow().Orientation)
+		{
+			case ContentOrientation::Horizontal:
+			default:
+				SetPreferredSize
+				(
+					4 * preferredThickness,
+					preferredThickness,
+					preferredDepth
+				);
+				break;
+			case ContentOrientation::Vertical:
+				SetPreferredSize
+				(
+					preferredThickness,
+					4 * preferredThickness,
+					preferredDepth
+				);
+				break;
+		}
+	}
+}
+
+void ButtonBase::UpdateAutoSizing()
+{
+	switch (GetFlow().Orientation)
+	{
+		case ContentOrientation::Horizontal:
+		default:
+			SetAutoSizing(false, mIsAutoSizedArea, mIsAutoSizedDepth);
+			break;
+		case ContentOrientation::Vertical:
+			SetAutoSizing(mIsAutoSizedArea, false, mIsAutoSizedDepth);
+			break;
+	}
 }

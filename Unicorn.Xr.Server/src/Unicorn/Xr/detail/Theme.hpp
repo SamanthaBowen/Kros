@@ -33,6 +33,13 @@ namespace detail
 			double GetCaretThickness() const;
 			double GetCaretDepth() const;
 
+			double GetSliderHandleThickness() const;
+			double GetSliderHandleHeight() const;
+			double GetSliderHandleDepth() const;
+			double GetSliderTrackThickness() const;
+			double GetSliderTrackTickThickness() const;
+			double GetSliderTrackTickHeight() const;
+
 			const Ogre::MaterialPtr &GetRegularMaterial() const;
 			const Ogre::MaterialPtr &GetHighlightedMaterial() const;
 			const Ogre::MaterialPtr &GetBackgroundMaterial() const;
@@ -42,6 +49,7 @@ namespace detail
 
 			const Ogre::MeshPtr &GetCubeMesh() const;
 			const Ogre::MeshPtr &GetPlaneMesh() const;
+			const Ogre::MeshPtr &GetOneSidedPlaneMesh() const;
 			const Ogre::MeshPtr &GetInsideOutCubeMesh() const;
 
 			Theme(Ogre::SceneManager *sceneManager);
@@ -59,6 +67,7 @@ namespace detail
 
 			Ogre::MeshPtr mMeshCube;
 			Ogre::MeshPtr mMeshPlane;
+			Ogre::MeshPtr mMeshPlaneOneSided;
 			Ogre::MeshPtr mMeshInsideOutCube;
 
 			Theme();

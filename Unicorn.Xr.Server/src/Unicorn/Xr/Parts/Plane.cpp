@@ -13,14 +13,15 @@ using namespace Unicorn::Xr::Parts;
 
 // TODO: Background and Highlighted Background Materials
 
-Plane::Plane() :
-	Plane({{0, 0, 0}})
+Plane::Plane(bool isDoubleSided) :
+	Plane({{0, 0, 0}}, isDoubleSided)
 {
 }
 
-Plane::Plane(vec<double, 3> size) :
+Plane::Plane(vec<double, 3> size, bool isDoubleSided) :
 	Entity("Plane"),
 	mSize(size),
+	mIsDoubleSided(isDoubleSided),
 	mHighlighted(false),
 	mOgreEntity(nullptr)
 {
@@ -39,6 +40,33 @@ void Plane::SetSize(const vec<double, 3> &size)
 
 	if (sceneNode)
 		sceneNode->setScale(X(size), Y(size), 1);
+}
+
+bool Plane::GetIsDoubleSided() const
+{
+	return mIsDoubleSided;
+}
+
+void Plane::SetIsDoubleSided(bool isDoubleSided)
+{
+	mIsDoubleSided = isDoubleSided;
+
+	if (auto &&sceneNode = GetSceneNode())
+	{
+		sceneNode->removeAndDestroyAllChildren();
+
+		if (mIsDoubleSided)
+			mOgreEntity = sceneNode->getCreator()->createEntity(GetTheme()->GetPlaneMesh());
+		else
+			mOgreEntity = sceneNode->getCreator()->createEntity(GetTheme()->GetOneSidedPlaneMesh());
+
+		if (mHighlighted)
+			mOgreEntity->setMaterial(GetTheme()->GetBackgroundMaterial());
+		else
+			mOgreEntity->setMaterial(GetTheme()->GetBackgroundMaterial());
+
+		sceneNode->attachObject(mOgreEntity);
+	}
 }
 
 bool Plane::GetHighlighted() const
@@ -71,9 +99,11 @@ void Plane::HandleSceneChanged()
 
 		sceneNode->setScale(X(size), Y(size), 1);
 
-		mOgreEntity = sceneNode->getCreator()->createEntity(GetTheme()->GetPlaneMesh());
+		if (mIsDoubleSided)
+			mOgreEntity = sceneNode->getCreator()->createEntity(GetTheme()->GetPlaneMesh());
+		else
+			mOgreEntity = sceneNode->getCreator()->createEntity(GetTheme()->GetOneSidedPlaneMesh());
 
-		// Since we have a SceneNode, we presumably have a existant parent, so we can lock.
 		if (mHighlighted)
 			mOgreEntity->setMaterial(GetTheme()->GetBackgroundMaterial());
 		else

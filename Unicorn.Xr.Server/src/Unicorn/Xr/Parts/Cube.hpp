@@ -22,7 +22,7 @@ namespace Parts
 			Cube();
 			explicit Cube(boost::qvm::vec<double, 3> size);
 
-			boost::qvm::vec<double, 3> GetSize() const;
+			const boost::qvm::vec<double, 3> &GetSize() const;
 			void SetSize(const boost::qvm::vec<double, 3> &size);
 
 			bool GetHighlighted() const;

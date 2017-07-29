@@ -12,10 +12,13 @@
 #include <OgreTextureManager.h>
 #include <OgrePass.h>
 
+#include "Unicorn/Xr/Reference/Metric.hpp"
+
 using namespace std;
 using namespace Ogre;
 
 using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::Reference;
 
 static const double cRegluarAlpha = 0.75;
 static const double cBackgroundAlpha = 0.25;
@@ -624,10 +627,49 @@ static MeshPtr GeneratePlaneMesh(MaterialPtr mat)
 		// Front
 		mo->triangle(2, 1, 0);
 		mo->triangle(3, 1, 2);
+
+		// Back
+		mo->triangle(0, 1, 2);
+		mo->triangle(2, 1, 3);
 	}
 	mo->end();
 
 	return mo->convertToMesh("Unicorn_Xr_Plane");
+}
+
+static MeshPtr GenerateOneSidedPlaneMesh(MaterialPtr mat)
+{
+	shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_PlaneOneSided"));
+	mo->setDynamic(false);
+
+	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, cResourceGroupName);
+	{
+		const float width = 1;
+		const float r = width / 2;
+
+		// Right Upper Front = 0
+		mo->position(r, r, 0);
+		mo->textureCoord(GetUv(CubeFace::Z0, true, true));
+
+		// Right Lower Front = 1
+		mo->position(r, -r, 0);
+		mo->textureCoord(GetUv(CubeFace::Z0, true, false));
+
+		// Left Upper Front = 2
+		mo->position(-r, r, 0);
+		mo->textureCoord(GetUv(CubeFace::Z0, false, true));
+
+		// Left Lower Front = 3
+		mo->position(-r, -r, 0);
+		mo->textureCoord(GetUv(CubeFace::Z0, false, false));
+
+		// Front
+		mo->triangle(2, 1, 0);
+		mo->triangle(3, 1, 2);
+	}
+	mo->end();
+
+	return mo->convertToMesh("Unicorn_Xr_PlaneOneSided");
 }
 
 Theme *const Theme::gThemeFallback = new Theme();
@@ -656,6 +698,7 @@ Theme::Theme(SceneManager *sceneManager)
 
 	mMeshCube = GenerateCubeMesh(mMaterialRegular);
 	mMeshPlane = GeneratePlaneMesh(mMaterialBackground);
+	mMeshPlaneOneSided = GenerateOneSidedPlaneMesh(mMaterialBackground);
 	mMeshInsideOutCube = GenerateInsideOutCubeMesh(mMaterialRegular);
 }
 
@@ -724,6 +767,36 @@ double Theme::GetCaretDepth() const
 	return 0.01;
 }
 
+double Theme::GetSliderHandleThickness() const
+{
+	return cm;
+}
+
+double Theme::GetSliderHandleHeight() const
+{
+	return 2*cm;
+}
+
+double Theme::GetSliderHandleDepth() const
+{
+	return cm;
+}
+
+double Theme::GetSliderTrackThickness() const
+{
+	return 0.5*cm;
+}
+
+double Theme::GetSliderTrackTickThickness() const
+{
+	return 0.5*cm;
+}
+
+double Theme::GetSliderTrackTickHeight() const
+{
+	return cm;
+}
+
 const MaterialPtr &Theme::GetRegularMaterial() const
 {
 	return mMaterialRegular;
@@ -762,6 +835,11 @@ const MeshPtr &Theme::GetCubeMesh() const
 const MeshPtr &Theme::GetPlaneMesh() const
 {
 	return mMeshPlane;
+}
+
+const MeshPtr &Theme::GetOneSidedPlaneMesh() const
+{
+	return mMeshPlaneOneSided;
 }
 
 const MeshPtr &Theme::GetInsideOutCubeMesh() const

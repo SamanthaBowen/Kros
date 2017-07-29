@@ -8,12 +8,12 @@ using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets;
 
 TextSelectionSpan::TextSelectionSpan() :
-	mPlaneX0(AddChild(yield_shared(new Plane()))),
-	mPlaneX1(AddChild(yield_shared(new Plane()))),
-	mPlaneY0(AddChild(yield_shared(new Plane()))),
-	mPlaneY1(AddChild(yield_shared(new Plane()))),
-	mPlaneZ0(AddChild(yield_shared(new Plane()))),
-	mPlaneZ1(AddChild(yield_shared(new Plane())))
+	mPlaneX0(AddChild(yield_shared(new Plane(false)))),
+	mPlaneX1(AddChild(yield_shared(new Plane(false)))),
+	mPlaneY0(AddChild(yield_shared(new Plane(false)))),
+	mPlaneY1(AddChild(yield_shared(new Plane(false)))),
+	mPlaneZ0(AddChild(yield_shared(new Plane(false)))),
+	mPlaneZ1(AddChild(yield_shared(new Plane(false))))
 {
 	double tauDiv4 = acos(0.0);
 

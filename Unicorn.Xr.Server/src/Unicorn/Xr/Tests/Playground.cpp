@@ -24,6 +24,7 @@
 
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"
+#include "Unicorn/Xr/Widgets/Features/SliderBar.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextField.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextLineField.hpp"
 
@@ -263,4 +264,8 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	sendButton->SetFaceWidget(sendL);
 	sendButton->SetIsAutoSizedArea(true);
 	testSpace->AddWidget(sendButton, true);
+
+	auto sliderBar = yield_shared(new SliderBar());
+	sliderBar->SetDirection(ContentDirection::PreviousLine);
+	superspace->AddWidget(sliderBar);
 }

@@ -31,8 +31,8 @@ namespace Sources
 
 			WrapperSource() = delete;
 
-			template <typename U>
-			WrapperSource(const std::shared_ptr<Source<U>> &inner)
+			template <typename S>
+			WrapperSource(const std::shared_ptr<S> &inner)
 			{
 				SetInnerSource(inner);
 			}

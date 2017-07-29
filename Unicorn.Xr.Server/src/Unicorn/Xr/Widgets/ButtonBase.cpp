@@ -32,11 +32,11 @@ ButtonBase::ButtonBase() :
 	mIsAutoSizedArea(false),
 	mIsAutoSizedDepth(true),
 	mBlock(AddChild(yield_shared(new ButtonBlock()))),
-	mPlaneTop(AddChild(yield_shared(new Plane()))),
-	mPlaneLeft(AddChild(yield_shared(new Plane()))),
-	mPlaneRight(AddChild(yield_shared(new Plane()))),
-	mPlaneBottom(AddChild(yield_shared(new Plane()))),
-	mPlaneBack(AddChild(yield_shared(new Plane())))
+	mPlaneTop(AddChild(yield_shared(new Plane(true)))),
+	mPlaneLeft(AddChild(yield_shared(new Plane(true)))),
+	mPlaneRight(AddChild(yield_shared(new Plane(true)))),
+	mPlaneBottom(AddChild(yield_shared(new Plane(true)))),
+	mPlaneBack(AddChild(yield_shared(new Plane(true))))
 {
 	UpdateAutoSizing();
 

@@ -53,6 +53,7 @@ namespace Flow
 			}
 
 			boost::qvm::vec<double, 3> GetPhysicalDirection(ContentFlow flow) const;
+			ContentOrientation GetOrientation(ContentFlow flow) const;
 			ContentDirection GetLogicalDirection(ContentFlow flow) const;
 	};
 
@@ -166,6 +167,36 @@ namespace Flow
 				return {{0, double(LinearDirection), 0}};
 			case ContentAxis::Z:
 				return {{0, 0, double(LinearDirection)}};
+			default:
+				throw std::invalid_argument("Invalid Flow Direction Axis (not listed in enum)");
+		}
+	}
+
+	inline ContentOrientation ContentDirection::GetOrientation(ContentFlow flow) const
+	{
+		switch (Axis)
+		{
+			case ContentAxis::LogicalPrimary:
+				return flow.Orientation;
+				break;
+			case ContentAxis::LogicalSecondary:
+				switch (flow.Orientation)
+				{
+					case ContentOrientation::Horizontal:
+						return ContentOrientation::Vertical;
+					case ContentOrientation::Vertical:
+						return ContentOrientation::Horizontal;
+					default:
+						throw std::invalid_argument("ContentDirection::GetOrientation expects an exact Content Flow.");
+				}
+				break;
+			case ContentAxis::X:
+				return ContentOrientation::Horizontal;
+			case ContentAxis::Y:
+				return ContentOrientation::Vertical;
+			case ContentAxis::LogicalTertiary:
+			case ContentAxis::Z:
+				throw std::invalid_argument("Z Direction is neither horizontal nor vertical.");
 			default:
 				throw std::invalid_argument("Invalid Flow Direction Axis (not listed in enum)");
 		}

@@ -19,11 +19,14 @@ namespace Parts
 		public Entity
 	{
 		public:
-			Plane();
-			explicit Plane(boost::qvm::vec<double, 3> size);
+			explicit Plane(bool isDoubleSided);
+			explicit Plane(boost::qvm::vec<double, 3> size, bool isDoubleSided);
 
 			boost::qvm::vec<double, 3> GetSize() const;
 			void SetSize(const boost::qvm::vec<double, 3> &size);
+
+			bool GetIsDoubleSided() const;
+			void SetIsDoubleSided(bool isDoubleSided);
 
 			bool GetHighlighted() const;
 			void SetHighlighted(bool highlighted);
@@ -31,6 +34,7 @@ namespace Parts
 			virtual void HandleSceneChanged() override;
 		private:
 			boost::qvm::vec<double, 3> mSize;
+			bool mIsDoubleSided;
 			bool mHighlighted;
 
 			Ogre::Entity *mOgreEntity;

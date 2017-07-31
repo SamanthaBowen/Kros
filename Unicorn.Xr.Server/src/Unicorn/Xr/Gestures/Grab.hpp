@@ -33,7 +33,9 @@ namespace Gestures
 		protected:
 			Geometry::Sphere mSphere;
 			boost::qvm::quat<double> mOrientation;
+			boost::signals2::signal<void (const Geometry::Sphere &, const Geometry::Sphere &)> mSphereChanged;
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
+			boost::signals2::signal<void (double, double)> mRadiusChanged;
 
 			Grab(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
 

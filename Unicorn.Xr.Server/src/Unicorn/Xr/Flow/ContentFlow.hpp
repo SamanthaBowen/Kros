@@ -15,12 +15,13 @@ namespace Flow
 	{
 		public:
 			static const ContentLinearDirection TertiaryDirection;
-			static const ContentFlow LtrTtb;	//!< Left-to-Right then Top-to-Bottom
-			static const ContentFlow RtlTtb;	//!< Right-to-Left then Top-to-Bottom
-			static const ContentFlow TtbLtr;	//!< Top-to-Bottom then Left-to-Right
-			// TODO: static const ContentFlow AutoHorizontal;
-			// TODO: static const ContentFlow AutoVertical;
-			// TODO: static const ContentFlow Auto;
+
+			static const ContentFlow LtrTtb;			//!< Left-to-Right then Top-to-Bottom
+			static const ContentFlow RtlTtb;			//!< Right-to-Left then Top-to-Bottom
+			static const ContentFlow TtbLtr;			//!< Top-to-Bottom then Left-to-Right
+			static const ContentFlow AutoHorizontal;	//!< Preferred Horizontal Flow based on Culture
+			static const ContentFlow AutoVertical;		//!< Preferred Vertical Flow based on Culture
+			static const ContentFlow Auto;				//!< Preferred Flow based on Culture
 
 			ContentOrientation Orientation;				//!< The orientation of lines of content (such as text).
 			ContentLinearDirection PrimaryDirection;	//!< The direction that a line of content is placed.
@@ -89,6 +90,30 @@ namespace Flow
 			ContentOrientation::Vertical,
 			ContentLinearDirection::Decreasing,
 			ContentLinearDirection::Increasing
+		);
+
+	inline constexpr const ContentFlow ContentFlow::AutoHorizontal =
+		ContentFlow
+		(
+			ContentOrientation::Horizontal,
+			ContentLinearDirection::Auto,
+			ContentLinearDirection::Auto
+		);
+
+	inline constexpr const ContentFlow ContentFlow::AutoVertical =
+		ContentFlow
+		(
+			ContentOrientation::Vertical,
+			ContentLinearDirection::Auto,
+			ContentLinearDirection::Auto
+		);
+
+	inline constexpr const ContentFlow ContentFlow::Auto =
+		ContentFlow
+		(
+			ContentOrientation::Auto,
+			ContentLinearDirection::Auto,
+			ContentLinearDirection::Auto
 		);
 }
 }

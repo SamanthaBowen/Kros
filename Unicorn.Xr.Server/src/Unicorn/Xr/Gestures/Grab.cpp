@@ -113,6 +113,8 @@ void AbsoluteGrab::SetSphere(const Sphere &sphere)
 
 	mUpdated();
 	mPoseChanged(Pose(oldSphere.Center, mOrientation), GetPose());
+	mRadiusChanged(oldSphere.Radius, mSphere.Radius);
+	mSphereChanged(oldSphere, mSphere);
 }
 
 void AbsoluteGrab::SetOrientation(const quat<double> &orientation)
@@ -130,6 +132,7 @@ void AbsoluteGrab::SetPose(const Pose &pose)
 
 	mUpdated();
 	mPoseChanged(Pose(oldSphereCenter, oldOrientation), GetPose());
+	mSphereChanged(Sphere(oldSphereCenter, mSphere.Radius), mSphere);
 }
 
 void AbsoluteGrab::SetRadius(double radius)
@@ -137,5 +140,6 @@ void AbsoluteGrab::SetRadius(double radius)
 	const auto &oldSphereRadius = exchange(mSphere.Radius, radius);
 
 	mUpdated();
-	// TODO: Radius event?
+	mRadiusChanged(oldSphereRadius, mSphere.Radius);
+	mSphereChanged(Sphere(mSphere.Center, oldSphereRadius), mSphere);
 }

@@ -1,9 +1,9 @@
 #ifndef Unicorn_Xr_Widgets_Features_detail_SliderTrackSegment_hpp
 #define Unicorn_Xr_Widgets_Features_detail_SliderTrackSegment_hpp
 
-#include "Unicorn/Xr/Entity.hpp"
 #include "Unicorn/Xr/Flow/ContentOrientation.hpp"
 #include "Unicorn/Xr/Parts/Plane.hpp"
+#include "Unicorn/Xr/Widgets/Widget.hpp"
 
 namespace Unicorn
 {
@@ -13,29 +13,38 @@ namespace Widgets
 {
 namespace Features
 {
-namespace detail
-{
-	class SliderTrackSegment :
-		public Entity
+	class SliderBar;
+
+	namespace detail
 	{
-		public:
-			SliderTrackSegment(Flow::ContentOrientation orientation);
+		class SliderTrackSegment :
+			public Widget
+		{
+			friend class Features::SliderBar;
 
-			Flow::ContentOrientation GetOrientation() const;
-			void SetFlowOrientation(Flow::ContentOrientation orientation);
+			public:
+				SliderTrackSegment(Flow::ContentOrientation orientation);
 
-			double GetLength() const;
-			void SetLength(double length);
-		private:
-			Flow::ContentOrientation mOrientation;
-			double mLength;
-			std::shared_ptr<Parts::Plane> mBack;
-			std::shared_ptr<Parts::Plane> mEdge0;
-			std::shared_ptr<Parts::Plane> mEdge1;
+				virtual bool GetGrabTargetable() const override;
 
-			void UpdateParts();
-	};
-}
+				Flow::ContentOrientation GetFlowOrientation() const;
+				void SetFlowOrientation(Flow::ContentOrientation orientation);
+
+				double GetLength() const;
+				void SetLength(double length);
+			private:
+				boost::signals2::signal<void (const std::shared_ptr<Gestures::Grab> &grab)> mGrabStarted;
+
+				Flow::ContentOrientation mOrientation;
+				double mLength;
+				std::shared_ptr<Parts::Plane> mBack;
+				std::shared_ptr<Parts::Plane> mEdge0;
+				std::shared_ptr<Parts::Plane> mEdge1;
+
+				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
+				void UpdateParts();
+		};
+	}
 }
 }
 }

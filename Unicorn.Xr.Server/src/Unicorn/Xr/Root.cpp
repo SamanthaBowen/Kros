@@ -13,6 +13,15 @@ Root::Root(XrSession *session, Ogre::SceneNode *sceneNode) :
 	mTheme(sceneNode->getCreator())
 {
 	mSceneNode = sceneNode;
+
+	AddParentChangedHandler
+	(
+		[this](auto &&o, auto &&n)
+		{
+			if (n)
+				throw logic_error("Root can not have a parent.");
+		}
+	);
 }
 
 XrSession *Root::GetSession() const
@@ -23,9 +32,4 @@ XrSession *Root::GetSession() const
 const detail::Theme &Root::GetTheme() const
 {
 	return mTheme;
-}
-
-void Root::HandleSceneChanged()
-{
-	// TODO: Assert fail.
 }

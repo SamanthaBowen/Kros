@@ -1,9 +1,9 @@
 #ifndef Unicorn_Xr_Widgets_Features_detail_SliderTrackTick_hpp
 #define Unicorn_Xr_Widgets_Features_detail_SliderTrackTick_hpp
 
-#include "Unicorn/Xr/Entity.hpp"
 #include "Unicorn/Xr/Flow/ContentOrientation.hpp"
 #include "Unicorn/Xr/Parts/Plane.hpp"
+#include "Unicorn/Xr/Widgets/Widget.hpp"
 
 namespace Unicorn
 {
@@ -13,36 +13,43 @@ namespace Widgets
 {
 namespace Features
 {
-namespace detail
-{
-	class SliderTrackTick :
-		public Entity
+	class SliderBar;
+
+	namespace detail
 	{
-		public:
-			SliderTrackTick();
-			explicit SliderTrackTick(Flow::ContentOrientation orientation);
+		class SliderTrackTick :
+			public Widget
+		{
+			friend Features::SliderBar;
 
-			boost::qvm::vec<double, 3> GetSize();
+			public:
+				SliderTrackTick();
+				explicit SliderTrackTick(Flow::ContentOrientation orientation);
 
-			Flow::ContentOrientation GetOrientation() const;
-			void SetFlowOrientation(Flow::ContentOrientation orientation);
+				virtual bool GetGrabTargetable() const override;
 
-			double GetWidth() const;
-			void SetWidth(double width);
-		private:
-			Flow::ContentOrientation mOrientation;
-			double mWidth;
-			std::shared_ptr<Parts::Plane> mTop;
-			std::shared_ptr<Parts::Plane> mTopLeft;
-			std::shared_ptr<Parts::Plane> mTopRight;
-			std::shared_ptr<Parts::Plane> mBack;
-			std::shared_ptr<Parts::Plane> mBottomLeft;
-			std::shared_ptr<Parts::Plane> mBottomRight;
-			std::shared_ptr<Parts::Plane> mBottom;
+				Flow::ContentOrientation GetFlowOrientation() const;
+				void SetFlowOrientation(Flow::ContentOrientation orientation);
 
-			void UpdateParts();
-	};
-}
+				double GetWidth() const;
+				void SetWidth(double width);
+			private:
+				boost::signals2::signal<void (const std::shared_ptr<Gestures::Grab> &grab)> mGrabStarted;
+
+				Flow::ContentOrientation mOrientation;
+				double mWidth;
+				std::shared_ptr<Parts::Plane> mTop;
+				std::shared_ptr<Parts::Plane> mTopLeft;
+				std::shared_ptr<Parts::Plane> mTopRight;
+				std::shared_ptr<Parts::Plane> mBack;
+				std::shared_ptr<Parts::Plane> mBottomLeft;
+				std::shared_ptr<Parts::Plane> mBottomRight;
+				std::shared_ptr<Parts::Plane> mBottom;
+
+				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
+				void UpdateParts();
+		};
+	}
 }
 }
 }

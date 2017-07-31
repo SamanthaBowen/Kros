@@ -212,7 +212,7 @@ static inline double cwise_product_sum(const vec<double, 3> &a, const vec<double
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::HandleCompartmentReleased(const shared_ptr<Widget> &widget)
 {
-	auto dir = GetDirection().GetPhysicalDirection(BaseContainer::GetFlow());
+	auto dir = GetDirection().GetPhysicalVector(BaseContainer::GetFlow());
 	multimap<double, shared_ptr<Widget>> widgetsByL;
 
 	for (auto &&widget : mWidgetsIndexed)
@@ -241,7 +241,7 @@ void LinearContainer<BaseContainer>::UpdateLayout()
 {
 	auto expandingWidgetCount = mWidgetsIndexed.size();
 	auto freeSize = BaseContainer::GetSize();
-	auto dir = GetDirection().GetPhysicalDirection(BaseContainer::GetFlow());
+	auto dir = GetDirection().GetPhysicalVector(BaseContainer::GetFlow());
 
 	for (auto &&widgetInfoPair : mInfosByWidget)
 	{
@@ -292,7 +292,7 @@ static inline double OneWayClamp(double val, double clamp, double dir)
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::UpdatePlacement()
 {
-	const auto dir = GetDirection().GetPhysicalDirection(BaseContainer::GetFlow());
+	const auto dir = GetDirection().GetPhysicalVector(BaseContainer::GetFlow());
 	multimap<double, shared_ptr<Widget>> widgetsByL;
 	bool isAnyWidgetGrabbed = false;
 

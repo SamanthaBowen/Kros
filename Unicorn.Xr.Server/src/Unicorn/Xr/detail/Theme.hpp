@@ -39,6 +39,7 @@ namespace detail
 			double GetSliderTrackThickness() const;
 			double GetSliderTrackTickThickness() const;
 			double GetSliderTrackTickHeight() const;
+			double GetSliderTrackFillingThickness() const;
 
 			const Ogre::MaterialPtr &GetRegularMaterial() const;
 			const Ogre::MaterialPtr &GetHighlightedMaterial() const;

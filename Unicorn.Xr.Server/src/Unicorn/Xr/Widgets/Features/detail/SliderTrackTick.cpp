@@ -6,6 +6,7 @@ using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets::Features::detail;
 
@@ -15,7 +16,7 @@ SliderTrackTick::SliderTrackTick() :
 }
 
 SliderTrackTick::SliderTrackTick(Flow::ContentOrientation orientation) :
-	Entity("Slider Track Tick"),
+	Widget("Slider Track Tick"),
 	mOrientation(orientation),
 	mWidth(0),
 	mTop(AddChild(yield_shared(new Plane(true)))),
@@ -28,22 +29,12 @@ SliderTrackTick::SliderTrackTick(Flow::ContentOrientation orientation) :
 {
 }
 
-vec<double, 3> SliderTrackTick::GetSize()
+bool SliderTrackTick::GetGrabTargetable() const
 {
-	double thickness = GetTheme()->GetSliderTrackThickness();
-	double height = GetTheme()->GetSliderTrackTickHeight();
-
-	switch (mOrientation)
-	{
-		case ContentOrientation::Horizontal:
-		default:
-			return {mWidth, height, thickness};
-		case ContentOrientation::Vertical:
-			return {height, mWidth, thickness};
-	}
+	return true;
 }
 
-ContentOrientation SliderTrackTick::GetOrientation() const
+ContentOrientation SliderTrackTick::GetFlowOrientation() const
 {
 	return mOrientation;
 }
@@ -63,6 +54,11 @@ void SliderTrackTick::SetWidth(double width)
 {
 	mWidth = width;
 	UpdateParts();
+}
+
+void SliderTrackTick::HandleGrabStarted(const shared_ptr<Grab> &grab)
+{
+	mGrabStarted(grab);
 }
 
 void SliderTrackTick::UpdateParts()
@@ -93,6 +89,8 @@ void SliderTrackTick::UpdateParts()
 
 			mBack->SetSize({mWidth, height, 0});
 			mBack->SetPose({0, 0, -thickness/2});
+
+			SetSize(mWidth, height, thickness);
 			break;
 		case ContentOrientation::Vertical:
 			mTop->SetSize({thickness, mWidth, 0});
@@ -111,6 +109,8 @@ void SliderTrackTick::UpdateParts()
 
 			mBack->SetSize({height, mWidth, 0});
 			mBack->SetPose({0, 0, -thickness/2});
+
+			SetSize(height, mWidth, thickness);
 			break;
 	}
 }

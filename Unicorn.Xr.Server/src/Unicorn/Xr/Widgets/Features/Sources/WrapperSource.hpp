@@ -27,8 +27,6 @@ namespace Sources
 			boost::signals2::signal<void (const std::shared_ptr<Source<T>> &oldSource, const std::shared_ptr<Source<T>> &newSource)> mInnerSourceChanged;
 			typename Source<T>::ValueChangedEvent mValueChanged;
 		public:
-			// TODO: Support null source.
-
 			WrapperSource() = delete;
 
 			template <typename S>
@@ -46,7 +44,10 @@ namespace Sources
 
 			virtual bool CanGetValue() const override
 			{
-				return mInnerSource->CanGetValue();
+				if (mInnerSource)
+					return mInnerSource->CanGetValue();
+				else
+					return false;
 			}
 
 			virtual const T GetValue() const override
@@ -56,12 +57,18 @@ namespace Sources
 
 			virtual const boost::optional<T> TryGetValue() const override
 			{
-				return mInnerSource->TryGetValue();
+				if (mInnerSource)
+					return mInnerSource->TryGetValue();
+				else
+					return boost::none;
 			}
 
 			virtual bool CanSetValue() const override
 			{
-				return mInnerSource->CanSetValue();
+				if (mInnerSource)
+					return mInnerSource->CanSetValue();
+				else
+					return false;
 			}
 
 			virtual void SetValue(const T &value) override
@@ -71,7 +78,10 @@ namespace Sources
 
 			virtual bool TrySetValue(const T &value) override
 			{
-				return mInnerSource->TrySetValue(value);
+				if (mInnerSource)
+					return mInnerSource->TrySetValue(value);
+				else
+					return false;
 			}
 
 			virtual boost::signals2::connection AddValueChangedHandler(const typename Source<T>::ValueChangedHandler &handler) override
@@ -88,19 +98,24 @@ namespace Sources
 			{
 				auto oldSource = std::exchange(mInnerSource, inner);
 
-				mInnerValueChangedConnection =
-					inner->AddValueChangedHandler
-					(
-						[this](boost::optional<const T &> oldValue, boost::optional<const T &> newValue)
-						{
-							mValueChanged(oldValue, newValue);
-						}
-					);
+				mInnerValueChangedConnection.disconnect();
+
+				if (mInnerSource)
+				{
+					mInnerValueChangedConnection =
+						mInnerSource->AddValueChangedHandler
+						(
+							[this](boost::optional<const T &> oldValue, boost::optional<const T &> newValue)
+							{
+								mValueChanged(oldValue, newValue);
+							}
+						);
+				}
 
 				mInnerSourceChanged(oldSource, inner);
 
 				boost::optional<const T> oldValueOpt = (oldSource && oldSource->CanGetValue()) ? boost::optional<const T>(oldSource->GetValue()) : boost::none;
-				boost::optional<const T> newValueOpt = inner->CanGetValue() ? boost::optional<const T>(inner->GetValue()) : boost::none;
+				boost::optional<const T> newValueOpt = (mInnerSource && mInnerSource->CanGetValue()) ? boost::optional<const T>(mInnerSource->GetValue()) : boost::none;
 
 				mValueChanged
 				(

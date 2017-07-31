@@ -6,21 +6,26 @@ using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets::Features::detail;
 
 SliderTrackSegment::SliderTrackSegment(Flow::ContentOrientation orientation) :
-	Entity("Slider Track Segment"),
+	Widget("Slider Track Segment"),
 	mOrientation(orientation),
 	mLength(0),
 	mBack(AddChild(yield_shared(new Plane(true)))),
 	mEdge0(AddChild(yield_shared(new Plane(true)))),
 	mEdge1(AddChild(yield_shared(new Plane(true))))
 {
-
 }
 
-ContentOrientation SliderTrackSegment::GetOrientation() const
+bool SliderTrackSegment::GetGrabTargetable() const
+{
+	return true;
+}
+
+ContentOrientation SliderTrackSegment::GetFlowOrientation() const
 {
 	return mOrientation;
 }
@@ -42,6 +47,11 @@ void SliderTrackSegment::SetLength(double length)
 	UpdateParts();
 }
 
+void SliderTrackSegment::HandleGrabStarted(const shared_ptr<Grab> &grab)
+{
+	mGrabStarted(grab);
+}
+
 void SliderTrackSegment::UpdateParts()
 {
 	const double tauDiv4 = acos(0.0);
@@ -57,6 +67,8 @@ void SliderTrackSegment::UpdateParts()
 			mEdge0->SetPose({0, thickness/2, 0}, rotx_quat(tauDiv4));
 			mEdge1->SetSize({mLength, thickness, 0});
 			mEdge1->SetPose({0, -thickness/2, 0}, rotx_quat(-tauDiv4));
+
+			SetSize(mLength, thickness, thickness);
 			break;
 		case ContentOrientation::Vertical:
 			mBack->SetSize({thickness, mLength, 0});
@@ -65,6 +77,8 @@ void SliderTrackSegment::UpdateParts()
 			mEdge0->SetPose({-thickness/2, 0, 0}, roty_quat(tauDiv4));
 			mEdge1->SetSize({thickness, mLength, 0});
 			mEdge1->SetPose({thickness/2, 0, 0}, roty_quat(-tauDiv4));
+
+			SetSize(thickness, mLength, thickness);
 			break;
 	}
 }

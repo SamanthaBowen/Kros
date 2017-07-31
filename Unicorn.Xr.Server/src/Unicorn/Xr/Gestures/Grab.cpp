@@ -125,8 +125,8 @@ void AbsoluteGrab::SetOrientation(const quat<double> &orientation)
 
 void AbsoluteGrab::SetPose(const Pose &pose)
 {
-	const auto &oldSphereCenter = exchange(mSphere.Center, pose.Position);
-	const auto &oldOrientation = exchange(mOrientation, pose.Orientation);
+	const auto oldSphereCenter = exchange(mSphere.Center, pose.Position);
+	const auto oldOrientation = exchange(mOrientation, pose.Orientation);
 
 	mUpdated();
 	mPoseChanged(Pose(oldSphereCenter, oldOrientation), GetPose());

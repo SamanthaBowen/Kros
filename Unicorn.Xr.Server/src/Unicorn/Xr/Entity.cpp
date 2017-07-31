@@ -165,11 +165,6 @@ void Entity::SetName(const utf8 &name)
 	}
 }
 
-Pose Entity::GetPose() const
-{
-	return mPose;
-}
-
 void Entity::SetPose(const Pose &pose)
 {
 	// TODO: Consider only triggering event if newPose != oldPose.

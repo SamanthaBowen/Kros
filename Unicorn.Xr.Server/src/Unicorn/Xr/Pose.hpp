@@ -83,6 +83,20 @@ namespace Xr
 			}
 	};
 
+	inline bool operator==(const Pose &left, const Pose &right)
+	{
+		return
+			(left.Position == right.Position) &&
+			(left.Orientation == right.Orientation);
+	}
+
+	inline bool operator!=(const Pose &left, const Pose &right)
+	{
+		return
+			(left.Position != right.Position) ||
+			(left.Orientation != right.Orientation);
+	}
+
 	inline Pose operator*(const Pose &left, const Pose &right)
 	{
 		return

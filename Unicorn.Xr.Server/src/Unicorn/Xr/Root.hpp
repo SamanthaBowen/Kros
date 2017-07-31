@@ -19,8 +19,6 @@ namespace Xr
 	class Root :
 		public Entity
 	{
-		// TODO: Throw exception on SetParent.
-
 		public:
 			/*!
 				\brief Construct
@@ -44,11 +42,11 @@ namespace Xr
 			virtual XrSession *GetSession() const override;
 
 			const detail::Theme &GetTheme() const;
-		protected:
-			virtual void HandleSceneChanged() override;
 		private:
 			XrSession *mSession;
 			detail::Theme mTheme;
+
+			using Entity::SetParent;
 	};
 }
 }

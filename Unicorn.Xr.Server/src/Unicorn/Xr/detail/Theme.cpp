@@ -797,6 +797,11 @@ double Theme::GetSliderTrackTickHeight() const
 	return cm;
 }
 
+double Theme::GetSliderTrackFillingThickness() const
+{
+	return 0.25*cm;
+}
+
 const MaterialPtr &Theme::GetRegularMaterial() const
 {
 	return mMaterialRegular;

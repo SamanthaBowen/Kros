@@ -108,7 +108,7 @@ namespace Xr
 			template <typename Func>
 			void RemoveNameChangedHandler(Func &&func) { mNameChanged.disconnect(func); }
 
-			Pose GetPose() const;
+			const Pose &GetPose() const;
 			void SetPose(const Pose &pose);
 			void SetPose(const boost::qvm::vec<double, 3> position);
 			void SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation);
@@ -119,7 +119,7 @@ namespace Xr
 			template <typename Func>
 			void RemovePoseChangedHandler(Func &&func) { mPoseChanged.disconnect(func); }
 
-			boost::qvm::vec<double, 3> GetPosition() const;
+			const boost::qvm::vec<double, 3> &GetPosition() const;
 			void SetPosition(const boost::qvm::vec<double, 3> &position);
 			void SetPosition(double x, double y, double z);
 
@@ -240,6 +240,11 @@ namespace Xr
 			void InvalidateSceneNodes();
 	};
 
+	inline const Pose &Entity::GetPose() const
+	{
+		return mPose;
+	}
+
 	inline void Entity::SetPose(const boost::qvm::vec<double, 3> position)
 	{
 		SetPose(Pose(position));
@@ -255,7 +260,7 @@ namespace Xr
 		SetPose({{x, y, z}});
 	}
 
-	inline boost::qvm::vec<double, 3> Entity::GetPosition() const
+	inline const boost::qvm::vec<double, 3> &Entity::GetPosition() const
 	{
 		return GetPose().Position;
 	}

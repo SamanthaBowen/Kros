@@ -1,7 +1,7 @@
 #ifndef Unicorn_Core_Symbolic_Blobs_ArrayBlob_hpp
 #define Unicorn_Core_Symbolic_Blobs_ArrayBlob_hpp
 
-#include "Unicorn/Symbolic/Expressions/Expression.hpp"
+#include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
 
 namespace Unicorn
 {
@@ -37,7 +37,7 @@ namespace Blobs
 			template <typename U>
 			U Read(char *&data)
 			{
-				return Expression::deserialize(detail::ReadStream(data));
+				return Expressions::Expression::deserialize(detail::ReadStream(data));
 			}
 
 			template <typename Object>

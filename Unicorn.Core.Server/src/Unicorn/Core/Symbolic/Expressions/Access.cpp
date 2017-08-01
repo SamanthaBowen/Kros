@@ -1,8 +1,7 @@
 #include "Access.hpp"
 
 #include <string>
-#include "Utils/combined_hash.hpp"
-
+#include <Unicorn/Utils/combined_hash.hpp>
 
 using namespace std;
 using namespace Unicorn::Utils;
@@ -16,7 +15,7 @@ Access::Access(const Expression &container, shared_ptr<Symbol> member) :
 }
 
 Access::Access(Expression &&container, shared_ptr<Symbol> member) :
-	mContainer(container.move_clone_shared()),
+	mContainer(move(container).clone_shared()),
 	mMember(member)
 {
 }

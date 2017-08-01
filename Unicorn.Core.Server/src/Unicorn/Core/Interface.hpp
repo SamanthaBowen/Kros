@@ -2,7 +2,7 @@
 #define Unicorn_Core_Interface_hpp
 
 #include <boost/uuid/uuid.hpp>
-#include "Utils/Id.hpp"
+#include <Unicorn/Utils/Id.hpp>
 
 #include "Symbolic/Symbol.hpp"
 

@@ -2,10 +2,10 @@
 #define Unicorn_Core_Symbolic_Expressions_Access_hpp
 
 #include <memory>
-#include "Utils/Macros/CloneableMacros.hpp"
+#include <Unicorn/Utils/Macros/CloneableMacros.hpp>
 
 #include "Expression.hpp"
-#include "../Symbol.hpp"
+#include "Unicorn/Core/Symbolic/Symbol.hpp"
 
 namespace Unicorn
 {

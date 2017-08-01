@@ -2,10 +2,10 @@
 #define Unicorn_Utils_CloneableMacros_hpp
 
 #define DECLARE_CLONE_OVERRIDES(base, x) \
-	virtual x *clone() const override; \
-	virtual x *move_clone() override; \
-	virtual std::shared_ptr< base > clone_shared() const override; \
-	virtual std::shared_ptr< base > move_clone_shared() override
+	virtual x *clone() const& override; \
+	virtual x *clone() && override; \
+	virtual std::shared_ptr< base > clone_shared() const& override; \
+	virtual std::shared_ptr< base > clone_shared() && override
 
 #define DEFINE_CLONE_OVERRIDES(base, x) \
 	x * x :: clone() const& \

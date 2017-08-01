@@ -1,8 +1,7 @@
 #include "SymbolOf.hpp"
 
 #include <string>
-#include "Utils/combined_hash.hpp"
-
+#include <Unicorn/Utils/combined_hash.hpp>
 
 using namespace std;
 using namespace Unicorn::Utils;

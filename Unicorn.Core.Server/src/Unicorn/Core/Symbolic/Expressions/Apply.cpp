@@ -1,8 +1,7 @@
 #include "Apply.hpp"
 
 #include <memory>
-#include "Utils/combined_hash.hpp"
-
+#include <Unicorn/Utils/combined_hash.hpp>
 
 using namespace std;
 using namespace Unicorn::Utils;
@@ -15,7 +14,7 @@ Apply::Apply(const Expression &function, const Expression &argument) :
 }
 
 Apply::Apply(Expression &&function, Expression &&argument) :
-	mFunction(function.move_clone_shared()), mArgument(argument.move_clone_shared())
+	mFunction(move(function).clone_shared()), mArgument(move(argument).clone_shared())
 {
 }
 

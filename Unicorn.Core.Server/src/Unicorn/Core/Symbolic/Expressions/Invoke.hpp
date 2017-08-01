@@ -1,10 +1,9 @@
-#ifndef Unicorn_Core_Symbolic_Expressions_SymbolOf_hpp
-#define Unicorn_Core_Symbolic_Expressions_SymbolOf_hpp
+#ifndef Unicorn_Core_Symbolic_Expressions_Invoke_hpp
+#define Unicorn_Core_Symbolic_Expressions_Invoke_hpp
 
 #include <memory>
-#include "Utils/Macros/CloneableMacros.hpp"
+#include <Unicorn/Utils/Macros/CloneableMacros.hpp>
 
-#include "../Symbol.hpp"
 #include "Expression.hpp"
 
 namespace Unicorn
@@ -15,32 +14,30 @@ namespace Symbolic
 {
 namespace Expressions
 {
-	class SymbolOf final :
+	class Invoke final :
 		public Expression
 	{
 		public:
 			template <typename Stream>
-			friend Stream &operator <<(Stream &stream, const SymbolOf &expression)
+			friend Stream &operator <<(Stream &stream, const Invoke &expression)
 			{
-				return stream << ExpressionType::SymbolOf << expression.mSymbol;
+				return stream << ExpressionType::Invoke << *expression.mProcedure;
 			}
 
 			template <typename Stream>
-			static std::shared_ptr<SymbolOf> deserialize(Stream &stream)
+			static std::shared_ptr<Invoke> deserialize(Stream &stream)
 			{
-				std::shared_ptr<Symbol> symbol;
-				stream >> symbol;
-
-				return std::make_shared<SymbolOf>(symbol);
+				return std::make_shared<Invoke>(*Expression::deserialize(stream));
 			}
 
-			SymbolOf() = delete;
-			SymbolOf(std::shared_ptr<Symbol> symbol);
+			Invoke() = delete;
+			Invoke(const Expression &procedure);
+			Invoke(Expression &&procedure);
 
 			virtual bool equals(const Expression &other) const override;
 			virtual std::size_t hash_code() const override;
 
-			DECLARE_CLONE_OVERRIDES(Expression, SymbolOf);
+			DECLARE_CLONE_OVERRIDES(Expression, Invoke);
 
 			virtual std::string ToString() const override;
 			virtual ExpressionType GetType() const override;
@@ -51,14 +48,14 @@ namespace Expressions
 				std::unordered_map<std::shared_ptr<Symbol>, std::shared_ptr<const Expression>> &placeholderValues
 			) const override;
 		private:
-			std::shared_ptr<Symbol> mSymbol;
+			std::shared_ptr<const Expression> mProcedure;
 	};
 }
 }
 }
 }
 
-#define Unicorn_Core_Symbolic_Expressions_SymbolOf_hpp_1
+#define Unicorn_Core_Symbolic_Expressions_Invoke_hpp_1
 #include "Expressions.hpp"
 
 #endif

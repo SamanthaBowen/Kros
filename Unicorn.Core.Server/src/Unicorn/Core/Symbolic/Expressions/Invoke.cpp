@@ -1,7 +1,7 @@
 #include "Invoke.hpp"
 
 #include <memory>
-#include "Utils/combined_hash.hpp"
+#include <Unicorn/Utils/combined_hash.hpp>
 
 
 using namespace std;
@@ -15,7 +15,7 @@ Invoke::Invoke(const Expression &procedure) :
 }
 
 Invoke::Invoke(Expression &&procedure) :
-	mProcedure(procedure.move_clone_shared())
+	mProcedure(move(procedure).clone_shared())
 {
 }
 

@@ -4,6 +4,8 @@
 #include <string>
 #include <boost/uuid/uuid.hpp>
 
+#include "Text/utf.hpp"
+
 namespace Unicorn
 {
 namespace Utils
@@ -15,14 +17,17 @@ namespace Utils
 	struct Id
 	{
 		public:
+			boost::uuids::uuid Uuid;		//!< The UUID embedded in this identifier.
+			Text::utf8 ReverseDomainName;	//!< The Reverse Domain Name embedded in this identifier.
+
 			/*!
 				\brief Construct
 
 				\param uuid UUID
 				\param reverseDomainName Reverse Domain Name (e.g. "com.example.MyLittleApp")
 			*/
-			constexpr Id(const boost::uuids::uuid &uuid, const std::string &reverseDomainName) :
-				mUuid(uuid), mReverseDomainName(reverseDomainName)
+			Id(const boost::uuids::uuid &uuid, const Text::utf8 &reverseDomainName) :
+				Uuid(uuid), ReverseDomainName(reverseDomainName)
 			{
 			}
 
@@ -32,23 +37,10 @@ namespace Utils
 				\param uuid UUID
 				\param reverseDomainName Reverse Domain Name (e.g. "com.example.MyLittleApp")
 			*/
-			constexpr Id(const boost::uuids::uuid &uuid, std::string &&reverseDomainName) :
-				mUuid(uuid), mReverseDomainName(std::move(reverseDomainName))
+			Id(const boost::uuids::uuid &uuid, Text::utf8 &&reverseDomainName) :
+				Uuid(uuid), ReverseDomainName(std::move(reverseDomainName))
 			{
 			}
-
-			/*!
-				\return The UUID embedded in this identifier.
-			*/
-			constexpr boost::uuids::uuid GetUuid() const { return mUuid; }
-
-			/*!
-				\return The Reverse Domain Name embedded in this identifier.
-			*/
-			constexpr std::string GetReverseDomainName() const { return mReverseDomainName; }
-		private:
-			boost::uuids::uuid mUuid;
-			std::string mReverseDomainName;
 	};
 }
 }

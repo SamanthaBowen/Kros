@@ -4,11 +4,11 @@
 #include <string>
 #include <unordered_map>
 
-#include "Utils/cloneable.hpp"
-#include "Utils/equatable.hpp"
-#include "Utils/Macros/EquatableMacros.hpp"
+#include <Unicorn/Utils/cloneable.hpp>
+#include <Unicorn/Utils/equatable.hpp>
+#include <Unicorn/Utils/Macros/EquatableMacros.hpp>
 
-#include "../Symbol.hpp"
+#include "Unicorn/Core/Symbolic/Symbol.hpp"
 
 namespace Unicorn
 {

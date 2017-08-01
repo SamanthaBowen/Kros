@@ -1,7 +1,7 @@
-#include <memory>
-#include "Utils/combined_hash.hpp"
-
 #include "ExpressionOf.hpp"
+
+#include <memory>
+#include <Unicorn/Utils/combined_hash.hpp>
 
 using namespace std;
 using namespace Unicorn::Utils;
@@ -14,7 +14,7 @@ ExpressionOf::ExpressionOf(const Expression &expression) :
 }
 
 ExpressionOf::ExpressionOf(Expression &&expression) :
-	mExpression(expression.move_clone_shared())
+	mExpression(move(expression).clone_shared())
 {
 }
 

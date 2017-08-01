@@ -9,14 +9,14 @@ using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
 
 Interface::Interface(const Id &id) :
-	Symbol(nullptr, nullptr, id.GetReverseDomainName()),
-	mUuid(id.GetUuid())
+	Symbol(nullptr, nullptr, id.ReverseDomainName),
+	mUuid(id.Uuid)
 {
 }
 
 Interface::Interface(Id &&id) :
-	Symbol(nullptr, nullptr, std::move(id.GetReverseDomainName())),
-	mUuid(std::move(id.GetUuid()))
+	Symbol(nullptr, nullptr, std::move(id.ReverseDomainName)),
+	mUuid(std::move(id.Uuid))
 {
 }
 

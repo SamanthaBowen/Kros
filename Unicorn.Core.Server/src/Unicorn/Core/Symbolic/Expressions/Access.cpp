@@ -74,3 +74,8 @@ bool Access::PatternMatches
 	else
 		return false;
 }
+
+size_t Access::GetWriteSize() const
+{
+	return 1 + mContainer->GetWriteSize() + /* TODO: Get Write Size of Symbol */
+}

@@ -51,6 +51,8 @@ namespace Blobs
 	class PrimitiveBlob<T, boost::endian::order::native, Enabled>
 	{
 		public:
+			constexpr PrimitiveBlob() = default;
+
 			template <typename U>
 			U Read(char *&data)
 			{
@@ -109,6 +111,8 @@ namespace Blobs
 	class PrimitiveBlob<bool, EncodedOrder>
 	{
 		public:
+			constexpr PrimitiveBlob() = default;
+
 			template <typename U>
 			U Read(char *&data)
 			{

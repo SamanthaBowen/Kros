@@ -64,3 +64,8 @@ bool Apply::PatternMatches
 	else
 		return false;
 }
+
+size_t Apply::GetWriteSize() const
+{
+	return 1 + mFunction->GetWriteSize() + mArgument->GetWriteSize();
+}

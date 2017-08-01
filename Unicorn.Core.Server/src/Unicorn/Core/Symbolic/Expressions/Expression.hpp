@@ -55,6 +55,8 @@ namespace Expressions
 				const std::shared_ptr<const Expression> &expression,
 				std::unordered_map<std::shared_ptr<Symbol>, std::shared_ptr<const Expression>> &placeholderValues
 			) const { return false; }
+
+			virtual size_t GetWriteSize() const = 0;
 	};
 
 	template <typename Stream>

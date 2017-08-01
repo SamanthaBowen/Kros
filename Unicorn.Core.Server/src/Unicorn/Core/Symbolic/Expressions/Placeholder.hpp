@@ -50,6 +50,8 @@ namespace Expressions
 				const std::shared_ptr<const Expression> &expression,
 				std::unordered_map<std::shared_ptr<Symbol>, std::shared_ptr<const Expression>> &placeholderValues
 			) const override;
+
+			virtual size_t GetWriteSize() const override;
 		private:
 			std::shared_ptr<Symbol> mSymbol;
 	};

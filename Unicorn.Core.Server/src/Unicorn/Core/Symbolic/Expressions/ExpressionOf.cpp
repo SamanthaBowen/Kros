@@ -55,3 +55,8 @@ bool ExpressionOf::PatternMatches
 {
 	return equals(*expression);
 }
+
+size_t ExpressionOf::GetWriteSize() const
+{
+	return 1 + mExpression->GetWriteSize();
+}

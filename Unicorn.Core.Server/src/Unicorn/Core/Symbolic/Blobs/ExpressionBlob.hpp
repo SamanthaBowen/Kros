@@ -1,6 +1,7 @@
-#ifndef Unicorn_Core_Symbolic_Blobs_ArrayBlob_hpp
-#define Unicorn_Core_Symbolic_Blobs_ArrayBlob_hpp
+#ifndef Unicorn_Core_Symbolic_Blobs_ExpressionBlob_hpp
+#define Unicorn_Core_Symbolic_Blobs_ExpressionBlob_hpp
 
+#include <vector>
 #include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
 
 namespace Unicorn
@@ -13,20 +14,47 @@ namespace Blobs
 {
 	namespace detail
 	{
-		class ReadStream
+		class ExpressionReadStream
 		{
 			private:
 				char *&mData;
 			public:
-				ReadStream(char *&data) :
+				ExpressionReadStream(char *&data) :
 					mData(data)
 				{
 				}
 
-				inline ReadStream &operator>>(char &out)
+				inline ExpressionReadStream &operator>>(char &out)
 				{
 					out = *(mData++);
 					return *this;
+				}
+
+				inline ExpressionReadStream &operator>>(std::shared_ptr<Symbol> &out)
+				{
+					// TODO: Implement.
+				}
+		};
+
+		class ExpressionWriteStream
+		{
+			private:
+				std::vector<char> &mOut;
+			public:
+				ExpressionWriteStream(std::vector<char> &out) :
+					mOut(out)
+				{
+				}
+
+				inline WriteStream &operator<<(char in)
+				{
+					mOut.push_back(in);
+					return *this;
+				}
+
+				inline ExpressionWriteStream &operator<<(const std::shared_ptr<Symbol> &in)
+				{
+					// TODO: Implement.
 				}
 		};
 	}
@@ -37,19 +65,18 @@ namespace Blobs
 			template <typename U>
 			U Read(char *&data)
 			{
-				return Expressions::Expression::deserialize(detail::ReadStream(data));
+				return Expressions::Expression::deserialize(detail::ExpressionReadStream(data));
+			}
+
+			size_t GetWriteSize(const Expressions::Expression &obj)
+			{
+				return obj.GetWriteSize();
 			}
 
 			template <typename Object>
-			constexpr size_t GetWriteSize(const Object &obj)
+			void Write(const Object &obj, std::vector<char> &out)
 			{
-
-			}
-
-			template <typename Object, typename Out>
-			void Write(const Object &obj, Out &out)
-			{
-
+				detail::ExpressionWriteStream(out) << obj;
 			}
 	};
 }

@@ -33,6 +33,7 @@ namespace Widgets
 				std::shared_ptr<Compartment> GetCompartment(const std::shared_ptr<Widget> &widget);
 				Geometry::Box GetArrangementBox(const std::shared_ptr<Widget> &widget) const;
 				boost::qvm::vec<double, 3> GetArrangementSize(const std::shared_ptr<Widget> &widget) const;
+				boost::qvm::vec<double, 3> GetPreferredArrangementSize(const std::shared_ptr<Widget> &widget) const;
 				void SetArrangementBox(const std::shared_ptr<Widget> &widget, const Geometry::Box &box);
 				void SetArrangementSize(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &size);
 

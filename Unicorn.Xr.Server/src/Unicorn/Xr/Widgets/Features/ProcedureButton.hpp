@@ -3,9 +3,9 @@
 
 #include <functional>
 
-#include "Sources/StorageSource.hpp"
-#include "../ButtonBase.hpp"
 #include "Feature.hpp"
+#include "Sources/StorageSource.hpp"
+#include "Unicorn/Xr/Widgets/ButtonBase.hpp"
 
 namespace Unicorn
 {
@@ -43,11 +43,13 @@ namespace Xr
 					const std::shared_ptr<Widget> &GetFaceWidget() const;
 					void SetFaceWidget(const std::shared_ptr<Widget> &faceWidget);
 				private:
+					std::shared_ptr<ButtonBase> mButtonBase;
 					boost::signals2::scoped_connection mSizePreferredChangedConnection;
 					boost::signals2::scoped_connection mPressedConnection;
-					std::shared_ptr<ButtonBase> mButtonBase;
+					boost::signals2::scoped_connection mReleasedConnection;
 
 					virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+					virtual void HandleThemeChanged() override;
 			};
 		}
 	}

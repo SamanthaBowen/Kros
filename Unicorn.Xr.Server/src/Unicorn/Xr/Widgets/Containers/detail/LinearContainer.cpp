@@ -40,6 +40,19 @@ LinearContainer<BaseContainer>::~LinearContainer()
 }
 
 template <typename BaseContainer>
+bool LinearContainer<BaseContainer>::GetIsAutoSizedArea() const
+{
+	return mIsAutoSizedArea;
+}
+
+template <typename BaseContainer>
+void LinearContainer<BaseContainer>::SetIsAutoSizedArea(bool isAutoSizedArea)
+{
+	mIsAutoSizedArea = isAutoSizedArea;
+	UpdateAutoSizing();
+}
+
+template <typename BaseContainer>
 void LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<Widget> &widget, bool expand)
 {
 	AddWidget(widget, mWidgetsIndexed.size(), ContentAlignment::Center, expand);
@@ -146,6 +159,7 @@ template <typename BaseContainer>
 void LinearContainer<BaseContainer>::SetDirection(ContentDirection direction)
 {
 	mDirection = direction;
+	UpdateAutoSizing();
 	UpdateLayout();
 }
 
@@ -165,6 +179,14 @@ void LinearContainer<BaseContainer>::SetGravity(Flow::ContentLinearPosition grav
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
+	if (oldSize != newSize)
+		UpdateLayout();
+}
+
+template <typename BaseContainer>
+void LinearContainer<BaseContainer>::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
+{
+	UpdateAutoSizing();
 	UpdateLayout();
 }
 
@@ -241,41 +263,73 @@ void LinearContainer<BaseContainer>::UpdateLayout()
 {
 	auto expandingWidgetCount = mWidgetsIndexed.size();
 	auto freeSize = BaseContainer::GetSize();
-	auto dir = GetDirection().GetPhysicalVector(BaseContainer::GetFlow());
+	auto dirD = GetDirection().GetPhysicalDirection(BaseContainer::GetFlow());
+
+	// TODO: Quit using X(dirV) == 0.
+	auto dirV = GetDirection().GetPhysicalVector(BaseContainer::GetFlow());
 
 	for (auto &&widgetInfoPair : mInfosByWidget)
 	{
 		bool expand = widgetInfoPair.second.Expand;
 
-		expand = expand && ((X(dir) == 0) || !X(widgetInfoPair.first->GetAutoSizing()));
-		expand = expand && ((Y(dir) == 0) || !Y(widgetInfoPair.first->GetAutoSizing()));
-		expand = expand && ((Z(dir) == 0) || !Z(widgetInfoPair.first->GetAutoSizing()));
+		expand = expand && ((X(dirV) == 0) || !X(widgetInfoPair.first->GetAutoSizing()));
+		expand = expand && ((Y(dirV) == 0) || !Y(widgetInfoPair.first->GetAutoSizing()));
+		expand = expand && ((Z(dirV) == 0) || !Z(widgetInfoPair.first->GetAutoSizing()));
 
 		if (!expand)
 		{
 			--expandingWidgetCount;
 
-			if (X(dir) != 0)
-				X(freeSize) -= X(BaseContainer::GetArrangementSize(widgetInfoPair.first));
-
-			if (Y(dir) != 0)
-				Y(freeSize) -= Y(BaseContainer::GetArrangementSize(widgetInfoPair.first));
-
-			if (Z(dir) != 0)
-				Z(freeSize) -= Z(BaseContainer::GetArrangementSize(widgetInfoPair.first));
+			switch (dirD.Axis)
+			{
+				case ContentAxis::X:
+					X(freeSize) -= X(BaseContainer::GetArrangementSize(widgetInfoPair.first));
+					break;
+				case ContentAxis::Y:
+					Y(freeSize) -= Y(BaseContainer::GetArrangementSize(widgetInfoPair.first));
+					break;
+				case ContentAxis::Z:
+					Z(freeSize) -= Z(BaseContainer::GetArrangementSize(widgetInfoPair.first));
+					break;
+				case ContentAxis::LogicalPrimary:
+				case ContentAxis::LogicalSecondary:
+				case ContentAxis::LogicalTertiary:
+					// TODO: Assert Fail
+					break;
+			}
 		}
 	}
 
-	double widgetWidth = X(dir) == 0 ? X(freeSize) : X(freeSize)/expandingWidgetCount;
-	double widgetHeight = Y(dir) == 0 ? Y(freeSize) : Y(freeSize)/expandingWidgetCount;
-	double widgetDepth = Z(dir) == 0 ? Z(freeSize) : Z(freeSize)/expandingWidgetCount;
+	double widgetWidth = X(dirV) == 0 ? X(freeSize) : X(freeSize)/expandingWidgetCount;
+	double widgetHeight = Y(dirV) == 0 ? Y(freeSize) : Y(freeSize)/expandingWidgetCount;
+	double widgetDepth = Z(dirV) == 0 ? Z(freeSize) : Z(freeSize)/expandingWidgetCount;
+
+	vec<double, 3> preferredSize = {0.0, 0.0, 0.0};
 
 	for (auto &&widgetInfoPair : mInfosByWidget)
 	{
-		if (widgetInfoPair.second.Expand && !BaseContainer::GetCompartment(widgetInfoPair.first)->GetGrabbed())
-			BaseContainer::SetArrangementSize(widgetInfoPair.first, {widgetWidth, widgetHeight, widgetDepth});
+		const auto &widget = widgetInfoPair.first;
+
+		if (widgetInfoPair.second.Expand && !BaseContainer::GetCompartment(widget)->GetGrabbed())
+			BaseContainer::SetArrangementSize(widget, {widgetWidth, widgetHeight, widgetDepth});
+
+		auto widgetPreferredArrangementSize = BaseContainer::GetPreferredArrangementSize(widget);
+
+		X(preferredSize) =
+			(X(dirV) == 0) ?
+				max(X(preferredSize), X(widgetPreferredArrangementSize)) :
+				(X(preferredSize) + X(widgetPreferredArrangementSize));
+		Y(preferredSize) =
+			(Y(dirV) == 0) ?
+				max(Y(preferredSize), Y(widgetPreferredArrangementSize)) :
+				(Y(preferredSize) + Y(widgetPreferredArrangementSize));
+		Z(preferredSize) =
+			(Z(dirV) == 0) ?
+				max(Z(preferredSize), Z(widgetPreferredArrangementSize)) :
+				(Z(preferredSize) + Z(widgetPreferredArrangementSize));
 	}
 
+	BaseContainer::SetPreferredSize(preferredSize);
 	UpdatePlacement();
 }
 
@@ -383,6 +437,30 @@ void LinearContainer<BaseContainer>::UpdatePlacement()
 
 			xyz += cwise_product(dir, widgetArSizeHalf);
 		}
+	}
+}
+
+template <typename BaseContainer>
+void LinearContainer<BaseContainer>::UpdateAutoSizing()
+{
+	const auto axis = GetDirection().GetPhysicalDirection(BaseContainer::GetFlow()).Axis;
+
+	switch (axis)
+	{
+		case ContentAxis::X:
+			BaseContainer::SetAutoSizing(false, mIsAutoSizedArea, Z(BaseContainer::GetAutoSizing()));
+			break;
+		case ContentAxis::Y:
+			BaseContainer::SetAutoSizing(mIsAutoSizedArea, false, Z(BaseContainer::GetAutoSizing()));
+			break;
+		case ContentAxis::Z:
+			BaseContainer::SetAutoSizing(mIsAutoSizedArea, mIsAutoSizedArea, Z(BaseContainer::GetAutoSizing()));
+			break;
+		case ContentAxis::LogicalPrimary:
+		case ContentAxis::LogicalSecondary:
+		case ContentAxis::LogicalTertiary:
+			// TODO: Assert Fail
+			break;
 	}
 }
 

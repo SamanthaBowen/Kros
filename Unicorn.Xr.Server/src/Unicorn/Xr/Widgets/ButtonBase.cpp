@@ -60,7 +60,7 @@ ContentLinearPosition ButtonBase::GetZAlignment() const
 void ButtonBase::SetZAlignment(ContentLinearPosition zAlignment)
 {
 	mZAlignment = zAlignment;
-	UpdateParts();
+	UpdateParts(true);
 }
 
 bool ButtonBase::GetIsAutoSizedArea() const
@@ -105,6 +105,27 @@ void ButtonBase::SetFaceWidget(const shared_ptr<Widget> &faceWidget)
 	UpdateFaceWidget();
 }
 
+bool ButtonBase::GetIsHighlighted() const
+{
+	return mBlock->GetHighlighted();
+}
+
+void ButtonBase::SetIsHighlighted(bool isHighlighted)
+{
+	mBlock->SetHighlighted(isHighlighted);
+}
+
+double ButtonBase::GetMaxTravel() const
+{
+	return mMaxTravel;
+}
+
+void ButtonBase::SetMaxTravel(double maxTravel)
+{
+	mMaxTravel = maxTravel;
+	mBlock->SetMaxZ(mBlock->GetMinZ() + mMaxTravel);
+}
+
 void ButtonBase::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
 {
 	UpdatePreferredSize();
@@ -125,12 +146,12 @@ void ButtonBase::HandleReleased()
 
 void ButtonBase::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
-	UpdateParts();
+	UpdateParts(Z(oldSize) != Z(newSize));
 }
 
 void ButtonBase::HandleThemeChanged()
 {
-	UpdateParts();
+	UpdateParts(true);
 	UpdatePreferredSize();
 }
 
@@ -148,14 +169,12 @@ void ButtonBase::HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose
 	if (mIsPressed && newRatio <= 0)
 	{
 		mIsPressed = false;
-		mBlock->SetHighlighted(false);
 		HandleReleased();
 		mReleased();
 	}
 	else if (!mIsPressed && newRatio >= 1)
 	{
 		mIsPressed = true;
-		mBlock->SetHighlighted(true);
 		HandlePressed();
 		mPressed();
 	}
@@ -175,9 +194,10 @@ void ButtonBase::UpdateFaceWidgetPose()
 		mFaceWidget->SetPose(mBlock->GetPosition() + _00Z(mBlock->GetSize())/2 + _00Z(mFaceWidget->GetSize())/2);
 }
 
-void ButtonBase::UpdateParts()
+void ButtonBase::UpdateParts(bool cancelPush)
 {
-	mBlock->CancelAllGestures();
+	if (cancelPush)
+		mBlock->CancelAllGestures();
 
 	auto &&theme = *GetTheme();
 	double innerMargin2 = 2 * theme.GetButtonSlotInnerMargin();
@@ -187,7 +207,7 @@ void ButtonBase::UpdateParts()
 	vec<double, 3> blockSize = {{X(slotSize) - innerMargin2, Y(slotSize) - innerMargin2, theme.GetButtonBlockDepth()}};
 	const auto &slotSizeHalf = slotSize/2;
 
-	double maxTravel = theme.GetButtonMaxTravel();
+	double maxTravel = mMaxTravel;
 	double blockAndSlotDepth = Z(blockSize) + maxTravel;
 	double blockAndSlotZ = ContentAlignment::GetZ(mZAlignment) * (Z(size) - blockAndSlotDepth)/2;
 
@@ -211,15 +231,21 @@ void ButtonBase::UpdateParts()
 	double blockZ = blockAndSlotZ + blockAndSlotDepth/2 - Z(blockSize)/2;
 
 	// HACK: Temporarily make block unusable while we mutate it's position and size.
-	mBlock->SetMinZ(-numeric_limits<double>::infinity());
-	mBlock->SetMaxZ(numeric_limits<double>::infinity());
+	if (cancelPush)
+	{
+		mBlock->SetMinZ(-numeric_limits<double>::infinity());
+		mBlock->SetMaxZ(numeric_limits<double>::infinity());
+		mBlock->SetPosition(0, 0, blockZ);
+	}
 
-	mBlock->SetPosition(0, 0, blockZ);
 	mBlock->SetSize(blockSize);
 
-	// Reenable Block
-	mBlock->SetMinZ(blockZ - maxTravel);
-	mBlock->SetMaxZ(blockZ);
+	if (cancelPush)
+	{
+		// Reenable Block
+		mBlock->SetMinZ(blockZ - maxTravel);
+		mBlock->SetMaxZ(blockZ);
+	}
 }
 
 void ButtonBase::UpdatePreferredSize()

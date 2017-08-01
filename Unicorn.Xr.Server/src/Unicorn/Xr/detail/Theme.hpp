@@ -29,6 +29,7 @@ namespace detail
 			double GetButtonSlotDepth() const;
 			double GetButtonSlotInnerMargin() const;
 			double GetButtonMaxTravel() const;
+			double GetButtonToggledMaxTravel() const;
 
 			double GetCaretThickness() const;
 			double GetCaretDepth() const;

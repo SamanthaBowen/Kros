@@ -4,6 +4,8 @@
 #include <cmath>
 #include <string>
 
+#include "EmailPanel.hpp"
+#include "MusicPlayerPanel.hpp"
 #include "TestEntity.hpp"
 
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
@@ -27,6 +29,7 @@
 #include "Unicorn/Xr/Widgets/Features/SliderBar.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextField.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextLineField.hpp"
+#include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
 
 #include "Unicorn/Xr/Widgets/Features/Sources/PropertySource.hpp"
 #include "Unicorn/Xr/Widgets/Features/Sources/FramePolledPropertySource.hpp"
@@ -202,70 +205,13 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	fpsLabelSpace->AddWidget(testButton);
 	testButton->SetPose({{0.3, 0, 0}});
 
-	auto testSpace = yield_shared(new LinearPanel());
-	superspace->AddWidget(testSpace);
-	testSpace->SetPose({{1.2, 0, -0.9}}, roty_quat(-acos(0.0)/2));
-	testSpace->SetSize({{0.75, 0.75, 0.75}});
-	testSpace->SetAllowUserArrangement(false);
-	testSpace->SetGravity(ContentLinearPosition::Start);
+	auto emailPanel = yield_shared(new EmailPanel());
+	superspace->AddWidget(emailPanel);
+	emailPanel->SetPose({{1.2, 0, -0.9}}, roty_quat(-acos(0.0)/2));
+	emailPanel->SetSize({{0.75, 0.75, 0.1}});
 
-	auto toL = yield_shared(new Label("To Label", "To"));
-	toL->SetIsAutoSizedArea(true);
-	testSpace->AddWidget(toL, ContentAlignment::TextStart, false);
-	auto toF = yield_shared(new TextLineField("To Field", "dev@example.com"));
-	toF->SetAlignment(ContentAlignment::TextStart);
-	toF->SetIsAutoSizedArea(true);
-	testSpace->AddWidget(toF, true);
-
-	auto ccL = yield_shared(new Label("Cc Label", "Cc"));
-	ccL->SetIsAutoSizedArea(true);
-	testSpace->AddWidget(ccL, ContentAlignment::TextStart, false);
-	auto ccF = yield_shared(new TextLineField("Cc Field", ""));
-	ccF->SetAlignment(ContentAlignment::TextStart);
-	ccF->SetIsAutoSizedArea(true);
-	testSpace->AddWidget(ccF, true);
-
-	auto bccL = yield_shared(new Label("Bcc Label", "Bcc"));
-	bccL->SetIsAutoSizedArea(true);
-	testSpace->AddWidget(bccL, ContentAlignment::TextStart, false);
-	auto bccF = yield_shared(new TextLineField("Bcc Field", ""));
-	bccF->SetAlignment(ContentAlignment::TextStart);
-	bccF->SetIsAutoSizedArea(true);
-	testSpace->AddWidget(bccF, true);
-
-	auto fromL = yield_shared(new Label("From Label", "From"));
-	fromL->SetIsAutoSizedArea(true);
-	testSpace->AddWidget(fromL, ContentAlignment::TextStart, false);
-	auto fromF = yield_shared(new TextLineField("From Field", ""));
-	fromF->SetAlignment(ContentAlignment::TextStart);
-	fromF->SetIsAutoSizedArea(true);
-	testSpace->AddWidget(fromF, true);
-
-	auto subjectL = yield_shared(new Label("Subject Label", "Subject"));
-	subjectL->SetIsAutoSizedArea(true);
-	testSpace->AddWidget(subjectL, ContentAlignment::TextStart, false);
-	auto subjectF = yield_shared(new TextLineField("Subject Field", "Unicorn Media Published!"));
-	subjectF->SetAlignment(ContentAlignment::TextStart);
-	subjectF->SetIsAutoSizedArea(true);
-	testSpace->AddWidget(subjectF, true);
-
-	auto contentL = yield_shared(new Label("Content Label", "Content"));
-	contentL->SetIsAutoSizedArea(true);
-	testSpace->AddWidget(contentL, ContentAlignment::TextStart, false);
-	auto contentF = yield_shared(new TextField("Content Field", ""));
-	contentF->SetAlignment(ContentAlignment::TextStart);
-	contentF->SetIsAutoSizedArea(false);
-	testSpace->AddWidget(contentF, true);
-
-	auto sendL = yield_shared(new Label("Send Label", "Send"));
-	sendL->SetAlignment(ContentAlignment::CenterBack);
-	sendL->SetIsAutoSizedArea(true);
-	auto sendButton = yield_shared(new ProcedureButton("Send Button", [](){}));
-	sendButton->SetFaceWidget(sendL);
-	sendButton->SetIsAutoSizedArea(true);
-	testSpace->AddWidget(sendButton, true);
-
-	auto sliderBar = yield_shared(new SliderBar());
-	sliderBar->SetDirection(ContentDirection::PreviousLine);
-	superspace->AddWidget(sliderBar);
+	auto musicPlayerPanel = yield_shared(new MusicPlayerPanel());
+	superspace->AddWidget(musicPlayerPanel);
+	musicPlayerPanel->SetPose({{1.2, 0.65, -0.9}}, roty_quat(-acos(0.0)/2));
+	musicPlayerPanel->SetSize({{0.75, 0.25, 0.1}});
 }

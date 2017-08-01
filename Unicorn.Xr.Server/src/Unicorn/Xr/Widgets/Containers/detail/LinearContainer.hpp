@@ -33,6 +33,9 @@ namespace Widgets
 				LinearContainer(const Utils::Text::utf8 &name, Flow::ContentDirection direction = Flow::ContentDirection::NextLine);
 				virtual ~LinearContainer();
 
+				bool GetIsAutoSizedArea() const;
+				void SetIsAutoSizedArea(bool isAutoSizedArea);
+
 				void AddWidget(const std::shared_ptr<Widget> &widget, bool expand = false);
 				void AddWidget(const std::shared_ptr<Widget> &widget, const Flow::ContentAlignment &alignment, bool expand = false);
 				void AddWidget(const std::shared_ptr<Widget> &widget, size_t index, const Flow::ContentAlignment &alignment, bool expand = false);
@@ -51,6 +54,7 @@ namespace Widgets
 				void SetGravity(Flow::ContentLinearPosition gravity);
 			protected:
 				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+				virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 			private:
 				struct WidgetInfo
 				{
@@ -60,6 +64,8 @@ namespace Widgets
 
 					explicit WidgetInfo(size_t index, const Flow::ContentAlignment &alignment, bool expand);
 				};
+
+				bool mIsAutoSizedArea;
 
 				std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mInfosByWidget;
 
@@ -77,6 +83,7 @@ namespace Widgets
 
 				void UpdateLayout();
 				void UpdatePlacement();
+				void UpdateAutoSizing();
 		};
 	}
 	}

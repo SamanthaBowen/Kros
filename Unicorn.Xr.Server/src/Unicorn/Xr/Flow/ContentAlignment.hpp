@@ -30,6 +30,8 @@ namespace Flow
 			static const ContentAlignment TextStart;
 			static const ContentAlignment TextEnd;
 			static const ContentAlignment Center;
+			static const ContentAlignment CenterStart;
+			static const ContentAlignment CenterEnd;
 			static const ContentAlignment CenterBack;
 
 			/*!

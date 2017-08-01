@@ -36,6 +36,8 @@ namespace Widgets
 			private:
 				virtual void UpdateCompartment(const std::shared_ptr<Widget> &widget, const std::shared_ptr<Compartment> &compartment) override;
 				virtual void HandleCompartmentReleased(const std::shared_ptr<Widget> &widget) override;
+
+				void UpdatePreferredSize();
 		};
 	}
 	}

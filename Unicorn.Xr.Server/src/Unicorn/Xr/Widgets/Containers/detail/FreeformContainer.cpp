@@ -33,8 +33,6 @@ FreeformContainer<BaseContainer>::~FreeformContainer()
 template <typename BaseContainer>
 void FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<Widget> &widget, bool keepPose)
 {
-	BaseContainer::AddWidgetInternal(widget);
-
 	if (!keepPose)
 	{
 		auto current = BaseContainer::GetWidgets();
@@ -57,6 +55,8 @@ void FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<Widget> &
 			minZ = min(minZ, Z(somePosition) - Z(someSizeHalf));
 			maxZ = max(maxZ, Z(somePosition) + Z(someSizeHalf));
 		}
+
+		BaseContainer::AddWidgetInternal(widget);
 
 		double midX = (minX + maxX)/2;
 		double midY = (minY + maxY)/2;
@@ -101,6 +101,10 @@ void FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<Widget> &
 		BaseContainer::Constrict(box);
 		BaseContainer::SetArrangementBox(widget, box);
 	}
+	else
+		BaseContainer::AddWidgetInternal(widget);
+
+	UpdatePreferredSize();
 }
 
 template <typename BaseContainer>
@@ -111,12 +115,14 @@ void FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<Widget> &
 	Box box2 = box;
 	BaseContainer::Constrict(box2);
 	BaseContainer::SetArrangementBox(widget, box2);
+	UpdatePreferredSize();
 }
 
 template <typename BaseContainer>
 void FreeformContainer<BaseContainer>::RemoveWidget(const std::shared_ptr<Widget> &widget)
 {
 	BaseContainer::RemoveWidgetInternal(widget);
+	UpdatePreferredSize();
 }
 
 template <typename BaseContainer>
@@ -285,6 +291,38 @@ void FreeformContainer<BaseContainer>::HandleCompartmentReleased(const std::shar
 	}
 
 	BaseContainer::SetArrangementBox(widget, box);
+}
+
+template <typename BaseContainer>
+void FreeformContainer<BaseContainer>::UpdatePreferredSize()
+{
+	const auto &current = BaseContainer::GetWidgets();
+
+	double minX = 0, maxX = 0;
+	double minY = 0, maxY = 0;
+	double minZ = 0, maxZ = 0;
+
+	for (auto &&someWidget : current)
+	{
+		auto &&somePosition = someWidget->GetPose().Position;
+		auto &&someSizeHalf = BaseContainer::GetArrangementSize(someWidget)/2;
+
+		minX = min(minX, X(somePosition) - X(someSizeHalf));
+		maxX = max(maxX, X(somePosition) + X(someSizeHalf));
+
+		minY = min(minY, Y(somePosition) - Y(someSizeHalf));
+		maxY = max(maxY, Y(somePosition) + Y(someSizeHalf));
+
+		minZ = min(minZ, Z(somePosition) - Z(someSizeHalf));
+		maxZ = max(maxZ, Z(somePosition) + Z(someSizeHalf));
+	}
+
+	BaseContainer::SetPreferredSize
+	(
+		max(abs(minX), abs(maxX)),
+		max(abs(minY), abs(maxY)),
+		max(abs(minZ), abs(maxZ))
+	);
 }
 
 namespace Unicorn

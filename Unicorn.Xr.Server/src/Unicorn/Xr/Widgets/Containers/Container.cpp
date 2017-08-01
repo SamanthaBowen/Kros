@@ -59,6 +59,13 @@ vec<double, 3> Container::GetArrangementSize(const std::shared_ptr<Widget> &widg
 	return compartment->GetSize() - compartment->GetMarginSizeDelta();
 }
 
+vec<double, 3> Container::GetPreferredArrangementSize(const shared_ptr<Widget> &widget) const
+{
+	const auto &compartment = mCompartmentsByWidget.at(widget);
+
+	return widget->GetPreferredSize() + compartment->GetPaddingSizeDelta();
+}
+
 void Container::SetArrangementBox(const shared_ptr<Widget> &widget, const Box &box)
 {
 	widget->SetPose(box.Pose);

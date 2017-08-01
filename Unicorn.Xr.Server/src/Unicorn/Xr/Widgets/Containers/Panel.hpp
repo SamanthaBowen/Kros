@@ -16,6 +16,9 @@ namespace Containers
 	{
 		public:
 			Panel(const Utils::Text::utf8 &name);
+
+			bool GetIsAutoSizedDepth() const;
+			void SetIsAutoSizedDepth(bool autoSizedDepth);
 		protected:
 			void Constrict(Geometry::Box &box) const;
 		private:

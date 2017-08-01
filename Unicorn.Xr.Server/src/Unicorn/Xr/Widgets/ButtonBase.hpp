@@ -41,6 +41,12 @@ namespace Xr
 				const std::shared_ptr<Widget> &GetFaceWidget() const;
 				void SetFaceWidget(const std::shared_ptr<Widget> &faceWidget);
 
+				bool GetIsHighlighted() const;
+				void SetIsHighlighted(bool isHighlighted);
+
+				double GetMaxTravel() const;
+				void SetMaxTravel(double maxTravel);
+
 				template <typename Func>
 				boost::signals2::connection AddTravelRatioChangedHandler(Func &&func) { return mTravelRatioChanged.connect(func); }
 
@@ -65,6 +71,8 @@ namespace Xr
 				bool mIsAutoSizedArea;
 				bool mIsAutoSizedDepth;
 
+				double mMaxTravel;
+
 				std::shared_ptr<detail::ButtonBlock> mBlock;
 				std::shared_ptr<Xr::Parts::Plane> mPlaneTop;
 				std::shared_ptr<Xr::Parts::Plane> mPlaneLeft;
@@ -82,7 +90,7 @@ namespace Xr
 				void HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose);
 				void UpdateFaceWidget();
 				void UpdateFaceWidgetPose();
-				void UpdateParts();
+				void UpdateParts(bool cancelPush);
 				void UpdatePreferredSize();
 				void UpdateAutoSizing();
 		};

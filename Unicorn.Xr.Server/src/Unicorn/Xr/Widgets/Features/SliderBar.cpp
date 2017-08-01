@@ -34,6 +34,8 @@ SliderBar::SliderBar(const utf8 &name) :
 
 SliderBar::SliderBar(const utf8 &name, const shared_ptr<Source<double>> &source) :
 	Feature(name, source),
+	mIsAutoSizedArea(false),
+	mIsAutoSizedDepth(true),
 	mDirectionSource(ContentDirection::Next),
 	mMinimumSource(make_shared<StorageSource<double>>(0.0)),
 	mMaximumSource(make_shared<StorageSource<double>>(1.0)),
@@ -60,6 +62,28 @@ SliderBar::SliderBar(const utf8 &name, const shared_ptr<Source<double>> &source)
 	mTrackTickEnd->mGrabStarted.connect(bind(&SliderBar::HandleTickGrabbed, this, mTrackTickEnd.get(), _1));
 
 	UpdateTrack();
+}
+
+bool SliderBar::GetIsAutoSizedArea() const
+{
+	return mIsAutoSizedArea;
+}
+
+void SliderBar::SetIsAutoSizedArea(bool isAutoSizedArea)
+{
+	mIsAutoSizedArea = isAutoSizedArea;
+	UpdateAutoSizing();
+}
+
+bool SliderBar::GetIsAutoSizedDepth() const
+{
+	return mIsAutoSizedDepth;
+}
+
+void SliderBar::SetIsAutoSizedDepth(bool isAutoSizedDepth)
+{
+	mIsAutoSizedDepth = isAutoSizedDepth;
+	UpdateAutoSizing();
 }
 
 ContentDirection SliderBar::GetDirection() const
@@ -150,6 +174,7 @@ void SliderBar::HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::
 void SliderBar::HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize)
 {
 	UpdateTrackArrangement();
+	UpdateSliderHandlePose();
 }
 
 void SliderBar::HandleThemeChanged()
@@ -208,6 +233,20 @@ void SliderBar::HandleSliderHandleReleased()
 		UpdateSliderHandlePose();
 }
 
+void SliderBar::UpdateAutoSizing()
+{
+	switch (GetDirection().GetOrientation(GetFlow()))
+	{
+		case ContentOrientation::Horizontal:
+		default:
+			SetAutoSizing(false, mIsAutoSizedArea, mIsAutoSizedDepth);
+			break;
+		case ContentOrientation::Vertical:
+			SetAutoSizing(mIsAutoSizedArea, false, mIsAutoSizedDepth);
+			break;
+	}
+}
+
 void SliderBar::UpdateSliderHandlePose()
 {
 	if (!mHandle->GetIsGrabbed())
@@ -246,6 +285,7 @@ void SliderBar::UpdateDirection()
 
 	mTrackTickEnd->SetFlowOrientation(orientation);
 
+	UpdateAutoSizing();
 	UpdateTrackEnds();
 	UpdateTrackArrangement();
 	UpdateSliderHandlePose();

@@ -88,6 +88,9 @@ double ButtonBlock::GetMaxZ() const
 void ButtonBlock::SetMaxZ(double maxZ)
 {
 	mMaxZ = maxZ;
+
+	if (mGrabs.size() == 0 && mPushes.size() == 0)
+		SetPosition(0, 0, mMaxZ);
 }
 
 void ButtonBlock::CancelAllGestures()

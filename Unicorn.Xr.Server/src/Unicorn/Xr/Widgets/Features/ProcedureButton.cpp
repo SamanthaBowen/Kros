@@ -44,7 +44,17 @@ ProcedureButton::ProcedureButton(const utf8 &name, const shared_ptr<Source<funct
 		(
 			[this]()
 			{
+				mButtonBase->SetIsHighlighted(true);
 				GetValue()();
+			}
+		);
+
+	mReleasedConnection =
+		mButtonBase->AddReleasedHandler
+		(
+			[this]()
+			{
+				mButtonBase->SetIsHighlighted(false);
 			}
 		);
 }
@@ -104,4 +114,9 @@ void ProcedureButton::SetFaceWidget(const shared_ptr<Widget> &faceWidget)
 void ProcedureButton::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
 	mButtonBase->SetSize(newSize);
+}
+
+void ProcedureButton::HandleThemeChanged()
+{
+	mButtonBase->SetMaxTravel(GetTheme()->GetButtonMaxTravel());
 }

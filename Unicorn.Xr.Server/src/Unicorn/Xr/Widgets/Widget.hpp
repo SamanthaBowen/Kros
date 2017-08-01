@@ -40,7 +40,7 @@ namespace Xr
 				void RemoveSizeChangedHandler(Func &&func) { mSizeChanged.disconnect(func); }
 
 				const boost::qvm::vec<double, 3> &GetPreferredSize() const;
-				const boost::qvm::vec<bool, 3> &GetAutoSizing();
+				const boost::qvm::vec<bool, 3> &GetAutoSizing() const;
 
 				template <typename Func>
 				boost::signals2::connection AddPreferredSizeChangedHandler(Func &&func) { return mSizePreferredChanged.connect(func); }
@@ -132,7 +132,7 @@ namespace Xr
 			SetPreferredSize({preferredWidth, preferredHeight, preferredDepth});
 		}
 
-		inline const boost::qvm::vec<bool, 3> &Widget::GetAutoSizing()
+		inline const boost::qvm::vec<bool, 3> &Widget::GetAutoSizing() const
 		{
 			return mAutoSizing;
 		}

@@ -35,6 +35,28 @@ const ContentAlignment ContentAlignment::Center =
 		}
 	);
 
+const ContentAlignment ContentAlignment::CenterStart =
+	ContentAlignment
+	(
+		ContentAlignmentMode::XYZ,
+		{
+			ContentLinearPosition::Start,
+			ContentLinearPosition::Center,
+			ContentLinearPosition::Center
+		}
+	);
+
+const ContentAlignment ContentAlignment::CenterEnd =
+	ContentAlignment
+	(
+		ContentAlignmentMode::XYZ,
+		{
+			ContentLinearPosition::End,
+			ContentLinearPosition::Center,
+			ContentLinearPosition::Center
+		}
+	);
+
 const ContentAlignment ContentAlignment::CenterBack =
 	ContentAlignment
 	(

@@ -32,6 +32,11 @@ namespace Features
 			SliderBar(const Utils::Text::utf8 &name);
 			SliderBar(const Utils::Text::utf8 &name, const std::shared_ptr<Source<double>> &source);
 
+			bool GetIsAutoSizedArea() const;
+			void SetIsAutoSizedArea(bool isAutoSizedArea);
+			bool GetIsAutoSizedDepth() const;
+			void SetIsAutoSizedDepth(bool isAutoSizedDepth);
+
 			Flow::ContentDirection GetDirection() const;
 			void SetDirection(const Flow::ContentDirection &direction);
 			std::shared_ptr<Source<Flow::ContentDirection>> GetDirectionSource() const;
@@ -52,6 +57,9 @@ namespace Features
 			std::shared_ptr<Source<bool>> GetSnapsToTicksSource() const;
 			void SetSnapsToTicksSource(const std::shared_ptr<Source<bool>> &snapsToTicksSource);
 		private:
+			bool mIsAutoSizedArea;
+			bool mIsAutoSizedDepth;
+
 			Sources::WrapperSource<Flow::ContentDirection> mDirectionSource;
 			Sources::WrapperSource<double> mMinimumSource;
 			Sources::WrapperSource<double> mMaximumSource;
@@ -86,6 +94,7 @@ namespace Features
 			void HandleSliderHandleReleased();
 			void HandleTickGrabbed(detail::SliderTrackTick *tick, const std::shared_ptr<Gestures::Grab> &grab);
 
+			void UpdateAutoSizing();
 			void UpdateSliderHandlePose();
 			void UpdateDirection();
 			void UpdateTrackEnds();

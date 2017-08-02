@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Widgets_Features_Sources_AdapterSource_hpp
 
 #include <functional>
+#include <type_traits>
 
 #include "../Source.hpp"
 
@@ -20,35 +21,129 @@ namespace Sources
 		public Source<T>
 	{
 		private:
+			// TODO: Why is the InnerSource typed erased?
 			std::shared_ptr<void> mInnerSource;
+
 			std::function<bool(void *t)> mCanGet;
 			std::function<T(void *t)> mGet;
 			std::function<boost::optional<T>(void *t)> mTryGet;
+
 			std::function<bool(void *t)> mCanSet;
 			std::function<void(void *t, const T &v)> mSet;
 			std::function<bool(void *t, const T &v)> mTrySet;
+
 			boost::signals2::scoped_connection mInnerValueChangedConnection;
 			typename Source<T>::ValueChangedEvent mValueChanged;
+
+			template <typename U>
+			inline void ConfigureGets(const std::shared_ptr<Source<U>> &inner, std::nullptr_t convertGet)
+			{
+				mCanGet = [](void *t) { return false; };
+				mGet = nullptr;
+				mTryGet = [](void *t) { return boost::none; };
+			}
+
+			template <typename U, typename Get>
+			inline void ConfigureGets(const std::shared_ptr<Source<U>> &inner, Get &&convertGet)
+			{
+				if (convertGet)
+				{
+					mCanGet = [](void *t) { return static_cast<Source<U>*>(t)->CanGetValue(); };
+					mGet = [convertGet](void *t) { return convertGet(static_cast<Source<U>*>(t)->GetValue()); };
+
+					mTryGet =
+						[convertGet](void *t)
+						{
+							auto opt = static_cast<Source<U>*>(t)->TryGetValue();
+							return opt ? boost::make_optional(convertGet(*opt)) : boost::none;
+						};
+
+					mInnerValueChangedConnection =
+						inner->AddValueChangedHandler
+						(
+							[this, convertGet](boost::optional<const U &> oldValue, boost::optional<const U &> newValue)
+							{
+								if (oldValue)
+								{
+									const T &oldT = convertGet(*oldValue);
+
+									if (newValue)
+									{
+										const T &newT = convertGet(*newValue);
+
+										mValueChanged
+										(
+											boost::optional<const T &>(oldT), boost::optional<const T &>(newT)
+										);
+									}
+									else
+									{
+										mValueChanged
+										(
+											boost::optional<const T &>(oldT), boost::none
+										);
+									}
+								}
+								else
+								{
+									if (newValue)
+									{
+										const T &newT = convertGet(*newValue);
+
+										mValueChanged
+										(
+											boost::none, boost::optional<const T &>(newT)
+										);
+									}
+									else
+									{
+										mValueChanged
+										(
+											boost::none, boost::none
+										);
+									}
+								}
+							}
+						);
+				}
+				else
+					ConfigureGets(inner, nullptr);
+			}
+
+			template <typename U>
+			inline void ConfigureSets(const std::shared_ptr<Source<U>> &inner, std::nullptr_t convertSet)
+			{
+				mCanSet = [](void *t) { return false; };
+				mSet = nullptr;
+				mTrySet = [](void *t, const T &val) { return false; };
+			}
+
+			template <typename U, typename Set>
+			inline void ConfigureSets(const std::shared_ptr<Source<U>> &inner, Set &&convertSet)
+			{
+				if (convertSet)
+				{
+					mCanSet = [](void *t) { return static_cast<Source<U>*>(t)->CanSetValue(); };
+					mSet = [convertSet](void *t, const T &val) { static_cast<Source<U>*>(t)->SetValue(convertSet(val)); };
+					mTrySet = [convertSet](void *t, const T &val) { return static_cast<Source<U>*>(t)->TrySetValue(convertSet(val)); };
+				}
+				else
+					ConfigureSets(inner, nullptr);
+			}
 		public:
 			template <typename U>
-			AdapterSource(const std::shared_ptr<Source<U>> &inner)
+			AdapterSource(std::shared_ptr<Source<U>> inner) :
+				AdapterSource(inner, [](auto &&u){ return T(u); }, [](auto &&t){ return U(t); })
+			{
+			}
+
+			template <typename U, typename Get, typename Set>
+			AdapterSource(std::shared_ptr<Source<U>> inner, Get &&convertGet, Set &&convertSet)
 			{
 				mInnerSource = inner;
-				mCanGet = [](void *t) { return static_cast<Source<U>*>(t)->CanGet(); };
-				mGet = [](void *t) { return T(static_cast<Source<U>*>(t)->Get()); };
-				mTryGet = [](void *t) { return T(static_cast<Source<U>*>(t)->TryGet()); };
-				mCanSet = [](void *t) { return static_cast<Source<U>*>(t)->CanSet(); };
-				mSet = [](void *t, const T &val) { static_cast<Source<U>*>(t)->Set(U(val)); };
-				mTrySet = [](void *t, const T &val) { return static_cast<Source<U>*>(t)->TrySet(U(val)); };
 
-				mInnerValueChangedConnection =
-					inner->AddValueChangedHandler
-					(
-						[this](const boost::optional<U> &oldValue, const boost::optional<U> &newValue)
-						{
-							mValueChanged(oldValue ? T(*oldValue) : boost::none, newValue ? T(*newValue) : boost::none);
-						}
-					);
+				ConfigureGets(inner, std::forward<Get&&>(convertGet));
+				ConfigureSets(inner, std::forward<Set&&>(convertSet));
 			}
 
 			virtual ~AdapterSource() override = default;

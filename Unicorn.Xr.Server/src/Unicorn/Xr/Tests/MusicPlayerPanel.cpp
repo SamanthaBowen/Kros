@@ -9,6 +9,7 @@
 #include "Unicorn/Xr/Widgets/Features/TextLineField.hpp"
 #include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
 
+#include "Unicorn/Xr/Widgets/Features/Sources/AdapterSource.hpp"
 #include "Unicorn/Xr/Widgets/Features/Sources/PropertySource.hpp"
 
 using namespace std;
@@ -43,31 +44,14 @@ static utf8 GetPlayButtonText(bool isPlaying)
 	return isPlaying ? "||"s : ">"s;
 }
 
-static shared_ptr<PropertySource<utf8>> AdaptToString(shared_ptr<Source<double>> source)
+static shared_ptr<AdapterSource<utf8>> AdaptToString(shared_ptr<Source<double>> source)
 {
 	return
-		make_shared<PropertySource<utf8>>
+		make_shared<AdapterSource<utf8>>
 		(
-			[source]()
-			{
-				return FromTimeToString(source->GetValue());
-			},
-			nullptr,
-			[source](auto &&handler)
-			{
-				return
-					source->AddValueChangedHandler
-					(
-						[handler](auto &&o, auto &&n)
-						{
-							handler
-							(
-								FromTimeToString(*o),
-								FromTimeToString(*n)
-							);
-						}
-					);
-			}
+			source,
+			&FromTimeToString,
+			nullptr
 		);
 }
 
@@ -116,28 +100,11 @@ MusicPlayerPanel::MusicPlayerPanel() :
 			new Label
 			(
 				"Play/Pause Label",
-				make_shared<PropertySource<utf8>>
+				make_shared<AdapterSource<utf8>>
 				(
-					[playingS]()
-					{
-						return GetPlayButtonText(playingS->GetValue());
-					},
-					nullptr,
-					[playingS](auto &&handler)
-					{
-						return
-							playingS->AddValueChangedHandler
-							(
-								[handler](auto &&o, auto &&n)
-								{
-									handler
-									(
-										GetPlayButtonText(*o),
-										GetPlayButtonText(*n)
-									);
-								}
-							);
-					}
+					static_pointer_cast<Source<bool>>(playingS),
+					&GetPlayButtonText,
+					nullptr
 				)
 			)
 		);

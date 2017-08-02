@@ -61,8 +61,3 @@ bool Placeholder::PatternMatches
 	placeholderValues.insert(make_pair(mSymbol, expression));
 	return true;
 }
-
-size_t Placeholder::GetWriteSize() const
-{
-	return 1 + // TODO: Write Size of Symbol
-}

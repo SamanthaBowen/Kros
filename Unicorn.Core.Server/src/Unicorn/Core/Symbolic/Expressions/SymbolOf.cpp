@@ -53,8 +53,3 @@ bool SymbolOf::PatternMatches
 {
 	return equals(*expression);
 }
-
-size_t SymbolOf::GetWriteSize() const
-{
-	return 1 + // TODO: Write Size of Symbol
-}

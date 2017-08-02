@@ -38,8 +38,3 @@ bool Root::PatternMatches
 {
 	return equals(*expression);
 }
-
-size_t Root::GetWriteSize() const
-{
-	return 1;
-}

@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "Symbolic/Blobs/ArrayBlob.hpp"
+#include "Symbolic/Blobs/ExpressionBlob.hpp"
 #include "Symbolic/Blobs/ListBlob.hpp"
 #include "Symbolic/Blobs/PrimitiveBlob.hpp"
 #include "Symbolic/Blobs/StructBlob.hpp"

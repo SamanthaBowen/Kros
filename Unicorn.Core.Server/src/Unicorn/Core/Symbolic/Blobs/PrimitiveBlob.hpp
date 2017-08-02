@@ -15,7 +15,24 @@ namespace Symbolic
 {
 namespace Blobs
 {
-	template <typename T, boost::endian::order EncodedOrder, typename Enabled = void>
+	namespace detail
+	{
+		template <bool Condition, boost::endian::order Value>
+		class enable_value_if
+		{
+		};
+
+		template <boost::endian::order Value>
+		class enable_value_if<true, Value>
+		{
+			static constexpr decltype(Value) value = Value;
+		};
+
+		template <bool Condition, boost::endian::order Value>
+		constexpr boost::endian::order enable_value_if_v = enable_value_if<Condition, Value>::value;
+	}
+
+	template <typename T, boost::endian::order EncodedOrder = detail::enable_value_if_v<sizeof(T) <= 1, boost::endian::order::native>, typename Enabled = void>
 	class PrimitiveBlob
 	{
 		public:
@@ -93,6 +110,20 @@ namespace Blobs
 	{
 	};
 
+	template <typename T>
+	class PrimitiveBlob
+	<
+		T, boost::endian::order::native,
+		typename std::enable_if
+		<
+			std::is_same<T, char>::value &&
+			!std::is_same<T, int8_t>::value
+		>::type
+	> :
+		public PrimitiveBlob<int8_t, boost::endian::order::native>
+	{
+	};
+
 	template <typename T, boost::endian::order EncodedOrder>
 	class PrimitiveBlob
 	<
@@ -104,6 +135,20 @@ namespace Blobs
 		>::type
 	> :
 		public PrimitiveBlob<uint8_t, EncodedOrder>
+	{
+	};
+
+	template <typename T>
+	class PrimitiveBlob
+	<
+		T, boost::endian::order::native,
+		typename std::enable_if
+		<
+			std::is_same<T, unsigned char>::value &&
+			!std::is_same<T, uint8_t>::value
+		>::type
+	> :
+		public PrimitiveBlob<uint8_t, boost::endian::order::native>
 	{
 	};
 

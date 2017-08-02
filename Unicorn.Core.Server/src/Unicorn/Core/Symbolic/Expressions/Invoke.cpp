@@ -63,8 +63,3 @@ bool Invoke::PatternMatches
 	else
 		return false;
 }
-
-size_t Invoke::GetWriteSize() const
-{
-	return 1 + mProcedure->GetWriteSize();
-}

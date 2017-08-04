@@ -48,11 +48,6 @@ namespace Xr
 
 					virtual ~Label() = default;
 
-					bool GetIsAutoSizedArea() const;
-					void SetIsAutoSizedArea(bool autoSizedArea);
-					bool GetIsAutoSizedDepth() const;
-					void SetIsAutoSizedDepth(bool autoSizedDepth);
-
 					virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<double, 3> &spacePosition) override;
 					virtual boost::qvm::vec<double, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const override;
 					virtual double GetFontSize(const Utils::Text::any_text_iterator &textPosition) const override;
@@ -80,8 +75,6 @@ namespace Xr
 					Ogre::SceneNode *mInnerSceneNode;
 
 					Sources::WrapperSource<Flow::ContentAlignment> mAlignmentSource;
-					bool mIsAutoSizedArea;
-					bool mIsAutoSizedDepth;
 					Sources::WrapperSource<double> mCharacterHeightSource;
 					Sources::WrapperSource<Flow::ContentFlow> mTextFlowSource;
 					Sources::WrapperSource<OverflowMode> mOverflowModeSource;
@@ -93,7 +86,6 @@ namespace Xr
 
 					void UpdateAlignmentAll();
 					void UpdateAlignmentExternalOnly();
-					virtual void UpdateAutoSizing();
 					void UpdateOverflow();
 			};
 		}

@@ -33,9 +33,6 @@ namespace Widgets
 				LinearContainer(const Utils::Text::utf8 &name, Flow::ContentDirection direction = Flow::ContentDirection::NextLine);
 				virtual ~LinearContainer();
 
-				bool GetIsAutoSizedArea() const;
-				void SetIsAutoSizedArea(bool isAutoSizedArea);
-
 				void AddWidget(const std::shared_ptr<Widget> &widget, bool expand = false);
 				void AddWidget(const std::shared_ptr<Widget> &widget, const Flow::ContentAlignment &alignment, bool expand = false);
 				void AddWidget(const std::shared_ptr<Widget> &widget, size_t index, const Flow::ContentAlignment &alignment, bool expand = false);
@@ -65,8 +62,6 @@ namespace Widgets
 					explicit WidgetInfo(size_t index, const Flow::ContentAlignment &alignment, bool expand);
 				};
 
-				bool mIsAutoSizedArea;
-
 				std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mInfosByWidget;
 
 				// No container is good for arbitrary inserts, so might as well get blazing fast traversal.
@@ -74,6 +69,9 @@ namespace Widgets
 
 				Flow::ContentDirection mDirection;
 				Flow::ContentLinearPosition mGravity;
+
+				// HACK: To prevent reentrance in UpdateLayout.
+				bool mAlteringLayout;
 
 				virtual void UpdateCompartment(const std::shared_ptr<Widget> &widget, const std::shared_ptr<Compartment> &compartment) override;
 
@@ -83,7 +81,6 @@ namespace Widgets
 
 				void UpdateLayout();
 				void UpdatePlacement();
-				void UpdateAutoSizing();
 		};
 	}
 	}

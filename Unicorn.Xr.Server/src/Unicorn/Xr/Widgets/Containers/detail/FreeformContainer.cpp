@@ -104,7 +104,7 @@ void FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<Widget> &
 	else
 		BaseContainer::AddWidgetInternal(widget);
 
-	UpdatePreferredSize();
+	UpdateSizeSpecs();
 }
 
 template <typename BaseContainer>
@@ -115,14 +115,14 @@ void FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<Widget> &
 	Box box2 = box;
 	BaseContainer::Constrict(box2);
 	BaseContainer::SetArrangementBox(widget, box2);
-	UpdatePreferredSize();
+	UpdateSizeSpecs();
 }
 
 template <typename BaseContainer>
 void FreeformContainer<BaseContainer>::RemoveWidget(const std::shared_ptr<Widget> &widget)
 {
 	BaseContainer::RemoveWidgetInternal(widget);
-	UpdatePreferredSize();
+	UpdateSizeSpecs();
 }
 
 template <typename BaseContainer>
@@ -294,28 +294,34 @@ void FreeformContainer<BaseContainer>::HandleCompartmentReleased(const std::shar
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::UpdatePreferredSize()
+void FreeformContainer<BaseContainer>::UpdateSizeSpecs()
 {
 	const auto &current = BaseContainer::GetWidgets();
 
-	double minX = 0, maxX = 0;
-	double minY = 0, maxY = 0;
-	double minZ = 0, maxZ = 0;
+	double minX = 0, maxX = 0, sizeX = 0;
+	double minY = 0, maxY = 0, sizeY = 0;
+	double minZ = 0, maxZ = 0, sizeZ = 0;
 
 	for (auto &&someWidget : current)
 	{
 		auto &&somePosition = someWidget->GetPose().Position;
-		auto &&someSizeHalf = BaseContainer::GetArrangementSize(someWidget)/2;
+		auto &&someSize = BaseContainer::GetArrangementSize(someWidget);
+		auto &&someSizeHalf = someSize/2;
 
 		minX = min(minX, X(somePosition) - X(someSizeHalf));
 		maxX = max(maxX, X(somePosition) + X(someSizeHalf));
+		sizeX = max(sizeX, X(someSize));
 
 		minY = min(minY, Y(somePosition) - Y(someSizeHalf));
 		maxY = max(maxY, Y(somePosition) + Y(someSizeHalf));
+		sizeY = max(sizeY, Y(someSize));
 
 		minZ = min(minZ, Z(somePosition) - Z(someSizeHalf));
 		maxZ = max(maxZ, Z(somePosition) + Z(someSizeHalf));
+		sizeZ = max(sizeZ, Z(someSize));
 	}
+
+	BaseContainer::SetMinimumSize(sizeX, sizeY, sizeZ);
 
 	BaseContainer::SetPreferredSize
 	(

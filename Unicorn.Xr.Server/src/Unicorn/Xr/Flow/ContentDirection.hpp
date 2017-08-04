@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Flow_ContentDirection_hpp
 
 #include <boost/qvm/vec.hpp>
+#include <boost/qvm/vec_access.hpp>
 
 #include "ContentFlow.hpp"
 #include "ContentLinearDirection.hpp"
@@ -56,6 +57,9 @@ namespace Flow
 			ContentOrientation GetOrientation(ContentFlow flow) const;
 			ContentDirection GetLogicalDirection(ContentFlow flow) const;
 			ContentDirection GetPhysicalDirection(ContentFlow flow) const;
+
+			double GetAxisAlignedComponentOf(const boost::qvm::vec<double, 3> &v);
+			double &GetAxisAlignedComponentOf(boost::qvm::vec<double, 3> &v);
 	};
 
 	inline constexpr const ContentDirection ContentDirection::Up =
@@ -123,18 +127,18 @@ namespace Flow
 				{
 					case ContentOrientation::Horizontal:
 						return
-							{{
+							{
 								double(char(LinearDirection) * char(flow.PrimaryDirection)),
 								0,
 								0
-							}};
+							};
 					case ContentOrientation::Vertical:
 						return
-							{{
+							{
 								0,
 								double(char(LinearDirection) * char(flow.PrimaryDirection)),
 								0
-							}};
+							};
 					case ContentOrientation::Auto:
 						throw std::invalid_argument("ContentDirection::GetPhysicalVector expects an exact Content Flow.");
 				}
@@ -146,18 +150,18 @@ namespace Flow
 				{
 					case ContentOrientation::Horizontal:
 						return
-							{{
+							{
 								0,
 								double(char(LinearDirection) * char(flow.SecondaryDirection)),
 								0
-							}};
+							};
 					case ContentOrientation::Vertical:
 						return
-							{{
+							{
 								double(char(LinearDirection) * char(flow.SecondaryDirection)),
 								0,
 								0
-							}};
+							};
 					case ContentOrientation::Auto:
 						throw std::invalid_argument("ContentDirection::GetPhysicalVector expects an exact Content Flow.");
 				}
@@ -165,16 +169,16 @@ namespace Flow
 				throw std::invalid_argument("Invalid Flow Orientation enum value");
 				break;
 			case ContentAxis::LogicalTertiary:
-				return {{0, 0, double(-char(LinearDirection))}};
+				return {0, 0, double(-char(LinearDirection))};
 			case ContentAxis::X:
-				return {{double(LinearDirection), 0, 0}};
+				return {double(LinearDirection), 0, 0};
 			case ContentAxis::Y:
-				return {{0, double(LinearDirection), 0}};
+				return {0, double(LinearDirection), 0};
 			case ContentAxis::Z:
-				return {{0, 0, double(LinearDirection)}};
+				return {0, 0, double(LinearDirection)};
 		}
 
-		throw std::invalid_argument("Invalid Flow Direction Axis (not listed in enum)");
+		throw std::logic_error("Invalid Flow Direction Axis (not listed in enum)");
 	}
 
 	inline ContentOrientation ContentDirection::GetOrientation(ContentFlow flow) const
@@ -206,7 +210,7 @@ namespace Flow
 				throw std::invalid_argument("Z Direction is neither horizontal nor vertical.");
 		}
 
-		throw std::invalid_argument("Invalid Flow Direction Axis (not listed in enum)");
+		throw std::logic_error("Invalid Flow Direction Axis (not listed in enum)");
 	}
 
 	inline ContentDirection ContentDirection::GetLogicalDirection(ContentFlow flow) const
@@ -274,7 +278,7 @@ namespace Flow
 				break;
 		}
 
-		throw std::invalid_argument("Invalid Flow Direction Axis (not listed in enum)");
+		throw std::logic_error("Invalid Flow Direction Axis (not listed in enum)");
 	}
 
 	inline ContentDirection ContentDirection::GetPhysicalDirection(ContentFlow flow) const
@@ -342,7 +346,45 @@ namespace Flow
 				break;
 		}
 
-		throw std::invalid_argument("Invalid Flow Direction Axis (not listed in enum)");
+		throw std::logic_error("Invalid Flow Direction Axis (not listed in enum)");
+	}
+
+	inline double ContentDirection::GetAxisAlignedComponentOf(const boost::qvm::vec<double, 3> &v)
+	{
+		switch (Axis)
+		{
+			case ContentAxis::X:
+				return boost::qvm::X(v);
+			case ContentAxis::Y:
+				return boost::qvm::Y(v);
+			case ContentAxis::Z:
+				return boost::qvm::Z(v);
+			case ContentAxis::LogicalPrimary:
+			case ContentAxis::LogicalSecondary:
+			case ContentAxis::LogicalTertiary:
+				throw std::invalid_argument("ContentDirection::GetAxisAlignedComponentOf only works on Physical Axises.");
+		}
+
+		throw std::logic_error("Invalid Flow Direction Axis (not listed in enum)");
+	}
+
+	inline double &ContentDirection::GetAxisAlignedComponentOf(boost::qvm::vec<double, 3> &v)
+	{
+		switch (Axis)
+		{
+			case ContentAxis::X:
+				return boost::qvm::X(v);
+			case ContentAxis::Y:
+				return boost::qvm::Y(v);
+			case ContentAxis::Z:
+				return boost::qvm::Z(v);
+			case ContentAxis::LogicalPrimary:
+			case ContentAxis::LogicalSecondary:
+			case ContentAxis::LogicalTertiary:
+				throw std::logic_error("ContentDirection::GetAxisAlignedComponentOf only works on Physical Axises.");
+		}
+
+		throw std::logic_error("Invalid Flow Direction Axis (not listed in enum)");
 	}
 }
 }

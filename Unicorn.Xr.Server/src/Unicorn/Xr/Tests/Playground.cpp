@@ -59,7 +59,7 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	AddChild(testEntity);
 
 	auto superspace = yield_shared(new FreeformSpace());
-	superspace->SetSize({{numeric_limits<double>::infinity(), numeric_limits<double>::infinity(), numeric_limits<double>::infinity()}});
+	superspace->SetSize({numeric_limits<double>::infinity(), numeric_limits<double>::infinity(), numeric_limits<double>::infinity()});
 	superspace->SetAllowUserArrangement(true);
 
 	AddChild(superspace);

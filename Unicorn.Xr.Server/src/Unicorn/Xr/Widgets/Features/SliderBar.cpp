@@ -34,8 +34,6 @@ SliderBar::SliderBar(const utf8 &name) :
 
 SliderBar::SliderBar(const utf8 &name, const shared_ptr<Source<double>> &source) :
 	Feature(name, source),
-	mIsAutoSizedArea(false),
-	mIsAutoSizedDepth(true),
 	mDirectionSource(ContentDirection::Next),
 	mMinimumSource(make_shared<StorageSource<double>>(0.0)),
 	mMaximumSource(make_shared<StorageSource<double>>(1.0)),
@@ -62,28 +60,6 @@ SliderBar::SliderBar(const utf8 &name, const shared_ptr<Source<double>> &source)
 	mTrackTickEnd->mGrabStarted.connect(bind(&SliderBar::HandleTickGrabbed, this, mTrackTickEnd.get(), _1));
 
 	UpdateTrack();
-}
-
-bool SliderBar::GetIsAutoSizedArea() const
-{
-	return mIsAutoSizedArea;
-}
-
-void SliderBar::SetIsAutoSizedArea(bool isAutoSizedArea)
-{
-	mIsAutoSizedArea = isAutoSizedArea;
-	UpdateAutoSizing();
-}
-
-bool SliderBar::GetIsAutoSizedDepth() const
-{
-	return mIsAutoSizedDepth;
-}
-
-void SliderBar::SetIsAutoSizedDepth(bool isAutoSizedDepth)
-{
-	mIsAutoSizedDepth = isAutoSizedDepth;
-	UpdateAutoSizing();
 }
 
 ContentDirection SliderBar::GetDirection() const
@@ -179,6 +155,7 @@ void SliderBar::HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, con
 
 void SliderBar::HandleThemeChanged()
 {
+	UpdateSizeSpecs();
 	UpdateTrackEnds();
 	UpdateTrackArrangement();
 
@@ -233,16 +210,23 @@ void SliderBar::HandleSliderHandleReleased()
 		UpdateSliderHandlePose();
 }
 
-void SliderBar::UpdateAutoSizing()
+void SliderBar::UpdateSizeSpecs()
 {
-	switch (GetDirection().GetOrientation(GetFlow()))
+	auto &&theme = GetTheme();
+	double height = theme->GetSliderHandleHeight();
+	double depth = theme->GetSliderHandleDepth();
+	ContentOrientation orientation = GetDirection().GetOrientation(GetFlow());
+
+	switch (orientation)
 	{
 		case ContentOrientation::Horizontal:
 		default:
-			SetAutoSizing(false, mIsAutoSizedArea, mIsAutoSizedDepth);
+			SetMinimumSize(0, height, depth);
+			SetPreferredSize(4 * height, height, depth);
 			break;
 		case ContentOrientation::Vertical:
-			SetAutoSizing(mIsAutoSizedArea, false, mIsAutoSizedDepth);
+			SetMinimumSize(height, 0, depth);
+			SetPreferredSize(height, 4 * height, depth);
 			break;
 	}
 }
@@ -285,7 +269,7 @@ void SliderBar::UpdateDirection()
 
 	mTrackTickEnd->SetFlowOrientation(orientation);
 
-	UpdateAutoSizing();
+	UpdateSizeSpecs();
 	UpdateTrackEnds();
 	UpdateTrackArrangement();
 	UpdateSliderHandlePose();

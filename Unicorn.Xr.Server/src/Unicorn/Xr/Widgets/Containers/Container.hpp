@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Widgets_Containers_Container_hpp
 
 #include <unordered_map>
+#include <boost/optional/optional.hpp>
 #include <boost/range/adaptor/map.hpp>
 
 #include "Unicorn/Xr/Widgets/Widget.hpp"
@@ -33,9 +34,15 @@ namespace Widgets
 				std::shared_ptr<Compartment> GetCompartment(const std::shared_ptr<Widget> &widget);
 				Geometry::Box GetArrangementBox(const std::shared_ptr<Widget> &widget) const;
 				boost::qvm::vec<double, 3> GetArrangementSize(const std::shared_ptr<Widget> &widget) const;
+				boost::qvm::vec<double, 3> GetMinimumArrangementSize(const std::shared_ptr<Widget> &widget) const;
 				boost::qvm::vec<double, 3> GetPreferredArrangementSize(const std::shared_ptr<Widget> &widget) const;
+				boost::qvm::vec<double, 3> GetMaximumArrangementSize(const std::shared_ptr<Widget> &widget) const;
+
 				void SetArrangementBox(const std::shared_ptr<Widget> &widget, const Geometry::Box &box);
 				void SetArrangementSize(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &size);
+				void SetArrangementSize(const std::shared_ptr<Widget> &widget, boost::optional<double> width, boost::optional<double> height, boost::optional<double> depth);
+
+				void SetAutoSizing(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<bool, 3> &autoSizing);
 
 				void AddWidgetInternal(const std::shared_ptr<Widget> &widget);
 				void RemoveWidgetInternal(const std::shared_ptr<Widget> &widget);

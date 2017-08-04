@@ -5,6 +5,7 @@
 #include <string>
 #include <unordered_map>
 
+#include <boost/optional/optional.hpp>
 #include <boost/qvm/vec.hpp>
 #include <boost/signals2/signal.hpp>
 
@@ -23,9 +24,16 @@ namespace Xr
 
 	namespace Widgets
 	{
+		namespace Containers
+		{
+			class Container;
+		}
+
 		class Widget :
 			public Entity
 		{
+			friend class Containers::Container;
+
 			public:
 				Widget();
 				Widget(const Utils::Text::utf8 &name);
@@ -39,8 +47,17 @@ namespace Xr
 				template <typename Func>
 				void RemoveSizeChangedHandler(Func &&func) { mSizeChanged.disconnect(func); }
 
+				const boost::qvm::vec<double, 3> &GetMinimumSize() const;
+				const boost::qvm::vec<double, 3> &GetMaximumSize() const;
 				const boost::qvm::vec<double, 3> &GetPreferredSize() const;
-				const boost::qvm::vec<bool, 3> &GetAutoSizing() const;
+
+				bool GetIsAutoSized() const;
+				void SetIsAutoSized(bool isAutoSized);
+
+				template <typename Func>
+				boost::signals2::connection AddMinimumSizeChangedHandler(Func &&func) { return mSizeMinimumChanged.connect(func); }
+				template <typename Func>
+				void RemoveMinimumSizeChangedHandler(Func &&func) { mSizeMinimumChanged.disconnect(func); }
 
 				template <typename Func>
 				boost::signals2::connection AddPreferredSizeChangedHandler(Func &&func) { return mSizePreferredChanged.connect(func); }
@@ -60,13 +77,17 @@ namespace Xr
 				template <typename Func>
 				void RemoveUntargetedByGestureHandler(Func &&func) { mUntargetedByGesture.disconnect(func); }
 			protected:
+				void SetMinimumSize(const boost::qvm::vec<double, 3> &minimumSize);
+				void SetMinimumSize(double minimumWidth, double minimumHeight, double minimumDepth);
+				void SetMaximumSize(const boost::qvm::vec<double, 3> &maximumSize);
+				void SetMaximumSize(double maximumWidth, double maximumHeight, double maximumDepth);
 				void SetPreferredSize(const boost::qvm::vec<double, 3> &preferredSize);
 				void SetPreferredSize(double preferredWidth, double preferredHeight, double preferredDepth);
-				void SetAutoSizing(const boost::qvm::vec<bool, 3> &autoSizing);
-				void SetAutoSizing(bool autoSizedWidth, bool autoSizedHeight, bool autoSizedDepth);
+
 				bool GetIsBeingTouched() const;
 
-				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize);
+				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) {}
+				virtual void HandlePreferredSizeChanged(const boost::qvm::vec<double, 3> &oldPreferredSize, const boost::qvm::vec<double, 3> &newPreferredSize) {}
 
 				virtual void HandlePointingStarted();
 				virtual void HandlePointingEnded();
@@ -77,6 +98,12 @@ namespace Xr
 				virtual void HandlePushStarted(const std::shared_ptr<Gestures::Push> &push);
 				virtual void HandlePushEnded(const std::shared_ptr<Gestures::Push> &push);
 			private:
+				void SetSize(boost::optional<double> width, boost::optional<double> height, boost::optional<double> depth);
+
+				const boost::qvm::vec<bool, 3> &GetAutoSizing() const;
+				void SetAutoSizing(const boost::qvm::vec<bool, 3> &autoSizing);
+				void SetAutoSizing(bool autoSizedWidth, bool autoSizedHeight, bool autoSizedDepth);
+
 				struct GestureSubscription
 				{
 					boost::signals2::scoped_connection UnmadeConnection;
@@ -87,11 +114,15 @@ namespace Xr
 				boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)> mSizeChanged;
 				boost::qvm::vec<double, 3> mSize;
 
+				boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)> mSizeMinimumChanged;
 				boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)> mSizePreferredChanged;
+				boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)> mSizeMaximumChanged;
+				boost::qvm::vec<double, 3> mSizeMinimum;
 				boost::qvm::vec<double, 3> mSizePreferred;
+				boost::qvm::vec<double, 3> mSizeMaximum;
 
+				bool mIsAutoSized;
 				boost::qvm::vec<bool, 3> mAutoSizing;
-				bool mIsAutoSizedAny;
 
 				boost::optional<Flow::ContentFlow> mFlowSpecified;
 
@@ -122,9 +153,34 @@ namespace Xr
 			SetSize(boost::qvm::vec<double, 3>{{width, height, depth}});
 		}
 
+		inline const boost::qvm::vec<double, 3> &Widget::GetMinimumSize() const
+		{
+			return mSizeMinimum;
+		}
+
+		inline const boost::qvm::vec<double, 3> &Widget::GetMaximumSize() const
+		{
+			return mSizeMaximum;
+		}
+
 		inline const boost::qvm::vec<double, 3> &Widget::GetPreferredSize() const
 		{
 			return mSizePreferred;
+		}
+
+		inline bool Widget::GetIsAutoSized() const
+		{
+			return mIsAutoSized;
+		}
+
+		inline void Widget::SetMinimumSize(double minimumWidth, double minimumHeight, double minimumDepth)
+		{
+			SetMinimumSize({minimumWidth, minimumHeight, minimumDepth});
+		}
+
+		inline void Widget::SetMaximumSize(double maximumWidth, double maximumHeight, double maximumDepth)
+		{
+			SetMaximumSize({maximumWidth, maximumHeight, maximumDepth});
 		}
 
 		inline void Widget::SetPreferredSize(double preferredWidth, double preferredHeight, double preferredDepth)

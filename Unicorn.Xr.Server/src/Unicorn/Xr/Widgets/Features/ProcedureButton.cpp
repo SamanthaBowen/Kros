@@ -27,7 +27,16 @@ ProcedureButton::ProcedureButton(const utf8 &name, const shared_ptr<Source<funct
 	Feature(name, source),
 	mButtonBase(AddChild(yield_shared(new ButtonBase())))
 {
-	SetSize(mButtonBase->GetSize());
+	SetPreferredSize(mButtonBase->GetPreferredSize());
+
+	mSizeMinimumChangedConnection =
+		mButtonBase->AddMinimumSizeChangedHandler
+		(
+			[this](auto &&o, auto &&n)
+			{
+				SetMinimumSize(n);
+			}
+		);
 
 	mSizePreferredChangedConnection =
 		mButtonBase->AddPreferredSizeChangedHandler
@@ -35,7 +44,6 @@ ProcedureButton::ProcedureButton(const utf8 &name, const shared_ptr<Source<funct
 			[this](auto &&o, auto &&n)
 			{
 				SetPreferredSize(n);
-				SetAutoSizing(mButtonBase->GetAutoSizing());
 			}
 		);
 
@@ -79,26 +87,6 @@ ContentLinearPosition ProcedureButton::GetZAlignment() const
 void ProcedureButton::SetZAlignment(ContentLinearPosition zAlignment)
 {
 	mButtonBase->SetZAlignment(zAlignment);
-}
-
-bool ProcedureButton::GetIsAutoSizedArea() const
-{
-	return mButtonBase->GetIsAutoSizedArea();
-}
-
-void ProcedureButton::SetIsAutoSizedArea(bool autoSizedArea)
-{
-	mButtonBase->SetIsAutoSizedArea(autoSizedArea);
-}
-
-bool ProcedureButton::GetIsAutoSizedDepth() const
-{
-	return mButtonBase->GetIsAutoSizedDepth();
-}
-
-void ProcedureButton::SetIsAutoSizedDepth(bool autoSizedDepth)
-{
-	mButtonBase->SetIsAutoSizedDepth(autoSizedDepth);
 }
 
 const shared_ptr<Widget> &ProcedureButton::GetFaceWidget() const

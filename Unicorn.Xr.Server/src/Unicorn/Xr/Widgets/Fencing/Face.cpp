@@ -24,7 +24,7 @@ Face::Face() :
 			if (theme)
 			{
 				double thickness = theme->GetFenceFaceThickness();
-				SetSize({{X(GetSize()), Y(GetSize()), thickness}});
+				SetSize({X(GetSize()), Y(GetSize()), thickness});
 			}
 		}
 	);

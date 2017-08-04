@@ -48,23 +48,3 @@ bool TextField::IsWritable() const
 {
 	return TextFeature::IsWritable();
 }
-
-void TextField::UpdateAutoSizing()
-{
-	if (GetIsAutoSizedArea())
-	{
-		switch (GetTextFlow().Orientation)
-		{
-			case ContentOrientation::Horizontal:
-				SetAutoSizing(false, true, GetIsAutoSizedDepth());
-				break;
-			case ContentOrientation::Vertical:
-				SetAutoSizing(true, false, GetIsAutoSizedDepth());
-				break;
-			default:
-				SetAutoSizing(false, false, GetIsAutoSizedDepth());
-		}
-	}
-	else
-		SetAutoSizing(false, false, GetIsAutoSizedDepth());
-}

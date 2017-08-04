@@ -33,11 +33,6 @@ namespace Xr
 				Flow::ContentLinearPosition GetZAlignment() const;
 				void SetZAlignment(Flow::ContentLinearPosition zAlignment);
 
-				bool GetIsAutoSizedArea() const;
-				void SetIsAutoSizedArea(bool autoSizedArea);
-				bool GetIsAutoSizedDepth() const;
-				void SetIsAutoSizedDepth(bool autoSizedDepth);
-
 				const std::shared_ptr<Widget> &GetFaceWidget() const;
 				void SetFaceWidget(const std::shared_ptr<Widget> &faceWidget);
 
@@ -67,9 +62,8 @@ namespace Xr
 				boost::signals2::signal<void ()> mPressed;
 				boost::signals2::signal<void ()> mReleased;
 
+				// TODO: Remove Z Alignment.
 				Flow::ContentLinearPosition mZAlignment;
-				bool mIsAutoSizedArea;
-				bool mIsAutoSizedDepth;
 
 				double mMaxTravel;
 
@@ -91,8 +85,7 @@ namespace Xr
 				void UpdateFaceWidget();
 				void UpdateFaceWidgetPose();
 				void UpdateParts(bool cancelPush);
-				void UpdatePreferredSize();
-				void UpdateAutoSizing();
+				void UpdateSizeSpecs();
 		};
 
 		inline const std::shared_ptr<Widget> &ButtonBase::GetFaceWidget() const

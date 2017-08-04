@@ -28,7 +28,16 @@ ToggleButton::ToggleButton(const utf8 &name, const shared_ptr<Source<bool>> &sou
 	Feature(name, source),
 	mButtonBase(AddChild(yield_shared(new ButtonBase())))
 {
-	SetSize(mButtonBase->GetSize());
+	SetPreferredSize(mButtonBase->GetPreferredSize());
+
+	mSizeMinimumChangedConnection =
+		mButtonBase->AddMinimumSizeChangedHandler
+		(
+			[this](auto &&o, auto &&n)
+			{
+				SetMinimumSize(n);
+			}
+		);
 
 	mSizePreferredChangedConnection =
 		mButtonBase->AddPreferredSizeChangedHandler
@@ -36,7 +45,6 @@ ToggleButton::ToggleButton(const utf8 &name, const shared_ptr<Source<bool>> &sou
 			[this](auto &&o, auto &&n)
 			{
 				SetPreferredSize(n);
-				SetAutoSizing(mButtonBase->GetAutoSizing());
 			}
 		);
 
@@ -70,26 +78,6 @@ ContentLinearPosition ToggleButton::GetZAlignment() const
 void ToggleButton::SetZAlignment(ContentLinearPosition zAlignment)
 {
 	mButtonBase->SetZAlignment(zAlignment);
-}
-
-bool ToggleButton::GetIsAutoSizedArea() const
-{
-	return mButtonBase->GetIsAutoSizedArea();
-}
-
-void ToggleButton::SetIsAutoSizedArea(bool autoSizedArea)
-{
-	mButtonBase->SetIsAutoSizedArea(autoSizedArea);
-}
-
-bool ToggleButton::GetIsAutoSizedDepth() const
-{
-	return mButtonBase->GetIsAutoSizedDepth();
-}
-
-void ToggleButton::SetIsAutoSizedDepth(bool autoSizedDepth)
-{
-	mButtonBase->SetIsAutoSizedDepth(autoSizedDepth);
 }
 
 const shared_ptr<Widget> &ToggleButton::GetFaceWidget() const

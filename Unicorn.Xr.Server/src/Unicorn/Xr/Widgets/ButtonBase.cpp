@@ -29,8 +29,7 @@ ButtonBase::ButtonBase() :
 	Widget("Button Base"),
 	mIsPressed(false),
 	mZAlignment(ContentLinearPosition::End),
-	mIsAutoSizedArea(false),
-	mIsAutoSizedDepth(true),
+	mMaxTravel(GetTheme()->GetButtonMaxTravel()),
 	mBlock(AddChild(yield_shared(new ButtonBlock()))),
 	mPlaneTop(AddChild(yield_shared(new Plane(true)))),
 	mPlaneLeft(AddChild(yield_shared(new Plane(true)))),
@@ -38,8 +37,6 @@ ButtonBase::ButtonBase() :
 	mPlaneBottom(AddChild(yield_shared(new Plane(true)))),
 	mPlaneBack(AddChild(yield_shared(new Plane(true))))
 {
-	UpdateAutoSizing();
-
 	double tauDiv4 = acos(0.0);
 
 	mPlaneTop->SetOrientation(rotx_quat(tauDiv4));
@@ -61,28 +58,6 @@ void ButtonBase::SetZAlignment(ContentLinearPosition zAlignment)
 {
 	mZAlignment = zAlignment;
 	UpdateParts(true);
-}
-
-bool ButtonBase::GetIsAutoSizedArea() const
-{
-	return mIsAutoSizedArea;
-}
-
-void ButtonBase::SetIsAutoSizedArea(bool autoSizedArea)
-{
-	mIsAutoSizedArea = autoSizedArea;
-	UpdateAutoSizing();
-}
-
-bool ButtonBase::GetIsAutoSizedDepth() const
-{
-	return mIsAutoSizedDepth;
-}
-
-void ButtonBase::SetIsAutoSizedDepth(bool autoSizedDepth)
-{
-	mIsAutoSizedDepth = autoSizedDepth;
-	UpdateAutoSizing();
 }
 
 void ButtonBase::SetFaceWidget(const shared_ptr<Widget> &faceWidget)
@@ -128,8 +103,7 @@ void ButtonBase::SetMaxTravel(double maxTravel)
 
 void ButtonBase::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
 {
-	UpdatePreferredSize();
-	UpdateAutoSizing();
+	UpdateSizeSpecs();
 }
 
 void ButtonBase::HandleTravelRatioChanged(double oldTravelRatio, double newTravelRatio)
@@ -152,7 +126,7 @@ void ButtonBase::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<doub
 void ButtonBase::HandleThemeChanged()
 {
 	UpdateParts(true);
-	UpdatePreferredSize();
+	UpdateSizeSpecs();
 }
 
 void ButtonBase::HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose)
@@ -185,7 +159,7 @@ void ButtonBase::HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose
 void ButtonBase::UpdateFaceWidget()
 {
 	UpdateFaceWidgetPose();
-	UpdatePreferredSize();
+	UpdateSizeSpecs();
 }
 
 void ButtonBase::UpdateFaceWidgetPose()
@@ -248,7 +222,7 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	}
 }
 
-void ButtonBase::UpdatePreferredSize()
+void ButtonBase::UpdateSizeSpecs()
 {
 	auto &&theme = GetTheme();
 	double preferredDepth = theme->GetButtonBlockDepth() + theme->GetButtonMaxTravel();
@@ -260,13 +234,15 @@ void ButtonBase::UpdatePreferredSize()
 		const auto faceWidgetSize = mFaceWidget->GetSize() + vec<double, 3>{buttonSlotPadding, buttonSlotPadding, buttonSlotPadding};
 		preferredDepth += Z(faceWidgetSize);
 
+		SetMinimumSize(0, 0, preferredDepth);
+
 		switch (GetFlow().Orientation)
 		{
 			case ContentOrientation::Horizontal:
 			default:
 				SetPreferredSize
 				(
-					max(X(faceWidgetSize), 4 * preferredThickness),
+					max(X(faceWidgetSize), 2 * preferredThickness),
 					max(Y(faceWidgetSize), preferredThickness),
 					preferredDepth
 				);
@@ -275,7 +251,7 @@ void ButtonBase::UpdatePreferredSize()
 				SetPreferredSize
 				(
 					max(X(faceWidgetSize), preferredThickness),
-					max(Y(faceWidgetSize), 4 * preferredThickness),
+					max(Y(faceWidgetSize), 2 * preferredThickness),
 					preferredDepth
 				);
 				break;
@@ -283,6 +259,8 @@ void ButtonBase::UpdatePreferredSize()
 	}
 	else
 	{
+		SetMinimumSize(0, 0, preferredDepth);
+
 		switch (GetFlow().Orientation)
 		{
 			case ContentOrientation::Horizontal:
@@ -303,19 +281,5 @@ void ButtonBase::UpdatePreferredSize()
 				);
 				break;
 		}
-	}
-}
-
-void ButtonBase::UpdateAutoSizing()
-{
-	switch (GetFlow().Orientation)
-	{
-		case ContentOrientation::Horizontal:
-		default:
-			SetAutoSizing(false, mIsAutoSizedArea, mIsAutoSizedDepth);
-			break;
-		case ContentOrientation::Vertical:
-			SetAutoSizing(mIsAutoSizedArea, false, mIsAutoSizedDepth);
-			break;
 	}
 }

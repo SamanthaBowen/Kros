@@ -1,9 +1,11 @@
+#include "Label.hpp"
+
 #include <algorithm>
+#include <limits>
 #include <boost/qvm/vec_access.hpp>
 
 #include <OgreSceneNode.h>
 
-#include "Label.hpp"
 #include "detail/SourceTextIterator.hpp"
 #include "Unicorn/Xr/detail/Theme.hpp"
 
@@ -46,15 +48,10 @@ Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 			}}
 		)
 	),
-	mIsAutoSizedArea(false),
-	mIsAutoSizedDepth(true),
 	mCharacterHeightSource(0.04),
 	mTextFlowSource(ContentFlow::LtrTtb),
 	mOverflowModeSource(OverflowMode::Scale)
 {
-	SetSize(0.5, 0.5, 0);
-	UpdateAutoSizing();
-
 	UpdateAlignmentAll();
 	mOgreText->SetCharacterHeight(GetCharacterHeight());
 	mOgreText->SetColour(Ogre::ColourValue::White);
@@ -105,28 +102,6 @@ Label::Label(const utf8 &name, const utf8 &value) :
 Label::Label(const utf8 &name, const utf32 &value) :
 	Label(name, utf8(value))
 {
-}
-
-bool Label::GetIsAutoSizedArea() const
-{
-	return mIsAutoSizedArea;
-}
-
-void Label::SetIsAutoSizedArea(bool autoSizedArea)
-{
-	mIsAutoSizedArea = autoSizedArea;
-	UpdateAutoSizing();
-}
-
-bool Label::GetIsAutoSizedDepth() const
-{
-	return mIsAutoSizedDepth;
-}
-
-void Label::SetIsAutoSizedDepth(bool autoSizedDepth)
-{
-	mIsAutoSizedDepth = autoSizedDepth;
-	UpdateAutoSizing();
 }
 
 any_text_iterator Label::GetCaretTextPosition(const vec<double, 3> &spacePosition)
@@ -304,18 +279,18 @@ void Label::UpdateAlignmentExternalOnly()
 		mInnerSceneNode->setPosition(X(GetSize())/2 * X(vec), Y(GetSize())/2 * Y(vec), Z(GetSize())/2 * Z(vec));
 }
 
-void Label::UpdateAutoSizing()
-{
-	SetAutoSizing(mIsAutoSizedArea, mIsAutoSizedArea, mIsAutoSizedDepth);
-}
-
 void Label::UpdateOverflow()
 {
 	if (mOverflowModeSource.GetValue() == OverflowMode::Scale)
 	{
 		if (GetSceneNode())
 		{
-			SetPreferredSize(mOgreText->GetMaxWidth(), mOgreText->GetMaxHeight(), GetTheme()->GetCaretDepth());
+			double caretDepth = GetTheme()->GetCaretDepth();
+			double infinity = numeric_limits<double>::infinity();
+
+			SetMinimumSize(0.0, 0.0, caretDepth);
+			SetPreferredSize(mOgreText->GetMaxWidth(), mOgreText->GetMaxHeight(), caretDepth);
+			SetMaximumSize(infinity, infinity, caretDepth);
 
 			auto size = GetSize();
 

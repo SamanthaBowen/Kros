@@ -7,6 +7,8 @@ using namespace std;
 using namespace std::placeholders;
 
 using namespace boost::adaptors;
+using boost::make_optional;
+using boost::optional;
 using namespace boost::qvm;
 
 using namespace Unicorn::Utils::Text;
@@ -59,11 +61,25 @@ vec<double, 3> Container::GetArrangementSize(const std::shared_ptr<Widget> &widg
 	return compartment->GetSize() - compartment->GetMarginSizeDelta();
 }
 
+vec<double, 3> Container::GetMinimumArrangementSize(const shared_ptr<Widget> &widget) const
+{
+	const auto &compartment = mCompartmentsByWidget.at(widget);
+
+	return widget->GetMinimumSize() + compartment->GetPaddingSizeDelta();
+}
+
 vec<double, 3> Container::GetPreferredArrangementSize(const shared_ptr<Widget> &widget) const
 {
 	const auto &compartment = mCompartmentsByWidget.at(widget);
 
 	return widget->GetPreferredSize() + compartment->GetPaddingSizeDelta();
+}
+
+vec<double, 3> Container::GetMaximumArrangementSize(const shared_ptr<Widget> &widget) const
+{
+	const auto &compartment = mCompartmentsByWidget.at(widget);
+
+	return widget->GetMaximumSize() + compartment->GetPaddingSizeDelta();
 }
 
 void Container::SetArrangementBox(const shared_ptr<Widget> &widget, const Box &box)
@@ -75,6 +91,22 @@ void Container::SetArrangementBox(const shared_ptr<Widget> &widget, const Box &b
 void Container::SetArrangementSize(const shared_ptr<Widget> &widget, const vec<double, 3> &size)
 {
 	widget->SetSize(size - mCompartmentsByWidget.at(widget)->GetPaddingSizeDelta());
+}
+
+void Container::SetArrangementSize(const shared_ptr<Widget> &widget, optional<double> width, optional<double> height, optional<double> depth)
+{
+	auto padding = mCompartmentsByWidget.at(widget)->GetPaddingSizeDelta();
+
+	width = width ? make_optional(*width - X(padding)) : boost::none;
+	height = height ? make_optional(*height - Y(padding)) : boost::none;
+	depth = depth ? make_optional(*depth - Z(padding)) : boost::none;
+
+	widget->SetSize(width, height, depth);
+}
+
+void Container::SetAutoSizing(const std::shared_ptr<Widget> &widget, const vec<bool, 3> &autoSizing)
+{
+	widget->SetAutoSizing(autoSizing);
 }
 
 void Container::AddWidgetInternal(const shared_ptr<Widget> &widget)
@@ -106,6 +138,7 @@ void Container::RemoveWidgetInternal(const shared_ptr<Widget> &widget)
 	{
 		RemoveChild(mCompartmentsByWidget.at(widget));
 		mCompartmentsByWidget.erase(widget);
+		widget->SetAutoSizing(true, true, true);
 
 		mWidgetRemoved(widget);
 	}

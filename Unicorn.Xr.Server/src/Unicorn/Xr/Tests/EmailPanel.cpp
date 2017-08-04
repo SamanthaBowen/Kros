@@ -32,64 +32,56 @@ EmailPanel::EmailPanel() :
 	SetGravity(ContentLinearPosition::Start);
 
 	auto toL = yield_shared(new Label("To Label", "To"));
-	toL->SetIsAutoSizedArea(true);
-	AddWidget(toL, ContentAlignment::TextStart, false);
+	toL->SetAlignment(ContentAlignment::TextStart);
+	AddWidget(toL, ContentAlignment::TextStart);
 
 	auto toF = yield_shared(new TextLineField("To Field", "dev@example.com"));
 	toF->SetAlignment(ContentAlignment::TextStart);
-	toF->SetIsAutoSizedArea(true);
-	AddWidget(toF, true);
+	AddWidget(toF);
 
 	auto ccL = yield_shared(new Label("Cc Label", "Cc"));
-	ccL->SetIsAutoSizedArea(true);
-	AddWidget(ccL, ContentAlignment::TextStart, false);
+	ccL->SetAlignment(ContentAlignment::TextStart);
+	AddWidget(ccL, ContentAlignment::TextStart);
 
 	auto ccF = yield_shared(new TextLineField("Cc Field", ""));
 	ccF->SetAlignment(ContentAlignment::TextStart);
-	ccF->SetIsAutoSizedArea(true);
-	AddWidget(ccF, true);
+	AddWidget(ccF);
 
 	auto bccL = yield_shared(new Label("Bcc Label", "Bcc"));
-	bccL->SetIsAutoSizedArea(true);
-	AddWidget(bccL, ContentAlignment::TextStart, false);
+	bccL->SetAlignment(ContentAlignment::TextStart);
+	AddWidget(bccL, ContentAlignment::TextStart);
 
 	auto bccF = yield_shared(new TextLineField("Bcc Field", ""));
 	bccF->SetAlignment(ContentAlignment::TextStart);
-	bccF->SetIsAutoSizedArea(true);
-	AddWidget(bccF, true);
+	AddWidget(bccF);
 
 	auto fromL = yield_shared(new Label("From Label", "From"));
-	fromL->SetIsAutoSizedArea(true);
-	AddWidget(fromL, ContentAlignment::TextStart, false);
+	fromL->SetAlignment(ContentAlignment::TextStart);
+	AddWidget(fromL, ContentAlignment::TextStart);
 
 	auto fromF = yield_shared(new TextLineField("From Field", ""));
 	fromF->SetAlignment(ContentAlignment::TextStart);
-	fromF->SetIsAutoSizedArea(true);
-	AddWidget(fromF, true);
+	AddWidget(fromF);
 
 	auto subjectL = yield_shared(new Label("Subject Label", "Subject"));
-	subjectL->SetIsAutoSizedArea(true);
-	AddWidget(subjectL, ContentAlignment::TextStart, false);
+	subjectL->SetAlignment(ContentAlignment::TextStart);
+	AddWidget(subjectL, ContentAlignment::TextStart);
 
 	auto subjectF = yield_shared(new TextLineField("Subject Field", "Unicorn Media Published!"));
 	subjectF->SetAlignment(ContentAlignment::TextStart);
-	subjectF->SetIsAutoSizedArea(true);
-	AddWidget(subjectF, true);
+	AddWidget(subjectF);
 
 	auto contentL = yield_shared(new Label("Content Label", "Content"));
-	contentL->SetIsAutoSizedArea(true);
-	AddWidget(contentL, ContentAlignment::TextStart, false);
+	contentL->SetAlignment(ContentAlignment::TextStart);
+	AddWidget(contentL, ContentAlignment::TextStart);
 
 	auto contentF = yield_shared(new TextField("Content Field", ""));
 	contentF->SetAlignment(ContentAlignment::TextStart);
-	contentF->SetIsAutoSizedArea(false);
 	AddWidget(contentF, true);
 
 	auto sendL = yield_shared(new Label("Send Label", "Send"));
 	sendL->SetAlignment(ContentAlignment::CenterBack);
-	sendL->SetIsAutoSizedArea(true);
 	auto sendButton = yield_shared(new ProcedureButton("Send Button", [](){}));
 	sendButton->SetFaceWidget(sendL);
-	sendButton->SetIsAutoSizedArea(true);
 	AddWidget(sendButton, true);
 }

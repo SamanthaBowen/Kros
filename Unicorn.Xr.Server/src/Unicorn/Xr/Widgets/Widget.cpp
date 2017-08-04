@@ -1,12 +1,17 @@
+#include "Widget.hpp"
+
+#include <limits>
 #include <stdexcept>
 #include <utility>
 
-#include "../Gestures/Pointing.hpp"
-#include "../Gestures/Touch.hpp"
-#include "Widget.hpp"
+#include <boost/algorithm/clamp.hpp>
+
+#include "Unicorn/Xr/Gestures/Pointing.hpp"
+#include "Unicorn/Xr/Gestures/Touch.hpp"
 
 using namespace std;
 
+using boost::algorithm::clamp;
 using boost::optional;
 using namespace boost::qvm;
 using namespace boost::signals2;
@@ -26,9 +31,11 @@ Widget::Widget() :
 Widget::Widget(const utf8 &name) :
 	Entity(name),
 	mSize({{1, 1, 1}}),
+	mSizeMinimum({0.0, 0.0, 0.0}),
 	mSizePreferred({{0.04, 0.04, 0.04}}),
-	mAutoSizing({false, false, false}),
-	mIsAutoSizedAny(false),
+	mSizeMaximum({numeric_limits<double>::infinity(), numeric_limits<double>::infinity(), numeric_limits<double>::infinity()}),
+	mIsAutoSized(true),
+	mAutoSizing({true, true, true}),
 	mPointingCount(0),
 	mTouchCount(0)
 {
@@ -37,7 +44,18 @@ Widget::Widget(const utf8 &name) :
 
 void Widget::SetSize(const vec<double, 3> &size)
 {
-	if (mIsAutoSizedAny)
+	if (mIsAutoSized)
+	{
+		if
+		(
+			X(mAutoSizing) ||
+			Y(mAutoSizing) ||
+			Z(mAutoSizing)
+		)
+			SetIsAutoSized(false);
+	}
+
+	if (mIsAutoSized)
 	{
 		vec<double, 3> autoSize;
 
@@ -51,27 +69,77 @@ void Widget::SetSize(const vec<double, 3> &size)
 		SetSizeInternal(size);
 }
 
+void Widget::SetSize(optional<double> width, optional<double> height, optional<double> depth)
+{
+	if (mIsAutoSized)
+	{
+		if
+		(
+			(width && X(mAutoSizing)) ||
+			(height && Y(mAutoSizing)) ||
+			(depth && Z(mAutoSizing))
+		)
+			SetIsAutoSized(false);
+	}
+
+	SetSize
+	(
+		width ? *width : X(mSize),
+		height ? *height : Y(mSize),
+		depth ? *depth : Z(mSize)
+	);
+}
+
 void Widget::SetSizeInternal(const vec<double, 3> &size)
 {
 	vec<double, 3> oldSize = exchange(mSize, size);
 
-	X(mSize) = max(X(mSize), 0.0);
-	Y(mSize) = max(Y(mSize), 0.0);
-	Z(mSize) = max(Z(mSize), 0.0);
+	X(mSize) = clamp(X(mSize), X(mSizeMinimum), X(mSizeMaximum));
+	Y(mSize) = clamp(Y(mSize), Y(mSizeMinimum), Y(mSizeMaximum));
+	Z(mSize) = clamp(Z(mSize), Z(mSizeMinimum), Z(mSizeMaximum));
 
-	SetGestureBoundingBox(Box(Pose(), size));
-	HandleSizeChanged(oldSize, size);
-	mSizeChanged(oldSize, size);
+	SetGestureBoundingBox(Box(Pose(), mSize));
+	HandleSizeChanged(oldSize, mSize);
+	mSizeChanged(oldSize, mSize);
+}
+
+void Widget::SetMinimumSize(const vec<double, 3> &minimumSize)
+{
+	vec<double, 3> oldSizeMinimum = exchange(mSizeMinimum, minimumSize);
+
+	// Update size.
+	SetSizeInternal(GetSize());
+
+	mSizeMinimumChanged(oldSizeMinimum, mSizeMinimum);
+}
+
+void Widget::SetMaximumSize(const vec<double, 3> &maximumSize)
+{
+	vec<double, 3> oldSizeMaximum = exchange(mSizeMaximum, maximumSize);
+
+	// Update size.
+	SetSizeInternal(GetSize());
+
+	mSizeMaximumChanged(oldSizeMaximum, mSizeMaximum);
 }
 
 void Widget::SetPreferredSize(const vec<double, 3> &preferredSize)
 {
 	vec<double, 3> oldSizePreferred = exchange(mSizePreferred, preferredSize);
 
-	if (mIsAutoSizedAny)
+	if (mIsAutoSized)
 		SetSizeInternal(GetAutomaticSize());
 
+	HandlePreferredSizeChanged(oldSizePreferred, mSizePreferred);
 	mSizePreferredChanged(oldSizePreferred, mSizePreferred);
+}
+
+void Widget::SetIsAutoSized(bool isAutoSized)
+{
+	mIsAutoSized = isAutoSized;
+
+	if (mIsAutoSized)
+		SetSizeInternal(GetAutomaticSize());
 }
 
 vec<double, 3> Widget::GetAutomaticSize() const
@@ -89,9 +157,7 @@ void Widget::SetAutoSizing(const vec<bool, 3> &autoSizing)
 {
 	mAutoSizing = autoSizing;
 
-	mIsAutoSizedAny = X(mAutoSizing) || Y(mAutoSizing) || Z(mAutoSizing);
-
-	if (mIsAutoSizedAny)
+	if (mIsAutoSized)
 		SetSizeInternal(GetAutomaticSize());
 }
 
@@ -169,10 +235,6 @@ void Widget::OnUntargetedByGesture(shared_ptr<Gesture> gesture)
 		else if (const auto &push = dynamic_pointer_cast<Push>(gesture))
 			HandlePushEnded(push);
 	}
-}
-
-void Widget::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
-{
 }
 
 void Widget::HandlePointingStarted()

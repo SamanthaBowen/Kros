@@ -120,11 +120,6 @@ void Entity::SetParent(shared_ptr<Entity> parent)
 	}
 }
 
-const unordered_set<shared_ptr<Entity>> &Entity::GetChildren() const
-{
-	return mChildren;
-}
-
 void Entity::AddChildImpl(std::shared_ptr<Entity> child)
 {
 	if (!mChildren.count(child))
@@ -147,11 +142,6 @@ bool Entity::RemoveChild(shared_ptr<Entity> child)
 	}
 	else
 		return false;
-}
-
-utf8 Entity::GetName() const
-{
-	return mName;
 }
 
 void Entity::SetName(const utf8 &name)

@@ -8,17 +8,19 @@ namespace Utils
 	/*!
 		\brief A base class for equality comparable and hashable polymorphic types.
 
-		\param T The derived type.
+		\tparam T The derived type.
 	*/
 	template <typename T>
 	class equatable
 	{
 		public:
+			//! \brief Short hand for equals.
 			bool operator ==(const T & other) const
 			{
 				return equals(other);
 			}
 
+			//! \brief Short hand for not_equals.
 			bool operator !=(const T &other) const
 			{
 				return not_equals(other);

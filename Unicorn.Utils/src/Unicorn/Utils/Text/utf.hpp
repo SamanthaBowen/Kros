@@ -21,7 +21,7 @@ namespace Text
 	class utf32;
 
 	/*!
-		\brief An explicitly UTF-8 string that can be implicitly converted.
+		\brief An explicitly UTF-8 string that can be implicitly converted to other encodings.
 	*/
 	class utf8 :
 		public detail::text_base<std::string>
@@ -69,8 +69,8 @@ namespace Text
 			}
 
 			utf8() = default;
-			utf8(std::string &&data);
-			utf8(const utf32 &u32);
+			utf8(std::string &&data);	//!< \brief Move Construct from Basic char String (assumes each char is a UTF-8 code unit)
+			utf8(const utf32 &u32);		//!< \brief Implicit Convert from UTF-32
 			utf8(std::initializer_list<char> l);
 
 			size_t length(segment_type segmentType) const;
@@ -82,7 +82,7 @@ namespace Text
 	};
 
 	/*!
-		\brief An explicitly UTF-32 string that can be implicitly converted.
+		\brief An explicitly UTF-32 string that can be implicitly converted to other encodings.
 	*/
 	class utf32 :
 		public detail::text_base<std::u32string>
@@ -130,8 +130,8 @@ namespace Text
 			}
 
 			utf32() = default;
-			utf32(std::u32string &&data);
-			utf32(const utf8 &u8);
+			utf32(std::u32string &&data);	//!< \brief Move Construct from Basic char32_t String (assumes each char32_t is a UTF-32 code unit)
+			utf32(const utf8 &u8);			//!< \brief Implicit Convert from UTF-8
 			utf32(std::initializer_list<char32_t> l);
 
 			size_t length(segment_type segmentType) const;

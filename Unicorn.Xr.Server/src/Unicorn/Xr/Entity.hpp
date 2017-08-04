@@ -92,7 +92,7 @@ namespace Xr
 
 				\return The name.
 			*/
-			Utils::Text::utf8 GetName() const;
+			const Utils::Text::utf8 &GetName() const;
 
 			/*!
 				\brief Set this entity's name.
@@ -239,6 +239,16 @@ namespace Xr
 			void UpdateSceneNodes();
 			void InvalidateSceneNodes();
 	};
+
+	inline const std::unordered_set<std::shared_ptr<Entity>> &Entity::GetChildren() const
+	{
+		return mChildren;
+	}
+
+	inline const Utils::Text::utf8 &Entity::GetName() const
+	{
+		return mName;
+	}
 
 	inline const Pose &Entity::GetPose() const
 	{

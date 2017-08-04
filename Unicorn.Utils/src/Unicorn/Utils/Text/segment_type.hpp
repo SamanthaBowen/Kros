@@ -7,12 +7,15 @@ namespace Utils
 {
 namespace Text
 {
+	/*!
+		\brief The type of text segments.
+	*/
 	enum class segment_type
 	{
-		CodeUnit = 0,
-		CodePoint = 1,
-		Character = 2,
-		Line = 4,
+		CodeUnit = 0,	//!< Code Unit (smallest unit of text supported by the encoding)
+		CodePoint = 1,	//!< Unicode Code Point
+		Character = 2,	//!< Character (also called Grapheme Clusters), which sometimes consists of multiple Code Points.
+		Line = 4,		//!< Line (separated by line breaks)
 	};
 }
 }

@@ -23,6 +23,12 @@ namespace Text
 
 	class any_text;
 
+	/*!
+		\brief A type-erased iterator of some text object.
+
+		Text processing is much harder than even I realized. These iterators are a useful tool that distinguish
+		between Unicode Code Points and Characters (also called Grapheme Clusters).
+	*/
 	class any_text_iterator
 	{
 		private:
@@ -60,22 +66,34 @@ namespace Text
 			bool operator <(const any_text_iterator &rhs) const;
 			bool operator <=(const any_text_iterator &rhs) const;
 
-			char32_t get_codepoint() const;
-			any_text get_character() const;
-			any_text get_line() const;
+			char32_t get_codepoint() const;	//!< \return If this is aligned to a Unicode Code Point, the Code Point.
+			any_text get_character() const;	//!< \return If this is aligned to a Character, the Character.
+			any_text get_line() const;		//!< \return If this is aligned to a Line, the Line.
 
-			any_text_iterator &offset(segment_type type, ssize_t amount);
-			any_text_iterator &align(segment_type type);
+			any_text_iterator &offset(segment_type type, ssize_t amount);	//!< \breif Offset this by amount of segments.
+			any_text_iterator &align(segment_type type);					//!< \breif Align this to the begining of the current segment.
 
-			size_t get_codeunit_index() const;
-			size_t get_codepoint_index() const;
-			size_t get_character_index() const;
-			size_t get_line_index() const;
-			size_t get_linechar_index() const;
+			size_t get_codeunit_index() const;	//!< \return The number of Code Units (smallest unit of the text) before this.
+			size_t get_codepoint_index() const;	//!< \return If this is aligned to a Unicode Code Point, the number of Code Points before this.
+			size_t get_character_index() const;	//!< \return If this is aligned to a Character, the number of Characters before this.
+			size_t get_line_index() const;		//!< \return If this is aligned to a Line, the number of line breaks before this.
+			size_t get_linechar_index() const;	//!< \return If this is aligned to a Character, the number of Characters before this on the same line as this.
 
+			/*!
+				\brief Get the underlying text iterator.
+
+				\tparam TextIter The underlying text iterator's type.
+				\return The underlying text iterator.
+			*/
 			template <typename TextIter>
 			TextIter &any_cast();
 
+			/*!
+				\brief Get the underlying text iterator.
+
+				\tparam TextIter The underlying text iterator's type.
+				\return The underlying text iterator.
+			*/
 			template <typename TextIter>
 			const TextIter &any_cast() const;
 		private:

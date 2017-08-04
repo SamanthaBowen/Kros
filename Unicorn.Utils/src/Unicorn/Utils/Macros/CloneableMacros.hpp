@@ -1,12 +1,30 @@
 #ifndef Unicorn_Utils_CloneableMacros_hpp
 #define Unicorn_Utils_CloneableMacros_hpp
 
+/*!
+	\brief Declare overrides for cloneable's functions.
+
+	This must be used in the declaration of the derived class of clonable.
+	This should be used in a header file.
+
+	\param base The element type of the cloneable specialization.
+	\param x The derived type.
+*/
 #define DECLARE_CLONE_OVERRIDES(base, x) \
 	virtual x *clone() const& override; \
 	virtual x *clone() && override; \
 	virtual std::shared_ptr< base > clone_shared() const& override; \
 	virtual std::shared_ptr< base > clone_shared() && override
 
+/*!
+	\brief Define overrides for cloneable's functions.
+
+	This must be used in the same scope where x makes sense.
+	This should be used in a source file.
+
+	\param base The element type of the cloneable specialization.
+	\param x The derived type.
+*/
 #define DEFINE_CLONE_OVERRIDES(base, x) \
 	x * x :: clone() const& \
 	{ \
@@ -26,6 +44,15 @@
 	} \
 	struct SemicolonRequirement
 
+/*!
+	\brief Declare and define overrides for cloneable's functions.
+
+	This must be used in the declaration of the derived class of clonable.
+	This should be used in a header file.
+
+	\param base The element type of the cloneable specialization.
+	\param x The derived type.
+*/
 #define DECLARE_AND_DEFINE_CLONE_OVERRIDES(base, x) \
 	virtual x *clone() const& override \
 	{ \

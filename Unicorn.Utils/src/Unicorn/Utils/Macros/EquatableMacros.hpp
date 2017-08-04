@@ -1,6 +1,14 @@
 #ifndef Unicorn_Utils_EquatableMacros_hpp
 #define Unicorn_Utils_EquatableMacros_hpp
 
+/*!
+	\brief Declare and define a specialization of std::hash that calls the member function hash_code.
+
+	This must be used in a global scope.
+	This should be used in a header file.
+
+	\param x The type to specialize for.
+*/
 #define DECLARE_AND_DEFINE_STD_HASH(x) \
 	namespace std \
 	{ \

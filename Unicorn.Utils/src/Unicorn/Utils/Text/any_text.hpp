@@ -27,6 +27,9 @@ namespace Text
 		std::unique_ptr<te_any_text_impl<Text>> MakeImplementation(Args &&... args);
 	}
 
+	/*!
+		\brief A type-erased text object that can be converted to UTF-8.
+	*/
 	class any_text
 	{
 		private:
@@ -64,13 +67,13 @@ namespace Text
 				mImpl = poly<detail::any_text_impl>(detail::MakeImplementation<typename std::decay<String>::type>(std::move(str)));
 			}
 
-			operator utf8() const;
-			operator utf32() const;
+			operator utf8() const;	//!< \brief Implicit Convert to UTF-8
+			operator utf32() const;	//!< \brief Implicit Convert to UTF-32
 
-			utf8 to_utf8() const;
-			utf32 to_utf32() const;
+			utf8 to_utf8() const;	//!< \brief Convert to UTF-8.
+			utf32 to_utf32() const;	//!< \brief Convert to UTF-32.
 
-			size_t length(segment_type segmentType) const;
+			size_t length(segment_type segmentType) const;	//!< \return The length of the text in segmentType units.
 			any_text_iterator begin() const;
 			any_text_iterator end() const;
 			any_text substr(const text_iterator &first, const text_iterator &last) const;
@@ -78,6 +81,9 @@ namespace Text
 			any_text_iterator erase(const any_text_iterator &first, const any_text_iterator &last);
 	};
 
+	/*!
+		\brief A type-erased reference to a text object that can be converted to UTF-8.
+	*/
 	class any_text_reference
 	{
 		private:
@@ -112,6 +118,9 @@ namespace Text
 			any_text_iterator erase(const any_text_iterator &first, const any_text_iterator &last) const;
 	};
 
+	/*!
+		\brief A type-erased readonly reference to a text object that can be converted to UTF-8.
+	*/
 	class const_any_text_reference
 	{
 		private:

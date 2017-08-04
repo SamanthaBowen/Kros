@@ -10,7 +10,7 @@ namespace Utils
 	/*!
 		\brief A base class for cloneable polymorphic types.
 
-		\param T The derived type.
+		\tparam T The derived type.
 	*/
 	template <typename T>
 	class cloneable

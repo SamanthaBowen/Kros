@@ -58,12 +58,20 @@ static shared_ptr<AdapterSource<utf8>> AdaptToString(shared_ptr<Source<double>> 
 MusicPlayerPanel::MusicPlayerPanel() :
 	LinearPanel("Music Player Panel")
 {
-	auto timeS = make_shared<StorageSource<double>>(5);
-	auto lengthS = make_shared<StorageSource<double>>(2*60 + 4);
+	auto artistS = make_shared<StorageSource<utf8>>("S.S.H.");
+	auto trackS = make_shared<StorageSource<utf8>>("Fighting of the Spirit");
+	auto timeS = make_shared<StorageSource<double>>(45);
+	auto lengthS = make_shared<StorageSource<double>>(4*60 + 10);
 	auto playingS = make_shared<StorageSource<bool>>();
 
 	SetAllowUserArrangement(false);
 	SetGravity(ContentLinearPosition::Center);
+
+	auto artistF = yield_shared(new Label("Artist Field", artistS));
+	AddWidget(artistF);
+
+	auto trackF = yield_shared(new Label("Track Field", trackS));
+	AddWidget(trackF);
 
 	auto seekC = yield_shared(new LinearPanel("Seeking Panel"));
 	seekC->SetAllowUserArrangement(false);

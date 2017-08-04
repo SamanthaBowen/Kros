@@ -18,7 +18,7 @@ namespace Utils
 		Do not use make_shared<T>(...) or shared_ptr<T>(T*). Instead, use yield_shared(new T(...))
 		to obtain a valid shared pointer.
 
-		\param T The derived type.
+		\tparam T The derived type.
 	*/
 	template <typename T>
 	class auto_shared
@@ -112,7 +112,7 @@ namespace Utils
 	template <typename T>
 	std::shared_ptr<T> yield_shared(T &obj)
 	{
-		return (std::shared_ptr<T>)(obj.yield_shared_from_this());
+		return std::static_pointer_cast<T>(obj->yield_shared_from_this());
 	}
 
 	/*!

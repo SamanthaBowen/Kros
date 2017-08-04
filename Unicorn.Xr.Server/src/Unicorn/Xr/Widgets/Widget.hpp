@@ -63,6 +63,11 @@ namespace Xr
 				void RemoveMinimumSizeChangedHandler(Func &&func) { mSizeMinimumChanged.disconnect(func); }
 
 				template <typename Func>
+				boost::signals2::connection AddMaximumSizeChangedHandler(Func &&func) { return mSizeMaximumChanged.connect(func); }
+				template <typename Func>
+				void RemoveMaximumSizeChangedHandler(Func &&func) { mSizeMaximumChanged.disconnect(func); }
+
+				template <typename Func>
 				boost::signals2::connection AddPreferredSizeChangedHandler(Func &&func) { return mSizePreferredChanged.connect(func); }
 				template <typename Func>
 				void RemovePreferredSizeChangedHandler(Func &&func) { mSizePreferredChanged.disconnect(func); }

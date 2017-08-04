@@ -26,8 +26,6 @@ TextField::TextField(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	Label(name, source),
 	mPaper(AddChild(yield_shared(new InsideOutCube())))
 {
-	// TODO: Use Padding to prevent TextSelection from clipping the back paper wall.
-
 	mOgreText->SetColour(Ogre::ColourValue::Black);
 }
 

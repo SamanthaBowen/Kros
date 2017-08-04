@@ -250,7 +250,7 @@ bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
 		mXrGesturePush->SetDirection(normalized(delta + GetAbsoluteOrientation() * vec<double, 3>{{0, 0, -2}}));
 	}
 
-	// TODO: Hack, use events instead.
+	// HACK: This is a hack. Use events instead.
 	if (auto root = GetRoot())
 	{
 		root->InjectGesture(mXrGesturePointing);

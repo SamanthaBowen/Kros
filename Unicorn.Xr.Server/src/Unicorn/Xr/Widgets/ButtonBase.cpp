@@ -28,7 +28,6 @@ using namespace Unicorn::Xr::Widgets::detail;
 ButtonBase::ButtonBase() :
 	Widget("Button Base"),
 	mIsPressed(false),
-	mZAlignment(ContentLinearPosition::End),
 	mMaxTravel(GetTheme()->GetButtonMaxTravel()),
 	mBlock(AddChild(yield_shared(new ButtonBlock()))),
 	mPlaneTop(AddChild(yield_shared(new Plane(true)))),
@@ -45,17 +44,6 @@ ButtonBase::ButtonBase() :
 	mPlaneBottom->SetOrientation(rotx_quat(-tauDiv4));
 
 	mBlockPoseChangedConnection = mBlock->AddPoseChangedHandler(bind(&ButtonBase::HandleBlockPoseChanged, this, _1, _2));
-}
-
-ContentLinearPosition ButtonBase::GetZAlignment() const
-{
-	return mZAlignment;
-}
-
-void ButtonBase::SetZAlignment(ContentLinearPosition zAlignment)
-{
-	mZAlignment = zAlignment;
-	UpdateParts(true);
 }
 
 void ButtonBase::SetFaceWidget(const shared_ptr<Widget> &faceWidget)
@@ -179,11 +167,10 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	vec<double, 3> blockSize = {{X(slotSize) - innerMargin2, Y(slotSize) - innerMargin2, theme.GetButtonBlockDepth()}};
 	const auto &slotSizeHalf = slotSize/2;
 
-	double maxTravel = mMaxTravel;
-	double blockAndSlotDepth = Z(blockSize) + maxTravel;
-	double blockAndSlotZ = ContentAlignment::GetZ(mZAlignment) * (Z(size) - blockAndSlotDepth)/2;
+	double blockAndSlotDepth = Z(blockSize) + theme.GetButtonMaxTravel();
+	//double blockAndSlotZ = ContentAlignment::GetZ(mZAlignment) * (Z(size) - blockAndSlotDepth)/2;
 
-	double slotZ = blockAndSlotZ - blockAndSlotDepth/2 + Z(slotSizeHalf);
+	double slotZ = /*blockAndSlotZ*/ - blockAndSlotDepth/2 + Z(slotSizeHalf);
 
 	mPlaneTop->SetPosition(0, Y(slotSizeHalf), slotZ);
 	mPlaneTop->SetSize(XZ0(slotSize));
@@ -200,7 +187,7 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	mPlaneBack->SetPosition(0, 0, slotZ - Z(slotSizeHalf));
 	mPlaneBack->SetSize(XY0(slotSize));
 
-	double blockZ = blockAndSlotZ + blockAndSlotDepth/2 - Z(blockSize)/2;
+	double blockZ = /*blockAndSlotZ +*/ blockAndSlotDepth/2 - Z(blockSize)/2;
 
 	// HACK: Temporarily make block unusable while we mutate it's position and size.
 	if (cancelPush)
@@ -215,13 +202,15 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	if (cancelPush)
 	{
 		// Reenable Block
-		mBlock->SetMinZ(blockZ - maxTravel);
+		mBlock->SetMinZ(blockZ - mMaxTravel);
 		mBlock->SetMaxZ(blockZ);
 	}
 }
 
 void ButtonBase::UpdateSizeSpecs()
 {
+	const double inf = numeric_limits<double>::infinity();
+
 	auto &&theme = GetTheme();
 	double preferredDepth = theme->GetButtonBlockDepth() + theme->GetButtonMaxTravel();
 	const double preferredThickness = theme->GetButtonMinimumThickness();
@@ -234,6 +223,7 @@ void ButtonBase::UpdateSizeSpecs()
 
 		// TODO: Face Widget should contribute to minimum size.
 		SetMinimumSize(0, 0, preferredDepth);
+		SetMaximumSize(inf, inf, preferredDepth);
 
 		SetPreferredSize
 		(
@@ -245,6 +235,7 @@ void ButtonBase::UpdateSizeSpecs()
 	else
 	{
 		SetMinimumSize(0, 0, preferredDepth);
+		SetMaximumSize(inf, inf, preferredDepth);
 
 		SetPreferredSize
 		(

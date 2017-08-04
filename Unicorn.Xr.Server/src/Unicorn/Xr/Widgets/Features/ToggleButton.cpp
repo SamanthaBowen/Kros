@@ -39,6 +39,15 @@ ToggleButton::ToggleButton(const utf8 &name, const shared_ptr<Source<bool>> &sou
 			}
 		);
 
+	mSizeMaximumChangedConnection =
+		mButtonBase->AddMaximumSizeChangedHandler
+		(
+			[this](auto &&o, auto &&n)
+			{
+				SetMaximumSize(n);
+			}
+		);
+
 	mSizePreferredChangedConnection =
 		mButtonBase->AddPreferredSizeChangedHandler
 		(
@@ -68,16 +77,6 @@ ToggleButton::ToggleButton(const utf8 &name, bool value) :
 		)
 	)
 {
-}
-
-ContentLinearPosition ToggleButton::GetZAlignment() const
-{
-	return mButtonBase->GetZAlignment();
-}
-
-void ToggleButton::SetZAlignment(ContentLinearPosition zAlignment)
-{
-	mButtonBase->SetZAlignment(zAlignment);
 }
 
 const shared_ptr<Widget> &ToggleButton::GetFaceWidget() const

@@ -30,9 +30,6 @@ namespace Xr
 			public:
 				ButtonBase();
 
-				Flow::ContentLinearPosition GetZAlignment() const;
-				void SetZAlignment(Flow::ContentLinearPosition zAlignment);
-
 				const std::shared_ptr<Widget> &GetFaceWidget() const;
 				void SetFaceWidget(const std::shared_ptr<Widget> &faceWidget);
 
@@ -61,9 +58,6 @@ namespace Xr
 				boost::signals2::signal<void (double oldTravelRatio, double newTravelRatio)> mTravelRatioChanged;
 				boost::signals2::signal<void ()> mPressed;
 				boost::signals2::signal<void ()> mReleased;
-
-				// TODO: Remove Z Alignment.
-				Flow::ContentLinearPosition mZAlignment;
 
 				double mMaxTravel;
 

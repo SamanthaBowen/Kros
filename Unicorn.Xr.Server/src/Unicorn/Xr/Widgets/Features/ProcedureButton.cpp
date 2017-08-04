@@ -38,6 +38,15 @@ ProcedureButton::ProcedureButton(const utf8 &name, const shared_ptr<Source<funct
 			}
 		);
 
+	mSizeMaximumChangedConnection =
+		mButtonBase->AddMaximumSizeChangedHandler
+		(
+			[this](auto &&o, auto &&n)
+			{
+				SetMaximumSize(n);
+			}
+		);
+
 	mSizePreferredChangedConnection =
 		mButtonBase->AddPreferredSizeChangedHandler
 		(
@@ -77,16 +86,6 @@ ProcedureButton::ProcedureButton(const utf8 &name, const function<void ()> &valu
 		)
 	)
 {
-}
-
-ContentLinearPosition ProcedureButton::GetZAlignment() const
-{
-	return mButtonBase->GetZAlignment();
-}
-
-void ProcedureButton::SetZAlignment(ContentLinearPosition zAlignment)
-{
-	mButtonBase->SetZAlignment(zAlignment);
 }
 
 const shared_ptr<Widget> &ProcedureButton::GetFaceWidget() const

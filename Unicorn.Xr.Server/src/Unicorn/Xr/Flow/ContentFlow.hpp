@@ -47,9 +47,11 @@ namespace Flow
 						return PrimaryDirection;
 					case ContentOrientation::Vertical:
 						return SecondaryDirection;
-					default:
+					case ContentOrientation::Auto:
 						throw std::invalid_argument("ContentFlow::GetHorizontalDirection expects a specific Orientation.");
 				}
+
+				throw std::invalid_argument("Invalid enum value.");
 			}
 
 			constexpr ContentLinearDirection GetVerticalDirection() const
@@ -60,9 +62,11 @@ namespace Flow
 						return SecondaryDirection;
 					case ContentOrientation::Vertical:
 						return PrimaryDirection;
-					default:
+					case ContentOrientation::Auto:
 						throw std::invalid_argument("ContentFlow::GetHorizontalDirection expects a specific Orientation.");
 				}
+
+				throw std::invalid_argument("Invalid enum value.");
 			}
 	};
 

@@ -83,5 +83,5 @@ EmailPanel::EmailPanel() :
 	sendL->SetAlignment(ContentAlignment::CenterBack);
 	auto sendButton = yield_shared(new ProcedureButton("Send Button", [](){}));
 	sendButton->SetFaceWidget(sendL);
-	AddWidget(sendButton, true);
+	AddWidget(sendButton, false);
 }

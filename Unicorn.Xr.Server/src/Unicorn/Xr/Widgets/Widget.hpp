@@ -24,6 +24,8 @@ namespace Xr
 
 	namespace Widgets
 	{
+		class Compartment;
+
 		namespace Containers
 		{
 			class Container;
@@ -32,6 +34,7 @@ namespace Xr
 		class Widget :
 			public Entity
 		{
+			friend class Compartment;
 			friend class Containers::Container;
 
 			public:

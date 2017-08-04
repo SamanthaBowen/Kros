@@ -68,10 +68,10 @@ MusicPlayerPanel::MusicPlayerPanel() :
 	auto seekC = yield_shared(new LinearPanel("Seeking Panel"));
 	seekC->SetAllowUserArrangement(false);
 	seekC->SetDirection(ContentDirection::Next);
-	AddWidget(seekC, true);
+	AddWidget(seekC);
 
 	auto timeF = yield_shared(new Label("Time Field", AdaptToString(timeS)));
-	seekC->AddWidget(timeF, ContentAlignment::CenterStart, false);
+	seekC->AddWidget(timeF, ContentAlignment::CenterStart);
 
 	auto timeSliderF = yield_shared(new SliderBar("Seekbar"));
 	timeSliderF->SetMinimum(0.0);
@@ -81,13 +81,13 @@ MusicPlayerPanel::MusicPlayerPanel() :
 	seekC->AddWidget(timeSliderF, ContentAlignment::Center, true);
 
 	auto lengthF = yield_shared(new Label("Length Field", AdaptToString(lengthS)));
-	seekC->AddWidget(lengthF, ContentAlignment::CenterEnd, false);
+	seekC->AddWidget(lengthF, ContentAlignment::CenterEnd);
 
 	auto controlsC = yield_shared(new LinearPanel("Controls Panel"));
 	controlsC->SetAllowUserArrangement(false);
 	controlsC->SetDirection(ContentDirection::Next);
 	controlsC->SetGravity(ContentLinearPosition::Start);
-	AddWidget(controlsC, true);
+	AddWidget(controlsC);
 
 	auto playPauseL =
 		yield_shared
@@ -107,7 +107,7 @@ MusicPlayerPanel::MusicPlayerPanel() :
 	playPauseL->SetAlignment(ContentAlignment::CenterBack);
 	auto playPauseButton = yield_shared(new ToggleButton("Play/Pause Button", playingS));
 	playPauseButton->SetFaceWidget(playPauseL);
-	controlsC->AddWidget(playPauseButton, false);
+	controlsC->AddWidget(playPauseButton);
 
 	auto stopL = yield_shared(new Label("Stop Label", "[]"));
 	stopL->SetAlignment(ContentAlignment::CenterBack);
@@ -127,5 +127,5 @@ MusicPlayerPanel::MusicPlayerPanel() :
 		);
 
 	stopButton->SetFaceWidget(stopL);
-	controlsC->AddWidget(stopButton, false);
+	controlsC->AddWidget(stopButton);
 }

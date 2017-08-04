@@ -99,7 +99,7 @@ void FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<Widget> &
 
 		auto box = Box(suggestedPose, addedSize);
 		BaseContainer::Constrict(box);
-		BaseContainer::SetArrangementBox(widget, box);
+		widget->SetPose(box.Pose);
 	}
 	else
 		BaseContainer::AddWidgetInternal(widget);
@@ -198,7 +198,7 @@ void FreeformContainer<BaseContainer>::HandleSizeChanged(const vec<double, 3> &o
 			Z(box.Pose.Position) = clamp(Z(box.Pose.Position) - minZOff - maxZOff, minZ, maxZ);
 		}
 
-		BaseContainer::SetArrangementBox(widget, box);
+		widget->SetPose(box.Pose);
 	}
 }
 
@@ -290,7 +290,7 @@ void FreeformContainer<BaseContainer>::HandleCompartmentReleased(const std::shar
 		Z(box.Pose.Position) = clamp(Z(box.Pose.Position) - minZOff - maxZOff, minZ, maxZ);
 	}
 
-	BaseContainer::SetArrangementBox(widget, box);
+	widget->SetPose(box.Pose);
 }
 
 template <typename BaseContainer>

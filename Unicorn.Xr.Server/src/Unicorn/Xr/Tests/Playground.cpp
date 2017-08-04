@@ -129,7 +129,7 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 	auto fpsLabelSpace = yield_shared(new FreeformSpace());
 	superspace->AddWidget(fpsLabelSpace);
 	fpsLabelSpace->SetPose({{0.0, 0.6, -0.85}}, rotx_quat(acos(0.0)/2));
-	fpsLabelSpace->SetSize({{1, 0.25, 0.05}});
+	fpsLabelSpace->SetSize({1, 0.25, 0.05});
 	fpsLabelSpace->SetAllowUserArrangement(false);
 
 	shared_ptr<Label> fpsLabel = yield_shared(new Label("FPS Label"));

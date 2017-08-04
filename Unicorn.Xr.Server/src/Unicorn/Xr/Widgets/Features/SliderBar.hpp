@@ -82,7 +82,7 @@ namespace Features
 			virtual void HandleValueChanged(boost::optional<const double &> oldValue, boost::optional<const double &> newValue) override;
 			void HandleMinOrMaxChanged();
 			void HandleSnapsToTicksChanged();
-			void HandleSliderHandleMoved();
+			void HandleSliderHandleMoved(const Pose &oldPose, const Pose &newPose);
 			void HandleSliderHandleReleased();
 			void HandleTickGrabbed(detail::SliderTrackTick *tick, const std::shared_ptr<Gestures::Grab> &grab);
 

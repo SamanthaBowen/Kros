@@ -29,8 +29,6 @@ TextField::TextField(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	// TODO: Use Padding to prevent TextSelection from clipping the back paper wall.
 
 	mOgreText->SetColour(Ogre::ColourValue::Black);
-
-	SetSize(0.5, 0.5, 0);
 }
 
 TextField::TextField(const utf8 &name, const utf8 &value) :

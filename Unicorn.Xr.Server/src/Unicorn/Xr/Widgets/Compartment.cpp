@@ -10,6 +10,7 @@
 #include "Unicorn/Xr/Widgets/Fencing/Fence.hpp"
 
 using namespace std;
+using boost::make_optional;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
@@ -68,7 +69,21 @@ bool Compartment::GetFenceVisible() const
 void Compartment::SetFenceVisible(bool fenceVisible)
 {
 	mFence->SetVisible(fenceVisible);
-	mInner->SetSize(GetSize() - GetMarginSizeDelta() - GetPaddingSizeDelta());
+
+	if (mInner->GetIsAutoSized())
+	{
+		auto autoSizing = mInner->GetAutoSizing();
+		auto sizeNonauto = GetSize() - GetMarginSizeDelta() - GetPaddingSizeDelta();
+
+		mInner->SetSize
+		(
+			X(autoSizing) ? boost::none : make_optional(X(sizeNonauto)),
+			Y(autoSizing) ? boost::none : make_optional(Y(sizeNonauto)),
+			Z(autoSizing) ? boost::none : make_optional(Z(sizeNonauto))
+		);
+	}
+	else
+		mInner->SetSize(GetSize() - GetMarginSizeDelta() - GetPaddingSizeDelta());
 }
 
 bool Compartment::GetAllowUserMovement() const

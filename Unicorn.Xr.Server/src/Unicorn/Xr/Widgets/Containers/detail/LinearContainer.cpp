@@ -168,6 +168,8 @@ void LinearContainer<BaseContainer>::HandleSizeChanged(const vec<double, 3> &old
 {
 	if (oldSize != newSize)
 		UpdateLayout();
+	else
+		[](bool x){}(true);
 }
 
 template <typename BaseContainer>
@@ -203,12 +205,7 @@ void LinearContainer<BaseContainer>::HandleCompartmentMoved(const shared_ptr<Wid
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::HandleCompartmentResized(const shared_ptr<Widget> &widget, const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
-	if (!mAlteringLayout)
-	{
-		mAlteringLayout = true;
-		UpdateLayout();
-		mAlteringLayout = false;
-	}
+	UpdateLayout();
 }
 
 static inline vec<double, 3> cwise_product(const vec<double, 3> &a, const vec<double, 3> &b)
@@ -251,6 +248,11 @@ void LinearContainer<BaseContainer>::HandleCompartmentReleased(const shared_ptr<
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::UpdateLayout()
 {
+	if (mAlteringLayout)
+		return;
+
+	mAlteringLayout = true;
+
 	auto expandingWidgetCount = mWidgetsIndexed.size();
 	auto freeSize = BaseContainer::GetSize();
 	auto dirD = GetDirection().GetPhysicalDirection(BaseContainer::GetFlow());
@@ -258,8 +260,6 @@ void LinearContainer<BaseContainer>::UpdateLayout()
 	double widgetWidth = (dirD.Axis != ContentAxis::X) ? X(freeSize) : X(freeSize)/expandingWidgetCount;
 	double widgetHeight = (dirD.Axis != ContentAxis::Y) ? Y(freeSize) : Y(freeSize)/expandingWidgetCount;
 	double widgetDepth = (dirD.Axis != ContentAxis::Z) ? Z(freeSize) : Z(freeSize)/expandingWidgetCount;
-
-	double limit = dirD.GetAxisAlignedComponentOf(freeSize);
 
 	for (auto &&widgetInfoPair : mInfosByWidget)
 	{
@@ -291,21 +291,21 @@ void LinearContainer<BaseContainer>::UpdateLayout()
 				case ContentAxis::X:
 					if (X(BaseContainer::GetMaximumArrangementSize(widget)) <= widgetWidth)
 					{
-						BaseContainer::SetArrangementSize(widget, {widgetWidth, widgetHeight, widgetDepth});
+						BaseContainer::SetArrangementSize(widget, widgetWidth, boost::none, boost::none);
 						expand = false;
 					}
 					break;
 				case ContentAxis::Y:
 					if (Y(BaseContainer::GetMaximumArrangementSize(widget)) <= widgetHeight)
 					{
-						BaseContainer::SetArrangementSize(widget, {widgetWidth, widgetHeight, widgetDepth});
+						BaseContainer::SetArrangementSize(widget, boost::none, widgetHeight, boost::none);
 						expand = false;
 					}
 					break;
 				case ContentAxis::Z:
 					if (Z(BaseContainer::GetMaximumArrangementSize(widget)) <= widgetDepth)
 					{
-						BaseContainer::SetArrangementSize(widget, {widgetWidth, widgetHeight, widgetDepth});
+						BaseContainer::SetArrangementSize(widget, boost::none, boost::none, widgetDepth);
 						expand = false;
 					}
 					break;
@@ -341,9 +341,9 @@ void LinearContainer<BaseContainer>::UpdateLayout()
 					break;
 			}
 		}
-
-		limit -= dirD.GetAxisAlignedComponentOf(widgetArrangementSize);
 	}
+
+	// TODO: What happens if non-expanding Widget alone are too big?
 
 	widgetWidth = (dirD.Axis != ContentAxis::X) ? X(freeSize) : X(freeSize)/expandingWidgetCount;
 	widgetHeight = (dirD.Axis != ContentAxis::Y) ? Y(freeSize) : Y(freeSize)/expandingWidgetCount;
@@ -358,8 +358,13 @@ void LinearContainer<BaseContainer>::UpdateLayout()
 
 		if (!BaseContainer::GetCompartment(widget)->GetGrabbed())
 		{
-			if (widgetInfoPair.second.Expand || limit < 0)
+			if (widgetInfoPair.second.Expand)// || limit < 0)
 				BaseContainer::SetArrangementSize(widget, {widgetWidth, widgetHeight, widgetDepth});
+			/*else if (limit < 0)
+			{
+				BaseContainer::SetAutoSizing(widget, {false, false, false});
+				BaseContainer::SetArrangementSize(widget, widgetWidth, widgetHeight, widgetDepth);
+			}*/
 			else
 			{
 				switch (dirD.Axis)
@@ -418,6 +423,8 @@ void LinearContainer<BaseContainer>::UpdateLayout()
 				break;
 		}
 	}
+
+	mAlteringLayout = false;
 
 	BaseContainer::SetMinimumSize(minimumSize);
 	BaseContainer::SetPreferredSize(preferredSize);

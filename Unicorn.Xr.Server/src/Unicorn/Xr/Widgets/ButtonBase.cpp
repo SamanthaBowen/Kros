@@ -45,8 +45,6 @@ ButtonBase::ButtonBase() :
 	mPlaneBottom->SetOrientation(rotx_quat(-tauDiv4));
 
 	mBlockPoseChangedConnection = mBlock->AddPoseChangedHandler(bind(&ButtonBase::HandleBlockPoseChanged, this, _1, _2));
-
-	SetSize({{0.1, 0.1, 0.1}});
 }
 
 ContentLinearPosition ButtonBase::GetZAlignment() const
@@ -231,55 +229,28 @@ void ButtonBase::UpdateSizeSpecs()
 	if (mFaceWidget)
 	{
 		const auto buttonSlotPadding = theme->GetButtonSlotInnerMargin();
-		const auto faceWidgetSize = mFaceWidget->GetSize() + vec<double, 3>{buttonSlotPadding, buttonSlotPadding, buttonSlotPadding};
+		const auto faceWidgetSize = mFaceWidget->GetSize();
 		preferredDepth += Z(faceWidgetSize);
 
+		// TODO: Face Widget should contribute to minimum size.
 		SetMinimumSize(0, 0, preferredDepth);
 
-		switch (GetFlow().Orientation)
-		{
-			case ContentOrientation::Horizontal:
-			default:
-				SetPreferredSize
-				(
-					max(X(faceWidgetSize), 2 * preferredThickness),
-					max(Y(faceWidgetSize), preferredThickness),
-					preferredDepth
-				);
-				break;
-			case ContentOrientation::Vertical:
-				SetPreferredSize
-				(
-					max(X(faceWidgetSize), preferredThickness),
-					max(Y(faceWidgetSize), 2 * preferredThickness),
-					preferredDepth
-				);
-				break;
-		}
+		SetPreferredSize
+		(
+			max(X(faceWidgetSize) + buttonSlotPadding, preferredThickness),
+			max(Y(faceWidgetSize) + buttonSlotPadding, preferredThickness),
+			preferredDepth
+		);
 	}
 	else
 	{
 		SetMinimumSize(0, 0, preferredDepth);
 
-		switch (GetFlow().Orientation)
-		{
-			case ContentOrientation::Horizontal:
-			default:
-				SetPreferredSize
-				(
-					4 * preferredThickness,
-					preferredThickness,
-					preferredDepth
-				);
-				break;
-			case ContentOrientation::Vertical:
-				SetPreferredSize
-				(
-					preferredThickness,
-					4 * preferredThickness,
-					preferredDepth
-				);
-				break;
-		}
+		SetPreferredSize
+		(
+			preferredThickness,
+			preferredThickness,
+			preferredDepth
+		);
 	}
 }

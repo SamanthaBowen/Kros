@@ -1,6 +1,8 @@
 #define BOOST_BIND_NO_PLACEHOLDERS
 
 #include "SliderBar.hpp"
+
+#include <limits>
 #include "detail/SliderHandle.hpp"
 #include "detail/SliderTrackSegment.hpp"
 #include "detail/SliderTrackTick.hpp"
@@ -53,7 +55,7 @@ SliderBar::SliderBar(const utf8 &name, const shared_ptr<Source<double>> &source)
 	mMaximumSource.AddValueChangedHandler(minOrMaxChangedHandler);
 	mSnapsToTicksSource.AddValueChangedHandler(bind(&SliderBar::HandleSnapsToTicksChanged, this));
 
-	mHandle->AddPoseChangedHandler(bind(&SliderBar::HandleSliderHandleMoved, this));
+	mHandle->AddPoseChangedHandler(bind(&SliderBar::HandleSliderHandleMoved, this, _1, _2));
 	mHandle->mGrabDetached.connect(bind(&SliderBar::HandleSliderHandleReleased, this));
 
 	mTrackTickStart->mGrabStarted.connect(bind(&SliderBar::HandleTickGrabbed, this, mTrackTickStart.get(), _1));
@@ -190,9 +192,9 @@ void SliderBar::HandleTickGrabbed(SliderTrackTick *tick, const shared_ptr<Grab> 
 	mHandle->AttachGrab(grab);
 }
 
-void SliderBar::HandleSliderHandleMoved()
+void SliderBar::HandleSliderHandleMoved(const Pose &oldPose, const Pose &newPose)
 {
-	if (mHandle->GetIsGrabbed())
+	if (mHandle->GetIsGrabbed() && (oldPose != newPose))
 	{
 		double minPa = Pa(mTrackTickStart->GetPosition());
 		double rangePa = Pa(mTrackTickEnd->GetPosition()) - minPa;
@@ -212,6 +214,8 @@ void SliderBar::HandleSliderHandleReleased()
 
 void SliderBar::UpdateSizeSpecs()
 {
+	const double inf = numeric_limits<double>::infinity();
+
 	auto &&theme = GetTheme();
 	double height = theme->GetSliderHandleHeight();
 	double depth = theme->GetSliderHandleDepth();
@@ -220,12 +224,14 @@ void SliderBar::UpdateSizeSpecs()
 	switch (orientation)
 	{
 		case ContentOrientation::Horizontal:
-		default:
+		case ContentOrientation::Auto:
 			SetMinimumSize(0, height, depth);
+			SetMaximumSize(inf, height, depth);
 			SetPreferredSize(4 * height, height, depth);
 			break;
 		case ContentOrientation::Vertical:
 			SetMinimumSize(height, 0, depth);
+			SetMaximumSize(height, inf, depth);
 			SetPreferredSize(height, 4 * height, depth);
 			break;
 	}

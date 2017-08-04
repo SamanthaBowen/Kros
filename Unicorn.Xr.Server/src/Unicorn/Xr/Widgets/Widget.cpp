@@ -30,7 +30,7 @@ Widget::Widget() :
 
 Widget::Widget(const utf8 &name) :
 	Entity(name),
-	mSize({{1, 1, 1}}),
+	mSize({0, 0, 0}),
 	mSizeMinimum({0.0, 0.0, 0.0}),
 	mSizePreferred({{0.04, 0.04, 0.04}}),
 	mSizeMaximum({numeric_limits<double>::infinity(), numeric_limits<double>::infinity(), numeric_limits<double>::infinity()}),
@@ -82,11 +82,13 @@ void Widget::SetSize(optional<double> width, optional<double> height, optional<d
 			SetIsAutoSized(false);
 	}
 
-	SetSize
+	SetSizeInternal
 	(
-		width ? *width : X(mSize),
-		height ? *height : Y(mSize),
-		depth ? *depth : Z(mSize)
+		{
+			width ? *width : X(mSize),
+			height ? *height : Y(mSize),
+			depth ? *depth : Z(mSize)
+		}
 	);
 }
 

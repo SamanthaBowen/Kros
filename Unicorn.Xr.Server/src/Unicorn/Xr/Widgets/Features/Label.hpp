@@ -23,6 +23,9 @@ namespace Xr
 	{
 		namespace Features
 		{
+			/*!
+				\brief A readonly label that binds to text.
+			*/
 			class Label :
 				public TextFeature<Utils::Text::utf8>
 			{

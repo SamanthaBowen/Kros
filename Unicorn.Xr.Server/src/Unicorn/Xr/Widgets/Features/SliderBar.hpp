@@ -24,6 +24,9 @@ namespace Features
 		class SliderTrackTick;
 	}
 
+	/*!
+		\brief A slider bar that binds to a number value, given a minimum and a maximum.
+	*/
 	class SliderBar :
 		public Feature<double>
 	{

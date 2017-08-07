@@ -53,6 +53,9 @@ namespace Xr
 			boost::qvm::vec<double, 3> Position;
 			boost::qvm::quat<double> Orientation;
 
+			/*!
+				\return The transformation matrix from the self/local space to the parent space.
+			*/
 			boost::qvm::mat<double, 4, 4> GetSelfToParentTransformationMatrix() const
 			{
 				boost::qvm::mat<double, 4, 4> m;
@@ -67,11 +70,17 @@ namespace Xr
 				return m;
 			}
 
+			/*!
+				\return The transformation matrix from the parent space to the self/local space.
+			*/
 			boost::qvm::mat<double, 4, 4> GetParentToSelfTransformationMatrix() const
 			{
 				return boost::qvm::inverse(GetSelfToParentTransformationMatrix());
 			}
 
+			/*!
+				\return If this Pose and origin are in the same space, this Pose transformed to origin's space.
+			*/
 			inline Pose RelativeTo(const Pose &origin) const
 			{
 				return

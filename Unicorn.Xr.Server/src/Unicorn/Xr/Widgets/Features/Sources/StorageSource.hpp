@@ -58,6 +58,9 @@ namespace Sources
 		};
 	}
 
+	/*!
+		\return A Source that stores its own object to read from and write to.
+	*/
 	template <typename T>
 	class StorageSource :
 		public detail::StorageSourceBase<T>

@@ -17,15 +17,39 @@ namespace Widgets
 
 	namespace Containers
 	{
+		/*!
+			\brief Base class of Widget containers with public access.
+		*/
 		class Container :
 			public Widget
 		{
 			public:
 				Container(const Utils::Text::utf8 &name);
 
+				/*!
+					\brief Gets the set of Widgets added to this Container through Container methods.
+
+					Gets the set of Widgets added to this Container through Container methods. This set is always a subset of
+					the Entity.Children, and usually a proper subset since some children serve as visual decoration not to be
+					accessible from this set.
+
+					\return Whether the user can rearrange the layout of the Widgets.
+				*/
 				auto GetWidgets() -> decltype(std::declval<std::unordered_map<std::shared_ptr<Widget>, std::shared_ptr<Compartment>>>() | boost::adaptors::map_keys);
 
+				/*!
+					\brief Get whether the user can rearrange the layout of the Widgets.
+
+					\return Whether the user can rearrange the layout of the Widgets.
+				*/
 				bool GetAllowUserArrangement() const;
+
+				/*!
+					\brief Sets whether the user can rearrange the layout of the Widgets.
+
+					Sets whether the user can rearrange the layout of the Widgets, within the constraints of this container
+					type.
+				*/
 				void SetAllowUserArrangement(bool allowUserArrangement);
 			protected:
 				//virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;

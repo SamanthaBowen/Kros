@@ -21,6 +21,9 @@ namespace Containers
 		extern template class LinearContainer<Space>;
 	}
 
+	/*!
+		\brief A 3D spatial container where the Widgets are arranged along a set direction.
+	*/
 	class LinearSpace :
 		public detail::LinearContainer<Space>
 	{

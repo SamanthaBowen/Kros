@@ -15,6 +15,9 @@ namespace Xr
 	{
 		namespace Features
 		{
+			/*!
+				\brief A button that invokes a binded procedure when pressed.
+			*/
 			class ProcedureButton :
 				public Feature<std::function<void ()>>
 			{

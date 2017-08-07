@@ -17,6 +17,9 @@ namespace Containers
 		extern template class FreeformContainer<Panel>;
 	}
 
+	/*!
+		\brief A roughly-flat planar container where the Widgets' Poses are set by the programmer (or user) and then clamped.
+	*/
 	class FreeformPanel :
 		public detail::FreeformContainer<Panel>
 	{

@@ -15,6 +15,9 @@ namespace Features
 {
 namespace Sources
 {
+	/*!
+		\return A Source that contains functions to handle reading and writing.
+	*/
 	template <typename T>
 	class PropertySource :
 		public Source<T>

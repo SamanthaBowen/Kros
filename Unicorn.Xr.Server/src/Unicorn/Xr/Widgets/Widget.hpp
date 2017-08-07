@@ -31,6 +31,9 @@ namespace Xr
 			class Container;
 		}
 
+		/*!
+			\brief Base class of user control Entities that can react to user gestures and input.
+		*/
 		class Widget :
 			public Entity
 		{
@@ -41,20 +44,39 @@ namespace Xr
 				Widget();
 				Widget(const Utils::Text::utf8 &name);
 
-				const boost::qvm::vec<double, 3> &GetSize() const;
-				void SetSize(const boost::qvm::vec<double, 3> &size);
-				void SetSize(double width, double height, double depth);
+
+				const boost::qvm::vec<double, 3> &GetSize() const;			//!< \return This widgets's size.
+				void SetSize(const boost::qvm::vec<double, 3> &size);		//!< \brief Set this widgets's size.
+				void SetSize(double width, double height, double depth);	//!< \brief Set this widgets's size.
 
 				template <typename Func>
 				boost::signals2::connection AddSizeChangedHandler(Func &&func) { return mSizeChanged.connect(func); }
 				template <typename Func>
 				void RemoveSizeChangedHandler(Func &&func) { mSizeChanged.disconnect(func); }
 
-				const boost::qvm::vec<double, 3> &GetMinimumSize() const;
-				const boost::qvm::vec<double, 3> &GetMaximumSize() const;
+				const boost::qvm::vec<double, 3> &GetMinimumSize() const;	//!< \return This widgets's minimum size.
+				const boost::qvm::vec<double, 3> &GetMaximumSize() const;	//!< \return This widgets's maximum size.
+
+				/*!
+					\brief Gets this widget's preferred size.
+
+					The preferred size is used when IsAutoSized is true for each dimension where the Container (if there is one)
+					leaves unaltered.
+
+					\return This widgets's preferred size.
+				*/
 				const boost::qvm::vec<double, 3> &GetPreferredSize() const;
 
-				bool GetIsAutoSized() const;
+				bool GetIsAutoSized() const;			//!< \return Whether this widget's size is automatically set.
+
+				/*!
+					\brief Sets whether this widget's size is automatically set.
+
+					If IsAutoSized is true, the preferred size is used for each dimension where the Container (if there is one)
+					leaves unaltered.
+
+					If the programmer manually calls SetSize, it may cause IsAutoSized to be set to false.
+				*/
 				void SetIsAutoSized(bool isAutoSized);
 
 				template <typename Func>

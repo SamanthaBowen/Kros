@@ -17,6 +17,9 @@ namespace Containers
 		extern template class FreeformContainer<Space>;
 	}
 
+	/*!
+		\brief A 3D spatial container where the Widgets' Poses are set by the programmer (or user).
+	*/
 	class FreeformSpace :
 		public detail::FreeformContainer<Space>
 	{

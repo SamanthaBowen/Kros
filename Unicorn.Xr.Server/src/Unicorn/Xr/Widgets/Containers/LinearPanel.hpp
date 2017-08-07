@@ -21,6 +21,9 @@ namespace Containers
 		extern template class LinearContainer<Panel>;
 	}
 
+	/*!
+		\brief A roughly-flat planar container where the Widgets are arranged along a set direction.
+	*/
 	class LinearPanel :
 		public detail::LinearContainer<Panel>
 	{

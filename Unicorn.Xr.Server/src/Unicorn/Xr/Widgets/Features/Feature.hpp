@@ -21,6 +21,14 @@ namespace Widgets
 {
 namespace Features
 {
+	/*!
+		\brief A base class of Widgets that are bound to data or a function via a Source.
+
+		A base class of Widgets that are bound to data or a function via a Source.
+		This allows quick development of UI applications.
+
+		\tparam T The type of object to bind to.
+	*/
 	template <typename T>
 	class Feature :
 		public Widget
@@ -56,11 +64,17 @@ namespace Features
 
 			virtual ~Feature() = default;
 
+			/*!
+				\return The Source that represents an object location to read or write.
+			*/
 			std::shared_ptr<Source<T>> GetSource() const
 			{
 				return mWrapperSource.GetInnerSource();
 			}
 
+			/*!
+				\brief Set the Source that represents an object location to read or write.
+			*/
 			void SetSource(std::shared_ptr<Source<T>> source)
 			{
 				mWrapperSource.SetInnerSource(source);
@@ -71,11 +85,17 @@ namespace Features
 			template <typename Func>
 			void RemoveSourceChangedHandler(Func &&func) { mWrapperSource.RemoveInnerSourceChangedHandler(func); }
 
+			/*!
+				\return The current value of the binded Source.
+			*/
 			const T GetValue() const
 			{
 				return mWrapperSource.GetValue();
 			}
 
+			/*!
+				\brief Set the current value of the binded Source.
+			*/
 			void SetValue(const T &value)
 			{
 				mWrapperSource.SetValue(value);

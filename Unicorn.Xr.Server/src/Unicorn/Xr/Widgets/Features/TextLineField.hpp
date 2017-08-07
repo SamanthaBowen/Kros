@@ -11,6 +11,12 @@ namespace Widgets
 {
 namespace Features
 {
+	/*!
+		\brief A text box that binds to line of text that can write to the text if permitted.
+
+		A text box that binds to line of text that can write to the text if permitted. Technically it can bind to text with
+		line breaks, but it will be displayed weirdly.
+	*/
 	class TextLineField :
 		public TextField
 	{

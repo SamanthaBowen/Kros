@@ -28,14 +28,14 @@ namespace Expressions
 			template <typename Stream>
 			static std::shared_ptr<Placeholder> deserialize(Stream &stream)
 			{
-				std::shared_ptr<Symbol> symbol;
+				std::shared_ptr<const Symbol> symbol;
 				stream >> symbol;
 
 				return std::make_shared<Placeholder>(symbol);
 			}
 
 			Placeholder() = delete;
-			Placeholder(std::shared_ptr<Symbol> symbol);
+			Placeholder(const std::shared_ptr<const Symbol> &symbol);
 
 			virtual bool equals(const Expression &other) const override;
 			virtual std::size_t hash_code() const override;
@@ -48,10 +48,10 @@ namespace Expressions
 			virtual bool PatternMatches
 			(
 				const std::shared_ptr<const Expression> &expression,
-				std::unordered_map<std::shared_ptr<Symbol>, std::shared_ptr<const Expression>> &placeholderValues
+				std::unordered_map<std::shared_ptr<const Symbol>, std::shared_ptr<const Expression>> &placeholderValues
 			) const override;
 		private:
-			std::shared_ptr<Symbol> mSymbol;
+			std::shared_ptr<const Symbol> mSymbol;
 	};
 }
 }

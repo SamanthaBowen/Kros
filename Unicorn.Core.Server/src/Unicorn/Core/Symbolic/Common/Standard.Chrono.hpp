@@ -3,8 +3,7 @@
 
 #include <memory>
 
-#include "../../Symbolic/Common/detail/DeclarationMacros.hpp"
-#include "../../Symbolic/Common/Standard.hpp"
+#include "Standard.hpp"
 
 #define DECLARE_MONTH(x) \
 	DECLARE_GLOBAL_MEMBER(Standard::Chrono::Month, x)

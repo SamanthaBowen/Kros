@@ -8,7 +8,7 @@ using namespace Unicorn::Utils;
 
 using namespace Unicorn::Core::Symbolic::Expressions;
 
-SymbolOf::SymbolOf(shared_ptr<Symbol> symbol) :
+SymbolOf::SymbolOf(const shared_ptr<const Symbol> &symbol) :
 	mSymbol(symbol)
 {
 }
@@ -48,7 +48,7 @@ Expression::ExpressionType SymbolOf::GetType() const
 bool SymbolOf::PatternMatches
 (
 	const shared_ptr<const Expression> &expression,
-	unordered_map<shared_ptr<Symbol>, shared_ptr<const Expression>> &placeholderValues
+	unordered_map<shared_ptr<const Symbol>, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
 	return equals(*expression);

@@ -3,8 +3,7 @@
 
 #include <memory>
 
-#include "../../Symbolic/Common/detail/DeclarationMacros.hpp"
-#include "../../Symbolic/Common/Standard.Collections.hpp"
+#include "Standard.Collections.hpp"
 
 namespace Unicorn
 {

@@ -50,7 +50,7 @@ Expression::ExpressionType Apply::GetType() const
 bool Apply::PatternMatches
 (
 	const shared_ptr<const Expression> &expression,
-	unordered_map<shared_ptr<Symbol>, shared_ptr<const Expression>> &placeholderValues
+	unordered_map<shared_ptr<const Symbol>, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
 	if (ExpressionType::Apply == expression->GetType())

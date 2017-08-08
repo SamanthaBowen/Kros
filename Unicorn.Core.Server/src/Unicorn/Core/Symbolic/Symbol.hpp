@@ -5,6 +5,8 @@
 #include <string>
 #include <unordered_map>
 
+#include "SymbolRef.hpp"
+
 namespace Unicorn
 {
 namespace Core
@@ -16,22 +18,27 @@ namespace Core
 		class Symbol
 		{
 			friend class Core::Interface;
+			friend class SymbolRef;
 
 			public:
-				virtual std::shared_ptr<Core::Interface> GetInterface();
-				std::shared_ptr<Symbol> GetSupersymbol() const;
+				std::shared_ptr<const Core::Interface> GetInterface() const;
+				std::shared_ptr<Core::Interface> GetInterface();
+				std::shared_ptr<const Symbol> GetSupersymbol() const;
 				std::string GetName() const;
 				std::string GetFullName() const;
+				std::shared_ptr<const Symbol> GetSubsymbol(const std::string &name) const;
 				std::shared_ptr<Symbol> GetSubsymbol(const std::string &name);
 
 				std::shared_ptr<Symbol> CreateSubsymbol(const std::string &name);
+			protected:
+				Symbol(Core::Interface *interface, uint32_t supersymbolIndex, const std::string &name, uint32_t index);
+				~Symbol();
 			private:
-				std::shared_ptr<Core::Interface> mInterface;
-				std::weak_ptr<Symbol> mSupersymbol;
+				Core::Interface *mInterface;
+				uint32_t mSupersymbolIndex;
 				std::string mName;
-				std::unordered_map<std::string, std::unique_ptr<Symbol>> mSubsymbolsByName;
-
-				Symbol(std::shared_ptr<Core::Interface> interface, Symbol *supersymbol, const std::string &name);
+				std::unordered_map<std::string, uint32_t> mSubsymbolsIndexesByName;
+				uint32_t mIndex;
 		};
 	}
 }

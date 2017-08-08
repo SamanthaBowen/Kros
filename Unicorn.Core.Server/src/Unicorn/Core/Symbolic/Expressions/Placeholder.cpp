@@ -8,7 +8,7 @@ using namespace Unicorn::Utils;
 
 using namespace Unicorn::Core::Symbolic::Expressions;
 
-Placeholder::Placeholder(shared_ptr<Symbol> symbol) :
+Placeholder::Placeholder(const shared_ptr<const Symbol> &symbol) :
 	mSymbol(symbol)
 {
 }
@@ -55,7 +55,7 @@ Expression::ExpressionType Placeholder::GetType() const
 bool Placeholder::PatternMatches
 (
 	const shared_ptr<const Expression> &expression,
-	unordered_map<shared_ptr<Symbol>, shared_ptr<const Expression>> &placeholderValues
+	unordered_map<shared_ptr<const Symbol>, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
 	placeholderValues.insert(make_pair(mSymbol, expression));

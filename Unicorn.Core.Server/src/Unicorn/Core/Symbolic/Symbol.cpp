@@ -1,19 +1,39 @@
-#include "../Symbolic/Symbol.hpp"
+#include "Symbol.hpp"
+
+#include "detail/Subsymbol.hpp"
+#include "Unicorn/Core/Interface.hpp"
 
 using namespace std;
+
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::detail;
 
-// TODO: Separate Subsymbol type.
+Symbol::Symbol(Core::Interface *interface, uint32_t supersymbolIndex, const std::string &name, uint32_t index) :
+	mInterface(interface),
+	mSupersymbolIndex(supersymbolIndex),
+	mName(name),
+	mIndex(index)
+{
+}
+
+Symbol::~Symbol()
+{
+}
+
+shared_ptr<const Interface> Symbol::GetInterface() const
+{
+	return mInterface->shared_from_this();
+}
 
 shared_ptr<Interface> Symbol::GetInterface()
 {
-	return mInterface;
+	return mInterface->shared_from_this();
 }
 
-shared_ptr<Symbol> Symbol::GetSupersymbol() const
+shared_ptr<const Symbol> Symbol::GetSupersymbol() const
 {
-	return mSupersymbol.lock();
+	return shared_ptr<const Symbol>(GetInterface(), mInterface->GetSymbol(mSupersymbolIndex));
 }
 
 string Symbol::GetName() const
@@ -30,7 +50,7 @@ string Symbol::GetFullName() const
 	else
 		name = '\'' + mName + '\'';
 
-	shared_ptr<Symbol> supersymbol = mSupersymbol.lock();
+	auto supersymbol = GetSupersymbol();
 
 	if (supersymbol)
 		return supersymbol->GetFullName() + '.' + mName;
@@ -38,23 +58,27 @@ string Symbol::GetFullName() const
 		return mName;
 }
 
+shared_ptr<const Symbol> Symbol::GetSubsymbol(const string &name) const
+{
+	if (mSubsymbolsIndexesByName.count(name))
+		return shared_ptr<const Symbol>(GetInterface(), mInterface->GetSymbol(mSubsymbolsIndexesByName.at(name)));
+	else
+		return nullptr;
+}
+
 shared_ptr<Symbol> Symbol::GetSubsymbol(const string &name)
 {
-	if (mSubsymbolsByName.count(name))
-		return shared_ptr<Symbol>(GetInterface(), mSubsymbolsByName.at(name).get());
+	if (mSubsymbolsIndexesByName.count(name))
+		return shared_ptr<Symbol>(GetInterface(), mInterface->GetSymbol(mSubsymbolsIndexesByName.at(name)));
 	else
 		return nullptr;
 }
 
 shared_ptr<Symbol> Symbol::CreateSubsymbol(const string &name)
 {
-	mSubsymbolsByName[name] = unique_ptr<Symbol>(new Symbol(GetInterface(), this, name));
-	return GetSubsymbol(name);
-}
+	auto subsymbol = GetInterface()->CreateSymbol(mIndex, name);
 
-Symbol::Symbol(shared_ptr<Interface> interface, Symbol *supersymbol, const string &name) :
-	mInterface(interface),
-	mSupersymbol(interface ? shared_ptr<Symbol>(interface, supersymbol) : nullptr),
-	mName(name)
-{
+	mSubsymbolsIndexesByName.emplace(name, subsymbol->mIndex);
+
+	return subsymbol;
 }

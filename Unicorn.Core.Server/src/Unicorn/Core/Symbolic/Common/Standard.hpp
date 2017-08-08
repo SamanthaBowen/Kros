@@ -3,11 +3,12 @@
 
 #include <memory>
 
-#include "../../Interface.hpp"
 #include "detail/DeclarationMacros.hpp"
 #include "detail/DeclarationMacros.hpp"
-#include "../../Symbolic/Expressions/Root.hpp"
-#include "../../Symbolic/Expressions/Expression.hpp"
+#include "Unicorn/Core/Interface.hpp"
+#include "Unicorn/Core/Interface.hpp"
+#include "Unicorn/Core/Symbolic/SymbolRef.hpp"
+#include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
 
 namespace Unicorn
 {
@@ -78,7 +79,7 @@ namespace Common
 }
 }
 
-#include "../../Symbolic/Common/detail/Standard.Primitives.hpp"
-#include "../../Symbolic/Common/detail/Standard.Misc.hpp"
+#include "detail/Standard.Primitives.hpp"
+#include "detail/Standard.Misc.hpp"
 
 #endif

@@ -34,17 +34,17 @@ namespace Symbolic
 			FileArchive();
 
 			FileArchive &operator<<(Expressions::Expression::ExpressionType expressionType);
-			FileArchive &operator<<(std::shared_ptr<Symbol> symbol);
+			FileArchive &operator<<(const std::shared_ptr<const Symbol> &symbol);
 			FileArchive &operator>>(Expressions::Expression::ExpressionType &expressionType);
-			FileArchive &operator>>(std::shared_ptr<Symbol> &symbol);
+			FileArchive &operator>>(std::shared_ptr<const Symbol> &symbol);
 
 			void AddInterface(std::shared_ptr<Interface> interface);
 		private:
-			std::unordered_map<std::string, std::shared_ptr<Interface>> mInterfaces;
+			std::unordered_map<std::string, std::shared_ptr<const Interface>> mInterfaces;
 
 			boost::bimaps::bimap
 			<
-				boost::bimaps::unordered_set_of<std::shared_ptr<Symbol>>,
+				boost::bimaps::unordered_set_of<std::shared_ptr<const Symbol>>,
 				boost::bimaps::unordered_set_of<uint64_t>
 			>
 			mSymbols;

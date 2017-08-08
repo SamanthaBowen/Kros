@@ -8,13 +8,13 @@ using namespace Unicorn::Utils;
 
 using namespace Unicorn::Core::Symbolic::Expressions;
 
-Access::Access(const Expression &container, shared_ptr<Symbol> member) :
+Access::Access(const Expression &container, shared_ptr<const Symbol> member) :
 	mContainer(container.clone_shared()),
 	mMember(member)
 {
 }
 
-Access::Access(Expression &&container, shared_ptr<Symbol> member) :
+Access::Access(Expression &&container, shared_ptr<const Symbol> member) :
 	mContainer(move(container).clone_shared()),
 	mMember(member)
 {
@@ -62,7 +62,7 @@ Expression::ExpressionType Access::GetType() const
 bool Access::PatternMatches
 (
 	const std::shared_ptr<const Expression> &expression,
-	unordered_map<shared_ptr<Symbol>, shared_ptr<const Expression>> &placeholderValues
+	unordered_map<shared_ptr<const Symbol>, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
 	if (ExpressionType::Access == expression->GetType())

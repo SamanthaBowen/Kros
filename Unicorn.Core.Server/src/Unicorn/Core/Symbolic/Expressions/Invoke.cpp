@@ -51,7 +51,7 @@ Expression::ExpressionType Invoke::GetType() const
 bool Invoke::PatternMatches
 (
 	const shared_ptr<const Expression> &expression,
-	unordered_map<shared_ptr<Symbol>, shared_ptr<const Expression>> &placeholderValues
+	unordered_map<shared_ptr<const Symbol>, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
 	if (ExpressionType::Invoke == expression->GetType())

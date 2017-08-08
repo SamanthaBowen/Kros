@@ -17,7 +17,7 @@
 	namespace symbolCppName \
 	{ \
 		const std::shared_ptr<Unicorn::Core::Symbolic::Symbol> &_getsymbol(); \
-		static const std::shared_ptr<Unicorn::Core::Symbolic::Symbol> &symbol = _getsymbol(); \
+		static const Unicorn::Core::Symbolic::SymbolRef symbol = _getsymbol(); \
 	}
 
 #define DECLARE_GLOBAL_MEMBER(container, memberCppName) \

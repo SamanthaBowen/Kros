@@ -77,7 +77,7 @@ FileArchive &FileArchive::operator<<(Expression::ExpressionType expressionType)
 	return *this;
 }
 
-FileArchive &FileArchive::operator<<(shared_ptr<Symbol> symbol)
+FileArchive &FileArchive::operator<<(const shared_ptr<const Symbol> &symbol)
 {
 	if (!mSymbols.left.count(symbol))
 	{
@@ -107,7 +107,7 @@ FileArchive &FileArchive::operator>>(Expression::ExpressionType &expressionType)
 	return *this;
 }
 
-FileArchive &FileArchive::operator>>(shared_ptr<Symbol> &symbol)
+FileArchive &FileArchive::operator>>(shared_ptr<const Symbol> &symbol)
 {
 	uint64_t index;
 

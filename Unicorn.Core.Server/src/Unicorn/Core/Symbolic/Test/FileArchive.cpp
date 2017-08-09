@@ -5,6 +5,7 @@
 
 using namespace std;
 using namespace boost::endian;
+using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Symbolic;
 using namespace Unicorn::Core::Symbolic::Expressions;
@@ -20,13 +21,13 @@ ofstream &Unicorn::Core::Symbolic::operator<<(ofstream &file, const FileArchive 
 		auto symbol = archive.mSymbols.right.at(i);
 		uint64_t supersymbolIndexL;
 
-		if (auto supersymbol = symbol->GetSupersymbol())
+		if (auto supersymbol = symbol.GetSupersymbol())
 			supersymbolIndexL = native_to_little(archive.mSymbols.left.at(supersymbol));
 		else
 			supersymbolIndexL = numeric_limits<uint64_t>::max();
 
 		file.write(reinterpret_cast<char*>(&supersymbolIndexL), sizeof(supersymbolIndexL));
-		file << symbol->GetName() << '\0';
+		file << symbol.GetName() << '\0';
 	}
 
 	for (char c : archive.mData)
@@ -49,13 +50,13 @@ ifstream &Unicorn::Core::Symbolic::operator>>(ifstream &file, FileArchive &archi
 		file.read(reinterpret_cast<char*>(&supersymbolIndexN), sizeof(supersymbolIndexN));
 		supersymbolIndexN = little_to_native(supersymbolIndexN);
 
-		string name;
-		getline(file, name, '\0');
+		utf8 name;
+		getline(file, static_cast<string &>(name), '\0');
 
 		if (supersymbolIndexN != numeric_limits<uint64_t>::max())
-			archive.mSymbols.left.insert({archive.mSymbols.right.at(supersymbolIndexN)->GetSubsymbol(name), archive.mIndexNext++});
+			archive.mSymbols.left.insert({archive.mSymbols.right.at(supersymbolIndexN).GetSubsymbol(name), archive.mIndexNext++});
 		else
-			archive.mSymbols.left.insert({archive.mInterfaces[name], archive.mIndexNext++});
+			archive.mSymbols.left.insert({archive.mInterfaces[name]->GetInterfaceSymbol(), archive.mIndexNext++});
 	}
 
 	char c;
@@ -77,11 +78,11 @@ FileArchive &FileArchive::operator<<(Expression::ExpressionType expressionType)
 	return *this;
 }
 
-FileArchive &FileArchive::operator<<(const shared_ptr<const Symbol> &symbol)
+FileArchive &FileArchive::operator<<(const SymbolRef &symbol)
 {
 	if (!mSymbols.left.count(symbol))
 	{
-		if (auto supersymbol = symbol->GetSupersymbol())
+		if (auto supersymbol = symbol.GetSupersymbol())
 		{
 			if (!mSymbols.left.count(supersymbol))
 				*this << supersymbol;
@@ -107,7 +108,7 @@ FileArchive &FileArchive::operator>>(Expression::ExpressionType &expressionType)
 	return *this;
 }
 
-FileArchive &FileArchive::operator>>(shared_ptr<const Symbol> &symbol)
+FileArchive &FileArchive::operator>>(SymbolRef &symbol)
 {
 	uint64_t index;
 

@@ -6,44 +6,57 @@
 #include <vector>
 
 #include <boost/uuid/uuid.hpp>
-#include <Unicorn/Utils/Id.hpp>
 
-#include "Symbolic/Symbol.hpp"
+#include <Unicorn/Utils/Id.hpp>
+#include <Unicorn/Utils/Text/utf.hpp>
 
 namespace Unicorn
 {
 namespace Core
 {
+	class Context;
+
 	namespace Symbolic
 	{
-	namespace detail
-	{
-		class Subsymbol;
-	}
+		class SymbolRef;
+
+		namespace detail
+		{
+			struct SymbolData;
+		}
 	}
 
-	class Interface final :
-		public Symbolic::Symbol, public std::enable_shared_from_this<Interface>
+	class Interface :
+		public std::enable_shared_from_this<Interface>
 	{
 		friend class Symbolic::SymbolRef;
-		friend class Symbolic::Symbol;
-		friend class Symbolic::detail::Subsymbol;
+		friend class Core::Context;
 
 		public:
 			Interface(const Utils::Id &id);
 			Interface(Utils::Id &&id);
-			Interface(boost::uuids::uuid &&uuid, std::string &&reverseDomainName);
+			Interface(boost::uuids::uuid &&uuid, Utils::Text::utf8 &&reverseDomainName);
 			~Interface();
 			Utils::Id GetId() const;
+			Utils::Text::utf8 GetName() const;
+			Symbolic::SymbolRef GetInterfaceSymbol();
 		private:
-			boost::uuids::uuid mUuid;
-			std::unique_ptr<std::vector<Symbolic::detail::Subsymbol>> mMasterList;
+			static const uint32_t MaxHalfIndex;
 
-			const Symbolic::Symbol *GetSymbol(uint32_t index) const;
-			Symbolic::Symbol *GetSymbol(uint32_t index);
-			std::shared_ptr<Symbolic::Symbol> CreateSymbol(uint32_t superSymbolIndex, const std::string &name);
+			boost::uuids::uuid mUuid;
+			std::unique_ptr<std::vector<Symbolic::detail::SymbolData>> mMasterList;
+
+			void Initialize(Utils::Text::utf8 &&name);
+			Symbolic::SymbolRef GetSymbol(uint32_t symbolHalfIndex);
+			const Symbolic::detail::SymbolData *GetSymbolData(uint32_t symbolHalfIndex) const;
+			Symbolic::detail::SymbolData *GetSymbolData(uint32_t symbolHalfIndex);
+			uint32_t CreateSymbol(uint32_t superSymbolIndex, Utils::Text::utf8 &&name);
 	};
+
+	inline constexpr uint32_t Interface::MaxHalfIndex = std::numeric_limits<uint32_t>::max();
 }
 }
+
+#include "Symbolic/SymbolRef.hpp"
 
 #endif

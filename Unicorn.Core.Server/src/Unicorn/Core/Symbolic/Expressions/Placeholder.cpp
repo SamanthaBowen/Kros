@@ -4,11 +4,13 @@
 #include <Unicorn/Utils/combined_hash.hpp>
 
 using namespace std;
+
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Symbolic::Expressions;
 
-Placeholder::Placeholder(const shared_ptr<const Symbol> &symbol) :
+Placeholder::Placeholder(const SymbolRef &symbol) :
 	mSymbol(symbol)
 {
 }
@@ -32,13 +34,14 @@ size_t Placeholder::hash_code() const
 
 DEFINE_CLONE_OVERRIDES(Expression, Placeholder);
 
-string Placeholder::ToString() const
+utf8 Placeholder::ToString() const
 {
 	if (mSymbol)
 	{
-		string name = mSymbol->GetFullName();
+		auto name = mSymbol.GetFullName();
 
-		if (name.find('.') == string::npos)
+		// HACK: Give utf8/utf32 a find_character function.
+		if (static_cast<const string &>(name).find('.') == string::npos)
 			return "_" + name;
 		else
 			return "_'" + name + "'";
@@ -55,7 +58,7 @@ Expression::ExpressionType Placeholder::GetType() const
 bool Placeholder::PatternMatches
 (
 	const shared_ptr<const Expression> &expression,
-	unordered_map<shared_ptr<const Symbol>, shared_ptr<const Expression>> &placeholderValues
+	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
 	placeholderValues.insert(make_pair(mSymbol, expression));

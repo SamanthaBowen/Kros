@@ -4,17 +4,19 @@
 #include <Unicorn/Utils/combined_hash.hpp>
 
 using namespace std;
+
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Symbolic::Expressions;
 
-Access::Access(const Expression &container, shared_ptr<const Symbol> member) :
+Access::Access(const Expression &container, const SymbolRef &member) :
 	mContainer(container.clone_shared()),
 	mMember(member)
 {
 }
 
-Access::Access(Expression &&container, shared_ptr<const Symbol> member) :
+Access::Access(Expression &&container, const SymbolRef &member) :
 	mContainer(move(container).clone_shared()),
 	mMember(member)
 {
@@ -39,16 +41,17 @@ size_t Access::hash_code() const
 
 DEFINE_CLONE_OVERRIDES(Expression, Access);
 
-string Access::ToString() const
+utf8 Access::ToString() const
 {
 	if (mMember)
 	{
-		string memberName = mMember->GetFullName();
+		auto memberName = mMember.GetFullName();
 
-		if (memberName.find('.') == string::npos)
-			return mContainer->ToString() + '.' + mMember->GetFullName();
+		// HACK: Give utf8/utf32 a find_character function.
+		if (static_cast<const string &>(memberName).find('.') == string::npos)
+			return mContainer->ToString() + "." + memberName;
 		else
-			return mContainer->ToString() + ".'" + mMember->GetFullName() + "'";
+			return mContainer->ToString() + ".'" + memberName + "'";
 	}
 	else
 		return mContainer->ToString() + ".' '";
@@ -62,7 +65,7 @@ Expression::ExpressionType Access::GetType() const
 bool Access::PatternMatches
 (
 	const std::shared_ptr<const Expression> &expression,
-	unordered_map<shared_ptr<const Symbol>, shared_ptr<const Expression>> &placeholderValues
+	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
 	if (ExpressionType::Access == expression->GetType())

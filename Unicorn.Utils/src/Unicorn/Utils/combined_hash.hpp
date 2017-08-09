@@ -24,24 +24,34 @@ namespace Utils
 			return ih.Value;
 		}
 
-		inline std::size_t accum_hash(std::size_t seed)
+		template <typename... Ts>
+		struct hash_accumulator;
+
+		template <>
+		struct hash_accumulator<>
 		{
-			return seed;
-		}
+			inline std::size_t operator()(std::size_t seed)
+			{
+				return seed;
+			}
+		};
 
 		template <typename T0, typename... TRemain>
-		std::size_t accum_hash(std::size_t seed, T0 &&arg0, TRemain&&... argsRemain)
+		struct hash_accumulator<T0, TRemain...>
 		{
-			boost::hash_combine
-			(
-				seed,
-				identity_hash
+			inline std::size_t operator()(std::size_t seed, T0 &&arg0, TRemain&&... argsRemain)
+			{
+				boost::hash_combine
 				(
-					std::hash< std::remove_cv_t< std::remove_reference_t<T0> > >()(arg0)
-				)
-			);
-			return accum_hash(seed, argsRemain...);
-		}
+					seed,
+					identity_hash
+					(
+						std::hash< std::remove_cv_t< std::remove_reference_t<T0> > >()(arg0)
+					)
+				);
+				return hash_accumulator<TRemain...>()(seed, std::forward<TRemain&&>(argsRemain)...);
+			}
+		};
 	}
 
 	/*!
@@ -53,7 +63,7 @@ namespace Utils
 	template <typename... TArgs>
 	std::size_t combined_hash(TArgs&&... args)
 	{
-		return detail::accum_hash(0, args...);
+		return detail::hash_accumulator<TArgs...>()(0, std::forward<TArgs&&>(args)...);
 	}
 }
 }

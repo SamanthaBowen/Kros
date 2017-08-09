@@ -4,7 +4,9 @@
 #include <Unicorn/Utils/combined_hash.hpp>
 
 using namespace std;
+
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Symbolic::Expressions;
 
@@ -37,7 +39,7 @@ size_t Apply::hash_code() const
 
 DEFINE_CLONE_OVERRIDES(Expression, Apply);
 
-string Apply::ToString() const
+utf8 Apply::ToString() const
 {
 	return mFunction->ToString() + "(" + mArgument->ToString() + ")";
 }
@@ -50,7 +52,7 @@ Expression::ExpressionType Apply::GetType() const
 bool Apply::PatternMatches
 (
 	const shared_ptr<const Expression> &expression,
-	unordered_map<shared_ptr<const Symbol>, shared_ptr<const Expression>> &placeholderValues
+	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
 	if (ExpressionType::Apply == expression->GetType())

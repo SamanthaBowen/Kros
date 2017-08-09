@@ -10,7 +10,7 @@
 #include <boost/bimap/bimap.hpp>
 #include <boost/bimap/unordered_set_of.hpp>
 
-#include "../Symbol.hpp"
+#include "../SymbolRef.hpp"
 #include "../../Interface.hpp"
 #include "../Expressions/Expression.hpp"
 
@@ -34,17 +34,17 @@ namespace Symbolic
 			FileArchive();
 
 			FileArchive &operator<<(Expressions::Expression::ExpressionType expressionType);
-			FileArchive &operator<<(const std::shared_ptr<const Symbol> &symbol);
+			FileArchive &operator<<(const SymbolRef &symbol);
 			FileArchive &operator>>(Expressions::Expression::ExpressionType &expressionType);
-			FileArchive &operator>>(std::shared_ptr<const Symbol> &symbol);
+			FileArchive &operator>>(SymbolRef &symbol);
 
 			void AddInterface(std::shared_ptr<Interface> interface);
 		private:
-			std::unordered_map<std::string, std::shared_ptr<const Interface>> mInterfaces;
+			std::unordered_map<std::string, std::shared_ptr<Interface>> mInterfaces;
 
 			boost::bimaps::bimap
 			<
-				boost::bimaps::unordered_set_of<std::shared_ptr<const Symbol>>,
+				boost::bimaps::unordered_set_of<SymbolRef, std::hash<SymbolRef>>,
 				boost::bimaps::unordered_set_of<uint64_t>
 			>
 			mSymbols;

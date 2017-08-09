@@ -6,9 +6,10 @@
 
 #include <Unicorn/Utils/cloneable.hpp>
 #include <Unicorn/Utils/equatable.hpp>
-#include <Unicorn/Utils/Macros/EquatableMacros.hpp>
+#include <Unicorn/Utils/Macros/HashableMacros.hpp>
+#include <Unicorn/Utils/Text/utf.hpp>
 
-#include "Unicorn/Core/Symbolic/Symbol.hpp"
+#include "Unicorn/Core/Symbolic/SymbolRef.hpp"
 
 namespace Unicorn
 {
@@ -47,13 +48,13 @@ namespace Expressions
 
 			virtual ~Expression();
 
-			virtual std::string ToString() const = 0;
+			virtual Utils::Text::utf8 ToString() const = 0;
 			virtual ExpressionType GetType() const = 0;
 
 			virtual bool PatternMatches
 			(
 				const std::shared_ptr<const Expression> &expression,
-				std::unordered_map<std::shared_ptr<const Symbol>, std::shared_ptr<const Expression>> &placeholderValues
+				std::unordered_map<SymbolRef, std::shared_ptr<const Expression>> &placeholderValues
 			) const { return false; }
 	};
 

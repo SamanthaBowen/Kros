@@ -1,6 +1,7 @@
 #ifndef Unicorn_Utils_Text_detail_text_base_hpp
 #define Unicorn_Utils_Text_detail_text_base_hpp
 
+#include <iostream>
 #include <utility>
 
 namespace Unicorn
@@ -25,7 +26,7 @@ namespace Text
 				using size_type = size_t;
 
 				template <typename Stream>
-				friend Stream &&operator<<(Stream &&stream, const text_base<String> &text)
+				friend auto operator<<(Stream &stream, const text_base<String> &text) -> decltype(stream << std::declval<String>())
 				{
 					return stream << text.mData;
 				}
@@ -61,6 +62,11 @@ namespace Text
 				{
 				}
 
+				text_base(const typename String::value_type *s, size_t count) :
+					mData(s, count)
+				{
+				}
+
 				operator const String &() const
 				{
 					return mData;
@@ -71,14 +77,19 @@ namespace Text
 					return mData;
 				}
 
-				bool operator ==(const text_base<String> &rhs)
+				bool operator ==(const text_base<String> &rhs) const
 				{
 					return mData == rhs.mData;
 				}
 
-				bool operator !=(const text_base<String> &rhs)
+				bool operator !=(const text_base<String> &rhs) const
 				{
 					return mData != rhs.mData;
+				}
+
+				size_t hash_code() const
+				{
+					return std::hash<String>()(mData);
 				}
 		};
 	}

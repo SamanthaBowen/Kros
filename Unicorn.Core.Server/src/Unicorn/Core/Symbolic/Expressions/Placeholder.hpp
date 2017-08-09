@@ -4,7 +4,6 @@
 #include <memory>
 #include <Unicorn/Utils/Macros/CloneableMacros.hpp>
 
-#include "../Symbol.hpp"
 #include "Expression.hpp"
 
 namespace Unicorn
@@ -35,23 +34,23 @@ namespace Expressions
 			}
 
 			Placeholder() = delete;
-			Placeholder(const std::shared_ptr<const Symbol> &symbol);
+			Placeholder(const SymbolRef &symbol);
 
 			virtual bool equals(const Expression &other) const override;
 			virtual std::size_t hash_code() const override;
 
 			DECLARE_CLONE_OVERRIDES(Expression, Placeholder);
 
-			virtual std::string ToString() const override;
+			virtual Utils::Text::utf8 ToString() const override;
 			virtual ExpressionType GetType() const override;
 
 			virtual bool PatternMatches
 			(
 				const std::shared_ptr<const Expression> &expression,
-				std::unordered_map<std::shared_ptr<const Symbol>, std::shared_ptr<const Expression>> &placeholderValues
+				std::unordered_map<SymbolRef, std::shared_ptr<const Expression>> &placeholderValues
 			) const override;
 		private:
-			std::shared_ptr<const Symbol> mSymbol;
+			SymbolRef mSymbol;
 	};
 }
 }

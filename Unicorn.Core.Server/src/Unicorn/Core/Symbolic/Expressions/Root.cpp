@@ -4,7 +4,9 @@
 #include "Root.hpp"
 
 using namespace std;
+
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Symbolic::Expressions;
 
@@ -20,7 +22,7 @@ size_t Root::hash_code() const
 
 DEFINE_CLONE_OVERRIDES(Expression, Root);
 
-string Root::ToString() const
+utf8 Root::ToString() const
 {
 	return "~";
 }
@@ -33,7 +35,7 @@ Expression::ExpressionType Root::GetType() const
 bool Root::PatternMatches
 (
 	const shared_ptr<const Expression> &expression,
-	unordered_map<shared_ptr<const Symbol>, shared_ptr<const Expression>> &placeholderValues
+	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
 	return equals(*expression);

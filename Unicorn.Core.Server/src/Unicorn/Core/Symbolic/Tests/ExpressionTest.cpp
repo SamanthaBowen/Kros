@@ -5,27 +5,30 @@
 #include <unordered_map>
 
 #include <boost/uuid/nil_generator.hpp>
+#include <Unicorn/Utils/Text/utf.hpp>
 
-#include "../../Interface.hpp"
-#include "../Symbol.hpp"
-#include "../Expressions/Expressions.hpp"
-#include "../Common/Standard.hpp"
+#include "Unicorn/Core/Interface.hpp"
+#include "Unicorn/Core/Symbolic/SymbolRef.hpp"
+#include "Unicorn/Core/Symbolic/Common/Standard.hpp"
+#include "Unicorn/Core/Symbolic/Expressions/Expressions.hpp"
 
 #include "../Test/FileArchive.hpp"
 
 using namespace std;
 using namespace boost::uuids;
+
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
 using namespace Unicorn::Core::Symbolic::Expressions;
 
-static unordered_map<string, shared_ptr<Symbol>> gSymbolMap;
+static unordered_map<utf8, SymbolRef> gSymbolMap;
 
-void AddSymbol(shared_ptr<Symbol> symbol)
+void AddSymbol(const SymbolRef &symbol)
 {
-	gSymbolMap[symbol->GetFullName()] = symbol;
+	gSymbolMap.emplace(symbol.GetFullName(), symbol);
 }
 
 shared_ptr<Expression> ProcessExpression(const char *&c);
@@ -132,14 +135,14 @@ shared_ptr<Expression> ProcessExpression(const char *&c)
 	return nullptr;
 }
 
-shared_ptr<Symbol> ProcessSymbol(const char *&c)
+SymbolRef ProcessSymbol(const char *&c)
 {
 	char delimiter = c[0];
 
 	if (delimiter == '\0')
 		return nullptr;
 
-	shared_ptr<Symbol> symbol = nullptr;
+	SymbolRef symbol = nullptr;
 
 	const char *start = ++c;
 
@@ -149,14 +152,15 @@ shared_ptr<Symbol> ProcessSymbol(const char *&c)
 
 		if (t == '.' || t == delimiter)
 		{
-			string symbolName = string(start, (c - 1) - start);
+			// HACK: Use UTF8 throughout.
+			auto symbolName = utf8(start, (c - 1) - start);
 
-			shared_ptr<Symbol> subsymbol;
+			SymbolRef subsymbol;
 
 			if (symbol == nullptr)
 				subsymbol = gSymbolMap[symbolName];
 			else
-				subsymbol = symbol->GetSubsymbol(symbolName);
+				subsymbol = symbol.GetSubsymbol(symbolName);
 
 			if (subsymbol)
 			{

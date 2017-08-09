@@ -4,11 +4,13 @@
 #include <Unicorn/Utils/combined_hash.hpp>
 
 using namespace std;
+
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Symbolic::Expressions;
 
-SymbolOf::SymbolOf(const shared_ptr<const Symbol> &symbol) :
+SymbolOf::SymbolOf(const SymbolRef &symbol) :
 	mSymbol(symbol)
 {
 }
@@ -32,10 +34,10 @@ size_t SymbolOf::hash_code() const
 
 DEFINE_CLONE_OVERRIDES(Expression, SymbolOf);
 
-string SymbolOf::ToString() const
+utf8 SymbolOf::ToString() const
 {
 	if (mSymbol)
-		return "symbolof(" + mSymbol->GetFullName() + ')';
+		return "symbolof(" + mSymbol.GetFullName() + ")";
 	else
 		return "symbolof( )";
 }
@@ -48,7 +50,7 @@ Expression::ExpressionType SymbolOf::GetType() const
 bool SymbolOf::PatternMatches
 (
 	const shared_ptr<const Expression> &expression,
-	unordered_map<shared_ptr<const Symbol>, shared_ptr<const Expression>> &placeholderValues
+	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
 	return equals(*expression);

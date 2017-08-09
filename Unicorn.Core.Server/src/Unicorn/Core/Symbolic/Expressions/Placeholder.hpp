@@ -27,7 +27,7 @@ namespace Expressions
 			template <typename Stream>
 			static std::shared_ptr<Placeholder> deserialize(Stream &stream)
 			{
-				std::shared_ptr<const Symbol> symbol;
+				SymbolRef symbol;
 				stream >> symbol;
 
 				return std::make_shared<Placeholder>(symbol);

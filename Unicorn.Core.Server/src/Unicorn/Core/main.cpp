@@ -8,6 +8,7 @@
 #include "Symbolic/Blobs/ListBlob.hpp"
 #include "Symbolic/Blobs/PrimitiveBlob.hpp"
 #include "Symbolic/Blobs/StructBlob.hpp"
+#include "Symbolic/Blobs/SymbolBlob.hpp"
 #include "Symbolic/Blobs/TupleBlob.hpp"
 
 using namespace std;

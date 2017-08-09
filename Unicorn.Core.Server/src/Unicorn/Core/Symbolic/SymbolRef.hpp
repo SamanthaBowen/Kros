@@ -19,8 +19,6 @@ namespace Core
 
 	namespace Symbolic
 	{
-		class Symbol;
-
 		class SymbolRef
 		{
 			friend class Core::Context;

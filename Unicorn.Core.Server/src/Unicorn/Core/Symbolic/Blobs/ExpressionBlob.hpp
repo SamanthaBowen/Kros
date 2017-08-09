@@ -35,9 +35,9 @@ namespace Blobs
 					return *this;
 				}
 
-				inline ExpressionReadStream &operator>>(std::shared_ptr<Symbol> &out)
+				inline ExpressionReadStream &operator>>(SymbolRef &out)
 				{
-					out = mSymbolBlob.template Read<std::shared_ptr<Symbol>>(out);
+					out = mSymbolBlob.template Read<SymbolRef>(out);
 					return *this;
 				}
 		};
@@ -61,7 +61,7 @@ namespace Blobs
 					return *this;
 				}
 
-				inline ExpressionWriteSizeStream &operator<<(const std::shared_ptr<Symbol> &in)
+				inline ExpressionWriteSizeStream &operator<<(const SymbolRef &in)
 				{
 					mSize += mSymbolBlob.GetWriteSize(in);
 					return *this;
@@ -87,7 +87,7 @@ namespace Blobs
 					return *this;
 				}
 
-				inline ExpressionWriteStream &operator<<(const std::shared_ptr<Symbol> &in)
+				inline ExpressionWriteStream &operator<<(const SymbolRef &in)
 				{
 					mSymbolBlob.Write(in, mOut);
 					return *this;

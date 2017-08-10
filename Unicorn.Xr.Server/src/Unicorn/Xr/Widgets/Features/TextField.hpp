@@ -1,7 +1,7 @@
 #ifndef Unicorn_Xr_Widgets_Features_TextField_hpp
 #define Unicorn_Xr_Widgets_Features_TextField_hpp
 
-#include "Label.hpp"
+#include "BasicTextFeature.hpp"
 #include "Unicorn/Xr/Parts/InsideOutCube.hpp"
 
 namespace Unicorn
@@ -16,7 +16,7 @@ namespace Features
 		\brief A text box that binds to text that can write to the text if permitted.
 	*/
 	class TextField :
-		public Label
+		public BasicTextFeature
 	{
 		public:
 			TextField();
@@ -32,9 +32,6 @@ namespace Features
 			TextField(const Utils::Text::utf8 &name, const Utils::Text::utf8 &value);
 		protected:
 			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
-
-			// TODO: Don't inherit from Label. Move stuff common to both this and Label to a base class.
-			virtual bool IsWritable() const override;
 		private:
 			std::shared_ptr<Parts::InsideOutCube> mPaper;
 	};

@@ -1,0 +1,93 @@
+#ifndef Unicorn_Xr_Widgets_Features_BasicTextFeature_hpp
+#define Unicorn_Xr_Widgets_Features_BasicTextFeature_hpp
+
+#include <Unicorn/Utils/Text/utf.hpp>
+
+#include "TextFeature.hpp"
+#include "Unicorn/Xr/detail/MovableText.hpp"
+#include "Unicorn/Xr/Flow/ContentAlignment.hpp"
+#include "Unicorn/Xr/Flow/ContentDirection.hpp"
+
+#include "Feature.hpp"
+
+namespace Unicorn
+{
+namespace Xr
+{
+	namespace detail
+	{
+		class Theme;
+	}
+
+	namespace Widgets
+	{
+		namespace Features
+		{
+			class BasicTextFeature :
+				public TextFeature<Utils::Text::utf8>
+			{
+				public:
+					enum class OverflowMode
+					{
+						Scale,
+						// TODO: Ellipsis,
+					};
+
+					BasicTextFeature(const Utils::Text::utf8 &name);
+					BasicTextFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Source<Utils::Text::utf8>> &source);
+
+					template <typename U>
+					BasicTextFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Source<U>> &source) :
+						BasicTextFeature(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(source))
+					{
+					}
+
+					BasicTextFeature(const Utils::Text::utf8 &name, const Utils::Text::utf8 &value);
+					BasicTextFeature(const Utils::Text::utf8 &name, const Utils::Text::utf32 &value);
+
+					virtual ~BasicTextFeature() = default;
+
+					virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<double, 3> &spacePosition) override;
+					virtual boost::qvm::vec<double, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const override;
+					virtual double GetFontSize(const Utils::Text::any_text_iterator &textPosition) const override;
+					virtual Flow::ContentFlow GetTextDirectionAt(const Utils::Text::any_text_iterator &textPosition) const override;
+
+					Flow::ContentAlignment GetAlignment() const;
+					void SetAlignment(const Flow::ContentAlignment &alignment);
+
+					double GetCharacterHeight() const;
+					void SetCharacterHeight(double characterHeight);
+
+					Flow::ContentFlow GetSpecifiedTextFlow() const;
+					Flow::ContentFlow GetTextFlow() const;
+					void SetTextFlow(const Flow::ContentFlow &textFlow);
+
+					OverflowMode GetOverflowMode() const;
+					void SetOverflowMode(OverflowMode overflowMode);
+				protected:
+					std::unique_ptr<Xr::detail::MovableText> mOgreText;
+
+					virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+				private:
+					Ogre::SceneNode *mInnerSceneNode;
+
+					Sources::WrapperSource<Flow::ContentAlignment> mAlignmentSource;
+					Sources::WrapperSource<double> mCharacterHeightSource;
+					Sources::WrapperSource<Flow::ContentFlow> mTextFlowSource;
+					Sources::WrapperSource<OverflowMode> mOverflowModeSource;
+
+					virtual void HandleSceneChanged() override;
+
+					virtual void HandleValueChanged(boost::optional<const Utils::Text::utf8 &> oldValue, boost::optional<const Utils::Text::utf8 &> newValue) override;
+					virtual void HandleThemeChanged() override;
+
+					void UpdateAlignmentAll();
+					void UpdateAlignmentExternalOnly();
+					void UpdateOverflow();
+			};
+		}
+	}
+}
+}
+
+#endif

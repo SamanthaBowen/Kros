@@ -23,7 +23,7 @@ TextField::TextField(const utf8 &name) :
 }
 
 TextField::TextField(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
-	Label(name, source),
+	BasicTextFeature(name, source),
 	mPaper(AddChild(yield_shared(new InsideOutCube())))
 {
 	mOgreText->SetColour(Ogre::ColourValue::Black);
@@ -36,11 +36,6 @@ TextField::TextField(const utf8 &name, const utf8 &value) :
 
 void TextField::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
-	Label::HandleSizeChanged(oldSize, newSize);
+	BasicTextFeature::HandleSizeChanged(oldSize, newSize);
 	mPaper->SetSize(newSize);
-}
-
-bool TextField::IsWritable() const
-{
-	return TextFeature::IsWritable();
 }

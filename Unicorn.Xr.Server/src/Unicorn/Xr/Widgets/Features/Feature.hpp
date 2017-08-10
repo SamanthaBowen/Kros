@@ -94,6 +94,16 @@ namespace Features
 			}
 
 			/*!
+				\brief Try to get the current value of the binded Source.
+
+				\return If able to read, the current value of the binded Source. Otherwise, an empty optional.
+			*/
+			const boost::optional<T> TryGetValue() const
+			{
+				return mWrapperSource.TryGetValue();
+			}
+
+			/*!
 				\brief Set the current value of the binded Source.
 			*/
 			void SetValue(const T &value)

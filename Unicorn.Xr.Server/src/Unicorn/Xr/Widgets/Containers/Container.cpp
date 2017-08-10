@@ -20,7 +20,7 @@ using namespace Unicorn::Xr::Widgets::Containers;
 
 Container::Container(const utf8 &name) :
 	Widget(name),
-	mAllowUserArrangement(true)
+	mAllowUserArrangement(false)
 {
 }
 

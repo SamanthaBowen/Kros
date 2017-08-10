@@ -93,6 +93,8 @@ void SliderHandle::AttachGrab(const shared_ptr<Grab> &grab)
 
 		mGrabMoveConnection =
 			mGrab->AddPoseChangedHandler(bind(&SliderHandle::OnGrabMoved, this, _1, _2));
+
+		mCube->SetHighlighted(true);
 	}
 }
 
@@ -101,6 +103,7 @@ void SliderHandle::DetachGrab()
 	mGrabUnmadeConnection.disconnect();
 	mGrabMoveConnection.disconnect();
 	mGrab = nullptr;
+	mCube->SetHighlighted(false);
 
 	mGrabDetached();
 }
@@ -153,11 +156,14 @@ void SliderHandle::OnGrabMoved(const Pose &oldPose, const Pose &newPose)
 
 	SetPosition(position);
 
+	// TODO: Decide if grabs should "slip".
 	// Check if the grab has slipped off the handle.
+	/*
 	newGrabPosition -= position;
 	Pa(newGrabPosition) = 0;
 	if (!GetGestureBoundingBox().Contains(newGrabPosition))
 		DetachGrab();
+	*/
 }
 
 void SliderHandle::UpdateParts()

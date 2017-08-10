@@ -57,7 +57,7 @@ Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	mOgreText->SetColour(Ogre::ColourValue::White);
 	mOgreText->SetLineHeightRatio(1);
 
-	mOgreText->SetText(boost::optional<utf32>(source->TryGetValue()).value_or(U"<unreadable source>"));
+	mOgreText->SetText(boost::optional<utf32>(TryGetValue()).value_or(U"<unreadable source>"));
 
 	mAlignmentSource.AddValueChangedHandler
 	(

@@ -30,6 +30,8 @@ namespace Sources
 			std::function<void(const T &value)> mSet;
 			typename std::function<boost::signals2::connection(const PropertyValueChangedHandler &handler)> mAddValueChangedHandler;
 		public:
+			using ValueChangedHandler = PropertyValueChangedHandler;
+
 			template <typename TGet, typename TSet, typename TAddValueHandler>
 			PropertySource(TGet &&get, TSet &&set, TAddValueHandler &&addValueHandler) :
 				mGet(get),

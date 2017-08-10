@@ -24,6 +24,24 @@ namespace Sources
 		public Source<T>
 	{
 		private:
+			template <typename Func, typename Enable = void>
+			struct FunctionValidityCheck
+			{
+				constexpr bool operator()(const Func &func)
+				{
+					return true;
+				}
+			};
+
+			template <typename Func>
+			struct FunctionValidityCheck<Func, typename std::enable_if<std::is_convertible<Func, bool>::value>::type>
+			{
+				bool operator()(const Func &func)
+				{
+					return func;
+				}
+			};
+
 			// TODO: Why is the InnerSource typed erased?
 			std::shared_ptr<void> mInnerSource;
 
@@ -49,7 +67,7 @@ namespace Sources
 			template <typename U, typename Get>
 			inline void ConfigureGets(const std::shared_ptr<Source<U>> &inner, Get &&convertGet)
 			{
-				if (convertGet)
+				if (FunctionValidityCheck<Get>()(convertGet))
 				{
 					mCanGet = [](void *t) { return static_cast<Source<U>*>(t)->CanGetValue(); };
 					mGet = [convertGet](void *t) { return convertGet(static_cast<Source<U>*>(t)->GetValue()); };
@@ -124,7 +142,7 @@ namespace Sources
 			template <typename U, typename Set>
 			inline void ConfigureSets(const std::shared_ptr<Source<U>> &inner, Set &&convertSet)
 			{
-				if (convertSet)
+				if (FunctionValidityCheck<Set>()(convertSet))
 				{
 					mCanSet = [](void *t) { return static_cast<Source<U>*>(t)->CanSetValue(); };
 					mSet = [convertSet](void *t, const T &val) { static_cast<Source<U>*>(t)->SetValue(convertSet(val)); };

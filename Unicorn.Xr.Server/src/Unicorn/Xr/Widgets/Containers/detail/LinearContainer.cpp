@@ -388,7 +388,11 @@ void LinearContainer<BaseContainer>::UpdateLayout()
 		}
 
 		auto widgetMinimumArrangementSize = BaseContainer::GetMinimumArrangementSize(widget);
-		auto widgetPreferredArrangementSize = BaseContainer::GetPreferredArrangementSize(widget);
+
+		auto widgetPreferredArrangementSize =
+			widget->GetIsAutoSized() ?
+				BaseContainer::GetPreferredArrangementSize(widget) :
+				BaseContainer::GetArrangementSize(widget);
 
 		switch (dirD.Axis)
 		{

@@ -1,3 +1,5 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include <Unicorn/Utils/Text/utf.hpp>
 #include "Playground.hpp"
 
@@ -5,8 +7,11 @@
 #include <string>
 
 #include "EmailPanel.hpp"
+#include "FpsSign.hpp"
 #include "MusicPlayerPanel.hpp"
+#include "PoseSign.hpp"
 #include "TestEntity.hpp"
+#include "WelcomeSign.hpp"
 
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
 
@@ -31,10 +36,13 @@
 #include "Unicorn/Xr/Widgets/Features/TextLineField.hpp"
 #include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
 
+#include "Unicorn/Xr/Widgets/Features/Sources/AdapterSource.hpp"
 #include "Unicorn/Xr/Widgets/Features/Sources/PropertySource.hpp"
 #include "Unicorn/Xr/Widgets/Features/Sources/FramePolledPropertySource.hpp"
 
 using namespace std;
+using namespace std::placeholders;
+
 using namespace boost::qvm;
 
 using namespace Unicorn::Utils;
@@ -64,146 +72,17 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 
 	AddChild(superspace);
 
-	auto label =
-		yield_shared
-		(
-			new TextField
-			(
-				u8"Demo Explain Label",
-				u8"The colored cube attached to your normal cursor is a 3D cursor that" u8"\n"
-				u8"can simulate VR gestures." u8"\n"
-				u8"\n"
-				u8"      Hold Right Shift + Mouse Move: Rotate Self" u8"\n"
-				u8"                       Num Pad ↑←↓→: Move Self" u8"\n"
-				u8"Hold Left Mouse Button + Mouse Move: Grab and Drag Highlighted Box" u8"\n"
-				u8"                 Right Mouse Button: Place/Remove Second" u8"\n"
-				u8"                                     Stationary Grab" u8"\n"
-				u8"                Middle Mouse Button: Enable/Disable Pushing" u8"\n"
-				u8"                                     with 3D Cursor" u8"\n"
-				u8"                 Mouse Scroll Wheel: Move 3D Cursor    " u8"\n"
-				u8"                                     Forwards/Backwards" u8"\n"
-				u8"                               ↑←↓→: Move Caret" u8"\n"
-				u8"                           Ctrl + P: Place Human Dummy at" u8"\n"
-				u8"                                     Current Location"
-			)
-		);
-	superspace->AddWidget(label);
-	label->SetPose(0.0, 0.0, -1.0);
-	label->SetSize({{1.25, 0.75, 0.05}});
-	label->SetAlignment(ContentAlignment::TextStart);
+	auto welcomeSign = yield_shared(new WelcomeSign());
+	superspace->AddWidget(welcomeSign);
+	welcomeSign->SetPose(0.0, 0.0, -1.0);
 
-	shared_ptr<Label> poseLabel = yield_shared(new Label("Test Pose Label"));
-	poseLabel->SetSource
-	(
-		make_shared<PropertySource<utf8>>
-		(
-			[poseLabel]() -> utf8
-			{
-				auto pose = poseLabel->GetAbsolutePose();
+	auto poseSign = yield_shared(new PoseSign());
+	superspace->AddWidget(poseSign);
+	poseSign->SetPose({{-1.1, 0, -0.57}}, roty_quat(acos(0.0)/2));
 
-				return to_string(pose);
-			},
-			nullptr,
-			[poseLabel](auto &&fn) -> boost::signals2::connection
-			{
-				return poseLabel->AddAbsolutePoseChangedHandler([fn](auto &&o, auto &&n) { fn(to_string(o), to_string(n)); });
-			}
-		)
-	);
-	superspace->AddWidget(poseLabel);
-	poseLabel->SetPose({{-1.1, 0, -0.57}}, roty_quat(acos(0.0)/2));
-	poseLabel->SetSize({{1, 0.25, 0.05}});
-	poseLabel->SetAlignment
-	(
-		ContentAlignment
-		(
-			ContentAlignmentMode::HorizontalLogical,
-			{{
-				ContentLinearPosition::Center,
-				ContentLinearPosition::Center,
-				ContentLinearPosition::End
-			}}
-		)
-	);
-
-	auto fpsLabelSpace = yield_shared(new FreeformSpace());
-	superspace->AddWidget(fpsLabelSpace);
-	fpsLabelSpace->SetPose({{0.0, 0.6, -0.85}}, rotx_quat(acos(0.0)/2));
-	fpsLabelSpace->SetSize({1, 0.25, 0.05});
-	fpsLabelSpace->SetAllowUserArrangement(false);
-
-	shared_ptr<Label> fpsLabel = yield_shared(new Label("FPS Label"));
-	fpsLabel->SetSource
-	(
-		make_shared<FramePolledPropertySource<utf8>>
-		(
-			[viewer]() -> utf8
-			{
-				//return "FPS: " + std::to_string(viewer->GetAverageFps());
-
-				double fps = viewer->GetAverageFps();
-				int fakeRandom = int(fps * 8);
-
-				if (fakeRandom % 4 == 0)
-					return "FPS: " + std::to_string(viewer->GetAverageFps()) + "";
-				else if (fakeRandom % 4 == 1)
-					return "FPS: " + std::to_string(viewer->GetAverageFps()) + ".";
-				else if (fakeRandom % 4 == 2)
-					return "FPS: " + std::to_string(viewer->GetAverageFps()) + "..";
-				else// if (fakeRandom % 4 == 3)
-					return "FPS: " + std::to_string(viewer->GetAverageFps()) + "...";
-
-				/*
-				if (const auto caret = viewer->GetCaret())
-				{
-					const auto selection = caret->GetAttachedSelection();
-
-					if (selection)
-						return selection->GetSelected();
-					else
-						return "<nothing selected>";
-				}
-				else
-					return "<no caret>";
-				*/
-			},
-			nullptr
-		)
-	);
-	fpsLabelSpace->AddWidget(fpsLabel);
-	//fpsLabel->SetPose({{0.0, 0.6, -0.85}}, rotx_quat(acos(0.0)/2));
-	fpsLabel->SetPose({{0.0, 0.0, 0.0}});
-	fpsLabel->SetSize({{1, 0.25, 0.05}});
-	fpsLabel->SetAlignment
-	(
-		ContentAlignment
-		(
-			ContentAlignmentMode::HorizontalLogical,
-			{{
-				ContentLinearPosition::Start,
-				ContentLinearPosition::Center,
-				ContentLinearPosition::End
-			}}
-		)
-	);
-
-	static int sCounter = 0;
-
-	auto testButton =
-		yield_shared
-		(
-			new ProcedureButton
-			(
-				"Test Button",
-				[fpsLabel]()
-				{
-					fpsLabel->SetSource(make_shared<StorageSource<utf8>>());
-					fpsLabel->SetValue(u8"Button pressed " + std::to_string(++sCounter) + u8" times!");
-				}
-			)
-		);
-	fpsLabelSpace->AddWidget(testButton);
-	testButton->SetPose({{0.3, 0, 0}});
+	auto fpsSign = yield_shared(new FpsSign(viewer));
+	superspace->AddWidget(fpsSign);
+	fpsSign->SetPose({{0.0, 0.6, -0.85}}, rotx_quat(acos(0.0)/2));
 
 	auto emailPanel = yield_shared(new EmailPanel());
 	superspace->AddWidget(emailPanel);

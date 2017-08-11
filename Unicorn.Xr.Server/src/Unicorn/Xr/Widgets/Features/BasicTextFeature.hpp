@@ -67,6 +67,7 @@ namespace Xr
 				protected:
 					std::unique_ptr<Xr::detail::MovableText> mOgreText;
 
+					virtual void MoveCaret(const std::shared_ptr<TextCaret> &caret, Flow::ContentDirection direction, TextCaret::Unit unit) override;
 					virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 				private:
 					Ogre::SceneNode *mInnerSceneNode;

@@ -33,6 +33,8 @@ namespace Features
 
 			TextLineField(const Utils::Text::utf8 &name, const Utils::Text::utf8 &value);
 		protected:
+			virtual void MoveCaret(const std::shared_ptr<TextCaret> &caret, Flow::ContentDirection direction, TextCaret::Unit unit) override;
+
 			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 			virtual void HandlePreferredSizeChanged(const boost::qvm::vec<double, 3> &oldPreferredSize, const boost::qvm::vec<double, 3> &newPreferredSize) override;
 	};

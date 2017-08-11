@@ -217,6 +217,96 @@ void BasicTextFeature::SetOverflowMode(OverflowMode overflowMode)
 	mOverflowModeSource.SetValue(overflowMode);
 }
 
+void BasicTextFeature::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDirection direction, TextCaret::Unit unit)
+{
+	auto textPosition = caret->GetTextPosition();
+
+	switch (direction.Axis)
+	{
+		case ContentAxis::LogicalPrimary:
+			switch (unit)
+			{
+				case TextCaret::Unit::Character:
+					textPosition.offset(segment_type::Character, char(direction.LinearDirection));
+					break;
+				case TextCaret::Unit::Page:
+					throw logic_error("Not yet implemented. Sorry!");
+					break;
+				case TextCaret::Unit::Document:
+					switch (direction.LinearDirection)
+					{
+						case ContentLinearDirection::Decreasing:
+							textPosition.align(segment_type::Line);
+							break;
+						case ContentLinearDirection::Increasing:
+							textPosition.align(segment_type::Line).offset
+							(
+								segment_type::Character,
+								textPosition.get_line().length(segment_type::Character)
+							);
+							break;
+						case ContentLinearDirection::Auto:
+							throw invalid_argument("Auto Linear Direction makes no sense for Caret movement.");
+							break;
+					}
+					break;
+			}
+			break;
+		case ContentAxis::LogicalSecondary:
+			switch (unit)
+			{
+				case TextCaret::Unit::Character:
+					{
+						auto lineIndex = textPosition.get_line_index();
+
+						if (lineIndex == 0 && direction.LinearDirection == ContentLinearDirection::Decreasing)
+							textPosition = Begin();
+						else
+						{
+							auto linechar = textPosition.get_linechar_index();
+							textPosition
+								.align(segment_type::Line)
+								.offset(segment_type::Line, char(direction.LinearDirection));
+
+							auto lineLength = textPosition.get_line().length(segment_type::Character);
+							textPosition.offset(segment_type::Character, min(linechar, lineLength));
+						}
+					}
+					break;
+				case TextCaret::Unit::Page:
+					throw logic_error("Not yet implemented. Sorry!");
+				case TextCaret::Unit::Document:
+					switch (direction.LinearDirection)
+					{
+						case ContentLinearDirection::Decreasing:
+							textPosition = Begin();
+							break;
+						case ContentLinearDirection::Increasing:
+							textPosition = End();
+							break;
+						case ContentLinearDirection::Auto:
+							throw invalid_argument("Auto Linear Direction makes no sense for Caret movement.");
+							break;
+					}
+					break;
+			}
+			break;
+		case ContentAxis::X:
+		case ContentAxis::Y:
+			{
+				const auto flow = GetTextDirectionAt(textPosition);
+				MoveCaret(caret, direction.GetLogicalDirection(flow), unit);
+				return;
+			}
+			break;
+		case ContentAxis::LogicalTertiary:
+		case ContentAxis::Z:
+			throw invalid_argument("Can not move Text Caret along the Z axis.");
+	}
+
+	caret->MoveTo(textPosition);
+}
+
 void BasicTextFeature::HandleSceneChanged()
 {
 	mInnerSceneNode = GetSceneNode()->createChildSceneNode();

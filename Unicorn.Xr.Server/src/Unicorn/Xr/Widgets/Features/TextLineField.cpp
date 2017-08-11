@@ -35,6 +35,71 @@ TextLineField::TextLineField(const utf8 &name, const utf8 &value) :
 {
 }
 
+void TextLineField::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDirection direction, TextCaret::Unit unit)
+{
+	switch (direction.Axis)
+	{
+		case ContentAxis::LogicalPrimary:
+			switch (unit)
+			{
+				case TextCaret::Unit::Character:
+					break;
+				case TextCaret::Unit::Page:
+					throw logic_error("Not yet implemented. Sorry!");
+					break;
+				case TextCaret::Unit::Document:
+					switch (direction.LinearDirection)
+					{
+						case ContentLinearDirection::Decreasing:
+							caret->MoveTo(Begin());
+							return;
+						case ContentLinearDirection::Increasing:
+							caret->MoveTo(End());
+							return;
+						case ContentLinearDirection::Auto:
+							break;
+					}
+					break;
+			}
+			break;
+		case ContentAxis::LogicalSecondary:
+			switch (unit)
+			{
+				case TextCaret::Unit::Character:
+					switch (direction.LinearDirection)
+					{
+						case ContentLinearDirection::Decreasing:
+							caret->MoveTo(Begin());
+							return;
+						case ContentLinearDirection::Increasing:
+							caret->MoveTo(End());
+							return;
+						case ContentLinearDirection::Auto:
+							break;
+					}
+					break;
+				case TextCaret::Unit::Page:
+					throw logic_error("Not yet implemented. Sorry!");
+				case TextCaret::Unit::Document:
+					break;
+			}
+			break;
+		case ContentAxis::X:
+		case ContentAxis::Y:
+			{
+				const auto flow = GetTextDirectionAt(caret->GetTextPosition());
+				MoveCaret(caret, direction.GetLogicalDirection(flow), unit);
+				return;
+			}
+			break;
+		case ContentAxis::LogicalTertiary:
+		case ContentAxis::Z:
+			break;
+	}
+
+	TextField::MoveCaret(caret, direction, unit);
+}
+
 void TextLineField::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
 {
 	switch (GetFlow().Orientation)

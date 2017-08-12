@@ -1,3 +1,5 @@
+#include "ExpressionTest.hpp"
+
 #include <fstream>
 #include <iostream>
 #include <memory>
@@ -26,14 +28,14 @@ using namespace Unicorn::Core::Symbolic::Expressions;
 
 static unordered_map<utf8, SymbolRef> gSymbolMap;
 
-void AddSymbol(const SymbolRef &symbol)
+static void AddSymbol(const SymbolRef &symbol)
 {
 	gSymbolMap.emplace(symbol.GetFullName(), symbol);
 }
 
-shared_ptr<Expression> ProcessExpression(const char *&c);
+static shared_ptr<Expression> ProcessExpression(const char *&c);
 
-int RunTest()
+int TestExpressions()
 {
 	cout << "Adding Symbols" << endl;
 	AddSymbol(Common::Standard::symbol);
@@ -93,15 +95,15 @@ int RunTest()
 	return 0;
 }
 
-shared_ptr<Access> ProcessAccess(const char *&c);
-shared_ptr<Apply> ProcessApply(const char *&c);
-shared_ptr<ExpressionOf> ProcessExpressionOf(const char *&c);
-shared_ptr<Invoke> ProcessInvoke(const char *&c);
-shared_ptr<Placeholder> ProcessPlaceholder(const char *&c);
-shared_ptr<Root> ProcessRoot(const char *&c);
-shared_ptr<SymbolOf> ProcessSymbolOf(const char *&c);
+static shared_ptr<Access> ProcessAccess(const char *&c);
+static shared_ptr<Apply> ProcessApply(const char *&c);
+static shared_ptr<ExpressionOf> ProcessExpressionOf(const char *&c);
+static shared_ptr<Invoke> ProcessInvoke(const char *&c);
+static shared_ptr<Placeholder> ProcessPlaceholder(const char *&c);
+static shared_ptr<Root> ProcessRoot(const char *&c);
+static shared_ptr<SymbolOf> ProcessSymbolOf(const char *&c);
 
-shared_ptr<Expression> ProcessExpression(const char *&c)
+static shared_ptr<Expression> ProcessExpression(const char *&c)
 {
 	while (c[0] != '\0')
 	{
@@ -135,7 +137,7 @@ shared_ptr<Expression> ProcessExpression(const char *&c)
 	return nullptr;
 }
 
-SymbolRef ProcessSymbol(const char *&c)
+static SymbolRef ProcessSymbol(const char *&c)
 {
 	char delimiter = c[0];
 
@@ -179,7 +181,7 @@ SymbolRef ProcessSymbol(const char *&c)
 	return nullptr;
 }
 
-shared_ptr<Access> ProcessAccess(const char *&c)
+static shared_ptr<Access> ProcessAccess(const char *&c)
 {
 	auto &&container = ProcessExpression(c);
 	auto &&member = ProcessSymbol(c);
@@ -187,7 +189,7 @@ shared_ptr<Access> ProcessAccess(const char *&c)
 	return make_shared<Access>(*container, member);
 }
 
-shared_ptr<Apply> ProcessApply(const char *&c)
+static shared_ptr<Apply> ProcessApply(const char *&c)
 {
 	auto &&func = ProcessExpression(c);
 	auto &&arg = ProcessExpression(c);
@@ -195,27 +197,27 @@ shared_ptr<Apply> ProcessApply(const char *&c)
 	return make_shared<Apply>(*func, *arg);
 }
 
-shared_ptr<ExpressionOf> ProcessExpressionOf(const char *&c)
+static shared_ptr<ExpressionOf> ProcessExpressionOf(const char *&c)
 {
 	return make_shared<ExpressionOf>(*ProcessExpression(c));
 }
 
-shared_ptr<Invoke> ProcessInvoke(const char *&c)
+static shared_ptr<Invoke> ProcessInvoke(const char *&c)
 {
 	return make_shared<Invoke>(*ProcessExpression(c));
 }
 
-shared_ptr<Placeholder> ProcessPlaceholder(const char *&c)
+static shared_ptr<Placeholder> ProcessPlaceholder(const char *&c)
 {
 	return make_shared<Placeholder>(ProcessSymbol(c));
 }
 
-shared_ptr<Root> ProcessRoot(const char *&c)
+static shared_ptr<Root> ProcessRoot(const char *&c)
 {
 	return make_shared<Root>();
 }
 
-shared_ptr<SymbolOf> ProcessSymbolOf(const char *&c)
+static shared_ptr<SymbolOf> ProcessSymbolOf(const char *&c)
 {
 	return make_shared<SymbolOf>(ProcessSymbol(c));
 }

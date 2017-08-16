@@ -1,17 +1,25 @@
 #include "NativeRuntime.hpp"
 
+#include <cstdlib>
+#include <vector>
+
+#include <boost/thread/thread.hpp>
+
 #include <errno.h>
 #include <fcntl.h>
+#include <iostream>
+#include <sys/socket.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #include "PosixError.hpp"
+#include "detail/Channel.hpp"
 
 using namespace std;
 using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Core::Native;
 
-static constexpr int RtFromSysFd = 3;
-static constexpr int RtToSysFd = 4;
+using namespace Unicorn::Core::Native;
+using namespace Unicorn::Core::Native::detail;
 
 static int check(int result)
 {
@@ -21,24 +29,13 @@ static int check(int result)
 	return result;
 }
 
-static int SetNoCloseOnExec(int fd)
-{
-	int flags = fcntl(fd, F_GETFL);
-
-	if (flags == -1)
-		return false;
-
-	flags &= ~O_CLOEXEC;
-
-	return fcntl(fd, F_SETFL, flags);
-}
-
 NativeRuntime::NativeRuntime(utf8 &&executablePath, vector<utf8> &&args, vector<utf8> &&environment) :
 	mExecutableFd(),
 	mArgs(args),
 	mEnvironment(environment),
-	mFromRt(),
-	mToRt()
+	mPid(),
+	mSocketFd(),
+	mChannels(make_unique<decltype(mChannels)::element_type>())
 {
 	// If an exception is thrown, the NativeRuntime is never created and, therefore, mExecutableFd will always be correctly reserved.
 	mExecutableFd =
@@ -52,69 +49,108 @@ NativeRuntime::NativeRuntime(utf8 &&executablePath, vector<utf8> &&args, vector<
 		);
 }
 
-void NativeRuntime::Start()
-{
-	// Reserve file descriptors so future duplicates don't step on each other.
-	auto nullFd = open("/dev/null", O_CLOEXEC);
-	dup3(nullFd, RtFromSysFd, O_CLOEXEC);
-	dup3(nullFd, RtToSysFd, O_CLOEXEC);
-
-	int sysToRt[2];
-	int rtToSys[2];
-
-	pipe2(sysToRt, O_CLOEXEC);
-	pipe2(rtToSys, O_CLOEXEC);
-
-	//auto childPid = fork();
-
-	// TODO: Error Checking
-
-	//if (childPid == 0)
-	{
-		// Child
-
-		/*close(sysToRt[1]);
-		dup2(sysToRt[0], RtFromSysFd);
-		close(sysToRt[0]);
-		SetNoCloseOnExec(RtFromSysFd);
-
-		close(rtToSys[0]);
-		dup2(rtToSys[1], RtToSysFd);
-		close(rtToSys[1]);
-		SetNoCloseOnExec(RtToSysFd);
-*/
-		const char **args = new const char*[mArgs.size() + 1];
-		size_t argI;
-		for (argI = 0; argI < mArgs.size(); ++argI)
-			args[argI] = static_cast<const string &>(mArgs[argI]).c_str();
-		args[argI] = nullptr;
-
-		const char **envs = new const char*[mEnvironment.size() + 1];
-		size_t envI;
-		for (envI = 0; envI < mEnvironment.size(); ++envI)
-			envs[envI] = static_cast<const string &>(mEnvironment[envI]).c_str();
-		envs[envI] = nullptr;
-
-		// TODO: This breaks when switched to fexec(mExecutableFd, args, envs). Find out why.
-		check(execve("/bin/echo", const_cast<char**>(args), const_cast<char**>(envs)));
-
-		// No need to clean up, because we either successfully executed, or we are terminating soon.
-	}
-	//else
-	{
-		// Parent
-
-		close(sysToRt[0]);
-		mToRt = sysToRt[1];
-
-		close(rtToSys[1]);
-		mFromRt = rtToSys[0];
-
-		// TODO: Check status of child.
-	}
-}
-
 NativeRuntime::~NativeRuntime()
 {
 	close(mExecutableFd);
+	// TODO: Close socket and Channels?
+}
+
+void NativeRuntime::Start()
+{
+	int socketPair[2];
+	check(socketpair(AF_UNIX, SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC , 0, socketPair));
+
+	auto childPid = fork();
+
+	if (childPid == 0)
+	{
+		// Child
+
+		try
+		{
+			close(socketPair[1]);
+			check(dup3(socketPair[0], SystemSocketFd, 0));
+			close(socketPair[0]);
+
+			const char **args = new const char*[mArgs.size() + 1];
+			size_t argI;
+			for (argI = 0; argI < mArgs.size(); ++argI)
+				args[argI] = static_cast<const string &>(mArgs[argI]).c_str();
+			args[argI] = nullptr;
+
+			const char **envs = new const char*[mEnvironment.size() + 1];
+			size_t envI;
+			for (envI = 0; envI < mEnvironment.size(); ++envI)
+				envs[envI] = static_cast<const string &>(mEnvironment[envI]).c_str();
+			envs[envI] = nullptr;
+
+			check(fexecve(mExecutableFd, const_cast<char**>(args), const_cast<char**>(envs)));
+
+			// No need to clean up arrays, because we either successfully executed, or we are terminating soon.
+		}
+		catch (PosixError &ex)
+		{
+			cout << "Exception: " << ex.what() << endl;
+
+			close(SystemSocketFd);
+
+			// TODO: Use IPC to send exception.
+			quick_exit(1);
+		}
+	}
+	else
+	{
+		// Parent
+
+		mPid = childPid;
+
+		close(socketPair[0]);
+		mSocketFd = socketPair[1];
+
+		mSocketThread = thread(&NativeRuntime::Run, this);
+	}
+}
+
+void NativeRuntime::Run()
+{
+	bool running = true;
+
+	while (running)
+	{
+		int status;
+		waitpid(mPid, &status, WNOHANG);
+
+		if (WIFEXITED(status))
+		{
+			running  = false;
+			break;
+		}
+
+		int targetFds[2];
+
+		if (recv(mSocketFd, &targetFds, 2 * sizeof(int), 0) == (2 * sizeof(int)))
+		{
+			cout << targetFds[0] << ", " << targetFds[1] << endl;
+
+			// TODO: Lock mChannels.
+			// TODO: Create and Add Channel.
+			// TODO: Unlock mChannels.
+		}
+
+		// TODO: Shared Lock
+		vector<boost::thread::id> channelsToRemove;
+		channelsToRemove.reserve(mChannels->size());
+
+		for (auto &&pair : *mChannels)
+		{
+			boost::thread::id id = pair.first;
+			Channel &channel = pair.second;
+
+			// TODO: This might not work. Confirm or something.
+			if (channel.mThread.try_join_for(boost::chrono::milliseconds(0)))
+				channelsToRemove.push_back(id);
+		}
+
+		// TODO: Remove channels.
+	}
 }

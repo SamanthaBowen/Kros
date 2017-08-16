@@ -1,8 +1,15 @@
 #ifndef Unicorn_Core_Native_NativeRuntime_hpp
 #define Unicorn_Core_Native_NativeRuntime_hpp
 
+#include <array>
+#include <memory>
+#include <thread>
 #include <vector>
+
+#include <boost/thread/thread.hpp>
+
 #include <Unicorn/Utils/Text/utf.hpp>
+#include <Unicorn/Utils/Threadsafe/threadsafe_unordered_map.hpp>
 
 namespace Unicorn
 {
@@ -10,28 +17,48 @@ namespace Core
 {
 namespace Native
 {
+	namespace detail
+	{
+		class Channel;
+	}
+
 	class NativeRuntime
 	{
 		public:
+			static const std::array<int, 3> ReservedFileDescriptors;
+
 			NativeRuntime(Utils::Text::utf8 &&executablePath, std::vector<Utils::Text::utf8> &&args, std::vector<Utils::Text::utf8> &&environment);
 			~NativeRuntime();
 		private:
 			using fd_t = int;
+
+			static constexpr int SystemSocketFd = 3;
 
 			// TODO: NativeModule
 			fd_t mExecutableFd;
 			std::vector<Utils::Text::utf8> mArgs;
 			std::vector<Utils::Text::utf8> mEnvironment;
 
-			// TODO: Bidirectional Pipe?
-			// TODO: One Pipe Per Thread... Track POSIX clone()s?
-			fd_t mFromRt;
-			fd_t mToRt;
+			pid_t mPid;
+			std::thread mSocketThread;
+			fd_t mSocketFd;
+
+			std::unique_ptr
+			<
+				Utils::Threadsafe::threadsafe_unordered_map
+				<
+					boost::thread::id, detail::Channel, boost::hash<boost::thread::id>
+				>
+			> mChannels;
 
 		// HACK: Should be private.
 		public:
 			void Start();
+		private:
+			void Run();
 	};
+
+	inline constexpr std::array<int, 3> NativeRuntime::ReservedFileDescriptors = {3, 4, 5};
 }
 }
 }

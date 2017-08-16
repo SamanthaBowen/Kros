@@ -1,6 +1,9 @@
 #include <iostream>
 #include <string>
 
+#include <fcntl.h>
+#include <unistd.h>
+
 #include "Native/NativeRuntime.hpp"
 #include "Native/PosixError.hpp"
 
@@ -9,8 +12,22 @@ using namespace Unicorn::Core::Native;
 
 int main(int argc, char **argv, char *envp[])
 {
-	cout << "Hello world!" << endl;
+	// Reserve file descriptors so Native Runtime dup()s don't step on each other.
+	auto nullFd = open("/dev/null", O_CLOEXEC);
+	bool nullFdReserved = false;
 
+	for (auto &reservedFd : NativeRuntime::ReservedFileDescriptors)
+	{
+		if (nullFd == reservedFd)
+			nullFdReserved = true;
+
+		dup3(nullFd, reservedFd, O_CLOEXEC);
+	}
+
+	if (!nullFdReserved)
+		close(nullFd);
+
+	/*
 	for (int argI = 0; argI < argc; ++argI)
 		cout << "Arg " << argI << ": \"" << argv[argI] << "\"" << endl;
 
@@ -19,19 +36,27 @@ int main(int argc, char **argv, char *envp[])
 
 	while (*envStr != nullptr)
 		cout << "Env " << envI++ << ": \"" << *(envStr++) << "\"" << endl;
+	*/
 
 	try
 	{
-		NativeRuntime("/bin/echo", {"/bin/echo", "Hello world from Runtime!"}, {}).Start();
+		NativeRuntime runtime
+		(
+			"/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/Unicorn.Core.Client/Debug/Unicorn.Core.Client",
+			{"/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/Unicorn.Core.Client/Debug/Unicorn.Core.Client"},
+			{}
+		);
+
+		runtime.Start();
+
+		string str;
+		cin >> str;
 	}
 	catch (PosixError &ex)
 	{
 		cout << ex.what() << endl;
 		//throw;
 	}
-
-	string str;
-	cin >> str;
 
 	return 0;
 }

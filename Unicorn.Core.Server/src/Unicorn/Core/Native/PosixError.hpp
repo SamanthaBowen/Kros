@@ -24,6 +24,15 @@ namespace Native
 		private:
 			int mErrorCode;
 	};
+
+	// TODO: Move to Unicorn.Utils.Posix?
+	inline int check(int result)
+	{
+		if (result == -1)
+			throw PosixError::GetCurrent();
+
+		return result;
+	}
 }
 }
 }

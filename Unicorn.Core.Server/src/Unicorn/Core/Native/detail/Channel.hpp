@@ -1,6 +1,7 @@
 #ifndef Unicorn_Core_Native_detail_Channel_hpp
 #define Unicorn_Core_Native_detail_Channel_hpp
 
+#include <memory>
 #include <boost/thread/thread.hpp>
 
 namespace Unicorn
@@ -19,11 +20,13 @@ namespace Native
 
 			public:
 				Channel(const Channel &other) = delete;
-				Channel(Channel &&other) = default;
+				Channel(Channel &&other);
 				~Channel();
 
-				Channel(int runtimeFromSystemFd, int runtimeToSystsemFd);
+				Channel(NativeRuntime *runtime, pid_t tid);
 			private:
+				NativeRuntime *mRuntime;
+				pid_t mTid;
 				int mFromRtFd;
 				int mToRtFd;
 				boost::thread mThread;

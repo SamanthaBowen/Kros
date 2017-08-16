@@ -24,6 +24,8 @@ namespace Native
 
 	class NativeRuntime
 	{
+		friend class detail::Channel;
+
 		public:
 			static const std::array<int, 3> ReservedFileDescriptors;
 

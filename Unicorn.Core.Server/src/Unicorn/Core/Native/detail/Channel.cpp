@@ -2,9 +2,16 @@
 
 #include <fcntl.h>
 #include <sys/socket.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
+extern "C"
+{
+	#include <ancillary.h>
+}
+
 #include "Unicorn/Core/Native/NativeRuntime.hpp"
+#include "Unicorn/Core/Native/PosixError.hpp"
 
 using namespace std;
 using boost::thread;
@@ -12,66 +19,69 @@ using boost::thread;
 using namespace Unicorn::Core::Native;
 using namespace Unicorn::Core::Native::detail;
 
-static constexpr int SystemSocketFd = NativeRuntime::ReservedFileDescriptors[0];
-static constexpr int FromSystsemFd = NativeRuntime::ReservedFileDescriptors[1];
-static constexpr int ToSystemFd = NativeRuntime::ReservedFileDescriptors[2];
-
-Channel::Channel(int runtimeFromSystemFd, int runtimeToSystsemFd)
+Channel::Channel(NativeRuntime *runtime, pid_t tid) :
+	mRuntime(runtime),
+	mTid(tid)
 {
 	int sysToRt[2];
 	int rtToSys[2];
 
-	pipe2(sysToRt, O_CLOEXEC);
-	pipe2(rtToSys, O_CLOEXEC);
-
-	auto childPid = fork();
-
-	if (childPid == 0)
+	try
 	{
-		// Child
-
-		// TODO: Move SystemSocket to reserved FD.
-
-		close(sysToRt[1]);
-		dup3(sysToRt[0], FromSystsemFd, 0);
-		close(sysToRt[0]);
-
-		close(rtToSys[0]);
-		dup3(rtToSys[1], ToSystemFd, 0);
-		close(rtToSys[1]);
-
-		// Move to runtimeFromSystemFd and runtimeToSystsemFd.
-
-		// TODO: Pass along pipe via socket.
-
-		close(FromSystsemFd);
-		close(ToSystemFd);
-
-		quick_exit(0);
+		check(pipe2(sysToRt, O_CLOEXEC));
+		check(pipe2(rtToSys, O_CLOEXEC));
 	}
-	else
+	catch (PosixError &ex)
 	{
-		// Parent
-
-		close(sysToRt[0]);
-		mToRtFd = sysToRt[1];
-
-		close(rtToSys[1]);
-		mFromRtFd = rtToSys[0];
-
-		// TODO: Check status of child.
+		cout << "Error Creating Channel: " << ex.what() << endl;
+		throw;
 	}
+
+	int runtimeSocket = runtime->mSocketFd;
+
+	auto fromSysFd = sysToRt[0];
+	auto toSysFd = rtToSys[1];
+	mFromRtFd = rtToSys[0];
+	mToRtFd = sysToRt[1];
+
+	try
+	{
+		int fdsSend[2] = { fromSysFd, toSysFd };
+		check(ancil_send_fds(runtimeSocket, fdsSend, 2));
+	}
+	catch (PosixError &ex)
+	{
+		cout << "Error Sending Channel to Client: " << ex.what() << endl;
+		throw;
+	}
+
+	close(fromSysFd);
+	close(toSysFd);
 
 	mThread = boost::thread(bind(&Channel::Run, this));
 }
 
+Channel::Channel(Channel &&other) :
+	mRuntime(exchange(other.mRuntime, nullptr)),
+	mTid(other.mTid),
+	mFromRtFd(exchange(other.mFromRtFd, -1)),
+	mToRtFd(exchange(other.mToRtFd, -1))
+{
+}
+
 Channel::~Channel()
 {
-	close(mToRtFd);
-	close(mFromRtFd);
+	if (mFromRtFd >= 0)
+		close(mFromRtFd);
+
+	if (mToRtFd >= 0)
+		close(mToRtFd);
 }
 
 void Channel::Run()
 {
+	while (true)
+		;
+
 	// TODO: Handle transactions.
 }

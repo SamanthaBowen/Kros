@@ -21,14 +21,6 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Core::Native;
 using namespace Unicorn::Core::Native::detail;
 
-static int check(int result)
-{
-	if (result == -1)
-		throw PosixError::GetCurrent();
-
-	return result;
-}
-
 NativeRuntime::NativeRuntime(utf8 &&executablePath, vector<utf8> &&args, vector<utf8> &&environment) :
 	mExecutableFd(),
 	mArgs(args),
@@ -58,7 +50,7 @@ NativeRuntime::~NativeRuntime()
 void NativeRuntime::Start()
 {
 	int socketPair[2];
-	check(socketpair(AF_UNIX, SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC , 0, socketPair));
+	check(socketpair(AF_UNIX, SOCK_DGRAM , 0, socketPair));
 
 	auto childPid = fork();
 
@@ -106,6 +98,9 @@ void NativeRuntime::Start()
 
 		close(socketPair[0]);
 		mSocketFd = socketPair[1];
+		int flags = fcntl(mSocketFd, F_GETFD);
+		flags |= O_NONBLOCK | O_CLOEXEC;
+		check(fcntl(mSocketFd, F_SETFD, flags));
 
 		mSocketThread = thread(&NativeRuntime::Run, this);
 	}
@@ -118,30 +113,32 @@ void NativeRuntime::Run()
 	while (running)
 	{
 		int status;
-		waitpid(mPid, &status, WNOHANG);
 
-		if (WIFEXITED(status))
+		if (waitpid(mPid, &status, WNOHANG) != 0)
 		{
-			running  = false;
-			break;
+			if (WIFEXITED(status))
+			{
+				cout << "Client exited." << endl;
+
+				running  = false;
+				break;
+			}
 		}
 
-		int targetFds[2];
+		pid_t tid;
+		auto channels = mChannels->make_mutable_view();
 
-		if (recv(mSocketFd, &targetFds, 2 * sizeof(int), 0) == (2 * sizeof(int)))
+		if (recv(mSocketFd, &tid, sizeof(tid), 0) == (sizeof(tid)))
 		{
-			cout << targetFds[0] << ", " << targetFds[1] << endl;
-
-			// TODO: Lock mChannels.
-			// TODO: Create and Add Channel.
-			// TODO: Unlock mChannels.
+			Channel channel(this, tid);
+			boost::thread::id id = channel.mThread.get_id();
+			channels.emplace(id, std::move(channel));
 		}
 
-		// TODO: Shared Lock
 		vector<boost::thread::id> channelsToRemove;
-		channelsToRemove.reserve(mChannels->size());
+		channelsToRemove.reserve(channels.size());
 
-		for (auto &&pair : *mChannels)
+		for (auto &&pair : channels)
 		{
 			boost::thread::id id = pair.first;
 			Channel &channel = pair.second;
@@ -151,6 +148,7 @@ void NativeRuntime::Run()
 				channelsToRemove.push_back(id);
 		}
 
-		// TODO: Remove channels.
+		for (auto id : channelsToRemove)
+			channels.erase(id);
 	}
 }

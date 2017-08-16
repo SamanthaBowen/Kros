@@ -20,6 +20,7 @@ namespace Threadsafe
 			std::unordered_map<Key, T, Hash, KeyEqual> mInternal;
 			mutable std::shared_timed_mutex mMutex;
 
+			using internal_map = decltype(mInternal);
 			using internal_mutable_iterator = typename decltype(mInternal)::iterator;
 			using internal_const_iterator = typename decltype(mInternal)::const_iterator;
 			using shared_lock = typename std::shared_lock<decltype(mMutex)>;
@@ -32,48 +33,6 @@ namespace Threadsafe
 
 			using mutable_reference = value_type &;
 			using const_reference = const value_type &;
-
-			class mutable_iterator
-			{
-				friend class threadsafe_unordered_map;
-
-				private:
-					internal_mutable_iterator mIter;
-					unique_lock mLock;
-
-					mutable_iterator(internal_mutable_iterator &&iter, unique_lock &&lk) :
-						mIter(std::move(iter)),
-						mLock(std::move(lk))
-					{
-					}
-				public:
-					mutable_iterator(const mutable_iterator &other) :
-						mIter(other.mIter),
-						mLock(*(other.mLock.mutex()))
-					{
-					}
-
-					bool operator ==(const mutable_iterator &rhs) const
-					{
-						return mIter == rhs.mIter;
-					}
-
-					bool operator !=(const mutable_iterator &rhs) const
-					{
-						return mIter != rhs.mIter;
-					}
-
-					mutable_reference operator *() const
-					{
-						return *mIter;
-					}
-
-					mutable_iterator &operator ++()
-					{
-						++mIter;
-						return *this;
-					}
-			};
 
 			class const_iterator
 			{
@@ -117,7 +76,160 @@ namespace Threadsafe
 					}
 			};
 
-			// TODO: mbegin
+			class const_view
+			{
+				friend class threadsafe_unordered_map;
+
+				private:
+					const internal_map *mInternal;
+					shared_lock mLock;
+
+					const_view(const threadsafe_unordered_map &map) :
+						mInternal(&map.mInternal),
+						mLock(map.mMutex)
+					{
+					}
+				public:
+					const_view(const_view &&other) :
+						mInternal(std::exchange(other.mInternal, nullptr)),
+						mLock(std::move(other.mLock))
+					{
+					}
+
+					// TODO: Copy Constructor
+
+					internal_const_iterator cbegin() const
+					{
+						return mInternal->cbegin();
+					}
+
+					internal_const_iterator begin() const
+					{
+						return cbegin();
+					}
+
+					internal_const_iterator cend() const
+					{
+						return mInternal->cend();
+					}
+
+					internal_const_iterator end() const
+					{
+						return cend();
+					}
+
+					bool empty() const
+					{
+						return mInternal->empty();
+					}
+
+					size_t size() const
+					{
+						return mInternal->size();
+					}
+
+					const mapped_type &at(const key_type &key) const
+					{
+						return mInternal->at(key);
+					}
+
+					size_type count(const key_type &key) const
+					{
+						return mInternal->count(key);
+					}
+			};
+
+			class mutable_view
+			{
+				friend class threadsafe_unordered_map;
+
+				private:
+					internal_map *mInternal;
+					unique_lock mLock;
+
+					mutable_view(threadsafe_unordered_map &map) :
+						mInternal(&map.mInternal),
+						mLock(map.mMutex)
+					{
+					}
+				public:
+					mutable_view(mutable_view &&other) :
+						mInternal(std::exchange(other.mInternal, nullptr)),
+						mLock(std::move(other.mLock))
+					{
+					}
+
+					internal_const_iterator cbegin() const
+					{
+						return mInternal->cbegin();
+					}
+
+					internal_mutable_iterator begin()
+					{
+						return mInternal->begin();
+					}
+
+					internal_const_iterator cend() const
+					{
+						return mInternal->cend();
+					}
+
+					internal_mutable_iterator end() const
+					{
+						return mInternal->end();
+					}
+
+					bool empty() const
+					{
+						return mInternal->empty();
+					}
+
+					void clear()
+					{
+						mInternal->clear();
+					}
+
+					template <typename... Args>
+					std::pair<internal_mutable_iterator, bool> emplace(Args&&... args)
+					{
+						return mInternal->emplace(std::forward<Args>(args)...);
+					}
+
+					size_type erase(const key_type &key)
+					{
+						return mInternal->erase(key);
+					}
+
+					size_t size() const
+					{
+						return mInternal->size();
+					}
+
+					const mapped_type &at(const key_type &key) const
+					{
+						return mInternal->at(key);
+					}
+
+					mapped_type &at(const key_type &key)
+					{
+						return mInternal->at(key);
+					}
+
+					size_type count(const key_type &key) const
+					{
+						return mInternal->count(key);
+					}
+			};
+
+			const_view make_const_view() const
+			{
+				return const_view(*this);
+			}
+
+			mutable_view make_mutable_view()
+			{
+				return mutable_view(*this);
+			}
 
 			const_iterator cbegin() const
 			{
@@ -129,8 +241,6 @@ namespace Threadsafe
 			{
 				return cbegin();
 			}
-
-			// TODO: mend
 
 			const_iterator cend() const
 			{
@@ -153,26 +263,6 @@ namespace Threadsafe
 			{
 				shared_lock lk(mMutex);
 				return mInternal.size();
-			}
-
-			void clear()
-			{
-				unique_lock lk(mMutex);
-				mInternal.clear();
-			}
-
-			template <typename... Args>
-			std::pair<const_iterator, bool> emplace(Args&&... args)
-			{
-				unique_lock lk(mMutex);
-				auto pair = mInternal.emplace(std::forward<Args>(args)...);
-				return {const_iterator(pair.first, mMutex), pair.second};
-			}
-
-			size_type erase(const key_type &key)
-			{
-				unique_lock lk(mMutex);
-				return mInternal.erase(key);
 			}
 
 			const mapped_type &at(const key_type &key) const

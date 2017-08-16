@@ -4,8 +4,8 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-#include "Native/NativeRuntime.hpp"
-#include "Native/PosixError.hpp"
+#include "Unicorn/Core/Native/NativeRuntime.hpp"
+#include "Unicorn/Core/Native/PosixError.hpp"
 
 using namespace std;
 using namespace Unicorn::Core::Native;
@@ -43,7 +43,7 @@ int main(int argc, char **argv, char *envp[])
 		NativeRuntime runtime
 		(
 			"/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/Unicorn.Core.Client/Debug/Unicorn.Core.Client",
-			{"/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/Unicorn.Core.Client/Debug/Unicorn.Core.Client"},
+			{"Unicorn.Core.Client"},
 			{}
 		);
 

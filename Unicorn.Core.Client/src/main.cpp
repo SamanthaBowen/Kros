@@ -6,8 +6,6 @@ using namespace std;
 
 int main(int argc, char **argv)
 {
-	// TODO: Figure out where, when, and why this process gets renamed from "Unicorn.Core.Client" to "6".
-
 	cout << "Hello from Client!" << endl;
 
 	int fromSys = Unicorn::Core::detail::LocalRuntime::tChannel.mFromSysFd;

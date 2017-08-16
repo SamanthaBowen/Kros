@@ -21,6 +21,8 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Core::Native;
 using namespace Unicorn::Core::Native::detail;
 
+static constexpr int ExecutableFd = NativeRuntime::ReservedFileDescriptors[1];
+
 NativeRuntime::NativeRuntime(utf8 &&executablePath, vector<utf8> &&args, vector<utf8> &&environment) :
 	mExecutableFd(),
 	mArgs(args),
@@ -64,6 +66,10 @@ void NativeRuntime::Start()
 			check(dup3(socketPair[0], SystemSocketFd, 0));
 			close(socketPair[0]);
 
+			// For security/privacy, the executable is moved to a uninformative file descriptor.
+			check(dup3(mExecutableFd, ExecutableFd, O_CLOEXEC));
+			close(mExecutableFd);
+
 			const char **args = new const char*[mArgs.size() + 1];
 			size_t argI;
 			for (argI = 0; argI < mArgs.size(); ++argI)
@@ -76,7 +82,7 @@ void NativeRuntime::Start()
 				envs[envI] = static_cast<const string &>(mEnvironment[envI]).c_str();
 			envs[envI] = nullptr;
 
-			check(fexecve(mExecutableFd, const_cast<char**>(args), const_cast<char**>(envs)));
+			check(fexecve(ExecutableFd, const_cast<char**>(args), const_cast<char**>(envs)));
 
 			// No need to clean up arrays, because we either successfully executed, or we are terminating soon.
 		}
@@ -85,6 +91,7 @@ void NativeRuntime::Start()
 			cout << "Exception: " << ex.what() << endl;
 
 			close(SystemSocketFd);
+			close(ExecutableFd);
 
 			// TODO: Use IPC to send exception.
 			quick_exit(1);
@@ -101,6 +108,8 @@ void NativeRuntime::Start()
 		int flags = fcntl(mSocketFd, F_GETFD);
 		flags |= O_NONBLOCK | O_CLOEXEC;
 		check(fcntl(mSocketFd, F_SETFD, flags));
+
+
 
 		mSocketThread = thread(&NativeRuntime::Run, this);
 	}

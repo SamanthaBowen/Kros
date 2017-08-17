@@ -100,6 +100,20 @@ FileArchive &FileArchive::operator<<(const SymbolRef &symbol)
 	return *this;
 }
 
+FileArchive &FileArchive::operator<<(const RemoteReference &remoteReference)
+{
+	uint64_t frag = native_to_little(remoteReference.Fragment);
+	uint64_t local = native_to_little(remoteReference.LocalReference);
+
+	for (int i = 0; i < sizeof(frag); ++i)
+		mData.push_back(reinterpret_cast<char*>(&frag)[i]);
+
+	for (int i = 0; i < sizeof(local); ++i)
+		mData.push_back(reinterpret_cast<char*>(&local)[i]);
+
+	return *this;
+}
+
 FileArchive &FileArchive::operator>>(Expression::ExpressionType &expressionType)
 {
 	expressionType = Expression::ExpressionType(mData.front());
@@ -119,6 +133,28 @@ FileArchive &FileArchive::operator>>(SymbolRef &symbol)
 	}
 
 	symbol = mSymbols.right.at(little_to_native(index));
+
+	return *this;
+}
+
+FileArchive &FileArchive::operator>>(RemoteReference &symbol)
+{
+	uint64_t frag;
+	uint64_t local;
+
+	for (int i = 0; i < sizeof(frag); ++i)
+	{
+		reinterpret_cast<char*>(&frag)[i] = mData.front();
+		mData.pop_front();
+	}
+
+	for (int i = 0; i < sizeof(local); ++i)
+	{
+		reinterpret_cast<char*>(&local)[i] = mData.front();
+		mData.pop_front();
+	}
+
+	symbol = RemoteReference(little_to_native(frag), little_to_native(local));
 
 	return *this;
 }

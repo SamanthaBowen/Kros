@@ -41,6 +41,10 @@ namespace Expressions
 
 				// Procedural
 				Invoke			= 0x40,
+
+				// Management
+				Free			= 0x50,
+				Throw			= 0x51,
 			};
 
 			template <typename Stream>

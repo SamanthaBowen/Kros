@@ -1,0 +1,61 @@
+#ifndef Unicorn_Core_Symbolic_Expressions_Throw_hpp
+#define Unicorn_Core_Symbolic_Expressions_Throw_hpp
+
+#include <memory>
+#include <Unicorn/Utils/Macros/CloneableMacros.hpp>
+
+#include "Expression.hpp"
+
+namespace Unicorn
+{
+namespace Core
+{
+namespace Symbolic
+{
+namespace Expressions
+{
+	class Throw final :
+		public Expression
+	{
+		public:
+			template <typename Stream>
+			friend Stream &operator <<(Stream &stream, const Throw &expression)
+			{
+				return stream << ExpressionType::Throw << *expression.mException;
+			}
+
+			template <typename Stream>
+			static std::shared_ptr<Throw> deserialize(Stream &stream)
+			{
+				return std::make_shared<Throw>(*Expression::deserialize(stream));
+			}
+
+			Throw() = delete;
+			Throw(const Expression &exception);
+			Throw(Expression &&exception);
+
+			virtual bool equals(const Expression &other) const override;
+			virtual std::size_t hash_code() const override;
+
+			DECLARE_CLONE_OVERRIDES(Expression, Throw);
+
+			virtual Utils::Text::utf8 ToString() const override;
+			virtual ExpressionType GetType() const override;
+
+			virtual bool PatternMatches
+			(
+				const std::shared_ptr<const Expression> &expression,
+				std::unordered_map<SymbolRef, std::shared_ptr<const Expression>> &placeholderValues
+			) const override;
+		private:
+			std::shared_ptr<const Expression> mException;
+	};
+}
+}
+}
+}
+
+#define Unicorn_Core_Symbolic_Expressions_Throw_hpp_1
+#include "Expressions.hpp"
+
+#endif

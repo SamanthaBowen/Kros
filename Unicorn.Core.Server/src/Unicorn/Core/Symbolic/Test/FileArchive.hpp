@@ -13,6 +13,7 @@
 #include "../SymbolRef.hpp"
 #include "../../Interface.hpp"
 #include "../Expressions/Expression.hpp"
+#include "Unicorn/Core/RemoteReference.hpp"
 
 namespace Unicorn
 {
@@ -35,8 +36,10 @@ namespace Symbolic
 
 			FileArchive &operator<<(Expressions::Expression::ExpressionType expressionType);
 			FileArchive &operator<<(const SymbolRef &symbol);
+			FileArchive &operator<<(const RemoteReference &remoteReference);
 			FileArchive &operator>>(Expressions::Expression::ExpressionType &expressionType);
 			FileArchive &operator>>(SymbolRef &symbol);
+			FileArchive &operator>>(RemoteReference &symbol);
 
 			void AddInterface(std::shared_ptr<Interface> interface);
 		private:

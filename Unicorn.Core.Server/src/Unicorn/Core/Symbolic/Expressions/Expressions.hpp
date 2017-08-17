@@ -8,6 +8,8 @@
 #include "Placeholder.hpp"
 #include "Root.hpp"
 #include "SymbolOf.hpp"
+#include "Free.hpp"
+#include "Throw.hpp"
 
 #ifndef Unicorn_Core_Symbolic_Expressions_Expressions_hpp
 
@@ -18,7 +20,9 @@
 	defined(Unicorn_Core_Symbolic_Expressions_Invoke_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_Placeholder_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_Root_hpp_1) && \
-	defined(Unicorn_Core_Symbolic_Expressions_SymbolOf_hpp_1)
+	defined(Unicorn_Core_Symbolic_Expressions_SymbolOf_hpp_1) && \
+	defined(Unicorn_Core_Symbolic_Expressions_Free_hpp_1) && \
+	defined(Unicorn_Core_Symbolic_Expressions_Throw_hpp_1)
 #define Unicorn_Core_Symbolic_Expressions_Expressions_hpp
 
 namespace Unicorn
@@ -52,11 +56,13 @@ namespace Expressions
 				break;
 			case Expression::ExpressionType::Invoke:
 				return stream << static_cast<const Invoke&>(expression);
-			default:
-				// TODO: Exception.
-				break;
+			case Expression::ExpressionType::Free:
+				return stream << static_cast<const Free&>(expression);
+			case Expression::ExpressionType::Throw:
+				return stream << static_cast<const Throw&>(expression);
 		}
 
+		// TODO: Exception.
 		return stream;
 	}
 
@@ -86,11 +92,13 @@ namespace Expressions
 				break;
 			case Expression::ExpressionType::Invoke:
 				return Invoke::deserialize(stream);
-			default:
-				// TODO: Exception.
-				break;
+			case Expression::ExpressionType::Free:
+				return Free::deserialize(stream);
+			case Expression::ExpressionType::Throw:
+				return Throw::deserialize(stream);
 		}
 
+		// TODO: Exception.
 		return nullptr;
 	}
 }

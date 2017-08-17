@@ -4,10 +4,12 @@
 #include <fcntl.h>
 #include <unistd.h>
 
+#include "Unicorn/Core/Fragment.hpp"
 #include "Unicorn/Core/Native/NativeRuntime.hpp"
 #include "Unicorn/Core/Native/PosixError.hpp"
 
 using namespace std;
+using namespace Unicorn::Core;
 using namespace Unicorn::Core::Native;
 
 int main(int argc, char **argv, char *envp[])
@@ -40,14 +42,20 @@ int main(int argc, char **argv, char *envp[])
 
 	try
 	{
-		NativeRuntime runtime
-		(
-			"/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/Unicorn.Core.Client/Debug/Unicorn.Core.Client",
-			{"Unicorn.Core.Client"},
-			{}
-		);
+		auto runtime =
+			shared_ptr<NativeRuntime>
+			(
+				new NativeRuntime
+				(
+					"/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/Unicorn.Core.Client/Debug/Unicorn.Core.Client",
+					{"Unicorn.Core.Client"},
+					{}
+				)
+			);
 
-		runtime.Start();
+		Fragment frag({runtime});
+
+		frag.Start();
 
 		string str;
 		cin >> str;

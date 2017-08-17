@@ -11,6 +11,8 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 #include <Unicorn/Utils/Threadsafe/threadsafe_unordered_map.hpp>
 
+#include "Unicorn/Core/Runtime.hpp"
+
 namespace Unicorn
 {
 namespace Core
@@ -22,7 +24,8 @@ namespace Native
 		class Channel;
 	}
 
-	class NativeRuntime
+	class NativeRuntime :
+		public Runtime
 	{
 		friend class detail::Channel;
 
@@ -30,7 +33,7 @@ namespace Native
 			static const std::array<int, 3> ReservedFileDescriptors;
 
 			NativeRuntime(Utils::Text::utf8 &&executablePath, std::vector<Utils::Text::utf8> &&args, std::vector<Utils::Text::utf8> &&environment);
-			~NativeRuntime();
+			virtual ~NativeRuntime();
 		private:
 			using fd_t = int;
 
@@ -53,10 +56,8 @@ namespace Native
 				>
 			> mChannels;
 
-		// HACK: Should be private.
-		public:
-			void Start();
 		private:
+			virtual void Start() override;
 			void Run();
 	};
 

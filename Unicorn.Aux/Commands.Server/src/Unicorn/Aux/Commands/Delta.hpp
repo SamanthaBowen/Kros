@@ -16,8 +16,8 @@ namespace Commands
 		public:
 			virtual ~Delta() = default;
 
-			virtual std::shared_ptr<const Command> GetForward() const = 0;
-			virtual std::shared_ptr<const Command> GetReverse() const = 0;
+			virtual void Apply() = 0;
+			virtual void Unapply() = 0;
 	};
 }
 }

@@ -4,7 +4,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-#include "Unicorn/Core/Fragment.hpp"
+#include "Unicorn/Core/Unit.hpp"
 #include "Unicorn/Core/Native/NativeRuntime.hpp"
 #include "Unicorn/Core/Native/PosixError.hpp"
 
@@ -53,7 +53,7 @@ int main(int argc, char **argv, char *envp[])
 				)
 			);
 
-		Fragment frag({runtime});
+		Unit frag({runtime});
 
 		frag.Start();
 

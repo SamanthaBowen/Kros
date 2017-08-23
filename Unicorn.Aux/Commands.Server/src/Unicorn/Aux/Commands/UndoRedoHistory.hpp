@@ -13,13 +13,14 @@ namespace Commands
 	class UndoRedoHistory
 	{
 		public:
-			void Do(const Command &command);
+			void Do(std::unique_ptr<Delta> &&delta);
 			void Undo();
 			void Redo();
+			void Clear();
 		private:
 			// We would use std::stack, except that stacks don't have a .clear().
-			std::vector<std::shared_ptr<Delta>> mUndoStack;
-			std::vector<std::shared_ptr<Delta>> mRedoStack;
+			std::vector<std::unique_ptr<Delta>> mUndoStack;
+			std::vector<std::unique_ptr<Delta>> mRedoStack;
 	};
 }
 }

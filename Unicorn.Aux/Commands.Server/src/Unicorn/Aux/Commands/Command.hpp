@@ -16,7 +16,7 @@ namespace Commands
 		public:
 			virtual ~Command() = default;
 
-			virtual std::shared_ptr<Delta> Execute() const = 0;
+			virtual void Execute() const = 0;
 	};
 }
 }

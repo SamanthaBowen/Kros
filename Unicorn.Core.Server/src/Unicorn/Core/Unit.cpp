@@ -1,14 +1,14 @@
-#include "Unicorn/Core/Fragment.hpp"
+#include <Unicorn/Core/Unit.hpp>
 
 using namespace std;
 using namespace Unicorn::Core;
 
-Fragment::Fragment(unordered_set<shared_ptr<Runtime>> &&runtimes) :
+Unit::Unit(unordered_set<shared_ptr<Runtime>> &&runtimes) :
 	mRuntimes(move(runtimes))
 {
 }
 
-void Fragment::Start()
+void Unit::Start()
 {
 	for (auto &&runtime : mRuntimes)
 		runtime->Start();

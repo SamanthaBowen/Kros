@@ -3,26 +3,21 @@
 using namespace std;
 using namespace Unicorn::Aux::Commands;
 
-void UndoRedoHistory::Do(const Command &command)
+void UndoRedoHistory::Do(unique_ptr<Delta> &&delta)
 {
-	mRedoStack.clear();
-	auto delta = command.Execute();
-
-	if (delta->GetReverse())
-		mUndoStack.push_back(delta);
-	else
-		mUndoStack.clear();
+	delta->Apply();
+	mUndoStack.push_back(move(delta));
 }
 
 void UndoRedoHistory::Undo()
 {
 	if (mUndoStack.size() > 0)
 	{
-		auto delta = mUndoStack.back();
+		auto delta = move(mUndoStack.back());
 		mUndoStack.pop_back();
 
-		delta->GetReverse()->Execute();
-		mRedoStack.push_back(delta);
+		delta->Unapply();
+		mRedoStack.push_back(move(delta));
 	}
 }
 
@@ -30,10 +25,16 @@ void UndoRedoHistory::Redo()
 {
 	if (mRedoStack.size() > 0)
 	{
-		auto delta = mRedoStack.back();
+		auto delta = move(mRedoStack.back());
 		mRedoStack.pop_back();
 
-		delta->GetForward()->Execute();
-		mUndoStack.push_back(delta);
+		delta->Apply();
+		mUndoStack.push_back(move(delta));
 	}
+}
+
+void UndoRedoHistory::Clear()
+{
+	mUndoStack.clear();
+	mRedoStack.clear();
 }

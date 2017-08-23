@@ -5,11 +5,11 @@ namespace Unicorn
 {
 namespace Core
 {
-	class Fragment;
+	class Unit;
 
 	class Runtime
 	{
-		friend class Fragment;
+		friend class Unit;
 
 		public:
 			virtual ~Runtime() = default;

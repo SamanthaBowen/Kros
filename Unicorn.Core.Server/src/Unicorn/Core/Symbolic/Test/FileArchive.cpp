@@ -102,11 +102,11 @@ FileArchive &FileArchive::operator<<(const SymbolRef &symbol)
 
 FileArchive &FileArchive::operator<<(const RemoteReference &remoteReference)
 {
-	uint64_t frag = native_to_little(remoteReference.Fragment);
+	uint64_t unit = native_to_little(remoteReference.Unit);
 	uint64_t local = native_to_little(remoteReference.LocalReference);
 
-	for (int i = 0; i < sizeof(frag); ++i)
-		mData.push_back(reinterpret_cast<char*>(&frag)[i]);
+	for (int i = 0; i < sizeof(unit); ++i)
+		mData.push_back(reinterpret_cast<char*>(&unit)[i]);
 
 	for (int i = 0; i < sizeof(local); ++i)
 		mData.push_back(reinterpret_cast<char*>(&local)[i]);
@@ -139,12 +139,12 @@ FileArchive &FileArchive::operator>>(SymbolRef &symbol)
 
 FileArchive &FileArchive::operator>>(RemoteReference &symbol)
 {
-	uint64_t frag;
+	uint64_t unit;
 	uint64_t local;
 
-	for (int i = 0; i < sizeof(frag); ++i)
+	for (int i = 0; i < sizeof(unit); ++i)
 	{
-		reinterpret_cast<char*>(&frag)[i] = mData.front();
+		reinterpret_cast<char*>(&unit)[i] = mData.front();
 		mData.pop_front();
 	}
 
@@ -154,7 +154,7 @@ FileArchive &FileArchive::operator>>(RemoteReference &symbol)
 		mData.pop_front();
 	}
 
-	symbol = RemoteReference(little_to_native(frag), little_to_native(local));
+	symbol = RemoteReference(little_to_native(unit), little_to_native(local));
 
 	return *this;
 }

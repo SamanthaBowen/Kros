@@ -42,7 +42,7 @@ utf8 Free::ToString() const
 
 	strs
 		<< u8"¡free(["
-		<< setfill('0') << setw(16) << mRemoteReference.Fragment
+		<< setfill('0') << setw(16) << mRemoteReference.Unit
 		<< ", "
 		<< setfill('0') << setw(16) << mRemoteReference.LocalReference
 		<< "])";

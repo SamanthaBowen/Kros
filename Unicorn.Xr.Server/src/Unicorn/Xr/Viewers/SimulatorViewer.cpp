@@ -411,6 +411,18 @@ void SimulatorViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
 	{
 		switch (arg.key)
 		{
+			case KeyCode::KC_A:
+				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
+				{
+					if (mXrCaret)
+					{
+						mXrCaret->StopAttachedSelection();
+						mXrCaret->Move(ContentDirection::PreviousLine, TextCaret::Unit::Document);
+						mXrCaret->StartAttachedSelection();
+						mXrCaret->Move(ContentDirection::NextLine, TextCaret::Unit::Document);
+					}
+				}
+				break;
 			case KeyCode::KC_LEFT:
 				HandleCaretSelectKey();
 				mXrCaret->Move(ContentDirection::Left);

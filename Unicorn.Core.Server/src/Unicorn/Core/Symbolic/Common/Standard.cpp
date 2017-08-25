@@ -43,11 +43,15 @@ DEFINE_MEMBER(Standard, Procedure, "procedure");
 DEFINE_MEMBER(Standard, Bool, "bool");
 DEFINE_MEMBER(Standard, Number, "number");
 DEFINE_MEMBER(Standard, Integer, "integer");
-DEFINE_MEMBER(Standard, Int_, "int_");
 DEFINE_MEMBER(Standard, UInteger, "uinteger");
-DEFINE_MEMBER(Standard, UInt_, "uint_");
 DEFINE_MEMBER(Standard, Floating, "floating");
+
+DEFINE_MEMBER(Standard, Int_, "int_");
+	DEFINE_MEMBER(Standard::Int_, Bits, "Bits");
+DEFINE_MEMBER(Standard, UInt_, "uint_");
+	DEFINE_MEMBER(Standard::UInt_, Bits, "Bits");
 DEFINE_MEMBER(Standard, Float_, "float_");
+	DEFINE_MEMBER(Standard::Float_, Bits, "Bits");
 
 DEFINE_MEMBER(Standard, Struct, "struct");
 DEFINE_MEMBER(Standard, Tuple, "tuple");

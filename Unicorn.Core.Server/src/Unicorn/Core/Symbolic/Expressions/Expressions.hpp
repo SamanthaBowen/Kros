@@ -5,6 +5,7 @@
 #include "Apply.hpp"
 #include "ExpressionOf.hpp"
 #include "Invoke.hpp"
+#include "Literal.hpp"
 #include "Placeholder.hpp"
 #include "Root.hpp"
 #include "SymbolOf.hpp"
@@ -18,6 +19,7 @@
 	defined(Unicorn_Core_Symbolic_Expressions_Apply_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_ExpressionOf_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_Invoke_hpp_1) && \
+	defined(Unicorn_Core_Symbolic_Expressions_Literal_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_Placeholder_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_Root_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_SymbolOf_hpp_1) && \
@@ -39,7 +41,7 @@ namespace Expressions
 		switch (expression.GetType())
 		{
 			case Expression::ExpressionType::Literal:
-				// TODO: Implement.
+				return stream << static_cast<const Literal&>(expression);
 				break;
 			case Expression::ExpressionType::Root:
 				return stream << static_cast<const Root&>(expression);
@@ -75,7 +77,7 @@ namespace Expressions
 		switch (et)
 		{
 			case Expression::ExpressionType::Literal:
-				// TODO: Implement.
+				return Literal::deserialize(stream);
 				break;
 			case Expression::ExpressionType::Root:
 				return Root::deserialize(stream);

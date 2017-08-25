@@ -17,7 +17,12 @@ DEFINE_MEMBER(Standard::Collections, Collection, "collection");
 	DEFINE_MEMBER(Standard::Collections::Collection, CountOf, "CountOf");
 
 DEFINE_MEMBER(Standard::Collections, List, "list");
+	DEFINE_MEMBER(Standard::Collections::List, Element, "Element");
+
 DEFINE_MEMBER(Standard::Collections, Array, "array");
+	DEFINE_MEMBER(Standard::Collections::Array, Element, "Element");
+	DEFINE_MEMBER(Standard::Collections::Array, Length, "Length");
+
 DEFINE_MEMBER(Standard::Collections, Set, "set");
 DEFINE_MEMBER(Standard::Collections, Multiset, "multiset");
 

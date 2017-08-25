@@ -57,20 +57,15 @@ namespace Expressions
 
 			virtual bool PatternMatches
 			(
-				const std::shared_ptr<const Expression> &expression,
+				const Expression &expression,
 				std::unordered_map<SymbolRef, std::shared_ptr<const Expression>> &placeholderValues
 			) const { return false; }
 	};
-
-	template <typename Stream>
-	Stream &operator <<(Stream &stream, const Expression &expression);
 }
 }
 }
 }
 
 DECLARE_AND_DEFINE_STD_HASH(Unicorn::Core::Symbolic::Expressions::Expression);
-
-#include "Expressions.hpp"
 
 #endif

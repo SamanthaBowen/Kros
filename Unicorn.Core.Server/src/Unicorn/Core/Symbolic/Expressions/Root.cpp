@@ -34,9 +34,9 @@ Expression::ExpressionType Root::GetType() const
 
 bool Root::PatternMatches
 (
-	const shared_ptr<const Expression> &expression,
+	const Expression &expression,
 	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
-	return equals(*expression);
+	return equals(expression);
 }

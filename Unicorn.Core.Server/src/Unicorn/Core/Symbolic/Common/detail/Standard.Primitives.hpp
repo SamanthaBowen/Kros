@@ -14,11 +14,23 @@ namespace Common
 		DECLARE_GLOBAL_MEMBER(Standard, Bool);
 		DECLARE_GLOBAL_MEMBER(Standard, Number);
 		DECLARE_GLOBAL_MEMBER(Standard, Integer);
-		DECLARE_GLOBAL_MEMBER(Standard, Int_);
 		DECLARE_GLOBAL_MEMBER(Standard, UInteger);
-		DECLARE_GLOBAL_MEMBER(Standard, UInt_);
 		DECLARE_GLOBAL_MEMBER(Standard, Floating);
-		DECLARE_GLOBAL_MEMBER(Standard, Float_);
+
+		DECLARE_GLOBAL_NAMESPACE(Standard, Int_)
+		{
+			DECLARE_SYMBOL(Bits);
+		}
+
+		DECLARE_GLOBAL_NAMESPACE(Standard, UInt_)
+		{
+			DECLARE_SYMBOL(Bits);
+		}
+
+		DECLARE_GLOBAL_NAMESPACE(Standard, Float_)
+		{
+			DECLARE_SYMBOL(Bits);
+		}
 	}
 }
 }

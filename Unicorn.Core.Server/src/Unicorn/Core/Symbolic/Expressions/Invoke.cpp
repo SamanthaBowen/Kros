@@ -51,13 +51,13 @@ Expression::ExpressionType Invoke::GetType() const
 
 bool Invoke::PatternMatches
 (
-	const shared_ptr<const Expression> &expression,
+	const Expression &expression,
 	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
-	if (ExpressionType::Invoke == expression->GetType())
+	if (ExpressionType::Invoke == expression.GetType())
 	{
-		const Invoke &otherInvoke = static_cast<const Invoke &>(*expression);
+		const Invoke &otherInvoke = static_cast<const Invoke &>(expression);
 
 		return mProcedure->PatternMatches(otherInvoke.mProcedure, placeholderValues);
 	}

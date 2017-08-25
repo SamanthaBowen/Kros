@@ -49,19 +49,31 @@ namespace Expressions
 
 			virtual bool PatternMatches
 			(
-				const std::shared_ptr<const Expression> &expression,
+				const Expression &expression,
 				std::unordered_map<SymbolRef, std::shared_ptr<const Expression>> &placeholderValues
 			) const override;
+
+			std::shared_ptr<const Expression> GetFunction() const;
+			std::shared_ptr<const Expression> GetArgument() const;
 		private:
 			std::shared_ptr<const Expression> mFunction;
 			std::shared_ptr<const Expression> mArgument;
 	};
+
+	inline std::shared_ptr<const Expression> Apply::GetFunction() const
+	{
+		return mFunction;
+	}
+
+	inline std::shared_ptr<const Expression> Apply::GetArgument() const
+	{
+		return mArgument;
+	}
 }
 }
 }
 }
 
 #define Unicorn_Core_Symbolic_Expressions_Apply_hpp_1
-#include "Expressions.hpp"
 
 #endif

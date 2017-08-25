@@ -51,17 +51,17 @@ Expression::ExpressionType Apply::GetType() const
 
 bool Apply::PatternMatches
 (
-	const shared_ptr<const Expression> &expression,
+	const Expression &expression,
 	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
-	if (ExpressionType::Apply == expression->GetType())
+	if (ExpressionType::Apply == expression.GetType())
 	{
-		const Apply &otherApply = static_cast<const Apply &>(*expression);
+		const Apply &otherApply = static_cast<const Apply &>(expression);
 
 		return
-			mFunction->PatternMatches(otherApply.mFunction, placeholderValues) &&
-			mArgument->PatternMatches(otherApply.mArgument, placeholderValues);
+			mFunction->PatternMatches(*otherApply.mFunction, placeholderValues) &&
+			mArgument->PatternMatches(*otherApply.mArgument, placeholderValues);
 	}
 	else
 		return false;

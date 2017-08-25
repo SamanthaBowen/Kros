@@ -15,7 +15,14 @@ namespace Blobs
 	template <typename CountBlob, typename ElementBlob>
 	class ListBlob
 	{
+		private:
+			ElementBlob mElementBlob;
 		public:
+			ListBlob(ElementBlob elementBlob = ElementBlob()) :
+				mElementBlob(elementBlob)
+			{
+			}
+
 			template <typename U>
 			U Read(char *&data)
 			{
@@ -25,7 +32,7 @@ namespace Blobs
 				list.reserve(count);
 
 				for (size_t i = 0; i < count; ++i)
-					list.push_back(ElementBlob().template Read<typename U::value_type>(data));
+					list.push_back(mElementBlob.template Read<typename U::value_type>(data));
 
 				return list;
 			}
@@ -37,7 +44,7 @@ namespace Blobs
 				size_t size = CountBlob().GetWriteSize(count);
 
 				for (size_t i = 0; i < count; ++i)
-					size += ElementBlob().GetWriteSize(obj[i]);
+					size += mElementBlob.GetWriteSize(obj[i]);
 
 				return size;
 			}
@@ -49,7 +56,7 @@ namespace Blobs
 				CountBlob().Write(count, out);
 
 				for (size_t i = 0; i < count; ++i)
-					ElementBlob().Write(obj[i], out);
+					mElementBlob.Write(obj[i], out);
 			}
 	};
 }

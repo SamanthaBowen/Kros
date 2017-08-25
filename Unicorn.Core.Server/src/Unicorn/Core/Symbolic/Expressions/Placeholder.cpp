@@ -57,10 +57,10 @@ Expression::ExpressionType Placeholder::GetType() const
 
 bool Placeholder::PatternMatches
 (
-	const shared_ptr<const Expression> &expression,
+	const Expression &expression,
 	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
-	placeholderValues.insert(make_pair(mSymbol, expression));
+	placeholderValues.insert(make_pair(mSymbol, expression.clone_shared()));
 	return true;
 }

@@ -36,6 +36,8 @@ namespace Common
 
 			DECLARE_GLOBAL_NAMESPACE(Collections, List)
 			{
+				DECLARE_SYMBOL(Element);
+
 				inline Expressions::Apply Apply(Expressions::Expression &&elementType)
 				{
 					return Expressions::Apply(expression(), elementType);
@@ -44,6 +46,9 @@ namespace Common
 
 			DECLARE_GLOBAL_NAMESPACE(Collections, Array)
 			{
+				DECLARE_SYMBOL(Element);
+				DECLARE_SYMBOL(Length);
+
 				inline Expressions::Apply Apply(Expressions::Expression &&elementType, Expressions::Expression &&length)
 				{
 					return Expressions::Apply(Expressions::Apply(expression(), elementType), length);

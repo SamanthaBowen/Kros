@@ -8,6 +8,9 @@
 #include "Unicorn/Core/Interface.hpp"
 #include "Unicorn/Core/Symbolic/SymbolRef.hpp"
 #include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
+#include "Unicorn/Core/Symbolic/Expressions/Access.hpp"
+#include "Unicorn/Core/Symbolic/Expressions/Apply.hpp"
+#include "Unicorn/Core/Symbolic/Expressions/Root.hpp"
 
 namespace Unicorn
 {

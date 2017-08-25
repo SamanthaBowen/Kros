@@ -51,13 +51,13 @@ Expression::ExpressionType Throw::GetType() const
 
 bool Throw::PatternMatches
 (
-	const shared_ptr<const Expression> &expression,
+	const Expression &expression,
 	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
-	if (ExpressionType::Throw == expression->GetType())
+	if (ExpressionType::Throw == expression.GetType())
 	{
-		const Throw &otherThrow = static_cast<const Throw &>(*expression);
+		const Throw &otherThrow = static_cast<const Throw &>(expression);
 
 		return mException->PatternMatches(otherThrow.mException, placeholderValues);
 	}

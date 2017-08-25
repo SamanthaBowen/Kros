@@ -18,12 +18,12 @@ namespace Blobs
 	namespace detail
 	{
 		template <bool Condition, boost::endian::order Value>
-		class enable_value_if
+		struct enable_value_if
 		{
 		};
 
 		template <boost::endian::order Value>
-		class enable_value_if<true, Value>
+		struct enable_value_if<true, Value>
 		{
 			static constexpr decltype(Value) value = Value;
 		};
@@ -152,8 +152,14 @@ namespace Blobs
 	{
 	};
 
-	template <boost::endian::order EncodedOrder>
-	class PrimitiveBlob<bool, EncodedOrder>
+	template <boost::endian::order EncodedOrder, typename Enable>
+	class PrimitiveBlob<bool, EncodedOrder, Enable> :
+		public PrimitiveBlob<bool, boost::endian::order::native, Enable>
+	{
+	};
+
+	template <typename Enable>
+	class PrimitiveBlob<bool, boost::endian::order::native, Enable>
 	{
 		public:
 			constexpr PrimitiveBlob() = default;

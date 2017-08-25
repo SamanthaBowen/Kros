@@ -101,8 +101,8 @@ namespace Blobs
 		private:
 			SymbolBlob mSymbolBlob;
 		public:
-			ExpressionBlob(const SymbolBlob &symbolBlob) :
-				mSymbolBlob(symbolBlob)
+			constexpr ExpressionBlob(SymbolBlob &&symbolBlob) :
+				mSymbolBlob(std::move(symbolBlob))
 			{
 			}
 

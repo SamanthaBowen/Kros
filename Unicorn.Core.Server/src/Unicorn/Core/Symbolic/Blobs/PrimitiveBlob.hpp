@@ -81,7 +81,12 @@ namespace Blobs
 				return val;
 			}
 
-			constexpr size_t GetWriteSize(T val)
+			constexpr size_t GetWriteSize() const
+			{
+				return sizeof(T);
+			}
+
+			constexpr size_t GetWriteSize(T val) const
 			{
 				return sizeof(T);
 			}

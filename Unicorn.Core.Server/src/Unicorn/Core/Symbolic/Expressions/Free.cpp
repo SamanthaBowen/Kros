@@ -61,5 +61,5 @@ bool Free::PatternMatches
 	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
-	return equals(*expression);
+	return equals(expression);
 }

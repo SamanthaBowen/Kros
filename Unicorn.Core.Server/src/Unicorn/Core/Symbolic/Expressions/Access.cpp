@@ -72,7 +72,7 @@ bool Access::PatternMatches
 	{
 		const Access &otherAccess = static_cast<const Access &>(expression);
 
-		return mContainer->PatternMatches(otherAccess.mContainer, placeholderValues) && (mMember == otherAccess.mMember);
+		return mContainer->PatternMatches(*otherAccess.mContainer, placeholderValues) && (mMember == otherAccess.mMember);
 	}
 	else
 		return false;

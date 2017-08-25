@@ -1,24 +1,43 @@
 #ifndef Unicorn_Core_Runtime_hpp
 #define Unicorn_Core_Runtime_hpp
 
+#include <memory>
+#include <boost/bimap/bimap.hpp>
+#include <boost/bimap/unordered_set_of.hpp>
+
+#include "Context.hpp"
+#include "Interface.hpp"
+#include "Symbolic/SymbolRef.hpp"
+
 namespace Unicorn
 {
 namespace Core
 {
 	class Unit;
 
-	class Runtime
+	class Runtime :
+		public Context
 	{
 		friend class Unit;
 
 		public:
 			virtual ~Runtime() = default;
+
+			virtual Symbolic::SymbolRef GetSymbol(uint64_t index) override final;
+			virtual uint64_t GetSymbolIndex(const Symbolic::SymbolRef &symbol) override final;
+		protected:
+			Runtime();
 		private:
+			boost::bimaps::bimap
+			<
+				boost::bimaps::unordered_set_of<std::shared_ptr<Interface>>,
+				boost::bimaps::unordered_set_of<uint32_t>
+			> mInterfaces;
+
 			virtual void Start() = 0;
+			void LinkInterface(const std::shared_ptr<Interface> &interface, uint32_t halfIndex);
 	};
 }
 }
-
-
 
 #endif

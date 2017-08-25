@@ -5,6 +5,7 @@
 
 #include "ExpressionBlob.hpp"
 #include "RuntimeTypedBlob.hpp"
+#include "SymbolBlob.hpp"
 
 #include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
 
@@ -61,13 +62,13 @@ namespace Blobs
 		};
 	}
 
-	template <typename SymbolBlob>
+	template <typename SymbolBlobT = SymbolBlob>
 	class TypeTaggedBlob
 	{
 		private:
-			ExpressionBlob<SymbolBlob> mTagBlob;
+			ExpressionBlob<SymbolBlobT> mTagBlob;
 		public:
-			TypeTaggedBlob(SymbolBlob &&symbolBlob) :
+			TypeTaggedBlob(SymbolBlobT &&symbolBlob) :
 				mTagBlob(std::move(symbolBlob))
 			{
 			}

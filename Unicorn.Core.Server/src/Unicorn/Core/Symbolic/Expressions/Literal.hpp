@@ -107,6 +107,7 @@ namespace Expressions
 }
 
 #include "Unicorn/Core/Symbolic/Blobs/PrimitiveBlob.hpp"
+#include "Unicorn/Core/Symbolic/Blobs/RemoteObjectBlob.hpp"
 #include "Unicorn/Core/Symbolic/Blobs/TypeTaggedBlob.hpp"
 
 template <typename T>
@@ -142,8 +143,8 @@ T Unicorn::Core::Symbolic::Expressions::Literal::Get() const
 			return Blobs::PrimitiveBlob<float, boost::endian::order::native>().Read<T>(mData.data());
 		case Literal::FormatTag::Float64:
 			return Blobs::PrimitiveBlob<double, boost::endian::order::native>().Read<T>(mData.data());
-		//case Literal::FormatTag::RemoteObject:
-			// TODO: Implement
+		case Literal::FormatTag::RemoteObject:
+			return Blobs::RemoteObjectBlob().Read<T>(mData.data());
 		case Literal::FormatTag::TypeTaggedObject:
 			return Blobs::TypeTaggedBlob().Read<T>(mData.data());
 	}

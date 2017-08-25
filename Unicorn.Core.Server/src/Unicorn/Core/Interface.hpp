@@ -14,7 +14,7 @@ namespace Unicorn
 {
 namespace Core
 {
-	class Context;
+	class Runtime;
 
 	namespace Symbolic
 	{
@@ -30,7 +30,7 @@ namespace Core
 		public std::enable_shared_from_this<Interface>
 	{
 		friend class Symbolic::SymbolRef;
-		friend class Core::Context;
+		friend class Core::Runtime;
 
 		public:
 			Interface(const Utils::Id &id);

@@ -1,6 +1,6 @@
 # Eclipse Project Files
 /.metadata/
-/.settings/
+.settings/
 .project
 .cproject
 

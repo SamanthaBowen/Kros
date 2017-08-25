@@ -1,2 +1,7 @@
+# Eclipse Project Files
 /.metadata/
+.project
+.cproject
+
+# External Libraries
 /external/

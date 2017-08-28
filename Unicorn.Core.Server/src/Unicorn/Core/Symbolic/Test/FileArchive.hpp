@@ -34,9 +34,11 @@ namespace Symbolic
 
 			FileArchive();
 
+			FileArchive &operator<<(unsigned char byte);
 			FileArchive &operator<<(Expressions::Expression::ExpressionType expressionType);
 			FileArchive &operator<<(const SymbolRef &symbol);
 			FileArchive &operator<<(const RemoteReference &remoteReference);
+			FileArchive &operator>>(unsigned char &byte);
 			FileArchive &operator>>(Expressions::Expression::ExpressionType &expressionType);
 			FileArchive &operator>>(SymbolRef &symbol);
 			FileArchive &operator>>(RemoteReference &symbol);
@@ -53,7 +55,7 @@ namespace Symbolic
 			mSymbols;
 
 			uint64_t mIndexNext;
-			std::deque<char> mData;
+			std::deque<unsigned char> mData;
 	};
 }
 }

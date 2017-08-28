@@ -59,7 +59,7 @@ bool Invoke::PatternMatches
 	{
 		const Invoke &otherInvoke = static_cast<const Invoke &>(expression);
 
-		return mProcedure->PatternMatches(otherInvoke.mProcedure, placeholderValues);
+		return mProcedure->PatternMatches(*otherInvoke.mProcedure, placeholderValues);
 	}
 	else
 		return false;

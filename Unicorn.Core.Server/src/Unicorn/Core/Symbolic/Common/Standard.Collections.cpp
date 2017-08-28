@@ -27,6 +27,8 @@ DEFINE_MEMBER(Standard::Collections, Set, "set");
 DEFINE_MEMBER(Standard::Collections, Multiset, "multiset");
 
 DEFINE_MEMBER(Standard::Collections, Map, "map");
+	DEFINE_MEMBER(Standard::Collections::Map, Key, "Key");
+	DEFINE_MEMBER(Standard::Collections::Map, Value, "Value");
 	DEFINE_MEMBER(Standard::Collections::Map, Entries, "Entries");
 	DEFINE_MEMBER(Standard::Collections::Map, Keys, "Keys");
 	DEFINE_MEMBER(Standard::Collections::Map, Values, "Values");

@@ -71,11 +71,16 @@ FileArchive::FileArchive() :
 {
 }
 
-FileArchive &FileArchive::operator<<(Expression::ExpressionType expressionType)
+FileArchive &FileArchive::operator<<(unsigned char byte)
 {
-	mData.push_back(char(expressionType));
+	mData.push_back(byte);
 
 	return *this;
+}
+
+FileArchive &FileArchive::operator<<(Expression::ExpressionType expressionType)
+{
+	return (*this << (unsigned char)(expressionType));
 }
 
 FileArchive &FileArchive::operator<<(const SymbolRef &symbol)
@@ -95,7 +100,7 @@ FileArchive &FileArchive::operator<<(const SymbolRef &symbol)
 	index = native_to_little(index);
 
 	for (int i = 0; i < sizeof(index); ++i)
-		mData.push_back(reinterpret_cast<char*>(&index)[i]);
+		mData.push_back(reinterpret_cast<unsigned char*>(&index)[i]);
 
 	return *this;
 }
@@ -106,10 +111,18 @@ FileArchive &FileArchive::operator<<(const RemoteReference &remoteReference)
 	uint64_t local = native_to_little(remoteReference.LocalReference);
 
 	for (int i = 0; i < sizeof(unit); ++i)
-		mData.push_back(reinterpret_cast<char*>(&unit)[i]);
+		mData.push_back(reinterpret_cast<unsigned char*>(&unit)[i]);
 
 	for (int i = 0; i < sizeof(local); ++i)
-		mData.push_back(reinterpret_cast<char*>(&local)[i]);
+		mData.push_back(reinterpret_cast<unsigned char*>(&local)[i]);
+
+	return *this;
+}
+
+FileArchive &FileArchive::operator>>(unsigned char &byte)
+{
+	byte = mData.front();
+	mData.pop_front();
 
 	return *this;
 }
@@ -128,7 +141,7 @@ FileArchive &FileArchive::operator>>(SymbolRef &symbol)
 
 	for (int i = 0; i < sizeof(index); ++i)
 	{
-		reinterpret_cast<char*>(&index)[i] = mData.front();
+		reinterpret_cast<unsigned char*>(&index)[i] = mData.front();
 		mData.pop_front();
 	}
 
@@ -144,13 +157,13 @@ FileArchive &FileArchive::operator>>(RemoteReference &symbol)
 
 	for (int i = 0; i < sizeof(unit); ++i)
 	{
-		reinterpret_cast<char*>(&unit)[i] = mData.front();
+		reinterpret_cast<unsigned char*>(&unit)[i] = mData.front();
 		mData.pop_front();
 	}
 
 	for (int i = 0; i < sizeof(local); ++i)
 	{
-		reinterpret_cast<char*>(&local)[i] = mData.front();
+		reinterpret_cast<unsigned char*>(&local)[i] = mData.front();
 		mData.pop_front();
 	}
 

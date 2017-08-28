@@ -73,6 +73,9 @@ namespace Common
 
 			DECLARE_GLOBAL_NAMESPACE(Collections, Map)
 			{
+				DECLARE_SYMBOL(Key);
+				DECLARE_SYMBOL(Value);
+
 				inline Expressions::Apply Apply(Expressions::Expression &&keyType, Expressions::Expression &&valueType)
 				{
 					return Expressions::Apply(Expressions::Apply(expression(), keyType), valueType);

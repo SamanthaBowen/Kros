@@ -10,6 +10,12 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Symbolic::Expressions;
 
+Literal::Literal(pair<FormatTag, std::vector<char>> &&data) :
+	mFormatTag(data.first),
+	mData(move(data.second))
+{
+}
+
 bool Literal::equals(const Expression &other) const
 {
 	if (ExpressionType::Literal == other.GetType())

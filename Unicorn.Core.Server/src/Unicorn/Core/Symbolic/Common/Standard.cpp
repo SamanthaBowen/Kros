@@ -54,12 +54,16 @@ DEFINE_MEMBER(Standard, Float_, "float_");
 	DEFINE_MEMBER(Standard::Float_, Bits, "Bits");
 
 DEFINE_MEMBER(Standard, Struct, "struct");
+	DEFINE_MEMBER(Standard::Struct, Members, "Members");
+
 DEFINE_MEMBER(Standard, Tuple, "tuple");
 DEFINE_MEMBER(Standard, Unit, "unit");
 
 DEFINE_MEMBER(Standard, Null, "null");
 
 DEFINE_MEMBER(Standard, Entry, "entry");
+	DEFINE_MEMBER(Standard::Entry, KeyElement, "KeyElement");
+	DEFINE_MEMBER(Standard::Entry, ValueElement, "ValueElement");
 	DEFINE_MEMBER(Standard::Entry, Key, "Key");
 	DEFINE_MEMBER(Standard::Entry, Value, "Value");
 

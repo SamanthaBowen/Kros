@@ -1,9 +1,11 @@
 #include "RemoteObject.hpp"
 
+#include "System.hpp"
+
 using namespace Unicorn::Core;
 
 RemoteObject::RemoteObject() :
-	RemoteObject(/* TODO: GetSystem() */, uint64_t(this))
+	RemoteObject(RemoteReference(uint64_t(System::GetCurrent().get()), uint64_t(this)))
 {
 }
 

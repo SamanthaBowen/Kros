@@ -9,6 +9,7 @@
 #include "Unicorn/Core/Symbolic/Blobs/ExpressionBlob.hpp"
 #include "Unicorn/Core/Symbolic/Blobs/ListBlob.hpp"
 #include "Unicorn/Core/Symbolic/Blobs/PrimitiveBlob.hpp"
+#include "Unicorn/Core/Symbolic/Blobs/RuntimeTypedBlob.hpp"
 #include "Unicorn/Core/Symbolic/Blobs/StructBlob.hpp"
 #include "Unicorn/Core/Symbolic/Blobs/SymbolBlob.hpp"
 #include "Unicorn/Core/Symbolic/Blobs/TupleBlob.hpp"
@@ -18,7 +19,9 @@ using namespace boost::endian;
 
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::Common;
 using namespace Unicorn::Core::Symbolic::Blobs;
+using namespace Unicorn::Core::Symbolic::Expressions;
 using namespace Unicorn::Core::Symbolic::Tests;
 
 struct Vec3
@@ -35,17 +38,20 @@ void TestBlobs()
 {
 	vector<char> data;
 	//tuple<bool, int, char> objectWrite = {true, 1024, 'C'};
-	Vec3 objectWrite(1.1, 7.1, 5.0);
+	//Vec3 objectWrite(1.1, 7.1, 5.0);
+	int32_t objectWrite = 42;
 
 	//auto blob = TupleBlob<PrimitiveBlob<bool, order::big>, PrimitiveBlob<int, order::big>, PrimitiveBlob<char, order::big>>();
-	auto blob =
+	/*auto blob =
 		StructBlob
 		<
 			Vec3,
 			StructMember<Vec3, double, &Vec3::X, 0, PrimitiveBlob<double, order::native>>,
 			StructMember<Vec3, double, &Vec3::Y, 1, PrimitiveBlob<double, order::native>>,
 			StructMember<Vec3, double, &Vec3::Z, 2, PrimitiveBlob<double, order::native>>
-		>();
+		>();*/
+	auto i32 = Apply(Standard::Int_::expression(), Literal(32));
+	auto blob = RuntimeTypedBlob(&i32);
 
 	data.reserve(blob.GetWriteSize(objectWrite));
 	blob.Write(objectWrite, data);
@@ -54,6 +60,7 @@ void TestBlobs()
 	auto objectRead = blob.Read<decltype(objectWrite)>(dataRead);
 
 	//cout << get<0>(mObjectRead) << ", " << get<1>(mObjectRead) << ", " << get<2>(mObjectRead);
-	cout << objectRead.X << ", " << objectRead.Y << ", " << objectRead.Z;
+	//cout << objectRead.X << ", " << objectRead.Y << ", " << objectRead.Z;
+	cout << objectWrite;
 	cout << endl;
 }

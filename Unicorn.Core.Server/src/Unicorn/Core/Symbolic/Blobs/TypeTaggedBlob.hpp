@@ -33,7 +33,7 @@ namespace Blobs
 			{
 				auto tag = TagBlob->template Read<std::shared_ptr<Symbolic::Expressions::Expression>>(data);
 
-				return RuntimeTypedBlob(tag.get()).Read<T>();
+				return RuntimeTypedBlob(tag.get()).template Read<T>();
 			}
 
 			size_t GetWriteSize(const T &obj)
@@ -62,12 +62,17 @@ namespace Blobs
 		};
 	}
 
-	template <typename SymbolBlobT = SymbolBlob>
+	template <typename SymbolBlobT>
 	class TypeTaggedBlob
 	{
 		private:
 			ExpressionBlob<SymbolBlobT> mTagBlob;
 		public:
+			TypeTaggedBlob(const std::shared_ptr<Core::Context> &context) :
+				mTagBlob(context)
+			{
+			}
+
 			TypeTaggedBlob(SymbolBlobT &&symbolBlob) :
 				mTagBlob(std::move(symbolBlob))
 			{

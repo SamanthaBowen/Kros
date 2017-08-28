@@ -11,7 +11,7 @@ namespace detail
 {
 	struct PermissionData
 	{
-		// TODO: std::vector<char> TypeUniqueExpressionBlob;
+		// TODO: Literal Type;
 		// TODO: Literal Subdata;
 	};
 }

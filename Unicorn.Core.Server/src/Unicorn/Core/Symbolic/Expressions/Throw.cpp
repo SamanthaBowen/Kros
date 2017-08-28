@@ -59,7 +59,7 @@ bool Throw::PatternMatches
 	{
 		const Throw &otherThrow = static_cast<const Throw &>(expression);
 
-		return mException->PatternMatches(otherThrow.mException, placeholderValues);
+		return mException->PatternMatches(*otherThrow.mException, placeholderValues);
 	}
 	else
 		return false;

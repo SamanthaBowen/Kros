@@ -24,7 +24,7 @@ namespace Expressions
 	{
 		public:
 			enum class ExpressionType :
-				char
+				unsigned char
 			{
 				// Regular
 				Literal			= 0x10,

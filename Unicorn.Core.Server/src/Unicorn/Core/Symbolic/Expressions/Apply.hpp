@@ -69,6 +69,18 @@ namespace Expressions
 	{
 		return mArgument;
 	}
+
+	template <typename Function>
+	auto CurryApply(Function &&function)
+	{
+		return std::forward<Function>(function);
+	}
+
+	template <typename Function, typename Arg0, typename... ArgsR>
+	auto CurryApply(Function &&function, Arg0 &&arg0, ArgsR &&... argsR)
+	{
+		return CurryApply(Apply(std::forward<Function>(function), std::forward<Arg0>(arg0)), std::forward<ArgsR>(argsR)...);
+	}
 }
 }
 }

@@ -14,15 +14,15 @@ namespace Unicorn
 {
 namespace Core
 {
-	class Context;
 	class Interface;
+	class Runtime;
 
 	namespace Symbolic
 	{
 		class SymbolRef
 		{
-			friend class Core::Context;
 			friend class Core::Interface;
+			friend class Core::Runtime;
 
 			public:
 				inline SymbolRef() :

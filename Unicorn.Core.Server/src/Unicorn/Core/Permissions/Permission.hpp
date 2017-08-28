@@ -16,23 +16,15 @@ namespace Permissions
 		public:
 			virtual ~Permission() = default;
 
-			// TODO: virtual Symbolic::Literal GetType() { return Literal::Get<std::type_info>(typeid(this)); }
-			virtual boost::any GetSubdata() const;
+			// TODO: virtual Symbolic::Literal GetType() { return Literal(typeid(this)); }
+			virtual boost::any GetSubdata() const = 0;
 
-			inline bool ImpliedBy(const Permission &other) const
-			{
-				if (dynamic_cast<const RootPermission *>(&other))
-					return true;
-				else
-					return ImpliedByNonRoot(other);
-			}
+			bool ImpliedBy(const Permission &other) const;
 		private:
-			virtual bool ImpliedByNonRoot(const Permission &other) const;
+			virtual bool ImpliedByNonRoot(const Permission &other) const = 0;
 	};
 }
 }
 }
-
-#include "RootPermission.hpp"
 
 #endif

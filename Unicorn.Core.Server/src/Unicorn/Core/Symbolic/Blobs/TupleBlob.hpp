@@ -3,6 +3,7 @@
 
 #include <array>
 #include <tuple>
+#include <utility>
 
 namespace Unicorn
 {
@@ -14,30 +15,104 @@ namespace Blobs
 {
 	namespace detail
 	{
-		template <typename T, typename... ElementBlobs>
-		struct TupleReader;
+		template <typename T, typename IndexSequence, typename... ElementBlobs>
+		class TupleBlobImpl;
 
-		template <>
-		struct TupleReader<std::tuple<>>
+		template <typename... Elements, size_t... Is, typename... ElementBlobs>
+		class TupleBlobImpl<std::tuple<Elements...>, std::integer_sequence<size_t, Is...>, ElementBlobs...>
 		{
-			inline std::tuple<> operator()(char *&data)
-			{
-				return std::tuple<>();
-			}
-		};
+			private:
+				template <typename Dummy, typename Target>
+				using Substitute = Target;
 
-		template <typename... ElementBlobs, typename... Elements>
-		struct TupleReader<std::tuple<Elements...>, ElementBlobs...>
-		{
-			inline std::tuple<Elements...> operator()(char *&data)
-			{
-				return std::tuple<Elements...>{ElementBlobs().template Read<Elements>(data)...};
-			}
+				struct unit { constexpr unit() {} };
+
+				static constexpr size_t Add()
+				{
+					return 0;
+				}
+
+				template <typename Arg0, typename... ArgsR>
+				static constexpr Arg0 Add(Arg0 arg0, ArgsR... argsR)
+				{
+					return arg0 + TupleBlobImpl::Add(argsR...);
+				}
+
+				static constexpr unit Do(std::initializer_list<unit> args)
+				{
+					return unit();
+				}
+
+				template <size_t I, typename Out>
+				unit WriteI(const std::tuple<Elements...> &obj, Out &out)
+				{
+					std::get<I>(*mBlobs).Write(std::get<I>(obj), out);
+					return unit();
+				}
+
+				std::tuple<ElementBlobs...> *mBlobs;
+			public:
+				inline constexpr TupleBlobImpl(std::tuple<ElementBlobs...> *blobs) :
+					mBlobs(blobs)
+				{
+				}
+
+				template <typename U>
+				U Read(char *&data)
+				{
+					return std::tuple<Elements...>{std::get<Is>(*mBlobs).template Read<Elements>(data)...};
+				}
+
+				inline constexpr size_t GetWriteSize(const std::tuple<Elements...> &tuple)
+				{
+					return TupleBlobImpl::Add<Elements...>(std::get<Is>(*mBlobs).GetWriteSize(std::get<Is>(tuple))...);
+				}
+
+				template <typename Out>
+				inline void Write(const std::tuple<Elements...> &obj, Out &out)
+				{
+					TupleBlobImpl::Do({WriteI<Is>(obj, out)...});
+				}
 		};
 	}
 
 	template <typename... ElementBlobs>
-	class TupleBlob;
+	class TupleBlob
+	{
+		private:
+			std::tuple<ElementBlobs...> mBlobs;
+		public:
+			TupleBlob() = default;
+
+			TupleBlob(ElementBlobs &&... blobs) :
+				mBlobs({std::move(blobs)...})
+			{
+			}
+
+			template <typename U>
+			U Read(char *&data)
+			{
+				return
+					detail::TupleBlobImpl<U, std::index_sequence_for<ElementBlobs...>, ElementBlobs...>
+					(&mBlobs).template Read<U>(data);
+			}
+
+			template <typename Tuple>
+			constexpr size_t GetWriteSize(const Tuple &tuple)
+			{
+				return
+					detail::TupleBlobImpl<Tuple, std::index_sequence_for<ElementBlobs...>, ElementBlobs...>
+					(&mBlobs).template GetWriteSize(tuple);
+			}
+
+			template <typename Tuple, typename Out>
+			void Write(const Tuple &obj, Out &out)
+			{
+				return
+					detail::TupleBlobImpl<Tuple, std::index_sequence_for<ElementBlobs...>, ElementBlobs...>
+					(&mBlobs).template Write(obj, out);
+			}
+	};
 
 	template <>
 	class TupleBlob<>
@@ -49,7 +124,7 @@ namespace Blobs
 			template <typename U>
 			U Read(char *&data)
 			{
-				return detail::TupleReader<U>()(data);
+				return std::tuple<>();
 			}
 
 			constexpr size_t GetWriteSize(std::tuple<> tuple)
@@ -60,58 +135,6 @@ namespace Blobs
 			template <typename Out>
 			void Write(std::tuple<> obj, Out &out)
 			{
-			}
-		private:
-			template <size_t I, typename Tuple>
-			constexpr size_t GetWriteSizeI(const Tuple &tuple)
-			{
-				return 0;
-			}
-
-			template <size_t I, typename Tuple, typename Out>
-			inline void WriteI(const Tuple &tuple, Out &out)
-			{
-			}
-	};
-
-	template <typename ElementBlobFirst, typename... ElementBlobsRemaining>
-	class TupleBlob<ElementBlobFirst, ElementBlobsRemaining...>
-	{
-		template <typename... Us>
-		friend class TupleBlob;
-
-		public:
-			template <typename U>
-			U Read(char *&data)
-			{
-				return detail::TupleReader<U, ElementBlobFirst, ElementBlobsRemaining...>()(data);
-			}
-
-			template <typename First, typename... Remaining>
-			constexpr size_t GetWriteSize(const std::tuple<First, Remaining...> &tuple)
-			{
-				return GetWriteSizeI<0, std::tuple<First, Remaining...>>(tuple);
-			}
-
-			template <typename Out, typename First, typename... Remaining>
-			void Write(const std::tuple<First, Remaining...> &obj, Out &out)
-			{
-				WriteI<0>(obj, out);
-			}
-		private:
-			template <size_t I, typename Tuple>
-			constexpr size_t GetWriteSizeI(const Tuple &tuple)
-			{
-				return
-					ElementBlobFirst().GetWriteSize(std::get<I>(tuple)) +
-					TupleBlob<ElementBlobsRemaining...>().template GetWriteSizeI<I + 1, Tuple>(tuple);
-			}
-
-			template <size_t I, typename Tuple, typename Out>
-			inline void WriteI(const Tuple &tuple, Out &out)
-			{
-				ElementBlobFirst().Write(std::get<I>(tuple), out);
-				TupleBlob<ElementBlobsRemaining...>().template WriteI<I + 1>(tuple, out);
 			}
 	};
 }

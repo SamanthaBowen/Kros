@@ -37,7 +37,7 @@ namespace Blobs
 	{
 		public:
 			template <typename U>
-			U Read(char *&data)
+			U Read(char *&data) const
 			{
 				T val;
 
@@ -48,12 +48,12 @@ namespace Blobs
 				return val;
 			}
 
-			constexpr size_t GetWriteSize(T val)
+			constexpr size_t GetWriteSize(T val) const
 			{
 				return sizeof(T);
 			}
 
-			void Write(T obj, std::vector<char> &out)
+			void Write(T obj, std::vector<char> &out) const
 			{
 				size_t index = out.size();
 
@@ -71,7 +71,7 @@ namespace Blobs
 			constexpr PrimitiveBlob() = default;
 
 			template <typename U>
-			U Read(char *&data)
+			U Read(char *&data) const
 			{
 				T val;
 
@@ -91,7 +91,7 @@ namespace Blobs
 				return sizeof(T);
 			}
 
-			void Write(T obj, std::vector<char> &out)
+			void Write(T obj, std::vector<char> &out) const
 			{
 				size_t index = out.size();
 
@@ -170,17 +170,17 @@ namespace Blobs
 			constexpr PrimitiveBlob() = default;
 
 			template <typename U>
-			U Read(char *&data)
+			U Read(const char *&data) const
 			{
 				return bool((data++)[0]);
 			}
 
-			constexpr size_t GetWriteSize(bool val)
+			constexpr size_t GetWriteSize(bool val) const
 			{
 				return 1;
 			}
 
-			void Write(bool obj, std::vector<char> &out)
+			void Write(bool obj, std::vector<char> &out) const
 			{
 				out.push_back(obj ? 0xff : 0x00);
 			}

@@ -64,8 +64,7 @@ namespace Expressions
 				return stream << static_cast<const Throw&>(expression);
 		}
 
-		// TODO: Exception.
-		return stream;
+		throw std::logic_error("Invalid Expression Type (not a real enum value");
 	}
 
 	template <typename Stream>
@@ -100,8 +99,7 @@ namespace Expressions
 				return Throw::deserialize(stream);
 		}
 
-		// TODO: Exception.
-		return nullptr;
+		throw std::logic_error("Invalid Expression Type (not a real enum value");
 	}
 }
 }

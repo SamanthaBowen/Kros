@@ -9,19 +9,24 @@ namespace Aux
 {
 namespace Commands
 {
-	class Delta;
+	class Target;
 
 	class Command
 	{
 		public:
 			virtual ~Command() = default;
 
-			virtual void Execute() const = 0;
+			void Execute(Target &target) const;
 	};
 }
 }
 }
 
-#include "Delta.hpp"
+#include "Target.hpp"
+
+inline void Unicorn::Aux::Commands::Command::Execute(Unicorn::Aux::Commands::Target &target) const
+{
+	target.IssueCommand(*this);
+}
 
 #endif

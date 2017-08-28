@@ -23,6 +23,4 @@ namespace Commands
 }
 }
 
-#include "Command.hpp"
-
 #endif

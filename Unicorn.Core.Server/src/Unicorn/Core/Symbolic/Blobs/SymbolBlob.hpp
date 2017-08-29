@@ -29,7 +29,7 @@ namespace Blobs
 			}
 
 			template <typename U>
-			U Read(char *&data)
+			U Read(const char *&data)
 			{
 				const auto index = IndexBlob().Read<Index>(data);
 				return mContext->GetSymbol(index);

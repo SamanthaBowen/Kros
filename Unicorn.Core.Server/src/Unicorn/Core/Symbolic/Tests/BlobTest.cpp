@@ -24,15 +24,18 @@ using namespace Unicorn::Core::Symbolic::Blobs;
 using namespace Unicorn::Core::Symbolic::Expressions;
 using namespace Unicorn::Core::Symbolic::Tests;
 
-struct Vec3
+namespace
 {
-	double X, Y, Z;
-
-	Vec3(double x, double y, double z) :
-		X(x), Y(y), Z(z)
+	struct Vec3
 	{
-	}
-};
+		double X, Y, Z;
+
+		Vec3(double x, double y, double z) :
+			X(x), Y(y), Z(z)
+		{
+		}
+	};
+}
 
 void TestBlobs()
 {

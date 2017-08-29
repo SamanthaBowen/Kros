@@ -77,6 +77,7 @@ namespace Text
 			utf8(const utf32 &u32);		//!< \brief Implicit Convert from UTF-32
 			utf8(std::initializer_list<char> l);
 			utf8(const char *s, size_t count);
+			utf8(const char *s);
 
 			size_t length(segment_type segmentType) const;
 			text_iterator begin() const;
@@ -143,6 +144,7 @@ namespace Text
 			utf32(const utf8 &u8);			//!< \brief Implicit Convert from UTF-8
 			utf32(std::initializer_list<char32_t> l);
 			utf32(const char32_t *s, size_t count);
+			utf32(const char32_t *s);
 
 			size_t length(segment_type segmentType) const;
 			text_iterator begin() const;
@@ -202,6 +204,11 @@ namespace Text
 	{
 	}
 
+	inline utf8::utf8(const char *s) :
+		text_base(s)
+	{
+	}
+
 	inline utf8::text_iterator utf8::begin() const
 	{
 		return text_iterator(&mData, 0);
@@ -229,6 +236,11 @@ namespace Text
 
 	inline utf32::utf32(const char32_t *s, size_t count) :
 		text_base(s, count)
+	{
+	}
+
+	inline utf32::utf32(const char32_t *s) :
+		text_base(s)
 	{
 	}
 

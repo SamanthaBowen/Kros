@@ -1,6 +1,8 @@
 #ifndef Unicorn_Core_Permissions_PermissionData_hpp
 #define Unicorn_Core_Permissions_PermissionData_hpp
 
+#include "Unicorn/Core/Symbolic/Expressions/Literal.hpp"
+
 namespace Unicorn
 {
 namespace Core
@@ -11,8 +13,8 @@ namespace detail
 {
 	struct PermissionData
 	{
-		// TODO: Literal Type;
-		// TODO: Literal Subdata;
+		Symbolic::Expressions::Literal Type;
+		Symbolic::Expressions::Literal Subdata;
 	};
 }
 }

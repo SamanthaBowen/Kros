@@ -14,6 +14,8 @@ namespace Core
 
 			virtual Symbolic::SymbolRef GetSymbol(uint64_t index) = 0;
 			virtual uint64_t GetSymbolIndex(const Symbolic::SymbolRef &symbol) = 0;
+
+			// TODO: virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) = 0;
 	};
 }
 }

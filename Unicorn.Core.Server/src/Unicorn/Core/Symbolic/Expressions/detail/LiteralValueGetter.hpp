@@ -106,13 +106,99 @@ namespace detail
 		}
 	};
 
-	// TODO: Implement...
+	template <typename T>
+	class LiteralValueGetter<T, std::enable_if_t<std::is_integral<T>::value>>
+	{
+		friend class Expressions::Literal;
+
+		T operator()(Literal::FormatTag formatTag, const std::vector<char> &data) const
+		{
+			auto d = data.data();
+
+			switch (formatTag)
+			{
+				case Literal::FormatTag::Bool:
+					return Blobs::PrimitiveBlob<bool>().Read<bool>(d) ? 1 : 0;
+				case Literal::FormatTag::Int8:
+					return Blobs::PrimitiveBlob<int8_t, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::Int16:
+					return Blobs::PrimitiveBlob<int16_t, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::Int32:
+					return Blobs::PrimitiveBlob<int32_t, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::Int64:
+					return Blobs::PrimitiveBlob<int64_t, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::UInt7:
+				case Literal::FormatTag::UInt8:
+					return Blobs::PrimitiveBlob<uint8_t, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::UInt15:
+				case Literal::FormatTag::UInt16:
+					return Blobs::PrimitiveBlob<uint16_t, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::UInt31:
+				case Literal::FormatTag::UInt32:
+					return Blobs::PrimitiveBlob<uint32_t, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::UInt63:
+				case Literal::FormatTag::UInt64:
+					return Blobs::PrimitiveBlob<uint64_t, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::Null:
+				case Literal::FormatTag::Unit:
+				case Literal::FormatTag::Float32:
+				case Literal::FormatTag::Float64:
+				case Literal::FormatTag::RemoteObject:
+				case Literal::FormatTag::TypeTaggedObject:
+					;
+			}
+
+			throw std::logic_error("Literal Value is not an integer.");
+		}
+	};
 
 	template <typename T>
-	class LiteralValueGetter<T, std::enable_if_t<std::is_integral<T>::value>>;
+	class LiteralValueGetter<T, std::enable_if_t<std::is_floating_point<T>::value>>
+	{
+		friend class Expressions::Literal;
 
-	template <typename T>
-	class LiteralValueGetter<T, std::enable_if_t<std::is_floating_point<T>::value>>;
+		T operator()(Literal::FormatTag formatTag, const std::vector<char> &data) const
+		{
+			auto d = data.data();
+
+			switch (formatTag)
+			{
+				case Literal::FormatTag::Bool:
+					return Blobs::PrimitiveBlob<bool>().Read<bool>(d) ? 1 : 0;
+				case Literal::FormatTag::Int8:
+					return Blobs::PrimitiveBlob<int8_t, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::Int16:
+					return Blobs::PrimitiveBlob<int16_t, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::Int32:
+					return Blobs::PrimitiveBlob<int32_t, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::Int64:
+					return Blobs::PrimitiveBlob<int64_t, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::UInt7:
+				case Literal::FormatTag::UInt8:
+					return Blobs::PrimitiveBlob<uint8_t, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::UInt15:
+				case Literal::FormatTag::UInt16:
+					return Blobs::PrimitiveBlob<uint16_t, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::UInt31:
+				case Literal::FormatTag::UInt32:
+					return Blobs::PrimitiveBlob<uint32_t, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::UInt63:
+				case Literal::FormatTag::UInt64:
+					return Blobs::PrimitiveBlob<uint64_t, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::Float32:
+					return Blobs::PrimitiveBlob<float, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::Float64:
+					return Blobs::PrimitiveBlob<double, boost::endian::order::native>().Read<T>(d);
+				case Literal::FormatTag::Null:
+				case Literal::FormatTag::Unit:
+				case Literal::FormatTag::RemoteObject:
+				case Literal::FormatTag::TypeTaggedObject:
+					;
+			}
+
+			throw std::logic_error("Literal Value is not a number.");
+		}
+	};
 }
 }
 }

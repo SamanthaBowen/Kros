@@ -41,6 +41,12 @@ namespace Text
 				{
 				}
 
+				template <typename String::size_type N>
+				text_base(const typename String::value_type *data) :
+					mData(data)
+				{
+				}
+
 				text_base(std::initializer_list<typename String::value_type> l) :
 					mData(l)
 				{

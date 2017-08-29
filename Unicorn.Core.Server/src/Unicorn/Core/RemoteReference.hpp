@@ -2,7 +2,9 @@
 #define Unicorn_Core_RemoteReference_hpp
 
 #include <cstdint>
+
 #include <Unicorn/Utils/combined_hash.hpp>
+#include <Unicorn/Utils/Text/utf.hpp>
 
 namespace Unicorn
 {
@@ -38,6 +40,14 @@ namespace Core
 		inline size_t hash_code() const
 		{
 			return Utils::combined_hash(Unit, LocalReference);
+		}
+
+		inline Utils::Text::utf8 to_string() const
+		{
+			std::stringstream s;
+
+			s << "[" << std::hex << Unit << ", " << std::hex << LocalReference << "]";
+			return s.str();
 		}
 	};
 }

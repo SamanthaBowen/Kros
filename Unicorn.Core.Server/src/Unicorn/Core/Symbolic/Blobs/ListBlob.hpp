@@ -24,7 +24,7 @@ namespace Blobs
 			}
 
 			template <typename U>
-			U Read(char *&data)
+			U Read(const char *&data)
 			{
 				typename U::size_type count = CountBlob().template Read<typename U::size_type>(data);
 

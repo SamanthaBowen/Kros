@@ -71,7 +71,7 @@ namespace Blobs
 			constexpr PrimitiveBlob() = default;
 
 			template <typename U>
-			U Read(char *&data) const
+			U Read(const char *&data) const
 			{
 				T val;
 

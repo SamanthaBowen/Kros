@@ -148,7 +148,7 @@ namespace detail
 		friend class Expressions::Literal;
 
 		template <typename Blob, typename Obj>
-		void Write(std::vector<char> &data, const Obj &obj, Blob &blob)
+		static void Write(std::vector<char> &data, const Obj &obj, const Blob &blob = Blob())
 		{
 			data.reserve(blob.GetWriteSize(obj));
 			blob.Write(obj, data);
@@ -160,6 +160,102 @@ namespace detail
 
 			float f32(val);
 			double f64(val);
+
+			if (floor(val) == val)
+			{
+				// Integer
+
+				if (val < 0)
+				{
+					// Signed
+
+					if (std::numeric_limits<int8_t>::lowest() <= val)
+					{
+						p.first = Literal::FormatTag::Int8;
+						Write<Blobs::PrimitiveBlob<int8_t>>(p.second, val);
+						return p;
+					}
+					else if (std::numeric_limits<int16_t>::lowest() <= val)
+					{
+						p.first = Literal::FormatTag::Int16;
+						Write<Blobs::PrimitiveBlob<int16_t, boost::endian::order::native>>(p.second, val);
+						return p;
+					}
+					else if (std::numeric_limits<int32_t>::lowest() <= val)
+					{
+						p.first = Literal::FormatTag::Int32;
+						Write<Blobs::PrimitiveBlob<int32_t, boost::endian::order::native>>(p.second, val);
+						return p;
+					}
+					else if (std::numeric_limits<int64_t>::lowest() <= val)
+					{
+						p.first = Literal::FormatTag::Int64;
+						Write<Blobs::PrimitiveBlob<int64_t, boost::endian::order::native>>(p.second, val);
+						return p;
+					}
+					else
+					{
+						// TODO: Support Big Numbers.
+					}
+				}
+				else
+				{
+					// Unsigned
+
+					if (val <= std::numeric_limits<int8_t>::max())
+					{
+						p.first = Literal::FormatTag::UInt7;
+						Write<Blobs::PrimitiveBlob<int8_t>>(p.second, val);
+						return p;
+					}
+					else if (val <= std::numeric_limits<uint8_t>::max())
+					{
+						p.first = Literal::FormatTag::UInt8;
+						Write<Blobs::PrimitiveBlob<uint8_t>>(p.second, val);
+						return p;
+					}
+					else if (val <= std::numeric_limits<int16_t>::max())
+					{
+						p.first = Literal::FormatTag::UInt15;
+						Write<Blobs::PrimitiveBlob<int16_t, boost::endian::order::native>>(p.second, val);
+						return p;
+					}
+					else if (val <= std::numeric_limits<uint16_t>::max())
+					{
+						p.first = Literal::FormatTag::UInt16;
+						Write<Blobs::PrimitiveBlob<uint16_t, boost::endian::order::native>>(p.second, val);
+						return p;
+					}
+					else if (val <= std::numeric_limits<int32_t>::max())
+					{
+						p.first = Literal::FormatTag::UInt31;
+						Write<Blobs::PrimitiveBlob<int32_t, boost::endian::order::native>>(p.second, val);
+						return p;
+					}
+					else if (val <= std::numeric_limits<uint32_t>::max())
+					{
+						p.first = Literal::FormatTag::UInt32;
+						Write<Blobs::PrimitiveBlob<uint32_t, boost::endian::order::native>>(p.second, val);
+						return p;
+					}
+					else if (val <= std::numeric_limits<int64_t>::max())
+					{
+						p.first = Literal::FormatTag::UInt63;
+						Write<Blobs::PrimitiveBlob<int64_t, boost::endian::order::native>>(p.second, val);
+						return p;
+					}
+					else if (val <= std::numeric_limits<uint64_t>::max())
+					{
+						p.first = Literal::FormatTag::UInt64;
+						Write<Blobs::PrimitiveBlob<uint64_t, boost::endian::order::native>>(p.second, val);
+						return p;
+					}
+					else
+					{
+						// TODO: Support Big Numbers.
+					}
+				}
+			}
 
 			if (T(f32) == val)
 			{

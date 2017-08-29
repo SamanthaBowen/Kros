@@ -26,6 +26,11 @@ namespace Core
 			class LiteralValueGetter;
 		}
 
+		class Literal;
+
+		template <typename Stream>
+		Stream &operator <<(Stream &stream, const Literal &expression);
+
 		class Literal final :
 			public Expression
 		{
@@ -37,21 +42,10 @@ namespace Core
 
 			public:
 				template <typename Stream>
-				friend Stream &operator <<(Stream &stream, const Literal &expression)
-				{
-					auto &s = stream << ExpressionType::Literal << (unsigned char)(expression.mFormatTag);
-
-					for (size_t i = 0; i < expression.mData.size(); ++i)
-						s = (s << expression.mData[i]);
-
-					return s;
-				}
+				friend Stream &operator <<(Stream &stream, const Literal &expression);
 
 				template <typename Stream>
-				static std::shared_ptr<Literal> deserialize(Stream &stream)
-				{
-					return std::make_shared<Literal>(/* TODO: */);
-				}
+				static std::shared_ptr<Literal> deserialize(Stream &stream);
 
 				Literal() = delete;
 
@@ -152,6 +146,126 @@ namespace Symbolic
 {
 namespace Expressions
 {
+	template <typename Stream>
+	Stream &operator <<(Stream &stream, const Literal &expression)
+	{
+		auto &s = stream << Expression::ExpressionType::Literal << (unsigned char)(expression.mFormatTag);
+		size_t dataSize = expression.mData.size();
+
+		switch (expression.mFormatTag)
+		{
+			case Literal::FormatTag::Null:
+			case Literal::FormatTag::Unit:
+			case Literal::FormatTag::Bool:
+			case Literal::FormatTag::Int8:
+			case Literal::FormatTag::Int16:
+			case Literal::FormatTag::Int32:
+			case Literal::FormatTag::Int64:
+			case Literal::FormatTag::UInt7:
+			case Literal::FormatTag::UInt8:
+			case Literal::FormatTag::UInt15:
+			case Literal::FormatTag::UInt16:
+			case Literal::FormatTag::UInt31:
+			case Literal::FormatTag::UInt32:
+			case Literal::FormatTag::UInt63:
+			case Literal::FormatTag::UInt64:
+			case Literal::FormatTag::Float32:
+			case Literal::FormatTag::Float64:
+			case Literal::FormatTag::RemoteObject:
+				break;
+			case Literal::FormatTag::TypeTaggedObject:
+			{
+				std::vector<char> dataSizeData;
+				auto blob = Unicorn::Core::Symbolic::Blobs::PrimitiveBlob<uint64_t, boost::endian::order::native>();
+				dataSizeData.reserve(blob.GetWriteSize(dataSize));
+				blob.Write(dataSize, dataSizeData);
+
+				for (size_t i = 0; i < dataSizeData.size(); ++i)
+					s = (s << dataSizeData[i]);
+
+				break;
+			}
+		}
+
+		for (size_t i = 0; i < dataSize; ++i)
+			s = (s << expression.mData[i]);
+
+		return s;
+	}
+
+	template <typename Stream>
+	std::shared_ptr<Literal> Literal::deserialize(Stream &stream)
+	{
+		FormatTag formatTag;
+		std::vector<char> data;
+		size_t dataSize;
+
+		stream >> formatTag;
+
+		switch (formatTag)
+		{
+			case Literal::FormatTag::Null:
+			case Literal::FormatTag::Unit:
+				dataSize = 0;
+				break;
+			case Literal::FormatTag::Bool:
+				dataSize = 1;
+				break;
+			case Literal::FormatTag::Int8:
+			case Literal::FormatTag::UInt7:
+			case Literal::FormatTag::UInt8:
+				dataSize = 1;
+				break;
+			case Literal::FormatTag::Int16:
+			case Literal::FormatTag::UInt15:
+			case Literal::FormatTag::UInt16:
+				dataSize = 2;
+				break;
+			case Literal::FormatTag::Int32:
+			case Literal::FormatTag::UInt31:
+			case Literal::FormatTag::UInt32:
+			case Literal::FormatTag::Float32:
+				dataSize = 4;
+				break;
+			case Literal::FormatTag::Int64:
+			case Literal::FormatTag::UInt63:
+			case Literal::FormatTag::UInt64:
+			case Literal::FormatTag::Float64:
+				dataSize = 8;
+				break;
+			case Literal::FormatTag::RemoteObject:
+				dataSize = 8;
+				break;
+			case Literal::FormatTag::TypeTaggedObject:
+			{
+				std::vector<char> dataSizeData;
+				dataSizeData.reserve(sizeof(uint64_t));
+
+				for (size_t i = 0; i < sizeof(uint64_t); ++i)
+				{
+					char c;
+					stream >> c;
+					dataSizeData.push_back(c);
+				}
+
+				auto blob = Blobs::PrimitiveBlob<uint64_t, boost::endian::order::native>();
+				const char *d = dataSizeData.data();
+				dataSize = blob.Read<size_t>(d);
+			}
+		}
+
+		data.reserve(dataSize);
+
+		for (size_t i = 0; i < dataSize; ++i)
+		{
+			char c;
+			stream >> c;
+			data.push_back(c);
+		}
+
+		return std::make_shared<Literal>(formatTag, data);
+	}
+
 	template <typename T>
 	Literal::Literal(T &&value) :
 		Literal(detail::LiteralConstructor<T>()(std::move(value)))
@@ -161,7 +275,7 @@ namespace Expressions
 	template <typename T>
 	T Literal::GetValue() const
 	{
-		return detail::LiteralValueGetter<T>(mFormatTag, mData);
+		return detail::LiteralValueGetter<T>()(mFormatTag, mData);
 	}
 
 	template <typename T>

@@ -17,7 +17,7 @@ namespace Blobs
 	{
 		public:
 			template <typename Object>
-			Object Read(char *&data)
+			Object Read(const char *&data)
 			{
 				RemoteReference ref = RemoteReferenceBlob().Read<RemoteReference>(data);
 

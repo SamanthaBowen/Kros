@@ -1,9 +1,14 @@
 #include "Literal.hpp"
 
 #include <memory>
+#include <boost/functional/hash.hpp>
+
 #include <Unicorn/Utils/combined_hash.hpp>
 
 using namespace std;
+
+using boost::hash_combine;
+using boost::hash_range;
 
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
@@ -32,14 +37,60 @@ bool Literal::equals(const Expression &other) const
 
 size_t Literal::hash_code() const
 {
-	// TODO: Implement
+	size_t hash = hash_range(mData.begin(), mData.end());
+	hash_combine(hash, mFormatTag);
+
+	return hash;
 }
 
 DEFINE_CLONE_OVERRIDES(Expression, Literal);
 
 utf8 Literal::ToString() const
 {
-	// TODO: Implement
+	switch (mFormatTag)
+	{
+		case Literal::FormatTag::Null:
+			return "null";
+		case Literal::FormatTag::Unit:
+			return "unit.instance";
+		case Literal::FormatTag::Bool:
+			return GetValue<bool>() ? "true" : "false";
+		case Literal::FormatTag::Int8:
+			return std::to_string(GetValue<int8_t>());
+		case Literal::FormatTag::Int16:
+			return std::to_string(GetValue<int16_t>());
+		case Literal::FormatTag::Int32:
+			return std::to_string(GetValue<int32_t>());
+		case Literal::FormatTag::Int64:
+			return std::to_string(GetValue<int64_t>());
+		case Literal::FormatTag::UInt7:
+		case Literal::FormatTag::UInt8:
+			return std::to_string(GetValue<uint8_t>());
+		case Literal::FormatTag::UInt15:
+		case Literal::FormatTag::UInt16:
+			return std::to_string(GetValue<uint16_t>());
+		case Literal::FormatTag::UInt31:
+		case Literal::FormatTag::UInt32:
+			return std::to_string(GetValue<uint32_t>());
+		case Literal::FormatTag::UInt63:
+		case Literal::FormatTag::UInt64:
+			return std::to_string(GetValue<uint64_t>());
+		case Literal::FormatTag::Float32:
+			return std::to_string(GetValue<float>());
+		case Literal::FormatTag::Float64:
+			return std::to_string(GetValue<double>());
+		case Literal::FormatTag::RemoteObject:
+		{
+			auto d = mData.data();
+			return Blobs::RemoteReferenceBlob().Read<RemoteReference>(d).to_string();
+		}
+		case Literal::FormatTag::TypeTaggedObject:
+		{
+			// TODO: boost::any val = GetValue<any>(); return val;
+
+			return "(unknown object)";
+		}
+	}
 }
 
 Expression::ExpressionType Literal::GetType() const

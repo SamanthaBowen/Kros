@@ -26,64 +26,139 @@ namespace Blobs
 
 	namespace detail
 	{
-		template <template<typename Blob> class BlobUser, typename Return, typename... Args>
+		template <typename...>
+		using void_t = void;
+
+		template <template<typename Blob, typename Enable> class BlobUser, typename Return, typename... Args>
 		Return UseBlob(const Expressions::Expression *type, Args&&... args);
 
-		template<typename BlobT>
+		template<typename U>
 		struct BlobReader
 		{
-			BlobT Blob;
-
-			BlobReader() = default;
-
-			BlobReader(BlobT &&blob) :
-				Blob(std::move(blob))
+			template <typename BlobT, typename Enable = void>
+			struct Using
 			{
-			}
+				Using() = default;
 
-			template <typename U>
-			U operator()(char *&data)
+				Using(BlobT &&blob)
+				{
+				}
+
+				U operator()(const char *&data)
+				{
+					throw std::logic_error("Wrong Type");
+				}
+			};
+
+			template <typename BlobT>
+			struct Using
+			<
+				BlobT,
+				void_t
+				<
+					decltype(std::declval<BlobT>().template Read<U>(std::declval<const char *&>()))
+				>
+			>
 			{
-				return Blob.template Read<U>(data);
-			}
+				BlobT Blob;
+
+				Using() = default;
+
+				Using(BlobT &&blob) :
+					Blob(std::move(blob))
+				{
+				}
+
+				U operator()(const char *&data)
+				{
+					return Blob.template Read<U>(data);
+				}
+			};
 		};
 
-		template<typename BlobT>
+		template<typename Object>
 		struct BlobWriteSizeGetter
 		{
-			BlobT Blob;
-
-			BlobWriteSizeGetter() = default;
-
-			BlobWriteSizeGetter(BlobT &&blob) :
-				Blob(std::move(blob))
+			template <typename BlobT, typename Enable = void>
+			struct Using
 			{
-			}
+				Using() = default;
 
-			template <typename Object>
-			size_t operator()(const Object &obj)
+				Using(BlobT &&blob)
+				{
+				}
+
+				size_t operator()(const Object &obj)
+				{
+					throw std::logic_error("Wrong Type");
+				}
+			};
+
+			template <typename BlobT>
+			struct Using
+			<
+				BlobT,
+				void_t
+				<
+					decltype(std::declval<BlobT>().GetWriteSize(std::declval<Object>()))
+				>
+			>
 			{
-				return Blob.GetWriteSize(obj);
-			}
+				BlobT Blob;
+
+				Using() = default;
+
+				Using(BlobT &&blob) :
+					Blob(std::move(blob))
+				{
+				}
+
+				size_t operator()(const Object &obj)
+				{
+					return Blob.GetWriteSize(obj);
+				}
+			};
 		};
 
-		template<typename BlobT>
+		template <typename Object, typename Out>
 		struct BlobWriter
 		{
-			BlobT Blob;
-
-			BlobWriter() = default;
-
-			BlobWriter(BlobT &&blob) :
-				Blob(std::move(blob))
+			template <typename BlobT, typename Enable>
+			struct Using
 			{
-			}
+				Using() = default;
 
-			template <typename Object, typename Out>
-			void operator()(const Object &obj, Out &out)
+				Using(BlobT &&blob)
+				{
+				}
+
+				void operator()(const Object &obj, Out &out)
+				{
+					throw std::logic_error("Wrong Type");
+				}
+			};
+
+			template <typename BlobT>
+			struct Using
+			<
+				BlobT,
+				void_t<decltype(std::declval<BlobT>().Write(std::declval<Object>(), std::declval<Out&>()))>
+			>
 			{
-				return Blob.Write(obj, out);
-			}
+				BlobT Blob;
+
+				Using() = default;
+
+				Using(BlobT &&blob) :
+					Blob(std::move(blob))
+				{
+				}
+
+				void operator()(const Object &obj, Out &out)
+				{
+					return Blob.Write(obj, out);
+				}
+			};
 		};
 	}
 
@@ -100,41 +175,35 @@ namespace Blobs
 			template <typename U>
 			U Read(char *&data)
 			{
-				return detail::UseBlob<detail::BlobReader, U>(mType, data);
+				return detail::UseBlob<detail::BlobReader<U>::template Using, U>(mType, data);
 			}
 
 			template <typename Object>
 			size_t GetWriteSize(const Object &obj)
 			{
-				return detail::UseBlob<detail::BlobWriteSizeGetter, size_t>(mType, obj);
+				return detail::UseBlob<detail::BlobWriteSizeGetter<Object>::template Using, size_t>(mType, obj);
 			}
 
 			template <typename Object, typename Out>
 			void Write(const Object &obj, Out &out)
 			{
-				return detail::UseBlob<detail::BlobWriter, void>(mType, obj, out);
+				return detail::UseBlob<detail::BlobWriter<Object, Out>::template Using, void>(mType, obj, out);
 			}
 	};
 
-	template <template<typename Blob> class BlobUser, typename Return, typename... Args>
+	template <template<typename Blob, typename Enable> class BlobUser, typename Return, typename... Args>
 	inline Return detail::UseBlob(const Expressions::Expression *type, Args&&... args)
 	{
 		// TODO: Fast Expression/Symbol Lookup
-		// TODO: SFINAE
 
-		/*
 		std::unordered_map<SymbolRef, std::shared_ptr<const Symbolic::Expressions::Expression>> mMap;
 
+		// bool
 		if (Symbolic::Common::Standard::Bool::expression().PatternMatches(*type, mMap))
 		{
-			return BlobUser<PrimitiveBlob<bool>>()(std::forward<Args>(args)...);
+			return BlobUser<PrimitiveBlob<bool>, void>()(std::forward<Args>(args)...);
 		}
 		mMap.clear();
-
-		//case Symbolic::Common::Standard::Number::symbol.GetHalfIndex():
-		//case Symbolic::Common::Standard::Integer::symbol.GetHalfIndex():
-		//case Symbolic::Common::Standard::UInteger::symbol.GetHalfIndex():
-		//case Symbolic::Common::Standard::Floating::symbol.GetHalfIndex():
 
 		// int_(_Bits)
 		if
@@ -188,7 +257,8 @@ namespace Blobs
 			{
 				return BlobUser
 				<
-					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob>
+					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob>,
+					void
 				>
 				(
 					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob>
@@ -217,9 +287,10 @@ namespace Blobs
 				{
 					return BlobUser
 					<
-						RuntimeLengthArrayBlob<RuntimeTypedBlob>
+						RuntimeLengthArrayBlob<RuntimeTypedBlob>,
+						void
 					>
-					(RuntimeLengthArrayBlob<RuntimeTypedBlob>(RuntimeTypedBlob(mMap.at(elementSymbol).get()), lengthLiteral->Get<size_t>()))
+					(RuntimeLengthArrayBlob<RuntimeTypedBlob>(RuntimeTypedBlob(mMap.at(elementSymbol).get()), lengthLiteral->GetValue<size_t>()))
 					(std::forward<Args>(args)...);
 				}
 			}
@@ -244,7 +315,8 @@ namespace Blobs
 
 				return BlobUser
 				<
-					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob>
+					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob>,
+					void
 				>
 				(
 					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob>
@@ -273,7 +345,8 @@ namespace Blobs
 			{
 				return BlobUser
 				<
-					TupleBlob<RuntimeTypedBlob, RuntimeTypedBlob>
+					TupleBlob<RuntimeTypedBlob, RuntimeTypedBlob>,
+					void
 				>
 				(
 					TupleBlob<RuntimeTypedBlob, RuntimeTypedBlob>
@@ -285,7 +358,7 @@ namespace Blobs
 				(std::forward<Args>(args)...);
 			}
 			mMap.clear();
-		}*/
+		}
 
 		throw std::logic_error("Object type not supported! This could be caused by either a deficiency in Core or incorrect usage by the developer.");
 	}

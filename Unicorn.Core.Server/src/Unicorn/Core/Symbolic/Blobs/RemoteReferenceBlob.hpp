@@ -16,7 +16,7 @@ namespace Blobs
 	{
 		public:
 			template <typename Object>
-			Object Read(char *&data)
+			Object Read(const char *&data)
 			{
 				auto blob = PrimitiveBlob<uint64_t, boost::endian::order::native>();
 

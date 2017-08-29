@@ -21,7 +21,7 @@ FpsSign::FpsSign(const shared_ptr<SimulatorViewer> &viewer) :
 	Label
 	(
 		"FPS Sign",
-		nullptr
+		shared_ptr<Source<utf8>>(nullptr)
 	)
 {
 	SetSource

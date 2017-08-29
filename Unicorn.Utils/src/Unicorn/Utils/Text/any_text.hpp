@@ -37,6 +37,9 @@ namespace Text
 		public:
 			using text_iterator = any_text_iterator;
 
+			any_text(const any_text &other) = default;
+			any_text(any_text &&other) = default;
+
 			template <typename String>
 			any_text(const String &str) :
 				mImpl(detail::MakeImplementation<typename std::decay<String>::type>(str))
@@ -92,6 +95,9 @@ namespace Text
 		public:
 			using text_iterator = any_text_iterator;
 
+			any_text_reference(const any_text_reference &other) = default;
+			any_text_reference(any_text_reference &&other) = default;
+
 			template <typename String>
 			any_text_reference(String *str) :
 				mImpl(detail::MakeImplementation<String>(str))
@@ -127,6 +133,9 @@ namespace Text
 			poly<detail::const_any_text_impl> mImpl;
 		public:
 			using text_iterator = any_text_iterator;
+
+			const_any_text_reference(const const_any_text_reference &other) = default;
+			const_any_text_reference(const_any_text_reference &&other) = default;
 
 			template <typename String>
 			const_any_text_reference(const String *str) :

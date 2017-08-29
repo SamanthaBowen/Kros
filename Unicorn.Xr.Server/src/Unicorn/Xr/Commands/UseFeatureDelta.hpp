@@ -12,26 +12,20 @@ namespace Xr
 {
 namespace Commands
 {
-	template <typename T>
-	class UseFeatureCommand;
-
-	template <typename T>
+	template <typename TFeature>
 	class UseFeatureDelta :
 		Aux::Commands::Delta
 	{
-		public:
-			virtual void Apply() override final;
-			virtual void Unapply() override final;
+		protected:
+			inline std::shared_ptr<TFeature> GetFeature()
+			{
+				return mFeature.lock();
+			}
 		private:
-			std::weak_ptr<T> mFeature;
-
-			virtual void Apply(const std::shared_ptr<T> &feature) = 0;
-			virtual void Unapply(const std::shared_ptr<T> &feature) = 0;
+			std::weak_ptr<TFeature> mFeature;
 	};
 }
 }
 }
-
-#include "UseFeatureCommand.hpp"
 
 #endif

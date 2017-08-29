@@ -221,8 +221,9 @@ void ButtonBase::UpdateSizeSpecs()
 		const auto faceWidgetSize = mFaceWidget->GetSize();
 		preferredDepth += Z(faceWidgetSize);
 
-		// TODO: Face Widget should contribute to minimum size.
-		SetMinimumSize(0, 0, preferredDepth);
+		const auto faceWidgetMinSize = mFaceWidget->GetMinimumSize();
+
+		SetMinimumSize(X(faceWidgetMinSize), Y(faceWidgetMinSize), preferredDepth);
 		SetMaximumSize(inf, inf, preferredDepth);
 
 		SetPreferredSize

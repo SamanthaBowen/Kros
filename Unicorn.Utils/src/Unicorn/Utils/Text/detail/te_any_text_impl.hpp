@@ -44,6 +44,16 @@ namespace detail
 					delete mText;
 			}
 
+			virtual any_text_impl *clone() const& override
+			{
+				return new te_any_text_impl(*this);
+			}
+
+			virtual any_text_impl *clone() && override
+			{
+				return new te_any_text_impl(std::move(*this));
+			}
+
 			virtual utf8 to_utf8() const override
 			{
 				return utf8(*mText);
@@ -96,6 +106,16 @@ namespace detail
 			{
 				if (mDeleteText)
 					delete mText;
+			}
+
+			virtual const_any_text_impl *clone() const& override
+			{
+				return new te_any_text_impl(*this);
+			}
+
+			virtual any_text_impl *clone() && override
+			{
+				return new te_any_text_impl(std::move(*this));
 			}
 
 			virtual utf8 to_utf8() const override

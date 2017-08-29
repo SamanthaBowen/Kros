@@ -22,6 +22,9 @@ namespace Text
 			public:
 				virtual ~const_any_text_impl() = default;
 
+				virtual const_any_text_impl *clone() const& = 0;
+				virtual const_any_text_impl *clone() && = 0;
+
 				virtual utf8 to_utf8() const = 0;
 				virtual utf32 to_utf32() const = 0;
 				virtual size_t length(segment_type segmentType) const = 0;
@@ -36,6 +39,9 @@ namespace Text
 		{
 			public:
 				virtual ~any_text_impl() = default;
+
+				virtual any_text_impl *clone() const& override = 0;
+				virtual any_text_impl *clone() && override = 0;
 
 				virtual any_text_iterator insert(const any_text_iterator &itr, const any_text &text) = 0;
 				virtual any_text_iterator erase(const any_text_iterator &first, const any_text_iterator &last) = 0;

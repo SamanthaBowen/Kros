@@ -21,7 +21,7 @@ PoseSign::PoseSign() :
 	Label
 	(
 		"Pose Sign",
-		nullptr
+		shared_ptr<Source<utf8>>(nullptr)
 	)
 {
 	SetSource

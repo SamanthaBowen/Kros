@@ -3,6 +3,7 @@
 
 #include "ListBlob.hpp"
 #include "PrimitiveBlob.hpp"
+#include "RelaxedBlob.hpp"
 #include "RuntimeLengthArrayBlob.hpp"
 #include "TupleBlob.hpp"
 
@@ -26,41 +27,16 @@ namespace Blobs
 
 	namespace detail
 	{
-		template <typename...>
-		using void_t = void;
-
-		template <template<typename Blob, typename Enable> class BlobUser, typename Return, typename... Args>
+		template <template<typename Blob> class BlobUser, typename Return, typename... Args>
 		Return UseBlob(const Expressions::Expression *type, Args&&... args);
 
 		template<typename U>
 		struct BlobReader
 		{
-			template <typename BlobT, typename Enable = void>
-			struct Using
-			{
-				Using() = default;
-
-				Using(BlobT &&blob)
-				{
-				}
-
-				U operator()(const char *&data)
-				{
-					throw std::logic_error("Wrong Type");
-				}
-			};
-
 			template <typename BlobT>
 			struct Using
-			<
-				BlobT,
-				void_t
-				<
-					decltype(std::declval<BlobT>().template Read<U>(std::declval<const char *&>()))
-				>
-			>
 			{
-				BlobT Blob;
+				RelaxedBlob<BlobT> Blob;
 
 				Using() = default;
 
@@ -79,32 +55,10 @@ namespace Blobs
 		template<typename Object>
 		struct BlobWriteSizeGetter
 		{
-			template <typename BlobT, typename Enable = void>
-			struct Using
-			{
-				Using() = default;
-
-				Using(BlobT &&blob)
-				{
-				}
-
-				size_t operator()(const Object &obj)
-				{
-					throw std::logic_error("Wrong Type");
-				}
-			};
-
 			template <typename BlobT>
 			struct Using
-			<
-				BlobT,
-				void_t
-				<
-					decltype(std::declval<BlobT>().GetWriteSize(std::declval<Object>()))
-				>
-			>
 			{
-				BlobT Blob;
+				RelaxedBlob<BlobT> Blob;
 
 				Using() = default;
 
@@ -123,29 +77,10 @@ namespace Blobs
 		template <typename Object, typename Out>
 		struct BlobWriter
 		{
-			template <typename BlobT, typename Enable>
-			struct Using
-			{
-				Using() = default;
-
-				Using(BlobT &&blob)
-				{
-				}
-
-				void operator()(const Object &obj, Out &out)
-				{
-					throw std::logic_error("Wrong Type");
-				}
-			};
-
 			template <typename BlobT>
 			struct Using
-			<
-				BlobT,
-				void_t<decltype(std::declval<BlobT>().Write(std::declval<Object>(), std::declval<Out&>()))>
-			>
 			{
-				BlobT Blob;
+				RelaxedBlob<BlobT> Blob;
 
 				Using() = default;
 
@@ -173,25 +108,25 @@ namespace Blobs
 			}
 
 			template <typename U>
-			U Read(char *&data)
+			U Read(const char *&data) const
 			{
 				return detail::UseBlob<detail::BlobReader<U>::template Using, U>(mType, data);
 			}
 
 			template <typename Object>
-			size_t GetWriteSize(const Object &obj)
+			size_t GetWriteSize(const Object &obj) const
 			{
 				return detail::UseBlob<detail::BlobWriteSizeGetter<Object>::template Using, size_t>(mType, obj);
 			}
 
 			template <typename Object, typename Out>
-			void Write(const Object &obj, Out &out)
+			void Write(const Object &obj, Out &out) const
 			{
 				return detail::UseBlob<detail::BlobWriter<Object, Out>::template Using, void>(mType, obj, out);
 			}
 	};
 
-	template <template<typename Blob, typename Enable> class BlobUser, typename Return, typename... Args>
+	template <template<typename Blob> class BlobUser, typename Return, typename... Args>
 	inline Return detail::UseBlob(const Expressions::Expression *type, Args&&... args)
 	{
 		// TODO: Fast Expression/Symbol Lookup
@@ -201,7 +136,7 @@ namespace Blobs
 		// bool
 		if (Symbolic::Common::Standard::Bool::expression().PatternMatches(*type, mMap))
 		{
-			return BlobUser<PrimitiveBlob<bool>, void>()(std::forward<Args>(args)...);
+			return BlobUser<PrimitiveBlob<bool>>()(std::forward<Args>(args)...);
 		}
 		mMap.clear();
 
@@ -214,7 +149,16 @@ namespace Blobs
 			).PatternMatches(*type, mMap)
 		)
 		{
-			// TODO: auto bitCount = Literal.Get<size_t>();
+			auto bitCount = std::dynamic_pointer_cast<const Expressions::Literal>(mMap.at(Common::Standard::Int_::Bits::symbol))->GetValue<size_t>();
+
+			if (bitCount <= 8)
+				return BlobUser<PrimitiveBlob<int8_t, boost::endian::order::native>>()(std::forward<Args>(args)...);
+			else if (bitCount <= 16)
+				return BlobUser<PrimitiveBlob<int16_t, boost::endian::order::native>>()(std::forward<Args>(args)...);
+			else if (bitCount <= 32)
+				return BlobUser<PrimitiveBlob<int32_t, boost::endian::order::native>>()(std::forward<Args>(args)...);
+			else if (bitCount <= 64)
+				return BlobUser<PrimitiveBlob<int64_t, boost::endian::order::native>>()(std::forward<Args>(args)...);
 		}
 		mMap.clear();
 
@@ -227,7 +171,16 @@ namespace Blobs
 			).PatternMatches(*type, mMap)
 		)
 		{
-			// TODO: auto bitCount = Literal.Get<size_t>();
+			auto bitCount = std::dynamic_pointer_cast<const Expressions::Literal>(mMap.at(Common::Standard::UInt_::Bits::symbol))->GetValue<size_t>();
+
+			if (bitCount <= 8)
+				return BlobUser<PrimitiveBlob<uint8_t, boost::endian::order::native>>()(std::forward<Args>(args)...);
+			else if (bitCount <= 16)
+				return BlobUser<PrimitiveBlob<uint16_t, boost::endian::order::native>>()(std::forward<Args>(args)...);
+			else if (bitCount <= 32)
+				return BlobUser<PrimitiveBlob<uint32_t, boost::endian::order::native>>()(std::forward<Args>(args)...);
+			else if (bitCount <= 64)
+				return BlobUser<PrimitiveBlob<uint64_t, boost::endian::order::native>>()(std::forward<Args>(args)...);
 		}
 		mMap.clear();
 
@@ -240,7 +193,12 @@ namespace Blobs
 			).PatternMatches(*type, mMap)
 		)
 		{
-			// TODO: auto bitCount = Literal.Get<size_t>();
+			auto bitCount = std::dynamic_pointer_cast<const Expressions::Literal>(mMap.at(Common::Standard::Float_::Bits::symbol))->GetValue<size_t>();
+
+			if (bitCount <= 32)
+				return BlobUser<PrimitiveBlob<float, boost::endian::order::native>>()(std::forward<Args>(args)...);
+			else if (bitCount <= 64)
+				return BlobUser<PrimitiveBlob<double, boost::endian::order::native>>()(std::forward<Args>(args)...);
 		}
 		mMap.clear();
 
@@ -257,8 +215,7 @@ namespace Blobs
 			{
 				return BlobUser
 				<
-					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob>,
-					void
+					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob>
 				>
 				(
 					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob>
@@ -287,8 +244,7 @@ namespace Blobs
 				{
 					return BlobUser
 					<
-						RuntimeLengthArrayBlob<RuntimeTypedBlob>,
-						void
+						RuntimeLengthArrayBlob<RuntimeTypedBlob>
 					>
 					(RuntimeLengthArrayBlob<RuntimeTypedBlob>(RuntimeTypedBlob(mMap.at(elementSymbol).get()), lengthLiteral->GetValue<size_t>()))
 					(std::forward<Args>(args)...);
@@ -315,8 +271,7 @@ namespace Blobs
 
 				return BlobUser
 				<
-					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob>,
-					void
+					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob>
 				>
 				(
 					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob>
@@ -345,8 +300,7 @@ namespace Blobs
 			{
 				return BlobUser
 				<
-					TupleBlob<RuntimeTypedBlob, RuntimeTypedBlob>,
-					void
+					TupleBlob<RuntimeTypedBlob, RuntimeTypedBlob>
 				>
 				(
 					TupleBlob<RuntimeTypedBlob, RuntimeTypedBlob>

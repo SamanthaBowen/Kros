@@ -37,12 +37,12 @@ namespace
 	};
 }
 
-void TestBlobs()
+void Tests::TestBlobs()
 {
 	vector<char> data;
 	//tuple<bool, int, char> objectWrite = {true, 1024, 'C'};
 	//Vec3 objectWrite(1.1, 7.1, 5.0);
-	int32_t objectWrite = 42;
+	vector<int32_t> objectWrite = { 42, 0, 47 };
 
 	//auto blob = TupleBlob<PrimitiveBlob<bool, order::big>, PrimitiveBlob<int, order::big>, PrimitiveBlob<char, order::big>>();
 	/*auto blob =
@@ -54,16 +54,23 @@ void TestBlobs()
 			StructMember<Vec3, double, &Vec3::Z, 2, PrimitiveBlob<double, order::native>>
 		>();*/
 	auto i32 = Apply(Standard::Int_::expression(), Literal(32));
-	auto blob = RuntimeTypedBlob(&i32);
+	auto listI32 = Apply(Standard::Collections::List::expression(), i32);
+	auto blob = RuntimeTypedBlob(&listI32);
+	//auto blob = ListBlob<PrimitiveBlob<unsigned long, boost::endian::order::native>, RuntimeTypedBlob>(RuntimeTypedBlob(&i32));
 
 	data.reserve(blob.GetWriteSize(objectWrite));
 	blob.Write(objectWrite, data);
 
-	char *dataRead = data.data();
+	const char *dataRead = data.data();
 	auto objectRead = blob.Read<decltype(objectWrite)>(dataRead);
 
 	//cout << get<0>(mObjectRead) << ", " << get<1>(mObjectRead) << ", " << get<2>(mObjectRead);
 	//cout << objectRead.X << ", " << objectRead.Y << ", " << objectRead.Z;
-	cout << objectWrite;
-	cout << endl;
+
+	cout << "{ ";
+
+	for (auto item : objectRead)
+		cout << item << " ";
+
+	cout << "}" << endl;
 }

@@ -24,7 +24,8 @@ namespace Blobs
 			}
 
 			template <typename U>
-			U Read(const char *&data)
+			auto Read(const char *&data) const
+				-> decltype( std::declval<typename U::size_type>(), U() )
 			{
 				typename U::size_type count = CountBlob().template Read<typename U::size_type>(data);
 
@@ -38,7 +39,8 @@ namespace Blobs
 			}
 
 			template <typename Object>
-			constexpr size_t GetWriteSize(const Object &obj)
+			constexpr auto GetWriteSize(const Object &obj) const
+				-> decltype( std::declval<Object>().size(), size_t() )
 			{
 				auto count = obj.size();
 				size_t size = CountBlob().GetWriteSize(count);
@@ -50,7 +52,8 @@ namespace Blobs
 			}
 
 			template <typename Object, typename Out>
-			void Write(const Object &obj, Out &out)
+			auto Write(const Object &obj, Out &out) const
+				-> decltype( std::declval<Object>().size(), std::declval<Object>()[size_t()], std::declval<void>() )
 			{
 				auto count = obj.size();
 				CountBlob().Write(count, out);

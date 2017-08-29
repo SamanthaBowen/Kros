@@ -8,12 +8,18 @@
 #include "Unicorn/Core/Native/NativeRuntime.hpp"
 #include "Unicorn/Core/Native/PosixError.hpp"
 
+#include "Unicorn/Core/Symbolic/Tests/BlobTest.hpp"
+
 using namespace std;
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Native;
+using namespace Unicorn::Core::Symbolic::Tests;
 
 int main(int argc, char **argv, char *envp[])
 {
+	TestBlobs();
+	return 0;
+
 	// Reserve file descriptors so Native Runtime dup()s don't step on each other.
 	auto nullFd = open("/dev/null", O_CLOEXEC);
 	bool nullFdReserved = false;

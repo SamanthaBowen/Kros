@@ -4,5 +4,13 @@
 .project
 .cproject
 
+# Binary Output Files
+/Unicorn.Utils/Debug/
+/Unicorn.Core.Server/Debug/
+/Unicorn.Core.Client/Debug/
+/Unicorn.Xr.Server/Debug/
+/Unicorn.Aux/Clipboards.Server/Debug/
+/Unicorn.Aux/Commands.Server/Debug/
+
 # External Libraries
-/external/
+**/external/

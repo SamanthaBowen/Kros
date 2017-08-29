@@ -7,6 +7,8 @@
 #include <boost/signals2/signal.hpp>
 #include <boost/signals2/connection.hpp>
 
+#include <Unicorn/Aux/Commands/UndoRedoHistory.hpp>
+
 #include "Sources/AdapterSource.hpp"
 #include "Sources/StorageSource.hpp"
 #include "Sources/WrapperSource.hpp"

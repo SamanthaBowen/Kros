@@ -16,7 +16,7 @@ namespace Commands
 		public:
 			virtual ~Command() = default;
 
-			void Execute(Target &target) const;
+			bool Execute(Target &target) const;
 	};
 }
 }
@@ -24,9 +24,9 @@ namespace Commands
 
 #include "Target.hpp"
 
-inline void Unicorn::Aux::Commands::Command::Execute(Unicorn::Aux::Commands::Target &target) const
+inline bool Unicorn::Aux::Commands::Command::Execute(Unicorn::Aux::Commands::Target &target) const
 {
-	target.IssueCommand(*this);
+	return target.TryIssueCommand(*this);
 }
 
 #endif

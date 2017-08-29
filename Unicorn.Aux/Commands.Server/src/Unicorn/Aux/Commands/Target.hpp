@@ -14,7 +14,7 @@ namespace Commands
 		public:
 			virtual ~Target();
 
-			virtual void IssueCommand(const Command &command);
+			virtual bool TryIssueCommand(const Command &command) { return false; }
 	};
 }
 }

@@ -13,7 +13,7 @@
 #include "Sources/StorageSource.hpp"
 #include "Sources/WrapperSource.hpp"
 
-#include "../Widget.hpp"
+#include "FeatureBase.hpp"
 
 namespace Unicorn
 {
@@ -33,11 +33,12 @@ namespace Features
 	*/
 	template <typename T>
 	class Feature :
-		public Widget
+		public FeatureBase
 	{
 		private:
 			Sources::WrapperSource<T> mWrapperSource;
-			boost::signals2::connection mValueChangedConnection;
+			boost::signals2::scoped_connection mSourceChangedConnection;
+			boost::signals2::scoped_connection mValueChangedConnection;
 		public:
 			Feature(const Utils::Text::utf8 &name) :
 				Feature(name, std::make_shared<Sources::StorageSource<T>>())
@@ -46,9 +47,20 @@ namespace Features
 
 			template <typename U>
 			Feature(const Utils::Text::utf8 &name, const std::shared_ptr<Source<U>> &source) :
-				Widget(name),
+				FeatureBase(name),
 				mWrapperSource(source)
 			{
+				mSourceChangedConnection =
+					mWrapperSource.AddInnerSourceChangedHandler
+					(
+						[this](auto &&o, auto &&n)
+						{
+							// Invalidate the Undo&Redo History.
+							if (mUndoRedoHistory)
+								mUndoRedoHistory->Clear();
+						}
+					);
+
 				mValueChangedConnection =
 					mWrapperSource.AddValueChangedHandler
 					(
@@ -110,6 +122,8 @@ namespace Features
 			*/
 			void SetValue(const T &value)
 			{
+				// TODO: Push SetValue Delta to Undo&Redo History.
+
 				mWrapperSource.SetValue(value);
 			}
 

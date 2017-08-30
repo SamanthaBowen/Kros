@@ -1,4 +1,15 @@
+# Eclipse files
 /.settings/
+
+# Binary Output files
 /Debug/
+
+# OGRE files
+ogre.cfg
+Ogre.log
+plugins.cfg
+resources.cfg
 /media/
+
+# Misc files
 /src/old/

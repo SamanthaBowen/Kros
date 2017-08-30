@@ -1,3 +1,4 @@
+#include <Unicorn/Core/Symbolic/Blobs/ConstructorStructBlob.hpp>
 #include "BlobTest.hpp"
 
 #include <array>
@@ -10,7 +11,6 @@
 #include "Unicorn/Core/Symbolic/Blobs/ListBlob.hpp"
 #include "Unicorn/Core/Symbolic/Blobs/PrimitiveBlob.hpp"
 #include "Unicorn/Core/Symbolic/Blobs/RuntimeTypedBlob.hpp"
-#include "Unicorn/Core/Symbolic/Blobs/StructBlob.hpp"
 #include "Unicorn/Core/Symbolic/Blobs/SymbolBlob.hpp"
 #include "Unicorn/Core/Symbolic/Blobs/TupleBlob.hpp"
 
@@ -55,22 +55,22 @@ void Tests::TestBlobs()
 		>();*/
 	auto i32 = Apply(Standard::Int_::expression(), Literal(32));
 	auto listI32 = Apply(Standard::Collections::List::expression(), i32);
-	auto blob = RuntimeTypedBlob(&listI32);
+	//auto blob = RuntimeTypedBlob(&listI32);
 	//auto blob = ListBlob<PrimitiveBlob<unsigned long, boost::endian::order::native>, RuntimeTypedBlob>(RuntimeTypedBlob(&i32));
 
-	data.reserve(blob.GetWriteSize(objectWrite));
-	blob.Write(objectWrite, data);
+	//data.reserve(blob.GetWriteSize(objectWrite));
+	//blob.Write(objectWrite, data);
 
 	const char *dataRead = data.data();
-	auto objectRead = blob.Read<decltype(objectWrite)>(dataRead);
+	//auto objectRead = blob.Read<decltype(objectWrite)>(dataRead);
 
 	//cout << get<0>(mObjectRead) << ", " << get<1>(mObjectRead) << ", " << get<2>(mObjectRead);
 	//cout << objectRead.X << ", " << objectRead.Y << ", " << objectRead.Z;
 
 	cout << "{ ";
 
-	for (auto item : objectRead)
-		cout << item << " ";
+	//for (auto item : objectRead)
+	//	cout << item << " ";
 
 	cout << "}" << endl;
 }

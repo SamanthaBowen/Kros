@@ -16,7 +16,7 @@ namespace Permissions
 		public:
 			virtual ~Permission() = default;
 
-			// TODO: virtual Symbolic::Literal GetType() { return Literal(typeid(this)); }
+			virtual Symbolic::Literal GetType() { return Symbolic::Literal(typeid(this)); }
 			virtual boost::any GetSubdata() const = 0;
 
 			bool ImpliedBy(const Permission &other) const;

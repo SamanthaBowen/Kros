@@ -10,11 +10,6 @@
 #include "Unicorn/Core/Symbolic/Common/Standard.hpp"
 #include "Unicorn/Core/Symbolic/Common/Standard.Collections.hpp"
 
-#include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
-#include "Unicorn/Core/Symbolic/Expressions/Apply.hpp"
-#include "Unicorn/Core/Symbolic/Expressions/Literal.hpp"
-#include "Unicorn/Core/Symbolic/Expressions/Placeholder.hpp"
-
 namespace Unicorn
 {
 namespace Core
@@ -23,12 +18,13 @@ namespace Symbolic
 {
 namespace Blobs
 {
+	template <typename TypeTaggedBlob>
 	class RuntimeTypedBlob;
 
 	namespace detail
 	{
-		template <template<typename Blob> class BlobUser, typename Return, typename... Args>
-		Return UseBlob(const Expressions::Expression *type, Args&&... args);
+		template <typename TypeTaggedBlob, template<typename Blob> class BlobUser, typename Return, typename... Args>
+		Return UseBlob(const TypeTaggedBlob *typeTaggedBlob, const Expressions::Expression *type, Args&&... args);
 
 		template<typename U>
 		struct BlobReader
@@ -91,18 +87,21 @@ namespace Blobs
 
 				void operator()(const Object &obj, Out &out)
 				{
-					return Blob.Write(obj, out);
+					Blob.Write(obj, out);
 				}
 			};
 		};
 	}
 
+	template <typename TypeTaggedBlob>
 	class RuntimeTypedBlob
 	{
 		private:
+			const TypeTaggedBlob *mTypeTaggedBlob;
 			const Symbolic::Expressions::Expression *mType;
 		public:
-			RuntimeTypedBlob(const Symbolic::Expressions::Expression *typeUniqueExpression) :
+			RuntimeTypedBlob(const TypeTaggedBlob *typeTaggedBlob, const Symbolic::Expressions::Expression *typeUniqueExpression) :
+				mTypeTaggedBlob(typeTaggedBlob),
 				mType(typeUniqueExpression)
 			{
 			}
@@ -110,28 +109,51 @@ namespace Blobs
 			template <typename U>
 			U Read(const char *&data) const
 			{
-				return detail::UseBlob<detail::BlobReader<U>::template Using, U>(mType, data);
+				return detail::UseBlob<TypeTaggedBlob, detail::BlobReader<U>::template Using, U>(mTypeTaggedBlob, mType, data);
 			}
 
 			template <typename Object>
 			size_t GetWriteSize(const Object &obj) const
 			{
-				return detail::UseBlob<detail::BlobWriteSizeGetter<Object>::template Using, size_t>(mType, obj);
+				return detail::UseBlob<TypeTaggedBlob, detail::BlobWriteSizeGetter<Object>::template Using, size_t>(mTypeTaggedBlob, mType, obj);
 			}
 
 			template <typename Object, typename Out>
 			void Write(const Object &obj, Out &out) const
 			{
-				return detail::UseBlob<detail::BlobWriter<Object, Out>::template Using, void>(mType, obj, out);
+				return detail::UseBlob<TypeTaggedBlob, detail::BlobWriter<Object, Out>::template Using, void>(mTypeTaggedBlob, mType, obj, out);
 			}
 	};
+}
+}
+}
+}
 
-	template <template<typename Blob> class BlobUser, typename Return, typename... Args>
-	inline Return detail::UseBlob(const Expressions::Expression *type, Args&&... args)
+#include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
+#include "Unicorn/Core/Symbolic/Expressions/Apply.hpp"
+#include "Unicorn/Core/Symbolic/Expressions/Literal.hpp"
+#include "Unicorn/Core/Symbolic/Expressions/Placeholder.hpp"
+
+namespace Unicorn
+{
+namespace Core
+{
+namespace Symbolic
+{
+namespace Blobs
+{
+	template <typename TypeTaggedBlob, template<typename Blob> class BlobUser, typename Return, typename... Args>
+	inline Return detail::UseBlob(const TypeTaggedBlob *typeTaggedBlob, const Expressions::Expression *type, Args&&... args)
 	{
 		// TODO: Fast Expression/Symbol Lookup
 
 		std::unordered_map<SymbolRef, std::shared_ptr<const Symbolic::Expressions::Expression>> mMap;
+
+		// object
+		if (Symbolic::Common::Standard::Object::expression().PatternMatches(*type, mMap))
+		{
+			return BlobUser<TypeTaggedBlob>(*typeTaggedBlob)(std::forward<Args>(args)...);
+		}
 
 		// bool
 		if (Symbolic::Common::Standard::Bool::expression().PatternMatches(*type, mMap))
@@ -215,11 +237,11 @@ namespace Blobs
 			{
 				return BlobUser
 				<
-					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob>
+					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob<TypeTaggedBlob>>
 				>
 				(
-					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob>
-					(RuntimeTypedBlob(mMap.at(elementSymbol).get()))
+					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob<TypeTaggedBlob>>
+					(RuntimeTypedBlob<TypeTaggedBlob>(typeTaggedBlob, mMap.at(elementSymbol).get()))
 				)
 				(std::forward<Args>(args)...);
 			}
@@ -244,9 +266,9 @@ namespace Blobs
 				{
 					return BlobUser
 					<
-						RuntimeLengthArrayBlob<RuntimeTypedBlob>
+						RuntimeLengthArrayBlob<RuntimeTypedBlob<TypeTaggedBlob>>
 					>
-					(RuntimeLengthArrayBlob<RuntimeTypedBlob>(RuntimeTypedBlob(mMap.at(elementSymbol).get()), lengthLiteral->GetValue<size_t>()))
+					(RuntimeLengthArrayBlob<RuntimeTypedBlob<TypeTaggedBlob>>(RuntimeTypedBlob<TypeTaggedBlob>(typeTaggedBlob, mMap.at(elementSymbol).get()), lengthLiteral->GetValue<size_t>()))
 					(std::forward<Args>(args)...);
 				}
 			}
@@ -271,12 +293,12 @@ namespace Blobs
 
 				return BlobUser
 				<
-					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob>
+					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob<TypeTaggedBlob>>
 				>
 				(
-					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob>
+					ListBlob<PrimitiveBlob<uint64_t, boost::endian::order::native>, RuntimeTypedBlob<TypeTaggedBlob>>
 					(
-						RuntimeTypedBlob(&entry)
+						RuntimeTypedBlob<TypeTaggedBlob>(typeTaggedBlob, &entry)
 					)
 				)
 				(std::forward<Args>(args)...);
@@ -300,13 +322,49 @@ namespace Blobs
 			{
 				return BlobUser
 				<
-					TupleBlob<RuntimeTypedBlob, RuntimeTypedBlob>
+					TupleBlob<RuntimeTypedBlob<TypeTaggedBlob>, RuntimeTypedBlob<TypeTaggedBlob>>
 				>
 				(
-					TupleBlob<RuntimeTypedBlob, RuntimeTypedBlob>
+					TupleBlob<RuntimeTypedBlob<TypeTaggedBlob>, RuntimeTypedBlob<TypeTaggedBlob>>
 					(
-						RuntimeTypedBlob(mMap.at(keyElementSymbol).get()),
-						RuntimeTypedBlob(mMap.at(valueElementSymbol).get())
+						RuntimeTypedBlob<TypeTaggedBlob>(typeTaggedBlob, mMap.at(keyElementSymbol).get()),
+						RuntimeTypedBlob<TypeTaggedBlob>(typeTaggedBlob, mMap.at(valueElementSymbol).get())
+					)
+				)
+				(std::forward<Args>(args)...);
+			}
+			mMap.clear();
+		}
+
+		// TODO: struct(_Members)
+		{
+			const auto &membersSymbol = Symbolic::Common::Standard::Struct::Members::symbol;
+			if
+			(
+				Expressions::CurryApply
+				(
+					Common::Standard::Struct::expression(),
+					Expressions::Placeholder(membersSymbol)
+				).PatternMatches(*type, mMap)
+			)
+			{
+				// TODO: Bleh. This is all WAY too nasty.
+				auto members =
+					std::dynamic_pointer_cast<const Expressions::Literal>
+						(mMap.at(Common::Standard::Struct::Members:symbol))
+					->GetValue<std::map<SymbolRef, Expr>>();
+
+				auto memberBlobs
+
+				return BlobUser
+				<
+					TupleBlob<RuntimeTypedBlob<TypeTaggedBlob>, RuntimeTypedBlob<TypeTaggedBlob>>
+				>
+				(
+					TupleBlob<RuntimeTypedBlob<TypeTaggedBlob>, RuntimeTypedBlob<TypeTaggedBlob>>
+					(
+						RuntimeTypedBlob<TypeTaggedBlob>(typeTaggedBlob, mMap.at(keyElementSymbol).get()),
+						RuntimeTypedBlob<TypeTaggedBlob>(typeTaggedBlob, mMap.at(valueElementSymbol).get())
 					)
 				)
 				(std::forward<Args>(args)...);

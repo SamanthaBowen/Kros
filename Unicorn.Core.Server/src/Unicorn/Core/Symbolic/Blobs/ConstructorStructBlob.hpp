@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_Symbolic_Blobs_StructBlob_hpp
-#define Unicorn_Core_Symbolic_Blobs_StructBlob_hpp
+#ifndef Unicorn_Core_Symbolic_Blobs_ConstructorStructBlob_hpp
+#define Unicorn_Core_Symbolic_Blobs_ConstructorStructBlob_hpp
 
 #include "TupleBlob.hpp"
 
@@ -21,7 +21,7 @@ namespace Blobs
 	}
 
 	template <typename Container, typename Element, Element Container::*Member, size_t ConstructorParamIndex, typename ElementBlob>
-	struct StructMember
+	struct ConstructorStructMember
 	{
 		using Container_ = Container;
 		using Element_ = Element;
@@ -31,7 +31,7 @@ namespace Blobs
 	};
 
 	template <typename Struct, typename... StructMembers>
-	class StructBlob
+	class ConstructorStructBlob
 	{
 		public:
 			template <typename Object>

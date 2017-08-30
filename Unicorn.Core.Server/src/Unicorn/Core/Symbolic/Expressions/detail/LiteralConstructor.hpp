@@ -4,6 +4,8 @@
 #include <limits>
 #include <type_traits>
 
+#include <boost/any.hpp>
+
 #include "Unicorn/Core/Symbolic/Blobs/PrimitiveBlob.hpp"
 
 namespace Unicorn
@@ -18,6 +20,68 @@ namespace detail
 {
 	template <typename T, typename Enable = void>
 	class LiteralConstructor;
+
+	template <>
+	class LiteralConstructor<boost::any, void>
+	{
+		friend class Expressions::Literal;
+
+		template <typename Blob, typename Obj>
+		static void Write(std::vector<char> &data, const Obj &obj, const Blob &blob = Blob())
+		{
+			data.reserve(blob.GetWriteSize(obj));
+			blob.Write(obj, data);
+		}
+
+		std::pair<Literal::FormatTag, std::vector<char>> operator()(boost::any &&val) const
+		{
+			switch (val.type())
+			{
+				case typeid(std::nullptr_t):
+					return LiteralConstructor<std::nullptr_t>()(nullptr);
+				case typeid(bool):
+					return LiteralConstructor<bool>()(any_cast<bool>(val));
+				case typeid(int8_t):
+					return LiteralConstructor<int8_t>()(any_cast<int8_t>(val));
+				case typeid(int16_t):
+					return LiteralConstructor<int16_t>()(any_cast<int16_t>(val));
+				case typeid(int32_t):
+					return LiteralConstructor<int32_t>()(any_cast<int32_t>(val));
+				case typeid(int64_t):
+					return LiteralConstructor<int64_t>()(any_cast<int64_t>(val));
+				case typeid(uint8_t):
+					return LiteralConstructor<uint8_t>()(any_cast<uint8_t>(val));
+				case typeid(uint16_t):
+					return LiteralConstructor<uint16_t>()(any_cast<uint16_t>(val));
+				case typeid(uint32_t):
+					return LiteralConstructor<uint32_t>()(any_cast<uint32_t>(val));
+				case typeid(uint64_t):
+					return LiteralConstructor<uint64_t>()(any_cast<uint64_t>(val));
+				case typeid(float):
+					return LiteralConstructor<float>()(any_cast<float>(val));
+				case typeid(double):
+					return LiteralConstructor<double>()(any_cast<double>(val));
+			}
+
+			// TODO: RemoteObject
+
+			throw std::logic_error("Type not supported.");
+		}
+	};
+
+	template <>
+	class LiteralConstructor<std::nullptr_t, void>
+	{
+		friend class Expressions::Literal;
+
+		std::pair<Literal::FormatTag, std::vector<char>> operator()(bool &&val) const
+		{
+			std::pair<Literal::FormatTag, std::vector<char>> p;
+
+			p.first = Literal::FormatTag::Null;
+			return p;
+		}
+	};
 
 	template <>
 	class LiteralConstructor<bool, void>

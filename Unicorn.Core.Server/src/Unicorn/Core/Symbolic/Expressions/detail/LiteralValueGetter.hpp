@@ -24,8 +24,6 @@ namespace detail
 
 		T operator()(Literal::FormatTag formatTag, const std::vector<char> &data) const
 		{
-			// TODO: SFINE
-
 			auto d = data.data();
 
 			switch (formatTag)
@@ -65,6 +63,42 @@ namespace detail
 				case Literal::FormatTag::TypeTaggedObject:
 					throw std::logic_error("Type Tagged Object Literals require a context.");
 			}
+		}
+	};
+
+	template <>
+	class LiteralValueGetter<std::nullptr_t, void>
+	{
+		friend class Expressions::Literal;
+
+		std::nullptr_t operator()(Literal::FormatTag formatTag, const std::vector<char> &data) const
+		{
+			switch (formatTag)
+			{
+				case Literal::FormatTag::Null:
+					return nullptr;
+				case Literal::FormatTag::Bool:
+				case Literal::FormatTag::Unit:
+				case Literal::FormatTag::Int8:
+				case Literal::FormatTag::Int16:
+				case Literal::FormatTag::Int32:
+				case Literal::FormatTag::Int64:
+				case Literal::FormatTag::UInt7:
+				case Literal::FormatTag::UInt8:
+				case Literal::FormatTag::UInt15:
+				case Literal::FormatTag::UInt16:
+				case Literal::FormatTag::UInt31:
+				case Literal::FormatTag::UInt32:
+				case Literal::FormatTag::UInt63:
+				case Literal::FormatTag::UInt64:
+				case Literal::FormatTag::Float32:
+				case Literal::FormatTag::Float64:
+				case Literal::FormatTag::RemoteObject:
+				case Literal::FormatTag::TypeTaggedObject:
+					;
+			}
+
+			throw std::logic_error("Literal Value is not null.");
 		}
 	};
 

@@ -17,6 +17,9 @@ namespace Symbolic
 {
 namespace Blobs
 {
+	template <typename SymbolBlobT>
+	class TypeTaggedBlob;
+
 	namespace detail
 	{
 		template <typename TagBlobT, typename T>
@@ -33,7 +36,9 @@ namespace Blobs
 			{
 				auto tag = TagBlob->template Read<std::shared_ptr<Symbolic::Expressions::Expression>>(data);
 
-				return RuntimeTypedBlob(tag.get()).template Read<T>();
+				return
+					Blobs::RuntimeTypedBlob<TypeTaggedBlob<TagBlobT>>
+					(TagBlob, tag.get()).template Read<T>();
 			}
 
 			size_t GetWriteSize(const T &obj)

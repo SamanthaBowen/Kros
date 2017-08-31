@@ -2,6 +2,7 @@
 #define Unicorn_Core_Permissions_Permission_hpp
 
 #include <boost/any.hpp>
+#include "Unicorn/Core/Symbolic/Expressions/Literal.hpp"
 
 namespace Unicorn
 {
@@ -16,7 +17,7 @@ namespace Permissions
 		public:
 			virtual ~Permission() = default;
 
-			virtual Symbolic::Literal GetType() { return Symbolic::Literal(typeid(this)); }
+			virtual Symbolic::Expressions::Literal GetType() { return Symbolic::Expressions::Literal(typeid(this)); }
 			virtual boost::any GetSubdata() const = 0;
 
 			bool ImpliedBy(const Permission &other) const;

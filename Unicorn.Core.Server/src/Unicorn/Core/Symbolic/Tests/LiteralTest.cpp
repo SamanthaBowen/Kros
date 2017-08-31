@@ -6,6 +6,7 @@
 #include <tuple>
 #include <vector>
 
+#include "Unicorn/Core/Symbolic/Common/Standard.hpp"
 #include "Unicorn/Core/Symbolic/Expressions/Literal.hpp"
 
 using namespace std;
@@ -13,8 +14,8 @@ using namespace boost::endian;
 
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::Codecs;
 using namespace Unicorn::Core::Symbolic::Common;
-using namespace Unicorn::Core::Symbolic::Blobs;
 using namespace Unicorn::Core::Symbolic::Expressions;
 using namespace Unicorn::Core::Symbolic::Tests;
 

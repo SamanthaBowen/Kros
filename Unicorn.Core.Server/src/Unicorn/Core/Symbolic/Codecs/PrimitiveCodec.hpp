@@ -1,0 +1,111 @@
+#ifndef Unicorn_Core_Symbolic_Codecs_PrimitiveCodec_hpp
+#define Unicorn_Core_Symbolic_Codecs_PrimitiveCodec_hpp
+
+#include <vector>
+#include <boost/endian/conversion.hpp>
+
+namespace Unicorn
+{
+namespace Core
+{
+namespace Symbolic
+{
+namespace Codecs
+{
+	namespace detail
+	{
+		template <bool Condition, boost::endian::order Value>
+		struct enable_value_if
+		{
+		};
+
+		template <boost::endian::order Value>
+		struct enable_value_if<true, Value>
+		{
+			static constexpr decltype(Value) value = Value;
+		};
+
+		template <bool Condition, boost::endian::order Value>
+		constexpr decltype(Value) enable_value_if_v = enable_value_if<Condition, Value>::value;
+	}
+
+	template <typename T, boost::endian::order EncodedOrder = detail::enable_value_if_v<(sizeof(T) <= 1), boost::endian::order::native>, typename Enable = void>
+	class PrimitiveCodec
+	{
+		public:
+			constexpr PrimitiveCodec()
+			{
+			};
+
+			template <typename U>
+			U Read(const char *&in) const
+			{
+				T val;
+
+				for (size_t i = 0; i < sizeof(T); ++i)
+					reinterpret_cast<char*>(&val)[i] = *(in++);
+
+				val = boost::endian::conditional_reverse(val, EncodedOrder, boost::endian::order::native);
+				return val;
+			}
+
+			static constexpr size_t GetWriteSize()
+			{
+				return sizeof(T);
+			}
+
+			constexpr size_t GetWriteSize(T obj) const
+			{
+				return GetWriteSize();
+			}
+
+			void Write(T obj, std::vector<char> &out) const
+			{
+				T val = boost::endian::conditional_reverse(val, boost::endian::order::native, EncodedOrder);
+
+				for (size_t i = 0; i < sizeof(T); ++i)
+					out.push_back(reinterpret_cast<char*>(&val)[i]);
+			}
+	};
+
+	template <typename T, typename Enable>
+	class PrimitiveCodec<T, boost::endian::order::native, Enable>
+	{
+		public:
+			constexpr PrimitiveCodec()
+			{
+			};
+
+			template <typename U>
+			U Read(const char *&in) const
+			{
+				T val;
+
+				for (size_t i = 0; i < sizeof(T); ++i)
+					reinterpret_cast<char*>(&val)[i] = *(in++);
+
+				return val;
+			}
+
+			constexpr size_t GetWriteSize() const
+			{
+				return sizeof(T);
+			}
+
+			constexpr size_t GetWriteSize(T obj) const
+			{
+				return GetWriteSize();
+			}
+
+			void Write(T obj, std::vector<char> &out) const
+			{
+				for (size_t i = 0; i < sizeof(T); ++i)
+					out.push_back(reinterpret_cast<char*>(&obj)[i]);
+			}
+	};
+}
+}
+}
+}
+
+#endif

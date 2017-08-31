@@ -7,8 +7,8 @@
 #include "Unicorn/Core/Unit.hpp"
 #include "Unicorn/Core/Native/NativeRuntime.hpp"
 #include "Unicorn/Core/Native/PosixError.hpp"
+#include "Unicorn/Core/Symbolic/Tests/CodecTest.hpp"
 
-#include "Unicorn/Core/Symbolic/Tests/BlobTest.hpp"
 
 using namespace std;
 using namespace Unicorn::Core;
@@ -17,7 +17,7 @@ using namespace Unicorn::Core::Symbolic::Tests;
 
 int main(int argc, char **argv, char *envp[])
 {
-	TestBlobs();
+	TestCodecs();
 	return 0;
 
 	// Reserve file descriptors so Native Runtime dup()s don't step on each other.

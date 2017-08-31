@@ -5,6 +5,9 @@
 
 #include <Unicorn/Utils/combined_hash.hpp>
 
+#include "Unicorn/Core/RemoteReference.hpp"
+#include "Unicorn/Core/Symbolic/Codecs/RemoteReferenceCodec.hpp"
+
 using namespace std;
 
 using boost::hash_combine;
@@ -13,6 +16,8 @@ using boost::hash_range;
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
+using namespace Unicorn::Core;
+using namespace Unicorn::Core::Symbolic::Codecs;
 using namespace Unicorn::Core::Symbolic::Expressions;
 
 Literal::Literal(pair<FormatTag, std::vector<char>> &&data) :
@@ -82,7 +87,7 @@ utf8 Literal::ToString() const
 		case Literal::FormatTag::RemoteObject:
 		{
 			auto d = mData.data();
-			return Blobs::RemoteReferenceBlob().Read<RemoteReference>(d).to_string();
+			return RemoteReferenceCodec().Read<RemoteReference>(d).to_string();
 		}
 		case Literal::FormatTag::TypeTaggedObject:
 		{

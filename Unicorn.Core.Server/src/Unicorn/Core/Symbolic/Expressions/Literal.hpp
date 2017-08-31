@@ -19,10 +19,10 @@ namespace Core
 	{
 		namespace detail
 		{
-			template <typename T, typename Enable>
+			template <typename T, typename Enable = void>
 			class LiteralConstructor;
 
-			template <typename T, typename Enable>
+			template <typename T, typename Enable = void>
 			class LiteralValueGetter;
 		}
 
@@ -133,10 +133,10 @@ namespace Core
 #include "detail/LiteralConstructor.hpp"
 #include "detail/LiteralValueGetter.hpp"
 #include "Unicorn/Core/Context.hpp"
-#include "Unicorn/Core/Symbolic/Blobs/PrimitiveBlob.hpp"
-#include "Unicorn/Core/Symbolic/Blobs/RemoteObjectBlob.hpp"
-#include "Unicorn/Core/Symbolic/Blobs/SymbolBlob.hpp"
-#include "Unicorn/Core/Symbolic/Blobs/TypeTaggedBlob.hpp"
+#include "Unicorn/Core/Symbolic/Codecs/PrimitiveCodec.hpp"
+//#include "Unicorn/Core/Symbolic/Blobs/RemoteObjectBlob.hpp"
+//#include "Unicorn/Core/Symbolic/Blobs/SymbolBlob.hpp"
+//#include "Unicorn/Core/Symbolic/Blobs/TypeTaggedBlob.hpp"
 
 namespace Unicorn
 {
@@ -176,9 +176,9 @@ namespace Expressions
 			case Literal::FormatTag::TypeTaggedObject:
 			{
 				std::vector<char> dataSizeData;
-				auto blob = Unicorn::Core::Symbolic::Blobs::PrimitiveBlob<uint64_t, boost::endian::order::native>();
-				dataSizeData.reserve(blob.GetWriteSize(dataSize));
-				blob.Write(dataSize, dataSizeData);
+				auto sizeCodec = Unicorn::Core::Symbolic::Codecs::PrimitiveCodec<uint64_t, boost::endian::order::native>();
+				dataSizeData.reserve(sizeCodec.GetWriteSize(dataSize));
+				sizeCodec.Write(dataSize, dataSizeData);
 
 				for (size_t i = 0; i < dataSizeData.size(); ++i)
 					s = (s << dataSizeData[i]);
@@ -248,9 +248,9 @@ namespace Expressions
 					dataSizeData.push_back(c);
 				}
 
-				auto blob = Blobs::PrimitiveBlob<uint64_t, boost::endian::order::native>();
+				auto sizeCodec = Codecs::PrimitiveCodec<uint64_t, boost::endian::order::native>();
 				const char *d = dataSizeData.data();
-				dataSize = blob.Read<size_t>(d);
+				dataSize = sizeCodec.Read<size_t>(d);
 			}
 		}
 
@@ -281,45 +281,7 @@ namespace Expressions
 	template <typename T>
 	T Literal::GetValue(const std::shared_ptr<Core::Context> &context) const
 	{
-		// TODO: return detail::LiteralValueGetter<T>(mFormatTag, mData, mContext);
-
-		switch (mFormatTag)
-		{
-			case Literal::FormatTag::Null:
-				return nullptr;
-			case Literal::FormatTag::Unit:
-				return std::make_tuple();
-			case Literal::FormatTag::Bool:
-				return Blobs::PrimitiveBlob<bool>().Read<T>(mData.data());
-			case Literal::FormatTag::Int8:
-				return Blobs::PrimitiveBlob<int8_t>().Read<T>(mData.data());
-			case Literal::FormatTag::Int16:
-				return Blobs::PrimitiveBlob<int16_t, boost::endian::order::native>().Read<T>(mData.data());
-			case Literal::FormatTag::Int32:
-				return Blobs::PrimitiveBlob<int32_t, boost::endian::order::native>().Read<T>(mData.data());
-			case Literal::FormatTag::Int64:
-				return Blobs::PrimitiveBlob<int64_t, boost::endian::order::native>().Read<T>(mData.data());
-			case Literal::FormatTag::UInt7:
-			case Literal::FormatTag::UInt8:
-				return Blobs::PrimitiveBlob<uint8_t>().Read<T>(mData.data());
-			case Literal::FormatTag::UInt15:
-			case Literal::FormatTag::UInt16:
-				return Blobs::PrimitiveBlob<uint16_t, boost::endian::order::native>().Read<T>(mData.data());
-			case Literal::FormatTag::UInt31:
-			case Literal::FormatTag::UInt32:
-				return Blobs::PrimitiveBlob<uint32_t, boost::endian::order::native>().Read<T>(mData.data());
-			case Literal::FormatTag::UInt63:
-			case Literal::FormatTag::UInt64:
-				return Blobs::PrimitiveBlob<uint64_t, boost::endian::order::native>().Read<T>(mData.data());
-			case Literal::FormatTag::Float32:
-				return Blobs::PrimitiveBlob<float, boost::endian::order::native>().Read<T>(mData.data());
-			case Literal::FormatTag::Float64:
-				return Blobs::PrimitiveBlob<double, boost::endian::order::native>().Read<T>(mData.data());
-			case Literal::FormatTag::RemoteObject:
-				return Blobs::RemoteObjectBlob().Read<T>(mData.data());
-			case Literal::FormatTag::TypeTaggedObject:
-				return Blobs::TypeTaggedBlob<Blobs::SymbolBlob>(context).Read<T>(mData.data());
-		}
+		return detail::LiteralValueGetter<T>()(mFormatTag, mData, context);
 	}
 }
 }

@@ -42,7 +42,7 @@ namespace Core
 
 			public:
 				template <typename Stream>
-				friend Stream &operator <<(Stream &stream, const Literal &expression);
+				friend Stream &operator <<(Stream &&stream, const Literal &expression);
 
 				template <typename Stream>
 				static std::shared_ptr<Literal> deserialize(Stream &stream);
@@ -117,7 +117,7 @@ namespace Core
 					RemoteObject				= 0x90,
 
 					// Tagged					 (0xA_)
-					TypeTaggedObject			= 0xA0,
+					EncodingTaggedObject		= 0xA0,
 				};
 
 				FormatTag mFormatTag;
@@ -129,6 +129,9 @@ namespace Core
 	}
 }
 }
+
+#define Unicorn_Core_Symbolic_Expressions_Literal_hpp_1
+#include "Expressions.hpp"
 
 #include "detail/LiteralConstructor.hpp"
 #include "detail/LiteralValueGetter.hpp"
@@ -147,7 +150,7 @@ namespace Symbolic
 namespace Expressions
 {
 	template <typename Stream>
-	Stream &operator <<(Stream &stream, const Literal &expression)
+	Stream &operator <<(Stream &&stream, const Literal &expression)
 	{
 		auto &s = stream << Expression::ExpressionType::Literal << (unsigned char)(expression.mFormatTag);
 		size_t dataSize = expression.mData.size();
@@ -173,7 +176,7 @@ namespace Expressions
 			case Literal::FormatTag::Float64:
 			case Literal::FormatTag::RemoteObject:
 				break;
-			case Literal::FormatTag::TypeTaggedObject:
+			case Literal::FormatTag::EncodingTaggedObject:
 			{
 				std::vector<char> dataSizeData;
 				auto sizeCodec = Unicorn::Core::Symbolic::Codecs::PrimitiveCodec<uint64_t, boost::endian::order::native>();
@@ -236,7 +239,7 @@ namespace Expressions
 			case Literal::FormatTag::RemoteObject:
 				dataSize = 8;
 				break;
-			case Literal::FormatTag::TypeTaggedObject:
+			case Literal::FormatTag::EncodingTaggedObject:
 			{
 				std::vector<char> dataSizeData;
 				dataSizeData.reserve(sizeof(uint64_t));
@@ -287,8 +290,5 @@ namespace Expressions
 }
 }
 }
-
-#define Unicorn_Core_Symbolic_Expressions_Literal_hpp_1
-#include "Expressions.hpp"
 
 #endif

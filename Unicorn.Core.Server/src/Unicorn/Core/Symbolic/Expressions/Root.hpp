@@ -18,7 +18,7 @@ namespace Expressions
 	{
 		public:
 			template <typename Stream>
-			friend Stream &operator <<(Stream &stream, const Root &expression)
+			friend Stream &operator <<(Stream &&stream, const Root &expression)
 			{
 				return stream << ExpressionType::Root;
 			}

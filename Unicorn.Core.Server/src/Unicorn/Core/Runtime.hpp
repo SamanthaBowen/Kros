@@ -25,9 +25,13 @@ namespace Core
 
 			virtual Symbolic::SymbolRef GetSymbol(uint64_t index) override final;
 			virtual uint64_t GetSymbolIndex(const Symbolic::SymbolRef &symbol) override final;
+
+			virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) override final;
 		protected:
 			Runtime();
 		private:
+			Unit *mUnit;
+
 			boost::bimaps::bimap
 			<
 				boost::bimaps::unordered_set_of<std::shared_ptr<Interface>>,
@@ -39,5 +43,7 @@ namespace Core
 	};
 }
 }
+
+#include "Unit.hpp"
 
 #endif

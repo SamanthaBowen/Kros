@@ -1,6 +1,7 @@
 #include "RemoteObject.hpp"
 
 #include "System.hpp"
+#include "Unit.hpp"
 
 using namespace Unicorn::Core;
 
@@ -12,10 +13,10 @@ RemoteObject::RemoteObject() :
 RemoteObject::RemoteObject(RemoteReference ref) :
 	mRef(ref)
 {
-	// TODO: gRemoteObjects[ref] = this;
 }
 
 RemoteObject::~RemoteObject()
 {
-	// TODO: gRemoteObjects.erase(ref); SendFree(ref);
+	for (auto &&host : mHosts)
+		host->UnhostRemoteObject(mRef);
 }

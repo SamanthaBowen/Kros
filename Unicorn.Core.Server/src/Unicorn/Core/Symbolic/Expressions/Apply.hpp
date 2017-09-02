@@ -21,7 +21,7 @@ namespace Expressions
 	{
 		public:
 			template <typename Stream>
-			friend Stream &operator <<(Stream &stream, const Apply &expression)
+			friend Stream &operator <<(Stream &&stream, const Apply &expression)
 			{
 				return stream << ExpressionType::Apply << *expression.mFunction << *expression.mArgument;
 			}

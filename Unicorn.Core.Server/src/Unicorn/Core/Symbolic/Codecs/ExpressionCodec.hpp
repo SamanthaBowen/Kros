@@ -1,8 +1,8 @@
 #ifndef Unicorn_Core_Symbolic_Codecs_ExpressionCodec_hpp
 #define Unicorn_Core_Symbolic_Codecs_ExpressionCodec_hpp
 
+#include "RemoteReferenceCodec.hpp"
 #include "SymbolCodec.hpp"
-#include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
 
 namespace Unicorn
 {
@@ -33,9 +33,21 @@ namespace Codecs
 					return *this;
 				}
 
+				inline ExpressionReadStream &operator>>(Expressions::Expression::ExpressionType &out)
+				{
+					out = PrimitiveCodec<char, boost::endian::order::native>().Read<Expressions::Expression::ExpressionType>(mIn);
+					return *this;
+				}
+
 				inline ExpressionReadStream &operator>>(SymbolRef &out)
 				{
 					out = mSymbolCodec->Read<SymbolRef>(out);
+					return *this;
+				}
+
+				inline ExpressionReadStream &operator>>(RemoteReference &out)
+				{
+					out = RemoteReferenceCodec().Read<RemoteReference>(out);
 					return *this;
 				}
 		};
@@ -43,24 +55,36 @@ namespace Codecs
 		class ExpressionWriteSizeStream
 		{
 			private:
-				size_t &mSize;
+				size_t *mSize;
 				const SymbolCodec *mSymbolCodec;
 			public:
-				ExpressionWriteSizeStream(const SymbolCodec *symbolCodec, size_t &size) :
+				ExpressionWriteSizeStream(const SymbolCodec *symbolCodec, size_t *size) :
 					mSize(size),
 					mSymbolCodec(symbolCodec)
 				{
 				}
 
-				inline ExpressionWriteSizeStream &operator<<(char obj)
+				inline constexpr ExpressionWriteSizeStream &operator<<(char obj)
 				{
-					++mSize;
+					++(*mSize);
+					return *this;
+				}
+
+				inline constexpr ExpressionWriteSizeStream &operator<<(Expressions::Expression::ExpressionType obj)
+				{
+					++(*mSize);
 					return *this;
 				}
 
 				inline ExpressionWriteSizeStream &operator<<(const SymbolRef &obj)
 				{
-					mSize += mSymbolBlob.GetWriteSize(in);
+					(*mSize) += mSymbolCodec->GetWriteSize(obj);
+					return *this;
+				}
+
+				inline constexpr ExpressionWriteSizeStream &operator<<(RemoteReference obj)
+				{
+					(*mSize) += RemoteReferenceCodec().GetWriteSize(obj);
 					return *this;
 				}
 		};
@@ -84,9 +108,21 @@ namespace Codecs
 					return *this;
 				}
 
+				inline ExpressionWriteStream &operator<<(Expressions::Expression::ExpressionType obj)
+				{
+					PrimitiveCodec<char, boost::endian::order::native>().Write(obj, mOut);
+					return *this;
+				}
+
 				inline ExpressionWriteStream &operator<<(const SymbolRef &obj)
 				{
-					mSymbolCodec.Write(obj, mOut);
+					mSymbolCodec->Write(obj, mOut);
+					return *this;
+				}
+
+				inline ExpressionWriteStream &operator<<(RemoteReference obj)
+				{
+					RemoteReferenceCodec().Write(obj, mOut);
 					return *this;
 				}
 		};
@@ -97,36 +133,58 @@ namespace Codecs
 		private:
 			SymbolCodec mSymbolCodec;
 		public:
-			constexpr ExpressionCodec(const SymbolCodec &symbolCodec) :
+			ExpressionCodec(const SymbolCodec &symbolCodec) :
 				mSymbolCodec(symbolCodec)
 			{
 			}
 
-			constexpr ExpressionCodec(SymbolCodec &symbolCodec) :
+			ExpressionCodec(SymbolCodec &&symbolCodec) :
 				mSymbolCodec(std::move(symbolCodec))
 			{
 			}
 
 			template <typename U, typename In>
-			U Read(In &in) const
-			{
-				return Expressions::Expression::deserialize(detail::ExpressionReadStream<In>(&mSymbolCodec, in));
-			}
+			U Read(In &in) const;
 
-			size_t GetWriteSize(const Expressions::Expression &obj)
-			{
-				size_t result;
-
-				detail::ExpressionWriteSizeStream(&mSymbolCodec, result) << obj;
-				return result;
-			}
+			size_t GetWriteSize(const Expressions::Expression &obj);
 
 			template <typename Object, typename Out>
-			void Write(const Expressions::Expression &obj, Out &out)
-			{
-				detail::ExpressionWriteStream<Out>(&mSymbolCodec, out) << obj;
-			}
+			void Write(const Expressions::Expression &obj, Out &out);
 	};
+}
+}
+}
+}
+
+#include "Unicorn/Core/Symbolic/Expressions/Expressions.hpp"
+
+namespace Unicorn
+{
+namespace Core
+{
+namespace Symbolic
+{
+namespace Codecs
+{
+	template <typename U, typename In>
+	U ExpressionCodec::Read(In &in) const
+	{
+		return Expressions::Expression::deserialize(detail::ExpressionReadStream<In>(&mSymbolCodec, in));
+	}
+
+	size_t ExpressionCodec::GetWriteSize(const Expressions::Expression &obj)
+	{
+		size_t result;
+
+		detail::ExpressionWriteSizeStream(&mSymbolCodec, &result) << obj;
+		return result;
+	}
+
+	template <typename Object, typename Out>
+	void ExpressionCodec::Write(const Expressions::Expression &obj, Out &out)
+	{
+		detail::ExpressionWriteStream<Out>(&mSymbolCodec, out) << obj;
+	}
 }
 }
 }

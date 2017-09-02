@@ -19,7 +19,7 @@ namespace Expressions
 	{
 		public:
 			template <typename Stream>
-			friend Stream &operator <<(Stream &stream, const SymbolOf &expression)
+			friend Stream &operator <<(Stream &&stream, const SymbolOf &expression)
 			{
 				return stream << ExpressionType::SymbolOf << expression.mSymbol;
 			}

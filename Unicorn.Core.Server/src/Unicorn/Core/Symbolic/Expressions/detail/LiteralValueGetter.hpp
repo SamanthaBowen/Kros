@@ -7,6 +7,7 @@
 
 #include "Unicorn/Core/Context.hpp"
 #include "Unicorn/Core/Symbolic/Codecs/PrimitiveCodec.hpp"
+#include "Unicorn/Core/Symbolic/Codecs/EncodingTaggedObjectCodec.hpp"
 
 namespace Unicorn
 {
@@ -24,6 +25,11 @@ namespace detail
 		friend class Expressions::Literal;
 
 		T operator()(Literal::FormatTag formatTag, const std::vector<char> &data) const
+		{
+			return operator()(formatTag, data, nullptr);
+		}
+
+		T operator()(Literal::FormatTag formatTag, const std::vector<char> &data, const std::shared_ptr<Context> &context) const
 		{
 			auto d = data.data();
 
@@ -60,18 +66,12 @@ namespace detail
 				case Literal::FormatTag::Float64:
 					return Codecs::PrimitiveCodec<double, boost::endian::order::native>().Read<T>(d);
 				case Literal::FormatTag::RemoteObject:
-					// TODO: Implement
+					// TODO: Implement Remote Object literals
 					throw std::logic_error("Remote Object literals not yet implemented.");
 					//return Blobs::RemoteObjectBlob().Read<T>(d);
-				case Literal::FormatTag::TypeTaggedObject:
-					throw std::logic_error("Type Tagged Object Literals require a context.");
+				case Literal::FormatTag::EncodingTaggedObject:
+					return Codecs::EncodingTaggedObjectCodec(context).Read<T>(d);
 			}
-		}
-
-		T operator()(Literal::FormatTag formatTag, const std::vector<char> &data, const std::shared_ptr<Context> &context) const
-		{
-			return operator()(formatTag, data);
-			// TODO: RemoteObject and TypeTaggedObject.
 		}
 	};
 
@@ -103,7 +103,7 @@ namespace detail
 				case Literal::FormatTag::Float32:
 				case Literal::FormatTag::Float64:
 				case Literal::FormatTag::RemoteObject:
-				case Literal::FormatTag::TypeTaggedObject:
+				case Literal::FormatTag::EncodingTaggedObject:
 					;
 			}
 
@@ -144,7 +144,7 @@ namespace detail
 				case Literal::FormatTag::Float32:
 				case Literal::FormatTag::Float64:
 				case Literal::FormatTag::RemoteObject:
-				case Literal::FormatTag::TypeTaggedObject:
+				case Literal::FormatTag::EncodingTaggedObject:
 					;
 			}
 
@@ -187,7 +187,7 @@ namespace detail
 				case Literal::FormatTag::Float32:
 				case Literal::FormatTag::Float64:
 				case Literal::FormatTag::RemoteObject:
-				case Literal::FormatTag::TypeTaggedObject:
+				case Literal::FormatTag::EncodingTaggedObject:
 					;
 			}
 
@@ -238,7 +238,7 @@ namespace detail
 				case Literal::FormatTag::Float32:
 				case Literal::FormatTag::Float64:
 				case Literal::FormatTag::RemoteObject:
-				case Literal::FormatTag::TypeTaggedObject:
+				case Literal::FormatTag::EncodingTaggedObject:
 					;
 			}
 
@@ -291,7 +291,7 @@ namespace detail
 				case Literal::FormatTag::Null:
 				case Literal::FormatTag::Unit:
 				case Literal::FormatTag::RemoteObject:
-				case Literal::FormatTag::TypeTaggedObject:
+				case Literal::FormatTag::EncodingTaggedObject:
 					;
 			}
 

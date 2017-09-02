@@ -29,11 +29,11 @@ namespace Codecs
 			template <typename U, typename In>
 			U Read(In &in) const
 			{
-				const auto index = IndexCodec().Read<Index>(data);
+				const auto index = IndexCodec().Read<Index>(in);
 				return mContext->GetSymbol(index);
 			}
 
-			static constexpr size_t GetWriteSize() const
+			static constexpr size_t GetWriteSize()
 			{
 				return IndexCodec::GetWriteSize();
 			}

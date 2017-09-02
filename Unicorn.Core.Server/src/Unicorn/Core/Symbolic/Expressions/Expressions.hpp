@@ -1,5 +1,22 @@
 #ifndef Unicorn_Core_Symbolic_Expressions_Expressions_hpp
 
+namespace Unicorn
+{
+namespace Core
+{
+namespace Symbolic
+{
+namespace Expressions
+{
+	class Expression;
+
+	template <typename Stream>
+	Stream &operator <<(Stream &&stream, const Expression &expression);
+}
+}
+}
+}
+
 #include "Expression.hpp"
 #include "Access.hpp"
 #include "Apply.hpp"
@@ -36,7 +53,7 @@ namespace Symbolic
 namespace Expressions
 {
 	template <typename Stream>
-	Stream &operator <<(Stream &stream, const Expression &expression)
+	Stream &operator <<(Stream &&stream, const Expression &expression)
 	{
 		switch (expression.GetType())
 		{

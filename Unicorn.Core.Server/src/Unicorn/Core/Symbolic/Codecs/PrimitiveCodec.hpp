@@ -84,10 +84,10 @@ namespace Codecs
 				for (size_t i = 0; i < sizeof(T); ++i)
 					reinterpret_cast<char*>(&val)[i] = *(in++);
 
-				return val;
+				return U(val);
 			}
 
-			constexpr size_t GetWriteSize() const
+			static constexpr size_t GetWriteSize()
 			{
 				return sizeof(T);
 			}

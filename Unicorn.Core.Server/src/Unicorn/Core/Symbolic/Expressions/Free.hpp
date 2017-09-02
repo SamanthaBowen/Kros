@@ -20,7 +20,7 @@ namespace Expressions
 	{
 		public:
 			template <typename Stream>
-			friend Stream &operator <<(Stream &stream, const Free &expression)
+			friend Stream &operator <<(Stream &&stream, const Free &expression)
 			{
 				return stream << ExpressionType::Free << expression.mRemoteReference;
 			}

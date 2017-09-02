@@ -26,6 +26,11 @@ uint64_t Runtime::GetSymbolIndex(const SymbolRef &symbol)
 		symbol.mHalfIndex;
 }
 
+shared_ptr<RemoteObject> Runtime::GetRemoteObject(RemoteReference ref)
+{
+	return mUnit->GetRemoteObject(ref);
+}
+
 void Runtime::LinkInterface(const std::shared_ptr<Interface> &interface, uint32_t halfIndex)
 {
 	mInterfaces.left.insert({interface, halfIndex});

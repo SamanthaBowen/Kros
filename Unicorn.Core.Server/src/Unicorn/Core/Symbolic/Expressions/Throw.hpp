@@ -19,7 +19,7 @@ namespace Expressions
 	{
 		public:
 			template <typename Stream>
-			friend Stream &operator <<(Stream &stream, const Throw &expression)
+			friend Stream &operator <<(Stream &&stream, const Throw &expression)
 			{
 				return stream << ExpressionType::Throw << *expression.mException;
 			}

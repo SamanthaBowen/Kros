@@ -5,6 +5,8 @@
 #include <utility>
 #include <vector>
 
+#include <boost/any.hpp>
+
 namespace Unicorn
 {
 namespace Core
@@ -20,13 +22,19 @@ namespace Codecs
 		{
 		};
 
-		template <typename ElementCodec, typename Ue, typename Ul, typedef IndexSequence = std::make_index_sequence<Ul>>
+		template <typename ElementCodec, typename Ue, size_t Ul, typename IndexSequence = std::make_index_sequence<Ul>>
 		class RuntimeLengthArrayCodecImplArrayImpl
 		{
 		};
 
-		template <typename ElementCodec, typename Ue, typename Ul, size_t... Is>
-		class RuntimeLengthArrayCodecImplArrayImpl<ElementCodec, Ue, Ul, std::index_sequence<Is>>
+		template <typename ElementCodec>
+		class RuntimeLengthArrayCodecImpl<ElementCodec, boost::any> :
+			public RuntimeLengthArrayCodecImpl<ElementCodec, std::vector<boost::any>>
+		{
+		};
+
+		template <typename ElementCodec, typename Ue, size_t Ul, size_t... Is>
+		class RuntimeLengthArrayCodecImplArrayImpl<ElementCodec, Ue, Ul, std::index_sequence<Is...>>
 		{
 			private:
 				template <size_t I, typename T>
@@ -36,39 +44,37 @@ namespace Codecs
 				}
 
 				const ElementCodec *mElementCodec;
-				size_t mLength;
 			public:
 				constexpr RuntimeLengthArrayCodecImplArrayImpl(const ElementCodec *elementCodec, size_t length) :
-					mElementCodec(elementCodec),
-					mLength(length)
+					mElementCodec(elementCodec)
 				{
 					// TODO: Check Lengths and Throw Exception?
 				};
 
 				template <typename In>
-				std::array<Ue, Length> Read(In &in) const
+				std::array<Ue, Ul> Read(In &in) const
 				{
-					return { Forward<Is>(*mElementCodec->Read<Ue>(in))... };
+					return { Forward<Is>(mElementCodec->template Read<Ue>(in))... };
 				}
 
-				constexpr size_t GetWriteSize(const std::array<Ue, Length> &obj) const
+				constexpr size_t GetWriteSize(const std::array<Ue, Ul> &obj) const
 				{
 					// TODO: Use +... fold expression.
 
 					size_t writeSize = 0;
-					for (size_t i = 0; i < Length; ++i)
-						writeSize += mElementCodecs->GetWriteSize(obj[i]);
+					for (size_t i = 0; i < Ul; ++i)
+						writeSize += mElementCodec->GetWriteSize(obj[i]);
 
 					return writeSize;
 				}
 
 				template <typename Out>
-				void Write(const std::array<Ue, Length> &obj, Out &out) const
+				void Write(const std::array<Ue, Ul> &obj, Out &out) const
 				{
 					// TODO: Use ,... fold expression.
 
-					for (size_t i = 0; i < Length; ++i)
-						mElementCodecs->Write(obj[i], out);
+					for (size_t i = 0; i < Ul; ++i)
+						mElementCodec->Write(obj[i], out);
 				}
 		};
 
@@ -77,8 +83,8 @@ namespace Codecs
 			public RuntimeLengthArrayCodecImplArrayImpl<ElementCodec, Ue, Ul, std::make_index_sequence<Ul>>
 		{
 			public:
-				constexpr RuntimeLengthArrayCodecImpl(const std::vector<ElementCodec> *elementCodecs) :
-					RuntimeLengthArrayCodecImplArrayImpl(elementCodecs)
+				constexpr RuntimeLengthArrayCodecImpl(const ElementCodec *elementCodec, size_t length) :
+					RuntimeLengthArrayCodecImplArrayImpl<ElementCodec, Ue, Ul, std::make_index_sequence<Ul>>(elementCodec, length)
 				{
 				}
 		};
@@ -87,11 +93,12 @@ namespace Codecs
 		class RuntimeLengthArrayCodecImpl<ElementCodec, std::vector<Ue>>
 		{
 			private:
-				const std::vector<ElementCodec> *mElementCodecs;
+				const ElementCodec *mElementCodec;
+				size_t mLength;
 			public:
-				template <typename Codecs>
-				constexpr RuntimeLengthArrayCodecImpl(const std::vector<ElementCodec> *elementCodecs) :
-					mElementCodecs(elementCodecs)
+				constexpr RuntimeLengthArrayCodecImpl(const ElementCodec *elementCodec, size_t length) :
+					mElementCodec(elementCodec),
+					mLength(length)
 				{
 				};
 
@@ -99,10 +106,10 @@ namespace Codecs
 				std::vector<Ue> Read(In &in) const
 				{
 					std::vector<Ue> obj;
-					obj.reserve(mElementCodecs->size());
+					obj.reserve(mLength);
 
-					for (auto &&codec : *mElementCodec)
-						obj.push_back(codec.Read<Ue>(in));
+					for (size_t i = 0; i < mLength; ++i)
+						obj.push_back(mElementCodec->template Read<Ue>(in));
 
 					return obj;
 				}
@@ -110,8 +117,8 @@ namespace Codecs
 				constexpr size_t GetWriteSize(const std::vector<Ue> &obj) const
 				{
 					size_t writeSize = 0;
-					for (size_t i = 0; i < mElementCodecs->size(); ++i)
-						writeSize += (*mElementCodecs)[i].GetWriteSize(obj[i]);
+					for (size_t i = 0; i < mLength; ++i)
+						writeSize += mElementCodec->GetWriteSize(obj[i]);
 
 					return writeSize;
 				}
@@ -119,8 +126,8 @@ namespace Codecs
 				template <typename Out>
 				void Write(const std::vector<Ue> &obj, Out &out) const
 				{
-					for (size_t i = 0; i < mElementCodecs->size(); ++i)
-						(*mElementCodecs)[i].Write(obj[i], out);
+					for (size_t i = 0; i < mLength; ++i)
+						mElementCodec->Write(obj[i], out);
 				}
 		};
 	}
@@ -133,7 +140,7 @@ namespace Codecs
 			size_t mLength;
 		public:
 			RuntimeLengthArrayCodec(ElementCodec &&elementCodec, size_t length) :
-				mElementCodec(std::move(elementCodecs)),
+				mElementCodec(std::move(elementCodec)),
 				mLength(length)
 			{
 			};
@@ -141,10 +148,10 @@ namespace Codecs
 			template <typename U, typename In>
 			U Read(In &in) const
 			{
-				return detail::RuntimeLengthArrayCodecImpl<ElementCodec, U>(&mElementCodec, mLegnth).Read(in);
+				return detail::RuntimeLengthArrayCodecImpl<ElementCodec, U>(&mElementCodec, mLength).Read(in);
 			}
 
-			static constexpr size_t GetWriteSize() const
+			constexpr size_t GetWriteSize() const
 			{
 				return mLength * ElementCodec::GetWriteSize();
 			}
@@ -152,13 +159,13 @@ namespace Codecs
 			template <typename U>
 			constexpr size_t GetWriteSize(const U &obj) const
 			{
-				return detail::RuntimeLengthArrayCodecImpl<ElementCodec, U>(&mElementCodec, mLegnth).GetWriteSize(obj);
+				return detail::RuntimeLengthArrayCodecImpl<ElementCodec, U>(&mElementCodec, mLength).GetWriteSize(obj);
 			}
 
 			template <typename U, typename Out>
 			void Write(const U &obj, Out &out) const
 			{
-				return detail::RuntimeLengthArrayCodecImpl<ElementCodec, U>(&mElementCodec, mLegnth).Write(obj, out);
+				return detail::RuntimeLengthArrayCodecImpl<ElementCodec, U>(&mElementCodec, mLength).Write(obj, out);
 			}
 	};
 }

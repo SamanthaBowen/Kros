@@ -1,6 +1,8 @@
 #include "Literal.hpp"
 
 #include <memory>
+
+#include <boost/core/demangle.hpp>
 #include <boost/functional/hash.hpp>
 
 #include <Unicorn/Utils/combined_hash.hpp>
@@ -10,6 +12,8 @@
 
 using namespace std;
 
+using boost::any;
+using boost::core::demangle;
 using boost::hash_combine;
 using boost::hash_range;
 
@@ -86,15 +90,13 @@ utf8 Literal::ToString() const
 			return std::to_string(GetValue<double>());
 		case Literal::FormatTag::RemoteObject:
 		{
+			// TODO: return std::to_string(GetRemoteObject(ref))?
+
 			auto d = mData.data();
 			return RemoteReferenceCodec().Read<RemoteReference>(d).to_string();
 		}
-		case Literal::FormatTag::TypeTaggedObject:
-		{
-			// TODO: boost::any val = GetValue<any>(); return val;
-
-			return "(unknown object)";
-		}
+		case Literal::FormatTag::EncodingTaggedObject:
+			return "Object of Type \"" + demangle(GetValue<any>().type().name());
 	}
 }
 

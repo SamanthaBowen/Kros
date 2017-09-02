@@ -22,7 +22,7 @@ namespace Expressions
 	{
 		public:
 			template <typename Stream>
-			friend Stream &operator <<(Stream &stream, const Access &expression)
+			friend Stream &operator <<(Stream &&stream, const Access &expression)
 			{
 				return stream << ExpressionType::Access << *expression.mContainer << expression.mMember;
 			}

@@ -19,7 +19,7 @@ namespace Expressions
 	{
 		public:
 			template <typename Stream>
-			friend Stream &operator <<(Stream &stream, const Invoke &expression)
+			friend Stream &operator <<(Stream &&stream, const Invoke &expression)
 			{
 				return stream << ExpressionType::Invoke << *expression.mProcedure;
 			}

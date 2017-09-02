@@ -16,51 +16,37 @@ namespace detail
 	{
 		// NOTE: Constants are Octal
 
-		// Primitives				 (011__)
-		Primitive1Byte				= 00110,
-		Primitive2ByteNative		= 00120,
-		Primitive2ByteLittle		= 00121,
-		Primitive2ByteBig			= 00122,
-		Primitive4ByteNative		= 00130,
-		Primitive4ByteLittle		= 00131,
-		Primitive4ByteBig			= 00132,
-		Primitive8ByteNative		= 00140,
-		Primitive8ByteLittle		= 00141,
-		Primitive8ByteBig			= 00142,
+		// Primitives				 (0x1_)
+		Primitive1Byte				= 0x10,
+		Primitive2ByteNative		= 0x12,
+		Primitive4ByteNative		= 0x13,
+		Primitive8ByteNative		= 0x14,
 
-		// Arrays #_ of _			 (012__)
-		ArrayWithLength1Byte		= 00210,
-		ArrayWithLength2ByteNative	= 00220,
-		//ArrayWithLength2ByteLittle	= 00221,
-		//ArrayWithLength2ByteBig		= 00222,
-		ArrayWithLength4ByteNative	= 00230,
-		//ArrayWithLength4ByteLittle	= 00231,
-		//ArrayWithLength4ByteBig		= 00232,
-		ArrayWithLength8ByteNative	= 00240,
-		ArrayWithLength8ByteLittle	= 00241,
-		ArrayWithLength8ByteBig		= 00242,
+		// Arrays #_ of _			 (0x2_)
+		ArrayWithLength1Byte		= 0x20,
+		ArrayWithLength2ByteNative	= 0x21,
+		ArrayWithLength4ByteNative	= 0x22,
+		ArrayWithLength8ByteNative	= 0x23,
 
-		// Lists with _ Count of _	 (013__)
-		ListWithLength1Byte			= 00310,
-		ListWithLength2ByteNative	= 00320,
-		//ListWithLength2ByteLittle	= 00321,
-		//ListWithLength2ByteBig		= 00322,
-		ListWithLength4ByteNative	= 00330,
-		//ListWithLength4ByteLittle	= 00331,
-		//ListWithLength4ByteBig		= 00332,
-		ListWithLength8ByteNative	= 00340,
-		ListWithLength8ByteLittle	= 00341,
-		ListWithLength8ByteBig		= 00342,
+		// Lists with _ Count of _	 (0x3_)
+		ListWithLength1Byte			= 0x30,
+		ListWithLength2ByteNative	= 0x31,
+		ListWithLength4ByteNative	= 0x32,
+		ListWithLength8ByteNative	= 0x33,
 
-		// Symbolic					 (021__)
-		Symbol						= 02100,
-		Expression					= 02201,
+		// Symbolic					 (0x5_)
+		Symbol						= 0x50,
+		Expression					= 0x51,
 
-		// Remote Reference			 (022__)
-		RemoteReference				= 02200,
+		// Remote Reference			 (0x6_)
+		RemoteReference				= 0x60,
 
-		// Tagged Objects			 (023__)
-		EncodingTaggedObject		= 02300,
+		// Tagged Objects			 (0x7_)
+		EncodingTaggedObject		= 0x70,
+		TypeTaggedObject			= 0x71,
+
+		// Special Values			 (0xf_)
+		Uninitialized				= 0xff,
 	};
 }
 }

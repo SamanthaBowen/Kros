@@ -1,6 +1,6 @@
 #include "Interface.hpp"
 
-#include "Symbolic/detail/SymbolData.hpp"
+#include "detail/SymbolData.hpp"
 
 using namespace std;
 using namespace boost::uuids;

@@ -1,7 +1,7 @@
 #include "SymbolRef.hpp"
 
 #include "detail/SymbolData.hpp"
-#include "Unicorn/Core/Interface.hpp"
+#include "Interface.hpp"
 
 using namespace std;
 
@@ -10,7 +10,7 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
 
-SymbolRef::SymbolRef(const std::shared_ptr<Core::Interface> &interface, uint32_t halfIndex) :
+SymbolRef::SymbolRef(const shared_ptr<Interface> &interface, uint32_t halfIndex) :
 	mInterface(interface),
 	mHalfIndex(halfIndex)
 {

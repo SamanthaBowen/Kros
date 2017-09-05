@@ -8,20 +8,21 @@
 #include <Unicorn/Utils/Macros/HashableMacros.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
-#include "Unicorn/Core/Interface.hpp"
+#include "Interface.hpp"
 
 namespace Unicorn
 {
 namespace Core
 {
-	class Interface;
 	class Runtime;
 
 	namespace Symbolic
 	{
+		class Interface;
+
 		class SymbolRef
 		{
-			friend class Core::Interface;
+			friend class Interface;
 			friend class Core::Runtime;
 
 			public:
@@ -41,7 +42,7 @@ namespace Core
 				explicit operator bool() const;
 				size_t hash_code() const;
 
-				std::shared_ptr<Core::Interface> GetInterface() const;
+				std::shared_ptr<Interface> GetInterface() const;
 				SymbolRef GetSupersymbol() const;
 				Utils::Text::utf8 GetName() const;
 				Utils::Text::utf8 GetFullName() const;
@@ -49,9 +50,9 @@ namespace Core
 
 				SymbolRef CreateSubsymbol(const Utils::Text::utf8 &name) const;
 			private:
-				SymbolRef(const std::shared_ptr<Core::Interface> &interface, uint32_t halfIndex);
+				SymbolRef(const std::shared_ptr<Interface> &interface, uint32_t halfIndex);
 
-				std::shared_ptr<Core::Interface> mInterface;
+				std::shared_ptr<Interface> mInterface;
 				uint32_t mHalfIndex;
 		};
 

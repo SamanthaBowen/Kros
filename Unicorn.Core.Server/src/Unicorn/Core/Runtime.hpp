@@ -6,7 +6,7 @@
 #include <boost/bimap/unordered_set_of.hpp>
 
 #include "Context.hpp"
-#include "Interface.hpp"
+#include "Symbolic/Interface.hpp"
 #include "Symbolic/SymbolRef.hpp"
 
 namespace Unicorn
@@ -36,12 +36,12 @@ namespace Core
 
 			boost::bimaps::bimap
 			<
-				boost::bimaps::unordered_set_of<std::shared_ptr<Interface>>,
+				boost::bimaps::unordered_set_of<std::shared_ptr<Symbolic::Interface>>,
 				boost::bimaps::unordered_set_of<uint32_t>
 			> mInterfaces;
 
 			virtual void Start() = 0;
-			void LinkInterface(const std::shared_ptr<Interface> &interface, uint32_t halfIndex);
+			void LinkInterface(const std::shared_ptr<Symbolic::Interface> &interface, uint32_t halfIndex);
 	};
 }
 }

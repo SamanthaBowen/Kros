@@ -10,10 +10,10 @@
 #include <boost/bimap/bimap.hpp>
 #include <boost/bimap/unordered_set_of.hpp>
 
-#include "../SymbolRef.hpp"
-#include "../../Interface.hpp"
-#include "../Expressions/Expression.hpp"
 #include "Unicorn/Core/RemoteReference.hpp"
+#include "Unicorn/Core/Symbolic/SymbolRef.hpp"
+#include "Unicorn/Core/Symbolic/Interface.hpp"
+#include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
 
 namespace Unicorn
 {

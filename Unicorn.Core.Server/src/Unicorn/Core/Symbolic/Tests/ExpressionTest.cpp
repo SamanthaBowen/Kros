@@ -9,7 +9,7 @@
 #include <boost/uuid/nil_generator.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
-#include "Unicorn/Core/Interface.hpp"
+#include "Unicorn/Core/Symbolic/Interface.hpp"
 #include "Unicorn/Core/Symbolic/SymbolRef.hpp"
 #include "Unicorn/Core/Symbolic/Common/Standard.hpp"
 #include "Unicorn/Core/Symbolic/Expressions/Expressions.hpp"

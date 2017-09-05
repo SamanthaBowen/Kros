@@ -7,7 +7,6 @@
 
 #include "Unicorn/Core/Context.hpp"
 #include "Unicorn/Core/Symbolic/Codecs/PrimitiveCodec.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/EncodingTaggedObjectCodec.hpp"
 
 namespace Unicorn
 {
@@ -70,7 +69,7 @@ namespace detail
 					throw std::logic_error("Remote Object literals not yet implemented.");
 					//return Blobs::RemoteObjectBlob().Read<T>(d);
 				case Literal::FormatTag::EncodingTaggedObject:
-					return Codecs::EncodingTaggedObjectCodec(context).Read<T>(d);
+					throw std::logic_error("EncodingTaggedObject literals not yet implemented.");
 			}
 		}
 	};

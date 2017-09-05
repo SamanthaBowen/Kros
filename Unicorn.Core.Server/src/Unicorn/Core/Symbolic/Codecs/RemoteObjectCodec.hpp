@@ -26,9 +26,24 @@ namespace Codecs
 			template <typename U, typename In>
 			U Read(In &in) const
 			{
+				// Read from Fragment to System
+
 				auto ref = RemoteReferenceCodec().Read<RemoteReference>(in);
 
-				// TODO: Blah, Client perspective or System Server perspective?
+				/* TODO:
+				auto frag = mContext->GetFragment();
+				std::shared_ptr<RemoteObject> obj;
+
+				if (ref.Fragment == frag.get())
+				{
+					obj = frag->GetOrCreateRemoteObject(ref);
+					frag->HostObject(obj);
+				}
+				else
+					obj = frag->GetRemoteObject(ref);
+
+				return U(obj);
+				*/
 			}
 
 			static constexpr size_t GetWriteSize()
@@ -44,9 +59,11 @@ namespace Codecs
 			template <typename Out>
 			void Write(const RemoteObject &obj, Out &out) const
 			{
+				// Write to Fragment from System
+
 				auto ref = obj.mRef;
 
-				// TODO: Notify Context?
+				// TODO: frag->UseRemoteObject(obj);
 				RemoteReferenceCodec().Write(ref, out);
 			}
 	};

@@ -59,9 +59,16 @@ namespace Codecs
 				return GetWriteSize();
 			}
 
-			void Write(T obj, std::vector<char> &out) const
+			template <typename U>
+			constexpr size_t GetWriteSize(U obj) const
 			{
-				T val = boost::endian::conditional_reverse(val, boost::endian::order::native, EncodedOrder);
+				return GetWriteSize(T(obj));
+			}
+
+			template <typename U>
+			void Write(U obj, std::vector<char> &out) const
+			{
+				T val = boost::endian::conditional_reverse(T(obj), boost::endian::order::native, EncodedOrder);
 
 				for (size_t i = 0; i < sizeof(T); ++i)
 					out.push_back(reinterpret_cast<char*>(&val)[i]);
@@ -97,10 +104,21 @@ namespace Codecs
 				return GetWriteSize();
 			}
 
-			void Write(T obj, std::vector<char> &out) const
+			template <typename U>
+			constexpr auto GetWriteSize(U obj) const ->
+				decltype(T(obj), size_t())
 			{
+				return GetWriteSize(T(obj));
+			}
+
+			template <typename U>
+			auto Write(U obj, std::vector<char> &out) const ->
+				decltype(T(obj), void())
+			{
+				T val = T(obj);
+
 				for (size_t i = 0; i < sizeof(T); ++i)
-					out.push_back(reinterpret_cast<char*>(&obj)[i]);
+					out.push_back(reinterpret_cast<char*>(&val)[i]);
 			}
 	};
 }

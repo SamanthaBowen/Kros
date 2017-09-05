@@ -85,7 +85,7 @@ namespace Expressions
 	}
 
 	template <typename Stream>
-	std::shared_ptr<Expression> Expression::deserialize(Stream &stream)
+	std::shared_ptr<Expression> Expression::deserialize(Stream &&stream)
 	{
 		ExpressionType et;
 		stream >> et;

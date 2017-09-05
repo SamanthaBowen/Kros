@@ -11,6 +11,11 @@ Runtime::Runtime()
 	LinkInterface(Common::Standard::interface, 0);
 }
 
+shared_ptr<Unit> Runtime::GetUnit()
+{
+	return mUnit->shared_from_this();
+}
+
 SymbolRef Runtime::GetSymbol(uint64_t index)
 {
 	uint32_t interfaceIndex = (index >> 32);

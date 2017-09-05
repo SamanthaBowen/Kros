@@ -22,23 +22,54 @@ namespace Codecs
 	class RelaxedCodec
 	{
 		private:
-			template <typename U, typename Enable = void>
-			struct Impl
+			template <typename U, typename In, typename Enable = void>
+			struct ReadImpl
 			{
-				constexpr Impl(const TCodec *codec)
+				constexpr ReadImpl(const TCodec *codec)
 				{
 				}
 
-				template <typename In>
-				U Read(In &data)
+				U Read(In &in)
 				{
 					throw
 						std::runtime_error
 						(
-							boost::core::demangle(typeid(U).name()) +
-							" is incompatible with the codec " +
-							boost::core::demangle(typeid(TCodec).name()) + "."
+							"Codec " + boost::core::demangle(typeid(TCodec).name())
+							+ " is incompatible with object type " + boost::core::demangle(typeid(U).name())
+							+ " and input stream type " + boost::core::demangle(typeid(In).name())
 						);
+				}
+			};
+
+			template <typename U, typename In>
+			struct ReadImpl
+			<
+				U,
+				In,
+				detail::void_t
+				<
+					decltype( std::declval<TCodec>().template Read<U>(std::declval<In &>()) )
+				>
+			>
+			{
+				const TCodec *Codec;
+
+				constexpr ReadImpl(const TCodec *codec) :
+					Codec(codec)
+				{
+				}
+
+				U Read(In &in)
+				{
+					return Codec->template Read<U>(in);
+				}
+			};
+
+			template <typename U, typename Enable = void>
+			struct GetWriteSizeImpl
+			{
+				constexpr GetWriteSizeImpl(const TCodec *codec)
+				{
 				}
 
 				size_t GetWriteSize(const U &val) const
@@ -46,56 +77,72 @@ namespace Codecs
 					throw
 						std::runtime_error
 						(
-							boost::core::demangle(typeid(U).name()) +
-							" is incompatible with the codec " +
-							boost::core::demangle(typeid(TCodec).name()) + "."
-						);
-				}
-
-				template <typename Out>
-				void Write(const U &obj, Out &out)
-				{
-					throw
-						std::runtime_error
-						(
-							boost::core::demangle(typeid(U).name()) +
-							" is incompatible with the codec " +
-							boost::core::demangle(typeid(TCodec).name()) + "."
+							"Codec " + boost::core::demangle(typeid(TCodec).name())
+							+ " is incompatible with object type " + boost::core::demangle(typeid(U).name())
 						);
 				}
 			};
 
 			template <typename U>
-			struct Impl
+			struct GetWriteSizeImpl
 			<
 				U,
 				detail::void_t
 				<
-					decltype( std::declval<TCodec>().template Read<U>(std::declval<char *&>()) ),
-					decltype( std::declval<TCodec>().GetWriteSize(std::declval<U>()) ),
-					decltype( std::declval<TCodec>().Write(std::declval<U>(), std::declval<std::vector<char>&>()) )
+					decltype( std::declval<TCodec>().GetWriteSize(std::declval<U>()) )
 				>
 			>
 			{
 				const TCodec *Codec;
 
-				constexpr Impl(const TCodec *codec) :
+				constexpr GetWriteSizeImpl(const TCodec *codec) :
 					Codec(codec)
 				{
-				}
-
-				template <typename In>
-				U Read(In &in)
-				{
-					return Codec->template Read<U>(in);
 				}
 
 				constexpr size_t GetWriteSize(const U &val) const
 				{
 					return Codec->GetWriteSize(val);
 				}
+			};
 
-				template <typename Out>
+			template <typename U, typename Out, typename Enable = void>
+			struct WriteImpl
+			{
+				constexpr WriteImpl(const TCodec *codec)
+				{
+				}
+
+				void Write(const U &obj, Out &out)
+				{
+					throw
+						std::runtime_error
+						(
+							"Codec " + boost::core::demangle(typeid(TCodec).name())
+							+ " is incompatible with object type " + boost::core::demangle(typeid(U).name())
+							+ " and outpiut stream type " + boost::core::demangle(typeid(Out).name())
+						);
+				}
+			};
+
+			template <typename U, typename Out>
+			struct WriteImpl
+			<
+				U,
+				Out,
+				detail::void_t
+				<
+					decltype( std::declval<TCodec>().Write(std::declval<U>(), std::declval<Out &>()) )
+				>
+			>
+			{
+				const TCodec *Codec;
+
+				constexpr WriteImpl(const TCodec *codec) :
+					Codec(codec)
+				{
+				}
+
 				void Write(const U &obj, Out &out)
 				{
 					Codec->Write(obj, out);
@@ -104,29 +151,40 @@ namespace Codecs
 
 			TCodec mCodec;
 		public:
+			RelaxedCodec(const TCodec &codec) :
+				mCodec(codec)
+			{
+			}
+
 			RelaxedCodec(TCodec &&codec = TCodec()) :
 				mCodec(std::move(codec))
 			{
 			}
 
 			template <typename U, typename In>
-			U Read(In &data) const
+			U Read(In &in) const
 			{
-				return Impl<U>(&mCodec).Read(data);
+				return ReadImpl<U, In>(&mCodec).Read(in);
 			}
 
 			template <typename Object>
 			constexpr size_t GetWriteSize(const Object &val) const
 			{
-				return Impl<Object>(&mCodec).GetWriteSize(val);
+				return GetWriteSizeImpl<Object>(&mCodec).GetWriteSize(val);
 			}
 
 			template <typename Object, typename Out>
 			void Write(const Object &obj, Out &out) const
 			{
-				Impl<Object>(&mCodec).Write(obj, out);
+				WriteImpl<Object, Out>(&mCodec).Write(obj, out);
 			}
 	};
+
+	template <typename TCodec>
+	RelaxedCodec<std::decay_t<TCodec>> MakeRelaxed(TCodec &&codec)
+	{
+		return RelaxedCodec<std::decay_t<TCodec>>(std::forward<TCodec>(codec));
+	}
 }
 }
 }

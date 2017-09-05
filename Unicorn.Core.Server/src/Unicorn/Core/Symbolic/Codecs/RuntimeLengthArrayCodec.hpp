@@ -27,12 +27,6 @@ namespace Codecs
 		{
 		};
 
-		template <typename ElementCodec>
-		class RuntimeLengthArrayCodecImpl<ElementCodec, boost::any> :
-			public RuntimeLengthArrayCodecImpl<ElementCodec, std::vector<boost::any>>
-		{
-		};
-
 		template <typename ElementCodec, typename Ue, size_t Ul, size_t... Is>
 		class RuntimeLengthArrayCodecImplArrayImpl<ElementCodec, Ue, Ul, std::index_sequence<Is...>>
 		{
@@ -118,7 +112,7 @@ namespace Codecs
 				{
 					size_t writeSize = 0;
 					for (size_t i = 0; i < mLength; ++i)
-						writeSize += mElementCodec->GetWriteSize(obj[i]);
+						writeSize += mElementCodec->GetWriteSize(obj.at(i));
 
 					return writeSize;
 				}
@@ -127,8 +121,19 @@ namespace Codecs
 				void Write(const std::vector<Ue> &obj, Out &out) const
 				{
 					for (size_t i = 0; i < mLength; ++i)
-						mElementCodec->Write(obj[i], out);
+						mElementCodec->Write(obj.at(i), out);
 				}
+		};
+
+		template <typename ElementCodec>
+		class RuntimeLengthArrayCodecImpl<ElementCodec, boost::any> :
+			public RuntimeLengthArrayCodecImpl<ElementCodec, std::vector<boost::any>>
+		{
+			public:
+				constexpr RuntimeLengthArrayCodecImpl(const ElementCodec *elementCodec, size_t length) :
+					RuntimeLengthArrayCodecImpl<ElementCodec, std::vector<boost::any>>(elementCodec, length)
+				{
+				};
 		};
 	}
 
@@ -146,7 +151,8 @@ namespace Codecs
 			};
 
 			template <typename U, typename In>
-			U Read(In &in) const
+			auto Read(In &in) const ->
+				decltype(detail::RuntimeLengthArrayCodecImpl<ElementCodec, U>(&mElementCodec, mLength).Read(in))
 			{
 				return detail::RuntimeLengthArrayCodecImpl<ElementCodec, U>(&mElementCodec, mLength).Read(in);
 			}
@@ -157,13 +163,15 @@ namespace Codecs
 			}
 
 			template <typename U>
-			constexpr size_t GetWriteSize(const U &obj) const
+			constexpr auto GetWriteSize(const U &obj) const ->
+				decltype(detail::RuntimeLengthArrayCodecImpl<ElementCodec, U>(&mElementCodec, mLength).GetWriteSize(obj), size_t())
 			{
 				return detail::RuntimeLengthArrayCodecImpl<ElementCodec, U>(&mElementCodec, mLength).GetWriteSize(obj);
 			}
 
 			template <typename U, typename Out>
-			void Write(const U &obj, Out &out) const
+			auto Write(const U &obj, Out &out) const ->
+				decltype(detail::RuntimeLengthArrayCodecImpl<ElementCodec, U>(&mElementCodec, mLength).Write(obj, out), void())
 			{
 				return detail::RuntimeLengthArrayCodecImpl<ElementCodec, U>(&mElementCodec, mLength).Write(obj, out);
 			}

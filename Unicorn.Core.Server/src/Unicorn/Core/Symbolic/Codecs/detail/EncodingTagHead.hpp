@@ -46,7 +46,7 @@ namespace detail
 		TypeTaggedObject			= 0x71,
 
 		// Special Values			 (0xf_)
-		Uninitialized				= 0xff,
+		Invalid						= 0xff,
 	};
 }
 }

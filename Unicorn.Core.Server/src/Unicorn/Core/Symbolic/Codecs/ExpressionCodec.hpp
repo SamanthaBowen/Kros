@@ -23,7 +23,7 @@ namespace Codecs
 			public:
 				ExpressionReadStream(const SymbolCodec *symbolCodec, In &in) :
 					mIn(in),
-					mSymbolCodec(mSymbolCodec)
+					mSymbolCodec(symbolCodec)
 				{
 				}
 
@@ -41,13 +41,13 @@ namespace Codecs
 
 				inline ExpressionReadStream &operator>>(SymbolRef &out)
 				{
-					out = mSymbolCodec->Read<SymbolRef>(out);
+					out = mSymbolCodec->Read<SymbolRef>(mIn);
 					return *this;
 				}
 
 				inline ExpressionReadStream &operator>>(RemoteReference &out)
 				{
-					out = RemoteReferenceCodec().Read<RemoteReference>(out);
+					out = RemoteReferenceCodec().Read<RemoteReference>(mIn);
 					return *this;
 				}
 		};
@@ -144,7 +144,7 @@ namespace Codecs
 			}
 
 			template <typename U, typename In>
-			U Read(In &in) const;
+			auto Read(In &in) const -> decltype(U(std::shared_ptr<Expressions::Expression>()));
 
 			size_t GetWriteSize(const Expressions::Expression &obj);
 
@@ -167,12 +167,13 @@ namespace Symbolic
 namespace Codecs
 {
 	template <typename U, typename In>
-	U ExpressionCodec::Read(In &in) const
+	auto ExpressionCodec::Read(In &in) const ->
+		decltype(U(std::shared_ptr<Expressions::Expression>()))
 	{
-		return Expressions::Expression::deserialize(detail::ExpressionReadStream<In>(&mSymbolCodec, in));
+		return U(Expressions::Expression::deserialize(detail::ExpressionReadStream<In>(&mSymbolCodec, in)));
 	}
 
-	size_t ExpressionCodec::GetWriteSize(const Expressions::Expression &obj)
+	inline size_t ExpressionCodec::GetWriteSize(const Expressions::Expression &obj)
 	{
 		size_t result;
 

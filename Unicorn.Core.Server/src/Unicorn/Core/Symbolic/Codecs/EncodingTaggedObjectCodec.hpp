@@ -22,6 +22,11 @@ namespace Codecs
 			{
 			};
 
+			inline EncodingTaggedObjectCodec(const SymbolCodec &symbolCodec) :
+				mSymbolCodec(symbolCodec)
+			{
+			};
+
 			template <typename U, typename In>
 			U Read(In &in) const;
 
@@ -55,13 +60,13 @@ namespace Codecs
 	template <typename U>
 	size_t EncodingTaggedObjectCodec::GetWriteSize(const U &obj) const
 	{
-		// TODO: Deduce proper tag.
+		return RuntimeEncodedObjectCodec(detail::Dummy<U>(), boost::none, &mSymbolCodec).GetWriteSize(obj);
 	}
 
 	template <typename U, typename Out>
 	void EncodingTaggedObjectCodec::Write(const U &obj, Out &out) const
 	{
-		// TODO: Deduce proper tag.
+		return RuntimeEncodedObjectCodec(detail::Dummy<U>(), out, &mSymbolCodec).Write(obj, out);
 	}
 }
 }

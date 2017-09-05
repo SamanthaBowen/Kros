@@ -12,6 +12,9 @@ namespace Core
 	{
 		public:
 			Context() = default;
+			virtual ~Context() = default;
+
+			virtual std::shared_ptr<Unit> GetUnit() = 0;
 
 			virtual Symbolic::SymbolRef GetSymbol(uint64_t index) = 0;
 			virtual uint64_t GetSymbolIndex(const Symbolic::SymbolRef &symbol) = 0;

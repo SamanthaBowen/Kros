@@ -16,11 +16,13 @@ namespace Core
 	class Runtime;
 
 	class Unit :
-		Context
+		public Context, public std::enable_shared_from_this<Unit>
 	{
 		friend class RemoteObject;
 		friend class Runtime;
 
+		public:
+			virtual std::shared_ptr<Unit> GetUnit() override final;
 		private:
 			std::unordered_set<std::shared_ptr<Runtime>> mRuntimes;
 			std::unordered_map<RemoteReference, std::weak_ptr<RemoteObject>> mHostedObjects;
@@ -31,6 +33,7 @@ namespace Core
 
 			virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) override final;
 			// TODO: void HostRemoteObject(RemoteReference reference);
+			std::shared_ptr<RemoteObject> GetOrCreateRemoteObjectToUse(RemoteReference ref);
 			void UseRemoteObject(const std::shared_ptr<RemoteObject> &remoteObject);
 			void UnhostRemoteObject(RemoteReference reference);
 		// HACK: Should be private.

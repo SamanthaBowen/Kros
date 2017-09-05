@@ -27,10 +27,11 @@ namespace Codecs
 			}
 
 			template <typename U, typename In>
-			U Read(In &in) const
+			auto Read(In &in) const ->
+				decltype(U(std::declval<SymbolRef>()))
 			{
 				const auto index = IndexCodec().Read<Index>(in);
-				return mContext->GetSymbol(index);
+				return U(mContext->GetSymbol(index));
 			}
 
 			static constexpr size_t GetWriteSize()
@@ -43,8 +44,8 @@ namespace Codecs
 				return GetWriteSize();
 			}
 
-			template <typename Object, typename Out>
-			void Write(const Object &obj, Out &out) const
+			template <typename Out>
+			void Write(const SymbolRef &obj, Out &out) const
 			{
 				const auto index = mContext->GetSymbolIndex(obj);
 				IndexCodec().Write(index, out);

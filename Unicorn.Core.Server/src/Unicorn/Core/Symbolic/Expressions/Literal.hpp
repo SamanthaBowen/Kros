@@ -28,9 +28,6 @@ namespace Core
 
 		class Literal;
 
-		template <typename Stream>
-		Stream &operator <<(Stream &stream, const Literal &expression);
-
 		class Literal final :
 			public Expression
 		{
@@ -40,12 +37,18 @@ namespace Core
 			template <typename T, typename Enable>
 			friend class detail::LiteralValueGetter;
 
+			private:
+				template <typename Stream>
+				static Stream &serialize(Stream &&stream, const Literal &expression);
 			public:
 				template <typename Stream>
-				friend Stream &operator <<(Stream &&stream, const Literal &expression);
+				friend Stream &operator <<(Stream &&stream, const Literal &expression)
+				{
+					return serialize(std::forward<Stream>(stream), expression);
+				}
 
 				template <typename Stream>
-				static std::shared_ptr<Literal> deserialize(Stream &stream);
+				static std::shared_ptr<Literal> deserialize(Stream &&stream);
 
 				Literal() = delete;
 
@@ -150,7 +153,7 @@ namespace Symbolic
 namespace Expressions
 {
 	template <typename Stream>
-	Stream &operator <<(Stream &&stream, const Literal &expression)
+	Stream &Literal::serialize(Stream &&stream, const Literal &expression)
 	{
 		auto &s = stream << Expression::ExpressionType::Literal << (unsigned char)(expression.mFormatTag);
 		size_t dataSize = expression.mData.size();
@@ -197,13 +200,13 @@ namespace Expressions
 	}
 
 	template <typename Stream>
-	std::shared_ptr<Literal> Literal::deserialize(Stream &stream)
+	std::shared_ptr<Literal> Literal::deserialize(Stream &&stream)
 	{
 		FormatTag formatTag;
 		std::vector<char> data;
 		size_t dataSize;
 
-		stream >> formatTag;
+		stream >> reinterpret_cast<char &>(formatTag);
 
 		switch (formatTag)
 		{
@@ -266,7 +269,8 @@ namespace Expressions
 			data.push_back(c);
 		}
 
-		return std::make_shared<Literal>(formatTag, data);
+		// TODO: Use make_shared
+		return std::shared_ptr<Literal>(new Literal(std::make_pair(formatTag, data)));
 	}
 
 	template <typename T>

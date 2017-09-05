@@ -5,6 +5,8 @@
 #include <utility>
 #include <vector>
 
+#include <boost/any.hpp>
+
 namespace Unicorn
 {
 namespace Core
@@ -68,6 +70,17 @@ namespace Codecs
 						mElementCodec->Write(obj[i], out);
 				}
 		};
+
+		template <typename ElementCodec, typename LengthCodec>
+		class ListCodecImpl<ElementCodec, LengthCodec, boost::any> :
+			public ListCodecImpl<ElementCodec, LengthCodec, std::vector<boost::any>>
+		{
+			public:
+				constexpr ListCodecImpl(const ElementCodec *elementCodec, const LengthCodec *lengthCodec) :
+					ListCodecImpl<ElementCodec, LengthCodec, std::vector<boost::any>>(elementCodec, lengthCodec)
+				{
+				};
+		};
 	}
 
 	template <typename ElementCodec, typename LengthCodec>
@@ -77,26 +90,29 @@ namespace Codecs
 			ElementCodec mElementCodec;
 			LengthCodec mLengthCodec;
 		public:
-			constexpr ListCodec(ElementCodec &&elementCodec = ElementCodec(), LengthCodec &&lengthCodec = LengthCodec()) :
+			constexpr explicit ListCodec(ElementCodec &&elementCodec = ElementCodec(), LengthCodec &&lengthCodec = LengthCodec()) :
 				mElementCodec(std::move(elementCodec)),
 				mLengthCodec(std::move(lengthCodec))
 			{
 			};
 
 			template <typename U, typename In>
-			U Read(In &in) const
+			auto Read(In &in) const ->
+				decltype(detail::ListCodecImpl<ElementCodec, LengthCodec, U>(&mElementCodec, &mLengthCodec).Read(in))
 			{
 				return detail::ListCodecImpl<ElementCodec, LengthCodec, U>(&mElementCodec, &mLengthCodec).Read(in);
 			}
 
 			template <typename U>
-			size_t GetWriteSize(const U &obj) const
+			auto GetWriteSize(const U &obj) const ->
+				decltype(detail::ListCodecImpl<ElementCodec, LengthCodec, U>(&mElementCodec, &mLengthCodec).GetWriteSize(obj), size_t())
 			{
 				return detail::ListCodecImpl<ElementCodec, LengthCodec, U>(&mElementCodec, &mLengthCodec).GetWriteSize(obj);
 			}
 
 			template <typename U, typename Out>
-			void Write(const U &obj, Out &out) const
+			auto Write(const U &obj, Out &out) const ->
+				decltype(detail::ListCodecImpl<ElementCodec, LengthCodec, U>(&mElementCodec, &mLengthCodec).Write(obj, out), void())
 			{
 				return detail::ListCodecImpl<ElementCodec, LengthCodec, U>(&mElementCodec, &mLengthCodec).Write(obj, out);
 			}

@@ -8,6 +8,7 @@
 #include "Unicorn/Core/Symbolic/Common/Standard.hpp"
 
 #include "Unicorn/Core/Symbolic/Codecs/ArrayCodec.hpp"
+#include "Unicorn/Core/Symbolic/Codecs/EncodingTaggedObjectCodec.hpp"
 //#include "Unicorn/Core/Symbolic/Codecs/ExpressionCodec.hpp"
 #include "Unicorn/Core/Symbolic/Codecs/ListCodec.hpp"
 #include "Unicorn/Core/Symbolic/Codecs/PrimitiveCodec.hpp"
@@ -43,7 +44,11 @@ void Tests::TestCodecs()
 	vector<char> data;
 	vector<int32_t> objectWrite = { 0, 1, 10, 100, 1, 2, 4 };
 
-	auto codec = ListCodec<PrimitiveCodec<int32_t, boost::endian::order::native>, PrimitiveCodec<int64_t, boost::endian::order::native>>();
+	//auto codec = ListCodec<PrimitiveCodec<int32_t, boost::endian::order::native>, PrimitiveCodec<int64_t, boost::endian::order::native>>();
+	auto codec = EncodingTaggedObjectCodec(nullptr);
+	//auto codec =
+	//	ListCodec<RuntimeEncodedObjectCodec, PrimitiveCodec<unsigned long, boost::endian::order::native>>
+	//	(RuntimeEncodedObjectCodec(Codecs::detail::EncodingTagHead::Primitive4ByteNative, nullptr));
 
 	data.reserve(codec.GetWriteSize(objectWrite));
 	codec.Write(objectWrite, data);

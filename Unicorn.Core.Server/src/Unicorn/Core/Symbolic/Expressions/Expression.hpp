@@ -48,7 +48,7 @@ namespace Expressions
 			};
 
 			template <typename Stream>
-			static std::shared_ptr<Expression> deserialize(Stream &stream);
+			static std::shared_ptr<Expression> deserialize(Stream &&stream);
 
 			virtual ~Expression();
 

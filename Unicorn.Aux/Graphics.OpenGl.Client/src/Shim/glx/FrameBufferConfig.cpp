@@ -1,0 +1,25 @@
+#include <iostream>
+#include <type_traits>
+#include <GL/glx.h>
+
+#include "Originals/Libraries.hpp"
+
+using namespace std;
+using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+
+extern "C"
+{
+	GLXFBConfig *glXGetFBConfigs(Display *dpy, int screen, int *nelements)
+	{
+		static const auto original = Originals::GetOriginalGlx<decltype(glXGetFBConfigs)>("glXGetFBConfigs");
+
+		cout << "Called glXGetFBConfigs." << endl;
+		return original(dpy, screen, nelements);
+	}
+
+	int glXGetFBConfigAttrib(Display *dpy, GLXFBConfig config, int attribute, int *value)
+	{
+		static const auto original = Originals::GetOriginalGlx<decltype(glXGetFBConfigAttrib)>("glXGetFBConfigAttrib");
+		return original(dpy, config, attribute, value);
+	}
+}

@@ -1,0 +1,100 @@
+#ifndef Unicorn_Aux_Graphics_OpenGl_detail_gl_core
+#define Unicorn_Aux_Graphics_OpenGl_detail_gl_core
+
+#define GL_GLEXT_PROTOTYPES
+
+#include <type_traits>
+#include <GL/glcorearb.h>
+
+#define DECLARE_ORIGINAL_GL(name) extern decltype(gl ## name) *const name
+
+namespace Unicorn
+{
+namespace Aux
+{
+namespace Graphics
+{
+namespace OpenGl
+{
+namespace detail
+{
+namespace Originals
+{
+	namespace gl_core
+	{
+		DECLARE_ORIGINAL_GL(Clear);
+
+		DECLARE_ORIGINAL_GL(Disable);
+		DECLARE_ORIGINAL_GL(Disablei);
+		DECLARE_ORIGINAL_GL(Enable);
+		DECLARE_ORIGINAL_GL(Enablei);
+
+		// Buffer Objects
+		DECLARE_ORIGINAL_GL(GenBuffers);
+		DECLARE_ORIGINAL_GL(BindBuffer);
+		DECLARE_ORIGINAL_GL(BufferData);
+
+		// Shader
+		DECLARE_ORIGINAL_GL(CreateShader);
+		DECLARE_ORIGINAL_GL(DeleteShader);
+		DECLARE_ORIGINAL_GL(ShaderSource);
+		DECLARE_ORIGINAL_GL(CompileShader);
+		DECLARE_ORIGINAL_GL(GetShaderiv);
+
+		// Program
+		DECLARE_ORIGINAL_GL(CreateProgram);
+		DECLARE_ORIGINAL_GL(AttachShader);
+		DECLARE_ORIGINAL_GL(DetachShader);
+		DECLARE_ORIGINAL_GL(BindAttribLocation);
+		DECLARE_ORIGINAL_GL(LinkProgram);
+		DECLARE_ORIGINAL_GL(GetProgramiv);
+		DECLARE_ORIGINAL_GL(UseProgram);
+
+		// Program Uniforms
+		DECLARE_ORIGINAL_GL(ProgramUniform1f);
+		DECLARE_ORIGINAL_GL(ProgramUniform2f);
+		DECLARE_ORIGINAL_GL(ProgramUniform3f);
+		DECLARE_ORIGINAL_GL(ProgramUniform4f);
+		DECLARE_ORIGINAL_GL(ProgramUniform1i);
+		DECLARE_ORIGINAL_GL(ProgramUniform2i);
+		DECLARE_ORIGINAL_GL(ProgramUniform3i);
+		DECLARE_ORIGINAL_GL(ProgramUniform4i);
+		DECLARE_ORIGINAL_GL(ProgramUniform1ui);
+		DECLARE_ORIGINAL_GL(ProgramUniform2ui);
+		DECLARE_ORIGINAL_GL(ProgramUniform3ui);
+		DECLARE_ORIGINAL_GL(ProgramUniform4ui);
+
+		// Get
+		DECLARE_ORIGINAL_GL(GetBooleanv);
+		DECLARE_ORIGINAL_GL(GetDoublev);
+		DECLARE_ORIGINAL_GL(GetFloatv);
+		DECLARE_ORIGINAL_GL(GetIntegerv);
+		DECLARE_ORIGINAL_GL(GetInteger64v);
+		DECLARE_ORIGINAL_GL(GetString);
+		DECLARE_ORIGINAL_GL(GetBooleani_v);
+		DECLARE_ORIGINAL_GL(GetDoublei_v);
+		DECLARE_ORIGINAL_GL(GetFloati_v);
+		DECLARE_ORIGINAL_GL(GetIntegeri_v);
+		DECLARE_ORIGINAL_GL(GetInteger64i_v);
+		DECLARE_ORIGINAL_GL(GetStringi);
+
+		// Vertex Array Objects
+		DECLARE_ORIGINAL_GL(GenVertexArrays);
+		DECLARE_ORIGINAL_GL(BindVertexArray);
+		DECLARE_ORIGINAL_GL(EnableVertexAttribArray);
+		DECLARE_ORIGINAL_GL(DisableVertexAttribArray);
+		DECLARE_ORIGINAL_GL(VertexAttribPointer);
+		DECLARE_ORIGINAL_GL(DrawArrays);
+
+		// Viewport
+		DECLARE_ORIGINAL_GL(Viewport);
+		DECLARE_ORIGINAL_GL(Scissor);
+	}
+}
+}
+}
+}
+}
+}
+
+#endif

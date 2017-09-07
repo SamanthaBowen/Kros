@@ -1,98 +1,111 @@
 #include <iostream>
+
 #include <GL/gl.h>
 
-#include "Originals/Libraries.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+
+#include "Implementation/Context.hpp"
 
 using namespace std;
+using namespace glm;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 extern "C"
 {
 	void glMatrixMode(GLenum mode)
 	{
-		static const auto original = Originals::GetOriginalGl<decltype(glMatrixMode)>("glMatrixMode");
-
-		cout << "Calling glMatrixMode." << endl;
-		original(mode);
+		Context::CurrentContext->GetCompatabilityLayer()->SetCurrentMatrixMode(mode);
 	}
 
 	void glPushMatrix()
 	{
-		static const auto original = Originals::GetOriginalGl<decltype(glPushMatrix)>("glPushMatrix");
-
-		cout << "Calling glPushMatrix." << endl;
-		original();
+		Context::CurrentContext->GetCompatabilityLayer()->PushCurrentMatrix();
 	}
 
 	void glPopMatrix()
 	{
-		static const auto original = Originals::GetOriginalGl<decltype(glPopMatrix)>("glPopMatrix");
-
-		cout << "Calling glPopMatrix." << endl;
-		original();
+		Context::CurrentContext->GetCompatabilityLayer()->PopCurrentMatrix();
 	}
 
 	void glLoadMatrixd(const GLdouble *m)
 	{
-		static const auto original = Originals::GetOriginalGl<decltype(glLoadMatrixd)>("glLoadMatrixd");
+		dmat4 matrix(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[12], m[13], m[14], m[15]);
 
-		cout << "Calling glLoadMatrixd." << endl;
-		original(m);
+		Context::CurrentContext->GetCompatabilityLayer()->SetCurrentMatrix(matrix);
 	}
 
 	void glLoadMatrixf(const GLfloat *m)
 	{
-		static const auto original = Originals::GetOriginalGl<decltype(glLoadMatrixf)>("glLoadMatrixf");
+		mat4 matrix(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[12], m[13], m[14], m[15]);
 
-		cout << "Calling glLoadMatrixf." << endl;
-		original(m);
+		Context::CurrentContext->GetCompatabilityLayer()->SetCurrentMatrix(matrix);
 	}
 
 	void glLoadIdentity()
 	{
-		static const auto original = Originals::GetOriginalGl<decltype(glLoadIdentity)>("glLoadIdentity");
-
-		cout << "Calling glLoadIdentity." << endl;
-		original();
+		Context::CurrentContext->GetCompatabilityLayer()->SetCurrentMatrix(dmat4());
 	}
 
-	void glFrustrum(GLdouble left, GLdouble right, GLdouble bottom, GLdouble top, GLdouble nearVal, GLdouble farVal)
+	void glMultMatrixd(const GLdouble *m)
 	{
-		static const auto original = Originals::GetOriginalGl<decltype(glFrustrum)>("glFrustrum");
+		dmat4 current = Context::CurrentContext->GetCompatabilityLayer()->GetCurrentMatrix();
+		dmat4 matrix(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[12], m[13], m[14], m[15]);
 
-		cout << "Calling glFrustrum." << endl;
-		original(left, right, bottom, top, nearVal, farVal);
+		Context::CurrentContext->GetCompatabilityLayer()->SetCurrentMatrix(current * matrix);
+	}
+
+	void glMultMatrixf(const GLfloat *m)
+	{
+		dmat4 current = Context::CurrentContext->GetCompatabilityLayer()->GetCurrentMatrix();
+		dmat4 matrix(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[12], m[13], m[14], m[15]);
+
+		Context::CurrentContext->GetCompatabilityLayer()->SetCurrentMatrix(current * matrix);
+	}
+
+	void glFrustum(GLdouble left, GLdouble right, GLdouble bottom, GLdouble top, GLdouble nearVal, GLdouble farVal)
+	{
+		dmat4 current = Context::CurrentContext->GetCompatabilityLayer()->GetCurrentMatrix();
+		dmat4 fm = glm::frustum(left, right, bottom, top, nearVal, farVal);
+
+		Context::CurrentContext->GetCompatabilityLayer()->SetCurrentMatrix(current * fm);
 	}
 
 	void glTranslated(GLdouble x, GLdouble y, GLdouble z)
 	{
-		static const auto original = Originals::GetOriginalGl<decltype(glTranslated)>("glTranslated");
+		dmat4 current = Context::CurrentContext->GetCompatabilityLayer()->GetCurrentMatrix();
 
-		cout << "Calling glTranslated." << endl;
-		original(x, y, z);
+		Context::CurrentContext->GetCompatabilityLayer()->SetCurrentMatrix(glm::translate(current, dvec3(x, y , z)));
 	}
 
 	void glTranslatef(GLfloat x, GLfloat y, GLfloat z)
 	{
-		static const auto original = Originals::GetOriginalGl<decltype(glTranslatef)>("glTranslatef");
+		dmat4 current = Context::CurrentContext->GetCompatabilityLayer()->GetCurrentMatrix();
 
-		cout << "Calling glTranslatef." << endl;
-		original(x, y, z);
+		Context::CurrentContext->GetCompatabilityLayer()->SetCurrentMatrix(glm::translate(current, dvec3(x, y , z)));
 	}
 
 	void glRotated(GLdouble angle, GLdouble x, GLdouble y, GLdouble z)
 	{
-		static const auto original = Originals::GetOriginalGl<decltype(glRotated)>("glRotated");
-
-		cout << "Calling glRotated." << endl;
-		original(angle, x, y, z);
+		dmat4 current = Context::CurrentContext->GetCompatabilityLayer()->GetCurrentMatrix();
+		Context::CurrentContext->GetCompatabilityLayer()->SetCurrentMatrix(glm::rotate(current, radians(angle), dvec3(x, y , z)));
 	}
 
 	void glRotatef(GLfloat angle, GLfloat x, GLfloat y, GLfloat z)
 	{
-		static const auto original = Originals::GetOriginalGl<decltype(glRotatef)>("glRotatef");
+		dmat4 current = Context::CurrentContext->GetCompatabilityLayer()->GetCurrentMatrix();
+		Context::CurrentContext->GetCompatabilityLayer()->SetCurrentMatrix(glm::rotate(current, double(radians(angle)), dvec3(x, y , z)));
+	}
 
-		cout << "Calling glRotatef." << endl;
-		original(angle, x, y, z);
+	void glScaled(GLdouble x, GLdouble y, GLdouble z)
+	{
+		dmat4 current = Context::CurrentContext->GetCompatabilityLayer()->GetCurrentMatrix();
+		Context::CurrentContext->GetCompatabilityLayer()->SetCurrentMatrix(glm::scale(current, dvec3(x, y, z)));
+	}
+
+	void glScalef(GLfloat x, GLfloat y, GLfloat z)
+	{
+		dmat4 current = Context::CurrentContext->GetCompatabilityLayer()->GetCurrentMatrix();
+		Context::CurrentContext->GetCompatabilityLayer()->SetCurrentMatrix(glm::scale(current, dvec3(x, y, z)));
 	}
 }

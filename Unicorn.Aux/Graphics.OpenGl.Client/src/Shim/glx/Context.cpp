@@ -24,4 +24,20 @@ extern "C"
 		cout << "Called glXMakeCurrent." << endl;
 		return original(dpy, drawable, ctx);
 	}
+
+	void glXWaitGL()
+	{
+		static const auto original = Originals::GetOriginalGlx<decltype(glXWaitGL)>("glXWaitGL");
+
+		cout << "Called glXWaitGL." << endl;
+		return original();
+	}
+
+	void glXWaitX()
+	{
+		static const auto original = Originals::GetOriginalGlx<decltype(glXWaitX)>("glXWaitX");
+
+		cout << "Called glXWaitX." << endl;
+		return original();
+	}
 }

@@ -24,38 +24,6 @@ extern "C"
 		return original();
 	}
 
-	void glMaterialf(GLenum face, GLenum pname, GLfloat param)
-	{
-		static const auto original = Originals::GetOriginalGl<decltype(glMaterialf)>("glMaterialf");
-
-		cout << "Calling glMaterialf." << endl;
-		return original(face, pname, param);
-	}
-
-	void glMateriali(GLenum face, GLenum pname, GLint param)
-	{
-		static const auto original = Originals::GetOriginalGl<decltype(glMateriali)>("glMateriali");
-
-		cout << "Calling glMateriali." << endl;
-		return original(face, pname, param);
-	}
-
-	void glMaterialfv(GLenum face, GLenum pname, const GLfloat *params)
-	{
-		static const auto original = Originals::GetOriginalGl<decltype(glMaterialfv)>("glMaterialfv");
-
-		cout << "Calling glMaterialfv." << endl;
-		return original(face, pname, params);
-	}
-
-	void glMaterialiv(GLenum face, GLenum pname, const GLint *params)
-	{
-		static const auto original = Originals::GetOriginalGl<decltype(glMaterialiv)>( "glMaterialiv");
-
-		cout << "Calling glMaterialiv." << endl;
-		return original(face, pname, params);
-	}
-
 	void glShadeModel(GLenum mode)
 	{
 		static const auto original = Originals::GetOriginalGl<decltype(glShadeModel)>("glShadeModel");

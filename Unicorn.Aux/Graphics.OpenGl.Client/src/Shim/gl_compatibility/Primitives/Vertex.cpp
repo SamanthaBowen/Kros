@@ -29,8 +29,6 @@ extern "C"
 	void glVertex3f(GLfloat x, GLfloat y, GLfloat z)
 	{
 		static const auto original = Originals::GetOriginalGl<decltype(glVertex3f)>("glVertex3f");
-
-		cout << "Calling glVertex3f." << endl;
 		return original(x, y, z);
 	}
 

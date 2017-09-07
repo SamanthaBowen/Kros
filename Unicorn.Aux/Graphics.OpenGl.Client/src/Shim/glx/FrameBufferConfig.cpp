@@ -9,6 +9,14 @@ using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 extern "C"
 {
+	GLXFBConfig *glXChooseFBConfig(Display *dpy, int screen, const int *attrib_list, int *nelements)
+	{
+		static const auto original = Originals::GetOriginalGlx<decltype(glXChooseFBConfig)>("glXChooseFBConfig");
+
+		cout << "Called glXChooseFBConfig." << endl;
+		return original(dpy, screen, attrib_list, nelements);
+	}
+
 	GLXFBConfig *glXGetFBConfigs(Display *dpy, int screen, int *nelements)
 	{
 		static const auto original = Originals::GetOriginalGlx<decltype(glXGetFBConfigs)>("glXGetFBConfigs");

@@ -27,8 +27,6 @@ extern "C"
 	void glNormal3f(GLfloat x, GLfloat y, GLfloat z)
 	{
 		static const auto original = Originals::GetOriginalGl<decltype(glNormal3f)>("glNormal3f");
-
-		cout << "Calling glNormal3f." << endl;
 		return original(x, y, z);
 	}
 

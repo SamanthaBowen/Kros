@@ -22,24 +22,43 @@ namespace Originals
 {
 	namespace gl_core
 	{
-		DECLARE_ORIGINAL_GL(Clear);
-
 		DECLARE_ORIGINAL_GL(Disable);
 		DECLARE_ORIGINAL_GL(Disablei);
 		DECLARE_ORIGINAL_GL(Enable);
 		DECLARE_ORIGINAL_GL(Enablei);
+		DECLARE_ORIGINAL_GL(IsEnabled);
+		DECLARE_ORIGINAL_GL(IsEnabledi);
 
 		// Buffer Objects
 		DECLARE_ORIGINAL_GL(GenBuffers);
 		DECLARE_ORIGINAL_GL(BindBuffer);
 		DECLARE_ORIGINAL_GL(BufferData);
 
-		// Shader
-		DECLARE_ORIGINAL_GL(CreateShader);
-		DECLARE_ORIGINAL_GL(DeleteShader);
-		DECLARE_ORIGINAL_GL(ShaderSource);
-		DECLARE_ORIGINAL_GL(CompileShader);
-		DECLARE_ORIGINAL_GL(GetShaderiv);
+		// Context
+		DECLARE_ORIGINAL_GL(Finish);
+
+		// Error
+		DECLARE_ORIGINAL_GL(GetError);
+
+		// Framebuffer
+		DECLARE_ORIGINAL_GL(Clear);
+		DECLARE_ORIGINAL_GL(ReadBuffer);
+		DECLARE_ORIGINAL_GL(ReadPixels);
+
+		// Get
+		DECLARE_ORIGINAL_GL(GetBooleanv);
+		DECLARE_ORIGINAL_GL(GetDoublev);
+		DECLARE_ORIGINAL_GL(GetFloatv);
+		DECLARE_ORIGINAL_GL(GetIntegerv);
+		DECLARE_ORIGINAL_GL(GetInteger64v);
+		DECLARE_ORIGINAL_GL(GetPointerv);
+		DECLARE_ORIGINAL_GL(GetString);
+		DECLARE_ORIGINAL_GL(GetBooleani_v);
+		DECLARE_ORIGINAL_GL(GetDoublei_v);
+		DECLARE_ORIGINAL_GL(GetFloati_v);
+		DECLARE_ORIGINAL_GL(GetIntegeri_v);
+		DECLARE_ORIGINAL_GL(GetInteger64i_v);
+		DECLARE_ORIGINAL_GL(GetStringi);
 
 		// Program
 		DECLARE_ORIGINAL_GL(CreateProgram);
@@ -64,19 +83,16 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(ProgramUniform3ui);
 		DECLARE_ORIGINAL_GL(ProgramUniform4ui);
 
-		// Get
-		DECLARE_ORIGINAL_GL(GetBooleanv);
-		DECLARE_ORIGINAL_GL(GetDoublev);
-		DECLARE_ORIGINAL_GL(GetFloatv);
-		DECLARE_ORIGINAL_GL(GetIntegerv);
-		DECLARE_ORIGINAL_GL(GetInteger64v);
-		DECLARE_ORIGINAL_GL(GetString);
-		DECLARE_ORIGINAL_GL(GetBooleani_v);
-		DECLARE_ORIGINAL_GL(GetDoublei_v);
-		DECLARE_ORIGINAL_GL(GetFloati_v);
-		DECLARE_ORIGINAL_GL(GetIntegeri_v);
-		DECLARE_ORIGINAL_GL(GetInteger64i_v);
-		DECLARE_ORIGINAL_GL(GetStringi);
+		// Shader
+		DECLARE_ORIGINAL_GL(CreateShader);
+		DECLARE_ORIGINAL_GL(DeleteShader);
+		DECLARE_ORIGINAL_GL(ShaderSource);
+		DECLARE_ORIGINAL_GL(CompileShader);
+		DECLARE_ORIGINAL_GL(GetShaderiv);
+
+		// Texture
+		DECLARE_ORIGINAL_GL(PixelStoref);
+		DECLARE_ORIGINAL_GL(PixelStorei);
 
 		// Vertex Array Objects
 		DECLARE_ORIGINAL_GL(GenVertexArrays);

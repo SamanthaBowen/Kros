@@ -10,7 +10,6 @@ extern "C"
 {
 	void glClear(GLbitfield mask)
 	{
-		cout << "Calling glClear." << endl;
 		Originals::gl_core::Clear(mask);
 	}
 }

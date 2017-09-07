@@ -8,6 +8,16 @@ using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 extern "C"
 {
+	GLboolean glIsEnabled(GLenum cap)
+	{
+		return Originals::gl_core::IsEnabled(cap);
+	}
+
+	GLboolean glIsEnabledi(GLenum cap, GLuint index)
+	{
+		return Originals::gl_core::IsEnabledi(cap, index);
+	}
+
 	void glEnable(GLenum cap)
 	{
 		cout << "Calling glEnable." << endl;

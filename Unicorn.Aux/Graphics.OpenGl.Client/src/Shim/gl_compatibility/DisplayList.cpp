@@ -36,7 +36,6 @@ extern "C"
 	{
 		static const auto original = Originals::GetOriginalGl<decltype(glCallList)>("glCallList");
 
-		cout << "Calling glCallList." << endl;
 		return original(list);
 	}
 

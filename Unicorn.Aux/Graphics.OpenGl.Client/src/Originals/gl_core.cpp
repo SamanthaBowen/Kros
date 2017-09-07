@@ -7,22 +7,38 @@ using namespace Unicorn::Aux::Graphics::OpenGl::detail::Originals;
 
 #define DEFINE_ORIGINAL_GL(name) decltype(gl_core:: name) gl_core::name = GetOriginalGl< std::remove_pointer_t<decltype(gl_core:: name)> >("gl" #name)
 
-DEFINE_ORIGINAL_GL(Clear);
-
 DEFINE_ORIGINAL_GL(Disable);
 DEFINE_ORIGINAL_GL(Disablei);
 DEFINE_ORIGINAL_GL(Enable);
 DEFINE_ORIGINAL_GL(Enablei);
+DEFINE_ORIGINAL_GL(IsEnabled);
+DEFINE_ORIGINAL_GL(IsEnabledi);
 
 DEFINE_ORIGINAL_GL(GenBuffers);
 DEFINE_ORIGINAL_GL(BindBuffer);
 DEFINE_ORIGINAL_GL(BufferData);
 
-DEFINE_ORIGINAL_GL(CreateShader);
-DEFINE_ORIGINAL_GL(DeleteShader);
-DEFINE_ORIGINAL_GL(ShaderSource);
-DEFINE_ORIGINAL_GL(CompileShader);
-DEFINE_ORIGINAL_GL(GetShaderiv);
+DEFINE_ORIGINAL_GL(Finish);
+
+DEFINE_ORIGINAL_GL(GetError);
+
+DEFINE_ORIGINAL_GL(Clear);
+DEFINE_ORIGINAL_GL(ReadBuffer);
+DEFINE_ORIGINAL_GL(ReadPixels);
+
+DEFINE_ORIGINAL_GL(GetBooleanv);
+DEFINE_ORIGINAL_GL(GetDoublev);
+DEFINE_ORIGINAL_GL(GetFloatv);
+DEFINE_ORIGINAL_GL(GetIntegerv);
+DEFINE_ORIGINAL_GL(GetInteger64v);
+DEFINE_ORIGINAL_GL(GetPointerv);
+DEFINE_ORIGINAL_GL(GetString);
+DEFINE_ORIGINAL_GL(GetBooleani_v);
+DEFINE_ORIGINAL_GL(GetDoublei_v);
+DEFINE_ORIGINAL_GL(GetFloati_v);
+DEFINE_ORIGINAL_GL(GetIntegeri_v);
+DEFINE_ORIGINAL_GL(GetInteger64i_v);
+DEFINE_ORIGINAL_GL(GetStringi);
 
 DEFINE_ORIGINAL_GL(CreateProgram);
 DEFINE_ORIGINAL_GL(AttachShader);
@@ -45,18 +61,14 @@ DEFINE_ORIGINAL_GL(ProgramUniform2ui);
 DEFINE_ORIGINAL_GL(ProgramUniform3ui);
 DEFINE_ORIGINAL_GL(ProgramUniform4ui);
 
-DEFINE_ORIGINAL_GL(GetBooleanv);
-DEFINE_ORIGINAL_GL(GetDoublev);
-DEFINE_ORIGINAL_GL(GetFloatv);
-DEFINE_ORIGINAL_GL(GetIntegerv);
-DEFINE_ORIGINAL_GL(GetInteger64v);
-DEFINE_ORIGINAL_GL(GetString);
-DEFINE_ORIGINAL_GL(GetBooleani_v);
-DEFINE_ORIGINAL_GL(GetDoublei_v);
-DEFINE_ORIGINAL_GL(GetFloati_v);
-DEFINE_ORIGINAL_GL(GetIntegeri_v);
-DEFINE_ORIGINAL_GL(GetInteger64i_v);
-DEFINE_ORIGINAL_GL(GetStringi);
+DEFINE_ORIGINAL_GL(CreateShader);
+DEFINE_ORIGINAL_GL(DeleteShader);
+DEFINE_ORIGINAL_GL(ShaderSource);
+DEFINE_ORIGINAL_GL(CompileShader);
+DEFINE_ORIGINAL_GL(GetShaderiv);
+
+DEFINE_ORIGINAL_GL(PixelStoref);
+DEFINE_ORIGINAL_GL(PixelStorei);
 
 DEFINE_ORIGINAL_GL(GenVertexArrays);
 DEFINE_ORIGINAL_GL(BindVertexArray);

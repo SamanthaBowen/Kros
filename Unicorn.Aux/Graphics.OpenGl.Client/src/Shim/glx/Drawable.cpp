@@ -9,11 +9,15 @@ using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 extern "C"
 {
+	GLXDrawable glXGetCurrentDrawable()
+	{
+		static const auto original = Originals::GetOriginalGlx<decltype(glXGetCurrentDrawable)>("glXGetCurrentDrawable");
+		return original();
+	}
+
 	void glXQueryDrawable(Display *dpy, GLXDrawable drawable, int attribute, unsigned int *value)
 	{
 		static const auto original = Originals::GetOriginalGlx<decltype(glXQueryDrawable)>("glXQueryDrawable");
-
-		cout << "Called glXQueryDrawable." << endl;
 		return original(dpy, drawable, attribute, value);
 	}
 

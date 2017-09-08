@@ -7,7 +7,7 @@ using namespace std;
 using namespace glm;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
-inline static void glLoadMatrix(const dmat4 &matrix)
+inline static void LoadMatrix(const glm::dmat4 &matrix)
 {
 	double cmatrix[16];
 
@@ -37,6 +37,19 @@ CompatibilityLayer::CompatibilityLayer()
 	mTextureMStack.emplace();
 }
 
+void CompatibilityLayer::UpdateCurrentMatrixStack()
+{
+	switch (mMatrixMode)
+	{
+		case GL_PROJECTION:
+			LoadMatrix(mPostProjectionTransform * mProjectionMStack.top() * mPreProjectionTransform);
+			break;
+		default:
+			LoadMatrix(GetCurrentMatrixStack().top());
+			break;
+	}
+}
+
 inline CompatibilityLayer::MatrixStack &CompatibilityLayer::GetCurrentMatrixStack()
 {
 	switch (mMatrixMode)
@@ -56,6 +69,26 @@ inline CompatibilityLayer::MatrixStack &CompatibilityLayer::GetCurrentMatrixStac
 	}
 
 	throw logic_error("Invalid Matrix Mode");
+}
+
+void CompatibilityLayer::SetPreProjectionTransform(const dmat4 &preProjectionTransform)
+{
+	// TODO: Error checking.
+	mPreProjectionTransform = preProjectionTransform;
+
+	Originals::gl_compatibility::MatrixMode(GL_PROJECTION);
+	LoadMatrix(mPostProjectionTransform * mProjectionMStack.top() * mPreProjectionTransform);
+	Originals::gl_compatibility::MatrixMode(mMatrixMode);
+}
+
+void CompatibilityLayer::SetPostProjectionTransform(const dmat4 &postProjectionTransform)
+{
+	// TODO: Error checking.
+	mPostProjectionTransform = postProjectionTransform;
+
+	Originals::gl_compatibility::MatrixMode(GL_PROJECTION);
+	LoadMatrix(mPostProjectionTransform * mProjectionMStack.top() * mPreProjectionTransform);
+	Originals::gl_compatibility::MatrixMode(mMatrixMode);
 }
 
 GLenum CompatibilityLayer::GetCurrentMatrixMode() const
@@ -111,7 +144,7 @@ void CompatibilityLayer::SetCurrentMatrix(const dmat4 &matrix)
 	auto &currentStack = GetCurrentMatrixStack();
 
 	currentStack.top() = matrix;
-	glLoadMatrix(currentStack.top());
+	UpdateCurrentMatrixStack();
 }
 
 void CompatibilityLayer::PushCurrentMatrix()
@@ -130,6 +163,6 @@ void CompatibilityLayer::PopCurrentMatrix()
 	if (currentStack.size() > 1)
 	{
 		currentStack.pop();
-		glLoadMatrix(currentStack.top());
+		UpdateCurrentMatrixStack();
 	}
 }

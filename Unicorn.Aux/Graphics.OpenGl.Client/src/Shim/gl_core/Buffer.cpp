@@ -8,6 +8,11 @@ using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 extern "C"
 {
+	void glReadPixels(GLint x, GLint y, GLsizei width, GLsizei height, GLenum format, GLenum type, GLvoid *data)
+	{
+		Originals::gl_core::ReadPixels(x, y, width, height, format, type, data);
+	}
+
 	void glClear(GLbitfield mask)
 	{
 		Originals::gl_core::Clear(mask);

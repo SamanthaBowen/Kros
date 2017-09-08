@@ -14,6 +14,12 @@ extern "C"
 		Originals::gl_core::GenVertexArrays(n, arrays);
 	}
 
+	void glDeleteVertexArrays(GLsizei n, const GLuint *arrays)
+	{
+		cout << "Calling glDeleteVertexArrays." << endl;
+		Originals::gl_core::DeleteVertexArrays(n, arrays);
+	}
+
 	void glBindVertexArray(GLuint array)
 	{
 		cout << "Calling glBindVertexArray." << endl;
@@ -38,10 +44,15 @@ extern "C"
 		Originals::gl_core::VertexAttribPointer(index, size, type, normalized, stride, pointer);
 	}
 
-	// TODO: glVertexAttrib<I/L>Pointer
-
-	void glDrawArrays(GLenum mode, GLint first, GLsizei count)
+	void glVertexAttribIPointer(GLuint index, GLint size, GLenum type, GLsizei stride, const GLvoid *pointer)
 	{
-		Originals::gl_core::DrawArrays(mode, first, count);
+		cout << "Calling glVertexAttribIPointer." << endl;
+		Originals::gl_core::VertexAttribIPointer(index, size, type, stride, pointer);
+	}
+
+	void glVertexAttribLPointer(GLuint index, GLint size, GLenum type, GLsizei stride, const GLvoid *pointer)
+	{
+		cout << "Calling glVertexAttribLPointer." << endl;
+		Originals::gl_core::VertexAttribLPointer(index, size, type, stride, pointer);
 	}
 }

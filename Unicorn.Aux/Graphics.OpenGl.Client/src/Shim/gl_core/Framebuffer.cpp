@@ -1,7 +1,7 @@
 #include <iostream>
 
+#include "Implementation/Context.hpp"
 #include "Originals/gl_core.hpp"
-#include <GL/gl.h>
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
@@ -15,7 +15,21 @@ extern "C"
 
 	void glBindFramebuffer(GLenum target, GLuint framebuffer)
 	{
-		Originals::gl_core::BindFramebuffer(target, framebuffer);
+		switch (target)
+		{
+			case GL_DRAW_FRAMEBUFFER:
+				Context::CurrentContext->SetCurrentDrawFramebuffer(framebuffer);
+				break;
+			case GL_READ_FRAMEBUFFER:
+				Context::CurrentContext->SetCurrentReadFramebuffer(framebuffer);
+				break;
+			case GL_FRAMEBUFFER:
+				Context::CurrentContext->SetCurrentDrawFramebuffer(framebuffer);
+				Context::CurrentContext->SetCurrentReadFramebuffer(framebuffer);
+				break;
+			default:
+				Originals::gl_core::BindFramebuffer(target, framebuffer);
+		}
 	}
 
 	// TODO: glFramebufferTexture* variants
@@ -33,10 +47,5 @@ extern "C"
 	void glDrawBuffer(GLenum mode)
 	{
 		Originals::gl_core::DrawBuffer(mode);
-	}
-
-	void glReadPixels(GLint x, GLint y, GLsizei width, GLsizei height, GLenum format, GLenum type, GLvoid *data)
-	{
-		Originals::gl_core::ReadPixels(x, y, width, height, format, type, data);
 	}
 }

@@ -37,6 +37,9 @@ namespace detail
 			static glm::dmat4 GetMatrix(const MatrixStack &matrixStack);
 			static size_t GetMatrixStackDepth(const MatrixStack &matrixStack);
 
+			glm::dmat4 mPreProjectionTransform;
+			glm::dmat4 mPostProjectionTransform;
+
 			GLenum mMatrixMode;
 			MatrixStack mColorMStack;
 			MatrixStack mModelviewMStack;
@@ -46,7 +49,11 @@ namespace detail
 			CompatibilityLayer();
 
 			MatrixStack &GetCurrentMatrixStack();
+			void UpdateCurrentMatrixStack();
 		public:
+			void SetPreProjectionTransform(const glm::dmat4 &preProjectionTransform);
+			void SetPostProjectionTransform(const glm::dmat4 &postProjectionTransform);
+
 			GLenum GetCurrentMatrixMode() const;
 			void SetCurrentMatrixMode(GLenum matrixMode);
 

@@ -1,10 +1,12 @@
 #include "Context.hpp"
 
+#include <glm/gtc/matrix_transform.hpp>
+
 #include "Originals/gl_core.hpp"
 
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
-Context *Context::CurrentContext = new Context();
+Context *Context::CurrentContext = nullptr;
 
 void Context::OriginalGet(GLenum pname, GLboolean *params)
 {
@@ -24,6 +26,11 @@ void Context::OriginalGet(GLenum pname, GLfloat *params)
 void Context::OriginalGet(GLenum pname, GLint *params)
 {
 	Originals::gl_core::GetIntegerv(pname, params);
+}
+
+void Context::OriginalGet(GLenum pname, GLuint *params)
+{
+	Originals::gl_core::GetIntegerv(pname, reinterpret_cast<GLint*>(params));
 }
 
 void Context::OriginalGet(GLenum pname, GLint64 *params)
@@ -71,6 +78,12 @@ void Context::OriginalGet(GLenum pname, GLuint index, const GLubyte **params)
 	*params = Originals::gl_core::GetStringi(pname, index);
 }
 
+Context::Context() :
+	mCurrentDrawFramebuffer(0),
+	mCurrentReadFramebuffer(0)
+{
+}
+
 void Context::PushError(GLenum error)
 {
 	mErrorStack.push(error);
@@ -93,4 +106,28 @@ GLenum Context::PopError()
 	}
 	else
 		return Originals::gl_core::GetError();
+}
+
+GLuint Context::GetCurrentDrawFramebuffer()
+{
+	return mCurrentDrawFramebuffer;
+}
+
+void Context::SetCurrentDrawFramebuffer(GLuint framebuffer)
+{
+	// TODO: Error Checking
+	Originals::gl_core::BindFramebuffer(GL_DRAW_FRAMEBUFFER, framebuffer);
+	OriginalGet(GL_DRAW_FRAMEBUFFER_BINDING, &mCurrentDrawFramebuffer);
+}
+
+GLuint Context::GetCurrentReadFramebuffer()
+{
+	return mCurrentReadFramebuffer;
+}
+
+void Context::SetCurrentReadFramebuffer(GLuint framebuffer)
+{
+	// TODO: Error Checking
+	Originals::gl_core::BindFramebuffer(GL_READ_FRAMEBUFFER, framebuffer);
+	OriginalGet(GL_READ_FRAMEBUFFER, &mCurrentReadFramebuffer);
 }

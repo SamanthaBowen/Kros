@@ -68,12 +68,25 @@ DEFINE_ORIGINAL_GL(ProgramUniform1ui);
 DEFINE_ORIGINAL_GL(ProgramUniform2ui);
 DEFINE_ORIGINAL_GL(ProgramUniform3ui);
 DEFINE_ORIGINAL_GL(ProgramUniform4ui);
+DEFINE_ORIGINAL_GL(ProgramUniform1fv);
+DEFINE_ORIGINAL_GL(ProgramUniform2fv);
+DEFINE_ORIGINAL_GL(ProgramUniform3fv);
+DEFINE_ORIGINAL_GL(ProgramUniform4fv);
+DEFINE_ORIGINAL_GL(ProgramUniform1iv);
+DEFINE_ORIGINAL_GL(ProgramUniform2iv);
+DEFINE_ORIGINAL_GL(ProgramUniform3iv);
+DEFINE_ORIGINAL_GL(ProgramUniform4iv);
+DEFINE_ORIGINAL_GL(ProgramUniform1uiv);
+DEFINE_ORIGINAL_GL(ProgramUniform2uiv);
+DEFINE_ORIGINAL_GL(ProgramUniform3uiv);
+DEFINE_ORIGINAL_GL(ProgramUniform4uiv);
 
+DEFINE_ORIGINAL_GL(CompileShader);
 DEFINE_ORIGINAL_GL(CreateShader);
 DEFINE_ORIGINAL_GL(DeleteShader);
-DEFINE_ORIGINAL_GL(ShaderSource);
-DEFINE_ORIGINAL_GL(CompileShader);
 DEFINE_ORIGINAL_GL(GetShaderiv);
+DEFINE_ORIGINAL_GL(GetShaderSource);
+DEFINE_ORIGINAL_GL(ShaderSource);
 
 DEFINE_ORIGINAL_GL(BindTexture);
 DEFINE_ORIGINAL_GL(DeleteTextures);
@@ -84,11 +97,15 @@ DEFINE_ORIGINAL_GL(TexParameteri);
 DEFINE_ORIGINAL_GL(PixelStoref);
 DEFINE_ORIGINAL_GL(PixelStorei);
 
-DEFINE_ORIGINAL_GL(GenVertexArrays);
 DEFINE_ORIGINAL_GL(BindVertexArray);
-DEFINE_ORIGINAL_GL(EnableVertexAttribArray);
+DEFINE_ORIGINAL_GL(DeleteVertexArrays);
 DEFINE_ORIGINAL_GL(DisableVertexAttribArray);
+DEFINE_ORIGINAL_GL(EnableVertexAttribArray);
+DEFINE_ORIGINAL_GL(GenVertexArrays);
 DEFINE_ORIGINAL_GL(VertexAttribPointer);
+DEFINE_ORIGINAL_GL(VertexAttribIPointer);
+DEFINE_ORIGINAL_GL(VertexAttribLPointer);
+
 DEFINE_ORIGINAL_GL(DrawArrays);
 
 DEFINE_ORIGINAL_GL(Viewport);

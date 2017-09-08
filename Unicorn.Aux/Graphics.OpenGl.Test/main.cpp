@@ -62,7 +62,7 @@ GLuint LoadShaders(string vertex_file_path, string fragment_file_path){
 
 
 	// Compile Fragment Shader
-	cout << "Compiling shader : %s" << fragment_file_path << endl;
+	cout << "Compiling shader : " << fragment_file_path << endl;
 	char const * FragmentSourcePointer = FragmentShaderCode.c_str();
 	glShaderSource(FragmentShaderID, 1, &FragmentSourcePointer , NULL);
 	glCompileShader(FragmentShaderID);
@@ -132,9 +132,9 @@ int main(int argc, char **argv)
 
 	static const GLfloat vertexBufferData[] =
 		{
-			-1.0f, -1.0f, 0.0f,
-			1.0f, -1.0f, 0.0f,
-			0.0f, 1.0f, 0.0f
+			-1.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
+			1.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+			0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f
 		};
 
 	GLuint vertexBuffer;
@@ -149,18 +149,29 @@ int main(int argc, char **argv)
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		glUseProgram(programID);
 		glEnableVertexAttribArray(0);
+		glEnableVertexAttribArray(1);
 		glVertexAttribPointer
 		(
 			0,
 			3,
 			GL_FLOAT,
 			GL_FALSE,
-			0,
-			(void*)0
+			7*sizeof(GLfloat),
+			(void*)(0 * sizeof(GLfloat))
+		);
+		glVertexAttribPointer
+		(
+			1,
+			4,
+			GL_FLOAT,
+			GL_FALSE,
+			7*sizeof(GLfloat),
+			(void*)(3 * sizeof(GLfloat))
 		);
 
 		glDrawArrays(GL_TRIANGLES, 0, 3);
 		glDisableVertexAttribArray(0);
+		glDisableVertexAttribArray(1);
 
 		glfwSwapBuffers(window);
 		glfwPollEvents();

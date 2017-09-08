@@ -2,6 +2,7 @@
 #include <type_traits>
 #include <GL/glx.h>
 
+#include "Implementation/Context.hpp"
 #include "Originals/Libraries.hpp"
 
 using namespace std;
@@ -21,31 +22,37 @@ extern "C"
 	{
 		static const auto original = Originals::GetOriginalGlx<decltype(glXDestroyContext)>("glXDestroyContext");
 
-		cout << "Called glXDestroyContext." << endl;
-		return original(dpy, ctx);
+		cout << "Calling glXDestroyContext." << endl;
+
+		original(dpy, ctx);
+
+		if (Context::CurrentContext)
+		{
+			delete Context::CurrentContext;
+			Context::CurrentContext = nullptr;
+		}
 	}
 
 	Bool glXMakeCurrent(Display *dpy, GLXDrawable drawable, GLXContext ctx)
 	{
 		static const auto original = Originals::GetOriginalGlx<decltype(glXMakeCurrent)>("glXMakeCurrent");
 
-		cout << "Called glXMakeCurrent." << endl;
-		return original(dpy, drawable, ctx);
+		cout << "Calling glXMakeCurrent." << endl;
+
+		auto result = original(dpy, drawable, ctx);
+		Context::CurrentContext = new Context();
+		return result;
 	}
 
 	void glXWaitGL()
 	{
 		static const auto original = Originals::GetOriginalGlx<decltype(glXWaitGL)>("glXWaitGL");
-
-		cout << "Called glXWaitGL." << endl;
 		return original();
 	}
 
 	void glXWaitX()
 	{
 		static const auto original = Originals::GetOriginalGlx<decltype(glXWaitX)>("glXWaitX");
-
-		cout << "Called glXWaitX." << endl;
 		return original();
 	}
 }

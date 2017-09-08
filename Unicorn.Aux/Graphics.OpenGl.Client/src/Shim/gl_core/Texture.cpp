@@ -8,6 +8,38 @@ using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 extern "C"
 {
+	void glGenTextures(GLsizei n, GLuint *textures)
+	{
+		Originals::gl_core::GenTextures(n, textures);
+	}
+
+	void glDeleteTextures(GLsizei n, const GLuint *textures)
+	{
+		Originals::gl_core::DeleteTextures(n, textures);
+	}
+
+	void glBindTexture(GLenum target, GLuint texture)
+	{
+		Originals::gl_core::BindTexture(target, texture);
+	}
+
+	// TODO: glTexImage* Variants
+
+	void glTexImage2D(GLenum target, GLint level, GLint internalFormat, GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, const GLvoid *data)
+	{
+		Originals::gl_core::TexImage2D(target, level, internalFormat, width, height, border, format, type, data);
+	}
+
+	void glTexParameterf(GLenum target, GLenum pname, GLfloat param)
+	{
+		Originals::gl_core::TexParameterf(target, pname, param);
+	}
+
+	void glTexParameteri(GLenum target, GLenum pname, GLint param)
+	{
+		Originals::gl_core::TexParameteri(target, pname, param);
+	}
+
 	void glPixelStoref(GLenum pname, GLfloat param)
 	{
 		Originals::gl_core::PixelStoref(pname, param);

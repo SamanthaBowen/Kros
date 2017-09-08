@@ -12,4 +12,19 @@ extern "C"
 	{
 		Originals::gl_core::Clear(mask);
 	}
+
+	void glClearColor(GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha)
+	{
+		Originals::gl_core::ClearColor(red, green, blue, alpha);
+	}
+
+	void glBlendFuncSeparate(GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha)
+	{
+		Originals::gl_core::BlendFuncSeparate(srcRGB, dstRGB, srcAlpha, dstAlpha);
+	}
+
+	void glBlenFuncSeparatei(GLuint buf, GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha)
+	{
+		Originals::gl_core::BlendFuncSeparatei(buf, srcRGB, dstRGB, srcAlpha, dstAlpha);
+	}
 }

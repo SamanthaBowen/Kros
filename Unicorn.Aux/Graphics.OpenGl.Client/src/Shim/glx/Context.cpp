@@ -17,6 +17,14 @@ extern "C"
 		return original(dpy, vis, shareList, direct);
 	}
 
+	void glXDestroyContext(Display *dpy, GLXContext ctx)
+	{
+		static const auto original = Originals::GetOriginalGlx<decltype(glXDestroyContext)>("glXDestroyContext");
+
+		cout << "Called glXDestroyContext." << endl;
+		return original(dpy, ctx);
+	}
+
 	Bool glXMakeCurrent(Display *dpy, GLXDrawable drawable, GLXContext ctx)
 	{
 		static const auto original = Originals::GetOriginalGlx<decltype(glXMakeCurrent)>("glXMakeCurrent");

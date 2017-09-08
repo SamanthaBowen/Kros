@@ -16,6 +16,14 @@ extern "C"
 		return original(range);
 	}
 
+	void glDeleteLists(GLuint list, GLsizei range)
+	{
+		static const auto original = Originals::GetOriginalGl<decltype(glDeleteLists)>("glDeleteLists");
+
+		cout << "Calling glDeleteLists." << endl;
+		return original(list, range);
+	}
+
 	void glNewList(GLuint list, GLenum mode)
 	{
 		static const auto original = Originals::GetOriginalGl<decltype(glNewList)>("glNewList");

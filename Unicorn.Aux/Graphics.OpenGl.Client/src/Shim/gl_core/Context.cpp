@@ -12,4 +12,9 @@ extern "C"
 	{
 		Originals::gl_core::Finish();
 	}
+
+	void glFlush()
+	{
+		Originals::gl_core::Flush();
+	}
 }

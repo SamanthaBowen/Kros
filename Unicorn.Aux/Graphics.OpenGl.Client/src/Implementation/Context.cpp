@@ -70,3 +70,27 @@ void Context::OriginalGet(GLenum pname, GLuint index, const GLubyte **params)
 {
 	*params = Originals::gl_core::GetStringi(pname, index);
 }
+
+void Context::PushError(GLenum error)
+{
+	mErrorStack.push(error);
+}
+
+GLenum Context::PeekError()
+{
+	auto error = PopError();
+	PushError(error);
+	return error;
+}
+
+GLenum Context::PopError()
+{
+	if (mErrorStack.size() > 0)
+	{
+		auto error = mErrorStack.top();
+		mErrorStack.pop();
+		return error;
+	}
+	else
+		return Originals::gl_core::GetError();
+}

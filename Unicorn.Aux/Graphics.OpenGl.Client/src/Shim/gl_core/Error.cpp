@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include "Originals/gl_core.hpp"
+#include "Implementation/Context.hpp"
 #include <GL/gl.h>
 
 using namespace std;
@@ -10,7 +10,7 @@ extern "C"
 {
 	GLenum glGetError()
 	{
-		auto error = Originals::gl_core::GetError();
+		auto error = Context::CurrentContext->PopError();
 
 		switch (error)
 		{

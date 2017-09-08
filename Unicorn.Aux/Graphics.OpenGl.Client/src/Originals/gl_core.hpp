@@ -30,18 +30,26 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(IsEnabledi);
 
 		// Buffer Objects
-		DECLARE_ORIGINAL_GL(GenBuffers);
 		DECLARE_ORIGINAL_GL(BindBuffer);
 		DECLARE_ORIGINAL_GL(BufferData);
+		DECLARE_ORIGINAL_GL(GenBuffers);
 
 		// Context
 		DECLARE_ORIGINAL_GL(Finish);
+		DECLARE_ORIGINAL_GL(Flush);
 
 		// Error
 		DECLARE_ORIGINAL_GL(GetError);
 
 		// Framebuffer
+		DECLARE_ORIGINAL_GL(BindFramebuffer);
+		DECLARE_ORIGINAL_GL(BlendFuncSeparate);
+		DECLARE_ORIGINAL_GL(BlendFuncSeparatei);
 		DECLARE_ORIGINAL_GL(Clear);
+		DECLARE_ORIGINAL_GL(ClearColor);
+		DECLARE_ORIGINAL_GL(DrawBuffer);
+		DECLARE_ORIGINAL_GL(FramebufferTexture2D);
+		DECLARE_ORIGINAL_GL(GenFramebuffers);
 		DECLARE_ORIGINAL_GL(ReadBuffer);
 		DECLARE_ORIGINAL_GL(ReadPixels);
 
@@ -91,6 +99,12 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(GetShaderiv);
 
 		// Texture
+		DECLARE_ORIGINAL_GL(BindTexture);
+		DECLARE_ORIGINAL_GL(DeleteTextures);
+		DECLARE_ORIGINAL_GL(GenTextures);
+		DECLARE_ORIGINAL_GL(TexImage2D);
+		DECLARE_ORIGINAL_GL(TexParameterf);
+		DECLARE_ORIGINAL_GL(TexParameteri);
 		DECLARE_ORIGINAL_GL(PixelStoref);
 		DECLARE_ORIGINAL_GL(PixelStorei);
 

@@ -1,6 +1,8 @@
 #ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_Context_hpp
 #define Unicorn_Aux_Graphics_OpenGl_Implementation_Context_hpp
 
+#include <stack>
+
 #ifndef GL_GLEXT_PROTOTYPES
 #define GL_GLEXT_PROTOTYPES
 #include <GL/glcorearb.h>
@@ -56,6 +58,9 @@ namespace detail
 			}
 
 			CompatibilityLayer mCompatabilityLayer;
+			std::stack<GLenum> mErrorStack;
+
+			void PushError(GLenum error);
 		public:
 			static Context *CurrentContext;
 
@@ -63,6 +68,9 @@ namespace detail
 			{
 				return &mCompatabilityLayer;
 			}
+
+			GLenum PeekError();
+			GLenum PopError();
 
 			template <typename T>
 			void Get(GLenum pname, T &params)

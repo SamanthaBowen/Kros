@@ -1,5 +1,6 @@
 #include <iostream>
 
+#include "Implementation/ProcedureMap.hpp"
 #include "Originals/gl_core.hpp"
 #include <GL/gl.h>
 
@@ -50,3 +51,14 @@ extern "C"
 		Originals::gl_core::PixelStorei(pname, param);
 	}
 }
+
+#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+
+DEFINE_PROCEDURE(glGenTextures);
+DEFINE_PROCEDURE(glDeleteTextures);
+DEFINE_PROCEDURE(glBindTexture);
+DEFINE_PROCEDURE(glTexImage2D);
+DEFINE_PROCEDURE(glTexParameterf);
+DEFINE_PROCEDURE(glTexParameteri);
+DEFINE_PROCEDURE(glPixelStoref);
+DEFINE_PROCEDURE(glPixelStorei);

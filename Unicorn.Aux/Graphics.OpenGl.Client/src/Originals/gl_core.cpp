@@ -18,12 +18,16 @@ DEFINE_ORIGINAL_GL(BindBuffer);
 DEFINE_ORIGINAL_GL(BufferData);
 DEFINE_ORIGINAL_GL(GenBuffers);
 
+DEFINE_ORIGINAL_GL(DebugMessageCallback);
+DEFINE_ORIGINAL_GL(DebugMessageControl);
 DEFINE_ORIGINAL_GL(Finish);
 DEFINE_ORIGINAL_GL(Flush);
 
 DEFINE_ORIGINAL_GL(GetError);
 
 DEFINE_ORIGINAL_GL(BindFramebuffer);
+DEFINE_ORIGINAL_GL(BlendEquationSeparate);
+DEFINE_ORIGINAL_GL(BlendEquationSeparatei);
 DEFINE_ORIGINAL_GL(BlendFuncSeparate);
 DEFINE_ORIGINAL_GL(BlendFuncSeparatei);
 DEFINE_ORIGINAL_GL(Clear);
@@ -48,13 +52,22 @@ DEFINE_ORIGINAL_GL(GetIntegeri_v);
 DEFINE_ORIGINAL_GL(GetInteger64i_v);
 DEFINE_ORIGINAL_GL(GetStringi);
 
-DEFINE_ORIGINAL_GL(CreateProgram);
 DEFINE_ORIGINAL_GL(AttachShader);
-DEFINE_ORIGINAL_GL(DetachShader);
 DEFINE_ORIGINAL_GL(BindAttribLocation);
-DEFINE_ORIGINAL_GL(LinkProgram);
+DEFINE_ORIGINAL_GL(CreateProgram);
+DEFINE_ORIGINAL_GL(DeleteProgram);
+DEFINE_ORIGINAL_GL(DetachShader);
+DEFINE_ORIGINAL_GL(GetActiveUniform);
+DEFINE_ORIGINAL_GL(GetAttachedShaders);
 DEFINE_ORIGINAL_GL(GetProgramiv);
+DEFINE_ORIGINAL_GL(GetUniformfv);
+DEFINE_ORIGINAL_GL(GetUniformiv);
+DEFINE_ORIGINAL_GL(GetUniformuiv);
+DEFINE_ORIGINAL_GL(GetUniformdv);
+DEFINE_ORIGINAL_GL(GetUniformLocation);
+DEFINE_ORIGINAL_GL(LinkProgram);
 DEFINE_ORIGINAL_GL(UseProgram);
+DEFINE_ORIGINAL_GL(ValidateProgram);
 
 DEFINE_ORIGINAL_GL(ProgramUniform1f);
 DEFINE_ORIGINAL_GL(ProgramUniform2f);
@@ -80,6 +93,9 @@ DEFINE_ORIGINAL_GL(ProgramUniform1uiv);
 DEFINE_ORIGINAL_GL(ProgramUniform2uiv);
 DEFINE_ORIGINAL_GL(ProgramUniform3uiv);
 DEFINE_ORIGINAL_GL(ProgramUniform4uiv);
+DEFINE_ORIGINAL_GL(ProgramUniformMatrix2fv);
+DEFINE_ORIGINAL_GL(ProgramUniformMatrix3fv);
+DEFINE_ORIGINAL_GL(ProgramUniformMatrix4fv);
 
 DEFINE_ORIGINAL_GL(CompileShader);
 DEFINE_ORIGINAL_GL(CreateShader);

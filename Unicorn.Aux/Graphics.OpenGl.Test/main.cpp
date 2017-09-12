@@ -4,7 +4,8 @@
 
 #include <unistd.h>
 
-#include <GL/glew.h>
+#define GL_GLEXT_PROTOTYPES
+#include <GL/glcorearb.h>
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 
@@ -123,8 +124,8 @@ int main(int argc, char **argv)
 	}
 
 	glfwMakeContextCurrent(window);
-	glewExperimental=true;
-	glewInit();
+	//glewExperimental=true;
+	//glewInit();
 
 	GLuint vertexArrayId;
 	glGenVertexArrays(1, &vertexArrayId);

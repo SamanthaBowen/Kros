@@ -3,6 +3,7 @@
 #include <GL/glx.h>
 
 #include "Implementation/Context.hpp"
+#include "Implementation/ProcedureMap.hpp"
 #include "Originals/Libraries.hpp"
 
 using namespace std;
@@ -56,3 +57,11 @@ extern "C"
 		return original();
 	}
 }
+
+#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+
+DEFINE_PROCEDURE(glXCreateContext);
+DEFINE_PROCEDURE(glXDestroyContext);
+DEFINE_PROCEDURE(glXMakeCurrent);
+DEFINE_PROCEDURE(glXWaitGL);
+DEFINE_PROCEDURE(glXWaitX);

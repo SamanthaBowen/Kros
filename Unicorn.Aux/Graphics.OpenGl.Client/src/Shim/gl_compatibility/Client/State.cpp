@@ -1,6 +1,7 @@
 #include <iostream>
 #include <GL/gl.h>
 
+#include "Implementation/ProcedureMap.hpp"
 #include "Originals/Libraries.hpp"
 
 using namespace std;
@@ -20,3 +21,8 @@ extern "C"
 		return original(cap);
 	}
 }
+
+#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+
+DEFINE_PROCEDURE(glEnableClientState);
+DEFINE_PROCEDURE(glDisableClientState);

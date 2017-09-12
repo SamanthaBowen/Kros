@@ -1,12 +1,17 @@
 #include "ShaderLayer.hpp"
 
+#include <glm/gtc/matrix_transform.hpp>
+
+#include "Context.hpp"
 #include "Originals/gl_core.hpp"
 
 using namespace std;
 using namespace glm;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
-ShaderLayer::ShaderLayer() :
+ShaderLayer::ShaderLayer(Context *context) :
+	mContext(context),
+	mCurrentProgramId(0),
 	ReservedUniformLocationsCount(0)
 {
 }
@@ -17,6 +22,41 @@ GLuint ShaderLayer::GetReservedUniformLocation(GLuint internalId)
 
 	Originals::gl_core::GetIntegerv(GL_MAX_UNIFORM_LOCATIONS, reinterpret_cast<GLint*>(&max));
 	return (max - 1) - internalId;
+}
+
+ShaderRef ShaderLayer::CreateShader(GLenum shaderType)
+{
+	return GetShader(Originals::gl_core::CreateShader(shaderType));
+}
+
+void ShaderLayer::DeleteShader(ShaderRef shader)
+{
+	Originals::gl_core::DeleteShader(shader.Id);
+}
+
+ProgramRef ShaderLayer::CreateProgram()
+{
+	return GetProgram(Originals::gl_core::CreateProgram());
+}
+
+void ShaderLayer::DeleteProgram(ProgramRef shader)
+{
+	Originals::gl_core::DeleteProgram(shader.Id);
+}
+
+ProgramRef ShaderLayer::GetCurrentProgram()
+{
+	return mCurrentProgramId;
+}
+
+void ShaderLayer::UseProgram(ProgramRef program)
+{
+	// TODO: Error check.
+
+	Originals::gl_core::UseProgram(program.Id);
+	Originals::gl_core::GetIntegerv(GL_CURRENT_PROGRAM, reinterpret_cast<GLint*>(&mCurrentProgramId));
+
+	UpdateReservedUniforms();
 }
 
 GLuint ShaderLayer::GetMaxUniformLocations() const
@@ -35,77 +75,42 @@ GLuint ShaderLayer::GetMaxSubroutineUniformLocations() const
 	return max - ReservedUniformLocationsCount;
 }
 
-void ShaderLayer::SetProgramUniform(GLuint program, GLint location, GLfloat value)
+static void SetUniform(ProgramRef program, const GLchar *name, GLint value)
 {
-	Originals::gl_core::ProgramUniform1f(program, location, value);
+	if (program.Id != 0)
+	{
+		auto location = program.GetUniformLocation(name);
+
+		if (location != -1)
+			program.SetUniform(location, value);
+	}
 }
 
-void ShaderLayer::SetProgramUniform(GLuint program, GLint location, GLint value)
+static void SetUniform(ProgramRef program, const GLchar *name, const mat4 &value)
 {
-	Originals::gl_core::ProgramUniform1i(program, location, value);
+	if (program.Id != 0)
+	{
+		auto location = program.GetUniformLocation(name);
+
+		if (location != -1)
+			program.SetUniform(location, value);
+	}
 }
 
-void ShaderLayer::SetProgramUniform(GLuint program, GLint location, GLuint value)
+void ShaderLayer::UpdateReservedUniforms()
 {
-	Originals::gl_core::ProgramUniform1ui(program, location, value);
-}
+	auto framebuffer = mContext->GetCurrentDrawFramebuffer();
 
-void ShaderLayer::SetProgramUniform(GLuint program, GLint location, const GLfloat *values, size_t count)
-{
-	Originals::gl_core::ProgramUniform1fv(program, location, count, values);
-}
+	SetUniform(GetCurrentProgram(), "unicorn_FramebufferId", framebuffer);
 
-void ShaderLayer::SetProgramUniform(GLuint program, GLint location, const GLint *values, size_t count)
-{
-	Originals::gl_core::ProgramUniform1iv(program, location, count, values);
-}
+	if (framebuffer == 0)
+		SetUniform(GetCurrentProgram(), "unicorn_PostProjectionMatrix", mat4());
+	else
+	{
+		auto m = mat4();
+		m = glm::rotate(m, glm::radians(15.0f), vec3(0.0, 0.0, 1.0));
+		m = glm::rotate(m, glm::radians(15.0f), vec3(0.0, 1.0, 0.0));
 
-void ShaderLayer::SetProgramUniform(GLuint program, GLint location, const GLuint *values, size_t count)
-{
-	Originals::gl_core::ProgramUniform1uiv(program, location, count, values);
-}
-
-void ShaderLayer::SetProgramUniform(GLuint program, GLint location, const array<GLfloat, 2> *values, size_t count)
-{
-	Originals::gl_core::ProgramUniform2fv(program, location, count, &values[0][0]);
-}
-
-void ShaderLayer::SetProgramUniform(GLuint program, GLint location, const array<GLint, 2> *values, size_t count)
-{
-	Originals::gl_core::ProgramUniform2iv(program, location, count, &values[0][0]);
-}
-
-void ShaderLayer::SetProgramUniform(GLuint program, GLint location, const array<GLuint, 2> *values, size_t count)
-{
-	Originals::gl_core::ProgramUniform2uiv(program, location, count, &values[0][0]);
-}
-
-void ShaderLayer::SetProgramUniform(GLuint program, GLint location, const array<GLfloat, 3> *values, size_t count)
-{
-	Originals::gl_core::ProgramUniform3fv(program, location, count, &values[0][0]);
-}
-
-void ShaderLayer::SetProgramUniform(GLuint program, GLint location, const array<GLint, 3> *values, size_t count)
-{
-	Originals::gl_core::ProgramUniform3iv(program, location, count, &values[0][0]);
-}
-
-void ShaderLayer::SetProgramUniform(GLuint program, GLint location, const array<GLuint, 3> *values, size_t count)
-{
-	Originals::gl_core::ProgramUniform3uiv(program, location, count, &values[0][0]);
-}
-
-void ShaderLayer::SetProgramUniform(GLuint program, GLint location, const array<GLfloat, 4> *values, size_t count)
-{
-	Originals::gl_core::ProgramUniform4fv(program, location, count, &values[0][0]);
-}
-
-void ShaderLayer::SetProgramUniform(GLuint program, GLint location, const array<GLint, 4> *values, size_t count)
-{
-	Originals::gl_core::ProgramUniform4iv(program, location, count, &values[0][0]);
-}
-
-void ShaderLayer::SetProgramUniform(GLuint program, GLint location, const array<GLuint, 4> *values, size_t count)
-{
-	Originals::gl_core::ProgramUniform4uiv(program, location, count, &values[0][0]);
+		SetUniform(GetCurrentProgram(), "unicorn_PostProjectionMatrix", m);
+	}
 }

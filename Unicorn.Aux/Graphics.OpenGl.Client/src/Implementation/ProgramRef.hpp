@@ -1,0 +1,94 @@
+#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_ProgramRef_hpp
+#define Unicorn_Aux_Graphics_OpenGl_Implementation_ProgramRef_hpp
+
+#include <string>
+#include <glm/glm.hpp>
+
+#include "ShaderRef.hpp"
+
+namespace Unicorn
+{
+namespace Aux
+{
+namespace Graphics
+{
+namespace OpenGl
+{
+namespace detail
+{
+	class ShaderLayer;
+
+	class ProgramRef
+	{
+		friend class ShaderLayer;
+
+		template <typename T, size_t L>
+		using array = T[L];
+
+		public:
+			const GLuint Id;
+
+			template <typename T>
+			void GetParameter(GLenum pname, GLint &param);
+
+			void GetParameter(GLenum pname, GLint &param);
+			void GetParameter(GLenum pname, GLint (&param)[]);
+
+			void GetAttachedShaders(GLsizei maxCount, GLsizei *count, GLuint *shaders);
+
+			void AttachShader(ShaderRef shader);
+			void DetachShader(ShaderRef shader);
+
+			void BindAttributeLocation(GLuint index, const GLchar *name);
+
+			void Link();
+			void Validate();
+
+			GLint GetUniformLocation(const GLchar *name);
+			void GetActiveUniform(GLuint index, GLsizei bufSize, GLsizei *length, GLint *size, GLenum *type, GLchar *name);
+
+			void GetUniform(GLint location, GLfloat *values);
+			void GetUniform(GLint location, GLint *values);
+			void GetUniform(GLint location, GLuint *values);
+			void GetUniform(GLint location, GLdouble *values);
+
+			void SetUniform(GLint location, GLfloat value);
+			void SetUniform(GLint location, GLint value);
+			void SetUniform(GLint location, GLuint value);
+			void SetUniform(GLint location, const glm::mat2 &value, bool transposed = false);
+			void SetUniform(GLint location, const glm::mat3 &value, bool transposed = false);
+			void SetUniform(GLint location, const glm::mat4 &value, bool transposed = false);
+			void SetUniform(GLint location, const GLfloat *values, size_t count);
+			void SetUniform(GLint location, const GLint *values, size_t count);
+			void SetUniform(GLint location, const GLuint *values, size_t count);
+			void SetUniform(GLint location, const array<GLfloat, 2> *values, size_t count);
+			void SetUniform(GLint location, const array<GLint, 2> *values, size_t count);
+			void SetUniform(GLint location, const array<GLuint, 2> *values, size_t count);
+			void SetUniform(GLint location, const array<GLfloat, 3> *values, size_t count);
+			void SetUniform(GLint location, const array<GLint, 3> *values, size_t count);
+			void SetUniform(GLint location, const array<GLuint, 3> *values, size_t count);
+			void SetUniform(GLint location, const array<GLfloat, 4> *values, size_t count);
+			void SetUniform(GLint location, const array<GLint, 4> *values, size_t count);
+			void SetUniform(GLint location, const array<GLuint, 4> *values, size_t count);
+			void SetUniform(GLint location, const glm::mat2 *values, size_t count, bool transposed = false);
+			void SetUniform(GLint location, const glm::mat3 *values, size_t count, bool transposed = false);
+			void SetUniform(GLint location, const glm::mat4 *values, size_t count, bool transposed = false);
+
+			template <typename T, size_t L>
+			void SetUniform(GLint location, const array<T, L> &value)
+			{
+				SetUniform(location, &value, 1);
+			}
+		private:
+			constexpr ProgramRef(GLuint id) :
+				Id(id)
+			{
+			}
+	};
+}
+}
+}
+}
+}
+
+#endif

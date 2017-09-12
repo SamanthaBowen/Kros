@@ -1,0 +1,121 @@
+#include <iostream>
+
+#include "Implementation/Context.hpp"
+#include "Implementation/ProcedureMap.hpp"
+#include "Originals/gl_core.hpp"
+#include <GL/gl.h>
+
+using namespace std;
+using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+
+static inline ProgramRef GetProgram(GLuint program)
+{
+	return Context::CurrentContext->GetShaderLayer()->GetProgram(program);
+}
+
+static inline ShaderRef GetShader(GLuint shader)
+{
+	return Context::CurrentContext->GetShaderLayer()->GetShader(shader);
+}
+
+extern "C"
+{
+	GLuint glCreateProgram()
+	{
+		return Context::CurrentContext->GetShaderLayer()->CreateProgram().Id;
+	}
+
+	void glDeleteProgram(GLuint program)
+	{
+		Context::CurrentContext->GetShaderLayer()->DeleteProgram(GetProgram(program));
+	}
+
+	void glGetProgramiv(GLuint program, GLenum pname, GLint *params)
+	{
+		GetProgram(program).GetParameter(pname, *reinterpret_cast<GLint(*)[]>(params));
+	}
+
+	void glGetActiveUniform(GLuint program, GLuint index, GLsizei bufSize, GLsizei *length, GLint *size, GLenum *type, GLchar *name)
+	{
+		GetProgram(program).GetActiveUniform(index, bufSize, length, size, type, name);
+	}
+
+	void glGetAttachedShaders(GLuint program, GLsizei maxCount, GLsizei *count, GLuint *shaders)
+	{
+		GetProgram(program).GetAttachedShaders(maxCount, count, shaders);
+	}
+
+	void glGetUniformfv(GLuint program, GLint location, GLfloat *params)
+	{
+		GetProgram(program).GetUniform(location, params);
+	}
+
+	void glGetUniformiv(GLuint program, GLint location, GLint *params)
+	{
+		GetProgram(program).GetUniform(location, params);
+	}
+
+	void glGetUniformuiv(GLuint program, GLint location, GLuint *params)
+	{
+		GetProgram(program).GetUniform(location, params);
+	}
+
+	void glGetUniformdv(GLuint program, GLint location, GLdouble *params)
+	{
+		GetProgram(program).GetUniform(location, params);
+	}
+
+	GLint glGetUniformLocation(GLuint program, const GLchar *name)
+	{
+		return GetProgram(program).GetUniformLocation(name);
+	}
+
+	void glAttachShader(GLuint program, GLuint shader)
+	{
+		GetProgram(program).AttachShader(GetShader(shader));
+	}
+
+	void glDetachShader(GLuint program, GLuint shader)
+	{
+		GetProgram(program).DetachShader(GetShader(shader));
+	}
+
+	void glBindAttribLocation(GLuint program, GLuint index, const GLchar *name)
+	{
+		GetProgram(program).BindAttributeLocation(index, name);
+	}
+
+	void glLinkProgram(GLuint program)
+	{
+		GetProgram(program).Link();
+	}
+
+	void glUseProgram(GLuint program)
+	{
+		Context::CurrentContext->GetShaderLayer()->UseProgram(GetProgram(program));
+	}
+
+	void glValidateProgram(GLuint program)
+	{
+		GetProgram(program).Validate();
+	}
+
+	// TODO: glProgramBinary
+}
+
+#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+
+DEFINE_PROCEDURE(glCreateProgram);
+DEFINE_PROCEDURE(glGetProgramiv);
+DEFINE_PROCEDURE(glGetActiveUniform);
+DEFINE_PROCEDURE(glGetAttachedShaders);
+DEFINE_PROCEDURE(glGetUniformfv);
+DEFINE_PROCEDURE(glGetUniformiv);
+DEFINE_PROCEDURE(glGetUniformuiv);
+DEFINE_PROCEDURE(glGetUniformdv);
+DEFINE_PROCEDURE(glGetUniformLocation);
+DEFINE_PROCEDURE(glAttachShader);
+DEFINE_PROCEDURE(glDetachShader);
+DEFINE_PROCEDURE(glBindAttribLocation);
+DEFINE_PROCEDURE(glLinkProgram);
+DEFINE_PROCEDURE(glUseProgram);

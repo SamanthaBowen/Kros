@@ -13,6 +13,7 @@
 
 #include <glm/glm.hpp>
 
+#include "ProgramRef.hpp"
 #include "ShaderRef.hpp"
 
 namespace Unicorn
@@ -31,9 +32,6 @@ namespace detail
 	{
 		friend class Context;
 
-		template <typename T, size_t L>
-		using array = T[L];
-
 		public:
 			constexpr ShaderRef GetShader(GLuint shader)
 			{
@@ -41,35 +39,29 @@ namespace detail
 				return ShaderRef(shader);
 			}
 
+			constexpr ProgramRef GetProgram(GLuint program)
+			{
+				return ProgramRef(program);
+			}
+
+			ShaderRef CreateShader(GLenum shaderType);
+			void DeleteShader(ShaderRef shader);
+
+			ProgramRef CreateProgram();
+			void DeleteProgram(ProgramRef program);
+			ProgramRef GetCurrentProgram();
+			void UseProgram(ProgramRef program);
+
 			GLuint GetMaxUniformLocations() const;
 			GLuint GetMaxSubroutineUniformLocations() const;
-
-			void SetProgramUniform(GLuint program, GLint location, GLfloat value);
-			void SetProgramUniform(GLuint program, GLint location, GLint value);
-			void SetProgramUniform(GLuint program, GLint location, GLuint value);
-			void SetProgramUniform(GLuint program, GLint location, const GLfloat *values, size_t count);
-			void SetProgramUniform(GLuint program, GLint location, const GLint *values, size_t count);
-			void SetProgramUniform(GLuint program, GLint location, const GLuint *values, size_t count);
-			void SetProgramUniform(GLuint program, GLint location, const array<GLfloat, 2> *values, size_t count);
-			void SetProgramUniform(GLuint program, GLint location, const array<GLint, 2> *values, size_t count);
-			void SetProgramUniform(GLuint program, GLint location, const array<GLuint, 2> *values, size_t count);
-			void SetProgramUniform(GLuint program, GLint location, const array<GLfloat, 3> *values, size_t count);
-			void SetProgramUniform(GLuint program, GLint location, const array<GLint, 3> *values, size_t count);
-			void SetProgramUniform(GLuint program, GLint location, const array<GLuint, 3> *values, size_t count);
-			void SetProgramUniform(GLuint program, GLint location, const array<GLfloat, 4> *values, size_t count);
-			void SetProgramUniform(GLuint program, GLint location, const array<GLint, 4> *values, size_t count);
-			void SetProgramUniform(GLuint program, GLint location, const array<GLuint, 4> *values, size_t count);
-
-			template <typename T, size_t L>
-			void SetProgramUniform(GLuint program, GLint location, const array<T, L> &value)
-			{
-				SetProgramUniform(program, location, &value, 1);
-			}
 		private:
+			Context *const mContext;
+			GLuint mCurrentProgramId;
 			const GLuint ReservedUniformLocationsCount;
 
-			ShaderLayer();
+			ShaderLayer(Context *context);
 
+			void UpdateReservedUniforms();
 			GLuint GetReservedUniformLocation(GLuint internalId);
 	};
 }

@@ -2,6 +2,7 @@
 #include <type_traits>
 #include <GL/glx.h>
 
+#include "Implementation/ProcedureMap.hpp"
 #include "Originals/Libraries.hpp"
 
 using namespace std;
@@ -35,8 +36,13 @@ extern "C"
 	{
 		static const auto original = Originals::GetOriginalGlx<decltype(glXGetProcAddress)>("glXGetProcAddress");
 
-		cout << "Called glXGetProcAddress." << endl;
-		return original(procName);
+		if (auto procedure = ProcedureMap::GetInstance().Get<void()>(string(reinterpret_cast<const char *>(procName))))
+			return procedure;
+		else
+		{
+			cout << "Shim Lookup for \"" << procName << "\" failed, falling back to original glXGetProcAddress." << endl;
+			return original(procName);
+		}
 	}
 
 	const char *glXGetClientString(Display *dpy, int name)
@@ -55,3 +61,12 @@ extern "C"
 		return original(dpy, config, win, attrib_list);
 	}
 }
+
+#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+
+DEFINE_PROCEDURE(glXQueryExtension);
+DEFINE_PROCEDURE(glXQueryExtensionsString);
+DEFINE_PROCEDURE(glXQueryVersion);
+//DEFINE_PROCEDURE(glXGetProcAddress);
+DEFINE_PROCEDURE(glXGetClientString);
+DEFINE_PROCEDURE(glXCreateWindow);

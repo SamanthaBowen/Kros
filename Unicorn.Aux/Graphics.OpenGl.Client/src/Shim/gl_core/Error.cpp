@@ -1,5 +1,6 @@
 #include <iostream>
 
+#include "Implementation/ProcedureMap.hpp"
 #include "Implementation/Context.hpp"
 #include <GL/gl.h>
 
@@ -45,3 +46,7 @@ extern "C"
 		return error;
 	}
 }
+
+#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+
+DEFINE_PROCEDURE(glGetError);

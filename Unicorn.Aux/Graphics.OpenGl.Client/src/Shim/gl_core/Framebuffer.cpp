@@ -1,5 +1,6 @@
 #include <iostream>
 
+#include "Implementation/ProcedureMap.hpp"
 #include "Implementation/Context.hpp"
 #include "Originals/gl_core.hpp"
 
@@ -24,8 +25,7 @@ extern "C"
 				Context::CurrentContext->SetCurrentReadFramebuffer(framebuffer);
 				break;
 			case GL_FRAMEBUFFER:
-				Context::CurrentContext->SetCurrentDrawFramebuffer(framebuffer);
-				Context::CurrentContext->SetCurrentReadFramebuffer(framebuffer);
+				Context::CurrentContext->SetCurrentFramebuffer(framebuffer);
 				break;
 			default:
 				Originals::gl_core::BindFramebuffer(target, framebuffer);
@@ -49,3 +49,11 @@ extern "C"
 		Originals::gl_core::DrawBuffer(mode);
 	}
 }
+
+#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+
+DEFINE_PROCEDURE(glGenFramebuffers);
+DEFINE_PROCEDURE(glBindFramebuffer);
+DEFINE_PROCEDURE(glFramebufferTexture2D);
+DEFINE_PROCEDURE(glReadBuffer);
+DEFINE_PROCEDURE(glDrawBuffer);

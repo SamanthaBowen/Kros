@@ -59,14 +59,12 @@ namespace detail
 				OriginalGet(pname, index, reinterpret_cast<T*>(params));
 			}
 
+			ShaderLayer mShaderLayer;
 			CompatibilityLayer mCompatabilityLayer;
 			std::stack<GLenum> mErrorStack;
+
 			GLuint mCurrentDrawFramebuffer;
 			GLuint mCurrentReadFramebuffer;
-
-			ShaderLayer mShaderLayer;
-
-			void PushError(GLenum error);
 		public:
 			static Context *CurrentContext;
 
@@ -82,6 +80,7 @@ namespace detail
 				return &mShaderLayer;
 			}
 
+			void PushError(GLenum error);
 			GLenum PeekError();
 			GLenum PopError();
 
@@ -90,6 +89,8 @@ namespace detail
 
 			GLuint GetCurrentReadFramebuffer();
 			void SetCurrentReadFramebuffer(GLuint framebuffer);
+
+			void SetCurrentFramebuffer(GLuint framebuffer);
 
 			template <typename T>
 			void Get(GLenum pname, T &params);
@@ -103,6 +104,9 @@ namespace detail
 	{
 		switch (pname)
 		{
+			case GL_CURRENT_PROGRAM:
+				Convert(mShaderLayer.GetCurrentProgram().Id, params);
+				break;
 			/*
 				case GL_DRAW_FRAMEBUFFER_BINDING:
 					Convert(GetCurrentDrawFramebuffer(), params);

@@ -1,5 +1,6 @@
 #include <iostream>
 
+#include "Implementation/ProcedureMap.hpp"
 #include "Originals/gl_core.hpp"
 #include <GL/gl.h>
 
@@ -26,3 +27,9 @@ extern "C"
 		Originals::gl_core::BufferData(target, size, data, usage);
 	}
 }
+
+#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+
+DEFINE_PROCEDURE(glGenBuffers);
+DEFINE_PROCEDURE(glBindBuffer);
+DEFINE_PROCEDURE(glBufferData);

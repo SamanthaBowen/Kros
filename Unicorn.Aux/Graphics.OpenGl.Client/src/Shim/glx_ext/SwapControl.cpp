@@ -4,6 +4,7 @@
 #include <GL/glx.h>
 #include <GL/glxext.h>
 
+#include "Implementation/ProcedureMap.hpp"
 #include "Originals/Libraries.hpp"
 
 using namespace std;
@@ -17,3 +18,7 @@ extern "C"
 		original(dpy, drawable, interval);
 	}
 }
+
+#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+
+DEFINE_PROCEDURE(glXSwapIntervalEXT);

@@ -1,0 +1,64 @@
+#include <iostream>
+
+#include "Implementation/Context.hpp"
+#include "Implementation/ProcedureMap.hpp"
+#include "Originals/gl_core.hpp"
+#include <GL/gl.h>
+
+using namespace std;
+using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+
+inline static ShaderRef GetShader(GLuint shader)
+{
+	return Context::CurrentContext->GetShaderLayer()->GetShader(shader);
+}
+
+extern "C"
+{
+	GLuint glCreateShader(GLenum shaderType)
+	{
+		return Context::CurrentContext->GetShaderLayer()->CreateShader(shaderType).Id;
+	}
+
+	void glDeleteShader(GLuint shader)
+	{
+		return Context::CurrentContext->GetShaderLayer()->DeleteShader(GetShader(shader));
+	}
+
+	void glGetShaderiv(GLuint shader, GLenum pname, GLint *params)
+	{
+		GetShader(shader).GetParameter(pname, *reinterpret_cast<GLint(*)[]>(params));
+	}
+
+	void glGetShaderSource(GLuint shader, GLsizei bufSize, GLsizei *length, GLchar *source)
+	{
+		GetShader(shader).GetSource(bufSize, length, source);
+	}
+
+	void glShaderSource(GLuint shader, GLsizei count, const GLchar *const *string, const GLint *length)
+	{
+		vector<basic_string<GLchar>> sources;
+		sources.reserve(count);
+
+		for (size_t i = 0; i < count; ++i)
+			sources.push_back(basic_string<GLchar>(string[i], length[i]));
+
+		GetShader(shader).SetSource(move(sources));
+	}
+
+	void glCompileShader(GLuint shader)
+	{
+		GetShader(shader).Compile();
+	}
+
+	// TODO: glShaderBinary
+}
+
+#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+
+DEFINE_PROCEDURE(glCreateShader);
+DEFINE_PROCEDURE(glDeleteShader);
+DEFINE_PROCEDURE(glGetShaderiv);
+DEFINE_PROCEDURE(glGetShaderSource);
+DEFINE_PROCEDURE(glShaderSource);
+DEFINE_PROCEDURE(glCompileShader);

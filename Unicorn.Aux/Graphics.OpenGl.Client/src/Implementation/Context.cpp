@@ -1,9 +1,11 @@
 #include "Context.hpp"
 
+#include <iostream>
 #include <glm/gtc/matrix_transform.hpp>
 
 #include "Originals/gl_core.hpp"
 
+using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 Context *Context::CurrentContext = nullptr;
@@ -79,6 +81,7 @@ void Context::OriginalGet(GLenum pname, GLuint index, const GLubyte **params)
 }
 
 Context::Context() :
+	mShaderLayer(this),
 	mCurrentDrawFramebuffer(0),
 	mCurrentReadFramebuffer(0)
 {
@@ -118,6 +121,8 @@ void Context::SetCurrentDrawFramebuffer(GLuint framebuffer)
 	// TODO: Error Checking
 	Originals::gl_core::BindFramebuffer(GL_DRAW_FRAMEBUFFER, framebuffer);
 	OriginalGet(GL_DRAW_FRAMEBUFFER_BINDING, &mCurrentDrawFramebuffer);
+
+	mShaderLayer.UpdateReservedUniforms();
 }
 
 GLuint Context::GetCurrentReadFramebuffer()
@@ -129,5 +134,15 @@ void Context::SetCurrentReadFramebuffer(GLuint framebuffer)
 {
 	// TODO: Error Checking
 	Originals::gl_core::BindFramebuffer(GL_READ_FRAMEBUFFER, framebuffer);
-	OriginalGet(GL_READ_FRAMEBUFFER, &mCurrentReadFramebuffer);
+	OriginalGet(GL_READ_FRAMEBUFFER_BINDING, &mCurrentReadFramebuffer);
+}
+
+void Context::SetCurrentFramebuffer(GLuint framebuffer)
+{
+	// TODO: Error Checking
+	Originals::gl_core::BindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+	OriginalGet(GL_DRAW_FRAMEBUFFER_BINDING, &mCurrentDrawFramebuffer);
+	OriginalGet(GL_READ_FRAMEBUFFER_BINDING, &mCurrentReadFramebuffer);
+
+	mShaderLayer.UpdateReservedUniforms();
 }

@@ -71,6 +71,14 @@ extern "C"
 		Context::CurrentContext->GetCompatabilityLayer()->SetCurrentMatrix(current * fm);
 	}
 
+	void glOrtho(GLdouble left, GLdouble right, GLdouble bottom, GLdouble top, GLdouble nearVal, GLdouble farVal)
+	{
+		dmat4 current = Context::CurrentContext->GetCompatabilityLayer()->GetCurrentMatrix();
+		dmat4 om = glm::ortho(left, right, bottom, top, nearVal, farVal);
+
+		Context::CurrentContext->GetCompatabilityLayer()->SetCurrentMatrix(current * om);
+	}
+
 	void glTranslated(GLdouble x, GLdouble y, GLdouble z)
 	{
 		dmat4 current = Context::CurrentContext->GetCompatabilityLayer()->GetCurrentMatrix();

@@ -2,6 +2,7 @@
 #define Unicorn_Aux_Graphics_OpenGl_Implementation_ShaderRef_hpp
 
 #include <string>
+#include <vector>
 
 #ifndef GL_GLEXT_PROTOTYPES
 #define GL_GLEXT_PROTOTYPES
@@ -32,6 +33,8 @@ namespace detail
 		friend class ShaderLayer;
 
 		public:
+			const GLuint Id;
+
 			void GetParameter(GLenum pname, GLint &param);
 			void GetParameter(GLenum pname, GLint (&param)[]);
 
@@ -40,14 +43,12 @@ namespace detail
 			GLsizei GetSourceLength();
 			std::basic_string<GLchar> GetSource();
 			void GetSource(GLsizei bufSize, GLsizei *length, GLchar *source);
-			void SetSource(GLsizei count, const GLchar *const *string, const GLint *length);
+			void SetSource(std::vector<std::basic_string<GLchar>> sources);
 
 			void Compile();
 		private:
-			GLuint mId;
-
 			constexpr ShaderRef(GLuint id) :
-				mId(id)
+				Id(id)
 			{
 			}
 	};

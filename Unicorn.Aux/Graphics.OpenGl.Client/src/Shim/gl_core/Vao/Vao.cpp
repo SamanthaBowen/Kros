@@ -1,5 +1,6 @@
 #include <iostream>
 
+#include "Implementation/ProcedureMap.hpp"
 #include "Originals/gl_core.hpp"
 #include <GL/gl.h>
 
@@ -56,3 +57,14 @@ extern "C"
 		Originals::gl_core::VertexAttribLPointer(index, size, type, stride, pointer);
 	}
 }
+
+#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+
+DEFINE_PROCEDURE(glGenVertexArrays);
+DEFINE_PROCEDURE(glDeleteVertexArrays);
+DEFINE_PROCEDURE(glBindVertexArray);
+DEFINE_PROCEDURE(glEnableVertexAttribArray);
+DEFINE_PROCEDURE(glDisableVertexAttribArray);
+DEFINE_PROCEDURE(glVertexAttribPointer);
+DEFINE_PROCEDURE(glVertexAttribIPointer);
+DEFINE_PROCEDURE(glVertexAttribLPointer);

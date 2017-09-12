@@ -1,6 +1,7 @@
 #include <iostream>
 
 #include "Implementation/Context.hpp"
+#include "Implementation/ProcedureMap.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
@@ -87,3 +88,19 @@ extern "C"
 		return str;
 	}
 }
+
+#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+
+DEFINE_PROCEDURE(glGetBooleanv);
+DEFINE_PROCEDURE(glGetDoublev);
+DEFINE_PROCEDURE(glGetFloatv);
+DEFINE_PROCEDURE(glGetIntegerv);
+DEFINE_PROCEDURE(glGetInteger64v);
+DEFINE_PROCEDURE(glGetPointerv);
+DEFINE_PROCEDURE(glGetString);
+DEFINE_PROCEDURE(glGetBooleani_v);
+DEFINE_PROCEDURE(glGetDoublei_v);
+DEFINE_PROCEDURE(glGetFloati_v);
+DEFINE_PROCEDURE(glGetIntegeri_v);
+DEFINE_PROCEDURE(glGetInteger64i_v);
+DEFINE_PROCEDURE(glGetStringi);

@@ -2,6 +2,7 @@
 #include <type_traits>
 #include <GL/glx.h>
 
+#include "Implementation/ProcedureMap.hpp"
 #include "Originals/Libraries.hpp"
 
 using namespace std;
@@ -31,3 +32,9 @@ extern "C"
 		return original(dpy, config, attribute, value);
 	}
 }
+
+#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+
+DEFINE_PROCEDURE(glXChooseFBConfig);
+DEFINE_PROCEDURE(glXGetFBConfigs);
+DEFINE_PROCEDURE(glXGetFBConfigAttrib);

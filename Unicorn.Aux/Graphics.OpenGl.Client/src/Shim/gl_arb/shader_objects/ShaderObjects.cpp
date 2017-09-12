@@ -1,0 +1,153 @@
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+
+#include "Implementation/Context.hpp"
+#include "Implementation/ProcedureMap.hpp"
+#include "Originals/gl_core.hpp"
+
+#define GL_GLEXT_PROTOTYPES
+#include <GL/glext.h>
+
+#include "ArbObjectManager.hpp"
+#include "ArbObjectRef.hpp"
+
+using namespace std;
+using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+
+static ArbObjectRef GetArbObject(GLhandleARB handle)
+{
+	return ArbObjectManager::Instance.GetObject(handle);
+}
+
+static ProgramRef GetArbProgram(GLhandleARB handle)
+{
+	return ArbObjectManager::Instance.GetProgram(handle);
+}
+
+extern "C"
+{
+	void glDeleteObjectARB(GLhandleARB obj)
+	{
+		ArbObjectManager::Instance.DeleteObject(GetArbObject(obj));
+	}
+
+	GLhandleARB glGetHandleARB(GLenum pname)
+	{
+		if (pname == GL_PROGRAM_OBJECT_ARB)
+			return ArbObjectManager::Instance.FindObject(Context::CurrentContext->GetShaderLayer()->GetCurrentProgram()).Handle;
+		else
+			throw logic_error("glGetHandleARB currently only supports GL_PROGRAM_OBJECT_ARB.");
+	}
+
+	void glDetachObjectARB(GLhandleARB containerObj, GLhandleARB attachedObj)
+	{
+		auto container = GetArbObject(containerObj);
+		auto attached = GetArbObject(attachedObj);
+
+		if (container.GetIsProgram() && attached.GetIsShader())
+			container.AsProgram().DetachShader(attached.AsShader());
+		else
+			Context::CurrentContext->PushError(GL_INVALID_OPERATION);
+	}
+
+	GLhandleARB glCreateShaderObjectARB(GLenum shaderType)
+	{
+		return ArbObjectManager::Instance.CreateShader(shaderType).Handle;
+	}
+
+	void glShaderSourceARB(GLhandleARB shaderObj, GLsizei count, const GLchar **string, const GLint *length)
+	{
+		glShaderSource(GetArbObject(shaderObj).AsShader().Id, count, string, length);
+	}
+
+	void glCompileShaderARB(GLhandleARB shaderObj)
+	{
+		GetArbObject(shaderObj).AsShader().Compile();
+	}
+
+	GLhandleARB glCreateProgramObjectARB()
+	{
+		return ArbObjectManager::Instance.CreateProgram().Handle;
+	}
+
+	void glAttachObjectARB(GLhandleARB containerObj, GLhandleARB obj)
+	{
+		auto container = GetArbObject(containerObj);
+		auto object = GetArbObject(obj);
+
+		if (container.GetIsProgram() && object.GetIsShader())
+			container.AsProgram().AttachShader(object.AsShader());
+		else
+			Context::CurrentContext->PushError(GL_INVALID_OPERATION);
+	}
+
+	void glLinkProgramARB(GLhandleARB programObj)
+	{
+		GetArbObject(programObj).AsProgram().Link();
+	}
+
+	void glUseProgramObjectARB(GLhandleARB programObj)
+	{
+		Context::CurrentContext->GetShaderLayer()->UseProgram(GetArbProgram(programObj));
+	}
+
+	void glValidateProgramARB(GLhandleARB programObj)
+	{
+		GetArbObject(programObj).AsProgram().Validate();
+	}
+
+	void glGetObjectParameterfvARB(GLhandleARB obj, GLenum pname, float *params)
+	{
+		GetArbObject(obj).GetParameter(pname, *reinterpret_cast<float(*)[]>(params));
+	}
+
+	void glGetObjectParameterivARB(GLhandleARB obj, GLenum pname, int *params)
+	{
+		GetArbObject(obj).GetParameter(pname, *reinterpret_cast<int(*)[]>(params));
+	}
+
+	void glGetInfoLogARB(GLhandleARB obj, GLsizei maxLength, GLsizei *length, GLchar *infoLog)
+	{
+		if (maxLength >= 1)
+		{
+			if (length)
+				*length = 0;
+
+			infoLog[0] = '\0';
+		}
+	}
+
+	void glGetAttachedObjectsARB(GLhandleARB containerObj, GLsizei maxCount, GLsizei *count, GLhandleARB *obj)
+	{
+		GetArbObject(containerObj).AsProgram().GetAttachedShaders(maxCount, count, obj);
+
+		size_t checkCount = min(*count, maxCount);
+		for (size_t i = 0; i < checkCount; ++i)
+			obj[i] = ArbObjectManager::Instance.FindObject(Context::CurrentContext->GetShaderLayer()->GetShader(obj[i])).Handle;
+	}
+
+	void glGetShaderSourceARB(GLhandleARB obj, GLsizei maxLength, GLsizei *length, GLchar *source)
+	{
+		return GetArbObject(obj).AsShader().GetSource(maxLength, length, source);
+	}
+}
+
+#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+
+DEFINE_PROCEDURE(glDeleteObjectARB);
+DEFINE_PROCEDURE(glGetHandleARB);
+DEFINE_PROCEDURE(glDetachObjectARB);
+DEFINE_PROCEDURE(glCreateShaderObjectARB);
+DEFINE_PROCEDURE(glShaderSourceARB);
+DEFINE_PROCEDURE(glCompileShaderARB);
+DEFINE_PROCEDURE(glCreateProgramObjectARB);
+DEFINE_PROCEDURE(glAttachObjectARB);
+DEFINE_PROCEDURE(glLinkProgramARB);
+DEFINE_PROCEDURE(glUseProgramObjectARB);
+DEFINE_PROCEDURE(glValidateProgramARB);
+DEFINE_PROCEDURE(glGetObjectParameterfvARB);
+DEFINE_PROCEDURE(glGetObjectParameterivARB);
+DEFINE_PROCEDURE(glGetInfoLogARB);
+DEFINE_PROCEDURE(glGetAttachedObjectsARB);
+DEFINE_PROCEDURE(glGetShaderSourceARB);

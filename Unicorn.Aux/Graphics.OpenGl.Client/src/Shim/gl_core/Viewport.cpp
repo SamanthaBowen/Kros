@@ -1,5 +1,6 @@
 #include <iostream>
 
+#include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
 #include "Originals/gl_core.hpp"
 #include <GL/gl.h>
@@ -11,12 +12,12 @@ extern "C"
 {
 	void glViewport(GLint x, GLint y, GLsizei width, GLsizei height)
 	{
-		Originals::gl_core::Viewport(x, y, width, height);
+		Context::CurrentContext->SetViewport(x, y, width, height);
 	}
 
 	void glScissor(GLint x, GLint y, GLsizei width, GLsizei height)
 	{
-		Originals::gl_core::Scissor(x, y, width, height);
+		Context::CurrentContext->SetScissor(x, y, width, height);
 	}
 }
 

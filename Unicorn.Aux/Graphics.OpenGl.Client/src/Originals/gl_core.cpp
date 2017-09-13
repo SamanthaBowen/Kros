@@ -32,6 +32,7 @@ DEFINE_ORIGINAL_GL(BlendFuncSeparate);
 DEFINE_ORIGINAL_GL(BlendFuncSeparatei);
 DEFINE_ORIGINAL_GL(Clear);
 DEFINE_ORIGINAL_GL(ClearColor);
+DEFINE_ORIGINAL_GL(DeleteFramebuffers);
 DEFINE_ORIGINAL_GL(DrawBuffer);
 DEFINE_ORIGINAL_GL(FramebufferTexture2D);
 DEFINE_ORIGINAL_GL(GenFramebuffers);
@@ -104,6 +105,7 @@ DEFINE_ORIGINAL_GL(GetShaderiv);
 DEFINE_ORIGINAL_GL(GetShaderSource);
 DEFINE_ORIGINAL_GL(ShaderSource);
 
+DEFINE_ORIGINAL_GL(ActiveTexture);
 DEFINE_ORIGINAL_GL(BindTexture);
 DEFINE_ORIGINAL_GL(DeleteTextures);
 DEFINE_ORIGINAL_GL(GenTextures);

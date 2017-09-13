@@ -51,6 +51,7 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(BlendFuncSeparatei);
 		DECLARE_ORIGINAL_GL(Clear);
 		DECLARE_ORIGINAL_GL(ClearColor);
+		DECLARE_ORIGINAL_GL(DeleteFramebuffers);
 		DECLARE_ORIGINAL_GL(DrawBuffer);
 		DECLARE_ORIGINAL_GL(FramebufferTexture2D);
 		DECLARE_ORIGINAL_GL(GenFramebuffers);
@@ -128,6 +129,7 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(ShaderSource);
 
 		// Texture
+		DECLARE_ORIGINAL_GL(ActiveTexture);
 		DECLARE_ORIGINAL_GL(BindTexture);
 		DECLARE_ORIGINAL_GL(DeleteTextures);
 		DECLARE_ORIGINAL_GL(GenTextures);

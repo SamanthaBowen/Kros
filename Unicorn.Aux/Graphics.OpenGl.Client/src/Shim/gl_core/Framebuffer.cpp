@@ -14,6 +14,11 @@ extern "C"
 		Originals::gl_core::GenFramebuffers(n, ids);
 	}
 
+	void glDeleteFramebuffers(GLsizei n, const GLuint *framebuffers)
+	{
+		Originals::gl_core::DeleteFramebuffers(n, framebuffers);
+	}
+
 	void glBindFramebuffer(GLenum target, GLuint framebuffer)
 	{
 		switch (target)
@@ -53,6 +58,7 @@ extern "C"
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
 DEFINE_PROCEDURE(glGenFramebuffers);
+DEFINE_PROCEDURE(glDeleteFramebuffers);
 DEFINE_PROCEDURE(glBindFramebuffer);
 DEFINE_PROCEDURE(glFramebufferTexture2D);
 DEFINE_PROCEDURE(glReadBuffer);

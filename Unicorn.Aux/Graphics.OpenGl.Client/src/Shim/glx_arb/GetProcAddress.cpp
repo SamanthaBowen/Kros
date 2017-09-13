@@ -14,8 +14,12 @@ extern "C"
 	{
 		static const auto original = Originals::GetOriginalGlx<decltype(glXGetProcAddressARB)>("glXGetProcAddressARB");
 
+		// TODO: glXSwapIntervalSGI
+
 		if (auto procedure = ProcedureMap::GetInstance().Get<void()>(string(reinterpret_cast<const char *>(procName))))
 			return procedure;
+		//else if (string((const char *)procName) == string("glXSwapIntervalSGI"))
+		//	return glXGetProcAddressARB((const GLubyte *)"glXSwapIntervalEXT");
 		else
 		{
 			cout << "Shim Lookup for \"" << procName << "\" failed, falling back to original glXGetProcAddressARB." << endl;

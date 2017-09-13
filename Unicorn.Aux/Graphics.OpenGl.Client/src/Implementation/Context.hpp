@@ -18,6 +18,7 @@
 #include "Convert.hpp"
 #include "CompatibilityLayer.hpp"
 #include "ShaderLayer.hpp"
+#include "ScreenBox.hpp"
 
 namespace Unicorn
 {
@@ -53,8 +54,20 @@ namespace detail
 				OriginalGet(pname, reinterpret_cast<T*>(params));
 			}
 
+			template <typename T, size_t L>
+			static void OriginalGet(GLenum pname, T (*params)[L])
+			{
+				OriginalGet(pname, reinterpret_cast<T*>(params));
+			}
+
 			template <typename T>
 			static void OriginalGet(GLenum pname, GLuint index, T (*params)[])
+			{
+				OriginalGet(pname, index, reinterpret_cast<T*>(params));
+			}
+
+			template <typename T, size_t L>
+			static void OriginalGet(GLenum pname, GLuint index, T (*params)[L])
 			{
 				OriginalGet(pname, index, reinterpret_cast<T*>(params));
 			}
@@ -80,6 +93,12 @@ namespace detail
 				return &mShaderLayer;
 			}
 
+			template <typename T>
+			void Get(GLenum pname, T &params);
+
+			template <typename T>
+			void Get(GLenum pname, GLuint index, T &params);
+
 			void PushError(GLenum error);
 			GLenum PeekError();
 			GLenum PopError();
@@ -92,11 +111,9 @@ namespace detail
 
 			void SetCurrentFramebuffer(GLuint framebuffer);
 
-			template <typename T>
-			void Get(GLenum pname, T &params);
-
-			template <typename T>
-			void Get(GLenum pname, GLuint index, T &params);
+			ScreenBox GetViewport();
+			void SetViewport(GLint x, GLint y, GLsizei width, GLsizei height);
+			void SetScissor(GLint x, GLint y, GLsizei width, GLsizei height);
 	};
 
 	template <typename T>
@@ -161,7 +178,7 @@ namespace detail
 				Convert(mCompatabilityLayer.GetTextureMatrixStackMaxDepth(), params);
 				break;
 			default:
-				OriginalGet(pname, &params);
+				Context::OriginalGet(pname, &params);
 				break;
 		}
 	}

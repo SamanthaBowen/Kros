@@ -107,9 +107,13 @@ void ShaderLayer::UpdateReservedUniforms()
 		SetUniform(GetCurrentProgram(), "unicorn_PostProjectionMatrix", mat4());
 	else
 	{
-		auto m = mat4();
-		m = glm::rotate(m, glm::radians(15.0f), vec3(0.0, 0.0, 1.0));
-		m = glm::rotate(m, glm::radians(15.0f), vec3(0.0, 1.0, 0.0));
+		float width = 1.0; // mContext->GetViewport().GetAspectRatio()
+		constexpr float height = 1.0;
+
+		auto originalProjection = mat4();
+		auto view = glm::lookAt(vec3(-0.5f, 0.0f, 1.0f), vec3(), vec3(0.0f, 1.0f, 0.0f));
+		auto newProjection = glm::perspective(glm::radians(90.0f), width/height, 0.5f, 2.0f);
+		auto m = newProjection * view * inverse(originalProjection);
 
 		SetUniform(GetCurrentProgram(), "unicorn_PostProjectionMatrix", m);
 	}

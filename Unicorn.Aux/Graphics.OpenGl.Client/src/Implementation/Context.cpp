@@ -146,3 +146,21 @@ void Context::SetCurrentFramebuffer(GLuint framebuffer)
 
 	mShaderLayer.UpdateReservedUniforms();
 }
+
+ScreenBox Context::GetViewport()
+{
+	GLint box[4];
+
+	OriginalGet(GL_VIEWPORT, &box[0]);
+	return ScreenBox(box[0], box[1], box[2], box[3]);
+}
+
+void Context::SetViewport(GLint x, GLint y, GLsizei width, GLsizei height)
+{
+	Originals::gl_core::Viewport(x, y, width, height);
+}
+
+void Context::SetScissor(GLint x, GLint y, GLsizei width, GLsizei height)
+{
+	Originals::gl_core::Scissor(x, y, width, height);
+}

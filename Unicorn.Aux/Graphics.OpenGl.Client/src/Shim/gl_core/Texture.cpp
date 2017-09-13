@@ -24,6 +24,11 @@ extern "C"
 		Originals::gl_core::BindTexture(target, texture);
 	}
 
+	void glActiveTexture(GLuint texture)
+	{
+		Originals::gl_core::ActiveTexture(texture);
+	}
+
 	// TODO: glTexImage* Variants
 
 	void glTexImage2D(GLenum target, GLint level, GLint internalFormat, GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, const GLvoid *data)
@@ -57,6 +62,7 @@ extern "C"
 DEFINE_PROCEDURE(glGenTextures);
 DEFINE_PROCEDURE(glDeleteTextures);
 DEFINE_PROCEDURE(glBindTexture);
+DEFINE_PROCEDURE(glActiveTexture);
 DEFINE_PROCEDURE(glTexImage2D);
 DEFINE_PROCEDURE(glTexParameterf);
 DEFINE_PROCEDURE(glTexParameteri);

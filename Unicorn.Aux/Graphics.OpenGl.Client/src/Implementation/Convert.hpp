@@ -145,12 +145,35 @@ namespace detail
 		}
 	};
 
+	template <typename T, typename U, size_t L>
+	struct Converter<T, U[L], void>
+	{
+		constexpr Converter() {}
+
+		inline void operator()(const T &in, U (&out)[L])
+		{
+			Convert(in, out[0]);
+		}
+	};
+
 	template <typename U>
 	struct Converter<glm::dmat4, U[], void>
 	{
 		constexpr Converter() {}
 
 		inline void operator()(const glm::dmat4 &in, U (&out)[])
+		{
+			for (size_t i = 0; i < 16; ++i)
+				Convert(in[i / 4][i % 4], out[i]);
+		}
+	};
+
+	template <typename U>
+	struct Converter<glm::dmat4, U[16], void>
+	{
+		constexpr Converter() {}
+
+		inline void operator()(const glm::dmat4 &in, U (&out)[16])
 		{
 			for (size_t i = 0; i < 16; ++i)
 				Convert(in[i / 4][i % 4], out[i]);
@@ -231,12 +254,35 @@ namespace detail
 		}
 	};
 
+	template <typename T, typename U, size_t L>
+	struct ColorOrNormalConverter<T, U[L], void>
+	{
+		constexpr ColorOrNormalConverter() {}
+
+		inline void operator()(const T &in, U (&out)[L])
+		{
+			ConvertColorOrNormal(in, out[0]);
+		}
+	};
+
 	template <typename U>
 	struct ColorOrNormalConverter<glm::dmat4, U[], void>
 	{
 		constexpr ColorOrNormalConverter() {}
 
 		inline void operator()(const glm::dmat4 &in, U (&out)[])
+		{
+			for (size_t i = 0; i < 16; ++i)
+				ConvertColorOrNormal(in[i / 4][i % 4], out[i]);
+		}
+	};
+
+	template <typename U>
+	struct ColorOrNormalConverter<glm::dmat4, U[16], void>
+	{
+		constexpr ColorOrNormalConverter() {}
+
+		inline void operator()(const glm::dmat4 &in, U (&out)[16])
 		{
 			for (size_t i = 0; i < 16; ++i)
 				ConvertColorOrNormal(in[i / 4][i % 4], out[i]);

@@ -23,37 +23,31 @@ extern "C"
 
 	void glBindVertexArray(GLuint array)
 	{
-		cout << "Calling glBindVertexArray." << endl;
 		Originals::gl_core::BindVertexArray(array);
 	}
 
 	void glEnableVertexAttribArray(GLuint index)
 	{
-		cout << "Calling glEnableVertexAttribArray." << endl;
 		Originals::gl_core::EnableVertexAttribArray(index);
 	}
 
 	void glDisableVertexAttribArray(GLuint index)
 	{
-		cout << "Calling glDisableVertexAttribArray." << endl;
 		Originals::gl_core::DisableVertexAttribArray(index);
 	}
 
 	void glVertexAttribPointer(GLuint index, GLint size, GLenum type, GLboolean normalized, GLsizei stride, const GLvoid *pointer)
 	{
-		cout << "Calling glVertexAttribPointer." << endl;
 		Originals::gl_core::VertexAttribPointer(index, size, type, normalized, stride, pointer);
 	}
 
 	void glVertexAttribIPointer(GLuint index, GLint size, GLenum type, GLsizei stride, const GLvoid *pointer)
 	{
-		cout << "Calling glVertexAttribIPointer." << endl;
 		Originals::gl_core::VertexAttribIPointer(index, size, type, stride, pointer);
 	}
 
 	void glVertexAttribLPointer(GLuint index, GLint size, GLenum type, GLsizei stride, const GLvoid *pointer)
 	{
-		cout << "Calling glVertexAttribLPointer." << endl;
 		Originals::gl_core::VertexAttribLPointer(index, size, type, stride, pointer);
 	}
 }

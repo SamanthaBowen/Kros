@@ -1,8 +1,5 @@
-#include <iostream>
-
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include "Originals/gl_core.hpp"
 #include <GL/gl.h>
 
 using namespace std;
@@ -80,6 +77,11 @@ extern "C"
 		GetProgram(program).DetachShader(GetShader(shader));
 	}
 
+	GLint glGetAttribLocation(GLuint program, const GLchar *name)
+	{
+		return GetProgram(program).GetAttributeLocation(name);
+	}
+
 	void glBindAttribLocation(GLuint program, GLuint index, const GLchar *name)
 	{
 		GetProgram(program).BindAttributeLocation(index, name);
@@ -106,6 +108,7 @@ extern "C"
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
 DEFINE_PROCEDURE(glCreateProgram);
+DEFINE_PROCEDURE(glDeleteProgram);
 DEFINE_PROCEDURE(glGetProgramiv);
 DEFINE_PROCEDURE(glGetActiveUniform);
 DEFINE_PROCEDURE(glGetAttachedShaders);
@@ -116,6 +119,7 @@ DEFINE_PROCEDURE(glGetUniformdv);
 DEFINE_PROCEDURE(glGetUniformLocation);
 DEFINE_PROCEDURE(glAttachShader);
 DEFINE_PROCEDURE(glDetachShader);
+DEFINE_PROCEDURE(glGetAttribLocation);
 DEFINE_PROCEDURE(glBindAttribLocation);
 DEFINE_PROCEDURE(glLinkProgram);
 DEFINE_PROCEDURE(glUseProgram);

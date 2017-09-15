@@ -40,8 +40,16 @@ extern "C"
 		vector<basic_string<GLchar>> sources;
 		sources.reserve(count);
 
-		for (size_t i = 0; i < count; ++i)
-			sources.push_back(basic_string<GLchar>(string[i], length[i]));
+		if (length)
+		{
+			for (size_t i = 0; i < count; ++i)
+				sources.push_back(basic_string<GLchar>(string[i], length[i]));
+		}
+		else
+		{
+			for (size_t i = 0; i < count; ++i)
+				sources.push_back(basic_string<GLchar>(string[i]));
+		}
 
 		GetShader(shader).SetSource(move(sources));
 	}

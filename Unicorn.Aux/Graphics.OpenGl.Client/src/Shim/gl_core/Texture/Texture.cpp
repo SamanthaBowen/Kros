@@ -29,23 +29,6 @@ extern "C"
 		Originals::gl_core::ActiveTexture(texture);
 	}
 
-	// TODO: glTexImage*Multisample Variants
-
-	void glTexImage1D(GLenum target, GLint level, GLint internalFormat, GLsizei width, GLint border, GLenum format, GLenum type, const GLvoid *data)
-	{
-		Originals::gl_core::TexImage1D(target, level, internalFormat, width, border, format, type, data);
-	}
-
-	void glTexImage2D(GLenum target, GLint level, GLint internalFormat, GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, const GLvoid *data)
-	{
-		Originals::gl_core::TexImage2D(target, level, internalFormat, width, height, border, format, type, data);
-	}
-
-	void glTexImage3D(GLenum target, GLint level, GLint internalFormat, GLsizei width, GLsizei height, GLsizei depth, GLint border, GLenum format, GLenum type, const GLvoid *data)
-	{
-		Originals::gl_core::TexImage3D(target, level, internalFormat, width, height, depth, border, format, type, data);
-	}
-
 	void glTexParameterf(GLenum target, GLenum pname, GLfloat param)
 	{
 		Originals::gl_core::TexParameterf(target, pname, param);
@@ -73,7 +56,6 @@ DEFINE_PROCEDURE(glGenTextures);
 DEFINE_PROCEDURE(glDeleteTextures);
 DEFINE_PROCEDURE(glBindTexture);
 DEFINE_PROCEDURE(glActiveTexture);
-DEFINE_PROCEDURE(glTexImage2D);
 DEFINE_PROCEDURE(glTexParameterf);
 DEFINE_PROCEDURE(glTexParameteri);
 DEFINE_PROCEDURE(glPixelStoref);

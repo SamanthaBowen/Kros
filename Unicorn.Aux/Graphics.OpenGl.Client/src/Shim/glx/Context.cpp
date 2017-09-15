@@ -41,7 +41,10 @@ extern "C"
 		cout << "Calling glXMakeCurrent." << endl;
 
 		auto result = original(dpy, drawable, ctx);
-		Context::CurrentContext = new Context();
+
+		if (!Context::CurrentContext)
+			Context::CurrentContext = new Context();
+
 		return result;
 	}
 

@@ -14,16 +14,6 @@ extern "C"
 		Originals::gl_core::ReadPixels(x, y, width, height, format, type, data);
 	}
 
-	void glClear(GLbitfield mask)
-	{
-		Originals::gl_core::Clear(mask);
-	}
-
-	void glClearColor(GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha)
-	{
-		Originals::gl_core::ClearColor(red, green, blue, alpha);
-	}
-
 	void glBlendEquationSeparate(GLenum modeRGB, GLenum modeAlpha)
 	{
 		Originals::gl_core::BlendEquationSeparate(modeRGB, modeAlpha);
@@ -32,6 +22,16 @@ extern "C"
 	void glBlendEquationSeparatei(GLuint buf, GLenum modeRGB, GLenum modeAlpha)
 	{
 		Originals::gl_core::BlendEquationSeparatei(buf, modeRGB, modeAlpha);
+	}
+
+	void glBlendFunc(GLenum sfactor, GLenum dfactor)
+	{
+		Originals::gl_core::BlendFunc(sfactor, dfactor);
+	}
+
+	void glBlendFunci(GLuint buf, GLenum sfactor, GLenum dfactor)
+	{
+		Originals::gl_core::BlendFunci(buf, sfactor, dfactor);
 	}
 
 	void glBlendFuncSeparate(GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha)
@@ -48,9 +48,9 @@ extern "C"
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
 DEFINE_PROCEDURE(glReadPixels);
-DEFINE_PROCEDURE(glClear);
-DEFINE_PROCEDURE(glClearColor);
 DEFINE_PROCEDURE(glBlendEquationSeparate);
 DEFINE_PROCEDURE(glBlendEquationSeparatei);
+DEFINE_PROCEDURE(glBlendFunc);
+DEFINE_PROCEDURE(glBlendFunci);
 DEFINE_PROCEDURE(glBlendFuncSeparate);
 DEFINE_PROCEDURE(glBlenFuncSeparatei);

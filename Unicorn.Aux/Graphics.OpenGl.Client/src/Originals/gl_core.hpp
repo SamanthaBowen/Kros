@@ -6,7 +6,12 @@
 #include <type_traits>
 #include <GL/glcorearb.h>
 
-#define DECLARE_ORIGINAL_GL(name) extern decltype(gl ## name) *const name
+#include "Originals/Macros.hpp"
+
+#include "gl_core/BufferObject.hpp"
+#include "gl_core/Framebuffer.hpp"
+#include "gl_core/Program.hpp"
+#include "gl_core/Texture.hpp"
 
 namespace Unicorn
 {
@@ -29,11 +34,6 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(IsEnabled);
 		DECLARE_ORIGINAL_GL(IsEnabledi);
 
-		// Buffer Objects
-		DECLARE_ORIGINAL_GL(BindBuffer);
-		DECLARE_ORIGINAL_GL(BufferData);
-		DECLARE_ORIGINAL_GL(GenBuffers);
-
 		// Context
 		DECLARE_ORIGINAL_GL(DebugMessageCallback);
 		DECLARE_ORIGINAL_GL(DebugMessageControl);
@@ -42,24 +42,6 @@ namespace Originals
 
 		// Error
 		DECLARE_ORIGINAL_GL(GetError);
-
-		// Framebuffer
-		DECLARE_ORIGINAL_GL(BindFramebuffer);
-		DECLARE_ORIGINAL_GL(BlendEquationSeparate);
-		DECLARE_ORIGINAL_GL(BlendEquationSeparatei);
-		DECLARE_ORIGINAL_GL(BlendFuncSeparate);
-		DECLARE_ORIGINAL_GL(BlendFuncSeparatei);
-		DECLARE_ORIGINAL_GL(Clear);
-		DECLARE_ORIGINAL_GL(ClearColor);
-		DECLARE_ORIGINAL_GL(DeleteFramebuffers);
-		DECLARE_ORIGINAL_GL(DrawBuffer);
-		DECLARE_ORIGINAL_GL(FramebufferTexture);
-		DECLARE_ORIGINAL_GL(FramebufferTexture1D);
-		DECLARE_ORIGINAL_GL(FramebufferTexture2D);
-		DECLARE_ORIGINAL_GL(FramebufferTexture3D);
-		DECLARE_ORIGINAL_GL(GenFramebuffers);
-		DECLARE_ORIGINAL_GL(ReadBuffer);
-		DECLARE_ORIGINAL_GL(ReadPixels);
 
 		// Get
 		DECLARE_ORIGINAL_GL(GetBooleanv);
@@ -76,52 +58,24 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(GetInteger64i_v);
 		DECLARE_ORIGINAL_GL(GetStringi);
 
-		// Program
-		DECLARE_ORIGINAL_GL(AttachShader);
-		DECLARE_ORIGINAL_GL(BindAttribLocation);
-		DECLARE_ORIGINAL_GL(CreateProgram);
-		DECLARE_ORIGINAL_GL(DeleteProgram);
-		DECLARE_ORIGINAL_GL(DetachShader);
-		DECLARE_ORIGINAL_GL(GetActiveUniform);
-		DECLARE_ORIGINAL_GL(GetAttachedShaders);
-		DECLARE_ORIGINAL_GL(GetProgramiv);
-		DECLARE_ORIGINAL_GL(GetUniformfv);
-		DECLARE_ORIGINAL_GL(GetUniformiv);
-		DECLARE_ORIGINAL_GL(GetUniformuiv);
-		DECLARE_ORIGINAL_GL(GetUniformdv);
-		DECLARE_ORIGINAL_GL(GetUniformLocation);
-		DECLARE_ORIGINAL_GL(LinkProgram);
-		DECLARE_ORIGINAL_GL(UseProgram);
-		DECLARE_ORIGINAL_GL(ValidateProgram);
+		// Labels
+		DECLARE_ORIGINAL_GL(ObjectLabel);
+		DECLARE_ORIGINAL_GL(ObjectPtrLabel);
+		DECLARE_ORIGINAL_GL(GetObjectLabel);
+		DECLARE_ORIGINAL_GL(GetObjectPtrLabel);
 
-		// Program Uniforms
-		DECLARE_ORIGINAL_GL(ProgramUniform1f);
-		DECLARE_ORIGINAL_GL(ProgramUniform2f);
-		DECLARE_ORIGINAL_GL(ProgramUniform3f);
-		DECLARE_ORIGINAL_GL(ProgramUniform4f);
-		DECLARE_ORIGINAL_GL(ProgramUniform1i);
-		DECLARE_ORIGINAL_GL(ProgramUniform2i);
-		DECLARE_ORIGINAL_GL(ProgramUniform3i);
-		DECLARE_ORIGINAL_GL(ProgramUniform4i);
-		DECLARE_ORIGINAL_GL(ProgramUniform1ui);
-		DECLARE_ORIGINAL_GL(ProgramUniform2ui);
-		DECLARE_ORIGINAL_GL(ProgramUniform3ui);
-		DECLARE_ORIGINAL_GL(ProgramUniform4ui);
-		DECLARE_ORIGINAL_GL(ProgramUniform1fv);
-		DECLARE_ORIGINAL_GL(ProgramUniform2fv);
-		DECLARE_ORIGINAL_GL(ProgramUniform3fv);
-		DECLARE_ORIGINAL_GL(ProgramUniform4fv);
-		DECLARE_ORIGINAL_GL(ProgramUniform1iv);
-		DECLARE_ORIGINAL_GL(ProgramUniform2iv);
-		DECLARE_ORIGINAL_GL(ProgramUniform3iv);
-		DECLARE_ORIGINAL_GL(ProgramUniform4iv);
-		DECLARE_ORIGINAL_GL(ProgramUniform1uiv);
-		DECLARE_ORIGINAL_GL(ProgramUniform2uiv);
-		DECLARE_ORIGINAL_GL(ProgramUniform3uiv);
-		DECLARE_ORIGINAL_GL(ProgramUniform4uiv);
-		DECLARE_ORIGINAL_GL(ProgramUniformMatrix2fv);
-		DECLARE_ORIGINAL_GL(ProgramUniformMatrix3fv);
-		DECLARE_ORIGINAL_GL(ProgramUniformMatrix4fv);
+		// Post Fragment
+		DECLARE_ORIGINAL_GL(DepthFunc);
+		DECLARE_ORIGINAL_GL(StencilFunc);
+		DECLARE_ORIGINAL_GL(StencilFuncSeparate);
+		DECLARE_ORIGINAL_GL(StencilOp);
+		DECLARE_ORIGINAL_GL(StencilOpSeparate);
+
+		// Rasterization
+		DECLARE_ORIGINAL_GL(CullFace);
+		DECLARE_ORIGINAL_GL(FrontFace);
+		DECLARE_ORIGINAL_GL(PolygonMode);
+		DECLARE_ORIGINAL_GL(PolygonOffset);
 
 		// Shader
 		DECLARE_ORIGINAL_GL(CompileShader);
@@ -131,18 +85,12 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(GetShaderSource);
 		DECLARE_ORIGINAL_GL(ShaderSource);
 
-		// Texture
-		DECLARE_ORIGINAL_GL(ActiveTexture);
-		DECLARE_ORIGINAL_GL(BindTexture);
-		DECLARE_ORIGINAL_GL(DeleteTextures);
-		DECLARE_ORIGINAL_GL(GenTextures);
-		DECLARE_ORIGINAL_GL(TexImage1D);
-		DECLARE_ORIGINAL_GL(TexImage2D);
-		DECLARE_ORIGINAL_GL(TexImage3D);
-		DECLARE_ORIGINAL_GL(TexParameterf);
-		DECLARE_ORIGINAL_GL(TexParameteri);
-		DECLARE_ORIGINAL_GL(PixelStoref);
-		DECLARE_ORIGINAL_GL(PixelStorei);
+		// Syncs
+		DECLARE_ORIGINAL_GL(ClientWaitSync);
+		DECLARE_ORIGINAL_GL(DeleteSync);
+		DECLARE_ORIGINAL_GL(FenceSync);
+		DECLARE_ORIGINAL_GL(GetSynciv);
+		DECLARE_ORIGINAL_GL(WaitSync);
 
 		// Vertex Array Objects
 		DECLARE_ORIGINAL_GL(BindVertexArray);
@@ -156,10 +104,14 @@ namespace Originals
 
 		// Vertex Array Object Drawing
 		DECLARE_ORIGINAL_GL(DrawArrays);
+		DECLARE_ORIGINAL_GL(DrawElements);
+		DECLARE_ORIGINAL_GL(DrawElementsBaseVertex);
 
 		// Viewport
-		DECLARE_ORIGINAL_GL(Viewport);
+		DECLARE_ORIGINAL_GL(DepthRange);
+		DECLARE_ORIGINAL_GL(DepthRangef);
 		DECLARE_ORIGINAL_GL(Scissor);
+		DECLARE_ORIGINAL_GL(Viewport);
 	}
 }
 }

@@ -39,10 +39,13 @@ namespace detail
 			void AttachShader(ShaderRef shader);
 			void DetachShader(ShaderRef shader);
 
-			void BindAttributeLocation(GLuint index, const GLchar *name);
-
 			void Link();
 			void Validate();
+
+			void GetInfoLog(GLsizei maxLength, GLsizei *length, GLchar *infoLog);
+
+			GLint GetAttributeLocation(const GLchar *name);
+			void BindAttributeLocation(GLuint index, const GLchar *name);
 
 			GLint GetUniformLocation(const GLchar *name);
 			void GetActiveUniform(GLuint index, GLsizei bufSize, GLsizei *length, GLint *size, GLenum *type, GLchar *name);

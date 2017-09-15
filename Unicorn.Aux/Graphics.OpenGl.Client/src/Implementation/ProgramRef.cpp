@@ -1,7 +1,7 @@
 #include "ProgramRef.hpp"
 
 #include <iostream>
-#include "Originals/gl_core.hpp"
+#include "Originals/gl_core/Program.hpp"
 
 using namespace std;
 using namespace glm;
@@ -46,11 +46,6 @@ void ProgramRef::DetachShader(ShaderRef shader)
 	Originals::gl_core::DetachShader(Id, shader.Id);
 }
 
-void ProgramRef::BindAttributeLocation(GLuint index, const GLchar *name)
-{
-	Originals::gl_core::BindAttribLocation(Id, index, name);
-}
-
 void ProgramRef::Link()
 {
 	Originals::gl_core::LinkProgram(Id);
@@ -59,6 +54,21 @@ void ProgramRef::Link()
 void ProgramRef::Validate()
 {
 	Originals::gl_core::ValidateProgram(Id);
+}
+
+void ProgramRef::GetInfoLog(GLsizei maxLength, GLsizei *length, GLchar *infoLog)
+{
+	Originals::gl_core::GetProgramInfoLog(Id, maxLength, length, infoLog);
+}
+
+GLint ProgramRef::GetAttributeLocation(const GLchar *name)
+{
+	return Originals::gl_core::GetAttribLocation(Id, name);
+}
+
+void ProgramRef::BindAttributeLocation(GLuint index, const GLchar *name)
+{
+	Originals::gl_core::BindAttribLocation(Id, index, name);
 }
 
 GLint ProgramRef::GetUniformLocation(const GLchar *name)

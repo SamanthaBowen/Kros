@@ -1,10 +1,34 @@
 #include "ShaderRef.hpp"
 
 #include <iostream>
+
+#include <glslang/Public/ShaderLang.h>
+#include "Implementation/Context.hpp"
 #include "Originals/gl_core.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+
+namespace
+{
+	class Glslang
+	{
+		private:
+			static Glslang Instance;
+
+			Glslang()
+			{
+				glslang::InitializeProcess();
+			}
+
+			~Glslang()
+			{
+				glslang::FinalizeProcess();
+			}
+	};
+
+	Glslang Glslang::Instance;
+}
 
 void ShaderRef::GetParameter(GLenum pname, GLint &param)
 {
@@ -17,7 +41,7 @@ void ShaderRef::GetParameter(GLenum pname, GLint &param)
 			param = GetShaderType();
 			break;
 		default:
-			Originals::gl_core::GetShaderiv(mId, pname, &param);
+			Originals::gl_core::GetShaderiv(Id, pname, &param);
 			break;
 	}
 }
@@ -31,7 +55,7 @@ void ShaderRef::GetParameter(GLenum pname, GLint (&param)[])
 			GetParameter(pname, param[0]);
 			break;
 		default:
-			Originals::gl_core::GetShaderiv(mId, pname, &param[0]);
+			Originals::gl_core::GetShaderiv(Id, pname, &param[0]);
 			break;
 	}
 }
@@ -40,7 +64,7 @@ GLenum ShaderRef::GetShaderType()
 {
 	GLenum shaderType;
 
-	Originals::gl_core::GetShaderiv(mId, GL_SHADER_TYPE, reinterpret_cast<GLint*>(&shaderType));
+	Originals::gl_core::GetShaderiv(Id, GL_SHADER_TYPE, reinterpret_cast<GLint*>(&shaderType));
 	return shaderType;
 }
 
@@ -48,7 +72,7 @@ GLsizei ShaderRef::GetSourceLength()
 {
 	GLint sourceLength;
 
-	Originals::gl_core::GetShaderiv(mId, GL_SHADER_SOURCE_LENGTH, &sourceLength);
+	Originals::gl_core::GetShaderiv(Id, GL_SHADER_SOURCE_LENGTH, &sourceLength);
 	return sourceLength;
 }
 
@@ -60,7 +84,7 @@ basic_string<GLchar> ShaderRef::GetSource()
 	// Reserve to include Null Terminator to be written.
 	str.reserve(length + 1);
 
-	Originals::gl_core::GetShaderSource(mId, length + 1, &length, &str[0]);
+	Originals::gl_core::GetShaderSource(Id, length + 1, &length, &str[0]);
 
 	// Remove written Null Terminator.
 	str.pop_back();
@@ -70,20 +94,165 @@ basic_string<GLchar> ShaderRef::GetSource()
 
 void ShaderRef::GetSource(GLsizei bufSize, GLsizei *length, GLchar *source)
 {
-	Originals::gl_core::GetShaderSource(mId, bufSize, length, source);
+	Originals::gl_core::GetShaderSource(Id, bufSize, length, source);
 }
 
-void ShaderRef::SetSource(GLsizei count, const GLchar *const *string, const GLint *length)
+static TBuiltInResource GetGlslangResource();
+
+void ShaderRef::SetSource(vector<basic_string<GLchar>> sources)
 {
-	if (GetShaderType() == GL_FRAGMENT_SHADER)
+	// TODO: Save old source.
+
+	vector<const GLchar *> strings;
+	vector<GLsizei> lengths;
+
+	strings.reserve(sources.size());
+	lengths.reserve(sources.size());
+
+	for (size_t i = 0; i < sources.size(); ++i)
 	{
-		cout << "Ermergerh! A new Pokemanz! Fragment Shader, I choose you!" << endl;
+		strings.push_back(sources[i].data());
+		lengths.push_back(sources[i].size());
 	}
 
-	Originals::gl_core::ShaderSource(mId, count, string, length);
+	if (GetShaderType() == GL_VERTEX_SHADER)
+	{
+		glslang::TShader shader(EShLangVertex);
+		shader.setEnvInput(glslang::EShSourceGlsl, EShLangVertex, glslang::EShClientOpenGL, 110);
+		shader.setPreamble("#define main unicorn_OriginalMain\n");
+		shader.setStringsWithLengths(strings.data(), lengths.data(), sources.size());
+
+		TBuiltInResource resources = GetGlslangResource();
+		std::string adaptedSource;
+		glslang::TShader::ForbidIncluder includer;
+
+		if (!shader.preprocess(&resources, 110, ENoProfile, false, true, EShMsgOnlyPreprocessor, &adaptedSource, includer))
+		{
+			cout << "Failed to Preprocess Vertex Shader" << endl;
+			// TODO: Error
+		}
+
+		sources.clear();
+		sources.push_back(adaptedSource);
+		sources.push_back
+		(
+			"\n"
+			"uniform int unicorn_FramebufferId;\n"
+			"uniform mat4 unicorn_PostProjectionMatrix;\n"
+			"void main()\n"
+			"{\n"
+			"	unicorn_OriginalMain();\n"
+			"	gl_Position = unicorn_PostProjectionMatrix * gl_Position;\n"
+			"}\n"
+		);
+
+		strings.clear();
+		lengths.clear();
+
+		for (size_t i = 0; i < sources.size(); ++i)
+		{
+			strings.push_back(sources[i].data());
+			lengths.push_back(sources[i].size());
+		}
+
+		Originals::gl_core::ShaderSource(Id, sources.size(), strings.data(), lengths.data());
+	}
+	else
+		Originals::gl_core::ShaderSource(Id, sources.size(), strings.data(), lengths.data());
 }
 
 void ShaderRef::Compile()
 {
-	Originals::gl_core::CompileShader(mId);
+	Originals::gl_core::CompileShader(Id);
+}
+
+#define GL_GLEXT_PROTOTYPES
+#include <GL/glext.h>
+
+static TBuiltInResource GetGlslangResource()
+{
+	auto &context = *Context::CurrentContext;
+	TBuiltInResource resource;
+
+	// TODO: Replace *_ARB macros with the vanilla ones.
+	context.Get(GL_MAX_LIGHTS, resource.maxLights);
+	context.Get(GL_MAX_CLIP_PLANES, resource.maxClipPlanes);
+	context.Get(GL_MAX_TEXTURE_UNITS, resource.maxTextureUnits);
+	context.Get(GL_MAX_TEXTURE_COORDS_ARB, resource.maxTextureCoords);
+	context.Get(GL_MAX_VERTEX_ATTRIBS, resource.maxVertexAttribs);
+	context.Get(GL_MAX_VERTEX_UNIFORM_COMPONENTS, resource.maxVertexUniformComponents);
+	context.Get(GL_MAX_VARYING_FLOATS, resource.maxVaryingFloats);
+	context.Get(GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS, resource.maxVertexTextureImageUnits);
+	context.Get(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, resource.maxCombinedTextureImageUnits);
+	context.Get(GL_MAX_TEXTURE_IMAGE_UNITS, resource.maxTextureImageUnits);
+	context.Get(GL_MAX_FRAGMENT_UNIFORM_COMPONENTS, resource.maxFragmentUniformComponents);
+	context.Get(GL_MAX_DRAW_BUFFERS, resource.maxDrawBuffers);
+	context.Get(GL_MAX_VERTEX_UNIFORM_VECTORS, resource.maxVertexUniformVectors);
+	context.Get(GL_MAX_VARYING_VECTORS, resource.maxVaryingVectors);
+	context.Get(GL_MAX_FRAGMENT_UNIFORM_VECTORS, resource.maxFragmentUniformVectors);
+
+	// TODO: Bleh, close enough?
+	context.Get(GL_MAX_VERTEX_OUTPUT_COMPONENTS, resource.maxVertexOutputVectors);
+	context.Get(GL_MAX_FRAGMENT_INPUT_COMPONENTS, resource.maxFragmentInputVectors);
+
+	context.Get(GL_MIN_PROGRAM_TEXEL_OFFSET, resource.minProgramTexelOffset);
+	context.Get(GL_MAX_PROGRAM_TEXEL_OFFSET, resource.maxProgramTexelOffset);
+	context.Get(GL_MAX_CLIP_DISTANCES, resource.maxClipDistances);
+	context.Get(GL_MAX_COMPUTE_WORK_GROUP_COUNT, 0, resource.maxComputeWorkGroupCountX);
+	context.Get(GL_MAX_COMPUTE_WORK_GROUP_COUNT, 1, resource.maxComputeWorkGroupCountY);
+	context.Get(GL_MAX_COMPUTE_WORK_GROUP_COUNT, 2, resource.maxComputeWorkGroupCountZ);
+	context.Get(GL_MAX_COMPUTE_WORK_GROUP_SIZE, 0, resource.maxComputeWorkGroupSizeX);
+	context.Get(GL_MAX_COMPUTE_WORK_GROUP_SIZE, 1, resource.maxComputeWorkGroupSizeY);
+	context.Get(GL_MAX_COMPUTE_WORK_GROUP_SIZE, 2, resource.maxComputeWorkGroupSizeZ);
+	context.Get(GL_MAX_COMPUTE_UNIFORM_COMPONENTS, resource.maxComputeUniformComponents);
+	context.Get(GL_MAX_COMPUTE_TEXTURE_IMAGE_UNITS, resource.maxComputeTextureImageUnits);
+	context.Get(GL_MAX_COMPUTE_IMAGE_UNIFORMS, resource.maxComputeImageUniforms);
+	context.Get(GL_MAX_COMPUTE_ATOMIC_COUNTERS, resource.maxComputeAtomicCounters);
+	context.Get(GL_MAX_COMPUTE_ATOMIC_COUNTER_BUFFERS, resource.maxComputeAtomicCounterBuffers);
+	context.Get(GL_MAX_VARYING_COMPONENTS, resource.maxVaryingComponents);
+	context.Get(GL_MAX_VERTEX_OUTPUT_COMPONENTS, resource.maxVertexOutputComponents);
+	context.Get(GL_MAX_GEOMETRY_INPUT_COMPONENTS, resource.maxGeometryInputComponents);
+	context.Get(GL_MAX_GEOMETRY_OUTPUT_COMPONENTS, resource.maxGeometryOutputComponents);
+	context.Get(GL_MAX_FRAGMENT_INPUT_COMPONENTS, resource.maxFragmentInputComponents);
+	context.Get(GL_MAX_IMAGE_UNITS, resource.maxImageUnits);
+	context.Get(GL_MAX_COMBINED_IMAGE_UNITS_AND_FRAGMENT_OUTPUTS, resource.maxCombinedImageUnitsAndFragmentOutputs);
+	context.Get(GL_MAX_COMBINED_SHADER_OUTPUT_RESOURCES, resource.maxCombinedShaderOutputResources);
+	context.Get(GL_MAX_IMAGE_SAMPLES, resource.maxImageSamples);
+	context.Get(GL_MAX_VERTEX_IMAGE_UNIFORMS, resource.maxVertexImageUniforms);
+	context.Get(GL_MAX_TESS_CONTROL_IMAGE_UNIFORMS, resource.maxTessControlImageUniforms);
+	context.Get(GL_MAX_TESS_EVALUATION_IMAGE_UNIFORMS, resource.maxTessEvaluationImageUniforms);
+	context.Get(GL_MAX_GEOMETRY_IMAGE_UNIFORMS, resource.maxGeometryImageUniforms);
+	context.Get(GL_MAX_FRAGMENT_IMAGE_UNIFORMS, resource.maxFragmentImageUniforms);
+	context.Get(GL_MAX_COMBINED_IMAGE_UNIFORMS, resource.maxCombinedImageUniforms);
+	context.Get(GL_MAX_GEOMETRY_TEXTURE_IMAGE_UNITS, resource.maxGeometryTextureImageUnits);
+	context.Get(GL_MAX_GEOMETRY_OUTPUT_VERTICES, resource.maxGeometryOutputVertices);
+	context.Get(GL_MAX_GEOMETRY_TOTAL_OUTPUT_COMPONENTS, resource.maxGeometryTotalOutputComponents);
+	context.Get(GL_MAX_GEOMETRY_UNIFORM_COMPONENTS, resource.maxGeometryUniformComponents);
+	context.Get(GL_MAX_GEOMETRY_VARYING_COMPONENTS_ARB, resource.maxGeometryVaryingComponents);
+	context.Get(GL_MAX_TESS_CONTROL_INPUT_COMPONENTS, resource.maxTessControlInputComponents);
+	context.Get(GL_MAX_TESS_CONTROL_OUTPUT_COMPONENTS, resource.maxTessControlOutputComponents);
+	context.Get(GL_MAX_TESS_CONTROL_TEXTURE_IMAGE_UNITS, resource.maxTessControlTextureImageUnits);
+	context.Get(GL_MAX_TESS_CONTROL_UNIFORM_COMPONENTS, resource.maxTessControlUniformComponents);
+	context.Get(GL_MAX_TESS_CONTROL_TOTAL_OUTPUT_COMPONENTS, resource.maxTessControlTotalOutputComponents);
+	context.Get(GL_MAX_TESS_EVALUATION_INPUT_COMPONENTS, resource.maxTessEvaluationInputComponents);
+	context.Get(GL_MAX_TESS_EVALUATION_OUTPUT_COMPONENTS, resource.maxTessEvaluationOutputComponents);
+	context.Get(GL_MAX_TESS_EVALUATION_TEXTURE_IMAGE_UNITS, resource.maxTessEvaluationTextureImageUnits);
+	context.Get(GL_MAX_TESS_EVALUATION_UNIFORM_COMPONENTS, resource.maxTessEvaluationUniformComponents);
+	context.Get(GL_MAX_TESS_PATCH_COMPONENTS, resource.maxTessPatchComponents);
+	context.Get(GL_PATCH_VERTICES, resource.maxPatchVertices);
+	context.Get(GL_MAX_TESS_GEN_LEVEL, resource.maxTessGenLevel);
+	context.Get(GL_MAX_VIEWPORTS, resource.maxViewports);
+	context.Get(GL_MAX_VERTEX_ATOMIC_COUNTERS, resource.maxVertexAtomicCounters);
+	context.Get(GL_MAX_TESS_CONTROL_ATOMIC_COUNTERS, resource.maxTessControlAtomicCounters);
+	context.Get(GL_MAX_TESS_EVALUATION_ATOMIC_COUNTERS, resource.maxTessEvaluationAtomicCounters);
+	context.Get(GL_MAX_GEOMETRY_ATOMIC_COUNTERS, resource.maxGeometryAtomicCounters);
+	context.Get(GL_MAX_FRAGMENT_ATOMIC_COUNTERS, resource.maxFragmentAtomicCounters);
+	context.Get(GL_MAX_COMBINED_ATOMIC_COUNTERS, resource.maxCombinedAtomicCounters);
+
+	// TODO: Close enough?
+	context.Get(GL_MAX_ATOMIC_COUNTER_BUFFER_BINDINGS, resource.maxAtomicCounterBindings);
+
+	// TODO: Finish.
+
+	return resource;
 }

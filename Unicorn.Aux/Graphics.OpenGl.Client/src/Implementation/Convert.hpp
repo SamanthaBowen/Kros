@@ -112,7 +112,7 @@ namespace detail
 	};
 
 	template <typename U>
-	struct Converter<glm::dmat4, U, void>
+	struct Converter<glm::dmat4, U, decltype(std::declval<U>()[size_t()], void())>
 	{
 		constexpr Converter() {}
 
@@ -120,6 +120,17 @@ namespace detail
 		{
 			for (size_t i = 0; i < 16; ++i)
 				Convert(in[i / 4][i % 4], out[i]);
+		}
+	};
+
+	template <typename U>
+	struct Converter<glm::dmat4, U, std::enable_if_t<std::is_arithmetic<U>::value>>
+	{
+		constexpr Converter() {}
+
+		inline void operator()(const glm::dmat4 &in, U &out)
+		{
+			// TODO: Push error.
 		}
 	};
 
@@ -135,7 +146,7 @@ namespace detail
 	};
 
 	template <typename T, typename U>
-	struct Converter<T, U[], void>
+	struct Converter<T, U[], std::enable_if_t<!std::is_same<T, glm::dmat4>::value>>
 	{
 		constexpr Converter() {}
 
@@ -156,7 +167,7 @@ namespace detail
 		}
 	};
 
-	template <typename U>
+	/*template <typename U>
 	struct Converter<glm::dmat4, U[], void>
 	{
 		constexpr Converter() {}
@@ -166,7 +177,7 @@ namespace detail
 			for (size_t i = 0; i < 16; ++i)
 				Convert(in[i / 4][i % 4], out[i]);
 		}
-	};
+	};*/
 
 	template <typename U>
 	struct Converter<glm::dmat4, U[16], void>
@@ -225,7 +236,7 @@ namespace detail
 	};
 
 	template <typename U>
-	struct ColorOrNormalConverter<glm::dmat4, U, void>
+	struct ColorOrNormalConverter<glm::dmat4, U, decltype(std::declval<U>()[size_t()], void())>
 	{
 		constexpr ColorOrNormalConverter() {}
 
@@ -233,6 +244,17 @@ namespace detail
 		{
 			for (size_t i = 0; i < 16; ++i)
 				ConvertColorOrNormal(in[i / 4][i % 4], out[i]);
+		}
+	};
+
+	template <typename U>
+	struct ColorOrNormalConverter<glm::dmat4, U, std::enable_if_t<std::is_arithmetic<U>::value>>
+	{
+		constexpr ColorOrNormalConverter() {}
+
+		inline void operator()(const glm::dmat4 &in, U &out)
+		{
+			// TODO: Push error.
 		}
 	};
 
@@ -244,7 +266,7 @@ namespace detail
 	};
 
 	template <typename T, typename U>
-	struct ColorOrNormalConverter<T, U[], void>
+	struct ColorOrNormalConverter<T, U[], std::enable_if_t<!std::is_same<T, glm::dmat4>::value>>
 	{
 		constexpr ColorOrNormalConverter() {}
 
@@ -265,7 +287,7 @@ namespace detail
 		}
 	};
 
-	template <typename U>
+	/*template <typename U>
 	struct ColorOrNormalConverter<glm::dmat4, U[], void>
 	{
 		constexpr ColorOrNormalConverter() {}
@@ -275,7 +297,7 @@ namespace detail
 			for (size_t i = 0; i < 16; ++i)
 				ConvertColorOrNormal(in[i / 4][i % 4], out[i]);
 		}
-	};
+	};*/
 
 	template <typename U>
 	struct ColorOrNormalConverter<glm::dmat4, U[16], void>

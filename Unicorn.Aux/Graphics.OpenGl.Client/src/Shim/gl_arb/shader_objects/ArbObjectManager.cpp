@@ -1,5 +1,8 @@
 #include "ArbObjectManager.hpp"
 
+#include <stdexcept>
+
+using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 ArbObjectManager ArbObjectManager::Instance;
@@ -45,8 +48,7 @@ ArbObjectRef ArbObjectManager::FindObject(ProgramRef program)
 			return ArbObjectRef(index + 1, &data);
 	}
 
-	// TODO: Error.
-	return nullptr;
+	throw logic_error("Program was not created via a ARB extension but access to it was attempted through a ARB extension.");
 }
 
 ArbObjectRef ArbObjectManager::FindObject(ShaderRef shader)
@@ -59,8 +61,7 @@ ArbObjectRef ArbObjectManager::FindObject(ShaderRef shader)
 			return ArbObjectRef(index + 1, &data);
 	}
 
-	// TODO: Error.
-	return nullptr;
+	throw logic_error("Shader was not created via a ARB extension but access to it was attempted through a ARB extension.");
 }
 
 ArbObjectRef ArbObjectManager::CreateProgram()

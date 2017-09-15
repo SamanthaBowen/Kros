@@ -53,7 +53,10 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(ClearColor);
 		DECLARE_ORIGINAL_GL(DeleteFramebuffers);
 		DECLARE_ORIGINAL_GL(DrawBuffer);
+		DECLARE_ORIGINAL_GL(FramebufferTexture);
+		DECLARE_ORIGINAL_GL(FramebufferTexture1D);
 		DECLARE_ORIGINAL_GL(FramebufferTexture2D);
+		DECLARE_ORIGINAL_GL(FramebufferTexture3D);
 		DECLARE_ORIGINAL_GL(GenFramebuffers);
 		DECLARE_ORIGINAL_GL(ReadBuffer);
 		DECLARE_ORIGINAL_GL(ReadPixels);
@@ -133,7 +136,9 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(BindTexture);
 		DECLARE_ORIGINAL_GL(DeleteTextures);
 		DECLARE_ORIGINAL_GL(GenTextures);
+		DECLARE_ORIGINAL_GL(TexImage1D);
 		DECLARE_ORIGINAL_GL(TexImage2D);
+		DECLARE_ORIGINAL_GL(TexImage3D);
 		DECLARE_ORIGINAL_GL(TexParameterf);
 		DECLARE_ORIGINAL_GL(TexParameteri);
 		DECLARE_ORIGINAL_GL(PixelStoref);

@@ -37,7 +37,10 @@ extern "C"
 		if (pname == GL_PROGRAM_OBJECT_ARB)
 			return ArbObjectManager::Instance.FindObject(Context::CurrentContext->GetShaderLayer()->GetCurrentProgram()).Handle;
 		else
-			throw logic_error("glGetHandleARB currently only supports GL_PROGRAM_OBJECT_ARB.");
+		{
+			// TODO: Allow extensions to hook.
+			return 0;
+		}
 	}
 
 	void glDetachObjectARB(GLhandleARB containerObj, GLhandleARB attachedObj)

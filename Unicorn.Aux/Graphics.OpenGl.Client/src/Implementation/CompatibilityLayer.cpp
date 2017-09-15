@@ -1,6 +1,7 @@
 #include "CompatibilityLayer.hpp"
 
 #include <stdexcept>
+#include "Implementation/Context.hpp"
 #include "Originals/gl_compatibility.hpp"
 
 using namespace std;
@@ -27,10 +28,10 @@ inline size_t CompatibilityLayer::GetMatrixStackDepth(const CompatibilityLayer::
 	return matrixStack.size();
 }
 
-CompatibilityLayer::CompatibilityLayer()
+CompatibilityLayer::CompatibilityLayer(Context *context) :
+	mContext(context),
+	mMatrixMode(GL_MODELVIEW)
 {
-	mMatrixMode = GL_MODELVIEW;
-
 	mColorMStack.emplace();
 	mModelviewMStack.emplace();
 	mProjectionMStack.emplace();
@@ -156,8 +157,6 @@ void CompatibilityLayer::PushCurrentMatrix()
 
 void CompatibilityLayer::PopCurrentMatrix()
 {
-	// TODO: Set error if stack.size() <= 1.
-
 	auto &currentStack = GetCurrentMatrixStack();
 
 	if (currentStack.size() > 1)
@@ -165,4 +164,6 @@ void CompatibilityLayer::PopCurrentMatrix()
 		currentStack.pop();
 		UpdateCurrentMatrixStack();
 	}
+	else
+		mContext->PushError(GL_STACK_UNDERFLOW);
 }

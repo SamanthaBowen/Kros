@@ -29,11 +29,21 @@ extern "C"
 		Originals::gl_core::ActiveTexture(texture);
 	}
 
-	// TODO: glTexImage* Variants
+	// TODO: glTexImage*Multisample Variants
+
+	void glTexImage1D(GLenum target, GLint level, GLint internalFormat, GLsizei width, GLint border, GLenum format, GLenum type, const GLvoid *data)
+	{
+		Originals::gl_core::TexImage1D(target, level, internalFormat, width, border, format, type, data);
+	}
 
 	void glTexImage2D(GLenum target, GLint level, GLint internalFormat, GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, const GLvoid *data)
 	{
 		Originals::gl_core::TexImage2D(target, level, internalFormat, width, height, border, format, type, data);
+	}
+
+	void glTexImage3D(GLenum target, GLint level, GLint internalFormat, GLsizei width, GLsizei height, GLsizei depth, GLint border, GLenum format, GLenum type, const GLvoid *data)
+	{
+		Originals::gl_core::TexImage3D(target, level, internalFormat, width, height, depth, border, format, type, data);
 	}
 
 	void glTexParameterf(GLenum target, GLenum pname, GLfloat param)

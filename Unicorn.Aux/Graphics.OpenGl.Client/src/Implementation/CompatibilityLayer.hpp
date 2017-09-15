@@ -31,25 +31,6 @@ namespace detail
 	{
 		friend class Context;
 
-		private:
-			using MatrixStack = std::stack<glm::dmat4>;
-
-			static glm::dmat4 GetMatrix(const MatrixStack &matrixStack);
-			static size_t GetMatrixStackDepth(const MatrixStack &matrixStack);
-
-			glm::dmat4 mPreProjectionTransform;
-			glm::dmat4 mPostProjectionTransform;
-
-			GLenum mMatrixMode;
-			MatrixStack mColorMStack;
-			MatrixStack mModelviewMStack;
-			MatrixStack mProjectionMStack;
-			MatrixStack mTextureMStack;
-
-			CompatibilityLayer();
-
-			MatrixStack &GetCurrentMatrixStack();
-			void UpdateCurrentMatrixStack();
 		public:
 			void SetPreProjectionTransform(const glm::dmat4 &preProjectionTransform);
 			void SetPostProjectionTransform(const glm::dmat4 &postProjectionTransform);
@@ -77,6 +58,27 @@ namespace detail
 			void SetCurrentMatrix(const glm::dmat4 &matrix);
 			void PushCurrentMatrix();
 			void PopCurrentMatrix();
+		private:
+			using MatrixStack = std::stack<glm::dmat4>;
+
+			static glm::dmat4 GetMatrix(const MatrixStack &matrixStack);
+			static size_t GetMatrixStackDepth(const MatrixStack &matrixStack);
+
+			Context *const mContext;
+
+			glm::dmat4 mPreProjectionTransform;
+			glm::dmat4 mPostProjectionTransform;
+
+			GLenum mMatrixMode;
+			MatrixStack mColorMStack;
+			MatrixStack mModelviewMStack;
+			MatrixStack mProjectionMStack;
+			MatrixStack mTextureMStack;
+
+			CompatibilityLayer(Context *context);
+
+			MatrixStack &GetCurrentMatrixStack();
+			void UpdateCurrentMatrixStack();
 	};
 }
 }

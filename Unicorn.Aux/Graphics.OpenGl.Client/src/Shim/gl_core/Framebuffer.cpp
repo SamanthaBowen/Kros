@@ -37,11 +37,24 @@ extern "C"
 		}
 	}
 
-	// TODO: glFramebufferTexture* variants
+	void glFramebufferTexture(GLenum target, GLenum attachment, GLuint texture, GLint level)
+	{
+		Originals::gl_core::FramebufferTexture(target, attachment, texture, level);
+	}
+
+	void glFramebufferTexture1D(GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level)
+	{
+		Originals::gl_core::FramebufferTexture1D(target, attachment, textarget, texture, level);
+	}
 
 	void glFramebufferTexture2D(GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level)
 	{
 		Originals::gl_core::FramebufferTexture2D(target, attachment, textarget, texture, level);
+	}
+
+	void glFramebufferTexture3D(GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level, GLint layer)
+	{
+		Originals::gl_core::FramebufferTexture3D(target, attachment, textarget, texture, level, layer);
 	}
 
 	void glReadBuffer(GLenum mode)

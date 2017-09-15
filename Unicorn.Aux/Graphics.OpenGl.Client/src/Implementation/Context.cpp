@@ -82,6 +82,7 @@ void Context::OriginalGet(GLenum pname, GLuint index, const GLubyte **params)
 
 Context::Context() :
 	mShaderLayer(this),
+	mCompatabilityLayer(this),
 	mCurrentDrawFramebuffer(0),
 	mCurrentReadFramebuffer(0)
 {

@@ -31,9 +31,19 @@ extern "C"
 
 	// TODO: glFramebufferTexture<N>DEXT...
 
+	void glFramebufferTexture1DEXT(GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level)
+	{
+		glFramebufferTexture1D(target, attachment, textarget, texture, level);
+	}
+
 	void glFramebufferTexture2DEXT(GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level)
 	{
 		glFramebufferTexture2D(target, attachment, textarget, texture, level);
+	}
+
+	void glFramebufferTexture3DEXT(GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level, GLint zoffset)
+	{
+		glFramebufferTexture3D(target, attachment, textarget, texture, level, zoffset);
 	}
 }
 

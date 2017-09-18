@@ -11,8 +11,8 @@ using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 ShaderLayer::ShaderLayer(Context *context) :
 	mContext(context),
-	mCurrentProgramId(0),
-	ReservedUniformLocationsCount(0)
+	ReservedUniformLocationsCount(0),
+	mCurrentProgramId(0)
 {
 }
 
@@ -26,11 +26,19 @@ GLuint ShaderLayer::GetReservedUniformLocation(GLuint internalId)
 
 ShaderRef ShaderLayer::CreateShader(GLenum shaderType)
 {
-	return GetShader(Originals::gl_core::CreateShader(shaderType));
+	auto shaderId = Originals::gl_core::CreateShader(shaderType);
+
+	while (mShaders.size() <= shaderId)
+		mShaders.emplace_back();
+
+	mShaders[shaderId].Sources = make_unique<vector<basic_string<GLchar>>>();
+
+	return GetShader(shaderId);
 }
 
 void ShaderLayer::DeleteShader(ShaderRef shader)
 {
+	mShaders[shader.Id].Sources = nullptr;
 	Originals::gl_core::DeleteShader(shader.Id);
 }
 

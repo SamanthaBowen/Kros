@@ -30,7 +30,7 @@ namespace detail
 
 	class ShaderRef
 	{
-		friend class ShaderLayer;
+		friend class detail::ShaderLayer;
 
 		public:
 			const GLuint Id;
@@ -47,8 +47,11 @@ namespace detail
 
 			void Compile();
 		private:
-			constexpr ShaderRef(GLuint id) :
-				Id(id)
+			detail::ShaderLayer *const mLayer;
+
+			constexpr ShaderRef(detail::ShaderLayer *layer, GLuint id) :
+				Id(id),
+				mLayer(layer)
 			{
 			}
 	};

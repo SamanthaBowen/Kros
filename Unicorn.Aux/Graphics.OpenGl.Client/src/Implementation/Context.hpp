@@ -188,7 +188,7 @@ namespace detail
 	{
 		switch (pname)
 		{
-			// TODO: Compatibility Layer
+			// TODO: Everything Implemented in Get(GLenum, T&).
 			default:
 				return OriginalGet(pname, index, &params);
 		}

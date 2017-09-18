@@ -1,5 +1,6 @@
 #include "ShaderRef.hpp"
 
+#include <algorithm>
 #include <iostream>
 
 #include <glslang/Public/ShaderLang.h>
@@ -70,38 +71,45 @@ GLenum ShaderRef::GetShaderType()
 
 GLsizei ShaderRef::GetSourceLength()
 {
-	GLint sourceLength;
+	GLsizei length = 0;
 
-	Originals::gl_core::GetShaderiv(Id, GL_SHADER_SOURCE_LENGTH, &sourceLength);
-	return sourceLength;
+	for (auto &&source : *mLayer->mShaders[Id].Sources)
+		length += source.length();
+
+	return length;
 }
 
 basic_string<GLchar> ShaderRef::GetSource()
 {
 	basic_string<GLchar> str;
 	GLsizei length = GetSourceLength();
+	str.reserve(length);
 
-	// Reserve to include Null Terminator to be written.
-	str.reserve(length + 1);
-
-	Originals::gl_core::GetShaderSource(Id, length + 1, &length, &str[0]);
-
-	// Remove written Null Terminator.
-	str.pop_back();
+	for (auto &&source : *mLayer->mShaders[Id].Sources)
+		str.append(source);
 
 	return str;
 }
 
 void ShaderRef::GetSource(GLsizei bufSize, GLsizei *length, GLchar *source)
 {
-	Originals::gl_core::GetShaderSource(Id, bufSize, length, source);
+	auto sourceStr = GetSource();
+
+	bufSize = min(bufSize, GLsizei(sourceStr.length()) + 1);
+	*length = sourceStr.length();
+
+	for (size_t i = 0; i < bufSize - 1; ++i)
+		source[i] = sourceStr[i];
+
+	if (0 < bufSize)
+		source[bufSize - 1] = '\0';
 }
 
 static TBuiltInResource GetGlslangResource();
 
 void ShaderRef::SetSource(vector<basic_string<GLchar>> sources)
 {
-	// TODO: Save old source.
+	*mLayer->mShaders[Id].Sources = sources;
 
 	vector<const GLchar *> strings;
 	vector<GLsizei> lengths;
@@ -156,7 +164,7 @@ void ShaderRef::SetSource(vector<basic_string<GLchar>> sources)
 		}
 
 		Originals::gl_core::ShaderSource(Id, sources.size(), strings.data(), lengths.data());
-	}
+ 	}
 	else
 		Originals::gl_core::ShaderSource(Id, sources.size(), strings.data(), lengths.data());
 }

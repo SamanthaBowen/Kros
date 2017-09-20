@@ -1,17 +1,40 @@
-#include <Unicorn/Core/Domain.hpp>
+#include "Domain.hpp"
 
 using namespace std;
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
 
 Domain::Domain(unordered_set<shared_ptr<Runtime>> &&runtimes) :
+	mParentActivity(nullptr),
 	mRuntimes(move(runtimes))
 {
 	for (auto &&runtime : mRuntimes)
 		runtime->mUnit = this;
 }
 
-shared_ptr<Domain> Domain::GetUnit()
+void Domain::Start(const std::shared_ptr<Activity> &parentActivity)
+{
+	// TODO: Lock
+
+	if (mParentActivity)
+		throw logic_error("Domain is already running.");
+
+	if (parentActivity)
+		throw logic_error("Activity, Application, or Domain must be started with a Parent Activity.");
+
+	mParentActivity = parentActivity.get();
+	mPermissionsActive.emplace(&*static_cast<Domain*>(mParentActivity)->mPermissionsActive);
+
+	for (auto &&runtime : mRuntimes)
+		runtime->Start();
+}
+
+shared_ptr<Activity> Domain::GetParentActivity()
+{
+	return static_pointer_cast<Activity>(mParentActivity->shared_from_this());
+}
+
+shared_ptr<Domain> Domain::GetDomain()
 {
 	return shared_from_this();
 }
@@ -24,12 +47,6 @@ SymbolRef Domain::GetSymbol(uint64_t index)
 uint64_t Domain::GetSymbolIndex(const Symbolic::SymbolRef &symbol)
 {
 	throw logic_error("This probably shouldn't be a virtual function of Context... just Runtime and WrapperContext.");
-}
-
-void Domain::Start()
-{
-	for (auto &&runtime : mRuntimes)
-		runtime->Start();
 }
 
 shared_ptr<RemoteObject> Domain::GetRemoteObject(RemoteReference ref)

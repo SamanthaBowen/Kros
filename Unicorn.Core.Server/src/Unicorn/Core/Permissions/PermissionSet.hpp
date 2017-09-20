@@ -16,13 +16,13 @@ namespace Permissions
 	class PermissionSet
 	{
 		public:
+			PermissionSet(const PermissionSet *superset);
+
 			bool Verify(const Permission &permission) const;
 			void Grant(const Permission &permission);
 		private:
 			const PermissionSet *const mSuperset;
 			mutable std::unordered_map<detail::PermissionData, Utils::poly<Permission>> mCache;
-
-			PermissionSet(const PermissionSet *superset);
 	};
 }
 }

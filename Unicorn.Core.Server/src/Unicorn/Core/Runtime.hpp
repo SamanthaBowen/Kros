@@ -25,7 +25,7 @@ namespace Core
 		public:
 			virtual ~Runtime() = default;
 
-			virtual std::shared_ptr<Domain> GetUnit() override final;
+			virtual std::shared_ptr<Domain> GetDomain() override final;
 
 			virtual Symbolic::SymbolRef GetSymbol(uint64_t index) override final;
 			virtual uint64_t GetSymbolIndex(const Symbolic::SymbolRef &symbol) override final;

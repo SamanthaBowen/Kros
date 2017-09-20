@@ -2,31 +2,47 @@
 #define Unicorn_Core_Domain_hpp
 
 #include <memory>
+#include <optional>
 #include <unordered_map>
 #include <unordered_set>
 
+#include <Unicorn/Utils/poly.hpp>
+
 #include "Context.hpp"
 #include "RemoteReference.hpp"
+#include "Permissions/Permission.hpp"
+#include "Permissions/PermissionSet.hpp"
 
 namespace Unicorn
 {
 namespace Core
 {
+	class Activity;
 	class RemoteObject;
 	class Runtime;
 
 	class Domain :
 		public Context, public std::enable_shared_from_this<Domain>
 	{
-		friend class RemoteObject;
-		friend class Runtime;
+		friend class Core::Activity;
+		friend class Core::RemoteObject;
+		friend class Core::Runtime;
 
 		public:
-			virtual std::shared_ptr<Domain> GetUnit() override final;
+			std::shared_ptr<Activity> GetParentActivity();
+			virtual std::shared_ptr<Domain> GetDomain() override final;
 		private:
+			Activity *mParentActivity;
 			std::unordered_set<std::shared_ptr<Runtime>> mRuntimes;
+
 			std::unordered_map<RemoteReference, std::weak_ptr<RemoteObject>> mHostedObjects;
 			std::unordered_map<RemoteReference, std::shared_ptr<RemoteObject>> mUsingObjects;
+
+			std::unordered_set<Utils::poly<Permissions::Permission>> mPermissionsSpecified;
+			std::optional<Permissions::PermissionSet> mPermissionsActive;
+
+			Domain(std::unordered_set<std::shared_ptr<Runtime>> &&runtimes);
+			void Start(const std::shared_ptr<Activity> &parentActivity);
 
 			virtual Symbolic::SymbolRef GetSymbol(uint64_t index) override final;
 			virtual uint64_t GetSymbolIndex(const Symbolic::SymbolRef &symbol) override final;
@@ -36,15 +52,11 @@ namespace Core
 			std::shared_ptr<RemoteObject> GetOrCreateRemoteObjectToUse(RemoteReference ref);
 			void UseRemoteObject(const std::shared_ptr<RemoteObject> &remoteObject);
 			void UnhostRemoteObject(RemoteReference reference);
-		// HACK: Should be private.
-		public:
-			Domain(std::unordered_set<std::shared_ptr<Runtime>> &&runtimes);
-
-			void Start();
 	};
 }
 }
 
+#include "Activity.hpp"
 #include "Runtime.hpp"
 
 #endif

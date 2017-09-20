@@ -3,12 +3,11 @@
 
 #include <fcntl.h>
 #include <unistd.h>
-#include <Unicorn/Core/Domain.hpp>
 
+#include "Unicorn/Core/System.hpp"
 #include "Unicorn/Core/Native/NativeRuntime.hpp"
 #include "Unicorn/Core/Native/PosixError.hpp"
 #include "Unicorn/Core/Symbolic/Tests/CodecTest.hpp"
-
 
 using namespace std;
 using namespace Unicorn::Core;
@@ -56,9 +55,9 @@ int main(int argc, char **argv, char *envp[])
 				)
 			);
 
-		Domain frag({runtime});
+		auto activity = shared_ptr<Activity>(new Activity({runtime}));
 
-		frag.Start();
+		System::GetCurrent()->Fork(activity);
 
 		string str;
 		cin >> str;

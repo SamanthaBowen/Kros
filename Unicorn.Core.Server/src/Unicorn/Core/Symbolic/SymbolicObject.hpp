@@ -14,7 +14,7 @@
 
 #include "SymbolRef.hpp"
 #include "SymbolicType.hpp"
-#include "Unicorn/Core/RemoteReference.hpp"
+#include "Unicorn/Core/RemoteObject.hpp"
 
 namespace Unicorn
 {
@@ -75,7 +75,7 @@ namespace Symbolic
 					Utils::poly<Expressions::Expression>,
 					SymbolicType,
 					SymbolicCanonical,
-					RemoteReference
+					std::shared_ptr<RemoteObject>
 				>;
 
 			Variant mVariant;

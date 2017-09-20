@@ -59,7 +59,6 @@ namespace Native
 				>
 			> mChannels;
 
-		private:
 			virtual void Start() override;
 			void Run();
 	};

@@ -82,6 +82,8 @@ namespace Core
 				template <typename T>
 				T GetValue(const std::shared_ptr<Core::Context> &context) const;
 			private:
+				// TODO: Replace with SymbolicObject mObject;
+
 				enum class FormatTag :
 					unsigned char
 				{

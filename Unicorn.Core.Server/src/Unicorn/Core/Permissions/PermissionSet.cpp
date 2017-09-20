@@ -10,7 +10,7 @@ PermissionSet::PermissionSet(const PermissionSet *superset) :
 
 bool PermissionSet::Verify(const Permission &permission) const
 {
-	if (mSuperset && mSuperset->Verify(permission))
+	if (!mSuperset || mSuperset->Verify(permission))
 	{
 		if (mCache.count(permission) > 0)
 			return true;

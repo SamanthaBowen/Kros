@@ -32,6 +32,21 @@ bool Apply::equals(const Expression &other) const
 		return false;
 }
 
+bool Apply::less_than(const Expression &other) const
+{
+	auto otherType = other.GetType();
+
+	if (ExpressionType::Apply == otherType)
+	{
+		const Apply &otherApply = static_cast<const Apply &>(other);
+
+		return (mFunction->equals(*otherApply.mFunction)) ?
+			(mFunction->less_than(*otherApply.mFunction)) : (mArgument->less_than(*otherApply.mArgument));
+	}
+	else
+		return ExpressionType::Apply < otherType;
+}
+
 size_t Apply::hash_code() const
 {
 	return combined_hash(ExpressionType::Apply, *mFunction, *mArgument);

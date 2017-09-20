@@ -12,13 +12,13 @@ namespace Core
 {
 	struct RemoteReference
 	{
-		uint64_t Unit;
+		uint64_t Domain;
 		uint64_t LocalReference;
 
 		RemoteReference() = default;
 
 		constexpr RemoteReference(uint64_t unit, uint64_t localReference) :
-			Unit(unit),
+			Domain(unit),
 			LocalReference(localReference)
 		{
 		}
@@ -26,27 +26,47 @@ namespace Core
 		constexpr bool operator ==(const RemoteReference &rhs) const
 		{
 			return
-				(Unit == rhs.Unit) &&
+				(Domain == rhs.Domain) &&
 				(LocalReference == rhs.LocalReference);
 		}
 
 		constexpr bool operator !=(const RemoteReference &rhs) const
 		{
 			return
-				(Unit != rhs.Unit) ||
+				(Domain != rhs.Domain) ||
 				(LocalReference != rhs.LocalReference);
+		}
+
+		constexpr bool operator <(const RemoteReference &rhs) const
+		{
+			return (Domain != rhs.Domain) ? (Domain < rhs.Domain) : (LocalReference < rhs.LocalReference);
+		}
+
+		constexpr bool operator >(const RemoteReference &rhs) const
+		{
+			return (Domain != rhs.Domain) ? (Domain > rhs.Domain) : (LocalReference > rhs.LocalReference);
+		}
+
+		constexpr bool operator <=(const RemoteReference &rhs) const
+		{
+			return (Domain != rhs.Domain) ? (Domain <= rhs.Domain) : (LocalReference <= rhs.LocalReference);
+		}
+
+		constexpr bool operator >=(const RemoteReference &rhs) const
+		{
+			return (Domain != rhs.Domain) ? (Domain >= rhs.Domain) : (LocalReference >= rhs.LocalReference);
 		}
 
 		inline size_t hash_code() const
 		{
-			return Utils::combined_hash(Unit, LocalReference);
+			return Utils::combined_hash(Domain, LocalReference);
 		}
 
 		inline Utils::Text::utf8 to_string() const
 		{
 			std::stringstream s;
 
-			s << "[" << std::hex << Unit << ", " << std::hex << LocalReference << "]";
+			s << "[" << std::hex << Domain << ", " << std::hex << LocalReference << "]";
 			return s.str();
 		}
 	};

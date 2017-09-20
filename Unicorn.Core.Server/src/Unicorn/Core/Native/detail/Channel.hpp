@@ -1,6 +1,8 @@
 #ifndef Unicorn_Core_Native_detail_Channel_hpp
 #define Unicorn_Core_Native_detail_Channel_hpp
 
+#include <config.hpp>
+
 #include <memory>
 #include <boost/thread/thread.hpp>
 

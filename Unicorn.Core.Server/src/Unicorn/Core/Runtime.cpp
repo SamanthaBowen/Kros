@@ -11,7 +11,7 @@ Runtime::Runtime()
 	LinkInterface(Common::Standard::interface, 0);
 }
 
-shared_ptr<Unit> Runtime::GetUnit()
+shared_ptr<Domain> Runtime::GetUnit()
 {
 	return mUnit->shared_from_this();
 }

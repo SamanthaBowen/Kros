@@ -1,6 +1,8 @@
 #ifndef Unicorn_Core_detail_Local_LocalNativeRuntime_hpp
 #define Unicorn_Core_detail_Local_LocalNativeRuntime_hpp
 
+#include <config.hpp>
+
 #include "Unicorn/Core/Runtime.hpp"
 
 namespace Unicorn

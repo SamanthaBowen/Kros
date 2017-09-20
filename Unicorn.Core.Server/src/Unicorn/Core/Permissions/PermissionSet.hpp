@@ -1,0 +1,31 @@
+#ifndef Unicorn_Core_Permissions_Permission_Set_hpp
+#define Unicorn_Core_Permissions_Permission_Set_hpp
+
+#include <unordered_set>
+#include <Unicorn/Utils/poly.hpp>
+
+#include "Permission.hpp"
+#include "detail/PermissionData.hpp"
+
+namespace Unicorn
+{
+namespace Core
+{
+namespace Permissions
+{
+	class PermissionSet
+	{
+		public:
+			bool Verify(const Permission &permission) const;
+			void Grant(const Permission &permission);
+		private:
+			const PermissionSet *const mSuperset;
+			mutable std::unordered_map<detail::PermissionData, Utils::poly<Permission>> mCache;
+
+			PermissionSet(const PermissionSet *superset);
+	};
+}
+}
+}
+
+#endif

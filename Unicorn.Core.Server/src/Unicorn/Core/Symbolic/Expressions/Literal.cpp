@@ -44,6 +44,22 @@ bool Literal::equals(const Expression &other) const
 		return false;
 }
 
+bool Literal::less_than(const Expression &other) const
+{
+	auto otherType = other.GetType();
+
+	if (ExpressionType::Literal == otherType)
+	{
+		const Literal &otherLiteral = static_cast<const Literal &>(other);
+
+		return
+			(mFormatTag != otherLiteral.mFormatTag) ?
+				(mFormatTag < otherLiteral.mFormatTag) : (mData < otherLiteral.mData);
+	}
+	else
+		return ExpressionType::Literal < otherType;
+}
+
 size_t Literal::hash_code() const
 {
 	size_t hash = hash_range(mData.begin(), mData.end());

@@ -1,6 +1,8 @@
 #ifndef Unicorn_Core_Symbolic_Test_FileArchive_hpp
 #define Unicorn_Core_Symbolic_Test_FileArchive_hpp
 
+#include <config.hpp>
+
 #include <deque>
 #include <fstream>
 #include <memory>

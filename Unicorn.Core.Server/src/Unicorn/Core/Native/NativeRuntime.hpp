@@ -1,12 +1,15 @@
 #ifndef Unicorn_Core_Native_NativeRuntime_hpp
 #define Unicorn_Core_Native_NativeRuntime_hpp
 
+#include <config.hpp>
+
 #include <array>
 #include <memory>
 #include <thread>
 #include <vector>
 
 #include <boost/thread/thread.hpp>
+#include <boost/smart_ptr/shared_ptr.hpp>
 
 #include <Unicorn/Utils/Text/utf.hpp>
 #include <Unicorn/Utils/Threadsafe/threadsafe_unordered_map.hpp>

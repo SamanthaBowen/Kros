@@ -1,6 +1,8 @@
 #ifndef Unicorn_Core_Runtime_hpp
 #define Unicorn_Core_Runtime_hpp
 
+#include <config.hpp>
+
 #include <memory>
 #include <boost/bimap/bimap.hpp>
 #include <boost/bimap/unordered_set_of.hpp>
@@ -13,17 +15,17 @@ namespace Unicorn
 {
 namespace Core
 {
-	class Unit;
+	class Domain;
 
 	class Runtime :
 		public Context
 	{
-		friend class Unit;
+		friend class Domain;
 
 		public:
 			virtual ~Runtime() = default;
 
-			virtual std::shared_ptr<Unit> GetUnit() override final;
+			virtual std::shared_ptr<Domain> GetUnit() override final;
 
 			virtual Symbolic::SymbolRef GetSymbol(uint64_t index) override final;
 			virtual uint64_t GetSymbolIndex(const Symbolic::SymbolRef &symbol) override final;
@@ -32,7 +34,7 @@ namespace Core
 		protected:
 			Runtime();
 		private:
-			Unit *mUnit;
+			Domain *mUnit;
 
 			boost::bimaps::bimap
 			<
@@ -46,6 +48,6 @@ namespace Core
 }
 }
 
-#include "Unit.hpp"
+#include <Unicorn/Core/Domain.hpp>
 
 #endif

@@ -1,6 +1,8 @@
 #ifndef Unicorn_Utils_Text_utf_hpp
 #define Unicorn_Utils_Text_utf_hpp
 
+#include <config.hpp>
+
 #include <locale>
 #include <string>
 

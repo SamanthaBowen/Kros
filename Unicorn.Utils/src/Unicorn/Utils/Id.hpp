@@ -26,7 +26,7 @@ namespace Utils
 				\param uuid UUID
 				\param reverseDomainName Reverse Domain Name (e.g. "com.example.MyLittleApp")
 			*/
-			Id(const boost::uuids::uuid &uuid, const Text::utf8 &reverseDomainName) :
+			inline Id(const boost::uuids::uuid &uuid, const Text::utf8 &reverseDomainName) :
 				Uuid(uuid), ReverseDomainName(reverseDomainName)
 			{
 			}
@@ -37,11 +37,48 @@ namespace Utils
 				\param uuid UUID
 				\param reverseDomainName Reverse Domain Name (e.g. "com.example.MyLittleApp")
 			*/
-			Id(const boost::uuids::uuid &uuid, Text::utf8 &&reverseDomainName) :
+			inline Id(const boost::uuids::uuid &uuid, Text::utf8 &&reverseDomainName) :
 				Uuid(uuid), ReverseDomainName(std::move(reverseDomainName))
 			{
 			}
+
+			bool operator==(const Id &rhs) const;
+			bool operator!=(const Id &rhs) const;
+			bool operator<(const Id &rhs) const;
+			bool operator>(const Id &rhs) const;
+			bool operator<=(const Id &rhs) const;
+			bool operator>=(const Id &rhs) const;
 	};
+
+	inline bool Id::operator==(const Id &rhs) const
+	{
+		return (Uuid == rhs.Uuid) && (ReverseDomainName == rhs.ReverseDomainName);
+	}
+
+	inline bool Id::operator!=(const Id &rhs) const
+	{
+		return (Uuid != rhs.Uuid) || (ReverseDomainName != rhs.ReverseDomainName);
+	}
+
+	inline bool Id::operator<(const Id &rhs) const
+	{
+		return (Uuid != rhs.Uuid) ? (Uuid < rhs.Uuid) : (ReverseDomainName < rhs.ReverseDomainName);
+	}
+
+	inline bool Id::operator>(const Id &rhs) const
+	{
+		return (Uuid != rhs.Uuid) ? (Uuid > rhs.Uuid) : (ReverseDomainName > rhs.ReverseDomainName);
+	}
+
+	inline bool Id::operator<=(const Id &rhs) const
+	{
+		return (Uuid != rhs.Uuid) ? (Uuid <= rhs.Uuid) : (ReverseDomainName <= rhs.ReverseDomainName);
+	}
+
+	inline bool Id::operator>=(const Id &rhs) const
+	{
+		return (Uuid != rhs.Uuid) ? (Uuid >= rhs.Uuid) : (ReverseDomainName >= rhs.ReverseDomainName);
+	}
 }
 }
 

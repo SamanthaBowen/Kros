@@ -5,6 +5,7 @@
 #include <unordered_map>
 
 #include <Unicorn/Utils/cloneable.hpp>
+#include <Unicorn/Utils/comparable.hpp>
 #include <Unicorn/Utils/equatable.hpp>
 #include <Unicorn/Utils/Macros/HashableMacros.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
@@ -20,7 +21,7 @@ namespace Symbolic
 namespace Expressions
 {
 	class Expression :
-		public Utils::equatable<Expression>, public Utils::cloneable<Expression>
+		public Utils::comparable<Expression>, public Utils::cloneable<Expression>
 	{
 		public:
 			enum class ExpressionType :

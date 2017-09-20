@@ -29,6 +29,20 @@ bool Free::equals(const Expression &other) const
 		return false;
 }
 
+bool Free::less_than(const Expression &other) const
+{
+	auto otherType = other.GetType();
+
+	if (ExpressionType::Free == otherType)
+	{
+		const Free &otherFree = static_cast<const Free &>(other);
+
+		return mRemoteReference < otherFree.mRemoteReference;
+	}
+	else
+		return ExpressionType::Free < otherType;
+}
+
 size_t Free::hash_code() const
 {
 	return combined_hash(ExpressionType::Free, mRemoteReference);
@@ -42,7 +56,7 @@ utf8 Free::ToString() const
 
 	strs
 		<< u8"¡free(["
-		<< setfill('0') << setw(16) << mRemoteReference.Unit
+		<< setfill('0') << setw(16) << mRemoteReference.Domain
 		<< ", "
 		<< setfill('0') << setw(16) << mRemoteReference.LocalReference
 		<< "])";

@@ -38,6 +38,7 @@ namespace Expressions
 			Free(const RemoteReference &expression);
 
 			virtual bool equals(const Expression &other) const override;
+			virtual bool less_than(const Expression &other) const override;
 			virtual std::size_t hash_code() const override;
 
 			DECLARE_CLONE_OVERRIDES(Expression, Free);

@@ -62,6 +62,7 @@ namespace Core
 				explicit Literal(T &&value, const std::shared_ptr<Core::Context> &context);
 
 				virtual bool equals(const Expression &other) const override;
+				virtual bool less_than(const Expression &other) const override;
 				virtual std::size_t hash_code() const override;
 
 				DECLARE_CLONE_OVERRIDES(Expression, Literal);

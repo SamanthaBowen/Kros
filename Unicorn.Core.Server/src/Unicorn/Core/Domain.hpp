@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_Unit_hpp
-#define Unicorn_Core_Unit_hpp
+#ifndef Unicorn_Core_Domain_hpp
+#define Unicorn_Core_Domain_hpp
 
 #include <memory>
 #include <unordered_map>
@@ -15,14 +15,14 @@ namespace Core
 	class RemoteObject;
 	class Runtime;
 
-	class Unit :
-		public Context, public std::enable_shared_from_this<Unit>
+	class Domain :
+		public Context, public std::enable_shared_from_this<Domain>
 	{
 		friend class RemoteObject;
 		friend class Runtime;
 
 		public:
-			virtual std::shared_ptr<Unit> GetUnit() override final;
+			virtual std::shared_ptr<Domain> GetUnit() override final;
 		private:
 			std::unordered_set<std::shared_ptr<Runtime>> mRuntimes;
 			std::unordered_map<RemoteReference, std::weak_ptr<RemoteObject>> mHostedObjects;
@@ -38,7 +38,7 @@ namespace Core
 			void UnhostRemoteObject(RemoteReference reference);
 		// HACK: Should be private.
 		public:
-			Unit(std::unordered_set<std::shared_ptr<Runtime>> &&runtimes);
+			Domain(std::unordered_set<std::shared_ptr<Runtime>> &&runtimes);
 
 			void Start();
 	};

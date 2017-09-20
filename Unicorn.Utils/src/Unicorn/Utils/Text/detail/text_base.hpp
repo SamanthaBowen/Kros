@@ -93,6 +93,26 @@ namespace Text
 					return mData != rhs.mData;
 				}
 
+				bool operator <(const text_base<String> &rhs) const
+				{
+					return mData < rhs.mData;
+				}
+
+				bool operator >(const text_base<String> &rhs) const
+				{
+					return mData > rhs.mData;
+				}
+
+				bool operator <=(const text_base<String> &rhs) const
+				{
+					return mData <= rhs.mData;
+				}
+
+				bool operator >=(const text_base<String> &rhs) const
+				{
+					return mData >= rhs.mData;
+				}
+
 				size_t hash_code() const
 				{
 					return std::hash<String>()(mData);

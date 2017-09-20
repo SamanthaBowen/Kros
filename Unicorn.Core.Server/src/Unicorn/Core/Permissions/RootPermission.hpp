@@ -16,8 +16,9 @@ namespace Permissions
 		public:
 			virtual ~RootPermission() = default;
 
-			virtual boost::any GetSubdata() const override;
-			bool ImpliedBy(const Permission &other) const;
+			virtual Permission *clone() const& override;
+			virtual Permission *clone() && override;
+			virtual Symbolic::SymbolicObject GetCanonicalArgument() const override;
 		private:
 			virtual bool ImpliedByNonRoot(const Permission &other) const override;
 	};

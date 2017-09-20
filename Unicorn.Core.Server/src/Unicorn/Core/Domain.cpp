@@ -1,38 +1,38 @@
-#include <Unicorn/Core/Unit.hpp>
+#include <Unicorn/Core/Domain.hpp>
 
 using namespace std;
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
 
-Unit::Unit(unordered_set<shared_ptr<Runtime>> &&runtimes) :
+Domain::Domain(unordered_set<shared_ptr<Runtime>> &&runtimes) :
 	mRuntimes(move(runtimes))
 {
 	for (auto &&runtime : mRuntimes)
 		runtime->mUnit = this;
 }
 
-shared_ptr<Unit> Unit::GetUnit()
+shared_ptr<Domain> Domain::GetUnit()
 {
 	return shared_from_this();
 }
 
-SymbolRef Unit::GetSymbol(uint64_t index)
+SymbolRef Domain::GetSymbol(uint64_t index)
 {
 	throw logic_error("This probably shouldn't be a virtual function of Context... just Runtime and WrapperContext.");
 }
 
-uint64_t Unit::GetSymbolIndex(const Symbolic::SymbolRef &symbol)
+uint64_t Domain::GetSymbolIndex(const Symbolic::SymbolRef &symbol)
 {
 	throw logic_error("This probably shouldn't be a virtual function of Context... just Runtime and WrapperContext.");
 }
 
-void Unit::Start()
+void Domain::Start()
 {
 	for (auto &&runtime : mRuntimes)
 		runtime->Start();
 }
 
-shared_ptr<RemoteObject> Unit::GetRemoteObject(RemoteReference ref)
+shared_ptr<RemoteObject> Domain::GetRemoteObject(RemoteReference ref)
 {
 	if (mHostedObjects.count(ref))
 	{
@@ -44,7 +44,7 @@ shared_ptr<RemoteObject> Unit::GetRemoteObject(RemoteReference ref)
 		return nullptr;
 }
 
-shared_ptr<RemoteObject> Unit::GetOrCreateRemoteObjectToUse(RemoteReference ref)
+shared_ptr<RemoteObject> Domain::GetOrCreateRemoteObjectToUse(RemoteReference ref)
 {
 	if (auto obj = GetRemoteObject(ref))
 		return obj;
@@ -59,12 +59,12 @@ shared_ptr<RemoteObject> Unit::GetOrCreateRemoteObjectToUse(RemoteReference ref)
 	}
 }
 
-void Unit::UseRemoteObject(const shared_ptr<RemoteObject> &remoteObject)
+void Domain::UseRemoteObject(const shared_ptr<RemoteObject> &remoteObject)
 {
 	mUsingObjects.emplace(remoteObject->mRef, remoteObject);
 }
 
-void Unit::UnhostRemoteObject(RemoteReference ref)
+void Domain::UnhostRemoteObject(RemoteReference ref)
 {
 	if (mHostedObjects.count(ref) > 0)
 	{

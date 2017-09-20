@@ -3,8 +3,8 @@
 
 #include <fcntl.h>
 #include <unistd.h>
+#include <Unicorn/Core/Domain.hpp>
 
-#include "Unicorn/Core/Unit.hpp"
 #include "Unicorn/Core/Native/NativeRuntime.hpp"
 #include "Unicorn/Core/Native/PosixError.hpp"
 #include "Unicorn/Core/Symbolic/Tests/CodecTest.hpp"
@@ -56,7 +56,7 @@ int main(int argc, char **argv, char *envp[])
 				)
 			);
 
-		Unit frag({runtime});
+		Domain frag({runtime});
 
 		frag.Start();
 

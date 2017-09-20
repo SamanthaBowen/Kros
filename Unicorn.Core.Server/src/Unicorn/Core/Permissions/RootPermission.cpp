@@ -1,15 +1,27 @@
 #include "RootPermission.hpp"
 
 #include <tuple>
+#include <variant>
 
 using namespace std;
 using namespace boost;
 
 using namespace Unicorn::Core::Permissions;
+using namespace Unicorn::Core::Symbolic;
 
-any RootPermission::GetSubdata() const
+Permission *RootPermission::clone() const&
 {
-	return make_tuple();
+	return new RootPermission();
+}
+
+Permission *RootPermission::clone() &&
+{
+	return new RootPermission();
+}
+
+SymbolicObject RootPermission::GetCanonicalArgument() const
+{
+	return monostate();
 }
 
 bool RootPermission::ImpliedByNonRoot(const Permission &other) const

@@ -27,6 +27,20 @@ bool Placeholder::equals(const Expression &other) const
 		return false;
 }
 
+bool Placeholder::less_than(const Expression &other) const
+{
+	auto otherType = other.GetType();
+
+	if (ExpressionType::Placeholder == otherType)
+	{
+		const Placeholder &otherPlaceholder = static_cast<const Placeholder &>(other);
+
+		return mSymbol < otherPlaceholder.mSymbol;
+	}
+	else
+		return ExpressionType::Placeholder < otherType;
+}
+
 size_t Placeholder::hash_code() const
 {
 	return combined_hash(ExpressionType::Placeholder, mSymbol);

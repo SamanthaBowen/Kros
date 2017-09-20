@@ -40,7 +40,7 @@ namespace Codecs
 			template <typename Out>
 			void Write(RemoteReference obj, Out &out) const
 			{
-				PrimitiveCodec<uint64_t, boost::endian::order::native>().Write(obj.Unit, out);
+				PrimitiveCodec<uint64_t, boost::endian::order::native>().Write(obj.Domain, out);
 				PrimitiveCodec<uint64_t, boost::endian::order::native>().Write(obj.LocalReference, out);
 			}
 	};

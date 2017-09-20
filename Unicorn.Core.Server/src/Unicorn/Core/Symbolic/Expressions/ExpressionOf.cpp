@@ -32,6 +32,20 @@ bool ExpressionOf::equals(const Expression &other) const
 		return false;
 }
 
+bool ExpressionOf::less_than(const Expression &other) const
+{
+	auto otherType = other.GetType();
+
+	if (ExpressionType::ExpressionOf == otherType)
+	{
+		const ExpressionOf &otherExpressionOf = static_cast<const ExpressionOf &>(other);
+
+		return mExpression->less_than(*otherExpressionOf.mExpression);
+	}
+	else
+		return ExpressionType::ExpressionOf < otherType;
+}
+
 size_t ExpressionOf::hash_code() const
 {
 	return combined_hash(ExpressionType::ExpressionOf, *mExpression);

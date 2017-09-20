@@ -40,6 +40,7 @@ namespace Expressions
 			Apply(Expression &&function, Expression &&argument);
 
 			virtual bool equals(const Expression &other) const override;
+			virtual bool less_than(const Expression &other) const override;
 			virtual std::size_t hash_code() const override;
 
 			DECLARE_CLONE_OVERRIDES(Expression, Apply);

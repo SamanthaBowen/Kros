@@ -32,6 +32,20 @@ bool Throw::equals(const Expression &other) const
 		return false;
 }
 
+bool Throw::less_than(const Expression &other) const
+{
+	auto otherType = other.GetType();
+
+	if (ExpressionType::Throw == otherType)
+	{
+		const Throw &otherThrow = static_cast<const Throw &>(other);
+
+		return mException->less_than(*otherThrow.mException);
+	}
+	else
+		return ExpressionType::Throw < otherType;
+}
+
 size_t Throw::hash_code() const
 {
 	return combined_hash(ExpressionType::Throw, *mException);

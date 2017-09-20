@@ -27,6 +27,20 @@ bool SymbolOf::equals(const Expression &other) const
 		return false;
 }
 
+bool SymbolOf::less_than(const Expression &other) const
+{
+	auto otherType = other.GetType();
+
+	if (ExpressionType::SymbolOf == otherType)
+	{
+		const SymbolOf &otherSymbolOf = static_cast<const SymbolOf &>(other);
+
+		return mSymbol < otherSymbolOf.mSymbol;
+	}
+	else
+		return ExpressionType::SymbolOf < otherType;
+}
+
 size_t SymbolOf::hash_code() const
 {
 	return combined_hash(ExpressionType::SymbolOf, mSymbol);

@@ -34,6 +34,21 @@ bool Access::equals(const Expression &other) const
 		return false;
 }
 
+bool Access::less_than(const Expression &other) const
+{
+	auto otherType = other.GetType();
+
+	if (ExpressionType::Access == otherType)
+	{
+		const Access &otherAccess = static_cast<const Access &>(other);
+
+		return (mContainer->equals(*otherAccess.mContainer)) ?
+			(mContainer->less_than(*otherAccess.mContainer)) : (mMember < otherAccess.mMember);
+	}
+	else
+		return ExpressionType::Access < otherType;
+}
+
 size_t Access::hash_code() const
 {
 	return combined_hash(ExpressionType::Access, *mContainer, mMember);

@@ -132,92 +132,92 @@ namespace Utils
 
 			//! Compare for equality of polymorphic values.
 			template <typename U>
-			bool operator==(const poly<U> &other)
+			bool operator==(const poly<U> &other) const
 			{
-				return *mValue == *(other.mValue);
+				return **this == *other;
 			}
 
 			//! Compare for inequality of polymorphic values.
 			template <typename U>
-			bool operator!=(const poly<U> &other)
+			bool operator!=(const poly<U> &other) const
 			{
-				return *mValue != *(other.mValue);
+				return **this != *other;
 			}
 
 			//! Compare for less than of polymorphic values.
 			template <typename U>
-			bool operator<(const poly<U> &other)
+			bool operator<(const poly<U> &other) const
 			{
-				return *mValue < *(other.mValue);
+				return **this < *other;
 			}
 
 			//! Compare for greater than of polymorphic values.
 			template <typename U>
-			bool operator>(const poly<U> &other)
+			bool operator>(const poly<U> &other) const
 			{
-				return *mValue > *(other.mValue);
+				return **this > *other;
 			}
 
 			//! Compare for less than or equality of polymorphic values.
 			template <typename U>
-			bool operator<=(const poly<U> &other)
+			bool operator<=(const poly<U> &other) const
 			{
-				return *mValue <= *(other.mValue);
+				return **this <= *other;
 			}
 
 			//! Compare for greater than or equality of polymorphic values.
 			template <typename U>
-			bool operator>=(const poly<U> &other)
+			bool operator>=(const poly<U> &other) const
 			{
-				return *mValue >= *(other.mValue);
+				return **this >= *other;
 			}
 
 			//! Compare for equality of polymorphic values.
 			template <typename U>
-			bool operator==(const U &otherValue)
+			bool operator==(const U &otherValue) const
 			{
-				return *mValue == otherValue;
+				return **this == otherValue;
 			}
 
 			//! Compare for inequality of polymorphic values.
 			template <typename U>
-			bool operator!=(const U &otherValue)
+			bool operator!=(const U &otherValue) const
 			{
-				return *mValue != otherValue;
+				return **this != otherValue;
 			}
 
 			//! Compare for less than of polymorphic values.
 			template <typename U>
-			bool operator<(const U &otherValue)
+			bool operator<(const U &otherValue) const
 			{
-				return *mValue < otherValue;
+				return **this < otherValue;
 			}
 
 			//! Compare for greater than of polymorphic values.
 			template <typename U>
-			bool operator>(const U &otherValue)
+			bool operator>(const U &otherValue) const
 			{
-				return *mValue > otherValue;
+				return **this > otherValue;
 			}
 
 			//! Compare for less than or equality of polymorphic values.
 			template <typename U>
-			bool operator<=(const U &otherValue)
+			bool operator<=(const U &otherValue) const
 			{
-				return *mValue <= otherValue;
+				return **this <= otherValue;
 			}
 
 			//! Compare for greater than or equality of polymorphic values.
 			template <typename U>
-			bool operator>=(const U &otherValue)
+			bool operator>=(const U &otherValue) const
 			{
-				return *mValue >= otherValue;
+				return **this >= otherValue;
 			}
 
 			//! Copy Assign (makes a deep copy of polymorphic value)
 			poly &operator =(const poly &other)
 			{
-				mValue = other.mValue->clone_unique();
+				mValue = std::unique_ptr<T>(other.mValue->clone());
 				return *this;
 			}
 
@@ -231,14 +231,14 @@ namespace Utils
 			//! Copy Assign (makes a deep copy of polymorphic value)
 			poly &operator =(const T &value)
 			{
-				mValue = (T*)value.clone();
+				mValue = std::unique_ptr<T>((T*)value.clone());
 				return *this;
 			}
 
 			//! Move Assign
 			poly &operator =(T &&value)
 			{
-				mValue = (T*)std::move(value).clone();
+				mValue = std::unique_ptr<T>((T*)std::move(value).clone());
 				return *this;
 			}
 

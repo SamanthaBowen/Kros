@@ -15,6 +15,11 @@ bool Root::equals(const Expression &other) const
 	return ExpressionType::Root == other.GetType();
 }
 
+bool Root::less_than(const Expression &other) const
+{
+	return ExpressionType::Root < other.GetType();
+}
+
 size_t Root::hash_code() const
 {
 	return combined_hash(ExpressionType::Root);

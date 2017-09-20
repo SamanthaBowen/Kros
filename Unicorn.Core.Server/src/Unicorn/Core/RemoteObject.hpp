@@ -9,11 +9,11 @@ namespace Unicorn
 {
 namespace Core
 {
-	class Unit;
+	class Domain;
 
 	class RemoteObject
 	{
-		friend class Unit;
+		friend class Domain;
 
 		public:
 			virtual ~RemoteObject();
@@ -21,7 +21,7 @@ namespace Core
 			RemoteObject();
 		private:
 			RemoteReference mRef;
-			std::vector<std::shared_ptr<Unit>> mHosts;
+			std::vector<std::shared_ptr<Domain>> mHosts;
 
 			RemoteObject(RemoteReference ref);
 	};

@@ -13,6 +13,6 @@ System System::gSystem;
 shared_ptr<System> System::gSystemPtr(&gSystem, [](auto *p){});
 
 System::System() :
-	Unit({gSystemRuntimePtr})
+	Domain({gSystemRuntimePtr})
 {
 }

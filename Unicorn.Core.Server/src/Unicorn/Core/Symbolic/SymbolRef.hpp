@@ -39,6 +39,10 @@ namespace Core
 
 				bool operator ==(const SymbolRef &rhs) const;
 				bool operator !=(const SymbolRef &rhs) const;
+				bool operator <(const SymbolRef &rhs) const;
+				bool operator >(const SymbolRef &rhs) const;
+				bool operator <=(const SymbolRef &rhs) const;
+				bool operator >=(const SymbolRef &rhs) const;
 				explicit operator bool() const;
 				size_t hash_code() const;
 
@@ -68,6 +72,30 @@ namespace Core
 			return
 				(mInterface != rhs.mInterface) ||
 				(mHalfIndex != rhs.mHalfIndex);
+		}
+
+		inline bool SymbolRef::operator <(const SymbolRef &rhs) const
+		{
+			return (mInterface != rhs.mInterface) ?
+				(mInterface->GetId() < rhs.mInterface->GetId()) : (mHalfIndex < rhs.mHalfIndex);
+		}
+
+		inline bool SymbolRef::operator >(const SymbolRef &rhs) const
+		{
+			return (mInterface != rhs.mInterface) ?
+				(mInterface->GetId() > rhs.mInterface->GetId()) : (mHalfIndex > rhs.mHalfIndex);
+		}
+
+		inline bool SymbolRef::operator <=(const SymbolRef &rhs) const
+		{
+			return (mInterface != rhs.mInterface) ?
+				(mInterface->GetId() < rhs.mInterface->GetId()) : (mHalfIndex <= rhs.mHalfIndex);
+		}
+
+		inline bool SymbolRef::operator >=(const SymbolRef &rhs) const
+		{
+			return (mInterface != rhs.mInterface) ?
+				(mInterface->GetId() > rhs.mInterface->GetId()) : (mHalfIndex >= rhs.mHalfIndex);
 		}
 
 		inline SymbolRef::operator bool() const

@@ -107,7 +107,7 @@ FileArchive &FileArchive::operator<<(const SymbolRef &symbol)
 
 FileArchive &FileArchive::operator<<(const RemoteReference &remoteReference)
 {
-	uint64_t unit = native_to_little(remoteReference.Unit);
+	uint64_t unit = native_to_little(remoteReference.Domain);
 	uint64_t local = native_to_little(remoteReference.LocalReference);
 
 	for (int i = 0; i < sizeof(unit); ++i)

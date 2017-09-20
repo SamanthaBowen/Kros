@@ -32,6 +32,20 @@ bool Invoke::equals(const Expression &other) const
 		return false;
 }
 
+bool Invoke::less_than(const Expression &other) const
+{
+	auto otherType = other.GetType();
+
+	if (ExpressionType::Invoke == otherType)
+	{
+		const Invoke &otherInvoke = static_cast<const Invoke &>(other);
+
+		return mProcedure->less_than(*otherInvoke.mProcedure);
+	}
+	else
+		return ExpressionType::Invoke < otherType;
+}
+
 size_t Invoke::hash_code() const
 {
 	return combined_hash(ExpressionType::Invoke, *mProcedure);

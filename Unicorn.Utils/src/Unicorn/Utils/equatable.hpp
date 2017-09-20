@@ -52,6 +52,12 @@ namespace Utils
 		protected:
 			virtual ~equatable() = default;
 	};
+
+	template <typename T>
+	bool equatable<T>::equals(const T &other) const
+	{
+		throw std::logic_error("You need to override equals. This implementation only exists as a workaround for an internal issue.");
+	}
 }
 }
 

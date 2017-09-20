@@ -1,9 +1,9 @@
 #ifndef Unicorn_Core_System_hpp
 #define Unicorn_Core_System_hpp
 
+#include <Unicorn/Core/Domain.hpp>
 #include <memory>
 
-#include "Unit.hpp"
 
 namespace Unicorn
 {
@@ -18,7 +18,7 @@ namespace Core
 	}
 
 	class System :
-		public Unit
+		public Domain
 	{
 		public:
 			static std::shared_ptr<System> GetCurrent();

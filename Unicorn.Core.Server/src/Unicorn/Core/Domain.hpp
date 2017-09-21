@@ -42,7 +42,9 @@ namespace Core
 			std::optional<Permissions::PermissionSet> mPermissionsActive;
 
 			Domain(std::unordered_set<std::shared_ptr<Runtime>> &&runtimes);
-			void Start(const std::shared_ptr<Activity> &parentActivity);
+
+			void SetParentActivity(const std::shared_ptr<Activity> &parentActivity);
+			void Start();
 
 			virtual Symbolic::SymbolRef GetSymbol(uint64_t index) override final;
 			virtual uint64_t GetSymbolIndex(const Symbolic::SymbolRef &symbol) override final;

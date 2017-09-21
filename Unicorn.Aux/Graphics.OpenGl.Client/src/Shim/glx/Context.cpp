@@ -34,6 +34,14 @@ extern "C"
 		}
 	}
 
+	GLXContext glXGetCurrentContext()
+	{
+		static const auto original = Originals::GetOriginalGlx<decltype(glXGetCurrentContext)>("glXGetCurrentContext");
+
+		cout << "Called glXGetCurrentContext." << endl;
+		return original();
+	}
+
 	Bool glXMakeCurrent(Display *dpy, GLXDrawable drawable, GLXContext ctx)
 	{
 		static const auto original = Originals::GetOriginalGlx<decltype(glXMakeCurrent)>("glXMakeCurrent");
@@ -65,6 +73,7 @@ extern "C"
 
 DEFINE_PROCEDURE(glXCreateContext);
 DEFINE_PROCEDURE(glXDestroyContext);
+DEFINE_PROCEDURE(glXGetCurrentContext);
 DEFINE_PROCEDURE(glXMakeCurrent);
 DEFINE_PROCEDURE(glXWaitGL);
 DEFINE_PROCEDURE(glXWaitX);

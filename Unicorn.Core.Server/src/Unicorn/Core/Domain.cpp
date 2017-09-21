@@ -14,15 +14,11 @@ Domain::Domain(unordered_set<shared_ptr<Runtime>> &&runtimes) :
 
 void Domain::Start(const std::shared_ptr<Activity> &parentActivity)
 {
-	// TODO: Lock
+	// TODO: Lock, Check if Already Running
 
-	if (mParentActivity)
-		throw logic_error("Domain is already running.");
+	if (!mParentActivity)
+		throw logic_error("Activity, Application, or any Domain must have a parent activity.");
 
-	if (parentActivity)
-		throw logic_error("Activity, Application, or Domain must be started with a Parent Activity.");
-
-	mParentActivity = parentActivity.get();
 	mPermissionsActive.emplace(&*static_cast<Domain*>(mParentActivity)->mPermissionsActive);
 
 	for (auto &&runtime : mRuntimes)
@@ -32,6 +28,12 @@ void Domain::Start(const std::shared_ptr<Activity> &parentActivity)
 shared_ptr<Activity> Domain::GetParentActivity()
 {
 	return static_pointer_cast<Activity>(mParentActivity->shared_from_this());
+}
+
+void Domain::SetParentActivity(const shared_ptr<Activity> &parentActivity)
+{
+	// TODO: Lock, Check if ParentActivity is running, etc.
+	mParentActivity = parentActivity.get();
 }
 
 shared_ptr<Domain> Domain::GetDomain()

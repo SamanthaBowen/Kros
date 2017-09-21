@@ -12,7 +12,9 @@ void Activity::Fork(const std::shared_ptr<Activity> &activity)
 {
 	// TODO: Lock
 
-	// TODO: Don't insert if Start will fail.
+	// TODO: Don't set if will fail.
+	activity->SetParentActivity(static_pointer_cast<Activity>(shared_from_this()));
 	mForkedActivities.insert(activity);
-	activity->Start(static_pointer_cast<Activity>(shared_from_this()));
+	activity->Start();
+	// TODO: Uninsert if Start will fail
 }

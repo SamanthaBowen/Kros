@@ -4,8 +4,7 @@
 
 #include <boost/core/demangle.hpp>
 #include <boost/functional/hash.hpp>
-
-#include <Unicorn/Utils/combined_hash.hpp>
+#include <Unicorn/Utils/hash.hpp>
 
 #include "Unicorn/Core/RemoteReference.hpp"
 #include "Unicorn/Core/Symbolic/Codecs/RemoteReferenceCodec.hpp"

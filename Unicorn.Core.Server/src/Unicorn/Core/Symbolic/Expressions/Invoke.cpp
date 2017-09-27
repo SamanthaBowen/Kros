@@ -1,7 +1,7 @@
+#include <Unicorn/Utils/hash.hpp>
 #include "Invoke.hpp"
 
 #include <memory>
-#include <Unicorn/Utils/combined_hash.hpp>
 
 using namespace std;
 

@@ -31,7 +31,7 @@ namespace Common
 
 		DECLARE_GLOBAL_NAMESPACE(Standard, Object)
 		{
-			DECLARE_FIELD(Type);
+			DECLARE_FIELD(Class);
 
 			DECLARE_GLOBAL_BINARY_OPERATOR(Object, Equals);
 			DECLARE_GLOBAL_BINARY_OPERATOR(Object, Is);
@@ -48,6 +48,11 @@ namespace Common
 			DECLARE_FIELD(InstanceWith);
 			DECLARE_FIELD(Construct);
 			DECLARE_FIELD(ConstructWith);
+		}
+
+		DECLARE_GLOBAL_NAMESPACE(Standard, Class)
+		{
+			DECLARE_FIELD(Bases);
 		}
 
 		DECLARE_GLOBAL_NAMESPACE(Standard, Function)

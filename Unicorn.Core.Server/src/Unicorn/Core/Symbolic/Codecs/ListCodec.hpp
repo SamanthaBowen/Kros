@@ -7,6 +7,8 @@
 
 #include <boost/any.hpp>
 
+#include "PrimitiveCodec.hpp"
+
 namespace Unicorn
 {
 namespace Core
@@ -20,6 +22,50 @@ namespace Codecs
 		template <typename ElementCodec, typename LengthCodec, typename U>
 		class ListCodecImpl
 		{
+			private:
+				const ElementCodec *mElementCodec;
+				const LengthCodec *mLengthCodec;
+			public:
+				constexpr ListCodecImpl(const ElementCodec *elementCodec, const LengthCodec *lengthCodec) :
+					mElementCodec(elementCodec),
+					mLengthCodec(lengthCodec)
+				{
+				};
+
+				template <typename In>
+				U Read(In &in) const
+				{
+					U obj;
+					size_t size = mLengthCodec->template Read<size_t>(in);
+					obj.reserve(size);
+
+					for (size_t i = 0; i < size; ++i)
+						obj.push_back(mElementCodec->template Read<U::element_type>(in));
+
+					return obj;
+				}
+
+				constexpr size_t GetWriteSize(const U &obj) const
+				{
+					size_t size = obj.size();
+					size_t writeSize = mLengthCodec->GetWriteSize(size);
+
+					for (size_t i = 0; i < size; ++i)
+						writeSize += mElementCodec->GetWriteSize(obj[i]);
+
+					return writeSize;
+				}
+
+				template <typename Out>
+				void Write(const U &obj, Out &out) const
+				{
+					size_t size = obj.size();
+
+					mLengthCodec->Write(size, out);
+
+					for (size_t i = 0; i < size; ++i)
+						mElementCodec->Write(obj[i], out);
+				}
 		};
 
 		template <typename ElementCodec, typename LengthCodec, typename Ue>
@@ -83,13 +129,19 @@ namespace Codecs
 		};
 	}
 
-	template <typename ElementCodec, typename LengthCodec>
+	template <typename ElementCodec, typename LengthCodec = PrimitiveCodec<size_t>>
 	class ListCodec
 	{
 		private:
 			ElementCodec mElementCodec;
 			LengthCodec mLengthCodec;
 		public:
+			constexpr explicit ListCodec(const ElementCodec &elementCodec, LengthCodec &&lengthCodec = LengthCodec()) :
+				mElementCodec(elementCodec),
+				mLengthCodec(std::move(lengthCodec))
+			{
+			};
+
 			constexpr explicit ListCodec(ElementCodec &&elementCodec = ElementCodec(), LengthCodec &&lengthCodec = LengthCodec()) :
 				mElementCodec(std::move(elementCodec)),
 				mLengthCodec(std::move(lengthCodec))

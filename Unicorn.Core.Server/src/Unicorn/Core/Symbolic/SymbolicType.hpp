@@ -28,6 +28,11 @@ namespace Symbolic
 			bool operator>=(const SymbolicType &rhs) const;
 
 			size_t hash_code() const;
+
+			inline const Expressions::Expression &GetUniqueExpression() const
+			{
+				return *mUniqueExpression;
+			}
 	};
 
 	inline SymbolicType::SymbolicType(const std::type_info &typeInfo) :

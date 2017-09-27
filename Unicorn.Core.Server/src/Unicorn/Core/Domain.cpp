@@ -12,7 +12,7 @@ Domain::Domain(unordered_set<shared_ptr<Runtime>> &&runtimes) :
 		runtime->mUnit = this;
 }
 
-void Domain::Start(const std::shared_ptr<Activity> &parentActivity)
+void Domain::Start()
 {
 	// TODO: Lock, Check if Already Running
 
@@ -71,7 +71,7 @@ shared_ptr<RemoteObject> Domain::GetOrCreateRemoteObjectToUse(RemoteReference re
 	{
 		// TODO: Create.
 
-		// TODO: auto type = Evaluate(Access(Literal(ref), Common::Standard::Object::Type));
+		// TODO: auto class = Evaluate(Access(Literal(ref), Common::Standard::Object::Class));
 		// TODO: auto obj = CreateRemoteObjectToUse(ref, type);
 		// TODO: UseRemoteObject(obj);
 		throw logic_error("Creating remote objects to use is not yet supported.");

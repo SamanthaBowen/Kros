@@ -18,7 +18,7 @@ namespace Codecs
 		private:
 			const std::shared_ptr<Context> mContext;
 		public:
-			constexpr RemoteObjectCodec(const std::shared_ptr<Context> &context) :
+			RemoteObjectCodec(const std::shared_ptr<Context> &context) :
 				mContext(context)
 			{
 			}
@@ -26,21 +26,21 @@ namespace Codecs
 			template <typename U, typename In>
 			U Read(In &in) const
 			{
-				// Read from Fragment to System
+				// Read from Domain to System
 
 				auto ref = RemoteReferenceCodec().Read<RemoteReference>(in);
 
 				/* TODO:
-				auto frag = mContext->GetFragment();
+				auto domain = mContext->GetDomain();
 				std::shared_ptr<RemoteObject> obj;
 
-				if (ref.Fragment == frag.get())
+				if (ref.Domain == domain.get())
 				{
-					obj = frag->GetOrCreateRemoteObject(ref);
-					frag->HostObject(obj);
+					obj = domain->GetOrCreateRemoteObject(ref);
+					domain->HostObject(obj);
 				}
 				else
-					obj = frag->GetRemoteObject(ref);
+					obj = domain->GetRemoteObject(ref);
 
 				return U(obj);
 				*/
@@ -59,11 +59,15 @@ namespace Codecs
 			template <typename Out>
 			void Write(const RemoteObject &obj, Out &out) const
 			{
-				// Write to Fragment from System
+				// Write to Domain from System
 
 				auto ref = obj.mRef;
 
-				// TODO: frag->UseRemoteObject(obj);
+				/* TODO:
+				auto domain = mContext->GetDomain();
+				domain->UseRemoteObject(obj);
+				*/
+
 				RemoteReferenceCodec().Write(ref, out);
 			}
 	};

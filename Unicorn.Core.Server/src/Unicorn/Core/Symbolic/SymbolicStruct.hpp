@@ -17,12 +17,24 @@ namespace Symbolic
 	{
 		boost::container::map<SymbolRef, SymbolicObject> Members;
 
-		bool operator==(const SymbolicCanonical &rhs) const;
-		bool operator!=(const SymbolicCanonical &rhs) const;
-		bool operator<(const SymbolicCanonical &rhs) const;
-		bool operator>(const SymbolicCanonical &rhs) const;
-		bool operator<=(const SymbolicCanonical &rhs) const;
-		bool operator>=(const SymbolicCanonical &rhs) const;
+		SymbolicStruct(boost::container::map<SymbolRef, SymbolicObject> &&members);
+
+		bool operator==(const SymbolicStruct &rhs) const;
+		bool operator!=(const SymbolicStruct &rhs) const;
+		bool operator<(const SymbolicStruct &rhs) const;
+		bool operator>(const SymbolicStruct &rhs) const;
+		bool operator<=(const SymbolicStruct &rhs) const;
+		bool operator>=(const SymbolicStruct &rhs) const;
+
+		auto begin() const
+		{
+			return Members.begin();
+		}
+
+		auto end() const
+		{
+			return Members.end();
+		}
 	};
 }
 }

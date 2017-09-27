@@ -7,6 +7,9 @@ namespace Unicorn
 {
 namespace Utils
 {
+	template <typename T>
+	struct hasher;
+
 	namespace detail
 	{
 		struct identity_hash
@@ -65,6 +68,50 @@ namespace Utils
 	{
 		return detail::hash_accumulator<TArgs...>()(0, std::forward<TArgs&&>(args)...);
 	}
+
+	template <template<typename T> class Hasher = Utils::hasher, typename T>
+	std::size_t collection_hash(T &&arg)
+	{
+		size_t seed = 0;
+
+		for (auto &&item : arg)
+		{
+			boost::hash_combine
+			(
+				seed,
+				detail::identity_hash(Hasher< std::remove_cv_t< std::remove_reference_t<decltype(item)> > >()(item))
+			);
+		}
+
+		return seed;
+	}
+
+	template <typename T>
+	struct hasher
+	{
+		size_t operator()(const T &obj) const
+		{
+			return std::hash<T>()(obj);
+		}
+	};
+
+	template <typename T0, typename T1>
+	struct hasher<std::pair<T0, T1>>
+	{
+		size_t operator()(const std::pair<T0, T1> &obj) const
+		{
+			return combined_hash(obj.first, obj.second);
+		}
+	};
+
+	/*template <typename T>
+	struct hasher<T, std::void_t<decltype(begin(std::declval<T>()), ++begin(std::declval<T>()), end(std::declval<T>()))>>
+	{
+		size_t operator()(const T &obj) const
+		{
+			return collection_hash(obj);
+		}
+	};*/
 }
 }
 

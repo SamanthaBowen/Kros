@@ -38,7 +38,7 @@ namespace Common
 		DECLARE_GLOBAL_MEMBER(Standard, Unit);
 		DECLARE_GLOBAL_MEMBER(Standard, Tuple);
 
-		DECLARE_GLOBAL_NAMESPACE(Standard, Enumtype)
+		DECLARE_GLOBAL_NAMESPACE(Standard, Enumclass)
 		{
 			DECLARE_FIELD(Values);
 		}

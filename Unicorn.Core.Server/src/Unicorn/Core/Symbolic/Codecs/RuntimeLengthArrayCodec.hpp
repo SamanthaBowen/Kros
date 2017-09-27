@@ -20,6 +20,43 @@ namespace Codecs
 		template <typename ElementCodec, typename U>
 		class RuntimeLengthArrayCodecImpl
 		{
+			private:
+				const ElementCodec *mElementCodec;
+				size_t mLength;
+			public:
+				constexpr RuntimeLengthArrayCodecImpl(const ElementCodec *elementCodec, size_t length) :
+					mElementCodec(elementCodec),
+					mLength(length)
+				{
+				};
+
+				template <typename In>
+				U Read(In &in) const
+				{
+					U obj;
+					obj.reserve(mLength);
+
+					for (size_t i = 0; i < mLength; ++i)
+						obj.push_back(mElementCodec->template Read<U::element_type>(in));
+
+					return obj;
+				}
+
+				constexpr size_t GetWriteSize(const U &obj) const
+				{
+					size_t writeSize = 0;
+					for (size_t i = 0; i < mLength; ++i)
+						writeSize += mElementCodec->GetWriteSize(obj.at(i));
+
+					return writeSize;
+				}
+
+				template <typename Out>
+				void Write(const U &obj, Out &out) const
+				{
+					for (size_t i = 0; i < mLength; ++i)
+						mElementCodec->Write(obj.at(i), out);
+				}
 		};
 
 		template <typename ElementCodec, typename Ue, size_t Ul, typename IndexSequence = std::make_index_sequence<Ul>>
@@ -144,7 +181,13 @@ namespace Codecs
 			ElementCodec mElementCodec;
 			size_t mLength;
 		public:
-			RuntimeLengthArrayCodec(ElementCodec &&elementCodec, size_t length) :
+			explicit RuntimeLengthArrayCodec(const ElementCodec &elementCodec, size_t length) :
+				mElementCodec(elementCodec),
+				mLength(length)
+			{
+			};
+
+			explicit RuntimeLengthArrayCodec(ElementCodec &&elementCodec, size_t length) :
 				mElementCodec(std::move(elementCodec)),
 				mLength(length)
 			{

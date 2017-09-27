@@ -1,10 +1,10 @@
 #ifndef Unicorn_Core_Symbolic_SymbolRef_hpp
 #define Unicorn_Core_Symbolic_SymbolRef_hpp
 
+#include <Unicorn/Utils/hash.hpp>
 #include <memory>
 #include <vector>
 
-#include <Unicorn/Utils/combined_hash.hpp>
 #include <Unicorn/Utils/Macros/HashableMacros.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 

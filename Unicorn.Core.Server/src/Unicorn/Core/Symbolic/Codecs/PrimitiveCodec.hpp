@@ -29,7 +29,7 @@ namespace Codecs
 		constexpr decltype(Value) enable_value_if_v = enable_value_if<Condition, Value>::value;
 	}
 
-	template <typename T, boost::endian::order EncodedOrder = detail::enable_value_if_v<(sizeof(T) <= 1), boost::endian::order::native>, typename Enable = void>
+	template <typename T, boost::endian::order EncodedOrder = boost::endian::order::native, typename Enable = void>
 	class PrimitiveCodec
 	{
 		public:

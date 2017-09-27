@@ -17,17 +17,17 @@ namespace Common
 		DECLARE_GLOBAL_MEMBER(Standard, UInteger);
 		DECLARE_GLOBAL_MEMBER(Standard, Floating);
 
-		DECLARE_GLOBAL_NAMESPACE(Standard, Int_)
+		DECLARE_GLOBAL_NAMESPACE(Standard, Int)
 		{
 			DECLARE_SYMBOL(Bits);
 		}
 
-		DECLARE_GLOBAL_NAMESPACE(Standard, UInt_)
+		DECLARE_GLOBAL_NAMESPACE(Standard, UInt)
 		{
 			DECLARE_SYMBOL(Bits);
 		}
 
-		DECLARE_GLOBAL_NAMESPACE(Standard, Float_)
+		DECLARE_GLOBAL_NAMESPACE(Standard, Float)
 		{
 			DECLARE_SYMBOL(Bits);
 		}

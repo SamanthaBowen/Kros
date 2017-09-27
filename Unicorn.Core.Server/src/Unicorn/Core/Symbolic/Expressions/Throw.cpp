@@ -1,7 +1,7 @@
+#include <Unicorn/Utils/hash.hpp>
 #include "Throw.hpp"
 
 #include <memory>
-#include <Unicorn/Utils/combined_hash.hpp>
 
 using namespace std;
 

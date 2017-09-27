@@ -1,6 +1,6 @@
+#include <Unicorn/Utils/hash.hpp>
 #include "SymbolicCanonical.hpp"
 
-#include <Unicorn/Utils/combined_hash.hpp>
 
 using namespace std;
 using namespace Unicorn::Utils;

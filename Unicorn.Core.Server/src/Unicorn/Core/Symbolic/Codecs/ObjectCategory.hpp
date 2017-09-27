@@ -9,69 +9,44 @@ namespace Symbolic
 {
 namespace Codecs
 {
-	enum class ObjectCategory
+	enum class ObjectCategory :
+		unsigned char
 	{
 		// Null						 (0x0_)
 		Null						= 0x00,
 
-		// Object					 (0x1_)
-		Object						= 0x10,
+		// Misc Primitives			 (0x1_)
+		Unit						= 0x10,
+		Bool						= 0x11,
 
-		// Misc Primitives			 (0x2_)
-		Unit						= 0x20,
-		Bool						= 0x21,
+		// Integers					 (0x2_)
+		Int64						= 0x20,
+		UInt64						= 0x21,
 
-		// Signed Ints				 (0x3_)
-		Int8						= 0x31,
-		Int16						= 0x33,
-		Int32						= 0x35,
-		Int64						= 0x37,
+		// Floating Binary			 (0x3_)
+		Float64						= 0x30,
 
-		// Unsigned Ints			 (0x4_)
-		UInt7						= 0x40,
-		UInt8						= 0x41,
-		UInt15						= 0x42,
-		UInt16						= 0x43,
-		UInt31						= 0x44,
-		UInt32						= 0x45,
-		UInt63						= 0x46,
-		UInt64						= 0x47,
+		// Floating Decimal			 (0x4_)
+		// Fixed Binary				 (0x5_)
+		// Fixed Decimal			 (0x6_)
 
-		// Floats Binary			 (0x5_)
-		Float32						= 0x55,
-		Float64						= 0x57,
+		// Text						 (0x7_)
+		Unicode						= 0x70,
 
-		// Floats Decimal			 (0x6_)
-		// Fixed Binary				 (0x7_)
-		// Fixed Decimal			 (0x8_)
+		// Compound					 (0x8_)
+		Array						= 0x80,
+		List						= 0x81,
+		Set							= 0x82,
+		Struct						= 0x83,
 
-		// Text						 (0x9_)
-		Unicode						= 0x90,
+		// Reflection				 (0x9_)
+		Symbol						= 0x90,
+		Expression					= 0x91,
+		Type						= 0x92,
 
-		// Basic Compound			 (0xA_)
-		Array						= 0xA0,
-		Tuple						= 0xA1,
-		List						= 0xA2,
-
-		// Misc Collections			 (0xB_)
-		Set							= 0xB0,
-		Map							= 0xB1,
-		Orderedset					= 0xB2,
-		Struct						= 0xB3,
-
-		// Instance With Objects	 (0xC_)
-		InstanceWithObject			= 0xC0,
-
-		// Reflection				 (0xD_)
-		Symbol						= 0xD0,
-		Expression					= 0xD1,
-		Type						= 0xD2,
-
-		// Misc						 (0xE_)
-		Optional					= 0xE0,
-
-		// Remote Transient			 (0xF_)
-		RemoteObject				= 0xF0,
+		// Custom					 (0xE_)
+		InstanceWithCanonical		= 0xE0,
+		ReferencedTransient			= 0xE1,
 	};
 }
 }

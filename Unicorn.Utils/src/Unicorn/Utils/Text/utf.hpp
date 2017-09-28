@@ -30,7 +30,11 @@ namespace Text
 	{
 		friend utf8 operator +(const utf8 &lhs, const utf8 &rhs);
 		friend utf8 operator +(const utf8 &lhs, const char *rhs);
+		friend utf8 operator +(const utf8 &lhs, char rhs);
 		friend utf8 operator +(const char *lhs, const utf8 &rhs);
+		friend utf8 operator +(char lhs, const utf8 &rhs);
+		friend utf8 operator +=(utf8 &lhs, const utf8 &rhs);
+		friend utf8 operator +=(utf8 &lhs, const char *rhs);
 
 		public:
 			class text_iterator
@@ -97,7 +101,11 @@ namespace Text
 	{
 		friend utf32 operator +(const utf32 &lhs, const utf32 &rhs);
 		friend utf32 operator +(const utf32 &lhs, const char32_t *rhs);
+		friend utf32 operator +(const utf32 &lhs, char32_t rhs);
 		friend utf32 operator +(const char32_t *lhs, const utf32 &rhs);
+		friend utf32 operator +(char32_t lhs, const utf32 &rhs);
+		friend utf32 operator +=(utf32 &lhs, const utf32 &rhs);
+		friend utf32 operator +=(utf32 &lhs, const char32_t *rhs);
 
 		public:
 			class text_iterator
@@ -166,9 +174,31 @@ namespace Text
 		return lhs.mData + rhs;
 	}
 
+	inline utf8 operator +(const utf8 &lhs, char rhs)
+	{
+		return lhs.mData + rhs;
+	}
+
 	inline utf8 operator +(const char *lhs, const utf8 &rhs)
 	{
 		return lhs + rhs.mData;
+	}
+
+	inline utf8 operator +(char lhs, const utf8 &rhs)
+	{
+		return lhs + rhs.mData;
+	}
+
+	inline utf8 operator +=(utf8 &lhs, const utf8 &rhs)
+	{
+		lhs.mData += rhs.mData;
+		return lhs;
+	}
+
+	inline utf8 operator +=(utf8 &lhs, const char *rhs)
+	{
+		lhs.mData += rhs;
+		return lhs;
 	}
 
 	inline utf32 operator +(const utf32 &lhs, const utf32 &rhs)
@@ -181,9 +211,31 @@ namespace Text
 		return lhs.mData + rhs;
 	}
 
+	inline utf32 operator +(const utf32 &lhs, char32_t rhs)
+	{
+		return lhs.mData + rhs;
+	}
+
 	inline utf32 operator +(const char32_t *lhs, const utf32 &rhs)
 	{
 		return lhs + rhs.mData;
+	}
+
+	inline utf32 operator +(char32_t lhs, const utf32 &rhs)
+	{
+		return lhs + rhs.mData;
+	}
+
+	inline utf32 operator +=(utf32 &lhs, const utf32 &rhs)
+	{
+		lhs.mData += rhs.mData;
+		return lhs;
+	}
+
+	inline utf32 operator +=(utf32 &lhs, const char32_t *rhs)
+	{
+		lhs.mData += rhs;
+		return lhs;
 	}
 
 	inline utf8::utf8(std::string &&data) :

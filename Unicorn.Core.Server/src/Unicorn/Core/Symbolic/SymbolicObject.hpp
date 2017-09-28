@@ -132,6 +132,7 @@ namespace Symbolic
 			bool operator>=(const SymbolicObject &rhs) const;
 
 			size_t hash_code() const;
+			Utils::Text::utf8 to_string() const;
 
 			template <typename T>
 			T Get() const;

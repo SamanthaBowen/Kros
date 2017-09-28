@@ -20,10 +20,12 @@ namespace Codecs
 			private:
 				In &mIn;
 				const SymbolCodec *mSymbolCodec;
+				const ObjectCodec *mObjectCodec;
 			public:
-				ExpressionReadStream(const SymbolCodec *symbolCodec, In &in) :
+				ExpressionReadStream(const SymbolCodec *symbolCodec, const ObjectCodec *objectCodec, In &in) :
 					mIn(in),
-					mSymbolCodec(symbolCodec)
+					mSymbolCodec(symbolCodec),
+					mObjectCodec(objectCodec)
 				{
 				}
 
@@ -50,6 +52,12 @@ namespace Codecs
 					out = RemoteReferenceCodec().Read<RemoteReference>(mIn);
 					return *this;
 				}
+
+				inline ExpressionReadStream &operator>>(SymbolicObject &out)
+				{
+					out = mObjectCodec->Read<SymbolicObject>(mIn);
+					return *this;
+				}
 		};
 
 		class ExpressionWriteSizeStream
@@ -57,10 +65,12 @@ namespace Codecs
 			private:
 				size_t *mSize;
 				const SymbolCodec *mSymbolCodec;
+				const ObjectCodec *mObjectCodec;
 			public:
-				ExpressionWriteSizeStream(const SymbolCodec *symbolCodec, size_t *size) :
+				ExpressionWriteSizeStream(const SymbolCodec *symbolCodec, const ObjectCodec *objectCodec, size_t *size) :
 					mSize(size),
-					mSymbolCodec(symbolCodec)
+					mSymbolCodec(symbolCodec),
+					mObjectCodec(objectCodec)
 				{
 				}
 
@@ -87,6 +97,12 @@ namespace Codecs
 					(*mSize) += RemoteReferenceCodec().GetWriteSize(obj);
 					return *this;
 				}
+
+				inline ExpressionWriteSizeStream &operator<<(const SymbolicObject &obj)
+				{
+					(*mSize) += mObjectCodec->GetWriteSize(obj);
+					return *this;
+				}
 		};
 
 		template <typename Out>
@@ -95,10 +111,12 @@ namespace Codecs
 			private:
 				Out &mOut;
 				const SymbolCodec *mSymbolCodec;
+				const ObjectCodec *mObjectCodec;
 			public:
-				ExpressionWriteStream(const SymbolCodec *symbolCodec, Out &out) :
+				ExpressionWriteStream(const SymbolCodec *symbolCodec, const ObjectCodec *objectCodec, Out &out) :
 					mOut(out),
-					mSymbolCodec(symbolCodec)
+					mSymbolCodec(symbolCodec),
+					mObjectCodec(objectCodec)
 				{
 				}
 
@@ -125,6 +143,12 @@ namespace Codecs
 					RemoteReferenceCodec().Write(obj, mOut);
 					return *this;
 				}
+
+				inline ExpressionWriteSizeStream &operator<<(const SymbolicObject &obj)
+				{
+					mObjectCodec->Write(obj, mOut);
+					return *this;
+				}
 		};
 	}
 
@@ -132,14 +156,23 @@ namespace Codecs
 	{
 		private:
 			SymbolCodec mSymbolCodec;
+			ObjectCodec mObjectCodec;
 		public:
-			ExpressionCodec(const SymbolCodec &symbolCodec) :
-				mSymbolCodec(symbolCodec)
+			explicit ExpressionCodec(const std::shared_ptr<Context> &context) :
+				mSymbolCodec(context),
+				mObjectCodec(context)
 			{
 			}
 
-			ExpressionCodec(SymbolCodec &&symbolCodec) :
-				mSymbolCodec(std::move(symbolCodec))
+			explicit ExpressionCodec(const SymbolCodec &symbolCodec, const ObjectCodec &objectCodec) :
+				mSymbolCodec(symbolCodec),
+				mObjectCodec(objectCodec)
+			{
+			}
+
+			explicit ExpressionCodec(SymbolCodec &&symbolCodec, ObjectCodec &&objectCodec) :
+				mSymbolCodec(std::move(symbolCodec)),
+				mObjectCodec(std::move(objectCodec))
 			{
 			}
 
@@ -170,21 +203,21 @@ namespace Codecs
 	auto ExpressionCodec::Read(In &in) const ->
 		decltype(U(std::shared_ptr<Expressions::Expression>()))
 	{
-		return U(Expressions::Expression::deserialize(detail::ExpressionReadStream<In>(&mSymbolCodec, in)));
+		return U(Expressions::Expression::deserialize(detail::ExpressionReadStream<In>(&mSymbolCodec, &mObjectCodec, in)));
 	}
 
 	inline size_t ExpressionCodec::GetWriteSize(const Expressions::Expression &obj)
 	{
 		size_t result;
 
-		detail::ExpressionWriteSizeStream(&mSymbolCodec, &result) << obj;
+		detail::ExpressionWriteSizeStream(&mSymbolCodec, &mObjectCodec, &result) << obj;
 		return result;
 	}
 
 	template <typename Object, typename Out>
 	void ExpressionCodec::Write(const Expressions::Expression &obj, Out &out)
 	{
-		detail::ExpressionWriteStream<Out>(&mSymbolCodec, out) << obj;
+		detail::ExpressionWriteStream<Out>(&mSymbolCodec, &mObjectCodec, out) << obj;
 	}
 }
 }

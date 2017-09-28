@@ -18,6 +18,43 @@ namespace Codecs
 		template <typename T, typename IndexSequence, typename... ElementCodecs>
 		class TupleCodecImpl;
 
+		template <typename Element0, typename Element1, typename ElementCodec0, typename ElementCodec1>
+		class TupleCodecImpl<std::pair<Element0, Element1>, std::integer_sequence<size_t, 0, 1>, ElementCodec0, ElementCodec1>
+		{
+			private:
+				const std::tuple<ElementCodec0, ElementCodec1> *mCodecs;
+			public:
+				inline constexpr TupleCodecImpl(const std::tuple<ElementCodec0, ElementCodec1> *codecs) :
+					mCodecs(codecs)
+				{
+				}
+
+				template <typename U>
+				U Read(char *&data) const
+				{
+					return
+						std::pair<Element0, Element1>
+						{
+							std::get<0>(*mCodecs).template Read<Element0>(data),
+							std::get<1>(*mCodecs).template Read<Element1>(data)
+						};
+				}
+
+				inline constexpr size_t GetWriteSize(const std::pair<Element0, Element1> &tuple) const
+				{
+					return
+						std::get<0>(*mCodecs).GetWriteSize(std::get<0>(tuple)) +
+						std::get<1>(*mCodecs).GetWriteSize(std::get<1>(tuple));
+				}
+
+				template <typename Out>
+				inline void Write(const std::pair<Element0, Element1> &obj, Out &out) const
+				{
+					std::get<0>(*mCodecs).Write(std::get<0>(obj), out);
+					std::get<1>(*mCodecs).Write(std::get<1>(obj), out);
+				}
+		};
+
 		template <typename... Elements, size_t... Is, typename... ElementCodecs>
 		class TupleCodecImpl<std::tuple<Elements...>, std::integer_sequence<size_t, Is...>, ElementCodecs...>
 		{
@@ -50,26 +87,26 @@ namespace Codecs
 					return unit();
 				}
 
-				std::tuple<ElementCodecs...> *mCodecs;
+				const std::tuple<ElementCodecs...> *mCodecs;
 			public:
-				inline constexpr TupleCodecImpl(std::tuple<ElementCodecs...> *codecs) :
+				inline constexpr TupleCodecImpl(const std::tuple<ElementCodecs...> *codecs) :
 					mCodecs(codecs)
 				{
 				}
 
 				template <typename U>
-				U Read(char *&data)
+				U Read(char *&data) const
 				{
 					return std::tuple<Elements...>{std::get<Is>(*mCodecs).template Read<Elements>(data)...};
 				}
 
-				inline constexpr size_t GetWriteSize(const std::tuple<Elements...> &tuple)
+				inline constexpr size_t GetWriteSize(const std::tuple<Elements...> &tuple) const
 				{
 					return TupleCodecImpl::Add<Elements...>(std::get<Is>(*mCodecs).GetWriteSize(std::get<Is>(tuple))...);
 				}
 
 				template <typename Out>
-				inline void Write(const std::tuple<Elements...> &obj, Out &out)
+				inline void Write(const std::tuple<Elements...> &obj, Out &out) const
 				{
 					TupleCodecImpl::Do({WriteI<Is>(obj, out)...});
 				}
@@ -95,7 +132,7 @@ namespace Codecs
 			}
 
 			template <typename U>
-			U Read(char *&data)
+			U Read(char *&data) const
 			{
 				return
 					detail::TupleCodecImpl<U, std::index_sequence_for<ElementCodecs...>, ElementCodecs...>
@@ -103,7 +140,7 @@ namespace Codecs
 			}
 
 			template <typename Tuple>
-			constexpr size_t GetWriteSize(const Tuple &tuple)
+			constexpr size_t GetWriteSize(const Tuple &tuple) const
 			{
 				return
 					detail::TupleCodecImpl<Tuple, std::index_sequence_for<ElementCodecs...>, ElementCodecs...>
@@ -111,7 +148,7 @@ namespace Codecs
 			}
 
 			template <typename Tuple, typename Out>
-			void Write(const Tuple &obj, Out &out)
+			void Write(const Tuple &obj, Out &out) const
 			{
 				return
 					detail::TupleCodecImpl<Tuple, std::index_sequence_for<ElementCodecs...>, ElementCodecs...>
@@ -127,18 +164,18 @@ namespace Codecs
 
 		public:
 			template <typename U>
-			U Read(char *&data)
+			U Read(char *&data) const
 			{
 				return std::tuple<>();
 			}
 
-			constexpr size_t GetWriteSize(std::tuple<> tuple)
+			constexpr size_t GetWriteSize(std::tuple<> tuple) const
 			{
 				return 0;
 			}
 
 			template <typename Out>
-			void Write(std::tuple<> obj, Out &out)
+			void Write(std::tuple<> obj, Out &out) const
 			{
 			}
 	};

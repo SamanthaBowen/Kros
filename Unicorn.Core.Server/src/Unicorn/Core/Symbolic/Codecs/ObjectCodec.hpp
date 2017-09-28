@@ -42,6 +42,7 @@ namespace Codecs
 #include "Utf8Codec.hpp"
 #include "SymbolCodec.hpp"
 #include "ExpressionCodec.hpp"
+#include "CanonicalCodec.hpp"
 #include "RemoteObjectCodec.hpp"
 
 namespace Unicorn
@@ -94,12 +95,11 @@ namespace Codecs
 			case ObjectCategory::Symbol:
 				return SymbolCodec(mContext).Read<U>(in);
 			case ObjectCategory::Expression:
-				return ExpressionCodec(SymbolCodec(mContext)).Read<U>(in);
+				return ExpressionCodec(mContext).Read<U>(in);
 			case ObjectCategory::Type:
-				return U(ExpressionCodec(SymbolCodec(mContext)).Read<SymbolicType>(in));
+				return U(ExpressionCodec(mContext).Read<SymbolicType>(in));
 			case ObjectCategory::InstanceWithCanonical:
-				// TODO: CanonicalCodec
-				return BLAH;
+				return U(CanonicalCodec(mContext).Read<SymbolicCanonical>(in));
 			case ObjectCategory::ReferencedTransient:
 				return RemoteObjectCodec(mContext).Read<U>(in);
 		}
@@ -150,14 +150,13 @@ namespace Codecs
 				writeSize += SymbolCodec::GetWriteSize();
 				break;
 			case SymbolicObject::Catagory::Expression:
-				writeSize += ExpressionCodec(SymbolCodec(mContext)).GetWriteSize(obj.Get<SymbolicObject::Catagory::Expression>());
+				writeSize += ExpressionCodec(mContext).GetWriteSize(obj.Get<SymbolicObject::Catagory::Expression>());
 				break;
 			case SymbolicObject::Catagory::Type:
-				writeSize += ExpressionCodec(SymbolCodec(mContext)).GetWriteSize(obj.Get<SymbolicObject::Catagory::Type>().GetUniqueExpression());
+				writeSize += ExpressionCodec(mContext).GetWriteSize(obj.Get<SymbolicObject::Catagory::Type>().GetUniqueExpression());
 				break;
 			case SymbolicObject::Catagory::InstanceWithCanonical:
-				// TODO: CanonicalCodec
-				writeSize += BLAH;
+				writeSize += CanonicalCodec(mContext).GetWriteSize(obj.Get<SymbolicObject::Catagory::InstanceWithCanonical>());
 				break;
 			case SymbolicObject::Catagory::ReferencedTransient:
 				writeSize += RemoteObjectCodec::GetWriteSize();

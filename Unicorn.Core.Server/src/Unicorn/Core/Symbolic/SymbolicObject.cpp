@@ -1,9 +1,11 @@
-#include <Unicorn/Utils/hash.hpp>
 #include "SymbolicObject.hpp"
 
+#include <Unicorn/Utils/hash.hpp>
 
 using namespace std;
+
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Symbolic;
 
@@ -370,5 +372,104 @@ size_t SymbolicObject::hash_code() const
 			return combined_hash(catagory, Get<Catagory::InstanceWithCanonical>());
 		case Catagory::ReferencedTransient:
 			return combined_hash(catagory, Get<Catagory::ReferencedTransient>());
+	}
+}
+
+utf8 SymbolicObject::to_string() const
+{
+	auto catagory = GetCatagory();
+
+	switch (catagory)
+	{
+		case Catagory::Null:
+			return "null";
+		case Catagory::Unit:
+			return "unit.instance";
+		case Catagory::Bool:
+			return Get<Catagory::Bool>() ? "true" : "false";
+		case Catagory::Int64:
+			return std::to_string(Get<Catagory::Int64>());
+		case Catagory::UInt64:
+			return std::to_string(Get<Catagory::UInt64>());
+		case Catagory::Float64:
+			return std::to_string(Get<Catagory::Float64>());
+		case Catagory::Array:
+		{
+			utf8 str = "array [";
+			auto &array = Get<Catagory::Array>();
+
+			if (array.size() > 0)
+				str += array[0].to_string();
+
+			for (size_t i = 1; i < array.size(); ++i)
+				str += ", " + array[i].to_string();
+
+			return str + "]";
+		}
+		case Catagory::List:
+		{
+			utf8 str = "list <";
+			auto &array = Get<Catagory::List>();
+
+			if (array.size() > 0)
+				str += array[0].to_string();
+
+			for (size_t i = 1; i < array.size(); ++i)
+				str += ", " + array[i].to_string();
+
+			return str + ">";
+		}
+		case Catagory::Set:
+		{
+			utf8 str = "set{";
+			auto &set = Get<Catagory::Set>();
+
+			bool first = true;
+			for (auto &&item : set)
+			{
+				if (!first)
+					str += ", ";
+				else
+					first = false;
+
+				str += item.to_string();
+			}
+
+			return str + "}";
+		}
+		case Catagory::Struct:
+		{
+			utf8 str = "struct{";
+			auto &set = Get<Catagory::Struct>();
+
+			bool first = true;
+			for (auto &&item : set)
+			{
+				if (!first)
+					str += ", ";
+				else
+					first = false;
+
+				str += item.first.GetFullName() + ":" + item.second.to_string();
+			}
+
+			return str + "}";
+		}
+		case Catagory::Unicode:
+			return '\"' + Get<Catagory::Unicode>() + '\"';
+		case Catagory::Symbol:
+			return "symbol\"" + Get<Catagory::Symbol>().GetFullName() + '\"';
+		case Catagory::Expression:
+			return "expression\"" + Get<Catagory::Expression>().ToString() + '\"';
+		case Catagory::Type:
+			return "type\"" + Get<Catagory::Type>().GetUniqueExpression().ToString() + '\"';
+		case Catagory::InstanceWithCanonical:
+		{
+			auto &canonical = Get<Catagory::InstanceWithCanonical>();
+
+			return canonical.Class.GetUniqueExpression() + '(' + canonical.Argument->to_string() + ')';
+		}
+		case Catagory::ReferencedTransient: // TODO: return std::to_string(const RemoteObject &obj)?
+			return Get<Catagory::ReferencedTransient>()->mRef.to_string();
 	}
 }

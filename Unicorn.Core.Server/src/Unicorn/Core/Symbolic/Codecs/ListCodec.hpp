@@ -50,8 +50,8 @@ namespace Codecs
 					size_t size = obj.size();
 					size_t writeSize = mLengthCodec->GetWriteSize(size);
 
-					for (size_t i = 0; i < size; ++i)
-						writeSize += mElementCodec->GetWriteSize(obj[i]);
+					for (auto &&item : obj)
+						writeSize += mElementCodec->GetWriteSize(item);
 
 					return writeSize;
 				}
@@ -63,8 +63,8 @@ namespace Codecs
 
 					mLengthCodec->Write(size, out);
 
-					for (size_t i = 0; i < size; ++i)
-						mElementCodec->Write(obj[i], out);
+					for (auto &&item : obj)
+						mElementCodec->Write(item, out);
 				}
 		};
 

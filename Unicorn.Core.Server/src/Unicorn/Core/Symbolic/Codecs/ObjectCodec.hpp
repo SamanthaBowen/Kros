@@ -63,45 +63,43 @@ namespace Codecs
 	{
 		auto category = PrimitiveCodec<uint8_t>().Read<ObjectCategory>(in);
 
-		// TODO: Use SymbolicObject.
-
 		switch (category)
 		{
 			case ObjectCategory::Null:
-				return U(nullptr);
+				return U(SymbolicObject(nullptr));
 			case ObjectCategory::Unit:
-				return U(std::monostate());
+				return U(SymbolicObject(std::monostate()));
 			case ObjectCategory::Bool:
-				return PrimitiveCodec<bool>().Read<U>(in);
+				return U(PrimitiveCodec<bool>().Read<SymbolicObject>(in));
 			case ObjectCategory::Int64:
-				return PrimitiveCodec<int64_t>().Read<U>(in);
+				return U(PrimitiveCodec<int64_t>().Read<SymbolicObject>(in));
 			case ObjectCategory::UInt64:
-				return PrimitiveCodec<uint64_t>().Read<U>(in);
+				return U(PrimitiveCodec<uint64_t>().Read<SymbolicObject>(in));
 			case ObjectCategory::Float64:
-				return PrimitiveCodec<double>().Read<U>(in);
+				return U(PrimitiveCodec<double>().Read<SymbolicObject>(in));
 			case ObjectCategory::Unicode:
-				return Utf8Codec<PrimitiveCodec<size_t>>().Read<U>(in);
+				return U(Utf8Codec<PrimitiveCodec<size_t>>().Read<SymbolicObject>(in));
 			case ObjectCategory::Array:
 			{
 				size_t length = PrimitiveCodec<size_t>().Read<size_t>(in);
-				return RuntimeLengthArrayCodec<ObjectCodec>(*this, length).Read<U>(in);
+				return U(SymbolicObject(RuntimeLengthArrayCodec<ObjectCodec>(*this, length).Read<>(in)));
 			}
 			case ObjectCategory::List:
-				return ListCodec<ObjectCodec, PrimitiveCodec<size_t>>(*this).Read<U>(in);
+				return U(SymbolicObject(ListCodec<ObjectCodec, PrimitiveCodec<size_t>>(*this).Read<>(in)));
 			case ObjectCategory::Set:
-				return ListCodec<ObjectCodec, PrimitiveCodec<size_t>>(*this).Read<U>(in);
+				return U(SymbolicObject(ListCodec<ObjectCodec, PrimitiveCodec<size_t>>(*this).Read<>(in)));
 			case ObjectCategory::Struct:
-				return StructCodec(SymbolCodec(mContext), *this).Read<U>(in);
+				return U(StructCodec(SymbolCodec(mContext), *this).Read<SymbolicObject>(in));
 			case ObjectCategory::Symbol:
-				return SymbolCodec(mContext).Read<U>(in);
+				return U(SymbolCodec(mContext).Read<SymbolicObject>(in));
 			case ObjectCategory::Expression:
-				return ExpressionCodec(mContext).Read<U>(in);
+				return U(ExpressionCodec(mContext).Read<SymbolicObject>(in));
 			case ObjectCategory::Type:
-				return U(ExpressionCodec(mContext).Read<SymbolicType>(in));
+				return U(SymbolicObject(ExpressionCodec(mContext).Read<SymbolicType>(in)));
 			case ObjectCategory::InstanceWithCanonical:
-				return U(CanonicalCodec(mContext).Read<SymbolicCanonical>(in));
+				return U(CanonicalCodec(mContext).Read<SymbolicObject>(in));
 			case ObjectCategory::ReferencedTransient:
-				return RemoteObjectCodec(mContext).Read<U>(in);
+				return U(RemoteObjectCodec(mContext).Read<SymbolicObject>(in));
 		}
 	}
 
@@ -169,7 +167,63 @@ namespace Codecs
 	template <typename Out>
 	void ObjectCodec::Write(const SymbolicObject &obj, Out &out) const
 	{
-		// TODO: Finish
+		auto catagory = obj.GetCatagory();
+
+		PrimitiveCodec<uint8_t>().Write(uint8_t(catagory), out);
+
+		switch (catagory)
+		{
+			case SymbolicObject::Catagory::Null:
+			case SymbolicObject::Catagory::Unit:
+				break;
+			case SymbolicObject::Catagory::Bool:
+				PrimitiveCodec<bool>().Write(obj.Get<SymbolicObject::Catagory::Bool>(), out);
+				break;
+			case SymbolicObject::Catagory::Int64:
+				PrimitiveCodec<int64_t>().Write(obj.Get<SymbolicObject::Catagory::Int64>(), out);
+				break;
+			case SymbolicObject::Catagory::UInt64:
+				PrimitiveCodec<uint64_t>().Write(obj.Get<SymbolicObject::Catagory::UInt64>(), out);
+				break;
+			case SymbolicObject::Catagory::Float64:
+				PrimitiveCodec<double>().Write(obj.Get<SymbolicObject::Catagory::Float64>(), out);
+				break;
+			case SymbolicObject::Catagory::Unicode:
+				Codecs::Utf8Codec().Write(obj.Get<SymbolicObject::Catagory::Unicode>(), out);
+				break;
+			case SymbolicObject::Catagory::Array:
+			{
+				auto &objAsArray = obj.Get<SymbolicObject::Catagory::Array>();
+
+				PrimitiveCodec<size_t>().Write(objAsArray.size(), out);
+				RuntimeLengthArrayCodec<ObjectCodec>(*this, objAsArray.size()).Write(objAsArray, out);
+			}
+			break;
+			case SymbolicObject::Catagory::List:
+				ListCodec<ObjectCodec, PrimitiveCodec<size_t>>(*this).Write(obj.Get<SymbolicObject::Catagory::List>(), out);
+				break;
+			case SymbolicObject::Catagory::Set:
+				ListCodec<ObjectCodec, PrimitiveCodec<size_t>>(*this).Write(obj.Get<SymbolicObject::Catagory::Set>(), out);
+				break;
+			case SymbolicObject::Catagory::Struct:
+				StructCodec(SymbolCodec(mContext), *this).Write(obj.Get<SymbolicObject::Catagory::Struct>(), out);
+				break;
+			case SymbolicObject::Catagory::Symbol:
+				SymbolCodec(mContext).Write(obj.Get<SymbolicObject::Catagory::Symbol>(), out);
+				break;
+			case SymbolicObject::Catagory::Expression:
+				ExpressionCodec(mContext).Write(obj.Get<SymbolicObject::Catagory::Expression>(), out);
+				break;
+			case SymbolicObject::Catagory::Type:
+				ExpressionCodec(mContext).Write(obj.Get<SymbolicObject::Catagory::Type>().GetUniqueExpression(), out);
+				break;
+			case SymbolicObject::Catagory::InstanceWithCanonical:
+				CanonicalCodec(mContext).Write(obj.Get<SymbolicObject::Catagory::InstanceWithCanonical>(), out);
+				break;
+			case SymbolicObject::Catagory::ReferencedTransient:
+				RemoteObjectCodec(mContext).Write(obj.Get<SymbolicObject::Catagory::ReferencedTransient>(), out);
+				break;
+		}
 	}
 }
 }

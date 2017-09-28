@@ -20,6 +20,8 @@ namespace Core
 	class System :
 		public Session
 	{
+		friend class Core::Context;
+
 		public:
 			static std::shared_ptr<System> GetCurrent();
 		private:

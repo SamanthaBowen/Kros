@@ -2,12 +2,15 @@
 
 #include <Unicorn/Utils/hash.hpp>
 
+#include "Unicorn/Core/Context.hpp"
+
 using namespace std;
 
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::Expressions;
 
 SymbolicObject::SymbolicObject(const SymbolicObject &obj) :
 	mVariant(obj.mVariant)
@@ -15,7 +18,7 @@ SymbolicObject::SymbolicObject(const SymbolicObject &obj) :
 }
 
 SymbolicObject::SymbolicObject(SymbolicObject &&obj) :
-	mVariant(std::move(obj.mVariant))
+	mVariant(move(obj.mVariant))
 {
 }
 
@@ -34,8 +37,38 @@ SymbolicObject::SymbolicObject(bool obj) :
 {
 }
 
+SymbolicObject::SymbolicObject(int8_t obj) :
+	SymbolicObject(int64_t(obj))
+{
+}
+
+SymbolicObject::SymbolicObject(int16_t obj) :
+	SymbolicObject(int64_t(obj))
+{
+}
+
+SymbolicObject::SymbolicObject(int32_t obj) :
+	SymbolicObject(int64_t(obj))
+{
+}
+
 SymbolicObject::SymbolicObject(int64_t obj) :
 	mVariant(int64_t(obj))
+{
+}
+
+SymbolicObject::SymbolicObject(uint8_t obj) :
+	SymbolicObject(int64_t(obj))
+{
+}
+
+SymbolicObject::SymbolicObject(uint16_t obj) :
+	SymbolicObject(int64_t(obj))
+{
+}
+
+SymbolicObject::SymbolicObject(uint32_t obj) :
+	SymbolicObject(int64_t(obj))
 {
 }
 
@@ -52,6 +85,48 @@ SymbolicObject::SymbolicObject(double obj) :
 SymbolicObject::SymbolicObject(const Utils::Text::utf8 &obj) :
 	mVariant(obj)
 {
+}
+
+SymbolicObject::SymbolicObject(SymbolRef obj) :
+	mVariant(obj)
+{
+}
+
+SymbolicObject::SymbolicObject(poly<Expression> obj) :
+	mVariant(move(obj))
+{
+}
+
+SymbolicObject::SymbolicObject(const shared_ptr<Expression> &obj) :
+	mVariant(poly<Expression>(obj->clone_unique()))
+{
+}
+
+SymbolicObject::SymbolicObject(SymbolicType &&obj) :
+	mVariant(move(obj))
+{
+}
+
+SymbolicObject::SymbolicObject(SymbolicCanonical &&obj) :
+	mVariant(move(obj))
+{
+}
+
+SymbolicObject::SymbolicObject(std::shared_ptr<RemoteObject> &&obj) :
+	mVariant(move(obj))
+{
+}
+
+SymbolicObject &SymbolicObject::operator=(const SymbolicObject &rhs)
+{
+	mVariant = rhs.mVariant;
+	return *this;
+}
+
+SymbolicObject &SymbolicObject::operator=(SymbolicObject &&rhs)
+{
+	mVariant = std::move(rhs.mVariant);
+	return *this;
 }
 
 bool SymbolicObject::operator==(const SymbolicObject &rhs) const
@@ -96,7 +171,7 @@ bool SymbolicObject::operator==(const SymbolicObject &rhs) const
 				return Get<Catagory::ReferencedTransient>() == rhs.Get<Catagory::ReferencedTransient>();
 		}
 
-		// TODO: Throw Exception
+		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
 	}
 }
 
@@ -142,7 +217,7 @@ bool SymbolicObject::operator!=(const SymbolicObject &rhs) const
 				return Get<Catagory::ReferencedTransient>() != rhs.Get<Catagory::ReferencedTransient>();
 		}
 
-		// TODO: Throw Exception
+		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
 	}
 }
 
@@ -189,7 +264,7 @@ bool SymbolicObject::operator<(const SymbolicObject &rhs) const
 				return Get<Catagory::ReferencedTransient>() < rhs.Get<Catagory::ReferencedTransient>();
 		}
 
-		// TODO: Throw Exception
+		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
 	}
 }
 
@@ -236,7 +311,7 @@ bool SymbolicObject::operator>(const SymbolicObject &rhs) const
 				return Get<Catagory::ReferencedTransient>() > rhs.Get<Catagory::ReferencedTransient>();
 		}
 
-		// TODO: Throw Exception
+		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
 	}
 }
 
@@ -283,7 +358,7 @@ bool SymbolicObject::operator<=(const SymbolicObject &rhs) const
 				return Get<Catagory::ReferencedTransient>() <= rhs.Get<Catagory::ReferencedTransient>();
 		}
 
-		// TODO: Throw Exception
+		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
 	}
 }
 
@@ -330,7 +405,7 @@ bool SymbolicObject::operator>=(const SymbolicObject &rhs) const
 				return Get<Catagory::ReferencedTransient>() >= rhs.Get<Catagory::ReferencedTransient>();
 		}
 
-		// TODO: Throw Exception
+		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
 	}
 }
 
@@ -460,16 +535,16 @@ utf8 SymbolicObject::to_string() const
 		case Catagory::Symbol:
 			return "symbol\"" + Get<Catagory::Symbol>().GetFullName() + '\"';
 		case Catagory::Expression:
-			return "expression\"" + Get<Catagory::Expression>().ToString() + '\"';
+			return "expression\"" + Get<Catagory::Expression>()->ToString() + '\"';
 		case Catagory::Type:
 			return "type\"" + Get<Catagory::Type>().GetUniqueExpression().ToString() + '\"';
 		case Catagory::InstanceWithCanonical:
 		{
 			auto &canonical = Get<Catagory::InstanceWithCanonical>();
 
-			return canonical.Class.GetUniqueExpression() + '(' + canonical.Argument->to_string() + ')';
+			return canonical.Class.GetUniqueExpression().ToString() + '(' + canonical.Argument->to_string() + ')';
 		}
 		case Catagory::ReferencedTransient: // TODO: return std::to_string(const RemoteObject &obj)?
-			return Get<Catagory::ReferencedTransient>()->mRef.to_string();
+			return Context::GetCurrent()->GetRemoteReference(Get<Catagory::ReferencedTransient>()).to_string();
 	}
 }

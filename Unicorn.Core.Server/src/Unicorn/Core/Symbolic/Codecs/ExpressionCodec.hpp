@@ -144,7 +144,7 @@ namespace Codecs
 					return *this;
 				}
 
-				inline ExpressionWriteSizeStream &operator<<(const SymbolicObject &obj)
+				inline ExpressionWriteStream &operator<<(const SymbolicObject &obj)
 				{
 					mObjectCodec->Write(obj, mOut);
 					return *this;
@@ -180,9 +180,13 @@ namespace Codecs
 			auto Read(In &in) const -> decltype(U(std::shared_ptr<Expressions::Expression>()));
 
 			size_t GetWriteSize(const Expressions::Expression &obj);
+			size_t GetWriteSize(const std::shared_ptr<const Expressions::Expression> &obj);
 
-			template <typename Object, typename Out>
+			template <typename Out>
 			void Write(const Expressions::Expression &obj, Out &out);
+
+			template <typename Out>
+			void Write(const std::shared_ptr<const Expressions::Expression> &obj, Out &out);
 	};
 }
 }
@@ -214,10 +218,24 @@ namespace Codecs
 		return result;
 	}
 
-	template <typename Object, typename Out>
+	inline size_t ExpressionCodec::GetWriteSize(const std::shared_ptr<const Expressions::Expression> &obj)
+	{
+		size_t result;
+
+		detail::ExpressionWriteSizeStream(&mSymbolCodec, &mObjectCodec, &result) << *obj;
+		return result;
+	}
+
+	template <typename Out>
 	void ExpressionCodec::Write(const Expressions::Expression &obj, Out &out)
 	{
 		detail::ExpressionWriteStream<Out>(&mSymbolCodec, &mObjectCodec, out) << obj;
+	}
+
+	template <typename Out>
+	void ExpressionCodec::Write(const std::shared_ptr<const Expressions::Expression> &obj, Out &out)
+	{
+		detail::ExpressionWriteStream<Out>(&mSymbolCodec, &mObjectCodec, out) << *obj;
 	}
 }
 }

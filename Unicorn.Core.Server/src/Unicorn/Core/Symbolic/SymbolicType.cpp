@@ -16,7 +16,7 @@ static unique_ptr<Expression> Express(std::type_index typeIndex)
 	else if (typeIndex == typeid(bool))
 		return Common::Standard::Bool::expression().clone_unique();
 	else
-		throw logic_error("Unicorn Internal Error: Our Bad!");
+		throw logic_error("Internal Unicorn Error: Our Bad!");
 }
 
 SymbolicType::SymbolicType(std::type_index typeIndex) :

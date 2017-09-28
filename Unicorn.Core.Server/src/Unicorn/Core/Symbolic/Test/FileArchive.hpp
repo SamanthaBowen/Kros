@@ -13,8 +13,9 @@
 #include <boost/bimap/unordered_set_of.hpp>
 
 #include "Unicorn/Core/RemoteReference.hpp"
-#include "Unicorn/Core/Symbolic/SymbolRef.hpp"
 #include "Unicorn/Core/Symbolic/Interface.hpp"
+#include "Unicorn/Core/Symbolic/SymbolRef.hpp"
+#include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
 #include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
 
 namespace Unicorn
@@ -40,10 +41,12 @@ namespace Symbolic
 			FileArchive &operator<<(Expressions::Expression::ExpressionType expressionType);
 			FileArchive &operator<<(const SymbolRef &symbol);
 			FileArchive &operator<<(const RemoteReference &remoteReference);
+			FileArchive &operator<<(const SymbolicObject &object);
 			FileArchive &operator>>(unsigned char &byte);
 			FileArchive &operator>>(Expressions::Expression::ExpressionType &expressionType);
 			FileArchive &operator>>(SymbolRef &symbol);
 			FileArchive &operator>>(RemoteReference &symbol);
+			FileArchive &operator>>(SymbolicObject &remoteReference);
 
 			void AddInterface(std::shared_ptr<Interface> interface);
 		private:

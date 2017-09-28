@@ -64,6 +64,38 @@ namespace Symbolic
 					std::shared_ptr<RemoteObject>
 				>;
 
+			static_assert(std::is_copy_constructible_v<std::nullptr_t>, "ASSERT FAIL");
+			static_assert(std::is_copy_constructible_v<std::monostate>, "ASSERT FAIL");
+			static_assert(std::is_copy_constructible_v<bool>, "ASSERT FAIL");
+			static_assert(std::is_copy_constructible_v<int64_t>, "ASSERT FAIL");
+			static_assert(std::is_copy_constructible_v<uint64_t>, "ASSERT FAIL");
+			static_assert(std::is_copy_constructible_v<double>, "ASSERT FAIL");
+			static_assert(std::is_copy_constructible_v<boost::container::vector<SymbolicObject>>, "ASSERT FAIL");
+			static_assert(std::is_copy_constructible_v<boost::container::set<SymbolicObject>>, "ASSERT FAIL");
+			static_assert(std::is_copy_constructible_v<SymbolicStruct>, "ASSERT FAIL");
+			static_assert(std::is_copy_constructible_v<Utils::Text::utf8>, "ASSERT FAIL");
+			static_assert(std::is_copy_constructible_v<SymbolRef>, "ASSERT FAIL");
+			static_assert(std::is_copy_constructible_v<Utils::poly<Expressions::Expression>>, "ASSERT FAIL");
+			static_assert(std::is_copy_constructible_v<SymbolicType>, "ASSERT FAIL");
+			static_assert(std::is_copy_constructible_v<SymbolicCanonical>, "ASSERT FAIL");
+			static_assert(std::is_copy_constructible_v<std::shared_ptr<RemoteObject>>, "ASSERT FAIL");
+
+			static_assert(std::is_copy_assignable_v<std::nullptr_t>, "ASSERT FAIL");
+			static_assert(std::is_copy_assignable_v<std::monostate>, "ASSERT FAIL");
+			static_assert(std::is_copy_assignable_v<bool>, "ASSERT FAIL");
+			static_assert(std::is_copy_assignable_v<int64_t>, "ASSERT FAIL");
+			static_assert(std::is_copy_assignable_v<uint64_t>, "ASSERT FAIL");
+			static_assert(std::is_copy_assignable_v<double>, "ASSERT FAIL");
+			static_assert(std::is_copy_assignable_v<boost::container::vector<SymbolicObject>>, "ASSERT FAIL");
+			static_assert(std::is_copy_assignable_v<boost::container::set<SymbolicObject>>, "ASSERT FAIL");
+			static_assert(std::is_copy_assignable_v<SymbolicStruct>, "ASSERT FAIL");
+			static_assert(std::is_copy_assignable_v<Utils::Text::utf8>, "ASSERT FAIL");
+			static_assert(std::is_copy_assignable_v<SymbolRef>, "ASSERT FAIL");
+			static_assert(std::is_copy_assignable_v<Utils::poly<Expressions::Expression>>, "ASSERT FAIL");
+			static_assert(std::is_copy_assignable_v<SymbolicType>, "ASSERT FAIL");
+			static_assert(std::is_copy_assignable_v<SymbolicCanonical>, "ASSERT FAIL");
+			static_assert(std::is_copy_assignable_v<std::shared_ptr<RemoteObject>>, "ASSERT FAIL");
+
 			enum class Catagory
 			{
 				Null					= 0x00,
@@ -104,10 +136,22 @@ namespace Symbolic
 			SymbolicObject(const std::nullptr_t &obj);
 			SymbolicObject(const std::monostate &obj);
 			SymbolicObject(bool obj);
+			SymbolicObject(int8_t obj);
+			SymbolicObject(int16_t obj);
+			SymbolicObject(int32_t obj);
 			SymbolicObject(int64_t obj);
+			SymbolicObject(uint8_t obj);
+			SymbolicObject(uint16_t obj);
+			SymbolicObject(uint32_t obj);
 			SymbolicObject(uint64_t obj);
 			SymbolicObject(double obj);
 			SymbolicObject(const Utils::Text::utf8 &obj);
+			SymbolicObject(SymbolRef obj);
+			SymbolicObject(Utils::poly<Expressions::Expression> obj);
+			SymbolicObject(const std::shared_ptr<Expressions::Expression> &obj);
+			SymbolicObject(SymbolicType &&obj);
+			SymbolicObject(SymbolicCanonical &&obj);
+			SymbolicObject(std::shared_ptr<RemoteObject> &&obj);
 
 			template <typename T, size_t L>
 			SymbolicObject(const std::array<T, L> &obj);
@@ -123,6 +167,9 @@ namespace Symbolic
 
 			template <typename T>
 			SymbolicObject(const std::unordered_set<T> &obj);
+
+			SymbolicObject &operator=(const SymbolicObject &rhs);
+			SymbolicObject &operator=(SymbolicObject &&rhs);
 
 			bool operator==(const SymbolicObject &rhs) const;
 			bool operator!=(const SymbolicObject &rhs) const;
@@ -186,7 +233,7 @@ namespace Symbolic
 				case SymbolicObject::Catagory::Unit:
 					return;
 				default:
-					throw BadSymbolicCast("Object is not a \"Standard.unit\"."); // TODO: bad_symbolic_cast.
+					throw BadSymbolicCast("Object is not a \"Standard.unit\".");
 			}
 		}
 	}

@@ -40,7 +40,7 @@ namespace Codecs
 					obj.reserve(size);
 
 					for (size_t i = 0; i < size; ++i)
-						obj.push_back(mElementCodec->template Read<U::element_type>(in));
+						obj.push_back(mElementCodec->template Read<typename U::element_type>(in));
 
 					return obj;
 				}

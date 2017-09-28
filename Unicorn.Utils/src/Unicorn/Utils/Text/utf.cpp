@@ -453,10 +453,7 @@ size_t utf8::length(segment_type segmentType) const
 				mData.begin(), mData.end(), gCUtf8Locale
 			);
 
-			size_t count = 0;
-			for (auto &&seg : segIndex)
-				++count;
-
+			size_t count = std::distance(segIndex.begin(), segIndex.end());
 			return count;
 		}
 		case segment_type::Line:
@@ -469,10 +466,7 @@ size_t utf8::length(segment_type segmentType) const
 				gCUtf8Locale
 			);
 
-			size_t count = 0;
-			for (auto &&seg : segIndex)
-				++count;
-
+			size_t count = std::distance(segIndex.begin(), segIndex.end());
 			return count;
 		}
 			break;

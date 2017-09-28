@@ -12,6 +12,8 @@ std::shared_ptr<LocalNativeRuntime> System::gSystemRuntimePtr(&gSystemRuntime, [
 System System::gSystem;
 shared_ptr<System> System::gSystemPtr(&gSystem, [](auto *p){});
 
+shared_ptr<Context> Context::gContextPtr(System::gSystemPtr);
+
 System::System() :
 	Session({gSystemRuntimePtr})
 {

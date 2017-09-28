@@ -47,6 +47,7 @@ NativeRuntime::~NativeRuntime()
 {
 	close(mExecutableFd);
 	// TODO: Close socket and Channels?
+	// TODO: Throw exception if not stopped.
 }
 
 void NativeRuntime::Start()
@@ -147,6 +148,7 @@ void NativeRuntime::Run()
 		vector<boost::thread::id> channelsToRemove;
 		channelsToRemove.reserve(channels.size());
 
+		// Build a list of Channels that can be removed.
 		for (auto &&pair : channels)
 		{
 			boost::thread::id id = pair.first;

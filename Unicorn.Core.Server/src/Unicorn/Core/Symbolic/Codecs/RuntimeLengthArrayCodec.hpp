@@ -79,7 +79,8 @@ namespace Codecs
 				constexpr RuntimeLengthArrayCodecImplArrayImpl(const ElementCodec *elementCodec, size_t length) :
 					mElementCodec(elementCodec)
 				{
-					// TODO: Check Lengths and Throw Exception?
+					if (Ul < length)
+						throw std::logic_error("Array type is too small.");
 				};
 
 				template <typename In>

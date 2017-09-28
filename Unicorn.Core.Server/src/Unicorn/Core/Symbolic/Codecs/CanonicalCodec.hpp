@@ -27,7 +27,7 @@ namespace Codecs
 			U Read(In &in) const
 			{
 				auto class_ = SymbolicType(ExpressionCodec(mContext).Read<Expressions::Expression>(in));
-				auto argument = ObjectCodec(mContext).Read<ObjectCodec>(in);
+				auto argument = ObjectCodec(mContext).Read<SymbolicObject>(in);
 
 				return SymbolicCanonical(class_, argument);
 			}

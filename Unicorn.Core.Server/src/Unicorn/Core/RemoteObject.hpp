@@ -9,11 +9,13 @@ namespace Unicorn
 {
 namespace Core
 {
+	class Context;
 	class Domain;
 
 	class RemoteObject
 	{
-		friend class Domain;
+		friend class Core::Context;
+		friend class Core::Domain;
 
 		public:
 			virtual ~RemoteObject();

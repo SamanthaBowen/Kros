@@ -24,6 +24,7 @@ namespace Text
 				String mData;
 			public:
 				using size_type = size_t;
+				using element_type = typename String::value_type;
 
 				template <typename Stream>
 				friend auto operator<<(Stream &stream, const text_base<String> &text) -> decltype(stream << std::declval<String>())
@@ -116,6 +117,16 @@ namespace Text
 				size_t hash_code() const
 				{
 					return std::hash<String>()(mData);
+				}
+
+				void push_back(typename String::value_type c)
+				{
+					mData.push_back(c);
+				}
+
+				void reserve(size_t newCapacity)
+				{
+					mData.reserve(newCapacity);
 				}
 		};
 	}

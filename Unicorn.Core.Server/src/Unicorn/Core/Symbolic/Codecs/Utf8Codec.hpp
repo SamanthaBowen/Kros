@@ -24,7 +24,7 @@ namespace Codecs
 			template <typename U, typename In>
 			U Read(In &in) const
 			{
-				return U(Utils::Text::utf8(ListCodec<PrimitiveCodec<char>, PrimitiveCodec<size_t>>().Read(in)));
+				return U(ListCodec<PrimitiveCodec<char>, PrimitiveCodec<size_t>>().Read<Utils::Text::utf8>(in));
 			}
 
 			size_t GetWriteSize(const Utils::Text::utf8 &obj) const

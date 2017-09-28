@@ -1,7 +1,9 @@
+#include "FileArchive.hpp"
+
 #include <array>
 #include <boost/endian/conversion.hpp>
 
-#include "FileArchive.hpp"
+#include "Unicorn/Core/Symbolic/Codecs/ObjectCodec.hpp"
 
 using namespace std;
 using namespace boost::endian;
@@ -119,6 +121,13 @@ FileArchive &FileArchive::operator<<(const RemoteReference &remoteReference)
 	return *this;
 }
 
+FileArchive &FileArchive::operator<<(const SymbolicObject &object)
+{
+	// TODO: Use little endian.
+	Codecs::ObjectCodec(nullptr).Write(object, mData);
+	return *this;
+}
+
 FileArchive &FileArchive::operator>>(unsigned char &byte)
 {
 	byte = mData.front();
@@ -169,6 +178,13 @@ FileArchive &FileArchive::operator>>(RemoteReference &symbol)
 
 	symbol = RemoteReference(little_to_native(unit), little_to_native(local));
 
+	return *this;
+}
+
+FileArchive &FileArchive::operator>>(SymbolicObject &object)
+{
+	// TODO: Use little endian.
+	object = Codecs::ObjectCodec(nullptr).Read<SymbolicObject>(mData);
 	return *this;
 }
 

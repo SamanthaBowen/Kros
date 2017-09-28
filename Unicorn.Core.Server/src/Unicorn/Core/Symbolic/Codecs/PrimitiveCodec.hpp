@@ -94,6 +94,34 @@ namespace Codecs
 				return U(val);
 			}
 
+			template <typename U>
+			U Read(std::deque<char> &in) const
+			{
+				T val;
+
+				for (size_t i = 0; i < sizeof(T); ++i)
+				{
+					reinterpret_cast<char*>(&val)[i] = in.front();
+					in.pop_front();
+				}
+
+				return U(val);
+			}
+
+			template <typename U>
+			U Read(std::deque<unsigned char> &in) const
+			{
+				T val;
+
+				for (size_t i = 0; i < sizeof(T); ++i)
+				{
+					reinterpret_cast<unsigned char*>(&val)[i] = in.front();
+					in.pop_front();
+				}
+
+				return U(val);
+			}
+
 			static constexpr size_t GetWriteSize()
 			{
 				return sizeof(T);
@@ -119,6 +147,36 @@ namespace Codecs
 
 				for (size_t i = 0; i < sizeof(T); ++i)
 					out.push_back(reinterpret_cast<char*>(&val)[i]);
+			}
+
+			template <typename U>
+			auto Write(U obj, std::vector<unsigned char> &out) const ->
+				decltype(T(obj), void())
+			{
+				T val = T(obj);
+
+				for (size_t i = 0; i < sizeof(T); ++i)
+					out.push_back(reinterpret_cast<unsigned char*>(&val)[i]);
+			}
+
+			template <typename U>
+			auto Write(U obj, std::deque<char> &out) const ->
+				decltype(T(obj), void())
+			{
+				T val = T(obj);
+
+				for (size_t i = 0; i < sizeof(T); ++i)
+					out.push_back(reinterpret_cast<char*>(&val)[i]);
+			}
+
+			template <typename U>
+			auto Write(U obj, std::deque<unsigned char> &out) const ->
+				decltype(T(obj), void())
+			{
+				T val = T(obj);
+
+				for (size_t i = 0; i < sizeof(T); ++i)
+					out.push_back(reinterpret_cast<unsigned char*>(&val)[i]);
 			}
 	};
 }

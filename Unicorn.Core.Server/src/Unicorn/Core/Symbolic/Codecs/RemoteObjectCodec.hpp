@@ -51,22 +51,19 @@ namespace Codecs
 				return RemoteReferenceCodec().GetWriteSize();
 			}
 
-			constexpr size_t GetWriteSize(RemoteReference obj) const
+			constexpr size_t GetWriteSize(const std::shared_ptr<RemoteObject> &obj) const
 			{
 				return GetWriteSize();
 			}
 
 			template <typename Out>
-			void Write(const RemoteObject &obj, Out &out) const
+			void Write(const std::shared_ptr<RemoteObject> &obj, Out &out) const
 			{
 				// Write to Domain from System
 
-				auto ref = obj.mRef;
+				auto ref = mContext->GetRemoteReference(obj);
 
-				/* TODO:
-				auto domain = mContext->GetDomain();
-				domain->UseRemoteObject(obj);
-				*/
+				// TODO: mContext->GetDomain()->UseRemoteObject(obj);
 
 				RemoteReferenceCodec().Write(ref, out);
 			}

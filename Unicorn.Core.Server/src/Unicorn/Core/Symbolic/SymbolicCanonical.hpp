@@ -30,6 +30,9 @@ namespace Symbolic
 
 		SymbolicCanonical(SymbolicType class_, const SymbolicObject &argument);
 
+		SymbolicCanonical &operator =(const SymbolicCanonical &rhs);
+		SymbolicCanonical &operator =(SymbolicCanonical &&rhs);
+
 		bool operator==(const SymbolicCanonical &rhs) const;
 		bool operator!=(const SymbolicCanonical &rhs) const;
 		bool operator<(const SymbolicCanonical &rhs) const;

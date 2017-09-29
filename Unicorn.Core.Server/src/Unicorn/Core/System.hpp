@@ -23,6 +23,8 @@ namespace Core
 		friend class Core::Context;
 
 		public:
+			virtual ~System() = default;
+
 			static std::shared_ptr<System> GetCurrent();
 		private:
 			static detail::Local::LocalNativeRuntime gSystemRuntime;
@@ -31,6 +33,8 @@ namespace Core
 			static std::shared_ptr<System> gSystemPtr;
 
 			System();
+
+			virtual std::shared_ptr<System> GetSystem() override final;
 	};
 
 	inline std::shared_ptr<System> System::GetCurrent()

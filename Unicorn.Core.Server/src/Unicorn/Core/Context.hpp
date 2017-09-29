@@ -8,6 +8,8 @@ namespace Unicorn
 {
 namespace Core
 {
+	class System;
+
 	class Context
 	{
 		public:
@@ -16,17 +18,14 @@ namespace Core
 			Context() = default;
 			virtual ~Context() = default;
 
+			virtual std::shared_ptr<System> GetSystem() = 0;
 			virtual std::shared_ptr<Domain> GetDomain() = 0;
 
+			// Symbolic
 			virtual Symbolic::SymbolRef GetSymbol(uint64_t index) = 0;
 			virtual uint64_t GetSymbolIndex(const Symbolic::SymbolRef &symbol) = 0;
-
 			virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) = 0;
-
-			inline RemoteReference GetRemoteReference(const std::shared_ptr<RemoteObject> &obj)
-			{
-				return obj->mRef;
-			}
+			RemoteReference GetRemoteReference(const std::shared_ptr<RemoteObject> &obj);
 		private:
 			// Defined in System.cpp
 			static std::shared_ptr<Context> gContextPtr;
@@ -36,7 +35,14 @@ namespace Core
 	{
 		return gContextPtr;
 	}
+
+	inline RemoteReference Context::GetRemoteReference(const std::shared_ptr<RemoteObject> &obj)
+	{
+		return obj->mRef;
+	}
 }
 }
+
+#include "System.hpp"
 
 #endif

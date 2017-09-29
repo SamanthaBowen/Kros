@@ -1,3 +1,6 @@
+// This pre-guard include avoids compile errors.
+#include "Context.hpp"
+
 #ifndef Unicorn_Core_Domain_hpp
 #define Unicorn_Core_Domain_hpp
 
@@ -8,7 +11,6 @@
 
 #include <Unicorn/Utils/poly.hpp>
 
-#include "Context.hpp"
 #include "RemoteReference.hpp"
 #include "Permissions/Permission.hpp"
 #include "Permissions/PermissionSet.hpp"
@@ -29,7 +31,10 @@ namespace Core
 		friend class Core::Runtime;
 
 		public:
+			virtual ~Domain() = default;
+
 			std::shared_ptr<Activity> GetParentActivity();
+			virtual std::shared_ptr<System> GetSystem() override;
 			virtual std::shared_ptr<Domain> GetDomain() override final;
 		private:
 			Activity *mParentActivity;
@@ -46,9 +51,9 @@ namespace Core
 			void SetParentActivity(const std::shared_ptr<Activity> &parentActivity);
 			void Start();
 
+			// Symbolic
 			virtual Symbolic::SymbolRef GetSymbol(uint64_t index) override final;
 			virtual uint64_t GetSymbolIndex(const Symbolic::SymbolRef &symbol) override final;
-
 			virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) override final;
 			// TODO: void HostRemoteObject(RemoteReference reference);
 			std::shared_ptr<RemoteObject> GetOrCreateRemoteObjectToUse(RemoteReference ref);

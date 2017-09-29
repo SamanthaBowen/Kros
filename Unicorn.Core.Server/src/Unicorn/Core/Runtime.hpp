@@ -25,11 +25,12 @@ namespace Core
 		public:
 			virtual ~Runtime() = default;
 
+			virtual std::shared_ptr<System> GetSystem() override final;
 			virtual std::shared_ptr<Domain> GetDomain() override final;
 
+			// Symbolic
 			virtual Symbolic::SymbolRef GetSymbol(uint64_t index) override final;
 			virtual uint64_t GetSymbolIndex(const Symbolic::SymbolRef &symbol) override final;
-
 			virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) override final;
 		protected:
 			Runtime();
@@ -43,6 +44,8 @@ namespace Core
 			> mInterfaces;
 
 			virtual void Start() = 0;
+
+			// Symbolic
 			void LinkInterface(const std::shared_ptr<Symbolic::Interface> &interface, uint32_t halfIndex);
 	};
 }

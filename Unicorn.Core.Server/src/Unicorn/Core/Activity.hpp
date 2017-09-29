@@ -1,10 +1,11 @@
+// This pre-guard include avoids compile errors.
+#include "Domain.hpp"
+
 #ifndef Unicorn_Core_Activity_hpp
 #define Unicorn_Core_Activity_hpp
 
 #include <memory>
 #include <unordered_set>
-
-#include "Domain.hpp"
 
 namespace Unicorn
 {
@@ -16,6 +17,8 @@ namespace Core
 		friend class Core::Domain;
 
 		public:
+			virtual ~Activity() = default;
+
 			// TODO: std::shared_ptr<Command> GetCommand() const;
 
 			void Fork(const std::shared_ptr<Activity> &activity);

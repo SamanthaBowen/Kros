@@ -18,3 +18,8 @@ System::System() :
 	Session({gSystemRuntimePtr})
 {
 }
+
+shared_ptr<System> System::GetSystem()
+{
+	return static_pointer_cast<System>(shared_from_this());
+}

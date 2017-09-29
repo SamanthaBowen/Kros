@@ -6,9 +6,15 @@ using namespace std;
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
 
-Runtime::Runtime()
+Runtime::Runtime() :
+	mUnit(nullptr)
 {
 	LinkInterface(Common::Standard::interface, 0);
+}
+
+shared_ptr<System> Runtime::GetSystem()
+{
+	return mUnit ? mUnit->GetSystem() : nullptr;
 }
 
 shared_ptr<Domain> Runtime::GetDomain()

@@ -36,6 +36,11 @@ void Domain::SetParentActivity(const shared_ptr<Activity> &parentActivity)
 	mParentActivity = parentActivity.get();
 }
 
+shared_ptr<System> Domain::GetSystem()
+{
+	return mParentActivity ? mParentActivity->GetSystem() : nullptr;
+}
+
 shared_ptr<Domain> Domain::GetDomain()
 {
 	return shared_from_this();

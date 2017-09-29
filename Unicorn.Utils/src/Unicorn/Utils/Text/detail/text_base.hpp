@@ -24,7 +24,7 @@ namespace Text
 				String mData;
 			public:
 				using size_type = size_t;
-				using element_type = typename String::value_type;
+				using value_type = typename String::value_type;
 
 				template <typename Stream>
 				friend auto operator<<(Stream &stream, const text_base<String> &text) -> decltype(stream << std::declval<String>())

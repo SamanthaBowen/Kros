@@ -27,6 +27,8 @@ namespace Codecs
 			template <typename Out>
 			void Write(const SymbolicObject &obj, Out &out) const;
 		private:
+			using Array = SymbolicObject::PseudoArray<std::vector<SymbolicObject>>;
+
 			std::shared_ptr<Context> mContext;
 	};
 }
@@ -59,7 +61,7 @@ namespace Codecs
 	}
 
 	template <typename U, typename In>
-	U ObjectCodec::Read(In &in) const
+	inline U ObjectCodec::Read(In &in) const
 	{
 		auto category = PrimitiveCodec<uint8_t>().Read<ObjectCategory>(in);
 
@@ -82,12 +84,12 @@ namespace Codecs
 			case ObjectCategory::Array:
 			{
 				size_t length = PrimitiveCodec<size_t>().Read<size_t>(in);
-				return U(SymbolicObject(RuntimeLengthArrayCodec<ObjectCodec>(*this, length).Read<>(in)));
+				return U(SymbolicObject(Array(RuntimeLengthArrayCodec<ObjectCodec>(*this, length).Read<std::vector<SymbolicObject>>(in))));
 			}
 			case ObjectCategory::List:
-				return U(SymbolicObject(ListCodec<ObjectCodec, PrimitiveCodec<size_t>>(*this).Read<>(in)));
+				return U(SymbolicObject(ListCodec<ObjectCodec, PrimitiveCodec<size_t>>(*this).Read<std::vector<SymbolicObject>>(in)));
 			case ObjectCategory::Set:
-				return U(SymbolicObject(ListCodec<ObjectCodec, PrimitiveCodec<size_t>>(*this).Read<>(in)));
+				return U(SymbolicObject(ListCodec<ObjectCodec, PrimitiveCodec<size_t>>(*this).Read<std::set<SymbolicObject>>(in)));
 			case ObjectCategory::Struct:
 				return U(StructCodec(SymbolCodec(mContext), *this).Read<SymbolicObject>(in));
 			case ObjectCategory::Symbol:
@@ -103,7 +105,7 @@ namespace Codecs
 		}
 	}
 
-	size_t ObjectCodec::GetWriteSize(const SymbolicObject &obj) const
+	inline size_t ObjectCodec::GetWriteSize(const SymbolicObject &obj) const
 	{
 		size_t writeSize = PrimitiveCodec<uint8_t>::GetWriteSize();
 
@@ -165,7 +167,7 @@ namespace Codecs
 	}
 
 	template <typename Out>
-	void ObjectCodec::Write(const SymbolicObject &obj, Out &out) const
+	inline void ObjectCodec::Write(const SymbolicObject &obj, Out &out) const
 	{
 		auto catagory = obj.GetCatagory();
 

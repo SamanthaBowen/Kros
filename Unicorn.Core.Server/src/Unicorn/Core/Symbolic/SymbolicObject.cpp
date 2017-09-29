@@ -10,6 +10,7 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::detail;
 using namespace Unicorn::Core::Symbolic::Expressions;
 
 SymbolicObject::SymbolicObject(const SymbolicObject &obj) :
@@ -73,12 +74,27 @@ SymbolicObject::SymbolicObject(uint32_t obj) :
 }
 
 SymbolicObject::SymbolicObject(uint64_t obj) :
-	mVariant((obj <= std::numeric_limits<int64_t>::max()) ? int64_t(obj) : uint64_t(obj))
+	mVariant(std::monostate())
 {
+	if (obj <= std::numeric_limits<int64_t>::max())
+		mVariant = int64_t(obj);
+	else
+		mVariant = uint64_t(obj);
 }
 
 SymbolicObject::SymbolicObject(double obj) :
-	mVariant(obj)
+	mVariant(std::monostate())
+{
+	if (obj == double(int64_t(obj)))
+		mVariant = int64_t(obj);
+	else if (obj == double(uint64_t(obj)))
+		mVariant = uint64_t(obj);
+	else
+		mVariant = double(obj);
+}
+
+SymbolicObject::SymbolicObject(SymbolicStruct &&obj) :
+	mVariant(move(obj))
 {
 }
 
@@ -434,7 +450,7 @@ size_t SymbolicObject::hash_code() const
 		case Catagory::Set:
 			return combined_hash(catagory, collection_hash(Get<Catagory::Set>()));
 		case Catagory::Struct:
-			return combined_hash(catagory, collection_hash(Get<Catagory::Struct>()));
+			return Get<Catagory::Struct>().hash_code();
 		case Catagory::Unicode:
 			return combined_hash(catagory, Get<Catagory::Unicode>());
 		case Catagory::Symbol:
@@ -518,7 +534,7 @@ utf8 SymbolicObject::to_string() const
 			auto &set = Get<Catagory::Struct>();
 
 			bool first = true;
-			for (auto &&item : set)
+			for (auto &&item : set.Members)
 			{
 				if (!first)
 					str += ", ";
@@ -546,5 +562,198 @@ utf8 SymbolicObject::to_string() const
 		}
 		case Catagory::ReferencedTransient: // TODO: return std::to_string(const RemoteObject &obj)?
 			return Context::GetCurrent()->GetRemoteReference(Get<Catagory::ReferencedTransient>()).to_string();
+	}
+}
+
+void ValueGetter<void>::operator()(const SymbolicObject &obj) const
+{
+	switch (obj.GetCatagory())
+	{
+		case SymbolicObject::Catagory::Unit:
+			return;
+		default:
+			throw BadSymbolicCast("Object is not a \"Standard.unit\".");
+	}
+}
+
+bool ValueGetter<bool>::operator()(const SymbolicObject &obj) const
+{
+	switch (obj.GetCatagory())
+	{
+		case SymbolicObject::Catagory::Bool:
+			return obj.Get<SymbolicObject::Catagory::Bool>();
+		default:
+			throw BadSymbolicCast("Object is not a \"Standard.bool\".");
+	}
+}
+
+// TODO: DRY Princple
+
+int8_t ValueGetter<int8_t>::operator()(const SymbolicObject &obj) const
+{
+	switch (obj.GetCatagory())
+	{
+		case SymbolicObject::Catagory::Int64:
+		{
+			auto val = obj.Get<SymbolicObject::Catagory::Int64>();
+
+			if (numeric_limits<int8_t>::max() < val)
+				throw BadSymbolicCast("Object is a \"Standard.int(64)\" but not a \"Standard.int(8)\".");
+			else
+				return val;
+		}
+		default:
+			throw BadSymbolicCast("Object is not a \"Standard.int(8)\".");
+	}
+}
+
+int16_t ValueGetter<int16_t>::operator()(const SymbolicObject &obj) const
+{
+	switch (obj.GetCatagory())
+	{
+		case SymbolicObject::Catagory::Int64:
+		{
+			auto val = obj.Get<SymbolicObject::Catagory::Int64>();
+
+			if (numeric_limits<int16_t>::max() < val)
+				throw BadSymbolicCast("Object is a \"Standard.int(64)\" but not a \"Standard.int(16)\".");
+			else
+				return val;
+		}
+		default:
+			throw BadSymbolicCast("Object is not a \"Standard.int(16)\".");
+	}
+}
+
+int32_t ValueGetter<int32_t>::operator()(const SymbolicObject &obj) const
+{
+	switch (obj.GetCatagory())
+	{
+		case SymbolicObject::Catagory::Int64:
+		{
+			auto val = obj.Get<SymbolicObject::Catagory::Int64>();
+
+			if (numeric_limits<int32_t>::max() < val)
+				throw BadSymbolicCast("Object is a \"Standard.int(64)\" but not a \"Standard.int(32)\".");
+			else
+				return val;
+		}
+		default:
+			throw BadSymbolicCast("Object is not a \"Standard.int(32)\".");
+	}
+}
+
+int64_t ValueGetter<int64_t>::operator()(const SymbolicObject &obj) const
+{
+	switch (obj.GetCatagory())
+	{
+		case SymbolicObject::Catagory::Int64:
+			return obj.Get<SymbolicObject::Catagory::Int64>();
+		default:
+			throw BadSymbolicCast("Object is not a \"Standard.int(32)\".");
+	}
+}
+
+uint8_t ValueGetter<uint8_t>::operator()(const SymbolicObject &obj) const
+{
+	switch (obj.GetCatagory())
+	{
+		case SymbolicObject::Catagory::Int64:
+		{
+			auto val = obj.Get<SymbolicObject::Catagory::Int64>();
+
+			if ((val < 0) || (numeric_limits<uint8_t>::max() < val))
+				throw BadSymbolicCast("Object is a \"Standard.int(64)\" but not a \"Standard.uint(8)\".");
+			else
+				return val;
+		}
+		default:
+			throw BadSymbolicCast("Object is not a \"Standard.uint(8)\".");
+	}
+}
+
+uint16_t ValueGetter<uint16_t>::operator()(const SymbolicObject &obj) const
+{
+	switch (obj.GetCatagory())
+	{
+		case SymbolicObject::Catagory::Int64:
+		{
+			auto val = obj.Get<SymbolicObject::Catagory::Int64>();
+
+			if ((val < 0) || (numeric_limits<uint16_t>::max() < val))
+				throw BadSymbolicCast("Object is a \"Standard.int(64)\" but not a \"Standard.uint(16)\".");
+			else
+				return val;
+		}
+		default:
+			throw BadSymbolicCast("Object is not a \"Standard.uint(16)\".");
+	}
+}
+
+uint32_t ValueGetter<uint32_t>::operator()(const SymbolicObject &obj) const
+{
+	switch (obj.GetCatagory())
+	{
+		case SymbolicObject::Catagory::Int64:
+		{
+			auto val = obj.Get<SymbolicObject::Catagory::Int64>();
+
+			if ((val < 0) || (numeric_limits<uint32_t>::max() < val))
+				throw BadSymbolicCast("Object is a \"Standard.int(64)\" but not a \"Standard.uint(32)\".");
+			else
+				return val;
+		}
+		default:
+			throw BadSymbolicCast("Object is not a \"Standard.uint(32)\".");
+	}
+}
+
+uint64_t ValueGetter<uint64_t>::operator()(const SymbolicObject &obj) const
+{
+	switch (obj.GetCatagory())
+	{
+		case SymbolicObject::Catagory::Int64:
+		{
+			auto val = obj.Get<SymbolicObject::Catagory::Int64>();
+
+			if (val < 0)
+				throw BadSymbolicCast("Object is a \"Standard.int(64)\" but not a \"Standard.uint(64)\".");
+			else
+				return val;
+		}
+		case SymbolicObject::Catagory::UInt64:
+			return obj.Get<SymbolicObject::Catagory::UInt64>();
+		default:
+			throw BadSymbolicCast("Object is not a \"Standard.uint(64)\".");
+	}
+}
+
+float ValueGetter<float>::operator()(const SymbolicObject &obj) const
+{
+	switch (obj.GetCatagory())
+	{
+		case SymbolicObject::Catagory::Int64:
+			return obj.Get<SymbolicObject::Catagory::Int64>();
+		case SymbolicObject::Catagory::UInt64:
+			return obj.Get<SymbolicObject::Catagory::UInt64>();
+		case SymbolicObject::Catagory::Float64:
+			return obj.Get<SymbolicObject::Catagory::Float64>();
+		default:
+			throw BadSymbolicCast("Object is not a \"Standard.floating\".");
+	}
+}
+
+double ValueGetter<double>::operator()(const SymbolicObject &obj) const
+{
+	switch (obj.GetCatagory())
+	{
+		case SymbolicObject::Catagory::Int64:
+			return obj.Get<SymbolicObject::Catagory::Int64>();
+		case SymbolicObject::Catagory::UInt64:
+			return obj.Get<SymbolicObject::Catagory::UInt64>();
+		case SymbolicObject::Catagory::Float64:
+			return obj.Get<SymbolicObject::Catagory::Float64>();
+		default:
+			throw BadSymbolicCast("Object is not a \"Standard.floating\".");
 	}
 }

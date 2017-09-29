@@ -26,7 +26,7 @@ namespace Codecs
 			template <typename U, typename In>
 			U Read(In &in) const
 			{
-				auto class_ = SymbolicType(ExpressionCodec(mContext).Read<Expressions::Expression>(in));
+				auto class_ = SymbolicType(ExpressionCodec(mContext).Read<std::shared_ptr<Expressions::Expression>>(in));
 				auto argument = ObjectCodec(mContext).Read<SymbolicObject>(in);
 
 				return SymbolicCanonical(class_, argument);

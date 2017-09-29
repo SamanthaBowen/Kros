@@ -26,15 +26,7 @@ namespace Symbolic
 		bool operator<=(const SymbolicStruct &rhs) const;
 		bool operator>=(const SymbolicStruct &rhs) const;
 
-		auto begin() const
-		{
-			return Members.begin();
-		}
-
-		auto end() const
-		{
-			return Members.end();
-		}
+		size_t hash_code() const;
 	};
 }
 }

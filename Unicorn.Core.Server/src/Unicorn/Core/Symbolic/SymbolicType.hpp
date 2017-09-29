@@ -16,6 +16,7 @@ namespace Symbolic
 		private:
 			Utils::poly<Expressions::Expression> mUniqueExpression;
 		public:
+			SymbolicType(std::unique_ptr<Expressions::Expression> &&uniqueExpression);
 			SymbolicType(const std::shared_ptr<Expressions::Expression> &uniqueExpression);
 
 			// Implicit Conversions
@@ -36,6 +37,11 @@ namespace Symbolic
 				return *mUniqueExpression;
 			}
 	};
+
+	inline SymbolicType::SymbolicType(std::unique_ptr<Expressions::Expression> &&uniqueExpression) :
+		mUniqueExpression(std::move(uniqueExpression))
+	{
+	}
 
 	inline SymbolicType::SymbolicType(const std::shared_ptr<Expressions::Expression> &uniqueExpression) :
 		mUniqueExpression(*uniqueExpression)

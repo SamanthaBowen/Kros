@@ -29,14 +29,14 @@ namespace Codecs
 				{
 				}
 
-				template <typename U>
-				U Read(char *&data) const
+				template <typename U, typename In>
+				U Read(In &in) const
 				{
 					return
 						std::pair<Element0, Element1>
 						{
-							std::get<0>(*mCodecs).template Read<Element0>(data),
-							std::get<1>(*mCodecs).template Read<Element1>(data)
+							std::get<0>(*mCodecs).template Read<Element0>(in),
+							std::get<1>(*mCodecs).template Read<Element1>(in)
 						};
 				}
 
@@ -94,10 +94,10 @@ namespace Codecs
 				{
 				}
 
-				template <typename U>
-				U Read(char *&data) const
+				template <typename U, typename In>
+				U Read(In &in) const
 				{
-					return std::tuple<Elements...>{std::get<Is>(*mCodecs).template Read<Elements>(data)...};
+					return std::tuple<Elements...>{std::get<Is>(*mCodecs).template Read<Elements>(in)...};
 				}
 
 				inline constexpr size_t GetWriteSize(const std::tuple<Elements...> &tuple) const
@@ -131,12 +131,12 @@ namespace Codecs
 			{
 			}
 
-			template <typename U>
-			U Read(char *&data) const
+			template <typename U, typename In>
+			U Read(In &in) const
 			{
 				return
 					detail::TupleCodecImpl<U, std::index_sequence_for<ElementCodecs...>, ElementCodecs...>
-					(&mCodecs).template Read<U>(data);
+					(&mCodecs).template Read<U>(in);
 			}
 
 			template <typename Tuple>
@@ -163,8 +163,8 @@ namespace Codecs
 		friend class TupleCodec;
 
 		public:
-			template <typename U>
-			U Read(char *&data) const
+			template <typename U, typename In>
+			U Read(In &data) const
 			{
 				return std::tuple<>();
 			}

@@ -7,6 +7,8 @@
 
 #include <boost/any.hpp>
 
+#include <Unicorn/Utils/collection.hpp>
+
 #include "PrimitiveCodec.hpp"
 
 namespace Unicorn
@@ -35,12 +37,14 @@ namespace Codecs
 				template <typename In>
 				U Read(In &in) const
 				{
+					// TODO: SFINAE for Reserve and PushBack/Insert
+
 					U obj;
 					size_t size = mLengthCodec->template Read<size_t>(in);
-					obj.reserve(size);
+					Utils::reserve(obj, size);
 
 					for (size_t i = 0; i < size; ++i)
-						obj.push_back(mElementCodec->template Read<typename U::element_type>(in));
+						Utils::push_back_or_insert(obj, mElementCodec->template Read<typename U::value_type>(in));
 
 					return obj;
 				}
@@ -107,6 +111,54 @@ namespace Codecs
 
 				template <typename Out>
 				void Write(const std::vector<Ue> &obj, Out &out) const
+				{
+					size_t size = obj.size();
+
+					mLengthCodec->Write(size, out);
+
+					for (size_t i = 0; i < size; ++i)
+						mElementCodec->Write(obj[i], out);
+				}
+		};
+
+		template <typename ElementCodec, typename LengthCodec, typename Ue>
+		class ListCodecImpl<ElementCodec, LengthCodec, std::set<Ue>>
+		{
+			private:
+				const ElementCodec *mElementCodec;
+				const LengthCodec *mLengthCodec;
+			public:
+				constexpr ListCodecImpl(const ElementCodec *elementCodec, const LengthCodec *lengthCodec) :
+					mElementCodec(elementCodec),
+					mLengthCodec(lengthCodec)
+				{
+				};
+
+				template <typename In>
+				std::set<Ue> Read(In &in) const
+				{
+					std::set<Ue> obj;
+					size_t size = mLengthCodec->template Read<size_t>(in);
+
+					for (size_t i = 0; i < size; ++i)
+						obj.insert(mElementCodec->template Read<Ue>(in));
+
+					return obj;
+				}
+
+				constexpr size_t GetWriteSize(const std::set<Ue> &obj) const
+				{
+					size_t size = obj.size();
+					size_t writeSize = mLengthCodec->GetWriteSize(size);
+
+					for (size_t i = 0; i < size; ++i)
+						writeSize += mElementCodec->GetWriteSize(obj[i]);
+
+					return writeSize;
+				}
+
+				template <typename Out>
+				void Write(const std::set<Ue> &obj, Out &out) const
 				{
 					size_t size = obj.size();
 

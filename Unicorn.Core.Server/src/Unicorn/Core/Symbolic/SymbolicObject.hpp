@@ -64,38 +64,6 @@ namespace Symbolic
 					std::shared_ptr<RemoteObject>
 				>;
 
-			static_assert(std::is_copy_constructible_v<std::nullptr_t>, "ASSERT FAIL");
-			static_assert(std::is_copy_constructible_v<std::monostate>, "ASSERT FAIL");
-			static_assert(std::is_copy_constructible_v<bool>, "ASSERT FAIL");
-			static_assert(std::is_copy_constructible_v<int64_t>, "ASSERT FAIL");
-			static_assert(std::is_copy_constructible_v<uint64_t>, "ASSERT FAIL");
-			static_assert(std::is_copy_constructible_v<double>, "ASSERT FAIL");
-			static_assert(std::is_copy_constructible_v<boost::container::vector<SymbolicObject>>, "ASSERT FAIL");
-			static_assert(std::is_copy_constructible_v<boost::container::set<SymbolicObject>>, "ASSERT FAIL");
-			static_assert(std::is_copy_constructible_v<SymbolicStruct>, "ASSERT FAIL");
-			static_assert(std::is_copy_constructible_v<Utils::Text::utf8>, "ASSERT FAIL");
-			static_assert(std::is_copy_constructible_v<SymbolRef>, "ASSERT FAIL");
-			static_assert(std::is_copy_constructible_v<Utils::poly<Expressions::Expression>>, "ASSERT FAIL");
-			static_assert(std::is_copy_constructible_v<SymbolicType>, "ASSERT FAIL");
-			static_assert(std::is_copy_constructible_v<SymbolicCanonical>, "ASSERT FAIL");
-			static_assert(std::is_copy_constructible_v<std::shared_ptr<RemoteObject>>, "ASSERT FAIL");
-
-			static_assert(std::is_copy_assignable_v<std::nullptr_t>, "ASSERT FAIL");
-			static_assert(std::is_copy_assignable_v<std::monostate>, "ASSERT FAIL");
-			static_assert(std::is_copy_assignable_v<bool>, "ASSERT FAIL");
-			static_assert(std::is_copy_assignable_v<int64_t>, "ASSERT FAIL");
-			static_assert(std::is_copy_assignable_v<uint64_t>, "ASSERT FAIL");
-			static_assert(std::is_copy_assignable_v<double>, "ASSERT FAIL");
-			static_assert(std::is_copy_assignable_v<boost::container::vector<SymbolicObject>>, "ASSERT FAIL");
-			static_assert(std::is_copy_assignable_v<boost::container::set<SymbolicObject>>, "ASSERT FAIL");
-			static_assert(std::is_copy_assignable_v<SymbolicStruct>, "ASSERT FAIL");
-			static_assert(std::is_copy_assignable_v<Utils::Text::utf8>, "ASSERT FAIL");
-			static_assert(std::is_copy_assignable_v<SymbolRef>, "ASSERT FAIL");
-			static_assert(std::is_copy_assignable_v<Utils::poly<Expressions::Expression>>, "ASSERT FAIL");
-			static_assert(std::is_copy_assignable_v<SymbolicType>, "ASSERT FAIL");
-			static_assert(std::is_copy_assignable_v<SymbolicCanonical>, "ASSERT FAIL");
-			static_assert(std::is_copy_assignable_v<std::shared_ptr<RemoteObject>>, "ASSERT FAIL");
-
 			enum class Catagory
 			{
 				Null					= 0x00,
@@ -116,7 +84,31 @@ namespace Symbolic
 				ReferencedTransient		= 0x0F,
 			};
 
+			template <typename T>
+			struct PseudoArray
+			{
+				T Data;
+
+				PseudoArray(T &&data) :
+					Data(std::move(data))
+				{
+				}
+
+				operator const T &() const
+				{
+					return Data;
+				}
+
+				operator T &()
+				{
+					return Data;
+				}
+			};
+
 			Variant mVariant;
+
+			template <typename T>
+			SymbolicObject(const PseudoArray<std::vector<T>> &obj);
 
 			constexpr Catagory GetCatagory() const
 			{
@@ -145,6 +137,7 @@ namespace Symbolic
 			SymbolicObject(uint32_t obj);
 			SymbolicObject(uint64_t obj);
 			SymbolicObject(double obj);
+			SymbolicObject(SymbolicStruct &&obj);
 			SymbolicObject(const Utils::Text::utf8 &obj);
 			SymbolicObject(SymbolRef obj);
 			SymbolicObject(Utils::poly<Expressions::Expression> obj);
@@ -204,7 +197,7 @@ namespace Symbolic
 	{
 		template <typename T> struct ValueGetter { T operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<void> { void operator()(const SymbolicObject &obj) const; };
-		template <> struct ValueGetter<bool> { int8_t operator()(const SymbolicObject &obj) const; };
+		template <> struct ValueGetter<bool> { bool operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<int8_t> { int8_t operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<int16_t> { int16_t operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<int32_t> { int32_t operator()(const SymbolicObject &obj) const; };
@@ -225,46 +218,49 @@ namespace Symbolic
 		template <> struct ValueGetter<SymbolicType> { SymbolicType operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<SymbolicCanonical> { SymbolicCanonical operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<std::shared_ptr<RemoteObject>> { std::shared_ptr<RemoteObject> operator()(const SymbolicObject &obj) const; };
-
-		inline void ValueGetter<void>::operator()(const SymbolicObject &obj) const
-		{
-			switch (obj.GetCatagory())
-			{
-				case SymbolicObject::Catagory::Unit:
-					return;
-				default:
-					throw BadSymbolicCast("Object is not a \"Standard.unit\".");
-			}
-		}
 	}
 
 	template <typename T, size_t L>
 	inline SymbolicObject::SymbolicObject(const std::array<T, L> &obj) :
-		mVariant(std::in_place_index<size_t(Catagory::Array)>, obj)
+		mVariant(std::in_place_index<size_t(Catagory::Array)>, boost::container::vector<SymbolicObject>(obj.begin(), obj.end()))
 	{
 	}
 
 	template <typename T, size_t L>
 	inline SymbolicObject::SymbolicObject(const T (&obj)[L]) :
-		mVariant(std::in_place_index<size_t(Catagory::Array)>, obj)
+		mVariant(std::in_place_index<size_t(Catagory::Array)>, boost::container::vector<SymbolicObject>(obj.begin(), obj.end()))
+	{
+	}
+
+	template <typename T>
+	inline SymbolicObject::SymbolicObject(const PseudoArray<std::vector<T>> &obj) :
+		mVariant
+		(
+			std::in_place_index<size_t(Catagory::Array)>,
+			boost::container::vector<SymbolicObject>
+			(
+				static_cast<const std::vector<T> &>(obj).begin(),
+				static_cast<const std::vector<T> &>(obj).end()
+			)
+		)
 	{
 	}
 
 	template <typename T>
 	inline SymbolicObject::SymbolicObject(const std::vector<T> &obj) :
-		mVariant(std::in_place_index<size_t(Catagory::List)>, obj)
+		mVariant(std::in_place_index<size_t(Catagory::List)>, boost::container::vector<SymbolicObject>(obj.begin(), obj.end()))
 	{
 	}
 
 	template <typename T>
 	inline SymbolicObject::SymbolicObject(const std::set<T> &obj) :
-		mVariant(std::in_place_index<size_t(Catagory::Set)>, obj)
+		mVariant(std::in_place_index<size_t(Catagory::Set)>, boost::container::set<SymbolicObject>(obj.begin(), obj.end()))
 	{
 	}
 
 	template <typename T>
 	inline SymbolicObject::SymbolicObject(const std::unordered_set<T> &obj) :
-		mVariant(std::in_place_index<size_t(Catagory::Set)>, obj)
+		mVariant(std::in_place_index<size_t(Catagory::Set)>, boost::container::set<SymbolicObject>(obj.begin(), obj.end()))
 	{
 	}
 

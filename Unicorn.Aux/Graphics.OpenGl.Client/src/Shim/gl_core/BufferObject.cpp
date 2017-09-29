@@ -1,3 +1,4 @@
+#include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
 #include "Originals/gl_core/BufferObject.hpp"
 #include <GL/gl.h>
@@ -5,61 +6,89 @@
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
+template <typename T>
+using constarrayptr = const T(*)[];
+
+template <typename T>
+using arrayptr = T(*)[];
+
+template <typename T>
+inline static constarrayptr<T> ArrayCast(const T *values)
+{
+	return reinterpret_cast<constarrayptr<T>>(values);
+}
+
+template <typename T>
+inline static arrayptr<T> ArrayCast(T *values)
+{
+	return reinterpret_cast<arrayptr<T>>(values);
+}
+
+inline static BufferObjectTargetRef GetBufferObjectTarget(GLenum id)
+{
+	return Context::CurrentContext->GetBufferObjectLayer()->GetBufferObjectTarget(id);
+}
+
+inline static BufferObjectRef GetBufferObject(GLuint id)
+{
+	return Context::CurrentContext->GetBufferObjectLayer()->GetBufferObject(id);
+}
+
 extern "C"
 {
 	void glGenBuffers(GLsizei n, GLuint *buffers)
 	{
-		Originals::gl_core::GenBuffers(n, buffers);
+		Context::CurrentContext->GetBufferObjectLayer()->Create(n, *ArrayCast(buffers));
 	}
 
 	void glDeleteBuffers(GLsizei n, const GLuint *buffers)
 	{
-		Originals::gl_core::DeleteBuffers(n, buffers);
+		Context::CurrentContext->GetBufferObjectLayer()->Delete(*ArrayCast(buffers), n);
 	}
 
 	void glBindBuffer(GLenum target, GLuint buffer)
 	{
-		Originals::gl_core::BindBuffer(target, buffer);
+		GetBufferObjectTarget(target).Bind(GetBufferObject(buffer));
 	}
 
 	void glBindBufferBase(GLenum target, GLuint index, GLuint buffer)
 	{
-		Originals::gl_core::BindBufferBase(target, index, buffer);
+		GetBufferObjectTarget(target).BindBase(index, GetBufferObject(buffer));
 	}
 
 	void glBufferData(GLenum target, GLsizeiptr size, const GLvoid *data, GLenum usage)
 	{
-		Originals::gl_core::BufferData(target, size, data, usage);
+		GetBufferObjectTarget(target).Data(size, data, usage);
 	}
 
 	void glBufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, const GLvoid *data)
 	{
-		Originals::gl_core::BufferSubData(target, offset, size, data);
+		GetBufferObjectTarget(target).Subdata(offset, size, data);
 	}
 
 	void *glMapBuffer(GLenum target, GLenum access)
 	{
-		return Originals::gl_core::MapBuffer(target, access);
+		return GetBufferObjectTarget(target).Map(access);
 	}
 
 	GLboolean glUnmapBuffer(GLenum target)
 	{
-		return Originals::gl_core::UnmapBuffer(target);
+		return GetBufferObjectTarget(target).Unmap();
 	}
 
 	void *glMapBufferRange(GLenum target, GLintptr offset, GLsizeiptr length, GLbitfield access)
 	{
-		return Originals::gl_core::MapBufferRange(target, offset, length, access);
+		return GetBufferObjectTarget(target).MapRange(offset, length, access);
 	}
 
 	void glFlushMappedBufferRange(GLenum target, GLintptr offset, GLsizeiptr length)
 	{
-		Originals::gl_core::FlushMappedBufferRange(target, offset, length);
+		return GetBufferObjectTarget(target).FlushMappedRange(offset, length);
 	}
 
 	void glGetBufferPointerv(GLenum target, GLenum pname, GLvoid **params)
 	{
-		Originals::gl_core::GetBufferPointerv(target, pname, params);
+		GetBufferObjectTarget(target).GetPointer(pname, *ArrayCast(params));
 	}
 }
 

@@ -16,6 +16,7 @@
 #include <glm/glm.hpp>
 
 #include "Convert.hpp"
+#include "BufferObjects/BufferObjectLayer.hpp"
 #include "CompatibilityLayer.hpp"
 #include "ShaderLayer.hpp"
 #include "ScreenBox.hpp"
@@ -72,6 +73,7 @@ namespace detail
 				OriginalGet(pname, index, reinterpret_cast<T*>(params));
 			}
 
+			BufferObjectLayer mBufferObjectLayer;
 			ShaderLayer mShaderLayer;
 			CompatibilityLayer mCompatabilityLayer;
 			std::stack<GLenum> mErrorStack;
@@ -86,6 +88,11 @@ namespace detail
 			inline CompatibilityLayer *GetCompatabilityLayer()
 			{
 				return &mCompatabilityLayer;
+			}
+
+			inline BufferObjectLayer *GetBufferObjectLayer()
+			{
+				return &mBufferObjectLayer;
 			}
 
 			inline ShaderLayer *GetShaderLayer()

@@ -195,6 +195,7 @@ namespace Symbolic
 {
 	namespace detail
 	{
+		// Move to "CppInterop.hpp".
 		template <typename T> struct ValueGetter { T operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<void> { void operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<bool> { bool operator()(const SymbolicObject &obj) const; };
@@ -210,6 +211,8 @@ namespace Symbolic
 		template <> struct ValueGetter<double> { double operator()(const SymbolicObject &obj) const; };
 		template <typename T, size_t L> struct ValueGetter<std::array<T, L>> { std::array<T, L> operator()(const SymbolicObject &obj) const; };
 		template <typename T> struct ValueGetter<std::vector<T>> { std::vector<T> operator()(const SymbolicObject &obj) const; };
+
+		// TODO: Implement remaining.
 		template <typename T> struct ValueGetter<std::set<T>> { std::set<T> operator()(const SymbolicObject &obj) const; };
 		template <typename T> struct ValueGetter<std::unordered_set<T>> { std::unordered_set<T> operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<Utils::Text::utf8> { Utils::Text::utf8 operator()(const SymbolicObject &obj) const; };
@@ -218,6 +221,45 @@ namespace Symbolic
 		template <> struct ValueGetter<SymbolicType> { SymbolicType operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<SymbolicCanonical> { SymbolicCanonical operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<std::shared_ptr<RemoteObject>> { std::shared_ptr<RemoteObject> operator()(const SymbolicObject &obj) const; };
+	}
+
+	template <typename T, size_t L>
+	std::array<T, L> detail::ValueGetter<std::array<T, L>>::operator()(const SymbolicObject &obj) const
+	{
+		switch (obj.GetCatagory())
+		{
+			case SymbolicObject::Catagory::Array:
+			{
+				auto &objAsArray = obj.Get<SymbolicObject::Catagory::Array>();
+
+				if (objAsArray.size() != L)
+					throw BadSymbolicCast("Object is an \"Standard.array(object)(_L)\" for some _L not a \"Standard.array(object, " + std::to_string(L) + ")\".");
+				else
+					return std::array<T, L>(objAsArray.begin(), objAsArray.end());
+			}
+			default:
+				throw BadSymbolicCast("Object is not a \"Standard.array(object)(" + std::to_string(L) + ")\".");
+		}
+	}
+
+	template <typename T>
+	std::vector<T> detail::ValueGetter<std::vector<T>>::operator()(const SymbolicObject &obj) const
+	{
+		switch (obj.GetCatagory())
+		{
+			case SymbolicObject::Catagory::Array:
+			{
+				auto objAsArray = obj.Get<SymbolicObject::Catagory::Array>();
+				return std::vector<T>(objAsArray.begin(), objAsArray.end());
+			}
+			case SymbolicObject::Catagory::List:
+			{
+				auto objAsList = obj.Get<SymbolicObject::Catagory::List>();
+				return std::vector<T>(objAsList.begin(), objAsList.end());
+			}
+			default:
+				throw BadSymbolicCast("Object is not a \"Standard.list(object)\".");
+		}
 	}
 
 	template <typename T, size_t L>

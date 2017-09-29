@@ -103,6 +103,8 @@ namespace Codecs
 			case ObjectCategory::ReferencedTransient:
 				return U(RemoteObjectCodec(mContext).Read<SymbolicObject>(in));
 		}
+
+		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
 	}
 
 	inline size_t ObjectCodec::GetWriteSize(const SymbolicObject &obj) const
@@ -169,32 +171,37 @@ namespace Codecs
 	template <typename Out>
 	inline void ObjectCodec::Write(const SymbolicObject &obj, Out &out) const
 	{
-		auto catagory = obj.GetCatagory();
-
-		PrimitiveCodec<uint8_t>().Write(uint8_t(catagory), out);
-
-		switch (catagory)
+		switch (obj.GetCatagory())
 		{
 			case SymbolicObject::Catagory::Null:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Null), out);
+				break;
 			case SymbolicObject::Catagory::Unit:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Unit), out);
 				break;
 			case SymbolicObject::Catagory::Bool:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Bool), out);
 				PrimitiveCodec<bool>().Write(obj.Get<SymbolicObject::Catagory::Bool>(), out);
 				break;
 			case SymbolicObject::Catagory::Int64:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Int64), out);
 				PrimitiveCodec<int64_t>().Write(obj.Get<SymbolicObject::Catagory::Int64>(), out);
 				break;
 			case SymbolicObject::Catagory::UInt64:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::UInt64), out);
 				PrimitiveCodec<uint64_t>().Write(obj.Get<SymbolicObject::Catagory::UInt64>(), out);
 				break;
 			case SymbolicObject::Catagory::Float64:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Float64), out);
 				PrimitiveCodec<double>().Write(obj.Get<SymbolicObject::Catagory::Float64>(), out);
 				break;
 			case SymbolicObject::Catagory::Unicode:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Unicode), out);
 				Codecs::Utf8Codec().Write(obj.Get<SymbolicObject::Catagory::Unicode>(), out);
 				break;
 			case SymbolicObject::Catagory::Array:
 			{
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Array), out);
 				auto &objAsArray = obj.Get<SymbolicObject::Catagory::Array>();
 
 				PrimitiveCodec<size_t>().Write(objAsArray.size(), out);
@@ -202,27 +209,35 @@ namespace Codecs
 			}
 			break;
 			case SymbolicObject::Catagory::List:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::List), out);
 				ListCodec<ObjectCodec, PrimitiveCodec<size_t>>(*this).Write(obj.Get<SymbolicObject::Catagory::List>(), out);
 				break;
 			case SymbolicObject::Catagory::Set:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Set), out);
 				ListCodec<ObjectCodec, PrimitiveCodec<size_t>>(*this).Write(obj.Get<SymbolicObject::Catagory::Set>(), out);
 				break;
 			case SymbolicObject::Catagory::Struct:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Struct), out);
 				StructCodec(SymbolCodec(mContext), *this).Write(obj.Get<SymbolicObject::Catagory::Struct>(), out);
 				break;
 			case SymbolicObject::Catagory::Symbol:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Symbol), out);
 				SymbolCodec(mContext).Write(obj.Get<SymbolicObject::Catagory::Symbol>(), out);
 				break;
 			case SymbolicObject::Catagory::Expression:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Expression), out);
 				ExpressionCodec(mContext).Write(obj.Get<SymbolicObject::Catagory::Expression>(), out);
 				break;
 			case SymbolicObject::Catagory::Type:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Type), out);
 				ExpressionCodec(mContext).Write(obj.Get<SymbolicObject::Catagory::Type>().GetUniqueExpression(), out);
 				break;
 			case SymbolicObject::Catagory::InstanceWithCanonical:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::InstanceWithCanonical), out);
 				CanonicalCodec(mContext).Write(obj.Get<SymbolicObject::Catagory::InstanceWithCanonical>(), out);
 				break;
 			case SymbolicObject::Catagory::ReferencedTransient:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::ReferencedTransient), out);
 				RemoteObjectCodec(mContext).Write(obj.Get<SymbolicObject::Catagory::ReferencedTransient>(), out);
 				break;
 		}

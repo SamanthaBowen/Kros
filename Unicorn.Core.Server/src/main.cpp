@@ -16,6 +16,9 @@ using namespace Unicorn::Core::Symbolic::Tests;
 
 int main(int argc, char **argv, char *envp[])
 {
+	TestCodecs();
+	return 0;
+
 	// Reserve file descriptors so Native Runtime dup()s don't step on each other.
 	auto nullFd = open("/dev/null", O_CLOEXEC);
 	bool nullFdReserved = false;

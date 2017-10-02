@@ -1,27 +1,20 @@
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include "Originals/gl_core/BufferObject.hpp"
 #include <GL/gl.h>
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 template <typename T>
-using constarrayptr = const T(*)[];
-
-template <typename T>
-using arrayptr = T(*)[];
-
-template <typename T>
-inline static constarrayptr<T> ArrayCast(const T *values)
+inline static auto ArrayCast(const T *values)
 {
-	return reinterpret_cast<constarrayptr<T>>(values);
+	return reinterpret_cast<const T(*)[]>(values);
 }
 
 template <typename T>
-inline static arrayptr<T> ArrayCast(T *values)
+inline static auto ArrayCast(T *values)
 {
-	return reinterpret_cast<arrayptr<T>>(values);
+	return reinterpret_cast<T(*)[]>(values);
 }
 
 inline static BufferObjectTargetRef GetBufferObjectTarget(GLenum id)

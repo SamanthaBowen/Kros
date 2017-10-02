@@ -1,5 +1,6 @@
 #include <iostream>
 
+#include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
 #include "Originals/gl_core.hpp"
 #include <GL/gl.h>
@@ -7,33 +8,53 @@
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
+template <typename T>
+inline static auto &ArrayCast(const T *values)
+{
+	return *reinterpret_cast<const T(*)[]>(values);
+}
+
+template <typename T>
+inline static auto &ArrayCast(T *values)
+{
+	return *reinterpret_cast<T(*)[]>(values);
+}
+
+inline static VertexArrayTargetRef GetVertexArrayTarget()
+{
+	return Context::CurrentContext->GetVertexArrayLayer()->GetVertexArrayTarget();
+}
+
+inline static VertexArrayRef GetVertexArray(GLuint id)
+{
+	return Context::CurrentContext->GetVertexArrayLayer()->GetVertexArray(id);
+}
+
 extern "C"
 {
 	void glGenVertexArrays(GLsizei n, GLuint *arrays)
 	{
-		cout << "Calling glGenVertexArrays." << endl;
-		Originals::gl_core::GenVertexArrays(n, arrays);
+		Context::CurrentContext->GetVertexArrayLayer()->Create(n, ArrayCast(arrays));
 	}
 
 	void glDeleteVertexArrays(GLsizei n, const GLuint *arrays)
 	{
-		cout << "Calling glDeleteVertexArrays." << endl;
-		Originals::gl_core::DeleteVertexArrays(n, arrays);
+		Context::CurrentContext->GetVertexArrayLayer()->Delete(ArrayCast(arrays), n);
 	}
 
 	void glBindVertexArray(GLuint array)
 	{
-		Originals::gl_core::BindVertexArray(array);
+		GetVertexArrayTarget().Bind(GetVertexArray(array));
 	}
 
 	void glEnableVertexAttribArray(GLuint index)
 	{
-		Originals::gl_core::EnableVertexAttribArray(index);
+		GetVertexArrayTarget().EnableAttributeArray(index);
 	}
 
 	void glDisableVertexAttribArray(GLuint index)
 	{
-		Originals::gl_core::DisableVertexAttribArray(index);
+		GetVertexArrayTarget().DisableAttributeArray(index);
 	}
 
 	void glVertexAttribPointer(GLuint index, GLint size, GLenum type, GLboolean normalized, GLsizei stride, const GLvoid *pointer)

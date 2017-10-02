@@ -17,6 +17,7 @@
 
 #include "Convert.hpp"
 #include "BufferObjects/BufferObjectLayer.hpp"
+#include "VertexArrays/VertexArrayLayer.hpp"
 #include "CompatibilityLayer.hpp"
 #include "ShaderLayer.hpp"
 #include "ScreenBox.hpp"
@@ -75,6 +76,7 @@ namespace detail
 
 			BufferObjectLayer mBufferObjectLayer;
 			ShaderLayer mShaderLayer;
+			VertexArrayLayer mVertexArrayLayer;
 			CompatibilityLayer mCompatabilityLayer;
 			std::stack<GLenum> mErrorStack;
 
@@ -85,11 +87,6 @@ namespace detail
 
 			Context();
 
-			inline CompatibilityLayer *GetCompatabilityLayer()
-			{
-				return &mCompatabilityLayer;
-			}
-
 			inline BufferObjectLayer *GetBufferObjectLayer()
 			{
 				return &mBufferObjectLayer;
@@ -98,6 +95,16 @@ namespace detail
 			inline ShaderLayer *GetShaderLayer()
 			{
 				return &mShaderLayer;
+			}
+
+			inline VertexArrayLayer *GetVertexArrayLayer()
+			{
+				return &mVertexArrayLayer;
+			}
+
+			inline CompatibilityLayer *GetCompatabilityLayer()
+			{
+				return &mCompatabilityLayer;
 			}
 
 			template <typename T>

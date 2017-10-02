@@ -4,7 +4,7 @@
 #include <cerrno>
 
 using namespace std;
-using namespace Unicorn::Core::Native;
+using namespace Unicorn::Utils::Posix;
 
 PosixError PosixError::GetCurrent()
 {

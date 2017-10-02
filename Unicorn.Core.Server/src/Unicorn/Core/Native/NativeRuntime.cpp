@@ -12,10 +12,13 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-#include "PosixError.hpp"
+#include <Unicorn/Utils/Posix/PosixError.hpp>
+
 #include "detail/Channel.hpp"
 
 using namespace std;
+
+using namespace Unicorn::Utils::Posix;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Native;
@@ -94,7 +97,7 @@ void NativeRuntime::Start()
 			close(SystemSocketFd);
 			close(ExecutableFd);
 
-			// TODO: Use IPC to send exception.
+			// TODO: Use IPC to send exception. Context::Evaluate(Throw(ex)).
 			quick_exit(1);
 		}
 	}

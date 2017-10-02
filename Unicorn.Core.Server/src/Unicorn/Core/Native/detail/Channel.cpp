@@ -10,11 +10,14 @@ extern "C"
 	#include <ancillary.h>
 }
 
+#include <Unicorn/Utils/Posix/PosixError.hpp>
+
 #include "Unicorn/Core/Native/NativeRuntime.hpp"
-#include "Unicorn/Core/Native/PosixError.hpp"
 
 using namespace std;
 using boost::thread;
+
+using namespace Unicorn::Utils::Posix;
 
 using namespace Unicorn::Core::Native;
 using namespace Unicorn::Core::Native::detail;

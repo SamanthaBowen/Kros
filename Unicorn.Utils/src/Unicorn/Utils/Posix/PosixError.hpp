@@ -1,13 +1,13 @@
-#ifndef Unicorn_Core_Native_PosixError_hpp
-#define Unicorn_Core_Native_PosixError_hpp
+#ifndef Unicorn_Utils_Posix_PosixError_hpp
+#define Unicorn_Utils_Posix_PosixError_hpp
 
 #include <stdexcept>
 
 namespace Unicorn
 {
-namespace Core
+namespace Utils
 {
-namespace Native
+namespace Posix
 {
 	class PosixError :
 		std::exception
@@ -25,7 +25,6 @@ namespace Native
 			int mErrorCode;
 	};
 
-	// TODO: Move to Unicorn.Utils.Posix?
 	inline int check(int result)
 	{
 		if (result == -1)

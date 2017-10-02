@@ -4,12 +4,15 @@
 #include <fcntl.h>
 #include <unistd.h>
 
+#include <Unicorn/Utils/Posix/PosixError.hpp>
+
 #include "Unicorn/Core/System.hpp"
 #include "Unicorn/Core/Native/NativeRuntime.hpp"
-#include "Unicorn/Core/Native/PosixError.hpp"
 #include "Unicorn/Core/Symbolic/Tests/CodecTest.hpp"
 
 using namespace std;
+using namespace Unicorn::Utils::Posix;
+
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Native;
 using namespace Unicorn::Core::Symbolic::Tests;

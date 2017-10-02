@@ -14,4 +14,4 @@ set(CMAKE_CXX_COMPILER_TARGET ${triple})
 
 # Use libc++, not libstdc++.
 add_compile_options(-stdlib=libc++)
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -lc++ -lc++abi")
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -stdlib=libc++ -lc++ -lc++abi")

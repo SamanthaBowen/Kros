@@ -15,11 +15,11 @@ bool TestText()
 	utf8 textUtf8 = u8"ABC!ÿΔא\u0E01\u0E49\r\nX";
 	const_any_text_reference textAny = &textUtf8;
 
-	cout << "const utf8:   " << is_mutable_text_v<const utf8> << endl;
-	cout << "      utf8:   " <<  is_mutable_text_v<utf8> << endl;
-	cout << "      utf8 &: " << is_mutable_text_v<utf8&> << endl;
-	cout << is_mutable_text_v<const_any_text_reference> << endl;
-	cout << is_mutable_text_v<const any_text_reference> << endl;
+	cout << "            const utf8  : " << is_mutable_text_v<const utf8> << endl;
+	cout << "                  utf8  : " <<  is_mutable_text_v<utf8> << endl;
+	cout << "                  utf8 &: " << is_mutable_text_v<utf8&> << endl;
+	cout << "const_any_text_reference: " << is_mutable_text_v<const_any_text_reference> << endl;
+	cout << "const any_text_reference: " << is_mutable_text_v<const any_text_reference> << endl;
 
 	for (auto itr = textAny.begin(); itr != textAny.end(); itr.offset(segment_type::Character, 1))
 	{

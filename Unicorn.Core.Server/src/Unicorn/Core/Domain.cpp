@@ -41,6 +41,11 @@ shared_ptr<System> Domain::GetSystem()
 	return mParentActivity ? mParentActivity->GetSystem() : nullptr;
 }
 
+shared_ptr<Session> Domain::GetSession()
+{
+	return mParentActivity ? mParentActivity->GetSession() : nullptr;
+}
+
 shared_ptr<Domain> Domain::GetDomain()
 {
 	return shared_from_this();

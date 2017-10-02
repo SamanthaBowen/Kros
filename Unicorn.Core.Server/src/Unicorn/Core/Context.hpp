@@ -8,6 +8,7 @@ namespace Unicorn
 {
 namespace Core
 {
+	class Session;
 	class System;
 
 	class Context
@@ -19,6 +20,7 @@ namespace Core
 			virtual ~Context() = default;
 
 			virtual std::shared_ptr<System> GetSystem() = 0;
+			virtual std::shared_ptr<Session> GetSession() = 0;
 			virtual std::shared_ptr<Domain> GetDomain() = 0;
 
 			// Symbolic
@@ -43,6 +45,7 @@ namespace Core
 }
 }
 
+#include "Session.hpp"
 #include "System.hpp"
 
 #endif

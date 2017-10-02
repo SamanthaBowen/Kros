@@ -195,7 +195,7 @@ namespace Symbolic
 {
 	namespace detail
 	{
-		// Move to "CppInterop.hpp".
+		// TODO: Move to "CppInterop.hpp".
 		template <typename T> struct ValueGetter { T operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<void> { void operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<bool> { bool operator()(const SymbolicObject &obj) const; };

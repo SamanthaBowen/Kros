@@ -18,14 +18,21 @@ namespace Core
 		friend class Core::System;
 
 		public:
+			static std::shared_ptr<Session> GetCurrent();
+
 			virtual ~Session() = default;
 
-			// TODO: static std::shared_ptr<Session> GetCurrent();
+			virtual std::shared_ptr<Session> GetSession() override final;
 		private:
 			// TODO: std::unordered_set<std::shared_ptr<Application>> mForkedApplications;
 
 			Session(std::unordered_set<std::shared_ptr<Runtime>> &&runtimes);
 	};
+
+	inline std::shared_ptr<Session> Session::GetCurrent()
+	{
+		return Context::GetCurrent()->GetSession();
+	}
 }
 }
 

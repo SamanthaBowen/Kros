@@ -37,8 +37,6 @@ namespace Codecs
 				template <typename In>
 				U Read(In &in) const
 				{
-					// TODO: SFINAE for Reserve and PushBack/Insert
-
 					U obj;
 					size_t size = mLengthCodec->template Read<size_t>(in);
 					Utils::reserve(obj, size);

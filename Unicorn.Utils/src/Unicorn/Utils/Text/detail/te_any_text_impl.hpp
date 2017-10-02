@@ -113,7 +113,7 @@ namespace detail
 				return new te_any_text_impl(*this);
 			}
 
-			virtual any_text_impl *clone() && override
+			virtual const_any_text_impl *clone() && override
 			{
 				return new te_any_text_impl(std::move(*this));
 			}

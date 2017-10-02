@@ -6,7 +6,7 @@
 #include "Unicorn/Utils/equatable.hpp"
 #include "Unicorn/Utils/poly.hpp"
 #include "Unicorn/Utils/Macros/CloneableMacros.hpp"
-#include "Unicorn/Utils/Macros/EquatableMacros.hpp"
+#include "Unicorn/Utils/Macros/HashableMacros.hpp"
 
 #include "TestEvents.hpp"
 #include "TestText.hpp"

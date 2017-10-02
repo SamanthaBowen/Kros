@@ -35,6 +35,7 @@ namespace Core
 
 			std::shared_ptr<Activity> GetParentActivity();
 			virtual std::shared_ptr<System> GetSystem() override;
+			virtual std::shared_ptr<Session> GetSession() override;
 			virtual std::shared_ptr<Domain> GetDomain() override final;
 		private:
 			Activity *mParentActivity;

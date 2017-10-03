@@ -18,7 +18,7 @@ namespace Core
 	class Domain;
 
 	class Runtime :
-		public Context
+		public Context, public std::enable_shared_from_this<Runtime>
 	{
 		friend class Domain;
 
@@ -35,8 +35,10 @@ namespace Core
 			virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) override final;
 		protected:
 			Runtime();
+
+			void Stop();
 		private:
-			Domain *mUnit;
+			Domain *mDomain;
 
 			boost::bimaps::bimap
 			<
@@ -44,7 +46,9 @@ namespace Core
 				boost::bimaps::unordered_set_of<uint32_t>
 			> mInterfaces;
 
-			virtual void Start() = 0;
+			void Start();
+			virtual void HandleStart() = 0;
+			virtual void HandleStop() = 0;
 
 			// Symbolic
 			void LinkInterface(const std::shared_ptr<Symbolic::Interface> &interface, uint32_t halfIndex);

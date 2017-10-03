@@ -4,36 +4,18 @@ using namespace std;
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
 
-Domain::Domain(unordered_set<shared_ptr<Runtime>> &&runtimes) :
+Domain::Domain(unordered_set<shared_ptr<Runtime>> &&primaryRuntimes) :
+	mCurrentStatus(Status::Stopped),
 	mParentActivity(nullptr),
-	mRuntimes(move(runtimes))
+	mPrimaryRuntimes(move(primaryRuntimes))
 {
-	for (auto &&runtime : mRuntimes)
-		runtime->mUnit = this;
-}
-
-void Domain::Start()
-{
-	// TODO: Lock, Check if Already Running
-
-	if (!mParentActivity)
-		throw logic_error("Activity, Application, or any Domain must have a parent activity.");
-
-	mPermissionsActive.emplace(&*static_cast<Domain*>(mParentActivity)->mPermissionsActive);
-
-	for (auto &&runtime : mRuntimes)
-		runtime->Start();
+	for (auto &&primaryRuntime : mPrimaryRuntimes)
+		primaryRuntime->mDomain = this;
 }
 
 shared_ptr<Activity> Domain::GetParentActivity()
 {
 	return static_pointer_cast<Activity>(mParentActivity->shared_from_this());
-}
-
-void Domain::SetParentActivity(const shared_ptr<Activity> &parentActivity)
-{
-	// TODO: Lock, Check if ParentActivity is running, etc.
-	mParentActivity = parentActivity.get();
 }
 
 shared_ptr<System> Domain::GetSystem()
@@ -49,6 +31,108 @@ shared_ptr<Session> Domain::GetSession()
 shared_ptr<Domain> Domain::GetDomain()
 {
 	return shared_from_this();
+}
+
+void Domain::Start(shared_ptr<Activity> parentActivity)
+{
+	if (!parentActivity)
+		throw logic_error("Activity, Application, or any Domain must have a parent Activity in order to start.");
+
+	{
+		scoped_lock lk { mCurrentStatusMutex };
+
+		switch (mCurrentStatus)
+		{
+			case Status::Starting:
+			case Status::Started:
+				throw logic_error("Domain is already running.");
+				break;
+			case Status::Stopping:
+				throw logic_error("Domain is in the middle of being stopped.");
+				break;
+			case Status::Stopped:
+				mCurrentStatus = Status::Starting;
+				break;
+		}
+	}
+
+	mParentActivity = parentActivity.get();
+	mPermissionsActive.emplace(&*static_cast<Domain*>(mParentActivity)->mPermissionsActive);
+
+	for (auto &&primaryRuntime : mPrimaryRuntimes)
+		AttachRuntime(primaryRuntime);
+
+	{
+		scoped_lock lk { mCurrentStatusMutex };
+
+		if (mCurrentStatus == Status::Starting)
+			mCurrentStatus = Status::Started;
+	}
+}
+
+void Domain::Stop()
+{
+	{
+		scoped_lock lk { mCurrentStatusMutex };
+
+		if (mCurrentStatus == Status::Starting || mCurrentStatus == Status::Started)
+			mCurrentStatus = Status::Stopping;
+		else
+			return;
+	}
+
+	mStopping();
+
+	unordered_set<std::shared_ptr<Runtime>> runtimesToStop;
+
+	{
+		scoped_lock lkRuntimes { mRunningRuntimesMutex };
+
+		runtimesToStop = mRunningRuntimes;
+	}
+
+	for (auto &&runtime : runtimesToStop)
+		runtime->Stop();
+
+	mPermissionsActive = nullopt;
+	mParentActivity = nullptr;
+
+	{
+		scoped_lock lk { mCurrentStatusMutex };
+
+		mCurrentStatus = Status::Stopped;
+	}
+
+	mStopped();
+}
+
+void Domain::AttachRuntime(std::shared_ptr<Runtime> runtime)
+{
+	scoped_lock lk { mCurrentStatusMutex, mRunningRuntimesMutex };
+
+	if (mCurrentStatus == Status::Stopping || mCurrentStatus == Status::Stopped)
+		throw logic_error("Can not attach a Runtime to a Domain that is either stopping or stopped.");
+
+	if (mRunningRuntimes.count(runtime) <= 0)
+	{
+		if (runtime->mDomain && runtime->mDomain != this)
+			throw logic_error("Runtime is already attached or associated with a different Domain.");
+
+		runtime->mDomain = this;
+		mRunningRuntimes.insert(runtime);
+		runtime->Start();
+	}
+}
+
+void Domain::HandleRuntimeStopped(shared_ptr<Runtime> runtime)
+{
+	{
+		scoped_lock lk { mRunningRuntimesMutex };
+		mRunningRuntimes.erase(runtime);
+	}
+
+	if (mPrimaryRuntimes.count(runtime) > 0)
+		Stop();
 }
 
 SymbolRef Domain::GetSymbol(uint64_t index)

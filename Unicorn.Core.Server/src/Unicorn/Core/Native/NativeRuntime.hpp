@@ -59,7 +59,9 @@ namespace Native
 				>
 			> mChannels;
 
-			virtual void Start() override;
+			virtual void HandleStart() override;
+			virtual void HandleStop() override;
+
 			void Run();
 	};
 

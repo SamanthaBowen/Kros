@@ -7,24 +7,37 @@ using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
 
 Runtime::Runtime() :
-	mUnit(nullptr)
+	mDomain(nullptr)
 {
 	LinkInterface(Common::Standard::interface, 0);
 }
 
 shared_ptr<System> Runtime::GetSystem()
 {
-	return mUnit ? mUnit->GetSystem() : nullptr;
+	return mDomain ? mDomain->GetSystem() : nullptr;
 }
 
 shared_ptr<Session> Runtime::GetSession()
 {
-	return mUnit ? mUnit->GetSession() : nullptr;
+	return mDomain ? mDomain->GetSession() : nullptr;
 }
 
 shared_ptr<Domain> Runtime::GetDomain()
 {
-	return mUnit->shared_from_this();
+	return mDomain->shared_from_this();
+}
+
+void Runtime::Start()
+{
+	// TODO: Timeout and stop offending origin's runtime.
+	HandleStart();
+}
+
+void Runtime::Stop()
+{
+	// TODO: Timeout and stop offending origin's runtime.
+	HandleStop();
+	mDomain->HandleRuntimeStopped(shared_from_this());
 }
 
 SymbolRef Runtime::GetSymbol(uint64_t index)
@@ -44,7 +57,7 @@ uint64_t Runtime::GetSymbolIndex(const SymbolRef &symbol)
 
 shared_ptr<RemoteObject> Runtime::GetRemoteObject(RemoteReference ref)
 {
-	return mUnit->GetRemoteObject(ref);
+	return mDomain->GetRemoteObject(ref);
 }
 
 void Runtime::LinkInterface(const std::shared_ptr<Interface> &interface, uint32_t halfIndex)

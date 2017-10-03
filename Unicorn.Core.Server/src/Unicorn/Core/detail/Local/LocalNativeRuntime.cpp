@@ -3,7 +3,11 @@
 using namespace std;
 using namespace Unicorn::Core::detail::Local;
 
-void LocalNativeRuntime::Start()
+void LocalNativeRuntime::HandleStart()
 {
-	throw logic_error("To 3rd Party Dev: Sorry! Internal Screw Up! To Self: Starting this may or may not make sense.");
+	throw logic_error("Internal Unicorn Error: Start should not be called on System's Chicken-and-Egg Runtime.");
+}
+
+void LocalNativeRuntime::HandleStop()
+{
 }

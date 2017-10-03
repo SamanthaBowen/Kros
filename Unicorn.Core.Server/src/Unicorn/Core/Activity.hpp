@@ -5,7 +5,9 @@
 #define Unicorn_Core_Activity_hpp
 
 #include <memory>
-#include <unordered_set>
+#include <unordered_map>
+
+#include <boost/signals2/connection.hpp>
 
 namespace Unicorn
 {
@@ -21,12 +23,27 @@ namespace Core
 
 			// TODO: std::shared_ptr<Command> GetCommand() const;
 
-			void Fork(const std::shared_ptr<Activity> &activity);
+			using Domain::Stop;
+			using Domain::AddStoppingHandler;
+			using Domain::AddStoppedHandler;
+
+			void Fork(std::shared_ptr<Activity> activity);
 		// HACK: Should be private.
 		public:
-			Activity(std::unordered_set<std::shared_ptr<Runtime>> &&runtimes);
+			Activity(std::unordered_set<std::shared_ptr<Runtime>> &&primaryRuntimes);
 		private:
-			std::unordered_set<std::shared_ptr<Activity>> mForkedActivities;
+			struct ActivityInfo
+			{
+				boost::signals2::scoped_connection StoppedConnection;
+
+				explicit ActivityInfo(boost::signals2::scoped_connection &&stoppedConnection);
+			};
+
+			std::unordered_map<std::shared_ptr<Activity>, ActivityInfo> mForkedActivityInfos;
+			std::mutex mForkedActivitiesMutex;
+
+			void HandleStopping();
+			void HandleForkedActivityStopped(std::shared_ptr<Activity> activity);
 	};
 }
 }

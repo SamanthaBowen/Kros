@@ -16,12 +16,16 @@ extern "C"
 	#include <ancillary.h>
 }
 
+#include <Unicorn/Utils/Posix/PosixError.hpp>
+
 #include "LocalRuntime.hpp"
 #include "Unicorn/Core/Runtime.hpp"
 
 #include <iostream>
 
 using namespace std;
+using namespace Unicorn::Utils::Posix;
+
 using namespace Unicorn::Core::detail;
 
 static inline pid_t gettid()
@@ -32,18 +36,13 @@ static inline pid_t gettid()
 Channel::Channel()
 {
 	LocalRuntime &runtime = static_cast<LocalRuntime&>(Runtime::Current);
-	lock_guard<mutex> lock(runtime.mSystemSocketMutex);
+	scoped_lock lock { runtime.mSystemSocketMutex };
 
 	pid_t tid = gettid();
-	send(runtime.SystemSocketFd, &tid, sizeof(tid), 0);
+	check(send(runtime.SystemSocketFd, &tid, sizeof(tid), 0));
 
-	// TODO: Good POSIX error check.
 	int fdsReceive[2];
-	if (ancil_recv_fds(runtime.SystemSocketFd, fdsReceive, 2) < 0)
-	{
-		string str = strerror(errno);
-		cout << "Error Receiving Channel: " << str << endl;
-	}
+	check(ancil_recv_fds(runtime.SystemSocketFd, fdsReceive, 2) < 0);
 
 	mFromSysFd = fdsReceive[0];
 	mToSysFd = fdsReceive[1];

@@ -22,7 +22,8 @@ namespace Core
 
 			private:
 				LocalNativeRuntime() = default;
-				virtual void Start() override final;
+				virtual void HandleStart() override final;
+				virtual void HandleStop() override final;
 		};
 	}
 	}

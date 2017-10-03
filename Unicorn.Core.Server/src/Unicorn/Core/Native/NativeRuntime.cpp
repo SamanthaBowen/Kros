@@ -30,7 +30,7 @@ NativeRuntime::NativeRuntime(utf8 &&executablePath, vector<utf8> &&args, vector<
 	mExecutableFd(),
 	mArgs(args),
 	mEnvironment(environment),
-	mPid(),
+	mPid(0),
 	mSocketFd(),
 	mChannels(make_unique<decltype(mChannels)::element_type>())
 {
@@ -53,7 +53,7 @@ NativeRuntime::~NativeRuntime()
 	// TODO: Throw exception if not stopped.
 }
 
-void NativeRuntime::Start()
+void NativeRuntime::HandleStart()
 {
 	int socketPair[2];
 	check(socketpair(AF_UNIX, SOCK_DGRAM , 0, socketPair));
@@ -113,9 +113,17 @@ void NativeRuntime::Start()
 		flags |= O_NONBLOCK | O_CLOEXEC;
 		check(fcntl(mSocketFd, F_SETFD, flags));
 
-
-
 		mSocketThread = thread(&NativeRuntime::Run, this);
+	}
+}
+
+void NativeRuntime::HandleStop()
+{
+	if (mPid != 0)
+	{
+		check(kill(mPid, SIGTERM));
+		// TODO: Sleep for a bit.
+		check(kill(mPid, SIGKILL));
 	}
 }
 
@@ -125,6 +133,8 @@ void NativeRuntime::Run()
 
 	while (running)
 	{
+		// Check if the native process has ended.
+
 		int status;
 
 		if (waitpid(mPid, &status, WNOHANG) != 0)
@@ -138,6 +148,8 @@ void NativeRuntime::Run()
 			}
 		}
 
+		// Listen for new threads created by the native process.
+
 		pid_t tid;
 		auto channels = mChannels->make_mutable_view();
 
@@ -147,6 +159,8 @@ void NativeRuntime::Run()
 			boost::thread::id id = channel.mThread.get_id();
 			channels.emplace(id, std::move(channel));
 		}
+
+		// Remove channels who's threads have ended.
 
 		vector<boost::thread::id> channelsToRemove;
 		channelsToRemove.reserve(channels.size());

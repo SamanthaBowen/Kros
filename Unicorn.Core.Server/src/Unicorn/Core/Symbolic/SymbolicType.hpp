@@ -13,8 +13,7 @@ namespace Symbolic
 {
 	class SymbolicType
 	{
-		private:
-			Utils::poly<Expressions::Expression> mUniqueExpression;
+
 		public:
 			SymbolicType(std::unique_ptr<Expressions::Expression> &&uniqueExpression);
 			SymbolicType(const std::shared_ptr<Expressions::Expression> &uniqueExpression);
@@ -32,10 +31,13 @@ namespace Symbolic
 
 			size_t hash_code() const;
 
-			inline const Expressions::Expression &GetUniqueExpression() const
-			{
-				return *mUniqueExpression;
-			}
+			const Expressions::Expression &GetUniqueExpression() const;
+		private:
+			static std::unordered_map<std::type_index, std::unique_ptr<Expressions::Expression>(*)()> sMappingFunctions;
+
+			static std::unique_ptr<Expressions::Expression> Express(std::type_index typeIndex);
+
+			Utils::poly<Expressions::Expression> mUniqueExpression;
 	};
 
 	inline SymbolicType::SymbolicType(std::unique_ptr<Expressions::Expression> &&uniqueExpression) :
@@ -86,6 +88,11 @@ namespace Symbolic
 	inline size_t SymbolicType::hash_code() const
 	{
 		return mUniqueExpression->hash_code();
+	}
+
+	inline const Expressions::Expression &SymbolicType::GetUniqueExpression() const
+	{
+		return *mUniqueExpression;
 	}
 }
 }

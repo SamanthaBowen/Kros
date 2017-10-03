@@ -20,16 +20,31 @@ namespace Common
 		DECLARE_GLOBAL_NAMESPACE(Standard, Int)
 		{
 			DECLARE_SYMBOL(Bits);
+
+			inline Expressions::Apply Apply(size_t bits)
+			{
+				return Expressions::Apply(expression(), Expressions::Literal(bits));
+			}
 		}
 
 		DECLARE_GLOBAL_NAMESPACE(Standard, UInt)
 		{
 			DECLARE_SYMBOL(Bits);
+
+			inline Expressions::Apply Apply(size_t bits)
+			{
+				return Expressions::Apply(expression(), Expressions::Literal(bits));
+			}
 		}
 
 		DECLARE_GLOBAL_NAMESPACE(Standard, Float)
 		{
 			DECLARE_SYMBOL(Bits);
+
+			inline Expressions::Apply Apply(size_t bits)
+			{
+				return Expressions::Apply(expression(), Expressions::Literal(bits));
+			}
 		}
 	}
 }

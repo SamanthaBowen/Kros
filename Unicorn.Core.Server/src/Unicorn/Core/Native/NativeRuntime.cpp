@@ -32,6 +32,7 @@ NativeRuntime::NativeRuntime(utf8 &&executablePath, vector<utf8> &&args, vector<
 	mEnvironment(environment),
 	mPid(0),
 	mSocketFd(),
+	mRemoteThreadPipe(),
 	mChannels(make_unique<decltype(mChannels)::element_type>())
 {
 	// If an exception is thrown, the NativeRuntime is never created and, therefore, mExecutableFd will always be correctly reserved.
@@ -49,7 +50,7 @@ NativeRuntime::NativeRuntime(utf8 &&executablePath, vector<utf8> &&args, vector<
 NativeRuntime::~NativeRuntime()
 {
 	close(mExecutableFd);
-	// TODO: Close socket and Channels?
+	// TODO: Close socket, remote thread pipe and Channels?
 	// TODO: Throw exception if not stopped.
 }
 
@@ -155,9 +156,36 @@ void NativeRuntime::Run()
 
 		if (recv(mSocketFd, &tid, sizeof(tid), 0) == (sizeof(tid)))
 		{
-			Channel channel(this, tid);
-			boost::thread::id id = channel.mThread.get_id();
-			channels.emplace(id, std::move(channel));
+			if (tid == ListenPseudoTid)
+			{
+				uint8_t response;
+				promise<void> promise;
+
+				// If any request are in the queue,
+				if (mRemoteChannelRequests.pop(promise))
+				{
+					reponse = 1;
+					send(mSocketFd, &response, sizeof(response), 0);
+
+					if (recv(mSocketFd, &tid, sizeof(tid), 0) == (sizeof(tid)))
+					{
+						// TODO: Create Remote Origin Channel
+					}
+				}
+				else
+				{
+					// If there are no requests, let the client know we are good.
+
+					reponse = 0;
+					send(mSocketFd, &response, sizeof(response), 0);
+				}
+			}
+			else
+			{
+				Channel channel(this, tid);
+				boost::thread::id id = channel.mThread.get_id();
+				channels.emplace(id, std::move(channel));
+			}
 		}
 
 		// Remove channels who's threads have ended.

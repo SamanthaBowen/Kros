@@ -60,8 +60,6 @@ Channel::Channel(NativeRuntime *runtime, pid_t tid) :
 
 	close(fromSysFd);
 	close(toSysFd);
-
-	mThread = boost::thread(bind(&Channel::Run, this));
 }
 
 Channel::Channel(Channel &&other) :
@@ -79,12 +77,4 @@ Channel::~Channel()
 
 	if (mToRtFd >= 0)
 		close(mToRtFd);
-}
-
-void Channel::Run()
-{
-	while (true)
-		;
-
-	// TODO: Handle transactions.
 }

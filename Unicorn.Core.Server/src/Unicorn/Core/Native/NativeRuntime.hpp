@@ -4,12 +4,14 @@
 #include <config.hpp>
 
 #include <array>
+#include <future>
 #include <memory>
 #include <thread>
 #include <vector>
 
-#include <boost/thread/thread.hpp>
+#include <boost/lockfree/queue.hpp>
 #include <boost/smart_ptr/shared_ptr.hpp>
+#include <boost/thread/thread.hpp>
 
 #include <Unicorn/Utils/Text/utf.hpp>
 #include <Unicorn/Utils/Threadsafe/threadsafe_unordered_map.hpp>
@@ -41,6 +43,7 @@ namespace Native
 			using fd_t = int;
 
 			static constexpr int SystemSocketFd = 3;
+			static constexpr int ListenPseudoTid = -1;
 
 			// TODO: NativeModule
 			fd_t mExecutableFd;
@@ -48,8 +51,12 @@ namespace Native
 			std::vector<Utils::Text::utf8> mEnvironment;
 
 			pid_t mPid;
+
+			// The Socket is used to receive TIDs of new client threads and send FD rights to new pipes.
 			std::thread mSocketThread;
 			fd_t mSocketFd;
+
+			boost::lockfree::queue<std::promise<void>> mRemoteChannelRequests;
 
 			std::unique_ptr
 			<

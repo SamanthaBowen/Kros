@@ -3,9 +3,6 @@
 
 #include <config.hpp>
 
-#include <memory>
-#include <boost/thread/thread.hpp>
-
 namespace Unicorn
 {
 namespace Core
@@ -22,18 +19,16 @@ namespace Native
 
 			public:
 				Channel(const Channel &other) = delete;
-				Channel(Channel &&other);
-				~Channel();
+				virtual ~Channel();
 
 				Channel(NativeRuntime *runtime, pid_t tid);
+			protected:
+				Channel(Channel &&other);
 			private:
 				NativeRuntime *mRuntime;
 				pid_t mTid;
 				int mFromRtFd;
 				int mToRtFd;
-				boost::thread mThread;
-
-				void Run();
 		};
 	}
 }

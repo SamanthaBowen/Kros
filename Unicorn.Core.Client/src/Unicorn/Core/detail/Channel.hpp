@@ -16,6 +16,7 @@ namespace detail
 		public:
 			Channel();
 
+			bool GetIsConnected() const;
 		private:
 			int mFromSysFd;
 			int mToSysFd;

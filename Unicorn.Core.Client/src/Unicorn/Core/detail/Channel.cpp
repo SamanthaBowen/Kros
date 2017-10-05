@@ -3,6 +3,7 @@
 #include <cassert>
 
 #include <fcntl.h>
+#include <poll.h>
 #include <sys/socket.h>
 #include <sys/syscall.h>
 #include <sys/types.h>
@@ -46,6 +47,17 @@ Channel::Channel()
 
 	mFromSysFd = fdsReceive[0];
 	mToSysFd = fdsReceive[1];
+}
+
+bool Channel::GetIsConnected() const
+{
+	pollfd pollInfo;
+	pollInfo.fd = mToSysFd;
+	pollInfo.events = POLLERR;
+
+	check(poll(&pollInfo, 1, 0));
+
+	return !(pollInfo.revents & POLLERR);
 }
 
 void Channel::Touch()

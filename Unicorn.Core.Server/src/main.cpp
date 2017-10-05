@@ -2,6 +2,7 @@
 #include <string>
 
 #include <fcntl.h>
+#include <signal.h>
 #include <unistd.h>
 
 #include <Unicorn/Utils/Posix/PosixError.hpp>
@@ -36,6 +37,9 @@ int main(int argc, char **argv, char *envp[])
 
 	if (!nullFdReserved)
 		close(nullFd);
+
+	// TODO: Replace with sigaction.
+	signal(SIGPIPE, SIG_IGN);
 
 	/*
 	for (int argI = 0; argI < argc; ++argI)

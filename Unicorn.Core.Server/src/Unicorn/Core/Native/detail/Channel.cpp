@@ -1,6 +1,7 @@
 #include "Channel.hpp"
 
 #include <fcntl.h>
+#include <poll.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -77,4 +78,15 @@ Channel::~Channel()
 
 	if (mToRtFd >= 0)
 		close(mToRtFd);
+}
+
+bool Channel::GetIsConnected() const
+{
+	pollfd pollInfo;
+	pollInfo.fd = mToRtFd;
+	pollInfo.events = POLLERR;
+
+	check(poll(&pollInfo, 1, 0));
+
+	return !(pollInfo.revents & POLLERR);
 }

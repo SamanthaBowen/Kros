@@ -24,6 +24,8 @@ namespace Native
 				Channel(Channel &&other);
 				Channel(NativeRuntime *runtime, pid_t tid);
 				~Channel();
+
+				bool GetIsConnected() const;
 			private:
 				NativeRuntime *mRuntime;
 				pid_t mTid;

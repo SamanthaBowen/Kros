@@ -55,8 +55,8 @@ void LocalRuntime::RunRemoteThread()
 	Channel &channel = tChannel;
 	channel.Touch();
 
-	while (true)
-		;
-
-	// TODO: Listen for evaluation requests and wait for broken pipe.
+	while (channel.GetIsConnected())
+	{
+		// TODO: Listen for evaluation requests.
+	}
 }

@@ -48,7 +48,7 @@ NativeRuntime::NativeRuntime(utf8 &&executablePath, vector<utf8> &&args, vector<
 NativeRuntime::~NativeRuntime()
 {
 	close(mExecutableFd);
-	// TODO: Close socket, remote thread pipe and Channels?
+	// TODO: HandleStop?
 	// TODO: Throw exception if not stopped.
 }
 
@@ -123,6 +123,9 @@ void NativeRuntime::HandleStop()
 		check(kill(mPid, SIGTERM));
 		// TODO: Sleep for a bit.
 		check(kill(mPid, SIGKILL));
+
+		check(close(mSocketFd));
+		// TODO: Close Channels?
 	}
 }
 
@@ -200,10 +203,10 @@ void NativeRuntime::Run()
 void NativeRuntime::RunLocalThread(pid_t tid)
 {
 	mChannelPtr.reset(new Channel(this, tid));
-	//auto *channel = mChannelPtr.get();
+	auto *channel = mChannelPtr.get();
 
-	while (true)
-		;
-
-	// TODO: Handle evaluation requests and wait for broken pipes.
+	while (channel->GetIsConnected())
+	{
+		// TODO: Handle evaluation requests.
+	}
 }

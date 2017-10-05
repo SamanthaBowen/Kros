@@ -41,9 +41,9 @@ namespace Codecs
 					return *this;
 				}
 
-				inline ExpressionReadStream &operator>>(SymbolRef &out)
+				inline ExpressionReadStream &operator>>(Symbol &out)
 				{
-					out = mSymbolCodec->Read<SymbolRef>(mIn);
+					out = mSymbolCodec->Read<Symbol>(mIn);
 					return *this;
 				}
 
@@ -86,7 +86,7 @@ namespace Codecs
 					return *this;
 				}
 
-				inline ExpressionWriteSizeStream &operator<<(const SymbolRef &obj)
+				inline ExpressionWriteSizeStream &operator<<(const Symbol &obj)
 				{
 					(*mSize) += mSymbolCodec->GetWriteSize(obj);
 					return *this;
@@ -132,7 +132,7 @@ namespace Codecs
 					return *this;
 				}
 
-				inline ExpressionWriteStream &operator<<(const SymbolRef &obj)
+				inline ExpressionWriteStream &operator<<(const Symbol &obj)
 				{
 					mSymbolCodec->Write(obj, mOut);
 					return *this;

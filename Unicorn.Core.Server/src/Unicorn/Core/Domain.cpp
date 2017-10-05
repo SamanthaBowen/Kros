@@ -135,12 +135,12 @@ void Domain::HandleRuntimeStopped(shared_ptr<Runtime> runtime)
 		Stop();
 }
 
-SymbolRef Domain::GetSymbol(uint64_t index)
+Symbol Domain::GetSymbol(uint64_t index)
 {
 	throw logic_error("This probably shouldn't be a virtual function of Context... just Runtime and WrapperContext.");
 }
 
-uint64_t Domain::GetSymbolIndex(const Symbolic::SymbolRef &symbol)
+uint64_t Domain::GetSymbolIndex(const Symbol &symbol)
 {
 	throw logic_error("This probably shouldn't be a virtual function of Context... just Runtime and WrapperContext.");
 }

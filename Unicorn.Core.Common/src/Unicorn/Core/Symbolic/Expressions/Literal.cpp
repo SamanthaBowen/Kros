@@ -2,19 +2,11 @@
 
 #include <memory>
 
-#include <boost/core/demangle.hpp>
-#include <boost/functional/hash.hpp>
 #include <Unicorn/Utils/hash.hpp>
 
 #include "Unicorn/Core/RemoteReference.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/RemoteReferenceCodec.hpp"
 
 using namespace std;
-
-using boost::any;
-using boost::core::demangle;
-using boost::hash_combine;
-using boost::hash_range;
 
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
@@ -69,7 +61,7 @@ Expression::ExpressionType Literal::GetType() const
 bool Literal::PatternMatches
 (
 	const Expression &expression,
-	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
+	unordered_map<Symbol, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
 	return equals(expression);

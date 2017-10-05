@@ -8,8 +8,8 @@
 #include <boost/bimap/unordered_set_of.hpp>
 
 #include "Context.hpp"
-#include "Symbolic/Interface.hpp"
-#include "Symbolic/SymbolRef.hpp"
+#include "Unicorn/Core/Symbolic/Interface.hpp"
+#include "Unicorn/Core/Symbolic/Symbol.hpp"
 
 namespace Unicorn
 {
@@ -30,8 +30,8 @@ namespace Core
 			virtual std::shared_ptr<Domain> GetDomain() override final;
 
 			// Symbolic
-			virtual Symbolic::SymbolRef GetSymbol(uint64_t index) override final;
-			virtual uint64_t GetSymbolIndex(const Symbolic::SymbolRef &symbol) override final;
+			virtual Symbolic::Symbol GetSymbol(uint64_t index) override final;
+			virtual uint64_t GetSymbolIndex(const Symbolic::Symbol &symbol) override final;
 			virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) override final;
 		protected:
 			Runtime();

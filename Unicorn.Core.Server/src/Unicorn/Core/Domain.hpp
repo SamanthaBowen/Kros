@@ -14,7 +14,7 @@
 
 #include <Unicorn/Utils/poly.hpp>
 
-#include "RemoteReference.hpp"
+#include "Unicorn/Core/RemoteReference.hpp"
 #include "Permissions/Permission.hpp"
 #include "Permissions/PermissionSet.hpp"
 
@@ -79,8 +79,8 @@ namespace Core
 			void HandleRuntimeStopped(std::shared_ptr<Runtime> runtime);
 
 			// Symbolic
-			virtual Symbolic::SymbolRef GetSymbol(uint64_t index) override final;
-			virtual uint64_t GetSymbolIndex(const Symbolic::SymbolRef &symbol) override final;
+			virtual Symbolic::Symbol GetSymbol(uint64_t index) override final;
+			virtual uint64_t GetSymbolIndex(const Symbolic::Symbol &symbol) override final;
 			virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) override final;
 			// TODO: void HostRemoteObject(RemoteReference reference);
 			std::shared_ptr<RemoteObject> GetOrCreateRemoteObjectToUse(RemoteReference ref);

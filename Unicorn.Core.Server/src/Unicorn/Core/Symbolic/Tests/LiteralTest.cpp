@@ -10,7 +10,6 @@
 #include "Unicorn/Core/Symbolic/Expressions/Literal.hpp"
 
 using namespace std;
-using namespace boost::endian;
 
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;

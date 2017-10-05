@@ -2,8 +2,6 @@
 
 #include <Unicorn/Utils/hash.hpp>
 
-#include "Unicorn/Core/Context.hpp"
-
 using namespace std;
 
 using namespace Unicorn::Utils;
@@ -560,8 +558,10 @@ utf8 SymbolicObject::to_string() const
 
 			return canonical.Class.GetUniqueExpression().ToString() + '(' + canonical.Argument->to_string() + ')';
 		}
-		case Catagory::ReferencedTransient: // TODO: return std::to_string(const RemoteObject &obj)?
-			return Context::GetCurrent()->GetRemoteReference(Get<Catagory::ReferencedTransient>()).to_string();
+		case Catagory::ReferencedTransient:
+			// TODO: return std::to_string(const RemoteObject &obj)?
+			// TODO: return Context::GetCurrent()->GetRemoteReference(Get<Catagory::ReferencedTransient>()).to_string();
+			return "ReferencedTransient";
 	}
 }
 

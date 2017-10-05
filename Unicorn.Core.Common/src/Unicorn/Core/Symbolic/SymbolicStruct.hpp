@@ -3,7 +3,7 @@
 
 #include <boost/container/map.hpp>
 
-#include "SymbolRef.hpp"
+#include "Symbol.hpp"
 
 namespace Unicorn
 {
@@ -15,9 +15,9 @@ namespace Symbolic
 
 	struct SymbolicStruct
 	{
-		boost::container::map<SymbolRef, SymbolicObject> Members;
+		boost::container::map<Symbol, SymbolicObject> Members;
 
-		SymbolicStruct(boost::container::map<SymbolRef, SymbolicObject> &&members);
+		SymbolicStruct(boost::container::map<Symbol, SymbolicObject> &&members);
 
 		bool operator==(const SymbolicStruct &rhs) const;
 		bool operator!=(const SymbolicStruct &rhs) const;

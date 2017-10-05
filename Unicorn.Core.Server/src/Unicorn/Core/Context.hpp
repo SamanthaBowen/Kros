@@ -2,7 +2,7 @@
 #define Unicorn_Core_Context_hpp
 
 #include "RemoteObject.hpp"
-#include "Symbolic/Symbol.hpp"
+#include "Unicorn/Core/Symbolic/Symbol.hpp"
 
 namespace Unicorn
 {

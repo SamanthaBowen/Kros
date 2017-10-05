@@ -1,6 +1,6 @@
 #include "Runtime.hpp"
 
-#include "Symbolic/Common/Standard.hpp"
+#include "Unicorn/Core/Symbolic/Common/Standard.hpp"
 
 using namespace std;
 using namespace Unicorn::Core;
@@ -40,7 +40,7 @@ void Runtime::Stop()
 	mDomain->HandleRuntimeStopped(shared_from_this());
 }
 
-SymbolRef Runtime::GetSymbol(uint64_t index)
+Symbol Runtime::GetSymbol(uint64_t index)
 {
 	uint32_t interfaceIndex = (index >> 32);
 
@@ -48,7 +48,7 @@ SymbolRef Runtime::GetSymbol(uint64_t index)
 	return interface->GetSymbol(index & 0xffffffff);
 }
 
-uint64_t Runtime::GetSymbolIndex(const SymbolRef &symbol)
+uint64_t Runtime::GetSymbolIndex(const Symbol &symbol)
 {
 	return
 		(uint64_t(mInterfaces.left.at(symbol.GetInterface())) << 32) |

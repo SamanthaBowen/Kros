@@ -10,7 +10,7 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Unicorn/Core/Symbolic/Interface.hpp"
-#include "Unicorn/Core/Symbolic/SymbolRef.hpp"
+#include "Unicorn/Core/Symbolic/Symbol.hpp"
 #include "Unicorn/Core/Symbolic/Common/Standard.hpp"
 #include "Unicorn/Core/Symbolic/Expressions/Expressions.hpp"
 
@@ -26,9 +26,9 @@ using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
 using namespace Unicorn::Core::Symbolic::Expressions;
 
-static unordered_map<utf8, SymbolRef> gSymbolMap;
+static unordered_map<utf8, Symbol> gSymbolMap;
 
-static void AddSymbol(const SymbolRef &symbol)
+static void AddSymbol(const Symbol &symbol)
 {
 	gSymbolMap.emplace(symbol.GetFullName(), symbol);
 }
@@ -137,14 +137,14 @@ static shared_ptr<Expression> ProcessExpression(const char *&c)
 	return nullptr;
 }
 
-static SymbolRef ProcessSymbol(const char *&c)
+static Symbol ProcessSymbol(const char *&c)
 {
 	char delimiter = c[0];
 
 	if (delimiter == '\0')
 		return nullptr;
 
-	SymbolRef symbol = nullptr;
+	Symbol symbol = nullptr;
 
 	const char *start = ++c;
 
@@ -157,7 +157,7 @@ static SymbolRef ProcessSymbol(const char *&c)
 			// HACK: Use UTF8 throughout.
 			auto symbolName = utf8(start, (c - 1) - start);
 
-			SymbolRef subsymbol;
+			Symbol subsymbol;
 
 			if (symbol == nullptr)
 				subsymbol = gSymbolMap[symbolName];

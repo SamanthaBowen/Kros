@@ -2,8 +2,6 @@
 
 #include <Unicorn/Utils/hash.hpp>
 
-#include "Unicorn/Core/Context.hpp"
-
 using namespace std;
 
 using namespace Unicorn::Utils;
@@ -11,7 +9,7 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Symbolic;
 
-SymbolicStruct::SymbolicStruct(boost::container::map<SymbolRef, SymbolicObject> &&members) :
+SymbolicStruct::SymbolicStruct(boost::container::map<Symbol, SymbolicObject> &&members) :
 	Members(move(members))
 {
 }

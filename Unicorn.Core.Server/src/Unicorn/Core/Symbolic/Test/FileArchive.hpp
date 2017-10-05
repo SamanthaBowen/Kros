@@ -39,12 +39,12 @@ namespace Symbolic
 
 			FileArchive &operator<<(unsigned char byte);
 			FileArchive &operator<<(Expressions::Expression::ExpressionType expressionType);
-			FileArchive &operator<<(const SymbolRef &symbol);
+			FileArchive &operator<<(const Symbol &symbol);
 			FileArchive &operator<<(const RemoteReference &remoteReference);
 			FileArchive &operator<<(const SymbolicObject &object);
 			FileArchive &operator>>(unsigned char &byte);
 			FileArchive &operator>>(Expressions::Expression::ExpressionType &expressionType);
-			FileArchive &operator>>(SymbolRef &symbol);
+			FileArchive &operator>>(Symbol &symbol);
 			FileArchive &operator>>(RemoteReference &symbol);
 			FileArchive &operator>>(SymbolicObject &remoteReference);
 
@@ -54,7 +54,7 @@ namespace Symbolic
 
 			boost::bimaps::bimap
 			<
-				boost::bimaps::unordered_set_of<SymbolRef, std::hash<SymbolRef>>,
+				boost::bimaps::unordered_set_of<Symbol, std::hash<Symbol>>,
 				boost::bimaps::unordered_set_of<uint64_t>
 			>
 			mSymbols;

@@ -21,23 +21,26 @@ namespace Expressions
 #include "Access.hpp"
 #include "Apply.hpp"
 #include "ExpressionOf.hpp"
+#include "Free.hpp"
 #include "Invoke.hpp"
 #include "Literal.hpp"
 #include "Placeholder.hpp"
+#include "Return.hpp"
 #include "Root.hpp"
 #include "SymbolOf.hpp"
-#include "Free.hpp"
 #include "Throw.hpp"
 
 #ifndef Unicorn_Core_Symbolic_Expressions_Expressions_hpp
 
 #if \
+	defined(Unicorn_Core_Symbolic_Expressions_Expression_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_Access_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_Apply_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_ExpressionOf_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_Invoke_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_Literal_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_Placeholder_hpp_1) && \
+	defined(Unicorn_Core_Symbolic_Expressions_Return_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_Root_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_SymbolOf_hpp_1) && \
 	defined(Unicorn_Core_Symbolic_Expressions_Free_hpp_1) && \
@@ -77,6 +80,8 @@ namespace Expressions
 				return stream << static_cast<const Invoke&>(expression);
 			case Expression::ExpressionType::Free:
 				return stream << static_cast<const Free&>(expression);
+			case Expression::ExpressionType::Return:
+				return stream << static_cast<const Return&>(expression);
 			case Expression::ExpressionType::Throw:
 				return stream << static_cast<const Throw&>(expression);
 		}
@@ -112,6 +117,8 @@ namespace Expressions
 				return Invoke::deserialize(stream);
 			case Expression::ExpressionType::Free:
 				return Free::deserialize(stream);
+			case Expression::ExpressionType::Return:
+				return Return::deserialize(stream);
 			case Expression::ExpressionType::Throw:
 				return Throw::deserialize(stream);
 		}

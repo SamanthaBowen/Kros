@@ -16,174 +16,180 @@
 #include "SymbolicCanonical.hpp"
 #include "SymbolicStruct.hpp"
 #include "Exceptions/BadSymbolicCast.hpp"
-#include "Unicorn/Core/RemoteObject.hpp"
+
+// TODO: #include "Unicorn/Core/RemoteObject.hpp"
 
 namespace Unicorn
 {
 namespace Core
 {
-namespace Symbolic
-{
-	namespace detail
+	class RemoteObject;
+
+	namespace Symbolic
 	{
-		template <typename T>
-		struct ValueGetter;
+		class SymbolicType;
+
+		namespace detail
+		{
+			template <typename T>
+			struct ValueGetter;
+		}
+
+		namespace Codecs
+		{
+			class ObjectCodec;
+		}
+
+		class SymbolicObject
+		{
+			template <typename T>
+			friend struct detail::ValueGetter;
+
+			friend class Codecs::ObjectCodec;
+
+			private:
+				using Variant =
+					std::variant
+					<
+						std::nullptr_t,
+						std::monostate,
+						bool,
+						int64_t,
+						uint64_t,
+						double,
+						boost::container::vector<SymbolicObject>,
+						boost::container::vector<SymbolicObject>,
+						boost::container::set<SymbolicObject>,
+						SymbolicStruct,
+						Utils::Text::utf8,
+						Symbol,
+						Utils::poly<Expressions::Expression>,
+						SymbolicType,
+						SymbolicCanonical,
+						std::shared_ptr<RemoteObject>
+					>;
+
+				// TODO: Make a conversion function from pretty Catagory to internal variant index.
+				enum class Catagory
+				{
+					Null					= 0x00,
+					Unit					= 0x01,
+					Bool					= 0x02,
+					Int64					= 0x03,
+					UInt64					= 0x04,
+					Float64					= 0x05,
+					Array					= 0x06,
+					List					= 0x07,
+					Set						= 0x08,
+					Struct					= 0x09,
+					Unicode					= 0x0A,
+					Symbol					= 0x0B,
+					Expression				= 0x0C,
+					Type					= 0x0D,
+					InstanceWithCanonical	= 0x0E,
+					ReferencedTransient		= 0x0F,
+				};
+
+				template <typename T>
+				struct PseudoArray
+				{
+					T Data;
+
+					PseudoArray(T &&data) :
+						Data(std::move(data))
+					{
+					}
+
+					operator const T &() const
+					{
+						return Data;
+					}
+
+					operator T &()
+					{
+						return Data;
+					}
+				};
+
+				Variant mVariant;
+
+				template <typename T>
+				SymbolicObject(const PseudoArray<std::vector<T>> &obj);
+
+				constexpr Catagory GetCatagory() const
+				{
+					return Catagory(mVariant.index());
+				}
+
+				template <Catagory C>
+				constexpr const auto &Get() const
+				{
+					return std::get<size_t(C)>(mVariant);
+				}
+			public:
+				SymbolicObject(const SymbolicObject &obj);
+				SymbolicObject(SymbolicObject &&obj);
+
+				// Implicit Conversions
+				SymbolicObject(const std::nullptr_t &obj);
+				SymbolicObject(const std::monostate &obj);
+				SymbolicObject(bool obj);
+				SymbolicObject(int8_t obj);
+				SymbolicObject(int16_t obj);
+				SymbolicObject(int32_t obj);
+				SymbolicObject(int64_t obj);
+				SymbolicObject(uint8_t obj);
+				SymbolicObject(uint16_t obj);
+				SymbolicObject(uint32_t obj);
+				SymbolicObject(uint64_t obj);
+				SymbolicObject(double obj);
+				SymbolicObject(SymbolicStruct &&obj);
+				SymbolicObject(const Utils::Text::utf8 &obj);
+				SymbolicObject(Symbol obj);
+				SymbolicObject(Utils::poly<Expressions::Expression> obj);
+				SymbolicObject(const std::shared_ptr<Expressions::Expression> &obj);
+				SymbolicObject(SymbolicType &&obj);
+				SymbolicObject(SymbolicCanonical &&obj);
+				SymbolicObject(std::shared_ptr<RemoteObject> &&obj);
+
+				template <typename T, size_t L>
+				SymbolicObject(const std::array<T, L> &obj);
+
+				template <typename T, size_t L>
+				SymbolicObject(const T (&obj)[L]);
+
+				template <typename T>
+				SymbolicObject(const std::vector<T> &obj);
+
+				template <typename T>
+				SymbolicObject(const std::set<T> &obj);
+
+				template <typename T>
+				SymbolicObject(const std::unordered_set<T> &obj);
+
+				SymbolicObject &operator=(const SymbolicObject &rhs);
+				SymbolicObject &operator=(SymbolicObject &&rhs);
+
+				bool operator==(const SymbolicObject &rhs) const;
+				bool operator!=(const SymbolicObject &rhs) const;
+				bool operator<(const SymbolicObject &rhs) const;
+				bool operator>(const SymbolicObject &rhs) const;
+				bool operator<=(const SymbolicObject &rhs) const;
+				bool operator>=(const SymbolicObject &rhs) const;
+
+				size_t hash_code() const;
+				Utils::Text::utf8 to_string() const;
+
+				template <typename T>
+				T Get() const;
+
+				template <typename T>
+				explicit operator T() const
+				{
+					return Get<T>();
+				}
+		};
 	}
-
-	namespace Codecs
-	{
-		class ObjectCodec;
-	}
-
-	class SymbolicObject
-	{
-		template <typename T>
-		friend struct detail::ValueGetter;
-
-		friend class Codecs::ObjectCodec;
-
-		private:
-			using Variant =
-				std::variant
-				<
-					std::nullptr_t,
-					std::monostate,
-					bool,
-					int64_t,
-					uint64_t,
-					double,
-					boost::container::vector<SymbolicObject>,
-					boost::container::vector<SymbolicObject>,
-					boost::container::set<SymbolicObject>,
-					SymbolicStruct,
-					Utils::Text::utf8,
-					Symbol,
-					Utils::poly<Expressions::Expression>,
-					SymbolicType,
-					SymbolicCanonical,
-					std::shared_ptr<RemoteObject>
-				>;
-
-			enum class Catagory
-			{
-				Null					= 0x00,
-				Unit					= 0x01,
-				Bool					= 0x02,
-				Int64					= 0x03,
-				UInt64					= 0x04,
-				Float64					= 0x05,
-				Array					= 0x06,
-				List					= 0x07,
-				Set						= 0x08,
-				Struct					= 0x09,
-				Unicode					= 0x0A,
-				Symbol					= 0x0B,
-				Expression				= 0x0C,
-				Type					= 0x0D,
-				InstanceWithCanonical	= 0x0E,
-				ReferencedTransient		= 0x0F,
-			};
-
-			template <typename T>
-			struct PseudoArray
-			{
-				T Data;
-
-				PseudoArray(T &&data) :
-					Data(std::move(data))
-				{
-				}
-
-				operator const T &() const
-				{
-					return Data;
-				}
-
-				operator T &()
-				{
-					return Data;
-				}
-			};
-
-			Variant mVariant;
-
-			template <typename T>
-			SymbolicObject(const PseudoArray<std::vector<T>> &obj);
-
-			constexpr Catagory GetCatagory() const
-			{
-				return Catagory(mVariant.index());
-			}
-
-			template <Catagory C>
-			constexpr const auto &Get() const
-			{
-				return std::get<size_t(C)>(mVariant);
-			}
-		public:
-			SymbolicObject(const SymbolicObject &obj);
-			SymbolicObject(SymbolicObject &&obj);
-
-			// Implicit Conversions
-			SymbolicObject(const std::nullptr_t &obj);
-			SymbolicObject(const std::monostate &obj);
-			SymbolicObject(bool obj);
-			SymbolicObject(int8_t obj);
-			SymbolicObject(int16_t obj);
-			SymbolicObject(int32_t obj);
-			SymbolicObject(int64_t obj);
-			SymbolicObject(uint8_t obj);
-			SymbolicObject(uint16_t obj);
-			SymbolicObject(uint32_t obj);
-			SymbolicObject(uint64_t obj);
-			SymbolicObject(double obj);
-			SymbolicObject(SymbolicStruct &&obj);
-			SymbolicObject(const Utils::Text::utf8 &obj);
-			SymbolicObject(Symbol obj);
-			SymbolicObject(Utils::poly<Expressions::Expression> obj);
-			SymbolicObject(const std::shared_ptr<Expressions::Expression> &obj);
-			SymbolicObject(SymbolicType &&obj);
-			SymbolicObject(SymbolicCanonical &&obj);
-			SymbolicObject(std::shared_ptr<RemoteObject> &&obj);
-
-			template <typename T, size_t L>
-			SymbolicObject(const std::array<T, L> &obj);
-
-			template <typename T, size_t L>
-			SymbolicObject(const T (&obj)[L]);
-
-			template <typename T>
-			SymbolicObject(const std::vector<T> &obj);
-
-			template <typename T>
-			SymbolicObject(const std::set<T> &obj);
-
-			template <typename T>
-			SymbolicObject(const std::unordered_set<T> &obj);
-
-			SymbolicObject &operator=(const SymbolicObject &rhs);
-			SymbolicObject &operator=(SymbolicObject &&rhs);
-
-			bool operator==(const SymbolicObject &rhs) const;
-			bool operator!=(const SymbolicObject &rhs) const;
-			bool operator<(const SymbolicObject &rhs) const;
-			bool operator>(const SymbolicObject &rhs) const;
-			bool operator<=(const SymbolicObject &rhs) const;
-			bool operator>=(const SymbolicObject &rhs) const;
-
-			size_t hash_code() const;
-			Utils::Text::utf8 to_string() const;
-
-			template <typename T>
-			T Get() const;
-
-			template <typename T>
-			explicit operator T() const
-			{
-				return Get<T>();
-			}
-	};
-}
 }
 }
 
@@ -216,7 +222,7 @@ namespace Symbolic
 		template <typename T> struct ValueGetter<std::set<T>> { std::set<T> operator()(const SymbolicObject &obj) const; };
 		template <typename T> struct ValueGetter<std::unordered_set<T>> { std::unordered_set<T> operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<Utils::Text::utf8> { Utils::Text::utf8 operator()(const SymbolicObject &obj) const; };
-		template <> struct ValueGetter<SymbolRef> { SymbolRef operator()(const SymbolicObject &obj) const; };
+		template <> struct ValueGetter<Symbol> { Symbol operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<Utils::poly<Expressions::Expression>> { Utils::poly<Expressions::Expression> operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<SymbolicType> { SymbolicType operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<SymbolicCanonical> { SymbolicCanonical operator()(const SymbolicObject &obj) const; };

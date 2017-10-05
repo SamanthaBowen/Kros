@@ -57,5 +57,6 @@ namespace Expressions
 }
 
 #define Unicorn_Core_Symbolic_Expressions_Throw_hpp_1
+#include "Expressions.hpp"
 
 #endif

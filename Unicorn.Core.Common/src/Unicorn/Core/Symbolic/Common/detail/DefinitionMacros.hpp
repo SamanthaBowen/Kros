@@ -12,7 +12,7 @@
 			); \
 		return lcInterface; \
 	} \
-	const Unicorn::Core::Symbolic::SymbolRef & symbolCppName ::_getsymbol() \
+	const Unicorn::Core::Symbolic::Symbol & symbolCppName ::_getsymbol() \
 	{ \
 		static const auto lcSymbol = \
 			_getinterface()->GetInterfaceSymbol(); \
@@ -20,7 +20,7 @@
 	}
 
 #define DEFINE_MEMBER(container, memberCppName, memberCommonNameString) \
-	const Unicorn::Core::Symbolic::SymbolRef & container :: memberCppName ::_getsymbol() \
+	const Unicorn::Core::Symbolic::Symbol & container :: memberCppName ::_getsymbol() \
 	{ \
 		static const auto lcSymbol = \
 			container ::_getsymbol().CreateSubsymbol( memberCommonNameString ); \

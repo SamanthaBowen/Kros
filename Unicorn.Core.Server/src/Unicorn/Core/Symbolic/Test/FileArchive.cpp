@@ -85,7 +85,7 @@ FileArchive &FileArchive::operator<<(Expression::ExpressionType expressionType)
 	return (*this << (unsigned char)(expressionType));
 }
 
-FileArchive &FileArchive::operator<<(const SymbolRef &symbol)
+FileArchive &FileArchive::operator<<(const Symbol &symbol)
 {
 	if (!mSymbols.left.count(symbol))
 	{
@@ -144,7 +144,7 @@ FileArchive &FileArchive::operator>>(Expression::ExpressionType &expressionType)
 	return *this;
 }
 
-FileArchive &FileArchive::operator>>(SymbolRef &symbol)
+FileArchive &FileArchive::operator>>(Symbol &symbol)
 {
 	uint64_t index;
 

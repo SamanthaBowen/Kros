@@ -3,7 +3,7 @@
 
 #include "PrimitiveCodec.hpp"
 #include "Unicorn/Core/Context.hpp"
-#include "Unicorn/Core/Symbolic/SymbolRef.hpp"
+#include "Unicorn/Core/Symbolic/Symbol.hpp"
 
 namespace Unicorn
 {
@@ -28,7 +28,7 @@ namespace Codecs
 
 			template <typename U, typename In>
 			auto Read(In &in) const ->
-				decltype(U(std::declval<SymbolRef>()))
+				decltype(U(std::declval<Symbol>()))
 			{
 				const auto index = IndexCodec().Read<Index>(in);
 				return U(mContext->GetSymbol(index));
@@ -39,13 +39,13 @@ namespace Codecs
 				return IndexCodec::GetWriteSize();
 			}
 
-			constexpr size_t GetWriteSize(const SymbolRef &obj) const
+			constexpr size_t GetWriteSize(const Symbol &obj) const
 			{
 				return GetWriteSize();
 			}
 
 			template <typename Out>
-			void Write(const SymbolRef &obj, Out &out) const
+			void Write(const Symbol &obj, Out &out) const
 			{
 				const auto index = mContext->GetSymbolIndex(obj);
 				IndexCodec().Write(index, out);

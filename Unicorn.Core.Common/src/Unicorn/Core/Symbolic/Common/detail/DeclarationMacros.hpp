@@ -5,9 +5,9 @@
 	namespace interfaceCppName \
 	{ \
 		const std::shared_ptr<Interface> &_getinterface(); \
-		const Unicorn::Core::Symbolic::SymbolRef &_getsymbol(); \
+		const Unicorn::Core::Symbolic::Symbol &_getsymbol(); \
 		static const std::shared_ptr<Interface> &interface = _getinterface(); \
-		static const Unicorn::Core::Symbolic::SymbolRef &symbol = _getsymbol(); \
+		static const Unicorn::Core::Symbolic::Symbol &symbol = _getsymbol(); \
 		inline Expressions::Access expression() \
 		{ \
 			return Symbolic::Expressions::Access(Expressions::Root(), symbol); \
@@ -18,8 +18,8 @@
 #define DECLARE_SYMBOL(symbolCppName) \
 	namespace symbolCppName \
 	{ \
-		const Unicorn::Core::Symbolic::SymbolRef &_getsymbol(); \
-		static const Unicorn::Core::Symbolic::SymbolRef &symbol = _getsymbol(); \
+		const Unicorn::Core::Symbolic::Symbol &_getsymbol(); \
+		static const Unicorn::Core::Symbolic::Symbol &symbol = _getsymbol(); \
 	}
 
 #define DECLARE_GLOBAL_MEMBER(container, memberCppName) \

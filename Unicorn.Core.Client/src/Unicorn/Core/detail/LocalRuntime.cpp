@@ -51,7 +51,7 @@ void LocalRuntime::RunSystemSocketThread()
 
 void LocalRuntime::RunRemoteThread()
 {
-	// Attempt to force an ODR-use, in order to initialize thread_local tChannel.
+	// Attempt to force an ODR-use, in order to initialize thread local variable tChannel.
 	Channel &channel = tChannel;
 	channel.Touch();
 

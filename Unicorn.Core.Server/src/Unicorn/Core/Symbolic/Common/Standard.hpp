@@ -5,7 +5,7 @@
 
 #include "detail/DeclarationMacros.hpp"
 #include "Unicorn/Core/Symbolic/Interface.hpp"
-#include "Unicorn/Core/Symbolic/SymbolRef.hpp"
+#include "Unicorn/Core/Symbolic/Symbol.hpp"
 #include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
 #include "Unicorn/Core/Symbolic/Expressions/Access.hpp"
 #include "Unicorn/Core/Symbolic/Expressions/Apply.hpp"

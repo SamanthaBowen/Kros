@@ -17,6 +17,12 @@ namespace Core
 
 		RemoteReference() = default;
 
+		constexpr RemoteReference(std::nullptr_t np) :
+			Domain(0),
+			LocalReference(0)
+		{
+		}
+
 		constexpr RemoteReference(uint64_t unit, uint64_t localReference) :
 			Domain(unit),
 			LocalReference(localReference)

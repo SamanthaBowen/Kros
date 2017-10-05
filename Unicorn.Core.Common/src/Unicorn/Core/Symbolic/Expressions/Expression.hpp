@@ -10,7 +10,7 @@
 #include <Unicorn/Utils/Macros/HashableMacros.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
-#include "Unicorn/Core/Symbolic/SymbolRef.hpp"
+#include "Unicorn/Core/Symbolic/Symbol.hpp"
 
 namespace Unicorn
 {
@@ -45,7 +45,10 @@ namespace Expressions
 
 				// Management
 				Free			= 0x50,
-				Throw			= 0x51,
+
+				// Result
+				Return			= 0x60,
+				Throw			= 0x61,
 			};
 
 			template <typename Stream>
@@ -59,7 +62,7 @@ namespace Expressions
 			virtual bool PatternMatches
 			(
 				const Expression &expression,
-				std::unordered_map<SymbolRef, std::shared_ptr<const Expression>> &placeholderValues
+				std::unordered_map<Symbol, std::shared_ptr<const Expression>> &placeholderValues
 			) const { return false; }
 	};
 }

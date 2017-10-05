@@ -41,7 +41,7 @@ namespace Expressions
 			virtual bool PatternMatches
 			(
 				const Expression &expression,
-				std::unordered_map<SymbolRef, std::shared_ptr<const Expression>> &placeholderValues
+				std::unordered_map<Symbol, std::shared_ptr<const Expression>> &placeholderValues
 			) const override;
 	};
 }

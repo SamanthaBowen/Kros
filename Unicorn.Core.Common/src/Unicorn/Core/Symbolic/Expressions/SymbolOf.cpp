@@ -10,7 +10,7 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Symbolic::Expressions;
 
-SymbolOf::SymbolOf(const SymbolRef &symbol) :
+SymbolOf::SymbolOf(const Symbol &symbol) :
 	mSymbol(symbol)
 {
 }
@@ -64,7 +64,7 @@ Expression::ExpressionType SymbolOf::GetType() const
 bool SymbolOf::PatternMatches
 (
 	const Expression &expression,
-	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
+	unordered_map<Symbol, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
 	return equals(expression);

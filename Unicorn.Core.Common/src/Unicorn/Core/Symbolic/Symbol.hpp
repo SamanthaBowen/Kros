@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_Symbolic_SymbolRef_hpp
-#define Unicorn_Core_Symbolic_SymbolRef_hpp
+#ifndef Unicorn_Core_Symbolic_Symbol_hpp
+#define Unicorn_Core_Symbolic_Symbol_hpp
 
 #include <Unicorn/Utils/hash.hpp>
 #include <memory>
@@ -20,90 +20,90 @@ namespace Core
 	{
 		class Interface;
 
-		class SymbolRef
+		class Symbol
 		{
 			friend class Interface;
 			friend class Core::Runtime;
 
 			public:
-				inline SymbolRef() :
-					SymbolRef(nullptr)
+				inline Symbol() :
+					Symbol(nullptr)
 				{
 				}
 
-				inline SymbolRef(std::nullptr_t np) :
+				inline Symbol(std::nullptr_t np) :
 					mInterface(np),
 					mHalfIndex(Interface::MaxHalfIndex)
 				{
 				}
 
-				bool operator ==(const SymbolRef &rhs) const;
-				bool operator !=(const SymbolRef &rhs) const;
-				bool operator <(const SymbolRef &rhs) const;
-				bool operator >(const SymbolRef &rhs) const;
-				bool operator <=(const SymbolRef &rhs) const;
-				bool operator >=(const SymbolRef &rhs) const;
+				bool operator ==(const Symbol &rhs) const;
+				bool operator !=(const Symbol &rhs) const;
+				bool operator <(const Symbol &rhs) const;
+				bool operator >(const Symbol &rhs) const;
+				bool operator <=(const Symbol &rhs) const;
+				bool operator >=(const Symbol &rhs) const;
 				explicit operator bool() const;
 				size_t hash_code() const;
 
 				std::shared_ptr<Interface> GetInterface() const;
-				SymbolRef GetSupersymbol() const;
+				Symbol GetSupersymbol() const;
 				Utils::Text::utf8 GetName() const;
 				Utils::Text::utf8 GetFullName() const;
-				SymbolRef GetSubsymbol(const Utils::Text::utf8 &name) const;
+				Symbol GetSubsymbol(const Utils::Text::utf8 &name) const;
 
-				SymbolRef CreateSubsymbol(const Utils::Text::utf8 &name) const;
+				Symbol CreateSubsymbol(const Utils::Text::utf8 &name) const;
 			private:
-				SymbolRef(const std::shared_ptr<Interface> &interface, uint32_t halfIndex);
+				Symbol(const std::shared_ptr<Interface> &interface, uint32_t halfIndex);
 
 				std::shared_ptr<Interface> mInterface;
 				uint32_t mHalfIndex;
 		};
 
-		inline bool SymbolRef::operator ==(const SymbolRef &rhs) const
+		inline bool Symbol::operator ==(const Symbol &rhs) const
 		{
 			return
 				(mInterface == rhs.mInterface) &&
 				(mHalfIndex == rhs.mHalfIndex);
 		}
 
-		inline bool SymbolRef::operator !=(const SymbolRef &rhs) const
+		inline bool Symbol::operator !=(const Symbol &rhs) const
 		{
 			return
 				(mInterface != rhs.mInterface) ||
 				(mHalfIndex != rhs.mHalfIndex);
 		}
 
-		inline bool SymbolRef::operator <(const SymbolRef &rhs) const
+		inline bool Symbol::operator <(const Symbol &rhs) const
 		{
 			return (mInterface != rhs.mInterface) ?
 				(mInterface->GetId() < rhs.mInterface->GetId()) : (mHalfIndex < rhs.mHalfIndex);
 		}
 
-		inline bool SymbolRef::operator >(const SymbolRef &rhs) const
+		inline bool Symbol::operator >(const Symbol &rhs) const
 		{
 			return (mInterface != rhs.mInterface) ?
 				(mInterface->GetId() > rhs.mInterface->GetId()) : (mHalfIndex > rhs.mHalfIndex);
 		}
 
-		inline bool SymbolRef::operator <=(const SymbolRef &rhs) const
+		inline bool Symbol::operator <=(const Symbol &rhs) const
 		{
 			return (mInterface != rhs.mInterface) ?
 				(mInterface->GetId() < rhs.mInterface->GetId()) : (mHalfIndex <= rhs.mHalfIndex);
 		}
 
-		inline bool SymbolRef::operator >=(const SymbolRef &rhs) const
+		inline bool Symbol::operator >=(const Symbol &rhs) const
 		{
 			return (mInterface != rhs.mInterface) ?
 				(mInterface->GetId() > rhs.mInterface->GetId()) : (mHalfIndex >= rhs.mHalfIndex);
 		}
 
-		inline SymbolRef::operator bool() const
+		inline Symbol::operator bool() const
 		{
 			return mHalfIndex != Interface::MaxHalfIndex;
 		}
 
-		inline size_t SymbolRef::hash_code() const
+		inline size_t Symbol::hash_code() const
 		{
 			return Unicorn::Utils::combined_hash(mInterface, mHalfIndex);
 		}
@@ -114,9 +114,9 @@ namespace Core
 namespace std
 {
 	template<>
-	struct hash<Unicorn::Core::Symbolic::SymbolRef>
+	struct hash<Unicorn::Core::Symbolic::Symbol>
 	{
-		std::size_t operator()(const Unicorn::Core::Symbolic::SymbolRef &obj) const
+		std::size_t operator()(const Unicorn::Core::Symbolic::Symbol &obj) const
 		{
 			return obj.hash_code();
 		}

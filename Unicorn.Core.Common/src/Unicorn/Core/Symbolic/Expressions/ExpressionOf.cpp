@@ -66,7 +66,7 @@ Expression::ExpressionType ExpressionOf::GetType() const
 bool ExpressionOf::PatternMatches
 (
 	const Expression &expression,
-	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
+	unordered_map<Symbol, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
 	return equals(expression);

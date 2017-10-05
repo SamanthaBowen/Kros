@@ -66,7 +66,7 @@ Expression::ExpressionType Throw::GetType() const
 bool Throw::PatternMatches
 (
 	const Expression &expression,
-	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
+	unordered_map<Symbol, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
 	if (ExpressionType::Throw == expression.GetType())

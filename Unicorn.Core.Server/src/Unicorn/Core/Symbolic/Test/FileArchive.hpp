@@ -14,7 +14,7 @@
 
 #include "Unicorn/Core/RemoteReference.hpp"
 #include "Unicorn/Core/Symbolic/Interface.hpp"
-#include "Unicorn/Core/Symbolic/SymbolRef.hpp"
+#include "Unicorn/Core/Symbolic/Symbol.hpp"
 #include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
 #include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
 

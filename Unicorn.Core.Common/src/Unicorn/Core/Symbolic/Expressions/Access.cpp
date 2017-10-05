@@ -10,15 +10,15 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Symbolic::Expressions;
 
-Access::Access(const Expression &container, const SymbolRef &member) :
+Access::Access(const Expression &container, const Symbol &member) :
 	mContainer(container.clone_shared()),
 	mMember(member)
 {
 }
 
-Access::Access(Expression &&container, const SymbolRef &member) :
+Access::Access(Expression &&container, Symbol &&member) :
 	mContainer(move(container).clone_shared()),
-	mMember(member)
+	mMember(move(member))
 {
 }
 
@@ -80,7 +80,7 @@ Expression::ExpressionType Access::GetType() const
 bool Access::PatternMatches
 (
 	const Expression &expression,
-	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
+	unordered_map<Symbol, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
 	if (ExpressionType::Access == expression.GetType())

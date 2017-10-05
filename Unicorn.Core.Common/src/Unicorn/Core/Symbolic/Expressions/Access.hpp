@@ -5,7 +5,7 @@
 #include <Unicorn/Utils/Macros/CloneableMacros.hpp>
 
 #include "Expression.hpp"
-#include "Unicorn/Core/Symbolic/SymbolRef.hpp"
+#include "Unicorn/Core/Symbolic/Symbol.hpp"
 
 namespace Unicorn
 {
@@ -31,15 +31,15 @@ namespace Expressions
 			static std::shared_ptr<Access> deserialize(Stream &stream)
 			{
 				auto container = Expression::deserialize(stream);
-				SymbolRef member;
+				Symbol member;
 				stream >> member;
 
 				return std::make_shared<Access>(*container, member);
 			}
 
 			Access() = delete;
-			Access(const Expression &container, const SymbolRef &member);
-			Access(Expression &&container, const SymbolRef &member);
+			Access(const Expression &container, const Symbol &member);
+			Access(Expression &&container, Symbol &&member);
 
 			virtual bool equals(const Expression &other) const override;
 			virtual bool less_than(const Expression &other) const override;
@@ -53,16 +53,16 @@ namespace Expressions
 			virtual bool PatternMatches
 			(
 				const Expression &expression,
-				std::unordered_map<SymbolRef, std::shared_ptr<const Expression>> &placeholderValues
+				std::unordered_map<Symbol, std::shared_ptr<const Expression>> &placeholderValues
 			) const override;
 
-			SymbolRef GetMember() const;
+			Symbol GetMember() const;
 		private:
 			std::shared_ptr<const Expression> mContainer;
-			SymbolRef mMember;
+			Symbol mMember;
 	};
 
-	inline SymbolRef Access::GetMember() const
+	inline Symbol Access::GetMember() const
 	{
 		return mMember;
 	}

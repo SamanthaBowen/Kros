@@ -2,7 +2,7 @@
 #define Unicorn_Core_Context_hpp
 
 #include "RemoteObject.hpp"
-#include "Symbolic/SymbolRef.hpp"
+#include "Symbolic/Symbol.hpp"
 
 namespace Unicorn
 {
@@ -24,8 +24,8 @@ namespace Core
 			virtual std::shared_ptr<Domain> GetDomain() = 0;
 
 			// Symbolic
-			virtual Symbolic::SymbolRef GetSymbol(uint64_t index) = 0;
-			virtual uint64_t GetSymbolIndex(const Symbolic::SymbolRef &symbol) = 0;
+			virtual Symbolic::Symbol GetSymbol(uint64_t index) = 0;
+			virtual uint64_t GetSymbolIndex(const Symbolic::Symbol &symbol) = 0;
 			virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) = 0;
 			RemoteReference GetRemoteReference(const std::shared_ptr<RemoteObject> &obj);
 		private:

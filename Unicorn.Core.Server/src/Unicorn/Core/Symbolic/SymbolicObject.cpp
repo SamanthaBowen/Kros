@@ -103,7 +103,7 @@ SymbolicObject::SymbolicObject(const Utils::Text::utf8 &obj) :
 {
 }
 
-SymbolicObject::SymbolicObject(SymbolRef obj) :
+SymbolicObject::SymbolicObject(Symbol obj) :
 	mVariant(obj)
 {
 }

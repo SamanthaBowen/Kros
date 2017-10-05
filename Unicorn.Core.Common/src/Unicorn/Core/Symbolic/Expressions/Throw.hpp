@@ -31,8 +31,8 @@ namespace Expressions
 			}
 
 			Throw() = delete;
-			Throw(const Expression &exception);
-			Throw(Expression &&exception);
+			explicit Throw(const Expression &exception);
+			explicit Throw(Expression &&exception);
 
 			virtual bool equals(const Expression &other) const override;
 			virtual bool less_than(const Expression &other) const override;
@@ -46,7 +46,7 @@ namespace Expressions
 			virtual bool PatternMatches
 			(
 				const Expression &expression,
-				std::unordered_map<SymbolRef, std::shared_ptr<const Expression>> &placeholderValues
+				std::unordered_map<Symbol, std::shared_ptr<const Expression>> &placeholderValues
 			) const override;
 		private:
 			std::shared_ptr<const Expression> mException;
@@ -57,6 +57,5 @@ namespace Expressions
 }
 
 #define Unicorn_Core_Symbolic_Expressions_Throw_hpp_1
-#include "Expressions.hpp"
 
 #endif

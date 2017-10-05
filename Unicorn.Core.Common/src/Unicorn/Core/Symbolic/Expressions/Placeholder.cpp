@@ -1,7 +1,7 @@
-#include <Unicorn/Utils/hash.hpp>
 #include "Placeholder.hpp"
 
 #include <string>
+#include <Unicorn/Utils/hash.hpp>
 
 using namespace std;
 
@@ -10,7 +10,7 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Symbolic::Expressions;
 
-Placeholder::Placeholder(const SymbolRef &symbol) :
+Placeholder::Placeholder(const Symbol &symbol) :
 	mSymbol(symbol)
 {
 }
@@ -72,7 +72,7 @@ Expression::ExpressionType Placeholder::GetType() const
 bool Placeholder::PatternMatches
 (
 	const Expression &expression,
-	unordered_map<SymbolRef, shared_ptr<const Expression>> &placeholderValues
+	unordered_map<Symbol, shared_ptr<const Expression>> &placeholderValues
 ) const
 {
 	placeholderValues.insert(make_pair(mSymbol, expression.clone_shared()));

@@ -43,10 +43,10 @@ Interface::~Interface()
 {
 }
 
-SymbolRef Interface::GetSymbol(uint32_t symbolHalfIndex)
+Symbol Interface::GetSymbol(uint32_t symbolHalfIndex)
 {
 	if (symbolHalfIndex < mMasterList->size())
-		return SymbolRef(shared_from_this(), symbolHalfIndex);
+		return Symbol(shared_from_this(), symbolHalfIndex);
 	else
 		return nullptr;
 }
@@ -83,7 +83,7 @@ utf8 Interface::GetName() const
 	return GetSymbolData(0)->Name;
 }
 
-SymbolRef Interface::GetInterfaceSymbol()
+Symbol Interface::GetInterfaceSymbol()
 {
-	return SymbolRef(shared_from_this(), 0);
+	return Symbol(shared_from_this(), 0);
 }

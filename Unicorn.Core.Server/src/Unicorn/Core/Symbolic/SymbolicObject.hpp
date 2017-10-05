@@ -11,7 +11,7 @@
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
-#include "SymbolRef.hpp"
+#include "Symbol.hpp"
 #include "SymbolicType.hpp"
 #include "SymbolicCanonical.hpp"
 #include "SymbolicStruct.hpp"
@@ -57,7 +57,7 @@ namespace Symbolic
 					boost::container::set<SymbolicObject>,
 					SymbolicStruct,
 					Utils::Text::utf8,
-					SymbolRef,
+					Symbol,
 					Utils::poly<Expressions::Expression>,
 					SymbolicType,
 					SymbolicCanonical,
@@ -139,7 +139,7 @@ namespace Symbolic
 			SymbolicObject(double obj);
 			SymbolicObject(SymbolicStruct &&obj);
 			SymbolicObject(const Utils::Text::utf8 &obj);
-			SymbolicObject(SymbolRef obj);
+			SymbolicObject(Symbol obj);
 			SymbolicObject(Utils::poly<Expressions::Expression> obj);
 			SymbolicObject(const std::shared_ptr<Expressions::Expression> &obj);
 			SymbolicObject(SymbolicType &&obj);

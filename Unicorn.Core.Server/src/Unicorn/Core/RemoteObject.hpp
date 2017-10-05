@@ -3,7 +3,8 @@
 
 #include <memory>
 #include <vector>
-#include "RemoteReference.hpp"
+
+#include "Unicorn/Core/RemoteReference.hpp"
 
 namespace Unicorn
 {

@@ -18,7 +18,7 @@ namespace Core
 
 	namespace Symbolic
 	{
-		class SymbolRef;
+		class Symbol;
 
 		namespace detail
 		{
@@ -28,7 +28,7 @@ namespace Core
 		class Interface :
 			public std::enable_shared_from_this<Interface>
 		{
-			friend class Symbolic::SymbolRef;
+			friend class Symbolic::Symbol;
 			friend class Core::Runtime;
 
 			public:
@@ -38,7 +38,7 @@ namespace Core
 				~Interface();
 				Utils::Id GetId() const;
 				Utils::Text::utf8 GetName() const;
-				Symbolic::SymbolRef GetInterfaceSymbol();
+				Symbolic::Symbol GetInterfaceSymbol();
 			private:
 				static const uint32_t MaxHalfIndex;
 
@@ -46,7 +46,7 @@ namespace Core
 				std::unique_ptr<std::vector<Symbolic::detail::SymbolData>> mMasterList;
 
 				void Initialize(Utils::Text::utf8 &&name);
-				Symbolic::SymbolRef GetSymbol(uint32_t symbolHalfIndex);
+				Symbolic::Symbol GetSymbol(uint32_t symbolHalfIndex);
 				const Symbolic::detail::SymbolData *GetSymbolData(uint32_t symbolHalfIndex) const;
 				Symbolic::detail::SymbolData *GetSymbolData(uint32_t symbolHalfIndex);
 				uint32_t CreateSymbol(uint32_t superSymbolIndex, Utils::Text::utf8 &&name);
@@ -57,6 +57,6 @@ namespace Core
 }
 }
 
-#include "SymbolRef.hpp"
+#include "Symbol.hpp"
 
 #endif

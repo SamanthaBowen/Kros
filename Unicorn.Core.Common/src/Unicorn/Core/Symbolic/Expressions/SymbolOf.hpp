@@ -27,14 +27,14 @@ namespace Expressions
 			template <typename Stream>
 			static std::shared_ptr<SymbolOf> deserialize(Stream &stream)
 			{
-				SymbolRef symbol;
+				Symbol symbol;
 				stream >> symbol;
 
 				return std::make_shared<SymbolOf>(symbol);
 			}
 
 			SymbolOf() = delete;
-			SymbolOf(const SymbolRef &symbol);
+			explicit SymbolOf(const Symbol &symbol);
 
 			virtual bool equals(const Expression &other) const override;
 			virtual bool less_than(const Expression &other) const override;
@@ -48,10 +48,10 @@ namespace Expressions
 			virtual bool PatternMatches
 			(
 				const Expression &expression,
-				std::unordered_map<SymbolRef, std::shared_ptr<const Expression>> &placeholderValues
+				std::unordered_map<Symbol, std::shared_ptr<const Expression>> &placeholderValues
 			) const override;
 		private:
-			SymbolRef mSymbol;
+			Symbol mSymbol;
 	};
 }
 }
@@ -59,6 +59,5 @@ namespace Expressions
 }
 
 #define Unicorn_Core_Symbolic_Expressions_SymbolOf_hpp_1
-#include "Expressions.hpp"
 
 #endif

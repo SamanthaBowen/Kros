@@ -10,6 +10,7 @@
 #include "Unicorn/Core/Symbolic/Expressions/Access.hpp"
 #include "Unicorn/Core/Symbolic/Expressions/Apply.hpp"
 #include "Unicorn/Core/Symbolic/Expressions/Root.hpp"
+#include "Unicorn/Core/Symbolic/Expressions/Literal.hpp"
 
 namespace Unicorn
 {

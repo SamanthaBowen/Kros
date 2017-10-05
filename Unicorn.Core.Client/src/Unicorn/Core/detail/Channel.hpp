@@ -7,14 +7,20 @@ namespace Core
 {
 namespace detail
 {
+	class LocalRuntime;
+
 	class Channel
 	{
+		friend class detail::LocalRuntime;
+
 		public:
 			Channel();
-		// HACK: This is supposed to be private.
-		public:
+
+		private:
 			int mFromSysFd;
 			int mToSysFd;
+
+			void Touch();
 	};
 }
 }

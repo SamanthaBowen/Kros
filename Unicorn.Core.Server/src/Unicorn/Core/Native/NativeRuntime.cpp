@@ -31,9 +31,7 @@ NativeRuntime::NativeRuntime(utf8 &&executablePath, vector<utf8> &&args, vector<
 	mArgs(args),
 	mEnvironment(environment),
 	mPid(0),
-	mSocketFd(),
-	mRemoteThreadPipe(),
-	mChannels(make_unique<decltype(mChannels)::element_type>())
+	mSocketFd()
 {
 	// If an exception is thrown, the NativeRuntime is never created and, therefore, mExecutableFd will always be correctly reserved.
 	mExecutableFd =
@@ -149,10 +147,9 @@ void NativeRuntime::Run()
 			}
 		}
 
-		// Listen for new threads created by the native process.
+		// Listen for new local threads created by the native process.
 
 		pid_t tid;
-		auto channels = mChannels->make_mutable_view();
 
 		if (recv(mSocketFd, &tid, sizeof(tid), 0) == (sizeof(tid)))
 		{
@@ -164,7 +161,7 @@ void NativeRuntime::Run()
 				// If any request are in the queue,
 				if (mRemoteChannelRequests.pop(promise))
 				{
-					reponse = 1;
+					response = 1;
 					send(mSocketFd, &response, sizeof(response), 0);
 
 					if (recv(mSocketFd, &tid, sizeof(tid), 0) == (sizeof(tid)))
@@ -176,35 +173,37 @@ void NativeRuntime::Run()
 				{
 					// If there are no requests, let the client know we are good.
 
-					reponse = 0;
+					response = 0;
 					send(mSocketFd, &response, sizeof(response), 0);
 				}
 			}
 			else
-			{
-				Channel channel(this, tid);
-				boost::thread::id id = channel.mThread.get_id();
-				channels.emplace(id, std::move(channel));
-			}
+				mLocalChannelThreads.emplace(bind(&NativeRuntime::RunLocalThread, this, tid));
 		}
 
-		// Remove channels who's threads have ended.
+		// Remove local threads that have ended.
 
-		vector<boost::thread::id> channelsToRemove;
-		channelsToRemove.reserve(channels.size());
-
-		// Build a list of Channels that can be removed.
-		for (auto &&pair : channels)
+		if (!mLocalChannelThreads.empty())
 		{
-			boost::thread::id id = pair.first;
-			Channel &channel = pair.second;
+			// Move-Remove
+			boost::thread localThreadToRemove = move(mLocalChannelThreads.front());
+			mLocalChannelThreads.pop();
 
+			// Put it back if it hasn't finished.
 			// TODO: This might not work. Confirm or something.
-			if (channel.mThread.try_join_for(boost::chrono::milliseconds(0)))
-				channelsToRemove.push_back(id);
+			if (!localThreadToRemove.try_join_for(boost::chrono::milliseconds(0)))
+				mLocalChannelThreads.push(move(localThreadToRemove));
 		}
-
-		for (auto id : channelsToRemove)
-			channels.erase(id);
 	}
+}
+
+void NativeRuntime::RunLocalThread(pid_t tid)
+{
+	mChannelPtr.reset(new Channel(this, tid));
+	//auto *channel = mChannelPtr.get();
+
+	while (true)
+		;
+
+	// TODO: Handle evaluation requests and wait for broken pipes.
 }

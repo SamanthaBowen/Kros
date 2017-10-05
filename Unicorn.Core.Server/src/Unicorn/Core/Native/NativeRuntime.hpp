@@ -8,13 +8,15 @@
 #include <memory>
 #include <thread>
 #include <vector>
+#include <queue>
 
 #include <boost/lockfree/queue.hpp>
 #include <boost/smart_ptr/shared_ptr.hpp>
 #include <boost/thread/thread.hpp>
+#include <boost/thread/tss.hpp>
 
 #include <Unicorn/Utils/Text/utf.hpp>
-#include <Unicorn/Utils/Threadsafe/threadsafe_unordered_map.hpp>
+#include <Unicorn/Utils/Threadsafe/threadsafe_queue.hpp>
 
 #include "Unicorn/Core/Runtime.hpp"
 
@@ -56,20 +58,15 @@ namespace Native
 			std::thread mSocketThread;
 			fd_t mSocketFd;
 
-			boost::lockfree::queue<std::promise<void>> mRemoteChannelRequests;
-
-			std::unique_ptr
-			<
-				Utils::Threadsafe::threadsafe_unordered_map
-				<
-					boost::thread::id, detail::Channel, boost::hash<boost::thread::id>
-				>
-			> mChannels;
+			Utils::Threadsafe::threadsafe_queue<std::promise<void>> mRemoteChannelRequests;
+			boost::thread_specific_ptr<detail::Channel> mChannelPtr;
+			std::queue<boost::thread> mLocalChannelThreads;
 
 			virtual void HandleStart() override;
 			virtual void HandleStop() override;
 
 			void Run();
+			void RunLocalThread(pid_t tid);
 	};
 
 	inline constexpr std::array<int, 3> NativeRuntime::ReservedFileDescriptors = {3, 4, 5};

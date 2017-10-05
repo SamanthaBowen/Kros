@@ -5,5 +5,5 @@
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::detail;
 
-static LocalRuntime gRuntime;
-Runtime &Runtime::Current = gRuntime;
+LocalRuntime LocalRuntime::sRuntime;
+Runtime &Runtime::Current = LocalRuntime::sRuntime;

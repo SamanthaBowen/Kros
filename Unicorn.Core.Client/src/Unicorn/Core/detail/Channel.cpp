@@ -47,3 +47,7 @@ Channel::Channel()
 	mFromSysFd = fdsReceive[0];
 	mToSysFd = fdsReceive[1];
 }
+
+void Channel::Touch()
+{
+}

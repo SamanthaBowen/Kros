@@ -8,9 +8,7 @@ int main(int argc, char **argv)
 {
 	cout << "Hello from Client!" << endl;
 
-	int fromSys = Unicorn::Core::detail::LocalRuntime::tChannel.mFromSysFd;
-	int toSys = Unicorn::Core::detail::LocalRuntime::tChannel.mToSysFd;
-	cout << "C: " << fromSys << ", " << toSys << endl;
+	// TODO: Countdown for and shutdown after 1 minute.
 
 	return 0;
 }

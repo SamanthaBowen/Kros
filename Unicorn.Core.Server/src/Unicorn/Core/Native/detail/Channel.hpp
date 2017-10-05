@@ -3,6 +3,8 @@
 
 #include <config.hpp>
 
+#include <sys/types.h>
+
 namespace Unicorn
 {
 namespace Core
@@ -19,11 +21,9 @@ namespace Native
 
 			public:
 				Channel(const Channel &other) = delete;
-				virtual ~Channel();
-
-				Channel(NativeRuntime *runtime, pid_t tid);
-			protected:
 				Channel(Channel &&other);
+				Channel(NativeRuntime *runtime, pid_t tid);
+				~Channel();
 			private:
 				NativeRuntime *mRuntime;
 				pid_t mTid;

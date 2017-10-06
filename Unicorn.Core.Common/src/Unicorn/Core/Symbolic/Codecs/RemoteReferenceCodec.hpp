@@ -12,24 +12,27 @@ namespace Symbolic
 {
 namespace Codecs
 {
+	template <boost::endian::order EncodedOrder = boost::endian::order::native>
 	class RemoteReferenceCodec
 	{
+		private:
+			using IndexCodec = PrimitiveCodec<uint64_t, EncodedOrder>;
 		public:
 			constexpr RemoteReferenceCodec() = default;
 
 			template <typename U, typename In>
 			U Read(In &in) const
 			{
-				uint64_t unit = PrimitiveCodec<uint64_t, boost::endian::order::native>().Read<uint64_t>(in);
-				uint64_t local = PrimitiveCodec<uint64_t, boost::endian::order::native>().Read<uint64_t>(in);
+				uint64_t unit = IndexCodec().template Read<uint64_t>(in);
+				uint64_t local = IndexCodec().template Read<uint64_t>(in);
 				return RemoteReference(unit, local);
 			}
 
 			static constexpr size_t GetWriteSize()
 			{
 				return
-					PrimitiveCodec<uint64_t, boost::endian::order::native>().GetWriteSize() +
-					PrimitiveCodec<uint64_t, boost::endian::order::native>().GetWriteSize();
+					IndexCodec().GetWriteSize() +
+					IndexCodec().GetWriteSize();
 			}
 
 			constexpr size_t GetWriteSize(RemoteReference obj) const
@@ -40,8 +43,8 @@ namespace Codecs
 			template <typename Out>
 			void Write(RemoteReference obj, Out &out) const
 			{
-				PrimitiveCodec<uint64_t, boost::endian::order::native>().Write(obj.Domain, out);
-				PrimitiveCodec<uint64_t, boost::endian::order::native>().Write(obj.LocalReference, out);
+				IndexCodec().Write(obj.Domain, out);
+				IndexCodec().Write(obj.LocalReference, out);
 			}
 	};
 }

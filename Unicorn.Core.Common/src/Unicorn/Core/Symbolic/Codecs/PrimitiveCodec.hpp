@@ -12,23 +12,6 @@ namespace Symbolic
 {
 namespace Codecs
 {
-	namespace detail
-	{
-		template <bool Condition, boost::endian::order Value>
-		struct enable_value_if
-		{
-		};
-
-		template <boost::endian::order Value>
-		struct enable_value_if<true, Value>
-		{
-			static constexpr decltype(Value) value = Value;
-		};
-
-		template <bool Condition, boost::endian::order Value>
-		constexpr decltype(Value) enable_value_if_v = enable_value_if<Condition, Value>::value;
-	}
-
 	template <typename T, boost::endian::order EncodedOrder = boost::endian::order::native, typename Enable = void>
 	class PrimitiveCodec
 	{

@@ -1,6 +1,7 @@
 #ifndef Unicorn_Core_Symbolic_Codecs_RelaxedCodec_hpp
 #define Unicorn_Core_Symbolic_Codecs_RelaxedCodec_hpp
 
+#include <type_traits>
 #include <typeinfo>
 #include <boost/core/demangle.hpp>
 
@@ -12,12 +13,6 @@ namespace Symbolic
 {
 namespace Codecs
 {
-	namespace detail
-	{
-		template <typename...>
-		using void_t = void;
-	}
-
 	template <typename TCodec>
 	class RelaxedCodec
 	{
@@ -46,7 +41,7 @@ namespace Codecs
 			<
 				U,
 				In,
-				detail::void_t
+				std::void_t
 				<
 					decltype( std::declval<TCodec>().template Read<U>(std::declval<In &>()) )
 				>
@@ -87,7 +82,7 @@ namespace Codecs
 			struct GetWriteSizeImpl
 			<
 				U,
-				detail::void_t
+				std::void_t
 				<
 					decltype( std::declval<TCodec>().GetWriteSize(std::declval<U>()) )
 				>
@@ -130,7 +125,7 @@ namespace Codecs
 			<
 				U,
 				Out,
-				detail::void_t
+				std::void_t
 				<
 					decltype( std::declval<TCodec>().Write(std::declval<U>(), std::declval<Out &>()) )
 				>

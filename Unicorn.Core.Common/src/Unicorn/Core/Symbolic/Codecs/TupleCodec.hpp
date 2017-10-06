@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_Symbolic_Blobs_TupleBlob_hpp
-#define Unicorn_Core_Symbolic_Blobs_TupleBlob_hpp
+#ifndef Unicorn_Core_Symbolic_Codecs_TupleCodec_hpp
+#define Unicorn_Core_Symbolic_Codecs_TupleCodec_hpp
 
 #include <array>
 #include <tuple>

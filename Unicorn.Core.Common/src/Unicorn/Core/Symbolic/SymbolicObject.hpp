@@ -8,6 +8,7 @@
 #include <boost/container/map.hpp>
 #include <boost/container/set.hpp>
 #include <boost/container/vector.hpp>
+#include <boost/endian/conversion.hpp>
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
@@ -37,6 +38,7 @@ namespace Core
 
 		namespace Codecs
 		{
+			template <boost::endian::order EncodedOrder, typename RemoteObjectCodecT>
 			class ObjectCodec;
 		}
 
@@ -45,6 +47,7 @@ namespace Core
 			template <typename T>
 			friend struct detail::ValueGetter;
 
+			template <boost::endian::order EncodedOrder, typename RemoteObjectCodecT>
 			friend class Codecs::ObjectCodec;
 
 			private:

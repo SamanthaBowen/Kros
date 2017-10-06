@@ -4,6 +4,7 @@
 #include <boost/endian/conversion.hpp>
 
 #include "Unicorn/Core/Symbolic/Codecs/ObjectCodec.hpp"
+#include "Unicorn/Core/Symbolic/Codecs/RemoteObjectCodec.hpp"
 
 using namespace std;
 using namespace boost::endian;
@@ -123,8 +124,7 @@ FileArchive &FileArchive::operator<<(const RemoteReference &remoteReference)
 
 FileArchive &FileArchive::operator<<(const SymbolicObject &object)
 {
-	// TODO: Use little endian.
-	Codecs::ObjectCodec(nullptr).Write(object, mData);
+	Codecs::ObjectCodec<boost::endian::order::little>(nullptr).Write(object, mData);
 	return *this;
 }
 
@@ -183,8 +183,7 @@ FileArchive &FileArchive::operator>>(RemoteReference &symbol)
 
 FileArchive &FileArchive::operator>>(SymbolicObject &object)
 {
-	// TODO: Use little endian.
-	object = Codecs::ObjectCodec(nullptr).Read<SymbolicObject>(mData);
+	object = Codecs::ObjectCodec<boost::endian::order::little>(nullptr).template Read<SymbolicObject>(mData);
 	return *this;
 }
 

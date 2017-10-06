@@ -15,6 +15,7 @@
 #include "Unicorn/Core/Symbolic/Codecs/PrimitiveCodec.hpp"
 //#include "Unicorn/Core/Symbolic/Codecs/SymbolCodec.hpp"
 //#include "Unicorn/Core/Symbolic/Codecs/TupleCodecs.hpp"
+#include "Unicorn/Core/Symbolic/Codecs/RemoteObjectCodec.hpp"
 
 using namespace std;
 //using namespace boost::endian;

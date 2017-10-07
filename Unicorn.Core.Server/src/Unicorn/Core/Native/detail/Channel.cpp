@@ -1,5 +1,8 @@
 #include "Channel.hpp"
 
+#include <boost/iostreams/device/file_descriptor.hpp>
+#include <boost/iostreams/stream.hpp>
+
 #include <fcntl.h>
 #include <poll.h>
 #include <sys/socket.h>
@@ -14,14 +17,25 @@ extern "C"
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
 #include "Unicorn/Core/Native/NativeRuntime.hpp"
+#include "Unicorn/Core/Symbolic/Codecs/ExpressionCodec.hpp"
+#include "Unicorn/Core/Symbolic/Codecs/ObjectCodec.hpp"
+#include "Unicorn/Core/Symbolic/Codecs/RemoteObjectCodec.hpp"
+#include "Unicorn/Core/Symbolic/Exceptions/BadEvaluation.hpp"
+#include "Unicorn/Core/Symbolic/Expressions/Expressions.hpp"
 
 using namespace std;
+
+using namespace boost::iostreams;
 using boost::thread;
 
 using namespace Unicorn::Utils::Posix;
 
+using namespace Unicorn::Core;
 using namespace Unicorn::Core::Native;
 using namespace Unicorn::Core::Native::detail;
+using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::Codecs;
+using namespace Unicorn::Core::Symbolic::Expressions;
 
 Channel::Channel(NativeRuntime *runtime, pid_t tid) :
 	mRuntime(runtime),
@@ -89,4 +103,75 @@ bool Channel::GetIsConnected() const
 	check(poll(&pollInfo, 1, 0));
 
 	return !(pollInfo.revents & POLLERR);
+}
+
+namespace
+{
+	template <typename Stream>
+	Stream &operator>>(Stream &stream, Symbol &out)
+	{
+		out = SymbolCodec(Context::GetCurrent()).Read<Symbol>(stream);
+		return stream;
+	}
+
+	template <typename Stream>
+	Stream &operator<<(Stream &stream, const Symbol &in)
+	{
+		auto codec = SymbolCodec(Context::GetCurrent());
+		codec.Write(in, stream);
+		return stream;
+	}
+
+	template <typename Stream>
+	Stream &operator>>(Stream &stream, SymbolicObject &out)
+	{
+		out = ObjectCodec(Context::GetCurrent()).Read<SymbolicObject>(stream);
+		return stream;
+	}
+
+	template <typename Stream>
+	Stream &operator<<(Stream &stream, const SymbolicObject &in)
+	{
+		auto codec = ObjectCodec(Context::GetCurrent());
+		codec.Write(in, stream);
+		return stream;
+	}
+}
+
+SymbolicObject Channel::EvaluateInternal(const Expression &expression)
+{
+	// TODO: Update Context.
+	const auto &context = Context::GetCurrent();
+
+	stream<file_descriptor_sink> toRuntime(file_descriptor_sink(mToRtFd, file_descriptor_flags::never_close_handle));
+	stream<file_descriptor_source> fromRuntime(file_descriptor_source(mFromRtFd, file_descriptor_flags::never_close_handle));
+
+	auto expressionCodec = ExpressionCodec(context);
+
+	expressionCodec.Write(expression, toRuntime);
+	flush(toRuntime);
+	shared_ptr<Expression> result = expressionCodec.Read<shared_ptr<Expression>>(fromRuntime);
+
+	switch (result->GetType())
+	{
+		case Expression::ExpressionType::Return:
+		{
+			auto &returnValueExpr = static_pointer_cast<Return>(result)->GetValue();
+
+			if (returnValueExpr->GetType() == Expression::ExpressionType::Literal)
+				return static_pointer_cast<const Literal>(returnValueExpr)->GetValue<SymbolicObject>();
+			else
+				throw BadEvaluation("Return value expression must be a literal.");
+		}
+			break;
+		case Expression::ExpressionType::Throw:
+		{
+			auto &exceptionExpr = static_pointer_cast<const Throw>(result)->GetException();
+
+			// TODO: Evaluate exceptionExpr.
+		}
+			break;
+		default:
+			throw BadEvaluation("Result must either be a Return or a Throw.");
+	}
 }

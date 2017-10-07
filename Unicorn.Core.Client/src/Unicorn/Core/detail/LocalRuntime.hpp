@@ -1,6 +1,7 @@
 #ifndef Unicorn_Core_detail_LocalRuntime_hpp
 #define Unicorn_Core_detail_LocalRuntime_hpp
 
+#include <memory>
 #include <mutex>
 #include <thread>
 #include <queue>
@@ -29,7 +30,7 @@ namespace Core
 				static constexpr int ListenPseudoTid = -1;
 
 				// Defined in Runtime.cpp
-				static LocalRuntime sRuntime;
+				static const std::shared_ptr<LocalRuntime> sRuntime;
 
 				static thread_local Channel tChannel;
 

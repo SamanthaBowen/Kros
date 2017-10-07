@@ -62,9 +62,6 @@ namespace Core
 
 					template <typename T>
 					T GetValue() const;
-
-					template <typename T>
-					T GetValue(const std::shared_ptr<Core::Context> &context) const;
 				private:
 					SymbolicObject mObject;
 			};

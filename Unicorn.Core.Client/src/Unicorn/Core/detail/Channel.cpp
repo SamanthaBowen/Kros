@@ -2,6 +2,9 @@
 
 #include <cassert>
 
+#include <boost/iostreams/device/file_descriptor.hpp>
+#include <boost/iostreams/stream.hpp>
+
 #include <fcntl.h>
 #include <poll.h>
 #include <sys/socket.h>
@@ -20,14 +23,24 @@ extern "C"
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
 #include "LocalRuntime.hpp"
+#include "Unicorn/Core/Context.hpp"
 #include "Unicorn/Core/Runtime.hpp"
+#include "Unicorn/Core/Symbolic/Codecs/ExpressionCodec.hpp"
+#include "Unicorn/Core/Symbolic/Codecs/RemoteObjectCodec.hpp"
+#include "Unicorn/Core/Symbolic/Exceptions/BadEvaluation.hpp"
+#include "Unicorn/Core/Symbolic/Expressions/Expressions.hpp"
 
 #include <iostream>
 
 using namespace std;
+using namespace boost::iostreams;
+
 using namespace Unicorn::Utils::Posix;
 
 using namespace Unicorn::Core::detail;
+using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::Codecs;
+using namespace Unicorn::Core::Symbolic::Expressions;
 
 static inline pid_t gettid()
 {
@@ -36,14 +49,14 @@ static inline pid_t gettid()
 
 Channel::Channel()
 {
-	LocalRuntime &runtime = static_cast<LocalRuntime&>(Runtime::Current);
-	scoped_lock lock { runtime.mSystemSocketMutex };
+	const auto &runtime = static_pointer_cast<LocalRuntime>(Runtime::Current);
+	scoped_lock lock { runtime->mSystemSocketMutex };
 
 	pid_t tid = gettid();
-	check(send(runtime.SystemSocketFd, &tid, sizeof(tid), 0));
+	check(send(runtime->SystemSocketFd, &tid, sizeof(tid), 0));
 
 	int fdsReceive[2];
-	check(ancil_recv_fds(runtime.SystemSocketFd, fdsReceive, 2) < 0);
+	check(ancil_recv_fds(runtime->SystemSocketFd, fdsReceive, 2) < 0);
 
 	mFromSysFd = fdsReceive[0];
 	mToSysFd = fdsReceive[1];
@@ -62,4 +75,41 @@ bool Channel::GetIsConnected() const
 
 void Channel::Touch()
 {
+}
+
+SymbolicObject Channel::EvaluateInternal(const Expression &expression)
+{
+	auto &context = Context::GetCurrent();
+
+	stream<file_descriptor_sink> toSystem(file_descriptor_sink(mToSysFd, file_descriptor_flags::never_close_handle));
+	stream<file_descriptor_source> fromSystem(file_descriptor_source(mFromSysFd, file_descriptor_flags::never_close_handle));
+
+	auto expressionCodec = ExpressionCodec(context);
+
+	expressionCodec.Write(expression, toSystem);
+	flush(toSystem);
+	shared_ptr<Expression> result = expressionCodec.Read<shared_ptr<Expression>>(fromSystem);
+
+	switch (result->GetType())
+	{
+		case Expression::ExpressionType::Return:
+		{
+			auto &returnValueExpr = static_pointer_cast<Return>(result)->GetValue();
+
+			if (returnValueExpr->GetType() == Expression::ExpressionType::Literal)
+				return static_pointer_cast<const Literal>(returnValueExpr)->GetValue<SymbolicObject>();
+			else
+				throw std::logic_error("Internal Unicorn Error: Unicorn Core incorrectly gave a non-literal return value.");
+		}
+			break;
+		case Expression::ExpressionType::Throw:
+		{
+			auto &exceptionExpr = static_pointer_cast<const Throw>(result)->GetException();
+
+			// TODO: Evaluate exceptionExpr.
+		}
+			break;
+		default:
+			throw std::logic_error("Internal Unicorn Error: Unicorn Core incorrectly gave neither a Return nor a Throw.");
+	}
 }

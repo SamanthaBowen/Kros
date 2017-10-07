@@ -205,6 +205,8 @@ namespace Symbolic
 	namespace detail
 	{
 		// TODO: Move to "CppInterop.hpp".
+		template <> struct ValueGetter<SymbolicObject> { const SymbolicObject &operator()(const SymbolicObject &obj) const; };
+
 		template <typename T> struct ValueGetter { T operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<void> { void operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<bool> { bool operator()(const SymbolicObject &obj) const; };
@@ -230,6 +232,11 @@ namespace Symbolic
 		template <> struct ValueGetter<SymbolicType> { SymbolicType operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<SymbolicCanonical> { SymbolicCanonical operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<std::shared_ptr<RemoteObject>> { std::shared_ptr<RemoteObject> operator()(const SymbolicObject &obj) const; };
+	}
+
+	inline const SymbolicObject &detail::ValueGetter<SymbolicObject>::operator()(const SymbolicObject &obj) const
+	{
+		return obj;
 	}
 
 	template <typename T, size_t L>

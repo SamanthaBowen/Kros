@@ -14,6 +14,12 @@ namespace Core
 	{
 	namespace Codecs
 	{
+		template <boost::endian::order EncodedOrder>
+		class RemoteObjectCodec;
+
+		template <boost::endian::order EncodedOrder, typename RemoteObjectCodecT>
+		class ObjectCodec;
+
 		namespace detail
 		{
 			template <boost::endian::order EncodedOrder, typename In>
@@ -22,9 +28,9 @@ namespace Core
 				private:
 					In &mIn;
 					const SymbolCodec<EncodedOrder> *mSymbolCodec;
-					const ObjectCodec<EncodedOrder> *mObjectCodec;
+					const ObjectCodec<EncodedOrder, RemoteObjectCodec<EncodedOrder>> *mObjectCodec;
 				public:
-					ExpressionReadStream(const SymbolCodec<EncodedOrder> *symbolCodec, const ObjectCodec<EncodedOrder> *objectCodec, In &in) :
+					ExpressionReadStream(const SymbolCodec<EncodedOrder> *symbolCodec, const ObjectCodec<EncodedOrder, RemoteObjectCodec<EncodedOrder>> *objectCodec, In &in) :
 						mIn(in),
 						mSymbolCodec(symbolCodec),
 						mObjectCodec(objectCodec)
@@ -55,11 +61,7 @@ namespace Core
 						return *this;
 					}
 
-					inline ExpressionReadStream &operator>>(SymbolicObject &out)
-					{
-						out = mObjectCodec->template Read<SymbolicObject>(mIn);
-						return *this;
-					}
+					ExpressionReadStream &operator>>(SymbolicObject &out);
 			};
 
 			template <boost::endian::order EncodedOrder>
@@ -68,9 +70,9 @@ namespace Core
 				private:
 					size_t *mSize;
 					const SymbolCodec<EncodedOrder> *mSymbolCodec;
-					const ObjectCodec<EncodedOrder> *mObjectCodec;
+					const ObjectCodec<EncodedOrder, RemoteObjectCodec<EncodedOrder>> *mObjectCodec;
 				public:
-					ExpressionWriteSizeStream(const SymbolCodec<EncodedOrder> *symbolCodec, const ObjectCodec<EncodedOrder> *objectCodec, size_t *size) :
+					ExpressionWriteSizeStream(const SymbolCodec<EncodedOrder> *symbolCodec, const ObjectCodec<EncodedOrder, RemoteObjectCodec<EncodedOrder>> *objectCodec, size_t *size) :
 						mSize(size),
 						mSymbolCodec(symbolCodec),
 						mObjectCodec(objectCodec)
@@ -101,11 +103,7 @@ namespace Core
 						return *this;
 					}
 
-					inline ExpressionWriteSizeStream &operator<<(const SymbolicObject &obj)
-					{
-						(*mSize) += mObjectCodec->GetWriteSize(obj);
-						return *this;
-					}
+					inline ExpressionWriteSizeStream &operator<<(const SymbolicObject &obj);
 			};
 
 			template <boost::endian::order EncodedOrder, typename Out>
@@ -114,9 +112,9 @@ namespace Core
 				private:
 					Out &mOut;
 					const SymbolCodec<EncodedOrder> *mSymbolCodec;
-					const ObjectCodec<EncodedOrder> *mObjectCodec;
+					const ObjectCodec<EncodedOrder, RemoteObjectCodec<EncodedOrder>> *mObjectCodec;
 				public:
-					ExpressionWriteStream(const SymbolCodec<EncodedOrder> *symbolCodec, const ObjectCodec<EncodedOrder> *objectCodec, Out &out) :
+					ExpressionWriteStream(const SymbolCodec<EncodedOrder> *symbolCodec, const ObjectCodec<EncodedOrder, RemoteObjectCodec<EncodedOrder>> *objectCodec, Out &out) :
 						mOut(out),
 						mSymbolCodec(symbolCodec),
 						mObjectCodec(objectCodec)
@@ -147,11 +145,7 @@ namespace Core
 						return *this;
 					}
 
-					inline ExpressionWriteStream &operator<<(const SymbolicObject &obj)
-					{
-						mObjectCodec->Write(obj, mOut);
-						return *this;
-					}
+					inline ExpressionWriteStream &operator<<(const SymbolicObject &obj);
 			};
 		}
 
@@ -160,7 +154,7 @@ namespace Core
 		{
 			private:
 				SymbolCodec<EncodedOrder> mSymbolCodec;
-				ObjectCodec<EncodedOrder> mObjectCodec;
+				ObjectCodec<EncodedOrder, RemoteObjectCodec<EncodedOrder>> mObjectCodec;
 			public:
 				explicit ExpressionCodec(const std::shared_ptr<ContextT> &context) :
 					mSymbolCodec(context),
@@ -168,13 +162,13 @@ namespace Core
 				{
 				}
 
-				explicit ExpressionCodec(const SymbolCodec<EncodedOrder> &symbolCodec, const ObjectCodec<EncodedOrder> &objectCodec) :
+				explicit ExpressionCodec(const SymbolCodec<EncodedOrder> &symbolCodec, const ObjectCodec<EncodedOrder, RemoteObjectCodec<EncodedOrder>> &objectCodec) :
 					mSymbolCodec(symbolCodec),
 					mObjectCodec(objectCodec)
 				{
 				}
 
-				explicit ExpressionCodec(SymbolCodec<EncodedOrder> &&symbolCodec, ObjectCodec<EncodedOrder> &&objectCodec) :
+				explicit ExpressionCodec(SymbolCodec<EncodedOrder> &&symbolCodec, ObjectCodec<EncodedOrder, RemoteObjectCodec<EncodedOrder>> &&objectCodec) :
 					mSymbolCodec(std::move(symbolCodec)),
 					mObjectCodec(std::move(objectCodec))
 				{
@@ -197,6 +191,7 @@ namespace Core
 }
 }
 
+#include "ObjectCodec.hpp"
 #include "Unicorn/Core/Symbolic/Expressions/Expressions.hpp"
 
 namespace Unicorn
@@ -207,6 +202,30 @@ namespace Symbolic
 {
 namespace Codecs
 {
+	namespace detail
+	{
+		template <boost::endian::order EncodedOrder, typename In>
+		inline ExpressionReadStream<EncodedOrder, In> &ExpressionReadStream<EncodedOrder, In>::operator>>(SymbolicObject &out)
+		{
+			out = mObjectCodec->template Read<SymbolicObject>(mIn);
+			return *this;
+		}
+
+		template <boost::endian::order EncodedOrder>
+		inline ExpressionWriteSizeStream<EncodedOrder> &ExpressionWriteSizeStream<EncodedOrder>::operator<<(const SymbolicObject &obj)
+		{
+			(*mSize) += mObjectCodec->GetWriteSize(obj);
+			return *this;
+		}
+
+		template <boost::endian::order EncodedOrder, typename Out>
+		inline ExpressionWriteStream<EncodedOrder, Out> &ExpressionWriteStream<EncodedOrder, Out>::operator<<(const SymbolicObject &obj)
+		{
+			mObjectCodec->Write(obj, mOut);
+			return *this;
+		}
+	}
+
 	template <boost::endian::order EncodedOrder, typename ContextT>
 	template <typename U, typename In>
 	auto ExpressionCodec<EncodedOrder, ContextT>::Read(In &in) const ->

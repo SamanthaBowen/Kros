@@ -1,14 +1,19 @@
 #ifndef Unicorn_Core_Runtime_hpp
 #define Unicorn_Core_Runtime_hpp
 
+#include <memory>
+
+#include "Context.hpp"
+
 namespace Unicorn
 {
 namespace Core
 {
-	class Runtime
+	class Runtime :
+		public Context
 	{
 		public:
-			static Runtime &Current;
+			static const std::shared_ptr<Runtime> &Current;
 	};
 }
 }

@@ -14,7 +14,7 @@ namespace Core
 	class Context
 	{
 		public:
-			static std::shared_ptr<Context> GetCurrent();
+			static const std::shared_ptr<Context> &GetCurrent();
 
 			Context() = default;
 			virtual ~Context() = default;
@@ -33,7 +33,7 @@ namespace Core
 			static std::shared_ptr<Context> gContextPtr;
 	};
 
-	inline std::shared_ptr<Context> Context::GetCurrent()
+	inline const std::shared_ptr<Context> &Context::GetCurrent()
 	{
 		return gContextPtr;
 	}

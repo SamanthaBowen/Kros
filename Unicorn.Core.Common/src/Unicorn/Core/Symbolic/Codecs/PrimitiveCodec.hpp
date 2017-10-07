@@ -20,6 +20,19 @@ namespace Codecs
 			{
 			};
 
+			template <typename U, typename In>
+			auto Read(In &in) const ->
+				decltype(in >> std::declval<T&>(), U(std::declval<T>()))
+			{
+				T val;
+
+				for (size_t i = 0; i < sizeof(T); ++i)
+					in >> reinterpret_cast<char*>(&val)[i];
+
+				val = boost::endian::conditional_reverse(val, EncodedOrder, boost::endian::order::native);
+				return U(val);
+			}
+
 			template <typename U>
 			U Read(const char *&in) const
 			{
@@ -29,7 +42,7 @@ namespace Codecs
 					reinterpret_cast<char*>(&val)[i] = *(in++);
 
 				val = boost::endian::conditional_reverse(val, EncodedOrder, boost::endian::order::native);
-				return val;
+				return U(val);
 			}
 
 			static constexpr size_t GetWriteSize()
@@ -48,8 +61,19 @@ namespace Codecs
 				return GetWriteSize(T(obj));
 			}
 
+			template <typename U, typename Out>
+			auto Write(U obj, Out &out) const ->
+				decltype(T(obj), out << char(), void())
+			{
+				T val = boost::endian::conditional_reverse(T(obj), boost::endian::order::native, EncodedOrder);
+
+				for (size_t i = 0; i < sizeof(T); ++i)
+					out << reinterpret_cast<char*>(&val)[i];
+			}
+
 			template <typename U>
-			void Write(U obj, std::vector<char> &out) const
+			auto Write(U obj, std::vector<char> &out) const ->
+				decltype(T(obj), void())
 			{
 				T val = boost::endian::conditional_reverse(T(obj), boost::endian::order::native, EncodedOrder);
 
@@ -65,6 +89,18 @@ namespace Codecs
 			constexpr PrimitiveCodec()
 			{
 			};
+
+			template <typename U, typename In>
+			auto Read(In &in) const ->
+				decltype(in >> std::declval<T&>(), U(std::declval<T>()))
+			{
+				T val;
+
+				for (size_t i = 0; i < sizeof(T); ++i)
+					in >> reinterpret_cast<char*>(&val)[i];
+
+				return U(val);
+			}
 
 			template <typename U>
 			U Read(const char *&in) const
@@ -120,6 +156,16 @@ namespace Codecs
 				decltype(T(obj), size_t())
 			{
 				return GetWriteSize(T(obj));
+			}
+
+			template <typename U, typename Out>
+			auto Write(U obj, Out &out) const ->
+				decltype(T(obj), out << char(), void())
+			{
+				T val = T(obj);
+
+				for (size_t i = 0; i < sizeof(T); ++i)
+					out << reinterpret_cast<char*>(&val)[i];
 			}
 
 			template <typename U>

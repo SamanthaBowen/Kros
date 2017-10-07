@@ -1,7 +1,6 @@
 #ifndef Unicorn_Core_Symbolic_Codecs_ObjectCodec_hpp
 #define Unicorn_Core_Symbolic_Codecs_ObjectCodec_hpp
 
-#include "Unicorn/Core/Context.hpp"
 #include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
 
 namespace Unicorn
@@ -38,6 +37,7 @@ namespace Core
 				std::shared_ptr<Core::Context> mContext;
 		};
 
+		ObjectCodec() -> ObjectCodec<boost::endian::order::native>;
 		ObjectCodec(const std::shared_ptr<Core::Context> &) -> ObjectCodec<boost::endian::order::native>;
 	}
 	}

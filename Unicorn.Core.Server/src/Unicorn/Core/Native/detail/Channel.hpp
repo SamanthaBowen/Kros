@@ -5,6 +5,9 @@
 
 #include <sys/types.h>
 
+#include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
+#include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
+
 namespace Unicorn
 {
 namespace Core
@@ -26,11 +29,19 @@ namespace Native
 				~Channel();
 
 				bool GetIsConnected() const;
+
+				template <typename T>
+				T Evaluate(const Symbolic::Expressions::Expression &expression)
+				{
+					return T(EvaluateInternal(expression));
+				}
 			private:
 				NativeRuntime *mRuntime;
 				pid_t mTid;
 				int mFromRtFd;
 				int mToRtFd;
+
+				Symbolic::SymbolicObject EvaluateInternal(const Symbolic::Expressions::Expression &expression);
 		};
 	}
 }

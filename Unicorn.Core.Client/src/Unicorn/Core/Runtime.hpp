@@ -13,7 +13,7 @@ namespace Core
 		public Context
 	{
 		public:
-			static const std::shared_ptr<Runtime> &Current;
+			static std::shared_ptr<Runtime> GetCurrent();
 	};
 }
 }

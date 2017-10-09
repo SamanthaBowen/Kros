@@ -48,7 +48,9 @@ void Tests::TestCodecs()
 	vector<int32_t> objectWrite = { 0, 1, 10, 100, 1, 2, 4 };
 
 	//auto codec = ListCodec<PrimitiveCodec<int32_t>, PrimitiveCodec<int64_t>>();
-	auto codec = ObjectCodec(nullptr);
+
+	// If ObjectCodec accepted a Context, we would pass null anyway.
+	auto codec = ObjectCodec();
 
 	data.reserve(codec.GetWriteSize(objectWrite));
 	codec.Write(objectWrite, data);

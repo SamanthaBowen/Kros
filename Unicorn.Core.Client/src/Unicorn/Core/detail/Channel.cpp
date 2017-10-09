@@ -49,7 +49,7 @@ static inline pid_t gettid()
 
 Channel::Channel()
 {
-	const auto &runtime = static_pointer_cast<LocalRuntime>(Runtime::Current);
+	const auto &runtime = static_pointer_cast<LocalRuntime>(Runtime::GetCurrent());
 	scoped_lock lock { runtime->mSystemSocketMutex };
 
 	pid_t tid = gettid();
@@ -79,12 +79,11 @@ void Channel::Touch()
 
 SymbolicObject Channel::EvaluateInternal(const Expression &expression)
 {
-	auto &context = Context::GetCurrent();
-
 	stream<file_descriptor_sink> toSystem(file_descriptor_sink(mToSysFd, file_descriptor_flags::never_close_handle));
 	stream<file_descriptor_source> fromSystem(file_descriptor_source(mFromSysFd, file_descriptor_flags::never_close_handle));
 
-	auto expressionCodec = ExpressionCodec(context);
+	// If ExpressionCodec accepted a context, we would pass the current context anyway.
+	auto expressionCodec = ExpressionCodec();
 
 	expressionCodec.Write(expression, toSystem);
 	flush(toSystem);
@@ -107,6 +106,8 @@ SymbolicObject Channel::EvaluateInternal(const Expression &expression)
 			auto &exceptionExpr = static_pointer_cast<const Throw>(result)->GetException();
 
 			// TODO: Evaluate exceptionExpr.
+
+			throw std::logic_error("Internal Unicorn Error: Throws not yet implemented.");
 		}
 			break;
 		default:

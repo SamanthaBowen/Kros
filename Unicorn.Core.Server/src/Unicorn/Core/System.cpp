@@ -7,15 +7,24 @@ using namespace std;
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::detail::Local;
 
-LocalNativeRuntime System::gSystemRuntime;
-std::shared_ptr<LocalNativeRuntime> System::gSystemRuntimePtr(&gSystemRuntime, [](auto *p){});
-System System::gSystem;
-shared_ptr<System> System::gSystemPtr(&gSystem, [](auto *p){});
+shared_ptr<LocalNativeRuntime> System::GetCurrentSystemLocalRuntime()
+{
+	static LocalNativeRuntime sSystemRuntime;
+	static shared_ptr<LocalNativeRuntime> sSystemRuntimePtr(&sSystemRuntime, [](auto *p){});
 
-shared_ptr<Context> Context::gContextPtr(System::gSystemPtr);
+	return sSystemRuntimePtr;
+}
+
+std::shared_ptr<System> System::GetCurrent()
+{
+	static System sSystem;
+	static shared_ptr<System> sSystemPtr(&sSystem, [](auto *p){});
+
+	return sSystemPtr;
+}
 
 System::System() :
-	Session({gSystemRuntimePtr})
+	Session({GetCurrentSystemLocalRuntime()})
 {
 }
 

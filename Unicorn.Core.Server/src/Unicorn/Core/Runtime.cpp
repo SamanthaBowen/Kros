@@ -55,6 +55,16 @@ uint64_t Runtime::GetSymbolIndex(const Symbol &symbol)
 		symbol.mHalfIndex;
 }
 
+shared_ptr<Interface> Runtime::ImportInterface(const Utils::Id &id)
+{
+	// TODO: Implement.
+}
+
+shared_ptr<Interface> Runtime::ExportInterface(const Utils::Id &id)
+{
+	// TODO: Implement.
+}
+
 shared_ptr<RemoteObject> Runtime::GetRemoteObject(RemoteReference ref)
 {
 	return mDomain->GetRemoteObject(ref);

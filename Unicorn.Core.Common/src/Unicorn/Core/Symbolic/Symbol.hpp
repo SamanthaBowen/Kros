@@ -14,7 +14,18 @@ namespace Unicorn
 {
 namespace Core
 {
+	class Context;
 	class Runtime;
+
+	namespace Symbolic
+	{
+		class Symbol;
+	}
+
+	namespace CurrentContext
+	{
+		uint64_t GetSymbolIndex(Symbolic::Symbol symbol);
+	}
 
 	namespace Symbolic
 	{
@@ -22,8 +33,11 @@ namespace Core
 
 		class Symbol
 		{
-			friend class Interface;
+			friend class Symbolic::Interface;
+			friend class Core::Context;
 			friend class Core::Runtime;
+
+			friend uint64_t CurrentContext::GetSymbolIndex(Symbolic::Symbol symbol);
 
 			public:
 				inline Symbol() :
@@ -50,9 +64,9 @@ namespace Core
 				Symbol GetSupersymbol() const;
 				Utils::Text::utf8 GetName() const;
 				Utils::Text::utf8 GetFullName() const;
-				Symbol GetSubsymbol(const Utils::Text::utf8 &name) const;
 
-				Symbol CreateSubsymbol(const Utils::Text::utf8 &name) const;
+				Symbol GetSubsymbol(const Utils::Text::utf8 &name) const;
+				Symbol GetOrCreateSubsymbol(const Utils::Text::utf8 &name) const;
 			private:
 				Symbol(const std::shared_ptr<Interface> &interface, uint32_t halfIndex);
 

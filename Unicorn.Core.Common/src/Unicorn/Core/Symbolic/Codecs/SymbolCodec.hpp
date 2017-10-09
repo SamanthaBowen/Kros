@@ -10,32 +10,31 @@ namespace Unicorn
 {
 namespace Core
 {
-	class Context;
+	namespace CurrentContext
+	{
+		Symbolic::Symbol GetSymbol(uint64_t index);
+		uint64_t GetSymbolIndex(Symbolic::Symbol symbol);
+	}
 
 	namespace Symbolic
 	{
 	namespace Codecs
 	{
-		template <boost::endian::order EncodedOrder = boost::endian::order::native, typename ContextT = Core::Context>
+		template <boost::endian::order EncodedOrder = boost::endian::order::native>
 		class SymbolCodec
 		{
 			private:
 				using Index = uint64_t;
 				using IndexCodec = PrimitiveCodec<Index, EncodedOrder>;
-
-				std::shared_ptr<ContextT> mContext;
 			public:
-				SymbolCodec(const std::shared_ptr<ContextT> &context) :
-					mContext(context)
-				{
-				}
+				constexpr SymbolCodec() = default;
 
 				template <typename U, typename In>
 				auto Read(In &in) const ->
 					decltype(U(std::declval<Symbol>()))
 				{
 					const auto index = IndexCodec().template Read<Index>(in);
-					return U(mContext->GetSymbol(index));
+					return U(CurrentContext::GetSymbol(index));
 				}
 
 				static constexpr size_t GetWriteSize()
@@ -51,7 +50,7 @@ namespace Core
 				template <typename Out>
 				void Write(const Symbol &obj, Out &out) const
 				{
-					const auto index = mContext->GetSymbolIndex(obj);
+					const auto index = CurrentContext::GetSymbolIndex(obj);
 					IndexCodec().Write(index, out);
 				}
 		};

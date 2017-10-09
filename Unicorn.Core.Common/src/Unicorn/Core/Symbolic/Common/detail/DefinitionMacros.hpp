@@ -1,14 +1,30 @@
 #ifndef Unicorn_Core_Expressive_Common_detail_DefinitionMacros_hpp
 #define Unicorn_Core_Expressive_Common_detail_DefinitionMacros_hpp
 
-#define DEFINE_INTERFACE(symbolCppName, u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, ua, ub, uc, ud, ue, uf, idRdn) \
+#define DEFINE_IMPORTED_INTERFACE(symbolCppName, idUuid, idRdn) \
 	const std::shared_ptr<Unicorn::Core::Symbolic::Interface> & symbolCppName ::_getinterface() \
 	{ \
 		static const auto lcInterface = \
-			make_shared<Unicorn::Core::Symbolic::Interface> \
+			Unicorn::Core::CurrentContext::ImportInterface \
 			( \
-				uuid({{u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, ua, ub, uc, ud, ue, uf}}), \
-				idRdn \
+				Unicorn::Utils::Id(boost::uuids::uuid(idUuid), idRdn) \
+			); \
+		return lcInterface; \
+	} \
+	const Unicorn::Core::Symbolic::Symbol & symbolCppName ::_getsymbol() \
+	{ \
+		static const auto lcSymbol = \
+			_getinterface()->GetInterfaceSymbol(); \
+		return lcSymbol; \
+	}
+
+#define DEFINE_EXPORTED_INTERFACE(symbolCppName, idUuid, idRdn) \
+	const std::shared_ptr<Unicorn::Core::Symbolic::Interface> & symbolCppName ::_getinterface() \
+	{ \
+		static const auto lcInterface = \
+			Unicorn::Core::CurrentContext::ExportInterface \
+			( \
+				Unicorn::Utils::Id(boost::uuids::uuid(idUuid), idRdn) \
 			); \
 		return lcInterface; \
 	} \
@@ -23,7 +39,7 @@
 	const Unicorn::Core::Symbolic::Symbol & container :: memberCppName ::_getsymbol() \
 	{ \
 		static const auto lcSymbol = \
-			container ::_getsymbol().CreateSubsymbol( memberCommonNameString ); \
+			container ::_getsymbol().GetOrCreateSubsymbol( memberCommonNameString ); \
 		return lcSymbol; \
 	}
 

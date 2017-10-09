@@ -145,6 +145,16 @@ uint64_t Domain::GetSymbolIndex(const Symbol &symbol)
 	throw logic_error("This probably shouldn't be a virtual function of Context... just Runtime and WrapperContext.");
 }
 
+shared_ptr<Interface> Domain::ImportInterface(const Utils::Id &id)
+{
+	throw logic_error("This probably shouldn't be a virtual function of Context... just Runtime and WrapperContext.");
+}
+
+shared_ptr<Interface> Domain::ExportInterface(const Utils::Id &id)
+{
+	throw logic_error("This probably shouldn't be a virtual function of Context... just Runtime and WrapperContext.");
+}
+
 shared_ptr<RemoteObject> Domain::GetRemoteObject(RemoteReference ref)
 {
 	if (mHostedObjects.count(ref))

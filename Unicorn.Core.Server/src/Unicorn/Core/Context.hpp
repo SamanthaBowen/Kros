@@ -11,6 +11,14 @@ namespace Core
 	class Session;
 	class System;
 
+	namespace CurrentContext
+	{
+		Symbolic::Symbol GetSymbol(uint64_t index);
+		uint64_t GetSymbolIndex(Symbolic::Symbol symbol);
+		std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id);
+		std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id);
+	}
+
 	class Context
 	{
 		public:
@@ -26,16 +34,30 @@ namespace Core
 			// Symbolic
 			virtual Symbolic::Symbol GetSymbol(uint64_t index) = 0;
 			virtual uint64_t GetSymbolIndex(const Symbolic::Symbol &symbol) = 0;
+			virtual std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id) = 0;
+			virtual std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id) = 0;
 			virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) = 0;
 			RemoteReference GetRemoteReference(const std::shared_ptr<RemoteObject> &obj);
-		private:
-			// Defined in System.cpp
-			static std::shared_ptr<Context> gContextPtr;
 	};
 
-	inline const std::shared_ptr<Context> &Context::GetCurrent()
+	inline Symbolic::Symbol CurrentContext::GetSymbol(uint64_t index)
 	{
-		return gContextPtr;
+		return Context::GetCurrent()->GetSymbol(index);
+	}
+
+	inline uint64_t CurrentContext::GetSymbolIndex(Symbolic::Symbol symbol)
+	{
+		return Context::GetCurrent()->GetSymbolIndex(symbol);
+	}
+
+	inline std::shared_ptr<Symbolic::Interface> CurrentContext::ImportInterface(const Utils::Id &id)
+	{
+		return Context::GetCurrent()->ImportInterface(id);
+	}
+
+	inline std::shared_ptr<Symbolic::Interface> CurrentContext::ExportInterface(const Utils::Id &id)
+	{
+		return Context::GetCurrent()->ExportInterface(id);
 	}
 
 	inline RemoteReference Context::GetRemoteReference(const std::shared_ptr<RemoteObject> &obj)

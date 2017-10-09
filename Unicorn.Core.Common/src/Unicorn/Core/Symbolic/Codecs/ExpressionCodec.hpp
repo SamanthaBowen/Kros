@@ -149,16 +149,16 @@ namespace Core
 			};
 		}
 
-		template <boost::endian::order EncodedOrder = boost::endian::order::native, typename ContextT = Core::Context>
+		template <boost::endian::order EncodedOrder = boost::endian::order::native>
 		class ExpressionCodec
 		{
 			private:
 				SymbolCodec<EncodedOrder> mSymbolCodec;
 				ObjectCodec<EncodedOrder, RemoteObjectCodec<EncodedOrder>> mObjectCodec;
 			public:
-				explicit ExpressionCodec(const std::shared_ptr<ContextT> &context) :
-					mSymbolCodec(context),
-					mObjectCodec(context)
+				explicit ExpressionCodec() :
+					mSymbolCodec(),
+					mObjectCodec()
 				{
 				}
 
@@ -226,16 +226,16 @@ namespace Codecs
 		}
 	}
 
-	template <boost::endian::order EncodedOrder, typename ContextT>
+	template <boost::endian::order EncodedOrder>
 	template <typename U, typename In>
-	auto ExpressionCodec<EncodedOrder, ContextT>::Read(In &in) const ->
+	auto ExpressionCodec<EncodedOrder>::Read(In &in) const ->
 		decltype(U(std::shared_ptr<Expressions::Expression>()))
 	{
 		return U(Expressions::Expression::deserialize(detail::ExpressionReadStream<EncodedOrder, In>(&mSymbolCodec, &mObjectCodec, in)));
 	}
 
-	template <boost::endian::order EncodedOrder, typename ContextT>
-	inline size_t ExpressionCodec<EncodedOrder, ContextT>::GetWriteSize(const Expressions::Expression &obj)
+	template <boost::endian::order EncodedOrder>
+	inline size_t ExpressionCodec<EncodedOrder>::GetWriteSize(const Expressions::Expression &obj)
 	{
 		size_t result;
 
@@ -243,8 +243,8 @@ namespace Codecs
 		return result;
 	}
 
-	template <boost::endian::order EncodedOrder, typename ContextT>
-	inline size_t ExpressionCodec<EncodedOrder, ContextT>::GetWriteSize(const std::shared_ptr<const Expressions::Expression> &obj)
+	template <boost::endian::order EncodedOrder>
+	inline size_t ExpressionCodec<EncodedOrder>::GetWriteSize(const std::shared_ptr<const Expressions::Expression> &obj)
 	{
 		size_t result;
 
@@ -252,16 +252,16 @@ namespace Codecs
 		return result;
 	}
 
-	template <boost::endian::order EncodedOrder, typename ContextT>
+	template <boost::endian::order EncodedOrder>
 	template <typename Out>
-	void ExpressionCodec<EncodedOrder, ContextT>::Write(const Expressions::Expression &obj, Out &out)
+	void ExpressionCodec<EncodedOrder>::Write(const Expressions::Expression &obj, Out &out)
 	{
 		detail::ExpressionWriteStream<EncodedOrder, Out>(&mSymbolCodec, &mObjectCodec, out) << obj;
 	}
 
-	template <boost::endian::order EncodedOrder, typename ContextT>
+	template <boost::endian::order EncodedOrder>
 	template <typename Out>
-	void ExpressionCodec<EncodedOrder, ContextT>::Write(const std::shared_ptr<const Expressions::Expression> &obj, Out &out)
+	void ExpressionCodec<EncodedOrder>::Write(const std::shared_ptr<const Expressions::Expression> &obj, Out &out)
 	{
 		detail::ExpressionWriteStream<EncodedOrder, Out>(&mSymbolCodec, &mObjectCodec, out) << *obj;
 	}

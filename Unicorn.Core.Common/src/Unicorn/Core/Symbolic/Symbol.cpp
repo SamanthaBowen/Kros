@@ -49,10 +49,23 @@ utf8 Symbol::GetFullName() const
 
 Symbol Symbol::GetSubsymbol(const utf8 &name) const
 {
-	return Symbol(mInterface, mInterface->GetSymbolData(mHalfIndex)->SubsymbolsIndexesByName.at(name));
+	if (mInterface->GetSymbolData(mHalfIndex)->SubsymbolsIndexesByName.count(name) > 0)
+		return Symbol(mInterface, mInterface->GetSymbolData(mHalfIndex)->SubsymbolsIndexesByName.at(name));
+	else
+	{
+		// TODO: If Imported, try importing.
+	}
 }
 
-Symbol Symbol::CreateSubsymbol(const utf8 &name) const
+Symbol Symbol::GetOrCreateSubsymbol(const utf8 &name) const
 {
-	return Symbol(mInterface, mInterface->CreateSymbol(mHalfIndex, utf8(name)));
+	// TODO: Different behavior for import and export.
+
+	if (mInterface->GetSymbolData(mHalfIndex)->SubsymbolsIndexesByName.count(name) > 0)
+		return Symbol(mInterface, mInterface->GetSymbolData(mHalfIndex)->SubsymbolsIndexesByName.at(name));
+	else
+	{
+		// TODO: Different behavior for import and export.
+		// TODO: return Symbol(mInterface, mInterface->CreateSymbol(mHalfIndex, utf8(name)));
+	}
 }

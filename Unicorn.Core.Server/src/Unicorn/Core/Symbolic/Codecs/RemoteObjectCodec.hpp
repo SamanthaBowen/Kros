@@ -16,13 +16,8 @@ namespace Codecs
 	template <boost::endian::order EncodedOrder = boost::endian::order::native>
 	class RemoteObjectCodec
 	{
-		private:
-			const std::shared_ptr<Context> mContext;
 		public:
-			RemoteObjectCodec(const std::shared_ptr<Context> &context) :
-				mContext(context)
-			{
-			}
+			constexpr RemoteObjectCodec() = default;
 
 			template <typename U, typename In>
 			U Read(In &in) const
@@ -34,7 +29,7 @@ namespace Codecs
 				auto ref = RemoteReferenceCodec<EncodedOrder>().template Read<RemoteReference>(in);
 
 				/* TODO:
-				auto domain = mContext->GetDomain();
+				auto domain = Context::GetCurrent()->GetDomain();
 				std::shared_ptr<RemoteObject> obj;
 
 				if (ref.Domain == domain.get())
@@ -66,9 +61,9 @@ namespace Codecs
 
 				throw std::logic_error("Not yet implemented.");
 
-				auto ref = mContext->GetRemoteReference(obj);
+				auto ref = Context::GetCurrent()->GetRemoteReference(obj);
 
-				// TODO: mContext->GetDomain()->UseRemoteObject(obj);
+				// TODO: Context::GetCurrent()->GetDomain()->UseRemoteObject(obj);
 
 				RemoteReferenceCodec<EncodedOrder>().Write(ref, out);
 			}

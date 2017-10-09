@@ -29,18 +29,10 @@ namespace Core
 
 			virtual std::shared_ptr<System> GetSystem() override final;
 		private:
-			static detail::Local::LocalNativeRuntime gSystemRuntime;
-			static std::shared_ptr<detail::Local::LocalNativeRuntime> gSystemRuntimePtr;
-			static System gSystem;
-			static std::shared_ptr<System> gSystemPtr;
+			static std::shared_ptr<detail::Local::LocalNativeRuntime> GetCurrentSystemLocalRuntime();
 
 			System();
 	};
-
-	inline std::shared_ptr<System> System::GetCurrent()
-	{
-		return gSystemPtr;
-	}
 }
 }
 

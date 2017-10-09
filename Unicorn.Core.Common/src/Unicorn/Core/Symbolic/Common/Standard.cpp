@@ -3,20 +3,10 @@
 #include "detail/DefinitionMacros.hpp"
 
 using namespace std;
-using namespace boost::uuids;
 
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
 using namespace Unicorn::Core::Symbolic::Common;
-
-// Brought to you by https://www.uuidgenerator.net/.
-// a3cf831c-a069-46ca-b2ec-d25182f8ee6f
-DEFINE_INTERFACE
-(
-	Standard,
-	0xa3, 0xcf, 0x83, 0x1c, 0xa0, 0x69, 0x46, 0xca, 0xb2, 0xec, 0xd2, 0x51, 0x82, 0xf8, 0xee, 0x6f,
-	"u.Standard"
-);
 
 DEFINE_MEMBER(Standard, Accesslevel, "accesslevel");
 	DEFINE_MEMBER(Standard::Accesslevel, Private, "private");

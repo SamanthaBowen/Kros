@@ -124,7 +124,8 @@ FileArchive &FileArchive::operator<<(const RemoteReference &remoteReference)
 
 FileArchive &FileArchive::operator<<(const SymbolicObject &object)
 {
-	Codecs::ObjectCodec<boost::endian::order::little>(nullptr).Write(object, mData);
+	// If ObjectCodec accepted a Context, we would pass null anyway.
+	Codecs::ObjectCodec<boost::endian::order::little>().Write(object, mData);
 	return *this;
 }
 
@@ -183,7 +184,8 @@ FileArchive &FileArchive::operator>>(RemoteReference &symbol)
 
 FileArchive &FileArchive::operator>>(SymbolicObject &object)
 {
-	object = Codecs::ObjectCodec<boost::endian::order::little>(nullptr).template Read<SymbolicObject>(mData);
+	// If ObjectCodec accepted a Context, we would pass null anyway.
+	object = Codecs::ObjectCodec<boost::endian::order::little>().template Read<SymbolicObject>(mData);
 	return *this;
 }
 

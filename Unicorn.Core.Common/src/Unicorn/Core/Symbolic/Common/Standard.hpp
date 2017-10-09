@@ -12,6 +12,13 @@
 #include "Unicorn/Core/Symbolic/Expressions/Root.hpp"
 #include "Unicorn/Core/Symbolic/Expressions/Literal.hpp"
 
+// Brought to you by https://www.uuidgenerator.net/.
+// a3cf831c-a069-46ca-b2ec-d25182f8ee6f
+#define UNICORN_CORE_SYMBOLIC_COMMON_STANDARD_INTERFACE_UUID \
+	{ 0xa3, 0xcf, 0x83, 0x1c, 0xa0, 0x69, 0x46, 0xca, 0xb2, 0xec, 0xd2, 0x51, 0x82, 0xf8, 0xee, 0x6f }
+
+#define UNICORN_CORE_SYMBOLIC_COMMON_STANDARD_INTERFACE_RDN "u.Standard"
+
 namespace Unicorn
 {
 namespace Core

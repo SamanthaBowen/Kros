@@ -29,9 +29,6 @@ namespace Core
 				static constexpr int SystemSocketFd = 3;
 				static constexpr int ListenPseudoTid = -1;
 
-				// Defined in Runtime.cpp
-				static const std::shared_ptr<LocalRuntime> sRuntime;
-
 				static thread_local Channel tChannel;
 
 				std::mutex mSystemSocketMutex;

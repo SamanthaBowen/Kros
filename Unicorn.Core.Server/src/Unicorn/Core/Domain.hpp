@@ -81,6 +81,8 @@ namespace Core
 			// Symbolic
 			virtual Symbolic::Symbol GetSymbol(uint64_t index) override final;
 			virtual uint64_t GetSymbolIndex(const Symbolic::Symbol &symbol) override final;
+			virtual std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id) override final;
+			virtual std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id) override final;
 			virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) override final;
 			// TODO: void HostRemoteObject(RemoteReference reference);
 			std::shared_ptr<RemoteObject> GetOrCreateRemoteObjectToUse(RemoteReference ref);

@@ -110,14 +110,16 @@ namespace
 	template <typename Stream>
 	Stream &operator>>(Stream &stream, Symbol &out)
 	{
-		out = SymbolCodec(Context::GetCurrent()).Read<Symbol>(stream);
+		// If SymbolCodec accepted a Context, we would pass the current one anyway.
+		out = SymbolCodec().Read<Symbol>(stream);
 		return stream;
 	}
 
 	template <typename Stream>
 	Stream &operator<<(Stream &stream, const Symbol &in)
 	{
-		auto codec = SymbolCodec(Context::GetCurrent());
+		// If SymbolCodec accepted a Context, we would pass the current one anyway.
+		auto codec = SymbolCodec();
 		codec.Write(in, stream);
 		return stream;
 	}
@@ -125,14 +127,16 @@ namespace
 	template <typename Stream>
 	Stream &operator>>(Stream &stream, SymbolicObject &out)
 	{
-		out = ObjectCodec(Context::GetCurrent()).Read<SymbolicObject>(stream);
+		// If ObjectCodec accepted a Context, we would pass the current one anyway.
+		out = ObjectCodec().Read<SymbolicObject>(stream);
 		return stream;
 	}
 
 	template <typename Stream>
 	Stream &operator<<(Stream &stream, const SymbolicObject &in)
 	{
-		auto codec = ObjectCodec(Context::GetCurrent());
+		// If ObjectCodec accepted a Context, we would pass the current one anyway.
+		auto codec = ObjectCodec();
 		codec.Write(in, stream);
 		return stream;
 	}
@@ -140,13 +144,13 @@ namespace
 
 SymbolicObject Channel::EvaluateInternal(const Expression &expression)
 {
-	// TODO: Update Context.
-	const auto &context = Context::GetCurrent();
+	// TODO: Enter correct RemoteCall Context.
 
 	stream<file_descriptor_sink> toRuntime(file_descriptor_sink(mToRtFd, file_descriptor_flags::never_close_handle));
 	stream<file_descriptor_source> fromRuntime(file_descriptor_source(mFromRtFd, file_descriptor_flags::never_close_handle));
 
-	auto expressionCodec = ExpressionCodec(context);
+	// If ExpressionCodec accepted a Context, we would pass the current one anyway.
+	auto expressionCodec = ExpressionCodec();
 
 	expressionCodec.Write(expression, toRuntime);
 	flush(toRuntime);
@@ -169,6 +173,7 @@ SymbolicObject Channel::EvaluateInternal(const Expression &expression)
 			auto &exceptionExpr = static_pointer_cast<const Throw>(result)->GetException();
 
 			// TODO: Evaluate exceptionExpr.
+			throw logic_error("Internal Unicorn Error: Throws not yet supported.");
 		}
 			break;
 		default:

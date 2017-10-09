@@ -7,8 +7,6 @@ namespace Unicorn
 {
 namespace Core
 {
-	class Context;
-
 	namespace Symbolic
 	{
 	namespace Codecs
@@ -16,13 +14,8 @@ namespace Core
 		template <boost::endian::order EncodedOrder = boost::endian::order::native, typename ArgumentCodec = ObjectCodec<EncodedOrder>>
 		class CanonicalCodec
 		{
-			private:
-				const std::shared_ptr<Context> mContext;
 			public:
-				CanonicalCodec(const std::shared_ptr<Context> context) :
-					mContext(context)
-				{
-				}
+				constexpr CanonicalCodec() = default;
 
 				template <typename U, typename In>
 				U Read(In &in) const;
@@ -52,8 +45,8 @@ namespace Codecs
 	template <typename U, typename In>
 	U CanonicalCodec<EncodedOrder, ArgumentCodec>::Read(In &in) const
 	{
-		auto class_ = SymbolicType(ExpressionCodec<EncodedOrder>(mContext).template Read<std::shared_ptr<Expressions::Expression>>(in));
-		auto argument = ArgumentCodec(mContext).template Read<SymbolicObject>(in);
+		auto class_ = SymbolicType(ExpressionCodec<EncodedOrder>().template Read<std::shared_ptr<Expressions::Expression>>(in));
+		auto argument = ArgumentCodec().template Read<SymbolicObject>(in);
 
 		return SymbolicCanonical(class_, argument);
 	}
@@ -62,16 +55,16 @@ namespace Codecs
 	inline size_t CanonicalCodec<EncodedOrder, ArgumentCodec>::GetWriteSize(const SymbolicCanonical &obj) const
 	{
 		return
-			ExpressionCodec<EncodedOrder>(mContext).GetWriteSize(obj.Class.GetUniqueExpression()) +
-			ArgumentCodec(mContext).GetWriteSize(*obj.Argument);
+			ExpressionCodec<EncodedOrder>().GetWriteSize(obj.Class.GetUniqueExpression()) +
+			ArgumentCodec().GetWriteSize(*obj.Argument);
 	}
 
 	template <boost::endian::order EncodedOrder, typename ArgumentCodec>
 	template <typename Out>
 	inline void CanonicalCodec<EncodedOrder, ArgumentCodec>::Write(const SymbolicCanonical &obj, Out &out) const
 	{
-		ExpressionCodec<EncodedOrder>(mContext).Write(obj.Class.GetUniqueExpression(), out);
-		ArgumentCodec(mContext).Write(*obj.Argument, out);
+		ExpressionCodec<EncodedOrder>().Write(obj.Class.GetUniqueExpression(), out);
+		ArgumentCodec().Write(*obj.Argument, out);
 	}
 }
 }

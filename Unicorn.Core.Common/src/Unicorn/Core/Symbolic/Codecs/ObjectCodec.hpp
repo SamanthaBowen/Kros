@@ -20,9 +20,9 @@ namespace Core
 		class ObjectCodec
 		{
 			public:
-				explicit ObjectCodec(const std::shared_ptr<Core::Context> &context);
-				ObjectCodec(const ObjectCodec &other) = default;
-				ObjectCodec(ObjectCodec &&other) = default;
+				constexpr ObjectCodec() = default;
+				constexpr ObjectCodec(const ObjectCodec &other) = default;
+				constexpr ObjectCodec(ObjectCodec &&other) = default;
 
 				template <typename U, typename In>
 				U Read(In &in) const;
@@ -33,12 +33,9 @@ namespace Core
 				void Write(const SymbolicObject &obj, Out &out) const;
 			private:
 				using Array = SymbolicObject::PseudoArray<std::vector<SymbolicObject>>;
-
-				std::shared_ptr<Core::Context> mContext;
 		};
 
-		ObjectCodec() -> ObjectCodec<boost::endian::order::native>;
-		ObjectCodec(const std::shared_ptr<Core::Context> &) -> ObjectCodec<boost::endian::order::native>;
+		ObjectCodec() -> ObjectCodec<boost::endian::order::native, RemoteObjectCodec<boost::endian::order::native>>;
 	}
 	}
 }
@@ -64,12 +61,6 @@ namespace Symbolic
 {
 namespace Codecs
 {
-	template <boost::endian::order EncodedOrder, typename RemoteObjectCodecT>
-	inline ObjectCodec<EncodedOrder, RemoteObjectCodecT>::ObjectCodec(const std::shared_ptr<Core::Context> &context) :
-		mContext(context)
-	{
-	}
-
 	template <boost::endian::order EncodedOrder, typename RemoteObjectCodecT>
 	template <typename U, typename In>
 	inline U ObjectCodec<EncodedOrder, RemoteObjectCodecT>::Read(In &in) const
@@ -102,17 +93,17 @@ namespace Codecs
 			case ObjectCategory::Set:
 				return U(SymbolicObject(ListCodec<ObjectCodec<EncodedOrder>, PrimitiveCodec<size_t, EncodedOrder>>(*this).template Read<std::set<SymbolicObject>>(in)));
 			case ObjectCategory::Struct:
-				return U(StructCodec<EncodedOrder>(SymbolCodec<EncodedOrder>(mContext), *this).template Read<SymbolicObject>(in));
+				return U(StructCodec<EncodedOrder>(SymbolCodec<EncodedOrder>(), *this).template Read<SymbolicObject>(in));
 			case ObjectCategory::Symbol:
-				return U(SymbolCodec<EncodedOrder>(mContext).template Read<SymbolicObject>(in));
+				return U(SymbolCodec<EncodedOrder>().template Read<SymbolicObject>(in));
 			case ObjectCategory::Expression:
-				return U(ExpressionCodec<EncodedOrder>(mContext).template Read<SymbolicObject>(in));
+				return U(ExpressionCodec<EncodedOrder>().template Read<SymbolicObject>(in));
 			case ObjectCategory::Type:
-				return U(SymbolicObject(ExpressionCodec<EncodedOrder>(mContext).template Read<SymbolicType>(in)));
+				return U(SymbolicObject(ExpressionCodec<EncodedOrder>().template Read<SymbolicType>(in)));
 			case ObjectCategory::InstanceWithCanonical:
-				return U(CanonicalCodec<EncodedOrder>(mContext).template Read<SymbolicObject>(in));
+				return U(CanonicalCodec<EncodedOrder>().template Read<SymbolicObject>(in));
 			case ObjectCategory::ReferencedTransient:
-				return U(RemoteObjectCodecT(mContext).template Read<SymbolicObject>(in));
+				return U(RemoteObjectCodecT().template Read<SymbolicObject>(in));
 		}
 
 		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
@@ -158,19 +149,19 @@ namespace Codecs
 				writeSize += ListCodec<ObjectCodec<EncodedOrder>, PrimitiveCodec<size_t, EncodedOrder>>(*this).GetWriteSize(obj.Get<SymbolicObject::Catagory::Set>());
 				break;
 			case SymbolicObject::Catagory::Struct:
-				writeSize += StructCodec<EncodedOrder>(SymbolCodec<EncodedOrder>(mContext), *this).GetWriteSize(obj.Get<SymbolicObject::Catagory::Struct>());
+				writeSize += StructCodec<EncodedOrder>(SymbolCodec<EncodedOrder>(), *this).GetWriteSize(obj.Get<SymbolicObject::Catagory::Struct>());
 				break;
 			case SymbolicObject::Catagory::Symbol:
 				writeSize += SymbolCodec<EncodedOrder>::GetWriteSize();
 				break;
 			case SymbolicObject::Catagory::Expression:
-				writeSize += ExpressionCodec<EncodedOrder>(mContext).GetWriteSize(obj.Get<SymbolicObject::Catagory::Expression>());
+				writeSize += ExpressionCodec<EncodedOrder>().GetWriteSize(obj.Get<SymbolicObject::Catagory::Expression>());
 				break;
 			case SymbolicObject::Catagory::Type:
-				writeSize += ExpressionCodec<EncodedOrder>(mContext).GetWriteSize(obj.Get<SymbolicObject::Catagory::Type>().GetUniqueExpression());
+				writeSize += ExpressionCodec<EncodedOrder>().GetWriteSize(obj.Get<SymbolicObject::Catagory::Type>().GetUniqueExpression());
 				break;
 			case SymbolicObject::Catagory::InstanceWithCanonical:
-				writeSize += CanonicalCodec<EncodedOrder>(mContext).GetWriteSize(obj.Get<SymbolicObject::Catagory::InstanceWithCanonical>());
+				writeSize += CanonicalCodec<EncodedOrder>().GetWriteSize(obj.Get<SymbolicObject::Catagory::InstanceWithCanonical>());
 				break;
 			case SymbolicObject::Catagory::ReferencedTransient:
 				writeSize += RemoteObjectCodecT::GetWriteSize();
@@ -231,27 +222,27 @@ namespace Codecs
 				break;
 			case SymbolicObject::Catagory::Struct:
 				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Struct), out);
-				StructCodec<EncodedOrder>(SymbolCodec<EncodedOrder>(mContext), *this).Write(obj.Get<SymbolicObject::Catagory::Struct>(), out);
+				StructCodec<EncodedOrder>(SymbolCodec<EncodedOrder>(), *this).Write(obj.Get<SymbolicObject::Catagory::Struct>(), out);
 				break;
 			case SymbolicObject::Catagory::Symbol:
 				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Symbol), out);
-				SymbolCodec<EncodedOrder>(mContext).Write(obj.Get<SymbolicObject::Catagory::Symbol>(), out);
+				SymbolCodec<EncodedOrder>().Write(obj.Get<SymbolicObject::Catagory::Symbol>(), out);
 				break;
 			case SymbolicObject::Catagory::Expression:
 				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Expression), out);
-				ExpressionCodec<EncodedOrder>(mContext).Write(obj.Get<SymbolicObject::Catagory::Expression>(), out);
+				ExpressionCodec<EncodedOrder>().Write(obj.Get<SymbolicObject::Catagory::Expression>(), out);
 				break;
 			case SymbolicObject::Catagory::Type:
 				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Type), out);
-				ExpressionCodec<EncodedOrder>(mContext).Write(obj.Get<SymbolicObject::Catagory::Type>().GetUniqueExpression(), out);
+				ExpressionCodec<EncodedOrder>().Write(obj.Get<SymbolicObject::Catagory::Type>().GetUniqueExpression(), out);
 				break;
 			case SymbolicObject::Catagory::InstanceWithCanonical:
 				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::InstanceWithCanonical), out);
-				CanonicalCodec<EncodedOrder>(mContext).Write(obj.Get<SymbolicObject::Catagory::InstanceWithCanonical>(), out);
+				CanonicalCodec<EncodedOrder>().Write(obj.Get<SymbolicObject::Catagory::InstanceWithCanonical>(), out);
 				break;
 			case SymbolicObject::Catagory::ReferencedTransient:
 				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::ReferencedTransient), out);
-				RemoteObjectCodecT(mContext).Write(obj.Get<SymbolicObject::Catagory::ReferencedTransient>(), out);
+				RemoteObjectCodecT().Write(obj.Get<SymbolicObject::Catagory::ReferencedTransient>(), out);
 				break;
 		}
 	}

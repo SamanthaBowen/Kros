@@ -102,7 +102,7 @@ namespace Codecs
 
 				inline constexpr size_t GetWriteSize(const std::tuple<Elements...> &tuple) const
 				{
-					return TupleCodecImpl::Add<Elements...>(std::get<Is>(*mCodecs).GetWriteSize(std::get<Is>(tuple))...);
+					return TupleCodecImpl::Add(std::get<Is>(*mCodecs).GetWriteSize(std::get<Is>(tuple))...);
 				}
 
 				template <typename Out>

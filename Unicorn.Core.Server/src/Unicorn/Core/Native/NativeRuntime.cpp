@@ -12,17 +12,23 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <Unicorn/Utils/Id.hpp>
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
 #include "detail/Channel.hpp"
+#include "Unicorn/Core/Symbolic/Codecs/IdCodec.hpp"
 
 using namespace std;
 
+using namespace boost::iostreams;
+
+using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Posix;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Native;
 using namespace Unicorn::Core::Native::detail;
+using namespace Unicorn::Core::Symbolic::Codecs;
 
 static constexpr int ExecutableFd = NativeRuntime::ReservedFileDescriptors[1];
 
@@ -47,9 +53,11 @@ NativeRuntime::NativeRuntime(utf8 &&executablePath, vector<utf8> &&args, vector<
 
 NativeRuntime::~NativeRuntime()
 {
-	close(mExecutableFd);
-	// TODO: HandleStop?
-	// TODO: Throw exception if not stopped.
+	check(close(mExecutableFd));
+
+	// TODO: Catch exceptions in destructor and log.
+	if (mPid == 0)
+		throw logic_error("Internal Unicorn Error: Runtime destroyed before stopped.");
 }
 
 void NativeRuntime::HandleStart()
@@ -96,7 +104,7 @@ void NativeRuntime::HandleStart()
 			close(SystemSocketFd);
 			close(ExecutableFd);
 
-			// TODO: Use IPC to send exception. Context::Evaluate(Throw(ex)).
+			// TODO: Use IPC to send exception. Context::Throw(ex).
 			quick_exit(1);
 		}
 	}
@@ -112,6 +120,8 @@ void NativeRuntime::HandleStart()
 		flags |= O_NONBLOCK | O_CLOEXEC;
 		check(fcntl(mSocketFd, F_SETFD, flags));
 
+		mSocket.open(file_descriptor(mSocketFd, file_descriptor_flags::never_close_handle));
+
 		mSocketThread = thread(&NativeRuntime::Run, this);
 	}
 }
@@ -126,6 +136,8 @@ void NativeRuntime::HandleStop()
 
 		check(close(mSocketFd));
 		// TODO: Close Channels?
+
+		mPid = 0;
 	}
 }
 
@@ -156,28 +168,43 @@ void NativeRuntime::Run()
 
 		if (recv(mSocketFd, &tid, sizeof(tid), 0) == (sizeof(tid)))
 		{
-			if (tid == ListenPseudoTid)
+			if (tid < 0)
 			{
-				uint8_t response;
-				promise<void> promise;
-
-				// If any request are in the queue,
-				if (mRemoteChannelRequests.pop(promise))
+				switch (tid)
 				{
-					response = 1;
-					send(mSocketFd, &response, sizeof(response), 0);
-
-					if (recv(mSocketFd, &tid, sizeof(tid), 0) == (sizeof(tid)))
+					case ListenPseudoTid:
 					{
-						// TODO: Create Remote Origin Channel
-					}
-				}
-				else
-				{
-					// If there are no requests, let the client know we are good.
+						uint8_t response;
+						promise<detail::Channel> promise;
 
-					response = 0;
-					send(mSocketFd, &response, sizeof(response), 0);
+						// If any request are in the queue,
+						if (mRemoteChannelRequests.pop(promise))
+						{
+							response = 1;
+							send(mSocketFd, &response, sizeof(response), 0);
+
+							if (recv(mSocketFd, &tid, sizeof(tid), 0) == (sizeof(tid)))
+								promise.set_value(Channel(this, tid));
+						}
+						else
+						{
+							// If there are no requests, let the client know we are good.
+
+							response = 0;
+							send(mSocketFd, &response, sizeof(response), 0);
+						}
+					}
+						break;
+					case ImportInterfacePseudoTid:
+						HandleImportInterface();
+						break;
+					case ExportInterfacePseudoTid:
+						HandleExportInterface();
+						break;
+					// TODO: ImportSymbol, ExportSymbol
+					default:
+						throw logic_error("Invalid Runtime Command");
+						break;
 				}
 			}
 			else
@@ -208,5 +235,36 @@ void NativeRuntime::RunLocalThread(pid_t tid)
 	while (channel->GetIsConnected())
 	{
 		// TODO: Handle evaluation requests.
+	}
+}
+
+void NativeRuntime::HandleImportInterface()
+{
+	// TODO: Implement
+
+	throw logic_error("Internal Unicorn Error: Unimplemented Import Interface");
+}
+
+void NativeRuntime::HandleExportInterface()
+{
+	Id id = IdCodec().Read<Id>(mSocket);
+	auto interface = ExportInterface(id);
+	PrimitiveCodec<uint32_t>().Write(GetInterfaceHalfIndex(interface), mSocket);
+	flush(mSocket);
+}
+
+Channel &NativeRuntime::GetChannel()
+{
+	if (mChannelPtr.get())
+		return *(mChannelPtr.get());
+	else
+	{
+		promise<Channel> promise;
+		auto future = promise.get_future();
+
+		mRemoteChannelRequests.push(move(promise));
+
+		mChannelPtr.reset(new Channel(future.get()));
+		return *(mChannelPtr.get());
 	}
 }

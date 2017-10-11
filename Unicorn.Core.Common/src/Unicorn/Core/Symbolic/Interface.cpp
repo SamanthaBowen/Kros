@@ -63,6 +63,8 @@ SymbolData *Interface::GetSymbolData(uint32_t symbolHalfIndex)
 
 uint32_t Interface::CreateSymbol(uint32_t superSymbolIndex, Utils::Text::utf8 &&name)
 {
+	// TODO: Different behavior for import and export.
+
 	auto halfIndex = mMasterList.size();
 
 	if (MaxHalfIndex < halfIndex)

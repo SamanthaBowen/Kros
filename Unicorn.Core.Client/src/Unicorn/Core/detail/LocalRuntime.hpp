@@ -27,9 +27,14 @@ namespace Core
 
 			private:
 				static constexpr int SystemSocketFd = 3;
-				static constexpr int ListenPseudoTid = -1;
+
+				static constexpr int ListenPseudoTid			= -0x1;
+				static constexpr int ImportInterfacePseudoTid	= -0x2;
+				static constexpr int ExportInterfacePseudoTid	= -0x3;
 
 				static thread_local Channel tChannel;
+
+				static std::shared_ptr<LocalRuntime> GetInstance();
 
 				std::mutex mSystemSocketMutex;
 				std::queue<boost::thread> mRemoteThreads;

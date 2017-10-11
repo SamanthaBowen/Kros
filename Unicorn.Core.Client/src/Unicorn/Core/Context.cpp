@@ -2,15 +2,21 @@
 
 #include <boost/bimap/bimap.hpp>
 #include <boost/bimap/unordered_set_of.hpp>
+#include <boost/iostreams/device/file_descriptor.hpp>
+#include <boost/iostreams/stream.hpp>
 
 #include "Runtime.hpp"
+#include "detail/LocalRuntime.hpp"
+#include "Unicorn/Core/Symbolic/Codecs/IdCodec.hpp"
 
 using namespace std;
 using namespace boost::bimaps;
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Core;
+using namespace Unicorn::Core::detail;
 using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::Codecs;
 
 namespace
 {
@@ -45,20 +51,36 @@ uint64_t CurrentContext::GetSymbolIndex(Symbolic::Symbol symbol)
 
 shared_ptr<Interface> CurrentContext::ImportInterface(const Id &id)
 {
-	// TODO: scoped_lock lk { SocketLock };
-	// TODO: Socket.Write(ImportInterface, id.Uuid)
-	// TODO: auto halfIndex = Socket.Read(uint32)
+	shared_ptr<LocalRuntime> localRuntime = LocalRuntime::GetInstance();
+
+	scoped_lock lk { localRuntime->mSystemSocketMutex };
+	stream<file_descriptor> systemSocket(file_descriptor(LocalRuntime::SystemSocketFd), file_descriptor_flags::never_close_handle);
+
+	PrimtivieCodec<int>().Write(LocalRuntime::ImportInterfacePseudoTid, systemSocket);
+	IdCodec().Write(id, systemSocket);
+	flush(systemSocket);
+
+	auto halfIndex = PrimtiveCodec<uint32_t>.Read(systemSocket);
 	auto interface = shared_ptr<Interface>(new Interface(id, false));
-	// TODO: gInterfaces.left.insert(halfIndex, interface);
+	gInterfaces.left.insert(halfIndex, interface);
+
 	return interface;
 }
 
 shared_ptr<Interface> CurrentContext::ExportInterface(const Id &id)
 {
-	// TODO: scoped_lock lk { SocketLock };
-	// TODO: Socket.Write(ExportInterface, id.Uuid, id.Rdn)
-	// TODO: auto halfIndex = Socket.Read(uint32)
+	shared_ptr<LocalRuntime> localRuntime = LocalRuntime::GetInstance();
+
+	scoped_lock lk { localRuntime->mSystemSocketMutex };
+	stream<file_descriptor> systemSocket(file_descriptor(LocalRuntime::SystemSocketFd), file_descriptor_flags::never_close_handle);
+
+	PrimtivieCodec<int>().Write(LocalRuntime::ExportInterfacePseudoTid, systemSocket);
+	IdCodec().Write(id, systemSocket);
+	flush(systemSocket);
+
+	auto halfIndex = PrimtiveCodec<uint32_t>.Read(systemSocket);
 	auto interface = shared_ptr<Interface>(new Interface(id, true));
-	// TODO: gInterfaces.left.insert(halfIndex, interface);
+	gInterfaces.left.insert(halfIndex, interface);
+
 	return interface;
 }

@@ -142,7 +142,7 @@ namespace
 	}
 }
 
-SymbolicObject Channel::EvaluateInternal(const Expression &expression)
+SymbolicObject Channel::EvaluateImpl(const Expression &expression)
 {
 	// TODO: Enter correct RemoteCall Context.
 
@@ -154,29 +154,38 @@ SymbolicObject Channel::EvaluateInternal(const Expression &expression)
 
 	expressionCodec.Write(expression, toRuntime);
 	flush(toRuntime);
-	shared_ptr<Expression> result = expressionCodec.Read<shared_ptr<Expression>>(fromRuntime);
 
-	switch (result->GetType())
+	while (true)
 	{
-		case Expression::ExpressionType::Return:
-		{
-			auto &returnValueExpr = static_pointer_cast<Return>(result)->GetValue();
+		shared_ptr<Expression> result = expressionCodec.Read<shared_ptr<Expression>>(fromRuntime);
 
-			if (returnValueExpr->GetType() == Expression::ExpressionType::Literal)
-				return static_pointer_cast<const Literal>(returnValueExpr)->GetValue<SymbolicObject>();
-			else
-				throw BadEvaluation("Return value expression must be a literal.");
-		}
-			break;
-		case Expression::ExpressionType::Throw:
+		switch (result->GetType())
 		{
-			auto &exceptionExpr = static_pointer_cast<const Throw>(result)->GetException();
+			case Expression::ExpressionType::Return:
+			{
+				auto &returnValueExpr = static_pointer_cast<Return>(result)->GetValue();
 
-			// TODO: Evaluate exceptionExpr.
-			throw logic_error("Internal Unicorn Error: Throws not yet supported.");
+				if (returnValueExpr->GetType() == Expression::ExpressionType::Literal)
+					return static_pointer_cast<const Literal>(returnValueExpr)->GetValue<SymbolicObject>();
+				else
+					throw BadEvaluation("Return value expression must be a literal.");
+			}
+				break;
+			case Expression::ExpressionType::Throw:
+			{
+				// TODO: auto &exceptionExpr = static_pointer_cast<const Throw>(result)->GetException();
+
+				// TODO: Evaluate exceptionExpr.
+				throw logic_error("Internal Unicorn Error: Throws not yet supported.");
+			}
+				break;
+			default:
+			{
+				// TODO: Local Evaluate
+
+				throw logic_error("Internal Unicorn Error: Local evaluate not yet supported.");
+			}
+				break;
 		}
-			break;
-		default:
-			throw BadEvaluation("Result must either be a Return or a Throw.");
 	}
 }

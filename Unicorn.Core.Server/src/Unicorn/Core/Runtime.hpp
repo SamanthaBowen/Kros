@@ -4,6 +4,8 @@
 #include <config.hpp>
 
 #include <memory>
+#include <shared_mutex>
+
 #include <boost/bimap/bimap.hpp>
 #include <boost/bimap/unordered_set_of.hpp>
 
@@ -39,6 +41,8 @@ namespace Core
 			Runtime();
 
 			void Stop();
+
+			uint32_t GetInterfaceHalfIndex(const std::shared_ptr<Symbolic::Interface> &interface);
 		private:
 			Domain *mDomain;
 
@@ -47,13 +51,14 @@ namespace Core
 				boost::bimaps::unordered_set_of<std::shared_ptr<Symbolic::Interface>>,
 				boost::bimaps::unordered_set_of<uint32_t>
 			> mInterfaces;
+			std::shared_mutex mInterfacesMutex;
 
 			void Start();
 			virtual void HandleStart() = 0;
 			virtual void HandleStop() = 0;
 
 			// Symbolic
-			void LinkInterface(const std::shared_ptr<Symbolic::Interface> &interface, uint32_t halfIndex);
+			void ImportInterface(const std::shared_ptr<Symbolic::Interface> &interface, uint32_t halfIndex);
 	};
 }
 }

@@ -53,7 +53,12 @@ Symbol Symbol::GetSubsymbol(const utf8 &name) const
 		return Symbol(mInterface, mInterface->GetSymbolData(mHalfIndex)->SubsymbolsIndexesByName.at(name));
 	else
 	{
-		// TODO: If Imported, try importing.
+		if (mInterface->mExporting)
+		{
+			// TODO: Throw SymbolNotFound exception.
+		}
+		else
+			return Symbol(mInterface, mInterface->CreateSymbol(mHalfIndex, utf8(name)));
 	}
 }
 
@@ -64,8 +69,5 @@ Symbol Symbol::GetOrCreateSubsymbol(const utf8 &name) const
 	if (mInterface->GetSymbolData(mHalfIndex)->SubsymbolsIndexesByName.count(name) > 0)
 		return Symbol(mInterface, mInterface->GetSymbolData(mHalfIndex)->SubsymbolsIndexesByName.at(name));
 	else
-	{
-		// TODO: Different behavior for import and export.
-		// TODO: return Symbol(mInterface, mInterface->CreateSymbol(mHalfIndex, utf8(name)));
-	}
+		return Symbol(mInterface, mInterface->CreateSymbol(mHalfIndex, utf8(name)));
 }

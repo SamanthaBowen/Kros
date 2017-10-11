@@ -9,6 +9,13 @@ using namespace Unicorn::Core::detail;
 
 thread_local Channel LocalRuntime::tChannel;
 
+std::shared_ptr<LocalRuntime> LocalRuntime::GetInstance()
+{
+	static const shared_ptr<LocalRuntime> sRuntime(new LocalRuntime());
+
+	return sRuntime;
+}
+
 LocalRuntime::LocalRuntime() :
 	mSystemSocketThread(bind(&LocalRuntime::RunSystemSocketThread, this))
 {

@@ -103,7 +103,7 @@ SymbolicObject Channel::EvaluateInternal(const Expression &expression)
 			break;
 		case Expression::ExpressionType::Throw:
 		{
-			auto &exceptionExpr = static_pointer_cast<const Throw>(result)->GetException();
+			// TODO: auto &exceptionExpr = static_pointer_cast<const Throw>(result)->GetException();
 
 			// TODO: Evaluate exceptionExpr.
 

@@ -33,7 +33,7 @@ namespace Native
 				template <typename T>
 				T Evaluate(const Symbolic::Expressions::Expression &expression)
 				{
-					return T(EvaluateInternal(expression));
+					return T(EvaluateImpl(expression));
 				}
 			private:
 				NativeRuntime *mRuntime;
@@ -41,7 +41,7 @@ namespace Native
 				int mFromRtFd;
 				int mToRtFd;
 
-				Symbolic::SymbolicObject EvaluateInternal(const Symbolic::Expressions::Expression &expression);
+				Symbolic::SymbolicObject EvaluateImpl(const Symbolic::Expressions::Expression &expression);
 		};
 	}
 }

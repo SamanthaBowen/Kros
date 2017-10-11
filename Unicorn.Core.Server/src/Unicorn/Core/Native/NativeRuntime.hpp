@@ -10,6 +10,8 @@
 #include <vector>
 #include <queue>
 
+#include <boost/iostreams/device/file_descriptor.hpp>
+#include <boost/iostreams/stream.hpp>
 #include <boost/lockfree/queue.hpp>
 #include <boost/smart_ptr/shared_ptr.hpp>
 #include <boost/thread/thread.hpp>
@@ -45,7 +47,10 @@ namespace Native
 			using fd_t = int;
 
 			static constexpr int SystemSocketFd = 3;
-			static constexpr int ListenPseudoTid = -1;
+
+			static constexpr int ListenPseudoTid			= -0x1;
+			static constexpr int ImportInterfacePseudoTid	= -0x2;
+			static constexpr int ExportInterfacePseudoTid	= -0x3;
 
 			// TODO: NativeModule
 			fd_t mExecutableFd;
@@ -57,8 +62,9 @@ namespace Native
 			// The Socket is used to receive TIDs of new client threads and send FD rights to new pipes.
 			std::thread mSocketThread;
 			fd_t mSocketFd;
+			boost::iostreams::stream<boost::iostreams::file_descriptor> mSocket;
 
-			Utils::Threadsafe::threadsafe_queue<std::promise<void>> mRemoteChannelRequests;
+			Utils::Threadsafe::threadsafe_queue<std::promise<detail::Channel>> mRemoteChannelRequests;
 			boost::thread_specific_ptr<detail::Channel> mChannelPtr;
 			std::queue<boost::thread> mLocalChannelThreads;
 
@@ -67,6 +73,11 @@ namespace Native
 
 			void Run();
 			void RunLocalThread(pid_t tid);
+
+			void HandleImportInterface();
+			void HandleExportInterface();
+
+			detail::Channel &GetChannel();
 	};
 
 	inline constexpr std::array<int, 3> NativeRuntime::ReservedFileDescriptors = {3, 4, 5};

@@ -9,7 +9,7 @@ using namespace Unicorn::Core::Symbolic;
 Runtime::Runtime() :
 	mDomain(nullptr)
 {
-	LinkInterface(Common::Standard::interface, 0);
+	ImportInterface(Common::Standard::interface, 0);
 }
 
 shared_ptr<System> Runtime::GetSystem()
@@ -42,6 +42,8 @@ void Runtime::Stop()
 
 Symbol Runtime::GetSymbol(uint64_t index)
 {
+	shared_lock lk { mInterfacesMutex };
+
 	uint32_t interfaceIndex = (index >> 32);
 
 	const auto &interface = mInterfaces.right.at(interfaceIndex);
@@ -50,9 +52,16 @@ Symbol Runtime::GetSymbol(uint64_t index)
 
 uint64_t Runtime::GetSymbolIndex(const Symbol &symbol)
 {
+	shared_lock lk { mInterfacesMutex };
+
 	return
-		(uint64_t(mInterfaces.left.at(symbol.GetInterface())) << 32) |
+		(uint64_t(GetInterfaceHalfIndex(symbol.GetInterface())) << 32) |
 		symbol.mHalfIndex;
+}
+
+uint32_t Runtime::GetInterfaceHalfIndex(const shared_ptr<Interface> &interface)
+{
+	return mInterfaces.left.at(interface);
 }
 
 shared_ptr<Interface> Runtime::ImportInterface(const Utils::Id &id)
@@ -60,17 +69,32 @@ shared_ptr<Interface> Runtime::ImportInterface(const Utils::Id &id)
 	// TODO: Implement.
 }
 
+void Runtime::ImportInterface(const std::shared_ptr<Interface> &interface, uint32_t halfIndex)
+{
+	unique_lock lk { mInterfacesMutex };
+
+	mInterfaces.left.insert({interface, halfIndex});
+}
+
 shared_ptr<Interface> Runtime::ExportInterface(const Utils::Id &id)
 {
-	// TODO: Implement.
+	unique_lock lk { mInterfacesMutex };
+
+	for (uint32_t halfIndex = 0; halfIndex < Interface::MaxHalfIndex; ++halfIndex)
+	{
+		if (mInterfaces.right.count(halfIndex) <= 0)
+		{
+			auto interface = shared_ptr<Interface>(new Interface(id, true));
+			mInterfaces.left.insert({interface, halfIndex});
+		}
+		else if (mInterfaces.right.at(halfIndex)->GetId() == id)
+			return mInterfaces.right.at(halfIndex);
+	}
+
+	// TODO: Throw exception.
 }
 
 shared_ptr<RemoteObject> Runtime::GetRemoteObject(RemoteReference ref)
 {
 	return mDomain->GetRemoteObject(ref);
-}
-
-void Runtime::LinkInterface(const std::shared_ptr<Interface> &interface, uint32_t halfIndex)
-{
-	mInterfaces.left.insert({interface, halfIndex});
 }

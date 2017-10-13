@@ -69,8 +69,8 @@ namespace Core
 				Symbolic::Symbol GetSymbol(uint32_t symbolHalfIndex);
 				const Symbolic::detail::SymbolData *GetSymbolData(uint32_t symbolHalfIndex) const;
 				Symbolic::detail::SymbolData *GetSymbolData(uint32_t symbolHalfIndex);
-				uint32_t CreateSymbol(uint32_t superSymbolIndex, Utils::Text::utf8 &&name);
-				void SetSymbol(uint32_t superSymbolIndex, Utils::Text::utf8 &&name, uint32_t symbolHalfIndex);
+				uint32_t CreateSymbol(uint32_t supersymbolIndex, Utils::Text::utf8 &&name);
+				void SetSymbol(uint32_t supersymbolIndex, Utils::Text::utf8 &&name, uint32_t symbolHalfIndex);
 		};
 	}
 }

@@ -26,6 +26,8 @@ std::shared_ptr<System> System::GetCurrent()
 System::System() :
 	Session({GetCurrentSystemLocalRuntime()})
 {
+	// The system is already running. So let's make that nominally true.
+	mCurrentStatus = Status::Started;
 }
 
 shared_ptr<System> System::GetSystem()

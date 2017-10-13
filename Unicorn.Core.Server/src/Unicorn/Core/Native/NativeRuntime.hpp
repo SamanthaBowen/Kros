@@ -42,6 +42,7 @@ namespace Native
 			static const std::array<int, 3> ReservedFileDescriptors;
 
 			NativeRuntime(Utils::Text::utf8 &&executablePath, std::vector<Utils::Text::utf8> &&args, std::vector<Utils::Text::utf8> &&environment);
+			NativeRuntime(Utils::Text::utf8 &&executablePath, std::vector<Utils::Text::utf8> &&args, const std::vector<Utils::Text::utf8> &environment);
 			virtual ~NativeRuntime();
 		private:
 			using fd_t = int;
@@ -51,6 +52,8 @@ namespace Native
 			static constexpr int ListenPseudoTid			= -0x1;
 			static constexpr int ImportInterfacePseudoTid	= -0x2;
 			static constexpr int ExportInterfacePseudoTid	= -0x3;
+			static constexpr int ImportSymbolPseudoTid		= -0x4;
+			static constexpr int ExportSymbolPseudoTid		= -0x5;
 
 			// TODO: NativeModule
 			fd_t mExecutableFd;
@@ -76,11 +79,23 @@ namespace Native
 
 			void HandleImportInterface();
 			void HandleExportInterface();
+			void HandleImportSymbol();
+			void HandleExportSymbol();
 
 			detail::Channel &GetChannel();
 	};
 
 	inline constexpr std::array<int, 3> NativeRuntime::ReservedFileDescriptors = {3, 4, 5};
+
+	inline NativeRuntime::NativeRuntime
+	(
+		Utils::Text::utf8 &&executablePath,
+		std::vector<Utils::Text::utf8> &&args,
+		const std::vector<Utils::Text::utf8> &environment
+	) :
+		NativeRuntime(std::move(executablePath), std::move(args), std::vector<Utils::Text::utf8>(environment))
+	{
+	}
 }
 }
 }

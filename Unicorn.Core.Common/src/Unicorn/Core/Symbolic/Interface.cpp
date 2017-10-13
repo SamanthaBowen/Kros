@@ -61,28 +61,17 @@ SymbolData *Interface::GetSymbolData(uint32_t symbolHalfIndex)
 	return &(mMasterList[symbolHalfIndex]);
 }
 
-uint32_t Interface::CreateSymbol(uint32_t superSymbolIndex, Utils::Text::utf8 &&name)
-{
-	// TODO: Different behavior for import and export.
+// Interface::CreateSymbol implemented seperately on Client and Server.
 
-	auto halfIndex = mMasterList.size();
-
-	if (MaxHalfIndex < halfIndex)
-		throw out_of_range("Interfaces can only have a maximum of uint32.MaxValue - 1 Symbols, including itself.");
-
-	SetSymbol(superSymbolIndex, move(name), halfIndex);
-	return halfIndex;
-}
-
-void Interface::SetSymbol(uint32_t superSymbolIndex, Utils::Text::utf8 &&name, uint32_t symbolHalfIndex)
+void Interface::SetSymbol(uint32_t supersymbolIndex, Utils::Text::utf8 &&name, uint32_t symbolHalfIndex)
 {
 	auto listSize = mMasterList.size();
 
 	if (listSize <= symbolHalfIndex)
 		mMasterList.resize(symbolHalfIndex + 1);
 
-	mMasterList.at(superSymbolIndex).SubsymbolsIndexesByName.emplace(name, symbolHalfIndex);
-	mMasterList[symbolHalfIndex] = SymbolData(superSymbolIndex, move(name), symbolHalfIndex);
+	mMasterList.at(supersymbolIndex).SubsymbolsIndexesByName.emplace(name, symbolHalfIndex);
+	mMasterList[symbolHalfIndex] = SymbolData(supersymbolIndex, move(name), symbolHalfIndex);
 }
 
 Id Interface::GetId() const

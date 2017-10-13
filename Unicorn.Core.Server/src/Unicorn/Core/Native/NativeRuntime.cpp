@@ -28,6 +28,7 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Native;
 using namespace Unicorn::Core::Native::detail;
+using namespace Unicorn::Core::Symbolic;
 using namespace Unicorn::Core::Symbolic::Codecs;
 
 static constexpr int ExecutableFd = NativeRuntime::ReservedFileDescriptors[1];
@@ -117,7 +118,8 @@ void NativeRuntime::HandleStart()
 		close(socketPair[0]);
 		mSocketFd = socketPair[1];
 		int flags = fcntl(mSocketFd, F_GETFD);
-		flags |= O_NONBLOCK | O_CLOEXEC;
+		//flags |= O_NONBLOCK | O_CLOEXEC;
+		flags |= O_CLOEXEC;
 		check(fcntl(mSocketFd, F_SETFD, flags));
 
 		mSocket.open(file_descriptor(mSocketFd, file_descriptor_flags::never_close_handle));
@@ -201,7 +203,12 @@ void NativeRuntime::Run()
 					case ExportInterfacePseudoTid:
 						HandleExportInterface();
 						break;
-					// TODO: ImportSymbol, ExportSymbol
+					case ImportSymbolPseudoTid:
+						HandleImportSymbol();
+						break;
+					case ExportSymbolPseudoTid:
+						HandleExportSymbol();
+						break;
 					default:
 						throw logic_error("Invalid Runtime Command");
 						break;
@@ -250,6 +257,24 @@ void NativeRuntime::HandleExportInterface()
 	Id id = IdCodec().Read<Id>(mSocket);
 	auto interface = ExportInterface(id);
 	PrimitiveCodec<uint32_t>().Write(GetInterfaceHalfIndex(interface), mSocket);
+	flush(mSocket);
+}
+
+void NativeRuntime::HandleImportSymbol()
+{
+	Symbol supersymbol = GetSymbol(PrimitiveCodec<uint64_t>().Read<uint64_t>(mSocket));
+	auto name = Utf8Codec().Read<utf8>(mSocket);
+
+	PrimitiveCodec<uint32_t>().Write(GetSymbolHalfIndex(supersymbol.GetSubsymbol(name)), mSocket);
+	flush(mSocket);
+}
+
+void NativeRuntime::HandleExportSymbol()
+{
+	Symbol supersymbol = GetSymbol(PrimitiveCodec<uint64_t>().Read<uint64_t>(mSocket));
+	auto name = Utf8Codec().Read<utf8>(mSocket);
+
+	PrimitiveCodec<uint32_t>().Write(GetSymbolHalfIndex(supersymbol.GetOrCreateSubsymbol(name)), mSocket);
 	flush(mSocket);
 }
 

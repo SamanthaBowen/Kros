@@ -25,6 +25,7 @@ namespace Core
 	class Activity;
 	class RemoteObject;
 	class Runtime;
+	class System;
 
 	class Domain :
 		public Context, public std::enable_shared_from_this<Domain>
@@ -32,6 +33,7 @@ namespace Core
 		friend class Core::Activity;
 		friend class Core::RemoteObject;
 		friend class Core::Runtime;
+		friend class Core::System;
 
 		public:
 			virtual ~Domain() = default;

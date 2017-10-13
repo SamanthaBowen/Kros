@@ -62,7 +62,7 @@ namespace Codecs
 				template <typename Dummy, typename Target>
 				using Substitute = Target;
 
-				struct unit { constexpr unit() {} };
+				struct unit { constexpr unit() = default; };
 
 				static constexpr size_t Add()
 				{
@@ -81,7 +81,7 @@ namespace Codecs
 				}
 
 				template <size_t I, typename Out>
-				unit WriteI(const std::tuple<Elements...> &obj, Out &out)
+				unit WriteI(const std::tuple<Elements...> &obj, Out &out) const
 				{
 					std::get<I>(*mCodecs).Write(std::get<I>(obj), out);
 					return unit();

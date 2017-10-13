@@ -43,6 +43,7 @@ namespace Core
 			void Stop();
 
 			uint32_t GetInterfaceHalfIndex(const std::shared_ptr<Symbolic::Interface> &interface);
+			uint32_t GetSymbolHalfIndex(Symbolic::Symbol symbol);
 		private:
 			Domain *mDomain;
 

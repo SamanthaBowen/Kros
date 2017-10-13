@@ -6,8 +6,7 @@
 #include <boost/iostreams/stream.hpp>
 
 #include "Runtime.hpp"
-#include "detail/LocalRuntime.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/IdCodec.hpp"
+#include "detail/RuntimeProtocol.hpp"
 
 using namespace std;
 using namespace boost::bimaps;
@@ -16,7 +15,6 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::detail;
 using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::Codecs;
 
 namespace
 {
@@ -36,6 +34,8 @@ const shared_ptr<Context> &Context::GetCurrent()
 
 Symbol CurrentContext::GetSymbol(uint64_t index)
 {
+	// TODO: shared_lock lk { gInterfacesMutex };
+
 	uint32_t interfaceIndex = (index >> 32);
 
 	const auto &interface = gInterfaces.right.at(interfaceIndex);
@@ -44,6 +44,8 @@ Symbol CurrentContext::GetSymbol(uint64_t index)
 
 uint64_t CurrentContext::GetSymbolIndex(Symbolic::Symbol symbol)
 {
+	// TODO: shared_lock lk { gInterfacesMutex };
+
 	return
 		(uint64_t(gInterfaces.left.at(symbol.GetInterface())) << 32) |
 		symbol.mHalfIndex;
@@ -51,36 +53,24 @@ uint64_t CurrentContext::GetSymbolIndex(Symbolic::Symbol symbol)
 
 shared_ptr<Interface> CurrentContext::ImportInterface(const Id &id)
 {
-	shared_ptr<LocalRuntime> localRuntime = LocalRuntime::GetInstance();
+	// TODO: unique_lock lk { gInterfacesMutex };
+	// TODO: Check if already imported.
 
-	scoped_lock lk { localRuntime->mSystemSocketMutex };
-	stream<file_descriptor> systemSocket(file_descriptor(LocalRuntime::SystemSocketFd), file_descriptor_flags::never_close_handle);
-
-	PrimtivieCodec<int>().Write(LocalRuntime::ImportInterfacePseudoTid, systemSocket);
-	IdCodec().Write(id, systemSocket);
-	flush(systemSocket);
-
-	auto halfIndex = PrimtiveCodec<uint32_t>.Read(systemSocket);
+	auto halfIndex = RuntimeProtocol::ImportInterface(id);
 	auto interface = shared_ptr<Interface>(new Interface(id, false));
-	gInterfaces.left.insert(halfIndex, interface);
+	gInterfaces.left.insert({interface, halfIndex});
 
 	return interface;
 }
 
 shared_ptr<Interface> CurrentContext::ExportInterface(const Id &id)
 {
-	shared_ptr<LocalRuntime> localRuntime = LocalRuntime::GetInstance();
+	// TODO: unique_lock lk { gInterfacesMutex };
+	// TODO: Check if already imported.
 
-	scoped_lock lk { localRuntime->mSystemSocketMutex };
-	stream<file_descriptor> systemSocket(file_descriptor(LocalRuntime::SystemSocketFd), file_descriptor_flags::never_close_handle);
-
-	PrimtivieCodec<int>().Write(LocalRuntime::ExportInterfacePseudoTid, systemSocket);
-	IdCodec().Write(id, systemSocket);
-	flush(systemSocket);
-
-	auto halfIndex = PrimtiveCodec<uint32_t>.Read(systemSocket);
+	auto halfIndex = RuntimeProtocol::ExportInterface(id);
 	auto interface = shared_ptr<Interface>(new Interface(id, true));
-	gInterfaces.left.insert(halfIndex, interface);
+	gInterfaces.left.insert({interface, halfIndex});
 
 	return interface;
 }

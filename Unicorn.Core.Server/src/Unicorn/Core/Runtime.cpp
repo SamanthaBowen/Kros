@@ -9,7 +9,6 @@ using namespace Unicorn::Core::Symbolic;
 Runtime::Runtime() :
 	mDomain(nullptr)
 {
-	ImportInterface(Common::Standard::interface, 0);
 }
 
 shared_ptr<System> Runtime::GetSystem()
@@ -29,6 +28,8 @@ shared_ptr<Domain> Runtime::GetDomain()
 
 void Runtime::Start()
 {
+	ImportInterface(Common::Standard::interface, 0);
+
 	// TODO: Timeout and stop offending origin's runtime.
 	HandleStart();
 }
@@ -64,9 +65,15 @@ uint32_t Runtime::GetInterfaceHalfIndex(const shared_ptr<Interface> &interface)
 	return mInterfaces.left.at(interface);
 }
 
+uint32_t Runtime::GetSymbolHalfIndex(Symbol symbol)
+{
+	return symbol.mHalfIndex;
+}
+
 shared_ptr<Interface> Runtime::ImportInterface(const Utils::Id &id)
 {
 	// TODO: Implement.
+	throw logic_error("Internal Unicorn Error: Runtime::ImportInterface(Id) not implemented.");
 }
 
 void Runtime::ImportInterface(const std::shared_ptr<Interface> &interface, uint32_t halfIndex)
@@ -86,6 +93,7 @@ shared_ptr<Interface> Runtime::ExportInterface(const Utils::Id &id)
 		{
 			auto interface = shared_ptr<Interface>(new Interface(id, true));
 			mInterfaces.left.insert({interface, halfIndex});
+			return interface;
 		}
 		else if (mInterfaces.right.at(halfIndex)->GetId() == id)
 			return mInterfaces.right.at(halfIndex);

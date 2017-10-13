@@ -19,9 +19,7 @@ namespace Codecs
 		private:
 			using CodeUnitCodec = PrimitiveCodec<char>;
 		public:
-			constexpr Utf8Codec()
-			{
-			}
+			constexpr Utf8Codec() = default;
 
 			template <typename U, typename In>
 			U Read(In &in) const
@@ -40,6 +38,8 @@ namespace Codecs
 				return ListCodec<CodeUnitCodec, LengthCodec>().Write(static_cast<const std::string&>(obj), out);
 			}
 	};
+
+	Utf8Codec() -> Utf8Codec<PrimitiveCodec<size_t>>;
 }
 }
 }

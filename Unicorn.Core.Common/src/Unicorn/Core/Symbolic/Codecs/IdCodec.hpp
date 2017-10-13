@@ -21,9 +21,7 @@ namespace Codecs
 			using InnerCodec = TupleCodec<UuidCodec, Utf8Codec<PrimitiveCodec<size_t>>>;
 			using ArgsTuple = std::tuple<boost::uuids::uuid, Utils::Text::utf8>;
 		public:
-			constexpr IdCodec()
-			{
-			}
+			constexpr IdCodec() = default;
 
 			template <typename U, typename In>
 			U Read(In &in) const

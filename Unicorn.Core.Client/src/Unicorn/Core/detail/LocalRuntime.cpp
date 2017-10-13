@@ -3,6 +3,7 @@
 #include <sys/socket.h>
 
 using namespace std;
+using namespace boost::iostreams;
 
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::detail;
@@ -17,6 +18,7 @@ std::shared_ptr<LocalRuntime> LocalRuntime::GetInstance()
 }
 
 LocalRuntime::LocalRuntime() :
+	mSystemSocketStream(file_descriptor(SystemSocketFd, file_descriptor_flags::never_close_handle)),
 	mSystemSocketThread(bind(&LocalRuntime::RunSystemSocketThread, this))
 {
 }

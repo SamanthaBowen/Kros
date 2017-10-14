@@ -1,5 +1,10 @@
 #include "RuntimeProtocol.hpp"
 
+#include <vector>
+#include <sys/socket.h>
+
+#include <Unicorn/Utils/Posix/PosixError.hpp>
+
 #include "LocalRuntime.hpp"
 #include "Unicorn/Core/Symbolic/Codecs/IdCodec.hpp"
 #include "Unicorn/Core/Symbolic/Codecs/PrimitiveCodec.hpp"
@@ -7,63 +12,113 @@
 
 using namespace std;
 
+using namespace Unicorn::Utils::Posix;
+
 using namespace Unicorn::Core::detail;
 using namespace Unicorn::Core::Symbolic::Codecs;
+
+namespace
+{
+	template <typename T>
+	inline void Read(T &obj)
+	{
+		check(read(LocalRuntime::SystemSocketFd, &obj, sizeof(T)));
+	}
+
+	template <typename T>
+	inline void Write(const T &obj)
+	{
+		check(write(LocalRuntime::SystemSocketFd, &obj, sizeof(T)));
+	}
+
+	template <typename T>
+	inline T Read()
+	{
+		T val;
+
+		Read<T>(val);
+		return val;
+	}
+}
 
 uint32_t RuntimeProtocol::ImportInterface(const Utils::Id &id)
 {
 	shared_ptr<LocalRuntime> localRuntime = LocalRuntime::GetInstance();
-
 	scoped_lock lk { localRuntime->mSystemSocketMutex };
-	auto &systemSocketStream = localRuntime->mSystemSocketStream;
 
-	PrimitiveCodec<int>().Write(LocalRuntime::ImportInterfacePseudoTid, systemSocketStream);
-	IdCodec().Write(id, systemSocketStream);
-	flush(systemSocketStream);
+	Write(LocalRuntime::ImportInterfacePseudoTid);
 
-	return PrimitiveCodec<uint32_t>().Read<uint32_t>(systemSocketStream);
+	vector<char> message;
+	message.reserve(IdCodec().GetWriteSize(id));
+	IdCodec().Write(id, message);
+
+	size_t messageSize = message.size();
+	Write(messageSize);
+	write(LocalRuntime::SystemSocketFd, message.data(), message.size());
+
+	uint32_t halfIndex;
+	Read(halfIndex);
+
+	cout << "Imported " << id.to_string() << "!" << endl;
+
+	return halfIndex;
 }
 
 uint32_t RuntimeProtocol::ExportInterface(const Utils::Id &id)
 {
 	shared_ptr<LocalRuntime> localRuntime = LocalRuntime::GetInstance();
-
 	scoped_lock lk { localRuntime->mSystemSocketMutex };
-	auto &systemSocketStream = localRuntime->mSystemSocketStream;
 
-	PrimitiveCodec<int>().Write(LocalRuntime::ExportInterfacePseudoTid, systemSocketStream);
-	IdCodec().Write(id, systemSocketStream);
-	flush(systemSocketStream);
+	Write(LocalRuntime::ExportInterfacePseudoTid);
 
-	return PrimitiveCodec<uint32_t>().Read<uint32_t>(systemSocketStream);
+	vector<char> message;
+	message.reserve(IdCodec().GetWriteSize(id));
+	IdCodec().Write(id, message);
+
+	size_t messageSize = message.size();
+	Write(messageSize);
+	write(LocalRuntime::SystemSocketFd, message.data(), message.size());
+
+	uint32_t halfIndex;
+	Read(halfIndex);
+
+	return halfIndex;
 }
 
 uint32_t RuntimeProtocol::ImportSymbol(uint64_t supersymbolIndex, const Utils::Text::utf8 &name)
 {
 	shared_ptr<LocalRuntime> localRuntime = LocalRuntime::GetInstance();
-
 	scoped_lock lk { localRuntime->mSystemSocketMutex };
-	auto &systemSocketStream = localRuntime->mSystemSocketStream;
 
-	PrimitiveCodec<int>().Write(LocalRuntime::ImportSymbolPseudoTid, systemSocketStream);
-	PrimitiveCodec<uint64_t>().Write(supersymbolIndex, systemSocketStream);
-	Utf8Codec<PrimitiveCodec<size_t>>().Write(name, systemSocketStream);
-	flush(systemSocketStream);
+	Write(LocalRuntime::ImportSymbolPseudoTid);
 
-	return PrimitiveCodec<uint32_t>().Read<uint32_t>(systemSocketStream);
+	vector<char> message;
+	message.reserve(PrimitiveCodec<uint64_t>().GetWriteSize(supersymbolIndex) + Utf8Codec().GetWriteSize(name));
+	PrimitiveCodec<uint64_t>().Write(supersymbolIndex, message);
+	Utf8Codec<PrimitiveCodec<size_t>>().Write(name, message);
+
+	size_t messageSize = message.size();
+	Write(messageSize);
+	write(LocalRuntime::SystemSocketFd, message.data(), message.size());
+
+	return Read<uint32_t>();
 }
 
 uint32_t RuntimeProtocol::ExportSymbol(uint64_t supersymbolIndex, const Utils::Text::utf8 &name)
 {
 	shared_ptr<LocalRuntime> localRuntime = LocalRuntime::GetInstance();
-
 	scoped_lock lk { localRuntime->mSystemSocketMutex };
-	auto &systemSocketStream = localRuntime->mSystemSocketStream;
 
-	PrimitiveCodec<int>().Write(LocalRuntime::ExportSymbolPseudoTid, systemSocketStream);
-	PrimitiveCodec<uint64_t>().Write(supersymbolIndex, systemSocketStream);
-	Utf8Codec<PrimitiveCodec<size_t>>().Write(name, systemSocketStream);
-	flush(systemSocketStream);
+	Write(LocalRuntime::ExportSymbolPseudoTid);
 
-	return PrimitiveCodec<uint32_t>().Read<uint32_t>(systemSocketStream);
+	vector<char> message;
+	message.reserve(PrimitiveCodec<uint64_t>().GetWriteSize(supersymbolIndex) + Utf8Codec().GetWriteSize(name));
+	PrimitiveCodec<uint64_t>().Write(supersymbolIndex, message);
+	Utf8Codec<PrimitiveCodec<size_t>>().Write(name, message);
+
+	size_t messageSize = message.size();
+	Write(messageSize);
+	write(LocalRuntime::SystemSocketFd, message.data(), message.size());
+
+	return Read<uint32_t>();
 }

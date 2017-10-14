@@ -31,6 +31,8 @@ namespace Codecs
 		{
 			private:
 				const ElementCodec *mElementCodec;
+
+				using ElementType = std::decay_t<decltype(*std::declval<U>().begin())>;
 			public:
 				constexpr ArrayCodecImpl(const ElementCodec *elementCodec) :
 					mElementCodec(elementCodec)
@@ -40,7 +42,7 @@ namespace Codecs
 				template <typename In>
 				U Read(In &in) const
 				{
-					return { Forward<Is>(mElementCodec->template Read<decltype(*std::declval<U>().begin())>(in))... };
+					return { Forward<Is>(mElementCodec->template Read<ElementType>(in))... };
 				}
 		};
 

@@ -1,8 +1,7 @@
 #include "Literal.hpp"
 
 #include <memory>
-
-#include <Unicorn/Utils/hash.hpp>
+#include <Unicorn/Utils/Hash/hash.hpp>
 
 #include "Unicorn/Core/RemoteReference.hpp"
 

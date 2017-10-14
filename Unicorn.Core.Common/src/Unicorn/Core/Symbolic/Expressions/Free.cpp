@@ -1,9 +1,8 @@
-#include <Unicorn/Utils/hash.hpp>
 #include "Free.hpp"
 
 #include <iomanip>
 #include <memory>
-
+#include <Unicorn/Utils/Hash/hash.hpp>
 
 using namespace std;
 

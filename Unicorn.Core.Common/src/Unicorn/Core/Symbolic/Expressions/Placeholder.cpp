@@ -1,7 +1,7 @@
 #include "Placeholder.hpp"
 
 #include <string>
-#include <Unicorn/Utils/hash.hpp>
+#include <Unicorn/Utils/Hash/hash.hpp>
 
 using namespace std;
 

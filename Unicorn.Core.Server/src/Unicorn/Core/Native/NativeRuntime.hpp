@@ -65,16 +65,16 @@ namespace Native
 			// The Socket is used to receive TIDs of new client threads and send FD rights to new pipes.
 			std::thread mSocketThread;
 			fd_t mSocketFd;
-			boost::iostreams::stream<boost::iostreams::file_descriptor> mSocket;
 
 			Utils::Threadsafe::threadsafe_queue<std::promise<detail::Channel>> mRemoteChannelRequests;
 			boost::thread_specific_ptr<detail::Channel> mChannelPtr;
-			std::queue<boost::thread> mLocalChannelThreads;
+			Utils::Threadsafe::threadsafe_queue<boost::thread> mLocalChannelThreads;
 
 			virtual void HandleStart() override;
 			virtual void HandleStop() override;
 
 			void Run();
+			void RunSocketThread();
 			void RunLocalThread(pid_t tid);
 
 			void HandleImportInterface();

@@ -32,9 +32,9 @@ namespace Core
 			friend uint32_t RuntimeProtocol::ImportSymbol(uint64_t supersymbolIndex, const Utils::Text::utf8 &name);
 			friend uint32_t RuntimeProtocol::ExportSymbol(uint64_t supersymbolIndex, const Utils::Text::utf8 &name);
 
-			private:
+			public:
 				static constexpr int SystemSocketFd = 3;
-
+			private:
 				static constexpr int ListenPseudoTid			= -0x1;
 				static constexpr int ImportInterfacePseudoTid	= -0x2;
 				static constexpr int ExportInterfacePseudoTid	= -0x3;
@@ -45,7 +45,6 @@ namespace Core
 
 				static std::shared_ptr<LocalRuntime> GetInstance();
 
-				boost::iostreams::stream<boost::iostreams::file_descriptor> mSystemSocketStream;
 				std::mutex mSystemSocketMutex;
 				std::queue<boost::thread> mRemoteThreads;
 

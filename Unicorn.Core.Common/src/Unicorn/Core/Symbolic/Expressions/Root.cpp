@@ -1,6 +1,7 @@
-#include <Unicorn/Utils/hash.hpp>
-#include <memory>
 #include "Root.hpp"
+
+#include <memory>
+#include <Unicorn/Utils/Hash/hash.hpp>
 
 using namespace std;
 

@@ -5,11 +5,17 @@
 #include <tuple>
 #include <vector>
 
-//#include "Unicorn/Core/Symbolic/Common/Standard.hpp"
+#include <boost/uuid/nil_generator.hpp>
+#include <boost/uuid/uuid_io.hpp>
+
+#include <Unicorn/Utils/Id.hpp>
+
+#include "Unicorn/Core/Symbolic/Common/Standard.hpp"
 
 //#include "Unicorn/Core/Symbolic/Codecs/ArrayCodec.hpp"
 //#include "Unicorn/Core/Symbolic/Codecs/EncodingTaggedObjectCodec.hpp"
 //#include "Unicorn/Core/Symbolic/Codecs/ExpressionCodec.hpp"
+#include "Unicorn/Core/Symbolic/Codecs/IdCodec.hpp"
 #include "Unicorn/Core/Symbolic/Codecs/ListCodec.hpp"
 #include "Unicorn/Core/Symbolic/Codecs/ObjectCodec.hpp"
 #include "Unicorn/Core/Symbolic/Codecs/PrimitiveCodec.hpp"
@@ -19,6 +25,9 @@
 
 using namespace std;
 //using namespace boost::endian;
+using namespace boost::uuids;
+
+using namespace Unicorn::Utils;
 
 //using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
@@ -42,7 +51,23 @@ namespace
 }
 */
 
-void Tests::TestCodecs()
+static void TestIdCodec()
+{
+	vector<char> data;
+	Id objectWrite = Id(UNICORN_CORE_SYMBOLIC_COMMON_STANDARD_INTERFACE_UUID, "Nachos");
+
+	auto codec = IdCodec();
+
+	data.reserve(codec.GetWriteSize(objectWrite));
+	codec.Write(objectWrite, data);
+
+	const char *dataRead = data.data();
+	auto objectRead = codec.Read<decltype(objectWrite)>(dataRead);
+
+	cout << "{" << to_string(objectRead.Uuid) << ", \"" << objectRead.ReverseDomainName << "\"}" << endl;
+}
+
+static void TestObjectCodec()
 {
 	vector<char> data;
 	vector<int32_t> objectWrite = { 0, 1, 10, 100, 1, 2, 4 };
@@ -64,4 +89,9 @@ void Tests::TestCodecs()
 		cout << item << " ";
 
 	cout << "}" << endl;
+}
+
+void Tests::TestCodecs()
+{
+	TestIdCodec();
 }

@@ -20,8 +20,6 @@
 
 using namespace std;
 
-using namespace boost::iostreams;
-
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Posix;
 using namespace Unicorn::Utils::Text;
@@ -57,7 +55,7 @@ NativeRuntime::~NativeRuntime()
 	check(close(mExecutableFd));
 
 	// TODO: Catch exceptions in destructor and log.
-	if (mPid == 0)
+	if (mPid != 0)
 		throw logic_error("Internal Unicorn Error: Runtime destroyed before stopped.");
 }
 
@@ -122,8 +120,6 @@ void NativeRuntime::HandleStart()
 		flags |= O_CLOEXEC;
 		check(fcntl(mSocketFd, F_SETFD, flags));
 
-		mSocket.open(file_descriptor(mSocketFd, file_descriptor_flags::never_close_handle));
-
 		mSocketThread = thread(&NativeRuntime::Run, this);
 	}
 }
@@ -141,11 +137,16 @@ void NativeRuntime::HandleStop()
 
 		mPid = 0;
 	}
+
+	if (mSocketThread.joinable())
+		mSocketThread.detach();
 }
 
 void NativeRuntime::Run()
 {
 	bool running = true;
+
+	std::thread innerSocketThread(bind(&NativeRuntime::RunSocketThread, this));
 
 	while (running)
 	{
@@ -159,78 +160,91 @@ void NativeRuntime::Run()
 			{
 				cout << "Client exited." << endl;
 
+				shutdown(mSocketFd, SHUT_RDWR);
+
 				running  = false;
+				innerSocketThread.join();
+
+				close(mSocketFd);
+				mPid = 0;
+
 				break;
 			}
-		}
-
-		// Listen for new local threads created by the native process.
-
-		pid_t tid;
-
-		if (recv(mSocketFd, &tid, sizeof(tid), 0) == (sizeof(tid)))
-		{
-			if (tid < 0)
-			{
-				switch (tid)
-				{
-					case ListenPseudoTid:
-					{
-						uint8_t response;
-						promise<detail::Channel> promise;
-
-						// If any request are in the queue,
-						if (mRemoteChannelRequests.pop(promise))
-						{
-							response = 1;
-							send(mSocketFd, &response, sizeof(response), 0);
-
-							if (recv(mSocketFd, &tid, sizeof(tid), 0) == (sizeof(tid)))
-								promise.set_value(Channel(this, tid));
-						}
-						else
-						{
-							// If there are no requests, let the client know we are good.
-
-							response = 0;
-							send(mSocketFd, &response, sizeof(response), 0);
-						}
-					}
-						break;
-					case ImportInterfacePseudoTid:
-						HandleImportInterface();
-						break;
-					case ExportInterfacePseudoTid:
-						HandleExportInterface();
-						break;
-					case ImportSymbolPseudoTid:
-						HandleImportSymbol();
-						break;
-					case ExportSymbolPseudoTid:
-						HandleExportSymbol();
-						break;
-					default:
-						throw logic_error("Invalid Runtime Command");
-						break;
-				}
-			}
-			else
-				mLocalChannelThreads.emplace(bind(&NativeRuntime::RunLocalThread, this, tid));
 		}
 
 		// Remove local threads that have ended.
 
 		if (!mLocalChannelThreads.empty())
 		{
-			// Move-Remove
-			boost::thread localThreadToRemove = move(mLocalChannelThreads.front());
-			mLocalChannelThreads.pop();
+			boost::thread localThreadToRemove;
 
-			// Put it back if it hasn't finished.
-			// TODO: This might not work. Confirm or something.
-			if (!localThreadToRemove.try_join_for(boost::chrono::milliseconds(0)))
-				mLocalChannelThreads.push(move(localThreadToRemove));
+			if (mLocalChannelThreads.pop(localThreadToRemove))
+			{
+				// Put it back if it hasn't finished.
+				// TODO: This might not work. Confirm or something.
+				if (!localThreadToRemove.try_join_for(boost::chrono::milliseconds(0)))
+					mLocalChannelThreads.push(move(localThreadToRemove));
+			}
 		}
+	}
+
+	Stop();
+}
+
+void NativeRuntime::RunSocketThread()
+{
+	// Listen for new local threads created by the native process.
+
+	pid_t tid;
+
+	while (check(recv(mSocketFd, &tid, sizeof(tid), 0)) == (sizeof(tid)))
+	{
+		if (tid < 0)
+		{
+			switch (tid)
+			{
+				case ListenPseudoTid:
+				{
+					uint8_t response;
+					promise<detail::Channel> promise;
+
+					// If any request are in the queue,
+					if (mRemoteChannelRequests.pop(promise))
+					{
+						response = 1;
+						send(mSocketFd, &response, sizeof(response), 0);
+
+						if (check(recv(mSocketFd, &tid, sizeof(tid), 0)) == (sizeof(tid)))
+							promise.set_value(Channel(this, tid));
+					}
+					else
+					{
+						// If there are no requests, let the client know we are good.
+
+						response = 0;
+						check(send(mSocketFd, &response, sizeof(response), 0));
+					}
+				}
+					break;
+				case ImportInterfacePseudoTid:
+					HandleImportInterface();
+					break;
+				case ExportInterfacePseudoTid:
+					HandleExportInterface();
+					break;
+				case ImportSymbolPseudoTid:
+					HandleImportSymbol();
+					break;
+				case ExportSymbolPseudoTid:
+					HandleExportSymbol();
+					break;
+				default:
+					throw logic_error("Invalid Runtime Command");
+					break;
+			}
+		}
+		else
+			mLocalChannelThreads.emplace(bind(&NativeRuntime::RunLocalThread, this, tid));
 	}
 }
 
@@ -247,35 +261,64 @@ void NativeRuntime::RunLocalThread(pid_t tid)
 
 void NativeRuntime::HandleImportInterface()
 {
-	// TODO: Implement
+	size_t messageSize;
 
-	throw logic_error("Internal Unicorn Error: Unimplemented Import Interface");
+	check(read(mSocketFd, &messageSize, sizeof(messageSize)));
+	unique_ptr<char[]> message(new char[messageSize]);
+	check(read(mSocketFd, message.get(), messageSize));
+	const char *messagePtr = message.get();
+
+	Id id = IdCodec().Read<Id>(messagePtr);
+
+	auto interfaceHalfIndex = GetInterfaceHalfIndex(ImportInterface(id));
+	check(write(mSocketFd, &interfaceHalfIndex, sizeof(interfaceHalfIndex)));
 }
 
 void NativeRuntime::HandleExportInterface()
 {
-	Id id = IdCodec().Read<Id>(mSocket);
-	auto interface = ExportInterface(id);
-	PrimitiveCodec<uint32_t>().Write(GetInterfaceHalfIndex(interface), mSocket);
-	flush(mSocket);
+	size_t messageSize;
+
+	check(read(mSocketFd, &messageSize, sizeof(messageSize)));
+	unique_ptr<char[]> message(new char[messageSize]);
+	check(read(mSocketFd, message.get(), messageSize));
+	const char *messagePtr = message.get();
+
+	Id id = IdCodec().Read<Id>(messagePtr);
+
+	auto interfaceHalfIndex = GetInterfaceHalfIndex(ExportInterface(id));
+	check(write(mSocketFd, &interfaceHalfIndex, sizeof(interfaceHalfIndex)));
 }
 
 void NativeRuntime::HandleImportSymbol()
 {
-	Symbol supersymbol = GetSymbol(PrimitiveCodec<uint64_t>().Read<uint64_t>(mSocket));
-	auto name = Utf8Codec().Read<utf8>(mSocket);
+	size_t messageSize;
 
-	PrimitiveCodec<uint32_t>().Write(GetSymbolHalfIndex(supersymbol.GetSubsymbol(name)), mSocket);
-	flush(mSocket);
+	check(read(mSocketFd, &messageSize, sizeof(messageSize)));
+	unique_ptr<char[]> message(new char[messageSize]);
+	check(read(mSocketFd, message.get(), messageSize));
+	const char *messagePtr = message.get();
+
+	Symbol supersymbol = GetSymbol(PrimitiveCodec<uint64_t>().Read<uint64_t>(messagePtr));
+	auto name = Utf8Codec().Read<utf8>(messagePtr);
+
+	uint32_t halfIndex = GetSymbolHalfIndex(supersymbol.GetSubsymbol(name));
+	check(write(mSocketFd, &halfIndex, sizeof(halfIndex)));
 }
 
 void NativeRuntime::HandleExportSymbol()
 {
-	Symbol supersymbol = GetSymbol(PrimitiveCodec<uint64_t>().Read<uint64_t>(mSocket));
-	auto name = Utf8Codec().Read<utf8>(mSocket);
+	size_t messageSize;
 
-	PrimitiveCodec<uint32_t>().Write(GetSymbolHalfIndex(supersymbol.GetOrCreateSubsymbol(name)), mSocket);
-	flush(mSocket);
+	check(read(mSocketFd, &messageSize, sizeof(messageSize)));
+	unique_ptr<char[]> message(new char[messageSize]);
+	check(read(mSocketFd, message.get(), messageSize));
+	const char *messagePtr = message.get();
+
+	Symbol supersymbol = GetSymbol(PrimitiveCodec<uint64_t>().Read<uint64_t>(messagePtr));
+	auto name = Utf8Codec().Read<utf8>(messagePtr);
+
+	uint32_t halfIndex = GetSymbolHalfIndex(supersymbol.GetOrCreateSubsymbol(name));
+	check(write(mSocketFd, &halfIndex, sizeof(halfIndex)));
 }
 
 Channel &NativeRuntime::GetChannel()

@@ -1,7 +1,7 @@
-#include <Unicorn/Utils/hash.hpp>
 #include "SymbolOf.hpp"
 
 #include <string>
+#include <Unicorn/Utils/Hash/hash.hpp>
 
 using namespace std;
 

@@ -3,14 +3,15 @@
 
 #include <string>
 #include <boost/uuid/uuid.hpp>
+#include <boost/uuid/uuid_io.hpp>
 
+#include "Hash/hash.hpp"
 #include "Text/utf.hpp"
 
 namespace Unicorn
 {
 namespace Utils
 {
-
 	/*!
 		\brief Represents unique identifiers used throughout the entire Unicorn platform.
 	*/
@@ -48,6 +49,9 @@ namespace Utils
 			bool operator>(const Id &rhs) const;
 			bool operator<=(const Id &rhs) const;
 			bool operator>=(const Id &rhs) const;
+
+			size_t hash_code() const;
+			Text::utf8 to_string() const;
 	};
 
 	inline bool Id::operator==(const Id &rhs) const
@@ -79,7 +83,29 @@ namespace Utils
 	{
 		return (Uuid != rhs.Uuid) ? (Uuid >= rhs.Uuid) : (ReverseDomainName >= rhs.ReverseDomainName);
 	}
+
+	inline size_t Id::hash_code() const
+	{
+		return combined_hash(Uuid, ReverseDomainName);
+	}
+
+	inline Text::utf8 Id::to_string() const
+	{
+		return "{" + boost::uuids::to_string(Uuid) + ", \"" + ReverseDomainName + "\"}";
+	}
 }
+}
+
+namespace std
+{
+	template <>
+	struct hash<Unicorn::Utils::Id>
+	{
+		size_t operator()(const Unicorn::Utils::Id &obj) const
+		{
+			return obj.hash_code();
+		}
+	};
 }
 
 #endif

@@ -1,7 +1,7 @@
 #include "Return.hpp"
 
 #include <memory>
-#include <Unicorn/Utils/hash.hpp>
+#include <Unicorn/Utils/Hash/hash.hpp>
 
 using namespace std;
 

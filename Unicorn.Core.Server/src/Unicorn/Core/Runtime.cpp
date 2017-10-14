@@ -72,8 +72,13 @@ uint32_t Runtime::GetSymbolHalfIndex(Symbol symbol)
 
 shared_ptr<Interface> Runtime::ImportInterface(const Utils::Id &id)
 {
-	// TODO: Implement.
-	throw logic_error("Internal Unicorn Error: Runtime::ImportInterface(Id) not implemented.");
+	if (mInterfacesById.count(id))
+		return mInterfacesById.at(id);
+	else
+	{
+		cout << "Failed to import " << id.to_string() << "." << endl;
+		throw logic_error("Internal Unicorn Error: Runtime::ImportInterface(Id) not implemented.");
+	}
 }
 
 void Runtime::ImportInterface(const std::shared_ptr<Interface> &interface, uint32_t halfIndex)
@@ -81,11 +86,15 @@ void Runtime::ImportInterface(const std::shared_ptr<Interface> &interface, uint3
 	unique_lock lk { mInterfacesMutex };
 
 	mInterfaces.left.insert({interface, halfIndex});
+	mInterfacesById.emplace(interface->GetId(), interface);
 }
 
 shared_ptr<Interface> Runtime::ExportInterface(const Utils::Id &id)
 {
 	unique_lock lk { mInterfacesMutex };
+
+	if (mInterfacesById.count(id))
+		return mInterfacesById.at(id);
 
 	for (uint32_t halfIndex = 0; halfIndex < Interface::MaxHalfIndex; ++halfIndex)
 	{
@@ -93,10 +102,9 @@ shared_ptr<Interface> Runtime::ExportInterface(const Utils::Id &id)
 		{
 			auto interface = shared_ptr<Interface>(new Interface(id, true));
 			mInterfaces.left.insert({interface, halfIndex});
+			mInterfacesById.emplace(interface->GetId(), interface);
 			return interface;
 		}
-		else if (mInterfaces.right.at(halfIndex)->GetId() == id)
-			return mInterfaces.right.at(halfIndex);
 	}
 
 	// TODO: Throw exception.

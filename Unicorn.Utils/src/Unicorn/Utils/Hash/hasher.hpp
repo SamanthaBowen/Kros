@@ -1,0 +1,75 @@
+#ifndef Unicorn_Utils_hasher_hpp
+#define Unicorn_Utils_hasher_hpp
+
+#include <functional>
+#include <iterator>
+
+#include "is_hashable.hpp"
+
+namespace Unicorn
+{
+namespace Utils
+{
+	template <typename T, typename Enable = void>
+	struct hasher;
+
+	template <typename... TArgs>
+	std::size_t combined_hash(TArgs&&... args);
+
+	template <typename T, class ItemHasher = Utils::hasher<std::remove_cv_t< std::remove_reference_t<decltype(*std::declval<T>().begin())> >>>
+	std::size_t collection_hash(T &&arg);
+
+	template <typename T>
+	struct hasher<T, std::enable_if_t<is_std_hashable_v<T>>>
+	{
+		size_t operator()(const T &obj) const
+		{
+			return std::hash<T>()(obj);
+		}
+	};
+
+	template <typename T>
+	struct hasher<T, std::enable_if_t<is_boost_hashable_v<T>>>
+	{
+		size_t operator()(const T &obj) const
+		{
+			return hash_value(obj);
+		}
+	};
+
+	template <typename T0, typename T1>
+	struct hasher<std::pair<T0, T1>>
+	{
+		size_t operator()(const std::pair<T0, T1> &obj) const
+		{
+			return combined_hash(obj.first, obj.second);
+		}
+	};
+
+	template <typename T>
+	struct hasher
+	<
+		T,
+		std::enable_if_t
+		<
+			!is_std_hashable_v<T>,
+			std::void_t
+			<
+				decltype(std::begin(std::declval<T>())),
+				decltype(++std::begin(std::declval<T>())),
+				decltype(std::end(std::declval<T>()))
+			>
+		>
+	>
+	{
+		size_t operator()(const T &obj) const
+		{
+			return collection_hash(obj);
+		}
+	};
+}
+}
+
+#include "hash.hpp"
+
+#endif

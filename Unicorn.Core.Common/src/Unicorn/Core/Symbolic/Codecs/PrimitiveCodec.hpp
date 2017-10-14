@@ -92,7 +92,7 @@ namespace Codecs
 
 			template <typename U, typename In>
 			auto Read(In &in) const ->
-				decltype(in >> std::declval<T&>(), U(std::declval<T>()))
+				decltype(in >> std::declval<char&>(), U(std::declval<T>()))
 			{
 				T val;
 

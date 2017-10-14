@@ -1,6 +1,6 @@
 #include "SymbolicStruct.hpp"
 
-#include <Unicorn/Utils/hash.hpp>
+#include <Unicorn/Utils/Hash/hash.hpp>
 
 using namespace std;
 

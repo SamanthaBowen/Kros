@@ -1,7 +1,7 @@
 #ifndef Unicorn_Core_RemoteReference_hpp
 #define Unicorn_Core_RemoteReference_hpp
 
-#include <Unicorn/Utils/hash.hpp>
+#include <Unicorn/Utils/Hash/hash.hpp>
 #include <cstdint>
 
 #include <Unicorn/Utils/Text/utf.hpp>

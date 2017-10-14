@@ -1,15 +1,14 @@
-#ifndef Unicorn_Utils_combined_hash_hpp
-#define Unicorn_Utils_combined_hash_hpp
+#ifndef Unicorn_Utils_hash_hpp
+#define Unicorn_Utils_hash_hpp
 
 #include <boost/functional/hash.hpp>
+
+#include "hasher.hpp"
 
 namespace Unicorn
 {
 namespace Utils
 {
-	template <typename T>
-	struct hasher;
-
 	namespace detail
 	{
 		struct identity_hash
@@ -49,7 +48,7 @@ namespace Utils
 					seed,
 					identity_hash
 					(
-						std::hash< std::remove_cv_t< std::remove_reference_t<T0> > >()(arg0)
+						Utils::hasher< std::remove_cv_t< std::remove_reference_t<T0> > >()(arg0)
 					)
 				);
 				return hash_accumulator<TRemain...>()(seed, std::forward<TRemain&&>(argsRemain)...);
@@ -69,7 +68,7 @@ namespace Utils
 		return detail::hash_accumulator<TArgs...>()(0, std::forward<TArgs&&>(args)...);
 	}
 
-	template <template<typename T> class Hasher = Utils::hasher, typename T>
+	template <typename T, class ItemHasher>
 	std::size_t collection_hash(T &&arg)
 	{
 		size_t seed = 0;
@@ -79,39 +78,12 @@ namespace Utils
 			boost::hash_combine
 			(
 				seed,
-				detail::identity_hash(Hasher< std::remove_cv_t< std::remove_reference_t<decltype(item)> > >()(item))
+				detail::identity_hash(ItemHasher()(item))
 			);
 		}
 
 		return seed;
 	}
-
-	template <typename T>
-	struct hasher
-	{
-		size_t operator()(const T &obj) const
-		{
-			return std::hash<T>()(obj);
-		}
-	};
-
-	template <typename T0, typename T1>
-	struct hasher<std::pair<T0, T1>>
-	{
-		size_t operator()(const std::pair<T0, T1> &obj) const
-		{
-			return combined_hash(obj.first, obj.second);
-		}
-	};
-
-	/*template <typename T>
-	struct hasher<T, std::void_t<decltype(begin(std::declval<T>()), ++begin(std::declval<T>()), end(std::declval<T>()))>>
-	{
-		size_t operator()(const T &obj) const
-		{
-			return collection_hash(obj);
-		}
-	};*/
 }
 }
 

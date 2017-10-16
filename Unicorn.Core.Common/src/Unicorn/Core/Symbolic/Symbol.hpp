@@ -9,6 +9,7 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Interface.hpp"
+#include "Exceptions/SymbolNotFound.hpp"
 
 namespace Unicorn
 {

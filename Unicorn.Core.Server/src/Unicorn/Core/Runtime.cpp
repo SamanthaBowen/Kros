@@ -78,7 +78,7 @@ shared_ptr<Interface> Runtime::ImportInterface(const Utils::Id &id)
 			}
 		}
 
-		// TODO: Throw exception.
+		// TODO: Throw TooManyInterfaces exception.
 	}
 }
 
@@ -111,7 +111,7 @@ shared_ptr<Interface> Runtime::ExportInterface(const Utils::Id &id)
 			}
 		}
 
-		// TODO: Throw exception.
+		// TODO: Throw TooManyInterfaces exception.
 	}
 }
 

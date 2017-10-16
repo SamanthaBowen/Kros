@@ -57,9 +57,7 @@ Symbol Symbol::GetSubsymbol(const utf8 &name) const
 	else
 	{
 		if (mInterface->mExporting)
-		{
-			// TODO: Throw SymbolNotFound exception.
-		}
+			throw SymbolNotFound("Symbol not found in exported Interface.");
 		else
 			return Symbol(mInterface, mInterface->CreateSymbol(mHalfIndex, utf8(name)));
 	}
@@ -67,8 +65,6 @@ Symbol Symbol::GetSubsymbol(const utf8 &name) const
 
 Symbol Symbol::GetOrCreateSubsymbol(const utf8 &name) const
 {
-	// TODO: Different behavior for import and export.
-
 	if (mInterface->GetSymbolData(mHalfIndex)->SubsymbolsIndexesByName.count(name) > 0)
 		return Symbol(mInterface, mInterface->GetSymbolData(mHalfIndex)->SubsymbolsIndexesByName.at(name));
 	else

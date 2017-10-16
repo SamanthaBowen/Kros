@@ -250,6 +250,8 @@ void NativeRuntime::RunSocketThread()
 
 void NativeRuntime::RunLocalThread(pid_t tid)
 {
+	// TODO: Enter Runtime Context.
+
 	mChannelPtr.reset(new Channel(this, tid));
 	auto *channel = mChannelPtr.get();
 

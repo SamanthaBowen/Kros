@@ -142,7 +142,7 @@ namespace
 	}
 }
 
-SymbolicObject Channel::EvaluateImpl(const Expression &expression)
+SymbolicObject Channel::RemoteEvaluateImpl(const Expression &expression)
 {
 	// TODO: Enter correct RemoteCall Context.
 

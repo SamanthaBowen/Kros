@@ -1,4 +1,5 @@
 #include "Domain.hpp"
+#include "Unicorn/Core/Symbolic/Exceptions/InterfaceNotFound.hpp"
 
 using namespace std;
 using namespace Unicorn::Core;
@@ -144,9 +145,7 @@ shared_ptr<Interface> Domain::ImportInterface(const Utils::Id &id)
 			return interface;
 		}
 		else
-		{
-			// TODO: Throw InterfaceNotFoundException.
-		}
+			throw InterfaceNotFound("No Interface with the given ID was found in the Domain chain.");
 	}
 
 	return mInterfacesById.at(id);

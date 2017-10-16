@@ -77,8 +77,10 @@ void Channel::Touch()
 {
 }
 
-SymbolicObject Channel::EvaluateInternal(const Expression &expression)
+SymbolicObject Channel::RemoteEvaluateImpl(const Expression &expression)
 {
+	// TODO: Enter RemoteEvaluation Context.
+
 	stream<file_descriptor_sink> toSystem(file_descriptor_sink(mToSysFd, file_descriptor_flags::never_close_handle));
 	stream<file_descriptor_source> fromSystem(file_descriptor_source(mFromSysFd, file_descriptor_flags::never_close_handle));
 

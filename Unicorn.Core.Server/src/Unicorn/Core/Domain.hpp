@@ -58,6 +58,9 @@ namespace Core
 			boost::signals2::signal<void()> mStopping;
 			boost::signals2::signal<void()> mStopped;
 
+			std::unordered_map<Utils::Id, std::shared_ptr<Symbolic::Interface>> mInterfacesById;
+			std::mutex mInterfacesMutex;
+
 			std::unordered_map<RemoteReference, std::weak_ptr<RemoteObject>> mHostedObjects;
 			std::unordered_map<RemoteReference, std::shared_ptr<RemoteObject>> mUsingObjects;
 
@@ -78,6 +81,9 @@ namespace Core
 			void HandleRuntimeStopped(std::shared_ptr<Runtime> runtime);
 
 			// Symbolic
+			virtual std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id);
+			virtual void ImportInterface(const std::shared_ptr<Symbolic::Interface> &interface);
+			std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id);
 			std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref);
 			// TODO: void HostRemoteObject(RemoteReference reference);
 			std::shared_ptr<RemoteObject> GetOrCreateRemoteObjectToUse(RemoteReference ref);

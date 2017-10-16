@@ -16,6 +16,7 @@ namespace Unicorn
 namespace Core
 {
 	class Context;
+	class Domain;
 	class Runtime;
 
 	namespace Symbolic
@@ -43,6 +44,7 @@ namespace Core
 		{
 			friend class Symbolic::Symbol;
 			friend class Core::Context;
+			friend class Core::Domain;
 			friend class Core::Runtime;
 
 			friend Symbol CurrentContext::GetSymbol(uint64_t index);

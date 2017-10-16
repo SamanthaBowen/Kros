@@ -49,8 +49,11 @@ utf8 Symbol::GetFullName() const
 
 Symbol Symbol::GetSubsymbol(const utf8 &name) const
 {
-	if (mInterface->GetSymbolData(mHalfIndex)->SubsymbolsIndexesByName.count(name) > 0)
-		return Symbol(mInterface, mInterface->GetSymbolData(mHalfIndex)->SubsymbolsIndexesByName.at(name));
+	auto symbolData = mInterface->GetSymbolData(mHalfIndex);
+	auto &subsymbolsIndexesByName = symbolData->SubsymbolsIndexesByName;
+
+	if (subsymbolsIndexesByName.count(name) > 0)
+		return Symbol(mInterface, symbolData->SubsymbolsIndexesByName.at(name));
 	else
 	{
 		if (mInterface->mExporting)

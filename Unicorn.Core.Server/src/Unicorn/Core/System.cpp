@@ -1,30 +1,30 @@
+#include <Unicorn/Core/detail/Local/LocalRuntime.hpp>
 #include "System.hpp"
 
-#include "detail/Local/LocalNativeRuntime.hpp"
 
 using namespace std;
 
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::detail::Local;
 
-shared_ptr<LocalNativeRuntime> System::GetCurrentSystemLocalRuntime()
+shared_ptr<LocalRuntime> System::GetCurrentSystemLocalRuntime()
 {
-	static LocalNativeRuntime sSystemRuntime;
-	static shared_ptr<LocalNativeRuntime> sSystemRuntimePtr(&sSystemRuntime, [](auto *p){});
-
-	return sSystemRuntimePtr;
+	return System::GetCurrent()->mLocalRuntime;
 }
 
 std::shared_ptr<System> System::GetCurrent()
 {
-	static System sSystem;
+	static LocalRuntime sSystemRuntime;
+	static shared_ptr<LocalRuntime> sSystemRuntimePtr(&sSystemRuntime, [](auto *p){});
+	static System sSystem(sSystemRuntimePtr);
 	static shared_ptr<System> sSystemPtr(&sSystem, [](auto *p){});
 
 	return sSystemPtr;
 }
 
-System::System() :
-	Session({GetCurrentSystemLocalRuntime()})
+System::System(const shared_ptr<LocalRuntime> &localRuntime) :
+	Session({localRuntime}),
+	mLocalRuntime(localRuntime)
 {
 	// The system is already running. So let's make that nominally true.
 	mCurrentStatus = Status::Started;

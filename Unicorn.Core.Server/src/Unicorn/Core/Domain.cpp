@@ -130,6 +130,44 @@ void Domain::HandleRuntimeStopped(shared_ptr<Runtime> runtime)
 		Stop();
 }
 
+shared_ptr<Interface> Domain::ImportInterface(const Utils::Id &id)
+{
+	scoped_lock lock { mInterfacesMutex };
+
+	if (mInterfacesById.count(id) <= 0)
+	{
+		if (mParentActivity)
+		{
+			auto interface = mParentActivity->ImportInterface(id);
+
+			mInterfacesById.emplace(interface->GetId(), interface);
+			return interface;
+		}
+		else
+		{
+			// TODO: Throw InterfaceNotFoundException.
+		}
+	}
+
+	return mInterfacesById.at(id);
+}
+
+void Domain::ImportInterface(const shared_ptr<Interface> &interface)
+{
+	scoped_lock lock { mInterfacesMutex };
+
+	mInterfacesById.emplace(interface->GetId(), interface);
+}
+
+shared_ptr<Interface> Domain::ExportInterface(const Utils::Id &id)
+{
+	scoped_lock lock { mInterfacesMutex };
+
+	auto interface = shared_ptr<Interface>(new Interface(id, true));
+	mInterfacesById.emplace(interface->GetId(), interface);
+	return interface;
+}
+
 shared_ptr<RemoteObject> Domain::GetRemoteObject(RemoteReference ref)
 {
 	if (mHostedObjects.count(ref))

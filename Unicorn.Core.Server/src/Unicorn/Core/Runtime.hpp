@@ -50,7 +50,6 @@ namespace Core
 				boost::bimaps::unordered_set_of<std::shared_ptr<Symbolic::Interface>>,
 				boost::bimaps::unordered_set_of<uint32_t>
 			> mInterfaces;
-			std::unordered_map<Utils::Id, std::shared_ptr<Symbolic::Interface>> mInterfacesById;
 			std::shared_mutex mInterfacesMutex;
 
 			void Start();

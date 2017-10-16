@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_detail_Local_LocalNativeRuntime_hpp
-#define Unicorn_Core_detail_Local_LocalNativeRuntime_hpp
+#ifndef Unicorn_Core_detail_Local_LocalRuntime_hpp
+#define Unicorn_Core_detail_Local_LocalRuntime_hpp
 
 #include <config.hpp>
 
@@ -15,13 +15,13 @@ namespace Core
 	{
 	namespace Local
 	{
-		class LocalNativeRuntime :
+		class LocalRuntime :
 			public Runtime
 		{
 			friend class Core::System;
 
 			private:
-				LocalNativeRuntime() = default;
+				LocalRuntime() = default;
 				virtual void HandleStart() override final;
 				virtual void HandleStop() override final;
 		};

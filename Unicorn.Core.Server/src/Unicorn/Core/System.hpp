@@ -13,7 +13,7 @@ namespace Core
 	{
 	namespace Local
 	{
-		class LocalNativeRuntime;
+		class LocalRuntime;
 	}
 	}
 
@@ -29,9 +29,11 @@ namespace Core
 
 			virtual std::shared_ptr<System> GetSystem() override final;
 		private:
-			static std::shared_ptr<detail::Local::LocalNativeRuntime> GetCurrentSystemLocalRuntime();
+			static std::shared_ptr<detail::Local::LocalRuntime> GetCurrentSystemLocalRuntime();
 
-			System();
+			std::shared_ptr<detail::Local::LocalRuntime> mLocalRuntime;
+
+			System(const std::shared_ptr<detail::Local::LocalRuntime> &localRuntime);
 	};
 }
 }

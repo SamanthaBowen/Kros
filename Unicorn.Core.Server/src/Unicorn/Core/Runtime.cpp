@@ -62,12 +62,23 @@ uint32_t Runtime::GetSymbolHalfIndex(Symbol symbol)
 
 shared_ptr<Interface> Runtime::ImportInterface(const Utils::Id &id)
 {
-	if (mInterfacesById.count(id))
-		return mInterfacesById.at(id);
+	auto interface = mDomain->ImportInterface(id);
+	unique_lock lk { mInterfacesMutex };
+
+	if (mInterfaces.left.count(interface) > 0)
+		return interface;
 	else
 	{
-		cout << "Failed to import " << id.to_string() << "." << endl;
-		throw logic_error("Internal Unicorn Error: Runtime::ImportInterface(Id) not implemented.");
+		for (uint32_t halfIndex = 0; halfIndex < Interface::MaxHalfIndex; ++halfIndex)
+		{
+			if (mInterfaces.right.count(halfIndex) <= 0)
+			{
+				mInterfaces.left.insert({interface, halfIndex});
+				return interface;
+			}
+		}
+
+		// TODO: Throw exception.
 	}
 }
 
@@ -75,29 +86,33 @@ void Runtime::ImportInterface(const std::shared_ptr<Interface> &interface, uint3
 {
 	unique_lock lk { mInterfacesMutex };
 
+	mDomain->ImportInterface(interface);
 	mInterfaces.left.insert({interface, halfIndex});
-	mInterfacesById.emplace(interface->GetId(), interface);
 }
 
 shared_ptr<Interface> Runtime::ExportInterface(const Utils::Id &id)
 {
 	unique_lock lk { mInterfacesMutex };
 
-	if (mInterfacesById.count(id))
-		return mInterfacesById.at(id);
 
-	for (uint32_t halfIndex = 0; halfIndex < Interface::MaxHalfIndex; ++halfIndex)
+	auto interface = mDomain->ExportInterface(id);
+
+	if (mInterfaces.left.count(interface) > 0)
+		return interface;
+	else
 	{
-		if (mInterfaces.right.count(halfIndex) <= 0)
+		for (uint32_t halfIndex = 0; halfIndex < Interface::MaxHalfIndex; ++halfIndex)
 		{
-			auto interface = shared_ptr<Interface>(new Interface(id, true));
-			mInterfaces.left.insert({interface, halfIndex});
-			mInterfacesById.emplace(interface->GetId(), interface);
-			return interface;
+			if (mInterfaces.right.count(halfIndex) <= 0)
+			{
+				auto interface = shared_ptr<Interface>(new Interface(id, true));
+				mInterfaces.left.insert({interface, halfIndex});
+				return interface;
+			}
 		}
-	}
 
-	// TODO: Throw exception.
+		// TODO: Throw exception.
+	}
 }
 
 shared_ptr<RemoteObject> Runtime::GetRemoteObject(RemoteReference ref)

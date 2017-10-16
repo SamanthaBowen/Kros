@@ -77,7 +77,7 @@ void Channel::Touch()
 {
 }
 
-SymbolicObject Channel::RemoteEvaluateImpl(const Expression &expression)
+SymbolicObject Channel::LocalEvaluateImpl(const Expression &expression)
 {
 	// TODO: Enter RemoteEvaluation Context.
 

@@ -4,6 +4,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <shared_mutex>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -20,6 +21,7 @@ namespace Unicorn
 namespace Core
 {
 	class Activity;
+	class Context;
 	class RemoteObject;
 	class Runtime;
 	class Session;
@@ -29,6 +31,7 @@ namespace Core
 		public std::enable_shared_from_this<Domain>
 	{
 		friend class Core::Activity;
+		friend class Core::Context;
 		friend class Core::RemoteObject;
 		friend class Core::Runtime;
 		friend class Core::System;
@@ -54,7 +57,7 @@ namespace Core
 			Activity *mParentActivity;
 			std::unordered_set<std::shared_ptr<Runtime>> mPrimaryRuntimes;
 			std::unordered_set<std::shared_ptr<Runtime>> mRunningRuntimes;
-			std::mutex mRunningRuntimesMutex;
+			std::shared_mutex mRunningRuntimesMutex;
 			boost::signals2::signal<void()> mStopping;
 			boost::signals2::signal<void()> mStopped;
 
@@ -84,6 +87,9 @@ namespace Core
 			virtual std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id);
 			virtual void ImportInterface(const std::shared_ptr<Symbolic::Interface> &interface);
 			std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id);
+			virtual bool TryLocalEvaluateImpl(const Symbolic::Expressions::Expression &expression, Symbolic::SymbolicObject &result);
+
+			// Remote Objects
 			std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref);
 			// TODO: void HostRemoteObject(RemoteReference reference);
 			std::shared_ptr<RemoteObject> GetOrCreateRemoteObjectToUse(RemoteReference ref);

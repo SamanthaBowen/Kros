@@ -142,10 +142,11 @@ namespace
 	}
 }
 
-SymbolicObject Channel::RemoteEvaluateImpl(const Expression &expression)
+SymbolicObject Channel::LocalEvaluateImpl(const Expression &expression)
 {
 	// TODO: Enter correct RemoteCall Context.
 
+	// TODO: These streams need to be replaced.
 	stream<file_descriptor_sink> toRuntime(file_descriptor_sink(mToRtFd, file_descriptor_flags::never_close_handle));
 	stream<file_descriptor_source> fromRuntime(file_descriptor_source(mFromRtFd, file_descriptor_flags::never_close_handle));
 
@@ -173,19 +174,37 @@ SymbolicObject Channel::RemoteEvaluateImpl(const Expression &expression)
 				break;
 			case Expression::ExpressionType::Throw:
 			{
-				// TODO: auto &exceptionExpr = static_pointer_cast<const Throw>(result)->GetException();
+				auto &exceptionExpr = static_pointer_cast<const Throw>(result)->GetException();
 
-				// TODO: Evaluate exceptionExpr.
-				throw logic_error("Internal Unicorn Error: Throws not yet supported.");
+				if (exceptionExpr->GetType() == Expression::ExpressionType::Literal)
+				{
+					// TODO: throw static_pointer_cast<const Literal>(exceptionExpr)->GetValue<const std::exception &>();
+					throw logic_error("Internal Unicorn Error: Throwing not yet supported.");
+				}
+				else
+					throw BadEvaluation("Throw value expression must be a literal.");
 			}
 				break;
 			default:
-			{
-				// TODO: Local Evaluate
-
-				throw logic_error("Internal Unicorn Error: Local evaluate not yet supported.");
-			}
+				RemoteEvaluateImpl(expression);
 				break;
 		}
+	}
+}
+
+void Channel::RemoteEvaluateImpl(const Symbolic::Expressions::Expression &expression)
+{
+	try
+	{
+		SymbolicObject result = CurrentContext::EvaluateImpl(expression);
+
+		// TODO: Write Return(result).
+	}
+	catch (exception &ex)
+	{
+		// TODO: Allow SymbolicObject to hold arbitrary objects.
+		// TODO: SymbolicObject exSymbolic = ex;
+
+		// TODO: Write Throw(exSymbolic).
 	}
 }

@@ -20,6 +20,8 @@ namespace Core
 		{
 			friend class Core::System;
 
+			protected:
+				virtual bool TryLocalEvaluateImpl(const Symbolic::Expressions::Expression &expression, Symbolic::SymbolicObject &result) override final;
 			private:
 				LocalRuntime() = default;
 				virtual void HandleStart() override final;

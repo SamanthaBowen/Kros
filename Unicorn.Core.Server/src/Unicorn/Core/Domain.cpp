@@ -167,6 +167,19 @@ shared_ptr<Interface> Domain::ExportInterface(const Utils::Id &id)
 	return interface;
 }
 
+bool Domain::TryLocalEvaluateImpl(const Symbolic::Expressions::Expression &expression, SymbolicObject &result)
+{
+	shared_lock lock { mRunningRuntimesMutex };
+
+	for (auto &runtime : mRunningRuntimes)
+	{
+		if (runtime->TryLocalEvaluateImpl(expression, result))
+			return true;
+	}
+
+	return false;
+}
+
 shared_ptr<RemoteObject> Domain::GetRemoteObject(RemoteReference ref)
 {
 	if (mHostedObjects.count(ref))

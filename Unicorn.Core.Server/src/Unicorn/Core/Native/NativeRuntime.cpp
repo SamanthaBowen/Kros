@@ -28,6 +28,7 @@ using namespace Unicorn::Core::Native;
 using namespace Unicorn::Core::Native::detail;
 using namespace Unicorn::Core::Symbolic;
 using namespace Unicorn::Core::Symbolic::Codecs;
+using namespace Unicorn::Core::Symbolic::Expressions;
 
 static constexpr int ExecutableFd = NativeRuntime::ReservedFileDescriptors[1];
 
@@ -57,6 +58,13 @@ NativeRuntime::~NativeRuntime()
 	// TODO: Catch exceptions in destructor and log.
 	if (mPid != 0)
 		throw logic_error("Internal Unicorn Error: Runtime destroyed before stopped.");
+}
+
+bool NativeRuntime::TryLocalEvaluateImpl(const Expression &expression, SymbolicObject &result)
+{
+	// TODO: Use exports.
+	result = GetChannel().LocalEvaluateImpl(expression);
+	return true;
 }
 
 void NativeRuntime::HandleStart()

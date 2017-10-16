@@ -44,6 +44,8 @@ namespace Native
 			NativeRuntime(Utils::Text::utf8 &&executablePath, std::vector<Utils::Text::utf8> &&args, std::vector<Utils::Text::utf8> &&environment);
 			NativeRuntime(Utils::Text::utf8 &&executablePath, std::vector<Utils::Text::utf8> &&args, const std::vector<Utils::Text::utf8> &environment);
 			virtual ~NativeRuntime();
+		protected:
+			virtual bool TryLocalEvaluateImpl(const Symbolic::Expressions::Expression &expression, Symbolic::SymbolicObject &result) override final;
 		private:
 			using fd_t = int;
 

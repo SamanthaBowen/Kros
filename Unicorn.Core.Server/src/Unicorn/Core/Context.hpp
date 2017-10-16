@@ -3,6 +3,9 @@
 
 #include "RemoteObject.hpp"
 #include "Unicorn/Core/Symbolic/Symbol.hpp"
+#include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
+#include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
+#include "Unicorn/Core/Symbolic/Exceptions/BadEvaluation.hpp"
 
 namespace Unicorn
 {
@@ -18,6 +21,7 @@ namespace Core
 		uint64_t GetSymbolIndex(Symbolic::Symbol symbol);
 		std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id);
 		std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id);
+		Symbolic::SymbolicObject EvaluateImpl(const Symbolic::Expressions::Expression &expression);
 	}
 
 	class Context
@@ -37,6 +41,9 @@ namespace Core
 			virtual uint64_t GetSymbolIndex(const Symbolic::Symbol &symbol) = 0;
 			virtual std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id) = 0;
 			virtual std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id) = 0;
+			Symbolic::SymbolicObject EvaluateImpl(const Symbolic::Expressions::Expression &expression);
+
+			// Remote Objects
 			virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) = 0;
 			RemoteReference GetRemoteReference(const std::shared_ptr<RemoteObject> &obj);
 	};
@@ -59,6 +66,11 @@ namespace Core
 	inline std::shared_ptr<Symbolic::Interface> CurrentContext::ExportInterface(const Utils::Id &id)
 	{
 		return Context::GetCurrent()->ExportInterface(id);
+	}
+
+	inline Symbolic::SymbolicObject CurrentContext::EvaluateImpl(const Symbolic::Expressions::Expression &expression)
+	{
+		return Context::GetCurrent()->EvaluateImpl(expression);
 	}
 }
 }

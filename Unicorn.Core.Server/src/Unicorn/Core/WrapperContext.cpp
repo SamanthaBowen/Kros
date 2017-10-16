@@ -7,6 +7,11 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
 
+WrapperContext::WrapperContext(const shared_ptr<Context> &innerContext) :
+	mInnerContext(innerContext)
+{
+}
+
 shared_ptr<Domain> WrapperContext::GetDomain()
 {
 	return mInnerContext->GetDomain();

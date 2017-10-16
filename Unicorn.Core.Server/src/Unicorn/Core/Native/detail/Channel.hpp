@@ -31,20 +31,21 @@ namespace Native
 				bool GetIsConnected() const;
 
 				template <typename T>
-				T RemoteEvaluate(const Symbolic::Expressions::Expression &expression);
+				T LocalEvaluate(const Symbolic::Expressions::Expression &expression);
 			private:
 				NativeRuntime *mRuntime;
 				pid_t mTid;
 				int mFromRtFd;
 				int mToRtFd;
 
-				Symbolic::SymbolicObject RemoteEvaluateImpl(const Symbolic::Expressions::Expression &expression);
+				Symbolic::SymbolicObject LocalEvaluateImpl(const Symbolic::Expressions::Expression &expression);
+				void RemoteEvaluateImpl(const Symbolic::Expressions::Expression &expression);
 		};
 
 		template <typename T>
-		T Channel::RemoteEvaluate(const Symbolic::Expressions::Expression &expression)
+		T Channel::LocalEvaluate(const Symbolic::Expressions::Expression &expression)
 		{
-			return T(RemoteEvaluateImpl(expression));
+			return T(LocalEvaluateImpl(expression));
 		}
 	}
 }

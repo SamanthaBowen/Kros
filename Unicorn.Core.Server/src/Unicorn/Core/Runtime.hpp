@@ -42,6 +42,8 @@ namespace Core
 
 			uint32_t GetInterfaceHalfIndex(const std::shared_ptr<Symbolic::Interface> &interface);
 			uint32_t GetSymbolHalfIndex(Symbolic::Symbol symbol);
+
+			virtual bool TryLocalEvaluateImpl(const Symbolic::Expressions::Expression &expression, Symbolic::SymbolicObject &result) = 0;
 		private:
 			Domain *mDomain;
 

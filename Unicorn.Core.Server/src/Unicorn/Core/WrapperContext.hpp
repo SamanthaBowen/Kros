@@ -11,7 +11,7 @@ namespace Core
 		public Context
 	{
 		public:
-			WrapperContext() = default;
+			WrapperContext(const std::shared_ptr<Context> &innerContext);
 			virtual ~WrapperContext() = default;
 
 			virtual std::shared_ptr<Domain> GetDomain() override final;

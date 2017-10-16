@@ -2,6 +2,15 @@
 
 using namespace std;
 using namespace Unicorn::Core::detail::Local;
+using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::Expressions;
+
+bool LocalRuntime::TryLocalEvaluateImpl(const Expression &expression, SymbolicObject &result)
+{
+	// TODO: Use Exports.
+
+	return false;
+}
 
 void LocalRuntime::HandleStart()
 {

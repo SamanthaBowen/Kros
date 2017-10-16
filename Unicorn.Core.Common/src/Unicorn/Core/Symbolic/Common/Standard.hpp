@@ -34,7 +34,8 @@ namespace Common
 		namespace Accesslevel
 		{
 			DECLARE_SYMBOL(Private);
-			DECLARE_SYMBOL(ProtectedFragment);
+			DECLARE_SYMBOL(ProtectedDomain);
+			DECLARE_SYMBOL(StrictProtectedDomain);
 		}
 
 		DECLARE_GLOBAL_NAMESPACE(Standard, Object)

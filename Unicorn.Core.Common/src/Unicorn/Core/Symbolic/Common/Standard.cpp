@@ -10,7 +10,8 @@ using namespace Unicorn::Core::Symbolic::Common;
 
 DEFINE_MEMBER(Standard, Accesslevel, "accesslevel");
 	DEFINE_MEMBER(Standard::Accesslevel, Private, "private");
-	DEFINE_MEMBER(Standard::Accesslevel, ProtectedFragment, "protected-fragment");
+	DEFINE_MEMBER(Standard::Accesslevel, ProtectedDomain, "protected-domain");
+	DEFINE_MEMBER(Standard::Accesslevel, StrictProtectedDomain, "strictprotected-domain");
 
 DEFINE_MEMBER(Standard, Object, "object");
 	DEFINE_MEMBER(Standard::Object, Class, "class");

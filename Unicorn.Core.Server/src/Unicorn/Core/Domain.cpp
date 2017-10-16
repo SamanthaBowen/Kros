@@ -28,11 +28,6 @@ shared_ptr<Session> Domain::GetSession()
 	return mParentActivity ? mParentActivity->GetSession() : nullptr;
 }
 
-shared_ptr<Domain> Domain::GetDomain()
-{
-	return shared_from_this();
-}
-
 void Domain::Start(shared_ptr<Activity> parentActivity)
 {
 	if (!parentActivity)
@@ -133,26 +128,6 @@ void Domain::HandleRuntimeStopped(shared_ptr<Runtime> runtime)
 
 	if (mPrimaryRuntimes.count(runtime) > 0)
 		Stop();
-}
-
-Symbol Domain::GetSymbol(uint64_t index)
-{
-	throw logic_error("This probably shouldn't be a virtual function of Context... just Runtime and WrapperContext.");
-}
-
-uint64_t Domain::GetSymbolIndex(const Symbol &symbol)
-{
-	throw logic_error("This probably shouldn't be a virtual function of Context... just Runtime and WrapperContext.");
-}
-
-shared_ptr<Interface> Domain::ImportInterface(const Utils::Id &id)
-{
-	throw logic_error("This probably shouldn't be a virtual function of Context... just Runtime and WrapperContext.");
-}
-
-shared_ptr<Interface> Domain::ExportInterface(const Utils::Id &id)
-{
-	throw logic_error("This probably shouldn't be a virtual function of Context... just Runtime and WrapperContext.");
 }
 
 shared_ptr<RemoteObject> Domain::GetRemoteObject(RemoteReference ref)

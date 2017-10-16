@@ -11,16 +11,6 @@ Runtime::Runtime() :
 {
 }
 
-shared_ptr<System> Runtime::GetSystem()
-{
-	return mDomain ? mDomain->GetSystem() : nullptr;
-}
-
-shared_ptr<Session> Runtime::GetSession()
-{
-	return mDomain ? mDomain->GetSession() : nullptr;
-}
-
 shared_ptr<Domain> Runtime::GetDomain()
 {
 	return mDomain->shared_from_this();

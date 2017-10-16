@@ -8,6 +8,7 @@ namespace Unicorn
 {
 namespace Core
 {
+	class Domain;
 	class Session;
 	class System;
 
@@ -27,8 +28,8 @@ namespace Core
 			Context() = default;
 			virtual ~Context() = default;
 
-			virtual std::shared_ptr<System> GetSystem() = 0;
-			virtual std::shared_ptr<Session> GetSession() = 0;
+			std::shared_ptr<System> GetSystem();
+			std::shared_ptr<Session> GetSession();
 			virtual std::shared_ptr<Domain> GetDomain() = 0;
 
 			// Symbolic
@@ -58,6 +59,28 @@ namespace Core
 	inline std::shared_ptr<Symbolic::Interface> CurrentContext::ExportInterface(const Utils::Id &id)
 	{
 		return Context::GetCurrent()->ExportInterface(id);
+	}
+}
+}
+
+#include "Domain.hpp"
+
+namespace Unicorn
+{
+namespace Core
+{
+	inline std::shared_ptr<System> Context::GetSystem()
+	{
+		auto domain = GetDomain();
+
+		return domain ? domain->GetSystem() : nullptr;
+	}
+
+	inline std::shared_ptr<Session> Context::GetSession()
+	{
+		auto domain = GetDomain();
+
+		return domain ? domain->GetSession() : nullptr;
 	}
 
 	inline RemoteReference Context::GetRemoteReference(const std::shared_ptr<RemoteObject> &obj)

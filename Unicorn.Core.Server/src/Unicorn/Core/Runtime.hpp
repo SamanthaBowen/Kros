@@ -27,8 +27,6 @@ namespace Core
 		public:
 			virtual ~Runtime() = default;
 
-			virtual std::shared_ptr<System> GetSystem() override final;
-			virtual std::shared_ptr<Session> GetSession() override final;
 			virtual std::shared_ptr<Domain> GetDomain() override final;
 
 			// Symbolic

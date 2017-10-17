@@ -12,6 +12,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <boost/filesystem/operations.hpp>
+
 #include <Unicorn/Utils/Id.hpp>
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
@@ -20,6 +22,8 @@
 #include "Unicorn/Core/Symbolic/Codecs/IdCodec.hpp"
 
 using namespace std;
+
+using namespace boost::filesystem;
 
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Posix;
@@ -31,30 +35,39 @@ using namespace Unicorn::Core::Symbolic;
 using namespace Unicorn::Core::Symbolic::Codecs;
 using namespace Unicorn::Core::Symbolic::Expressions;
 
-static constexpr int ExecutableFd = NativeRuntime::ReservedFileDescriptors[1];
-
-NativeRuntime::NativeRuntime(utf8 &&executablePath, vector<utf8> &&args, vector<utf8> &&environment) :
-	mExecutableFd(),
-	mArgs(args),
-	mEnvironment(environment),
+NativeRuntime::NativeRuntime(Info &&info) :
+	mInfo(move(info)),
 	mPid(0),
 	mSocketFd()
 {
-	// If an exception is thrown, the NativeRuntime is never created and, therefore, mExecutableFd will always be correctly reserved.
-	mExecutableFd =
-		check
+	mExecutionDirectoryPath = unique_path(temp_directory_path() / ".0.Unicorn.Core.Native.%%%%%%%%%%%%%%%%");
+	cout << "Created execution directory \"" << mExecutionDirectoryPath.string() << "\"." << endl;
+	create_directory(mExecutionDirectoryPath);
+
+	if (!mInfo.Executable)
+		throw logic_error("Executable must be non-null.");
+
+	mExecutablePath = mExecutionDirectoryPath / "Unknown Domain";
+	copy_file("/proc/self/fd/" + to_string(mInfo.Executable->mPayloadFd), mExecutablePath);
+
+	for (const auto &libraryPair : mInfo.Libraries)
+	{
+		if (!libraryPair.second)
+			throw logic_error("Library must be non-null.");
+		if (!libraryPair.second->GetIsExecutable())
+			throw logic_error("Executable Module must have IsExecutable be true.");
+
+		copy_file
 		(
-			open
-			(
-				static_cast<const string &>(executablePath).c_str(),
-				O_RDONLY | O_CLOEXEC
-			)
+			"/proc/self/fd/" + to_string(libraryPair.second->mPayloadFd),
+			mExecutionDirectoryPath / static_cast<const string &>(libraryPair.first)
 		);
+	}
 }
 
 NativeRuntime::~NativeRuntime()
 {
-	check(close(mExecutableFd));
+	remove_all(mExecutionDirectoryPath);
 
 	// TODO: Catch exceptions in destructor and log.
 	if (mPid != 0)
@@ -73,6 +86,11 @@ void NativeRuntime::HandleStart()
 	int socketPair[2];
 	check(socketpair(AF_UNIX, SOCK_DGRAM , 0, socketPair));
 
+	string executablePathStr = mExecutablePath.string();
+	auto environment = mInfo.Environment;
+
+	environment.push_back("LD_LIBRARY_PATH=\"" + mExecutionDirectoryPath.string() + "\"");
+
 	auto childPid = fork();
 
 	if (childPid == 0)
@@ -81,27 +99,27 @@ void NativeRuntime::HandleStart()
 
 		try
 		{
+			// Move client's socket end's file descriptor.
 			close(socketPair[1]);
 			check(dup3(socketPair[0], SystemSocketFd, 0));
 			close(socketPair[0]);
 
-			// For security/privacy, the executable is moved to a uninformative file descriptor.
-			check(dup3(mExecutableFd, ExecutableFd, O_CLOEXEC));
-			close(mExecutableFd);
-
-			const char **args = new const char*[mArgs.size() + 1];
+			// Turn args into a null-terminated array of cstrings.
+			const char **args = new const char*[mInfo.Args.size() + 1];
 			size_t argI;
-			for (argI = 0; argI < mArgs.size(); ++argI)
-				args[argI] = static_cast<const string &>(mArgs[argI]).c_str();
+			for (argI = 0; argI < mInfo.Args.size(); ++argI)
+				args[argI] = static_cast<const string &>(mInfo.Args[argI]).c_str();
 			args[argI] = nullptr;
 
-			const char **envs = new const char*[mEnvironment.size() + 1];
+			// Turn environment into a null-terminated array of cstrings.
+			const char **envs = new const char*[environment.size() + 1];
 			size_t envI;
-			for (envI = 0; envI < mEnvironment.size(); ++envI)
-				envs[envI] = static_cast<const string &>(mEnvironment[envI]).c_str();
+			for (envI = 0; envI < environment.size(); ++envI)
+				envs[envI] = static_cast<const string &>(environment[envI]).c_str();
 			envs[envI] = nullptr;
 
-			check(fexecve(ExecutableFd, const_cast<char**>(args), const_cast<char**>(envs)));
+			// Execute.
+			check(execve(executablePathStr.c_str(), const_cast<char**>(args), const_cast<char**>(envs)));
 
 			// No need to clean up arrays, because we either successfully executed, or we are terminating soon.
 		}
@@ -109,8 +127,8 @@ void NativeRuntime::HandleStart()
 		{
 			cout << "Exception: " << ex.what() << endl;
 
+			// Close client's socket end.
 			close(SystemSocketFd);
-			close(ExecutableFd);
 
 			// TODO: Use IPC to send exception. Context::Throw(ex).
 			quick_exit(1);

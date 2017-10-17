@@ -15,7 +15,7 @@ namespace
 {
 	stack<shared_ptr<Context>> &GetContextStack()
 	{
-		static thread_local stack<shared_ptr<Context>> stStack({ Runtime::GetCurrent() });
+		static thread_local stack<shared_ptr<Context>> stStack({ System::GetCurrentSystemLocalRuntime() });
 
 		return stStack;
 	}

@@ -24,13 +24,12 @@ namespace Core
 
 		public:
 			static std::shared_ptr<System> GetCurrent();
+			static std::shared_ptr<detail::Local::LocalRuntime> GetCurrentSystemLocalRuntime();
 
 			virtual ~System() = default;
 
 			virtual std::shared_ptr<System> GetSystem() override final;
 		private:
-			static std::shared_ptr<detail::Local::LocalRuntime> GetCurrentSystemLocalRuntime();
-
 			std::shared_ptr<detail::Local::LocalRuntime> mLocalRuntime;
 
 			System(const std::shared_ptr<detail::Local::LocalRuntime> &localRuntime);

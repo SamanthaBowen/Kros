@@ -7,9 +7,11 @@
 #include <future>
 #include <memory>
 #include <thread>
+#include <unordered_map>
 #include <vector>
 #include <queue>
 
+#include <boost/filesystem/path.hpp>
 #include <boost/iostreams/device/file_descriptor.hpp>
 #include <boost/iostreams/stream.hpp>
 #include <boost/lockfree/queue.hpp>
@@ -20,6 +22,7 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 #include <Unicorn/Utils/Threadsafe/threadsafe_queue.hpp>
 
+#include "NativeModule.hpp"
 #include "Unicorn/Core/Runtime.hpp"
 
 namespace Unicorn
@@ -41,8 +44,16 @@ namespace Native
 		public:
 			static const std::array<int, 3> ReservedFileDescriptors;
 
-			NativeRuntime(Utils::Text::utf8 &&executablePath, std::vector<Utils::Text::utf8> &&args, std::vector<Utils::Text::utf8> &&environment);
-			NativeRuntime(Utils::Text::utf8 &&executablePath, std::vector<Utils::Text::utf8> &&args, const std::vector<Utils::Text::utf8> &environment);
+			struct Info
+			{
+				std::shared_ptr<NativeModule> Executable;
+				std::unordered_map<Utils::Text::utf8, std::shared_ptr<NativeModule>> Libraries;
+				std::vector<Utils::Text::utf8> Args;
+				std::vector<Utils::Text::utf8> Environment;
+			};
+
+			NativeRuntime(const Info &info);
+			NativeRuntime(Info &&info);
 			virtual ~NativeRuntime();
 		protected:
 			virtual bool TryLocalEvaluateImpl(const Symbolic::Expressions::Expression &expression, Symbolic::SymbolicObject &result) override final;
@@ -57,10 +68,10 @@ namespace Native
 			static constexpr int ImportSymbolPseudoTid		= -0x4;
 			static constexpr int ExportSymbolPseudoTid		= -0x5;
 
-			// TODO: NativeModule
-			fd_t mExecutableFd;
-			std::vector<Utils::Text::utf8> mArgs;
-			std::vector<Utils::Text::utf8> mEnvironment;
+			boost::filesystem::path mExecutionDirectoryPath;
+			boost::filesystem::path mExecutablePath;
+			Info mInfo;
+			// TODO: LD_PRELOAD libraries or whatever.
 
 			pid_t mPid;
 
@@ -89,13 +100,8 @@ namespace Native
 
 	inline constexpr std::array<int, 3> NativeRuntime::ReservedFileDescriptors = {3, 4, 5};
 
-	inline NativeRuntime::NativeRuntime
-	(
-		Utils::Text::utf8 &&executablePath,
-		std::vector<Utils::Text::utf8> &&args,
-		const std::vector<Utils::Text::utf8> &environment
-	) :
-		NativeRuntime(std::move(executablePath), std::move(args), std::vector<Utils::Text::utf8>(environment))
+	inline NativeRuntime::NativeRuntime(const Info &info) :
+		NativeRuntime(Info(info))
 	{
 	}
 }

@@ -128,6 +128,11 @@ namespace Text
 				{
 					mData.reserve(newCapacity);
 				}
+
+				decltype(auto) c_str() const
+				{
+					return mData.c_str();
+				}
 		};
 	}
 }

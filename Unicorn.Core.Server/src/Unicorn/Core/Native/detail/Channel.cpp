@@ -16,6 +16,8 @@ extern "C"
 
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
+#include "Unicorn/Core/ContextScope.hpp"
+#include "Unicorn/Core/RemoteCall.hpp"
 #include "Unicorn/Core/Native/NativeRuntime.hpp"
 #include "Unicorn/Core/Symbolic/Codecs/ExpressionCodec.hpp"
 #include "Unicorn/Core/Symbolic/Codecs/ObjectCodec.hpp"
@@ -144,7 +146,7 @@ namespace
 
 SymbolicObject Channel::LocalEvaluateImpl(const Expression &expression)
 {
-	// TODO: Enter correct RemoteCall Context.
+	ContextScope scope(make_shared<RemoteCall>(mRuntime->shared_from_this(), Context::GetCurrent()));
 
 	// TODO: These streams need to be replaced.
 	stream<file_descriptor_sink> toRuntime(file_descriptor_sink(mToRtFd, file_descriptor_flags::never_close_handle));

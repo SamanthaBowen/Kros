@@ -17,6 +17,9 @@ namespace Core
 
 	namespace CurrentContext
 	{
+		void Enter(std::shared_ptr<Context> &&context);
+		void Exit();
+
 		Symbolic::Symbol GetSymbol(uint64_t index);
 		uint64_t GetSymbolIndex(Symbolic::Symbol symbol);
 		std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id);

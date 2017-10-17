@@ -1,7 +1,9 @@
-#include "detail/Local/LocalRuntime.hpp"
 #include "Context.hpp"
 
+#include <stack>
+
 #include "System.hpp"
+#include "detail/Local/LocalRuntime.hpp"
 
 using namespace std;
 
@@ -9,11 +11,34 @@ using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
 using namespace Unicorn::Core::Symbolic::Expressions;
 
+namespace
+{
+	stack<shared_ptr<Context>> &GetContextStack()
+	{
+		static thread_local stack<shared_ptr<Context>> stStack({ Runtime::GetCurrent() });
+
+		return stStack;
+	}
+}
+
+void CurrentContext::Enter(shared_ptr<Context> &&context)
+{
+	GetContextStack().push(move(context));
+}
+
+void CurrentContext::Exit()
+{
+	auto &stack = GetContextStack();
+
+	if (stack.size() <= 1)
+		throw logic_error("Internal Unicorn Error: Context Stack Error");
+
+	stack.pop();
+}
+
 const std::shared_ptr<Context> &Context::GetCurrent()
 {
-	static thread_local std::shared_ptr<Context> stContextPtr = System::GetCurrentSystemLocalRuntime();
-
-	return stContextPtr;
+	return GetContextStack().top();
 }
 
 SymbolicObject Context::EvaluateImpl(const Expression &expression)

@@ -16,6 +16,7 @@
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
 #include "detail/Channel.hpp"
+#include "Unicorn/Core/ContextScope.hpp"
 #include "Unicorn/Core/Symbolic/Codecs/IdCodec.hpp"
 
 using namespace std;
@@ -258,7 +259,7 @@ void NativeRuntime::RunSocketThread()
 
 void NativeRuntime::RunLocalThread(pid_t tid)
 {
-	// TODO: Enter Runtime Context.
+	ContextScope scope(shared_from_this());
 
 	mChannelPtr.reset(new Channel(this, tid));
 	auto *channel = mChannelPtr.get();

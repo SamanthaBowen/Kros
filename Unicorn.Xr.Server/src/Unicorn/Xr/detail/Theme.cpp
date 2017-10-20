@@ -1,5 +1,6 @@
 #include "Theme.hpp"
 
+#include <array>
 #include <cmath>
 
 #include <OgreFontManager.h>
@@ -86,7 +87,7 @@ static TexturePtr GenerateCubeTexture(const string &name, const array<ColourValu
 				for (int ur = 0; ur < 2; ++ur)
 				{
 					ColourValue colour =
-						cornerColours[(d << 3) + (s << 2) + (!vr << 1) + ur];
+						cornerColours.at((d << 3) + (s << 2) + (!vr << 1) + ur);
 
 					PixelUtil::packColour(colour, pixelFormat, data);
 					data += delta;

@@ -4,7 +4,6 @@
 // Inspiration and Plenty of Code from http://www.ogre3d.org/tikiwiki/tiki-index.php?page=MovableText, which is placed in the Public Domain.
 
 #include <string>
-#include <boost/utility/string_view.hpp>
 
 #include <OgreFont.h>
 #include <OgreSimpleRenderable.h>
@@ -65,7 +64,7 @@ namespace detail
 			void UpdateTextInfo();
 			void WriteLogicial(const std::u32string &text);
 			void WriteLtrVisual(const std::u32string &text);
-			void WriteLtrVisualLine(const boost::u32string_view &text, void *&buf, Ogre::Vector3 left);
+			void WriteLtrVisualLine(const std::u32string_view &text, void *&buf, Ogre::Vector3 left);
 	};
 }
 }

@@ -16,7 +16,7 @@ Root::Root(XrSession *session, Ogre::SceneNode *sceneNode) :
 
 	AddParentChangedHandler
 	(
-		[this](auto &&o, auto &&n)
+		[](auto &&o, auto &&n)
 		{
 			if (n)
 				throw logic_error("Root can not have a parent.");

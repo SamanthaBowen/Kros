@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Geometry_Box_hpp
 
 #include <array>
+#include <cmath>
 
 #include <boost/optional/optional.hpp>
 #include <boost/qvm/vec.hpp>

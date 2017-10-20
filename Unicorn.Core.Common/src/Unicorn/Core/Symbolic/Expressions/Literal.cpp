@@ -57,6 +57,14 @@ Expression::ExpressionType Literal::GetType() const
 	return ExpressionType::Literal;
 }
 
+poly<Expression> Literal::Substituted(const Expression &oldExpression, const Expression &newExpression) const
+{
+	if (equals(oldExpression))
+		return newExpression;
+	else
+		return *this;
+}
+
 bool Literal::PatternMatches
 (
 	const Expression &expression,

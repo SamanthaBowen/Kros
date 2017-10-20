@@ -20,6 +20,11 @@ Throw::Throw(Expression &&exception) :
 {
 }
 
+Throw::Throw(poly<Expression> &&exception) :
+	mException(move(exception)->clone_shared())
+{
+}
+
 bool Throw::equals(const Expression &other) const
 {
 	if (ExpressionType::Throw == other.GetType())
@@ -61,6 +66,14 @@ utf8 Throw::ToString() const
 Expression::ExpressionType Throw::GetType() const
 {
 	return ExpressionType::Throw;
+}
+
+poly<Expression> Throw::Substituted(const Expression &oldExpression, const Expression &newExpression) const
+{
+	if (equals(oldExpression))
+		return newExpression;
+	else
+		return Throw(mException->Substituted(oldExpression, newExpression));
 }
 
 bool Throw::PatternMatches

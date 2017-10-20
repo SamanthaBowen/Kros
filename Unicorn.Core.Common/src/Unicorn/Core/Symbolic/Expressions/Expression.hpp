@@ -7,6 +7,7 @@
 #include <Unicorn/Utils/cloneable.hpp>
 #include <Unicorn/Utils/comparable.hpp>
 #include <Unicorn/Utils/equatable.hpp>
+#include <Unicorn/Utils/poly.hpp>
 #include <Unicorn/Utils/Macros/HashableMacros.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
@@ -54,10 +55,16 @@ namespace Expressions
 			template <typename Stream>
 			static std::shared_ptr<Expression> deserialize(Stream &&stream);
 
-			virtual ~Expression();
+			virtual ~Expression() = default;
 
 			virtual Utils::Text::utf8 ToString() const = 0;
 			virtual ExpressionType GetType() const = 0;
+
+			virtual Utils::poly<Expression> Substituted
+			(
+				const Expression &oldExpression,
+				const Expression &newExpression
+			) const = 0;
 
 			virtual bool PatternMatches
 			(

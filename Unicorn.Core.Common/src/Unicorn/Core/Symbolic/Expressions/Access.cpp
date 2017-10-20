@@ -22,6 +22,12 @@ Access::Access(Expression &&container, Symbol &&member) :
 {
 }
 
+Access::Access(poly<Expression> &&container, Symbol &&member) :
+	mContainer(move(container)->clone_shared()),
+	mMember(move(member))
+{
+}
+
 bool Access::equals(const Expression &other) const
 {
 	if (ExpressionType::Access == other.GetType())
@@ -75,6 +81,14 @@ utf8 Access::ToString() const
 Expression::ExpressionType Access::GetType() const
 {
 	return ExpressionType::Access;
+}
+
+poly<Expression> Access::Substituted(const Expression &oldExpression, const Expression &newExpression) const
+{
+	if (equals(oldExpression))
+		return newExpression;
+	else
+		return Access(mContainer->Substituted(oldExpression, newExpression), mMember);
 }
 
 bool Access::PatternMatches

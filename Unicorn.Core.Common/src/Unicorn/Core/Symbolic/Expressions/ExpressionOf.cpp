@@ -20,6 +20,11 @@ ExpressionOf::ExpressionOf(Expression &&expression) :
 {
 }
 
+ExpressionOf::ExpressionOf(poly<Expression> &&expression) :
+	mExpression(move(expression)->clone_shared())
+{
+}
+
 bool ExpressionOf::equals(const Expression &other) const
 {
 	if (ExpressionType::ExpressionOf == other.GetType())
@@ -61,6 +66,14 @@ utf8 ExpressionOf::ToString() const
 Expression::ExpressionType ExpressionOf::GetType() const
 {
 	return ExpressionType::ExpressionOf;
+}
+
+poly<Expression> ExpressionOf::Substituted(const Expression &oldExpression, const Expression &newExpression) const
+{
+	if (equals(oldExpression))
+		return newExpression;
+	else
+		return *this;
 }
 
 bool ExpressionOf::PatternMatches

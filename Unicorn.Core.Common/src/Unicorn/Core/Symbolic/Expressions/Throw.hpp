@@ -33,6 +33,7 @@ namespace Expressions
 			Throw() = delete;
 			explicit Throw(const Expression &exception);
 			explicit Throw(Expression &&exception);
+			explicit Throw(Utils::poly<Expression> &&exception);
 
 			virtual bool equals(const Expression &other) const override;
 			virtual bool less_than(const Expression &other) const override;
@@ -42,6 +43,12 @@ namespace Expressions
 
 			virtual Utils::Text::utf8 ToString() const override;
 			virtual ExpressionType GetType() const override;
+
+			virtual Utils::poly<Expression> Substituted
+			(
+				const Expression &oldExpression,
+				const Expression &newExpression
+			) const override;
 
 			virtual bool PatternMatches
 			(

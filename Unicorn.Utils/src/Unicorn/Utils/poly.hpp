@@ -95,15 +95,36 @@ namespace Utils
 			}
 
 			//! Implicit Cast
-			operator const T &() const
+			operator const T &() const&
+			{
+				return *mValue;
+			}
+
+			explicit operator const T &() &
+			{
+				return *mValue;
+			}
+
+			explicit operator const T &() &&
 			{
 				return *mValue;
 			}
 
 			//! Implicit Cast
-			operator T &()
+			operator T &() &
 			{
 				return *mValue;
+			}
+
+			explicit operator T &() &&
+			{
+				return *mValue;
+			}
+
+			//! Implicit Cast
+			operator T &&() &&
+			{
+				return std::move(*mValue);
 			}
 
 			//! Explicitly access polymorphic value.

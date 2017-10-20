@@ -20,6 +20,11 @@ Return::Return(Expression &&value) :
 {
 }
 
+Return::Return(Utils::poly<Expression> &&value) :
+	mValue(move(value)->clone_shared())
+{
+}
+
 bool Return::equals(const Expression &other) const
 {
 	if (ExpressionType::Return == other.GetType())
@@ -61,6 +66,14 @@ utf8 Return::ToString() const
 Expression::ExpressionType Return::GetType() const
 {
 	return ExpressionType::Return;
+}
+
+poly<Expression> Return::Substituted(const Expression &oldExpression, const Expression &newExpression) const
+{
+	if (equals(oldExpression))
+		return newExpression;
+	else
+		return Return(mValue->Substituted(oldExpression, newExpression));
 }
 
 bool Return::PatternMatches

@@ -33,6 +33,7 @@ namespace Expressions
 			Invoke() = delete;
 			explicit Invoke(const Expression &procedure);
 			explicit Invoke(Expression &&procedure);
+			explicit Invoke(Utils::poly<Expression> &&procedure);
 
 			virtual bool equals(const Expression &other) const override;
 			virtual bool less_than(const Expression &other) const override;
@@ -43,11 +44,17 @@ namespace Expressions
 			virtual Utils::Text::utf8 ToString() const override;
 			virtual ExpressionType GetType() const override;
 
+			virtual Utils::poly<Expression> Substituted
+			(
+				const Expression &oldExpression,
+				const Expression &newExpression
+			) const override final;
+
 			virtual bool PatternMatches
 			(
 				const Expression &expression,
 				std::unordered_map<Symbol, std::shared_ptr<const Expression>> &placeholderValues
-			) const override;
+			) const override final;
 		private:
 			std::shared_ptr<const Expression> mProcedure;
 	};

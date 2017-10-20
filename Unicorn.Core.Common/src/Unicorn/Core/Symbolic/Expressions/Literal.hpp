@@ -54,11 +54,17 @@ namespace Core
 					virtual Utils::Text::utf8 ToString() const override;
 					virtual ExpressionType GetType() const override;
 
+					virtual Utils::poly<Expression> Substituted
+					(
+						const Expression &oldExpression,
+						const Expression &newExpression
+					) const override final;
+
 					virtual bool PatternMatches
 					(
 						const Expression &expression,
 						std::unordered_map<Symbol, std::shared_ptr<const Expression>> &placeholderValues
-					) const override;
+					) const override final;
 
 					template <typename T>
 					T GetValue() const;

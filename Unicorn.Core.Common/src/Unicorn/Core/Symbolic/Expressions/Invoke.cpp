@@ -20,6 +20,11 @@ Invoke::Invoke(Expression &&procedure) :
 {
 }
 
+Invoke::Invoke(poly<Expression> &&procedure) :
+	mProcedure(move(procedure)->clone_shared())
+{
+}
+
 bool Invoke::equals(const Expression &other) const
 {
 	if (ExpressionType::Invoke == other.GetType())
@@ -61,6 +66,14 @@ utf8 Invoke::ToString() const
 Expression::ExpressionType Invoke::GetType() const
 {
 	return ExpressionType::Invoke;
+}
+
+poly<Expression> Invoke::Substituted(const Expression &oldExpression, const Expression &newExpression) const
+{
+	if (equals(oldExpression))
+		return newExpression;
+	else
+		return Invoke(mProcedure->Substituted(oldExpression, newExpression));
 }
 
 bool Invoke::PatternMatches

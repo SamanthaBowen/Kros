@@ -20,6 +20,11 @@ Apply::Apply(Expression &&function, Expression &&argument) :
 {
 }
 
+Apply::Apply(poly<Expression> &&function, poly<Expression> &&argument) :
+	mFunction(move(function)->clone_shared()), mArgument(move(argument)->clone_shared())
+{
+}
+
 bool Apply::equals(const Expression &other) const
 {
 	if (ExpressionType::Apply == other.GetType())
@@ -62,6 +67,14 @@ utf8 Apply::ToString() const
 Expression::ExpressionType Apply::GetType() const
 {
 	return ExpressionType::Apply;
+}
+
+poly<Expression> Apply::Substituted(const Expression &oldExpression, const Expression &newExpression) const
+{
+	if (equals(oldExpression))
+		return newExpression;
+	else
+		return Apply(mFunction->Substituted(oldExpression, newExpression), mArgument->Substituted(oldExpression, newExpression));
 }
 
 bool Apply::PatternMatches

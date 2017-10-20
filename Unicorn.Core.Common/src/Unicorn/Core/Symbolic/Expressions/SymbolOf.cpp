@@ -61,6 +61,14 @@ Expression::ExpressionType SymbolOf::GetType() const
 	return ExpressionType::SymbolOf;
 }
 
+poly<Expression> SymbolOf::Substituted(const Expression &oldExpression, const Expression &newExpression) const
+{
+	if (equals(oldExpression))
+		return newExpression;
+	else
+		return *this;
+}
+
 bool SymbolOf::PatternMatches
 (
 	const Expression &expression,

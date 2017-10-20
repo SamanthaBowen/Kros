@@ -43,26 +43,6 @@ NativeRuntime::NativeRuntime(Info &&info) :
 	mExecutionDirectoryPath = unique_path(temp_directory_path() / ".0.Unicorn.Core.Native.%%%%%%%%%%%%%%%%");
 	cout << "Created execution directory \"" << mExecutionDirectoryPath.string() << "\"." << endl;
 	create_directory(mExecutionDirectoryPath);
-
-	if (!mInfo.Executable)
-		throw logic_error("Executable must be non-null.");
-
-	mExecutablePath = mExecutionDirectoryPath / "Unknown Domain";
-	copy_file("/proc/self/fd/" + to_string(mInfo.Executable->mPayloadFd), mExecutablePath);
-
-	for (const auto &libraryPair : mInfo.Libraries)
-	{
-		if (!libraryPair.second)
-			throw logic_error("Library must be non-null.");
-		if (!libraryPair.second->GetIsExecutable())
-			throw logic_error("Executable Module must have IsExecutable be true.");
-
-		copy_file
-		(
-			"/proc/self/fd/" + to_string(libraryPair.second->mPayloadFd),
-			mExecutionDirectoryPath / static_cast<const string &>(libraryPair.first)
-		);
-	}
 }
 
 NativeRuntime::~NativeRuntime()
@@ -81,15 +61,48 @@ bool NativeRuntime::TryLocalEvaluateImpl(const Expression &expression, SymbolicO
 	return true;
 }
 
+void NativeRuntime::SetupExecutionDirectory()
+{
+	create_directory(mExecutionDirectoryPath / "bin");
+	create_directory(mExecutionDirectoryPath / "lib");
+
+	if (!mInfo.Executable)
+		throw logic_error("Executable must be non-null.");
+
+	mExecutablePath = mExecutionDirectoryPath / "bin" / "native runtime";
+	copy_file("/proc/self/fd/" + to_string(mInfo.Executable->mPayloadFd), mExecutablePath);
+
+	for (const auto &libraryPair : mInfo.LibraryIds)
+	{
+		auto libraryModule = GetModule<NativeModule>(libraryPair.second);
+
+		if (!libraryModule)
+			throw logic_error("Library must be non-null.");
+		if (!libraryModule->GetIsExecutable())
+			throw logic_error("Executable Module must have IsExecutable be true.");
+
+		copy_file
+		(
+			"/proc/self/fd/" + to_string(libraryModule->mPayloadFd),
+			mExecutionDirectoryPath / "lib" / static_cast<const string &>(libraryPair.first)
+		);
+	}
+}
+
 void NativeRuntime::HandleStart()
 {
+	if (mPid != 0)
+		throw logic_error("Attempted to start a Native Runtime that was already running.");
+
+	SetupExecutionDirectory();
+
 	int socketPair[2];
 	check(socketpair(AF_UNIX, SOCK_DGRAM , 0, socketPair));
 
 	string executablePathStr = mExecutablePath.string();
 	auto environment = mInfo.Environment;
 
-	environment.push_back("LD_LIBRARY_PATH=\"" + mExecutionDirectoryPath.string() + "\"");
+	environment.push_back("LD_LIBRARY_PATH=" + (mExecutionDirectoryPath / "lib").string());
 
 	auto childPid = fork();
 

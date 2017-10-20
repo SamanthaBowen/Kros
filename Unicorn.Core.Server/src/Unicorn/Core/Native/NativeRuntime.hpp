@@ -47,7 +47,7 @@ namespace Native
 			struct Info
 			{
 				std::shared_ptr<NativeModule> Executable;
-				std::unordered_map<Utils::Text::utf8, std::shared_ptr<NativeModule>> Libraries;
+				std::unordered_map<Utils::Text::utf8, Utils::Id> LibraryIds;
 				std::vector<Utils::Text::utf8> Args;
 				std::vector<Utils::Text::utf8> Environment;
 			};
@@ -82,6 +82,8 @@ namespace Native
 			Utils::Threadsafe::threadsafe_queue<std::promise<detail::Channel>> mRemoteChannelRequests;
 			boost::thread_specific_ptr<detail::Channel> mChannelPtr;
 			Utils::Threadsafe::threadsafe_queue<boost::thread> mLocalChannelThreads;
+
+			void SetupExecutionDirectory();
 
 			virtual void HandleStart() override;
 			virtual void HandleStop() override;

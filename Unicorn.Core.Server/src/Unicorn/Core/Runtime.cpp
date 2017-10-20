@@ -94,11 +94,13 @@ shared_ptr<Interface> Runtime::ExportInterface(const Utils::Id &id)
 {
 	unique_lock lk { mInterfacesMutex };
 
-
 	auto interface = mDomain->ExportInterface(id);
 
 	if (mInterfaces.left.count(interface) > 0)
+	{
+		mExportedInterfaces.insert(interface);
 		return interface;
+	}
 	else
 	{
 		for (uint32_t halfIndex = 0; halfIndex < Interface::MaxHalfIndex; ++halfIndex)
@@ -107,6 +109,7 @@ shared_ptr<Interface> Runtime::ExportInterface(const Utils::Id &id)
 			{
 				auto interface = shared_ptr<Interface>(new Interface(id, true));
 				mInterfaces.left.insert({interface, halfIndex});
+				mExportedInterfaces.insert(interface);
 				return interface;
 			}
 		}

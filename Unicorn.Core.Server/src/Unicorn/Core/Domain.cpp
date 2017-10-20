@@ -2,6 +2,8 @@
 #include "Unicorn/Core/Symbolic/Exceptions/InterfaceNotFound.hpp"
 
 using namespace std;
+using namespace Unicorn::Utils;
+
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
 
@@ -120,6 +122,17 @@ void Domain::AttachRuntime(std::shared_ptr<Runtime> runtime)
 	}
 }
 
+shared_ptr<Module> Domain::GetModule(const Id &id)
+{
+	if (mParentActivity)
+		return mParentActivity->GetModule(id);
+	else
+	{
+		// TODO: Throw ModuleNotFound.
+		return mParentActivity->GetModule(id);
+	}
+}
+
 void Domain::HandleRuntimeStopped(shared_ptr<Runtime> runtime)
 {
 	{
@@ -167,17 +180,17 @@ shared_ptr<Interface> Domain::ExportInterface(const Utils::Id &id)
 	return interface;
 }
 
-bool Domain::TryLocalEvaluateImpl(const Symbolic::Expressions::Expression &expression, SymbolicObject &result)
+shared_ptr<Runtime> Domain::GetExprotingRuntime(const shared_ptr<Interface> &interface)
 {
 	shared_lock lock { mRunningRuntimesMutex };
 
 	for (auto &runtime : mRunningRuntimes)
 	{
-		if (runtime->TryLocalEvaluateImpl(expression, result))
-			return true;
+		if (runtime->mExportedInterfaces.count(interface) > 0)
+			return runtime;
 	}
 
-	return false;
+	return nullptr;
 }
 
 shared_ptr<RemoteObject> Domain::GetRemoteObject(RemoteReference ref)

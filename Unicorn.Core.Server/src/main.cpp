@@ -14,6 +14,7 @@
 
 using namespace std;
 
+using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Posix;
 using namespace Unicorn::Utils::Text;
 
@@ -61,23 +62,16 @@ int main(int argc, char **argv, char *envp[])
 
 		runtimeInfo.Executable = NativeModule::Qnd("com.example.Test", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/Unicorn.Core.Client/Debug/Unicorn.Core.Client");
 
-		auto boostAtomic = NativeModule::Qnd("org.boost.Boost.Atomic", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/external/boost/stage/lib/libboost_atomic.so.1.66.0");
-		auto boostChrono = NativeModule::Qnd("org.boost.Boost.Chrono", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/external/boost/stage/lib/libboost_chrono.so.1.66.0");
-		auto boostFilesystem = NativeModule::Qnd("org.boost.Boost.Filesystem", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/external/boost/stage/lib/libboost_filesystem.so.1.66.0");
-		auto boostIostreams = NativeModule::Qnd("org.boost.Boost.Iostreams", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/external/boost/stage/lib/libboost_iostreams.so.1.66.0");
-		auto boostLocale = NativeModule::Qnd("org.boost.Boost.Locale", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/external/boost/stage/lib/libboost_locale.so.1.66.0");
-		auto boostSystem = NativeModule::Qnd("org.boost.Boost.System", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/external/boost/stage/lib/libboost_system.so.1.66.0");
-		auto boostThread = NativeModule::Qnd("org.boost.Boost.Thread", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/external/boost/stage/lib/libboost_thread.so.1.66.0");
-		auto unicornUtils = NativeModule::Qnd("0.Unicorn.Utils.C++", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/Unicorn.Utils/Debug/Unicorn.Utils.so");
+		auto nilUuid = boost::uuids::nil_uuid();
 
-		runtimeInfo.Libraries.insert({"libboost_atomic.so.1.66.0", boostAtomic});
-		runtimeInfo.Libraries.insert({"libboost_chrono.so.1.66.0", boostChrono});
-		runtimeInfo.Libraries.insert({"libboost_filesystem.so.1.66.0", boostFilesystem});
-		runtimeInfo.Libraries.insert({"libboost_iostreams.so.1.66.0", boostIostreams});
-		runtimeInfo.Libraries.insert({"libboost_locale.so.1.66.0", boostLocale});
-		runtimeInfo.Libraries.insert({"libboost_system.so.1.66.0", boostSystem});
-		runtimeInfo.Libraries.insert({"libboost_thread.so.1.66.0", boostThread});
-		runtimeInfo.Libraries.insert({"Unicorn.Utils.so", unicornUtils});
+		runtimeInfo.LibraryIds.insert({"libboost_atomic.so.1.66.0", Id(nilUuid, "org.boost.Boost.Atomic")});
+		runtimeInfo.LibraryIds.insert({"libboost_chrono.so.1.66.0", Id(nilUuid, "org.boost.Boost.Chrono")});
+		runtimeInfo.LibraryIds.insert({"libboost_filesystem.so.1.66.0", Id(nilUuid, "org.boost.Boost.Filesystem")});
+		runtimeInfo.LibraryIds.insert({"libboost_iostreams.so.1.66.0", Id(nilUuid, "org.boost.Boost.Iostreams")});
+		runtimeInfo.LibraryIds.insert({"libboost_locale.so.1.66.0", Id(nilUuid, "org.boost.Boost.Locale")});
+		runtimeInfo.LibraryIds.insert({"libboost_system.so.1.66.0", Id(nilUuid, "org.boost.Boost.System")});
+		runtimeInfo.LibraryIds.insert({"libboost_thread.so.1.66.0", Id(nilUuid, "org.boost.Boost.Thread")});
+		runtimeInfo.LibraryIds.insert({"Unicorn.Utils.so", Id(nilUuid, "0.Unicorn.Utils.C++")});
 
 		runtimeInfo.Args = { "Unicorn.Core.Client" };
 		runtimeInfo.Environment = {};

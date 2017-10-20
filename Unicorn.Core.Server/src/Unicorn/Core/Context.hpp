@@ -12,6 +12,7 @@ namespace Unicorn
 namespace Core
 {
 	class Domain;
+	class Module;
 	class Session;
 	class System;
 
@@ -49,6 +50,9 @@ namespace Core
 			// Remote Objects
 			virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) = 0;
 			RemoteReference GetRemoteReference(const std::shared_ptr<RemoteObject> &obj);
+		protected:
+			template <typename TModule = Module>
+			std::shared_ptr<TModule> GetModule(const Utils::Id &id);
 	};
 
 	inline Symbolic::Symbol CurrentContext::GetSymbol(uint64_t index)
@@ -102,9 +106,16 @@ namespace Core
 	{
 		return obj->mRef;
 	}
+
+	template <typename TModule>
+	std::shared_ptr<TModule> Context::GetModule(const Utils::Id &id)
+	{
+		return std::static_pointer_cast<TModule>(GetDomain()->GetModule(id));
+	}
 }
 }
 
+#include "Module.hpp"
 #include "Session.hpp"
 #include "System.hpp"
 

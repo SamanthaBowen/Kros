@@ -27,6 +27,8 @@ namespace Core
 			// TODO: std::unordered_set<std::shared_ptr<Application>> mForkedApplications;
 
 			Session(std::unordered_set<std::shared_ptr<Runtime>> &&runtimes);
+
+			virtual std::shared_ptr<Module> GetModule(const Utils::Id &id) override final;
 	};
 
 	inline std::shared_ptr<Session> Session::GetCurrent()

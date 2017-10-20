@@ -22,6 +22,7 @@ namespace Core
 {
 	class Activity;
 	class Context;
+	class Module;
 	class RemoteObject;
 	class Runtime;
 	class Session;
@@ -44,6 +45,8 @@ namespace Core
 			virtual std::shared_ptr<Session> GetSession();
 		protected:
 			void AttachRuntime(std::shared_ptr<Runtime> runtime);
+
+			virtual std::shared_ptr<Module> GetModule(const Utils::Id &id);
 		private:
 			enum class Status
 			{
@@ -87,7 +90,7 @@ namespace Core
 			virtual std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id);
 			virtual void ImportInterface(const std::shared_ptr<Symbolic::Interface> &interface);
 			std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id);
-			virtual bool TryLocalEvaluateImpl(const Symbolic::Expressions::Expression &expression, Symbolic::SymbolicObject &result);
+			std::shared_ptr<Runtime> GetExprotingRuntime(const std::shared_ptr<Interface> &interface);
 
 			// Remote Objects
 			std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref);
@@ -112,6 +115,7 @@ namespace Core
 }
 
 #include "Activity.hpp"
+#include "Module.hpp"
 #include "Runtime.hpp"
 
 #endif

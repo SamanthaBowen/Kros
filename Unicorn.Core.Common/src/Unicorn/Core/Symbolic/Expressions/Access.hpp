@@ -63,11 +63,17 @@ namespace Expressions
 				std::unordered_map<Symbol, std::shared_ptr<const Expression>> &placeholderValues
 			) const override;
 
+			const std::shared_ptr<const Expression> &GetContainer() const;
 			Symbol GetMember() const;
 		private:
 			std::shared_ptr<const Expression> mContainer;
 			Symbol mMember;
 	};
+
+	inline const std::shared_ptr<const Expression> &Access::GetContainer() const
+	{
+		return mContainer;
+	}
 
 	inline Symbol Access::GetMember() const
 	{

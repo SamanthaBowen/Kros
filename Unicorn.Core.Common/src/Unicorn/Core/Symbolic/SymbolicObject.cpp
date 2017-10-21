@@ -106,17 +106,22 @@ SymbolicObject::SymbolicObject(Symbol obj) :
 {
 }
 
+SymbolicObject::SymbolicObject(const Expression &obj) :
+	mVariant(poly<Expression>(obj))
+{
+}
+
 SymbolicObject::SymbolicObject(poly<Expression> obj) :
 	mVariant(move(obj))
 {
 }
 
 SymbolicObject::SymbolicObject(const shared_ptr<Expression> &obj) :
-	mVariant(poly<Expression>(obj->clone_unique()))
+	mVariant(poly<Expression>(*obj))
 {
 }
 
-SymbolicObject::SymbolicObject(SymbolicType &&obj) :
+SymbolicObject::SymbolicObject(SymbolicNamespace &&obj) :
 	mVariant(move(obj))
 {
 }
@@ -177,8 +182,8 @@ bool SymbolicObject::operator==(const SymbolicObject &rhs) const
 				return Get<Catagory::Symbol>() == rhs.Get<Catagory::Symbol>();
 			case Catagory::Expression:
 				return Get<Catagory::Expression>() == rhs.Get<Catagory::Expression>();
-			case Catagory::Type:
-				return Get<Catagory::Type>() == rhs.Get<Catagory::Type>();
+			case Catagory::Namespace:
+				return Get<Catagory::Namespace>() == rhs.Get<Catagory::Namespace>();
 			case Catagory::InstanceWithCanonical:
 				return Get<Catagory::InstanceWithCanonical>() == rhs.Get<Catagory::InstanceWithCanonical>();
 			case Catagory::ReferencedTransient:
@@ -223,8 +228,8 @@ bool SymbolicObject::operator!=(const SymbolicObject &rhs) const
 				return Get<Catagory::Symbol>() != rhs.Get<Catagory::Symbol>();
 			case Catagory::Expression:
 				return Get<Catagory::Expression>() != rhs.Get<Catagory::Expression>();
-			case Catagory::Type:
-				return Get<Catagory::Type>() != rhs.Get<Catagory::Type>();
+			case Catagory::Namespace:
+				return Get<Catagory::Namespace>() != rhs.Get<Catagory::Namespace>();
 			case Catagory::InstanceWithCanonical:
 				return Get<Catagory::InstanceWithCanonical>() != rhs.Get<Catagory::InstanceWithCanonical>();
 			case Catagory::ReferencedTransient:
@@ -270,8 +275,8 @@ bool SymbolicObject::operator<(const SymbolicObject &rhs) const
 				return Get<Catagory::Symbol>() < rhs.Get<Catagory::Symbol>();
 			case Catagory::Expression:
 				return Get<Catagory::Expression>() < rhs.Get<Catagory::Expression>();
-			case Catagory::Type:
-				return Get<Catagory::Type>() < rhs.Get<Catagory::Type>();
+			case Catagory::Namespace:
+				return Get<Catagory::Namespace>() < rhs.Get<Catagory::Namespace>();
 			case Catagory::InstanceWithCanonical:
 				return Get<Catagory::InstanceWithCanonical>() < rhs.Get<Catagory::InstanceWithCanonical>();
 			case Catagory::ReferencedTransient:
@@ -317,8 +322,8 @@ bool SymbolicObject::operator>(const SymbolicObject &rhs) const
 				return Get<Catagory::Symbol>() > rhs.Get<Catagory::Symbol>();
 			case Catagory::Expression:
 				return Get<Catagory::Expression>() > rhs.Get<Catagory::Expression>();
-			case Catagory::Type:
-				return Get<Catagory::Type>() > rhs.Get<Catagory::Type>();
+			case Catagory::Namespace:
+				return Get<Catagory::Namespace>() > rhs.Get<Catagory::Namespace>();
 			case Catagory::InstanceWithCanonical:
 				return Get<Catagory::InstanceWithCanonical>() > rhs.Get<Catagory::InstanceWithCanonical>();
 			case Catagory::ReferencedTransient:
@@ -364,8 +369,8 @@ bool SymbolicObject::operator<=(const SymbolicObject &rhs) const
 				return Get<Catagory::Symbol>() <= rhs.Get<Catagory::Symbol>();
 			case Catagory::Expression:
 				return Get<Catagory::Expression>() <= rhs.Get<Catagory::Expression>();
-			case Catagory::Type:
-				return Get<Catagory::Type>() <= rhs.Get<Catagory::Type>();
+			case Catagory::Namespace:
+				return Get<Catagory::Namespace>() <= rhs.Get<Catagory::Namespace>();
 			case Catagory::InstanceWithCanonical:
 				return Get<Catagory::InstanceWithCanonical>() <= rhs.Get<Catagory::InstanceWithCanonical>();
 			case Catagory::ReferencedTransient:
@@ -411,8 +416,8 @@ bool SymbolicObject::operator>=(const SymbolicObject &rhs) const
 				return Get<Catagory::Symbol>() >= rhs.Get<Catagory::Symbol>();
 			case Catagory::Expression:
 				return Get<Catagory::Expression>() >= rhs.Get<Catagory::Expression>();
-			case Catagory::Type:
-				return Get<Catagory::Type>() >= rhs.Get<Catagory::Type>();
+			case Catagory::Namespace:
+				return Get<Catagory::Namespace>() >= rhs.Get<Catagory::Namespace>();
 			case Catagory::InstanceWithCanonical:
 				return Get<Catagory::InstanceWithCanonical>() >= rhs.Get<Catagory::InstanceWithCanonical>();
 			case Catagory::ReferencedTransient:
@@ -455,8 +460,8 @@ size_t SymbolicObject::hash_code() const
 			return combined_hash(catagory, Get<Catagory::Symbol>());
 		case Catagory::Expression:
 			return combined_hash(catagory, Get<Catagory::Expression>());
-		case Catagory::Type:
-			return combined_hash(catagory, Get<Catagory::Type>());
+		case Catagory::Namespace:
+			return combined_hash(catagory, Get<Catagory::Namespace>());
 		case Catagory::InstanceWithCanonical:
 			return combined_hash(catagory, Get<Catagory::InstanceWithCanonical>());
 		case Catagory::ReferencedTransient:
@@ -550,8 +555,8 @@ utf8 SymbolicObject::to_string() const
 			return "symbol\"" + Get<Catagory::Symbol>().GetFullName() + '\"';
 		case Catagory::Expression:
 			return "expression\"" + Get<Catagory::Expression>()->ToString() + '\"';
-		case Catagory::Type:
-			return "type\"" + Get<Catagory::Type>().GetUniqueExpression().ToString() + '\"';
+		case Catagory::Namespace:
+			return "type\"" + Get<Catagory::Namespace>().GetUniqueExpression().ToString() + '\"';
 		case Catagory::InstanceWithCanonical:
 		{
 			auto &canonical = Get<Catagory::InstanceWithCanonical>();

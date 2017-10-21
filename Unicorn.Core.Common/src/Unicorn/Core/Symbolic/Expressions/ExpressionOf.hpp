@@ -55,9 +55,16 @@ namespace Expressions
 				const Expression &expression,
 				std::unordered_map<Symbol, std::shared_ptr<const Expression>> &placeholderValues
 			) const override;
+
+			const std::shared_ptr<const Expression> &GetExpression() const;
 		private:
 			std::shared_ptr<const Expression> mExpression;
 	};
+
+	inline const std::shared_ptr<const Expression> &ExpressionOf::GetExpression() const
+	{
+		return mExpression;
+	}
 }
 }
 }

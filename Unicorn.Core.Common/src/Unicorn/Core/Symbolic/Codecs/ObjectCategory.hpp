@@ -42,7 +42,7 @@ namespace Codecs
 		// Reflection				 (0x9_)
 		Symbol						= 0x90,
 		Expression					= 0x91,
-		Type						= 0x92,
+		Namespace					= 0x92,
 
 		// Custom					 (0xE_)
 		InstanceWithCanonical		= 0xE0,

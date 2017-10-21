@@ -17,12 +17,14 @@ namespace Unicorn
 {
 namespace Core
 {
+	class Context;
 	class Domain;
 
 	class Runtime :
 		public Context, public std::enable_shared_from_this<Runtime>
 	{
-		friend class Domain;
+		friend class Core::Context;
+		friend class Core::Domain;
 
 		public:
 			virtual ~Runtime() = default;

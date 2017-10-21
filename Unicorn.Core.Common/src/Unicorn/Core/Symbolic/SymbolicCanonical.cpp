@@ -7,7 +7,7 @@ using namespace Unicorn::Utils;
 
 using namespace Unicorn::Core::Symbolic;
 
-SymbolicCanonical::SymbolicCanonical(SymbolicType class_, const SymbolicObject &argument) :
+SymbolicCanonical::SymbolicCanonical(SymbolicNamespace class_, const SymbolicObject &argument) :
 	Class(class_),
 	Argument(make_unique<SymbolicObject>(argument))
 {

@@ -1,12 +1,11 @@
-#include "SymbolicType.hpp"
-
+#include <Unicorn/Core/Symbolic/SymbolicNamespace.hpp>
 #include "Common/Standard.hpp"
 
 using namespace std;
 using namespace Unicorn::Core::Symbolic;
 using namespace Unicorn::Core::Symbolic::Expressions;
 
-decltype(SymbolicType::sMappingFunctions) SymbolicType::sMappingFunctions =
+decltype(SymbolicNamespace::sMappingFunctions) SymbolicNamespace::sMappingFunctions =
 {
 	{ typeid(void), []() { return Common::Standard::Unit::expression().clone_unique(); } },
 	{ typeid(bool), []() { return Common::Standard::Bool::expression().clone_unique(); } },
@@ -22,15 +21,15 @@ decltype(SymbolicType::sMappingFunctions) SymbolicType::sMappingFunctions =
 	{ typeid(double), []() { return Common::Standard::Float::Apply(64).clone_unique(); } }
 };
 
-unique_ptr<Expression> SymbolicType::Express(std::type_index typeIndex)
+unique_ptr<Expression> SymbolicNamespace::Express(std::type_index typeIndex)
 {
-	if (SymbolicType::sMappingFunctions.count(typeIndex) > 0)
-		return SymbolicType::sMappingFunctions[typeIndex]();
+	if (SymbolicNamespace::sMappingFunctions.count(typeIndex) > 0)
+		return SymbolicNamespace::sMappingFunctions[typeIndex]();
 	else
 		throw logic_error("The given C++ type does not have a corresponding Symbolic type.");
 }
 
-SymbolicType::SymbolicType(std::type_index typeIndex) :
+SymbolicNamespace::SymbolicNamespace(std::type_index typeIndex) :
 	mUniqueExpression(Express(typeIndex))
 {
 }

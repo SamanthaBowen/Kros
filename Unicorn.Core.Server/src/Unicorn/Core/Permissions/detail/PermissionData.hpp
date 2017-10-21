@@ -29,7 +29,7 @@ namespace detail
 		}
 		*/
 
-		bool operator ==(const PermissionData &rhs) const
+		inline bool operator ==(const PermissionData &rhs) const
 		{
 			return Object == rhs.Object;
 		}

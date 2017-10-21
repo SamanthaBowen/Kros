@@ -2,9 +2,9 @@
 #define Unicorn_Core_Permissions_Permission_hpp
 
 #include <boost/any.hpp>
+#include <Unicorn/Core/Symbolic/SymbolicNamespace.hpp>
 #include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
 #include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
-#include "Unicorn/Core/Symbolic/SymbolicType.hpp"
 
 namespace Unicorn
 {
@@ -22,7 +22,7 @@ namespace Permissions
 			// These are not overridden outside of the server.
 			virtual Permission *clone() const& = 0;
 			virtual Permission *clone() && = 0;
-			virtual Symbolic::SymbolicType GetClass() const { return Symbolic::SymbolicType(typeid(this)); }
+			virtual Symbolic::SymbolicNamespace GetClass() const { return Symbolic::SymbolicNamespace(typeid(this)); }
 			virtual Symbolic::SymbolicObject GetCanonicalArgument() const = 0;
 
 			bool ImpliedBy(const Permission &other) const;

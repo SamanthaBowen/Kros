@@ -98,8 +98,8 @@ namespace Codecs
 				return U(SymbolCodec<EncodedOrder>().template Read<SymbolicObject>(in));
 			case ObjectCategory::Expression:
 				return U(ExpressionCodec<EncodedOrder>().template Read<SymbolicObject>(in));
-			case ObjectCategory::Type:
-				return U(SymbolicObject(ExpressionCodec<EncodedOrder>().template Read<SymbolicType>(in)));
+			case ObjectCategory::Namespace:
+				return U(SymbolicObject(ExpressionCodec<EncodedOrder>().template Read<SymbolicNamespace>(in)));
 			case ObjectCategory::InstanceWithCanonical:
 				return U(CanonicalCodec<EncodedOrder>().template Read<SymbolicObject>(in));
 			case ObjectCategory::ReferencedTransient:
@@ -157,8 +157,8 @@ namespace Codecs
 			case SymbolicObject::Catagory::Expression:
 				writeSize += ExpressionCodec<EncodedOrder>().GetWriteSize(obj.Get<SymbolicObject::Catagory::Expression>());
 				break;
-			case SymbolicObject::Catagory::Type:
-				writeSize += ExpressionCodec<EncodedOrder>().GetWriteSize(obj.Get<SymbolicObject::Catagory::Type>().GetUniqueExpression());
+			case SymbolicObject::Catagory::Namespace:
+				writeSize += ExpressionCodec<EncodedOrder>().GetWriteSize(obj.Get<SymbolicObject::Catagory::Namespace>().GetUniqueExpression());
 				break;
 			case SymbolicObject::Catagory::InstanceWithCanonical:
 				writeSize += CanonicalCodec<EncodedOrder>().GetWriteSize(obj.Get<SymbolicObject::Catagory::InstanceWithCanonical>());
@@ -232,9 +232,9 @@ namespace Codecs
 				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Expression), out);
 				ExpressionCodec<EncodedOrder>().Write(obj.Get<SymbolicObject::Catagory::Expression>(), out);
 				break;
-			case SymbolicObject::Catagory::Type:
-				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Type), out);
-				ExpressionCodec<EncodedOrder>().Write(obj.Get<SymbolicObject::Catagory::Type>().GetUniqueExpression(), out);
+			case SymbolicObject::Catagory::Namespace:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Namespace), out);
+				ExpressionCodec<EncodedOrder>().Write(obj.Get<SymbolicObject::Catagory::Namespace>().GetUniqueExpression(), out);
 				break;
 			case SymbolicObject::Catagory::InstanceWithCanonical:
 				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::InstanceWithCanonical), out);

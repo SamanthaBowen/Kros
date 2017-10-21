@@ -9,11 +9,11 @@
 #include <boost/container/set.hpp>
 #include <boost/container/vector.hpp>
 #include <boost/endian/conversion.hpp>
+#include <Unicorn/Core/Symbolic/SymbolicNamespace.hpp>
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Symbol.hpp"
-#include "SymbolicType.hpp"
 #include "SymbolicCanonical.hpp"
 #include "SymbolicStruct.hpp"
 #include "Exceptions/BadSymbolicCast.hpp"
@@ -28,7 +28,7 @@ namespace Core
 
 	namespace Symbolic
 	{
-		class SymbolicType;
+		class SymbolicNamespace;
 
 		namespace detail
 		{
@@ -67,7 +67,7 @@ namespace Core
 						Utils::Text::utf8,
 						Symbol,
 						Utils::poly<Expressions::Expression>,
-						SymbolicType,
+						SymbolicNamespace,
 						SymbolicCanonical,
 						std::shared_ptr<RemoteObject>
 					>;
@@ -88,7 +88,7 @@ namespace Core
 					Unicode					= 0x0A,
 					Symbol					= 0x0B,
 					Expression				= 0x0C,
-					Type					= 0x0D,
+					Namespace				= 0x0D,
 					InstanceWithCanonical	= 0x0E,
 					ReferencedTransient		= 0x0F,
 				};
@@ -149,9 +149,10 @@ namespace Core
 				SymbolicObject(SymbolicStruct &&obj);
 				SymbolicObject(const Utils::Text::utf8 &obj);
 				SymbolicObject(Symbol obj);
+				SymbolicObject(const Expressions::Expression &obj);
 				SymbolicObject(Utils::poly<Expressions::Expression> obj);
 				SymbolicObject(const std::shared_ptr<Expressions::Expression> &obj);
-				SymbolicObject(SymbolicType &&obj);
+				SymbolicObject(SymbolicNamespace &&obj);
 				SymbolicObject(SymbolicCanonical &&obj);
 				SymbolicObject(std::shared_ptr<RemoteObject> &&obj);
 
@@ -182,6 +183,9 @@ namespace Core
 
 				size_t hash_code() const;
 				Utils::Text::utf8 to_string() const;
+
+				template <typename T>
+				bool TryGet(T &out) const;
 
 				template <typename T>
 				T Get() const;
@@ -229,7 +233,7 @@ namespace Symbolic
 		template <> struct ValueGetter<Utils::Text::utf8> { Utils::Text::utf8 operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<Symbol> { Symbol operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<Utils::poly<Expressions::Expression>> { Utils::poly<Expressions::Expression> operator()(const SymbolicObject &obj) const; };
-		template <> struct ValueGetter<SymbolicType> { SymbolicType operator()(const SymbolicObject &obj) const; };
+		template <> struct ValueGetter<SymbolicNamespace> { SymbolicNamespace operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<SymbolicCanonical> { SymbolicCanonical operator()(const SymbolicObject &obj) const; };
 		template <> struct ValueGetter<std::shared_ptr<RemoteObject>> { std::shared_ptr<RemoteObject> operator()(const SymbolicObject &obj) const; };
 	}

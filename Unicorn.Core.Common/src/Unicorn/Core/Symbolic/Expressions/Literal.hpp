@@ -66,7 +66,7 @@ namespace Core
 						std::unordered_map<Symbol, std::shared_ptr<const Expression>> &placeholderValues
 					) const override final;
 
-					template <typename T>
+					template <typename T = SymbolicObject>
 					T GetValue() const;
 				private:
 					SymbolicObject mObject;

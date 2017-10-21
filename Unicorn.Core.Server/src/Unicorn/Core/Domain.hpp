@@ -90,7 +90,6 @@ namespace Core
 			virtual std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id);
 			virtual void ImportInterface(const std::shared_ptr<Symbolic::Interface> &interface);
 			std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id);
-			std::shared_ptr<Runtime> GetExprotingRuntime(const std::shared_ptr<Interface> &interface);
 
 			// Remote Objects
 			std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref);

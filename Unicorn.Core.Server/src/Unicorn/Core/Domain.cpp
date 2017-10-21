@@ -180,19 +180,6 @@ shared_ptr<Interface> Domain::ExportInterface(const Utils::Id &id)
 	return interface;
 }
 
-shared_ptr<Runtime> Domain::GetExprotingRuntime(const shared_ptr<Interface> &interface)
-{
-	shared_lock lock { mRunningRuntimesMutex };
-
-	for (auto &runtime : mRunningRuntimes)
-	{
-		if (runtime->mExportedInterfaces.count(interface) > 0)
-			return runtime;
-	}
-
-	return nullptr;
-}
-
 shared_ptr<RemoteObject> Domain::GetRemoteObject(RemoteReference ref)
 {
 	if (mHostedObjects.count(ref))

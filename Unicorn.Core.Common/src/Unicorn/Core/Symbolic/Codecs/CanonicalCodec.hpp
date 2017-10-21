@@ -45,7 +45,7 @@ namespace Codecs
 	template <typename U, typename In>
 	U CanonicalCodec<EncodedOrder, ArgumentCodec>::Read(In &in) const
 	{
-		auto class_ = SymbolicType(ExpressionCodec<EncodedOrder>().template Read<std::shared_ptr<Expressions::Expression>>(in));
+		auto class_ = SymbolicNamespace(ExpressionCodec<EncodedOrder>().template Read<std::shared_ptr<Expressions::Expression>>(in));
 		auto argument = ArgumentCodec().template Read<SymbolicObject>(in);
 
 		return SymbolicCanonical(class_, argument);

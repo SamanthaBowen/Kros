@@ -9,6 +9,10 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Core::Symbolic;
 
+SymbolicStruct::SymbolicStruct()
+{
+}
+
 SymbolicStruct::SymbolicStruct(boost::container::map<Symbol, SymbolicObject> &&members) :
 	Members(move(members))
 {

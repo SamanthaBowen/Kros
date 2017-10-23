@@ -46,6 +46,7 @@ namespace Symbolic
 		template <typename T> struct ValueTryGetter<std::vector<T>> { bool operator()(const SymbolicObject &obj, std::vector<T> &out) const; };
 		template <typename T> struct ValueTryGetter<std::set<T>> { bool operator()(const SymbolicObject &obj, std::set<T> &out) const; };
 		template <typename T> struct ValueTryGetter<std::unordered_set<T>> { bool operator()(const SymbolicObject &obj, std::unordered_set<T> &out) const; };
+		template <> struct ValueTryGetter<SymbolicStruct> { bool operator()(const SymbolicObject &obj, SymbolicStruct &out) const; };
 
 		// TODO: Implement remaining.
 		template <> struct ValueTryGetter<Utils::Text::utf8> { bool operator()(const SymbolicObject &obj, Utils::Text::utf8) const; };

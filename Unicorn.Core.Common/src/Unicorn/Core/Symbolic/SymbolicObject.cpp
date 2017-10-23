@@ -660,3 +660,15 @@ bool ValueTryGetter<double>::operator()(const SymbolicObject &obj, double &out) 
 			return false;
 	}
 }
+
+bool ValueTryGetter<SymbolicStruct>::operator()(const SymbolicObject &obj, SymbolicStruct &out) const
+{
+	switch (obj.GetCatagory())
+	{
+		case SymbolicObject::Catagory::Struct:
+			out = obj.Get<SymbolicObject::Catagory::Struct>();
+			return true;
+		default:
+			return false;
+	}
+}

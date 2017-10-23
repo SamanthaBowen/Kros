@@ -17,7 +17,8 @@ namespace Symbolic
 	{
 		boost::container::map<Symbol, SymbolicObject> Members;
 
-		SymbolicStruct(boost::container::map<Symbol, SymbolicObject> &&members);
+		SymbolicStruct();
+		explicit SymbolicStruct(boost::container::map<Symbol, SymbolicObject> &&members);
 
 		bool operator==(const SymbolicStruct &rhs) const;
 		bool operator!=(const SymbolicStruct &rhs) const;

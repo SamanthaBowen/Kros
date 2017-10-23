@@ -76,7 +76,7 @@ SymbolicObject Context::EvaluateImpl(const Expression &expression)
 
 			// If container is a struct, try Symbolic's built-in struct member access.
 			SymbolicStruct containerStruct;
-			if (containerObject.TryGet<SymbolicStruct>(containerStruct))
+			if (containerObj.TryGet<SymbolicStruct>(containerStruct))
 			{
 				if (containerStruct.Members.count(memberSymbol))
 					return containerStruct.Members.at(memberSymbol);

@@ -32,7 +32,7 @@ namespace Native
 		private:
 			bool mIsExecutable;
 			int mPayloadFd;
-			// TODO: Include Directories
+			// TODO: IncludeDirectories
 	};
 
 	inline std::shared_ptr<NativeModule> NativeModule::Qnd(const Utils::Text::utf8 &rdn, const Utils::Text::utf8 &path)

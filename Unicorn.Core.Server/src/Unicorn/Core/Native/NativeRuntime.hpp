@@ -71,7 +71,6 @@ namespace Native
 			boost::filesystem::path mExecutionDirectoryPath;
 			boost::filesystem::path mExecutablePath;
 			Info mInfo;
-			// TODO: LD_PRELOAD libraries or whatever.
 
 			pid_t mPid;
 

@@ -60,8 +60,6 @@ namespace
 
 SymbolicObject Context::EvaluateImpl(const Expression &expression)
 {
-	// TODO: SymbolicObject should be able to hold SymbolicNamespaces (not just SymbolicTypes).
-
 	// TODO: Implement.
 
 	switch (expression.GetType())
@@ -76,8 +74,13 @@ SymbolicObject Context::EvaluateImpl(const Expression &expression)
 			auto containerObj = EvaluateImpl(*exprAccess.GetContainer());
 			const auto &memberSymbol = exprAccess.GetMember();
 
-			// TODO: If container is a struct, have System evaluate.
-			// TODO: Else, get exporting runtime.
+			// If container is a struct, try Symbolic's built-in struct member access.
+			SymbolicStruct containerStruct;
+			if (containerObject.TryGet<SymbolicStruct>(containerStruct))
+			{
+				if (containerStruct.Members.count(memberSymbol))
+					return containerStruct.Members.at(memberSymbol);
+			}
 
 			if (auto runtime = GetExportingRuntime(GetDomain(), memberSymbol.GetInterface()))
 			{
@@ -100,6 +103,7 @@ SymbolicObject Context::EvaluateImpl(const Expression &expression)
 			const auto functionObj = EvaluateImpl(*exprApply.GetFunction());
 			const auto argumentObject = EvaluateImpl(*exprApply.GetArgument());
 
+			// TODO: SymbolicFunction?
 			// TODO: Get function purview.
 			// TODO: return runtime->Evaluate(Apply(Literal(functionObj), Literal(argumentObject)));
 		}
@@ -115,6 +119,7 @@ SymbolicObject Context::EvaluateImpl(const Expression &expression)
 			const auto &exprInvoke = static_cast<const Invoke &>(expression);
 			const auto procedureObj = EvaluateImpl(*exprInvoke.GetProcedure());
 
+			// TODO: SymbolicProcedure?
 			// TODO: Get procedure purview.
 			// TODO: return runtime->Evaluate(Invoke(Literal(procedureObj)));
 		}

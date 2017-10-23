@@ -56,7 +56,6 @@ NativeRuntime::~NativeRuntime()
 
 bool NativeRuntime::TryLocalEvaluateImpl(const Expression &expression, SymbolicObject &result)
 {
-	// TODO: Use exports.
 	result = GetChannel().LocalEvaluateImpl(expression);
 	return true;
 }

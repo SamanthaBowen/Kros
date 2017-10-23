@@ -53,7 +53,10 @@ DEFINE_MEMBER(Standard, Struct, "struct");
 DEFINE_MEMBER(Standard, Tuple, "tuple");
 DEFINE_MEMBER(Standard, Unit, "unit");
 
+DEFINE_MEMBER(Standard, Union, "union");
+
 DEFINE_MEMBER(Standard, Null, "null");
+DEFINE_MEMBER(Standard, Nullable, "nullable");
 
 DEFINE_MEMBER(Standard, Entry, "entry");
 	DEFINE_MEMBER(Standard::Entry, KeyElement, "KeyElement");

@@ -5,8 +5,8 @@
 
 #include <Unicorn/Utils/Macros/CloneableMacros.hpp>
 
-#include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
 #include "Expression.hpp"
+#include "Unicorn/Core/Symbolic/detail/SymbolicObject.hpp"
 
 namespace Unicorn
 {
@@ -117,5 +117,7 @@ namespace Expressions
 }
 }
 }
+
+#include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
 
 #endif

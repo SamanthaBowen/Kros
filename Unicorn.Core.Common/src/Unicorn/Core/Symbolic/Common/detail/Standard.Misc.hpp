@@ -11,31 +11,6 @@ namespace Common
 {
 	namespace Standard
 	{
-		DECLARE_GLOBAL_NAMESPACE(Standard, Entry)
-		{
-			DECLARE_SYMBOL(KeyElement);
-			DECLARE_SYMBOL(ValueElement);
-
-			template <typename E0, typename E1>
-			inline Expressions::Apply Apply(E0 &&keyElement, E1 &&valueElement)
-			{
-				return
-					Expressions::Apply
-					(
-						Expressions::Apply
-						(
-							expression(),
-							keyElement
-						),
-						valueElement
-					);
-			}
-
-			DECLARE_FIELD(Key);
-			DECLARE_FIELD(Value);
-		}
-
-		DECLARE_GLOBAL_MEMBER(Standard, Unit);
 		DECLARE_GLOBAL_MEMBER(Standard, Tuple);
 
 		DECLARE_GLOBAL_NAMESPACE(Standard, Enumclass)
@@ -63,23 +38,6 @@ namespace Common
 		}
 
 		DECLARE_GLOBAL_MEMBER(Standard, Subscription);
-
-		DECLARE_GLOBAL_MEMBER(Standard, Null);
-
-		DECLARE_GLOBAL_NAMESPACE(Standard, Struct)
-		{
-			DECLARE_SYMBOL(Members);
-
-			inline Expressions::Apply Apply(Expressions::Expression &&members)
-			{
-				return
-					Expressions::Apply
-					(
-						expression(),
-						members
-					);
-			}
-		}
 	}
 }
 }

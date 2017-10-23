@@ -21,5 +21,5 @@ NativeModule::~NativeModule()
 {
 	check(close(mPayloadFd));
 
-	// TODO: Catch excetpion and log.
+	// TODO: Catch exception and log.
 }

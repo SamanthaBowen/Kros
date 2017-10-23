@@ -1,5 +1,5 @@
+#include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include "Originals/gl_core.hpp"
 #include <GL/gl.h>
 
 using namespace std;
@@ -9,27 +9,27 @@ extern "C"
 {
 	void glDepthFunc(GLenum func)
 	{
-		Originals::gl_core::DepthFunc(func);
+		Context::CurrentContext->GetPostFragmentLayer()->SetDepthFunction(func);
 	}
 
 	void glStencilFunc(GLenum func, GLint ref, GLuint mask)
 	{
-		Originals::gl_core::StencilFunc(func, ref, mask);
+		Context::CurrentContext->GetPostFragmentLayer()->SetStencilFunction(func, ref, mask);
 	}
 
 	void glStencilFuncSeparate(GLenum face, GLenum func, GLint ref, GLuint mask)
 	{
-		Originals::gl_core::StencilFuncSeparate(face, func, ref, mask);
+		Context::CurrentContext->GetPostFragmentLayer()->SetStencilFunction(face, func, ref, mask);
 	}
 
 	void glStencilOp(GLenum sfail, GLenum dpfail, GLenum dppass)
 	{
-		Originals::gl_core::StencilOp(sfail, dpfail, dppass);
+		Context::CurrentContext->GetPostFragmentLayer()->SetStencilOp(sfail, dpfail, dppass);
 	}
 
 	void glStencilOpSeparate(GLenum face, GLenum sfail, GLenum dpfail, GLenum dppass)
 	{
-		Originals::gl_core::StencilOpSeparate(face, sfail, dpfail, dppass);
+		Context::CurrentContext->GetPostFragmentLayer()->SetStencilOp(face, sfail, dpfail, dppass);
 	}
 }
 

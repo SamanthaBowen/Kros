@@ -19,6 +19,7 @@
 #include "BufferObjects/BufferObjectLayer.hpp"
 #include "VertexArrays/VertexArrayLayer.hpp"
 #include "CompatibilityLayer.hpp"
+#include "PostFragmentLayer.hpp"
 #include "ShaderLayer.hpp"
 #include "ScreenBox.hpp"
 
@@ -34,6 +35,8 @@ namespace detail
 {
 	class Context
 	{
+		friend class PostFragmentLayer;
+
 		private:
 			static void OriginalGet(GLenum pname, GLboolean *params);
 			static void OriginalGet(GLenum pname, GLdouble *params);
@@ -77,6 +80,7 @@ namespace detail
 			BufferObjectLayer mBufferObjectLayer;
 			ShaderLayer mShaderLayer;
 			VertexArrayLayer mVertexArrayLayer;
+			PostFragmentLayer mPostFragmentLayer;
 			CompatibilityLayer mCompatabilityLayer;
 			std::stack<GLenum> mErrorStack;
 
@@ -100,6 +104,11 @@ namespace detail
 			inline VertexArrayLayer *GetVertexArrayLayer()
 			{
 				return &mVertexArrayLayer;
+			}
+
+			inline PostFragmentLayer *GetPostFragmentLayer()
+			{
+				return &mPostFragmentLayer;
 			}
 
 			inline CompatibilityLayer *GetCompatabilityLayer()
@@ -146,6 +155,9 @@ namespace detail
 					Convert(GetCurrentReadFramebuffer(), params);
 					break;
 			*/
+			case GL_DEPTH_FUNC:
+				Convert(mPostFragmentLayer.GetDepthFunction(), params);
+				break;
 			case GL_MAX_SUBROUTINE_UNIFORM_LOCATIONS:
 				Convert(mShaderLayer.GetMaxSubroutineUniformLocations(), params);
 				break;

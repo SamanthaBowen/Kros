@@ -40,6 +40,7 @@ namespace Native
 
 				Symbolic::SymbolicObject LocalEvaluateImpl(const Symbolic::Expressions::Expression &expression);
 				void RemoteEvaluateImpl(const Symbolic::Expressions::Expression &expression);
+				void ListenOne();
 		};
 
 		template <typename T>

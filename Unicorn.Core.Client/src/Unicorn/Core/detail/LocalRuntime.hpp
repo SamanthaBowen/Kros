@@ -7,8 +7,6 @@
 #include <queue>
 
 #include <boost/thread/thread.hpp>
-#include <boost/iostreams/stream.hpp>
-#include <boost/iostreams/device/file_descriptor.hpp>
 
 #include "Channel.hpp"
 #include "RuntimeProtocol.hpp"
@@ -18,6 +16,11 @@ namespace Unicorn
 {
 namespace Core
 {
+	namespace CurrentContext
+	{
+		Symbolic::SymbolicObject EvaluateImpl(const Symbolic::Expressions::Expression &expression);
+	}
+
 	namespace detail
 	{
 		class Channel;
@@ -25,8 +28,10 @@ namespace Core
 		class LocalRuntime :
 			public Runtime
 		{
+			friend class Core::Context;
 			friend class Core::Runtime;
 			friend class Core::detail::Channel;
+			friend Symbolic::SymbolicObject CurrentContext::EvaluateImpl(const Symbolic::Expressions::Expression &expression);
 			friend uint32_t RuntimeProtocol::ImportInterface(const Utils::Id &id);
 			friend uint32_t RuntimeProtocol::ExportInterface(const Utils::Id &id);
 			friend uint32_t RuntimeProtocol::ImportSymbol(uint64_t supersymbolIndex, const Utils::Text::utf8 &name);
@@ -55,6 +60,7 @@ namespace Core
 
 				void RunSystemSocketThread();
 				void RunRemoteThread();
+				Symbolic::SymbolicObject RemoteEvaluateImpl(const Symbolic::Expressions::Expression &expression);
 		};
 	}
 }

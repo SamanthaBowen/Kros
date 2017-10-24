@@ -25,7 +25,7 @@ namespace detail
 		/*
 		std::shared_ptr<Permission> GetPermission() const
 		{
-			// TODO: Local Evaluate "class<Class>.instancewith(<Canonical>)".
+			// TODO: Evaluate "class<Class>.instancewith(<Canonical>)".
 		}
 		*/
 

@@ -90,13 +90,15 @@ namespace Core
 			virtual std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id);
 			virtual void ImportInterface(const std::shared_ptr<Symbolic::Interface> &interface);
 			std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id);
+			std::shared_ptr<Runtime> GetExportingRuntime(const std::shared_ptr<Symbolic::Interface> &interface);
 
 			// Remote Objects
 			std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref);
 			// TODO: void HostRemoteObject(RemoteReference reference);
 			std::shared_ptr<RemoteObject> GetOrCreateRemoteObjectToUse(RemoteReference ref);
-			void UseRemoteObject(const std::shared_ptr<RemoteObject> &remoteObject);
 			void UnhostRemoteObject(RemoteReference reference);
+			void UseRemoteObject(const std::shared_ptr<RemoteObject> &remoteObject);
+			void UnuseRemoteObject(RemoteReference ref);
 	};
 
 	template <typename F>

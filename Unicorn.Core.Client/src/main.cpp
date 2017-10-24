@@ -22,24 +22,29 @@ using namespace Unicorn::Utils::Posix;
 
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::Expressions;
 
 int main(int argc, char **argv)
 {
-	constexpr int secondsToRun = 60;
+	constexpr int secondsToRun = 10;
 
 	auto startTime = high_resolution_clock::now();
-	int secondsLeft = secondsToRun;
+	int secondsLeft = 0;
 
 	cout << "Hello from Client!" << endl;
 
 	const auto &objectSymbol = Common::Standard::interface->GetInterfaceSymbol().GetSubsymbol("object");
 	cout << objectSymbol.GetFullName() << endl;
 
+	/*
 	auto exportedInterface = CurrentContext::ExportInterface(Id(nil_uuid(), "com.example.Derp"));
 	exportedInterface->GetInterfaceSymbol().GetOrCreateSubsymbol("Llama");
 
 	const auto &derpLlamaSymbol = exportedInterface->GetInterfaceSymbol().GetSubsymbol("Llama");
 	cout << derpLlamaSymbol.GetFullName() << endl;
+	*/
+
+	secondsLeft = CurrentContext::Evaluate<int>(Literal(secondsToRun));
 
 	cout << secondsLeft << " Seconds Left" << endl;
 	while (secondsLeft > 0)

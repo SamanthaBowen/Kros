@@ -8,6 +8,7 @@
 #include <boost/iostreams/stream.hpp>
 
 #include "Runtime.hpp"
+#include "detail/LocalRuntime.hpp"
 #include "detail/RuntimeProtocol.hpp"
 
 using namespace std;
@@ -17,6 +18,7 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::detail;
 using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::Expressions;
 
 namespace
 {
@@ -24,9 +26,23 @@ namespace
 	<
 		unordered_set_of<shared_ptr<Interface>>,
 		unordered_set_of<uint32_t>
-	> gInterfaces;
+	> &GetInterfaces()
+	{
+		static bimap
+		<
+			unordered_set_of<shared_ptr<Interface>>,
+			unordered_set_of<uint32_t>
+		> sInterfaces;
 
-	shared_mutex gInterfacesMutex;
+		return sInterfaces;
+	}
+
+	shared_mutex &GetInterfacesMutex()
+	{
+		static shared_mutex sInterfacesMutex;
+
+		return sInterfacesMutex;
+	}
 }
 
 const shared_ptr<Context> &Context::GetCurrent()
@@ -38,43 +54,49 @@ const shared_ptr<Context> &Context::GetCurrent()
 
 Symbol CurrentContext::GetSymbol(uint64_t index)
 {
-	shared_lock lk { gInterfacesMutex };
+	shared_lock lk { GetInterfacesMutex() };
 
 	uint32_t interfaceIndex = (index >> 32);
 
-	const auto &interface = gInterfaces.right.at(interfaceIndex);
+	const auto &interface = GetInterfaces().right.at(interfaceIndex);
 	return interface->GetSymbol(index & 0xffffffff);
 }
 
 uint64_t CurrentContext::GetSymbolIndex(Symbolic::Symbol symbol)
 {
-	shared_lock lk { gInterfacesMutex };
+	shared_lock lk { GetInterfacesMutex() };
 
 	return
-		(uint64_t(gInterfaces.left.at(symbol.GetInterface())) << 32) |
+		(uint64_t(GetInterfaces().left.at(symbol.GetInterface())) << 32) |
 		symbol.mHalfIndex;
 }
 
 shared_ptr<Interface> CurrentContext::ImportInterface(const Id &id)
 {
-	unique_lock lk { gInterfacesMutex };
+	unique_lock lk { GetInterfacesMutex() };
+
 	// TODO: Check if already imported?
 
 	auto halfIndex = RuntimeProtocol::ImportInterface(id);
 	auto interface = shared_ptr<Interface>(new Interface(id, false));
-	gInterfaces.left.insert({interface, halfIndex});
-
+	GetInterfaces().left.insert({interface, halfIndex});
 	return interface;
 }
 
 shared_ptr<Interface> CurrentContext::ExportInterface(const Id &id)
 {
-	unique_lock lk { gInterfacesMutex };
+	unique_lock lk { GetInterfacesMutex() };
+
 	// TODO: Check if already imported?
 
 	auto halfIndex = RuntimeProtocol::ExportInterface(id);
 	auto interface = shared_ptr<Interface>(new Interface(id, true));
-	gInterfaces.left.insert({interface, halfIndex});
+	GetInterfaces().left.insert({interface, halfIndex});
 
 	return interface;
+}
+
+SymbolicObject CurrentContext::EvaluateImpl(const Expression &expression)
+{
+	return LocalRuntime::GetInstance()->RemoteEvaluateImpl(expression);
 }

@@ -22,20 +22,20 @@ namespace detail
 			bool GetIsConnected() const;
 
 			template <typename T>
-			T LocalEvaluate(const Symbolic::Expressions::Expression &expression);
+			T RemoteEvaluate(const Symbolic::Expressions::Expression &expression);
 		private:
 			int mFromSysFd;
 			int mToSysFd;
 
 			void Touch();
 
-			Symbolic::SymbolicObject LocalEvaluateImpl(const Symbolic::Expressions::Expression &expression);
+			Symbolic::SymbolicObject RemoteEvaluateImpl(const Symbolic::Expressions::Expression &expression);
 	};
 
 	template <typename T>
-	T Channel::LocalEvaluate(const Symbolic::Expressions::Expression &expression)
+	T Channel::RemoteEvaluate(const Symbolic::Expressions::Expression &expression)
 	{
-		return T(LocalEvaluateImpl(expression));
+		return T(RemoteEvaluateImpl(expression));
 	}
 }
 }

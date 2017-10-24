@@ -12,6 +12,12 @@ namespace Core
 	{
 		class Interface;
 		class Symbol;
+		class SymbolicObject;
+
+		namespace Expressions
+		{
+			class Expression;
+		}
 	}
 
 	namespace CurrentContext
@@ -20,6 +26,11 @@ namespace Core
 		uint64_t GetSymbolIndex(Symbolic::Symbol symbol);
 		std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id);
 		std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id);
+
+		template <typename T>
+		T Evaluate(const Symbolic::Expressions::Expression &expression);
+
+		Symbolic::SymbolicObject EvaluateImpl(const Symbolic::Expressions::Expression &expression);
 	}
 
 	class Context
@@ -30,6 +41,20 @@ namespace Core
 }
 }
 
+#include "Unicorn/Core/Symbolic/Interface.hpp"
 #include "Unicorn/Core/Symbolic/Symbol.hpp"
+#include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
+
+namespace Unicorn
+{
+namespace Core
+{
+	template <typename T>
+	inline T CurrentContext::Evaluate(const Symbolic::Expressions::Expression &expression)
+	{
+		return T(EvaluateImpl(expression));
+	}
+}
+}
 
 #endif

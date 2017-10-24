@@ -180,8 +180,27 @@ shared_ptr<Interface> Domain::ExportInterface(const Utils::Id &id)
 	return interface;
 }
 
+shared_ptr<Runtime> Domain::GetExportingRuntime(const shared_ptr<Interface> &interface)
+{
+	// TODO: Continuously updating map from Interfaces to Runtimes.
+	// TODO: Override for Session so it can check Applications.
+
+	for (auto domainItr = shared_from_this(); domainItr != nullptr; domainItr = domainItr->GetParentActivity())
+	{
+		scoped_lock lock { domainItr->mRunningRuntimesMutex };
+
+		for (const auto &runtime : domainItr->mRunningRuntimes)
+		{
+			if (runtime->mExportedInterfaces.count(interface))
+				return runtime;
+		}
+	}
+}
+
 shared_ptr<RemoteObject> Domain::GetRemoteObject(RemoteReference ref)
 {
+	// TODO: Lock?
+
 	if (mHostedObjects.count(ref))
 	{
 		return mHostedObjects.at(ref).lock();
@@ -194,6 +213,8 @@ shared_ptr<RemoteObject> Domain::GetRemoteObject(RemoteReference ref)
 
 shared_ptr<RemoteObject> Domain::GetOrCreateRemoteObjectToUse(RemoteReference ref)
 {
+	// TODO: Lock?
+
 	if (auto obj = GetRemoteObject(ref))
 		return obj;
 	else
@@ -207,15 +228,26 @@ shared_ptr<RemoteObject> Domain::GetOrCreateRemoteObjectToUse(RemoteReference re
 	}
 }
 
-void Domain::UseRemoteObject(const shared_ptr<RemoteObject> &remoteObject)
-{
-	mUsingObjects.emplace(remoteObject->mRef, remoteObject);
-}
-
 void Domain::UnhostRemoteObject(RemoteReference ref)
 {
+	// TODO: Lock?
+
 	if (mHostedObjects.count(ref) > 0)
 	{
 		// TODO: Evaluate<void>(Free(ref));
 	}
+}
+
+void Domain::UseRemoteObject(const shared_ptr<RemoteObject> &remoteObject)
+{
+	// TODO: Lock mUsingObjectsMutex?
+
+	mUsingObjects.emplace(remoteObject->mRef, remoteObject);
+}
+
+void Domain::UnuseRemoteObject(RemoteReference ref)
+{
+	// TODO: Lock mUsingObjectsMutex?
+
+	mUsingObjects.erase(ref);
 }

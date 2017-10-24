@@ -57,9 +57,16 @@ namespace Expressions
 				const Expression &expression,
 				std::unordered_map<Symbol, std::shared_ptr<const Expression>> &placeholderValues
 			) const override;
+
+			const RemoteReference &GetRemoteReference() const;
 		private:
 			RemoteReference mRemoteReference;
 	};
+
+	inline const RemoteReference &Free::GetRemoteReference() const
+	{
+		return mRemoteReference;
+	}
 }
 }
 }

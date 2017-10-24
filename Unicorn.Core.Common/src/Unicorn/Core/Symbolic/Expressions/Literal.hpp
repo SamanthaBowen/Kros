@@ -90,7 +90,7 @@ namespace Expressions
 	template <typename Stream>
 	Stream &Literal::serialize(Stream &&stream, const Literal &expression)
 	{
-		return (stream << expression.mObject);
+		return (stream << ExpressionType::Literal << expression.mObject);
 	}
 
 	template <typename Stream>

@@ -44,24 +44,38 @@ const std::shared_ptr<Context> &Context::GetCurrent()
 
 namespace
 {
-	shared_ptr<Runtime> GetExportingRuntime(const shared_ptr<Domain> &domain, const shared_ptr<Interface> &interface)
+	Symbol GetPurviewSymbol(const Expression &expression)
 	{
-		// TODO: Continuously updating map from Interfaces to Runtimes.
-
-		for (auto domainItr = domain; domainItr != nullptr; domainItr = domainItr->GetParentActivity())
+		switch (expression.GetType())
 		{
-			//if (auto runtime = domain->GetExprotingRuntime(interface))
-				//return runtime;
+			case Expression::ExpressionType::Literal:
+				return nullptr;
+			case Expression::ExpressionType::Root:
+				return nullptr;
+			case Expression::ExpressionType::Access:
+				return static_cast<const Access &>(expression).GetMember();
+			case Expression::ExpressionType::Apply:
+				return GetPurviewSymbol(*static_cast<const Apply &>(expression).GetFunction());
+			case Expression::ExpressionType::ExpressionOf:
+				return nullptr;
+			case Expression::ExpressionType::SymbolOf:
+				return nullptr;
+			case Expression::ExpressionType::Placeholder:
+				return nullptr;
+			case Expression::ExpressionType::Invoke:
+				return GetPurviewSymbol(*static_cast<const Invoke &>(expression).GetProcedure());
+			case Expression::ExpressionType::Free:
+				return nullptr;
+			case Expression::ExpressionType::Return:
+				return nullptr;
+			case Expression::ExpressionType::Throw:
+				return nullptr;
 		}
-
-		return nullptr;
 	}
 }
 
 SymbolicObject Context::EvaluateImpl(const Expression &expression)
 {
-	// TODO: Implement.
-
 	switch (expression.GetType())
 	{
 		case Expression::ExpressionType::Literal:
@@ -82,16 +96,14 @@ SymbolicObject Context::EvaluateImpl(const Expression &expression)
 					return containerStruct.Members.at(memberSymbol);
 			}
 
-			if (auto runtime = GetExportingRuntime(GetDomain(), memberSymbol.GetInterface()))
+			if (auto runtime = GetDomain()->GetExportingRuntime(memberSymbol.GetInterface()))
 			{
 				SymbolicObject result = monostate();
 
 				if (runtime->TryLocalEvaluateImpl(Access(Literal(containerObj), exprAccess.GetMember()), result))
 					return result;
 				else
-				{
-					// TODO: Throw?
-				}
+					throw BadEvaluation("The Runtime could not evaluate the Access expression.");
 			}
 			else
 				throw BadEvaluation("No Domain in Domain chain exported member symbol of Access expression.");
@@ -99,13 +111,26 @@ SymbolicObject Context::EvaluateImpl(const Expression &expression)
 			break;
 		case Expression::ExpressionType::Apply:
 		{
-			const auto &exprApply = static_cast<const Apply &>(expression);
-			const auto functionObj = EvaluateImpl(*exprApply.GetFunction());
-			const auto argumentObject = EvaluateImpl(*exprApply.GetArgument());
-
 			// TODO: SymbolicFunction?
-			// TODO: Get function purview.
-			// TODO: return runtime->Evaluate(Apply(Literal(functionObj), Literal(argumentObject)));
+
+			const auto &exprApply = static_cast<const Apply &>(expression);
+			//const auto functionObj = EvaluateImpl(*exprApply.GetFunction());
+			//const auto argumentObject = EvaluateImpl(*exprApply.GetArgument());
+
+			auto purviewSymbol = GetPurviewSymbol(exprApply);
+
+			if (auto runtime = GetDomain()->GetExportingRuntime(purviewSymbol.GetInterface()))
+			{
+				SymbolicObject result;
+
+				// TODO: return runtime->Evaluate(Apply(Literal(functionObj), Literal(argumentObject)));
+				if (runtime->TryLocalEvaluateImpl(exprApply, result))
+					return result;
+				else
+					throw BadEvaluation("The Runtime could not evaluate the Apply expression.");
+			}
+			else
+				throw BadEvaluation("No Domain in Domain chain exported member symbol of Apply expression.");
 		}
 			break;
 		case Expression::ExpressionType::ExpressionOf:
@@ -116,23 +141,34 @@ SymbolicObject Context::EvaluateImpl(const Expression &expression)
 			throw BadEvaluation("Can not evaluate Placeholders.");
 		case Expression::ExpressionType::Invoke:
 		{
+			// TODO: SymbolicProcedure?
+
 			const auto &exprInvoke = static_cast<const Invoke &>(expression);
 			const auto procedureObj = EvaluateImpl(*exprInvoke.GetProcedure());
 
-			// TODO: SymbolicProcedure?
-			// TODO: Get procedure purview.
-			// TODO: return runtime->Evaluate(Invoke(Literal(procedureObj)));
+			auto purviewSymbol = GetPurviewSymbol(exprInvoke);
+
+			if (auto runtime = GetDomain()->GetExportingRuntime(purviewSymbol.GetInterface()))
+			{
+				SymbolicObject result = monostate();
+
+				// TODO: return runtime->Evaluate(Invoke(Literal(procedureObj)));
+				if (runtime->TryLocalEvaluateImpl(exprInvoke, result))
+					return result;
+				else
+					throw BadEvaluation("The Runtime could not evaluate the Invoke expression.");
+			}
+			else
+				throw BadEvaluation("No Domain in Domain chain exported member symbol of Invoke expression.");
 		}
 			break;
 		case Expression::ExpressionType::Free:
-			// TODO: ?
-			throw logic_error("Internal Unicorn Error: Evaluation of Free not supported.");
+			GetDomain()->UnuseRemoteObject(static_cast<const Free &>(expression).GetRemoteReference());
+			return monostate();
 		case Expression::ExpressionType::Return:
-			// TODO: ?
-			throw logic_error("Internal Unicorn Error: Evaluation of Return not supported.");
+			throw BadEvaluation("Direct evaluation of a Return expression is not allowed.");
 		case Expression::ExpressionType::Throw:
-			// TODO: ?
-			throw logic_error("Internal Unicorn Error: Evaluation of Throw not supported.");
+			throw BadEvaluation("Direct evaluation of a Throw expression is not allowed.");
 	}
 
 	throw BadEvaluation("Expression's type is a non-enum enum value.");

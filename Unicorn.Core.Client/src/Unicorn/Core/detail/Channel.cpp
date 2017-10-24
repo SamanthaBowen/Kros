@@ -2,9 +2,6 @@
 
 #include <cassert>
 
-#include <boost/iostreams/device/file_descriptor.hpp>
-#include <boost/iostreams/stream.hpp>
-
 #include <fcntl.h>
 #include <poll.h>
 #include <sys/socket.h>
@@ -33,7 +30,6 @@ extern "C"
 #include <iostream>
 
 using namespace std;
-using namespace boost::iostreams;
 
 using namespace Unicorn::Utils::Posix;
 
@@ -77,42 +73,70 @@ void Channel::Touch()
 {
 }
 
-SymbolicObject Channel::LocalEvaluateImpl(const Expression &expression)
+static shared_ptr<Expression> ReadExpression(int fd)
 {
-	// TODO: Enter RemoteEvaluation Context.
+	size_t messageSize;
 
-	stream<file_descriptor_sink> toSystem(file_descriptor_sink(mToSysFd, file_descriptor_flags::never_close_handle));
-	stream<file_descriptor_source> fromSystem(file_descriptor_source(mFromSysFd, file_descriptor_flags::never_close_handle));
+	check(read(fd, &messageSize, sizeof(messageSize)));
+	unique_ptr<char[]> message { new char[messageSize] };
+
+	check(read(fd, message.get(), messageSize));
 
 	// If ExpressionCodec accepted a context, we would pass the current context anyway.
 	auto expressionCodec = ExpressionCodec();
 
-	expressionCodec.Write(expression, toSystem);
-	flush(toSystem);
-	shared_ptr<Expression> result = expressionCodec.Read<shared_ptr<Expression>>(fromSystem);
+	const char *messagePtr = message.get();
+	return expressionCodec.Read<shared_ptr<Expression>>(messagePtr);
+}
 
-	switch (result->GetType())
+static void WriteExpression(int fd, const Expression &expr)
+{
+	vector<char> message;
+
+	// If ExpressionCodec accepted a context, we would pass the current context anyway.
+	auto expressionCodec = ExpressionCodec();
+
+	expressionCodec.Write(expr, message);
+
+	size_t messageSize = message.size();
+	check(write(fd, &messageSize, sizeof(messageSize)));
+	check(write(fd, message.data(), messageSize));
+}
+
+SymbolicObject Channel::RemoteEvaluateImpl(const Expression &expression)
+{
+	// TODO: Enter RemoteEvaluation Context.
+
+	WriteExpression(mToSysFd, expression);
+
+	while (true)
 	{
-		case Expression::ExpressionType::Return:
+		shared_ptr<Expression> result = ReadExpression(mFromSysFd);
+
+		switch (result->GetType())
 		{
-			auto &returnValueExpr = static_pointer_cast<Return>(result)->GetValue();
+			case Expression::ExpressionType::Return:
+			{
+				auto &returnValueExpr = static_pointer_cast<Return>(result)->GetValue();
 
-			if (returnValueExpr->GetType() == Expression::ExpressionType::Literal)
-				return static_pointer_cast<const Literal>(returnValueExpr)->GetValue<SymbolicObject>();
-			else
-				throw std::logic_error("Internal Unicorn Error: Unicorn Core incorrectly gave a non-literal return value.");
+				if (returnValueExpr->GetType() == Expression::ExpressionType::Literal)
+					return static_pointer_cast<const Literal>(returnValueExpr)->GetValue<SymbolicObject>();
+				else
+					throw std::logic_error("Internal Unicorn Error: Unicorn Core incorrectly gave a non-literal return value.");
+			}
+				break;
+			case Expression::ExpressionType::Throw:
+			{
+				// TODO: auto &exceptionExpr = static_pointer_cast<const Throw>(result)->GetException();
+
+				// TODO: Evaluate exceptionExpr.
+
+				throw std::logic_error("Internal Unicorn Error: Throws not yet implemented.");
+			}
+				break;
+			default:
+				// TODO: LocalEvaluate(result);
+				throw std::logic_error("Internal Unicorn Error: Local Evaluation not yet supported.");
 		}
-			break;
-		case Expression::ExpressionType::Throw:
-		{
-			// TODO: auto &exceptionExpr = static_pointer_cast<const Throw>(result)->GetException();
-
-			// TODO: Evaluate exceptionExpr.
-
-			throw std::logic_error("Internal Unicorn Error: Throws not yet implemented.");
-		}
-			break;
-		default:
-			throw std::logic_error("Internal Unicorn Error: Unicorn Core incorrectly gave neither a Return nor a Throw.");
 	}
 }

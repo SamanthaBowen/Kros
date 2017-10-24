@@ -40,7 +40,7 @@ NativeRuntime::NativeRuntime(Info &&info) :
 	mPid(0),
 	mSocketFd()
 {
-	mExecutionDirectoryPath = unique_path(temp_directory_path() / ".0.Unicorn.Core.Native.%%%%%%%%%%%%%%%%");
+	mExecutionDirectoryPath = unique_path(temp_directory_path() / "0.Unicorn.Core.Native.%%%%%%%%%%%%%%%%");
 	cout << "Created execution directory \"" << mExecutionDirectoryPath.string() << "\"." << endl;
 	create_directory(mExecutionDirectoryPath);
 }
@@ -296,7 +296,14 @@ void NativeRuntime::RunLocalThread(pid_t tid)
 
 	while (channel->GetIsConnected())
 	{
-		// TODO: Handle evaluation requests.
+		try
+		{
+			channel->ListenOne();
+		}
+		catch (const PosixError &ex)
+		{
+			// TODO: Check if PosixError is due to broken connection or not.
+		}
 	}
 }
 

@@ -59,8 +59,6 @@ uint32_t RuntimeProtocol::ImportInterface(const Utils::Id &id)
 	uint32_t halfIndex;
 	Read(halfIndex);
 
-	cout << "Imported " << id.to_string() << "!" << endl;
-
 	return halfIndex;
 }
 

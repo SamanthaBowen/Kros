@@ -1,8 +1,5 @@
 #include "Channel.hpp"
 
-#include <boost/iostreams/device/file_descriptor.hpp>
-#include <boost/iostreams/stream.hpp>
-
 #include <fcntl.h>
 #include <poll.h>
 #include <sys/socket.h>
@@ -27,7 +24,6 @@ extern "C"
 
 using namespace std;
 
-using namespace boost::iostreams;
 using boost::thread;
 
 using namespace Unicorn::Utils::Posix;
@@ -107,60 +103,45 @@ bool Channel::GetIsConnected() const
 	return !(pollInfo.revents & POLLERR);
 }
 
-namespace
+static shared_ptr<Expression> ReadExpression(int fd)
 {
-	template <typename Stream>
-	Stream &operator>>(Stream &stream, Symbol &out)
-	{
-		// If SymbolCodec accepted a Context, we would pass the current one anyway.
-		out = SymbolCodec().Read<Symbol>(stream);
-		return stream;
-	}
+	size_t messageSize;
 
-	template <typename Stream>
-	Stream &operator<<(Stream &stream, const Symbol &in)
-	{
-		// If SymbolCodec accepted a Context, we would pass the current one anyway.
-		auto codec = SymbolCodec();
-		codec.Write(in, stream);
-		return stream;
-	}
+	check(read(fd, &messageSize, sizeof(messageSize)));
+	unique_ptr<char[]> message { new char[messageSize] };
 
-	template <typename Stream>
-	Stream &operator>>(Stream &stream, SymbolicObject &out)
-	{
-		// If ObjectCodec accepted a Context, we would pass the current one anyway.
-		out = ObjectCodec().Read<SymbolicObject>(stream);
-		return stream;
-	}
+	check(read(fd, message.get(), messageSize));
 
-	template <typename Stream>
-	Stream &operator<<(Stream &stream, const SymbolicObject &in)
-	{
-		// If ObjectCodec accepted a Context, we would pass the current one anyway.
-		auto codec = ObjectCodec();
-		codec.Write(in, stream);
-		return stream;
-	}
+	// If ExpressionCodec accepted a context, we would pass the current context anyway.
+	auto expressionCodec = ExpressionCodec();
+
+	const char *messagePtr = message.get();
+	return expressionCodec.Read<shared_ptr<Expression>>(messagePtr);
+}
+
+static void WriteExpression(int fd, const Expression &expr)
+{
+	vector<char> message;
+
+	// If ExpressionCodec accepted a context, we would pass the current context anyway.
+	auto expressionCodec = ExpressionCodec();
+
+	expressionCodec.Write(expr, message);
+
+	size_t messageSize = message.size();
+	check(write(fd, &messageSize, sizeof(messageSize)));
+	check(write(fd, message.data(), messageSize));
 }
 
 SymbolicObject Channel::LocalEvaluateImpl(const Expression &expression)
 {
 	ContextScope scope(make_shared<RemoteCall>(mRuntime->shared_from_this(), Context::GetCurrent()));
 
-	// TODO: These streams need to be replaced.
-	stream<file_descriptor_sink> toRuntime(file_descriptor_sink(mToRtFd, file_descriptor_flags::never_close_handle));
-	stream<file_descriptor_source> fromRuntime(file_descriptor_source(mFromRtFd, file_descriptor_flags::never_close_handle));
-
-	// If ExpressionCodec accepted a Context, we would pass the current one anyway.
-	auto expressionCodec = ExpressionCodec();
-
-	expressionCodec.Write(expression, toRuntime);
-	flush(toRuntime);
+	WriteExpression(mToRtFd, expression);
 
 	while (true)
 	{
-		shared_ptr<Expression> result = expressionCodec.Read<shared_ptr<Expression>>(fromRuntime);
+		shared_ptr<Expression> result = ReadExpression(mFromRtFd);
 
 		switch (result->GetType())
 		{
@@ -200,13 +181,19 @@ void Channel::RemoteEvaluateImpl(const Symbolic::Expressions::Expression &expres
 	{
 		SymbolicObject result = CurrentContext::EvaluateImpl(expression);
 
-		// TODO: Write Return(result).
+		WriteExpression(mToRtFd, Return(Literal(result)));
 	}
 	catch (exception &ex)
 	{
 		// TODO: Allow SymbolicObject to hold arbitrary objects.
 		// TODO: SymbolicObject exSymbolic = ex;
 
-		// TODO: Write Throw(exSymbolic).
+		// TODO: WriteExpression(mToRtFd, Throw(Literal(exSymbolic)));
 	}
+}
+
+void Channel::ListenOne()
+{
+	shared_ptr<Expression> expression = ReadExpression(mFromRtFd);
+	RemoteEvaluateImpl(*expression);
 }

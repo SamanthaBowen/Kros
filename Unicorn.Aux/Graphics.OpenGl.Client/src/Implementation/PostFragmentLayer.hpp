@@ -32,16 +32,18 @@ namespace detail
 		public:
 			// TODO: std::array<GLfloat, 4> GetBlendColor();
 			// TODO: void SetBlendColor(GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha);
-			// TODO: SetBlendEquation(GLenum mode);
-			// TODO: SetBlendEquation(GLuint buf, GLenum mode);
-			// TODO: SetBlendEquation(GLenum modeRGB, GLenum modeAlpha);
-			// TODO: SetBlendEquation(GLuint buf, GLenum modeRGB, GLenum modeAlpha);
+			void SetBlendEquation(GLenum mode);
+			void SetBufferBlendEquation(GLuint buf, GLenum mode);
+			void SetBlendEquation(GLenum modeRGB, GLenum modeAlpha);
+			void SetBufferBlendEquation(GLuint buf, GLenum modeRGB, GLenum modeAlpha);
 
 			// TODO: property bool BlendEnabled { get; set; }
 			// TODO: GetBlendSourceRgb, GetBlendSourceAlpha
 			// TODO: GetBlendDestinationRgb, GetBlendDestinationAlpha
-			// TODO: SetBlendFunction([GLuint buf], Glenum sfactor, GLenum dfactor);
-			// TODO: SetBlendFunction([GLuint buf], Glenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha);
+			void SetBlendFunction(GLenum sfactor, GLenum dfactor);
+			void SetBufferBlendFunction(GLuint buf, GLenum sfactor, GLenum dfactor);
+			void SetBlendFunction(GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha);
+			void SetBufferBlendFunction(GLuint buf, GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha);
 
 			GLenum GetDepthFunction() const;
 			void SetDepthFunction(GLenum func);

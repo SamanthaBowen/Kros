@@ -18,28 +18,28 @@ extern "C"
 			case GL_NO_ERROR:
 				break;
 			case GL_INVALID_ENUM:
-				cout << endl << "glGetError -> GL_INVALID_ENUM" << endl;
+				cerr << endl << "glGetError -> GL_INVALID_ENUM" << endl;
 				break;
 			case GL_INVALID_VALUE:
-				cout << endl << "glGetError -> GL_INVALID_VALUE" << endl;
+				cerr << endl << "glGetError -> GL_INVALID_VALUE" << endl;
 				break;
 			case GL_INVALID_OPERATION:
-				cout << endl << "glGetError -> GL_INVALID_OPERATION" << endl;
+				cerr << endl << "glGetError -> GL_INVALID_OPERATION" << endl;
 				break;
 			case GL_INVALID_FRAMEBUFFER_OPERATION:
-				cout << endl << "glGetError -> GL_INVALID_FRAMEBUFFER_OPERATION" << endl;
+				cerr << endl << "glGetError -> GL_INVALID_FRAMEBUFFER_OPERATION" << endl;
 				break;
 			case GL_OUT_OF_MEMORY:
-				cout << endl << "glGetError -> GL_OUT_OF_MEMORY" << endl;
+				cerr << endl << "glGetError -> GL_OUT_OF_MEMORY" << endl;
 				break;
 			case GL_STACK_UNDERFLOW:
-				cout << endl << "glGetError -> GL_STACK_UNDERFLOW" << endl;
+				cerr << endl << "glGetError -> GL_STACK_UNDERFLOW" << endl;
 				break;
 			case GL_STACK_OVERFLOW:
-				cout << endl << "glGetError -> GL_STACK_OVERFLOW" << endl;
+				cerr << endl << "glGetError -> GL_STACK_OVERFLOW" << endl;
 				break;
 			default:
-				cout << endl << "glGetError -> (unknown error)" << endl;
+				cerr << endl << "glGetError -> (unknown error)" << endl;
 				break;
 		}
 

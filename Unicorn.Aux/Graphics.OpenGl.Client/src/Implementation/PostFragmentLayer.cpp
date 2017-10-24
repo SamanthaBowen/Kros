@@ -11,6 +11,46 @@ PostFragmentLayer::PostFragmentLayer()
 {
 }
 
+void PostFragmentLayer::SetBlendEquation(GLenum mode)
+{
+	SetBlendEquation(mode, mode);
+}
+
+void PostFragmentLayer::SetBufferBlendEquation(GLuint buf, GLenum mode)
+{
+	SetBufferBlendEquation(buf, mode, mode);
+}
+
+void PostFragmentLayer::SetBlendEquation(GLenum modeRGB, GLenum modeAlpha)
+{
+	Originals::gl_core::BlendEquationSeparate(modeRGB, modeAlpha);
+}
+
+void PostFragmentLayer::SetBufferBlendEquation(GLuint buf, GLenum modeRGB, GLenum modeAlpha)
+{
+	Originals::gl_core::BlendEquationSeparatei(buf, modeRGB, modeAlpha);
+}
+
+void PostFragmentLayer::SetBlendFunction(GLenum sfactor, GLenum dfactor)
+{
+	SetBlendFunction(sfactor, dfactor, sfactor, dfactor);
+}
+
+void PostFragmentLayer::SetBufferBlendFunction(GLuint buf, GLenum sfactor, GLenum dfactor)
+{
+	SetBufferBlendFunction(buf, sfactor, dfactor, sfactor, dfactor);
+}
+
+void PostFragmentLayer::SetBlendFunction(GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha)
+{
+	Originals::gl_core::BlendFuncSeparate(srcRGB, dstRGB, srcAlpha, dstAlpha);
+}
+
+void PostFragmentLayer::SetBufferBlendFunction(GLuint buf, GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha)
+{
+	Originals::gl_core::BlendFuncSeparatei(buf, srcRGB, dstRGB, srcAlpha, dstAlpha);
+}
+
 GLenum PostFragmentLayer::GetDepthFunction() const
 {
 	GLenum depthFunc;

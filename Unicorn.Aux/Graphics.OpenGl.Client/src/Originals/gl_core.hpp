@@ -110,8 +110,11 @@ namespace Originals
 		// Viewport
 		DECLARE_ORIGINAL_GL(DepthRange);
 		DECLARE_ORIGINAL_GL(DepthRangef);
-		DECLARE_ORIGINAL_GL(Scissor);
-		DECLARE_ORIGINAL_GL(Viewport);
+		DECLARE_ORIGINAL_GL(DepthRangeIndexed);
+		DECLARE_ORIGINAL_GL(ScissorIndexed);
+		DECLARE_ORIGINAL_GL(ScissorIndexedv);
+		DECLARE_ORIGINAL_GL(ViewportIndexedf);
+		DECLARE_ORIGINAL_GL(ViewportIndexedfv);
 	}
 }
 }

@@ -7,8 +7,8 @@
 #include <GL/gl.h>
 #include <GL/glext.h>
 
-#include "Implementation/ProgramRef.hpp"
-#include "Implementation/ShaderRef.hpp"
+#include "Implementation/Shaders/ProgramRef.hpp"
+#include "Implementation/Shaders/ShaderRef.hpp"
 
 namespace Unicorn
 {

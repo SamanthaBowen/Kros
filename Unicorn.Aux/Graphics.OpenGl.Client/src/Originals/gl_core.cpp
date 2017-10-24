@@ -192,5 +192,8 @@ DEFINE_ORIGINAL_GL(DrawElementsBaseVertex);
 
 DEFINE_ORIGINAL_GL(DepthRange);
 DEFINE_ORIGINAL_GL(DepthRangef);
-DEFINE_ORIGINAL_GL(Scissor);
-DEFINE_ORIGINAL_GL(Viewport);
+DEFINE_ORIGINAL_GL(DepthRangeIndexed);
+DEFINE_ORIGINAL_GL(ScissorIndexed);
+DEFINE_ORIGINAL_GL(ScissorIndexedv);
+DEFINE_ORIGINAL_GL(ViewportIndexedf);
+DEFINE_ORIGINAL_GL(ViewportIndexedfv);

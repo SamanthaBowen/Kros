@@ -1,0 +1,56 @@
+#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_ViewportLayer_hpp
+#define Unicorn_Aux_Graphics_OpenGl_Implementation_ViewportLayer_hpp
+
+#include <memory>
+
+#ifndef GL_GLEXT_PROTOTYPES
+#define GL_GLEXT_PROTOTYPES
+#include <GL/glcorearb.h>
+#include <GL/gl.h>
+#undef GL_GLEXT_PROTOTYPES
+#else
+#include <GL/glcorearb.h>
+#include <GL/gl.h>
+#endif
+
+#include "ViewportRef.hpp"
+
+namespace Unicorn
+{
+namespace Aux
+{
+namespace Graphics
+{
+namespace OpenGl
+{
+namespace detail
+{
+	class Context;
+
+	class ViewportLayer
+	{
+		friend class Context;
+
+		// TODO: Doesn't glDepthRange need to be intercepted for Framebuffer 0?
+
+		public:
+			constexpr ViewportRef GetDefaultViewport()
+			{
+				return GetViewport(0);
+			}
+
+			constexpr ViewportRef GetViewport(GLuint id)
+			{
+				// TODO: Check if valid?
+				return ViewportRef(id);
+			}
+		private:
+			constexpr ViewportLayer() = default;
+	};
+}
+}
+}
+}
+}
+
+#endif

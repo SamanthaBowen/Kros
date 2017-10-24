@@ -16,11 +16,14 @@
 #include <glm/glm.hpp>
 
 #include "Convert.hpp"
+
 #include "BufferObjects/BufferObjectLayer.hpp"
+#include "Shaders/ShaderLayer.hpp"
 #include "VertexArrays/VertexArrayLayer.hpp"
+#include "Viewports/ViewportLayer.hpp"
 #include "CompatibilityLayer.hpp"
 #include "PostFragmentLayer.hpp"
-#include "ShaderLayer.hpp"
+
 #include "ScreenBox.hpp"
 
 namespace Unicorn
@@ -80,6 +83,7 @@ namespace detail
 			BufferObjectLayer mBufferObjectLayer;
 			ShaderLayer mShaderLayer;
 			VertexArrayLayer mVertexArrayLayer;
+			ViewportLayer mViewportLayer;
 			PostFragmentLayer mPostFragmentLayer;
 			CompatibilityLayer mCompatabilityLayer;
 			std::stack<GLenum> mErrorStack;
@@ -111,6 +115,11 @@ namespace detail
 				return &mPostFragmentLayer;
 			}
 
+			inline ViewportLayer *GetViewportLayer()
+			{
+				return &mViewportLayer;
+			}
+
 			inline CompatibilityLayer *GetCompatabilityLayer()
 			{
 				return &mCompatabilityLayer;
@@ -133,10 +142,6 @@ namespace detail
 			void SetCurrentReadFramebuffer(GLuint framebuffer);
 
 			void SetCurrentFramebuffer(GLuint framebuffer);
-
-			ScreenBox GetViewport();
-			void SetViewport(GLint x, GLint y, GLsizei width, GLsizei height);
-			void SetScissor(GLint x, GLint y, GLsizei width, GLsizei height);
 	};
 
 	template <typename T>
@@ -147,14 +152,12 @@ namespace detail
 			case GL_CURRENT_PROGRAM:
 				Convert(mShaderLayer.GetCurrentProgram().Id, params);
 				break;
-			/*
-				case GL_DRAW_FRAMEBUFFER_BINDING:
-					Convert(GetCurrentDrawFramebuffer(), params);
-					break;
-				case GL_READ_FRAMEBUFFER_BINDING:
-					Convert(GetCurrentReadFramebuffer(), params);
-					break;
-			*/
+			case GL_DRAW_FRAMEBUFFER_BINDING:
+				Convert(GetCurrentDrawFramebuffer(), params);
+				break;
+			case GL_READ_FRAMEBUFFER_BINDING:
+				Convert(GetCurrentReadFramebuffer(), params);
+				break;
 			case GL_DEPTH_FUNC:
 				Convert(mPostFragmentLayer.GetDepthFunction(), params);
 				break;

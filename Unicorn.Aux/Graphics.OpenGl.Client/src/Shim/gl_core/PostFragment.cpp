@@ -7,6 +7,36 @@ using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 extern "C"
 {
+	void glBlendEquationSeparate(GLenum modeRGB, GLenum modeAlpha)
+	{
+		Context::CurrentContext->GetPostFragmentLayer()->SetBlendEquation(modeRGB, modeAlpha);
+	}
+
+	void glBlendEquationSeparatei(GLuint buf, GLenum modeRGB, GLenum modeAlpha)
+	{
+		Context::CurrentContext->GetPostFragmentLayer()->SetBufferBlendEquation(buf, modeRGB, modeAlpha);
+	}
+
+	void glBlendFunc(GLenum sfactor, GLenum dfactor)
+	{
+		Context::CurrentContext->GetPostFragmentLayer()->SetBlendFunction(sfactor, dfactor);
+	}
+
+	void glBlendFunci(GLuint buf, GLenum sfactor, GLenum dfactor)
+	{
+		Context::CurrentContext->GetPostFragmentLayer()->SetBufferBlendFunction(buf, sfactor, dfactor);
+	}
+
+	void glBlendFuncSeparate(GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha)
+	{
+		Context::CurrentContext->GetPostFragmentLayer()->SetBlendFunction(srcRGB, dstRGB, srcAlpha, dstAlpha);
+	}
+
+	void glBlenFuncSeparatei(GLuint buf, GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha)
+	{
+		Context::CurrentContext->GetPostFragmentLayer()->SetBufferBlendFunction(buf, srcRGB, dstRGB, srcAlpha, dstAlpha);
+	}
+
 	void glDepthFunc(GLenum func)
 	{
 		Context::CurrentContext->GetPostFragmentLayer()->SetDepthFunction(func);
@@ -35,6 +65,12 @@ extern "C"
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
+DEFINE_PROCEDURE(glBlendEquationSeparate);
+DEFINE_PROCEDURE(glBlendEquationSeparatei);
+DEFINE_PROCEDURE(glBlendFunc);
+DEFINE_PROCEDURE(glBlendFunci);
+DEFINE_PROCEDURE(glBlendFuncSeparate);
+DEFINE_PROCEDURE(glBlenFuncSeparatei);
 DEFINE_PROCEDURE(glDepthFunc);
 DEFINE_PROCEDURE(glStencilFunc);
 DEFINE_PROCEDURE(glStencilFuncSeparate);

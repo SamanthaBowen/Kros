@@ -28,6 +28,17 @@ namespace detail
 {
 	class VertexArrayLayer;
 
+	/*
+		Vao : class
+			_.Attributes : list(AttributeArray)
+
+		AttributeArray : class
+			_.IsEnabled : mutable(bool)
+			_.Start : union({ClientPointer : address}, {Buffer : BufferObject, Pointer : address})
+			_.Stride : offset
+			# ...
+	*/
+
 	class VertexArrayRef
 	{
 		friend class detail::VertexArrayLayer;

@@ -60,8 +60,6 @@ GLuint LoadShaders(string vertex_file_path, string fragment_file_path){
 		printf("%s\n", &VertexShaderErrorMessage[0]);
 	}
 
-
-
 	// Compile Fragment Shader
 	cout << "Compiling shader : " << fragment_file_path << endl;
 	char const * FragmentSourcePointer = FragmentShaderCode.c_str();
@@ -119,6 +117,7 @@ int main(int argc, char **argv)
 
 	if (!window)
 	{
+		cerr << "Unable to create window for some reason." << endl;
 		glfwTerminate();
 		return -1;
 	}

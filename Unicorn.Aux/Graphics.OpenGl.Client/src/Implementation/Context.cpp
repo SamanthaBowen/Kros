@@ -8,7 +8,7 @@
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
-Context *Context::CurrentContext = nullptr;
+Context *Context::CurrentContext = new Context();
 
 void Context::OriginalGet(GLenum pname, GLboolean *params)
 {

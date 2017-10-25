@@ -13,6 +13,18 @@ inline static ShaderRef GetShader(GLuint shader)
 	return Context::CurrentContext->GetShaderLayer()->GetShader(shader);
 }
 
+inline static void GetString(const basic_string<GLchar> &string, GLsizei bufSize, GLsizei *length, GLchar *output)
+{
+	bufSize = min(bufSize, GLsizei(string.length()) + 1);
+	*length = string.length();
+
+	for (size_t i = 0; i < bufSize - 1; ++i)
+		output[i] = string[i];
+
+	if (0 < bufSize)
+		output[bufSize - 1] = '\0';
+}
+
 extern "C"
 {
 	GLuint glCreateShader(GLenum shaderType)
@@ -30,9 +42,26 @@ extern "C"
 		GetShader(shader).GetParameter(pname, *reinterpret_cast<GLint(*)[]>(params));
 	}
 
+	void glGetShaderInfoLog(GLuint shader, GLsizei maxLength, GLsizei *length, GLchar *infoLog)
+	{
+		GetString
+		(
+			GetShader(shader).GetInfoLog(),
+			maxLength,
+			length,
+			infoLog
+		);
+	}
+
 	void glGetShaderSource(GLuint shader, GLsizei bufSize, GLsizei *length, GLchar *source)
 	{
-		GetShader(shader).GetSource(bufSize, length, source);
+		GetString
+		(
+			GetShader(shader).GetSource(),
+			bufSize,
+			length,
+			source
+		);
 	}
 
 	void glShaderSource(GLuint shader, GLsizei count, const GLchar *const *string, const GLint *length)
@@ -67,6 +96,7 @@ extern "C"
 DEFINE_PROCEDURE(glCreateShader);
 DEFINE_PROCEDURE(glDeleteShader);
 DEFINE_PROCEDURE(glGetShaderiv);
+DEFINE_PROCEDURE(glGetShaderInfoLog);
 DEFINE_PROCEDURE(glGetShaderSource);
 DEFINE_PROCEDURE(glShaderSource);
 DEFINE_PROCEDURE(glCompileShader);

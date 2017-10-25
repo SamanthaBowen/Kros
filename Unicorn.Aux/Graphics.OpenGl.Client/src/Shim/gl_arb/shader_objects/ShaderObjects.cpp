@@ -132,7 +132,7 @@ extern "C"
 
 	void glGetShaderSourceARB(GLhandleARB obj, GLsizei maxLength, GLsizei *length, GLchar *source)
 	{
-		return GetArbObject(obj).AsShader().GetSource(maxLength, length, source);
+		return glGetShaderSource(GetArbObject(obj).AsShader().Id, maxLength, length, source);
 	}
 }
 

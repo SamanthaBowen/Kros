@@ -32,6 +32,11 @@ extern "C"
 		GetProgram(program).GetParameter(pname, *reinterpret_cast<GLint(*)[]>(params));
 	}
 
+	void glGetProgramInfoLog(GLuint program, GLsizei maxLength, GLsizei *length, GLchar *infoLog)
+	{
+		GetProgram(program).GetInfoLog(maxLength, length, infoLog);
+	}
+
 	void glGetActiveUniform(GLuint program, GLuint index, GLsizei bufSize, GLsizei *length, GLint *size, GLenum *type, GLchar *name)
 	{
 		GetProgram(program).GetActiveUniform(index, bufSize, length, size, type, name);
@@ -110,6 +115,7 @@ extern "C"
 DEFINE_PROCEDURE(glCreateProgram);
 DEFINE_PROCEDURE(glDeleteProgram);
 DEFINE_PROCEDURE(glGetProgramiv);
+DEFINE_PROCEDURE(glGetProgramInfoLog);
 DEFINE_PROCEDURE(glGetActiveUniform);
 DEFINE_PROCEDURE(glGetAttachedShaders);
 DEFINE_PROCEDURE(glGetUniformfv);

@@ -14,9 +14,13 @@ namespace
 {
 	class Glslang
 	{
-		private:
-			static Glslang Instance;
+		public:
+			static const Glslang Instance;
 
+			inline void Touch() const
+			{
+			}
+		private:
 			Glslang()
 			{
 				glslang::InitializeProcess();
@@ -28,7 +32,7 @@ namespace
 			}
 	};
 
-	Glslang Glslang::Instance;
+	const Glslang Glslang::Instance;
 }
 
 void ShaderRef::GetParameter(GLenum pname, GLint &param)
@@ -69,6 +73,13 @@ GLenum ShaderRef::GetShaderType()
 	return shaderType;
 }
 
+basic_string<GLchar> ShaderRef::GetInfoLog()
+{
+	// TODO: Implement
+
+	return "Unicorn.Aux.OpenGl does not currently provide a helpful shader info log.";
+}
+
 GLsizei ShaderRef::GetSourceLength()
 {
 	GLsizei length = 0;
@@ -91,24 +102,12 @@ basic_string<GLchar> ShaderRef::GetSource()
 	return str;
 }
 
-void ShaderRef::GetSource(GLsizei bufSize, GLsizei *length, GLchar *source)
-{
-	auto sourceStr = GetSource();
-
-	bufSize = min(bufSize, GLsizei(sourceStr.length()) + 1);
-	*length = sourceStr.length();
-
-	for (size_t i = 0; i < bufSize - 1; ++i)
-		source[i] = sourceStr[i];
-
-	if (0 < bufSize)
-		source[bufSize - 1] = '\0';
-}
-
 static TBuiltInResource GetGlslangResource();
 
 void ShaderRef::SetSource(vector<basic_string<GLchar>> sources)
 {
+	Glslang::Instance.Touch();
+
 	*mLayer->mShaders[Id].Sources = sources;
 
 	vector<const GLchar *> strings;
@@ -119,7 +118,7 @@ void ShaderRef::SetSource(vector<basic_string<GLchar>> sources)
 
 	for (size_t i = 0; i < sources.size(); ++i)
 	{
-		strings.push_back(sources[i].data());
+		strings.push_back(sources[i].c_str());
 		lengths.push_back(sources[i].size());
 	}
 
@@ -159,7 +158,7 @@ void ShaderRef::SetSource(vector<basic_string<GLchar>> sources)
 
 		for (size_t i = 0; i < sources.size(); ++i)
 		{
-			strings.push_back(sources[i].data());
+			strings.push_back(sources[i].c_str());
 			lengths.push_back(sources[i].size());
 		}
 
@@ -259,6 +258,13 @@ static TBuiltInResource GetGlslangResource()
 
 	// TODO: Close enough?
 	context.Get(GL_MAX_ATOMIC_COUNTER_BUFFER_BINDINGS, resource.maxAtomicCounterBindings);
+
+	context.Get(GL_MAX_VERTEX_ATOMIC_COUNTER_BUFFERS, resource.maxVertexAtomicCounterBuffers);
+	context.Get(GL_MAX_TESS_CONTROL_ATOMIC_COUNTER_BUFFERS, resource.maxTessControlAtomicCounterBuffers);
+	context.Get(GL_MAX_TESS_EVALUATION_ATOMIC_COUNTER_BUFFERS, resource.maxTessEvaluationAtomicCounterBuffers);
+	context.Get(GL_MAX_GEOMETRY_ATOMIC_COUNTER_BUFFERS, resource.maxGeometryAtomicCounterBuffers);
+	context.Get(GL_MAX_FRAGMENT_ATOMIC_COUNTER_BUFFERS, resource.maxFragmentAtomicCounterBuffers);
+	context.Get(GL_MAX_COMBINED_ATOMIC_COUNTER_BUFFERS, resource.maxCombinedAtomicCounterBuffers);
 
 	// TODO: Finish.
 

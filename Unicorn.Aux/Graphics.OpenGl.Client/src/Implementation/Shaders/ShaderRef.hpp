@@ -40,9 +40,10 @@ namespace detail
 
 			GLenum GetShaderType();
 
+			std::basic_string<GLchar> GetInfoLog();
+
 			GLsizei GetSourceLength();
 			std::basic_string<GLchar> GetSource();
-			void GetSource(GLsizei bufSize, GLsizei *length, GLchar *source);
 			void SetSource(std::vector<std::basic_string<GLchar>> sources);
 
 			void Compile();

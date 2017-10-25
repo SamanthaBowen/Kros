@@ -38,15 +38,17 @@ namespace detail
 			void EnableAttributeArray(GLuint attributeArray);
 			void DisableAttributeArray(GLuint attributeArray);
 
-			// TODO: SetAttributePointer
+			// TODO: SetAttributeFormat(GLuint attribIndex, GLint size, GLenum type, [GLboolean normalized], GLuint relativeOffset);
+			// TODO: SetAttributeBinding(GLuint attributeIndex, GLuint bindingIndex)
+			// TODO: BindVertexBuffer(GLuint bindingIndex, BufferObjectRef buffer, GLintptr offset, GLsizei stride);
+
+			// TODO: SetAttributePointer as defined by https://www.khronos.org/opengl/wiki/Vertex_Specification
 
 			/* TODO: .
-				BindVertexBuffer
-				GetAttributePointer
-				SetAttributeBinding
-				SetAttributeDivisor
-				SetAttributeFormat
 				SetAttributeBindingDivisor
+				SetAttributeDivisor as defined by https://www.khronos.org/opengl/wiki/Vertex_Specification
+
+				GetAttributePointer
 			*/
 		private:
 			constexpr VertexArrayTargetRef()

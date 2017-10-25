@@ -7,6 +7,16 @@ using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 extern "C"
 {
+	void glBlendEquation(GLenum mode)
+	{
+		Context::CurrentContext->GetPostFragmentLayer()->SetBlendEquation(mode);
+	}
+
+	void glBlendEquationi(GLuint buf, GLenum mode)
+	{
+		Context::CurrentContext->GetPostFragmentLayer()->SetBufferBlendEquation(buf ,mode);
+	}
+
 	void glBlendEquationSeparate(GLenum modeRGB, GLenum modeAlpha)
 	{
 		Context::CurrentContext->GetPostFragmentLayer()->SetBlendEquation(modeRGB, modeAlpha);
@@ -65,6 +75,8 @@ extern "C"
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
+DEFINE_PROCEDURE(glBlendEquation);
+DEFINE_PROCEDURE(glBlendEquationi);
 DEFINE_PROCEDURE(glBlendEquationSeparate);
 DEFINE_PROCEDURE(glBlendEquationSeparatei);
 DEFINE_PROCEDURE(glBlendFunc);

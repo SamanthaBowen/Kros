@@ -58,6 +58,8 @@ void ProgramRef::Validate()
 
 void ProgramRef::GetInfoLog(GLsizei maxLength, GLsizei *length, GLchar *infoLog)
 {
+	// TODO: Custom Implementation
+
 	Originals::gl_core::GetProgramInfoLog(Id, maxLength, length, infoLog);
 }
 

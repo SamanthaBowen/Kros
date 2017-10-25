@@ -111,7 +111,7 @@ void ShaderLayer::UpdateReservedUniforms()
 
 	SetUniform(GetCurrentProgram(), "unicorn_FramebufferId", framebuffer);
 
-	if (framebuffer == 0)
+	if (framebuffer != 0)
 		SetUniform(GetCurrentProgram(), "unicorn_PostProjectionMatrix", mat4());
 	else
 	{
@@ -119,8 +119,8 @@ void ShaderLayer::UpdateReservedUniforms()
 		constexpr float height = 1.0;
 
 		auto originalProjection = mat4();
-		auto view = glm::lookAt(vec3(-0.5f, 0.0f, 1.0f), vec3(), vec3(0.0f, 1.0f, 0.0f));
-		auto newProjection = glm::perspective(glm::radians(90.0f), width/height, 0.5f, 2.0f);
+		auto view = glm::lookAt(vec3(-0.5f, 0.0f, 1.5f), vec3(), vec3(0.0f, 1.0f, 0.0f));
+		auto newProjection = glm::perspective(glm::radians(90.0f), width/height, 0.5f, 3.0f);
 		auto m = newProjection * view * inverse(originalProjection);
 
 		SetUniform(GetCurrentProgram(), "unicorn_PostProjectionMatrix", m);

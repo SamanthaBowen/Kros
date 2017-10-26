@@ -47,14 +47,6 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(DepthMask);
 		DECLARE_ORIGINAL_GL(StencilMask);
 		DECLARE_ORIGINAL_GL(StencilMaskSeparate);
-
-		// TODO: Move to Post-Fragment
-		DECLARE_ORIGINAL_GL(BlendEquationSeparate);
-		DECLARE_ORIGINAL_GL(BlendEquationSeparatei);
-		DECLARE_ORIGINAL_GL(BlendFunc);
-		DECLARE_ORIGINAL_GL(BlendFunci);
-		DECLARE_ORIGINAL_GL(BlendFuncSeparate);
-		DECLARE_ORIGINAL_GL(BlendFuncSeparatei);
 	}
 }
 }

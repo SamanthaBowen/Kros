@@ -7,6 +7,11 @@ using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 extern "C"
 {
+	void glBlendColor(GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha)
+	{
+		Context::CurrentContext->GetPostFragmentLayer()->SetBlendColor(red, green, blue, alpha);
+	}
+
 	void glBlendEquation(GLenum mode)
 	{
 		Context::CurrentContext->GetPostFragmentLayer()->SetBlendEquation(mode);
@@ -52,6 +57,11 @@ extern "C"
 		Context::CurrentContext->GetPostFragmentLayer()->SetDepthFunction(func);
 	}
 
+	void glLogicOp(GLenum opcode)
+	{
+		Context::CurrentContext->GetPostFragmentLayer()->SetLogicOp(opcode);
+	}
+
 	void glStencilFunc(GLenum func, GLint ref, GLuint mask)
 	{
 		Context::CurrentContext->GetPostFragmentLayer()->SetStencilFunction(func, ref, mask);
@@ -84,6 +94,7 @@ DEFINE_PROCEDURE(glBlendFunci);
 DEFINE_PROCEDURE(glBlendFuncSeparate);
 DEFINE_PROCEDURE(glBlenFuncSeparatei);
 DEFINE_PROCEDURE(glDepthFunc);
+DEFINE_PROCEDURE(glLogicOp);
 DEFINE_PROCEDURE(glStencilFunc);
 DEFINE_PROCEDURE(glStencilFuncSeparate);
 DEFINE_PROCEDURE(glStencilOp);

@@ -31,7 +31,7 @@ namespace detail
 
 		public:
 			// TODO: std::array<GLfloat, 4> GetBlendColor();
-			// TODO: void SetBlendColor(GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha);
+			void SetBlendColor(GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha);
 			void SetBlendEquation(GLenum mode);
 			void SetBufferBlendEquation(GLuint buf, GLenum mode);
 			void SetBlendEquation(GLenum modeRGB, GLenum modeAlpha);
@@ -51,7 +51,8 @@ namespace detail
 			GLenum GetDepthFunction() const;
 			void SetDepthFunction(GLenum func);
 
-			// TODO: property GLenum LogicOp { get; set; }
+			// TODO: GLenum GetLogicOp() const;
+			void SetLogicOp(GLenum logicOp);
 
 			// TODO: property GLfloat SampleCoverageValue { get; set; }
 			// TODO: property GLboolean SampleCoverageInvert { get; set; }

@@ -1,7 +1,8 @@
 #include "PostFragmentLayer.hpp"
 
 #include "Implementation/Context.hpp"
-#include "Originals/gl_core.hpp"
+#include "Originals/gl_core/Enable.hpp"
+#include "Originals/gl_core/PostFragment.hpp"
 
 using namespace std;
 
@@ -9,6 +10,11 @@ using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 PostFragmentLayer::PostFragmentLayer()
 {
+}
+
+void PostFragmentLayer::SetBlendColor(GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha)
+{
+	Originals::gl_core::BlendColor(red, green, blue, alpha);
 }
 
 void PostFragmentLayer::SetBlendEquation(GLenum mode)
@@ -75,6 +81,11 @@ GLenum PostFragmentLayer::GetDepthFunction() const
 void PostFragmentLayer::SetDepthFunction(GLenum func)
 {
 	Originals::gl_core::DepthFunc(func);
+}
+
+void PostFragmentLayer::SetLogicOp(GLenum logicOp)
+{
+	Originals::gl_core::LogicOp(logicOp);
 }
 
 void PostFragmentLayer::SetStencilFunction(GLenum face, GLenum func, GLint ref, GLuint mask)

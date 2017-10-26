@@ -219,12 +219,22 @@ void Context::DrawElements(GLenum mode, GLsizei count, GLenum type, ptrdiff_t in
 	Draw([=]() { Originals::gl_core::DrawElementsBaseVertex(mode, count, type, (const void *)(indicies), baseVertex); });
 }
 
+void Context::DrawRangeElements(GLenum mode, GLuint start, GLuint end, GLsizei count, GLenum type, ptrdiff_t indicies)
+{
+	Draw([=]() { Originals::gl_core::DrawRangeElements(mode, start, end, count, type, (const void *)(indicies)); });
+}
+
+void Context::DrawRangeElements(GLenum mode, GLuint start, GLuint end, GLsizei count, GLenum type, ptrdiff_t indicies, GLint baseVertex)
+{
+	Draw([=]() { Originals::gl_core::DrawRangeElementsBaseVertex(mode, start, end, count, type, (const void *)(indicies), baseVertex); });
+}
+
 template <typename T>
 void Context::Draw(T &&drawCommand)
 {
 	auto framebuffer = GetCurrentDrawFramebuffer();
 
-	if (framebuffer == 0)
+	if (framebuffer != 0)
 	{
 		//Originals::gl_core::Clear(GL_DEPTH_BUFFER_BIT);
 
@@ -240,18 +250,20 @@ void Context::Draw(T &&drawCommand)
 		const auto up = vec3(0.0f, 1.0f, 0.0f);
 
 		{
-			auto view = glm::lookAt(vec3(-1.0f, 0.0f, 1.5f), vec3(0.5f, 0.0f, 0.0f), up);
+			auto view = glm::lookAt(vec3(-1.0f, 0.0f, 1.5f), vec3(1.0f, 0.0f, 0.0f), up);
 			auto newProjection = glm::perspective(glm::radians(90.0f), width/height, 0.5f, 3.0f);
 			auto m = newProjection * view * inverse(originalProjection);
+			m = glm::scale(m, vec3(1.0f, 1.0f, -1.0f));
 
 			mShaderLayer.SetPostProjectionMatrix(m);
 			drawCommand();
 		}
 
 		{
-			auto view = glm::lookAt(vec3(1.0f, 0.0f, 1.5f), vec3(-0.5f, 0.0f, 0.0f), up);
+			auto view = glm::lookAt(vec3(1.0f, 0.0f, 1.5f), vec3(-1.0f, 0.0f, 0.0f), up);
 			auto newProjection = glm::perspective(glm::radians(90.0f), width/height, 0.5f, 3.0f);
 			auto m = newProjection * view * inverse(originalProjection);
+			m = glm::scale(m, vec3(1.0f, 1.0f, -1.0f));
 
 			mShaderLayer.SetPostProjectionMatrix(m);
 			drawCommand();

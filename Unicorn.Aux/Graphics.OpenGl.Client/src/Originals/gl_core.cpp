@@ -83,7 +83,10 @@ DEFINE_ORIGINAL_GL(ObjectPtrLabel);
 DEFINE_ORIGINAL_GL(GetObjectLabel);
 DEFINE_ORIGINAL_GL(GetObjectPtrLabel);
 
+// Post Fragment
+DEFINE_ORIGINAL_GL(BlendColor);
 DEFINE_ORIGINAL_GL(DepthFunc);
+DEFINE_ORIGINAL_GL(LogicOp);
 DEFINE_ORIGINAL_GL(StencilFunc);
 DEFINE_ORIGINAL_GL(StencilFuncSeparate);
 DEFINE_ORIGINAL_GL(StencilOp);
@@ -189,6 +192,8 @@ DEFINE_ORIGINAL_GL(VertexAttribLPointer);
 DEFINE_ORIGINAL_GL(DrawArrays);
 DEFINE_ORIGINAL_GL(DrawElements);
 DEFINE_ORIGINAL_GL(DrawElementsBaseVertex);
+DEFINE_ORIGINAL_GL(DrawRangeElements);
+DEFINE_ORIGINAL_GL(DrawRangeElementsBaseVertex);
 
 DEFINE_ORIGINAL_GL(DepthRange);
 DEFINE_ORIGINAL_GL(DepthRangef);

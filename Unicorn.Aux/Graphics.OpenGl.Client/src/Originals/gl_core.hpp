@@ -9,7 +9,9 @@
 #include "Originals/Macros.hpp"
 
 #include "gl_core/BufferObject.hpp"
+#include "gl_core/Enable.hpp"
 #include "gl_core/Framebuffer.hpp"
+#include "gl_core/PostFragment.hpp"
 #include "gl_core/Program.hpp"
 #include "gl_core/Texture.hpp"
 
@@ -27,13 +29,6 @@ namespace Originals
 {
 	namespace gl_core
 	{
-		DECLARE_ORIGINAL_GL(Disable);
-		DECLARE_ORIGINAL_GL(Disablei);
-		DECLARE_ORIGINAL_GL(Enable);
-		DECLARE_ORIGINAL_GL(Enablei);
-		DECLARE_ORIGINAL_GL(IsEnabled);
-		DECLARE_ORIGINAL_GL(IsEnabledi);
-
 		// Context
 		DECLARE_ORIGINAL_GL(DebugMessageCallback);
 		DECLARE_ORIGINAL_GL(DebugMessageControl);
@@ -63,13 +58,6 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(ObjectPtrLabel);
 		DECLARE_ORIGINAL_GL(GetObjectLabel);
 		DECLARE_ORIGINAL_GL(GetObjectPtrLabel);
-
-		// Post Fragment
-		DECLARE_ORIGINAL_GL(DepthFunc);
-		DECLARE_ORIGINAL_GL(StencilFunc);
-		DECLARE_ORIGINAL_GL(StencilFuncSeparate);
-		DECLARE_ORIGINAL_GL(StencilOp);
-		DECLARE_ORIGINAL_GL(StencilOpSeparate);
 
 		// Rasterization
 		DECLARE_ORIGINAL_GL(CullFace);
@@ -106,6 +94,8 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(DrawArrays);
 		DECLARE_ORIGINAL_GL(DrawElements);
 		DECLARE_ORIGINAL_GL(DrawElementsBaseVertex);
+		DECLARE_ORIGINAL_GL(DrawRangeElements);
+		DECLARE_ORIGINAL_GL(DrawRangeElementsBaseVertex);
 
 		// Viewport
 		DECLARE_ORIGINAL_GL(DepthRange);

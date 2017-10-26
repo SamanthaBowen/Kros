@@ -1,7 +1,7 @@
 #include <iostream>
 
+#include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include "Originals/gl_core.hpp"
 #include <GL/gl.h>
 
 using namespace std;
@@ -11,14 +11,12 @@ extern "C"
 {
 	void glDrawRangeElements(GLenum mode, GLuint start, GLuint end, GLsizei count, GLenum type, const GLvoid *indices)
 	{
-		cerr << "glDrawRangeElements not supported." << endl;
-		std::terminate();
+		Context::CurrentContext->DrawRangeElements(mode, start, end, count, type, ptrdiff_t(indices));
 	}
 
 	void glDrawRangeElementsBaseVertex(GLenum mode, GLuint start, GLuint end, GLsizei count, GLenum type, const GLvoid *indices, GLint basevertex)
 	{
-		cerr << "glDrawRangeElementsBaseVertex not supported." << endl;
-		std::terminate();
+		Context::CurrentContext->DrawRangeElements(mode, start, end, count, type, ptrdiff_t(indices), basevertex);
 	}
 }
 

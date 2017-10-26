@@ -40,6 +40,8 @@ namespace detail
 			void SetScissor(GLint left, GLint bottom, GLsizei width, GLsizei height);
 			void SetScissor(const GLint (&scissor)[4]);
 		private:
+			// TODO: Viewport Data
+
 			constexpr ViewportRef(GLuint id) :
 				Id(id)
 			{

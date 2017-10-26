@@ -234,7 +234,7 @@ void Domain::UnhostRemoteObject(RemoteReference ref)
 
 	if (mHostedObjects.count(ref) > 0)
 	{
-		// TODO: Evaluate<void>(Free(ref));
+		// TODO: Evaluate<void>(Free(ref));?
 	}
 }
 
@@ -245,9 +245,18 @@ void Domain::UseRemoteObject(const shared_ptr<RemoteObject> &remoteObject)
 	mUsingObjects.emplace(remoteObject->mRef, remoteObject);
 }
 
-void Domain::UnuseRemoteObject(RemoteReference ref)
+void Domain::FreeRemoteObject(RemoteReference ref)
 {
-	// TODO: Lock mUsingObjectsMutex?
+	// TODO: Lock mObjectsMutex?
 
 	mUsingObjects.erase(ref);
+
+	if (mHostedObjects.count(ref) >= 0)
+	{
+		auto weakPtr = mHostedObjects.at(ref);
+		mHostedObjects.erase(ref);
+
+		if (!weakPtr.expired())
+			throw logic_error("Remote Object was still in use by other Domains.");
+	}
 }

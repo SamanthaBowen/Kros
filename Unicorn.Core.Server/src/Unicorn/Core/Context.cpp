@@ -163,7 +163,7 @@ SymbolicObject Context::EvaluateImpl(const Expression &expression)
 		}
 			break;
 		case Expression::ExpressionType::Free:
-			GetDomain()->UnuseRemoteObject(static_cast<const Free &>(expression).GetRemoteReference());
+			GetDomain()->FreeRemoteObject(static_cast<const Free &>(expression).GetRemoteReference());
 			return monostate();
 		case Expression::ExpressionType::Return:
 			throw BadEvaluation("Direct evaluation of a Return expression is not allowed.");

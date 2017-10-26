@@ -17,6 +17,10 @@ RemoteObject::RemoteObject(RemoteReference ref) :
 
 RemoteObject::~RemoteObject()
 {
+	// TODO: How are RemoteObjects destructed?
+
 	for (auto &&host : mHosts)
-		host->UnhostRemoteObject(mRef);
+	{
+		// TODO: Send "Free(mRef)" to each host.
+	}
 }

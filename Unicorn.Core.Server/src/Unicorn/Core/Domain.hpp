@@ -98,7 +98,7 @@ namespace Core
 			std::shared_ptr<RemoteObject> GetOrCreateRemoteObjectToUse(RemoteReference ref);
 			void UnhostRemoteObject(RemoteReference reference);
 			void UseRemoteObject(const std::shared_ptr<RemoteObject> &remoteObject);
-			void UnuseRemoteObject(RemoteReference ref);
+			void FreeRemoteObject(RemoteReference ref);
 	};
 
 	template <typename F>

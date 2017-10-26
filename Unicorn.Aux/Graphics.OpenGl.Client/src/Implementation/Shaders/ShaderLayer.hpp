@@ -77,6 +77,7 @@ namespace detail
 			ShaderLayer(Context *context);
 
 			void UpdateReservedUniforms();
+			void SetPostProjectionMatrix(const glm::mat4 &postProjectionMatrix);
 			GLuint GetReservedUniformLocation(GLuint internalId);
 	};
 }

@@ -16,6 +16,8 @@ extern "C"
 
 	void glEnd()
 	{
+		cerr << "Calling glEnd." << endl;
+
 		static const auto original = Originals::GetOriginalGl<decltype(glEnd)>("glEnd");
 		return original();
 	}

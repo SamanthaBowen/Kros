@@ -6,6 +6,8 @@
 #include "Originals/gl_core.hpp"
 
 using namespace std;
+using namespace glm;
+
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 Context *Context::CurrentContext = new Context();
@@ -88,6 +90,60 @@ Context::Context() :
 {
 }
 
+bool Context::GetIsEnabled(GLenum capability)
+{
+	switch (capability)
+	{
+		case GL_DEPTH_TEST:
+			return mPostFragmentLayer.GetIsDepthTestEnabled();
+		default:
+			return Originals::gl_core::IsEnabled(capability) != GL_FALSE;
+	}
+}
+
+bool Context::GetIsEnabled(GLenum capability, GLuint index)
+{
+	switch (capability)
+	{
+		case GL_DEPTH_TEST:
+			// TODO: Should an error occur since index is nonsense?
+			return mPostFragmentLayer.GetIsDepthTestEnabled();
+		default:
+			return Originals::gl_core::IsEnabledi(capability, index) != GL_FALSE;
+	}
+}
+
+void Context::SetIsEnabled(GLenum capability, bool isEnabled)
+{
+	switch (capability)
+	{
+		case GL_DEPTH_TEST:
+			mPostFragmentLayer.SetIsDepthTestEnabled(isEnabled);
+			break;
+		default:
+			if (isEnabled)
+				return Originals::gl_core::Enable(capability);
+			else
+				return Originals::gl_core::Disable(capability);
+	}
+}
+
+void Context::SetIsEnabled(GLenum capability, GLuint index, bool isEnabled)
+{
+	switch (capability)
+	{
+		case GL_DEPTH_TEST:
+			// TODO: Should an error occur since index is nonsense?
+			mPostFragmentLayer.SetIsDepthTestEnabled(isEnabled);
+			break;
+		default:
+			if (isEnabled)
+				return Originals::gl_core::Enablei(capability, index);
+			else
+				return Originals::gl_core::Disablei(capability, index);
+	}
+}
+
 void Context::PushError(GLenum error)
 {
 	mErrorStack.push(error);
@@ -146,4 +202,70 @@ void Context::SetCurrentFramebuffer(GLuint framebuffer)
 	OriginalGet(GL_READ_FRAMEBUFFER_BINDING, &mCurrentReadFramebuffer);
 
 	mShaderLayer.UpdateReservedUniforms();
+}
+
+void Context::DrawArrays(GLenum mode, GLint first, GLuint count)
+{
+	Draw([=]() { Originals::gl_core::DrawArrays(mode, first, count); });
+}
+
+void Context::DrawElements(GLenum mode, GLsizei count, GLenum type, ptrdiff_t indicies)
+{
+	Draw([=]() { Originals::gl_core::DrawElements(mode, count, type, (const void *)(indicies)); });
+}
+
+void Context::DrawElements(GLenum mode, GLsizei count, GLenum type, ptrdiff_t indicies, GLint baseVertex)
+{
+	Draw([=]() { Originals::gl_core::DrawElementsBaseVertex(mode, count, type, (const void *)(indicies), baseVertex); });
+}
+
+template <typename T>
+void Context::Draw(T &&drawCommand)
+{
+	auto framebuffer = GetCurrentDrawFramebuffer();
+
+	if (framebuffer == 0)
+	{
+		//Originals::gl_core::Clear(GL_DEPTH_BUFFER_BIT);
+
+		//auto oldDepthTestEnabled = mPostFragmentLayer.GetIsDepthTestEnabled();
+		//auto oldDepthFunction = mPostFragmentLayer.GetDepthFunction();
+		//mPostFragmentLayer.SetIsDepthTestEnabled(true);
+		//mPostFragmentLayer.SetDepthFunction(GL_LESS);
+
+		float width = 1.0; // mContext->GetViewport().GetAspectRatio()
+		constexpr float height = 1.0;
+
+		auto originalProjection = mat4();
+		const auto up = vec3(0.0f, 1.0f, 0.0f);
+
+		{
+			auto view = glm::lookAt(vec3(-1.0f, 0.0f, 1.5f), vec3(0.5f, 0.0f, 0.0f), up);
+			auto newProjection = glm::perspective(glm::radians(90.0f), width/height, 0.5f, 3.0f);
+			auto m = newProjection * view * inverse(originalProjection);
+
+			mShaderLayer.SetPostProjectionMatrix(m);
+			drawCommand();
+		}
+
+		{
+			auto view = glm::lookAt(vec3(1.0f, 0.0f, 1.5f), vec3(-0.5f, 0.0f, 0.0f), up);
+			auto newProjection = glm::perspective(glm::radians(90.0f), width/height, 0.5f, 3.0f);
+			auto m = newProjection * view * inverse(originalProjection);
+
+			mShaderLayer.SetPostProjectionMatrix(m);
+			drawCommand();
+		}
+
+		//mShaderLayer.SetPostProjectionMatrix(mat4());
+		//drawCommand();
+
+		//mPostFragmentLayer.SetIsDepthTestEnabled(oldDepthTestEnabled);
+		//mPostFragmentLayer.SetDepthFunction(oldDepthFunction);
+	}
+	else
+	{
+		mShaderLayer.SetPostProjectionMatrix(mat4());
+		drawCommand();
+	}
 }

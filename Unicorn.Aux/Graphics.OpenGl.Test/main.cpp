@@ -126,15 +126,30 @@ int main(int argc, char **argv)
 	//glewExperimental=true;
 	//glewInit();
 
+	glEnable(GL_DEPTH_TEST);
+	glDepthFunc(GL_LESS);
+
 	GLuint vertexArrayId;
 	glGenVertexArrays(1, &vertexArrayId);
 	glBindVertexArray(vertexArrayId);
 
 	static const GLfloat vertexBufferData[] =
 		{
+			0.0f, 0.0f, 0.25f, 1.0f, 1.0f, 1.0f, 1.0f,
+			1.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+			0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+
+			-1.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
+			0.0f, 0.0f, 0.25f, 1.0f, 1.0f, 1.0f, 1.0f,
+			0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+
 			-1.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
 			1.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
-			0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f
+			0.0f, 0.0f, 0.25f, 1.0f, 1.0f, 1.0f, 1.0f,
+
+			-1.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
+			1.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+			0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f,
 		};
 
 	GLuint vertexBuffer;
@@ -169,7 +184,11 @@ int main(int argc, char **argv)
 			(void*)(3 * sizeof(GLfloat))
 		);
 
-		glDrawArrays(GL_TRIANGLES, 0, 3);
+		glDrawArrays(GL_TRIANGLES, 0, 4*3);
+		//glDrawArrays(GL_TRIANGLES, 3*3, 3);
+		//glDrawArrays(GL_TRIANGLES, 0, 3);
+		//glDrawArrays(GL_TRIANGLES, 1*3, 3);
+		//glDrawArrays(GL_TRIANGLES, 2*3, 3);
 		glDisableVertexAttribArray(0);
 		glDisableVertexAttribArray(1);
 

@@ -107,22 +107,10 @@ static void SetUniform(ProgramRef program, const GLchar *name, const mat4 &value
 
 void ShaderLayer::UpdateReservedUniforms()
 {
-	auto framebuffer = mContext->GetCurrentDrawFramebuffer();
+	SetUniform(GetCurrentProgram(), "unicorn_FramebufferId", mContext->GetCurrentDrawFramebuffer());
+}
 
-	SetUniform(GetCurrentProgram(), "unicorn_FramebufferId", framebuffer);
-
-	if (framebuffer != 0)
-		SetUniform(GetCurrentProgram(), "unicorn_PostProjectionMatrix", mat4());
-	else
-	{
-		float width = 1.0; // mContext->GetViewport().GetAspectRatio()
-		constexpr float height = 1.0;
-
-		auto originalProjection = mat4();
-		auto view = glm::lookAt(vec3(-0.5f, 0.0f, 1.5f), vec3(), vec3(0.0f, 1.0f, 0.0f));
-		auto newProjection = glm::perspective(glm::radians(90.0f), width/height, 0.5f, 3.0f);
-		auto m = newProjection * view * inverse(originalProjection);
-
-		SetUniform(GetCurrentProgram(), "unicorn_PostProjectionMatrix", m);
-	}
+void ShaderLayer::SetPostProjectionMatrix(const glm::mat4 &postProjectionMatrix)
+{
+	SetUniform(GetCurrentProgram(), "unicorn_PostProjectionMatrix", postProjectionMatrix);
 }

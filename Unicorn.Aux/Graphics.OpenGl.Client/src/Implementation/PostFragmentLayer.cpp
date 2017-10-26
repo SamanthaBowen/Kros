@@ -51,6 +51,19 @@ void PostFragmentLayer::SetBufferBlendFunction(GLuint buf, GLenum srcRGB, GLenum
 	Originals::gl_core::BlendFuncSeparatei(buf, srcRGB, dstRGB, srcAlpha, dstAlpha);
 }
 
+bool PostFragmentLayer::GetIsDepthTestEnabled() const
+{
+	return Originals::gl_core::IsEnabled(GL_DEPTH_TEST) != GL_FALSE;
+}
+
+void PostFragmentLayer::SetIsDepthTestEnabled(bool isEnabled)
+{
+	if (isEnabled)
+		Originals::gl_core::Enable(GL_DEPTH_TEST);
+	else
+		Originals::gl_core::Disable(GL_DEPTH_TEST);
+}
+
 GLenum PostFragmentLayer::GetDepthFunction() const
 {
 	GLenum depthFunc;

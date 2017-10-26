@@ -45,6 +45,9 @@ namespace detail
 			void SetBlendFunction(GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha);
 			void SetBufferBlendFunction(GLuint buf, GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha);
 
+			bool GetIsDepthTestEnabled() const;
+			void SetIsDepthTestEnabled(bool isEnabled);
+
 			GLenum GetDepthFunction() const;
 			void SetDepthFunction(GLenum func);
 

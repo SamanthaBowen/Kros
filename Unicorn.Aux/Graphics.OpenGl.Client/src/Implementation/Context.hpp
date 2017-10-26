@@ -125,11 +125,27 @@ namespace detail
 				return &mCompatabilityLayer;
 			}
 
+			void DrawArrays(GLenum mode, GLint first, GLuint count);
+			// TODO: void DrawArrayInstances(GLmode mode, GLuint first, GLuint count, GLuint baseInstance, GLsizei instanceCount);
+			void DrawElements(GLenum mode, GLsizei count, GLenum type, ptrdiff_t indicies);
+			void DrawElements(GLenum mode, GLsizei count, GLenum type, ptrdiff_t indicies, GLint baseVertex);
+			// TODO: void DrawElementsIndirect(GLmode mode, GLtype, const void *indirect);
+			// TODO: DrawElementInstances...
+			// TODO: DrawRangeElements...
+			// TODO: DrawMultipleArrays...
+			// TODO: DrawMultipleElements...
+			// TODO: DrawTransformFeedback...
+
 			template <typename T>
 			void Get(GLenum pname, T &params);
 
 			template <typename T>
 			void Get(GLenum pname, GLuint index, T &params);
+
+			bool GetIsEnabled(GLenum capability);
+			bool GetIsEnabled(GLenum capability, GLuint index);
+			void SetIsEnabled(GLenum capability, bool isEnabled);
+			void SetIsEnabled(GLenum capability, GLuint index, bool isEnabled);
 
 			void PushError(GLenum error);
 			GLenum PeekError();
@@ -142,6 +158,9 @@ namespace detail
 			void SetCurrentReadFramebuffer(GLuint framebuffer);
 
 			void SetCurrentFramebuffer(GLuint framebuffer);
+		private:
+			template <typename T>
+			void Draw(T &&drawCommand);
 	};
 
 	template <typename T>

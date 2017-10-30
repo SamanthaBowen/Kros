@@ -37,7 +37,7 @@ Symbol Runtime::GetSymbol(uint64_t index)
 
 	uint32_t interfaceIndex = (index >> 32);
 
-	const auto &interface = mInterfaces.right.at(interfaceIndex);
+	const auto &interface = mInterfacesIndexed[interfaceIndex];
 	return interface->GetSymbol(index & 0xffffffff);
 }
 
@@ -52,7 +52,7 @@ uint64_t Runtime::GetSymbolIndex(const Symbol &symbol)
 
 uint32_t Runtime::GetInterfaceHalfIndex(const shared_ptr<Interface> &interface)
 {
-	return mInterfaces.left.at(interface);
+	return mInterfacesIndexed.GetIndexOf(interface);
 }
 
 uint32_t Runtime::GetSymbolHalfIndex(Symbol symbol)
@@ -65,21 +65,8 @@ shared_ptr<Interface> Runtime::ImportInterface(const Utils::Id &id)
 	auto interface = mDomain->ImportInterface(id);
 	unique_lock lk { mInterfacesMutex };
 
-	if (mInterfaces.left.count(interface) > 0)
-		return interface;
-	else
-	{
-		for (uint32_t halfIndex = 0; halfIndex < Interface::MaxHalfIndex; ++halfIndex)
-		{
-			if (mInterfaces.right.count(halfIndex) <= 0)
-			{
-				mInterfaces.left.insert({interface, halfIndex});
-				return interface;
-			}
-		}
-
-		// TODO: Throw TooManyInterfaces exception.
-	}
+	mInterfacesIndexed.Add(interface);
+	return interface;
 }
 
 void Runtime::ImportInterface(const std::shared_ptr<Interface> &interface, uint32_t halfIndex)
@@ -87,35 +74,17 @@ void Runtime::ImportInterface(const std::shared_ptr<Interface> &interface, uint3
 	unique_lock lk { mInterfacesMutex };
 
 	mDomain->ImportInterface(interface);
-	mInterfaces.left.insert({interface, halfIndex});
+	mInterfacesIndexed.Add(interface, halfIndex);
 }
 
 shared_ptr<Interface> Runtime::ExportInterface(const Utils::Id &id)
 {
+	auto interface = mDomain->ExportInterface(id);
 	unique_lock lk { mInterfacesMutex };
 
-	auto interface = mDomain->ExportInterface(id);
-
-	if (mInterfaces.left.count(interface) > 0)
-	{
-		mExportedInterfaces.insert(interface);
-		return interface;
-	}
-	else
-	{
-		for (uint32_t halfIndex = 0; halfIndex < Interface::MaxHalfIndex; ++halfIndex)
-		{
-			if (mInterfaces.right.count(halfIndex) <= 0)
-			{
-				auto interface = shared_ptr<Interface>(new Interface(id, true));
-				mInterfaces.left.insert({interface, halfIndex});
-				mExportedInterfaces.insert(interface);
-				return interface;
-			}
-		}
-
-		// TODO: Throw TooManyInterfaces exception.
-	}
+	mInterfacesIndexed.Add(interface);
+	mExportedInterfaces.insert(interface);
+	return interface;
 }
 
 shared_ptr<RemoteObject> Runtime::GetRemoteObject(RemoteReference ref)

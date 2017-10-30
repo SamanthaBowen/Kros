@@ -6,10 +6,8 @@
 #include <memory>
 #include <shared_mutex>
 
-#include <boost/bimap/bimap.hpp>
-#include <boost/bimap/unordered_set_of.hpp>
-
 #include "Context.hpp"
+#include "Unicorn/Core/detail/Indexing.hpp"
 #include "Unicorn/Core/Symbolic/Interface.hpp"
 #include "Unicorn/Core/Symbolic/Symbol.hpp"
 
@@ -49,11 +47,7 @@ namespace Core
 		private:
 			Domain *mDomain;
 
-			boost::bimaps::bimap
-			<
-				boost::bimaps::unordered_set_of<std::shared_ptr<Symbolic::Interface>>,
-				boost::bimaps::unordered_set_of<uint32_t>
-			> mInterfaces;
+			detail::Indexing<std::shared_ptr<Symbolic::Interface>, uint32_t> mInterfacesIndexed;
 			std::unordered_set<std::shared_ptr<Symbolic::Interface>> mExportedInterfaces;
 			std::shared_mutex mInterfacesMutex;
 

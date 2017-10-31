@@ -33,6 +33,8 @@ FramebufferTargetRef FramebufferLayer::GetFramebufferTarget(GLuint id)
 			return GetDrawFramebufferTarget();
 		case GL_READ_FRAMEBUFFER:
 			return GetReadFramebufferTarget();
+		case GL_FRAMEBUFFER:
+			return GetDrawFramebufferTarget();
 		default:
 			mContext->PushError(GL_INVALID_ENUM);
 			return FramebufferTargetRef(nullptr);

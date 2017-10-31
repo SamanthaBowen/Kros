@@ -3,6 +3,8 @@
 #include <GL/gl.h>
 
 using namespace std;
+using namespace Unicorn::Utils;
+
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 template <typename T>
@@ -19,7 +21,7 @@ inline static auto ArrayCast(T *values)
 
 inline static BufferObjectTargetRef GetBufferObjectTarget(GLenum id)
 {
-	return Context::CurrentContext->GetBufferObjectLayer()->GetBufferObjectTarget(id);
+	return Context::CurrentContext->GetBufferObjectLayer()->GetBufferObjectTarget(BufferObjectTargetName(id));
 }
 
 inline static BufferObjectRef GetBufferObject(GLuint id)
@@ -36,7 +38,7 @@ extern "C"
 
 	void glDeleteBuffers(GLsizei n, const GLuint *buffers)
 	{
-		Context::CurrentContext->GetBufferObjectLayer()->Delete(*ArrayCast(buffers), n);
+		Context::CurrentContext->GetBufferObjectLayer()->Delete(array_view(buffers, n));
 	}
 
 	void glBindBuffer(GLenum target, GLuint buffer)

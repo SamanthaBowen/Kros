@@ -124,6 +124,11 @@ extern "C"
 	{
 		Context::CurrentContext->GetFramebufferLayer()->GetDrawFramebufferTarget().SetBuffers(mode);
 	}
+
+	void glReadPixels(GLint x, GLint y, GLsizei width, GLsizei height, GLenum format, GLenum type, GLvoid *data)
+	{
+		Context::CurrentContext->GetFramebufferLayer()->GetReadFramebufferTarget().ReadPixels(x, y, width, height, format, type, data);
+	}
 }
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
@@ -139,3 +144,4 @@ DEFINE_PROCEDURE(glFramebufferTexture3D);
 DEFINE_PROCEDURE(glBlitFramebuffer);
 DEFINE_PROCEDURE(glReadBuffer);
 DEFINE_PROCEDURE(glDrawBuffer);
+DEFINE_PROCEDURE(glReadPixels);

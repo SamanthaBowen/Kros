@@ -3,7 +3,7 @@
 #include <cassert>
 #include <iostream>
 
-#include "../Context.hpp"
+#include "Implementation/OriginalGet.hpp"
 #include "Originals/gl_core/Framebuffer.hpp"
 
 using namespace std;
@@ -16,7 +16,7 @@ FramebufferRef FramebufferTargetRef::GetCurrent()
 	else
 	{
 		GLuint framebuffer;
-		Context::OriginalGet(mBindingName, &framebuffer);
+		OriginalGet(mBindingName, &framebuffer);
 		return FramebufferRef(framebuffer);
 	}
 }
@@ -26,7 +26,7 @@ void FramebufferTargetRef::SetCurrent(FramebufferRef framebuffer)
 	Originals::gl_core::BindFramebuffer(Id, framebuffer.Id);
 
 	if (mCurrent)
-		Context::OriginalGet(mBindingName, mCurrent);
+		OriginalGet(mBindingName, mCurrent);
 }
 
 GLenum FramebufferTargetRef::CheckStatus()

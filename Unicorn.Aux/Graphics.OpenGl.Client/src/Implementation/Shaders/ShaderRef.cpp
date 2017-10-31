@@ -4,8 +4,9 @@
 #include <iostream>
 
 #include <glslang/Public/ShaderLang.h>
+
 #include "Implementation/Context.hpp"
-#include "Originals/gl_core.hpp"
+#include "Originals/gl_core/Shader.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;

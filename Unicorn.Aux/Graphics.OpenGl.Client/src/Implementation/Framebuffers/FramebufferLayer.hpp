@@ -17,6 +17,7 @@
 
 #include "FramebufferRef.hpp"
 #include "FramebufferTargetRef.hpp"
+#include "ReadFramebufferTargetRef.hpp"
 
 namespace Unicorn
 {
@@ -45,9 +46,9 @@ namespace detail
 				return FramebufferTargetRef(GL_DRAW_FRAMEBUFFER, GL_DRAW_FRAMEBUFFER_BINDING, &mCurrentDrawFramebuffer);
 			}
 
-			constexpr FramebufferTargetRef GetReadFramebufferTarget()
+			constexpr ReadFramebufferTargetRef GetReadFramebufferTarget()
 			{
-				return FramebufferTargetRef(GL_READ_FRAMEBUFFER, GL_READ_FRAMEBUFFER_BINDING, &mCurrentReadFramebuffer);
+				return ReadFramebufferTargetRef(&mCurrentReadFramebuffer);
 			}
 
 			constexpr FramebufferRef GetFramebuffer(GLuint id)

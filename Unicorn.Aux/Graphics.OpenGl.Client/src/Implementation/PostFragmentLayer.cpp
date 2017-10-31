@@ -1,6 +1,6 @@
 #include "PostFragmentLayer.hpp"
 
-#include "Implementation/Context.hpp"
+#include "Implementation/OriginalGet.hpp"
 #include "Originals/gl_core/Enable.hpp"
 #include "Originals/gl_core/PostFragment.hpp"
 
@@ -74,7 +74,7 @@ GLenum PostFragmentLayer::GetDepthFunction() const
 {
 	GLenum depthFunc;
 
-	Context::OriginalGet(GL_DEPTH_FUNC, &depthFunc);
+	OriginalGet(GL_DEPTH_FUNC, &depthFunc);
 	return depthFunc;
 }
 

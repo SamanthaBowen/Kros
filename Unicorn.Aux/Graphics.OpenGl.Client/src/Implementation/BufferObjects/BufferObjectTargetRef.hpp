@@ -15,6 +15,7 @@
 #endif
 
 #include "BufferObjectRef.hpp"
+#include "BufferObjectTargetName.hpp"
 
 namespace Unicorn
 {
@@ -34,6 +35,8 @@ namespace detail
 
 		public:
 			const GLenum Id;
+
+			BufferObjectRef GetCurrent();
 
 			void Bind(BufferObjectRef bufferObject);
 			void BindBase(GLuint index, BufferObjectRef bufferObject);
@@ -64,8 +67,11 @@ namespace detail
 				InvalidateSubData
 			*/
 		private:
-			constexpr BufferObjectTargetRef(GLenum id) :
-				Id(id)
+			GLenum mBindingName;
+
+			constexpr BufferObjectTargetRef(BufferObjectTargetName id, GLenum bindingName) :
+				Id(GLenum(id)),
+				mBindingName(bindingName)
 			{
 			}
 	};

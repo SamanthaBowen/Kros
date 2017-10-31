@@ -27,10 +27,12 @@ namespace OpenGl
 namespace detail
 {
 	class BufferObjectLayer;
+	class BufferObjectTargetRef;
 
 	class BufferObjectRef
 	{
 		friend class detail::BufferObjectLayer;
+		friend class detail::BufferObjectTargetRef;
 
 		public:
 			const GLuint Id;

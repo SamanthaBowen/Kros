@@ -3,7 +3,10 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #include "../Context.hpp"
-#include "Originals/gl_core.hpp"
+#include "Originals/gl_core/Get.hpp"
+#include "Originals/gl_core/Program.hpp"
+#include "Originals/gl_core/ProgramPipeline.hpp"
+#include "Originals/gl_core/Shader.hpp"
 
 using namespace std;
 using namespace glm;
@@ -65,6 +68,21 @@ void ShaderLayer::UseProgram(ProgramRef program)
 	Originals::gl_core::GetIntegerv(GL_CURRENT_PROGRAM, reinterpret_cast<GLint*>(&mCurrentProgramId));
 
 	UpdateReservedUniforms();
+}
+
+void ShaderLayer::CreateProgramPipelines(GLsizei n, GLuint (&out)[])
+{
+	Originals::gl_core::GenProgramPipelines(n, &out[0]);
+}
+
+void ShaderLayer::DeleteProgramPipelines(Utils::array_view<GLuint> programPipelines)
+{
+	Originals::gl_core::DeleteProgramPipelines(programPipelines.size(), programPipelines.data());
+}
+
+void ShaderLayer::BindProgramPipeline(ProgramPipelineRef programPipeline)
+{
+	Originals::gl_core::BindProgramPipeline(programPipeline.Id);
 }
 
 GLuint ShaderLayer::GetMaxUniformLocations() const

@@ -1,9 +1,18 @@
 #include "BufferObjectTargetRef.hpp"
 
+#include "Implementation/OriginalGet.hpp"
 #include "Originals/gl_core.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+
+BufferObjectRef BufferObjectTargetRef::GetCurrent()
+{
+	GLuint bufferObjectId;
+
+	OriginalGet(mBindingName, &bufferObjectId);
+	return BufferObjectRef(bufferObjectId);
+}
 
 void BufferObjectTargetRef::Bind(BufferObjectRef bufferObject)
 {

@@ -2,7 +2,6 @@
 
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include "Originals/gl_core.hpp"
 
 #define GL_GLEXT_PROTOTYPES
 #include <GL/glext.h>

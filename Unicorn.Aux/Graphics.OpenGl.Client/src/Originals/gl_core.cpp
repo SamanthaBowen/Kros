@@ -46,6 +46,11 @@ DEFINE_ORIGINAL_GL(GenFramebuffers);
 DEFINE_ORIGINAL_GL(ReadBuffer);
 DEFINE_ORIGINAL_GL(ReadPixels);
 
+DEFINE_ORIGINAL_GL(GenRenderbuffers);
+DEFINE_ORIGINAL_GL(DeleteRenderbuffers);
+DEFINE_ORIGINAL_GL(BindRenderbuffer);
+DEFINE_ORIGINAL_GL(FramebufferRenderbuffer);
+
 DEFINE_ORIGINAL_GL(BlendEquationSeparate);
 DEFINE_ORIGINAL_GL(BlendEquationSeparatei);
 DEFINE_ORIGINAL_GL(BlendFunc);
@@ -92,6 +97,7 @@ DEFINE_ORIGINAL_GL(StencilFuncSeparate);
 DEFINE_ORIGINAL_GL(StencilOp);
 DEFINE_ORIGINAL_GL(StencilOpSeparate);
 
+// Program
 DEFINE_ORIGINAL_GL(AttachShader);
 DEFINE_ORIGINAL_GL(BindAttribLocation);
 DEFINE_ORIGINAL_GL(CreateProgram);
@@ -111,6 +117,7 @@ DEFINE_ORIGINAL_GL(LinkProgram);
 DEFINE_ORIGINAL_GL(UseProgram);
 DEFINE_ORIGINAL_GL(ValidateProgram);
 
+// Program Uniforms
 DEFINE_ORIGINAL_GL(ProgramUniform1f);
 DEFINE_ORIGINAL_GL(ProgramUniform2f);
 DEFINE_ORIGINAL_GL(ProgramUniform3f);
@@ -138,6 +145,16 @@ DEFINE_ORIGINAL_GL(ProgramUniform4uiv);
 DEFINE_ORIGINAL_GL(ProgramUniformMatrix2fv);
 DEFINE_ORIGINAL_GL(ProgramUniformMatrix3fv);
 DEFINE_ORIGINAL_GL(ProgramUniformMatrix4fv);
+
+// Program Pipelines
+
+DEFINE_ORIGINAL_GL(BindProgramPipeline);
+DEFINE_ORIGINAL_GL(DeleteProgramPipelines);
+DEFINE_ORIGINAL_GL(GenProgramPipelines);
+DEFINE_ORIGINAL_GL(GetProgramPipelineiv);
+DEFINE_ORIGINAL_GL(GetProgramPipelineInfoLog);
+DEFINE_ORIGINAL_GL(UseProgramStages);
+DEFINE_ORIGINAL_GL(ValidateProgramPipeline);
 
 DEFINE_ORIGINAL_GL(CullFace);
 DEFINE_ORIGINAL_GL(FrontFace);

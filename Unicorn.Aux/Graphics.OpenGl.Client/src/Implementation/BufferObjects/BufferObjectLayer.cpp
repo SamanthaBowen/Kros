@@ -4,6 +4,8 @@
 #include "Originals/gl_core.hpp"
 
 using namespace std;
+using namespace Unicorn::Utils;
+
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 void BufferObjectLayer::Create(GLsizei n, GLuint (&out)[])
@@ -11,7 +13,7 @@ void BufferObjectLayer::Create(GLsizei n, GLuint (&out)[])
 	Originals::gl_core::GenBuffers(n, &(out[0]));
 }
 
-void BufferObjectLayer::Delete(const GLuint (&bufferObjects)[], GLsizei bufferObjectsSize)
+void BufferObjectLayer::Delete(const array_view<GLuint> &bufferObjects)
 {
-	Originals::gl_core::DeleteBuffers(bufferObjectsSize, &(bufferObjects[0]));
+	Originals::gl_core::DeleteBuffers(bufferObjects.size(), bufferObjects.data());
 }

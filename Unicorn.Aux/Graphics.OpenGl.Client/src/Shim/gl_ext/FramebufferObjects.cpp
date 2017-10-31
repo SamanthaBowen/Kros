@@ -2,7 +2,6 @@
 
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include "Originals/gl_core.hpp"
 
 #define GL_GLEXT_PROTOTYPES
 #include <GL/glext.h>
@@ -14,13 +13,11 @@ extern "C"
 {
 	void glGenFramebuffersEXT(GLsizei n, GLuint *ids)
 	{
-		cout << "Calling glGenFramebuffersEXT." << endl;
 		glGenFramebuffers(n, ids);
 	}
 
 	void glDeleteFramebuffersEXT(GLsizei n, const GLuint *framebuffers)
 	{
-		cout << "Calling glDeleteFramebuffersEXT." << endl;
 		glDeleteFramebuffers(n, framebuffers);
 	}
 

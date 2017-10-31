@@ -2,7 +2,6 @@
 
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include "Originals/gl_core.hpp"
 #include <GL/gl.h>
 #include <glm/glm.hpp>
 

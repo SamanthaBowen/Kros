@@ -42,6 +42,12 @@ namespace detail
 			{
 				ProcedureMap::GetInstance().Add(std::move(name), reinterpret_cast<void *>(&value));
 			}
+
+			template <typename T>
+			inline Procedure(std::string &&name, T *value)
+			{
+				ProcedureMap::GetInstance().Add(std::move(name), reinterpret_cast<void *>(value));
+			}
 	};
 }
 }

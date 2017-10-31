@@ -16,6 +16,7 @@
 #include <glm/glm.hpp>
 
 #include "Convert.hpp"
+#include "OriginalGet.hpp"
 
 #include "BufferObjects/BufferObjectLayer.hpp"
 #include "Framebuffers/FramebufferLayer.hpp"
@@ -44,44 +45,7 @@ namespace detail
 		friend class PostFragmentLayer;
 
 		private:
-			static void OriginalGet(GLenum pname, GLboolean *params);
-			static void OriginalGet(GLenum pname, GLdouble *params);
-			static void OriginalGet(GLenum pname, GLfloat *params);
-			static void OriginalGet(GLenum pname, GLint *params);
-			static void OriginalGet(GLenum pname, GLuint *params);
-			static void OriginalGet(GLenum pname, GLint64 *params);
-			static void OriginalGet(GLenum pname, GLvoid **params);
-			static void OriginalGet(GLenum pname, const GLubyte **params);
-			static void OriginalGet(GLenum pname, GLuint index, GLboolean *params);
-			static void OriginalGet(GLenum pname, GLuint index, GLdouble *params);
-			static void OriginalGet(GLenum pname, GLuint index, GLfloat *params);
-			static void OriginalGet(GLenum pname, GLuint index, GLint *params);
-			static void OriginalGet(GLenum pname, GLuint index, GLint64 *params);
-			static void OriginalGet(GLenum pname, GLuint index, const GLubyte **params);
 
-			template <typename T>
-			static void OriginalGet(GLenum pname, T (*params)[])
-			{
-				OriginalGet(pname, reinterpret_cast<T*>(params));
-			}
-
-			template <typename T, size_t L>
-			static void OriginalGet(GLenum pname, T (*params)[L])
-			{
-				OriginalGet(pname, reinterpret_cast<T*>(params));
-			}
-
-			template <typename T>
-			static void OriginalGet(GLenum pname, GLuint index, T (*params)[])
-			{
-				OriginalGet(pname, index, reinterpret_cast<T*>(params));
-			}
-
-			template <typename T, size_t L>
-			static void OriginalGet(GLenum pname, GLuint index, T (*params)[L])
-			{
-				OriginalGet(pname, index, reinterpret_cast<T*>(params));
-			}
 
 			BufferObjectLayer mBufferObjectLayer;
 			FramebufferLayer mFramebufferLayer;
@@ -170,17 +134,35 @@ namespace detail
 	{
 		switch (pname)
 		{
-			case GL_CURRENT_PROGRAM:
-				Convert(mShaderLayer.GetCurrentProgram().Id, params);
+			// Buffer Objects
+			case GL_ARRAY_BUFFER_BINDING:
+			case GL_ATOMIC_COUNTER_BUFFER_BINDING:
+			case GL_COPY_READ_BUFFER_BINDING:
+			case GL_COPY_WRITE_BUFFER_BINDING:
+			case GL_DRAW_INDIRECT_BUFFER_BINDING:
+			case GL_DISPATCH_INDIRECT_BUFFER_BINDING:
+			case GL_ELEMENT_ARRAY_BUFFER_BINDING:
+			case GL_PIXEL_PACK_BUFFER_BINDING:
+			case GL_PIXEL_UNPACK_BUFFER_BINDING:
+			case GL_QUERY_BUFFER_BINDING:
+			case GL_SHADER_STORAGE_BUFFER_BINDING:
+			case GL_TEXTURE_BUFFER_BINDING:
+			case GL_TRANSFORM_FEEDBACK_BUFFER_BINDING:
+			case GL_UNIFORM_BUFFER_BINDING:
+				Convert(mBufferObjectLayer.GetBufferObjectTargetByBindingName(pname).GetCurrent().Id, params);
 				break;
+
+			// Framebuffers
 			case GL_DRAW_FRAMEBUFFER_BINDING:
 				Convert(mFramebufferLayer.GetDrawFramebufferTarget().GetCurrent().Id, params);
 				break;
 			case GL_READ_FRAMEBUFFER_BINDING:
 				Convert(mFramebufferLayer.GetReadFramebufferTarget().GetCurrent().Id, params);
 				break;
-			case GL_DEPTH_FUNC:
-				Convert(mPostFragmentLayer.GetDepthFunction(), params);
+
+			// Shaders
+			case GL_CURRENT_PROGRAM:
+				Convert(mShaderLayer.GetCurrentProgram().Id, params);
 				break;
 			case GL_MAX_SUBROUTINE_UNIFORM_LOCATIONS:
 				Convert(mShaderLayer.GetMaxSubroutineUniformLocations(), params);
@@ -188,6 +170,13 @@ namespace detail
 			case GL_MAX_UNIFORM_LOCATIONS:
 				Convert(mShaderLayer.GetMaxUniformLocations(), params);
 				break;
+
+			// Post Fragment
+			case GL_DEPTH_FUNC:
+				Convert(mPostFragmentLayer.GetDepthFunction(), params);
+				break;
+
+			// Compatability
 			case GL_MATRIX_MODE:
 				Convert(mCompatabilityLayer.GetCurrentMatrixMode(), params);
 				break;
@@ -228,7 +217,7 @@ namespace detail
 				Convert(mCompatabilityLayer.GetTextureMatrixStackMaxDepth(), params);
 				break;
 			default:
-				Context::OriginalGet(pname, &params);
+				OriginalGet(pname, &params);
 				break;
 		}
 	}

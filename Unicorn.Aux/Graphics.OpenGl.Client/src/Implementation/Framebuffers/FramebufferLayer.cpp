@@ -44,8 +44,8 @@ FramebufferTargetRef FramebufferLayer::GetFramebufferTarget(GLuint id)
 void FramebufferLayer::SetCurrentFramebuffer(FramebufferRef framebuffer)
 {
 	Originals::gl_core::BindFramebuffer(GL_FRAMEBUFFER, framebuffer.Id);
-	Context::OriginalGet(GL_DRAW_FRAMEBUFFER_BINDING, &mCurrentDrawFramebuffer);
-	Context::OriginalGet(GL_READ_FRAMEBUFFER_BINDING, &mCurrentReadFramebuffer);
+	OriginalGet(GL_DRAW_FRAMEBUFFER_BINDING, &mCurrentDrawFramebuffer);
+	OriginalGet(GL_READ_FRAMEBUFFER_BINDING, &mCurrentReadFramebuffer);
 }
 
 void FramebufferLayer::Blit

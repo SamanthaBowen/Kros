@@ -15,7 +15,10 @@
 
 #include <glm/glm.hpp>
 
+#include <Unicorn/Utils/array_view.hpp>
+
 #include "ProgramRef.hpp"
+#include "ProgramPipelineRef.hpp"
 #include "ShaderRef.hpp"
 
 namespace Unicorn
@@ -48,6 +51,11 @@ namespace detail
 				return ProgramRef(program);
 			}
 
+			constexpr ProgramPipelineRef GetProgramPipeline(GLuint programPipeline)
+			{
+				return ProgramPipelineRef(programPipeline);
+			}
+
 			ShaderRef CreateShader(GLenum shaderType);
 			void DeleteShader(ShaderRef shader);
 
@@ -55,6 +63,10 @@ namespace detail
 			void DeleteProgram(ProgramRef program);
 			ProgramRef GetCurrentProgram();
 			void UseProgram(ProgramRef program);
+
+			void CreateProgramPipelines(GLsizei n, GLuint (&out)[]);
+			void DeleteProgramPipelines(Utils::array_view<GLuint> programPipelines);
+			void BindProgramPipeline(ProgramPipelineRef programPipeline);
 
 			GLuint GetMaxUniformLocations() const;
 			GLuint GetMaxSubroutineUniformLocations() const;

@@ -1,6 +1,9 @@
 #include <iostream>
 #include <type_traits>
+
+#define GLX_GLXEXT_PROTOTYPES
 #include <GL/glx.h>
+#include <GL/glxext.h>
 
 #include "Implementation/ProcedureMap.hpp"
 #include "Originals/Libraries.hpp"
@@ -20,10 +23,17 @@ extern "C"
 			return procedure;
 		//else if (string((const char *)procName) == string("glXSwapIntervalSGI"))
 		//	return glXGetProcAddressARB((const GLubyte *)"glXSwapIntervalEXT");
+		else if (string((const char *)procName) == string("glXCreateContextAttribsARB"))
+			return original(procName);
 		else
 		{
-			cout << "Shim Lookup for \"" << procName << "\" failed, falling back to original glXGetProcAddressARB." << endl;
-			return original(procName);
+			// TODO: Reenable fallback, since this failure is just for testing.
+
+			cout << "Shim Lookup for \"" << procName << "\" failed." << endl;
+			std::terminate();
+
+			//cout << "Shim Lookup for \"" << procName << "\" failed, falling back to original glXGetProcAddressARB." << endl;
+			//return original(procName);
 		}
 	}
 }

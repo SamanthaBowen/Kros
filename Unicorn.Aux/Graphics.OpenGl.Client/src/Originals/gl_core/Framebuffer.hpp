@@ -36,6 +36,12 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(ReadBuffer);
 		DECLARE_ORIGINAL_GL(ReadPixels);
 
+		// Renderbuffers
+		DECLARE_ORIGINAL_GL(GenRenderbuffers);
+		DECLARE_ORIGINAL_GL(DeleteRenderbuffers);
+		DECLARE_ORIGINAL_GL(BindRenderbuffer);
+		DECLARE_ORIGINAL_GL(FramebufferRenderbuffer);
+
 		// Whole Framebuffer
 		DECLARE_ORIGINAL_GL(Clear);
 		DECLARE_ORIGINAL_GL(ClearColor);

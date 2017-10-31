@@ -42,16 +42,16 @@ namespace detail
 			void AttachTexture2D(GLenum attachment, GLenum textarget, GLuint texture, GLint level);
 			void AttachTexture3D(GLenum attachment, GLenum textarget, GLuint texture, GLint level, GLint layer);
 			void SetBuffers(GLenum mode);
-		private:
-			GLenum mBindingName;
-			GLuint *const mCurrent;
-
+		protected:
 			constexpr FramebufferTargetRef(GLenum id, GLenum bindingName, GLuint *current) :
 				Id(id),
 				mBindingName(bindingName),
 				mCurrent(current)
 			{
 			}
+		private:
+			GLenum mBindingName;
+			GLuint *const mCurrent;
 
 			constexpr FramebufferTargetRef(std::nullptr_t np) :
 				Id(0),

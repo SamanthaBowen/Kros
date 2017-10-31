@@ -11,8 +11,11 @@
 #include "gl_core/BufferObject.hpp"
 #include "gl_core/Enable.hpp"
 #include "gl_core/Framebuffer.hpp"
+#include "gl_core/Get.hpp"
 #include "gl_core/PostFragment.hpp"
 #include "gl_core/Program.hpp"
+#include "gl_core/ProgramPipeline.hpp"
+#include "gl_core/Shader.hpp"
 #include "gl_core/Texture.hpp"
 
 namespace Unicorn
@@ -38,21 +41,6 @@ namespace Originals
 		// Error
 		DECLARE_ORIGINAL_GL(GetError);
 
-		// Get
-		DECLARE_ORIGINAL_GL(GetBooleanv);
-		DECLARE_ORIGINAL_GL(GetDoublev);
-		DECLARE_ORIGINAL_GL(GetFloatv);
-		DECLARE_ORIGINAL_GL(GetIntegerv);
-		DECLARE_ORIGINAL_GL(GetInteger64v);
-		DECLARE_ORIGINAL_GL(GetPointerv);
-		DECLARE_ORIGINAL_GL(GetString);
-		DECLARE_ORIGINAL_GL(GetBooleani_v);
-		DECLARE_ORIGINAL_GL(GetDoublei_v);
-		DECLARE_ORIGINAL_GL(GetFloati_v);
-		DECLARE_ORIGINAL_GL(GetIntegeri_v);
-		DECLARE_ORIGINAL_GL(GetInteger64i_v);
-		DECLARE_ORIGINAL_GL(GetStringi);
-
 		// Labels
 		DECLARE_ORIGINAL_GL(ObjectLabel);
 		DECLARE_ORIGINAL_GL(ObjectPtrLabel);
@@ -64,14 +52,6 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(FrontFace);
 		DECLARE_ORIGINAL_GL(PolygonMode);
 		DECLARE_ORIGINAL_GL(PolygonOffset);
-
-		// Shader
-		DECLARE_ORIGINAL_GL(CompileShader);
-		DECLARE_ORIGINAL_GL(CreateShader);
-		DECLARE_ORIGINAL_GL(DeleteShader);
-		DECLARE_ORIGINAL_GL(GetShaderiv);
-		DECLARE_ORIGINAL_GL(GetShaderSource);
-		DECLARE_ORIGINAL_GL(ShaderSource);
 
 		// Syncs
 		DECLARE_ORIGINAL_GL(ClientWaitSync);

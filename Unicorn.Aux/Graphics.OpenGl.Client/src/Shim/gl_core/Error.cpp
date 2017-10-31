@@ -13,7 +13,7 @@ extern "C"
 	{
 		auto error = Context::CurrentContext->PopError();
 
-		switch (error)
+		/*switch (error)
 		{
 			case GL_NO_ERROR:
 				break;
@@ -41,7 +41,7 @@ extern "C"
 			default:
 				cerr << endl << "glGetError -> (unknown error)" << endl;
 				break;
-		}
+		}*/
 
 		return error;
 	}

@@ -83,6 +83,7 @@ void Context::OriginalGet(GLenum pname, GLuint index, const GLubyte **params)
 }
 
 Context::Context() :
+	mFramebufferLayer(this),
 	mShaderLayer(this),
 	mCompatabilityLayer(this),
 	mCurrentDrawFramebuffer(0),
@@ -168,42 +169,6 @@ GLenum Context::PopError()
 		return Originals::gl_core::GetError();
 }
 
-GLuint Context::GetCurrentDrawFramebuffer()
-{
-	return mCurrentDrawFramebuffer;
-}
-
-void Context::SetCurrentDrawFramebuffer(GLuint framebuffer)
-{
-	// TODO: Error Checking
-	Originals::gl_core::BindFramebuffer(GL_DRAW_FRAMEBUFFER, framebuffer);
-	OriginalGet(GL_DRAW_FRAMEBUFFER_BINDING, &mCurrentDrawFramebuffer);
-
-	mShaderLayer.UpdateReservedUniforms();
-}
-
-GLuint Context::GetCurrentReadFramebuffer()
-{
-	return mCurrentReadFramebuffer;
-}
-
-void Context::SetCurrentReadFramebuffer(GLuint framebuffer)
-{
-	// TODO: Error Checking
-	Originals::gl_core::BindFramebuffer(GL_READ_FRAMEBUFFER, framebuffer);
-	OriginalGet(GL_READ_FRAMEBUFFER_BINDING, &mCurrentReadFramebuffer);
-}
-
-void Context::SetCurrentFramebuffer(GLuint framebuffer)
-{
-	// TODO: Error Checking
-	Originals::gl_core::BindFramebuffer(GL_FRAMEBUFFER, framebuffer);
-	OriginalGet(GL_DRAW_FRAMEBUFFER_BINDING, &mCurrentDrawFramebuffer);
-	OriginalGet(GL_READ_FRAMEBUFFER_BINDING, &mCurrentReadFramebuffer);
-
-	mShaderLayer.UpdateReservedUniforms();
-}
-
 void Context::DrawArrays(GLenum mode, GLint first, GLuint count)
 {
 	Draw([=]() { Originals::gl_core::DrawArrays(mode, first, count); });
@@ -229,17 +194,21 @@ void Context::DrawRangeElements(GLenum mode, GLuint start, GLuint end, GLsizei c
 	Draw([=]() { Originals::gl_core::DrawRangeElementsBaseVertex(mode, start, end, count, type, (const void *)(indicies), baseVertex); });
 }
 
+#include <unordered_set>
+
 template <typename T>
 void Context::Draw(T &&drawCommand)
 {
-	auto framebuffer = GetCurrentDrawFramebuffer();
+	mShaderLayer.UpdateReservedUniforms();
+	auto framebuffer = mFramebufferLayer.GetDrawFramebufferTarget().GetCurrent().Id;
 
-	if (framebuffer != 0)
+	if (framebuffer == 0)
 	{
 		//Originals::gl_core::Clear(GL_DEPTH_BUFFER_BIT);
 
 		//auto oldDepthTestEnabled = mPostFragmentLayer.GetIsDepthTestEnabled();
 		//auto oldDepthFunction = mPostFragmentLayer.GetDepthFunction();
+
 		//mPostFragmentLayer.SetIsDepthTestEnabled(true);
 		//mPostFragmentLayer.SetDepthFunction(GL_LESS);
 
@@ -259,7 +228,7 @@ void Context::Draw(T &&drawCommand)
 			drawCommand();
 		}
 
-		{
+		/*{
 			auto view = glm::lookAt(vec3(1.0f, 0.0f, 1.5f), vec3(-1.0f, 0.0f, 0.0f), up);
 			auto newProjection = glm::perspective(glm::radians(90.0f), width/height, 0.5f, 3.0f);
 			auto m = newProjection * view * inverse(originalProjection);
@@ -267,7 +236,7 @@ void Context::Draw(T &&drawCommand)
 
 			mShaderLayer.SetPostProjectionMatrix(m);
 			drawCommand();
-		}
+		}*/
 
 		//mShaderLayer.SetPostProjectionMatrix(mat4());
 		//drawCommand();

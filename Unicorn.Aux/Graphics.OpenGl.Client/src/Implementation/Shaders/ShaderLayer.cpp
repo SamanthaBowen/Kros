@@ -107,7 +107,7 @@ static void SetUniform(ProgramRef program, const GLchar *name, const mat4 &value
 
 void ShaderLayer::UpdateReservedUniforms()
 {
-	SetUniform(GetCurrentProgram(), "unicorn_FramebufferId", mContext->GetCurrentDrawFramebuffer());
+	SetUniform(GetCurrentProgram(), "unicorn_FramebufferId", mContext->GetFramebufferLayer()->GetDrawFramebufferTarget().GetCurrent().Id);
 }
 
 void ShaderLayer::SetPostProjectionMatrix(const glm::mat4 &postProjectionMatrix)

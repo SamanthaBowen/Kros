@@ -104,6 +104,43 @@ basic_string<GLchar> ShaderRef::GetSource()
 
 static TBuiltInResource GetGlslangResource();
 
+static void HookAndSetShader
+(
+	const GLuint id,
+	EShLanguage stage,
+	vector<const GLchar *> &&strings,
+	vector<GLsizei> &&lengths,
+	basic_string<GLchar> hook
+)
+{
+	glslang::TShader shader(stage);
+	shader.setEnvInput(glslang::EShSourceGlsl, stage, glslang::EShClientOpenGL, 110);
+	shader.setPreamble("#define main unicorn_OriginalMain\n");
+	shader.setStringsWithLengths(strings.data(), lengths.data(), strings.size());
+
+	TBuiltInResource resources = GetGlslangResource();
+	std::string adaptedSource;
+	glslang::TShader::ForbidIncluder includer;
+
+	if (!shader.preprocess(&resources, 110, ENoProfile, false, true, EShMsgOnlyPreprocessor, &adaptedSource, includer))
+	{
+		cout << "Failed to Preprocess Vertex Shader" << endl;
+		// TODO: Error
+	}
+
+	hook = "\n" + hook;
+
+	strings.clear();
+	lengths.clear();
+
+	strings.push_back(adaptedSource.c_str());
+	lengths.push_back(adaptedSource.size());
+	strings.push_back(hook.c_str());
+	lengths.push_back(hook.size());
+
+	Originals::gl_core::ShaderSource(id, strings.size(), strings.data(), lengths.data());
+}
+
 void ShaderRef::SetSource(vector<basic_string<GLchar>> sources)
 {
 	Glslang::Instance.Touch();
@@ -122,50 +159,42 @@ void ShaderRef::SetSource(vector<basic_string<GLchar>> sources)
 		lengths.push_back(sources[i].size());
 	}
 
-	if (GetShaderType() == GL_VERTEX_SHADER)
+	switch (GetShaderType())
 	{
-		glslang::TShader shader(EShLangVertex);
-		shader.setEnvInput(glslang::EShSourceGlsl, EShLangVertex, glslang::EShClientOpenGL, 110);
-		shader.setPreamble("#define main unicorn_OriginalMain\n");
-		shader.setStringsWithLengths(strings.data(), lengths.data(), sources.size());
-
-		TBuiltInResource resources = GetGlslangResource();
-		std::string adaptedSource;
-		glslang::TShader::ForbidIncluder includer;
-
-		if (!shader.preprocess(&resources, 110, ENoProfile, false, true, EShMsgOnlyPreprocessor, &adaptedSource, includer))
+		case GL_VERTEX_SHADER:
 		{
-			cout << "Failed to Preprocess Vertex Shader" << endl;
-			// TODO: Error
+			HookAndSetShader
+			(
+				Id, EShLangVertex, move(strings), move(lengths),
+				"uniform int unicorn_FramebufferId;\n"
+				"uniform mat4 unicorn_PostProjectionMatrix;\n"
+				"void main()\n"
+				"{\n"
+				"	unicorn_OriginalMain();\n"
+				"	gl_Position = unicorn_PostProjectionMatrix * gl_Position;\n"
+				"}\n"
+			);
 		}
-
-		sources.clear();
-		sources.push_back(adaptedSource);
-		sources.push_back
-		(
-			"\n"
-			"uniform int unicorn_FramebufferId;\n"
-			"uniform mat4 unicorn_PostProjectionMatrix;\n"
-			"void main()\n"
-			"{\n"
-			"	unicorn_OriginalMain();\n"
-			"	gl_Position = unicorn_PostProjectionMatrix * gl_Position;\n"
-			"}\n"
-		);
-
-		strings.clear();
-		lengths.clear();
-
-		for (size_t i = 0; i < sources.size(); ++i)
+			break;
+		case GL_FRAGMENT_SHADER:
 		{
-			strings.push_back(sources[i].c_str());
-			lengths.push_back(sources[i].size());
+			HookAndSetShader
+			(
+				Id, EShLangFragment, move(strings), move(lengths),
+				"uniform int unicorn_FramebufferId;\n"
+				//"uniform mat4 unicorn_PostProjectionMatrix;\n"
+				"void main()\n"
+				"{\n"
+				"	unicorn_OriginalMain();\n"
+				""
+				"}\n"
+			);
 		}
-
-		Originals::gl_core::ShaderSource(Id, sources.size(), strings.data(), lengths.data());
- 	}
-	else
-		Originals::gl_core::ShaderSource(Id, sources.size(), strings.data(), lengths.data());
+			break;
+		default:
+			Originals::gl_core::ShaderSource(Id, sources.size(), strings.data(), lengths.data());
+			break;
+	}
 }
 
 void ShaderRef::Compile()
@@ -265,8 +294,14 @@ static TBuiltInResource GetGlslangResource()
 	context.Get(GL_MAX_GEOMETRY_ATOMIC_COUNTER_BUFFERS, resource.maxGeometryAtomicCounterBuffers);
 	context.Get(GL_MAX_FRAGMENT_ATOMIC_COUNTER_BUFFERS, resource.maxFragmentAtomicCounterBuffers);
 	context.Get(GL_MAX_COMBINED_ATOMIC_COUNTER_BUFFERS, resource.maxCombinedAtomicCounterBuffers);
+	context.Get(GL_MAX_ATOMIC_COUNTER_BUFFER_SIZE, resource.maxAtomicCounterBufferSize);
+	context.Get(GL_MAX_TRANSFORM_FEEDBACK_BUFFERS, resource.maxTransformFeedbackBuffers);
+	context.Get(GL_MAX_TRANSFORM_FEEDBACK_INTERLEAVED_COMPONENTS, resource.maxTransformFeedbackInterleavedComponents);
+	context.Get(GL_MAX_CULL_DISTANCES, resource.maxCullDistances);
+	context.Get(GL_MAX_COMBINED_CLIP_AND_CULL_DISTANCES, resource.maxCombinedClipAndCullDistances);
+	context.Get(GL_MAX_SAMPLES, resource.maxSamples);
 
-	// TODO: Finish.
+	// TODO: Write to resource.limits
 
 	return resource;
 }

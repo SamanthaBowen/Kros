@@ -18,6 +18,7 @@
 #include "Convert.hpp"
 
 #include "BufferObjects/BufferObjectLayer.hpp"
+#include "Framebuffers/FramebufferLayer.hpp"
 #include "Shaders/ShaderLayer.hpp"
 #include "VertexArrays/VertexArrayLayer.hpp"
 #include "Viewports/ViewportLayer.hpp"
@@ -38,6 +39,8 @@ namespace detail
 {
 	class Context
 	{
+		friend class FramebufferLayer;
+		friend class FramebufferTargetRef;
 		friend class PostFragmentLayer;
 
 		private:
@@ -81,6 +84,7 @@ namespace detail
 			}
 
 			BufferObjectLayer mBufferObjectLayer;
+			FramebufferLayer mFramebufferLayer;
 			ShaderLayer mShaderLayer;
 			VertexArrayLayer mVertexArrayLayer;
 			ViewportLayer mViewportLayer;
@@ -98,6 +102,11 @@ namespace detail
 			inline BufferObjectLayer *GetBufferObjectLayer()
 			{
 				return &mBufferObjectLayer;
+			}
+
+			inline FramebufferLayer *GetFramebufferLayer()
+			{
+				return &mFramebufferLayer;
 			}
 
 			inline ShaderLayer *GetShaderLayer()
@@ -151,14 +160,6 @@ namespace detail
 			void PushError(GLenum error);
 			GLenum PeekError();
 			GLenum PopError();
-
-			GLuint GetCurrentDrawFramebuffer();
-			void SetCurrentDrawFramebuffer(GLuint framebuffer);
-
-			GLuint GetCurrentReadFramebuffer();
-			void SetCurrentReadFramebuffer(GLuint framebuffer);
-
-			void SetCurrentFramebuffer(GLuint framebuffer);
 		private:
 			template <typename T>
 			void Draw(T &&drawCommand);
@@ -173,10 +174,10 @@ namespace detail
 				Convert(mShaderLayer.GetCurrentProgram().Id, params);
 				break;
 			case GL_DRAW_FRAMEBUFFER_BINDING:
-				Convert(GetCurrentDrawFramebuffer(), params);
+				Convert(mFramebufferLayer.GetDrawFramebufferTarget().GetCurrent().Id, params);
 				break;
 			case GL_READ_FRAMEBUFFER_BINDING:
-				Convert(GetCurrentReadFramebuffer(), params);
+				Convert(mFramebufferLayer.GetReadFramebufferTarget().GetCurrent().Id, params);
 				break;
 			case GL_DEPTH_FUNC:
 				Convert(mPostFragmentLayer.GetDepthFunction(), params);

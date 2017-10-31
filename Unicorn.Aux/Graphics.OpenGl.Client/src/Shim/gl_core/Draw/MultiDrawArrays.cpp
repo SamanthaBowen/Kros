@@ -1,7 +1,6 @@
 #include <iostream>
 
 #include "Implementation/ProcedureMap.hpp"
-#include "Originals/gl_core.hpp"
 #include <GL/gl.h>
 
 using namespace std;

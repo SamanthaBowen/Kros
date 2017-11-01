@@ -25,6 +25,7 @@
 #include "Viewports/ViewportLayer.hpp"
 #include "CompatibilityLayer.hpp"
 #include "PostFragmentLayer.hpp"
+#include "RasterizationLayer.hpp"
 
 #include "ScreenBox.hpp"
 
@@ -49,15 +50,14 @@ namespace detail
 
 			BufferObjectLayer mBufferObjectLayer;
 			FramebufferLayer mFramebufferLayer;
+			PostFragmentLayer mPostFragmentLayer;
+			RasterizationLayer mRasterizationLayer;
 			ShaderLayer mShaderLayer;
 			VertexArrayLayer mVertexArrayLayer;
 			ViewportLayer mViewportLayer;
-			PostFragmentLayer mPostFragmentLayer;
 			CompatibilityLayer mCompatabilityLayer;
-			std::stack<GLenum> mErrorStack;
 
-			GLuint mCurrentDrawFramebuffer;
-			GLuint mCurrentReadFramebuffer;
+			std::stack<GLenum> mErrorStack;
 		public:
 			static Context *CurrentContext;
 
@@ -71,6 +71,11 @@ namespace detail
 			inline FramebufferLayer *GetFramebufferLayer()
 			{
 				return &mFramebufferLayer;
+			}
+
+			inline RasterizationLayer *GetRasterizationLayer()
+			{
+				return &mRasterizationLayer;
 			}
 
 			inline ShaderLayer *GetShaderLayer()
@@ -99,10 +104,10 @@ namespace detail
 			}
 
 			void DrawArrays(GLenum mode, GLint first, GLuint count);
-			// TODO: void DrawArrayInstances(GLmode mode, GLuint first, GLuint count, GLuint baseInstance, GLsizei instanceCount);
+			void DrawArrayInstances(GLenum mode, GLuint first, GLuint count, GLuint baseInstance, GLsizei instanceCount);
 			void DrawElements(GLenum mode, GLsizei count, GLenum type, ptrdiff_t indicies);
 			void DrawElements(GLenum mode, GLsizei count, GLenum type, ptrdiff_t indicies, GLint baseVertex);
-			// TODO: void DrawElementsIndirect(GLmode mode, GLtype, const void *indirect);
+			// TODO: void DrawElementsIndirect(GLenum mode, GLtype, const void *indirect);
 			// TODO: DrawElementInstances...
 			void DrawRangeElements(GLenum mode, GLuint start, GLuint end, GLsizei count, GLenum type, ptrdiff_t indicies);
 			void DrawRangeElements(GLenum mode, GLuint start, GLuint end, GLsizei count, GLenum type, ptrdiff_t indicies, GLint baseVertex);

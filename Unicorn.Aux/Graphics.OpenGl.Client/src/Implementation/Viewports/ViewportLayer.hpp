@@ -44,6 +44,9 @@ namespace detail
 				// TODO: Check if valid?
 				return ViewportRef(id);
 			}
+
+			// TODO: GetClipControl;
+			void SetClipControl(GLenum origin, GLenum depth);
 		private:
 			constexpr ViewportLayer() = default;
 	};

@@ -15,8 +15,10 @@
 #include "gl_core/PostFragment.hpp"
 #include "gl_core/Program.hpp"
 #include "gl_core/ProgramPipeline.hpp"
+#include "gl_core/Rasterization.hpp"
 #include "gl_core/Shader.hpp"
 #include "gl_core/Texture.hpp"
+#include "gl_core/Viewport.hpp"
 
 namespace Unicorn
 {
@@ -47,12 +49,6 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(GetObjectLabel);
 		DECLARE_ORIGINAL_GL(GetObjectPtrLabel);
 
-		// Rasterization
-		DECLARE_ORIGINAL_GL(CullFace);
-		DECLARE_ORIGINAL_GL(FrontFace);
-		DECLARE_ORIGINAL_GL(PolygonMode);
-		DECLARE_ORIGINAL_GL(PolygonOffset);
-
 		// Syncs
 		DECLARE_ORIGINAL_GL(ClientWaitSync);
 		DECLARE_ORIGINAL_GL(DeleteSync);
@@ -72,19 +68,11 @@ namespace Originals
 
 		// Vertex Array Object Drawing
 		DECLARE_ORIGINAL_GL(DrawArrays);
+		DECLARE_ORIGINAL_GL(DrawArraysInstancedBaseInstance);
 		DECLARE_ORIGINAL_GL(DrawElements);
 		DECLARE_ORIGINAL_GL(DrawElementsBaseVertex);
 		DECLARE_ORIGINAL_GL(DrawRangeElements);
 		DECLARE_ORIGINAL_GL(DrawRangeElementsBaseVertex);
-
-		// Viewport
-		DECLARE_ORIGINAL_GL(DepthRange);
-		DECLARE_ORIGINAL_GL(DepthRangef);
-		DECLARE_ORIGINAL_GL(DepthRangeIndexed);
-		DECLARE_ORIGINAL_GL(ScissorIndexed);
-		DECLARE_ORIGINAL_GL(ScissorIndexedv);
-		DECLARE_ORIGINAL_GL(ViewportIndexedf);
-		DECLARE_ORIGINAL_GL(ViewportIndexedfv);
 	}
 }
 }

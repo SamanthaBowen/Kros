@@ -1,5 +1,5 @@
+#include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include "Originals/gl_core.hpp"
 #include <GL/gl.h>
 
 using namespace std;
@@ -9,22 +9,22 @@ extern "C"
 {
 	void glCullFace(GLenum mode)
 	{
-		Originals::gl_core::CullFace(mode);
+		Context::CurrentContext->GetRasterizationLayer()->SetCullFaces(mode);
 	}
 
 	void glFrontFace(GLenum mode)
 	{
-		Originals::gl_core::FrontFace(mode);
+		Context::CurrentContext->GetRasterizationLayer()->SetFrontFace(mode);
 	}
 
 	void glPolygonMode(GLenum face, GLenum mode)
 	{
-		Originals::gl_core::PolygonMode(face, mode);
+		Context::CurrentContext->GetRasterizationLayer()->SetPolygonMode(face, mode);
 	}
 
 	void glPolygonOffset(GLfloat factor, GLfloat units)
 	{
-		Originals::gl_core::PolygonOffset(factor, units);
+		Context::CurrentContext->GetRasterizationLayer()->SetPolygonOffset(factor, units);
 	}
 }
 

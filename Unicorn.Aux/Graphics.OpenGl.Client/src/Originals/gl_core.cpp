@@ -207,11 +207,13 @@ DEFINE_ORIGINAL_GL(VertexAttribIPointer);
 DEFINE_ORIGINAL_GL(VertexAttribLPointer);
 
 DEFINE_ORIGINAL_GL(DrawArrays);
+DEFINE_ORIGINAL_GL(DrawArraysInstancedBaseInstance);
 DEFINE_ORIGINAL_GL(DrawElements);
 DEFINE_ORIGINAL_GL(DrawElementsBaseVertex);
 DEFINE_ORIGINAL_GL(DrawRangeElements);
 DEFINE_ORIGINAL_GL(DrawRangeElementsBaseVertex);
 
+DEFINE_ORIGINAL_GL(ClipControl);
 DEFINE_ORIGINAL_GL(DepthRange);
 DEFINE_ORIGINAL_GL(DepthRangef);
 DEFINE_ORIGINAL_GL(DepthRangeIndexed);

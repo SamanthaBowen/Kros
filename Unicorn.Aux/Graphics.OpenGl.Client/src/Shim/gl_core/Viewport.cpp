@@ -2,7 +2,7 @@
 
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include <GL/gl.h>
+#include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
@@ -18,6 +18,11 @@ static type<T[L]>& ArrayCast(T *array)
 
 extern "C"
 {
+	void glClipControl(GLenum origin, GLenum depth)
+	{
+		Context::CurrentContext->GetViewportLayer()->SetClipControl(origin, depth);
+	}
+
 	void glDepthRange(GLdouble nearVal, GLdouble farVal)
 	{
 		Context::CurrentContext->GetViewportLayer()->GetDefaultViewport().SetDepthRange(nearVal, farVal);
@@ -99,6 +104,7 @@ extern "C"
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
+DEFINE_PROCEDURE(glClipControl);
 DEFINE_PROCEDURE(glDepthRange);
 DEFINE_PROCEDURE(glDepthRangef);
 DEFINE_PROCEDURE(glDepthRangeArrayv);

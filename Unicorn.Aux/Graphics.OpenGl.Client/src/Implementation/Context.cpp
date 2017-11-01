@@ -15,9 +15,7 @@ Context *Context::CurrentContext = new Context();
 Context::Context() :
 	mFramebufferLayer(this),
 	mShaderLayer(this),
-	mCompatabilityLayer(this),
-	mCurrentDrawFramebuffer(0),
-	mCurrentReadFramebuffer(0)
+	mCompatabilityLayer(this)
 {
 }
 
@@ -101,7 +99,13 @@ GLenum Context::PopError()
 
 void Context::DrawArrays(GLenum mode, GLint first, GLuint count)
 {
-	Draw([=]() { Originals::gl_core::DrawArrays(mode, first, count); });
+	//Draw([=]() { Originals::gl_core::DrawArrays(mode, first, count); });
+	DrawArrayInstances(mode, first, count, 0, 1);
+}
+
+void Context::DrawArrayInstances(GLenum mode, GLuint first, GLuint count, GLuint baseInstance, GLsizei instanceCount)
+{
+	Draw([=]() { Originals::gl_core::DrawArraysInstancedBaseInstance(mode, first, count, instanceCount, baseInstance); });
 }
 
 void Context::DrawElements(GLenum mode, GLsizei count, GLenum type, ptrdiff_t indicies)

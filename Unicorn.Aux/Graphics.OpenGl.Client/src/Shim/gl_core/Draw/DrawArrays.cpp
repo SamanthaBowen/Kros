@@ -27,8 +27,7 @@ extern "C"
 
 	void glDrawArraysInstancedBaseInstance(GLenum mode, GLint first, GLsizei count, GLsizei primcount, GLuint baseinstance)
 	{
-		cerr << "glDrawArraysInstancedBaseInstance not supported." << endl;
-		std::terminate();
+		Context::CurrentContext->DrawArrayInstances(mode, first, count, baseinstance, primcount);
 	}
 }
 

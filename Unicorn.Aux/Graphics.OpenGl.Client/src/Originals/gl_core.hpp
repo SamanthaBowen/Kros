@@ -15,6 +15,7 @@
 #include "gl_core/PostFragment.hpp"
 #include "gl_core/Program.hpp"
 #include "gl_core/ProgramPipeline.hpp"
+#include "gl_core/Query.hpp"
 #include "gl_core/Rasterization.hpp"
 #include "gl_core/Shader.hpp"
 #include "gl_core/Texture.hpp"
@@ -74,6 +75,9 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(DrawElementsBaseVertex);
 		DECLARE_ORIGINAL_GL(DrawRangeElements);
 		DECLARE_ORIGINAL_GL(DrawRangeElementsBaseVertex);
+
+		// Vertex Specification
+		DECLARE_ORIGINAL_GL(PrimitiveRestartIndex);
 	}
 }
 }

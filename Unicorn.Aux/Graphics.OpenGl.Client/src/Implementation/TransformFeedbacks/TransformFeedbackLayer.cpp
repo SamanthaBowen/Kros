@@ -1,6 +1,6 @@
 #include "TransformFeedbackLayer.hpp"
 
-#include "Originals/gl_core.hpp"
+#include "Originals/gl_core/TransformFeedback.hpp"
 
 using namespace std;
 using namespace Unicorn::Utils;

@@ -20,6 +20,7 @@
 
 #include "BufferObjects/BufferObjectLayer.hpp"
 #include "Framebuffers/FramebufferLayer.hpp"
+#include "Queries/QueryLayer.hpp"
 #include "Shaders/ShaderLayer.hpp"
 #include "TransformFeedbacks/TransformFeedbackLayer.hpp"
 #include "VertexArrays/VertexArrayLayer.hpp"
@@ -47,11 +48,10 @@ namespace detail
 		friend class PostFragmentLayer;
 
 		private:
-
-
 			BufferObjectLayer mBufferObjectLayer;
 			FramebufferLayer mFramebufferLayer;
 			PostFragmentLayer mPostFragmentLayer;
+			QueryLayer mQueryLayer;
 			RasterizationLayer mRasterizationLayer;
 			ShaderLayer mShaderLayer;
 			TransformFeedbackLayer mTransformFeedbackLayer;
@@ -73,6 +73,11 @@ namespace detail
 			inline FramebufferLayer *GetFramebufferLayer()
 			{
 				return &mFramebufferLayer;
+			}
+
+			inline QueryLayer *GetQueryLayer()
+			{
+				return &mQueryLayer;
 			}
 
 			inline RasterizationLayer *GetRasterizationLayer()

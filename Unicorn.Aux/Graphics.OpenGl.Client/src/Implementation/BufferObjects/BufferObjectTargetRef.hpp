@@ -34,17 +34,20 @@ namespace detail
 		friend class detail::BufferObjectLayer;
 
 		public:
-			const GLenum Id;
+			const GLenum Name;
 
 			BufferObjectRef GetCurrent();
 
 			void Bind(BufferObjectRef bufferObject);
 			void BindBase(GLuint index, BufferObjectRef bufferObject);
+			void BindRange(GLuint index, BufferObjectRef bufferObject, GLintptr offset, GLsizeiptr size);
 
 			void GetPointer(GLenum pname, GLvoid *(&params)[]);
 
 			void Data(GLsizeiptr size, const GLvoid *data, GLenum usage);
 			void Subdata(GLintptr offset, GLsizeiptr size, const GLvoid *data);
+
+			void SetStorage(GLsizeiptr size, const void *data, GLbitfield flags);
 
 			void *Map(GLenum access);
 			void *MapRange(GLintptr offset, GLsizeiptr length, GLbitfield access);
@@ -53,7 +56,6 @@ namespace detail
 			void FlushMappedRange(GLintptr offset, GLsizeiptr length);
 
 			/* TODO: .
-				BindRange
 				Bind (multiple) Base
 				Bind (multiple) Range
 				Storage
@@ -70,7 +72,7 @@ namespace detail
 			GLenum mBindingName;
 
 			constexpr BufferObjectTargetRef(BufferObjectTargetName id, GLenum bindingName) :
-				Id(GLenum(id)),
+				Name(GLenum(id)),
 				mBindingName(bindingName)
 			{
 			}

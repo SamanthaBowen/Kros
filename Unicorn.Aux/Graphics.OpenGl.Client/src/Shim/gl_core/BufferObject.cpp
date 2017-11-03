@@ -31,16 +31,6 @@ inline static BufferObjectRef GetBufferObject(GLuint id)
 
 extern "C"
 {
-	void glGenBuffers(GLsizei n, GLuint *buffers)
-	{
-		Context::CurrentContext->GetBufferObjectLayer()->Create(n, *ArrayCast(buffers));
-	}
-
-	void glDeleteBuffers(GLsizei n, const GLuint *buffers)
-	{
-		Context::CurrentContext->GetBufferObjectLayer()->Delete(array_view(buffers, n));
-	}
-
 	void glBindBuffer(GLenum target, GLuint buffer)
 	{
 		GetBufferObjectTarget(target).Bind(GetBufferObject(buffer));
@@ -51,14 +41,34 @@ extern "C"
 		GetBufferObjectTarget(target).BindBase(index, GetBufferObject(buffer));
 	}
 
+	void glBindBufferRange(GLenum target, GLuint index, GLuint buffer, GLintptr offset, GLsizeiptr size)
+	{
+		GetBufferObjectTarget(target).BindRange(index, GetBufferObject(buffer), offset, size);
+	}
+
 	void glBufferData(GLenum target, GLsizeiptr size, const GLvoid *data, GLenum usage)
 	{
 		GetBufferObjectTarget(target).Data(size, data, usage);
 	}
 
+	void glBufferStorage(GLenum target, GLsizeiptr size, const void *data, GLbitfield flags)
+	{
+		GetBufferObjectTarget(target).SetStorage(size, data, flags);
+	}
+
 	void glBufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, const GLvoid *data)
 	{
 		GetBufferObjectTarget(target).Subdata(offset, size, data);
+	}
+
+	void glDeleteBuffers(GLsizei n, const GLuint *buffers)
+	{
+		Context::CurrentContext->GetBufferObjectLayer()->Delete(array_view(buffers, n));
+	}
+
+	void glGenBuffers(GLsizei n, GLuint *buffers)
+	{
+		Context::CurrentContext->GetBufferObjectLayer()->Create(n, *ArrayCast(buffers));
 	}
 
 	void *glMapBuffer(GLenum target, GLenum access)
@@ -89,12 +99,14 @@ extern "C"
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
-DEFINE_PROCEDURE(glGenBuffers);
-DEFINE_PROCEDURE(glDeleteBuffers);
 DEFINE_PROCEDURE(glBindBuffer);
 DEFINE_PROCEDURE(glBindBufferBase);
+DEFINE_PROCEDURE(glBindBufferRange);
 DEFINE_PROCEDURE(glBufferData);
+DEFINE_PROCEDURE(glBufferStorage);
 DEFINE_PROCEDURE(glBufferSubData);
+DEFINE_PROCEDURE(glDeleteBuffers);
+DEFINE_PROCEDURE(glGenBuffers);
 DEFINE_PROCEDURE(glMapBuffer);
 DEFINE_PROCEDURE(glUnmapBuffer);
 DEFINE_PROCEDURE(glMapBufferRange);

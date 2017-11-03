@@ -7,16 +7,12 @@ using namespace Unicorn::Aux::Graphics::OpenGl::detail::Originals;
 
 #define DEFINE_ORIGINAL_GL(name) decltype(gl_core:: name) gl_core::name = GetOriginalGl< std::remove_pointer_t<decltype(gl_core:: name)> >("gl" #name)
 
-DEFINE_ORIGINAL_GL(Disable);
-DEFINE_ORIGINAL_GL(Disablei);
-DEFINE_ORIGINAL_GL(Enable);
-DEFINE_ORIGINAL_GL(Enablei);
-DEFINE_ORIGINAL_GL(IsEnabled);
-DEFINE_ORIGINAL_GL(IsEnabledi);
-
+// Buffer Objects
 DEFINE_ORIGINAL_GL(BindBuffer);
 DEFINE_ORIGINAL_GL(BindBufferBase);
+DEFINE_ORIGINAL_GL(BindBufferRange);
 DEFINE_ORIGINAL_GL(BufferData);
+DEFINE_ORIGINAL_GL(BufferStorage);
 DEFINE_ORIGINAL_GL(BufferSubData);
 DEFINE_ORIGINAL_GL(DeleteBuffers);
 DEFINE_ORIGINAL_GL(FlushMappedBufferRange);
@@ -25,6 +21,14 @@ DEFINE_ORIGINAL_GL(GetBufferPointerv);
 DEFINE_ORIGINAL_GL(MapBuffer);
 DEFINE_ORIGINAL_GL(MapBufferRange);
 DEFINE_ORIGINAL_GL(UnmapBuffer);
+
+// Enable
+DEFINE_ORIGINAL_GL(Disable);
+DEFINE_ORIGINAL_GL(Disablei);
+DEFINE_ORIGINAL_GL(Enable);
+DEFINE_ORIGINAL_GL(Enablei);
+DEFINE_ORIGINAL_GL(IsEnabled);
+DEFINE_ORIGINAL_GL(IsEnabledi);
 
 DEFINE_ORIGINAL_GL(DebugMessageCallback);
 DEFINE_ORIGINAL_GL(DebugMessageControl);
@@ -161,6 +165,25 @@ DEFINE_ORIGINAL_GL(FrontFace);
 DEFINE_ORIGINAL_GL(PolygonMode);
 DEFINE_ORIGINAL_GL(PolygonOffset);
 
+// Queries
+DEFINE_ORIGINAL_GL(BeginConditionalRender);
+DEFINE_ORIGINAL_GL(BeginQuery);
+DEFINE_ORIGINAL_GL(BeginQueryIndexed);
+DEFINE_ORIGINAL_GL(DeleteQueries);
+DEFINE_ORIGINAL_GL(EndConditionalRender);
+DEFINE_ORIGINAL_GL(EndQuery);
+DEFINE_ORIGINAL_GL(EndQueryIndexed);
+DEFINE_ORIGINAL_GL(GenQueries);
+DEFINE_ORIGINAL_GL(GetQueryiv);
+DEFINE_ORIGINAL_GL(GetQueryIndexediv);
+DEFINE_ORIGINAL_GL(GetQueryObjectiv);
+DEFINE_ORIGINAL_GL(GetQueryObjectuiv);
+DEFINE_ORIGINAL_GL(GetQueryObjecti64v);
+DEFINE_ORIGINAL_GL(GetQueryObjectui64v);
+DEFINE_ORIGINAL_GL(IsQuery);
+DEFINE_ORIGINAL_GL(QueryCounter);
+
+// Shaders
 DEFINE_ORIGINAL_GL(CompileShader);
 DEFINE_ORIGINAL_GL(CreateShader);
 DEFINE_ORIGINAL_GL(DeleteShader);
@@ -168,6 +191,8 @@ DEFINE_ORIGINAL_GL(GetShaderiv);
 DEFINE_ORIGINAL_GL(GetShaderSource);
 DEFINE_ORIGINAL_GL(ShaderSource);
 
+
+// Syncs
 DEFINE_ORIGINAL_GL(ClientWaitSync);
 DEFINE_ORIGINAL_GL(DeleteSync);
 DEFINE_ORIGINAL_GL(FenceSync);
@@ -222,6 +247,9 @@ DEFINE_ORIGINAL_GL(DrawElements);
 DEFINE_ORIGINAL_GL(DrawElementsBaseVertex);
 DEFINE_ORIGINAL_GL(DrawRangeElements);
 DEFINE_ORIGINAL_GL(DrawRangeElementsBaseVertex);
+
+// Vertex Specification
+DEFINE_ORIGINAL_GL(PrimitiveRestartIndex);
 
 DEFINE_ORIGINAL_GL(ClipControl);
 DEFINE_ORIGINAL_GL(DepthRange);

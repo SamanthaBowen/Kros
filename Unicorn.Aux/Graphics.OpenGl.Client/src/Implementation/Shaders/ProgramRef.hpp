@@ -86,6 +86,15 @@ namespace detail
 			{
 				SetUniform(location, &value, 1);
 			}
+
+			/*
+				TODO:
+					BindFragDataLocation{Indexed}
+					GetAttachedShaders
+					GetBinary
+					SetBinary
+					SetParameter
+			*/
 		private:
 			constexpr ProgramRef(GLuint id) :
 				Id(id)

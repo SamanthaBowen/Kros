@@ -25,7 +25,9 @@ namespace Originals
 		// Buffer Objects
 		DECLARE_ORIGINAL_GL(BindBuffer);
 		DECLARE_ORIGINAL_GL(BindBufferBase);
+		DECLARE_ORIGINAL_GL(BindBufferRange);
 		DECLARE_ORIGINAL_GL(BufferData);
+		DECLARE_ORIGINAL_GL(BufferStorage);
 		DECLARE_ORIGINAL_GL(BufferSubData);
 		DECLARE_ORIGINAL_GL(DeleteBuffers);
 		DECLARE_ORIGINAL_GL(FlushMappedBufferRange);

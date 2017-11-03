@@ -21,6 +21,7 @@
 #include "BufferObjects/BufferObjectLayer.hpp"
 #include "Framebuffers/FramebufferLayer.hpp"
 #include "Shaders/ShaderLayer.hpp"
+#include "TransformFeedbacks/TransformFeedbackLayer.hpp"
 #include "VertexArrays/VertexArrayLayer.hpp"
 #include "Viewports/ViewportLayer.hpp"
 #include "CompatibilityLayer.hpp"
@@ -53,6 +54,7 @@ namespace detail
 			PostFragmentLayer mPostFragmentLayer;
 			RasterizationLayer mRasterizationLayer;
 			ShaderLayer mShaderLayer;
+			TransformFeedbackLayer mTransformFeedbackLayer;
 			VertexArrayLayer mVertexArrayLayer;
 			ViewportLayer mViewportLayer;
 			CompatibilityLayer mCompatabilityLayer;
@@ -81,6 +83,11 @@ namespace detail
 			inline ShaderLayer *GetShaderLayer()
 			{
 				return &mShaderLayer;
+			}
+
+			inline TransformFeedbackLayer *GetTransformFeedbackLayer()
+			{
+				return &mTransformFeedbackLayer;
 			}
 
 			inline VertexArrayLayer *GetVertexArrayLayer()

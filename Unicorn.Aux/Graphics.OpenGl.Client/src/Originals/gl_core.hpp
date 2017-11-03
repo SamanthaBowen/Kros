@@ -18,6 +18,7 @@
 #include "gl_core/Rasterization.hpp"
 #include "gl_core/Shader.hpp"
 #include "gl_core/Texture.hpp"
+#include "gl_core/TransformFeedback.hpp"
 #include "gl_core/Viewport.hpp"
 
 namespace Unicorn

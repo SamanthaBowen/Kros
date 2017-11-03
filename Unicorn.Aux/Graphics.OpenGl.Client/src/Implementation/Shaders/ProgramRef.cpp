@@ -83,6 +83,11 @@ void ProgramRef::GetActiveUniform(GLuint index, GLsizei bufSize, GLsizei *length
 	Originals::gl_core::GetActiveUniform(Id, index, bufSize, length, size, type, name);
 }
 
+void ProgramRef::SetTransformFeedbackVaryings(Utils::array_view<const GLchar *> varyings, GLenum bufferMode)
+{
+	Originals::gl_core::TransformFeedbackVaryings(Id, varyings.size(), varyings.data(), bufferMode);
+}
+
 void ProgramRef::GetUniform(GLint location, GLfloat *values)
 {
 	Originals::gl_core::GetUniformfv(Id, location, values);

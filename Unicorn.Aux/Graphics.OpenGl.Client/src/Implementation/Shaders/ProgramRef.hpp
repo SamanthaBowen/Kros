@@ -3,6 +3,7 @@
 
 #include <string>
 #include <glm/glm.hpp>
+#include <Unicorn/Utils/array_view.hpp>
 
 #include "ShaderRef.hpp"
 
@@ -49,6 +50,9 @@ namespace detail
 
 			GLint GetUniformLocation(const GLchar *name);
 			void GetActiveUniform(GLuint index, GLsizei bufSize, GLsizei *length, GLint *size, GLenum *type, GLchar *name);
+
+			// TODO: GetTransformFeedbackVaryings
+			void SetTransformFeedbackVaryings(Utils::array_view<const GLchar *> varyings, GLenum bufferMode);
 
 			void GetUniform(GLint location, GLfloat *values);
 			void GetUniform(GLint location, GLint *values);

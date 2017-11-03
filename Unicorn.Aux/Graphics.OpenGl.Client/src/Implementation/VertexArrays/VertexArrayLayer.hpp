@@ -6,11 +6,9 @@
 #ifndef GL_GLEXT_PROTOTYPES
 #define GL_GLEXT_PROTOTYPES
 #include <GL/glcorearb.h>
-#include <GL/gl.h>
 #undef GL_GLEXT_PROTOTYPES
 #else
 #include <GL/glcorearb.h>
-#include <GL/gl.h>
 #endif
 
 #include "VertexArrayRef.hpp"

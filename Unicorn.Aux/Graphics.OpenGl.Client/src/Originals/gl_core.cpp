@@ -114,6 +114,7 @@ DEFINE_ORIGINAL_GL(GetUniformuiv);
 DEFINE_ORIGINAL_GL(GetUniformdv);
 DEFINE_ORIGINAL_GL(GetUniformLocation);
 DEFINE_ORIGINAL_GL(LinkProgram);
+DEFINE_ORIGINAL_GL(TransformFeedbackVaryings);
 DEFINE_ORIGINAL_GL(UseProgram);
 DEFINE_ORIGINAL_GL(ValidateProgram);
 
@@ -147,7 +148,6 @@ DEFINE_ORIGINAL_GL(ProgramUniformMatrix3fv);
 DEFINE_ORIGINAL_GL(ProgramUniformMatrix4fv);
 
 // Program Pipelines
-
 DEFINE_ORIGINAL_GL(BindProgramPipeline);
 DEFINE_ORIGINAL_GL(DeleteProgramPipelines);
 DEFINE_ORIGINAL_GL(GenProgramPipelines);
@@ -196,6 +196,16 @@ DEFINE_ORIGINAL_GL(BindSampler);
 
 DEFINE_ORIGINAL_GL(TexStorage2D);
 DEFINE_ORIGINAL_GL(TexStorage3D);
+
+// Transform Feedbacks
+DEFINE_ORIGINAL_GL(BeginTransformFeedback);
+DEFINE_ORIGINAL_GL(BindTransformFeedback);
+DEFINE_ORIGINAL_GL(DeleteTransformFeedbacks);
+DEFINE_ORIGINAL_GL(EndTransformFeedback);
+DEFINE_ORIGINAL_GL(GenTransformFeedbacks);
+DEFINE_ORIGINAL_GL(IsTransformFeedback);
+DEFINE_ORIGINAL_GL(PauseTransformFeedback);
+DEFINE_ORIGINAL_GL(ResumeTransformFeedback);
 
 DEFINE_ORIGINAL_GL(BindVertexArray);
 DEFINE_ORIGINAL_GL(DeleteVertexArrays);

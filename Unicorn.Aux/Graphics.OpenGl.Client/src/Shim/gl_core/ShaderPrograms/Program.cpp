@@ -3,6 +3,8 @@
 #include <GL/gl.h>
 
 using namespace std;
+using namespace Unicorn::Utils;
+
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 static inline ProgramRef GetProgram(GLuint program)
@@ -108,6 +110,11 @@ extern "C"
 	}
 
 	// TODO: glProgramBinary
+
+	void glTransformFeedbackVaryings(GLuint program, GLsizei count, const char *const *varyings, GLenum bufferMode)
+	{
+		GetProgram(program).SetTransformFeedbackVaryings(array_view(varyings, count), bufferMode);
+	}
 }
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
@@ -129,3 +136,4 @@ DEFINE_PROCEDURE(glGetAttribLocation);
 DEFINE_PROCEDURE(glBindAttribLocation);
 DEFINE_PROCEDURE(glLinkProgram);
 DEFINE_PROCEDURE(glUseProgram);
+DEFINE_PROCEDURE(glTransformFeedbackVaryings);

@@ -9,13 +9,15 @@
 #include <boost/container/set.hpp>
 #include <boost/container/vector.hpp>
 #include <boost/endian/conversion.hpp>
-#include <Unicorn/Core/Symbolic/SymbolicNamespace.hpp>
-
+#include <Unicorn/Core/Symbolic/Namespace.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "SymbolicCanonical.hpp"
 #include "SymbolicStruct.hpp"
 #include "../Symbol.hpp"
+#include "../Namespace.hpp"
+#include "../Function.hpp"
+#include "../Procedure.hpp"
 #include "../Exceptions/BadSymbolicCast.hpp"
 
 // TODO: #include "Unicorn/Core/RemoteObject.hpp"
@@ -28,7 +30,7 @@ namespace Core
 
 	namespace Symbolic
 	{
-		class SymbolicNamespace;
+		class Namespace;
 
 		namespace detail
 		{
@@ -66,7 +68,9 @@ namespace Core
 						Utils::Text::utf8,
 						Symbol,
 						Utils::poly<Expressions::Expression>,
-						SymbolicNamespace,
+						Namespace,
+						Function,
+						Procedure,
 						SymbolicCanonical,
 						std::shared_ptr<RemoteObject>
 					>;
@@ -88,8 +92,10 @@ namespace Core
 					Symbol					= 0x0B,
 					Expression				= 0x0C,
 					Namespace				= 0x0D,
-					InstanceWithCanonical	= 0x0E,
-					ReferencedTransient		= 0x0F,
+					Function				= 0x0E,
+					Procedure				= 0x0F,
+					InstanceWithCanonical	= 0x10,
+					ReferencedTransient		= 0x11,
 				};
 
 				template <typename T>
@@ -138,9 +144,6 @@ namespace Core
 				SymbolicObject(const std::monostate &obj);
 				SymbolicObject(bool obj);
 				SymbolicObject(int64_t obj);
-				SymbolicObject(uint8_t obj);
-				SymbolicObject(uint16_t obj);
-				SymbolicObject(uint32_t obj);
 				SymbolicObject(uint64_t obj);
 				SymbolicObject(double obj);
 				SymbolicObject(SymbolicStruct &&obj);
@@ -149,7 +152,12 @@ namespace Core
 				SymbolicObject(const Expressions::Expression &obj);
 				SymbolicObject(Utils::poly<Expressions::Expression> obj);
 				SymbolicObject(const std::shared_ptr<Expressions::Expression> &obj);
-				SymbolicObject(SymbolicNamespace &&obj);
+				SymbolicObject(const Namespace &obj);
+				SymbolicObject(const Function &obj);
+				SymbolicObject(const Procedure &obj);
+				SymbolicObject(Namespace &&obj);
+				SymbolicObject(Function &&obj);
+				SymbolicObject(Procedure &&obj);
 				SymbolicObject(SymbolicCanonical &&obj);
 				SymbolicObject(std::shared_ptr<RemoteObject> &&obj);
 

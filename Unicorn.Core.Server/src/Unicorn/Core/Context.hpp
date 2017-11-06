@@ -7,54 +7,12 @@
 #include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
 #include "Unicorn/Core/Symbolic/Exceptions/BadEvaluation.hpp"
 
+#include "detail/Context.hpp"
+
 namespace Unicorn
 {
 namespace Core
 {
-	class Domain;
-	class Module;
-	class Session;
-	class System;
-
-	namespace CurrentContext
-	{
-		void Enter(std::shared_ptr<Context> &&context);
-		void Exit();
-
-		Symbolic::Symbol GetSymbol(uint64_t index);
-		uint64_t GetSymbolIndex(Symbolic::Symbol symbol);
-		std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id);
-		std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id);
-		Symbolic::SymbolicObject EvaluateImpl(const Symbolic::Expressions::Expression &expression);
-	}
-
-	class Context
-	{
-		public:
-			static const std::shared_ptr<Context> &GetCurrent();
-
-			Context() = default;
-			virtual ~Context() = default;
-
-			std::shared_ptr<System> GetSystem();
-			std::shared_ptr<Session> GetSession();
-			virtual std::shared_ptr<Domain> GetDomain() = 0;
-
-			// Symbolic
-			virtual Symbolic::Symbol GetSymbol(uint64_t index) = 0;
-			virtual uint64_t GetSymbolIndex(const Symbolic::Symbol &symbol) = 0;
-			virtual std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id) = 0;
-			virtual std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id) = 0;
-			Symbolic::SymbolicObject EvaluateImpl(const Symbolic::Expressions::Expression &expression);
-
-			// Remote Objects
-			virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) = 0;
-			RemoteReference GetRemoteReference(const std::shared_ptr<RemoteObject> &obj);
-		protected:
-			template <typename TModule = Module>
-			std::shared_ptr<TModule> GetModule(const Utils::Id &id);
-	};
-
 	inline Symbolic::Symbol CurrentContext::GetSymbol(uint64_t index)
 	{
 		return Context::GetCurrent()->GetSymbol(index);
@@ -73,6 +31,36 @@ namespace Core
 	inline std::shared_ptr<Symbolic::Interface> CurrentContext::ExportInterface(const Utils::Id &id)
 	{
 		return Context::GetCurrent()->ExportInterface(id);
+	}
+
+	inline Symbolic::Namespace CurrentContext::GetNamespace(uint64_t index)
+	{
+		return Context::GetCurrent()->GetNamespace(index);
+	}
+
+	inline Symbolic::Function CurrentContext::GetFunction(uint64_t index)
+	{
+		return Context::GetCurrent()->GetFunction(index);
+	}
+
+	inline Symbolic::Procedure CurrentContext::GetProcedure(uint64_t index)
+	{
+		return Context::GetCurrent()->GetProcedure(index);
+	}
+
+	inline uint64_t CurrentContext::GetNamespaceIndex(const Symbolic::Namespace &namespace_)
+	{
+		return Context::GetCurrent()->GetNamespaceIndex(namespace_);
+	}
+
+	inline uint64_t CurrentContext::GetFunctionIndex(const Symbolic::Function &function)
+	{
+		return Context::GetCurrent()->GetFunctionIndex(function);
+	}
+
+	inline uint64_t CurrentContext::GetProcedureIndex(const Symbolic::Procedure &procedure)
+	{
+		return Context::GetCurrent()->GetProcedureIndex(procedure);
 	}
 
 	inline Symbolic::SymbolicObject CurrentContext::EvaluateImpl(const Symbolic::Expressions::Expression &expression)

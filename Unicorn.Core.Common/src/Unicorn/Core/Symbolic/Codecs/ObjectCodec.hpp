@@ -45,6 +45,7 @@ namespace Core
 #include "PrimitiveCodec.hpp"
 #include "RuntimeLengthArrayCodec.hpp"
 #include "ListCodec.hpp"
+#include "UniqueCodec.hpp"
 #include "StructCodec.hpp"
 #include "Utf8Codec.hpp"
 #include "SymbolCodec.hpp"
@@ -99,7 +100,11 @@ namespace Codecs
 			case ObjectCategory::Expression:
 				return U(ExpressionCodec<EncodedOrder>().template Read<SymbolicObject>(in));
 			case ObjectCategory::Namespace:
-				return U(SymbolicObject(ExpressionCodec<EncodedOrder>().template Read<SymbolicNamespace>(in)));
+				return U(SymbolicObject(UniqueCodec<EncodedOrder>().template Read<Namespace>(in)));
+			case ObjectCategory::Function:
+				return U(SymbolicObject(UniqueCodec<EncodedOrder>().template Read<Function>(in)));
+			case ObjectCategory::Procedure:
+				return U(SymbolicObject(UniqueCodec<EncodedOrder>().template Read<Procedure>(in)));
 			case ObjectCategory::InstanceWithCanonical:
 				return U(CanonicalCodec<EncodedOrder>().template Read<SymbolicObject>(in));
 			case ObjectCategory::ReferencedTransient:
@@ -158,7 +163,13 @@ namespace Codecs
 				writeSize += ExpressionCodec<EncodedOrder>().GetWriteSize(obj.Get<SymbolicObject::Catagory::Expression>());
 				break;
 			case SymbolicObject::Catagory::Namespace:
-				writeSize += ExpressionCodec<EncodedOrder>().GetWriteSize(obj.Get<SymbolicObject::Catagory::Namespace>().GetUniqueExpression());
+				writeSize += UniqueCodec<EncodedOrder>().GetWriteSize(obj.Get<SymbolicObject::Catagory::Namespace>());
+				break;
+			case SymbolicObject::Catagory::Function:
+				writeSize += UniqueCodec<EncodedOrder>().GetWriteSize(obj.Get<SymbolicObject::Catagory::Function>());
+				break;
+			case SymbolicObject::Catagory::Procedure:
+				writeSize += UniqueCodec<EncodedOrder>().GetWriteSize(obj.Get<SymbolicObject::Catagory::Procedure>());
 				break;
 			case SymbolicObject::Catagory::InstanceWithCanonical:
 				writeSize += CanonicalCodec<EncodedOrder>().GetWriteSize(obj.Get<SymbolicObject::Catagory::InstanceWithCanonical>());
@@ -234,7 +245,15 @@ namespace Codecs
 				break;
 			case SymbolicObject::Catagory::Namespace:
 				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Namespace), out);
-				ExpressionCodec<EncodedOrder>().Write(obj.Get<SymbolicObject::Catagory::Namespace>().GetUniqueExpression(), out);
+				UniqueCodec<EncodedOrder>().Write(obj.Get<SymbolicObject::Catagory::Namespace>(), out);
+				break;
+			case SymbolicObject::Catagory::Function:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Function), out);
+				UniqueCodec<EncodedOrder>().Write(obj.Get<SymbolicObject::Catagory::Function>(), out);
+				break;
+			case SymbolicObject::Catagory::Procedure:
+				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::Procedure), out);
+				UniqueCodec<EncodedOrder>().Write(obj.Get<SymbolicObject::Catagory::Procedure>(), out);
 				break;
 			case SymbolicObject::Catagory::InstanceWithCanonical:
 				PrimitiveCodec<uint8_t>().Write(uint8_t(ObjectCategory::InstanceWithCanonical), out);

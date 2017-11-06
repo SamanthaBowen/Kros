@@ -10,6 +10,10 @@
 #include "Runtime.hpp"
 #include "detail/LocalRuntime.hpp"
 #include "detail/RuntimeProtocol.hpp"
+#include "Symbolic/detail/UniqueImpl.hpp"
+#include "Symbolic/detail/NamespaceImpl.hpp"
+#include "Symbolic/detail/FunctionImpl.hpp"
+#include "Symbolic/detail/ProcedureImpl.hpp"
 
 using namespace std;
 using namespace boost::bimaps;
@@ -18,6 +22,7 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::detail;
 using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::detail;
 using namespace Unicorn::Core::Symbolic::Expressions;
 
 namespace
@@ -43,6 +48,18 @@ namespace
 
 		return sInterfacesMutex;
 	}
+
+	auto &GetUniques()
+	{
+		static unordered_map<uint64_t, shared_ptr<UniqueImpl>> sUniques
+		{
+			{Namespace::RootNamespaceIndex, NamespaceImpl::GetRootNamespace()}
+		};
+
+		return sUniques;
+	}
+
+	// TODO: GetUniquesMutex;
 }
 
 const shared_ptr<Context> &Context::GetCurrent()
@@ -94,6 +111,42 @@ shared_ptr<Interface> CurrentContext::ExportInterface(const Id &id)
 	GetInterfaces().left.insert({interface, halfIndex});
 
 	return interface;
+}
+
+Namespace CurrentContext::GetNamespace(uint64_t index)
+{
+	// TODO: Lock
+
+	return Namespace(static_pointer_cast<NamespaceImpl>(GetUniques().at(index)));
+}
+
+Function CurrentContext::GetFunction(uint64_t index)
+{
+	// TODO: Lock
+
+	return Function(static_pointer_cast<FunctionImpl>(GetUniques().at(index)));
+}
+
+Procedure CurrentContext::GetProcedure(uint64_t index)
+{
+	// TODO: Lock
+
+	return Procedure(static_pointer_cast<ProcedureImpl>(GetUniques().at(index)));
+}
+
+uint64_t CurrentContext::GetNamespaceIndex(const Namespace &namespace_)
+{
+	return namespace_.mImpl->mIndex;
+}
+
+uint64_t CurrentContext::GetFunctionIndex(const Function &function)
+{
+	return function.mImpl->mIndex;
+}
+
+uint64_t CurrentContext::GetProcedureIndex(const Procedure &procedure)
+{
+	return procedure.mImpl->mIndex;
 }
 
 SymbolicObject CurrentContext::EvaluateImpl(const Expression &expression)

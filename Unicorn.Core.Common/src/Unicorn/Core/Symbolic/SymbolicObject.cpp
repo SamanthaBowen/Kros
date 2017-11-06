@@ -46,23 +46,8 @@ SymbolicObject::SymbolicObject(int64_t obj) :
 {
 }
 
-SymbolicObject::SymbolicObject(uint8_t obj) :
-	SymbolicObject(int64_t(obj))
-{
-}
-
-SymbolicObject::SymbolicObject(uint16_t obj) :
-	SymbolicObject(int64_t(obj))
-{
-}
-
-SymbolicObject::SymbolicObject(uint32_t obj) :
-	SymbolicObject(int64_t(obj))
-{
-}
-
 SymbolicObject::SymbolicObject(uint64_t obj) :
-	mVariant(std::monostate())
+	mVariant(monostate())
 {
 	if (obj <= std::numeric_limits<int64_t>::max())
 		mVariant = int64_t(obj);
@@ -111,7 +96,32 @@ SymbolicObject::SymbolicObject(const shared_ptr<Expression> &obj) :
 {
 }
 
-SymbolicObject::SymbolicObject(SymbolicNamespace &&obj) :
+SymbolicObject::SymbolicObject(const Namespace &obj) :
+	mVariant(obj)
+{
+}
+
+SymbolicObject::SymbolicObject(Namespace &&obj) :
+	mVariant(move(obj))
+{
+}
+
+SymbolicObject::SymbolicObject(const Function &obj) :
+	mVariant(obj)
+{
+}
+
+SymbolicObject::SymbolicObject(Function &&obj) :
+	mVariant(move(obj))
+{
+}
+
+SymbolicObject::SymbolicObject(const Procedure &obj) :
+	mVariant(obj)
+{
+}
+
+SymbolicObject::SymbolicObject(Procedure &&obj) :
 	mVariant(move(obj))
 {
 }
@@ -174,6 +184,10 @@ bool SymbolicObject::operator==(const SymbolicObject &rhs) const
 				return Get<Catagory::Expression>() == rhs.Get<Catagory::Expression>();
 			case Catagory::Namespace:
 				return Get<Catagory::Namespace>() == rhs.Get<Catagory::Namespace>();
+			case Catagory::Function:
+				return Get<Catagory::Function>() == rhs.Get<Catagory::Function>();
+			case Catagory::Procedure:
+				return Get<Catagory::Procedure>() == rhs.Get<Catagory::Procedure>();
 			case Catagory::InstanceWithCanonical:
 				return Get<Catagory::InstanceWithCanonical>() == rhs.Get<Catagory::InstanceWithCanonical>();
 			case Catagory::ReferencedTransient:
@@ -220,6 +234,10 @@ bool SymbolicObject::operator!=(const SymbolicObject &rhs) const
 				return Get<Catagory::Expression>() != rhs.Get<Catagory::Expression>();
 			case Catagory::Namespace:
 				return Get<Catagory::Namespace>() != rhs.Get<Catagory::Namespace>();
+			case Catagory::Function:
+				return Get<Catagory::Function>() != rhs.Get<Catagory::Function>();
+			case Catagory::Procedure:
+				return Get<Catagory::Procedure>() != rhs.Get<Catagory::Procedure>();
 			case Catagory::InstanceWithCanonical:
 				return Get<Catagory::InstanceWithCanonical>() != rhs.Get<Catagory::InstanceWithCanonical>();
 			case Catagory::ReferencedTransient:
@@ -267,6 +285,10 @@ bool SymbolicObject::operator<(const SymbolicObject &rhs) const
 				return Get<Catagory::Expression>() < rhs.Get<Catagory::Expression>();
 			case Catagory::Namespace:
 				return Get<Catagory::Namespace>() < rhs.Get<Catagory::Namespace>();
+			case Catagory::Function:
+				return Get<Catagory::Function>() < rhs.Get<Catagory::Function>();
+			case Catagory::Procedure:
+				return Get<Catagory::Procedure>() < rhs.Get<Catagory::Procedure>();
 			case Catagory::InstanceWithCanonical:
 				return Get<Catagory::InstanceWithCanonical>() < rhs.Get<Catagory::InstanceWithCanonical>();
 			case Catagory::ReferencedTransient:
@@ -314,6 +336,10 @@ bool SymbolicObject::operator>(const SymbolicObject &rhs) const
 				return Get<Catagory::Expression>() > rhs.Get<Catagory::Expression>();
 			case Catagory::Namespace:
 				return Get<Catagory::Namespace>() > rhs.Get<Catagory::Namespace>();
+			case Catagory::Function:
+				return Get<Catagory::Function>() > rhs.Get<Catagory::Function>();
+			case Catagory::Procedure:
+				return Get<Catagory::Procedure>() > rhs.Get<Catagory::Procedure>();
 			case Catagory::InstanceWithCanonical:
 				return Get<Catagory::InstanceWithCanonical>() > rhs.Get<Catagory::InstanceWithCanonical>();
 			case Catagory::ReferencedTransient:
@@ -361,6 +387,10 @@ bool SymbolicObject::operator<=(const SymbolicObject &rhs) const
 				return Get<Catagory::Expression>() <= rhs.Get<Catagory::Expression>();
 			case Catagory::Namespace:
 				return Get<Catagory::Namespace>() <= rhs.Get<Catagory::Namespace>();
+			case Catagory::Function:
+				return Get<Catagory::Function>() <= rhs.Get<Catagory::Function>();
+			case Catagory::Procedure:
+				return Get<Catagory::Procedure>() <= rhs.Get<Catagory::Procedure>();
 			case Catagory::InstanceWithCanonical:
 				return Get<Catagory::InstanceWithCanonical>() <= rhs.Get<Catagory::InstanceWithCanonical>();
 			case Catagory::ReferencedTransient:
@@ -408,6 +438,10 @@ bool SymbolicObject::operator>=(const SymbolicObject &rhs) const
 				return Get<Catagory::Expression>() >= rhs.Get<Catagory::Expression>();
 			case Catagory::Namespace:
 				return Get<Catagory::Namespace>() >= rhs.Get<Catagory::Namespace>();
+			case Catagory::Function:
+				return Get<Catagory::Function>() >= rhs.Get<Catagory::Function>();
+			case Catagory::Procedure:
+				return Get<Catagory::Procedure>() >= rhs.Get<Catagory::Procedure>();
 			case Catagory::InstanceWithCanonical:
 				return Get<Catagory::InstanceWithCanonical>() >= rhs.Get<Catagory::InstanceWithCanonical>();
 			case Catagory::ReferencedTransient:
@@ -452,6 +486,10 @@ size_t SymbolicObject::hash_code() const
 			return combined_hash(catagory, Get<Catagory::Expression>());
 		case Catagory::Namespace:
 			return combined_hash(catagory, Get<Catagory::Namespace>());
+		case Catagory::Function:
+			return combined_hash(catagory, Get<Catagory::Function>());
+		case Catagory::Procedure:
+			return combined_hash(catagory, Get<Catagory::Procedure>());
 		case Catagory::InstanceWithCanonical:
 			return combined_hash(catagory, Get<Catagory::InstanceWithCanonical>());
 		case Catagory::ReferencedTransient:
@@ -546,12 +584,16 @@ utf8 SymbolicObject::to_string() const
 		case Catagory::Expression:
 			return "expression\"" + Get<Catagory::Expression>()->ToString() + '\"';
 		case Catagory::Namespace:
-			return "type\"" + Get<Catagory::Namespace>().GetUniqueExpression().ToString() + '\"';
+			return Get<Catagory::Namespace>().to_string();
+		case Catagory::Function:
+			return Get<Catagory::Function>().to_string();
+		case Catagory::Procedure:
+			return Get<Catagory::Procedure>().to_string();
 		case Catagory::InstanceWithCanonical:
 		{
 			auto &canonical = Get<Catagory::InstanceWithCanonical>();
 
-			return canonical.Class.GetUniqueExpression().ToString() + '(' + canonical.Argument->to_string() + ')';
+			return canonical.Class.to_string() + '(' + canonical.Argument->to_string() + ')';
 		}
 		case Catagory::ReferencedTransient:
 			// TODO: return std::to_string(const RemoteObject &obj)?

@@ -1,7 +1,7 @@
 #ifndef Unicorn_Core_Symbolic_detail_SymbolicCanonical_hpp
 #define Unicorn_Core_Symbolic_detail_SymbolicCanonical_hpp
 
-#include "../SymbolicNamespace.hpp"
+#include "Unicorn/Core/Symbolic/Namespace.hpp"
 
 namespace Unicorn
 {
@@ -13,7 +13,7 @@ namespace Symbolic
 
 	struct SymbolicCanonical
 	{
-		SymbolicNamespace Class;
+		Namespace Class;
 		std::unique_ptr<SymbolicObject> Argument;
 
 		SymbolicCanonical(const SymbolicCanonical &other) :
@@ -28,7 +28,7 @@ namespace Symbolic
 		{
 		}
 
-		SymbolicCanonical(SymbolicNamespace class_, const SymbolicObject &argument);
+		SymbolicCanonical(Namespace class_, const SymbolicObject &argument);
 
 		SymbolicCanonical &operator =(const SymbolicCanonical &rhs);
 		SymbolicCanonical &operator =(SymbolicCanonical &&rhs);

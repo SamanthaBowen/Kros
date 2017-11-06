@@ -1,7 +1,9 @@
-#ifndef Unicorn_Core_Symbolic_SymbolicNamespace_hpp
-#define Unicorn_Core_Symbolic_SymbolicNamespace_hpp
+#ifndef Unicorn_Core_Symbolic_Namespace_hpp
+#define Unicorn_Core_Symbolic_Namespace_hpp
 
-#include <Unicorn/Utils/poly.hpp>
+#include <memory>
+
+#include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Expressions/Expression.hpp"
 
@@ -9,107 +11,118 @@ namespace Unicorn
 {
 namespace Core
 {
-namespace Symbolic
-{
-	class SymbolicNamespace
+	class Context;
+
+	namespace Symbolic
 	{
-
-		public:
-			explicit SymbolicNamespace(Expressions::Expression &&uniqueExpression);
-			explicit SymbolicNamespace(std::unique_ptr<Expressions::Expression> &&uniqueExpression);
-			explicit SymbolicNamespace(const std::shared_ptr<Expressions::Expression> &uniqueExpression);
-
-			// Implicit Conversions
-			SymbolicNamespace(const std::type_info &typeInfo);
-			SymbolicNamespace(std::type_index typeIndex);
-
-			bool operator==(const SymbolicNamespace &rhs) const;
-			bool operator!=(const SymbolicNamespace &rhs) const;
-			bool operator<(const SymbolicNamespace &rhs) const;
-			bool operator>(const SymbolicNamespace &rhs) const;
-			bool operator<=(const SymbolicNamespace &rhs) const;
-			bool operator>=(const SymbolicNamespace &rhs) const;
-
-			size_t hash_code() const;
-
-			const Expressions::Expression &GetUniqueExpression() const;
-		private:
-			static std::unordered_map<std::type_index, std::unique_ptr<Expressions::Expression>(*)()> sMappingFunctions;
-
-			static std::unique_ptr<Expressions::Expression> Express(std::type_index typeIndex);
-
-			Utils::poly<Expressions::Expression> mUniqueExpression;
-	};
-
-	inline SymbolicNamespace::SymbolicNamespace(Expressions::Expression &&uniqueExpression) :
-		mUniqueExpression(std::move(uniqueExpression))
-	{
+		class Namespace;
 	}
 
-	inline SymbolicNamespace::SymbolicNamespace(std::unique_ptr<Expressions::Expression> &&uniqueExpression) :
-		mUniqueExpression(std::move(uniqueExpression))
+	namespace CurrentContext
 	{
+		Symbolic::Namespace GetNamespace(uint64_t index);
+		uint64_t GetNamespaceIndex(const Symbolic::Namespace &namespace_);
 	}
 
-	inline SymbolicNamespace::SymbolicNamespace(const std::shared_ptr<Expressions::Expression> &uniqueExpression) :
-		mUniqueExpression(*uniqueExpression)
+	namespace Symbolic
 	{
-	}
+		namespace detail
+		{
+			class NamespaceImpl;
+		}
 
-	inline SymbolicNamespace::SymbolicNamespace(const std::type_info &typeInfo) :
-		SymbolicNamespace(std::type_index(typeInfo))
-	{
-	}
+		class Namespace
+		{
+			friend class Core::Context;
+			friend Namespace CurrentContext::GetNamespace(uint64_t index);
+			friend uint64_t CurrentContext::GetNamespaceIndex(const Namespace &namespace_);
 
-	inline bool SymbolicNamespace::operator==(const SymbolicNamespace &rhs) const
-	{
-		return mUniqueExpression == rhs.mUniqueExpression;
-	}
+			public:
+				static constexpr uint64_t RootNamespaceIndex = 0;
 
-	inline bool SymbolicNamespace::operator!=(const SymbolicNamespace &rhs) const
-	{
-		return mUniqueExpression != rhs.mUniqueExpression;
-	}
+				static Namespace GetRootNamespace();
 
-	inline bool SymbolicNamespace::operator<(const SymbolicNamespace &rhs) const
-	{
-		return mUniqueExpression < rhs.mUniqueExpression;
-	}
+				// Implicit Conversions
+				Namespace(const std::type_info &typeInfo);
+				Namespace(std::type_index typeIndex);
 
-	inline bool SymbolicNamespace::operator>(const SymbolicNamespace &rhs) const
-	{
-		return mUniqueExpression > rhs.mUniqueExpression;
-	}
+				bool operator==(const Namespace &rhs) const;
+				bool operator!=(const Namespace &rhs) const;
+				bool operator<(const Namespace &rhs) const;
+				bool operator>(const Namespace &rhs) const;
+				bool operator<=(const Namespace &rhs) const;
+				bool operator>=(const Namespace &rhs) const;
 
-	inline bool SymbolicNamespace::operator<=(const SymbolicNamespace &rhs) const
-	{
-		return mUniqueExpression <= rhs.mUniqueExpression;
-	}
+				size_t hash_code() const;
+				Utils::Text::utf8 to_string() const;
 
-	inline bool SymbolicNamespace::operator>=(const SymbolicNamespace &rhs) const
-	{
-		return mUniqueExpression >= rhs.mUniqueExpression;
-	}
+				// TODO: std::optional<Utils::poly<Expression>> GetUniqueExpression() const;
+			private:
+				static std::unordered_map<std::type_index, std::unique_ptr<Expressions::Expression>(*)()> sMappingFunctions;
 
-	inline size_t SymbolicNamespace::hash_code() const
-	{
-		return mUniqueExpression->hash_code();
-	}
+				static std::unique_ptr<Expressions::Expression> Express(std::type_index typeIndex);
 
-	inline const Expressions::Expression &SymbolicNamespace::GetUniqueExpression() const
-	{
-		return *mUniqueExpression;
+				std::shared_ptr<detail::NamespaceImpl> mImpl;
+
+				Namespace(std::shared_ptr<detail::NamespaceImpl> &&impl);
+		};
+
+		inline Namespace::Namespace(std::shared_ptr<detail::NamespaceImpl> &&impl) :
+			mImpl(std::move(impl))
+		{
+		}
+
+		inline Namespace::Namespace(const std::type_info &typeInfo) :
+			Namespace(std::type_index(typeInfo))
+		{
+		}
+
+		// TODO: Compare value of Impls rather than shared_ptrs?
+
+		inline bool Namespace::operator==(const Namespace &rhs) const
+		{
+			return mImpl == rhs.mImpl;
+		}
+
+		inline bool Namespace::operator!=(const Namespace &rhs) const
+		{
+			return mImpl != rhs.mImpl;
+		}
+
+		inline bool Namespace::operator<(const Namespace &rhs) const
+		{
+			return mImpl < rhs.mImpl;
+		}
+
+		inline bool Namespace::operator>(const Namespace &rhs) const
+		{
+			return mImpl > rhs.mImpl;
+		}
+
+		inline bool Namespace::operator<=(const Namespace &rhs) const
+		{
+			return mImpl <= rhs.mImpl;
+		}
+
+		inline bool Namespace::operator>=(const Namespace &rhs) const
+		{
+			return mImpl >= rhs.mImpl;
+		}
+
+		inline size_t Namespace::hash_code() const
+		{
+			return Utils::combined_hash(mImpl);
+		}
 	}
-}
 }
 }
 
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Core::Symbolic::SymbolicNamespace>
+	struct hash<Unicorn::Core::Symbolic::Namespace>
 	{
-		size_t operator()(const Unicorn::Core::Symbolic::SymbolicNamespace &obj) const
+		size_t operator()(const Unicorn::Core::Symbolic::Namespace &obj) const
 		{
 			return obj.hash_code();
 		}

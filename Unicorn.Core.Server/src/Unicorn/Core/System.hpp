@@ -37,4 +37,6 @@ namespace Core
 }
 }
 
+#include "detail/Local/LocalRuntime.hpp"
+
 #endif

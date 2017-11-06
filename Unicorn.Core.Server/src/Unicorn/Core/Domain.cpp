@@ -1,4 +1,6 @@
 #include "Domain.hpp"
+
+#include "Symbolic/detail/NamespaceImpl.hpp"
 #include "Unicorn/Core/Symbolic/Exceptions/InterfaceNotFound.hpp"
 
 using namespace std;
@@ -6,6 +8,7 @@ using namespace Unicorn::Utils;
 
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::detail;
 
 Domain::Domain(unordered_set<shared_ptr<Runtime>> &&primaryRuntimes) :
 	mCurrentStatus(Status::Stopped),
@@ -55,6 +58,7 @@ void Domain::Start(shared_ptr<Activity> parentActivity)
 	}
 
 	mParentActivity = parentActivity.get();
+	mUsingUniques.Add(NamespaceImpl::GetRootNamespace(), Namespace::RootNamespaceIndex);
 	mPermissionsActive.emplace(&*static_cast<Domain*>(mParentActivity)->mPermissionsActive);
 
 	for (auto &&primaryRuntime : mPrimaryRuntimes)
@@ -195,6 +199,22 @@ shared_ptr<Runtime> Domain::GetExportingRuntime(const shared_ptr<Interface> &int
 				return runtime;
 		}
 	}
+
+	return nullptr;
+}
+
+std::shared_ptr<Symbolic::detail::UniqueImpl> Domain::GetUnique(uint64_t index)
+{
+	// TODO: shared_lock lk;
+
+	return mUsingUniques[index];
+}
+
+uint64_t Domain::GetUniqueIndex(const std::shared_ptr<Symbolic::detail::UniqueImpl> &unique)
+{
+	// TODO: shared_lock lk;
+
+	return mUsingUniques.GetIndexOf(unique);
 }
 
 shared_ptr<RemoteObject> Domain::GetRemoteObject(RemoteReference ref)
@@ -251,7 +271,7 @@ void Domain::FreeRemoteObject(RemoteReference ref)
 
 	mUsingObjects.erase(ref);
 
-	if (mHostedObjects.count(ref) >= 0)
+	if (mHostedObjects.count(ref) > 0)
 	{
 		auto weakPtr = mHostedObjects.at(ref);
 		mHostedObjects.erase(ref);

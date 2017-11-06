@@ -4,12 +4,16 @@
 
 #include "System.hpp"
 #include "detail/Local/LocalRuntime.hpp"
+#include "Symbolic/detail/NamespaceImpl.hpp"
+#include "Symbolic/detail/FunctionImpl.hpp"
+#include "Symbolic/detail/ProcedureImpl.hpp"
 #include "Unicorn/Core/Symbolic/Expressions/Expressions.hpp"
 
 using namespace std;
 
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::detail;
 using namespace Unicorn::Core::Symbolic::Expressions;
 
 namespace
@@ -40,6 +44,36 @@ void CurrentContext::Exit()
 const std::shared_ptr<Context> &Context::GetCurrent()
 {
 	return GetContextStack().top();
+}
+
+Namespace Context::GetNamespace(uint64_t index)
+{
+	return Namespace(static_pointer_cast<NamespaceImpl>(GetUnique(index)));
+}
+
+Function Context::GetFunction(uint64_t index)
+{
+	return Function(static_pointer_cast<FunctionImpl>(GetUnique(index)));
+}
+
+Procedure Context::GetProcedure(uint64_t index)
+{
+	return Procedure(static_pointer_cast<ProcedureImpl>(GetUnique(index)));
+}
+
+uint64_t Context::GetNamespaceIndex(const Namespace &namespace_)
+{
+	return GetUniqueIndex(static_pointer_cast<UniqueImpl>(namespace_.mImpl));
+}
+
+uint64_t Context::GetFunctionIndex(const Function &function)
+{
+	return GetUniqueIndex(static_pointer_cast<UniqueImpl>(function.mImpl));
+}
+
+uint64_t Context::GetProcedureIndex(const Procedure &procedure)
+{
+	return GetUniqueIndex(static_pointer_cast<UniqueImpl>(procedure.mImpl));
 }
 
 namespace
@@ -81,7 +115,7 @@ SymbolicObject Context::EvaluateImpl(const Expression &expression)
 		case Expression::ExpressionType::Literal:
 			return static_cast<const Literal &>(expression).GetValue();
 		case Expression::ExpressionType::Root:
-			return SymbolicNamespace(Root());
+			return Namespace::GetRootNamespace();
 		case Expression::ExpressionType::Access:
 		{
 			const auto &exprAccess = static_cast<const Access &>(expression);

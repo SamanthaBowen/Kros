@@ -9,7 +9,6 @@
 #include <boost/container/set.hpp>
 #include <boost/container/vector.hpp>
 #include <boost/endian/conversion.hpp>
-#include <Unicorn/Core/Symbolic/SymbolicNamespace.hpp>
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
@@ -52,7 +51,7 @@ namespace Symbolic
 		template <> struct ValueTryGetter<Utils::Text::utf8> { bool operator()(const SymbolicObject &obj, Utils::Text::utf8) const; };
 		template <> struct ValueTryGetter<Symbol> { bool operator()(const SymbolicObject &obj, Symbol &out) const; };
 		template <> struct ValueTryGetter<Utils::poly<Expressions::Expression>> { bool operator()(const SymbolicObject &obj, Utils::poly<Expressions::Expression> &out) const; };
-		template <> struct ValueTryGetter<SymbolicNamespace> { bool operator()(const SymbolicObject &obj, SymbolicNamespace &out) const; };
+		template <> struct ValueTryGetter<Namespace> { bool operator()(const SymbolicObject &obj, Namespace &out) const; };
 		template <> struct ValueTryGetter<SymbolicCanonical> { bool operator()(const SymbolicObject &obj, SymbolicCanonical &out) const; };
 		template <> struct ValueTryGetter<std::shared_ptr<RemoteObject>> { bool operator()(const SymbolicObject &obj, std::shared_ptr<RemoteObject> &out) const; };
 	}

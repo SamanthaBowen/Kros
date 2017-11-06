@@ -6,6 +6,7 @@ using namespace Unicorn::Utils;
 
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::detail;
 
 WrapperContext::WrapperContext(const shared_ptr<Context> &innerContext) :
 	mInnerContext(innerContext)
@@ -44,6 +45,20 @@ shared_ptr<Interface> WrapperContext::ExportInterface(const Id &id)
 	// TODO: Check Outer Permissions.
 
 	return mInnerContext->ExportInterface(id);
+}
+
+shared_ptr<UniqueImpl> WrapperContext::GetUnique(uint64_t index)
+{
+	// TODO: Check Outer Permissions.
+
+	return mInnerContext->GetUnique(index);
+}
+
+uint64_t WrapperContext::GetUniqueIndex(const std::shared_ptr<Symbolic::detail::UniqueImpl> &unique)
+{
+	// TODO: Check Outer Permissions.
+
+	return mInnerContext->GetUniqueIndex(unique);
 }
 
 shared_ptr<RemoteObject> WrapperContext::GetRemoteObject(RemoteReference ref)

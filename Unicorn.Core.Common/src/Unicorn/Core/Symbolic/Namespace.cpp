@@ -1,11 +1,27 @@
-#include <Unicorn/Core/Symbolic/SymbolicNamespace.hpp>
+#include "Namespace.hpp"
+
 #include "Common/Standard.hpp"
 
 using namespace std;
+using namespace Unicorn::Utils::Text;
+
 using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::detail;
 using namespace Unicorn::Core::Symbolic::Expressions;
 
-decltype(SymbolicNamespace::sMappingFunctions) SymbolicNamespace::sMappingFunctions =
+namespace Unicorn
+{
+namespace Core
+{
+namespace CurrentContext
+{
+	Namespace GetNamespace(uint64_t index);
+	uint64_t GetNamespaceIndex(const Namespace &namespace_);
+}
+}
+}
+
+decltype(Namespace::sMappingFunctions) Namespace::sMappingFunctions =
 {
 	{ typeid(void), []() { return Common::Standard::Unit::expression().clone_unique(); } },
 	{ typeid(bool), []() { return Common::Standard::Bool::expression().clone_unique(); } },
@@ -21,15 +37,26 @@ decltype(SymbolicNamespace::sMappingFunctions) SymbolicNamespace::sMappingFuncti
 	{ typeid(double), []() { return Common::Standard::Float::Apply(64).clone_unique(); } }
 };
 
-unique_ptr<Expression> SymbolicNamespace::Express(std::type_index typeIndex)
+Namespace Namespace::GetRootNamespace()
 {
-	if (SymbolicNamespace::sMappingFunctions.count(typeIndex) > 0)
-		return SymbolicNamespace::sMappingFunctions[typeIndex]();
+	return CurrentContext::GetNamespace(RootNamespaceIndex);
+}
+
+unique_ptr<Expression> Namespace::Express(std::type_index typeIndex)
+{
+	if (Namespace::sMappingFunctions.count(typeIndex) > 0)
+		return Namespace::sMappingFunctions[typeIndex]();
 	else
 		throw logic_error("The given C++ type does not have a corresponding Symbolic type.");
 }
 
-SymbolicNamespace::SymbolicNamespace(std::type_index typeIndex) :
-	mUniqueExpression(Express(typeIndex))
+Namespace::Namespace(std::type_index typeIndex)
 {
+	// TODO: Implement
+	throw logic_error("Internal Error: Conversion from C++ type_info to Symbolic namespace not yet supported.");
+}
+
+utf8 Namespace::to_string() const
+{
+	return "namespace("s + CurrentContext::GetNamespaceIndex(*this) + ")"s;
 }

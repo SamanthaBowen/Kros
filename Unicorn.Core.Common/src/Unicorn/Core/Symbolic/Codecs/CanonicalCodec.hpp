@@ -30,7 +30,7 @@ namespace Core
 }
 }
 
-#include "ExpressionCodec.hpp"
+#include <Unicorn/Core/Symbolic/Codecs/UniqueCodec.hpp>
 #include "ObjectCodec.hpp"
 
 namespace Unicorn
@@ -45,7 +45,7 @@ namespace Codecs
 	template <typename U, typename In>
 	U CanonicalCodec<EncodedOrder, ArgumentCodec>::Read(In &in) const
 	{
-		auto class_ = SymbolicNamespace(ExpressionCodec<EncodedOrder>().template Read<std::shared_ptr<Expressions::Expression>>(in));
+		auto class_ = UniqueCodec<EncodedOrder>().template Read<Namespace>(in);
 		auto argument = ArgumentCodec().template Read<SymbolicObject>(in);
 
 		return SymbolicCanonical(class_, argument);
@@ -55,7 +55,7 @@ namespace Codecs
 	inline size_t CanonicalCodec<EncodedOrder, ArgumentCodec>::GetWriteSize(const SymbolicCanonical &obj) const
 	{
 		return
-			ExpressionCodec<EncodedOrder>().GetWriteSize(obj.Class.GetUniqueExpression()) +
+			UniqueCodec<EncodedOrder>().GetWriteSize(obj.Class) +
 			ArgumentCodec().GetWriteSize(*obj.Argument);
 	}
 
@@ -63,7 +63,7 @@ namespace Codecs
 	template <typename Out>
 	inline void CanonicalCodec<EncodedOrder, ArgumentCodec>::Write(const SymbolicCanonical &obj, Out &out) const
 	{
-		ExpressionCodec<EncodedOrder>().Write(obj.Class.GetUniqueExpression(), out);
+		UniqueCodec<EncodedOrder>().Write(obj.Class, out);
 		ArgumentCodec().Write(*obj.Argument, out);
 	}
 }

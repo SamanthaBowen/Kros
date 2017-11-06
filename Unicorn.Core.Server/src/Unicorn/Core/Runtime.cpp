@@ -3,8 +3,10 @@
 #include "Unicorn/Core/Symbolic/Common/Standard.hpp"
 
 using namespace std;
+
 using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::detail;
 
 Runtime::Runtime() :
 	mDomain(nullptr)
@@ -85,6 +87,16 @@ shared_ptr<Interface> Runtime::ExportInterface(const Utils::Id &id)
 	mInterfacesIndexed.Add(interface);
 	mExportedInterfaces.insert(interface);
 	return interface;
+}
+
+shared_ptr<UniqueImpl> Runtime::GetUnique(uint64_t index)
+{
+	return mDomain->GetUnique(index);
+}
+
+uint64_t Runtime::GetUniqueIndex(const shared_ptr<UniqueImpl> &unique)
+{
+	return mDomain->GetUniqueIndex(unique);
 }
 
 shared_ptr<RemoteObject> Runtime::GetRemoteObject(RemoteReference ref)

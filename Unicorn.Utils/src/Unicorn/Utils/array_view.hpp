@@ -12,6 +12,9 @@ namespace Utils
 			constexpr array_view(const T *data, size_t size);
 			constexpr array_view(const T (&data)[], size_t size);
 
+			template <size_t L>
+			constexpr array_view(const T (&data)[L]);
+
 			// TODO: Finish
 
 			constexpr const T &operator[](size_t index) const;
@@ -40,6 +43,14 @@ namespace Utils
 	constexpr array_view<T>::array_view(const T (&data)[], size_t size) :
 		mData(&data[0]),
 		mSize(size)
+	{
+	}
+
+	template <typename T>
+	template <size_t L>
+	constexpr array_view<T>::array_view(const T (&data)[L]) :
+		mData(&data[0]),
+		mSize(L)
 	{
 	}
 

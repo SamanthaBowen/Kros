@@ -1,9 +1,14 @@
+#include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include "Originals/gl_core/Texture.hpp"
-#include <GL/gl.h>
+#include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+
+inline static TextureTarget GetTextureTarget(GLenum name)
+{
+	return Context::GetCurrent()->GetTextureLayer()->GetTextureTarget(TextureTargetName(name));
+}
 
 extern "C"
 {
@@ -11,24 +16,24 @@ extern "C"
 
 	void glTexSubImage2D(GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLenum type, const GLvoid *data)
 	{
-		Originals::gl_core::TexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, data);
+		GetTextureTarget(target).SetSubImage2d(level, xoffset, yoffset, width, height, format, type, data);
 	}
 
 	void glTexSubImage3D(GLenum target, GLint level, GLint xoffset, GLint yoffset, GLint zoffset, GLsizei width, GLsizei height, GLsizei depth, GLenum format, GLenum type, const GLvoid *data)
 	{
-		Originals::gl_core::TexSubImage3D(target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, data);
+		GetTextureTarget(target).SetSubImage3d(level, xoffset, yoffset, zoffset, width, height, depth, format, type, data);
 	}
 
 	// TODO: glCompressedTexSubImage* Varients
 
 	void glCompressedTexSubImage2D(GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLsizei imageSize, const GLvoid *data)
 	{
-		Originals::gl_core::CompressedTexSubImage2D(target, level, xoffset, yoffset, width, height, format, imageSize, data);
+		GetTextureTarget(target).SetCompressedSubImage2d(level, xoffset, yoffset, width, height, format, imageSize, data);
 	}
 
 	void glCompressedTexSubImage3D(GLenum target, GLint level, GLint xoffset, GLint yoffset, GLint zoffset, GLsizei width, GLsizei height, GLsizei depth, GLenum format, GLsizei imageSize, const GLvoid *data)
 	{
-		Originals::gl_core::CompressedTexSubImage2D(target, level, xoffset, yoffset, width, height, format, imageSize, data);
+		GetTextureTarget(target).SetComrpessedSubImage3d(level, xoffset, yoffset, zoffset, width, height, depth, format, imageSize, data);
 	}
 }
 

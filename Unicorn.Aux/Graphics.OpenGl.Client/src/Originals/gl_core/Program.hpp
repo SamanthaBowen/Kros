@@ -25,6 +25,8 @@ namespace Originals
 		// General
 		DECLARE_ORIGINAL_GL(AttachShader);
 		DECLARE_ORIGINAL_GL(BindAttribLocation);
+		DECLARE_ORIGINAL_GL(BindFragDataLocation);
+		DECLARE_ORIGINAL_GL(BindFragDataLocationIndexed);
 		DECLARE_ORIGINAL_GL(CreateProgram);
 		DECLARE_ORIGINAL_GL(DeleteProgram);
 		DECLARE_ORIGINAL_GL(DetachShader);

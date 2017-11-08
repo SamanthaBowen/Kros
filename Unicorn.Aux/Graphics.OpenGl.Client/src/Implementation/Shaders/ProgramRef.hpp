@@ -51,6 +51,10 @@ namespace detail
 			GLint GetUniformLocation(const GLchar *name);
 			void GetActiveUniform(GLuint index, GLsizei bufSize, GLsizei *length, GLint *size, GLenum *type, GLchar *name);
 
+			// TODO: GetFragmentDataLocation
+			void SetFragmentDataLocation(GLuint colorNumber, const char *name);
+			void SetFragmentDataLocation(GLuint colorNumber, GLuint index, const char *name);
+
 			// TODO: GetTransformFeedbackVaryings
 			void SetTransformFeedbackVaryings(Utils::array_view<const GLchar *> varyings, GLenum bufferMode);
 

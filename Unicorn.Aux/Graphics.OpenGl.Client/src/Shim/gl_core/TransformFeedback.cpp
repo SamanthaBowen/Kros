@@ -19,45 +19,50 @@ inline static auto ArrayCast(T *values)
 	return reinterpret_cast<T(*)[]>(values);
 }
 
+static inline TransformFeedbackLayer *GetTransformFeedbackLayer()
+{
+	return Context::GetCurrent()->GetTransformFeedbackLayer();
+}
+
 extern "C"
 {
 	void glBeginTransformFeedback(GLenum primitiveMode)
 	{
-		Context::CurrentContext->GetTransformFeedbackLayer()->Begin(primitiveMode);
+		GetTransformFeedbackLayer()->Begin(primitiveMode);
 	}
 
 	void glBindTransformFeedback(GLenum target, GLuint id)
 	{
-		auto transformFeedback = Context::CurrentContext->GetTransformFeedbackLayer()->GetTransformFeedback(id);
+		auto transformFeedback = GetTransformFeedbackLayer()->GetTransformFeedback(id);
 
-		Context::CurrentContext->GetTransformFeedbackLayer()->GetTransformFeedbackTarget(target).SetCurrent(transformFeedback);
+		GetTransformFeedbackLayer()->GetTransformFeedbackTarget(target).SetCurrent(transformFeedback);
 	}
 
 	void glDeleteTransformFeedbacks(GLsizei n, const GLuint *ids)
 	{
-		Context::CurrentContext->GetTransformFeedbackLayer()->Delete(array_view(ids, n));
+		GetTransformFeedbackLayer()->Delete(array_view(ids, n));
 	}
 
 	void glEndTransformFeedback()
 	{
-		Context::CurrentContext->GetTransformFeedbackLayer()->End();
+		GetTransformFeedbackLayer()->End();
 	}
 
 	// TODO: glIsTransformFeedback
 
 	void glGenTransformFeedbacks(GLsizei n, GLuint *ids)
 	{
-		Context::CurrentContext->GetTransformFeedbackLayer()->Create(n, *ArrayCast(ids));
+		GetTransformFeedbackLayer()->Create(n, *ArrayCast(ids));
 	}
 
 	void glPauseTransformFeedback()
 	{
-		Context::CurrentContext->GetTransformFeedbackLayer()->Pause();
+		GetTransformFeedbackLayer()->Pause();
 	}
 
 	void glResumeTransformFeedback()
 	{
-		Context::CurrentContext->GetTransformFeedbackLayer()->Resume();
+		GetTransformFeedbackLayer()->Resume();
 	}
 }
 

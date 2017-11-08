@@ -139,12 +139,12 @@ namespace detail
 
 	inline ProgramRef ArbObjectRef::AsProgram()
 	{
-		return Context::CurrentContext->GetShaderLayer()->GetProgram(mData->VanillaId);
+		return Context::GetCurrent()->GetShaderLayer()->GetProgram(mData->VanillaId);
 	}
 
 	inline ShaderRef ArbObjectRef::AsShader()
 	{
-		return Context::CurrentContext->GetShaderLayer()->GetShader(mData->VanillaId);
+		return Context::GetCurrent()->GetShaderLayer()->GetShader(mData->VanillaId);
 	}
 }
 }

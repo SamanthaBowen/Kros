@@ -7,11 +7,16 @@
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
+static inline Context *GetContext()
+{
+	return Context::GetCurrent();
+}
+
 extern "C"
 {
 	void glDrawArrays(GLenum mode, GLint first, GLsizei count)
 	{
-		Context::CurrentContext->DrawArrays(mode, first, count);
+		GetContext()->DrawArrays(mode, first, count);
 	}
 
 	void glDrawArraysIndirect(GLenum mode, const void *indirect)
@@ -27,7 +32,7 @@ extern "C"
 
 	void glDrawArraysInstancedBaseInstance(GLenum mode, GLint first, GLsizei count, GLsizei primcount, GLuint baseinstance)
 	{
-		Context::CurrentContext->DrawArrayInstances(mode, first, count, baseinstance, primcount);
+		GetContext()->DrawArrayInstances(mode, first, count, baseinstance, primcount);
 	}
 }
 

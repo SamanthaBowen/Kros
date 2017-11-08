@@ -104,6 +104,8 @@ DEFINE_ORIGINAL_GL(StencilOpSeparate);
 // Program
 DEFINE_ORIGINAL_GL(AttachShader);
 DEFINE_ORIGINAL_GL(BindAttribLocation);
+DEFINE_ORIGINAL_GL(BindFragDataLocation);
+DEFINE_ORIGINAL_GL(BindFragDataLocationIndexed);
 DEFINE_ORIGINAL_GL(CreateProgram);
 DEFINE_ORIGINAL_GL(DeleteProgram);
 DEFINE_ORIGINAL_GL(DetachShader);
@@ -203,6 +205,7 @@ DEFINE_ORIGINAL_GL(ActiveTexture);
 DEFINE_ORIGINAL_GL(BindTexture);
 DEFINE_ORIGINAL_GL(DeleteTextures);
 DEFINE_ORIGINAL_GL(GenTextures);
+DEFINE_ORIGINAL_GL(TexBuffer);
 DEFINE_ORIGINAL_GL(TexParameterf);
 DEFINE_ORIGINAL_GL(TexParameteri);
 DEFINE_ORIGINAL_GL(PixelStoref);

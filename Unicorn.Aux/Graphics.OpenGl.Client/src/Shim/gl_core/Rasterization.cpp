@@ -5,26 +5,31 @@
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
+static inline RasterizationLayer *GetRasterizationLayer()
+{
+	return Context::GetCurrent()->GetRasterizationLayer();
+}
+
 extern "C"
 {
 	void glCullFace(GLenum mode)
 	{
-		Context::CurrentContext->GetRasterizationLayer()->SetCullFaces(mode);
+		GetRasterizationLayer()->SetCullFaces(mode);
 	}
 
 	void glFrontFace(GLenum mode)
 	{
-		Context::CurrentContext->GetRasterizationLayer()->SetFrontFace(mode);
+		GetRasterizationLayer()->SetFrontFace(mode);
 	}
 
 	void glPolygonMode(GLenum face, GLenum mode)
 	{
-		Context::CurrentContext->GetRasterizationLayer()->SetPolygonMode(face, mode);
+		GetRasterizationLayer()->SetPolygonMode(face, mode);
 	}
 
 	void glPolygonOffset(GLfloat factor, GLfloat units)
 	{
-		Context::CurrentContext->GetRasterizationLayer()->SetPolygonOffset(factor, units);
+		GetRasterizationLayer()->SetPolygonOffset(factor, units);
 	}
 }
 

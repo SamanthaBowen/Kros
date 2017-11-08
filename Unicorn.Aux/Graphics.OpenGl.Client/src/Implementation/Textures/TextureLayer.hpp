@@ -1,0 +1,99 @@
+#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_TextureLayer_hpp
+#define Unicorn_Aux_Graphics_OpenGl_Implementation_TextureLayer_hpp
+
+#include <memory>
+#include <vector>
+
+#ifndef GL_GLEXT_PROTOTYPES
+#define GL_GLEXT_PROTOTYPES
+#include <GL/glcorearb.h>
+#undef GL_GLEXT_PROTOTYPES
+#else
+#include <GL/glcorearb.h>
+#endif
+
+#include <Unicorn/Utils/array_view.hpp>
+
+#include "Texture.hpp"
+#include "TextureTarget.hpp"
+#include "TextureTargetName.hpp"
+#include "TextureUnit.hpp"
+
+namespace Unicorn
+{
+namespace Aux
+{
+namespace Graphics
+{
+namespace OpenGl
+{
+namespace detail
+{
+	class Context;
+
+	class TextureLayer
+	{
+		friend class detail::Context;
+		friend class detail::Texture;
+		friend class detail::TextureTarget;
+
+		public:
+			// TODO: GetPixelStorageMode
+			void SetPixelStorageMode(GLenum pname, GLint value);
+			void SetPixelStorageMode(GLenum pname, GLfloat value);
+
+			// TODO: ? GetMaxCombinedTextureUnits();
+			constexpr TextureUnit GetTextureUnit(GLenum name);
+			// TODO: TextureUnit GetTextureUnit(GLuint index);
+			// TODO: TextureUnit GetActiveTextureUnit();
+			void SetActiveTextureUnit(TextureUnit textureUnit);
+
+			void CreateTextures(GLsizei n, GLuint (&out)[]);
+			void DeleteTextures(Utils::array_view<GLuint> textures);
+			// TODO: bool IsTexture(GLuint id);
+			constexpr Texture GetTexture(GLuint id);
+
+			constexpr TextureTarget GetTextureTarget(TextureTargetName name);
+			// TODO: void BindTextures(GLuint textureUnitsFirst, GLuint textureUnitsCount, array_view<Texture> textures);
+		private:
+			struct TextureInfo
+			{
+				bool Valid;
+				TextureTargetName Type;
+
+				constexpr TextureInfo() :
+					Valid(false),
+					Type(TextureTargetName::Uninitialized)
+				{
+				}
+			};
+
+			std::vector<TextureInfo> mTextureInfos;
+
+			TextureLayer() = default;
+	};
+
+	constexpr TextureUnit TextureLayer::GetTextureUnit(GLenum name)
+	{
+		// TODO: Check if valid.
+		return TextureUnit(name);
+	}
+
+	constexpr Texture TextureLayer::GetTexture(GLuint id)
+	{
+		// TODO: Check if valid.
+		return Texture(this, id);
+	}
+
+	constexpr TextureTarget TextureLayer::GetTextureTarget(TextureTargetName name)
+	{
+		// TODO: Check if valid.
+		return TextureTarget(name);
+	}
+}
+}
+}
+}
+}
+
+#endif

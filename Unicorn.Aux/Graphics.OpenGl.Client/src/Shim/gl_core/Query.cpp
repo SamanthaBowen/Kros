@@ -19,26 +19,31 @@ inline static auto ArrayCast(T *values)
 	return reinterpret_cast<T(*)[]>(values);
 }
 
+inline static QueryLayer *GetQueryLayer()
+{
+	return Context::GetCurrent()->GetQueryLayer();
+}
+
 inline static QueryRef GetQuery(GLuint id)
 {
-	return Context::CurrentContext->GetQueryLayer()->GetQuery(id);
+	return GetQueryLayer()->GetQuery(id);
 }
 
 inline static QueryTargetRef GetQueryTarget(GLenum name)
 {
-	return Context::CurrentContext->GetQueryLayer()->GetQueryTarget(name);
+	return GetQueryLayer()->GetQueryTarget(name);
 }
 
 extern "C"
 {
 	void glDeleteQueries(GLsizei n, const GLuint *ids)
 	{
-		Context::CurrentContext->GetQueryLayer()->Delete(array_view(ids, n));
+		GetQueryLayer()->Delete(array_view(ids, n));
 	}
 
 	void glGenQueries(GLsizei n, GLuint *ids)
 	{
-		Context::CurrentContext->GetQueryLayer()->Create(n, *ArrayCast(ids));
+		GetQueryLayer()->Create(n, *ArrayCast(ids));
 	}
 }
 

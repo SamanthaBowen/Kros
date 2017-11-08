@@ -20,26 +20,31 @@ inline static auto &ArrayCast(T *values)
 	return *reinterpret_cast<T(*)[]>(values);
 }
 
+static inline VertexArrayLayer *GetVertexArrayLayer()
+{
+	return Context::GetCurrent()->GetVertexArrayLayer();
+}
+
 inline static VertexArrayTargetRef GetVertexArrayTarget()
 {
-	return Context::CurrentContext->GetVertexArrayLayer()->GetVertexArrayTarget();
+	return GetVertexArrayLayer()->GetVertexArrayTarget();
 }
 
 inline static VertexArrayRef GetVertexArray(GLuint id)
 {
-	return Context::CurrentContext->GetVertexArrayLayer()->GetVertexArray(id);
+	return GetVertexArrayLayer()->GetVertexArray(id);
 }
 
 extern "C"
 {
 	void glGenVertexArrays(GLsizei n, GLuint *arrays)
 	{
-		Context::CurrentContext->GetVertexArrayLayer()->Create(n, ArrayCast(arrays));
+		GetVertexArrayLayer()->Create(n, ArrayCast(arrays));
 	}
 
 	void glDeleteVertexArrays(GLsizei n, const GLuint *arrays)
 	{
-		Context::CurrentContext->GetVertexArrayLayer()->Delete(ArrayCast(arrays), n);
+		GetVertexArrayLayer()->Delete(ArrayCast(arrays), n);
 	}
 
 	void glBindVertexArray(GLuint array)
@@ -56,6 +61,8 @@ extern "C"
 	{
 		GetVertexArrayTarget().DisableAttributeArray(index);
 	}
+
+	// TODO: Move to Vertex Array or something.
 
 	void glVertexAttribPointer(GLuint index, GLint size, GLenum type, GLboolean normalized, GLsizei stride, const GLvoid *pointer)
 	{

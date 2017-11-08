@@ -5,6 +5,11 @@
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
+static inline ShaderLayer *GetShaderLayer()
+{
+	return Context::GetCurrent()->GetShaderLayer();
+}
+
 ArbObjectManager ArbObjectManager::Instance;
 
 ArbObjectManager::ArbObjectManager() :
@@ -22,7 +27,7 @@ ArbObjectRef ArbObjectManager::GetObject(GLhandleARB handle)
 ProgramRef ArbObjectManager::GetProgram(GLhandleARB handle)
 {
 	if (handle == 0)
-		return Context::CurrentContext->GetShaderLayer()->GetProgram(0);
+		return GetShaderLayer()->GetProgram(0);
 	else
 		return GetObject(handle).AsProgram();
 }
@@ -67,7 +72,7 @@ ArbObjectRef ArbObjectManager::FindObject(ShaderRef shader)
 ArbObjectRef ArbObjectManager::CreateProgram()
 {
 	auto index = FreeIndex();
-	auto program = Context::CurrentContext->GetShaderLayer()->CreateProgram();
+	auto program = GetShaderLayer()->CreateProgram();
 	auto &data = mObjects[index];
 
 	data.VanillaId = program.Id;
@@ -79,7 +84,7 @@ ArbObjectRef ArbObjectManager::CreateProgram()
 ArbObjectRef ArbObjectManager::CreateShader(GLenum shaderType)
 {
 	auto index = FreeIndex();
-	auto shader = Context::CurrentContext->GetShaderLayer()->CreateShader(shaderType);
+	auto shader = GetShaderLayer()->CreateShader(shaderType);
 	auto &data = mObjects[index];
 
 	data.VanillaId = shader.Id;
@@ -93,10 +98,10 @@ void ArbObjectManager::DeleteObject(ArbObjectRef object)
 	switch (mObjects.at(object.Handle - 1).Type)
 	{
 		case GL_PROGRAM_OBJECT_ARB:
-			Context::CurrentContext->GetShaderLayer()->DeleteProgram(object.AsProgram());
+			GetShaderLayer()->DeleteProgram(object.AsProgram());
 			break;
 		case GL_SHADER_OBJECT_ARB:
-			Context::CurrentContext->GetShaderLayer()->DeleteShader(object.AsShader());
+			GetShaderLayer()->DeleteShader(object.AsShader());
 			break;
 	}
 

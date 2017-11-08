@@ -208,7 +208,7 @@ void ShaderRef::Compile()
 
 static TBuiltInResource GetGlslangResource()
 {
-	auto &context = *Context::CurrentContext;
+	auto &context = *Context::GetCurrent();
 	TBuiltInResource resource;
 
 	// TODO: Replace *_ARB macros with the vanilla ones.

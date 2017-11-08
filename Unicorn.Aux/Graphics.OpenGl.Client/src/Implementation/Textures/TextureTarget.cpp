@@ -1,0 +1,82 @@
+#include "TextureTarget.hpp"
+
+#include "Originals/gl_core/Texture.hpp"
+#include "TextureLayer.hpp"
+
+using namespace std;
+
+using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+
+void TextureTarget::SetCurrentTexture(Texture texture)
+{
+	auto layer = texture.mLayer;
+
+	if (layer->mTextureInfos[texture.Id].Type == TextureTargetName::Uninitialized)
+		layer->mTextureInfos[texture.Id].Type = Name;
+	else if (layer->mTextureInfos[texture.Id].Type != Name)
+	{
+		// TODO: Error
+	}
+
+	Originals::gl_core::BindTexture(GLenum(Name), texture.Id);
+}
+
+void TextureTarget::SetParameter(GLenum pname, GLint value)
+{
+	Originals::gl_core::TexParameteri(GLenum(Name), pname, value);
+}
+
+void TextureTarget::SetParameter(GLenum pname, GLfloat value)
+{
+	Originals::gl_core::TexParameterf(GLenum(Name), pname, value);
+}
+
+void TextureTarget::SetImage1d(GLint level, GLint internalFormat, GLsizei width, GLint border, GLenum format, GLenum type, const GLvoid *data)
+{
+	Originals::gl_core::TexImage1D(GLenum(Name), level, internalFormat, width, border, format, type, data);
+}
+
+void TextureTarget::SetImage2d(GLint level, GLint internalFormat, GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, const GLvoid *data)
+{
+	Originals::gl_core::TexImage2D(GLenum(Name), level, internalFormat, width, height, border, format, type, data);
+}
+
+void TextureTarget::SetImage3d(GLint level, GLint internalFormat, GLsizei width, GLsizei height, GLsizei depth, GLint border, GLenum format, GLenum type, const GLvoid *data)
+{
+	Originals::gl_core::TexImage3D(GLenum(Name), level, internalFormat, width, height, depth, border, format, type, data);
+}
+
+void TextureTarget::SetSubImage2d(GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLenum type, const GLvoid *data)
+{
+	Originals::gl_core::TexSubImage2D(GLenum(Name), level, xoffset, yoffset, width, height, format, type, data);
+}
+
+void TextureTarget::SetSubImage3d(GLint level, GLint xoffset, GLint yoffset, GLint zoffset, GLsizei width, GLsizei height, GLsizei depth, GLenum format, GLenum type, const GLvoid *data)
+{
+	Originals::gl_core::TexSubImage3D(GLenum(Name), level, xoffset, yoffset, zoffset, width, height, depth, format, type, data);
+}
+
+void TextureTarget::SetCompressedSubImage2d(GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLsizei imageSize, const GLvoid *data)
+{
+	Originals::gl_core::CompressedTexSubImage2D(GLenum(Name), level, xoffset, yoffset, width, height, format, imageSize, data);
+}
+
+void TextureTarget::SetComrpessedSubImage3d(GLint level, GLint xoffset, GLint yoffset, GLint zoffset, GLsizei width, GLsizei height, GLsizei depth, GLenum format, GLsizei imageSize, const GLvoid *data)
+{
+	Originals::gl_core::CompressedTexSubImage2D(GLenum(Name), level, xoffset, yoffset, width, height, format, imageSize, data);
+}
+
+void TextureTarget::SetStorage2d(GLsizei levels, GLenum internalformat, GLsizei width, GLsizei height)
+{
+	Originals::gl_core::TexStorage2D(GLenum(Name), levels, internalformat, width, height);
+}
+
+void TextureTarget::SetStorage3d(GLsizei levels, GLenum internalformat, GLsizei width, GLsizei height, GLsizei depth)
+{
+	Originals::gl_core::TexStorage3D(GLenum(Name), levels, internalformat, width, height, depth);
+}
+
+void TextureTarget::SetBuffer(GLenum internalFormat, BufferObjectRef buffer)
+{
+	Originals::gl_core::TexBuffer(GLenum(Name), internalFormat, buffer.Id);
+}

@@ -16,21 +16,26 @@ static type<T[L]>& ArrayCast(T *array)
 	return *reinterpret_cast<type<T[L]>*>(array);
 }
 
+static inline ViewportLayer *GetViewportLayer()
+{
+	return Context::GetCurrent()->GetViewportLayer();
+}
+
 extern "C"
 {
 	void glClipControl(GLenum origin, GLenum depth)
 	{
-		Context::CurrentContext->GetViewportLayer()->SetClipControl(origin, depth);
+		GetViewportLayer()->SetClipControl(origin, depth);
 	}
 
 	void glDepthRange(GLdouble nearVal, GLdouble farVal)
 	{
-		Context::CurrentContext->GetViewportLayer()->GetDefaultViewport().SetDepthRange(nearVal, farVal);
+		GetViewportLayer()->GetDefaultViewport().SetDepthRange(nearVal, farVal);
 	}
 
 	void glDepthRangef(GLfloat nearVal, GLfloat farVal)
 	{
-		Context::CurrentContext->GetViewportLayer()->GetDefaultViewport().SetDepthRange(nearVal, farVal);
+		GetViewportLayer()->GetDefaultViewport().SetDepthRange(nearVal, farVal);
 	}
 
 	void glDepthRangeArrayv(GLuint index, GLsizei count, const GLdouble *v)
@@ -40,25 +45,25 @@ extern "C"
 			GLdouble nearVal = *(v++);
 			GLdouble farVal = *(v++);
 
-			Context::CurrentContext->GetViewportLayer()->GetViewport(i).SetDepthRange(nearVal, farVal);
+			GetViewportLayer()->GetViewport(i).SetDepthRange(nearVal, farVal);
 		}
 	}
 
 	void glDepthRangeIndexed(GLuint index, GLdouble nearVal, GLdouble farVal)
 	{
-		Context::CurrentContext->GetViewportLayer()->GetViewport(index).SetDepthRange(nearVal, farVal);
+		GetViewportLayer()->GetViewport(index).SetDepthRange(nearVal, farVal);
 	}
 
 	void glViewport(GLint x, GLint y, GLsizei width, GLsizei height)
 	{
-		Context::CurrentContext->GetViewportLayer()->GetDefaultViewport().SetDimensions(x, y, width, height);
+		GetViewportLayer()->GetDefaultViewport().SetDimensions(x, y, width, height);
 	}
 
 	void glViewportArrayv(GLuint index, GLsizei count, const GLfloat *v)
 	{
 		for (GLuint i = index; i < index + count; ++i)
 		{
-			auto viewport = Context::CurrentContext->GetViewportLayer()->GetViewport(i);
+			auto viewport = GetViewportLayer()->GetViewport(i);
 
 			viewport.SetDimensions(ArrayCast<4>(v));
 			v += 4;
@@ -67,24 +72,24 @@ extern "C"
 
 	void glViewportIndexedf(GLuint index, GLfloat x, GLfloat y, GLfloat width, GLfloat height)
 	{
-		Context::CurrentContext->GetViewportLayer()->GetViewport(index).SetDimensions(x, y, width, height);
+		GetViewportLayer()->GetViewport(index).SetDimensions(x, y, width, height);
 	}
 
 	void glViewportIndexedfv(GLuint index, const GLfloat *v)
 	{
-		Context::CurrentContext->GetViewportLayer()->GetViewport(index).SetDimensions(ArrayCast<4>(v));
+		GetViewportLayer()->GetViewport(index).SetDimensions(ArrayCast<4>(v));
 	}
 
 	void glScissor(GLint x, GLint y, GLsizei width, GLsizei height)
 	{
-		Context::CurrentContext->GetViewportLayer()->GetDefaultViewport().SetScissor(x, y, width, height);
+		GetViewportLayer()->GetDefaultViewport().SetScissor(x, y, width, height);
 	}
 
 	void glScissorArray(GLuint index, GLsizei count, const GLint *v)
 	{
 		for (GLuint i = index; i < index + count; ++i)
 		{
-			auto viewport = Context::CurrentContext->GetViewportLayer()->GetViewport(i);
+			auto viewport = GetViewportLayer()->GetViewport(i);
 
 			viewport.SetScissor(ArrayCast<4>(v));
 			v += 4;
@@ -93,12 +98,12 @@ extern "C"
 
 	void glScissorIndexed(GLuint index, GLint x, GLint y, GLsizei width, GLsizei height)
 	{
-		Context::CurrentContext->GetViewportLayer()->GetViewport(index).SetScissor(x, y, width, height);
+		GetViewportLayer()->GetViewport(index).SetScissor(x, y, width, height);
 	}
 
 	void glScissorIndexedv(GLuint index, const GLint *v)
 	{
-		Context::CurrentContext->GetViewportLayer()->GetViewport(index).SetScissor(ArrayCast<4>(v));
+		GetViewportLayer()->GetViewport(index).SetScissor(ArrayCast<4>(v));
 	}
 }
 

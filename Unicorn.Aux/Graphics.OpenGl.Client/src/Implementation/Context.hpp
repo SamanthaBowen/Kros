@@ -22,6 +22,7 @@
 #include "Framebuffers/FramebufferLayer.hpp"
 #include "Queries/QueryLayer.hpp"
 #include "Shaders/ShaderLayer.hpp"
+#include "Textures/TextureLayer.hpp"
 #include "TransformFeedbacks/TransformFeedbackLayer.hpp"
 #include "VertexArrays/VertexArrayLayer.hpp"
 #include "Viewports/ViewportLayer.hpp"
@@ -54,14 +55,17 @@ namespace detail
 			QueryLayer mQueryLayer;
 			RasterizationLayer mRasterizationLayer;
 			ShaderLayer mShaderLayer;
+			TextureLayer mTextureLayer;
 			TransformFeedbackLayer mTransformFeedbackLayer;
 			VertexArrayLayer mVertexArrayLayer;
 			ViewportLayer mViewportLayer;
-			CompatibilityLayer mCompatabilityLayer;
+			CompatibilityLayer mCompatibilityLayer;
 
 			std::stack<GLenum> mErrorStack;
 		public:
-			static Context *CurrentContext;
+			static bool HasCurrent();
+			static Context *GetCurrent();
+			static void SetCurrent(Context *context);
 
 			Context();
 
@@ -90,6 +94,11 @@ namespace detail
 				return &mShaderLayer;
 			}
 
+			inline TextureLayer *GetTextureLayer()
+			{
+				return &mTextureLayer;
+			}
+
 			inline TransformFeedbackLayer *GetTransformFeedbackLayer()
 			{
 				return &mTransformFeedbackLayer;
@@ -110,9 +119,9 @@ namespace detail
 				return &mViewportLayer;
 			}
 
-			inline CompatibilityLayer *GetCompatabilityLayer()
+			inline CompatibilityLayer *GetCompatibilityLayer()
 			{
-				return &mCompatabilityLayer;
+				return &mCompatibilityLayer;
 			}
 
 			void DrawArrays(GLenum mode, GLint first, GLuint count);
@@ -195,43 +204,43 @@ namespace detail
 
 			// Compatability
 			case GL_MATRIX_MODE:
-				Convert(mCompatabilityLayer.GetCurrentMatrixMode(), params);
+				Convert(mCompatibilityLayer.GetCurrentMatrixMode(), params);
 				break;
 			case GL_COLOR_MATRIX:
-				ConvertColorOrNormal(mCompatabilityLayer.GetColorMatrix(), params);
+				ConvertColorOrNormal(mCompatibilityLayer.GetColorMatrix(), params);
 				break;
 			case GL_MODELVIEW_MATRIX:
-				Convert(mCompatabilityLayer.GetModelviewMatrix(), params);
+				Convert(mCompatibilityLayer.GetModelviewMatrix(), params);
 				break;
 			case GL_PROJECTION_MATRIX:
-				Convert(mCompatabilityLayer.GetProjectionMatrix(), params);
+				Convert(mCompatibilityLayer.GetProjectionMatrix(), params);
 				break;
 			case GL_TEXTURE_MATRIX:
-				Convert(mCompatabilityLayer.GetTextureMatrix(), params);
+				Convert(mCompatibilityLayer.GetTextureMatrix(), params);
 				break;
 			case GL_COLOR_MATRIX_STACK_DEPTH:
-				Convert(mCompatabilityLayer.GetColorMatrixStackDepth(), params);
+				Convert(mCompatibilityLayer.GetColorMatrixStackDepth(), params);
 				break;
 			case GL_MODELVIEW_STACK_DEPTH:
-				Convert(mCompatabilityLayer.GetModelviewMatrixStackDepth(), params);
+				Convert(mCompatibilityLayer.GetModelviewMatrixStackDepth(), params);
 				break;
 			case GL_PROJECTION_STACK_DEPTH:
-				Convert(mCompatabilityLayer.GetProjectionMatrixStackDepth(), params);
+				Convert(mCompatibilityLayer.GetProjectionMatrixStackDepth(), params);
 				break;
 			case GL_TEXTURE_STACK_DEPTH:
-				Convert(mCompatabilityLayer.GetTextureMatrixStackDepth(), params);
+				Convert(mCompatibilityLayer.GetTextureMatrixStackDepth(), params);
 				break;
 			case GL_MAX_COLOR_MATRIX_STACK_DEPTH:
-				Convert(mCompatabilityLayer.GetColorMatrixStackMaxDepth(), params);
+				Convert(mCompatibilityLayer.GetColorMatrixStackMaxDepth(), params);
 				break;
 			case GL_MAX_MODELVIEW_STACK_DEPTH:
-				Convert(mCompatabilityLayer.GetModelviewMatrixStackMaxDepth(), params);
+				Convert(mCompatibilityLayer.GetModelviewMatrixStackMaxDepth(), params);
 				break;
 			case GL_MAX_PROJECTION_STACK_DEPTH:
-				Convert(mCompatabilityLayer.GetProjectionMatrixStackMaxDepth(), params);
+				Convert(mCompatibilityLayer.GetProjectionMatrixStackMaxDepth(), params);
 				break;
 			case GL_MAX_TEXTURE_STACK_DEPTH:
-				Convert(mCompatabilityLayer.GetTextureMatrixStackMaxDepth(), params);
+				Convert(mCompatibilityLayer.GetTextureMatrixStackMaxDepth(), params);
 				break;
 			default:
 				OriginalGet(pname, &params);

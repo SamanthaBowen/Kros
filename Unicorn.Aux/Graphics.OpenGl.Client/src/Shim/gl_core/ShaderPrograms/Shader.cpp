@@ -7,9 +7,14 @@
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
-inline static ShaderRef GetShader(GLuint shader)
+static inline ShaderLayer *GetShaderLayer()
 {
-	return Context::CurrentContext->GetShaderLayer()->GetShader(shader);
+	return Context::GetCurrent()->GetShaderLayer();
+}
+
+static inline ShaderRef GetShader(GLuint shader)
+{
+	return GetShaderLayer()->GetShader(shader);
 }
 
 inline static void GetString(const basic_string<GLchar> &string, GLsizei bufSize, GLsizei *length, GLchar *output)
@@ -28,12 +33,12 @@ extern "C"
 {
 	GLuint glCreateShader(GLenum shaderType)
 	{
-		return Context::CurrentContext->GetShaderLayer()->CreateShader(shaderType).Id;
+		return GetShaderLayer()->CreateShader(shaderType).Id;
 	}
 
 	void glDeleteShader(GLuint shader)
 	{
-		return Context::CurrentContext->GetShaderLayer()->DeleteShader(GetShader(shader));
+		return GetShaderLayer()->DeleteShader(GetShader(shader));
 	}
 
 	void glGetShaderiv(GLuint shader, GLenum pname, GLint *params)

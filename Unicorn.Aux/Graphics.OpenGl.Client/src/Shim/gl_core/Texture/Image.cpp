@@ -1,9 +1,14 @@
+#include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include "Originals/gl_core/Texture.hpp"
-#include <GL/gl.h>
+#include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+
+inline static TextureTarget GetTextureTarget(GLenum name)
+{
+	return Context::GetCurrent()->GetTextureLayer()->GetTextureTarget(TextureTargetName(name));
+}
 
 extern "C"
 {
@@ -11,17 +16,17 @@ extern "C"
 
 	void glTexImage1D(GLenum target, GLint level, GLint internalFormat, GLsizei width, GLint border, GLenum format, GLenum type, const GLvoid *data)
 	{
-		Originals::gl_core::TexImage1D(target, level, internalFormat, width, border, format, type, data);
+		GetTextureTarget(target).SetImage1d(level, internalFormat, width, border, format, type, data);
 	}
 
 	void glTexImage2D(GLenum target, GLint level, GLint internalFormat, GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, const GLvoid *data)
 	{
-		Originals::gl_core::TexImage2D(target, level, internalFormat, width, height, border, format, type, data);
+		GetTextureTarget(target).SetImage2d(level, internalFormat, width, height, border, format, type, data);
 	}
 
 	void glTexImage3D(GLenum target, GLint level, GLint internalFormat, GLsizei width, GLsizei height, GLsizei depth, GLint border, GLenum format, GLenum type, const GLvoid *data)
 	{
-		Originals::gl_core::TexImage3D(target, level, internalFormat, width, height, depth, border, format, type, data);
+		GetTextureTarget(target).SetImage3d(level, internalFormat, width, height, depth, border, format, type, data);
 	}
 }
 

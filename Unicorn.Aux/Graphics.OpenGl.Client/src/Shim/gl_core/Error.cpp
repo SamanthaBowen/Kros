@@ -11,7 +11,7 @@ extern "C"
 {
 	GLenum glGetError()
 	{
-		auto error = Context::CurrentContext->PopError();
+		auto error = Context::GetCurrent()->PopError();
 
 		/*switch (error)
 		{

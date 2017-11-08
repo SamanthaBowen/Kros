@@ -27,6 +27,7 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(BindTexture);
 		DECLARE_ORIGINAL_GL(DeleteTextures);
 		DECLARE_ORIGINAL_GL(GenTextures);
+		DECLARE_ORIGINAL_GL(TexBuffer);
 		DECLARE_ORIGINAL_GL(TexParameterf);
 		DECLARE_ORIGINAL_GL(TexParameteri);
 		DECLARE_ORIGINAL_GL(PixelStoref);

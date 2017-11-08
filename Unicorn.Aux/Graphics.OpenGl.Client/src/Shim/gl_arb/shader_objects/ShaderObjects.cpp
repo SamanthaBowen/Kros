@@ -14,6 +14,11 @@
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
+static inline Context *GetContext()
+{
+	return Context::GetCurrent();
+}
+
 static ArbObjectRef GetArbObject(GLhandleARB handle)
 {
 	return ArbObjectManager::Instance.GetObject(handle);
@@ -34,7 +39,7 @@ extern "C"
 	GLhandleARB glGetHandleARB(GLenum pname)
 	{
 		if (pname == GL_PROGRAM_OBJECT_ARB)
-			return ArbObjectManager::Instance.FindObject(Context::CurrentContext->GetShaderLayer()->GetCurrentProgram()).Handle;
+			return ArbObjectManager::Instance.FindObject(GetContext()->GetShaderLayer()->GetCurrentProgram()).Handle;
 		else
 		{
 			// TODO: Allow extensions to hook.
@@ -50,7 +55,7 @@ extern "C"
 		if (container.GetIsProgram() && attached.GetIsShader())
 			container.AsProgram().DetachShader(attached.AsShader());
 		else
-			Context::CurrentContext->PushError(GL_INVALID_OPERATION);
+			GetContext()->PushError(GL_INVALID_OPERATION);
 	}
 
 	GLhandleARB glCreateShaderObjectARB(GLenum shaderType)
@@ -81,7 +86,7 @@ extern "C"
 		if (container.GetIsProgram() && object.GetIsShader())
 			container.AsProgram().AttachShader(object.AsShader());
 		else
-			Context::CurrentContext->PushError(GL_INVALID_OPERATION);
+			GetContext()->PushError(GL_INVALID_OPERATION);
 	}
 
 	void glLinkProgramARB(GLhandleARB programObj)
@@ -91,7 +96,7 @@ extern "C"
 
 	void glUseProgramObjectARB(GLhandleARB programObj)
 	{
-		Context::CurrentContext->GetShaderLayer()->UseProgram(GetArbProgram(programObj));
+		GetContext()->GetShaderLayer()->UseProgram(GetArbProgram(programObj));
 	}
 
 	void glValidateProgramARB(GLhandleARB programObj)
@@ -126,7 +131,7 @@ extern "C"
 
 		size_t checkCount = min(*count, maxCount);
 		for (size_t i = 0; i < checkCount; ++i)
-			obj[i] = ArbObjectManager::Instance.FindObject(Context::CurrentContext->GetShaderLayer()->GetShader(obj[i])).Handle;
+			obj[i] = ArbObjectManager::Instance.FindObject(GetContext()->GetShaderLayer()->GetShader(obj[i])).Handle;
 	}
 
 	void glGetShaderSourceARB(GLhandleARB obj, GLsizei maxLength, GLsizei *length, GLchar *source)

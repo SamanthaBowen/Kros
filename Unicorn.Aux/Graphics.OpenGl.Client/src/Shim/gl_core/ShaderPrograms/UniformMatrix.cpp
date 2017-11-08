@@ -20,7 +20,7 @@ inline static const Matrix *MatrixArrayCast(const GLfloat *values)
 
 inline static ProgramRef GetCurrentProgram()
 {
-	return Context::CurrentContext->GetShaderLayer()->GetCurrentProgram();
+	return Context::GetCurrent()->GetShaderLayer()->GetCurrentProgram();
 }
 
 extern "C"

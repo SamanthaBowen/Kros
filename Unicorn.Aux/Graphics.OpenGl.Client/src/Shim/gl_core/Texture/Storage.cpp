@@ -1,9 +1,14 @@
+#include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include "Originals/gl_core/Texture.hpp"
-#include <GL/gl.h>
+#include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+
+inline static TextureTarget GetTextureTarget(GLenum name)
+{
+	return Context::GetCurrent()->GetTextureLayer()->GetTextureTarget(TextureTargetName(name));
+}
 
 extern "C"
 {
@@ -11,12 +16,12 @@ extern "C"
 
 	void glTexStorage2D(GLenum target, GLsizei levels, GLenum internalformat, GLsizei width, GLsizei height)
 	{
-		Originals::gl_core::TexStorage2D(target, levels, internalformat, width, height);
+		GetTextureTarget(target).SetStorage2d(levels, internalformat, width, height);
 	}
 
 	void glTexStorage3D(GLenum target, GLsizei levels, GLenum internalformat, GLsizei width, GLsizei height, GLsizei depth)
 	{
-		Originals::gl_core::TexStorage3D(target, levels, internalformat, width, height, depth);
+		GetTextureTarget(target).SetStorage3d(levels, internalformat, width, height, depth);
 	}
 }
 

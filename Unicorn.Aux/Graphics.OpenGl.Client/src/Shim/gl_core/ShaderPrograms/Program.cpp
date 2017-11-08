@@ -1,32 +1,47 @@
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include <GL/gl.h>
+#include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
+static inline ShaderLayer *GetShaderLayer()
+{
+	return Context::GetCurrent()->GetShaderLayer();
+}
+
 static inline ProgramRef GetProgram(GLuint program)
 {
-	return Context::CurrentContext->GetShaderLayer()->GetProgram(program);
+	return GetShaderLayer()->GetProgram(program);
 }
 
 static inline ShaderRef GetShader(GLuint shader)
 {
-	return Context::CurrentContext->GetShaderLayer()->GetShader(shader);
+	return GetShaderLayer()->GetShader(shader);
 }
 
 extern "C"
 {
+	void glBindFragDataLocation(GLuint program, GLuint colorNumber, const char *name)
+	{
+		GetProgram(program).SetFragmentDataLocation(colorNumber, name);
+	}
+
+	void glBindFragDataLocationIndexed(GLuint program, GLuint colorNumber, GLuint index, const char *name)
+	{
+		GetProgram(program).SetFragmentDataLocation(colorNumber, index, name);
+	}
+
 	GLuint glCreateProgram()
 	{
-		return Context::CurrentContext->GetShaderLayer()->CreateProgram().Id;
+		return GetShaderLayer()->CreateProgram().Id;
 	}
 
 	void glDeleteProgram(GLuint program)
 	{
-		Context::CurrentContext->GetShaderLayer()->DeleteProgram(GetProgram(program));
+		GetShaderLayer()->DeleteProgram(GetProgram(program));
 	}
 
 	void glGetProgramiv(GLuint program, GLenum pname, GLint *params)
@@ -101,7 +116,7 @@ extern "C"
 
 	void glUseProgram(GLuint program)
 	{
-		Context::CurrentContext->GetShaderLayer()->UseProgram(GetProgram(program));
+		GetShaderLayer()->UseProgram(GetProgram(program));
 	}
 
 	void glValidateProgram(GLuint program)
@@ -119,6 +134,8 @@ extern "C"
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
+DEFINE_PROCEDURE(glBindFragDataLocation);
+DEFINE_PROCEDURE(glBindFragDataLocationIndexed);
 DEFINE_PROCEDURE(glCreateProgram);
 DEFINE_PROCEDURE(glDeleteProgram);
 DEFINE_PROCEDURE(glGetProgramiv);

@@ -10,12 +10,30 @@ using namespace glm;
 
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
-Context *Context::CurrentContext = new Context();
+static Context *gCurrentContext = nullptr;
+
+bool Context::HasCurrent()
+{
+	return gCurrentContext != nullptr;
+}
+
+Context *Context::GetCurrent()
+{
+	if (!gCurrentContext)
+		throw logic_error("Current context does not exist.");
+
+	return gCurrentContext;
+}
+
+void Context::SetCurrent(Context *context)
+{
+	gCurrentContext = context;
+}
 
 Context::Context() :
 	mFramebufferLayer(this),
 	mShaderLayer(this),
-	mCompatabilityLayer(this)
+	mCompatibilityLayer(this)
 {
 }
 

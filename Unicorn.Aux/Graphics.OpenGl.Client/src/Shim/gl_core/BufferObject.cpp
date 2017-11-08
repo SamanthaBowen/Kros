@@ -19,14 +19,19 @@ inline static auto ArrayCast(T *values)
 	return reinterpret_cast<T(*)[]>(values);
 }
 
+static inline BufferObjectLayer *GetBufferObjectLayer()
+{
+	return Context::GetCurrent()->GetBufferObjectLayer();
+}
+
 inline static BufferObjectTargetRef GetBufferObjectTarget(GLenum id)
 {
-	return Context::CurrentContext->GetBufferObjectLayer()->GetBufferObjectTarget(BufferObjectTargetName(id));
+	return GetBufferObjectLayer()->GetBufferObjectTarget(BufferObjectTargetName(id));
 }
 
 inline static BufferObjectRef GetBufferObject(GLuint id)
 {
-	return Context::CurrentContext->GetBufferObjectLayer()->GetBufferObject(id);
+	return GetBufferObjectLayer()->GetBufferObject(id);
 }
 
 extern "C"
@@ -63,12 +68,12 @@ extern "C"
 
 	void glDeleteBuffers(GLsizei n, const GLuint *buffers)
 	{
-		Context::CurrentContext->GetBufferObjectLayer()->Delete(array_view(buffers, n));
+		GetBufferObjectLayer()->Delete(array_view(buffers, n));
 	}
 
 	void glGenBuffers(GLsizei n, GLuint *buffers)
 	{
-		Context::CurrentContext->GetBufferObjectLayer()->Create(n, *ArrayCast(buffers));
+		GetBufferObjectLayer()->Create(n, *ArrayCast(buffers));
 	}
 
 	void *glMapBuffer(GLenum target, GLenum access)

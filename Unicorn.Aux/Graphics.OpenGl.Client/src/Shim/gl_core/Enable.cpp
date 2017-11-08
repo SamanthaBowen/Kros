@@ -7,36 +7,41 @@
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
+static inline Context *GetContext()
+{
+	return Context::GetCurrent();
+}
+
 extern "C"
 {
 	GLboolean glIsEnabled(GLenum cap)
 	{
-		return Context::CurrentContext->GetIsEnabled(cap) ? GL_TRUE : GL_FALSE;
+		return GetContext()->GetIsEnabled(cap) ? GL_TRUE : GL_FALSE;
 	}
 
 	GLboolean glIsEnabledi(GLenum cap, GLuint index)
 	{
-		return Context::CurrentContext->GetIsEnabled(cap, index) ? GL_TRUE : GL_FALSE;
+		return GetContext()->GetIsEnabled(cap, index) ? GL_TRUE : GL_FALSE;
 	}
 
 	void glEnable(GLenum cap)
 	{
-		Context::CurrentContext->SetIsEnabled(cap, true);
+		GetContext()->SetIsEnabled(cap, true);
 	}
 
 	void glDisable(GLenum cap)
 	{
-		Context::CurrentContext->SetIsEnabled(cap, false);
+		GetContext()->SetIsEnabled(cap, false);
 	}
 
 	void glEnablei(GLenum cap, GLuint index)
 	{
-		Context::CurrentContext->SetIsEnabled(cap, index, true);
+		GetContext()->SetIsEnabled(cap, index, true);
 	}
 
 	void glDisablei(GLenum cap, GLuint index)
 	{
-		Context::CurrentContext->SetIsEnabled(cap, index, false);
+		GetContext()->SetIsEnabled(cap, index, false);
 	}
 }
 

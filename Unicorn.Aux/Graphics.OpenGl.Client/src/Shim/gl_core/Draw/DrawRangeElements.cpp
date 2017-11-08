@@ -7,16 +7,21 @@
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
+static inline Context *GetContext()
+{
+	return Context::GetCurrent();
+}
+
 extern "C"
 {
 	void glDrawRangeElements(GLenum mode, GLuint start, GLuint end, GLsizei count, GLenum type, const GLvoid *indices)
 	{
-		Context::CurrentContext->DrawRangeElements(mode, start, end, count, type, ptrdiff_t(indices));
+		GetContext()->DrawRangeElements(mode, start, end, count, type, ptrdiff_t(indices));
 	}
 
 	void glDrawRangeElementsBaseVertex(GLenum mode, GLuint start, GLuint end, GLsizei count, GLenum type, const GLvoid *indices, GLint basevertex)
 	{
-		Context::CurrentContext->DrawRangeElements(mode, start, end, count, type, ptrdiff_t(indices), basevertex);
+		GetContext()->DrawRangeElements(mode, start, end, count, type, ptrdiff_t(indices), basevertex);
 	}
 }
 

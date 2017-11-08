@@ -27,10 +27,10 @@ extern "C"
 
 		original(dpy, ctx);
 
-		if (Context::CurrentContext)
+		if (auto context = Context::GetCurrent())
 		{
-			delete Context::CurrentContext;
-			Context::CurrentContext = nullptr;
+			delete context;
+			Context::SetCurrent(nullptr);
 		}
 	}
 
@@ -50,8 +50,8 @@ extern "C"
 
 		auto result = original(dpy, drawable, ctx);
 
-		if (!Context::CurrentContext)
-			Context::CurrentContext = new Context();
+		if (!Context::HasCurrent())
+			Context::SetCurrent(new Context());
 
 		return result;
 	}

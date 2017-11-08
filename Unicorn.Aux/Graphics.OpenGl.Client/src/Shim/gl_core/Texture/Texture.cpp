@@ -1,52 +1,100 @@
 #include <iostream>
 
+#include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include "Originals/gl_core.hpp"
-#include <GL/gl.h>
+#include <GL/glcorearb.h>
 
 using namespace std;
+using namespace Unicorn::Utils;
+
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+
+// TOOD: Move array_cast to Unicorn::Utils::OldCInterop
+
+template <typename T>
+static inline auto &ArrayCast(const T *values)
+{
+	return *reinterpret_cast<const T(*)[]>(values);
+}
+
+template <typename T>
+static inline auto &ArrayCast(T *values)
+{
+	return *reinterpret_cast<T(*)[]>(values);
+}
+
+static inline Context *GetContext()
+{
+	return Context::GetCurrent();
+}
+
+static inline TextureLayer *GetTextureLayer()
+{
+	return GetContext()->GetTextureLayer();
+}
+
+inline static TextureUnit GetTextureUnit(GLenum name)
+{
+	return GetTextureLayer()->GetTextureUnit(name);
+}
+
+inline static Texture GetTexture(GLuint id)
+{
+	return GetTextureLayer()->GetTexture(id);
+}
+
+inline static TextureTarget GetTextureTarget(GLenum name)
+{
+	return GetTextureLayer()->GetTextureTarget(TextureTargetName(name));
+}
 
 extern "C"
 {
 	void glGenTextures(GLsizei n, GLuint *textures)
 	{
-		Originals::gl_core::GenTextures(n, textures);
+		GetTextureLayer()->CreateTextures(n, ArrayCast(textures));
 	}
 
 	void glDeleteTextures(GLsizei n, const GLuint *textures)
 	{
-		Originals::gl_core::DeleteTextures(n, textures);
+		GetTextureLayer()->DeleteTextures(array_view(textures, n));
 	}
 
 	void glBindTexture(GLenum target, GLuint texture)
 	{
-		Originals::gl_core::BindTexture(target, texture);
+		GetTextureTarget(target).SetCurrentTexture(GetTexture(texture));
 	}
 
 	void glActiveTexture(GLuint texture)
 	{
-		Originals::gl_core::ActiveTexture(texture);
+		GetTextureLayer()->SetActiveTextureUnit(GetTextureUnit(texture));
+	}
+
+	void glTexBuffer(GLenum target, GLenum internalFormat, GLuint buffer)
+	{
+		auto bufferObj = GetContext()->GetBufferObjectLayer()->GetBufferObject(buffer);
+
+		GetTextureTarget(target).SetBuffer(internalFormat, bufferObj);
 	}
 
 	void glTexParameterf(GLenum target, GLenum pname, GLfloat param)
 	{
-		Originals::gl_core::TexParameterf(target, pname, param);
+		GetTextureTarget(target).SetParameter(pname, param);
 	}
 
 	void glTexParameteri(GLenum target, GLenum pname, GLint param)
 	{
-		Originals::gl_core::TexParameteri(target, pname, param);
+		GetTextureTarget(target).SetParameter(pname, param);
 	}
 
 	void glPixelStoref(GLenum pname, GLfloat param)
 	{
-		Originals::gl_core::PixelStoref(pname, param);
+		GetTextureLayer()->SetPixelStorageMode(pname, param);
 	}
 
 	void glPixelStorei(GLenum pname, GLint param)
 	{
-		Originals::gl_core::PixelStorei(pname, param);
+		GetTextureLayer()->SetPixelStorageMode(pname, param);
 	}
 }
 
@@ -56,6 +104,7 @@ DEFINE_PROCEDURE(glGenTextures);
 DEFINE_PROCEDURE(glDeleteTextures);
 DEFINE_PROCEDURE(glBindTexture);
 DEFINE_PROCEDURE(glActiveTexture);
+DEFINE_PROCEDURE(glTexBuffer);
 DEFINE_PROCEDURE(glTexParameterf);
 DEFINE_PROCEDURE(glTexParameteri);
 DEFINE_PROCEDURE(glPixelStoref);

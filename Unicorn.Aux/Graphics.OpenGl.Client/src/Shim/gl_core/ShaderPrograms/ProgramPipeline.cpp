@@ -9,14 +9,19 @@ using namespace Unicorn::Utils;
 
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
+static inline ShaderLayer *GetShaderLayer()
+{
+	return Context::GetCurrent()->GetShaderLayer();
+}
+
 static inline ProgramPipelineRef GetProgramPipeline(GLuint programPipeline)
 {
-	return Context::CurrentContext->GetShaderLayer()->GetProgramPipeline(programPipeline);
+	return GetShaderLayer()->GetProgramPipeline(programPipeline);
 }
 
 static inline ProgramRef GetProgram(GLuint program)
 {
-	return Context::CurrentContext->GetShaderLayer()->GetProgram(program);
+	return GetShaderLayer()->GetProgram(program);
 }
 
 template <typename T>
@@ -35,17 +40,17 @@ extern "C"
 {
 	void glGenProgramPipelines(GLsizei n, GLuint *pipelines)
 	{
-		Context::CurrentContext->GetShaderLayer()->CreateProgramPipelines(n, *ArrayCast(pipelines));
+		GetShaderLayer()->CreateProgramPipelines(n, *ArrayCast(pipelines));
 	}
 
 	void glDeleteProgramPipelines(GLsizei n, const GLuint *pipelines)
 	{
-		Context::CurrentContext->GetShaderLayer()->DeleteProgramPipelines(array_view(pipelines, n));
+		GetShaderLayer()->DeleteProgramPipelines(array_view(pipelines, n));
 	}
 
 	void glBindProgramPipeline(GLuint pipeline)
 	{
-		Context::CurrentContext->GetShaderLayer()->BindProgramPipeline(GetProgramPipeline(pipeline));
+		GetShaderLayer()->BindProgramPipeline(GetProgramPipeline(pipeline));
 	}
 
 	// TODO: glActiveShaderProgram

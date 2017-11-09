@@ -46,3 +46,13 @@ void TextureLayer::DeleteTextures(array_view<GLuint> textures)
 	while (!mTextureInfos.empty() && !mTextureInfos.rbegin()->Valid)
 		mTextureInfos.pop_back();
 }
+
+void TextureLayer::CreateSamplers(GLsizei n, GLuint (&out)[])
+{
+	Originals::gl_core::GenSamplers(n, &out[0]);
+}
+
+void TextureLayer::DeleteSamplers(array_view<GLuint> samplers)
+{
+	Originals::gl_core::DeleteSamplers(samplers.size(), samplers.data());
+}

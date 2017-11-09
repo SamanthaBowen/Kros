@@ -221,6 +221,16 @@ DEFINE_ORIGINAL_GL(TexSubImage2D);
 DEFINE_ORIGINAL_GL(TexSubImage3D);
 
 DEFINE_ORIGINAL_GL(BindSampler);
+DEFINE_ORIGINAL_GL(BindSamplers);
+DEFINE_ORIGINAL_GL(DeleteSamplers);
+DEFINE_ORIGINAL_GL(GenSamplers);
+DEFINE_ORIGINAL_GL(IsSampler);
+DEFINE_ORIGINAL_GL(SamplerParameterf);
+DEFINE_ORIGINAL_GL(SamplerParameterfv);
+DEFINE_ORIGINAL_GL(SamplerParameteri);
+DEFINE_ORIGINAL_GL(SamplerParameteriv);
+DEFINE_ORIGINAL_GL(SamplerParameterIiv);
+DEFINE_ORIGINAL_GL(SamplerParameterIuiv);
 
 DEFINE_ORIGINAL_GL(TexStorage2D);
 DEFINE_ORIGINAL_GL(TexStorage3D);

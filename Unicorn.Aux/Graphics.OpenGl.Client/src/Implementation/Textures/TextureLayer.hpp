@@ -14,6 +14,7 @@
 
 #include <Unicorn/Utils/array_view.hpp>
 
+#include "Sampler.hpp"
 #include "Texture.hpp"
 #include "TextureTarget.hpp"
 #include "TextureTargetName.hpp"
@@ -43,7 +44,8 @@ namespace detail
 			void SetPixelStorageMode(GLenum pname, GLfloat value);
 
 			// TODO: ? GetMaxCombinedTextureUnits();
-			constexpr TextureUnit GetTextureUnit(GLenum name);
+			constexpr TextureUnit GetTextureUnitById(GLuint id);
+			constexpr TextureUnit GetTextureUnitByName(GLenum name);
 			// TODO: TextureUnit GetTextureUnit(GLuint index);
 			// TODO: TextureUnit GetActiveTextureUnit();
 			void SetActiveTextureUnit(TextureUnit textureUnit);
@@ -55,6 +57,11 @@ namespace detail
 
 			constexpr TextureTarget GetTextureTarget(TextureTargetName name);
 			// TODO: void BindTextures(GLuint textureUnitsFirst, GLuint textureUnitsCount, array_view<Texture> textures);
+
+			void CreateSamplers(GLsizei n, GLuint (&out)[]);
+			void DeleteSamplers(Utils::array_view<GLuint> samplers);
+			// TODO: bool IsSampler(GLuint id);
+			constexpr Sampler GetSampler(GLuint id);
 		private:
 			struct TextureInfo
 			{
@@ -73,10 +80,16 @@ namespace detail
 			TextureLayer() = default;
 	};
 
-	constexpr TextureUnit TextureLayer::GetTextureUnit(GLenum name)
+	constexpr TextureUnit TextureLayer::GetTextureUnitById(GLuint id)
 	{
 		// TODO: Check if valid.
-		return TextureUnit(name);
+		return TextureUnit(id, GLenum(GL_TEXTURE0 + id));
+	}
+
+	constexpr TextureUnit TextureLayer::GetTextureUnitByName(GLenum name)
+	{
+		// TODO: Check if valid.
+		return TextureUnit(GLuint(name - GL_TEXTURE0), name);
 	}
 
 	constexpr Texture TextureLayer::GetTexture(GLuint id)
@@ -89,6 +102,12 @@ namespace detail
 	{
 		// TODO: Check if valid.
 		return TextureTarget(name);
+	}
+
+	constexpr Sampler TextureLayer::GetSampler(GLuint id)
+	{
+		// TODO: Check if valid.
+		return Sampler(id);
 	}
 }
 }

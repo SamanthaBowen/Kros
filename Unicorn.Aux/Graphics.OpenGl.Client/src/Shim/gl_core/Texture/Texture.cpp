@@ -33,9 +33,9 @@ static inline TextureLayer *GetTextureLayer()
 	return GetContext()->GetTextureLayer();
 }
 
-inline static TextureUnit GetTextureUnit(GLenum name)
+inline static TextureUnit GetTextureUnitByName(GLenum name)
 {
-	return GetTextureLayer()->GetTextureUnit(name);
+	return GetTextureLayer()->GetTextureUnitByName(name);
 }
 
 inline static Texture GetTexture(GLuint id)
@@ -50,6 +50,16 @@ inline static TextureTarget GetTextureTarget(GLenum name)
 
 extern "C"
 {
+	void glActiveTexture(GLenum texture)
+	{
+		GetTextureLayer()->SetActiveTextureUnit(GetTextureUnitByName(texture));
+	}
+
+	void glBindTexture(GLenum target, GLuint texture)
+	{
+		GetTextureTarget(target).SetCurrentTexture(GetTexture(texture));
+	}
+
 	void glGenTextures(GLsizei n, GLuint *textures)
 	{
 		GetTextureLayer()->CreateTextures(n, ArrayCast(textures));
@@ -58,16 +68,6 @@ extern "C"
 	void glDeleteTextures(GLsizei n, const GLuint *textures)
 	{
 		GetTextureLayer()->DeleteTextures(array_view(textures, n));
-	}
-
-	void glBindTexture(GLenum target, GLuint texture)
-	{
-		GetTextureTarget(target).SetCurrentTexture(GetTexture(texture));
-	}
-
-	void glActiveTexture(GLuint texture)
-	{
-		GetTextureLayer()->SetActiveTextureUnit(GetTextureUnit(texture));
 	}
 
 	void glTexBuffer(GLenum target, GLenum internalFormat, GLuint buffer)
@@ -100,10 +100,10 @@ extern "C"
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
+DEFINE_PROCEDURE(glActiveTexture);
+DEFINE_PROCEDURE(glBindTexture);
 DEFINE_PROCEDURE(glGenTextures);
 DEFINE_PROCEDURE(glDeleteTextures);
-DEFINE_PROCEDURE(glBindTexture);
-DEFINE_PROCEDURE(glActiveTexture);
 DEFINE_PROCEDURE(glTexBuffer);
 DEFINE_PROCEDURE(glTexParameterf);
 DEFINE_PROCEDURE(glTexParameteri);

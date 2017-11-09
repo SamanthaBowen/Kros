@@ -12,6 +12,8 @@
 #include <GL/glcorearb.h>
 #endif
 
+#include "Sampler.hpp"
+
 namespace Unicorn
 {
 namespace Aux
@@ -29,11 +31,13 @@ namespace detail
 		friend class detail::TextureLayer;
 
 		public:
+			GLuint Id;
 			GLenum Name;
 
-			// TODO: void SetCurrentSampler(Sampler sampler);
+			void SetCurrentSampler(Sampler sampler);
 		private:
-			constexpr TextureUnit(GLenum name) :
+			constexpr TextureUnit(GLuint id, GLenum name) :
+				Id(id),
 				Name(name)
 			{
 			}

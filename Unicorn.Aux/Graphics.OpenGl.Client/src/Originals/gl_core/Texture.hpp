@@ -46,6 +46,16 @@ namespace Originals
 
 		// Sampler
 		DECLARE_ORIGINAL_GL(BindSampler);
+		DECLARE_ORIGINAL_GL(BindSamplers);
+		DECLARE_ORIGINAL_GL(DeleteSamplers);
+		DECLARE_ORIGINAL_GL(GenSamplers);
+		DECLARE_ORIGINAL_GL(IsSampler);
+		DECLARE_ORIGINAL_GL(SamplerParameterf);
+		DECLARE_ORIGINAL_GL(SamplerParameterfv);
+		DECLARE_ORIGINAL_GL(SamplerParameteri);
+		DECLARE_ORIGINAL_GL(SamplerParameteriv);
+		DECLARE_ORIGINAL_GL(SamplerParameterIiv);
+		DECLARE_ORIGINAL_GL(SamplerParameterIuiv);
 
 		// Storage
 		DECLARE_ORIGINAL_GL(TexStorage2D);

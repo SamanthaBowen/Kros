@@ -18,6 +18,7 @@
 #include "gl_core/Query.hpp"
 #include "gl_core/Rasterization.hpp"
 #include "gl_core/Shader.hpp"
+#include "gl_core/Synchronization.hpp"
 #include "gl_core/Texture.hpp"
 #include "gl_core/TransformFeedback.hpp"
 #include "gl_core/Viewport.hpp"
@@ -39,8 +40,6 @@ namespace Originals
 		// Context
 		DECLARE_ORIGINAL_GL(DebugMessageCallback);
 		DECLARE_ORIGINAL_GL(DebugMessageControl);
-		DECLARE_ORIGINAL_GL(Finish);
-		DECLARE_ORIGINAL_GL(Flush);
 
 		// Error
 		DECLARE_ORIGINAL_GL(GetError);
@@ -50,13 +49,6 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(ObjectPtrLabel);
 		DECLARE_ORIGINAL_GL(GetObjectLabel);
 		DECLARE_ORIGINAL_GL(GetObjectPtrLabel);
-
-		// Syncs
-		DECLARE_ORIGINAL_GL(ClientWaitSync);
-		DECLARE_ORIGINAL_GL(DeleteSync);
-		DECLARE_ORIGINAL_GL(FenceSync);
-		DECLARE_ORIGINAL_GL(GetSynciv);
-		DECLARE_ORIGINAL_GL(WaitSync);
 
 		// Vertex Array Objects
 		DECLARE_ORIGINAL_GL(BindVertexArray);

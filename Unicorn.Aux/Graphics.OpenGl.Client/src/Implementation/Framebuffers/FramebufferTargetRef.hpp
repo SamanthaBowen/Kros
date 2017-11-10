@@ -12,6 +12,7 @@
 #endif
 
 #include "FramebufferRef.hpp"
+#include "../Textures/Texture.hpp"
 
 namespace Unicorn
 {
@@ -37,10 +38,11 @@ namespace detail
 			FramebufferRef GetCurrent();
 			void SetCurrent(FramebufferRef framebuffer);
 			GLenum CheckStatus();
-			void AttachTexture(GLenum attachment, GLuint texture, GLint level);
-			void AttachTexture1D(GLenum attachment, GLenum textarget, GLuint texture, GLint level);
-			void AttachTexture2D(GLenum attachment, GLenum textarget, GLuint texture, GLint level);
-			void AttachTexture3D(GLenum attachment, GLenum textarget, GLuint texture, GLint level, GLint layer);
+			void AttachTexture(GLenum attachment, Texture texture, GLint level);
+			void AttachTexture1D(GLenum attachment, GLenum textarget, Texture texture, GLint level);
+			void AttachTexture2D(GLenum attachment, GLenum textarget, Texture texture, GLint level);
+			void AttachTexture3D(GLenum attachment, GLenum textarget, Texture texture, GLint level, GLint layer);
+			void AttachTextureLayer(GLenum attachment, Texture texture, GLint level, GLint layer);
 			void SetBuffers(GLenum mode);
 		protected:
 			constexpr FramebufferTargetRef(GLenum id, GLenum bindingName, GLuint *current) :

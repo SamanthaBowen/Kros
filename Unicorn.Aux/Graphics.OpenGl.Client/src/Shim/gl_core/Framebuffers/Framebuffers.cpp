@@ -1,7 +1,8 @@
 #include <iostream>
 
-#include "Implementation/ProcedureMap.hpp"
 #include "Implementation/Context.hpp"
+#include "Implementation/ProcedureMap.hpp"
+#include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Utils;
@@ -17,23 +18,23 @@ inline static auto ArrayCast(T *values)
 	return reinterpret_cast<T(*)[]>(values);
 }
 
+static inline Context *GetContext()
+{
+	return Context::GetCurrent();
+}
+
 static inline FramebufferLayer *GetFramebufferLayer()
 {
-	return Context::GetCurrent()->GetFramebufferLayer();
+	return GetContext()->GetFramebufferLayer();
+}
+
+static inline Texture GetTexture(GLuint id)
+{
+	return GetContext()->GetTextureLayer()->GetTexture(id);
 }
 
 extern "C"
 {
-	void glGenFramebuffers(GLsizei n, GLuint *ids)
-	{
-		GetFramebufferLayer()->Create(n, *ArrayCast(ids));
-	}
-
-	void glDeleteFramebuffers(GLsizei n, const GLuint *framebuffers)
-	{
-		GetFramebufferLayer()->Delete(array_view(framebuffers, n));
-	}
-
 	void glBindFramebuffer(GLenum target, GLuint framebuffer)
 	{
 		auto framebufferRef = GetFramebufferLayer()->GetFramebuffer(framebuffer);
@@ -47,6 +48,16 @@ extern "C"
 				GetFramebufferLayer()->GetFramebufferTarget(target).SetCurrent(framebufferRef);
 				break;
 		}
+	}
+
+	void glGenFramebuffers(GLsizei n, GLuint *ids)
+	{
+		GetFramebufferLayer()->Create(n, *ArrayCast(ids));
+	}
+
+	void glDeleteFramebuffers(GLsizei n, const GLuint *framebuffers)
+	{
+		GetFramebufferLayer()->Delete(array_view(framebuffers, n));
 	}
 
 	GLenum glCheckFramebufferStatus(GLenum target)
@@ -65,10 +76,10 @@ extern "C"
 		switch (target)
 		{
 			case GL_FRAMEBUFFER:
-				GetFramebufferLayer()->GetDrawFramebufferTarget().AttachTexture(attachment, texture, level);
+				GetFramebufferLayer()->GetDrawFramebufferTarget().AttachTexture(attachment, GetTexture(texture), level);
 				break;
 			default:
-				GetFramebufferLayer()->GetFramebufferTarget(target).AttachTexture(attachment, texture, level);
+				GetFramebufferLayer()->GetFramebufferTarget(target).AttachTexture(attachment, GetTexture(texture), level);
 				break;
 		}
 	}
@@ -78,10 +89,10 @@ extern "C"
 		switch (target)
 		{
 			case GL_FRAMEBUFFER:
-				GetFramebufferLayer()->GetDrawFramebufferTarget().AttachTexture1D(attachment, textarget, texture, level);
+				GetFramebufferLayer()->GetDrawFramebufferTarget().AttachTexture1D(attachment, textarget, GetTexture(texture), level);
 				break;
 			default:
-				GetFramebufferLayer()->GetFramebufferTarget(target).AttachTexture1D(attachment, textarget, texture, level);
+				GetFramebufferLayer()->GetFramebufferTarget(target).AttachTexture1D(attachment, textarget, GetTexture(texture), level);
 				break;
 		}
 	}
@@ -91,10 +102,10 @@ extern "C"
 		switch (target)
 		{
 			case GL_FRAMEBUFFER:
-				GetFramebufferLayer()->GetDrawFramebufferTarget().AttachTexture2D(attachment, textarget, texture, level);
+				GetFramebufferLayer()->GetDrawFramebufferTarget().AttachTexture2D(attachment, textarget, GetTexture(texture), level);
 				break;
 			default:
-				GetFramebufferLayer()->GetFramebufferTarget(target).AttachTexture2D(attachment, textarget, texture, level);
+				GetFramebufferLayer()->GetFramebufferTarget(target).AttachTexture2D(attachment, textarget, GetTexture(texture), level);
 				break;
 		}
 	}
@@ -104,10 +115,23 @@ extern "C"
 		switch (target)
 		{
 			case GL_FRAMEBUFFER:
-				GetFramebufferLayer()->GetDrawFramebufferTarget().AttachTexture3D(attachment, textarget, texture, level, layer);
+				GetFramebufferLayer()->GetDrawFramebufferTarget().AttachTexture3D(attachment, textarget, GetTexture(texture), level, layer);
 				break;
 			default:
-				GetFramebufferLayer()->GetFramebufferTarget(target).AttachTexture3D(attachment, textarget, texture, level, layer);
+				GetFramebufferLayer()->GetFramebufferTarget(target).AttachTexture3D(attachment, textarget, GetTexture(texture), level, layer);
+				break;
+		}
+	}
+
+	void glFramebufferTextureLayer(GLenum target, GLenum attachment, GLuint texture, GLint level, GLint layer)
+	{
+		switch (target)
+		{
+			case GL_FRAMEBUFFER:
+				GetFramebufferLayer()->GetDrawFramebufferTarget().AttachTextureLayer(attachment, GetTexture(texture), level, layer);
+				break;
+			default:
+				GetFramebufferLayer()->GetFramebufferTarget(target).AttachTextureLayer(attachment, GetTexture(texture), level, layer);
 				break;
 		}
 	}
@@ -138,14 +162,15 @@ extern "C"
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
+DEFINE_PROCEDURE(glBindFramebuffer);
 DEFINE_PROCEDURE(glGenFramebuffers);
 DEFINE_PROCEDURE(glDeleteFramebuffers);
-DEFINE_PROCEDURE(glBindFramebuffer);
 DEFINE_PROCEDURE(glCheckFramebufferStatus);
 DEFINE_PROCEDURE(glFramebufferTexture);
 DEFINE_PROCEDURE(glFramebufferTexture1D);
 DEFINE_PROCEDURE(glFramebufferTexture2D);
 DEFINE_PROCEDURE(glFramebufferTexture3D);
+DEFINE_PROCEDURE(glFramebufferTextureLayer);
 DEFINE_PROCEDURE(glBlitFramebuffer);
 DEFINE_PROCEDURE(glReadBuffer);
 DEFINE_PROCEDURE(glDrawBuffer);

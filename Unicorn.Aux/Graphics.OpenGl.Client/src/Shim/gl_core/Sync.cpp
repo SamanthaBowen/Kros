@@ -1,42 +1,64 @@
+#include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include "Originals/gl_core.hpp"
-#include <GL/gl.h>
+#include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
+static inline SyncLayer *GetSyncLayer()
+{
+	return Context::GetCurrent()->GetSyncLayer();
+}
+
+static inline SyncObject GetSyncObject(GLsync sync)
+{
+	return GetSyncLayer()->GetSync(sync);
+}
+
 extern "C"
 {
+	GLenum glClientWaitSync(GLsync sync, GLbitfield flags, GLuint64 timeout)
+	{
+		return GetSyncObject(sync).ClientWait(flags, timeout);
+	}
+
+	void glFinish()
+	{
+		GetSyncLayer()->Finish();
+	}
+
+	void glFlush()
+	{
+		GetSyncLayer()->Flush();
+	}
+
 	GLsync glFenceSync(GLenum condition, GLbitfield flags)
 	{
-		return Originals::gl_core::FenceSync(condition, flags);
+		return GetSyncLayer()->CreateFenceSync(condition, flags).Name;
 	}
 
 	void glDeleteSync(GLsync sync)
 	{
-		Originals::gl_core::DeleteSync(sync);
+		GetSyncLayer()->DeleteSync(GetSyncObject(sync));
 	}
 
 	void glGetSynciv(GLsync sync, GLenum pname, GLsizei bufSize, GLsizei *length, GLint *values)
 	{
-		Originals::gl_core::GetSynciv(sync, pname, bufSize, length, values);
+		GetSyncObject(sync).GetParameter(pname, bufSize, length, values);
 	}
 
 	void glWaitSync(GLsync sync, GLbitfield flags, GLuint64 timeout)
 	{
-		Originals::gl_core::WaitSync(sync, flags, timeout);
-	}
-
-	GLenum glClientWaitSync(GLsync sync, GLbitfield flags, GLuint64 timeout)
-	{
-		return Originals::gl_core::ClientWaitSync(sync, flags, timeout);
+		GetSyncObject(sync).Wait(flags, timeout);
 	}
 }
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
+DEFINE_PROCEDURE(glClientWaitSync);
+DEFINE_PROCEDURE(glFinish);
+DEFINE_PROCEDURE(glFlush);
 DEFINE_PROCEDURE(glFenceSync);
 DEFINE_PROCEDURE(glDeleteSync);
 DEFINE_PROCEDURE(glGetSynciv);
 DEFINE_PROCEDURE(glWaitSync);
-DEFINE_PROCEDURE(glClientWaitSync);

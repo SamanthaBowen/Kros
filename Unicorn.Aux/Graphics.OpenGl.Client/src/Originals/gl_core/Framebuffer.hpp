@@ -32,6 +32,7 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(FramebufferTexture1D);
 		DECLARE_ORIGINAL_GL(FramebufferTexture2D);
 		DECLARE_ORIGINAL_GL(FramebufferTexture3D);
+		DECLARE_ORIGINAL_GL(FramebufferTextureLayer);
 		DECLARE_ORIGINAL_GL(GenFramebuffers);
 		DECLARE_ORIGINAL_GL(ReadBuffer);
 		DECLARE_ORIGINAL_GL(ReadPixels);

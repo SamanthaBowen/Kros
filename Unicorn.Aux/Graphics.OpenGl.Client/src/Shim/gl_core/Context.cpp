@@ -18,21 +18,9 @@ extern "C"
 	{
 		Originals::gl_core::DebugMessageControl(source, type, severity, count, ids, enabled);
 	}
-
-	void glFinish()
-	{
-		Originals::gl_core::Finish();
-	}
-
-	void glFlush()
-	{
-		Originals::gl_core::Flush();
-	}
 }
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
 DEFINE_PROCEDURE(glDebugMessageCallback);
 DEFINE_PROCEDURE(glDebugMessageControl);
-DEFINE_PROCEDURE(glFinish);
-DEFINE_PROCEDURE(glFlush);

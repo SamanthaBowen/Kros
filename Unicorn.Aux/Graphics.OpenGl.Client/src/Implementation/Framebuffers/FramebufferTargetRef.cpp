@@ -34,24 +34,29 @@ GLenum FramebufferTargetRef::CheckStatus()
 	return Originals::gl_core::CheckFramebufferStatus(Id);
 }
 
-void FramebufferTargetRef::AttachTexture(GLenum attachment, GLuint texture, GLint level)
+void FramebufferTargetRef::AttachTexture(GLenum attachment, Texture texture, GLint level)
 {
-	Originals::gl_core::FramebufferTexture(Id, attachment, texture, level);
+	Originals::gl_core::FramebufferTexture(Id, attachment, texture.Id, level);
 }
 
-void FramebufferTargetRef::AttachTexture1D(GLenum attachment, GLenum textarget, GLuint texture, GLint level)
+void FramebufferTargetRef::AttachTexture1D(GLenum attachment, GLenum textarget, Texture texture, GLint level)
 {
-	Originals::gl_core::FramebufferTexture1D(Id, attachment, textarget, texture, level);
+	Originals::gl_core::FramebufferTexture1D(Id, attachment, textarget, texture.Id, level);
 }
 
-void FramebufferTargetRef::AttachTexture2D(GLenum attachment, GLenum textarget, GLuint texture, GLint level)
+void FramebufferTargetRef::AttachTexture2D(GLenum attachment, GLenum textarget, Texture texture, GLint level)
 {
-	Originals::gl_core::FramebufferTexture2D(Id, attachment, textarget, texture, level);
+	Originals::gl_core::FramebufferTexture2D(Id, attachment, textarget, texture.Id, level);
 }
 
-void FramebufferTargetRef::AttachTexture3D(GLenum attachment, GLenum textarget, GLuint texture, GLint level, GLint layer)
+void FramebufferTargetRef::AttachTexture3D(GLenum attachment, GLenum textarget, Texture texture, GLint level, GLint layer)
 {
-	Originals::gl_core::FramebufferTexture3D(Id, attachment, textarget, texture, level, layer);
+	Originals::gl_core::FramebufferTexture3D(Id, attachment, textarget, texture.Id, level, layer);
+}
+
+void FramebufferTargetRef::AttachTextureLayer(GLenum attachment, Texture texture, GLint level, GLint layer)
+{
+	Originals::gl_core::FramebufferTextureLayer(Id, attachment, texture.Id, level, layer);
 }
 
 void FramebufferTargetRef::SetBuffers(GLenum mode)

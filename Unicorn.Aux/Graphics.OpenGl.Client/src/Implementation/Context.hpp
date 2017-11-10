@@ -22,6 +22,7 @@
 #include "Framebuffers/FramebufferLayer.hpp"
 #include "Queries/QueryLayer.hpp"
 #include "Shaders/ShaderLayer.hpp"
+#include "Sync/SyncLayer.hpp"
 #include "Textures/TextureLayer.hpp"
 #include "TransformFeedbacks/TransformFeedbackLayer.hpp"
 #include "VertexArrays/VertexArrayLayer.hpp"
@@ -55,6 +56,7 @@ namespace detail
 			QueryLayer mQueryLayer;
 			RasterizationLayer mRasterizationLayer;
 			ShaderLayer mShaderLayer;
+			SyncLayer mSyncLayer;
 			TextureLayer mTextureLayer;
 			TransformFeedbackLayer mTransformFeedbackLayer;
 			VertexArrayLayer mVertexArrayLayer;
@@ -92,6 +94,11 @@ namespace detail
 			inline ShaderLayer *GetShaderLayer()
 			{
 				return &mShaderLayer;
+			}
+
+			inline SyncLayer *GetSyncLayer()
+			{
+				return &mSyncLayer;
 			}
 
 			inline TextureLayer *GetTextureLayer()

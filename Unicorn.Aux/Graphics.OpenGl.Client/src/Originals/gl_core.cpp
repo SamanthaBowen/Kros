@@ -46,6 +46,7 @@ DEFINE_ORIGINAL_GL(FramebufferTexture);
 DEFINE_ORIGINAL_GL(FramebufferTexture1D);
 DEFINE_ORIGINAL_GL(FramebufferTexture2D);
 DEFINE_ORIGINAL_GL(FramebufferTexture3D);
+DEFINE_ORIGINAL_GL(FramebufferTextureLayer);
 DEFINE_ORIGINAL_GL(GenFramebuffers);
 DEFINE_ORIGINAL_GL(ReadBuffer);
 DEFINE_ORIGINAL_GL(ReadPixels);

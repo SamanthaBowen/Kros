@@ -1,11 +1,12 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_ProgramRef_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_ProgramRef_hpp
+#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_Program_hpp
+#define Unicorn_Aux_Graphics_OpenGl_Implementation_Program_hpp
 
 #include <string>
 #include <glm/glm.hpp>
 #include <Unicorn/Utils/array_view.hpp>
 
-#include "ShaderRef.hpp"
+#include "Shader.hpp"
+#include "../IdentifiedObject.hpp"
 
 namespace Unicorn
 {
@@ -19,7 +20,8 @@ namespace detail
 {
 	class ShaderLayer;
 
-	class ProgramRef
+	class Program :
+		public IdentifiedObject
 	{
 		friend class ShaderLayer;
 
@@ -27,8 +29,6 @@ namespace detail
 		using array = T[L];
 
 		public:
-			const GLuint Id;
-
 			template <typename T>
 			void GetParameter(GLenum pname, GLint &param);
 
@@ -37,8 +37,8 @@ namespace detail
 
 			void GetAttachedShaders(GLsizei maxCount, GLsizei *count, GLuint *shaders);
 
-			void AttachShader(ShaderRef shader);
-			void DetachShader(ShaderRef shader);
+			void AttachShader(Shader shader);
+			void DetachShader(Shader shader);
 
 			void Link();
 			void Validate();
@@ -100,8 +100,8 @@ namespace detail
 					SetParameter
 			*/
 		private:
-			constexpr ProgramRef(GLuint id) :
-				Id(id)
+			constexpr Program(GLuint id) :
+				IdentifiedObject(GL_PROGRAM, id)
 			{
 			}
 	};

@@ -19,12 +19,12 @@ static inline Context *GetContext()
 	return Context::GetCurrent();
 }
 
-static ArbObjectRef GetArbObject(GLhandleARB handle)
+static auto GetArbObject(GLhandleARB handle)
 {
 	return ArbObjectManager::Instance.GetObject(handle);
 }
 
-static ProgramRef GetArbProgram(GLhandleARB handle)
+static auto GetArbProgram(GLhandleARB handle)
 {
 	return ArbObjectManager::Instance.GetProgram(handle);
 }

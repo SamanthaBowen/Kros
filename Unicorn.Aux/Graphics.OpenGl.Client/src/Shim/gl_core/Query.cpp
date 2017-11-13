@@ -24,12 +24,12 @@ inline static QueryLayer *GetQueryLayer()
 	return Context::GetCurrent()->GetQueryLayer();
 }
 
-inline static QueryRef GetQuery(GLuint id)
+inline static auto GetQuery(GLuint id)
 {
 	return GetQueryLayer()->GetQuery(id);
 }
 
-inline static QueryTargetRef GetQueryTarget(GLenum name)
+inline static auto GetQueryTarget(GLenum name)
 {
 	return GetQueryLayer()->GetQueryTarget(name);
 }

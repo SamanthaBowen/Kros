@@ -1,6 +1,6 @@
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include <GL/gl.h>
+#include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Utils;
@@ -24,12 +24,12 @@ static inline BufferObjectLayer *GetBufferObjectLayer()
 	return Context::GetCurrent()->GetBufferObjectLayer();
 }
 
-inline static BufferObjectTargetRef GetBufferObjectTarget(GLenum id)
+inline static auto GetBufferObjectTarget(GLenum id)
 {
 	return GetBufferObjectLayer()->GetBufferObjectTarget(BufferObjectTargetName(id));
 }
 
-inline static BufferObjectRef GetBufferObject(GLuint id)
+inline static auto GetBufferObject(GLuint id)
 {
 	return GetBufferObjectLayer()->GetBufferObject(id);
 }

@@ -2,7 +2,7 @@
 #include "Implementation/ProcedureMap.hpp"
 
 #include <algorithm>
-#include <GL/gl.h>
+#include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Utils;
@@ -14,12 +14,12 @@ static inline ShaderLayer *GetShaderLayer()
 	return Context::GetCurrent()->GetShaderLayer();
 }
 
-static inline ProgramPipelineRef GetProgramPipeline(GLuint programPipeline)
+static inline auto GetProgramPipeline(GLuint programPipeline)
 {
 	return GetShaderLayer()->GetProgramPipeline(programPipeline);
 }
 
-static inline ProgramRef GetProgram(GLuint program)
+static inline auto GetProgram(GLuint program)
 {
 	return GetShaderLayer()->GetProgram(program);
 }

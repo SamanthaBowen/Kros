@@ -6,25 +6,25 @@
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
-BufferObjectRef BufferObjectTargetRef::GetCurrent()
+BufferObject BufferObjectTargetRef::GetCurrent()
 {
 	GLuint bufferObjectId;
 
 	OriginalGet(mBindingName, &bufferObjectId);
-	return BufferObjectRef(bufferObjectId);
+	return BufferObject(bufferObjectId);
 }
 
-void BufferObjectTargetRef::Bind(BufferObjectRef bufferObject)
+void BufferObjectTargetRef::Bind(BufferObject bufferObject)
 {
 	Originals::gl_core::BindBuffer(Name, bufferObject.Id);
 }
 
-void BufferObjectTargetRef::BindBase(GLuint index, BufferObjectRef bufferObject)
+void BufferObjectTargetRef::BindBase(GLuint index, BufferObject bufferObject)
 {
 	Originals::gl_core::BindBufferBase(Name, index, bufferObject.Id);
 }
 
-void BufferObjectTargetRef::BindRange(GLuint index, BufferObjectRef bufferObject, GLintptr offset, GLsizeiptr size)
+void BufferObjectTargetRef::BindRange(GLuint index, BufferObject bufferObject, GLintptr offset, GLsizeiptr size)
 {
 	Originals::gl_core::BindBufferRange(Name, index, bufferObject.Id, offset, size);
 }

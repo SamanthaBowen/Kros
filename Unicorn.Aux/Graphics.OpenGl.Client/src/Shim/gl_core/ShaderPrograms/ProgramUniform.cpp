@@ -16,7 +16,7 @@ inline static constarrayptr<T, L> ArrayCast(const T *values)
 	return reinterpret_cast<constarrayptr<T, L>>(values);
 }
 
-inline static ProgramRef GetProgram(GLuint program)
+inline static auto GetProgram(GLuint program)
 {
 	return Context::GetCurrent()->GetShaderLayer()->GetProgram(program);
 }

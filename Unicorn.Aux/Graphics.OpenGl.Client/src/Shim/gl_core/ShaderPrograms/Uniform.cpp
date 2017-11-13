@@ -2,7 +2,7 @@
 
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include <GL/gl.h>
+#include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
@@ -16,7 +16,7 @@ inline static constarrayptr<T, L> ArrayCast(const T *values)
 	return reinterpret_cast<constarrayptr<T, L>>(values);
 }
 
-inline static ProgramRef GetCurrentProgram()
+inline static auto GetCurrentProgram()
 {
 	return Context::GetCurrent()->GetShaderLayer()->GetCurrentProgram();
 }

@@ -34,7 +34,7 @@ extern "C"
 
 	GLsync glFenceSync(GLenum condition, GLbitfield flags)
 	{
-		return GetSyncLayer()->CreateFenceSync(condition, flags).Name;
+		return GetSyncLayer()->CreateFenceSync(condition, flags).Pointer;
 	}
 
 	void glDeleteSync(GLsync sync)

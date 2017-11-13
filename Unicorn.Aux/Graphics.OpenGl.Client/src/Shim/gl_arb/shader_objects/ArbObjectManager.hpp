@@ -7,8 +7,8 @@
 #include <GL/gl.h>
 #include <GL/glext.h>
 
-#include "Implementation/Shaders/ProgramRef.hpp"
-#include "Implementation/Shaders/ShaderRef.hpp"
+#include "Implementation/Shaders/Program.hpp"
+#include "Implementation/Shaders/Shader.hpp"
 
 namespace Unicorn
 {
@@ -30,9 +30,9 @@ namespace detail
 			static ArbObjectManager Instance;
 
 			ArbObjectRef GetObject(GLhandleARB handle);
-			ProgramRef GetProgram(GLhandleARB handle);
-			ArbObjectRef FindObject(ProgramRef program);
-			ArbObjectRef FindObject(ShaderRef shader);
+			Program GetProgram(GLhandleARB handle);
+			ArbObjectRef FindObject(Program program);
+			ArbObjectRef FindObject(Shader shader);
 			ArbObjectRef CreateProgram();
 			ArbObjectRef CreateShader(GLenum shaderType);
 			void DeleteObject(ArbObjectRef object);

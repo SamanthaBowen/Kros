@@ -14,7 +14,7 @@
 
 #include "Texture.hpp"
 #include "TextureTargetName.hpp"
-#include "../BufferObjects/BufferObjectRef.hpp"
+#include "../BufferObjects/BufferObject.hpp"
 
 namespace Unicorn
 {
@@ -63,7 +63,7 @@ namespace detail
 			// TODO: Invalidate{Sub}Image
 
 			// TODO: SetBuffer{Range}
-			void SetBuffer(GLenum internalFormat, BufferObjectRef buffer);
+			void SetBuffer(GLenum internalFormat, BufferObject buffer);
 		private:
 			static constexpr GLenum GetBindingName(TextureTargetName name);
 

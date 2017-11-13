@@ -17,9 +17,9 @@
 
 #include <Unicorn/Utils/array_view.hpp>
 
-#include "ProgramRef.hpp"
-#include "ProgramPipelineRef.hpp"
-#include "ShaderRef.hpp"
+#include "Program.hpp"
+#include "ProgramPipeline.hpp"
+#include "Shader.hpp"
 
 namespace Unicorn
 {
@@ -32,41 +32,41 @@ namespace OpenGl
 namespace detail
 {
 	class Context;
-	class ShaderRef;
+	class Shader;
 
 	class ShaderLayer
 	{
 		friend class detail::Context;
-		friend class detail::ShaderRef;
+		friend class detail::Shader;
 
 		public:
-			constexpr ShaderRef GetShader(GLuint shader)
+			constexpr Shader GetShader(GLuint shader)
 			{
 				// TODO: Check if valid shader?
-				return ShaderRef(this, shader);
+				return Shader(this, shader);
 			}
 
-			constexpr ProgramRef GetProgram(GLuint program)
+			constexpr Program GetProgram(GLuint program)
 			{
-				return ProgramRef(program);
+				return Program(program);
 			}
 
-			constexpr ProgramPipelineRef GetProgramPipeline(GLuint programPipeline)
+			constexpr ProgramPipeline GetProgramPipeline(GLuint programPipeline)
 			{
-				return ProgramPipelineRef(programPipeline);
+				return ProgramPipeline(programPipeline);
 			}
 
-			ShaderRef CreateShader(GLenum shaderType);
-			void DeleteShader(ShaderRef shader);
+			Shader CreateShader(GLenum shaderType);
+			void DeleteShader(Shader shader);
 
-			ProgramRef CreateProgram();
-			void DeleteProgram(ProgramRef program);
-			ProgramRef GetCurrentProgram();
-			void UseProgram(ProgramRef program);
+			Program CreateProgram();
+			void DeleteProgram(Program program);
+			Program GetCurrentProgram();
+			void UseProgram(Program program);
 
 			void CreateProgramPipelines(GLsizei n, GLuint (&out)[]);
 			void DeleteProgramPipelines(Utils::array_view<GLuint> programPipelines);
-			void BindProgramPipeline(ProgramPipelineRef programPipeline);
+			void BindProgramPipeline(ProgramPipeline programPipeline);
 
 			GLuint GetMaxUniformLocations() const;
 			GLuint GetMaxSubroutineUniformLocations() const;

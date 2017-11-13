@@ -13,7 +13,7 @@
 
 #include <Unicorn/Utils/array_view.hpp>
 
-#include "TransformFeedbackRef.hpp"
+#include "TransformFeedback.hpp"
 #include "TransformFeedbackTargetRef.hpp"
 
 namespace Unicorn
@@ -33,10 +33,10 @@ namespace detail
 		friend class detail::Context;
 
 		public:
-			constexpr TransformFeedbackRef GetTransformFeedback(GLuint id)
+			constexpr TransformFeedback GetTransformFeedback(GLuint id)
 			{
 				// TODO: Check if valid?
-				return TransformFeedbackRef(id);
+				return TransformFeedback(id);
 			}
 
 			constexpr TransformFeedbackTargetRef GetTransformFeedbackTarget(GLenum name)

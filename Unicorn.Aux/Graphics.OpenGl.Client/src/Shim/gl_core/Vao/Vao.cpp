@@ -30,7 +30,7 @@ inline static VertexArrayTargetRef GetVertexArrayTarget()
 	return GetVertexArrayLayer()->GetVertexArrayTarget();
 }
 
-inline static VertexArrayRef GetVertexArray(GLuint id)
+inline static VertexArray GetVertexArray(GLuint id)
 {
 	return GetVertexArrayLayer()->GetVertexArray(id);
 }

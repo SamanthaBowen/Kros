@@ -14,7 +14,7 @@
 #include <GL/gl.h>
 #endif
 
-#include "BufferObjectRef.hpp"
+#include "BufferObject.hpp"
 #include "BufferObjectTargetName.hpp"
 
 namespace Unicorn
@@ -36,11 +36,11 @@ namespace detail
 		public:
 			const GLenum Name;
 
-			BufferObjectRef GetCurrent();
+			BufferObject GetCurrent();
 
-			void Bind(BufferObjectRef bufferObject);
-			void BindBase(GLuint index, BufferObjectRef bufferObject);
-			void BindRange(GLuint index, BufferObjectRef bufferObject, GLintptr offset, GLsizeiptr size);
+			void Bind(BufferObject bufferObject);
+			void BindBase(GLuint index, BufferObject bufferObject);
+			void BindRange(GLuint index, BufferObject bufferObject, GLintptr offset, GLsizeiptr size);
 
 			void GetPointer(GLenum pname, GLvoid *(&params)[]);
 

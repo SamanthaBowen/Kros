@@ -1,8 +1,7 @@
 #include <iostream>
 
-#include "Originals/gl_core/Framebuffer.hpp"
-#include "Implementation/ProcedureMap.hpp"
 #include "Implementation/Context.hpp"
+#include "Implementation/ProcedureMap.hpp"
 
 using namespace std;
 using namespace Unicorn::Utils;
@@ -13,33 +12,52 @@ template <typename T>
 using type = T;
 
 template <typename T>
-inline static auto ArrayCast(T *values)
+inline static type<T[]>& ArrayCast(T *values)
 {
-	return reinterpret_cast<T(*)[]>(values);
+	return *reinterpret_cast<T(*)[]>(values);
+}
+
+static inline FramebufferLayer *GetFramebufferLayer()
+{
+	return Context::GetCurrent()->GetFramebufferLayer();
+}
+
+static inline Renderbuffer GetRenderbuffer(GLuint id)
+{
+	return GetFramebufferLayer()->GetRenderbuffer(id);
+}
+
+static inline RenderbufferTarget GetRenderbufferTarget(GLenum name)
+{
+	return GetFramebufferLayer()->GetRenderbufferTarget(name);
 }
 
 extern "C"
 {
-	// TODO: Renderbuffer Implementation
-
 	void glGenRenderbuffers(GLsizei n, GLuint *renderbuffers)
 	{
-		Originals::gl_core::GenRenderbuffers(n, renderbuffers);
+		GetFramebufferLayer()->CreateRenderbuffers(n, ArrayCast(renderbuffers));
 	}
 
 	void glDeleteRenderbuffers(GLsizei n, const GLuint *renderbuffers)
 	{
-		Originals::gl_core::DeleteRenderbuffers(n, renderbuffers);
+		GetFramebufferLayer()->DeleteRenderbuffers(array_view(renderbuffers, n));
 	}
 
 	void glBindRenderbuffer(GLenum target, GLuint renderbuffer)
 	{
-		Originals::gl_core::BindRenderbuffer(target, renderbuffer);
+		GetRenderbufferTarget(target).SetCurrent(GetRenderbuffer(renderbuffer));
 	}
 
 	void glFramebufferRenderbuffer(GLenum target, GLenum attachment, GLenum renderbuffertarget, GLuint renderbuffer)
 	{
-		Originals::gl_core::FramebufferRenderbuffer(target, attachment, renderbuffertarget, renderbuffer);
+		GetFramebufferLayer()->GetFramebufferTarget(target)
+			.AttachRenderbuffer
+			(
+				attachment,
+				GetRenderbufferTarget(renderbuffertarget),
+				GetRenderbuffer(renderbuffer)
+			);
 	}
 }
 

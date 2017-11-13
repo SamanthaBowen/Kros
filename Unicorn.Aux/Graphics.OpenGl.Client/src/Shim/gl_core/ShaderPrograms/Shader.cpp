@@ -2,7 +2,7 @@
 
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include <GL/gl.h>
+#include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
@@ -12,7 +12,7 @@ static inline ShaderLayer *GetShaderLayer()
 	return Context::GetCurrent()->GetShaderLayer();
 }
 
-static inline ShaderRef GetShader(GLuint shader)
+static inline auto GetShader(GLuint shader)
 {
 	return GetShaderLayer()->GetShader(shader);
 }

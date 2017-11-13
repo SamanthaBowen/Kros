@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_BufferObjectRef_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_BufferObjectRef_hpp
+#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_BufferObject_hpp
+#define Unicorn_Aux_Graphics_OpenGl_Implementation_BufferObject_hpp
 
 #include <string>
 #include <vector>
@@ -7,14 +7,12 @@
 #ifndef GL_GLEXT_PROTOTYPES
 #define GL_GLEXT_PROTOTYPES
 #include <GL/glcorearb.h>
-#include <GL/gl.h>
 #undef GL_GLEXT_PROTOTYPES
 #else
 #include <GL/glcorearb.h>
-#include <GL/gl.h>
 #endif
 
-#include <glm/glm.hpp>
+#include "../IdentifiedObject.hpp"
 
 namespace Unicorn
 {
@@ -29,16 +27,15 @@ namespace detail
 	class BufferObjectLayer;
 	class BufferObjectTargetRef;
 
-	class BufferObjectRef
+	class BufferObject :
+		public IdentifiedObject
 	{
 		friend class detail::BufferObjectLayer;
 		friend class detail::BufferObjectTargetRef;
 
-		public:
-			const GLuint Id;
 		private:
-			constexpr BufferObjectRef(GLuint id) :
-				Id(id)
+			constexpr BufferObject(GLuint id) :
+				IdentifiedObject(GL_BUFFER, id)
 			{
 			}
 	};

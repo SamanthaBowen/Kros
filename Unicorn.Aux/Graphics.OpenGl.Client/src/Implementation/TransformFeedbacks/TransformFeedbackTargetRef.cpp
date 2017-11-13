@@ -5,7 +5,7 @@
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
-void TransformFeedbackTargetRef::SetCurrent(TransformFeedbackRef transformFeedback)
+void TransformFeedbackTargetRef::SetCurrent(TransformFeedback transformFeedback)
 {
 	Originals::gl_core::BindTransformFeedback(Name, transformFeedback.Id);
 }

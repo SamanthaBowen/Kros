@@ -23,5 +23,5 @@ SyncObject SyncLayer::CreateFenceSync(GLenum condition, GLbitfield flags)
 
 void SyncLayer::DeleteSync(SyncObject sync)
 {
-	Originals::gl_core::DeleteSync(sync.Name);
+	Originals::gl_core::DeleteSync(sync.Pointer);
 }

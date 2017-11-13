@@ -11,7 +11,7 @@
 #include <GL/glcorearb.h>
 #endif
 
-#include "VertexArrayRef.hpp"
+#include "VertexArray.hpp"
 #include "VertexArrayTargetRef.hpp"
 
 namespace Unicorn
@@ -25,17 +25,17 @@ namespace OpenGl
 namespace detail
 {
 	class Context;
-	class VertexArrayRef;
+	class VertexArray;
 
 	class VertexArrayLayer
 	{
 		friend class detail::Context;
 
 		public:
-			constexpr VertexArrayRef GetVertexArray(GLuint id)
+			constexpr VertexArray GetVertexArray(GLuint id)
 			{
 				// TODO: Check if valid?
-				return VertexArrayRef(id);
+				return VertexArray(id);
 			}
 
 			constexpr VertexArrayTargetRef GetVertexArrayTarget()

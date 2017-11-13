@@ -8,8 +8,8 @@
 
 #include "Implementation/Context.hpp"
 #include "Implementation/Convert.hpp"
-#include "Implementation/Shaders/ProgramRef.hpp"
-#include "Implementation/Shaders/ShaderRef.hpp"
+#include "Implementation/Shaders/Program.hpp"
+#include "Implementation/Shaders/Shader.hpp"
 
 #include "ArbObjectManager.hpp"
 
@@ -47,8 +47,8 @@ namespace detail
 				return (GetObjectType() == GL_SHADER_OBJECT_ARB);
 			}
 
-			ProgramRef AsProgram();
-			ShaderRef AsShader();
+			Program AsProgram();
+			Shader AsShader();
 		private:
 			const ArbObjectManager::ArbObjectData *const mData;
 
@@ -137,12 +137,12 @@ namespace detail
 		return mData->Type;
 	}
 
-	inline ProgramRef ArbObjectRef::AsProgram()
+	inline Program ArbObjectRef::AsProgram()
 	{
 		return Context::GetCurrent()->GetShaderLayer()->GetProgram(mData->VanillaId);
 	}
 
-	inline ShaderRef ArbObjectRef::AsShader()
+	inline Shader ArbObjectRef::AsShader()
 	{
 		return Context::GetCurrent()->GetShaderLayer()->GetShader(mData->VanillaId);
 	}

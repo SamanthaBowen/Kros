@@ -9,6 +9,8 @@
 #include <GL/glcorearb.h>
 #endif
 
+#include "../IdentifiedObject.hpp"
+
 namespace Unicorn
 {
 namespace Aux
@@ -22,7 +24,8 @@ namespace detail
 	class TextureLayer;
 	class TextureTarget;
 
-	class Texture
+	class Texture :
+		public IdentifiedObject
 	{
 		friend class detail::TextureLayer;
 		friend class detail::TextureTarget;
@@ -30,8 +33,6 @@ namespace detail
 		private:
 			TextureLayer *const mLayer;
 		public:
-			const GLuint Id;
-
 			// TODO: TextureTargetName GetType();
 
 			/* TODO:
@@ -40,8 +41,8 @@ namespace detail
 			*/
 		private:
 			constexpr Texture(TextureLayer *layer, GLuint id) :
-				mLayer(layer),
-				Id(id)
+				IdentifiedObject(GL_TEXTURE, id),
+				mLayer(layer)
 			{
 			}
 	};

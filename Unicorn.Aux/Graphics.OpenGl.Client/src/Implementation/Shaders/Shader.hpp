@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_ShaderRef_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_ShaderRef_hpp
+#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_Shader_hpp
+#define Unicorn_Aux_Graphics_OpenGl_Implementation_Shader_hpp
 
 #include <string>
 #include <vector>
@@ -7,14 +7,14 @@
 #ifndef GL_GLEXT_PROTOTYPES
 #define GL_GLEXT_PROTOTYPES
 #include <GL/glcorearb.h>
-#include <GL/gl.h>
 #undef GL_GLEXT_PROTOTYPES
 #else
 #include <GL/glcorearb.h>
-#include <GL/gl.h>
 #endif
 
 #include <glm/glm.hpp>
+
+#include "../IdentifiedObject.hpp"
 
 namespace Unicorn
 {
@@ -28,13 +28,12 @@ namespace detail
 {
 	class ShaderLayer;
 
-	class ShaderRef
+	class Shader :
+		public IdentifiedObject
 	{
 		friend class detail::ShaderLayer;
 
 		public:
-			const GLuint Id;
-
 			void GetParameter(GLenum pname, GLint &param);
 			void GetParameter(GLenum pname, GLint (&param)[]);
 
@@ -50,8 +49,8 @@ namespace detail
 		private:
 			detail::ShaderLayer *const mLayer;
 
-			constexpr ShaderRef(detail::ShaderLayer *layer, GLuint id) :
-				Id(id),
+			constexpr Shader(detail::ShaderLayer *layer, GLuint id) :
+				IdentifiedObject(GL_SHADER, id),
 				mLayer(layer)
 			{
 			}

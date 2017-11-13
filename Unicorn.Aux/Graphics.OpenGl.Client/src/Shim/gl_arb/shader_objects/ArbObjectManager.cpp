@@ -24,7 +24,7 @@ ArbObjectRef ArbObjectManager::GetObject(GLhandleARB handle)
 	return ArbObjectRef(handle, &mObjects.at(index));
 }
 
-ProgramRef ArbObjectManager::GetProgram(GLhandleARB handle)
+Program ArbObjectManager::GetProgram(GLhandleARB handle)
 {
 	if (handle == 0)
 		return GetShaderLayer()->GetProgram(0);
@@ -43,7 +43,7 @@ size_t ArbObjectManager::FreeIndex()
 	return mNextIndex++;
 }
 
-ArbObjectRef ArbObjectManager::FindObject(ProgramRef program)
+ArbObjectRef ArbObjectManager::FindObject(Program program)
 {
 	for (size_t index = 0; index < mObjects.size(); ++index)
 	{
@@ -56,7 +56,7 @@ ArbObjectRef ArbObjectManager::FindObject(ProgramRef program)
 	throw logic_error("Program was not created via a ARB extension but access to it was attempted through a ARB extension.");
 }
 
-ArbObjectRef ArbObjectManager::FindObject(ShaderRef shader)
+ArbObjectRef ArbObjectManager::FindObject(Shader shader)
 {
 	for (size_t index = 0; index < mObjects.size(); ++index)
 	{

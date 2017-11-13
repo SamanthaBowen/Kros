@@ -27,7 +27,7 @@ GLuint ShaderLayer::GetReservedUniformLocation(GLuint internalId)
 	return (max - 1) - internalId;
 }
 
-ShaderRef ShaderLayer::CreateShader(GLenum shaderType)
+Shader ShaderLayer::CreateShader(GLenum shaderType)
 {
 	auto shaderId = Originals::gl_core::CreateShader(shaderType);
 
@@ -39,28 +39,28 @@ ShaderRef ShaderLayer::CreateShader(GLenum shaderType)
 	return GetShader(shaderId);
 }
 
-void ShaderLayer::DeleteShader(ShaderRef shader)
+void ShaderLayer::DeleteShader(Shader shader)
 {
 	mShaders[shader.Id].Sources = nullptr;
 	Originals::gl_core::DeleteShader(shader.Id);
 }
 
-ProgramRef ShaderLayer::CreateProgram()
+Program ShaderLayer::CreateProgram()
 {
 	return GetProgram(Originals::gl_core::CreateProgram());
 }
 
-void ShaderLayer::DeleteProgram(ProgramRef shader)
+void ShaderLayer::DeleteProgram(Program shader)
 {
 	Originals::gl_core::DeleteProgram(shader.Id);
 }
 
-ProgramRef ShaderLayer::GetCurrentProgram()
+Program ShaderLayer::GetCurrentProgram()
 {
 	return mCurrentProgramId;
 }
 
-void ShaderLayer::UseProgram(ProgramRef program)
+void ShaderLayer::UseProgram(Program program)
 {
 	// TODO: Error check.
 
@@ -80,7 +80,7 @@ void ShaderLayer::DeleteProgramPipelines(Utils::array_view<GLuint> programPipeli
 	Originals::gl_core::DeleteProgramPipelines(programPipelines.size(), programPipelines.data());
 }
 
-void ShaderLayer::BindProgramPipeline(ProgramPipelineRef programPipeline)
+void ShaderLayer::BindProgramPipeline(ProgramPipeline programPipeline)
 {
 	Originals::gl_core::BindProgramPipeline(programPipeline.Id);
 }
@@ -101,7 +101,7 @@ GLuint ShaderLayer::GetMaxSubroutineUniformLocations() const
 	return max - ReservedUniformLocationsCount;
 }
 
-static void SetUniform(ProgramRef program, const GLchar *name, GLint value)
+static void SetUniform(Program program, const GLchar *name, GLint value)
 {
 	if (program.Id != 0)
 	{
@@ -112,7 +112,7 @@ static void SetUniform(ProgramRef program, const GLchar *name, GLint value)
 	}
 }
 
-static void SetUniform(ProgramRef program, const GLchar *name, const mat4 &value)
+static void SetUniform(Program program, const GLchar *name, const mat4 &value)
 {
 	if (program.Id != 0)
 	{

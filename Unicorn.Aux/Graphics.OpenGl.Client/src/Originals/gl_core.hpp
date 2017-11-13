@@ -12,6 +12,7 @@
 #include "gl_core/Enable.hpp"
 #include "gl_core/Framebuffer.hpp"
 #include "gl_core/Get.hpp"
+#include "gl_core/Label.hpp"
 #include "gl_core/PostFragment.hpp"
 #include "gl_core/Program.hpp"
 #include "gl_core/ProgramPipeline.hpp"
@@ -43,12 +44,6 @@ namespace Originals
 
 		// Error
 		DECLARE_ORIGINAL_GL(GetError);
-
-		// Labels
-		DECLARE_ORIGINAL_GL(ObjectLabel);
-		DECLARE_ORIGINAL_GL(ObjectPtrLabel);
-		DECLARE_ORIGINAL_GL(GetObjectLabel);
-		DECLARE_ORIGINAL_GL(GetObjectPtrLabel);
 
 		// Vertex Array Objects
 		DECLARE_ORIGINAL_GL(BindVertexArray);

@@ -9,6 +9,8 @@
 #include <GL/glcorearb.h>
 #endif
 
+#include "../PointerObject.hpp"
+
 namespace Unicorn
 {
 namespace Aux
@@ -21,20 +23,19 @@ namespace detail
 {
 	class SyncLayer;
 
-	class SyncObject
+	class SyncObject :
+		public PointerObject<GLsync>
 	{
 		friend class detail::SyncLayer;
 
 		public:
-			const GLsync Name;
-
 			void GetParameter(GLenum pname, GLsizei bufSize, GLsizei *length, GLint *values);
 
 			void Wait(GLbitfield flags, GLuint64 timeoutNs);
 			GLenum ClientWait(GLbitfield flags, GLuint64 timeoutNs);
 		private:
-			constexpr SyncObject(GLsync name) :
-				Name(name)
+			constexpr SyncObject(GLsync ptr) :
+				PointerObject<GLsync>(ptr)
 			{
 			}
 	};

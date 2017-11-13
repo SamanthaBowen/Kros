@@ -52,12 +52,12 @@ extern "C"
 
 	void glGenFramebuffers(GLsizei n, GLuint *ids)
 	{
-		GetFramebufferLayer()->Create(n, *ArrayCast(ids));
+		GetFramebufferLayer()->CreateFramebuffers(n, *ArrayCast(ids));
 	}
 
 	void glDeleteFramebuffers(GLsizei n, const GLuint *framebuffers)
 	{
-		GetFramebufferLayer()->Delete(array_view(framebuffers, n));
+		GetFramebufferLayer()->DeleteFramebuffers(array_view(framebuffers, n));
 	}
 
 	GLenum glCheckFramebufferStatus(GLenum target)

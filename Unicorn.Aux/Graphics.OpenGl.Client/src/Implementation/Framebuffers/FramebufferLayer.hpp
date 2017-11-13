@@ -15,9 +15,12 @@
 
 #include <Unicorn/Utils/array_view.hpp>
 
-#include "FramebufferRef.hpp"
-#include "FramebufferTargetRef.hpp"
-#include "ReadFramebufferTargetRef.hpp"
+#include "Framebuffer.hpp"
+#include "FramebufferTarget.hpp"
+#include "ReadFramebufferTarget.hpp"
+
+#include "Renderbuffer.hpp"
+#include "RenderbufferTarget.hpp"
 
 namespace Unicorn
 {
@@ -36,49 +39,79 @@ namespace detail
 		friend class detail::Context;
 
 		public:
-			void Create(GLsizei n, GLuint (&out)[]);
-			void Delete(Utils::array_view<GLuint> framebuffers);
+			void CreateFramebuffers(GLsizei n, GLuint (&out)[]);
+			void DeleteFramebuffers(Utils::array_view<GLuint> framebuffers);
+			constexpr Framebuffer GetFramebuffer(GLuint id);
 
-			FramebufferTargetRef GetFramebufferTarget(GLuint id);
+			FramebufferTarget GetFramebufferTarget(GLenum name);
+			constexpr FramebufferTarget GetDrawFramebufferTarget();
+			constexpr ReadFramebufferTarget GetReadFramebufferTarget();
 
-			constexpr FramebufferTargetRef GetDrawFramebufferTarget()
-			{
-				return FramebufferTargetRef(GL_DRAW_FRAMEBUFFER, GL_DRAW_FRAMEBUFFER_BINDING, &mCurrentDrawFramebuffer);
-			}
+			Framebuffer GetCurrentDrawFramebuffer();
+			Framebuffer GetCurrentReadFramebuffer();
 
-			constexpr ReadFramebufferTargetRef GetReadFramebufferTarget()
-			{
-				return ReadFramebufferTargetRef(&mCurrentReadFramebuffer);
-			}
+			void SetCurrentFramebuffer(Framebuffer framebuffer);
 
-			constexpr FramebufferRef GetFramebuffer(GLuint id)
-			{
-				// TODO: Check?
-				return FramebufferRef(id);
-			}
+			constexpr Renderbuffer GetRenderbuffer(GLuint id);
+			void CreateRenderbuffers(GLsizei n, GLuint (&out)[]);
+			void DeleteRenderbuffers(Utils::array_view<GLuint> renderbuffers);
+			// TODO: IsValidRenderbuffer(GLuint id);
 
-			FramebufferRef GetCurrentDrawFramebuffer();
-			FramebufferRef GetCurrentReadFramebuffer();
+			RenderbufferTarget GetRenderbufferTarget(GLenum name);
+			constexpr RenderbufferTarget GetRenderbufferTarget();
 
-			void SetCurrentFramebuffer(FramebufferRef framebuffer);
+			Renderbuffer GetCurrentRenderbuffer();
 
 			void Blit(GLint srcX0, GLint srcY0, GLint srcX1, GLint srcY1, GLint dstX0, GLint dstY0, GLint dstX1, GLint dstY1, GLbitfield mask, GLenum filter);
 		private:
 			Context *const mContext;
 			GLuint mCurrentDrawFramebuffer;
 			GLuint mCurrentReadFramebuffer;
+			GLuint mCurrentRenderbuffer;
 
 			FramebufferLayer(Context *context);
 	};
 
-	inline FramebufferRef FramebufferLayer::GetCurrentReadFramebuffer()
+	constexpr Framebuffer FramebufferLayer::GetFramebuffer(GLuint id)
+	{
+		// TODO: Check?
+		return Framebuffer(id);
+	}
+
+	constexpr FramebufferTarget FramebufferLayer::GetDrawFramebufferTarget()
+	{
+		return FramebufferTarget(GL_DRAW_FRAMEBUFFER, GL_DRAW_FRAMEBUFFER_BINDING, &mCurrentDrawFramebuffer);
+	}
+
+	constexpr ReadFramebufferTarget FramebufferLayer::GetReadFramebufferTarget()
+	{
+		return ReadFramebufferTarget(&mCurrentReadFramebuffer);
+	}
+
+	inline Framebuffer FramebufferLayer::GetCurrentReadFramebuffer()
 	{
 		return GetReadFramebufferTarget().GetCurrent();
 	}
 
-	inline FramebufferRef FramebufferLayer::GetCurrentDrawFramebuffer()
+	inline Framebuffer FramebufferLayer::GetCurrentDrawFramebuffer()
 	{
 		return GetDrawFramebufferTarget().GetCurrent();
+	}
+
+	constexpr Renderbuffer FramebufferLayer::GetRenderbuffer(GLuint id)
+	{
+		// TODO: Check?
+		return Renderbuffer(id);
+	}
+
+	constexpr RenderbufferTarget FramebufferLayer::GetRenderbufferTarget()
+	{
+		return RenderbufferTarget(GL_RENDERBUFFER, GL_RENDERBUFFER_BINDING, &mCurrentRenderbuffer);
+	}
+
+	inline Renderbuffer FramebufferLayer::GetCurrentRenderbuffer()
+	{
+		return GetRenderbufferTarget().GetCurrent();
 	}
 }
 }

@@ -12,7 +12,7 @@
 #include <GL/glcorearb.h>
 #endif
 
-#include "TransformFeedbackRef.hpp"
+#include "TransformFeedback.hpp"
 
 namespace Unicorn
 {
@@ -34,7 +34,7 @@ namespace detail
 			GLenum Name;
 
 			// TODO: GetCurrent
-			void SetCurrent(TransformFeedbackRef vertexArray);
+			void SetCurrent(TransformFeedback vertexArray);
 		private:
 			constexpr TransformFeedbackTargetRef(GLenum name) :
 				Name(name)

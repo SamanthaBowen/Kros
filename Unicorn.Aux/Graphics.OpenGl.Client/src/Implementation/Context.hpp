@@ -18,6 +18,9 @@
 #include "Convert.hpp"
 #include "OriginalGet.hpp"
 
+#include "IdentifiedObject.hpp"
+#include "PointerObject.hpp"
+
 #include "BufferObjects/BufferObjectLayer.hpp"
 #include "Framebuffers/FramebufferLayer.hpp"
 #include "Queries/QueryLayer.hpp"
@@ -46,7 +49,7 @@ namespace detail
 	class Context
 	{
 		friend class FramebufferLayer;
-		friend class FramebufferTargetRef;
+		friend class FramebufferTarget;
 		friend class PostFragmentLayer;
 
 		private:
@@ -129,6 +132,16 @@ namespace detail
 			inline CompatibilityLayer *GetCompatibilityLayer()
 			{
 				return &mCompatibilityLayer;
+			}
+
+			constexpr IdentifiedObject GetObject(GLenum namespace_, GLuint id)
+			{
+				return IdentifiedObject(namespace_, id);
+			}
+
+			constexpr PointerObject<const void *> GetObject(const void *ptr)
+			{
+				return PointerObject<const void *>(ptr);
 			}
 
 			void DrawArrays(GLenum mode, GLint first, GLuint count);

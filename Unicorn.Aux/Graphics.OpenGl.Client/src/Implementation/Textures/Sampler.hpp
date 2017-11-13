@@ -9,6 +9,8 @@
 #include <GL/glcorearb.h>
 #endif
 
+#include "../IdentifiedObject.hpp"
+
 namespace Unicorn
 {
 namespace Aux
@@ -21,13 +23,12 @@ namespace detail
 {
 	class TextureLayer;
 
-	class Sampler
+	class Sampler :
+		public IdentifiedObject
 	{
 		friend class detail::TextureLayer;
 
 		public:
-			const GLuint Id;
-
 			void SetParameter(GLenum pname, GLfloat value);
 			void SetParameter(GLenum pname, GLint value);
 			// TODO: void SetParameter(GLenum pname, GLfloat (&value)[]);
@@ -36,7 +37,7 @@ namespace detail
 			// TODO: void SetParameterInternal(GLenum pname, GLuint (&value)[]);
 		private:
 			constexpr Sampler(GLuint id) :
-				Id(id)
+				IdentifiedObject(GL_SAMPLER, id)
 			{
 			}
 	};

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_VertexArrayRef_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_VertexArrayRef_hpp
+#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_VertexArray_hpp
+#define Unicorn_Aux_Graphics_OpenGl_Implementation_VertexArray_hpp
 
 #include <string>
 #include <vector>
@@ -7,14 +7,14 @@
 #ifndef GL_GLEXT_PROTOTYPES
 #define GL_GLEXT_PROTOTYPES
 #include <GL/glcorearb.h>
-#include <GL/gl.h>
 #undef GL_GLEXT_PROTOTYPES
 #else
 #include <GL/glcorearb.h>
-#include <GL/gl.h>
 #endif
 
 #include <glm/glm.hpp>
+
+#include "../IdentifiedObject.hpp"
 
 namespace Unicorn
 {
@@ -39,15 +39,14 @@ namespace detail
 			# ...
 	*/
 
-	class VertexArrayRef
+	class VertexArray :
+		public IdentifiedObject
 	{
 		friend class detail::VertexArrayLayer;
 
-		public:
-			const GLuint Id;
 		private:
-			constexpr VertexArrayRef(GLuint id) :
-				Id(id)
+			constexpr VertexArray(GLuint id) :
+				IdentifiedObject(GL_VERTEX_ARRAY, id)
 			{
 			}
 	};

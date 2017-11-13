@@ -12,7 +12,7 @@
 #include <GL/glcorearb.h>
 #endif
 
-#include "QueryRef.hpp"
+#include "Query.hpp"
 
 namespace Unicorn
 {

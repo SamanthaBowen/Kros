@@ -12,12 +12,12 @@ static inline ShaderLayer *GetShaderLayer()
 	return Context::GetCurrent()->GetShaderLayer();
 }
 
-static inline ProgramRef GetProgram(GLuint program)
+static inline auto GetProgram(GLuint program)
 {
 	return GetShaderLayer()->GetProgram(program);
 }
 
-static inline ShaderRef GetShader(GLuint shader)
+static inline auto GetShader(GLuint shader)
 {
 	return GetShaderLayer()->GetShader(shader);
 }

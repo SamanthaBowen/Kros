@@ -15,7 +15,7 @@
 
 #include <Unicorn/Utils/array_view.hpp>
 
-#include "BufferObjectRef.hpp"
+#include "BufferObject.hpp"
 #include "BufferObjectTargetRef.hpp"
 #include "BufferObjectTargetName.hpp"
 
@@ -30,7 +30,6 @@ namespace OpenGl
 namespace detail
 {
 	class Context;
-	class BufferObjectRef;
 
 	class BufferObjectLayer
 	{
@@ -39,10 +38,10 @@ namespace detail
 		public:
 			using TargetName = BufferObjectTargetName;
 
-			constexpr BufferObjectRef GetBufferObject(GLuint id)
+			constexpr BufferObject GetBufferObject(GLuint id)
 			{
 				// TODO: Check if valid?
-				return BufferObjectRef(id);
+				return BufferObject(id);
 			}
 
 			constexpr BufferObjectTargetRef GetBufferObjectTarget(TargetName id);

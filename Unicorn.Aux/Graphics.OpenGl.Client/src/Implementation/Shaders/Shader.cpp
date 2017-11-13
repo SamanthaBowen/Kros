@@ -1,4 +1,4 @@
-#include "ShaderRef.hpp"
+#include "Shader.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -36,7 +36,7 @@ namespace
 	const Glslang Glslang::Instance;
 }
 
-void ShaderRef::GetParameter(GLenum pname, GLint &param)
+void Shader::GetParameter(GLenum pname, GLint &param)
 {
 	switch (pname)
 	{
@@ -52,7 +52,7 @@ void ShaderRef::GetParameter(GLenum pname, GLint &param)
 	}
 }
 
-void ShaderRef::GetParameter(GLenum pname, GLint (&param)[])
+void Shader::GetParameter(GLenum pname, GLint (&param)[])
 {
 	switch (pname)
 	{
@@ -66,7 +66,7 @@ void ShaderRef::GetParameter(GLenum pname, GLint (&param)[])
 	}
 }
 
-GLenum ShaderRef::GetShaderType()
+GLenum Shader::GetShaderType()
 {
 	GLenum shaderType;
 
@@ -74,14 +74,14 @@ GLenum ShaderRef::GetShaderType()
 	return shaderType;
 }
 
-basic_string<GLchar> ShaderRef::GetInfoLog()
+basic_string<GLchar> Shader::GetInfoLog()
 {
 	// TODO: Implement
 
 	return "Unicorn.Aux.OpenGl does not currently provide a helpful shader info log.";
 }
 
-GLsizei ShaderRef::GetSourceLength()
+GLsizei Shader::GetSourceLength()
 {
 	GLsizei length = 0;
 
@@ -91,7 +91,7 @@ GLsizei ShaderRef::GetSourceLength()
 	return length;
 }
 
-basic_string<GLchar> ShaderRef::GetSource()
+basic_string<GLchar> Shader::GetSource()
 {
 	basic_string<GLchar> str;
 	GLsizei length = GetSourceLength();
@@ -142,7 +142,7 @@ static void HookAndSetShader
 	Originals::gl_core::ShaderSource(id, strings.size(), strings.data(), lengths.data());
 }
 
-void ShaderRef::SetSource(vector<basic_string<GLchar>> sources)
+void Shader::SetSource(vector<basic_string<GLchar>> sources)
 {
 	Glslang::Instance.Touch();
 
@@ -198,7 +198,7 @@ void ShaderRef::SetSource(vector<basic_string<GLchar>> sources)
 	}
 }
 
-void ShaderRef::Compile()
+void Shader::Compile()
 {
 	Originals::gl_core::CompileShader(Id);
 }

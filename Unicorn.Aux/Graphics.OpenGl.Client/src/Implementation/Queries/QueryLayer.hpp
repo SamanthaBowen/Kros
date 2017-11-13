@@ -13,7 +13,7 @@
 
 #include <Unicorn/Utils/array_view.hpp>
 
-#include "QueryRef.hpp"
+#include "Query.hpp"
 #include "QueryTargetRef.hpp"
 
 namespace Unicorn
@@ -33,10 +33,10 @@ namespace detail
 		friend class detail::Context;
 
 		public:
-			constexpr QueryRef GetQuery(GLuint id)
+			constexpr Query GetQuery(GLuint id)
 			{
 				// TODO: Check if valid?
-				return QueryRef(id);
+				return Query(id);
 			}
 
 			constexpr QueryTargetRef GetQueryTarget(GLenum name)

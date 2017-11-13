@@ -76,7 +76,7 @@ void TextureTarget::SetStorage3d(GLsizei levels, GLenum internalformat, GLsizei 
 	Originals::gl_core::TexStorage3D(GLenum(Name), levels, internalformat, width, height, depth);
 }
 
-void TextureTarget::SetBuffer(GLenum internalFormat, BufferObjectRef buffer)
+void TextureTarget::SetBuffer(GLenum internalFormat, BufferObject buffer)
 {
 	Originals::gl_core::TexBuffer(GLenum(Name), internalFormat, buffer.Id);
 }

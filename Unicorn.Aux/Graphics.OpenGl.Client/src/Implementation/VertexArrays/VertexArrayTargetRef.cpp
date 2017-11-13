@@ -5,7 +5,7 @@
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
-void VertexArrayTargetRef::Bind(VertexArrayRef vertexArray)
+void VertexArrayTargetRef::Bind(VertexArray vertexArray)
 {
 	Originals::gl_core::BindVertexArray(vertexArray.Id);
 }

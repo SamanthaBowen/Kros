@@ -2,7 +2,7 @@
 
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include <GL/gl.h>
+#include <GL/glcorearb.h>
 #include <glm/glm.hpp>
 
 using namespace std;
@@ -18,7 +18,7 @@ inline static const Matrix *MatrixArrayCast(const GLfloat *values)
 	return reinterpret_cast<const Matrix *>(values);
 }
 
-inline static ProgramRef GetProgram(GLuint program)
+inline static auto GetProgram(GLuint program)
 {
 	return Context::GetCurrent()->GetShaderLayer()->GetProgram(program);
 }

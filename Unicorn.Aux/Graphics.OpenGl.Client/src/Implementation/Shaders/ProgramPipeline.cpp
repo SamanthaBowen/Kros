@@ -1,13 +1,12 @@
-#include "ProgramPipelineRef.hpp"
+#include "ProgramPipeline.hpp"
 
 #include <iostream>
-
 #include "Originals/gl_core/ProgramPipeline.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
-void ProgramPipelineRef::GetParameter(GLenum pname, GLint &param)
+void ProgramPipeline::GetParameter(GLenum pname, GLint &param)
 {
 	switch (pname)
 	{
@@ -17,7 +16,7 @@ void ProgramPipelineRef::GetParameter(GLenum pname, GLint &param)
 	}
 }
 
-void ProgramPipelineRef::GetParameter(GLenum pname, GLint (&param)[])
+void ProgramPipeline::GetParameter(GLenum pname, GLint (&param)[])
 {
 	switch (pname)
 	{
@@ -27,7 +26,7 @@ void ProgramPipelineRef::GetParameter(GLenum pname, GLint (&param)[])
 	}
 }
 
-basic_string<GLchar> ProgramPipelineRef::GetInfoLog()
+basic_string<GLchar> ProgramPipeline::GetInfoLog()
 {
 	// TODO: Custom Implementation
 
@@ -45,12 +44,12 @@ basic_string<GLchar> ProgramPipelineRef::GetInfoLog()
 	return infoLog;
 }
 
-void ProgramPipelineRef::UseStages(GLbitfield stages, ProgramRef program)
+void ProgramPipeline::UseStages(GLbitfield stages, Program program)
 {
 	Originals::gl_core::UseProgramStages(Id, stages, program.Id);
 }
 
-void ProgramPipelineRef::Validate()
+void ProgramPipeline::Validate()
 {
 	Originals::gl_core::ValidateProgramPipeline(Id);
 }

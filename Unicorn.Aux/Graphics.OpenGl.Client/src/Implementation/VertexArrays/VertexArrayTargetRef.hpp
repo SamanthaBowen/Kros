@@ -14,7 +14,7 @@
 #include <GL/gl.h>
 #endif
 
-#include "VertexArrayRef.hpp"
+#include "VertexArray.hpp"
 
 namespace Unicorn
 {
@@ -33,7 +33,7 @@ namespace detail
 		friend class detail::VertexArrayLayer;
 
 		public:
-			void Bind(VertexArrayRef vertexArray);
+			void Bind(VertexArray vertexArray);
 
 			void EnableAttributeArray(GLuint attributeArray);
 			void DisableAttributeArray(GLuint attributeArray);

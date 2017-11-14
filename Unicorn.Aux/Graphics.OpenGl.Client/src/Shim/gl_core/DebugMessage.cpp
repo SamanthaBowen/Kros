@@ -1,22 +1,27 @@
 #include <iostream>
 
+#include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include "Originals/gl_core.hpp"
-#include <GL/gl.h>
+#include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+
+static inline DebugMessageLayer *GetDebugMessageLayer()
+{
+	return Context::GetCurrent()->GetDebugMessageLayer();
+}
 
 extern "C"
 {
 	void glDebugMessageCallback(GLDEBUGPROC callback, const void *userParam)
 	{
-		Originals::gl_core::DebugMessageCallback(callback, userParam);
+		GetDebugMessageLayer()->SetCallback(callback, userParam);
 	}
 
 	void glDebugMessageControl(GLenum source, GLenum type, GLenum severity, GLsizei count, const GLuint *ids, GLboolean enabled)
 	{
-		Originals::gl_core::DebugMessageControl(source, type, severity, count, ids, enabled);
+		GetDebugMessageLayer()->SetControl(source, type, severity, count, ids, enabled != GL_FALSE);
 	}
 }
 

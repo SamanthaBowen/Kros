@@ -31,6 +31,7 @@
 #include "VertexArrays/VertexArrayLayer.hpp"
 #include "Viewports/ViewportLayer.hpp"
 #include "CompatibilityLayer.hpp"
+#include "DebugMessageLayer.hpp"
 #include "PostFragmentLayer.hpp"
 #include "RasterizationLayer.hpp"
 
@@ -54,6 +55,7 @@ namespace detail
 
 		private:
 			BufferObjectLayer mBufferObjectLayer;
+			DebugMessageLayer mDebugMessageLayer;
 			FramebufferLayer mFramebufferLayer;
 			PostFragmentLayer mPostFragmentLayer;
 			QueryLayer mQueryLayer;
@@ -77,6 +79,11 @@ namespace detail
 			inline BufferObjectLayer *GetBufferObjectLayer()
 			{
 				return &mBufferObjectLayer;
+			}
+
+			inline DebugMessageLayer *GetDebugMessageLayer()
+			{
+				return &mDebugMessageLayer;
 			}
 
 			inline FramebufferLayer *GetFramebufferLayer()
@@ -143,6 +150,9 @@ namespace detail
 			{
 				return PointerObject<const void *>(ptr);
 			}
+
+			// TODO: GetPrimitiveRestartIndex
+			void SetPrimitiveRestartIndex(GLuint index);
 
 			void DrawArrays(GLenum mode, GLint first, GLuint count);
 			void DrawArrayInstances(GLenum mode, GLuint first, GLuint count, GLuint baseInstance, GLsizei instanceCount);

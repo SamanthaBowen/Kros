@@ -115,6 +115,11 @@ GLenum Context::PopError()
 		return Originals::gl_core::GetError();
 }
 
+void Context::SetPrimitiveRestartIndex(GLuint index)
+{
+	Originals::gl_core::PrimitiveRestartIndex(index);
+}
+
 void Context::DrawArrays(GLenum mode, GLint first, GLuint count)
 {
 	//Draw([=]() { Originals::gl_core::DrawArrays(mode, first, count); });

@@ -1,15 +1,20 @@
+#include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
-#include "Originals/gl_core.hpp"
 #include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
+static inline Context *GetContext()
+{
+	return Context::GetCurrent();
+}
+
 extern "C"
 {
 	void glPrimitiveRestartIndex(GLuint index)
 	{
-		Originals::gl_core::PrimitiveRestartIndex(index);
+		GetContext()->SetPrimitiveRestartIndex(index);
 	}
 }
 

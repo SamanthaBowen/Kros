@@ -17,6 +17,7 @@
 
 #include "Framebuffer.hpp"
 #include "FramebufferTarget.hpp"
+#include "DrawFramebufferTarget.hpp"
 #include "ReadFramebufferTarget.hpp"
 
 #include "Renderbuffer.hpp"
@@ -44,7 +45,7 @@ namespace detail
 			constexpr Framebuffer GetFramebuffer(GLuint id);
 
 			FramebufferTarget GetFramebufferTarget(GLenum name);
-			constexpr FramebufferTarget GetDrawFramebufferTarget();
+			constexpr DrawFramebufferTarget GetDrawFramebufferTarget();
 			constexpr ReadFramebufferTarget GetReadFramebufferTarget();
 
 			Framebuffer GetCurrentDrawFramebuffer();
@@ -78,9 +79,9 @@ namespace detail
 		return Framebuffer(id);
 	}
 
-	constexpr FramebufferTarget FramebufferLayer::GetDrawFramebufferTarget()
+	constexpr DrawFramebufferTarget FramebufferLayer::GetDrawFramebufferTarget()
 	{
-		return FramebufferTarget(GL_DRAW_FRAMEBUFFER, GL_DRAW_FRAMEBUFFER_BINDING, &mCurrentDrawFramebuffer);
+		return DrawFramebufferTarget(&mCurrentDrawFramebuffer);
 	}
 
 	constexpr ReadFramebufferTarget FramebufferLayer::GetReadFramebufferTarget()

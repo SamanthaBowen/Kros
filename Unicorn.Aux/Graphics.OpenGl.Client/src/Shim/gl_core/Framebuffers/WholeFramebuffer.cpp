@@ -1,60 +1,64 @@
-#include "Implementation/ProcedureMap.hpp"
 #include "Implementation/Context.hpp"
-#include "Originals/gl_core/Framebuffer.hpp"
+#include "Implementation/ProcedureMap.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+
+static inline auto GetDrawFramebufferTarget()
+{
+	return Context::GetCurrent()->GetFramebufferLayer()->GetDrawFramebufferTarget();
+}
 
 extern "C"
 {
 	void glClear(GLbitfield mask)
 	{
-		Originals::gl_core::Clear(mask);
+		GetDrawFramebufferTarget().Clear(mask);
 	}
 
 	void glClearColor(GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha)
 	{
-		Originals::gl_core::ClearColor(red, green, blue, alpha);
+		GetDrawFramebufferTarget().SetClearColor(red, green, blue, alpha);
 	}
 
 	void glClearDepth(GLdouble depth)
 	{
-		Originals::gl_core::ClearDepth(depth);
+		GetDrawFramebufferTarget().SetClearDepth(depth);
 	}
 
 	void glClearDepthf(GLfloat depth)
 	{
-		Originals::gl_core::ClearDepthf(depth);
+		GetDrawFramebufferTarget().SetClearDepth(depth);
 	}
 
 	void glClearStencil(GLint s)
 	{
-		Originals::gl_core::ClearStencil(s);
+		GetDrawFramebufferTarget().SetClearStencil(s);
 	}
 
 	void glColorMask(GLboolean red, GLboolean green, GLboolean blue, GLboolean alpha)
 	{
-		Originals::gl_core::ColorMask(red, green, blue, alpha);
+		GetDrawFramebufferTarget().SetColorMask(red != GL_FALSE, green != GL_FALSE, blue != GL_FALSE, alpha != GL_FALSE);
 	}
 
 	void glColorMaski(GLuint buf, GLboolean red, GLboolean green, GLboolean blue, GLboolean alpha)
 	{
-		Originals::gl_core::ColorMaski(buf, red, green, blue, alpha);
+		GetDrawFramebufferTarget().SetColorMask(buf, red != GL_FALSE, green != GL_FALSE, blue != GL_FALSE, alpha != GL_FALSE);
 	}
 
 	void glDepthMask(GLboolean flag)
 	{
-		Originals::gl_core::DepthMask(flag);
+		GetDrawFramebufferTarget().SetDepthMask(flag != GL_FALSE);
 	}
 
 	void glStencilMask(GLuint mask)
 	{
-		Originals::gl_core::StencilMask(mask);
+		GetDrawFramebufferTarget().SetStencilMask(mask);
 	}
 
 	void glStencilMaskSeparate(GLenum face, GLuint mask)
 	{
-		Originals::gl_core::StencilMaskSeparate(face, mask);
+		GetDrawFramebufferTarget().SetStencilMask(face, mask);
 	}
 }
 

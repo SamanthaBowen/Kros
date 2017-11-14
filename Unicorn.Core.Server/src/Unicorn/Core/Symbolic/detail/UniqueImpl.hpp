@@ -3,28 +3,30 @@
 
 #include <memory>
 
-#include "Unicorn/Core/Runtime.hpp"
+#include "Unicorn/Core/RemoteObject.hpp"
 
 namespace Unicorn
 {
 namespace Core
 {
-namespace Symbolic
-{
-namespace detail
-{
-	class UniqueImpl
+	class Runtime;
+
+	namespace Symbolic
 	{
-		public:
-			~UniqueImpl();
-		protected:
-			UniqueImpl(std::shared_ptr<Runtime> &&runtime, uint32_t halfIndex);
-		private:
-			std::shared_ptr<Runtime> mRuntime;
-			uint32_t mHalfIndex;
-	};
-}
-}
+	namespace detail
+	{
+		class UniqueImpl :
+			public RemoteObject
+		{
+			public:
+				virtual ~UniqueImpl() = default;
+			protected:
+				UniqueImpl(std::shared_ptr<Runtime> &&runtime);
+			private:
+				std::shared_ptr<Runtime> mRuntime;
+		};
+	}
+	}
 }
 }
 

@@ -25,8 +25,6 @@ namespace Core
 		private:
 			RemoteReference mRef;
 			std::vector<std::shared_ptr<Domain>> mHosts;
-
-			RemoteObject(RemoteReference ref);
 	};
 }
 }

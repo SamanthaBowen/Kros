@@ -1,27 +1,34 @@
 #ifndef Unicorn_Core_Symbolic_detail_ProcedureImpl_hpp
 #define Unicorn_Core_Symbolic_detail_ProcedureImpl_hpp
 
-#include <Unicorn/Core/Symbolic/detail/UniqueImpl.hpp>
+#include "UniqueImpl.hpp"
 
 namespace Unicorn
 {
 namespace Core
 {
-namespace Symbolic
-{
-namespace detail
-{
-	class ProcedureImpl :
-		public UniqueImpl
+	namespace detail
 	{
-		private:
-			inline ProcedureImpl(uint64_t index) :
-				UniqueImpl(index)
-			{
-			}
-	};
-}
-}
+		class RemoteObjectManager;
+	}
+
+	namespace Symbolic
+	{
+	namespace detail
+	{
+		class ProcedureImpl :
+			public UniqueImpl
+		{
+			friend class Core::detail::RemoteObjectManager;
+
+			private:
+				inline ProcedureImpl(RemoteReference reference) :
+					UniqueImpl(reference)
+				{
+				}
+		};
+	}
+	}
 }
 }
 

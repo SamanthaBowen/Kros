@@ -2,10 +2,12 @@
 #define Unicorn_Core_Symbolic_Namespace_hpp
 
 #include <memory>
+#include <boost/endian/conversion.hpp>
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Expressions/Expression.hpp"
+#include "Unicorn/Core/RemoteReference.hpp"
 
 namespace Unicorn
 {
@@ -15,31 +17,25 @@ namespace Core
 
 	namespace Symbolic
 	{
-		class Namespace;
-	}
-
-	namespace CurrentContext
-	{
-		Symbolic::Namespace GetNamespace(uint64_t index);
-		uint64_t GetNamespaceIndex(const Symbolic::Namespace &namespace_);
-	}
-
-	namespace Symbolic
-	{
 		namespace detail
 		{
 			class NamespaceImpl;
 		}
 
+		namespace Codecs
+		{
+			template <boost::endian::order EncodedOrder>
+			class UniqueCodec;
+		}
+
 		class Namespace
 		{
 			friend class Core::Context;
-			friend Namespace CurrentContext::GetNamespace(uint64_t index);
-			friend uint64_t CurrentContext::GetNamespaceIndex(const Namespace &namespace_);
+
+			template <boost::endian::order EncodedOrder>
+			friend class Codecs::UniqueCodec;
 
 			public:
-				static constexpr uint64_t RootNamespaceIndex = 0;
-
 				static Namespace GetRootNamespace();
 
 				// Implicit Conversions
@@ -56,6 +52,7 @@ namespace Core
 				size_t hash_code() const;
 				Utils::Text::utf8 to_string() const;
 
+				RemoteReference GetRemoteReference() const;
 				// TODO: std::optional<Utils::poly<Expression>> GetUniqueExpression() const;
 			private:
 				static std::unordered_map<std::type_index, std::unique_ptr<Expressions::Expression>(*)()> sMappingFunctions;

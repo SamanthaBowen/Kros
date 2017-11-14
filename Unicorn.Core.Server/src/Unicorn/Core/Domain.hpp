@@ -79,7 +79,7 @@ namespace Core
 			std::mutex mInterfacesMutex;
 
 			// Uniques
-			detail::Indexing<std::shared_ptr<Symbolic::detail::UniqueImpl>, uint64_t> mUsingUniques;
+			std::unordered_map<RemoteReference, std::shared_ptr<Symbolic::detail::UniqueImpl>> mUsingUniques;
 
 			// Remote Objects
 			std::unordered_map<RemoteReference, std::weak_ptr<RemoteObject>> mHostedObjects;
@@ -108,9 +108,9 @@ namespace Core
 			std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id);
 			std::shared_ptr<Runtime> GetExportingRuntime(const std::shared_ptr<Symbolic::Interface> &interface);
 
-			// Namespaces
-			std::shared_ptr<Symbolic::detail::UniqueImpl> GetUnique(uint64_t index);
-			uint64_t GetUniqueIndex(const std::shared_ptr<Symbolic::detail::UniqueImpl> &unique);
+			// Uniques
+			std::shared_ptr<Symbolic::detail::UniqueImpl> GetUnique(RemoteReference ref);
+			void FreeUnique(RemoteReference ref);
 
 			// Remote Objects
 			std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref);

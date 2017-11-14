@@ -9,6 +9,7 @@
 
 #include "Runtime.hpp"
 #include "detail/LocalRuntime.hpp"
+#include "detail/RemoteObjectManager.hpp"
 #include "detail/RuntimeProtocol.hpp"
 #include "Symbolic/detail/UniqueImpl.hpp"
 #include "Symbolic/detail/NamespaceImpl.hpp"
@@ -49,17 +50,9 @@ namespace
 		return sInterfacesMutex;
 	}
 
-	auto &GetUniques()
-	{
-		static unordered_map<uint64_t, shared_ptr<UniqueImpl>> sUniques
-		{
-			{Namespace::RootNamespaceIndex, NamespaceImpl::GetRootNamespace()}
-		};
-
-		return sUniques;
-	}
-
-	// TODO: GetUniquesMutex;
+	/* TODO: Remote Objects
+		unordered_map<RemoteReference, shared_ptr<RemoteObject>> gRemotelyUsedObjects;
+	*/
 }
 
 const shared_ptr<Context> &Context::GetCurrent()
@@ -113,43 +106,17 @@ shared_ptr<Interface> CurrentContext::ExportInterface(const Id &id)
 	return interface;
 }
 
-Namespace CurrentContext::GetNamespace(uint64_t index)
-{
-	// TODO: Lock
-
-	return Namespace(static_pointer_cast<NamespaceImpl>(GetUniques().at(index)));
-}
-
-Function CurrentContext::GetFunction(uint64_t index)
-{
-	// TODO: Lock
-
-	return Function(static_pointer_cast<FunctionImpl>(GetUniques().at(index)));
-}
-
-Procedure CurrentContext::GetProcedure(uint64_t index)
-{
-	// TODO: Lock
-
-	return Procedure(static_pointer_cast<ProcedureImpl>(GetUniques().at(index)));
-}
-
-uint64_t CurrentContext::GetNamespaceIndex(const Namespace &namespace_)
-{
-	return namespace_.mImpl->mIndex;
-}
-
-uint64_t CurrentContext::GetFunctionIndex(const Function &function)
-{
-	return function.mImpl->mIndex;
-}
-
-uint64_t CurrentContext::GetProcedureIndex(const Procedure &procedure)
-{
-	return procedure.mImpl->mIndex;
-}
-
 SymbolicObject CurrentContext::EvaluateImpl(const Expression &expression)
 {
 	return LocalRuntime::GetInstance()->RemoteEvaluateImpl(expression);
+}
+
+shared_ptr<RemoteObject> CurrentContext::GetRemoteObject(RemoteReference reference)
+{
+	return RemoteObjectManager::GetInstance().Use(reference);
+}
+
+RemoteReference CurrentContext::GetRemoteReference(const std::shared_ptr<RemoteObject> &object)
+{
+	return RemoteObjectManager::GetInstance().GetReference(object);
 }

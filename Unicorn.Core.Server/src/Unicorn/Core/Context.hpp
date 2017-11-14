@@ -33,34 +33,19 @@ namespace Core
 		return Context::GetCurrent()->ExportInterface(id);
 	}
 
-	inline Symbolic::Namespace CurrentContext::GetNamespace(uint64_t index)
+	inline Symbolic::Namespace CurrentContext::GetNamespace(RemoteReference remoteReference)
 	{
-		return Context::GetCurrent()->GetNamespace(index);
+		return Context::GetCurrent()->GetNamespace(remoteReference);
 	}
 
-	inline Symbolic::Function CurrentContext::GetFunction(uint64_t index)
+	inline Symbolic::Function CurrentContext::GetFunction(RemoteReference remoteReference)
 	{
-		return Context::GetCurrent()->GetFunction(index);
+		return Context::GetCurrent()->GetFunction(remoteReference);
 	}
 
-	inline Symbolic::Procedure CurrentContext::GetProcedure(uint64_t index)
+	inline Symbolic::Procedure CurrentContext::GetProcedure(RemoteReference remoteReference)
 	{
-		return Context::GetCurrent()->GetProcedure(index);
-	}
-
-	inline uint64_t CurrentContext::GetNamespaceIndex(const Symbolic::Namespace &namespace_)
-	{
-		return Context::GetCurrent()->GetNamespaceIndex(namespace_);
-	}
-
-	inline uint64_t CurrentContext::GetFunctionIndex(const Symbolic::Function &function)
-	{
-		return Context::GetCurrent()->GetFunctionIndex(function);
-	}
-
-	inline uint64_t CurrentContext::GetProcedureIndex(const Symbolic::Procedure &procedure)
-	{
-		return Context::GetCurrent()->GetProcedureIndex(procedure);
+		return Context::GetCurrent()->GetProcedure(remoteReference);
 	}
 
 	inline Symbolic::SymbolicObject CurrentContext::EvaluateImpl(const Symbolic::Expressions::Expression &expression)

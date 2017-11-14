@@ -30,17 +30,13 @@ namespace Codecs
 
 				/* TODO:
 				auto domain = Context::GetCurrent()->GetDomain();
-				std::shared_ptr<RemoteObject> obj;
 
-				if (ref.Domain == domain.get())
-				{
-					obj = domain->GetOrCreateRemoteObject(ref);
+				if (object is hosted by domain)
 					domain->HostObject(obj);
-				}
-				else
-					obj = domain->GetRemoteObject(ref);
+				else if (domain->mUsingObjects.count(ref) <= 0)
+					throw some sort of exception;
 
-				return U(obj);
+				return U(CurrentContext::GetRemoteObject(ref));
 				*/
 			}
 

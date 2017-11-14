@@ -46,34 +46,19 @@ const std::shared_ptr<Context> &Context::GetCurrent()
 	return GetContextStack().top();
 }
 
-Namespace Context::GetNamespace(uint64_t index)
+Namespace Context::GetNamespace(RemoteReference remoteReference)
 {
-	return Namespace(static_pointer_cast<NamespaceImpl>(GetUnique(index)));
+	return Namespace(static_pointer_cast<NamespaceImpl>(GetUnique(remoteReference)));
 }
 
-Function Context::GetFunction(uint64_t index)
+Function Context::GetFunction(RemoteReference remoteReference)
 {
-	return Function(static_pointer_cast<FunctionImpl>(GetUnique(index)));
+	return Function(static_pointer_cast<FunctionImpl>(GetUnique(remoteReference)));
 }
 
-Procedure Context::GetProcedure(uint64_t index)
+Procedure Context::GetProcedure(RemoteReference remoteReference)
 {
-	return Procedure(static_pointer_cast<ProcedureImpl>(GetUnique(index)));
-}
-
-uint64_t Context::GetNamespaceIndex(const Namespace &namespace_)
-{
-	return GetUniqueIndex(static_pointer_cast<UniqueImpl>(namespace_.mImpl));
-}
-
-uint64_t Context::GetFunctionIndex(const Function &function)
-{
-	return GetUniqueIndex(static_pointer_cast<UniqueImpl>(function.mImpl));
-}
-
-uint64_t Context::GetProcedureIndex(const Procedure &procedure)
-{
-	return GetUniqueIndex(static_pointer_cast<UniqueImpl>(procedure.mImpl));
+	return Procedure(static_pointer_cast<ProcedureImpl>(GetUnique(remoteReference)));
 }
 
 namespace

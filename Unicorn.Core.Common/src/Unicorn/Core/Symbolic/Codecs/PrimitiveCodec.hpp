@@ -1,7 +1,9 @@
 #ifndef Unicorn_Core_Symbolic_Codecs_PrimitiveCodec_hpp
 #define Unicorn_Core_Symbolic_Codecs_PrimitiveCodec_hpp
 
+#include <deque>
 #include <vector>
+
 #include <boost/endian/conversion.hpp>
 
 namespace Unicorn

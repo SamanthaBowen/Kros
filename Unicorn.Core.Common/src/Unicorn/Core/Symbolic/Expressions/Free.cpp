@@ -1,6 +1,5 @@
 #include "Free.hpp"
 
-#include <iomanip>
 #include <memory>
 #include <Unicorn/Utils/Hash/hash.hpp>
 
@@ -51,16 +50,7 @@ DEFINE_CLONE_OVERRIDES(Expression, Free);
 
 utf8 Free::ToString() const
 {
-	stringstream strs;
-
-	strs
-		<< u8"¡free(["
-		<< setfill('0') << setw(16) << mRemoteReference.Domain
-		<< ", "
-		<< setfill('0') << setw(16) << mRemoteReference.LocalReference
-		<< "])";
-
-	return strs.str();
+	return u8"¡free(" + mRemoteReference.to_string() + ")";
 }
 
 Expression::ExpressionType Free::GetType() const

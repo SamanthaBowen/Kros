@@ -47,18 +47,11 @@ shared_ptr<Interface> WrapperContext::ExportInterface(const Id &id)
 	return mInnerContext->ExportInterface(id);
 }
 
-shared_ptr<UniqueImpl> WrapperContext::GetUnique(uint64_t index)
+shared_ptr<UniqueImpl> WrapperContext::GetUnique(RemoteReference remoteReference)
 {
 	// TODO: Check Outer Permissions.
 
-	return mInnerContext->GetUnique(index);
-}
-
-uint64_t WrapperContext::GetUniqueIndex(const std::shared_ptr<Symbolic::detail::UniqueImpl> &unique)
-{
-	// TODO: Check Outer Permissions.
-
-	return mInnerContext->GetUniqueIndex(unique);
+	return mInnerContext->GetUnique(remoteReference);
 }
 
 shared_ptr<RemoteObject> WrapperContext::GetRemoteObject(RemoteReference ref)

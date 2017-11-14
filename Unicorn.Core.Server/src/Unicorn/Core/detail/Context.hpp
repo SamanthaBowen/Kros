@@ -50,12 +50,9 @@ namespace Core
 		std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id);
 
 		// Uniques
-		Symbolic::Namespace GetNamespace(uint64_t index);
-		Symbolic::Function GetFunction(uint64_t index);
-		Symbolic::Procedure GetProcedure(uint64_t index);
-		uint64_t GetNamespaceIndex(const Symbolic::Namespace &namespace_);
-		uint64_t GetFunctionIndex(const Symbolic::Function &function);
-		uint64_t GetProcedureIndex(const Symbolic::Procedure &procedure);
+		Symbolic::Namespace GetNamespace(RemoteReference remoteReference);
+		Symbolic::Function GetFunction(RemoteReference remoteReference);
+		Symbolic::Procedure GetProcedure(RemoteReference remoteReference);
 
 		// Evaluation
 		Symbolic::SymbolicObject EvaluateImpl(const Symbolic::Expressions::Expression &expression);
@@ -82,12 +79,9 @@ namespace Core
 			virtual std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id) = 0;
 
 			// Uniques
-			Symbolic::Namespace GetNamespace(uint64_t index);
-			Symbolic::Function GetFunction(uint64_t index);
-			Symbolic::Procedure GetProcedure(uint64_t index);
-			uint64_t GetNamespaceIndex(const Symbolic::Namespace &namespace_);
-			uint64_t GetFunctionIndex(const Symbolic::Function &function);
-			uint64_t GetProcedureIndex(const Symbolic::Procedure &procedure);
+			Symbolic::Namespace GetNamespace(RemoteReference remoteReference);
+			Symbolic::Function GetFunction(RemoteReference remoteReference);
+			Symbolic::Procedure GetProcedure(RemoteReference remoteReference);
 
 			// Evaluation
 			Symbolic::SymbolicObject EvaluateImpl(const Symbolic::Expressions::Expression &expression);
@@ -101,8 +95,7 @@ namespace Core
 			std::shared_ptr<TModule> GetModule(const Utils::Id &id);
 
 			// Uniques
-			virtual std::shared_ptr<Symbolic::detail::UniqueImpl> GetUnique(uint64_t index) = 0;
-			virtual uint64_t GetUniqueIndex(const std::shared_ptr<Symbolic::detail::UniqueImpl> &unique) = 0;
+			virtual std::shared_ptr<Symbolic::detail::UniqueImpl> GetUnique(RemoteReference remoteReference) = 0;
 	};
 }
 }

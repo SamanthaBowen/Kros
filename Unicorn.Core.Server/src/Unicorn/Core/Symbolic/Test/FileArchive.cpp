@@ -110,14 +110,7 @@ FileArchive &FileArchive::operator<<(const Symbol &symbol)
 
 FileArchive &FileArchive::operator<<(const RemoteReference &remoteReference)
 {
-	uint64_t unit = native_to_little(remoteReference.Domain);
-	uint64_t local = native_to_little(remoteReference.LocalReference);
-
-	for (int i = 0; i < sizeof(unit); ++i)
-		mData.push_back(reinterpret_cast<unsigned char*>(&unit)[i]);
-
-	for (int i = 0; i < sizeof(local); ++i)
-		mData.push_back(reinterpret_cast<unsigned char*>(&local)[i]);
+	Codecs::RemoteReferenceCodec<order::little>().Write(remoteReference, mData);
 
 	return *this;
 }
@@ -160,24 +153,9 @@ FileArchive &FileArchive::operator>>(Symbol &symbol)
 	return *this;
 }
 
-FileArchive &FileArchive::operator>>(RemoteReference &symbol)
+FileArchive &FileArchive::operator>>(RemoteReference &remoteReference)
 {
-	uint64_t unit;
-	uint64_t local;
-
-	for (int i = 0; i < sizeof(unit); ++i)
-	{
-		reinterpret_cast<unsigned char*>(&unit)[i] = mData.front();
-		mData.pop_front();
-	}
-
-	for (int i = 0; i < sizeof(local); ++i)
-	{
-		reinterpret_cast<unsigned char*>(&local)[i] = mData.front();
-		mData.pop_front();
-	}
-
-	symbol = RemoteReference(little_to_native(unit), little_to_native(local));
+	remoteReference = Codecs::RemoteReferenceCodec<order::little>().Read<RemoteReference>(mData);
 
 	return *this;
 }

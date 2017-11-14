@@ -203,18 +203,20 @@ shared_ptr<Runtime> Domain::GetExportingRuntime(const shared_ptr<Interface> &int
 	return nullptr;
 }
 
-std::shared_ptr<Symbolic::detail::UniqueImpl> Domain::GetUnique(uint64_t index)
+std::shared_ptr<Symbolic::detail::UniqueImpl> Domain::GetUnique(RemoteReference ref)
 {
 	// TODO: shared_lock lk;
 
-	return mUsingUniques[index];
+	return mUsingUniques.at(ref);
 }
 
-uint64_t Domain::GetUniqueIndex(const std::shared_ptr<Symbolic::detail::UniqueImpl> &unique)
+void Domain::FreeUnique(RemoteReference ref)
 {
-	// TODO: shared_lock lk;
+	// TODO: Lock
 
-	return mUsingUniques.GetIndexOf(unique);
+	mUsingUniques.erase(ref);
+
+	// TODO: Hosting Uniques?
 }
 
 shared_ptr<RemoteObject> Domain::GetRemoteObject(RemoteReference ref)
@@ -275,6 +277,8 @@ void Domain::FreeRemoteObject(RemoteReference ref)
 	{
 		auto weakPtr = mHostedObjects.at(ref);
 		mHostedObjects.erase(ref);
+
+		// TODO: Notify domain?
 
 		if (!weakPtr.expired())
 			throw logic_error("Remote Object was still in use by other Domains.");

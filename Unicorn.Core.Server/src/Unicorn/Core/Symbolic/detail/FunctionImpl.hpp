@@ -15,8 +15,8 @@ namespace detail
 		public UniqueImpl
 	{
 		private:
-			inline FunctionImpl(std::shared_ptr<Runtime> &&runtime, uint32_t halfIndex) :
-				UniqueImpl(std::move(runtime), halfIndex)
+			inline FunctionImpl(std::shared_ptr<Runtime> &&runtime, RemoteReference remoteReference) :
+				UniqueImpl(std::move(runtime), remoteReference)
 			{
 			}
 	};

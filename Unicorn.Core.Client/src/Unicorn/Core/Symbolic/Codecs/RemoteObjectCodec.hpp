@@ -2,7 +2,7 @@
 #define Unicorn_Core_Symbolic_Codecs_RemoteObjectCodec_hpp
 
 #include "Unicorn/Core/Context.hpp"
-//#include "Unicorn/Core/RemoteObject.hpp"
+#include "Unicorn/Core/detail/RemoteObjectManager.hpp"
 #include "Unicorn/Core/Symbolic/Codecs/RemoteReferenceCodec.hpp"
 
 namespace Unicorn
@@ -13,6 +13,27 @@ namespace Symbolic
 {
 namespace Codecs
 {
+	namespace detail
+	{
+		template <typename T>
+		struct RemoteObjectConverter
+		{
+			T operator()(std::shared_ptr<RemoteObject> &&obj) const
+			{
+				return T(std::move(obj));
+			}
+		};
+
+		template <typename Te>
+		struct RemoteObjectConverter<std::shared_ptr<Te>>
+		{
+			std::shared_ptr<Te> operator()(std::shared_ptr<RemoteObject> &&obj) const
+			{
+				return std::static_pointer_cast<Te>(std::move(obj));
+			}
+		};
+	}
+
 	template <boost::endian::order EncodedOrder = boost::endian::order::native>
 	class RemoteObjectCodec
 	{
@@ -24,11 +45,8 @@ namespace Codecs
 			{
 				// Read from System to Local
 
-				throw std::logic_error("Not yet implemented.");
-
 				auto ref = RemoteReferenceCodec<EncodedOrder>().template Read<RemoteReference>(in);
-
-				// TODO:
+				return detail::RemoteObjectConverter<U>()(Core::detail::RemoteObjectManager::GetInstance().Use(ref));
 			}
 
 			static constexpr size_t GetWriteSize()
@@ -48,10 +66,8 @@ namespace Codecs
 
 				throw std::logic_error("Not yet implemented.");
 
-				// TODO: auto ref = Context::GetRemoteReference(obj);
-				// TODO:
-
-				// TODO: RemoteReferenceCodec<EncodedOrder>().Write(ref, out);
+				auto ref = Core::detail::RemoteObjectManager::GetInstance().Host(obj);
+				RemoteReferenceCodec<EncodedOrder>().Write(ref, out);
 			}
 	};
 }

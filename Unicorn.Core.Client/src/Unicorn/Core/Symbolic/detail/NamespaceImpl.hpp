@@ -7,23 +7,28 @@ namespace Unicorn
 {
 namespace Core
 {
-namespace Symbolic
-{
-namespace detail
-{
-	class NamespaceImpl :
-		public UniqueImpl
+	namespace detail
 	{
-		public:
-			static std::shared_ptr<NamespaceImpl> GetRootNamespace();
-		private:
-			inline NamespaceImpl(uint64_t index) :
-				UniqueImpl(index)
-			{
-			}
-	};
-}
-}
+		class RemoteObjectManager;
+	}
+
+	namespace Symbolic
+	{
+	namespace detail
+	{
+		class NamespaceImpl :
+			public UniqueImpl
+		{
+			friend class Core::detail::RemoteObjectManager;
+
+			private:
+				inline NamespaceImpl(RemoteReference reference) :
+					UniqueImpl(reference)
+				{
+				}
+		};
+	}
+	}
 }
 }
 

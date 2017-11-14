@@ -89,14 +89,9 @@ shared_ptr<Interface> Runtime::ExportInterface(const Utils::Id &id)
 	return interface;
 }
 
-shared_ptr<UniqueImpl> Runtime::GetUnique(uint64_t index)
+shared_ptr<UniqueImpl> Runtime::GetUnique(RemoteReference remoteReference)
 {
-	return mDomain->GetUnique(index);
-}
-
-uint64_t Runtime::GetUniqueIndex(const shared_ptr<UniqueImpl> &unique)
-{
-	return mDomain->GetUniqueIndex(unique);
+	return mDomain->GetUnique(remoteReference);
 }
 
 shared_ptr<RemoteObject> Runtime::GetRemoteObject(RemoteReference ref)

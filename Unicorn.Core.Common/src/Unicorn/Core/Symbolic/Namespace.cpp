@@ -5,21 +5,10 @@
 using namespace std;
 using namespace Unicorn::Utils::Text;
 
+using namespace Unicorn::Core;
 using namespace Unicorn::Core::Symbolic;
 using namespace Unicorn::Core::Symbolic::detail;
 using namespace Unicorn::Core::Symbolic::Expressions;
-
-namespace Unicorn
-{
-namespace Core
-{
-namespace CurrentContext
-{
-	Namespace GetNamespace(uint64_t index);
-	uint64_t GetNamespaceIndex(const Namespace &namespace_);
-}
-}
-}
 
 decltype(Namespace::sMappingFunctions) Namespace::sMappingFunctions =
 {
@@ -37,9 +26,20 @@ decltype(Namespace::sMappingFunctions) Namespace::sMappingFunctions =
 	{ typeid(double), []() { return Common::Standard::Float::Apply(64).clone_unique(); } }
 };
 
+namespace Unicorn
+{
+namespace Core
+{
+namespace CurrentContext
+{
+	RemoteReference GetRemoteReference(const std::shared_ptr<RemoteObject> &object);
+}
+}
+}
+
 Namespace Namespace::GetRootNamespace()
 {
-	return CurrentContext::GetNamespace(RootNamespaceIndex);
+	// TODO: Implement.
 }
 
 unique_ptr<Expression> Namespace::Express(std::type_index typeIndex)
@@ -54,9 +54,4 @@ Namespace::Namespace(std::type_index typeIndex)
 {
 	// TODO: Implement
 	throw logic_error("Internal Error: Conversion from C++ type_info to Symbolic namespace not yet supported.");
-}
-
-utf8 Namespace::to_string() const
-{
-	return "namespace("s + CurrentContext::GetNamespaceIndex(*this) + ")"s;
 }

@@ -2,9 +2,12 @@
 #define Unicorn_Core_Symbolic_Procedure_hpp
 
 #include <memory>
+#include <boost/endian/conversion.hpp>
 
 #include <Unicorn/Utils/Hash/hash.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
+
+#include "Unicorn/Core/RemoteReference.hpp"
 
 namespace Unicorn
 {
@@ -14,27 +17,23 @@ namespace Core
 
 	namespace Symbolic
 	{
-		class Procedure;
-	}
-
-	namespace CurrentContext
-	{
-		Symbolic::Procedure GetProcedure(uint64_t index);
-		uint64_t GetProcedureIndex(const Symbolic::Procedure &procedure);
-	}
-
-	namespace Symbolic
-	{
 		namespace detail
 		{
 			class ProcedureImpl;
 		}
 
+		namespace Codecs
+		{
+			template <boost::endian::order EncodedOrder>
+			class UniqueCodec;
+		}
+
 		class Procedure
 		{
 			friend class Core::Context;
-			friend Procedure CurrentContext::GetProcedure(uint64_t index);
-			friend uint64_t CurrentContext::GetProcedureIndex(const Procedure &procedure);
+
+			template <boost::endian::order EncodedOrder>
+			friend class Codecs::UniqueCodec;
 
 			public:
 				// Implicit Conversions
@@ -49,6 +48,8 @@ namespace Core
 
 				size_t hash_code() const;
 				Utils::Text::utf8 to_string() const;
+
+				RemoteReference GetRemoteReference() const;
 			private:
 				std::shared_ptr<detail::ProcedureImpl> mImpl;
 

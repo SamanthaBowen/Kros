@@ -60,8 +60,7 @@ namespace Core
 			void ImportInterface(const std::shared_ptr<Symbolic::Interface> &interface, uint32_t halfIndex);
 
 			// Uniques
-			virtual std::shared_ptr<Symbolic::detail::UniqueImpl> GetUnique(uint64_t index) override final;
-			virtual uint64_t GetUniqueIndex(const std::shared_ptr<Symbolic::detail::UniqueImpl> &unique) override final;
+			virtual std::shared_ptr<Symbolic::detail::UniqueImpl> GetUnique(RemoteReference remoteReference) override final;
 	};
 }
 }

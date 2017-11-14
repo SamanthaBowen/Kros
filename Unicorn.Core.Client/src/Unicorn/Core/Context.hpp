@@ -12,6 +12,8 @@ namespace Unicorn
 {
 namespace Core
 {
+	class RemoteObject;
+
 	namespace Symbolic
 	{
 		class Interface;
@@ -33,18 +35,15 @@ namespace Core
 		std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id);
 		std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id);
 
-		// Uniques
-		Symbolic::Namespace GetNamespace(uint64_t index);
-		Symbolic::Function GetFunction(uint64_t index);
-		Symbolic::Procedure GetProcedure(uint64_t index);
-		uint64_t GetNamespaceIndex(const Symbolic::Namespace &namespace_);
-		uint64_t GetFunctionIndex(const Symbolic::Function &function);
-		uint64_t GetProcedureIndex(const Symbolic::Procedure &procedure);
-
+		// Evaluation
 		template <typename T>
 		T Evaluate(const Symbolic::Expressions::Expression &expression);
 
 		Symbolic::SymbolicObject EvaluateImpl(const Symbolic::Expressions::Expression &expression);
+
+		// Remote Objects
+		std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference reference);
+		RemoteReference GetRemoteReference(const std::shared_ptr<RemoteObject> &object);
 	}
 
 	class Context
@@ -55,6 +54,7 @@ namespace Core
 }
 }
 
+#include "RemoteObject.hpp"
 #include "Unicorn/Core/Symbolic/Interface.hpp"
 #include "Unicorn/Core/Symbolic/Symbol.hpp"
 #include "Unicorn/Core/Symbolic/SymbolicObject.hpp"

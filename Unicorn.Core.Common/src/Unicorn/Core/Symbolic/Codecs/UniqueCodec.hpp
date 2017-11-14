@@ -1,7 +1,7 @@
 #ifndef Unicorn_Core_Symbolic_Codecs_UniqueCodec_hpp
 #define Unicorn_Core_Symbolic_Codecs_UniqueCodec_hpp
 
-#include "PrimitiveCodec.hpp"
+#include "RemoteReferenceCodec.hpp"
 #include "Unicorn/Core/Symbolic/Namespace.hpp"
 #include "Unicorn/Core/Symbolic/Function.hpp"
 #include "Unicorn/Core/Symbolic/Procedure.hpp"
@@ -10,95 +10,102 @@ namespace Unicorn
 {
 namespace Core
 {
-	namespace CurrentContext
-	{
-		Symbolic::Namespace GetNamespace(uint64_t index);
-		Symbolic::Function GetFunction(uint64_t index);
-		Symbolic::Procedure GetProcedure(uint64_t index);
-		uint64_t GetNamespaceIndex(const Symbolic::Namespace &namespace_);
-		uint64_t GetFunctionIndex(const Symbolic::Function &function);
-		uint64_t GetProcedureIndex(const Symbolic::Procedure &procedure);
-	}
-
 	namespace Symbolic
 	{
-	namespace Codecs
-	{
-		template <boost::endian::order EncodedOrder = boost::endian::order::native>
-		class UniqueCodec
+		namespace detail
 		{
-			private:
-				using Index = uint64_t;
-				using IndexCodec = PrimitiveCodec<Index, EncodedOrder>;
-			public:
-				constexpr UniqueCodec() = default;
+			class NamespaceImpl;
+			class FunctionImpl;
+			class ProcedureImpl;
+		}
 
-				template <typename U, typename In>
-				auto Read(In &in) const ->
-					decltype(U(std::declval<Namespace>()))
-				{
-					const auto index = IndexCodec().template Read<Index>(in);
-					return U(CurrentContext::GetNamespace(index));
-				}
+		namespace Codecs
+		{
+			template <boost::endian::order EncodedOrder = boost::endian::order::native>
+			class UniqueCodec
+			{
+				private:
+					using InternalCodec = RemoteReferenceCodec<EncodedOrder>;
 
-				template <typename U, typename In>
-				auto Read(In &in) const ->
-					decltype(U(std::declval<Function>()))
-				{
-					const auto index = IndexCodec().template Read<Index>(in);
-					return U(CurrentContext::GetFunction(index));
-				}
+					Namespace ReadNamespace(RemoteReference ref) const;
+					Function ReadFunction(RemoteReference ref) const;
+					Procedure ReadProcedure(RemoteReference ref) const;
 
-				template <typename U, typename In>
-				auto Read(In &in) const ->
-					decltype(U(std::declval<Procedure>()))
-				{
-					const auto index = IndexCodec().template Read<Index>(in);
-					return U(CurrentContext::GetProcedure(index));
-				}
+					RemoteReference WriteNamespace(const Namespace &namespace_) const;
+					RemoteReference WriteFunction(const Function &function) const;
+					RemoteReference WriteProcedure(const Procedure &procedure) const;
+				public:
+					constexpr UniqueCodec() = default;
 
-				static constexpr size_t GetWriteSize()
-				{
-					return IndexCodec::GetWriteSize();
-				}
+					template <typename U, typename In>
+					auto Read(In &in) const ->
+						decltype(U(std::declval<Namespace>()))
+					{
+						auto ref = InternalCodec().template Read<RemoteReference>(in);
 
-				constexpr size_t GetWriteSize(const Namespace &obj) const
-				{
-					return GetWriteSize();
-				}
+						return U(ReadNamespace(ref));
+					}
 
-				constexpr size_t GetWriteSize(const Function &obj) const
-				{
-					return GetWriteSize();
-				}
+					template <typename U, typename In>
+					auto Read(In &in) const ->
+						decltype(U(std::declval<Function>()))
+					{
+						auto ref = InternalCodec().template Read<RemoteReference>(in);
 
-				constexpr size_t GetWriteSize(const Procedure &obj) const
-				{
-					return GetWriteSize();
-				}
+						return U(ReadFunction(ref));
+					}
 
-				template <typename Out>
-				void Write(const Namespace &obj, Out &out) const
-				{
-					const auto index = CurrentContext::GetNamespaceIndex(obj);
-					IndexCodec().Write(index, out);
-				}
+					template <typename U, typename In>
+					auto Read(In &in) const ->
+						decltype(U(std::declval<Procedure>()))
+					{
+						auto ref = InternalCodec().template Read<RemoteReference>(in);
 
-				template <typename Out>
-				void Write(const Function &obj, Out &out) const
-				{
-					const auto index = CurrentContext::GetFunctionIndex(obj);
-					IndexCodec().Write(index, out);
-				}
+						return U(ReadProcedure(ref));
+					}
 
-				template <typename Out>
-				void Write(const Procedure &obj, Out &out) const
-				{
-					const auto index = CurrentContext::GetProcedureIndex(obj);
-					IndexCodec().Write(index, out);
-				}
-		};
-	}
+					static constexpr size_t GetWriteSize()
+					{
+						return InternalCodec::GetWriteSize();
+					}
+
+					constexpr size_t GetWriteSize(const Namespace &obj) const
+					{
+						return GetWriteSize();
+					}
+
+					constexpr size_t GetWriteSize(const Function &obj) const
+					{
+						return GetWriteSize();
+					}
+
+					constexpr size_t GetWriteSize(const Procedure &obj) const
+					{
+						return GetWriteSize();
+					}
+
+					template <typename Out>
+					void Write(const Namespace &obj, Out &out) const
+					{
+						InternalCodec().Write(WriteNamespace(obj), out);
+					}
+
+					template <typename Out>
+					void Write(const Function &obj, Out &out) const
+					{
+						InternalCodec().Write(WriteFunction(obj), out);
+					}
+
+					template <typename Out>
+					void Write(const Procedure &obj, Out &out) const
+					{
+						InternalCodec().Write(WriteProcedure(obj), out);
+					}
+			};
+
+			extern template class UniqueCodec<boost::endian::order::big>;
+			extern template class UniqueCodec<boost::endian::order::little>;
+		}
 }
 }
 }

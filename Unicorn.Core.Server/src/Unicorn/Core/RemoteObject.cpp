@@ -6,13 +6,9 @@
 using namespace Unicorn::Core;
 
 RemoteObject::RemoteObject() :
-	RemoteObject(RemoteReference(uint64_t(System::GetCurrent().get()), uint64_t(this)))
+	RemoteObject(RemoteReference(uint64_t(this)))
 {
-}
-
-RemoteObject::RemoteObject(RemoteReference ref) :
-	mRef(ref)
-{
+	// TODO: How are RemoteObjects constructed?
 }
 
 RemoteObject::~RemoteObject()

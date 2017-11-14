@@ -23,16 +23,14 @@ namespace Codecs
 			template <typename U, typename In>
 			U Read(In &in) const
 			{
-				uint64_t unit = IndexCodec().template Read<uint64_t>(in);
-				uint64_t local = IndexCodec().template Read<uint64_t>(in);
-				return RemoteReference(unit, local);
+				uint64_t value = IndexCodec().template Read<uint64_t>(in);
+
+				return RemoteReference(value);
 			}
 
 			static constexpr size_t GetWriteSize()
 			{
-				return
-					IndexCodec().GetWriteSize() +
-					IndexCodec().GetWriteSize();
+				return IndexCodec().GetWriteSize();
 			}
 
 			constexpr size_t GetWriteSize(RemoteReference obj) const
@@ -43,8 +41,7 @@ namespace Codecs
 			template <typename Out>
 			void Write(RemoteReference obj, Out &out) const
 			{
-				IndexCodec().Write(obj.Domain, out);
-				IndexCodec().Write(obj.LocalReference, out);
+				IndexCodec().Write(obj.Value, out);
 			}
 	};
 }

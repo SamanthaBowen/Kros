@@ -15,6 +15,7 @@
 #endif
 
 #include "VertexArray.hpp"
+#include "../BufferObjects/BufferObject.hpp"
 
 namespace Unicorn
 {
@@ -38,11 +39,16 @@ namespace detail
 			void EnableAttributeArray(GLuint attributeArray);
 			void DisableAttributeArray(GLuint attributeArray);
 
-			// TODO: SetAttributeFormat(GLuint attribIndex, GLint size, GLenum type, [GLboolean normalized], GLuint relativeOffset);
-			// TODO: SetAttributeBinding(GLuint attributeIndex, GLuint bindingIndex)
-			// TODO: BindVertexBuffer(GLuint bindingIndex, BufferObjectRef buffer, GLintptr offset, GLsizei stride);
+			void SetAttributeFormatF(GLuint attribIndex, GLint size, GLenum type, bool normalized, GLuint relativeOffset);
+			void SetAttributeFormatI(GLuint attribIndex, GLint size, GLenum type, GLuint relativeOffset);
+			void SetAttributeFormatL(GLuint attribIndex, GLint size, GLenum type, GLuint relativeOffset);
+			void SetAttributeBinding(GLuint attributeIndex, GLuint bindingIndex);
+			void BindVertexBuffer(GLuint bindingIndex, BufferObject buffer, GLintptr offset, GLsizei stride);
 
-			// TODO: SetAttributePointer as defined by https://www.khronos.org/opengl/wiki/Vertex_Specification
+			// TODO: Implement these Client-Side as defined by https://www.khronos.org/opengl/wiki/Vertex_Specification
+			void SetAttributePointerF(GLuint index, GLint size, GLenum type, bool normalized, GLsizei stride, ptrdiff_t offset);
+			void SetAttributePointerI(GLuint index, GLint size, GLenum type, GLsizei stride, ptrdiff_t offset);
+			void SetAttributePointerL(GLuint index, GLint size, GLenum type, GLsizei stride, ptrdiff_t offset);
 
 			/* TODO: .
 				SetAttributeBindingDivisor
@@ -50,6 +56,8 @@ namespace detail
 
 				GetAttributePointer
 			*/
+
+			// TODO: Built-In Compatability Attributes like Vertex, Color, Normal, etc.
 		private:
 			constexpr VertexArrayTarget()
 			{

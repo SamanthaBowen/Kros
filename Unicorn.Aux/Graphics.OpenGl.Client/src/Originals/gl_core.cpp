@@ -247,10 +247,15 @@ DEFINE_ORIGINAL_GL(PauseTransformFeedback);
 DEFINE_ORIGINAL_GL(ResumeTransformFeedback);
 
 DEFINE_ORIGINAL_GL(BindVertexArray);
+DEFINE_ORIGINAL_GL(BindVertexBuffer);
 DEFINE_ORIGINAL_GL(DeleteVertexArrays);
 DEFINE_ORIGINAL_GL(DisableVertexAttribArray);
 DEFINE_ORIGINAL_GL(EnableVertexAttribArray);
 DEFINE_ORIGINAL_GL(GenVertexArrays);
+DEFINE_ORIGINAL_GL(VertexAttribBinding);
+DEFINE_ORIGINAL_GL(VertexAttribFormat);
+DEFINE_ORIGINAL_GL(VertexAttribIFormat);
+DEFINE_ORIGINAL_GL(VertexAttribLFormat);
 DEFINE_ORIGINAL_GL(VertexAttribPointer);
 DEFINE_ORIGINAL_GL(VertexAttribIPointer);
 DEFINE_ORIGINAL_GL(VertexAttribLPointer);

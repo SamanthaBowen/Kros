@@ -1,23 +1,14 @@
+#include <Unicorn/Utils/Plusplus.hpp>
+
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
 #include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Plusplus;
 
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
-
-template <typename T>
-inline static auto ArrayCast(const T *values)
-{
-	return reinterpret_cast<const T(*)[]>(values);
-}
-
-template <typename T>
-inline static auto ArrayCast(T *values)
-{
-	return reinterpret_cast<T(*)[]>(values);
-}
 
 static inline TransformFeedbackLayer *GetTransformFeedbackLayer()
 {
@@ -52,7 +43,7 @@ extern "C"
 
 	void glGenTransformFeedbacks(GLsizei n, GLuint *ids)
 	{
-		GetTransformFeedbackLayer()->Create(n, *ArrayCast(ids));
+		GetTransformFeedbackLayer()->Create(n, as_array(ids));
 	}
 
 	void glPauseTransformFeedback()

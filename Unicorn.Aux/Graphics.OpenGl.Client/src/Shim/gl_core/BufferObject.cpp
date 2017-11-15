@@ -1,23 +1,14 @@
+#include <Unicorn/Utils/Plusplus.hpp>
+
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
 #include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Plusplus;
 
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
-
-template <typename T>
-inline static auto ArrayCast(const T *values)
-{
-	return reinterpret_cast<const T(*)[]>(values);
-}
-
-template <typename T>
-inline static auto ArrayCast(T *values)
-{
-	return reinterpret_cast<T(*)[]>(values);
-}
 
 static inline BufferObjectLayer *GetBufferObjectLayer()
 {
@@ -73,7 +64,7 @@ extern "C"
 
 	void glGenBuffers(GLsizei n, GLuint *buffers)
 	{
-		GetBufferObjectLayer()->Create(n, *ArrayCast(buffers));
+		GetBufferObjectLayer()->Create(n, as_array(buffers));
 	}
 
 	void *glMapBuffer(GLenum target, GLenum access)
@@ -98,7 +89,7 @@ extern "C"
 
 	void glGetBufferPointerv(GLenum target, GLenum pname, GLvoid **params)
 	{
-		GetBufferObjectTarget(target).GetPointer(pname, *ArrayCast(params));
+		GetBufferObjectTarget(target).GetPointer(pname, as_array(params));
 	}
 }
 

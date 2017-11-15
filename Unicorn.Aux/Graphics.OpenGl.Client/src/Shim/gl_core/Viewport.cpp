@@ -1,20 +1,12 @@
-#include <iostream>
+#include <Unicorn/Utils/Plusplus.hpp>
 
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
 #include <GL/glcorearb.h>
 
 using namespace std;
+using namespace Unicorn::Utils::Plusplus;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
-
-template <typename T>
-using type = T;
-
-template <size_t L, typename T>
-static type<T[L]>& ArrayCast(T *array)
-{
-	return *reinterpret_cast<type<T[L]>*>(array);
-}
 
 static inline ViewportLayer *GetViewportLayer()
 {
@@ -65,7 +57,7 @@ extern "C"
 		{
 			auto viewport = GetViewportLayer()->GetViewport(i);
 
-			viewport.SetDimensions(ArrayCast<4>(v));
+			viewport.SetDimensions(as_array<4>(v));
 			v += 4;
 		}
 	}
@@ -77,7 +69,7 @@ extern "C"
 
 	void glViewportIndexedfv(GLuint index, const GLfloat *v)
 	{
-		GetViewportLayer()->GetViewport(index).SetDimensions(ArrayCast<4>(v));
+		GetViewportLayer()->GetViewport(index).SetDimensions(as_array<4>(v));
 	}
 
 	void glScissor(GLint x, GLint y, GLsizei width, GLsizei height)
@@ -91,7 +83,7 @@ extern "C"
 		{
 			auto viewport = GetViewportLayer()->GetViewport(i);
 
-			viewport.SetScissor(ArrayCast<4>(v));
+			viewport.SetScissor(as_array<4>(v));
 			v += 4;
 		}
 	}
@@ -103,7 +95,7 @@ extern "C"
 
 	void glScissorIndexedv(GLuint index, const GLint *v)
 	{
-		GetViewportLayer()->GetViewport(index).SetScissor(ArrayCast<4>(v));
+		GetViewportLayer()->GetViewport(index).SetScissor(as_array<4>(v));
 	}
 }
 

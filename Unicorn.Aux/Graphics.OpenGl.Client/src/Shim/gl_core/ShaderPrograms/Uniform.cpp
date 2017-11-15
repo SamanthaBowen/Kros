@@ -1,20 +1,14 @@
 #include <iostream>
+#include <Unicorn/Utils/Plusplus.hpp>
 
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
 #include <GL/glcorearb.h>
 
 using namespace std;
+using namespace Unicorn::Utils::Plusplus;
+
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
-
-template <typename T, size_t L>
-using constarrayptr = const T(*)[L];
-
-template <size_t L, typename T>
-inline static constarrayptr<T, L> ArrayCast(const T *values)
-{
-	return reinterpret_cast<constarrayptr<T, L>>(values);
-}
 
 inline static auto GetCurrentProgram()
 {
@@ -90,17 +84,17 @@ extern "C"
 
 	void glUniform2fv(GLint location, GLsizei count, const GLfloat *value)
 	{
-		GetCurrentProgram().SetUniform(location, ArrayCast<2>(value), count);
+		GetCurrentProgram().SetUniform(location, &as_array<2>(value), count);
 	}
 
 	void glUniform3fv(GLint location, GLsizei count, const GLfloat *value)
 	{
-		GetCurrentProgram().SetUniform(location, ArrayCast<3>(value), count);
+		GetCurrentProgram().SetUniform(location, &as_array<3>(value), count);
 	}
 
 	void glUniform4fv(GLint location, GLsizei count, const GLfloat *value)
 	{
-		GetCurrentProgram().SetUniform(location, ArrayCast<4>(value), count);
+		GetCurrentProgram().SetUniform(location, &as_array<4>(value), count);
 	}
 
 	void glUniform1iv(GLint location, GLsizei count, const GLint *value)
@@ -110,17 +104,17 @@ extern "C"
 
 	void glUniform2iv(GLint location, GLsizei count, const GLint *value)
 	{
-		GetCurrentProgram().SetUniform(location, ArrayCast<2>(value), count);
+		GetCurrentProgram().SetUniform(location, &as_array<2>(value), count);
 	}
 
 	void glUniform3iv(GLint location, GLsizei count, const GLint *value)
 	{
-		GetCurrentProgram().SetUniform(location, ArrayCast<3>(value), count);
+		GetCurrentProgram().SetUniform(location, &as_array<3>(value), count);
 	}
 
 	void glUniform4iv(GLint location, GLsizei count, const GLint *value)
 	{
-		GetCurrentProgram().SetUniform(location, ArrayCast<4>(value), count);
+		GetCurrentProgram().SetUniform(location, &as_array<4>(value), count);
 	}
 
 	void glUniform1uiv(GLint location, GLsizei count, const GLuint *value)
@@ -130,17 +124,17 @@ extern "C"
 
 	void glUniform2uiv(GLint location, GLsizei count, const GLuint *value)
 	{
-		GetCurrentProgram().SetUniform(location, ArrayCast<2>(value), count);
+		GetCurrentProgram().SetUniform(location, &as_array<2>(value), count);
 	}
 
 	void glUniform3uiv(GLint location, GLsizei count, const GLuint *value)
 	{
-		GetCurrentProgram().SetUniform(location, ArrayCast<3>(value), count);
+		GetCurrentProgram().SetUniform(location, &as_array<3>(value), count);
 	}
 
 	void glUniform4uiv(GLint location, GLsizei count, const GLuint *value)
 	{
-		GetCurrentProgram().SetUniform(location, ArrayCast<4>(value), count);
+		GetCurrentProgram().SetUniform(location, &as_array<4>(value), count);
 	}
 }
 

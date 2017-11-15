@@ -1,21 +1,13 @@
-#include <iostream>
+#include <Unicorn/Utils/Plusplus.hpp>
 
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
 
 using namespace std;
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Plusplus;
 
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
-
-template <typename T>
-using type = T;
-
-template <typename T>
-inline static type<T[]>& ArrayCast(T *values)
-{
-	return *reinterpret_cast<T(*)[]>(values);
-}
 
 static inline FramebufferLayer *GetFramebufferLayer()
 {
@@ -36,7 +28,7 @@ extern "C"
 {
 	void glGenRenderbuffers(GLsizei n, GLuint *renderbuffers)
 	{
-		GetFramebufferLayer()->CreateRenderbuffers(n, ArrayCast(renderbuffers));
+		GetFramebufferLayer()->CreateRenderbuffers(n, as_array(renderbuffers));
 	}
 
 	void glDeleteRenderbuffers(GLsizei n, const GLuint *renderbuffers)

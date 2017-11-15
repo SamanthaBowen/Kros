@@ -1,4 +1,4 @@
-#include <iostream>
+#include <Unicorn/Utils/Plusplus.hpp>
 
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
@@ -6,31 +6,22 @@
 #include <GL/gl.h>
 
 using namespace std;
+using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Plusplus;
+
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
-
-template <typename T>
-inline static auto &ArrayCast(const T *values)
-{
-	return *reinterpret_cast<const T(*)[]>(values);
-}
-
-template <typename T>
-inline static auto &ArrayCast(T *values)
-{
-	return *reinterpret_cast<T(*)[]>(values);
-}
 
 static inline VertexArrayLayer *GetVertexArrayLayer()
 {
 	return Context::GetCurrent()->GetVertexArrayLayer();
 }
 
-inline static VertexArrayTargetRef GetVertexArrayTarget()
+inline static auto GetVertexArrayTarget()
 {
 	return GetVertexArrayLayer()->GetVertexArrayTarget();
 }
 
-inline static VertexArray GetVertexArray(GLuint id)
+inline static auto GetVertexArray(GLuint id)
 {
 	return GetVertexArrayLayer()->GetVertexArray(id);
 }
@@ -39,12 +30,12 @@ extern "C"
 {
 	void glGenVertexArrays(GLsizei n, GLuint *arrays)
 	{
-		GetVertexArrayLayer()->Create(n, ArrayCast(arrays));
+		GetVertexArrayLayer()->Create(n, as_array(arrays));
 	}
 
 	void glDeleteVertexArrays(GLsizei n, const GLuint *arrays)
 	{
-		GetVertexArrayLayer()->Delete(ArrayCast(arrays), n);
+		GetVertexArrayLayer()->Delete(array_view(arrays, n));
 	}
 
 	void glBindVertexArray(GLuint array)

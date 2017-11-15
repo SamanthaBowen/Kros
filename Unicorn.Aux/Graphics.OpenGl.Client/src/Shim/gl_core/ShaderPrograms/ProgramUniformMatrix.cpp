@@ -9,9 +9,6 @@ using namespace std;
 using namespace glm;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
-template <typename T, size_t L>
-using constarrayptr = const T(*)[L];
-
 template <typename Matrix>
 inline static const Matrix *MatrixArrayCast(const GLfloat *values)
 {

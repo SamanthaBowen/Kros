@@ -22,6 +22,7 @@
 #include "gl_core/Synchronization.hpp"
 #include "gl_core/Texture.hpp"
 #include "gl_core/TransformFeedback.hpp"
+#include "gl_core/VertexArrayObject.hpp"
 #include "gl_core/Viewport.hpp"
 
 namespace Unicorn
@@ -44,16 +45,6 @@ namespace Originals
 
 		// Error
 		DECLARE_ORIGINAL_GL(GetError);
-
-		// Vertex Array Objects
-		DECLARE_ORIGINAL_GL(BindVertexArray);
-		DECLARE_ORIGINAL_GL(DeleteVertexArrays);
-		DECLARE_ORIGINAL_GL(DisableVertexAttribArray);
-		DECLARE_ORIGINAL_GL(EnableVertexAttribArray);
-		DECLARE_ORIGINAL_GL(GenVertexArrays);
-		DECLARE_ORIGINAL_GL(VertexAttribPointer);
-		DECLARE_ORIGINAL_GL(VertexAttribIPointer);
-		DECLARE_ORIGINAL_GL(VertexAttribLPointer);
 
 		// Vertex Array Object Drawing
 		DECLARE_ORIGINAL_GL(DrawArrays);

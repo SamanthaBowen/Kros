@@ -1,3 +1,5 @@
+#include <Unicorn/Utils/Plusplus.hpp>
+
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
 
@@ -6,6 +8,7 @@
 
 using namespace std;
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Plusplus;
 
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
@@ -24,23 +27,11 @@ static inline auto GetProgram(GLuint program)
 	return GetShaderLayer()->GetProgram(program);
 }
 
-template <typename T>
-inline static auto ArrayCast(const T *values)
-{
-	return reinterpret_cast<const T(*)[]>(values);
-}
-
-template <typename T>
-inline static auto ArrayCast(T *values)
-{
-	return reinterpret_cast<T(*)[]>(values);
-}
-
 extern "C"
 {
 	void glGenProgramPipelines(GLsizei n, GLuint *pipelines)
 	{
-		GetShaderLayer()->CreateProgramPipelines(n, *ArrayCast(pipelines));
+		GetShaderLayer()->CreateProgramPipelines(n, as_array(pipelines));
 	}
 
 	void glDeleteProgramPipelines(GLsizei n, const GLuint *pipelines)
@@ -57,7 +48,7 @@ extern "C"
 
 	void glGetProgramPipelineiv(GLuint pipeline, GLenum pname, GLint *params)
 	{
-		GetProgramPipeline(pipeline).GetParameter(pname, *ArrayCast(params));
+		GetProgramPipeline(pipeline).GetParameter(pname, as_array(params));
 	}
 
 	void glGetProgramPipelineInfoLog(GLuint pipeline, GLsizei bufSize, GLsizei *length, GLchar *infoLog)

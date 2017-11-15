@@ -11,8 +11,10 @@
 #include <GL/glcorearb.h>
 #endif
 
+#include <Unicorn/Utils/array_view.hpp>
+
 #include "VertexArray.hpp"
-#include "VertexArrayTargetRef.hpp"
+#include "VertexArrayTarget.hpp"
 
 namespace Unicorn
 {
@@ -38,13 +40,13 @@ namespace detail
 				return VertexArray(id);
 			}
 
-			constexpr VertexArrayTargetRef GetVertexArrayTarget()
+			constexpr VertexArrayTarget GetVertexArrayTarget()
 			{
-				return VertexArrayTargetRef();
+				return VertexArrayTarget();
 			}
 
 			void Create(GLsizei n, GLuint (&out)[]);
-			void Delete(const GLuint (&vertexArrays)[], GLsizei vertexArraysSize);
+			void Delete(Utils::array_view<GLuint> vertexArrays);
 			// TODO: bool IsValidVertexArray(GLsizei id);
 		private:
 			VertexArrayLayer() = default;

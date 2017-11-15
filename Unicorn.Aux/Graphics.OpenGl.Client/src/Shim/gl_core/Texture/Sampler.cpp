@@ -1,9 +1,12 @@
+#include <Unicorn/Utils/Plusplus.hpp>
+
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
 #include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Plusplus;
 
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
@@ -22,18 +25,6 @@ inline static Sampler GetSampler(GLuint id)
 	return GetTextureLayer()->GetSampler(id);
 }
 
-template <typename T>
-static inline auto &ArrayCast(const T *values)
-{
-	return *reinterpret_cast<const T(*)[]>(values);
-}
-
-template <typename T>
-static inline auto &ArrayCast(T *values)
-{
-	return *reinterpret_cast<T(*)[]>(values);
-}
-
 extern "C"
 {
 	void glBindSampler(GLuint unit, GLuint sampler)
@@ -48,7 +39,7 @@ extern "C"
 
 	void glGenSamplers(GLsizei n, GLuint *samplers)
 	{
-		GetTextureLayer()->CreateSamplers(n, ArrayCast(samplers));
+		GetTextureLayer()->CreateSamplers(n, as_array(samplers));
 	}
 
 	void glSamplerParameterf(GLuint sampler, GLenum pname, GLfloat param)

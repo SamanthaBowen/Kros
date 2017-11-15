@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_VertexArrayTargetRef_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_VertexArrayTargetRef_hpp
+#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_VertexArrayTarget_hpp
+#define Unicorn_Aux_Graphics_OpenGl_Implementation_VertexArrayTarget_hpp
 
 #include <string>
 #include <vector>
@@ -28,7 +28,7 @@ namespace detail
 {
 	class VertexArrayLayer;
 
-	class VertexArrayTargetRef
+	class VertexArrayTarget
 	{
 		friend class detail::VertexArrayLayer;
 
@@ -51,7 +51,7 @@ namespace detail
 				GetAttributePointer
 			*/
 		private:
-			constexpr VertexArrayTargetRef()
+			constexpr VertexArrayTarget()
 			{
 			}
 	};

@@ -1,4 +1,4 @@
-#include <iostream>
+#include <Unicorn/Utils/Plusplus.hpp>
 
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
@@ -6,22 +6,9 @@
 
 using namespace std;
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Plusplus;
 
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
-
-// TOOD: Move array_cast to Unicorn::Utils::OldCInterop
-
-template <typename T>
-static inline auto &ArrayCast(const T *values)
-{
-	return *reinterpret_cast<const T(*)[]>(values);
-}
-
-template <typename T>
-static inline auto &ArrayCast(T *values)
-{
-	return *reinterpret_cast<T(*)[]>(values);
-}
 
 static inline Context *GetContext()
 {
@@ -60,14 +47,14 @@ extern "C"
 		GetTextureTarget(target).SetCurrentTexture(GetTexture(texture));
 	}
 
-	void glGenTextures(GLsizei n, GLuint *textures)
-	{
-		GetTextureLayer()->CreateTextures(n, ArrayCast(textures));
-	}
-
 	void glDeleteTextures(GLsizei n, const GLuint *textures)
 	{
 		GetTextureLayer()->DeleteTextures(array_view(textures, n));
+	}
+
+	void glGenTextures(GLsizei n, GLuint *textures)
+	{
+		GetTextureLayer()->CreateTextures(n, as_array(textures));
 	}
 
 	void glTexBuffer(GLenum target, GLenum internalFormat, GLuint buffer)
@@ -102,8 +89,8 @@ extern "C"
 
 DEFINE_PROCEDURE(glActiveTexture);
 DEFINE_PROCEDURE(glBindTexture);
-DEFINE_PROCEDURE(glGenTextures);
 DEFINE_PROCEDURE(glDeleteTextures);
+DEFINE_PROCEDURE(glGenTextures);
 DEFINE_PROCEDURE(glTexBuffer);
 DEFINE_PROCEDURE(glTexParameterf);
 DEFINE_PROCEDURE(glTexParameteri);

@@ -1,9 +1,12 @@
+#include <Unicorn/Utils/Plusplus.hpp>
+
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
 #include <GL/glcorearb.h>
 
 using namespace std;
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Plusplus;
 
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
@@ -46,7 +49,7 @@ extern "C"
 
 	void glGetProgramiv(GLuint program, GLenum pname, GLint *params)
 	{
-		GetProgram(program).GetParameter(pname, *reinterpret_cast<GLint(*)[]>(params));
+		GetProgram(program).GetParameter(pname, as_array(params));
 	}
 
 	void glGetProgramInfoLog(GLuint program, GLsizei maxLength, GLsizei *length, GLchar *infoLog)

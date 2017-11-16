@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_ViewportRef_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_ViewportRef_hpp
+#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_Viewport_hpp
+#define Unicorn_Aux_Graphics_OpenGl_Implementation_Viewport_hpp
 
 #ifndef GL_GLEXT_PROTOTYPES
 #define GL_GLEXT_PROTOTYPES
@@ -23,7 +23,7 @@ namespace detail
 {
 	class ViewportLayer;
 
-	class ViewportRef
+	class Viewport
 	{
 		friend class detail::ViewportLayer;
 
@@ -37,12 +37,14 @@ namespace detail
 			// TODO: GetDepthRange();
 			void SetDepthRange(GLdouble nearVal, GLdouble farVal);
 
+			bool GetIsScissorTestEnabled();
+			void SetIsScissorTestEnabled(bool enabled);
 			void SetScissor(GLint left, GLint bottom, GLsizei width, GLsizei height);
 			void SetScissor(const GLint (&scissor)[4]);
 		private:
 			// TODO: Viewport Data
 
-			constexpr ViewportRef(GLuint id) :
+			constexpr Viewport(GLuint id) :
 				Id(id)
 			{
 			}

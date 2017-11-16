@@ -7,9 +7,9 @@
 using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
-static inline DebugMessageLayer *GetDebugMessageLayer()
+static inline DebugLayer *GetDebugMessageLayer()
 {
-	return Context::GetCurrent()->GetDebugMessageLayer();
+	return Context::GetCurrent()->GetDebugLayer();
 }
 
 extern "C"

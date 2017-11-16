@@ -13,7 +13,7 @@
 #include <GL/gl.h>
 #endif
 
-#include "ViewportRef.hpp"
+#include "Viewport.hpp"
 
 namespace Unicorn
 {
@@ -34,19 +34,22 @@ namespace detail
 		// TODO: Doesn't glDepthRange need to be intercepted for Framebuffer 0?
 
 		public:
-			constexpr ViewportRef GetDefaultViewport()
+			constexpr Viewport GetDefaultViewport()
 			{
 				return GetViewport(0);
 			}
 
-			constexpr ViewportRef GetViewport(GLuint id)
+			constexpr Viewport GetViewport(GLuint id)
 			{
 				// TODO: Check if valid?
-				return ViewportRef(id);
+				return Viewport(id);
 			}
 
 			// TODO: GetClipControl;
 			void SetClipControl(GLenum origin, GLenum depth);
+
+			bool GetIsScissorTestEnabled();
+			void SetIsScissorTestEnabled(bool enabled);
 		private:
 			constexpr ViewportLayer() = default;
 	};

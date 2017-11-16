@@ -12,6 +12,32 @@ PostFragmentLayer::PostFragmentLayer()
 {
 }
 
+bool PostFragmentLayer::GetIsBlendEnabled()
+{
+	return Originals::gl_core::IsEnabled(GL_BLEND) != GL_FALSE;
+}
+
+bool PostFragmentLayer::GetIsBufferBlendEnabled(GLuint buf)
+{
+	return Originals::gl_core::IsEnabledi(GL_BLEND, buf) != GL_FALSE;
+}
+
+void PostFragmentLayer::SetIsBlendEnabled(bool enabled)
+{
+	if (enabled)
+		return Originals::gl_core::Enable(GL_BLEND);
+	else
+		return Originals::gl_core::Disable(GL_BLEND);
+}
+
+void PostFragmentLayer::SetIsBufferBlendEnabled(GLuint buf, bool enabled)
+{
+	if (enabled)
+		return Originals::gl_core::Enablei(GL_BLEND, buf);
+	else
+		return Originals::gl_core::Disablei(GL_BLEND, buf);
+}
+
 void PostFragmentLayer::SetBlendColor(GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha)
 {
 	Originals::gl_core::BlendColor(red, green, blue, alpha);
@@ -83,9 +109,100 @@ void PostFragmentLayer::SetDepthFunction(GLenum func)
 	Originals::gl_core::DepthFunc(func);
 }
 
+bool PostFragmentLayer::GetIsDitheringEnabled()
+{
+	return Originals::gl_core::IsEnabled(GL_DITHER);
+}
+
+void PostFragmentLayer::SetIsDitheringEnabled(bool enabled)
+{
+	if (enabled)
+		Originals::gl_core::Enable(GL_DITHER);
+	else
+		Originals::gl_core::Disable(GL_DITHER);
+}
+
+bool PostFragmentLayer::GetIsLogicOpEnabled()
+{
+	return Originals::gl_core::IsEnabled(GL_COLOR_LOGIC_OP);
+}
+
+void PostFragmentLayer::SetIsLogicOpEnabled(bool enabled)
+{
+	if (enabled)
+		Originals::gl_core::Enable(GL_COLOR_LOGIC_OP);
+	else
+		Originals::gl_core::Disable(GL_COLOR_LOGIC_OP);
+}
+
 void PostFragmentLayer::SetLogicOp(GLenum logicOp)
 {
 	Originals::gl_core::LogicOp(logicOp);
+}
+
+bool PostFragmentLayer::GetIsMutlisamplingEnabled()
+{
+	return Originals::gl_core::IsEnabled(GL_MULTISAMPLE);
+}
+
+void PostFragmentLayer::SetIsMultisamplingEnabled(bool enabled)
+{
+	if (enabled)
+		Originals::gl_core::Enable(GL_MULTISAMPLE);
+	else
+		Originals::gl_core::Disable(GL_MULTISAMPLE);
+}
+
+bool PostFragmentLayer::GetIsSampleCoverageEnabled()
+{
+	return Originals::gl_core::IsEnabled(GL_SAMPLE_COVERAGE);
+}
+
+void PostFragmentLayer::SetIsSampleCoverageEnabled(bool enabled)
+{
+	if (enabled)
+		Originals::gl_core::Enable(GL_SAMPLE_COVERAGE);
+	else
+		Originals::gl_core::Disable(GL_SAMPLE_COVERAGE);
+}
+
+bool PostFragmentLayer::GetIsSampleAlphaToCoverageEnabled()
+{
+	return Originals::gl_core::IsEnabled(GL_SAMPLE_ALPHA_TO_COVERAGE);
+}
+
+void PostFragmentLayer::SetIsSampleAlphaToCoverageEnabled(bool enabled)
+{
+	if (enabled)
+		Originals::gl_core::Enable(GL_SAMPLE_ALPHA_TO_COVERAGE);
+	else
+		Originals::gl_core::Disable(GL_SAMPLE_ALPHA_TO_COVERAGE);
+}
+
+bool PostFragmentLayer::GetIsSampleMaskEnabled()
+{
+	return Originals::gl_core::IsEnabled(GL_SAMPLE_MASK);
+}
+
+void PostFragmentLayer::SetIsSampleMaskEnabled(bool enabled)
+{
+	if (enabled)
+		Originals::gl_core::Enable(GL_SAMPLE_MASK);
+	else
+		Originals::gl_core::Disable(GL_SAMPLE_MASK);
+}
+
+bool PostFragmentLayer::GetIsStencilTestEnabled()
+{
+	return Originals::gl_core::IsEnabled(GL_STENCIL_TEST);
+}
+
+void PostFragmentLayer::SetIsStencilTestEnabled(bool enabled)
+{
+	if (enabled)
+		Originals::gl_core::Enable(GL_STENCIL_TEST);
+	else
+		Originals::gl_core::Disable(GL_STENCIL_TEST);
 }
 
 void PostFragmentLayer::SetStencilFunction(GLenum face, GLenum func, GLint ref, GLuint mask)

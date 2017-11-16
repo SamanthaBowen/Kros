@@ -40,6 +40,9 @@ namespace detail
 		friend class detail::Shader;
 
 		public:
+			bool GetIsPointSizeEnabled();
+			void SetIsPointSizeEnabled(bool enabled);
+
 			constexpr Shader GetShader(GLuint shader)
 			{
 				// TODO: Check if valid shader?

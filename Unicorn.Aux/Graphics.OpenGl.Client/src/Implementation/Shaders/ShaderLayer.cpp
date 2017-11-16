@@ -3,6 +3,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #include "../Context.hpp"
+#include "Originals/gl_core/Enable.hpp"
 #include "Originals/gl_core/Get.hpp"
 #include "Originals/gl_core/Program.hpp"
 #include "Originals/gl_core/ProgramPipeline.hpp"
@@ -25,6 +26,19 @@ GLuint ShaderLayer::GetReservedUniformLocation(GLuint internalId)
 
 	Originals::gl_core::GetIntegerv(GL_MAX_UNIFORM_LOCATIONS, reinterpret_cast<GLint*>(&max));
 	return (max - 1) - internalId;
+}
+
+bool ShaderLayer::GetIsPointSizeEnabled()
+{
+	return Originals::gl_core::IsEnabled(GL_PROGRAM_POINT_SIZE);
+}
+
+void ShaderLayer::SetIsPointSizeEnabled(bool enabled)
+{
+	if (enabled)
+		return Originals::gl_core::Enable(GL_PROGRAM_POINT_SIZE);
+	else
+		return Originals::gl_core::Disable(GL_PROGRAM_POINT_SIZE);
 }
 
 Shader ShaderLayer::CreateShader(GLenum shaderType)

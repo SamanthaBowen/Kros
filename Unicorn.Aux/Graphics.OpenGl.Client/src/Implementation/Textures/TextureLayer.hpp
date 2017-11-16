@@ -43,6 +43,9 @@ namespace detail
 			void SetPixelStorageMode(GLenum pname, GLint value);
 			void SetPixelStorageMode(GLenum pname, GLfloat value);
 
+			bool GetIsSeamlessCubeMapEnabled();
+			void SetIsSeamlessCubeMapEnabled(bool enabled);
+
 			// TODO: ? GetMaxCombinedTextureUnits();
 			constexpr TextureUnit GetTextureUnitById(GLuint id);
 			constexpr TextureUnit GetTextureUnitByName(GLenum name);

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_DebugMessageLayer_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_DebugMessageLayer_hpp
+#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_DebugLayer_hpp
+#define Unicorn_Aux_Graphics_OpenGl_Implementation_DebugLayer_hpp
 
 #include <memory>
 
@@ -23,15 +23,18 @@ namespace detail
 {
 	class Context;
 
-	class DebugMessageLayer
+	class DebugLayer
 	{
 		friend class Context;
 
 		public:
+			bool GetIsDebugOutputEnabled();
+			void SetIsDebugOutputEnabled(bool enabled);
+
 			void SetControl(GLenum source, GLenum type, GLenum severity, GLsizei count, const GLuint *ids, bool enabled);
 			void SetCallback(GLDEBUGPROC callback, const void *userParam);
 		private:
-			DebugMessageLayer() = default;
+			DebugLayer() = default;
 	};
 }
 }

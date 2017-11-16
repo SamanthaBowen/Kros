@@ -37,13 +37,66 @@ Context::Context() :
 {
 }
 
+// TODO: Clip Distances
+// TODO: Enable GL_CLIP_DISTANCE<N>...
+// TODO: Get GL_MAX_CLIP_DISTANCES
+
 bool Context::GetIsEnabled(GLenum capability)
 {
 	switch (capability)
 	{
+		case GL_BLEND:
+			return mPostFragmentLayer.GetIsBlendEnabled();
+		case GL_COLOR_LOGIC_OP:
+			return mPostFragmentLayer.GetIsLogicOpEnabled();
+		case GL_CULL_FACE:
+			return mRasterizationLayer.GetIsFaceCullingEnabled();
+		case GL_DEBUG_OUTPUT:
+			return mDebugLayer.GetIsDebugOutputEnabled();
 		case GL_DEPTH_TEST:
 			return mPostFragmentLayer.GetIsDepthTestEnabled();
+		case GL_DITHER:
+			return mPostFragmentLayer.GetIsDitheringEnabled();
+		case GL_FRAMEBUFFER_SRGB:
+			return mFramebufferLayer.GetIsSrgbEnabled();
+		case GL_MULTISAMPLE:
+			return mPostFragmentLayer.GetIsMutlisamplingEnabled();
+		case GL_POLYGON_OFFSET_FILL:
+			return mRasterizationLayer.GetIsPolygonOffsetFillEnabled();
+		case GL_POLYGON_OFFSET_LINE:
+			return mRasterizationLayer.GetIsPolygonOffsetLineEnabled();
+		case GL_POLYGON_OFFSET_POINT:
+			return mRasterizationLayer.GetIsPolygonOffsetPointEnabled();
+		case GL_PRIMITIVE_RESTART:
+			return GetIsPrimitiveRestartEnabled();
+		case GL_PROGRAM_POINT_SIZE:
+			return mShaderLayer.GetIsPointSizeEnabled();
+		case GL_RASTERIZER_DISCARD:
+			return mRasterizationLayer.GetIsDiscardAllEnabled();
+		case GL_SAMPLE_ALPHA_TO_COVERAGE:
+			return mPostFragmentLayer.GetIsSampleAlphaToCoverageEnabled();
+		case GL_SAMPLE_COVERAGE:
+			return mPostFragmentLayer.GetIsSampleCoverageEnabled();
+		case GL_SAMPLE_MASK:
+			return mPostFragmentLayer.GetIsSampleMaskEnabled();
+		case GL_SCISSOR_TEST:
+			return mViewportLayer.GetIsScissorTestEnabled();
+		case GL_STENCIL_TEST:
+			return mPostFragmentLayer.GetIsStencilTestEnabled();
+		case GL_TEXTURE_CUBE_MAP_SEAMLESS:
+			return mTextureLayer.GetIsSeamlessCubeMapEnabled();
 		default:
+			static std::unordered_set<GLenum> sUnimplemented;
+
+			if (sUnimplemented.count(capability) <= 0)
+			{
+				std::cout
+					<< "Unimplemented GetIsEnabled("
+					<< std::hex << "0x" << capability
+					<< ")." << std::endl;
+				sUnimplemented.insert(capability);
+			}
+
 			return Originals::gl_core::IsEnabled(capability) != GL_FALSE;
 	}
 }
@@ -52,10 +105,45 @@ bool Context::GetIsEnabled(GLenum capability, GLuint index)
 {
 	switch (capability)
 	{
+		case GL_BLEND:
+			return mPostFragmentLayer.GetIsBufferBlendEnabled(index);
+		case GL_SCISSOR_TEST:
+			return mViewportLayer.GetViewport(index).GetIsScissorTestEnabled();
+		case GL_COLOR_LOGIC_OP:
+		case GL_CULL_FACE:
+		case GL_DEBUG_OUTPUT:
 		case GL_DEPTH_TEST:
+		case GL_DITHER:
+		case GL_FRAMEBUFFER_SRGB:
+		case GL_MULTISAMPLE:
+		case GL_POLYGON_OFFSET_FILL:
+		case GL_POLYGON_OFFSET_LINE:
+		case GL_POLYGON_OFFSET_POINT:
+		case GL_PRIMITIVE_RESTART:
+		case GL_PROGRAM_POINT_SIZE:
+		case GL_RASTERIZER_DISCARD:
+		case GL_SAMPLE_ALPHA_TO_COVERAGE:
+		case GL_SAMPLE_COVERAGE:
+		case GL_SAMPLE_MASK:
+		case GL_STENCIL_TEST:
+		case GL_TEXTURE_CUBE_MAP_SEAMLESS:
 			// TODO: Should an error occur since index is nonsense?
-			return mPostFragmentLayer.GetIsDepthTestEnabled();
+			if (index == 0)
+				return GetIsEnabled(capability);
+			[[fallthrough]];
 		default:
+			static std::unordered_set<GLenum> sUnimplemented;
+
+			if (sUnimplemented.count(capability) <= 0)
+			{
+				std::cout
+					<< "Unimplemented GetIsEnabled("
+					<< std::hex << "0x" << capability
+					<< ", " << "0x" << index
+					<< ")." << std::endl;
+				sUnimplemented.insert(capability);
+			}
+
 			return Originals::gl_core::IsEnabledi(capability, index) != GL_FALSE;
 	}
 }
@@ -64,10 +152,78 @@ void Context::SetIsEnabled(GLenum capability, bool isEnabled)
 {
 	switch (capability)
 	{
+		case GL_BLEND:
+			mPostFragmentLayer.SetIsBlendEnabled(isEnabled);
+			break;
+		case GL_COLOR_LOGIC_OP:
+			mPostFragmentLayer.SetIsLogicOpEnabled(isEnabled);
+			break;
+		case GL_CULL_FACE:
+			mRasterizationLayer.SetIsFaceCullingEnabled(isEnabled);
+			break;
+		case GL_DEBUG_OUTPUT:
+			mDebugLayer.SetIsDebugOutputEnabled(isEnabled);
+			break;
 		case GL_DEPTH_TEST:
 			mPostFragmentLayer.SetIsDepthTestEnabled(isEnabled);
 			break;
+		case GL_DITHER:
+			mPostFragmentLayer.SetIsDitheringEnabled(isEnabled);
+			break;
+		case GL_FRAMEBUFFER_SRGB:
+			mFramebufferLayer.SetIsSrgbEnabled(isEnabled);
+			break;
+		case GL_MULTISAMPLE:
+			mPostFragmentLayer.SetIsMultisamplingEnabled(isEnabled);
+			break;
+		case GL_POLYGON_OFFSET_FILL:
+			mRasterizationLayer.SetIsPolygonOffsetFillEnabled(isEnabled);
+			break;
+		case GL_POLYGON_OFFSET_LINE:
+			mRasterizationLayer.SetIsPolygonOffsetLineEnabled(isEnabled);
+			break;
+		case GL_POLYGON_OFFSET_POINT:
+			mRasterizationLayer.SetIsPolygonOffsetPointEnabled(isEnabled);
+			break;
+		case GL_PRIMITIVE_RESTART:
+			SetIsPrimitiveRestartEnabled(isEnabled);
+			break;
+		case GL_PROGRAM_POINT_SIZE:
+			mShaderLayer.SetIsPointSizeEnabled(isEnabled);
+			break;
+		case GL_RASTERIZER_DISCARD:
+			mRasterizationLayer.SetIsDiscardAllEnabled(isEnabled);
+			break;
+		case GL_SAMPLE_ALPHA_TO_COVERAGE:
+			mPostFragmentLayer.SetIsSampleAlphaToCoverageEnabled(isEnabled);
+			break;
+		case GL_SAMPLE_COVERAGE:
+			mPostFragmentLayer.SetIsSampleCoverageEnabled(isEnabled);
+			break;
+		case GL_SAMPLE_MASK:
+			mPostFragmentLayer.SetIsSampleMaskEnabled(isEnabled);
+			break;
+		case GL_SCISSOR_TEST:
+			mViewportLayer.SetIsScissorTestEnabled(isEnabled);
+			break;
+		case GL_STENCIL_TEST:
+			mPostFragmentLayer.SetIsStencilTestEnabled(isEnabled);
+			break;
+		case GL_TEXTURE_CUBE_MAP_SEAMLESS:
+			mTextureLayer.SetIsSeamlessCubeMapEnabled(isEnabled);
+			break;
 		default:
+			static std::unordered_set<GLenum> sUnimplemented;
+
+			if (sUnimplemented.count(capability) <= 0)
+			{
+				std::cout
+					<< "Unimplemented SetIsEnabled("
+					<< std::hex << "0x" << capability
+					<< ")." << std::endl;
+				sUnimplemented.insert(capability);
+			}
+
 			if (isEnabled)
 				return Originals::gl_core::Enable(capability);
 			else
@@ -79,11 +235,50 @@ void Context::SetIsEnabled(GLenum capability, GLuint index, bool isEnabled)
 {
 	switch (capability)
 	{
-		case GL_DEPTH_TEST:
-			// TODO: Should an error occur since index is nonsense?
-			mPostFragmentLayer.SetIsDepthTestEnabled(isEnabled);
+		case GL_BLEND:
+			mPostFragmentLayer.SetIsBufferBlendEnabled(index, isEnabled);
 			break;
+		case GL_SCISSOR_TEST:
+			mViewportLayer.GetViewport(index).SetIsScissorTestEnabled(isEnabled);
+			break;
+		case GL_COLOR_LOGIC_OP:
+		case GL_CULL_FACE:
+		case GL_DEBUG_OUTPUT:
+		case GL_DEPTH_TEST:
+		case GL_DITHER:
+		case GL_FRAMEBUFFER_SRGB:
+		case GL_MULTISAMPLE:
+		case GL_POLYGON_OFFSET_FILL:
+		case GL_POLYGON_OFFSET_LINE:
+		case GL_POLYGON_OFFSET_POINT:
+		case GL_PRIMITIVE_RESTART:
+		case GL_PROGRAM_POINT_SIZE:
+		case GL_RASTERIZER_DISCARD:
+		case GL_SAMPLE_ALPHA_TO_COVERAGE:
+		case GL_SAMPLE_COVERAGE:
+		case GL_SAMPLE_MASK:
+		case GL_STENCIL_TEST:
+		case GL_TEXTURE_CUBE_MAP_SEAMLESS:
+			// TODO: Should an error occur since index is nonsense?
+			if (index == 0)
+			{
+				SetIsEnabled(capability, isEnabled);
+				break;
+			}
+			[[fallthrough]];
 		default:
+			static std::unordered_set<GLenum> sUnimplemented;
+
+			if (sUnimplemented.count(capability) <= 0)
+			{
+				std::cout
+					<< "Unimplemented SetIsEnabled("
+					<< std::hex << "0x" << capability
+					<< ", " << "0x" << index
+					<< ")." << std::endl;
+				sUnimplemented.insert(capability);
+			}
+
 			if (isEnabled)
 				return Originals::gl_core::Enablei(capability, index);
 			else
@@ -113,6 +308,19 @@ GLenum Context::PopError()
 	}
 	else
 		return Originals::gl_core::GetError();
+}
+
+bool Context::GetIsPrimitiveRestartEnabled()
+{
+	return Originals::gl_core::IsEnabled(GL_PRIMITIVE_RESTART);
+}
+
+void Context::SetIsPrimitiveRestartEnabled(bool enabled)
+{
+	if (enabled)
+		Originals::gl_core::Enable(GL_PRIMITIVE_RESTART);
+	else
+		Originals::gl_core::Disable(GL_PRIMITIVE_RESTART);
 }
 
 void Context::SetPrimitiveRestartIndex(GLuint index)

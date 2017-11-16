@@ -1,6 +1,7 @@
 #include "TextureLayer.hpp"
 
 #include <iostream>
+#include "Originals/gl_core/Enable.hpp"
 #include "Originals/gl_core/Texture.hpp"
 
 using namespace std;
@@ -16,6 +17,19 @@ void TextureLayer::SetPixelStorageMode(GLenum pname, GLint value)
 void TextureLayer::SetPixelStorageMode(GLenum pname, GLfloat value)
 {
 	Originals::gl_core::PixelStoref(pname, value);
+}
+
+bool TextureLayer::GetIsSeamlessCubeMapEnabled()
+{
+	return Originals::gl_core::IsEnabled(GL_TEXTURE_CUBE_MAP_SEAMLESS);
+}
+
+void TextureLayer::SetIsSeamlessCubeMapEnabled(bool enabled)
+{
+	if (enabled)
+		Originals::gl_core::Enable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
+	else
+		Originals::gl_core::Disable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
 }
 
 void TextureLayer::SetActiveTextureUnit(TextureUnit textureUnit)

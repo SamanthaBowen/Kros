@@ -1,6 +1,7 @@
 #include "FramebufferLayer.hpp"
 
 #include "../Context.hpp"
+#include "Originals/gl_core/Enable.hpp"
 #include "Originals/gl_core/Framebuffer.hpp"
 
 using namespace std;
@@ -11,8 +12,22 @@ using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 FramebufferLayer::FramebufferLayer(Context *context) :
 	mContext(context),
 	mCurrentDrawFramebuffer(0),
-	mCurrentReadFramebuffer(0)
+	mCurrentReadFramebuffer(0),
+	mCurrentRenderbuffer(0)
 {
+}
+
+bool FramebufferLayer::GetIsSrgbEnabled()
+{
+	return Originals::gl_core::IsEnabled(GL_FRAMEBUFFER_SRGB);
+}
+
+void FramebufferLayer::SetIsSrgbEnabled(bool enabled)
+{
+	if (enabled)
+		Originals::gl_core::Enable(GL_FRAMEBUFFER_SRGB);
+	else
+		Originals::gl_core::Disable(GL_FRAMEBUFFER_SRGB);
 }
 
 void FramebufferLayer::CreateFramebuffers(GLsizei n, GLuint (&out)[])

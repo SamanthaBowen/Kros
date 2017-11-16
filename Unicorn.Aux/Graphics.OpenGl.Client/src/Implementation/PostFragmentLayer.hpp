@@ -30,6 +30,11 @@ namespace detail
 		friend class Context;
 
 		public:
+			bool GetIsBlendEnabled();
+			bool GetIsBufferBlendEnabled(GLuint buf);
+			void SetIsBlendEnabled(bool enabled);
+			void SetIsBufferBlendEnabled(GLuint buf, bool enabled);
+
 			// TODO: std::array<GLfloat, 4> GetBlendColor();
 			void SetBlendColor(GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha);
 			void SetBlendEquation(GLenum mode);
@@ -37,7 +42,6 @@ namespace detail
 			void SetBlendEquation(GLenum modeRGB, GLenum modeAlpha);
 			void SetBufferBlendEquation(GLuint buf, GLenum modeRGB, GLenum modeAlpha);
 
-			// TODO: property bool BlendEnabled { get; set; }
 			// TODO: GetBlendSourceRgb, GetBlendSourceAlpha
 			// TODO: GetBlendDestinationRgb, GetBlendDestinationAlpha
 			void SetBlendFunction(GLenum sfactor, GLenum dfactor);
@@ -51,17 +55,36 @@ namespace detail
 			GLenum GetDepthFunction() const;
 			void SetDepthFunction(GLenum func);
 
+			bool GetIsDitheringEnabled();
+			void SetIsDitheringEnabled(bool enabled);
+
+			bool GetIsLogicOpEnabled();
+			void SetIsLogicOpEnabled(bool enabled);
+
 			// TODO: GLenum GetLogicOp() const;
 			void SetLogicOp(GLenum logicOp);
 
+			bool GetIsMutlisamplingEnabled();
+			void SetIsMultisamplingEnabled(bool enabled);
+
+			bool GetIsSampleCoverageEnabled();
+			void SetIsSampleCoverageEnabled(bool enabled);
+
+			bool GetIsSampleAlphaToCoverageEnabled();
+			void SetIsSampleAlphaToCoverageEnabled(bool enabled);
+
 			// TODO: property GLfloat SampleCoverageValue { get; set; }
 			// TODO: property GLboolean SampleCoverageInvert { get; set; }
+
+			bool GetIsSampleMaskEnabled();
+			void SetIsSampleMaskEnabled(bool enabled);
 
 			// TODO: SetSampleMask(GLuint maskNumber, GLbitfield mask);
 
 			// TODO: Scissor stuff
 
-			// TODO: property GLboolean IsStencilTestEnabled { get; set; }
+			bool GetIsStencilTestEnabled();
+			void SetIsStencilTestEnabled(bool enabled);
 			// TODO: Associated Stencil gets.
 			void SetStencilFunction(GLenum face, GLenum func, GLint ref, GLuint mask);
 			void SetStencilFunction(GLenum func, GLint ref, GLuint mask);

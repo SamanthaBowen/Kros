@@ -30,7 +30,11 @@ namespace detail
 		friend class Context;
 
 		public:
-			// TODO: Get/Set IsFaceCullingEnabled
+			bool GetIsDiscardAllEnabled();
+			void SetIsDiscardAllEnabled(bool enabled);
+
+			bool GetIsFaceCullingEnabled();
+			void SetIsFaceCullingEnabled(bool enabled);
 			// TODO: GetCullFaces
 			void SetCullFaces(GLenum mode);
 
@@ -47,6 +51,12 @@ namespace detail
 			void SetPolygonMode(GLenum face, GLenum mode);
 
 			// TODO: Get/Set IsPolygonOffset{Fill/Line/Point}Enabled
+			bool GetIsPolygonOffsetFillEnabled();
+			void SetIsPolygonOffsetFillEnabled(bool enabled);
+			bool GetIsPolygonOffsetLineEnabled();
+			void SetIsPolygonOffsetLineEnabled(bool enabled);
+			bool GetIsPolygonOffsetPointEnabled();
+			void SetIsPolygonOffsetPointEnabled(bool enabled);
 			// TODO: GetPolygonOffsetFactor
 			// TODO: GetPolygonOffsetUnits
 			void SetPolygonOffset(GLfloat factor, GLfloat units);

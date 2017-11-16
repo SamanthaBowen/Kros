@@ -1,7 +1,9 @@
 #ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_Context_hpp
 #define Unicorn_Aux_Graphics_OpenGl_Implementation_Context_hpp
 
+#include <iostream>
 #include <stack>
+#include <unordered_set>
 
 #ifndef GL_GLEXT_PROTOTYPES
 #define GL_GLEXT_PROTOTYPES
@@ -31,7 +33,7 @@
 #include "VertexArrays/VertexArrayLayer.hpp"
 #include "Viewports/ViewportLayer.hpp"
 #include "CompatibilityLayer.hpp"
-#include "DebugMessageLayer.hpp"
+#include "DebugLayer.hpp"
 #include "PostFragmentLayer.hpp"
 #include "RasterizationLayer.hpp"
 
@@ -55,7 +57,7 @@ namespace detail
 
 		private:
 			BufferObjectLayer mBufferObjectLayer;
-			DebugMessageLayer mDebugMessageLayer;
+			DebugLayer mDebugLayer;
 			FramebufferLayer mFramebufferLayer;
 			PostFragmentLayer mPostFragmentLayer;
 			QueryLayer mQueryLayer;
@@ -81,9 +83,9 @@ namespace detail
 				return &mBufferObjectLayer;
 			}
 
-			inline DebugMessageLayer *GetDebugMessageLayer()
+			inline DebugLayer *GetDebugLayer()
 			{
-				return &mDebugMessageLayer;
+				return &mDebugLayer;
 			}
 
 			inline FramebufferLayer *GetFramebufferLayer()
@@ -151,6 +153,9 @@ namespace detail
 				return PointerObject<const void *>(ptr);
 			}
 
+			bool GetIsPrimitiveRestartEnabled();
+			void SetIsPrimitiveRestartEnabled(bool enabled);
+
 			// TODO: GetPrimitiveRestartIndex
 			void SetPrimitiveRestartIndex(GLuint index);
 
@@ -184,6 +189,61 @@ namespace detail
 			template <typename T>
 			void Draw(T &&drawCommand);
 	};
+
+	/* TODO: Get
+		GL_VERSION
+		GL_MAJOR_VERSION
+		GL_MINOR_VERSION
+		GL_CONTEXT_FLAGS
+		GL_CONTEXT_PROFILE_MASK
+		GL_NUM_EXTENSIONS
+
+		GL_MAX_LIGHTS
+		GL_MAX_CLIP_PLANES
+		GL_MAX_TEXTURE_UNITS
+		GL_MAX_TEXTURE_COORDS
+		GL_MAX_DRAW_BUFFERS
+		GL_MAX_VIEWPORTS
+		GL_MAX_CULL_DISTANCES
+		GL_MAX_COMBINED_CLIP_AND_CULL_DISTANCES
+		GL_MAX_SAMPLES
+
+		GL_MAX_<bufferType>_BUFFER_BINDINGS
+			GL_MAX_TRANSFORM_FEEDBACK_BUFFERS (should be _BINDINGS despite misnomer)
+
+		GL_MAX_TRANSFORM_FEEDBACK_INTERLEAVED_COMPONENTS
+
+		GL_MAX_<ATOMIC_COUNTER/TEXTURE>_BUFFER_SIZE
+
+		GL_MAX_TEXTURE_IMAGE_UNITS
+		GL_MAX_IMAGE_UNITS
+		GL_MIN_PROGRAM_TEXEL_OFFSET
+		GL_MAX_PROGRAM_TEXEL_OFFSET
+
+		GL_MAX_VARYING_VECTORS
+		GL_MAX_VARYING_FLOATS
+
+		GL_MAX_<GEOMETRY/FRAGMENT/TESS_CONTROL/TESS_EVALUATION>_INPUT_COMPONENTS
+		GL_MAX_VERTEX_ATTRIBS
+		GL_MAX_TESS_PATCH_COMPONENTS
+		GL_MAX_<stage/COMBINED>_ATOMIC_COUNTERS
+		GL_MAX_<stage/COMBINED>_ATOMIC_COUNTER_BUFFERS
+		GL_MAX_<stage>_UNIFORM_COMPONENTS
+		GL_MAX_<VERTEX/FRAGMENT>_UNIFORM_VECTORS
+		GL_MAX_<VERTEX/GEOMETRY>_VARYING_COMPONENTS_ARB
+		GL_MAX_<stage/COMBINED>_TEXTURE_IMAGE_UNITS
+		GL_MAX_<stage/COMBINED>_IMAGE_UNIFORMS
+		GL_MAX_<VERTEX/GEOMETRY/TESS_CONTROL/TESS_EVALUATION>_OUTPUT_COMPONENTS
+		GL_MAX_GEOMETRY_OUTPUT_VERTICES
+		GL_MAX_<GEOMETRY/TESS_CONTROL>_TOTAL_OUTPUT_COMPONENTS
+
+		GL_PATCH_VERTICES
+		GL_MAX_TESS_GEN_LEVEL
+
+		GL_MAX_COMBINED_IMAGE_UNITS_AND_FRAGMENT_OUTPUTS
+		GL_MAX_IMAGE_SAMPLES
+
+	*/
 
 	template <typename T>
 	void Context::Get(GLenum pname, T &params)
@@ -273,10 +333,28 @@ namespace detail
 				Convert(mCompatibilityLayer.GetTextureMatrixStackMaxDepth(), params);
 				break;
 			default:
+				static std::unordered_set<GLenum> sUnimplemented;
+
+				if (sUnimplemented.count(pname) <= 0)
+				{
+					std::cout
+						<< "Unimplemented Get<" << typeid(T).name() << ">("
+						<< std::hex << "0x" << pname
+						<< ")." << std::endl;
+					sUnimplemented.insert(pname);
+				}
+
 				OriginalGet(pname, &params);
 				break;
 		}
 	}
+
+	/* TODO: GetByIndex
+		GL_EXTENSIONS
+
+		GL_MAX_COMPUTE_WORK_GROUP_COUNT
+		GL_MAX_COMPUTE_WORK_GROUP_SIZE
+	*/
 
 	template <typename T>
 	void Context::Get(GLenum pname, GLuint index, T &params)
@@ -285,6 +363,18 @@ namespace detail
 		{
 			// TODO: Everything Implemented in Get(GLenum, T&).
 			default:
+				static std::unordered_set<GLenum> sUnimplemented;
+
+				if (sUnimplemented.count(pname) <= 0)
+				{
+					std::cout
+						<< "Unimplemented Get<" << typeid(T).name() << ">("
+						<< std::hex << "0x" << pname
+						<< ", " << "0x" << index
+						<< ")." << std::endl;
+					sUnimplemented.insert(pname);
+				}
+
 				return OriginalGet(pname, index, &params);
 		}
 	}

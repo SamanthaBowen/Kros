@@ -40,6 +40,9 @@ namespace detail
 		friend class detail::Context;
 
 		public:
+			bool GetIsSrgbEnabled();
+			void SetIsSrgbEnabled(bool enabled);
+
 			void CreateFramebuffers(GLsizei n, GLuint (&out)[]);
 			void DeleteFramebuffers(Utils::array_view<GLuint> framebuffers);
 			constexpr Framebuffer GetFramebuffer(GLuint id);

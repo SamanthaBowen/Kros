@@ -10,7 +10,7 @@ using namespace Unicorn::Core::Symbolic::detail;
 
 shared_ptr<NamespaceImpl> NamespaceImpl::GetRootNamespace()
 {
-	static NamespaceImpl sRootNamespace = NamespaceImpl(System::GetCurrentSystemLocalRuntime(), 0);
+	static NamespaceImpl sRootNamespace = NamespaceImpl(System::GetCurrentSystemLocalRuntime());
 	static shared_ptr<NamespaceImpl> sRootNamespacePtr = shared_ptr<NamespaceImpl>(&sRootNamespace, [](auto) {});
 
 	return sRootNamespacePtr;

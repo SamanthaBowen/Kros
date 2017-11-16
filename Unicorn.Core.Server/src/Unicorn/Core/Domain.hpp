@@ -13,6 +13,7 @@
 #include <Unicorn/Utils/hashable_weak_ptr.hpp>
 #include <Unicorn/Utils/poly.hpp>
 
+#include "detail/RemoteObjectManager.hpp"
 #include "Permissions/Permission.hpp"
 #include "Permissions/PermissionSet.hpp"
 #include "Unicorn/Core/RemoteReference.hpp"
@@ -32,10 +33,23 @@ namespace Core
 
 	namespace Symbolic
 	{
-	namespace detail
-	{
-		class UniqueImpl;
-	}
+		class Namespace;
+		class Function;
+		class Procedure;
+
+		namespace detail
+		{
+			class UniqueImpl;
+		}
+
+		namespace Codecs
+		{
+			template <boost::endian::order EncodedOrder>
+			class RemoteObjectCodec;
+
+			template <boost::endian::order EncodedOrder>
+			class UniqueCodec;
+		}
 	}
 
 	class Domain :
@@ -46,6 +60,15 @@ namespace Core
 		friend class Core::RemoteObject;
 		friend class Core::Runtime;
 		friend class Core::System;
+		friend class Symbolic::Namespace;
+		friend class Symbolic::Function;
+		friend class Symbolic::Procedure;
+
+		template <boost::endian::order EncodedOrder>
+		friend class Symbolic::Codecs::RemoteObjectCodec;
+
+		template <boost::endian::order EncodedOrder>
+		friend class Symbolic::Codecs::UniqueCodec;
 
 		public:
 			virtual ~Domain() = default;
@@ -78,12 +101,8 @@ namespace Core
 			std::unordered_map<Utils::Id, std::shared_ptr<Symbolic::Interface>> mInterfacesById;
 			std::mutex mInterfacesMutex;
 
-			// Uniques
-			std::unordered_map<RemoteReference, std::shared_ptr<Symbolic::detail::UniqueImpl>> mUsingUniques;
-
 			// Remote Objects
-			std::unordered_map<RemoteReference, std::weak_ptr<RemoteObject>> mHostedObjects;
-			std::unordered_map<RemoteReference, std::shared_ptr<RemoteObject>> mUsingObjects;
+			detail::RemoteObjectManager mRemoteObjects;
 
 			// Permissions
 			std::unordered_set<Utils::poly<Permissions::Permission>> mPermissionsSpecified;
@@ -107,18 +126,6 @@ namespace Core
 			virtual void ImportInterface(const std::shared_ptr<Symbolic::Interface> &interface);
 			std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id);
 			std::shared_ptr<Runtime> GetExportingRuntime(const std::shared_ptr<Symbolic::Interface> &interface);
-
-			// Uniques
-			std::shared_ptr<Symbolic::detail::UniqueImpl> GetUnique(RemoteReference ref);
-			void FreeUnique(RemoteReference ref);
-
-			// Remote Objects
-			std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref);
-			// TODO: void HostRemoteObject(RemoteReference reference);
-			std::shared_ptr<RemoteObject> GetOrCreateRemoteObjectToUse(RemoteReference ref);
-			void UnhostRemoteObject(RemoteReference reference);
-			void UseRemoteObject(const std::shared_ptr<RemoteObject> &remoteObject);
-			void FreeRemoteObject(RemoteReference ref);
 	};
 
 	template <typename F>

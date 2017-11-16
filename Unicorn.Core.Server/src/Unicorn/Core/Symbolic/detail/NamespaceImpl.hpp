@@ -17,8 +17,8 @@ namespace detail
 		public:
 			static std::shared_ptr<NamespaceImpl> GetRootNamespace();
 		private:
-			inline NamespaceImpl(std::shared_ptr<Runtime> &&runtime, RemoteReference remoteReference) :
-				UniqueImpl(std::move(runtime), remoteReference)
+			inline NamespaceImpl(std::shared_ptr<Runtime> &&runtime) :
+				UniqueImpl(std::move(runtime))
 			{
 			}
 	};

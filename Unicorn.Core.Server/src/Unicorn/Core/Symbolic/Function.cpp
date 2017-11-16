@@ -1,0 +1,14 @@
+#include "Unicorn/Core/Context.hpp"
+#include "Unicorn/Core/Symbolic/Function.hpp"
+#include "Unicorn/Core/Symbolic/detail/FunctionImpl.hpp"
+
+using namespace std;
+using namespace Unicorn::Utils::Text;
+
+using namespace Unicorn::Core;
+using namespace Unicorn::Core::Symbolic;
+
+utf8 Function::to_string() const
+{
+	return "function("s + Context::GetCurrent()->GetDomain()->mRemoteObjects.GetReference(mImpl).to_string() + ")"s;
+}

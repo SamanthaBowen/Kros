@@ -49,18 +49,13 @@ namespace Core
 		std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id);
 		std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id);
 
-		// Uniques
-		Symbolic::Namespace GetNamespace(RemoteReference remoteReference);
-		Symbolic::Function GetFunction(RemoteReference remoteReference);
-		Symbolic::Procedure GetProcedure(RemoteReference remoteReference);
-
 		// Evaluation
 		Symbolic::SymbolicObject EvaluateImpl(const Symbolic::Expressions::Expression &expression);
 	}
 
 	class Context
 	{
-		friend class WrapperContext;
+		friend class Core::WrapperContext;
 
 		public:
 			static const std::shared_ptr<Context> &GetCurrent();
@@ -78,24 +73,12 @@ namespace Core
 			virtual std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id) = 0;
 			virtual std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id) = 0;
 
-			// Uniques
-			Symbolic::Namespace GetNamespace(RemoteReference remoteReference);
-			Symbolic::Function GetFunction(RemoteReference remoteReference);
-			Symbolic::Procedure GetProcedure(RemoteReference remoteReference);
-
 			// Evaluation
 			Symbolic::SymbolicObject EvaluateImpl(const Symbolic::Expressions::Expression &expression);
-
-			// Remote Objects
-			virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) = 0;
-			RemoteReference GetRemoteReference(const std::shared_ptr<RemoteObject> &obj);
 		protected:
 			// Modules
 			template <typename TModule = Module>
 			std::shared_ptr<TModule> GetModule(const Utils::Id &id);
-
-			// Uniques
-			virtual std::shared_ptr<Symbolic::detail::UniqueImpl> GetUnique(RemoteReference remoteReference) = 0;
 	};
 }
 }

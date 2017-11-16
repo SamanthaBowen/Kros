@@ -46,21 +46,6 @@ const std::shared_ptr<Context> &Context::GetCurrent()
 	return GetContextStack().top();
 }
 
-Namespace Context::GetNamespace(RemoteReference remoteReference)
-{
-	return Namespace(static_pointer_cast<NamespaceImpl>(GetUnique(remoteReference)));
-}
-
-Function Context::GetFunction(RemoteReference remoteReference)
-{
-	return Function(static_pointer_cast<FunctionImpl>(GetUnique(remoteReference)));
-}
-
-Procedure Context::GetProcedure(RemoteReference remoteReference)
-{
-	return Procedure(static_pointer_cast<ProcedureImpl>(GetUnique(remoteReference)));
-}
-
 namespace
 {
 	Symbol GetPurviewSymbol(const Expression &expression)
@@ -182,7 +167,7 @@ SymbolicObject Context::EvaluateImpl(const Expression &expression)
 		}
 			break;
 		case Expression::ExpressionType::Free:
-			GetDomain()->FreeRemoteObject(static_cast<const Free &>(expression).GetRemoteReference());
+			GetDomain()->mRemoteObjects.Free(static_cast<const Free &>(expression).GetRemoteReference());
 			return monostate();
 		case Expression::ExpressionType::Return:
 			throw BadEvaluation("Direct evaluation of a Return expression is not allowed.");

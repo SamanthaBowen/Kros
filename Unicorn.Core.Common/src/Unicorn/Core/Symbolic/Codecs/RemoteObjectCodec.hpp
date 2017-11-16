@@ -1,71 +1,77 @@
 #ifndef Unicorn_Core_Symbolic_Codecs_RemoteObjectCodec_hpp
 #define Unicorn_Core_Symbolic_Codecs_RemoteObjectCodec_hpp
 
-#include "Unicorn/Core/Context.hpp"
-#include "Unicorn/Core/RemoteObject.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/RemoteReferenceCodec.hpp"
+#include "RemoteReferenceCodec.hpp"
 
 namespace Unicorn
 {
 namespace Core
 {
-namespace Symbolic
-{
-namespace Codecs
-{
-	template <boost::endian::order EncodedOrder = boost::endian::order::native>
-	class RemoteObjectCodec
+	class RemoteObject;
+
+	namespace Symbolic
 	{
-		public:
-			constexpr RemoteObjectCodec() = default;
-
-			template <typename U, typename In>
-			U Read(In &in) const
+	namespace Codecs
+	{
+		namespace detail
+		{
+			template <typename T>
+			struct RemoteObjectConverter
 			{
-				// Read from Domain to System
+				T operator()(std::shared_ptr<RemoteObject> &&obj) const
+				{
+					return T(std::move(obj));
+				}
+			};
 
-				throw std::logic_error("Not yet implemented.");
-
-				auto ref = RemoteReferenceCodec<EncodedOrder>().template Read<RemoteReference>(in);
-
-				/* TODO:
-				auto domain = Context::GetCurrent()->GetDomain();
-
-				if (object is hosted by domain)
-					domain->HostObject(obj);
-				else if (domain->mUsingObjects.count(ref) <= 0)
-					throw some sort of exception;
-
-				return U(CurrentContext::GetRemoteObject(ref));
-				*/
-			}
-
-			static constexpr size_t GetWriteSize()
+			template <typename Te>
+			struct RemoteObjectConverter<std::shared_ptr<Te>>
 			{
-				return RemoteReferenceCodec().GetWriteSize();
-			}
+				std::shared_ptr<Te> operator()(std::shared_ptr<RemoteObject> &&obj) const
+				{
+					return std::static_pointer_cast<Te>(std::move(obj));
+				}
+			};
+		}
 
-			constexpr size_t GetWriteSize(const std::shared_ptr<RemoteObject> &obj) const
-			{
-				return GetWriteSize();
-			}
+		template <boost::endian::order EncodedOrder = boost::endian::order::native>
+		class RemoteObjectCodec
+		{
+			private:
+				std::shared_ptr<RemoteObject> ReadObject(RemoteReference ref) const;
+				RemoteReference WriteObject(const std::shared_ptr<RemoteObject> &obj) const;
+			public:
+				constexpr RemoteObjectCodec() = default;
 
-			template <typename Out>
-			void Write(const std::shared_ptr<RemoteObject> &obj, Out &out) const
-			{
-				// Write to Domain from System
+				template <typename U, typename In>
+				U Read(In &in) const
+				{
+					auto ref = RemoteReferenceCodec<EncodedOrder>().template Read<RemoteReference>(in);
+					return detail::RemoteObjectConverter<U>()(ReadObject(ref));
+				}
 
-				throw std::logic_error("Not yet implemented.");
+				static constexpr size_t GetWriteSize()
+				{
+					return RemoteReferenceCodec().GetWriteSize();
+				}
 
-				auto ref = Context::GetCurrent()->GetRemoteReference(obj);
+				constexpr size_t GetWriteSize(const std::shared_ptr<RemoteObject> &obj) const
+				{
+					return GetWriteSize();
+				}
 
-				// TODO: Context::GetCurrent()->GetDomain()->UseRemoteObject(obj);
+				template <typename Out>
+				void Write(const std::shared_ptr<RemoteObject> &obj, Out &out) const
+				{
+					auto ref = WriteObject(obj);
+					RemoteReferenceCodec<EncodedOrder>().Write(ref, out);
+				}
+		};
 
-				RemoteReferenceCodec<EncodedOrder>().Write(ref, out);
-			}
-	};
-}
-}
+		extern template class RemoteObjectCodec<boost::endian::order::big>;
+		extern template class RemoteObjectCodec<boost::endian::order::little>;
+	}
+	}
 }
 }
 

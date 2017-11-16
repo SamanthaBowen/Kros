@@ -1,4 +1,4 @@
-#include <Unicorn/Core/Domain.hpp>
+#include "Domain.hpp"
 #include "RemoteObject.hpp"
 
 #include "System.hpp"
@@ -6,7 +6,7 @@
 using namespace Unicorn::Core;
 
 RemoteObject::RemoteObject() :
-	RemoteObject(RemoteReference(uint64_t(this)))
+	mRef(uint64_t(this))
 {
 	// TODO: How are RemoteObjects constructed?
 }
@@ -17,6 +17,7 @@ RemoteObject::~RemoteObject()
 
 	for (auto &&host : mHosts)
 	{
+		// TODO: host.Unhost(mRef);
 		// TODO: Send "Free(mRef)" to each host.
 	}
 }

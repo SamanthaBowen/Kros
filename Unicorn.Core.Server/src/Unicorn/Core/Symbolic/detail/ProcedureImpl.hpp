@@ -1,7 +1,7 @@
 #ifndef Unicorn_Core_Symbolic_detail_ProcedureImpl_hpp
 #define Unicorn_Core_Symbolic_detail_ProcedureImpl_hpp
 
-#include <Unicorn/Core/Symbolic/detail/UniqueImpl.hpp>
+#include "UniqueImpl.hpp"
 
 namespace Unicorn
 {
@@ -15,8 +15,8 @@ namespace detail
 		public UniqueImpl
 	{
 		private:
-			inline ProcedureImpl(std::shared_ptr<Runtime> &&runtime, RemoteReference remoteReference) :
-				UniqueImpl(std::move(runtime), remoteReference)
+			inline ProcedureImpl(std::shared_ptr<Runtime> &&runtime) :
+				UniqueImpl(std::move(runtime))
 			{
 			}
 	};

@@ -32,9 +32,6 @@ namespace Core
 			virtual uint64_t GetSymbolIndex(const Symbolic::Symbol &symbol) override final;
 			virtual std::shared_ptr<Symbolic::Interface> ImportInterface(const Utils::Id &id) override final;
 			virtual std::shared_ptr<Symbolic::Interface> ExportInterface(const Utils::Id &id) override final;
-
-			// Remote Objects
-			virtual std::shared_ptr<RemoteObject> GetRemoteObject(RemoteReference ref) override final;
 		protected:
 			Runtime();
 
@@ -58,9 +55,6 @@ namespace Core
 
 			// Symbols
 			void ImportInterface(const std::shared_ptr<Symbolic::Interface> &interface, uint32_t halfIndex);
-
-			// Uniques
-			virtual std::shared_ptr<Symbolic::detail::UniqueImpl> GetUnique(RemoteReference remoteReference) override final;
 	};
 }
 }

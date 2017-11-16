@@ -46,17 +46,3 @@ shared_ptr<Interface> WrapperContext::ExportInterface(const Id &id)
 
 	return mInnerContext->ExportInterface(id);
 }
-
-shared_ptr<UniqueImpl> WrapperContext::GetUnique(RemoteReference remoteReference)
-{
-	// TODO: Check Outer Permissions.
-
-	return mInnerContext->GetUnique(remoteReference);
-}
-
-shared_ptr<RemoteObject> WrapperContext::GetRemoteObject(RemoteReference ref)
-{
-	// TODO: Check Outer Permissions.
-
-	return mInnerContext->GetRemoteObject(ref);
-}

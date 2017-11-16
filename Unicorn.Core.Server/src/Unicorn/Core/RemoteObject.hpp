@@ -13,10 +13,16 @@ namespace Core
 	class Context;
 	class Domain;
 
+	namespace detail
+	{
+		class RemoteObjectManager;
+	}
+
 	class RemoteObject
 	{
 		friend class Core::Context;
 		friend class Core::Domain;
+		friend class detail::RemoteObjectManager;
 
 		public:
 			virtual ~RemoteObject();

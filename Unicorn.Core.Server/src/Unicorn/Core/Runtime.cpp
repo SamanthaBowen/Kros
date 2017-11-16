@@ -88,13 +88,3 @@ shared_ptr<Interface> Runtime::ExportInterface(const Utils::Id &id)
 	mExportedInterfaces.insert(interface);
 	return interface;
 }
-
-shared_ptr<UniqueImpl> Runtime::GetUnique(RemoteReference remoteReference)
-{
-	return mDomain->GetUnique(remoteReference);
-}
-
-shared_ptr<RemoteObject> Runtime::GetRemoteObject(RemoteReference ref)
-{
-	return mDomain->GetRemoteObject(ref);
-}

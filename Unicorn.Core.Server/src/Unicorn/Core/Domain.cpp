@@ -58,7 +58,6 @@ void Domain::Start(shared_ptr<Activity> parentActivity)
 	}
 
 	mParentActivity = parentActivity.get();
-	mUsingUniques.Add(NamespaceImpl::GetRootNamespace(), Namespace::RootNamespaceIndex);
 	mPermissionsActive.emplace(&*static_cast<Domain*>(mParentActivity)->mPermissionsActive);
 
 	for (auto &&primaryRuntime : mPrimaryRuntimes)
@@ -201,86 +200,4 @@ shared_ptr<Runtime> Domain::GetExportingRuntime(const shared_ptr<Interface> &int
 	}
 
 	return nullptr;
-}
-
-std::shared_ptr<Symbolic::detail::UniqueImpl> Domain::GetUnique(RemoteReference ref)
-{
-	// TODO: shared_lock lk;
-
-	return mUsingUniques.at(ref);
-}
-
-void Domain::FreeUnique(RemoteReference ref)
-{
-	// TODO: Lock
-
-	mUsingUniques.erase(ref);
-
-	// TODO: Hosting Uniques?
-}
-
-shared_ptr<RemoteObject> Domain::GetRemoteObject(RemoteReference ref)
-{
-	// TODO: Lock?
-
-	if (mHostedObjects.count(ref))
-	{
-		return mHostedObjects.at(ref).lock();
-	}
-	else if (mUsingObjects.count(ref))
-		return mUsingObjects.at(ref);
-	else
-		return nullptr;
-}
-
-shared_ptr<RemoteObject> Domain::GetOrCreateRemoteObjectToUse(RemoteReference ref)
-{
-	// TODO: Lock?
-
-	if (auto obj = GetRemoteObject(ref))
-		return obj;
-	else
-	{
-		// TODO: Create.
-
-		// TODO: auto class = Evaluate(Access(Literal(ref), Common::Standard::Object::Class));
-		// TODO: auto obj = CreateRemoteObjectToUse(ref, type);
-		// TODO: UseRemoteObject(obj);
-		throw logic_error("Creating remote objects to use is not yet supported.");
-	}
-}
-
-void Domain::UnhostRemoteObject(RemoteReference ref)
-{
-	// TODO: Lock?
-
-	if (mHostedObjects.count(ref) > 0)
-	{
-		// TODO: Evaluate<void>(Free(ref));?
-	}
-}
-
-void Domain::UseRemoteObject(const shared_ptr<RemoteObject> &remoteObject)
-{
-	// TODO: Lock mUsingObjectsMutex?
-
-	mUsingObjects.emplace(remoteObject->mRef, remoteObject);
-}
-
-void Domain::FreeRemoteObject(RemoteReference ref)
-{
-	// TODO: Lock mObjectsMutex?
-
-	mUsingObjects.erase(ref);
-
-	if (mHostedObjects.count(ref) > 0)
-	{
-		auto weakPtr = mHostedObjects.at(ref);
-		mHostedObjects.erase(ref);
-
-		// TODO: Notify domain?
-
-		if (!weakPtr.expired())
-			throw logic_error("Remote Object was still in use by other Domains.");
-	}
 }

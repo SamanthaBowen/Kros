@@ -33,21 +33,6 @@ namespace Core
 		return Context::GetCurrent()->ExportInterface(id);
 	}
 
-	inline Symbolic::Namespace CurrentContext::GetNamespace(RemoteReference remoteReference)
-	{
-		return Context::GetCurrent()->GetNamespace(remoteReference);
-	}
-
-	inline Symbolic::Function CurrentContext::GetFunction(RemoteReference remoteReference)
-	{
-		return Context::GetCurrent()->GetFunction(remoteReference);
-	}
-
-	inline Symbolic::Procedure CurrentContext::GetProcedure(RemoteReference remoteReference)
-	{
-		return Context::GetCurrent()->GetProcedure(remoteReference);
-	}
-
 	inline Symbolic::SymbolicObject CurrentContext::EvaluateImpl(const Symbolic::Expressions::Expression &expression)
 	{
 		return Context::GetCurrent()->EvaluateImpl(expression);
@@ -73,11 +58,6 @@ namespace Core
 		auto domain = GetDomain();
 
 		return domain ? domain->GetSession() : nullptr;
-	}
-
-	inline RemoteReference Context::GetRemoteReference(const std::shared_ptr<RemoteObject> &obj)
-	{
-		return obj->mRef;
 	}
 
 	template <typename TModule>

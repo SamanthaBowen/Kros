@@ -75,8 +75,8 @@ namespace Core
 						std::shared_ptr<RemoteObject>
 					>;
 
-				// TODO: Make a conversion function from pretty Catagory to internal variant index.
-				enum class Catagory
+				// TODO: Make a conversion function from pretty Category to internal variant index.
+				enum class Category
 				{
 					Null					= 0x00,
 					Unit					= 0x01,
@@ -124,12 +124,12 @@ namespace Core
 				template <typename T>
 				SymbolicObject(const PseudoArray<std::vector<T>> &obj);
 
-				constexpr Catagory GetCatagory() const
+				constexpr Category GetCatagory() const
 				{
-					return Catagory(mVariant.index());
+					return Category(mVariant.index());
 				}
 
-				template <Catagory C>
+				template <Category C>
 				constexpr const auto &Get() const
 				{
 					return std::get<size_t(C)>(mVariant);

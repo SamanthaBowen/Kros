@@ -26,22 +26,6 @@ decltype(Namespace::sMappingFunctions) Namespace::sMappingFunctions =
 	{ typeid(double), []() { return Common::Standard::Float::Apply(64).clone_unique(); } }
 };
 
-namespace Unicorn
-{
-namespace Core
-{
-namespace CurrentContext
-{
-	RemoteReference GetRemoteReference(const std::shared_ptr<RemoteObject> &object);
-}
-}
-}
-
-Namespace Namespace::GetRootNamespace()
-{
-	// TODO: Implement.
-}
-
 unique_ptr<Expression> Namespace::Express(std::type_index typeIndex)
 {
 	if (Namespace::sMappingFunctions.count(typeIndex) > 0)

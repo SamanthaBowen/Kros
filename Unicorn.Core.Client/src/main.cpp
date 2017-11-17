@@ -36,6 +36,10 @@ int main(int argc, char **argv)
 	const auto &objectSymbol = Common::Standard::interface->GetInterfaceSymbol().GetSubsymbol("object");
 	cout << objectSymbol.GetFullName() << endl;
 
+	const auto &rootNamespace = CurrentContext::Evaluate<Namespace>(Root());
+
+	cout << "(rootNamespace != null) = " << (rootNamespace != Namespace()) << endl;
+
 	/*
 	auto exportedInterface = CurrentContext::ExportInterface(Id(nil_uuid(), "com.example.Derp"));
 	exportedInterface->GetInterfaceSymbol().GetOrCreateSubsymbol("Llama");

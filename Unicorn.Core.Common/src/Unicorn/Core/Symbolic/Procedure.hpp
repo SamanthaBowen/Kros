@@ -36,6 +36,8 @@ namespace Core
 			friend class Codecs::UniqueCodec;
 
 			public:
+				Procedure();
+
 				// Implicit Conversions
 				// TODO: template <typename R> Procedure(R (&func)());
 
@@ -55,6 +57,11 @@ namespace Core
 
 				Procedure(std::shared_ptr<detail::ProcedureImpl> &&impl);
 		};
+
+		inline Procedure::Procedure() :
+			mImpl(nullptr)
+		{
+		}
 
 		inline Procedure::Procedure(std::shared_ptr<detail::ProcedureImpl> &&impl) :
 			mImpl(std::move(impl))

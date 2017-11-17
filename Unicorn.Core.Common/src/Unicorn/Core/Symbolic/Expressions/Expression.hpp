@@ -79,7 +79,7 @@ namespace Expressions
 
 DECLARE_AND_DEFINE_STD_HASH(Unicorn::Core::Symbolic::Expressions::Expression);
 
-// TODO: Uncommnet this out and fix the compile cycle nonsense.
+// TODO: Uncomment this out and fix the compile cycle nonsense.
 #define Unicorn_Core_Symbolic_Expressions_Expression_hpp_1
 //#include "Expressions.hpp"
 

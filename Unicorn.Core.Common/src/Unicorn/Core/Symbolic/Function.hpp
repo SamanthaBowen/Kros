@@ -36,6 +36,8 @@ namespace Core
 			friend class Codecs::UniqueCodec;
 
 			public:
+				Function();
+
 				// Implicit Conversions
 				// TODO: template <typename R, typename... Args> Function(R (&func)(Args...));
 				// TODO: template <typename T, typename R, typename... Args> Function(R (&T::func)(Args...));
@@ -56,6 +58,11 @@ namespace Core
 
 				Function(std::shared_ptr<detail::FunctionImpl> &&impl);
 		};
+
+		inline Function::Function() :
+			mImpl(nullptr)
+		{
+		}
 
 		inline Function::Function(std::shared_ptr<detail::FunctionImpl> &&impl) :
 			mImpl(std::move(impl))

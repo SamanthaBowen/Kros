@@ -46,12 +46,14 @@ namespace Symbolic
 		template <typename T> struct ValueTryGetter<std::set<T>> { bool operator()(const SymbolicObject &obj, std::set<T> &out) const; };
 		template <typename T> struct ValueTryGetter<std::unordered_set<T>> { bool operator()(const SymbolicObject &obj, std::unordered_set<T> &out) const; };
 		template <> struct ValueTryGetter<SymbolicStruct> { bool operator()(const SymbolicObject &obj, SymbolicStruct &out) const; };
+		template <> struct ValueTryGetter<Namespace> { bool operator()(const SymbolicObject &obj, Namespace &out) const; };
+		template <> struct ValueTryGetter<Function> { bool operator()(const SymbolicObject &obj, Function &out) const; };
+		template <> struct ValueTryGetter<Procedure> { bool operator()(const SymbolicObject &obj, Procedure &out) const; };
 
 		// TODO: Implement remaining.
 		template <> struct ValueTryGetter<Utils::Text::utf8> { bool operator()(const SymbolicObject &obj, Utils::Text::utf8) const; };
 		template <> struct ValueTryGetter<Symbol> { bool operator()(const SymbolicObject &obj, Symbol &out) const; };
 		template <> struct ValueTryGetter<Utils::poly<Expressions::Expression>> { bool operator()(const SymbolicObject &obj, Utils::poly<Expressions::Expression> &out) const; };
-		template <> struct ValueTryGetter<Namespace> { bool operator()(const SymbolicObject &obj, Namespace &out) const; };
 		template <> struct ValueTryGetter<SymbolicCanonical> { bool operator()(const SymbolicObject &obj, SymbolicCanonical &out) const; };
 		template <> struct ValueTryGetter<std::shared_ptr<RemoteObject>> { bool operator()(const SymbolicObject &obj, std::shared_ptr<RemoteObject> &out) const; };
 	}
@@ -73,9 +75,9 @@ namespace Symbolic
 	{
 		switch (obj.GetCatagory())
 		{
-			case SymbolicObject::Catagory::Array:
+			case SymbolicObject::Category::Array:
 			{
-				const auto &objAsArray = obj.Get<SymbolicObject::Catagory::Array>();
+				const auto &objAsArray = obj.Get<SymbolicObject::Category::Array>();
 
 				if (objAsArray.size() != L)
 					return false;
@@ -95,15 +97,15 @@ namespace Symbolic
 	{
 		switch (obj.GetCatagory())
 		{
-			case SymbolicObject::Catagory::Array:
+			case SymbolicObject::Category::Array:
 			{
-				const auto &objAsArray = obj.Get<SymbolicObject::Catagory::Array>();
+				const auto &objAsArray = obj.Get<SymbolicObject::Category::Array>();
 				out = std::vector<T>(objAsArray.begin(), objAsArray.end());
 				return true;
 			}
-			case SymbolicObject::Catagory::List:
+			case SymbolicObject::Category::List:
 			{
-				const auto &objAsList = obj.Get<SymbolicObject::Catagory::List>();
+				const auto &objAsList = obj.Get<SymbolicObject::Category::List>();
 				out = std::vector<T>(objAsList.begin(), objAsList.end());
 				return true;
 			}
@@ -117,9 +119,9 @@ namespace Symbolic
 	{
 		switch (obj.GetCatagory())
 		{
-			case SymbolicObject::Catagory::Set:
+			case SymbolicObject::Category::Set:
 			{
-				const auto &objAsSet = obj.Get<SymbolicObject::Catagory::Set>();
+				const auto &objAsSet = obj.Get<SymbolicObject::Category::Set>();
 				out = std::set<T>(objAsSet.begin(), objAsSet.end());
 				return true;
 			}
@@ -133,9 +135,9 @@ namespace Symbolic
 	{
 		switch (obj.GetCatagory())
 		{
-			case SymbolicObject::Catagory::Set:
+			case SymbolicObject::Category::Set:
 			{
-				const auto &objAsSet = obj.Get<SymbolicObject::Catagory::Set>();
+				const auto &objAsSet = obj.Get<SymbolicObject::Category::Set>();
 				out = std::unordered_set<T>(objAsSet.begin(), objAsSet.end());
 				return true;
 			}
@@ -152,13 +154,13 @@ namespace Symbolic
 
 	template <typename T, size_t L>
 	inline SymbolicObject::SymbolicObject(const std::array<T, L> &obj) :
-		mVariant(std::in_place_index<size_t(Catagory::Array)>, boost::container::vector<SymbolicObject>(obj.begin(), obj.end()))
+		mVariant(std::in_place_index<size_t(Category::Array)>, boost::container::vector<SymbolicObject>(obj.begin(), obj.end()))
 	{
 	}
 
 	template <typename T, size_t L>
 	inline SymbolicObject::SymbolicObject(const T (&obj)[L]) :
-		mVariant(std::in_place_index<size_t(Catagory::Array)>, boost::container::vector<SymbolicObject>(obj.begin(), obj.end()))
+		mVariant(std::in_place_index<size_t(Category::Array)>, boost::container::vector<SymbolicObject>(obj.begin(), obj.end()))
 	{
 	}
 
@@ -166,7 +168,7 @@ namespace Symbolic
 	inline SymbolicObject::SymbolicObject(const PseudoArray<std::vector<T>> &obj) :
 		mVariant
 		(
-			std::in_place_index<size_t(Catagory::Array)>,
+			std::in_place_index<size_t(Category::Array)>,
 			boost::container::vector<SymbolicObject>
 			(
 				static_cast<const std::vector<T> &>(obj).begin(),
@@ -178,19 +180,19 @@ namespace Symbolic
 
 	template <typename T>
 	inline SymbolicObject::SymbolicObject(const std::vector<T> &obj) :
-		mVariant(std::in_place_index<size_t(Catagory::List)>, boost::container::vector<SymbolicObject>(obj.begin(), obj.end()))
+		mVariant(std::in_place_index<size_t(Category::List)>, boost::container::vector<SymbolicObject>(obj.begin(), obj.end()))
 	{
 	}
 
 	template <typename T>
 	inline SymbolicObject::SymbolicObject(const std::set<T> &obj) :
-		mVariant(std::in_place_index<size_t(Catagory::Set)>, boost::container::set<SymbolicObject>(obj.begin(), obj.end()))
+		mVariant(std::in_place_index<size_t(Category::Set)>, boost::container::set<SymbolicObject>(obj.begin(), obj.end()))
 	{
 	}
 
 	template <typename T>
 	inline SymbolicObject::SymbolicObject(const std::unordered_set<T> &obj) :
-		mVariant(std::in_place_index<size_t(Catagory::Set)>, boost::container::set<SymbolicObject>(obj.begin(), obj.end()))
+		mVariant(std::in_place_index<size_t(Category::Set)>, boost::container::set<SymbolicObject>(obj.begin(), obj.end()))
 	{
 	}
 

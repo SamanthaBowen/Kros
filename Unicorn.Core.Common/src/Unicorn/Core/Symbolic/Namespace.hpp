@@ -38,6 +38,8 @@ namespace Core
 			public:
 				static Namespace GetRootNamespace();
 
+				Namespace();
+
 				// Implicit Conversions
 				Namespace(const std::type_info &typeInfo);
 				Namespace(std::type_index typeIndex);
@@ -63,6 +65,11 @@ namespace Core
 
 				Namespace(std::shared_ptr<detail::NamespaceImpl> &&impl);
 		};
+
+		inline Namespace::Namespace() :
+			mImpl(nullptr)
+		{
+		}
 
 		inline Namespace::Namespace(std::shared_ptr<detail::NamespaceImpl> &&impl) :
 			mImpl(std::move(impl))

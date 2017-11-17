@@ -20,6 +20,7 @@ namespace Core
 	class System :
 		public Session
 	{
+
 		friend class Core::Context;
 
 		public:

@@ -156,42 +156,42 @@ bool SymbolicObject::operator==(const SymbolicObject &rhs) const
 	{
 		switch (GetCatagory())
 		{
-			case Catagory::Null:
-				return Get<Catagory::Null>() == rhs.Get<Catagory::Null>();
-			case Catagory::Unit:
-				return Get<Catagory::Unit>() == rhs.Get<Catagory::Unit>();
-			case Catagory::Bool:
-				return Get<Catagory::Bool>() == rhs.Get<Catagory::Bool>();
-			case Catagory::Int64:
-				return Get<Catagory::Int64>() == rhs.Get<Catagory::Int64>();
-			case Catagory::UInt64:
-				return Get<Catagory::UInt64>() == rhs.Get<Catagory::UInt64>();
-			case Catagory::Float64:
-				return Get<Catagory::Float64>() == rhs.Get<Catagory::Float64>();
-			case Catagory::Array:
-				return Get<Catagory::Array>() == rhs.Get<Catagory::Array>();
-			case Catagory::List:
-				return Get<Catagory::List>() == rhs.Get<Catagory::List>();
-			case Catagory::Set:
-				return Get<Catagory::Set>() == rhs.Get<Catagory::Set>();
-			case Catagory::Struct:
-				return Get<Catagory::Struct>() == rhs.Get<Catagory::Struct>();
-			case Catagory::Unicode:
-				return Get<Catagory::Unicode>() == rhs.Get<Catagory::Unicode>();
-			case Catagory::Symbol:
-				return Get<Catagory::Symbol>() == rhs.Get<Catagory::Symbol>();
-			case Catagory::Expression:
-				return Get<Catagory::Expression>() == rhs.Get<Catagory::Expression>();
-			case Catagory::Namespace:
-				return Get<Catagory::Namespace>() == rhs.Get<Catagory::Namespace>();
-			case Catagory::Function:
-				return Get<Catagory::Function>() == rhs.Get<Catagory::Function>();
-			case Catagory::Procedure:
-				return Get<Catagory::Procedure>() == rhs.Get<Catagory::Procedure>();
-			case Catagory::InstanceWithCanonical:
-				return Get<Catagory::InstanceWithCanonical>() == rhs.Get<Catagory::InstanceWithCanonical>();
-			case Catagory::ReferencedTransient:
-				return Get<Catagory::ReferencedTransient>() == rhs.Get<Catagory::ReferencedTransient>();
+			case Category::Null:
+				return Get<Category::Null>() == rhs.Get<Category::Null>();
+			case Category::Unit:
+				return Get<Category::Unit>() == rhs.Get<Category::Unit>();
+			case Category::Bool:
+				return Get<Category::Bool>() == rhs.Get<Category::Bool>();
+			case Category::Int64:
+				return Get<Category::Int64>() == rhs.Get<Category::Int64>();
+			case Category::UInt64:
+				return Get<Category::UInt64>() == rhs.Get<Category::UInt64>();
+			case Category::Float64:
+				return Get<Category::Float64>() == rhs.Get<Category::Float64>();
+			case Category::Array:
+				return Get<Category::Array>() == rhs.Get<Category::Array>();
+			case Category::List:
+				return Get<Category::List>() == rhs.Get<Category::List>();
+			case Category::Set:
+				return Get<Category::Set>() == rhs.Get<Category::Set>();
+			case Category::Struct:
+				return Get<Category::Struct>() == rhs.Get<Category::Struct>();
+			case Category::Unicode:
+				return Get<Category::Unicode>() == rhs.Get<Category::Unicode>();
+			case Category::Symbol:
+				return Get<Category::Symbol>() == rhs.Get<Category::Symbol>();
+			case Category::Expression:
+				return Get<Category::Expression>() == rhs.Get<Category::Expression>();
+			case Category::Namespace:
+				return Get<Category::Namespace>() == rhs.Get<Category::Namespace>();
+			case Category::Function:
+				return Get<Category::Function>() == rhs.Get<Category::Function>();
+			case Category::Procedure:
+				return Get<Category::Procedure>() == rhs.Get<Category::Procedure>();
+			case Category::InstanceWithCanonical:
+				return Get<Category::InstanceWithCanonical>() == rhs.Get<Category::InstanceWithCanonical>();
+			case Category::ReferencedTransient:
+				return Get<Category::ReferencedTransient>() == rhs.Get<Category::ReferencedTransient>();
 		}
 
 		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
@@ -206,42 +206,42 @@ bool SymbolicObject::operator!=(const SymbolicObject &rhs) const
 	{
 		switch (GetCatagory())
 		{
-			case Catagory::Null:
-				return Get<Catagory::Null>() != rhs.Get<Catagory::Null>();
-			case Catagory::Unit:
-				return Get<Catagory::Unit>() != rhs.Get<Catagory::Unit>();
-			case Catagory::Bool:
-				return Get<Catagory::Bool>() != rhs.Get<Catagory::Bool>();
-			case Catagory::Int64:
-				return Get<Catagory::Int64>() != rhs.Get<Catagory::Int64>();
-			case Catagory::UInt64:
-				return Get<Catagory::UInt64>() != rhs.Get<Catagory::UInt64>();
-			case Catagory::Float64:
-				return Get<Catagory::Float64>() != rhs.Get<Catagory::Float64>();
-			case Catagory::Array:
-				return Get<Catagory::Array>() != rhs.Get<Catagory::Array>();
-			case Catagory::List:
-				return Get<Catagory::List>() != rhs.Get<Catagory::List>();
-			case Catagory::Set:
-				return Get<Catagory::Set>() != rhs.Get<Catagory::Set>();
-			case Catagory::Struct:
-				return Get<Catagory::Struct>() != rhs.Get<Catagory::Struct>();
-			case Catagory::Unicode:
-				return Get<Catagory::Unicode>() != rhs.Get<Catagory::Unicode>();
-			case Catagory::Symbol:
-				return Get<Catagory::Symbol>() != rhs.Get<Catagory::Symbol>();
-			case Catagory::Expression:
-				return Get<Catagory::Expression>() != rhs.Get<Catagory::Expression>();
-			case Catagory::Namespace:
-				return Get<Catagory::Namespace>() != rhs.Get<Catagory::Namespace>();
-			case Catagory::Function:
-				return Get<Catagory::Function>() != rhs.Get<Catagory::Function>();
-			case Catagory::Procedure:
-				return Get<Catagory::Procedure>() != rhs.Get<Catagory::Procedure>();
-			case Catagory::InstanceWithCanonical:
-				return Get<Catagory::InstanceWithCanonical>() != rhs.Get<Catagory::InstanceWithCanonical>();
-			case Catagory::ReferencedTransient:
-				return Get<Catagory::ReferencedTransient>() != rhs.Get<Catagory::ReferencedTransient>();
+			case Category::Null:
+				return Get<Category::Null>() != rhs.Get<Category::Null>();
+			case Category::Unit:
+				return Get<Category::Unit>() != rhs.Get<Category::Unit>();
+			case Category::Bool:
+				return Get<Category::Bool>() != rhs.Get<Category::Bool>();
+			case Category::Int64:
+				return Get<Category::Int64>() != rhs.Get<Category::Int64>();
+			case Category::UInt64:
+				return Get<Category::UInt64>() != rhs.Get<Category::UInt64>();
+			case Category::Float64:
+				return Get<Category::Float64>() != rhs.Get<Category::Float64>();
+			case Category::Array:
+				return Get<Category::Array>() != rhs.Get<Category::Array>();
+			case Category::List:
+				return Get<Category::List>() != rhs.Get<Category::List>();
+			case Category::Set:
+				return Get<Category::Set>() != rhs.Get<Category::Set>();
+			case Category::Struct:
+				return Get<Category::Struct>() != rhs.Get<Category::Struct>();
+			case Category::Unicode:
+				return Get<Category::Unicode>() != rhs.Get<Category::Unicode>();
+			case Category::Symbol:
+				return Get<Category::Symbol>() != rhs.Get<Category::Symbol>();
+			case Category::Expression:
+				return Get<Category::Expression>() != rhs.Get<Category::Expression>();
+			case Category::Namespace:
+				return Get<Category::Namespace>() != rhs.Get<Category::Namespace>();
+			case Category::Function:
+				return Get<Category::Function>() != rhs.Get<Category::Function>();
+			case Category::Procedure:
+				return Get<Category::Procedure>() != rhs.Get<Category::Procedure>();
+			case Category::InstanceWithCanonical:
+				return Get<Category::InstanceWithCanonical>() != rhs.Get<Category::InstanceWithCanonical>();
+			case Category::ReferencedTransient:
+				return Get<Category::ReferencedTransient>() != rhs.Get<Category::ReferencedTransient>();
 		}
 
 		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
@@ -256,43 +256,43 @@ bool SymbolicObject::operator<(const SymbolicObject &rhs) const
 	{
 		switch (GetCatagory())
 		{
-			case Catagory::Null:
+			case Category::Null:
 				//return Get<detail::Catagory::Null>() < rhs.Get<detail::Catagory::Null>();
 				return false;
-			case Catagory::Unit:
-				return Get<Catagory::Unit>() < rhs.Get<Catagory::Unit>();
-			case Catagory::Bool:
-				return Get<Catagory::Bool>() < rhs.Get<Catagory::Bool>();
-			case Catagory::Int64:
-				return Get<Catagory::Int64>() < rhs.Get<Catagory::Int64>();
-			case Catagory::UInt64:
-				return Get<Catagory::UInt64>() < rhs.Get<Catagory::UInt64>();
-			case Catagory::Float64:
-				return Get<Catagory::Float64>() < rhs.Get<Catagory::Float64>();
-			case Catagory::Array:
-				return Get<Catagory::Array>() < rhs.Get<Catagory::Array>();
-			case Catagory::List:
-				return Get<Catagory::List>() < rhs.Get<Catagory::List>();
-			case Catagory::Set:
-				return Get<Catagory::Set>() < rhs.Get<Catagory::Set>();
-			case Catagory::Struct:
-				return Get<Catagory::Struct>() < rhs.Get<Catagory::Struct>();
-			case Catagory::Unicode:
-				return Get<Catagory::Unicode>() < rhs.Get<Catagory::Unicode>();
-			case Catagory::Symbol:
-				return Get<Catagory::Symbol>() < rhs.Get<Catagory::Symbol>();
-			case Catagory::Expression:
-				return Get<Catagory::Expression>() < rhs.Get<Catagory::Expression>();
-			case Catagory::Namespace:
-				return Get<Catagory::Namespace>() < rhs.Get<Catagory::Namespace>();
-			case Catagory::Function:
-				return Get<Catagory::Function>() < rhs.Get<Catagory::Function>();
-			case Catagory::Procedure:
-				return Get<Catagory::Procedure>() < rhs.Get<Catagory::Procedure>();
-			case Catagory::InstanceWithCanonical:
-				return Get<Catagory::InstanceWithCanonical>() < rhs.Get<Catagory::InstanceWithCanonical>();
-			case Catagory::ReferencedTransient:
-				return Get<Catagory::ReferencedTransient>() < rhs.Get<Catagory::ReferencedTransient>();
+			case Category::Unit:
+				return Get<Category::Unit>() < rhs.Get<Category::Unit>();
+			case Category::Bool:
+				return Get<Category::Bool>() < rhs.Get<Category::Bool>();
+			case Category::Int64:
+				return Get<Category::Int64>() < rhs.Get<Category::Int64>();
+			case Category::UInt64:
+				return Get<Category::UInt64>() < rhs.Get<Category::UInt64>();
+			case Category::Float64:
+				return Get<Category::Float64>() < rhs.Get<Category::Float64>();
+			case Category::Array:
+				return Get<Category::Array>() < rhs.Get<Category::Array>();
+			case Category::List:
+				return Get<Category::List>() < rhs.Get<Category::List>();
+			case Category::Set:
+				return Get<Category::Set>() < rhs.Get<Category::Set>();
+			case Category::Struct:
+				return Get<Category::Struct>() < rhs.Get<Category::Struct>();
+			case Category::Unicode:
+				return Get<Category::Unicode>() < rhs.Get<Category::Unicode>();
+			case Category::Symbol:
+				return Get<Category::Symbol>() < rhs.Get<Category::Symbol>();
+			case Category::Expression:
+				return Get<Category::Expression>() < rhs.Get<Category::Expression>();
+			case Category::Namespace:
+				return Get<Category::Namespace>() < rhs.Get<Category::Namespace>();
+			case Category::Function:
+				return Get<Category::Function>() < rhs.Get<Category::Function>();
+			case Category::Procedure:
+				return Get<Category::Procedure>() < rhs.Get<Category::Procedure>();
+			case Category::InstanceWithCanonical:
+				return Get<Category::InstanceWithCanonical>() < rhs.Get<Category::InstanceWithCanonical>();
+			case Category::ReferencedTransient:
+				return Get<Category::ReferencedTransient>() < rhs.Get<Category::ReferencedTransient>();
 		}
 
 		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
@@ -307,43 +307,43 @@ bool SymbolicObject::operator>(const SymbolicObject &rhs) const
 	{
 		switch (GetCatagory())
 		{
-			case Catagory::Null:
+			case Category::Null:
 				//return Get<detail::Catagory::Null>() > rhs.Get<detail::Catagory::Null>();
 				return false;
-			case Catagory::Unit:
-				return Get<Catagory::Unit>() > rhs.Get<Catagory::Unit>();
-			case Catagory::Bool:
-				return Get<Catagory::Bool>() > rhs.Get<Catagory::Bool>();
-			case Catagory::Int64:
-				return Get<Catagory::Int64>() > rhs.Get<Catagory::Int64>();
-			case Catagory::UInt64:
-				return Get<Catagory::UInt64>() > rhs.Get<Catagory::UInt64>();
-			case Catagory::Float64:
-				return Get<Catagory::Float64>() > rhs.Get<Catagory::Float64>();
-			case Catagory::Array:
-				return Get<Catagory::Array>() > rhs.Get<Catagory::Array>();
-			case Catagory::List:
-				return Get<Catagory::List>() > rhs.Get<Catagory::List>();
-			case Catagory::Set:
-				return Get<Catagory::Set>() > rhs.Get<Catagory::Set>();
-			case Catagory::Struct:
-				return Get<Catagory::Struct>() > rhs.Get<Catagory::Struct>();
-			case Catagory::Unicode:
-				return Get<Catagory::Unicode>() > rhs.Get<Catagory::Unicode>();
-			case Catagory::Symbol:
-				return Get<Catagory::Symbol>() > rhs.Get<Catagory::Symbol>();
-			case Catagory::Expression:
-				return Get<Catagory::Expression>() > rhs.Get<Catagory::Expression>();
-			case Catagory::Namespace:
-				return Get<Catagory::Namespace>() > rhs.Get<Catagory::Namespace>();
-			case Catagory::Function:
-				return Get<Catagory::Function>() > rhs.Get<Catagory::Function>();
-			case Catagory::Procedure:
-				return Get<Catagory::Procedure>() > rhs.Get<Catagory::Procedure>();
-			case Catagory::InstanceWithCanonical:
-				return Get<Catagory::InstanceWithCanonical>() > rhs.Get<Catagory::InstanceWithCanonical>();
-			case Catagory::ReferencedTransient:
-				return Get<Catagory::ReferencedTransient>() > rhs.Get<Catagory::ReferencedTransient>();
+			case Category::Unit:
+				return Get<Category::Unit>() > rhs.Get<Category::Unit>();
+			case Category::Bool:
+				return Get<Category::Bool>() > rhs.Get<Category::Bool>();
+			case Category::Int64:
+				return Get<Category::Int64>() > rhs.Get<Category::Int64>();
+			case Category::UInt64:
+				return Get<Category::UInt64>() > rhs.Get<Category::UInt64>();
+			case Category::Float64:
+				return Get<Category::Float64>() > rhs.Get<Category::Float64>();
+			case Category::Array:
+				return Get<Category::Array>() > rhs.Get<Category::Array>();
+			case Category::List:
+				return Get<Category::List>() > rhs.Get<Category::List>();
+			case Category::Set:
+				return Get<Category::Set>() > rhs.Get<Category::Set>();
+			case Category::Struct:
+				return Get<Category::Struct>() > rhs.Get<Category::Struct>();
+			case Category::Unicode:
+				return Get<Category::Unicode>() > rhs.Get<Category::Unicode>();
+			case Category::Symbol:
+				return Get<Category::Symbol>() > rhs.Get<Category::Symbol>();
+			case Category::Expression:
+				return Get<Category::Expression>() > rhs.Get<Category::Expression>();
+			case Category::Namespace:
+				return Get<Category::Namespace>() > rhs.Get<Category::Namespace>();
+			case Category::Function:
+				return Get<Category::Function>() > rhs.Get<Category::Function>();
+			case Category::Procedure:
+				return Get<Category::Procedure>() > rhs.Get<Category::Procedure>();
+			case Category::InstanceWithCanonical:
+				return Get<Category::InstanceWithCanonical>() > rhs.Get<Category::InstanceWithCanonical>();
+			case Category::ReferencedTransient:
+				return Get<Category::ReferencedTransient>() > rhs.Get<Category::ReferencedTransient>();
 		}
 
 		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
@@ -358,43 +358,43 @@ bool SymbolicObject::operator<=(const SymbolicObject &rhs) const
 	{
 		switch (GetCatagory())
 		{
-			case Catagory::Null:
+			case Category::Null:
 				//return Get<detail::Catagory::Null>() <= rhs.Get<detail::Catagory::Null>();
 				return true;
-			case Catagory::Unit:
-				return Get<Catagory::Unit>() <= rhs.Get<Catagory::Unit>();
-			case Catagory::Bool:
-				return Get<Catagory::Bool>() <= rhs.Get<Catagory::Bool>();
-			case Catagory::Int64:
-				return Get<Catagory::Int64>() <= rhs.Get<Catagory::Int64>();
-			case Catagory::UInt64:
-				return Get<Catagory::UInt64>() <= rhs.Get<Catagory::UInt64>();
-			case Catagory::Float64:
-				return Get<Catagory::Float64>() <= rhs.Get<Catagory::Float64>();
-			case Catagory::Array:
-				return Get<Catagory::Array>() <= rhs.Get<Catagory::Array>();
-			case Catagory::List:
-				return Get<Catagory::List>() <= rhs.Get<Catagory::List>();
-			case Catagory::Set:
-				return Get<Catagory::Set>() <= rhs.Get<Catagory::Set>();
-			case Catagory::Struct:
-				return Get<Catagory::Struct>() <= rhs.Get<Catagory::Struct>();
-			case Catagory::Unicode:
-				return Get<Catagory::Unicode>() <= rhs.Get<Catagory::Unicode>();
-			case Catagory::Symbol:
-				return Get<Catagory::Symbol>() <= rhs.Get<Catagory::Symbol>();
-			case Catagory::Expression:
-				return Get<Catagory::Expression>() <= rhs.Get<Catagory::Expression>();
-			case Catagory::Namespace:
-				return Get<Catagory::Namespace>() <= rhs.Get<Catagory::Namespace>();
-			case Catagory::Function:
-				return Get<Catagory::Function>() <= rhs.Get<Catagory::Function>();
-			case Catagory::Procedure:
-				return Get<Catagory::Procedure>() <= rhs.Get<Catagory::Procedure>();
-			case Catagory::InstanceWithCanonical:
-				return Get<Catagory::InstanceWithCanonical>() <= rhs.Get<Catagory::InstanceWithCanonical>();
-			case Catagory::ReferencedTransient:
-				return Get<Catagory::ReferencedTransient>() <= rhs.Get<Catagory::ReferencedTransient>();
+			case Category::Unit:
+				return Get<Category::Unit>() <= rhs.Get<Category::Unit>();
+			case Category::Bool:
+				return Get<Category::Bool>() <= rhs.Get<Category::Bool>();
+			case Category::Int64:
+				return Get<Category::Int64>() <= rhs.Get<Category::Int64>();
+			case Category::UInt64:
+				return Get<Category::UInt64>() <= rhs.Get<Category::UInt64>();
+			case Category::Float64:
+				return Get<Category::Float64>() <= rhs.Get<Category::Float64>();
+			case Category::Array:
+				return Get<Category::Array>() <= rhs.Get<Category::Array>();
+			case Category::List:
+				return Get<Category::List>() <= rhs.Get<Category::List>();
+			case Category::Set:
+				return Get<Category::Set>() <= rhs.Get<Category::Set>();
+			case Category::Struct:
+				return Get<Category::Struct>() <= rhs.Get<Category::Struct>();
+			case Category::Unicode:
+				return Get<Category::Unicode>() <= rhs.Get<Category::Unicode>();
+			case Category::Symbol:
+				return Get<Category::Symbol>() <= rhs.Get<Category::Symbol>();
+			case Category::Expression:
+				return Get<Category::Expression>() <= rhs.Get<Category::Expression>();
+			case Category::Namespace:
+				return Get<Category::Namespace>() <= rhs.Get<Category::Namespace>();
+			case Category::Function:
+				return Get<Category::Function>() <= rhs.Get<Category::Function>();
+			case Category::Procedure:
+				return Get<Category::Procedure>() <= rhs.Get<Category::Procedure>();
+			case Category::InstanceWithCanonical:
+				return Get<Category::InstanceWithCanonical>() <= rhs.Get<Category::InstanceWithCanonical>();
+			case Category::ReferencedTransient:
+				return Get<Category::ReferencedTransient>() <= rhs.Get<Category::ReferencedTransient>();
 		}
 
 		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
@@ -409,43 +409,43 @@ bool SymbolicObject::operator>=(const SymbolicObject &rhs) const
 	{
 		switch (GetCatagory())
 		{
-			case Catagory::Null:
+			case Category::Null:
 				//return Get<detail::Catagory::Null>() >= rhs.Get<detail::Catagory::Null>();
 				return true;
-			case Catagory::Unit:
-				return Get<Catagory::Unit>() >= rhs.Get<Catagory::Unit>();
-			case Catagory::Bool:
-				return Get<Catagory::Bool>() >= rhs.Get<Catagory::Bool>();
-			case Catagory::Int64:
-				return Get<Catagory::Int64>() >= rhs.Get<Catagory::Int64>();
-			case Catagory::UInt64:
-				return Get<Catagory::UInt64>() >= rhs.Get<Catagory::UInt64>();
-			case Catagory::Float64:
-				return Get<Catagory::Float64>() >= rhs.Get<Catagory::Float64>();
-			case Catagory::Array:
-				return Get<Catagory::Array>() >= rhs.Get<Catagory::Array>();
-			case Catagory::List:
-				return Get<Catagory::List>() >= rhs.Get<Catagory::List>();
-			case Catagory::Set:
-				return Get<Catagory::Set>() >= rhs.Get<Catagory::Set>();
-			case Catagory::Struct:
-				return Get<Catagory::Struct>() >= rhs.Get<Catagory::Struct>();
-			case Catagory::Unicode:
-				return Get<Catagory::Unicode>() >= rhs.Get<Catagory::Unicode>();
-			case Catagory::Symbol:
-				return Get<Catagory::Symbol>() >= rhs.Get<Catagory::Symbol>();
-			case Catagory::Expression:
-				return Get<Catagory::Expression>() >= rhs.Get<Catagory::Expression>();
-			case Catagory::Namespace:
-				return Get<Catagory::Namespace>() >= rhs.Get<Catagory::Namespace>();
-			case Catagory::Function:
-				return Get<Catagory::Function>() >= rhs.Get<Catagory::Function>();
-			case Catagory::Procedure:
-				return Get<Catagory::Procedure>() >= rhs.Get<Catagory::Procedure>();
-			case Catagory::InstanceWithCanonical:
-				return Get<Catagory::InstanceWithCanonical>() >= rhs.Get<Catagory::InstanceWithCanonical>();
-			case Catagory::ReferencedTransient:
-				return Get<Catagory::ReferencedTransient>() >= rhs.Get<Catagory::ReferencedTransient>();
+			case Category::Unit:
+				return Get<Category::Unit>() >= rhs.Get<Category::Unit>();
+			case Category::Bool:
+				return Get<Category::Bool>() >= rhs.Get<Category::Bool>();
+			case Category::Int64:
+				return Get<Category::Int64>() >= rhs.Get<Category::Int64>();
+			case Category::UInt64:
+				return Get<Category::UInt64>() >= rhs.Get<Category::UInt64>();
+			case Category::Float64:
+				return Get<Category::Float64>() >= rhs.Get<Category::Float64>();
+			case Category::Array:
+				return Get<Category::Array>() >= rhs.Get<Category::Array>();
+			case Category::List:
+				return Get<Category::List>() >= rhs.Get<Category::List>();
+			case Category::Set:
+				return Get<Category::Set>() >= rhs.Get<Category::Set>();
+			case Category::Struct:
+				return Get<Category::Struct>() >= rhs.Get<Category::Struct>();
+			case Category::Unicode:
+				return Get<Category::Unicode>() >= rhs.Get<Category::Unicode>();
+			case Category::Symbol:
+				return Get<Category::Symbol>() >= rhs.Get<Category::Symbol>();
+			case Category::Expression:
+				return Get<Category::Expression>() >= rhs.Get<Category::Expression>();
+			case Category::Namespace:
+				return Get<Category::Namespace>() >= rhs.Get<Category::Namespace>();
+			case Category::Function:
+				return Get<Category::Function>() >= rhs.Get<Category::Function>();
+			case Category::Procedure:
+				return Get<Category::Procedure>() >= rhs.Get<Category::Procedure>();
+			case Category::InstanceWithCanonical:
+				return Get<Category::InstanceWithCanonical>() >= rhs.Get<Category::InstanceWithCanonical>();
+			case Category::ReferencedTransient:
+				return Get<Category::ReferencedTransient>() >= rhs.Get<Category::ReferencedTransient>();
 		}
 
 		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
@@ -458,42 +458,42 @@ size_t SymbolicObject::hash_code() const
 
 	switch (catagory)
 	{
-		case Catagory::Null:
-			return combined_hash(catagory, Get<Catagory::Null>());
-		case Catagory::Unit:
-			return combined_hash(catagory, Get<Catagory::Unit>());
-		case Catagory::Bool:
-			return combined_hash(catagory, Get<Catagory::Bool>());
-		case Catagory::Int64:
-			return combined_hash(catagory, Get<Catagory::Int64>());
-		case Catagory::UInt64:
-			return combined_hash(catagory, Get<Catagory::UInt64>());
-		case Catagory::Float64:
-			return combined_hash(catagory, Get<Catagory::Float64>());
-		case Catagory::Array:
-			return combined_hash(catagory, collection_hash(Get<Catagory::Array>()));
-		case Catagory::List:
-			return combined_hash(catagory, collection_hash(Get<Catagory::List>()));
-		case Catagory::Set:
-			return combined_hash(catagory, collection_hash(Get<Catagory::Set>()));
-		case Catagory::Struct:
-			return Get<Catagory::Struct>().hash_code();
-		case Catagory::Unicode:
-			return combined_hash(catagory, Get<Catagory::Unicode>());
-		case Catagory::Symbol:
-			return combined_hash(catagory, Get<Catagory::Symbol>());
-		case Catagory::Expression:
-			return combined_hash(catagory, Get<Catagory::Expression>());
-		case Catagory::Namespace:
-			return combined_hash(catagory, Get<Catagory::Namespace>());
-		case Catagory::Function:
-			return combined_hash(catagory, Get<Catagory::Function>());
-		case Catagory::Procedure:
-			return combined_hash(catagory, Get<Catagory::Procedure>());
-		case Catagory::InstanceWithCanonical:
-			return combined_hash(catagory, Get<Catagory::InstanceWithCanonical>());
-		case Catagory::ReferencedTransient:
-			return combined_hash(catagory, Get<Catagory::ReferencedTransient>());
+		case Category::Null:
+			return combined_hash(catagory, Get<Category::Null>());
+		case Category::Unit:
+			return combined_hash(catagory, Get<Category::Unit>());
+		case Category::Bool:
+			return combined_hash(catagory, Get<Category::Bool>());
+		case Category::Int64:
+			return combined_hash(catagory, Get<Category::Int64>());
+		case Category::UInt64:
+			return combined_hash(catagory, Get<Category::UInt64>());
+		case Category::Float64:
+			return combined_hash(catagory, Get<Category::Float64>());
+		case Category::Array:
+			return combined_hash(catagory, collection_hash(Get<Category::Array>()));
+		case Category::List:
+			return combined_hash(catagory, collection_hash(Get<Category::List>()));
+		case Category::Set:
+			return combined_hash(catagory, collection_hash(Get<Category::Set>()));
+		case Category::Struct:
+			return Get<Category::Struct>().hash_code();
+		case Category::Unicode:
+			return combined_hash(catagory, Get<Category::Unicode>());
+		case Category::Symbol:
+			return combined_hash(catagory, Get<Category::Symbol>());
+		case Category::Expression:
+			return combined_hash(catagory, Get<Category::Expression>());
+		case Category::Namespace:
+			return combined_hash(catagory, Get<Category::Namespace>());
+		case Category::Function:
+			return combined_hash(catagory, Get<Category::Function>());
+		case Category::Procedure:
+			return combined_hash(catagory, Get<Category::Procedure>());
+		case Category::InstanceWithCanonical:
+			return combined_hash(catagory, Get<Category::InstanceWithCanonical>());
+		case Category::ReferencedTransient:
+			return combined_hash(catagory, Get<Category::ReferencedTransient>());
 	}
 }
 
@@ -503,22 +503,22 @@ utf8 SymbolicObject::to_string() const
 
 	switch (catagory)
 	{
-		case Catagory::Null:
+		case Category::Null:
 			return "null";
-		case Catagory::Unit:
+		case Category::Unit:
 			return "unit.instance";
-		case Catagory::Bool:
-			return Get<Catagory::Bool>() ? "true" : "false";
-		case Catagory::Int64:
-			return std::to_string(Get<Catagory::Int64>());
-		case Catagory::UInt64:
-			return std::to_string(Get<Catagory::UInt64>());
-		case Catagory::Float64:
-			return std::to_string(Get<Catagory::Float64>());
-		case Catagory::Array:
+		case Category::Bool:
+			return Get<Category::Bool>() ? "true" : "false";
+		case Category::Int64:
+			return std::to_string(Get<Category::Int64>());
+		case Category::UInt64:
+			return std::to_string(Get<Category::UInt64>());
+		case Category::Float64:
+			return std::to_string(Get<Category::Float64>());
+		case Category::Array:
 		{
 			utf8 str = "array [";
-			auto &array = Get<Catagory::Array>();
+			auto &array = Get<Category::Array>();
 
 			if (array.size() > 0)
 				str += array[0].to_string();
@@ -528,10 +528,10 @@ utf8 SymbolicObject::to_string() const
 
 			return str + "]";
 		}
-		case Catagory::List:
+		case Category::List:
 		{
 			utf8 str = "list <";
-			auto &array = Get<Catagory::List>();
+			auto &array = Get<Category::List>();
 
 			if (array.size() > 0)
 				str += array[0].to_string();
@@ -541,10 +541,10 @@ utf8 SymbolicObject::to_string() const
 
 			return str + ">";
 		}
-		case Catagory::Set:
+		case Category::Set:
 		{
 			utf8 str = "set{";
-			auto &set = Get<Catagory::Set>();
+			auto &set = Get<Category::Set>();
 
 			bool first = true;
 			for (auto &&item : set)
@@ -559,10 +559,10 @@ utf8 SymbolicObject::to_string() const
 
 			return str + "}";
 		}
-		case Catagory::Struct:
+		case Category::Struct:
 		{
 			utf8 str = "struct{";
-			auto &set = Get<Catagory::Struct>();
+			auto &set = Get<Category::Struct>();
 
 			bool first = true;
 			for (auto &&item : set.Members)
@@ -577,25 +577,25 @@ utf8 SymbolicObject::to_string() const
 
 			return str + "}";
 		}
-		case Catagory::Unicode:
-			return '\"' + Get<Catagory::Unicode>() + '\"';
-		case Catagory::Symbol:
-			return "symbol\"" + Get<Catagory::Symbol>().GetFullName() + '\"';
-		case Catagory::Expression:
-			return "expression\"" + Get<Catagory::Expression>()->ToString() + '\"';
-		case Catagory::Namespace:
-			return Get<Catagory::Namespace>().to_string();
-		case Catagory::Function:
-			return Get<Catagory::Function>().to_string();
-		case Catagory::Procedure:
-			return Get<Catagory::Procedure>().to_string();
-		case Catagory::InstanceWithCanonical:
+		case Category::Unicode:
+			return '\"' + Get<Category::Unicode>() + '\"';
+		case Category::Symbol:
+			return "symbol\"" + Get<Category::Symbol>().GetFullName() + '\"';
+		case Category::Expression:
+			return "expression\"" + Get<Category::Expression>()->ToString() + '\"';
+		case Category::Namespace:
+			return Get<Category::Namespace>().to_string();
+		case Category::Function:
+			return Get<Category::Function>().to_string();
+		case Category::Procedure:
+			return Get<Category::Procedure>().to_string();
+		case Category::InstanceWithCanonical:
 		{
-			auto &canonical = Get<Catagory::InstanceWithCanonical>();
+			auto &canonical = Get<Category::InstanceWithCanonical>();
 
 			return canonical.Class.to_string() + '(' + canonical.Argument->to_string() + ')';
 		}
-		case Catagory::ReferencedTransient:
+		case Category::ReferencedTransient:
 			// TODO: return std::to_string(const RemoteObject &obj)?
 			// TODO: return Context::GetCurrent()->GetRemoteReference(Get<Catagory::ReferencedTransient>()).to_string();
 			return "ReferencedTransient";
@@ -606,8 +606,8 @@ bool ValueTryGetter<monostate>::operator()(const SymbolicObject &obj, monostate 
 {
 	switch (obj.GetCatagory())
 	{
-		case SymbolicObject::Catagory::Unit:
-			out = obj.Get<SymbolicObject::Catagory::Unit>();
+		case SymbolicObject::Category::Unit:
+			out = obj.Get<SymbolicObject::Category::Unit>();
 			return true;
 		default:
 			return false;
@@ -618,8 +618,8 @@ bool ValueTryGetter<nullptr_t>::operator()(const SymbolicObject &obj, nullptr_t 
 {
 	switch (obj.GetCatagory())
 	{
-		case SymbolicObject::Catagory::Null:
-			out = obj.Get<SymbolicObject::Catagory::Null>();
+		case SymbolicObject::Category::Null:
+			out = obj.Get<SymbolicObject::Category::Null>();
 			return true;
 		default:
 			return false;
@@ -630,7 +630,7 @@ bool ValueTryGetter<void>::operator()(const SymbolicObject &obj) const
 {
 	switch (obj.GetCatagory())
 	{
-		case SymbolicObject::Catagory::Unit:
+		case SymbolicObject::Category::Unit:
 			return true;
 		default:
 			return false;
@@ -641,8 +641,8 @@ bool ValueTryGetter<bool>::operator()(const SymbolicObject &obj, bool &out) cons
 {
 	switch (obj.GetCatagory())
 	{
-		case SymbolicObject::Catagory::Bool:
-			out = obj.Get<SymbolicObject::Catagory::Bool>();
+		case SymbolicObject::Category::Bool:
+			out = obj.Get<SymbolicObject::Category::Bool>();
 			return true;
 		default:
 			return false;
@@ -653,8 +653,8 @@ bool ValueTryGetter<int64_t>::operator()(const SymbolicObject &obj, int64_t &out
 {
 	switch (obj.GetCatagory())
 	{
-		case SymbolicObject::Catagory::Int64:
-			out = obj.Get<SymbolicObject::Catagory::Int64>();
+		case SymbolicObject::Category::Int64:
+			out = obj.Get<SymbolicObject::Category::Int64>();
 			return true;
 		default:
 			return false;
@@ -665,9 +665,9 @@ bool ValueTryGetter<uint64_t>::operator()(const SymbolicObject &obj, uint64_t &o
 {
 	switch (obj.GetCatagory())
 	{
-		case SymbolicObject::Catagory::Int64:
+		case SymbolicObject::Category::Int64:
 		{
-			auto val = obj.Get<SymbolicObject::Catagory::Int64>();
+			auto val = obj.Get<SymbolicObject::Category::Int64>();
 
 			if (val >= 0)
 			{
@@ -677,8 +677,8 @@ bool ValueTryGetter<uint64_t>::operator()(const SymbolicObject &obj, uint64_t &o
 			else
 				return false;
 		}
-		case SymbolicObject::Catagory::UInt64:
-			out = obj.Get<SymbolicObject::Catagory::UInt64>();
+		case SymbolicObject::Category::UInt64:
+			out = obj.Get<SymbolicObject::Category::UInt64>();
 			return true;
 		default:
 			return false;
@@ -689,14 +689,14 @@ bool ValueTryGetter<double>::operator()(const SymbolicObject &obj, double &out) 
 {
 	switch (obj.GetCatagory())
 	{
-		case SymbolicObject::Catagory::Int64:
-			out = obj.Get<SymbolicObject::Catagory::Int64>();
+		case SymbolicObject::Category::Int64:
+			out = obj.Get<SymbolicObject::Category::Int64>();
 			return true;
-		case SymbolicObject::Catagory::UInt64:
-			out = obj.Get<SymbolicObject::Catagory::UInt64>();
+		case SymbolicObject::Category::UInt64:
+			out = obj.Get<SymbolicObject::Category::UInt64>();
 			return true;
-		case SymbolicObject::Catagory::Float64:
-			out = obj.Get<SymbolicObject::Catagory::Float64>();
+		case SymbolicObject::Category::Float64:
+			out = obj.Get<SymbolicObject::Category::Float64>();
 			return true;
 		default:
 			return false;
@@ -707,8 +707,44 @@ bool ValueTryGetter<SymbolicStruct>::operator()(const SymbolicObject &obj, Symbo
 {
 	switch (obj.GetCatagory())
 	{
-		case SymbolicObject::Catagory::Struct:
-			out = obj.Get<SymbolicObject::Catagory::Struct>();
+		case SymbolicObject::Category::Struct:
+			out = obj.Get<SymbolicObject::Category::Struct>();
+			return true;
+		default:
+			return false;
+	}
+}
+
+bool ValueTryGetter<Namespace>::operator()(const SymbolicObject &obj, Namespace &out) const
+{
+	switch (obj.GetCatagory())
+	{
+		case SymbolicObject::Category::Namespace:
+			out = obj.Get<SymbolicObject::Category::Namespace>();
+			return true;
+		default:
+			return false;
+	}
+}
+
+bool ValueTryGetter<Function>::operator()(const SymbolicObject &obj, Function &out) const
+{
+	switch (obj.GetCatagory())
+	{
+		case SymbolicObject::Category::Function:
+			out = obj.Get<SymbolicObject::Category::Function>();
+			return true;
+		default:
+			return false;
+	}
+}
+
+bool ValueTryGetter<Procedure>::operator()(const SymbolicObject &obj, Procedure &out) const
+{
+	switch (obj.GetCatagory())
+	{
+		case SymbolicObject::Category::Procedure:
+			out = obj.Get<SymbolicObject::Category::Procedure>();
 			return true;
 		default:
 			return false;

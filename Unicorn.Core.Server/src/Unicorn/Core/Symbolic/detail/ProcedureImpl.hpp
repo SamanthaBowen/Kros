@@ -9,18 +9,22 @@ namespace Core
 {
 namespace Symbolic
 {
-namespace detail
-{
-	class ProcedureImpl :
-		public UniqueImpl
+	class SymbolicObject;
+
+	namespace detail
 	{
-		private:
-			inline ProcedureImpl(std::shared_ptr<Runtime> &&runtime) :
-				UniqueImpl(std::move(runtime))
-			{
-			}
-	};
-}
+		class ProcedureImpl :
+			public UniqueImpl, public std::enable_shared_from_this<ProcedureImpl>
+		{
+			public:
+				SymbolicObject operator()();
+			private:
+				inline ProcedureImpl(std::shared_ptr<Runtime> &&runtime) :
+					UniqueImpl(std::move(runtime))
+				{
+				}
+		};
+	}
 }
 }
 }

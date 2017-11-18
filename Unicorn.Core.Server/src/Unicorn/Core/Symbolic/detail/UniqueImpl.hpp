@@ -21,9 +21,9 @@ namespace Core
 			public:
 				virtual ~UniqueImpl() = default;
 			protected:
-				UniqueImpl(std::shared_ptr<Runtime> &&runtime);
-			private:
 				std::shared_ptr<Runtime> mRuntime;
+
+				UniqueImpl(std::shared_ptr<Runtime> &&runtime);
 		};
 	}
 	}

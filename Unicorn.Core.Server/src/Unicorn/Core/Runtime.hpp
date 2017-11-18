@@ -15,12 +15,27 @@ namespace Core
 {
 	class Context;
 	class Domain;
+	class RemoteObject;
+
+	namespace Symbolic
+	{
+	namespace detail
+	{
+		class NamespaceImpl;
+		class FunctionImpl;
+		class ProcedureImpl;
+	}
+	}
 
 	class Runtime :
 		public Context, public std::enable_shared_from_this<Runtime>
 	{
 		friend class Core::Context;
 		friend class Core::Domain;
+		friend class Core::RemoteObject;
+		friend class Symbolic::detail::NamespaceImpl;
+		friend class Symbolic::detail::FunctionImpl;
+		friend class Symbolic::detail::ProcedureImpl;
 
 		public:
 			virtual ~Runtime() = default;

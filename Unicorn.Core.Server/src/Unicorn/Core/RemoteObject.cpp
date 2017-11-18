@@ -1,9 +1,12 @@
-#include "Domain.hpp"
 #include "RemoteObject.hpp"
 
-#include "System.hpp"
+#include "Runtime.hpp"
+#include "Unicorn/Core/Symbolic/Expressions/Free.hpp"
 
+using namespace std;
 using namespace Unicorn::Core;
+using namespace Unicorn::Core::Symbolic;
+using namespace Unicorn::Core::Symbolic::Expressions;
 
 RemoteObject::RemoteObject() :
 	mRef(uint64_t(this))
@@ -17,7 +20,10 @@ RemoteObject::~RemoteObject()
 
 	for (auto &&host : mHosts)
 	{
-		// TODO: host.Unhost(mRef);
-		// TODO: Send "Free(mRef)" to each host.
+		// TODO: Move to RemoteObjectManager::Unhost?
+		SymbolicObject result;
+		host->TryLocalEvaluateImpl(Free(mRef), result);
+
+		host->GetDomain()->mRemoteObjects.Unhost(mRef);
 	}
 }

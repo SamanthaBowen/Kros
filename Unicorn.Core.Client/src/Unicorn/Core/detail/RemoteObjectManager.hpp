@@ -60,7 +60,7 @@ namespace Core
 
 				// TODO: std::unordered_map<RemoteReference, std::shared_ptr<RemoteObject>> mRemotelyUsedObjects;
 				RemoteReference Host(const std::shared_ptr<RemoteObject> &object);
-				// TODO: void Unhost(RemoteReference reference);
+				// TODO: void Unhost(RemoteReference ref);
 		};
 
 		template <typename T>

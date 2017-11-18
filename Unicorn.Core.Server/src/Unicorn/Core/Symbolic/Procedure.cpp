@@ -12,3 +12,10 @@ utf8 Procedure::to_string() const
 {
 	return "procedure("s + Context::GetCurrent()->GetDomain()->mRemoteObjects.GetReference(mImpl).to_string() + ")"s;
 }
+
+SymbolicObject Procedure::operator()() const
+{
+	return (*mImpl)();
+
+	//throw BadEvaluation("The Runtime could not evaluate the Invoke expression.");
+}

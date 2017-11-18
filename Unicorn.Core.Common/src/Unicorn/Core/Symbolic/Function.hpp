@@ -17,6 +17,8 @@ namespace Core
 
 	namespace Symbolic
 	{
+		class SymbolicObject;
+
 		namespace detail
 		{
 			class FunctionImpl;
@@ -31,6 +33,7 @@ namespace Core
 		class Function
 		{
 			friend class Core::Context;
+			friend class detail::FunctionImpl;
 
 			template <boost::endian::order EncodedOrder>
 			friend class Codecs::UniqueCodec;
@@ -53,6 +56,8 @@ namespace Core
 				Utils::Text::utf8 to_string() const;
 
 				RemoteReference GetRemoteReference() const;
+
+				SymbolicObject operator()(SymbolicObject &&argument) const;
 			private:
 				std::shared_ptr<detail::FunctionImpl> mImpl;
 
@@ -106,6 +111,8 @@ namespace Core
 	}
 }
 }
+
+#include "detail/SymbolicObject.hpp"
 
 namespace std
 {

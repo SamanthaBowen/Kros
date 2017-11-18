@@ -31,6 +31,7 @@ namespace Core
 		class Namespace
 		{
 			friend class Core::Context;
+			friend class detail::NamespaceImpl;
 
 			template <boost::endian::order EncodedOrder>
 			friend class Codecs::UniqueCodec;

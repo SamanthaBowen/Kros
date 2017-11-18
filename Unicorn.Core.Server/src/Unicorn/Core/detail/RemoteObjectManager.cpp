@@ -38,3 +38,10 @@ shared_ptr<RemoteObject> RemoteObjectManager::Share(RemoteReference ref)
 	else
 		throw logic_error("Object with remote reference does not exist.");
 }
+
+void RemoteObjectManager::Unhost(RemoteReference ref)
+{
+	// TODO: Lock
+
+	mHostedObjects.erase(ref);
+}

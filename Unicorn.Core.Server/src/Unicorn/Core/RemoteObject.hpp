@@ -11,7 +11,7 @@ namespace Unicorn
 namespace Core
 {
 	class Context;
-	class Domain;
+	class Runtime;
 
 	namespace detail
 	{
@@ -21,7 +21,7 @@ namespace Core
 	class RemoteObject
 	{
 		friend class Core::Context;
-		friend class Core::Domain;
+		friend class Core::Runtime;
 		friend class detail::RemoteObjectManager;
 
 		public:
@@ -30,7 +30,7 @@ namespace Core
 			RemoteObject();
 		private:
 			RemoteReference mRef;
-			std::vector<std::shared_ptr<Domain>> mHosts;
+			std::vector<std::shared_ptr<Runtime>> mHosts;
 	};
 }
 }

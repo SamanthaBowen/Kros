@@ -12,3 +12,8 @@ utf8 Function::to_string() const
 {
 	return "function("s + Context::GetCurrent()->GetDomain()->mRemoteObjects.GetReference(mImpl).to_string() + ")"s;
 }
+
+SymbolicObject Function::operator()(SymbolicObject &&argument) const
+{
+	return (*mImpl)(move(argument));
+}

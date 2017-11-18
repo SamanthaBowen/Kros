@@ -53,8 +53,8 @@ namespace Core
 				void Free(RemoteReference ref);
 
 				std::unordered_map<RemoteReference, std::weak_ptr<RemoteObject>> mHostedObjects;
-				// TODO: void Unhost(RemoteReference ref);
 				std::shared_ptr<RemoteObject> Share(RemoteReference ref);
+				void Unhost(RemoteReference ref);
 
 				template <typename T>
 				std::shared_ptr<T> ShareSpecific(RemoteReference ref);

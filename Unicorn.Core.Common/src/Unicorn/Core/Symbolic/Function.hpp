@@ -42,6 +42,7 @@ namespace Core
 				Function();
 
 				// Implicit Conversions
+				// TODO: template <typename R, typename Arg> Function(std::function<R(Arg)> function);
 				// TODO: template <typename R, typename... Args> Function(R (&func)(Args...));
 				// TODO: template <typename T, typename R, typename... Args> Function(R (&T::func)(Args...));
 

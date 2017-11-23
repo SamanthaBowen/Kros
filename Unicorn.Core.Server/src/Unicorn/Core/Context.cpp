@@ -6,6 +6,7 @@
 #include "detail/Local/LocalRuntime.hpp"
 #include "Symbolic/detail/NamespaceImpl.hpp"
 #include "Symbolic/detail/FunctionImpl.hpp"
+#include "Symbolic/detail/LocalFunctionImpl.hpp"
 #include "Symbolic/detail/ProcedureImpl.hpp"
 #include "Unicorn/Core/Symbolic/Function.hpp"
 #include "Unicorn/Core/Symbolic/Procedure.hpp"
@@ -55,7 +56,8 @@ SymbolicObject Context::EvaluateImpl(const Expression &expression)
 		case Expression::ExpressionType::Literal:
 			return static_cast<const Literal &>(expression).GetValue();
 		case Expression::ExpressionType::Root:
-			return Namespace::GetRootNamespace();
+			//return Namespace::GetRootNamespace();
+			return Function(shared_ptr<FunctionImpl>(new LocalFunctionImpl([] (SymbolicObject &&x){ return x.Get<int>() + 1; })));
 		case Expression::ExpressionType::Access:
 		{
 			const auto &exprAccess = static_cast<const Access &>(expression);

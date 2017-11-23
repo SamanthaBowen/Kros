@@ -2,6 +2,8 @@
 #define Unicorn_Core_Symbolic_detail_LocalProcedureImpl_hpp
 
 #include "ProcedureImpl.hpp"
+#include "Unicorn/Core/System.hpp"
+#include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
 
 namespace Unicorn
 {
@@ -21,9 +23,9 @@ namespace Symbolic
 			private:
 				std::function<SymbolicObject()> mProcedure;
 
-				template <typename T>
-				inline LocalProcedureImpl(std::shared_ptr<Runtime> &&runtime, F f) :
-					ProcedureImpl(std::move(runtime)),
+				template <typename F>
+				inline LocalProcedureImpl(F f) :
+					ProcedureImpl(System::GetCurrentSystemLocalRuntime()),
 					mProcedure(std::move(f))
 				{
 				}

@@ -20,7 +20,7 @@ namespace Core
 		public:
 			virtual ~RemoteObject();
 		protected:
-			// TODO: RemoteObject(const Namespace &type);
+			// TODO: RemoteObject(const Symbolic::Namespace &type);
 			RemoteObject(RemoteReference reference);
 		private:
 			RemoteReference Unicorn__mReference;

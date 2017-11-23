@@ -18,6 +18,11 @@ namespace CurrentContext
 }
 }
 
+SymbolicObject Procedure::operator()() const
+{
+	return (*mImpl)();
+}
+
 utf8 Procedure::to_string() const
 {
 	return "procedure("s + CurrentContext::GetRemoteReference(mImpl).to_string() + ")"s;

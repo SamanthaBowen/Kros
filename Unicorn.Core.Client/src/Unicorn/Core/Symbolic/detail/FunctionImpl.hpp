@@ -14,20 +14,24 @@ namespace Core
 
 	namespace Symbolic
 	{
-	namespace detail
-	{
-		class FunctionImpl :
-			public UniqueImpl
-		{
-			friend class Core::detail::RemoteObjectManager;
+		class SymbolicObject;
 
-			private:
-				inline FunctionImpl(RemoteReference reference) :
-					UniqueImpl(reference)
-				{
-				}
-		};
-	}
+		namespace detail
+		{
+			class FunctionImpl :
+				public UniqueImpl, public std::enable_shared_from_this<FunctionImpl>
+			{
+				friend class Core::detail::RemoteObjectManager;
+
+				public:
+					SymbolicObject operator()(SymbolicObject &&argument);
+				private:
+					inline FunctionImpl(RemoteReference reference) :
+						UniqueImpl(reference)
+					{
+					}
+			};
+		}
 	}
 }
 }

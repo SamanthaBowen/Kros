@@ -36,9 +36,15 @@ int main(int argc, char **argv)
 	const auto &objectSymbol = Common::Standard::interface->GetInterfaceSymbol().GetSubsymbol("object");
 	cout << objectSymbol.GetFullName() << endl;
 
-	const auto &rootNamespace = CurrentContext::Evaluate<Namespace>(Root());
+	const auto &inc = CurrentContext::Evaluate<Function>(Root());
 
-	cout << "(rootNamespace != null) = " << (rootNamespace != Namespace()) << endl;
+	int x = 65000;
+
+	for (int i = 0; i < 1000; ++i)
+		x = inc(x).Get<int>();
+
+	cout << "x = " << x << endl;
+	cout << "Client Now - Client Start = " << duration_cast<duration<float>>(high_resolution_clock::now() - startTime).count() << endl;
 
 	/*
 	auto exportedInterface = CurrentContext::ExportInterface(Id(nil_uuid(), "com.example.Derp"));

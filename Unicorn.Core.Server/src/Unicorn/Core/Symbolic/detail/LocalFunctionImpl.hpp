@@ -2,6 +2,8 @@
 #define Unicorn_Core_Symbolic_detail_LocalFunctionImpl_hpp
 
 #include "FunctionImpl.hpp"
+#include "Unicorn/Core/System.hpp"
+#include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
 
 namespace Unicorn
 {
@@ -14,6 +16,8 @@ namespace Symbolic
 		class LocalFunctionImpl final :
 			public FunctionImpl
 		{
+			friend class Core::Context;
+
 			public:
 				virtual ~LocalFunctionImpl() = default;
 
@@ -22,8 +26,8 @@ namespace Symbolic
 				std::function<SymbolicObject(SymbolicObject &&)> mFunction;
 
 				template <typename F>
-				inline LocalFunctionImpl(std::shared_ptr<Runtime> &&runtime, F f) :
-					FunctionImpl(std::move(runtime)),
+				inline LocalFunctionImpl(F f) :
+					FunctionImpl(System::GetCurrentSystemLocalRuntime()),
 					mFunction(std::move(f))
 				{
 				}

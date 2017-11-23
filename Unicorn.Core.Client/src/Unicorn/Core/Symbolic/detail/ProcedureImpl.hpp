@@ -14,20 +14,24 @@ namespace Core
 
 	namespace Symbolic
 	{
-	namespace detail
-	{
-		class ProcedureImpl :
-			public UniqueImpl
-		{
-			friend class Core::detail::RemoteObjectManager;
+		class SymbolicObject;
 
-			protected:
-				inline ProcedureImpl(RemoteReference reference) :
-					UniqueImpl(reference)
-				{
-				}
-		};
-	}
+		namespace detail
+		{
+			class ProcedureImpl :
+				public UniqueImpl, public std::enable_shared_from_this<ProcedureImpl>
+			{
+				friend class Core::detail::RemoteObjectManager;
+
+				public:
+					SymbolicObject operator()();
+				protected:
+					inline ProcedureImpl(RemoteReference reference) :
+						UniqueImpl(reference)
+					{
+					}
+			};
+		}
 	}
 }
 }

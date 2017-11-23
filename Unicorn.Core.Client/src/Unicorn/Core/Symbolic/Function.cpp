@@ -18,6 +18,11 @@ namespace CurrentContext
 }
 }
 
+SymbolicObject Function::operator()(SymbolicObject &&argument) const
+{
+	return (*mImpl)(move(argument));
+}
+
 utf8 Function::to_string() const
 {
 	return "function("s + CurrentContext::GetRemoteReference(mImpl).to_string() + ")"s;

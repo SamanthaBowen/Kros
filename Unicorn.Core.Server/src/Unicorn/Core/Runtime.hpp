@@ -22,8 +22,8 @@ namespace Core
 	namespace detail
 	{
 		class NamespaceImpl;
-		class FunctionImpl;
-		class ProcedureImpl;
+		class RemoteFunctionImpl;
+		class RemoteProcedureImpl;
 	}
 	}
 
@@ -34,8 +34,8 @@ namespace Core
 		friend class Core::Domain;
 		friend class Core::RemoteObject;
 		friend class Symbolic::detail::NamespaceImpl;
-		friend class Symbolic::detail::FunctionImpl;
-		friend class Symbolic::detail::ProcedureImpl;
+		friend class Symbolic::detail::RemoteFunctionImpl;
+		friend class Symbolic::detail::RemoteProcedureImpl;
 
 		public:
 			virtual ~Runtime() = default;

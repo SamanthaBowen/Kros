@@ -21,7 +21,7 @@ namespace Core
 		{
 			friend class Core::detail::RemoteObjectManager;
 
-			private:
+			protected:
 				inline ProcedureImpl(RemoteReference reference) :
 					UniqueImpl(reference)
 				{

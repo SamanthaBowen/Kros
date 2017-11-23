@@ -10,6 +10,7 @@ namespace Core
 namespace Symbolic
 {
 	class SymbolicObject;
+	class Function;
 
 	namespace detail
 	{
@@ -17,12 +18,16 @@ namespace Symbolic
 			public UniqueImpl, public std::enable_shared_from_this<FunctionImpl>
 		{
 			public:
-				SymbolicObject operator()(SymbolicObject &&argument);
-			private:
+				virtual ~FunctionImpl() = default;
+
+				virtual SymbolicObject operator()(SymbolicObject &&argument) = 0;
+			protected:
 				inline FunctionImpl(std::shared_ptr<Runtime> &&runtime) :
 					UniqueImpl(std::move(runtime))
 				{
 				}
+
+				Function AsFunction();
 		};
 	}
 }

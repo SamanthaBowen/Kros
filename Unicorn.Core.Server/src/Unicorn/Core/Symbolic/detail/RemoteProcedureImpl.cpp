@@ -1,4 +1,4 @@
-#include "ProcedureImpl.hpp"
+#include "RemoteProcedureImpl.hpp"
 
 #include "Unicorn/Core/System.hpp"
 
@@ -9,11 +9,16 @@ using namespace Unicorn::Core::Symbolic;
 using namespace Unicorn::Core::Symbolic::detail;
 using namespace Unicorn::Core::Symbolic::Expressions;
 
-SymbolicObject ProcedureImpl::operator()()
+inline Procedure ProcedureImpl::AsProcedure()
+{
+	return Procedure(shared_from_this());
+}
+
+SymbolicObject RemoteProcedureImpl::operator()()
 {
 	SymbolicObject result;
 
-	if (mRuntime->TryLocalEvaluateImpl(Invoke(Literal(Procedure(shared_from_this()))), result))
+	if (mRuntime->TryLocalEvaluateImpl(Invoke(Literal(AsProcedure())), result))
 		return result;
 	else
 		throw BadEvaluation("The Runtime could not evaluate the Invoke expression.");

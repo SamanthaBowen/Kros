@@ -16,7 +16,7 @@
 #include <Unicorn/Utils/array_view.hpp>
 
 #include "BufferObject.hpp"
-#include "BufferObjectTargetRef.hpp"
+#include <Implementation/BufferObjects/BufferObjectTarget.hpp>
 #include "BufferObjectTargetName.hpp"
 
 namespace Unicorn
@@ -27,13 +27,11 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class Context;
 
 	class BufferObjectLayer
 	{
-		friend class detail::Context;
+		friend class OpenGl::Context;
 
 		public:
 			using TargetName = BufferObjectTargetName;
@@ -44,8 +42,8 @@ namespace detail
 				return BufferObject(id);
 			}
 
-			constexpr BufferObjectTargetRef GetBufferObjectTarget(TargetName id);
-			constexpr BufferObjectTargetRef GetBufferObjectTargetByBindingName(GLenum id);
+			constexpr BufferObjectTarget GetBufferObjectTarget(TargetName id);
+			constexpr BufferObjectTarget GetBufferObjectTargetByBindingName(GLenum id);
 
 			void Create(GLsizei n, GLuint (&out)[]);
 			void Delete(const Utils::array_view<GLuint> &bufferObjects);
@@ -54,45 +52,45 @@ namespace detail
 			BufferObjectLayer() = default;
 	};
 
-	constexpr BufferObjectTargetRef BufferObjectLayer::GetBufferObjectTarget(TargetName id)
+	constexpr BufferObjectTarget BufferObjectLayer::GetBufferObjectTarget(TargetName id)
 	{
 		switch (id)
 		{
 			case TargetName::Array:
-				return BufferObjectTargetRef(TargetName::Array, GL_ARRAY_BUFFER_BINDING);
+				return BufferObjectTarget(TargetName::Array, GL_ARRAY_BUFFER_BINDING);
 			case TargetName::AtomicCounter:
-				return BufferObjectTargetRef(TargetName::AtomicCounter, GL_ATOMIC_COUNTER_BUFFER_BINDING);
+				return BufferObjectTarget(TargetName::AtomicCounter, GL_ATOMIC_COUNTER_BUFFER_BINDING);
 			case TargetName::CopyRead:
-				return BufferObjectTargetRef(TargetName::CopyRead, GL_COPY_READ_BUFFER_BINDING);
+				return BufferObjectTarget(TargetName::CopyRead, GL_COPY_READ_BUFFER_BINDING);
 			case TargetName::CopyWrite:
-				return BufferObjectTargetRef(TargetName::CopyWrite, GL_COPY_WRITE_BUFFER_BINDING);
+				return BufferObjectTarget(TargetName::CopyWrite, GL_COPY_WRITE_BUFFER_BINDING);
 			case TargetName::DrawIndirect:
-				return BufferObjectTargetRef(TargetName::DrawIndirect, GL_DRAW_INDIRECT_BUFFER_BINDING);
+				return BufferObjectTarget(TargetName::DrawIndirect, GL_DRAW_INDIRECT_BUFFER_BINDING);
 			case TargetName::DispatchIndirect:
-				return BufferObjectTargetRef(TargetName::DispatchIndirect, GL_DISPATCH_INDIRECT_BUFFER_BINDING);
+				return BufferObjectTarget(TargetName::DispatchIndirect, GL_DISPATCH_INDIRECT_BUFFER_BINDING);
 			case TargetName::ElementArray:
-				return BufferObjectTargetRef(TargetName::ElementArray, GL_ELEMENT_ARRAY_BUFFER_BINDING);
+				return BufferObjectTarget(TargetName::ElementArray, GL_ELEMENT_ARRAY_BUFFER_BINDING);
 			case TargetName::PixelPack:
-				return BufferObjectTargetRef(TargetName::PixelPack, GL_PIXEL_PACK_BUFFER_BINDING);
+				return BufferObjectTarget(TargetName::PixelPack, GL_PIXEL_PACK_BUFFER_BINDING);
 			case TargetName::PixelUnpack:
-				return BufferObjectTargetRef(TargetName::PixelUnpack, GL_PIXEL_UNPACK_BUFFER_BINDING);
+				return BufferObjectTarget(TargetName::PixelUnpack, GL_PIXEL_UNPACK_BUFFER_BINDING);
 			case TargetName::Query:
-				return BufferObjectTargetRef(TargetName::Query, GL_QUERY_BUFFER_BINDING);
+				return BufferObjectTarget(TargetName::Query, GL_QUERY_BUFFER_BINDING);
 			case TargetName::ShaderStorage:
-				return BufferObjectTargetRef(TargetName::ShaderStorage, GL_SHADER_STORAGE_BUFFER_BINDING);
+				return BufferObjectTarget(TargetName::ShaderStorage, GL_SHADER_STORAGE_BUFFER_BINDING);
 			case TargetName::Texture:
-				return BufferObjectTargetRef(TargetName::Texture, GL_TEXTURE_BUFFER_BINDING);
+				return BufferObjectTarget(TargetName::Texture, GL_TEXTURE_BUFFER_BINDING);
 			case TargetName::TransformFeedback:
-				return BufferObjectTargetRef(TargetName::TransformFeedback, GL_TRANSFORM_FEEDBACK_BUFFER_BINDING);
+				return BufferObjectTarget(TargetName::TransformFeedback, GL_TRANSFORM_FEEDBACK_BUFFER_BINDING);
 			case TargetName::Uniform:
-				return BufferObjectTargetRef(TargetName::Uniform, GL_UNIFORM_BUFFER_BINDING);
+				return BufferObjectTarget(TargetName::Uniform, GL_UNIFORM_BUFFER_BINDING);
 		}
 
 		// TODO: Check if valid?
-		return BufferObjectTargetRef(id, 0);
+		return BufferObjectTarget(id, 0);
 	}
 
-	constexpr BufferObjectTargetRef BufferObjectLayer::GetBufferObjectTargetByBindingName(GLenum id)
+	constexpr BufferObjectTarget BufferObjectLayer::GetBufferObjectTargetByBindingName(GLenum id)
 	{
 		switch (id)
 		{
@@ -127,9 +125,8 @@ namespace detail
 		}
 
 		// TODO: Error?
-		return BufferObjectTargetRef(TargetName(0), id);
+		return BufferObjectTarget(TargetName(0), id);
 	}
-}
 }
 }
 }

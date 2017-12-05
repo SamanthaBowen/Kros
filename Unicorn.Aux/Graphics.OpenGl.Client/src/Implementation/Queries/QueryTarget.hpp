@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_QueryTargetRef_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_QueryTargetRef_hpp
+#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_QueryTarget_hpp
+#define Unicorn_Aux_Graphics_OpenGl_Implementation_QueryTarget_hpp
 
 #include <string>
 #include <vector>
@@ -22,13 +22,11 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class QueryLayer;
 
-	class QueryTargetRef
+	class QueryTarget
 	{
-		friend class detail::QueryLayer;
+		friend class OpenGl::QueryLayer;
 
 		public:
 			GLenum Name;
@@ -41,12 +39,11 @@ namespace detail
 			// TODO: void GetParameter(GLuint index, GLenum pname, GLint (&params)[]);
 			// TODO: void Counter(QueryRef query);
 		private:
-			constexpr QueryTargetRef(GLenum name) :
+			constexpr QueryTarget(GLenum name) :
 				Name(name)
 			{
 			}
 	};
-}
 }
 }
 }

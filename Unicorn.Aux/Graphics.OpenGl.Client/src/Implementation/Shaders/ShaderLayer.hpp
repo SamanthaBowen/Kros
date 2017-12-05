@@ -29,15 +29,13 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class Context;
 	class Shader;
 
 	class ShaderLayer
 	{
-		friend class detail::Context;
-		friend class detail::Shader;
+		friend class OpenGl::Context;
+		friend class OpenGl::Shader;
 
 		public:
 			bool GetIsPointSizeEnabled();
@@ -95,7 +93,6 @@ namespace detail
 			void SetPostProjectionMatrix(const glm::mat4 &postProjectionMatrix);
 			GLuint GetReservedUniformLocation(GLuint internalId);
 	};
-}
 }
 }
 }

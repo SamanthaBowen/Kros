@@ -17,13 +17,11 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class Context;
 
 	class IdentifiedObject
 	{
-		friend class detail::Context;
+		friend class OpenGl::Context;
 
 		public:
 			GLenum Namespace;
@@ -38,7 +36,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

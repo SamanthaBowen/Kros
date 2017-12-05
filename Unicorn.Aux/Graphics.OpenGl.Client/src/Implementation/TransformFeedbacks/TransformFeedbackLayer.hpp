@@ -14,7 +14,7 @@
 #include <Unicorn/Utils/array_view.hpp>
 
 #include "TransformFeedback.hpp"
-#include "TransformFeedbackTargetRef.hpp"
+#include "TransformFeedbackTarget.hpp"
 
 namespace Unicorn
 {
@@ -24,13 +24,11 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class Context;
 
 	class TransformFeedbackLayer
 	{
-		friend class detail::Context;
+		friend class OpenGl::Context;
 
 		public:
 			constexpr TransformFeedback GetTransformFeedback(GLuint id)
@@ -39,10 +37,10 @@ namespace detail
 				return TransformFeedback(id);
 			}
 
-			constexpr TransformFeedbackTargetRef GetTransformFeedbackTarget(GLenum name)
+			constexpr TransformFeedbackTarget GetTransformFeedbackTarget(GLenum name)
 			{
 				// TODO: Check if valid?
-				return TransformFeedbackTargetRef(name);
+				return TransformFeedbackTarget(name);
 			}
 
 			// TODO: constexpr MainTransformFeedbackTarget GetTransformFeedbackTarget();
@@ -59,7 +57,6 @@ namespace detail
 		private:
 			TransformFeedbackLayer() = default;
 	};
-}
 }
 }
 }

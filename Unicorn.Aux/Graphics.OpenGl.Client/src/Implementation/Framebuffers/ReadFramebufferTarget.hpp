@@ -19,14 +19,12 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class FramebufferLayer;
 
 	class ReadFramebufferTarget :
 		public FramebufferTarget
 	{
-		friend class detail::FramebufferLayer;
+		friend class OpenGl::FramebufferLayer;
 
 		public:
 			void ReadPixels(GLint x, GLint y, GLsizei width, GLsizei height, GLenum format, GLenum type, void *data);
@@ -36,7 +34,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

@@ -9,6 +9,7 @@ using namespace std;
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Plusplus;
 
+using namespace Unicorn::Aux::Graphics::OpenGl;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 static inline Context *GetContext()

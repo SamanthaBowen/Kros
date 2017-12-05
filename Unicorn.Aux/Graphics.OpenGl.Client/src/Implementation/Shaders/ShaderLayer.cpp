@@ -11,6 +11,8 @@
 
 using namespace std;
 using namespace glm;
+
+using namespace Unicorn::Aux::Graphics::OpenGl;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 ShaderLayer::ShaderLayer(Context *context) :

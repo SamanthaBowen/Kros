@@ -5,6 +5,7 @@
 #include <GL/glcorearb.h>
 
 using namespace std;
+using namespace Unicorn::Aux::Graphics::OpenGl;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 extern "C"

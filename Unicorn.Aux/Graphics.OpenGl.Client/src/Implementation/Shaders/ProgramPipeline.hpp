@@ -14,14 +14,12 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class ShaderLayer;
 
 	class ProgramPipeline :
 		public IdentifiedObject
 	{
-		friend class ShaderLayer;
+		friend class OpenGl::ShaderLayer;
 
 		public:
 			void GetParameter(GLenum pname, GLint &param);
@@ -38,7 +36,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

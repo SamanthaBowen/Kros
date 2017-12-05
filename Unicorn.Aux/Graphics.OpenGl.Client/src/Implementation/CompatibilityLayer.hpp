@@ -23,8 +23,6 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class Context;
 
 	class CompatibilityLayer
@@ -80,7 +78,6 @@ namespace detail
 			MatrixStack &GetCurrentMatrixStack();
 			void UpdateCurrentMatrixStack();
 	};
-}
 }
 }
 }

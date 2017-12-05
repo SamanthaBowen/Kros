@@ -19,16 +19,14 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class TextureLayer;
 	class TextureTarget;
 
 	class Texture :
 		public IdentifiedObject
 	{
-		friend class detail::TextureLayer;
-		friend class detail::TextureTarget;
+		friend class OpenGl::TextureLayer;
+		friend class OpenGl::TextureTarget;
 
 		private:
 			TextureLayer *const mLayer;
@@ -46,7 +44,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

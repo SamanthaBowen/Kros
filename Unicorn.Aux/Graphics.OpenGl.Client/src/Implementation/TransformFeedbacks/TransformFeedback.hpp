@@ -17,13 +17,11 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class TransformFeedbackLayer;
 
 	class TransformFeedback
 	{
-		friend class detail::TransformFeedbackLayer;
+		friend class OpenGl::TransformFeedbackLayer;
 
 		public:
 			const GLuint Id;
@@ -33,7 +31,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

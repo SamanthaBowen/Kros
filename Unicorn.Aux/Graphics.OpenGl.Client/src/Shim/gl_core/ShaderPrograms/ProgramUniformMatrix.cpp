@@ -7,6 +7,8 @@
 
 using namespace std;
 using namespace glm;
+
+using namespace Unicorn::Aux::Graphics::OpenGl;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 template <typename Matrix>

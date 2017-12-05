@@ -19,14 +19,12 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class TextureLayer;
 
 	class Sampler :
 		public IdentifiedObject
 	{
-		friend class detail::TextureLayer;
+		friend class OpenGl::TextureLayer;
 
 		public:
 			void SetParameter(GLenum pname, GLfloat value);
@@ -41,7 +39,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

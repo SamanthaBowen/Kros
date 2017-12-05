@@ -22,13 +22,11 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class Context;
 
 	class SyncLayer
 	{
-		friend class detail::Context;
+		friend class OpenGl::Context;
 
 		public:
 			void Flush();
@@ -46,7 +44,6 @@ namespace detail
 	{
 		return SyncObject(name);
 	}
-}
 }
 }
 }

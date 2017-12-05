@@ -21,8 +21,6 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	enum class TextureTargetName :
 		GLenum
 	{
@@ -51,7 +49,6 @@ namespace detail
 	static_assert(TextureTargetName::Uninitialized != TextureTargetName::CubeMapArray, "Unable to use reserved 0 value for enum.");
 	static_assert(TextureTargetName::Uninitialized != TextureTargetName::_2dMultisample, "Unable to use reserved 0 value for enum.");
 	static_assert(TextureTargetName::Uninitialized != TextureTargetName::_2dMultisampleArray, "Unable to use reserved 0 value for enum.");
-}
 }
 }
 }

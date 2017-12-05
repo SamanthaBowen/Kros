@@ -24,14 +24,12 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class ShaderLayer;
 
 	class Shader :
 		public IdentifiedObject
 	{
-		friend class detail::ShaderLayer;
+		friend class OpenGl::ShaderLayer;
 
 		public:
 			void GetParameter(GLenum pname, GLint &param);
@@ -47,15 +45,14 @@ namespace detail
 
 			void Compile();
 		private:
-			detail::ShaderLayer *const mLayer;
+			ShaderLayer *const mLayer;
 
-			constexpr Shader(detail::ShaderLayer *layer, GLuint id) :
+			constexpr Shader(ShaderLayer *layer, GLuint id) :
 				IdentifiedObject(GL_SHADER, id),
 				mLayer(layer)
 			{
 			}
 	};
-}
 }
 }
 }

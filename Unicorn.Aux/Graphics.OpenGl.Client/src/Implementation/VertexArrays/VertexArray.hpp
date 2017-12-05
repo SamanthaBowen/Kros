@@ -24,8 +24,6 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class VertexArrayLayer;
 
 	/*
@@ -42,7 +40,7 @@ namespace detail
 	class VertexArray :
 		public IdentifiedObject
 	{
-		friend class detail::VertexArrayLayer;
+		friend class OpenGl::VertexArrayLayer;
 
 		private:
 			constexpr VertexArray(GLuint id) :
@@ -50,7 +48,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

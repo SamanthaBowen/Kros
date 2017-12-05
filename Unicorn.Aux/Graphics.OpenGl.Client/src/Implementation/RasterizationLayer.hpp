@@ -21,8 +21,6 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class Context;
 
 	class RasterizationLayer
@@ -63,7 +61,6 @@ namespace detail
 		private:
 			constexpr RasterizationLayer() = default;
 	};
-}
 }
 }
 }

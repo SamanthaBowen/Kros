@@ -5,6 +5,8 @@
 
 using namespace std;
 using namespace glm;
+
+using namespace Unicorn::Aux::Graphics::OpenGl;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 static_assert(sizeof(mat2) == (2 * 2 * sizeof(float)), "glm has unreliable padding.");

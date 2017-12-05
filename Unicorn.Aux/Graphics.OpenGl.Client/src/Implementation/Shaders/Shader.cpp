@@ -9,6 +9,7 @@
 #include "Originals/gl_core/Shader.hpp"
 
 using namespace std;
+using namespace Unicorn::Aux::Graphics::OpenGl;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 namespace

@@ -25,13 +25,11 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class VertexArrayLayer;
 
 	class VertexArrayTarget
 	{
-		friend class detail::VertexArrayLayer;
+		friend class OpenGl::VertexArrayLayer;
 
 		public:
 			void Bind(VertexArray vertexArray);
@@ -63,7 +61,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

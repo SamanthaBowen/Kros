@@ -22,16 +22,14 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class BufferObjectLayer;
-	class BufferObjectTargetRef;
+	class BufferObjectTarget;
 
 	class BufferObject :
 		public IdentifiedObject
 	{
-		friend class detail::BufferObjectLayer;
-		friend class detail::BufferObjectTargetRef;
+		friend class OpenGl::BufferObjectLayer;
+		friend class OpenGl::BufferObjectTarget;
 
 		private:
 			constexpr BufferObject(GLuint id) :
@@ -39,7 +37,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

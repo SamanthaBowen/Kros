@@ -14,7 +14,7 @@
 #include <Unicorn/Utils/array_view.hpp>
 
 #include "Query.hpp"
-#include "QueryTargetRef.hpp"
+#include <Implementation/Queries/QueryTarget.hpp>
 
 namespace Unicorn
 {
@@ -24,13 +24,11 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class Context;
 
 	class QueryLayer
 	{
-		friend class detail::Context;
+		friend class OpenGl::Context;
 
 		public:
 			constexpr Query GetQuery(GLuint id)
@@ -39,10 +37,10 @@ namespace detail
 				return Query(id);
 			}
 
-			constexpr QueryTargetRef GetQueryTarget(GLenum name)
+			constexpr QueryTarget GetQueryTarget(GLenum name)
 			{
 				// TODO: Check if valid?
-				return QueryTargetRef(name);
+				return QueryTarget(name);
 			}
 
 			void Create(GLsizei n, GLuint (&out)[]);
@@ -51,7 +49,6 @@ namespace detail
 		private:
 			QueryLayer() = default;
 	};
-}
 }
 }
 }

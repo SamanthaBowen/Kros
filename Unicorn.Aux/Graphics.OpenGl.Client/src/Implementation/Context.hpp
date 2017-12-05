@@ -8,14 +8,19 @@
 #ifndef GL_GLEXT_PROTOTYPES
 #define GL_GLEXT_PROTOTYPES
 #include <GL/glcorearb.h>
+#include <GL/glext.h>
 #include <GL/gl.h>
 #undef GL_GLEXT_PROTOTYPES
 #else
 #include <GL/glcorearb.h>
+#include <GL/glext.h>
 #include <GL/gl.h>
 #endif
 
 #include <glm/glm.hpp>
+
+#include "Version.hpp"
+#include "Extension.hpp"
 
 #include "Convert.hpp"
 #include "OriginalGet.hpp"
@@ -39,6 +44,8 @@
 
 #include "ScreenBox.hpp"
 
+// TODO: Move everything out of detail namespace.
+
 namespace Unicorn
 {
 namespace Aux
@@ -47,15 +54,32 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class Context
 	{
 		friend class FramebufferLayer;
 		friend class FramebufferTarget;
 		friend class PostFragmentLayer;
 
+		public:
+			enum class Flags :
+				int
+			{
+				ForwardCompatible = GL_CONTEXT_FLAG_FORWARD_COMPATIBLE_BIT,
+				Debug = GL_CONTEXT_FLAG_DEBUG_BIT,
+				RobustAccess = GL_CONTEXT_FLAG_ROBUST_ACCESS_BIT,
+				NoError = GL_CONTEXT_FLAG_NO_ERROR_BIT_KHR
+			};
+
+			enum class ProfileMask :
+				int
+			{
+				CoreProfile = GL_CONTEXT_CORE_PROFILE_BIT,
+				CompatibilityProfile = GL_CONTEXT_COMPATIBILITY_PROFILE_BIT
+			};
 		private:
+			Version mVersion;
+			std::vector<Extension> mExtensions;
+
 			BufferObjectLayer mBufferObjectLayer;
 			DebugLayer mDebugLayer;
 			FramebufferLayer mFramebufferLayer;
@@ -77,6 +101,11 @@ namespace detail
 			static void SetCurrent(Context *context);
 
 			Context();
+
+			const Version &GetVersion();
+			Flags GetFlags();
+			ProfileMask GetProfileMask();
+			const std::vector<Extension> &GetExtensions();
 
 			inline BufferObjectLayer *GetBufferObjectLayer()
 			{
@@ -191,15 +220,7 @@ namespace detail
 	};
 
 	/* TODO: Get
-	 	// Context Info
-		GL_VERSION
-		GL_MAJOR_VERSION
-		GL_MINOR_VERSION
-		GL_CONTEXT_FLAGS
-		GL_CONTEXT_PROFILE_MASK
-		GL_NUM_EXTENSIONS
-
-		// Basic Core
+	 	// Basic Core
 		GL_MAX_TEXTURE_UNITS
 		GL_MAX_TEXTURE_COORDS
 		GL_MAX_DRAW_BUFFERS
@@ -258,6 +279,25 @@ namespace detail
 	{
 		switch (pname)
 		{
+			// Context Info
+			case GL_VERSION:
+				detail::Convert(GetVersion().Name, params);
+				break;
+			case GL_MAJOR_VERSION:
+				detail::Convert(GetVersion().Major, params);
+				break;
+			case GL_MINOR_VERSION:
+				detail::Convert(GetVersion().Minor, params);
+				break;
+			case GL_CONTEXT_FLAGS:
+				detail::Convert(GetFlags(), params);
+				break;
+			case GL_CONTEXT_PROFILE_MASK:
+				detail::Convert(GetProfileMask(), params);
+				break;
+			case GL_NUM_EXTENSIONS:
+				detail::Convert(GetExtensions().size(), params);
+
 			// Buffer Objects
 			case GL_ARRAY_BUFFER_BINDING:
 			case GL_ATOMIC_COUNTER_BUFFER_BINDING:
@@ -273,72 +313,72 @@ namespace detail
 			case GL_TEXTURE_BUFFER_BINDING:
 			case GL_TRANSFORM_FEEDBACK_BUFFER_BINDING:
 			case GL_UNIFORM_BUFFER_BINDING:
-				Convert(mBufferObjectLayer.GetBufferObjectTargetByBindingName(pname).GetCurrent().Id, params);
+				detail::Convert(mBufferObjectLayer.GetBufferObjectTargetByBindingName(pname).GetCurrent().Id, params);
 				break;
 
 			// Framebuffers
 			case GL_DRAW_FRAMEBUFFER_BINDING:
-				Convert(mFramebufferLayer.GetDrawFramebufferTarget().GetCurrent().Id, params);
+				detail::Convert(mFramebufferLayer.GetDrawFramebufferTarget().GetCurrent().Id, params);
 				break;
 			case GL_READ_FRAMEBUFFER_BINDING:
-				Convert(mFramebufferLayer.GetReadFramebufferTarget().GetCurrent().Id, params);
+				detail::Convert(mFramebufferLayer.GetReadFramebufferTarget().GetCurrent().Id, params);
 				break;
 
 			// Shaders
 			case GL_CURRENT_PROGRAM:
-				Convert(mShaderLayer.GetCurrentProgram().Id, params);
+				detail::Convert(mShaderLayer.GetCurrentProgram().Id, params);
 				break;
 			case GL_MAX_SUBROUTINE_UNIFORM_LOCATIONS:
-				Convert(mShaderLayer.GetMaxSubroutineUniformLocations(), params);
+				detail::Convert(mShaderLayer.GetMaxSubroutineUniformLocations(), params);
 				break;
 			case GL_MAX_UNIFORM_LOCATIONS:
-				Convert(mShaderLayer.GetMaxUniformLocations(), params);
+				detail::Convert(mShaderLayer.GetMaxUniformLocations(), params);
 				break;
 
 			// Post Fragment
 			case GL_DEPTH_FUNC:
-				Convert(mPostFragmentLayer.GetDepthFunction(), params);
+				detail::Convert(mPostFragmentLayer.GetDepthFunction(), params);
 				break;
 
 			// Compatability
 			case GL_MATRIX_MODE:
-				Convert(mCompatibilityLayer.GetCurrentMatrixMode(), params);
+				detail::Convert(mCompatibilityLayer.GetCurrentMatrixMode(), params);
 				break;
 			case GL_COLOR_MATRIX:
-				ConvertColorOrNormal(mCompatibilityLayer.GetColorMatrix(), params);
+				detail::ConvertColorOrNormal(mCompatibilityLayer.GetColorMatrix(), params);
 				break;
 			case GL_MODELVIEW_MATRIX:
-				Convert(mCompatibilityLayer.GetModelviewMatrix(), params);
+				detail::Convert(mCompatibilityLayer.GetModelviewMatrix(), params);
 				break;
 			case GL_PROJECTION_MATRIX:
-				Convert(mCompatibilityLayer.GetProjectionMatrix(), params);
+				detail::Convert(mCompatibilityLayer.GetProjectionMatrix(), params);
 				break;
 			case GL_TEXTURE_MATRIX:
-				Convert(mCompatibilityLayer.GetTextureMatrix(), params);
+				detail::Convert(mCompatibilityLayer.GetTextureMatrix(), params);
 				break;
 			case GL_COLOR_MATRIX_STACK_DEPTH:
-				Convert(mCompatibilityLayer.GetColorMatrixStackDepth(), params);
+				detail::Convert(mCompatibilityLayer.GetColorMatrixStackDepth(), params);
 				break;
 			case GL_MODELVIEW_STACK_DEPTH:
-				Convert(mCompatibilityLayer.GetModelviewMatrixStackDepth(), params);
+				detail::Convert(mCompatibilityLayer.GetModelviewMatrixStackDepth(), params);
 				break;
 			case GL_PROJECTION_STACK_DEPTH:
-				Convert(mCompatibilityLayer.GetProjectionMatrixStackDepth(), params);
+				detail::Convert(mCompatibilityLayer.GetProjectionMatrixStackDepth(), params);
 				break;
 			case GL_TEXTURE_STACK_DEPTH:
-				Convert(mCompatibilityLayer.GetTextureMatrixStackDepth(), params);
+				detail::Convert(mCompatibilityLayer.GetTextureMatrixStackDepth(), params);
 				break;
 			case GL_MAX_COLOR_MATRIX_STACK_DEPTH:
-				Convert(mCompatibilityLayer.GetColorMatrixStackMaxDepth(), params);
+				detail::Convert(mCompatibilityLayer.GetColorMatrixStackMaxDepth(), params);
 				break;
 			case GL_MAX_MODELVIEW_STACK_DEPTH:
-				Convert(mCompatibilityLayer.GetModelviewMatrixStackMaxDepth(), params);
+				detail::Convert(mCompatibilityLayer.GetModelviewMatrixStackMaxDepth(), params);
 				break;
 			case GL_MAX_PROJECTION_STACK_DEPTH:
-				Convert(mCompatibilityLayer.GetProjectionMatrixStackMaxDepth(), params);
+				detail::Convert(mCompatibilityLayer.GetProjectionMatrixStackMaxDepth(), params);
 				break;
 			case GL_MAX_TEXTURE_STACK_DEPTH:
-				Convert(mCompatibilityLayer.GetTextureMatrixStackMaxDepth(), params);
+				detail::Convert(mCompatibilityLayer.GetTextureMatrixStackMaxDepth(), params);
 				break;
 			default:
 				static std::unordered_set<GLenum> sUnimplemented;
@@ -352,7 +392,7 @@ namespace detail
 					sUnimplemented.insert(pname);
 				}
 
-				OriginalGet(pname, &params);
+				detail::OriginalGet(pname, &params);
 				break;
 		}
 	}
@@ -369,6 +409,21 @@ namespace detail
 	{
 		switch (pname)
 		{
+			// Context
+			case GL_EXTENSIONS:
+			{
+				const auto &extensions = GetExtensions();
+
+				if (index < extensions.size())
+					detail::Convert(extensions[index].Name, params);
+				else
+				{
+					detail::Convert(0, params);
+					PushError(GL_INVALID_VALUE);
+				}
+			}
+				break;
+
 			// TODO: Everything Implemented in Get(GLenum, T&).
 			default:
 				static std::unordered_set<GLenum> sUnimplemented;
@@ -383,10 +438,9 @@ namespace detail
 					sUnimplemented.insert(pname);
 				}
 
-				return OriginalGet(pname, index, &params);
+				return detail::OriginalGet(pname, index, &params);
 		}
 	}
-}
 }
 }
 }

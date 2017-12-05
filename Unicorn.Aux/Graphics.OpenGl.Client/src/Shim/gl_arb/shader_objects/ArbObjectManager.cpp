@@ -3,6 +3,7 @@
 #include <stdexcept>
 
 using namespace std;
+using namespace Unicorn::Aux::Graphics::OpenGl;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 static inline ShaderLayer *GetShaderLayer()

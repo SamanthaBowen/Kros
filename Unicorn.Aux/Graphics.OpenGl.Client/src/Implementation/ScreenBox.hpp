@@ -19,8 +19,6 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	struct ScreenBox
 	{
 		GLint X;
@@ -38,7 +36,6 @@ namespace detail
 			return GLdouble(Width) / GLdouble(Height);
 		}
 	};
-}
 }
 }
 }

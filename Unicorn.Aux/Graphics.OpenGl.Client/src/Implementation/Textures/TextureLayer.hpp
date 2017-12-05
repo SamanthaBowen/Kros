@@ -28,15 +28,13 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class Context;
 
 	class TextureLayer
 	{
-		friend class detail::Context;
-		friend class detail::Texture;
-		friend class detail::TextureTarget;
+		friend class OpenGl::Context;
+		friend class OpenGl::Texture;
+		friend class OpenGl::TextureTarget;
 
 		public:
 			// TODO: GetPixelStorageMode
@@ -112,7 +110,6 @@ namespace detail
 		// TODO: Check if valid.
 		return Sampler(id);
 	}
-}
 }
 }
 }

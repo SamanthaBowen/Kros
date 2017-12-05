@@ -8,6 +8,7 @@
 using namespace std;
 using namespace glm;
 
+using namespace Unicorn::Aux::Graphics::OpenGl;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 static Context *gCurrentContext = nullptr;
@@ -35,6 +36,53 @@ Context::Context() :
 	mShaderLayer(this),
 	mCompatibilityLayer(this)
 {
+	// Version
+
+	const GLubyte *versionName;
+	OriginalGet(GL_VERSION, &versionName);
+	mVersion.Name = string((const char *)(versionName));
+
+	OriginalGet(GL_MAJOR_VERSION, &mVersion.Major);
+	OriginalGet(GL_MINOR_VERSION, &mVersion.Minor);
+
+	// Extensions
+
+	int extensionsCount;
+	OriginalGet(GL_NUM_EXTENSIONS, &extensionsCount);
+	mExtensions.reserve(extensionsCount);
+
+	for (int i = 0; i < extensionsCount; ++i)
+	{
+		const GLubyte *extensionName;
+		OriginalGet(GL_EXTENSIONS, i, &extensionName);
+		mExtensions.push_back(Extension(string((const char *)(extensionName))));
+	}
+}
+
+const Version &Context::GetVersion()
+{
+	return mVersion;
+}
+
+Context::Flags Context::GetFlags()
+{
+	Flags flags;
+	OriginalGet(GL_CONTEXT_FLAGS, (int*)(&flags));
+
+	return flags;
+}
+
+Context::ProfileMask Context::GetProfileMask()
+{
+	ProfileMask profileMask;
+	OriginalGet(GL_CONTEXT_PROFILE_MASK, (int*)(&profileMask));
+
+	return profileMask;
+}
+
+const vector<Extension> &Context::GetExtensions()
+{
+	return mExtensions;
 }
 
 // TODO: Clip Distances

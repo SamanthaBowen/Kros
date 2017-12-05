@@ -21,8 +21,6 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	enum class BufferObjectTargetName :
 		GLenum
 	{
@@ -41,7 +39,6 @@ namespace detail
 		TransformFeedback = GL_TRANSFORM_FEEDBACK_BUFFER,
 		Uniform = GL_UNIFORM_BUFFER,
 	};
-}
 }
 }
 }

@@ -24,13 +24,11 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class TextureLayer;
 
 	class TextureTarget
 	{
-		friend class detail::TextureLayer;
+		friend class OpenGl::TextureLayer;
 
 		public:
 			TextureTargetName Name;
@@ -116,7 +114,6 @@ namespace detail
 		TextureTarget(name, GetBindingName(name))
 	{
 	}
-}
 }
 }
 }

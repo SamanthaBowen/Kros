@@ -17,8 +17,6 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class Context;
 
 	template <typename T = const void *>
@@ -27,7 +25,7 @@ namespace detail
 	template <>
 	class PointerObject<const void *>
 	{
-		friend class detail::Context;
+		friend class OpenGl::Context;
 
 		public:
 			const void *Pointer;
@@ -67,7 +65,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

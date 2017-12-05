@@ -19,14 +19,12 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class SyncLayer;
 
 	class SyncObject :
 		public PointerObject<GLsync>
 	{
-		friend class detail::SyncLayer;
+		friend class OpenGl::SyncLayer;
 
 		public:
 			void GetParameter(GLenum pname, GLsizei bufSize, GLsizei *length, GLint *values);
@@ -39,7 +37,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

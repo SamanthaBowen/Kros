@@ -22,13 +22,11 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class TextureLayer;
 
 	class TextureUnit
 	{
-		friend class detail::TextureLayer;
+		friend class OpenGl::TextureLayer;
 
 		public:
 			GLuint Id;
@@ -42,7 +40,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

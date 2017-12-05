@@ -7,6 +7,7 @@
 using namespace std;
 using namespace Unicorn::Utils;
 
+using namespace Unicorn::Aux::Graphics::OpenGl;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 void TextureLayer::SetPixelStorageMode(GLenum pname, GLint value)

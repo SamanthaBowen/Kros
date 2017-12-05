@@ -2,6 +2,7 @@
 
 #include "Originals/gl_core/Label.hpp"
 
+using namespace Unicorn::Aux::Graphics::OpenGl;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 void PointerObject<const void *>::GetLabel(GLsizei bufSize, GLsizei *length, char *label)

@@ -19,13 +19,11 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class ViewportLayer;
 
 	class Viewport
 	{
-		friend class detail::ViewportLayer;
+		friend class OpenGl::ViewportLayer;
 
 		public:
 			const GLuint Id;
@@ -49,7 +47,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

@@ -4,6 +4,7 @@
 #include "Originals/gl_core/ProgramPipeline.hpp"
 
 using namespace std;
+using namespace Unicorn::Aux::Graphics::OpenGl;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 void ProgramPipeline::GetParameter(GLenum pname, GLint &param)

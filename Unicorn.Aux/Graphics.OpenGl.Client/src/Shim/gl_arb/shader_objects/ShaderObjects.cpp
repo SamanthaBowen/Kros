@@ -12,6 +12,7 @@
 #include "ArbObjectRef.hpp"
 
 using namespace std;
+using namespace Unicorn::Aux::Graphics::OpenGl;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 static inline Context *GetContext()
@@ -136,7 +137,7 @@ extern "C"
 
 	void glGetShaderSourceARB(GLhandleARB obj, GLsizei maxLength, GLsizei *length, GLchar *source)
 	{
-		return glGetShaderSource(GetArbObject(obj).AsShader().Id, maxLength, length, source);
+		glGetShaderSource(GetArbObject(obj).AsShader().Id, maxLength, length, source);
 	}
 }
 

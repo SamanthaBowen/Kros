@@ -31,13 +31,11 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class Context;
 
 	class FramebufferLayer
 	{
-		friend class detail::Context;
+		friend class OpenGl::Context;
 
 		public:
 			bool GetIsSrgbEnabled();
@@ -117,7 +115,6 @@ namespace detail
 	{
 		return GetRenderbufferTarget().GetCurrent();
 	}
-}
 }
 }
 }

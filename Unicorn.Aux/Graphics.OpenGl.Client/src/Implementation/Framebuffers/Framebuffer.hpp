@@ -19,16 +19,14 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class FramebufferLayer;
 	class FramebufferTarget;
 
 	class Framebuffer :
 		public IdentifiedObject
 	{
-		friend class detail::FramebufferLayer;
-		friend class detail::FramebufferTarget;
+		friend class OpenGl::FramebufferLayer;
+		friend class OpenGl::FramebufferTarget;
 
 		private:
 			constexpr Framebuffer(GLenum id) :
@@ -36,7 +34,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

@@ -19,14 +19,12 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class QueryLayer;
 
 	class Query :
 		public IdentifiedObject
 	{
-		friend class detail::QueryLayer;
+		friend class OpenGl::QueryLayer;
 
 		public:
 			// TODO: BeginConditionalRender
@@ -38,7 +36,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

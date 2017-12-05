@@ -19,14 +19,12 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class FramebufferLayer;
 
 	class DrawFramebufferTarget :
 		public FramebufferTarget
 	{
-		friend class detail::FramebufferLayer;
+		friend class OpenGl::FramebufferLayer;
 
 		public:
 			void Clear(GLbitfield mask);
@@ -47,7 +45,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

@@ -52,7 +52,7 @@ namespace detail
 
 		inline void operator()(T in, U &out)
 		{
-			out = in;
+			out = U(in);
 		}
 	};
 
@@ -112,6 +112,34 @@ namespace detail
 	};
 
 	template <typename U>
+	struct Converter
+	<
+		std::string,
+		U,
+		decltype((std::declval<U&>() = 0), void())
+	>
+	{
+		constexpr Converter() {}
+
+		inline void operator()(const std::string &in, U &out)
+		{
+			// TODO: Error
+			out = 0;
+		}
+	};
+
+	template <>
+	struct Converter<std::string, const GLubyte *, void>
+	{
+		constexpr Converter() {}
+
+		inline void operator()(const std::string &in, const GLubyte *&out)
+		{
+			out = (const GLubyte *)(in.c_str());
+		}
+	};
+
+	template <typename U>
 	struct Converter<glm::dmat4, U, decltype(std::declval<U>()[size_t()], void())>
 	{
 		constexpr Converter() {}
@@ -146,7 +174,15 @@ namespace detail
 	};
 
 	template <typename T, typename U>
-	struct Converter<T, U[], std::enable_if_t<!std::is_same<T, glm::dmat4>::value>>
+	struct Converter
+	<
+		T,
+		U[],
+		std::enable_if_t
+		<
+			!std::is_same<T, glm::dmat4>::value
+		>
+	>
 	{
 		constexpr Converter() {}
 

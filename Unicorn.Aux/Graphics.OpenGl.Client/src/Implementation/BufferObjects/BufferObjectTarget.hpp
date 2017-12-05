@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_BufferObjectTargetRef_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_BufferObjectTargetRef_hpp
+#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_BufferObjectTarget_hpp
+#define Unicorn_Aux_Graphics_OpenGl_Implementation_BufferObjectTarget_hpp
 
 #include <string>
 #include <vector>
@@ -25,13 +25,11 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class BufferObjectLayer;
 
-	class BufferObjectTargetRef
+	class BufferObjectTarget
 	{
-		friend class detail::BufferObjectLayer;
+		friend class OpenGl::BufferObjectLayer;
 
 		public:
 			const GLenum Name;
@@ -71,13 +69,12 @@ namespace detail
 		private:
 			GLenum mBindingName;
 
-			constexpr BufferObjectTargetRef(BufferObjectTargetName id, GLenum bindingName) :
+			constexpr BufferObjectTarget(BufferObjectTargetName id, GLenum bindingName) :
 				Name(GLenum(id)),
 				mBindingName(bindingName)
 			{
 			}
 	};
-}
 }
 }
 }

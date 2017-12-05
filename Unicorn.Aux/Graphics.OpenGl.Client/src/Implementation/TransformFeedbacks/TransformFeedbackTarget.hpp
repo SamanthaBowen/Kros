@@ -22,13 +22,11 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class TransformFeedbackLayer;
 
-	class TransformFeedbackTargetRef
+	class TransformFeedbackTarget
 	{
-		friend class detail::TransformFeedbackLayer;
+		friend class OpenGl::TransformFeedbackLayer;
 
 		public:
 			GLenum Name;
@@ -36,12 +34,11 @@ namespace detail
 			// TODO: GetCurrent
 			void SetCurrent(TransformFeedback vertexArray);
 		private:
-			constexpr TransformFeedbackTargetRef(GLenum name) :
+			constexpr TransformFeedbackTarget(GLenum name) :
 				Name(name)
 			{
 			}
 	};
-}
 }
 }
 }

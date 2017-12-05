@@ -24,14 +24,12 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class Context;
 	class VertexArray;
 
 	class VertexArrayLayer
 	{
-		friend class detail::Context;
+		friend class OpenGl::Context;
 
 		public:
 			constexpr VertexArray GetVertexArray(GLuint id)
@@ -51,7 +49,6 @@ namespace detail
 		private:
 			VertexArrayLayer() = default;
 	};
-}
 }
 }
 }

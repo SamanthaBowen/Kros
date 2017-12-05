@@ -9,7 +9,6 @@
 #include "ArbObjectManager.hpp"
 #include "ArbObjectRef.hpp"
 
-using namespace std;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 extern "C"

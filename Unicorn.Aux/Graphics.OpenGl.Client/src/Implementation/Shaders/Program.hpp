@@ -16,14 +16,12 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class ShaderLayer;
 
 	class Program :
 		public IdentifiedObject
 	{
-		friend class ShaderLayer;
+		friend class OpenGl::ShaderLayer;
 
 		template <typename T, size_t L>
 		using array = T[L];
@@ -105,7 +103,6 @@ namespace detail
 			{
 			}
 	};
-}
 }
 }
 }

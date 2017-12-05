@@ -23,13 +23,11 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class Context;
 
 	class ViewportLayer
 	{
-		friend class Context;
+		friend class OpenGl::Context;
 
 		// TODO: Doesn't glDepthRange need to be intercepted for Framebuffer 0?
 
@@ -53,7 +51,6 @@ namespace detail
 		private:
 			constexpr ViewportLayer() = default;
 	};
-}
 }
 }
 }

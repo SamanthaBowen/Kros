@@ -7,6 +7,7 @@
 #include "Originals/gl_core/Framebuffer.hpp"
 
 using namespace std;
+using namespace Unicorn::Aux::Graphics::OpenGl;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
 Framebuffer FramebufferTarget::GetCurrent()

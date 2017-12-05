@@ -21,8 +21,6 @@ namespace Graphics
 {
 namespace OpenGl
 {
-namespace detail
-{
 	class Context;
 
 	class PostFragmentLayer
@@ -93,7 +91,6 @@ namespace detail
 		private:
 			PostFragmentLayer();
 	};
-}
 }
 }
 }

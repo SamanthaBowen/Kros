@@ -9,6 +9,8 @@
 #include <GL/glcorearb.h>
 #endif
 
+#include <Unicorn/Utils/array_view.hpp>
+
 #include "Framebuffer.hpp"
 #include "Renderbuffer.hpp"
 #include "RenderbufferTarget.hpp"

@@ -145,7 +145,12 @@ extern "C"
 
 	void glDrawBuffer(GLenum mode)
 	{
-		GetFramebufferLayer()->GetDrawFramebufferTarget().SetBuffers(mode);
+		FramebufferTarget(GetFramebufferLayer()->GetDrawFramebufferTarget()).SetBuffers(mode);
+	}
+
+	void glDrawBuffers(GLsizei n, const GLenum *bufs)
+	{
+		GetFramebufferLayer()->GetDrawFramebufferTarget().SetBuffers(array_view(bufs, n));
 	}
 
 	void glReadPixels(GLint x, GLint y, GLsizei width, GLsizei height, GLenum format, GLenum type, GLvoid *data)
@@ -168,4 +173,5 @@ DEFINE_PROCEDURE(glFramebufferTextureLayer);
 DEFINE_PROCEDURE(glBlitFramebuffer);
 DEFINE_PROCEDURE(glReadBuffer);
 DEFINE_PROCEDURE(glDrawBuffer);
+DEFINE_PROCEDURE(glDrawBuffers);
 DEFINE_PROCEDURE(glReadPixels);

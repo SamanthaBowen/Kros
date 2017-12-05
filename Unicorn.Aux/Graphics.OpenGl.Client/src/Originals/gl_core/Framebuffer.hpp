@@ -28,6 +28,7 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(CheckFramebufferStatus);
 		DECLARE_ORIGINAL_GL(DeleteFramebuffers);
 		DECLARE_ORIGINAL_GL(DrawBuffer);
+		DECLARE_ORIGINAL_GL(DrawBuffers);
 		DECLARE_ORIGINAL_GL(FramebufferTexture);
 		DECLARE_ORIGINAL_GL(FramebufferTexture1D);
 		DECLARE_ORIGINAL_GL(FramebufferTexture2D);

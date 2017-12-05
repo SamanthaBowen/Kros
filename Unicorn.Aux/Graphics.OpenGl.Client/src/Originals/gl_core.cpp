@@ -42,6 +42,7 @@ DEFINE_ORIGINAL_GL(BlitFramebuffer);
 DEFINE_ORIGINAL_GL(CheckFramebufferStatus);
 DEFINE_ORIGINAL_GL(DeleteFramebuffers);
 DEFINE_ORIGINAL_GL(DrawBuffer);
+DEFINE_ORIGINAL_GL(DrawBuffers);
 DEFINE_ORIGINAL_GL(FramebufferTexture);
 DEFINE_ORIGINAL_GL(FramebufferTexture1D);
 DEFINE_ORIGINAL_GL(FramebufferTexture2D);

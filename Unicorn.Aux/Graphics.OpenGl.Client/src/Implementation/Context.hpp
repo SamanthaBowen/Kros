@@ -221,14 +221,9 @@ namespace OpenGl
 
 	/* TODO: Get
 	 	// Basic Core
-		GL_MAX_TEXTURE_UNITS
+		GL_MAX_TEXTURE_UNITS // Deprecated to Compatability?
 		GL_MAX_TEXTURE_COORDS
-		GL_MAX_DRAW_BUFFERS
-		GL_MAX_VIEWPORTS
 		GL_MAX_SAMPLES
-
-		// Buffer Object Limits
-		GL_MAX_<ATOMIC_COUNTER/TEXTURE>_BUFFER_SIZE
 
 		// Basic Compatibility
 		GL_MAX_LIGHTS
@@ -316,6 +311,28 @@ namespace OpenGl
 			case GL_UNIFORM_BUFFER_BINDING:
 				detail::Convert(mBufferObjectLayer.GetBufferObjectTargetByBindingName(pname).GetCurrent().Id, params);
 				break;
+			case GL_MAX_ATOMIC_COUNTER_BUFFER_SIZE:
+				detail::Convert(mBufferObjectLayer.GetMaxAtomicCounterBufferSize(), params);
+				break;
+			case GL_MAX_TEXTURE_BUFFER_SIZE:
+				detail::Convert(mBufferObjectLayer.GetMaxTextureBufferTexelCount(), params);
+				break;
+			//case GL_ARRAY_BUFFER_SIZE:
+			case GL_ATOMIC_COUNTER_BUFFER_SIZE:
+			//case GL_COPY_READ_BUFFER_SIZE:
+			//case GL_COPY_WRITE_BUFFER_SIZE:
+			//case GL_DRAW_INDIRECT_BUFFER_SIZE:
+			//case GL_DISPATCH_INDIRECT_BUFFER_SIZE:
+			//case GL_ELEMENT_ARRAY_BUFFER_SIZE:
+			//case GL_PIXEL_PACK_BUFFER_SIZE:
+			//case GL_PIXEL_UNPACK_BUFFER_SIZE:
+			//case GL_QUERY_BUFFER_SIZE:
+			case GL_SHADER_STORAGE_BUFFER_SIZE:
+			case GL_TEXTURE_BUFFER_SIZE:
+			case GL_TRANSFORM_FEEDBACK_BUFFER_SIZE:
+			case GL_UNIFORM_BUFFER_SIZE:
+				detail::Convert(mBufferObjectLayer.GetBufferObjectTargetByRangeSizeName(pname).GetRangeSize(), params);
+				break;
 
 			// Framebuffers
 			case GL_DRAW_FRAMEBUFFER_BINDING:
@@ -323,6 +340,9 @@ namespace OpenGl
 				break;
 			case GL_READ_FRAMEBUFFER_BINDING:
 				detail::Convert(mFramebufferLayer.GetReadFramebufferTarget().GetCurrent().Id, params);
+				break;
+			case GL_MAX_DRAW_BUFFERS:
+				detail::Convert(mFramebufferLayer.GetDrawFramebufferTarget().GetMaxBufferCount(), params);
 				break;
 
 			// Shaders
@@ -339,6 +359,11 @@ namespace OpenGl
 			// Post Fragment
 			case GL_DEPTH_FUNC:
 				detail::Convert(mPostFragmentLayer.GetDepthFunction(), params);
+				break;
+
+			// Viewports
+			case GL_MAX_VIEWPORTS:
+				detail::Convert(mViewportLayer.GetMaxViewports(), params);
 				break;
 
 			// Compatability

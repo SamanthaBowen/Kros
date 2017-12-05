@@ -1,10 +1,26 @@
 #include "DrawFramebufferTarget.hpp"
 
+#include "Implementation/OriginalGet.hpp"
 #include "Originals/gl_core/Framebuffer.hpp"
 
 using namespace std;
+using namespace Unicorn::Utils;
+
 using namespace Unicorn::Aux::Graphics::OpenGl;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+
+GLint DrawFramebufferTarget::GetMaxBufferCount()
+{
+	GLint maxBufferCount;
+
+	OriginalGet(GL_MAX_DRAW_BUFFERS, &maxBufferCount);
+	return maxBufferCount;
+}
+
+void DrawFramebufferTarget::SetBuffers(const array_view<GLenum> &buffers)
+{
+	Originals::gl_core::DrawBuffers(buffers.size(), buffers.data());
+}
 
 void DrawFramebufferTarget::Clear(GLbitfield mask)
 {

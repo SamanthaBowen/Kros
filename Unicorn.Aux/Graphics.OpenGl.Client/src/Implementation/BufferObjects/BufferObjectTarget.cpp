@@ -14,57 +14,65 @@ BufferObject BufferObjectTarget::GetCurrent()
 	return BufferObject(bufferObjectId);
 }
 
+GLint64 BufferObjectTarget::GetRangeSize()
+{
+	GLint64 rangeSize;
+
+	OriginalGet(mRangeSizeName, &rangeSize);
+	return rangeSize;
+}
+
 void BufferObjectTarget::Bind(BufferObject bufferObject)
 {
-	Originals::gl_core::BindBuffer(Name, bufferObject.Id);
+	Originals::gl_core::BindBuffer(GLenum(Name), bufferObject.Id);
 }
 
 void BufferObjectTarget::BindBase(GLuint index, BufferObject bufferObject)
 {
-	Originals::gl_core::BindBufferBase(Name, index, bufferObject.Id);
+	Originals::gl_core::BindBufferBase(GLenum(Name), index, bufferObject.Id);
 }
 
 void BufferObjectTarget::BindRange(GLuint index, BufferObject bufferObject, GLintptr offset, GLsizeiptr size)
 {
-	Originals::gl_core::BindBufferRange(Name, index, bufferObject.Id, offset, size);
+	Originals::gl_core::BindBufferRange(GLenum(Name), index, bufferObject.Id, offset, size);
 }
 
 void BufferObjectTarget::SetStorage(GLsizeiptr size, const void *data, GLbitfield flags)
 {
-	Originals::gl_core::BufferStorage(Name, size, data, flags);
+	Originals::gl_core::BufferStorage(GLenum(Name), size, data, flags);
 }
 
 void BufferObjectTarget::GetPointer(GLenum pname, GLvoid *(&params)[])
 {
-	Originals::gl_core::GetBufferPointerv(Name, pname, &(params[0]));
+	Originals::gl_core::GetBufferPointerv(GLenum(Name), pname, &(params[0]));
 }
 
 void BufferObjectTarget::Data(GLsizeiptr size, const GLvoid *data, GLenum usage)
 {
-	Originals::gl_core::BufferData(Name, size, data, usage);
+	Originals::gl_core::BufferData(GLenum(Name), size, data, usage);
 }
 
 void BufferObjectTarget::Subdata(GLintptr offset, GLsizeiptr size, const GLvoid *data)
 {
-	Originals::gl_core::BufferSubData(Name, offset, size, data);
+	Originals::gl_core::BufferSubData(GLenum(Name), offset, size, data);
 }
 
 void *BufferObjectTarget::Map(GLenum access)
 {
-	return Originals::gl_core::MapBuffer(Name, access);
+	return Originals::gl_core::MapBuffer(GLenum(Name), access);
 }
 
 void *BufferObjectTarget::MapRange(GLintptr offset, GLsizeiptr length, GLbitfield access)
 {
-	return Originals::gl_core::MapBufferRange(Name, offset, length, access);
+	return Originals::gl_core::MapBufferRange(GLenum(Name), offset, length, access);
 }
 
 bool BufferObjectTarget::Unmap()
 {
-	return Originals::gl_core::UnmapBuffer(Name);
+	return Originals::gl_core::UnmapBuffer(GLenum(Name));
 }
 
 void BufferObjectTarget::FlushMappedRange(GLintptr offset, GLsizeiptr length)
 {
-	Originals::gl_core::FlushMappedBufferRange(Name, offset, length);
+	Originals::gl_core::FlushMappedBufferRange(GLenum(Name), offset, length);
 }

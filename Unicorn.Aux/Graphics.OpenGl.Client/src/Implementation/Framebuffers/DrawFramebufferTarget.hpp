@@ -27,6 +27,9 @@ namespace OpenGl
 		friend class OpenGl::FramebufferLayer;
 
 		public:
+			GLint GetMaxBufferCount();
+			void SetBuffers(const Utils::array_view<GLenum> &buffers);
+
 			void Clear(GLbitfield mask);
 
 			// TODO: Get...

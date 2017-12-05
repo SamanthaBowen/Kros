@@ -43,6 +43,8 @@ namespace OpenGl
 				return Viewport(id);
 			}
 
+			GLint GetMaxViewports();
+
 			// TODO: GetClipControl;
 			void SetClipControl(GLenum origin, GLenum depth);
 

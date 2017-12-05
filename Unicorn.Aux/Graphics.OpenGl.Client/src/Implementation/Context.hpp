@@ -297,6 +297,7 @@ namespace OpenGl
 				break;
 			case GL_NUM_EXTENSIONS:
 				detail::Convert(GetExtensions().size(), params);
+				break;
 
 			// Buffer Objects
 			case GL_ARRAY_BUFFER_BINDING:

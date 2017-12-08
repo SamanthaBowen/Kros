@@ -170,7 +170,9 @@ static MaterialPtr GenerateRegularMaterial()
 	Technique *t0 = mat->getTechnique(0);
 	Pass *p0 = t0->getPass(0);
 
-	p0->setLightingEnabled(true);
+	p0->setVertexProgram("Ads_v");
+	p0->setFragmentProgram("Ads_f");
+
 	p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
 	p0->setDepthWriteEnabled(false);
 
@@ -206,7 +208,9 @@ static MaterialPtr GenerateHighlightedMaterial()
 	Technique *t0 = mat->getTechnique(0);
 	Pass *p0 = t0->getPass(0);
 
-	p0->setLightingEnabled(true);
+	p0->setVertexProgram("Ads_v");
+	p0->setFragmentProgram("Ads_f");
+
 	p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
 	p0->setDepthWriteEnabled(false);
 
@@ -242,7 +246,9 @@ static MaterialPtr GenerateBackgroundMaterial()
 	Technique *t0 = mat->getTechnique(0);
 	Pass *p0 = t0->getPass(0);
 
-	p0->setLightingEnabled(false);
+	p0->setVertexProgram("Ads_v");
+	p0->setFragmentProgram("Ads_f");
+
 	p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
 	p0->setDepthWriteEnabled(false);
 
@@ -276,7 +282,9 @@ static MaterialPtr GeneratePaperMaterial()
 	Technique *t0 = mat->getTechnique(0);
 	Pass *p0 = t0->getPass(0);
 
-	p0->setLightingEnabled(false);
+	p0->setVertexProgram("Ads_v");
+	p0->setFragmentProgram("Ads_f");
+
 	//p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
 	//p0->setDepthWriteEnabled(false);
 
@@ -310,10 +318,11 @@ static MaterialPtr GenerateTestMaterial()
 	Technique *t0 = mat->getTechnique(0);
 	Pass *p0 = t0->getPass(0);
 
-	p0->setLightingEnabled(true);
+	p0->setVertexProgram("Ads_v");
+	p0->setFragmentProgram("Ads_f");
 
-	auto texState = p0->createTextureUnitState("Unicorn_Xr_Tex_Test");
-	texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+	auto texUnitState0 = p0->createTextureUnitState("Unicorn_Xr_Tex_Test");
+	texUnitState0->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
 
 	return mat;
 }
@@ -342,7 +351,8 @@ static MaterialPtr GenerateDangerMaterial()
 	Technique *t0 = mat->getTechnique(0);
 	Pass *p0 = t0->getPass(0);
 
-	p0->setLightingEnabled(false);
+	p0->setVertexProgram("Ads_v");
+	p0->setFragmentProgram("Ads_f");
 
 	auto texState = p0->createTextureUnitState("Unicorn_Xr_Tex_Danger");
 	texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);

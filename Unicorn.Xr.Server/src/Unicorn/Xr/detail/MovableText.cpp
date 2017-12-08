@@ -5,6 +5,7 @@
 #include <OgreMaterialManager.h>
 #include <OgreNode.h>
 #include <OgreRoot.h>
+#include <OgreTechnique.h>
 
 using namespace std;
 
@@ -152,10 +153,14 @@ void MovableText::SetFont(const FontPtr &font)
 	if (!mMaterial->isLoaded())
 		mMaterial->load();
 
+	Technique *t0 = mMaterial->getTechnique(0);
+	Pass *p0 = t0->getPass(0);
+	p0->setVertexProgram("Ads_v");
+	p0->setFragmentProgram("Ads_f");
+
 	mMaterial->setDepthCheckEnabled(true);
 	mMaterial->setDepthBias(1.0,1.0);
 	mMaterial->setDepthWriteEnabled(false);
-	mMaterial->setLightingEnabled(false);
 
 	mNeedsUpdate = true;
 

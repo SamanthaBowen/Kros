@@ -97,14 +97,17 @@ bool XrSession::SetupXr()
 	//mXrViewer->LookAt({{0, 0, -256}});
 
 	mSceneManager->setAmbientLight(Ogre::ColourValue(0.75, 0.75, 0.75));
+
+	Ogre::SceneNode *lightNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
 	Ogre::Light* light = mSceneManager->createLight("MainLight");
 	light->setType(Ogre::Light::LightTypes::LT_POINT);
-	light->setPosition(0, 0, 0);
+	lightNode->attachObject(light);
+	lightNode->setPosition(0, 0, 0);
 
-	Ogre::Entity* ogreEntity = mSceneManager->createEntity("ogrehead.mesh");
+	/*Ogre::Entity* ogreEntity = mSceneManager->createEntity("ogrehead.mesh");
 	Ogre::SceneNode* ogreNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
 	ogreNode->setPosition(0, -64, -64);
-	ogreNode->attachObject(ogreEntity);
+	ogreNode->attachObject(ogreEntity);*/
 
 	Ogre::SceneNode* xrRootNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
 	xrRootNode->setPosition(0, 0, 0);

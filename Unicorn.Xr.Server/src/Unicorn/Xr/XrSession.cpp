@@ -75,6 +75,9 @@ bool XrSession::SetupOgreAndOis()
 		return false;
 
 	mWindow = mOgreRoot->initialise(true, "Unicorn XR Server Simulator");
+	//mOgreRoot->initialise(false);
+	//mWindow = mOgreRoot->getRenderSystem()->_createRenderWindow("Unicorn XR Server Simulator", 800, 600, false);
+
 	mSceneManager = mOgreRoot->createSceneManager(Ogre::ST_GENERIC);
 
 	Ogre::TextureManager::getSingleton().setDefaultNumMipmaps(5);
@@ -120,15 +123,16 @@ bool XrSession::SetupXr()
 
 bool XrSession::Run()
 {
-	/*
 	while (true)
 	{
 		Ogre::WindowEventUtilities::messagePump();
 
 		if (!mOgreRoot->renderOneFrame())
 			return false;
-	}*/
-	mOgreRoot->startRendering();
+	}
+
+	//mOgreRoot->startRendering();
+
 	return true;
 }
 

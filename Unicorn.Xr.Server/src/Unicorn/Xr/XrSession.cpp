@@ -20,6 +20,7 @@
 #include "Reference/HumanScale.hpp"
 #include "Tests/Playground.hpp"
 #include "Viewers/SimulatorViewer.hpp"
+#include "Viewers/OpenvrSimulatorViewer.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -95,7 +96,8 @@ bool XrSession::SetupOgreAndOis()
 
 bool XrSession::SetupXr()
 {
-	mXrViewer = yield_shared(new Xr::Viewers::SimulatorViewer(mWindow, mInputManager));
+	//mXrViewer = yield_shared(new Xr::Viewers::SimulatorViewer(mWindow, mInputManager));
+	mXrViewer = yield_shared(new Xr::Viewers::OpenvrSimulatorViewer(mWindow));
 	mXrViewer->SetPosition(0, 0, 0);
 	//mXrViewer->LookAt({{0, 0, -256}});
 
@@ -127,7 +129,15 @@ bool XrSession::Run()
 	{
 		Ogre::WindowEventUtilities::messagePump();
 
-		if (!mOgreRoot->renderOneFrame())
+		if (!mOgreRoot->_fireFrameStarted())
+			return false;
+
+		if (!mOgreRoot->_fireFrameRenderingQueued())
+			return false;
+
+		mXrViewer->Update();
+
+		if (!mOgreRoot->_fireFrameEnded())
 			return false;
 	}
 

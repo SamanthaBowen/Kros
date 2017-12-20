@@ -38,7 +38,7 @@ namespace Unicorn
 
 		namespace Viewers
 		{
-			class SimulatorViewer;
+			class Viewer;
 		}
 
 		/*!
@@ -61,7 +61,7 @@ namespace Unicorn
 				*/
 				void Stop();
 			private:
-				std::shared_ptr<Viewers::SimulatorViewer> mXrViewer;
+				std::shared_ptr<Viewers::Viewer> mXrViewer;
 				std::shared_ptr<Root> mXrRoot;
 
 				std::unique_ptr<Ogre::Root> mOgreRoot;

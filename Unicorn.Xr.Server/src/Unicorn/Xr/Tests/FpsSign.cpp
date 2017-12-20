@@ -17,7 +17,7 @@ using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Widgets::Features::Sources;
 using namespace Unicorn::Xr::Tests;
 
-FpsSign::FpsSign(const shared_ptr<SimulatorViewer> &viewer) :
+FpsSign::FpsSign(const shared_ptr<Viewer> &viewer) :
 	Label
 	(
 		"FPS Sign",

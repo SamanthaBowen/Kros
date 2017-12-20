@@ -9,7 +9,7 @@ namespace Unicorn
 	{
 		namespace Viewers
 		{
-			class SimulatorViewer;
+			class Viewer;
 		}
 
 		namespace Tests
@@ -18,7 +18,7 @@ namespace Unicorn
 				public Entity
 			{
 				public:
-					Playground(std::shared_ptr<Viewers::SimulatorViewer> viewer);
+					Playground(std::shared_ptr<Viewers::Viewer> viewer);
 			};
 		}
 	}

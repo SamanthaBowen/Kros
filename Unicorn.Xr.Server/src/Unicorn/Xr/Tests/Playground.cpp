@@ -59,7 +59,7 @@ using namespace Unicorn::Xr::Widgets::Features::Sources;
 using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Viewers;
 
-Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
+Playground::Playground(shared_ptr<Viewer> viewer) :
 	Entity("Playground")
 {
 	auto testEntity = yield_shared(new TestEntity());
@@ -72,9 +72,9 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 
 	AddChild(superspace);
 
-	auto welcomeSign = yield_shared(new WelcomeSign());
-	superspace->AddWidget(welcomeSign);
-	welcomeSign->SetPose(0.0, 0.0, -1.0);
+	//auto welcomeSign = yield_shared(new WelcomeSign());
+	//superspace->AddWidget(welcomeSign);
+	//welcomeSign->SetPose(0.0, 0.0, -1.0);
 
 	auto poseSign = yield_shared(new PoseSign());
 	superspace->AddWidget(poseSign);
@@ -82,7 +82,8 @@ Playground::Playground(shared_ptr<SimulatorViewer> viewer) :
 
 	auto fpsSign = yield_shared(new FpsSign(viewer));
 	superspace->AddWidget(fpsSign);
-	fpsSign->SetPose({{0.0, 0.6, -0.85}}, rotx_quat(acos(0.0)/2));
+	//fpsSign->SetPose({{0.0, 0.6, -0.85}}, rotx_quat(acos(0.0)/2));
+	fpsSign->SetPose(0.0, 0.0, -1.0);
 
 	auto emailPanel = yield_shared(new EmailPanel());
 	superspace->AddWidget(emailPanel);

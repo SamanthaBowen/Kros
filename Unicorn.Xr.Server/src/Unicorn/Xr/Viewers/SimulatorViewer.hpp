@@ -53,6 +53,9 @@ namespace Xr
 				SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* inputManager);
 				virtual ~SimulatorViewer() override;
 
+				virtual void Update() override;
+				virtual double GetAverageFps() override;
+
 				virtual std::shared_ptr<Widgets::TextCaret> ConsiderCaret
 				(
 					const std::shared_ptr<Widgets::Features::TextFeatureBase> &target,
@@ -60,8 +63,6 @@ namespace Xr
 				) override;
 
 				std::shared_ptr<Widgets::TextCaret> GetCaret();
-
-				double GetAverageFps();
 			protected:
 				virtual void HandleSceneChanged() override;
 			private:

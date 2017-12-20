@@ -93,6 +93,16 @@ SimulatorViewer::~SimulatorViewer()
 	windowClosed(mWindow);
 }
 
+void SimulatorViewer::Update()
+{
+	mWindow->update(true);
+}
+
+double SimulatorViewer::GetAverageFps()
+{
+	return mWindow->getStatistics().avgFPS;
+}
+
 shared_ptr<TextCaret> SimulatorViewer::ConsiderCaret
 (
 	const shared_ptr<TextFeatureBase> &target,
@@ -112,11 +122,6 @@ shared_ptr<TextCaret> SimulatorViewer::ConsiderCaret
 shared_ptr<TextCaret> SimulatorViewer::GetCaret()
 {
 	return mXrCaret;
-}
-
-double SimulatorViewer::GetAverageFps()
-{
-	return mWindow->getStatistics().avgFPS;
 }
 
 void SimulatorViewer::HandleSceneChanged()

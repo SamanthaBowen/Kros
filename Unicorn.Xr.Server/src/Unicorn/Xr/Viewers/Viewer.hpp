@@ -26,6 +26,9 @@ namespace Xr
 				Viewer();
 				Viewer(const Utils::Text::utf8 &name);
 
+				virtual void Update() = 0;
+				virtual double GetAverageFps() = 0;
+
 				void LookAt(const boost::qvm::vec<double, 3> &absoluteTarget);
 
 				virtual std::shared_ptr<Widgets::TextCaret> ConsiderCaret

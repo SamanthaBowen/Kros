@@ -134,6 +134,8 @@ OpenvrSimulatorViewer::OpenvrSimulatorViewer(Ogre::RenderWindow *monoWindow) :
 	mRenderTargetMono = monoWindow;
 	mRenderTargetLeft = mOgreTextureLeft->getBuffer()->getRenderTarget();
 	mRenderTargetRight = mOgreTextureRight->getBuffer()->getRenderTarget();
+	mRenderTargetLeft->setAutoUpdated(false);
+	mRenderTargetRight->setAutoUpdated(false);
 }
 
 OpenvrSimulatorViewer::~OpenvrSimulatorViewer()
@@ -144,22 +146,50 @@ OpenvrSimulatorViewer::~OpenvrSimulatorViewer()
 
 void OpenvrSimulatorViewer::Update()
 {
-	array<vr::TrackedDevicePose_t, vr::k_unMaxTrackedDeviceCount> trackedDevices;
+	array<vr::TrackedDevicePose_t, vr::k_unMaxTrackedDeviceCount> trackedDevicePoses;
 
-	mOpenvrCompositor->WaitGetPoses(trackedDevices.data(), trackedDevices.size(), nullptr, 0);
+	mOpenvrCompositor->WaitGetPoses(trackedDevicePoses.data(), trackedDevicePoses.size(), nullptr, 0);
 
-	// TODO: Pose Update
+	Ogre::Matrix4 viewMono = Ogre::Matrix4::IDENTITY;
 
-	auto viewMono = Ogre::Matrix4::IDENTITY;
-	auto viewLeft = ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Left));
-	auto viewRight = ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Right));
-	//mCameraMono->setCustomViewMatrix(true, viewMono);
+	for (unsigned int deviceIndex = 0; deviceIndex < vr::k_unMaxTrackedDeviceCount; ++deviceIndex)
+	{
+		const auto &pose = trackedDevicePoses[deviceIndex];
+
+		if (pose.bPoseIsValid)
+		{
+			switch (mOpenvrSystem->GetTrackedDeviceClass(deviceIndex))
+			{
+				case vr::TrackedDeviceClass_HMD:
+				{
+					viewMono = ToOgre(pose.mDeviceToAbsoluteTracking).inverse();
+
+					// TODO: Pose Update
+				}
+					break;
+				case vr::TrackedDeviceClass_Controller:
+					break;
+				case vr::TrackedDeviceClass_Invalid:
+				case vr::TrackedDeviceClass_GenericTracker:
+					// TODO: Openvr Generic Tracker
+					break;
+				case vr::TrackedDeviceClass_TrackingReference:
+					break;
+				case vr::TrackedDeviceClass_DisplayRedirect:
+					break;
+			}
+		}
+	}
+
+	auto viewLeft = ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Left)).inverse() * viewMono;
+	auto viewRight = ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Right)).inverse() * viewMono;
+	mCameraMono->setCustomViewMatrix(true, viewMono);
 	mCameraLeft->setCustomViewMatrix(true, viewLeft);
 	mCameraRight->setCustomViewMatrix(true, viewRight);
 
-	auto projectionMono = Ogre::Matrix4::IDENTITY;
+	//auto projectionMono = Ogre::Matrix4::IDENTITY;
 	auto projectionLeft =
-		ToOgre
+		Ogre::Matrix4::getScale(1, -1, 1) * ToOgre
 		(
 			mOpenvrSystem->GetProjectionMatrix
 			(
@@ -169,7 +199,7 @@ void OpenvrSimulatorViewer::Update()
 			)
 		);
 	auto projectionRight =
-		ToOgre
+		Ogre::Matrix4::getScale(1, -1, 1) * ToOgre
 		(
 			mOpenvrSystem->GetProjectionMatrix
 			(
@@ -183,8 +213,12 @@ void OpenvrSimulatorViewer::Update()
 	mCameraRight->setCustomProjectionMatrix(true, projectionRight);
 
 	mRenderTargetMono->update(true);
+
+	// Since we are flipping the projection, we also need to invert the vertex winding.
+	Ogre::Root::getSingleton().getRenderSystem()->setInvertVertexWinding(true);
 	mRenderTargetLeft->update(true);
 	mRenderTargetRight->update(true);
+	Ogre::Root::getSingleton().getRenderSystem()->setInvertVertexWinding(false);
 
 	mOpenvrCompositor->Submit(vr::Eye_Left, mOpenvrTextureLeft.get());
 	mOpenvrCompositor->Submit(vr::Eye_Right, mOpenvrTextureRight.get());

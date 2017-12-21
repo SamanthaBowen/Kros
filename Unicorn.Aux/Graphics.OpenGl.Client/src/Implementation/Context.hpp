@@ -220,53 +220,36 @@ namespace OpenGl
 	};
 
 	/* TODO: Get
-	 	// Basic Core
-		GL_MAX_TEXTURE_UNITS // Deprecated to Compatability?
-		GL_MAX_TEXTURE_COORDS
-		GL_MAX_SAMPLES
+		// Core
+			// Texture Layer (Deprecated?)
+			GL_MAX_SAMPLES
 
-		// Basic Compatibility
-		GL_MAX_LIGHTS
-		GL_MAX_CLIP_PLANES
+			// Tess Weirdness
+			GL_PATCH_VERTICES
+			GL_MAX_TESS_GEN_LEVEL
 
-		// Shader Stage Limits
-		GL_MAX_<GEOMETRY/FRAGMENT/TESS_CONTROL/TESS_EVALUATION>_INPUT_COMPONENTS
-		GL_MAX_VERTEX_ATTRIBS
-		GL_MAX_TESS_PATCH_COMPONENTS
-		GL_MAX_<stage/COMBINED>_ATOMIC_COUNTERS
-		GL_MAX_<stage/COMBINED>_ATOMIC_COUNTER_BUFFERS
-		GL_MAX_<stage>_UNIFORM_COMPONENTS
-		GL_MAX_<VERTEX/FRAGMENT>_UNIFORM_VECTORS
-		GL_MAX_<VERTEX/GEOMETRY>_VARYING_COMPONENTS_ARB
-		GL_MAX_<stage/COMBINED>_TEXTURE_IMAGE_UNITS
-		GL_MAX_<stage/COMBINED>_IMAGE_UNIFORMS
-		GL_MAX_<VERTEX/GEOMETRY/TESS_CONTROL/TESS_EVALUATION>_OUTPUT_COMPONENTS
-		GL_MAX_GEOMETRY_OUTPUT_VERTICES
-		GL_MAX_<GEOMETRY/TESS_CONTROL>_TOTAL_OUTPUT_COMPONENTS
-		GL_MAX_<bufferType>_BUFFER_BINDINGS
-			GL_MAX_TRANSFORM_FEEDBACK_BUFFERS (should be _BINDINGS despite misnomer)
+			// Buffer Object Layer (Deprecated?)
+			GL_MAX_TRANSFORM_FEEDBACK_INTERLEAVED_COMPONENTS
 
-		// Tess Weirdness
-		GL_PATCH_VERTICES
-		GL_MAX_TESS_GEN_LEVEL
+		// Compatibility
+			GL_MAX_LIGHTS
+			GL_MAX_CLIP_PLANES
+			GL_MAX_TEXTURE_COORDS
+			GL_MAX_TEXTURE_UNITS
 
 		// Uncategorized Weirdness
 
+		// (Deprecated?)
 		GL_MAX_CULL_DISTANCES
 		GL_MAX_COMBINED_CLIP_AND_CULL_DISTANCES
-		GL_MAX_TRANSFORM_FEEDBACK_INTERLEAVED_COMPONENTS
 
-		GL_MAX_TEXTURE_IMAGE_UNITS
 		GL_MAX_IMAGE_UNITS
-		GL_MIN_PROGRAM_TEXEL_OFFSET
-		GL_MAX_PROGRAM_TEXEL_OFFSET
 
-		GL_MAX_VARYING_VECTORS
+		// Shader Layer (Deprecated in GL4)
 		GL_MAX_VARYING_FLOATS
 
 		GL_MAX_COMBINED_IMAGE_UNITS_AND_FRAGMENT_OUTPUTS
 		GL_MAX_IMAGE_SAMPLES
-
 	*/
 
 	template <typename T>
@@ -309,7 +292,7 @@ namespace OpenGl
 			case GL_TEXTURE_BUFFER_BINDING:
 			case GL_TRANSFORM_FEEDBACK_BUFFER_BINDING:
 			case GL_UNIFORM_BUFFER_BINDING:
-				detail::Convert(mBufferObjectLayer.GetBufferObjectTargetByBindingName(pname).GetCurrent().Id, params);
+				detail::Convert(mBufferObjectLayer.GetBufferObjectTargetByParameter(pname).GetCurrent().Id, params);
 				break;
 			case GL_MAX_ATOMIC_COUNTER_BUFFER_SIZE:
 				detail::Convert(mBufferObjectLayer.GetMaxAtomicCounterBufferSize(), params);
@@ -331,7 +314,23 @@ namespace OpenGl
 			case GL_TEXTURE_BUFFER_SIZE:
 			case GL_TRANSFORM_FEEDBACK_BUFFER_SIZE:
 			case GL_UNIFORM_BUFFER_SIZE:
-				detail::Convert(mBufferObjectLayer.GetBufferObjectTargetByRangeSizeName(pname).GetRangeSize(), params);
+				detail::Convert(mBufferObjectLayer.GetBufferObjectTargetByParameter(pname).GetRangeSize(), params);
+				break;
+			//case GL_MAX_ARRAY_BUFFER_BINDINGS:
+			case GL_MAX_ATOMIC_COUNTER_BUFFER_BINDINGS:
+			//case GL_MAX_COPY_READ_BUFFER_BINDINGS:
+			//case GL_MAX_COPY_WRITE_BUFFER_BINDINGS:
+			//case GL_MAX_DRAW_INDIRECT_BUFFER_BINDINGS:
+			//case GL_MAX_DISPATCH_INDIRECT_BUFFER_BINDINGS:
+			//case GL_MAX_ELEMENT_ARRAY_BUFFER_BINDINGS:
+			//case GL_MAX_PIXEL_PACK_BUFFER_BINDINGS:
+			//case GL_MAX_PIXEL_UNPACK_BUFFER_BINDINGS:
+			//case GL_MAX_QUERY_BUFFER_BINDINGS:
+			case GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS:
+			//case GL_MAX_TEXTURE_BUFFER_BINDINGS:
+			case GL_MAX_TRANSFORM_FEEDBACK_BUFFERS:
+			case GL_MAX_UNIFORM_BUFFER_BINDINGS:
+				detail::Convert(mBufferObjectLayer.GetBufferObjectTargetByParameter(pname).GetMaxBindings(), params);
 				break;
 
 			// Framebuffers
@@ -354,6 +353,122 @@ namespace OpenGl
 				break;
 			case GL_MAX_UNIFORM_LOCATIONS:
 				detail::Convert(mShaderLayer.GetMaxUniformLocations(), params);
+				break;
+			case GL_MAX_VARYING_VECTORS:
+				detail::Convert(mShaderLayer.GetMaxVaryingVectors(), params);
+				break;
+			case GL_MIN_PROGRAM_TEXEL_OFFSET:
+				detail::Convert(mShaderLayer.GetMinTexelOffset(), params);
+				break;
+			case GL_MAX_PROGRAM_TEXEL_OFFSET:
+				detail::Convert(mShaderLayer.GetMaxTexelOffset(), params);
+				break;
+
+			// Shaders General Limits
+			case GL_MAX_COMBINED_ATOMIC_COUNTERS:
+				detail::Convert(mShaderLayer.GetMaxCombinedAtomicCounters(), params);
+				break;
+			case GL_MAX_COMBINED_ATOMIC_COUNTER_BUFFERS:
+				detail::Convert(mShaderLayer.GetMaxCombinedAtomicCounterBuffers(), params);
+				break;
+			case GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS:
+				detail::Convert(mShaderLayer.GetMaxCombinedTextureImageUnits(), params);
+				break;
+			case GL_MAX_COMBINED_IMAGE_UNIFORMS:
+				detail::Convert(mShaderLayer.GetMaxCombinedTextureImageUnits(), params);
+				break;
+			case GL_MAX_VERTEX_UNIFORM_COMPONENTS:
+			case GL_MAX_TESS_CONTROL_UNIFORM_COMPONENTS:
+			case GL_MAX_TESS_EVALUATION_UNIFORM_COMPONENTS:
+			case GL_MAX_GEOMETRY_UNIFORM_COMPONENTS:
+			case GL_MAX_FRAGMENT_UNIFORM_COMPONENTS:
+			case GL_MAX_COMPUTE_UNIFORM_COMPONENTS:
+				detail::Convert(mShaderLayer.GetStageByParameterName(pname)->GetMaxUniformComponents(), params);
+				break;
+			case GL_MAX_VERTEX_ATOMIC_COUNTERS:
+			case GL_MAX_TESS_CONTROL_ATOMIC_COUNTERS:
+			case GL_MAX_TESS_EVALUATION_ATOMIC_COUNTERS:
+			case GL_MAX_GEOMETRY_ATOMIC_COUNTERS:
+			case GL_MAX_FRAGMENT_ATOMIC_COUNTERS:
+			case GL_MAX_COMPUTE_ATOMIC_COUNTERS:
+				detail::Convert(mShaderLayer.GetStageByParameterName(pname)->GetMaxAtomicCounters(), params);
+				break;
+			case GL_MAX_VERTEX_ATOMIC_COUNTER_BUFFERS:
+			case GL_MAX_TESS_CONTROL_ATOMIC_COUNTER_BUFFERS:
+			case GL_MAX_TESS_EVALUATION_ATOMIC_COUNTER_BUFFERS:
+			case GL_MAX_GEOMETRY_ATOMIC_COUNTER_BUFFERS:
+			case GL_MAX_FRAGMENT_ATOMIC_COUNTER_BUFFERS:
+			case GL_MAX_COMPUTE_ATOMIC_COUNTER_BUFFERS:
+				detail::Convert(mShaderLayer.GetStageByParameterName(pname)->GetMaxAtomicCounterBuffers(), params);
+				break;
+			case GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS:
+			case GL_MAX_TESS_CONTROL_TEXTURE_IMAGE_UNITS:
+			case GL_MAX_TESS_EVALUATION_TEXTURE_IMAGE_UNITS:
+			case GL_MAX_GEOMETRY_TEXTURE_IMAGE_UNITS:
+			case GL_MAX_TEXTURE_IMAGE_UNITS:
+			case GL_MAX_COMPUTE_TEXTURE_IMAGE_UNITS:
+				detail::Convert(mShaderLayer.GetStageByParameterName(pname)->GetMaxTextureImageUnits(), params);
+				break;
+			case GL_MAX_VERTEX_IMAGE_UNIFORMS:
+			case GL_MAX_TESS_CONTROL_IMAGE_UNIFORMS:
+			case GL_MAX_TESS_EVALUATION_IMAGE_UNIFORMS:
+			case GL_MAX_GEOMETRY_IMAGE_UNIFORMS:
+			case GL_MAX_FRAGMENT_IMAGE_UNIFORMS:
+			case GL_MAX_COMPUTE_IMAGE_UNIFORMS:
+				detail::Convert(mShaderLayer.GetStageByParameterName(pname)->GetMaxAtomicCounterBuffers(), params);
+				break;
+
+			// Shader Specific Limits
+			case GL_MAX_VERTEX_ATTRIBS:
+				detail::Convert(mShaderLayer.GetVertexStage()->GetMaxVertexAttributes(), params);
+				break;
+			case GL_MAX_VERTEX_UNIFORM_VECTORS:
+				detail::Convert(mShaderLayer.GetVertexStage()->GetMaxUniformVectors(), params);
+				break;
+			case GL_MAX_VERTEX_VARYING_COMPONENTS_ARB:
+				detail::Convert(mShaderLayer.GetVertexStage()->GetMaxVaryingComponents(), params);
+				break;
+			case GL_MAX_VERTEX_OUTPUT_COMPONENTS:
+				detail::Convert(mShaderLayer.GetVertexStage()->GetMaxOutputComponents(), params);
+				break;
+			case GL_MAX_TESS_CONTROL_INPUT_COMPONENTS:
+				detail::Convert(mShaderLayer.GetTessControlStage()->GetMaxInputComponents(), params);
+				break;
+			case GL_MAX_TESS_PATCH_COMPONENTS:
+				detail::Convert(mShaderLayer.GetTessControlStage()->GetMaxTessPatchComponents(), params);
+				break;
+			case GL_MAX_TESS_CONTROL_OUTPUT_COMPONENTS:
+				detail::Convert(mShaderLayer.GetTessControlStage()->GetMaxOutputComponents(), params);
+				break;
+			case GL_MAX_TESS_CONTROL_TOTAL_OUTPUT_COMPONENTS:
+				detail::Convert(mShaderLayer.GetTessControlStage()->GetMaxTotalOutputComponents(), params);
+				break;
+			case GL_MAX_TESS_EVALUATION_INPUT_COMPONENTS:
+				detail::Convert(mShaderLayer.GetTessEvaluationStage()->GetMaxInputComponents(), params);
+				break;
+			case GL_MAX_TESS_EVALUATION_OUTPUT_COMPONENTS:
+				detail::Convert(mShaderLayer.GetTessEvaluationStage()->GetMaxOutputComponents(), params);
+				break;
+			case GL_MAX_GEOMETRY_INPUT_COMPONENTS:
+				detail::Convert(mShaderLayer.GetGeometryStage()->GetMaxInputComponents(), params);
+				break;
+			case GL_MAX_GEOMETRY_VARYING_COMPONENTS_ARB:
+				detail::Convert(mShaderLayer.GetGeometryStage()->GetMaxVaryingComponents(), params);
+				break;
+			case GL_MAX_GEOMETRY_OUTPUT_VERTICES:
+				detail::Convert(mShaderLayer.GetGeometryStage()->GetMaxOutputVertices(), params);
+				break;
+			case GL_MAX_GEOMETRY_OUTPUT_COMPONENTS:
+				detail::Convert(mShaderLayer.GetGeometryStage()->GetMaxOutputComponents(), params);
+				break;
+			case GL_MAX_GEOMETRY_TOTAL_OUTPUT_COMPONENTS:
+				detail::Convert(mShaderLayer.GetGeometryStage()->GetMaxTotalOutputComponents(), params);
+				break;
+			case GL_MAX_FRAGMENT_INPUT_COMPONENTS:
+				detail::Convert(mShaderLayer.GetFragmentStage()->GetMaxInputComponents(), params);
+				break;
+			case GL_MAX_FRAGMENT_UNIFORM_VECTORS:
+				detail::Convert(mShaderLayer.GetFragmentStage()->GetMaxUniformVectors(), params);
 				break;
 
 			// Post Fragment
@@ -424,8 +539,6 @@ namespace OpenGl
 	}
 
 	/* TODO: GetByIndex
-		GL_EXTENSIONS
-
 		GL_MAX_COMPUTE_WORK_GROUP_COUNT
 		GL_MAX_COMPUTE_WORK_GROUP_SIZE
 	*/

@@ -43,8 +43,7 @@ namespace OpenGl
 			}
 
 			constexpr BufferObjectTarget GetBufferObjectTarget(TargetName id);
-			constexpr BufferObjectTarget GetBufferObjectTargetByBindingName(GLenum id);
-			constexpr BufferObjectTarget GetBufferObjectTargetByRangeSizeName(GLenum id);
+			constexpr BufferObjectTarget GetBufferObjectTargetByParameter(GLenum id);
 
 			GLint GetMaxAtomicCounterBufferSize();
 			GLint GetMaxTextureBufferTexelCount();
@@ -62,75 +61,65 @@ namespace OpenGl
 		return BufferObjectTarget(name);
 	}
 
-	constexpr BufferObjectTarget BufferObjectLayer::GetBufferObjectTargetByBindingName(GLenum id)
+	constexpr BufferObjectTarget BufferObjectLayer::GetBufferObjectTargetByParameter(GLenum id)
 	{
 		switch (id)
 		{
 			case GL_ARRAY_BUFFER_BINDING:
+			//case GL_ARRAY_BUFFER_SIZE:
+			//case GL_MAX_ARRAY_BUFFER_BINDINGS:
 				return GetBufferObjectTarget(TargetName::Array);
 			case GL_ATOMIC_COUNTER_BUFFER_BINDING:
+			case GL_ATOMIC_COUNTER_BUFFER_SIZE:
+			case GL_MAX_ATOMIC_COUNTER_BUFFER_BINDINGS:
 				return GetBufferObjectTarget(TargetName::AtomicCounter);
 			case GL_COPY_READ_BUFFER_BINDING:
+			//case GL_COPY_READ_BUFFER_SIZE:
+			//case GL_MAX_COPY_READ_BUFFER_BINDINGS:
 				return GetBufferObjectTarget(TargetName::CopyRead);
 			case GL_COPY_WRITE_BUFFER_BINDING:
+			//case GL_COPY_WRITE_BUFFER_SIZE:
+			//case GL_MAX_COPY_WRITE_BUFFER_BINDINGS:
 				return GetBufferObjectTarget(TargetName::CopyWrite);
 			case GL_DRAW_INDIRECT_BUFFER_BINDING:
+			//case GL_DRAW_INDIRECT_BUFFER_SIZE:
+			//case GL_MAX_DRAW_INDIRECT_BUFFER_BINDINGS:
 				return GetBufferObjectTarget(TargetName::DrawIndirect);
 			case GL_DISPATCH_INDIRECT_BUFFER_BINDING:
+			//case GL_DISPATCH_INDIRECT_BUFFER_SIZE:
+			//case GL_MAX_DISPATCH_INDIRECT_BUFFER_BINDINGS:
 				return GetBufferObjectTarget(TargetName::DispatchIndirect);
 			case GL_ELEMENT_ARRAY_BUFFER_BINDING:
+			//case GL_ELEMENT_ARRAY_BUFFER_SIZE:
+			//case GL_MAX_ELEMENT_ARRAY_BUFFER_BINDINGS:
 				return GetBufferObjectTarget(TargetName::ElementArray);
 			case GL_PIXEL_PACK_BUFFER_BINDING:
+			//case GL_PIXEL_PACK_BUFFER_SIZE:
+			//case GL_MAX_PIXEL_PACK_BUFFER_BINDINGS:
 				return GetBufferObjectTarget(TargetName::PixelPack);
 			case GL_PIXEL_UNPACK_BUFFER_BINDING:
+			//case GL_PIXEL_UNPACK_BUFFER_SIZE:
+			//case GL_MAX_PIXEL_UNPACK_BUFFER_BINDINGS:
 				return GetBufferObjectTarget(TargetName::PixelUnpack);
 			case GL_QUERY_BUFFER_BINDING:
+			//case GL_QUERY_BUFFER_SIZE:
+			//case GL_MAX_QUERY_BUFFER_BINDINGS:
 				return GetBufferObjectTarget(TargetName::Query);
 			case GL_SHADER_STORAGE_BUFFER_BINDING:
+			case GL_SHADER_STORAGE_BUFFER_SIZE:
+			case GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS:
 				return GetBufferObjectTarget(TargetName::ShaderStorage);
 			case GL_TEXTURE_BUFFER_BINDING:
+			case GL_TEXTURE_BUFFER_SIZE:
+			//case GL_MAX_TEXTURE_BUFFER_BINDINGS:
 				return GetBufferObjectTarget(TargetName::Texture);
 			case GL_TRANSFORM_FEEDBACK_BUFFER_BINDING:
+			case GL_TRANSFORM_FEEDBACK_BUFFER_SIZE:
+			case GL_MAX_TRANSFORM_FEEDBACK_BUFFERS:
 				return GetBufferObjectTarget(TargetName::TransformFeedback);
 			case GL_UNIFORM_BUFFER_BINDING:
-				return GetBufferObjectTarget(TargetName::Uniform);
-		}
-
-		// TODO: Error?
-		return BufferObjectTarget(TargetName(0));
-	}
-
-	constexpr BufferObjectTarget BufferObjectLayer::GetBufferObjectTargetByRangeSizeName(GLenum id)
-	{
-		switch (id)
-		{
-			//case GL_ARRAY_BUFFER_SIZE:
-			//	return GetBufferObjectTarget(TargetName::Array);
-			case GL_ATOMIC_COUNTER_BUFFER_SIZE:
-				return GetBufferObjectTarget(TargetName::AtomicCounter);
-			//case GL_COPY_READ_BUFFER_SIZE:
-			//	return GetBufferObjectTarget(TargetName::CopyRead);
-			//case GL_COPY_WRITE_BUFFER_SIZE:
-			//	return GetBufferObjectTarget(TargetName::CopyWrite);
-			//case GL_DRAW_INDIRECT_BUFFER_SIZE:
-			//	return GetBufferObjectTarget(TargetName::DrawIndirect);
-			//case GL_DISPATCH_INDIRECT_BUFFER_SIZE:
-			//	return GetBufferObjectTarget(TargetName::DispatchIndirect);
-			//case GL_ELEMENT_ARRAY_BUFFER_SIZE:
-			//	return GetBufferObjectTarget(TargetName::ElementArray);
-			//case GL_PIXEL_PACK_BUFFER_SIZE:
-			//	return GetBufferObjectTarget(TargetName::PixelPack);
-			//case GL_PIXEL_UNPACK_BUFFER_SIZE:
-			//	return GetBufferObjectTarget(TargetName::PixelUnpack);
-			//case GL_QUERY_BUFFER_SIZE:
-			//	return GetBufferObjectTarget(TargetName::Query);
-			case GL_SHADER_STORAGE_BUFFER_SIZE:
-				return GetBufferObjectTarget(TargetName::ShaderStorage);
-			case GL_TEXTURE_BUFFER_SIZE:
-				return GetBufferObjectTarget(TargetName::Texture);
-			case GL_TRANSFORM_FEEDBACK_BUFFER_SIZE:
-				return GetBufferObjectTarget(TargetName::TransformFeedback);
 			case GL_UNIFORM_BUFFER_SIZE:
+			case GL_MAX_UNIFORM_BUFFER_BINDINGS:
 				return GetBufferObjectTarget(TargetName::Uniform);
 		}
 

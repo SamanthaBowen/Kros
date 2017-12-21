@@ -20,6 +20,13 @@
 #include "Program.hpp"
 #include "ProgramPipeline.hpp"
 #include "Shader.hpp"
+#include "ShaderStage.hpp"
+#include "Stages/VertexShaderStage.hpp"
+#include "Stages/TessControlShaderStage.hpp"
+#include "Stages/TessEvaluationShaderStage.hpp"
+#include "Stages/GeometryShaderStage.hpp"
+#include "Stages/FragmentShaderStage.hpp"
+#include "Stages/ComputeShaderStage.hpp"
 
 namespace Unicorn
 {
@@ -71,6 +78,23 @@ namespace OpenGl
 
 			GLuint GetMaxUniformLocations() const;
 			GLuint GetMaxSubroutineUniformLocations() const;
+			GLuint GetMaxVaryingVectors() const;
+			GLint GetMinTexelOffset() const;
+			GLint GetMaxTexelOffset() const;
+
+			constexpr VertexShaderStage *GetVertexStage();
+			constexpr TessControlShaderStage *GetTessControlStage();
+			constexpr TessEvaluationShaderStage *GetTessEvaluationStage();
+			constexpr GeometryShaderStage *GetGeometryStage();
+			constexpr FragmentShaderStage *GetFragmentStage();
+			constexpr ComputeShaderStage *GetComputeStage();
+
+			constexpr ShaderStage *GetStageByParameterName(GLenum name);
+
+			GLint GetMaxCombinedAtomicCounters() const;
+			GLint GetMaxCombinedAtomicCounterBuffers() const;
+			GLint GetMaxCombinedTextureImageUnits() const;
+			GLint GetMaxCombinedImageUniforms() const;
 		private:
 			struct ShaderData
 			{
@@ -84,6 +108,13 @@ namespace OpenGl
 			Context *const mContext;
 			const GLuint ReservedUniformLocationsCount;
 
+			VertexShaderStage mStageVertex;
+			TessControlShaderStage mStageTessControl;
+			TessEvaluationShaderStage mStageTessEvaluation;
+			GeometryShaderStage mStageGeometry;
+			FragmentShaderStage mStageFragment;
+			ComputeShaderStage mStageCompute;
+
 			GLuint mCurrentProgramId;
 			std::vector<ShaderData> mShaders;
 
@@ -93,6 +124,81 @@ namespace OpenGl
 			void SetPostProjectionMatrix(const glm::mat4 &postProjectionMatrix);
 			GLuint GetReservedUniformLocation(GLuint internalId);
 	};
+
+	constexpr VertexShaderStage *ShaderLayer::GetVertexStage()
+	{
+		return &mStageVertex;
+	}
+
+	constexpr TessControlShaderStage *ShaderLayer::GetTessControlStage()
+	{
+		return &mStageTessControl;
+	}
+
+	constexpr TessEvaluationShaderStage *ShaderLayer::GetTessEvaluationStage()
+	{
+		return &mStageTessEvaluation;
+	}
+
+	constexpr GeometryShaderStage *ShaderLayer::GetGeometryStage()
+	{
+		return &mStageGeometry;
+	}
+
+	constexpr FragmentShaderStage *ShaderLayer::GetFragmentStage()
+	{
+		return &mStageFragment;
+	}
+
+	constexpr ComputeShaderStage *ShaderLayer::GetComputeStage()
+	{
+		return &mStageCompute;
+	}
+
+	constexpr ShaderStage *ShaderLayer::GetStageByParameterName(GLenum name)
+	{
+		switch (name)
+		{
+			case GL_MAX_VERTEX_UNIFORM_COMPONENTS:
+			case GL_MAX_VERTEX_ATOMIC_COUNTERS:
+			case GL_MAX_VERTEX_ATOMIC_COUNTER_BUFFERS:
+			case GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS:
+			case GL_MAX_VERTEX_IMAGE_UNIFORMS:
+				return &mStageVertex;
+			case GL_MAX_TESS_CONTROL_UNIFORM_COMPONENTS:
+			case GL_MAX_TESS_CONTROL_ATOMIC_COUNTERS:
+			case GL_MAX_TESS_CONTROL_ATOMIC_COUNTER_BUFFERS:
+			case GL_MAX_TESS_CONTROL_TEXTURE_IMAGE_UNITS:
+			case GL_MAX_TESS_CONTROL_IMAGE_UNIFORMS:
+				return &mStageTessControl;
+			case GL_MAX_TESS_EVALUATION_UNIFORM_COMPONENTS:
+			case GL_MAX_TESS_EVALUATION_ATOMIC_COUNTERS:
+			case GL_MAX_TESS_EVALUATION_ATOMIC_COUNTER_BUFFERS:
+			case GL_MAX_TESS_EVALUATION_TEXTURE_IMAGE_UNITS:
+			case GL_MAX_TESS_EVALUATION_IMAGE_UNIFORMS:
+				return &mStageTessEvaluation;
+			case GL_MAX_GEOMETRY_UNIFORM_COMPONENTS:
+			case GL_MAX_GEOMETRY_ATOMIC_COUNTERS:
+			case GL_MAX_GEOMETRY_ATOMIC_COUNTER_BUFFERS:
+			case GL_MAX_GEOMETRY_TEXTURE_IMAGE_UNITS:
+			case GL_MAX_GEOMETRY_IMAGE_UNIFORMS:
+				return &mStageGeometry;
+			case GL_MAX_FRAGMENT_UNIFORM_COMPONENTS:
+			case GL_MAX_FRAGMENT_ATOMIC_COUNTERS:
+			case GL_MAX_FRAGMENT_ATOMIC_COUNTER_BUFFERS:
+			case GL_MAX_TEXTURE_IMAGE_UNITS:
+			case GL_MAX_FRAGMENT_IMAGE_UNIFORMS:
+				return &mStageFragment;
+			case GL_MAX_COMPUTE_UNIFORM_COMPONENTS:
+			case GL_MAX_COMPUTE_ATOMIC_COUNTERS:
+			case GL_MAX_COMPUTE_ATOMIC_COUNTER_BUFFERS:
+			case GL_MAX_COMPUTE_TEXTURE_IMAGE_UNITS:
+			case GL_MAX_COMPUTE_IMAGE_UNIFORMS:
+				return &mStageCompute;
+			default:
+				return nullptr;
+		}
+	}
 }
 }
 }

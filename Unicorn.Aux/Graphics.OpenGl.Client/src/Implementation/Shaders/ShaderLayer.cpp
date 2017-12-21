@@ -3,6 +3,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #include "../Context.hpp"
+#include "Implementation/OriginalGet.hpp"
 #include "Originals/gl_core/Enable.hpp"
 #include "Originals/gl_core/Get.hpp"
 #include "Originals/gl_core/Program.hpp"
@@ -115,6 +116,62 @@ GLuint ShaderLayer::GetMaxSubroutineUniformLocations() const
 
 	Originals::gl_core::GetIntegerv(GL_MAX_SUBROUTINE_UNIFORM_LOCATIONS, reinterpret_cast<GLint*>(&max));
 	return max - ReservedUniformLocationsCount;
+}
+
+GLuint ShaderLayer::GetMaxVaryingVectors() const
+{
+	GLuint result;
+
+	Originals::gl_core::GetIntegerv(GL_MAX_VARYING_VECTORS, reinterpret_cast<GLint*>(&result));
+	return result;
+}
+
+GLint ShaderLayer::GetMinTexelOffset() const
+{
+	GLint result;
+
+	Originals::gl_core::GetIntegerv(GL_MIN_PROGRAM_TEXEL_OFFSET, &result);
+	return result;
+}
+
+GLint ShaderLayer::GetMaxTexelOffset() const
+{
+	GLint result;
+
+	Originals::gl_core::GetIntegerv(GL_MAX_PROGRAM_TEXEL_OFFSET, &result);
+	return result;
+}
+
+GLint ShaderLayer::GetMaxCombinedAtomicCounters() const
+{
+	GLint max;
+
+	OriginalGet(GL_MAX_COMBINED_ATOMIC_COUNTERS, &max);
+	return max;
+}
+
+GLint ShaderLayer::GetMaxCombinedAtomicCounterBuffers() const
+{
+	GLint max;
+
+	OriginalGet(GL_MAX_COMBINED_ATOMIC_COUNTER_BUFFERS, &max);
+	return max;
+}
+
+GLint ShaderLayer::GetMaxCombinedTextureImageUnits() const
+{
+	GLint max;
+
+	OriginalGet(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &max);
+	return max;
+}
+
+GLint ShaderLayer::GetMaxCombinedImageUniforms() const
+{
+	GLint max;
+
+	OriginalGet(GL_MAX_COMBINED_IMAGE_UNIFORMS, &max);
+	return max;
 }
 
 static void SetUniform(Program program, const GLchar *name, GLint value)

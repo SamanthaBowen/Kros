@@ -22,6 +22,14 @@ GLint64 BufferObjectTarget::GetRangeSize()
 	return rangeSize;
 }
 
+GLint BufferObjectTarget::GetMaxBindings()
+{
+	GLint maxBindings;
+
+	OriginalGet(mMaxBindingsName, &maxBindings);
+	return maxBindings;
+}
+
 void BufferObjectTarget::Bind(BufferObject bufferObject)
 {
 	Originals::gl_core::BindBuffer(GLenum(Name), bufferObject.Id);

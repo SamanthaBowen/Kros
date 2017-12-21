@@ -38,6 +38,7 @@ namespace OpenGl
 
 			BufferObject GetCurrent();
 			GLint64 GetRangeSize();
+			GLint GetMaxBindings();
 
 			void Bind(BufferObject bufferObject);
 			void BindBase(GLuint index, BufferObject bufferObject);
@@ -72,6 +73,7 @@ namespace OpenGl
 		private:
 			GLenum mBindingName;
 			GLenum mRangeSizeName;
+			GLenum mMaxBindingsName;
 
 			static constexpr GLenum GetBindingName(TargetName name)
 			{
@@ -149,10 +151,49 @@ namespace OpenGl
 				return 0;
 			}
 
+			static constexpr GLenum GetMaxBindingsName(TargetName name)
+			{
+				switch (name)
+				{
+					case TargetName::Array:
+						return 0; //return GL_MAX_ARRAY_BUFFER_BINDINGS;
+					case TargetName::AtomicCounter:
+						return GL_MAX_ATOMIC_COUNTER_BUFFER_BINDINGS;
+					case TargetName::CopyRead:
+						return 0; //return GL_MAX_COPY_READ_BUFFER_BINDINGS;
+					case TargetName::CopyWrite:
+						return 0; //return GL_MAX_COPY_RIGHT_BUFFER_BINDINGS;
+					case TargetName::DrawIndirect:
+						return 0; //return GL_MAX_DRAW_INDIRECT_BUFFER_BINDINGS;
+					case TargetName::DispatchIndirect:
+						return 0; //return GL_MAX_DISPATCH_INDIRECT_BUFFER_BINDINGS;
+					case TargetName::ElementArray:
+						return 0; //return GL_MAX_ELEMENT_ARRAY_BUFFER_BINDINGS;
+					case TargetName::PixelPack:
+						return 0; //return GL_MAX_PIXEL_PACK_BUFFER_BINDINGS;
+					case TargetName::PixelUnpack:
+						return 0; //return GL_MAX_PIXEL_UNPACK_BUFFER_BINDINGS;
+					case TargetName::Query:
+						return 0; //return GL_MAX_QUERY_BUFFER_BINDINGS;
+					case TargetName::ShaderStorage:
+						return GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS;
+					case TargetName::Texture:
+						return 0; //return GL_MAX_TEXTURE_BUFFER_BINDINGS;
+					case TargetName::TransformFeedback:
+						return GL_MAX_TRANSFORM_FEEDBACK_BUFFERS;
+					case TargetName::Uniform:
+						return GL_MAX_UNIFORM_BUFFER_BINDINGS;
+				}
+
+				// TODO: Error?
+				return 0;
+			}
+
 			constexpr BufferObjectTarget(TargetName name) :
 				Name(name),
 				mBindingName(GetBindingName(name)),
-				mRangeSizeName(GetRangeSizeName(name))
+				mRangeSizeName(GetRangeSizeName(name)),
+				mMaxBindingsName(GetMaxBindingsName(name))
 			{
 			}
 	};

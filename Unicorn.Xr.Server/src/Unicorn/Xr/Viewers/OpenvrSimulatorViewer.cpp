@@ -181,15 +181,15 @@ void OpenvrSimulatorViewer::Update()
 		}
 	}
 
-	auto viewLeft = ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Left)).inverse() * viewMono;
-	auto viewRight = ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Right)).inverse() * viewMono;
+	auto viewLeft = Ogre::Matrix4::getScale(1, -1, 1) * ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Left)).inverse() * viewMono;
+	auto viewRight = Ogre::Matrix4::getScale(1, -1, 1) * ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Right)).inverse() * viewMono;
 	mCameraMono->setCustomViewMatrix(true, viewMono);
 	mCameraLeft->setCustomViewMatrix(true, viewLeft);
 	mCameraRight->setCustomViewMatrix(true, viewRight);
 
 	//auto projectionMono = Ogre::Matrix4::IDENTITY;
 	auto projectionLeft =
-		Ogre::Matrix4::getScale(1, -1, 1) * ToOgre
+		ToOgre
 		(
 			mOpenvrSystem->GetProjectionMatrix
 			(
@@ -199,7 +199,7 @@ void OpenvrSimulatorViewer::Update()
 			)
 		);
 	auto projectionRight =
-		Ogre::Matrix4::getScale(1, -1, 1) * ToOgre
+		ToOgre
 		(
 			mOpenvrSystem->GetProjectionMatrix
 			(
@@ -213,12 +213,8 @@ void OpenvrSimulatorViewer::Update()
 	mCameraRight->setCustomProjectionMatrix(true, projectionRight);
 
 	mRenderTargetMono->update(true);
-
-	// Since we are flipping the projection, we also need to invert the vertex winding.
-	Ogre::Root::getSingleton().getRenderSystem()->setInvertVertexWinding(true);
 	mRenderTargetLeft->update(true);
 	mRenderTargetRight->update(true);
-	Ogre::Root::getSingleton().getRenderSystem()->setInvertVertexWinding(false);
 
 	mOpenvrCompositor->Submit(vr::Eye_Left, mOpenvrTextureLeft.get());
 	mOpenvrCompositor->Submit(vr::Eye_Right, mOpenvrTextureRight.get());
@@ -249,4 +245,7 @@ void OpenvrSimulatorViewer::HandleSceneChanged()
 	mViewportMono = unique_ptr<Ogre::Viewport>(InitializeEye(*cameraNode, *mRenderTargetMono, &mCameraMono));
 	mViewportLeft = InitializeEye(*cameraNode, *mRenderTargetLeft, &mCameraLeft);
 	mViewportRight = InitializeEye(*cameraNode, *mRenderTargetRight, &mCameraRight);
+
+	mCameraLeft->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
+	mCameraRight->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
 }

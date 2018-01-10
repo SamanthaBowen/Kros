@@ -50,7 +50,7 @@ namespace detail
 			Ogre::Real mCharacterHeight;
 			Ogre::Real mLineHeightRatio;
 			Ogre::Vector2 mAlignment;
-			Ogre::RGBA mColour;
+			Ogre::ColourValue mColour;
 			bool mDoubleSided;
 			bool mMultiline;
 			std::u32string mTextUtf32;

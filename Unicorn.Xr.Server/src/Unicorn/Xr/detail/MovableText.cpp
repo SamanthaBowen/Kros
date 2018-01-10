@@ -155,8 +155,8 @@ void MovableText::SetFont(const FontPtr &font)
 
 	Technique *t0 = mMaterial->getTechnique(0);
 	Pass *p0 = t0->getPass(0);
-	p0->setVertexProgram("Ads_v");
-	p0->setFragmentProgram("Ads_f");
+	p0->setVertexProgram("Text_v");
+	p0->setFragmentProgram("Text_f");
 
 	mMaterial->setDepthCheckEnabled(true);
 	mMaterial->setDepthBias(1.0,1.0);
@@ -195,7 +195,8 @@ void MovableText::SetAlignment(const Vector2 &alignment)
 
 void MovableText::SetColour(const ColourValue &colour)
 {
-	Root::getSingleton().convertColourValue(colour, &mColour);
+	//Root::getSingleton().convertColourValue(colour, &mColour);
+	mColour = colour;
 	mNeedsUpdate = true;
 }
 
@@ -366,7 +367,7 @@ void MovableText::WriteLtrVisual(const u32string &text)
 	offset += VertexElement::getTypeSize(VET_FLOAT3);
 	decl->addElement(0, offset, Ogre::VET_FLOAT2, Ogre::VES_TEXTURE_COORDINATES, 0);
 	offset += VertexElement::getTypeSize(VET_FLOAT2);
-	decl->addElement(0, offset, Ogre::VET_COLOUR, Ogre::VES_DIFFUSE, 0);
+	decl->addElement(0, offset, Ogre::VET_FLOAT4, Ogre::VES_DIFFUSE);
 
 	Ogre::Real left = (-0.5 - mAlignment.x/2) * mMaxWidth;
 	Ogre::Real top = (0.5 - mAlignment.y/2) * mMaxHeight;
@@ -466,7 +467,10 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 			*Ve<float>(buf)++ = left.z;
 			*Ve<float>(buf)++ = u0;
 			*Ve<float>(buf)++ = v0;
-			*Ve<RGBA>(buf)++ = mColour;
+			*Ve<float>(buf)++ = mColour.r;
+			*Ve<float>(buf)++ = mColour.g;
+			*Ve<float>(buf)++ = mColour.b;
+			*Ve<float>(buf)++ = mColour.a;
 
 			// Left Top Triangle, Left Bottom Corner
 			*Ve<float>(buf)++ = left.x;
@@ -474,7 +478,10 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 			*Ve<float>(buf)++ = left.z;
 			*Ve<float>(buf)++ = u0;
 			*Ve<float>(buf)++ = v1;
-			*Ve<RGBA>(buf)++ = mColour;
+			*Ve<float>(buf)++ = mColour.r;
+			*Ve<float>(buf)++ = mColour.g;
+			*Ve<float>(buf)++ = mColour.b;
+			*Ve<float>(buf)++ = mColour.a;
 
 			// Left Top Triangle, Right Top Corner
 			*Ve<float>(buf)++ = left.x + charWidth;
@@ -482,7 +489,10 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 			*Ve<float>(buf)++ = left.z;
 			*Ve<float>(buf)++ = u1;
 			*Ve<float>(buf)++ = v0;
-			*Ve<RGBA>(buf)++ = mColour;
+			*Ve<float>(buf)++ = mColour.r;
+			*Ve<float>(buf)++ = mColour.g;
+			*Ve<float>(buf)++ = mColour.b;
+			*Ve<float>(buf)++ = mColour.a;
 
 			// Right Bottom Triangle, Left Bottom Corner
 			*Ve<float>(buf)++ = left.x;
@@ -490,7 +500,10 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 			*Ve<float>(buf)++ = left.z;
 			*Ve<float>(buf)++ = u0;
 			*Ve<float>(buf)++ = v1;
-			*Ve<RGBA>(buf)++ = mColour;
+			*Ve<float>(buf)++ = mColour.r;
+			*Ve<float>(buf)++ = mColour.g;
+			*Ve<float>(buf)++ = mColour.b;
+			*Ve<float>(buf)++ = mColour.a;
 
 			// Right Bottom Triangle, Right Bottom Corner
 			*Ve<float>(buf)++ = left.x + charWidth;
@@ -498,7 +511,10 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 			*Ve<float>(buf)++ = left.z;
 			*Ve<float>(buf)++ = u1;
 			*Ve<float>(buf)++ = v1;
-			*Ve<RGBA>(buf)++ = mColour;
+			*Ve<float>(buf)++ = mColour.r;
+			*Ve<float>(buf)++ = mColour.g;
+			*Ve<float>(buf)++ = mColour.b;
+			*Ve<float>(buf)++ = mColour.a;
 
 			// Right Bottom Triangle, Right Top Corner
 			*Ve<float>(buf)++ = left.x + charWidth;
@@ -506,7 +522,10 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 			*Ve<float>(buf)++ = left.z;
 			*Ve<float>(buf)++ = u1;
 			*Ve<float>(buf)++ = v0;
-			*Ve<RGBA>(buf)++ = mColour;
+			*Ve<float>(buf)++ = mColour.r;
+			*Ve<float>(buf)++ = mColour.g;
+			*Ve<float>(buf)++ = mColour.b;
+			*Ve<float>(buf)++ = mColour.a;
 
 			if (mDoubleSided)
 			{
@@ -516,7 +535,10 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 				*Ve<float>(buf)++ = left.z;
 				*Ve<float>(buf)++ = u0;
 				*Ve<float>(buf)++ = v0;
-				*Ve<RGBA>(buf)++ = mColour;
+				*Ve<float>(buf)++ = mColour.r;
+				*Ve<float>(buf)++ = mColour.g;
+				*Ve<float>(buf)++ = mColour.b;
+				*Ve<float>(buf)++ = mColour.a;
 
 				// Left Top Triangle, Right Top Corner
 				*Ve<float>(buf)++ = left.x + charWidth;
@@ -524,7 +546,10 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 				*Ve<float>(buf)++ = left.z;
 				*Ve<float>(buf)++ = u1;
 				*Ve<float>(buf)++ = v0;
-				*Ve<RGBA>(buf)++ = mColour;
+				*Ve<float>(buf)++ = mColour.r;
+				*Ve<float>(buf)++ = mColour.g;
+				*Ve<float>(buf)++ = mColour.b;
+				*Ve<float>(buf)++ = mColour.a;
 
 				// Left Top Triangle, Left Bottom Corner
 				*Ve<float>(buf)++ = left.x;
@@ -532,7 +557,10 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 				*Ve<float>(buf)++ = left.z;
 				*Ve<float>(buf)++ = u0;
 				*Ve<float>(buf)++ = v1;
-				*Ve<RGBA>(buf)++ = mColour;
+				*Ve<float>(buf)++ = mColour.r;
+				*Ve<float>(buf)++ = mColour.g;
+				*Ve<float>(buf)++ = mColour.b;
+				*Ve<float>(buf)++ = mColour.a;
 
 				// Right Bottom Triangle, Left Bottom Corner
 				*Ve<float>(buf)++ = left.x;
@@ -540,7 +568,10 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 				*Ve<float>(buf)++ = left.z;
 				*Ve<float>(buf)++ = u0;
 				*Ve<float>(buf)++ = v1;
-				*Ve<RGBA>(buf)++ = mColour;
+				*Ve<float>(buf)++ = mColour.r;
+				*Ve<float>(buf)++ = mColour.g;
+				*Ve<float>(buf)++ = mColour.b;
+				*Ve<float>(buf)++ = mColour.a;
 
 				// Right Bottom Triangle, Right Top Corner
 				*Ve<float>(buf)++ = left.x + charWidth;
@@ -548,7 +579,10 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 				*Ve<float>(buf)++ = left.z;
 				*Ve<float>(buf)++ = u1;
 				*Ve<float>(buf)++ = v0;
-				*Ve<RGBA>(buf)++ = mColour;
+				*Ve<float>(buf)++ = mColour.r;
+				*Ve<float>(buf)++ = mColour.g;
+				*Ve<float>(buf)++ = mColour.b;
+				*Ve<float>(buf)++ = mColour.a;
 
 				// Right Bottom Triangle, Right Bottom Corner
 				*Ve<float>(buf)++ = left.x + charWidth;
@@ -556,7 +590,10 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 				*Ve<float>(buf)++ = left.z;
 				*Ve<float>(buf)++ = u1;
 				*Ve<float>(buf)++ = v1;
-				*Ve<RGBA>(buf)++ = mColour;
+				*Ve<float>(buf)++ = mColour.r;
+				*Ve<float>(buf)++ = mColour.g;
+				*Ve<float>(buf)++ = mColour.b;
+				*Ve<float>(buf)++ = mColour.a;
 			}
 		}
 

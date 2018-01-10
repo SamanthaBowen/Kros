@@ -64,6 +64,10 @@ LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
 ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 
+## ICU <<http://site.icu-project.org/>> (mostly Unicode License)
+
+**TODO: Include link to License file.**
+
 ## libancillary <<https://www.normalesup.org/~george/comp/libancillary/>> (New BSD License)
 
 libancillary - black magic on Unix domain sockets

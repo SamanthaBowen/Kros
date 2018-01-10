@@ -47,6 +47,8 @@ namespace Text
 					bool operator <(const text_iterator &rhs) const;
 					bool operator <=(const text_iterator &rhs) const;
 
+					size_t hash_code() const;
+
 					char32_t get_codepoint() const;
 					utf8 get_character() const;
 					utf8 get_line() const;
@@ -73,8 +75,8 @@ namespace Text
 			}
 
 			template <typename Itr>
-			utf8(Itr first, Itr last) :
-				text_base(first, last)
+			utf8(Itr &&first, Itr &&last) :
+				text_base(std::forward<Itr>(first), std::forward<Itr>(last))
 			{
 			}
 
@@ -84,6 +86,8 @@ namespace Text
 			utf8(std::initializer_list<char> l);
 			utf8(const char *s, size_t count);
 			utf8(const char *s);
+			utf8(const utf8::text_iterator &begin, const utf8::text_iterator &end);
+			utf8(utf8::text_iterator &&begin, utf8::text_iterator &&end);
 
 			size_t length(segment_type segmentType) const;
 			text_iterator begin() const;
@@ -263,6 +267,16 @@ namespace Text
 	{
 	}
 
+	inline utf8::utf8(const utf8::text_iterator &begin, const utf8::text_iterator &end) :
+		utf8(begin.mStr->data() + begin.mCodeUnitIndex, end.mStr->data() + end.mCodeUnitIndex)
+	{
+	}
+
+	inline utf8::utf8(utf8::text_iterator &&begin, utf8::text_iterator &&end) :
+		utf8(begin.mStr->data() + begin.mCodeUnitIndex, end.mStr->data() + end.mCodeUnitIndex)
+	{
+	}
+
 	inline utf8::text_iterator utf8::begin() const
 	{
 		return text_iterator(&mData, 0);
@@ -317,6 +331,18 @@ namespace std
 	struct hash<Unicorn::Utils::Text::utf8>
 	{
 		std::size_t operator()(const Unicorn::Utils::Text::utf8 &obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+}
+
+namespace std
+{
+	template<>
+	struct hash<Unicorn::Utils::Text::utf8::text_iterator>
+	{
+		std::size_t operator()(const Unicorn::Utils::Text::utf8::text_iterator &obj) const
 		{
 			return obj.hash_code();
 		}

@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Viewers_OpenvrViewer_hpp
 
 #include <atomic>
+#include <vector>
 
 #include "Viewer.hpp"
 
@@ -10,52 +11,60 @@ namespace vr
 	class IVRSystem;
 	class IVRCompositor;
 	struct Texture_t;
+	struct VREvent_t;
 }
 
 namespace Unicorn
 {
 namespace Xr
 {
-	namespace Viewers
+namespace Viewers
+{
+	namespace Openvr
 	{
-		class OpenvrSimulatorViewer :
-			public Viewer
-		{
-			public:
-				OpenvrSimulatorViewer(Ogre::RenderWindow *monoWindow);
-				virtual ~OpenvrSimulatorViewer() override;
-
-				virtual void Update() override;
-				virtual double GetAverageFps() override;
-
-				virtual std::shared_ptr<Widgets::TextCaret> ConsiderCaret
-				(
-					const std::shared_ptr<Widgets::Features::TextFeatureBase> &target,
-					const boost::qvm::vec<double, 3> &relativePosition
-				) override;
-			protected:
-				virtual void HandleSceneChanged() override;
-			private:
-				vr::IVRSystem *mOpenvrSystem;
-				vr::IVRCompositor *mOpenvrCompositor;
-				std::unique_ptr<vr::Texture_t> mOpenvrTextureLeft;
-				std::unique_ptr<vr::Texture_t> mOpenvrTextureRight;
-
-				Ogre::TexturePtr mOgreTextureLeft;
-				Ogre::TexturePtr mOgreTextureRight;
-				Ogre::RenderTarget *mRenderTargetMono;
-				Ogre::RenderTarget *mRenderTargetLeft;
-				Ogre::RenderTarget *mRenderTargetRight;
-				Ogre::Camera *mCameraMono;
-				Ogre::Camera *mCameraLeft;
-				Ogre::Camera *mCameraRight;
-				std::unique_ptr<Ogre::Viewport> mViewportMono;
-				Ogre::Viewport *mViewportLeft;
-				Ogre::Viewport *mViewportRight;
-
-				void HandleThread();
-		};
+		class OpenvrTrackedEntity;
 	}
+
+	class OpenvrSimulatorViewer :
+		public Viewer
+	{
+		public:
+			OpenvrSimulatorViewer(Ogre::RenderWindow *monoWindow);
+			virtual ~OpenvrSimulatorViewer() override;
+
+			virtual void Update() override;
+			virtual double GetAverageFps() override;
+
+			virtual std::shared_ptr<Widgets::TextCaret> ConsiderCaret
+			(
+				const std::shared_ptr<Widgets::Features::TextFeatureBase> &target,
+				const boost::qvm::vec<double, 3> &relativePosition
+			) override;
+		protected:
+			virtual void HandleSceneChanged() override;
+		private:
+			vr::IVRSystem *mOpenvrSystem;
+			vr::IVRCompositor *mOpenvrCompositor;
+			std::unique_ptr<vr::Texture_t> mOpenvrTextureLeft;
+			std::unique_ptr<vr::Texture_t> mOpenvrTextureRight;
+
+			Ogre::TexturePtr mOgreTextureLeft;
+			Ogre::TexturePtr mOgreTextureRight;
+			Ogre::RenderTarget *mRenderTargetMono;
+			Ogre::RenderTarget *mRenderTargetLeft;
+			Ogre::RenderTarget *mRenderTargetRight;
+			Ogre::Camera *mCameraMono;
+			Ogre::Camera *mCameraLeft;
+			Ogre::Camera *mCameraRight;
+			std::unique_ptr<Ogre::Viewport> mViewportMono;
+			Ogre::Viewport *mViewportLeft;
+			Ogre::Viewport *mViewportRight;
+
+			std::vector<std::shared_ptr<Openvr::OpenvrTrackedEntity>> mTrackedEntities;
+
+			void HandleOpenvrEvent(const vr::VREvent_t &event);
+	};
+}
 }
 }
 

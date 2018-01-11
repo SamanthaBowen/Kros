@@ -12,6 +12,8 @@
 
 #include <openvr.h>
 
+#include "Openvr/OpenvrTrackedEntity.hpp"
+#include "Openvr/OpenvrController.hpp"
 #include "Unicorn/Xr/Widgets/TextCaret.hpp"
 
 using namespace std;
@@ -19,31 +21,53 @@ using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Viewers;
+using namespace Unicorn::Xr::Viewers::Openvr;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
-static Ogre::Matrix4 ToOgre(const vr::HmdMatrix34_t &openvr)
+namespace
 {
-	return
-		Ogre::Matrix4
-		(
-			openvr.m[0][0], openvr.m[0][1], openvr.m[0][2], openvr.m[0][3],
-			openvr.m[1][0], openvr.m[1][1], openvr.m[1][2], openvr.m[1][3],
-			openvr.m[2][0], openvr.m[2][1], openvr.m[2][2], openvr.m[2][3],
-			0, 0, 0, 1
-		);
-}
+	Ogre::Matrix4 ToOgre(const vr::HmdMatrix34_t &openvr)
+	{
+		return
+			Ogre::Matrix4
+			(
+				openvr.m[0][0], openvr.m[0][1], openvr.m[0][2], openvr.m[0][3],
+				openvr.m[1][0], openvr.m[1][1], openvr.m[1][2], openvr.m[1][3],
+				openvr.m[2][0], openvr.m[2][1], openvr.m[2][2], openvr.m[2][3],
+				0, 0, 0, 1
+			);
+	}
 
-static Ogre::Matrix4 ToOgre(const vr::HmdMatrix44_t &openvr)
-{
-	return
-		Ogre::Matrix4
-		(
-			openvr.m[0][0], openvr.m[0][1], openvr.m[0][2], openvr.m[0][3],
-			openvr.m[1][0], openvr.m[1][1], openvr.m[1][2], openvr.m[1][3],
-			openvr.m[2][0], openvr.m[2][1], openvr.m[2][2], openvr.m[2][3],
-			openvr.m[3][0], openvr.m[3][1], openvr.m[3][2], openvr.m[3][3]
-		);
+	Ogre::Matrix4 ToOgre(const vr::HmdMatrix44_t &openvr)
+	{
+		return
+			Ogre::Matrix4
+			(
+				openvr.m[0][0], openvr.m[0][1], openvr.m[0][2], openvr.m[0][3],
+				openvr.m[1][0], openvr.m[1][1], openvr.m[1][2], openvr.m[1][3],
+				openvr.m[2][0], openvr.m[2][1], openvr.m[2][2], openvr.m[2][3],
+				openvr.m[3][0], openvr.m[3][1], openvr.m[3][2], openvr.m[3][3]
+			);
+	}
+
+	Pose ToXrPose(const Ogre::Matrix4 &ogre)
+	{
+		auto ogrePosition = ogre.getTrans();
+		auto ogreOrientation = ogre.extractQuaternion();
+
+		return
+			Pose
+			(
+				{ogrePosition.x, ogrePosition.y, ogrePosition.z},
+				{ogreOrientation.w, ogreOrientation.x, ogreOrientation.y, ogreOrientation.z}
+			);
+	}
+
+	Pose ToXrPose(const vr::HmdMatrix34_t &openvr)
+	{
+		return ToXrPose(ToOgre(openvr));
+	}
 }
 
 static Ogre::TexturePtr InitializeTexture(vr::Texture_t *openvrTexture, uint32_t width, uint32_t height)
@@ -106,7 +130,8 @@ OpenvrSimulatorViewer::OpenvrSimulatorViewer(Ogre::RenderWindow *monoWindow) :
 	mCameraLeft(nullptr),
 	mCameraRight(nullptr),
 	mViewportLeft(nullptr),
-	mViewportRight(nullptr)
+	mViewportRight(nullptr),
+	mTrackedEntities(vr::k_unMaxTrackedDeviceCount, nullptr)
 {
 	vr::HmdError openvrError = vr::HmdError::VRInitError_None;
 	mOpenvrSystem = vr::VR_Init(&openvrError, vr::VRApplication_Scene);
@@ -162,16 +187,17 @@ void OpenvrSimulatorViewer::Update()
 			{
 				case vr::TrackedDeviceClass_HMD:
 				{
-					viewMono = ToOgre(pose.mDeviceToAbsoluteTracking).inverse();
+					auto ogrePose = ToOgre(pose.mDeviceToAbsoluteTracking);
+					viewMono = ogrePose.inverse();
 
-					// TODO: Pose Update
+					SetPose(ToXrPose(ogrePose));
 				}
 					break;
 				case vr::TrackedDeviceClass_Controller:
-					break;
 				case vr::TrackedDeviceClass_Invalid:
 				case vr::TrackedDeviceClass_GenericTracker:
-					// TODO: Openvr Generic Tracker
+					if (auto trackedEntity = mTrackedEntities[deviceIndex])
+						trackedEntity->SetPose(ToXrPose(pose.mDeviceToAbsoluteTracking).RelativeTo(GetPose()));
 					break;
 				case vr::TrackedDeviceClass_TrackingReference:
 					break;
@@ -218,6 +244,10 @@ void OpenvrSimulatorViewer::Update()
 
 	mOpenvrCompositor->Submit(vr::Eye_Left, mOpenvrTextureLeft.get());
 	mOpenvrCompositor->Submit(vr::Eye_Right, mOpenvrTextureRight.get());
+
+	vr::VREvent_t openvrEvent;
+	while (mOpenvrSystem->PollNextEvent(&openvrEvent, sizeof(openvrEvent)))
+		HandleOpenvrEvent(openvrEvent);
 }
 
 double OpenvrSimulatorViewer::GetAverageFps()
@@ -248,4 +278,52 @@ void OpenvrSimulatorViewer::HandleSceneChanged()
 
 	mCameraLeft->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
 	mCameraRight->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
+}
+
+void OpenvrSimulatorViewer::HandleOpenvrEvent(const vr::VREvent_t &event)
+{
+	auto deviceIndex = event.trackedDeviceIndex;
+
+	switch (vr::EVREventType(event.eventType))
+	{
+		case vr::VREvent_TrackedDeviceActivated:
+		{
+			auto thisSp = static_pointer_cast<OpenvrSimulatorViewer>(shared_from_this());
+
+			switch (mOpenvrSystem->GetTrackedDeviceClass(deviceIndex))
+			{
+				case vr::TrackedDeviceClass_HMD:
+					// TODO: ?
+					break;
+				case vr::TrackedDeviceClass_Controller:
+					mTrackedEntities[deviceIndex] = AddChild(yield_shared(new OpenvrController(thisSp, deviceIndex)));
+					break;
+				case vr::TrackedDeviceClass_Invalid:
+				case vr::TrackedDeviceClass_GenericTracker:
+					mTrackedEntities[deviceIndex] = AddChild(yield_shared(new OpenvrTrackedEntity(thisSp, deviceIndex)));
+					break;
+				case vr::TrackedDeviceClass_TrackingReference:
+					// TODO: ?
+					break;
+				case vr::TrackedDeviceClass_DisplayRedirect:
+					// TODO: ?
+					break;
+			}
+		}
+			break;
+		case vr::VREvent_TrackedDeviceDeactivated:
+			RemoveChild(exchange(mTrackedEntities[deviceIndex], nullptr));
+			break;
+		case vr::VREvent_ButtonPress:
+		case vr::VREvent_ButtonUnpress:
+		case vr::VREvent_ButtonTouch:
+		case vr::VREvent_ButtonUntouch:
+		{
+			auto controller = static_pointer_cast<OpenvrController>(mTrackedEntities[deviceIndex]);
+
+			if (controller)
+				controller->HandleOpenvrEvent(event.eventType, event.data.controller);
+		}
+			break;
+	}
 }

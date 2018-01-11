@@ -4,7 +4,7 @@
 #include <functional>
 
 #include "Feature.hpp"
-#include "Sources/StorageSource.hpp"
+#include "Unicorn/Xr/Sources/StorageSource.hpp"
 #include "Unicorn/Xr/Widgets/ButtonBase.hpp"
 
 namespace Unicorn
@@ -24,11 +24,11 @@ namespace Xr
 				public:
 					ProcedureButton();
 					ProcedureButton(const Utils::Text::utf8 &name);
-					ProcedureButton(const Utils::Text::utf8 &name, const std::shared_ptr<Source<std::function<void ()>>> &source);
+					ProcedureButton(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<std::function<void ()>>> &source);
 					ProcedureButton(const Utils::Text::utf8 &name, const std::function<void ()> &value);
 
 					template <typename U>
-					ProcedureButton(const Utils::Text::utf8 &name, const std::shared_ptr<Source<U>> &source) :
+					ProcedureButton(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<U>> &source) :
 						ProcedureButton(name, std::make_shared<Sources::AdapterSource<std::function<void ()>>>(source))
 					{
 					}

@@ -10,9 +10,9 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Parts;
+using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Xr::Widgets::Features::Sources;
 
 TextLineField::TextLineField() :
 	TextLineField("Unnamed Text Line Field")

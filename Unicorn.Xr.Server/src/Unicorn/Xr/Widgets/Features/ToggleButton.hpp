@@ -4,7 +4,7 @@
 #include <functional>
 
 #include "Feature.hpp"
-#include "Sources/StorageSource.hpp"
+#include "Unicorn/Xr/Sources/StorageSource.hpp"
 #include "Unicorn/Xr/Widgets/ButtonBase.hpp"
 
 namespace Unicorn
@@ -24,11 +24,11 @@ namespace Xr
 				public:
 					ToggleButton();
 					ToggleButton(const Utils::Text::utf8 &name);
-					ToggleButton(const Utils::Text::utf8 &name, const std::shared_ptr<Source<bool>> &source);
+					ToggleButton(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<bool>> &source);
 					ToggleButton(const Utils::Text::utf8 &name, bool value);
 
 					template <typename U>
-					ToggleButton(const Utils::Text::utf8 &name, const std::shared_ptr<Source<U>> &source) :
+					ToggleButton(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<U>> &source) :
 						ToggleButton(name, std::make_shared<Sources::AdapterSource<bool>>(source))
 					{
 					}

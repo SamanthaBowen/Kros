@@ -1,17 +1,13 @@
-#ifndef Unicorn_Xr_Widgets_Features_Sources_PropertySource_hpp
-#define Unicorn_Xr_Widgets_Features_Sources_PropertySource_hpp
+#ifndef Unicorn_Xr_Sources_PropertySource_hpp
+#define Unicorn_Xr_Sources_PropertySource_hpp
 
 #include <functional>
 
-#include "../Source.hpp"
+#include "Source.hpp"
 
 namespace Unicorn
 {
 namespace Xr
-{
-namespace Widgets
-{
-namespace Features
 {
 namespace Sources
 {
@@ -86,8 +82,6 @@ namespace Sources
 				return mAddValueChangedHandler([handler](const T &o, const T &n) { handler(o, n); });
 			}
 	};
-}
-}
 }
 }
 }

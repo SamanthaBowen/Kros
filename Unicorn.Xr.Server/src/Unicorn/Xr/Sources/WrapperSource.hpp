@@ -1,19 +1,15 @@
-#ifndef Unicorn_Xr_Widgets_Features_Sources_WrapperSource_hpp
-#define Unicorn_Xr_Widgets_Features_Sources_WrapperSource_hpp
+#ifndef Unicorn_Xr_Sources_WrapperSource_hpp
+#define Unicorn_Xr_Sources_WrapperSource_hpp
 
 #include <functional>
 
-#include "../Source.hpp"
+#include "Source.hpp"
 #include "AdapterSource.hpp"
 #include "StorageSource.hpp"
 
 namespace Unicorn
 {
 namespace Xr
-{
-namespace Widgets
-{
-namespace Features
 {
 namespace Sources
 {
@@ -136,8 +132,6 @@ namespace Sources
 				return mInnerSourceChanged.connect(handler);
 			}
 	};
-}
-}
 }
 }
 }

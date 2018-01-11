@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Widgets_Features_Sources__detail_MasterOgreFrameListener_hpp
-#define Unicorn_Xr_Widgets_Features_Sources__detail_MasterOgreFrameListener_hpp
+#ifndef Unicorn_Xr_Widgets_Sources_detail_MasterOgreFrameListener_hpp
+#define Unicorn_Xr_Widgets_Sources_detail_MasterOgreFrameListener_hpp
 
 #include <memory>
 #include <unordered_set>
@@ -10,10 +10,6 @@
 namespace Unicorn
 {
 namespace Xr
-{
-namespace Widgets
-{
-namespace Features
 {
 namespace Sources
 {
@@ -26,7 +22,7 @@ namespace Sources
 			private Ogre::FrameListener
 		{
 			template <typename T>
-			friend class Unicorn::Xr::Widgets::Features::Sources::FramePolledPropertySource;
+			friend class Sources::FramePolledPropertySource;
 
 			private:
 				static MasterOgreFrameListener Instance;
@@ -48,8 +44,6 @@ namespace Sources
 				virtual bool frameEnded(const Ogre::FrameEvent& evt) override;
 		};
 	}
-}
-}
 }
 }
 }

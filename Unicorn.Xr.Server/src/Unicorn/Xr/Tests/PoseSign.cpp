@@ -3,8 +3,8 @@
 #include <string>
 
 #include "Unicorn/Xr/Flow/ContentAlignment.hpp"
-#include "Unicorn/Xr/Widgets/Features/Sources/AdapterSource.hpp"
-#include "Unicorn/Xr/Widgets/Features/Sources/PropertySource.hpp"
+#include "Unicorn/Xr/Sources/AdapterSource.hpp"
+#include "Unicorn/Xr/Sources/PropertySource.hpp"
 
 using namespace std;
 
@@ -12,9 +12,9 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Xr::Widgets::Features::Sources;
 using namespace Unicorn::Xr::Tests;
 
 PoseSign::PoseSign() :

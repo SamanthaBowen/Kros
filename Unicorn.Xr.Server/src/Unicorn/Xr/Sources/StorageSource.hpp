@@ -1,20 +1,16 @@
-#ifndef Unicorn_Xr_Widgets_Features_Sources_StorageSource_hpp
-#define Unicorn_Xr_Widgets_Features_Sources_StorageSource_hpp
+#ifndef Unicorn_Xr_Sources_StorageSource_hpp
+#define Unicorn_Xr_Sources_StorageSource_hpp
 
 #include <stdexcept>
 #include <type_traits>
 
 #include <boost/signals2/connection.hpp>
 
-#include "../Source.hpp"
+#include "Source.hpp"
 
 namespace Unicorn
 {
 namespace Xr
-{
-namespace Widgets
-{
-namespace Features
 {
 namespace Sources
 {
@@ -125,8 +121,6 @@ namespace Sources
 				return boost::signals2::connection();
 			}
 	};
-}
-}
 }
 }
 }

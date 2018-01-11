@@ -33,27 +33,27 @@ namespace Features
 		public:
 			SliderBar();
 			SliderBar(const Utils::Text::utf8 &name);
-			SliderBar(const Utils::Text::utf8 &name, const std::shared_ptr<Source<double>> &source);
+			SliderBar(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<double>> &source);
 
 			Flow::ContentDirection GetDirection() const;
 			void SetDirection(const Flow::ContentDirection &direction);
-			std::shared_ptr<Source<Flow::ContentDirection>> GetDirectionSource() const;
-			void SetDirectionSource(const std::shared_ptr<Source<Flow::ContentDirection>> &directionSource);
+			std::shared_ptr<Sources::Source<Flow::ContentDirection>> GetDirectionSource() const;
+			void SetDirectionSource(const std::shared_ptr<Sources::Source<Flow::ContentDirection>> &directionSource);
 
 			double GetMinimum() const;
 			void SetMinimum(double minimum);
-			std::shared_ptr<Source<double>> GetMinimumSource() const;
-			void SetMinimumSource(const std::shared_ptr<Source<double>> &minimumSource);
+			std::shared_ptr<Sources::Source<double>> GetMinimumSource() const;
+			void SetMinimumSource(const std::shared_ptr<Sources::Source<double>> &minimumSource);
 
 			double GetMaximum() const;
 			void SetMaximum(double maximum);
-			std::shared_ptr<Source<double>> GetMaximumSource() const;
-			void SetMaximumSource(const std::shared_ptr<Source<double>> &maximumSource);
+			std::shared_ptr<Sources::Source<double>> GetMaximumSource() const;
+			void SetMaximumSource(const std::shared_ptr<Sources::Source<double>> &maximumSource);
 
 			bool GetSnapsToTicks() const;
 			void SetSnapsToTicks(bool snapsToTicks);
-			std::shared_ptr<Source<bool>> GetSnapsToTicksSource() const;
-			void SetSnapsToTicksSource(const std::shared_ptr<Source<bool>> &snapsToTicksSource);
+			std::shared_ptr<Sources::Source<bool>> GetSnapsToTicksSource() const;
+			void SetSnapsToTicksSource(const std::shared_ptr<Sources::Source<bool>> &snapsToTicksSource);
 		private:
 			Sources::WrapperSource<Flow::ContentDirection> mDirectionSource;
 			Sources::WrapperSource<double> mMinimumSource;

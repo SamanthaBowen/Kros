@@ -21,10 +21,10 @@ namespace Features
 		public:
 			TextField();
 			TextField(const Utils::Text::utf8 &name);
-			TextField(const Utils::Text::utf8 &name, const std::shared_ptr<Source<Utils::Text::utf8>> &source);
+			TextField(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<Utils::Text::utf8>> &source);
 
 			template <typename U>
-			TextField(const Utils::Text::utf8 &name, const std::shared_ptr<Source<U>> &source) :
+			TextField(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<U>> &source) :
 				TextField(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(source))
 			{
 			}

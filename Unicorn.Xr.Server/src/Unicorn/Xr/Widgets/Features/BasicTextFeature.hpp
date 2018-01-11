@@ -34,10 +34,10 @@ namespace Xr
 					};
 
 					BasicTextFeature(const Utils::Text::utf8 &name);
-					BasicTextFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Source<Utils::Text::utf8>> &source);
+					BasicTextFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<Utils::Text::utf8>> &source);
 
 					template <typename U>
-					BasicTextFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Source<U>> &source) :
+					BasicTextFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<U>> &source) :
 						BasicTextFeature(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(source))
 					{
 					}

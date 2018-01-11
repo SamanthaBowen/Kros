@@ -6,7 +6,7 @@
 
 #include <Unicorn/Utils/Text/segment_type.hpp>
 
-#include "Unicorn/Xr/Widgets/Features/Source.hpp"
+#include "Unicorn/Xr/Sources/Source.hpp"
 
 namespace Unicorn
 {
@@ -25,12 +25,12 @@ namespace detail
 			class CachedSource
 			{
 				public:
-					Source<Text> *Source;
+					Sources::Source<Text> *Source;
 					Text Cache;
 				private:
 					boost::signals2::scoped_connection mSourceValueChanged;
 				public:
-					CachedSource(Features::Source<Text> *source) :
+					CachedSource(Sources::Source<Text> *source) :
 						Source(source),
 						Cache(Source->GetValue())
 					{
@@ -92,17 +92,17 @@ namespace detail
 					);
 			}
 		public:
-			static SourceTextIterator begin(Source<Text> *source)
+			static SourceTextIterator begin(Sources::Source<Text> *source)
 			{
 				return SourceTextIterator(source);
 			}
 
-			static SourceTextIterator end(Source<Text> *source)
+			static SourceTextIterator end(Sources::Source<Text> *source)
 			{
 				return SourceTextIterator(source, true);
 			}
 
-			explicit SourceTextIterator(Source<Text> *source, bool end = false) :
+			explicit SourceTextIterator(Sources::Source<Text> *source, bool end = false) :
 				mCachedSource(std::make_shared<CachedSource>(source)),
 				mCachedIterator(end ? mCachedSource->Cache.end() : mCachedSource->Cache.begin()),
 				mCodeUnitIndex(mCachedIterator.get_codeunit_index())

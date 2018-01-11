@@ -18,6 +18,10 @@
 #include "Unicorn/Xr/Reference/HumanScale.hpp"
 #include "Unicorn/Xr/Reference/HumanDummy.hpp"
 
+#include "Unicorn/Xr/Sources/AdapterSource.hpp"
+#include "Unicorn/Xr/Sources/PropertySource.hpp"
+#include "Unicorn/Xr/Sources/FramePolledPropertySource.hpp"
+
 #include "Unicorn/Xr/Viewers/SimulatorViewer.hpp"
 
 #include "Unicorn/Xr/Widgets/ButtonBase.hpp"
@@ -36,10 +40,6 @@
 #include "Unicorn/Xr/Widgets/Features/TextLineField.hpp"
 #include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
 
-#include "Unicorn/Xr/Widgets/Features/Sources/AdapterSource.hpp"
-#include "Unicorn/Xr/Widgets/Features/Sources/PropertySource.hpp"
-#include "Unicorn/Xr/Widgets/Features/Sources/FramePolledPropertySource.hpp"
-
 using namespace std;
 using namespace std::placeholders;
 
@@ -52,10 +52,10 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Xr::Widgets::Features::Sources;
 using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Viewers;
 

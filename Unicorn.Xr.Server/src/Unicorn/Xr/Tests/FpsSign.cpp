@@ -3,7 +3,7 @@
 #include <string>
 
 #include "Unicorn/Xr/Flow/ContentAlignment.hpp"
-#include "Unicorn/Xr/Widgets/Features/Sources/FramePolledPropertySource.hpp"
+#include "Unicorn/Xr/Sources/FramePolledPropertySource.hpp"
 
 using namespace std;
 
@@ -11,10 +11,10 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Viewers;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Xr::Widgets::Features::Sources;
 using namespace Unicorn::Xr::Tests;
 
 FpsSign::FpsSign(const shared_ptr<Viewer> &viewer) :

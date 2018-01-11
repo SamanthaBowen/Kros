@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Widgets_Features_Source_hpp
-#define Unicorn_Xr_Widgets_Features_Source_hpp
+#ifndef Unicorn_Xr_Sources_Source_hpp
+#define Unicorn_Xr_Sources_Source_hpp
 
 #include <boost/optional/optional.hpp>
 #include <boost/signals2/signal.hpp>
@@ -8,9 +8,7 @@ namespace Unicorn
 {
 namespace Xr
 {
-namespace Widgets
-{
-namespace Features
+namespace Sources
 {
 	/*!
 		\return Represents an object location to read or write.
@@ -46,7 +44,6 @@ namespace Features
 
 			virtual boost::signals2::connection AddValueChangedHandler(const ValueChangedHandler &handler) = 0;
 	};
-}
 }
 }
 }

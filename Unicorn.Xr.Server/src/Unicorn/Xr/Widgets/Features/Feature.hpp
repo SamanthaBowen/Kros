@@ -9,9 +9,9 @@
 
 #include <Unicorn/Aux/Commands/UndoRedoHistory.hpp>
 
-#include "Sources/AdapterSource.hpp"
-#include "Sources/StorageSource.hpp"
-#include "Sources/WrapperSource.hpp"
+#include "Unicorn/Xr/Sources/AdapterSource.hpp"
+#include "Unicorn/Xr/Sources/StorageSource.hpp"
+#include "Unicorn/Xr/Sources/WrapperSource.hpp"
 
 #include "FeatureBase.hpp"
 
@@ -46,7 +46,7 @@ namespace Features
 			}
 
 			template <typename U>
-			Feature(const Utils::Text::utf8 &name, const std::shared_ptr<Source<U>> &source) :
+			Feature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<U>> &source) :
 				FeatureBase(name),
 				mWrapperSource(source)
 			{
@@ -81,7 +81,7 @@ namespace Features
 			/*!
 				\return The Source that represents an object location to read or write.
 			*/
-			std::shared_ptr<Source<T>> GetSource() const
+			std::shared_ptr<Sources::Source<T>> GetSource() const
 			{
 				return mWrapperSource.GetInnerSource();
 			}
@@ -89,7 +89,7 @@ namespace Features
 			/*!
 				\brief Set the Source that represents an object location to read or write.
 			*/
-			void SetSource(std::shared_ptr<Source<T>> source)
+			void SetSource(std::shared_ptr<Sources::Source<T>> source)
 			{
 				mWrapperSource.SetInnerSource(source);
 			}

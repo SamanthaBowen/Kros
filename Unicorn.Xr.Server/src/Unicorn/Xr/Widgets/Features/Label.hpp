@@ -32,10 +32,10 @@ namespace Xr
 				public:
 					Label();
 					Label(const Utils::Text::utf8 &name);
-					Label(const Utils::Text::utf8 &name, const std::shared_ptr<Source<Utils::Text::utf8>> &source);
+					Label(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<Utils::Text::utf8>> &source);
 
 					template <typename U>
-					Label(const Utils::Text::utf8 &name, const std::shared_ptr<Source<U>> &source) :
+					Label(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<U>> &source) :
 						Label(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(source))
 					{
 					}

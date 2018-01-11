@@ -2,15 +2,15 @@
 
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
 
+#include "Unicorn/Xr/Sources/AdapterSource.hpp"
+#include "Unicorn/Xr/Sources/PropertySource.hpp"
+
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"
 #include "Unicorn/Xr/Widgets/Features/SliderBar.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextField.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextLineField.hpp"
 #include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
-
-#include "Unicorn/Xr/Widgets/Features/Sources/AdapterSource.hpp"
-#include "Unicorn/Xr/Widgets/Features/Sources/PropertySource.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -22,10 +22,10 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Xr::Widgets::Features::Sources;
 using namespace Unicorn::Xr::Tests;
 
 static utf8 FromTimeToString(double time)

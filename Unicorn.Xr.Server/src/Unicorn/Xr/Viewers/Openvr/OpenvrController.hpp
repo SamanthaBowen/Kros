@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Viewers_Openvr_OpenvrController_hpp
 
 #include "OpenvrTrackedEntity.hpp"
+#include "Unicorn/Xr/Widgets/Features/Label.hpp"
 
 namespace vr
 {
@@ -24,6 +25,12 @@ namespace Viewers
 			protected:
 				OpenvrController(const std::shared_ptr<OpenvrSimulatorViewer> &viewer, uint32_t index);
 			private:
+				class ComponentValues;
+
+				std::unique_ptr<ComponentValues> mComponentValues;
+				std::shared_ptr<Widgets::Features::Label> mDebugLabel;
+
+				virtual void Update() override;
 				void HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_Controller_t &data);
 		};
 	}

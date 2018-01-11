@@ -23,11 +23,14 @@ namespace Viewers
 	namespace Openvr
 	{
 		class OpenvrTrackedEntity;
+		class OpenvrController;
 	}
 
 	class OpenvrSimulatorViewer :
 		public Viewer
 	{
+		friend class Openvr::OpenvrController;
+
 		public:
 			OpenvrSimulatorViewer(Ogre::RenderWindow *monoWindow);
 			virtual ~OpenvrSimulatorViewer() override;

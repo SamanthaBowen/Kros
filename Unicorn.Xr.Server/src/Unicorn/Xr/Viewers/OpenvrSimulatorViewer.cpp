@@ -177,6 +177,7 @@ void OpenvrSimulatorViewer::Update()
 
 	Ogre::Matrix4 viewMono = Ogre::Matrix4::IDENTITY;
 
+	// Set Poses
 	for (unsigned int deviceIndex = 0; deviceIndex < vr::k_unMaxTrackedDeviceCount; ++deviceIndex)
 	{
 		const auto &pose = trackedDevicePoses[deviceIndex];
@@ -185,6 +186,9 @@ void OpenvrSimulatorViewer::Update()
 		{
 			switch (mOpenvrSystem->GetTrackedDeviceClass(deviceIndex))
 			{
+				case vr::TrackedDeviceClass_Invalid:
+					// Not a real device.
+					break;
 				case vr::TrackedDeviceClass_HMD:
 				{
 					auto ogrePose = ToOgre(pose.mDeviceToAbsoluteTracking);
@@ -194,7 +198,6 @@ void OpenvrSimulatorViewer::Update()
 				}
 					break;
 				case vr::TrackedDeviceClass_Controller:
-				case vr::TrackedDeviceClass_Invalid:
 				case vr::TrackedDeviceClass_GenericTracker:
 					if (auto trackedEntity = mTrackedEntities[deviceIndex])
 						trackedEntity->SetPose(ToXrPose(pose.mDeviceToAbsoluteTracking).RelativeTo(GetPose()));
@@ -245,9 +248,30 @@ void OpenvrSimulatorViewer::Update()
 	mOpenvrCompositor->Submit(vr::Eye_Left, mOpenvrTextureLeft.get());
 	mOpenvrCompositor->Submit(vr::Eye_Right, mOpenvrTextureRight.get());
 
+	// Handle Openvr Events
 	vr::VREvent_t openvrEvent;
 	while (mOpenvrSystem->PollNextEvent(&openvrEvent, sizeof(openvrEvent)))
 		HandleOpenvrEvent(openvrEvent);
+
+	// Update Tracked Entities
+	for (unsigned int deviceIndex = 0; deviceIndex < vr::k_unMaxTrackedDeviceCount; ++deviceIndex)
+	{
+		switch (mOpenvrSystem->GetTrackedDeviceClass(deviceIndex))
+		{
+			case vr::TrackedDeviceClass_Invalid:
+				// Not a real device.
+				break;
+			case vr::TrackedDeviceClass_HMD:
+				break;
+			case vr::TrackedDeviceClass_Controller:
+			case vr::TrackedDeviceClass_GenericTracker:
+				if (auto trackedEntity = mTrackedEntities[deviceIndex])
+					trackedEntity->Update();
+				break;
+			default:
+				break;
+		}
+	}
 }
 
 double OpenvrSimulatorViewer::GetAverageFps()

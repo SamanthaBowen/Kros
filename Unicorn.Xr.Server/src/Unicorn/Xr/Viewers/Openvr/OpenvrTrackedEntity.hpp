@@ -24,6 +24,8 @@ namespace Viewers
 
 				OpenvrTrackedEntity(const std::shared_ptr<OpenvrSimulatorViewer> &viewer, uint32_t index);
 				OpenvrTrackedEntity(const Utils::Text::utf8 &name, const std::shared_ptr<OpenvrSimulatorViewer> &viewer, uint32_t index);
+			private:
+				virtual void Update();
 		};
 	}
 }

@@ -22,3 +22,7 @@ OpenvrTrackedEntity::OpenvrTrackedEntity(const utf8 &name, const shared_ptr<Open
 {
 	AddChild(yield_shared(new Cursor()));
 }
+
+void OpenvrTrackedEntity::Update()
+{
+}

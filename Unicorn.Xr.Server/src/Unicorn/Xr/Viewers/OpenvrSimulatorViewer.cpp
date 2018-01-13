@@ -161,6 +161,10 @@ OpenvrSimulatorViewer::OpenvrSimulatorViewer(Ogre::RenderWindow *monoWindow) :
 	mRenderTargetRight = mOgreTextureRight->getBuffer()->getRenderTarget();
 	mRenderTargetLeft->setAutoUpdated(false);
 	mRenderTargetRight->setAutoUpdated(false);
+
+	// Initialize tracked devices.
+	for (unsigned int deviceIndex = 0; deviceIndex < vr::k_unMaxTrackedDeviceCount; ++deviceIndex)
+		AddDevice(deviceIndex);
 }
 
 OpenvrSimulatorViewer::~OpenvrSimulatorViewer()
@@ -304,6 +308,34 @@ void OpenvrSimulatorViewer::HandleSceneChanged()
 	mCameraRight->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
 }
 
+void OpenvrSimulatorViewer::AddDevice(uint32_t index)
+{
+	if (!mTrackedEntities[index])
+	{
+		auto thisSp = static_pointer_cast<OpenvrSimulatorViewer>(shared_from_this());
+
+		switch (mOpenvrSystem->GetTrackedDeviceClass(index))
+		{
+			case vr::TrackedDeviceClass_HMD:
+				// TODO: ?
+				break;
+			case vr::TrackedDeviceClass_Controller:
+				mTrackedEntities[index] = AddChild(yield_shared(new OpenvrController(thisSp, index)));
+				break;
+			case vr::TrackedDeviceClass_Invalid:
+			case vr::TrackedDeviceClass_GenericTracker:
+				mTrackedEntities[index] = AddChild(yield_shared(new OpenvrTrackedEntity(thisSp, index)));
+				break;
+			case vr::TrackedDeviceClass_TrackingReference:
+				// TODO: ?
+				break;
+			case vr::TrackedDeviceClass_DisplayRedirect:
+				// TODO: ?
+				break;
+		}
+	}
+}
+
 void OpenvrSimulatorViewer::HandleOpenvrEvent(const vr::VREvent_t &event)
 {
 	auto deviceIndex = event.trackedDeviceIndex;
@@ -311,29 +343,7 @@ void OpenvrSimulatorViewer::HandleOpenvrEvent(const vr::VREvent_t &event)
 	switch (vr::EVREventType(event.eventType))
 	{
 		case vr::VREvent_TrackedDeviceActivated:
-		{
-			auto thisSp = static_pointer_cast<OpenvrSimulatorViewer>(shared_from_this());
-
-			switch (mOpenvrSystem->GetTrackedDeviceClass(deviceIndex))
-			{
-				case vr::TrackedDeviceClass_HMD:
-					// TODO: ?
-					break;
-				case vr::TrackedDeviceClass_Controller:
-					mTrackedEntities[deviceIndex] = AddChild(yield_shared(new OpenvrController(thisSp, deviceIndex)));
-					break;
-				case vr::TrackedDeviceClass_Invalid:
-				case vr::TrackedDeviceClass_GenericTracker:
-					mTrackedEntities[deviceIndex] = AddChild(yield_shared(new OpenvrTrackedEntity(thisSp, deviceIndex)));
-					break;
-				case vr::TrackedDeviceClass_TrackingReference:
-					// TODO: ?
-					break;
-				case vr::TrackedDeviceClass_DisplayRedirect:
-					// TODO: ?
-					break;
-			}
-		}
+			AddDevice(deviceIndex);
 			break;
 		case vr::VREvent_TrackedDeviceDeactivated:
 			RemoveChild(exchange(mTrackedEntities[deviceIndex], nullptr));

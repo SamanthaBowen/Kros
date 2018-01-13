@@ -1,0 +1,107 @@
+#ifndef Unicorn_Utils_unique_any_ptr_hpp
+#define Unicorn_Utils_unique_any_ptr_hpp
+
+namespace Unicorn
+{
+namespace Utils
+{
+	class unique_any_ptr
+	{
+		public:
+			constexpr unique_any_ptr();
+			constexpr unique_any_ptr(std::nullptr_t ptr);
+			unique_any_ptr(unique_any_ptr &&obj);
+
+			template <typename T>
+			unique_any_ptr(T *ptr);
+
+			~unique_any_ptr();
+
+			unique_any_ptr &operator=(unique_any_ptr &&rhs);
+			unique_any_ptr &operator=(std::nullptr_t rhs);
+
+			operator bool() const;
+
+			void *release();
+			void *get() const;
+		private:
+			using Deleter = void(void*);
+
+			void *mPtr;
+			Deleter *mDeleter;
+	};
+
+	inline constexpr unique_any_ptr::unique_any_ptr() :
+		mPtr(nullptr),
+		mDeleter(nullptr)
+	{
+	}
+
+	inline constexpr unique_any_ptr::unique_any_ptr(std::nullptr_t ptr) :
+		mPtr(ptr),
+		mDeleter(nullptr)
+	{
+	}
+
+	inline unique_any_ptr::unique_any_ptr(unique_any_ptr &&obj) :
+		mPtr(std::exchange(obj.mPtr, nullptr)),
+		mDeleter(std::exchange(obj.mDeleter, nullptr))
+	{
+	}
+
+	template <typename T>
+	inline unique_any_ptr::unique_any_ptr(T *ptr) :
+		mPtr(ptr),
+		mDeleter([](void *x) { delete (T*)(x); })
+	{
+	}
+
+	inline unique_any_ptr::~unique_any_ptr()
+	{
+		if (mPtr)
+			mDeleter(mPtr);
+	}
+
+	inline unique_any_ptr &unique_any_ptr::operator =(unique_any_ptr &&rhs)
+	{
+		auto oldPtr = std::exchange(mPtr, rhs.mPtr);
+		auto oldDeleter = std::exchange(mDeleter, rhs.mDeleter);
+
+		if (oldPtr)
+			oldDeleter(oldPtr);
+
+		return *this;
+	}
+
+	inline unique_any_ptr &unique_any_ptr::operator =(std::nullptr_t rhs)
+	{
+		auto oldPtr = std::exchange(mPtr, rhs);
+		auto oldDeleter = std::exchange(mDeleter, rhs);
+
+		if (oldPtr)
+			oldDeleter(oldPtr);
+
+		return *this;
+	}
+
+	inline unique_any_ptr::operator bool() const
+	{
+		return mPtr;
+	}
+
+	inline void *unique_any_ptr::release()
+	{
+		auto ptr = std::exchange(mPtr, nullptr);
+		mDeleter = nullptr;
+
+		return ptr;
+	}
+
+	inline void *unique_any_ptr::get() const
+	{
+		return mPtr;
+	}
+}
+}
+
+#endif

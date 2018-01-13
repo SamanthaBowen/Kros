@@ -65,6 +65,7 @@ namespace Viewers
 
 			std::vector<std::shared_ptr<Openvr::OpenvrTrackedEntity>> mTrackedEntities;
 
+			void AddDevice(uint32_t index);
 			void HandleOpenvrEvent(const vr::VREvent_t &event);
 	};
 }

@@ -1,5 +1,7 @@
 #include "OpenvrSimulatorViewer.hpp"
 
+#include <optional>
+
 #include <OgreCamera.h>
 #include <OgreRenderWindow.h>
 #include <OgreRoot.h>
@@ -257,6 +259,8 @@ void OpenvrSimulatorViewer::Update()
 	while (mOpenvrSystem->PollNextEvent(&openvrEvent, sizeof(openvrEvent)))
 		HandleOpenvrEvent(openvrEvent);
 
+	optional<vec<double, 3>> lastControllerPosition = nullopt;
+
 	// Update Tracked Entities
 	for (unsigned int deviceIndex = 0; deviceIndex < vr::k_unMaxTrackedDeviceCount; ++deviceIndex)
 	{
@@ -268,6 +272,21 @@ void OpenvrSimulatorViewer::Update()
 			case vr::TrackedDeviceClass_HMD:
 				break;
 			case vr::TrackedDeviceClass_Controller:
+				if (auto trackedEntity = static_pointer_cast<OpenvrController>(mTrackedEntities[deviceIndex]))
+				{
+					trackedEntity->Update();
+					if (lastControllerPosition)
+					{
+						double distance = mag(trackedEntity->GetPosition() - *lastControllerPosition);
+						trackedEntity->GetDebugLabel()->SetValue("Distance: " + std::to_string(distance*100) + "cm");
+					}
+					else
+					{
+						lastControllerPosition = trackedEntity->GetPosition();
+						trackedEntity->GetDebugLabel()->SetValue(u8"Unicorn XR ÿΔא");
+					}
+				}
+				break;
 			case vr::TrackedDeviceClass_GenericTracker:
 				if (auto trackedEntity = mTrackedEntities[deviceIndex])
 					trackedEntity->Update();

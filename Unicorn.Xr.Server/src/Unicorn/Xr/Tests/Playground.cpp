@@ -93,4 +93,8 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	superspace->AddWidget(musicPlayerPanel);
 	musicPlayerPanel->SetPose({{1.2, 0.65, -0.9}}, roty_quat(-acos(0.0)/2));
 	musicPlayerPanel->SetSize({{0.75, 0.25, 0.1}});
+
+	auto testWidget = yield_shared(new TestWidget());
+	superspace->AddWidget(testWidget);
+	testWidget->SetPose(0.0, 0.0, 0.75);
 }

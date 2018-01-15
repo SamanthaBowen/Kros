@@ -2,11 +2,25 @@
 
 #include <optional>
 #include <boost/uuid/nil_generator.hpp>
+
 #include <openvr.h>
+
 #include <Unicorn/Utils/unique_any_ptr.hpp>
 #include <Unicorn/Utils/Id.hpp>
 
+#include <OgreEntity.h>
+#include <OgreSceneManager.h>
+#include <OgreSceneNode.h>
+
 #include "../OpenvrSimulatorViewer.hpp"
+
+#include "Unicorn/Xr/Root.hpp"
+
+#include "Unicorn/Xr/Gestures/Pointing.hpp"
+#include "Unicorn/Xr/Gestures/Touch.hpp"
+#include "Unicorn/Xr/Gestures/Push.hpp"
+#include "Unicorn/Xr/Gestures/Grab.hpp"
+
 #include "Unicorn/Xr/Sources/Source.hpp"
 #include "Unicorn/Xr/Sources/StorageSource.hpp"
 
@@ -17,6 +31,8 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Viewers;
 using namespace Unicorn::Xr::Viewers::Openvr;
@@ -118,6 +134,26 @@ namespace
 	Component<optional<vec<double, 2>>> gTouchpadComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.Touchpad"));
 	Component<bool> gTouchpadPressComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.TouchpadButton"));
 	Component<double> gTriggerComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.Trigger"));
+	Component<bool> gGripComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.Grip"));
+
+	const Component<bool> &GetButtonComponent(vr::EVRButtonId button)
+	{
+		switch (button)
+		{
+			case vr::k_EButton_ApplicationMenu:
+				return gMenuButtonComponent;
+			case vr::k_EButton_Grip:
+				return gGripComponent;
+			case vr::k_EButton_System:
+			case vr::k_EButton_DPad_Left:
+			case vr::k_EButton_DPad_Up:
+			case vr::k_EButton_DPad_Right:
+			case vr::k_EButton_DPad_Down:
+			case vr::k_EButton_A:
+			default:
+				throw logic_error("Internal Unicorn Error: No corresponding Component for Openvr button.");
+		}
+	}
 }
 
 OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &viewer, uint32_t index) :
@@ -130,11 +166,76 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 			gMenuButtonComponent,
 			gTouchpadComponent,
 			gTouchpadPressComponent,
-			gTriggerComponent
+			gTriggerComponent,
+			gGripComponent
 		)
 	),
-	mDebugLabel(AddChild(yield_shared(new Label())))
+	mOgreInner(),
+	mOgreEntity(nullptr),
+	mDebugLabel(AddChild(yield_shared(new Label()))),
+	mXrGesturePointing
+	(
+		make_shared<Gestures::AbsolutePointing>
+		(
+			static_pointer_cast<Viewer>(viewer)
+		)
+	),
+	mXrGestureTouch
+	(
+		make_shared<Gestures::AbsoluteTouch>
+		(
+			static_pointer_cast<Viewer>(viewer)
+		)
+	),
+	mXrGesturePush
+	(
+		make_shared<Gestures::AbsolutePush>
+		(
+			static_pointer_cast<Viewer>(viewer)
+		)
+	)
 {
+	mComponentValues->GetSource(gGripComponent)->AddValueChangedHandler
+	(
+		[this](auto o, auto n)
+		{
+			if (!*o && *n)
+			{
+				// Begin Grab
+				if (auto viewer = mViewer.lock())
+				{
+					mXrGestureGrab = make_shared<AbsoluteGrab>
+					(
+						static_pointer_cast<Viewer>(viewer),
+						GetAbsolutePose(), 0
+					);
+				}
+			}
+			else if (*o && !*n)
+			{
+				// End Grab
+				if (mXrGestureGrab)
+				{
+					mXrGestureGrab->Unmake();
+					mXrGestureGrab = nullptr;
+				}
+			}
+		}
+	);
+}
+
+void OpenvrController::HandleSceneChanged()
+{
+	mOgreEntity = nullptr;
+
+	if (auto &&sceneNode = GetSceneNode())
+	{
+		mOgreInner = sceneNode->createChildSceneNode();
+		mOgreInner->setScale(0.01, 0.01, 0.01);
+		mOgreEntity = sceneNode->getCreator()->createEntity(GetTheme()->GetCubeMesh());
+		mOgreEntity->setMaterial(GetTheme()->GetDangerMaterial());
+		mOgreInner->attachObject(mOgreEntity);
+	}
 }
 
 static utf8 GetDebugText(uint32_t eventType, const vr::VREvent_Controller_t &data, const vr::VRControllerState_t &state)
@@ -174,16 +275,16 @@ static utf8 GetDebugText(uint32_t eventType, const vr::VREvent_Controller_t &dat
 			debugText += "Grip";
 			break;
 		case vr::k_EButton_DPad_Left:
-			debugText += "Grip";
+			debugText += "D Pad Left";
 			break;
 		case vr::k_EButton_DPad_Up:
-			debugText += "Grip";
+			debugText += "D Pad Up";
 			break;
 		case vr::k_EButton_DPad_Right:
-			debugText += "Grip";
+			debugText += "D Pad Right";
 			break;
 		case vr::k_EButton_DPad_Down:
-			debugText += "Grip";
+			debugText += "D Pad Down";
 			break;
 		case vr::k_EButton_A:
 			debugText += "A";
@@ -258,6 +359,8 @@ static utf8 GetDebugText(uint32_t eventType, const vr::VREvent_Controller_t &dat
 	return debugText;
 }
 
+constexpr double cTouchRadius = 0.0;
+
 void OpenvrController::Update()
 {
 	vr::VRControllerState_t state;
@@ -266,35 +369,54 @@ void OpenvrController::Update()
 	{
 		if (state.ulButtonTouched & vr::ButtonMaskFromId(vr::EVRButtonId(vr::EVRButtonId::k_EButton_Axis0)))
 			mComponentValues->GetSource(gTouchpadComponent)->SetValue(vec<double, 2>({state.rAxis[0].x, state.rAxis[0].y}));
+
+		mComponentValues->GetSource(gTriggerComponent)->SetValue({state.rAxis[1].x});
 	}
 
-	auto menuButtonValue = mComponentValues->GetSource(gMenuButtonComponent)->GetValue();
-	auto touchpadValue = mComponentValues->GetSource(gTouchpadComponent)->GetValue();
-	auto touchpadButtonValue = mComponentValues->GetSource(gTouchpadPressComponent)->GetValue();
-
-	utf8 debugText = "";
-
-	if (menuButtonValue)
-		debugText += "M";
-	else
-		debugText += "-";
-
-	if (touchpadButtonValue)
-		debugText += "T";
-	else if (touchpadValue)
-		debugText += "t";
-	else
-		debugText += "-";
-
-	debugText += "\n";
-
-	if (touchpadValue)
-		debugText += "(" + std::to_string(X(*touchpadValue)) + ", " + std::to_string(Y(*touchpadValue)) + ")";
-	else
-		debugText += "()";
-
-	mDebugLabel->SetValue(debugText);
 	mDebugLabel->SetPosition(0, Y(mDebugLabel->GetSize())/2, 0);
+
+	auto absPose = GetAbsolutePose();
+
+	if (mXrGesturePointing)
+	{
+		Unicorn::Xr::Geometry::Ray ray;
+		ray.Start = absPose.Position;
+		ray.Direction = absPose.Orientation * vec<double, 3>{0, 0, -1};
+
+		mXrGesturePointing->SetRay(ray);
+	}
+
+	if (mXrGestureTouch)
+		mXrGestureTouch->SetSphere(Sphere(absPose.Position, cTouchRadius));
+
+	if (mXrGesturePush)
+	{
+		auto delta = absPose.Position - mXrGesturePush->GetPose().Position;
+
+		mXrGesturePush->SetPose(absPose);
+		mXrGesturePush->SetDirection(normalized(delta + absPose.Orientation * vec<double, 3>{{0, 0, -2}}));
+	}
+
+	if (mXrGestureGrab)
+	{
+		mXrGestureGrab->SetPose(absPose);
+		mXrGestureGrab->SetRadius(0);
+	}
+
+	// HACK: This is a hack. Use events instead.
+	if (auto root = GetRoot())
+	{
+		root->InjectGesture(mXrGesturePointing);
+
+		if (mXrGestureTouch)
+			root->InjectGesture(mXrGestureTouch);
+
+		if (mXrGestureGrab)
+			root->InjectGesture(mXrGestureGrab);
+
+		if (mXrGesturePush)
+			root->InjectGesture(mXrGesturePush);
+	}
 }
 
 void OpenvrController::HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_Controller_t &data)
@@ -305,11 +427,13 @@ void OpenvrController::HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_C
 	if (mViewer.lock()->mOpenvrSystem->GetControllerState(mIndex, &state, sizeof(state)))
 		gotState = true;
 
-	switch (vr::EVRButtonId(data.button))
+	auto button = vr::EVRButtonId(data.button);
+
+	switch (button)
 	{
 		//case vr::k_EButton_System:
 		case vr::k_EButton_ApplicationMenu:
-		//case vr::k_EButton_Grip:
+		case vr::k_EButton_Grip:
 		//case vr::k_EButton_DPad_Left:
 		//case vr::k_EButton_DPad_Up:
 		//case vr::k_EButton_DPad_Right:
@@ -318,10 +442,10 @@ void OpenvrController::HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_C
 			switch (vr::EVREventType(eventType))
 			{
 				case vr::VREvent_ButtonPress:
-					mComponentValues->GetSource(gMenuButtonComponent)->SetValue(true);
+					mComponentValues->GetSource(GetButtonComponent(button))->SetValue(true);
 					break;
 				case vr::VREvent_ButtonUnpress:
-					mComponentValues->GetSource(gMenuButtonComponent)->SetValue(false);
+					mComponentValues->GetSource(GetButtonComponent(button))->SetValue(false);
 					break;
 				case vr::VREvent_ButtonTouch:
 				case vr::VREvent_ButtonUntouch:
@@ -358,6 +482,7 @@ void OpenvrController::HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_C
 		//case vr::k_EButton_Axis3:
 		//case vr::k_EButton_Axis4:
 		case vr::k_EButton_Max:
+		default:
 			break;
 	}
 }

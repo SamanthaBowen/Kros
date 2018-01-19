@@ -34,19 +34,19 @@ static const ColourValue cBackgroundColorShade0 = ColourValue(0.00, 0.00, 1, cBa
 
 static const ColourValue cPaperColorShade = ColourValue(1, 1, 1, cPaperAlpha);
 
-static const string cResourceGroupName = "Unicorn Xr";
+const string Theme::ResourceGroupName = "Unicorn Xr";
 
 void CreateResourceGroup()
 {
 	ResourceGroupManager &rgMan = ResourceGroupManager::getSingleton();
-	rgMan.createResourceGroup(cResourceGroupName);
-	rgMan.initialiseResourceGroup(cResourceGroupName);
-	rgMan.loadResourceGroup(cResourceGroupName);
+	rgMan.createResourceGroup(Theme::ResourceGroupName);
+	rgMan.initialiseResourceGroup(Theme::ResourceGroupName);
+	rgMan.loadResourceGroup(Theme::ResourceGroupName);
 }
 
 FontPtr GenerateFont()
 {
-	auto font = Ogre::FontManager::getSingleton().create("Unifont", cResourceGroupName);
+	auto font = Ogre::FontManager::getSingleton().create("Unifont", Theme::ResourceGroupName);
 
 	font->setType(Ogre::FontType::FT_TRUETYPE);
 	font->setSource("Unifont.ttf");
@@ -64,7 +64,7 @@ static TexturePtr GenerateCubeTexture(const string &name, const array<ColourValu
 	TexturePtr texture =
 		TextureManager::getSingleton().createManual
 		(
-			name, cResourceGroupName,
+			name, Theme::ResourceGroupName,
 			TextureType::TEX_TYPE_2D,
 			6, 4,
 			1, pixelFormat
@@ -165,7 +165,7 @@ static MaterialPtr GenerateRegularMaterial()
 	);
 
 	MaterialManager &matMan = MaterialManager::getSingleton();
-	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Regular", cResourceGroupName);
+	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Regular", Theme::ResourceGroupName);
 
 	Technique *t0 = mat->getTechnique(0);
 	Pass *p0 = t0->getPass(0);
@@ -203,7 +203,7 @@ static MaterialPtr GenerateHighlightedMaterial()
 	);
 
 	MaterialManager &matMan = MaterialManager::getSingleton();
-	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Highlighted", cResourceGroupName);
+	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Highlighted", Theme::ResourceGroupName);
 
 	Technique *t0 = mat->getTechnique(0);
 	Pass *p0 = t0->getPass(0);
@@ -241,7 +241,7 @@ static MaterialPtr GenerateBackgroundMaterial()
 	);
 
 	MaterialManager &matMan = MaterialManager::getSingleton();
-	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Background", cResourceGroupName);
+	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Background", Theme::ResourceGroupName);
 
 	Technique *t0 = mat->getTechnique(0);
 	Pass *p0 = t0->getPass(0);
@@ -277,7 +277,7 @@ static MaterialPtr GeneratePaperMaterial()
 	);
 
 	MaterialManager &matMan = MaterialManager::getSingleton();
-	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Paper", cResourceGroupName);
+	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Paper", Theme::ResourceGroupName);
 
 	Technique *t0 = mat->getTechnique(0);
 	Pass *p0 = t0->getPass(0);
@@ -313,7 +313,7 @@ static MaterialPtr GenerateTestMaterial()
 	);
 
 	MaterialManager &matMan = MaterialManager::getSingleton();
-	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Test", cResourceGroupName);
+	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Test", Theme::ResourceGroupName);
 
 	Technique *t0 = mat->getTechnique(0);
 	Pass *p0 = t0->getPass(0);
@@ -346,7 +346,7 @@ static MaterialPtr GenerateDangerMaterial()
 	);
 
 	MaterialManager &matMan = MaterialManager::getSingleton();
-	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Danger", cResourceGroupName);
+	MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Danger", Theme::ResourceGroupName);
 
 	Technique *t0 = mat->getTechnique(0);
 	Pass *p0 = t0->getPass(0);
@@ -405,7 +405,7 @@ static MeshPtr GenerateCubeMesh(MaterialPtr mat)
 {
 	shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Cube"));
 
-	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, cResourceGroupName);
+	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
 	{
 		const float width = 1;
 		const float r = width / 2;
@@ -509,7 +509,7 @@ static MeshPtr GenerateInsideOutCubeMesh(MaterialPtr mat)
 {
 	shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Cube_InsideOut"));
 
-	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, cResourceGroupName);
+	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
 	{
 		const float width = 1;
 		const float r = width / 2;
@@ -614,7 +614,7 @@ static MeshPtr GeneratePlaneMesh(MaterialPtr mat)
 	shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Plane"));
 	mo->setDynamic(false);
 
-	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, cResourceGroupName);
+	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
 	{
 		const float width = 1;
 		const float r = width / 2;
@@ -653,7 +653,7 @@ static MeshPtr GenerateOneSidedPlaneMesh(MaterialPtr mat)
 	shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_PlaneOneSided"));
 	mo->setDynamic(false);
 
-	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, cResourceGroupName);
+	mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
 	{
 		const float width = 1;
 		const float r = width / 2;

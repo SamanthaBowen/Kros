@@ -13,6 +13,8 @@ namespace detail
 	class Theme
 	{
 		public:
+			static const std::string ResourceGroupName;
+
 			static Theme &GetFallbackTheme();
 
 			Ogre::FontPtr GetFont() const;

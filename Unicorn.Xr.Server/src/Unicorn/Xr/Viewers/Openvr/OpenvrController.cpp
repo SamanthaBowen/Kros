@@ -13,6 +13,7 @@
 #include <OgreSceneNode.h>
 
 #include "../OpenvrSimulatorViewer.hpp"
+#include "OpenvrRenderModel.hpp"
 
 #include "Unicorn/Xr/Root.hpp"
 
@@ -195,6 +196,9 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 		)
 	)
 {
+	mDebugIndex = GetRenderModels().size();
+
+	// Add grip handler.
 	mComponentValues->GetSource(gGripComponent)->AddValueChangedHandler
 	(
 		[this](auto o, auto n)
@@ -222,6 +226,55 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 			}
 		}
 	);
+
+	// Add touchpad button handler.
+	mComponentValues->GetSource(gTouchpadPressComponent)->AddValueChangedHandler
+	(
+		[this](auto o, auto n)
+		{
+			if (!*o && *n)
+			{
+				auto touchpadX = X(*mComponentValues->GetSource(gTouchpadComponent)->GetValue());
+
+				if (touchpadX < -0.5)
+					--mDebugIndex;
+				else if (0.5 < touchpadX)
+					++mDebugIndex;
+
+				// TODO: Integer Wrap Function
+				while (mDebugIndex < 0)
+					mDebugIndex += GetRenderModels().size() + 1;
+				mDebugIndex = mDebugIndex % (GetRenderModels().size() + 1);
+
+				if (mDebugIndex == GetRenderModels().size())
+				{
+					mDebugLabel->SetValue(std::to_string(mDebugIndex) + " DEFAULT");
+
+					for (auto renderModel : GetRenderModels())
+						renderModel->SetIsAutoVisibility(true);
+				}
+				else
+				{
+					auto itr = GetRenderModels().begin();
+					for (size_t i = 0; i < GetRenderModels().size(); ++i)
+					{
+						(*itr)->SetIsAutoVisibility(false);
+						(*itr)->SetVisible(i == mDebugIndex);
+
+						if (i == mDebugIndex)
+						{
+							if ((*itr)->mComponentName)
+								mDebugLabel->SetValue(std::to_string(mDebugIndex) + " " + *(*itr)->mComponentName);
+							else
+								mDebugLabel->SetValue(std::to_string(mDebugIndex) + " NONCOMPONENT");
+						}
+
+						++itr;
+					}
+				}
+			}
+		}
+	);
 }
 
 void OpenvrController::HandleSceneChanged()
@@ -230,12 +283,27 @@ void OpenvrController::HandleSceneChanged()
 
 	if (auto &&sceneNode = GetSceneNode())
 	{
-		mOgreInner = sceneNode->createChildSceneNode();
-		mOgreInner->setScale(0.01, 0.01, 0.01);
-		mOgreEntity = sceneNode->getCreator()->createEntity(GetTheme()->GetCubeMesh());
-		mOgreEntity->setMaterial(GetTheme()->GetDangerMaterial());
-		mOgreInner->attachObject(mOgreEntity);
+		//mOgreInner = sceneNode->createChildSceneNode();
+		//mOgreInner->setScale(0.01, 0.01, 0.01);
+		//mOgreEntity = sceneNode->getCreator()->createEntity(GetTheme()->GetCubeMesh());
+		//mOgreEntity->setMaterial(GetTheme()->GetDangerMaterial());
+		//mOgreInner->attachObject(mOgreEntity);
 	}
+}
+
+Handedness OpenvrController::GetHandedness()
+{
+	switch (mViewer.lock()->mOpenvrSystem->GetControllerRoleForTrackedDeviceIndex(mIndex))
+	{
+		case vr::ETrackedControllerRole::TrackedControllerRole_Invalid:
+			return Handedness::None;
+		case vr::ETrackedControllerRole::TrackedControllerRole_LeftHand:
+			return Handedness::LeftHanded;
+		case vr::ETrackedControllerRole::TrackedControllerRole_RightHand:
+			return Handedness::RightHanded;
+	}
+
+	return Handedness::None;
 }
 
 static utf8 GetDebugText(uint32_t eventType, const vr::VREvent_Controller_t &data, const vr::VRControllerState_t &state)
@@ -363,6 +431,8 @@ constexpr double cTouchRadius = 0.0;
 
 void OpenvrController::Update()
 {
+	OpenvrTrackedEntity::Update();
+
 	vr::VRControllerState_t state;
 
 	if (mViewer.lock()->mOpenvrSystem->GetControllerState(mIndex, &state, sizeof(state)))
@@ -421,8 +491,8 @@ void OpenvrController::Update()
 
 void OpenvrController::HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_Controller_t &data)
 {
-	vr::VRControllerState_t state;
 	bool gotState = false;
+	vr::VRControllerState_t state;
 
 	if (mViewer.lock()->mOpenvrSystem->GetControllerState(mIndex, &state, sizeof(state)))
 		gotState = true;
@@ -465,10 +535,7 @@ void OpenvrController::HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_C
 					mComponentValues->GetSource(gTouchpadPressComponent)->SetValue(false);
 					break;
 				case vr::VREvent_ButtonTouch:
-					if (gotState)
-						mComponentValues->GetSource(gTouchpadComponent)->SetValue(vec<double, 2>({state.rAxis[0].x, state.rAxis[0].y}));
-					else
-						mComponentValues->GetSource(gTouchpadComponent)->SetValue(vec<double, 2>({0, 0}));
+					mComponentValues->GetSource(gTouchpadComponent)->SetValue(vec<double, 2>({state.rAxis[0].x, state.rAxis[0].y}));
 					break;
 				case vr::VREvent_ButtonUntouch:
 					mComponentValues->GetSource(gTouchpadComponent)->SetValue(nullopt);

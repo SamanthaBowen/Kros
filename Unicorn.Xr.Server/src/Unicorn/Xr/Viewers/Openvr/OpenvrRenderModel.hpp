@@ -1,0 +1,50 @@
+#ifndef Unicorn_Xr_Viewers_Openvr_OpenvrRenderModel_hpp
+#define Unicorn_Xr_Viewers_Openvr_OpenvrRenderModel_hpp
+
+#include <optional>
+#include "Unicorn/Xr/Entity.hpp"
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace Viewers
+{
+namespace Openvr
+{
+	class OpenvrTrackedEntity;
+	class OpenvrController;
+
+	class OpenvrRenderModel :
+		public Entity
+	{
+		friend class Openvr::OpenvrTrackedEntity;
+		friend class Openvr::OpenvrController;
+
+		public:
+			bool GetIsAutoVisibility() const;
+			void SetIsAutoVisibility(bool isAutoVisibility);
+		protected:
+			virtual void HandleSceneChanged() override;
+		private:
+			bool mIsAutoVisibility;
+
+			std::weak_ptr<OpenvrTrackedEntity> mTrackedEntity;
+
+			std::string mRenderModelName;
+			std::optional<std::string> mComponentName;
+			std::string mComponentRenderModelName;
+
+			Ogre::SceneNode *mOgreInner;
+			Ogre::Entity *mOgreEntity;
+
+			OpenvrRenderModel(std::shared_ptr<OpenvrTrackedEntity> trackedEntity, const std::string &renderModelName, const std::optional<std::string> &componentName);
+
+			void Update();
+	};
+}
+}
+}
+}
+
+#endif

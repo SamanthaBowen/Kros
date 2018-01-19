@@ -14,63 +14,22 @@
 
 #include <openvr.h>
 
+#include "Openvr/Convert.hpp"
 #include "Openvr/OpenvrTrackedEntity.hpp"
 #include "Openvr/OpenvrController.hpp"
+#include "Openvr/OpenvrTrackingReference.hpp"
+
 #include "Unicorn/Xr/Widgets/TextCaret.hpp"
 
 using namespace std;
 using namespace boost::qvm;
+using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Viewers;
 using namespace Unicorn::Xr::Viewers::Openvr;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
-
-namespace
-{
-	Ogre::Matrix4 ToOgre(const vr::HmdMatrix34_t &openvr)
-	{
-		return
-			Ogre::Matrix4
-			(
-				openvr.m[0][0], openvr.m[0][1], openvr.m[0][2], openvr.m[0][3],
-				openvr.m[1][0], openvr.m[1][1], openvr.m[1][2], openvr.m[1][3],
-				openvr.m[2][0], openvr.m[2][1], openvr.m[2][2], openvr.m[2][3],
-				0, 0, 0, 1
-			);
-	}
-
-	Ogre::Matrix4 ToOgre(const vr::HmdMatrix44_t &openvr)
-	{
-		return
-			Ogre::Matrix4
-			(
-				openvr.m[0][0], openvr.m[0][1], openvr.m[0][2], openvr.m[0][3],
-				openvr.m[1][0], openvr.m[1][1], openvr.m[1][2], openvr.m[1][3],
-				openvr.m[2][0], openvr.m[2][1], openvr.m[2][2], openvr.m[2][3],
-				openvr.m[3][0], openvr.m[3][1], openvr.m[3][2], openvr.m[3][3]
-			);
-	}
-
-	Pose ToXrPose(const Ogre::Matrix4 &ogre)
-	{
-		auto ogrePosition = ogre.getTrans();
-		auto ogreOrientation = ogre.extractQuaternion();
-
-		return
-			Pose
-			(
-				{ogrePosition.x, ogrePosition.y, ogrePosition.z},
-				{ogreOrientation.w, ogreOrientation.x, ogreOrientation.y, ogreOrientation.z}
-			);
-	}
-
-	Pose ToXrPose(const vr::HmdMatrix34_t &openvr)
-	{
-		return ToXrPose(ToOgre(openvr));
-	}
-}
 
 static Ogre::TexturePtr InitializeTexture(vr::Texture_t *openvrTexture, uint32_t width, uint32_t height)
 {
@@ -205,10 +164,10 @@ void OpenvrSimulatorViewer::Update()
 					break;
 				case vr::TrackedDeviceClass_Controller:
 				case vr::TrackedDeviceClass_GenericTracker:
+				case vr::TrackedDeviceClass_TrackingReference:
 					if (auto trackedEntity = mTrackedEntities[deviceIndex])
 						trackedEntity->SetPose(ToXrPose(pose.mDeviceToAbsoluteTracking).RelativeTo(GetPose()));
 					break;
-				case vr::TrackedDeviceClass_TrackingReference:
 					break;
 				case vr::TrackedDeviceClass_DisplayRedirect:
 					break;
@@ -275,15 +234,32 @@ void OpenvrSimulatorViewer::Update()
 				if (auto trackedEntity = static_pointer_cast<OpenvrController>(mTrackedEntities[deviceIndex]))
 				{
 					trackedEntity->Update();
-					if (lastControllerPosition)
+					//if (lastControllerPosition)
+					//{
+					//	double distance = mag(trackedEntity->GetPosition() - *lastControllerPosition);
+					//	trackedEntity->GetDebugLabel()->SetValue("Distance: " + std::to_string(distance*100) + "cm");
+					//}
+					//else
 					{
-						double distance = mag(trackedEntity->GetPosition() - *lastControllerPosition);
-						trackedEntity->GetDebugLabel()->SetValue("Distance: " + std::to_string(distance*100) + "cm");
-					}
-					else
-					{
+						utf8 statusText;
+
+						switch (trackedEntity->GetHandedness())
+						{
+							case Handedness::None:
+								statusText = "Handedness: N";
+								break;
+							case Handedness::LeftHanded:
+								statusText = "Handedness: L";
+								break;
+							case Handedness::RightHanded:
+								statusText = "Handedness: R";
+								break;
+						}
+						statusText += "\n   Battery: " + std::to_string(trackedEntity->GetBatteryRatio());
+
 						lastControllerPosition = trackedEntity->GetPosition();
-						trackedEntity->GetDebugLabel()->SetValue(u8"Unicorn XR ÿΔא");
+						//trackedEntity->GetDebugLabel()->SetValue(u8"Unicorn XR ÿΔא");
+						trackedEntity->GetDebugLabel()->SetValue(statusText);
 					}
 				}
 				break;
@@ -335,18 +311,19 @@ void OpenvrSimulatorViewer::AddDevice(uint32_t index)
 
 		switch (mOpenvrSystem->GetTrackedDeviceClass(index))
 		{
+			case vr::TrackedDeviceClass_Invalid:
+				break;
 			case vr::TrackedDeviceClass_HMD:
 				// TODO: ?
 				break;
 			case vr::TrackedDeviceClass_Controller:
 				mTrackedEntities[index] = AddChild(yield_shared(new OpenvrController(thisSp, index)));
 				break;
-			case vr::TrackedDeviceClass_Invalid:
 			case vr::TrackedDeviceClass_GenericTracker:
 				mTrackedEntities[index] = AddChild(yield_shared(new OpenvrTrackedEntity(thisSp, index)));
 				break;
 			case vr::TrackedDeviceClass_TrackingReference:
-				// TODO: ?
+				mTrackedEntities[index] = AddChild(yield_shared(new OpenvrTrackingReference(thisSp, index)));
 				break;
 			case vr::TrackedDeviceClass_DisplayRedirect:
 				// TODO: ?

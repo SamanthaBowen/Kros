@@ -2,11 +2,14 @@
 #define Unicorn_Xr_Viewers_Openvr_OpenvrController_hpp
 
 #include "OpenvrTrackedEntity.hpp"
+
+#include "Unicorn/Xr/Handedness.hpp"
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 
 namespace vr
 {
 	struct VREvent_Controller_t;
+	struct VRControllerState001_t;
 }
 
 namespace Unicorn
@@ -25,12 +28,17 @@ namespace Xr
 	{
 		namespace Openvr
 		{
+			class OpenvrRenderModel;
+
 			class OpenvrController :
 				public OpenvrTrackedEntity
 			{
 				friend class Viewers::OpenvrSimulatorViewer;
+				friend class Openvr::OpenvrRenderModel;
 
 				public:
+					Handedness GetHandedness();
+
 					const std::shared_ptr<Widgets::Features::Label> &GetDebugLabel();
 				protected:
 					OpenvrController(const std::shared_ptr<OpenvrSimulatorViewer> &viewer, uint32_t index);
@@ -44,6 +52,7 @@ namespace Xr
 					Ogre::SceneNode *mOgreInner;
 					Ogre::Entity *mOgreEntity;
 
+					ssize_t mDebugIndex;
 					std::shared_ptr<Widgets::Features::Label> mDebugLabel;
 
 					std::shared_ptr<Gestures::AbsolutePointing> mXrGesturePointing;

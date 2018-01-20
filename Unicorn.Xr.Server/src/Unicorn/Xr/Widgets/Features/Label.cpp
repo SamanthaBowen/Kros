@@ -12,12 +12,12 @@ using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Widgets::Features::detail;
 
 Label::Label() :
-	Label("Label")
+	Label("Unnamed Label", u8"Unicorn XR ÿΔא")
 {
 }
 
 Label::Label(const utf8 &name) :
-	Label(name, u8"Unicorn XR ÿΔא")
+	Label(name, "A Label Named \"" + name + "\"")
 {
 }
 

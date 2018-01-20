@@ -46,18 +46,18 @@ OpenvrTrackedEntity::OpenvrTrackedEntity(const utf8 &name, const shared_ptr<Open
 	mViewer(viewer),
 	mIndex(index)
 {
-	auto renderModelName = GetRenderModelName();
 	auto openvrRenderModels = vr::VRRenderModels();
+	auto renderModelName = GetRenderModelName();
 	auto componentNames = GetComponentNames();
 
 	if (componentNames.empty())
-		AddRenderModel(renderModelName);
+		AddRenderModel();
 	else
 	{
 		for (auto componentName : componentNames)
 		{
 			if (openvrRenderModels->GetComponentRenderModelName(renderModelName.c_str(), componentName.c_str(), nullptr, 0))
-				AddRenderModel(renderModelName, componentName);
+				AddRenderModel(componentName);
 		}
 	}
 }
@@ -71,10 +71,10 @@ float OpenvrTrackedEntity::GetBatteryRatio()
 void OpenvrTrackedEntity::Update()
 {
 	for (const auto &renderModel : mRenderModels)
-		renderModel->Update();
+		renderModel.second->Update();
 }
 
-shared_ptr<OpenvrRenderModel> OpenvrTrackedEntity::AddRenderModel(const string &renderModelName, const optional<string> &componentName)
+shared_ptr<OpenvrRenderModel> OpenvrTrackedEntity::AddRenderModel(const optional<string> &componentName)
 {
 	auto renderModel =
 		AddChild
@@ -84,12 +84,12 @@ shared_ptr<OpenvrRenderModel> OpenvrTrackedEntity::AddRenderModel(const string &
 				new OpenvrRenderModel
 				(
 					static_pointer_cast<OpenvrTrackedEntity>(shared_from_this()),
-					renderModelName, componentName
+					GetRenderModelName(), componentName
 				)
 			)
 		);
 
-	mRenderModels.emplace(renderModel);
+	mRenderModels.emplace(componentName, renderModel);
 	return renderModel;
 }
 

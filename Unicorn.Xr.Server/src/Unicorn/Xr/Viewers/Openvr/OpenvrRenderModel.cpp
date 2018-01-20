@@ -23,11 +23,13 @@
 #include "OpenvrController.hpp"
 
 #include "Unicorn/Xr/detail/Theme.hpp"
+#include "Unicorn/Xr/Widgets/Features/Label.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Viewers::Openvr;
+using namespace Unicorn::Xr::Widgets::Features;
 
 namespace
 {
@@ -37,17 +39,8 @@ namespace
 		return x*x;
 	}
 
-	void LoadRenderModelTexture(vr::TextureID_t textureId)
+	Ogre::MaterialPtr LoadRenderModelTexture(vr::TextureID_t textureId)
 	{
-		Ogre::MaterialPtr material =
-			Ogre::MaterialManager::getSingleton().getByName
-			(
-				"Openvr_Material_" + std::to_string(textureId), Theme::ResourceGroupName
-			);
-
-		if (material)
-			return;
-
 		auto openvrRenderModels = vr::VRRenderModels();
 		vr::RenderModel_TextureMap_t *openvrTexture;
 		vr::EVRRenderModelError renderModelError;
@@ -89,7 +82,7 @@ namespace
 
 			pixelBuffer->unlock();
 
-			material =
+			Ogre::MaterialPtr material =
 				Ogre::MaterialManager::getSingleton().create
 				(
 					"Openvr_Material_" + std::to_string(textureId), Theme::ResourceGroupName
@@ -102,7 +95,25 @@ namespace
 			p0->createTextureUnitState("Openvr_Texture_" + std::to_string(textureId));
 
 			openvrRenderModels->FreeTexture(openvrTexture);
+
+			return material;
 		}
+
+		return nullptr;
+	}
+
+	Ogre::MaterialPtr GetRenderModelMaterial(vr::TextureID_t textureId)
+	{
+		Ogre::MaterialPtr material =
+			Ogre::MaterialManager::getSingleton().getByName
+			(
+				"Openvr_Material_" + std::to_string(textureId), Theme::ResourceGroupName
+			);
+
+		if (material)
+			return material;
+		else
+			return LoadRenderModelTexture(textureId);
 	}
 
 	void LoadRenderModel(Ogre::Mesh &mesh, const string &renderModelName)
@@ -184,7 +195,7 @@ namespace
 			mesh._setBounds(Ogre::AxisAlignedBox(minX, minY, minZ, maxX, maxY, maxZ));
 			mesh._setBoundingSphereRadius(radius);
 
-			LoadRenderModelTexture(renderModel->diffuseTextureId);
+			GetRenderModelMaterial(renderModel->diffuseTextureId);
 			subMesh->setMaterialName("Openvr_Material_" + std::to_string(renderModel->diffuseTextureId));
 
 			mesh.load();
@@ -224,6 +235,7 @@ OpenvrRenderModel::OpenvrRenderModel(shared_ptr<OpenvrTrackedEntity> trackedEnti
 	mTrackedEntity(trackedEntity),
 	mRenderModelName(move(renderModelName)),
 	mComponentName(move(componentName)),
+	mTextureId(-1),
 	mOgreInner(),
 	mOgreEntity(nullptr)
 {
@@ -254,6 +266,32 @@ void OpenvrRenderModel::SetIsAutoVisibility(bool isAutoVisibility)
 	mIsAutoVisibility = isAutoVisibility;
 }
 
+int32_t OpenvrRenderModel::GetTextureId()
+{
+	return mTextureId;
+}
+
+void OpenvrRenderModel::SetTextureId(int32_t textureId)
+{
+	mTextureId = textureId;
+
+	if (mOgreEntity)
+	{
+		Ogre::MaterialPtr material;
+
+		if (mTextureId >= 0 && (material = GetRenderModelMaterial(mTextureId)))
+			mOgreEntity->setMaterial(material);
+		else
+		{
+			mOgreInner->removeAndDestroyAllChildren();
+			mOgreEntity = mOgreInner->getCreator()->createEntity(GetRenderModelMesh(mComponentRenderModelName));
+			mOgreInner->attachObject(mOgreEntity);
+			// TODO: Easier management of internal OGRE entities.
+			// TODO: mOgreEntity->setVisible(this->GetCalcuatedVisible());
+		}
+	}
+}
+
 void OpenvrRenderModel::HandleSceneChanged()
 {
 	mOgreEntity = nullptr;
@@ -262,6 +300,13 @@ void OpenvrRenderModel::HandleSceneChanged()
 	{
 		mOgreInner = sceneNode->createChildSceneNode();
 		mOgreEntity = sceneNode->getCreator()->createEntity(GetRenderModelMesh(mComponentRenderModelName));
+
+		if (mTextureId >= 0)
+		{
+			if (auto material = GetRenderModelMaterial(mTextureId))
+				mOgreEntity->setMaterial(material);
+		}
+
 		mOgreInner->attachObject(mOgreEntity);
 	}
 }
@@ -293,6 +338,17 @@ void OpenvrRenderModel::Update()
 		if (mIsAutoVisibility)
 			SetVisible(componentState.uProperties & vr::EVRComponentProperty::VRComponentProperty_IsVisible);
 
-		SetPose(ToXrPose(componentState.mTrackingToComponentRenderModel));
+		Ogre::Matrix4 ogreLocalMatrix = ToOgre(componentState.mTrackingToComponentLocal) * Ogre::Quaternion(Ogre::Degree(180), Ogre::Vector3::UNIT_Y);
+		SetPose(ToXrPose(ogreLocalMatrix));
+
+		if (mOgreEntity)
+		{
+			auto ogreModelMatrix = ogreLocalMatrix.inverse() * ToOgre(componentState.mTrackingToComponentRenderModel);
+			auto ogreModelPosition = ogreModelMatrix.getTrans();
+			auto ogreModelOrientation = ogreModelMatrix.extractQuaternion();
+
+			mOgreInner->setPosition(ogreModelPosition);
+			mOgreInner->setOrientation(ogreModelOrientation);
+		}
 	}
 }

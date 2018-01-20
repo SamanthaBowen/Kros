@@ -1,6 +1,7 @@
 #ifndef Unicorn_Xr_Sources_Source_hpp
 #define Unicorn_Xr_Sources_Source_hpp
 
+// TODO: Switch to std::optional.
 #include <boost/optional/optional.hpp>
 #include <boost/signals2/signal.hpp>
 

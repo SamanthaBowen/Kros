@@ -38,17 +38,19 @@ namespace Openvr
 			);
 	}
 
-	inline Pose ToXrPose(const Ogre::Matrix4 &ogre)
+	inline Pose ToXrPose(const Ogre::Vector3 &position, const Ogre::Quaternion &orientation)
 	{
-		auto ogrePosition = ogre.getTrans();
-		auto ogreOrientation = ogre.extractQuaternion();
-
 		return
 			Pose
 			(
-				{ogrePosition.x, ogrePosition.y, ogrePosition.z},
-				{ogreOrientation.w, ogreOrientation.x, ogreOrientation.y, ogreOrientation.z}
+				{position.x, position.y, position.z},
+				{orientation.w, orientation.x, orientation.y, orientation.z}
 			);
+	}
+
+	inline Pose ToXrPose(const Ogre::Matrix4 &ogre)
+	{
+		return ToXrPose(ogre.getTrans(), ogre.extractQuaternion());
 	}
 
 	inline Pose ToXrPose(const vr::HmdMatrix34_t &openvr)

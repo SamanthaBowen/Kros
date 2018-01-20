@@ -234,32 +234,15 @@ void OpenvrSimulatorViewer::Update()
 				if (auto trackedEntity = static_pointer_cast<OpenvrController>(mTrackedEntities[deviceIndex]))
 				{
 					trackedEntity->Update();
-					//if (lastControllerPosition)
-					//{
-					//	double distance = mag(trackedEntity->GetPosition() - *lastControllerPosition);
-					//	trackedEntity->GetDebugLabel()->SetValue("Distance: " + std::to_string(distance*100) + "cm");
-					//}
-					//else
+					if (lastControllerPosition)
 					{
-						utf8 statusText;
-
-						switch (trackedEntity->GetHandedness())
-						{
-							case Handedness::None:
-								statusText = "Handedness: N";
-								break;
-							case Handedness::LeftHanded:
-								statusText = "Handedness: L";
-								break;
-							case Handedness::RightHanded:
-								statusText = "Handedness: R";
-								break;
-						}
-						statusText += "\n   Battery: " + std::to_string(trackedEntity->GetBatteryRatio());
-
+						//double distance = mag(trackedEntity->GetPosition() - *lastControllerPosition);
+						//trackedEntity->GetDebugLabel()->SetValue("Distance: " + std::to_string(distance*100) + "cm");
+					}
+					else
+					{
 						lastControllerPosition = trackedEntity->GetPosition();
 						//trackedEntity->GetDebugLabel()->SetValue(u8"Unicorn XR ÿΔא");
-						trackedEntity->GetDebugLabel()->SetValue(statusText);
 					}
 				}
 				break;

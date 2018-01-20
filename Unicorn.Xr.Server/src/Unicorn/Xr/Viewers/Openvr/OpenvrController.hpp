@@ -55,6 +55,8 @@ namespace Xr
 					ssize_t mDebugIndex;
 					std::shared_ptr<Widgets::Features::Label> mDebugLabel;
 
+					std::shared_ptr<Widgets::Features::Label> mStatusLabel;
+
 					std::shared_ptr<Gestures::AbsolutePointing> mXrGesturePointing;
 					std::shared_ptr<Gestures::AbsoluteTouch> mXrGestureTouch;
 					std::shared_ptr<Gestures::AbsolutePush> mXrGesturePush;

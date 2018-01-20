@@ -13,12 +13,12 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
 TextField::TextField() :
-	TextField("Text Field")
+	TextField("Unnamed Text Field")
 {
 }
 
 TextField::TextField(const utf8 &name) :
-	TextField(name, u8"Unicorn XR ÿΔא")
+	TextField(name, "")
 {
 }
 

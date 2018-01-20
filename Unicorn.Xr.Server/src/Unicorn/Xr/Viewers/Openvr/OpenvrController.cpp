@@ -173,7 +173,8 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 	),
 	mOgreInner(),
 	mOgreEntity(nullptr),
-	mDebugLabel(AddChild(yield_shared(new Label()))),
+	mDebugLabel(AddChild(yield_shared(new Label("Debug Label", "")))),
+	mStatusLabel(nullptr),
 	mXrGesturePointing
 	(
 		make_shared<Gestures::AbsolutePointing>
@@ -228,13 +229,16 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 	);
 
 	// Add touchpad button handler.
-	mComponentValues->GetSource(gTouchpadPressComponent)->AddValueChangedHandler
+	/*mComponentValues->GetSource(gTouchpadPressComponent)->AddValueChangedHandler
 	(
 		[this](auto o, auto n)
 		{
 			if (!*o && *n)
 			{
+				utf8 debugText;
+
 				auto touchpadX = X(*mComponentValues->GetSource(gTouchpadComponent)->GetValue());
+				auto touchpadY = Y(*mComponentValues->GetSource(gTouchpadComponent)->GetValue());
 
 				if (touchpadX < -0.5)
 					--mDebugIndex;
@@ -248,33 +252,48 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 
 				if (mDebugIndex == GetRenderModels().size())
 				{
-					mDebugLabel->SetValue(std::to_string(mDebugIndex) + " DEFAULT");
+					debugText += std::to_string(mDebugIndex) + " DEFAULT";
 
 					for (auto renderModel : GetRenderModels())
-						renderModel->SetIsAutoVisibility(true);
+						renderModel.second->SetIsAutoVisibility(true);
 				}
 				else
 				{
 					auto itr = GetRenderModels().begin();
 					for (size_t i = 0; i < GetRenderModels().size(); ++i)
 					{
-						(*itr)->SetIsAutoVisibility(false);
-						(*itr)->SetVisible(i == mDebugIndex);
+						itr->second->SetIsAutoVisibility(false);
+						itr->second->SetVisible(i == mDebugIndex);
 
 						if (i == mDebugIndex)
 						{
-							if ((*itr)->mComponentName)
-								mDebugLabel->SetValue(std::to_string(mDebugIndex) + " " + *(*itr)->mComponentName);
+							if (itr->first)
+								debugText += std::to_string(mDebugIndex) + " " + *(itr->first);
 							else
-								mDebugLabel->SetValue(std::to_string(mDebugIndex) + " NONCOMPONENT");
+								debugText += std::to_string(mDebugIndex) + " NONCOMPONENT";
 						}
 
 						++itr;
 					}
 				}
+
+				mDebugLabel->SetValue(debugText);
 			}
 		}
-	);
+	);*/
+
+	auto renderModels = GetRenderModels();
+
+	if (renderModels.count("status"))
+	{
+		auto statusRenderModel = renderModels.at("status");
+
+		statusRenderModel->SetIsAutoVisibility(false);
+		statusRenderModel->SetVisible(true);
+		mStatusLabel = statusRenderModel->AddChild(yield_shared(new Label("Status Label", "N 00%")));
+		mStatusLabel->SetPosition(0, 0, 0.01);
+		mStatusLabel->SetOrientation(rotz_quat(2 * acos(0.0)));
+	}
 }
 
 void OpenvrController::HandleSceneChanged()
@@ -283,11 +302,11 @@ void OpenvrController::HandleSceneChanged()
 
 	if (auto &&sceneNode = GetSceneNode())
 	{
-		//mOgreInner = sceneNode->createChildSceneNode();
-		//mOgreInner->setScale(0.01, 0.01, 0.01);
-		//mOgreEntity = sceneNode->getCreator()->createEntity(GetTheme()->GetCubeMesh());
-		//mOgreEntity->setMaterial(GetTheme()->GetDangerMaterial());
-		//mOgreInner->attachObject(mOgreEntity);
+		mOgreInner = sceneNode->createChildSceneNode();
+		mOgreInner->setScale(0.01, 0.01, 0.01);
+		mOgreEntity = sceneNode->getCreator()->createEntity(GetTheme()->GetCubeMesh());
+		mOgreEntity->setMaterial(GetTheme()->GetDangerMaterial());
+		mOgreInner->attachObject(mOgreEntity);
 	}
 }
 
@@ -432,6 +451,37 @@ constexpr double cTouchRadius = 0.0;
 void OpenvrController::Update()
 {
 	OpenvrTrackedEntity::Update();
+
+	if (mStatusLabel)
+	{
+		utf8 status;
+
+		switch (GetHandedness())
+		{
+			case Handedness::None:
+				status += "N";
+				break;
+			case Handedness::LeftHanded:
+				status += "L";
+				break;
+			case Handedness::RightHanded:
+				status += "R";
+				break;
+		}
+
+		auto battery = int(100 * GetBatteryRatio());
+
+		if (battery >= 100)
+			status += std::to_string(battery);
+		else if (battery >= 10)
+			status += " " + std::to_string(battery);
+		else
+			status += "  " + std::to_string(battery);
+
+		status += "%";
+
+		mStatusLabel->SetValue(status);
+	}
 
 	vr::VRControllerState_t state;
 

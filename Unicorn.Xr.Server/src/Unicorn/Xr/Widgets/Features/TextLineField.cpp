@@ -20,7 +20,7 @@ TextLineField::TextLineField() :
 }
 
 TextLineField::TextLineField(const utf8 &name) :
-	TextLineField(name, u8"Unicorn XR ÿΔא")
+	TextLineField(name, "")
 {
 }
 

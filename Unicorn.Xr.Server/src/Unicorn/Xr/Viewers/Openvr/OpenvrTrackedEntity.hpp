@@ -26,7 +26,7 @@ namespace Viewers
 			public:
 				float GetBatteryRatio();
 
-				const std::unordered_set<std::shared_ptr<OpenvrRenderModel>> &GetRenderModels();
+				const std::unordered_map<std::optional<std::string>, std::shared_ptr<OpenvrRenderModel>> &GetRenderModels();
 			protected:
 				std::weak_ptr<OpenvrSimulatorViewer> mViewer;
 				uint32_t mIndex;
@@ -39,12 +39,12 @@ namespace Viewers
 				std::string GetRenderModelName();
 				std::vector<std::string> GetComponentNames();
 
-				std::shared_ptr<OpenvrRenderModel> AddRenderModel(const std::string &renderModelName, const std::optional<std::string> &componentName = std::nullopt);
+				std::shared_ptr<OpenvrRenderModel> AddRenderModel(const std::optional<std::string> &componentName = std::nullopt);
 			private:
-				std::unordered_set<std::shared_ptr<OpenvrRenderModel>> mRenderModels;
+				std::unordered_map<std::optional<std::string>, std::shared_ptr<OpenvrRenderModel>> mRenderModels;
 		};
 
-		inline const std::unordered_set<std::shared_ptr<OpenvrRenderModel>> &OpenvrTrackedEntity::GetRenderModels()
+		inline const std::unordered_map<std::optional<std::string>, std::shared_ptr<OpenvrRenderModel>> &OpenvrTrackedEntity::GetRenderModels()
 		{
 			return mRenderModels;
 		}

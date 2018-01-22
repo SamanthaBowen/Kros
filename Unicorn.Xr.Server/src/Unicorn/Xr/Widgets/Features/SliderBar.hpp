@@ -82,7 +82,7 @@ namespace Features
 			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 			virtual void HandleThemeChanged() override;
-			virtual void HandleValueChanged(boost::optional<const double &> oldValue, boost::optional<const double &> newValue) override;
+			virtual void HandleValueChanged(const std::optional<double> &oldValue, const std::optional<double> &newValue) override;
 			void HandleMinOrMaxChanged();
 			void HandleSnapsToTicksChanged();
 			void HandleSliderHandleMoved(const Pose &oldPose, const Pose &newPose);

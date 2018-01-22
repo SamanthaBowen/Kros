@@ -12,7 +12,6 @@
 using namespace std;
 
 using boost::algorithm::clamp;
-using boost::optional;
 using namespace boost::qvm;
 using namespace boost::signals2;
 

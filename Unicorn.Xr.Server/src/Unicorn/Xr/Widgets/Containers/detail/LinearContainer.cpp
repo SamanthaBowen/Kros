@@ -291,21 +291,21 @@ void LinearContainer<BaseContainer>::UpdateLayout()
 				case ContentAxis::X:
 					if (X(BaseContainer::GetMaximumArrangementSize(widget)) <= widgetWidth)
 					{
-						BaseContainer::SetArrangementSize(widget, widgetWidth, boost::none, boost::none);
+						BaseContainer::SetArrangementSize(widget, widgetWidth, nullopt, nullopt);
 						expand = false;
 					}
 					break;
 				case ContentAxis::Y:
 					if (Y(BaseContainer::GetMaximumArrangementSize(widget)) <= widgetHeight)
 					{
-						BaseContainer::SetArrangementSize(widget, boost::none, widgetHeight, boost::none);
+						BaseContainer::SetArrangementSize(widget, nullopt, widgetHeight, nullopt);
 						expand = false;
 					}
 					break;
 				case ContentAxis::Z:
 					if (Z(BaseContainer::GetMaximumArrangementSize(widget)) <= widgetDepth)
 					{
-						BaseContainer::SetArrangementSize(widget, boost::none, boost::none, widgetDepth);
+						BaseContainer::SetArrangementSize(widget, nullopt, nullopt, widgetDepth);
 						expand = false;
 					}
 					break;
@@ -370,13 +370,13 @@ void LinearContainer<BaseContainer>::UpdateLayout()
 				switch (dirD.Axis)
 				{
 					case ContentAxis::X:
-						BaseContainer::SetArrangementSize(widget, boost::none, widgetHeight, widgetDepth);
+						BaseContainer::SetArrangementSize(widget, nullopt, widgetHeight, widgetDepth);
 						break;
 					case ContentAxis::Y:
-						BaseContainer::SetArrangementSize(widget, widgetWidth, boost::none, widgetDepth);
+						BaseContainer::SetArrangementSize(widget, widgetWidth, nullopt, widgetDepth);
 						break;
 					case ContentAxis::Z:
-						BaseContainer::SetArrangementSize(widget, widgetWidth, widgetHeight, boost::none);
+						BaseContainer::SetArrangementSize(widget, widgetWidth, widgetHeight, nullopt);
 						break;
 					case ContentAxis::LogicalPrimary:
 					case ContentAxis::LogicalSecondary:

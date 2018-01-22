@@ -7,8 +7,6 @@ using namespace std;
 using namespace std::placeholders;
 
 using namespace boost::adaptors;
-using boost::make_optional;
-using boost::optional;
 using namespace boost::qvm;
 
 using namespace Unicorn::Utils::Text;
@@ -97,9 +95,9 @@ void Container::SetArrangementSize(const shared_ptr<Widget> &widget, optional<do
 {
 	auto padding = mCompartmentsByWidget.at(widget)->GetPaddingSizeDelta();
 
-	width = width ? make_optional(*width - X(padding)) : boost::none;
-	height = height ? make_optional(*height - Y(padding)) : boost::none;
-	depth = depth ? make_optional(*depth - Z(padding)) : boost::none;
+	width = width ? make_optional(*width - X(padding)) : nullopt;
+	height = height ? make_optional(*height - Y(padding)) : nullopt;
+	depth = depth ? make_optional(*depth - Z(padding)) : nullopt;
 
 	widget->SetSize(width, height, depth);
 }

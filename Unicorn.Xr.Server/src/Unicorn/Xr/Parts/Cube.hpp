@@ -15,6 +15,7 @@ namespace Xr
 {
 namespace Parts
 {
+	// TODO: Replace with Xr::detail::Basics, then rename Xr::detail::Basics to Xr::detail::Parts.
 	class Cube :
 		public Entity
 	{

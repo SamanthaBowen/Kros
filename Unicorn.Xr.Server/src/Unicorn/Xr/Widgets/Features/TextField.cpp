@@ -22,16 +22,16 @@ TextField::TextField(const utf8 &name) :
 {
 }
 
+TextField::TextField(const utf8 &name, const utf8 &value) :
+	TextField(name, static_pointer_cast<Source<utf8>>(make_shared<StorageSource<utf8>>(value)))
+{
+}
+
 TextField::TextField(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	BasicTextFeature(name, source),
 	mPaper(AddChild(yield_shared(new InsideOutCube())))
 {
 	mOgreText->SetColour(Ogre::ColourValue::Black);
-}
-
-TextField::TextField(const utf8 &name, const utf8 &value) :
-	TextField(name, static_pointer_cast<Source<utf8>>(make_shared<StorageSource<utf8>>(value)))
-{
 }
 
 void TextField::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)

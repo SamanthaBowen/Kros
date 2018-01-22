@@ -160,7 +160,7 @@ namespace Widgets
 					);
 				}
 
-				virtual void HandleValueChanged(boost::optional<const Text &> oldValue, boost::optional<const Text &> newValue) override
+				virtual void HandleValueChanged(const std::optional<Text> &oldValue, const std::optional<Text> &newValue) override
 				{
 					if (mTextChangeWarrented)
 						mTextChangeWarrented = false;

@@ -42,7 +42,7 @@ namespace Sources
 					return mValue;
 				}
 
-				virtual const boost::optional<typename std::remove_const<T>::type> TryGetValue() const override
+				virtual const std::optional<typename std::remove_const<T>::type> TryGetValue() const override
 				{
 					return mValue;
 				}
@@ -79,7 +79,7 @@ namespace Sources
 			virtual void SetValue(const T &value) override
 			{
 				T oldValue = std::exchange(mValue, value);
-				mValueChanged(oldValue, mValue);
+				mValueChanged(std::make_optional(oldValue), std::make_optional(mValue));
 			}
 
 			virtual bool TrySetValue(const T &value) override

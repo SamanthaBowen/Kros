@@ -2,10 +2,10 @@
 #define Unicorn_Xr_Widgets_Widget
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 
-#include <boost/optional/optional.hpp>
 #include <boost/qvm/vec.hpp>
 #include <boost/signals2/signal.hpp>
 
@@ -94,8 +94,8 @@ namespace Xr
 				template <typename Func>
 				void RemovePreferredSizeChangedHandler(Func &&func) { mSizePreferredChanged.disconnect(func); }
 
-				virtual boost::optional<Flow::ContentFlow> GetSpecifiedFlow() const override;
-				void SetFlow(boost::optional<Flow::ContentFlow> flow);
+				virtual std::optional<Flow::ContentFlow> GetSpecifiedFlow() const override;
+				void SetFlow(std::optional<Flow::ContentFlow> flow);
 
 				template <typename Func>
 				boost::signals2::connection AddTargetedByGestureHandler(Func &&func) { return mTargetedByGesture.connect(func); }
@@ -128,7 +128,7 @@ namespace Xr
 				virtual void HandlePushStarted(const std::shared_ptr<Gestures::Push> &push);
 				virtual void HandlePushEnded(const std::shared_ptr<Gestures::Push> &push);
 			private:
-				void SetSize(boost::optional<double> width, boost::optional<double> height, boost::optional<double> depth);
+				void SetSize(std::optional<double> width, std::optional<double> height, std::optional<double> depth);
 
 				const boost::qvm::vec<bool, 3> &GetAutoSizing() const;
 				void SetAutoSizing(const boost::qvm::vec<bool, 3> &autoSizing);
@@ -154,7 +154,7 @@ namespace Xr
 				bool mIsAutoSized;
 				boost::qvm::vec<bool, 3> mAutoSizing;
 
-				boost::optional<Flow::ContentFlow> mFlowSpecified;
+				std::optional<Flow::ContentFlow> mFlowSpecified;
 
 				boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mTargetedByGesture;
 				boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mUntargetedByGesture;

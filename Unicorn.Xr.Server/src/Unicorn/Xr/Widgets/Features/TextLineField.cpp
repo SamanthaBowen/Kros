@@ -24,15 +24,15 @@ TextLineField::TextLineField(const utf8 &name) :
 {
 }
 
+TextLineField::TextLineField(const utf8 &name, const utf8 &value) :
+	TextLineField(name, static_pointer_cast<Source<utf8>>(make_shared<StorageSource<utf8>>(value)))
+{
+}
+
 TextLineField::TextLineField(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	TextField(name, source)
 {
 	mOgreText->SetMultiline(false);
-}
-
-TextLineField::TextLineField(const utf8 &name, const utf8 &value) :
-	TextLineField(name, static_pointer_cast<Source<utf8>>(make_shared<StorageSource<utf8>>(value)))
-{
 }
 
 void TextLineField::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDirection direction, TextCaret::Unit unit)

@@ -2,10 +2,10 @@
 #define Unicorn_Xr_Entity_hpp
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_set>
 
-#include <boost/optional/optional.hpp>
 #include <boost/qvm/mat.hpp>
 #include <boost/signals2/signal.hpp>
 
@@ -145,7 +145,7 @@ namespace Xr
 			void SetVisible(bool visible);
 
 			Flow::ContentFlow GetFlow() const;
-			virtual boost::optional<Flow::ContentFlow> GetSpecifiedFlow() const;
+			virtual std::optional<Flow::ContentFlow> GetSpecifiedFlow() const;
 
 			template <typename Func>
 			boost::signals2::connection AddFlowChangedHandler(Func &&func) { return mFlowChanged.connect(func); }
@@ -183,7 +183,7 @@ namespace Xr
 			template <typename Func>
 			void RemoveChildRemovedHandler(Func &&func) { mChildRemoved.disconnect(func); }
 
-			void OnSpecifiedFlowChange(const boost::optional<Flow::ContentFlow> &oldFlow, const boost::optional<Flow::ContentFlow> &newFlow);
+			void OnSpecifiedFlowChange(const std::optional<Flow::ContentFlow> &oldFlow, const std::optional<Flow::ContentFlow> &newFlow);
 
 			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) {}
 

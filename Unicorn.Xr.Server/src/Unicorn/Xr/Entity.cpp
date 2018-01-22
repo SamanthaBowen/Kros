@@ -16,7 +16,6 @@
 
 using namespace std;
 
-using boost::optional;
 using namespace boost::qvm;
 
 using namespace Unicorn::Utils::Text;
@@ -196,7 +195,7 @@ vec<double, 3> Entity::GetAbsolutePosition() const
 	{
 		vec<double, 4> position;
 		XYZ(position) = mPose.Position;
-		Z(position) = 1;
+		W(position) = 1;
 
 		return XYZ(parent->GetSelfToWorldTransformationMatrix() * position);
 	}
@@ -327,7 +326,7 @@ ContentFlow Entity::GetFlow() const
 
 optional<Flow::ContentFlow> Entity::GetSpecifiedFlow() const
 {
-	return boost::none;
+	return nullopt;
 }
 
 void Entity::OnSpecifiedFlowChange(const optional<ContentFlow> &oldFlow, const optional<ContentFlow> &newFlow)

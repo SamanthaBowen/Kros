@@ -47,7 +47,7 @@ namespace Xr
 
 					virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 					virtual void HandleThemeChanged() override;
-					virtual void HandleValueChanged(boost::optional<const bool &> oldValue, boost::optional<const bool &> newValue) override;
+					virtual void HandleValueChanged(const std::optional<bool> &oldValue, const std::optional<bool> &newValue) override;
 			};
 		}
 	}

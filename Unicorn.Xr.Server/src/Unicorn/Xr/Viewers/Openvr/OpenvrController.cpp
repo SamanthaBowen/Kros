@@ -17,6 +17,8 @@
 
 #include "Unicorn/Xr/Root.hpp"
 
+#include "Unicorn/Xr/detail/Basics/Cube.hpp"
+
 #include "Unicorn/Xr/Gestures/Pointing.hpp"
 #include "Unicorn/Xr/Gestures/Touch.hpp"
 #include "Unicorn/Xr/Gestures/Push.hpp"
@@ -25,6 +27,8 @@
 #include "Unicorn/Xr/Sources/Source.hpp"
 #include "Unicorn/Xr/Sources/StorageSource.hpp"
 
+#include "Unicorn/Xr/Widgets/RulerEnd.hpp"
+
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::uuids;
@@ -32,11 +36,13 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail::Basics;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Viewers;
 using namespace Unicorn::Xr::Viewers::Openvr;
+using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
 namespace
@@ -171,10 +177,11 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 			gGripComponent
 		)
 	),
-	mOgreInner(),
-	mOgreEntity(nullptr),
+	mCube(AddChild(yield_shared(new Cube({0.01, 0.01, 0.01})))),
 	mDebugLabel(AddChild(yield_shared(new Label("Debug Label", "")))),
 	mStatusLabel(nullptr),
+	mRulerEnd0(nullptr),
+	mRulerEnd1(nullptr),
 	mXrGesturePointing
 	(
 		make_shared<Gestures::AbsolutePointing>
@@ -197,8 +204,6 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 		)
 	)
 {
-	mDebugIndex = GetRenderModels().size();
-
 	// Add grip handler.
 	mComponentValues->GetSource(gGripComponent)->AddValueChangedHandler
 	(
@@ -228,59 +233,39 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 		}
 	);
 
-	// Add touchpad button handler.
-	/*mComponentValues->GetSource(gTouchpadPressComponent)->AddValueChangedHandler
+	// Add trigger handler.
+	mComponentValues->GetSource(gTriggerComponent)->AddValueChangedHandler
 	(
 		[this](auto o, auto n)
 		{
-			if (!*o && *n)
+			if ((*o < 1.0) && (*n >= 1.0))
 			{
-				utf8 debugText;
+				if (mRulerEnd0)
+					mRulerEnd0->SetParent(nullptr);
+				if (mRulerEnd1)
+					mRulerEnd1->SetParent(nullptr);
 
-				auto touchpadX = X(*mComponentValues->GetSource(gTouchpadComponent)->GetValue());
-				auto touchpadY = Y(*mComponentValues->GetSource(gTouchpadComponent)->GetValue());
+				auto rulerEnds = RulerEnd::CreateRuler();
+				mRulerEnd0 = move(rulerEnds.first);
+				mRulerEnd1 = move(rulerEnds.second);
 
-				if (touchpadX < -0.5)
-					--mDebugIndex;
-				else if (0.5 < touchpadX)
-					++mDebugIndex;
+				GetRoot()->AddChild(mRulerEnd0);
+				mRulerEnd0->SetPosition(GetAbsolutePosition());
 
-				// TODO: Integer Wrap Function
-				while (mDebugIndex < 0)
-					mDebugIndex += GetRenderModels().size() + 1;
-				mDebugIndex = mDebugIndex % (GetRenderModels().size() + 1);
-
-				if (mDebugIndex == GetRenderModels().size())
+				AddChild(mRulerEnd1);
+			}
+			else if ((*o >= 0.5) && (*n < 0.5))
+			{
+				if (mRulerEnd1 && (mRulerEnd1->GetParent() == shared_from_this()))
 				{
-					debugText += std::to_string(mDebugIndex) + " DEFAULT";
+					auto rulerEnd1Position = mRulerEnd1->GetAbsolutePosition();
 
-					for (auto renderModel : GetRenderModels())
-						renderModel.second->SetIsAutoVisibility(true);
+					mRulerEnd1->SetParent(GetRoot());
+					mRulerEnd1->SetPosition(rulerEnd1Position);
 				}
-				else
-				{
-					auto itr = GetRenderModels().begin();
-					for (size_t i = 0; i < GetRenderModels().size(); ++i)
-					{
-						itr->second->SetIsAutoVisibility(false);
-						itr->second->SetVisible(i == mDebugIndex);
-
-						if (i == mDebugIndex)
-						{
-							if (itr->first)
-								debugText += std::to_string(mDebugIndex) + " " + *(itr->first);
-							else
-								debugText += std::to_string(mDebugIndex) + " NONCOMPONENT";
-						}
-
-						++itr;
-					}
-				}
-
-				mDebugLabel->SetValue(debugText);
 			}
 		}
-	);*/
+	);
 
 	auto renderModels = GetRenderModels();
 
@@ -296,18 +281,9 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 	}
 }
 
-void OpenvrController::HandleSceneChanged()
+void OpenvrController::HandleThemeChanged()
 {
-	mOgreEntity = nullptr;
-
-	if (auto &&sceneNode = GetSceneNode())
-	{
-		mOgreInner = sceneNode->createChildSceneNode();
-		mOgreInner->setScale(0.01, 0.01, 0.01);
-		mOgreEntity = sceneNode->getCreator()->createEntity(GetTheme()->GetCubeMesh());
-		mOgreEntity->setMaterial(GetTheme()->GetDangerMaterial());
-		mOgreInner->attachObject(mOgreEntity);
-	}
+	mCube->SetMaterial(GetTheme()->GetDangerMaterial());
 }
 
 Handedness OpenvrController::GetHandedness()
@@ -452,6 +428,11 @@ void OpenvrController::Update()
 {
 	OpenvrTrackedEntity::Update();
 
+	if (mRulerEnd0 && mRulerEnd1)
+		mDebugLabel->SetValue(std::to_string(mag(mRulerEnd1->GetAbsolutePosition() - mRulerEnd0->GetAbsolutePosition())));
+
+	mDebugLabel->SetPosition(0, Y(mDebugLabel->GetSize())/2, 0);
+
 	if (mStatusLabel)
 	{
 		utf8 status;
@@ -492,8 +473,6 @@ void OpenvrController::Update()
 
 		mComponentValues->GetSource(gTriggerComponent)->SetValue({state.rAxis[1].x});
 	}
-
-	mDebugLabel->SetPosition(0, Y(mDebugLabel->GetSize())/2, 0);
 
 	auto absPose = GetAbsolutePose();
 

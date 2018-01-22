@@ -1,8 +1,6 @@
 #include "ToggleButton.hpp"
 
 using namespace std;
-
-using boost::optional;
 using namespace boost::qvm;
 
 using namespace Unicorn::Utils::Text;
@@ -102,7 +100,7 @@ void ToggleButton::HandleThemeChanged()
 		mButtonBase->SetMaxTravel(GetTheme()->GetButtonMaxTravel());
 }
 
-void ToggleButton::HandleValueChanged(optional<const bool &> oldValue, optional<const bool &> newValue)
+void ToggleButton::HandleValueChanged(const optional<bool> &oldValue, const optional<bool> &newValue)
 {
 	if (GetValue())
 	{

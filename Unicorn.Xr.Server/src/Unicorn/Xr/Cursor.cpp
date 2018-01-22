@@ -5,15 +5,17 @@
 #include <OgreSceneNode.h>
 
 #include "detail/Theme.hpp"
+#include "detail/Basics/Cube.hpp"
 
 using namespace std;
+
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail::Basics;
 
 Cursor::Cursor() :
 	Entity("Cursor"),
 	mMode(Mode::Normal),
-	mOgreInner(),
-	mOgreEntity(nullptr)
+	mCube(AddChild(yield_shared(new Cube({0.01, 0.01, 0.01}))))
 {
 }
 
@@ -29,36 +31,21 @@ void Cursor::SetMode(Cursor::Mode mode)
 	UpdateMode();
 }
 
-void Cursor::HandleSceneChanged()
+void Cursor::HandleThemeChanged()
 {
-	mOgreEntity = nullptr;
-
-	if (auto &&sceneNode = GetSceneNode())
-	{
-		mOgreInner = sceneNode->createChildSceneNode();
-		mOgreInner->setScale(0.01, 0.01, 0.01);
-		mOgreEntity = sceneNode->getCreator()->createEntity(GetTheme()->GetCubeMesh());
-		mOgreEntity->setMaterial(GetTheme()->GetTestMaterial());
-		mOgreInner->attachObject(mOgreEntity);
-
-		UpdateMode();
-	}
+	UpdateMode();
 }
 
 void Cursor::UpdateMode()
 {
-	if (mOgreEntity)
+	switch (mMode)
 	{
-		switch (mMode)
-		{
-			case Mode::Normal:
-			default:
-				mOgreEntity->setMaterial(GetTheme()->GetTestMaterial());
-				break;
-			case Mode::Push:
-				mOgreEntity->setMaterial(GetTheme()->GetDangerMaterial());
-				break;
-		}
-
+		case Mode::Normal:
+		default:
+			mCube->SetMaterial(GetTheme()->GetTestMaterial());
+			break;
+		case Mode::Push:
+			mCube->SetMaterial(GetTheme()->GetDangerMaterial());
+			break;
 	}
 }

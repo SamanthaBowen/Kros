@@ -16,12 +16,25 @@ namespace Unicorn
 {
 namespace Xr
 {
+	namespace detail
+	{
+	namespace Basics
+	{
+		class Cube;
+	}
+	}
+
 	namespace Gestures
 	{
 		class AbsolutePointing;
 		class AbsoluteTouch;
 		class AbsoluteGrab;
 		class AbsolutePush;
+	}
+
+	namespace Widgets
+	{
+		class RulerEnd;
 	}
 
 	namespace Viewers
@@ -43,19 +56,18 @@ namespace Xr
 				protected:
 					OpenvrController(const std::shared_ptr<OpenvrSimulatorViewer> &viewer, uint32_t index);
 
-					virtual void HandleSceneChanged() override;
+					virtual void HandleThemeChanged() override;
 				private:
 					class ComponentValues;
 
 					std::unique_ptr<ComponentValues> mComponentValues;
 
-					Ogre::SceneNode *mOgreInner;
-					Ogre::Entity *mOgreEntity;
-
-					ssize_t mDebugIndex;
+					std::shared_ptr<detail::Basics::Cube> mCube;
 					std::shared_ptr<Widgets::Features::Label> mDebugLabel;
-
 					std::shared_ptr<Widgets::Features::Label> mStatusLabel;
+
+					std::shared_ptr<Widgets::RulerEnd> mRulerEnd0;
+					std::shared_ptr<Widgets::RulerEnd> mRulerEnd1;
 
 					std::shared_ptr<Gestures::AbsolutePointing> mXrGesturePointing;
 					std::shared_ptr<Gestures::AbsoluteTouch> mXrGestureTouch;

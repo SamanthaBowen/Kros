@@ -34,6 +34,8 @@ namespace Xr
 					};
 
 					BasicTextFeature(const Utils::Text::utf8 &name);
+					BasicTextFeature(const Utils::Text::utf8 &name, const Utils::Text::utf8 &value);
+					BasicTextFeature(const Utils::Text::utf8 &name, const Utils::Text::utf32 &value);
 					BasicTextFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<Utils::Text::utf8>> &source);
 
 					template <typename U>
@@ -41,9 +43,6 @@ namespace Xr
 						BasicTextFeature(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(source))
 					{
 					}
-
-					BasicTextFeature(const Utils::Text::utf8 &name, const Utils::Text::utf8 &value);
-					BasicTextFeature(const Utils::Text::utf8 &name, const Utils::Text::utf32 &value);
 
 					virtual ~BasicTextFeature() = default;
 
@@ -79,7 +78,7 @@ namespace Xr
 
 					virtual void HandleSceneChanged() override;
 
-					virtual void HandleValueChanged(boost::optional<const Utils::Text::utf8 &> oldValue, boost::optional<const Utils::Text::utf8 &> newValue) override;
+					virtual void HandleValueChanged(const std::optional<Utils::Text::utf8> &oldValue, const std::optional<Utils::Text::utf8> &newValue) override;
 					virtual void HandleThemeChanged() override;
 
 					void UpdateAlignmentAll();

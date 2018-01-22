@@ -10,7 +10,6 @@
 #include "Unicorn/Xr/Widgets/Fencing/Fence.hpp"
 
 using namespace std;
-using boost::make_optional;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
@@ -77,9 +76,9 @@ void Compartment::SetFenceVisible(bool fenceVisible)
 
 		mInner->SetSize
 		(
-			X(autoSizing) ? boost::none : make_optional(X(sizeNonauto)),
-			Y(autoSizing) ? boost::none : make_optional(Y(sizeNonauto)),
-			Z(autoSizing) ? boost::none : make_optional(Z(sizeNonauto))
+			X(autoSizing) ? nullopt : make_optional(X(sizeNonauto)),
+			Y(autoSizing) ? nullopt : make_optional(Y(sizeNonauto)),
+			Z(autoSizing) ? nullopt : make_optional(Z(sizeNonauto))
 		);
 	}
 	else

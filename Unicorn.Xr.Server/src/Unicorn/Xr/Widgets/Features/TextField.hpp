@@ -21,6 +21,7 @@ namespace Features
 		public:
 			TextField();
 			TextField(const Utils::Text::utf8 &name);
+			TextField(const Utils::Text::utf8 &name, const Utils::Text::utf8 &value);
 			TextField(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<Utils::Text::utf8>> &source);
 
 			template <typename U>
@@ -28,8 +29,6 @@ namespace Features
 				TextField(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(source))
 			{
 			}
-
-			TextField(const Utils::Text::utf8 &name, const Utils::Text::utf8 &value);
 		protected:
 			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 		private:

@@ -112,7 +112,7 @@ namespace Features
 
 				\return If able to read, the current value of the binded Source. Otherwise, an empty optional.
 			*/
-			const boost::optional<T> TryGetValue() const
+			const std::optional<T> TryGetValue() const
 			{
 				return mWrapperSource.TryGetValue();
 			}
@@ -142,7 +142,7 @@ namespace Features
 				return &mWrapperSource;
 			}
 
-			virtual void HandleValueChanged(boost::optional<const T &> oldValue, boost::optional<const T &> newValue)
+			virtual void HandleValueChanged(const std::optional<T> &oldValue, const std::optional<T> &newValue)
 			{
 			}
 	};

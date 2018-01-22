@@ -1,8 +1,9 @@
 #ifndef Unicorn_Xr_Widgets_Containers_Container_hpp
 #define Unicorn_Xr_Widgets_Containers_Container_hpp
 
+#include <optional>
 #include <unordered_map>
-#include <boost/optional/optional.hpp>
+
 #include <boost/range/adaptor/map.hpp>
 
 #include "Unicorn/Xr/Widgets/Widget.hpp"
@@ -64,7 +65,7 @@ namespace Widgets
 
 				void SetArrangementBox(const std::shared_ptr<Widget> &widget, const Geometry::Box &box);
 				void SetArrangementSize(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &size);
-				void SetArrangementSize(const std::shared_ptr<Widget> &widget, boost::optional<double> width, boost::optional<double> height, boost::optional<double> depth);
+				void SetArrangementSize(const std::shared_ptr<Widget> &widget, std::optional<double> width, std::optional<double> height, std::optional<double> depth);
 
 				void SetAutoSizing(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<bool, 3> &autoSizing);
 

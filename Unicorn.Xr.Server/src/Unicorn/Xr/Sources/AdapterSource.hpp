@@ -43,7 +43,7 @@ namespace Sources
 
 			std::function<bool(void *t)> mCanGet;
 			std::function<T(void *t)> mGet;
-			std::function<boost::optional<T>(void *t)> mTryGet;
+			std::function<std::optional<T>(void *t)> mTryGet;
 
 			std::function<bool(void *t)> mCanSet;
 			std::function<void(void *t, const T &v)> mSet;
@@ -57,7 +57,7 @@ namespace Sources
 			{
 				mCanGet = [](void *t) { return false; };
 				mGet = nullptr;
-				mTryGet = [](void *t) { return boost::none; };
+				mTryGet = [](void *t) { return std::nullopt; };
 			}
 
 			template <typename U, typename Get>
@@ -72,53 +72,37 @@ namespace Sources
 						[convertGet](void *t)
 						{
 							auto opt = static_cast<Source<U>*>(t)->TryGetValue();
-							return opt ? boost::make_optional(convertGet(*opt)) : boost::none;
+							return opt ? std::make_optional(convertGet(*opt)) : std::nullopt;
 						};
 
 					mInnerValueChangedConnection =
 						inner->AddValueChangedHandler
 						(
-							[this, convertGet](boost::optional<const U &> oldValue, boost::optional<const U &> newValue)
+							[this, convertGet](const std::optional<U> &oldValue, const std::optional<U> &newValue)
 							{
 								if (oldValue)
 								{
-									const T &oldT = convertGet(*oldValue);
+									std::optional<T> oldT = convertGet(*oldValue);
 
 									if (newValue)
 									{
-										const T &newT = convertGet(*newValue);
+										std::optional<T> newT = convertGet(*newValue);
 
-										mValueChanged
-										(
-											boost::optional<const T &>(oldT), boost::optional<const T &>(newT)
-										);
+										mValueChanged(oldT, newT);
 									}
 									else
-									{
-										mValueChanged
-										(
-											boost::optional<const T &>(oldT), boost::none
-										);
-									}
+										mValueChanged(oldT, std::nullopt);
 								}
 								else
 								{
 									if (newValue)
 									{
-										const T &newT = convertGet(*newValue);
+										std::optional<T> newT = convertGet(*newValue);
 
-										mValueChanged
-										(
-											boost::none, boost::optional<const T &>(newT)
-										);
+										mValueChanged(std::nullopt, newT);
 									}
 									else
-									{
-										mValueChanged
-										(
-											boost::none, boost::none
-										);
-									}
+										mValueChanged(std::nullopt, std::nullopt);
 								}
 							}
 						);
@@ -175,7 +159,7 @@ namespace Sources
 				return mGet(mInnerSource.get());
 			}
 
-			virtual const boost::optional<T> TryGetValue() const override
+			virtual const std::optional<T> TryGetValue() const override
 			{
 				return mTryGet(mInnerSource.get());
 			}

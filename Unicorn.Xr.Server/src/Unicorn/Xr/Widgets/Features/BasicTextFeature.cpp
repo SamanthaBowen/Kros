@@ -27,6 +27,16 @@ BasicTextFeature::BasicTextFeature(const utf8 &name) :
 {
 }
 
+BasicTextFeature::BasicTextFeature(const utf8 &name, const utf8 &value) :
+	BasicTextFeature(name, static_pointer_cast<Source<utf8>>(make_shared<StorageSource<utf8>>(value)))
+{
+}
+
+BasicTextFeature::BasicTextFeature(const utf8 &name, const utf32 &value) :
+	BasicTextFeature(name, utf8(value))
+{
+}
+
 BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	TextFeature(name, source),
 	mOgreText(make_unique<MovableText>()),
@@ -52,7 +62,7 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 	mOgreText->SetColour(Ogre::ColourValue::White);
 	mOgreText->SetLineHeightRatio(1);
 
-	mOgreText->SetText(boost::optional<utf32>(TryGetValue()).value_or(U"<unreadable source>"));
+	mOgreText->SetText(optional<utf32>(TryGetValue()).value_or(U"<unreadable source>"));
 
 	mAlignmentSource.AddValueChangedHandler
 	(
@@ -87,16 +97,6 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 			UpdateOverflow();
 		}
 	);
-}
-
-BasicTextFeature::BasicTextFeature(const utf8 &name, const utf8 &value) :
-	BasicTextFeature(name, static_pointer_cast<Source<utf8>>(make_shared<StorageSource<utf8>>(value)))
-{
-}
-
-BasicTextFeature::BasicTextFeature(const utf8 &name, const utf32 &value) :
-	BasicTextFeature(name, utf8(value))
-{
 }
 
 any_text_iterator BasicTextFeature::GetCaretTextPosition(const vec<double, 3> &spacePosition)
@@ -315,7 +315,7 @@ void BasicTextFeature::HandleSceneChanged()
 	UpdateOverflow();
 }
 
-void BasicTextFeature::HandleValueChanged(boost::optional<const Utils::Text::utf8 &> oldValue, boost::optional<const Utils::Text::utf8 &> newValue)
+void BasicTextFeature::HandleValueChanged(const optional<utf8> &oldValue, const optional<utf8> &newValue)
 {
 	TextFeature::HandleValueChanged(oldValue, newValue);
 

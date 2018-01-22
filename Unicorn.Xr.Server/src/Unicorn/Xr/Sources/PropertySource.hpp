@@ -48,12 +48,12 @@ namespace Sources
 				return mGet();
 			}
 
-			virtual const boost::optional<T> TryGetValue() const override
+			virtual const std::optional<T> TryGetValue() const override
 			{
 				if (mGet)
 					return mGet();
 				else
-					return boost::none;
+					return std::nullopt;
 			}
 
 			virtual bool CanSetValue() const override

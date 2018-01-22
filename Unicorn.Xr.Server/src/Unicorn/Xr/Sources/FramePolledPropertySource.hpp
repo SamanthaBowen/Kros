@@ -51,12 +51,12 @@ namespace Sources
 				return mGet();
 			}
 
-			virtual const boost::optional<T> TryGetValue() const override
+			virtual const std::optional<T> TryGetValue() const override
 			{
 				if (mGet)
 					return mGet();
 				else
-					return boost::none;
+					return std::nullopt;
 			}
 
 			virtual bool CanSetValue() const override
@@ -87,13 +87,7 @@ namespace Sources
 		private:
 			virtual bool frameStarted(const Ogre::FrameEvent& evt) override
 			{
-				const auto &valOpt = TryGetValue();
-
-				mValueChanged
-				(
-					boost::none,
-					valOpt ? boost::optional<const T &>(*valOpt) : boost::none
-				);
+				mValueChanged(std::nullopt, TryGetValue());
 
 				return true;
 			}

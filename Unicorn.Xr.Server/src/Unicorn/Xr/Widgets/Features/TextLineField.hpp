@@ -23,6 +23,7 @@ namespace Features
 		public:
 			TextLineField();
 			TextLineField(const Utils::Text::utf8 &name);
+			TextLineField(const Utils::Text::utf8 &name, const Utils::Text::utf8 &value);
 			TextLineField(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<Utils::Text::utf8>> &source);
 
 			template <typename U>
@@ -30,8 +31,6 @@ namespace Features
 				TextLineField(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(source))
 			{
 			}
-
-			TextLineField(const Utils::Text::utf8 &name, const Utils::Text::utf8 &value);
 		protected:
 			virtual void MoveCaret(const std::shared_ptr<TextCaret> &caret, Flow::ContentDirection direction, TextCaret::Unit unit) override;
 

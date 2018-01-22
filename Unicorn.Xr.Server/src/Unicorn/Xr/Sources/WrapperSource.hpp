@@ -51,12 +51,12 @@ namespace Sources
 				return mInnerSource->GetValue();
 			}
 
-			virtual const boost::optional<T> TryGetValue() const override
+			virtual const std::optional<T> TryGetValue() const override
 			{
 				if (mInnerSource)
 					return mInnerSource->TryGetValue();
 				else
-					return boost::none;
+					return std::nullopt;
 			}
 
 			virtual bool CanSetValue() const override
@@ -101,7 +101,7 @@ namespace Sources
 					mInnerValueChangedConnection =
 						mInnerSource->AddValueChangedHandler
 						(
-							[this](boost::optional<const T &> oldValue, boost::optional<const T &> newValue)
+							[this](const std::optional<T> &oldValue, const std::optional<T> &newValue)
 							{
 								mValueChanged(oldValue, newValue);
 							}
@@ -110,14 +110,10 @@ namespace Sources
 
 				mInnerSourceChanged(oldSource, inner);
 
-				boost::optional<const T> oldValueOpt = (oldSource && oldSource->CanGetValue()) ? boost::optional<const T>(oldSource->GetValue()) : boost::none;
-				boost::optional<const T> newValueOpt = (mInnerSource && mInnerSource->CanGetValue()) ? boost::optional<const T>(mInnerSource->GetValue()) : boost::none;
+				std::optional<T> oldValueOpt = (oldSource && oldSource->CanGetValue()) ? std::optional<T>(oldSource->GetValue()) : std::nullopt;
+				std::optional<T> newValueOpt = (mInnerSource && mInnerSource->CanGetValue()) ? std::optional<T>(mInnerSource->GetValue()) : std::nullopt;
 
-				mValueChanged
-				(
-					oldValueOpt ? boost::optional<const T &>(*oldValueOpt) : boost::none,
-					newValueOpt ? boost::optional<const T &>(*newValueOpt) : boost::none
-				);
+				mValueChanged(oldValueOpt, newValueOpt);
 			}
 
 			template <typename U>

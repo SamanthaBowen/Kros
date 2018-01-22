@@ -167,7 +167,7 @@ void SliderBar::HandleThemeChanged()
 	UpdateSliderHandlePose();
 }
 
-void SliderBar::HandleValueChanged(boost::optional<const double &> oldValue, boost::optional<const double &> newValue)
+void SliderBar::HandleValueChanged(const optional<double> &oldValue, const optional<double> &newValue)
 {
 	UpdateSliderHandlePose();
 }

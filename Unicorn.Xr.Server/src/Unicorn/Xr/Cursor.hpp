@@ -13,6 +13,14 @@ namespace Unicorn
 {
 	namespace Xr
 	{
+		namespace detail
+		{
+		namespace Basics
+		{
+			class Cube;
+		}
+		}
+
 		class Cursor :
 			public Entity
 		{
@@ -28,11 +36,10 @@ namespace Unicorn
 				Mode GetMode() const;
 				void SetMode(Mode mode);
 			protected:
-				virtual void HandleSceneChanged() override;
+				virtual void HandleThemeChanged() override;
 			private:
 				Mode mMode;
-				Ogre::SceneNode *mOgreInner;
-				Ogre::Entity *mOgreEntity;
+				std::shared_ptr<detail::Basics::Cube> mCube;
 
 				void UpdateMode();
 		};

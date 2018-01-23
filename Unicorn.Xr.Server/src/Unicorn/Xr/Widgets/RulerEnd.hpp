@@ -17,12 +17,14 @@ namespace Xr
 
 	namespace Widgets
 	{
+		class RulerEdge;
+
 		class RulerEnd :
 			public Widget
 		{
-			public:
-				static std::pair<std::shared_ptr<RulerEnd>, std::shared_ptr<RulerEnd>> CreateRuler();
+			friend class Widgets::RulerEdge;
 
+			public:
 				std::shared_ptr<RulerEnd> GetOpposite();
 			protected:
 				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;

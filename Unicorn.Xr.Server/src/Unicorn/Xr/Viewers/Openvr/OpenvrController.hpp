@@ -34,6 +34,7 @@ namespace Xr
 
 	namespace Widgets
 	{
+		class RulerEdge;
 		class RulerEnd;
 	}
 
@@ -66,6 +67,7 @@ namespace Xr
 					std::shared_ptr<Widgets::Features::Label> mDebugLabel;
 					std::shared_ptr<Widgets::Features::Label> mStatusLabel;
 
+					std::shared_ptr<Widgets::RulerEdge> mRulerEdge;
 					std::shared_ptr<Widgets::RulerEnd> mRulerEnd0;
 					std::shared_ptr<Widgets::RulerEnd> mRulerEnd1;
 

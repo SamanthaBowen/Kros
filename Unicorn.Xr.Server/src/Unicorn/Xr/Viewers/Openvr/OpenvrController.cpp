@@ -27,6 +27,7 @@
 #include "Unicorn/Xr/Sources/Source.hpp"
 #include "Unicorn/Xr/Sources/StorageSource.hpp"
 
+#include "Unicorn/Xr/Widgets/RulerEdge.hpp"
 #include "Unicorn/Xr/Widgets/RulerEnd.hpp"
 
 using namespace std;
@@ -240,14 +241,19 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 		{
 			if ((*o < 1.0) && (*n >= 1.0))
 			{
+				if (mRulerEdge)
+					mRulerEdge->SetParent(nullptr);
 				if (mRulerEnd0)
 					mRulerEnd0->SetParent(nullptr);
 				if (mRulerEnd1)
 					mRulerEnd1->SetParent(nullptr);
 
-				auto rulerEnds = RulerEnd::CreateRuler();
-				mRulerEnd0 = move(rulerEnds.first);
-				mRulerEnd1 = move(rulerEnds.second);
+				auto ruler = RulerEdge::CreateRuler();
+				mRulerEdge = move(ruler.Edge);
+				GetRoot()->AddChild(mRulerEdge);
+
+				mRulerEnd0 = move(ruler.End0);
+				mRulerEnd1 = move(ruler.End1);
 
 				GetRoot()->AddChild(mRulerEnd0);
 				mRulerEnd0->SetPosition(GetAbsolutePosition());

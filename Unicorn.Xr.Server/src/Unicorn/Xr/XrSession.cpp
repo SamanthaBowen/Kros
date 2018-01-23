@@ -99,8 +99,8 @@ bool XrSession::SetupOgreAndOis()
 
 bool XrSession::SetupXr()
 {
-	mXrViewer = yield_shared(new Xr::Viewers::SimulatorViewer(mWindow, mInputManager));
-	//mXrViewer = yield_shared(new Xr::Viewers::OpenvrSimulatorViewer(mWindow));
+	//mXrViewer = yield_shared(new Xr::Viewers::SimulatorViewer(mWindow, mInputManager));
+	mXrViewer = yield_shared(new Xr::Viewers::OpenvrSimulatorViewer(mWindow));
 	//mXrViewer->SetPosition(0, 0, 0);
 	//mXrViewer->LookAt({{0, 0, -256}});
 

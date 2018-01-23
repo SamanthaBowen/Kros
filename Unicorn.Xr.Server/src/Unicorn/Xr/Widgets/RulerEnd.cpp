@@ -8,17 +8,6 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr::detail::Basics;
 using namespace Unicorn::Xr::Widgets;
 
-pair<shared_ptr<RulerEnd>, shared_ptr<RulerEnd>> RulerEnd::CreateRuler()
-{
-	auto first = yield_shared(new RulerEnd());
-	auto second = yield_shared(new RulerEnd());
-
-	first->mOpposite = second;
-	second->mOpposite = first;
-
-	return {first, second};
-}
-
 RulerEnd::RulerEnd() :
 	Widget("Ruler End"),
 	mCube(AddChild(yield_shared(new Cube()))),

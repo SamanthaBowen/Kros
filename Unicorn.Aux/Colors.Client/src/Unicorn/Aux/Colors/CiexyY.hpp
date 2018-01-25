@@ -1,0 +1,43 @@
+#ifndef Unicorn_Aux_Colors_CiexyY_hpp
+#define Unicorn_Aux_Colors_CiexyY_hpp
+
+namespace Unicorn
+{
+namespace Aux
+{
+namespace Colors
+{
+	struct CieXYZ;
+
+	struct CiexyY
+	{
+		union
+		{
+			float xyY[3];
+			struct
+			{
+				float x;
+				float y;
+				float Y;
+			};
+		};
+
+		constexpr CiexyY(float x, float y, float Y) :
+			x(x),
+			y(y),
+			Y(Y)
+		{
+		}
+
+		constexpr CiexyY(const CieXYZ &other);
+
+		constexpr operator CieXYZ() const;
+	};
+}
+}
+}
+
+#include "CieXYZ.hpp"
+#include "detail/xyY_XYZ.hpp"
+
+#endif

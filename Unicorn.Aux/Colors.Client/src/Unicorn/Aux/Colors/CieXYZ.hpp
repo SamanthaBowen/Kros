@@ -1,0 +1,155 @@
+#ifndef Unicorn_Aux_Colors_CieXYZ_hpp
+#define Unicorn_Aux_Colors_CieXYZ_hpp
+
+#include <boost/qvm/vec.hpp>
+#include <boost/qvm/vec_access.hpp>
+
+#include "Color.hpp"
+
+namespace Unicorn
+{
+namespace Aux
+{
+namespace Colors
+{
+	struct CieXYZ
+	{
+		union
+		{
+			float XYZ[3];
+			struct
+			{
+				float X;
+				float Y;
+				float Z;
+			};
+		};
+
+		constexpr CieXYZ() :
+			X(),
+			Y(),
+			Z()
+		{
+		}
+
+		constexpr CieXYZ(float X, float Y, float Z) :
+			X(X),
+			Y(Y),
+			Z(Z)
+		{
+		}
+
+		inline CieXYZ(const boost::qvm::vec<float, 3> &obj) :
+			X(A0(obj)),
+			Y(A1(obj)),
+			Z(A2(obj))
+		{
+		}
+
+		/*!
+			Returns color's equivalent CIE XYZ value.
+			This is NOT the same as the usual ICC Profile Connection Space, since different reference illuminants are used.
+			To convert to the ICC Profile Connection Space, use this function, then adapt from Illuminants::D65 to Illuminants::D50.
+
+			\return The equivalent CIE XYZ value.
+		*/
+		inline CieXYZ(const Color &color);
+
+		inline operator Color() const;
+
+		inline explicit operator boost::qvm::vec<float, 3>() const
+		{
+			return {X, Y, Z};
+		}
+
+		inline CieXYZ Adapted(CieXYZ srcReferenceWhite, CieXYZ dstReferenceWhite) const;
+	};
+}
+}
+}
+
+#include <boost/qvm/map_mat_vec.hpp>
+#include <boost/qvm/vec_operations.hpp>
+
+#include "CiexyY.hpp"
+#include "detail/xyY_XYZ.hpp"
+#include "Illuminants.hpp"
+#include "Lms.hpp"
+
+namespace Unicorn
+{
+namespace Aux
+{
+namespace Colors
+{
+	inline CieXYZ::CieXYZ(const Color &color)
+	{
+		// https://www.w3.org/Graphics/Color/sRGB.html
+		constexpr CieXYZ red = CiexyY(0.64, 0.33, 1.0);
+		constexpr CieXYZ green = CiexyY(0.30, 0.60, 1.0);
+		constexpr CieXYZ blue = CiexyY(0.15, 0.06, 1.0);
+
+		// http://www.brucelindbloom.com/index.html?Eqn_RGB_XYZ_Matrix.html
+
+		boost::qvm::mat<float, 3, 3> m
+		{
+			red.X, green.X, blue.X,
+			red.Y, green.Y, blue.Y,
+			red.Z, green.Z, blue.Z
+		};
+
+		boost::qvm::vec<float, 3> s = inverse(m) * boost::qvm::vec<float, 3>(CieXYZ(Illuminants::D65));
+
+		boost::qvm::col<0>(m) *= A0(s);
+		boost::qvm::col<1>(m) *= A1(s);
+		boost::qvm::col<2>(m) *= A2(s);
+
+		boost::qvm::vec<float, 3> XYZ = m * boost::qvm::vec<float, 3>(color);
+		X = A0(XYZ);
+		Y = A1(XYZ);
+		Z = A2(XYZ);
+	}
+
+	inline CieXYZ::operator Color() const
+	{
+		// https://www.w3.org/Graphics/Color/sRGB.html
+		constexpr CieXYZ red = CiexyY(0.64, 0.33, 1.0);
+		constexpr CieXYZ green = CiexyY(0.30, 0.60, 1.0);
+		constexpr CieXYZ blue = CiexyY(0.15, 0.06, 1.0);
+
+		// http://www.brucelindbloom.com/index.html?Eqn_RGB_XYZ_Matrix.html
+
+		boost::qvm::mat<float, 3, 3> m
+		{
+			red.X, green.X, blue.X,
+			red.Y, green.Y, blue.Y,
+			red.Z, green.Z, blue.Z
+		};
+
+		boost::qvm::vec<float, 3> s = inverse(m) * boost::qvm::vec<float, 3>(CieXYZ(Illuminants::D65));
+
+		boost::qvm::col<0>(m) *= A0(s);
+		boost::qvm::col<1>(m) *= A1(s);
+		boost::qvm::col<2>(m) *= A2(s);
+
+		boost::qvm::vec<float, 3> RGB = inverse(m) * boost::qvm::vec<float, 3>(*this);
+		return Color(RGB);
+	}
+
+	inline CieXYZ CieXYZ::Adapted(CieXYZ srcReferenceWhite, CieXYZ dstReferenceWhite) const
+	{
+		Lms lms = Lms::Bradford(*this);
+		Lms srcRef = Lms::Bradford(srcReferenceWhite);
+		Lms dstRef = Lms::Bradford(dstReferenceWhite);
+
+		lms.L *= dstRef.L/srcRef.L;
+		lms.M *= dstRef.M/srcRef.M;
+		lms.S *= dstRef.S/srcRef.S;
+
+		return lms.Bradford();
+	}
+}
+}
+}
+
+#endif

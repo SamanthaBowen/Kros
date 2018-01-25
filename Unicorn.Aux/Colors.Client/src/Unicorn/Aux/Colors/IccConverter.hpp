@@ -1,0 +1,105 @@
+#ifndef Unicorn_Aux_Colors_IccConverter_hpp
+#define Unicorn_Aux_Colors_IccConverter_hpp
+
+#include "CiexyY.hpp"
+#include "CieXYZ.hpp"
+#include "Cmyk.hpp"
+#include "Hsl.hpp"
+#include "Hsv.hpp"
+#include "Rgb.hpp"
+#include "Color.hpp"
+#include "Illuminants.hpp"
+#include "IccRenderingIntent.hpp"
+#include "IccTransform.hpp"
+
+namespace Unicorn
+{
+namespace Aux
+{
+namespace Colors
+{
+	class IccProfile;
+
+	template <typename Src, typename Dst>
+	class IccConverter;
+
+	template <typename Src>
+	class IccConverter<Src, Color>
+	{
+		friend class IccProfile;
+
+		private:
+			IccTransform<Src, CieXYZ> mSrcToXyz;
+		public:
+			IccConverter(const IccConverter<Src, CieXYZ> &) = delete;
+			IccConverter(IccConverter<Src, CieXYZ> &&obj) :
+				mSrcToXyz(std::move(obj.mSrcToXyz))
+			{
+			}
+
+			Color operator()(const Src &src) const
+			{
+				CieXYZ xyz = mSrcToXyz(src);
+
+				xyz = xyz.Adapted(Illuminants::D50, Illuminants::D65);
+				return xyz;
+			}
+
+			void operator()(const Src (&src)[], Color (&dst)[], size_t size) const
+			{
+				static_assert(sizeof(Color) == sizeof(CieXYZ));
+
+				CieXYZ (&dstXyz)[] = *reinterpret_cast<CieXYZ(*)[]>(&dst);
+				mSrcToXyz(src, dstXyz);
+
+				for (size_t i = 0; i < size; ++i)
+				{
+					dstXyz[i] = dstXyz[i].Adapted(Illuminants::D50, Illuminants::D65);
+					dst[i] = Color(dstXyz[i]);
+				}
+			}
+		private:
+			IccConverter(IccTransform<Src, CieXYZ> &&srcToXyz) :
+				mSrcToXyz(std::move(srcToXyz))
+			{
+			}
+	};
+
+	template <typename Dst>
+	class IccConverter<Color, Dst>
+	{
+		friend class IccProfile;
+
+		private:
+			IccTransform<CieXYZ, Dst> mXyzToDst;
+		public:
+			IccConverter(const IccConverter<CieXYZ, Dst> &) = delete;
+			IccConverter(IccConverter<CieXYZ, Dst> &&obj) :
+				mXyzToDst(std::move(obj.mXyzToDst))
+			{
+			}
+
+			Dst operator()(const Color &src) const
+			{
+				CieXYZ xyz = src;
+
+				xyz = xyz.Adapted(Illuminants::D65, Illuminants::D50);
+				return mXyzToDst(xyz);
+			}
+
+			void operator()(const Color (&src)[], Dst (&dst)[], size_t size) const
+			{
+				for (size_t i = 0; i < size; ++i)
+					dst[i] = operator()(src[i]);
+			}
+		private:
+			IccConverter(IccTransform<CieXYZ, Dst> &&xyzToDst) :
+				mXyzToDst(std::move(xyzToDst))
+			{
+			}
+	};
+}
+}
+}
+
+#endif

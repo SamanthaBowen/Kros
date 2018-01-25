@@ -1,0 +1,54 @@
+#ifndef Unicorn_Aux_Colors_IccTransform_hpp
+#define Unicorn_Aux_Colors_IccTransform_hpp
+
+#include "CiexyY.hpp"
+#include "CieXYZ.hpp"
+#include "Cmyk.hpp"
+#include "Hsl.hpp"
+#include "Hsv.hpp"
+#include "Rgb.hpp"
+#include "Color.hpp"
+#include "IccRenderingIntent.hpp"
+
+namespace Unicorn
+{
+namespace Aux
+{
+namespace Colors
+{
+	class IccProfile;
+
+	template <typename Src, typename Dst>
+	class IccTransform
+	{
+		public:
+			IccTransform
+			(
+				const IccProfile &src, const IccProfile &dst,
+				IccRenderingIntent renderingIntent
+			);
+
+			IccTransform(const IccTransform &) = delete;
+			IccTransform(IccTransform &&obj);
+
+			~IccTransform();
+
+			Dst operator()(const Src &src) const;
+			void operator()(const Src (&src)[], Dst (&dst)[], size_t size) const;
+		private:
+			void *mLcmsHandle;
+	};
+
+	extern template class IccTransform<Rgb<float>, Rgb<float>>;
+	extern template class IccTransform<Rgb<float>, CieXYZ>;
+	extern template class IccTransform<Rgb<uint8_t>, Rgb<uint8_t>>;
+	extern template class IccTransform<Rgb<uint8_t>, CieXYZ>;
+	extern template class IccTransform<Rgba<float>, Rgba<float>>;
+	extern template class IccTransform<Rgba<uint8_t>, Rgba<uint8_t>>;
+	extern template class IccTransform<CieXYZ, Rgb<float>>;
+	extern template class IccTransform<CieXYZ, Rgb<uint8_t>>;
+}
+}
+}
+
+#endif

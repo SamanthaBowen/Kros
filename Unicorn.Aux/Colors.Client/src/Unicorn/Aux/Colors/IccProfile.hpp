@@ -31,10 +31,10 @@ namespace Colors
 			~IccProfile();
 
 			template <typename Dst>
-			IccConverter<Color, Dst> GetConverterFromColor(IccRenderingIntent renderingIntent) const;
+			IccConverter<Color, Dst> GetConverterFromColor() const;
 
 			template <typename Src>
-			IccConverter<Src, Color> GetConverterToColor(IccRenderingIntent renderingIntent) const;
+			IccConverter<Src, Color> GetConverterToColor() const;
 		private:
 			static IccProfile sProfileXYZ;
 
@@ -44,7 +44,7 @@ namespace Colors
 	};
 
 	template <typename Dst>
-	IccConverter<Color, Dst> IccProfile::GetConverterFromColor(IccRenderingIntent renderingIntent) const
+	IccConverter<Color, Dst> IccProfile::GetConverterFromColor() const
 	{
 		return
 			IccConverter<Color, Dst>
@@ -52,13 +52,13 @@ namespace Colors
 				IccTransform<CieXYZ, Dst>
 				(
 					sProfileXYZ, *this,
-					renderingIntent
+					IccRenderingIntent::RelativeColorimetric
 				)
 			);
 	}
 
 	template <typename Src>
-	IccConverter<Src, Color> IccProfile::GetConverterToColor(IccRenderingIntent renderingIntent) const
+	IccConverter<Src, Color> IccProfile::GetConverterToColor() const
 	{
 		return
 			IccConverter<Src, Color>
@@ -66,7 +66,7 @@ namespace Colors
 				IccTransform<Src, CieXYZ>
 				(
 					*this, sProfileXYZ,
-					renderingIntent
+					IccRenderingIntent::RelativeColorimetric
 				)
 			);
 	}

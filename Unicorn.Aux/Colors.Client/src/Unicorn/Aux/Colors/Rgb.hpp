@@ -1,6 +1,8 @@
 #ifndef Unicorn_Aux_Colors_Rgb_hpp
 #define Unicorn_Aux_Colors_Rgb_hpp
 
+#include "channel_traits.hpp"
+
 namespace Unicorn
 {
 namespace Aux
@@ -20,6 +22,24 @@ namespace Colors
 				T B;
 			};
 		};
+
+		constexpr Rgb() :
+			R(), G(), B()
+		{
+		}
+
+		constexpr Rgb(T r, T g, T b) :
+			R(r), G(g), B(b)
+		{
+		}
+
+		template <typename U>
+		constexpr Rgb(const Rgb<U> &obj) :
+			R(channel_traits<T>::from(obj.R)),
+			G(channel_traits<T>::from(obj.G)),
+			B(channel_traits<T>::from(obj.B))
+		{
+		}
 
 		constexpr T &operator[](size_t index)
 		{
@@ -53,6 +73,28 @@ namespace Colors
 				T A;
 			};
 		};
+
+		constexpr Rgba() :
+			RGB(), A()
+		{
+		}
+
+		constexpr Rgba(const Rgb<T> &rgb, T a) :
+			RGB(rgb), A(a)
+		{
+		}
+
+		constexpr Rgba(T r, T g, T b, T a) :
+			R(r), G(g), B(b), A(a)
+		{
+		}
+
+		template <typename U>
+		constexpr Rgba(const Rgba<U> &obj) :
+			RGB(obj.RGB),
+			A(channel_traits<T>::from(obj.A))
+		{
+		}
 
 		constexpr T &operator[](size_t index)
 		{

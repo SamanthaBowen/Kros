@@ -10,6 +10,8 @@ namespace Aux
 {
 namespace Colors
 {
+namespace detail
+{
 	template <typename T, typename Enabled = void>
 	struct channel_traits;
 
@@ -50,6 +52,7 @@ namespace Colors
 			return T(src) / channel_traits<U>::max;
 		}
 	};
+}
 }
 }
 }

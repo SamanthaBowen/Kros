@@ -8,7 +8,7 @@
 #include "Hsv.hpp"
 #include "Rgb.hpp"
 #include "Color.hpp"
-#include "IccRenderingIntent.hpp"
+#include "RenderingIntent.hpp"
 
 namespace Unicorn
 {
@@ -25,7 +25,7 @@ namespace Colors
 			IccTransform
 			(
 				const IccProfile &src, const IccProfile &dst,
-				IccRenderingIntent renderingIntent
+				RenderingIntent renderingIntent
 			);
 
 			IccTransform(const IccTransform &) = delete;
@@ -43,10 +43,20 @@ namespace Colors
 	extern template class IccTransform<Rgb<float>, CieXYZ>;
 	extern template class IccTransform<Rgb<uint8_t>, Rgb<uint8_t>>;
 	extern template class IccTransform<Rgb<uint8_t>, CieXYZ>;
+	extern template class IccTransform<Rgb<uint16_t>, Rgb<uint16_t>>;
+	extern template class IccTransform<Rgb<uint16_t>, CieXYZ>;
 	extern template class IccTransform<Rgba<float>, Rgba<float>>;
+	extern template class IccTransform<Rgba<float>, CieXYZa>;
 	extern template class IccTransform<Rgba<uint8_t>, Rgba<uint8_t>>;
+	extern template class IccTransform<Rgba<uint8_t>, CieXYZa>;
+	extern template class IccTransform<Rgba<uint16_t>, Rgba<uint16_t>>;
+	extern template class IccTransform<Rgba<uint16_t>, CieXYZa>;
 	extern template class IccTransform<CieXYZ, Rgb<float>>;
 	extern template class IccTransform<CieXYZ, Rgb<uint8_t>>;
+	extern template class IccTransform<CieXYZ, Rgb<uint16_t>>;
+	extern template class IccTransform<CieXYZa, Rgba<float>>;
+	extern template class IccTransform<CieXYZa, Rgba<uint8_t>>;
+	extern template class IccTransform<CieXYZa, Rgba<uint16_t>>;
 }
 }
 }

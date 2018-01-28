@@ -1,6 +1,7 @@
 #ifndef Unicorn_Aux_Colors_IccConverter_hpp
 #define Unicorn_Aux_Colors_IccConverter_hpp
 
+#include <Unicorn/Aux/Colors/RenderingIntent.hpp>
 #include "CiexyY.hpp"
 #include "CieXYZ.hpp"
 #include "Cmyk.hpp"
@@ -9,7 +10,6 @@
 #include "Rgb.hpp"
 #include "Color.hpp"
 #include "Illuminants.hpp"
-#include "IccRenderingIntent.hpp"
 #include "IccTransform.hpp"
 
 namespace Unicorn
@@ -31,8 +31,8 @@ namespace Colors
 		private:
 			IccTransform<Src, CieXYZ> mSrcToXyz;
 		public:
-			IccConverter(const IccConverter<Src, CieXYZ> &) = delete;
-			IccConverter(IccConverter<Src, CieXYZ> &&obj) :
+			IccConverter(const IccConverter<Src, Color> &) = delete;
+			IccConverter(IccConverter<Src, Color> &&obj) :
 				mSrcToXyz(std::move(obj.mSrcToXyz))
 			{
 			}
@@ -55,11 +55,53 @@ namespace Colors
 				for (size_t i = 0; i < size; ++i)
 				{
 					dstXyz[i] = dstXyz[i].Adapted(Illuminants::D50, Illuminants::D65);
-					dst[i] = Color(dstXyz[i]);
+					dst[i] = dstXyz[i];
 				}
 			}
 		private:
 			IccConverter(IccTransform<Src, CieXYZ> &&srcToXyz) :
+				mSrcToXyz(std::move(srcToXyz))
+			{
+			}
+	};
+
+	template <typename Src>
+	class IccConverter<Src, Colora>
+	{
+		friend class IccProfile;
+
+		private:
+			IccTransform<Src, CieXYZa> mSrcToXyz;
+		public:
+			IccConverter(const IccConverter<Src, Colora> &) = delete;
+			IccConverter(IccConverter<Src, Colora> &&obj) :
+				mSrcToXyz(std::move(obj.mSrcToXyz))
+			{
+			}
+
+			Colora operator()(const Src &src) const
+			{
+				CieXYZa xyza = mSrcToXyz(src);
+
+				xyza = xyza.Adapted(Illuminants::D50, Illuminants::D65);
+				return xyza;
+			}
+
+			void operator()(const Src (&src)[], Colora (&dst)[], size_t size) const
+			{
+				static_assert(sizeof(Colora) == sizeof(CieXYZa));
+
+				CieXYZa (&dstXyz)[] = *reinterpret_cast<CieXYZa(*)[]>(&dst);
+				mSrcToXyz(src, dstXyz);
+
+				for (size_t i = 0; i < size; ++i)
+				{
+					dstXyz[i] = dstXyz[i].Adapted(Illuminants::D50, Illuminants::D65);
+					dst[i] = dstXyz[i];
+				}
+			}
+		private:
+			IccConverter(IccTransform<Src, CieXYZa> &&srcToXyz) :
 				mSrcToXyz(std::move(srcToXyz))
 			{
 			}
@@ -73,8 +115,8 @@ namespace Colors
 		private:
 			IccTransform<CieXYZ, Dst> mXyzToDst;
 		public:
-			IccConverter(const IccConverter<CieXYZ, Dst> &) = delete;
-			IccConverter(IccConverter<CieXYZ, Dst> &&obj) :
+			IccConverter(const IccConverter<Color, Dst> &) = delete;
+			IccConverter(IccConverter<Color, Dst> &&obj) :
 				mXyzToDst(std::move(obj.mXyzToDst))
 			{
 			}
@@ -94,6 +136,40 @@ namespace Colors
 			}
 		private:
 			IccConverter(IccTransform<CieXYZ, Dst> &&xyzToDst) :
+				mXyzToDst(std::move(xyzToDst))
+			{
+			}
+	};
+
+	template <typename Dst>
+	class IccConverter<Colora, Dst>
+	{
+		friend class IccProfile;
+
+		private:
+			IccTransform<CieXYZa, Dst> mXyzToDst;
+		public:
+			IccConverter(const IccConverter<Colora, Dst> &) = delete;
+			IccConverter(IccConverter<Colora, Dst> &&obj) :
+				mXyzToDst(std::move(obj.mXyzToDst))
+			{
+			}
+
+			Dst operator()(const Colora &src) const
+			{
+				CieXYZa xyza = src;
+
+				xyza = xyza.Adapted(Illuminants::D65, Illuminants::D50);
+				return mXyzToDst(xyza);
+			}
+
+			void operator()(const Colora (&src)[], Dst (&dst)[], size_t size) const
+			{
+				for (size_t i = 0; i < size; ++i)
+					dst[i] = operator()(src[i]);
+			}
+		private:
+			IccConverter(IccTransform<CieXYZa, Dst> &&xyzToDst) :
 				mXyzToDst(std::move(xyzToDst))
 			{
 			}

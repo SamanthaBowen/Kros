@@ -64,6 +64,59 @@ namespace Colors
 
 		inline CieXYZ Adapted(CieXYZ srcReferenceWhite, CieXYZ dstReferenceWhite) const;
 	};
+
+	struct CieXYZa
+	{
+		union
+		{
+			float XYZA[4];
+			struct
+			{
+				union
+				{
+					CieXYZ XYZ;
+					struct
+					{
+						float X;
+						float Y;
+						float Z;
+					};
+				};
+				float A;
+			};
+		};
+
+		constexpr CieXYZa() :
+			X(), Y(), Z(), A()
+		{
+		}
+
+		constexpr CieXYZa(const CieXYZ &XYZ, float a) :
+			XYZ(XYZ), A(a)
+		{
+		}
+
+		constexpr CieXYZa(float X, float Y, float Z, float a) :
+			X(X), Y(Y), Z(Z), A(a)
+		{
+		}
+
+		/*!
+			Returns color's equivalent CIE XYZA value.
+			This is NOT the same as the usual ICC Profile Connection Space, since different reference illuminants are used.
+			To convert to the ICC Profile Connection Space, use this function, then adapt from Illuminants::D65 to Illuminants::D50.
+
+			\return The equivalent CIE XYZA value.
+		*/
+		inline CieXYZa(const Colora &color);
+
+		inline operator Colora() const;
+
+		inline CieXYZa Adapted(CieXYZ srcReferenceWhite, CieXYZ dstReferenceWhite) const
+		{
+			return CieXYZa(XYZ.Adapted(srcReferenceWhite, dstReferenceWhite), A);
+		}
+	};
 }
 }
 }
@@ -147,6 +200,16 @@ namespace Colors
 		lms.S *= dstRef.S/srcRef.S;
 
 		return lms.Bradford();
+	}
+
+	inline CieXYZa::CieXYZa(const Colora &color) :
+		XYZ(Color(color)), A(color.Alpha)
+	{
+	}
+
+	inline CieXYZa::operator Colora() const
+	{
+		return Colora(Color(XYZ), A);
 	}
 }
 }

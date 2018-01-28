@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Colors_IccRenderingIntent_hpp
-#define Unicorn_Aux_Colors_IccRenderingIntent_hpp
+#ifndef Unicorn_Aux_Colors_RenderingIntent_hpp
+#define Unicorn_Aux_Colors_RenderingIntent_hpp
 
 namespace Unicorn
 {
@@ -7,7 +7,7 @@ namespace Aux
 {
 namespace Colors
 {
-	enum class IccRenderingIntent
+	enum class RenderingIntent
 	{
 		AbsoluteColorimetric,
 		RelativeColorimetric,

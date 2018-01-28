@@ -1,10 +1,13 @@
 #include "IccTransform.hpp"
 
 #include <lcms2.h>
+
 #include "IccProfile.hpp"
+#include "detail/color_model_traits.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::Colors;
+using namespace Unicorn::Aux::Colors::detail;
 
 namespace
 {
@@ -18,41 +21,137 @@ namespace
 
 	DEFINE_FORMAT(Rgb<float>, TYPE_RGB_FLT);
 	DEFINE_FORMAT(Rgb<uint8_t>, TYPE_RGB_8);
+	DEFINE_FORMAT(Rgb<uint16_t>, TYPE_RGB_16);
 	DEFINE_FORMAT(Rgba<float>, TYPE_RGBA_FLT);
 	DEFINE_FORMAT(Rgba<uint8_t>, TYPE_RGBA_8);
+	DEFINE_FORMAT(Rgba<uint16_t>, TYPE_RGBA_16);
+
+	DEFINE_FORMAT(Cmyk<float>, TYPE_CMYK_FLT);
+	DEFINE_FORMAT(Cmyk<uint8_t>, TYPE_CMYK_8);
+	DEFINE_FORMAT(Cmyk<uint16_t>, TYPE_CMYK_16);
+	DEFINE_FORMAT(Cmyka<uint8_t>, TYPE_CMYKA_8);
 	DEFINE_FORMAT(CieXYZ, TYPE_XYZ_FLT);
 
-	constexpr uint32_t LcmsIntent(IccRenderingIntent renderingIntent)
+	constexpr uint32_t LcmsIntent(RenderingIntent renderingIntent)
 	{
 		switch (renderingIntent)
 		{
-			case IccRenderingIntent::AbsoluteColorimetric:
+			case RenderingIntent::AbsoluteColorimetric:
 				return INTENT_ABSOLUTE_COLORIMETRIC;
-			case IccRenderingIntent::Perceptual:
+			case RenderingIntent::Perceptual:
 				return INTENT_PERCEPTUAL;
-			case IccRenderingIntent::RelativeColorimetric:
+			case RenderingIntent::RelativeColorimetric:
 				return INTENT_RELATIVE_COLORIMETRIC;
-			case IccRenderingIntent::Saturation:
+			case RenderingIntent::Saturation:
 				return INTENT_SATURATION;
 		}
 	}
+
+	template <typename Src, typename Dst>
+	struct TransformImpl
+	{
+		static void *Create(void *src, void *dst, RenderingIntent renderingIntent)
+		{
+			return
+				cmsCreateTransform
+				(
+					src, LcmsFormat<Src>,
+					dst, LcmsFormat<Dst>,
+					LcmsIntent(renderingIntent),
+					0
+				);
+		}
+
+		static void Apply(void *transform, const Src (&src)[], Dst (&dst)[], size_t size)
+		{
+			cmsDoTransform(transform, &src, &dst, size);
+		}
+	};
+
+	template <typename Src>
+	struct TransformImpl<Src, CieXYZa>
+	{
+		static void *Create(void *src, void *dst, RenderingIntent renderingIntent)
+		{
+			return
+				cmsCreateTransform
+				(
+					src, LcmsFormat<typename color_model_traits<Src>::without_alpha>,
+					dst, LcmsFormat<CieXYZ>,
+					LcmsIntent(renderingIntent),
+					0
+				);
+		}
+
+		static void Apply(void *transform, const Src (&src)[], CieXYZa (&dst)[], size_t size)
+		{
+			for (size_t i = 0; i < size; ++i)
+			{
+				cmsDoTransform(transform, &src[i], &dst[i], 1);
+				dst[i].A = src[i].A;
+			}
+		}
+	};
+
+	template <typename Dst>
+	struct TransformImpl<CieXYZa, Dst>
+	{
+		static void *Create(void *src, void *dst, RenderingIntent renderingIntent)
+		{
+			return
+				cmsCreateTransform
+				(
+					src, LcmsFormat<CieXYZ>,
+					dst, LcmsFormat<typename color_model_traits<Dst>::without_alpha>,
+					LcmsIntent(renderingIntent),
+					0
+				);
+		}
+
+		static void Apply(void *transform, const CieXYZa (&src)[], Dst (&dst)[], size_t size)
+		{
+			for (size_t i = 0; i < size; ++i)
+			{
+				cmsDoTransform(transform, &src[i], &dst[i], 1);
+				dst[i].A = src[i].A;
+			}
+		}
+	};
+
+	template <>
+	struct TransformImpl<CieXYZa, CieXYZa>
+	{
+		static void *Create(void *src, void *dst, RenderingIntent renderingIntent)
+		{
+			return
+				cmsCreateTransform
+				(
+					src, LcmsFormat<CieXYZ>,
+					dst, LcmsFormat<CieXYZ>,
+					LcmsIntent(renderingIntent),
+					0
+				);
+		}
+
+		static void Apply(void *transform, const CieXYZa (&src)[], CieXYZa (&dst)[], size_t size)
+		{
+			for (size_t i = 0; i < size; ++i)
+			{
+				cmsDoTransform(transform, &src[i], &dst[i], 1);
+				dst[i].A = src[i].A;
+			}
+		}
+	};
 }
 
 template <typename Src, typename Dst>
 IccTransform<Src, Dst>::IccTransform
 (
 	const IccProfile &src, const IccProfile &dst,
-	IccRenderingIntent renderingIntent
+	RenderingIntent renderingIntent
 )
 {
-	mLcmsHandle =
-		cmsCreateTransform
-		(
-			src.mLcmsHandle, LcmsFormat<Src>,
-			dst.mLcmsHandle, LcmsFormat<Dst>,
-			LcmsIntent(renderingIntent),
-			0
-		);
+	mLcmsHandle = TransformImpl<Src, Dst>::Create(src.mLcmsHandle, dst.mLcmsHandle, renderingIntent);
 }
 
 template <typename Src, typename Dst>
@@ -85,7 +184,7 @@ Dst IccTransform<Src, Dst>::operator()(const Src &src) const
 template <typename Src, typename Dst>
 void IccTransform<Src, Dst>::operator()(const Src (&src)[], Dst (&dst)[], size_t size) const
 {
-	cmsDoTransform(mLcmsHandle, &src, &dst, size);
+	TransformImpl<Src, Dst>::Apply(mLcmsHandle, src, dst, size);
 }
 
 namespace Unicorn
@@ -98,10 +197,20 @@ namespace Colors
 	template class IccTransform<Rgb<float>, CieXYZ>;
 	template class IccTransform<Rgb<uint8_t>, Rgb<uint8_t>>;
 	template class IccTransform<Rgb<uint8_t>, CieXYZ>;
+	template class IccTransform<Rgb<uint16_t>, Rgb<uint16_t>>;
+	template class IccTransform<Rgb<uint16_t>, CieXYZ>;
 	template class IccTransform<Rgba<float>, Rgba<float>>;
+	template class IccTransform<Rgba<float>, CieXYZa>;
 	template class IccTransform<Rgba<uint8_t>, Rgba<uint8_t>>;
+	template class IccTransform<Rgba<uint8_t>, CieXYZa>;
+	template class IccTransform<Rgba<uint16_t>, Rgba<uint16_t>>;
+	template class IccTransform<Rgba<uint16_t>, CieXYZa>;
 	template class IccTransform<CieXYZ, Rgb<float>>;
 	template class IccTransform<CieXYZ, Rgb<uint8_t>>;
+	template class IccTransform<CieXYZ, Rgb<uint16_t>>;
+	template class IccTransform<CieXYZa, Rgba<float>>;
+	template class IccTransform<CieXYZa, Rgba<uint8_t>>;
+	template class IccTransform<CieXYZa, Rgba<uint16_t>>;
 }
 }
 }

@@ -1,7 +1,7 @@
 #ifndef Unicorn_Aux_Colors_Cmyk_hpp
 #define Unicorn_Aux_Colors_Cmyk_hpp
 
-#include "channel_traits.hpp"
+#include "detail/channel_traits.hpp"
 #include "Rgb.hpp"
 
 namespace Unicorn
@@ -43,10 +43,10 @@ namespace Colors
 			// Y = (1 - B - K) / (1 - K)
 
 			float k = 1.0 - std::max(std::max(rgb.R, rgb.G), rgb.B);
-			K = channel_traits<T>::max * k;
-			C = channel_traits<T>::max * (1.0 - rgb.R - k) / (1 - k);
-			M = channel_traits<T>::max * (1.0 - rgb.G - k) / (1 - k);
-			Y = channel_traits<T>::max * (1.0 - rgb.B - k) / (1 - k);
+			K = detail::channel_traits<T>::max * k;
+			C = detail::channel_traits<T>::max * (1.0 - rgb.R - k) / (1 - k);
+			M = detail::channel_traits<T>::max * (1.0 - rgb.G - k) / (1 - k);
+			Y = detail::channel_traits<T>::max * (1.0 - rgb.B - k) / (1 - k);
 		}
 
 		constexpr operator Rgb<float>() const
@@ -57,12 +57,12 @@ namespace Colors
 
 			return
 				{
-					(float(channel_traits<T>::max - C)/channel_traits<T>::max) *
-					(float(channel_traits<T>::max - K)/channel_traits<T>::max),
-					(float(channel_traits<T>::max - M)/channel_traits<T>::max) *
-					(float(channel_traits<T>::max - K)/channel_traits<T>::max),
-					(float(channel_traits<T>::max - Y)/channel_traits<T>::max) *
-					(float(channel_traits<T>::max - K)/channel_traits<T>::max),
+					(float(detail::channel_traits<T>::max - C)/detail::channel_traits<T>::max) *
+					(float(detail::channel_traits<T>::max - K)/detail::channel_traits<T>::max),
+					(float(detail::channel_traits<T>::max - M)/detail::channel_traits<T>::max) *
+					(float(detail::channel_traits<T>::max - K)/detail::channel_traits<T>::max),
+					(float(detail::channel_traits<T>::max - Y)/detail::channel_traits<T>::max) *
+					(float(detail::channel_traits<T>::max - K)/detail::channel_traits<T>::max),
 				};
 		}
 
@@ -124,14 +124,14 @@ namespace Colors
 		template <typename U>
 		constexpr Cmyka(const Rgba<U> &rgba) :
 			CMYK(rgba.RGB),
-			A(channel_traits<T>::template from<U>(rgba.A))
+			A(detail::channel_traits<T>::template from<U>(rgba.A))
 		{
 		}
 
 		template <typename U>
 		constexpr operator Rgba<U>() const
 		{
-			return { Rgb<U>(CMYK), channel_traits<T>::template to<U>(A) };
+			return { Rgb<U>(CMYK), detail::channel_traits<T>::template to<U>(A) };
 		}
 
 		constexpr T &operator[](size_t index)

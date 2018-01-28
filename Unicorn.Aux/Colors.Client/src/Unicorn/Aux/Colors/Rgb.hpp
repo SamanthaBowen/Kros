@@ -1,7 +1,7 @@
 #ifndef Unicorn_Aux_Colors_Rgb_hpp
 #define Unicorn_Aux_Colors_Rgb_hpp
 
-#include "channel_traits.hpp"
+#include "detail/channel_traits.hpp"
 
 namespace Unicorn
 {
@@ -35,9 +35,9 @@ namespace Colors
 
 		template <typename U>
 		constexpr Rgb(const Rgb<U> &obj) :
-			R(channel_traits<T>::from(obj.R)),
-			G(channel_traits<T>::from(obj.G)),
-			B(channel_traits<T>::from(obj.B))
+			R(detail::channel_traits<T>::from(obj.R)),
+			G(detail::channel_traits<T>::from(obj.G)),
+			B(detail::channel_traits<T>::from(obj.B))
 		{
 		}
 
@@ -92,7 +92,7 @@ namespace Colors
 		template <typename U>
 		constexpr Rgba(const Rgba<U> &obj) :
 			RGB(obj.RGB),
-			A(channel_traits<T>::from(obj.A))
+			A(detail::channel_traits<T>::from(obj.A))
 		{
 		}
 

@@ -10,6 +10,8 @@ namespace Aux
 {
 namespace Colors
 {
+	struct Colora;
+
 	/*!
 		\brief A universal, absolute, and linear color.
 
@@ -25,12 +27,19 @@ namespace Colors
 		float Green;
 		float Blue;
 
+		constexpr Color() :
+			Red(0), Green(0), Blue(0)
+		{
+		}
+
 		constexpr Color(float red, float green, float blue) :
 			Red(red),
 			Green(green),
 			Blue(blue)
 		{
 		}
+
+		constexpr explicit Color(const Colora &color);
 
 		inline Color(const boost::qvm::vec<float, 3> &obj) :
 			Red(A0(obj)),
@@ -52,6 +61,11 @@ namespace Colors
 		float Blue;
 		float Alpha;
 
+		constexpr Colora() :
+			Red(0), Green(0), Blue(0), Alpha(0)
+		{
+		}
+
 		constexpr Colora(float red, float green, float blue, float alpha) :
 			Red(red),
 			Green(green),
@@ -68,6 +82,11 @@ namespace Colors
 		{
 		}
 	};
+
+	constexpr Color::Color(const Colora &color) :
+		Red(color.Red), Green(color.Green), Blue(color.Blue)
+	{
+	}
 }
 }
 }

@@ -26,6 +26,7 @@ namespace Text
 				virtual const_any_text_impl *clone() && = 0;
 
 				virtual utf8 to_utf8() const = 0;
+				virtual utf16 to_utf16() const = 0;
 				virtual utf32 to_utf32() const = 0;
 				virtual size_t length(segment_type segmentType) const = 0;
 				virtual any_text_iterator begin() const = 0;

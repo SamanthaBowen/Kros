@@ -25,32 +25,6 @@ using namespace Unicorn::Utils::Text::detail::Icu;
 
 namespace
 {
-	template<typename T, typename U0>
-	class ExtraDeleter
-	{
-		private:
-			U0 *mExtra0;
-		public:
-			ExtraDeleter() = delete;
-			ExtraDeleter(const ExtraDeleter &) = delete;
-
-			ExtraDeleter(ExtraDeleter &&obj) :
-				mExtra0(std::exchange(obj.mExtra0, nullptr))
-			{
-			}
-
-			ExtraDeleter(U0 *extra0) :
-				mExtra0(extra0)
-			{
-			}
-
-			void operator()(T *obj)
-			{
-				delete obj;
-				delete std::exchange(mExtra0, nullptr);
-			}
-	};
-
 	template <typename TextIterator>
 	inline auto CreateCharBreakIterator(const TextIterator &begin, const TextIterator &end)
 	{
@@ -116,23 +90,6 @@ char32_t utf8::text_iterator::get_codepoint() const
 
 utf8 utf8::text_iterator::get_character() const
 {
-	// Boost
-	/*
-	segment_index<string::const_iterator> segIndex
-	(
-		boundary::boundary_type::character,
-		mStr->begin() + mCodeUnitIndex, mStr->end(),
-		gCUtf8Locale
-	);
-
-	const auto &segItr = segIndex.begin();
-
-	if (segItr != segIndex.end())
-		return utf8(segItr->first, segItr->second);
-	else
-		return u8"";
-	*/
-
 	// ICU
 	auto icuIter = CreateCharBreakIterator(*this, text_iterator(mStr, mStr->length()));
 	auto icuIndex = icuIter->next();
@@ -221,38 +178,6 @@ utf8::text_iterator &utf8::text_iterator::offset(segment_type type, ssize_t amou
 			break;
 		case segment_type::Character:
 			{
-				// Boost
-				/*
-				const auto &begin = mStr->begin();
-				segment_index<string::const_iterator>::const_iterator segItr;
-
-				if (amount >= 0)
-				{
-					segment_index<string::const_iterator> segIndex
-					(
-						boundary::boundary_type::character,
-						begin + mCodeUnitIndex, mStr->end(),
-						gCUtf8Locale);
-
-					segItr = segIndex.begin();
-					std::advance(segItr, amount);
-					mCodeUnitIndex = segItr->begin() - begin;
-				}
-				else
-				{
-					segment_index<string::const_iterator> segIndex
-					(
-						boundary::boundary_type::character,
-						begin, mStr->end(),
-						gCUtf8Locale
-					);
-
-					segItr = segIndex.find(begin + mCodeUnitIndex);
-					std::advance(segItr, amount);
-					mCodeUnitIndex = segItr->begin() - begin;
-				}
-				*/
-
 				// ICU
 				if (amount >= 0)
 				{
@@ -363,22 +288,6 @@ utf8::text_iterator &utf8::text_iterator::align(segment_type type)
 			break;
 		case segment_type::Character:
 			{
-				// Boost
-				/*
-				const auto &begin = mStr->begin();
-				segment_index<string::const_iterator>::const_iterator segItr;
-
-				segment_index<string::const_iterator> segIndex
-				(
-					boundary::boundary_type::character,
-					begin, mStr->end(),
-					gCUtf8Locale
-				);
-
-				segItr = segIndex.find(begin + mCodeUnitIndex);
-				mCodeUnitIndex = segItr->begin() - begin;
-				*/
-
 				// ICU
 				auto icuIter = CreateCharBreakIterator(text_iterator(mStr, 0), text_iterator(mStr, mStr->length()));
 				size_t charIndex = get_character_index();
@@ -418,24 +327,6 @@ size_t utf8::text_iterator::get_codepoint_index() const
 
 size_t utf8::text_iterator::get_character_index() const
 {
-	// Boost
-	/*
-	const auto &strItr = mStr->begin() + mCodeUnitIndex;
-	segment_index<string::const_iterator> segIndex(boundary::boundary_type::character, mStr->begin(), mStr->end(), gCUtf8Locale);
-
-	size_t i = 0;
-	for (auto &seg : segIndex)
-	{
-		if (seg.begin() <= strItr && strItr < seg.end())
-			return i;
-
-		++i;
-	}
-
-	// If it didn't find it, it's probably at the very end.
-	return i;
-	*/
-
 	// ICU
 	auto icuIter = CreateCharBreakIterator(text_iterator(mStr, 0), text_iterator(mStr, mStr->length()));
 
@@ -544,30 +435,6 @@ size_t utf8::text_iterator::get_linechar_index() const
 			lineStartItr.offset(segment_type::CodePoint, -1);
 	}
 
-	// Boost
-	/*
-	const auto &strItr = mStr->begin() + mCodeUnitIndex;
-
-	segment_index<string::const_iterator> segIndex
-	(
-		boundary::boundary_type::character,
-		mStr->begin() + lineStartItr.mCodeUnitIndex, mStr->end(),
-		gCUtf8Locale
-	);
-
-	size_t i = 0;
-	for (auto &seg : segIndex)
-	{
-		if (seg.begin() <= strItr  && strItr < seg.end())
-			return i;
-
-		++i;
-	}
-
-	// If it didn't find it, it's probably at the very end.
-	return i;
-	*/
-
 	// ICU
 	auto icuIter = CreateCharBreakIterator(lineStartItr, text_iterator(mStr, mStr->length()));
 	auto lineCodepointIndex = get_codepoint_index() - lineStartItr.get_codepoint_index();
@@ -603,38 +470,12 @@ size_t utf8::length(segment_type segmentType) const
 			break;
 		case segment_type::Character:
 		{
-			// Boost
-			/*
-			segment_index<string::const_iterator> segIndex
-			(
-				boundary::boundary_type::character,
-				mData.begin(), mData.end(), gCUtf8Locale
-			);
-
-			size_t count = std::distance(segIndex.begin(), segIndex.end());
-			return count;
-			*/
-
 			// ICU
 			auto icuIter = CreateCharBreakIterator(begin(), end());
 			return icuIter->last();
 		}
 		case segment_type::Line:
 		{
-			// Boost
-			/*
-			segment_index<string::const_iterator> segIndex
-			(
-				boundary::boundary_type::line,
-				mData.begin(), mData.end(),
-				boundary::line_hard,
-				gCUtf8Locale
-			);
-
-			size_t count = std::distance(segIndex.begin(), segIndex.end());
-			return count;
-			*/
-
 			// ICU
 			auto icuIter = CreateLineBreakIterator(begin(), end());
 			return icuIter->last();
@@ -656,6 +497,462 @@ utf8::text_iterator utf8::insert(const text_iterator &itr, const utf8 &text)
 }
 
 utf8::text_iterator utf8::erase(const text_iterator &first, const text_iterator &last)
+{
+	auto beginBeforeErase = mData.begin();
+	auto eraseResult = mData.erase(beginBeforeErase + first.mCodeUnitIndex, beginBeforeErase + last.mCodeUnitIndex);
+
+	return text_iterator(&mData, eraseResult - mData.begin());
+}
+
+// TODO: Implement utf16::text_iterator with ICU or whatever.
+
+utf16::text_iterator::text_iterator(const u16string *str, u16string::size_type codePointIndex) :
+	mStr(str),
+	mCodeUnitIndex(codePointIndex)
+{
+}
+
+bool utf16::text_iterator::operator ==(const text_iterator &rhs) const
+{
+	return (mStr == rhs.mStr) && (mCodeUnitIndex == rhs.mCodeUnitIndex);
+}
+
+bool utf16::text_iterator::operator !=(const text_iterator &rhs) const
+{
+	return (mStr != rhs.mStr) || (mCodeUnitIndex != rhs.mCodeUnitIndex);
+}
+
+bool utf16::text_iterator::operator <(const text_iterator &rhs) const
+{
+	return (mStr == rhs.mStr) && (mCodeUnitIndex < rhs.mCodeUnitIndex);
+}
+
+bool utf16::text_iterator::operator <=(const text_iterator &rhs) const
+{
+	return (mStr == rhs.mStr) && (mCodeUnitIndex <= rhs.mCodeUnitIndex);
+}
+
+size_t utf16::text_iterator::hash_code() const
+{
+	return combined_hash(mStr, mCodeUnitIndex);
+}
+
+char32_t utf16::text_iterator::get_codepoint() const
+{
+	auto itr = mStr->begin() + mCodeUnitIndex;
+
+	return utf_traits<char16_t>::decode(itr, mStr->end());
+}
+
+utf16 utf16::text_iterator::get_character() const
+{
+	// ICU
+	auto icuIter = CreateCharBreakIterator(*this, text_iterator(mStr, mStr->length()));
+	auto icuIndex = icuIter->next();
+	text_iterator charEnd(nullptr, 0);
+
+	if (icuIndex == icuIter->DONE)
+		charEnd = text_iterator(mStr, mStr->length());
+	else
+	{
+		charEnd = *this;
+		charEnd.offset(segment_type::CodePoint, 1);
+	}
+
+	return utf16(*this, charEnd);
+}
+
+utf16 utf16::text_iterator::get_line() const
+{
+	auto end = text_iterator(mStr, mStr->size());
+
+	bool breakLoop = false;
+	auto lineEndItr = *this;
+
+	if (lineEndItr == end)
+		return u"";
+
+	while (!breakLoop)
+	{
+		bool foundLineBreak = false;
+
+		switch (lineEndItr.get_codepoint())
+		{
+			case U'\f':
+			case U'\v':
+			case U'\u2028': // LS
+			case U'\u2029': // PS
+			case U'\u0085': // NL/NEL
+			case U'\r':
+			case U'\n':
+				foundLineBreak = true;
+				break;
+			default:
+				break;
+		}
+
+		if (foundLineBreak)
+			break;
+		else if (lineEndItr == end)
+			break;
+		else
+			lineEndItr.offset(segment_type::CodePoint, 1);
+	}
+
+	return mStr->substr(mCodeUnitIndex, lineEndItr.mCodeUnitIndex - mCodeUnitIndex);
+}
+
+utf16::text_iterator &utf16::text_iterator::offset(segment_type type, ssize_t amount)
+{
+	switch (type)
+	{
+		case segment_type::CodeUnit:
+			mCodeUnitIndex += amount;
+			break;
+		case segment_type::CodePoint:
+			{
+				if (amount >= 0)
+				{
+					const auto &begin = mStr->begin();
+					const auto &end = mStr->end();
+					auto itr = begin + mCodeUnitIndex;
+
+					for (; amount > 0; --amount)
+						utf_traits<char16_t>::decode(itr, end);
+
+					mCodeUnitIndex = itr - begin;
+				}
+				else
+				{
+					for (; amount < 0; ++amount)
+					{
+						while (0 < --mCodeUnitIndex && utf_traits<char>::is_trail((*mStr)[mCodeUnitIndex]))
+							;
+					}
+				}
+			}
+			break;
+		case segment_type::Character:
+			{
+				// ICU
+				if (amount >= 0)
+				{
+					auto icuIter = CreateCharBreakIterator(*this, text_iterator(mStr, mStr->length()));
+					auto icuIndex = icuIter->next(amount);
+
+					if (icuIndex == icuIter->DONE)
+						mCodeUnitIndex = mStr->length();
+					else
+						offset(segment_type::CodePoint, icuIndex);
+				}
+				else
+				{
+					auto icuIter = CreateCharBreakIterator(text_iterator(mStr, 0), text_iterator(mStr, mStr->length()));
+					icuIter->isBoundary(get_codepoint_index());
+					auto icuIndex = icuIter->next(amount);
+
+					if (icuIndex == icuIter->DONE)
+						mCodeUnitIndex = 0;
+					else
+					{
+						mCodeUnitIndex = 0;
+						offset(segment_type::CodePoint, icuIndex);
+					}
+				}
+			}
+			break;
+		case segment_type::Line:
+			{
+				if (amount < 0)
+				{
+					offset(segment_type::Character, -get_linechar_index());
+
+					while (amount < 0)
+					{
+						// Skip Past Hard Break
+						offset(segment_type::Character, -1);
+
+						// Realign
+						offset(segment_type::Character, -get_linechar_index());
+
+						++amount;
+					}
+				}
+				else
+				{
+					auto end = text_iterator(mStr, mStr->size());
+
+					while (amount > 0)
+					{
+						bool breakLoop = false;
+
+						if (*this != end)
+						{
+							while (!breakLoop)
+							{
+								bool foundLineBreak = false;
+
+								switch (get_codepoint())
+								{
+									case U'\f':
+									case U'\v':
+									case U'\u2028': // LS
+									case U'\u2029': // PS
+									case U'\u0085': // NL/NEL
+									case U'\r':
+									case U'\n':
+										foundLineBreak = true;
+										break;
+									default:
+										break;
+								}
+
+								if (foundLineBreak)
+								{
+									// Skip Hard Break
+									offset(segment_type::Character, 1);
+									break;
+								}
+								else if (*this == end)
+									break;
+								else
+									offset(segment_type::CodePoint, 1);
+							}
+						}
+
+						--amount;
+					}
+				}
+			}
+			break;
+	}
+
+	return *this;
+}
+
+utf16::text_iterator &utf16::text_iterator::align(segment_type type)
+{
+	switch (type)
+	{
+		case segment_type::CodeUnit:
+			break;
+		case segment_type::CodePoint:
+			{
+				while (0 < mCodeUnitIndex && utf_traits<char16_t>::is_trail((*mStr)[mCodeUnitIndex]))
+					--mCodeUnitIndex;
+			}
+			break;
+		case segment_type::Character:
+			{
+				// ICU
+				auto icuIter = CreateCharBreakIterator(text_iterator(mStr, 0), text_iterator(mStr, mStr->length()));
+				size_t charIndex = get_character_index();
+				if (!icuIter->isBoundary(get_codepoint_index()))
+					--charIndex;
+				mCodeUnitIndex = 0;
+				offset(segment_type::Character, charIndex);
+			}
+			break;
+		case segment_type::Line:
+			align(segment_type::Character);
+			offset(segment_type::Character, -get_linechar_index());
+			break;
+	}
+
+	return *this;
+}
+
+size_t utf16::text_iterator::get_codeunit_index() const
+{
+	return mCodeUnitIndex;
+}
+
+size_t utf16::text_iterator::get_codepoint_index() const
+{
+	const auto &endCheck = mStr->begin() + mCodeUnitIndex;
+
+	size_t i  = 0;
+	for (auto itr = mStr->begin(); itr != endCheck; ++itr)
+	{
+		if (utf_traits<char>::is_lead(*itr))
+			++i;
+	}
+
+	return i;
+}
+
+size_t utf16::text_iterator::get_character_index() const
+{
+	// ICU
+	auto icuIter = CreateCharBreakIterator(text_iterator(mStr, 0), text_iterator(mStr, mStr->length()));
+
+	auto codepointIndex = get_codepoint_index();
+	size_t i = 0;
+	while (icuIter->current() < codepointIndex)
+	{
+		++i;
+		icuIter->next();
+	}
+
+	return i;
+}
+
+size_t utf16::text_iterator::get_line_index() const
+{
+	size_t lineCount = 0;
+	bool waitingForLf = false;
+	bool waitingForCr = false;
+
+	if (mStr->size() == 0)
+		return 0;
+
+	if (mCodeUnitIndex > mStr->size())
+		throw out_of_range("Text iterator after end (" + std::to_string(mStr->size()) + " < " + std::to_string(mCodeUnitIndex) + ")");
+
+	for (auto itr = text_iterator(mStr, 0); itr != *this; itr.offset(segment_type::CodePoint, 1))
+	{
+		switch (itr.get_codepoint())
+		{
+			case U'\f':
+			case U'\v':
+			case U'\u2028': // LS
+			case U'\u2029': // PS
+			case U'\u0085': // NL/NEL
+				++lineCount;
+				waitingForCr = false;
+				waitingForLf = false;
+				break;
+			case U'\r':
+				if (waitingForCr)
+					waitingForCr = false;
+				else
+				{
+					++lineCount;
+					waitingForLf = true;
+				}
+				break;
+			case U'\n':
+				if (waitingForLf)
+					waitingForLf = false;
+				else
+				{
+					++lineCount;
+					waitingForCr = true;
+				}
+				break;
+			default:
+				waitingForCr = false;
+				waitingForLf = false;
+				break;
+		}
+	}
+
+	return lineCount;
+}
+
+size_t utf16::text_iterator::get_linechar_index() const
+{
+	auto begin = text_iterator(mStr, 0);
+
+	bool breakLoop = false;
+	auto lineStartItr = *this;
+
+	if (lineStartItr == begin)
+		return 0;
+
+	lineStartItr.offset(segment_type::CodePoint, -1);
+	while (!breakLoop)
+	{
+		bool foundLineBreak = false;
+
+		switch (lineStartItr.get_codepoint())
+		{
+			case U'\f':
+			case U'\v':
+			case U'\u2028': // LS
+			case U'\u2029': // PS
+			case U'\u0085': // NL/NEL
+			case U'\r':
+			case U'\n':
+				foundLineBreak = true;
+				break;
+			default:
+				break;
+		}
+
+		if (foundLineBreak)
+		{
+			lineStartItr.offset(segment_type::CodePoint, 1);
+			break;
+		}
+		else if (lineStartItr == begin)
+			break;
+		else
+			lineStartItr.offset(segment_type::CodePoint, -1);
+	}
+
+	// ICU
+	auto icuIter = CreateCharBreakIterator(lineStartItr, text_iterator(mStr, mStr->length()));
+	auto lineCodepointIndex = get_codepoint_index() - lineStartItr.get_codepoint_index();
+	size_t i = 0;
+	while (icuIter->current() < lineCodepointIndex)
+	{
+		++i;
+
+		if (icuIter->next() == icuIter->DONE)
+			break;
+	}
+	return i;
+}
+
+size_t utf16::length(segment_type segmentType) const
+{
+	switch (segmentType)
+	{
+		case segment_type::CodeUnit:
+			return mData.size();
+			break;
+		case segment_type::CodePoint:
+		{
+			size_t i  = 0;
+			for (auto itr = mData.begin(); itr != mData.end(); ++itr)
+			{
+				if (utf_traits<char16_t>::is_lead(*itr))
+					++i;
+			}
+
+			return i;
+		}
+			break;
+		case segment_type::Character:
+		{
+			// ICU
+			auto icuIter = CreateCharBreakIterator(begin(), end());
+			return icuIter->last();
+		}
+		case segment_type::Line:
+		{
+			// ICU
+			auto icuIter = CreateLineBreakIterator(begin(), end());
+			return icuIter->last();
+		}
+			break;
+	}
+}
+
+utf16 utf16::substr(const text_iterator &first, const text_iterator &last) const
+{
+	return mData.substr(first.mCodeUnitIndex, last.mCodeUnitIndex - first.mCodeUnitIndex);
+}
+
+utf16::text_iterator utf16::insert(const text_iterator &itr, const utf16 &text)
+{
+	auto insertResult = mData.insert(mData.begin() + itr.mCodeUnitIndex, text.mData.begin(), text.mData.end());
+
+	return text_iterator(&mData, insertResult - mData.begin());
+}
+
+utf16::text_iterator utf16::erase(const text_iterator &first, const text_iterator &last)
 {
 	auto beginBeforeErase = mData.begin();
 	auto eraseResult = mData.erase(beginBeforeErase + first.mCodeUnitIndex, beginBeforeErase + last.mCodeUnitIndex);
@@ -691,6 +988,11 @@ bool utf32::text_iterator::operator <=(const text_iterator &rhs) const
 	return (mStr == rhs.mStr) && (mCodeUnitIndex <= rhs.mCodeUnitIndex);
 }
 
+size_t utf32::text_iterator::hash_code() const
+{
+	return combined_hash(mStr, mCodeUnitIndex);
+}
+
 char32_t utf32::text_iterator::get_codepoint() const
 {
 	return (*mStr)[mCodeUnitIndex];
@@ -698,9 +1000,20 @@ char32_t utf32::text_iterator::get_codepoint() const
 
 utf32 utf32::text_iterator::get_character() const
 {
-	// TODO: Implement
+	// ICU
+	auto icuIter = CreateCharBreakIterator(*this, text_iterator(mStr, mStr->length()));
+	auto icuIndex = icuIter->next();
+	text_iterator charEnd(nullptr, 0);
 
-	throw logic_error("utf32::text_iterator Not Implemented! Sorry!");
+	if (icuIndex == icuIter->DONE)
+		charEnd = text_iterator(mStr, mStr->length());
+	else
+	{
+		charEnd = *this;
+		charEnd.offset(segment_type::CodePoint, 1);
+	}
+
+	return utf32(*this, charEnd);
 }
 
 utf32 utf32::text_iterator::get_line() const
@@ -753,12 +1066,97 @@ utf32::text_iterator &utf32::text_iterator::offset(segment_type type, ssize_t am
 			mCodeUnitIndex += amount;
 			break;
 		case segment_type::Character:
-			// TODO: Implement
-			throw logic_error("utf32::text_iterator Not Implemented! Sorry!");
+			{
+				// ICU
+				if (amount >= 0)
+				{
+					auto icuIter = CreateCharBreakIterator(*this, text_iterator(mStr, mStr->length()));
+					auto icuIndex = icuIter->next(amount);
+
+					if (icuIndex == icuIter->DONE)
+						mCodeUnitIndex = mStr->length();
+					else
+						offset(segment_type::CodePoint, icuIndex);
+				}
+				else
+				{
+					auto icuIter = CreateCharBreakIterator(text_iterator(mStr, 0), text_iterator(mStr, mStr->length()));
+					icuIter->isBoundary(get_codepoint_index());
+					auto icuIndex = icuIter->next(amount);
+
+					if (icuIndex == icuIter->DONE)
+						mCodeUnitIndex = 0;
+					else
+					{
+						mCodeUnitIndex = 0;
+						offset(segment_type::CodePoint, icuIndex);
+					}
+				}
+			}
 			break;
 		case segment_type::Line:
-			// TODO: Implement
-			throw logic_error("utf32::text_iterator Not Implemented! Sorry!");
+			{
+				if (amount < 0)
+				{
+					offset(segment_type::Character, -get_linechar_index());
+
+					while (amount < 0)
+					{
+						// Skip Past Hard Break
+						offset(segment_type::Character, -1);
+
+						// Realign
+						offset(segment_type::Character, -get_linechar_index());
+
+						++amount;
+					}
+				}
+				else
+				{
+					auto end = text_iterator(mStr, mStr->size());
+
+					while (amount > 0)
+					{
+						bool breakLoop = false;
+
+						if (*this != end)
+						{
+							while (!breakLoop)
+							{
+								bool foundLineBreak = false;
+
+								switch (get_codepoint())
+								{
+									case U'\f':
+									case U'\v':
+									case U'\u2028': // LS
+									case U'\u2029': // PS
+									case U'\u0085': // NL/NEL
+									case U'\r':
+									case U'\n':
+										foundLineBreak = true;
+										break;
+									default:
+										break;
+								}
+
+								if (foundLineBreak)
+								{
+									// Skip Hard Break
+									offset(segment_type::Character, 1);
+									break;
+								}
+								else if (*this == end)
+									break;
+								else
+									offset(segment_type::CodePoint, 1);
+							}
+						}
+
+						--amount;
+					}
+				}
+			}
 			break;
 	}
 
@@ -773,8 +1171,15 @@ utf32::text_iterator &utf32::text_iterator::align(segment_type type)
 		case segment_type::CodePoint:
 			break;
 		case segment_type::Character:
-			// TODO: Implement
-			throw logic_error("utf32::text_iterator Not Implemented! Sorry!");
+			{
+				// ICU
+				auto icuIter = CreateCharBreakIterator(text_iterator(mStr, 0), text_iterator(mStr, mStr->length()));
+				size_t charIndex = get_character_index();
+				if (!icuIter->isBoundary(get_codepoint_index()))
+					--charIndex;
+				mCodeUnitIndex = 0;
+				offset(segment_type::Character, charIndex);
+			}
 			break;
 		case segment_type::Line:
 			align(segment_type::Character);
@@ -797,9 +1202,18 @@ size_t utf32::text_iterator::get_codepoint_index() const
 
 size_t utf32::text_iterator::get_character_index() const
 {
-	// TODO: Implement
+	// ICU
+	auto icuIter = CreateCharBreakIterator(text_iterator(mStr, 0), text_iterator(mStr, mStr->length()));
 
-	throw logic_error("utf32::text_iterator Not Implemented! Sorry!");
+	auto codepointIndex = get_codepoint_index();
+	size_t i = 0;
+	while (icuIter->current() < codepointIndex)
+	{
+		++i;
+		icuIter->next();
+	}
+
+	return i;
 }
 
 size_t utf32::text_iterator::get_line_index() const
@@ -854,9 +1268,57 @@ size_t utf32::text_iterator::get_line_index() const
 
 size_t utf32::text_iterator::get_linechar_index() const
 {
-	// TODO: Implement.
+	auto begin = text_iterator(mStr, 0);
 
-	throw logic_error("utf32::text_iterator Not Implemented! Sorry!");
+	bool breakLoop = false;
+	auto lineStartItr = *this;
+
+	if (lineStartItr == begin)
+		return 0;
+
+	lineStartItr.offset(segment_type::CodePoint, -1);
+	while (!breakLoop)
+	{
+		bool foundLineBreak = false;
+
+		switch (lineStartItr.get_codepoint())
+		{
+			case U'\f':
+			case U'\v':
+			case U'\u2028': // LS
+			case U'\u2029': // PS
+			case U'\u0085': // NL/NEL
+			case U'\r':
+			case U'\n':
+				foundLineBreak = true;
+				break;
+			default:
+				break;
+		}
+
+		if (foundLineBreak)
+		{
+			lineStartItr.offset(segment_type::CodePoint, 1);
+			break;
+		}
+		else if (lineStartItr == begin)
+			break;
+		else
+			lineStartItr.offset(segment_type::CodePoint, -1);
+	}
+
+	// ICU
+	auto icuIter = CreateCharBreakIterator(lineStartItr, text_iterator(mStr, mStr->length()));
+	auto lineCodepointIndex = get_codepoint_index() - lineStartItr.get_codepoint_index();
+	size_t i = 0;
+	while (icuIter->current() < lineCodepointIndex)
+	{
+		++i;
+
+		if (icuIter->next() == icuIter->DONE)
+			break;
+	}
+	return i;
 }
 
 size_t utf32::length(segment_type segmentType) const
@@ -869,13 +1331,15 @@ size_t utf32::length(segment_type segmentType) const
 			break;
 		case segment_type::Character:
 		{
-			// HACK: Switch to ICU.
-			return utf8(*this).length(segment_type::Character);
+			// ICU
+			auto icuIter = CreateCharBreakIterator(begin(), end());
+			return icuIter->last();
 		}
 		case segment_type::Line:
 		{
-			// HACK: Switch to ICU.
-			return utf8(*this).length(segment_type::Line);
+			// ICU
+			auto icuIter = CreateLineBreakIterator(begin(), end());
+			return icuIter->last();
 		}
 			break;
 	}

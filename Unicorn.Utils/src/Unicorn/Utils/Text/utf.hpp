@@ -20,6 +20,7 @@ namespace Utils
 namespace Text
 {
 	class utf8;
+	class utf16;
 	class utf32;
 
 	/*!
@@ -82,6 +83,7 @@ namespace Text
 
 			utf8() = default;
 			utf8(std::string &&data);	//!< \brief Move Construct from Basic char String (assumes each char is a UTF-8 code unit)
+			utf8(const utf16 &u16);		//!< \brief Implicit Convert from UTF-32
 			utf8(const utf32 &u32);		//!< \brief Implicit Convert from UTF-32
 			utf8(std::initializer_list<char> l);
 			utf8(const char *s, size_t count);
@@ -94,6 +96,81 @@ namespace Text
 			text_iterator end() const;
 			utf8 substr(const text_iterator &first, const text_iterator &last) const;
 			text_iterator insert(const text_iterator &itr, const utf8 &text);
+			text_iterator erase(const text_iterator &first, const text_iterator &last);
+	};
+
+	/*!
+		\brief An explicitly UTF-16 string that can be implicitly converted to other encodings.
+	*/
+	class utf16 :
+		public detail::text_base<std::u16string>
+	{
+		friend utf16 operator +(const utf16 &lhs, const utf16 &rhs);
+		friend utf16 operator +(const utf16 &lhs, const char16_t *rhs);
+		friend utf16 operator +(const utf16 &lhs, char16_t rhs);
+		friend utf16 operator +(const char16_t *lhs, const utf16 &rhs);
+		friend utf16 operator +(char16_t lhs, const utf16 &rhs);
+		friend utf16 operator +=(utf16 &lhs, const utf16 &rhs);
+		friend utf16 operator +=(utf16 &lhs, const char16_t *rhs);
+
+		public:
+			class text_iterator
+			{
+				friend class utf16;
+
+				public:
+					bool operator ==(const text_iterator &rhs) const;
+					bool operator !=(const text_iterator &rhs) const;
+					bool operator <(const text_iterator &rhs) const;
+					bool operator <=(const text_iterator &rhs) const;
+
+					size_t hash_code() const;
+
+					char32_t get_codepoint() const;
+					utf16 get_character() const;
+					utf16 get_line() const;
+
+					text_iterator &offset(segment_type type, ssize_t amount);
+					text_iterator &align(segment_type type);
+
+					size_t get_codeunit_index() const;
+					size_t get_codepoint_index() const;
+					size_t get_character_index() const;
+					size_t get_line_index() const;
+					size_t get_linechar_index() const;
+				private:
+					const std::u16string *mStr;
+					std::u16string::size_type mCodeUnitIndex;
+
+					text_iterator(const std::u16string *str, std::u16string::size_type codeUnitIndex);
+			};
+
+			template <size_t N>
+			utf16(const char32_t (&data)[N]) :
+				text_base(data)
+			{
+			}
+
+			template <typename Itr>
+			utf16(Itr first, Itr last) :
+				text_base(first, last)
+			{
+			}
+
+			utf16() = default;
+			utf16(std::u16string &&data);	//!< \brief Move Construct from Basic char16_t String (assumes each char16_t is a UTF-16 code unit)
+			utf16(const utf8 &u8);			//!< \brief Implicit Convert from UTF-16
+			utf16(std::initializer_list<char16_t> l);
+			utf16(const char16_t *s, size_t count);
+			utf16(const char16_t *s);
+			utf16(const utf16::text_iterator &begin, const utf16::text_iterator &end);
+			utf16(utf16::text_iterator &&begin, utf16::text_iterator &&end);
+
+			size_t length(segment_type segmentType) const;
+			text_iterator begin() const;
+			text_iterator end() const;
+			utf16 substr(const text_iterator &first, const text_iterator &last) const;
+			text_iterator insert(const text_iterator &itr, const utf16 &text);
 			text_iterator erase(const text_iterator &first, const text_iterator &last);
 	};
 
@@ -122,6 +199,8 @@ namespace Text
 					bool operator <(const text_iterator &rhs) const;
 					bool operator <=(const text_iterator &rhs) const;
 
+					size_t hash_code() const;
+
 					char32_t get_codepoint() const;
 					utf32 get_character() const;
 					utf32 get_line() const;
@@ -135,7 +214,7 @@ namespace Text
 					size_t get_line_index() const;
 					size_t get_linechar_index() const;
 				private:
-					const std::u32string *const mStr;
+					const std::u32string *mStr;
 					std::u32string::size_type mCodeUnitIndex;
 
 					text_iterator(const std::u32string *str, std::u32string::size_type codeUnitIndex);
@@ -159,6 +238,8 @@ namespace Text
 			utf32(std::initializer_list<char32_t> l);
 			utf32(const char32_t *s, size_t count);
 			utf32(const char32_t *s);
+			utf32(const utf32::text_iterator &begin, const utf32::text_iterator &end);
+			utf32(utf32::text_iterator &&begin, utf32::text_iterator &&end);
 
 			size_t length(segment_type segmentType) const;
 			text_iterator begin() const;
@@ -200,6 +281,43 @@ namespace Text
 	}
 
 	inline utf8 operator +=(utf8 &lhs, const char *rhs)
+	{
+		lhs.mData += rhs;
+		return lhs;
+	}
+
+	inline utf16 operator +(const utf16 &lhs, const utf16 &rhs)
+	{
+		return lhs.mData + rhs.mData;
+	}
+
+	inline utf16 operator +(const utf16 &lhs, const char16_t *rhs)
+	{
+		return lhs.mData + rhs;
+	}
+
+	inline utf16 operator +(const utf16 &lhs, char16_t rhs)
+	{
+		return lhs.mData + rhs;
+	}
+
+	inline utf16 operator +(const char16_t *lhs, const utf16 &rhs)
+	{
+		return lhs + rhs.mData;
+	}
+
+	inline utf16 operator +(char16_t lhs, const utf16 &rhs)
+	{
+		return lhs + rhs.mData;
+	}
+
+	inline utf16 operator +=(utf16 &lhs, const utf16 &rhs)
+	{
+		lhs.mData += rhs.mData;
+		return lhs;
+	}
+
+	inline utf16 operator +=(utf16 &lhs, const char16_t *rhs)
 	{
 		lhs.mData += rhs;
 		return lhs;
@@ -247,6 +365,11 @@ namespace Text
 	{
 	}
 
+	inline utf8::utf8(const utf16 &u16) :
+		text_base(boost::locale::conv::utf_to_utf<char, char16_t>(u16))
+	{
+	}
+
 	inline utf8::utf8(const utf32 &u32) :
 		text_base(boost::locale::conv::utf_to_utf<char, char32_t>(u32))
 	{
@@ -287,6 +410,51 @@ namespace Text
 		return text_iterator(&mData, mData.size());
 	}
 
+	inline utf16::utf16(std::u16string &&data) :
+		text_base(std::move(data))
+	{
+	}
+
+	inline utf16::utf16(const utf8 &u8)  :
+		text_base(boost::locale::conv::utf_to_utf<char16_t, char>(u8))
+	{
+	}
+
+	inline utf16::utf16(std::initializer_list<char16_t> l) :
+		text_base(l)
+	{
+	}
+
+	inline utf16::utf16(const char16_t *s, size_t count) :
+		text_base(s, count)
+	{
+	}
+
+	inline utf16::utf16(const char16_t *s) :
+		text_base(s)
+	{
+	}
+
+	inline utf16::utf16(const utf16::text_iterator &begin, const utf16::text_iterator &end) :
+		utf16(begin.mStr->data() + begin.mCodeUnitIndex, end.mStr->data() + end.mCodeUnitIndex)
+	{
+	}
+
+	inline utf16::utf16(utf16::text_iterator &&begin, utf16::text_iterator &&end) :
+		utf16(begin.mStr->data() + begin.mCodeUnitIndex, end.mStr->data() + end.mCodeUnitIndex)
+	{
+	}
+
+	inline utf16::text_iterator utf16::begin() const
+	{
+		return text_iterator(&mData, 0);
+	}
+
+	inline utf16::text_iterator utf16::end() const
+	{
+		return text_iterator(&mData, mData.size());
+	}
+
 	inline utf32::utf32(std::u32string &&data) :
 		text_base(std::move(data))
 	{
@@ -309,6 +477,16 @@ namespace Text
 
 	inline utf32::utf32(const char32_t *s) :
 		text_base(s)
+	{
+	}
+
+	inline utf32::utf32(const utf32::text_iterator &begin, const utf32::text_iterator &end) :
+		utf32(begin.mStr->data() + begin.mCodeUnitIndex, end.mStr->data() + end.mCodeUnitIndex)
+	{
+	}
+
+	inline utf32::utf32(utf32::text_iterator &&begin, utf32::text_iterator &&end) :
+		utf32(begin.mStr->data() + begin.mCodeUnitIndex, end.mStr->data() + end.mCodeUnitIndex)
 	{
 	}
 
@@ -335,10 +513,7 @@ namespace std
 			return obj.hash_code();
 		}
 	};
-}
 
-namespace std
-{
 	template<>
 	struct hash<Unicorn::Utils::Text::utf8::text_iterator>
 	{
@@ -347,14 +522,38 @@ namespace std
 			return obj.hash_code();
 		}
 	};
-}
 
-namespace std
-{
+	template<>
+	struct hash<Unicorn::Utils::Text::utf16>
+	{
+		std::size_t operator()(const Unicorn::Utils::Text::utf16 &obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+
+	template<>
+	struct hash<Unicorn::Utils::Text::utf16::text_iterator>
+	{
+		std::size_t operator()(const Unicorn::Utils::Text::utf16::text_iterator &obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+
 	template<>
 	struct hash<Unicorn::Utils::Text::utf32>
 	{
 		std::size_t operator()(const Unicorn::Utils::Text::utf32 &obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+
+	template<>
+	struct hash<Unicorn::Utils::Text::utf32::text_iterator>
+	{
+		std::size_t operator()(const Unicorn::Utils::Text::utf32::text_iterator &obj) const
 		{
 			return obj.hash_code();
 		}

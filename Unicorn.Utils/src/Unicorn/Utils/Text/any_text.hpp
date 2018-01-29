@@ -71,9 +71,11 @@ namespace Text
 			}
 
 			operator utf8() const;	//!< \brief Implicit Convert to UTF-8
+			operator utf16() const;	//!< \brief Implicit Convert to UTF-16
 			operator utf32() const;	//!< \brief Implicit Convert to UTF-32
 
 			utf8 to_utf8() const;	//!< \brief Convert to UTF-8.
+			utf16 to_utf16() const;	//!< \brief Convert to UTF-16.
 			utf32 to_utf32() const;	//!< \brief Convert to UTF-32.
 
 			size_t length(segment_type segmentType) const;	//!< \return The length of the text in segmentType units.
@@ -170,6 +172,11 @@ inline Unicorn::Utils::Text::any_text::operator utf8() const
 	return to_utf8();
 }
 
+inline Unicorn::Utils::Text::any_text::operator utf16() const
+{
+	return to_utf16();
+}
+
 inline Unicorn::Utils::Text::any_text::operator utf32() const
 {
 	return to_utf32();
@@ -178,6 +185,11 @@ inline Unicorn::Utils::Text::any_text::operator utf32() const
 inline Unicorn::Utils::Text::utf8 Unicorn::Utils::Text::any_text::to_utf8() const
 {
 	return mImpl->to_utf8();
+}
+
+inline Unicorn::Utils::Text::utf16 Unicorn::Utils::Text::any_text::to_utf16() const
+{
+	return mImpl->to_utf16();
 }
 
 inline Unicorn::Utils::Text::utf32 Unicorn::Utils::Text::any_text::to_utf32() const

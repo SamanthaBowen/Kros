@@ -59,6 +59,11 @@ namespace detail
 				return utf8(*mText);
 			}
 
+			virtual utf16 to_utf16() const override
+			{
+				return utf16(*mText);
+			}
+
 			virtual utf32 to_utf32() const override
 			{
 				return utf32(*mText);
@@ -121,6 +126,11 @@ namespace detail
 			virtual utf8 to_utf8() const override
 			{
 				return utf8(*mText);
+			}
+
+			virtual utf16 to_utf16() const override
+			{
+				return utf16(*mText);
 			}
 
 			virtual utf32 to_utf32() const override

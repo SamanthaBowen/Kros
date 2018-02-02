@@ -1,11 +1,13 @@
-#ifndef Unicorn_Aux_Colors_Illuminants_hpp
-#define Unicorn_Aux_Colors_Illuminants_hpp
+#ifndef Unicorn_Aux_Graphics_Colors_Illuminants_hpp
+#define Unicorn_Aux_Graphics_Colors_Illuminants_hpp
 
 #include "CiexyY.hpp"
 
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -17,6 +19,7 @@ namespace Colors
 		constexpr CieXYZ D50 {0.9642, 1.0, 0.8249};
 		constexpr CieXYZ D65 {0.9505, 1.0, 1.0890};
 	};
+}
 }
 }
 }

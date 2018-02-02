@@ -11,8 +11,8 @@
 #include <OgreTechnique.h>
 #include <OgrePass.h>
 
-#include <Unicorn/Aux/Colors/Color.hpp>
-#include <Unicorn/Aux/Colors/Rgb.hpp>
+#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
+#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
 
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
@@ -21,7 +21,7 @@ using namespace boost::qvm;
 
 using namespace Unicorn::Utils::Text;
 
-using namespace Unicorn::Aux::Colors;
+using namespace Unicorn::Aux::Graphics::Colors;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Colors_IccProfile_hpp
-#define Unicorn_Aux_Colors_IccProfile_hpp
+#ifndef Unicorn_Aux_Graphics_Colors_IccProfile_hpp
+#define Unicorn_Aux_Graphics_Colors_IccProfile_hpp
 
 #include <functional>
 #include <fstream>
@@ -18,6 +18,8 @@
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -123,6 +125,7 @@ namespace Colors
 				)
 			);
 	}
+}
 }
 }
 }

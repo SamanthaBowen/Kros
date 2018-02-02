@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Colors_CieXYZ_hpp
-#define Unicorn_Aux_Colors_CieXYZ_hpp
+#ifndef Unicorn_Aux_Graphics_Colors_CieXYZ_hpp
+#define Unicorn_Aux_Graphics_Colors_CieXYZ_hpp
 
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
@@ -9,6 +9,8 @@
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -130,6 +132,7 @@ namespace Colors
 }
 }
 }
+}
 
 #include <boost/qvm/map_mat_vec.hpp>
 #include <boost/qvm/vec_operations.hpp>
@@ -142,6 +145,8 @@ namespace Colors
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -221,6 +226,7 @@ namespace Colors
 	{
 		return Colora(Color(XYZ), A);
 	}
+}
 }
 }
 }

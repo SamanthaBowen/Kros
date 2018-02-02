@@ -6,7 +6,7 @@ using namespace std;
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
-using namespace Unicorn::Aux::Colors;
+using namespace Unicorn::Aux::Graphics::Colors;
 
 namespace
 {

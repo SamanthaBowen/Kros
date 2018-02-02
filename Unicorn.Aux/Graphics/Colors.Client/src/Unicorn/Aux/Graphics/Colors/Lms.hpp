@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Colors_Lms_hpp
-#define Unicorn_Aux_Colors_Lms_hpp
+#ifndef Unicorn_Aux_Graphics_Colors_Lms_hpp
+#define Unicorn_Aux_Graphics_Colors_Lms_hpp
 
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/mat_operations.hpp>
@@ -10,6 +10,8 @@
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -54,12 +56,15 @@ namespace Colors
 }
 }
 }
+}
 
 #include "CieXYZ.hpp"
 
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -86,6 +91,7 @@ namespace Colors
 
 		return CieXYZ(inverse(bradford) * boost::qvm::vec<float, 3>(*this));
 	}
+}
 }
 }
 }

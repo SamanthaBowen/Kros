@@ -1,9 +1,11 @@
-#ifndef Unicorn_Aux_Colors_RenderingIntent_hpp
-#define Unicorn_Aux_Colors_RenderingIntent_hpp
+#ifndef Unicorn_Aux_Graphics_Colors_RenderingIntent_hpp
+#define Unicorn_Aux_Graphics_Colors_RenderingIntent_hpp
 
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -14,6 +16,7 @@ namespace Colors
 		Perceptual,
 		Saturation,
 	};
+}
 }
 }
 }

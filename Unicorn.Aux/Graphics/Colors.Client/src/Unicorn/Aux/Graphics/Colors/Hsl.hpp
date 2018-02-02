@@ -1,9 +1,11 @@
-#ifndef Unicorn_Aux_Colors_Hsl_hpp
-#define Unicorn_Aux_Colors_Hsl_hpp
+#ifndef Unicorn_Aux_Graphics_Colors_Hsl_hpp
+#define Unicorn_Aux_Graphics_Colors_Hsl_hpp
 
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -64,6 +66,7 @@ namespace Colors
 			return HSLA[index];
 		}
 	};
+}
 }
 }
 }

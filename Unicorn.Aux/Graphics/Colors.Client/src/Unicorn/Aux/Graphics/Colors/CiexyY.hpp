@@ -1,9 +1,11 @@
-#ifndef Unicorn_Aux_Colors_CiexyY_hpp
-#define Unicorn_Aux_Colors_CiexyY_hpp
+#ifndef Unicorn_Aux_Graphics_Colors_CiexyY_hpp
+#define Unicorn_Aux_Graphics_Colors_CiexyY_hpp
 
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -33,6 +35,7 @@ namespace Colors
 
 		constexpr operator CieXYZ() const;
 	};
+}
 }
 }
 }

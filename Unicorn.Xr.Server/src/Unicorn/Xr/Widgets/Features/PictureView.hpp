@@ -24,6 +24,8 @@ namespace Features
 	class PictureView :
 		public Feature<std::shared_ptr<const Graphics::Picture>>
 	{
+		// TODO: Auto-Sizing.
+
 		public:
 			enum class ScaleMode
 			{
@@ -63,6 +65,7 @@ namespace Features
 			std::shared_ptr<Ogre::Material> mOgreMaterial;
 			Ogre::TextureUnitState *mOgreTus;
 
+			// TODO: mBackgroundPictureSource;
 			Sources::WrapperSource<Flow::ContentAlignment> mAlignmentSource;
 			Sources::WrapperSource<ScaleMode> mDownscaleModeSource;
 			Sources::WrapperSource<ScaleMode> mUpscaleModeSource;

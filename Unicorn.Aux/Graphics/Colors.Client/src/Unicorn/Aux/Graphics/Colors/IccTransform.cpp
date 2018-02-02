@@ -7,8 +7,8 @@
 #include "detail/channel_access.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Colors;
-using namespace Unicorn::Aux::Colors::detail;
+using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Unicorn::Aux::Graphics::Colors::detail;
 
 namespace
 {
@@ -192,6 +192,8 @@ namespace Unicorn
 {
 namespace Aux
 {
+namespace Graphics
+{
 namespace Colors
 {
 	template class IccTransform<Rgb<float>, Rgb<float>>;
@@ -258,6 +260,7 @@ namespace Colors
 	template class IccTransform<CieXYZa, Rgba<uint8_t>>;
 	template class IccTransform<CieXYZa, Rgba<uint16_t>>;
 	template class IccTransform<CieXYZa, CieXYZa>;
+}
 }
 }
 }

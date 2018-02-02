@@ -1,11 +1,13 @@
-#ifndef Unicorn_Aux_Colors_Rgb_hpp
-#define Unicorn_Aux_Colors_Rgb_hpp
+#ifndef Unicorn_Aux_Graphics_Colors_Rgb_hpp
+#define Unicorn_Aux_Graphics_Colors_Rgb_hpp
 
 #include "detail/channel_traits.hpp"
 
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -116,6 +118,7 @@ namespace Colors
 			return RGBA[index];
 		}
 	};
+}
 }
 }
 }

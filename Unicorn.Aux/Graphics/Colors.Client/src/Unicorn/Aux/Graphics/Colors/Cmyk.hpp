@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Colors_Cmyk_hpp
-#define Unicorn_Aux_Colors_Cmyk_hpp
+#ifndef Unicorn_Aux_Graphics_Colors_Cmyk_hpp
+#define Unicorn_Aux_Graphics_Colors_Cmyk_hpp
 
 #include "detail/channel_traits.hpp"
 #include "Rgb.hpp"
@@ -7,6 +7,8 @@
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -154,6 +156,7 @@ namespace Colors
 			return CMYKA[index];
 		}
 	};
+}
 }
 }
 }

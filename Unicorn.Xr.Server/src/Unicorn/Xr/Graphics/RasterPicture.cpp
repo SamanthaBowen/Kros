@@ -5,7 +5,7 @@
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Aux::Colors;
+using namespace Unicorn::Aux::Graphics::Colors;
 
 using namespace Unicorn::Xr::Graphics;
 

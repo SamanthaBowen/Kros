@@ -1,9 +1,11 @@
-#ifndef Unicorn_Aux_Colors__detail_xyY_XYZ_hpp
-#define Unicorn_Aux_Colors__detail_xyY_XYZ_hpp
+#ifndef Unicorn_Aux_Graphics_Colors_detail_xyY_XYZ_hpp
+#define Unicorn_Aux_Graphics_Colors_detail_xyY_XYZ_hpp
 
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -24,6 +26,7 @@ namespace Colors
 				(Y/y)*(1 - x - y)
 			);
 	}
+}
 }
 }
 }

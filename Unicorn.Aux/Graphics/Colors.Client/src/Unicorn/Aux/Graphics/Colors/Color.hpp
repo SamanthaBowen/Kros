@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Colors_Color_hpp
-#define Unicorn_Aux_Colors_Color_hpp
+#ifndef Unicorn_Aux_Graphics_Colors_Color_hpp
+#define Unicorn_Aux_Graphics_Colors_Color_hpp
 
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
@@ -7,6 +7,8 @@
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -87,6 +89,7 @@ namespace Colors
 		Red(color.Red), Green(color.Green), Blue(color.Blue)
 	{
 	}
+}
 }
 }
 }

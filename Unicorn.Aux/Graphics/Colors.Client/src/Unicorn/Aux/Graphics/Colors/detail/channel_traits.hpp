@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Colors_detail_channel_traits_hpp
-#define Unicorn_Aux_Colors_detail_channel_traits_hpp
+#ifndef Unicorn_Aux_Graphics_Colors_detail_channel_traits_hpp
+#define Unicorn_Aux_Graphics_Colors_detail_channel_traits_hpp
 
 #include <type_traits>
 #include <limits>
@@ -7,6 +7,8 @@
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -83,6 +85,7 @@ namespace detail
 			return T(src) / channel_traits<U>::max();
 		}
 	};
+}
 }
 }
 }

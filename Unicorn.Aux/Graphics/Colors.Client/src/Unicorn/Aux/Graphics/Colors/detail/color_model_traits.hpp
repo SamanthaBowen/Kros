@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Colors_color_model_traits_hpp
-#define Unicorn_Aux_Colors_color_model_traits_hpp
+#ifndef Unicorn_Aux_Graphics_Colors_detail_color_model_traits_hpp
+#define Unicorn_Aux_Graphics_Colors_detail_color_model_traits_hpp
 
 #include "../CieXYZ.hpp"
 #include "../Rgb.hpp"
@@ -7,6 +7,8 @@
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -42,6 +44,7 @@ namespace detail
 		using with_alpha = Rgba<U>;
 		using without_alpha = Rgb<U>;
 	};
+}
 }
 }
 }

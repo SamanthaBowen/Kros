@@ -1,7 +1,7 @@
-#ifndef Unicorn_Aux_Colors_IccConverter_hpp
-#define Unicorn_Aux_Colors_IccConverter_hpp
+#ifndef Unicorn_Aux_Graphics_Colors_IccConverter_hpp
+#define Unicorn_Aux_Graphics_Colors_IccConverter_hpp
 
-#include <Unicorn/Aux/Colors/RenderingIntent.hpp>
+#include "RenderingIntent.hpp"
 #include "CiexyY.hpp"
 #include "CieXYZ.hpp"
 #include "Cmyk.hpp"
@@ -15,6 +15,8 @@
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -174,6 +176,7 @@ namespace Colors
 			{
 			}
 	};
+}
 }
 }
 }

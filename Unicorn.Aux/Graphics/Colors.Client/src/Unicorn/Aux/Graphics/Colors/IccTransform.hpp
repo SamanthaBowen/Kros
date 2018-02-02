@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Colors_IccTransform_hpp
-#define Unicorn_Aux_Colors_IccTransform_hpp
+#ifndef Unicorn_Aux_Graphics_Colors_IccTransform_hpp
+#define Unicorn_Aux_Graphics_Colors_IccTransform_hpp
 
 #include "CiexyY.hpp"
 #include "CieXYZ.hpp"
@@ -13,6 +13,8 @@
 namespace Unicorn
 {
 namespace Aux
+{
+namespace Graphics
 {
 namespace Colors
 {
@@ -118,6 +120,7 @@ namespace Colors
 	extern template class IccTransform<CieXYZa, Rgba<uint8_t>>;
 	extern template class IccTransform<CieXYZa, Rgba<uint16_t>>;
 	extern template class IccTransform<CieXYZa, CieXYZa>;
+}
 }
 }
 }

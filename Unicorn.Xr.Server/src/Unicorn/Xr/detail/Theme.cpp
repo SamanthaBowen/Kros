@@ -788,7 +788,7 @@ double Theme::GetFenceFaceThickness() const
 
 double Theme::GetButtonMinimumThickness() const
 {
-	return 0.1;
+	return 0.05;
 }
 
 double Theme::GetButtonBlockDepth() const
@@ -816,6 +816,11 @@ double Theme::GetButtonToggledMaxTravel() const
 	return 0.375 * GetButtonSlotDepth();
 }
 
+double Theme::GetTextHeight() const
+{
+	return 0.02;
+}
+
 double Theme::GetCaretThickness() const
 {
 	return 0.005;
@@ -828,17 +833,17 @@ double Theme::GetCaretDepth() const
 
 double Theme::GetSliderHandleThickness() const
 {
-	return cm;
+	return 1.5*cm;
 }
 
 double Theme::GetSliderHandleHeight() const
 {
-	return 2*cm;
+	return 2.5*cm;
 }
 
 double Theme::GetSliderHandleDepth() const
 {
-	return cm;
+	return 1.5*cm;
 }
 
 double Theme::GetSliderTrackThickness() const

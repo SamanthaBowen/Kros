@@ -33,6 +33,7 @@ namespace detail
 			double GetButtonMaxTravel() const;
 			double GetButtonToggledMaxTravel() const;
 
+			double GetTextHeight() const;
 			double GetCaretThickness() const;
 			double GetCaretDepth() const;
 

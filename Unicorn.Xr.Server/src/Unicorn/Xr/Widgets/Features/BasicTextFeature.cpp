@@ -8,6 +8,7 @@
 
 #include "detail/SourceTextIterator.hpp"
 #include "Unicorn/Xr/detail/Theme.hpp"
+#include "Unicorn/Xr/Sources/PropertySource.hpp"
 
 using namespace std;
 
@@ -53,7 +54,27 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 			}}
 		)
 	),
-	mCharacterHeightSource(0.04),
+	mCharacterHeightSource
+	(
+		make_shared<PropertySource<double>>
+		(
+			[this]() { return GetTheme()->GetTextHeight(); },
+			nullptr,
+			[this](auto &&handler)
+			{
+				return
+					AddThemeChangedHandler
+					(
+						[this, handler]
+						()// TODO: (auto &&oldTheme, auto &&newTheme)
+						{
+							// TODO: h(oldTheme->GetTextHeight(), newTheme->GetTextHeight());
+							handler(GetTheme()->GetTextHeight(), GetTheme()->GetTextHeight());
+						}
+					);
+			}
+		)
+	),
 	mTextFlowSource(ContentFlow::LtrTtb),
 	mOverflowModeSource(OverflowMode::Scale)
 {

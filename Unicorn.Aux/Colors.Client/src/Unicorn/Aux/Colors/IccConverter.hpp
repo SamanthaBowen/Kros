@@ -92,7 +92,7 @@ namespace Colors
 				static_assert(sizeof(Colora) == sizeof(CieXYZa));
 
 				CieXYZa (&dstXyz)[] = *reinterpret_cast<CieXYZa(*)[]>(&dst);
-				mSrcToXyz(src, dstXyz);
+				mSrcToXyz(src, dstXyz, size);
 
 				for (size_t i = 0; i < size; ++i)
 				{

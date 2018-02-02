@@ -79,6 +79,11 @@ namespace Colors
 		{
 		}
 
+		constexpr explicit Rgba(const Rgb<T> &rgb) :
+			RGB(rgb), A(detail::channel_traits<T>::max)
+		{
+		}
+
 		constexpr Rgba(const Rgb<T> &rgb, T a) :
 			RGB(rgb), A(a)
 		{
@@ -94,6 +99,11 @@ namespace Colors
 			RGB(obj.RGB),
 			A(detail::channel_traits<T>::from(obj.A))
 		{
+		}
+
+		constexpr explicit operator Rgb<T>() const
+		{
+			return RGB;
 		}
 
 		constexpr T &operator[](size_t index)

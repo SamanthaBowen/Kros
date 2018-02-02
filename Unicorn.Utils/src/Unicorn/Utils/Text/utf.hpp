@@ -83,7 +83,7 @@ namespace Text
 
 			utf8() = default;
 			utf8(std::string &&data);	//!< \brief Move Construct from Basic char String (assumes each char is a UTF-8 code unit)
-			utf8(const utf16 &u16);		//!< \brief Implicit Convert from UTF-32
+			utf8(const utf16 &u16);		//!< \brief Implicit Convert from UTF-16
 			utf8(const utf32 &u32);		//!< \brief Implicit Convert from UTF-32
 			utf8(std::initializer_list<char> l);
 			utf8(const char *s, size_t count);

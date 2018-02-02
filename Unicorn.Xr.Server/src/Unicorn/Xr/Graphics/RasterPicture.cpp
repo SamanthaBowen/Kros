@@ -1,5 +1,7 @@
 #include "RasterPicture.hpp"
 
+#include <boost/qvm/vec_operations.hpp>
+
 using namespace std;
 using namespace boost::qvm;
 
@@ -35,17 +37,26 @@ void RasterPicture::FillBufferImpl(GamutTarget gamutTarget, T (&buffer)[]) const
 		buffer[i] = Convert(converter, bufferColors[i]);
 }
 
-void RasterPicture::FillBuffer(GamutTarget gamutTarget, Rgb<uint8_t> (&buffer)[]) const
+vec<double, 2> RasterPicture::GetPhysicalSize() const
 {
-	FillBufferImpl(gamutTarget, buffer);
+	auto pixelSize = GetResolution();
+	auto pixelDensity = GetPixelDensity();
+
+	return
+		{
+			X(pixelSize) / X(pixelDensity),
+			Y(pixelSize) / Y(pixelDensity)
+		};
+}
+
+size_t RasterPicture::GetPixelCount() const
+{
+	auto resolution = GetResolution();
+
+	return X(resolution) * Y(resolution);
 }
 
 void RasterPicture::FillBuffer(GamutTarget gamutTarget, Rgba<uint8_t> (&buffer)[]) const
-{
-	FillBufferImpl(gamutTarget, buffer);
-}
-
-void RasterPicture::FillBuffer(GamutTarget gamutTarget, Rgb<uint16_t> (&buffer)[]) const
 {
 	FillBufferImpl(gamutTarget, buffer);
 }
@@ -56,6 +67,16 @@ void RasterPicture::FillBuffer(GamutTarget gamutTarget, Rgba<uint16_t> (&buffer)
 }
 
 void RasterPicture::FillBuffer(GamutTarget gamutTarget, Rgb<float> (&buffer)[]) const
+{
+	FillBufferImpl(gamutTarget, buffer);
+}
+
+void RasterPicture::FillBuffer(GamutTarget gamutTarget, Rgb<uint8_t> (&buffer)[]) const
+{
+	FillBufferImpl(gamutTarget, buffer);
+}
+
+void RasterPicture::FillBuffer(GamutTarget gamutTarget, Rgb<uint16_t> (&buffer)[]) const
 {
 	FillBufferImpl(gamutTarget, buffer);
 }

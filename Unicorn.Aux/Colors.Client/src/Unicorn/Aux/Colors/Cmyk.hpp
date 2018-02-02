@@ -111,6 +111,11 @@ namespace Colors
 		{
 		}
 
+		constexpr explicit Cmyka(const Cmyk<T> &cmyk) :
+			CMYK(cmyk), A(detail::channel_traits<T>::max)
+		{
+		}
+
 		constexpr Cmyka(const Cmyk<T> &cmyk, T a) :
 			CMYK(cmyk), A(a)
 		{
@@ -132,6 +137,11 @@ namespace Colors
 		constexpr operator Rgba<U>() const
 		{
 			return { Rgb<U>(CMYK), detail::channel_traits<T>::template to<U>(A) };
+		}
+
+		constexpr explicit operator Cmyk<T>() const
+		{
+			return CMYK;
 		}
 
 		constexpr T &operator[](size_t index)

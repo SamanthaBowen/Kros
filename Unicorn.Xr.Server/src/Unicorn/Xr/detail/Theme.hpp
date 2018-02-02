@@ -55,6 +55,7 @@ namespace detail
 			const Ogre::MeshPtr &GetPlaneMesh() const;
 			const Ogre::MeshPtr &GetOneSidedPlaneMesh() const;
 			const Ogre::MeshPtr &GetInsideOutCubeMesh() const;
+			const Ogre::MeshPtr &GetPlaneCanvasMesh() const;
 
 			Theme(Ogre::SceneManager *sceneManager);
 		private:
@@ -73,6 +74,7 @@ namespace detail
 			Ogre::MeshPtr mMeshPlane;
 			Ogre::MeshPtr mMeshPlaneOneSided;
 			Ogre::MeshPtr mMeshInsideOutCube;
+			Ogre::MeshPtr mMeshPlaneCanvas;
 
 			Theme();
 	};

@@ -13,7 +13,7 @@ namespace Unicorn
 			{
 				/*
 					NOTE: This is data on humans from the United States.
-					The author acknowledges that other countries exist
+					The authors of Unicorn acknowledges that other countries exist
 					and that those countries contain humans too.
 				*/
 

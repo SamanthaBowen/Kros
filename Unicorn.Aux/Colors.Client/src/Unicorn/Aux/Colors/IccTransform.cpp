@@ -4,6 +4,7 @@
 
 #include "IccProfile.hpp"
 #include "detail/color_model_traits.hpp"
+#include "detail/channel_access.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::Colors;
@@ -88,7 +89,7 @@ namespace
 			for (size_t i = 0; i < size; ++i)
 			{
 				cmsDoTransform(transform, &src[i], &dst[i], 1);
-				dst[i].A = src[i].A;
+				A(dst[i]) = A(src[i]);
 			}
 		}
 	};
@@ -113,7 +114,7 @@ namespace
 			for (size_t i = 0; i < size; ++i)
 			{
 				cmsDoTransform(transform, &src[i], &dst[i], 1);
-				dst[i].A = src[i].A;
+				A(dst[i]) = A(src[i]);
 			}
 		}
 	};
@@ -194,23 +195,69 @@ namespace Aux
 namespace Colors
 {
 	template class IccTransform<Rgb<float>, Rgb<float>>;
+	template class IccTransform<Rgb<float>, Rgb<uint8_t>>;
+	template class IccTransform<Rgb<float>, Rgb<uint16_t>>;
 	template class IccTransform<Rgb<float>, CieXYZ>;
+	template class IccTransform<Rgb<float>, Rgba<float>>;
+	template class IccTransform<Rgb<float>, Rgba<uint8_t>>;
+	template class IccTransform<Rgb<float>, Rgba<uint16_t>>;
+	template class IccTransform<Rgb<float>, CieXYZa>;
+	template class IccTransform<Rgb<uint8_t>, Rgb<float>>;
 	template class IccTransform<Rgb<uint8_t>, Rgb<uint8_t>>;
+	template class IccTransform<Rgb<uint8_t>, Rgb<uint16_t>>;
 	template class IccTransform<Rgb<uint8_t>, CieXYZ>;
+	template class IccTransform<Rgb<uint8_t>, Rgba<float>>;
+	template class IccTransform<Rgb<uint8_t>, Rgba<uint8_t>>;
+	template class IccTransform<Rgb<uint8_t>, Rgba<uint16_t>>;
+	template class IccTransform<Rgb<uint8_t>, CieXYZa>;
+	template class IccTransform<Rgb<uint16_t>, Rgb<float>>;
+	template class IccTransform<Rgb<uint16_t>, Rgb<uint8_t>>;
 	template class IccTransform<Rgb<uint16_t>, Rgb<uint16_t>>;
 	template class IccTransform<Rgb<uint16_t>, CieXYZ>;
+	template class IccTransform<Rgb<uint16_t>, Rgba<float>>;
+	template class IccTransform<Rgb<uint16_t>, Rgba<uint8_t>>;
+	template class IccTransform<Rgb<uint16_t>, Rgba<uint16_t>>;
+	template class IccTransform<Rgb<uint16_t>, CieXYZa>;
+	template class IccTransform<Rgba<float>, Rgb<float>>;
+	template class IccTransform<Rgba<float>, Rgb<uint8_t>>;
+	template class IccTransform<Rgba<float>, Rgb<uint16_t>>;
+	template class IccTransform<Rgba<float>, CieXYZ>;
 	template class IccTransform<Rgba<float>, Rgba<float>>;
+	template class IccTransform<Rgba<float>, Rgba<uint8_t>>;
+	template class IccTransform<Rgba<float>, Rgba<uint16_t>>;
 	template class IccTransform<Rgba<float>, CieXYZa>;
+	template class IccTransform<Rgba<uint8_t>, Rgb<float>>;
+	template class IccTransform<Rgba<uint8_t>, Rgb<uint8_t>>;
+	template class IccTransform<Rgba<uint8_t>, Rgb<uint16_t>>;
+	template class IccTransform<Rgba<uint8_t>, CieXYZ>;
+	template class IccTransform<Rgba<uint8_t>, Rgba<float>>;
 	template class IccTransform<Rgba<uint8_t>, Rgba<uint8_t>>;
+	template class IccTransform<Rgba<uint8_t>, Rgba<uint16_t>>;
 	template class IccTransform<Rgba<uint8_t>, CieXYZa>;
+	template class IccTransform<Rgba<uint16_t>, Rgb<float>>;
+	template class IccTransform<Rgba<uint16_t>, Rgb<uint8_t>>;
+	template class IccTransform<Rgba<uint16_t>, Rgb<uint16_t>>;
+	template class IccTransform<Rgba<uint16_t>, CieXYZ>;
+	template class IccTransform<Rgba<uint16_t>, Rgba<float>>;
+	template class IccTransform<Rgba<uint16_t>, Rgba<uint8_t>>;
 	template class IccTransform<Rgba<uint16_t>, Rgba<uint16_t>>;
 	template class IccTransform<Rgba<uint16_t>, CieXYZa>;
 	template class IccTransform<CieXYZ, Rgb<float>>;
 	template class IccTransform<CieXYZ, Rgb<uint8_t>>;
 	template class IccTransform<CieXYZ, Rgb<uint16_t>>;
+	template class IccTransform<CieXYZ, CieXYZ>;
+	template class IccTransform<CieXYZ, Rgba<float>>;
+	template class IccTransform<CieXYZ, Rgba<uint8_t>>;
+	template class IccTransform<CieXYZ, Rgba<uint16_t>>;
+	template class IccTransform<CieXYZ, CieXYZa>;
+	template class IccTransform<CieXYZa, Rgb<float>>;
+	template class IccTransform<CieXYZa, Rgb<uint8_t>>;
+	template class IccTransform<CieXYZa, Rgb<uint16_t>>;
+	template class IccTransform<CieXYZa, CieXYZ>;
 	template class IccTransform<CieXYZa, Rgba<float>>;
 	template class IccTransform<CieXYZa, Rgba<uint8_t>>;
 	template class IccTransform<CieXYZa, Rgba<uint16_t>>;
+	template class IccTransform<CieXYZa, CieXYZa>;
 }
 }
 }

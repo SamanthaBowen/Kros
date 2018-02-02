@@ -91,6 +91,11 @@ namespace Colors
 		{
 		}
 
+		constexpr explicit CieXYZa(const CieXYZ &XYZ) :
+			XYZ(XYZ), A(1.0)
+		{
+		}
+
 		constexpr CieXYZa(const CieXYZ &XYZ, float a) :
 			XYZ(XYZ), A(a)
 		{
@@ -109,6 +114,11 @@ namespace Colors
 			\return The equivalent CIE XYZA value.
 		*/
 		inline CieXYZa(const Colora &color);
+
+		constexpr explicit operator CieXYZ() const
+		{
+			return XYZ;
+		}
 
 		inline operator Colora() const;
 

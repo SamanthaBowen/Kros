@@ -1,4 +1,4 @@
-#include "Label.hpp"
+#include "BasicTextFeature.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -207,7 +207,7 @@ void BasicTextFeature::SetTextFlow(const ContentFlow &textFlow)
 	mTextFlowSource.SetValue(textFlow);
 }
 
-Label::OverflowMode BasicTextFeature::GetOverflowMode() const
+BasicTextFeature::OverflowMode BasicTextFeature::GetOverflowMode() const
 {
 	return mOverflowModeSource.GetValue();
 }

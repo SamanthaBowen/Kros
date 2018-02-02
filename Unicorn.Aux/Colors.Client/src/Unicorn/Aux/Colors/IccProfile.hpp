@@ -6,6 +6,7 @@
 #include <memory>
 #include <type_traits>
 
+#include <Unicorn/Utils/array_view.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Color.hpp"
@@ -57,14 +58,22 @@ namespace Colors
 						>
 					>;
 		public:
+			static std::shared_ptr<const IccProfile> GetSrgbProfile();
+
 			IccProfile(const Utils::Text::utf8 &filepath);
+			IccProfile(const Utils::array_view<std::byte> &data);
 			~IccProfile();
+
+			Utils::Text::utf8 GetEnglishName() const;
 
 			template <typename Dst>
 			IccConverter<ConvertedColor<Dst>, Dst> GetConverterFromColor(RenderingIntent renderingIntent) const;
 
 			template <typename Src>
 			IccConverter<Src, ConvertedColor<Src>> GetConverterToColor(RenderingIntent renderingIntent) const;
+
+			template <typename Src>
+			IccConverter<Src, ConvertedColor<Src>> GetConverterToColor() const;
 		private:
 			static IccProfile sProfileXYZ;
 
@@ -97,6 +106,20 @@ namespace Colors
 				(
 					*this, sProfileXYZ,
 					renderingIntent
+				)
+			);
+	}
+
+	template <typename Src>
+	IccConverter<Src, IccProfile::ConvertedColor<Src>> IccProfile::GetConverterToColor() const
+	{
+		return
+			IccConverter<Src, ConvertedColor<Src>>
+			(
+				IccTransform<Src, ConvertedXYZ<Src>>
+				(
+					*this, sProfileXYZ,
+					RenderingIntent::RelativeColorimetric
 				)
 			);
 	}

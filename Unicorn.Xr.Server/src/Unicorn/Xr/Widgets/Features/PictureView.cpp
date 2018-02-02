@@ -1,0 +1,339 @@
+#include "PictureView.hpp"
+
+#include <algorithm>
+#include <boost/qvm/swizzle.hpp>
+
+#include <OgreHardwarePixelBuffer.h>
+#include <OgreMaterial.h>
+#include <OgreMaterialManager.h>
+#include <OgreTexture.h>
+#include <OgreTextureManager.h>
+#include <OgreTechnique.h>
+#include <OgrePass.h>
+
+#include <Unicorn/Aux/Colors/Color.hpp>
+#include <Unicorn/Aux/Colors/Rgb.hpp>
+
+#include "Unicorn/Xr/Reference/Metric.hpp"
+
+using namespace std;
+using namespace boost::qvm;
+
+using namespace Unicorn::Utils::Text;
+
+using namespace Unicorn::Aux::Colors;
+
+using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Basics;
+using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Graphics;
+using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Widgets::Features;
+
+namespace
+{
+	using PicturePtr = shared_ptr<const Picture>;
+}
+
+PictureView::PictureView(const utf8 &name) :
+	PictureView(name, PicturePtr(nullptr))
+{
+}
+
+PictureView::PictureView(const utf8 &name, const PicturePtr &value) :
+	PictureView(name, static_pointer_cast<Source<PicturePtr>>(make_shared<StorageSource<PicturePtr>>(value)))
+{
+}
+
+PictureView::PictureView(const utf8 &name, const shared_ptr<Source<PicturePtr>> &source) :
+	Feature(name, source),
+	mCanvas(AddChild(yield_shared(new Proxy()))),
+	mRasterized(nullptr),
+	mOgreTexture(nullptr),
+	mOgreMaterial(nullptr),
+	mOgreTus(nullptr),
+	mAlignmentSource
+	(
+		ContentAlignment
+		(
+			ContentAlignmentMode::AutoLogical,
+			{{
+				ContentLinearPosition::Center,
+				ContentLinearPosition::Center,
+				ContentLinearPosition::Center
+			}}
+		)
+	),
+	mDownscaleModeSource(ScaleMode::Fit),
+	mUpscaleModeSource(ScaleMode::Fit),
+	mPixelDensitySource(2160 / 3*cm) // TODO: This may be ridiculously too high.
+{
+	UpdatePicture();
+
+	mAlignmentSource.AddValueChangedHandler
+	(
+		[this](auto &&o, auto &&n)
+		{
+			UpdateAlignmentAndScaleMode();
+		}
+	);
+
+	mDownscaleModeSource.AddValueChangedHandler
+	(
+		[this](auto &&o, auto &&n)
+		{
+			UpdateAlignmentAndScaleMode();
+		}
+	);
+
+	mUpscaleModeSource.AddValueChangedHandler
+	(
+		[this](auto &&o, auto &&n)
+		{
+			UpdateAlignmentAndScaleMode();
+		}
+	);
+
+	mPixelDensitySource.AddValueChangedHandler
+	(
+		[this](auto &&o, auto &&n)
+		{
+			UpdateRasterization();
+		}
+	);
+}
+
+PictureView::~PictureView()
+{
+	ClearOgre();
+}
+
+ContentAlignment PictureView::GetAlignment() const
+{
+	return mAlignmentSource.GetValue();
+}
+
+void PictureView::SetAlignment(const ContentAlignment &alignment)
+{
+	mAlignmentSource.SetValue(alignment);
+}
+
+PictureView::ScaleMode PictureView::GetDownscaleMode() const
+{
+	return mDownscaleModeSource.GetValue();
+}
+
+void PictureView::SetDownscaleMode(PictureView::ScaleMode downscaleMode)
+{
+	mDownscaleModeSource.SetValue(downscaleMode);
+}
+
+PictureView::ScaleMode PictureView::GetUpscaleMode() const
+{
+	return mUpscaleModeSource.GetValue();
+}
+
+void PictureView::SetUpscaleMode(PictureView::ScaleMode upscaleMode)
+{
+	mUpscaleModeSource.SetValue(upscaleMode);
+}
+
+double PictureView::GetPixelDensity() const
+{
+	return mPixelDensitySource.GetValue();
+}
+
+void PictureView::SetPixelDensity(double pixelDensity)
+{
+	mPixelDensitySource.SetValue(pixelDensity);
+}
+
+void PictureView::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+{
+	UpdateAlignmentAndScaleMode();
+}
+
+void PictureView::HandleThemeChanged()
+{
+	mCanvas->SetMesh(GetTheme()->GetPlaneCanvasMesh());
+}
+
+void PictureView::HandleValueChanged(const optional<PicturePtr> &oldValue, const optional<PicturePtr> &newValue)
+{
+	UpdatePicture();
+}
+
+void PictureView::ClearOgre()
+{
+	if (mOgreTexture)
+	{
+		Ogre::TextureManager::getSingleton().remove(mOgreTexture);
+		mOgreTexture = nullptr;
+	}
+
+	if (mOgreMaterial)
+	{
+		Ogre::MaterialManager::getSingleton().remove(mOgreMaterial);
+		mOgreMaterial = nullptr;
+		mOgreTus = nullptr;
+	}
+}
+
+void PictureView::UpdatePicture()
+{
+	UpdateRasterization();
+	UpdateAlignmentAndScaleMode();
+}
+
+void PictureView::UpdateRasterization()
+{
+	ClearOgre();
+
+	if (auto value = GetValue())
+	{
+		auto &ogreTextureMan = Ogre::TextureManager::getSingleton();
+		auto &ogreMaterialMan = Ogre::MaterialManager::getSingleton();
+
+		mRasterized = value->Rasterize(GetPixelDensity());
+		auto pixelSize = mRasterized->GetResolution();
+		auto pixelCount = mRasterized->GetPixelCount();
+
+		// TODO: Use display ICC Profile?
+
+		mOgreTexture =
+			ogreTextureMan.createManual
+			(
+				"PictureView_Tex_" + std::to_string(uint64_t(this)),
+				Theme::ResourceGroupName,
+				Ogre::TEX_TYPE_2D,
+				X(pixelSize), Y(pixelSize),
+				0, // TODO: Ogre::MIP_DEFAULT,
+				Ogre::PF_FLOAT32_RGBA,
+				Ogre::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE // TODO: Maybe these aren't the best settings.
+			);
+
+		static_assert(sizeof(Colora) == sizeof(Rgba<float>));
+		auto pixelBuffer = mOgreTexture->getBuffer();
+		pixelBuffer->lock(Ogre::HardwareBuffer::HBL_DISCARD);
+		const auto &pixelBox = pixelBuffer->getCurrentLock();
+		if (!pixelBox.isConsecutive())
+			throw logic_error("Pixel box not consecutive.");
+		mRasterized->FillBuffer(*(Colora(*)[])(pixelBox.data));
+		for (size_t i = 0; i < pixelCount; ++i)
+		{
+			Colora &pixel = ((Colora*)(pixelBox.data))[i];
+			pixel.Red = clamp(pixel.Red, 0.0f, 1.0f);
+			pixel.Green = clamp(pixel.Green, 0.0f, 1.0f);
+			pixel.Blue = clamp(pixel.Blue, 0.0f, 1.0f);
+			pixel.Alpha = clamp(pixel.Alpha, 0.0f, 1.0f);
+		}
+		pixelBuffer->unlock();
+
+		mOgreMaterial =
+			ogreMaterialMan.create
+			(
+				"PictureView_Mat_" + std::to_string(uint64_t(this)),
+				Theme::ResourceGroupName
+			);
+		auto p0 = mOgreMaterial->getTechnique(0)->getPass(0);
+		mOgreTus = p0->createTextureUnitState();
+		mOgreTus->setTexture(mOgreTexture);
+		mOgreTus->setTextureFiltering(Ogre::TFO_NONE);
+		p0->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA);
+		p0->setDepthWriteEnabled(false);
+		p0->setVertexProgram("Ads_v");
+		p0->setFragmentProgram("Ads_f");
+
+		mCanvas->SetMaterial(mOgreMaterial);
+		mCanvas->SetVisible(true);
+	}
+	else
+		mCanvas->SetVisible(false);
+}
+
+namespace
+{
+	vec<double, 2> GetTargetSize
+	(
+		const vec<double, 2> &featureSize, const vec<double, 2> &pictureSize,
+		PictureView::ScaleMode scaleMode
+	)
+	{
+		double aspectRatio = X(pictureSize)/Y(pictureSize);
+
+		switch (scaleMode)
+		{
+			case PictureView::ScaleMode::None:
+				return pictureSize;
+			case PictureView::ScaleMode::Fit:
+				return
+					{
+						min(X(featureSize), Y(featureSize)*aspectRatio),
+						min(Y(featureSize), X(featureSize)/aspectRatio),
+					};
+			case PictureView::ScaleMode::Stretch:
+				return featureSize;
+			case PictureView::ScaleMode::Fill:
+				return
+					{
+						max(X(featureSize), Y(featureSize)*aspectRatio),
+						max(Y(featureSize), X(featureSize)/aspectRatio),
+					};
+		}
+	}
+
+	vec<double, 2> GetTargetSize
+	(
+		const vec<double, 2> &featureSize, const vec<double, 2> &pictureSize,
+		PictureView::ScaleMode downscaleMode, PictureView::ScaleMode upscaleMode
+	)
+	{
+		auto targetSize = GetTargetSize(featureSize, pictureSize, downscaleMode);
+		auto upscaleSize = GetTargetSize(featureSize, pictureSize, upscaleMode);
+
+		if (X(targetSize) > X(pictureSize))
+			X(targetSize) = max(X(pictureSize), X(upscaleSize));
+
+		if (Y(targetSize) > Y(pictureSize))
+			Y(targetSize) = max(Y(pictureSize), Y(upscaleSize));
+
+		return targetSize;
+	}
+}
+
+void PictureView::UpdateAlignmentAndScaleMode()
+{
+	if (mRasterized)
+	{
+		auto featureSize = GetSize();
+		auto pictureSize = mRasterized->GetPhysicalSize();
+		auto targetSize = GetTargetSize(XY(featureSize), pictureSize, GetDownscaleMode(), GetUpscaleMode());
+
+		mCanvas->SetScale
+		(
+			min(X(targetSize), X(featureSize)),
+			min(Y(targetSize), Y(featureSize)),
+			1
+		);
+
+		vec<double, 2> canvasSize = XY(mCanvas->GetScale());
+		auto alignmentHalf = GetAlignment().GetXYZ(GetFlow())/2;
+
+		// Crop
+		if (mOgreTus)
+		{
+			auto cropX = X(targetSize)/X(canvasSize);
+			auto cropY = Y(targetSize)/Y(canvasSize);
+
+			mOgreTus->setTextureScroll(X(alignmentHalf)*(1 - 1/cropX), Y(alignmentHalf)*(1 - 1/cropY));
+			mOgreTus->setTextureScale(cropX, cropY);
+		}
+
+		double offX = X(alignmentHalf)*(X(featureSize) - X(canvasSize));
+		double offY = Y(alignmentHalf)*(Y(featureSize) - Y(canvasSize));
+		double offZ = Z(alignmentHalf)*Z(featureSize);
+		mCanvas->SetPosition(offX, offY, offZ);
+	}
+}

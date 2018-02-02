@@ -30,17 +30,20 @@ namespace Graphics
 				}
 			};
 
-			virtual boost::qvm::vec<double, 2> GetPhysicalSize() const = 0;
-			virtual std::shared_ptr<RasterPicture> Rasterize(double minimumPixelDensity) const = 0;
+			virtual boost::qvm::vec<double, 2> GetPhysicalSize() const override;
 
-			virtual size_t GetPixelCount() const = 0;
+			virtual boost::qvm::vec<double, 2> GetPixelDensity() const = 0;
+			virtual boost::qvm::vec<size_t, 2> GetResolution() const = 0;
+			size_t GetPixelCount() const;
 			virtual void FillBuffer(Aux::Colors::Colora (&buffer)[]) const = 0;
-			virtual void FillBuffer(GamutTarget gamutTarget, Aux::Colors::Rgb<uint8_t> (&buffer)[]) const;
+
 			virtual void FillBuffer(GamutTarget gamutTarget, Aux::Colors::Rgba<uint8_t> (&buffer)[]) const;
-			virtual void FillBuffer(GamutTarget gamutTarget, Aux::Colors::Rgb<uint16_t> (&buffer)[]) const;
 			virtual void FillBuffer(GamutTarget gamutTarget, Aux::Colors::Rgba<uint16_t> (&buffer)[]) const;
-			virtual void FillBuffer(GamutTarget gamutTarget, Aux::Colors::Rgb<float> (&buffer)[]) const;
 			virtual void FillBuffer(GamutTarget gamutTarget, Aux::Colors::Rgba<float> (&buffer)[]) const;
+
+			virtual void FillBuffer(GamutTarget gamutTarget, Aux::Colors::Rgb<uint8_t> (&buffer)[]) const;
+			virtual void FillBuffer(GamutTarget gamutTarget, Aux::Colors::Rgb<uint16_t> (&buffer)[]) const;
+			virtual void FillBuffer(GamutTarget gamutTarget, Aux::Colors::Rgb<float> (&buffer)[]) const;
 		private:
 			template <typename T>
 			void FillBufferImpl(GamutTarget gamutTarget, T (&buffer)[]) const;

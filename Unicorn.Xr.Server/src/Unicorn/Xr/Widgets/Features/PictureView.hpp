@@ -1,0 +1,90 @@
+#ifndef Unicorn_Xr_Widgets_Features_PictureView_hpp
+#define Unicorn_Xr_Widgets_Features_PictureView_hpp
+
+#include "Unicorn/Xr/detail/Basics/Proxy.hpp"
+#include "Unicorn/Xr/Flow/ContentAlignment.hpp"
+#include "Unicorn/Xr/Graphics/Picture.hpp"
+
+#include "Feature.hpp"
+
+namespace Ogre
+{
+	class Texture;
+	class TextureUnitState;
+}
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace Widgets
+{
+namespace Features
+{
+	class PictureView :
+		public Feature<std::shared_ptr<const Graphics::Picture>>
+	{
+		public:
+			enum class ScaleMode
+			{
+				None	= 0, //!< Crop or keep at original size.
+				Fit		= 1, //!< Scale down or up until it fits, maintaining aspect ratio.
+				Stretch	= 2, //!< Stretch to reach boundaries.
+				Fill	= 3, //!< Scale down or up until it fills, maintaining aspect ratio.
+			};
+
+			PictureView(const Utils::Text::utf8 &name);
+			PictureView(const Utils::Text::utf8 &name, const std::shared_ptr<const Graphics::Picture> &value);
+			PictureView(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<std::shared_ptr<const Graphics::Picture>>> &source);
+
+			template <typename U>
+			PictureView(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<U>> &source) :
+				PictureView(name, std::make_shared<Sources::AdapterSource<std::shared_ptr<const Graphics::Picture>>>(source))
+			{
+			}
+
+			virtual ~PictureView();
+
+			Flow::ContentAlignment GetAlignment() const;
+			void SetAlignment(const Flow::ContentAlignment &alignment);
+
+			ScaleMode GetDownscaleMode() const;
+			void SetDownscaleMode(ScaleMode downscaleMode);
+
+			ScaleMode GetUpscaleMode() const;
+			void SetUpscaleMode(ScaleMode upscaleMode);
+
+			double GetPixelDensity() const;
+			void SetPixelDensity(double pixelDensity);
+		private:
+			std::shared_ptr<Xr::detail::Basics::Proxy> mCanvas;
+			std::shared_ptr<Graphics::RasterPicture> mRasterized;
+			std::shared_ptr<Ogre::Texture> mOgreTexture;
+			std::shared_ptr<Ogre::Material> mOgreMaterial;
+			Ogre::TextureUnitState *mOgreTus;
+
+			Sources::WrapperSource<Flow::ContentAlignment> mAlignmentSource;
+			Sources::WrapperSource<ScaleMode> mDownscaleModeSource;
+			Sources::WrapperSource<ScaleMode> mUpscaleModeSource;
+			Sources::WrapperSource<double> mPixelDensitySource;
+
+			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+			virtual void HandleThemeChanged() override;
+
+			virtual void HandleValueChanged
+			(
+				const std::optional<std::shared_ptr<const Graphics::Picture>> &oldValue,
+				const std::optional<std::shared_ptr<const Graphics::Picture>> &newValue
+			) override;
+
+			void ClearOgre();
+			void UpdatePicture();
+			void UpdateRasterization();
+			void UpdateAlignmentAndScaleMode();
+	};
+}
+}
+}
+}
+
+#endif

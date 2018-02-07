@@ -46,6 +46,15 @@ namespace Utils
 		}
 	};
 
+	template <typename T, size_t N>
+	struct hasher<std::array<T, N>>
+	{
+		size_t operator()(const std::array<T, N> &obj) const
+		{
+			return collection_hash(obj);
+		}
+	};
+
 	template <typename T>
 	struct hasher
 	<

@@ -27,6 +27,10 @@ namespace Xr
 			std::shared_ptr<RulerEnd> End1;
 		};
 
+		// TODO: Ruler Entity
+		// TODO: Movable Ruler
+		// TODO: Movable Ruler Ends
+
 		class RulerEdge :
 			public Widget
 		{

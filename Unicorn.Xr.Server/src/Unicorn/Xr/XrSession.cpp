@@ -99,9 +99,9 @@ bool XrSession::SetupOgreAndOis()
 
 bool XrSession::SetupXr()
 {
-	//mXrViewer = yield_shared(new Xr::Viewers::SimulatorViewer(mWindow, mInputManager));
-	mXrViewer = yield_shared(new Xr::Viewers::OpenvrSimulatorViewer(mWindow));
-	//mXrViewer->SetPosition(0, 0, 0);
+	mXrViewer = yield_shared(new Xr::Viewers::SimulatorViewer(mWindow, mInputManager));
+	//mXrViewer = yield_shared(new Xr::Viewers::OpenvrSimulatorViewer(mWindow));
+	mXrViewer->SetPosition(0, Xr::Reference::Human::Height::cFemale5p, 0);
 	//mXrViewer->LookAt({{0, 0, -256}});
 
 	mSceneManager->setAmbientLight(Ogre::ColourValue(0.75, 0.75, 0.75));

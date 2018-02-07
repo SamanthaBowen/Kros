@@ -64,6 +64,7 @@ namespace Widgets
 				boost::qvm::vec<double, 3> GetMaximumArrangementSize(const std::shared_ptr<Widget> &widget) const;
 
 				void SetArrangementBox(const std::shared_ptr<Widget> &widget, const Geometry::Box &box);
+				void SetArrangementBox(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &position, const boost::qvm::vec<double, 3> &size);
 				void SetArrangementSize(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &size);
 				void SetArrangementSize(const std::shared_ptr<Widget> &widget, std::optional<double> width, std::optional<double> height, std::optional<double> depth);
 

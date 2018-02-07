@@ -183,6 +183,18 @@ void PictureView::ClearOgre()
 
 void PictureView::UpdatePicture()
 {
+	constexpr double infinity = numeric_limits<double>::infinity();
+	vec<double, 2> pictureSize;
+
+	if (auto value = GetValue())
+		pictureSize = value->GetPhysicalSize();
+	else
+		pictureSize = {0.02, 0.02}; // TODO: Use theme.
+
+	SetMinimumSize(0.0, 0.0, infinity);
+	SetPreferredSize(X(pictureSize), Y(pictureSize), infinity);
+	SetMaximumSize(infinity, infinity, infinity);
+
 	UpdateRasterization();
 	UpdateAlignmentAndScaleMode();
 }

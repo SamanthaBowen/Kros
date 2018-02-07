@@ -14,7 +14,7 @@ namespace Flow
 	class ContentFlow
 	{
 		public:
-			static const ContentLinearDirection TertiaryDirection;
+			static constexpr ContentLinearDirection TertiaryDirection = ContentLinearDirection::Decreasing;
 
 			static const ContentFlow LtrTtb;			//!< Left-to-Right then Top-to-Bottom
 			static const ContentFlow RtlTtb;			//!< Right-to-Left then Top-to-Bottom
@@ -22,6 +22,9 @@ namespace Flow
 			static const ContentFlow AutoHorizontal;	//!< Preferred Horizontal Flow based on Culture
 			static const ContentFlow AutoVertical;		//!< Preferred Vertical Flow based on Culture
 			static const ContentFlow Auto;				//!< Preferred Flow based on Culture
+
+			static boost::qvm::vec<double, 3> GetTertiaryPhysicalVector();
+			static boost::qvm::vec<double, 3> GetTertiaryPositivePhysicalVector();
 
 			ContentOrientation Orientation;				//!< The orientation of lines of content (such as text).
 			ContentLinearDirection PrimaryDirection;	//!< The direction that a line of content is placed.
@@ -68,9 +71,12 @@ namespace Flow
 
 				throw std::invalid_argument("Invalid enum value.");
 			}
-	};
 
-	inline constexpr const ContentLinearDirection TertiaryDirection = ContentLinearDirection::Decreasing;
+			boost::qvm::vec<double, 3> GetPrimaryPhysicalVector() const;
+			boost::qvm::vec<double, 3> GetSecondaryPhysicalVector() const;
+			boost::qvm::vec<double, 3> GetPrimaryPositivePhysicalVector() const;
+			boost::qvm::vec<double, 3> GetSecondaryPositivePhysicalVector() const;
+	};
 
 	inline constexpr const ContentFlow ContentFlow::LtrTtb =
 		ContentFlow
@@ -119,6 +125,68 @@ namespace Flow
 			ContentLinearDirection::Auto,
 			ContentLinearDirection::Auto
 		);
+
+	inline boost::qvm::vec<double, 3> ContentFlow::GetTertiaryPhysicalVector()
+	{
+		return {0, 0, double(TertiaryDirection)};
+	}
+
+	inline boost::qvm::vec<double, 3> ContentFlow::GetTertiaryPositivePhysicalVector()
+	{
+		return {0, 0, 1};
+	}
+
+	inline boost::qvm::vec<double, 3> ContentFlow::GetPrimaryPhysicalVector() const
+	{
+		switch (Orientation)
+		{
+			case ContentOrientation::Horizontal:
+				return {double(PrimaryDirection), 0, 0};
+			case ContentOrientation::Vertical:
+				return {0, double(PrimaryDirection), 0};
+			case ContentOrientation::Auto:
+				throw std::invalid_argument("ContentFlow::GetPrimaryPositivePhysicalVector expects a specific Orientation.");
+		}
+	}
+
+	inline boost::qvm::vec<double, 3> ContentFlow::GetSecondaryPhysicalVector() const
+	{
+		switch (Orientation)
+		{
+			case ContentOrientation::Horizontal:
+				return {0, double(SecondaryDirection), 0};
+			case ContentOrientation::Vertical:
+				return {double(SecondaryDirection), 0, 0};
+			case ContentOrientation::Auto:
+				throw std::invalid_argument("ContentFlow::GetPrimaryPositivePhysicalVector expects a specific Orientation.");
+		}
+	}
+
+	inline boost::qvm::vec<double, 3> ContentFlow::GetPrimaryPositivePhysicalVector() const
+	{
+		switch (Orientation)
+		{
+			case ContentOrientation::Horizontal:
+				return {1, 0, 0};
+			case ContentOrientation::Vertical:
+				return {0, 1, 0};
+			case ContentOrientation::Auto:
+				throw std::invalid_argument("ContentFlow::GetPrimaryPositivePhysicalVector expects a specific Orientation.");
+		}
+	}
+
+	inline boost::qvm::vec<double, 3> ContentFlow::GetSecondaryPositivePhysicalVector() const
+	{
+		switch (Orientation)
+		{
+			case ContentOrientation::Horizontal:
+				return {0, 1, 0};
+			case ContentOrientation::Vertical:
+				return {1, 0, 0};
+			case ContentOrientation::Auto:
+				throw std::invalid_argument("ContentFlow::GetPrimaryPositivePhysicalVector expects a specific Orientation.");
+		}
+	}
 }
 }
 }

@@ -86,6 +86,12 @@ void Container::SetArrangementBox(const shared_ptr<Widget> &widget, const Box &b
 	SetArrangementSize(widget, box.Size);
 }
 
+void Container::SetArrangementBox(const shared_ptr<Widget> &widget, const vec<double, 3> &position, const vec<double, 3> &size)
+{
+	widget->SetPose(position);
+	SetArrangementSize(widget, size);
+}
+
 void Container::SetArrangementSize(const shared_ptr<Widget> &widget, const vec<double, 3> &size)
 {
 	widget->SetSize(size - mCompartmentsByWidget.at(widget)->GetPaddingSizeDelta());

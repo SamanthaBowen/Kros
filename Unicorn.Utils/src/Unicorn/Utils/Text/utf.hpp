@@ -25,6 +25,8 @@ namespace Text
 
 	/*!
 		\brief An explicitly UTF-8 string that can be implicitly converted to other encodings.
+
+		This is the recommended type for all basic text throughout library APIs and program usage.
 	*/
 	class utf8 :
 		public detail::text_base<std::string>
@@ -101,6 +103,8 @@ namespace Text
 
 	/*!
 		\brief An explicitly UTF-16 string that can be implicitly converted to other encodings.
+
+		This type should be avoided unless interacting with a system that uses UTF-16 as its native encoding (e.g. CLI).
 	*/
 	class utf16 :
 		public detail::text_base<std::u16string>
@@ -176,6 +180,8 @@ namespace Text
 
 	/*!
 		\brief An explicitly UTF-32 string that can be implicitly converted to other encodings.
+
+		This type should be avoided in favor of utf8.
 	*/
 	class utf32 :
 		public detail::text_base<std::u32string>

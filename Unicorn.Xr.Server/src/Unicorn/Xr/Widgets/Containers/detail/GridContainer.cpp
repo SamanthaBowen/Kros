@@ -29,10 +29,19 @@ inline GridContainer<BaseContainer>::WidgetInfo::WidgetInfo(const struct Placeme
 
 template <typename BaseContainer>
 inline GridContainer<BaseContainer>::SliceInfo::SliceInfo() :
+	Expand(false),
 	Thickness(0),
 	ThicknessMin(0),
 	ThicknessPreferred(0)
 {
+}
+
+template <typename BaseContainer>
+void inline GridContainer<BaseContainer>::SliceInfo::ClearThickness()
+{
+	Thickness = 0;
+	ThicknessMin = 0;
+	ThicknessPreferred = 0;
 }
 
 template <typename BaseContainer>
@@ -47,7 +56,9 @@ template <typename BaseContainer>
 GridContainer<BaseContainer>::GridContainer(const utf8 &name) :
 	BaseContainer(name),
 	mGravity(ContentAlignment::Center),
-	mAlteringLayout(false)
+	mAlteringSlices(false),
+	mAlteringExistingSlices(false),
+	mAlteringPlacement(false)
 {
 }
 
@@ -90,7 +101,7 @@ void GridContainer<BaseContainer>::AddWidget(const shared_ptr<Widget> &widget, c
 	if (widget)
 		BaseContainer::AddWidgetInternal(widget);
 
-	UpdateLayout();
+	UpdateSlices();
 }
 
 template <typename BaseContainer>
@@ -181,23 +192,18 @@ void GridContainer<BaseContainer>::RemoveWidgetImpl(shared_ptr<Widget> widget, b
 		BaseContainer::RemoveWidgetInternal(widget);
 
 		if (updateLayout)
-			UpdateLayout();
+			UpdateSlices();
 	}
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::UpdateLayout()
+void GridContainer<BaseContainer>::UpdateSlices()
 {
-	if (mAlteringLayout)
+	if (mAlteringSlices)
 		return;
 
-	mAlteringLayout = true;
-	finally f([this](){ mAlteringLayout = false; });
-
-	auto flow = BaseContainer::GetFlow();
-	auto pSzDir = flow.GetPrimaryPositivePhysicalVector();
-	auto sSzDir = flow.GetSecondaryPositivePhysicalVector();
-	auto tSzDir = flow.GetTertiaryPositivePhysicalVector();
+	mAlteringSlices = true;
+	finally f([this](){ mAlteringSlices = false; });
 
 	size_t pCount = 0, sCount = 0, tCount = 0;
 	for (const auto &infoByWidget : mInfosByWidget)
@@ -212,81 +218,11 @@ void GridContainer<BaseContainer>::UpdateLayout()
 	mSlicesPrimary.clear();
 	mSlicesSecondary.clear();
 	mSlicesTertiary.clear();
-	mSlicesPrimary.reserve(pCount);
-	mSlicesSecondary.reserve(sCount);
-	mSlicesTertiary.reserve(tCount);
+	mSlicesPrimary.resize(pCount);
+	mSlicesSecondary.resize(sCount);
+	mSlicesTertiary.resize(tCount);
 
-	// For each "row".
-	for (size_t p = 0; p < pCount; ++p)
-	{
-		while (mSlicesPrimary.size() <= p)
-			mSlicesPrimary.emplace_back();
-
-		// For each "column".
-		for (size_t s = 0; s < sCount; ++s)
-		{
-			while (mSlicesSecondary.size() <= s)
-				mSlicesSecondary.emplace_back();
-
-			// For each "layer".
-			for (size_t t = 0; t < tCount; ++t)
-			{
-				while (mSlicesTertiary.size() <= t)
-					mSlicesTertiary.emplace_back();
-
-				if (mWidgetsIndexed.count({p, s, t}))
-				{
-					const auto &widget = mWidgetsIndexed.at({p, s, t});
-					const auto widgetSize = BaseContainer::GetArrangementSize(widget);
-					const auto widgetSizeMin = BaseContainer::GetMinimumArrangementSize(widget);
-					const auto widgetSizePrf = BaseContainer::GetPreferredArrangementSize(widget);
-					const auto &span = mInfosByWidget.at(widget).Placement.Span;
-
-					// Avoid multi-counting by dividing by span.
-					mSlicesPrimary[p].UpdateThickness(dot(pSzDir, widgetSize), dot(pSzDir, widgetSizeMin), dot(pSzDir, widgetSizePrf), span[0]);
-					mSlicesSecondary[s].UpdateThickness(dot(sSzDir, widgetSize), dot(sSzDir, widgetSizeMin), dot(sSzDir, widgetSizePrf), span[1]);
-					mSlicesTertiary[t].UpdateThickness(dot(tSzDir, widgetSize), dot(tSzDir, widgetSizeMin), dot(tSzDir, widgetSizePrf), span[2]);
-				}
-			}
-		}
-	}
-
-	const auto size = BaseContainer::GetSize();
-	vec<double, 3> sizeMinLogical { 0, 0, 0 };
-	vec<double, 3> sizePrfLogical { 0, 0, 0 };
-
-	vec<double, 3> sizeLogicalDivided
-	{
-		dot(pSzDir, size)/mSlicesPrimary.size(),
-		dot(sSzDir, size)/mSlicesSecondary.size(),
-		dot(tSzDir, size)/mSlicesTertiary.size()
-	};
-
-	for (auto &slice : mSlicesPrimary)
-	{
-		X(sizeMinLogical) += slice.ThicknessMin;
-		X(sizePrfLogical) += slice.ThicknessPreferred;
-		// TODO: slice.ThicknessMax = X(sizeLogicalDivided);
-	}
-	for (auto &slice : mSlicesSecondary)
-	{
-		Y(sizeMinLogical) += slice.ThicknessMin;
-		Y(sizePrfLogical) += slice.ThicknessPreferred;
-		// TODO: slice.ThicknessMax = Y(sizeLogicalDivided);
-	}
-	for (auto &slice : mSlicesTertiary)
-	{
-		Z(sizeMinLogical) += slice.ThicknessMin;
-		Z(sizePrfLogical) += slice.ThicknessPreferred;
-		// TODO: slice.ThicknessMax = Z(sizeLogicalDivided);
-	}
-
-	BaseContainer::SetMinimumSize(pSzDir*X(sizeMinLogical) + sSzDir*Y(sizeMinLogical) + tSzDir*Z(sizeMinLogical));
-	BaseContainer::SetPreferredSize(pSzDir*X(sizePrfLogical) + sSzDir*Y(sizePrfLogical) + tSzDir*Z(sizePrfLogical));
-
-	UpdatePlacement();
-
-	mAlteringLayout = false;
+	UpdateExistingSlices();
 }
 
 namespace
@@ -298,9 +234,134 @@ namespace
 }
 
 template <typename BaseContainer>
+void GridContainer<BaseContainer>::UpdateExistingSlices()
+{
+	if (mAlteringExistingSlices)
+		return;
+
+	mAlteringExistingSlices = true;
+	finally f([this](){ mAlteringExistingSlices = false; });
+
+	const auto flow = BaseContainer::GetFlow();
+	const auto dirPs = flow.GetPrimaryPositivePhysicalVector();
+	const auto dirSs = flow.GetSecondaryPositivePhysicalVector();
+	const auto dirTs = flow.GetTertiaryPositivePhysicalVector();
+	const auto pCount = mSlicesPrimary.size();
+	const auto sCount = mSlicesSecondary.size();
+	const auto tCount = mSlicesTertiary.size();
+
+	for (auto &slice : mSlicesPrimary)
+		slice.ClearThickness();
+	for (auto &slice : mSlicesSecondary)
+		slice.ClearThickness();
+	for (auto &slice : mSlicesTertiary)
+		slice.ClearThickness();
+
+	// For each primary slice.
+	for (size_t p = 0; p < pCount; ++p)
+	{
+		// For each secondary slice.
+		for (size_t s = 0; s < sCount; ++s)
+		{
+			// For each tertiary slice.
+			for (size_t t = 0; t < tCount; ++t)
+			{
+				if (mWidgetsIndexed.count({p, s, t}))
+				{
+					const auto &widget = mWidgetsIndexed.at({p, s, t});
+					auto &sliceP = mSlicesPrimary[p];
+					auto &sliceS = mSlicesSecondary[s];
+					auto &sliceT = mSlicesTertiary[t];
+
+					if (X(dirPs) && Y(dirSs) && Z(dirTs))
+						BaseContainer::SetAutoSizing(widget, {!sliceP.Expand, !sliceS.Expand, !sliceT.Expand});
+					else if (Y(dirPs) && X(dirSs) && Z(dirTs))
+						BaseContainer::SetAutoSizing(widget, {!sliceS.Expand, !sliceP.Expand, !sliceT.Expand});
+					else
+						throw logic_error("Internal Unicorn Error: Non-Z Tertiary Flows not supported by Grid containers.");
+
+					const auto widgetSize = BaseContainer::GetArrangementSize(widget);
+					const auto widgetSizeMin = BaseContainer::GetMinimumArrangementSize(widget);
+					const auto widgetSizePrf = BaseContainer::GetPreferredArrangementSize(widget);
+					const auto &span = mInfosByWidget.at(widget).Placement.Span;
+
+					// Avoid multi-counting by dividing by span.
+					sliceP.UpdateThickness(dot(dirPs, widgetSize), dot(dirPs, widgetSizeMin), dot(dirPs, widgetSizePrf), span[0]);
+					sliceS.UpdateThickness(dot(dirSs, widgetSize), dot(dirSs, widgetSizeMin), dot(dirSs, widgetSizePrf), span[1]);
+					sliceT.UpdateThickness(dot(dirTs, widgetSize), dot(dirTs, widgetSizeMin), dot(dirTs, widgetSizePrf), span[2]);
+				}
+			}
+		}
+	}
+
+	vec<double, 3> sizeMinLogical { 0, 0, 0 };
+	vec<double, 3> sizePrfLogical { 0, 0, 0 };
+	vec<double, 3> gridSizeLogical { 0, 0, 0 };
+
+	size_t expandingPSlices = 0;
+	size_t expandingSSlices = 0;
+	size_t expandingTSlices = 0;
+
+	for (auto &slice : mSlicesPrimary)
+	{
+		if (slice.Expand)
+			++expandingPSlices;
+
+		X(gridSizeLogical) += slice.Thickness;
+		X(sizeMinLogical) += slice.ThicknessMin;
+		X(sizePrfLogical) += slice.ThicknessPreferred;
+		// TODO: X(sizeMaxLogical) += slice.ThicknessMax;
+	}
+	for (auto &slice : mSlicesSecondary)
+	{
+		if (slice.Expand)
+			++expandingSSlices;
+
+		Y(gridSizeLogical) += slice.Thickness;
+		Y(sizeMinLogical) += slice.ThicknessMin;
+		Y(sizePrfLogical) += slice.ThicknessPreferred;
+		// TODO: Y(sizeMaxLogical) += slice.ThicknessMax;
+	}
+	for (auto &slice : mSlicesTertiary)
+	{
+		if (slice.Expand)
+			++expandingTSlices;
+
+		Z(gridSizeLogical) += slice.Thickness;
+		Z(sizeMinLogical) += slice.ThicknessMin;
+		Z(sizePrfLogical) += slice.ThicknessPreferred;
+		// TODO: Z(sizeMaxLogical) += slice.ThicknessMax;
+	}
+
+	const auto size = BaseContainer::GetSize();
+	const auto excessDividedLogical =
+		cwise_product(size - gridSizeLogical, { 1.0/expandingPSlices, 1.0/expandingSSlices, 1.0/expandingTSlices });
+
+	for (auto &slice : mSlicesPrimary)
+	{
+		if (slice.Expand)
+			slice.Thickness += X(excessDividedLogical);
+	}
+	for (auto &slice : mSlicesSecondary)
+	{
+		if (slice.Expand)
+			slice.Thickness += Y(excessDividedLogical);
+	}
+	for (auto &slice : mSlicesTertiary)
+	{
+		if (slice.Expand)
+			slice.Thickness += Z(excessDividedLogical);
+	}
+
+	BaseContainer::SetMinimumSize(dirPs*X(sizeMinLogical) + dirSs*Y(sizeMinLogical) + dirTs*Z(sizeMinLogical));
+	BaseContainer::SetPreferredSize(dirPs*X(sizePrfLogical) + dirSs*Y(sizePrfLogical) + dirTs*Z(sizePrfLogical));
+
+	UpdatePlacement();
+}
+
+template <typename BaseContainer>
 void GridContainer<BaseContainer>::UpdatePlacement()
 {
-	// TODO: Use a finally to set mAlteringLayout to false.
 	if (mAlteringPlacement)
 		return;
 
@@ -340,7 +401,7 @@ void GridContainer<BaseContainer>::UpdatePlacement()
 		const auto &widget = infoByWidget.first;
 		const auto &info = infoByWidget.second;
 		const auto &placement = info.Placement;
-		vec<double, 3> widgetSizeLogical { 0, 0, 0 };
+		vec<double, 3> cellSizeLogical { 0, 0, 0 };
 		vec<double, 3> widgetOffsetLogical { 0, 0, 0 };
 
 		// HACK: When UpdatePlacement gets called before UpdateLayout, slices may be missing. Return early if so.
@@ -354,22 +415,22 @@ void GridContainer<BaseContainer>::UpdatePlacement()
 		for (size_t p = 0; p < placement.Index[0]; ++p)
 			X(widgetOffsetLogical) += mSlicesPrimary[p].Thickness;
 		for (size_t p = placement.Index[0]; p < placement.Index[0] + placement.Span[0]; ++p)
-			X(widgetSizeLogical) += mSlicesPrimary[p].Thickness;
+			X(cellSizeLogical) += mSlicesPrimary[p].Thickness;
 		for (size_t s = 0; s < placement.Index[1]; ++s)
 			Y(widgetOffsetLogical) += mSlicesSecondary[s].Thickness;
 		for (size_t s = placement.Index[1]; s < placement.Index[1] + placement.Span[1]; ++s)
-			Y(widgetSizeLogical) += mSlicesSecondary[s].Thickness;
+			Y(cellSizeLogical) += mSlicesSecondary[s].Thickness;
 		for (size_t t = 0; t < placement.Index[2]; ++t)
 			Z(widgetOffsetLogical) += mSlicesTertiary[t].Thickness;
 		for (size_t t = placement.Index[2]; t < placement.Index[2] + placement.Span[2]; ++t)
-			Z(widgetSizeLogical) += mSlicesTertiary[t].Thickness;
+			Z(cellSizeLogical) += mSlicesTertiary[t].Thickness;
 
-		widgetOffsetLogical += widgetSizeLogical/2;
+		widgetOffsetLogical += cellSizeLogical/2;
 
-		const vec<double, 3> widgetSize =
-			dirPs*X(widgetSizeLogical) +
-			dirSs*Y(widgetSizeLogical) +
-			dirTs*Z(widgetSizeLogical);
+		const vec<double, 3> cellSize =
+			dirPs*X(cellSizeLogical) +
+			dirSs*Y(cellSizeLogical) +
+			dirTs*Z(cellSizeLogical);
 
 		vec<double, 3> widgetOffset =
 			dirP*X(widgetOffsetLogical) +
@@ -378,7 +439,19 @@ void GridContainer<BaseContainer>::UpdatePlacement()
 
 		widgetOffset += gridOffset;
 
-		BaseContainer::SetArrangementBox(widget, widgetOffset, widgetSize);
+		auto autoSizing = BaseContainer::GetAutoSizing(widget);
+		BaseContainer::SetArrangementSize
+		(
+			widget,
+			X(autoSizing) ? nullopt : optional<double>(X(cellSize)),
+			Y(autoSizing) ? nullopt : optional<double>(Y(cellSize)),
+			Z(autoSizing) ? nullopt : optional<double>(Z(cellSize))
+		);
+
+		const auto cellAlignmentXyz = mInfosByWidget.at(widget).Alignment.GetXYZ(flow);
+		widgetOffset += cwise_product(cellSize - widget->GetSize(), cellAlignmentXyz)/2;
+
+		widget->SetPose(widgetOffset);
 	}
 
 	mAlteringPlacement = false;
@@ -394,7 +467,7 @@ void GridContainer<BaseContainer>::HandleSizeChanged(const boost::qvm::vec<doubl
 template <typename BaseContainer>
 void GridContainer<BaseContainer>::HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow)
 {
-	UpdateLayout();
+	UpdateExistingSlices();
 }
 
 template <typename BaseContainer>
@@ -424,7 +497,7 @@ void GridContainer<BaseContainer>::HandleCompartmentMoved(const shared_ptr<Widge
 template <typename BaseContainer>
 void GridContainer<BaseContainer>::HandleCompartmentResized(const shared_ptr<Widget> &widget, const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
-	UpdateLayout();
+	UpdateExistingSlices();
 }
 
 template <typename BaseContainer>

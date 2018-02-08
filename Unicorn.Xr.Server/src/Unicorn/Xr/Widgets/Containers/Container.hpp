@@ -68,6 +68,7 @@ namespace Widgets
 				void SetArrangementSize(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &size);
 				void SetArrangementSize(const std::shared_ptr<Widget> &widget, std::optional<double> width, std::optional<double> height, std::optional<double> depth);
 
+				const boost::qvm::vec<bool, 3> &GetAutoSizing(const std::shared_ptr<Widget> &widget);
 				void SetAutoSizing(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<bool, 3> &autoSizing);
 
 				void AddWidgetInternal(const std::shared_ptr<Widget> &widget);

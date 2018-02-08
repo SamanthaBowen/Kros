@@ -46,12 +46,12 @@ Ogre::Vector3 MovableText::GetCaretPosition(size_t line, size_t lineChar, const 
 	Ogre::Real leftOffset = 0;
 
 	for (size_t i = 0; i < lineChar; ++i)
-		leftOffset += GetCharacterWidth(lineText[i]);
+		leftOffset += GetCharacterWidthImpl(lineText[i]);
 
 	Ogre::Real lineWidth = leftOffset;
 
 	for (size_t i = lineChar; i < lineText.size(); ++i)
-		lineWidth += GetCharacterWidth(lineText[i]);
+		lineWidth += GetCharacterWidthImpl(lineText[i]);
 
 	Ogre::Real top = (0.5 - mAlignment.y/2) * mMaxHeight;
 	Ogre::Real left = (-0.5 - mAlignment.x/2) * lineWidth;
@@ -89,7 +89,7 @@ pair<size_t, size_t> MovableText::GetCaretLineAndLineChar(const Ogre::Vector3 &p
 					break;
 				else
 				{
-					lineWidth += GetCharacterWidth(ucp);
+					lineWidth += GetCharacterWidthImpl(ucp);
 					++lineLength;
 				}
 			}
@@ -100,7 +100,7 @@ pair<size_t, size_t> MovableText::GetCaretLineAndLineChar(const Ogre::Vector3 &p
 			{
 				const auto ucp = mTextUtf32[i];
 
-				lineWidth += GetCharacterWidth(ucp);
+				lineWidth += GetCharacterWidthImpl(ucp);
 				++lineLength;
 			}
 		}
@@ -114,7 +114,7 @@ pair<size_t, size_t> MovableText::GetCaretLineAndLineChar(const Ogre::Vector3 &p
 			{
 				const auto current = lineText[lineChar];
 
-				Ogre::Real charWidth = GetCharacterWidth(current);
+				Ogre::Real charWidth = GetCharacterWidthImpl(current);
 
 				if (position.x < lineLeft.x + charWidth/2)
 					return make_pair(line, lineChar);
@@ -268,6 +268,14 @@ Ogre::Real MovableText::getBoundingRadius() const
 
 Ogre::Real MovableText::GetCharacterWidth(char32_t ucp) const
 {
+	if (mFont)
+		return GetCharacterWidthImpl(ucp);
+	else
+		return 0;
+}
+
+Ogre::Real MovableText::GetCharacterWidthImpl(char32_t ucp) const
+{
 	switch (ucp)
 	{
 		case U' ':
@@ -324,7 +332,7 @@ void MovableText::UpdateTextInfo()
 				++mLineCount;
 			}
 			else
-				currentWidth += GetCharacterWidth(ucp);
+				currentWidth += GetCharacterWidthImpl(ucp);
 		}
 	}
 	else
@@ -334,7 +342,7 @@ void MovableText::UpdateTextInfo()
 			if (!isspace(ucp) || (ucp == U'\n'))
 				++mNonspacesCount;
 
-			currentWidth += GetCharacterWidth(ucp);
+			currentWidth += GetCharacterWidthImpl(ucp);
 		}
 	}
 
@@ -409,7 +417,7 @@ void MovableText::WriteLtrVisual(const u32string &text)
 						break;
 					else
 					{
-						lineWidth += GetCharacterWidth(ucp);
+						lineWidth += GetCharacterWidthImpl(ucp);
 						++lineLength;
 					}
 				}
@@ -428,7 +436,7 @@ void MovableText::WriteLtrVisual(const u32string &text)
 			Ogre::Real lineWidth = 0;
 
 			for (size_t i = lineStart; i < text.length(); ++i)
-				lineWidth += GetCharacterWidth(text[i]);
+				lineWidth += GetCharacterWidthImpl(text[i]);
 
 			Ogre::Vector3 lineLeft = Vector3((-0.5 - mAlignment.x/2) * lineWidth, lineTop, 0);
 
@@ -451,7 +459,7 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 {
 	for (auto ucp : text)
 	{
-		Ogre::Real charWidth = GetCharacterWidth(ucp);
+		Ogre::Real charWidth = GetCharacterWidthImpl(ucp);
 
 		if (!isspace(ucp) || ucp == U'\n')
 		{

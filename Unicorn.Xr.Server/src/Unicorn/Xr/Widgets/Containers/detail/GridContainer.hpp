@@ -60,11 +60,13 @@ namespace Widgets
 
 				struct SliceInfo
 				{
+					bool Expand;
 					double Thickness;
 					double ThicknessMin;
 					double ThicknessPreferred;
 
 					SliceInfo();
+					void ClearThickness();
 					void UpdateThickness(double thickness, double thicknessMin, double thicknessPreferred, size_t span);
 				};
 
@@ -83,8 +85,9 @@ namespace Widgets
 
 				Flow::ContentAlignment mGravity;
 
-				// HACK: To prevent reentrance in UpdateLayout and UpdatePlacement.
-				bool mAlteringLayout;
+				// HACK: To prevent reentrance in UpdateSlices, UpdateExistingSlices, and UpdatePlacement.
+				bool mAlteringSlices;
+				bool mAlteringExistingSlices;
 				bool mAlteringPlacement;
 
 				virtual void UpdateCompartment(const std::shared_ptr<Widget> &widget, const std::shared_ptr<Compartment> &compartment) override;
@@ -95,7 +98,9 @@ namespace Widgets
 
 				void SetWidgetPlacement(const std::shared_ptr<Widget> &widget, const Placement &placement, bool updateLayout = true);
 				void RemoveWidgetImpl(std::shared_ptr<Widget> widget, bool updateLayout);
-				void UpdateLayout();
+
+				void UpdateSlices();
+				void UpdateExistingSlices();
 				void UpdatePlacement();
 		};
 	}

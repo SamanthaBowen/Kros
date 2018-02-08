@@ -108,7 +108,12 @@ void Container::SetArrangementSize(const shared_ptr<Widget> &widget, optional<do
 	widget->SetSize(width, height, depth);
 }
 
-void Container::SetAutoSizing(const std::shared_ptr<Widget> &widget, const vec<bool, 3> &autoSizing)
+const boost::qvm::vec<bool, 3> &Container::GetAutoSizing(const shared_ptr<Widget> &widget)
+{
+	return widget->GetAutoSizing();
+}
+
+void Container::SetAutoSizing(const shared_ptr<Widget> &widget, const vec<bool, 3> &autoSizing)
 {
 	widget->SetAutoSizing(autoSizing);
 }

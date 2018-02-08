@@ -390,7 +390,7 @@ void BasicTextFeature::UpdateOverflow()
 			double infinity = numeric_limits<double>::infinity();
 
 			SetMinimumSize(0.0, 0.0, caretDepth);
-			SetPreferredSize(mOgreText->GetMaxWidth(), mOgreText->GetMaxHeight(), caretDepth);
+			SetPreferredSize(max(mOgreText->GetCharacterWidth(' ')/2, mOgreText->GetMaxWidth()), mOgreText->GetMaxHeight(), caretDepth);
 			SetMaximumSize(infinity, infinity, caretDepth);
 
 			auto size = GetSize();

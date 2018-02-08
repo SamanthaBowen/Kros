@@ -33,6 +33,7 @@
 #include "Unicorn/Xr/Widgets/Containers/GridSpace.hpp"
 #include "Unicorn/Xr/Widgets/Containers/FreeformPanel.hpp"
 #include "Unicorn/Xr/Widgets/Containers/LinearPanel.hpp"
+#include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
 
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"
@@ -81,12 +82,13 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	welcomeSign->SetPose(0.0, 0.0, -1.0);
 	*/
 
+	/*
 	auto container = yield_shared(new GridSpace());
 	superspace->AddWidget(container);
 	container->AddWidget(yield_shared(new Label("l000", "0")), {0,0,0});
-	container->AddWidget(yield_shared(new Label("l001", "1")), {1,0,0});
+	container->AddWidget(yield_shared(new TextField("l001", "1")), {1,0,0});
 	container->AddWidget(yield_shared(new Label("l002", "2")), {2,0,0});
-	container->AddWidget(yield_shared(new Label("l010", "3")), {0,1,0});
+	container->AddWidget(yield_shared(new TextField("l010", "3")), {0,1,0});
 	container->AddWidget(yield_shared(new Label("l011", "4")), {1,1,0});
 	container->AddWidget(yield_shared(new Label("l012", "5")), {2,1,0});
 	container->AddWidget(yield_shared(new Label("l020", "6")), {0,2,0});
@@ -101,12 +103,7 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	container->AddWidget(yield_shared(new Label("l120", "_")), {0,2,1});
 	container->AddWidget(yield_shared(new Label("l121", "_")), {1,2,1});
 	container->AddWidget(yield_shared(new Label("l122", "_")), {2,2,1});
-
-	for (auto &widget : container->GetWidgets())
-		widget->SetIsAutoSized(true);
-
-	container->SetGravity(ContentAlignment::Center);
-	container->SetAllowUserArrangement(false);
+	*/
 
 	container->SetPose(0.0, 0.0, -1.0);
 	container->SetSize(0.40, 0.40, 0.10);

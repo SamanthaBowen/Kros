@@ -59,6 +59,13 @@ namespace Containers
 				const Placement &placement,
 				Flow::ContentAlignment alignment = Flow::ContentAlignment::Center
 			);
+
+			void AddWidget
+			(
+				const std::shared_ptr<Widget> &widget,
+				const std::array<size_t, 3> &index, const std::array<size_t, 3> &span,
+				Flow::ContentAlignment alignment = Flow::ContentAlignment::Center
+			);
 	};
 }
 }

@@ -39,6 +39,8 @@ namespace detail
 			void SetMultiline(bool multiline);
 			void SetText(const std::u32string &textUtf32);
 			void SetText(std::u32string &&textUtf32);
+
+			Ogre::Real GetCharacterWidth(char32_t ucp) const;
 		protected:
 			virtual void getRenderOperation(Ogre::RenderOperation& op) override;
 			virtual Ogre::Real getSquaredViewDepth(const Ogre::Camera *cam) const override;
@@ -60,8 +62,8 @@ namespace detail
 			Ogre::Real mMaxHeight;
 			size_t mNonspacesCount;
 
-			Ogre::Real GetCharacterWidth(char32_t ucp) const;
 			void UpdateTextInfo();
+			Ogre::Real GetCharacterWidthImpl(char32_t ucp) const;
 			void WriteLogicial(const std::u32string &text);
 			void WriteLtrVisual(const std::u32string &text);
 			void WriteLtrVisualLine(const std::u32string_view &text, void *&buf, Ogre::Vector3 left);

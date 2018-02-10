@@ -36,12 +36,13 @@
 #include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
 
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
+#include "Unicorn/Xr/Widgets/Features/PictureView.hpp"
 #include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"
 #include "Unicorn/Xr/Widgets/Features/SliderBar.hpp"
+#include "Unicorn/Xr/Widgets/Features/Table.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextField.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextLineField.hpp"
 #include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
-#include "Unicorn/Xr/Widgets/Features/PictureView.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -82,31 +83,83 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	welcomeSign->SetPose(0.0, 0.0, -1.0);
 	*/
 
-	/*
-	auto container = yield_shared(new GridSpace());
+	auto container = yield_shared(new GridPanel());
 	superspace->AddWidget(container);
+	/*
 	container->AddWidget(yield_shared(new Label("l000", "0")), {0,0,0});
-	container->AddWidget(yield_shared(new TextField("l001", "1")), {1,0,0});
+	container->AddWidget(yield_shared(new Label("l001", "1")), {1,0,0});
 	container->AddWidget(yield_shared(new Label("l002", "2")), {2,0,0});
-	container->AddWidget(yield_shared(new TextField("l010", "3")), {0,1,0});
+	container->AddWidget(yield_shared(new Label("l010", "3")), {0,1,0});
 	container->AddWidget(yield_shared(new Label("l011", "4")), {1,1,0});
 	container->AddWidget(yield_shared(new Label("l012", "5")), {2,1,0});
 	container->AddWidget(yield_shared(new Label("l020", "6")), {0,2,0});
 	container->AddWidget(yield_shared(new Label("l021", "7")), {1,2,0});
 	container->AddWidget(yield_shared(new Label("l022", "8")), {2,2,0});
-	container->AddWidget(yield_shared(new Label("l100", "_")), {0,0,1});
-	container->AddWidget(yield_shared(new Label("l101", "_")), {1,0,1});
-	container->AddWidget(yield_shared(new Label("l102", "_")), {2,0,1});
-	container->AddWidget(yield_shared(new Label("l110", "_")), {0,1,1});
-	container->AddWidget(yield_shared(new Label("l111", "_")), {1,1,1});
-	container->AddWidget(yield_shared(new Label("l112", "_")), {2,1,1});
-	container->AddWidget(yield_shared(new Label("l120", "_")), {0,2,1});
-	container->AddWidget(yield_shared(new Label("l121", "_")), {1,2,1});
-	container->AddWidget(yield_shared(new Label("l122", "_")), {2,2,1});
+	container->AddWidget(yield_shared(new Label("l100", "9")), {0,0,1});
+	container->AddWidget(yield_shared(new Label("l101", "A")), {1,0,1});
+	container->AddWidget(yield_shared(new Label("l102", "B")), {2,0,1});
+	container->AddWidget(yield_shared(new Label("l110", "C")), {0,1,1});
+	container->AddWidget(yield_shared(new Label("l111", "D")), {1,1,1});
+	container->AddWidget(yield_shared(new Label("l112", "E")), {2,1,1});
+	container->AddWidget(yield_shared(new Label("l120", "F")), {0,2,1});
+	container->AddWidget(yield_shared(new Label("l121", "G")), {1,2,1});
+	container->AddWidget(yield_shared(new Label("l122", "H")), {2,2,1});
+	container->AddWidget(yield_shared(new Label("l200", "I")), {0,0,2});
+	container->AddWidget(yield_shared(new Label("l201", "J")), {1,0,2});
+	container->AddWidget(yield_shared(new Label("l202", "K")), {2,0,2});
+	container->AddWidget(yield_shared(new Label("l210", "L")), {0,1,2});
+	container->AddWidget(yield_shared(new Label("l211", "M")), {1,1,2});
+	container->AddWidget(yield_shared(new Label("l212", "N")), {2,1,2});
+	container->AddWidget(yield_shared(new Label("l220", "O")), {0,2,2});
+	container->AddWidget(yield_shared(new Label("l221", "P")), {1,2,2});
+	container->AddWidget(yield_shared(new Label("l222", "Q")), {2,2,2});
 	*/
 
 	container->SetPose(0.0, 0.0, -1.0);
 	container->SetSize(0.40, 0.40, 0.10);
+
+	/*cout << "Checking labels?" << endl;
+	for (size_t t = 0; t < 3; ++t)
+	{
+		auto sliceT = container->GetCells()[nullopt][nullopt][t];
+
+		for (size_t s = 0; s < 3; ++s)
+		{
+			auto sliceS = container->GetCells()[nullopt][s];
+			auto aislePs = sliceS[t];
+			auto aislePt = sliceT[nullopt][s];
+
+			for (size_t p = 0; p < 3; ++p)
+			{
+				auto sliceP = container->GetCells()[p];
+				auto aisleSp = sliceP[nullopt][t];
+				auto aisleSt = sliceT[p];
+				auto aisleTp = sliceP[s];
+				auto aisleTs = sliceS[nullopt][p];
+
+				if ((aislePs[p] == aislePt[p]) && (aisleSp[s] == aisleSt[s]) && (aisleTp[t] == aisleTs[t]))
+				{
+					if ((aislePs[p] == aisleSp[s]) && (aisleSp[s] == aisleTp[t]) && (aisleTp[t] == aislePs[p]))
+					{
+						auto label = static_pointer_cast<Feature<utf8>>(aislePs[p]);
+
+						cout << label->GetValue() << endl;
+					}
+					else
+					{
+						cout << "Aisles WRONG" << endl;
+						terminate();
+					}
+				}
+				else
+				{
+					cout << "Slices WRONG" << endl;
+					terminate();
+				}
+			}
+		}
+	}
+	cout << "DONE" << endl;*/
 
 	/*
 	auto pictureView =

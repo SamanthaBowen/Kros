@@ -16,7 +16,8 @@ namespace Flow
 	class ContentFlow;
 
 	//! \brief The axis used by ContentDirection.
-	enum class ContentAxis
+	enum class ContentAxis :
+		char
 	{
 		LogicalPrimary,		//!< The axis along which content is first placed (left to right for English text).
 		LogicalSecondary,	//!< The axis along which content arrays are placed (top to bottom for English text).

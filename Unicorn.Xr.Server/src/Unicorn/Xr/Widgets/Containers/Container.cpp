@@ -145,6 +145,7 @@ void Container::RemoveWidgetInternal(const shared_ptr<Widget> &widget)
 {
 	if (mCompartmentsByWidget.count(widget))
 	{
+		RemoveChild(widget);
 		RemoveChild(mCompartmentsByWidget.at(widget));
 		mCompartmentsByWidget.erase(widget);
 		widget->SetAutoSizing(true, true, true);

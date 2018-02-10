@@ -50,8 +50,15 @@ namespace Containers
 				}
 			};
 
+			class SecondaryAisleSelector;
+			class PrimaryAisleSelector;
+			class PrimaryAisle;
+			class SecondaryAisle;
+
 			GridPanel();
 			GridPanel(const Utils::Text::utf8 &name);
+
+			SecondaryAisleSelector GetCells();
 
 			void AddWidget
 			(
@@ -67,6 +74,26 @@ namespace Containers
 				Flow::ContentAlignment alignment = Flow::ContentAlignment::Center
 			);
 	};
+}
+}
+}
+}
+
+#include "detail/GridPanelProxies/AisleSelectors.hpp"
+#include "detail/GridPanelProxies/Aisles.hpp"
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace Widgets
+{
+namespace Containers
+{
+	inline GridPanel::SecondaryAisleSelector GridPanel::GetCells()
+	{
+		return SecondaryAisleSelector(this);
+	}
 }
 }
 }

@@ -81,6 +81,15 @@ void GridContainer<BaseContainer>::SetGravity(ContentAlignment gravity)
 }
 
 template <typename BaseContainer>
+shared_ptr<Widget> GridContainer<BaseContainer>::GetWidget(const array<size_t, 3> &index)
+{
+	if (mWidgetsIndexed.count(index) > 0)
+		return mWidgetsIndexed.at(index);
+	else
+		return nullptr;
+}
+
+template <typename BaseContainer>
 void GridContainer<BaseContainer>::AddWidget(const shared_ptr<Widget> &widget, const Placement &placement, ContentAlignment alignment)
 {
 	if ((placement.Span[0] <= 0) || (placement.Span[1] <= 0) || (placement.Span[2] <= 0))
@@ -163,6 +172,446 @@ void GridContainer<BaseContainer>::SetWidgetPlacement(const shared_ptr<Widget> &
 			}
 		}
 	}
+}
+
+template <typename BaseContainer>
+void GridContainer<BaseContainer>::InsertGap(Axis axis, ssize_t i)
+{
+	// This function should work on empty grid without skipping, but let's skip anyway.
+	if (mInfosByWidget.size() <= 0)
+		return;
+
+	size_t vecX, vecY, vecZ;
+
+	switch (axis)
+	{
+		case Axis::Primary:
+			vecX = 0;
+			vecY = 1;
+			vecZ = 2;
+			break;
+		case Axis::Secondary:
+			vecX = 1;
+			vecY = 2;
+			vecZ = 0;
+			break;
+		case Axis::Tertiary:
+			vecX = 2;
+			vecY = 0;
+			vecZ = 1;
+			break;
+	}
+
+	const array<size_t, 3> gridSizeOld { mSlicesPrimary.size(), mSlicesSecondary.size(), mSlicesTertiary.size() };
+
+	for (ssize_t x = gridSizeOld[vecX] - 1; i <= x; --x)
+	{
+		for (size_t y = 0; y < gridSizeOld[vecY]; ++y)
+		{
+			for (size_t z = 0; z < gridSizeOld[vecZ]; ++z)
+			{
+				array<size_t, 3> widgetIndexOld;
+				widgetIndexOld[vecX] = x;
+				widgetIndexOld[vecY] = y;
+				widgetIndexOld[vecZ] = z;
+
+				if (mWidgetsIndexed.count(widgetIndexOld) > 0)
+				{
+					const auto widget = mWidgetsIndexed.at(widgetIndexOld);
+					auto placement = mInfosByWidget.at(widget).Placement;
+					++placement.Index[vecX];
+					SetWidgetPlacement(widget, placement, false);
+				}
+			}
+		}
+	}
+
+	UpdateSlices();
+}
+
+template <typename BaseContainer>
+void GridContainer<BaseContainer>::InsertGap(Axis axis0, size_t i0, Axis axis1, ssize_t i1)
+{
+	if (axis0 == axis1)
+		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
+
+	// This function should work on empty grid without skipping, but let's skip anyway.
+	if (mInfosByWidget.size() <= 0)
+		return;
+
+	size_t vecX, vecY, vecZ;
+
+	switch (axis0)
+	{
+		case Axis::Primary:
+			vecX = 0;
+			break;
+		case Axis::Secondary:
+			vecX = 1;
+			break;
+		case Axis::Tertiary:
+			vecX = 2;
+			break;
+	}
+
+	switch (axis1)
+	{
+		case Axis::Primary:
+			vecY = 0;
+			if (vecX == 2)
+				vecZ = 1;
+			else
+				vecZ = 2;
+			break;
+		case Axis::Secondary:
+			vecY = 1;
+			if (vecX == 0)
+				vecZ = 2;
+			else
+				vecZ = 0;
+			break;
+		case Axis::Tertiary:
+			vecY = 2;
+			if (vecX == 1)
+				vecZ = 0;
+			else
+				vecZ = 1;
+			break;
+	}
+
+	const auto x = i0;
+	const array<size_t, 3> gridSizeOld { mSlicesPrimary.size(), mSlicesSecondary.size(), mSlicesTertiary.size() };
+
+	for (ssize_t y = gridSizeOld[vecY] - 1; i1 <= y; --y)
+	{
+		for (size_t z = 0; z < gridSizeOld[vecZ]; ++z)
+		{
+			array<size_t, 3> widgetIndexOld;
+			widgetIndexOld[vecX] = x;
+			widgetIndexOld[vecY] = y;
+			widgetIndexOld[vecZ] = z;
+
+			if (mWidgetsIndexed.count(widgetIndexOld) > 0)
+			{
+				const auto widget = mWidgetsIndexed.at(widgetIndexOld);
+				auto placement = mInfosByWidget.at(widget).Placement;
+				++placement.Index[vecY];
+				SetWidgetPlacement(widget, placement, false);
+			}
+		}
+	}
+
+	UpdateSlices();
+}
+
+template <typename BaseContainer>
+void GridContainer<BaseContainer>::InsertGap(Axis axis0, size_t i0, Axis axis1, size_t i1, Axis axis2, ssize_t i2)
+{
+	if (axis0 == axis1)
+		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
+	if (axis1 == axis2)
+		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
+	if (axis2 == axis0)
+		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
+
+	// This function should work on empty grid without skipping, but let's skip anyway.
+	if (mInfosByWidget.size() <= 0)
+		return;
+
+	size_t vecX, vecY, vecZ;
+
+	switch (axis0)
+	{
+		case Axis::Primary:
+			vecX = 0;
+			break;
+		case Axis::Secondary:
+			vecX = 1;
+			break;
+		case Axis::Tertiary:
+			vecX = 2;
+			break;
+	}
+
+	switch (axis1)
+	{
+		case Axis::Primary:
+			vecY = 0;
+			break;
+		case Axis::Secondary:
+			vecY = 1;
+			break;
+		case Axis::Tertiary:
+			vecY = 2;
+			break;
+	}
+
+	switch (axis2)
+	{
+		case Axis::Primary:
+			vecZ = 0;
+			break;
+		case Axis::Secondary:
+			vecZ = 1;
+			break;
+		case Axis::Tertiary:
+			vecZ = 2;
+			break;
+	}
+
+	const auto x = i0;
+	const auto y = i1;
+	const array<size_t, 3> gridSizeOld { mSlicesPrimary.size(), mSlicesSecondary.size(), mSlicesTertiary.size() };
+
+	for (ssize_t z = gridSizeOld[vecZ] - 1; i2 <= z; --z)
+	{
+		array<size_t, 3> widgetIndexOld;
+		widgetIndexOld[vecX] = x;
+		widgetIndexOld[vecY] = y;
+		widgetIndexOld[vecZ] = z;
+
+		if (mWidgetsIndexed.count(widgetIndexOld) > 0)
+		{
+			const auto widget = mWidgetsIndexed.at(widgetIndexOld);
+			auto placement = mInfosByWidget.at(widget).Placement;
+			++placement.Index[vecZ];
+			SetWidgetPlacement(widget, placement, false);
+		}
+	}
+
+	UpdateSlices();
+}
+
+template <typename BaseContainer>
+void GridContainer<BaseContainer>::RemoveSlice(Axis axis, size_t i)
+{
+	// This function should work on empty grid without skipping, but let's skip anyway.
+	if (mInfosByWidget.size() <= 0)
+		return;
+
+	size_t vecX, vecY, vecZ;
+
+	switch (axis)
+	{
+		case Axis::Primary:
+			vecX = 0;
+			vecY = 1;
+			vecZ = 2;
+			break;
+		case Axis::Secondary:
+			vecX = 1;
+			vecY = 2;
+			vecZ = 0;
+			break;
+		case Axis::Tertiary:
+			vecX = 2;
+			vecY = 0;
+			vecZ = 1;
+			break;
+	}
+
+	const array<size_t, 3> gridSizeOld { mSlicesPrimary.size(), mSlicesSecondary.size(), mSlicesTertiary.size() };
+
+	for (size_t y = 0; y < gridSizeOld[vecY]; ++y)
+	{
+		for (size_t z = 0; z < gridSizeOld[vecZ]; ++z)
+		{
+			array<size_t, 3> widgetIndexDeleted;
+			widgetIndexDeleted[vecX] = i;
+			widgetIndexDeleted[vecY] = y;
+			widgetIndexDeleted[vecZ] = z;
+
+			if (mWidgetsIndexed.count(widgetIndexDeleted) > 0)
+				RemoveWidgetImpl(mWidgetsIndexed.at(widgetIndexDeleted), false);
+
+			for (size_t x = i + 1; x < gridSizeOld[vecX]; ++x)
+			{
+				array<size_t, 3> widgetIndexOld;
+				widgetIndexOld[vecX] = x;
+				widgetIndexOld[vecY] = y;
+				widgetIndexOld[vecZ] = z;
+
+				if (mWidgetsIndexed.count(widgetIndexOld) > 0)
+				{
+					const auto widget = mWidgetsIndexed.at(widgetIndexOld);
+					auto placement = mInfosByWidget.at(widget).Placement;
+					--placement.Index[vecX];
+					SetWidgetPlacement(widget, placement, false);
+				}
+			}
+		}
+	}
+
+	UpdateSlices();
+}
+
+template <typename BaseContainer>
+void GridContainer<BaseContainer>::RemoveAisle(Axis sliceAxis, size_t sliceI, Axis aisleAxis, size_t aisleI)
+{
+	if (sliceAxis == aisleAxis)
+		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
+
+	// This function should work on empty grid without skipping, but let's skip anyway.
+	if (mInfosByWidget.size() <= 0)
+		return;
+
+	size_t vecX, vecY, vecZ;
+
+	switch (sliceAxis)
+	{
+		case Axis::Primary:
+			vecX = 0;
+			break;
+		case Axis::Secondary:
+			vecX = 1;
+			break;
+		case Axis::Tertiary:
+			vecX = 2;
+			break;
+	}
+
+	switch (aisleAxis)
+	{
+		case Axis::Primary:
+			vecY = 0;
+			if (vecX == 2)
+				vecZ = 1;
+			else
+				vecZ = 2;
+			break;
+		case Axis::Secondary:
+			vecY = 1;
+			if (vecX == 0)
+				vecZ = 2;
+			else
+				vecZ = 0;
+			break;
+		case Axis::Tertiary:
+			vecY = 2;
+			if (vecX == 1)
+				vecZ = 0;
+			else
+				vecZ = 1;
+			break;
+	}
+
+	const auto x = sliceI;
+	const array<size_t, 3> gridSizeOld { mSlicesPrimary.size(), mSlicesSecondary.size(), mSlicesTertiary.size() };
+
+	for (size_t z = 0; z < gridSizeOld[vecZ]; ++z)
+	{
+		array<size_t, 3> widgetIndexDeleted;
+		widgetIndexDeleted[vecX] = x;
+		widgetIndexDeleted[vecY] = aisleI;
+		widgetIndexDeleted[vecZ] = z;
+
+		if (mWidgetsIndexed.count(widgetIndexDeleted) > 0)
+			RemoveWidgetImpl(mWidgetsIndexed.at(widgetIndexDeleted), false);
+
+		for (size_t y = aisleI + 1; y < gridSizeOld[vecY]; ++y)
+		{
+			array<size_t, 3> widgetIndexOld;
+			widgetIndexOld[vecX] = x;
+			widgetIndexOld[vecY] = y;
+			widgetIndexOld[vecZ] = z;
+
+			if (mWidgetsIndexed.count(widgetIndexOld) > 0)
+			{
+				const auto widget = mWidgetsIndexed.at(widgetIndexOld);
+				auto placement = mInfosByWidget.at(widget).Placement;
+				--placement.Index[vecY];
+				SetWidgetPlacement(widget, placement, false);
+			}
+		}
+	}
+
+	UpdateSlices();
+}
+
+template <typename BaseContainer>
+void GridContainer<BaseContainer>::RemoveCell(Axis sliceAxis, size_t sliceI, Axis aisleAxis, size_t aisleI, Axis cellAxis, size_t cellI)
+{
+	if (sliceAxis == aisleAxis)
+		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
+	if (aisleAxis == cellAxis)
+		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
+	if (cellAxis == sliceAxis)
+		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
+
+	// This function should work on empty grid without skipping, but let's skip anyway.
+	if (mInfosByWidget.size() <= 0)
+		return;
+
+	size_t vecX, vecY, vecZ;
+
+	switch (sliceAxis)
+	{
+		case Axis::Primary:
+			vecX = 0;
+			break;
+		case Axis::Secondary:
+			vecX = 1;
+			break;
+		case Axis::Tertiary:
+			vecX = 2;
+			break;
+	}
+
+	switch (aisleAxis)
+	{
+		case Axis::Primary:
+			vecY = 0;
+			break;
+		case Axis::Secondary:
+			vecY = 1;
+			break;
+		case Axis::Tertiary:
+			vecY = 2;
+			break;
+	}
+
+	switch (cellAxis)
+	{
+		case Axis::Primary:
+			vecZ = 0;
+			break;
+		case Axis::Secondary:
+			vecZ = 1;
+			break;
+		case Axis::Tertiary:
+			vecZ = 2;
+			break;
+	}
+
+	const auto x = sliceI;
+	const auto y = aisleI;
+	const array<size_t, 3> gridSizeOld { mSlicesPrimary.size(), mSlicesSecondary.size(), mSlicesTertiary.size() };
+
+	array<size_t, 3> widgetIndexDeleted;
+	widgetIndexDeleted[vecX] = x;
+	widgetIndexDeleted[vecY] = y;
+	widgetIndexDeleted[vecZ] = cellI;
+
+	if (mWidgetsIndexed.count(widgetIndexDeleted) > 0)
+		RemoveWidgetImpl(mWidgetsIndexed.at(widgetIndexDeleted), false);
+
+	for (size_t z = cellI + 1; z < gridSizeOld[vecZ]; ++z)
+	{
+		array<size_t, 3> widgetIndexOld;
+		widgetIndexOld[vecX] = x;
+		widgetIndexOld[vecY] = y;
+		widgetIndexOld[vecZ] = z;
+
+		if (mWidgetsIndexed.count(widgetIndexOld) > 0)
+		{
+			const auto widget = mWidgetsIndexed.at(widgetIndexOld);
+			auto placement = mInfosByWidget.at(widget).Placement;
+			--placement.Index[vecZ];
+			SetWidgetPlacement(widget, placement, false);
+		}
+	}
+
+	UpdateSlices();
 }
 
 template <typename BaseContainer>

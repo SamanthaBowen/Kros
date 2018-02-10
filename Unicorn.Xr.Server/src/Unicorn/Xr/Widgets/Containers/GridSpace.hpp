@@ -50,8 +50,20 @@ namespace Containers
 				}
 			};
 
+			class PrimarySliceSelector;
+			class SecondarySliceSelector;
+			class TertiarySliceSelector;
+			class PrimarySlice;
+			class SecondarySlice;
+			class TertiarySlice;
+			class PrimaryAisle;
+			class SecondaryAisle;
+			class TertiaryAisle;
+
 			GridSpace();
 			GridSpace(const Utils::Text::utf8 &name);
+
+			PrimarySliceSelector GetCells();
 
 			void AddWidget
 			(
@@ -67,6 +79,26 @@ namespace Containers
 				Flow::ContentAlignment alignment = Flow::ContentAlignment::Center
 			);
 	};
+}
+}
+}
+}
+
+#include "detail/GridSpaceProxies/SliceSelectors.hpp"
+#include "detail/GridSpaceProxies/Slices.hpp"
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace Widgets
+{
+namespace Containers
+{
+	inline GridSpace::PrimarySliceSelector GridSpace::GetCells()
+	{
+		return PrimarySliceSelector(this);
+	}
 }
 }
 }

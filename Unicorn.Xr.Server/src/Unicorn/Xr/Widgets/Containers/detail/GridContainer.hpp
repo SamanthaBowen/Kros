@@ -39,13 +39,27 @@ namespace Widgets
 
 				void RemoveWidget(std::shared_ptr<Widget> widget);
 			protected:
+				enum class Axis
+				{
+					Primary		= char(Flow::ContentAxis::LogicalPrimary),
+					Secondary	= char(Flow::ContentAxis::LogicalSecondary),
+					Tertiary	= char(Flow::ContentAxis::LogicalTertiary),
+				};
+
 				struct Placement
 				{
 					std::array<size_t, 3> Index;
 					std::array<size_t, 3> Span;
 				};
 
+				std::shared_ptr<Widget> GetWidget(const std::array<size_t, 3> &index);
 				void AddWidget(const std::shared_ptr<Widget> &widget, const Placement &placement, Flow::ContentAlignment alignment);
+				void InsertGap(Axis axis, ssize_t i);
+				void InsertGap(Axis axis0, size_t i0, Axis a1, ssize_t i1);
+				void InsertGap(Axis axis0, size_t i0, Axis a1, size_t i1, Axis axis2, ssize_t i2);
+				void RemoveSlice(Axis axis, size_t i);
+				void RemoveAisle(Axis sliceAxis, size_t sliceI, Axis aisleAxis, size_t aisleI);
+				void RemoveCell(Axis sliceAxis, size_t sliceI, Axis aisleAxis, size_t aisleI, Axis cellAxis, size_t cellI);
 
 				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 				virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;

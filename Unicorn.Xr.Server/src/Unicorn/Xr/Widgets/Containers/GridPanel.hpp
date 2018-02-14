@@ -54,6 +54,7 @@ namespace Containers
 			class PrimaryAisleSelector;
 			class PrimaryAisle;
 			class SecondaryAisle;
+			class Cell;
 
 			GridPanel();
 			GridPanel(const Utils::Text::utf8 &name);

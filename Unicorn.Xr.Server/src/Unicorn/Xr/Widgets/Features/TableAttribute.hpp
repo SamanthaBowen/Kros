@@ -4,6 +4,7 @@
 #include <Unicorn/Utils/deref.hpp>
 
 #include "Feature.hpp"
+#include "Label.hpp"
 
 namespace Unicorn
 {
@@ -17,16 +18,21 @@ namespace Features
 	class Table;
 
 	template <typename TItem>
-	class TableAttribute
+	class TableAttribute :
+		public Widget
 	{
 		template <typename, typename>
 		friend class Table;
 
 		private:
-			// TODO: TableAttribute should inherit Feature<Attribute> to allow for pictures and text in header.
-			Utils::Text::utf8 mName;
+			size_t mIndex;
 
-			std::function<Widget(const TItem &)> mWidgetFactory;
+			// TODO: Should TableAttribute inherit Feature<Attribute>?
+			std::shared_ptr<Widget> mHeader;
+			std::function<std::shared_ptr<Widget>(const TItem &)> mWidgetFactory;
+
+			template <typename SourceFactory, typename FeatureFactory>
+			TableAttribute(const std::shared_ptr<Widget> &header, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory);
 
 			template <typename SourceFactory, typename FeatureFactory>
 			TableAttribute(const Utils::Text::utf8 &name, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory);
@@ -34,8 +40,9 @@ namespace Features
 
 	template <typename TItem>
 	template <typename SourceFactory, typename FeatureFactory>
-	TableAttribute<TItem>::TableAttribute(const Utils::Text::utf8 &name, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory) :
-		mName(name),
+	TableAttribute<TItem>::TableAttribute(const std::shared_ptr<Widget> &header, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory) :
+		Widget(std::to_string(uint64_t(this))),
+		mHeader(header),
 		mWidgetFactory
 		(
 			[sf { std::move(sourceFactory) }, ff { std::move(featureFactory) }](const TItem &item)
@@ -43,6 +50,13 @@ namespace Features
 				return ff(sf(item));
 			}
 		)
+	{
+	}
+
+	template <typename TItem>
+	template <typename SourceFactory, typename FeatureFactory>
+	TableAttribute<TItem>::TableAttribute(const Utils::Text::utf8 &name, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory) :
+		TableAttribute(yield_shared(new Label(std::to_string(uint64_t(this) + 1), name)), std::forward<SourceFactory>(sourceFactory), std::forward<FeatureFactory>(featureFactory))
 	{
 	}
 }

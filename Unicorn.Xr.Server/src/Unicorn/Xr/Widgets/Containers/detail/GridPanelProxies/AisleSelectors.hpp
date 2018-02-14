@@ -21,10 +21,10 @@ namespace Containers
 			SecondaryAisle operator[](size_t p);
 			PrimaryAisleSelector operator[](std::nullopt_t p);
 
-			void InsertPrimaryAisle(size_t s);
-			void InsertPrimaryAisle(size_t s, const std::vector<std::shared_ptr<Widget>> &widgets);
-			void InsertSecondaryAisle(size_t p);
-			void InsertSecondaryAisle(size_t p, const std::vector<std::shared_ptr<Widget>> &widgets);
+			PrimaryAisle InsertPrimaryAisle(size_t s);
+			PrimaryAisle InsertPrimaryAisle(size_t s, const std::vector<std::shared_ptr<Widget>> &widgets);
+			SecondaryAisle InsertSecondaryAisle(size_t p);
+			SecondaryAisle InsertSecondaryAisle(size_t p, const std::vector<std::shared_ptr<Widget>> &widgets);
 
 			void RemovePrimaryAisle(size_t s);
 			void RemoveSecondaryAisle(size_t p);
@@ -78,14 +78,14 @@ namespace Containers
 		return PrimaryAisleSelector(mGridPanel);
 	}
 
-	inline void GridPanel::SecondaryAisleSelector::InsertPrimaryAisle(size_t s)
+	inline GridPanel::PrimaryAisle GridPanel::SecondaryAisleSelector::InsertPrimaryAisle(size_t s)
 	{
-		InsertPrimaryAisle(s, {});
+		return InsertPrimaryAisle(s, {});
 	}
 
-	inline void GridPanel::SecondaryAisleSelector::InsertSecondaryAisle(size_t p)
+	inline GridPanel::SecondaryAisle GridPanel::SecondaryAisleSelector::InsertSecondaryAisle(size_t p)
 	{
-		InsertSecondaryAisle(p, {});
+		return InsertSecondaryAisle(p, {});
 	}
 
 	inline GridPanel::PrimaryAisleSelector::PrimaryAisleSelector(GridPanel *gridPanel) :

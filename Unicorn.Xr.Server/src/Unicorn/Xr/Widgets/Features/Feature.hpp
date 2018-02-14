@@ -45,8 +45,33 @@ namespace Features
 			{
 			}
 
-			template <typename U>
-			Feature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<U>> &source) :
+			Feature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<T>> &source) :
+				FeatureBase(name),
+				mWrapperSource(source)
+			{
+				mSourceChangedConnection =
+					mWrapperSource.AddInnerSourceChangedHandler
+					(
+						[this](auto &&o, auto &&n)
+						{
+							// Invalidate the Undo&Redo History.
+							if (mUndoRedoHistory)
+								mUndoRedoHistory->Clear();
+						}
+					);
+
+				mValueChangedConnection =
+					mWrapperSource.AddValueChangedHandler
+					(
+						[this](auto &&o, auto &&n)
+						{
+							HandleValueChanged(o, n);
+						}
+					);
+			}
+
+			template <typename S>
+			Feature(const Utils::Text::utf8 &name, const std::shared_ptr<S> &source) :
 				FeatureBase(name),
 				mWrapperSource(source)
 			{

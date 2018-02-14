@@ -36,6 +36,14 @@ namespace Sources
 			{
 			}
 
+			template <typename TGet, typename TSet>
+			PropertySource(TGet &&get, TSet &&set, std::nullptr_t addValueHandler) :
+				mGet(get),
+				mSet(set),
+				mAddValueChangedHandler([](const PropertyValueChangedHandler &h) { return boost::signals2::connection(); })
+			{
+			}
+
 			virtual ~PropertySource() override = default;
 
 			virtual bool CanGetValue() const override

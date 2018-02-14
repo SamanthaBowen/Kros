@@ -8,6 +8,7 @@
 
 #include "EmailPanel.hpp"
 #include "FpsSign.hpp"
+#include "MediaPlaylistTable.hpp"
 #include "MusicPlayerPanel.hpp"
 #include "PoseSign.hpp"
 #include "TestEntity.hpp"
@@ -83,9 +84,11 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	welcomeSign->SetPose(0.0, 0.0, -1.0);
 	*/
 
+	/*
 	auto container = yield_shared(new GridPanel());
 	superspace->AddWidget(container);
-	/*
+	container->SetPose(0.0, 0.0, -1.0);
+	container->SetSize(0.40, 0.40, 0.10);
 	container->AddWidget(yield_shared(new Label("l000", "0")), {0,0,0});
 	container->AddWidget(yield_shared(new Label("l001", "1")), {1,0,0});
 	container->AddWidget(yield_shared(new Label("l002", "2")), {2,0,0});
@@ -115,51 +118,16 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	container->AddWidget(yield_shared(new Label("l222", "Q")), {2,2,2});
 	*/
 
-	container->SetPose(0.0, 0.0, -1.0);
-	container->SetSize(0.40, 0.40, 0.10);
-
-	/*cout << "Checking labels?" << endl;
-	for (size_t t = 0; t < 3; ++t)
+	vector<Track> tracks
 	{
-		auto sliceT = container->GetCells()[nullopt][nullopt][t];
-
-		for (size_t s = 0; s < 3; ++s)
-		{
-			auto sliceS = container->GetCells()[nullopt][s];
-			auto aislePs = sliceS[t];
-			auto aislePt = sliceT[nullopt][s];
-
-			for (size_t p = 0; p < 3; ++p)
-			{
-				auto sliceP = container->GetCells()[p];
-				auto aisleSp = sliceP[nullopt][t];
-				auto aisleSt = sliceT[p];
-				auto aisleTp = sliceP[s];
-				auto aisleTs = sliceS[nullopt][p];
-
-				if ((aislePs[p] == aislePt[p]) && (aisleSp[s] == aisleSt[s]) && (aisleTp[t] == aisleTs[t]))
-				{
-					if ((aislePs[p] == aisleSp[s]) && (aisleSp[s] == aisleTp[t]) && (aisleTp[t] == aislePs[p]))
-					{
-						auto label = static_pointer_cast<Feature<utf8>>(aislePs[p]);
-
-						cout << label->GetValue() << endl;
-					}
-					else
-					{
-						cout << "Aisles WRONG" << endl;
-						terminate();
-					}
-				}
-				else
-				{
-					cout << "Slices WRONG" << endl;
-					terminate();
-				}
-			}
-		}
-	}
-	cout << "DONE" << endl;*/
+		{ "42 Seconds to Mars", "Astronauts", "About Mars", 42 },
+		{ "Fighting of the Spirit", "S.S.H.", "BLAST FROM THE PAST", 4*60 + 10 },
+		{ "Allying of the Body", "VNC", "trickle from the future", 59*60 + 59 }
+	};
+	auto playlist = yield_shared(new MediaPlaylistTable());
+	superspace->AddWidget(playlist);
+	playlist->SetPose(0.0, 0.0, -1.0);
+	playlist->SetValue(tracks);
 
 	/*
 	auto pictureView =

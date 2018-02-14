@@ -59,6 +59,7 @@ namespace Containers
 			class PrimaryAisle;
 			class SecondaryAisle;
 			class TertiaryAisle;
+			class Cell;
 
 			GridSpace();
 			GridSpace(const Utils::Text::utf8 &name);

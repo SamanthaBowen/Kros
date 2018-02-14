@@ -25,14 +25,32 @@ namespace Features
 		template <typename, typename>
 		friend class Table;
 
+		public:
+			size_t GetIndex() const;
 		private:
-			TableEntry(const TItem &item);
+			size_t mIndex;
+
+			TableEntry(const TItem &item, size_t index);
+			void SetIndex(size_t index);
 	};
 
 	template <typename TItem>
-	TableEntry<TItem>::TableEntry(const TItem &item) :
-		Feature<TItem>(std::to_string(uint64_t(this)), item)
+	TableEntry<TItem>::TableEntry(const TItem &item, size_t index) :
+		Feature<TItem>(std::to_string(uint64_t(this)), item),
+		mIndex(index)
 	{
+	}
+
+	template <typename TItem>
+	size_t TableEntry<TItem>::GetIndex() const
+	{
+		return mIndex;
+	}
+
+	template <typename TItem>
+	void TableEntry<TItem>::SetIndex(size_t index)
+	{
+		mIndex = index;
 	}
 }
 }

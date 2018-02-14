@@ -145,17 +145,19 @@ void GridSpace::TertiarySlice::RemoveSecondaryAisle(size_t p)
 	mGridSpace->GridContainer::RemoveAisle(Axis::Tertiary, mT, Axis::Primary, p);
 }
 
-shared_ptr<Widget> GridSpace::PrimaryAisle::operator [](size_t p)
+GridSpace::Cell::operator shared_ptr<Widget>()
 {
-	return mGridSpace->GridContainer::GetWidget({p, mS, mT});
+	return mGridSpace->GridContainer::GetWidget({mP, mS, mT});
 }
 
-shared_ptr<Widget> GridSpace::SecondaryAisle::operator [](size_t s)
+shared_ptr<Widget> GridSpace::Cell::operator =(const shared_ptr<Widget> &rhs)
 {
-	return mGridSpace->GridContainer::GetWidget({mP, s, mT});
+	mGridSpace->GridContainer::AddWidget(rhs, {{mP, mS, mT}, {1, 1, 1}}, ContentAlignment::Center);
+	return *this;
 }
 
-shared_ptr<Widget> GridSpace::TertiaryAisle::operator [](size_t t)
+shared_ptr<Widget> GridSpace::Cell::operator =(shared_ptr<Widget> &&rhs)
 {
-	return mGridSpace->GridContainer::GetWidget({mP, mS, t});
+	mGridSpace->GridContainer::AddWidget(move(rhs), {{mP, mS, mT}, {1, 1, 1}}, ContentAlignment::Center);
+	return *this;
 }

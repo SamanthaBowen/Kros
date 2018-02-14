@@ -31,14 +31,23 @@ namespace Xr
 			{
 				public:
 					Label();
+
 					Label(const Utils::Text::utf8 &name);
 					Label(const Utils::Text::utf8 &name, const Utils::Text::utf8 &value);
 					Label(const Utils::Text::utf8 &name, const Utils::Text::utf32 &value);
 					Label(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<Utils::Text::utf8>> &source);
 
+					Label(const std::shared_ptr<Sources::Source<Utils::Text::utf8>> &source);
+
 					template <typename U>
 					Label(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<U>> &source) :
 						Label(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(source))
+					{
+					}
+
+					template <typename U>
+					Label(const std::shared_ptr<Sources::Source<U>> &source) :
+						Label(std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(source))
 					{
 					}
 

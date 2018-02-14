@@ -11,6 +11,26 @@ namespace Widgets
 {
 namespace Containers
 {
+	class GridSpace::Cell
+	{
+		friend class GridSpace::PrimaryAisle;
+		friend class GridSpace::SecondaryAisle;
+		friend class GridSpace::TertiaryAisle;
+
+		public:
+			Widget &operator *();
+			Widget *operator ->();
+			operator std::shared_ptr<Widget>();
+
+			std::shared_ptr<Widget> operator =(const std::shared_ptr<Widget> &rhs);
+			std::shared_ptr<Widget> operator =(std::shared_ptr<Widget> &&rhs);
+		private:
+			GridSpace *mGridSpace;
+			size_t mP, mS, mT;
+
+			Cell(GridSpace *gridSpace, size_t p, size_t s, size_t t);
+	};
+
 	class GridSpace::PrimaryAisle
 	{
 		friend class GridSpace::SecondarySlice;
@@ -19,7 +39,7 @@ namespace Containers
 		public:
 			PrimaryAisle(const PrimaryAisle &) = delete;
 
-			std::shared_ptr<Widget> operator[](size_t p);
+			Cell operator[](size_t p);
 		private:
 			GridSpace *mGridSpace;
 			size_t mS, mT;
@@ -35,7 +55,7 @@ namespace Containers
 		public:
 			SecondaryAisle(const SecondaryAisle &) = delete;
 
-			std::shared_ptr<Widget> operator[](size_t s);
+			Cell operator[](size_t s);
 		private:
 			GridSpace *mGridSpace;
 			size_t mT, mP;
@@ -51,7 +71,7 @@ namespace Containers
 		public:
 			TertiaryAisle(const TertiaryAisle &) = delete;
 
-			std::shared_ptr<Widget> operator[](size_t t);
+			Cell operator[](size_t t);
 		private:
 			GridSpace *mGridSpace;
 			size_t mP, mS;
@@ -64,14 +84,44 @@ namespace Containers
 	{
 	}
 
+	inline GridSpace::Cell GridSpace::PrimaryAisle::operator [](size_t p)
+	{
+		return Cell(mGridSpace, p, mS, mT);
+	}
+
 	inline GridSpace::SecondaryAisle::SecondaryAisle(GridSpace *gridSpace, size_t t, size_t p) :
 		mGridSpace(gridSpace), mT(t), mP(p)
 	{
 	}
 
+	inline GridSpace::Cell GridSpace::SecondaryAisle::operator [](size_t s)
+	{
+		return Cell(mGridSpace, mP, s, mT);
+	}
+
 	inline GridSpace::TertiaryAisle::TertiaryAisle(GridSpace *gridSpace, size_t p, size_t s) :
 		mGridSpace(gridSpace), mP(p), mS(s)
 	{
+	}
+
+	inline GridSpace::Cell GridSpace::TertiaryAisle::operator [](size_t t)
+	{
+		return Cell(mGridSpace, mP, mS, t);
+	}
+
+	inline GridSpace::Cell::Cell(GridSpace *gridSpace, size_t p, size_t s, size_t t) :
+		mGridSpace(gridSpace), mP(p), mS(s), mT(t)
+	{
+	}
+
+	inline Widget &GridSpace::Cell::operator *()
+	{
+		return *static_cast<std::shared_ptr<Widget>>(*this);
+	}
+
+	inline Widget *GridSpace::Cell::operator ->()
+	{
+		return &*static_cast<std::shared_ptr<Widget>>(*this);
 	}
 }
 }

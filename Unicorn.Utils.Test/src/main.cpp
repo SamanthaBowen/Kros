@@ -10,6 +10,7 @@
 
 #include "TestEvents.hpp"
 #include "TestText.hpp"
+#include "TestObservableContainers.hpp"
 
 using namespace std;
 using namespace Unicorn::Utils;
@@ -187,7 +188,8 @@ int main()
 	//TestClone();
 	//TestPoly();
 	//TestEvents();
-	TestText();
+	//TestText();
+	TestObservableContainers();
 
 	return 0;
 }

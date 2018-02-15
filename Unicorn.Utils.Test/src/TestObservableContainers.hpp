@@ -1,0 +1,6 @@
+#ifndef Unicorn_Utils_Test_TestObservableContainers_hpp
+#define Unicorn_Utils_Test_TestObservableContainers_hpp
+
+bool TestObservableContainers();
+
+#endif

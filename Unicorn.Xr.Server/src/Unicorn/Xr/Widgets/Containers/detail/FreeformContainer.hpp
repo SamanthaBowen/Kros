@@ -28,17 +28,40 @@ namespace Widgets
 				FreeformContainer(const Utils::Text::utf8 &name);
 				virtual ~FreeformContainer();
 
-				void AddWidget(const std::shared_ptr<Widget> &widget, bool keepBox = false);
-				void AddWidget(const std::shared_ptr<Widget> &widget, const Geometry::Box &box);
+				template <typename W>
+				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, bool keepBox = false);
+
+				template <typename W>
+				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, const Geometry::Box &box);
+
 				void RemoveWidget(const std::shared_ptr<Widget> &widget);
 			protected:
 				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 			private:
+				void AddWidgetImpl(const std::shared_ptr<Widget> &widget, bool keepBox);
+				void AddWidgetImpl(const std::shared_ptr<Widget> &widget, const Geometry::Box &box);
+
 				virtual void UpdateCompartment(const std::shared_ptr<Widget> &widget, const std::shared_ptr<Compartment> &compartment) override;
 				virtual void HandleCompartmentReleased(const std::shared_ptr<Widget> &widget) override;
 
 				void UpdateSizeSpecs();
 		};
+
+		template <typename BaseContainer>
+		template <typename W>
+		const std::shared_ptr<W> &FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, bool keepBox)
+		{
+			AddWidgetImpl(widget, keepBox);
+			return widget;
+		}
+
+		template <typename BaseContainer>
+		template <typename W>
+		const std::shared_ptr<W> &FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, const Geometry::Box &box)
+		{
+			AddWidgetImpl(widget, box);
+			return widget;
+		}
 	}
 	}
 }

@@ -122,6 +122,12 @@ namespace Sources
 				SetInnerSource(std::make_shared<AdapterSource<T>>(inner));
 			}
 
+			template <typename S>
+			void SetInnerSource(const std::shared_ptr<S> &inner)
+			{
+				SetInnerSource(std::shared_ptr<Source<T>>(inner));
+			}
+
 			template <typename Func>
 			boost::signals2::connection AddInnerSourceChangedHandler(Func &&handler)
 			{

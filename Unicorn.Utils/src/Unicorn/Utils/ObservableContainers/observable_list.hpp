@@ -26,6 +26,12 @@ namespace ObservableContainers
 			using removed_items = typename observable_sequence_container<container_type>::removed_items;
 			using added_items = typename observable_sequence_container<container_type>::added_items;
 
+			inline observable_list() : observable_sequence_container<container_type>() {}
+			inline observable_list(observable_sequence_container<container_type> &&obj) : observable_sequence_container<container_type>(std::move(obj)) {}
+			inline observable_list(const container_type &container) : observable_sequence_container<container_type>(container) {}
+			inline observable_list(container_type &&container) : observable_sequence_container<container_type>(std::move(container)) {}
+			inline observable_list(std::initializer_list<value_type> ilist) : observable_sequence_container<container_type>(ilist) {}
+
 			void clear() noexcept;
 
 			const_iterator insert(const_iterator pos, const T &value);

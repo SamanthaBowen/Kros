@@ -36,7 +36,6 @@ EmailPanel::EmailPanel() :
 	AddWidget(toL, ContentAlignment::TextStart);
 
 	auto toF = yield_shared(new TextLineField("To Field", "dev@example.com"));
-	toF->SetAlignment(ContentAlignment::TextStart);
 	AddWidget(toF);
 
 	auto ccL = yield_shared(new Label("Cc Label", "Cc"));
@@ -44,7 +43,6 @@ EmailPanel::EmailPanel() :
 	AddWidget(ccL, ContentAlignment::TextStart);
 
 	auto ccF = yield_shared(new TextLineField("Cc Field", ""));
-	ccF->SetAlignment(ContentAlignment::TextStart);
 	AddWidget(ccF);
 
 	auto bccL = yield_shared(new Label("Bcc Label", "Bcc"));
@@ -52,7 +50,6 @@ EmailPanel::EmailPanel() :
 	AddWidget(bccL, ContentAlignment::TextStart);
 
 	auto bccF = yield_shared(new TextLineField("Bcc Field", ""));
-	bccF->SetAlignment(ContentAlignment::TextStart);
 	AddWidget(bccF);
 
 	auto fromL = yield_shared(new Label("From Label", "From"));
@@ -60,7 +57,6 @@ EmailPanel::EmailPanel() :
 	AddWidget(fromL, ContentAlignment::TextStart);
 
 	auto fromF = yield_shared(new TextLineField("From Field", ""));
-	fromF->SetAlignment(ContentAlignment::TextStart);
 	AddWidget(fromF);
 
 	auto subjectL = yield_shared(new Label("Subject Label", "Subject"));
@@ -68,7 +64,6 @@ EmailPanel::EmailPanel() :
 	AddWidget(subjectL, ContentAlignment::TextStart);
 
 	auto subjectF = yield_shared(new TextLineField("Subject Field", "Unicorn Media Published!"));
-	subjectF->SetAlignment(ContentAlignment::TextStart);
 	AddWidget(subjectF);
 
 	auto contentL = yield_shared(new Label("Content Label", "Content"));
@@ -76,7 +71,6 @@ EmailPanel::EmailPanel() :
 	AddWidget(contentL, ContentAlignment::TextStart);
 
 	auto contentF = yield_shared(new TextField("Content Field", ""));
-	contentF->SetAlignment(ContentAlignment::TextStart);
 	AddWidget(contentF, true);
 
 	auto sendL = yield_shared(new Label("Send Label", "Send"));

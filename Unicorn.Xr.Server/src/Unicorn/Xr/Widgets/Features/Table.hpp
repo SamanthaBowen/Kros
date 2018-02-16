@@ -6,6 +6,7 @@
 #include "Feature.hpp"
 #include "TableAttribute.hpp"
 #include "TableEntry.hpp"
+#include "detail/ObservableContainerTraits.hpp"
 
 #include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
 
@@ -17,16 +18,24 @@ namespace Widgets
 {
 namespace Features
 {
-	template <typename TCollection, typename TItem = std::remove_reference_t<decltype(*Utils::deref(std::declval<TCollection>()).begin())>>
+	template
+	<
+		typename TCollection,
+		typename TItem =
+			std::remove_const_t
+			<
+				std::remove_reference_t<decltype(*Utils::deref(std::declval<TCollection>()).begin())>
+			>
+	>
 	class Table :
 		public Feature<TCollection>
 	{
 		public:
-			using CollectionDerefed = decltype(Utils::deref(std::declval<const TCollection>()));
+			using CollectionDerefed = std::remove_reference_t<decltype(Utils::deref(std::declval<const TCollection>()))>;
 
 			template <typename... TCollectionChangedArgs>
 			using AddCollectionChangedHandlerFunction =
-				boost::signals2::scoped_connection(CollectionDerefed &, std::function<void(TCollectionChangedArgs...)>);
+				boost::signals2::connection(CollectionDerefed &, std::function<void(TCollectionChangedArgs...)>);
 
 			Table();
 			Table(const Utils::Text::utf8 &name);
@@ -38,11 +47,11 @@ namespace Features
 			template <typename S>
 			Table(const Utils::Text::utf8 &name, std::shared_ptr<S> source);
 
-			template <typename S, typename... TCollectionChangedArgs>
+			template <typename S, typename AddCollectionChangedHandler>
 			Table
 			(
 				const Utils::Text::utf8 &name, std::shared_ptr<S> source,
-				std::function<AddCollectionChangedHandlerFunction<TCollectionChangedArgs...>> &&addCollectionChangedHanlder
+				AddCollectionChangedHandler &&addCollectionChangedHanlder
 			);
 
 			virtual ~Table() = default;
@@ -52,6 +61,15 @@ namespace Features
 
 			bool GetHeaderVisible() const;
 			void SetHeaderVisible(bool headerVisible);
+
+			template <typename... TCollectionChangedArgs>
+			void SetAddCollectionChangedHandler(std::function<AddCollectionChangedHandlerFunction<TCollectionChangedArgs...>> addCollectionChangedHandler);
+
+			template <typename... TCollectionChangedArgs>
+			void SetAddCollectionChangedHandler(boost::signals2::connection (&func)(CollectionDerefed &, std::function<void(TCollectionChangedArgs...)>));
+
+			template <typename... TCollectionChangedArgs>
+			void SetAddCollectionChangedHandler(boost::signals2::connection (CollectionDerefed::*func)(std::function<void(TCollectionChangedArgs...)>));
 		private:
 			std::shared_ptr<Containers::GridPanel> mGrid;
 
@@ -68,7 +86,10 @@ namespace Features
 			void RemoveHeader();
 
 			template <typename URemoved, typename UAdded>
-			void Replace(size_t index, URemoved &&removed, const UAdded &added);
+			void Replace(size_t index, const URemoved &removed, const UAdded &added);
+
+			template <typename URemoved, typename UAdded>
+			void Replace(const URemoved &removed, const UAdded &added);
 
 			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 			virtual void HandleValueChanged(const std::optional<TCollection> &oldValue, const std::optional<TCollection> &newValue) override;
@@ -103,42 +124,24 @@ namespace Features
 	template <typename TCollection, typename TItem>
 	template <typename S>
 	Table<TCollection, TItem>::Table(const Utils::Text::utf8 &name, std::shared_ptr<S> source) :
-		Table(name, source, std::function<AddCollectionChangedHandlerFunction<size_t, TCollection, TCollection>>(nullptr))
+		Table(name, source, detail::ObservableContainerTraits<CollectionDerefed>::ConnectChanged)
 	{
 	}
 
 	template <typename TCollection, typename TItem>
-	template <typename S, typename... TCollectionChangedArgs>
+	template <typename S, typename AddCollectionChangedHandler>
 	Table<TCollection, TItem>::Table
 	(
 		const Utils::Text::utf8 &name,
 		std::shared_ptr<S> source,
-		std::function<AddCollectionChangedHandlerFunction<TCollectionChangedArgs...>> &&addCollectionChangedHandler
+		AddCollectionChangedHandler &&addCollectionChangedHandler
 	) :
 		Feature<TCollection>(name, source),
 		mGrid(Feature<TCollection>::AddChild(yield_shared(new Containers::GridPanel("Internal Grid Panel")))),
-		mHeaderVisibleSource(true),
-		mAddCollectionChangedHandler
-		(
-			addCollectionChangedHandler ?
-				decltype(mAddCollectionChangedHandler)
-				(
-					[this, addHandler { std::move(addCollectionChangedHandler) }](auto &collection)
-					{
-						return
-							addHandler
-							(
-								collection,
-								[this](TCollectionChangedArgs... args)
-								{
-									Replace(args...);
-								}
-							);
-					}
-				) :
-				decltype(mAddCollectionChangedHandler)([](auto &) { return boost::signals2::scoped_connection(); })
-		)
+		mHeaderVisibleSource(true)
 	{
+		SetAddCollectionChangedHandler(std::forward<AddCollectionChangedHandler>(addCollectionChangedHandler));
+
 		mGrid->AddMinimumSizeChangedHandler([this](auto &&o, auto &&n) { Feature<TCollection>::SetMinimumSize(n); });
 		mGrid->AddPreferredSizeChangedHandler([this](auto &&o, auto &&n) { Feature<TCollection>::SetPreferredSize(n); });
 		mGrid->AddMaximumSizeChangedHandler([this](auto &&o, auto &&n) { Feature<TCollection>::SetMaximumSize(n); });
@@ -152,7 +155,7 @@ namespace Features
 
 		// Add Collection Changed Handler
 		if (valueOpt && Utils::is_notnull(*valueOpt))
-			mCollectionChangedConnection = mAddCollectionChangedHandler(*valueOpt);
+			mCollectionChangedConnection = mAddCollectionChangedHandler(Utils::deref(*valueOpt));
 	}
 
 	template <typename TCollection, typename TItem>
@@ -189,6 +192,74 @@ namespace Features
 	}
 
 	template <typename TCollection, typename TItem>
+	template <typename... TCollectionChangedArgs>
+	void Table<TCollection, TItem>::SetAddCollectionChangedHandler
+	(std::function<AddCollectionChangedHandlerFunction<TCollectionChangedArgs...>> addCollectionChangedHandler)
+	{
+		if (addCollectionChangedHandler)
+		{
+			mAddCollectionChangedHandler =
+				[this, addHandler { std::move(addCollectionChangedHandler) }](auto &collection)
+				{
+					return
+						addHandler
+						(
+							collection,
+							[this](TCollectionChangedArgs... args)
+							{
+								Replace(args...);
+							}
+						);
+				};
+		}
+		else
+		{
+			mAddCollectionChangedHandler =
+				[](auto &)
+				{
+					return boost::signals2::connection();
+				};
+		}
+	}
+
+	template <typename TCollection, typename TItem>
+	template <typename... TCollectionChangedArgs>
+	void Table<TCollection, TItem>::SetAddCollectionChangedHandler(boost::signals2::connection (&func)(CollectionDerefed &, std::function<void(TCollectionChangedArgs...)>))
+	{
+		mAddCollectionChangedHandler =
+			[this, func](auto &collection)
+			{
+				return
+					func
+					(
+						collection,
+						[this](TCollectionChangedArgs... args)
+						{
+							Replace(args...);
+						}
+					);
+			};
+	}
+
+	template <typename TCollection, typename TItem>
+	template <typename... TCollectionChangedArgs>
+	void Table<TCollection, TItem>::SetAddCollectionChangedHandler(boost::signals2::connection (CollectionDerefed::*func)(std::function<void(TCollectionChangedArgs...)>))
+	{
+		mAddCollectionChangedHandler =
+			[this, func](auto &collection)
+			{
+				return
+					collection.*func
+					(
+						[this](TCollectionChangedArgs... args)
+						{
+							Replace(args...);
+						}
+					);
+			};
+	}
+
+	template <typename TCollection, typename TItem>
 	std::shared_ptr<Widget> Table<TCollection, TItem>::CreateCell(const std::shared_ptr<TableEntry<TItem>> &entry, const std::shared_ptr<TableAttribute<TItem>> &attribute)
 	{
 		return attribute->mWidgetFactory(entry->GetValue());
@@ -196,7 +267,7 @@ namespace Features
 
 	template <typename TCollection, typename TItem>
 	template <typename URemoved, typename UAdded>
-	void Table<TCollection, TItem>::Replace(size_t index, URemoved &&removed, const UAdded &added)
+	void Table<TCollection, TItem>::Replace(size_t index, const URemoved &removed, const UAdded &added)
 	{
 		bool headerVisible = mHeaderVisibleSource.GetValue();
 
@@ -230,6 +301,40 @@ namespace Features
 				mGrid->GetCells()[attributeIndex][i + (headerVisible ? 1 : 0)] = CreateCell(entry, mAttributes[attributeIndex]);
 
 			++itr;
+		}
+	}
+	template <typename TCollection, typename TItem>
+	template <typename URemoved, typename UAdded>
+	void Table<TCollection, TItem>::Replace(const URemoved &removed, const UAdded &added)
+	{
+		bool headerVisible = mHeaderVisibleSource.GetValue();
+
+		URemoved itemsToRemove = removed;
+
+		for (size_t i = 0; i < mEntries.size(); /*conditionally increment*/)
+		{
+			if (itemsToRemove.count(mEntries[i]->GetValue()) > 0)
+			{
+				auto entry = mEntries[i];
+				mEntries.erase(mEntries.begin() + i);
+				mGrid->GetCells().RemovePrimaryAisle(i + (headerVisible ? 1 : 0));
+				itemsToRemove.erase(entry->GetValue());
+			}
+			else
+			{
+				mEntries[i]->SetIndex(i);
+				++i;
+			}
+		}
+
+		for (auto &&itemToAdd : added)
+		{
+			const auto entryIndex = mEntries.size();
+			auto entry = yield_shared(new TableEntry<TItem>(itemToAdd, entryIndex));
+			mEntries.emplace_back(entry);
+
+			for (size_t attributeIndex = 0; attributeIndex < mAttributes.size(); ++attributeIndex)
+				mGrid->GetCells()[attributeIndex][entryIndex + (headerVisible ? 1 : 0)] = CreateCell(entry, mAttributes[attributeIndex]);
 		}
 	}
 

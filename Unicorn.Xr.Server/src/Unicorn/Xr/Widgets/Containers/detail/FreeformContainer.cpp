@@ -31,7 +31,7 @@ FreeformContainer<BaseContainer>::~FreeformContainer()
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<Widget> &widget, bool keepPose)
+void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget, bool keepPose)
 {
 	if (!keepPose)
 	{
@@ -108,7 +108,7 @@ void FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<Widget> &
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<Widget> &widget, const Box &box)
+void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget, const Box &box)
 {
 	BaseContainer::AddWidgetInternal(widget);
 

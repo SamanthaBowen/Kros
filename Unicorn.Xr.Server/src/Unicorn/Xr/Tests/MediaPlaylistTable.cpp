@@ -13,6 +13,7 @@ using namespace std;
 using namespace boost::qvm;
 
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::ObservableContainers;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;

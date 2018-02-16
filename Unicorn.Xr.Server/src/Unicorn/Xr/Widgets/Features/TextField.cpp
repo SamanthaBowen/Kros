@@ -32,6 +32,7 @@ TextField::TextField(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	mPaper(AddChild(yield_shared(new InsideOutCube())))
 {
 	mOgreText->SetColour(Ogre::ColourValue::Black);
+	SetAlignment(ContentAlignment::TextStart);
 }
 
 void TextField::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)

@@ -41,19 +41,19 @@ LinearContainer<BaseContainer>::~LinearContainer()
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<Widget> &widget, bool expand)
+void LinearContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget, bool expand)
 {
-	AddWidget(widget, mWidgetsIndexed.size(), ContentAlignment::Center, expand);
+	AddWidgetImpl(widget, mWidgetsIndexed.size(), ContentAlignment::Center, expand);
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<Widget> &widget, const ContentAlignment &alignment, bool expand)
+void LinearContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget, const ContentAlignment &alignment, bool expand)
 {
-	AddWidget(widget, mWidgetsIndexed.size(), alignment, expand);
+	AddWidgetImpl(widget, mWidgetsIndexed.size(), alignment, expand);
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::AddWidget(const shared_ptr<Widget> &widget, size_t index, const ContentAlignment &alignment, bool expand)
+void LinearContainer<BaseContainer>::AddWidgetImpl(const shared_ptr<Widget> &widget, size_t index, const ContentAlignment &alignment, bool expand)
 {
 	if (mWidgetsIndexed.size() < index)
 		throw out_of_range("Index must be within [0, size].");

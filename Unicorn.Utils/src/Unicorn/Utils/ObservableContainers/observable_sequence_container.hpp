@@ -23,6 +23,7 @@ namespace ObservableContainers
 
 			using removed_items = Container;
 			using added_items = boost::iterator_range<const_iterator>;
+			using changed_handler = void(size_type, const removed_items &, added_items);
 
 			observable_sequence_container(const observable_sequence_container &obj) = delete;
 
@@ -30,6 +31,7 @@ namespace ObservableContainers
 			observable_sequence_container(observable_sequence_container &&obj);
 			observable_sequence_container(const Container &container);
 			observable_sequence_container(Container &&container);
+			observable_sequence_container(std::initializer_list<value_type> ilist);
 
 			template <typename... Args>
 			observable_sequence_container(Args&&... args);
@@ -65,7 +67,7 @@ namespace ObservableContainers
 			boost::signals2::connection connect_changed(F &&handler);
 		protected:
 			Container mInternal;
-			boost::signals2::signal<void(size_type, const removed_items &, added_items)> mChanged;
+			boost::signals2::signal<changed_handler> mChanged;
 	};
 
 	template <typename Container>
@@ -89,6 +91,12 @@ namespace ObservableContainers
 	template <typename Container>
 	observable_sequence_container<Container>::observable_sequence_container(Container &&container) :
 		mInternal(std::move(container))
+	{
+	}
+
+	template <typename Container>
+	observable_sequence_container<Container>::observable_sequence_container(std::initializer_list<value_type> ilist) :
+		mInternal(ilist)
 	{
 	}
 

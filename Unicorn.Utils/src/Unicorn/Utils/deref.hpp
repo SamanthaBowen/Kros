@@ -7,70 +7,123 @@ namespace Unicorn
 {
 namespace Utils
 {
-	template <typename T>
-	constexpr inline T &deref(T &ref)
+	namespace detail
 	{
-		return ref;
+		template <typename T>
+		struct dereferencer
+		{
+			static constexpr inline T &deref(T &ref)
+			{
+				return ref;
+			}
+
+			static constexpr inline T &&deref(T &&ref)
+			{
+				return std::forward<T>(ref);
+			}
+
+			static constexpr inline bool is_notnull(T &ref)
+			{
+				return true;
+			}
+
+			static constexpr inline bool is_notnull(T &&ref)
+			{
+				return true;
+			}
+		};
+
+		template <typename T>
+		struct dereferencer<T&>
+		{
+			static constexpr inline auto &deref(T &ref)
+			{
+				return dereferencer<T>::deref(ref);
+			}
+
+			static constexpr inline bool is_notnull(T &ref)
+			{
+				return dereferencer<T>::is_notnull(ref);
+			}
+		};
+
+		template <typename T>
+		struct dereferencer<T*>
+		{
+			static constexpr inline auto &deref(T *ptr)
+			{
+				return dereferencer<T>::deref(*ptr);
+			}
+
+			static constexpr inline bool is_notnull(T *ptr)
+			{
+				return ptr ? dereferencer<T>::is_notnull(*ptr) : false;
+			}
+		};
+
+		template <typename T>
+		struct dereferencer<T *const> :
+			dereferencer<T*>
+		{
+		};
+
+		template <typename T>
+		struct dereferencer<std::shared_ptr<T>>
+		{
+			static constexpr inline auto &deref(const std::shared_ptr<T> &ptr)
+			{
+				return dereferencer<T>::deref(*ptr);
+			}
+
+			static constexpr inline bool is_notnull(const std::shared_ptr<T> &ptr)
+			{
+				return ptr ? dereferencer<T>::is_notnull(*ptr) : false;
+			}
+		};
+
+		template <typename T>
+		struct dereferencer<const std::shared_ptr<T>> :
+			dereferencer<std::shared_ptr<T>>
+		{
+		};
+
+		template <typename T>
+		struct dereferencer<std::unique_ptr<T>>
+		{
+			static constexpr inline auto &deref(const std::unique_ptr<T> &ptr)
+			{
+				return dereferencer<T>::deref(*ptr);
+			}
+
+			static constexpr inline bool is_notnull(const std::unique_ptr<T> &ptr)
+			{
+				return ptr ? dereferencer<T>::is_notnull(*ptr) : false;
+			}
+		};
+
+		template <typename T>
+		struct dereferencer<const std::unique_ptr<T>> :
+			dereferencer<std::unique_ptr<T>>
+		{
+		};
 	}
 
 	template <typename T>
-	constexpr inline bool is_notnull(T &ref)
+	constexpr inline auto &deref(T &&obj)
 	{
-		return true;
+		return detail::dereferencer<T>::deref(std::forward<T>(obj));
 	}
 
 	template <typename T>
-	constexpr inline T &&deref(T &&ref)
+	constexpr inline bool is_notnull(T &&obj)
 	{
-		return ref;
-	}
-
-	template <typename T>
-	constexpr inline bool is_notnull(T &&ref)
-	{
-		return true;
-	}
-
-	template <typename T>
-	constexpr inline auto &deref(T *ptr)
-	{
-		return deref(*ptr);
-	}
-
-	template <typename T>
-	constexpr inline bool is_notnull(T *ptr)
-	{
-		return ptr ? is_notnull(*ptr) : false;
-	}
-
-	template <typename T>
-	inline auto &deref(const std::shared_ptr<T> &ptr)
-	{
-		return deref(*ptr);
-	}
-
-	template <typename T>
-	inline bool is_notnull(const std::shared_ptr<T> &ptr)
-	{
-		return ptr ? is_notnull(*ptr) : false;
-	}
-
-	template <typename T>
-	inline auto &deref(const std::unique_ptr<T> &ptr)
-	{
-		return deref(*ptr);
-	}
-
-	template <typename T>
-	inline bool is_notnull(const std::unique_ptr<T> &ptr)
-	{
-		return ptr ? is_notnull(*ptr) : false;
+		return detail::dereferencer<T>::is_notnull(std::forward<T>(obj));
 	}
 
 	template <typename T, typename U>
-	constexpr inline U &try_deref(T ptr, U &fallback)
+	constexpr inline U &try_deref(T &&ref, U &fallback)
 	{
-		return is_notnull(ptr) ? deref(ptr) : fallback;
+		return is_notnull(ref) ? U(deref(ref)) : fallback;
 	}
 }
 }

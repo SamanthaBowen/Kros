@@ -28,31 +28,34 @@ using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Tests;
 
-static utf8 FromTimeToString(double time)
+namespace
 {
-	int minutes = time / 60;
-	int seconds = fmod(time, 60);
+	utf8 FromTimeToString(double time)
+	{
+		int minutes = time / 60;
+		int seconds = fmod(time, 60);
 
-	return
-		((minutes < 10) ? ("0" + to_string(minutes)) : to_string(minutes)) +
-		":" +
-		((seconds < 10) ? ("0" + to_string(seconds)) : to_string(seconds));
-}
+		return
+			((minutes < 10) ? ("0" + to_string(minutes)) : to_string(minutes)) +
+			":" +
+			((seconds < 10) ? ("0" + to_string(seconds)) : to_string(seconds));
+	}
 
-static utf8 GetPlayButtonText(bool isPlaying)
-{
-	return isPlaying ? "||"s : ">"s;
-}
+	utf8 GetPlayButtonText(bool isPlaying)
+	{
+		return isPlaying ? "\u23F8"s : "\u23F5"s;
+	}
 
-static shared_ptr<AdapterSource<utf8>> AdaptToString(shared_ptr<Source<double>> source)
-{
-	return
-		make_shared<AdapterSource<utf8>>
-		(
-			source,
-			&FromTimeToString,
-			nullptr
-		);
+	shared_ptr<AdapterSource<utf8>> AdaptToString(shared_ptr<Source<double>> source)
+	{
+		return
+			make_shared<AdapterSource<utf8>>
+			(
+				source,
+				&FromTimeToString,
+				nullptr
+			);
+	}
 }
 
 MusicPlayerPanel::MusicPlayerPanel() :
@@ -117,7 +120,7 @@ MusicPlayerPanel::MusicPlayerPanel() :
 	playPauseButton->SetFaceWidget(playPauseL);
 	controlsC->AddWidget(playPauseButton);
 
-	auto stopL = yield_shared(new Label("Stop Label", "[]"));
+	auto stopL = yield_shared(new Label("Stop Label", "\u23F9"));
 	stopL->SetAlignment(ContentAlignment::CenterBack);
 
 	auto stopButton =

@@ -1,10 +1,11 @@
 #define BOOST_BIND_NO_PLACEHOLDERS
 
-#include <Unicorn/Utils/Text/utf.hpp>
 #include "Playground.hpp"
 
 #include <cmath>
 #include <string>
+
+#include <Unicorn/Utils/Text/utf.hpp>
 
 #include "EmailPanel.hpp"
 #include "FpsSign.hpp"
@@ -36,6 +37,7 @@
 #include "Unicorn/Xr/Widgets/Containers/LinearPanel.hpp"
 #include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
 
+#include "Unicorn/Xr/Widgets/Features/Expandable.hpp"
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/PictureView.hpp"
 #include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"
@@ -51,6 +53,7 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::ObservableContainers;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
@@ -118,16 +121,22 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	container->AddWidget(yield_shared(new Label("l222", "Q")), {2,2,2});
 	*/
 
-	vector<Track> tracks
+	/*
+	auto fakeTrack = Track { "Allying of the Body", "VNC", "trickle from the future", 59*60 + 59 };
+
+	static observable_vector<Track> tracks
 	{
-		{ "42 Seconds to Mars", "Astronauts", "About Mars", 42 },
-		{ "Fighting of the Spirit", "S.S.H.", "BLAST FROM THE PAST", 4*60 + 10 },
-		{ "Allying of the Body", "VNC", "trickle from the future", 59*60 + 59 }
+		fakeTrack,
+		Track { "Judgement Day", "DragonForce", "Reaching into Infinity", 6*60 + 13 }
 	};
+
 	auto playlist = yield_shared(new MediaPlaylistTable());
 	superspace->AddWidget(playlist);
 	playlist->SetPose(0.0, 0.0, -1.0);
-	playlist->SetValue(tracks);
+	playlist->SetValue(&tracks);
+	tracks.push_back(Track { "Fighting of the Spirit", "S.S.H.", "BLAST FROM THE PAST", 4*60 + 10 });
+	tracks.erase(tracks.begin());
+	*/
 
 	/*
 	auto pictureView =
@@ -143,6 +152,20 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	pictureView->SetPose(0.0, 0.0, -1.0);
 	pictureView->SetSize(0.10, 0.10, 0.10);
 	*/
+
+	auto expandable =
+		yield_shared
+		(
+			new Expandable<utf8>
+			(
+				"Expandable",
+				[](auto &&s) { return yield_shared(new Label("l", s)); },
+				[](auto &&s) { return yield_shared(new TextField("t", s)); }
+			)
+		);
+	superspace->AddWidget(expandable);
+	expandable->SetPose(0.0, 0.0, -1.0);
+	expandable->SetSize(0.40, 0.40, 0.10);
 
 	auto poseSign = yield_shared(new PoseSign());
 	superspace->AddWidget(poseSign);

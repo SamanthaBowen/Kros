@@ -32,6 +32,15 @@ namespace ObservableContainers
 			using removed_items = typename observable_associative_container<container_type>::removed_items;
 			using added_items = typename observable_associative_container<container_type>::added_items;
 
+			inline observable_unordered_set() : observable_associative_container<container_type>() {}
+			inline observable_unordered_set(observable_associative_container<container_type> &&obj) : observable_associative_container<container_type>(std::move(obj)) {}
+			inline observable_unordered_set(const container_type &container) : observable_associative_container<container_type>(container) {}
+			inline observable_unordered_set(container_type &&container) : observable_associative_container<container_type>(std::move(container)) {}
+			inline observable_unordered_set(std::initializer_list<value_type> ilist) : observable_associative_container<container_type>(ilist) {}
+
+			template <typename... Args>
+			inline observable_unordered_set(Args&&... args) : observable_associative_container<container_type>(std::forward<Args>(args)...) {}
+
 			void clear() noexcept;
 
 			std::pair<const_iterator, bool> insert(const value_type &value);

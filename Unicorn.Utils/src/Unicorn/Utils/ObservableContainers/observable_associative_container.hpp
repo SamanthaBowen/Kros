@@ -41,6 +41,7 @@ namespace ObservableContainers
 
 			using removed_items = container_type;
 			using added_items = container_type;
+			using changed_handler = void(const removed_items &, const added_items &);
 
 			observable_associative_container(const observable_associative_container &obj) = delete;
 
@@ -48,6 +49,7 @@ namespace ObservableContainers
 			observable_associative_container(observable_associative_container &&obj);
 			observable_associative_container(const Container &container);
 			observable_associative_container(Container &&container);
+			observable_associative_container(std::initializer_list<value_type> ilist);
 
 			template <typename... Args>
 			observable_associative_container(Args&&... args);
@@ -92,7 +94,7 @@ namespace ObservableContainers
 			boost::signals2::connection connect_changed(F &&handler);
 		protected:
 			Container mInternal;
-			boost::signals2::signal<void(const removed_items &, const added_items &)> mChanged;
+			boost::signals2::signal<changed_handler> mChanged;
 	};
 
 	template <typename Container>
@@ -116,6 +118,12 @@ namespace ObservableContainers
 	template <typename Container>
 	observable_associative_container<Container>::observable_associative_container(Container &&container) :
 		mInternal(std::move(container))
+	{
+	}
+
+	template <typename Container>
+	observable_associative_container<Container>::observable_associative_container(std::initializer_list<value_type> ilist) :
+		mInternal(ilist)
 	{
 	}
 

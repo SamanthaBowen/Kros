@@ -89,6 +89,8 @@ const vector<Extension> &Context::GetExtensions()
 // TODO: Enable GL_CLIP_DISTANCE<N>...
 // TODO: Get GL_MAX_CLIP_DISTANCES
 
+// TODO: Compatibility Enable GL_TEXTURE_2D / GL_TEXTURE_* ?
+
 bool Context::GetIsEnabled(GLenum capability)
 {
 	switch (capability)

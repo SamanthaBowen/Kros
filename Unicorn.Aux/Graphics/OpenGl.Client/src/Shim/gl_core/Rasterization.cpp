@@ -23,6 +23,11 @@ extern "C"
 		GetRasterizationLayer()->SetFrontFace(mode);
 	}
 
+	void glPointSize(GLfloat size)
+	{
+		GetRasterizationLayer()->SetPointSize(size);
+	}
+
 	void glPolygonMode(GLenum face, GLenum mode)
 	{
 		GetRasterizationLayer()->SetPolygonMode(face, mode);
@@ -38,5 +43,6 @@ extern "C"
 
 DEFINE_PROCEDURE(glCullFace);
 DEFINE_PROCEDURE(glFrontFace);
+DEFINE_PROCEDURE(glPointSize);
 DEFINE_PROCEDURE(glPolygonMode);
 DEFINE_PROCEDURE(glPolygonOffset);

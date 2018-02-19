@@ -22,6 +22,26 @@ void TextureTarget::SetCurrentTexture(Texture texture)
 	Originals::gl_core::BindTexture(GLenum(Name), texture.Id);
 }
 
+void TextureTarget::GetParameter(GLenum pname, GLfloat (&value)[])
+{
+	Originals::gl_core::GetTexParameterfv(GLenum(Name), pname, &value[0]);
+}
+
+void TextureTarget::GetParameter(GLenum pname, GLint (&value)[])
+{
+	Originals::gl_core::GetTexParameteriv(GLenum(Name), pname, &value[0]);
+}
+
+void TextureTarget::GetLevelParameter(GLint level, GLenum pname, GLfloat (&value)[])
+{
+	Originals::gl_core::GetTexLevelParameterfv(GLenum(Name), level, pname, &value[0]);
+}
+
+void TextureTarget::GetLevelParameter(GLint level, GLenum pname, GLint (&value)[])
+{
+	Originals::gl_core::GetTexLevelParameteriv(GLenum(Name), level, pname, &value[0]);
+}
+
 void TextureTarget::SetParameter(GLenum pname, GLint value)
 {
 	Originals::gl_core::TexParameteri(GLenum(Name), pname, value);
@@ -30,6 +50,11 @@ void TextureTarget::SetParameter(GLenum pname, GLint value)
 void TextureTarget::SetParameter(GLenum pname, GLfloat value)
 {
 	Originals::gl_core::TexParameterf(GLenum(Name), pname, value);
+}
+
+void TextureTarget::GetImage(GLint level, GLenum format, GLenum type, GLvoid *img)
+{
+	Originals::gl_core::GetTexImage(GLenum(Name), level, format, type, img);
 }
 
 void TextureTarget::SetImage1d(GLint level, GLint internalFormat, GLsizei width, GLint border, GLenum format, GLenum type, const GLvoid *data)

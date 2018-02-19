@@ -28,12 +28,19 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(DeleteTextures);
 		DECLARE_ORIGINAL_GL(GenTextures);
 		DECLARE_ORIGINAL_GL(TexBuffer);
-		DECLARE_ORIGINAL_GL(TexParameterf);
-		DECLARE_ORIGINAL_GL(TexParameteri);
 		DECLARE_ORIGINAL_GL(PixelStoref);
 		DECLARE_ORIGINAL_GL(PixelStorei);
 
+		// Parameters
+		DECLARE_ORIGINAL_GL(GetTexParameterfv);
+		DECLARE_ORIGINAL_GL(GetTexParameteriv);
+		DECLARE_ORIGINAL_GL(TexParameterf);
+		DECLARE_ORIGINAL_GL(TexParameteri);
+		DECLARE_ORIGINAL_GL(GetTexLevelParameterfv);
+		DECLARE_ORIGINAL_GL(GetTexLevelParameteriv);
+
 		// Image
+		DECLARE_ORIGINAL_GL(GetTexImage);
 		DECLARE_ORIGINAL_GL(TexImage1D);
 		DECLARE_ORIGINAL_GL(TexImage2D);
 		DECLARE_ORIGINAL_GL(TexImage3D);

@@ -14,6 +14,11 @@ inline static TextureTarget GetTextureTarget(GLenum name)
 
 extern "C"
 {
+	void glGetTexImage(GLenum target, GLint level, GLenum format, GLenum type, GLvoid *img)
+	{
+		GetTextureTarget(target).GetImage(level, format, type, img);
+	}
+
 	// TODO: glTexImage*Multisample Variants
 
 	void glTexImage1D(GLenum target, GLint level, GLint internalFormat, GLsizei width, GLint border, GLenum format, GLenum type, const GLvoid *data)
@@ -34,6 +39,7 @@ extern "C"
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
+DEFINE_PROCEDURE(glGetTexImage);
 DEFINE_PROCEDURE(glTexImage1D);
 DEFINE_PROCEDURE(glTexImage2D);
 DEFINE_PROCEDURE(glTexImage3D);

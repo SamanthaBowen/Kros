@@ -2,6 +2,7 @@
 #define Unicorn_Aux_Graphics_OpenGl_Implementation_ComputeShaderStage_hpp
 
 #include "../ShaderStage.hpp"
+#include "ComputeDimension.hpp"
 
 namespace Unicorn
 {
@@ -17,7 +18,26 @@ namespace OpenGl
 		friend class OpenGl::ShaderLayer;
 
 		public:
-			// TODO: GL_MAX_COMPUTE_WORK_GROUP_COUNT, GL_MAX_COMPUTE_WORK_GROUP_SIZE
+			constexpr ComputeDimension GetDimension(GLuint dimension)
+			{
+				// TODO: Check for Error.
+				return ComputeDimension(ComputeDimensionName(dimension));
+			}
+
+			constexpr ComputeDimension GetXDimension()
+			{
+				return ComputeDimension(ComputeDimensionName::X);
+			}
+
+			constexpr ComputeDimension GetYDimension()
+			{
+				return ComputeDimension(ComputeDimensionName::Y);
+			}
+
+			constexpr ComputeDimension GetZDimension()
+			{
+				return ComputeDimension(ComputeDimensionName::Z);
+			}
 		private:
 			ComputeShaderStage();
 	};

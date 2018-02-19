@@ -25,6 +25,7 @@ namespace Originals
 		// Rasterization
 		DECLARE_ORIGINAL_GL(CullFace);
 		DECLARE_ORIGINAL_GL(FrontFace);
+		DECLARE_ORIGINAL_GL(PointSize);
 		DECLARE_ORIGINAL_GL(PolygonMode);
 		DECLARE_ORIGINAL_GL(PolygonOffset);
 	}

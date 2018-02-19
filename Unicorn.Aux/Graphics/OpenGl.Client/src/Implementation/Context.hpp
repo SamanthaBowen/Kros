@@ -344,6 +344,11 @@ namespace OpenGl
 				detail::Convert(mFramebufferLayer.GetDrawFramebufferTarget().GetMaxBufferCount(), params);
 				break;
 
+			// Rasterization
+			case GL_POINT_SIZE:
+				detail::Convert(mRasterizationLayer.GetPointSize(), params);
+				break;
+
 			// Shaders
 			case GL_CURRENT_PROGRAM:
 				detail::Convert(mShaderLayer.GetCurrentProgram().Id, params);
@@ -538,11 +543,6 @@ namespace OpenGl
 		}
 	}
 
-	/* TODO: GetByIndex
-		GL_MAX_COMPUTE_WORK_GROUP_COUNT
-		GL_MAX_COMPUTE_WORK_GROUP_SIZE
-	*/
-
 	template <typename T>
 	void Context::Get(GLenum pname, GLuint index, T &params)
 	{
@@ -555,6 +555,30 @@ namespace OpenGl
 
 				if (index < extensions.size())
 					detail::Convert(extensions[index].Name, params);
+				else
+				{
+					detail::Convert(0, params);
+					PushError(GL_INVALID_VALUE);
+				}
+			}
+				break;
+
+			// Shaders
+			case GL_MAX_COMPUTE_WORK_GROUP_COUNT:
+			{
+				if (index < 3)
+					detail::Convert(mShaderLayer.GetComputeStage()->GetDimension(index).GetMaxWorkGroupCount(), params);
+				else
+				{
+					detail::Convert(0, params);
+					PushError(GL_INVALID_VALUE);
+				}
+			}
+				break;
+			case GL_MAX_COMPUTE_WORK_GROUP_SIZE:
+			{
+				if (index < 3)
+					detail::Convert(mShaderLayer.GetComputeStage()->GetDimension(index).GetMaxWorkGroupSize(), params);
 				else
 				{
 					detail::Convert(0, params);

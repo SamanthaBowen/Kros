@@ -65,16 +65,6 @@ extern "C"
 		GetTextureTarget(target).SetBuffer(internalFormat, bufferObj);
 	}
 
-	void glTexParameterf(GLenum target, GLenum pname, GLfloat param)
-	{
-		GetTextureTarget(target).SetParameter(pname, param);
-	}
-
-	void glTexParameteri(GLenum target, GLenum pname, GLint param)
-	{
-		GetTextureTarget(target).SetParameter(pname, param);
-	}
-
 	void glPixelStoref(GLenum pname, GLfloat param)
 	{
 		GetTextureLayer()->SetPixelStorageMode(pname, param);
@@ -93,7 +83,5 @@ DEFINE_PROCEDURE(glBindTexture);
 DEFINE_PROCEDURE(glDeleteTextures);
 DEFINE_PROCEDURE(glGenTextures);
 DEFINE_PROCEDURE(glTexBuffer);
-DEFINE_PROCEDURE(glTexParameterf);
-DEFINE_PROCEDURE(glTexParameteri);
 DEFINE_PROCEDURE(glPixelStoref);
 DEFINE_PROCEDURE(glPixelStorei);

@@ -44,6 +44,8 @@ namespace OpenGl
 			// TODO: Get/Set MinSampleShading
 			// TODO: Get/Set PointParameter
 			// TODO: Get/Set PointSize
+			GLfloat GetPointSize();
+			void SetPointSize(GLfloat size);
 
 			// TODO: GetPolygonMode
 			void SetPolygonMode(GLenum face, GLenum mode);

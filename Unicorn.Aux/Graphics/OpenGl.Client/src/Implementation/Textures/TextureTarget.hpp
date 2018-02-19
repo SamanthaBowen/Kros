@@ -36,11 +36,16 @@ namespace OpenGl
 			// TODO: GetCurrentTexture
 			void SetCurrentTexture(Texture texture);
 
-			// TODO: GetParameter
+			// TODO: glGetTexParameter vs glGetTexParameterI?
+			void GetParameter(GLenum pname, GLfloat (&value)[]);
+			void GetParameter(GLenum pname, GLint (&value)[]);
 			void SetParameter(GLenum pname, GLint value);
 			void SetParameter(GLenum pname, GLfloat value);
-			// TODO: GetLevelParameter
-			// TODO: GetImage
+
+			void GetLevelParameter(GLint level, GLenum pname, GLfloat (&value)[]);
+			void GetLevelParameter(GLint level, GLenum pname, GLint (&value)[]);
+
+			void GetImage(GLint level, GLenum format, GLenum type, GLvoid *img);
 
 			// TODO: vec1<GLsizei>, vec2<GLsizei>, vec3<GLsizei>
 			// TODO: Set{Compressed}{Sub}Image{1D,2D,3D}{Multisample}

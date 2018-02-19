@@ -44,6 +44,19 @@ void RasterizationLayer::SetFrontFace(GLenum mode)
 	Originals::gl_core::FrontFace(mode);
 }
 
+GLfloat RasterizationLayer::GetPointSize()
+{
+	GLfloat result;
+
+	OriginalGet(GL_POINT_SIZE, &result);
+	return result;
+}
+
+void RasterizationLayer::SetPointSize(GLfloat size)
+{
+	Originals::gl_core::PointSize(size);
+}
+
 void RasterizationLayer::SetPolygonMode(GLenum face, GLenum mode)
 {
 	Originals::gl_core::PolygonMode(face, mode);

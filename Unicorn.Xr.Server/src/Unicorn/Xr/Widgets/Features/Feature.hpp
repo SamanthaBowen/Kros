@@ -124,33 +124,26 @@ namespace Features
 			template <typename Func>
 			void RemoveSourceChangedHandler(Func &&func) { mWrapperSource.RemoveInnerSourceChangedHandler(func); }
 
+			bool CanGetValue() const;
+
 			/*!
 				\return The current value of the binded Source.
 			*/
-			const T GetValue() const
-			{
-				return mWrapperSource.GetValue();
-			}
+			const T GetValue() const;
 
 			/*!
 				\brief Try to get the current value of the binded Source.
 
 				\return If able to read, the current value of the binded Source. Otherwise, an empty optional.
 			*/
-			const std::optional<T> TryGetValue() const
-			{
-				return mWrapperSource.TryGetValue();
-			}
+			const std::optional<T> TryGetValue() const;
+
+			bool CanSetValue() const;
 
 			/*!
 				\brief Set the current value of the binded Source.
 			*/
-			void SetValue(const T &value)
-			{
-				// TODO: Push SetValue Delta to Undo&Redo History.
-
-				mWrapperSource.SetValue(value);
-			}
+			void SetValue(const T &value);
 
 			template <typename Func>
 			boost::signals2::connection AddValueChangedHandler(Func &&func) { return mWrapperSource.AddValueChangedHandler(func); }
@@ -171,6 +164,38 @@ namespace Features
 			{
 			}
 	};
+
+	template <typename T>
+	bool Feature<T>::CanGetValue() const
+	{
+		return mWrapperSource.CanGetValue();
+	}
+
+	template <typename T>
+	const T Feature<T>::GetValue() const
+	{
+		return mWrapperSource.GetValue();
+	}
+
+	template <typename T>
+	const std::optional<T> Feature<T>::TryGetValue() const
+	{
+		return mWrapperSource.TryGetValue();
+	}
+
+	template <typename T>
+	bool Feature<T>::CanSetValue() const
+	{
+		return mWrapperSource.CanSetValue();
+	}
+
+	template <typename T>
+	void Feature<T>::SetValue(const T &value)
+	{
+		// TODO: Push SetValue Delta to Undo&Redo History.
+
+		mWrapperSource.SetValue(value);
+	}
 }
 }
 }

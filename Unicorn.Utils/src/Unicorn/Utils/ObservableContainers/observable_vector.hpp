@@ -60,6 +60,9 @@ namespace ObservableContainers
 
 			void resize(size_type count);
 			void resize(size_type count, const value_type &value);
+
+			using observable_sequence_container<container_type>::size;
+			using observable_sequence_container<container_type>::capacity;
 		protected:
 			using observable_sequence_container<container_type>::mInternal;
 			using observable_sequence_container<container_type>::mChanged;
@@ -71,42 +74,83 @@ namespace ObservableContainers
 		removed_items removedItems;
 		mInternal.swap(removedItems);
 
-		mChanged(0, removedItems, {mInternal.begin(), mInternal.end()});
+		mChanged
+		(
+			0, removedItems,
+			{mInternal.begin(), mInternal.end()},
+			boost::irange<size_type>(0, 0)
+		);
 	}
 
 	template <typename T, typename Allocator>
 	typename observable_vector<T, Allocator>::const_iterator observable_vector<T, Allocator>::insert(const_iterator pos, const T &value)
 	{
+		const auto oldCapacity = capacity();
 		auto addBegin = mInternal.insert(pos, value);
+		const auto index = std::distance(mInternal.begin(), addBegin);
 
-		mChanged(std::distance(mInternal.begin(), addBegin), removed_items(), {addBegin, addBegin + 1});
+		mChanged
+		(
+			index,
+			removed_items(), {addBegin, addBegin + 1},
+			(oldCapacity == capacity()) ?
+				boost::irange(index, size()) :
+				boost::irange(0, size())
+		);
 		return addBegin;
 	}
 
 	template <typename T, typename Allocator>
 	typename observable_vector<T, Allocator>::const_iterator observable_vector<T, Allocator>::insert(const_iterator pos, T &&value)
 	{
+		const auto oldCapacity = capacity();
 		auto addBegin = mInternal.insert(pos, std::move(value));
+		const auto index = std::distance(mInternal.begin(), addBegin);
 
-		mChanged(std::distance(mInternal.begin(), addBegin), removed_items(), {addBegin, addBegin + 1});
+		mChanged
+		(
+			index,
+			removed_items(), {addBegin, addBegin + 1},
+			(oldCapacity == capacity()) ?
+				boost::irange(index, size()) :
+				boost::irange(0, size())
+		);
 		return addBegin;
 	}
 
 	template <typename T, typename Allocator>
 	typename observable_vector<T, Allocator>::const_iterator observable_vector<T, Allocator>::insert(const_iterator pos, size_type count, const T &value)
 	{
+		const auto oldCapacity = capacity();
 		auto addBegin = mInternal.insert(pos, count, value);
+		const auto index = std::distance(mInternal.begin(), addBegin);
 
-		mChanged(std::distance(mInternal.begin(), addBegin), removed_items(), {addBegin, addBegin + count});
+		mChanged
+		(
+			index,
+			removed_items(), {addBegin, addBegin + count},
+			(oldCapacity == capacity()) ?
+				boost::irange(index, size()) :
+				boost::irange(0, size())
+		);
 		return addBegin;
 	}
 
 	template <typename T, typename Allocator>
 	typename observable_vector<T, Allocator>::const_iterator observable_vector<T, Allocator>::insert(const_iterator pos, std::initializer_list<T> ilist)
 	{
+		const auto oldCapacity = capacity();
 		auto addBegin = mInternal.insert(pos, ilist);
+		const auto index = std::distance(mInternal.begin(), addBegin);
 
-		mChanged(std::distance(mInternal.begin(), addBegin), removed_items(), {addBegin, addBegin + ilist.count});
+		mChanged
+		(
+			index,
+			removed_items(), {addBegin, addBegin + ilist.count},
+			(oldCapacity == capacity()) ?
+				boost::irange(index, size()) :
+				boost::irange(0, size())
+		);
 		return addBegin;
 	}
 
@@ -114,10 +158,19 @@ namespace ObservableContainers
 	template <typename InputIt>
 	typename observable_vector<T, Allocator>::const_iterator observable_vector<T, Allocator>::insert(const_iterator pos, InputIt first, InputIt last)
 	{
+		const auto oldCapacity = capacity();
 		const auto distance = std::distance(first, last);
 		const auto addBegin = mInternal.insert(pos, first, last);
+		const auto index = std::distance(mInternal.begin(), addBegin);
 
-		mChanged(std::distance(mInternal.begin(), addBegin), removed_items(), {addBegin, addBegin + distance});
+		mChanged
+		(
+			index,
+			removed_items(), {addBegin, addBegin + distance},
+			(oldCapacity == capacity()) ?
+				boost::irange(index, size()) :
+				boost::irange(0, size())
+		);
 		return addBegin;
 	}
 
@@ -125,9 +178,18 @@ namespace ObservableContainers
 	template <typename... Args>
 	typename observable_vector<T, Allocator>::const_iterator observable_vector<T, Allocator>::emplace(const_iterator pos, Args&&... args)
 	{
+		const auto oldCapacity = capacity();
 		const auto addBegin = mInternal.emplace(pos, std::forward<Args>(args)...);
+		const auto index = std::distance(mInternal.begin(), addBegin);
 
-		mChanged(std::distance(mInternal.begin(), addBegin), removed_items(), {addBegin, addBegin + 1});
+		mChanged
+		(
+			index,
+			removed_items(), {addBegin, addBegin + 1},
+			(oldCapacity == capacity()) ?
+				boost::irange(index, size()) :
+				boost::irange(0, size())
+		);
 		return addBegin;
 	}
 
@@ -138,8 +200,14 @@ namespace ObservableContainers
 		removedItems.reserve(1);
 		removedItems.emplace_back(std::move(*pos));
 		const auto eraseItr = mInternal.erase(pos);
+		const auto index = std::distance(mInternal.begin(), eraseItr);
 
-		mChanged(std::distance(mInternal.begin(), eraseItr), removedItems, {eraseItr, eraseItr});
+		mChanged
+		(
+			index,
+			removedItems, {eraseItr, eraseItr},
+			boost::irange<size_type>(index, size())
+		);
 		return eraseItr;
 	}
 
@@ -148,27 +216,49 @@ namespace ObservableContainers
 	{
 		removed_items removedItems(first, last);
 		const auto eraseItr = mInternal.erase(first, last);
+		const auto index = std::distance(mInternal.begin(), eraseItr);
 
-		mChanged(std::distance(mInternal.begin(), eraseItr), removedItems, {eraseItr, eraseItr});
+		mChanged
+		(
+			index,
+			removedItems, {eraseItr, eraseItr},
+			boost::irange<size_type>(index, size())
+		);
 		return eraseItr;
 	}
 
 	template <typename T, typename Allocator>
 	void observable_vector<T, Allocator>::push_back(const T &value)
 	{
+		const auto oldCapacity = mInternal.capacity();
 		const auto index = mInternal.size();
 		mInternal.push_back(value);
 
-		mChanged(index, removed_items(), {mInternal.begin() + index, mInternal.end()});
+		mChanged
+		(
+			index,
+			removed_items(), {mInternal.begin() + index, mInternal.end()},
+			(oldCapacity == mInternal.capacity()) ?
+				boost::irange<size_type>(index, index) :
+				boost::irange<size_type>(0, mInternal.size())
+		);
 	}
 
 	template <typename T, typename Allocator>
 	void observable_vector<T, Allocator>::push_back(T &&value)
 	{
+		const auto oldCapacity = mInternal.capacity();
 		const auto index = mInternal.size();
 		mInternal.push_back(std::move(value));
 
-		mChanged(index, removed_items(), {mInternal.begin() + index, mInternal.end()});
+		mChanged
+		(
+			index,
+			removed_items(), {mInternal.begin() + index, mInternal.end()},
+			(oldCapacity == mInternal.capacity()) ?
+				boost::irange<size_type>(index, index) :
+				boost::irange<size_type>(0, mInternal.size())
+		);
 	}
 
 	template <typename T, typename Allocator>
@@ -180,17 +270,30 @@ namespace ObservableContainers
 		mInternal.pop_back();
 		const auto index = mInternal.size();
 
-		mChanged(index, removedItems, {mInternal.end(), mInternal.end()});
+		mChanged
+		(
+			index,
+			removedItems, {mInternal.end(), mInternal.end()},
+			boost::irange<size_type>(index, index)
+		);
 	}
 
 	template <typename T, typename Allocator>
 	template <typename... Args>
 	typename observable_vector<T, Allocator>::const_reference observable_vector<T, Allocator>::emplace_back(Args&&... args)
 	{
+		const auto oldCapacity = mInternal.capacity();
 		const auto index = mInternal.size();
 		const_reference result = mInternal.emplace_back(std::forward<Args>(args)...);
 
-		mChanged(index, removed_items(), {mInternal.begin() + index, mInternal.end()});
+		mChanged
+		(
+			index,
+			removed_items(), {mInternal.begin() + index, mInternal.end()},
+			(oldCapacity == mInternal.capacity()) ?
+				boost::irange<size_type>(index, index) :
+				boost::irange<size_type>(0, mInternal.size())
+		);
 		return result;
 	}
 
@@ -199,18 +302,31 @@ namespace ObservableContainers
 	{
 		const auto oldSize = mInternal.size();
 
-		if (oldSize <= count)
+		if (oldSize < count)
 		{
+			const auto oldCapacity = mInternal.capacity();
 			mInternal.resize(count);
 
-			mChanged(oldSize, removed_items(), {mInternal.begin() + oldSize, mInternal.end()});
+			mChanged
+			(
+				oldSize,
+				removed_items(), {mInternal.begin() + oldSize, mInternal.end()},
+				(oldCapacity == mInternal.capacity()) ?
+					boost::irange<size_type>(oldSize, oldSize) :
+					boost::irange<size_type>(0, mInternal.size())
+			);
 		}
-		else
+		else if (count < oldSize)
 		{
 			removed_items removedItems(mInternal.begin() + count, mInternal.end());
 			mInternal.resize(count);
 
-			mChanged(oldSize, removedItems, {mInternal.end(), mInternal.end()});
+			mChanged
+			(
+				oldSize,
+				removedItems, {mInternal.end(), mInternal.end()},
+				boost::irange<size_type>(count, count)
+			);
 		}
 	}
 
@@ -219,18 +335,31 @@ namespace ObservableContainers
 	{
 		const auto oldSize = mInternal.size();
 
-		if (oldSize <= count)
+		if (oldSize < count)
 		{
+			const auto oldCapacity = mInternal.capacity();
 			mInternal.resize(count, value);
 
-			mChanged(oldSize, removed_items(), {mInternal.begin() + oldSize, mInternal.end()});
+			mChanged
+			(
+				oldSize,
+				removed_items(), {mInternal.begin() + oldSize, mInternal.end()},
+				(oldCapacity == mInternal.capacity()) ?
+					boost::irange<size_type>(oldSize, oldSize) :
+					boost::irange<size_type>(0, mInternal.size())
+			);
 		}
-		else
+		else if (count < oldSize)
 		{
 			removed_items removedItems(mInternal.begin() + count, mInternal.end());
 			mInternal.resize(count, value);
 
-			mChanged(oldSize, removedItems, {mInternal.end(), mInternal.end()});
+			mChanged
+			(
+				oldSize,
+				removedItems, {mInternal.end(), mInternal.end()},
+				boost::irange<size_type>(count, count)
+			);
 		}
 	}
 }

@@ -12,6 +12,11 @@ using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
+// TODO: Disable block-move when read-only.
+// TODO: Give obvious indication of being block-move disabled when read-only.
+// TODO: Super disable when noread and nowrite.
+// TODO: Give obvious indication of being super disabled when reading and writing does not work.
+
 ToggleButton::ToggleButton() :
 	ToggleButton("Toggle Button")
 {
@@ -94,26 +99,45 @@ void ToggleButton::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<do
 
 void ToggleButton::HandleThemeChanged()
 {
-	if (GetValue())
-		mButtonBase->SetMaxTravel(GetTheme()->GetButtonToggledMaxTravel());
+	auto theme = GetTheme();
+
+	if (auto valueOpt = TryGetValue())
+	{
+		if (*valueOpt)
+			mButtonBase->SetMaxTravel(theme->GetButtonToggledMaxTravel());
+		else
+			mButtonBase->SetMaxTravel(theme->GetButtonMaxTravel());
+	}
 	else
-		mButtonBase->SetMaxTravel(GetTheme()->GetButtonMaxTravel());
+		mButtonBase->SetMaxTravel((theme->GetButtonMaxTravel() + theme->GetButtonToggledMaxTravel())/2);
 }
 
 void ToggleButton::HandleValueChanged(const optional<bool> &oldValue, const optional<bool> &newValue)
 {
-	if (GetValue())
-	{
-		// Toggled
+	auto theme = GetTheme();
 
-		mButtonBase->SetIsHighlighted(true);
-		mButtonBase->SetMaxTravel(GetTheme()->GetButtonToggledMaxTravel());
+	if (auto valueOpt = TryGetValue())
+	{
+		if (*valueOpt)
+		{
+			// Toggled
+
+			mButtonBase->SetIsHighlighted(true);
+			mButtonBase->SetMaxTravel(theme->GetButtonToggledMaxTravel());
+		}
+		else
+		{
+			// Untoggled
+
+			mButtonBase->SetIsHighlighted(false);
+			mButtonBase->SetMaxTravel(theme->GetButtonMaxTravel());
+		}
 	}
 	else
 	{
-		// Untoggled
+		// Noread
 
 		mButtonBase->SetIsHighlighted(false);
-		mButtonBase->SetMaxTravel(GetTheme()->GetButtonMaxTravel());
+		mButtonBase->SetMaxTravel((theme->GetButtonMaxTravel() + theme->GetButtonToggledMaxTravel())/2);
 	}
 }

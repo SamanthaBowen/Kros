@@ -84,6 +84,9 @@ namespace Text
 			}
 
 			utf8() = default;
+			utf8(const utf8 &obj) = default;
+			utf8(utf8 &&obj) = default;
+
 			utf8(std::string &&data);	//!< \brief Move Construct from Basic char String (assumes each char is a UTF-8 code unit)
 			utf8(const utf16 &u16);		//!< \brief Implicit Convert from UTF-16
 			utf8(const utf32 &u32);		//!< \brief Implicit Convert from UTF-32
@@ -92,6 +95,9 @@ namespace Text
 			utf8(const char *s);
 			utf8(const utf8::text_iterator &begin, const utf8::text_iterator &end);
 			utf8(utf8::text_iterator &&begin, utf8::text_iterator &&end);
+
+			utf8 &operator=(const utf8 &rhs) = default;
+			utf8 &operator=(utf8 &&rhs) = default;
 
 			size_t length(segment_type segmentType) const;
 			text_iterator begin() const;
@@ -162,6 +168,9 @@ namespace Text
 			}
 
 			utf16() = default;
+			utf16(const utf16 &obj) = default;
+			utf16(utf16 &&obj) = default;
+
 			utf16(std::u16string &&data);	//!< \brief Move Construct from Basic char16_t String (assumes each char16_t is a UTF-16 code unit)
 			utf16(const utf8 &u8);			//!< \brief Implicit Convert from UTF-16
 			utf16(std::initializer_list<char16_t> l);
@@ -169,6 +178,9 @@ namespace Text
 			utf16(const char16_t *s);
 			utf16(const utf16::text_iterator &begin, const utf16::text_iterator &end);
 			utf16(utf16::text_iterator &&begin, utf16::text_iterator &&end);
+
+			utf16 &operator=(const utf16 &rhs) = default;
+			utf16 &operator=(utf16 &&rhs) = default;
 
 			size_t length(segment_type segmentType) const;
 			text_iterator begin() const;
@@ -239,6 +251,9 @@ namespace Text
 			}
 
 			utf32() = default;
+			utf32(const utf32 &obj) = default;
+			utf32(utf32 &&obj) = default;
+
 			utf32(std::u32string &&data);	//!< \brief Move Construct from Basic char32_t String (assumes each char32_t is a UTF-32 code unit)
 			utf32(const utf8 &u8);			//!< \brief Implicit Convert from UTF-8
 			utf32(std::initializer_list<char32_t> l);
@@ -246,6 +261,9 @@ namespace Text
 			utf32(const char32_t *s);
 			utf32(const utf32::text_iterator &begin, const utf32::text_iterator &end);
 			utf32(utf32::text_iterator &&begin, utf32::text_iterator &&end);
+
+			utf32 &operator=(const utf32 &rhs) = default;
+			utf32 &operator=(utf32 &&rhs) = default;
 
 			size_t length(segment_type segmentType) const;
 			text_iterator begin() const;

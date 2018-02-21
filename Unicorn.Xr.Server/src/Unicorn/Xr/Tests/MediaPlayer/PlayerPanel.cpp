@@ -1,9 +1,10 @@
-#include "MusicPlayerPanel.hpp"
+#include "PlayerPanel.hpp"
 
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
 
 #include "Unicorn/Xr/Sources/AdapterSource.hpp"
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
+#include "Unicorn/Xr/Sources/SubpropertySource.hpp"
 
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"
@@ -26,7 +27,7 @@ using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Xr::Tests;
+using namespace Unicorn::Xr::Tests::MediaPlayer;
 
 namespace
 {
@@ -56,31 +57,70 @@ namespace
 				nullptr
 			);
 	}
+
+	bool IsTrackIteratorValid(const std::shared_ptr<Source<std::shared_ptr<Playlist>>> &playlistSource, const Playlist::const_iterator &trackIterator)
+	{
+		if (playlistSource->CanGetValue())
+		{
+			const auto &playlist = deref(playlistSource->GetValue());
+
+			return
+				(trackIterator != Playlist::const_iterator()) &&
+				(trackIterator != playlist.end());
+		}
+		else
+			return false;
+	}
 }
 
-MusicPlayerPanel::MusicPlayerPanel() :
-	LinearPanel("Music Player Panel")
+PlayerPanel::PlayerPanel() :
+	Feature("Player Panel"),
+	mPanel(AddChild(make_shared<LinearPanel>()))
 {
-	auto artistS = make_shared<StorageSource<utf8>>("S.S.H.");
-	auto trackS = make_shared<StorageSource<utf8>>("Fighting of the Spirit");
-	auto timeS = make_shared<StorageSource<double>>(45);
-	auto lengthS = make_shared<StorageSource<double>>(4*60 + 10);
-	auto playingS = make_shared<StorageSource<bool>>();
+	mPanel->SetAllowUserArrangement(false);
+	mPanel->SetGravity(ContentLinearPosition::Center);
 
-	SetAllowUserArrangement(false);
-	SetGravity(ContentLinearPosition::Center);
+	mPanel->AddMinimumSizeChangedHandler([this](auto &&o, auto &&n) { SetMinimumSize(n); });
+	mPanel->AddPreferredSizeChangedHandler([this](auto &&o, auto &&n) { SetPreferredSize(n); });
+	mPanel->AddMaximumSizeChangedHandler([this](auto &&o, auto &&n) { SetMaximumSize(n); });
+
+	shared_ptr<Source<shared_ptr<Player>>> playerS = shared_ptr<Source<shared_ptr<Player>>>(GetWrapperSource(), [](auto &&) {});
+
+	auto playlistS = MakeSubpropertySource(playerS, &Player::GetPlaylist, &Player::SetPlaylist, nullptr);
+	shared_ptr<Source<Playlist::const_iterator>> currentTrackS =
+		MakeSubpropertySource(playerS, &Player::GetCurrentTrackIterator, &Player::SetCurrentTrackIterator, &Player::AddCurrentTrackChangedHandler);
+
+	auto titleS =
+		MakeSubpropertySource
+		(
+			currentTrackS, &Track::GetTitle, nullptr, nullptr,
+			[playlistS](auto &&trackItr) { return IsTrackIteratorValid(playlistS, trackItr); }
+		);
+	auto artistS =
+		MakeSubpropertySource
+		(
+			currentTrackS, &Track::GetArtist, nullptr, nullptr,
+			[playlistS](auto &&trackItr) { return IsTrackIteratorValid(playlistS, trackItr); }
+		);
+	auto lengthS =
+		MakeSubpropertySource
+		(
+			currentTrackS, &Track::GetLength, nullptr, nullptr,
+			[playlistS](auto &&trackItr) { return IsTrackIteratorValid(playlistS, trackItr); }
+		);
 
 	auto artistF = yield_shared(new Label("Artist Field", artistS));
-	AddWidget(artistF);
+	mPanel->AddWidget(artistF);
 
-	auto trackF = yield_shared(new Label("Track Field", trackS));
-	AddWidget(trackF);
+	auto titleF = yield_shared(new Label("Title Field", titleS));
+	mPanel->AddWidget(titleF);
 
 	auto seekC = yield_shared(new LinearPanel("Seeking Panel"));
 	seekC->SetAllowUserArrangement(false);
 	seekC->SetDirection(ContentDirection::Next);
-	AddWidget(seekC);
+	mPanel->AddWidget(seekC);
 
+	auto timeS = MakeSubpropertySource(playerS, &Player::GetCurrentTrackTime, &Player::SetCurrentTrackTime, &Player::AddCurrentTrackTimeChangedHandler);
 	auto timeF = yield_shared(new Label("Time Field", AdaptToString(timeS)));
 	seekC->AddWidget(timeF, ContentAlignment::CenterStart);
 
@@ -98,8 +138,9 @@ MusicPlayerPanel::MusicPlayerPanel() :
 	controlsC->SetAllowUserArrangement(false);
 	controlsC->SetDirection(ContentDirection::Next);
 	controlsC->SetGravity(ContentLinearPosition::Start);
-	AddWidget(controlsC);
+	mPanel->AddWidget(controlsC);
 
+	auto playingS = MakeSubpropertySource(playerS, &Player::GetIsPlaying, &Player::SetIsPlaying, &Player::AddIsPlayingChangedHandler);
 	auto playPauseL =
 		yield_shared
 		(
@@ -139,4 +180,9 @@ MusicPlayerPanel::MusicPlayerPanel() :
 
 	stopButton->SetFaceWidget(stopL);
 	controlsC->AddWidget(stopButton);
+}
+
+void PlayerPanel::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+{
+	mPanel->SetSize(newSize);
 }

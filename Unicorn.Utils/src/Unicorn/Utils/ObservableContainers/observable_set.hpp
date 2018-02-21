@@ -66,7 +66,7 @@ namespace ObservableContainers
 		removed_items removedItems;
 		mInternal.swap(removedItems);
 
-		mChanged(removedItems, mInternal);
+		mChanged(removedItems, mInternal, false);
 	}
 
 	template <typename Key, typename Compare, typename Allocator>
@@ -79,7 +79,7 @@ namespace ObservableContainers
 		{
 			const added_items addedItems = { value };
 
-			mChanged(removed_items(), addedItems);
+			mChanged(removed_items(), addedItems, false);
 		}
 
 		return result;
@@ -95,7 +95,7 @@ namespace ObservableContainers
 		{
 			const added_items addedItems = { *result.first };
 
-			mChanged(removed_items(), addedItems);
+			mChanged(removed_items(), addedItems, false);
 		}
 
 		return result;
@@ -114,7 +114,7 @@ namespace ObservableContainers
 
 		mInternal.insert(ilist);
 
-		mChanged(removed_items(), addedItems);
+		mChanged(removed_items(), addedItems, false);
 	}
 
 	template <typename Key, typename Compare, typename Allocator>
@@ -131,7 +131,7 @@ namespace ObservableContainers
 
 		mInternal.insert(first, last);
 
-		mChanged(removed_items(), addedItems);
+		mChanged(removed_items(), addedItems, false);
 	}
 
 	template <typename Key, typename Compare, typename Allocator>
@@ -145,7 +145,7 @@ namespace ObservableContainers
 		{
 			const added_items addedItems = { *result.first };
 
-			mChanged(removed_items(), addedItems);
+			mChanged(removed_items(), addedItems, false);
 		}
 
 		return result;
@@ -160,7 +160,7 @@ namespace ObservableContainers
 
 		const auto result = mInternal.erase(pos);
 
-		mChanged(removedItems, added_items());
+		mChanged(removedItems, added_items(), false);
 		return result;
 	}
 
@@ -172,7 +172,7 @@ namespace ObservableContainers
 
 		const auto result = mInternal.erase(first, last);
 
-		mChanged(removedItems, added_items());
+		mChanged(removedItems, added_items(), false);
 		return result;
 	}
 
@@ -187,7 +187,7 @@ namespace ObservableContainers
 
 			const auto result = mInternal.erase(key);
 
-			mChanged(removedItems, added_items());
+			mChanged(removedItems, added_items(), false);
 			return result;
 		}
 		else

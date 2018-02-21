@@ -9,11 +9,12 @@
 
 #include "EmailPanel.hpp"
 #include "FpsSign.hpp"
-#include "MediaPlaylistTable.hpp"
-#include "MusicPlayerPanel.hpp"
 #include "PoseSign.hpp"
 #include "TestEntity.hpp"
 #include "WelcomeSign.hpp"
+
+#include "MediaPlayer/PlaylistTable.hpp"
+#include "MediaPlayer/PlayerPanel.hpp"
 
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
 
@@ -121,22 +122,32 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	container->AddWidget(yield_shared(new Label("l222", "Q")), {2,2,2});
 	*/
 
-	/*
-	auto fakeTrack = Track { "Allying of the Body", "VNC", "trickle from the future", 59*60 + 59 };
+	auto fakeTrack = MediaPlayer::Track { "Allying of the Body", "VNC", "trickle from the future", 59*60 + 59 };
 
-	static observable_vector<Track> tracks
-	{
-		fakeTrack,
-		Track { "Judgement Day", "DragonForce", "Reaching into Infinity", 6*60 + 13 }
-	};
+	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
+	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();
 
-	auto playlist = yield_shared(new MediaPlaylistTable());
-	superspace->AddWidget(playlist);
-	playlist->SetPose(0.0, 0.0, -1.0);
-	playlist->SetValue(&tracks);
-	tracks.push_back(Track { "Fighting of the Spirit", "S.S.H.", "BLAST FROM THE PAST", 4*60 + 10 });
-	tracks.erase(tracks.begin());
-	*/
+	playlist->insert
+	(
+		playlist->end(),
+		{
+			fakeTrack,
+			MediaPlayer::Track { "Judgement Day", "DragonForce", "Reaching into Infinity", 6*60 + 13 }
+		}
+	);
+
+	auto playlistTable = yield_shared(new MediaPlayer::PlaylistTable(player));
+	superspace->AddWidget(playlistTable);
+	playlistTable->SetPose(0.0, 0.0, -1.0);
+	playlistTable->SetValue(playlist);
+	playlist->push_back(MediaPlayer::Track { "Fighting of the Spirit", "S.S.H.", "BLAST FROM THE PAST", 4*60 + 10 });
+	playlist->erase(playlist->begin());
+
+	auto mediaPlayerPanel = yield_shared(new MediaPlayer::PlayerPanel());
+	superspace->AddWidget(mediaPlayerPanel);
+	mediaPlayerPanel->SetPose({{0.60, 0.4, -0.8}}, roty_quat(-acos(0.0)*(0.75)));
+	mediaPlayerPanel->SetSize({{0.40, 0.15, 0.07}});
+	mediaPlayerPanel->SetValue(player);
 
 	/*
 	auto pictureView =
@@ -153,7 +164,7 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	pictureView->SetSize(0.10, 0.10, 0.10);
 	*/
 
-	auto expandable =
+	/*auto expandable =
 		yield_shared
 		(
 			new Expandable<utf8>
@@ -165,7 +176,7 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 		);
 	superspace->AddWidget(expandable);
 	expandable->SetPose(0.0, 0.0, -1.0);
-	expandable->SetSize(0.40, 0.40, 0.10);
+	expandable->SetSize(0.40, 0.40, 0.10);*/
 
 	auto poseSign = yield_shared(new PoseSign());
 	superspace->AddWidget(poseSign);
@@ -179,11 +190,6 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	superspace->AddWidget(emailPanel);
 	emailPanel->SetPose({{0.60, 0, -0.8}}, roty_quat(-acos(0.0)*(0.75)));
 	emailPanel->SetSize({{0.40, 0.45, 0.07}});
-
-	auto musicPlayerPanel = yield_shared(new MusicPlayerPanel());
-	superspace->AddWidget(musicPlayerPanel);
-	musicPlayerPanel->SetPose({{0.60, 0.4, -0.8}}, roty_quat(-acos(0.0)*(0.75)));
-	musicPlayerPanel->SetSize({{0.40, 0.15, 0.07}});
 
 	auto testWidget = yield_shared(new TestWidget());
 	superspace->AddWidget(testWidget);

@@ -22,6 +22,7 @@ using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Widgets::Features::detail;
 
 // TODO: Disable Handle when Source is read-only.
+// TODO: Remove handle when Source is unreadable.
 // TODO: Overhaul Passing Grabs from one Widget to another.
 
 SliderBar::SliderBar() :
@@ -122,6 +123,30 @@ shared_ptr<Source<double>> SliderBar::GetMaximumSource() const
 void SliderBar::SetMaximumSource(const std::shared_ptr<Source<double>> &maximumSource)
 {
 	mMaximumSource.SetInnerSource(maximumSource);
+}
+
+double SliderBar::GetValueNocrash() const
+{
+	if (auto value = TryGetValue())
+		return *value;
+	else
+		return 0;
+}
+
+double SliderBar::GetMinimumNocrash() const
+{
+	if (auto minimum = mMinimumSource.TryGetValue())
+		return *minimum;
+	else
+		return 0;
+}
+
+double SliderBar::GetMaximumNocrash() const
+{
+	if (auto maximum = mMaximumSource.TryGetValue())
+		return *maximum;
+	else
+		return 0;
 }
 
 bool SliderBar::GetSnapsToTicks() const
@@ -241,8 +266,16 @@ void SliderBar::UpdateSliderHandlePose()
 {
 	if (!mHandle->GetIsGrabbed())
 	{
-		double min = GetMinimum();
-		double ratio = (GetValue() - min)/(GetMaximum() - min);
+		double value = GetValueNocrash();
+		double min = GetMinimumNocrash();
+		double max = GetMaximumNocrash();
+
+		double ratio;
+
+		if ((max - min) != 0.0)
+			ratio = (value - min)/(max - min);
+		else
+			ratio = 0;
 
 		mHandle->SetPosition((1.0 - ratio) * mTrackTickStart->GetPosition() + ratio * mTrackTickEnd->GetPosition());
 	}
@@ -362,8 +395,8 @@ void SliderBar::UpdateTrackArrangement()
 {
 	// TODO: Optimize
 
-	double minVal = GetMinimum();
-	double maxVal = GetMaximum();
+	double minVal = GetMinimumNocrash();
+	double maxVal = GetMaximumNocrash();
 
 	const auto dir = GetDirection().GetPhysicalVector(GetFlow());
 	const auto spanHalf = (GetSize() - mHandle->GetSize())/2;
@@ -410,8 +443,8 @@ double SliderBar::SnapValueToNearestTick(double value)
 {
 	if (GetSnapsToTicks())
 	{
-		double minVal = GetMinimum();
-		double maxVal = GetMaximum();
+		double minVal = GetMinimumNocrash();
+		double maxVal = GetMaximumNocrash();
 
 		auto lowerItr = mTrackTicksExtra.lower_bound(value);
 		auto upperItr = mTrackTicksExtra.upper_bound(value);

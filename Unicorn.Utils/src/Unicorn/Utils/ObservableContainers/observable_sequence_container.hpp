@@ -2,6 +2,7 @@
 #define Unicorn_Utils_ObservableContainers_observable_sequence_container_hpp
 
 #include <boost/range/iterator_range_core.hpp>
+#include <boost/range/irange.hpp>
 #include <boost/signals2/signal.hpp>
 
 namespace Unicorn
@@ -23,7 +24,8 @@ namespace ObservableContainers
 
 			using removed_items = Container;
 			using added_items = boost::iterator_range<const_iterator>;
-			using changed_handler = void(size_type, const removed_items &, added_items);
+			using invalided_iterator_indexes = boost::integer_range<size_type>;
+			using changed_handler = void(size_type, const removed_items &, added_items, const invalided_iterator_indexes &);
 
 			observable_sequence_container(const observable_sequence_container &obj) = delete;
 
@@ -59,9 +61,7 @@ namespace ObservableContainers
 			bool empty() const noexcept;
 			size_type size() const noexcept;
 
-			void reserve(size_type new_cap);
 			size_type capacity() const noexcept;
-			void shrink_to_fit();
 
 			template <typename F>
 			boost::signals2::connection connect_changed(F &&handler);
@@ -198,21 +198,9 @@ namespace ObservableContainers
 	}
 
 	template <typename Container>
-	void observable_sequence_container<Container>::reserve(size_type new_cap)
-	{
-		mInternal.reserve(new_cap);
-	}
-
-	template <typename Container>
 	typename observable_sequence_container<Container>::size_type observable_sequence_container<Container>::capacity() const noexcept
 	{
 		return mInternal.capacity();
-	}
-
-	template <typename Container>
-	void observable_sequence_container<Container>::shrink_to_fit()
-	{
-		mInternal.shrink_to_fit();
 	}
 
 	template <typename Container>

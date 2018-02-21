@@ -36,6 +36,16 @@ namespace Text
 				{
 				}
 
+				text_base(const text_base &obj) :
+					mData(obj.mData)
+				{
+				}
+
+				text_base(text_base &&obj) :
+					mData(std::move(obj.mData))
+				{
+				}
+
 				template <typename String::size_type N>
 				text_base(const typename String::value_type (&data)[N]) :
 					mData(data)
@@ -113,6 +123,9 @@ namespace Text
 				{
 					return mData >= rhs.mData;
 				}
+
+				text_base &operator =(const text_base &rhs) = default;
+				text_base &operator =(text_base &&rhs) = default;
 
 				size_t hash_code() const
 				{

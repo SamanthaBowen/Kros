@@ -15,42 +15,48 @@ namespace Widgets
 {
 namespace Features
 {
-	template <typename TCollection, typename TItem>
+	template <typename Collection>
 	class Table;
 
-	template <typename TItem>
+	template <typename Iterator>
 	class TableEntry :
-		public Feature<TItem>
+		public Feature<std::decay_t<decltype(*std::declval<Iterator>())>>
 	{
-		template <typename, typename>
+		template <typename>
 		friend class Table;
 
 		public:
+			Iterator GetIterator() const;
 			size_t GetIndex() const;
 		private:
-			size_t mIndex;
+			using Item = typename std::decay_t<decltype(*std::declval<Iterator>())>;
 
-			TableEntry(const TItem &item, size_t index);
-			void SetIndex(size_t index);
+			Sources::StorageSource<Iterator> mIteratorSource;
+			size_t mIndex;
+			size_t mDuplicateIndex;
+
+			TableEntry(const Iterator &iterator, size_t index, size_t duplicateIndex);
 	};
 
-	template <typename TItem>
-	TableEntry<TItem>::TableEntry(const TItem &item, size_t index) :
-		Feature<TItem>(std::to_string(uint64_t(this)), item),
-		mIndex(index)
+	template <typename Iterator>
+	TableEntry<Iterator>::TableEntry(const Iterator &iterator, size_t index, size_t duplicateIndex) :
+		Feature<Item>(std::to_string(uint64_t(this)), *iterator),
+		mIteratorSource(iterator),
+		mIndex(index),
+		mDuplicateIndex(duplicateIndex)
 	{
 	}
 
-	template <typename TItem>
-	size_t TableEntry<TItem>::GetIndex() const
+	template <typename Iterator>
+	Iterator TableEntry<Iterator>::GetIterator() const
+	{
+		return mIteratorSource.GetValue();
+	}
+
+	template <typename Iterator>
+	size_t TableEntry<Iterator>::GetIndex() const
 	{
 		return mIndex;
-	}
-
-	template <typename TItem>
-	void TableEntry<TItem>::SetIndex(size_t index)
-	{
-		mIndex = index;
 	}
 }
 }

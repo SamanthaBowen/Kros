@@ -2,6 +2,7 @@
 #define Unicorn_Utils_deref_hpp
 
 #include <memory>
+#include <type_traits>
 
 namespace Unicorn
 {
@@ -9,7 +10,7 @@ namespace Utils
 {
 	namespace detail
 	{
-		template <typename T>
+		template <typename T, typename Enabled = void>
 		struct dereferencer
 		{
 			static constexpr inline T &deref(T &ref)
@@ -34,7 +35,7 @@ namespace Utils
 		};
 
 		template <typename T>
-		struct dereferencer<T&>
+		struct dereferencer<T&, void>
 		{
 			static constexpr inline auto &deref(T &ref)
 			{
@@ -48,7 +49,7 @@ namespace Utils
 		};
 
 		template <typename T>
-		struct dereferencer<T*>
+		struct dereferencer<T*, void>
 		{
 			static constexpr inline auto &deref(T *ptr)
 			{
@@ -62,13 +63,13 @@ namespace Utils
 		};
 
 		template <typename T>
-		struct dereferencer<T *const> :
+		struct dereferencer<T *const, void> :
 			dereferencer<T*>
 		{
 		};
 
 		template <typename T>
-		struct dereferencer<std::shared_ptr<T>>
+		struct dereferencer<std::shared_ptr<T>, void>
 		{
 			static constexpr inline auto &deref(const std::shared_ptr<T> &ptr)
 			{
@@ -82,13 +83,13 @@ namespace Utils
 		};
 
 		template <typename T>
-		struct dereferencer<const std::shared_ptr<T>> :
+		struct dereferencer<const std::shared_ptr<T>, void> :
 			dereferencer<std::shared_ptr<T>>
 		{
 		};
 
 		template <typename T>
-		struct dereferencer<std::unique_ptr<T>>
+		struct dereferencer<std::unique_ptr<T>, void>
 		{
 			static constexpr inline auto &deref(const std::unique_ptr<T> &ptr)
 			{
@@ -102,9 +103,23 @@ namespace Utils
 		};
 
 		template <typename T>
-		struct dereferencer<const std::unique_ptr<T>> :
+		struct dereferencer<const std::unique_ptr<T>, void> :
 			dereferencer<std::unique_ptr<T>>
 		{
+		};
+
+		template <typename T>
+		struct dereferencer<T, std::void_t<decltype(*std::declval<T>())>>
+		{
+			static constexpr inline auto &deref(const T &ptr)
+			{
+				return dereferencer<decltype(*ptr)>::deref(*ptr);
+			}
+
+			static constexpr inline bool is_notnull(const T &ptr)
+			{
+				return ptr ? dereferencer<decltype(*ptr)>::is_notnull(*ptr) : false;
+			}
 		};
 	}
 
@@ -125,6 +140,9 @@ namespace Utils
 	{
 		return is_notnull(ref) ? U(deref(ref)) : fallback;
 	}
+
+	template <typename T>
+	using derefed_t = std::remove_reference_t<decltype(deref(std::declval<T>()))>;
 }
 }
 

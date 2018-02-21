@@ -153,11 +153,14 @@ namespace Widgets
 
 				virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override
 				{
-					touch->GetViewer()->ConsiderCaret
-					(
-						std::static_pointer_cast<TextFeature>(Widget::shared_from_this()),
-						boost::qvm::XYZ(Entity::GetWorldToSelfTransformationMatrix() * boost::qvm::XYZ1(touch->GetSphere().Center))
-					);
+					if (Feature<Text>::CanGetValue())
+					{
+						touch->GetViewer()->ConsiderCaret
+						(
+							std::static_pointer_cast<TextFeature>(Widget::shared_from_this()),
+							boost::qvm::XYZ(Entity::GetWorldToSelfTransformationMatrix() * boost::qvm::XYZ1(touch->GetSphere().Center))
+						);
+					}
 				}
 
 				virtual void HandleValueChanged(const std::optional<Text> &oldValue, const std::optional<Text> &newValue) override

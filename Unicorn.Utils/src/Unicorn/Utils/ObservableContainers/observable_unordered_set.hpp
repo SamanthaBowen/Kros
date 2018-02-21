@@ -59,7 +59,15 @@ namespace ObservableContainers
 		protected:
 			using observable_associative_container<container_type>::mInternal;
 			using observable_associative_container<container_type>::mChanged;
+		private:
+			size_type capacity() const;
 	};
+
+	template <typename Key, typename Hash, typename KeyEqual, typename Allocator>
+	void observable_unordered_set<Key, Hash, KeyEqual, Allocator>::capacity() const
+	{
+		return mInternal.max_load_factor()*mInternal.bucket_count();
+	}
 
 	template <typename Key, typename Hash, typename KeyEqual, typename Allocator>
 	void observable_unordered_set<Key, Hash, KeyEqual, Allocator>::clear() noexcept
@@ -67,20 +75,25 @@ namespace ObservableContainers
 		removed_items removedItems;
 		mInternal.swap(removedItems);
 
-		mChanged(removedItems, mInternal);
+		mChanged(removedItems, mInternal, true);
 	}
 
 	template <typename Key, typename Hash, typename KeyEqual, typename Allocator>
 	std::pair<typename observable_unordered_set<Key, Hash, KeyEqual, Allocator>::const_iterator, bool>
 	observable_unordered_set<Key, Hash, KeyEqual, Allocator>::insert(const value_type &value)
 	{
+		const auto oldCapacity = capacity();
 		const auto result = mInternal.insert(value);
 
 		if (result.second)
 		{
 			const added_items addedItems = { value };
 
-			mChanged(removed_items(), addedItems);
+			mChanged
+			(
+				removed_items(), addedItems,
+				(oldCapacity < size())
+			);
 		}
 
 		return result;
@@ -90,13 +103,18 @@ namespace ObservableContainers
 	std::pair<typename observable_unordered_set<Key, Hash, KeyEqual, Allocator>::const_iterator, bool>
 	observable_unordered_set<Key, Hash, KeyEqual, Allocator>::insert(value_type &&value)
 	{
+		const auto oldCapacity = capacity();
 		const auto result = mInternal.insert(std::move(value));
 
 		if (result.second)
 		{
 			const added_items addedItems = { *result.first };
 
-			mChanged(removed_items(), addedItems);
+			mChanged
+			(
+				removed_items(), addedItems,
+				(oldCapacity < size())
+			);
 		}
 
 		return result;
@@ -105,6 +123,7 @@ namespace ObservableContainers
 	template <typename Key, typename Hash, typename KeyEqual, typename Allocator>
 	void observable_unordered_set<Key, Hash, KeyEqual, Allocator>::insert(std::initializer_list<value_type> ilist)
 	{
+		const auto oldCapacity = capacity();
 		added_items addedItems;
 		addedItems.reserve(ilist.size());
 
@@ -116,13 +135,18 @@ namespace ObservableContainers
 
 		mInternal.insert(ilist);
 
-		mChanged(removed_items(), addedItems);
+		mChanged
+		(
+			removed_items(), addedItems,
+			(oldCapacity < size())
+		);
 	}
 
 	template <typename Key, typename Hash, typename KeyEqual, typename Allocator>
 	template <typename InputIt>
 	void observable_unordered_set<Key, Hash, KeyEqual, Allocator>::insert(InputIt first, InputIt last)
 	{
+		const auto oldCapacity = capacity();
 		added_items addedItems;
 		addedItems.reserve(std::distance(first, last));
 
@@ -134,7 +158,11 @@ namespace ObservableContainers
 
 		mInternal.insert(first, last);
 
-		mChanged(removed_items(), addedItems);
+		mChanged
+		(
+			removed_items(), addedItems,
+			(oldCapacity < size())
+		);
 	}
 
 	template <typename Key, typename Hash, typename KeyEqual, typename Allocator>
@@ -142,13 +170,18 @@ namespace ObservableContainers
 	std::pair<typename observable_unordered_set<Key, Hash, KeyEqual, Allocator>::const_iterator, bool>
 	observable_unordered_set<Key, Hash, KeyEqual, Allocator>::emplace(Args&&... args)
 	{
+		const auto oldCapacity = capacity();
 		const auto result = mInternal.emplace(std::forward<Args>(args)...);
 
 		if (result.second)
 		{
 			const added_items addedItems = { *result.first };
 
-			mChanged(removed_items(), addedItems);
+			mChanged
+			(
+				removed_items(), addedItems,
+				(oldCapacity < size())
+			);
 		}
 
 		return result;
@@ -164,7 +197,7 @@ namespace ObservableContainers
 
 		const auto result = mInternal.erase(pos);
 
-		mChanged(removedItems, added_items());
+		mChanged(removedItems, added_items(), false);
 		return result;
 	}
 
@@ -176,7 +209,7 @@ namespace ObservableContainers
 
 		const auto result = mInternal.erase(first, last);
 
-		mChanged(removedItems, added_items());
+		mChanged(removedItems, added_items(), false);
 		return result;
 	}
 
@@ -192,7 +225,7 @@ namespace ObservableContainers
 
 			const auto result = mInternal.erase(key);
 
-			mChanged(removedItems, added_items());
+			mChanged(removedItems, added_items(), false);
 			return result;
 		}
 		else

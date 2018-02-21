@@ -41,7 +41,7 @@ namespace ObservableContainers
 
 			using removed_items = container_type;
 			using added_items = container_type;
-			using changed_handler = void(const removed_items &, const added_items &);
+			using changed_handler = void(const removed_items &, const added_items &, bool);
 
 			observable_associative_container(const observable_associative_container &obj) = delete;
 
@@ -87,8 +87,6 @@ namespace ObservableContainers
 
 			template <typename K>
 			const_iterator upper_bound(const K &key);
-
-			void reserve(size_type new_cap);
 
 			template <typename F>
 			boost::signals2::connection connect_changed(F &&handler);
@@ -234,12 +232,6 @@ namespace ObservableContainers
 	typename observable_associative_container<Container>::const_iterator observable_associative_container<Container>::upper_bound(const K &key)
 	{
 		return mInternal.upper_bound(key);
-	}
-
-	template <typename Container>
-	void observable_associative_container<Container>::reserve(size_type new_cap)
-	{
-		mInternal.reserve(new_cap);
 	}
 
 	template <typename Container>

@@ -74,7 +74,7 @@ namespace ObservableContainers
 		removed_items removedItems;
 		mInternal.swap(removedItems);
 
-		mChanged(0, removedItems, {mInternal.begin(), mInternal.end()});
+		mChanged(0, removedItems, {mInternal.begin(), mInternal.end()}, boost::irange<size_type>(0, 0));
 	}
 
 	template <typename T, typename Allocator>
@@ -82,7 +82,7 @@ namespace ObservableContainers
 	{
 		const_iterator addBegin = mInternal.insert(pos, value);
 
-		mChanged(std::distance(mInternal.cbegin(), addBegin), removed_items(), {addBegin, pos});
+		mChanged(std::distance(mInternal.cbegin(), addBegin), removed_items(), {addBegin, pos}, boost::irange<size_type>(0, 0));
 		return addBegin;
 	}
 
@@ -91,7 +91,7 @@ namespace ObservableContainers
 	{
 		const_iterator addBegin = mInternal.insert(pos, std::move(value));
 
-		mChanged(std::distance(mInternal.cbegin(), addBegin), removed_items(), {addBegin, pos});
+		mChanged(std::distance(mInternal.cbegin(), addBegin), removed_items(), {addBegin, pos}, boost::irange<size_type>(0, 0));
 		return addBegin;
 	}
 
@@ -100,7 +100,7 @@ namespace ObservableContainers
 	{
 		const_iterator addBegin = mInternal.insert(pos, count, value);
 
-		mChanged(std::distance(mInternal.cbegin(), addBegin), removed_items(), {addBegin, pos});
+		mChanged(std::distance(mInternal.cbegin(), addBegin), removed_items(), {addBegin, pos}, boost::irange<size_type>(0, 0));
 		return addBegin;
 	}
 
@@ -109,7 +109,7 @@ namespace ObservableContainers
 	{
 		const_iterator addBegin = mInternal.insert(pos, ilist);
 
-		mChanged(std::distance(mInternal.cbegin(), addBegin), removed_items(), {addBegin, pos});
+		mChanged(std::distance(mInternal.cbegin(), addBegin), removed_items(), {addBegin, pos}, boost::irange<size_type>(0, 0));
 		return addBegin;
 	}
 
@@ -119,7 +119,7 @@ namespace ObservableContainers
 	{
 		const const_iterator addBegin = mInternal.insert(pos, first, last);
 
-		mChanged(std::distance(mInternal.cbegin(), addBegin), removed_items(), {addBegin, pos});
+		mChanged(std::distance(mInternal.cbegin(), addBegin), removed_items(), {addBegin, pos}, boost::irange<size_type>(0, 0));
 		return addBegin;
 	}
 
@@ -129,7 +129,7 @@ namespace ObservableContainers
 	{
 		const const_iterator addBegin = mInternal.emplace(pos, std::forward<Args>(args)...);
 
-		mChanged(std::distance(mInternal.cbegin(), addBegin), removed_items(), {addBegin, pos});
+		mChanged(std::distance(mInternal.cbegin(), addBegin), removed_items(), {addBegin, pos}, boost::irange<size_type>(0, 0));
 		return addBegin;
 	}
 
@@ -140,7 +140,7 @@ namespace ObservableContainers
 		removedItems.push_back(std::move(*pos));
 		const auto eraseItr = mInternal.erase(pos);
 
-		mChanged(std::distance(mInternal.begin(), eraseItr), removedItems, {eraseItr, eraseItr});
+		mChanged(std::distance(mInternal.begin(), eraseItr), removedItems, {eraseItr, eraseItr}, boost::irange<size_type>(0, 0));
 		return eraseItr;
 	}
 
@@ -150,7 +150,7 @@ namespace ObservableContainers
 		removed_items removedItems(first, last);
 		const auto eraseItr = mInternal.erase(first, last);
 
-		mChanged(std::distance(mInternal.begin(), eraseItr), removedItems, {eraseItr, eraseItr});
+		mChanged(std::distance(mInternal.begin(), eraseItr), removedItems, {eraseItr, eraseItr}, boost::irange<size_type>(0, 0));
 		return eraseItr;
 	}
 
@@ -163,7 +163,7 @@ namespace ObservableContainers
 		auto oldEndItr = mInternal.end();
 		--oldEndItr;
 
-		mChanged(index, removed_items(), {oldEndItr, mInternal.end()});
+		mChanged(index, removed_items(), {oldEndItr, mInternal.end()}, boost::irange<size_type>(0, 0));
 	}
 
 	template <typename T, typename Allocator>
@@ -175,7 +175,7 @@ namespace ObservableContainers
 		auto oldEndItr = mInternal.end();
 		--oldEndItr;
 
-		mChanged(index, removed_items(), {oldEndItr, mInternal.end()});
+		mChanged(index, removed_items(), {oldEndItr, mInternal.end()}, boost::irange<size_type>(0, 0));
 	}
 
 	template <typename T, typename Allocator>
@@ -187,7 +187,7 @@ namespace ObservableContainers
 		mInternal.pop_back();
 		const auto index = mInternal.size();
 
-		mChanged(index, removedItems, {mInternal.end(), mInternal.end()});
+		mChanged(index, removedItems, {mInternal.end(), mInternal.end()}, boost::irange<size_type>(0, 0));
 	}
 
 	template <typename T, typename Allocator>
@@ -196,7 +196,7 @@ namespace ObservableContainers
 		const auto oldBeginItr = mInternal.begin();
 		mInternal.push_front(value);
 
-		mChanged(0, removed_items(), {mInternal.begin(), oldBeginItr});
+		mChanged(0, removed_items(), {mInternal.begin(), oldBeginItr}, boost::irange<size_type>(0, 0));
 	}
 
 	template <typename T, typename Allocator>
@@ -205,7 +205,7 @@ namespace ObservableContainers
 		const auto oldBeginItr = mInternal.begin();
 		mInternal.push_front(std::move(value));
 
-		mChanged(0, removed_items(), {mInternal.begin(), oldBeginItr});
+		mChanged(0, removed_items(), {mInternal.begin(), oldBeginItr}, boost::irange<size_type>(0, 0));
 	}
 
 	template <typename T, typename Allocator>
@@ -216,7 +216,7 @@ namespace ObservableContainers
 
 		mInternal.pop_front();
 
-		mChanged(0, removedItems, {mInternal.begin(), mInternal.begin()});
+		mChanged(0, removedItems, {mInternal.begin(), mInternal.begin()}, boost::irange<size_type>(0, 0));
 	}
 
 	template <typename T, typename Allocator>
@@ -229,7 +229,7 @@ namespace ObservableContainers
 		auto oldEndItr = mInternal.end();
 		--oldEndItr;
 
-		mChanged(index, removed_items(), {oldEndItr, mInternal.end()});
+		mChanged(index, removed_items(), {oldEndItr, mInternal.end()}, boost::irange<size_type>(0, 0));
 		return result;
 	}
 
@@ -240,7 +240,7 @@ namespace ObservableContainers
 		const auto oldBeginItr = mInternal.begin();
 		const_reference result = mInternal.emplace_front(std::forward<Args>(args)...);
 
-		mChanged(0, removed_items(), {mInternal.begin(), oldBeginItr});
+		mChanged(0, removed_items(), {mInternal.begin(), oldBeginItr}, boost::irange<size_type>(0, 0));
 		return result;
 	}
 
@@ -256,7 +256,7 @@ namespace ObservableContainers
 			mInternal.resize(count);
 			++oldEndItr;
 
-			mChanged(oldSize, removed_items(), {oldEndItr, mInternal.end()});
+			mChanged(oldSize, removed_items(), {oldEndItr, mInternal.end()}, boost::irange<size_type>(0, 0));
 		}
 		else
 		{
@@ -265,7 +265,7 @@ namespace ObservableContainers
 			removed_items removedItems(removedBegin, mInternal.end());
 			mInternal.resize(count);
 
-			mChanged(oldSize, removedItems, {mInternal.end(), mInternal.end()});
+			mChanged(oldSize, removedItems, {mInternal.end(), mInternal.end()}, boost::irange<size_type>(0, 0));
 		}
 	}
 
@@ -281,7 +281,7 @@ namespace ObservableContainers
 			mInternal.resize(count, value);
 			++oldEndItr;
 
-			mChanged(oldSize, removed_items(), {oldEndItr, mInternal.end()});
+			mChanged(oldSize, removed_items(), {oldEndItr, mInternal.end()}, boost::irange<size_type>(0, 0));
 		}
 		else
 		{
@@ -290,7 +290,7 @@ namespace ObservableContainers
 			removed_items removedItems(removedBegin, mInternal.end());
 			mInternal.resize(count, value);
 
-			mChanged(oldSize, removedItems, {mInternal.end(), mInternal.end()});
+			mChanged(oldSize, removedItems, {mInternal.end(), mInternal.end()}, boost::irange<size_type>(0, 0));
 		}
 	}
 }

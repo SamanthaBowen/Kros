@@ -79,6 +79,10 @@ namespace Features
 			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
 			E Pd(const V &vec) const;
 
+			double GetValueNocrash() const;
+			double GetMinimumNocrash() const;
+			double GetMaximumNocrash() const;
+
 			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 			virtual void HandleThemeChanged() override;

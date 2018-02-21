@@ -17,6 +17,8 @@ namespace Sources
 	class Source
 	{
 		public:
+			using ValueType = T;
+
 			using ValueChangedEvent = typename boost::signals2::signal<void (const std::optional<T> &oldValue, const std::optional<T> &newValue)>;
 			using ValueChangedHandler = typename ValueChangedEvent::slot_type;
 

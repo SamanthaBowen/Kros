@@ -122,8 +122,6 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	container->AddWidget(yield_shared(new Label("l222", "Q")), {2,2,2});
 	*/
 
-	auto fakeTrack = MediaPlayer::Track { "Allying of the Body", "VNC", "trickle from the future", 59*60 + 59 };
-
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
 	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();
 
@@ -131,22 +129,17 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	(
 		playlist->end(),
 		{
-			fakeTrack,
-			MediaPlayer::Track { "Judgement Day", "DragonForce", "Reaching into Infinity", 6*60 + 13 }
+			MediaPlayer::Track { "Judgement Day", "DragonForce", "Reaching into Infinity", 6*60 + 13 },
+			MediaPlayer::Track { "Fighting of the Spirit", "S.S.H.", "BLAST FROM THE PAST", 4*60 + 10 }
 		}
 	);
 
-	auto playlistTable = yield_shared(new MediaPlayer::PlaylistTable(player));
-	superspace->AddWidget(playlistTable);
-	playlistTable->SetPose(0.0, 0.0, -1.0);
-	playlistTable->SetValue(playlist);
-	playlist->push_back(MediaPlayer::Track { "Fighting of the Spirit", "S.S.H.", "BLAST FROM THE PAST", 4*60 + 10 });
-	playlist->erase(playlist->begin());
+	player->SetPlaylist(playlist);
 
 	auto mediaPlayerPanel = yield_shared(new MediaPlayer::PlayerPanel());
 	superspace->AddWidget(mediaPlayerPanel);
 	mediaPlayerPanel->SetPose({{0.60, 0.4, -0.8}}, roty_quat(-acos(0.0)*(0.75)));
-	mediaPlayerPanel->SetSize({{0.40, 0.15, 0.07}});
+	//mediaPlayerPanel->SetSize({{0.40, 0.15, 0.07}});
 	mediaPlayerPanel->SetValue(player);
 
 	/*

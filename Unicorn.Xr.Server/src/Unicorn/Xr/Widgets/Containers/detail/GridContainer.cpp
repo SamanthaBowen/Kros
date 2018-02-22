@@ -95,6 +95,12 @@ void GridContainer<BaseContainer>::AddWidget(const shared_ptr<Widget> &widget, c
 	if ((placement.Span[0] <= 0) || (placement.Span[1] <= 0) || (placement.Span[2] <= 0))
 		throw logic_error("Widget placement in Grid must have non-zero span.");
 
+	// We do the basic adding to the container before grid specialized stuff.
+	// This is important because grid's own event handlers can cause an exception.
+
+	if (widget)
+		BaseContainer::AddWidgetInternal(widget);
+
 	if (widget)
 	{
 		mInfosByWidget.emplace
@@ -106,9 +112,6 @@ void GridContainer<BaseContainer>::AddWidget(const shared_ptr<Widget> &widget, c
 	}
 
 	SetWidgetPlacement(widget, placement, false);
-
-	if (widget)
-		BaseContainer::AddWidgetInternal(widget);
 
 	UpdateSlices();
 }

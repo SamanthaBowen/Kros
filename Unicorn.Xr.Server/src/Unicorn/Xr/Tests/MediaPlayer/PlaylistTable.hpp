@@ -17,7 +17,7 @@ namespace MediaPlayer
 		public Widgets::Features::Table<std::shared_ptr<Playlist>>
 	{
 		public:
-			PlaylistTable(std::shared_ptr<Player> player);
+			PlaylistTable(std::shared_ptr<Sources::Source<std::shared_ptr<Player>>> playerSource);
 		private:
 			Sources::WrapperSource<std::shared_ptr<Player>> mPlayerSource;
 

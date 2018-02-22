@@ -16,6 +16,7 @@ namespace MediaPlayer
 	class Player
 	{
 		public:
+			using PlaylistChangedHandler = void(const std::shared_ptr<Playlist> &, const std::shared_ptr<Playlist> &);
 			using IsPlayingChangedHandler = void(bool, bool);
 			using CurrentTrackTimeChangedHandler = void(double, double);
 			using CurrentTrackChangedHandler = void(Playlist::const_iterator, Playlist::const_iterator);
@@ -32,6 +33,10 @@ namespace MediaPlayer
 			void SetIsPlaying(bool isPlaying);
 
 			boost::signals2::connection
+			AddPlaylistChangedHandler
+			(std::function<PlaylistChangedHandler> handler);
+
+			boost::signals2::connection
 			AddIsPlayingChangedHandler
 			(std::function<IsPlayingChangedHandler> handler);
 
@@ -46,6 +51,7 @@ namespace MediaPlayer
 			std::shared_ptr<Playlist> mPlaylist;
 			Playlist::const_iterator mCurrentTrackIterator;
 
+			boost::signals2::signal<PlaylistChangedHandler> mPlaylistChanged;
 			boost::signals2::signal<IsPlayingChangedHandler> mIsPlayingChanged;
 			boost::signals2::signal<CurrentTrackTimeChangedHandler> mCurrentTrackTimeChanged;
 			boost::signals2::signal<CurrentTrackChangedHandler> mCurrentTrackChanged;
@@ -67,8 +73,10 @@ namespace MediaPlayer
 
 	inline void Player::SetPlaylist(std::shared_ptr<Playlist> playlist)
 	{
-		mPlaylist = playlist;
+		auto oldPlaylist = std::exchange(mPlaylist, playlist);
 		SetCurrentTrackIterator(mPlaylist->begin());
+
+		mPlaylistChanged(oldPlaylist, playlist);
 	}
 
 	inline Playlist::const_iterator Player::GetCurrentTrackIterator()
@@ -111,6 +119,11 @@ namespace MediaPlayer
 		auto oldIsPlaying = std::exchange(mIsPlaying, isPlaying);
 
 		mIsPlayingChanged(oldIsPlaying, mIsPlaying);
+	}
+
+	inline boost::signals2::connection Player::AddPlaylistChangedHandler(std::function<PlaylistChangedHandler> handler)
+	{
+		return mPlaylistChanged.connect(std::move(handler));
 	}
 
 	inline boost::signals2::connection Player::AddIsPlayingChangedHandler(std::function<IsPlayingChangedHandler> handler)

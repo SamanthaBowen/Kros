@@ -97,8 +97,35 @@ void Container::SetArrangementSize(const shared_ptr<Widget> &widget, const vec<d
 	widget->SetSize(size - mCompartmentsByWidget.at(widget)->GetPaddingSizeDelta());
 }
 
+#include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
+#include "Unicorn/Xr/Widgets/Features/Label.hpp"
+using Unicorn::Xr::Widgets::Features::Label;
+using Unicorn::Xr::Widgets::Features::ToggleButton;
+
 void Container::SetArrangementSize(const shared_ptr<Widget> &widget, optional<double> width, optional<double> height, optional<double> depth)
 {
+	if (mCompartmentsByWidget.count(widget) <= 0)
+	{
+		for (auto &&compartmentByWidget : mCompartmentsByWidget)
+		{
+			auto w = compartmentByWidget.first;
+
+			if (auto label = dynamic_pointer_cast<Label>(w))
+				cout << "Label:   " << w->GetName() << " \"" << label->GetValue() << "\"" << endl;
+			else if (auto button = dynamic_pointer_cast<ToggleButton>(w))
+			{
+				auto faceWidget = button->GetFaceWidget();
+
+				if (auto faceLabel = dynamic_pointer_cast<Label>(faceWidget))
+					cout << "Button: " << w->GetName() << " \"" << faceLabel->GetValue() << "\"" << endl;
+				else
+					cout << "Button: " << w->GetName() << endl;
+			}
+			else
+				cout << "Widget:  " << w->GetName() << endl;
+		}
+	}
+
 	auto padding = mCompartmentsByWidget.at(widget)->GetPaddingSizeDelta();
 
 	width = width ? make_optional(*width - X(padding)) : nullopt;

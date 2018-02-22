@@ -68,6 +68,16 @@ ToggleButton::ToggleButton(const utf8 &name, const shared_ptr<Source<bool>> &sou
 				SetValue(!GetValue());
 			}
 		);
+
+	if (auto valueOpt = TryGetValue())
+	{
+		if (*valueOpt)
+			mButtonBase->SetIsHighlighted(true);
+		else
+			mButtonBase->SetIsHighlighted(false);
+	}
+	else
+		mButtonBase->SetIsHighlighted(false);
 }
 
 ToggleButton::ToggleButton(const utf8 &name, bool value) :

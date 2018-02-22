@@ -57,9 +57,9 @@ namespace
 	}
 }
 
-PlaylistTable::PlaylistTable(shared_ptr<Player> player) :
+PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource) :
 	Table("Playlist Table"),
-	mPlayerSource(move(player))
+	mPlayerSource(move(playerSource))
 {
 	mPlayerSource.AddValueChangedHandler(bind(&PlaylistTable::HandlePlayerChanged, this, _1, _2));
 
@@ -82,7 +82,12 @@ PlaylistTable::PlaylistTable(shared_ptr<Player> player) :
 						{
 							if (play)
 							{
-								player->SetPlaylist(GetValue());
+								const auto &playerPlaylist = player->GetPlaylist();
+								const auto &playlist = GetValue();
+
+								if (playerPlaylist != playlist)
+									player->SetPlaylist(GetValue());
+
 								player->SetCurrentTrackIterator(trackItr);
 							}
 							else

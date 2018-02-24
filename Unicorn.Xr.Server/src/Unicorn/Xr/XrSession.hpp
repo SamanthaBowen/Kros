@@ -61,9 +61,6 @@ namespace Unicorn
 				*/
 				void Stop();
 			private:
-				std::shared_ptr<Viewers::Viewer> mXrViewer;
-				std::shared_ptr<Root> mXrRoot;
-
 				std::unique_ptr<Ogre::Root> mOgreRoot;
 				Ogre::String mConfigResources;
 				Ogre::String mConfigPlugins;
@@ -72,6 +69,9 @@ namespace Unicorn
 				std::unique_ptr<Ogre::FontManager> mFontManager;
 
 				OIS::InputManager* mInputManager;
+
+				std::shared_ptr<Viewers::Viewer> mXrViewer;
+				std::shared_ptr<Root> mXrRoot;
 
 				bool mShutdown;
 

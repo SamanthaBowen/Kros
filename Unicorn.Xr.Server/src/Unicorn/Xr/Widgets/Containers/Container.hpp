@@ -37,6 +37,7 @@ namespace Widgets
 					\return Whether the user can rearrange the layout of the Widgets.
 				*/
 				auto GetWidgets() -> decltype(std::declval<std::unordered_map<std::shared_ptr<Widget>, std::shared_ptr<Compartment>>>() | boost::adaptors::map_keys);
+				bool ContainsWidget(const std::shared_ptr<Widget> &widget);
 
 				/*!
 					\brief Get whether the user can rearrange the layout of the Widgets.
@@ -52,13 +53,14 @@ namespace Widgets
 					type.
 				*/
 				void SetAllowUserArrangement(bool allowUserArrangement);
+
+				boost::qvm::vec<double, 3> GetArrangementSize(const std::shared_ptr<Widget> &widget) const;
 			protected:
 				//virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 				//virtual void HandleThemeChanged() override;
 
 				std::shared_ptr<Compartment> GetCompartment(const std::shared_ptr<Widget> &widget);
 				Geometry::Box GetArrangementBox(const std::shared_ptr<Widget> &widget) const;
-				boost::qvm::vec<double, 3> GetArrangementSize(const std::shared_ptr<Widget> &widget) const;
 				boost::qvm::vec<double, 3> GetMinimumArrangementSize(const std::shared_ptr<Widget> &widget) const;
 				boost::qvm::vec<double, 3> GetPreferredArrangementSize(const std::shared_ptr<Widget> &widget) const;
 				boost::qvm::vec<double, 3> GetMaximumArrangementSize(const std::shared_ptr<Widget> &widget) const;

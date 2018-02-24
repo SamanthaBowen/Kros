@@ -22,7 +22,7 @@ namespace Features
 		public Widget
 	{
 		template <typename>
-		friend class Table;
+		friend class Features::Table;
 
 		private:
 			size_t mIndex;
@@ -38,6 +38,8 @@ namespace Features
 
 			template <typename SourceFactory, typename FeatureFactory>
 			TableAttribute(const Utils::Text::utf8 &name, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory);
+
+			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 	};
 
 	template <typename Iterator>
@@ -60,6 +62,12 @@ namespace Features
 	TableAttribute<Iterator>::TableAttribute(const Utils::Text::utf8 &name, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory) :
 		TableAttribute(yield_shared(new Label(std::to_string(uint64_t(this) + 1), name)), std::forward<SourceFactory>(sourceFactory), std::forward<FeatureFactory>(featureFactory))
 	{
+	}
+
+	template <typename Iterator>
+	void TableAttribute<Iterator>::HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize)
+	{
+		// TODO: Resize cells.
 	}
 }
 }

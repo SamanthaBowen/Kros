@@ -57,7 +57,7 @@ Pose Grab::GetPose() const
 
 struct EntityVolumeComparer
 {
-	bool operator()(const shared_ptr<Entity> &a, const shared_ptr<Entity> &b)
+	bool operator()(const shared_ptr<Entity> &a, const shared_ptr<Entity> &b) const
 	{
 		return std::less<double>()(a->GetGestureBoundingBox().GetVolume(), b->GetGestureBoundingBox().GetVolume());
 	}

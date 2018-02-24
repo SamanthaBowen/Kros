@@ -49,6 +49,9 @@ Entity::Entity(const utf8 &name) :
 
 Entity::~Entity()
 {
+	// This will disconnect the child's event connections to prevent a crash.
+	for (auto &&child : mChildren)
+		child->SetParent(nullptr);
 }
 
 XrSession *Entity::GetSession() const

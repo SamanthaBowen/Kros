@@ -47,6 +47,12 @@ void LinearContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget>
 }
 
 template <typename BaseContainer>
+void LinearContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget, size_t index, bool expand)
+{
+	AddWidgetImpl(widget, index, ContentAlignment::Center, expand);
+}
+
+template <typename BaseContainer>
 void LinearContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget, const ContentAlignment &alignment, bool expand)
 {
 	AddWidgetImpl(widget, mWidgetsIndexed.size(), alignment, expand);
@@ -431,10 +437,10 @@ void LinearContainer<BaseContainer>::UpdateLayout()
 		}
 	}
 
-	mAlteringLayout = false;
-
 	BaseContainer::SetMinimumSize(minimumSize);
 	BaseContainer::SetPreferredSize(preferredSize);
+
+	mAlteringLayout = false;
 
 	UpdatePlacement();
 }

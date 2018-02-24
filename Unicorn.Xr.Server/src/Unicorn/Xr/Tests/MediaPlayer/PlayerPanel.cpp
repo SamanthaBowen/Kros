@@ -8,7 +8,7 @@
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
 #include "Unicorn/Xr/Sources/SubpropertySource.hpp"
 
-#include "Unicorn/Xr/Widgets/Features/Expandable.hpp"
+#include "Unicorn/Xr/Widgets/Expandable.hpp"
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"
 #include "Unicorn/Xr/Widgets/Features/SliderBar.hpp"
@@ -92,15 +92,42 @@ PlayerPanel::PlayerPanel() :
 	auto playlistS = MakeSubpropertySource(playerS, &Player::GetPlaylist, &Player::SetPlaylist, nullptr);
 	shared_ptr<Source<Playlist::const_iterator>> currentTrackS =
 		MakeSubpropertySource(playerS, &Player::GetCurrentTrackIterator, &Player::SetCurrentTrackIterator, &Player::AddCurrentTrackChangedHandler);
+	auto titleS =
+		MakeSubpropertySource
+		(
+			currentTrackS, &Track::GetTitle, nullptr, nullptr,
+			[playlistS](auto &&trackItr) { return IsTrackIteratorValid(playlistS, trackItr); }
+		);
+	auto artistS =
+		MakeSubpropertySource
+		(
+			currentTrackS, &Track::GetArtist, nullptr, nullptr,
+			[playlistS](auto &&trackItr) { return IsTrackIteratorValid(playlistS, trackItr); }
+		);
 
 	auto expandablePlaylistTable =
 		yield_shared
 		(
-			new Expandable<std::shared_ptr<Playlist>>
+			new Expandable
 			(
 				"Playlist",
-				[](auto &&s) { return yield_shared(new Label("l", "Playlist")); },
-				[playerS](auto &&s)
+				[artistS, titleS]()
+				{
+					auto currentTrackPanel =
+						yield_shared
+						(
+							new LinearPanel(ContentDirection::NextLine)
+						);
+
+					auto artistF = yield_shared(new Label("Artist Field", artistS));
+					currentTrackPanel->AddWidget(artistF);
+
+					auto titleF = yield_shared(new Label("Title Field", titleS));
+					currentTrackPanel->AddWidget(titleF);
+
+					return currentTrackPanel;
+				},
+				[playerS, playlistS]()
 				{
 					auto playlistTable = yield_shared(new PlaylistTable(playerS));
 					playlistTable->SetSource
@@ -119,30 +146,12 @@ PlayerPanel::PlayerPanel() :
 		);
 	mPanel->AddWidget(expandablePlaylistTable);
 
-	auto titleS =
-		MakeSubpropertySource
-		(
-			currentTrackS, &Track::GetTitle, nullptr, nullptr,
-			[playlistS](auto &&trackItr) { return IsTrackIteratorValid(playlistS, trackItr); }
-		);
-	auto artistS =
-		MakeSubpropertySource
-		(
-			currentTrackS, &Track::GetArtist, nullptr, nullptr,
-			[playlistS](auto &&trackItr) { return IsTrackIteratorValid(playlistS, trackItr); }
-		);
 	auto lengthS =
 		MakeSubpropertySource
 		(
 			currentTrackS, &Track::GetLength, nullptr, nullptr,
 			[playlistS](auto &&trackItr) { return IsTrackIteratorValid(playlistS, trackItr); }
 		);
-
-	auto artistF = yield_shared(new Label("Artist Field", artistS));
-	mPanel->AddWidget(artistF);
-
-	auto titleF = yield_shared(new Label("Title Field", titleS));
-	mPanel->AddWidget(titleF);
 
 	auto seekC = yield_shared(new LinearPanel("Seeking Panel"));
 	seekC->SetAllowUserArrangement(false);

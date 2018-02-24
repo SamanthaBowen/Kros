@@ -2,6 +2,7 @@
 #define Unicorn_Utils_deref_hpp
 
 #include <memory>
+#include <optional>
 #include <type_traits>
 
 namespace Unicorn
@@ -105,6 +106,26 @@ namespace Utils
 		template <typename T>
 		struct dereferencer<const std::unique_ptr<T>, void> :
 			dereferencer<std::unique_ptr<T>>
+		{
+		};
+
+		template <typename T>
+		struct dereferencer<std::optional<T>, void>
+		{
+			static constexpr inline auto &deref(const std::optional<T> &opt)
+			{
+				return dereferencer<T>::deref(*opt);
+			}
+
+			static constexpr inline bool is_notnull(const std::optional<T> &opt)
+			{
+				return opt ? dereferencer<T>::is_notnull(*opt) : false;
+			}
+		};
+
+		template <typename T>
+		struct dereferencer<const std::optional<T>, void> :
+			dereferencer<std::optional<T>>
 		{
 		};
 

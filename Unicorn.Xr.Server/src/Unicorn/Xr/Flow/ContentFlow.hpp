@@ -14,6 +14,27 @@ namespace Flow
 	class ContentFlow
 	{
 		public:
+			class scalar_proxy
+			{
+				friend class ContentFlow;
+
+				public:
+					constexpr operator double() const;
+					constexpr scalar_proxy &operator =(double rhs);
+				private:
+					double mFactor;
+					double &mReference;
+
+					scalar_proxy() = delete;
+					constexpr scalar_proxy(const scalar_proxy &) = default;
+					constexpr scalar_proxy(scalar_proxy &&) = default;
+
+					constexpr scalar_proxy(double factor, double &reference);
+			};
+
+			static constexpr scalar_proxy make_proxy(double factor, double &reference);
+			static constexpr double make_proxy(double factor, double reference);
+
 			static constexpr ContentLinearDirection TertiaryDirection = ContentLinearDirection::Decreasing;
 
 			static const ContentFlow LtrTtb;			//!< Left-to-Right then Top-to-Bottom
@@ -25,6 +46,12 @@ namespace Flow
 
 			static boost::qvm::vec<double, 3> GetTertiaryPhysicalVector();
 			static boost::qvm::vec<double, 3> GetTertiaryPositivePhysicalVector();
+
+			template <typename V>
+			static auto Td(V &&v) -> decltype(ContentFlow::make_proxy(X(std::forward<V>(v)), 1.0));
+
+			template <typename V>
+			static auto Ts(V &&v) -> decltype(X(std::forward<V>(v)));
 
 			ContentOrientation Orientation;				//!< The orientation of lines of content (such as text).
 			ContentLinearDirection PrimaryDirection;	//!< The direction that a line of content is placed.
@@ -76,6 +103,18 @@ namespace Flow
 			boost::qvm::vec<double, 3> GetSecondaryPhysicalVector() const;
 			boost::qvm::vec<double, 3> GetPrimaryPositivePhysicalVector() const;
 			boost::qvm::vec<double, 3> GetSecondaryPositivePhysicalVector() const;
+
+			template <typename V>
+			auto Pd(V &&v) const -> decltype(ContentFlow::make_proxy(X(std::forward<V>(v)), 1.0));
+
+			template <typename V>
+			auto Sd(V &&v) const -> decltype(ContentFlow::make_proxy(X(std::forward<V>(v)), 1.0));
+
+			template <typename V>
+			auto Ps(V &&v) const -> decltype(X(std::forward<V>(v)));
+
+			template <typename V>
+			auto Ss(V &&v) const -> decltype(X(std::forward<V>(v)));
 	};
 
 	inline constexpr const ContentFlow ContentFlow::LtrTtb =
@@ -125,6 +164,32 @@ namespace Flow
 			ContentLinearDirection::Auto,
 			ContentLinearDirection::Auto
 		);
+
+	inline constexpr ContentFlow::scalar_proxy::scalar_proxy(double factor, double &reference) :
+		mFactor(factor), mReference(reference)
+	{
+	}
+
+	inline constexpr ContentFlow::scalar_proxy::operator double() const
+	{
+		return mFactor * mReference;
+	}
+
+	inline constexpr ContentFlow::scalar_proxy &ContentFlow::scalar_proxy::operator =(double rhs)
+	{
+		mReference = rhs/mFactor;
+		return *this;
+	}
+
+	inline constexpr ContentFlow::scalar_proxy ContentFlow::make_proxy(double factor, double &reference)
+	{
+		return scalar_proxy(factor, reference);
+	}
+
+	inline constexpr double ContentFlow::make_proxy(double factor, double reference)
+	{
+		return factor * reference;
+	}
 
 	inline boost::qvm::vec<double, 3> ContentFlow::GetTertiaryPhysicalVector()
 	{
@@ -186,6 +251,74 @@ namespace Flow
 			case ContentOrientation::Auto:
 				throw std::invalid_argument("ContentFlow::GetPrimaryPositivePhysicalVector expects a specific Orientation.");
 		}
+	}
+
+	template <typename V>
+	inline auto ContentFlow::Pd(V &&v) const -> decltype(ContentFlow::make_proxy(X(std::forward<V>(v)), 1.0))
+	{
+		switch (Orientation)
+		{
+			case ContentOrientation::Horizontal:
+				return make_proxy(double(PrimaryDirection), X(std::forward<V>(v)));
+			case ContentOrientation::Vertical:
+				return make_proxy(double(PrimaryDirection), Y(std::forward<V>(v)));
+			case ContentOrientation::Auto:
+				throw std::invalid_argument("ContentFlow::Pd expects a specific Orientation.");
+		}
+	}
+
+	template <typename V>
+	inline auto ContentFlow::Sd(V &&v) const -> decltype(ContentFlow::make_proxy(X(std::forward<V>(v)), 1.0))
+	{
+		switch (Orientation)
+		{
+			case ContentOrientation::Horizontal:
+				return make_proxy(double(SecondaryDirection), Y(std::forward<V>(v)));
+			case ContentOrientation::Vertical:
+				return make_proxy(double(SecondaryDirection), X(std::forward<V>(v)));
+			case ContentOrientation::Auto:
+				throw std::invalid_argument("ContentFlow::Sd expects a specific Orientation.");
+		}
+	}
+
+	template <typename V>
+	inline auto ContentFlow::Ps(V &&v) const -> decltype(X(std::forward<V>(v)))
+	{
+		switch (Orientation)
+		{
+			case ContentOrientation::Horizontal:
+				return X(std::forward<V>(v));
+			case ContentOrientation::Vertical:
+				return Y(std::forward<V>(v));
+			case ContentOrientation::Auto:
+				throw std::invalid_argument("ContentFlow::Ps expects a specific Orientation.");
+		}
+	}
+
+	template <typename V>
+	inline auto ContentFlow::Ss(V &&v) const -> decltype(X(std::forward<V>(v)))
+	{
+		switch (Orientation)
+		{
+			case ContentOrientation::Horizontal:
+				return Y(std::forward<V>(v));
+			case ContentOrientation::Vertical:
+				return X(std::forward<V>(v));
+			case ContentOrientation::Auto:
+				throw std::invalid_argument("ContentFlow::Ss expects a specific Orientation.");
+		}
+	}
+
+	template <typename V>
+	inline auto ContentFlow::Td(V &&v) -> decltype(ContentFlow::make_proxy(X(std::forward<V>(v)), 1.0))
+	{
+		return make_proxy(double(TertiaryDirection), Z(std::forward<V>(v)));
+	}
+
+	template <typename V>
+	inline auto ContentFlow::Ts(V &&v) -> decltype(X(std::forward<V>(v)))
+	{
+		return Z(std::forward<V>(v));
 	}
 }
 }

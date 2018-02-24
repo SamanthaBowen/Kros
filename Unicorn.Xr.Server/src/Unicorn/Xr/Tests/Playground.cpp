@@ -28,6 +28,7 @@
 #include "Unicorn/Xr/Viewers/SimulatorViewer.hpp"
 
 #include "Unicorn/Xr/Widgets/ButtonBase.hpp"
+#include "Unicorn/Xr/Widgets/Expandable.hpp"
 #include "Unicorn/Xr/Widgets/TextCaret.hpp"
 #include "Unicorn/Xr/Widgets/TestWidget.hpp"
 
@@ -38,7 +39,6 @@
 #include "Unicorn/Xr/Widgets/Containers/LinearPanel.hpp"
 #include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
 
-#include "Unicorn/Xr/Widgets/Features/Expandable.hpp"
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/PictureView.hpp"
 #include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"

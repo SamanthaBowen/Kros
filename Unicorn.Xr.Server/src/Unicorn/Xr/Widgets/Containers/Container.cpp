@@ -27,6 +27,11 @@ auto Container::GetWidgets() -> decltype(mCompartmentsByWidget | map_keys)
 	return mCompartmentsByWidget | map_keys;
 }
 
+bool Container::ContainsWidget(const std::shared_ptr<Widget> &widget)
+{
+	return (mCompartmentsByWidget.count(widget) > 0);
+}
+
 bool Container::GetAllowUserArrangement() const
 {
 	return mAllowUserArrangement;

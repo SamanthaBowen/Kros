@@ -155,6 +155,10 @@ void MovableText::SetFont(const FontPtr &font)
 
 	Technique *t0 = mMaterial->getTechnique(0);
 	Pass *p0 = t0->getPass(0);
+
+	if (auto tus = p0->getTextureUnitState(0))
+		tus->setTextureFiltering(Ogre::TFO_NONE);
+
 	p0->setVertexProgram("Text_v");
 	p0->setFragmentProgram("Text_f");
 

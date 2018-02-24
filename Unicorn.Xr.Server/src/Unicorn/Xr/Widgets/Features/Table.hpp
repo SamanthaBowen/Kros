@@ -1,13 +1,16 @@
 #ifndef Unicorn_Xr_Widgets_Features_Table_hpp
 #define Unicorn_Xr_Widgets_Features_Table_hpp
 
+#include <algorithm>
 #include <Unicorn/Utils/deref.hpp>
 
 #include "Feature.hpp"
 #include "TableAttribute.hpp"
 #include "TableEntry.hpp"
+#include "detail/TableHeader.hpp"
 #include "detail/ObservableContainerTraits.hpp"
 
+#include "Unicorn/Xr/Widgets/Containers/LinearPanel.hpp"
 #include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
 
 namespace Unicorn
@@ -90,8 +93,11 @@ namespace Features
 					}
 			};
 
-			std::shared_ptr<Containers::GridPanel> mGrid;
+			std::shared_ptr<Containers::LinearPanel> mPrimaryPanel;
+			std::shared_ptr<Containers::LinearPanel> mEntriesPanel;
+			std::shared_ptr<Containers::LinearPanel> mAttributesPanel;
 
+			std::shared_ptr<detail::TableHeader<Iterator>> mHeader;
 			std::vector<std::shared_ptr<TableEntry<Iterator>>> mEntries;
 			std::vector<std::shared_ptr<TableAttribute<Iterator>>> mAttributes;
 			Sources::WrapperSource<bool> mHeaderVisibleSource;
@@ -99,10 +105,9 @@ namespace Features
 			std::function<boost::signals2::scoped_connection(CollectionDerefed &)> mAddCollectionChangedHandler;
 			boost::signals2::scoped_connection mCollectionChangedConnection;
 
-			std::shared_ptr<Widget> CreateCell(const std::shared_ptr<TableEntry<Iterator>> &entry, const std::shared_ptr<TableAttribute<Iterator>> &attribute);
-
-			void AddHeader();
-			void RemoveHeader();
+			std::shared_ptr<Widget> CreateEntryCell(const std::shared_ptr<TableEntry<Iterator>> &entry, TableAttribute<Iterator> *attribute);
+			void UpdateEntryCell(const std::shared_ptr<TableEntry<Iterator>> &entry, TableAttribute<Iterator> *attribute);
+			void UpdateHeaderCell(TableAttribute<Iterator> *attribute);
 
 			template <typename URemoved, typename UAdded, typename Invalidated>
 			void Replace(size_t index, const URemoved &removed, const UAdded &added, const Invalidated &invalidated);
@@ -110,9 +115,15 @@ namespace Features
 			template <typename URemoved, typename UAdded>
 			void Replace(const URemoved &removed, const UAdded &added, bool iteratorsInvalided);
 
+			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 			virtual void HandleValueChanged(const std::optional<Collection> &oldValue, const std::optional<Collection> &newValue) override;
+
+			void HandleAttributePoseChanged(TableAttribute<Iterator> *attribute, const Pose &oldPose, const Pose &newPose);
+			void HandleAttributeArrangementSizeChanged(TableAttribute<Iterator> *attribute, const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize);
 			void HandleHeaderVisibleChanged(const std::optional<bool> &oldValue, const std::optional<bool> &newValue);
+
+			void UpdateSizeConstraints();
 	};
 
 	template <typename Collection>
@@ -156,16 +167,66 @@ namespace Features
 		AddCollectionChangedHandler &&addCollectionChangedHandler
 	) :
 		Feature<Collection>(name, source),
-		mGrid(Feature<Collection>::AddChild(yield_shared(new Containers::GridPanel("Internal Grid Panel")))),
+		mPrimaryPanel
+		(
+			Feature<Collection>::AddChild
+			(
+				yield_shared
+				(
+					new Containers::LinearPanel
+					(
+						"Header and Entries",
+						Flow::ContentDirection::NextLine
+					)
+				)
+			)
+		),
+		mEntriesPanel
+		(
+			mPrimaryPanel->AddWidget
+			(
+				yield_shared
+				(
+					new Containers::LinearPanel
+					(
+						"Entries",
+						Flow::ContentDirection::NextLine
+					)
+				),
+				true
+			)
+		),
+		mAttributesPanel
+		(
+			Feature<Collection>::AddChild
+			(
+				yield_shared
+				(
+					new Containers::LinearPanel
+					(
+						"Attributes",
+						Flow::ContentDirection::Next
+					)
+				)
+			)
+		),
+		mHeader(mPrimaryPanel->AddWidget(yield_shared(new detail::TableHeader<Iterator>()), 0, false)),
 		mHeaderVisibleSource(true)
 	{
 		SetAddCollectionChangedHandler(std::forward<AddCollectionChangedHandler>(addCollectionChangedHandler));
 
-		mGrid->AddMinimumSizeChangedHandler([this](auto &&o, auto &&n) { Feature<Collection>::SetMinimumSize(n); });
-		mGrid->AddPreferredSizeChangedHandler([this](auto &&o, auto &&n) { Feature<Collection>::SetPreferredSize(n); });
-		mGrid->AddMaximumSizeChangedHandler([this](auto &&o, auto &&n) { Feature<Collection>::SetMaximumSize(n); });
+		mPrimaryPanel->AddMinimumSizeChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
+		mPrimaryPanel->AddPreferredSizeChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
+		mPrimaryPanel->AddMaximumSizeChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
 
-		AddHeader();
+		mEntriesPanel->SetAllowUserArrangement(true);
+
+		mAttributesPanel->AddMinimumSizeChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
+		mAttributesPanel->AddPreferredSizeChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
+		mAttributesPanel->AddMaximumSizeChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
+		mAttributesPanel->SetAllowUserArrangement(true);
+
+		// TODO: Add handler for Attribute arrangement size changed.
 
 		auto valueOpt = Feature<Collection>::TryGetValue();
 
@@ -182,18 +243,25 @@ namespace Features
 	std::shared_ptr<TableAttribute<typename Table<Collection>::Iterator>> Table<Collection>::AddAttribute(const Utils::Text::utf8 &name, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory)
 	{
 		auto attribute = yield_shared(new TableAttribute<Iterator>(name, std::forward<SourceFactory>(sourceFactory), std::forward<FeatureFactory>(featureFactory)));
+		auto attributeRawPtr = attribute.get();
 
-		attribute->mIndex = mAttributes.size();
+		const auto index = mAttributes.size();
+		attribute->mIndex = index;
 		mAttributes.emplace_back(attribute);
+		mAttributesPanel->AddWidget(attribute, index /* TODO: , extend=true*/);
 
-		auto index = attribute->mIndex;
-		auto headerVisible = mHeaderVisibleSource.GetValue();
+		attribute->AddPoseChangedHandler
+		(
+			[this, attributeRawPtr](auto &&o, auto &&n)
+			{
+				HandleAttributePoseChanged(attributeRawPtr, o, n);
+			}
+		);
 
-		if (headerVisible)
-			mGrid->GetCells()[index][0] = attribute->mHeader;
+		mHeader->AddCell(attributeRawPtr, attributeRawPtr->mHeader);
 
-		for (size_t entryIndex = 0; entryIndex < mEntries.size(); ++entryIndex)
-			mGrid->GetCells()[index][entryIndex + (headerVisible ? 1 : 0)] = CreateCell(mEntries[entryIndex], attribute);
+		for (auto &&entry : mEntries)
+			CreateEntryCell(entry, attributeRawPtr);
 
 		return attribute;
 	}
@@ -279,9 +347,65 @@ namespace Features
 	}
 
 	template <typename Collection>
-	std::shared_ptr<Widget> Table<Collection>::CreateCell(const std::shared_ptr<TableEntry<Iterator>> &entry, const std::shared_ptr<TableAttribute<Iterator>> &attribute)
+	std::shared_ptr<Widget> Table<Collection>::CreateEntryCell(const std::shared_ptr<TableEntry<Iterator>> &entry, TableAttribute<Iterator> *attribute)
 	{
-		return attribute->mWidgetFactory(entry->GetIterator());
+		auto cell = attribute->mWidgetFactory(entry->GetIterator());
+		entry->AddCell(attribute, cell);
+
+		UpdateEntryCell(entry, attribute);
+		return cell;
+	}
+
+	// TODO: Attribute Minimum, Maximum, and Preferred
+
+	template <typename Collection>
+	void Table<Collection>::UpdateEntryCell(const std::shared_ptr<TableEntry<Iterator>> &entry, TableAttribute<Iterator> *attribute)
+	{
+		const auto attributeSp = std::static_pointer_cast<TableAttribute<Iterator>>(attribute->shared_from_this());
+
+		const auto flow = Feature<Collection>::GetFlow();
+		const auto attributeRelativePosition =
+			flow.Pd(attribute->GetPose().Position) * flow.GetPrimaryPhysicalVector();
+		const auto entryThickness =
+			flow.Ss(mEntriesPanel->GetArrangementSize(entry));
+		const auto attributeThickness =
+			flow.Ps(mAttributesPanel->GetArrangementSize(attributeSp));
+
+		if (entry->mCells.count(attribute))
+		{
+			const auto &cell = entry->mCells[attribute];
+
+			cell->SetPosition(attributeRelativePosition);
+
+			auto cellSize = cell->GetPreferredSize();
+			flow.Ps(cellSize) = attributeThickness;
+			flow.Ss(cellSize) = entryThickness;
+			cell->SetSize(cellSize);
+		}
+	}
+
+	template <typename Collection>
+	void Table<Collection>::UpdateHeaderCell(TableAttribute<Iterator> *attribute)
+	{
+		const auto attributeSp = std::static_pointer_cast<TableAttribute<Iterator>>(attribute->shared_from_this());
+
+		const auto flow = Feature<Collection>::GetFlow();
+		const auto attributeRelativePosition =
+			flow.Pd(attribute->GetPose().Position) * flow.GetPrimaryPhysicalVector();
+		const auto attributeThickness =
+			flow.Ps(mAttributesPanel->GetArrangementSize(attributeSp));
+
+		if (mHeader->mCells.count(attribute))
+		{
+			const auto &cell = mHeader->mCells[attribute];
+
+			cell->SetPosition(attributeRelativePosition);
+
+			auto cellSize = cell->GetPreferredSize();
+			flow.Ps(cellSize) = attributeThickness;
+			flow.Ss(cellSize) = flow.Ss(mHeader->GetSize());
+			cell->SetSize(cellSize);
+		}
 	}
 
 	template <typename Collection>
@@ -293,7 +417,6 @@ namespace Features
 		const Invalidated &invalidated
 	)
 	{
-		bool headerVisible = mHeaderVisibleSource.GetValue();
 		const auto &derefed = Utils::deref(Feature<Collection>::GetValue());
 
 		const size_t removedCount = removed.size();
@@ -302,6 +425,8 @@ namespace Features
 
 		// Remove Entries
 		mEntries.erase(mEntries.begin() + index, mEntries.begin() + index + removedCount);
+		for (auto i = index; i < index + removedCount; ++i)
+			mEntriesPanel->RemoveWidget(i);
 
 		// Update invalidated iterators.
 		for (auto invalidatedIndex : invalidated)
@@ -318,18 +443,6 @@ namespace Features
 		// Update indexes.
 		for (size_t i = index; i < mEntries.size(); ++i)
 			mEntries[i]->mIndex = index + delta;
-
-		// Shift grid cells.
-		if (removedCount < addedCount)
-		{
-			for (size_t i = 0; i < delta; ++i)
-				mGrid->GetCells().InsertPrimaryAisle(index + removedCount + (headerVisible ? 1 : 0));
-		}
-		else if (addedCount < removedCount)
-		{
-			for (size_t i = 0; i < -delta; ++i)
-				mGrid->GetCells().RemovePrimaryAisle(index + (headerVisible ? 1 : 0));
-		}
 
 		// Add entries and cells.
 		Iterator itrPrevious = added.end();
@@ -348,9 +461,10 @@ namespace Features
 
 			auto entry = yield_shared(new TableEntry<Iterator>(itr, i, duplicateIndex));
 			mEntries.emplace(mEntries.begin() + i, entry);
+			mEntriesPanel->AddWidget(entry, i);
 
-			for (size_t attributeIndex = 0; attributeIndex < mAttributes.size(); ++attributeIndex)
-				mGrid->GetCells()[attributeIndex][i + (headerVisible ? 1 : 0)] = CreateCell(entry, mAttributes[attributeIndex]);
+			for (auto &&attribute : mAttributes)
+				CreateEntryCell(entry, attribute.get());
 
 			++itr;
 		}
@@ -359,7 +473,6 @@ namespace Features
 	template <typename Removed, typename Added>
 	void Table<Collection>::Replace(const Removed &removed, const Added &added, bool iteratorsInvalidated)
 	{
-		bool headerVisible = mHeaderVisibleSource.GetValue();
 		const auto &derefed = Utils::deref(Feature<Collection>::GetValue());
 
 		// Remove entries and cells.
@@ -375,7 +488,6 @@ namespace Features
 			{
 				auto entry = mEntries[i];
 				mEntries.erase(mEntries.begin() + i);
-				mGrid->GetCells().RemovePrimaryAisle(i + (headerVisible ? 1 : 0));
 			}
 			else
 			{
@@ -419,67 +531,127 @@ namespace Features
 				auto entry = yield_shared(new TableEntry<Iterator>(itr, entryIndex, duplicateIndex));
 				mEntries.emplace_back(entry);
 
-				for (size_t attributeIndex = 0; attributeIndex < mAttributes.size(); ++attributeIndex)
-					mGrid->GetCells()[attributeIndex][entryIndex + (headerVisible ? 1 : 0)] = CreateCell(entry, mAttributes[attributeIndex]);
+				for (auto &&attribute : mAttributes)
+					CreateCell(entry, attribute.get());
 			}
 		}
 	}
 
 	template <typename Collection>
-	void Table<Collection>::AddHeader()
+	void Table<Collection>::HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow)
 	{
-		mGrid->GetCells().InsertPrimaryAisle(0);
-
-		for (size_t attributeIndex = 0; attributeIndex < mAttributes.size(); ++attributeIndex)
-			mGrid->GetCells()[attributeIndex][0] = mAttributes[attributeIndex]->mHeader;
-	}
-
-	template <typename Collection>
-	void Table<Collection>::RemoveHeader()
-	{
-		mGrid->GetCells().RemovePrimaryAisle(0);
+		// TODO: Update stuff?
 	}
 
 	template <typename Collection>
 	void Table<Collection>::HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize)
 	{
-		mGrid->SetSize(newSize);
+		const auto attributesPanelDepth = Z(mAttributesPanel->GetPreferredSize());
+
+		boost::qvm::vec<double, 3> primaryPanelSize = XYZ(newSize);
+		Z(primaryPanelSize) -= attributesPanelDepth;
+		mPrimaryPanel->SetSize(primaryPanelSize);
+		mPrimaryPanel->SetPose(0, 0, (Z(newSize) - Z(mPrimaryPanel->GetSize()))/2);
+
+		boost::qvm::vec<double, 3> attributesPanelSize = XYZ(newSize);
+		Z(attributesPanelSize) -= attributesPanelDepth;
+		mAttributesPanel->SetSize(attributesPanelSize);
+		mAttributesPanel->SetPose(0, 0, (-Z(newSize) + attributesPanelDepth)/2);
 	}
 
 	template <typename Collection>
 	void Table<Collection>::HandleValueChanged(const std::optional<Collection> &oldValue, const std::optional<Collection> &newValue)
 	{
-		if (!oldValue || !newValue)
-			throw std::logic_error("Table only supports sources that have a specified old and new value (nullptrs are OK).");
-
-		const auto &oldValueVal = *oldValue;
-		const auto &newValueVal = *newValue;
-
-		if (Utils::is_notnull(oldValueVal) && Utils::is_notnull(newValueVal))
-			Replace(0, Utils::deref(oldValueVal), Utils::deref(newValueVal), boost::irange<size_t>(0, 0));
-		else if (Utils::is_notnull(oldValueVal) && !Utils::is_notnull(newValueVal))
-			Replace(0, Utils::deref(oldValueVal), Empty(), boost::irange<size_t>(0, 0));
-		else if (!Utils::is_notnull(oldValueVal) && Utils::is_notnull(newValueVal))
-			Replace(0, Empty(), Utils::deref(newValueVal), boost::irange<size_t>(0, 0));
+		if (Utils::is_notnull(oldValue) && Utils::is_notnull(newValue))
+			Replace(0, Utils::deref(oldValue), Utils::deref(newValue), boost::irange<size_t>(0, 0));
+		else if (Utils::is_notnull(oldValue) && !Utils::is_notnull(newValue))
+			Replace(0, Utils::deref(oldValue), Empty(), boost::irange<size_t>(0, 0));
+		else if (!Utils::is_notnull(oldValue) && Utils::is_notnull(newValue))
+			Replace(0, Empty(), Utils::deref(newValue), boost::irange<size_t>(0, 0));
 		else
 		{
 			// Nothing needs to be done actually.
 		}
 
 		// Change collection changed handler.
-		if (Utils::is_notnull(newValueVal))
-			mCollectionChangedConnection = mAddCollectionChangedHandler(Utils::deref(newValueVal));
+		if (Utils::is_notnull(newValue))
+			mCollectionChangedConnection = mAddCollectionChangedHandler(Utils::deref(newValue));
 		else
 			mCollectionChangedConnection.disconnect();
 	}
 
 	template <typename Collection>
+	void Table<Collection>::HandleAttributePoseChanged(TableAttribute<Iterator> *attribute, const Pose &oldPose, const Pose &newPose)
+	{
+		UpdateHeaderCell(attribute);
+
+		for (auto &&entry : mEntries)
+			UpdateEntryCell(entry, attribute);
+	}
+
+	template <typename Collection>
+	void Table<Collection>::HandleAttributeArrangementSizeChanged
+	(
+		TableAttribute<Iterator> *attribute,
+		const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize
+	)
+	{
+		UpdateHeaderCell(attribute);
+
+		for (auto &&entry : mEntries)
+			UpdateEntryCell(entry, attribute);
+	}
+
+	template <typename Collection>
 	void Table<Collection>::HandleHeaderVisibleChanged(const std::optional<bool> &oldValue, const std::optional<bool> &newValue)
 	{
-		if (!*oldValue && *newValue)
-			AddHeader();
-		else if (*oldValue && !*newValue)
-			RemoveHeader();
+		if (newValue)
+		{
+			if (*newValue)
+			{
+				if (!mPrimaryPanel->ContainsWidget(mHeader))
+					mPrimaryPanel->AddWidget(mHeader, 0, false);
+			}
+			else if (!*newValue)
+				mPrimaryPanel->RemoveWidget(mHeader);
+		}
+	}
+
+	template <typename Collection>
+	void Table<Collection>::UpdateSizeConstraints()
+	{
+		{
+			const auto primaryMinimumSize = mPrimaryPanel->GetMinimumSize();
+			const auto attributesMinimumSize = mAttributesPanel->GetMinimumSize();
+			boost::qvm::vec<double, 3> minimumSize;
+			X(minimumSize) = std::max(X(primaryMinimumSize), X(attributesMinimumSize));
+			Y(minimumSize) = std::max(Y(primaryMinimumSize), Y(attributesMinimumSize));
+			Z(minimumSize) = Z(primaryMinimumSize) + Z(attributesMinimumSize);
+
+			Feature<Collection>::SetMinimumSize(minimumSize);
+		}
+
+		{
+			const auto primaryPreferredSize = mPrimaryPanel->GetPreferredSize();
+			const auto attributesPreferredSize = mAttributesPanel->GetPreferredSize();
+			boost::qvm::vec<double, 3> preferredSize;
+			X(preferredSize) = std::max(X(primaryPreferredSize), X(attributesPreferredSize));
+			Y(preferredSize) = std::max(Y(primaryPreferredSize), Y(attributesPreferredSize));
+			Z(preferredSize) = Z(primaryPreferredSize) + Z(attributesPreferredSize);
+
+			Feature<Collection>::SetPreferredSize(preferredSize);
+		}
+
+		{
+			const auto primaryMaximumSize = mPrimaryPanel->GetMaximumSize();
+			const auto attributesMaximumSize = mAttributesPanel->GetMaximumSize();
+			boost::qvm::vec<double, 3> maximumSize;
+			X(maximumSize) = std::min(X(primaryMaximumSize), X(attributesMaximumSize));
+			Y(maximumSize) = std::min(Y(primaryMaximumSize), Y(attributesMaximumSize));
+			Z(maximumSize) = Z(primaryMaximumSize) + Z(attributesMaximumSize);
+
+			Feature<Collection>::SetMaximumSize(maximumSize);
+		}
 	}
 }
 }

@@ -69,6 +69,7 @@ namespace Xr
 			*/
 			std::shared_ptr<Entity> GetParent() const;
 
+			// TODO: Make this function private.
 			/*!
 				\brief Set this entity's parent entity.
 

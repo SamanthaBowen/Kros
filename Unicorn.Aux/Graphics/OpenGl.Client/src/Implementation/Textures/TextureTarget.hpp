@@ -46,6 +46,7 @@ namespace OpenGl
 			void GetLevelParameter(GLint level, GLenum pname, GLint (&value)[]);
 
 			void GetImage(GLint level, GLenum format, GLenum type, GLvoid *img);
+			void GetCompressedImage(GLint lod, GLvoid *img);
 
 			// TODO: vec1<GLsizei>, vec2<GLsizei>, vec3<GLsizei>
 			// TODO: Set{Compressed}{Sub}Image{1D,2D,3D}{Multisample}
@@ -53,9 +54,15 @@ namespace OpenGl
 			void SetImage2d(GLint level, GLint internalFormat, GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, const GLvoid *data);
 			void SetImage3d(GLint level, GLint internalFormat, GLsizei width, GLsizei height, GLsizei depth, GLint border, GLenum format, GLenum type, const GLvoid *data);
 
+			void SetCompressedImage1D(GLint level, GLenum internalFormat, GLsizei width, GLint border, GLsizei imageSize, const GLvoid *data);
+			void SetCompressedImage2D(GLint level, GLenum internalFormat, GLsizei width, GLsizei height, GLint border, GLsizei imageSize, const GLvoid *data);
+			void SetCompressedImage3D(GLint level, GLenum internalFormat, GLsizei width, GLsizei height, GLsizei depth, GLint border, GLsizei imageSize, const GLvoid *data);
+
+			void SetSubImage1d(GLint level, GLint xoffset, GLsizei width, GLenum format, GLenum type, const GLvoid *data);
 			void SetSubImage2d(GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLenum type, const GLvoid *data);
 			void SetSubImage3d(GLint level, GLint xoffset, GLint yoffset, GLint zoffset, GLsizei width, GLsizei height, GLsizei depth, GLenum format, GLenum type, const GLvoid *data);
 
+			void SetCompressedSubImage1d(GLint level, GLint xoffset, GLsizei width, GLenum format, GLsizei imageSize, const GLvoid *data);
 			void SetCompressedSubImage2d(GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLsizei imageSize, const GLvoid *data);
 			void SetComrpessedSubImage3d(GLint level, GLint xoffset, GLint yoffset, GLint zoffset, GLsizei width, GLsizei height, GLsizei depth, GLenum format, GLsizei imageSize, const GLvoid *data);
 

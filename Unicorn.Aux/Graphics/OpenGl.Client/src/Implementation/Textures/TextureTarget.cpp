@@ -57,6 +57,11 @@ void TextureTarget::GetImage(GLint level, GLenum format, GLenum type, GLvoid *im
 	Originals::gl_core::GetTexImage(GLenum(Name), level, format, type, img);
 }
 
+void TextureTarget::GetCompressedImage(GLint lod, GLvoid *img)
+{
+	Originals::gl_core::GetCompressedTexImage(GLenum(Name), lod, img);
+}
+
 void TextureTarget::SetImage1d(GLint level, GLint internalFormat, GLsizei width, GLint border, GLenum format, GLenum type, const GLvoid *data)
 {
 	Originals::gl_core::TexImage1D(GLenum(Name), level, internalFormat, width, border, format, type, data);
@@ -72,6 +77,26 @@ void TextureTarget::SetImage3d(GLint level, GLint internalFormat, GLsizei width,
 	Originals::gl_core::TexImage3D(GLenum(Name), level, internalFormat, width, height, depth, border, format, type, data);
 }
 
+void TextureTarget::SetCompressedImage1D(GLint level, GLenum internalFormat, GLsizei width, GLint border, GLsizei imageSize, const GLvoid *data)
+{
+	Originals::gl_core::CompressedTexImage1D(GLenum(Name), level, internalFormat, width, border, imageSize, data);
+}
+
+void TextureTarget::SetCompressedImage2D(GLint level, GLenum internalFormat, GLsizei width, GLsizei height, GLint border, GLsizei imageSize, const GLvoid *data)
+{
+	Originals::gl_core::CompressedTexImage2D(GLenum(Name), level, internalFormat, width, height, border, imageSize, data);
+}
+
+void TextureTarget::SetCompressedImage3D(GLint level, GLenum internalFormat, GLsizei width, GLsizei height, GLsizei depth, GLint border, GLsizei imageSize, const GLvoid *data)
+{
+	Originals::gl_core::CompressedTexImage3D(GLenum(Name), level, internalFormat, width, height, depth, border, imageSize, data);
+}
+
+void TextureTarget::SetSubImage1d(GLint level, GLint xoffset, GLsizei width, GLenum format, GLenum type, const GLvoid *data)
+{
+	Originals::gl_core::TexSubImage1D(GLenum(Name), level, xoffset, width, format, type, data);
+}
+
 void TextureTarget::SetSubImage2d(GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLenum type, const GLvoid *data)
 {
 	Originals::gl_core::TexSubImage2D(GLenum(Name), level, xoffset, yoffset, width, height, format, type, data);
@@ -80,6 +105,11 @@ void TextureTarget::SetSubImage2d(GLint level, GLint xoffset, GLint yoffset, GLs
 void TextureTarget::SetSubImage3d(GLint level, GLint xoffset, GLint yoffset, GLint zoffset, GLsizei width, GLsizei height, GLsizei depth, GLenum format, GLenum type, const GLvoid *data)
 {
 	Originals::gl_core::TexSubImage3D(GLenum(Name), level, xoffset, yoffset, zoffset, width, height, depth, format, type, data);
+}
+
+void TextureTarget::SetCompressedSubImage1d(GLint level, GLint xoffset, GLsizei width, GLenum format, GLsizei imageSize, const GLvoid *data)
+{
+	Originals::gl_core::CompressedTexSubImage1D(GLenum(Name), level, xoffset, width, format, imageSize, data);
 }
 
 void TextureTarget::SetCompressedSubImage2d(GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLsizei imageSize, const GLvoid *data)

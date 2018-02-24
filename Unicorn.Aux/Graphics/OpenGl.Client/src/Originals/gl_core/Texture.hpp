@@ -40,14 +40,25 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(GetTexLevelParameteriv);
 
 		// Image
+		DECLARE_ORIGINAL_GL(GetCompressedTexImage);
 		DECLARE_ORIGINAL_GL(GetTexImage);
+		DECLARE_ORIGINAL_GL(CompressedTexImage1D);
+		DECLARE_ORIGINAL_GL(CompressedTexImage2D);
+		DECLARE_ORIGINAL_GL(CompressedTexImage3D);
+		DECLARE_ORIGINAL_GL(CopyTexImage1D);
+		DECLARE_ORIGINAL_GL(CopyTexImage2D);
 		DECLARE_ORIGINAL_GL(TexImage1D);
 		DECLARE_ORIGINAL_GL(TexImage2D);
 		DECLARE_ORIGINAL_GL(TexImage3D);
 
 		// Sub Image
+		DECLARE_ORIGINAL_GL(CompressedTexSubImage1D);
 		DECLARE_ORIGINAL_GL(CompressedTexSubImage2D);
 		DECLARE_ORIGINAL_GL(CompressedTexSubImage3D);
+		DECLARE_ORIGINAL_GL(CopyTexSubImage1D);
+		DECLARE_ORIGINAL_GL(CopyTexSubImage2D);
+		DECLARE_ORIGINAL_GL(CopyTexSubImage3D);
+		DECLARE_ORIGINAL_GL(TexSubImage1D);
 		DECLARE_ORIGINAL_GL(TexSubImage2D);
 		DECLARE_ORIGINAL_GL(TexSubImage3D);
 

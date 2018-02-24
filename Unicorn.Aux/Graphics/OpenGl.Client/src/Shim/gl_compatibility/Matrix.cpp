@@ -4,6 +4,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #include "Implementation/Context.hpp"
+#include "Implementation/ProcedureMap.hpp"
 
 using namespace std;
 using namespace glm;
@@ -47,6 +48,20 @@ extern "C"
 		GetCompatibilityLayer()->SetCurrentMatrix(matrix);
 	}
 
+	void glLoadTransposeMatrixd(const GLdouble *m)
+	{
+		dmat4 matrix(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[12], m[13], m[14], m[15]);
+
+		GetCompatibilityLayer()->SetCurrentMatrix(glm::transpose(matrix));
+	}
+
+	void glLoadTransposeMatrixf(const GLfloat *m)
+	{
+		mat4 matrix(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[12], m[13], m[14], m[15]);
+
+		GetCompatibilityLayer()->SetCurrentMatrix(glm::transpose(matrix));
+	}
+
 	void glLoadIdentity()
 	{
 		GetCompatibilityLayer()->SetCurrentMatrix(dmat4());
@@ -66,6 +81,22 @@ extern "C"
 		dmat4 matrix(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[12], m[13], m[14], m[15]);
 
 		GetCompatibilityLayer()->SetCurrentMatrix(current * matrix);
+	}
+
+	void glMultTransposeMatrixd(const GLdouble *m)
+	{
+		dmat4 current = GetCompatibilityLayer()->GetCurrentMatrix();
+		dmat4 matrix(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[12], m[13], m[14], m[15]);
+
+		GetCompatibilityLayer()->SetCurrentMatrix(current * glm::transpose(matrix));
+	}
+
+	void glMultTransposeMatrixf(const GLfloat *m)
+	{
+		dmat4 current = GetCompatibilityLayer()->GetCurrentMatrix();
+		dmat4 matrix(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[12], m[13], m[14], m[15]);
+
+		GetCompatibilityLayer()->SetCurrentMatrix(current * glm::transpose(matrix));
 	}
 
 	void glFrustum(GLdouble left, GLdouble right, GLdouble bottom, GLdouble top, GLdouble nearVal, GLdouble farVal)
@@ -126,3 +157,26 @@ extern "C"
 		GetCompatibilityLayer()->SetCurrentMatrix(glm::scale(current, dvec3(x, y, z)));
 	}
 }
+
+#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+
+DEFINE_PROCEDURE(glMatrixMode);
+DEFINE_PROCEDURE(glPushMatrix);
+DEFINE_PROCEDURE(glPopMatrix);
+DEFINE_PROCEDURE(glLoadMatrixd);
+DEFINE_PROCEDURE(glLoadMatrixf);
+DEFINE_PROCEDURE(glLoadTransposeMatrixd);
+DEFINE_PROCEDURE(glLoadTransposeMatrixf);
+DEFINE_PROCEDURE(glLoadIdentity);
+DEFINE_PROCEDURE(glMultMatrixd);
+DEFINE_PROCEDURE(glMultMatrixf);
+DEFINE_PROCEDURE(glMultTransposeMatrixd);
+DEFINE_PROCEDURE(glMultTransposeMatrixf);
+DEFINE_PROCEDURE(glFrustum);
+DEFINE_PROCEDURE(glOrtho);
+DEFINE_PROCEDURE(glTranslated);
+DEFINE_PROCEDURE(glTranslatef);
+DEFINE_PROCEDURE(glRotated);
+DEFINE_PROCEDURE(glRotatef);
+DEFINE_PROCEDURE(glScaled);
+DEFINE_PROCEDURE(glScalef);

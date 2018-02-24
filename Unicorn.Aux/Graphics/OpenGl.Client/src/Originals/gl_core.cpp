@@ -196,13 +196,14 @@ DEFINE_ORIGINAL_GL(GetShaderiv);
 DEFINE_ORIGINAL_GL(GetShaderSource);
 DEFINE_ORIGINAL_GL(ShaderSource);
 
-
 // Syncs
 DEFINE_ORIGINAL_GL(ClientWaitSync);
 DEFINE_ORIGINAL_GL(DeleteSync);
 DEFINE_ORIGINAL_GL(FenceSync);
 DEFINE_ORIGINAL_GL(GetSynciv);
 DEFINE_ORIGINAL_GL(WaitSync);
+
+// Textures
 
 DEFINE_ORIGINAL_GL(ActiveTexture);
 DEFINE_ORIGINAL_GL(BindTexture);
@@ -219,13 +220,26 @@ DEFINE_ORIGINAL_GL(TexParameteri);
 DEFINE_ORIGINAL_GL(GetTexLevelParameterfv);
 DEFINE_ORIGINAL_GL(GetTexLevelParameteriv);
 
+// Texture Image
+DEFINE_ORIGINAL_GL(GetCompressedTexImage);
 DEFINE_ORIGINAL_GL(GetTexImage);
+DEFINE_ORIGINAL_GL(CompressedTexImage1D);
+DEFINE_ORIGINAL_GL(CompressedTexImage2D);
+DEFINE_ORIGINAL_GL(CompressedTexImage3D);
+DEFINE_ORIGINAL_GL(CopyTexImage1D);
+DEFINE_ORIGINAL_GL(CopyTexImage2D);
 DEFINE_ORIGINAL_GL(TexImage1D);
 DEFINE_ORIGINAL_GL(TexImage2D);
 DEFINE_ORIGINAL_GL(TexImage3D);
 
+// Texture Sub Image
+DEFINE_ORIGINAL_GL(CompressedTexSubImage1D);
 DEFINE_ORIGINAL_GL(CompressedTexSubImage2D);
 DEFINE_ORIGINAL_GL(CompressedTexSubImage3D);
+DEFINE_ORIGINAL_GL(CopyTexSubImage1D);
+DEFINE_ORIGINAL_GL(CopyTexSubImage2D);
+DEFINE_ORIGINAL_GL(CopyTexSubImage3D);
+DEFINE_ORIGINAL_GL(TexSubImage1D);
 DEFINE_ORIGINAL_GL(TexSubImage2D);
 DEFINE_ORIGINAL_GL(TexSubImage3D);
 

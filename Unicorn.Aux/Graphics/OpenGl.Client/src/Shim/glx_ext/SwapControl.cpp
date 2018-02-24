@@ -17,8 +17,15 @@ extern "C"
 		static const auto original = Originals::GetOriginalGlx<decltype(glXSwapIntervalEXT)>("glXSwapIntervalEXT");
 		original(dpy, drawable, interval);
 	}
+
+	int glXSwapIntervalSGI(int interval)
+	{
+		static const auto original = Originals::GetOriginalGlx<decltype(glXSwapIntervalSGI)>("glXSwapIntervalSGI");
+		return original(interval);
+	}
 }
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
-//DEFINE_PROCEDURE(glXSwapIntervalEXT);
+DEFINE_PROCEDURE(glXSwapIntervalEXT);
+DEFINE_PROCEDURE(glXSwapIntervalSGI);

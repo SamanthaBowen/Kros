@@ -17,8 +17,14 @@ extern "C"
 	{
 		GetContext()->SetPrimitiveRestartIndex(index);
 	}
+
+	void glProvokingVertex(GLenum provokeMode)
+	{
+		GetContext()->SetProvokingVertexMode(provokeMode);
+	}
 }
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
 DEFINE_PROCEDURE(glPrimitiveRestartIndex);
+DEFINE_PROCEDURE(glProvokingVertex);

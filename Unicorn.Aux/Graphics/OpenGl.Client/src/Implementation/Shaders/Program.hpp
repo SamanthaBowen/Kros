@@ -33,6 +33,8 @@ namespace OpenGl
 			void GetParameter(GLenum pname, GLint &param);
 			void GetParameter(GLenum pname, GLint (&param)[]);
 
+			void SetParameter(GLenum pname, GLint value);
+
 			void GetAttachedShaders(GLsizei maxCount, GLsizei *count, GLuint *shaders);
 
 			void AttachShader(Shader shader);

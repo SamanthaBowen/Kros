@@ -41,6 +41,7 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(GetUniformdv);
 		DECLARE_ORIGINAL_GL(GetUniformLocation);
 		DECLARE_ORIGINAL_GL(LinkProgram);
+		DECLARE_ORIGINAL_GL(ProgramParameteri);
 		DECLARE_ORIGINAL_GL(TransformFeedbackVaryings);
 		DECLARE_ORIGINAL_GL(UseProgram);
 		DECLARE_ORIGINAL_GL(ValidateProgram);

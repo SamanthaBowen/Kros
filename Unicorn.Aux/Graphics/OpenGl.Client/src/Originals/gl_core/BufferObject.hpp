@@ -29,6 +29,7 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(BufferData);
 		DECLARE_ORIGINAL_GL(BufferStorage);
 		DECLARE_ORIGINAL_GL(BufferSubData);
+		DECLARE_ORIGINAL_GL(CopyBufferSubData);
 		DECLARE_ORIGINAL_GL(DeleteBuffers);
 		DECLARE_ORIGINAL_GL(FlushMappedBufferRange);
 		DECLARE_ORIGINAL_GL(GenBuffers);

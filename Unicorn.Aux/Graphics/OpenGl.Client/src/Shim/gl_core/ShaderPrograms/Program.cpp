@@ -118,6 +118,11 @@ extern "C"
 		GetProgram(program).Link();
 	}
 
+	void glProgramParameteri(GLuint program, GLenum pname, GLint value)
+	{
+		GetProgram(program).SetParameter(pname, value);
+	}
+
 	void glUseProgram(GLuint program)
 	{
 		GetShaderLayer()->UseProgram(GetProgram(program));
@@ -156,5 +161,6 @@ DEFINE_PROCEDURE(glDetachShader);
 DEFINE_PROCEDURE(glGetAttribLocation);
 DEFINE_PROCEDURE(glBindAttribLocation);
 DEFINE_PROCEDURE(glLinkProgram);
+DEFINE_PROCEDURE(glProgramParameteri);
 DEFINE_PROCEDURE(glUseProgram);
 DEFINE_PROCEDURE(glTransformFeedbackVaryings);

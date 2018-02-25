@@ -74,6 +74,8 @@ namespace OpenGl
 
 			// TODO: SetBuffer{Range}
 			void SetBuffer(GLenum internalFormat, BufferObject buffer);
+
+			void GenerateMipmaps();
 		private:
 			static constexpr GLenum GetBindingName(TextureTargetName name);
 

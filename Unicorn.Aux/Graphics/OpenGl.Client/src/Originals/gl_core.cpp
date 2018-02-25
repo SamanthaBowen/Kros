@@ -14,6 +14,7 @@ DEFINE_ORIGINAL_GL(BindBufferRange);
 DEFINE_ORIGINAL_GL(BufferData);
 DEFINE_ORIGINAL_GL(BufferStorage);
 DEFINE_ORIGINAL_GL(BufferSubData);
+DEFINE_ORIGINAL_GL(CopyBufferSubData);
 DEFINE_ORIGINAL_GL(DeleteBuffers);
 DEFINE_ORIGINAL_GL(FlushMappedBufferRange);
 DEFINE_ORIGINAL_GL(GenBuffers);
@@ -122,6 +123,7 @@ DEFINE_ORIGINAL_GL(GetUniformuiv);
 DEFINE_ORIGINAL_GL(GetUniformdv);
 DEFINE_ORIGINAL_GL(GetUniformLocation);
 DEFINE_ORIGINAL_GL(LinkProgram);
+DEFINE_ORIGINAL_GL(ProgramParameteri);
 DEFINE_ORIGINAL_GL(TransformFeedbackVaryings);
 DEFINE_ORIGINAL_GL(UseProgram);
 DEFINE_ORIGINAL_GL(ValidateProgram);
@@ -209,6 +211,7 @@ DEFINE_ORIGINAL_GL(ActiveTexture);
 DEFINE_ORIGINAL_GL(BindTexture);
 DEFINE_ORIGINAL_GL(DeleteTextures);
 DEFINE_ORIGINAL_GL(GenTextures);
+DEFINE_ORIGINAL_GL(GenerateMipmap);
 DEFINE_ORIGINAL_GL(TexBuffer);
 DEFINE_ORIGINAL_GL(PixelStoref);
 DEFINE_ORIGINAL_GL(PixelStorei);
@@ -291,6 +294,7 @@ DEFINE_ORIGINAL_GL(DrawRangeElementsBaseVertex);
 
 // Vertex Specification
 DEFINE_ORIGINAL_GL(PrimitiveRestartIndex);
+DEFINE_ORIGINAL_GL(ProvokingVertex);
 
 DEFINE_ORIGINAL_GL(ClipControl);
 DEFINE_ORIGINAL_GL(DepthRange);

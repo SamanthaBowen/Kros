@@ -1,5 +1,7 @@
 #include "TextureTarget.hpp"
 
+#include <iostream>
+
 #include "Originals/gl_core/Texture.hpp"
 #include "TextureLayer.hpp"
 
@@ -12,11 +14,14 @@ void TextureTarget::SetCurrentTexture(Texture texture)
 {
 	auto layer = texture.mLayer;
 
-	if (layer->mTextureInfos[texture.Id].Type == TextureTargetName::Uninitialized)
-		layer->mTextureInfos[texture.Id].Type = Name;
-	else if (layer->mTextureInfos[texture.Id].Type != Name)
+	if (!texture.GetIsDefault())
 	{
-		// TODO: Error
+		if (layer->mTextureInfos[texture.Id].Type == TextureTargetName::Uninitialized)
+			layer->mTextureInfos[texture.Id].Type = Name;
+		else if (layer->mTextureInfos[texture.Id].Type != Name)
+		{
+			// TODO: Error
+		}
 	}
 
 	Originals::gl_core::BindTexture(GLenum(Name), texture.Id);
@@ -135,4 +140,9 @@ void TextureTarget::SetStorage3d(GLsizei levels, GLenum internalformat, GLsizei 
 void TextureTarget::SetBuffer(GLenum internalFormat, BufferObject buffer)
 {
 	Originals::gl_core::TexBuffer(GLenum(Name), internalFormat, buffer.Id);
+}
+
+void TextureTarget::GenerateMipmaps()
+{
+	Originals::gl_core::GenerateMipmap(GLenum(Name));
 }

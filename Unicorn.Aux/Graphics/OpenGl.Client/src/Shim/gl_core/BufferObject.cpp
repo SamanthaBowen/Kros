@@ -58,6 +58,11 @@ extern "C"
 		GetBufferObjectTarget(target).Subdata(offset, size, data);
 	}
 
+	void glCopyBufferSubData(GLenum readtarget, GLenum writetarget, GLintptr readoffset, GLintptr writeoffset, GLsizeiptr size)
+	{
+		GetBufferObjectTarget(readtarget).CopySubdata(GetBufferObjectTarget(writetarget), readoffset, writeoffset, size);
+	}
+
 	void glDeleteBuffers(GLsizei n, const GLuint *buffers)
 	{
 		GetBufferObjectLayer()->Delete(array_view(buffers, n));
@@ -102,6 +107,7 @@ DEFINE_PROCEDURE(glBindBufferRange);
 DEFINE_PROCEDURE(glBufferData);
 DEFINE_PROCEDURE(glBufferStorage);
 DEFINE_PROCEDURE(glBufferSubData);
+DEFINE_PROCEDURE(glCopyBufferSubData);
 DEFINE_PROCEDURE(glDeleteBuffers);
 DEFINE_PROCEDURE(glGenBuffers);
 DEFINE_PROCEDURE(glMapBuffer);

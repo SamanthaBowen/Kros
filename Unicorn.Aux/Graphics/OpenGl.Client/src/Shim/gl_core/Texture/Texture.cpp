@@ -58,6 +58,11 @@ extern "C"
 		GetTextureLayer()->CreateTextures(n, as_array(textures));
 	}
 
+	void glGenerateMipmap(GLenum target)
+	{
+		GetTextureTarget(target).GenerateMipmaps();
+	}
+
 	void glTexBuffer(GLenum target, GLenum internalFormat, GLuint buffer)
 	{
 		auto bufferObj = GetContext()->GetBufferObjectLayer()->GetBufferObject(buffer);
@@ -82,6 +87,7 @@ DEFINE_PROCEDURE(glActiveTexture);
 DEFINE_PROCEDURE(glBindTexture);
 DEFINE_PROCEDURE(glDeleteTextures);
 DEFINE_PROCEDURE(glGenTextures);
+DEFINE_PROCEDURE(glGenerateMipmap);
 DEFINE_PROCEDURE(glTexBuffer);
 DEFINE_PROCEDURE(glPixelStoref);
 DEFINE_PROCEDURE(glPixelStorei);

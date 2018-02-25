@@ -378,6 +378,11 @@ void Context::SetPrimitiveRestartIndex(GLuint index)
 	Originals::gl_core::PrimitiveRestartIndex(index);
 }
 
+void Context::SetProvokingVertexMode(GLenum mode)
+{
+	Originals::gl_core::ProvokingVertex(mode);
+}
+
 void Context::DrawArrays(GLenum mode, GLint first, GLuint count)
 {
 	//Draw([=]() { Originals::gl_core::DrawArrays(mode, first, count); });

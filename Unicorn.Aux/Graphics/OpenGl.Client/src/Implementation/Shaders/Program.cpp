@@ -33,6 +33,15 @@ void Program::GetParameter(GLenum pname, GLint (&param)[])
 	}
 }
 
+void Program::SetParameter(GLenum pname, GLint value)
+{
+	switch (pname)
+	{
+		default:
+			Originals::gl_core::ProgramParameteri(Id, pname, value);
+	}
+}
+
 void Program::GetAttachedShaders(GLsizei maxCount, GLsizei *count, GLuint *shaders)
 {
 	Originals::gl_core::GetAttachedShaders(Id, maxCount, count, shaders);

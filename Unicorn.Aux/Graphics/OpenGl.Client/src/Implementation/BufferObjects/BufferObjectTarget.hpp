@@ -49,6 +49,8 @@ namespace OpenGl
 			void Data(GLsizeiptr size, const GLvoid *data, GLenum usage);
 			void Subdata(GLintptr offset, GLsizeiptr size, const GLvoid *data);
 
+			void CopySubdata(BufferObjectTarget dest, GLintptr readOffset, GLintptr writeOffset, GLsizeiptr size);
+
 			void SetStorage(GLsizeiptr size, const void *data, GLbitfield flags);
 
 			void *Map(GLenum access);

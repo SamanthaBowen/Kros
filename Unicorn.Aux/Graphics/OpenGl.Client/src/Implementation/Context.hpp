@@ -188,6 +188,9 @@ namespace OpenGl
 			// TODO: GetPrimitiveRestartIndex
 			void SetPrimitiveRestartIndex(GLuint index);
 
+			// TODO: GetProvokingVertexMode
+			void SetProvokingVertexMode(GLenum mode);
+
 			void DrawArrays(GLenum mode, GLint first, GLuint count);
 			void DrawArrayInstances(GLenum mode, GLuint first, GLuint count, GLuint baseInstance, GLsizei instanceCount);
 			void DrawElements(GLenum mode, GLsizei count, GLenum type, ptrdiff_t indicies);

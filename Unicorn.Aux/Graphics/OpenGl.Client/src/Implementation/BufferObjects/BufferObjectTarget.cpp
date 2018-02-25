@@ -65,6 +65,11 @@ void BufferObjectTarget::Subdata(GLintptr offset, GLsizeiptr size, const GLvoid 
 	Originals::gl_core::BufferSubData(GLenum(Name), offset, size, data);
 }
 
+void BufferObjectTarget::CopySubdata(BufferObjectTarget dest, GLintptr readOffset, GLintptr writeOffset, GLsizeiptr size)
+{
+	Originals::gl_core::CopyBufferSubData(GLenum(Name), GLenum(dest.Name), readOffset, writeOffset, size);
+}
+
 void *BufferObjectTarget::Map(GLenum access)
 {
 	return Originals::gl_core::MapBuffer(GLenum(Name), access);

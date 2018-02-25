@@ -78,7 +78,7 @@ namespace OpenGl
 
 			std::vector<TextureInfo> mTextureInfos;
 
-			TextureLayer() = default;
+			TextureLayer();
 	};
 
 	constexpr TextureUnit TextureLayer::GetTextureUnitById(GLuint id)

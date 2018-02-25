@@ -31,6 +31,7 @@ namespace OpenGl
 		private:
 			TextureLayer *const mLayer;
 		public:
+			constexpr bool GetIsDefault() const;
 			// TODO: TextureTargetName GetType();
 
 			/* TODO:
@@ -44,6 +45,11 @@ namespace OpenGl
 			{
 			}
 	};
+
+	inline constexpr bool Texture::GetIsDefault() const
+	{
+		return (Id == 0);
+	}
 }
 }
 }

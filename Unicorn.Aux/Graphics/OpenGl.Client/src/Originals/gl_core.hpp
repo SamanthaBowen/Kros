@@ -56,6 +56,7 @@ namespace Originals
 
 		// Vertex Specification
 		DECLARE_ORIGINAL_GL(PrimitiveRestartIndex);
+		DECLARE_ORIGINAL_GL(ProvokingVertex);
 	}
 }
 }

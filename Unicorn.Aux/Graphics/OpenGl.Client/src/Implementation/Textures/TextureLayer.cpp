@@ -10,6 +10,13 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Aux::Graphics::OpenGl;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 
+TextureLayer::TextureLayer()
+{
+	// Add default texture.
+	mTextureInfos.resize(1);
+	mTextureInfos[0].Valid = true;
+}
+
 void TextureLayer::SetPixelStorageMode(GLenum pname, GLint value)
 {
 	Originals::gl_core::PixelStorei(pname, value);

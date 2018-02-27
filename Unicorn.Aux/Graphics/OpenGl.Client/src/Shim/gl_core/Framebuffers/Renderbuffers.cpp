@@ -15,26 +15,31 @@ static inline FramebufferLayer *GetFramebufferLayer()
 	return Context::GetCurrent()->GetFramebufferLayer();
 }
 
+static inline RenderbufferLayer *GetRenderbufferLayer()
+{
+	return Context::GetCurrent()->GetRenderbufferLayer();
+}
+
 static inline Renderbuffer GetRenderbuffer(GLuint id)
 {
-	return GetFramebufferLayer()->GetRenderbuffer(id);
+	return GetRenderbufferLayer()->GetRenderbuffer(id);
 }
 
 static inline RenderbufferTarget GetRenderbufferTarget(GLenum name)
 {
-	return GetFramebufferLayer()->GetRenderbufferTarget(name);
+	return GetRenderbufferLayer()->GetRenderbufferTarget(name);
 }
 
 extern "C"
 {
 	void glGenRenderbuffers(GLsizei n, GLuint *renderbuffers)
 	{
-		GetFramebufferLayer()->CreateRenderbuffers(n, as_array(renderbuffers));
+		GetRenderbufferLayer()->CreateRenderbuffers(n, as_array(renderbuffers));
 	}
 
 	void glDeleteRenderbuffers(GLsizei n, const GLuint *renderbuffers)
 	{
-		GetFramebufferLayer()->DeleteRenderbuffers(array_view(renderbuffers, n));
+		GetRenderbufferLayer()->DeleteRenderbuffers(array_view(renderbuffers, n));
 	}
 
 	void glBindRenderbuffer(GLenum target, GLuint renderbuffer)

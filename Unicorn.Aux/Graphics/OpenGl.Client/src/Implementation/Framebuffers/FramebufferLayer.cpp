@@ -13,8 +13,7 @@ using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 FramebufferLayer::FramebufferLayer(Context *context) :
 	mContext(context),
 	mCurrentDrawFramebuffer(0),
-	mCurrentReadFramebuffer(0),
-	mCurrentRenderbuffer(0)
+	mCurrentReadFramebuffer(0)
 {
 }
 
@@ -62,28 +61,6 @@ void FramebufferLayer::SetCurrentFramebuffer(Framebuffer framebuffer)
 	Originals::gl_core::BindFramebuffer(GL_FRAMEBUFFER, framebuffer.Id);
 	OriginalGet(GL_DRAW_FRAMEBUFFER_BINDING, &mCurrentDrawFramebuffer);
 	OriginalGet(GL_READ_FRAMEBUFFER_BINDING, &mCurrentReadFramebuffer);
-}
-
-void FramebufferLayer::CreateRenderbuffers(GLsizei n, GLuint (&out)[])
-{
-	Originals::gl_core::GenRenderbuffers(n, &out[0]);
-}
-
-void FramebufferLayer::DeleteRenderbuffers(Utils::array_view<GLuint> renderbuffers)
-{
-	Originals::gl_core::DeleteRenderbuffers(renderbuffers.size(), renderbuffers.data());
-}
-
-RenderbufferTarget FramebufferLayer::GetRenderbufferTarget(GLenum name)
-{
-	switch (name)
-	{
-		case GL_RENDERBUFFER:
-			return GetRenderbufferTarget();
-		default:
-			mContext->PushError(GL_INVALID_ENUM);
-			return RenderbufferTarget(nullptr);
-	}
 }
 
 void FramebufferLayer::Blit

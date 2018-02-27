@@ -33,6 +33,7 @@ void Context::SetCurrent(Context *context)
 
 Context::Context() :
 	mFramebufferLayer(this),
+	mRenderbufferLayer(this),
 	mShaderLayer(this),
 	mCompatibilityLayer(this)
 {

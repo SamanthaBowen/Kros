@@ -31,6 +31,7 @@
 #include "BufferObjects/BufferObjectLayer.hpp"
 #include "Framebuffers/FramebufferLayer.hpp"
 #include "Queries/QueryLayer.hpp"
+#include "Renderbuffers/RenderbufferLayer.hpp"
 #include "Shaders/ShaderLayer.hpp"
 #include "Sync/SyncLayer.hpp"
 #include "Textures/TextureLayer.hpp"
@@ -85,6 +86,7 @@ namespace OpenGl
 			FramebufferLayer mFramebufferLayer;
 			PostFragmentLayer mPostFragmentLayer;
 			QueryLayer mQueryLayer;
+			RenderbufferLayer mRenderbufferLayer;
 			RasterizationLayer mRasterizationLayer;
 			ShaderLayer mShaderLayer;
 			SyncLayer mSyncLayer;
@@ -125,6 +127,11 @@ namespace OpenGl
 			inline QueryLayer *GetQueryLayer()
 			{
 				return &mQueryLayer;
+			}
+
+			inline RenderbufferLayer *GetRenderbufferLayer()
+			{
+				return &mRenderbufferLayer;
 			}
 
 			inline RasterizationLayer *GetRasterizationLayer()

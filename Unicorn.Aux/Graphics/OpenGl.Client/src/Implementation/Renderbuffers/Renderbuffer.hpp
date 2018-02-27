@@ -19,13 +19,13 @@ namespace Graphics
 {
 namespace OpenGl
 {
-	class FramebufferLayer;
+	class RenderbufferLayer;
 	class RenderbufferTarget;
 
 	class Renderbuffer :
 		public IdentifiedObject
 	{
-		friend class OpenGl::FramebufferLayer;
+		friend class OpenGl::RenderbufferLayer;
 		friend class OpenGl::RenderbufferTarget;
 
 		private:

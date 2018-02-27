@@ -12,8 +12,8 @@
 #include <Unicorn/Utils/array_view.hpp>
 
 #include "Framebuffer.hpp"
-#include "Renderbuffer.hpp"
-#include "RenderbufferTarget.hpp"
+#include "../Renderbuffers/Renderbuffer.hpp"
+#include "../Renderbuffers/RenderbufferTarget.hpp"
 #include "../Textures/Texture.hpp"
 
 namespace Unicorn

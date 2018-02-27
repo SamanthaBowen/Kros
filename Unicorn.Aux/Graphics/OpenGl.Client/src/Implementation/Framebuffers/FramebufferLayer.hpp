@@ -20,9 +20,6 @@
 #include "DrawFramebufferTarget.hpp"
 #include "ReadFramebufferTarget.hpp"
 
-#include "Renderbuffer.hpp"
-#include "RenderbufferTarget.hpp"
-
 namespace Unicorn
 {
 namespace Aux
@@ -54,22 +51,11 @@ namespace OpenGl
 
 			void SetCurrentFramebuffer(Framebuffer framebuffer);
 
-			constexpr Renderbuffer GetRenderbuffer(GLuint id);
-			void CreateRenderbuffers(GLsizei n, GLuint (&out)[]);
-			void DeleteRenderbuffers(Utils::array_view<GLuint> renderbuffers);
-			// TODO: IsValidRenderbuffer(GLuint id);
-
-			RenderbufferTarget GetRenderbufferTarget(GLenum name);
-			constexpr RenderbufferTarget GetRenderbufferTarget();
-
-			Renderbuffer GetCurrentRenderbuffer();
-
 			void Blit(GLint srcX0, GLint srcY0, GLint srcX1, GLint srcY1, GLint dstX0, GLint dstY0, GLint dstX1, GLint dstY1, GLbitfield mask, GLenum filter);
 		private:
 			Context *const mContext;
 			GLuint mCurrentDrawFramebuffer;
 			GLuint mCurrentReadFramebuffer;
-			GLuint mCurrentRenderbuffer;
 
 			FramebufferLayer(Context *context);
 	};
@@ -98,22 +84,6 @@ namespace OpenGl
 	inline Framebuffer FramebufferLayer::GetCurrentDrawFramebuffer()
 	{
 		return GetDrawFramebufferTarget().GetCurrent();
-	}
-
-	constexpr Renderbuffer FramebufferLayer::GetRenderbuffer(GLuint id)
-	{
-		// TODO: Check?
-		return Renderbuffer(id);
-	}
-
-	constexpr RenderbufferTarget FramebufferLayer::GetRenderbufferTarget()
-	{
-		return RenderbufferTarget(GL_RENDERBUFFER, GL_RENDERBUFFER_BINDING, &mCurrentRenderbuffer);
-	}
-
-	inline Renderbuffer FramebufferLayer::GetCurrentRenderbuffer()
-	{
-		return GetRenderbufferTarget().GetCurrent();
 	}
 }
 }

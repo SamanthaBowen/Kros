@@ -362,6 +362,39 @@ namespace
 		return mat;
 	}
 
+	MaterialPtr GenerateGreenMaterial()
+	{
+		GenerateCubeTexture
+		(
+			"Unicorn_Xr_Tex_Green",
+			array<ColourValue, 8>
+			{
+				ColourValue(0.0, 1.0, 0.0, 1.0),
+				ColourValue(0.0, 1.0, 0.0, 1.0),
+				ColourValue(0.0, 1.0, 0.0, 1.0),
+				ColourValue(0.0, 1.0, 0.0, 1.0),
+				ColourValue(0.0, 1.0, 0.0, 1.0),
+				ColourValue(0.0, 1.0, 0.0, 1.0),
+				ColourValue(0.0, 1.0, 0.0, 1.0),
+				ColourValue(0.0, 1.0, 0.0, 1.0),
+			}
+		);
+
+		MaterialManager &matMan = MaterialManager::getSingleton();
+		MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Green", Theme::ResourceGroupName);
+
+		Technique *t0 = mat->getTechnique(0);
+		Pass *p0 = t0->getPass(0);
+
+		p0->setVertexProgram("Ads_v");
+		p0->setFragmentProgram("Ads_f");
+
+		auto texUnitState0 = p0->createTextureUnitState("Unicorn_Xr_Tex_Green");
+		texUnitState0->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+
+		return mat;
+	}
+
 	enum class CubeFace
 	{
 		X0 = 0,
@@ -611,6 +644,152 @@ namespace
 		return mo->convertToMesh("Unicorn_Xr_Cube_InsideOut");
 	}
 
+	MeshPtr GenerateWireCubeMesh(MaterialPtr mat)
+	{
+		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_WireCube"));
+
+		mo->begin(mat->getName(), Ogre::RenderOperation::OT_LINE_LIST, Theme::ResourceGroupName);
+		{
+			const float width = 1;
+			const float r = width / 2;
+
+			// X- Face
+			mo->position(-r, -r, -r);
+			mo->normal(-1, 0, 0);
+			mo->textureCoord(GetUv(CubeFace::X0, false, false));
+			mo->position(-r, r, -r);
+			mo->normal(-1, 0, 0);
+			mo->textureCoord(GetUv(CubeFace::X0, false, true));
+			mo->position(-r, r, r);
+			mo->normal(-1, 0, 0);
+			mo->textureCoord(GetUv(CubeFace::X0, true, true));
+			mo->position(-r, -r, r);
+			mo->normal(-1, 0, 0);
+			mo->textureCoord(GetUv(CubeFace::X0, true, false));
+			mo->index(3);
+			mo->index(2);
+			mo->index(2);
+			mo->index(1);
+			mo->index(1);
+			mo->index(0);
+			mo->index(0);
+			mo->index(3);
+
+			// X+ Face
+			mo->position(r, -r, r);
+			mo->normal(1, 0, 0);
+			mo->textureCoord(GetUv(CubeFace::X1, false, false));
+			mo->position(r, r, r);
+			mo->normal(1, 0, 0);
+			mo->textureCoord(GetUv(CubeFace::X1, false, true));
+			mo->position(r, r, -r);
+			mo->normal(1, 0, 0);
+			mo->textureCoord(GetUv(CubeFace::X1, true, true));
+			mo->position(r, -r, -r);
+			mo->normal(1, 0, 0);
+			mo->textureCoord(GetUv(CubeFace::X1, true, false));
+			mo->index(7);
+			mo->index(6);
+			mo->index(6);
+			mo->index(5);
+			mo->index(5);
+			mo->index(4);
+			mo->index(4);
+			mo->index(7);
+
+			// Y- Face
+			mo->position(-r, -r, -r);
+			mo->normal(0, -1, 0);
+			mo->textureCoord(GetUv(CubeFace::Y0, false, false));
+			mo->position(-r, -r, r);
+			mo->normal(0, -1, 0);
+			mo->textureCoord(GetUv(CubeFace::Y0, false, true));
+			mo->position(r, -r, r);
+			mo->normal(0, -1, 0);
+			mo->textureCoord(GetUv(CubeFace::Y0, true, true));
+			mo->position(r, -r, -r);
+			mo->normal(0, -1, 0);
+			mo->textureCoord(GetUv(CubeFace::Y0, true, false));
+			mo->index(11);
+			mo->index(10);
+			mo->index(10);
+			mo->index(9);
+			mo->index(9);
+			mo->index(8);
+			mo->index(8);
+			mo->index(11);
+
+			// Y+ Face
+			mo->position(-r, r, r);
+			mo->normal(0, 1, 0);
+			mo->textureCoord(GetUv(CubeFace::Y1, false, false));
+			mo->position(-r, r, -r);
+			mo->normal(0, 1, 0);
+			mo->textureCoord(GetUv(CubeFace::Y1, false, true));
+			mo->position(r, r, -r);
+			mo->normal(0, 1, 0);
+			mo->textureCoord(GetUv(CubeFace::Y1, true, true));
+			mo->position(r, r, r);
+			mo->normal(0, 1, 0);
+			mo->textureCoord(GetUv(CubeFace::Y1, true, false));
+			mo->index(15);
+			mo->index(14);
+			mo->index(14);
+			mo->index(13);
+			mo->index(13);
+			mo->index(12);
+			mo->index(12);
+			mo->index(15);
+
+			// Z- Face
+			mo->position(r, -r, -r);
+			mo->normal(0, 0, -1);
+			mo->textureCoord(GetUv(CubeFace::Z0, false, false));
+			mo->position(r, r, -r);
+			mo->normal(0, 0, -1);
+			mo->textureCoord(GetUv(CubeFace::Z0, false, true));
+			mo->position(-r, r, -r);
+			mo->normal(0, 0, -1);
+			mo->textureCoord(GetUv(CubeFace::Z0, true, true));
+			mo->position(-r, -r, -r);
+			mo->normal(0, 0, -1);
+			mo->textureCoord(GetUv(CubeFace::Z0, true, false));
+			mo->index(19);
+			mo->index(18);
+			mo->index(18);
+			mo->index(17);
+			mo->index(17);
+			mo->index(16);
+			mo->index(16);
+			mo->index(19);
+
+			// Z+ Face
+			mo->position(-r, -r, r);
+			mo->normal(0, 0, 1);
+			mo->textureCoord(GetUv(CubeFace::Z1, false, false));
+			mo->position(-r, r, r);
+			mo->normal(0, 0, 1);
+			mo->textureCoord(GetUv(CubeFace::Z1, false, true));
+			mo->position(r, r, r);
+			mo->normal(0, 0, 1);
+			mo->textureCoord(GetUv(CubeFace::Z1, true, true));
+			mo->position(r, -r, r);
+			mo->normal(0, 0, 1);
+			mo->textureCoord(GetUv(CubeFace::Z1, true, false));
+			mo->index(23);
+			mo->index(22);
+			mo->index(22);
+			mo->index(21);
+			mo->index(21);
+			mo->index(20);
+			mo->index(20);
+			mo->index(23);
+		}
+		mo->end();
+
+		return mo->convertToMesh("Unicorn_Xr_WireCube");
+	}
+
 	MeshPtr GeneratePlaneMesh(MaterialPtr mat)
 	{
 		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Plane"));
@@ -748,12 +927,14 @@ Theme::Theme(SceneManager *sceneManager)
 	mMaterialPaper = GeneratePaperMaterial();
 	mMaterialTest = GenerateTestMaterial();
 	mMaterialDanger = GenerateDangerMaterial();
+	mMaterialGreen = GenerateGreenMaterial();
 
 	mMeshCube = GenerateCubeMesh(mMaterialRegular);
 	mMeshPlane = GeneratePlaneMesh(mMaterialBackground);
 	mMeshPlaneOneSided = GenerateOneSidedPlaneMesh(mMaterialBackground);
 	mMeshInsideOutCube = GenerateInsideOutCubeMesh(mMaterialRegular);
 	mMeshPlaneCanvas = GeneratePlaneCanvasMesh(mMaterialTest);
+	mMeshWireCube = GenerateWireCubeMesh(mMaterialTest);
 }
 
 FontPtr Theme::GetFont() const
@@ -896,6 +1077,11 @@ const MaterialPtr &Theme::GetDangerMaterial() const
 	return mMaterialDanger;
 }
 
+const MaterialPtr &Theme::GetGreenMaterial() const
+{
+	return mMaterialGreen;
+}
+
 const MeshPtr &Theme::GetCubeMesh() const
 {
 	return mMeshCube;
@@ -919,4 +1105,9 @@ const MeshPtr &Theme::GetInsideOutCubeMesh() const
 const MeshPtr &Theme::GetPlaneCanvasMesh() const
 {
 	return mMeshPlaneCanvas;
+}
+
+const MeshPtr &Theme::GetWireCubeMesh() const
+{
+	return mMeshWireCube;
 }

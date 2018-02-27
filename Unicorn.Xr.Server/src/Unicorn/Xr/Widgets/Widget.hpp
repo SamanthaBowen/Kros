@@ -10,6 +10,7 @@
 #include <boost/signals2/signal.hpp>
 
 #include "Unicorn/Xr/Entity.hpp"
+#include "Unicorn/Xr/detail/Basics/Proxy.hpp"
 
 namespace Unicorn
 {
@@ -106,6 +107,8 @@ namespace Xr
 				boost::signals2::connection AddUntargetedByGestureHandler(Func &&func) { return mUntargetedByGesture.connect(func); }
 				template <typename Func>
 				void RemoveUntargetedByGestureHandler(Func &&func) { mUntargetedByGesture.disconnect(func); }
+
+				void SetDebugSizeBoxVisible(bool debugSizeBoxVisible);
 			protected:
 				void SetMinimumSize(const boost::qvm::vec<double, 3> &minimumSize);
 				void SetMinimumSize(double minimumWidth, double minimumHeight, double minimumDepth);
@@ -162,6 +165,9 @@ namespace Xr
 				std::unordered_map<std::shared_ptr<const Gestures::Gesture>, GestureSubscription> mGestureSubscriptions;
 				int mPointingCount;
 				int mTouchCount;
+
+				boost::signals2::scoped_connection mDebugSizeBoxThemeChangedConnection;
+				std::shared_ptr<detail::Basics::Proxy> mDebugSizeBox;
 
 				using Entity::OnSpecifiedFlowChange;
 				using Entity::SetGestureBoundingBox;

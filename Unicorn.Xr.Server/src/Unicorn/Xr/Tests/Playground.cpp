@@ -82,11 +82,9 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 
 	AddChild(superspace);
 
-	/*
 	auto welcomeSign = yield_shared(new WelcomeSign());
 	superspace->AddWidget(welcomeSign);
 	welcomeSign->SetPose(0.0, 0.0, -1.0);
-	*/
 
 	/*
 	auto container = yield_shared(new GridPanel());

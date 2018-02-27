@@ -100,6 +100,10 @@ void Widget::SetSizeInternal(const vec<double, 3> &size)
 	Z(mSize) = clamp(Z(mSize), Z(mSizeMinimum), Z(mSizeMaximum));
 
 	SetGestureBoundingBox(Box(Pose(), mSize));
+
+	if (mDebugSizeBox)
+		mDebugSizeBox->SetScale(mSize);
+
 	HandleSizeChanged(oldSize, mSize);
 	mSizeChanged(oldSize, mSize);
 }
@@ -268,4 +272,39 @@ void Widget::HandlePushStarted(const shared_ptr<Push> &push)
 
 void Widget::HandlePushEnded(const shared_ptr<Push> &push)
 {
+}
+
+void Widget::SetDebugSizeBoxVisible(bool debugSizeBoxVisible)
+{
+	if (debugSizeBoxVisible)
+	{
+		if (!mDebugSizeBox)
+		{
+			mDebugSizeBox = yield_shared(new detail::Basics::Proxy());
+			mDebugSizeBox->SetMesh(GetTheme()->GetWireCubeMesh());
+			mDebugSizeBox->SetMaterial(GetTheme()->GetGreenMaterial());
+			mDebugSizeBox->SetScale(mSize);
+
+			AddChild(mDebugSizeBox);
+
+			mDebugSizeBoxThemeChangedConnection =
+				AddThemeChangedHandler
+				(
+					[this]()
+					{
+						mDebugSizeBox->SetMesh(GetTheme()->GetWireCubeMesh());
+						mDebugSizeBox->SetMaterial(GetTheme()->GetGreenMaterial());
+					}
+				);
+		}
+	}
+	else
+	{
+		if (mDebugSizeBox)
+		{
+			mDebugSizeBoxThemeChangedConnection.disconnect();
+			RemoveChild(mDebugSizeBox);
+			mDebugSizeBox = nullptr;
+		}
+	}
 }

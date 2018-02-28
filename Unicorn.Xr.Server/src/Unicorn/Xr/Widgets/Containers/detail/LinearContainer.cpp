@@ -185,19 +185,27 @@ void LinearContainer<BaseContainer>::HandleFlowChanged(const ContentFlow &oldFlo
 }
 
 template <typename BaseContainer>
+vec<bool, 3> LinearContainer<BaseContainer>::GetWidgetProgrammerResizableDimensions(const shared_ptr<Widget> &widget) const
+{
+	return { false, false, false };
+}
+
+template <typename BaseContainer>
 void LinearContainer<BaseContainer>::UpdateCompartment(const shared_ptr<Widget> &widget, const shared_ptr<Compartment> &compartment)
 {
 	if (BaseContainer::GetAllowUserArrangement())
 	{
 		compartment->SetFenceVisible(true);
 		compartment->SetAllowUserMovement(true);
-		compartment->SetAllowUserResizing(!mInfosByWidget.at(widget).Expand);
+
+		bool allowResize = !mInfosByWidget.at(widget).Expand;
+		compartment->SetUserResizableDimensions(allowResize, allowResize, allowResize);
 	}
 	else
 	{
 		compartment->SetFenceVisible(false);
 		compartment->SetAllowUserMovement(false);
-		compartment->SetAllowUserResizing(false);
+		compartment->SetUserResizableDimensions(false, false, false);
 	}
 }
 
@@ -275,6 +283,8 @@ void LinearContainer<BaseContainer>::UpdateLayout()
 		auto &&widget = widgetInfoPair.first;
 		bool expand = widgetInfoPair.second.Expand;
 
+		// TODO: Replace this code.
+		/*
 		switch (dirD.Axis)
 		{
 			case ContentAxis::X:
@@ -292,6 +302,7 @@ void LinearContainer<BaseContainer>::UpdateLayout()
 				// TODO: Assert Fail
 				break;
 		}
+		*/
 
 		if (expand)
 		{

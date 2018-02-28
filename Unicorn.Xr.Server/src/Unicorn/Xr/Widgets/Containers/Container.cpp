@@ -99,55 +99,19 @@ void Container::SetArrangementBox(const shared_ptr<Widget> &widget, const vec<do
 
 void Container::SetArrangementSize(const shared_ptr<Widget> &widget, const vec<double, 3> &size)
 {
-	widget->SetSize(size - mCompartmentsByWidget.at(widget)->GetPaddingSizeDelta());
+	widget->SetSizeInternal(size - mCompartmentsByWidget.at(widget)->GetPaddingSizeDelta());
 }
-
-#include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
-#include "Unicorn/Xr/Widgets/Features/Label.hpp"
-using Unicorn::Xr::Widgets::Features::Label;
-using Unicorn::Xr::Widgets::Features::ToggleButton;
 
 void Container::SetArrangementSize(const shared_ptr<Widget> &widget, optional<double> width, optional<double> height, optional<double> depth)
 {
-	if (mCompartmentsByWidget.count(widget) <= 0)
-	{
-		for (auto &&compartmentByWidget : mCompartmentsByWidget)
-		{
-			auto w = compartmentByWidget.first;
-
-			if (auto label = dynamic_pointer_cast<Label>(w))
-				cout << "Label:   " << w->GetName() << " \"" << label->GetValue() << "\"" << endl;
-			else if (auto button = dynamic_pointer_cast<ToggleButton>(w))
-			{
-				auto faceWidget = button->GetFaceWidget();
-
-				if (auto faceLabel = dynamic_pointer_cast<Label>(faceWidget))
-					cout << "Button: " << w->GetName() << " \"" << faceLabel->GetValue() << "\"" << endl;
-				else
-					cout << "Button: " << w->GetName() << endl;
-			}
-			else
-				cout << "Widget:  " << w->GetName() << endl;
-		}
-	}
-
 	auto padding = mCompartmentsByWidget.at(widget)->GetPaddingSizeDelta();
+	auto oldSize = widget->GetSize();
 
-	width = width ? make_optional(*width - X(padding)) : nullopt;
-	height = height ? make_optional(*height - Y(padding)) : nullopt;
-	depth = depth ? make_optional(*depth - Z(padding)) : nullopt;
+	auto widthVal = width ? *width - X(padding) : X(oldSize);
+	auto heightVal = height ? *height - Y(padding) : Y(oldSize);
+	auto depthVal = depth ? *depth - Z(padding) : Z(oldSize);
 
-	widget->SetSize(width, height, depth);
-}
-
-const boost::qvm::vec<bool, 3> &Container::GetAutoSizing(const shared_ptr<Widget> &widget)
-{
-	return widget->GetAutoSizing();
-}
-
-void Container::SetAutoSizing(const shared_ptr<Widget> &widget, const vec<bool, 3> &autoSizing)
-{
-	widget->SetAutoSizing(autoSizing);
+	widget->SetSizeInternal({widthVal, heightVal, depthVal});
 }
 
 void Container::AddWidgetInternal(const shared_ptr<Widget> &widget)
@@ -180,7 +144,6 @@ void Container::RemoveWidgetInternal(const shared_ptr<Widget> &widget)
 		RemoveChild(widget);
 		RemoveChild(mCompartmentsByWidget.at(widget));
 		mCompartmentsByWidget.erase(widget);
-		widget->SetAutoSizing(true, true, true);
 
 		mWidgetRemoved(widget);
 	}

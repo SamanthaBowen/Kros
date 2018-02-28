@@ -24,6 +24,8 @@ namespace Widgets
 		class Container :
 			public Widget
 		{
+			friend class Widgets::Widget;
+
 			public:
 				Container(const Utils::Text::utf8 &name);
 
@@ -70,9 +72,6 @@ namespace Widgets
 				void SetArrangementSize(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &size);
 				void SetArrangementSize(const std::shared_ptr<Widget> &widget, std::optional<double> width, std::optional<double> height, std::optional<double> depth);
 
-				const boost::qvm::vec<bool, 3> &GetAutoSizing(const std::shared_ptr<Widget> &widget);
-				void SetAutoSizing(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<bool, 3> &autoSizing);
-
 				void AddWidgetInternal(const std::shared_ptr<Widget> &widget);
 				void RemoveWidgetInternal(const std::shared_ptr<Widget> &widget);
 			private:
@@ -81,6 +80,8 @@ namespace Widgets
 
 				boost::signals2::signal<void (const std::shared_ptr<Widget> &)> mWidgetAdded;
 				boost::signals2::signal<void (const std::shared_ptr<Widget> &)> mWidgetRemoved;
+
+				virtual boost::qvm::vec<bool, 3> GetWidgetProgrammerResizableDimensions(const std::shared_ptr<Widget> &widget) const = 0;
 
 				virtual std::shared_ptr<Compartment> CreateCompartment(const std::shared_ptr<Widget> &widget) const = 0;
 				virtual void UpdateCompartment(const std::shared_ptr<Widget> &widget, const std::shared_ptr<Compartment> &compartment) = 0;

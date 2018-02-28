@@ -21,6 +21,7 @@ using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets;
+using namespace Unicorn::Xr::Widgets::Containers;
 
 Widget::Widget() :
 	Widget("Unnamed Widget")
@@ -34,52 +35,50 @@ Widget::Widget(const utf8 &name) :
 	mSizePreferred({{0.04, 0.04, 0.04}}),
 	mSizeMaximum({numeric_limits<double>::infinity(), numeric_limits<double>::infinity(), numeric_limits<double>::infinity()}),
 	mIsAutoSized(true),
-	mAutoSizing({true, true, true}),
 	mPointingCount(0),
 	mTouchCount(0)
 {
 	SetGestureBoundingBox(Box(Pose(), mSize));
 }
 
+shared_ptr<Container> Widget::GetContainer()
+{
+	return dynamic_pointer_cast<Container>(GetParent());
+}
+
 void Widget::SetSize(const vec<double, 3> &size)
 {
-	if (mIsAutoSized)
+	if (auto container = GetContainer())
 	{
-		if
-		(
-			X(mAutoSizing) ||
-			Y(mAutoSizing) ||
-			Z(mAutoSizing)
-		)
-			SetIsAutoSized(false);
+		auto resizable = container->GetWidgetProgrammerResizableDimensions(static_pointer_cast<Widget>(shared_from_this()));
+
+		if (!X(resizable) || !Y(resizable) || !Z(resizable))
+			throw logic_error("Widget's Container does not allow resizing of Widget along certain dimensions.");
 	}
 
 	if (mIsAutoSized)
-	{
-		vec<double, 3> autoSize;
+		SetIsAutoSized(false);
 
-		X(autoSize) = X(mAutoSizing) ? X(mSizePreferred) : X(size);
-		Y(autoSize) = Y(mAutoSizing) ? Y(mSizePreferred) : Y(size);
-		Z(autoSize) = Z(mAutoSizing) ? Z(mSizePreferred) : Z(size);
-
-		SetSizeInternal(autoSize);
-	}
-	else
-		SetSizeInternal(size);
+	SetSizeInternal(size);
 }
 
 void Widget::SetSize(optional<double> width, optional<double> height, optional<double> depth)
 {
-	if (mIsAutoSized)
+	if (auto container = GetContainer())
 	{
+		auto resizable = container->GetWidgetProgrammerResizableDimensions(static_pointer_cast<Widget>(shared_from_this()));
+
 		if
 		(
-			(width && X(mAutoSizing)) ||
-			(height && Y(mAutoSizing)) ||
-			(depth && Z(mAutoSizing))
+			(width && !X(resizable)) ||
+			(height && !Y(resizable)) ||
+			(depth && !Z(resizable))
 		)
-			SetIsAutoSized(false);
+			throw logic_error("Widget's Container does not allow resizing of Widget along certain dimensions.");
 	}
+
+	if (mIsAutoSized)
+		SetIsAutoSized(false);
 
 	SetSizeInternal
 	(
@@ -132,8 +131,9 @@ void Widget::SetPreferredSize(const vec<double, 3> &preferredSize)
 {
 	vec<double, 3> oldSizePreferred = exchange(mSizePreferred, preferredSize);
 
-	if (mIsAutoSized)
-		SetSizeInternal(GetAutomaticSize());
+	// Only directly set size if AutoSized and widget is not a container item.
+	if (mIsAutoSized && !GetContainer())
+		SetSizeInternal(mSizePreferred);
 
 	HandlePreferredSizeChanged(oldSizePreferred, mSizePreferred);
 	mSizePreferredChanged(oldSizePreferred, mSizePreferred);
@@ -143,27 +143,9 @@ void Widget::SetIsAutoSized(bool isAutoSized)
 {
 	mIsAutoSized = isAutoSized;
 
-	if (mIsAutoSized)
-		SetSizeInternal(GetAutomaticSize());
-}
-
-vec<double, 3> Widget::GetAutomaticSize() const
-{
-	vec<double, 3> autoSize;
-
-	X(autoSize) = X(mAutoSizing) ? X(mSizePreferred) : X(mSize);
-	Y(autoSize) = Y(mAutoSizing) ? Y(mSizePreferred) : Y(mSize);
-	Z(autoSize) = Z(mAutoSizing) ? Z(mSizePreferred) : Z(mSize);
-
-	return autoSize;
-}
-
-void Widget::SetAutoSizing(const vec<bool, 3> &autoSizing)
-{
-	mAutoSizing = autoSizing;
-
-	if (mIsAutoSized)
-		SetSizeInternal(GetAutomaticSize());
+	// Only directly set size if AutoSized and widget is not a container item.
+	if (mIsAutoSized && !GetContainer())
+		SetSizeInternal(mSizePreferred);
 }
 
 optional<ContentFlow> Widget::GetSpecifiedFlow() const

@@ -23,8 +23,8 @@ Compartment::Compartment(shared_ptr<Widget> inner, shared_ptr<Fence> fence) :
 	Widget("Compartment"),
 	mInner(inner),
 	mFence(AddChild(fence)),
-	mAllowUserMovement(),
-	mAllowUserResizing()
+	mAllowUserMovement(false),
+	mUserResizableDimensions({false, false, false})
 {
 	mInnerPoseChangedConnection = mInner->AddPoseChangedHandler([this](auto &&o, auto &&n) { HandleInnerPoseChanged(n); });
 	mInnerSizeChangedConnection = mInner->AddSizeChangedHandler([this](auto &&o, auto &&n) { HandleInnerSizeChanged(n); });
@@ -52,7 +52,11 @@ bool Compartment::GetTouchTargetable() const
 
 bool Compartment::GetGrabTargetable() const
 {
-	return mAllowUserMovement || mAllowUserResizing;
+	return
+		mAllowUserMovement ||
+		X(mUserResizableDimensions) ||
+		Y(mUserResizableDimensions) ||
+		Z(mUserResizableDimensions);
 }
 
 shared_ptr<Widget> Compartment::GetInnerWidget() const
@@ -69,20 +73,8 @@ void Compartment::SetFenceVisible(bool fenceVisible)
 {
 	mFence->SetVisible(fenceVisible);
 
-	if (mInner->GetIsAutoSized())
-	{
-		auto autoSizing = mInner->GetAutoSizing();
-		auto sizeNonauto = GetSize() - GetMarginSizeDelta() - GetPaddingSizeDelta();
-
-		mInner->SetSize
-		(
-			X(autoSizing) ? nullopt : make_optional(X(sizeNonauto)),
-			Y(autoSizing) ? nullopt : make_optional(Y(sizeNonauto)),
-			Z(autoSizing) ? nullopt : make_optional(Z(sizeNonauto))
-		);
-	}
-	else
-		mInner->SetSize(GetSize() - GetMarginSizeDelta() - GetPaddingSizeDelta());
+	// TODO: Why add margin?
+	SetSize(mInner->GetSize() + GetMarginSizeDelta() + GetPaddingSizeDelta());
 }
 
 bool Compartment::GetAllowUserMovement() const
@@ -95,14 +87,14 @@ void Compartment::SetAllowUserMovement(bool allowUserMovement)
 	mAllowUserMovement = allowUserMovement;
 }
 
-bool Compartment::GetAllowUserResizing() const
+boost::qvm::vec<bool, 3> Compartment::GetUserResizableDimensions() const
 {
-	return mAllowUserResizing;
+	return mUserResizableDimensions;
 }
 
-void Compartment::SetAllowUserResizing(bool allowUserResizing)
+void Compartment::SetUserResizableDimensions(const boost::qvm::vec<bool, 3> &userResizableDimensions)
 {
-	mAllowUserResizing = allowUserResizing;
+	mUserResizableDimensions = userResizableDimensions;
 }
 
 bool Compartment::GetGrabbed() const
@@ -259,7 +251,8 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 
 		const Pose &other = mGrabs.at(otherGrab).Relative->GetPose();
 
-		if (mAllowUserMovement && mAllowUserResizing)
+		// TODO: Restrict resizing of each dimension based on mUserResizableDimensions.
+		if (mAllowUserMovement && X(mUserResizableDimensions))
 		{
 			const auto &gci0 = mFence->GetCornerInfo(grab->GetTarget());
 			const auto &gci1 = mFence->GetCornerInfo(otherGrab->GetTarget());
@@ -388,7 +381,7 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 			);
 		}
 
-		if (mAllowUserMovement || mAllowUserResizing)
+		if (mAllowUserMovement || X(mUserResizableDimensions))
 		{
 			const Pose innerPose = mInner->GetPose();
 			const auto &innerOrientationInverse = inverse(innerPose.Orientation);
@@ -412,7 +405,7 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 				);
 			}
 
-			if (mAllowUserResizing)
+			if (X(mUserResizableDimensions))
 			{
 				X(strech) = abs(X(strech));
 				Y(strech) = abs(Y(strech));

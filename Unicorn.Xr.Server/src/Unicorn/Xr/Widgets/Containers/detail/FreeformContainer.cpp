@@ -203,19 +203,25 @@ void FreeformContainer<BaseContainer>::HandleSizeChanged(const vec<double, 3> &o
 }
 
 template <typename BaseContainer>
+vec<bool, 3> FreeformContainer<BaseContainer>::GetWidgetProgrammerResizableDimensions(const shared_ptr<Widget> &widget) const
+{
+	return { true, true, true };
+}
+
+template <typename BaseContainer>
 void FreeformContainer<BaseContainer>::UpdateCompartment(const shared_ptr<Widget> &widget, const shared_ptr<Compartment> &compartment)
 {
 	if (BaseContainer::GetAllowUserArrangement())
 	{
 		compartment->SetFenceVisible(true);
 		compartment->SetAllowUserMovement(true);
-		compartment->SetAllowUserResizing(true);
+		compartment->SetUserResizableDimensions(true, true, true);
 	}
 	else
 	{
 		compartment->SetFenceVisible(false);
 		compartment->SetAllowUserMovement(false);
-		compartment->SetAllowUserResizing(false);
+		compartment->SetUserResizableDimensions(false, false, false);
 	}
 }
 

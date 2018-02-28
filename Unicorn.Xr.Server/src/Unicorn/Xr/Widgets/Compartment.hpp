@@ -51,8 +51,9 @@ namespace Widgets
 			bool GetAllowUserMovement() const;
 			void SetAllowUserMovement(bool allowUserMovement);
 
-			bool GetAllowUserResizing() const;
-			void SetAllowUserResizing(bool allowUserResizing);
+			boost::qvm::vec<bool, 3> GetUserResizableDimensions() const;
+			void SetUserResizableDimensions(const boost::qvm::vec<bool, 3> &userResizableDimensions);
+			void SetUserResizableDimensions(bool x, bool y, bool z);
 
 			bool GetGrabbed() const;
 
@@ -92,7 +93,7 @@ namespace Widgets
 			Pose mPoseOriginalLayout;
 
 			bool mAllowUserMovement;
-			bool mAllowUserResizing;
+			boost::qvm::vec<bool, 3> mUserResizableDimensions;
 
 			boost::signals2::signal<void (bool grabbed)> mGrabbedChanged;
 			std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;
@@ -107,6 +108,11 @@ namespace Widgets
 			void HandleInnerSizeChanged(const boost::qvm::vec<double, 3> &newInnerSize);
 			void HandleGrabMove(std::shared_ptr<Gestures::Grab> grab, const Pose &oldPose, const Pose &newPose);
 	};
+
+	inline void Compartment::SetUserResizableDimensions(bool x, bool y, bool z)
+	{
+		SetUserResizableDimensions(boost::qvm::vec<bool, 3>{x, y, z});
+	}
 }
 }
 }

@@ -45,6 +45,7 @@ namespace Xr
 				Widget();
 				Widget(const Utils::Text::utf8 &name);
 
+				std::shared_ptr<Containers::Container> GetContainer();
 
 				const boost::qvm::vec<double, 3> &GetSize() const;			//!< \return This widgets's size.
 				void SetSize(const boost::qvm::vec<double, 3> &size);		//!< \brief Set this widgets's size.
@@ -133,10 +134,6 @@ namespace Xr
 			private:
 				void SetSize(std::optional<double> width, std::optional<double> height, std::optional<double> depth);
 
-				const boost::qvm::vec<bool, 3> &GetAutoSizing() const;
-				void SetAutoSizing(const boost::qvm::vec<bool, 3> &autoSizing);
-				void SetAutoSizing(bool autoSizedWidth, bool autoSizedHeight, bool autoSizedDepth);
-
 				struct GestureSubscription
 				{
 					boost::signals2::scoped_connection UnmadeConnection;
@@ -155,7 +152,6 @@ namespace Xr
 				boost::qvm::vec<double, 3> mSizeMaximum;
 
 				bool mIsAutoSized;
-				boost::qvm::vec<bool, 3> mAutoSizing;
 
 				std::optional<Flow::ContentFlow> mFlowSpecified;
 
@@ -172,7 +168,6 @@ namespace Xr
 				using Entity::OnSpecifiedFlowChange;
 				using Entity::SetGestureBoundingBox;
 
-				boost::qvm::vec<double, 3> GetAutomaticSize() const;
 				void SetSizeInternal(const boost::qvm::vec<double, 3> &size);
 
 				virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture) override final;
@@ -223,20 +218,11 @@ namespace Xr
 		{
 			SetPreferredSize({preferredWidth, preferredHeight, preferredDepth});
 		}
-
-		inline const boost::qvm::vec<bool, 3> &Widget::GetAutoSizing() const
-		{
-			return mAutoSizing;
-		}
-
-		inline void Widget::SetAutoSizing(bool autoSizedWidth, bool autoSizedHeight, bool autoSizedDepth)
-		{
-			SetAutoSizing({autoSizedWidth, autoSizedHeight, autoSizedDepth});
-		}
 	}
 }
 }
 
+#include "Containers/Container.hpp"
 #include "../Gestures/Grab.hpp"
 #include "../Gestures/Push.hpp"
 #include "../Gestures/Touch.hpp"

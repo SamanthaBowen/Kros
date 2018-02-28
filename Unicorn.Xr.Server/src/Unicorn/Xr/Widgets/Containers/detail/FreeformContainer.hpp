@@ -41,6 +41,8 @@ namespace Widgets
 				void AddWidgetImpl(const std::shared_ptr<Widget> &widget, bool keepBox);
 				void AddWidgetImpl(const std::shared_ptr<Widget> &widget, const Geometry::Box &box);
 
+				virtual boost::qvm::vec<bool, 3> GetWidgetProgrammerResizableDimensions(const std::shared_ptr<Widget> &widget) const override;
+
 				virtual void UpdateCompartment(const std::shared_ptr<Widget> &widget, const std::shared_ptr<Compartment> &compartment) override;
 				virtual void HandleCompartmentReleased(const std::shared_ptr<Widget> &widget) override;
 

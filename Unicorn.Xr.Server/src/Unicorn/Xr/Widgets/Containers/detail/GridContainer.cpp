@@ -725,12 +725,15 @@ void GridContainer<BaseContainer>::UpdateExistingSlices()
 					auto &sliceS = mSlicesSecondary[s];
 					auto &sliceT = mSlicesTertiary[t];
 
+					// TODO: Replace this code.
+					/*
 					if (X(dirPs) && Y(dirSs) && Z(dirTs))
 						BaseContainer::SetAutoSizing(widget, {!sliceP.Expand, !sliceS.Expand, !sliceT.Expand});
 					else if (Y(dirPs) && X(dirSs) && Z(dirTs))
 						BaseContainer::SetAutoSizing(widget, {!sliceS.Expand, !sliceP.Expand, !sliceT.Expand});
 					else
 						throw logic_error("Internal Unicorn Error: Non-Z Tertiary Flows not supported by Grid containers.");
+					*/
 
 					const auto widgetSize = BaseContainer::GetArrangementSize(widget);
 					const auto widgetSizeMin = BaseContainer::GetMinimumArrangementSize(widget);
@@ -891,14 +894,8 @@ void GridContainer<BaseContainer>::UpdatePlacement()
 
 		widgetOffset += gridOffset;
 
-		auto autoSizing = BaseContainer::GetAutoSizing(widget);
-		BaseContainer::SetArrangementSize
-		(
-			widget,
-			X(autoSizing) ? nullopt : optional<double>(X(cellSize)),
-			Y(autoSizing) ? nullopt : optional<double>(Y(cellSize)),
-			Z(autoSizing) ? nullopt : optional<double>(Z(cellSize))
-		);
+		// TODO: Respect widget's IsAutoSized.
+		BaseContainer::SetArrangementSize(widget, cellSize);
 
 		const auto cellAlignmentXyz = mInfosByWidget.at(widget).Alignment.GetXYZ(flow);
 		widgetOffset += cwise_product(cellSize - widget->GetSize(), cellAlignmentXyz)/2;
@@ -923,19 +920,25 @@ void GridContainer<BaseContainer>::HandleFlowChanged(const Flow::ContentFlow &ol
 }
 
 template <typename BaseContainer>
+vec<bool, 3> GridContainer<BaseContainer>::GetWidgetProgrammerResizableDimensions(const shared_ptr<Widget> &widget) const
+{
+	return { false, false, false };
+}
+
+template <typename BaseContainer>
 void GridContainer<BaseContainer>::UpdateCompartment(const shared_ptr<Widget> &widget, const shared_ptr<Compartment> &compartment)
 {
 	if (BaseContainer::GetAllowUserArrangement())
 	{
 		compartment->SetFenceVisible(true);
 		compartment->SetAllowUserMovement(false);
-		compartment->SetAllowUserResizing(false);
+		compartment->SetUserResizableDimensions(false, false, false);
 	}
 	else
 	{
 		compartment->SetFenceVisible(false);
 		compartment->SetAllowUserMovement(false);
-		compartment->SetAllowUserResizing(false);
+		compartment->SetUserResizableDimensions(false, false, false);
 	}
 }
 

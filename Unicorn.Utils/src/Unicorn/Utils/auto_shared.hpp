@@ -86,6 +86,8 @@ namespace Utils
 
 			~auto_shared()
 			{
+				// TODO: Uncomment
+				/*
 				if (!mWeakSelf.expired())
 				{
 					throw
@@ -96,6 +98,7 @@ namespace Utils
 							"Use yield_shared(new T(...)) instead."
 						);
 				}
+				*/
 			}
 		private:
 			std::shared_ptr<T> mSharedSelf;

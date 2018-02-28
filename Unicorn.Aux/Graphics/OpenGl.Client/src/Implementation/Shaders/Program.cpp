@@ -129,6 +129,26 @@ void Program::GetUniform(GLint location, GLdouble *values)
 	Originals::gl_core::GetUniformdv(Id, location, values);
 }
 
+void Program::GetUniform(GLint location, GLsizei bufSize, GLfloat *values)
+{
+	Originals::gl_core::GetnUniformfv(Id, location, bufSize, values);
+}
+
+void Program::GetUniform(GLint location, GLsizei bufSize, GLint *values)
+{
+	Originals::gl_core::GetnUniformiv(Id, location, bufSize, values);
+}
+
+void Program::GetUniform(GLint location, GLsizei bufSize, GLuint *values)
+{
+	Originals::gl_core::GetnUniformuiv(Id, location, bufSize, values);
+}
+
+void Program::GetUniform(GLint location, GLsizei bufSize, GLdouble *values)
+{
+	Originals::gl_core::GetnUniformdv(Id, location, bufSize, values);
+}
+
 void Program::SetUniform(GLint location, GLfloat value)
 {
 	Originals::gl_core::ProgramUniform1f(Id, location, value);

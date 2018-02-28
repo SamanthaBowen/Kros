@@ -361,6 +361,11 @@ GLenum Context::PopError()
 		return Originals::gl_core::GetError();
 }
 
+GLenum Context::PopGraphicsResetStatus()
+{
+	return Originals::gl_core::GetGraphicsResetStatus();
+}
+
 bool Context::GetIsPrimitiveRestartEnabled()
 {
 	return Originals::gl_core::IsEnabled(GL_PRIMITIVE_RESTART);

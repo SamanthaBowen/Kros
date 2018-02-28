@@ -46,7 +46,9 @@ namespace OpenGl
 			void GetLevelParameter(GLint level, GLenum pname, GLint (&value)[]);
 
 			void GetImage(GLint level, GLenum format, GLenum type, GLvoid *img);
+			void GetImage(GLint level, GLenum format, GLenum type, GLsizei bufSize, GLvoid *img);
 			void GetCompressedImage(GLint lod, GLvoid *img);
+			void GetCompressedImage(GLint lod, GLsizei bufSize, GLvoid *img);
 
 			// TODO: vec1<GLsizei>, vec2<GLsizei>, vec3<GLsizei>
 			// TODO: Set{Compressed}{Sub}Image{1D,2D,3D}{Multisample}

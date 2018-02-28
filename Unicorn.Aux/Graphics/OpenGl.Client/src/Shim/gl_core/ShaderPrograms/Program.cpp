@@ -88,6 +88,26 @@ extern "C"
 		GetProgram(program).GetUniform(location, params);
 	}
 
+	void glGetnUniformfv(GLuint program, GLint location, GLsizei bufSize, GLfloat *params)
+	{
+		GetProgram(program).GetUniform(location, bufSize, params);
+	}
+
+	void glGetnUniformiv(GLuint program, GLint location, GLsizei bufSize, GLint *params)
+	{
+		GetProgram(program).GetUniform(location, bufSize, params);
+	}
+
+	void glGetnUniformuiv(GLuint program, GLint location, GLsizei bufSize, GLuint *params)
+	{
+		GetProgram(program).GetUniform(location, bufSize, params);
+	}
+
+	void glGetnUniformdv(GLuint program, GLint location, GLsizei bufSize, GLdouble *params)
+	{
+		GetProgram(program).GetUniform(location, bufSize, params);
+	}
+
 	GLint glGetUniformLocation(GLuint program, const GLchar *name)
 	{
 		return GetProgram(program).GetUniformLocation(name);
@@ -155,6 +175,10 @@ DEFINE_PROCEDURE(glGetUniformfv);
 DEFINE_PROCEDURE(glGetUniformiv);
 DEFINE_PROCEDURE(glGetUniformuiv);
 DEFINE_PROCEDURE(glGetUniformdv);
+DEFINE_PROCEDURE(glGetnUniformfv);
+DEFINE_PROCEDURE(glGetnUniformiv);
+DEFINE_PROCEDURE(glGetnUniformuiv);
+DEFINE_PROCEDURE(glGetnUniformdv);
 DEFINE_PROCEDURE(glGetUniformLocation);
 DEFINE_PROCEDURE(glAttachShader);
 DEFINE_PROCEDURE(glDetachShader);

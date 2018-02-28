@@ -62,9 +62,19 @@ void TextureTarget::GetImage(GLint level, GLenum format, GLenum type, GLvoid *im
 	Originals::gl_core::GetTexImage(GLenum(Name), level, format, type, img);
 }
 
+void TextureTarget::GetImage(GLint level, GLenum format, GLenum type, GLsizei bufSize, GLvoid *img)
+{
+	Originals::gl_core::GetnTexImage(GLenum(Name), level, format, type, bufSize, img);
+}
+
 void TextureTarget::GetCompressedImage(GLint lod, GLvoid *img)
 {
 	Originals::gl_core::GetCompressedTexImage(GLenum(Name), lod, img);
+}
+
+void TextureTarget::GetCompressedImage(GLint lod, GLsizei bufSize, GLvoid *img)
+{
+	Originals::gl_core::GetnCompressedTexImage(GLenum(Name), lod, bufSize, img);
 }
 
 void TextureTarget::SetImage1d(GLint level, GLint internalFormat, GLsizei width, GLint border, GLenum format, GLenum type, const GLvoid *data)

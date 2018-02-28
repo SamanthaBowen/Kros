@@ -49,9 +49,19 @@ extern "C"
 		GetTextureTarget(target).GetCompressedImage(lod, img);
 	}
 
+	void glGetnCompressedTexImage(GLenum target, GLint lod, GLsizei bufSize, GLvoid *img)
+	{
+		GetTextureTarget(target).GetCompressedImage(lod, bufSize, img);
+	}
+
 	void glGetTexImage(GLenum target, GLint level, GLenum format, GLenum type, GLvoid *img)
 	{
 		GetTextureTarget(target).GetImage(level, format, type, img);
+	}
+
+	void glGetnTexImage(GLenum target, GLint level, GLenum format, GLenum type, GLsizei bufSize, GLvoid *img)
+	{
+		GetTextureTarget(target).GetImage(level, format, type, bufSize, img);
 	}
 
 	// TODO: glTexImage*Multisample Variants
@@ -80,7 +90,9 @@ DEFINE_PROCEDURE(glCompressedTexImage3D);
 DEFINE_PROCEDURE(glCopyTexImage1D);
 DEFINE_PROCEDURE(glCopyTexImage2D);
 DEFINE_PROCEDURE(glGetCompressedTexImage);
+DEFINE_PROCEDURE(glGetnCompressedTexImage);
 DEFINE_PROCEDURE(glGetTexImage);
+DEFINE_PROCEDURE(glGetnTexImage);
 DEFINE_PROCEDURE(glTexImage1D);
 DEFINE_PROCEDURE(glTexImage2D);
 DEFINE_PROCEDURE(glTexImage3D);

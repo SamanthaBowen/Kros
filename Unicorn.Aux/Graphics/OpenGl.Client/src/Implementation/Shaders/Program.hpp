@@ -63,6 +63,11 @@ namespace OpenGl
 			void GetUniform(GLint location, GLuint *values);
 			void GetUniform(GLint location, GLdouble *values);
 
+			void GetUniform(GLint location, GLsizei bufSize, GLfloat *values);
+			void GetUniform(GLint location, GLsizei bufSize, GLint *values);
+			void GetUniform(GLint location, GLsizei bufSize, GLuint *values);
+			void GetUniform(GLint location, GLsizei bufSize, GLdouble *values);
+
 			void SetUniform(GLint location, GLfloat value);
 			void SetUniform(GLint location, GLint value);
 			void SetUniform(GLint location, GLuint value);

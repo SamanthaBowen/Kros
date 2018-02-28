@@ -224,6 +224,8 @@ namespace OpenGl
 			void PushError(GLenum error);
 			GLenum PeekError();
 			GLenum PopError();
+
+			GLenum PopGraphicsResetStatus();
 		private:
 			template <typename T>
 			void Draw(T &&drawCommand);

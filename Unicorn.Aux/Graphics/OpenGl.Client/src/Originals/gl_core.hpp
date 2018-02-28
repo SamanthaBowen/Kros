@@ -9,6 +9,7 @@
 #include "Originals/Macros.hpp"
 
 #include "gl_core/BufferObject.hpp"
+#include "gl_core/Context.hpp"
 #include "gl_core/Enable.hpp"
 #include "gl_core/Framebuffer.hpp"
 #include "gl_core/Get.hpp"
@@ -39,13 +40,6 @@ namespace Originals
 {
 	namespace gl_core
 	{
-		// Context
-		DECLARE_ORIGINAL_GL(DebugMessageCallback);
-		DECLARE_ORIGINAL_GL(DebugMessageControl);
-
-		// Error
-		DECLARE_ORIGINAL_GL(GetError);
-
 		// Vertex Array Object Drawing
 		DECLARE_ORIGINAL_GL(DrawArrays);
 		DECLARE_ORIGINAL_GL(DrawArraysInstancedBaseInstance);

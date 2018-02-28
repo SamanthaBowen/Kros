@@ -42,7 +42,9 @@ namespace Originals
 
 		// Image
 		DECLARE_ORIGINAL_GL(GetCompressedTexImage);
+		DECLARE_ORIGINAL_GL(GetnCompressedTexImage);
 		DECLARE_ORIGINAL_GL(GetTexImage);
+		DECLARE_ORIGINAL_GL(GetnTexImage);
 		DECLARE_ORIGINAL_GL(CompressedTexImage1D);
 		DECLARE_ORIGINAL_GL(CompressedTexImage2D);
 		DECLARE_ORIGINAL_GL(CompressedTexImage3D);

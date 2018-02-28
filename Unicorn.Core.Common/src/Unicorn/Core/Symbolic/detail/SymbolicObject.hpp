@@ -35,6 +35,10 @@ namespace Core
 		namespace detail
 		{
 			template <typename T> struct ValueTryGetter;
+
+			class NamespaceImpl;
+			class FunctionImpl;
+			class ProcedureImpl;
 		}
 
 		namespace Codecs
@@ -68,9 +72,9 @@ namespace Core
 						Utils::Text::utf8,
 						Symbol,
 						Utils::poly<Expressions::Expression>,
-						Namespace,
-						Function,
-						Procedure,
+						std::shared_ptr<detail::NamespaceImpl>,
+						std::shared_ptr<detail::FunctionImpl>,
+						std::shared_ptr<detail::ProcedureImpl>,
 						SymbolicCanonical,
 						std::shared_ptr<RemoteObject>
 					>;
@@ -78,24 +82,24 @@ namespace Core
 				// TODO: Make a conversion function from pretty Category to internal variant index.
 				enum class Category
 				{
-					Null					= 0x00,
-					Unit					= 0x01,
-					Bool					= 0x02,
-					Int64					= 0x03,
-					UInt64					= 0x04,
-					Float64					= 0x05,
-					Array					= 0x06,
-					List					= 0x07,
-					Set						= 0x08,
-					Struct					= 0x09,
-					Unicode					= 0x0A,
-					Symbol					= 0x0B,
-					Expression				= 0x0C,
-					Namespace				= 0x0D,
-					Function				= 0x0E,
-					Procedure				= 0x0F,
-					InstanceWithCanonical	= 0x10,
-					ReferencedTransient		= 0x11,
+					Null					= 0x00,		// Standard.nullable(union({}))
+					Unit					= 0x01,		// Standard.unit
+					Bool					= 0x02,		// Standard.bool
+					Int64					= 0x03,		// Standard.int(64)
+					UInt64					= 0x04,		// Standard.uint(64)
+					Float64					= 0x05,		// Standard.float(64)
+					Array					= 0x06,		// Standard.array(object)(?)
+					List					= 0x07,		// Standard.list(object)
+					Set						= 0x08,		// Standard.set(object)
+					Struct					= 0x09,		// Standard.struct(?)
+					Unicode					= 0x0A,		// Standard.unicode
+					Symbol					= 0x0B,		// Standard.Reflection.symbol
+					Expression				= 0x0C,		// Standard.Reflection.expression
+					Namespace				= 0x0D,		// Standard.namespace
+					Function				= 0x0E,		// Standard.function(?)(object)	= ?->object
+					Procedure				= 0x0F,		// Standard.procedure(object)	= object!
+					InstanceWithCanonical	= 0x10,		// ?
+					ReferencedTransient		= 0x11,		// ?
 				};
 
 				template <typename T>

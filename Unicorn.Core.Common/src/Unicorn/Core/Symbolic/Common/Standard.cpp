@@ -21,6 +21,7 @@ DEFINE_MEMBER(Standard, Object, "object");
 	DEFINE_MEMBER(Standard::Object, ConvertWith, "convertwith");
 
 DEFINE_MEMBER(Standard, Namespace, "namespace");
+	DEFINE_MEMBER(Standard::Namespace, Identifier, "identifier");
 
 DEFINE_MEMBER(Standard, Type, "type");
 	DEFINE_MEMBER(Standard::Type, Instance, "instance");

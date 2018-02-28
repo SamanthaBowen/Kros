@@ -97,32 +97,32 @@ SymbolicObject::SymbolicObject(const shared_ptr<Expression> &obj) :
 }
 
 SymbolicObject::SymbolicObject(const Namespace &obj) :
-	mVariant(obj)
+	mVariant(obj.mImpl)
 {
 }
 
 SymbolicObject::SymbolicObject(Namespace &&obj) :
-	mVariant(move(obj))
+	mVariant(move(obj.mImpl))
 {
 }
 
 SymbolicObject::SymbolicObject(const Function &obj) :
-	mVariant(obj)
+	mVariant(obj.mImpl)
 {
 }
 
 SymbolicObject::SymbolicObject(Function &&obj) :
-	mVariant(move(obj))
+	mVariant(move(obj.mImpl))
 {
 }
 
 SymbolicObject::SymbolicObject(const Procedure &obj) :
-	mVariant(obj)
+	mVariant(obj.mImpl)
 {
 }
 
 SymbolicObject::SymbolicObject(Procedure &&obj) :
-	mVariant(move(obj))
+	mVariant(move(obj.mImpl))
 {
 }
 
@@ -584,11 +584,11 @@ utf8 SymbolicObject::to_string() const
 		case Category::Expression:
 			return "expression\"" + Get<Category::Expression>()->ToString() + '\"';
 		case Category::Namespace:
-			return Get<Category::Namespace>().to_string();
+			return Namespace(Get<Category::Namespace>()).to_string();
 		case Category::Function:
-			return Get<Category::Function>().to_string();
+			return Function(Get<Category::Function>()).to_string();
 		case Category::Procedure:
-			return Get<Category::Procedure>().to_string();
+			return Procedure(Get<Category::Procedure>()).to_string();
 		case Category::InstanceWithCanonical:
 		{
 			auto &canonical = Get<Category::InstanceWithCanonical>();
@@ -720,7 +720,7 @@ bool ValueTryGetter<Namespace>::operator()(const SymbolicObject &obj, Namespace 
 	switch (obj.GetCatagory())
 	{
 		case SymbolicObject::Category::Namespace:
-			out = obj.Get<SymbolicObject::Category::Namespace>();
+			out = Namespace(obj.Get<SymbolicObject::Category::Namespace>());
 			return true;
 		default:
 			return false;
@@ -732,7 +732,7 @@ bool ValueTryGetter<Function>::operator()(const SymbolicObject &obj, Function &o
 	switch (obj.GetCatagory())
 	{
 		case SymbolicObject::Category::Function:
-			out = obj.Get<SymbolicObject::Category::Function>();
+			out = Function(obj.Get<SymbolicObject::Category::Function>());
 			return true;
 		default:
 			return false;
@@ -744,7 +744,7 @@ bool ValueTryGetter<Procedure>::operator()(const SymbolicObject &obj, Procedure 
 	switch (obj.GetCatagory())
 	{
 		case SymbolicObject::Category::Procedure:
-			out = obj.Get<SymbolicObject::Category::Procedure>();
+			out = Procedure(obj.Get<SymbolicObject::Category::Procedure>());
 			return true;
 		default:
 			return false;

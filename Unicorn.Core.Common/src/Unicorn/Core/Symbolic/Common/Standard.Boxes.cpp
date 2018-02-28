@@ -16,6 +16,7 @@ DEFINE_MEMBER(Standard::Boxes, Mutable, "mutable");
 
 DEFINE_MEMBER(Standard::Boxes, Intersection, "intersection");
 DEFINE_MEMBER(Standard::Boxes, Union, "union");
+DEFINE_MEMBER(Standard::Boxes, Nothing, "nothing");
 
 DEFINE_MEMBER(Standard::Boxes, Nullable, "nullable");
 DEFINE_MEMBER(Standard::Boxes, Optional, "optional");

@@ -51,7 +51,10 @@ namespace Symbolic
 				DECLARE_FIELD(ConvertWith);
 			}
 
-			DECLARE_GLOBAL_MEMBER_WITHOUT_INLINE_EXPRESSION(Standard, Namespace);
+			DECLARE_GLOBAL_NAMESPACE_WITHOUT_INLINE_EXPRESSION(Standard, Namespace)
+			{
+				DECLARE_FIELD(Identifier);
+			}
 
 			DECLARE_GLOBAL_NAMESPACE_WITHOUT_INLINE_EXPRESSION(Standard, Type)
 			{

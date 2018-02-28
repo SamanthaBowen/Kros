@@ -22,6 +22,11 @@ namespace Core
 		namespace detail
 		{
 			class FunctionImpl;
+			class LocalFunctionImpl;
+			class RemoteFunctionImpl;
+
+			template <typename>
+			struct ValueTryGetter;
 		}
 
 		namespace Codecs
@@ -33,13 +38,41 @@ namespace Core
 		class Function
 		{
 			friend class Core::Context;
+			friend class Symbolic::SymbolicObject;
 			friend class detail::FunctionImpl;
+			friend class detail::LocalFunctionImpl;
+			friend class detail::RemoteFunctionImpl;
+
+			template <typename>
+			friend struct detail::ValueTryGetter;
 
 			template <boost::endian::order EncodedOrder>
 			friend class Codecs::UniqueCodec;
 
 			public:
-				Function();
+				Function() = default;
+				Function(const Function &obj) = default;
+				Function(Function &&obj) = default;
+
+				explicit Function(std::function<SymbolicObject(SymbolicObject &&)> function);
+
+				/* TODO:
+				template <typename Tuple, typename... Args, std::size_t... I>
+				auto unsymbolize_tuple(Tuple&& tuple, std::index_sequence<I...> = std::make_index_sequence<sizeof...(Args)>)
+				{
+					return std::tuple(std::get<I>(tuple).Get<Args>()...);
+				}
+
+				template <typename Result, typename... Args>
+				Function export_tuple_function(Result (*f)(Args...))
+				{
+					auto g = [f](auto tuple)
+					{
+						return SymbolicObject(std::apply(f, unsymbolize_tuple(tuple)));
+					};
+					return Function(std::make_shared_please<LocalFunctionImpl>(g));
+				}
+				*/
 
 				// Implicit Conversions
 				// TODO: template <typename R, typename Arg> Function(std::function<R(Arg)> function);
@@ -53,6 +86,9 @@ namespace Core
 				bool operator<=(const Function &rhs) const;
 				bool operator>=(const Function &rhs) const;
 
+				Function &operator =(const Function &rhs) = default;
+				Function &operator =(Function &&rhs) = default;
+
 				size_t hash_code() const;
 				Utils::Text::utf8 to_string() const;
 
@@ -62,11 +98,12 @@ namespace Core
 			private:
 				std::shared_ptr<detail::FunctionImpl> mImpl;
 
+				Function(const std::shared_ptr<detail::FunctionImpl> &impl);
 				Function(std::shared_ptr<detail::FunctionImpl> &&impl);
 		};
 
-		inline Function::Function() :
-			mImpl(nullptr)
+		inline Function::Function(const std::shared_ptr<detail::FunctionImpl> &impl) :
+			mImpl(impl)
 		{
 		}
 

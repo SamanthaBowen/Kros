@@ -31,6 +31,7 @@ namespace Common
 
 			DECLARE_GLOBAL_MEMBER(Boxes, Intersection);
 			DECLARE_GLOBAL_MEMBER(Boxes, Union);
+			DECLARE_GLOBAL_MEMBER(Boxes, Nothing);
 
 			DECLARE_GLOBAL_MEMBER(Boxes, Nullable);
 			DECLARE_GLOBAL_MEMBER(Boxes, Optional);

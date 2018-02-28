@@ -18,14 +18,19 @@ namespace Core
 
 		namespace detail
 		{
+			class LocalProcedureImpl;
+			class RemoteProcedureImpl;
+
 			class ProcedureImpl :
 				public UniqueImpl, public std::enable_shared_from_this<ProcedureImpl>
 			{
+				friend class detail::LocalProcedureImpl;
+				friend class detail::RemoteProcedureImpl;
 				friend class Core::detail::RemoteObjectManager;
 
 				public:
-					SymbolicObject operator()();
-				protected:
+					virtual SymbolicObject operator()() = 0;
+				private:
 					inline ProcedureImpl(RemoteReference reference) :
 						UniqueImpl(reference)
 					{

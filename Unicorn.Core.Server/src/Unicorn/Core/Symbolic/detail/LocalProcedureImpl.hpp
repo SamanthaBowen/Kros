@@ -11,25 +11,32 @@ namespace Core
 {
 namespace Symbolic
 {
+	class Procedure;
+
 	namespace detail
 	{
 		class LocalProcedureImpl final :
 			public ProcedureImpl
 		{
+			friend class Symbolic::Procedure;
+
 			public:
+				template <typename F>
+				LocalProcedureImpl(F &&f);
+
 				virtual ~LocalProcedureImpl() = default;
 
 				virtual SymbolicObject operator()() override final;
 			private:
 				std::function<SymbolicObject()> mProcedure;
-
-				template <typename F>
-				inline LocalProcedureImpl(F f) :
-					ProcedureImpl(System::GetCurrentSystemLocalRuntime()),
-					mProcedure(std::move(f))
-				{
-				}
 		};
+
+		template <typename F>
+		inline LocalProcedureImpl::LocalProcedureImpl(F &&f) :
+			ProcedureImpl(System::GetCurrentSystemLocalRuntime()),
+			mProcedure(std::forward<F>(f))
+		{
+		}
 	}
 }
 }

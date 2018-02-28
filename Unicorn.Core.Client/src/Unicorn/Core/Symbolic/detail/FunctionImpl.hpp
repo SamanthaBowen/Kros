@@ -18,13 +18,18 @@ namespace Core
 
 		namespace detail
 		{
+			class LocalFunctionImpl;
+			class RemoteFunctionImpl;
+
 			class FunctionImpl :
 				public UniqueImpl, public std::enable_shared_from_this<FunctionImpl>
 			{
+				friend class detail::LocalFunctionImpl;
+				friend class detail::RemoteFunctionImpl;
 				friend class Core::detail::RemoteObjectManager;
 
 				public:
-					SymbolicObject operator()(SymbolicObject &&argument);
+					virtual SymbolicObject operator()(SymbolicObject &&argument) = 0;
 				private:
 					inline FunctionImpl(RemoteReference reference) :
 						UniqueImpl(reference)

@@ -22,6 +22,10 @@ namespace Core
 		namespace detail
 		{
 			class ProcedureImpl;
+			class RemoteProcedureImpl;
+
+			template <typename>
+			struct ValueTryGetter;
 		}
 
 		namespace Codecs
@@ -33,13 +37,22 @@ namespace Core
 		class Procedure
 		{
 			friend class Core::Context;
+			friend class Symbolic::SymbolicObject;
 			friend class detail::ProcedureImpl;
+			friend class detail::RemoteProcedureImpl;
+
+			template <typename>
+			friend struct detail::ValueTryGetter;
 
 			template <boost::endian::order EncodedOrder>
 			friend class Codecs::UniqueCodec;
 
 			public:
-				Procedure();
+				Procedure() = default;
+				Procedure(const Procedure &obj) = default;
+				Procedure(Procedure &&obj) = default;
+
+				explicit Procedure(std::function<SymbolicObject()> procedure);
 
 				// Implicit Conversions
 				// TODO: template <typename R> Procedure(R (&func)());
@@ -51,6 +64,9 @@ namespace Core
 				bool operator<=(const Procedure &rhs) const;
 				bool operator>=(const Procedure &rhs) const;
 
+				Procedure &operator =(const Procedure &rhs) = default;
+				Procedure &operator =(Procedure &&rhs) = default;
+
 				size_t hash_code() const;
 				Utils::Text::utf8 to_string() const;
 
@@ -60,11 +76,12 @@ namespace Core
 			private:
 				std::shared_ptr<detail::ProcedureImpl> mImpl;
 
+				Procedure(const std::shared_ptr<detail::ProcedureImpl> &impl);
 				Procedure(std::shared_ptr<detail::ProcedureImpl> &&impl);
 		};
 
-		inline Procedure::Procedure() :
-			mImpl(nullptr)
+		inline Procedure::Procedure(const std::shared_ptr<detail::ProcedureImpl> &impl) :
+			mImpl(impl)
 		{
 		}
 

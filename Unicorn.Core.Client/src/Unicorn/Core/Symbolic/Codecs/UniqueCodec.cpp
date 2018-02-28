@@ -17,19 +17,19 @@ using namespace Unicorn::Core::Symbolic::Codecs;
 template <boost::endian::order EncodedOrder>
 Namespace UniqueCodec<EncodedOrder>::ReadNamespace(RemoteReference ref) const
 {
-	return Namespace(RemoteObjectManager::GetInstance().UseSpecific<NamespaceImpl>(ref));
+	return Namespace(RemoteObjectManager::GetInstance().UseNamespace(ref));
 }
 
 template <boost::endian::order EncodedOrder>
 Function UniqueCodec<EncodedOrder>::ReadFunction(RemoteReference ref) const
 {
-	return Function(RemoteObjectManager::GetInstance().UseSpecific<FunctionImpl>(ref));
+	return Function(RemoteObjectManager::GetInstance().UseFunction(ref));
 }
 
 template <boost::endian::order EncodedOrder>
 Procedure UniqueCodec<EncodedOrder>::ReadProcedure(RemoteReference ref) const
 {
-	return Procedure(RemoteObjectManager::GetInstance().UseSpecific<ProcedureImpl>(ref));
+	return Procedure(RemoteObjectManager::GetInstance().UseProcedure(ref));
 }
 
 template <boost::endian::order EncodedOrder>

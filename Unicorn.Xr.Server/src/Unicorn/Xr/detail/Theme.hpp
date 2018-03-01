@@ -19,8 +19,7 @@ namespace detail
 
 			Ogre::FontPtr GetFont() const;
 
-			double GetOuterMargin() const;
-			double GetInnerMargin() const;
+			double GetPadding() const;
 
 			double GetFenceCornerThickness() const;
 			double GetFenceEdgeThickness() const;

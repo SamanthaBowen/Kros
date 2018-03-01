@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Widgets_Cell_hpp
-#define Unicorn_Xr_Widgets_Cell_hpp
+#ifndef Unicorn_Xr_Widgets_Compartment_hpp
+#define Unicorn_Xr_Widgets_Compartment_hpp
 
 #include <memory>
 #include <unordered_map>
@@ -64,8 +64,6 @@ namespace Widgets
 
 			boost::qvm::vec<double, 3> GetPadding() const;
 			boost::qvm::vec<double, 3> GetPaddingSizeDelta() const;
-			boost::qvm::vec<double, 3> GetMargin() const;
-			boost::qvm::vec<double, 3> GetMarginSizeDelta() const;
 		protected:
 			virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override;
 			virtual void HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch) override;
@@ -103,10 +101,13 @@ namespace Widgets
 			void HandleGrabStartedImpl(const std::shared_ptr<Gestures::Grab> &grab);
 			void HandleGrabEndedImpl(const std::shared_ptr<Gestures::Grab> &grab);
 
+			virtual void HandleThemeChanged() override;
 			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 			void HandleInnerPoseChanged(const Pose &newInnerPose);
-			void HandleInnerSizeChanged(const boost::qvm::vec<double, 3> &newInnerSize);
+			void HandleInnerSizeChanged();
 			void HandleGrabMove(std::shared_ptr<Gestures::Grab> grab, const Pose &oldPose, const Pose &newPose);
+
+			void UpdateSize();
 	};
 
 	inline void Compartment::SetUserResizableDimensions(bool x, bool y, bool z)

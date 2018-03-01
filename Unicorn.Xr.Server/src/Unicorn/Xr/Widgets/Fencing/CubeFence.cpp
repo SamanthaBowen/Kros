@@ -121,28 +121,49 @@ boost::optional<vec<bool, 3>> CubeFence::GetCornerInfo(const shared_ptr<Entity> 
 	return boost::none;
 }
 
+void CubeFence::HandleThemeChanged()
+{
+	UpdateFence();
+}
+
 void CubeFence::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
+	UpdateFence();
+}
+
+void CubeFence::UpdateFence()
+{
 	auto &&theme = GetTheme();
+	auto size = GetSize();
 	const auto cornerThickness = theme->GetFenceCornerThickness();
-	const auto &arrangementSize = newSize - cornerThickness * vec<double, 3>{{1, 1, 1}};
+	const auto cornerThicknessHalf = cornerThickness/2;
 
-	double width = X(arrangementSize);
-	double height = Y(arrangementSize);
-	double depth = Z(arrangementSize);
+	const double width = X(size);
+	const double height = Y(size);
+	const double depth = Z(size);
 
-	double x = width/2;
-	double y = height/2;
-	double z = depth/2;
+	const double cornerX = width/2 - cornerThicknessHalf;
+	const double cornerY = height/2 - cornerThicknessHalf;
+	const double cornerZ = depth/2 - cornerThicknessHalf;
 
-	mCornerX0Y0Z0->SetPose(Pose(-x, -y, -z));
-	mCornerX0Y0Z1->SetPose(Pose(-x, -y, z));
-	mCornerX0Y1Z0->SetPose(Pose(-x, y, -z));
-	mCornerX0Y1Z1->SetPose(Pose(-x, y, z));
-	mCornerX1Y0Z0->SetPose(Pose(x, -y, -z));
-	mCornerX1Y0Z1->SetPose(Pose(x, -y, z));
-	mCornerX1Y1Z0->SetPose(Pose(x, y, -z));
-	mCornerX1Y1Z1->SetPose(Pose(x, y, z));
+	mCornerX0Y0Z0->SetPose(Pose(-cornerX, -cornerY, -cornerZ));
+	mCornerX0Y0Z1->SetPose(Pose(-cornerX, -cornerY, cornerZ));
+	mCornerX0Y1Z0->SetPose(Pose(-cornerX, cornerY, -cornerZ));
+	mCornerX0Y1Z1->SetPose(Pose(-cornerX, cornerY, cornerZ));
+	mCornerX1Y0Z0->SetPose(Pose(cornerX, -cornerY, -cornerZ));
+	mCornerX1Y0Z1->SetPose(Pose(cornerX, -cornerY, cornerZ));
+	mCornerX1Y1Z0->SetPose(Pose(cornerX, cornerY, -cornerZ));
+	mCornerX1Y1Z1->SetPose(Pose(cornerX, cornerY, cornerZ));
+
+	const auto edgeThickness = theme->GetFenceEdgeThickness();
+	const auto edgeThicknessHalf = edgeThickness/2;
+
+	const double edgeX = width/2 - edgeThicknessHalf;
+	const double edgeY = height/2 - edgeThicknessHalf;
+	const double edgeZ = depth/2 - edgeThicknessHalf;
+	const double edgeWidth = width - 2*cornerThickness;
+	const double edgeHeight = height - 2*cornerThickness;
+	const double edgeDepth = depth - 2*cornerThickness;
 
 	const double tauDiv4 = acos(-1.0)/2;
 	auto &&rotx = rotx_quat(tauDiv4);
@@ -151,49 +172,49 @@ void CubeFence::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<doubl
 	auto &&rotym = roty_quat(-tauDiv4);
 	auto &&rotz = rotz_quat(tauDiv4);
 
-	width -= cornerThickness;
-	height -= cornerThickness;
-	depth -= cornerThickness;
+	mEdgeX0b00->SetPose(Pose(0, -edgeY, -edgeZ));
+	mEdgeX0b00->SetLength(edgeWidth);
+	mEdgeX0b01->SetPose(Pose(0, -edgeY, edgeZ));
+	mEdgeX0b01->SetLength(edgeWidth);
+	mEdgeX0b10->SetPose(Pose(0, edgeY, -edgeZ));
+	mEdgeX0b10->SetLength(edgeWidth);
+	mEdgeX0b11->SetPose(Pose(0, edgeY, edgeZ));
+	mEdgeX0b11->SetLength(edgeWidth);
 
-	mEdgeX0b00->SetPose(Pose(0, -y, -z));
-	mEdgeX0b00->SetLength(width);
-	mEdgeX0b01->SetPose(Pose(0, -y, z));
-	mEdgeX0b01->SetLength(width);
-	mEdgeX0b10->SetPose(Pose(0, y, -z));
-	mEdgeX0b10->SetLength(width);
-	mEdgeX0b11->SetPose(Pose(0, y, z));
-	mEdgeX0b11->SetLength(width);
+	mEdgeY0b00->SetPose(Pose(-edgeX, 0, -edgeZ, rotz));
+	mEdgeY0b00->SetLength(edgeHeight);
+	mEdgeY0b01->SetPose(Pose(-edgeX, 0, edgeZ, rotz));
+	mEdgeY0b01->SetLength(edgeHeight);
+	mEdgeY0b10->SetPose(Pose(edgeX, 0, -edgeZ, rotz));
+	mEdgeY0b10->SetLength(edgeHeight);
+	mEdgeY0b11->SetPose(Pose(edgeX, 0, edgeZ, rotz));
+	mEdgeY0b11->SetLength(edgeHeight);
 
-	mEdgeY0b00->SetPose(Pose(-x, 0, -z, rotz));
-	mEdgeY0b00->SetLength(height);
-	mEdgeY0b01->SetPose(Pose(-x, 0, z, rotz));
-	mEdgeY0b01->SetLength(height);
-	mEdgeY0b10->SetPose(Pose(x, 0, -z, rotz));
-	mEdgeY0b10->SetLength(height);
-	mEdgeY0b11->SetPose(Pose(x, 0, z, rotz));
-	mEdgeY0b11->SetLength(height);
+	mEdgeZ0b00->SetPose(Pose(-edgeX, -edgeY, 0, roty));
+	mEdgeZ0b00->SetLength(edgeDepth);
+	mEdgeZ0b01->SetPose(Pose(-edgeX, edgeY, 0, roty));
+	mEdgeZ0b01->SetLength(edgeDepth);
+	mEdgeZ0b10->SetPose(Pose(edgeX, -edgeY, 0, roty));
+	mEdgeZ0b10->SetLength(edgeDepth);
+	mEdgeZ0b11->SetPose(Pose(edgeX, edgeY, 0, roty));
+	mEdgeZ0b11->SetLength(edgeDepth);
 
-	mEdgeZ0b00->SetPose(Pose(-x, -y, 0, roty));
-	mEdgeZ0b00->SetLength(depth);
-	mEdgeZ0b01->SetPose(Pose(-x, y, 0, roty));
-	mEdgeZ0b01->SetLength(depth);
-	mEdgeZ0b10->SetPose(Pose(x, -y, 0, roty));
-	mEdgeZ0b10->SetLength(depth);
-	mEdgeZ0b11->SetPose(Pose(x, y, 0, roty));
-	mEdgeZ0b11->SetLength(depth);
+	const double faceWidth = width - edgeThickness;
+	const double faceHeight = height - edgeThickness;
+	const double faceDepth = depth - edgeThickness;
 
-	mFaceX0->SetPose(Pose(-x, 0, 0, roty));
-	mFaceX0->SetWidthAndHeight({{depth, height}});
-	mFaceX1->SetPose(Pose(x, 0, 0, rotym));
-	mFaceX1->SetWidthAndHeight({{depth, height}});
+	mFaceX0->SetPose(Pose(-edgeX, 0, 0, roty));
+	mFaceX0->SetWidthAndHeight({{faceDepth, faceHeight}});
+	mFaceX1->SetPose(Pose(edgeX, 0, 0, rotym));
+	mFaceX1->SetWidthAndHeight({{faceDepth, faceHeight}});
 
-	mFaceY0->SetPose(Pose(0, -y, 0, rotxm));
-	mFaceY0->SetWidthAndHeight({{width, depth}});
-	mFaceY1->SetPose(Pose(0, y, 0, rotx));
-	mFaceY1->SetWidthAndHeight({{width, depth}});
+	mFaceY0->SetPose(Pose(0, -edgeY, 0, rotxm));
+	mFaceY0->SetWidthAndHeight({{faceWidth, faceDepth}});
+	mFaceY1->SetPose(Pose(0, edgeY, 0, rotx));
+	mFaceY1->SetWidthAndHeight({{faceWidth, faceDepth}});
 
-	mFaceZ0->SetPose(Pose(0, 0, -z));
-	mFaceZ0->SetWidthAndHeight({{width, height}});
-	mFaceZ1->SetPose(Pose(0, 0, z, roty_quat(tauDiv4 * 2.0)));
-	mFaceZ1->SetWidthAndHeight({{width, height}});
+	mFaceZ0->SetPose(Pose(0, 0, -edgeZ));
+	mFaceZ0->SetWidthAndHeight({{faceWidth, faceHeight}});
+	mFaceZ1->SetPose(Pose(0, 0, edgeZ, roty_quat(tauDiv4 * 2.0)));
+	mFaceZ1->SetWidthAndHeight({{faceWidth, faceHeight}});
 }

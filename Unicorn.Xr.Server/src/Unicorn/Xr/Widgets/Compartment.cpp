@@ -1,3 +1,5 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include "Compartment.hpp"
 
 #include <cmath>
@@ -10,6 +12,7 @@
 #include "Unicorn/Xr/Widgets/Fencing/Fence.hpp"
 
 using namespace std;
+using namespace std::placeholders;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
@@ -26,11 +29,11 @@ Compartment::Compartment(shared_ptr<Widget> inner, shared_ptr<Fence> fence) :
 	mAllowUserMovement(false),
 	mUserResizableDimensions({false, false, false})
 {
-	mInnerPoseChangedConnection = mInner->AddPoseChangedHandler([this](auto &&o, auto &&n) { HandleInnerPoseChanged(n); });
-	mInnerSizeChangedConnection = mInner->AddSizeChangedHandler([this](auto &&o, auto &&n) { HandleInnerSizeChanged(n); });
+	mInnerPoseChangedConnection = mInner->AddPoseChangedHandler(bind(&Compartment::HandleInnerPoseChanged, this, _2));
+	mInnerSizeChangedConnection = mInner->AddSizeChangedHandler(bind(&Compartment::HandleInnerSizeChanged, this));
 
 	HandleInnerPoseChanged(mInner->GetPose());
-	HandleInnerSizeChanged(mInner->GetSize());
+	UpdateSize();
 
 	mFencePieceGrabChangedConnection =
 		mFence->AddPieceGrabChangedHandler
@@ -73,8 +76,7 @@ void Compartment::SetFenceVisible(bool fenceVisible)
 {
 	mFence->SetVisible(fenceVisible);
 
-	// TODO: Why add margin?
-	SetSize(mInner->GetSize() + GetMarginSizeDelta() + GetPaddingSizeDelta());
+	SetSize(mInner->GetSize() + GetPaddingSizeDelta());
 }
 
 bool Compartment::GetAllowUserMovement() const
@@ -104,7 +106,7 @@ bool Compartment::GetGrabbed() const
 
 boost::qvm::vec<double, 3> Compartment::GetPadding() const
 {
-	auto padding = GetTheme()->GetInnerMargin();
+	auto padding = GetTheme()->GetPadding();
 
 	return {padding, padding, padding};
 }
@@ -113,26 +115,12 @@ boost::qvm::vec<double, 3> Compartment::GetPaddingSizeDelta() const
 {
 	if (mFence->GetSpecifiedVisible())
 	{
-		auto padding2 = 2 * GetTheme()->GetInnerMargin();
+		auto padding2 = 2 * GetTheme()->GetPadding();
 
 		return {padding2, padding2, padding2};
 	}
 	else
 		return {0.0, 0.0, 0.0};
-}
-
-boost::qvm::vec<double, 3> Compartment::GetMargin() const
-{
-	auto margin = GetTheme()->GetFenceCornerThickness() / 2;
-
-	return {margin, margin, margin};
-}
-
-boost::qvm::vec<double, 3> Compartment::GetMarginSizeDelta() const
-{
-	auto margin2 = GetTheme()->GetFenceCornerThickness();
-
-	return {margin2, margin2, margin2};
 }
 
 void Compartment::HandleTouchStarted(const shared_ptr<Touch> &touch)
@@ -157,14 +145,7 @@ void Compartment::HandleGrabEnded(const shared_ptr<Grab> &grab)
 
 void Compartment::HandleGrabStartedImpl(const shared_ptr<Grab> &grab)
 {
-	// Throw out grab unless contained by grabbable fence piece or proper fitting in compartment.
-	if (grab->GetTarget().get() == this)
-	{
-		const auto &arrangementSize = GetSize() - GetMarginSizeDelta();
-
-		if (!Box(GetAbsolutePose(), arrangementSize).Contains(grab->GetSphere()))
-			return;
-	}
+	// TODO: If margins are ever implemented again, check if grab is inside arrangement size or inside fence piece.
 
 	bool firstGrab = false;
 
@@ -205,6 +186,11 @@ void Compartment::HandleGrabEndedImpl(const shared_ptr<Grab> &grab)
 		mGrabbedChanged(false);
 }
 
+void Compartment::HandleThemeChanged()
+{
+	UpdateSize();
+}
+
 void Compartment::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
 	mFence->SetSize(newSize);
@@ -215,11 +201,9 @@ void Compartment::HandleInnerPoseChanged(const Pose &newInnerPose)
 	SetPose(newInnerPose);
 }
 
-void Compartment::HandleInnerSizeChanged(const boost::qvm::vec<double, 3> &newInnerSize)
+void Compartment::HandleInnerSizeChanged()
 {
-	auto paddingMargin2 = GetPaddingSizeDelta() + GetMarginSizeDelta();
-
-	SetSize(newInnerSize + paddingMargin2);
+	UpdateSize();
 }
 
 void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, const Pose &newPose)
@@ -421,4 +405,9 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 			}
 		}
 	}
+}
+
+void Compartment::UpdateSize()
+{
+	SetSize(mInner->GetSize() + GetPaddingSizeDelta());
 }

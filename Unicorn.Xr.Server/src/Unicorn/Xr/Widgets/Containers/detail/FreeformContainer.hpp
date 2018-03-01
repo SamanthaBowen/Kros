@@ -44,8 +44,11 @@ namespace Widgets
 				virtual boost::qvm::vec<bool, 3> GetWidgetProgrammerResizableDimensions(const std::shared_ptr<Widget> &widget) const override;
 
 				virtual void UpdateCompartment(const std::shared_ptr<Widget> &widget, const std::shared_ptr<Compartment> &compartment) override;
+
+				virtual void HandleCompartmentResized(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 				virtual void HandleCompartmentReleased(const std::shared_ptr<Widget> &widget) override;
 
+				void ConstrainWidget(const std::shared_ptr<Widget> &widget);
 				void UpdateSizeSpecs();
 		};
 

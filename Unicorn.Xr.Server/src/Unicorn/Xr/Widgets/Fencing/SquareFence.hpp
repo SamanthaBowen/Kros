@@ -36,7 +36,10 @@ namespace Fencing
 
 			std::shared_ptr<Face> mFaceFront, mFaceBack;
 
+			virtual void HandleThemeChanged() override;
 			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+
+			void UpdateFence();
 	};
 }
 }

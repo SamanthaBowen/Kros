@@ -31,9 +31,9 @@ FreeformContainer<BaseContainer>::~FreeformContainer()
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget, bool keepPose)
+void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget, bool keepBox)
 {
-	if (!keepPose)
+	if (!keepBox)
 	{
 		auto current = BaseContainer::GetWidgets();
 
@@ -226,7 +226,18 @@ void FreeformContainer<BaseContainer>::UpdateCompartment(const shared_ptr<Widget
 }
 
 template <typename BaseContainer>
+void FreeformContainer<BaseContainer>::HandleCompartmentResized(const shared_ptr<Widget> &widget, const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+{
+}
+
+template <typename BaseContainer>
 void FreeformContainer<BaseContainer>::HandleCompartmentReleased(const std::shared_ptr<Widget> &widget)
+{
+	ConstrainWidget(widget);
+}
+
+template <typename BaseContainer>
+void FreeformContainer<BaseContainer>::ConstrainWidget(const std::shared_ptr<Widget> &widget)
 {
 	auto containerSize = BaseContainer::GetSize();
 	auto containerHalfSize = containerSize/2;

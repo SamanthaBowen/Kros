@@ -54,14 +54,14 @@ Box Container::GetArrangementBox(const std::shared_ptr<Widget> &widget) const
 {
 	const auto &compartment = mCompartmentsByWidget.at(widget);
 
-	return Box(widget->GetPose(), compartment->GetSize() - compartment->GetMarginSizeDelta());
+	return Box(widget->GetPose(), compartment->GetSize());
 }
 
 vec<double, 3> Container::GetArrangementSize(const std::shared_ptr<Widget> &widget) const
 {
 	const auto &compartment = mCompartmentsByWidget.at(widget);
 
-	return compartment->GetSize() - compartment->GetMarginSizeDelta();
+	return compartment->GetSize();
 }
 
 vec<double, 3> Container::GetMinimumArrangementSize(const shared_ptr<Widget> &widget) const

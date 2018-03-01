@@ -942,29 +942,24 @@ FontPtr Theme::GetFont() const
 	return mFont;
 }
 
-double Theme::GetOuterMargin() const
-{
-	return 0;
-}
-
-double Theme::GetInnerMargin() const
+double Theme::GetPadding() const
 {
 	return 0.02;
 }
 
 double Theme::GetFenceCornerThickness() const
 {
-	return 0.02;
+	return 1*cm;
 }
 
 double Theme::GetFenceEdgeThickness() const
 {
-	return 0.01;
+	return 0.5*cm;
 }
 
 double Theme::GetFenceFaceThickness() const
 {
-	return 0.005;
+	return 0.25*cm;
 }
 
 double Theme::GetButtonMinimumThickness() const

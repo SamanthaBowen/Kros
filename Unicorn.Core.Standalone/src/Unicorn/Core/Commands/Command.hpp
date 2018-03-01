@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Commands_Command_hpp
-#define Unicorn_Aux_Commands_Command_hpp
+#ifndef Unicorn_Core_Commands_Command_hpp
+#define Unicorn_Core_Commands_Command_hpp
 
 #include <memory>
 
 namespace Unicorn
 {
-namespace Aux
+namespace Core
 {
 namespace Commands
 {
@@ -24,7 +24,7 @@ namespace Commands
 
 #include "Target.hpp"
 
-inline bool Unicorn::Aux::Commands::Command::Execute(Unicorn::Aux::Commands::Target &target) const
+inline bool Unicorn::Core::Commands::Command::Execute(Unicorn::Aux::Commands::Target &target) const
 {
 	return target.TryIssueCommand(*this);
 }

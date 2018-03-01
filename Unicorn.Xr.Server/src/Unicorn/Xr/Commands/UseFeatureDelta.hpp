@@ -2,7 +2,7 @@
 #define Unicorn_Xr_Commands_UseFeatureDelta_hpp
 
 #include <memory>
-#include <Unicorn/Aux/Commands/Delta.hpp>
+#include <Unicorn/Aux/Editing/Delta.hpp>
 
 #include "Unicorn/Xr/Widgets/Features/Feature.hpp"
 
@@ -14,7 +14,7 @@ namespace Commands
 {
 	template <typename TFeature>
 	class UseFeatureDelta :
-		Aux::Commands::Delta
+		Aux::Editing::Delta
 	{
 		protected:
 			inline std::shared_ptr<TFeature> GetFeature()

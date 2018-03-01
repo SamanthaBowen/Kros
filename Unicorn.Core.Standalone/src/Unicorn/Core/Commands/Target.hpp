@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Commands_Target_hpp
-#define Unicorn_Aux_Commands_Target_hpp
+#ifndef Unicorn_Core_Commands_Target_hpp
+#define Unicorn_Core_Commands_Target_hpp
 
 namespace Unicorn
 {
-namespace Aux
+namespace Core
 {
 namespace Commands
 {
@@ -19,7 +19,5 @@ namespace Commands
 }
 }
 }
-
-#include "Command.hpp"
 
 #endif

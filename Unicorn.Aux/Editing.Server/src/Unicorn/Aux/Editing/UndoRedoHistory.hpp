@@ -1,14 +1,15 @@
-#ifndef Unicorn_Aux_Commands_UndoRedoHistory_hpp
-#define Unicorn_Aux_Commands_UndoRedoHistory_hpp
+#ifndef Unicorn_Aux_Editing_UndoRedoHistory_hpp
+#define Unicorn_Aux_Editing_UndoRedoHistory_hpp
 
 #include <vector>
+
 #include "Delta.hpp"
 
 namespace Unicorn
 {
 namespace Aux
 {
-namespace Commands
+namespace Editing
 {
 	class UndoRedoHistory
 	{

@@ -2,7 +2,7 @@
 #define Unicorn_Xr_Widgets_Features_FeatureBase_hpp
 
 #include <memory>
-#include <Unicorn/Aux/Commands/UndoRedoHistory.hpp>
+#include <Unicorn/Aux/Editing/UndoRedoHistory.hpp>
 
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 
@@ -27,10 +27,10 @@ namespace Features
 
 		private:
 			std::weak_ptr<FeatureBase> mSuperfeature;
-			std::shared_ptr<Aux::Commands::UndoRedoHistory> mUndoRedoHistory;
+			std::shared_ptr<Aux::Editing::UndoRedoHistory> mUndoRedoHistory;
 		protected:
 			FeatureBase(const Utils::Text::utf8 &name);
-			std::shared_ptr<Aux::Commands::UndoRedoHistory> GetUndoRedoHistory();
+			std::shared_ptr<Aux::Editing::UndoRedoHistory> GetUndoRedoHistory();
 	};
 }
 }

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Commands_Delta_hpp
-#define Unicorn_Aux_Commands_Delta_hpp
+#ifndef Unicorn_Aux_Editing_Delta_hpp
+#define Unicorn_Aux_Editing_Delta_hpp
 
 #include <memory>
 
@@ -7,7 +7,7 @@ namespace Unicorn
 {
 namespace Aux
 {
-namespace Commands
+namespace Editing
 {
 	class Command;
 

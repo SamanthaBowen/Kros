@@ -3,7 +3,7 @@
 using namespace std;
 
 using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Commands;
+using namespace Unicorn::Aux::Editing;
 
 using namespace Unicorn::Xr::Widgets::Features;
 

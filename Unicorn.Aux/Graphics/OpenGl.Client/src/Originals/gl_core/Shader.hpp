@@ -29,6 +29,7 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(GetShaderiv);
 		DECLARE_ORIGINAL_GL(GetShaderSource);
 		DECLARE_ORIGINAL_GL(ShaderSource);
+		DECLARE_ORIGINAL_GL(SpecializeShader);
 	}
 }
 }

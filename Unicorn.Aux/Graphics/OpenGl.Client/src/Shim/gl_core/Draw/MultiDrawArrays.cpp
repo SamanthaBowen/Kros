@@ -20,9 +20,16 @@ extern "C"
 		cerr << "glMultiDrawArraysIndirect not supported." << endl;
 		std::terminate();
 	}
+
+	void glMultiDrawArraysIndirectCount(GLenum mode, const void *indirect, GLintptr drawcount, GLsizei maxdrawcount, GLsizei stride)
+	{
+		cerr << "glMultiDrawArraysIndirectCount not supported." << endl;
+		std::terminate();
+	}
 }
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
 DEFINE_PROCEDURE(glMultiDrawArrays);
 DEFINE_PROCEDURE(glMultiDrawArraysIndirect);
+DEFINE_PROCEDURE(glMultiDrawArraysIndirectCount);

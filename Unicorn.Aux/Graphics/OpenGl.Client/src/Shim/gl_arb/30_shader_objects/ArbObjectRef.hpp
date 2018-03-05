@@ -11,7 +11,7 @@
 #include "Implementation/Shaders/Program.hpp"
 #include "Implementation/Shaders/Shader.hpp"
 
-#include "ArbObjectManager.hpp"
+#include <Shim/gl_arb/30_shader_objects/ArbObjectManager.hpp>
 
 namespace Unicorn
 {

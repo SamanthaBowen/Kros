@@ -6,8 +6,8 @@
 #define GL_GLEXT_PROTOTYPES
 #include <GL/glext.h>
 
-#include "ArbObjectManager.hpp"
-#include "ArbObjectRef.hpp"
+#include <Shim/gl_arb/30_shader_objects/ArbObjectManager.hpp>
+#include <Shim/gl_arb/30_shader_objects/ArbObjectRef.hpp>
 
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
 

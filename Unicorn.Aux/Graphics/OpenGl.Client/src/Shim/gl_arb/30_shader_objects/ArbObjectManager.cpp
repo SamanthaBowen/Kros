@@ -1,5 +1,4 @@
-#include "ArbObjectManager.hpp"
-
+#include <Shim/gl_arb/30_shader_objects/ArbObjectManager.hpp>
 #include <stdexcept>
 
 using namespace std;

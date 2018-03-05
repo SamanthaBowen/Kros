@@ -204,6 +204,24 @@ void Shader::Compile()
 	Originals::gl_core::CompileShader(Id);
 }
 
+void Shader::Specialize
+(
+	std::basic_string<GLchar> entryPoint,
+	GLuint constantsCount,
+	const GLuint (&constantIndexes)[],
+	const GLuint (&constantValues)[]
+)
+{
+	Originals::gl_core::SpecializeShader
+	(
+		Id,
+		entryPoint.c_str(),
+		constantsCount,
+		&constantIndexes[0],
+		&constantValues[0]
+	);
+}
+
 #define GL_GLEXT_PROTOTYPES
 #include <GL/glext.h>
 

@@ -10,6 +10,7 @@
 
 #include "gl_core/BufferObject.hpp"
 #include "gl_core/Context.hpp"
+#include "gl_core/Draw.hpp"
 #include "gl_core/Enable.hpp"
 #include "gl_core/Framebuffer.hpp"
 #include "gl_core/Get.hpp"
@@ -40,14 +41,6 @@ namespace Originals
 {
 	namespace gl_core
 	{
-		// Vertex Array Object Drawing
-		DECLARE_ORIGINAL_GL(DrawArrays);
-		DECLARE_ORIGINAL_GL(DrawArraysInstancedBaseInstance);
-		DECLARE_ORIGINAL_GL(DrawElements);
-		DECLARE_ORIGINAL_GL(DrawElementsBaseVertex);
-		DECLARE_ORIGINAL_GL(DrawRangeElements);
-		DECLARE_ORIGINAL_GL(DrawRangeElementsBaseVertex);
-
 		// Vertex Specification
 		DECLARE_ORIGINAL_GL(PrimitiveRestartIndex);
 		DECLARE_ORIGINAL_GL(ProvokingVertex);

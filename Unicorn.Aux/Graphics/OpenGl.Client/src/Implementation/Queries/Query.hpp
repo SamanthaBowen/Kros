@@ -10,6 +10,7 @@
 #endif
 
 #include "../IdentifiedObject.hpp"
+#include "../BufferObjects/BufferObject.hpp"
 
 namespace Unicorn
 {
@@ -29,7 +30,12 @@ namespace OpenGl
 		public:
 			// TODO: BeginConditionalRender
 			// TODO: EndConditionalRender
-			// TODO: GetParameter
+
+			// TODO: GetParameter (WATCH OUT, BEHAVIOR CHANGES BASED ON GL_QUERY_BUFFER BUFFER BINDING)
+			void WriteParameterToBufferInt(BufferObject buffer, GLenum pname, GLintptr offset);
+			void WriteParameterToBufferUint(BufferObject buffer, GLenum pname, GLintptr offset);
+			void WriteParameterToBufferInt64(BufferObject buffer, GLenum pname, GLintptr offset);
+			void WriteParameterToBufferUint64(BufferObject buffer, GLenum pname, GLintptr offset);
 		private:
 			constexpr Query(GLuint id) :
 				IdentifiedObject(GL_QUERY, id)

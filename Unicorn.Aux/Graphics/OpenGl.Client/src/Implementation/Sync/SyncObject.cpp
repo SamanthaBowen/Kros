@@ -1,4 +1,4 @@
-#include "SyncLayer.hpp"
+#include "SyncObject.hpp"
 
 #include "Originals/gl_core/Synchronization.hpp"
 

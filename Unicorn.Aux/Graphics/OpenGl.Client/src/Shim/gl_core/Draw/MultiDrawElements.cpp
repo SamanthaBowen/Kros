@@ -26,6 +26,12 @@ extern "C"
 		cerr << "glMultiDrawElementsIndirect not supported." << endl;
 		std::terminate();
 	}
+
+	void glMultiDrawElementsIndirectCount(GLenum mode, GLenum type, const void *indirect, GLintptr drawcount, GLsizei maxcount, GLsizei stride)
+	{
+		cerr << "glMultiDrawElementsIndirect not supported." << endl;
+		std::terminate();
+	}
 }
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
@@ -33,3 +39,4 @@ extern "C"
 DEFINE_PROCEDURE(glMutliDrawElements);
 DEFINE_PROCEDURE(glMultiDrawElementsBaseVertex);
 DEFINE_PROCEDURE(glMultiDrawElementsIndirect);
+DEFINE_PROCEDURE(glMultiDrawElementsIndirectCount);

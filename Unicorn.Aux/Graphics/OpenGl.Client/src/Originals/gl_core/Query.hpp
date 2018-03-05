@@ -37,6 +37,10 @@ namespace Originals
 		DECLARE_ORIGINAL_GL(GetQueryObjectuiv);
 		DECLARE_ORIGINAL_GL(GetQueryObjecti64v);
 		DECLARE_ORIGINAL_GL(GetQueryObjectui64v);
+		DECLARE_ORIGINAL_GL(GetQueryBufferObjectiv);
+		DECLARE_ORIGINAL_GL(GetQueryBufferObjectuiv);
+		DECLARE_ORIGINAL_GL(GetQueryBufferObjecti64v);
+		DECLARE_ORIGINAL_GL(GetQueryBufferObjectui64v);
 		DECLARE_ORIGINAL_GL(IsQuery);
 		DECLARE_ORIGINAL_GL(QueryCounter);
 	}

@@ -73,6 +73,6 @@ namespace detail
 }
 }
 
-#include "ArbObjectRef.hpp"
+#include <Shim/gl_arb/30_shader_objects/ArbObjectRef.hpp>
 
 #endif

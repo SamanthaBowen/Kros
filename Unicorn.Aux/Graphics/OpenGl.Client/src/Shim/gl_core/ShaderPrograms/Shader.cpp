@@ -1,10 +1,12 @@
 #include <iostream>
+#include <Unicorn/Utils/Plusplus.hpp>
 
 #include "Implementation/Context.hpp"
 #include "Implementation/ProcedureMap.hpp"
 #include <GL/glcorearb.h>
 
 using namespace std;
+using namespace Unicorn::Utils::Plusplus;
 
 using namespace Unicorn::Aux::Graphics::OpenGl;
 using namespace Unicorn::Aux::Graphics::OpenGl::detail;
@@ -95,6 +97,24 @@ extern "C"
 	}
 
 	// TODO: glShaderBinary
+
+	void glSpecializeShader
+	(
+		GLuint shader,
+		const GLchar *pEntryPoint,
+		GLuint numSpecializationConstants,
+		const GLuint *pConstantIndex,
+		const GLuint *pConstantValue
+	)
+	{
+		GetShader(shader).Specialize
+		(
+			basic_string<GLchar>(pEntryPoint),
+			numSpecializationConstants,
+			as_array(pConstantIndex),
+			as_array(pConstantValue)
+		);
+	}
 }
 
 #define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
@@ -106,3 +126,4 @@ DEFINE_PROCEDURE(glGetShaderInfoLog);
 DEFINE_PROCEDURE(glGetShaderSource);
 DEFINE_PROCEDURE(glShaderSource);
 DEFINE_PROCEDURE(glCompileShader);
+DEFINE_PROCEDURE(glSpecializeShader);

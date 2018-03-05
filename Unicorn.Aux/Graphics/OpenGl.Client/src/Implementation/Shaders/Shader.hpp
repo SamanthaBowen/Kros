@@ -44,6 +44,15 @@ namespace OpenGl
 			void SetSource(std::vector<std::basic_string<GLchar>> sources);
 
 			void Compile();
+
+			// TODO: Interweaved Array View?
+			void Specialize
+			(
+				std::basic_string<GLchar> entryPoint,
+				GLuint constantsCount,
+				const GLuint (&constantIndexes)[],
+				const GLuint (&constantValues)[]
+			);
 		private:
 			ShaderLayer *const mLayer;
 

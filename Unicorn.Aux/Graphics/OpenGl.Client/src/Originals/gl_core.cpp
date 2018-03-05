@@ -120,32 +120,6 @@ DEFINE_ORIGINAL_GL(PointSize);
 DEFINE_ORIGINAL_GL(PolygonMode);
 DEFINE_ORIGINAL_GL(PolygonOffset);
 
-// Queries
-DEFINE_ORIGINAL_GL(BeginConditionalRender);
-DEFINE_ORIGINAL_GL(BeginQuery);
-DEFINE_ORIGINAL_GL(BeginQueryIndexed);
-DEFINE_ORIGINAL_GL(DeleteQueries);
-DEFINE_ORIGINAL_GL(EndConditionalRender);
-DEFINE_ORIGINAL_GL(EndQuery);
-DEFINE_ORIGINAL_GL(EndQueryIndexed);
-DEFINE_ORIGINAL_GL(GenQueries);
-DEFINE_ORIGINAL_GL(GetQueryiv);
-DEFINE_ORIGINAL_GL(GetQueryIndexediv);
-DEFINE_ORIGINAL_GL(GetQueryObjectiv);
-DEFINE_ORIGINAL_GL(GetQueryObjectuiv);
-DEFINE_ORIGINAL_GL(GetQueryObjecti64v);
-DEFINE_ORIGINAL_GL(GetQueryObjectui64v);
-DEFINE_ORIGINAL_GL(IsQuery);
-DEFINE_ORIGINAL_GL(QueryCounter);
-
-// Shaders
-DEFINE_ORIGINAL_GL(CompileShader);
-DEFINE_ORIGINAL_GL(CreateShader);
-DEFINE_ORIGINAL_GL(DeleteShader);
-DEFINE_ORIGINAL_GL(GetShaderiv);
-DEFINE_ORIGINAL_GL(GetShaderSource);
-DEFINE_ORIGINAL_GL(ShaderSource);
-
 // Transform Feedbacks
 DEFINE_ORIGINAL_GL(BeginTransformFeedback);
 DEFINE_ORIGINAL_GL(BindTransformFeedback);
@@ -169,13 +143,6 @@ DEFINE_ORIGINAL_GL(VertexAttribLFormat);
 DEFINE_ORIGINAL_GL(VertexAttribPointer);
 DEFINE_ORIGINAL_GL(VertexAttribIPointer);
 DEFINE_ORIGINAL_GL(VertexAttribLPointer);
-
-DEFINE_ORIGINAL_GL(DrawArrays);
-DEFINE_ORIGINAL_GL(DrawArraysInstancedBaseInstance);
-DEFINE_ORIGINAL_GL(DrawElements);
-DEFINE_ORIGINAL_GL(DrawElementsBaseVertex);
-DEFINE_ORIGINAL_GL(DrawRangeElements);
-DEFINE_ORIGINAL_GL(DrawRangeElementsBaseVertex);
 
 // Vertex Specification
 DEFINE_ORIGINAL_GL(PrimitiveRestartIndex);

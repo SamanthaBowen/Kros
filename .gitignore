@@ -6,11 +6,15 @@
 
 # Binary Output Files
 /Unicorn.Utils/Debug/
-/Unicorn.Core.Server/Debug/
+/Unicorn.Utils.Test/Debug/
+/Unicorn.Core.Common/Debug/
 /Unicorn.Core.Client/Debug/
+/Unicorn.Core.Server/Debug/
 /Unicorn.Xr.Server/Debug/
 /Unicorn.Aux/Clipboards.Server/Debug/
-/Unicorn.Aux/Commands.Server/Debug/
+/Unicorn.Aux/Editing.Server/Debug/
+/Unicorn.Aux/Graphics/Colors.Client/Debug/
+/Unicorn.Aux/Graphics/OpenGl.Client/Debug/
 
 # External Libraries
 **/external/

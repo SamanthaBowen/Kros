@@ -1,3 +1,15 @@
 [submodule "modified-external/OIS"]
 	path = modified-external/OIS
 	url = https://github.com/wgois/OIS.git
+[submodule "external/boost"]
+	path = external/boost
+	url = https://github.com/boostorg/boost.git
+[submodule "external/libancillary"]
+	path = external/libancillary
+	url = https://gitorious.org/libancillary/libancillary.git
+[submodule "external/glslang"]
+	path = external/glslang
+	url = https://github.com/KhronosGroup/glslang.git
+[submodule "external/openvr"]
+	path = external/openvr
+	url = https://github.com/ValveSoftware/openvr.git

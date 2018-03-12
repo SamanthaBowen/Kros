@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION, 3.1)
+
+project("Unicorn C++ Utils" CXX)
+
+file(GLOB UnicornUtils_Src "src/.cpp")
+add_library("unicorn-utils" SHARED UnicornUtils_Src)

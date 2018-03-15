@@ -21,6 +21,8 @@ extern "C"
 	const char *glXQueryExtensionsString(Display *dpy, int screen)
 	{
 		static const auto original = Originals::GetOriginalGlx<decltype(glXQueryExtensionsString)>("glXQueryExtensionsString");
+
+		cout << "Called glXQueryExtensionsString." << endl;
 		return original(dpy, screen);
 	}
 

@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include "Originals/gl_core/Program.hpp"
+#include "Originals/gl_arb/178_gpu_shader_int64.hpp"
 
 using namespace std;
 using namespace glm;
@@ -129,6 +130,16 @@ void Program::GetUniform(GLint location, GLdouble *values)
 	Originals::gl_core::GetUniformdv(Id, location, values);
 }
 
+void Program::GetUniform(GLint location, GLint64 *values)
+{
+	Originals::gl_arb_178::GetUniformi64v(Id, location, values);
+}
+
+void Program::GetUniform(GLint location, GLuint64 *values)
+{
+	Originals::gl_arb_178::GetUniformui64v(Id, location, values);
+}
+
 void Program::GetUniform(GLint location, GLsizei bufSize, GLfloat *values)
 {
 	Originals::gl_core::GetnUniformfv(Id, location, bufSize, values);
@@ -149,6 +160,16 @@ void Program::GetUniform(GLint location, GLsizei bufSize, GLdouble *values)
 	Originals::gl_core::GetnUniformdv(Id, location, bufSize, values);
 }
 
+void Program::GetUniform(GLint location, GLsizei bufSize, GLint64 *values)
+{
+	Originals::gl_arb_178::GetnUniformi64v(Id, location, bufSize, values);
+}
+
+void Program::GetUniform(GLint location, GLsizei bufSize, GLuint64 *values)
+{
+	Originals::gl_arb_178::GetnUniformui64v(Id, location, bufSize, values);
+}
+
 void Program::SetUniform(GLint location, GLfloat value)
 {
 	Originals::gl_core::ProgramUniform1f(Id, location, value);
@@ -162,6 +183,16 @@ void Program::SetUniform(GLint location, GLint value)
 void Program::SetUniform(GLint location, GLuint value)
 {
 	Originals::gl_core::ProgramUniform1ui(Id, location, value);
+}
+
+void Program::SetUniform(GLint location, GLint64 value)
+{
+	Originals::gl_arb_178::ProgramUniform1i64(Id, location, value);
+}
+
+void Program::SetUniform(GLint location, GLuint64 value)
+{
+	Originals::gl_arb_178::ProgramUniform1ui64(Id, location, value);
 }
 
 void Program::SetUniform(GLint location, const mat2 &values, bool transposed)
@@ -194,6 +225,16 @@ void Program::SetUniform(GLint location, const GLuint *values, size_t count)
 	Originals::gl_core::ProgramUniform1uiv(Id, location, count, values);
 }
 
+void Program::SetUniform(GLint location, const GLint64 *values, size_t count)
+{
+	Originals::gl_arb_178::ProgramUniform1i64v(Id, location, count, values);
+}
+
+void Program::SetUniform(GLint location, const GLuint64 *values, size_t count)
+{
+	Originals::gl_arb_178::ProgramUniform1ui64v(Id, location, count, values);
+}
+
 void Program::SetUniform(GLint location, const array<GLfloat, 2> *values, size_t count)
 {
 	Originals::gl_core::ProgramUniform2fv(Id, location, count, &values[0][0]);
@@ -207,6 +248,16 @@ void Program::SetUniform(GLint location, const array<GLint, 2> *values, size_t c
 void Program::SetUniform(GLint location, const array<GLuint, 2> *values, size_t count)
 {
 	Originals::gl_core::ProgramUniform2uiv(Id, location, count, &values[0][0]);
+}
+
+void Program::SetUniform(GLint location, const array<GLint64, 2> *values, size_t count)
+{
+	Originals::gl_arb_178::ProgramUniform2i64v(Id, location, count, &values[0][0]);
+}
+
+void Program::SetUniform(GLint location, const array<GLuint64, 2> *values, size_t count)
+{
+	Originals::gl_arb_178::ProgramUniform2ui64v(Id, location, count, &values[0][0]);
 }
 
 void Program::SetUniform(GLint location, const array<GLfloat, 3> *values, size_t count)
@@ -224,6 +275,16 @@ void Program::SetUniform(GLint location, const array<GLuint, 3> *values, size_t 
 	Originals::gl_core::ProgramUniform3uiv(Id, location, count, &values[0][0]);
 }
 
+void Program::SetUniform(GLint location, const array<GLint64, 3> *values, size_t count)
+{
+	Originals::gl_arb_178::ProgramUniform3i64v(Id, location, count, &values[0][0]);
+}
+
+void Program::SetUniform(GLint location, const array<GLuint64, 3> *values, size_t count)
+{
+	Originals::gl_arb_178::ProgramUniform3ui64v(Id, location, count, &values[0][0]);
+}
+
 void Program::SetUniform(GLint location, const array<GLfloat, 4> *values, size_t count)
 {
 	Originals::gl_core::ProgramUniform4fv(Id, location, count, &values[0][0]);
@@ -237,6 +298,16 @@ void Program::SetUniform(GLint location, const array<GLint, 4> *values, size_t c
 void Program::SetUniform(GLint location, const array<GLuint, 4> *values, size_t count)
 {
 	Originals::gl_core::ProgramUniform4uiv(Id, location, count, &values[0][0]);
+}
+
+void Program::SetUniform(GLint location, const array<GLint64, 4> *values, size_t count)
+{
+	Originals::gl_arb_178::ProgramUniform4i64v(Id, location, count, &values[0][0]);
+}
+
+void Program::SetUniform(GLint location, const array<GLuint64, 4> *values, size_t count)
+{
+	Originals::gl_arb_178::ProgramUniform4ui64v(Id, location, count, &values[0][0]);
 }
 
 void Program::SetUniform(GLint location, const mat2 *values, size_t count, bool transposed)

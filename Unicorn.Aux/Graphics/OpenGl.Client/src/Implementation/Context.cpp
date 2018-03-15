@@ -46,18 +46,7 @@ Context::Context() :
 	OriginalGet(GL_MAJOR_VERSION, &mVersion.Major);
 	OriginalGet(GL_MINOR_VERSION, &mVersion.Minor);
 
-	// Extensions
-
-	int extensionsCount;
-	OriginalGet(GL_NUM_EXTENSIONS, &extensionsCount);
-	mExtensions.reserve(extensionsCount);
-
-	for (int i = 0; i < extensionsCount; ++i)
-	{
-		const GLubyte *extensionName;
-		OriginalGet(GL_EXTENSIONS, i, &extensionName);
-		mExtensions.push_back(Extension(string((const char *)(extensionName))));
-	}
+	cout << "Unicorn OpenGL Version: \"" << mVersion.Name << "\" " << mVersion.Major << "." << mVersion.Minor << endl;
 }
 
 const Version &Context::GetVersion()
@@ -79,11 +68,6 @@ Context::ProfileMask Context::GetProfileMask()
 	OriginalGet(GL_CONTEXT_PROFILE_MASK, (int*)(&profileMask));
 
 	return profileMask;
-}
-
-const vector<Extension> &Context::GetExtensions()
-{
-	return mExtensions;
 }
 
 // TODO: Clip Distances

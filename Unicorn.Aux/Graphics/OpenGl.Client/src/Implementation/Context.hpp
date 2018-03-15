@@ -20,7 +20,6 @@
 #include <glm/glm.hpp>
 
 #include "Version.hpp"
-#include "Extension.hpp"
 
 #include "Convert.hpp"
 #include "OriginalGet.hpp"
@@ -29,6 +28,7 @@
 #include "PointerObject.hpp"
 
 #include "BufferObjects/BufferObjectLayer.hpp"
+#include "Extensions/ExtensionLayer.hpp"
 #include "Framebuffers/FramebufferLayer.hpp"
 #include "Queries/QueryLayer.hpp"
 #include "Renderbuffers/RenderbufferLayer.hpp"
@@ -79,10 +79,10 @@ namespace OpenGl
 			};
 		private:
 			Version mVersion;
-			std::vector<Extension> mExtensions;
 
 			BufferObjectLayer mBufferObjectLayer;
 			DebugLayer mDebugLayer;
+			ExtensionLayer mExtensionLayer;
 			FramebufferLayer mFramebufferLayer;
 			PostFragmentLayer mPostFragmentLayer;
 			QueryLayer mQueryLayer;
@@ -107,7 +107,6 @@ namespace OpenGl
 			const Version &GetVersion();
 			Flags GetFlags();
 			ProfileMask GetProfileMask();
-			const std::vector<Extension> &GetExtensions();
 
 			inline BufferObjectLayer *GetBufferObjectLayer()
 			{
@@ -117,6 +116,11 @@ namespace OpenGl
 			inline DebugLayer *GetDebugLayer()
 			{
 				return &mDebugLayer;
+			}
+
+			inline ExtensionLayer *GetExtensionLayer()
+			{
+				return &mExtensionLayer;
 			}
 
 			inline FramebufferLayer *GetFramebufferLayer()
@@ -285,9 +289,6 @@ namespace OpenGl
 			case GL_CONTEXT_PROFILE_MASK:
 				detail::Convert(GetProfileMask(), params);
 				break;
-			case GL_NUM_EXTENSIONS:
-				detail::Convert(GetExtensions().size(), params);
-				break;
 
 			// Buffer Objects
 			case GL_ARRAY_BUFFER_BINDING:
@@ -343,6 +344,14 @@ namespace OpenGl
 			case GL_MAX_TRANSFORM_FEEDBACK_BUFFERS:
 			case GL_MAX_UNIFORM_BUFFER_BINDINGS:
 				detail::Convert(mBufferObjectLayer.GetBufferObjectTargetByParameter(pname).GetMaxBindings(), params);
+				break;
+
+			// Extensions
+			case GL_EXTENSIONS:
+				detail::Convert(GetExtensionLayer()->GetActiveExtensionsString(), params);
+				break;
+			case GL_NUM_EXTENSIONS:
+				detail::Convert(GetExtensionLayer()->GetActiveExtensions().size(), params);
 				break;
 
 			// Framebuffers
@@ -560,13 +569,13 @@ namespace OpenGl
 	{
 		switch (pname)
 		{
-			// Context
+			// Extensions
 			case GL_EXTENSIONS:
 			{
-				const auto &extensions = GetExtensions();
+				const auto &extensions = GetExtensionLayer()->GetActiveExtensions();
 
 				if (index < extensions.size())
-					detail::Convert(extensions[index].Name, params);
+					detail::Convert(extensions[index].GetName().GetFullName(), params);
 				else
 				{
 					detail::Convert(0, params);

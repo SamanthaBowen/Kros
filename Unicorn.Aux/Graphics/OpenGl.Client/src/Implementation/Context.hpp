@@ -193,6 +193,8 @@ namespace OpenGl
 				return PointerObject<const void *>(ptr);
 			}
 
+			GLsizei GetMaxSamples();
+
 			bool GetIsPrimitiveRestartEnabled();
 			void SetIsPrimitiveRestartEnabled(bool enabled);
 
@@ -237,9 +239,6 @@ namespace OpenGl
 
 	/* TODO: Get
 		// Core
-			// Texture Layer (Deprecated?)
-			GL_MAX_SAMPLES
-
 			// Tess Weirdness
 			GL_PATCH_VERTICES
 			GL_MAX_TESS_GEN_LEVEL
@@ -273,7 +272,7 @@ namespace OpenGl
 	{
 		switch (pname)
 		{
-			// Context Info
+			// Context
 			case GL_VERSION:
 				detail::Convert(GetVersion().Name, params);
 				break;
@@ -288,6 +287,9 @@ namespace OpenGl
 				break;
 			case GL_CONTEXT_PROFILE_MASK:
 				detail::Convert(GetProfileMask(), params);
+				break;
+			case GL_MAX_SAMPLES:
+				detail::Convert(GetMaxSamples(), params);
 				break;
 
 			// Buffer Objects

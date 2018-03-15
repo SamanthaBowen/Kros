@@ -68,6 +68,7 @@ Context::ProfileMask Context::GetProfileMask()
 	OriginalGet(GL_CONTEXT_PROFILE_MASK, (int*)(&profileMask));
 
 	return profileMask;
+	//return Context::ProfileMask::CoreProfile;
 }
 
 // TODO: Clip Distances
@@ -348,6 +349,14 @@ GLenum Context::PopError()
 GLenum Context::PopGraphicsResetStatus()
 {
 	return Originals::gl_core::GetGraphicsResetStatus();
+}
+
+GLsizei Context::GetMaxSamples()
+{
+	GLsizei maxSamples;
+
+	OriginalGet(GL_MAX_SAMPLES, &maxSamples);
+	return maxSamples;
 }
 
 bool Context::GetIsPrimitiveRestartEnabled()

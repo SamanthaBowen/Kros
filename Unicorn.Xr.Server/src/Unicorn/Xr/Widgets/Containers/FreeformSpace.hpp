@@ -19,6 +19,11 @@ namespace Containers
 
 	/*!
 		\brief A 3D spatial container where the Widgets' Poses are set by the programmer (or user).
+
+		The size of each Widget can be controlled with one of these modes:
+			* Preferred
+			* Manual
+			* User-Controlled
 	*/
 	class FreeformSpace :
 		public detail::FreeformContainer<Space>

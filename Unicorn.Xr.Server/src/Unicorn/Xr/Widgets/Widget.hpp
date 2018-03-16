@@ -96,6 +96,11 @@ namespace Xr
 				template <typename Func>
 				void RemovePreferredSizeChangedHandler(Func &&func) { mSizePreferredChanged.disconnect(func); }
 
+				template <typename Func>
+				boost::signals2::connection AddIsAutoSizedChangedHandler(Func &&func) { return mIsAutoSizedChanged.connect(func); }
+				template <typename Func>
+				void RemoveIsAutoSizedChangedHandler(Func &&func) { mIsAutoSizedChanged.disconnect(func); }
+
 				virtual std::optional<Flow::ContentFlow> GetSpecifiedFlow() const override;
 				void SetFlow(std::optional<Flow::ContentFlow> flow);
 
@@ -151,6 +156,7 @@ namespace Xr
 				boost::qvm::vec<double, 3> mSizePreferred;
 				boost::qvm::vec<double, 3> mSizeMaximum;
 
+				boost::signals2::signal<void (bool, bool)> mIsAutoSizedChanged;
 				bool mIsAutoSized;
 
 				std::optional<Flow::ContentFlow> mFlowSpecified;

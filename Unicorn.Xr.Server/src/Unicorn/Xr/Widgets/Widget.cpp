@@ -141,11 +141,16 @@ void Widget::SetPreferredSize(const vec<double, 3> &preferredSize)
 
 void Widget::SetIsAutoSized(bool isAutoSized)
 {
-	mIsAutoSized = isAutoSized;
+	auto oldIsAutoSized = exchange(mIsAutoSized, isAutoSized);
 
-	// Only directly set size if AutoSized and widget is not a container item.
-	if (mIsAutoSized && !GetContainer())
-		SetSizeInternal(mSizePreferred);
+	if (oldIsAutoSized != isAutoSized)
+	{
+		// Only directly set size if AutoSized and widget is not a container item.
+		if (mIsAutoSized && !GetContainer())
+			SetSizeInternal(mSizePreferred);
+
+		mIsAutoSizedChanged(oldIsAutoSized, isAutoSized);
+	}
 }
 
 optional<ContentFlow> Widget::GetSpecifiedFlow() const

@@ -23,6 +23,19 @@ namespace Containers
 
 	/*!
 		\brief A 3D spatial container where the Widgets are arranged along a set direction.
+
+		The across component of the size of each Widget can be controlled with one of these modes:
+			* Max
+			* Preferred
+			* Manual
+			* User-Controlled
+
+		The along component of the size of each Widget can be controlled with one of these modes:
+			* Preferred
+			* Max
+			* Manual
+			* Max User-Controlled
+			* User-Controlled
 	*/
 	class LinearSpace :
 		public detail::LinearContainer<Space>

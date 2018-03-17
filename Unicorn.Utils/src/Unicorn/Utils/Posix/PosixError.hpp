@@ -13,6 +13,7 @@ namespace Posix
 		std::exception
 	{
 		public:
+			static int GetCurrentErrorNumber();
 			static PosixError GetCurrent();
 
 			inline PosixError(int errorNumber) :
@@ -25,10 +26,22 @@ namespace Posix
 			int mErrorCode;
 	};
 
-	inline int check(int result)
+	template <typename T>
+	inline T check(T result)
 	{
 		if (result == -1)
 			throw PosixError::GetCurrent();
+
+		return result;
+	}
+
+	template <typename T>
+	inline T check(T result, int &errorNumber)
+	{
+		if (result == -1)
+			errorNumber = PosixError::GetCurrentErrorNumber();
+		else
+			errorNumber = 0;
 
 		return result;
 	}

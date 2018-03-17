@@ -6,9 +6,14 @@
 using namespace std;
 using namespace Unicorn::Utils::Posix;
 
+int PosixError::GetCurrentErrorNumber()
+{
+	return errno;
+}
+
 PosixError PosixError::GetCurrent()
 {
-	return PosixError(errno);
+	return PosixError(GetCurrentErrorNumber());
 }
 
 const char *PosixError::what() const noexcept

@@ -8,6 +8,9 @@
 #include <Unicorn/Utils/unaligned.hpp>
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
+#include "SetupHandler.hpp"
+#include "MajorOpcode.hpp"
+
 using namespace std;
 
 using namespace Unicorn::Utils;
@@ -47,49 +50,9 @@ namespace
 {
 	// Reference: https://cgit.freedesktop.org/xorg/proto/xproto/tree/Xproto.h
 
-	// TODO: Commands?
-
-	struct Version
-	{
-		uint16_t Major;
-		uint16_t Minor;
-	};
-
-	enum class ByteOrder :
-		uint8_t
-	{
-		BigEndian = 'B',
-		LittleEndian = 'l'
-	};
-
-	struct ClientSetupHeader
-	{
-		ByteOrder ByteOrder;
-		uint8_t Pad0;
-		Version Version;
-		uint16_t AuthenticationProtocolLength;
-		uint16_t AuthenticationDataLength;
-		uint8_t Pad1[2];
-	};
-	static_assert(sizeof(ClientSetupHeader) == 12, "Wrong Size");
-
-	enum class SetupResult :
-		uint8_t
-	{
-	};
-
-	struct ServerSetupHeader
-	{
-		SetupResult Result;
-		uint8_t ReasonLength;
-		Version Version;
-		uint16_t ExtraWordCount;
-	};
-	static_assert(sizeof(ServerSetupHeader) == 8, "Wrong Size");
-
 	struct RequestHeader
 	{
-		uint8_t MajorOpcode;
+		MajorOpcode MajorOpcode;
 		uint8_t Data;
 		uint16_t WordCount;
 	};
@@ -100,7 +63,7 @@ namespace
 	{
 		Error = 0,
 		Reply = 1,
-		Event = 35, // Value from XCB source code (not headers), but it's part of the X11 protocol... so... idk.
+		GenericEvent = 35, // Value from XCB source code (not headers), but it's part of the X11 protocol... so... idk.
 	};
 
 	struct ResponseHeader
@@ -113,7 +76,7 @@ namespace
 
 	struct ReplySubheader
 	{
-		uint32_t WordCount;
+		uint32_t ExtraWordCount;
 		uint8_t Data[24];
 	};
 	static_assert(sizeof(ReplySubheader) == 28, "Wrong Size");
@@ -128,15 +91,25 @@ namespace
 	};
 	static_assert(sizeof(ErrorSubheader) == 32, "Wrong Size");
 
-	struct EventSubheader
+	struct GenericEventSubheader
 	{
-		uint8_t Pad[28];
+		uint8_t Data[28];
 		uint32_t Sequence;
 	};
-	static_assert(sizeof(EventSubheader) == 32, "Wrong Size");
 
-	bool Forward(int from, int to, void *buf, size_t len)
+	struct EventSubheader
 	{
+		uint8_t Data[28];
+	};
+	static_assert(sizeof(ResponseHeader) + sizeof(EventSubheader) == 32, "Wrong Size");
+
+	bool TryRead(int from, void *buf, size_t len)
+	{
+		static bool sStuck = false;
+
+		if (len <= 0)
+			return true;
+
 		int errorNumber = 0;
 
 		auto recvLen = check(recv(from, buf, len, MSG_DONTWAIT | MSG_PEEK), errorNumber);
@@ -147,13 +120,16 @@ namespace
 				if (recvLen >= len)
 				{
 					check(recv(from, buf, len, MSG_WAITALL));
-					check(send(to, buf, len, MSG_WAITALL));
+					sStuck = false;
 					return true;
 				}
 				else
 				{
-					if (recvLen > 0)
-						cout << "Have: " << recvLen << endl;
+					if (recvLen > 0 && !sStuck)
+					{
+						cout << "Have: " << recvLen << "/" << len << endl;
+						sStuck = true;
+					}
 					return false;
 				}
 			case EWOULDBLOCK:
@@ -163,11 +139,44 @@ namespace
 		}
 	}
 
-	bool Forward(int from, int to, size_t len)
+	void Read(int from, void *buf, size_t len)
+	{
+		while (!TryRead(from, buf, len))
+			;
+	}
+
+	void Write(int to, const void *buf, size_t len)
+	{
+		check(send(to, buf, len, MSG_WAITALL));
+	}
+
+	bool TryForward(int from, int to, void *buf, size_t len)
+	{
+		if (TryRead(from, buf, len))
+		{
+			Write(to, buf, len);
+			return true;
+		}
+		else
+			return false;
+	}
+
+	bool TryForward(int from, int to, size_t len)
 	{
 		unique_ptr<char[]> buf = unique_ptr<char[]>(new char[len]);
 
-		return Forward(from, to, buf.get(), len);
+		auto result = TryForward(from, to, buf.get(), len);
+
+		for (size_t i = 0; i < len; ++i)
+			buf[i] = 0;
+		return result;
+	}
+
+	template <typename T, typename U>
+	constexpr auto divRoundUp(T num, U den) ->
+		decltype((num/den) + !!(num % den))
+	{
+		return (num/den) + !!(num % den);
 	}
 }
 
@@ -175,33 +184,15 @@ void Client::HandleThread()
 {
 	// Reference: https://www.x.org/releases/X11R7.7/doc/xproto/x11protocol.html
 
-	ClientSetupHeader clientSetupHeader;
-	ServerSetupHeader serverSetupHeader;
-
-	// TODO: Authentication Info
-
 	// Setup
-	cout << "Setup..." << endl;
-	while (!Forward(mClientFd, mServerFd, &clientSetupHeader, sizeof(clientSetupHeader)))
-		;
+	cout << "Client Setup" << endl;
+	SetupRequest setupRequest([this](auto b, auto s) { Read(mClientFd, b, s); });
+	setupRequest.Write([this](auto b, auto s) { Write(mServerFd, b, s); });
 
-	{
-		while (!Forward(mServerFd, mClientFd, &serverSetupHeader, sizeof(serverSetupHeader)))
-			;
-
-		size_t extraLength = (4*serverSetupHeader.ExtraWordCount);
-		unique_ptr<char[]> extra = unique_ptr<char[]>(new char[extraLength]);
-
-		while (!Forward(mServerFd, mClientFd, extra.get(), extraLength))
-			;
-
-		cout << "Reason: \"";
-		for (size_t i = 0; i < serverSetupHeader.ReasonLength; ++i)
-		{
-			cout << char(extra[i]);
-		}
-		cout << "\"" << endl;
-	}
+	cout << "Server Setup" << endl;
+	SetupResponse setupResponse([this](auto b, auto s) { Read(mServerFd, b, s); });
+	setupResponse.Write([this](auto b, auto s) { Write(mClientFd, b, s); });
+	cout << "Setup Result: " << int(setupResponse.GetResult()) << endl;
 
 	cout << "Running..." << endl;
 
@@ -211,17 +202,17 @@ void Client::HandleThread()
 		{
 			RequestHeader header;
 
-			if (Forward(mClientFd, mServerFd, &header, sizeof(header)))
+			if (TryForward(mClientFd, mServerFd, &header, sizeof(header)))
 			{
 				size_t extraLength = (4*header.WordCount) - sizeof(RequestHeader);
 				unique_ptr<char[]> extra = unique_ptr<char[]>(new char[extraLength]);
 
-				while (!Forward(mClientFd, mServerFd, extra.get(), extraLength))
+				while (!TryForward(mClientFd, mServerFd, extra.get(), extraLength))
 					;
 
 				cout
 					<< "Request: ("
-					<< "majop=" << int(header.MajorOpcode) << ", "
+					<< "majop=" << to_string(header.MajorOpcode) << ", "
 					<< "wordcount=" << header.WordCount << ", "
 					<< "data=" << int(header.Data)
 					<< ")" << endl;
@@ -232,15 +223,17 @@ void Client::HandleThread()
 		{
 			ResponseHeader header;
 
-			if (Forward(mServerFd, mClientFd, &header, sizeof(header)))
+			if (TryForward(mServerFd, mClientFd, &header, sizeof(header)))
 			{
+				cout << "Response ";
+
 				switch (header.Type)
 				{
 					case ResponseType::Error:
 					{
 						ErrorSubheader subheader;
 
-						while (!Forward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
+						while (!TryForward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
 							;
 
 						cout
@@ -256,30 +249,42 @@ void Client::HandleThread()
 					{
 						ReplySubheader subheader;
 
-						while (!Forward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
+						while (!TryForward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
 							;
 
-						auto extraLength = (4*subheader.WordCount) - sizeof(ResponseHeader) - sizeof(ReplySubheader);
+						cout
+							<< "Reply: ("
+							<< "extrawordcount=" << int(subheader.ExtraWordCount)
+							<< ")" << endl;
+
+						auto extraLength = 4 * subheader.ExtraWordCount;
 						unique_ptr<char[]> extra = unique_ptr<char[]>(new char[extraLength]);
 
-						while (!Forward(mServerFd, mClientFd, extra.get(), extraLength))
+						while (!TryForward(mServerFd, mClientFd, extra.get(), extraLength))
 							;
-
-						cout << "Reply" << endl;
 					}
 						break;
-					case ResponseType::Event:
+					case ResponseType::GenericEvent:
+					{
+						GenericEventSubheader subheader;
+
+						while (!TryForward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
+							;
+
+						cout << "XGE Event" << endl;
+						std::terminate();
+					}
+						break;
+					default:
 					{
 						EventSubheader subheader;
 
-						while (!Forward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
+						while (!TryForward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
 							;
 
 						cout << "Event" << endl;
 					}
 						break;
-					default:
-						throw runtime_error("Unknown Response Type");
 				}
 			}
 		}

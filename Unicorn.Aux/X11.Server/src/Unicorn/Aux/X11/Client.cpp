@@ -8,6 +8,7 @@
 #include <Unicorn/Utils/unaligned.hpp>
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
+#include "Channel.hpp"
 #include "SetupHandler.hpp"
 #include "MajorOpcode.hpp"
 
@@ -184,14 +185,31 @@ void Client::HandleThread()
 {
 	// Reference: https://www.x.org/releases/X11R7.7/doc/xproto/x11protocol.html
 
-	// Setup
-	cout << "Client Setup" << endl;
-	SetupRequest setupRequest([this](auto b, auto s) { Read(mClientFd, b, s); });
-	setupRequest.Write([this](auto b, auto s) { Write(mServerFd, b, s); });
+	Channel client
+	(
+		[this](auto b, auto s) { Read(mClientFd, b, s); },
+		[this](auto b, auto s) { Write(mClientFd, b, s); }
+	);
 
+	Channel server
+	(
+		[this](auto b, auto s) { Read(mServerFd, b, s); },
+		[this](auto b, auto s) { Write(mServerFd, b, s); }
+	);
+
+	// Setup Request
+	cout << "Client Setup" << endl;
+	SetupRequest setupRequest = client.ReceiveSetup();
+	server.SendSetup(setupRequest);
+	//SetupRequest setupRequest([this](auto b, auto s) { Read(mClientFd, b, s); });
+	//setupRequest.Write([this](auto b, auto s) { Write(mServerFd, b, s); });
+
+	// Setup Response
 	cout << "Server Setup" << endl;
-	SetupResponse setupResponse([this](auto b, auto s) { Read(mServerFd, b, s); });
-	setupResponse.Write([this](auto b, auto s) { Write(mClientFd, b, s); });
+	SetupResponse setupResponse(server);
+	//SetupResponse setupResponse([this](auto b, auto s) { Read(mServerFd, b, s); });
+	setupResponse.Write(client);
+	//setupResponse.Write([this](auto b, auto s) { Write(mClientFd, b, s); });
 	cout << "Setup Result: " << int(setupResponse.GetResult()) << endl;
 
 	cout << "Running..." << endl;

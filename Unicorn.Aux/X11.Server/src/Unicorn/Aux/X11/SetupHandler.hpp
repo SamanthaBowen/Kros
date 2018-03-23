@@ -4,47 +4,52 @@
 #include <memory>
 #include <Unicorn/Utils/Text/utf.hpp>
 
+#include "Channel.hpp"
+#include "Version.hpp"
+
 namespace Unicorn
 {
 namespace Aux
 {
 namespace X11
 {
-	// Almost always 11.0.
-	struct Version
-	{
-		uint16_t Major;
-		uint16_t Minor;
-	};
+	class Channel;
 
+	/*!
+		X11 Format:
+			uint8 ByteOrder
+			uint8 Pad0
+			uint16 Version.Major
+			uint16 Version.Minor
+			string8 AuthenticationProtocol
+			string8 AuthenticationData
+			uint8[2] Pad1
+	*/
 	class SetupRequest
 	{
-		public:
-			SetupRequest(const std::function<void(void*, size_t)> &read);
-			~SetupRequest();
-			void Write(const std::function<void(const void*, size_t)> &write);
-		private:
-			enum class ByteOrder :
-				uint8_t
-			{
-				BigEndian = 'B',
-				LittleEndian = 'l'
-			};
+		friend class X11::Channel;
 
-			struct Header
+		public:
+			SetupRequest() = default;
+			SetupRequest(SetupRequest &&obj) = default;
+
+			//SetupRequest(const std::function<void(void*, size_t)> &read);
+			//void Write(const std::function<void(const void*, size_t)> &write);
+
+			~SetupRequest();
+		private:
+			struct Data
 			{
-				ByteOrder ByteOrder;
+				boost::endian::order ByteOrder;
 				uint8_t Pad0;
 				Version Version;
-				uint16_t AuthenticationProtocolLength;
-				uint16_t AuthenticationDataLength;
+				std::string AuthenticationProtocol;
+				std::string AuthenticationData;
 				uint8_t Pad1[2];
-			} mHeader;
-			static_assert(sizeof(Header) == 12, "Wrong Size");
+				std::unique_ptr<char[]> Extra;
+			} mData;
 
-			Utils::Text::utf8 mAuthenticationProtocol;
-			std::unique_ptr<char[]> mAuthenticationData;
-			std::unique_ptr<char[]> mExtraExtra;
+			size_t GetAdditionalBytes() const;
 	};
 
 	enum class SetupResult :
@@ -57,22 +62,21 @@ namespace X11
 	class SetupResponse
 	{
 		public:
-			SetupResponse(const std::function<void(void*, size_t)> &read);
-			void Write(const std::function<void(const void*, size_t)> &write);
+			explicit SetupResponse(const std::function<void(void*, size_t)> &read);
+			explicit SetupResponse(Channel &channel);
+			//void Write(const std::function<void(const void*, size_t)> &write);
+			void Write(Channel &channel);
 
 			constexpr SetupResult GetResult() const;
 		private:
-			struct Header
+			struct Data
 			{
 				SetupResult Result;
-				uint8_t ReasonLength;
+				std::string Reason;		// TODO: Length is uint8_t, not uint16_t.
 				Version Version;
-				uint16_t ExtraWordCount;
-			} mHeader;
-			static_assert(sizeof(Header) == 8, "Wrong Size");
-
-			Utils::Text::utf8 mReason;
-			std::unique_ptr<char[]> mExtraExtra;
+				uint16_t AdditionalWordCount;
+				std::unique_ptr<char[]> Extra;
+			} mData;
 	};
 
 	class SetupHandler
@@ -83,7 +87,7 @@ namespace X11
 
 	inline constexpr SetupResult SetupResponse::GetResult() const
 	{
-		return mHeader.Result;
+		return mData.Result;
 	}
 }
 }

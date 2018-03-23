@@ -3,6 +3,7 @@
 
 #include <atomic>
 #include <thread>
+#include <boost/endian/conversion.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
 namespace Unicorn
@@ -25,6 +26,8 @@ namespace X11
 			std::atomic_bool mRunning;
 			int mClientFd;
 			int mServerFd;
+
+			boost::endian::order mByteOrder;
 
 			Client(int fd);
 			void HandleThread();

@@ -44,6 +44,13 @@ namespace X11
 		GetSelectionOwner		= 23,
 		ConvertSelection		= 24,
 
+		// Events
+		SendEvent				= 25,
+
+		// Pointer
+		GrabPointer				= 26,
+		UngrabPointer			= 27,
+
 		QueryExtension			= 98,
 
 		NoOperation				= 127,

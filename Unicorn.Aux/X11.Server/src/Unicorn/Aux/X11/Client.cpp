@@ -9,7 +9,7 @@
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
 #include "Channel.hpp"
-#include "SetupHandler.hpp"
+#include "Server.hpp"
 #include "MajorOpcode.hpp"
 
 using namespace std;
@@ -20,90 +20,8 @@ using namespace Unicorn::Utils::Posix;
 
 using namespace Unicorn::Aux::X11;
 
-Client::Client(int fd) :
-	mRunning(true),
-	mClientFd(fd),
-	mServerFd()
-{
-	utf8 x0Path = "/tmp/.X11-unix/X0";
-
-	mServerFd = socket(AF_UNIX, SOCK_STREAM, 0);
-	sockaddr_un socketAddr;
-	socketAddr.sun_family = AF_UNIX;
-	strncpy(socketAddr.sun_path, x0Path.c_str(), sizeof(socketAddr.sun_path)/sizeof(char));
-
-	check(connect(mServerFd, (const sockaddr*)(&socketAddr), sizeof(socketAddr)));
-
-	//fcntl(mClientFd, F_SETFD, O_NONBLOCK);
-	//fcntl(mServerFd, F_SETFD, O_NONBLOCK);
-	mThread = thread(&Client::HandleThread, this);
-}
-
-Client::~Client()
-{
-	mRunning = false;
-	mThread.join();
-	close(mClientFd);
-	close(mServerFd);
-}
-
 namespace
 {
-	// Reference: https://cgit.freedesktop.org/xorg/proto/xproto/tree/Xproto.h
-
-	struct RequestHeader
-	{
-		MajorOpcode MajorOpcode;
-		uint8_t Data;
-		uint16_t WordCount;
-	};
-	static_assert(sizeof(RequestHeader) == 4, "Wrong Size");
-
-	enum class ResponseType :
-		uint8_t
-	{
-		Error = 0,
-		Reply = 1,
-		GenericEvent = 35, // Value from XCB source code (not headers), but it's part of the X11 protocol... so... idk.
-	};
-
-	struct ResponseHeader
-	{
-		ResponseType Type;
-		uint8_t ErrorCode;
-		uint16_t SequencePart;
-	};
-	static_assert(sizeof(ResponseHeader) == 4, "Wrong Size");
-
-	struct ReplySubheader
-	{
-		uint32_t ExtraWordCount;
-		uint8_t Data[24];
-	};
-	static_assert(sizeof(ReplySubheader) == 28, "Wrong Size");
-
-	struct ErrorSubheader
-	{
-		uint32_t ResourceId;
-		uint16_t MinorOpcode;
-		uint8_t MajorOpcode;
-		uint8_t Pad[21];
-		uint32_t Sequence;
-	};
-	static_assert(sizeof(ErrorSubheader) == 32, "Wrong Size");
-
-	struct GenericEventSubheader
-	{
-		uint8_t Data[28];
-		uint32_t Sequence;
-	};
-
-	struct EventSubheader
-	{
-		uint8_t Data[28];
-	};
-	static_assert(sizeof(ResponseHeader) + sizeof(EventSubheader) == 32, "Wrong Size");
-
 	bool TryRead(int from, void *buf, size_t len)
 	{
 		static bool sStuck = false;
@@ -172,6 +90,108 @@ namespace
 			buf[i] = 0;
 		return result;
 	}
+}
+
+Client::Client(Server *server, int fd) :
+	mServer(server),
+	mRunning(true),
+	mClientFd(fd),
+	mServerFd()
+{
+	utf8 x0Path = "/tmp/.X11-unix/X0";
+
+	mServerFd = socket(AF_UNIX, SOCK_STREAM, 0);
+	sockaddr_un socketAddr;
+	socketAddr.sun_family = AF_UNIX;
+	strncpy(socketAddr.sun_path, x0Path.c_str(), sizeof(socketAddr.sun_path)/sizeof(char));
+
+	check(connect(mServerFd, (const sockaddr*)(&socketAddr), sizeof(socketAddr)));
+
+	mClientChannel =
+		make_unique<Channel>
+		(
+			[this](auto b, auto s) { Read(mClientFd, b, s); },
+			[this](auto b, auto s) { Write(mClientFd, b, s); }
+		);
+
+	mServerChannel =
+		make_unique<Channel>
+		(
+			[this](auto b, auto s) { Read(mServerFd, b, s); },
+			[this](auto b, auto s) { Write(mServerFd, b, s); }
+		);
+
+	//fcntl(mClientFd, F_SETFD, O_NONBLOCK);
+	//fcntl(mServerFd, F_SETFD, O_NONBLOCK);
+	mThread = thread(&Client::HandleThread, this);
+}
+
+Client::~Client()
+{
+	mRunning = false;
+	mThread.join();
+	close(mClientFd);
+	close(mServerFd);
+
+	mServer->mClients.erase(this);
+}
+
+namespace
+{
+	// Reference: https://cgit.freedesktop.org/xorg/proto/xproto/tree/Xproto.h
+
+	struct RequestHeader
+	{
+		MajorOpcode MajorOpcode;
+		uint8_t Data;
+		uint16_t WordCount;
+	};
+	static_assert(sizeof(RequestHeader) == 4, "Wrong Size");
+
+	enum class ResponseType :
+		uint8_t
+	{
+		Error = 0,
+		Reply = 1,
+		GenericEvent = 35, // Value from XCB source code (not headers), but it's part of the X11 protocol... so... idk.
+	};
+
+	struct ResponseHeader
+	{
+		ResponseType Type;
+		uint8_t ErrorCode;
+		uint16_t SequencePart;
+	};
+	static_assert(sizeof(ResponseHeader) == 4, "Wrong Size");
+
+	struct ReplySubheader
+	{
+		uint32_t AdditionalWordCount;
+		uint8_t Data[24];
+	};
+	static_assert(sizeof(ReplySubheader) == 28, "Wrong Size");
+
+	struct ErrorSubheader
+	{
+		uint32_t ResourceId;
+		uint16_t MinorOpcode;
+		uint8_t MajorOpcode;
+		uint8_t Pad[21];
+		uint32_t Sequence;
+	};
+	static_assert(sizeof(ErrorSubheader) == 32, "Wrong Size");
+
+	struct GenericEventSubheader
+	{
+		uint8_t Data[28];
+		uint32_t Sequence;
+	};
+
+	struct EventSubheader
+	{
+		uint8_t Data[28];
+	};
+	static_assert(sizeof(ResponseHeader) + sizeof(EventSubheader) == 32, "Wrong Size");
 
 	template <typename T, typename U>
 	constexpr auto divRoundUp(T num, U den) ->
@@ -185,31 +205,11 @@ void Client::HandleThread()
 {
 	// Reference: https://www.x.org/releases/X11R7.7/doc/xproto/x11protocol.html
 
-	Channel client
-	(
-		[this](auto b, auto s) { Read(mClientFd, b, s); },
-		[this](auto b, auto s) { Write(mClientFd, b, s); }
-	);
-
-	Channel server
-	(
-		[this](auto b, auto s) { Read(mServerFd, b, s); },
-		[this](auto b, auto s) { Write(mServerFd, b, s); }
-	);
-
 	// Setup Request
-	cout << "Client Setup" << endl;
-	SetupRequest setupRequest = client.ReceiveSetup();
-	server.SendSetup(setupRequest);
-	//SetupRequest setupRequest([this](auto b, auto s) { Read(mClientFd, b, s); });
-	//setupRequest.Write([this](auto b, auto s) { Write(mServerFd, b, s); });
-
-	// Setup Response
-	cout << "Server Setup" << endl;
-	SetupResponse setupResponse(server);
-	//SetupResponse setupResponse([this](auto b, auto s) { Read(mServerFd, b, s); });
-	setupResponse.Write(client);
-	//setupResponse.Write([this](auto b, auto s) { Write(mClientFd, b, s); });
+	cout << "Setup" << endl;
+	SetupRequest setupRequest = mClientChannel->ReceiveSetup();
+	SetupResponse setupResponse = mServer->mSetupHandler.Handle(*this, setupRequest);;
+	setupResponse.Write(*mClientChannel);
 	cout << "Setup Result: " << int(setupResponse.GetResult()) << endl;
 
 	cout << "Running..." << endl;
@@ -272,7 +272,7 @@ void Client::HandleThread()
 
 						cout
 							<< "Reply: ("
-							<< "extrawordcount=" << int(subheader.ExtraWordCount)
+							<< "additionalwordcount=" << int(subheader.AdditionalWordCount)
 							<< ")" << endl;
 
 						auto extraLength = 4 * subheader.ExtraWordCount;

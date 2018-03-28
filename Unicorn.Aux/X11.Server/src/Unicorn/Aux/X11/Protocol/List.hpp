@@ -1,11 +1,13 @@
-#ifndef Unicorn_Aux_X11_List_hpp
-#define Unicorn_Aux_X11_List_hpp
+#ifndef Unicorn_Aux_X11_Protocol_List_hpp
+#define Unicorn_Aux_X11_Protocol_List_hpp
 
 namespace Unicorn
 {
 namespace Aux
 {
 namespace X11
+{
+namespace Protocol
 {
 	template <typename Container, typename LengthT>
 	class List
@@ -70,6 +72,7 @@ namespace X11
 	{
 		return mContainer.resize(newSize);
 	}
+}
 }
 }
 }

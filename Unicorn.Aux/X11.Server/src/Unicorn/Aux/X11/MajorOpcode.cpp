@@ -60,6 +60,14 @@ string X11::to_string(MajorOpcode obj)
 		case MajorOpcode::ConvertSelection:
 			return "ConvertSelection";
 
+		case MajorOpcode::SendEvent:
+			return "SendEvent";
+
+		case MajorOpcode::GrabPointer:
+			return "GrabPointer";
+		case MajorOpcode::UngrabPointer:
+			return "UngrabPointer";
+
 		case MajorOpcode::QueryExtension:
 			return "QueryExtension";
 

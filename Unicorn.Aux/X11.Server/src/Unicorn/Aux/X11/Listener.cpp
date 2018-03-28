@@ -1,11 +1,9 @@
-#include "Listener.hpp"
-
 #include <cerrno>
 #include <cstring>
 #include <unistd.h>
 #include <sys/socket.h>
 #include <sys/un.h>
-
+#include <Unicorn/Aux/X11/Listener.hpp>
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
 #include "Client.hpp"
@@ -74,7 +72,6 @@ void Listener::Listen()
 
 		cout << "Accept" << endl;
 
-		// TODO: Keep track of clients.
-		new Client(clientFd);
+		mServer.AddClient(clientFd);
 	}
 }

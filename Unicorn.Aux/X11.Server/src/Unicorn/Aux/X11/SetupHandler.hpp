@@ -14,6 +14,7 @@ namespace Aux
 namespace X11
 {
 	class Channel;
+	class Client;
 
 	/*!
 		X11 Format:
@@ -32,9 +33,6 @@ namespace X11
 		public:
 			SetupRequest() = default;
 			SetupRequest(SetupRequest &&obj) = default;
-
-			//SetupRequest(const std::function<void(void*, size_t)> &read);
-			//void Write(const std::function<void(const void*, size_t)> &write);
 
 			~SetupRequest();
 		private:
@@ -59,12 +57,19 @@ namespace X11
 		Success = 1,
 	};
 
+	/*!
+		X11 Format:
+			uint8 Result
+			string (len: uint8) Pad0
+			uint16 Version.Major
+			uint16 Version.Minor
+			uitn16 AdditionalWordCount
+	*/
 	class SetupResponse
 	{
 		public:
 			explicit SetupResponse(const std::function<void(void*, size_t)> &read);
 			explicit SetupResponse(Channel &channel);
-			//void Write(const std::function<void(const void*, size_t)> &write);
 			void Write(Channel &channel);
 
 			constexpr SetupResult GetResult() const;
@@ -72,7 +77,7 @@ namespace X11
 			struct Data
 			{
 				SetupResult Result;
-				std::string Reason;		// TODO: Length is uint8_t, not uint16_t.
+				std::string Reason;
 				Version Version;
 				uint16_t AdditionalWordCount;
 				std::unique_ptr<char[]> Extra;
@@ -82,7 +87,7 @@ namespace X11
 	class SetupHandler
 	{
 		public:
-			SetupResponse Handle(const SetupRequest &request);
+			SetupResponse Handle(Client &client, const SetupRequest &request);
 	};
 
 	inline constexpr SetupResult SetupResponse::GetResult() const

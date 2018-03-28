@@ -1,0 +1,34 @@
+#ifndef Unicorn_Aux_X11_Server_hpp
+#define Unicorn_Aux_X11_Server_hpp
+
+#include <memory>
+#include <unordered_set>
+
+#include "SetupHandler.hpp"
+
+namespace Unicorn
+{
+namespace Aux
+{
+namespace X11
+{
+	class Client;
+
+	class Server
+	{
+		friend X11::Client;
+
+		public:
+			~Server();
+
+			Client *AddClient(int fd);
+		private:
+			std::unordered_set<Client*> mClients;
+
+			SetupHandler mSetupHandler;
+	};
+}
+}
+}
+
+#endif

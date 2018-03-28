@@ -3,6 +3,8 @@
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
+#include "Server.hpp"
+
 namespace Unicorn
 {
 namespace Aux
@@ -18,6 +20,8 @@ namespace X11
 			int GetDisplayNumber();
 			void Listen();
 		private:
+			Server mServer;
+
 			int mSocketFd;
 			Utils::Text::utf8 mSocketPath;
 			int mDisplayNumber;

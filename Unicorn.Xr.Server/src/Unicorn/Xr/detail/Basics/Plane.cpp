@@ -20,7 +20,7 @@ Plane::Plane(bool isDoubleSided) :
 }
 
 Plane::Plane(boost::qvm::vec<double, 2> size, bool isDoubleSided) :
-	Entity("Plane"),
+	MovableEntity("Plane"),
 	mSize(size),
 	mIsDoubleSided(isDoubleSided),
 	mMaterial(nullptr),

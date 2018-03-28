@@ -30,23 +30,35 @@ namespace Widgets
 			public BaseContainer
 		{
 			public:
+				enum class AcrossSizeMode
+				{
+					Preferred,
+					Max,
+					Manual
+				};
+
+				enum class AlongSizeMode
+				{
+					Preferred,
+					Max,
+					MaximizedManual,
+					Manual
+				};
+
 				LinearContainer(const Utils::Text::utf8 &name, Flow::ContentDirection direction = Flow::ContentDirection::NextLine);
 				virtual ~LinearContainer();
 
 				template <typename W>
-				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, bool expand = false);
+				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget);
 
 				template <typename W>
 				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, size_t index);
 
 				template <typename W>
-				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, size_t index, bool expand);
+				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, const Flow::ContentAlignment &alignment);
 
 				template <typename W>
-				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, const Flow::ContentAlignment &alignment, bool expand = false);
-
-				template <typename W>
-				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, size_t index, const Flow::ContentAlignment &alignment, bool expand = false);
+				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, size_t index, const Flow::ContentAlignment &alignment);
 
 				void RemoveWidget(const std::shared_ptr<Widget> &widget);
 				void RemoveWidget(size_t index);
@@ -69,9 +81,16 @@ namespace Widgets
 				{
 					size_t Index;
 					Flow::ContentAlignment Alignment;
-					bool Expand;
+					AcrossSizeMode AcrossSizeMode;
+					AlongSizeMode AlongSizeMode;
 
-					explicit WidgetInfo(size_t index, const Flow::ContentAlignment &alignment, bool expand);
+					explicit WidgetInfo
+					(
+						size_t index,
+						const Flow::ContentAlignment &alignment,
+						enum AcrossSizeMode acrossSizeMode,
+						enum AlongSizeMode alongSizeMode
+					);
 				};
 
 				std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mInfosByWidget;
@@ -85,14 +104,13 @@ namespace Widgets
 				// HACK: To prevent reentrance in UpdateLayout.
 				bool mAlteringLayout;
 
-				void AddWidgetImpl(const std::shared_ptr<Widget> &widget, bool expand);
-				void AddWidgetImpl(const std::shared_ptr<Widget> &widget, size_t index, bool expand);
-				void AddWidgetImpl(const std::shared_ptr<Widget> &widget, const Flow::ContentAlignment &alignment, bool expand);
-				void AddWidgetImpl(const std::shared_ptr<Widget> &widget, size_t index, const Flow::ContentAlignment &alignment, bool expand);
+				void AddWidgetImpl(const std::shared_ptr<Widget> &widget);
+				void AddWidgetImpl(const std::shared_ptr<Widget> &widget, size_t index);
+				void AddWidgetImpl(const std::shared_ptr<Widget> &widget, const Flow::ContentAlignment &alignment);
+				void AddWidgetImpl(const std::shared_ptr<Widget> &widget, size_t index, const Flow::ContentAlignment &alignment);
 
+				virtual bool GetWidgetProgrammerMovable(const std::shared_ptr<Widget> &widget) const override;
 				virtual boost::qvm::vec<bool, 3> GetWidgetProgrammerResizableDimensions(const std::shared_ptr<Widget> &widget) const override;
-
-				virtual void UpdateCompartment(const std::shared_ptr<Widget> &widget, const std::shared_ptr<Compartment> &compartment) override;
 
 				virtual void HandleCompartmentMoved(const std::shared_ptr<Widget> &widget, const Pose &oldPose, const Pose &newPose) override;
 				virtual void HandleCompartmentResized(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
@@ -100,13 +118,16 @@ namespace Widgets
 
 				void UpdateLayout();
 				void UpdatePlacement();
+
+				void UpdateWidgetRules(const std::shared_ptr<Widget> &widget);
+				void UpdateWidgetSize(const std::shared_ptr<Widget> &widget);
 		};
 
 		template <typename BaseContainer>
 		template <typename W>
-		const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, bool expand)
+		const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget)
 		{
-			AddWidgetImpl(widget, expand);
+			AddWidgetImpl(widget);
 			return widget;
 		}
 
@@ -120,25 +141,17 @@ namespace Widgets
 
 		template <typename BaseContainer>
 		template <typename W>
-		const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, size_t index, bool expand)
+		const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, const Flow::ContentAlignment &alignment)
 		{
-			AddWidgetImpl(widget, index, expand);
+			AddWidgetImpl(widget, alignment);
 			return widget;
 		}
 
 		template <typename BaseContainer>
 		template <typename W>
-		const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, const Flow::ContentAlignment &alignment, bool expand)
+		const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, size_t index, const Flow::ContentAlignment &alignment)
 		{
-			AddWidgetImpl(widget, alignment, expand);
-			return widget;
-		}
-
-		template <typename BaseContainer>
-		template <typename W>
-		const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, size_t index, const Flow::ContentAlignment &alignment, bool expand)
-		{
-			AddWidgetImpl(widget, index, alignment, expand);
+			AddWidgetImpl(widget, index, alignment);
 			return widget;
 		}
 	}

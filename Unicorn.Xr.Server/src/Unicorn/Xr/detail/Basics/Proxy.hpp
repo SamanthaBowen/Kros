@@ -3,7 +3,7 @@
 
 #include <boost/qvm/vec.hpp>
 
-#include "Unicorn/Xr/Entity.hpp"
+#include "Unicorn/Xr/MovableEntity.hpp"
 
 namespace Ogre
 {
@@ -20,7 +20,7 @@ namespace detail
 namespace Basics
 {
 	class Proxy :
-		public Entity
+		public MovableEntity
 	{
 		public:
 			Proxy();

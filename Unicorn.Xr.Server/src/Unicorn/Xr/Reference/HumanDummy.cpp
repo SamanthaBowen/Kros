@@ -19,7 +19,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Reference;
 
 HumanDummy::HumanDummy() :
-	Entity("Human Dummy")
+	MovableEntity("Human Dummy")
 {
 }
 

@@ -55,6 +55,8 @@ namespace Flow
 			}
 
 			boost::qvm::vec<double, 3> GetPhysicalVector(ContentFlow flow) const;
+			boost::qvm::vec<double, 3> GetPositivePhysicalVector(ContentFlow flow) const;
+			boost::qvm::vec<bool, 3> GetPositivePhysicalVectorMask(ContentFlow flow) const;
 			ContentOrientation GetOrientation(ContentFlow flow) const;
 			ContentDirection GetLogicalDirection(ContentFlow flow) const;
 			ContentDirection GetPhysicalDirection(ContentFlow flow) const;
@@ -121,65 +123,59 @@ namespace Flow
 
 	inline boost::qvm::vec<double, 3> ContentDirection::GetPhysicalVector(ContentFlow flow) const
 	{
-		switch (Axis)
+		const auto physicalDirection = GetPhysicalDirection(flow);
+
+		switch (physicalDirection.Axis)
 		{
-			case ContentAxis::LogicalPrimary:
-				switch (flow.Orientation)
-				{
-					case ContentOrientation::Horizontal:
-						return
-							{
-								double(char(LinearDirection) * char(flow.PrimaryDirection)),
-								0,
-								0
-							};
-					case ContentOrientation::Vertical:
-						return
-							{
-								0,
-								double(char(LinearDirection) * char(flow.PrimaryDirection)),
-								0
-							};
-					case ContentOrientation::Auto:
-						throw std::invalid_argument("ContentDirection::GetPhysicalVector expects an exact Content Flow.");
-				}
-
-				throw std::invalid_argument("Invalid Flow Orientation enum value");
-				break;
-			case ContentAxis::LogicalSecondary:
-				switch (flow.Orientation)
-				{
-					case ContentOrientation::Horizontal:
-						return
-							{
-								0,
-								double(char(LinearDirection) * char(flow.SecondaryDirection)),
-								0
-							};
-					case ContentOrientation::Vertical:
-						return
-							{
-								double(char(LinearDirection) * char(flow.SecondaryDirection)),
-								0,
-								0
-							};
-					case ContentOrientation::Auto:
-						throw std::invalid_argument("ContentDirection::GetPhysicalVector expects an exact Content Flow.");
-				}
-
-				throw std::invalid_argument("Invalid Flow Orientation enum value");
-				break;
-			case ContentAxis::LogicalTertiary:
-				return {0, 0, double(-char(LinearDirection))};
 			case ContentAxis::X:
-				return {double(LinearDirection), 0, 0};
+				return {double(physicalDirection.LinearDirection), 0, 0};
 			case ContentAxis::Y:
-				return {0, double(LinearDirection), 0};
+				return {0, double(physicalDirection.LinearDirection), 0};
 			case ContentAxis::Z:
-				return {0, 0, double(LinearDirection)};
+				return {0, 0, double(physicalDirection.LinearDirection)};
+			case ContentAxis::LogicalPrimary:
+			case ContentAxis::LogicalSecondary:
+			case ContentAxis::LogicalTertiary:
+				throw std::logic_error("Internal Unicorn Error: GetPhysicalDirection returned incorrect value.");
 		}
+	}
 
-		throw std::logic_error("Invalid Flow Direction Axis (not listed in enum)");
+	inline boost::qvm::vec<double, 3> ContentDirection::GetPositivePhysicalVector(ContentFlow flow) const
+	{
+		const auto physicalDirection = GetPhysicalDirection(flow);
+
+		switch (physicalDirection.Axis)
+		{
+			case ContentAxis::X:
+				return {1, 0, 0};
+			case ContentAxis::Y:
+				return {0, 1, 0};
+			case ContentAxis::Z:
+				return {0, 0, 1};
+			case ContentAxis::LogicalPrimary:
+			case ContentAxis::LogicalSecondary:
+			case ContentAxis::LogicalTertiary:
+				throw std::logic_error("Internal Unicorn Error: GetPhysicalDirection returned incorrect value.");
+		}
+	}
+
+	inline boost::qvm::vec<bool, 3> ContentDirection::GetPositivePhysicalVectorMask(ContentFlow flow) const
+	{
+		const auto physicalDirection = GetPhysicalDirection(flow);
+
+		switch (physicalDirection.Axis)
+		{
+			case ContentAxis::X:
+				return {true, false, false};
+			case ContentAxis::Y:
+				return {false, true, false};
+			case ContentAxis::Z:
+				return {false, false, true};
+			case ContentAxis::LogicalPrimary:
+			case ContentAxis::LogicalSecondary:
+			case ContentAxis::LogicalTertiary:
+				throw std::logic_error("Internal Unicorn Error: GetPhysicalDirection returned incorrect value.");
+		}
 	}
 
 	inline ContentOrientation ContentDirection::GetOrientation(ContentFlow flow) const

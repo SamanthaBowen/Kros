@@ -110,10 +110,6 @@ namespace Xr
 			void RemoveNameChangedHandler(Func &&func) { mNameChanged.disconnect(func); }
 
 			const Pose &GetPose() const;
-			void SetPose(const Pose &pose);
-			void SetPose(const boost::qvm::vec<double, 3> position);
-			void SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation);
-			void SetPose(double x, double y, double z);
 
 			template <typename Func>
 			boost::signals2::connection AddPoseChangedHandler(Func &&func) { return mPoseChanged.connect(func); }
@@ -121,11 +117,7 @@ namespace Xr
 			void RemovePoseChangedHandler(Func &&func) { mPoseChanged.disconnect(func); }
 
 			const boost::qvm::vec<double, 3> &GetPosition() const;
-			void SetPosition(const boost::qvm::vec<double, 3> &position);
-			void SetPosition(double x, double y, double z);
-
 			boost::qvm::quat<double> GetOrientation() const;
-			void SetOrientation(const boost::qvm::quat<double> &orientation);
 
 			Pose GetAbsolutePose() const;
 
@@ -136,7 +128,6 @@ namespace Xr
 
 			boost::qvm::vec<double, 3> GetAbsolutePosition() const;
 			boost::qvm::quat<double> GetAbsoluteOrientation() const;
-			void SetAbsoluteOrientation(const boost::qvm::quat<double> &orientation);
 
 			boost::qvm::mat<double, 4, 4> GetSelfToWorldTransformationMatrix() const;
 			boost::qvm::mat<double, 4, 4> GetWorldToSelfTransformationMatrix() const;
@@ -183,6 +174,16 @@ namespace Xr
 			boost::signals2::connection AddChildRemovedHandler(Func &&func) { return mChildRemoved.connect(func); }
 			template <typename Func>
 			void RemoveChildRemovedHandler(Func &&func) { mChildRemoved.disconnect(func); }
+
+			void SetPose(const Pose &pose);
+			void SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation);
+			void SetPose(const boost::qvm::vec<double, 3> position);
+			void SetPose(double x, double y, double z);
+
+			void SetPosition(const boost::qvm::vec<double, 3> &position);
+			void SetPosition(double x, double y, double z);
+			void SetOrientation(const boost::qvm::quat<double> &orientation);
+			void SetAbsoluteOrientation(const boost::qvm::quat<double> &orientation);
 
 			void OnSpecifiedFlowChange(const std::optional<Flow::ContentFlow> &oldFlow, const std::optional<Flow::ContentFlow> &newFlow);
 
@@ -256,14 +257,14 @@ namespace Xr
 		return mPose;
 	}
 
-	inline void Entity::SetPose(const boost::qvm::vec<double, 3> position)
-	{
-		SetPose(Pose(position));
-	}
-
 	inline void Entity::SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation)
 	{
 		SetPose(Pose(position, orientation));
+	}
+
+	inline void Entity::SetPose(const boost::qvm::vec<double, 3> position)
+	{
+		SetPose(Pose(position));
 	}
 
 	inline void Entity::SetPose(double x, double y, double z)

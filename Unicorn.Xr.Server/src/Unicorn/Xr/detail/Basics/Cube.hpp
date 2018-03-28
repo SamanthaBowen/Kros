@@ -3,7 +3,7 @@
 
 #include <boost/qvm/vec.hpp>
 
-#include "Unicorn/Xr/Entity.hpp"
+#include "Unicorn/Xr/MovableEntity.hpp"
 
 namespace Ogre
 {
@@ -19,7 +19,7 @@ namespace detail
 namespace Basics
 {
 	class Cube :
-		public Entity
+		public MovableEntity
 	{
 		public:
 			Cube();

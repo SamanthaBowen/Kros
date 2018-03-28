@@ -55,6 +55,11 @@ namespace Widgets
 			void SetUserResizableDimensions(const boost::qvm::vec<bool, 3> &userResizableDimensions);
 			void SetUserResizableDimensions(bool x, bool y, bool z);
 
+			template <typename Func>
+			boost::signals2::connection AddInnerIsAutoSizedChangedHandler(Func &&func) { return mInnerIsAutoSizedChanged.connect(func); }
+			template <typename Func>
+			void RemoveInnerIsAutoSizedChangedHandler(Func &&func) { mInnerIsAutoSizedChanged.disconnect(func); }
+
 			bool GetGrabbed() const;
 
 			template <typename Func>
@@ -83,8 +88,11 @@ namespace Widgets
 			};
 
 			std::shared_ptr<Widget> mInner;
+			boost::signals2::signal<void (bool oldIsAutoSized, bool newIsAutoSized)> mInnerIsAutoSizedChanged;
 			boost::signals2::scoped_connection mInnerPoseChangedConnection;
 			boost::signals2::scoped_connection mInnerSizeChangedConnection;
+			boost::signals2::scoped_connection mInnerSizeSpecsChangedConnection;
+			boost::signals2::scoped_connection mInnerIsAutoSizedChangedConnection;
 
 			std::shared_ptr<Fencing::Fence> mFence;
 			boost::signals2::scoped_connection mFencePieceGrabChangedConnection;
@@ -103,11 +111,15 @@ namespace Widgets
 
 			virtual void HandleThemeChanged() override;
 			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+
 			void HandleInnerPoseChanged(const Pose &newInnerPose);
 			void HandleInnerSizeChanged();
+			void HandleInnerSizeSpecsChanged(const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs);
+			void HandleInnerIsAutoSizedChanged(bool oldIsAutoSized, bool newIsAutoSized);
 			void HandleGrabMove(std::shared_ptr<Gestures::Grab> grab, const Pose &oldPose, const Pose &newPose);
 
 			void UpdateSize();
+			void UpdateSizeSpecs();
 	};
 
 	inline void Compartment::SetUserResizableDimensions(bool x, bool y, bool z)

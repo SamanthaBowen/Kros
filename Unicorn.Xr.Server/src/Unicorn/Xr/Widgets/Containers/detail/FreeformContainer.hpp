@@ -25,6 +25,12 @@ namespace Widgets
 			public BaseContainer
 		{
 			public:
+				enum class SizeMode
+				{
+					Preferred,
+					Manual
+				};
+
 				FreeformContainer(const Utils::Text::utf8 &name);
 				virtual ~FreeformContainer();
 
@@ -35,22 +41,40 @@ namespace Widgets
 				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, const Geometry::Box &box);
 
 				void RemoveWidget(const std::shared_ptr<Widget> &widget);
+
+				SizeMode GetWidgetSizeMode(const std::shared_ptr<Widget> &widget) const;
+				void SetWidgetSizeMode(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
 			protected:
 				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 			private:
+				struct WidgetInfo
+				{
+					SizeMode SizeMode;
+
+					explicit WidgetInfo(enum SizeMode sizeMode);
+				};
+
+				std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mWidgetInfos;
+
 				void AddWidgetImpl(const std::shared_ptr<Widget> &widget, bool keepBox);
 				void AddWidgetImpl(const std::shared_ptr<Widget> &widget, const Geometry::Box &box);
 
-				virtual boost::qvm::vec<bool, 3> GetWidgetProgrammerResizableDimensions(const std::shared_ptr<Widget> &widget) const override;
-
-				virtual void UpdateCompartment(const std::shared_ptr<Widget> &widget, const std::shared_ptr<Compartment> &compartment) override;
-
-				virtual void HandleCompartmentResized(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
-				virtual void HandleCompartmentReleased(const std::shared_ptr<Widget> &widget) override;
+				virtual void HandleWidgetSizeSpecsChanged(const std::shared_ptr<Widget> &widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs) override;
+				virtual void HandleWidgetIsAutoSizedChanged(const std::shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized) override;
+				virtual void HandleWidgetMovedOrResized(const std::shared_ptr<Widget> &widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
+				virtual void HandleWidgetReleased(const std::shared_ptr<Widget> &widget) override;
 
 				void ConstrainWidget(const std::shared_ptr<Widget> &widget);
 				void UpdateSizeSpecs();
+				void UpdateWidgetRules(const std::shared_ptr<Widget> &widget);
+				void UpdateWidgetSize(const std::shared_ptr<Widget> &widget);
 		};
+
+		template <typename BaseContainer>
+		inline FreeformContainer<BaseContainer>::WidgetInfo::WidgetInfo(enum SizeMode sizeMode) :
+			SizeMode(sizeMode)
+		{
+		}
 
 		template <typename BaseContainer>
 		template <typename W>

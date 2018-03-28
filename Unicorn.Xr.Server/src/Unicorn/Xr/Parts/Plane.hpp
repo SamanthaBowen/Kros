@@ -2,7 +2,7 @@
 #define Unicorn_Xr_Parts_Plane_hpp
 
 #include <boost/qvm/vec.hpp>
-#include "Unicorn/Xr/Entity.hpp"
+#include "Unicorn/Xr/MovableEntity.hpp"
 
 namespace Ogre
 {
@@ -16,7 +16,7 @@ namespace Xr
 namespace Parts
 {
 	class Plane :
-		public Entity
+		public MovableEntity
 	{
 		public:
 			explicit Plane(bool isDoubleSided);

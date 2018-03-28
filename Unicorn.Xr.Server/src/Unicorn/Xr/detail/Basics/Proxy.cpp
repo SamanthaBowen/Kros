@@ -15,12 +15,12 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Basics;
 
 Proxy::Proxy() :
-		Proxy({1, 1, 1})
+	Proxy({1.0, 1.0, 1.0})
 {
 }
 
 Proxy::Proxy(const vec<double, 3> &scale) :
-	Entity("Ogre Entity Proxy"),
+	MovableEntity("Ogre Entity Proxy"),
 	mScale(scale),
 	mMesh(nullptr),
 	mMaterial(nullptr),

@@ -17,7 +17,7 @@ InsideOutCube::InsideOutCube() :
 }
 
 InsideOutCube::InsideOutCube(vec<double, 3> size) :
-	Entity("Inside Out Cube"),
+	MovableEntity("Inside Out Cube"),
 	mSize(size),
 	mMaterial(Material::Paper),
 	mOgreEntity(nullptr)

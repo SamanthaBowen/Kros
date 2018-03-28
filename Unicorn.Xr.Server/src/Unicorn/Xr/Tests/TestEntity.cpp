@@ -19,7 +19,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Tests;
 
 TestEntity::TestEntity(int extra) :
-	Entity("Test Entity")
+	MovableEntity("Test Entity")
 {
 	if (extra > 0)
 	{

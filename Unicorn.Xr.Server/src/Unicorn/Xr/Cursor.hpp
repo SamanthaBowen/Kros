@@ -1,7 +1,7 @@
 #ifndef Unicorn_Xr_Cursor_hpp
 #define Unicorn_Xr_Cursor_hpp
 
-#include "Entity.hpp"
+#include "MovableEntity.hpp"
 
 namespace Ogre
 {
@@ -22,7 +22,7 @@ namespace Unicorn
 		}
 
 		class Cursor :
-			public Entity
+			public MovableEntity
 		{
 			public:
 				enum class Mode

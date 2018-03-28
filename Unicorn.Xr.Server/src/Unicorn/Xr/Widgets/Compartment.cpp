@@ -31,9 +31,12 @@ Compartment::Compartment(shared_ptr<Widget> inner, shared_ptr<Fence> fence) :
 {
 	mInnerPoseChangedConnection = mInner->AddPoseChangedHandler(bind(&Compartment::HandleInnerPoseChanged, this, _2));
 	mInnerSizeChangedConnection = mInner->AddSizeChangedHandler(bind(&Compartment::HandleInnerSizeChanged, this));
+	mInnerSizeSpecsChangedConnection = mInner->AddSizeSpecsChangedHandler(bind(&Compartment::HandleInnerSizeChanged, this, _1, _2));
+	mInnerIsAutoSizedChangedConnection = mInner->AddIsAutoSizedChangedHandler(bind(&Compartment::HandleInnerIsAutoSizedChanged, this, _1, _2));
 
 	HandleInnerPoseChanged(mInner->GetPose());
 	UpdateSize();
+	UpdateSizeSpecs();
 
 	mFencePieceGrabChangedConnection =
 		mFence->AddPieceGrabChangedHandler
@@ -189,6 +192,7 @@ void Compartment::HandleGrabEndedImpl(const shared_ptr<Grab> &grab)
 void Compartment::HandleThemeChanged()
 {
 	UpdateSize();
+	UpdateSizeSpecs();
 }
 
 void Compartment::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
@@ -204,6 +208,16 @@ void Compartment::HandleInnerPoseChanged(const Pose &newInnerPose)
 void Compartment::HandleInnerSizeChanged()
 {
 	UpdateSize();
+}
+
+void Compartment::HandleInnerSizeSpecsChanged(const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
+{
+	UpdateSizeSpecs();
+}
+
+void Compartment::HandleInnerIsAutoSizedChanged(bool oldIsAutoSized, bool newIsAutoSized)
+{
+	mInnerIsAutoSizedChanged(oldIsAutoSized, newIsAutoSized);
 }
 
 void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, const Pose &newPose)
@@ -410,4 +424,9 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 void Compartment::UpdateSize()
 {
 	SetSize(mInner->GetSize() + GetPaddingSizeDelta());
+}
+
+void Compartment::UpdateSizeSpecs()
+{
+	SetSizeSpecs(mInner->GetSizeSpecs() + GetPaddingSizeDelta());
 }

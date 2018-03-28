@@ -103,6 +103,8 @@ namespace Flow
 			boost::qvm::vec<double, 3> GetSecondaryPhysicalVector() const;
 			boost::qvm::vec<double, 3> GetPrimaryPositivePhysicalVector() const;
 			boost::qvm::vec<double, 3> GetSecondaryPositivePhysicalVector() const;
+			boost::qvm::vec<bool, 3> GetPrimaryPositivePhysicalVectorMask() const;
+			boost::qvm::vec<bool, 3> GetSecondaryPositivePhysicalVectorMask() const;
 
 			template <typename V>
 			auto Pd(V &&v) const -> decltype(ContentFlow::make_proxy(X(std::forward<V>(v)), 1.0));
@@ -249,7 +251,33 @@ namespace Flow
 			case ContentOrientation::Vertical:
 				return {1, 0, 0};
 			case ContentOrientation::Auto:
-				throw std::invalid_argument("ContentFlow::GetPrimaryPositivePhysicalVector expects a specific Orientation.");
+				throw std::invalid_argument("ContentFlow::GetSecondaryPositivePhysicalVector expects a specific Orientation.");
+		}
+	}
+
+	inline boost::qvm::vec<bool, 3> ContentFlow::GetPrimaryPositivePhysicalVectorMask() const
+	{
+		switch (Orientation)
+		{
+			case ContentOrientation::Horizontal:
+				return {true, false, false};
+			case ContentOrientation::Vertical:
+				return {false, true, false};
+			case ContentOrientation::Auto:
+				throw std::invalid_argument("ContentFlow::GetPrimaryPositivePhysicalVectorMask expects a specific Orientation.");
+		}
+	}
+
+	inline boost::qvm::vec<bool, 3> ContentFlow::GetSecondaryPositivePhysicalVectorMask() const
+	{
+		switch (Orientation)
+		{
+			case ContentOrientation::Horizontal:
+				return {false, true, false};
+			case ContentOrientation::Vertical:
+				return {true, false, false};
+			case ContentOrientation::Auto:
+				throw std::invalid_argument("ContentFlow::GetSecondaryPositivePhysicalVectorMask expects a specific Orientation.");
 		}
 	}
 

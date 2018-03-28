@@ -17,7 +17,7 @@ Cube::Cube() :
 }
 
 Cube::Cube(vec<double, 3> size) :
-	Entity("Cube"),
+	MovableEntity("Cube"),
 	mSize(size),
 	mHighlighted(false),
 	mOgreEntity(nullptr)

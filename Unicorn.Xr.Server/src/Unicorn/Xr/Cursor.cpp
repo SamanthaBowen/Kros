@@ -13,7 +13,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Basics;
 
 Cursor::Cursor() :
-	Entity("Cursor"),
+	MovableEntity("Cursor"),
 	mMode(Mode::Normal),
 	mCube(AddChild(yield_shared(new Cube({0.01, 0.01, 0.01}))))
 {

@@ -15,12 +15,12 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Basics;
 
 Cube::Cube() :
-	Cube({1, 1, 1})
+	Cube({1.0, 1.0, 1.0})
 {
 }
 
 Cube::Cube(const vec<double, 3> &size) :
-	Entity("Cube"),
+	MovableEntity("Cube"),
 	mSize(size),
 	mMaterial(nullptr),
 	mOgreInner(nullptr),

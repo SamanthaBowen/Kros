@@ -32,18 +32,45 @@ Widget::Widget(const utf8 &name) :
 	Entity(name),
 	mSize({0, 0, 0}),
 	mSizeMinimum({0.0, 0.0, 0.0}),
-	mSizePreferred({{0.04, 0.04, 0.04}}),
+	mSizePreferred({0.04, 0.04, 0.04}),
 	mSizeMaximum({numeric_limits<double>::infinity(), numeric_limits<double>::infinity(), numeric_limits<double>::infinity()}),
 	mIsAutoSized(true),
 	mPointingCount(0),
 	mTouchCount(0)
 {
 	SetGestureBoundingBox(Box(Pose(), mSize));
+
+	mParentChangedConnection =
+		[this](auto &&o, auto &&n)
+		{
+			UpdateAutoSize();
+		};
 }
 
 shared_ptr<Container> Widget::GetContainer()
 {
 	return dynamic_pointer_cast<Container>(GetParent());
+}
+
+void Widget::SetPose(const Pose &pose)
+{
+	if (auto container = GetContainer())
+	{
+		auto movable = container->GetWidgetProgrammerMovable(static_pointer_cast<Widget>(shared_from_this()));
+
+		if (movable)
+			throw logic_error("Widget's Container does not allow moving of Widget.");
+	}
+
+	SetPoseInternal(pose);
+}
+
+void Widget::SetAbsoluteOrientation(const quat<double> &orientation)
+{
+	if (auto parent = GetParent())
+		SetOrientation(inverse(parent->GetAbsoluteOrientation()) * orientation);
+	else
+		SetOrientation(orientation);
 }
 
 void Widget::SetSize(const vec<double, 3> &size)
@@ -90,6 +117,11 @@ void Widget::SetSize(optional<double> width, optional<double> height, optional<d
 	);
 }
 
+void Widget::SetPoseInternal(const Pose &pose)
+{
+	Entity::SetPose(pose);
+}
+
 void Widget::SetSizeInternal(const vec<double, 3> &size)
 {
 	vec<double, 3> oldSize = exchange(mSize, size);
@@ -107,6 +139,28 @@ void Widget::SetSizeInternal(const vec<double, 3> &size)
 	mSizeChanged(oldSize, mSize);
 }
 
+void Widget::SetSizeSpecs(const SizeSpecs &sizeSpecs)
+{
+	vec<double, 3> oldSizeMinimum = exchange(mSizeMinimum, sizeSpecs.Minimum);
+	vec<double, 3> oldSizeMaximum = exchange(mSizeMaximum, sizeSpecs.Maximum);
+	vec<double, 3> oldSizePreferred = exchange(mSizePreferred, sizeSpecs.Preferred);
+
+	// Update size.
+	SetSizeInternal(GetSize());
+
+	HandlePreferredSizeChanged(oldSizePreferred, mSizePreferred);
+
+	mSizeMinimumChanged(oldSizeMinimum, mSizeMinimum);
+	mSizeMaximumChanged(oldSizeMaximum, mSizeMaximum);
+	mSizePreferredChanged(oldSizePreferred, mSizePreferred);
+
+	mSizeSpecsChanged
+	(
+		SizeSpecs(oldSizeMinimum, oldSizePreferred, oldSizeMaximum),
+		GetSizeSpecs()
+	);
+}
+
 void Widget::SetMinimumSize(const vec<double, 3> &minimumSize)
 {
 	vec<double, 3> oldSizeMinimum = exchange(mSizeMinimum, minimumSize);
@@ -115,6 +169,12 @@ void Widget::SetMinimumSize(const vec<double, 3> &minimumSize)
 	SetSizeInternal(GetSize());
 
 	mSizeMinimumChanged(oldSizeMinimum, mSizeMinimum);
+
+	mSizeSpecsChanged
+	(
+		SizeSpecs(oldSizeMiniumum, mSizePreferred, mSizeMaximum),
+		GetSizeSpecs()
+	);
 }
 
 void Widget::SetMaximumSize(const vec<double, 3> &maximumSize)
@@ -125,6 +185,12 @@ void Widget::SetMaximumSize(const vec<double, 3> &maximumSize)
 	SetSizeInternal(GetSize());
 
 	mSizeMaximumChanged(oldSizeMaximum, mSizeMaximum);
+
+	mSizeSpecsChanged
+	(
+		SizeSpecs(mSizeMinimum, mSizePreferred, oldSizeMaximum),
+		GetSizeSpecs()
+	);
 }
 
 void Widget::SetPreferredSize(const vec<double, 3> &preferredSize)
@@ -137,6 +203,12 @@ void Widget::SetPreferredSize(const vec<double, 3> &preferredSize)
 
 	HandlePreferredSizeChanged(oldSizePreferred, mSizePreferred);
 	mSizePreferredChanged(oldSizePreferred, mSizePreferred);
+
+	mSizeSpecsChanged
+	(
+		SizeSpecs(mSizeMinimum, oldSizePreferred, mSizeMaximum),
+		GetSizeSpecs()
+	);
 }
 
 void Widget::SetIsAutoSized(bool isAutoSized)
@@ -145,9 +217,7 @@ void Widget::SetIsAutoSized(bool isAutoSized)
 
 	if (oldIsAutoSized != isAutoSized)
 	{
-		// Only directly set size if AutoSized and widget is not a container item.
-		if (mIsAutoSized && !GetContainer())
-			SetSizeInternal(mSizePreferred);
+		UpdateAutoSize();
 
 		mIsAutoSizedChanged(oldIsAutoSized, isAutoSized);
 	}
@@ -173,6 +243,13 @@ Widget::GestureSubscription::GestureSubscription(connection &&unmadeConnection) 
 bool Widget::GetIsBeingTouched() const
 {
 	return mTouchCount > 0;
+}
+
+void Widget::UpdateAutoSize()
+{
+	// Only directly set size if AutoSized and widget is not a container item.
+	if (mIsAutoSized && !GetContainer())
+		SetSizeInternal(mSizePreferred);
 }
 
 void Widget::OnTargetedByGesture(shared_ptr<Gesture> gesture)

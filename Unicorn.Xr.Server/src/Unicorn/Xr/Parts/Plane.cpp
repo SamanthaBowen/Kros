@@ -19,7 +19,7 @@ Plane::Plane(bool isDoubleSided) :
 }
 
 Plane::Plane(vec<double, 3> size, bool isDoubleSided) :
-	Entity("Plane"),
+	MovableEntity("Plane"),
 	mSize(size),
 	mIsDoubleSided(isDoubleSided),
 	mHighlighted(false),

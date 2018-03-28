@@ -2,7 +2,7 @@
 #define Unicorn_Xr_Parts_Cube_hpp
 
 #include <boost/qvm/vec.hpp>
-#include "Unicorn/Xr/Entity.hpp"
+#include "Unicorn/Xr/MovableEntity.hpp"
 
 namespace Ogre
 {
@@ -17,7 +17,7 @@ namespace Parts
 {
 	// TODO: Replace with Xr::detail::Basics, then rename Xr::detail::Basics to Xr::detail::Parts.
 	class Cube :
-		public Entity
+		public MovableEntity
 	{
 		public:
 			Cube();

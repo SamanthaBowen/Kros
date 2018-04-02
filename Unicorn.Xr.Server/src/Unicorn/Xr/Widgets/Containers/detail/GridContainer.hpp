@@ -26,6 +26,18 @@ namespace Widgets
 	{
 	namespace detail
 	{
+		/*
+			TODO: Container Behavior
+				Flow Changed:					?
+				Resize:							?
+				Widget Add/Remove:				?
+				Widget Size Specs Changed:		?
+				Widget Auto Sized Disabled:		?
+				Widget Grabbed Move/Resize:		?
+				Widget Ungrabbed Move/Resize:	?
+				Widget Released:				?
+		*/
+
 		template <typename BaseContainer>
 		class GridContainer :
 			public BaseContainer
@@ -104,13 +116,8 @@ namespace Widgets
 				bool mAlteringExistingSlices;
 				bool mAlteringPlacement;
 
-				virtual boost::qvm::vec<bool, 3> GetWidgetProgrammerResizableDimensions(const std::shared_ptr<Widget> &widget) const override;
-
-				virtual void UpdateCompartment(const std::shared_ptr<Widget> &widget, const std::shared_ptr<Compartment> &compartment) override;
-
-				virtual void HandleCompartmentMoved(const std::shared_ptr<Widget> &widget, const Pose &oldPose, const Pose &newPose) override;
-				virtual void HandleCompartmentResized(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
-				virtual void HandleCompartmentReleased(const std::shared_ptr<Widget> &widget) override;
+				virtual void HandleWidgetMovedOrResized(const std::shared_ptr<Widget> &widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
+				virtual void HandleWidgetReleased(const std::shared_ptr<Widget> &widget) override;
 
 				void SetWidgetPlacement(const std::shared_ptr<Widget> &widget, const Placement &placement, bool updateLayout = true);
 				void RemoveWidgetImpl(std::shared_ptr<Widget> widget, bool updateLayout);
@@ -118,6 +125,8 @@ namespace Widgets
 				void UpdateSlices();
 				void UpdateExistingSlices();
 				void UpdatePlacement();
+
+				void UpdateWidgetRules(const std::shared_ptr<Widget> &widget);
 		};
 	}
 	}

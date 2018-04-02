@@ -118,7 +118,6 @@ void Entity::SetParent(shared_ptr<Entity> parent)
 
 		mParentChanged(oldParent, parent);
 		OnThemeChanged();
-
 	}
 }
 

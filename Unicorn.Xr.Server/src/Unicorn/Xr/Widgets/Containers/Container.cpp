@@ -106,6 +106,11 @@ void Container::SetArrangementBox(const shared_ptr<Widget> &widget, const vec<do
 	SetArrangementSize(widget, size);
 }
 
+void Container::SetArrangementPose(const shared_ptr<Widget> &widget, const Pose &pose)
+{
+	widget->SetPoseInternal(pose);
+}
+
 void Container::SetArrangementSize(const shared_ptr<Widget> &widget, const vec<double, 3> &size)
 {
 	widget->SetSizeInternal(size - GetCompartment(widget)->GetPaddingSizeDelta());
@@ -127,12 +132,12 @@ void Container::AddWidgetInternal(const shared_ptr<Widget> &widget)
 {
 	if (!mWidgetInfos.count(widget))
 	{
-		auto compartment = AddChild(CreateCompartment(widget));
+		auto compartment = CreateCompartment(widget);
 
 		compartment->AddPoseChangedHandler(bind(&Container::OnCompartmentMoved, this, widget, _1, _2));
 		compartment->AddSizeChangedHandler(bind(&Container::OnCompartmentResized, this, widget, _1, _2));
 		compartment->AddGrabbedChangedHandler(bind(&Container::OnCompartmentGrabbedChanged, this, widget, _1));
-		compartment->AddSizeSpecsChangedHandler(bind(&Container::OnCompartmentSizeSpecsChanged(this, widget, _1, _2)));
+		compartment->AddSizeSpecsChangedHandler(bind(&Container::OnCompartmentSizeSpecsChanged, this, widget, _1, _2));
 
 		mWidgetInfos.emplace
 		(
@@ -141,6 +146,7 @@ void Container::AddWidgetInternal(const shared_ptr<Widget> &widget)
 			forward_as_tuple(compartment)
 		);
 
+		AddChild(compartment);
 		AddChild(widget);
 		UpdateCompartment(widget, compartment);
 		mWidgetAdded(widget);
@@ -227,20 +233,26 @@ void Container::UpdateCompartment(const shared_ptr<Widget> &widget, const shared
 
 void Container::OnCompartmentMoved(const shared_ptr<Widget> &widget, const Pose &oldPose, const Pose &newPose)
 {
-	const auto size = GetCompartment(widget)->GetSize();
-	Box oldBox(oldPose, size);
-	Box newBox(newPose, size);
+	if (oldPose != newPose)
+	{
+		const auto size = GetCompartment(widget)->GetSize();
+		Box oldBox(oldPose, size);
+		Box newBox(newPose, size);
 
-	HandleWidgetMovedOrResized(widget, oldBox, newBox);
+		HandleWidgetMovedOrResized(widget, oldBox, newBox);
+	}
 }
 
 void Container::OnCompartmentResized(const shared_ptr<Widget> &widget, const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
-	const auto pose = widget->GetPose();
-	Box oldBox(pose, oldSize);
-	Box newBox(pose, newSize);
+	if (oldSize != newSize)
+	{
+		const auto pose = widget->GetPose();
+		Box oldBox(pose, oldSize);
+		Box newBox(pose, newSize);
 
-	HandleWidgetMovedOrResized(widget, oldBox, newBox);
+		HandleWidgetMovedOrResized(widget, oldBox, newBox);
+	}
 }
 
 void Container::OnCompartmentSizeSpecsChanged(const shared_ptr<Widget> &widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)

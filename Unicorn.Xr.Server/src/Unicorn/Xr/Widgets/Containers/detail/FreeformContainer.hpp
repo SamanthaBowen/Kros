@@ -2,9 +2,11 @@
 #define Unicorn_Xr_Widgets_Containers_detail_FreeformContainer_hpp
 
 #include <memory>
+#include <unordered_map>
 #include <boost/qvm/vec.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
+#include "Unicorn/Xr/SizeSpecs.hpp"
 #include "Unicorn/Xr/Geometry/Box.hpp"
 
 namespace Unicorn

@@ -57,16 +57,19 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widge
 			maxZ = max(maxZ, Z(somePosition) + Z(someSizeHalf));
 		}
 
-		BaseContainer::AddWidgetInternal(widget);
+		const bool widgetIsAutoSized = widget->GetIsAutoSized();
 
 		// Non-Auto Sized widgets forced to Manual Size Mode.
 		if (widget->GetIsAutoSized())
-		{
 			mWidgetInfos.emplace(widget, WidgetInfo(SizeMode::Preferred));
-			BaseContainer::SetArrangementSize(widget, BaseContainer::GetPreferredArrangementSize(widget));
-		}
 		else
 			mWidgetInfos.emplace(widget, WidgetInfo(SizeMode::Manual));
+
+		BaseContainer::AddWidgetInternal(widget);
+
+		// Maybe we could use UpdateWidgetSize instead... maybe.
+		if (widgetIsAutoSized)
+			BaseContainer::SetArrangementSize(widget, BaseContainer::GetPreferredArrangementSize(widget));
 
 		UpdateWidgetRules(widget);
 
@@ -111,7 +114,7 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widge
 
 		auto box = Box(suggestedPose, addedSize);
 		BaseContainer::Constrict(box);
-		widget->SetPose(box.Pose);
+		BaseContainer::SetArrangementPose(widget, box.Pose);
 	}
 	else
 	{
@@ -144,7 +147,7 @@ void FreeformContainer<BaseContainer>::RemoveWidget(const std::shared_ptr<Widget
 }
 
 template <typename BaseContainer>
-FreeformContainer<BaseContainer>::SizeMode FreeformContainer<BaseContainer>::GetWidgetSizeMode(const shared_ptr<Widget> &widget) const
+typename FreeformContainer<BaseContainer>::SizeMode FreeformContainer<BaseContainer>::GetWidgetSizeMode(const shared_ptr<Widget> &widget) const
 {
 	return mWidgetInfos.at(widget).SizeMode;
 }
@@ -165,8 +168,8 @@ void FreeformContainer<BaseContainer>::SetWidgetSizeMode(const shared_ptr<Widget
 template <typename BaseContainer>
 void FreeformContainer<BaseContainer>::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
-	for (auto &&widget : BaseContainer::GetWidgets())
-		ConstrainWidget(widget);
+	for (auto &&widgetInfoPair : mWidgetInfos)
+		ConstrainWidget(widgetInfoPair.first);
 }
 
 template <typename BaseContainer>
@@ -179,13 +182,13 @@ template <typename BaseContainer>
 void FreeformContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(const shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized)
 {
 	if (!newIsAutoSized)
-		SetWidgetSizeMode(SizeMode::Manual);
+		SetWidgetSizeMode(widget, SizeMode::Manual);
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::HandleCompartmentMovedOrResized(const shared_ptr<Widget> &widget, const Box &oldArragementBox, const Box &newArrangementBox)
+void FreeformContainer<BaseContainer>::HandleWidgetMovedOrResized(const shared_ptr<Widget> &widget, const Box &oldArragementBox, const Box &newArrangementBox)
 {
-	if (!GetCompartment(widget)->GetIsGrabbed())
+	if (!BaseContainer::GetCompartment(widget)->GetGrabbed())
 	{
 		ConstrainWidget(widget);
 		UpdateSizeSpecs();
@@ -268,9 +271,9 @@ void FreeformContainer<BaseContainer>::ConstrainWidget(const std::shared_ptr<Wid
 		X(box.Pose.Position) = clamp(X(box.Pose.Position) - minXOff - maxXOff, minX, maxX);
 		Y(box.Pose.Position) = clamp(Y(box.Pose.Position) - minYOff - maxYOff, minY, maxY);
 		Z(box.Pose.Position) = clamp(Z(box.Pose.Position) - minZOff - maxZOff, minZ, maxZ);
-	}
 
-	widget->SetPose(box.Pose);
+		BaseContainer::SetArrangementPose(widget, box.Pose);
+	}
 }
 
 template <typename BaseContainer>
@@ -320,18 +323,18 @@ void FreeformContainer<BaseContainer>::UpdateSizeSpecs()
 template <typename BaseContainer>
 void FreeformContainer<BaseContainer>::UpdateWidgetRules(const shared_ptr<Widget> &widget)
 {
-	SetWidgetProgrammerMovable(widget, true);
-	SetWidgetUserMovable(widget, true);
+	BaseContainer::SetWidgetProgrammerMovable(widget, true);
+	BaseContainer::SetWidgetUserMovable(widget, true);
 
 	switch (GetWidgetSizeMode(widget))
 	{
 		case SizeMode::Preferred:
-			SetWidgetProgrammerResizableDimensions(false, false, false);
-			SetWidgetUserResizableDimensions(false, false, false);
+			BaseContainer::SetWidgetProgrammerResizableDimensions(widget, false, false, false);
+			BaseContainer::SetWidgetUserResizableDimensions(widget, false, false, false);
 			return;
 		case SizeMode::Manual:
-			SetWidgetProgrammerResizableDimensions(true, true, true);
-			SetWidgetUserResizableDimensions(true, true, true);
+			BaseContainer::SetWidgetProgrammerResizableDimensions(widget, true, true, true);
+			BaseContainer::SetWidgetUserResizableDimensions(widget, true, true, true);
 			return;
 	}
 
@@ -344,7 +347,7 @@ void FreeformContainer<BaseContainer>::UpdateWidgetSize(const shared_ptr<Widget>
 	switch (GetWidgetSizeMode(widget))
 	{
 		case SizeMode::Preferred:
-			SetArrangementSize(widget, GetPreferredArrangementSize(widget));
+			BaseContainer::SetArrangementSize(widget, BaseContainer::GetPreferredArrangementSize(widget));
 			ConstrainWidget(widget);
 			return;
 		case SizeMode::Manual:

@@ -41,15 +41,23 @@ Widget::Widget(const utf8 &name) :
 	SetGestureBoundingBox(Box(Pose(), mSize));
 
 	mParentChangedConnection =
-		[this](auto &&o, auto &&n)
-		{
-			UpdateAutoSize();
-		};
+		AddParentChangedHandler
+		(
+			[this](auto &&o, auto &&n)
+			{
+				UpdateAutoSize();
+			}
+		);
 }
 
 shared_ptr<Container> Widget::GetContainer()
 {
-	return dynamic_pointer_cast<Container>(GetParent());
+	const auto container = dynamic_pointer_cast<Container>(GetParent());
+
+	if (container && container->mWidgetInfos.count(static_pointer_cast<Widget>(shared_from_this())))
+		return container;
+	else
+		return nullptr;
 }
 
 void Widget::SetPose(const Pose &pose)
@@ -58,7 +66,7 @@ void Widget::SetPose(const Pose &pose)
 	{
 		auto movable = container->GetWidgetProgrammerMovable(static_pointer_cast<Widget>(shared_from_this()));
 
-		if (movable)
+		if (!movable)
 			throw logic_error("Widget's Container does not allow moving of Widget.");
 	}
 
@@ -172,7 +180,7 @@ void Widget::SetMinimumSize(const vec<double, 3> &minimumSize)
 
 	mSizeSpecsChanged
 	(
-		SizeSpecs(oldSizeMiniumum, mSizePreferred, mSizeMaximum),
+		SizeSpecs(oldSizeMinimum, mSizePreferred, mSizeMaximum),
 		GetSizeSpecs()
 	);
 }

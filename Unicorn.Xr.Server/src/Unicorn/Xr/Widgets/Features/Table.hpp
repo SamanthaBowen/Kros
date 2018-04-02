@@ -210,7 +210,7 @@ namespace Features
 				)
 			)
 		),
-		mHeader(mPrimaryPanel->AddWidget(yield_shared(new detail::TableHeader<Iterator>()), 0, false)),
+		mHeader(mPrimaryPanel->AddWidget(yield_shared(new detail::TableHeader<Iterator>()), 0)),
 		mHeaderVisibleSource(true)
 	{
 		SetAddCollectionChangedHandler(std::forward<AddCollectionChangedHandler>(addCollectionChangedHandler));

@@ -67,6 +67,17 @@ namespace Xr
 				left.Maximum + right
 			);
 	}
+
+	inline SizeSpecs operator-(const SizeSpecs &left, const boost::qvm::vec<double,3 > &right)
+	{
+		return
+			SizeSpecs
+			(
+				left.Minimum - right,
+				left.Preferred - right,
+				left.Maximum - right
+			);
+	}
 }
 }
 

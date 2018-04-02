@@ -4,6 +4,7 @@
 
 #include "Unicorn/Xr/detail/Theme.hpp"
 
+using namespace std;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr::Parts;
@@ -37,5 +38,5 @@ vec<double, 2> Face::GetWidthAndHeight() const
 
 void Face::SetWidthAndHeight(const vec<double, 2> &widthAndHeight)
 {
-	SetSize({{X(widthAndHeight), Y(widthAndHeight), Z(GetSize())}});
+	SetSize({X(widthAndHeight), Y(widthAndHeight), Z(GetSize())});
 }

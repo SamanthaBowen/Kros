@@ -80,11 +80,19 @@ namespace Widgets
 
 				void SetArrangementBox(const std::shared_ptr<Widget> &widget, const Geometry::Box &box);
 				void SetArrangementBox(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &position, const boost::qvm::vec<double, 3> &size);
+				void SetArrangementPose(const std::shared_ptr<Widget> &widget, const Pose &pose);
 				void SetArrangementSize(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &size);
 				void SetArrangementSize(const std::shared_ptr<Widget> &widget, std::optional<double> width, std::optional<double> height, std::optional<double> depth);
 
 				void AddWidgetInternal(const std::shared_ptr<Widget> &widget);
 				void RemoveWidgetInternal(const std::shared_ptr<Widget> &widget);
+
+				void SetWidgetProgrammerMovable(const std::shared_ptr<Widget> &widget, bool programmerMovable);
+				void SetWidgetProgrammerResizableDimensions(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<bool, 3> &programmerResiszableDimensions);
+				void SetWidgetProgrammerResizableDimensions(const std::shared_ptr<Widget> &widget, bool x, bool y, bool z);
+				void SetWidgetUserMovable(const std::shared_ptr<Widget> &widget, bool userMovable);
+				void SetWidgetUserResizableDimensions(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<bool, 3> &userResiszableDimensions);
+				void SetWidgetUserResizableDimensions(const std::shared_ptr<Widget> &widget, bool x, bool y, bool z);
 			private:
 				std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mWidgetInfos;
 				bool mAllowUserArrangement;
@@ -93,14 +101,9 @@ namespace Widgets
 				boost::signals2::signal<void (const std::shared_ptr<Widget> &)> mWidgetRemoved;
 
 				bool GetWidgetProgrammerMovable(const std::shared_ptr<Widget> &widget) const;
-				void SetWidgetProgrammerMovable(const std::shared_ptr<Widget> &widget, bool programmerMovable);
 				boost::qvm::vec<bool, 3> GetWidgetProgrammerResizableDimensions(const std::shared_ptr<Widget> &widget) const;
-				void SetWidgetProgrammerResizableDimensions(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<bool, 3> &programmerResiszableDimensions);
-
 				bool GetWidgetUserMovable(const std::shared_ptr<Widget> &widget) const;
-				void SetWidgetUserMovable(const std::shared_ptr<Widget> &widget, bool userMovable);
 				boost::qvm::vec<bool, 3> GetWidgetUserResizableDimensions(const std::shared_ptr<Widget> &widget) const;
-				void SetWidgetUserResizableDimensions(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<bool, 3> &userResiszableDimensions);
 
 				virtual std::shared_ptr<Compartment> CreateCompartment(const std::shared_ptr<Widget> &widget) const = 0;
 				void UpdateCompartment(const std::shared_ptr<Widget> &widget, const std::shared_ptr<Compartment> &compartment);
@@ -117,6 +120,16 @@ namespace Widgets
 				void OnCompartmentIsAutoSizedChanged(const std::shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized);
 				void OnCompartmentGrabbedChanged(const std::shared_ptr<Widget> &widget, bool grabbed);
 		};
+
+		inline void Container::SetWidgetProgrammerResizableDimensions(const std::shared_ptr<Widget> &widget, bool x, bool y, bool z)
+		{
+			SetWidgetProgrammerResizableDimensions(widget, {x, y, z});
+		}
+
+		inline void Container::SetWidgetUserResizableDimensions(const std::shared_ptr<Widget> &widget, bool x, bool y, bool z)
+		{
+			SetWidgetUserResizableDimensions(widget, {x, y, z});
+		}
 	}
 }
 }

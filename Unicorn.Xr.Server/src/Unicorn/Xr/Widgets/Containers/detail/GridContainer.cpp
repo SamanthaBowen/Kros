@@ -99,7 +99,10 @@ void GridContainer<BaseContainer>::AddWidget(const shared_ptr<Widget> &widget, c
 	// This is important because grid's own event handlers can cause an exception.
 
 	if (widget)
+	{
 		BaseContainer::AddWidgetInternal(widget);
+		UpdateWidgetRules(widget);
+	}
 
 	if (widget)
 	{
@@ -920,45 +923,31 @@ void GridContainer<BaseContainer>::HandleFlowChanged(const Flow::ContentFlow &ol
 }
 
 template <typename BaseContainer>
-vec<bool, 3> GridContainer<BaseContainer>::GetWidgetProgrammerResizableDimensions(const shared_ptr<Widget> &widget) const
+void GridContainer<BaseContainer>::HandleWidgetMovedOrResized(const shared_ptr<Widget> &widget, const Box &oldBox, const Box &newBox)
 {
-	return { false, false, false };
-}
-
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::UpdateCompartment(const shared_ptr<Widget> &widget, const shared_ptr<Compartment> &compartment)
-{
-	if (BaseContainer::GetAllowUserArrangement())
+	if (oldBox.Pose != newBox.Pose)
 	{
-		compartment->SetFenceVisible(true);
-		compartment->SetAllowUserMovement(false);
-		compartment->SetUserResizableDimensions(false, false, false);
+		if (BaseContainer::GetCompartment(widget)->GetGrabbed())
+			UpdatePlacement();
 	}
-	else
-	{
-		compartment->SetFenceVisible(false);
-		compartment->SetAllowUserMovement(false);
-		compartment->SetUserResizableDimensions(false, false, false);
-	}
+
+	if (oldBox.Size != newBox.Size)
+		UpdateExistingSlices();
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::HandleCompartmentMoved(const shared_ptr<Widget> &widget, const Pose &oldPose, const Pose &newPose)
-{
-	if (BaseContainer::GetCompartment(widget)->GetGrabbed())
-		UpdatePlacement();
-}
-
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::HandleCompartmentResized(const shared_ptr<Widget> &widget, const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
-{
-	UpdateExistingSlices();
-}
-
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::HandleCompartmentReleased(const shared_ptr<Widget> &widget)
+void GridContainer<BaseContainer>::HandleWidgetReleased(const shared_ptr<Widget> &widget)
 {
 	UpdatePlacement();
+}
+
+template <typename BaseContainer>
+void GridContainer<BaseContainer>::UpdateWidgetRules(const shared_ptr<Widget> &widget)
+{
+	BaseContainer::SetWidgetProgrammerMovable(widget, false);
+	BaseContainer::SetWidgetUserMovable(widget, false);
+	BaseContainer::SetWidgetProgrammerResizableDimensions(widget, false, false, false);
+	BaseContainer::SetWidgetUserResizableDimensions(widget, false, false, false);
 }
 
 namespace Unicorn

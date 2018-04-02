@@ -167,7 +167,7 @@ PlayerPanel::PlayerPanel() :
 	timeSliderF->SetMaximumSource(lengthS);
 	timeSliderF->SetSource(timeS);
 	timeSliderF->SetDirection(ContentDirection::Next);
-	seekC->AddWidget(timeSliderF, ContentAlignment::Center, true);
+	seekC->AddWidget(timeSliderF, ContentAlignment::Center, LinearPanel::AlongSizeMode::Max);
 
 	auto lengthF = yield_shared(new Label("Length Field", AdaptToString(lengthS)));
 	seekC->AddWidget(lengthF, ContentAlignment::CenterEnd);

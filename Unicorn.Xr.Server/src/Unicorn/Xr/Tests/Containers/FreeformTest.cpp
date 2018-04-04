@@ -45,15 +45,18 @@ FreeformTest::FreeformTest() :
 
 	AddChild(superspace);
 
-	auto space0 = yield_shared(new FreeformSpace());
-	superspace->AddWidget(space0);
+	auto space0 = superspace->AddWidget(yield_shared(new FreeformSpace()));
+	space0->SetAllowUserArrangement(true);
 	space0->SetPose({0.0, 0.0, -0.5});
-	auto space0a = yield_shared(new Label("", "Space 0"));
-	auto space0m = yield_shared(new Label("", "Manual"));
-	space0m->SetIsAutoSized(false);
-	space0->AddWidget(space0a);
+	auto space0a = space0->AddWidget(yield_shared(new Label("space0a", "Space 0")));
+	auto space0m = space0->AddWidget(yield_shared(new Label("", "Manual")));
 	space0->AddWidget(space0m);
+	space0->SetWidgetSizeMode(space0m, FreeformSpace::SizeMode::Manual);
+	space0m->SetSize(0.04, 0.04, 0.01);
+	//superspace->SetWidgetSizeMode(space0, FreeformSpace::SizeMode::Manual);
+	//space0->SetSize(0.25, 0.25, 0.25);
 
+	/*
 	auto space1 = yield_shared(new FreeformSpace());
 	superspace->AddWidget(space1);
 	space1->SetPose({0.5, 0.0, 0.0}, roty_quat(-acos(0.0)));
@@ -80,4 +83,5 @@ FreeformTest::FreeformTest() :
 	panel1m->SetIsAutoSized(false);
 	panel1->AddWidget(panel1a);
 	panel1->AddWidget(panel1m);
+	*/
 }

@@ -31,7 +31,7 @@ Compartment::Compartment(shared_ptr<Widget> inner, shared_ptr<Fence> fence) :
 {
 	mInnerPoseChangedConnection = mInner->AddPoseChangedHandler(bind(&Compartment::HandleInnerPoseChanged, this, _2));
 	mInnerSizeChangedConnection = mInner->AddSizeChangedHandler(bind(&Compartment::HandleInnerSizeChanged, this));
-	mInnerSizeSpecsChangedConnection = mInner->AddSizeSpecsChangedHandler(bind(&Compartment::HandleInnerSizeChanged, this));
+	mInnerSizeSpecsChangedConnection = mInner->AddSizeSpecsChangedHandler(bind(&Compartment::HandleInnerSizeSpecsChanged, this, _1, _2));
 	mInnerIsAutoSizedChangedConnection = mInner->AddIsAutoSizedChangedHandler(bind(&Compartment::HandleInnerIsAutoSizedChanged, this, _1, _2));
 
 	HandleInnerPoseChanged(mInner->GetPose());

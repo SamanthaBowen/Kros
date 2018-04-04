@@ -89,6 +89,17 @@ template <typename BaseContainer>
 void LinearContainer<BaseContainer>::AddWidgetImpl
 (
 	const shared_ptr<Widget> &widget,
+	AlongSizeMode alongSizeMode,
+	AcrossSizeMode acrossSizeMode
+)
+{
+	AddWidgetImpl(widget, mWidgetsIndexed.size(), ContentAlignment::Center, alongSizeMode, acrossSizeMode);
+}
+
+template <typename BaseContainer>
+void LinearContainer<BaseContainer>::AddWidgetImpl
+(
+	const shared_ptr<Widget> &widget,
 	const ContentAlignment &alignment,
 	AlongSizeMode alongSizeMode,
 	AcrossSizeMode acrossSizeMode
@@ -132,6 +143,7 @@ void LinearContainer<BaseContainer>::AddWidgetImpl
 
 	BaseContainer::AddWidgetInternal(widget);
 
+	UpdateWidgetRules(widget);
 	UpdateWidgetSize(widget);
 	UpdateSizeSpecs();
 	UpdateAlongMaximizedWidgets();
@@ -449,7 +461,7 @@ void LinearContainer<BaseContainer>::UpdatePlacement()
 				Box box = Box(Pose(xyzAligned + vec<double, 3>{ox, oy, oz}), BaseContainer::GetArrangementSize(widget));
 				BaseContainer::Constrict(box);
 
-				widget->SetPose(box.Pose);
+				BaseContainer::SetArrangementPose(widget, box.Pose);
 			}
 
 			// Calcuate unoffset position between current widget and next widget.
@@ -473,7 +485,7 @@ void LinearContainer<BaseContainer>::UpdatePlacement()
 
 			Box box = Box(Pose(xyz + alignment), BaseContainer::GetArrangementSize(widget));
 			BaseContainer::Constrict(box);
-			widget->SetPose(box.Pose);
+			BaseContainer::SetArrangementPose(widget, box.Pose);
 
 			xyz += cwise_product(dir, widgetArSizeHalf);
 		}
@@ -530,14 +542,14 @@ void LinearContainer<BaseContainer>::UpdateAlongMaximizedWidgets()
 			}
 				break;
 			case AlongSizeMode::Max:
-				autoMaximizedWidgets.emplace_back(widget.get());
+				autoMaximizedWidgets.push_back(widget);
 				break;
 			case AlongSizeMode::MaximizedManual:
 			{
 				const auto &widgetSize = BaseContainer::GetArrangementSize(widget);
 				freeSpace -= physicalDirection.GetAxisAlignedComponentOf(widgetSize);
 
-				manualMaximizedWidgets.emplace_back(widget.get());
+				manualMaximizedWidgets.push_back(widget);
 			}
 				break;
 		}

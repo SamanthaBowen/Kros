@@ -46,23 +46,31 @@ LinearTest::LinearTest() :
 
 	AddChild(superspace);
 
-	auto space0 = yield_shared(new LinearSpace());
-	superspace->AddWidget(space0);
+	auto space0 = superspace->AddWidget(yield_shared(new LinearSpace()));
+	space0->SetAllowUserArrangement(true);
 	space0->SetPose({0.0, 0.0, -0.5});
-	space0->AddWidget(yield_shared(new Label("", "Space 0")));
+	space0->AddWidget(yield_shared(new Label("", "Space 0")), LinearSpace::AlongSizeMode::Max);
+	space0->AddWidget(yield_shared(new Label("", "1")));
+	space0->AddWidget(yield_shared(new Label("", "2")), LinearSpace::AlongSizeMode::Preferred, LinearSpace::AcrossSizeMode::Max);
+	space0->SetIsAutoSized(false);
+	space0->SetSize(0.25, 0.25, 0.25);
 
-	auto space1 = yield_shared(new LinearSpace());
-	superspace->AddWidget(space1);
+	auto space1 = superspace->AddWidget(yield_shared(new LinearSpace(ContentDirection::Next)));
 	space1->SetPose({0.5, 0.0, 0.0}, roty_quat(-acos(0.0)));
+	space1->AddWidget(yield_shared(new Label("", "0")));
 	space1->AddWidget(yield_shared(new Label("", "Space 1")));
+	space1->AddWidget(yield_shared(new Label("", "2")));
 
-	auto panel0 = yield_shared(new LinearPanel());
-	superspace->AddWidget(panel0);
+	auto panel0 = superspace->AddWidget(yield_shared(new LinearPanel(ContentDirection::Next)));
+	panel0->SetAllowUserArrangement(true);
 	panel0->SetPose({-0.5, 0.0, 0.0}, roty_quat(acos(0.0)));
 	panel0->AddWidget(yield_shared(new Label("", "Panel 0")));
+	panel0->AddWidget(yield_shared(new Label("", "1")));
+	panel0->AddWidget(yield_shared(new Label("", "2")));
 
-	auto panel1 = yield_shared(new LinearPanel());
-	superspace->AddWidget(panel1);
+	auto panel1 = superspace->AddWidget(yield_shared(new LinearPanel()));
 	panel1->SetPose({0.0, 0.0, 0.5}, roty_quat(2*acos(0.0)));
+	panel1->AddWidget(yield_shared(new Label("", "0")));
 	panel1->AddWidget(yield_shared(new Label("", "Panel 1")));
+	panel1->AddWidget(yield_shared(new Label("", "2")));
 }

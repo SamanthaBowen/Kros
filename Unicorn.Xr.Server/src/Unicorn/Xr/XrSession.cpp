@@ -22,7 +22,6 @@
 #include "Viewers/SimulatorViewer.hpp"
 #include "Viewers/OpenvrSimulatorViewer.hpp"
 
-#include "Tests/Containers/FreeformTest.hpp"
 #include "Tests/Containers/LinearTest.hpp"
 
 using namespace std;
@@ -126,7 +125,7 @@ bool XrSession::SetupXr()
 	mXrRoot->AddChild(mXrViewer);
 
 	//auto playground = yield_shared(new Xr::Tests::Playground(mXrViewer));
-	auto playground = yield_shared(new Xr::Tests::Containers::FreeformTest());
+	auto playground = yield_shared(new Xr::Tests::Containers::LinearTest());
 	playground->SetPosition(0, Xr::Reference::Human::Height::cFemale5p, 0);
 	mXrRoot->AddChild(playground);
 

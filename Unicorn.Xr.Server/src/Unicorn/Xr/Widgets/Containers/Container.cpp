@@ -138,6 +138,7 @@ void Container::AddWidgetInternal(const shared_ptr<Widget> &widget)
 		compartment->AddSizeChangedHandler(bind(&Container::OnCompartmentResized, this, widget, _1, _2));
 		compartment->AddGrabbedChangedHandler(bind(&Container::OnCompartmentGrabbedChanged, this, widget, _1));
 		compartment->AddSizeSpecsChangedHandler(bind(&Container::OnCompartmentSizeSpecsChanged, this, widget, _1, _2));
+		compartment->AddInnerIsAutoSizedChangedHandler(bind(&Container::OnCompartmentIsAutoSizedChanged, this, widget, _1, _2));
 
 		mWidgetInfos.emplace
 		(

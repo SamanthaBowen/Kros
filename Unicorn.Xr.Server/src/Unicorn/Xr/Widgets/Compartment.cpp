@@ -228,10 +228,13 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 	{
 		quat<double> orientationDelta = newPose.Orientation * inverse(oldPose.Orientation);
 
-		mInner->SetPose
+		mInner->SetPoseInternal
 		(
-			orientationDelta*(innerOldPose.Position - oldPose.Position) + newPose.Position,
-			orientationDelta * innerOldPose.Orientation
+			Pose
+			(
+				orientationDelta*(innerOldPose.Position - oldPose.Position) + newPose.Position,
+				orientationDelta * innerOldPose.Orientation
+			)
 		);
 	}
 	else if (mGrabs.size() == 2)
@@ -334,10 +337,13 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 				Y(strech) = Y(gcir) ? Y(strech) : 0;
 				Z(strech) = Z(gcir) ? Z(strech) : 0;
 
-				mInner->SetPose
+				mInner->SetPoseInternal
 				(
-					innerPose.Position + (innerPose.Orientation * strech/2),
-					innerPose.Orientation
+					Pose
+					(
+						innerPose.Position + (innerPose.Orientation * strech/2),
+						innerPose.Orientation
+					)
 				);
 
 				auto distanceDelta = distanceNew - distanceOld;
@@ -372,10 +378,13 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 			else
 				orientationDelta = identity_quat<double>();
 
-			mInner->SetPose
+			mInner->SetPoseInternal
 			(
-				orientationDelta*(innerOldPose.Position - other.Position) + other.Position,
-				orientationDelta * innerOldPose.Orientation
+				Pose
+				(
+					orientationDelta*(innerOldPose.Position - other.Position) + other.Position,
+					orientationDelta * innerOldPose.Orientation
+				)
 			);
 		}
 
@@ -396,10 +405,13 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 
 			if (mAllowUserMovement)
 			{
-				mInner->SetPose
+				mInner->SetPoseInternal
 				(
-					innerPose.Position + (innerPose.Orientation * (distanceDelta/2 * strech)),
-					innerPose.Orientation
+					Pose
+					(
+						innerPose.Position + (innerPose.Orientation * (distanceDelta/2 * strech)),
+						innerPose.Orientation
+					)
 				);
 			}
 

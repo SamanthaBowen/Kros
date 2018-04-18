@@ -8,12 +8,12 @@ using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Containers::detail;
 
-LinearSpace::LinearSpace(const utf8 &name, ContentDirection direction) :
-	LinearContainer<Space>(name, direction)
+LinearSpace::LinearSpace(const utf8 &name, ContentDirection direction, ContentLinearPosition gravity) :
+	LinearContainer<Space>(name, direction, gravity)
 {
 }
 
-LinearSpace::LinearSpace(ContentDirection direction) :
-	LinearSpace("Linear Space", direction)
+LinearSpace::LinearSpace(ContentDirection direction, ContentLinearPosition gravity) :
+	LinearSpace("Linear Space", direction, gravity)
 {
 }

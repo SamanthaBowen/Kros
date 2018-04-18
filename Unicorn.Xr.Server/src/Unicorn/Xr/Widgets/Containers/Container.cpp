@@ -8,6 +8,7 @@ using namespace std::placeholders;
 
 using namespace boost::adaptors;
 using namespace boost::qvm;
+using namespace boost::signals2;
 
 using namespace Unicorn::Utils::Text;
 
@@ -16,12 +17,25 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 
-Container::WidgetInfo::WidgetInfo(const shared_ptr<class Compartment> &compartment) :
+Container::WidgetInfo::WidgetInfo
+(
+	const shared_ptr<class Compartment> &compartment,
+	scoped_connection compartmentPoseChangedConnection,
+	scoped_connection compartmentSizeChangedConnection,
+	scoped_connection compartmentGrabbedChangedConnection,
+	scoped_connection compartmentSizeSpecsChangedConnection,
+	scoped_connection isAutoSizedChangedConnection
+) :
 	Compartment(compartment),
 	ProgrammerMovable(false),
 	ProgrammerResizableDimensions({false, false, false}),
 	UserMovable(false),
-	UserResizableDimensions({false, false, false})
+	UserResizableDimensions({false, false, false}),
+	CompartmentPoseChangedConnection(move(compartmentPoseChangedConnection)),
+	CompartmentSizeChangedConnection(move(compartmentSizeChangedConnection)),
+	CompartmentGrabbedChangedConnection(move(compartmentGrabbedChangedConnection)),
+	CompartmentSizeSpecsChangedConnection(move(compartmentSizeSpecsChangedConnection)),
+	IsAutoSizedChangedConnection(move(isAutoSizedChangedConnection))
 {
 }
 
@@ -134,17 +148,19 @@ void Container::AddWidgetInternal(const shared_ptr<Widget> &widget)
 	{
 		auto compartment = CreateCompartment(widget);
 
-		compartment->AddPoseChangedHandler(bind(&Container::OnCompartmentMoved, this, widget, _1, _2));
-		compartment->AddSizeChangedHandler(bind(&Container::OnCompartmentResized, this, widget, _1, _2));
-		compartment->AddGrabbedChangedHandler(bind(&Container::OnCompartmentGrabbedChanged, this, widget, _1));
-		compartment->AddSizeSpecsChangedHandler(bind(&Container::OnCompartmentSizeSpecsChanged, this, widget, _1, _2));
-		compartment->AddInnerIsAutoSizedChangedHandler(bind(&Container::OnCompartmentIsAutoSizedChanged, this, widget, _1, _2));
-
 		mWidgetInfos.emplace
 		(
 			piecewise_construct,
 			forward_as_tuple(widget),
-			forward_as_tuple(compartment)
+			forward_as_tuple
+			(
+				compartment,
+				compartment->AddPoseChangedHandler(bind(&Container::OnCompartmentMoved, this, widget, _1, _2)),
+				compartment->AddSizeChangedHandler(bind(&Container::OnCompartmentResized, this, widget, _1, _2)),
+				compartment->AddGrabbedChangedHandler(bind(&Container::OnCompartmentGrabbedChanged, this, widget, _1)),
+				compartment->AddSizeSpecsChangedHandler(bind(&Container::OnCompartmentSizeSpecsChanged, this, widget, _1, _2)),
+				compartment->AddInnerIsAutoSizedChangedHandler(bind(&Container::OnCompartmentIsAutoSizedChanged, this, widget, _1, _2))
+			)
 		);
 
 		AddChild(compartment);
@@ -158,9 +174,11 @@ void Container::RemoveWidgetInternal(const shared_ptr<Widget> &widget)
 {
 	if (mWidgetInfos.count(widget))
 	{
-		RemoveChild(widget);
-		RemoveChild(mWidgetInfos.at(widget).Compartment);
+		auto compartment = mWidgetInfos.at(widget).Compartment;
+
 		mWidgetInfos.erase(widget);
+		RemoveChild(widget);
+		RemoveChild(compartment);
 
 		mWidgetRemoved(widget);
 	}
@@ -258,7 +276,8 @@ void Container::OnCompartmentResized(const shared_ptr<Widget> &widget, const vec
 
 void Container::OnCompartmentSizeSpecsChanged(const shared_ptr<Widget> &widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
 {
-	HandleWidgetSizeSpecsChanged(widget, oldSizeSpecs, newSizeSpecs);
+	if (oldSizeSpecs != newSizeSpecs)
+		HandleWidgetSizeSpecsChanged(widget, oldSizeSpecs, newSizeSpecs);
 }
 
 void Container::OnCompartmentIsAutoSizedChanged(const shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized)

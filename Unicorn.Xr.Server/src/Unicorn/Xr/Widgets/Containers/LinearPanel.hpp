@@ -28,8 +28,18 @@ namespace Containers
 		public detail::LinearContainer<Panel>
 	{
 		public:
-			LinearPanel(const Utils::Text::utf8 &name, Flow::ContentDirection direction = Flow::ContentDirection::NextLine);
-			LinearPanel(Flow::ContentDirection direction = Flow::ContentDirection::NextLine);
+			LinearPanel
+			(
+				const Utils::Text::utf8 &name,
+				Flow::ContentDirection direction = Flow::ContentDirection::NextLine,
+				Flow::ContentLinearPosition gravity = Flow::ContentLinearPosition::Start
+			);
+
+			LinearPanel
+			(
+				Flow::ContentDirection direction = Flow::ContentDirection::NextLine,
+				Flow::ContentLinearPosition gravity = Flow::ContentLinearPosition::Start
+			);
 	};
 }
 }

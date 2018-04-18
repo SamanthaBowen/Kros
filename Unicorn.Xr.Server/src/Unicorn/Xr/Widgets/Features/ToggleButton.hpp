@@ -20,6 +20,7 @@ namespace Xr
 			*/
 			class ToggleButton :
 				public Feature<bool>
+				// TODO: public WrapperFeature<bool, ButtonBase>
 			{
 				public:
 					ToggleButton();

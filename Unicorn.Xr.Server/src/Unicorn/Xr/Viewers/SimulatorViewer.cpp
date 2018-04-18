@@ -89,8 +89,11 @@ SimulatorViewer::SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* 
 
 SimulatorViewer::~SimulatorViewer()
 {
-	Ogre::WindowEventUtilities::removeWindowEventListener(mWindow, this);
-	windowClosed(mWindow);
+	if (mWindow)
+	{
+		windowClosed(mWindow);
+		mWindow->destroy();
+	}
 }
 
 void SimulatorViewer::Update()
@@ -299,6 +302,8 @@ void SimulatorViewer::windowClosed(Ogre::RenderWindow* rw)
 {
 	if (rw == mWindow)
 	{
+		Ogre::WindowEventUtilities::removeWindowEventListener(mWindow, this);
+
 		if (mInputManager)
 		{
 			mInputManager->destroyInputObject(mMouse);

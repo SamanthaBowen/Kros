@@ -27,7 +27,7 @@ Listener::Listener() :
 
 	while (true)
 	{
-		mSocketPath = displays + "/" + ("X" + to_string(mDisplayNumber));
+		mSocketPath = displays + "/" + ("X" + std::to_string(mDisplayNumber));
 		auto pathStr = mSocketPath;
 
 		strncpy(socketAddr.sun_path, pathStr.c_str(), sizeof(socketAddr.sun_path)/sizeof(char));

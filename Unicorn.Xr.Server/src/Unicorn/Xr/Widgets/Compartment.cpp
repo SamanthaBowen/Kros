@@ -252,18 +252,23 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 
 		const Pose &other = mGrabs.at(otherGrab).Relative->GetPose();
 
-		// TODO: Restrict resizing of each dimension based on mUserResizableDimensions.
-		if (mAllowUserMovement && X(mUserResizableDimensions))
+		if
+		(
+			mAllowUserMovement and
+			(X(mUserResizableDimensions) or Y(mUserResizableDimensions) or Z(mUserResizableDimensions))
+		)
 		{
 			const auto &gci0 = mFence->GetCornerInfo(grab->GetTarget());
 			const auto &gci1 = mFence->GetCornerInfo(otherGrab->GetTarget());
 
 			if (gci0 && gci1)
 			{
-				vec<bool, 3> gcir;
-				X(gcir) = X(*gci0) xor X(*gci1);
-				Y(gcir) = Y(*gci0) xor Y(*gci1);
-				Z(gcir) = Z(*gci0) xor Z(*gci1);
+				const vec<bool, 3> resizeDimensions
+				{
+					X(mUserResizableDimensions) and (X(*gci0) xor X(*gci1)),
+					Y(mUserResizableDimensions) and (Y(*gci0) xor Y(*gci1)),
+					Z(mUserResizableDimensions) and (Z(*gci0) xor Z(*gci1))
+				};
 
 				/*
 				quat<double> orientationDelta;
@@ -333,9 +338,9 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 				Y(distanceOld) = abs(Y(distanceOld));
 				Z(distanceOld) = abs(Z(distanceOld));
 
-				X(strech) = X(gcir) ? X(strech) : 0;
-				Y(strech) = Y(gcir) ? Y(strech) : 0;
-				Z(strech) = Z(gcir) ? Z(strech) : 0;
+				X(strech) = X(resizeDimensions) ? X(strech) : 0;
+				Y(strech) = Y(resizeDimensions) ? Y(strech) : 0;
+				Z(strech) = Z(resizeDimensions) ? Z(strech) : 0;
 
 				mInner->SetPoseInternal
 				(
@@ -347,16 +352,13 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 				);
 
 				auto distanceDelta = distanceNew - distanceOld;
-				X(distanceDelta) = X(gcir) ? X(distanceDelta) : 0;
-				Y(distanceDelta) = Y(gcir) ? Y(distanceDelta) : 0;
-				Z(distanceDelta) = Z(gcir) ? Z(distanceDelta) : 0;
+				X(distanceDelta) = X(resizeDimensions) ? X(distanceDelta) : 0;
+				Y(distanceDelta) = Y(resizeDimensions) ? Y(distanceDelta) : 0;
+				Z(distanceDelta) = Z(resizeDimensions) ? Z(distanceDelta) : 0;
 
 				vec<double, 3> size = mInner->GetSize() + distanceDelta;
-				X(size) = max(0.0, X(size));
-				Y(size) = max(0.0, Y(size));
-				Z(size) = max(0.0, Z(size));
 
-				mInner->SetSize(size);
+				mInner->SetSizeInternal(size);
 				return;
 			}
 		}
@@ -388,12 +390,18 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 			);
 		}
 
-		if (mAllowUserMovement || X(mUserResizableDimensions))
+		if
+		(
+			mAllowUserMovement or
+			(X(mUserResizableDimensions) or Y(mUserResizableDimensions) or Z(mUserResizableDimensions))
+		)
 		{
 			const Pose innerPose = mInner->GetPose();
 			const auto &innerOrientationInverse = inverse(innerPose.Orientation);
 
-			auto distanceDelta = mag(newPose.Position - other.Position) - mag(oldPose.Position - other.Position);
+			const auto relativeNewPosition = newPose.Position - other.Position;
+			const auto relativeOldPosition = oldPose.Position - other.Position;
+			const auto distanceDelta = mag(relativeNewPosition) - mag(relativeOldPosition);
 
 			vec<double, 3> strech = innerOrientationInverse * newPose.Position - innerOrientationInverse * other.Position;
 
@@ -415,19 +423,33 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 				);
 			}
 
-			if (X(mUserResizableDimensions))
 			{
-				X(strech) = abs(X(strech));
-				Y(strech) = abs(Y(strech));
-				Z(strech) = abs(Z(strech));
-				strech *= distanceDelta;
+				const vec<double, 3> relativeNewPositionMasked
+				{
+					X(mUserResizableDimensions) ? X(innerOrientationInverse * relativeNewPosition) : 0,
+					Y(mUserResizableDimensions) ? Y(innerOrientationInverse * relativeNewPosition) : 0,
+					Z(mUserResizableDimensions) ? Z(innerOrientationInverse * relativeNewPosition) : 0
+				};
+
+				const vec<double, 3> relativeOldPositionMasked
+				{
+					X(mUserResizableDimensions) ? X(innerOrientationInverse * relativeOldPosition) : 0,
+					Y(mUserResizableDimensions) ? Y(innerOrientationInverse * relativeOldPosition) : 0,
+					Z(mUserResizableDimensions) ? Z(innerOrientationInverse * relativeOldPosition) : 0
+				};
+
+				X(strech) = X(mUserResizableDimensions) ? abs(X(strech)) : 0;
+				Y(strech) = Y(mUserResizableDimensions) ? abs(Y(strech)) : 0;
+				Z(strech) = Z(mUserResizableDimensions) ? abs(Z(strech)) : 0;
+
+				if (mag_sqr(strech) != 0)
+					normalize(strech);
+
+				strech *= mag(relativeNewPositionMasked) - mag(relativeOldPositionMasked);
 
 				vec<double, 3> size = mInner->GetSize() + strech;
-				X(size) = max(0.0, X(size));
-				Y(size) = max(0.0, Y(size));
-				Z(size) = max(0.0, Z(size));
 
-				mInner->SetSize(size);
+				mInner->SetSizeInternal(size);
 			}
 		}
 	}

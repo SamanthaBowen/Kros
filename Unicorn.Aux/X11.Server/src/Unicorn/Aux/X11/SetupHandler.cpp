@@ -1,36 +1,21 @@
 #include "SetupHandler.hpp"
 
 #include "Client.hpp"
+#include "Protocol/MessageReader.hpp"
+#include "Protocol/MessageWriter.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::X11;
 
-namespace
-{
-	template <typename T, typename U>
-	constexpr auto divRoundUp(T num, U den) ->
-		decltype((num/den) + !!(num % den))
-	{
-		return (num/den) + !!(num % den);
-	}
-}
+using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Text;
+
+using namespace Unicorn::Aux::X11;
+using namespace Unicorn::Aux::X11::Protocol;
 
 SetupRequest::~SetupRequest()
 {
 	for (size_t i = 0; i < mData.AuthenticationData.length(); ++i)
 		mData.AuthenticationData[i] = 0;
-}
-
-size_t SetupRequest::GetAdditionalBytes() const
-{
-	return
-		divRoundUp
-		(
-			mData.AuthenticationProtocol.length() +
-			mData.AuthenticationData.length(),
-			4
-		)*4;
 }
 
 namespace
@@ -44,56 +29,57 @@ namespace
 	};
 }
 
-SetupResponse::SetupResponse(const std::function<void(void*, size_t)> &read)
-{
-	Header header;
-	read(&header, sizeof(header));
-
-	mData.Result = header.Result;
-	mData.Version = header.Version;
-	mData.AdditionalWordCount = header.AdditionalWordCount;
-
-	const size_t reasonLength = header.ReasonLength;
-	const size_t additionalLength = 4 * mData.AdditionalWordCount;
-	const size_t extraLength = additionalLength - reasonLength;
-
-	unique_ptr<char[]> additional(new char[additionalLength]);
-	read(additional.get(), additionalLength);
-
-	mData.Reason = string(additional.get(), reasonLength);
-
-	mData.Extra = unique_ptr<char[]>(new char[extraLength]);
-	memcpy(mData.Extra.get(), additional.get() + reasonLength, extraLength);
-}
+/*!
+	X11 Format:
+		uint8 Result
+		string (len: uint8) Pad0
+		uint16 Version.Major
+		uint16 Version.Minor
+		uitn16 AdditionalWordCount
+*/
 
 SetupResponse::SetupResponse(Channel &channel)
 {
-	auto reason = List<string, uint8_t>(mData.Reason);
+	auto msg0Reader = MessageReader(channel.Receive(1 + 1 + 2 + 2 + 2), channel.GetEndian());
 
-	channel.Receive
-	(
-		[this]() { return 4 * mData.AdditionalWordCount; },
-		mData.Extra,
-		(uint8_t &)(mData.Result),
-		reason,
-		mData.Version.Major,
-		mData.Version.Minor,
-		mData.AdditionalWordCount
-	);
+	uint8_t reasonLen;
+
+	msg0Reader.Read((uint8_t &)(mData.Result));
+	msg0Reader.Read(reasonLen);
+	msg0Reader.Read(mData.Version.Major);
+	msg0Reader.Read(mData.Version.Minor);
+	msg0Reader.Read(mData.AdditionalWordCount);
+
+	const auto additionalSize = 4 * mData.AdditionalWordCount;
+
+	{
+		auto msg1Reader = MessageReader(channel.Receive(additionalSize), channel.GetEndian());
+		const auto extraSize = additionalSize - reasonLen;
+
+		mData.Reason.resize(reasonLen);
+		mData.Extra.resize(extraSize);
+
+		msg1Reader.Read(array_proxy(mData.Reason.data(), reasonLen));
+		msg1Reader.Read(array_proxy(mData.Extra.data(), extraSize));
+	}
 }
 
 void SetupResponse::Write(Channel &channel)
 {
-	channel.Send
-	(
-		4 * mData.AdditionalWordCount,
-		mData.Extra,
-		(const uint8_t &)(mData.Result),
-		List<string, uint8_t>(mData.Reason),
-		mData.Version.Major,
-		mData.Version.Minor,
-		mData.AdditionalWordCount
-	);
+	auto msgWriter = MessageWriter(channel.GetEndian());
+
+	const uint8_t reasonLen = mData.Reason.size();
+
+	msgWriter.Write((const uint8_t &)(mData.Result));
+	msgWriter.Write(reasonLen);
+	msgWriter.Write(mData.Version.Major);
+	msgWriter.Write(mData.Version.Minor);
+	msgWriter.Write(mData.AdditionalWordCount);
+
+	msgWriter.Write(array_view(mData.Reason.data(), reasonLen));
+	msgWriter.Write(array_view(mData.Extra.data(), mData.Extra.size()));
+
+	channel.Send(msgWriter.Build());
 }
 
 SetupResponse SetupHandler::Handle(Client &client, const SetupRequest &request)

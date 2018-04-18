@@ -50,22 +50,17 @@ FreeformTest::FreeformTest() :
 	space0->SetPose({0.0, 0.0, -0.5});
 	auto space0a = space0->AddWidget(yield_shared(new Label("space0a", "Space 0")));
 	auto space0m = space0->AddWidget(yield_shared(new Label("", "Manual")));
-	space0->AddWidget(space0m);
-	space0->SetWidgetSizeMode(space0m, FreeformSpace::SizeMode::Manual);
-	space0m->SetSize(0.04, 0.04, 0.01);
-	//superspace->SetWidgetSizeMode(space0, FreeformSpace::SizeMode::Manual);
-	//space0->SetSize(0.25, 0.25, 0.25);
+	space0m->SetIsAutoSized(false);
+
+	auto space1 = superspace->AddWidget(yield_shared(new FreeformSpace()));
+	space1->SetPose({0.5, 0.0, 0.0}, roty_quat(-acos(0.0)));
+	auto space1a = space1->AddWidget(yield_shared(new Label("", "Space 1")));
+	auto space1m = space1->AddWidget(yield_shared(new Label("", "Manual")));
+	space1m->SetIsAutoSized(false);
+	superspace->SetWidgetSizeMode(space1, FreeformSpace::SizeMode::Manual);
+	space1->SetSize(0.125, 0.125, 0.125);
 
 	/*
-	auto space1 = yield_shared(new FreeformSpace());
-	superspace->AddWidget(space1);
-	space1->SetPose({0.5, 0.0, 0.0}, roty_quat(-acos(0.0)));
-	auto space1a = yield_shared(new Label("", "Space 1"));
-	auto space1m = yield_shared(new Label("", "Manual"));
-	space1m->SetIsAutoSized(false);
-	space1->AddWidget(space1a);
-	space1->AddWidget(space1m);
-
 	auto panel0 = yield_shared(new FreeformPanel());
 	superspace->AddWidget(panel0);
 	panel0->SetPose({-0.5, 0.0, 0.0}, roty_quat(acos(0.0)));

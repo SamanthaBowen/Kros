@@ -5,6 +5,7 @@
 #include <unordered_set>
 
 #include "SetupHandler.hpp"
+#include "RequestHandler.hpp"
 
 namespace Unicorn
 {
@@ -26,6 +27,7 @@ namespace X11
 			std::unordered_set<Client*> mClients;
 
 			SetupHandler mSetupHandler;
+			RequestHandler mRequestHandler;
 	};
 }
 }

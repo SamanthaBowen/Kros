@@ -47,7 +47,13 @@ namespace Widgets
 					Manual
 				};
 
-				LinearContainer(const Utils::Text::utf8 &name, Flow::ContentDirection direction = Flow::ContentDirection::NextLine);
+				LinearContainer
+				(
+					const Utils::Text::utf8 &name,
+					Flow::ContentDirection direction = Flow::ContentDirection::NextLine,
+					Flow::ContentLinearPosition gravity = Flow::ContentLinearPosition::Start
+				);
+
 				virtual ~LinearContainer();
 
 				template <typename W>
@@ -67,7 +73,21 @@ namespace Widgets
 				(
 					const std::shared_ptr<W> &widget,
 					AlongSizeMode alongSizeMode,
-					AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
+					AcrossSizeMode acrossSizeMode
+				);
+
+				template <typename W>
+				const std::shared_ptr<W> &AddWidget
+				(
+					const std::shared_ptr<W> &widget,
+					AlongSizeMode alongSizeMode
+				);
+
+				template <typename W>
+				const std::shared_ptr<W> &AddWidget
+				(
+					const std::shared_ptr<W> &widget,
+					AcrossSizeMode acrossSizeMode
 				);
 
 				template <typename W>
@@ -225,6 +245,28 @@ namespace Widgets
 		{
 			AddWidgetImpl(widget, alongSizeMode, acrossSizeMode);
 			return widget;
+		}
+
+		template <typename BaseContainer>
+		template <typename W>
+		const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget
+		(
+			const std::shared_ptr<W> &widget,
+			AlongSizeMode alongSizeMode
+		)
+		{
+			return AddWidget(widget, alongSizeMode, AcrossSizeMode::Max);
+		}
+
+		template <typename BaseContainer>
+		template <typename W>
+		const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget
+		(
+			const std::shared_ptr<W> &widget,
+			AcrossSizeMode acrossSizeMode
+		)
+		{
+			return AddWidget(widget, AlongSizeMode::Preferred, acrossSizeMode);
 		}
 
 		template <typename BaseContainer>

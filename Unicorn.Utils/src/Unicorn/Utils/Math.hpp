@@ -1,0 +1,41 @@
+#ifndef Unicorn_Utils_Math_hpp
+#define Unicorn_Utils_Math_hpp
+
+namespace Unicorn
+{
+namespace Utils
+{
+namespace Math
+{
+	/*!
+		\brief Retrieve the sign of a number.
+
+		\return -1 if negative, 0 if zero, and 1 if positive.
+	*/
+	template <typename T>
+	constexpr unsigned char sign(T val)
+	{
+		return (val > 0) - (val < 0);
+	}
+
+	/*!
+		\brief Divide an integer by another integer and round up in magnitude.
+
+		If the dividend is a multiple of the divisor, the result will be the same as regular division,
+		otherwise, the answer will be rounded up away from zero.
+
+		\param num The numerator or dividend.
+		\param den The denominator or divisor.
+		\return The quotient, rounded up away from zero.
+	*/
+	template <typename T, typename U>
+	constexpr auto divide_round_away(T num, U den) ->
+		decltype((num/den) + sign(num % den))
+	{
+		return (num/den) + sign(num % den);
+	}
+}
+}
+}
+
+#endif

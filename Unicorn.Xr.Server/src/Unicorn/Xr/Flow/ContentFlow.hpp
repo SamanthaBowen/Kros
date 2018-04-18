@@ -107,10 +107,10 @@ namespace Flow
 			boost::qvm::vec<bool, 3> GetSecondaryPositivePhysicalVectorMask() const;
 
 			template <typename V>
-			auto Pd(V &&v) const -> decltype(ContentFlow::make_proxy(X(std::forward<V>(v)), 1.0));
+			auto Pd(V &&v) const -> decltype(ContentFlow::make_proxy(1.0, X(std::forward<V>(v))));
 
 			template <typename V>
-			auto Sd(V &&v) const -> decltype(ContentFlow::make_proxy(X(std::forward<V>(v)), 1.0));
+			auto Sd(V &&v) const -> decltype(ContentFlow::make_proxy(1.0, X(std::forward<V>(v))));
 
 			template <typename V>
 			auto Ps(V &&v) const -> decltype(X(std::forward<V>(v)));
@@ -282,7 +282,7 @@ namespace Flow
 	}
 
 	template <typename V>
-	inline auto ContentFlow::Pd(V &&v) const -> decltype(ContentFlow::make_proxy(X(std::forward<V>(v)), 1.0))
+	inline auto ContentFlow::Pd(V &&v) const -> decltype(ContentFlow::make_proxy(1.0, X(std::forward<V>(v))))
 	{
 		switch (Orientation)
 		{
@@ -296,7 +296,7 @@ namespace Flow
 	}
 
 	template <typename V>
-	inline auto ContentFlow::Sd(V &&v) const -> decltype(ContentFlow::make_proxy(X(std::forward<V>(v)), 1.0))
+	inline auto ContentFlow::Sd(V &&v) const -> decltype(ContentFlow::make_proxy(1.0, X(std::forward<V>(v))))
 	{
 		switch (Orientation)
 		{

@@ -29,22 +29,51 @@ namespace Features
 		friend class Features::Table;
 
 		public:
+			TableEntry(const TableEntry &) = delete;
+			TableEntry(TableEntry &&) = delete;
+
 			Iterator GetIterator() const;
 			size_t GetIndex() const;
 		private:
 			using Item = typename std::decay_t<decltype(*std::declval<Iterator>())>;
 
+			struct CellInfo
+			{
+				std::shared_ptr<Widget> Widget;
+				boost::signals2::scoped_connection SizeSpecsChangedConnection;
+
+				CellInfo
+				(
+					const std::shared_ptr<class Widget> &widget,
+					boost::signals2::scoped_connection sizeSpecsChangedConnection
+				);
+			};
+
+			boost::signals2::signal<void(TableAttribute<Iterator> *)> mCellSizeSpecsChanged;
 			Sources::StorageSource<Iterator> mIteratorSource;
 			size_t mIndex;
 			size_t mDuplicateIndex;
 
-			std::unordered_map<const TableAttribute<Iterator> *, std::shared_ptr<Widget>> mCells;
+			std::unordered_map<TableAttribute<Iterator> *, CellInfo> mCellInfos;
 
 			TableEntry(const Iterator &iterator, size_t index, size_t duplicateIndex);
 
-			void AddCell(const TableAttribute<Iterator> *attribute, const std::shared_ptr<Widget> &cell);
-			void RemoveCell(const TableAttribute<Iterator> *attribute);
+			void AddCell(TableAttribute<Iterator> *attribute, const std::shared_ptr<Widget> &cell);
+			void RemoveCell(TableAttribute<Iterator> *attribute);
+
+			void SetSizeSpecs(const SizeSpecs &sizeSpecs);
 	};
+
+	template <typename Iterator>
+	inline TableEntry<Iterator>::CellInfo::CellInfo
+	(
+		const std::shared_ptr<class Widget> &widget,
+		boost::signals2::scoped_connection sizeSpecsChangedConnection
+	) :
+		Widget(widget),
+		SizeSpecsChangedConnection(std::move(sizeSpecsChangedConnection))
+	{
+	}
 
 	template <typename Iterator>
 	TableEntry<Iterator>::TableEntry(const Iterator &iterator, size_t index, size_t duplicateIndex) :
@@ -68,22 +97,44 @@ namespace Features
 	}
 
 	template <typename Iterator>
-	void TableEntry<Iterator>::AddCell(const TableAttribute<Iterator> *attribute, const std::shared_ptr<Widget> &cell)
+	void TableEntry<Iterator>::AddCell(TableAttribute<Iterator> *attribute, const std::shared_ptr<Widget> &cell)
 	{
 		Feature<Item>::AddChild(cell);
-		mCells.emplace(attribute, cell);
+
+		mCellInfos.emplace
+		(
+			std::piecewise_construct,
+			std::make_tuple(attribute),
+			std::make_tuple
+			(
+				cell,
+				cell->AddSizeSpecsChangedHandler
+				(
+					[this, attribute](auto &&, auto &&)
+					{
+						mCellSizeSpecsChanged(attribute);
+					}
+				)
+			)
+		);
 	}
 
 	template <typename Iterator>
-	void TableEntry<Iterator>::RemoveCell(const TableAttribute<Iterator> *attribute)
+	void TableEntry<Iterator>::RemoveCell(TableAttribute<Iterator> *attribute)
 	{
-		if (mCells.count(attribute))
+		if (mCellInfos.count(attribute))
 		{
-			auto cell = mCells.at(attribute);
+			auto cell = mCellInfos.at(attribute).Widget;
 
-			mCells.erase(attribute);
+			mCellInfos.erase(attribute);
 			Feature<Item>::RemoveChild(cell);
 		}
+	}
+
+	template <typename Iterator>
+	void TableEntry<Iterator>::SetSizeSpecs(const SizeSpecs &sizeSpecs)
+	{
+		Widget::SetSizeSpecs(sizeSpecs);
 	}
 }
 }

@@ -49,9 +49,9 @@ LinearTest::LinearTest() :
 	auto space0 = superspace->AddWidget(yield_shared(new LinearSpace()));
 	space0->SetAllowUserArrangement(true);
 	space0->SetPose({0.0, 0.0, -0.5});
-	space0->AddWidget(yield_shared(new Label("", "Space 0")), LinearSpace::AlongSizeMode::Max);
-	space0->AddWidget(yield_shared(new Label("", "1")));
-	space0->AddWidget(yield_shared(new Label("", "2")), LinearSpace::AlongSizeMode::Preferred, LinearSpace::AcrossSizeMode::Max);
+	space0->AddWidget(yield_shared(new Label("", "Space 0")), LinearSpace::AlongSizeMode::MaximizedManual);
+	space0->AddWidget(yield_shared(new Label("", "1")), LinearSpace::AlongSizeMode::Preferred);
+	space0->AddWidget(yield_shared(new Label("", "2")), LinearSpace::AlongSizeMode::MaximizedManual);
 	space0->SetIsAutoSized(false);
 	space0->SetSize(0.25, 0.25, 0.25);
 

@@ -50,6 +50,15 @@ namespace X11
 		// Pointer
 		GrabPointer				= 26,
 		UngrabPointer			= 27,
+		GrabButton				= 28,
+		UngrabButton			= 29,
+		ChangeActivePointerGrab	= 30,
+
+		// Keyboard
+		GrabKeyboard			= 31,
+		UngrabKeyboard			= 32,
+		GrabKey					= 33,
+		UngrabKey				= 34,
 
 		QueryExtension			= 98,
 

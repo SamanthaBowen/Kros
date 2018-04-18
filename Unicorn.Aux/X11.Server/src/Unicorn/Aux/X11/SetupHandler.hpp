@@ -4,8 +4,8 @@
 #include <memory>
 #include <Unicorn/Utils/Text/utf.hpp>
 
-#include "Channel.hpp"
 #include "Version.hpp"
+#include "Protocol/Channel.hpp"
 
 namespace Unicorn
 {
@@ -13,8 +13,12 @@ namespace Aux
 {
 namespace X11
 {
-	class Channel;
 	class Client;
+
+	namespace Protocol
+	{
+		class Channel;
+	}
 
 	/*!
 		X11 Format:
@@ -22,13 +26,13 @@ namespace X11
 			uint8 Pad0
 			uint16 Version.Major
 			uint16 Version.Minor
-			string8 AuthenticationProtocol
-			string8 AuthenticationData
+			string8 (len: uint16) AuthenticationProtocol
+			string8 (len: uint16) AuthenticationData
 			uint8[2] Pad1
 	*/
 	class SetupRequest
 	{
-		friend class X11::Channel;
+		friend class Protocol::Channel;
 
 		public:
 			SetupRequest() = default;
@@ -44,10 +48,8 @@ namespace X11
 				std::string AuthenticationProtocol;
 				std::string AuthenticationData;
 				uint8_t Pad1[2];
-				std::unique_ptr<char[]> Extra;
+				std::vector<char> Extra;
 			} mData;
-
-			size_t GetAdditionalBytes() const;
 	};
 
 	enum class SetupResult :
@@ -55,6 +57,7 @@ namespace X11
 	{
 		Failed = 0,
 		Success = 1,
+		Authenticate = 2,
 	};
 
 	/*!
@@ -68,9 +71,8 @@ namespace X11
 	class SetupResponse
 	{
 		public:
-			explicit SetupResponse(const std::function<void(void*, size_t)> &read);
-			explicit SetupResponse(Channel &channel);
-			void Write(Channel &channel);
+			explicit SetupResponse(Protocol::Channel &channel);
+			void Write(Protocol::Channel &channel);
 
 			constexpr SetupResult GetResult() const;
 		private:
@@ -80,7 +82,7 @@ namespace X11
 				std::string Reason;
 				Version Version;
 				uint16_t AdditionalWordCount;
-				std::unique_ptr<char[]> Extra;
+				std::vector<char> Extra;
 			} mData;
 	};
 

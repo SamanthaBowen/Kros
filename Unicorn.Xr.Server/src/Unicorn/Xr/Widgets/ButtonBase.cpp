@@ -24,6 +24,7 @@ using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::detail;
+using namespace Unicorn::Xr::Widgets::Containers;
 
 ButtonBase::ButtonBase() :
 	Widget("Button Base"),
@@ -34,7 +35,8 @@ ButtonBase::ButtonBase() :
 	mPlaneLeft(AddChild(yield_shared(new Plane(true)))),
 	mPlaneRight(AddChild(yield_shared(new Plane(true)))),
 	mPlaneBottom(AddChild(yield_shared(new Plane(true)))),
-	mPlaneBack(AddChild(yield_shared(new Plane(true))))
+	mPlaneBack(AddChild(yield_shared(new Plane(true)))),
+	mFaceWidgetContainer(AddChild(yield_shared(new FilledSpace("Face Widget Container"))))
 {
 	double tauDiv4 = acos(0.0);
 
@@ -44,26 +46,44 @@ ButtonBase::ButtonBase() :
 	mPlaneBottom->SetOrientation(rotx_quat(-tauDiv4));
 
 	mBlockPoseChangedConnection = mBlock->AddPoseChangedHandler(bind(&ButtonBase::HandleBlockPoseChanged, this, _1, _2));
+
+	mFaceWidgetSizeSpecsChangedConnection =
+		mFaceWidgetContainer->AddSizeSpecsChangedHandler
+		(
+			[this](auto &&o, auto &&n)
+			{
+				UpdateFaceWidgetSize();
+				UpdateSizeSpecs();
+			}
+		);
+
+	mFaceWidgetSizeChangedConnection =
+		mFaceWidgetContainer->AddSizeChangedHandler
+		(
+			[this](auto &&o, auto &&n)
+			{
+				UpdateFaceWidgetPose();
+			}
+		);
+
 }
 
 void ButtonBase::SetFaceWidget(const shared_ptr<Widget> &faceWidget)
 {
 	if (mFaceWidget)
 	{
-		mFaceWidgetSizeChangedConnection.disconnect();
-		RemoveChild(mFaceWidget);
+		mFaceWidgetContainer->RemoveWidget(mFaceWidget);
 		mFaceWidget = nullptr;
 	}
 
 	mFaceWidget = faceWidget;
 
 	if (mFaceWidget)
-	{
-		AddChild(mFaceWidget);
-		mFaceWidgetSizeChangedConnection = mFaceWidget->AddSizeChangedHandler(bind(&ButtonBase::UpdateFaceWidget, this));
-	}
+		mFaceWidgetContainer->AddWidget(mFaceWidget);
 
-	UpdateFaceWidget();
+	UpdateFaceWidgetPose();
+	UpdateFaceWidgetSize();
+	UpdateSizeSpecs();
 }
 
 bool ButtonBase::GetIsHighlighted() const
@@ -142,16 +162,17 @@ void ButtonBase::HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose
 	UpdateFaceWidgetPose();
 }
 
-void ButtonBase::UpdateFaceWidget()
-{
-	UpdateFaceWidgetPose();
-	UpdateSizeSpecs();
-}
-
 void ButtonBase::UpdateFaceWidgetPose()
 {
-	if (mFaceWidget)
-		mFaceWidget->SetPose(mBlock->GetPosition() + _00Z(mBlock->GetSize())/2 + _00Z(mFaceWidget->GetSize())/2);
+	mFaceWidgetContainer->SetPose
+	(
+		mBlock->GetPosition() + _00Z(mBlock->GetSize())/2 + _00Z(mFaceWidgetContainer->GetSize())/2
+	);
+}
+
+void ButtonBase::UpdateFaceWidgetSize()
+{
+	mFaceWidgetContainer->SetSize(XY0(mBlock->GetSize()) + _00Z(mFaceWidgetContainer->GetPreferredSize()));
 }
 
 void ButtonBase::UpdateParts(bool cancelPush)
@@ -198,6 +219,7 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	}
 
 	mBlock->SetSize(blockSize);
+	UpdateFaceWidgetSize();
 
 	if (cancelPush)
 	{
@@ -214,35 +236,44 @@ void ButtonBase::UpdateSizeSpecs()
 	auto &&theme = GetTheme();
 	double preferredDepth = theme->GetButtonBlockDepth() + theme->GetButtonMaxTravel();
 	const double preferredThickness = theme->GetButtonMinimumThickness();
+	const auto buttonSlotPadding = theme->GetButtonSlotInnerMargin();
 
+	SizeSpecs sizeSpecs;
+
+	// TODO: Remove if check and else block.
 	if (mFaceWidget)
 	{
-		const auto buttonSlotPadding = theme->GetButtonSlotInnerMargin();
-		const auto faceWidgetSize = mFaceWidget->GetSize();
-		preferredDepth += Z(faceWidgetSize);
+		const auto faceWidgetContainerMinSize = mFaceWidgetContainer->GetMinimumSize();
+		const auto faceWidgetContainerPrfSize = mFaceWidgetContainer->GetPreferredSize();
 
-		const auto faceWidgetMinSize = mFaceWidget->GetMinimumSize();
+		preferredDepth += Z(faceWidgetContainerPrfSize);
 
-		SetMinimumSize(X(faceWidgetMinSize), Y(faceWidgetMinSize), preferredDepth);
-		SetMaximumSize(inf, inf, preferredDepth);
-
-		SetPreferredSize
-		(
-			max(X(faceWidgetSize) + buttonSlotPadding, preferredThickness),
-			max(Y(faceWidgetSize) + buttonSlotPadding, preferredThickness),
-			preferredDepth
-		);
+		sizeSpecs.Minimum =
+			{
+				X(faceWidgetContainerMinSize) + buttonSlotPadding,
+				Y(faceWidgetContainerMinSize) + buttonSlotPadding,
+				preferredDepth
+			};
+		sizeSpecs.Maximum = { inf, inf, preferredDepth };
+		sizeSpecs.Preferred =
+			{
+				max(X(faceWidgetContainerPrfSize) + buttonSlotPadding, preferredThickness),
+				max(Y(faceWidgetContainerPrfSize) + buttonSlotPadding, preferredThickness),
+				preferredDepth
+			};
 	}
 	else
 	{
-		SetMinimumSize(0, 0, preferredDepth);
-		SetMaximumSize(inf, inf, preferredDepth);
+		sizeSpecs.Minimum = { buttonSlotPadding, buttonSlotPadding, preferredDepth };
+		sizeSpecs.Maximum = { inf, inf, preferredDepth };
 
-		SetPreferredSize
-		(
-			preferredThickness,
-			preferredThickness,
-			preferredDepth
-		);
+		sizeSpecs.Preferred =
+			{
+				preferredThickness,
+				preferredThickness,
+				preferredDepth
+			};
 	}
+
+	SetSizeSpecs(sizeSpecs);
 }

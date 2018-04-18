@@ -1,253 +1,141 @@
 #include "Channel.hpp"
 
-#include "SetupHandler.hpp"
+#include <Unicorn/Utils/Math.hpp>
+
+#include "MessageReader.hpp"
+#include "MessageWriter.hpp"
+#include "../SetupHandler.hpp"
 
 using namespace std;
 using namespace boost::endian;
+
+using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Math;
+
 using namespace Unicorn::Aux::X11;
+using namespace Unicorn::Aux::X11::Protocol;
 
 Channel::Channel
 (
-	function<void(void *buf, size_t size)> read,
+	function<bool(void *buf, size_t size)> tryRead,
 	function<void(const void *buf, size_t size)> write
 ) :
-	mRead(move(read)),
+	mTryRead(move(tryRead)),
 	mWrite(move(write)),
-	mByteOrder(order::native)
+	mEndian(order::native)
 {
 }
 
-// Note: sizeof(x) where x is a reference to T should be equal to sizeof(T).
-
-void Channel::ReceiveExtra(size_t &additionalBytesLeft, unique_ptr<char[]> &extra)
+Message Channel::Receive(size_t messageSize)
 {
-	size_t length = additionalBytesLeft;
+	cout << "Receiving " << messageSize << " bytes... " << flush;
 
-	extra = unique_ptr<char[]>(new char[length]);
+	vector<char> data;
+	data.resize(messageSize);
 
-	mRead(extra.get(), length);
-	additionalBytesLeft = 0;
+	while (!mTryRead(data.data(), messageSize))
+		;
+
+	cout << "done!" << endl;
+
+	return Message(move(data));
 }
 
-void Channel::SendExtra(size_t &additionalBytesLeft, const unique_ptr<char[]> &extra)
+bool Channel::TryReceive(size_t messageSize, Message &out)
 {
-	size_t length = additionalBytesLeft;
+	vector<char> data;
+	data.resize(messageSize);
 
-	mWrite(extra.get(), length);
-	additionalBytesLeft = 0;
+	if (mTryRead(data.data(), messageSize))
+	{
+		out = Message(move(data));
+		return true;
+	}
+	else
+		return false;
 }
+
+void Channel::Send(const Message &message)
+{
+	cout << "Sending " << message.mData.size() << " bytes... " << flush;
+	mWrite(message.mData.data(), message.mData.size());
+	cout << "done!" << endl;
+}
+
+/*!
+	X11 Format:
+		uint8 ByteOrder
+		uint8 Pad0
+		uint16 Version.Major
+		uint16 Version.Minor
+		string8 (len: uint16) AuthenticationProtocol
+		string8 (len: uint16) AuthenticationData
+		uint8[2] Pad1
+*/
 
 SetupRequest Channel::ReceiveSetup()
 {
-	SetupRequest in;
+	SetupRequest setupRequest;
+	auto msg0Reader = MessageReader(Receive(1 + 1 + 2 + 2 + 2 + 2 + 2), mEndian);
 
-	ReceiveBasic(in.mData.ByteOrder);
-	mByteOrder = in.mData.ByteOrder;
 
-	auto authProtocol = List<string, uint16_t>(in.mData.AuthenticationProtocol);
-	auto authData = List<string, uint16_t>(in.mData.AuthenticationData);
+	msg0Reader.Read(setupRequest.mData.ByteOrder);
+	mEndian = setupRequest.mData.ByteOrder;
+	msg0Reader.SetEndian(mEndian);
 
-	ReceiveBasic
-	(
-		in.mData.Pad0,
-		in.mData.Version.Major,
-		in.mData.Version.Minor,
-		authProtocol,
-		authData,
-		in.mData.Pad1
-	);
+	uint16_t authProtocolLen;
+	uint16_t authDataLen;
 
-	size_t additionalBytesLeft = in.GetAdditionalBytes();
-	ReceiveAdditional
-	(
-		additionalBytesLeft,
-		in.mData.ByteOrder,
-		in.mData.Pad0,
-		in.mData.Version.Major,
-		in.mData.Version.Minor,
-		authProtocol,
-		authData,
-		in.mData.Pad1
-	);
+	msg0Reader.Read(setupRequest.mData.Pad0);
+	msg0Reader.Read(setupRequest.mData.Version.Major);
+	msg0Reader.Read(setupRequest.mData.Version.Minor);
+	msg0Reader.Read(authProtocolLen);
+	msg0Reader.Read(authDataLen);
+	msg0Reader.Read(setupRequest.mData.Pad1);
 
-	ReceiveExtra(additionalBytesLeft, in.mData.Extra);
+	const auto msg1Size = divide_round_away(authProtocolLen + authDataLen, 4)*4;
 
-	return in;
-}
-
-void Channel::SendSetup(const SetupRequest &out)
-{
-	mByteOrder = out.mData.ByteOrder;
-
-	Send
-	(
-		out.GetAdditionalBytes(),
-		out.mData.Extra,
-		out.mData.ByteOrder,
-		out.mData.Pad0,
-		out.mData.Version.Major,
-		out.mData.Version.Minor,
-		List<const string, uint16_t>(out.mData.AuthenticationProtocol),
-		List<const string, uint16_t>(out.mData.AuthenticationData),
-		out.mData.Pad1
-	);
-}
-
-void Channel::ReceiveBasic(char &in)
-{
-	mRead(&in, sizeof(in));
-}
-
-void Channel::ReceiveBasic(int8_t &in)
-{
-	mRead(&in, sizeof(in));
-}
-
-void Channel::ReceiveBasic(int16_t &in)
-{
-	mRead(&in, sizeof(in));
-	to_native_inplace(in);
-}
-
-void Channel::ReceiveBasic(int32_t &in)
-{
-	mRead(&in, sizeof(in));
-	to_native_inplace(in);
-}
-
-void Channel::ReceiveBasic(int64_t &in)
-{
-	mRead(&in, sizeof(in));
-	to_native_inplace(in);
-}
-
-void Channel::ReceiveBasic(uint8_t &in)
-{
-	mRead(&in, sizeof(in));
-}
-
-void Channel::ReceiveBasic(uint16_t &in)
-{
-	mRead(&in, sizeof(in));
-	to_native_inplace(in);
-}
-
-void Channel::ReceiveBasic(uint32_t &in)
-{
-	mRead(&in, sizeof(in));
-	to_native_inplace(in);
-}
-
-void Channel::ReceiveBasic(uint64_t &in)
-{
-	mRead(&in, sizeof(in));
-	to_native_inplace(in);
-}
-
-void Channel::ReceiveBasic(order &in)
-{
-	char order;
-
-	ReceiveBasic(order);
-
-	switch (order)
 	{
-		case 'B':
-			in = order::big;
-			break;
-		case 'l':
-			in = order::little;
-			break;
-		default:
-			in = order::native;
-			break;
-	}
-}
+		auto msg1Reader = MessageReader(Receive(msg1Size), mEndian);
 
-void Channel::ReceiveAdditional(size_t &additonalBytesLeft, char &in) {}
-void Channel::ReceiveAdditional(size_t &additonalBytesLeft, int8_t &in) {}
-void Channel::ReceiveAdditional(size_t &additonalBytesLeft, int16_t &in) {}
-void Channel::ReceiveAdditional(size_t &additonalBytesLeft, int32_t &in) {}
-void Channel::ReceiveAdditional(size_t &additonalBytesLeft, int64_t &in) {}
-void Channel::ReceiveAdditional(size_t &additonalBytesLeft, uint8_t &in) {}
-void Channel::ReceiveAdditional(size_t &additonalBytesLeft, uint16_t &in) {}
-void Channel::ReceiveAdditional(size_t &additonalBytesLeft, uint32_t &in) {}
-void Channel::ReceiveAdditional(size_t &additonalBytesLeft, uint64_t &in) {}
-void Channel::ReceiveAdditional(size_t &additonalBytesLeft, order &in) {}
+		const auto extraSize = msg1Size - (authProtocolLen + authDataLen);
 
-void Channel::SendBasic(char out)
-{
-	mWrite(&out, sizeof(out));
-}
+		string &authProtocol = setupRequest.mData.AuthenticationProtocol;
+		string &authData = setupRequest.mData.AuthenticationData;
+		vector<char> &extra = setupRequest.mData.Extra;
 
-void Channel::SendBasic(int8_t out)
-{
-	mWrite(&out, sizeof(out));
-}
+		authProtocol.resize(authProtocolLen);
+		authData.resize(authDataLen);
+		extra.resize(extraSize);
 
-void Channel::SendBasic(int16_t out)
-{
-	to_channel_inplace(out);
-	mWrite(&out, sizeof(out));
-}
-
-void Channel::SendBasic(int32_t out)
-{
-	to_channel_inplace(out);
-	mWrite(&out, sizeof(out));
-}
-
-void Channel::SendBasic(int64_t out)
-{
-	to_channel_inplace(out);
-	mWrite(&out, sizeof(out));
-}
-
-void Channel::SendBasic(uint8_t out)
-{
-	mWrite(&out, sizeof(out));
-}
-
-void Channel::SendBasic(uint16_t out)
-{
-	to_channel_inplace(out);
-	mWrite(&out, sizeof(out));
-}
-
-void Channel::SendBasic(uint32_t out)
-{
-	to_channel_inplace(out);
-	mWrite(&out, sizeof(out));
-}
-
-void Channel::SendBasic(uint64_t out)
-{
-	to_channel_inplace(out);
-	mWrite(&out, sizeof(out));
-}
-
-void Channel::SendBasic(order out)
-{
-	switch (out)
-	{
-		case order::big:
-			SendBasic('B');
-			return;
-		case order::little:
-			SendBasic('l');
-			return;
+		msg1Reader.Read(array_proxy(authProtocol.data(), authProtocolLen));
+		msg1Reader.Read(array_proxy(authData.data(), authDataLen));
+		msg1Reader.Read(array_proxy(extra.data(), extraSize));
 	}
 
-	// TODO: Error if default.
+	return setupRequest;
 }
 
-void Channel::SendAdditional(size_t &additionalBytesLeft, char out) {}
-void Channel::SendAdditional(size_t &additionalBytesLeft, int8_t out) {}
-void Channel::SendAdditional(size_t &additionalBytesLeft, int16_t out) {}
-void Channel::SendAdditional(size_t &additionalBytesLeft, int32_t out) {}
-void Channel::SendAdditional(size_t &additionalBytesLeft, int64_t out) {}
-void Channel::SendAdditional(size_t &additionalBytesLeft, uint8_t out) {}
-void Channel::SendAdditional(size_t &additionalBytesLeft, uint16_t out) {}
-void Channel::SendAdditional(size_t &additionalBytesLeft, uint32_t out) {}
-void Channel::SendAdditional(size_t &additionalBytesLeft, uint64_t out) {}
-void Channel::SendAdditional(size_t &additionalBytesLeft, order out) {}
+void Channel::SendSetup(const SetupRequest &setupRequest)
+{
+	mEndian = setupRequest.mData.ByteOrder;
+
+	auto msgWriter = MessageWriter(mEndian);
+
+	const uint16_t authProtocolLen = setupRequest.mData.AuthenticationProtocol.size();
+	const uint16_t authDataLen = setupRequest.mData.AuthenticationData.size();
+
+	msgWriter.Write(setupRequest.mData.ByteOrder);
+	msgWriter.Write(setupRequest.mData.Pad0);
+	msgWriter.Write(setupRequest.mData.Version.Major);
+	msgWriter.Write(setupRequest.mData.Version.Minor);
+	msgWriter.Write(authProtocolLen);
+	msgWriter.Write(authDataLen);
+	msgWriter.Write(setupRequest.mData.Pad1);
+
+	msgWriter.Write(array_view(setupRequest.mData.AuthenticationProtocol.data(), authProtocolLen));
+	msgWriter.Write(array_view(setupRequest.mData.AuthenticationData.data(), authDataLen));
+	msgWriter.Write(array_view(setupRequest.mData.Extra.data(), setupRequest.mData.Extra.size()));
+
+	Send(msgWriter.Build());
+}

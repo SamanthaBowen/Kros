@@ -1,7 +1,7 @@
 #ifndef Unicorn_Aux_X11_Protocol_Message_hpp
 #define Unicorn_Aux_X11_Protocol_Message_hpp
 
-#include <memory>
+#include <vector>
 #include <boost/endian/conversion.hpp>
 
 namespace Unicorn
@@ -12,16 +12,19 @@ namespace X11
 {
 namespace Protocol
 {
+	class Channel;
+	class MessageReader;
+
 	class Message
 	{
+		friend class Protocol::Channel;
+		friend class Protocol::MessageReader;
+
 		public:
-			template <typename... Out>
-			Message(boost::endian::order endian, const Out &... out);
+			Message() = default;
+			Message(std::vector<char> data);
 
-			template <typename... In>
-			void Read(boost::endian::order endian, In &... in) const;
-
-			void Append(Message &&attachment);
+			void Append(Message message);
 		private:
 			std::vector<char> mData;
 	};

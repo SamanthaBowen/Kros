@@ -71,11 +71,11 @@ EmailPanel::EmailPanel() :
 	AddWidget(contentL, ContentAlignment::TextStart);
 
 	auto contentF = yield_shared(new TextField("Content Field", ""));
-	AddWidget(contentF, true);
+	AddWidget(contentF, LinearPanel::AlongSizeMode::Max);
 
 	auto sendL = yield_shared(new Label("Send Label", "Send"));
 	sendL->SetAlignment(ContentAlignment::CenterBack);
 	auto sendButton = yield_shared(new ProcedureButton("Send Button", [](){}));
 	sendButton->SetFaceWidget(sendL);
-	AddWidget(sendButton, false);
+	AddWidget(sendButton);
 }

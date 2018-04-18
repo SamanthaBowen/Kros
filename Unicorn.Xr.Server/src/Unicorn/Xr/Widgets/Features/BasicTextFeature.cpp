@@ -79,6 +79,8 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 	mOverflowModeSource(OverflowMode::Scale)
 {
 	UpdateAlignmentAll();
+
+	// TODO: mOgreText might get deleted by RemoveChild. Compensate.
 	mOgreText->SetCharacterHeight(GetCharacterHeight());
 	mOgreText->SetColour(Ogre::ColourValue::White);
 	mOgreText->SetLineHeightRatio(1);

@@ -7,6 +7,7 @@
 #include "../Flow/ContentAlignment.hpp"
 
 #include "Widget.hpp"
+#include "Containers/FilledSpace.hpp"
 
 namespace Unicorn
 {
@@ -68,16 +69,18 @@ namespace Xr
 				std::shared_ptr<Xr::Parts::Plane> mPlaneBottom;
 				std::shared_ptr<Xr::Parts::Plane> mPlaneBack;
 
+				std::shared_ptr<Containers::FilledSpace> mFaceWidgetContainer;
 				std::shared_ptr<Widget> mFaceWidget;
 
 				boost::signals2::scoped_connection mBlockPoseChangedConnection;
+				boost::signals2::scoped_connection mFaceWidgetSizeSpecsChangedConnection;
 				boost::signals2::scoped_connection mFaceWidgetSizeChangedConnection;
 
 				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 				virtual void HandleThemeChanged() override;
 				void HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose);
-				void UpdateFaceWidget();
 				void UpdateFaceWidgetPose();
+				void UpdateFaceWidgetSize();
 				void UpdateParts(bool cancelPush);
 				void UpdateSizeSpecs();
 		};

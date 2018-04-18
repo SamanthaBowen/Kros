@@ -9,7 +9,7 @@
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
-#include "Channel.hpp"
+#include "Protocol/Channel.hpp"
 
 namespace Unicorn
 {
@@ -27,8 +27,9 @@ namespace X11
 		public:
 			~Client();
 
-			Channel &GetClientChannel();
-			Channel &GetServerChannel();
+			Server &GetServer();
+			Protocol::Channel &GetClientChannel();
+			Protocol::Channel &GetServerChannel();
 		private:
 			Server *mServer;
 			std::thread mThread;
@@ -37,19 +38,19 @@ namespace X11
 			int mClientFd;
 			int mServerFd;
 
-			std::unique_ptr<Channel> mClientChannel;
-			std::unique_ptr<Channel> mServerChannel;
+			std::unique_ptr<Protocol::Channel> mClientChannel;
+			std::unique_ptr<Protocol::Channel> mServerChannel;
 
 			Client(Server *server, int fd);
 			void HandleThread();
 	};
 
-	inline Channel &Client::GetClientChannel()
+	inline Protocol::Channel &Client::GetClientChannel()
 	{
 		return *mClientChannel;
 	}
 
-	inline Channel &Client::GetServerChannel()
+	inline Protocol::Channel &Client::GetServerChannel()
 	{
 		return *mServerChannel;
 	}

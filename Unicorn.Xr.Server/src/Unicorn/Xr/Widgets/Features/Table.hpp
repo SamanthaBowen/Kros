@@ -96,6 +96,7 @@ namespace Features
 			std::shared_ptr<Containers::LinearPanel> mPrimaryPanel;
 			std::shared_ptr<Containers::LinearPanel> mEntriesPanel;
 			std::shared_ptr<Containers::LinearPanel> mAttributesPanel;
+			// TODO: std::shared_ptr<Containers::FreeformSpace> mCellSpace;
 
 			std::shared_ptr<detail::TableHeader<Iterator>> mHeader;
 			std::vector<std::shared_ptr<TableEntry<Iterator>>> mEntries;
@@ -105,6 +106,7 @@ namespace Features
 			std::function<boost::signals2::scoped_connection(CollectionDerefed &)> mAddCollectionChangedHandler;
 			boost::signals2::scoped_connection mCollectionChangedConnection;
 
+			std::shared_ptr<TableEntry<Iterator>> CreateEntry(size_t index, size_t duplicateIndex, const Iterator &itr);
 			std::shared_ptr<Widget> CreateEntryCell(const std::shared_ptr<TableEntry<Iterator>> &entry, TableAttribute<Iterator> *attribute);
 			void UpdateEntryCell(const std::shared_ptr<TableEntry<Iterator>> &entry, TableAttribute<Iterator> *attribute);
 			void UpdateHeaderCell(TableAttribute<Iterator> *attribute);
@@ -123,7 +125,9 @@ namespace Features
 			void HandleAttributeArrangementSizeChanged(TableAttribute<Iterator> *attribute, const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize);
 			void HandleHeaderVisibleChanged(const std::optional<bool> &oldValue, const std::optional<bool> &newValue);
 
-			void UpdateSizeConstraints();
+			void UpdateEntrySizeSpecs(TableEntry<Iterator> *entry);
+			void UpdateAttributeSizeSpecs(TableAttribute<Iterator> *attribute);
+			void UpdateSizeSpecs();
 	};
 
 	template <typename Collection>
@@ -193,7 +197,7 @@ namespace Features
 						Flow::ContentDirection::NextLine
 					)
 				),
-				true
+				Containers::LinearPanel::AlongSizeMode::Max
 			)
 		),
 		mAttributesPanel
@@ -215,15 +219,11 @@ namespace Features
 	{
 		SetAddCollectionChangedHandler(std::forward<AddCollectionChangedHandler>(addCollectionChangedHandler));
 
-		mPrimaryPanel->AddMinimumSizeChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
-		mPrimaryPanel->AddPreferredSizeChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
-		mPrimaryPanel->AddMaximumSizeChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
+		mPrimaryPanel->AddSizeSpecsChangedHandler([this](auto &&o, auto &&n) { UpdateSizeSpecs(); });
 
 		mEntriesPanel->SetAllowUserArrangement(true);
 
-		mAttributesPanel->AddMinimumSizeChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
-		mAttributesPanel->AddPreferredSizeChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
-		mAttributesPanel->AddMaximumSizeChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
+		mAttributesPanel->AddSizeSpecsChangedHandler([this](auto &&o, auto &&n) { UpdateSizeSpecs(); });
 		mAttributesPanel->SetAllowUserArrangement(true);
 
 		// TODO: Add handler for Attribute arrangement size changed.
@@ -248,7 +248,7 @@ namespace Features
 		const auto index = mAttributes.size();
 		attribute->mIndex = index;
 		mAttributes.emplace_back(attribute);
-		mAttributesPanel->AddWidget(attribute, index /* TODO: , extend=true*/);
+		mAttributesPanel->AddWidget(attribute, index);
 
 		attribute->AddPoseChangedHandler
 		(
@@ -262,6 +262,8 @@ namespace Features
 
 		for (auto &&entry : mEntries)
 			CreateEntryCell(entry, attributeRawPtr);
+
+		UpdateAttributeSizeSpecs(attributeRawPtr);
 
 		return attribute;
 	}
@@ -347,6 +349,32 @@ namespace Features
 	}
 
 	template <typename Collection>
+	std::shared_ptr<TableEntry<typename Table<Collection>::Iterator>> Table<Collection>::CreateEntry(size_t index, size_t duplicateIndex, const Iterator &itr)
+	{
+		auto entry = yield_shared(new TableEntry<Iterator>(itr, index, duplicateIndex));
+		mEntries.insert(mEntries.begin() + index, entry);
+		mEntriesPanel->AddWidget(entry, index);
+
+		auto entryRawPtr = entry.get();
+
+		entry->mCellSizeSpecsChanged.connect
+		(
+			[this, entryRawPtr](auto &&attribute)
+			{
+				UpdateEntrySizeSpecs(entryRawPtr);
+				UpdateAttributeSizeSpecs(attribute);
+			}
+		);
+
+		for (auto &&attribute : mAttributes)
+			CreateEntryCell(entry, attribute.get());
+
+		UpdateEntrySizeSpecs(entryRawPtr);
+
+		return entry;
+	}
+
+	template <typename Collection>
 	std::shared_ptr<Widget> Table<Collection>::CreateEntryCell(const std::shared_ptr<TableEntry<Iterator>> &entry, TableAttribute<Iterator> *attribute)
 	{
 		auto cell = attribute->mWidgetFactory(entry->GetIterator());
@@ -355,8 +383,6 @@ namespace Features
 		UpdateEntryCell(entry, attribute);
 		return cell;
 	}
-
-	// TODO: Attribute Minimum, Maximum, and Preferred
 
 	template <typename Collection>
 	void Table<Collection>::UpdateEntryCell(const std::shared_ptr<TableEntry<Iterator>> &entry, TableAttribute<Iterator> *attribute)
@@ -371,9 +397,9 @@ namespace Features
 		const auto attributeThickness =
 			flow.Ps(mAttributesPanel->GetArrangementSize(attributeSp));
 
-		if (entry->mCells.count(attribute))
+		if (entry->mCellInfos.count(attribute))
 		{
-			const auto &cell = entry->mCells[attribute];
+			const auto &cell = entry->mCellInfos.at(attribute).Widget;
 
 			cell->SetPosition(attributeRelativePosition);
 
@@ -459,15 +485,13 @@ namespace Features
 				duplicateIndex = 0;
 			}
 
-			auto entry = yield_shared(new TableEntry<Iterator>(itr, i, duplicateIndex));
-			mEntries.emplace(mEntries.begin() + i, entry);
-			mEntriesPanel->AddWidget(entry, i);
-
-			for (auto &&attribute : mAttributes)
-				CreateEntryCell(entry, attribute.get());
+			CreateEntry(i, duplicateIndex, itr);
 
 			++itr;
 		}
+
+		for (auto &&attribute : mAttributes)
+			UpdateAttributeSizeSpecs(attribute.get());
 	}
 	template <typename Collection>
 	template <typename Removed, typename Added>
@@ -528,13 +552,12 @@ namespace Features
 				}
 
 				const auto entryIndex = mEntries.size();
-				auto entry = yield_shared(new TableEntry<Iterator>(itr, entryIndex, duplicateIndex));
-				mEntries.emplace_back(entry);
-
-				for (auto &&attribute : mAttributes)
-					CreateCell(entry, attribute.get());
+				CreateEntry(entryIndex, duplicateIndex, itr);
 			}
 		}
+
+		for (auto &&attribute : mAttributes)
+			UpdateAttributeSizeSpecs(attribute);
 	}
 
 	template <typename Collection>
@@ -549,12 +572,12 @@ namespace Features
 		const auto attributesPanelDepth = Z(mAttributesPanel->GetPreferredSize());
 
 		boost::qvm::vec<double, 3> primaryPanelSize = XYZ(newSize);
-		Z(primaryPanelSize) -= attributesPanelDepth;
+		Z(primaryPanelSize) -= attributesPanelDepth/2;
 		mPrimaryPanel->SetSize(primaryPanelSize);
 		mPrimaryPanel->SetPose(0, 0, (Z(newSize) - Z(mPrimaryPanel->GetSize()))/2);
 
 		boost::qvm::vec<double, 3> attributesPanelSize = XYZ(newSize);
-		Z(attributesPanelSize) -= attributesPanelDepth;
+		Z(attributesPanelSize) = attributesPanelDepth;
 		mAttributesPanel->SetSize(attributesPanelSize);
 		mAttributesPanel->SetPose(0, 0, (-Z(newSize) + attributesPanelDepth)/2);
 	}
@@ -618,17 +641,76 @@ namespace Features
 	}
 
 	template <typename Collection>
-	void Table<Collection>::UpdateSizeConstraints()
+	void Table<Collection>::UpdateEntrySizeSpecs(TableEntry<Iterator> *entry)
 	{
+		constexpr auto inf = std::numeric_limits<double>::infinity();
+
+		const auto &flow = Feature<Collection>::GetFlow();
+
+		boost::qvm::vec<double, 3> minimumSize { 0, 0, 0 };
+		boost::qvm::vec<double, 3> preferredSize { 0, 0, 0 };
+
+		for (auto &&cellInfoAttributePair : entry->mCellInfos)
+		{
+			const auto &cell = cellInfoAttributePair.second.Widget;
+			const auto &cellMinimumSize = cell->GetMinimumSize();
+			const auto &cellPreferredSize = cell->GetPreferredSize();
+
+			flow.Ps(minimumSize) += flow.Ps(cellMinimumSize);
+			flow.Ps(preferredSize) += flow.Ps(preferredSize);
+			flow.Ss(minimumSize) = std::max(flow.Ss(minimumSize), flow.Ss(cellMinimumSize));
+			flow.Ss(preferredSize) = std::max(flow.Ss(preferredSize), flow.Ss(cellPreferredSize));
+			flow.Ts(minimumSize) = std::max(flow.Ts(minimumSize), flow.Ts(cellMinimumSize));
+			flow.Ts(preferredSize) = std::max(flow.Ts(preferredSize), flow.Ts(cellPreferredSize));
+		}
+
+		entry->SetSizeSpecs(SizeSpecs(minimumSize, preferredSize, { inf, inf, inf }));
+	}
+
+	template <typename Collection>
+	void Table<Collection>::UpdateAttributeSizeSpecs(TableAttribute<Iterator> *attribute)
+	{
+		constexpr auto inf = std::numeric_limits<double>::infinity();
+
+		const auto &flow = Feature<Collection>::GetFlow();
+
+		boost::qvm::vec<double, 3> minimumSize { 0, 0, 0 };
+		boost::qvm::vec<double, 3> preferredSize { 0, 0, 0 };
+
+		for (auto &&entry : mEntries)
+		{
+			const auto &cell = entry->mCellInfos.at(attribute).Widget;
+			const auto &cellMinimumSize = cell->GetMinimumSize();
+			const auto &cellPreferredSize = cell->GetPreferredSize();
+
+			flow.Ps(minimumSize) = std::max(flow.Ps(minimumSize), flow.Ps(cellMinimumSize));
+			flow.Ps(preferredSize) = std::max(flow.Ps(preferredSize), flow.Ps(cellPreferredSize));
+			flow.Ss(minimumSize) += flow.Ss(cellMinimumSize);
+			flow.Ss(preferredSize) += flow.Ss(cellPreferredSize);
+		}
+
+		attribute->SetSizeSpecs(SizeSpecs(minimumSize, preferredSize, { inf, inf, inf }));
+	}
+
+	template <typename Collection>
+	void Table<Collection>::UpdateSizeSpecs()
+	{
+		SizeSpecs sizeSpecs;
+
 		{
 			const auto primaryMinimumSize = mPrimaryPanel->GetMinimumSize();
 			const auto attributesMinimumSize = mAttributesPanel->GetMinimumSize();
 			boost::qvm::vec<double, 3> minimumSize;
 			X(minimumSize) = std::max(X(primaryMinimumSize), X(attributesMinimumSize));
 			Y(minimumSize) = std::max(Y(primaryMinimumSize), Y(attributesMinimumSize));
-			Z(minimumSize) = Z(primaryMinimumSize) + Z(attributesMinimumSize);
+			Z(minimumSize) =
+				std::max
+				(
+					Z(primaryMinimumSize) + Z(attributesMinimumSize)/2,
+					Z(attributesMinimumSize)
+				);
 
-			Feature<Collection>::SetMinimumSize(minimumSize);
+			sizeSpecs.Minimum = minimumSize;
 		}
 
 		{
@@ -637,21 +719,20 @@ namespace Features
 			boost::qvm::vec<double, 3> preferredSize;
 			X(preferredSize) = std::max(X(primaryPreferredSize), X(attributesPreferredSize));
 			Y(preferredSize) = std::max(Y(primaryPreferredSize), Y(attributesPreferredSize));
-			Z(preferredSize) = Z(primaryPreferredSize) + Z(attributesPreferredSize);
+			Z(preferredSize) =
+				std::max
+				(
+					Z(primaryPreferredSize) + Z(attributesPreferredSize)/2,
+					Z(attributesPreferredSize)
+				);
 
-			Feature<Collection>::SetPreferredSize(preferredSize);
+			sizeSpecs.Preferred = preferredSize;
 		}
 
-		{
-			const auto primaryMaximumSize = mPrimaryPanel->GetMaximumSize();
-			const auto attributesMaximumSize = mAttributesPanel->GetMaximumSize();
-			boost::qvm::vec<double, 3> maximumSize;
-			X(maximumSize) = std::min(X(primaryMaximumSize), X(attributesMaximumSize));
-			Y(maximumSize) = std::min(Y(primaryMaximumSize), Y(attributesMaximumSize));
-			Z(maximumSize) = Z(primaryMaximumSize) + Z(attributesMaximumSize);
+		constexpr auto inf = std::numeric_limits<double>::infinity();
+		sizeSpecs.Maximum = { inf, inf, inf };
 
-			Feature<Collection>::SetMaximumSize(maximumSize);
-		}
+		Feature<Collection>::SetSizeSpecs(sizeSpecs);
 	}
 }
 }

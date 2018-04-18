@@ -5,6 +5,7 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "MajorOpcode.hpp"
+#include "Protocol/Message.hpp"
 
 namespace Unicorn
 {
@@ -17,7 +18,7 @@ namespace X11
 	class RequestHandler
 	{
 		public:
-			void Handle(Client &client, const MajorOpcode &majorOpcode);
+			void Handle(Client &client, MajorOpcode majorOpcode, Protocol::Message message);
 	};
 }
 }

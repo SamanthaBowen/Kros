@@ -20,6 +20,7 @@ namespace Xr
 			*/
 			class ProcedureButton :
 				public Feature<std::function<void ()>>
+				// TODO: public WrapperFeature<std::function<void ()>, ButtonBase>
 			{
 				public:
 					ProcedureButton();

@@ -19,10 +19,10 @@ namespace Features
 		public Feature<T>
 	{
 		public:
-			WrapperFeature(const Utils::Text::utf8 &name, std::shared_ptr<W> innerWidget);
+			WrapperFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<T>> &source, std::shared_ptr<W> innerWidget);
 
 			template <typename... Args>
-			WrapperFeature(const Utils::Text::utf8 &name, Args... innerWidgetArgs);
+			WrapperFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<T>> &source, Args... innerWidgetArgs);
 
 			virtual ~WrapperFeature() = default;
 		protected:
@@ -32,19 +32,18 @@ namespace Features
 	};
 
 	template <typename T, typename W>
-	WrapperFeature<T, W>::WrapperFeature(const Utils::Text::utf8 &name, std::shared_ptr<W> innerWidget) :
-		Feature<T>(name),
-		mInnerWidget(AddChild(innerWidget))
+	WrapperFeature<T, W>::WrapperFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<T>> &source, std::shared_ptr<W> innerWidget) :
+		Feature<T>(name, source),
+		mInnerWidget(Feature<T>::AddChild(innerWidget))
 	{
-		mInnerWidget->AddMinimumSizeChangedHandler([this](auto &&o, auto &&n) { Feature<T>::SetMinimumSize(n); });
-		mInnerWidget->AddPreferredSizeChangedHandler([this](auto &&o, auto &&n) { Feature<T>::SetPreferredSize(n); });
-		mInnerWidget->AddMaximumSizeChangedHandler([this](auto &&o, auto &&n) { Feature<T>::SetMaximumSize(n); });
+		Feature<T>::SetSizeSpecs(mInnerWidget->GetSizeSpecs());
+		mInnerWidget->AddSizeSpecsChangedHandler([this](auto &&o, auto &&n) { Feature<T>::SetSizeSpecs(n); });
 	}
 
 	template <typename T, typename W>
 	template <typename... Args>
-	WrapperFeature<T, W>::WrapperFeature(const Utils::Text::utf8 &name, Args... innerWidgetArgs) :
-		WrapperFeature(name, yield_shared(new W(std::forward<Args>(innerWidgetArgs)...)))
+	WrapperFeature<T, W>::WrapperFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<T>> &source, Args... innerWidgetArgs) :
+		WrapperFeature(name, source, yield_shared(new W(std::forward<Args>(innerWidgetArgs)...)))
 	{
 	}
 

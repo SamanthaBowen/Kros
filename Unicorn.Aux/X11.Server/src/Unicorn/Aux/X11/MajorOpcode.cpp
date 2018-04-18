@@ -67,6 +67,21 @@ string X11::to_string(MajorOpcode obj)
 			return "GrabPointer";
 		case MajorOpcode::UngrabPointer:
 			return "UngrabPointer";
+		case MajorOpcode::GrabButton:
+			return "GrabButton";
+		case MajorOpcode::UngrabButton:
+			return "UngrabButton";
+		case MajorOpcode::ChangeActivePointerGrab:
+			return "ChangeActivePointerGrab";
+
+		case MajorOpcode::GrabKeyboard:
+			return "GrabKeyboard";
+		case MajorOpcode::UngrabKeyboard:
+			return "UngrabKeyboard";
+		case MajorOpcode::GrabKey:
+			return "GrabKey";
+		case MajorOpcode::UngrabKey:
+			return "UngrabKey";
 
 		case MajorOpcode::QueryExtension:
 			return "QueryExtension";

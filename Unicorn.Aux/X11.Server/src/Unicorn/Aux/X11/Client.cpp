@@ -8,9 +8,10 @@
 #include <Unicorn/Utils/unaligned.hpp>
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
-#include "Channel.hpp"
 #include "Server.hpp"
 #include "MajorOpcode.hpp"
+
+#include "Protocol/MessageReader.hpp"
 
 using namespace std;
 
@@ -19,6 +20,7 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Utils::Posix;
 
 using namespace Unicorn::Aux::X11;
+using namespace Unicorn::Aux::X11::Protocol;
 
 namespace
 {
@@ -56,12 +58,6 @@ namespace
 			default:
 				throw PosixError(errorNumber);
 		}
-	}
-
-	void Read(int from, void *buf, size_t len)
-	{
-		while (!TryRead(from, buf, len))
-			;
 	}
 
 	void Write(int to, const void *buf, size_t len)
@@ -110,14 +106,14 @@ Client::Client(Server *server, int fd) :
 	mClientChannel =
 		make_unique<Channel>
 		(
-			[this](auto b, auto s) { Read(mClientFd, b, s); },
+			[this](auto b, auto s) { return TryRead(mClientFd, b, s); },
 			[this](auto b, auto s) { Write(mClientFd, b, s); }
 		);
 
 	mServerChannel =
 		make_unique<Channel>
 		(
-			[this](auto b, auto s) { Read(mServerFd, b, s); },
+			[this](auto b, auto s) { return TryRead(mServerFd, b, s); },
 			[this](auto b, auto s) { Write(mServerFd, b, s); }
 		);
 
@@ -218,22 +214,31 @@ void Client::HandleThread()
 	{
 		// Forward Requests
 		{
-			RequestHeader header;
+			Message headerMsg;
 
-			if (TryForward(mClientFd, mServerFd, &header, sizeof(header)))
+			if (mClientChannel->TryReceive(sizeof(RequestHeader), headerMsg))
 			{
-				size_t extraLength = (4*header.WordCount) - sizeof(RequestHeader);
-				unique_ptr<char[]> extra = unique_ptr<char[]>(new char[extraLength]);
+				auto headerMsgReader = MessageReader(headerMsg, mClientChannel->GetEndian());
 
-				while (!TryForward(mClientFd, mServerFd, extra.get(), extraLength))
-					;
+				MajorOpcode majorOpcode;
+				uint8_t data;
+				uint16_t wordCount;
+				headerMsgReader.Read((uint8_t &)majorOpcode);
+				headerMsgReader.Read(data);
+				headerMsgReader.Read(wordCount);
+
+				size_t additionalLength = (4*wordCount) - sizeof(RequestHeader);
+				Message additionalMsg = mClientChannel->Receive(additionalLength);
 
 				cout
 					<< "Request: ("
-					<< "majop=" << to_string(header.MajorOpcode) << ", "
-					<< "wordcount=" << header.WordCount << ", "
-					<< "data=" << int(header.Data)
+					<< "majop=" << to_string(majorOpcode)
 					<< ")" << endl;
+
+				Message requestMsg;
+				requestMsg.Append(move(headerMsg));
+				requestMsg.Append(move(additionalMsg));
+				mServer->mRequestHandler.Handle(*this, majorOpcode, requestMsg);
 			}
 		}
 
@@ -275,7 +280,7 @@ void Client::HandleThread()
 							<< "additionalwordcount=" << int(subheader.AdditionalWordCount)
 							<< ")" << endl;
 
-						auto extraLength = 4 * subheader.ExtraWordCount;
+						auto extraLength = 4 * subheader.AdditionalWordCount;
 						unique_ptr<char[]> extra = unique_ptr<char[]>(new char[extraLength]);
 
 						while (!TryForward(mServerFd, mClientFd, extra.get(), extraLength))

@@ -28,8 +28,18 @@ namespace Containers
 		public detail::LinearContainer<Space>
 	{
 		public:
-			LinearSpace(const Utils::Text::utf8 &name, Flow::ContentDirection direction = Flow::ContentDirection::NextLine);
-			LinearSpace(Flow::ContentDirection direction = Flow::ContentDirection::NextLine);
+			LinearSpace
+			(
+				const Utils::Text::utf8 &name,
+				Flow::ContentDirection direction = Flow::ContentDirection::NextLine,
+				Flow::ContentLinearPosition gravity = Flow::ContentLinearPosition::Start
+			);
+
+			LinearSpace
+			(
+				Flow::ContentDirection direction = Flow::ContentDirection::NextLine,
+				Flow::ContentLinearPosition gravity = Flow::ContentLinearPosition::Start
+			);
 	};
 }
 }

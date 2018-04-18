@@ -35,10 +35,15 @@ LinearContainer<BaseContainer>::WidgetInfo::WidgetInfo
 }
 
 template <typename BaseContainer>
-LinearContainer<BaseContainer>::LinearContainer(const utf8 &name, ContentDirection direction) :
+LinearContainer<BaseContainer>::LinearContainer
+(
+	const utf8 &name,
+	ContentDirection direction,
+	ContentLinearPosition gravity
+) :
 	BaseContainer(name),
 	mDirection(direction),
-	mGravity(ContentLinearPosition::Start)
+	mGravity(gravity)
 {
 }
 
@@ -223,6 +228,7 @@ void LinearContainer<BaseContainer>::SetWidgetAlongSizeMode(const shared_ptr<Wid
 	mWidgetInfos.at(widget).AlongSizeMode = alongSizeMode;
 	UpdateWidgetRules(widget);
 	UpdateWidgetSize(widget);
+	UpdateAlongMaximizedWidgets();
 }
 
 template <typename BaseContainer>
@@ -240,6 +246,7 @@ void LinearContainer<BaseContainer>::SetWidgetAcrossSizeMode(const shared_ptr<Wi
 	mWidgetInfos.at(widget).AcrossSizeMode = acrossSizeMode;
 	UpdateWidgetRules(widget);
 	UpdateWidgetSize(widget);
+	UpdateAlongMaximizedWidgets();
 }
 
 template <typename BaseContainer>
@@ -273,6 +280,9 @@ void LinearContainer<BaseContainer>::HandleSizeChanged(const vec<double, 3> &old
 {
 	if (oldSize != newSize)
 	{
+		for (auto &&widgetInfoPair : mWidgetInfos)
+			UpdateWidgetSize(widgetInfoPair.first);
+
 		UpdateAlongMaximizedWidgets();
 		UpdatePlacement();
 	}
@@ -287,7 +297,10 @@ void LinearContainer<BaseContainer>::HandleFlowChanged(const ContentFlow &oldFlo
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::HandleWidgetSizeSpecsChanged(const shared_ptr<Widget> &widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
 {
+	UpdateSizeSpecs();
+
 	UpdateWidgetSize(widget);
+	UpdateAlongMaximizedWidgets();
 }
 
 template <typename BaseContainer>
@@ -305,6 +318,19 @@ void LinearContainer<BaseContainer>::HandleWidgetMovedOrResized(const shared_ptr
 {
 	if (BaseContainer::GetCompartment(widget)->GetGrabbed())
 	{
+		// TODO: Update even if not grabbed.
+		if (oldBox.Size != newBox.Size)
+			UpdateAlongMaximizedWidgets();
+	}
+	else
+		UpdateWidgetReleasedSize(widget, newBox.Size);
+
+	if (oldBox.Pose != newBox.Pose)
+		UpdatePlacement();
+
+	/*
+	if (BaseContainer::GetCompartment(widget)->GetGrabbed())
+	{
 		if (oldBox.Size != newBox.Size)
 			UpdateAlongMaximizedWidgets();
 
@@ -312,9 +338,10 @@ void LinearContainer<BaseContainer>::HandleWidgetMovedOrResized(const shared_ptr
 	}
 	else
 	{
-		UpdateWidgetReleasedSize(widget, BaseContainer::GetArrangementSize(widget));
+		UpdateWidgetReleasedSize(widget, newBox.Size);
 		UpdatePlacement();
 	}
+	*/
 }
 
 namespace
@@ -510,11 +537,23 @@ void LinearContainer<BaseContainer>::UpdateWidgetReleasedSize(const shared_ptr<W
 
 	if (widgetSize != widgetInfo.ReleasedSize)
 	{
-		//const auto widgetSizeDelta = widgetSize - widgetInfo.ReleasedSize;
+		const auto &flow = BaseContainer::GetFlow();
+		const ContentDirection physicalDirection = GetDirection().GetPhysicalDirection(flow);
+		const auto alongVec = physicalDirection.GetPositivePhysicalVector(flow);
+		const auto acrossVec = vec<double, 3>{1, 1, 1} - alongVec;
+
+		const auto widgetSizeDelta = widgetSize - widgetInfo.ReleasedSize;
 		widgetInfo.ReleasedSize = widgetSize;
 
-		UpdateAlongMaximizedWidgets();
-		UpdateSizeSpecs();
+		if
+		(
+			((cwise_product(alongVec, widgetSizeDelta) != vec<double, 3>{ 0, 0, 0 }) and (widgetInfo.AlongSizeMode != AlongSizeMode::Max)) and
+			((cwise_product(acrossVec, widgetSizeDelta) != vec<double, 3>{ 0, 0, 0 }) and (widgetInfo.AcrossSizeMode != AcrossSizeMode::Max))
+		)
+			UpdateSizeSpecs();
+
+		if (cwise_product(alongVec, widgetSizeDelta) != vec<double, 3>{ 0, 0, 0 })
+			UpdateAlongMaximizedWidgets();
 	}
 }
 
@@ -531,8 +570,9 @@ void LinearContainer<BaseContainer>::UpdateAlongMaximizedWidgets()
 	for (auto &&widgetInfoPair : mWidgetInfos)
 	{
 		const auto &widget = widgetInfoPair.first;
+		const auto &widgetInfo = widgetInfoPair.second;
 
-		switch (GetWidgetAlongSizeMode(widget))
+		switch (widgetInfo.AlongSizeMode)
 		{
 			case AlongSizeMode::Preferred:
 			case AlongSizeMode::Manual:
@@ -838,10 +878,13 @@ void LinearContainer<BaseContainer>::UpdateWidgetRules(const shared_ptr<Widget> 
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::UpdateWidgetSize(const shared_ptr<Widget> &widget)
 {
-	const auto &widgetInfo = mWidgetInfos.at(widget);
+	auto &widgetInfo = mWidgetInfos.at(widget);
 
 	vec<double, 3> widgetSize { 0, 0, 0 };
-	const auto alongFactor = GetDirection().GetPositivePhysicalVector(BaseContainer::GetFlow());
+
+	const auto &flow = BaseContainer::GetFlow();
+	const auto alongPhysDir = GetDirection().GetPhysicalDirection(flow);
+	const auto alongFactor = alongPhysDir.GetPositivePhysicalVector(flow);
 	const auto acrossFactor = vec<double, 3>{1, 1, 1} - alongFactor;
 
 	switch (widgetInfo.AcrossSizeMode)
@@ -853,6 +896,7 @@ void LinearContainer<BaseContainer>::UpdateWidgetSize(const shared_ptr<Widget> &
 			widgetSize += cwise_product(acrossFactor, BaseContainer::GetSize());
 			break;
 		case AcrossSizeMode::Manual:
+			// TODO: Constrict Manual Size Mode Widgets too?
 			widgetSize += cwise_product(acrossFactor, BaseContainer::GetArrangementSize(widget));
 			break;
 	}
@@ -863,13 +907,19 @@ void LinearContainer<BaseContainer>::UpdateWidgetSize(const shared_ptr<Widget> &
 			widgetSize += cwise_product(alongFactor, BaseContainer::GetPreferredArrangementSize(widget));
 			break;
 		case AlongSizeMode::Max:
-			UpdateAlongMaximizedWidgets();
-			widgetSize += cwise_product(alongFactor, BaseContainer::GetArrangementSize(widget));
+		{
+			const auto prfSize = alongPhysDir.GetAxisAlignedComponentOf(BaseContainer::GetPreferredArrangementSize(widget));
+			const auto curSize = alongPhysDir.GetAxisAlignedComponentOf(BaseContainer::GetArrangementSize(widget));
+
+			// Hopefully, UpdateAlongMaximizedWidgets will be called else where.
+			widgetSize += max(prfSize, curSize) * alongFactor;
 			break;
+		}
 		case AlongSizeMode::MaximizedManual:
 			widgetSize += cwise_product(alongFactor, BaseContainer::GetArrangementSize(widget));
 			break;
 		case AlongSizeMode::Manual:
+			// TODO: Constrict Manual Size Mode Widgets too??
 			widgetSize += cwise_product(alongFactor, BaseContainer::GetArrangementSize(widget));
 			break;
 	}

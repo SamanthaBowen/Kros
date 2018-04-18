@@ -34,8 +34,21 @@ namespace Widgets
 					boost::qvm::vec<bool, 3> ProgrammerResizableDimensions;
 					bool UserMovable;
 					boost::qvm::vec<bool, 3> UserResizableDimensions;
+					boost::signals2::scoped_connection CompartmentPoseChangedConnection;
+					boost::signals2::scoped_connection CompartmentSizeChangedConnection;
+					boost::signals2::scoped_connection CompartmentGrabbedChangedConnection;
+					boost::signals2::scoped_connection CompartmentSizeSpecsChangedConnection;
+					boost::signals2::scoped_connection IsAutoSizedChangedConnection;
 
-					WidgetInfo(const std::shared_ptr<class Compartment> &compartment);
+					WidgetInfo
+					(
+						const std::shared_ptr<class Compartment> &compartment,
+						boost::signals2::scoped_connection compartmentPoseChangedConnection,
+						boost::signals2::scoped_connection compartmentSizeChangedConnection,
+						boost::signals2::scoped_connection compartmentGrabbedChangedConnection,
+						boost::signals2::scoped_connection compartmentSizeSpecsChangedConnection,
+						boost::signals2::scoped_connection isAutoSizedChangedConnection
+					);
 				};
 			public:
 				Container(const Utils::Text::utf8 &name);

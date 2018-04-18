@@ -147,6 +147,17 @@ void Widget::SetSizeInternal(const vec<double, 3> &size)
 	mSizeChanged(oldSize, mSize);
 }
 
+namespace
+{
+	inline bool IsClamped(const vec<double, 3> &size, const vec<double, 3> &minSize, const vec<double, 3> &maxSize)
+	{
+		return
+			((X(minSize) <= X(size)) and (X(size) <= X(maxSize))) and
+			((Y(minSize) <= Y(size)) and (Y(size) <= Y(maxSize))) and
+			((Z(minSize) <= Z(size)) and (Z(size) <= Z(maxSize)));
+	}
+}
+
 void Widget::SetSizeSpecs(const SizeSpecs &sizeSpecs)
 {
 	vec<double, 3> oldSizeMinimum = exchange(mSizeMinimum, sizeSpecs.Minimum);
@@ -154,7 +165,10 @@ void Widget::SetSizeSpecs(const SizeSpecs &sizeSpecs)
 	vec<double, 3> oldSizePreferred = exchange(mSizePreferred, sizeSpecs.Preferred);
 
 	// Update size.
-	SetSizeInternal(GetSize());
+	if (mIsAutoSized && !GetContainer())
+		SetSizeInternal(mSizePreferred);
+	else if (!IsClamped(mSize, mSizeMinimum, mSizeMaximum))
+		SetSizeInternal(GetSize());
 
 	HandlePreferredSizeChanged(oldSizePreferred, mSizePreferred);
 
@@ -174,7 +188,8 @@ void Widget::SetMinimumSize(const vec<double, 3> &minimumSize)
 	vec<double, 3> oldSizeMinimum = exchange(mSizeMinimum, minimumSize);
 
 	// Update size.
-	SetSizeInternal(GetSize());
+	if (!IsClamped(mSize, mSizeMinimum, mSizeMaximum))
+		SetSizeInternal(GetSize());
 
 	mSizeMinimumChanged(oldSizeMinimum, mSizeMinimum);
 
@@ -190,7 +205,8 @@ void Widget::SetMaximumSize(const vec<double, 3> &maximumSize)
 	vec<double, 3> oldSizeMaximum = exchange(mSizeMaximum, maximumSize);
 
 	// Update size.
-	SetSizeInternal(GetSize());
+	if (!IsClamped(mSize, mSizeMinimum, mSizeMaximum))
+		SetSizeInternal(GetSize());
 
 	mSizeMaximumChanged(oldSizeMaximum, mSizeMaximum);
 
@@ -205,9 +221,7 @@ void Widget::SetPreferredSize(const vec<double, 3> &preferredSize)
 {
 	vec<double, 3> oldSizePreferred = exchange(mSizePreferred, preferredSize);
 
-	// Only directly set size if AutoSized and widget is not a container item.
-	if (mIsAutoSized && !GetContainer())
-		SetSizeInternal(mSizePreferred);
+	UpdateAutoSize();
 
 	HandlePreferredSizeChanged(oldSizePreferred, mSizePreferred);
 	mSizePreferredChanged(oldSizePreferred, mSizePreferred);

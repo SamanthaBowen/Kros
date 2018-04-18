@@ -39,7 +39,7 @@ namespace Icu
 			virtual UBool hasNext() override;
 			virtual UBool hasPrevious() override;
 			virtual int32_t move32(int32_t delta, icu::CharacterIterator::EOrigin origin) override;
-			virtual void getText(UnicodeString &result) override;
+			virtual void getText(icu::UnicodeString &result) override;
 
 			virtual char16_t first() override;
 			virtual char16_t last() override;

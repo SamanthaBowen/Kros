@@ -48,7 +48,7 @@
 #include "Unicorn/Xr/Widgets/Features/TextLineField.hpp"
 #include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
 
-#include "Unicorn/Xr/Input/detail/Key.hpp"
+#include "Unicorn/Xr/Input/VirtualKeyboard.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -71,7 +71,7 @@ using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Viewers;
 
-using namespace Unicorn::Xr::Input::detail;
+using namespace Unicorn::Xr::Input;
 
 Playground::Playground(shared_ptr<Viewer> viewer) :
 	Entity("Playground")
@@ -92,14 +92,18 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	welcomeSign->SetPose(0.0, 0.0, -1.0);
 	*/
 
-	auto keyTest = yield_shared(new LinearPanel());
+	auto keyboard = yield_shared(new VirtualKeyboard());
+	superspace->AddWidget(keyboard);
+	keyboard->SetPose(0.0, 0.0, -1.0);
+
+	/*auto keyTest = yield_shared(new LinearPanel());
 	superspace->AddWidget(keyTest);
 	keyTest->SetPose(0.0, 0.0, -1.0);
 	//keyTest->SetSize(0.40, 0.40, 0.10);
 	keyTest->AddWidget(yield_shared(new Key("X", nullopt, nullopt, nullopt)));
 	keyTest->AddWidget(yield_shared(new Key("5", "%", nullopt, nullopt)));
 	keyTest->AddWidget(yield_shared(new Key("4", "$", "€", nullopt)));
-	keyTest->AddWidget(yield_shared(new Key("a", "A", "\u03B1", "\u05D0")));
+	keyTest->AddWidget(yield_shared(new Key("a", "A", "\u03B1", "\u05D0")));*/
 
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
 	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();

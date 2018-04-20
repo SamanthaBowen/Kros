@@ -54,6 +54,8 @@ namespace Xr
 					Flow::ContentAlignment GetAlignment() const;
 					void SetAlignment(const Flow::ContentAlignment &alignment);
 
+					std::shared_ptr<Sources::Source<double>> GetCharacterHeightSource();
+					void SetCharacterHeightSource(const std::shared_ptr<Sources::Source<double>> &source);
 					double GetCharacterHeight() const;
 					void SetCharacterHeight(double characterHeight);
 

@@ -84,7 +84,7 @@ vec<double, 3> Container::GetArrangementSize(const std::shared_ptr<Widget> &widg
 {
 	const auto &compartment = mWidgetInfos.at(widget).Compartment;
 
-	return compartment->GetSize();
+	return widget->GetSize() + compartment->GetPaddingSizeDelta();
 }
 
 vec<double, 3> Container::GetMinimumArrangementSize(const shared_ptr<Widget> &widget) const

@@ -19,10 +19,10 @@ namespace detail
 		public:
 			Key
 			(
-				std::optional<Utils::Text::utf8> lv0,
-				std::optional<Utils::Text::utf8> lv1,
-				std::optional<Utils::Text::utf8> lv2,
-				std::optional<Utils::Text::utf8> lv3
+				std::optional<Utils::Text::utf8> lv0 = std::nullopt,
+				std::optional<Utils::Text::utf8> lv1 = std::nullopt,
+				std::optional<Utils::Text::utf8> lv2 = std::nullopt,
+				std::optional<Utils::Text::utf8> lv3 = std::nullopt
 			);
 
 			//virtual ~Key() = default;

@@ -1,5 +1,7 @@
 #include "KeyFace.hpp"
 
+#include "Unicorn/Xr/Sources/StorageSource.hpp"
+
 using namespace std;
 using namespace boost::qvm;
 using namespace Unicorn::Utils::Text;
@@ -7,6 +9,7 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Input::detail;
+using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -71,6 +74,7 @@ void KeyFace::UpdateLabelValue(shared_ptr<Label> &label, optional<utf8> value)
 		{
 			label = AddChild(yield_shared(new Label("Label 0")));
 			label->AddSizeChangedHandler([this](auto &&o, auto &&n) { UpdateLabelArrangement(); });
+			label->SetCharacterHeightSource(make_shared<StorageSource<double>>(0.005));
 		}
 		label->SetValue(*value);
 	}

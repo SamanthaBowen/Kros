@@ -56,6 +56,7 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 	),
 	mCharacterHeightSource
 	(
+		// TODO: ThemeDefaultUserOverridableSource
 		make_shared<PropertySource<double>>
 		(
 			[this]() { return GetTheme()->GetTextHeight(); },
@@ -202,6 +203,16 @@ ContentAlignment BasicTextFeature::GetAlignment() const
 void BasicTextFeature::SetAlignment(const ContentAlignment &alignment)
 {
 	mAlignmentSource.SetValue(alignment);
+}
+
+shared_ptr<Source<double>> BasicTextFeature::GetCharacterHeightSource()
+{
+	return mCharacterHeightSource.GetInnerSource();
+}
+
+void BasicTextFeature::SetCharacterHeightSource(const shared_ptr<Source<double>> &source)
+{
+	mCharacterHeightSource.SetInnerSource(source);
 }
 
 double BasicTextFeature::GetCharacterHeight() const

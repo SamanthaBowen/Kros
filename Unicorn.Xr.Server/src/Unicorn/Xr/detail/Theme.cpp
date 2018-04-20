@@ -979,7 +979,7 @@ double Theme::GetButtonSlotDepth() const
 
 double Theme::GetButtonSlotInnerMargin() const
 {
-	return 0.005;
+	return 0.125*cm;
 }
 
 double Theme::GetButtonMaxTravel() const

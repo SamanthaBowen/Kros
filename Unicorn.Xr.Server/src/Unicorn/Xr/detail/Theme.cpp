@@ -994,12 +994,12 @@ double Theme::GetButtonToggledMaxTravel() const
 
 double Theme::GetTextHeight() const
 {
-	return 0.02;
+	return 1.5*cm;
 }
 
 double Theme::GetCaretThickness() const
 {
-	return 0.005;
+	return 0.5*cm;
 }
 
 double Theme::GetCaretDepth() const

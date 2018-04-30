@@ -23,7 +23,7 @@ namespace Commands
 			any_text mText;
 	};
 
-	inline const any_text &InsertAtCommand::GetText() const
+	inline const any_text &InsertCommand::GetText() const
 	{
 		return mText;
 	}

@@ -9,8 +9,10 @@
 #include <Unicorn/Utils/Text/any_text.hpp>
 #include <Unicorn/Utils/Text/any_text_iterator.hpp>
 
-#include "Widget.hpp"
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
+#include "Unicorn/Xr/Input/TextUnit.hpp"
+
+#include "Widget.hpp"
 
 namespace Unicorn
 {
@@ -53,13 +55,6 @@ namespace Xr
 			friend class Features::TextFeature;
 
 			public:
-				enum class Unit
-				{
-					Character = 1,	// Left/Right,   Up/Down
-					Page = 2,		//    ?/?    , PgUp/PgDown
-					Document = 3,   // Home/End  ,    ?/?
-				};
-
 				TextCaret
 				(
 					const std::shared_ptr<Viewers::Viewer> &viewer,
@@ -86,10 +81,10 @@ namespace Xr
 
 				void MoveTo(const boost::qvm::vec<double, 3> &spacePosition);
 				void MoveTo(const Utils::Text::any_text_iterator &textPosition);
-				void Move(Flow::ContentDirection direction, Unit unit = Unit::Character);
+				void Move(Flow::ContentDirection direction, Input::TextUnit unit = Input::TextUnit::Character);
 				void Offset(Utils::Text::segment_type segmentType, ssize_t amount);
 				void Align(Utils::Text::segment_type segmentType);
-				void Delete(Flow::ContentDirection direction, Unit unit = Unit::Character);
+				void Delete(Flow::ContentDirection direction, Input::TextUnit unit = Input::TextUnit::Character);
 				void Insert(const Utils::Text::any_text &text);
 
 				std::shared_ptr<TextSelection> GetAttachedSelection() const;

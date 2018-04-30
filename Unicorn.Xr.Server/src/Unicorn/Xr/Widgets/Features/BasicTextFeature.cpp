@@ -19,6 +19,7 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Widgets::Features::detail;
@@ -251,7 +252,7 @@ void BasicTextFeature::SetOverflowMode(OverflowMode overflowMode)
 	mOverflowModeSource.SetValue(overflowMode);
 }
 
-void BasicTextFeature::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDirection direction, TextCaret::Unit unit)
+void BasicTextFeature::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDirection direction, TextUnit unit)
 {
 	auto textPosition = caret->GetTextPosition();
 
@@ -260,13 +261,13 @@ void BasicTextFeature::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDire
 		case ContentAxis::LogicalPrimary:
 			switch (unit)
 			{
-				case TextCaret::Unit::Character:
+				case TextUnit::Character:
 					textPosition.offset(segment_type::Character, char(direction.LinearDirection));
 					break;
-				case TextCaret::Unit::Page:
+				case TextUnit::Page:
 					throw logic_error("Not yet implemented. Sorry!");
 					break;
-				case TextCaret::Unit::Document:
+				case TextUnit::Document:
 					switch (direction.LinearDirection)
 					{
 						case ContentLinearDirection::Decreasing:
@@ -289,7 +290,7 @@ void BasicTextFeature::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDire
 		case ContentAxis::LogicalSecondary:
 			switch (unit)
 			{
-				case TextCaret::Unit::Character:
+				case TextUnit::Character:
 					{
 						auto lineIndex = textPosition.get_line_index();
 
@@ -307,9 +308,9 @@ void BasicTextFeature::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDire
 						}
 					}
 					break;
-				case TextCaret::Unit::Page:
+				case TextUnit::Page:
 					throw logic_error("Not yet implemented. Sorry!");
-				case TextCaret::Unit::Document:
+				case TextUnit::Document:
 					switch (direction.LinearDirection)
 					{
 						case ContentLinearDirection::Decreasing:

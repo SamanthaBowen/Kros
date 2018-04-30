@@ -22,7 +22,7 @@ Key::Key
 {
 	mFace->SetLabelValues(lv0, lv1, lv2, lv3);
 
-	SetSize(0.01, 0.01, 0);
+	SetSize(0.02, 0.02, 0);
 
 	mInner->SetIsAutoSized(false);
 	mInner->SetFaceWidget(mFace);

@@ -18,6 +18,9 @@
 
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
 
+#include "Unicorn/Xr/Input/VirtualKeyboard.hpp"
+#include "Unicorn/Xr/Input/TestKeyboardBehavior.hpp"
+
 #include "Unicorn/Xr/Reference/HumanScale.hpp"
 #include "Unicorn/Xr/Reference/HumanDummy.hpp"
 
@@ -48,8 +51,6 @@
 #include "Unicorn/Xr/Widgets/Features/TextLineField.hpp"
 #include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
 
-#include "Unicorn/Xr/Input/VirtualKeyboard.hpp"
-
 using namespace std;
 using namespace std::placeholders;
 
@@ -64,14 +65,13 @@ using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Graphics;
+using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Viewers;
-
-using namespace Unicorn::Xr::Input;
 
 Playground::Playground(shared_ptr<Viewer> viewer) :
 	Entity("Playground")
@@ -86,24 +86,19 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 
 	AddChild(superspace);
 
-	/*
-	auto welcomeSign = yield_shared(new WelcomeSign());
-	superspace->AddWidget(welcomeSign);
-	welcomeSign->SetPose(0.0, 0.0, -1.0);
-	*/
+	//auto welcomeSign = yield_shared(new WelcomeSign());
+	//superspace->AddWidget(welcomeSign);
+	//welcomeSign->SetPose(0.0, 0.0, -0.75);
 
 	auto keyboard = yield_shared(new VirtualKeyboard());
 	superspace->AddWidget(keyboard);
-	keyboard->SetPose(0.0, 0.0, -1.0);
+	keyboard->SetPose(0.0, 0.0, -0.75);
 
-	/*auto keyTest = yield_shared(new LinearPanel());
-	superspace->AddWidget(keyTest);
-	keyTest->SetPose(0.0, 0.0, -1.0);
-	//keyTest->SetSize(0.40, 0.40, 0.10);
-	keyTest->AddWidget(yield_shared(new Key("X", nullopt, nullopt, nullopt)));
-	keyTest->AddWidget(yield_shared(new Key("5", "%", nullopt, nullopt)));
-	keyTest->AddWidget(yield_shared(new Key("4", "$", "€", nullopt)));
-	keyTest->AddWidget(yield_shared(new Key("a", "A", "\u03B1", "\u05D0")));*/
+	if (auto viewerS = dynamic_pointer_cast<SimulatorViewer>(viewer))
+	{
+		viewerS->mXrTextController =
+			make_shared<TextController>(keyboard, make_shared<TestKeyboardBehavior>());
+	}
 
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
 	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();
@@ -121,8 +116,7 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 
 	auto mediaPlayerPanel = yield_shared(new MediaPlayer::PlayerPanel());
 	superspace->AddWidget(mediaPlayerPanel);
-	mediaPlayerPanel->SetPose({{0.60, 0.4, -0.8}}, roty_quat(-acos(0.0)*(0.75)));
-	//mediaPlayerPanel->SetSize({{0.40, 0.15, 0.07}});
+	mediaPlayerPanel->SetPose({{0.4, 0.3, -0.5}}, roty_quat(-acos(0.0)*(0.75)));
 	mediaPlayerPanel->SetValue(player);
 
 	/*
@@ -156,18 +150,13 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 
 	auto poseSign = yield_shared(new PoseSign());
 	superspace->AddWidget(poseSign);
-	poseSign->SetPose({{-0.55, 0, -0.74}}, roty_quat(acos(0.0)*(0.75)));
+	poseSign->SetPose({{-0.4, 0, -0.5}}, roty_quat(acos(0.0)*(0.75)));
 
 	auto fpsSign = yield_shared(new FpsSign(viewer));
 	superspace->AddWidget(fpsSign);
-	fpsSign->SetPose({{0.0, 0.3, -0.85}}, rotx_quat(acos(0.0)/2));
+	fpsSign->SetPose({{0.0, 0.25, -0.7}}, rotx_quat(acos(0.0)/2));
 
 	auto emailPanel = yield_shared(new EmailPanel());
 	superspace->AddWidget(emailPanel);
-	emailPanel->SetPose({{0.60, 0, -0.8}}, roty_quat(-acos(0.0)*(0.75)));
-	//emailPanel->SetSize({{0.40, 0.45, 0.07}});
-
-	auto testWidget = yield_shared(new TestWidget());
-	superspace->AddWidget(testWidget);
-	testWidget->SetPose(0.0, 0.0, 0.75);
+	emailPanel->SetPose({{0.4, 0, -0.5}}, roty_quat(-acos(0.0)*(0.75)));
 }

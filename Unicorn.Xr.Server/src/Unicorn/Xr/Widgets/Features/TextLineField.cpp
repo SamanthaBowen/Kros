@@ -9,6 +9,7 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
@@ -35,19 +36,19 @@ TextLineField::TextLineField(const utf8 &name, const shared_ptr<Source<utf8>> &s
 	mOgreText->SetMultiline(false);
 }
 
-void TextLineField::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDirection direction, TextCaret::Unit unit)
+void TextLineField::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDirection direction, TextUnit unit)
 {
 	switch (direction.Axis)
 	{
 		case ContentAxis::LogicalPrimary:
 			switch (unit)
 			{
-				case TextCaret::Unit::Character:
+				case TextUnit::Character:
 					break;
-				case TextCaret::Unit::Page:
+				case TextUnit::Page:
 					throw logic_error("Not yet implemented. Sorry!");
 					break;
-				case TextCaret::Unit::Document:
+				case TextUnit::Document:
 					switch (direction.LinearDirection)
 					{
 						case ContentLinearDirection::Decreasing:
@@ -65,7 +66,7 @@ void TextLineField::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDirecti
 		case ContentAxis::LogicalSecondary:
 			switch (unit)
 			{
-				case TextCaret::Unit::Character:
+				case TextUnit::Character:
 					switch (direction.LinearDirection)
 					{
 						case ContentLinearDirection::Decreasing:
@@ -78,9 +79,9 @@ void TextLineField::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDirecti
 							break;
 					}
 					break;
-				case TextCaret::Unit::Page:
+				case TextUnit::Page:
 					throw logic_error("Not yet implemented. Sorry!");
-				case TextCaret::Unit::Document:
+				case TextUnit::Document:
 					break;
 			}
 			break;

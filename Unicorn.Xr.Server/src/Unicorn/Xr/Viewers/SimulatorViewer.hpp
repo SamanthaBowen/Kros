@@ -15,6 +15,8 @@
 
 #include <Unicorn/Aux/Clipboards/Clipboard.hpp>
 
+#include "Unicorn/Xr/Input/TextController.hpp"
+
 #include "Viewer.hpp"
 
 namespace Ogre
@@ -90,6 +92,9 @@ namespace Xr
 				std::shared_ptr<Gestures::AbsoluteGrab> mXrGestureGrabSecondary;
 				std::shared_ptr<Gestures::AbsolutePush> mXrGesturePush;
 
+			public:
+				std::shared_ptr<Input::TextController> mXrTextController;
+			private:
 				std::shared_ptr<Widgets::TextCaret> mXrCaret;
 
 				MouseMode mXrMouseMode;

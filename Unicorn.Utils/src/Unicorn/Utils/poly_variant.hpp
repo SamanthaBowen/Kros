@@ -33,7 +33,7 @@ namespace Utils
 		}
 
 		template <typename Base, typename T>
-		constexpr bool is_zero_offset_base_of_v = (static_cast<Base*>((Ts*)0) == (Base*)0);
+		constexpr bool is_zero_offset_base_of_v = (static_cast<Base*>((T*)0) == (Base*)0);
 	}
 
 	template <typename Base, typename... Ts>
@@ -41,19 +41,24 @@ namespace Utils
 
 	template <typename Base, typename... Ts>
 	class poly_variant
-	<
-		std::enable_if_t
-		<
-			And(is_zero_offset_base_of_v<Base, Ts>...) &&
-			(
-				(std::is_trivially_destructible_v<Base> && And(std::is_trivially_destructible_v<Ts>...)) ||
-				(std::has_virtual_destructor_v<Base>)
-			),
-			Base
-		>, Ts...
-	>
 	{
+		static_assert
+		(
+			detail::And(detail::is_zero_offset_base_of_v<Base, Ts>...),
+			"Each T must have the same address as the address of it's base."
+		);
+
+		static_assert
+		(
+			(std::is_trivially_destructible_v<Base> && detail::And(std::is_trivially_destructible_v<Ts>...)) ||
+			(std::has_virtual_destructor_v<Base>),
+			"Base and each T must either be trivially destructible or have virtual destructors."
+		);
+
 		public:
+			template <typename T, typename... Args>
+			constexpr poly_variant(std::in_place_type_t<T> tag, Args&&... args);
+
 			template <typename T>
 			constexpr poly_variant(const std::enable_if_t<detail::Or(std::is_same_v<T, Ts>...), T> &rhs);
 
@@ -69,52 +74,74 @@ namespace Utils
 			Base *operator ->();
 			const Base *operator ->() const;
 		private:
-			std::aligned_storage_t<std::max(sizeof(Ts)...), std::max(alignof(Ts)...)> mStorage;
+			std::aligned_storage_t<std::max({ sizeof(Ts)... }), std::max({ alignof(Ts)... })> mStorage;
 	};
 
+	template <typename Base, typename... Ts>
+	template <typename T, typename... Args>
+	constexpr poly_variant<Base, Ts...>::poly_variant
+	(
+		std::in_place_type_t<T> tag,
+		Args&&... args
+	)
+	{
+		static_assert(detail::Or(std::is_same_v<T, Ts>...), "T must be one the supported types in Ts.");
+
+		new (&mStorage) T(std::forward<Args>(args)...);
+	}
+
+	template <typename Base, typename... Ts>
 	template <typename T>
-	constexpr poly_variant::poly_variant(const std::enable_if<Or(std::is_same_v<T, Ts>...), T> &rhs)
+	constexpr poly_variant<Base, Ts...>::poly_variant(const std::enable_if_t<detail::Or(std::is_same_v<T, Ts>...), T> &rhs)
 	{
 		new (&mStorage) T(rhs);
 	}
 
+	template <typename Base, typename... Ts>
 	template <typename T>
-	constexpr poly_variant::poly_variant(std::enable_if<Or(std::is_same_v<T, Ts>...), T> &&rhs)
+	constexpr poly_variant<Base, Ts...>::poly_variant(std::enable_if_t<detail::Or(std::is_same_v<T, Ts>...), T> &&rhs)
 	{
-		new (&mStorage) T(move(rhs));
+		new (&mStorage) T(std::move(rhs));
 	}
 
-	poly_variant::~poly_variant()
+	template <typename Base, typename... Ts>
+	poly_variant<Base, Ts...>::~poly_variant()
 	{
 		(*this)->~Base();
 	}
 
-	poly_variant::operator Base &()
+	template <typename Base, typename... Ts>
+	poly_variant<Base, Ts...>::operator Base &()
 	{
 		return *(*this);
 	}
 
-	poly_variant::operator const Base &() const
+	template <typename Base, typename... Ts>
+	poly_variant<Base, Ts...>::operator const Base &() const
 	{
 		return *(*this);
 	}
 
-	Base &poly_variant::operator *()
+	template <typename Base, typename... Ts>
+	Base &poly_variant<Base, Ts...>::operator *()
 	{
 		return *reinterpret_cast<Base*>(&mStorage);
 	}
 
-	const Base &poly_variant::operator *() const
+	template <typename Base, typename... Ts>
+	const Base &poly_variant<Base, Ts...>::operator *() const
 	{
 		return *reinterpret_cast<const Base*>(&mStorage);
 	}
 
-	Base *poly_variant::operator ->()
+	template <typename Base, typename... Ts>
+	Base *poly_variant<Base, Ts...>::operator ->()
 	{
 		return reinterpret_cast<Base*>(&mStorage);
 	}
 
-	const Base *poly_variant::operator ->() const
+	template <typename Base, typename... Ts>
+	const Base *poly_variant<Base, Ts...>::operator ->() const
 	{
 		return reinterpret_cast<const Base*>(&mStorage);
 	}

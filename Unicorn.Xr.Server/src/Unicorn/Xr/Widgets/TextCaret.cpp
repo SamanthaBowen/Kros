@@ -12,6 +12,7 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Viewers;
 using namespace Unicorn::Xr::Widgets;
@@ -80,7 +81,7 @@ void TextCaret::MoveTo(const Utils::Text::any_text_iterator &textPosition)
 	OnTextPositionChanged();
 }
 
-void TextCaret::Move(ContentDirection direction, Unit unit)
+void TextCaret::Move(ContentDirection direction, TextUnit unit)
 {
 	mText->MoveCaret(static_pointer_cast<TextCaret>(shared_from_this()), direction, unit);
 }
@@ -97,7 +98,7 @@ void TextCaret::Align(segment_type segmentType)
 	OnTextPositionChanged();
 }
 
-void TextCaret::Delete(ContentDirection direction, Unit unit)
+void TextCaret::Delete(ContentDirection direction, TextUnit unit)
 {
 	auto otherPosition = mTextPosition;
 
@@ -106,13 +107,13 @@ void TextCaret::Delete(ContentDirection direction, Unit unit)
 		case ContentAxis::LogicalPrimary:
 			switch (unit)
 			{
-				case Unit::Character:
+				case TextUnit::Character:
 					otherPosition.offset(segment_type::Character, char(direction.LinearDirection));
 					break;
-				case Unit::Page:
+				case TextUnit::Page:
 					throw logic_error("Not yet implemented. Sorry!");
 					break;
-				case Unit::Document:
+				case TextUnit::Document:
 					switch (direction.LinearDirection)
 					{
 						case ContentLinearDirection::Decreasing:

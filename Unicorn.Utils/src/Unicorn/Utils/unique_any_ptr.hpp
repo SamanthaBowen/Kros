@@ -1,6 +1,8 @@
 #ifndef Unicorn_Utils_unique_any_ptr_hpp
 #define Unicorn_Utils_unique_any_ptr_hpp
 
+#include <memory>
+
 namespace Unicorn
 {
 namespace Utils
@@ -13,7 +15,10 @@ namespace Utils
 			unique_any_ptr(unique_any_ptr &&obj);
 
 			template <typename T>
-			unique_any_ptr(T *ptr);
+			unique_any_ptr(std::unique_ptr<T> ptr);
+
+			template <typename T>
+			explicit unique_any_ptr(T *ptr);
 
 			~unique_any_ptr();
 
@@ -47,6 +52,14 @@ namespace Utils
 		mPtr(std::exchange(obj.mPtr, nullptr)),
 		mDeleter(std::exchange(obj.mDeleter, nullptr))
 	{
+	}
+
+	template <typename T>
+	inline unique_any_ptr::unique_any_ptr(std::unique_ptr<T> ptr) :
+		mPtr(ptr.get()),
+		mDeleter([deleter { ptr.get_deleter() }](void *x) { deleter((T*)(x)); })
+	{
+		ptr.release();
 	}
 
 	template <typename T>

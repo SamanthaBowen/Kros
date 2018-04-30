@@ -37,6 +37,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Viewers;
 using namespace Unicorn::Xr::Widgets;
@@ -119,6 +120,10 @@ shared_ptr<TextCaret> SimulatorViewer::ConsiderCaret
 	}
 
 	mXrCaret = yield_shared(new TextCaret(static_pointer_cast<Viewer>(shared_from_this()), target, relativePosition));
+
+	if (mXrTextController)
+		mXrTextController->SetCaret(mXrCaret);
+
 	return mXrCaret;
 }
 
@@ -427,9 +432,9 @@ void SimulatorViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
 					if (mXrCaret)
 					{
 						mXrCaret->StopAttachedSelection();
-						mXrCaret->Move(ContentDirection::PreviousLine, TextCaret::Unit::Document);
+						mXrCaret->Move(ContentDirection::PreviousLine, Input::TextUnit::Document);
 						mXrCaret->StartAttachedSelection();
-						mXrCaret->Move(ContentDirection::NextLine, TextCaret::Unit::Document);
+						mXrCaret->Move(ContentDirection::NextLine, Input::TextUnit::Document);
 					}
 				}
 				break;
@@ -452,24 +457,24 @@ void SimulatorViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
 			case KeyCode::KC_HOME:
 				HandleCaretSelectKey();
 				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
-					mXrCaret->Move(ContentDirection::PreviousLine, TextCaret::Unit::Document);
+					mXrCaret->Move(ContentDirection::PreviousLine, TextUnit::Document);
 				else
-					mXrCaret->Move(ContentDirection::Previous, TextCaret::Unit::Document);
+					mXrCaret->Move(ContentDirection::Previous, TextUnit::Document);
 				break;
 			case KeyCode::KC_END:
 				HandleCaretSelectKey();
 				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
-					mXrCaret->Move(ContentDirection::NextLine, TextCaret::Unit::Document);
+					mXrCaret->Move(ContentDirection::NextLine, TextUnit::Document);
 				else
-					mXrCaret->Move(ContentDirection::Next, TextCaret::Unit::Document);
+					mXrCaret->Move(ContentDirection::Next, TextUnit::Document);
 				break;
 			case KeyCode::KC_PGUP:
 				HandleCaretSelectKey();
-				mXrCaret->Move(ContentDirection::PreviousLine, TextCaret::Unit::Document);
+				mXrCaret->Move(ContentDirection::PreviousLine, TextUnit::Document);
 				break;
 			case KeyCode::KC_PGDOWN:
 				HandleCaretSelectKey();
-				mXrCaret->Move(ContentDirection::NextLine, TextCaret::Unit::Document);
+				mXrCaret->Move(ContentDirection::NextLine, TextUnit::Document);
 				break;
 			case KeyCode::KC_NUMPAD0:
 			case KeyCode::KC_NUMPAD1:

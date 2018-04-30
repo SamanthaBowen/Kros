@@ -28,11 +28,13 @@ namespace Widgets
 			public Feature<Text>, public TextFeatureBase
 		{
 			private:
+				bool mSuggestsCaret;
 				bool mTextChangeWarrented;
 			public:
 				template <typename Source>
 				TextFeature(const Utils::Text::utf8 &name, Source &&source) :
 					Feature<Text>(name, source),
+					mSuggestsCaret(false),
 					mTextChangeWarrented(false)
 				{
 				}
@@ -40,6 +42,16 @@ namespace Widgets
 				virtual bool GetTouchTargetable() const override
 				{
 					return true;
+				}
+
+				bool GetSuggestsCaret() const
+				{
+					return mSuggestsCaret;
+				}
+
+				void SetSuggestsCaret(bool suggestsCaret)
+				{
+					mSuggestsCaret = suggestsCaret;
 				}
 
 				virtual void AddCaret(const std::shared_ptr<TextCaret> &caret) override
@@ -153,7 +165,7 @@ namespace Widgets
 
 				virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override
 				{
-					if (Feature<Text>::CanGetValue())
+					if (mSuggestsCaret && Feature<Text>::CanGetValue())
 					{
 						touch->GetViewer()->ConsiderCaret
 						(

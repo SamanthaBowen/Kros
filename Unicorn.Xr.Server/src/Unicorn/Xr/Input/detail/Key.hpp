@@ -25,7 +25,21 @@ namespace detail
 				std::optional<Utils::Text::utf8> lv3 = std::nullopt
 			);
 
-			//virtual ~Key() = default;
+			bool GetIsPressed() const;
+
+			template <typename H>
+			boost::signals2::connection AddIsPressedChangedHandler(H &&handler)
+			{
+				return
+					mInner->AddValueChangedHandler
+					(
+						[ h { std::forward<H>(handler) } ]
+						(auto &&o, auto &&n)
+						{
+							h(*o, *n);
+						}
+					);
+			}
 		private:
 			std::shared_ptr<KeyFace> mFace;
 			std::shared_ptr<Widgets::Features::HoldButton> mInner;
@@ -36,6 +50,11 @@ namespace detail
 				const boost::qvm::vec<double, 3> &newSize
 			) override;
 	};
+
+	inline bool Key::GetIsPressed() const
+	{
+		return mInner->GetValue();
+	}
 }
 }
 }

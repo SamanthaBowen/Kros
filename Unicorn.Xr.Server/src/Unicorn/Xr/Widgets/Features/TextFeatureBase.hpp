@@ -45,7 +45,7 @@ namespace Widgets
 				void UpdateCarets();
 				void FixCaretsFromValueChange(size_t oldCharLength, size_t newCharLength);
 
-				virtual void MoveCaret(const std::shared_ptr<TextCaret> &caret, Flow::ContentDirection direction, TextCaret::Unit unit) = 0;
+				virtual void MoveCaret(const std::shared_ptr<TextCaret> &caret, Flow::ContentDirection direction, Input::TextUnit unit) = 0;
 			private:
 				std::unordered_set<std::shared_ptr<TextCaret>> mCarets;
 

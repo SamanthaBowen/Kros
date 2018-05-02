@@ -8,6 +8,7 @@
 #include <Unicorn/Utils/Hash/hasher.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
+#include "Unicorn/Xr/SizeSpecs.hpp"
 #include "Unicorn/Xr/Flow/ContentAlignment.hpp"
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
 #include "Unicorn/Xr/Flow/ContentLinearPosition.hpp"
@@ -116,6 +117,8 @@ namespace Widgets
 				bool mAlteringExistingSlices;
 				bool mAlteringPlacement;
 
+				virtual void HandleWidgetSizeSpecsChanged(const std::shared_ptr<Widget> &widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs) override;
+				virtual void HandleWidgetIsAutoSizedChanged(const std::shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized) override;
 				virtual void HandleWidgetMovedOrResized(const std::shared_ptr<Widget> &widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
 				virtual void HandleWidgetReleased(const std::shared_ptr<Widget> &widget) override;
 
@@ -127,6 +130,7 @@ namespace Widgets
 				void UpdatePlacement();
 
 				void UpdateWidgetRules(const std::shared_ptr<Widget> &widget);
+				void UpdateWidgetSize(const std::shared_ptr<Widget> &widget);
 		};
 	}
 	}

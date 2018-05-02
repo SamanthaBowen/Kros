@@ -6,6 +6,22 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Input::detail;
 
+namespace
+{
+	enum HidUsagePage :
+		uint16_t
+	{
+		KeyboardKeypad	= 0x07,
+		Consumer		= 0x0C,
+	};
+
+	struct HidUsage
+	{
+		HidUsagePage Page;
+		uint16_t Id;
+	};
+}
+
 struct Unicorn::Xr::Input::detail::KeySymbolImpl
 {
 	public:
@@ -153,7 +169,7 @@ namespace
 	KeySymbolImpl gKeyNumDot { "Num .", 0x63, OIS::KC_DECIMAL };
 
 	// TODO: KeySymbolImpl gKeyBackSlash { ?, ALSO 0x64, ? Non-US };
-	// TODO: KeySymbolImpl gKeyMenu? { "Menu"?, 0x65, OIS::KC_APPSMENU ? };
+	KeySymbolImpl gKeyMenu { "Menu", 0x65, OIS::KC_APPS };
 	// Note: HID Usage ID 0x66 is not a real key.
 
 	KeySymbolImpl gKeyNumEquals { "Num =", 0x67, OIS::KC_NUMPADEQUALS };
@@ -232,7 +248,10 @@ namespace
 	KeySymbolImpl gKeyRightAlt { "Right Alt", 0xE6, OIS::KC_RMENU };
 	KeySymbolImpl gKeyRightOs { "Right OS", 0xE7, OIS::KC_RWIN };
 
-	// TODO: Seamingly Missing from HID: Calc, Media Keys
+	// TODO: KeySymbolImpl gKeyMediaNext { "Media Next", Consumer 0xB5, ? };
+	// TODO: KeySymbolImpl gKeyMediaPrevious { "Media Previous", Consumer 0xB6, ? };
+	// TODO: KeySymbolImpl gKeyMediaPlayPause { "Media Play/Pause", Consumer 0xCD, ? };
+	// TODO: KeySymbolImpl gKeyCalculator { "Calculator", Consumer 0x192, KC_CALCULATOR };
 }
 
 KeySymbol Keys::A { &gKeyA };
@@ -351,3 +370,4 @@ KeySymbol Keys::RightControl { &gKeyRightControl };
 KeySymbol Keys::RightShift { &gKeyRightShift };
 KeySymbol Keys::RightAlt { &gKeyRightAlt };
 KeySymbol Keys::RightOs { &gKeyRightOs };
+KeySymbol Keys::Menu { &gKeyMenu };

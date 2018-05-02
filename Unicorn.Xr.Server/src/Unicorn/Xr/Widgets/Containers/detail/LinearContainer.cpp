@@ -553,7 +553,10 @@ void LinearContainer<BaseContainer>::UpdateWidgetReleasedSize(const shared_ptr<W
 			UpdateSizeSpecs();
 
 		if (cwise_product(alongVec, widgetSizeDelta) != vec<double, 3>{ 0, 0, 0 })
+		{
 			UpdateAlongMaximizedWidgets();
+			UpdatePlacement();
+		}
 	}
 }
 

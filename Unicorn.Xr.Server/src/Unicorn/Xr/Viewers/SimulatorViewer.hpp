@@ -92,7 +92,7 @@ namespace Xr
 				std::shared_ptr<Gestures::AbsoluteGrab> mXrGestureGrabSecondary;
 				std::shared_ptr<Gestures::AbsolutePush> mXrGesturePush;
 
-			public:
+			public: // TODO: Make private.
 				std::shared_ptr<Input::TextController> mXrTextController;
 			private:
 				std::shared_ptr<Widgets::TextCaret> mXrCaret;

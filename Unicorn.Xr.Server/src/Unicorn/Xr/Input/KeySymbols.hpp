@@ -127,6 +127,7 @@ namespace Keys
 	extern KeySymbol RightShift;
 	extern KeySymbol RightAlt;
 	extern KeySymbol RightOs;
+	extern KeySymbol Menu;
 }
 }
 }

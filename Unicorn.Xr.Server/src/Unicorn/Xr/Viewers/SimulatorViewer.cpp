@@ -69,7 +69,7 @@ SimulatorViewer::SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* 
 	),
 	mXrMouseMode(MouseMode::Cursor),
 	mXrMouseZ(Reference::Human::ThumbTipReach::cFemale5p),
-	mTopSpeed(1)
+	mTopSpeed(0.5 /* meters per second */)
 {
 	mKeyboard = static_cast<OIS::Keyboard*>(mInputManager->createInputObject(OIS::OISKeyboard, true));
 	mKeyboard->setGrab(false);

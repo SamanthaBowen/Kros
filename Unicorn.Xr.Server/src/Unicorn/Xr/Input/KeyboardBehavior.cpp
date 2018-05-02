@@ -129,7 +129,6 @@ void KeyboardBehavior::AddLevelLockKey
 	KeyLevelLevelLockBehavior::LockType lockType
 )
 {
-	/*
 	utf8 name = symbolName ? (englishName + '\n' + *symbolName) : englishName;
 
 	mKeys.emplace
@@ -146,7 +145,6 @@ void KeyboardBehavior::AddLevelLockKey
 			make_tuple(in_place_type<KeyLevelLevelLockBehavior>, name, lockType)
 		)
 	);
-	*/
 }
 
 void KeyboardBehavior::AddLevelModifierKey
@@ -171,6 +169,104 @@ void KeyboardBehavior::AddLevelModifierKey
 			make_tuple(in_place_type<KeyLevelLevelModifierBehavior>, name, level),
 			make_tuple(in_place_type<KeyLevelLevelModifierBehavior>, name, level),
 			make_tuple(in_place_type<KeyLevelLevelModifierBehavior>, name, level)
+		)
+	);
+}
+
+void KeyboardBehavior::AddCaretNavigationKey
+(
+	KeySymbol symbol,
+	Utils::Text::utf8 englishName,
+	std::optional<Utils::Text::utf8> symbolName,
+	ContentDirection flow,
+	TextUnit unit
+)
+{
+	utf8 name = symbolName ? (englishName + '\n' + *symbolName) : englishName;
+
+	mKeys.emplace
+	(
+		piecewise_construct,
+		make_tuple(symbol),
+		make_tuple
+		(
+			false,
+			false,
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, name, flow, unit, false),
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, name, flow, unit, true),
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, name, flow, unit, false),
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, name, flow, unit, true)
+		)
+	);
+}
+
+void KeyboardBehavior::AddNumNullKey
+(
+	KeySymbol symbol,
+	utf8 value
+)
+{
+	mKeys.emplace
+	(
+		piecewise_construct,
+		make_tuple(symbol),
+		make_tuple
+		(
+			false,
+			true,
+			make_tuple(in_place_type<KeyLevelNullBehavior>, ""),
+			make_tuple(in_place_type<KeyLevelNullBehavior>, ""),
+			make_tuple(in_place_type<KeyLevelInsertBehavior>, value, value),
+			make_tuple(in_place_type<KeyLevelNullBehavior>, "")
+		)
+	);
+}
+
+void KeyboardBehavior::AddNumCaretNavigationKey
+(
+	KeySymbol symbol,
+	utf8 value,
+	utf8 opName,
+	ContentDirection direction,
+	TextUnit unit
+)
+{
+	mKeys.emplace
+	(
+		piecewise_construct,
+		make_tuple(symbol),
+		make_tuple
+		(
+			false,
+			true,
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, opName, direction, unit, false),
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, opName, direction, unit, true),
+			make_tuple(in_place_type<KeyLevelInsertBehavior>, value, value),
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, opName, direction, unit, false)
+		)
+	);
+}
+
+void KeyboardBehavior::AddNumEraseKey
+(
+	KeySymbol symbol,
+	utf8 value,
+	utf8 opName,
+	ContentDirection direction
+)
+{
+	mKeys.emplace
+	(
+		piecewise_construct,
+		make_tuple(symbol),
+		make_tuple
+		(
+			false,
+			true,
+			make_tuple(in_place_type<KeyLevelEraseBehavior>, opName, direction, TextUnit::Character),
+			make_tuple(in_place_type<KeyLevelEraseBehavior>, opName, direction, TextUnit::Character),
+			make_tuple(in_place_type<KeyLevelInsertBehavior>, value, value),
+			make_tuple(in_place_type<KeyLevelEraseBehavior>, opName, direction, TextUnit::Character)
 		)
 	);
 }

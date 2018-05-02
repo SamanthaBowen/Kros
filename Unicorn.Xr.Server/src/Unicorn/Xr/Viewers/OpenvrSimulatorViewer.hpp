@@ -4,6 +4,8 @@
 #include <atomic>
 #include <vector>
 
+#include "Unicorn/Xr/Input/TextController.hpp"
+
 #include "Viewer.hpp"
 
 namespace vr
@@ -67,6 +69,11 @@ namespace Viewers
 			Ogre::Viewport *mViewportRight;
 
 			std::vector<std::shared_ptr<Openvr::OpenvrTrackedEntity>> mTrackedEntities;
+
+			public: // TODO: Make private.
+				std::shared_ptr<Input::TextController> mXrTextController;
+			private:
+				std::shared_ptr<Widgets::TextCaret> mXrCaret;
 
 			void AddDevice(uint32_t index);
 			void HandleOpenvrEvent(const vr::VREvent_t &event);

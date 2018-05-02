@@ -267,9 +267,18 @@ shared_ptr<TextCaret> OpenvrSimulatorViewer::ConsiderCaret
 	const vec<double, 3> &relativePosition
 )
 {
-	// TODO: Implement
+	if (mXrCaret)
+	{
+		mXrCaret->StopAttachedSelection();
+		mXrCaret->RemoveSelf();
+	}
 
-	return nullptr;
+	mXrCaret = yield_shared(new TextCaret(static_pointer_cast<Viewer>(shared_from_this()), target, relativePosition));
+
+	if (mXrTextController)
+		mXrTextController->SetCaret(mXrCaret);
+
+	return mXrCaret;
 }
 
 void OpenvrSimulatorViewer::HandleSceneChanged()

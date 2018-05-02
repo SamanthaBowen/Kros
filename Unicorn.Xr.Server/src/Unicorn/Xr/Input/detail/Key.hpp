@@ -22,7 +22,9 @@ namespace detail
 				std::optional<Utils::Text::utf8> lv0 = std::nullopt,
 				std::optional<Utils::Text::utf8> lv1 = std::nullopt,
 				std::optional<Utils::Text::utf8> lv2 = std::nullopt,
-				std::optional<Utils::Text::utf8> lv3 = std::nullopt
+				std::optional<Utils::Text::utf8> lv3 = std::nullopt,
+				double heightRatio = 1,
+				double widthRatio = 1
 			);
 
 			bool GetIsPressed() const;

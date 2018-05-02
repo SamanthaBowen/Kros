@@ -740,13 +740,16 @@ void GridContainer<BaseContainer>::UpdateExistingSlices()
 
 					const auto widgetSize = BaseContainer::GetArrangementSize(widget);
 					const auto widgetSizeMin = BaseContainer::GetMinimumArrangementSize(widget);
-					const auto widgetSizePrf = BaseContainer::GetPreferredArrangementSize(widget);
+					//const auto widgetSizePrf = BaseContainer::GetPreferredArrangementSize(widget);
 					const auto &span = mInfosByWidget.at(widget).Placement.Span;
 
 					// Avoid multi-counting by dividing by span.
-					sliceP.UpdateThickness(dot(dirPs, widgetSize), dot(dirPs, widgetSizeMin), dot(dirPs, widgetSizePrf), span[0]);
-					sliceS.UpdateThickness(dot(dirSs, widgetSize), dot(dirSs, widgetSizeMin), dot(dirSs, widgetSizePrf), span[1]);
-					sliceT.UpdateThickness(dot(dirTs, widgetSize), dot(dirTs, widgetSizeMin), dot(dirTs, widgetSizePrf), span[2]);
+					//sliceP.UpdateThickness(dot(dirPs, widgetSize), dot(dirPs, widgetSizeMin), dot(dirPs, widgetSizePrf), span[0]);
+					//sliceS.UpdateThickness(dot(dirSs, widgetSize), dot(dirSs, widgetSizeMin), dot(dirSs, widgetSizePrf), span[1]);
+					//sliceT.UpdateThickness(dot(dirTs, widgetSize), dot(dirTs, widgetSizeMin), dot(dirTs, widgetSizePrf), span[2]);
+					sliceP.UpdateThickness(dot(dirPs, widgetSize), dot(dirPs, widgetSizeMin), dot(dirPs, widgetSize), span[0]);
+					sliceS.UpdateThickness(dot(dirSs, widgetSize), dot(dirSs, widgetSizeMin), dot(dirSs, widgetSize), span[1]);
+					sliceT.UpdateThickness(dot(dirTs, widgetSize), dot(dirTs, widgetSizeMin), dot(dirTs, widgetSize), span[2]);
 				}
 			}
 		}
@@ -898,12 +901,13 @@ void GridContainer<BaseContainer>::UpdatePlacement()
 		widgetOffset += gridOffset;
 
 		// TODO: Respect widget's IsAutoSized.
-		BaseContainer::SetArrangementSize(widget, cellSize);
+		//BaseContainer::SetArrangementSize(widget, cellSize);
+		UpdateWidgetSize(widget);
 
 		const auto cellAlignmentXyz = mInfosByWidget.at(widget).Alignment.GetXYZ(flow);
 		widgetOffset += cwise_product(cellSize - widget->GetSize(), cellAlignmentXyz)/2;
 
-		widget->SetPose(widgetOffset);
+		BaseContainer::SetArrangementPose(widget, Pose(widgetOffset));
 	}
 
 	mAlteringPlacement = false;
@@ -920,6 +924,21 @@ template <typename BaseContainer>
 void GridContainer<BaseContainer>::HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow)
 {
 	UpdateExistingSlices();
+}
+
+template <typename BaseContainer>
+void GridContainer<BaseContainer>::HandleWidgetSizeSpecsChanged(const shared_ptr<Widget> &widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
+{
+	UpdateWidgetSize(widget);
+}
+
+template <typename BaseContainer>
+void GridContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(const shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized)
+{
+	// TODO: if (!newIsAutoSized)
+	// TODO:	SetWidgetSizeMode(widget, SizeMode::Manual);
+
+	UpdateWidgetSize(widget);
 }
 
 template <typename BaseContainer>
@@ -948,6 +967,15 @@ void GridContainer<BaseContainer>::UpdateWidgetRules(const shared_ptr<Widget> &w
 	BaseContainer::SetWidgetUserMovable(widget, false);
 	BaseContainer::SetWidgetProgrammerResizableDimensions(widget, false, false, false);
 	BaseContainer::SetWidgetUserResizableDimensions(widget, false, false, false);
+}
+
+template <typename BaseContainer>
+void GridContainer<BaseContainer>::UpdateWidgetSize(const shared_ptr<Widget> &widget)
+{
+	// TODO: Use GridContainer's Size Mode.
+
+	if (widget->GetIsAutoSized())
+		BaseContainer::SetArrangementSize(widget, BaseContainer::GetPreferredArrangementSize(widget));
 }
 
 namespace Unicorn

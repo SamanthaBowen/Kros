@@ -138,33 +138,10 @@ bool MovableText::GetMutliline() const
 	return mMultiline;
 }
 
-void MovableText::SetFont(const FontPtr &font)
+void MovableText::SetFontAndMaterial(const FontPtr &font, const MaterialPtr &material)
 {
 	mFont = font;
-	mFont->load();
-
-	if (mMaterial)
-	{
-		MaterialManager::getSingleton().remove(mMaterial->getName());
-		mMaterial.reset();
-	}
-
-	mMaterial = mFont->getMaterial()->clone(mName + "Material");
-	if (!mMaterial->isLoaded())
-		mMaterial->load();
-
-	Technique *t0 = mMaterial->getTechnique(0);
-	Pass *p0 = t0->getPass(0);
-
-	if (auto tus = p0->getTextureUnitState(0))
-		tus->setTextureFiltering(Ogre::TFO_NONE);
-
-	p0->setVertexProgram("Text_v");
-	p0->setFragmentProgram("Text_f");
-
-	mMaterial->setDepthCheckEnabled(true);
-	mMaterial->setDepthBias(1.0,1.0);
-	mMaterial->setDepthWriteEnabled(false);
+	mMaterial = material;
 
 	mNeedsUpdate = true;
 
@@ -172,11 +149,6 @@ void MovableText::SetFont(const FontPtr &font)
 
 	if (!mRenderOp.vertexData)
 		WriteLogicial(mTextUtf32);
-}
-
-void MovableText::SetFont(const Ogre::String &fontName)
-{
-	SetFont(Ogre::FontManager::getSingleton().getByName(fontName));
 }
 
 void MovableText::SetCharacterHeight(Real characterHeight)

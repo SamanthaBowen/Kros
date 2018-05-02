@@ -18,6 +18,7 @@ namespace detail
 			static Theme &GetFallbackTheme();
 
 			Ogre::FontPtr GetFont() const;
+			Ogre::MaterialPtr GetFontMaterial() const;
 
 			double GetPadding() const;
 
@@ -64,6 +65,7 @@ namespace detail
 			static Theme *const gThemeFallback;
 
 			Ogre::FontPtr mFont;
+			Ogre::MaterialPtr mFontMaterial;
 
 			Ogre::MaterialPtr mMaterialRegular;
 			Ogre::MaterialPtr mMaterialHighlighted;

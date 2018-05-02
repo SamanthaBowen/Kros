@@ -56,7 +56,32 @@ namespace
 		font->addCodePointRange(make_pair(0x0000, 0x28FF));
 		//font->addCodePointRange(make_pair(0x1F5B0, 0x1F5B1));
 
+		font->load();
 		return font;
+	}
+
+	MaterialPtr GenerateFontMaterial(const FontPtr &font)
+	{
+		auto material = font->getMaterial()->clone("Unicorn_Xr_Mat_Font_" + font->getName());
+		if (!material->isLoaded())
+			material->load();
+
+		Technique *t0 = material->getTechnique(0);
+		Pass *p0 = t0->getPass(0);
+
+		if (auto tus = p0->getTextureUnitState(0))
+			tus->setTextureFiltering(Ogre::TFO_NONE);
+
+		p0->setVertexProgram("Text_v");
+		p0->setFragmentProgram("Text_f");
+
+		/*
+		material->setDepthCheckEnabled(true);
+		material->setDepthBias(1.0,1.0);
+		material->setDepthWriteEnabled(false);
+		*/
+
+		return material;
 	}
 
 	TexturePtr GenerateCubeTexture(const string &name, const array<ColourValue, 24> &cornerColours)
@@ -920,6 +945,7 @@ Theme::Theme(SceneManager *sceneManager)
 	CreateResourceGroup();
 
 	mFont = GenerateFont();
+	mFontMaterial = GenerateFontMaterial(mFont);
 
 	mMaterialRegular = GenerateRegularMaterial();
 	mMaterialHighlighted = GenerateHighlightedMaterial();
@@ -940,6 +966,11 @@ Theme::Theme(SceneManager *sceneManager)
 FontPtr Theme::GetFont() const
 {
 	return mFont;
+}
+
+MaterialPtr Theme::GetFontMaterial() const
+{
+	return mFontMaterial;
 }
 
 double Theme::GetPadding() const

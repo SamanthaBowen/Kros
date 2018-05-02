@@ -72,6 +72,38 @@ namespace Input
 				std::optional<Utils::Text::utf8> symbolName,
 				uint8_t level
 			);
+
+			void AddCaretNavigationKey
+			(
+				KeySymbol symbol,
+				Utils::Text::utf8 englishName,
+				std::optional<Utils::Text::utf8> symbolName,
+				Flow::ContentDirection direction,
+				TextUnit unit
+			);
+
+			void AddNumNullKey
+			(
+				KeySymbol symbol,
+				Utils::Text::utf8 value
+			);
+
+			void AddNumCaretNavigationKey
+			(
+				KeySymbol symbol,
+				Utils::Text::utf8 value,
+				Utils::Text::utf8 opName,
+				Flow::ContentDirection direction,
+				TextUnit unit
+			);
+
+			void AddNumEraseKey
+			(
+				KeySymbol symbol,
+				Utils::Text::utf8 value,
+				Utils::Text::utf8 opName,
+				Flow::ContentDirection direction
+			);
 		private:
 			std::unordered_map<KeySymbol, KeyBehavior> mKeys;
 	};

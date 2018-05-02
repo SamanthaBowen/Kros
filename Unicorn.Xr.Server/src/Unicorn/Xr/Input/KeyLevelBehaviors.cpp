@@ -14,8 +14,8 @@ KeyLevelBehavior::KeyLevelBehavior(utf8 label, bool maybeClearsLevel, bool alway
 {
 }
 
-KeyLevelNullBehavior::KeyLevelNullBehavior() :
-	KeyLevelBehavior("", true)
+KeyLevelNullBehavior::KeyLevelNullBehavior(utf8 label) :
+	KeyLevelBehavior(label, false)
 {
 }
 
@@ -67,10 +67,49 @@ void KeyLevelEraseBehavior::Execute(TextController &textController) const
 		caret->Delete(mDirection, mUnit);
 }
 
+KeyLevelMoveBehavior::KeyLevelMoveBehavior
+(
+	utf8 label,
+	ContentDirection direction,
+	TextUnit unit,
+	bool selects
+) :
+	KeyLevelBehavior(label, false),
+	mDirection(direction),
+	mUnit(unit),
+	mSelects(selects)
+{
+}
+
+void KeyLevelMoveBehavior::Execute(TextController &textController) const
+{
+	auto caret = textController.GetCaret();
+
+	if (mSelects)
+		caret->StartAttachedSelection();
+	else
+		caret->StopAttachedSelection();
+
+	caret->Move(mDirection, mUnit);
+}
+
 KeyLevelLevelLockBehavior::KeyLevelLevelLockBehavior(utf8 label, LockType lockType) :
 	KeyLevelBehavior(label, false),
 	mLockType(lockType)
 {
+}
+
+void KeyLevelLevelLockBehavior::Execute(TextController &textController) const
+{
+	switch (mLockType)
+	{
+		case LockType::Caps:
+			textController.InvertIsCapsLocked();
+			break;
+		case LockType::Num:
+			textController.InvertIsNumLocked();
+			break;
+	}
 }
 
 KeyLevelLevelModifierBehavior::KeyLevelLevelModifierBehavior(utf8 label, uint8_t level) :

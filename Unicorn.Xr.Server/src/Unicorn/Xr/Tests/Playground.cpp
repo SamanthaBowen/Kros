@@ -28,8 +28,6 @@
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
 #include "Unicorn/Xr/Sources/FramePolledPropertySource.hpp"
 
-#include "Unicorn/Xr/Viewers/SimulatorViewer.hpp"
-
 #include "Unicorn/Xr/Widgets/ButtonBase.hpp"
 #include "Unicorn/Xr/Widgets/Expandable.hpp"
 #include "Unicorn/Xr/Widgets/TextCaret.hpp"
@@ -50,6 +48,9 @@
 #include "Unicorn/Xr/Widgets/Features/TextField.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextLineField.hpp"
 #include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
+
+#include "Unicorn/Xr/Viewers/SimulatorViewer.hpp"
+#include "Unicorn/Xr/Viewers/OpenvrSimulatorViewer.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -97,6 +98,11 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	if (auto viewerS = dynamic_pointer_cast<SimulatorViewer>(viewer))
 	{
 		viewerS->mXrTextController =
+			make_shared<TextController>(keyboard, make_shared<TestKeyboardBehavior>());
+	}
+	else if (auto viewerOvr = dynamic_pointer_cast<OpenvrSimulatorViewer>(viewer))
+	{
+		viewerOvr->mXrTextController =
 			make_shared<TextController>(keyboard, make_shared<TestKeyboardBehavior>());
 	}
 

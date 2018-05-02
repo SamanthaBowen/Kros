@@ -74,7 +74,6 @@ EmailPanel::EmailPanel() :
 	AddWidget(contentF, LinearPanel::AlongSizeMode::Max);
 
 	auto sendL = yield_shared(new Label("Send Label", "Send"));
-	sendL->SetAlignment(ContentAlignment::CenterBack);
 	auto sendButton = yield_shared(new ProcedureButton("Send Button", [](){}));
 	sendButton->SetFaceWidget(sendL);
 	AddWidget(sendButton);

@@ -24,6 +24,8 @@ namespace Input
 			);
 
 			void InvertLevel(uint8_t level);
+			void InvertIsCapsLocked();
+			void InvertIsNumLocked();
 
 			std::shared_ptr<Widgets::TextCaret> GetCaret();
 			void SetCaret(const std::shared_ptr<Widgets::TextCaret> &caret);
@@ -31,7 +33,11 @@ namespace Input
 			std::shared_ptr<VirtualKeyboard> mKeyboard;
 			std::shared_ptr<KeyboardBehavior> mBehavior;
 			uint8_t mLevel;
+			bool mIsCapsLocked;
+			bool mIsNumLocked;
 			std::shared_ptr<Widgets::TextCaret> mCaret;
+
+			void HandleKeyIsPressedChanged(KeySymbol keySymbol, bool oldIsPressed, bool newIsPressed);
 	};
 }
 }

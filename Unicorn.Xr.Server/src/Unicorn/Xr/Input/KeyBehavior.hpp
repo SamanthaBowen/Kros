@@ -24,6 +24,9 @@ namespace Input
 				std::tuple<T3...> level3Args
 			);
 
+			constexpr bool GetCapsLockShifts() const;
+			constexpr bool GetIsNumPadKey() const;
+
 			constexpr const KeyLevelBehavior &GetLevel0() const;
 			constexpr const KeyLevelBehavior &GetLevel1() const;
 			constexpr const KeyLevelBehavior &GetLevel2() const;
@@ -121,6 +124,16 @@ namespace Input
 		mLevel2(std::get<I2>(level2Args)...),
 		mLevel3(std::get<I3>(level3Args)...)
 	{
+	}
+
+	constexpr bool KeyBehavior::GetCapsLockShifts() const
+	{
+		return mCapsLockShifts;
+	}
+
+	constexpr bool KeyBehavior::GetIsNumPadKey() const
+	{
+		return mIsNumPadKey;
 	}
 
 	constexpr const KeyLevelBehavior &KeyBehavior::GetLevel0() const

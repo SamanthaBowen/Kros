@@ -194,13 +194,11 @@ PlayerPanel::PlayerPanel() :
 			)
 		);
 
-	playPauseL->SetAlignment(ContentAlignment::CenterBack);
 	auto playPauseButton = yield_shared(new ToggleButton("Play/Pause Button", playingS));
 	playPauseButton->SetFaceWidget(playPauseL);
 	controlsC->AddWidget(playPauseButton);
 
 	auto stopL = yield_shared(new Label("Stop Label", "\u23F9"));
-	stopL->SetAlignment(ContentAlignment::CenterBack);
 
 	auto stopButton =
 		yield_shared

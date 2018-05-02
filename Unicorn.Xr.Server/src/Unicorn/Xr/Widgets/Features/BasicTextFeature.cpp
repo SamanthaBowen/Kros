@@ -369,10 +369,15 @@ void BasicTextFeature::HandleSizeChanged(const vec<double, 3> &oldSize, const ve
 
 void BasicTextFeature::HandleThemeChanged()
 {
-	if (auto font = GetTheme()->GetFont())
+	auto theme = GetTheme();
+
+	if (auto font = theme->GetFont())
 	{
-		mOgreText->SetFont(font);
-		UpdateOverflow();
+		if (auto fontMaterial = theme->GetFontMaterial())
+		{
+			mOgreText->SetFontAndMaterial(font, fontMaterial);
+			UpdateOverflow();
+		}
 	}
 }
 

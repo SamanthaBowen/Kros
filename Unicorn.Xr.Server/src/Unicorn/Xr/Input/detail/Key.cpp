@@ -15,14 +15,16 @@ Key::Key
 	optional<utf8> lv0,
 	optional<utf8> lv1,
 	optional<utf8> lv2,
-	optional<utf8> lv3
+	optional<utf8> lv3,
+	double heightRatio,
+	double widthRatio
 ) :
 	mFace(yield_shared(new KeyFace())),
 	mInner(AddChild(yield_shared(new HoldButton())))
 {
 	mFace->SetLabelValues(lv0, lv1, lv2, lv3);
 
-	SetSize(0.02, 0.02, 0);
+	SetSize(0.02 * heightRatio, 0.02 * widthRatio, 0);
 
 	mInner->SetIsAutoSized(false);
 	mInner->SetFaceWidget(mFace);

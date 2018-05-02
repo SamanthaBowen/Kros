@@ -49,7 +49,7 @@ namespace Input
 				std::optional<Utils::Text::utf8> l3 = std::nullopt
 			);
 
-			std::shared_ptr<detail::Key> CreateKey(KeySymbol symbol);
+			std::shared_ptr<detail::Key> CreateKey(KeySymbol symbol, float widthRatio = 1, float heightRatio = 1);
 	};
 }
 }

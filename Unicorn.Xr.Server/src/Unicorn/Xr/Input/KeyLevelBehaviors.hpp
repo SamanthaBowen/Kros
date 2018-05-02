@@ -39,7 +39,7 @@ namespace Input
 		public KeyLevelBehavior
 	{
 		public:
-			KeyLevelNullBehavior();
+			KeyLevelNullBehavior(Utils::Text::utf8 label);
 
 			virtual void Execute(TextController &textController) const override;
 	};
@@ -71,9 +71,20 @@ namespace Input
 	class KeyLevelMoveBehavior :
 		public KeyLevelBehavior
 	{
+		public:
+			KeyLevelMoveBehavior
+			(
+				Utils::Text::utf8 label,
+				Flow::ContentDirection direction,
+				TextUnit unit,
+				bool selects
+			);
+
+			virtual void Execute(TextController &textController) const override;
 		private:
 			Flow::ContentDirection mDirection;
 			TextUnit mUnit;
+			bool mSelects;
 	};
 
 	class KeyLevelLevelLockBehavior :
@@ -87,6 +98,8 @@ namespace Input
 			};
 
 			KeyLevelLevelLockBehavior(Utils::Text::utf8 label, LockType lockType);
+
+			virtual void Execute(TextController &textController) const override;
 		private:
 			LockType mLockType;
 	};

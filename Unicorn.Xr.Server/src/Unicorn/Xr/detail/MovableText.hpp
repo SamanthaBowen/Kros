@@ -29,8 +29,7 @@ namespace detail
 
 			bool GetMutliline() const;
 
-			void SetFont(const Ogre::FontPtr &font);
-			void SetFont(const Ogre::String &fontName);
+			void SetFontAndMaterial(const Ogre::FontPtr &font, const Ogre::MaterialPtr &material);
 			void SetCharacterHeight(Ogre::Real characterHeight);
 			void SetLineHeightRatio(Ogre::Real lineHeightRatio);
 			void SetAlignment(const Ogre::Vector2 &alignment);

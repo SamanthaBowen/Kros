@@ -33,7 +33,7 @@ void Proxy::SetScale(const vec<double, 3> &scale)
 {
 	mScale = scale;
 
-	if (mOgreInner)
+	if (GetSceneNode())
 		mOgreInner->setScale(X(mScale), Y(mScale), Z(mScale));
 }
 

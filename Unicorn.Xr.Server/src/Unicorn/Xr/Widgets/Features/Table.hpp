@@ -226,8 +226,6 @@ namespace Features
 		mAttributesPanel->AddSizeSpecsChangedHandler([this](auto &&o, auto &&n) { UpdateSizeSpecs(); });
 		mAttributesPanel->SetAllowUserArrangement(true);
 
-		// TODO: Add handler for Attribute arrangement size changed.
-
 		auto valueOpt = Feature<Collection>::TryGetValue();
 
 		if (valueOpt && Utils::is_notnull(*valueOpt))
@@ -255,6 +253,15 @@ namespace Features
 			[this, attributeRawPtr](auto &&o, auto &&n)
 			{
 				HandleAttributePoseChanged(attributeRawPtr, o, n);
+			}
+		);
+
+		// TODO: Should be Arrangement Size, not Size.
+		attribute->AddSizeChangedHandler
+		(
+			[this, attributeRawPtr](auto &&o, auto &&n)
+			{
+				HandleAttributeArrangementSizeChanged(attributeRawPtr, o, n);
 			}
 		);
 
@@ -393,9 +400,9 @@ namespace Features
 		const auto attributeRelativePosition =
 			flow.Pd(attribute->GetPose().Position) * flow.GetPrimaryPhysicalVector();
 		const auto entryThickness =
-			flow.Ss(mEntriesPanel->GetArrangementSize(entry));
+			flow.Ss(entry->GetSize());
 		const auto attributeThickness =
-			flow.Ps(mAttributesPanel->GetArrangementSize(attributeSp));
+			flow.Ps(attributeSp->GetSize());
 
 		if (entry->mCellInfos.count(attribute))
 		{

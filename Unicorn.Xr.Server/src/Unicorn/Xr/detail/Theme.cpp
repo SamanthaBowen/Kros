@@ -975,7 +975,7 @@ MaterialPtr Theme::GetFontMaterial() const
 
 double Theme::GetPadding() const
 {
-	return 0.02;
+	return 1*cm;
 }
 
 double Theme::GetFenceCornerThickness() const

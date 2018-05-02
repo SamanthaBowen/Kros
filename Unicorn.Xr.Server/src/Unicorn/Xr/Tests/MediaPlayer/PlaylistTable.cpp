@@ -61,10 +61,9 @@ PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource
 	Table("Playlist Table"),
 	mPlayerSource(move(playerSource))
 {
-	// TODO: Tables take WAY too long to auto size. Fix this.
-
 	mPlayerSource.AddValueChangedHandler(bind(&PlaylistTable::HandlePlayerChanged, this, _1, _2));
 
+	// TODO: Fix crash caused by clicking > attribute button when it's already toggled true.
 	AddAttribute
 	(
 		"\u23F5",

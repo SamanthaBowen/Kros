@@ -4,6 +4,18 @@ using namespace std;
 using namespace boost::endian;
 using namespace Unicorn::Aux::X11::Protocol;
 
+void BlobReader::Read(bool &in)
+{
+	uint8_t byte;
+
+	ReadImpl(&byte);
+
+	if (byte == 0)
+		in = false;
+	else
+		in = true;
+}
+
 void BlobReader::Read(char &in)
 {
 	ReadImpl(&in);

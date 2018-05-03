@@ -83,6 +83,52 @@ string X11::to_string(MajorOpcode obj)
 		case MajorOpcode::UngrabKey:
 			return "UngrabKey";
 
+		case MajorOpcode::AllowEvents:
+			return "AllowEvents";
+		case MajorOpcode::GrabServer:
+			return "GrabServer";
+		case MajorOpcode::UngrabServer:
+			return "UngrabServer";
+
+		case MajorOpcode::QueryPointer:
+			return "QueryPointer";
+		case MajorOpcode::GetMotionEvents:
+			return "GetMotionEvents";
+
+		case MajorOpcode::TranslateCoordinates:
+			return "TranslateCoordinates";
+
+		case MajorOpcode::WarpPointer:
+			return "WarpPointer";
+
+		case MajorOpcode::SetInputFocus:
+			return "SetInputFocus";
+		case MajorOpcode::GetInputFocus:
+			return "GetInputFocus";
+
+		case MajorOpcode::QueryKeymap:
+			return "QueryKeymap";
+
+		case MajorOpcode::OpenFont:
+			return "OpenFont";
+		case MajorOpcode::CloseFont:
+			return "CloseFont";
+		case MajorOpcode::QueryFont:
+			return "QueryFont";
+		case MajorOpcode::QueryTextExtents:
+			return "QueryTextExtents";
+		case MajorOpcode::ListFonts:
+			return "ListFonts";
+		case MajorOpcode::ListFontsWithInfo:
+			return "ListFontsWithInfo";
+		case MajorOpcode::SetFontPath:
+			return "SetFontPath";
+		case MajorOpcode::GetFontPath:
+			return "GetFontPath";
+
+		case MajorOpcode::CreateGC:
+			return "CreateGC";
+
 		case MajorOpcode::QueryExtension:
 			return "QueryExtension";
 

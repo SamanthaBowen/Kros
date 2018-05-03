@@ -27,6 +27,7 @@ namespace Protocol
 			boost::endian::order GetEndian() const;
 			void SetEndian(boost::endian::order endian);
 
+			void Read(bool &in);
 			void Read(char &in);
 			void Read(int8_t &in);
 			void Read(int16_t &in);

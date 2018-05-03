@@ -5,6 +5,8 @@
 #include "../Client.hpp"
 #include "../Protocol/BlobWriter.hpp"
 
+#include "AtomRequestHandler.hpp"
+#include "GetPropertyHandler.hpp"
 #include "QueryExtensionHandler.hpp"
 
 using namespace std;
@@ -14,6 +16,9 @@ using namespace Unicorn::Aux::X11::Protocol;
 
 DispatchingRequestHandler::DispatchingRequestHandler()
 {
+	AddHandler(MajorOpcode::InternAtom, make_unique<AtomRequestHandler>());
+	AddHandler(MajorOpcode::GetAtomName, make_unique<AtomRequestHandler>());
+	AddHandler(MajorOpcode::GetProperty, make_unique<GetPropertyHandler>());
 	AddHandler(MajorOpcode::QueryExtension, make_unique<QueryExtensionHandler>());
 }
 

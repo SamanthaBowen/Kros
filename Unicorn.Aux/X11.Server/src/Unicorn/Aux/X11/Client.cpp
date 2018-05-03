@@ -228,9 +228,14 @@ void Client::HandleThread()
 
 				Request request;
 				uint16_t wordCount;
+
 				headerBlobReader.Read((uint8_t &)(request.MajorOpcode));
 				headerBlobReader.Read(request.Data);
 				headerBlobReader.Read(wordCount);
+
+				// TODO: This doesn't seem to trigger, but program still hangs. Fix.
+				if (wordCount == 0)
+					cout << "BIG REQUEST WOOPS!" << endl;
 
 				size_t additionalLength = (4*wordCount) - sizeof(RequestHeader);
 				request.Additional = mClientChannel->Receive(additionalLength);

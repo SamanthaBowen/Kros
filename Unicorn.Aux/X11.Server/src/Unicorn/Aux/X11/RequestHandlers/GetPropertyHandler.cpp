@@ -1,0 +1,44 @@
+#include "GetPropertyHandler.hpp"
+
+#include <Unicorn/Utils/Text/utf.hpp>
+
+#include "Unicorn/Aux/X11/Client.hpp"
+#include "Unicorn/Aux/X11/Protocol/BlobReader.hpp"
+#include "../latin1.hpp"
+
+using namespace std;
+using namespace Unicorn::Utils::Text;
+using namespace Unicorn::Aux::X11;
+using namespace Unicorn::Aux::X11::Protocol;
+
+void GetPropertyHandler::Handle(Client &client, const Request &request)
+{
+	const auto endian = client.GetClientChannel().GetEndian();
+
+	bool delete_;
+	uint32_t window;
+	uint32_t propertyAtom;
+	uint32_t typeAtom;
+	uint32_t offsetInWords;
+	uint32_t lengthInWords;
+
+	BlobReader reader0(request.Data, endian);
+	reader0.Read(delete_);
+
+	BlobReader reader1(request.Additional, client.GetClientChannel().GetEndian());
+	reader1.Read(window);
+	reader1.Read(propertyAtom);
+	reader1.Read(typeAtom);
+	reader1.Read(offsetInWords);
+	reader1.Read(lengthInWords);
+
+	cout <<
+		"GetProperty(" <<
+		window << ", " <<
+		propertyAtom << ", " <<
+		typeAtom << ", " <<
+		offsetInWords << ", " <<
+		lengthInWords << ", " <<
+		delete_ <<
+		")" << endl;
+}

@@ -47,7 +47,7 @@ namespace X11
 		// Events
 		SendEvent				= 25,
 
-		// Pointer
+		// Pointer 0
 		GrabPointer				= 26,
 		UngrabPointer			= 27,
 		GrabButton				= 28,
@@ -59,6 +59,40 @@ namespace X11
 		UngrabKeyboard			= 32,
 		GrabKey					= 33,
 		UngrabKey				= 34,
+
+		// Grabish?
+		AllowEvents				= 35,
+		GrabServer				= 36,
+		UngrabServer			= 37,
+
+		// Pointer 1
+		QueryPointer			= 38,
+		GetMotionEvents			= 39,
+
+		// Display Windows
+		TranslateCoordinates	= 40,
+
+		// Pointer 2
+		WarpPointer				= 41,
+
+		// Input Focus
+		SetInputFocus			= 42,
+		GetInputFocus			= 43,
+
+		// Keyboard
+		QueryKeymap				= 44,
+
+		// Fonts
+		OpenFont				= 45,
+		CloseFont				= 46,
+		QueryFont				= 47,
+		QueryTextExtents		= 48,
+		ListFonts				= 49,
+		ListFontsWithInfo		= 50,
+		SetFontPath				= 51,
+		GetFontPath				= 52,
+
+		CreateGC				= 55,
 
 		QueryExtension			= 98,
 

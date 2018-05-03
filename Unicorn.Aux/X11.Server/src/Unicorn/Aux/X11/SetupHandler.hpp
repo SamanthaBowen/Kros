@@ -75,6 +75,7 @@ namespace X11
 			void Write(Protocol::Channel &channel);
 
 			constexpr SetupResult GetResult() const;
+			const std::string &GetReason() const;
 		private:
 			struct Data
 			{
@@ -95,6 +96,11 @@ namespace X11
 	inline constexpr SetupResult SetupResponse::GetResult() const
 	{
 		return mData.Result;
+	}
+
+	inline const std::string &SetupResponse::GetReason() const
+	{
+		return mData.Reason;
 	}
 }
 }

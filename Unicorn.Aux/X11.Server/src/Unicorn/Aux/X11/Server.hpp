@@ -20,6 +20,7 @@ namespace X11
 		friend X11::Client;
 
 		public:
+			Server();
 			~Server();
 
 			Client *AddClient(int fd);
@@ -27,7 +28,7 @@ namespace X11
 			std::unordered_set<Client*> mClients;
 
 			SetupHandler mSetupHandler;
-			RequestHandler mRequestHandler;
+			std::unique_ptr<RequestHandler> mRequestHandler;
 	};
 }
 }

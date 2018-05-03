@@ -7,7 +7,7 @@
 
 #include <boost/endian/conversion.hpp>
 
-#include "Message.hpp"
+#include "Blob.hpp"
 
 namespace Unicorn
 {
@@ -33,9 +33,9 @@ namespace X11
 				SetupRequest ReceiveSetup();
 				void SendSetup(const SetupRequest &setupRequest);
 
-				Message Receive(size_t messageSize);
-				bool TryReceive(size_t messageSize, Message &out);
-				void Send(const Message &message);
+				Blob<ArbitrarySize> Receive(size_t messageSize);
+				bool TryReceive(size_t messageSize, Blob<ArbitrarySize> &out);
+				void Send(const Blob<ArbitrarySize> &message);
 			private:
 				std::function<bool(void *buf, size_t size)> mTryRead;
 				std::function<void(const void *buf, size_t size)> mWrite;

@@ -2,8 +2,8 @@
 
 #include <Unicorn/Utils/Math.hpp>
 
-#include "MessageReader.hpp"
-#include "MessageWriter.hpp"
+#include "BlobReader.hpp"
+#include "BlobWriter.hpp"
 #include "../SetupHandler.hpp"
 
 using namespace std;
@@ -26,9 +26,9 @@ Channel::Channel
 {
 }
 
-Message Channel::Receive(size_t messageSize)
+Blob<ArbitrarySize> Channel::Receive(size_t messageSize)
 {
-	cout << "Receiving " << messageSize << " bytes... " << flush;
+	//cout << "Receiving " << messageSize << " bytes... " << flush;
 
 	vector<char> data;
 	data.resize(messageSize);
@@ -36,30 +36,30 @@ Message Channel::Receive(size_t messageSize)
 	while (!mTryRead(data.data(), messageSize))
 		;
 
-	cout << "done!" << endl;
+	//cout << "done!" << endl;
 
-	return Message(move(data));
+	return Blob<ArbitrarySize>(move(data));
 }
 
-bool Channel::TryReceive(size_t messageSize, Message &out)
+bool Channel::TryReceive(size_t messageSize, Blob<ArbitrarySize> &out)
 {
 	vector<char> data;
 	data.resize(messageSize);
 
 	if (mTryRead(data.data(), messageSize))
 	{
-		out = Message(move(data));
+		out = Blob<ArbitrarySize>(move(data));
 		return true;
 	}
 	else
 		return false;
 }
 
-void Channel::Send(const Message &message)
+void Channel::Send(const Blob<ArbitrarySize> &blob)
 {
-	cout << "Sending " << message.mData.size() << " bytes... " << flush;
-	mWrite(message.mData.data(), message.mData.size());
-	cout << "done!" << endl;
+	//cout << "Sending " << blob.size() << " bytes... " << flush;
+	mWrite(blob.data(), blob.size());
+	//cout << "done!" << endl;
 }
 
 /*!
@@ -76,8 +76,7 @@ void Channel::Send(const Message &message)
 SetupRequest Channel::ReceiveSetup()
 {
 	SetupRequest setupRequest;
-	auto msg0Reader = MessageReader(Receive(1 + 1 + 2 + 2 + 2 + 2 + 2), mEndian);
-
+	auto msg0Reader = BlobReader(Receive(1 + 1 + 2 + 2 + 2 + 2 + 2), mEndian);
 
 	msg0Reader.Read(setupRequest.mData.ByteOrder);
 	mEndian = setupRequest.mData.ByteOrder;
@@ -96,7 +95,7 @@ SetupRequest Channel::ReceiveSetup()
 	const auto msg1Size = divide_round_away(authProtocolLen + authDataLen, 4)*4;
 
 	{
-		auto msg1Reader = MessageReader(Receive(msg1Size), mEndian);
+		auto msg1Reader = BlobReader(Receive(msg1Size), mEndian);
 
 		const auto extraSize = msg1Size - (authProtocolLen + authDataLen);
 
@@ -120,22 +119,22 @@ void Channel::SendSetup(const SetupRequest &setupRequest)
 {
 	mEndian = setupRequest.mData.ByteOrder;
 
-	auto msgWriter = MessageWriter(mEndian);
+	auto blobWriter = BlobWriter(mEndian);
 
 	const uint16_t authProtocolLen = setupRequest.mData.AuthenticationProtocol.size();
 	const uint16_t authDataLen = setupRequest.mData.AuthenticationData.size();
 
-	msgWriter.Write(setupRequest.mData.ByteOrder);
-	msgWriter.Write(setupRequest.mData.Pad0);
-	msgWriter.Write(setupRequest.mData.Version.Major);
-	msgWriter.Write(setupRequest.mData.Version.Minor);
-	msgWriter.Write(authProtocolLen);
-	msgWriter.Write(authDataLen);
-	msgWriter.Write(setupRequest.mData.Pad1);
+	blobWriter.Write(setupRequest.mData.ByteOrder);
+	blobWriter.Write(setupRequest.mData.Pad0);
+	blobWriter.Write(setupRequest.mData.Version.Major);
+	blobWriter.Write(setupRequest.mData.Version.Minor);
+	blobWriter.Write(authProtocolLen);
+	blobWriter.Write(authDataLen);
+	blobWriter.Write(setupRequest.mData.Pad1);
 
-	msgWriter.Write(array_view(setupRequest.mData.AuthenticationProtocol.data(), authProtocolLen));
-	msgWriter.Write(array_view(setupRequest.mData.AuthenticationData.data(), authDataLen));
-	msgWriter.Write(array_view(setupRequest.mData.Extra.data(), setupRequest.mData.Extra.size()));
+	blobWriter.Write(array_view(setupRequest.mData.AuthenticationProtocol.data(), authProtocolLen));
+	blobWriter.Write(array_view(setupRequest.mData.AuthenticationData.data(), authDataLen));
+	blobWriter.Write(array_view(setupRequest.mData.Extra.data(), setupRequest.mData.Extra.size()));
 
-	Send(msgWriter.Build());
+	Send(blobWriter.Build());
 }

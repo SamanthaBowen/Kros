@@ -10,8 +10,7 @@
 
 #include "Server.hpp"
 #include "MajorOpcode.hpp"
-
-#include "Protocol/MessageReader.hpp"
+#include "Protocol/BlobReader.hpp"
 
 using namespace std;
 
@@ -48,7 +47,7 @@ namespace
 				{
 					if (recvLen > 0 && !sStuck)
 					{
-						cout << "Have: " << recvLen << "/" << len << endl;
+						//cout << "Have: " << recvLen << "/" << len << endl;
 						sStuck = true;
 					}
 					return false;
@@ -206,7 +205,14 @@ void Client::HandleThread()
 	SetupRequest setupRequest = mClientChannel->ReceiveSetup();
 	SetupResponse setupResponse = mServer->mSetupHandler.Handle(*this, setupRequest);;
 	setupResponse.Write(*mClientChannel);
-	cout << "Setup Result: " << int(setupResponse.GetResult()) << endl;
+
+	if (setupResponse.GetResult() != SetupResult::Success)
+	{
+		cout << "Setup Failed: \"" << setupResponse.GetReason() << "\"" << endl;
+		return;
+	}
+	else
+		cout << "Setup Success" << endl;
 
 	cout << "Running..." << endl;
 
@@ -214,31 +220,22 @@ void Client::HandleThread()
 	{
 		// Forward Requests
 		{
-			Message headerMsg;
+			Blob<ArbitrarySize> headerBlob;
 
-			if (mClientChannel->TryReceive(sizeof(RequestHeader), headerMsg))
+			if (mClientChannel->TryReceive(sizeof(RequestHeader), headerBlob))
 			{
-				auto headerMsgReader = MessageReader(headerMsg, mClientChannel->GetEndian());
+				auto headerBlobReader = BlobReader(headerBlob, mClientChannel->GetEndian());
 
-				MajorOpcode majorOpcode;
-				uint8_t data;
+				Request request;
 				uint16_t wordCount;
-				headerMsgReader.Read((uint8_t &)majorOpcode);
-				headerMsgReader.Read(data);
-				headerMsgReader.Read(wordCount);
+				headerBlobReader.Read((uint8_t &)(request.MajorOpcode));
+				headerBlobReader.Read(request.Data);
+				headerBlobReader.Read(wordCount);
 
 				size_t additionalLength = (4*wordCount) - sizeof(RequestHeader);
-				Message additionalMsg = mClientChannel->Receive(additionalLength);
+				request.Additional = mClientChannel->Receive(additionalLength);
 
-				cout
-					<< "Request: ("
-					<< "majop=" << to_string(majorOpcode)
-					<< ")" << endl;
-
-				Message requestMsg;
-				requestMsg.Append(move(headerMsg));
-				requestMsg.Append(move(additionalMsg));
-				mServer->mRequestHandler.Handle(*this, majorOpcode, requestMsg);
+				mServer->mRequestHandler->Handle(*this, request);
 			}
 		}
 
@@ -248,8 +245,6 @@ void Client::HandleThread()
 
 			if (TryForward(mServerFd, mClientFd, &header, sizeof(header)))
 			{
-				cout << "Response ";
-
 				switch (header.Type)
 				{
 					case ResponseType::Error:
@@ -259,6 +254,7 @@ void Client::HandleThread()
 						while (!TryForward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
 							;
 
+						/*
 						cout
 							<< "Error: ("
 							<< "error=" << int(header.ErrorCode) << ", "
@@ -266,6 +262,7 @@ void Client::HandleThread()
 							<< "majop=" << int(subheader.MajorOpcode) << ", "
 							<< "minop=" << subheader.MinorOpcode
 							<< ")" << endl;
+						*/
 					}
 						break;
 					case ResponseType::Reply:
@@ -275,10 +272,12 @@ void Client::HandleThread()
 						while (!TryForward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
 							;
 
+						/*
 						cout
 							<< "Reply: ("
 							<< "additionalwordcount=" << int(subheader.AdditionalWordCount)
 							<< ")" << endl;
+						*/
 
 						auto extraLength = 4 * subheader.AdditionalWordCount;
 						unique_ptr<char[]> extra = unique_ptr<char[]>(new char[extraLength]);
@@ -294,7 +293,7 @@ void Client::HandleThread()
 						while (!TryForward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
 							;
 
-						cout << "XGE Event" << endl;
+						//cout << "XGE Event" << endl;
 						std::terminate();
 					}
 						break;
@@ -305,7 +304,7 @@ void Client::HandleThread()
 						while (!TryForward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
 							;
 
-						cout << "Event" << endl;
+						//cout << "Event" << endl;
 					}
 						break;
 				}

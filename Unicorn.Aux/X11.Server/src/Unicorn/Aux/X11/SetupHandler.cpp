@@ -1,8 +1,8 @@
 #include "SetupHandler.hpp"
 
 #include "Client.hpp"
-#include "Protocol/MessageReader.hpp"
-#include "Protocol/MessageWriter.hpp"
+#include "Protocol/BlobReader.hpp"
+#include "Protocol/BlobWriter.hpp"
 
 using namespace std;
 
@@ -40,7 +40,7 @@ namespace
 
 SetupResponse::SetupResponse(Channel &channel)
 {
-	auto msg0Reader = MessageReader(channel.Receive(1 + 1 + 2 + 2 + 2), channel.GetEndian());
+	auto msg0Reader = BlobReader(channel.Receive(1 + 1 + 2 + 2 + 2), channel.GetEndian());
 
 	uint8_t reasonLen;
 
@@ -53,7 +53,7 @@ SetupResponse::SetupResponse(Channel &channel)
 	const auto additionalSize = 4 * mData.AdditionalWordCount;
 
 	{
-		auto msg1Reader = MessageReader(channel.Receive(additionalSize), channel.GetEndian());
+		auto msg1Reader = BlobReader(channel.Receive(additionalSize), channel.GetEndian());
 		const auto extraSize = additionalSize - reasonLen;
 
 		mData.Reason.resize(reasonLen);
@@ -66,20 +66,20 @@ SetupResponse::SetupResponse(Channel &channel)
 
 void SetupResponse::Write(Channel &channel)
 {
-	auto msgWriter = MessageWriter(channel.GetEndian());
+	auto blobWriter = BlobWriter(channel.GetEndian());
 
 	const uint8_t reasonLen = mData.Reason.size();
 
-	msgWriter.Write((const uint8_t &)(mData.Result));
-	msgWriter.Write(reasonLen);
-	msgWriter.Write(mData.Version.Major);
-	msgWriter.Write(mData.Version.Minor);
-	msgWriter.Write(mData.AdditionalWordCount);
+	blobWriter.Write((const uint8_t &)(mData.Result));
+	blobWriter.Write(reasonLen);
+	blobWriter.Write(mData.Version.Major);
+	blobWriter.Write(mData.Version.Minor);
+	blobWriter.Write(mData.AdditionalWordCount);
 
-	msgWriter.Write(array_view(mData.Reason.data(), reasonLen));
-	msgWriter.Write(array_view(mData.Extra.data(), mData.Extra.size()));
+	blobWriter.Write(array_view(mData.Reason.data(), reasonLen));
+	blobWriter.Write(array_view(mData.Extra.data(), mData.Extra.size()));
 
-	channel.Send(msgWriter.Build());
+	channel.Send(blobWriter.Build());
 }
 
 SetupResponse SetupHandler::Handle(Client &client, const SetupRequest &request)

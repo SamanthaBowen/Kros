@@ -1,9 +1,12 @@
-#ifndef Unicorn_Aux_X11_Protocol_MessageReader_hpp
-#define Unicorn_Aux_X11_Protocol_MessageReader_hpp
+#ifndef Unicorn_Aux_X11_Protocol_BlobReader_hpp
+#define Unicorn_Aux_X11_Protocol_BlobReader_hpp
 
 #include <vector>
 #include <boost/endian/conversion.hpp>
 #include <Unicorn/Utils/array_proxy.hpp>
+#include <Unicorn/Utils/unique_any_ptr.hpp>
+
+#include "Blob.hpp"
 
 namespace Unicorn
 {
@@ -13,12 +16,13 @@ namespace X11
 {
 namespace Protocol
 {
-	class Message;
-
-	class MessageReader
+	class BlobReader
 	{
 		public:
-			MessageReader(Message message, boost::endian::order endian);
+			BlobReader(Blob<ArbitrarySize> blob, boost::endian::order endian);
+
+			template <auto Size>
+			BlobReader(const Blob<Size> &blob, boost::endian::order endian);
 
 			boost::endian::order GetEndian() const;
 			void SetEndian(boost::endian::order endian);
@@ -38,9 +42,18 @@ namespace Protocol
 			void Read(T (&in)[N]);
 
 			template <typename T>
+			void Read(T *inData, size_t inSize);
+
+			template <typename T>
 			void Read(const Utils::array_proxy<T> &in);
+
+			template <auto Size>
+			void Read(detail::BlobImpl<Size> &blob);
+
+			template <size_t N>
+			void ReadPad();
 		private:
-			std::vector<char> mData;
+			Blob<ArbitrarySize> mBlob;
 			boost::endian::order mEndian;
 			size_t mIndex;
 
@@ -53,28 +66,61 @@ namespace Protocol
 			void ReadImpl(size_t size, void *result);
 	};
 
-	inline boost::endian::order MessageReader::GetEndian() const
+	inline BlobReader::BlobReader(Blob<ArbitrarySize> blob, boost::endian::order endian) :
+		mBlob(std::move(blob)),
+		mEndian(endian),
+		mIndex(0)
+	{
+	}
+
+	template <auto Size>
+	BlobReader::BlobReader(const Blob<Size> &blob, boost::endian::order endian) :
+		BlobReader(Blob<ArbitrarySize>(blob), endian)
+	{
+	}
+
+	inline boost::endian::order BlobReader::GetEndian() const
 	{
 		return mEndian;
 	}
 
-	inline void MessageReader::SetEndian(boost::endian::order endian)
+	inline void BlobReader::SetEndian(boost::endian::order endian)
 	{
 		mEndian = endian;
 	}
 
 	template <typename T, size_t N>
-	void MessageReader::Read(T (&in)[N])
+	void BlobReader::Read(T (&in)[N])
 	{
 		for (size_t i = 0; i < N; ++i)
 			Read(in[i]);
 	}
 
 	template <typename T>
-	void MessageReader::Read(const Utils::array_proxy<T> &in)
+	void BlobReader::Read(T *inData, size_t inSize)
+	{
+		for (size_t i = 0; i < inSize; ++i)
+			Read(inData[i]);
+	}
+
+	template <typename T>
+	void BlobReader::Read(const Utils::array_proxy<T> &in)
 	{
 		for (size_t i = 0; i < in.size(); ++i)
 			Read(in[i]);
+	}
+
+	template <auto Size>
+	void BlobReader::Read(detail::BlobImpl<Size> &blob)
+	{
+		ReadImpl(blob.size(), blob.data());
+	}
+
+	template <size_t N>
+	void BlobReader::ReadPad()
+	{
+		char pad[N];
+		ReadImpl(N, pad);
 	}
 }
 }

@@ -1,70 +1,61 @@
-#include "MessageReader.hpp"
-
-#include "Message.hpp"
+#include "BlobReader.hpp"
 
 using namespace std;
 using namespace boost::endian;
 using namespace Unicorn::Aux::X11::Protocol;
 
-MessageReader::MessageReader(Message message, boost::endian::order endian) :
-	mData(move(message.mData)),
-	mEndian(endian),
-	mIndex(0)
-{
-}
-
-void MessageReader::Read(char &in)
+void BlobReader::Read(char &in)
 {
 	ReadImpl(&in);
 }
 
-void MessageReader::Read(int8_t &in)
+void BlobReader::Read(int8_t &in)
 {
 	ReadImpl(&in);
 }
 
-void MessageReader::Read(int16_t &in)
+void BlobReader::Read(int16_t &in)
 {
 	ReadImpl(&in);
 	to_native_inplace(in);
 }
 
-void MessageReader::Read(int32_t &in)
+void BlobReader::Read(int32_t &in)
 {
 	ReadImpl(&in);
 	to_native_inplace(in);
 }
 
-void MessageReader::Read(int64_t &in)
+void BlobReader::Read(int64_t &in)
 {
 	ReadImpl(&in);
 	to_native_inplace(in);
 }
 
-void MessageReader::Read(uint8_t &in)
+void BlobReader::Read(uint8_t &in)
 {
 	ReadImpl(&in);
 }
 
-void MessageReader::Read(uint16_t &in)
-{
-	ReadImpl(&in);
-	to_native_inplace(in);
-}
-
-void MessageReader::Read(uint32_t &in)
+void BlobReader::Read(uint16_t &in)
 {
 	ReadImpl(&in);
 	to_native_inplace(in);
 }
 
-void MessageReader::Read(uint64_t &in)
+void BlobReader::Read(uint32_t &in)
 {
 	ReadImpl(&in);
 	to_native_inplace(in);
 }
 
-void MessageReader::Read(order &in)
+void BlobReader::Read(uint64_t &in)
+{
+	ReadImpl(&in);
+	to_native_inplace(in);
+}
+
+void BlobReader::Read(order &in)
 {
 	char order;
 
@@ -85,22 +76,22 @@ void MessageReader::Read(order &in)
 }
 
 template <typename T>
-inline void MessageReader::to_native_inplace(T &x)
+inline void BlobReader::to_native_inplace(T &x)
 {
 	conditional_reverse_inplace(x, mEndian, boost::endian::order::native);
 }
 
 template <typename T>
-inline void MessageReader::ReadImpl(T *result)
+inline void BlobReader::ReadImpl(T *result)
 {
 	ReadImpl(sizeof(T), result);
 }
 
-void MessageReader::ReadImpl(size_t size, void *result)
+void BlobReader::ReadImpl(size_t size, void *result)
 {
-	if (mData.size() < mIndex + size)
-		throw logic_error("Internal Unicorn Error: Message Read out of Range");
+	if (mBlob.size() < mIndex + size)
+		throw logic_error("Internal Unicorn Error: Blob Read out of Range");
 
-	memcpy(result, mData.data() + mIndex, size);
+	memcpy(result, mBlob.data() + mIndex, size);
 	mIndex += size;
 }

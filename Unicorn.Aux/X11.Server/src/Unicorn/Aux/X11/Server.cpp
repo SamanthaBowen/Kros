@@ -1,9 +1,15 @@
 #include "Server.hpp"
 
 #include "Client.hpp"
+#include "RequestHandlers/DispatchingRequestHandler.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::X11;
+
+Server::Server()
+{
+	mRequestHandler = make_unique<DispatchingRequestHandler>();
+}
 
 Server::~Server()
 {

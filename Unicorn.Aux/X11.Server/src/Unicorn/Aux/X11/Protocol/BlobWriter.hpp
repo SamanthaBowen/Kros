@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_X11_Protocol_MessageWriter_hpp
-#define Unicorn_Aux_X11_Protocol_MessageWriter_hpp
+#ifndef Unicorn_Aux_X11_Protocol_BlobWriter_hpp
+#define Unicorn_Aux_X11_Protocol_BlobWriter_hpp
 
 #include <vector>
 #include <boost/endian/conversion.hpp>
 #include <Unicorn/Utils/array_proxy.hpp>
 
-#include "Message.hpp"
+#include "Blob.hpp"
 
 namespace Unicorn
 {
@@ -15,12 +15,12 @@ namespace X11
 {
 namespace Protocol
 {
-	class MessageWriter
+	class BlobWriter
 	{
 		public:
-			MessageWriter(boost::endian::order endian);
+			BlobWriter(boost::endian::order endian);
 
-			Message Build();
+			Blob<ArbitrarySize> Build();
 
 			void Write(char out);
 			void Write(int8_t out);
@@ -38,6 +38,9 @@ namespace Protocol
 
 			template <typename T>
 			void Write(const Utils::array_view<T> &out);
+
+			template <auto Size>
+			void Write(const detail::BlobImpl<Size> &blob);
 		private:
 			std::vector<char> mData;
 			boost::endian::order mEndian;
@@ -52,17 +55,23 @@ namespace Protocol
 	};
 
 	template <typename T, size_t N>
-	void MessageWriter::Write(const T (&out)[N])
+	void BlobWriter::Write(const T (&out)[N])
 	{
 		for (size_t i = 0; i < N; ++i)
 			Write(out[i]);
 	}
 
 	template <typename T>
-	void MessageWriter::Write(const Utils::array_view<T> &out)
+	void BlobWriter::Write(const Utils::array_view<T> &out)
 	{
 		for (size_t i = 0; i < out.size(); ++i)
 			Write(out[i]);
+	}
+
+	template <auto Size>
+	void BlobWriter::Write(const detail::BlobImpl<Size> &blob)
+	{
+		WriteImpl(blob.size(), blob.data());
 	}
 }
 }

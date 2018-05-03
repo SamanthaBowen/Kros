@@ -5,7 +5,7 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "MajorOpcode.hpp"
-#include "Protocol/Message.hpp"
+#include "Protocol/Blob.hpp"
 
 namespace Unicorn
 {
@@ -15,10 +15,19 @@ namespace X11
 {
 	class Client;
 
+	struct Request
+	{
+		MajorOpcode MajorOpcode;
+		Protocol::Blob<1> Data;
+		Protocol::Blob<Protocol::ArbitrarySize> Additional;
+	};
+
 	class RequestHandler
 	{
 		public:
-			void Handle(Client &client, MajorOpcode majorOpcode, Protocol::Message message);
+			virtual ~RequestHandler() = default;
+
+			virtual void Handle(Client &client, const Request &request) = 0;
 	};
 }
 }

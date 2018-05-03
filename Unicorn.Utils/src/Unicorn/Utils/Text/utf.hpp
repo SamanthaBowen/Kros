@@ -36,8 +36,8 @@ namespace Text
 		friend utf8 operator +(const utf8 &lhs, char rhs);
 		friend utf8 operator +(const char *lhs, const utf8 &rhs);
 		friend utf8 operator +(char lhs, const utf8 &rhs);
-		friend utf8 operator +=(utf8 &lhs, const utf8 &rhs);
-		friend utf8 operator +=(utf8 &lhs, const char *rhs);
+		friend utf8 &operator +=(utf8 &lhs, const utf8 &rhs);
+		friend utf8 &operator +=(utf8 &lhs, const char *rhs);
 
 		public:
 			class text_iterator
@@ -120,8 +120,8 @@ namespace Text
 		friend utf16 operator +(const utf16 &lhs, char16_t rhs);
 		friend utf16 operator +(const char16_t *lhs, const utf16 &rhs);
 		friend utf16 operator +(char16_t lhs, const utf16 &rhs);
-		friend utf16 operator +=(utf16 &lhs, const utf16 &rhs);
-		friend utf16 operator +=(utf16 &lhs, const char16_t *rhs);
+		friend utf16 &operator +=(utf16 &lhs, const utf16 &rhs);
+		friend utf16 &operator +=(utf16 &lhs, const char16_t *rhs);
 
 		public:
 			class text_iterator
@@ -203,8 +203,8 @@ namespace Text
 		friend utf32 operator +(const utf32 &lhs, char32_t rhs);
 		friend utf32 operator +(const char32_t *lhs, const utf32 &rhs);
 		friend utf32 operator +(char32_t lhs, const utf32 &rhs);
-		friend utf32 operator +=(utf32 &lhs, const utf32 &rhs);
-		friend utf32 operator +=(utf32 &lhs, const char32_t *rhs);
+		friend utf32 &operator +=(utf32 &lhs, const utf32 &rhs);
+		friend utf32 &operator +=(utf32 &lhs, const char32_t *rhs);
 
 		public:
 			class text_iterator
@@ -298,13 +298,13 @@ namespace Text
 		return lhs + rhs.mData;
 	}
 
-	inline utf8 operator +=(utf8 &lhs, const utf8 &rhs)
+	inline utf8 &operator +=(utf8 &lhs, const utf8 &rhs)
 	{
 		lhs.mData += rhs.mData;
 		return lhs;
 	}
 
-	inline utf8 operator +=(utf8 &lhs, const char *rhs)
+	inline utf8 &operator +=(utf8 &lhs, const char *rhs)
 	{
 		lhs.mData += rhs;
 		return lhs;
@@ -335,13 +335,13 @@ namespace Text
 		return lhs + rhs.mData;
 	}
 
-	inline utf16 operator +=(utf16 &lhs, const utf16 &rhs)
+	inline utf16 &operator +=(utf16 &lhs, const utf16 &rhs)
 	{
 		lhs.mData += rhs.mData;
 		return lhs;
 	}
 
-	inline utf16 operator +=(utf16 &lhs, const char16_t *rhs)
+	inline utf16 &operator +=(utf16 &lhs, const char16_t *rhs)
 	{
 		lhs.mData += rhs;
 		return lhs;
@@ -372,13 +372,13 @@ namespace Text
 		return lhs + rhs.mData;
 	}
 
-	inline utf32 operator +=(utf32 &lhs, const utf32 &rhs)
+	inline utf32 &operator +=(utf32 &lhs, const utf32 &rhs)
 	{
 		lhs.mData += rhs.mData;
 		return lhs;
 	}
 
-	inline utf32 operator +=(utf32 &lhs, const char32_t *rhs)
+	inline utf32 &operator +=(utf32 &lhs, const char32_t *rhs)
 	{
 		lhs.mData += rhs;
 		return lhs;

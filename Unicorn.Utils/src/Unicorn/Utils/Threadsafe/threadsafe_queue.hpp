@@ -43,13 +43,17 @@ namespace Threadsafe
 					{
 					}
 				public:
+					const_view(const const_view &other) :
+						mInternal(other.mInternal),
+						mLock(other.mLock.mutex()->lock_shared())
+					{
+					}
+
 					const_view(const_view &&other) :
 						mInternal(std::exchange(other.mInternal, nullptr)),
 						mLock(std::move(other.mLock))
 					{
 					}
-
-					// TODO: Copy Constructor
 
 					bool empty() const
 					{

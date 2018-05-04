@@ -5,6 +5,7 @@
 #include "BlobReader.hpp"
 #include "BlobWriter.hpp"
 #include "../SetupHandler.hpp"
+#include "../RequestHandler.hpp"
 
 using namespace std;
 using namespace boost::endian;
@@ -22,7 +23,8 @@ Channel::Channel
 ) :
 	mTryRead(move(tryRead)),
 	mWrite(move(write)),
-	mEndian(order::native)
+	mEndian(order::native),
+	mRequestSequenceNumber(0)
 {
 }
 
@@ -137,4 +139,53 @@ void Channel::SendSetup(const SetupRequest &setupRequest)
 	blobWriter.Write(array_view(setupRequest.mData.Extra.data(), setupRequest.mData.Extra.size()));
 
 	Send(blobWriter.Build());
+}
+
+bool Channel::TryReceiveRequest(Request &request)
+{
+	// TODO: 4 instead of ArbitrarySize.
+	Blob<ArbitrarySize> header;
+
+	if (TryReceive(4, header))
+	{
+		auto headerReader = BlobReader(header, GetEndian());
+
+		uint16_t wordCount;
+
+		headerReader.Read((uint8_t &)(request.mMajorOpcode));
+		headerReader.Read(request.mData);
+		headerReader.Read(wordCount);
+
+		// TODO: This doesn't seem to trigger, but program still hangs. Fix.
+		if (wordCount == 0)
+		{
+			cout << "BIG REQUEST WOOPS!" << endl;
+			throw logic_error("Big Requests not yet supported.");
+		}
+
+		size_t additionalLength = (4*wordCount) - header.size();
+		request.mAdditional = Receive(additionalLength);
+
+		request.mSequenceNumber = ++mRequestSequenceNumber;
+		return true;
+	}
+	else
+		return false;
+}
+
+void Channel::SendRequest(const Request &request)
+{
+	BlobWriter writer(GetEndian());
+
+	writer.Write(uint8_t(request.mMajorOpcode));
+	writer.Write(request.mData);
+	writer.Write(uint16_t(divide_round_away(4 + request.mAdditional.size(), 4)));
+	writer.Write(request.mAdditional);
+
+	Send(writer.Build());
+
+	if (request.mSequenceNumber)
+		mRequestSequenceNumber = *(request.mSequenceNumber);
+	else
+		++mRequestSequenceNumber;
 }

@@ -22,10 +22,10 @@ void GetPropertyHandler::Handle(Client &client, const Request &request)
 	uint32_t offsetInWords;
 	uint32_t lengthInWords;
 
-	BlobReader reader0(request.Data, endian);
+	BlobReader reader0(request.GetData0(), endian);
 	reader0.Read(delete_);
 
-	BlobReader reader1(request.Additional, client.GetClientChannel().GetEndian());
+	BlobReader reader1(request.GetData1(), client.GetClientChannel().GetEndian());
 	reader1.Read(window);
 	reader1.Read(propertyAtom);
 	reader1.Read(typeAtom);
@@ -41,4 +41,7 @@ void GetPropertyHandler::Handle(Client &client, const Request &request)
 		lengthInWords << ", " <<
 		delete_ <<
 		")" << endl;
+
+	// HACK: Forward to Real Server
+	client.GetServerChannel().SendRequest(request);
 }

@@ -13,10 +13,10 @@ namespace X11
 		public RequestHandler
 	{
 		public:
-			virtual void Handle(Client &client, const Request &request) override;
+			virtual void Handle(Client &client, const Protocol::Request &request) override;
 		private:
-			void HandleInternAtom(Client &client, const Request &request);
-			void HandleGetAtomName(Client &client, const Request &request);
+			void HandleInternAtom(Client &client, const Protocol::Request &request);
+			void HandleGetAtomName(Client &client, const Protocol::Request &request);
 	};
 }
 }

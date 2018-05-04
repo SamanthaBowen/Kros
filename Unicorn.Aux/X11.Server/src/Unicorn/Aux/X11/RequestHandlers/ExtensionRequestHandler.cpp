@@ -1,4 +1,4 @@
-#include "QueryExtensionHandler.hpp"
+#include "ExtensionRequestHandler.hpp"
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
@@ -11,16 +11,35 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::X11;
 using namespace Unicorn::Aux::X11::Protocol;
 
-void QueryExtensionHandler::Handle(Client &client, const Request &request)
+void ExtensionRequestHandler::Handle(Client &client, const Request &request)
+{
+	switch (request.GetMajorOpcode())
+	{
+		case MajorOpcode::QueryExtension:
+			HandleQueryExtension(client, request);
+			break;
+		default:
+			// TODO: Error.
+			break;
+	}
+
+	// HACK: Forward to Real Server
+	client.GetServerChannel().SendRequest(request);
+}
+
+void ExtensionRequestHandler::HandleQueryExtension(Client &client, const Request &request)
 {
 	latin1 name;
 
-	BlobReader reader(request.Additional, client.GetClientChannel().GetEndian());
+	BlobReader reader(request.GetData1(), client.GetClientChannel().GetEndian());
 	uint16_t nameSize;
 	reader.Read(nameSize);
 	name.resize(nameSize);
 	reader.ReadPad<2>();
 	reader.Read(name.data(), name.size());
 
-	cout << "QueryExtension(\"" << utf8(name) << "\")" << endl;
+	cout <<
+		"QueryExtension" <<
+		"[" << (request.GetSequenceNumber() ? int(uint16_t(*request.GetSequenceNumber())) : int(-1)) << "]" <<
+		"(\"" << utf8(name) << "\")" << endl;
 }

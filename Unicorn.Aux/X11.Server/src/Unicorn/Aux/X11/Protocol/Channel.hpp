@@ -8,6 +8,7 @@
 #include <boost/endian/conversion.hpp>
 
 #include "Blob.hpp"
+#include "Request.hpp"
 
 namespace Unicorn
 {
@@ -33,13 +34,18 @@ namespace X11
 				SetupRequest ReceiveSetup();
 				void SendSetup(const SetupRequest &setupRequest);
 
+				bool TryReceiveRequest(Request &request);
+				void SendRequest(const Request &request);
+
 				Blob<ArbitrarySize> Receive(size_t messageSize);
 				bool TryReceive(size_t messageSize, Blob<ArbitrarySize> &out);
-				void Send(const Blob<ArbitrarySize> &message);
+				void Send(const Blob<ArbitrarySize> &blob);
 			private:
 				std::function<bool(void *buf, size_t size)> mTryRead;
 				std::function<void(const void *buf, size_t size)> mWrite;
 				boost::endian::order mEndian;
+
+				uint64_t mRequestSequenceNumber;
 		};
 
 		inline boost::endian::order Channel::GetEndian() const

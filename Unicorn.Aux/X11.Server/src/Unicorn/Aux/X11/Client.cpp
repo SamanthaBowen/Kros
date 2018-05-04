@@ -220,28 +220,10 @@ void Client::HandleThread()
 	{
 		// Forward Requests
 		{
-			Blob<ArbitrarySize> headerBlob;
+			Request request;
 
-			if (mClientChannel->TryReceive(sizeof(RequestHeader), headerBlob))
-			{
-				auto headerBlobReader = BlobReader(headerBlob, mClientChannel->GetEndian());
-
-				Request request;
-				uint16_t wordCount;
-
-				headerBlobReader.Read((uint8_t &)(request.MajorOpcode));
-				headerBlobReader.Read(request.Data);
-				headerBlobReader.Read(wordCount);
-
-				// TODO: This doesn't seem to trigger, but program still hangs. Fix.
-				if (wordCount == 0)
-					cout << "BIG REQUEST WOOPS!" << endl;
-
-				size_t additionalLength = (4*wordCount) - sizeof(RequestHeader);
-				request.Additional = mClientChannel->Receive(additionalLength);
-
+			if (mClientChannel->TryReceiveRequest(request))
 				mServer->mRequestHandler->Handle(*this, request);
-			}
 		}
 
 		// Forward Responses
@@ -277,12 +259,10 @@ void Client::HandleThread()
 						while (!TryForward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
 							;
 
-						/*
 						cout
 							<< "Reply: ("
-							<< "additionalwordcount=" << int(subheader.AdditionalWordCount)
+							<< "sequenceNumberPart=" << int(header.SequencePart)
 							<< ")" << endl;
-						*/
 
 						auto extraLength = 4 * subheader.AdditionalWordCount;
 						unique_ptr<char[]> extra = unique_ptr<char[]>(new char[extraLength]);
@@ -298,7 +278,7 @@ void Client::HandleThread()
 						while (!TryForward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
 							;
 
-						//cout << "XGE Event" << endl;
+						cout << "XGE Event" << endl;
 						std::terminate();
 					}
 						break;
@@ -309,7 +289,7 @@ void Client::HandleThread()
 						while (!TryForward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
 							;
 
-						//cout << "Event" << endl;
+						cout << "Event: " << int(header.Type) << endl;
 					}
 						break;
 				}

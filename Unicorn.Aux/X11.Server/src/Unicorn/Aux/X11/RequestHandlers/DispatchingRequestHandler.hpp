@@ -17,7 +17,7 @@ namespace X11
 		public:
 			DispatchingRequestHandler();
 
-			virtual void Handle(Client &client, const Request &request) override;
+			virtual void Handle(Client &client, const Protocol::Request &request) override;
 			void AddHandler(MajorOpcode majorOpcode, std::unique_ptr<RequestHandler> subhandler);
 		private:
 			std::unordered_map<MajorOpcode, std::unique_ptr<RequestHandler>> mSubhandlers;

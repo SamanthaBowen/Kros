@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_RequestHandlers_QueryExtensionHandler_hpp
-#define Unicorn_Aux_X11_RequestHandlers_QueryExtensionHandler_hpp
+#ifndef Unicorn_Aux_X11_RequestHandlers_ExtensionRequestHandler_hpp
+#define Unicorn_Aux_X11_RequestHandlers_ExtensionRequestHandler_hpp
 
 #include "../RequestHandler.hpp"
 
@@ -9,11 +9,13 @@ namespace Aux
 {
 namespace X11
 {
-	class QueryExtensionHandler :
+	class ExtensionRequestHandler :
 		public RequestHandler
 	{
 		public:
-			virtual void Handle(Client &client, const Request &request) override;
+			virtual void Handle(Client &client, const Protocol::Request &request) override;
+		private:
+			void HandleQueryExtension(Client &client, const Protocol::Request &request);
 	};
 }
 }

@@ -7,7 +7,7 @@
 
 #include "AtomRequestHandler.hpp"
 #include "GetPropertyHandler.hpp"
-#include "QueryExtensionHandler.hpp"
+#include "ExtensionRequestHandler.hpp"
 
 using namespace std;
 using namespace Unicorn::Utils::Math;
@@ -19,27 +19,22 @@ DispatchingRequestHandler::DispatchingRequestHandler()
 	AddHandler(MajorOpcode::InternAtom, make_unique<AtomRequestHandler>());
 	AddHandler(MajorOpcode::GetAtomName, make_unique<AtomRequestHandler>());
 	AddHandler(MajorOpcode::GetProperty, make_unique<GetPropertyHandler>());
-	AddHandler(MajorOpcode::QueryExtension, make_unique<QueryExtensionHandler>());
+	AddHandler(MajorOpcode::QueryExtension, make_unique<ExtensionRequestHandler>());
 }
 
 void DispatchingRequestHandler::Handle(Client &client, const Request &request)
 {
-	auto majorOpcode = request.MajorOpcode;
+	auto majorOpcode = request.GetMajorOpcode();
 
 	if (mSubhandlers.count(majorOpcode))
 		mSubhandlers.at(majorOpcode)->Handle(client, request);
 	else
+	{
 		cout << "Unsupported Major Opcode: " << to_string(majorOpcode) << endl;
 
-	auto &serverChannel = client.GetServerChannel();
-	BlobWriter writer(serverChannel.GetEndian());
-
-	writer.Write(uint8_t(request.MajorOpcode));
-	writer.Write(request.Data);
-	writer.Write(uint16_t(divide_round_away(4 + request.Additional.size(), 4)));
-	writer.Write(request.Additional);
-
-	serverChannel.Send(writer.Build());
+		// HACK: Forward to Real Server
+		client.GetServerChannel().SendRequest(request);
+	}
 }
 
 void DispatchingRequestHandler::AddHandler(MajorOpcode majorOpcode, unique_ptr<RequestHandler> subhandler)

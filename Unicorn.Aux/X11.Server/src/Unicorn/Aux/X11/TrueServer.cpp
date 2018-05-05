@@ -85,8 +85,7 @@ TrueServer::TrueServer() :
 			[this](auto b, auto s) { Write(mFd, b, s); }
 		);
 
-	//fcntl(mServerFd, F_SETFD, O_NONBLOCK);
-	mThread = thread(&TrueServer::HandleThread, this);
+	//fcntl(mFd, F_SETFD, O_NONBLOCK);
 }
 
 TrueServer::~TrueServer()
@@ -96,7 +95,19 @@ TrueServer::~TrueServer()
 	close(mFd);
 }
 
-void Server::HandleThread()
+SetupResponse TrueServer::Setup(const SetupRequest &setupRequest)
+{
+	mChannel->SendSetup(setupRequest);
+
+	auto response = SetupResponse(*mChannel);
+
+	if (response.GetResult() == SetupResult::Success)
+		mThread = thread(&TrueServer::HandleThread, this);
+
+	return response;
+}
+
+void TrueServer::HandleThread()
 {
 	// Reference: https://www.x.org/releases/X11R7.7/doc/xproto/x11protocol.html
 

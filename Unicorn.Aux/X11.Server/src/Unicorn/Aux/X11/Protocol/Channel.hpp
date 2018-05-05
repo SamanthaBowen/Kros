@@ -9,6 +9,7 @@
 
 #include "Blob.hpp"
 #include "Request.hpp"
+#include "SetupRequest.hpp"
 
 namespace Unicorn
 {
@@ -16,8 +17,6 @@ namespace Aux
 {
 namespace X11
 {
-	class SetupRequest;
-
 	namespace Protocol
 	{
 		class Channel

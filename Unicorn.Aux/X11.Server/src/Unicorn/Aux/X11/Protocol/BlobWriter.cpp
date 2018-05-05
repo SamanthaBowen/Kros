@@ -68,21 +68,6 @@ void BlobWriter::Write(uint64_t out)
 	to_channel_inplace(out);
 }
 
-void BlobWriter::Write(order out)
-{
-	switch (out)
-	{
-		case order::big:
-			Write('B');
-			return;
-		case order::little:
-			Write('l');
-			return;
-	}
-
-	// TODO: Error.
-}
-
 template <typename T>
 inline void BlobWriter::to_channel_inplace(T &x)
 {

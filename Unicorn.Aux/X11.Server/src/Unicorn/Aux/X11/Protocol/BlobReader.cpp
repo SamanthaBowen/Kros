@@ -67,26 +67,6 @@ void BlobReader::Read(uint64_t &in)
 	to_native_inplace(in);
 }
 
-void BlobReader::Read(order &in)
-{
-	char order;
-
-	Read(order);
-
-	switch (order)
-	{
-		case 'B':
-			in = order::big;
-			break;
-		case 'l':
-			in = order::little;
-			break;
-		default:
-			in = order::native;
-			break;
-	}
-}
-
 template <typename T>
 inline void BlobReader::to_native_inplace(T &x)
 {

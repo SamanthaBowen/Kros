@@ -12,12 +12,6 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::X11;
 using namespace Unicorn::Aux::X11::Protocol;
 
-SetupRequest::~SetupRequest()
-{
-	for (size_t i = 0; i < mData.AuthenticationData.length(); ++i)
-		mData.AuthenticationData[i] = 0;
-}
-
 namespace
 {
 	struct Header
@@ -29,61 +23,7 @@ namespace
 	};
 }
 
-/*!
-	X11 Format:
-		uint8 Result
-		string (len: uint8) Pad0
-		uint16 Version.Major
-		uint16 Version.Minor
-		uitn16 AdditionalWordCount
-*/
-
-SetupResponse::SetupResponse(Channel &channel)
-{
-	auto msg0Reader = BlobReader(channel.Receive(1 + 1 + 2 + 2 + 2), channel.GetEndian());
-
-	uint8_t reasonLen;
-
-	msg0Reader.Read((uint8_t &)(mData.Result));
-	msg0Reader.Read(reasonLen);
-	msg0Reader.Read(mData.Version.Major);
-	msg0Reader.Read(mData.Version.Minor);
-	msg0Reader.Read(mData.AdditionalWordCount);
-
-	const auto additionalSize = 4 * mData.AdditionalWordCount;
-
-	{
-		auto msg1Reader = BlobReader(channel.Receive(additionalSize), channel.GetEndian());
-		const auto extraSize = additionalSize - reasonLen;
-
-		mData.Reason.resize(reasonLen);
-		mData.Extra.resize(extraSize);
-
-		msg1Reader.Read(array_proxy(mData.Reason.data(), reasonLen));
-		msg1Reader.Read(array_proxy(mData.Extra.data(), extraSize));
-	}
-}
-
-void SetupResponse::Write(Channel &channel)
-{
-	auto blobWriter = BlobWriter(channel.GetEndian());
-
-	const uint8_t reasonLen = mData.Reason.size();
-
-	blobWriter.Write((const uint8_t &)(mData.Result));
-	blobWriter.Write(reasonLen);
-	blobWriter.Write(mData.Version.Major);
-	blobWriter.Write(mData.Version.Minor);
-	blobWriter.Write(mData.AdditionalWordCount);
-
-	blobWriter.Write(array_view(mData.Reason.data(), reasonLen));
-	blobWriter.Write(array_view(mData.Extra.data(), mData.Extra.size()));
-
-	channel.Send(blobWriter.Build());
-}
-
 SetupResponse SetupHandler::Handle(Client &client, const SetupRequest &request)
 {
-	client.GetServerChannel().SendSetup(request);
-	return SetupResponse(client.GetServerChannel());
+	return client.GetTrueServer().Setup(request);
 }

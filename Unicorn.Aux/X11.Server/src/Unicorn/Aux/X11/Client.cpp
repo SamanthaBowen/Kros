@@ -90,30 +90,13 @@ namespace
 Client::Client(Server *server, int fd) :
 	mServer(server),
 	mRunning(true),
-	mClientFd(fd),
-	mServerFd()
+	mClientFd(fd)
 {
-	utf8 x0Path = "/tmp/.X11-unix/X0";
-
-	mServerFd = socket(AF_UNIX, SOCK_STREAM, 0);
-	sockaddr_un socketAddr;
-	socketAddr.sun_family = AF_UNIX;
-	strncpy(socketAddr.sun_path, x0Path.c_str(), sizeof(socketAddr.sun_path)/sizeof(char));
-
-	check(connect(mServerFd, (const sockaddr*)(&socketAddr), sizeof(socketAddr)));
-
 	mClientChannel =
 		make_unique<Channel>
 		(
 			[this](auto b, auto s) { return TryRead(mClientFd, b, s); },
 			[this](auto b, auto s) { Write(mClientFd, b, s); }
-		);
-
-	mServerChannel =
-		make_unique<Channel>
-		(
-			[this](auto b, auto s) { return TryRead(mServerFd, b, s); },
-			[this](auto b, auto s) { Write(mServerFd, b, s); }
 		);
 
 	//fcntl(mClientFd, F_SETFD, O_NONBLOCK);
@@ -126,7 +109,6 @@ Client::~Client()
 	mRunning = false;
 	mThread.join();
 	close(mClientFd);
-	close(mServerFd);
 
 	mServer->mClients.erase(this);
 }
@@ -230,7 +212,7 @@ void Client::HandleThread()
 		{
 			ResponseHeader header;
 
-			if (TryForward(mServerFd, mClientFd, &header, sizeof(header)))
+			if (TryForward(mTrueServer.mFd, mClientFd, &header, sizeof(header)))
 			{
 				switch (header.Type)
 				{
@@ -238,7 +220,7 @@ void Client::HandleThread()
 					{
 						ErrorSubheader subheader;
 
-						while (!TryForward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
+						while (!TryForward(mTrueServer.mFd, mClientFd, &subheader, sizeof(subheader)))
 							;
 
 						/*
@@ -256,7 +238,7 @@ void Client::HandleThread()
 					{
 						ReplySubheader subheader;
 
-						while (!TryForward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
+						while (!TryForward(mTrueServer.mFd, mClientFd, &subheader, sizeof(subheader)))
 							;
 
 						cout
@@ -267,7 +249,7 @@ void Client::HandleThread()
 						auto extraLength = 4 * subheader.AdditionalWordCount;
 						unique_ptr<char[]> extra = unique_ptr<char[]>(new char[extraLength]);
 
-						while (!TryForward(mServerFd, mClientFd, extra.get(), extraLength))
+						while (!TryForward(mTrueServer.mFd, mClientFd, extra.get(), extraLength))
 							;
 					}
 						break;
@@ -275,7 +257,7 @@ void Client::HandleThread()
 					{
 						GenericEventSubheader subheader;
 
-						while (!TryForward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
+						while (!TryForward(mTrueServer.mFd, mClientFd, &subheader, sizeof(subheader)))
 							;
 
 						cout << "XGE Event" << endl;
@@ -286,7 +268,7 @@ void Client::HandleThread()
 					{
 						EventSubheader subheader;
 
-						while (!TryForward(mServerFd, mClientFd, &subheader, sizeof(subheader)))
+						while (!TryForward(mTrueServer.mFd, mClientFd, &subheader, sizeof(subheader)))
 							;
 
 						cout << "Event: " << int(header.Type) << endl;

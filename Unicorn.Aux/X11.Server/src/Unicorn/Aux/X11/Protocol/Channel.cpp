@@ -5,7 +5,8 @@
 #include "BlobReader.hpp"
 #include "BlobWriter.hpp"
 #include "../SetupHandler.hpp"
-#include "../RequestHandler.hpp"
+#include "SetupRequest.hpp"
+#include "Request.hpp"
 
 using namespace std;
 using namespace boost::endian;
@@ -64,6 +65,44 @@ void Channel::Send(const Blob<ArbitrarySize> &blob)
 	//cout << "done!" << endl;
 }
 
+namespace
+{
+	void Read(BlobReader &reader, order &in)
+	{
+		char order;
+
+		reader.Read(order);
+
+		switch (order)
+		{
+			case 'B':
+				in = order::big;
+				break;
+			case 'l':
+				in = order::little;
+				break;
+			default:
+				in = order::native;
+				break;
+		}
+	}
+
+	void Write(BlobWriter &writer, order out)
+	{
+		switch (out)
+		{
+			case order::big:
+				writer.Write('B');
+				return;
+			case order::little:
+				writer.Write('l');
+				return;
+		}
+
+		// TODO: Error.
+	}
+}
+
 /*!
 	X11 Format:
 		uint8 ByteOrder
@@ -74,13 +113,12 @@ void Channel::Send(const Blob<ArbitrarySize> &blob)
 		string8 (len: uint16) AuthenticationData
 		uint8[2] Pad1
 */
-
 SetupRequest Channel::ReceiveSetup()
 {
 	SetupRequest setupRequest;
 	auto msg0Reader = BlobReader(Receive(1 + 1 + 2 + 2 + 2 + 2 + 2), mEndian);
 
-	msg0Reader.Read(setupRequest.mData.ByteOrder);
+	Read(msg0Reader, setupRequest.mData.ByteOrder);
 	mEndian = setupRequest.mData.ByteOrder;
 	msg0Reader.SetEndian(mEndian);
 
@@ -103,15 +141,14 @@ SetupRequest Channel::ReceiveSetup()
 
 		string &authProtocol = setupRequest.mData.AuthenticationProtocol;
 		string &authData = setupRequest.mData.AuthenticationData;
-		vector<char> &extra = setupRequest.mData.Extra;
+		Blob<ArbitrarySize> &extra = setupRequest.mData.Extra;
 
 		authProtocol.resize(authProtocolLen);
 		authData.resize(authDataLen);
-		extra.resize(extraSize);
 
 		msg1Reader.Read(array_proxy(authProtocol.data(), authProtocolLen));
 		msg1Reader.Read(array_proxy(authData.data(), authDataLen));
-		msg1Reader.Read(array_proxy(extra.data(), extraSize));
+		msg1Reader.Read(extra, extraSize);
 	}
 
 	return setupRequest;
@@ -126,7 +163,7 @@ void Channel::SendSetup(const SetupRequest &setupRequest)
 	const uint16_t authProtocolLen = setupRequest.mData.AuthenticationProtocol.size();
 	const uint16_t authDataLen = setupRequest.mData.AuthenticationData.size();
 
-	blobWriter.Write(setupRequest.mData.ByteOrder);
+	Write(blobWriter, setupRequest.mData.ByteOrder);
 	blobWriter.Write(setupRequest.mData.Pad0);
 	blobWriter.Write(setupRequest.mData.Version.Major);
 	blobWriter.Write(setupRequest.mData.Version.Minor);

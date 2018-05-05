@@ -37,7 +37,6 @@ namespace Protocol
 			void Read(uint16_t &in);
 			void Read(uint32_t &in);
 			void Read(uint64_t &in);
-			void Read(boost::endian::order &in);
 
 			template <typename T, size_t N>
 			void Read(T (&in)[N]);
@@ -50,6 +49,8 @@ namespace Protocol
 
 			template <auto Size>
 			void Read(detail::BlobImpl<Size> &blob);
+
+			void Read(detail::BlobImpl<ArbitrarySize> &in, size_t inSize);
 
 			template <size_t N>
 			void ReadPad();
@@ -115,6 +116,15 @@ namespace Protocol
 	void BlobReader::Read(detail::BlobImpl<Size> &blob)
 	{
 		ReadImpl(blob.size(), blob.data());
+	}
+
+	inline void BlobReader::Read(detail::BlobImpl<ArbitrarySize> &in, size_t inSize)
+	{
+		std::vector<char> inVec;
+		inVec.resize(inSize);
+
+		ReadImpl(inVec.size(), inVec.data());
+		in = detail::BlobImpl<ArbitrarySize>(inVec);
 	}
 
 	template <size_t N>

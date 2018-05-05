@@ -1,0 +1,55 @@
+#ifndef Unicorn_Aux_X11_Protocol_SetupRequest_hpp
+#define Unicorn_Aux_X11_Protocol_SetupRequest_hpp
+
+#include <string>
+#include <boost/endian/conversion.hpp>
+#include "Unicorn/Aux/X11/Version.hpp"
+#include "Blob.hpp"
+
+namespace Unicorn
+{
+namespace Aux
+{
+namespace X11
+{
+namespace Protocol
+{
+	class Channel;
+
+	/*!
+		X11 Format:
+			uint8 ByteOrder
+			uint8 Pad0
+			uint16 Version.Major
+			uint16 Version.Minor
+			string8 (len: uint16) AuthenticationProtocol
+			string8 (len: uint16) AuthenticationData
+			uint8[2] Pad1
+	*/
+	class SetupRequest
+	{
+		friend class Protocol::Channel;
+
+		public:
+			SetupRequest() = default;
+			SetupRequest(SetupRequest &&obj) = default;
+
+			~SetupRequest();
+		private:
+			struct Data
+			{
+				boost::endian::order ByteOrder;
+				uint8_t Pad0;
+				Version Version;
+				std::string AuthenticationProtocol;
+				std::string AuthenticationData;
+				uint8_t Pad1[2];
+				Blob<ArbitrarySize> Extra;
+			} mData;
+	};
+}
+}
+}
+}
+
+#endif

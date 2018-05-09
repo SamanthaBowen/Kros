@@ -1,0 +1,230 @@
+#ifndef Unicorn_Xr_Widgets_Features_SliderBase_hpp
+#define Unicorn_Xr_Widgets_Features_SliderBase_hpp
+
+#include <map>
+#include <vector>
+
+#include "Widget.hpp"
+#include "Unicorn/Xr/Flow/ContentDirection.hpp"
+#include "Unicorn/Xr/Parts/Cube.hpp"
+#include "Unicorn/Xr/Parts/Plane.hpp"
+#include "Unicorn/Xr/Sources/Source.hpp"
+#include "Unicorn/Xr/Sources/WrapperSource.hpp"
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace Widgets
+{
+	namespace detail
+	{
+		class SliderHandle;
+		class SliderTrackSegment;
+		class SliderTrackTick;
+	}
+
+	class SliderBase :
+		public Widget
+	{
+		public:
+			SliderBase();
+			SliderBase(const Utils::Text::utf8 &name);
+
+			Flow::ContentDirection GetDirection() const;
+			void SetDirection(const Flow::ContentDirection &direction);
+			std::shared_ptr<Sources::Source<Flow::ContentDirection>> GetDirectionSource() const;
+			void SetDirectionSource(const std::shared_ptr<Sources::Source<Flow::ContentDirection>> &directionSource);
+
+			double GetMinimum() const;
+			void SetMinimum(double minimum);
+			std::shared_ptr<Sources::Source<double>> GetMinimumSource() const;
+			void SetMinimumSource(const std::shared_ptr<Sources::Source<double>> &minimumSource);
+
+			double GetMaximum() const;
+			void SetMaximum(double maximum);
+			std::shared_ptr<Sources::Source<double>> GetMaximumSource() const;
+			void SetMaximumSource(const std::shared_ptr<Sources::Source<double>> &maximumSource);
+
+			bool GetSnapsToTicks() const;
+			void SetSnapsToTicks(bool snapsToTicks);
+			std::shared_ptr<Sources::Source<bool>> GetSnapsToTicksSource() const;
+			void SetSnapsToTicksSource(const std::shared_ptr<Sources::Source<bool>> &snapsToTicksSource);
+
+			std::shared_ptr<detail::SliderHandle> CreateHandle();
+
+			template <typename H>
+			boost::signals2::connection AddTickGrabbedHandler(H &&handler)
+			{
+				return mTickGrabbed.connect(std::forward<H>(handler));
+			}
+
+			template <typename H>
+			boost::signals2::connection AddSegmentGrabbedHandler(H &&handler)
+			{
+				return mSegmentGrabbed.connect(std::forward<H>(handler));
+			}
+		protected:
+			boost::signals2::signal
+			<
+				void
+				(
+					const std::shared_ptr<detail::SliderTrackTick> &tick,
+					const std::shared_ptr<Gestures::Grab> &grab
+				)
+			> mTickGrabbed;
+
+			boost::signals2::signal
+			<
+				void
+				(
+					const std::shared_ptr<detail::SliderTrackSegment> &segment,
+					const std::shared_ptr<Gestures::Grab> &grab
+				)
+			> mSegmentGrabbed;
+
+			double SnapValueToNearestTick(double value);
+
+			// TODO: std::pair<double, double> GetFillingRange();
+			// TODO: void SetFillingRange(std::pair<double, double> range);
+		private:
+			Sources::WrapperSource<Flow::ContentDirection> mDirectionSource;
+			Sources::WrapperSource<double> mMinimumSource;
+			Sources::WrapperSource<double> mMaximumSource;
+			Sources::WrapperSource<bool> mSnapsToTicksSource;
+
+			std::vector<std::shared_ptr<detail::SliderHandle>> mHandles;
+			std::shared_ptr<Parts::Plane> mTrackStart;
+			std::shared_ptr<Parts::Plane> mTrackEnd;
+			std::vector<std::shared_ptr<detail::SliderTrackSegment>> mTrackSegments;
+			std::shared_ptr<detail::SliderTrackTick> mTrackTickStart;
+			std::shared_ptr<detail::SliderTrackTick> mTrackTickEnd;
+			std::map<double, std::shared_ptr<detail::SliderTrackTick>> mTrackTicksExtra;
+			std::shared_ptr<Parts::Cube> mFilling;
+
+			// Primary aligned, not directed
+			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
+			E Pa(const V &vec) const;
+			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
+			E &Pa(V &vec) const;
+
+			// Primary directed, not just aligned
+			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
+			E Pd(const V &vec) const;
+
+			double GetMinimumNocrash() const;
+			double GetMaximumNocrash() const;
+
+			// Physical Properties Changed
+			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
+			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+			virtual void HandleThemeChanged() override;
+
+			// Values Changed
+			void HandleHandleValueChanged
+			(
+				detail::SliderHandle *handle,
+				std::optional<double> oldValue, std::optional<double> newValue
+			);
+			void HandleMinOrMaxChanged();
+			void HandleSnapsToTicksChanged();
+
+			// Parts Events
+			void HandleHandleMoved
+			(
+				detail::SliderHandle *handle,
+				const Pose &oldPose, const Pose &newPose
+			);
+			void HandleHandleReleased(detail::SliderHandle *handle);
+			void HandleTickGrabbed(detail::SliderTrackTick *tick, const std::shared_ptr<Gestures::Grab> &grab);
+			void HandleSegmentGrabbed(detail::SliderTrackSegment *segment, const std::shared_ptr<Gestures::Grab> &grab);
+
+			void UpdateSizeSpecs();
+
+			void UpdateTrack();
+			void UpdateDirection();
+			void UpdateThicknesses();
+			void UpdateTrackArrangement();
+			void UpdateHandleArrangement(const std::shared_ptr<detail::SliderHandle> &handle);
+			void UpdateFillingArrangement();
+	};
+
+	template <typename V, typename E>
+	E SliderBase::Pa(const V &vec) const
+	{
+		switch (mDirectionSource.GetValue().GetOrientation(GetFlow()))
+		{
+			case Flow::ContentOrientation::Horizontal:
+			case Flow::ContentOrientation::Auto:
+				return boost::qvm::X(vec);
+			case Flow::ContentOrientation::Vertical:
+				return boost::qvm::Y(vec);
+		}
+	}
+
+	template <typename V, typename E>
+	E &SliderBase::Pa(V &vec) const
+	{
+		switch (mDirectionSource.GetValue().GetOrientation(GetFlow()))
+		{
+			case Flow::ContentOrientation::Horizontal:
+			case Flow::ContentOrientation::Auto:
+				return boost::qvm::X(vec);
+			case Flow::ContentOrientation::Vertical:
+				return boost::qvm::Y(vec);
+		}
+	}
+
+	template <typename V, typename E>
+	E SliderBase::Pd(const V &vec) const
+	{
+		const auto physicalDirection = mDirectionSource.GetValue().GetPhysicalDirection(GetFlow());
+
+		switch (physicalDirection.Axis)
+		{
+			case Flow::ContentAxis::X:
+				switch (physicalDirection.LinearDirection)
+				{
+					case Flow::ContentLinearDirection::Decreasing:
+						return -boost::qvm::X(vec);
+					case Flow::ContentLinearDirection::Increasing:
+						return boost::qvm::X(vec);
+					case Flow::ContentLinearDirection::Auto:
+						throw std::invalid_argument("Argument must be a Physical Content Direction");
+				}
+				break;
+			case Flow::ContentAxis::Y:
+				switch (physicalDirection.LinearDirection)
+				{
+					case Flow::ContentLinearDirection::Decreasing:
+						return -boost::qvm::Y(vec);
+					case Flow::ContentLinearDirection::Increasing:
+						return boost::qvm::Y(vec);
+					case Flow::ContentLinearDirection::Auto:
+						throw std::invalid_argument("Argument must be a Physical Content Direction");
+				}
+				break;
+			case Flow::ContentAxis::Z:
+				switch (physicalDirection.LinearDirection)
+				{
+					case Flow::ContentLinearDirection::Decreasing:
+						return -boost::qvm::Z(vec);
+					case Flow::ContentLinearDirection::Increasing:
+						return boost::qvm::Z(vec);
+					case Flow::ContentLinearDirection::Auto:
+						throw std::invalid_argument("Argument must be a Physical Content Direction");
+				}
+				break;
+			case Flow::ContentAxis::LogicalPrimary:
+			case Flow::ContentAxis::LogicalSecondary:
+			case Flow::ContentAxis::LogicalTertiary:
+				throw std::invalid_argument("Argument must be a Physical Content Direction");
+		}
+
+		throw std::invalid_argument("Invalid enum value");
+	}
+}
+}
+}
+
+#endif

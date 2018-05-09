@@ -4,10 +4,8 @@
 #include <map>
 #include <vector>
 
-#include "Feature.hpp"
-#include "Unicorn/Xr/Flow/ContentDirection.hpp"
-#include "Unicorn/Xr/Parts/Cube.hpp"
-#include "Unicorn/Xr/Parts/Plane.hpp"
+#include "Unicorn/Xr/Widgets/SliderBase.hpp"
+#include "WrapperFeature.hpp"
 
 namespace Unicorn
 {
@@ -17,18 +15,12 @@ namespace Widgets
 {
 namespace Features
 {
-	namespace detail
-	{
-		class SliderHandle;
-		class SliderTrackSegment;
-		class SliderTrackTick;
-	}
-
+	// TODO: Rename to Slider or ValueSlider?
 	/*!
 		\brief A slider bar that binds to a number value, given a minimum and a maximum.
 	*/
 	class SliderBar :
-		public Feature<double>
+		public WrapperFeature<double, SliderBase>
 	{
 		public:
 			SliderBar();
@@ -55,19 +47,10 @@ namespace Features
 			std::shared_ptr<Sources::Source<bool>> GetSnapsToTicksSource() const;
 			void SetSnapsToTicksSource(const std::shared_ptr<Sources::Source<bool>> &snapsToTicksSource);
 		private:
-			Sources::WrapperSource<Flow::ContentDirection> mDirectionSource;
-			Sources::WrapperSource<double> mMinimumSource;
-			Sources::WrapperSource<double> mMaximumSource;
-			Sources::WrapperSource<bool> mSnapsToTicksSource;
+			boost::signals2::connection mInnerTickGrabbedConnection;
+			boost::signals2::connection mInnerSegmentGrabbedConnection;
 
-			std::shared_ptr<detail::SliderHandle> mHandle;
-			std::shared_ptr<Parts::Plane> mTrackStart;
-			std::shared_ptr<Parts::Plane> mTrackEnd;
-			std::vector<std::shared_ptr<detail::SliderTrackSegment>> mTrackSegments;
-			std::shared_ptr<detail::SliderTrackTick> mTrackTickStart;
-			std::shared_ptr<detail::SliderTrackTick> mTrackTickEnd;
-			std::map<double, std::shared_ptr<detail::SliderTrackTick>> mTrackTicksExtra;
-			std::shared_ptr<Parts::Cube> mFilling;
+			std::shared_ptr<Widgets::detail::SliderHandle> mHandle;
 
 			// Primary aligned, not directed
 			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
@@ -75,38 +58,14 @@ namespace Features
 			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
 			E &Pa(V &vec) const;
 
-			// Primary directed, not just aligned
-			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
-			E Pd(const V &vec) const;
-
-			double GetValueNocrash() const;
-			double GetMinimumNocrash() const;
-			double GetMaximumNocrash() const;
-
-			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
-			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
-			virtual void HandleThemeChanged() override;
-			virtual void HandleValueChanged(const std::optional<double> &oldValue, const std::optional<double> &newValue) override;
-			void HandleMinOrMaxChanged();
-			void HandleSnapsToTicksChanged();
-			void HandleSliderHandleMoved(const Pose &oldPose, const Pose &newPose);
-			void HandleSliderHandleReleased();
-			void HandleTickGrabbed(detail::SliderTrackTick *tick, const std::shared_ptr<Gestures::Grab> &grab);
-
-			void UpdateSizeSpecs();
-			void UpdateSliderHandlePose();
-			void UpdateDirection();
-			void UpdateTrackEnds();
-			void UpdateTrack();
-			void UpdateTrackArrangement();
-
-			double SnapValueToNearestTick(double value);
+			void HandleTickGrabbed(const std::shared_ptr<Widgets::detail::SliderTrackTick> &tick, const std::shared_ptr<Gestures::Grab> &grab);
+			void HandleSegmentGrabbed(const std::shared_ptr<Widgets::detail::SliderTrackSegment> &segment, const std::shared_ptr<Gestures::Grab> &grab);
 	};
 
 	template <typename V, typename E>
 	E SliderBar::Pa(const V &vec) const
 	{
-		switch (mDirectionSource.GetValue().GetOrientation(GetFlow()))
+		switch (GetDirection().GetOrientation(GetFlow()))
 		{
 			case Flow::ContentOrientation::Horizontal:
 			case Flow::ContentOrientation::Auto:
@@ -119,7 +78,7 @@ namespace Features
 	template <typename V, typename E>
 	E &SliderBar::Pa(V &vec) const
 	{
-		switch (mDirectionSource.GetValue().GetOrientation(GetFlow()))
+		switch (GetDirection().GetOrientation(GetFlow()))
 		{
 			case Flow::ContentOrientation::Horizontal:
 			case Flow::ContentOrientation::Auto:
@@ -127,55 +86,6 @@ namespace Features
 			case Flow::ContentOrientation::Vertical:
 				return boost::qvm::Y(vec);
 		}
-	}
-
-	template <typename V, typename E>
-	E SliderBar::Pd(const V &vec) const
-	{
-		const auto physicalDirection = mDirectionSource.GetValue().GetPhysicalDirection(GetFlow());
-
-		switch (physicalDirection.Axis)
-		{
-			case Flow::ContentAxis::X:
-				switch (physicalDirection.LinearDirection)
-				{
-					case Flow::ContentLinearDirection::Decreasing:
-						return -boost::qvm::X(vec);
-					case Flow::ContentLinearDirection::Increasing:
-						return boost::qvm::X(vec);
-					case Flow::ContentLinearDirection::Auto:
-						throw std::invalid_argument("Argument must be a Physical Content Direction");
-				}
-				break;
-			case Flow::ContentAxis::Y:
-				switch (physicalDirection.LinearDirection)
-				{
-					case Flow::ContentLinearDirection::Decreasing:
-						return -boost::qvm::Y(vec);
-					case Flow::ContentLinearDirection::Increasing:
-						return boost::qvm::Y(vec);
-					case Flow::ContentLinearDirection::Auto:
-						throw std::invalid_argument("Argument must be a Physical Content Direction");
-				}
-				break;
-			case Flow::ContentAxis::Z:
-				switch (physicalDirection.LinearDirection)
-				{
-					case Flow::ContentLinearDirection::Decreasing:
-						return -boost::qvm::Z(vec);
-					case Flow::ContentLinearDirection::Increasing:
-						return boost::qvm::Z(vec);
-					case Flow::ContentLinearDirection::Auto:
-						throw std::invalid_argument("Argument must be a Physical Content Direction");
-				}
-				break;
-			case Flow::ContentAxis::LogicalPrimary:
-			case Flow::ContentAxis::LogicalSecondary:
-			case Flow::ContentAxis::LogicalTertiary:
-				throw std::invalid_argument("Argument must be a Physical Content Direction");
-		}
-
-		throw std::invalid_argument("Invalid enum value");
 	}
 }
 }

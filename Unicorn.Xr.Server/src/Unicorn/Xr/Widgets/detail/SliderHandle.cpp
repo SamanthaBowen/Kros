@@ -15,9 +15,10 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Parts;
-using namespace Unicorn::Xr::Widgets::Features::detail;
+using namespace Unicorn::Xr::Widgets::detail;
 
 SliderHandle::SliderHandle() :
+	mWrapperSource(make_shared<Sources::StorageSource<double>>()),
 	mIsEnabled(true),
 	mOrientation(ContentOrientation::Horizontal),
 	mMinPa(),
@@ -55,6 +56,24 @@ ContentOrientation SliderHandle::GetFlowOrientation() const
 void SliderHandle::SetFlowOrientation(ContentOrientation orientation)
 {
 	mOrientation = orientation;
+}
+
+double SliderHandle::GetValue()
+{
+	return mWrapperSource.GetValue();
+}
+
+double SliderHandle::GetValueNocrash()
+{
+	if (auto value = mWrapperSource.TryGetValue())
+		return *value;
+	else
+		return 0;
+}
+
+void SliderHandle::SetValue(double value)
+{
+	mWrapperSource.SetValue(value);
 }
 
 void SliderHandle::SetMinPa(double minPa)
@@ -104,6 +123,7 @@ void SliderHandle::DetachGrab()
 	mGrabMoveConnection.disconnect();
 	mGrab = nullptr;
 	mCube->SetHighlighted(false);
+	mGrabMoveExcess = 0;
 
 	mGrabDetached();
 }

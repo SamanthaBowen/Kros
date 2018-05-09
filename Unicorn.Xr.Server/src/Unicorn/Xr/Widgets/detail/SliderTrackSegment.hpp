@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Widgets_Features_detail_SliderTrackSegment_hpp
-#define Unicorn_Xr_Widgets_Features_detail_SliderTrackSegment_hpp
+#ifndef Unicorn_Xr_Widgets_detail_SliderTrackSegment_hpp
+#define Unicorn_Xr_Widgets_detail_SliderTrackSegment_hpp
 
 #include "Unicorn/Xr/Flow/ContentOrientation.hpp"
 #include "Unicorn/Xr/Parts/Plane.hpp"
@@ -11,16 +11,20 @@ namespace Xr
 {
 namespace Widgets
 {
-namespace Features
-{
-	class SliderBar;
+	class SliderBase;
+
+	namespace Features
+	{
+		class SliderBar;
+	}
 
 	namespace detail
 	{
 		class SliderTrackSegment :
 			public Widget
 		{
-			friend class Features::SliderBar;
+			friend class Widgets::SliderBase;
+			friend Features::SliderBar;
 
 			public:
 				SliderTrackSegment(Flow::ContentOrientation orientation);
@@ -45,7 +49,6 @@ namespace Features
 				void UpdateParts();
 		};
 	}
-}
 }
 }
 }

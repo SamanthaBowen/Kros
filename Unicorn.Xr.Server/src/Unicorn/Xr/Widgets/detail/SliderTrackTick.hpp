@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Widgets_Features_detail_SliderTrackTick_hpp
-#define Unicorn_Xr_Widgets_Features_detail_SliderTrackTick_hpp
+#ifndef Unicorn_Xr_Widgets_detail_SliderTrackTick_hpp
+#define Unicorn_Xr_Widgets_detail_SliderTrackTick_hpp
 
 #include "Unicorn/Xr/Flow/ContentOrientation.hpp"
 #include "Unicorn/Xr/Parts/Plane.hpp"
@@ -11,15 +11,19 @@ namespace Xr
 {
 namespace Widgets
 {
-namespace Features
-{
-	class SliderBar;
+	class SliderBase;
+
+	namespace Features
+	{
+		class SliderBar;
+	}
 
 	namespace detail
 	{
 		class SliderTrackTick :
 			public Widget
 		{
+			friend Widgets::SliderBase;
 			friend Features::SliderBar;
 
 			public:
@@ -50,7 +54,6 @@ namespace Features
 				void UpdateParts();
 		};
 	}
-}
 }
 }
 }

@@ -1,0 +1,511 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
+#include "SliderBase.hpp"
+
+#include <limits>
+#include "detail/SliderHandle.hpp"
+#include "detail/SliderTrackSegment.hpp"
+#include "detail/SliderTrackTick.hpp"
+
+using namespace std;
+using namespace std::placeholders;
+using namespace boost::qvm;
+
+using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Text;
+
+using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Parts;
+using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Widgets;
+using namespace Unicorn::Xr::Widgets::detail;
+
+// TODO: Overhaul Passing Grabs from one Widget to another.
+
+SliderBase::SliderBase() :
+	SliderBase("Slider Base")
+{
+}
+
+SliderBase::SliderBase(const utf8 &name) :
+	Widget(name),
+	mDirectionSource(ContentDirection::Next),
+	mMinimumSource(make_shared<StorageSource<double>>(0.0)),
+	mMaximumSource(make_shared<StorageSource<double>>(1.0)),
+	mSnapsToTicksSource(make_shared<StorageSource<bool>>(false)),
+	mTrackStart(AddChild(yield_shared(new Plane(true)))),
+	mTrackEnd(AddChild(yield_shared(new Plane(true)))),
+	mTrackTickStart(AddChild(yield_shared(new SliderTrackTick()))),
+	mTrackTickEnd(AddChild(yield_shared(new SliderTrackTick()))),
+	mFilling(AddChild(yield_shared(new Cube())))
+{
+	mDirectionSource.AddValueChangedHandler(bind(&SliderBase::UpdateDirection, this));
+
+	auto minOrMaxChangedHandler = bind(&SliderBase::HandleMinOrMaxChanged, this);
+
+	mMinimumSource.AddValueChangedHandler(minOrMaxChangedHandler);
+	mMaximumSource.AddValueChangedHandler(minOrMaxChangedHandler);
+	mSnapsToTicksSource.AddValueChangedHandler(bind(&SliderBase::HandleSnapsToTicksChanged, this));
+
+	const auto handleTickGrabbed = &SliderBase::HandleTickGrabbed;
+
+	mTrackTickStart->mGrabStarted.connect(bind(handleTickGrabbed, this, mTrackTickStart.get(), _1));
+	mTrackTickEnd->mGrabStarted.connect(bind(handleTickGrabbed, this, mTrackTickEnd.get(), _1));
+
+	UpdateTrack();
+}
+
+ContentDirection SliderBase::GetDirection() const
+{
+	return mDirectionSource.GetValue();
+}
+
+void SliderBase::SetDirection(const ContentDirection &direction)
+{
+	mDirectionSource.SetValue(direction);
+}
+
+shared_ptr<Source<ContentDirection>> SliderBase::GetDirectionSource() const
+{
+	return mDirectionSource.GetInnerSource();
+}
+
+void SliderBase::SetDirectionSource(const shared_ptr<Source<ContentDirection>> &directionSource)
+{
+	mDirectionSource.SetInnerSource(directionSource);
+}
+
+double SliderBase::GetMinimum() const
+{
+	return mMinimumSource.GetValue();
+}
+
+void SliderBase::SetMinimum(double minimum)
+{
+	mMinimumSource.SetValue(minimum);
+}
+
+shared_ptr<Source<double>> SliderBase::GetMinimumSource() const
+{
+	return mMinimumSource.GetInnerSource();
+}
+
+void SliderBase::SetMinimumSource(const std::shared_ptr<Source<double>> &minimumSource)
+{
+	mMinimumSource.SetInnerSource(minimumSource);
+}
+
+double SliderBase::GetMaximum() const
+{
+	return mMaximumSource.GetValue();
+}
+
+void SliderBase::SetMaximum(double maximum)
+{
+	mMaximumSource.SetValue(maximum);
+}
+
+shared_ptr<Source<double>> SliderBase::GetMaximumSource() const
+{
+	return mMaximumSource.GetInnerSource();
+}
+
+void SliderBase::SetMaximumSource(const std::shared_ptr<Source<double>> &maximumSource)
+{
+	mMaximumSource.SetInnerSource(maximumSource);
+}
+
+double SliderBase::GetMinimumNocrash() const
+{
+	if (auto minimum = mMinimumSource.TryGetValue())
+		return *minimum;
+	else
+		return 0;
+}
+
+double SliderBase::GetMaximumNocrash() const
+{
+	if (auto maximum = mMaximumSource.TryGetValue())
+		return *maximum;
+	else
+		return 0;
+}
+
+bool SliderBase::GetSnapsToTicks() const
+{
+	return mSnapsToTicksSource.GetValue();
+}
+
+void SliderBase::SetSnapsToTicks(bool snapsToTicks)
+{
+	mSnapsToTicksSource.SetValue(snapsToTicks);
+}
+
+shared_ptr<Source<bool>> SliderBase::GetSnapsToTicksSource() const
+{
+	return mSnapsToTicksSource.GetInnerSource();
+}
+
+void SliderBase::SetSnapsToTicksSource(const std::shared_ptr<Source<bool>> &snapsToTicksSource)
+{
+	mSnapsToTicksSource.SetInnerSource(snapsToTicksSource);
+}
+
+shared_ptr<SliderHandle> SliderBase::CreateHandle()
+{
+	auto handle = AddChild(yield_shared(new SliderHandle()));
+
+	mHandles.push_back(handle);
+
+	handle->AddPoseChangedHandler(bind(&SliderBase::HandleHandleMoved, this, handle.get(), _1, _2));
+	handle->mWrapperSource.AddValueChangedHandler(bind(&SliderBase::HandleHandleValueChanged, this, handle.get(), _1, _2));
+	handle->mGrabDetached.connect(bind(&SliderBase::HandleHandleReleased, this, handle.get()));
+
+	return handle;
+}
+
+double SliderBase::SnapValueToNearestTick(double value)
+{
+	// TODO: Should this functaion snap regardless of SnapsToTicks's current value?
+
+	if (GetSnapsToTicks())
+	{
+		double minVal = GetMinimumNocrash();
+		double maxVal = GetMaximumNocrash();
+
+		auto lowerItr = mTrackTicksExtra.lower_bound(value);
+		auto upperItr = mTrackTicksExtra.upper_bound(value);
+
+		pair<double, std::shared_ptr<SliderTrackTick>> lower;
+		pair<double, std::shared_ptr<SliderTrackTick>> upper;
+
+		if (lowerItr != mTrackTicksExtra.end())
+			--lowerItr;
+
+		if (lowerItr != mTrackTicksExtra.end())
+			lower = *lowerItr;
+		else
+			lower = make_pair(minVal, mTrackTickStart);
+
+		if (upperItr != mTrackTicksExtra.end())
+			upper = *upperItr;
+		else
+			upper = make_pair(maxVal, mTrackTickEnd);
+
+		double breakingPoint = (lower.first + upper.first)/2;
+
+		if (value < breakingPoint)
+			return lower.first;
+		else
+			return upper.first;
+	}
+	else
+		return value;
+}
+
+void SliderBase::HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow)
+{
+	UpdateDirection();
+}
+
+void SliderBase::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+{
+	UpdateTrackArrangement();
+}
+
+void SliderBase::HandleThemeChanged()
+{
+	UpdateSizeSpecs();
+	UpdateThicknesses();
+	UpdateTrackArrangement();
+}
+
+void SliderBase::HandleHandleValueChanged(SliderHandle *handle, optional<double> oldValue, optional<double> newValue)
+{
+	UpdateHandleArrangement(static_pointer_cast<SliderHandle>(handle->shared_from_this()));
+	UpdateFillingArrangement();
+}
+
+void SliderBase::HandleMinOrMaxChanged()
+{
+	UpdateTrackArrangement();
+}
+
+void SliderBase::HandleSnapsToTicksChanged()
+{
+	// TODO: This whole class does a poor job handling readonly sources. Fix it.
+
+	if (GetSnapsToTicks())
+	{
+		for (const auto &handle : mHandles)
+			handle->SetValue(SnapValueToNearestTick(handle->GetValue()));
+	}
+}
+
+void SliderBase::HandleHandleMoved(SliderHandle *handle, const Pose &oldPose, const Pose &newPose)
+{
+	if (handle->GetIsGrabbed() && (oldPose != newPose))
+	{
+		double minPa = Pa(mTrackTickStart->GetPosition());
+		double rangePa = Pa(mTrackTickEnd->GetPosition()) - minPa;
+		double ratio = (Pa(handle->GetPosition()) - minPa)/rangePa;
+		double minVal = GetMinimum();
+		double value = ratio * (GetMaximum() - minVal) + minVal;
+
+		// TODO: Should SnapValueToNearestTick snap regardless of SnapsToTicks's current value?
+		handle->SetValue(SnapValueToNearestTick(value));
+	}
+}
+
+void SliderBase::HandleHandleReleased(SliderHandle *handle)
+{
+	if (GetSnapsToTicks())
+	{
+		handle->SetValue(SnapValueToNearestTick(handle->GetValue()));
+
+		UpdateHandleArrangement(static_pointer_cast<SliderHandle>(handle->shared_from_this()));
+	}
+}
+
+void SliderBase::HandleTickGrabbed(SliderTrackTick *tick, const shared_ptr<Grab> &grab)
+{
+	mTickGrabbed(static_pointer_cast<SliderTrackTick>(tick->shared_from_this()), grab);
+}
+
+void SliderBase::HandleSegmentGrabbed(SliderTrackSegment *segment, const shared_ptr<Grab> &grab)
+{
+	mSegmentGrabbed(static_pointer_cast<SliderTrackSegment>(segment->shared_from_this()), grab);
+}
+
+void SliderBase::UpdateSizeSpecs()
+{
+	const double inf = numeric_limits<double>::infinity();
+
+	auto &&theme = GetTheme();
+	double height = theme->GetSliderHandleHeight();
+	double depth = theme->GetSliderHandleDepth();
+	ContentOrientation orientation = GetDirection().GetOrientation(GetFlow());
+
+	switch (orientation)
+	{
+		case ContentOrientation::Horizontal:
+		case ContentOrientation::Auto:
+			SetMinimumSize(0, height, depth);
+			SetMaximumSize(inf, height, depth);
+			SetPreferredSize(4 * height, height, depth);
+			break;
+		case ContentOrientation::Vertical:
+			SetMinimumSize(height, 0, depth);
+			SetMaximumSize(height, inf, depth);
+			SetPreferredSize(height, 4 * height, depth);
+			break;
+	}
+}
+
+void SliderBase::UpdateTrack()
+{
+	ContentOrientation orientation = GetDirection().GetOrientation(GetFlow());
+
+	for (auto &&segment : mTrackSegments)
+		RemoveChild(segment);
+
+	mTrackSegments.clear();
+
+	for (auto &&tick : mTrackTicksExtra)
+		RemoveChild(tick.second);
+
+	mTrackTicksExtra.clear();
+
+	// TODO: Create extra ticks.
+
+	// ticks count = 1 (start tick) + extra ticks count + 1 (end tick) = extra ticks count + 2
+	// segment count = ticks count - 1 = extra ticks count + 1
+	for (size_t i = 0; i < mTrackTicksExtra.size() + 1; ++i)
+	{
+		auto segment = AddChild(yield_shared(new SliderTrackSegment(orientation)));
+
+		segment->mGrabStarted.connect(bind(&SliderBase::HandleSegmentGrabbed, this, segment.get(), _1));
+
+		mTrackSegments.push_back(segment);
+	}
+
+	UpdateDirection();
+}
+
+void SliderBase::UpdateDirection()
+{
+	ContentOrientation orientation = GetDirection().GetOrientation(GetFlow());
+
+	for (const auto &handle : mHandles)
+		handle->SetFlowOrientation(orientation);
+
+	for (const auto &segment : mTrackSegments)
+		segment->SetFlowOrientation(orientation);
+
+	mTrackTickStart->SetFlowOrientation(orientation);
+
+	for (const auto &tick : mTrackTicksExtra)
+		tick.second->SetFlowOrientation(orientation);
+
+	mTrackTickEnd->SetFlowOrientation(orientation);
+
+	UpdateSizeSpecs();
+	UpdateThicknesses();
+	UpdateTrackArrangement();
+}
+
+void SliderBase::UpdateThicknesses()
+{
+	auto &&theme = GetTheme();
+	double thickness = theme->GetSliderTrackThickness();
+
+	mTrackStart->SetSize({thickness, thickness, 0});
+	mTrackEnd->SetSize({thickness, thickness, 0});
+
+	// TODO: This should be based on ContentDirection, not ContentOrientation.
+
+	ContentOrientation orientation = GetDirection().GetOrientation(GetFlow());
+	const double tauDiv4 = acos(0.0);
+
+	switch (orientation)
+	{
+		case ContentOrientation::Horizontal:
+		default:
+			mTrackStart->SetOrientation(roty_quat(tauDiv4));
+			mTrackEnd->SetOrientation(roty_quat(-tauDiv4));
+			break;
+		case ContentOrientation::Vertical:
+			mTrackStart->SetOrientation(rotx_quat(tauDiv4));
+			mTrackEnd->SetOrientation(rotx_quat(-tauDiv4));
+			break;
+	}
+
+	auto fillingThickness = GetTheme()->GetSliderTrackFillingThickness();
+	mFilling->SetSize({fillingThickness, fillingThickness, fillingThickness});
+}
+
+namespace
+{
+	inline vec<double, 3> cwise_product(const vec<double, 3> &a, const vec<double, 3> &b)
+	{
+		return { X(a) * X(b), Y(a) * Y(b), Z(a) * Z(b) };
+	}
+
+	inline double cwise_product_sum(const vec<double, 3> &a, const vec<double, 3> &b)
+	{
+		return X(a) * X(b) + Y(a) * Y(b) + Z(a) * Z(b);
+	}
+}
+
+void SliderBase::UpdateTrackArrangement()
+{
+	// TODO: Optimize
+
+	auto theme = GetTheme();
+	const auto &flow = GetFlow();
+
+	auto handleLogicalSize =
+		vec<double, 3>
+		{
+			theme->GetSliderHandleThickness(),
+			theme->GetSliderHandleHeight(),
+			theme->GetSliderHandleDepth()
+		};
+
+	// TODO: Flow.FromLogicalToPhysicalSize
+	auto handlePhysicalSize =
+		flow.GetPrimaryPositivePhysicalVector() * X(handleLogicalSize) +
+		flow.GetSecondaryPositivePhysicalVector() * Y(handleLogicalSize) +
+		flow.GetTertiaryPositivePhysicalVector() * Z(handleLogicalSize);
+
+
+	double minVal = GetMinimumNocrash();
+	double maxVal = GetMaximumNocrash();
+
+	const auto dir = GetDirection().GetPhysicalVector(GetFlow());
+	const auto spanHalf = (GetSize() - handlePhysicalSize)/2;
+	const auto tickWidth = GetTheme()->GetSliderTrackTickThickness();
+
+	mTrackStart->SetPosition(cwise_product(-dir, spanHalf));
+	mTrackEnd->SetPosition(cwise_product(dir, spanHalf));
+
+	size_t segIndex = 0;
+	vec<double, 3> segStart;
+
+	mTrackTickStart->SetWidth(tickWidth);
+	mTrackTickStart->SetPosition(mTrackStart->GetPosition() + cwise_product(dir, mTrackTickStart->GetSize()/2));
+	mTrackTickEnd->SetWidth(tickWidth);
+	mTrackTickEnd->SetPosition(mTrackEnd->GetPosition() - cwise_product(dir, mTrackTickEnd->GetSize()/2));
+
+	for (const auto &handle : mHandles)
+	{
+		handle->SetMinPa(min(Pa(mTrackTickStart->GetPosition()), Pa(mTrackTickEnd->GetPosition())));
+		handle->SetMaxPa(max(Pa(mTrackTickStart->GetPosition()), Pa(mTrackTickEnd->GetPosition())));
+	}
+
+	segStart = mTrackTickStart->GetPosition() + cwise_product(dir, mTrackTickStart->GetSize()/2);
+
+	for (auto &&extraTickPair : mTrackTicksExtra)
+	{
+		auto &&extraTick = extraTickPair.second;
+
+		double ratio = (extraTickPair.first - minVal)/(maxVal - minVal);
+		extraTick->SetWidth(tickWidth);
+		extraTick->SetPosition((1.0 - ratio) * mTrackTickStart->GetPosition() + ratio * mTrackTickEnd->GetPosition());
+
+		double length = abs(cwise_product_sum(dir, extraTick->GetPosition() - segStart)) - cwise_product_sum(dir, extraTick->GetSize())/2;
+		mTrackSegments[segIndex]->SetLength(length);
+		mTrackSegments[segIndex]->SetPosition(segStart + length/2 * dir);
+
+		++segIndex;
+		segStart = extraTickPair.second->GetPosition() + cwise_product(dir, extraTickPair.second->GetSize()/2);
+	}
+
+	double length = abs(cwise_product_sum(dir, mTrackTickEnd->GetPosition() - segStart)) - cwise_product_sum(dir, mTrackTickEnd->GetSize())/2;
+	mTrackSegments[segIndex]->SetLength(length);
+	mTrackSegments[segIndex]->SetPosition(segStart + length/2 * dir);
+
+	for (const auto &handle : mHandles)
+		UpdateHandleArrangement(handle);
+
+	UpdateFillingArrangement();
+}
+
+void SliderBase::UpdateHandleArrangement(const shared_ptr<SliderHandle> &handle)
+{
+	if (!handle->GetIsGrabbed())
+	{
+		double value = handle->GetValueNocrash();
+		double min = GetMinimumNocrash();
+		double max = GetMaximumNocrash();
+
+		double ratio;
+
+		if ((max - min) != 0.0)
+			ratio = (value - min)/(max - min);
+		else
+			ratio = 0;
+
+		handle->SetPosition((1.0 - ratio) * mTrackTickStart->GetPosition() + ratio * mTrackTickEnd->GetPosition());
+	}
+}
+
+void SliderBase::UpdateFillingArrangement()
+{
+	// TODO: Make Filling into a Handle.
+
+	if (mHandles.size() <= 0)
+		return;
+
+	auto fillingPosition = mHandles.at(0)->GetPosition();
+	//Pa(fillingPosition) -= Pd(mHandle->GetSize())/2;
+	fillingPosition = (fillingPosition + mTrackTickStart->GetPosition())/2;
+
+	mFilling->SetPosition(fillingPosition);
+
+	auto fillingSize = mFilling->GetSize();
+	//Pa(fillingSize) = Pd(mHandle->GetPosition()) - Pd(mTrackTickStart->GetPosition()) - Pa(mHandle->GetSize())/2;
+	Pa(fillingSize) = Pd(mHandles.at(0)->GetPosition()) - Pd(mTrackTickStart->GetPosition());
+	mFilling->SetSize(fillingSize);
+}

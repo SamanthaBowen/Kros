@@ -8,7 +8,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Parts;
-using namespace Unicorn::Xr::Widgets::Features::detail;
+using namespace Unicorn::Xr::Widgets::detail;
 
 SliderTrackTick::SliderTrackTick() :
 	SliderTrackTick(ContentOrientation::Horizontal)

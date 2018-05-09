@@ -1,10 +1,10 @@
-#ifndef Unicorn_Xr_Widgets_Features_detail_SliderHandle_hpp
-#define Unicorn_Xr_Widgets_Features_detail_SliderHandle_hpp
+#ifndef Unicorn_Xr_Widgets_detail_SliderHandle_hpp
+#define Unicorn_Xr_Widgets_detail_SliderHandle_hpp
 
 #include "Unicorn/Xr/Flow/ContentOrientation.hpp"
 #include "Unicorn/Xr/Gestures/Grab.hpp"
 #include "Unicorn/Xr/Parts/Cube.hpp"
-#include "Unicorn/Xr/Widgets/Widget.hpp"
+#include "Unicorn/Xr/Widgets/Features/Feature.hpp"
 
 namespace Unicorn
 {
@@ -12,16 +12,20 @@ namespace Xr
 {
 namespace Widgets
 {
-namespace Features
-{
-	class SliderBar;
+	class SliderBase;
+
+	namespace Features
+	{
+		class SliderBar;
+	}
 
 	namespace detail
 	{
 		class SliderHandle :
-			public Widget
+			public Widget // TODO: inherit Feature<double>
 		{
-			friend class Features::SliderBar;
+			friend class Widgets::SliderBase;
+			friend Features::SliderBar;
 
 			public:
 				SliderHandle();
@@ -42,6 +46,8 @@ namespace Features
 			private:
 				boost::signals2::signal<void ()> mGrabDetached;
 
+				Sources::WrapperSource<double> mWrapperSource;
+
 				bool mIsEnabled;
 				Flow::ContentOrientation mOrientation;
 				double mMinPa;
@@ -59,6 +65,10 @@ namespace Features
 
 				template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
 				E &Pa(V &vec) const;
+
+				double GetValue();
+				double GetValueNocrash();
+				void SetValue(double value);
 
 				virtual void HandleThemeChanged() override;
 				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
@@ -97,7 +107,6 @@ namespace Features
 			}
 		}
 	}
-}
 }
 }
 }

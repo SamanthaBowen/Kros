@@ -16,7 +16,7 @@ namespace Widgets
 
 	namespace Features
 	{
-		class SliderBar;
+		class ScalarSlider;
 	}
 
 	namespace detail
@@ -25,7 +25,7 @@ namespace Widgets
 			public Widget // TODO: inherit Feature<double>
 		{
 			friend class Widgets::SliderBase;
-			friend Features::SliderBar;
+			friend Features::ScalarSlider;
 
 			public:
 				SliderHandle();
@@ -37,22 +37,23 @@ namespace Widgets
 				bool GetIsEnabled() const;
 				void SetIsEnabled(bool isEnabled);
 
+				// TODO: Event for PhysicalOrientation changing.
 				Flow::ContentOrientation GetFlowOrientation() const;
 				void SetFlowOrientation(Flow::ContentOrientation orientation);
 
 				// Primary aligned (not directed)
 				void SetMinPa(double minPa);
 				void SetMaxPa(double maxPa);
+			protected:
 			private:
 				boost::signals2::signal<void ()> mGrabDetached;
 
-				Sources::WrapperSource<double> mWrapperSource;
+				std::shared_ptr<Parts::Cube> mCube;
 
 				bool mIsEnabled;
 				Flow::ContentOrientation mOrientation;
 				double mMinPa;
 				double mMaxPa;
-				std::shared_ptr<Parts::Cube> mCube;
 
 				std::shared_ptr<Gestures::RelativeGrab> mGrab;
 				boost::signals2::connection mGrabUnmadeConnection;
@@ -66,19 +67,12 @@ namespace Widgets
 				template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
 				E &Pa(V &vec) const;
 
-				double GetValue();
-				double GetValueNocrash();
-				void SetValue(double value);
-
-				virtual void HandleThemeChanged() override;
 				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 
 				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
 				void AttachGrab(const std::shared_ptr<Gestures::Grab> &grab);
 				void DetachGrab();
 				void OnGrabMoved(const Pose &oldPose, const Pose &newPose);
-
-				void UpdateParts();
 		};
 
 		template <typename V, typename E>

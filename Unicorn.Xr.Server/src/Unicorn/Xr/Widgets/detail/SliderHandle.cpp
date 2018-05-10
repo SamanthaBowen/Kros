@@ -18,12 +18,11 @@ using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets::detail;
 
 SliderHandle::SliderHandle() :
-	mWrapperSource(make_shared<Sources::StorageSource<double>>()),
+	mCube(AddChild(yield_shared(new Cube()))),
 	mIsEnabled(true),
 	mOrientation(ContentOrientation::Horizontal),
 	mMinPa(),
 	mMaxPa(),
-	mCube(AddChild(make_shared<Cube>())),
 	mGrabMoveExcess(0.0)
 {
 }
@@ -58,24 +57,6 @@ void SliderHandle::SetFlowOrientation(ContentOrientation orientation)
 	mOrientation = orientation;
 }
 
-double SliderHandle::GetValue()
-{
-	return mWrapperSource.GetValue();
-}
-
-double SliderHandle::GetValueNocrash()
-{
-	if (auto value = mWrapperSource.TryGetValue())
-		return *value;
-	else
-		return 0;
-}
-
-void SliderHandle::SetValue(double value)
-{
-	mWrapperSource.SetValue(value);
-}
-
 void SliderHandle::SetMinPa(double minPa)
 {
 	mMinPa = minPa;
@@ -84,11 +65,6 @@ void SliderHandle::SetMinPa(double minPa)
 void SliderHandle::SetMaxPa(double maxPa)
 {
 	mMaxPa = maxPa;
-}
-
-void SliderHandle::HandleThemeChanged()
-{
-	UpdateParts();
 }
 
 void SliderHandle::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
@@ -184,23 +160,4 @@ void SliderHandle::OnGrabMoved(const Pose &oldPose, const Pose &newPose)
 	if (!GetGestureBoundingBox().Contains(newGrabPosition))
 		DetachGrab();
 	*/
-}
-
-void SliderHandle::UpdateParts()
-{
-	auto &&theme = GetTheme();
-	auto thickness = theme->GetSliderHandleThickness();
-	auto height = theme->GetSliderHandleHeight();
-	auto depth = theme->GetSliderHandleDepth();
-
-	switch (mOrientation)
-	{
-		case ContentOrientation::Horizontal:
-		default:
-			SetSize({thickness, height, depth});
-			break;
-		case ContentOrientation::Vertical:
-			SetSize({height, thickness, depth});
-			break;
-	}
 }

@@ -132,6 +132,7 @@ namespace Sources
 					ConfigureSets(inner, nullptr);
 			}
 		public:
+			// TODO: If Casting SFINAEs, use to_string.
 			template <typename U>
 			AdapterSource(std::shared_ptr<Source<U>> inner) :
 				AdapterSource(inner, [](auto &&u){ return T(u); }, [](auto &&t){ return U(t); })

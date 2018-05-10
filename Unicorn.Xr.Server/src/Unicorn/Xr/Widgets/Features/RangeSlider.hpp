@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Widgets_Features_SliderBar_hpp
-#define Unicorn_Xr_Widgets_Features_SliderBar_hpp
+#ifndef Unicorn_Xr_Widgets_Features_RangeSlider_hpp
+#define Unicorn_Xr_Widgets_Features_RangeSlider_hpp
 
 #include <map>
 #include <vector>
@@ -15,17 +15,17 @@ namespace Widgets
 {
 namespace Features
 {
-	// TODO: Rename to Slider or ValueSlider?
 	/*!
-		\brief A slider bar that binds to a number value, given a minimum and a maximum.
+		\brief A slider bar with two end handles that binds to a number range, given a minimum and a maximum.
 	*/
-	class SliderBar :
-		public WrapperFeature<double, SliderBase>
+	class RangeSlider :
+		public WrapperFeature<std::pair<double, double>, SliderBase>
 	{
 		public:
-			SliderBar();
-			SliderBar(const Utils::Text::utf8 &name);
-			SliderBar(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<double>> &source);
+			RangeSlider();
+			RangeSlider(const Utils::Text::utf8 &name);
+			RangeSlider(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<std::pair<double, double>>> &source);
+			RangeSlider(const std::shared_ptr<Sources::Source<std::pair<double, double>>> &source);
 
 			Flow::ContentDirection GetDirection() const;
 			void SetDirection(const Flow::ContentDirection &direction);
@@ -50,7 +50,9 @@ namespace Features
 			boost::signals2::connection mInnerTickGrabbedConnection;
 			boost::signals2::connection mInnerSegmentGrabbedConnection;
 
-			std::shared_ptr<Widgets::detail::SliderHandle> mHandle;
+			std::shared_ptr<Widgets::detail::SliderEndHandle> mHandleLower;
+			std::shared_ptr<Widgets::detail::SliderEndHandle> mHandleUpper;
+			std::shared_ptr<Widgets::detail::SliderMidHandle> mFilling;
 
 			// Primary aligned, not directed
 			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
@@ -63,7 +65,7 @@ namespace Features
 	};
 
 	template <typename V, typename E>
-	E SliderBar::Pa(const V &vec) const
+	E RangeSlider::Pa(const V &vec) const
 	{
 		switch (GetDirection().GetOrientation(GetFlow()))
 		{
@@ -76,7 +78,7 @@ namespace Features
 	}
 
 	template <typename V, typename E>
-	E &SliderBar::Pa(V &vec) const
+	E &RangeSlider::Pa(V &vec) const
 	{
 		switch (GetDirection().GetOrientation(GetFlow()))
 		{

@@ -20,6 +20,8 @@ namespace Widgets
 	namespace detail
 	{
 		class SliderHandle;
+		class SliderEndHandle;
+		class SliderMidHandle;
 		class SliderTrackSegment;
 		class SliderTrackTick;
 	}
@@ -51,7 +53,8 @@ namespace Widgets
 			std::shared_ptr<Sources::Source<bool>> GetSnapsToTicksSource() const;
 			void SetSnapsToTicksSource(const std::shared_ptr<Sources::Source<bool>> &snapsToTicksSource);
 
-			std::shared_ptr<detail::SliderHandle> CreateHandle();
+			std::shared_ptr<detail::SliderEndHandle> CreateEndHandle(std::shared_ptr<Sources::Source<double>> source);
+			std::shared_ptr<detail::SliderMidHandle> CreateMidHandle(std::shared_ptr<Sources::Source<std::pair<double, double>>> source);
 
 			template <typename H>
 			boost::signals2::connection AddTickGrabbedHandler(H &&handler)
@@ -84,23 +87,21 @@ namespace Widgets
 			> mSegmentGrabbed;
 
 			double SnapValueToNearestTick(double value);
-
-			// TODO: std::pair<double, double> GetFillingRange();
-			// TODO: void SetFillingRange(std::pair<double, double> range);
+			std::pair<double, double> SnapValueToNearestTick(std::pair<double, double> value);
 		private:
 			Sources::WrapperSource<Flow::ContentDirection> mDirectionSource;
 			Sources::WrapperSource<double> mMinimumSource;
 			Sources::WrapperSource<double> mMaximumSource;
 			Sources::WrapperSource<bool> mSnapsToTicksSource;
 
-			std::vector<std::shared_ptr<detail::SliderHandle>> mHandles;
+			std::vector<std::shared_ptr<detail::SliderEndHandle>> mEndHandles;
+			std::vector<std::shared_ptr<detail::SliderMidHandle>> mMidHandles;
 			std::shared_ptr<Parts::Plane> mTrackStart;
 			std::shared_ptr<Parts::Plane> mTrackEnd;
 			std::vector<std::shared_ptr<detail::SliderTrackSegment>> mTrackSegments;
 			std::shared_ptr<detail::SliderTrackTick> mTrackTickStart;
 			std::shared_ptr<detail::SliderTrackTick> mTrackTickEnd;
 			std::map<double, std::shared_ptr<detail::SliderTrackTick>> mTrackTicksExtra;
-			std::shared_ptr<Parts::Cube> mFilling;
 
 			// Primary aligned, not directed
 			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
@@ -121,21 +122,33 @@ namespace Widgets
 			virtual void HandleThemeChanged() override;
 
 			// Values Changed
-			void HandleHandleValueChanged
+			void HandleEndHandleValueChanged
 			(
-				detail::SliderHandle *handle,
+				detail::SliderEndHandle *handle,
 				std::optional<double> oldValue, std::optional<double> newValue
+			);
+			void HandleMidHandleValueChanged
+			(
+				detail::SliderMidHandle *handle,
+				std::optional<std::pair<double, double>> oldValue, std::optional<std::pair<double, double>> newValue
 			);
 			void HandleMinOrMaxChanged();
 			void HandleSnapsToTicksChanged();
 
 			// Parts Events
-			void HandleHandleMoved
+			void HandleEndHandleMoved
 			(
-				detail::SliderHandle *handle,
+				detail::SliderEndHandle *handle,
 				const Pose &oldPose, const Pose &newPose
 			);
-			void HandleHandleReleased(detail::SliderHandle *handle);
+			void HandleEndHandleReleased(detail::SliderEndHandle *handle);
+			void HandleMidHandleMoved
+			(
+				detail::SliderMidHandle *handle,
+				const Pose &oldPose, const Pose &newPose
+			);
+			// TODO: HandleHandleResized for SliderMidHandle
+			void HandleMidHandleReleased(detail::SliderMidHandle *handle);
 			void HandleTickGrabbed(detail::SliderTrackTick *tick, const std::shared_ptr<Gestures::Grab> &grab);
 			void HandleSegmentGrabbed(detail::SliderTrackSegment *segment, const std::shared_ptr<Gestures::Grab> &grab);
 
@@ -145,8 +158,8 @@ namespace Widgets
 			void UpdateDirection();
 			void UpdateThicknesses();
 			void UpdateTrackArrangement();
-			void UpdateHandleArrangement(const std::shared_ptr<detail::SliderHandle> &handle);
-			void UpdateFillingArrangement();
+			void UpdateHandleArrangement(const std::shared_ptr<detail::SliderEndHandle> &handle);
+			void UpdateHandleArrangement(const std::shared_ptr<detail::SliderMidHandle> &handle);
 	};
 
 	template <typename V, typename E>

@@ -11,7 +11,7 @@
 #include "Unicorn/Xr/Widgets/Expandable.hpp"
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"
-#include "Unicorn/Xr/Widgets/Features/SliderBar.hpp"
+#include "Unicorn/Xr/Widgets/Features/ScalarSlider.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextField.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextLineField.hpp"
 #include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
@@ -162,7 +162,7 @@ PlayerPanel::PlayerPanel() :
 	auto timeF = yield_shared(new Label("Time Field", AdaptToString(timeS)));
 	seekC->AddWidget(timeF, ContentAlignment::CenterStart);
 
-	auto timeSliderF = yield_shared(new SliderBar("Seekbar"));
+	auto timeSliderF = yield_shared(new ScalarSlider("Seekbar"));
 	timeSliderF->SetMinimum(0.0);
 	timeSliderF->SetMaximumSource(lengthS);
 	timeSliderF->SetSource(timeS);

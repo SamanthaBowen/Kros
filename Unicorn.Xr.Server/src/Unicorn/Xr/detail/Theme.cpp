@@ -1040,37 +1040,37 @@ double Theme::GetCaretDepth() const
 
 double Theme::GetSliderHandleThickness() const
 {
-	return 1.5*cm;
+	return 1.25*cm;
 }
 
 double Theme::GetSliderHandleHeight() const
 {
-	return 2.5*cm;
+	return 2*cm;
 }
 
 double Theme::GetSliderHandleDepth() const
 {
-	return 1.5*cm;
+	return 1*cm;
 }
 
 double Theme::GetSliderTrackThickness() const
 {
-	return 0.5*cm;
+	return 1*cm;
 }
 
 double Theme::GetSliderTrackTickThickness() const
 {
-	return 0.5*cm;
+	return 0.75*cm;
 }
 
 double Theme::GetSliderTrackTickHeight() const
 {
-	return cm;
+	return 1.5*cm;
 }
 
 double Theme::GetSliderTrackFillingThickness() const
 {
-	return 0.25*cm;
+	return 0.75*cm;
 }
 
 const MaterialPtr &Theme::GetRegularMaterial() const

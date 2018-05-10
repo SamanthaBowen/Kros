@@ -27,6 +27,7 @@
 #include "Unicorn/Xr/Sources/AdapterSource.hpp"
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
 #include "Unicorn/Xr/Sources/FramePolledPropertySource.hpp"
+#include "Unicorn/Xr/Sources/UntieSource.hpp"
 
 #include "Unicorn/Xr/Widgets/ButtonBase.hpp"
 #include "Unicorn/Xr/Widgets/Expandable.hpp"
@@ -43,7 +44,8 @@
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/PictureView.hpp"
 #include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"
-#include "Unicorn/Xr/Widgets/Features/SliderBar.hpp"
+#include "Unicorn/Xr/Widgets/Features/RangeSlider.hpp"
+#include "Unicorn/Xr/Widgets/Features/ScalarSlider.hpp"
 #include "Unicorn/Xr/Widgets/Features/Table.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextField.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextLineField.hpp"
@@ -91,6 +93,7 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	//superspace->AddWidget(welcomeSign);
 	//welcomeSign->SetPose(0.0, 0.0, -0.75);
 
+	/*
 	auto keyboard = yield_shared(new VirtualKeyboard());
 	superspace->AddWidget(keyboard);
 	keyboard->SetPose(0.0, 0.0, -0.75);
@@ -105,6 +108,46 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 		viewerOvr->mXrTextController =
 			make_shared<TextController>(keyboard, make_shared<TestKeyboardBehavior>());
 	}
+	*/
+
+	auto rangeS = make_shared<StorageSource<pair<double, double>>>(pair<double, double>{0, 1});
+	auto sliderTest = yield_shared(new LinearPanel(ContentDirection::Next));
+	superspace->AddWidget(sliderTest);
+	sliderTest->SetPose(0.0, 0.0, -0.75);
+	sliderTest->AddWidget
+	(
+		yield_shared
+		(
+			new Label
+			(
+				"x0",
+				make_shared<AdapterSource<utf8>>
+				(
+					static_pointer_cast<Source<double>>(make_shared<UntieSource<pair<double, double>, 0>>(rangeS)),
+					[](auto &&obj) { return std::to_string(obj); },
+					nullptr
+				)
+			)
+		)
+	);
+	sliderTest->AddWidget(yield_shared(new RangeSlider(rangeS)));
+	//sliderTest->AddWidget(yield_shared(new ScalarSlider()));
+	sliderTest->AddWidget
+	(
+		yield_shared
+		(
+			new Label
+			(
+				"x1",
+				make_shared<AdapterSource<utf8>>
+				(
+					static_pointer_cast<Source<double>>(make_shared<UntieSource<pair<double, double>, 1>>(rangeS)),
+					[](auto &&obj) { return std::to_string(obj); },
+					nullptr
+				)
+			)
+		)
+	);
 
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
 	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();

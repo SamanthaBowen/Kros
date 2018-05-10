@@ -1,0 +1,38 @@
+#ifndef Unicorn_Xr_Widgets_detail_SliderEndHandle_hpp
+#define Unicorn_Xr_Widgets_detail_SliderEndHandle_hpp
+
+#include "SliderHandle.hpp"
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace Widgets
+{
+namespace detail
+{
+	class SliderEndHandle :
+		public SliderHandle
+	{
+		friend class Widgets::SliderBase;
+		friend Features::ScalarSlider;
+
+		public:
+			SliderEndHandle(std::shared_ptr<Sources::Source<double>> source);
+		private:
+			Sources::WrapperSource<double> mWrapperSource;
+
+			double GetValue();
+			double GetValueNocrash();
+			void SetValue(double value);
+
+			virtual void HandleThemeChanged() override;
+
+			void UpdateParts();
+	};
+}
+}
+}
+}
+
+#endif

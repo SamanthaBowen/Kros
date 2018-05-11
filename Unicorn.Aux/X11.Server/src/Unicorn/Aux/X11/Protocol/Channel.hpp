@@ -8,8 +8,9 @@
 #include <boost/endian/conversion.hpp>
 
 #include "Blob.hpp"
-#include "Request.hpp"
 #include "SetupRequest.hpp"
+#include "Request.hpp"
+#include "Response.hpp"
 
 namespace Unicorn
 {
@@ -35,6 +36,8 @@ namespace X11
 
 				bool TryReceiveRequest(Request &request);
 				void SendRequest(const Request &request);
+
+				bool TryReceiveResponse(Response &response);
 
 				Blob<ArbitrarySize> Receive(size_t messageSize);
 				bool TryReceive(size_t messageSize, Blob<ArbitrarySize> &out);

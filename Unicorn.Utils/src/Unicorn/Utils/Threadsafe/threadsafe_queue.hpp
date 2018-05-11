@@ -31,7 +31,7 @@ namespace Threadsafe
 
 			class const_view
 			{
-				friend class threadsafe_unordered_map;
+				friend class Threadsafe::threadsafe_queue<T, Container>;
 
 				private:
 					const internal_queue *mInternal;
@@ -83,10 +83,10 @@ namespace Threadsafe
 
 			class mutable_view
 			{
-				friend class threadsafe_unordered_map;
+				friend class Threadsafe::threadsafe_queue<T, Container>;
 
 				private:
-					threadsafe_queue *mInternal;
+					internal_queue *mInternal;
 					unique_lock mLock;
 
 					mutable_view(threadsafe_queue &queue) :

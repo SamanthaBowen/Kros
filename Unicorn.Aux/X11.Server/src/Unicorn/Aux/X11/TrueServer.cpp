@@ -67,7 +67,8 @@ namespace
 
 TrueServer::TrueServer() :
 	mRunning(true),
-	mFd()
+	mFd(),
+	mUnexpectedResponses(8)
 {
 	utf8 x0Path = "/tmp/.X11-unix/X0";
 
@@ -107,6 +108,21 @@ SetupResponse TrueServer::Setup(const SetupRequest &setupRequest)
 	return response;
 }
 
+future<Response> TrueServer::SendExpectingResponse(const Request &request)
+{
+	ResponseExpectation expectation(*(request.GetSequenceNumber()));
+	auto future = expectation.Promise.get_future();
+
+	mExpectations.push(move(expectation));
+	mChannel->SendRequest(request);
+	return future;
+}
+
+bool TrueServer::TryGetUnexpectedResponse(Response &response)
+{
+	return mUnexpectedResponses.pop(response);
+}
+
 void TrueServer::HandleThread()
 {
 	// Reference: https://www.x.org/releases/X11R7.7/doc/xproto/x11protocol.html
@@ -114,5 +130,37 @@ void TrueServer::HandleThread()
 	while (mRunning)
 	{
 		// Process Queues
+
+		{
+			auto mutableView = mExpectations.make_mutable_view();
+
+			if (mutableView.size())
+			{
+				ResponseExpectation expectation(move(mutableView.front()));
+				mutableView.pop();
+
+				mInternalPromises.emplace(expectation.SequenceNumber, move(expectation.Promise));
+			}
+		}
+
+		{
+			Response response;
+
+			if (mChannel->TryReceiveResponse(response))
+			{
+				auto sequenceNumber = response.GetSequenceNumber();
+
+				if (mInternalPromises.count(sequenceNumber))
+				{
+					mInternalPromises.at(sequenceNumber).set_value(move(response));
+					mInternalPromises.erase(sequenceNumber);
+				}
+				else
+				{
+					while (!mUnexpectedResponses.push(response))
+						;
+				}
+			}
+		}
 	}
 }

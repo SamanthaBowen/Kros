@@ -18,17 +18,17 @@ namespace X11
 			uint8_t mValue;
 	};
 
-	inline constexpr explicit KeyCode::KeyCode(uint8_t value) :
+	inline constexpr KeyCode::KeyCode(uint8_t value) :
 		mValue(value)
 	{
 	}
 
-	inline constexpr explicit KeyCode::operator uint8_t() const
+	inline constexpr KeyCode::operator uint8_t() const
 	{
 		return mValue;
 	}
 
-	inline constexpr explicit KeyCode::operator uint8_t &()
+	inline constexpr KeyCode::operator uint8_t &()
 	{
 		return mValue;
 	}

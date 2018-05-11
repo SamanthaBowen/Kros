@@ -125,14 +125,6 @@ namespace
 	};
 	static_assert(sizeof(RequestHeader) == 4, "Wrong Size");
 
-	enum class ResponseType :
-		uint8_t
-	{
-		Error = 0,
-		Reply = 1,
-		GenericEvent = 35, // Value from XCB source code (not headers), but it's part of the X11 protocol... so... idk.
-	};
-
 	struct ResponseHeader
 	{
 		ResponseType Type;

@@ -226,3 +226,33 @@ void Channel::SendRequest(const Request &request)
 	else
 		++mRequestSequenceNumber;
 }
+
+bool Channel::TryReceiveResponse(Response &response)
+{
+	// TODO: 4 instead of ArbitrarySize.
+	Blob<ArbitrarySize> header;
+
+	if (TryReceive(4, header))
+	{
+		BlobReader headerReader(header, GetEndian());
+		uint16_t sequenceNumberPart;
+
+		headerReader.Read((uint8_t&)(response.mType));
+		headerReader.Read(response.mData0);
+		headerReader.Read(sequenceNumberPart);
+
+		if (sequenceNumberPart <= mRequestSequenceNumber)
+			response.mSequenceNumber = (0xffff'ffff'ffff'0000 & mRequestSequenceNumber) | sequenceNumberPart;
+		else
+		{
+			response.mSequenceNumber =
+				((0xffff'ffff'ffff'0000 & mRequestSequenceNumber) - 0x1'0000) |
+				sequenceNumberPart;
+		}
+
+		// TODO:
+		static_assert(false, "Function needs to be finished.");
+	}
+	else
+		return false;
+}

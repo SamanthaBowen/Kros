@@ -86,8 +86,6 @@ RangeSlider::RangeSlider(const utf8 &name, const shared_ptr<Source<pair<double, 
 		)
 	)
 {
-	mFilling->SetIsEnabled(false);
-
 	mInnerTickGrabbedConnection = mInnerWidget->AddTickGrabbedHandler(bind(&RangeSlider::HandleTickGrabbed, this, _1, _2));
 	mInnerSegmentGrabbedConnection = mInnerWidget->AddSegmentGrabbedHandler(bind(&RangeSlider::HandleSegmentGrabbed, this, _1, _2));
 }

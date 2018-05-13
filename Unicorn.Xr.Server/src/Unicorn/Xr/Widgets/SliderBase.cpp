@@ -584,6 +584,6 @@ void SliderBase::UpdateHandleArrangement(const shared_ptr<SliderMidHandle> &hand
 		handle->SetLength(sizeRatio * abs(Pa(mTrackTickEnd->GetPosition()) - Pa(mTrackTickStart->GetPosition())));
 	}
 
-	handle->SetMinPa(min(Pa(mTrackTickStart->GetPosition() - handleSizeHalf), Pa(mTrackTickEnd->GetPosition() - handleSizeHalf)));
-	handle->SetMaxPa(max(Pa(mTrackTickStart->GetPosition() + handleSizeHalf), Pa(mTrackTickEnd->GetPosition() + handleSizeHalf)));
+	handle->SetMinPa(min(Pa(mTrackTickStart->GetPosition() + handleSizeHalf), Pa(mTrackTickEnd->GetPosition() + handleSizeHalf)));
+	handle->SetMaxPa(max(Pa(mTrackTickStart->GetPosition() - handleSizeHalf), Pa(mTrackTickEnd->GetPosition() - handleSizeHalf)));
 }

@@ -31,7 +31,8 @@ SliderTrackTick::SliderTrackTick(Flow::ContentOrientation orientation) :
 
 bool SliderTrackTick::GetGrabTargetable() const
 {
-	return true;
+	// TODO: Should Tick be Grab Targetable?
+	return false;
 }
 
 ContentOrientation SliderTrackTick::GetFlowOrientation() const

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Math_hpp
-#define Unicorn_Utils_Math_hpp
+#ifndef Unicorn_Utils_Math_Functions_hpp
+#define Unicorn_Utils_Math_Functions_hpp
 
 namespace Unicorn
 {
@@ -16,6 +16,12 @@ namespace Math
 	constexpr unsigned char sign(T val)
 	{
 		return (val > 0) - (val < 0);
+	}
+
+	template <typename T>
+	constexpr auto square(const T &val)
+	{
+		return val*val;
 	}
 
 	/*!

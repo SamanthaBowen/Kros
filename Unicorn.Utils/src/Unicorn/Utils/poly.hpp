@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_poly_hpp
-#define Unicorn_Utils_poly_hpp
+#ifndef Unicorn_Utils_poly_any_hpp
+#define Unicorn_Utils_poly_any_hpp
 
 #include <memory>
 
@@ -7,6 +7,8 @@ namespace Unicorn
 {
 namespace Utils
 {
+	// TODO: Rename to poly_any.
+
 	/*!
 		\brief A container for polymorphic types with value semantics.
 

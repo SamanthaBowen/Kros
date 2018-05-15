@@ -37,11 +37,18 @@ namespace Protocol
 		class BlobImpl<Size>
 		{
 			public:
+				BlobImpl();
+				BlobImpl(const BlobImpl &obj);
+				BlobImpl(BlobImpl &&obj);
+
+				BlobImpl &operator =(const BlobImpl &rhs);
+				BlobImpl &operator =(BlobImpl &&rhs);
+
 				constexpr size_t size() const;
-				constexpr const char *data() const;
-				constexpr char *data();
+				const char *data() const;
+				char *data();
 			private:
-				std::array<char, Size> mData;
+				std::unique_ptr<std::array<char, Size>> mData;
 		};
 
 		template <>
@@ -64,21 +71,53 @@ namespace Protocol
 		};
 
 		template <size_t Size>
+		BlobImpl<Size>::BlobImpl() :
+			mData(std::make_unique<std::array<char, Size>>())
+		{
+		}
+
+		template <size_t Size>
+		BlobImpl<Size>::BlobImpl(const BlobImpl<Size> &obj) :
+			mData(std::make_unique<std::array<char, Size>>(*obj.mData))
+		{
+		}
+
+		template <size_t Size>
+		BlobImpl<Size>::BlobImpl(BlobImpl<Size> &&obj) :
+			mData(std::move(obj.mData))
+		{
+		}
+
+		template <size_t Size>
+		BlobImpl<Size> &BlobImpl<Size>::operator =(const BlobImpl<Size> &rhs)
+		{
+			mData = std::make_unique<std::array<char, Size>>(*rhs.mData);
+			return *this;
+		}
+
+		template <size_t Size>
+		BlobImpl<Size> &BlobImpl<Size>::operator =(BlobImpl<Size> &&rhs)
+		{
+			mData.swap(rhs.mData);
+			return *this;
+		}
+
+		template <size_t Size>
 		constexpr size_t BlobImpl<Size>::size() const
 		{
-			return mData.size();
+			return Size;
 		}
 
 		template <size_t Size>
-		constexpr const char *BlobImpl<Size>::data() const
+		const char *BlobImpl<Size>::data() const
 		{
-			return mData.data();
+			return mData->data();
 		}
 
 		template <size_t Size>
-		constexpr char *BlobImpl<Size>::data()
+		char *BlobImpl<Size>::data()
 		{
-			return mData.data();
+			return mData->data();
 		}
 
 		inline BlobImpl<ArbitrarySize>::BlobImpl(std::vector<char> data) :

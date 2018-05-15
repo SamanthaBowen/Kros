@@ -47,7 +47,7 @@ namespace
 				{
 					if (recvLen > 0 && !sStuck)
 					{
-						//cout << "Have: " << recvLen << "/" << len << endl;
+						cout << "Have: " << recvLen << "/" << len << endl;
 						sStuck = true;
 					}
 					return false;
@@ -125,42 +125,11 @@ namespace
 	};
 	static_assert(sizeof(RequestHeader) == 4, "Wrong Size");
 
-	struct ResponseHeader
-	{
-		ResponseType Type;
-		uint8_t ErrorCode;
-		uint16_t SequencePart;
-	};
-	static_assert(sizeof(ResponseHeader) == 4, "Wrong Size");
-
-	struct ReplySubheader
-	{
-		uint32_t AdditionalWordCount;
-		uint8_t Data[24];
-	};
-	static_assert(sizeof(ReplySubheader) == 28, "Wrong Size");
-
-	struct ErrorSubheader
-	{
-		uint32_t ResourceId;
-		uint16_t MinorOpcode;
-		uint8_t MajorOpcode;
-		uint8_t Pad[21];
-		uint32_t Sequence;
-	};
-	static_assert(sizeof(ErrorSubheader) == 32, "Wrong Size");
-
 	struct GenericEventSubheader
 	{
 		uint8_t Data[28];
 		uint32_t Sequence;
 	};
-
-	struct EventSubheader
-	{
-		uint8_t Data[28];
-	};
-	static_assert(sizeof(ResponseHeader) + sizeof(EventSubheader) == 32, "Wrong Size");
 
 	template <typename T, typename U>
 	constexpr auto divRoundUp(T num, U den) ->
@@ -176,7 +145,7 @@ void Client::HandleThread()
 
 	// Setup Request
 	cout << "Setup" << endl;
-	SetupRequest setupRequest = mClientChannel->ReceiveSetup();
+	SetupRequest setupRequest = mClientChannel->ReceiveSetupRequest();
 	SetupResponse setupResponse = mServer->mSetupHandler.Handle(*this, setupRequest);;
 	setupResponse.Write(*mClientChannel);
 
@@ -202,72 +171,10 @@ void Client::HandleThread()
 
 		// Forward Responses
 		{
-			ResponseHeader header;
+			Response response;
 
-			if (TryForward(mTrueServer.mFd, mClientFd, &header, sizeof(header)))
-			{
-				switch (header.Type)
-				{
-					case ResponseType::Error:
-					{
-						ErrorSubheader subheader;
-
-						while (!TryForward(mTrueServer.mFd, mClientFd, &subheader, sizeof(subheader)))
-							;
-
-						/*
-						cout
-							<< "Error: ("
-							<< "error=" << int(header.ErrorCode) << ", "
-							<< "resource=" << subheader.ResourceId << ", "
-							<< "majop=" << int(subheader.MajorOpcode) << ", "
-							<< "minop=" << subheader.MinorOpcode
-							<< ")" << endl;
-						*/
-					}
-						break;
-					case ResponseType::Reply:
-					{
-						ReplySubheader subheader;
-
-						while (!TryForward(mTrueServer.mFd, mClientFd, &subheader, sizeof(subheader)))
-							;
-
-						cout
-							<< "Reply: ("
-							<< "sequenceNumberPart=" << int(header.SequencePart)
-							<< ")" << endl;
-
-						auto extraLength = 4 * subheader.AdditionalWordCount;
-						unique_ptr<char[]> extra = unique_ptr<char[]>(new char[extraLength]);
-
-						while (!TryForward(mTrueServer.mFd, mClientFd, extra.get(), extraLength))
-							;
-					}
-						break;
-					case ResponseType::GenericEvent:
-					{
-						GenericEventSubheader subheader;
-
-						while (!TryForward(mTrueServer.mFd, mClientFd, &subheader, sizeof(subheader)))
-							;
-
-						cout << "XGE Event" << endl;
-						std::terminate();
-					}
-						break;
-					default:
-					{
-						EventSubheader subheader;
-
-						while (!TryForward(mTrueServer.mFd, mClientFd, &subheader, sizeof(subheader)))
-							;
-
-						cout << "Event: " << int(header.Type) << endl;
-					}
-						break;
-				}
-			}
+			if (mTrueServer.TryGetUnexpectedResponse(response))
+				mClientChannel->SendResponse(response);
 		}
 	}
 }

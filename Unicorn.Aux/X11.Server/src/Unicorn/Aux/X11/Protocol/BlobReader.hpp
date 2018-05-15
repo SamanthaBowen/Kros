@@ -6,6 +6,7 @@
 #include <Unicorn/Utils/array_proxy.hpp>
 #include <Unicorn/Utils/unique_any_ptr.hpp>
 
+#include "Unicorn/Aux/X11/MajorOpcode.hpp"
 #include "Blob.hpp"
 
 namespace Unicorn
@@ -37,6 +38,7 @@ namespace Protocol
 			void Read(uint16_t &in);
 			void Read(uint32_t &in);
 			void Read(uint64_t &in);
+			void Read(MajorOpcode &in);
 
 			template <typename T, size_t N>
 			void Read(T (&in)[N]);

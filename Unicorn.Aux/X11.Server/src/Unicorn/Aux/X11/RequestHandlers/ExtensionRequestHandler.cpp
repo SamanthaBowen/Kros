@@ -22,9 +22,6 @@ void ExtensionRequestHandler::Handle(Client &client, const Request &request)
 			// TODO: Error.
 			break;
 	}
-
-	// HACK: Forward to Real Server
-	client.GetServerChannel().SendRequest(request);
 }
 
 void ExtensionRequestHandler::HandleQueryExtension(Client &client, const Request &request)
@@ -42,4 +39,8 @@ void ExtensionRequestHandler::HandleQueryExtension(Client &client, const Request
 		"QueryExtension" <<
 		"[" << (request.GetSequenceNumber() ? int(uint16_t(*request.GetSequenceNumber())) : int(-1)) << "]" <<
 		"(\"" << utf8(name) << "\")" << endl;
+
+	auto response = client.GetTrueServer().SendExpectingResponse(request).get();
+	// TODO: Parse Response
+	client.GetClientChannel().SendResponse(response);
 }

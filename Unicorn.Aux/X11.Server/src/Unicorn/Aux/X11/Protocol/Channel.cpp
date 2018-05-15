@@ -1,6 +1,6 @@
 #include "Channel.hpp"
 
-#include <Unicorn/Utils/Math.hpp>
+#include <Unicorn/Utils/Math/Functions.hpp>
 
 #include "BlobReader.hpp"
 #include "BlobWriter.hpp"
@@ -42,6 +42,17 @@ Blob<ArbitrarySize> Channel::Receive(size_t messageSize)
 	//cout << "done!" << endl;
 
 	return Blob<ArbitrarySize>(move(data));
+}
+
+template <size_t Size>
+Blob<Size> Channel::Receive()
+{
+	Blob<Size> blob;
+
+	while (!mTryRead(blob.data(), Size))
+		;
+
+	return blob;
 }
 
 bool Channel::TryReceive(size_t messageSize, Blob<ArbitrarySize> &out)
@@ -103,7 +114,7 @@ namespace
 	}
 }
 
-/*!
+/*
 	X11 Format:
 		uint8 ByteOrder
 		uint8 Pad0
@@ -113,7 +124,8 @@ namespace
 		string8 (len: uint16) AuthenticationData
 		uint8[2] Pad1
 */
-SetupRequest Channel::ReceiveSetup()
+
+SetupRequest Channel::ReceiveSetupRequest()
 {
 	SetupRequest setupRequest;
 	auto msg0Reader = BlobReader(Receive(1 + 1 + 2 + 2 + 2 + 2 + 2), mEndian);
@@ -154,7 +166,7 @@ SetupRequest Channel::ReceiveSetup()
 	return setupRequest;
 }
 
-void Channel::SendSetup(const SetupRequest &setupRequest)
+void Channel::SendSetupRequest(const SetupRequest &setupRequest)
 {
 	mEndian = setupRequest.mData.ByteOrder;
 
@@ -177,6 +189,14 @@ void Channel::SendSetup(const SetupRequest &setupRequest)
 
 	Send(blobWriter.Build());
 }
+
+/*
+	Request X11 Format:
+		MajorOpcode MajorOpcode
+		uint8 Data0
+		uint16 WordCount
+		? Additional
+*/
 
 bool Channel::TryReceiveRequest(Request &request)
 {
@@ -227,6 +247,26 @@ void Channel::SendRequest(const Request &request)
 		++mRequestSequenceNumber;
 }
 
+/*
+	Response X11 Format:
+		Header
+			ResponseType Type
+			uint8 Data0
+			uint16 SequencePart
+		Reply
+			uint32 AdditionalWordCount
+			uint8[24] Data
+			? Additional
+		Error
+			uint32 ResourceId
+			uint16 MinorOpcode
+			uint8 MajorOpcode
+			uint8[21] Pad
+			uint32 Sequence
+		Event
+			uint8[28] Data
+*/
+
 bool Channel::TryReceiveResponse(Response &response)
 {
 	// TODO: 4 instead of ArbitrarySize.
@@ -250,9 +290,101 @@ bool Channel::TryReceiveResponse(Response &response)
 				sequenceNumberPart;
 		}
 
-		// TODO:
-		static_assert(false, "Function needs to be finished.");
+		Blob<28> special = Receive<28>();
+		BlobReader specialReader(special, GetEndian());
+
+		switch (response.mType)
+		{
+			case ResponseType::Reply:
+			{
+				auto &replyData = response.mDataSpecial.emplace<Response::ReplyData>();
+
+				uint32_t additionalWordCount;
+
+				specialReader.Read(additionalWordCount);
+				specialReader.Read(replyData.Data1);
+				replyData.DataAdditional = Receive(4 * additionalWordCount);
+			}
+				break;
+			case ResponseType::Error:
+			{
+				auto &errorData = response.mDataSpecial.emplace<Response::ErrorData>();
+
+				specialReader.Read(errorData.ResourceId);
+				specialReader.Read(errorData.MinorOpcode);
+				specialReader.Read(errorData.MajorOpcode);
+				specialReader.Read(errorData.Pad0);
+				specialReader.Read(errorData.Pad1);
+			}
+				break;
+			case ResponseType::GenericEvent:
+			{
+				cout << "XGE Event" << endl;
+				std::terminate();
+			}
+				break;
+			default:
+			{
+				auto &eventData = response.mDataSpecial.emplace<Response::EventData>();
+
+				specialReader.Read(eventData.Data1);
+			}
+				break;
+		}
+
+		return true;
 	}
 	else
 		return false;
+}
+
+void Channel::SendResponse(const Response &response)
+{
+	BlobWriter writer(GetEndian());
+
+	writer.Write((uint8_t&)(response.mType));
+	writer.Write(response.mData0);
+	writer.Write(uint16_t(response.mSequenceNumber));
+
+	switch (response.mType)
+	{
+		case ResponseType::Reply:
+		{
+			const auto &replyData = get<Response::ReplyData>(response.mDataSpecial);
+
+			uint32_t additionalWordCount = divide_round_away(replyData.DataAdditional.size(), 4);
+
+			writer.Write(additionalWordCount);
+			writer.Write(replyData.Data1);
+			writer.Write(replyData.DataAdditional);
+			// TODO: What if Additional.size() < 4*writer.Write(replyData.DataAdditional); Pad!
+		}
+			break;
+		case ResponseType::Error:
+		{
+			const auto &errorData = get<Response::ErrorData>(response.mDataSpecial);
+
+			writer.Write(errorData.ResourceId);
+			writer.Write(errorData.MinorOpcode);
+			writer.Write(errorData.MajorOpcode);
+			writer.Write(errorData.Pad0);
+			writer.Write(errorData.Pad1);
+		}
+			break;
+		case ResponseType::GenericEvent:
+		{
+			cout << "XGE Event" << endl;
+			std::terminate();
+		}
+			break;
+		default:
+		{
+			const auto &eventData = get<Response::EventData>(response.mDataSpecial);
+
+			writer.Write(eventData.Data1);
+		}
+			break;
+	}
+
+	Send(writer.Build());
 }

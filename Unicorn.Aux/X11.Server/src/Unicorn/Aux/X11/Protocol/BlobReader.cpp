@@ -67,6 +67,11 @@ void BlobReader::Read(uint64_t &in)
 	to_native_inplace(in);
 }
 
+void BlobReader::Read(MajorOpcode &in)
+{
+	Read((uint8_t&)(in));
+}
+
 template <typename T>
 inline void BlobReader::to_native_inplace(T &x)
 {

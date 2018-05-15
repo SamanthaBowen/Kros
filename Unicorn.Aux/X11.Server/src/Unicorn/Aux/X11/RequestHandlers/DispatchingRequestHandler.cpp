@@ -1,6 +1,6 @@
 #include "DispatchingRequestHandler.hpp"
 
-#include <Unicorn/Utils/Math.hpp>
+#include <Unicorn/Utils/Math/Functions.hpp>
 
 #include "../Client.hpp"
 #include "../Protocol/BlobWriter.hpp"
@@ -32,8 +32,7 @@ void DispatchingRequestHandler::Handle(Client &client, const Request &request)
 	{
 		cout << "Unsupported Major Opcode: " << to_string(majorOpcode) << endl;
 
-		// HACK: Forward to Real Server
-		client.GetServerChannel().SendRequest(request);
+		client.GetTrueServer().SendWithoutExpectingResponse(request);
 	}
 }
 

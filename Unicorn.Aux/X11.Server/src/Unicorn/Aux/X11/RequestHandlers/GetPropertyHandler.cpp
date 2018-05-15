@@ -42,6 +42,6 @@ void GetPropertyHandler::Handle(Client &client, const Request &request)
 		delete_ <<
 		")" << endl;
 
-	// HACK: Forward to Real Server
-	client.GetServerChannel().SendRequest(request);
+	auto responseF = client.GetTrueServer().SendExpectingResponse(request);
+	client.GetClientChannel().SendResponse(responseF.get());
 }

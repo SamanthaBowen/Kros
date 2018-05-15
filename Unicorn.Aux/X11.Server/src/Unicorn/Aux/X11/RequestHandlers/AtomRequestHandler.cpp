@@ -26,8 +26,8 @@ void AtomRequestHandler::Handle(Client &client, const Request &request)
 			break;
 	}
 
-	// HACK: Forward to Real Server
-	client.GetServerChannel().SendRequest(request);
+	auto responseF = client.GetTrueServer().SendExpectingResponse(request);
+	client.GetClientChannel().SendResponse(responseF.get());
 }
 
 void AtomRequestHandler::HandleInternAtom(Client &client, const Request &request)

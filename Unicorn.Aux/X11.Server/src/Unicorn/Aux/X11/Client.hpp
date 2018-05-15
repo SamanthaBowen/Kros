@@ -30,7 +30,6 @@ namespace X11
 
 			Server &GetServer();
 			Protocol::Channel &GetClientChannel();
-			Protocol::Channel &GetServerChannel();
 			TrueServer &GetTrueServer();
 		private:
 			Server *mServer;
@@ -49,11 +48,6 @@ namespace X11
 	inline Protocol::Channel &Client::GetClientChannel()
 	{
 		return *mClientChannel;
-	}
-
-	inline Protocol::Channel &Client::GetServerChannel()
-	{
-		return mTrueServer.GetChannel();
 	}
 
 	inline TrueServer &Client::GetTrueServer()

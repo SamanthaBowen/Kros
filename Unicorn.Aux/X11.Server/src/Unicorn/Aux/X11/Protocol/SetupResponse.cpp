@@ -99,6 +99,19 @@ void SetupResponse::Write(Channel &channel)
 	blobWriter.Write(mData.AdditionalWordCount);
 
 	blobWriter.Write(array_view(mData.Reason.data(), reasonLen));
+
+	if (mData.Result == SetupResult::Success)
+	{
+		blobWriter.Write(mSuccessData->ReleaseNumber);
+		blobWriter.Write(mSuccessData->ResourceIdBase);
+		blobWriter.Write(mSuccessData->ResourceIdMask);
+		blobWriter.Write(mSuccessData->MotionBufferSize);
+		blobWriter.Write(mSuccessData->VendorLength);
+		blobWriter.Write(mSuccessData->MaxRequestWordCount);
+		blobWriter.Write(mSuccessData->RootsCount);
+		blobWriter.Write(mSuccessData->PixmapFormatsCount);
+	}
+
 	blobWriter.Write(array_view(mExtra.data(), mExtra.size()));
 
 	channel.Send(blobWriter.Build());

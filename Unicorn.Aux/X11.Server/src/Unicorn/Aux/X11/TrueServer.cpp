@@ -47,7 +47,7 @@ namespace
 				{
 					if (recvLen > 0 && !sStuck)
 					{
-						//cout << "Have: " << recvLen << "/" << len << endl;
+						cout << "Have: " << recvLen << "/" << len << endl;
 						sStuck = true;
 					}
 					return false;
@@ -98,7 +98,7 @@ TrueServer::~TrueServer()
 
 SetupResponse TrueServer::Setup(const SetupRequest &setupRequest)
 {
-	mChannel->SendSetup(setupRequest);
+	mChannel->SendSetupRequest(setupRequest);
 
 	auto response = SetupResponse(*mChannel);
 
@@ -106,6 +106,11 @@ SetupResponse TrueServer::Setup(const SetupRequest &setupRequest)
 		mThread = thread(&TrueServer::HandleThread, this);
 
 	return response;
+}
+
+void TrueServer::SendWithoutExpectingResponse(const Request &request)
+{
+	mChannel->SendRequest(request);
 }
 
 future<Response> TrueServer::SendExpectingResponse(const Request &request)

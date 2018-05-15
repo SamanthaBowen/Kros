@@ -42,6 +42,7 @@ namespace X11
 			Protocol::Channel &GetChannel();
 
 			Protocol::SetupResponse Setup(const Protocol::SetupRequest &setupRequest);
+			void SendWithoutExpectingResponse(const Protocol::Request &request);
 			std::future<Protocol::Response> SendExpectingResponse(const Protocol::Request &request);
 			bool TryGetUnexpectedResponse(Protocol::Response &response);
 		private:

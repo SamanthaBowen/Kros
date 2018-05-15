@@ -31,13 +31,14 @@ namespace X11
 
 				boost::endian::order GetEndian() const;
 
-				SetupRequest ReceiveSetup();
-				void SendSetup(const SetupRequest &setupRequest);
+				SetupRequest ReceiveSetupRequest();
+				void SendSetupRequest(const SetupRequest &setupRequest);
 
 				bool TryReceiveRequest(Request &request);
 				void SendRequest(const Request &request);
 
 				bool TryReceiveResponse(Response &response);
+				void SendResponse(const Response &response);
 
 				Blob<ArbitrarySize> Receive(size_t messageSize);
 				bool TryReceive(size_t messageSize, Blob<ArbitrarySize> &out);
@@ -48,6 +49,9 @@ namespace X11
 				boost::endian::order mEndian;
 
 				uint64_t mRequestSequenceNumber;
+
+				template <size_t Size>
+				Blob<Size> Receive();
 		};
 
 		inline boost::endian::order Channel::GetEndian() const

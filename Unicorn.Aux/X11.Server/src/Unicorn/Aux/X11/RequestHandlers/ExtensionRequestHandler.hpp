@@ -16,6 +16,8 @@ namespace X11
 			virtual void Handle(Client &client, const Protocol::Request &request) override;
 		private:
 			void HandleQueryExtension(Client &client, const Protocol::Request &request);
+
+			Protocol::Response GenerateQueryExtensionResponse(Client &client, const Protocol::Request &request);
 	};
 }
 }

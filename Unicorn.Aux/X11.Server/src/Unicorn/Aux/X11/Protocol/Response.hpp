@@ -2,6 +2,7 @@
 #define Unicorn_Aux_X11_Protocol_Response_hpp
 
 #include <optional>
+#include <variant>
 
 #include "Blob.hpp"
 
@@ -33,11 +34,30 @@ namespace Protocol
 
 			uint64_t GetSequenceNumber() const;
 		private:
+			struct ReplyData
+			{
+				Blob<24> Data1;
+				Blob<ArbitrarySize> DataAdditional;
+			};
+
+			struct ErrorData
+			{
+				uint32_t ResourceId;
+				MajorOpcode MajorOpcode;
+				uint16_t MinorOpcode;
+				Blob<1> Pad0;
+				Blob<20> Pad1;
+			};
+
+			struct EventData
+			{
+				Blob<28> Data1;
+			};
+
 			ResponseType mType;
 			Blob<1> mData0;
 			uint64_t mSequenceNumber;
-			Blob<28> mData1;
-			Blob<ArbitrarySize> mAdditional;
+			std::variant<std::monostate, ReplyData, ErrorData, EventData> mDataSpecial;
 	};
 
 	inline Response::Response()

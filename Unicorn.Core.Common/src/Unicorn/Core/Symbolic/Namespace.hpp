@@ -4,7 +4,7 @@
 #include <memory>
 #include <boost/endian/conversion.hpp>
 
-#include <Unicorn/Utils/poly.hpp>
+#include <Unicorn/Utils/poly_any.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Expressions/Expression.hpp"
@@ -73,7 +73,7 @@ namespace Core
 				Utils::Text::utf8 to_string() const;
 
 				RemoteReference GetRemoteReference() const;
-				Utils::poly<Expressions::Expression> GetIdentifier() const;
+				Utils::poly_any<Expressions::Expression> GetIdentifier() const;
 			private:
 				static std::unordered_map<std::type_index, std::unique_ptr<Expressions::Expression>(*)()> sMappingFunctions;
 

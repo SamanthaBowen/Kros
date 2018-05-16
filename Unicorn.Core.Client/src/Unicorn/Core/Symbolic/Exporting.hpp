@@ -2,11 +2,12 @@
 #define Unicorn_Core_Symbolic_Exporting_hpp
 
 #include <boost/optional/optional.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
-#include <Unicorn/Utils/poly.hpp>
 
-#include "detail/ExportingImpl.hpp"
+#include <Unicorn/Utils/poly_any.hpp>
+#include <Unicorn/Utils/Text/utf.hpp>
+
 #include "Unicorn/Core/Symbolic/Namespace.hpp"
+#include "detail/ExportingImpl.hpp"
 
 namespace Unicorn
 {

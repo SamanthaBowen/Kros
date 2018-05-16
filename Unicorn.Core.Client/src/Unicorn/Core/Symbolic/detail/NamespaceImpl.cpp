@@ -23,7 +23,7 @@ NamespaceImpl::NamespaceImpl(const Expressions::Expression &identifier) :
 {
 }
 
-poly<Expression> NamespaceImpl::GetIdentifier() const
+poly_any<Expression> NamespaceImpl::GetIdentifier() const
 {
 	// TODO: Implement.
 }

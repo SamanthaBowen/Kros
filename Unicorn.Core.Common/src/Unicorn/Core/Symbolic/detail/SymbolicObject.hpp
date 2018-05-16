@@ -71,7 +71,7 @@ namespace Core
 						SymbolicStruct,
 						Utils::Text::utf8,
 						Symbol,
-						Utils::poly<Expressions::Expression>,
+						Utils::poly_any<Expressions::Expression>,
 						std::shared_ptr<detail::NamespaceImpl>,
 						std::shared_ptr<detail::FunctionImpl>,
 						std::shared_ptr<detail::ProcedureImpl>,
@@ -154,7 +154,7 @@ namespace Core
 				SymbolicObject(const Utils::Text::utf8 &obj);
 				SymbolicObject(Symbol obj);
 				SymbolicObject(const Expressions::Expression &obj);
-				SymbolicObject(Utils::poly<Expressions::Expression> obj);
+				SymbolicObject(Utils::poly_any<Expressions::Expression> obj);
 				SymbolicObject(const std::shared_ptr<Expressions::Expression> &obj);
 				SymbolicObject(const Namespace &obj);
 				SymbolicObject(const Function &obj);

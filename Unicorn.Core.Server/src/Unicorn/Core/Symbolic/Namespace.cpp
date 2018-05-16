@@ -27,7 +27,7 @@ utf8 Namespace::to_string() const
 	return "namespace("s + Context::GetCurrent()->GetDomain()->mRemoteObjects.GetReference(mImpl).to_string() + ")"s;
 }
 
-poly<Expression> Namespace::GetIdentifier() const
+poly_any<Expression> Namespace::GetIdentifier() const
 {
 	return mImpl->GetIdentifier();
 }

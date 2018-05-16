@@ -2,7 +2,7 @@
 #define Unicorn_Core_Permissions_Permission_Set_hpp
 
 #include <unordered_set>
-#include <Unicorn/Utils/poly.hpp>
+#include <Unicorn/Utils/poly_any.hpp>
 
 #include "Permission.hpp"
 #include "detail/PermissionData.hpp"
@@ -22,7 +22,7 @@ namespace Permissions
 			void Grant(const Permission &permission);
 		private:
 			const PermissionSet *const mSuperset;
-			mutable std::unordered_map<detail::PermissionData, Utils::poly<Permission>> mCache;
+			mutable std::unordered_map<detail::PermissionData, Utils::poly_any<Permission>> mCache;
 	};
 }
 }

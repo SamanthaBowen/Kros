@@ -46,7 +46,7 @@ namespace Expressions
 			virtual Utils::Text::utf8 ToString() const override;
 			virtual ExpressionType GetType() const override;
 
-			virtual Utils::poly<Expression> Substituted
+			virtual Utils::poly_any<Expression> Substituted
 			(
 				const Expression &oldExpression,
 				const Expression &newExpression

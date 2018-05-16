@@ -20,7 +20,7 @@ Throw::Throw(Expression &&exception) :
 {
 }
 
-Throw::Throw(poly<Expression> &&exception) :
+Throw::Throw(poly_any<Expression> &&exception) :
 	mException(move(exception)->clone_shared())
 {
 }
@@ -68,7 +68,7 @@ Expression::ExpressionType Throw::GetType() const
 	return ExpressionType::Throw;
 }
 
-poly<Expression> Throw::Substituted(const Expression &oldExpression, const Expression &newExpression) const
+poly_any<Expression> Throw::Substituted(const Expression &oldExpression, const Expression &newExpression) const
 {
 	if (equals(oldExpression))
 		return newExpression;

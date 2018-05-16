@@ -38,7 +38,7 @@ namespace Expressions
 			Apply() = delete;
 			Apply(const Expression &function, const Expression &argument);
 			Apply(Expression &&function, Expression &&argument);
-			Apply(Utils::poly<Expression> &&function, Utils::poly<Expression> &&argument);
+			Apply(Utils::poly_any<Expression> &&function, Utils::poly_any<Expression> &&argument);
 
 			virtual bool equals(const Expression &other) const override;
 			virtual bool less_than(const Expression &other) const override;
@@ -49,7 +49,7 @@ namespace Expressions
 			virtual Utils::Text::utf8 ToString() const override;
 			virtual ExpressionType GetType() const override;
 
-			virtual Utils::poly<Expression> Substituted
+			virtual Utils::poly_any<Expression> Substituted
 			(
 				const Expression &oldExpression,
 				const Expression &newExpression

@@ -2,12 +2,12 @@
 #define Unicorn_Core_Symbolic_detail_NamespaceImpl_hpp
 
 #include <unordered_map>
-#include <Unicorn/Utils/poly.hpp>
+#include <Unicorn/Utils/poly_any.hpp>
 
-#include "UniqueImpl.hpp"
 #include "Unicorn/Core/Symbolic/Symbol.hpp"
 #include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
 #include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
+#include "UniqueImpl.hpp"
 
 namespace Unicorn
 {
@@ -31,7 +31,7 @@ namespace Core
 				friend class Core::detail::RemoteObjectManager;
 
 				public:
-					Utils::poly<Expressions::Expression> GetIdentifier() const;
+					Utils::poly_any<Expressions::Expression> GetIdentifier() const;
 				private:
 					// TODO: More efficent vector by symbol index.
 					std::unordered_map<Symbol, SymbolicObject> mMembers;

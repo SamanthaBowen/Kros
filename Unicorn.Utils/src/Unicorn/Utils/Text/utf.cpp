@@ -504,8 +504,6 @@ utf8::text_iterator utf8::erase(const text_iterator &first, const text_iterator 
 	return text_iterator(&mData, eraseResult - mData.begin());
 }
 
-// TODO: Implement utf16::text_iterator with ICU or whatever.
-
 utf16::text_iterator::text_iterator(const u16string *str, u16string::size_type codePointIndex) :
 	mStr(str),
 	mCodeUnitIndex(codePointIndex)
@@ -959,8 +957,6 @@ utf16::text_iterator utf16::erase(const text_iterator &first, const text_iterato
 
 	return text_iterator(&mData, eraseResult - mData.begin());
 }
-
-// TODO: Implement utf32::text_iterator with ICU or whatever.
 
 utf32::text_iterator::text_iterator(const u32string *str, u32string::size_type codePointIndex) :
 	mStr(str),

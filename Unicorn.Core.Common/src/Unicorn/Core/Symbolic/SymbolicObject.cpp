@@ -82,17 +82,17 @@ SymbolicObject::SymbolicObject(Symbol obj) :
 }
 
 SymbolicObject::SymbolicObject(const Expression &obj) :
-	mVariant(poly<Expression>(obj))
+	mVariant(poly_any<Expression>(obj))
 {
 }
 
-SymbolicObject::SymbolicObject(poly<Expression> obj) :
+SymbolicObject::SymbolicObject(poly_any<Expression> obj) :
 	mVariant(move(obj))
 {
 }
 
 SymbolicObject::SymbolicObject(const shared_ptr<Expression> &obj) :
-	mVariant(poly<Expression>(*obj))
+	mVariant(poly_any<Expression>(*obj))
 {
 }
 

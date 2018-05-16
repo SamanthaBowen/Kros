@@ -20,7 +20,7 @@ Return::Return(Expression &&value) :
 {
 }
 
-Return::Return(Utils::poly<Expression> &&value) :
+Return::Return(Utils::poly_any<Expression> &&value) :
 	mValue(move(value)->clone_shared())
 {
 }
@@ -68,7 +68,7 @@ Expression::ExpressionType Return::GetType() const
 	return ExpressionType::Return;
 }
 
-poly<Expression> Return::Substituted(const Expression &oldExpression, const Expression &newExpression) const
+poly_any<Expression> Return::Substituted(const Expression &oldExpression, const Expression &newExpression) const
 {
 	if (equals(oldExpression))
 		return newExpression;

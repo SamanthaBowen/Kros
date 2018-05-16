@@ -20,7 +20,7 @@ Invoke::Invoke(Expression &&procedure) :
 {
 }
 
-Invoke::Invoke(poly<Expression> &&procedure) :
+Invoke::Invoke(poly_any<Expression> &&procedure) :
 	mProcedure(move(procedure)->clone_shared())
 {
 }
@@ -68,7 +68,7 @@ Expression::ExpressionType Invoke::GetType() const
 	return ExpressionType::Invoke;
 }
 
-poly<Expression> Invoke::Substituted(const Expression &oldExpression, const Expression &newExpression) const
+poly_any<Expression> Invoke::Substituted(const Expression &oldExpression, const Expression &newExpression) const
 {
 	if (equals(oldExpression))
 		return newExpression;

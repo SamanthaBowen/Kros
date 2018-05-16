@@ -33,7 +33,7 @@ namespace Expressions
 			Invoke() = delete;
 			explicit Invoke(const Expression &procedure);
 			explicit Invoke(Expression &&procedure);
-			explicit Invoke(Utils::poly<Expression> &&procedure);
+			explicit Invoke(Utils::poly_any<Expression> &&procedure);
 
 			virtual bool equals(const Expression &other) const override;
 			virtual bool less_than(const Expression &other) const override;
@@ -44,7 +44,7 @@ namespace Expressions
 			virtual Utils::Text::utf8 ToString() const override;
 			virtual ExpressionType GetType() const override;
 
-			virtual Utils::poly<Expression> Substituted
+			virtual Utils::poly_any<Expression> Substituted
 			(
 				const Expression &oldExpression,
 				const Expression &newExpression

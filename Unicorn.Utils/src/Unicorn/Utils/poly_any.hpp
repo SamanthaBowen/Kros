@@ -7,28 +7,26 @@ namespace Unicorn
 {
 namespace Utils
 {
-	// TODO: Rename to poly_any.
-
 	/*!
 		\brief A container for polymorphic types with value semantics.
 
 		\tparam T The base type of objects to be contained.
 	*/
 	template <typename T>
-	class poly
+	class poly_any
 	{
 		template<typename U>
-		friend class poly;
+		friend class poly_any;
 
 		public:
-			poly() = delete;
+			poly_any() = delete;
 
 			/*!
 				\brief Copy Construtor
 
 				\param other The initial value.
 			*/
-			poly(const poly<T> &other) :
+			poly_any(const poly_any<T> &other) :
 				mValue(other.mValue->clone())
 			{
 			}
@@ -38,7 +36,7 @@ namespace Utils
 
 				\param other The initial value.
 			*/
-			poly(poly<T> &&other) :
+			poly_any(poly_any<T> &&other) :
 				mValue(std::move(other.mValue))
 			{
 			}
@@ -48,7 +46,7 @@ namespace Utils
 
 				\param value The initial value.
 			*/
-			poly(const T &value) :
+			poly_any(const T &value) :
 				mValue((T*)value.clone())
 			{
 			}
@@ -58,7 +56,7 @@ namespace Utils
 
 				\param value The initial value.
 			*/
-			poly(T &&value) :
+			poly_any(T &&value) :
 				mValue((T*)std::move(value).clone())
 			{
 			}
@@ -69,7 +67,7 @@ namespace Utils
 				\param value A unique pointer to the initial value.
 			*/
 			template <typename U>
-			explicit poly(std::unique_ptr<U> &&value) :
+			explicit poly_any(std::unique_ptr<U> &&value) :
 				mValue(std::move(value))
 			{
 			}
@@ -80,7 +78,7 @@ namespace Utils
 				\param other The initial value.
 			*/
 			template <typename U>
-			poly(const poly<U> &other) :
+			poly_any(const poly_any<U> &other) :
 				mValue(other.mValue->clone())
 			{
 			}
@@ -91,7 +89,7 @@ namespace Utils
 				\param other The initial value.
 			*/
 			template <typename U>
-			poly(poly<U> &&other) :
+			poly_any(poly_any<U> &&other) :
 				mValue(std::move(other.mValue))
 			{
 			}
@@ -155,42 +153,42 @@ namespace Utils
 
 			//! Compare for equality of polymorphic values.
 			template <typename U>
-			bool operator==(const poly<U> &other) const
+			bool operator==(const poly_any<U> &other) const
 			{
 				return **this == *other;
 			}
 
 			//! Compare for inequality of polymorphic values.
 			template <typename U>
-			bool operator!=(const poly<U> &other) const
+			bool operator!=(const poly_any<U> &other) const
 			{
 				return **this != *other;
 			}
 
 			//! Compare for less than of polymorphic values.
 			template <typename U>
-			bool operator<(const poly<U> &other) const
+			bool operator<(const poly_any<U> &other) const
 			{
 				return **this < *other;
 			}
 
 			//! Compare for greater than of polymorphic values.
 			template <typename U>
-			bool operator>(const poly<U> &other) const
+			bool operator>(const poly_any<U> &other) const
 			{
 				return **this > *other;
 			}
 
 			//! Compare for less than or equality of polymorphic values.
 			template <typename U>
-			bool operator<=(const poly<U> &other) const
+			bool operator<=(const poly_any<U> &other) const
 			{
 				return **this <= *other;
 			}
 
 			//! Compare for greater than or equality of polymorphic values.
 			template <typename U>
-			bool operator>=(const poly<U> &other) const
+			bool operator>=(const poly_any<U> &other) const
 			{
 				return **this >= *other;
 			}
@@ -238,35 +236,35 @@ namespace Utils
 			}
 
 			//! Copy Assign (makes a deep copy of polymorphic value)
-			poly &operator =(const poly &other)
+			poly_any &operator =(const poly_any &other)
 			{
 				mValue = std::unique_ptr<T>(other.mValue->clone());
 				return *this;
 			}
 
 			//! Move Assign
-			poly &operator =(poly &&other)
+			poly_any &operator =(poly_any &&other)
 			{
 				mValue = std::move(other.mValue);
 				return *this;
 			}
 
 			//! Copy Assign (makes a deep copy of polymorphic value)
-			poly &operator =(const T &value)
+			poly_any &operator =(const T &value)
 			{
 				mValue = std::unique_ptr<T>((T*)value.clone());
 				return *this;
 			}
 
 			//! Move Assign
-			poly &operator =(T &&value)
+			poly_any &operator =(T &&value)
 			{
 				mValue = std::unique_ptr<T>((T*)std::move(value).clone());
 				return *this;
 			}
 
 			//! Swap polymorphic values.
-			void swap(poly<T> &other)
+			void swap(poly_any<T> &other)
 			{
 				std::swap(mValue, other.mValue);
 			}
@@ -279,15 +277,15 @@ namespace Utils
 namespace std
 {
 	template<typename T>
-	void swap(Unicorn::Utils::poly<T> &left, Unicorn::Utils::poly<T> &right)
+	void swap(Unicorn::Utils::poly_any<T> &left, Unicorn::Utils::poly_any<T> &right)
 	{
 		left.swap(right);
 	}
 
 	template<typename T>
-	struct hash<Unicorn::Utils::poly<T>>
+	struct hash<Unicorn::Utils::poly_any<T>>
 	{
-		std::size_t operator()(const Unicorn::Utils::poly<T> &obj) const
+		std::size_t operator()(const Unicorn::Utils::poly_any<T> &obj) const
 		{
 			return std::hash<T>()(obj);
 		}

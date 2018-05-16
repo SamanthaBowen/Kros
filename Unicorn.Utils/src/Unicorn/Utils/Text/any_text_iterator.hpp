@@ -4,8 +4,9 @@
 #include <type_traits>
 #include <utility>
 
+#include "Unicorn/Utils/poly_any.hpp"
+
 #include "segment_type.hpp"
-#include "Unicorn/Utils/poly.hpp"
 
 namespace Unicorn
 {
@@ -97,7 +98,7 @@ namespace Text
 			template <typename TextIter>
 			const TextIter &any_cast() const;
 		private:
-			poly<detail::any_text_iterator_impl> mImpl;
+			poly_any<detail::any_text_iterator_impl> mImpl;
 	};
 }
 }

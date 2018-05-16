@@ -37,7 +37,7 @@ Expression::ExpressionType Root::GetType() const
 	return ExpressionType::Root;
 }
 
-poly<Expression> Root::Substituted(const Expression &oldExpression, const Expression &newExpression) const
+poly_any<Expression> Root::Substituted(const Expression &oldExpression, const Expression &newExpression) const
 {
 	if (equals(oldExpression))
 		return newExpression;

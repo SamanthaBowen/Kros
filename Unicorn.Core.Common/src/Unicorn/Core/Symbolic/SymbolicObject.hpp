@@ -53,7 +53,7 @@ namespace Symbolic
 		// TODO: Implement remaining.
 		template <> struct ValueTryGetter<Utils::Text::utf8> { bool operator()(const SymbolicObject &obj, Utils::Text::utf8) const; };
 		template <> struct ValueTryGetter<Symbol> { bool operator()(const SymbolicObject &obj, Symbol &out) const; };
-		template <> struct ValueTryGetter<Utils::poly<Expressions::Expression>> { bool operator()(const SymbolicObject &obj, Utils::poly<Expressions::Expression> &out) const; };
+		template <> struct ValueTryGetter<Utils::poly_any<Expressions::Expression>> { bool operator()(const SymbolicObject &obj, Utils::poly_any<Expressions::Expression> &out) const; };
 		template <> struct ValueTryGetter<SymbolicCanonical> { bool operator()(const SymbolicObject &obj, SymbolicCanonical &out) const; };
 		template <> struct ValueTryGetter<std::shared_ptr<RemoteObject>> { bool operator()(const SymbolicObject &obj, std::shared_ptr<RemoteObject> &out) const; };
 	}

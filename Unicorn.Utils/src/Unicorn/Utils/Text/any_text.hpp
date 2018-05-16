@@ -3,9 +3,10 @@
 
 #include <type_traits>
 
+#include "Unicorn/Utils/poly_any.hpp"
+
 #include "segment_type.hpp"
 #include "utf.hpp"
-#include "Unicorn/Utils/poly.hpp"
 
 namespace Unicorn
 {
@@ -33,7 +34,7 @@ namespace Text
 	class any_text
 	{
 		private:
-			poly<detail::any_text_impl> mImpl;
+			poly_any<detail::any_text_impl> mImpl;
 		public:
 			using text_iterator = any_text_iterator;
 
@@ -61,13 +62,13 @@ namespace Text
 			template <typename String>
 			any_text &operator =(const String &str)
 			{
-				mImpl = poly<detail::any_text_impl>(detail::MakeImplementation<typename std::decay<String>::type>(str));
+				mImpl = poly_any<detail::any_text_impl>(detail::MakeImplementation<typename std::decay<String>::type>(str));
 			}
 
 			template <typename String>
 			any_text &operator =(String &&str)
 			{
-				mImpl = poly<detail::any_text_impl>(detail::MakeImplementation<typename std::decay<String>::type>(std::move(str)));
+				mImpl = poly_any<detail::any_text_impl>(detail::MakeImplementation<typename std::decay<String>::type>(std::move(str)));
 			}
 
 			operator utf8() const;	//!< \brief Implicit Convert to UTF-8
@@ -93,7 +94,7 @@ namespace Text
 	{
 		private:
 			// HACK: Don't propogate const.
-			mutable poly<detail::any_text_impl> mImpl;
+			mutable poly_any<detail::any_text_impl> mImpl;
 		public:
 			using text_iterator = any_text_iterator;
 
@@ -109,7 +110,7 @@ namespace Text
 			template <typename String>
 			any_text &operator =(String *str)
 			{
-				mImpl = poly<detail::any_text_impl>(detail::MakeImplementation<String>(str));
+				mImpl = poly_any<detail::any_text_impl>(detail::MakeImplementation<String>(str));
 			}
 
 			operator utf8() const;
@@ -132,7 +133,7 @@ namespace Text
 	class const_any_text_reference
 	{
 		private:
-			poly<detail::const_any_text_impl> mImpl;
+			poly_any<detail::const_any_text_impl> mImpl;
 		public:
 			using text_iterator = any_text_iterator;
 

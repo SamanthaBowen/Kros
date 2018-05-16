@@ -13,7 +13,7 @@ using namespace Unicorn::Core::Symbolic::Expressions;
 
 namespace
 {
-	unordered_map<poly<Expression>, shared_ptr<NamespaceImpl>> gNamespaceImplsByIdentifier;
+	unordered_map<poly_any<Expression>, shared_ptr<NamespaceImpl>> gNamespaceImplsByIdentifier;
 }
 
 Namespace Namespace::GetRootNamespace()
@@ -27,7 +27,7 @@ Namespace::Namespace(const Expression &identifier)
 		mImpl = gNamespaceImplsByIdentifier.at(identifier);
 	else
 	{
-		poly<Expression> identifierPoly = identifier;
+		poly_any<Expression> identifierPoly = identifier;
 		mImpl = shared_ptr<NamespaceImpl>(new NamespaceImpl(identifierPoly));
 		gNamespaceImplsByIdentifier.emplace(move(identifierPoly), mImpl);
 	}
@@ -38,7 +38,7 @@ utf8 Namespace::to_string() const
 	return "namespace("s + CurrentContext::GetRemoteReference(mImpl).to_string() + ")"s;
 }
 
-poly<Expression> Namespace::GetIdentifier() const
+poly_any<Expression> Namespace::GetIdentifier() const
 {
 	return mImpl->GetIdentifier();
 }

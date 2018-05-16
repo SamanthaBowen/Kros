@@ -20,7 +20,7 @@ ExpressionOf::ExpressionOf(Expression &&expression) :
 {
 }
 
-ExpressionOf::ExpressionOf(poly<Expression> &&expression) :
+ExpressionOf::ExpressionOf(poly_any<Expression> &&expression) :
 	mExpression(move(expression)->clone_shared())
 {
 }
@@ -68,7 +68,7 @@ Expression::ExpressionType ExpressionOf::GetType() const
 	return ExpressionType::ExpressionOf;
 }
 
-poly<Expression> ExpressionOf::Substituted(const Expression &oldExpression, const Expression &newExpression) const
+poly_any<Expression> ExpressionOf::Substituted(const Expression &oldExpression, const Expression &newExpression) const
 {
 	if (equals(oldExpression))
 		return newExpression;

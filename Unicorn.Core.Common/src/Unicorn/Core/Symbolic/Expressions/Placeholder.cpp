@@ -69,7 +69,7 @@ Expression::ExpressionType Placeholder::GetType() const
 	return ExpressionType::Placeholder;
 }
 
-poly<Expression> Placeholder::Substituted(const Expression &oldExpression, const Expression &newExpression) const
+poly_any<Expression> Placeholder::Substituted(const Expression &oldExpression, const Expression &newExpression) const
 {
 	if (equals(oldExpression))
 		return newExpression;

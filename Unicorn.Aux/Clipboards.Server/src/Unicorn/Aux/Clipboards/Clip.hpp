@@ -22,7 +22,7 @@ namespace Clipboards
 		friend class Clipboard;
 
 		public:
-			// TODO: constexpr std::shared_ptr<Core::Fragment> GetOrigin() const;
+			// TODO: constexpr std::shared_ptr<Core::Domain> GetOrigin() const;
 			boost::posix_time::ptime GetTimeCreated() const;	//!< \return The date and time the Clip was created.
 			boost::optional<Utils::Text::utf8> GetValue();		//!< \return The object that was copied or stored.
 		private:

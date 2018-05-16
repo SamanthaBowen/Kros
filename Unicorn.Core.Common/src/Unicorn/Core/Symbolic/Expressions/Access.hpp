@@ -40,7 +40,7 @@ namespace Expressions
 			Access() = delete;
 			Access(const Expression &container, const Symbol &member);
 			Access(Expression &&container, Symbol &&member);
-			Access(Utils::poly<Expression> &&container, Symbol &&member);
+			Access(Utils::poly_any<Expression> &&container, Symbol &&member);
 
 			virtual bool equals(const Expression &other) const override;
 			virtual bool less_than(const Expression &other) const override;
@@ -51,7 +51,7 @@ namespace Expressions
 			virtual Utils::Text::utf8 ToString() const override;
 			virtual ExpressionType GetType() const override;
 
-			virtual Utils::poly<Expression> Substituted
+			virtual Utils::poly_any<Expression> Substituted
 			(
 				const Expression &oldExpression,
 				const Expression &newExpression

@@ -20,7 +20,7 @@ Apply::Apply(Expression &&function, Expression &&argument) :
 {
 }
 
-Apply::Apply(poly<Expression> &&function, poly<Expression> &&argument) :
+Apply::Apply(poly_any<Expression> &&function, poly_any<Expression> &&argument) :
 	mFunction(move(function)->clone_shared()), mArgument(move(argument)->clone_shared())
 {
 }
@@ -69,7 +69,7 @@ Expression::ExpressionType Apply::GetType() const
 	return ExpressionType::Apply;
 }
 
-poly<Expression> Apply::Substituted(const Expression &oldExpression, const Expression &newExpression) const
+poly_any<Expression> Apply::Substituted(const Expression &oldExpression, const Expression &newExpression) const
 {
 	if (equals(oldExpression))
 		return newExpression;

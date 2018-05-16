@@ -58,7 +58,7 @@ Expression::ExpressionType Free::GetType() const
 	return ExpressionType::Free;
 }
 
-poly<Expression> Free::Substituted(const Expression &oldExpression, const Expression &newExpression) const
+poly_any<Expression> Free::Substituted(const Expression &oldExpression, const Expression &newExpression) const
 {
 	if (equals(oldExpression))
 		return newExpression;

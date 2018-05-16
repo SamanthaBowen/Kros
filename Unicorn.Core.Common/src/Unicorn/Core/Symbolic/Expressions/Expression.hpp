@@ -7,7 +7,7 @@
 #include <Unicorn/Utils/cloneable.hpp>
 #include <Unicorn/Utils/comparable.hpp>
 #include <Unicorn/Utils/equatable.hpp>
-#include <Unicorn/Utils/poly.hpp>
+#include <Unicorn/Utils/poly_any.hpp>
 #include <Unicorn/Utils/Macros/HashableMacros.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
@@ -60,7 +60,7 @@ namespace Expressions
 			virtual Utils::Text::utf8 ToString() const = 0;
 			virtual ExpressionType GetType() const = 0;
 
-			virtual Utils::poly<Expression> Substituted
+			virtual Utils::poly_any<Expression> Substituted
 			(
 				const Expression &oldExpression,
 				const Expression &newExpression

@@ -11,13 +11,13 @@
 #include <boost/signals2/signal.hpp>
 
 #include <Unicorn/Utils/hashable_weak_ptr.hpp>
-#include <Unicorn/Utils/poly.hpp>
+#include <Unicorn/Utils/poly_any.hpp>
 
+#include "Unicorn/Core/RemoteReference.hpp"
+#include "Unicorn/Core/detail/Indexing.hpp"
 #include "detail/RemoteObjectManager.hpp"
 #include "Permissions/Permission.hpp"
 #include "Permissions/PermissionSet.hpp"
-#include "Unicorn/Core/RemoteReference.hpp"
-#include "Unicorn/Core/detail/Indexing.hpp"
 
 namespace Unicorn
 {
@@ -105,7 +105,7 @@ namespace Core
 			detail::RemoteObjectManager mRemoteObjects;
 
 			// Permissions
-			std::unordered_set<Utils::poly<Permissions::Permission>> mPermissionsSpecified;
+			std::unordered_set<Utils::poly_any<Permissions::Permission>> mPermissionsSpecified;
 			std::optional<Permissions::PermissionSet> mPermissionsActive;
 
 			Domain(std::unordered_set<std::shared_ptr<Runtime>> &&primaryRuntimes);

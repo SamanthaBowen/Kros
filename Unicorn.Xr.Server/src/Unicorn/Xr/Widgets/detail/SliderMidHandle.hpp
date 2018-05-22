@@ -18,7 +18,11 @@ namespace detail
 		friend Features::ScalarSlider;
 
 		public:
-			SliderMidHandle(std::shared_ptr<Sources::Source<std::pair<double, double>>> source);
+			SliderMidHandle
+			(
+				std::shared_ptr<Sources::Source<std::pair<double, double>>> valueSource,
+				std::shared_ptr<Sources::Source<std::pair<double, double>>> boundsSource
+			);
 		private:
 			Sources::WrapperSource<std::pair<double, double>> mWrapperSource;
 			double mLength;

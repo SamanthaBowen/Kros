@@ -9,6 +9,7 @@
 #include "../detail/SliderTrackSegment.hpp"
 #include "../detail/SliderTrackTick.hpp"
 
+#include "Unicorn/Xr/Sources/TieSource.hpp"
 #include "Unicorn/Xr/Sources/UntieSource.hpp"
 
 using namespace std;
@@ -44,6 +45,13 @@ RangeSlider::RangeSlider(const shared_ptr<Source<pair<double, double>>> &source)
 {
 }
 
+namespace
+{
+	void NoopDelete(void *ptr)
+	{
+	}
+}
+
 RangeSlider::RangeSlider(const utf8 &name, const shared_ptr<Source<pair<double, double>>> &source) :
 	WrapperFeature(name, source),
 	mHandleLower
@@ -55,7 +63,23 @@ RangeSlider::RangeSlider(const utf8 &name, const shared_ptr<Source<pair<double, 
 				shared_ptr<Source<pair<double, double>>>
 				(
 					GetWrapperSource(),
-					[](auto &&ptr) {}
+					NoopDelete
+				)
+			),
+			make_shared<TieSource<pair<double, double>>>
+			(
+				shared_ptr<Source<double>>
+				(
+					mInnerWidget->GetMinimumWrapperSource(),
+					NoopDelete
+				),
+				make_shared<UntieSource<pair<double, double>, 1>>
+				(
+					shared_ptr<Source<pair<double, double>>>
+					(
+						GetWrapperSource(),
+						NoopDelete
+					)
 				)
 			)
 		)
@@ -69,7 +93,23 @@ RangeSlider::RangeSlider(const utf8 &name, const shared_ptr<Source<pair<double, 
 				shared_ptr<Source<pair<double, double>>>
 				(
 					GetWrapperSource(),
-					[](auto &&ptr) {}
+					NoopDelete
+				)
+			),
+			make_shared<TieSource<pair<double, double>>>
+			(
+				make_shared<UntieSource<pair<double, double>, 0>>
+				(
+					shared_ptr<Source<pair<double, double>>>
+					(
+						GetWrapperSource(),
+						NoopDelete
+					)
+				),
+				shared_ptr<Source<double>>
+				(
+					mInnerWidget->GetMaximumWrapperSource(),
+					NoopDelete
 				)
 			)
 		)
@@ -81,7 +121,20 @@ RangeSlider::RangeSlider(const utf8 &name, const shared_ptr<Source<pair<double, 
 			shared_ptr<Source<pair<double, double>>>
 			(
 				GetWrapperSource(),
-				[](auto &&ptr) {}
+				NoopDelete
+			),
+			make_shared<TieSource<pair<double, double>>>
+			(
+				shared_ptr<Source<double>>
+				(
+					mInnerWidget->GetMinimumWrapperSource(),
+					NoopDelete
+				),
+				shared_ptr<Source<double>>
+				(
+					mInnerWidget->GetMaximumWrapperSource(),
+					NoopDelete
+				)
 			)
 		)
 	)

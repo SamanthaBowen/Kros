@@ -26,9 +26,18 @@ namespace Widgets
 		class SliderTrackTick;
 	}
 
+	namespace Features
+	{
+		class RangeSlider;
+		class ScalarSlider;
+	}
+
 	class SliderBase :
 		public Widget
 	{
+		friend class Features::RangeSlider;
+		friend class Features::ScalarSlider;
+
 		public:
 			SliderBase();
 			SliderBase(const Utils::Text::utf8 &name);
@@ -53,8 +62,16 @@ namespace Widgets
 			std::shared_ptr<Sources::Source<bool>> GetSnapsToTicksSource() const;
 			void SetSnapsToTicksSource(const std::shared_ptr<Sources::Source<bool>> &snapsToTicksSource);
 
-			std::shared_ptr<detail::SliderEndHandle> CreateEndHandle(std::shared_ptr<Sources::Source<double>> source);
-			std::shared_ptr<detail::SliderMidHandle> CreateMidHandle(std::shared_ptr<Sources::Source<std::pair<double, double>>> source);
+			std::shared_ptr<detail::SliderEndHandle> CreateEndHandle
+			(
+				std::shared_ptr<Sources::Source<double>> valueSource,
+				std::shared_ptr<Sources::Source<std::pair<double, double>>> boundsSource
+			);
+			std::shared_ptr<detail::SliderMidHandle> CreateMidHandle
+			(
+				std::shared_ptr<Sources::Source<std::pair<double, double>>> valueSource,
+				std::shared_ptr<Sources::Source<std::pair<double, double>>> boundsSource
+			);
 
 			template <typename H>
 			boost::signals2::connection AddTickGrabbedHandler(H &&handler)
@@ -86,6 +103,11 @@ namespace Widgets
 				)
 			> mSegmentGrabbed;
 
+			Sources::WrapperSource<double> *GetMinimumWrapperSource();
+			Sources::WrapperSource<double> *GetMaximumWrapperSource();
+
+			double MapValueToPa(double value) const;
+
 			double SnapValueToNearestTick(double value);
 			std::pair<double, double> SnapValueToNearestTick(std::pair<double, double> value);
 		private:
@@ -102,6 +124,8 @@ namespace Widgets
 			std::shared_ptr<detail::SliderTrackTick> mTrackTickStart;
 			std::shared_ptr<detail::SliderTrackTick> mTrackTickEnd;
 			std::map<double, std::shared_ptr<detail::SliderTrackTick>> mTrackTicksExtra;
+
+			boost::qvm::vec<double, 3> GetPrimaryAxis() const;
 
 			// Primary aligned, not directed
 			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
@@ -132,6 +156,18 @@ namespace Widgets
 				detail::SliderMidHandle *handle,
 				std::optional<std::pair<double, double>> oldValue, std::optional<std::pair<double, double>> newValue
 			);
+			void HandleEndHandleBoundsChanged
+			(
+				detail::SliderEndHandle *handle,
+				std::optional<std::pair<double, double>> oldValue,
+				std::optional<std::pair<double, double>> newValue
+			);
+			void HandleMidHandleBoundsChanged
+			(
+				detail::SliderMidHandle *handle,
+				std::optional<std::pair<double, double>> oldValue,
+				std::optional<std::pair<double, double>> newValue
+			);
 			void HandleMinOrMaxChanged();
 			void HandleSnapsToTicksChanged();
 
@@ -161,6 +197,16 @@ namespace Widgets
 			void UpdateHandleArrangement(const std::shared_ptr<detail::SliderEndHandle> &handle);
 			void UpdateHandleArrangement(const std::shared_ptr<detail::SliderMidHandle> &handle);
 	};
+
+	inline Sources::WrapperSource<double> *SliderBase::GetMinimumWrapperSource()
+	{
+		return &mMinimumSource;
+	}
+
+	inline Sources::WrapperSource<double> *SliderBase::GetMaximumWrapperSource()
+	{
+		return &mMaximumSource;
+	}
 
 	template <typename V, typename E>
 	E SliderBase::Pa(const V &vec) const

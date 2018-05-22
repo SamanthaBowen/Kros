@@ -13,8 +13,13 @@ using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets::detail;
 
-SliderEndHandle::SliderEndHandle(shared_ptr<Source<double>> source) :
-	mWrapperSource(move(source))
+SliderEndHandle::SliderEndHandle
+(
+	shared_ptr<Source<double>> valueSource,
+	shared_ptr<Sources::Source<pair<double, double>>> boundsSource
+) :
+	SliderHandle(move(boundsSource)),
+	mWrapperSource(move(valueSource))
 {
 }
 

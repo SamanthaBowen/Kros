@@ -152,9 +152,13 @@ void SliderBase::SetSnapsToTicksSource(const std::shared_ptr<Source<bool>> &snap
 	mSnapsToTicksSource.SetInnerSource(snapsToTicksSource);
 }
 
-shared_ptr<SliderEndHandle> SliderBase::CreateEndHandle(shared_ptr<Source<double>> source)
+shared_ptr<SliderEndHandle> SliderBase::CreateEndHandle
+(
+	shared_ptr<Source<double>> valueSource,
+	shared_ptr<Source<pair<double, double>>> boundsSource
+)
 {
-	auto handle = AddChild(yield_shared(new SliderEndHandle(move(source))));
+	auto handle = AddChild(yield_shared(new SliderEndHandle(move(valueSource), move(boundsSource))));
 
 	mEndHandles.push_back(handle);
 
@@ -165,9 +169,13 @@ shared_ptr<SliderEndHandle> SliderBase::CreateEndHandle(shared_ptr<Source<double
 	return handle;
 }
 
-shared_ptr<SliderMidHandle> SliderBase::CreateMidHandle(shared_ptr<Source<pair<double, double>>> source)
+shared_ptr<SliderMidHandle> SliderBase::CreateMidHandle
+(
+	shared_ptr<Source<pair<double, double>>> valueSource,
+	shared_ptr<Source<pair<double, double>>> boundsSource
+)
 {
-	auto handle = AddChild(yield_shared(new SliderMidHandle(move(source))));
+	auto handle = AddChild(yield_shared(new SliderMidHandle(move(valueSource), move(boundsSource))));
 
 	mMidHandles.push_back(handle);
 
@@ -178,9 +186,26 @@ shared_ptr<SliderMidHandle> SliderBase::CreateMidHandle(shared_ptr<Source<pair<d
 	return handle;
 }
 
+double SliderBase::MapValueToPa(double value) const
+{
+	const double min = GetMinimumNocrash();
+	const double max = GetMaximumNocrash();
+
+	double ratio;
+
+	if ((max - min) != 0.0)
+		ratio = (value - min)/(max - min);
+	else
+		ratio = 0;
+
+	return
+		(1.0 - ratio) * Pa(mTrackTickStart->GetPosition()) +
+		ratio * Pa(mTrackTickEnd->GetPosition());
+}
+
 double SliderBase::SnapValueToNearestTick(double value)
 {
-	// TODO: Should this functaion snap regardless of SnapsToTicks's current value?
+	// TODO: Should this function snap regardless of SnapsToTicks's current value?
 
 	if (GetSnapsToTicks())
 	{
@@ -245,6 +270,26 @@ void SliderBase::HandleEndHandleValueChanged(SliderEndHandle *handle, optional<d
 }
 
 void SliderBase::HandleMidHandleValueChanged
+(
+	SliderMidHandle *handle,
+	optional<pair<double, double>> oldValue,
+	optional<pair<double, double>> newValue
+)
+{
+	UpdateHandleArrangement(static_pointer_cast<SliderMidHandle>(handle->shared_from_this()));
+}
+
+void SliderBase::HandleEndHandleBoundsChanged
+(
+	SliderEndHandle *handle,
+	optional<pair<double, double>> oldValue,
+	optional<pair<double, double>> newValue
+)
+{
+	UpdateHandleArrangement(static_pointer_cast<SliderEndHandle>(handle->shared_from_this()));
+}
+
+void SliderBase::HandleMidHandleBoundsChanged
 (
 	SliderMidHandle *handle,
 	optional<pair<double, double>> oldValue,
@@ -536,20 +581,10 @@ void SliderBase::UpdateTrackArrangement()
 void SliderBase::UpdateHandleArrangement(const shared_ptr<SliderEndHandle> &handle)
 {
 	if (!handle->GetIsGrabbed())
-	{
-		double value = handle->GetValueNocrash();
-		double min = GetMinimumNocrash();
-		double max = GetMaximumNocrash();
+		handle->SetPosition(MapValueToPa(handle->GetValueNocrash()) * GetPrimaryAxis());
 
-		double ratio;
-
-		if ((max - min) != 0.0)
-			ratio = (value - min)/(max - min);
-		else
-			ratio = 0;
-
-		handle->SetPosition((1.0 - ratio) * mTrackTickStart->GetPosition() + ratio * mTrackTickEnd->GetPosition());
-	}
+	handle->SetMinPa(MapValueToPa(handle->GetMinimumNocrash()));
+	handle->SetMaxPa(MapValueToPa(handle->GetMaximumNocrash()));
 }
 
 void SliderBase::UpdateHandleArrangement(const shared_ptr<SliderMidHandle> &handle)
@@ -558,32 +593,25 @@ void SliderBase::UpdateHandleArrangement(const shared_ptr<SliderMidHandle> &hand
 
 	if (!handle->GetIsGrabbed())
 	{
-		auto value = handle->GetValueNocrash();
-		double lower = value.first;
-		double upper = value.second;
-		double min = GetMinimumNocrash();
-		double max = GetMaximumNocrash();
+		const auto value = handle->GetValueNocrash();
 
-		double lowerRatio;
-		double upperRatio;
-		if ((max - min) != 0.0)
-		{
-			lowerRatio = (lower - min)/(max - min);
-			upperRatio = (upper - min)/(max - min);
-		}
-		else
-		{
-			lowerRatio = 0;
-			upperRatio = 0;
-		}
+		const double lowerPa = MapValueToPa(value.first);
+		const double upperPa = MapValueToPa(value.second);
 
-		double midRatio = (lowerRatio + upperRatio)/2;
-		double sizeRatio = abs(upperRatio - lowerRatio);
+		const double midPa = (lowerPa + upperPa)/2;
 
-		handle->SetPosition((1.0 - midRatio) * mTrackTickStart->GetPosition() + midRatio * mTrackTickEnd->GetPosition());
-		handle->SetLength(sizeRatio * abs(Pa(mTrackTickEnd->GetPosition()) - Pa(mTrackTickStart->GetPosition())));
+		handle->SetPosition(midPa * GetPrimaryAxis());
+		handle->SetLength(abs(upperPa - lowerPa));
 	}
 
-	handle->SetMinPa(min(Pa(mTrackTickStart->GetPosition() + handleSizeHalf), Pa(mTrackTickEnd->GetPosition() + handleSizeHalf)));
-	handle->SetMaxPa(max(Pa(mTrackTickStart->GetPosition() - handleSizeHalf), Pa(mTrackTickEnd->GetPosition() - handleSizeHalf)));
+	const double minValPa = MapValueToPa(handle->GetMinimumNocrash());
+	const double maxValPa = MapValueToPa(handle->GetMaximumNocrash());
+
+	handle->SetMinPa(min(minValPa, maxValPa) + Pa(handleSizeHalf));
+	handle->SetMaxPa(max(minValPa, maxValPa) - Pa(handleSizeHalf));
+}
+
+vec<double, 3> SliderBase::GetPrimaryAxis() const
+{
+	return mDirectionSource.GetValue().GetPositivePhysicalVector(GetFlow());
 }

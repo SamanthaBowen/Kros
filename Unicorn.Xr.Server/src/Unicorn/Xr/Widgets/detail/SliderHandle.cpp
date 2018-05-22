@@ -15,15 +15,17 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Parts;
+using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets::detail;
 
-SliderHandle::SliderHandle() :
+SliderHandle::SliderHandle(shared_ptr<Source<pair<double, double>>> boundsSource) :
 	mCube(AddChild(yield_shared(new Cube()))),
 	mIsEnabled(true),
 	mOrientation(ContentOrientation::Horizontal),
 	mMinPa(),
 	mMaxPa(),
-	mGrabMoveExcess(0.0)
+	mGrabMoveExcess(0.0),
+	mBoundsSource(move(boundsSource))
 {
 }
 
@@ -55,6 +57,16 @@ ContentOrientation SliderHandle::GetFlowOrientation() const
 void SliderHandle::SetFlowOrientation(ContentOrientation orientation)
 {
 	mOrientation = orientation;
+}
+
+double SliderHandle::GetMinimumNocrash() const
+{
+	return mBoundsSource.TryGetValue().value_or(pair<double, double> {0, 0}).first;
+}
+
+double SliderHandle::GetMaximumNocrash() const
+{
+	return mBoundsSource.TryGetValue().value_or(pair<double, double> {0, 0}).second;
 }
 
 void SliderHandle::SetMinPa(double minPa)

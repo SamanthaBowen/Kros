@@ -28,7 +28,7 @@ namespace Widgets
 			friend Features::ScalarSlider;
 
 			public:
-				SliderHandle();
+				SliderHandle(std::shared_ptr<Sources::Source<std::pair<double, double>>> boundsSource);
 
 				virtual bool GetGrabTargetable() const override;
 
@@ -36,7 +36,7 @@ namespace Widgets
 
 				bool GetIsEnabled() const;
 				void SetIsEnabled(bool isEnabled);
-
+			protected:
 				// TODO: Event for PhysicalOrientation changing.
 				Flow::ContentOrientation GetFlowOrientation() const;
 				void SetFlowOrientation(Flow::ContentOrientation orientation);
@@ -44,7 +44,6 @@ namespace Widgets
 				// Primary aligned (not directed)
 				void SetMinPa(double minPa);
 				void SetMaxPa(double maxPa);
-			protected:
 			private:
 				boost::signals2::signal<void ()> mGrabDetached;
 
@@ -60,12 +59,17 @@ namespace Widgets
 				boost::signals2::connection mGrabMoveConnection;
 				double mGrabMoveExcess;
 
+				Sources::WrapperSource<std::pair<double, double>> mBoundsSource;
+
 				// Primary aligned (not directed)
 				template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
 				E Pa(const V &vec) const;
 
 				template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
 				E &Pa(V &vec) const;
+
+				double GetMinimumNocrash() const;
+				double GetMaximumNocrash() const;
 
 				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 

@@ -39,6 +39,13 @@ ScalarSlider::ScalarSlider(const utf8 &name) :
 {
 }
 
+namespace
+{
+	void NoopDelete(void *ptr)
+	{
+	}
+}
+
 ScalarSlider::ScalarSlider(const utf8 &name, const shared_ptr<Source<double>> &source) :
 	WrapperFeature(name, source),
 	mHandle
@@ -48,7 +55,20 @@ ScalarSlider::ScalarSlider(const utf8 &name, const shared_ptr<Source<double>> &s
 			shared_ptr<Source<double>>
 			(
 				GetWrapperSource(),
-				[](auto &&ptr) {}
+				NoopDelete
+			),
+			make_shared<TieSource<pair<double, double>>>
+			(
+				shared_ptr<Source<double>>
+				(
+					mInnerWidget->GetMinimumWrapperSource(),
+					NoopDelete
+				),
+				shared_ptr<Source<double>>
+				(
+					mInnerWidget->GetMaximumWrapperSource(),
+					NoopDelete
+				)
 			)
 		)
 	),
@@ -63,6 +83,19 @@ ScalarSlider::ScalarSlider(const utf8 &name, const shared_ptr<Source<double>> &s
 				(
 					GetWrapperSource(),
 					[](auto &&ptr) {}
+				)
+			),
+			make_shared<TieSource<pair<double, double>>>
+			(
+				shared_ptr<Source<double>>
+				(
+					mInnerWidget->GetMinimumWrapperSource(),
+					NoopDelete
+				),
+				shared_ptr<Source<double>>
+				(
+					mInnerWidget->GetMaximumWrapperSource(),
+					NoopDelete
 				)
 			)
 		)

@@ -30,7 +30,7 @@ namespace Widgets
 				SliderTrackTick();
 				explicit SliderTrackTick(Flow::ContentOrientation orientation);
 
-				virtual bool GetGrabTargetable() const override;
+				// TODO: virtual bool GetPokeTargetable() const override;
 
 				Flow::ContentOrientation GetFlowOrientation() const;
 				void SetFlowOrientation(Flow::ContentOrientation orientation);
@@ -38,7 +38,7 @@ namespace Widgets
 				double GetWidth() const;
 				void SetWidth(double width);
 			private:
-				boost::signals2::signal<void (const std::shared_ptr<Gestures::Grab> &grab)> mGrabStarted;
+				// TODO: boost::signals2::signal<void (const std::shared_ptr<Gestures::Poke> &poke)> mPokeStarted;
 
 				Flow::ContentOrientation mOrientation;
 				double mWidth;
@@ -50,7 +50,7 @@ namespace Widgets
 				std::shared_ptr<Parts::Plane> mBottomRight;
 				std::shared_ptr<Parts::Plane> mBottom;
 
-				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
+				// TODO: virtual void HandlePokeStarted(const std::shared_ptr<Gestures::Poke> &poke) override;
 				void UpdateParts();
 		};
 	}

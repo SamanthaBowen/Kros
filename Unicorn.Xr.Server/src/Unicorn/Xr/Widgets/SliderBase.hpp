@@ -73,35 +73,39 @@ namespace Widgets
 				std::shared_ptr<Sources::Source<std::pair<double, double>>> boundsSource
 			);
 
+			/*
 			template <typename H>
-			boost::signals2::connection AddTickGrabbedHandler(H &&handler)
+			boost::signals2::connection AddTickPokedHandler(H &&handler)
 			{
-				return mTickGrabbed.connect(std::forward<H>(handler));
+				return mTickPoked.connect(std::forward<H>(handler));
 			}
 
 			template <typename H>
-			boost::signals2::connection AddSegmentGrabbedHandler(H &&handler)
+			boost::signals2::connection AddSegmentPokedHandler(H &&handler)
 			{
-				return mSegmentGrabbed.connect(std::forward<H>(handler));
+				return mSegmentPoked.connect(std::forward<H>(handler));
 			}
+			*/
 		protected:
+			/* TODO:
 			boost::signals2::signal
 			<
 				void
 				(
 					const std::shared_ptr<detail::SliderTrackTick> &tick,
-					const std::shared_ptr<Gestures::Grab> &grab
+					const std::shared_ptr<Gestures::Poke> &poke
 				)
-			> mTickGrabbed;
+			> mTickPoked;
 
 			boost::signals2::signal
 			<
 				void
 				(
 					const std::shared_ptr<detail::SliderTrackSegment> &segment,
-					const std::shared_ptr<Gestures::Grab> &grab
+					const std::shared_ptr<Gestures::Poke> &poke
 				)
-			> mSegmentGrabbed;
+			> mSegmentPoked;
+			*/
 
 			Sources::WrapperSource<double> *GetMinimumWrapperSource();
 			Sources::WrapperSource<double> *GetMaximumWrapperSource();
@@ -185,8 +189,8 @@ namespace Widgets
 			);
 			// TODO: HandleHandleResized for SliderMidHandle
 			void HandleMidHandleReleased(detail::SliderMidHandle *handle);
-			void HandleTickGrabbed(detail::SliderTrackTick *tick, const std::shared_ptr<Gestures::Grab> &grab);
-			void HandleSegmentGrabbed(detail::SliderTrackSegment *segment, const std::shared_ptr<Gestures::Grab> &grab);
+			// TODO: void HandleTickPoked(detail::SliderTrackTick *tick, const std::shared_ptr<Gestures::Poke> &poke);
+			// TODO: void HandleSegmentPoked(detail::SliderTrackSegment *segment, const std::shared_ptr<Gestures::Poke> &poke);
 
 			void UpdateSizeSpecs();
 

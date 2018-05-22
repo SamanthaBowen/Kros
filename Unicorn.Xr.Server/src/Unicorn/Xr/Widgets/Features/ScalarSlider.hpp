@@ -58,8 +58,8 @@ namespace Features
 			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
 			E &Pa(V &vec) const;
 
-			void HandleTickGrabbed(const std::shared_ptr<Widgets::detail::SliderTrackTick> &tick, const std::shared_ptr<Gestures::Grab> &grab);
-			void HandleSegmentGrabbed(const std::shared_ptr<Widgets::detail::SliderTrackSegment> &segment, const std::shared_ptr<Gestures::Grab> &grab);
+			// TODO: void HandleTickPoked(const std::shared_ptr<Widgets::detail::SliderTrackTick> &tick, const std::shared_ptr<Gestures::Poke> &poke);
+			// TODO: void HandleSegmentPoked(const std::shared_ptr<Widgets::detail::SliderTrackSegment> &segment, const std::shared_ptr<Gestures::Poke> &poke);
 	};
 
 	template <typename V, typename E>

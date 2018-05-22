@@ -103,8 +103,10 @@ ScalarSlider::ScalarSlider(const utf8 &name, const shared_ptr<Source<double>> &s
 {
 	mFilling->SetIsEnabled(false);
 
-	mInnerTickGrabbedConnection = mInnerWidget->AddTickGrabbedHandler(bind(&ScalarSlider::HandleTickGrabbed, this, _1, _2));
-	mInnerSegmentGrabbedConnection = mInnerWidget->AddSegmentGrabbedHandler(bind(&ScalarSlider::HandleSegmentGrabbed, this, _1, _2));
+	/* TODO:
+	mInnerTickPokedConnection = mInnerWidget->AddTickPokedHandler(bind(&ScalarSlider::HandleTickPoked, this, _1, _2));
+	mInnerSegmentPokedConnection = mInnerWidget->AddSegmentPokedHandler(bind(&ScalarSlider::HandleSegmentPoked, this, _1, _2));
+	*/
 }
 
 ContentDirection ScalarSlider::GetDirection() const
@@ -187,17 +189,17 @@ void ScalarSlider::SetSnapsToTicksSource(const std::shared_ptr<Source<bool>> &sn
 	mInnerWidget->SetSnapsToTicksSource(snapsToTicksSource);
 }
 
-void ScalarSlider::HandleTickGrabbed(const shared_ptr<SliderTrackTick> &tick, const shared_ptr<Grab> &grab)
+/* TODO:
+void ScalarSlider::HandleTickPoked(const shared_ptr<SliderTrackTick> &tick, const shared_ptr<Poke> &poke)
 {
 	mHandle->SetPosition(tick->GetPosition());
-	mHandle->AttachGrab(grab);
 }
 
-void ScalarSlider::HandleSegmentGrabbed(const shared_ptr<SliderTrackSegment> &segment, const shared_ptr<Grab> &grab)
+void ScalarSlider::HandleSegmentPoked(const shared_ptr<SliderTrackSegment> &segment, const shared_ptr<Poke> &poke)
 {
 	auto position = boost::qvm::vec<double, 3>{0.0, 0.0, 0.0};
 
 	Pa(position) = Pa(grab->GetPose().RelativeTo(GetAbsolutePose()).Position);
 	mHandle->SetPosition(position);
-	mHandle->AttachGrab(grab);
 }
+*/

@@ -139,8 +139,10 @@ RangeSlider::RangeSlider(const utf8 &name, const shared_ptr<Source<pair<double, 
 		)
 	)
 {
-	mInnerTickGrabbedConnection = mInnerWidget->AddTickGrabbedHandler(bind(&RangeSlider::HandleTickGrabbed, this, _1, _2));
-	mInnerSegmentGrabbedConnection = mInnerWidget->AddSegmentGrabbedHandler(bind(&RangeSlider::HandleSegmentGrabbed, this, _1, _2));
+	/* TODO:
+	mInnerTickPokedConnection = mInnerWidget->AddTickPokedHandler(bind(&RangeSlider::HandleTickPoked, this, _1, _2));
+	mInnerSegmentPokedConnection = mInnerWidget->AddSegmentPokedHandler(bind(&RangeSlider::HandleSegmentPoked, this, _1, _2));
+	*/
 }
 
 ContentDirection RangeSlider::GetDirection() const
@@ -223,21 +225,21 @@ void RangeSlider::SetSnapsToTicksSource(const std::shared_ptr<Source<bool>> &sna
 	mInnerWidget->SetSnapsToTicksSource(snapsToTicksSource);
 }
 
-void RangeSlider::HandleTickGrabbed(const shared_ptr<SliderTrackTick> &tick, const shared_ptr<Grab> &grab)
+/* TODO:
+void RangeSlider::HandleTickPoked(const shared_ptr<SliderTrackTick> &tick, const shared_ptr<Poke> &poke)
 {
 	// TODO: Use nearest handle.
 	//mHandle->SetPosition(tick->GetPosition());
-	//mHandle->AttachGrab(grab);
 }
 
-void RangeSlider::HandleSegmentGrabbed(const shared_ptr<SliderTrackSegment> &segment, const shared_ptr<Grab> &grab)
+void RangeSlider::HandleSegmentPoked(const shared_ptr<SliderTrackSegment> &segment, const shared_ptr<Poke> &poke)
 {
 	// TODO: Use nearest handle.
-	/*
+	/-*
 	auto position = boost::qvm::vec<double, 3>{0.0, 0.0, 0.0};
 
 	Pa(position) = Pa(grab->GetPose().RelativeTo(GetAbsolutePose()).Position);
 	mHandle->SetPosition(position);
-	mHandle->AttachGrab(grab);
-	*/
+	*-/
 }
+*/

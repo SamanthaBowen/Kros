@@ -20,11 +20,12 @@ SliderTrackSegment::SliderTrackSegment(Flow::ContentOrientation orientation) :
 {
 }
 
-bool SliderTrackSegment::GetGrabTargetable() const
+/* TODO:
+bool SliderTrackSegment::GetPokeTargetable() const
 {
-	// TODO: Should Tick be Grab Targetable?
-	return false;
+	return true;
 }
+*/
 
 ContentOrientation SliderTrackSegment::GetFlowOrientation() const
 {
@@ -48,10 +49,12 @@ void SliderTrackSegment::SetLength(double length)
 	UpdateParts();
 }
 
-void SliderTrackSegment::HandleGrabStarted(const shared_ptr<Grab> &grab)
+/* TODO:
+void SliderTrackSegment::HandlePokeStarted(const shared_ptr<Poke> &poke)
 {
-	mGrabStarted(grab);
+	mPokeStarted(poke);
 }
+*/
 
 void SliderTrackSegment::UpdateParts()
 {

@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION, 3.1)
+
+project("Unicorn Aux Clipboard Server" CXX)
+
+file(GLOB UnicornAuxClipboardSrv_Src "src/.cpp")
+add_library("unicorn-aux-clipboard-server" SHARED UnicornAuxClipboardSrv_Src)

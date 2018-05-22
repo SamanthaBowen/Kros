@@ -48,10 +48,12 @@ SliderBase::SliderBase(const utf8 &name) :
 	mMaximumSource.AddValueChangedHandler(minOrMaxChangedHandler);
 	mSnapsToTicksSource.AddValueChangedHandler(bind(&SliderBase::HandleSnapsToTicksChanged, this));
 
-	const auto handleTickGrabbed = &SliderBase::HandleTickGrabbed;
+	/* TODO:
+	const auto handleTickPoked = &SliderBase::HandleTickPoked;
 
-	mTrackTickStart->mGrabStarted.connect(bind(handleTickGrabbed, this, mTrackTickStart.get(), _1));
-	mTrackTickEnd->mGrabStarted.connect(bind(handleTickGrabbed, this, mTrackTickEnd.get(), _1));
+	mTrackTickStart->mPokedStarted.connect(bind(handleTickPoked, this, mTrackTickStart.get(), _1));
+	mTrackTickEnd->mPokedStarted.connect(bind(handleTickPoked, this, mTrackTickEnd.get(), _1));
+	*/
 
 	UpdateTrack();
 }
@@ -373,15 +375,17 @@ void SliderBase::HandleMidHandleReleased(SliderMidHandle *handle)
 	}
 }
 
-void SliderBase::HandleTickGrabbed(SliderTrackTick *tick, const shared_ptr<Grab> &grab)
+/* TODO:
+void SliderBase::HandleTickPoked(SliderTrackTick *tick, const shared_ptr<Poke> &poke)
 {
-	mTickGrabbed(static_pointer_cast<SliderTrackTick>(tick->shared_from_this()), grab);
+	mTickPoked(static_pointer_cast<SliderTrackTick>(tick->shared_from_this()), poke);
 }
 
-void SliderBase::HandleSegmentGrabbed(SliderTrackSegment *segment, const shared_ptr<Grab> &grab)
+void SliderBase::HandleSegmentPoked(SliderTrackSegment *segment, const shared_ptr<Poke> &poke)
 {
-	mSegmentGrabbed(static_pointer_cast<SliderTrackSegment>(segment->shared_from_this()), grab);
+	mSegmentPoked(static_pointer_cast<SliderTrackSegment>(segment->shared_from_this()), poke);
 }
+*/
 
 void SliderBase::UpdateSizeSpecs()
 {
@@ -430,7 +434,7 @@ void SliderBase::UpdateTrack()
 	{
 		auto segment = AddChild(yield_shared(new SliderTrackSegment(orientation)));
 
-		segment->mGrabStarted.connect(bind(&SliderBase::HandleSegmentGrabbed, this, segment.get(), _1));
+		// TODO: segment->mPokeStarted.connect(bind(&SliderBase::HandleSegmentPoked, this, segment.get(), _1));
 
 		mTrackSegments.push_back(segment);
 	}

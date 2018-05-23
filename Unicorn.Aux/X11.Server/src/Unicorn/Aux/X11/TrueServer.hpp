@@ -7,9 +7,6 @@
 #include <thread>
 #include <unordered_map>
 
-// HACK: <boost/next_prior.hpp> included to prevent compile error caused by <boost/lockfree/spsc_queue.hpp>.
-#include <boost/next_prior.hpp>
-#include <boost/lockfree/spsc_queue.hpp>
 #include <Unicorn/Utils/Threadsafe/threadsafe_queue.hpp>
 
 #include "Protocol/Channel.hpp"
@@ -41,18 +38,20 @@ namespace X11
 
 			Protocol::Channel &GetChannel();
 
-			Protocol::SetupResponse Setup(const Protocol::SetupRequest &setupRequest);
+			std::unique_ptr<Protocol::SetupResponse> Setup(const Protocol::SetupRequest &setupRequest);
 			void SendWithoutExpectingResponse(const Protocol::Request &request);
-			std::future<Protocol::Response> SendExpectingResponse(const Protocol::Request &request);
-			bool TryGetUnexpectedResponse(Protocol::Response &response);
+			std::future<std::unique_ptr<Protocol::Response>> SendExpectingResponse(const Protocol::Request &request);
+			std::unique_ptr<Protocol::Response> TryGetUnexpectedResponse();
 		private:
+			using ResponsePromise = std::promise<std::unique_ptr<Protocol::Response>>;
+
 			struct ResponseExpectation
 			{
 				uint16_t SequenceNumber;
-				std::promise<Protocol::Response> Promise;
+				ResponsePromise Promise;
 
 				ResponseExpectation(uint64_t sequenceNumber);
-				ResponseExpectation(uint64_t sequenceNumber, std::promise<Protocol::Response> &&promise);
+				ResponseExpectation(uint64_t sequenceNumber, ResponsePromise &&promise);
 			};
 
 			std::thread mThread;
@@ -63,10 +62,18 @@ namespace X11
 			std::unique_ptr<Protocol::Channel> mChannel;
 
 			Utils::Threadsafe::threadsafe_queue<ResponseExpectation> mExpectations;
-			boost::lockfree::spsc_queue<Protocol::Response> mUnexpectedResponses;
-			std::unordered_map<uint16_t, std::promise<Protocol::Response>> mInternalPromises;
+			Utils::Threadsafe::threadsafe_queue<std::unique_ptr<Protocol::Response>> mUnexpectedResponses;
+			std::unordered_map<uint16_t, ResponsePromise> mInternalPromises;
+
+			boost::endian::order mEndian;
+			uint64_t mRequestSequenceNumber;
 
 			void HandleThread();
+
+			void SendSetupRequest(const Protocol::SetupRequest &setupRequest);
+			std::unique_ptr<Protocol::SetupResponse> ReceiveSetupResponse();
+			void SendRequest(const Protocol::Request &request);
+			std::unique_ptr<Protocol::Response> TryReceiveResponse();
 	};
 
 	inline TrueServer::ResponseExpectation::ResponseExpectation(uint64_t sequenceNumber) :
@@ -74,7 +81,7 @@ namespace X11
 	{
 	}
 
-	inline TrueServer::ResponseExpectation::ResponseExpectation(uint64_t sequenceNumber, std::promise<Protocol::Response> &&promise) :
+	inline TrueServer::ResponseExpectation::ResponseExpectation(uint64_t sequenceNumber, TrueServer::ResponsePromise &&promise) :
 		SequenceNumber(sequenceNumber % std::numeric_limits<decltype(SequenceNumber)>::max()),
 		Promise(std::move(promise))
 	{

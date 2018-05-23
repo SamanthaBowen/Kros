@@ -27,12 +27,12 @@ void AtomRequestHandler::Handle(Client &client, const Request &request)
 	}
 
 	auto responseF = client.GetTrueServer().SendExpectingResponse(request);
-	client.GetClientChannel().SendResponse(responseF.get());
+	client.SendResponse(*(responseF.get()));
 }
 
 void AtomRequestHandler::HandleInternAtom(Client &client, const Request &request)
 {
-	const auto endian = client.GetClientChannel().GetEndian();
+	const auto endian = client.GetEndian();
 
 	bool onlyIfExists;
 	latin1 name;
@@ -40,7 +40,7 @@ void AtomRequestHandler::HandleInternAtom(Client &client, const Request &request
 	BlobReader reader0(request.GetData0(), endian);
 	reader0.Read(onlyIfExists);
 
-	BlobReader reader1(request.GetData1(), client.GetClientChannel().GetEndian());
+	BlobReader reader1(request.GetData1(), client.GetEndian());
 	uint16_t nameSize;
 	reader1.Read(nameSize);
 	name.resize(nameSize);
@@ -52,7 +52,7 @@ void AtomRequestHandler::HandleInternAtom(Client &client, const Request &request
 
 void AtomRequestHandler::HandleGetAtomName(Client &client, const Request &request)
 {
-	const auto endian = client.GetClientChannel().GetEndian();
+	const auto endian = client.GetEndian();
 
 	uint32_t atom;
 

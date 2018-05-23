@@ -31,6 +31,10 @@ namespace X11
 			Server &GetServer();
 			Protocol::Channel &GetClientChannel();
 			TrueServer &GetTrueServer();
+
+			boost::endian::order GetEndian() const;
+
+			void SendResponse(const Protocol::Response &response);
 		private:
 			Server *mServer;
 			TrueServer mTrueServer;
@@ -39,20 +43,32 @@ namespace X11
 			std::atomic_bool mRunning;
 			int mClientFd;
 
-			std::unique_ptr<Protocol::Channel> mClientChannel;
+			std::unique_ptr<Protocol::Channel> mChannel;
+
+			boost::endian::order mEndian;
+			uint64_t mRequestSequenceNumber;
 
 			Client(Server *server, int fd);
 			void HandleThread();
+
+			std::unique_ptr<Protocol::SetupRequest> ReceiveSetupRequest();
+			void SendSetupResponse(const Protocol::SetupResponse &setupResponse);
+			std::unique_ptr<Protocol::Request> TryReceiveRequest();
 	};
 
 	inline Protocol::Channel &Client::GetClientChannel()
 	{
-		return *mClientChannel;
+		return *mChannel;
 	}
 
 	inline TrueServer &Client::GetTrueServer()
 	{
 		return mTrueServer;
+	}
+
+	inline boost::endian::order Client::GetEndian() const
+	{
+		return mEndian;
 	}
 }
 }

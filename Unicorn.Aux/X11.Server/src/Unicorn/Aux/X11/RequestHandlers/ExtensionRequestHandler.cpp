@@ -28,7 +28,7 @@ void ExtensionRequestHandler::HandleQueryExtension(Client &client, const Request
 {
 	latin1 name;
 
-	BlobReader reader(request.GetData1(), client.GetClientChannel().GetEndian());
+	BlobReader reader(request.GetData1(), client.GetEndian());
 	uint16_t nameSize;
 	reader.Read(nameSize);
 	name.resize(nameSize);
@@ -42,5 +42,5 @@ void ExtensionRequestHandler::HandleQueryExtension(Client &client, const Request
 
 	auto response = client.GetTrueServer().SendExpectingResponse(request).get();
 	// TODO: Parse Response
-	client.GetClientChannel().SendResponse(response);
+	client.SendResponse(*response);
 }

@@ -6,15 +6,19 @@
 #include <X11/Xauth.h>
 
 #include <Unicorn/Utils/unaligned.hpp>
+#include <Unicorn/Utils/Math/Functions.hpp>
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
 #include "Server.hpp"
 #include "MajorOpcode.hpp"
 #include "Protocol/BlobReader.hpp"
+#include "Protocol/BlobWriter.hpp"
 
 using namespace std;
+using namespace boost::endian;
 
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Utils::Posix;
 
@@ -68,7 +72,7 @@ namespace
 TrueServer::TrueServer() :
 	mRunning(true),
 	mFd(),
-	mUnexpectedResponses(8)
+	mRequestSequenceNumber(0)
 {
 	utf8 x0Path = "/tmp/.X11-unix/X0";
 
@@ -96,13 +100,13 @@ TrueServer::~TrueServer()
 	close(mFd);
 }
 
-SetupResponse TrueServer::Setup(const SetupRequest &setupRequest)
+unique_ptr<SetupResponse> TrueServer::Setup(const SetupRequest &setupRequest)
 {
-	mChannel->SendSetupRequest(setupRequest);
+	SendSetupRequest(setupRequest);
 
-	auto response = SetupResponse(*mChannel);
+	auto response = ReceiveSetupResponse();
 
-	if (response.GetResult() == SetupResult::Success)
+	if (response->GetResult() == SetupResult::Success)
 		mThread = thread(&TrueServer::HandleThread, this);
 
 	return response;
@@ -110,22 +114,27 @@ SetupResponse TrueServer::Setup(const SetupRequest &setupRequest)
 
 void TrueServer::SendWithoutExpectingResponse(const Request &request)
 {
-	mChannel->SendRequest(request);
+	SendRequest(request);
 }
 
-future<Response> TrueServer::SendExpectingResponse(const Request &request)
+future<unique_ptr<Response>> TrueServer::SendExpectingResponse(const Request &request)
 {
 	ResponseExpectation expectation(*(request.GetSequenceNumber()));
 	auto future = expectation.Promise.get_future();
 
 	mExpectations.push(move(expectation));
-	mChannel->SendRequest(request);
+	SendRequest(request);
 	return future;
 }
 
-bool TrueServer::TryGetUnexpectedResponse(Response &response)
+unique_ptr<Response> TrueServer::TryGetUnexpectedResponse()
 {
-	return mUnexpectedResponses.pop(response);
+	unique_ptr<Response> response;
+
+	if (mUnexpectedResponses.pop(response))
+		return response;
+	else
+		return nullptr;
 }
 
 void TrueServer::HandleThread()
@@ -149,11 +158,9 @@ void TrueServer::HandleThread()
 		}
 
 		{
-			Response response;
-
-			if (mChannel->TryReceiveResponse(response))
+			if (auto response = TryReceiveResponse())
 			{
-				auto sequenceNumber = response.GetSequenceNumber();
+				auto sequenceNumber = response->GetSequenceNumber();
 
 				if (mInternalPromises.count(sequenceNumber))
 				{
@@ -161,11 +168,173 @@ void TrueServer::HandleThread()
 					mInternalPromises.erase(sequenceNumber);
 				}
 				else
-				{
-					while (!mUnexpectedResponses.push(response))
-						;
-				}
+					mUnexpectedResponses.push(move(response));
 			}
 		}
 	}
+}
+
+namespace
+{
+	void Write(BlobWriter &writer, order out)
+	{
+		switch (out)
+		{
+			case order::big:
+				writer.Write('B');
+				return;
+			case order::little:
+				writer.Write('l');
+				return;
+		}
+
+		// TODO: Error.
+	}
+}
+
+void TrueServer::SendSetupRequest(const SetupRequest &setupRequest)
+{
+	mEndian = setupRequest.mData.ByteOrder;
+
+	auto blobWriter = BlobWriter(mEndian);
+
+	const uint16_t authProtocolLen = setupRequest.mData.AuthenticationProtocol.size();
+	const uint16_t authDataLen = setupRequest.mData.AuthenticationData.size();
+
+	Write(blobWriter, setupRequest.mData.ByteOrder);
+	blobWriter.Write(setupRequest.mData.Pad0);
+	blobWriter.Write(setupRequest.mData.Version.Major);
+	blobWriter.Write(setupRequest.mData.Version.Minor);
+	blobWriter.Write(authProtocolLen);
+	blobWriter.Write(authDataLen);
+	blobWriter.Write(setupRequest.mData.Pad1);
+
+	blobWriter.Write(array_view(setupRequest.mData.AuthenticationProtocol.data(), authProtocolLen));
+	blobWriter.Write(array_view(setupRequest.mData.AuthenticationData.data(), authDataLen));
+	blobWriter.Write(array_view(setupRequest.mData.Extra.data(), setupRequest.mData.Extra.size()));
+
+	mChannel->Send(blobWriter.Build());
+}
+
+unique_ptr<SetupResponse> TrueServer::ReceiveSetupResponse()
+{
+	auto setupResponse = make_unique<SetupResponse>();
+
+	auto headerReader = BlobReader(mChannel->Receive(1 + 1 + 2 + 2 + 2), mEndian);
+
+	uint8_t reasonLen;
+
+	headerReader.Read((uint8_t &)(setupResponse->mData.Result));
+	headerReader.Read(reasonLen);
+	headerReader.Read(setupResponse->mData.Version.Major);
+	headerReader.Read(setupResponse->mData.Version.Minor);
+	headerReader.Read(setupResponse->mData.AdditionalWordCount);
+
+	const size_t additionalSize = 4 * setupResponse->mData.AdditionalWordCount;
+
+	{
+		auto additionalReader = BlobReader(mChannel->Receive(additionalSize), mEndian);
+		size_t extraSize = additionalSize;
+
+		setupResponse->mData.Reason.resize(reasonLen);
+		additionalReader.Read(array_proxy(setupResponse->mData.Reason.data(), reasonLen));
+		extraSize -= reasonLen;
+
+		if (setupResponse->mData.Result == SetupResult::Success)
+			setupResponse->ReadSuccessData(additionalReader, extraSize);
+
+		additionalReader.Read(setupResponse->mExtra, extraSize);
+	}
+
+	return setupResponse;
+}
+
+void TrueServer::SendRequest(const Protocol::Request &request)
+{
+	BlobWriter writer(mEndian);
+
+	writer.Write(uint8_t(request.mMajorOpcode));
+	writer.Write(request.mData);
+	writer.Write(uint16_t(divide_round_away(4 + request.mAdditional.size(), 4)));
+	writer.Write(request.mAdditional);
+
+	mChannel->Send(writer.Build());
+
+	if (request.mSequenceNumber)
+		mRequestSequenceNumber = *(request.mSequenceNumber);
+	else
+		++mRequestSequenceNumber;
+}
+
+unique_ptr<Response> TrueServer::TryReceiveResponse()
+{
+	// TODO: 4 instead of ArbitrarySize.
+	Blob<ArbitrarySize> header;
+
+	if (mChannel->TryReceive(4, header))
+	{
+		auto response = make_unique<Response>();
+
+		BlobReader headerReader(header, mEndian);
+		uint16_t sequenceNumberPart;
+
+		headerReader.Read((uint8_t&)(response->mType));
+		headerReader.Read(response->mData0);
+		headerReader.Read(sequenceNumberPart);
+
+		if (sequenceNumberPart <= mRequestSequenceNumber)
+			response->mSequenceNumber = (0xffff'ffff'ffff'0000 & mRequestSequenceNumber) | sequenceNumberPart;
+		else
+		{
+			response->mSequenceNumber =
+				((0xffff'ffff'ffff'0000 & mRequestSequenceNumber) - 0x1'0000) |
+				sequenceNumberPart;
+		}
+
+		Blob<28> special = mChannel->Receive<28>();
+		BlobReader specialReader(special, mEndian);
+
+		switch (response->mType)
+		{
+			case ResponseType::Reply:
+			{
+				auto &replyData = response->mDataSpecial.emplace<Response::ReplyData>();
+
+				uint32_t additionalWordCount;
+
+				specialReader.Read(additionalWordCount);
+				specialReader.Read(replyData.Data1);
+				replyData.DataAdditional = mChannel->Receive(4 * additionalWordCount);
+			}
+				break;
+			case ResponseType::Error:
+			{
+				auto &errorData = response->mDataSpecial.emplace<Response::ErrorData>();
+
+				specialReader.Read(errorData.ResourceId);
+				specialReader.Read(errorData.MinorOpcode);
+				specialReader.Read(errorData.MajorOpcode);
+				specialReader.Read(errorData.Pad0);
+				specialReader.Read(errorData.Pad1);
+			}
+				break;
+			case ResponseType::GenericEvent:
+			{
+				cout << "XGE Event" << endl;
+				std::terminate();
+			}
+				break;
+			default:
+			{
+				auto &eventData = response->mDataSpecial.emplace<Response::EventData>();
+
+				specialReader.Read(eventData.Data1);
+			}
+				break;
+		}
+
+		return response;
+	}
+	else
+		return nullptr;
 }

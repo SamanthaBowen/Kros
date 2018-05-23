@@ -25,7 +25,7 @@ namespace X11
 	class SetupHandler
 	{
 		public:
-			Protocol::SetupResponse Handle(Client &client, const Protocol::SetupRequest &request);
+			std::unique_ptr<Protocol::SetupResponse> Handle(Client &client, const Protocol::SetupRequest &request);
 	};
 }
 }

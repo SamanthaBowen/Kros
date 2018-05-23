@@ -17,7 +17,7 @@ namespace X11
 		private:
 			void HandleQueryExtension(Client &client, const Protocol::Request &request);
 
-			Protocol::Response GenerateQueryExtensionResponse(Client &client, const Protocol::Request &request);
+			//Protocol::Response GenerateQueryExtensionResponse(Client &client, const Protocol::Request &request);
 	};
 }
 }

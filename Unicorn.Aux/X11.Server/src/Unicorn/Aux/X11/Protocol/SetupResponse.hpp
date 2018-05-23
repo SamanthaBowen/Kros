@@ -16,103 +16,106 @@ namespace Aux
 {
 namespace X11
 {
-namespace Protocol
-{
-	class Channel;
-	class BlobReader;
+	class Client;
+	class TrueServer;
 
-	enum class SetupResult :
-		uint8_t
+	namespace Protocol
 	{
-		Failed = 0,
-		Success = 1,
-		Authenticate = 2,
-	};
+		class Channel;
+		class BlobReader;
 
-	enum class BitEndian
-	{
-		LeastSignificantFirst,
-		MostSignificantFirst,
-	};
+		enum class SetupResult :
+			uint8_t
+		{
+			Failed = 0,
+			Success = 1,
+			Authenticate = 2,
+		};
 
-	/*!
-		X11 Format of Header:
-			uint8 Result
-			string (len: uint8) Pad0
-			uint16 Version.Major
-			uint16 Version.Minor
-			uitn16 AdditionalWordCount
-		X11 Format of Success Contents:
-			uint32 Release
-			uint32 ResourceIdBase
-			uint32 ResourceIdMask
-			uint32 MotionBufferSize
-			string (len: uint16) Vendor
-			uint16 MaxRequestWordCount
-			LISTofSCREEN? (len : uint8) Roots
-			LISTofFORMAT? (len : uint8) PixmapFormats
-			? ImageByteOrder
-			? BitmapBitOrder
-			? BitmapScanlineUnit
-			? BitmapScanlinePad
-			KeyCode MinKeycode;
-			KeyCode MaxKeycode?
-			Blob<4> _pad;
-	*/
-	class SetupResponse
-	{
-		public:
-			explicit SetupResponse(Protocol::Channel &channel);
-			void Write(Protocol::Channel &channel);
+		enum class BitEndian
+		{
+			LeastSignificantFirst,
+			MostSignificantFirst,
+		};
 
-			constexpr SetupResult GetResult() const;
-			const std::string &GetReason() const;
-		private:
-			struct Data
-			{
-				SetupResult Result;
-				std::string Reason;
-				Version Version;
-				uint16_t AdditionalWordCount;
-			} mData;
+		/*!
+			X11 Format of Header:
+				uint8 Result
+				string (len: uint8) Pad0
+				uint16 Version.Major
+				uint16 Version.Minor
+				uitn16 AdditionalWordCount
+			X11 Format of Success Contents:
+				uint32 Release
+				uint32 ResourceIdBase
+				uint32 ResourceIdMask
+				uint32 MotionBufferSize
+				string (len: uint16) Vendor
+				uint16 MaxRequestWordCount
+				LISTofSCREEN? (len : uint8) Roots
+				LISTofFORMAT? (len : uint8) PixmapFormats
+				? ImageByteOrder
+				? BitmapBitOrder
+				? BitmapScanlineUnit
+				? BitmapScanlinePad
+				KeyCode MinKeycode;
+				KeyCode MaxKeycode?
+				Blob<4> _pad;
+		*/
+		class SetupResponse
+		{
+			friend class X11::Client;
+			friend class X11::TrueServer;
 
-			struct SuccessData
-			{
-				uint32_t ReleaseNumber;
-				uint32_t ResourceIdBase;
-				uint32_t ResourceIdMask;
-				uint32_t MotionBufferSize;
-				uint16_t VendorLength;
-				// TODO: std::string Vendor;
-				uint16_t MaxRequestWordCount;
-				uint8_t RootsCount;
-				// TODO: ? Roots
-				uint8_t PixmapFormatsCount;
-				// TODO: ? PixmapFormats
-				// TODO: boost::endian::order ImageByteOrder;
-				// TODO: BitEndian BitmapBitOrder
-				// TODO: ? BitmapScanlineUnit
-				// TODO: ? BitmapScanlinePad;
-				// TODO: KeyCode MinKeyCode;
-				// TODO: KeyCode MaxKeyCode;
-			};
+			public:
+				constexpr SetupResult GetResult() const;
+				const std::string &GetReason() const;
+			private:
+				struct Data
+				{
+					SetupResult Result;
+					std::string Reason;
+					Version Version;
+					uint16_t AdditionalWordCount;
+				} mData;
 
-			std::optional<SuccessData> mSuccessData;
-			Blob<ArbitrarySize> mExtra;
+				struct SuccessData
+				{
+					uint32_t ReleaseNumber;
+					uint32_t ResourceIdBase;
+					uint32_t ResourceIdMask;
+					uint32_t MotionBufferSize;
+					uint16_t VendorLength;
+					// TODO: std::string Vendor;
+					uint16_t MaxRequestWordCount;
+					uint8_t RootsCount;
+					// TODO: ? Roots
+					uint8_t PixmapFormatsCount;
+					// TODO: ? PixmapFormats
+					// TODO: boost::endian::order ImageByteOrder;
+					// TODO: BitEndian BitmapBitOrder
+					// TODO: ? BitmapScanlineUnit
+					// TODO: ? BitmapScanlinePad;
+					// TODO: KeyCode MinKeyCode;
+					// TODO: KeyCode MaxKeyCode;
+				};
 
-			void ReadSuccessData(BlobReader &blobReader, size_t &dataLeft);
-	};
+				std::optional<SuccessData> mSuccessData;
+				Blob<ArbitrarySize> mExtra;
 
-	inline constexpr SetupResult SetupResponse::GetResult() const
-	{
-		return mData.Result;
+				void ReadSuccessData(BlobReader &blobReader, size_t &dataLeft);
+		};
+
+		inline constexpr SetupResult SetupResponse::GetResult() const
+		{
+			return mData.Result;
+		}
+
+		inline const std::string &SetupResponse::GetReason() const
+		{
+			return mData.Reason;
+		}
 	}
-
-	inline const std::string &SetupResponse::GetReason() const
-	{
-		return mData.Reason;
-	}
-}
 }
 }
 }

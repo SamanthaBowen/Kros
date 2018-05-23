@@ -12,63 +12,86 @@ namespace Aux
 {
 namespace X11
 {
-namespace Protocol
-{
-	class Channel;
+	class Client;
+	class TrueServer;
 
-	enum class ResponseType :
-		uint8_t
+	namespace Protocol
 	{
-		Error = 0,
-		Reply = 1,
-		// TODO: KeyPress...MappingNotify
-		GenericEvent = 35,
-	};
+		class Channel;
 
-	class Response
-	{
-		friend class Protocol::Channel;
+		enum class ResponseType :
+			uint8_t
+		{
+			Error = 0,
+			Reply = 1,
+			// TODO: KeyPress...MappingNotify
+			GenericEvent = 35,
+		};
 
-		public:
-			Response();
+		/*
+			Response X11 Format:
+				Header
+					ResponseType Type
+					uint8 Data0
+					uint16 SequencePart
+				Reply
+					uint32 AdditionalWordCount
+					uint8[24] Data
+					? Additional
+				Error
+					uint32 ResourceId
+					uint16 MinorOpcode
+					uint8 MajorOpcode
+					uint8[21] Pad
+					uint32 Sequence
+				Event
+					uint8[28] Data
+		*/
+		class Response
+		{
+			friend class X11::Client;
+			friend class X11::TrueServer;
 
-			uint64_t GetSequenceNumber() const;
-		private:
-			struct ReplyData
-			{
-				Blob<24> Data1;
-				Blob<ArbitrarySize> DataAdditional;
-			};
+			public:
+				Response();
 
-			struct ErrorData
-			{
-				uint32_t ResourceId;
-				MajorOpcode MajorOpcode;
-				uint16_t MinorOpcode;
-				Blob<1> Pad0;
-				Blob<20> Pad1;
-			};
+				uint64_t GetSequenceNumber() const;
+			private:
+				struct ReplyData
+				{
+					Blob<24> Data1;
+					Blob<ArbitrarySize> DataAdditional;
+				};
 
-			struct EventData
-			{
-				Blob<28> Data1;
-			};
+				struct ErrorData
+				{
+					uint32_t ResourceId;
+					MajorOpcode MajorOpcode;
+					uint16_t MinorOpcode;
+					Blob<1> Pad0;
+					Blob<20> Pad1;
+				};
 
-			ResponseType mType;
-			Blob<1> mData0;
-			uint64_t mSequenceNumber;
-			std::variant<std::monostate, ReplyData, ErrorData, EventData> mDataSpecial;
-	};
+				struct EventData
+				{
+					Blob<28> Data1;
+				};
 
-	inline Response::Response()
-	{
+				ResponseType mType;
+				Blob<1> mData0;
+				uint64_t mSequenceNumber;
+				std::variant<std::monostate, ReplyData, ErrorData, EventData> mDataSpecial;
+		};
+
+		inline Response::Response()
+		{
+		}
+
+		inline uint64_t Response::GetSequenceNumber() const
+		{
+			return mSequenceNumber;
+		}
 	}
-
-	inline uint64_t Response::GetSequenceNumber() const
-	{
-		return mSequenceNumber;
-	}
-}
 }
 }
 }

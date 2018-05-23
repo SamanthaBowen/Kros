@@ -13,7 +13,7 @@ using namespace Unicorn::Aux::X11::Protocol;
 
 void GetPropertyHandler::Handle(Client &client, const Request &request)
 {
-	const auto endian = client.GetClientChannel().GetEndian();
+	const auto endian = client.GetEndian();
 
 	bool delete_;
 	uint32_t window;
@@ -25,7 +25,7 @@ void GetPropertyHandler::Handle(Client &client, const Request &request)
 	BlobReader reader0(request.GetData0(), endian);
 	reader0.Read(delete_);
 
-	BlobReader reader1(request.GetData1(), client.GetClientChannel().GetEndian());
+	BlobReader reader1(request.GetData1(), client.GetEndian());
 	reader1.Read(window);
 	reader1.Read(propertyAtom);
 	reader1.Read(typeAtom);
@@ -43,5 +43,5 @@ void GetPropertyHandler::Handle(Client &client, const Request &request)
 		")" << endl;
 
 	auto responseF = client.GetTrueServer().SendExpectingResponse(request);
-	client.GetClientChannel().SendResponse(responseF.get());
+	client.SendResponse(*(responseF.get()));
 }

@@ -23,7 +23,7 @@ namespace
 	};
 }
 
-SetupResponse SetupHandler::Handle(Client &client, const SetupRequest &request)
+unique_ptr<SetupResponse> SetupHandler::Handle(Client &client, const SetupRequest &request)
 {
 	return client.GetTrueServer().Setup(request);
 }

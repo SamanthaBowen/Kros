@@ -6,17 +6,21 @@
 #include <X11/Xauth.h>
 
 #include <Unicorn/Utils/unaligned.hpp>
+#include <Unicorn/Utils/Math/Functions.hpp>
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
 #include "Server.hpp"
 #include "MajorOpcode.hpp"
 #include "Protocol/BlobReader.hpp"
+#include "Protocol/BlobWriter.hpp"
 
 using namespace std;
+using namespace boost::endian;
 
 using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Utils::Posix;
+using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Aux::X11;
 using namespace Unicorn::Aux::X11::Protocol;
@@ -90,9 +94,11 @@ namespace
 Client::Client(Server *server, int fd) :
 	mServer(server),
 	mRunning(true),
-	mClientFd(fd)
+	mClientFd(fd),
+	mEndian(order::native),
+	mRequestSequenceNumber(0)
 {
-	mClientChannel =
+	mChannel =
 		make_unique<Channel>
 		(
 			[this](auto b, auto s) { return TryRead(mClientFd, b, s); },
@@ -145,13 +151,13 @@ void Client::HandleThread()
 
 	// Setup Request
 	cout << "Setup" << endl;
-	SetupRequest setupRequest = mClientChannel->ReceiveSetupRequest();
-	SetupResponse setupResponse = mServer->mSetupHandler.Handle(*this, setupRequest);;
-	setupResponse.Write(*mClientChannel);
+	auto setupRequest = ReceiveSetupRequest();
+	auto setupResponse = mServer->mSetupHandler.Handle(*this, *setupRequest);
+	SendSetupResponse(*setupResponse);
 
-	if (setupResponse.GetResult() != SetupResult::Success)
+	if (setupResponse->GetResult() != SetupResult::Success)
 	{
-		cout << "Setup Failed: \"" << setupResponse.GetReason() << "\"" << endl;
+		cout << "Setup Failed: \"" << setupResponse->GetReason() << "\"" << endl;
 		return;
 	}
 	else
@@ -162,19 +168,192 @@ void Client::HandleThread()
 	while (mRunning)
 	{
 		// Forward Requests
+		if (auto request = TryReceiveRequest())
+			mServer->mRequestHandler->Handle(*this, *request);
+
+		// Forward Unexpected Responses
+		if (auto response = mTrueServer.TryGetUnexpectedResponse())
+			SendResponse(*response);
+	}
+}
+
+namespace
+{
+	void Read(BlobReader &reader, order &in)
+	{
+		char order;
+
+		reader.Read(order);
+
+		switch (order)
 		{
-			Request request;
-
-			if (mClientChannel->TryReceiveRequest(request))
-				mServer->mRequestHandler->Handle(*this, request);
-		}
-
-		// Forward Responses
-		{
-			Response response;
-
-			if (mTrueServer.TryGetUnexpectedResponse(response))
-				mClientChannel->SendResponse(response);
+			case 'B':
+				in = order::big;
+				break;
+			case 'l':
+				in = order::little;
+				break;
+			default:
+				in = order::native;
+				break;
 		}
 	}
+}
+
+unique_ptr<SetupRequest> Client::ReceiveSetupRequest()
+{
+	unique_ptr<SetupRequest> setupRequest = make_unique<SetupRequest>();
+
+	auto headerReader = BlobReader(mChannel->Receive(1 + 1 + 2 + 2 + 2 + 2 + 2), mEndian);
+
+	Read(headerReader, setupRequest->mData.ByteOrder);
+	mEndian = setupRequest->mData.ByteOrder;
+	headerReader.SetEndian(mEndian);
+
+	uint16_t authProtocolLen;
+	uint16_t authDataLen;
+
+	headerReader.Read(setupRequest->mData.Pad0);
+	headerReader.Read(setupRequest->mData.Version.Major);
+	headerReader.Read(setupRequest->mData.Version.Minor);
+	headerReader.Read(authProtocolLen);
+	headerReader.Read(authDataLen);
+	headerReader.Read(setupRequest->mData.Pad1);
+
+	const auto additionalSize = divide_round_away(authProtocolLen + authDataLen, 4)*4;
+
+	{
+		auto additionalReader = BlobReader(mChannel->Receive(additionalSize), mEndian);
+
+		const auto extraSize = additionalSize - (authProtocolLen + authDataLen);
+
+		string &authProtocol = setupRequest->mData.AuthenticationProtocol;
+		string &authData = setupRequest->mData.AuthenticationData;
+		Blob<ArbitrarySize> &extra = setupRequest->mData.Extra;
+
+		authProtocol.resize(authProtocolLen);
+		authData.resize(authDataLen);
+
+		additionalReader.Read(array_proxy(authProtocol.data(), authProtocolLen));
+		additionalReader.Read(array_proxy(authData.data(), authDataLen));
+		additionalReader.Read(extra, extraSize);
+	}
+
+	return setupRequest;
+}
+
+void Client::SendSetupResponse(const SetupResponse &setupResponse)
+{
+	auto blobWriter = BlobWriter(mEndian);
+
+	const uint8_t reasonLen = setupResponse.mData.Reason.size();
+
+	blobWriter.Write((const uint8_t &)(setupResponse.mData.Result));
+	blobWriter.Write(reasonLen);
+	blobWriter.Write(setupResponse.mData.Version.Major);
+	blobWriter.Write(setupResponse.mData.Version.Minor);
+	blobWriter.Write(setupResponse.mData.AdditionalWordCount);
+
+	blobWriter.Write(array_view(setupResponse.mData.Reason.data(), reasonLen));
+
+	if (setupResponse.mData.Result == SetupResult::Success)
+	{
+		blobWriter.Write(setupResponse.mSuccessData->ReleaseNumber);
+		blobWriter.Write(setupResponse.mSuccessData->ResourceIdBase);
+		blobWriter.Write(setupResponse.mSuccessData->ResourceIdMask);
+		blobWriter.Write(setupResponse.mSuccessData->MotionBufferSize);
+		blobWriter.Write(setupResponse.mSuccessData->VendorLength);
+		blobWriter.Write(setupResponse.mSuccessData->MaxRequestWordCount);
+		blobWriter.Write(setupResponse.mSuccessData->RootsCount);
+		blobWriter.Write(setupResponse.mSuccessData->PixmapFormatsCount);
+	}
+
+	blobWriter.Write(array_view(setupResponse.mExtra.data(), setupResponse.mExtra.size()));
+
+	mChannel->Send(blobWriter.Build());
+}
+
+unique_ptr<Request> Client::TryReceiveRequest()
+{
+	// TODO: 4 instead of ArbitrarySize.
+	Blob<ArbitrarySize> header;
+
+	if (mChannel->TryReceive(4, header))
+	{
+		auto request = make_unique<Request>();
+
+		auto headerReader = BlobReader(header, GetEndian());
+
+		uint16_t wordCount;
+
+		headerReader.Read((uint8_t &)(request->mMajorOpcode));
+		headerReader.Read(request->mData);
+		headerReader.Read(wordCount);
+
+		// TODO: This doesn't seem to trigger, but program still hangs. Fix.
+		if (wordCount == 0)
+		{
+			cout << "BIG REQUEST WOOPS!" << endl;
+			throw logic_error("Big Requests not yet supported.");
+		}
+
+		size_t additionalLength = (4*wordCount) - header.size();
+		request->mAdditional = mChannel->Receive(additionalLength);
+
+		request->mSequenceNumber = ++mRequestSequenceNumber;
+		return request;
+	}
+	else
+		return nullptr;
+}
+
+void Client::SendResponse(const Response &response)
+{
+	BlobWriter writer(GetEndian());
+
+	writer.Write((uint8_t&)(response.mType));
+	writer.Write(response.mData0);
+	writer.Write(uint16_t(response.mSequenceNumber));
+
+	switch (response.mType)
+	{
+		case ResponseType::Reply:
+		{
+			const auto &replyData = get<Response::ReplyData>(response.mDataSpecial);
+
+			uint32_t additionalWordCount = divide_round_away(replyData.DataAdditional.size(), 4);
+
+			writer.Write(additionalWordCount);
+			writer.Write(replyData.Data1);
+			writer.Write(replyData.DataAdditional);
+			// TODO: What if Additional.size() < 4*writer.Write(replyData.DataAdditional); Pad!
+		}
+			break;
+		case ResponseType::Error:
+		{
+			const auto &errorData = get<Response::ErrorData>(response.mDataSpecial);
+
+			writer.Write(errorData.ResourceId);
+			writer.Write(errorData.MinorOpcode);
+			writer.Write(errorData.MajorOpcode);
+			writer.Write(errorData.Pad0);
+			writer.Write(errorData.Pad1);
+		}
+			break;
+		case ResponseType::GenericEvent:
+		{
+			cout << "XGE Event" << endl;
+			std::terminate();
+		}
+			break;
+		default:
+		{
+			const auto &eventData = get<Response::EventData>(response.mDataSpecial);
+
+			writer.Write(eventData.Data1);
+		}
+			break;
+	}
+
+	mChannel->Send(writer.Build());
 }

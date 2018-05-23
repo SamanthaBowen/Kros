@@ -4,7 +4,8 @@
 #include <optional>
 #include <variant>
 
-#include "Blob.hpp"
+#include "../MajorOpcode.hpp"
+#include "Unicorn/Aux/X11/LowProtocol/Blob.hpp"
 
 namespace Unicorn
 {
@@ -17,8 +18,6 @@ namespace X11
 
 	namespace Protocol
 	{
-		class Channel;
-
 		enum class ResponseType :
 			uint8_t
 		{
@@ -59,8 +58,8 @@ namespace X11
 			private:
 				struct ReplyData
 				{
-					Blob<24> Data1;
-					Blob<ArbitrarySize> DataAdditional;
+					LowProtocol::Blob<24> Data1;
+					LowProtocol::Blob<LowProtocol::ArbitrarySize> DataAdditional;
 				};
 
 				struct ErrorData
@@ -68,17 +67,17 @@ namespace X11
 					uint32_t ResourceId;
 					MajorOpcode MajorOpcode;
 					uint16_t MinorOpcode;
-					Blob<1> Pad0;
-					Blob<20> Pad1;
+					LowProtocol::Blob<1> Pad0;
+					LowProtocol::Blob<20> Pad1;
 				};
 
 				struct EventData
 				{
-					Blob<28> Data1;
+					LowProtocol::Blob<28> Data1;
 				};
 
 				ResponseType mType;
-				Blob<1> mData0;
+				LowProtocol::Blob<1> mData0;
 				uint64_t mSequenceNumber;
 				std::variant<std::monostate, ReplyData, ErrorData, EventData> mDataSpecial;
 		};

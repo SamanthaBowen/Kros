@@ -9,9 +9,10 @@
 
 #include <Unicorn/Utils/Threadsafe/threadsafe_queue.hpp>
 
-#include "Protocol/Channel.hpp"
+#include "LowProtocol/Channel.hpp"
 #include "Protocol/SetupRequest.hpp"
 #include "Protocol/SetupResponse.hpp"
+#include "Protocol/Response.hpp"
 
 namespace Unicorn
 {
@@ -36,8 +37,6 @@ namespace X11
 			TrueServer();
 			~TrueServer();
 
-			Protocol::Channel &GetChannel();
-
 			std::unique_ptr<Protocol::SetupResponse> Setup(const Protocol::SetupRequest &setupRequest);
 			void SendWithoutExpectingResponse(const Protocol::Request &request);
 			std::future<std::unique_ptr<Protocol::Response>> SendExpectingResponse(const Protocol::Request &request);
@@ -59,7 +58,7 @@ namespace X11
 			std::atomic_bool mRunning;
 			int mFd;
 
-			std::unique_ptr<Protocol::Channel> mChannel;
+			std::unique_ptr<LowProtocol::Channel> mChannel;
 
 			Utils::Threadsafe::threadsafe_queue<ResponseExpectation> mExpectations;
 			Utils::Threadsafe::threadsafe_queue<std::unique_ptr<Protocol::Response>> mUnexpectedResponses;
@@ -75,22 +74,6 @@ namespace X11
 			void SendRequest(const Protocol::Request &request);
 			std::unique_ptr<Protocol::Response> TryReceiveResponse();
 	};
-
-	inline TrueServer::ResponseExpectation::ResponseExpectation(uint64_t sequenceNumber) :
-		SequenceNumber(sequenceNumber % std::numeric_limits<decltype(SequenceNumber)>::max())
-	{
-	}
-
-	inline TrueServer::ResponseExpectation::ResponseExpectation(uint64_t sequenceNumber, TrueServer::ResponsePromise &&promise) :
-		SequenceNumber(sequenceNumber % std::numeric_limits<decltype(SequenceNumber)>::max()),
-		Promise(std::move(promise))
-	{
-	}
-
-	inline Protocol::Channel &TrueServer::GetChannel()
-	{
-		return *mChannel;
-	}
 }
 }
 }

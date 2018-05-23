@@ -1,8 +1,6 @@
 #include "SetupResponse.hpp"
 
-#include "Channel.hpp"
-#include "BlobReader.hpp"
-#include "BlobWriter.hpp"
+#include "Unicorn/Aux/X11/LowProtocol/BlobReader.hpp"
 
 using namespace std;
 
@@ -27,7 +25,7 @@ using namespace Unicorn::Aux::X11::Protocol;
 		KeyCode MaxKeycode?
 		Blob<4> _pad;
  */
-void SetupResponse::ReadSuccessData(BlobReader &blobReader, size_t &dataLeft)
+void SetupResponse::ReadSuccessData(LowProtocol::BlobReader &blobReader, size_t &dataLeft)
 {
 	mSuccessData = SuccessData();
 

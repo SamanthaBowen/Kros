@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_Protocol_BlobReader_hpp
-#define Unicorn_Aux_X11_Protocol_BlobReader_hpp
+#ifndef Unicorn_Aux_X11_LowProtocol_BlobReader_hpp
+#define Unicorn_Aux_X11_LowProtocol_BlobReader_hpp
 
 #include <vector>
 #include <boost/endian/conversion.hpp>
@@ -15,7 +15,7 @@ namespace Aux
 {
 namespace X11
 {
-namespace Protocol
+namespace LowProtocol
 {
 	class BlobReader
 	{

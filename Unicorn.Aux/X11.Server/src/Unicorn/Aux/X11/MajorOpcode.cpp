@@ -126,8 +126,23 @@ string X11::to_string(MajorOpcode obj)
 		case MajorOpcode::GetFontPath:
 			return "GetFontPath";
 
+		case MajorOpcode::CreatePixmap:
+			return "CreatePixmap";
+		case MajorOpcode::FreePixmap:
+			return "FreePixmap";
+
 		case MajorOpcode::CreateGC:
 			return "CreateGC";
+		case MajorOpcode::ChangeGC:
+			return "ChangeGC";
+		case MajorOpcode::CopyGC:
+			return "CopyGC";
+		case MajorOpcode::SetDashes:
+			return "SetDashes";
+		case MajorOpcode::SetClipRectangles:
+			return "SetClipRectangles";
+		case MajorOpcode::FreeGC:
+			return "FreeGC";
 
 		case MajorOpcode::QueryExtension:
 			return "QueryExtension";

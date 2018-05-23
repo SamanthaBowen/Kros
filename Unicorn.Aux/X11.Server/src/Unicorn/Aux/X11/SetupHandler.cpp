@@ -1,8 +1,6 @@
 #include "SetupHandler.hpp"
 
 #include "Client.hpp"
-#include "Protocol/BlobReader.hpp"
-#include "Protocol/BlobWriter.hpp"
 
 using namespace std;
 

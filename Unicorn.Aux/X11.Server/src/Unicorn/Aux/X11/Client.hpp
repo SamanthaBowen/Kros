@@ -10,7 +10,7 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "TrueServer.hpp"
-#include "Protocol/Channel.hpp"
+#include "LowProtocol/Channel.hpp"
 
 namespace Unicorn
 {
@@ -29,7 +29,6 @@ namespace X11
 			~Client();
 
 			Server &GetServer();
-			Protocol::Channel &GetClientChannel();
 			TrueServer &GetTrueServer();
 
 			boost::endian::order GetEndian() const;
@@ -43,7 +42,7 @@ namespace X11
 			std::atomic_bool mRunning;
 			int mClientFd;
 
-			std::unique_ptr<Protocol::Channel> mChannel;
+			std::unique_ptr<LowProtocol::Channel> mChannel;
 
 			boost::endian::order mEndian;
 			uint64_t mRequestSequenceNumber;
@@ -55,11 +54,6 @@ namespace X11
 			void SendSetupResponse(const Protocol::SetupResponse &setupResponse);
 			std::unique_ptr<Protocol::Request> TryReceiveRequest();
 	};
-
-	inline Protocol::Channel &Client::GetClientChannel()
-	{
-		return *mChannel;
-	}
 
 	inline TrueServer &Client::GetTrueServer()
 	{

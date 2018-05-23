@@ -3,7 +3,7 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Unicorn/Aux/X11/Client.hpp"
-#include "Unicorn/Aux/X11/Protocol/BlobReader.hpp"
+#include "Unicorn/Aux/X11/LowProtocol/BlobReader.hpp"
 #include "../latin1.hpp"
 
 using namespace std;
@@ -37,10 +37,10 @@ void AtomRequestHandler::HandleInternAtom(Client &client, const Request &request
 	bool onlyIfExists;
 	latin1 name;
 
-	BlobReader reader0(request.GetData0(), endian);
+	LowProtocol::BlobReader reader0(request.GetData0(), endian);
 	reader0.Read(onlyIfExists);
 
-	BlobReader reader1(request.GetData1(), client.GetEndian());
+	LowProtocol::BlobReader reader1(request.GetData1(), client.GetEndian());
 	uint16_t nameSize;
 	reader1.Read(nameSize);
 	name.resize(nameSize);
@@ -56,7 +56,7 @@ void AtomRequestHandler::HandleGetAtomName(Client &client, const Request &reques
 
 	uint32_t atom;
 
-	BlobReader reader(request.GetData1(), endian);
+	LowProtocol::BlobReader reader(request.GetData1(), endian);
 	reader.Read(atom);
 
 	cout << "GetAtomName(" << atom << ")" << endl;

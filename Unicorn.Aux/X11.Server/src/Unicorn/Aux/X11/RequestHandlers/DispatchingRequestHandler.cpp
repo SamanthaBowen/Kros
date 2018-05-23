@@ -3,7 +3,6 @@
 #include <Unicorn/Utils/Math/Functions.hpp>
 
 #include "../Client.hpp"
-#include "../Protocol/BlobWriter.hpp"
 
 #include "AtomRequestHandler.hpp"
 #include "GetPropertyHandler.hpp"

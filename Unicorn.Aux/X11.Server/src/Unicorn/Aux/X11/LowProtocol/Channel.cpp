@@ -2,16 +2,10 @@
 
 #include "BlobReader.hpp"
 #include "BlobWriter.hpp"
-#include "../SetupHandler.hpp"
-#include "SetupRequest.hpp"
-#include "Request.hpp"
 
 using namespace std;
-
 using namespace Unicorn::Utils;
-
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Unicorn::Aux::X11::LowProtocol;
 
 Channel::Channel
 (

@@ -3,7 +3,9 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Unicorn/Aux/X11/Client.hpp"
-#include "Unicorn/Aux/X11/Protocol/BlobReader.hpp"
+#include "Unicorn/Aux/X11/Protocol/Request.hpp"
+#include "Unicorn/Aux/X11/LowProtocol/BlobReader.hpp"
+
 #include "../latin1.hpp"
 
 using namespace std;
@@ -28,7 +30,7 @@ void ExtensionRequestHandler::HandleQueryExtension(Client &client, const Request
 {
 	latin1 name;
 
-	BlobReader reader(request.GetData1(), client.GetEndian());
+	LowProtocol::BlobReader reader(request.GetData1(), client.GetEndian());
 	uint16_t nameSize;
 	reader.Read(nameSize);
 	name.resize(nameSize);

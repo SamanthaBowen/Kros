@@ -11,8 +11,9 @@
 
 #include "Server.hpp"
 #include "MajorOpcode.hpp"
-#include "Protocol/BlobReader.hpp"
-#include "Protocol/BlobWriter.hpp"
+#include "LowProtocol/BlobReader.hpp"
+#include "LowProtocol/BlobWriter.hpp"
+#include "Protocol/Request.hpp"
 
 using namespace std;
 using namespace boost::endian;
@@ -23,7 +24,19 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Utils::Posix;
 
 using namespace Unicorn::Aux::X11;
+using namespace Unicorn::Aux::X11::LowProtocol;
 using namespace Unicorn::Aux::X11::Protocol;
+
+inline TrueServer::ResponseExpectation::ResponseExpectation(uint64_t sequenceNumber) :
+	SequenceNumber(sequenceNumber % std::numeric_limits<decltype(SequenceNumber)>::max())
+{
+}
+
+inline TrueServer::ResponseExpectation::ResponseExpectation(uint64_t sequenceNumber, TrueServer::ResponsePromise &&promise) :
+	SequenceNumber(sequenceNumber % std::numeric_limits<decltype(SequenceNumber)>::max()),
+	Promise(std::move(promise))
+{
+}
 
 namespace
 {

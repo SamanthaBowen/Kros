@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_Protocol_BlobWriter_hpp
-#define Unicorn_Aux_X11_Protocol_BlobWriter_hpp
+#ifndef Unicorn_Aux_X11_LowProtocol_BlobWriter_hpp
+#define Unicorn_Aux_X11_LowProtocol_BlobWriter_hpp
 
 #include <vector>
 #include <boost/endian/conversion.hpp>
@@ -14,7 +14,7 @@ namespace Aux
 {
 namespace X11
 {
-namespace Protocol
+namespace LowProtocol
 {
 	class BlobWriter
 	{

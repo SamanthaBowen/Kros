@@ -4,7 +4,7 @@
 #include <optional>
 
 #include "../MajorOpcode.hpp"
-#include "Blob.hpp"
+#include "Unicorn/Aux/X11/LowProtocol/Blob.hpp"
 
 namespace Unicorn
 {
@@ -17,8 +17,6 @@ namespace X11
 
 	namespace Protocol
 	{
-		class Channel;
-
 		/*
 			Request X11 Format:
 				MajorOpcode MajorOpcode
@@ -37,14 +35,14 @@ namespace X11
 
 				std::optional<uint64_t> GetSequenceNumber() const;
 				MajorOpcode GetMajorOpcode() const;
-				const Blob<1> &GetData0() const;
-				const Blob<ArbitrarySize> &GetData1() const;
+				const LowProtocol::Blob<1> &GetData0() const;
+				const LowProtocol::Blob<LowProtocol::ArbitrarySize> &GetData1() const;
 			private:
 				std::optional<uint64_t> mSequenceNumber;
 				MajorOpcode mMajorOpcode;
-				Blob<1> mData;
+				LowProtocol::Blob<1> mData;
 				// TODO: Support Big Requests.
-				Blob<ArbitrarySize> mAdditional;
+				LowProtocol::Blob<LowProtocol::ArbitrarySize> mAdditional;
 		};
 
 		inline Request::Request() :
@@ -65,12 +63,12 @@ namespace X11
 			return mMajorOpcode;
 		}
 
-		inline const Blob<1> &Request::GetData0() const
+		inline const LowProtocol::Blob<1> &Request::GetData0() const
 		{
 			return mData;
 		}
 
-		inline const Blob<ArbitrarySize> &Request::GetData1() const
+		inline const LowProtocol::Blob<LowProtocol::ArbitrarySize> &Request::GetData1() const
 		{
 			return mAdditional;
 		}

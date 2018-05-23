@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_Protocol_Blob_hpp
-#define Unicorn_Aux_X11_Protocol_Blob_hpp
+#ifndef Unicorn_Aux_X11_LowProtocol_Blob_hpp
+#define Unicorn_Aux_X11_LowProtocol_Blob_hpp
 
 #include <array>
 #include <vector>
@@ -10,7 +10,7 @@ namespace Aux
 {
 namespace X11
 {
-namespace Protocol
+namespace LowProtocol
 {
 	enum ArbitrarySizeType
 	{

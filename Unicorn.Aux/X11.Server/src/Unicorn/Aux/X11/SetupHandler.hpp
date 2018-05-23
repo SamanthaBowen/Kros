@@ -5,7 +5,6 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Version.hpp"
-#include "Protocol/Channel.hpp"
 #include "Protocol/SetupRequest.hpp"
 #include "Protocol/SetupResponse.hpp"
 
@@ -16,11 +15,6 @@ namespace Aux
 namespace X11
 {
 	class Client;
-
-	namespace Protocol
-	{
-		class Channel;
-	}
 
 	class SetupHandler
 	{

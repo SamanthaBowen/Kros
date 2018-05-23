@@ -3,7 +3,7 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Unicorn/Aux/X11/Client.hpp"
-#include "Unicorn/Aux/X11/Protocol/BlobReader.hpp"
+#include "Unicorn/Aux/X11/LowProtocol/BlobReader.hpp"
 #include "../latin1.hpp"
 
 using namespace std;
@@ -22,10 +22,10 @@ void GetPropertyHandler::Handle(Client &client, const Request &request)
 	uint32_t offsetInWords;
 	uint32_t lengthInWords;
 
-	BlobReader reader0(request.GetData0(), endian);
+	LowProtocol::BlobReader reader0(request.GetData0(), endian);
 	reader0.Read(delete_);
 
-	BlobReader reader1(request.GetData1(), client.GetEndian());
+	LowProtocol::BlobReader reader1(request.GetData1(), client.GetEndian());
 	reader1.Read(window);
 	reader1.Read(propertyAtom);
 	reader1.Read(typeAtom);

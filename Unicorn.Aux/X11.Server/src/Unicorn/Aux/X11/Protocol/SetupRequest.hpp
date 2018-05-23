@@ -4,7 +4,7 @@
 #include <string>
 #include <boost/endian/conversion.hpp>
 #include "Unicorn/Aux/X11/Version.hpp"
-#include "Blob.hpp"
+#include "Unicorn/Aux/X11/LowProtocol/Blob.hpp"
 
 namespace Unicorn
 {
@@ -17,8 +17,6 @@ namespace X11
 
 	namespace Protocol
 	{
-		class Channel;
-
 		/*!
 			X11 Format:
 				uint8 ByteOrder
@@ -48,7 +46,7 @@ namespace X11
 					std::string AuthenticationProtocol;
 					std::string AuthenticationData;
 					uint8_t Pad1[2];
-					Blob<ArbitrarySize> Extra;
+					LowProtocol::Blob<LowProtocol::ArbitrarySize> Extra;
 				} mData;
 		};
 	}

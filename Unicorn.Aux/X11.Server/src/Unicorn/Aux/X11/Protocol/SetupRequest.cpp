@@ -1,10 +1,6 @@
 #include "SetupRequest.hpp"
 
-#include "BlobReader.hpp"
-#include "BlobWriter.hpp"
-
 using namespace std;
-using namespace Unicorn::Utils;
 
 using namespace Unicorn::Aux::X11;
 using namespace Unicorn::Aux::X11::Protocol;

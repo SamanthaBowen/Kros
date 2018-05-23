@@ -92,7 +92,17 @@ namespace X11
 		SetFontPath				= 51,
 		GetFontPath				= 52,
 
+		// Pixmaps
+		CreatePixmap			= 53,
+		FreePixmap				= 54,
+
+		// GCs (Graphics Context)
 		CreateGC				= 55,
+		ChangeGC				= 56,
+		CopyGC					= 57,
+		SetDashes				= 58,
+		SetClipRectangles		= 59,
+		FreeGC					= 60,
 
 		QueryExtension			= 98,
 

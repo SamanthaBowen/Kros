@@ -2,7 +2,7 @@
 
 using namespace std;
 using namespace boost::endian;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Unicorn::Aux::X11::LowProtocol;
 
 void BlobReader::Read(bool &in)
 {

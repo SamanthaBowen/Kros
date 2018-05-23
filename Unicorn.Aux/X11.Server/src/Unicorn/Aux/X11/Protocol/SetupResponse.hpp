@@ -8,7 +8,7 @@
 #include "Unicorn/Aux/X11/KeyCode.hpp"
 #include "Unicorn/Aux/X11/Version.hpp"
 
-#include "Blob.hpp"
+#include "Unicorn/Aux/X11/LowProtocol/Blob.hpp"
 
 namespace Unicorn
 {
@@ -19,11 +19,13 @@ namespace X11
 	class Client;
 	class TrueServer;
 
+	namespace LowProtocol
+	{
+		class BlobReader;
+	}
+
 	namespace Protocol
 	{
-		class Channel;
-		class BlobReader;
-
 		enum class SetupResult :
 			uint8_t
 		{
@@ -101,9 +103,9 @@ namespace X11
 				};
 
 				std::optional<SuccessData> mSuccessData;
-				Blob<ArbitrarySize> mExtra;
+				LowProtocol::Blob<LowProtocol::ArbitrarySize> mExtra;
 
-				void ReadSuccessData(BlobReader &blobReader, size_t &dataLeft);
+				void ReadSuccessData(LowProtocol::BlobReader &blobReader, size_t &dataLeft);
 		};
 
 		inline constexpr SetupResult SetupResponse::GetResult() const

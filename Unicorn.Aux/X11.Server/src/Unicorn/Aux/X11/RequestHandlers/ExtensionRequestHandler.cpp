@@ -28,6 +28,9 @@ void ExtensionRequestHandler::Handle(Client &client, const Request &request)
 
 void ExtensionRequestHandler::HandleQueryExtension(Client &client, const Request &request)
 {
+	throw logic_error("Not Implemented");
+
+	/*
 	latin1 name;
 
 	LowProtocol::BlobReader reader(request.GetData1(), client.GetEndian());
@@ -45,4 +48,5 @@ void ExtensionRequestHandler::HandleQueryExtension(Client &client, const Request
 	auto response = client.GetTrueServer().SendExpectingResponse(request).get();
 	// TODO: Parse Response
 	client.SendResponse(*response);
+	*/
 }

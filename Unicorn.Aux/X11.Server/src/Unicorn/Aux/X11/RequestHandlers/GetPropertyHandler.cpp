@@ -13,6 +13,9 @@ using namespace Unicorn::Aux::X11::Protocol;
 
 void GetPropertyHandler::Handle(Client &client, const Request &request)
 {
+	throw logic_error("Not Implemented");
+
+	/*
 	const auto endian = client.GetEndian();
 
 	bool delete_;
@@ -44,4 +47,5 @@ void GetPropertyHandler::Handle(Client &client, const Request &request)
 
 	auto responseF = client.GetTrueServer().SendExpectingResponse(request);
 	client.SendResponse(*(responseF.get()));
+	*/
 }

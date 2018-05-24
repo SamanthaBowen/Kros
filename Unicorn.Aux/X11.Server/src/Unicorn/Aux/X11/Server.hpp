@@ -6,6 +6,7 @@
 
 #include "SetupHandler.hpp"
 #include "RequestHandler.hpp"
+#include "Protocol/Request.hpp"
 
 namespace Unicorn
 {
@@ -29,6 +30,8 @@ namespace X11
 
 			SetupHandler mSetupHandler;
 			std::unique_ptr<RequestHandler> mRequestHandler;
+
+			std::unique_ptr<Protocol::Request> Deserialize(const Client &client, const LowProtocol::RawRequest &request);
 	};
 }
 }

@@ -32,6 +32,9 @@ void AtomRequestHandler::Handle(Client &client, const Request &request)
 
 void AtomRequestHandler::HandleInternAtom(Client &client, const Request &request)
 {
+	throw logic_error("Not Implemented");
+
+	/*
 	const auto endian = client.GetEndian();
 
 	bool onlyIfExists;
@@ -48,10 +51,14 @@ void AtomRequestHandler::HandleInternAtom(Client &client, const Request &request
 	reader1.Read(name.data(), name.size());
 
 	cout << "InternAtom(\"" << utf8(name) << "\", " << onlyIfExists << ")" << endl;
+	*/
 }
 
 void AtomRequestHandler::HandleGetAtomName(Client &client, const Request &request)
 {
+	throw logic_error("Not Implemented");
+
+	/*
 	const auto endian = client.GetEndian();
 
 	uint32_t atom;
@@ -60,4 +67,5 @@ void AtomRequestHandler::HandleGetAtomName(Client &client, const Request &reques
 	reader.Read(atom);
 
 	cout << "GetAtomName(" << atom << ")" << endl;
+	*/
 }

@@ -34,7 +34,7 @@ namespace X11
 		friend class X11::Client;
 
 		public:
-			TrueServer();
+			TrueServer(Client *client);
 			~TrueServer();
 
 			std::unique_ptr<Protocol::SetupResponse> Setup(const Protocol::SetupRequest &setupRequest);
@@ -64,6 +64,7 @@ namespace X11
 			Utils::Threadsafe::threadsafe_queue<std::unique_ptr<Protocol::Response>> mUnexpectedResponses;
 			std::unordered_map<uint16_t, ResponsePromise> mInternalPromises;
 
+			Client *mClient;
 			boost::endian::order mEndian;
 			uint64_t mRequestSequenceNumber;
 

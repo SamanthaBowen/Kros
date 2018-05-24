@@ -2,9 +2,13 @@
 
 #include "Client.hpp"
 #include "RequestHandlers/DispatchingRequestHandler.hpp"
+#include "LowProtocol/RawRequest.hpp"
+#include "Protocol/Requests/UnknownRequest.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::X11;
+using namespace Unicorn::Aux::X11::Protocol;
+using namespace Unicorn::Aux::X11::LowProtocol;
 
 Server::Server()
 {
@@ -25,4 +29,9 @@ Client *Server::AddClient(int fd)
 
 	mClients.emplace(client);
 	return client;
+}
+
+unique_ptr<Request> Server::Deserialize(const Client &client, const RawRequest &request)
+{
+	return make_unique<UnknownRequest>(client, request);
 }

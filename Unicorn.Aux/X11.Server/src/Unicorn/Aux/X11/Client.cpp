@@ -94,6 +94,7 @@ namespace
 
 Client::Client(Server *server, int fd) :
 	mServer(server),
+	mTrueServer(this),
 	mRunning(true),
 	mClientFd(fd),
 	mEndian(order::native),
@@ -281,14 +282,14 @@ unique_ptr<Request> Client::TryReceiveRequest()
 
 	if (mChannel->TryReceive(4, header))
 	{
-		auto request = make_unique<Request>();
+		RawRequest request;
 
 		auto headerReader = BlobReader(header, GetEndian());
 
 		uint16_t wordCount;
 
-		headerReader.Read((uint8_t &)(request->mMajorOpcode));
-		headerReader.Read(request->mData);
+		headerReader.Read((uint8_t &)(request.MajorOpcode));
+		headerReader.Read(request.Data0);
 		headerReader.Read(wordCount);
 
 		// TODO: This doesn't seem to trigger, but program still hangs. Fix.
@@ -299,10 +300,10 @@ unique_ptr<Request> Client::TryReceiveRequest()
 		}
 
 		size_t additionalLength = (4*wordCount) - header.size();
-		request->mAdditional = mChannel->Receive(additionalLength);
+		request.Data1 = mChannel->Receive(additionalLength);
 
-		request->mSequenceNumber = ++mRequestSequenceNumber;
-		return request;
+		request.SequenceNumber = ++mRequestSequenceNumber;
+		return mServer->Deserialize(*this, request);
 	}
 	else
 		return nullptr;

@@ -9,6 +9,7 @@ namespace Aux
 {
 namespace X11
 {
+	// TODO: Rename to PropertyRequestHandler
 	class GetPropertyHandler :
 		public RequestHandler
 	{

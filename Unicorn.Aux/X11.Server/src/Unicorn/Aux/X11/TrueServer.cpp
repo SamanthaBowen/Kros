@@ -82,9 +82,10 @@ namespace
 	}
 }
 
-TrueServer::TrueServer() :
+TrueServer::TrueServer(Client *client) :
 	mRunning(true),
 	mFd(),
+	mClient(client),
 	mRequestSequenceNumber(0)
 {
 	utf8 x0Path = "/tmp/.X11-unix/X0";
@@ -132,7 +133,7 @@ void TrueServer::SendWithoutExpectingResponse(const Request &request)
 
 future<unique_ptr<Response>> TrueServer::SendExpectingResponse(const Request &request)
 {
-	ResponseExpectation expectation(*(request.GetSequenceNumber()));
+	ResponseExpectation expectation(request.GetSequenceNumber());
 	auto future = expectation.Promise.get_future();
 
 	mExpectations.push(move(expectation));
@@ -262,21 +263,20 @@ unique_ptr<SetupResponse> TrueServer::ReceiveSetupResponse()
 	return setupResponse;
 }
 
-void TrueServer::SendRequest(const Protocol::Request &request)
+void TrueServer::SendRequest(const Request &request)
 {
+	unique_ptr<const RawRequest> requestRaw = request.Serialize(*mClient);
+
 	BlobWriter writer(mEndian);
 
-	writer.Write(uint8_t(request.mMajorOpcode));
-	writer.Write(request.mData);
-	writer.Write(uint16_t(divide_round_away(4 + request.mAdditional.size(), 4)));
-	writer.Write(request.mAdditional);
+	writer.Write(uint8_t(requestRaw->MajorOpcode));
+	writer.Write(requestRaw->Data0);
+	writer.Write(uint16_t(divide_round_away(4 + requestRaw->Data1.size(), 4)));
+	writer.Write(requestRaw->Data1);
 
 	mChannel->Send(writer.Build());
 
-	if (request.mSequenceNumber)
-		mRequestSequenceNumber = *(request.mSequenceNumber);
-	else
-		++mRequestSequenceNumber;
+	mRequestSequenceNumber = requestRaw->SequenceNumber;
 }
 
 unique_ptr<Response> TrueServer::TryReceiveResponse()

@@ -55,6 +55,11 @@ namespace X11
 			std::unique_ptr<Protocol::Request> TryReceiveRequest();
 	};
 
+	inline Server &Client::GetServer()
+	{
+		return *mServer;
+	}
+
 	inline TrueServer &Client::GetTrueServer()
 	{
 		return mTrueServer;

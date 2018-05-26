@@ -7,6 +7,9 @@
 #include "SetupHandler.hpp"
 #include "RequestHandler.hpp"
 #include "Protocol/Request.hpp"
+#include "Protocol/Reply.hpp"
+#include "Protocol/Error.hpp"
+#include "Protocol/Event.hpp"
 
 namespace Unicorn
 {
@@ -15,10 +18,12 @@ namespace Aux
 namespace X11
 {
 	class Client;
+	class TrueServer;
 
 	class Server
 	{
 		friend X11::Client;
+		friend X11::TrueServer;
 
 		public:
 			Server();
@@ -32,6 +37,9 @@ namespace X11
 			std::unique_ptr<RequestHandler> mRequestHandler;
 
 			std::unique_ptr<Protocol::Request> Deserialize(const Client &client, const LowProtocol::RawRequest &request);
+			std::unique_ptr<Protocol::Reply> Deserialize(const Client &client, const LowProtocol::RawReply &reply);
+			std::unique_ptr<Protocol::Error> Deserialize(const Client &client, const LowProtocol::RawError &error);
+			std::unique_ptr<Protocol::Event> Deserialize(const Client &client, const LowProtocol::RawEvent &event);
 	};
 }
 }

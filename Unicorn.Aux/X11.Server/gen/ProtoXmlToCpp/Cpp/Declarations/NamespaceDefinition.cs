@@ -10,7 +10,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	{
 		private List<Declaration> mDeclarations = new List<Declaration>();
 
-		public NamespaceDefinition(Identifier name) :
+		public NamespaceDefinition(QualifiedIdentifier name) :
 			base(name)
 		{
 		}
@@ -50,23 +50,23 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return builder.ToString();
 		}
 
-		public NamespaceDefinition DefineNamespace(Identifier name)
+		public NamespaceDefinition DefineNamespace(QualifiedIdentifier identifier)
 		{
-			var declaration = new NamespaceDefinition(name);
+			var declaration = new NamespaceDefinition(identifier);
 
 			mDeclarations.Add(declaration);
 			return declaration;
 		}
 
-		public EnumClassDefinition DefineEnumClass(Identifier name, Identifier underlyingType)
+		public EnumClassDefinition DefineEnumClass(QualifiedIdentifier identifier, Identifier underlyingType)
 		{
-			var declaration = new EnumClassDefinition(name, underlyingType);
+			var declaration = new EnumClassDefinition(identifier, underlyingType);
 
 			mDeclarations.Add(declaration);
 			return declaration;
 		}
 
-		public FunctionDeclaration DeclareFunction(Identifier identifier)
+		public FunctionDeclaration DeclareFunction(QualifiedIdentifier identifier)
 		{
 			var declaration = new FunctionDeclaration(identifier);
 

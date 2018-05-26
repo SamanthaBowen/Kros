@@ -73,6 +73,16 @@ void BlobWriter::Write(MajorOpcode out)
 	return Write(uint8_t(out));
 }
 
+void BlobWriter::Write(ResponseType out)
+{
+	return Write(uint8_t(out));
+}
+
+void BlobWriter::Write(ErrorCode out)
+{
+	return Write(uint8_t(out));
+}
+
 template <typename T>
 inline void BlobWriter::to_channel_inplace(T &x)
 {

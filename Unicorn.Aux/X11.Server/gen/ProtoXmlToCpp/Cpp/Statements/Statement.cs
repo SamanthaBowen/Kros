@@ -1,18 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
-	public abstract class Declaration
+	public abstract class Statement
 	{
-		public Identifier Name { get; set; }
-
-		public Declaration(Identifier name)
-		{
-			Name = name;
-		}
-
 		public sealed override string ToString()
 		{
 			return ToString(0);

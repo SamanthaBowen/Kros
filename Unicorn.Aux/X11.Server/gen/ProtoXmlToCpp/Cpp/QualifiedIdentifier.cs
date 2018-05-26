@@ -6,6 +6,16 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public struct QualifiedIdentifier
 	{
+		public static implicit operator QualifiedIdentifier(Identifier identifier)
+		{
+			return new QualifiedIdentifier(identifier);
+		}
+
+		public static implicit operator QualifiedIdentifier(string str)
+		{
+			return new QualifiedIdentifier(new Identifier(str));
+		}
+
 		public Type Qualifier { get; set; }
 		public Identifier Identifier { get; set; }
 

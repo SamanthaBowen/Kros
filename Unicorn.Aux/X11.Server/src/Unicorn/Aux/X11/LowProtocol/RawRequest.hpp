@@ -19,13 +19,12 @@ namespace LowProtocol
 			uint16 WordCount
 			? Additional
 	*/
-	class RawRequest
+	struct RawRequest
 	{
-		public:
-			uint64_t SequenceNumber;
-			MajorOpcode MajorOpcode;
-			Blob<1> Data0;
-			Blob<LowProtocol::ArbitrarySize> Data1;
+		uint64_t SequenceNumber;
+		MajorOpcode MajorOpcode;
+		Blob<1> Data0;
+		Blob<LowProtocol::ArbitrarySize> Data1;
 	};
 }
 }

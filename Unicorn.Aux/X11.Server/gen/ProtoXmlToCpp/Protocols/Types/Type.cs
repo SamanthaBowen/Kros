@@ -10,7 +10,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Protocols
 
 		public static bool GetIsXmlName(XName xmlName)
 		{
-			if (xmlName == Enum.XmlName)
+			if (ErrorType.GetIsXmlName(xmlName))
+				return true;
+			else if (EventType.GetIsXmlName(xmlName))
+				return true;
+			else if (xmlName == Enum.XmlName)
 				return true;
 			else if (xmlName == RequestType.XmlName)
 				return true;
@@ -26,7 +30,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Protocols
 		{
 			var xmlName = xml.Name;
 
-			if (xmlName == Enum.XmlName)
+			if (ErrorType.GetIsXmlName(xmlName))
+				return ErrorType.FromXml(xml);
+			else if (EventType.GetIsXmlName(xmlName))
+				return EventType.FromXml(xml);
+			else if (xmlName == Enum.XmlName)
 				return new Enum(xml);
 			else if (xmlName == RequestType.XmlName)
 				return new RequestType(xml);

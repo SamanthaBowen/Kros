@@ -1,0 +1,54 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
+{
+	public class Switch :
+		Statement
+	{
+		public Expression Condition { get; set; }
+
+		private List<SwitchSection> mSections = new List<SwitchSection>();
+
+		public Switch(Expression condition)
+		{
+			Condition = condition;
+		}
+
+		public sealed override string ToString(int indent)
+		{
+			StringBuilder builder = new StringBuilder();
+
+			builder.Append('\t', indent);
+			builder.Append("switch (").Append(Condition).Append(")").Append('\n');
+
+			builder.Append('\t', indent);
+			builder.Append("{").Append('\n');
+
+			foreach (var section in mSections)
+				builder.Append(section.ToString(indent + 1)).Append('\n');
+
+			builder.Append('\t', indent);
+			builder.Append("}");
+
+			return builder.ToString();
+		}
+
+		public SwitchCase AddCase(Expression conditionValue)
+		{
+			var section = new SwitchCase(conditionValue);
+
+			mSections.Add(section);
+			return section;
+		}
+
+		public SwitchDefault AddDefult()
+		{
+			var section = new SwitchDefault();
+
+			mSections.Add(section);
+			return section;
+		}
+	}
+}

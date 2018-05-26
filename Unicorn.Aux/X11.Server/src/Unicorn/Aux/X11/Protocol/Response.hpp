@@ -1,11 +1,8 @@
 #ifndef Unicorn_Aux_X11_Protocol_Response_hpp
 #define Unicorn_Aux_X11_Protocol_Response_hpp
 
-#include <optional>
-#include <variant>
-
-#include "../MajorOpcode.hpp"
-#include "Unicorn/Aux/X11/LowProtocol/Blob.hpp"
+#include "../ResponseType.hpp"
+#include "Unicorn/Aux/X11/LowProtocol/RawResponse.hpp"
 
 namespace Unicorn
 {
@@ -13,84 +10,28 @@ namespace Aux
 {
 namespace X11
 {
-	class Client;
-	class TrueServer;
-
-	namespace Protocol
+namespace Protocol
+{
+	class Response
 	{
-		enum class ResponseType :
-			uint8_t
-		{
-			Error = 0,
-			Reply = 1,
-			// TODO: KeyPress...MappingNotify
-			GenericEvent = 35,
-		};
+		public:
+			virtual ~Response() = default;
 
-		/*
-			Response X11 Format:
-				Header
-					ResponseType Type
-					uint8 Data0
-					uint16 SequencePart
-				Reply
-					uint32 AdditionalWordCount
-					uint8[24] Data
-					? Additional
-				Error
-					uint32 ResourceId
-					uint16 MinorOpcode
-					uint8 MajorOpcode
-					uint8[21] Pad
-					uint32 Sequence
-				Event
-					uint8[28] Data
-		*/
-		class Response
-		{
-			friend class X11::Client;
-			friend class X11::TrueServer;
+			uint64_t GetSequenceNumber() const;
 
-			public:
-				Response();
+			virtual LowProtocol::RawResponsePtr Serialize(const Client &client) const = 0;
+		protected:
+			Response(const Client &client, const LowProtocol::RawReply &reply);
+		private:
+			ResponseType mType;
+			uint64_t mSequenceNumber;
+	};
 
-				uint64_t GetSequenceNumber() const;
-			private:
-				struct ReplyData
-				{
-					LowProtocol::Blob<24> Data1;
-					LowProtocol::Blob<LowProtocol::ArbitrarySize> DataAdditional;
-				};
-
-				struct ErrorData
-				{
-					uint32_t ResourceId;
-					MajorOpcode MajorOpcode;
-					uint16_t MinorOpcode;
-					LowProtocol::Blob<1> Pad0;
-					LowProtocol::Blob<20> Pad1;
-				};
-
-				struct EventData
-				{
-					LowProtocol::Blob<28> Data1;
-				};
-
-				ResponseType mType;
-				LowProtocol::Blob<1> mData0;
-				uint64_t mSequenceNumber;
-				std::variant<std::monostate, ReplyData, ErrorData, EventData> mDataSpecial;
-		};
-
-		inline Response::Response()
-		{
-		}
-
-		inline uint64_t Response::GetSequenceNumber() const
-		{
-			return mSequenceNumber;
-		}
+	inline uint64_t Response::GetSequenceNumber() const
+	{
+		return mSequenceNumber;
 	}
+}
 }
 }
 }

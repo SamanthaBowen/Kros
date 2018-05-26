@@ -10,7 +10,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		private Identifier mUnderlyingType;
 		private List<EnumValueDefinition> mValues;
 
-		public EnumClassDefinition(Identifier name, Identifier underlyingType) :
+		public EnumClassDefinition(QualifiedIdentifier name, Identifier underlyingType) :
 			base(name)
 		{
 			mUnderlyingType = underlyingType;

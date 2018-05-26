@@ -313,49 +313,49 @@ void Client::SendResponse(const Response &response)
 {
 	BlobWriter writer(GetEndian());
 
-	writer.Write((uint8_t&)(response.mType));
-	writer.Write(response.mData0);
-	writer.Write(uint16_t(response.mSequenceNumber));
+	auto rawResponse = response.Serialize(*this);
 
-	switch (response.mType)
+	if (auto rawReplyOpt = get_if<unique_ptr<RawReply>>(&rawResponse))
 	{
-		case ResponseType::Reply:
-		{
-			const auto &replyData = get<Response::ReplyData>(response.mDataSpecial);
+		const auto &rawReply = *rawReplyOpt;
 
-			uint32_t additionalWordCount = divide_round_away(replyData.DataAdditional.size(), 4);
+		writer.Write(rawReply->Type);
+		writer.Write(rawReply->Data0);
+		writer.Write(rawReply->SequenceNumberPart);
 
-			writer.Write(additionalWordCount);
-			writer.Write(replyData.Data1);
-			writer.Write(replyData.DataAdditional);
-			// TODO: What if Additional.size() < 4*writer.Write(replyData.DataAdditional); Pad!
-		}
-			break;
-		case ResponseType::Error:
-		{
-			const auto &errorData = get<Response::ErrorData>(response.mDataSpecial);
+		const uint32_t additionalWordCount = divide_round_away(rawReply->DataAdditional.size(), 4);
 
-			writer.Write(errorData.ResourceId);
-			writer.Write(errorData.MinorOpcode);
-			writer.Write(errorData.MajorOpcode);
-			writer.Write(errorData.Pad0);
-			writer.Write(errorData.Pad1);
-		}
-			break;
-		case ResponseType::GenericEvent:
-		{
-			cout << "XGE Event" << endl;
-			std::terminate();
-		}
-			break;
-		default:
-		{
-			const auto &eventData = get<Response::EventData>(response.mDataSpecial);
-
-			writer.Write(eventData.Data1);
-		}
-			break;
+		writer.Write(additionalWordCount);
+		writer.Write(rawReply->Data1);
+		writer.Write(rawReply->DataAdditional);
+		// TODO: What if Additional.size() < 4*writer.Write(replyData.DataAdditional); Pad!
 	}
+	else if (auto rawErrorOpt = get_if<unique_ptr<RawError>>(&rawResponse))
+	{
+		const auto &rawError = *rawErrorOpt;
+
+		writer.Write(rawError->Type);
+		writer.Write(rawError->ErrorCode);
+		writer.Write(rawError->SequenceNumberPart);
+
+		writer.Write(rawError->ResourceId);
+		writer.Write(rawError->MinorOpcode);
+		writer.Write(rawError->MajorOpcode);
+		writer.Write(rawError->Pad0);
+		writer.Write(rawError->Pad1);
+	}
+	else if (auto rawEventOpt = get_if<unique_ptr<RawEvent>>(&rawResponse))
+	{
+		const auto &rawEvent = *rawEventOpt;
+
+		writer.Write(rawEvent->Type);
+		writer.Write(rawEvent->Data0);
+		writer.Write(rawEvent->SequenceNumberPartBlob);
+
+		writer.Write(rawEvent->Data1);
+	}
+	else
+		throw logic_error("Invalid raw reponse type.");
 
 	mChannel->Send(writer.Build());
 }

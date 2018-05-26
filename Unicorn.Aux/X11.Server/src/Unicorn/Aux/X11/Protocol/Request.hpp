@@ -14,7 +14,7 @@ namespace X11
 
 	namespace LowProtocol
 	{
-		class RawRequest;
+		struct RawRequest;
 	}
 
 	namespace Protocol

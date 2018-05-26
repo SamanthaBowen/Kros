@@ -70,6 +70,8 @@ namespace X11
 
 			void HandleThread();
 
+			uint64_t GetFullSequenceNumber(uint16_t part) const;
+
 			void SendSetupRequest(const Protocol::SetupRequest &setupRequest);
 			std::unique_ptr<Protocol::SetupResponse> ReceiveSetupResponse();
 			void SendRequest(const Protocol::Request &request);

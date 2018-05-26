@@ -6,6 +6,8 @@
 #include <Unicorn/Utils/array_proxy.hpp>
 
 #include "Unicorn/Aux/X11/MajorOpcode.hpp"
+#include "Unicorn/Aux/X11/ResponseType.hpp"
+#include "Unicorn/Aux/X11/ErrorCode.hpp"
 #include "Blob.hpp"
 
 namespace Unicorn
@@ -33,6 +35,8 @@ namespace LowProtocol
 			void Write(uint32_t out);
 			void Write(uint64_t out);
 			void Write(MajorOpcode out);
+			void Write(ResponseType out);
+			void Write(ErrorCode out);
 
 			template <typename T, size_t N>
 			void Write(const T (&out)[N]);

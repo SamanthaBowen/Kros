@@ -10,7 +10,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public Type ReturnType { get; set; }
 		private List<Parameter> mParameters = new List<Parameter>();
 
-		public FunctionDeclaration(Identifier name) :
+		public FunctionDeclaration(QualifiedIdentifier name) :
 			base(name)
 		{
 		}

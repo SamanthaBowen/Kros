@@ -9,6 +9,7 @@
 #include <Unicorn/Utils/Math/Functions.hpp>
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
+#include "Client.hpp"
 #include "Server.hpp"
 #include "MajorOpcode.hpp"
 #include "LowProtocol/BlobReader.hpp"
@@ -188,6 +189,18 @@ void TrueServer::HandleThread()
 	}
 }
 
+uint64_t TrueServer::GetFullSequenceNumber(uint16_t part) const
+{
+	if (part <= mRequestSequenceNumber)
+		return (0xffff'ffff'ffff'0000 & mRequestSequenceNumber) | part;
+	else
+	{
+		return
+			((0xffff'ffff'ffff'0000 & mRequestSequenceNumber) - 0x1'0000) |
+			part;
+	}
+}
+
 namespace
 {
 	void Write(BlobWriter &writer, order out)
@@ -281,54 +294,53 @@ void TrueServer::SendRequest(const Request &request)
 
 unique_ptr<Response> TrueServer::TryReceiveResponse()
 {
-	// TODO: 4 instead of ArbitrarySize.
-	Blob<ArbitrarySize> header;
+	Blob<4> header;
 
-	if (mChannel->TryReceive(4, header))
+	if (mChannel->TryReceive(header))
 	{
-		auto response = make_unique<Response>();
+		ResponseType responseType;
 
 		BlobReader headerReader(header, mEndian);
-		uint16_t sequenceNumberPart;
 
-		headerReader.Read((uint8_t&)(response->mType));
-		headerReader.Read(response->mData0);
-		headerReader.Read(sequenceNumberPart);
+		Blob<28> body = mChannel->Receive<28>();
+		BlobReader bodyReader(body, mEndian);
 
-		if (sequenceNumberPart <= mRequestSequenceNumber)
-			response->mSequenceNumber = (0xffff'ffff'ffff'0000 & mRequestSequenceNumber) | sequenceNumberPart;
-		else
-		{
-			response->mSequenceNumber =
-				((0xffff'ffff'ffff'0000 & mRequestSequenceNumber) - 0x1'0000) |
-				sequenceNumberPart;
-		}
+		headerReader.Read(responseType);
 
-		Blob<28> special = mChannel->Receive<28>();
-		BlobReader specialReader(special, mEndian);
-
-		switch (response->mType)
+		switch (responseType)
 		{
 			case ResponseType::Reply:
 			{
-				auto &replyData = response->mDataSpecial.emplace<Response::ReplyData>();
+				auto reply = make_unique<RawReply>();
+
+				reply->Type = responseType;
+				headerReader.Read(reply->Data0);
+				headerReader.Read(reply->SequenceNumberPart);
 
 				uint32_t additionalWordCount;
 
-				specialReader.Read(additionalWordCount);
-				specialReader.Read(replyData.Data1);
-				replyData.DataAdditional = mChannel->Receive(4 * additionalWordCount);
+				bodyReader.Read(additionalWordCount);
+				bodyReader.Read(reply->Data1);
+				reply->DataAdditional = mChannel->Receive(4 * additionalWordCount);
+
+				return mClient->GetServer().Deserialize(*mClient, *reply);
 			}
 				break;
 			case ResponseType::Error:
 			{
-				auto &errorData = response->mDataSpecial.emplace<Response::ErrorData>();
+				auto error = make_unique<RawError>();
 
-				specialReader.Read(errorData.ResourceId);
-				specialReader.Read(errorData.MinorOpcode);
-				specialReader.Read(errorData.MajorOpcode);
-				specialReader.Read(errorData.Pad0);
-				specialReader.Read(errorData.Pad1);
+				error->Type = responseType;
+				headerReader.Read(error->ErrorCode);
+				headerReader.Read(error->SequenceNumberPart);
+
+				bodyReader.Read(error->ResourceId);
+				bodyReader.Read(error->MinorOpcode);
+				bodyReader.Read(error->MajorOpcode);
+				bodyReader.Read(error->Pad0);
+				bodyReader.Read(error->Pad1);
+
+				return mClient->GetServer().Deserialize(*mClient, *error);
 			}
 				break;
 			case ResponseType::GenericEvent:
@@ -339,14 +351,18 @@ unique_ptr<Response> TrueServer::TryReceiveResponse()
 				break;
 			default:
 			{
-				auto &eventData = response->mDataSpecial.emplace<Response::EventData>();
+				auto event = make_unique<RawEvent>();
 
-				specialReader.Read(eventData.Data1);
+				event->Type = responseType;
+				headerReader.Read(event->Data0);
+				headerReader.Read(event->SequenceNumberPartBlob);
+
+				bodyReader.Read(event->Data1);
+
+				return mClient->GetServer().Deserialize(*mClient, *event);
 			}
 				break;
 		}
-
-		return response;
 	}
 	else
 		return nullptr;

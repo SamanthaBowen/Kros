@@ -24,6 +24,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			Identifier = new QualifiedIdentifier(identifier);
 		}
 
+		public QualifiedType(string identifier)
+		{
+			Identifier = new Identifier(identifier);
+		}
+
 		public override string ToString()
 		{
 			return Identifier.ToString();

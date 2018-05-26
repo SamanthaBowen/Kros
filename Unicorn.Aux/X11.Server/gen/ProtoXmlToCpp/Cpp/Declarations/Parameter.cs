@@ -19,5 +19,10 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		{
 			return Type.ToString() + " " + Name.ToString();
 		}
+
+		public Reference Refer()
+		{
+			return new Reference(Name);
+		}
 	}
 }

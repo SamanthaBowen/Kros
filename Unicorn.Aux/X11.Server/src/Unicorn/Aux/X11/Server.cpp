@@ -4,6 +4,9 @@
 #include "RequestHandlers/DispatchingRequestHandler.hpp"
 #include "LowProtocol/RawRequest.hpp"
 #include "Protocol/Requests/UnknownRequest.hpp"
+#include "Protocol/UnknownReply.hpp"
+#include "Protocol/Errors/UnknownError.hpp"
+#include "Protocol/Events/UnknownEvent.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::X11;
@@ -34,4 +37,19 @@ Client *Server::AddClient(int fd)
 unique_ptr<Request> Server::Deserialize(const Client &client, const RawRequest &request)
 {
 	return make_unique<UnknownRequest>(client, request);
+}
+
+unique_ptr<Reply> Server::Deserialize(const Client &client, const RawReply &reply)
+{
+	return make_unique<UnknownReply>(client, reply);
+}
+
+unique_ptr<Error> Server::Deserialize(const Client &client, const RawError &error)
+{
+	return make_unique<UnknownError>(client, error);
+}
+
+unique_ptr<Event> Server::Deserialize(const Client &client, const RawEvent &event)
+{
+	return make_unique<UnknownEvent>(client, event);
 }

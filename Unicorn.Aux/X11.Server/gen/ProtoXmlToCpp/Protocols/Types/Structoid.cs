@@ -25,18 +25,12 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Protocols
 			return false;
 		}
 
-		private List<Member> mMembers = new List<Member>();
+		private Structure mStructure;
 
 		protected Structoid(XElement xml) :
 			base(xml)
 		{
-			foreach (var element in xml.Elements())
-			{
-				var elementName = element.Name;
-
-				if (Member.GetIsXmlName(elementName))
-					mMembers.Add(Member.FromXml(element));
-			}
+			mStructure = new Structure(xml);
 		}
 	}
 }

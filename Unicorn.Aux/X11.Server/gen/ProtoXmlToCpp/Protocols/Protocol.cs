@@ -11,6 +11,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Protocols
 
 		private Dictionary<string, Type> mTypes = new Dictionary<string, Type>();
 		private SortedSet<RequestType> mRequestTypes = new SortedSet<RequestType>(new RequestType.MajorOpcodeComparer());
+		private SortedSet<ErrorType> mErrorTypes = new SortedSet<ErrorType>(new ErrorType.ErrorCodeComparer());
+		private SortedSet<EventType> mEventTypes = new SortedSet<EventType>(new EventType.ResponseTypeComparer());
 
 		private string mHeader;
 
@@ -19,6 +21,22 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Protocols
 			get
 			{
 				return mRequestTypes;
+			}
+		}
+
+		public IEnumerable<ErrorType> ErrorTypes
+		{
+			get
+			{
+				return mErrorTypes;
+			}
+		}
+
+		public IEnumerable<EventType> EventTypes
+		{
+			get
+			{
+				return mEventTypes;
 			}
 		}
 
@@ -43,6 +61,10 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Protocols
 
 				if (elementName == RequestType.XmlName)
 					mRequestTypes.Add(new RequestType(element));
+				else if (ErrorType.GetIsXmlName(elementName))
+					mErrorTypes.Add(ErrorType.FromXml(element));
+				else if (EventType.GetIsXmlName(elementName))
+					mEventTypes.Add(EventType.FromXml(element));
 				else if (Type.GetIsXmlName(elementName))
 				{
 					Type type = Type.FromXml(element);

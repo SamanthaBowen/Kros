@@ -30,6 +30,9 @@ namespace LowProtocol
 
 			template <size_t Size>
 			Blob<Size> Receive();
+
+			template <size_t Size>
+			bool TryReceive(detail::BlobImpl<Size> &out);
 		private:
 			std::function<bool(void *buf, size_t size)> mTryRead;
 			std::function<void(const void *buf, size_t size)> mWrite;
@@ -44,6 +47,15 @@ namespace LowProtocol
 			;
 
 		return blob;
+	}
+
+	template <size_t Size>
+	bool Channel::TryReceive(detail::BlobImpl<Size> &out)
+	{
+		if (mTryRead(out.data(), Size))
+			return true;
+		else
+			return false;
 	}
 }
 }

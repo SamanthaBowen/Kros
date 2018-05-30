@@ -698,9 +698,9 @@ void GridContainer<BaseContainer>::UpdateExistingSlices()
 	finally f([this](){ mAlteringExistingSlices = false; });
 
 	const auto flow = BaseContainer::GetFlow();
-	const auto dirPs = flow.GetPrimaryPositivePhysicalVector();
-	const auto dirSs = flow.GetSecondaryPositivePhysicalVector();
-	const auto dirTs = flow.GetTertiaryPositivePhysicalVector();
+	const auto dirPs = flow.GetPrimaryPhysicalDirection().GetPositiveUnitVec();
+	const auto dirSs = flow.GetSecondaryPhysicalDirection().GetPositiveUnitVec();
+	const auto dirTs = flow.GetTertiaryPhysicalDirection().GetPositiveUnitVec();
 	const auto pCount = mSlicesPrimary.size();
 	const auto sCount = mSlicesSecondary.size();
 	const auto tCount = mSlicesTertiary.size();
@@ -830,12 +830,12 @@ void GridContainer<BaseContainer>::UpdatePlacement()
 	finally f([this](){ mAlteringPlacement = false; });
 
 	const auto flow = BaseContainer::GetFlow();
-	const auto dirP = flow.GetPrimaryPhysicalVector();
-	const auto dirS = flow.GetSecondaryPhysicalVector();
-	const auto dirT = flow.GetTertiaryPhysicalVector();
-	const auto dirPs = flow.GetPrimaryPositivePhysicalVector();
-	const auto dirSs = flow.GetSecondaryPositivePhysicalVector();
-	const auto dirTs = flow.GetTertiaryPositivePhysicalVector();
+	const auto dirP = flow.GetPrimaryPhysicalDirection().GetUnitVec();
+	const auto dirS = flow.GetSecondaryPhysicalDirection().GetUnitVec();
+	const auto dirT = flow.GetTertiaryPhysicalDirection().GetUnitVec();
+	const auto dirPs = flow.GetPrimaryPhysicalDirection().GetPositiveUnitVec();
+	const auto dirSs = flow.GetSecondaryPhysicalDirection().GetPositiveUnitVec();
+	const auto dirTs = flow.GetTertiaryPhysicalDirection().GetPositiveUnitVec();
 
 	const auto gravityXyz = GetGravity().GetXYZ(flow);
 	const auto size = BaseContainer::GetSize();

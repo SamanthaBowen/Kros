@@ -4,8 +4,8 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 
-#include "ContentFlow.hpp"
 #include "ContentLinearDirection.hpp"
+#include "ContentOrientation.hpp"
 
 namespace Unicorn
 {
@@ -21,7 +21,7 @@ namespace Flow
 	{
 		LogicalPrimary,		//!< The axis along which content is first placed (left to right for English text).
 		LogicalSecondary,	//!< The axis along which content arrays are placed (top to bottom for English text).
-		LogicalTertiary,	//!< The axis along which content arrays are placed (top to bottom for English text).
+		LogicalTertiary,	//!< The axis from front to back (equivalent to negative Z).
 		X,					//!< The physical/visual X axis.
 		Y,					//!< The physical/visual Y axis.
 		Z					//!< The physical/visual Z axis.
@@ -54,9 +54,12 @@ namespace Flow
 			{
 			}
 
-			boost::qvm::vec<double, 3> GetPhysicalVector(ContentFlow flow) const;
-			boost::qvm::vec<double, 3> GetPositivePhysicalVector(ContentFlow flow) const;
-			boost::qvm::vec<bool, 3> GetPositivePhysicalVectorMask(ContentFlow flow) const;
+			boost::qvm::vec<double, 3> GetUnitVec() const;
+			boost::qvm::vec<double, 3> GetUnitVec(ContentFlow flow) const;
+			boost::qvm::vec<double, 3> GetPositiveUnitVec() const;
+			boost::qvm::vec<double, 3> GetPositiveUnitVec(ContentFlow flow) const;
+			boost::qvm::vec<bool, 3> GetPositiveMaskVec() const;
+			boost::qvm::vec<bool, 3> GetPositiveMaskVec(ContentFlow flow) const;
 			ContentOrientation GetOrientation(ContentFlow flow) const;
 			ContentDirection GetLogicalDirection(ContentFlow flow) const;
 			ContentDirection GetPhysicalDirection(ContentFlow flow) const;
@@ -64,7 +67,18 @@ namespace Flow
 			double GetAxisAlignedComponentOf(const boost::qvm::vec<double, 3> &v) const;
 			double &GetAxisAlignedComponentOf(boost::qvm::vec<double, 3> &v) const;
 	};
+}
+}
+}
 
+#include "ContentFlow.hpp"
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace Flow
+{
 	inline constexpr const ContentDirection ContentDirection::Up =
 		ContentDirection
 		(
@@ -121,30 +135,31 @@ namespace Flow
 			ContentLinearDirection::Increasing
 		);
 
-	inline boost::qvm::vec<double, 3> ContentDirection::GetPhysicalVector(ContentFlow flow) const
+	inline boost::qvm::vec<double, 3> ContentDirection::GetUnitVec() const
 	{
-		const auto physicalDirection = GetPhysicalDirection(flow);
-
-		switch (physicalDirection.Axis)
+		switch (Axis)
 		{
 			case ContentAxis::X:
-				return {double(physicalDirection.LinearDirection), 0, 0};
+				return {double(LinearDirection), 0, 0};
 			case ContentAxis::Y:
-				return {0, double(physicalDirection.LinearDirection), 0};
+				return {0, double(LinearDirection), 0};
 			case ContentAxis::Z:
-				return {0, 0, double(physicalDirection.LinearDirection)};
+				return {0, 0, double(LinearDirection)};
 			case ContentAxis::LogicalPrimary:
 			case ContentAxis::LogicalSecondary:
 			case ContentAxis::LogicalTertiary:
-				throw std::logic_error("Internal Unicorn Error: GetPhysicalDirection returned incorrect value.");
+				throw std::logic_error("Without a known Flow, the Direction must be physical.");
 		}
 	}
 
-	inline boost::qvm::vec<double, 3> ContentDirection::GetPositivePhysicalVector(ContentFlow flow) const
+	inline boost::qvm::vec<double, 3> ContentDirection::GetUnitVec(ContentFlow flow) const
 	{
-		const auto physicalDirection = GetPhysicalDirection(flow);
+		return GetPhysicalDirection(flow).GetUnitVec();
+	}
 
-		switch (physicalDirection.Axis)
+	inline boost::qvm::vec<double, 3> ContentDirection::GetPositiveUnitVec() const
+	{
+		switch (Axis)
 		{
 			case ContentAxis::X:
 				return {1, 0, 0};
@@ -155,15 +170,18 @@ namespace Flow
 			case ContentAxis::LogicalPrimary:
 			case ContentAxis::LogicalSecondary:
 			case ContentAxis::LogicalTertiary:
-				throw std::logic_error("Internal Unicorn Error: GetPhysicalDirection returned incorrect value.");
+				throw std::logic_error("Without a known Flow, the Direction must be physical.");
 		}
 	}
 
-	inline boost::qvm::vec<bool, 3> ContentDirection::GetPositivePhysicalVectorMask(ContentFlow flow) const
+	inline boost::qvm::vec<double, 3> ContentDirection::GetPositiveUnitVec(ContentFlow flow) const
 	{
-		const auto physicalDirection = GetPhysicalDirection(flow);
+		return GetPhysicalDirection(flow).GetPositiveUnitVec();
+	}
 
-		switch (physicalDirection.Axis)
+	inline boost::qvm::vec<bool, 3> ContentDirection::GetPositiveMaskVec() const
+	{
+		switch (Axis)
 		{
 			case ContentAxis::X:
 				return {true, false, false};
@@ -174,8 +192,13 @@ namespace Flow
 			case ContentAxis::LogicalPrimary:
 			case ContentAxis::LogicalSecondary:
 			case ContentAxis::LogicalTertiary:
-				throw std::logic_error("Internal Unicorn Error: GetPhysicalDirection returned incorrect value.");
+				throw std::logic_error("Without a known Flow, the Direction must be physical.");
 		}
+	}
+
+	inline boost::qvm::vec<bool, 3> ContentDirection::GetPositiveMaskVec(ContentFlow flow) const
+	{
+		return GetPhysicalDirection(flow).GetPositiveMaskVec();
 	}
 
 	inline ContentOrientation ContentDirection::GetOrientation(ContentFlow flow) const
@@ -227,14 +250,14 @@ namespace Flow
 							ContentDirection
 							(
 								ContentAxis::LogicalPrimary,
-								ContentLinearDirection(char(flow.PrimaryDirection) * char(LinearDirection))
+								ContentLinearDirection(char(flow.PrimaryLinearDirection) * char(LinearDirection))
 							);
 					case ContentOrientation::Vertical:
 						return
 							ContentDirection
 							(
 								ContentAxis::LogicalSecondary,
-								ContentLinearDirection(char(flow.SecondaryDirection) * char(LinearDirection))
+								ContentLinearDirection(char(flow.SecondaryLinearDirection) * char(LinearDirection))
 							);
 					case ContentOrientation::Auto:
 						throw std::invalid_argument("ContentDirection::GetLogicalDirection expects an exact Content Flow.");
@@ -250,14 +273,14 @@ namespace Flow
 							ContentDirection
 							(
 								ContentAxis::LogicalSecondary,
-								ContentLinearDirection(char(flow.SecondaryDirection) * char(LinearDirection))
+								ContentLinearDirection(char(flow.SecondaryLinearDirection) * char(LinearDirection))
 							);
 					case ContentOrientation::Vertical:
 						return
 							ContentDirection
 							(
 								ContentAxis::LogicalPrimary,
-								ContentLinearDirection(char(flow.PrimaryDirection) * char(LinearDirection))
+								ContentLinearDirection(char(flow.PrimaryLinearDirection) * char(LinearDirection))
 							);
 					case ContentOrientation::Auto:
 						throw std::invalid_argument("ContentDirection::GetLogicalDirection expects an exact Content Flow.");
@@ -295,14 +318,14 @@ namespace Flow
 							ContentDirection
 							(
 								ContentAxis::X,
-								ContentLinearDirection(char(flow.PrimaryDirection) * char(LinearDirection))
+								ContentLinearDirection(char(flow.PrimaryLinearDirection) * char(LinearDirection))
 							);
 					case ContentOrientation::Vertical:
 						return
 							ContentDirection
 							(
 								ContentAxis::Y,
-								ContentLinearDirection(char(flow.PrimaryDirection) * char(LinearDirection))
+								ContentLinearDirection(char(flow.PrimaryLinearDirection) * char(LinearDirection))
 							);
 					case ContentOrientation::Auto:
 						throw std::invalid_argument("ContentDirection::GetPhysicalDirection expects an exact Content Flow.");
@@ -318,14 +341,14 @@ namespace Flow
 							ContentDirection
 							(
 								ContentAxis::Y,
-								ContentLinearDirection(char(flow.SecondaryDirection) * char(LinearDirection))
+								ContentLinearDirection(char(flow.SecondaryLinearDirection) * char(LinearDirection))
 							);
 					case ContentOrientation::Vertical:
 						return
 							ContentDirection
 							(
 								ContentAxis::X,
-								ContentLinearDirection(char(flow.SecondaryDirection) * char(LinearDirection))
+								ContentLinearDirection(char(flow.SecondaryLinearDirection) * char(LinearDirection))
 							);
 					case ContentOrientation::Auto:
 						throw std::invalid_argument("ContentDirection::GetPhysicalDirection expects an exact Content Flow.");

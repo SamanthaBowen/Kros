@@ -91,15 +91,15 @@ namespace Flow
 					case ContentOrientation::Horizontal:
 						return
 							{{
-								double(char(X(Positions)) * char(flow.PrimaryDirection)),
-								double(char(Y(Positions)) * char(flow.SecondaryDirection)),
+								double(char(X(Positions)) * char(flow.PrimaryLinearDirection)),
+								double(char(Y(Positions)) * char(flow.SecondaryLinearDirection)),
 								double(char(Z(Positions)) * zDirection)
 							}};
 					case ContentOrientation::Vertical:
 						return
 							{{
-								double(char(Y(Positions)) * char(flow.SecondaryDirection)),
-								double(char(X(Positions)) * char(flow.PrimaryDirection)),
+								double(char(Y(Positions)) * char(flow.SecondaryLinearDirection)),
+								double(char(X(Positions)) * char(flow.PrimaryLinearDirection)),
 								double(char(Z(Positions)) * zDirection)
 							}};
 					default:

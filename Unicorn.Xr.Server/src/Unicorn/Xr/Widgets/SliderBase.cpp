@@ -524,15 +524,15 @@ void SliderBase::UpdateTrackArrangement()
 
 	// TODO: Flow.FromLogicalToPhysicalSize
 	auto handlePhysicalSize =
-		flow.GetPrimaryPositivePhysicalVector() * X(handleLogicalSize) +
-		flow.GetSecondaryPositivePhysicalVector() * Y(handleLogicalSize) +
-		flow.GetTertiaryPositivePhysicalVector() * Z(handleLogicalSize);
+		flow.GetPrimaryPhysicalDirection().GetPositiveUnitVec() * X(handleLogicalSize) +
+		flow.GetSecondaryPhysicalDirection().GetPositiveUnitVec() * Y(handleLogicalSize) +
+		flow.GetTertiaryPhysicalDirection().GetPositiveUnitVec() * Z(handleLogicalSize);
 
 
 	double minVal = GetMinimumNocrash();
 	double maxVal = GetMaximumNocrash();
 
-	const auto dir = GetDirection().GetPhysicalVector(GetFlow());
+	const auto dir = GetDirection().GetUnitVec(GetFlow());
 	const auto spanHalf = (GetSize() - handlePhysicalSize)/2;
 	const auto tickWidth = GetTheme()->GetSliderTrackTickThickness();
 
@@ -617,5 +617,5 @@ void SliderBase::UpdateHandleArrangement(const shared_ptr<SliderMidHandle> &hand
 
 vec<double, 3> SliderBase::GetPrimaryAxis() const
 {
-	return mDirectionSource.GetValue().GetPositivePhysicalVector(GetFlow());
+	return mDirectionSource.GetValue().GetPositiveUnitVec(GetFlow());
 }

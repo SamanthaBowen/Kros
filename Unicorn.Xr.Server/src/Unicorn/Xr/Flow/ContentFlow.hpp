@@ -10,6 +10,8 @@ namespace Xr
 {
 namespace Flow
 {
+	class ContentDirection;
+
 	//! \brief The directions along which content (such as text) is placed.
 	class ContentFlow
 	{
@@ -35,7 +37,7 @@ namespace Flow
 			static constexpr scalar_proxy make_proxy(double factor, double &reference);
 			static constexpr double make_proxy(double factor, double reference);
 
-			static constexpr ContentLinearDirection TertiaryDirection = ContentLinearDirection::Decreasing;
+			static constexpr ContentLinearDirection TertiaryLinearDirection = ContentLinearDirection::Decreasing;
 
 			static const ContentFlow LtrTtb;			//!< Left-to-Right then Top-to-Bottom
 			static const ContentFlow RtlTtb;			//!< Right-to-Left then Top-to-Bottom
@@ -44,8 +46,7 @@ namespace Flow
 			static const ContentFlow AutoVertical;		//!< Preferred Vertical Flow based on Culture
 			static const ContentFlow Auto;				//!< Preferred Flow based on Culture
 
-			static boost::qvm::vec<double, 3> GetTertiaryPhysicalVector();
-			static boost::qvm::vec<double, 3> GetTertiaryPositivePhysicalVector();
+			static ContentDirection GetTertiaryPhysicalDirection();
 
 			template <typename V>
 			static auto Td(V &&v) -> decltype(ContentFlow::make_proxy(X(std::forward<V>(v)), 1.0));
@@ -53,19 +54,19 @@ namespace Flow
 			template <typename V>
 			static auto Ts(V &&v) -> decltype(X(std::forward<V>(v)));
 
-			ContentOrientation Orientation;				//!< The orientation of lines of content (such as text).
-			ContentLinearDirection PrimaryDirection;	//!< The direction that a line of content is placed.
-			ContentLinearDirection SecondaryDirection;	//!< The direction that lines of content is placed.
+			ContentOrientation Orientation;						//!< The orientation of lines of content (such as text).
+			ContentLinearDirection PrimaryLinearDirection;		//!< The direction that a line of content is placed.
+			ContentLinearDirection SecondaryLinearDirection;	//!< The direction that lines of content is placed.
 
 			constexpr ContentFlow
 			(
 				ContentOrientation orientation,
-				ContentLinearDirection primaryDirection,
-				ContentLinearDirection secondaryDirection
+				ContentLinearDirection primaryLinearDirection,
+				ContentLinearDirection secondaryLinearDirection
 			) :
 				Orientation(orientation),
-				PrimaryDirection(primaryDirection),
-				SecondaryDirection(secondaryDirection)
+				PrimaryLinearDirection(primaryLinearDirection),
+				SecondaryLinearDirection(secondaryLinearDirection)
 			{
 			}
 
@@ -74,9 +75,9 @@ namespace Flow
 				switch (Orientation)
 				{
 					case ContentOrientation::Horizontal:
-						return PrimaryDirection;
+						return PrimaryLinearDirection;
 					case ContentOrientation::Vertical:
-						return SecondaryDirection;
+						return SecondaryLinearDirection;
 					case ContentOrientation::Auto:
 						throw std::invalid_argument("ContentFlow::GetHorizontalDirection expects a specific Orientation.");
 				}
@@ -89,9 +90,9 @@ namespace Flow
 				switch (Orientation)
 				{
 					case ContentOrientation::Horizontal:
-						return SecondaryDirection;
+						return SecondaryLinearDirection;
 					case ContentOrientation::Vertical:
-						return PrimaryDirection;
+						return PrimaryLinearDirection;
 					case ContentOrientation::Auto:
 						throw std::invalid_argument("ContentFlow::GetHorizontalDirection expects a specific Orientation.");
 				}
@@ -99,12 +100,8 @@ namespace Flow
 				throw std::invalid_argument("Invalid enum value.");
 			}
 
-			boost::qvm::vec<double, 3> GetPrimaryPhysicalVector() const;
-			boost::qvm::vec<double, 3> GetSecondaryPhysicalVector() const;
-			boost::qvm::vec<double, 3> GetPrimaryPositivePhysicalVector() const;
-			boost::qvm::vec<double, 3> GetSecondaryPositivePhysicalVector() const;
-			boost::qvm::vec<bool, 3> GetPrimaryPositivePhysicalVectorMask() const;
-			boost::qvm::vec<bool, 3> GetSecondaryPositivePhysicalVectorMask() const;
+			ContentDirection GetPrimaryPhysicalDirection() const;
+			ContentDirection GetSecondaryPhysicalDirection() const;
 
 			template <typename V>
 			auto Pd(V &&v) const -> decltype(ContentFlow::make_proxy(1.0, X(std::forward<V>(v))));
@@ -118,7 +115,18 @@ namespace Flow
 			template <typename V>
 			auto Ss(V &&v) const -> decltype(X(std::forward<V>(v)));
 	};
+}
+}
+}
 
+#include "ContentDirection.hpp"
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace Flow
+{
 	inline constexpr const ContentFlow ContentFlow::LtrTtb =
 		ContentFlow
 		(
@@ -193,91 +201,34 @@ namespace Flow
 		return factor * reference;
 	}
 
-	inline boost::qvm::vec<double, 3> ContentFlow::GetTertiaryPhysicalVector()
+	inline ContentDirection ContentFlow::GetTertiaryPhysicalDirection()
 	{
-		return {0, 0, double(TertiaryDirection)};
+		return ContentDirection(ContentAxis::Z, TertiaryLinearDirection);
 	}
 
-	inline boost::qvm::vec<double, 3> ContentFlow::GetTertiaryPositivePhysicalVector()
-	{
-		return {0, 0, 1};
-	}
-
-	inline boost::qvm::vec<double, 3> ContentFlow::GetPrimaryPhysicalVector() const
+	inline ContentDirection ContentFlow::GetPrimaryPhysicalDirection() const
 	{
 		switch (Orientation)
 		{
 			case ContentOrientation::Horizontal:
-				return {double(PrimaryDirection), 0, 0};
+				return ContentDirection(ContentAxis::X, PrimaryLinearDirection);
 			case ContentOrientation::Vertical:
-				return {0, double(PrimaryDirection), 0};
+				return ContentDirection(ContentAxis::Y, PrimaryLinearDirection);
 			case ContentOrientation::Auto:
-				throw std::invalid_argument("ContentFlow::GetPrimaryPositivePhysicalVector expects a specific Orientation.");
+				throw std::invalid_argument("The Flow must have a non-automatic Orientation to get physical Directions.");
 		}
 	}
 
-	inline boost::qvm::vec<double, 3> ContentFlow::GetSecondaryPhysicalVector() const
+	inline ContentDirection ContentFlow::GetSecondaryPhysicalDirection() const
 	{
 		switch (Orientation)
 		{
 			case ContentOrientation::Horizontal:
-				return {0, double(SecondaryDirection), 0};
+				return ContentDirection(ContentAxis::Y, PrimaryLinearDirection);
 			case ContentOrientation::Vertical:
-				return {double(SecondaryDirection), 0, 0};
+				return ContentDirection(ContentAxis::X, PrimaryLinearDirection);
 			case ContentOrientation::Auto:
-				throw std::invalid_argument("ContentFlow::GetPrimaryPositivePhysicalVector expects a specific Orientation.");
-		}
-	}
-
-	inline boost::qvm::vec<double, 3> ContentFlow::GetPrimaryPositivePhysicalVector() const
-	{
-		switch (Orientation)
-		{
-			case ContentOrientation::Horizontal:
-				return {1, 0, 0};
-			case ContentOrientation::Vertical:
-				return {0, 1, 0};
-			case ContentOrientation::Auto:
-				throw std::invalid_argument("ContentFlow::GetPrimaryPositivePhysicalVector expects a specific Orientation.");
-		}
-	}
-
-	inline boost::qvm::vec<double, 3> ContentFlow::GetSecondaryPositivePhysicalVector() const
-	{
-		switch (Orientation)
-		{
-			case ContentOrientation::Horizontal:
-				return {0, 1, 0};
-			case ContentOrientation::Vertical:
-				return {1, 0, 0};
-			case ContentOrientation::Auto:
-				throw std::invalid_argument("ContentFlow::GetSecondaryPositivePhysicalVector expects a specific Orientation.");
-		}
-	}
-
-	inline boost::qvm::vec<bool, 3> ContentFlow::GetPrimaryPositivePhysicalVectorMask() const
-	{
-		switch (Orientation)
-		{
-			case ContentOrientation::Horizontal:
-				return {true, false, false};
-			case ContentOrientation::Vertical:
-				return {false, true, false};
-			case ContentOrientation::Auto:
-				throw std::invalid_argument("ContentFlow::GetPrimaryPositivePhysicalVectorMask expects a specific Orientation.");
-		}
-	}
-
-	inline boost::qvm::vec<bool, 3> ContentFlow::GetSecondaryPositivePhysicalVectorMask() const
-	{
-		switch (Orientation)
-		{
-			case ContentOrientation::Horizontal:
-				return {false, true, false};
-			case ContentOrientation::Vertical:
-				return {true, false, false};
-			case ContentOrientation::Auto:
-				throw std::invalid_argument("ContentFlow::GetSecondaryPositivePhysicalVectorMask expects a specific Orientation.");
+				throw std::invalid_argument("The Flow must have a non-automatic Orientation to get physical Directions.");
 		}
 	}
 
@@ -287,9 +238,9 @@ namespace Flow
 		switch (Orientation)
 		{
 			case ContentOrientation::Horizontal:
-				return make_proxy(double(PrimaryDirection), X(std::forward<V>(v)));
+				return make_proxy(double(PrimaryLinearDirection), X(std::forward<V>(v)));
 			case ContentOrientation::Vertical:
-				return make_proxy(double(PrimaryDirection), Y(std::forward<V>(v)));
+				return make_proxy(double(PrimaryLinearDirection), Y(std::forward<V>(v)));
 			case ContentOrientation::Auto:
 				throw std::invalid_argument("ContentFlow::Pd expects a specific Orientation.");
 		}
@@ -301,9 +252,9 @@ namespace Flow
 		switch (Orientation)
 		{
 			case ContentOrientation::Horizontal:
-				return make_proxy(double(SecondaryDirection), Y(std::forward<V>(v)));
+				return make_proxy(double(SecondaryLinearDirection), Y(std::forward<V>(v)));
 			case ContentOrientation::Vertical:
-				return make_proxy(double(SecondaryDirection), X(std::forward<V>(v)));
+				return make_proxy(double(SecondaryLinearDirection), X(std::forward<V>(v)));
 			case ContentOrientation::Auto:
 				throw std::invalid_argument("ContentFlow::Sd expects a specific Orientation.");
 		}
@@ -340,7 +291,7 @@ namespace Flow
 	template <typename V>
 	inline auto ContentFlow::Td(V &&v) -> decltype(ContentFlow::make_proxy(X(std::forward<V>(v)), 1.0))
 	{
-		return make_proxy(double(TertiaryDirection), Z(std::forward<V>(v)));
+		return make_proxy(double(TertiaryLinearDirection), Z(std::forward<V>(v)));
 	}
 
 	template <typename V>

@@ -398,7 +398,7 @@ namespace Features
 
 		const auto flow = Feature<Collection>::GetFlow();
 		const auto attributeRelativePosition =
-			flow.Pd(attribute->GetPose().Position) * flow.GetPrimaryPhysicalVector();
+			flow.Pd(attribute->GetPose().Position) * flow.GetPrimaryPhysicalDirection().GetUnitVec();
 		const auto entryThickness =
 			flow.Ss(entry->GetSize());
 		const auto attributeThickness =
@@ -424,7 +424,7 @@ namespace Features
 
 		const auto flow = Feature<Collection>::GetFlow();
 		const auto attributeRelativePosition =
-			flow.Pd(attribute->GetPose().Position) * flow.GetPrimaryPhysicalVector();
+			flow.Pd(attribute->GetPose().Position) * flow.GetPrimaryPhysicalDirection().GetUnitVec();
 		const auto attributeThickness =
 			flow.Ps(mAttributesPanel->GetArrangementSize(attributeSp));
 

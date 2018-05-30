@@ -298,16 +298,16 @@ inline ContentFlow Calcuate(const Entity &entity, optional<ContentFlow> flow)
 		switch (flowC.Orientation)
 		{
 			case ContentOrientation::Horizontal:
-				if (flowC.PrimaryDirection == ContentLinearDirection::Auto)
-					flowC.PrimaryDirection = ContentLinearDirection::Increasing;
-				if (flowC.SecondaryDirection == ContentLinearDirection::Auto)
-					flowC.SecondaryDirection = ContentLinearDirection::Decreasing;
+				if (flowC.PrimaryLinearDirection == ContentLinearDirection::Auto)
+					flowC.PrimaryLinearDirection = ContentLinearDirection::Increasing;
+				if (flowC.SecondaryLinearDirection == ContentLinearDirection::Auto)
+					flowC.SecondaryLinearDirection = ContentLinearDirection::Decreasing;
 				break;
 			case ContentOrientation::Vertical:
-				if (flowC.PrimaryDirection == ContentLinearDirection::Auto)
-					flowC.PrimaryDirection = ContentLinearDirection::Decreasing;
-				if (flowC.SecondaryDirection == ContentLinearDirection::Auto)
-					flowC.SecondaryDirection = ContentLinearDirection::Increasing;
+				if (flowC.PrimaryLinearDirection == ContentLinearDirection::Auto)
+					flowC.PrimaryLinearDirection = ContentLinearDirection::Decreasing;
+				if (flowC.SecondaryLinearDirection == ContentLinearDirection::Auto)
+					flowC.SecondaryLinearDirection = ContentLinearDirection::Increasing;
 				break;
 			case ContentOrientation::Auto:
 				break;

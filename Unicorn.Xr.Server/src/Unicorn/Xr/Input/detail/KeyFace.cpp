@@ -92,8 +92,8 @@ void KeyFace::UpdateLabelArrangement()
 		{
 			const auto sizeHalf = 0.5*GetSize();
 			const auto flow = GetFlow();
-			const auto secDir = flow.GetSecondaryPhysicalVector();
-			const auto priDir = flow.GetPrimaryPhysicalVector();
+			const auto secDir = flow.GetSecondaryPhysicalDirection().GetUnitVec();
+			const auto priDir = flow.GetPrimaryPhysicalDirection().GetUnitVec();
 			const auto off0 = sizeHalf - 0.5*mLabel0->GetSize();
 			const auto off1 = sizeHalf - 0.5*mLabel1->GetSize();
 

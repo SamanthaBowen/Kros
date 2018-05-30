@@ -380,7 +380,7 @@ namespace
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::HandleWidgetReleased(const shared_ptr<Widget> &widget)
 {
-	auto dir = GetDirection().GetPhysicalVector(BaseContainer::GetFlow());
+	auto dir = GetDirection().GetUnitVec(BaseContainer::GetFlow());
 	multimap<double, shared_ptr<Widget>> widgetsByL;
 
 	// Generate widget list ordered by Direction position.
@@ -411,7 +411,7 @@ void LinearContainer<BaseContainer>::UpdatePlacement()
 {
 	// TODO: Same code for isAnyWidgetGrabbed and NOT isAnyWidgetGrabbed.
 
-	const auto dir = GetDirection().GetPhysicalVector(BaseContainer::GetFlow());
+	const auto dir = GetDirection().GetUnitVec(BaseContainer::GetFlow());
 	multimap<double, shared_ptr<Widget>> widgetsByL;
 	bool isAnyWidgetGrabbed = false;
 
@@ -539,7 +539,7 @@ void LinearContainer<BaseContainer>::UpdateWidgetReleasedSize(const shared_ptr<W
 	{
 		const auto &flow = BaseContainer::GetFlow();
 		const ContentDirection physicalDirection = GetDirection().GetPhysicalDirection(flow);
-		const auto alongVec = physicalDirection.GetPositivePhysicalVector(flow);
+		const auto alongVec = physicalDirection.GetPositiveUnitVec(flow);
 		const auto acrossVec = vec<double, 3>{1, 1, 1} - alongVec;
 
 		const auto widgetSizeDelta = widgetSize - widgetInfo.ReleasedSize;
@@ -763,7 +763,7 @@ void LinearContainer<BaseContainer>::UpdateSizeSpecs()
 
 	const auto &flow = BaseContainer::GetFlow();
 	const ContentDirection physicalDirection = GetDirection().GetPhysicalDirection(flow);
-	const auto alongVec = physicalDirection.GetPositivePhysicalVector(flow);
+	const auto alongVec = physicalDirection.GetPositiveUnitVec(flow);
 	const auto acrossVec = vec<double, 3>{1, 1, 1} - alongVec;
 
 	SizeSpecs sizeSpecs;
@@ -850,7 +850,7 @@ void LinearContainer<BaseContainer>::UpdateWidgetRules(const shared_ptr<Widget> 
 	BaseContainer::SetWidgetUserMovable(widget, true);
 
 	vec<bool, 3> resizableDimensions { false, false, false };
-	const auto alongMask = GetDirection().GetPositivePhysicalVectorMask(BaseContainer::GetFlow());
+	const auto alongMask = GetDirection().GetPositiveMaskVec(BaseContainer::GetFlow());
 	const auto acrossMask = cwise_not(alongMask);
 
 	switch (widgetInfo.AcrossSizeMode)
@@ -887,7 +887,7 @@ void LinearContainer<BaseContainer>::UpdateWidgetSize(const shared_ptr<Widget> &
 
 	const auto &flow = BaseContainer::GetFlow();
 	const auto alongPhysDir = GetDirection().GetPhysicalDirection(flow);
-	const auto alongFactor = alongPhysDir.GetPositivePhysicalVector(flow);
+	const auto alongFactor = alongPhysDir.GetPositiveUnitVec(flow);
 	const auto acrossFactor = vec<double, 3>{1, 1, 1} - alongFactor;
 
 	switch (widgetInfo.AcrossSizeMode)

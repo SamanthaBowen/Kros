@@ -24,6 +24,7 @@ namespace Widgets
 		class Space;
 		class FreeformSpace;
 		class LinearSpace;
+		class BookContainer;
 	}
 
 	namespace Fencing
@@ -36,6 +37,9 @@ namespace Widgets
 	{
 		friend class Containers::Panel;
 		friend class Containers::Space;
+
+		// TODO: Allow any container to construct the Compartment?
+		friend class Containers::BookContainer;
 
 		public:
 			virtual bool GetTouchTargetable() const override;

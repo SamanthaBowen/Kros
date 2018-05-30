@@ -179,6 +179,23 @@ void Client::HandleThread()
 	}
 }
 
+uint64_t Client::GuessFullSequenceNumber() const
+{
+	return mRequestSequenceNumber;
+}
+
+uint64_t Client::GetFullSequenceNumber(uint16_t part) const
+{
+	if (part <= mRequestSequenceNumber)
+		return (0xffff'ffff'ffff'0000 & mRequestSequenceNumber) | part;
+	else
+	{
+		return
+			((0xffff'ffff'ffff'0000 & mRequestSequenceNumber) - 0x1'0000) |
+			part;
+	}
+}
+
 namespace
 {
 	void Read(BlobReader &reader, order &in)

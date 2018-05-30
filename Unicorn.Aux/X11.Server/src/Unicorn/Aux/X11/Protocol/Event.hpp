@@ -17,7 +17,7 @@ namespace Protocol
 		public:
 			virtual LowProtocol::RawResponsePtr Serialize(const Client &client) const override final;
 		protected:
-			Event(const Client &client, const LowProtocol::RawEvent &event);
+			Event(const Client &client, const LowProtocol::RawEvent &event, uint64_t sequenceNumber);
 
 			virtual std::unique_ptr<LowProtocol::RawEvent> SerializeEvent(const Client &client) const = 0;
 	};

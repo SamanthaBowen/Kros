@@ -25,6 +25,9 @@ namespace LowProtocol
 
 			Blob<ArbitrarySize> Build();
 
+			template <size_t Size>
+			Blob<Size> Build();
+
 			void Write(char out);
 			void Write(int8_t out);
 			void Write(int16_t out);
@@ -58,6 +61,20 @@ namespace LowProtocol
 
 			void WriteImpl(size_t size, const void *result);
 	};
+
+	template <size_t Size>
+	Blob<Size> BlobWriter::Build()
+	{
+		if (Size != mData.size())
+			throw std::logic_error("Written data is not the same size as target Blob.");
+
+		Blob<Size> blob;
+
+		for (size_t i = 0; i < Size; ++i)
+			blob.data()[i] = mData[i];
+
+		return blob;
+	}
 
 	template <typename T, size_t N>
 	void BlobWriter::Write(const T (&out)[N])

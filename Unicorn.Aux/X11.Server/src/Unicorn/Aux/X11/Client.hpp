@@ -33,6 +33,8 @@ namespace X11
 
 			boost::endian::order GetEndian() const;
 
+			uint64_t GuessFullSequenceNumber() const;
+			uint64_t GetFullSequenceNumber(uint16_t part) const;
 			void SendResponse(const Protocol::Response &response);
 		private:
 			Server *mServer;

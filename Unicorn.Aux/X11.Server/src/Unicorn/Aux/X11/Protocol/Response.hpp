@@ -10,28 +10,38 @@ namespace Aux
 {
 namespace X11
 {
-namespace Protocol
-{
-	class Response
+	class Client;
+
+	namespace Protocol
 	{
-		public:
-			virtual ~Response() = default;
+		class Response
+		{
+			public:
+				virtual ~Response() = default;
 
-			uint64_t GetSequenceNumber() const;
+				ResponseType GetType() const;
+				uint64_t GetSequenceNumber() const;
 
-			virtual LowProtocol::RawResponsePtr Serialize(const Client &client) const = 0;
-		protected:
-			Response(const Client &client, const LowProtocol::RawReply &reply);
-		private:
-			ResponseType mType;
-			uint64_t mSequenceNumber;
-	};
+				virtual LowProtocol::RawResponsePtr Serialize(const Client &client) const = 0;
+			protected:
+				Response(const Client &client, const LowProtocol::RawError &error);
+				Response(const Client &client, const LowProtocol::RawReply &reply);
+				Response(const Client &client, const LowProtocol::RawEvent &event, uint64_t sequenceNumber);
+			private:
+				ResponseType mType;
+				uint64_t mSequenceNumber;
+		};
 
-	inline uint64_t Response::GetSequenceNumber() const
-	{
-		return mSequenceNumber;
+		inline ResponseType Response::GetType() const
+		{
+			return mType;
+		}
+
+		inline uint64_t Response::GetSequenceNumber() const
+		{
+			return mSequenceNumber;
+		}
 	}
-}
 }
 }
 }

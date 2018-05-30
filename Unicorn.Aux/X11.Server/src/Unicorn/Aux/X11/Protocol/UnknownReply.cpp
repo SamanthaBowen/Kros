@@ -18,7 +18,7 @@ unique_ptr<RawReply> UnknownReply::SerializeReply(const Client &client) const
 
 	raw->Data0 = mData0;
 	raw->Data1 = mData1;
-	raw->DataAdditional = mDataAddition;
+	raw->DataAdditional = mDataAdditional;
 
 	return raw;
 }

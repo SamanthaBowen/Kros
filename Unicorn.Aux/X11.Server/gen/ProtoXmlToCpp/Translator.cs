@@ -1,0 +1,52 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
+{
+	public class Translator
+	{
+		private Dictionary<X11.Type, Cpp.Type> mTypes = new Dictionary<X11.Type, Cpp.Type>();
+		private X11.Protocol mProtocol;
+		public Cpp.Environment Environment { get; private set; }
+
+		public Translator(X11.Protocol protocol, Cpp.Environment environment)
+		{
+			mProtocol = protocol;
+			Environment = environment;
+
+			mTypes.Add(protocol.TypesByName["BOOL"], Environment.Bool);
+			mTypes.Add(protocol.TypesByName["BOOL32"], Environment.Bool);
+			mTypes.Add(protocol.TypesByName["BYTE"], Environment.Uint8);
+			mTypes.Add(protocol.TypesByName["INT8"], Environment.Int8);
+			mTypes.Add(protocol.TypesByName["INT16"], Environment.Int16);
+			mTypes.Add(protocol.TypesByName["INT32"], Environment.Int32);
+			mTypes.Add(protocol.TypesByName["CARD8"], Environment.Uint8);
+			mTypes.Add(protocol.TypesByName["CARD16"], Environment.Uint16);
+			mTypes.Add(protocol.TypesByName["CARD32"], Environment.Uint32);
+		}
+
+		private string FirstUpperRestLower(string str)
+		{
+			return str.Substring(0, 1).ToUpperInvariant() + str.Substring(1).ToLowerInvariant();
+		}
+
+		public Cpp.Identifier ToCppTypeId(string name)
+		{
+			return FirstUpperRestLower(name);
+		}
+
+		public Cpp.Identifier ToCppPublicFieldId(string name)
+		{
+			return name.Split('_').Select((x) => FirstUpperRestLower(x)).Aggregate((x, y) => x + y);
+		}
+
+		public Cpp.Type ToCppType(X11.Type type)
+		{
+			if (mTypes.ContainsKey(type))
+				return mTypes[type];
+			else
+				return new Cpp.QualifiedType(ToCppTypeId(type.Name));
+		}
+	}
+}

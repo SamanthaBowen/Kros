@@ -6,10 +6,8 @@ using System.Text;
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class NamespaceDefinition :
-		Declaration
+		DeclarationScopeDefinition
 	{
-		private List<Declaration> mDeclarations = new List<Declaration>();
-
 		public NamespaceDefinition(QualifiedIdentifier name) :
 			base(name)
 		{
@@ -53,22 +51,6 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public NamespaceDefinition DefineNamespace(QualifiedIdentifier identifier)
 		{
 			var declaration = new NamespaceDefinition(identifier);
-
-			mDeclarations.Add(declaration);
-			return declaration;
-		}
-
-		public EnumClassDefinition DefineEnumClass(QualifiedIdentifier identifier, Identifier underlyingType)
-		{
-			var declaration = new EnumClassDefinition(identifier, underlyingType);
-
-			mDeclarations.Add(declaration);
-			return declaration;
-		}
-
-		public FunctionDeclaration DeclareFunction(QualifiedIdentifier identifier)
-		{
-			var declaration = new FunctionDeclaration(identifier);
 
 			mDeclarations.Add(declaration);
 			return declaration;

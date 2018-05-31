@@ -1,0 +1,153 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Xml.Linq;
+
+namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
+{
+	public class Protocol
+	{
+		public static readonly XName XmlName = XName.Get("xcb");
+		private static readonly XName sHeaderXmlName = XName.Get("header");
+
+		private Dictionary<string, Type> mTypes = new Dictionary<string, Type>();
+		private SortedSet<RequestType> mRequestTypes = new SortedSet<RequestType>(new RequestType.MajorOpcodeComparer());
+		private SortedSet<ErrorType> mErrorTypes = new SortedSet<ErrorType>(new ErrorType.ErrorCodeComparer());
+		private SortedSet<EventType> mEventTypes = new SortedSet<EventType>(new EventType.ResponseTypeComparer());
+
+		private string mHeader;
+
+		public IEnumerable<RequestType> RequestTypes
+		{
+			get
+			{
+				return mRequestTypes;
+			}
+		}
+
+		public IEnumerable<ErrorType> ErrorTypes
+		{
+			get
+			{
+				return mErrorTypes;
+			}
+		}
+
+		public IEnumerable<EventType> EventTypes
+		{
+			get
+			{
+				return mEventTypes;
+			}
+		}
+
+		public IEnumerable<Type> Types
+		{
+			get
+			{
+				return mTypes.Values;
+			}
+		}
+
+		public IReadOnlyDictionary<string, Type> TypesByName
+		{
+			get
+			{
+				return mTypes;
+			}
+		}
+
+		public IReadOnlyDictionary<string, Enum> EnumsByName
+		{
+			get
+			{
+				return mTypes.Values.Where((x) => x is Enum).Cast<Enum>().ToDictionary((x) => x.Name);
+			}
+		}
+
+		public IReadOnlyDictionary<string, XidType> XidRealTypesByName
+		{
+			get
+			{
+				return mTypes.Values.Where((x) => x is XidType).Cast<XidType>().ToDictionary((x) => x.Name);
+			}
+		}
+
+		public Protocol(XElement xml)
+		{
+			AddPrimitives();
+
+			HashSet<XName> unknownAttributeNames = new HashSet<XName>();
+			HashSet<XName> unknownElementNames = new HashSet<XName>();
+
+			foreach (var attribute in xml.Attributes())
+			{
+				var attributeName = attribute.Name;
+
+				if (attributeName == sHeaderXmlName)
+					mHeader = attribute.Value;
+				else
+					unknownAttributeNames.Add(attributeName);
+			}
+
+			// HACK: Use Two-Step Construction Instead
+			List<XElement> elementsToTryAgain = new List<XElement>();
+
+			foreach (var element in xml.Elements())
+			{
+				try
+				{
+					ProcessElement(element, unknownElementNames);
+				}
+				catch (KeyNotFoundException)
+				{
+					elementsToTryAgain.Add(element);
+				}
+			}
+
+			foreach (var element in elementsToTryAgain)
+				ProcessElement(element, unknownElementNames);
+
+			foreach (var unknownAttributeName in unknownAttributeNames)
+				Console.WriteLine("Unknown Protocol Attribute Name: " + unknownAttributeName.ToString());
+
+			foreach (var unknownElementName in unknownElementNames)
+				Console.WriteLine("Unknown Protocol Element Name: " + unknownElementName.ToString());
+		}
+
+		private void ProcessElement(XElement element, HashSet<XName> unknownElementNames)
+		{
+			var elementName = element.Name;
+
+			if (elementName == RequestType.XmlName)
+				mRequestTypes.Add(new RequestType(this, element));
+			else if (ErrorType.GetIsXmlName(elementName))
+				mErrorTypes.Add(ErrorType.FromXml(this, element));
+			else if (EventType.GetIsXmlName(elementName))
+				mEventTypes.Add(EventType.FromXml(this, element));
+			else if (Type.GetIsXmlName(elementName))
+				AddType(Type.FromXml(this, element));
+			else
+				unknownElementNames.Add(elementName);
+		}
+
+		private void AddType(Type type)
+		{
+			mTypes.Add(type.Name, type);
+		}
+
+		private void AddPrimitives()
+		{
+			AddType(new Primitive("void"));
+			AddType(new Primitive("char"));
+			AddType(new Primitive("BYTE"));
+			AddType(new Primitive("INT8"));
+			AddType(new Primitive("INT16"));
+			AddType(new Primitive("INT32"));
+			AddType(new Primitive("CARD8"));
+			AddType(new Primitive("CARD16"));
+			AddType(new Primitive("CARD32"));
+			AddType(new Primitive("BOOL"));
+		}
+	}
+}

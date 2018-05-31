@@ -45,5 +45,10 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		{
 			throw new NotImplementedException();
 		}
+
+		public TemplateInstanceType TemplateInstance(params TemplateArgument[] arguments)
+		{
+			return new TemplateInstanceType(this, arguments);
+		}
 	}
 }

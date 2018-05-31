@@ -522,12 +522,7 @@ void SliderBase::UpdateTrackArrangement()
 			theme->GetSliderHandleDepth()
 		};
 
-	// TODO: Flow.FromLogicalToPhysicalSize
-	auto handlePhysicalSize =
-		flow.GetPrimaryPhysicalDirection().GetPositiveUnitVec() * X(handleLogicalSize) +
-		flow.GetSecondaryPhysicalDirection().GetPositiveUnitVec() * Y(handleLogicalSize) +
-		flow.GetTertiaryPhysicalDirection().GetPositiveUnitVec() * Z(handleLogicalSize);
-
+	auto handlePhysicalSize = flow.FromLogicalToPhysicalSizeVec(handleLogicalSize);
 
 	double minVal = GetMinimumNocrash();
 	double maxVal = GetMaximumNocrash();

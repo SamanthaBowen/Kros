@@ -1,6 +1,7 @@
 #ifndef Unicorn_Xr_Flow_ContentFlow_hpp
 #define Unicorn_Xr_Flow_ContentFlow_hpp
 
+#include "ContentAxis.hpp"
 #include "ContentLinearDirection.hpp"
 #include "ContentOrientation.hpp"
 
@@ -100,8 +101,12 @@ namespace Flow
 				throw std::invalid_argument("Invalid enum value.");
 			}
 
+			ContentDirection GetPhysicalDirection(ContentAxis axis) const;
 			ContentDirection GetPrimaryPhysicalDirection() const;
 			ContentDirection GetSecondaryPhysicalDirection() const;
+
+			boost::qvm::vec<double, 3> FromPhysicalToLogicalSizeVec(const boost::qvm::vec<double, 3> &physical) const;
+			boost::qvm::vec<double, 3> FromLogicalToPhysicalSizeVec(const boost::qvm::vec<double, 3> &logical) const;
 
 			template <typename V>
 			auto Pd(V &&v) const -> decltype(ContentFlow::make_proxy(1.0, X(std::forward<V>(v))));
@@ -206,6 +211,25 @@ namespace Flow
 		return ContentDirection(ContentAxis::Z, TertiaryLinearDirection);
 	}
 
+	inline ContentDirection ContentFlow::GetPhysicalDirection(ContentAxis axis) const
+	{
+		switch (axis)
+		{
+			case ContentAxis::LogicalPrimary:
+				return GetPrimaryPhysicalDirection();
+			case ContentAxis::LogicalSecondary:
+				return GetSecondaryPhysicalDirection();
+			case ContentAxis::LogicalTertiary:
+				return GetTertiaryPhysicalDirection();
+			case ContentAxis::X:
+				return ContentDirection(ContentAxis::X, ContentLinearDirection::Increasing);
+			case ContentAxis::Y:
+				return ContentDirection(ContentAxis::Y, ContentLinearDirection::Increasing);
+			case ContentAxis::Z:
+				return ContentDirection(ContentAxis::Z, ContentLinearDirection::Increasing);
+		}
+	}
+
 	inline ContentDirection ContentFlow::GetPrimaryPhysicalDirection() const
 	{
 		switch (Orientation)
@@ -229,6 +253,32 @@ namespace Flow
 				return ContentDirection(ContentAxis::X, PrimaryLinearDirection);
 			case ContentOrientation::Auto:
 				throw std::invalid_argument("The Flow must have a non-automatic Orientation to get physical Directions.");
+		}
+	}
+
+	inline boost::qvm::vec<double, 3> ContentFlow::FromPhysicalToLogicalSizeVec(const boost::qvm::vec<double, 3> &physical) const
+	{
+		switch (Orientation)
+		{
+			case ContentOrientation::Horizontal:
+				return { Ps(physical), Ss(physical), Ts(physical) };
+			case ContentOrientation::Vertical:
+				return { Ss(physical), Ps(physical), Ts(physical) };
+			case ContentOrientation::Auto:
+				throw std::invalid_argument("The Flow must have a non-automatic Orientation.");
+		}
+	}
+
+	inline boost::qvm::vec<double, 3> ContentFlow::FromLogicalToPhysicalSizeVec(const boost::qvm::vec<double, 3> &logical) const
+	{
+		switch (Orientation)
+		{
+			case ContentOrientation::Horizontal:
+				return { X(logical), Y(logical), Z(logical) };
+			case ContentOrientation::Vertical:
+				return { Y(logical), X(logical), Z(logical) };
+			case ContentOrientation::Auto:
+				throw std::invalid_argument("The Flow must have a non-automatic Orientation.");
 		}
 	}
 

@@ -4,6 +4,7 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 
+#include "ContentAxis.hpp"
 #include "ContentLinearDirection.hpp"
 #include "ContentOrientation.hpp"
 
@@ -15,17 +16,23 @@ namespace Flow
 {
 	class ContentFlow;
 
-	//! \brief The axis used by ContentDirection.
-	enum class ContentAxis :
-		char
+	inline constexpr ContentAxis GetComplimentaryAxis(ContentAxis axis)
 	{
-		LogicalPrimary,		//!< The axis along which content is first placed (left to right for English text).
-		LogicalSecondary,	//!< The axis along which content arrays are placed (top to bottom for English text).
-		LogicalTertiary,	//!< The axis from front to back (equivalent to negative Z).
-		X,					//!< The physical/visual X axis.
-		Y,					//!< The physical/visual Y axis.
-		Z					//!< The physical/visual Z axis.
-	};
+		switch (axis)
+		{
+			case ContentAxis::LogicalPrimary:
+				return ContentAxis::LogicalSecondary;
+			case ContentAxis::LogicalSecondary:
+				return ContentAxis::LogicalPrimary;
+			case ContentAxis::X:
+				return ContentAxis::Y;
+			case ContentAxis::Y:
+				return ContentAxis::X;
+			case ContentAxis::LogicalTertiary:
+			case ContentAxis::Z:
+				throw std::logic_error("The Logical Tertiary axis and Z axis has no complimentary axis.");
+		}
+	}
 
 	//! \brief A culture-neutral direction.
 	class ContentDirection
@@ -61,6 +68,7 @@ namespace Flow
 			boost::qvm::vec<bool, 3> GetPositiveMaskVec() const;
 			boost::qvm::vec<bool, 3> GetPositiveMaskVec(ContentFlow flow) const;
 			ContentOrientation GetOrientation(ContentFlow flow) const;
+
 			ContentDirection GetLogicalDirection(ContentFlow flow) const;
 			ContentDirection GetPhysicalDirection(ContentFlow flow) const;
 

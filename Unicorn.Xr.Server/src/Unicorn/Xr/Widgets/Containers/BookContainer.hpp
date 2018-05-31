@@ -45,7 +45,7 @@ namespace Containers
 			void SetFirstTopPageIndex(size_t index);
 
 			size_t GetTopPagesCount() const;
-			void SetTopPagesCount();
+			void SetTopPagesCount(size_t count);
 
 			Flow::ContentDirection GetDirection() const;
 			void SetDirection(Flow::ContentDirection direction);
@@ -67,6 +67,9 @@ namespace Containers
 
 			std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mWidgetInfos;
 			std::vector<std::shared_ptr<Widget>> mWidgetsIndexed;
+
+			size_t mTopPageFirstIndex;
+			size_t mTopPagesCount;
 
 			Flow::ContentDirection mDirection;
 

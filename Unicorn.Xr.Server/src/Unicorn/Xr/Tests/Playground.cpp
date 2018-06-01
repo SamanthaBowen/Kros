@@ -40,6 +40,7 @@
 #include "Unicorn/Xr/Widgets/Containers/FreeformPanel.hpp"
 #include "Unicorn/Xr/Widgets/Containers/LinearPanel.hpp"
 #include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
+#include "Unicorn/Xr/Widgets/Containers/BookContainer.hpp"
 
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/PictureView.hpp"
@@ -110,44 +111,17 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	}
 	*/
 
-	auto rangeS = make_shared<StorageSource<pair<double, double>>>(pair<double, double>{0, 1});
-	auto sliderTest = yield_shared(new LinearPanel(ContentDirection::Next));
-	superspace->AddWidget(sliderTest);
-	sliderTest->SetPose(0.0, 0.0, -0.75);
-	sliderTest->AddWidget
-	(
-		yield_shared
-		(
-			new Label
-			(
-				"x0",
-				make_shared<AdapterSource<utf8>>
-				(
-					static_pointer_cast<Source<double>>(make_shared<UntieSource<pair<double, double>, 0>>(rangeS)),
-					[](auto &&obj) { return std::to_string(obj); },
-					nullptr
-				)
-			)
-		)
-	);
-	sliderTest->AddWidget(yield_shared(new RangeSlider(rangeS)));
-	//sliderTest->AddWidget(yield_shared(new ScalarSlider()));
-	sliderTest->AddWidget
-	(
-		yield_shared
-		(
-			new Label
-			(
-				"x1",
-				make_shared<AdapterSource<utf8>>
-				(
-					static_pointer_cast<Source<double>>(make_shared<UntieSource<pair<double, double>, 1>>(rangeS)),
-					[](auto &&obj) { return std::to_string(obj); },
-					nullptr
-				)
-			)
-		)
-	);
+	auto bookContainer = yield_shared(new BookContainer());
+	superspace->AddWidget(bookContainer);
+	bookContainer->SetPose(0.0, 0.0, -0.75);
+	bookContainer->AddWidget(yield_shared(new Label("l0", "Page 0")));
+	bookContainer->AddWidget(yield_shared(new Label("l1", "Page 1")));
+	bookContainer->AddWidget(yield_shared(new Label("l2", "Page 2")));
+	bookContainer->AddWidget(yield_shared(new Label("l3", "Page 3")));
+	bookContainer->AddWidget(yield_shared(new Label("l4", "Page 4")));
+	bookContainer->AddWidget(yield_shared(new Label("l5", "Page 5")));
+	bookContainer->SetTopPagesCount(3);
+	bookContainer->SetFirstTopPageIndex(2);
 
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
 	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();

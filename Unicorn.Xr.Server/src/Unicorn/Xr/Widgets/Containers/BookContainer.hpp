@@ -37,6 +37,9 @@ namespace Containers
 			);
 
 			template <typename W>
+			const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget);
+
+			template <typename W>
 			const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, size_t index);
 
 			void RemoveWidget(const std::shared_ptr<Widget> &widget);
@@ -75,6 +78,7 @@ namespace Containers
 
 			virtual std::shared_ptr<Compartment> CreateCompartment(const std::shared_ptr<Widget> &widget) const override;
 
+			void AddWidgetImpl(const std::shared_ptr<Widget> &widget);
 			void AddWidgetImpl(const std::shared_ptr<Widget> &widget, size_t index);
 			void AddWidgetImpl(const std::shared_ptr<Widget> &widget, size_t index, SizeMode sizeMode);
 
@@ -90,6 +94,13 @@ namespace Containers
 			void UpdateWidgetRules(const std::shared_ptr<Widget> &widget);
 			void UpdateWidgetSize(const std::shared_ptr<Widget> &widget);
 	};
+
+	template <typename W>
+	const std::shared_ptr<W> &BookContainer::AddWidget(const std::shared_ptr<W> &widget)
+	{
+		AddWidgetImpl(widget);
+		return widget;
+	}
 
 	template <typename W>
 	const std::shared_ptr<W> &BookContainer::AddWidget(const std::shared_ptr<W> &widget, size_t index)

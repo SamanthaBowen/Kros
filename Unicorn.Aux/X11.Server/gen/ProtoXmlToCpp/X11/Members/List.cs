@@ -13,7 +13,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 		protected static readonly XName sElementTypeXmlName = XName.Get("type");
 
 		public string Name { get; private set; }
-		public Type ElementType { get; private set; }
+		public IType ElementType { get; private set; }
 		public Expression Count { get; private set; }
 
 		public List(Protocol protocol, XElement xml)

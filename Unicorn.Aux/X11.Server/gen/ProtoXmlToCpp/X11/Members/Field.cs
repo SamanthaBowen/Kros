@@ -15,7 +15,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 		protected static readonly XName sAltEnumXmlName = XName.Get("altenum");
 
 		public string Name { get; private set; }
-		public Type Type { get; private set; }
+		public IType Type { get; private set; }
 		public Enum Enum { get; private set; }
 		public Enum Mask { get; private set; }
 		public Enum AltEnum { get; private set; }

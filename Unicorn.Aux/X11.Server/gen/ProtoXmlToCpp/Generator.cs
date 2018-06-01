@@ -7,7 +7,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 {
 	public partial class Generator
 	{
-		private Dictionary<X11.Type, Cpp.Type> mTypes = new Dictionary<X11.Type, Cpp.Type>();
+		private Dictionary<X11.IType, Cpp.Type> mTypes = new Dictionary<X11.IType, Cpp.Type>();
 		private X11.Protocol mProtocol;
 		private Cpp.Environment mEnvironment = new Cpp.Environment();
 
@@ -26,12 +26,19 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 			}
 		}
 
-		private Cpp.Type ToCppType(X11.Type type)
+		private Cpp.Type ToCppType(X11.IType type)
 		{
 			if (mTypes.ContainsKey(type))
 				return mTypes[type];
 			else
 				return new Cpp.QualifiedType(type.Name);
+		}
+
+		public string GenerateHpp(X11.RequestType requestType)
+		{
+			RequestTypeBuilder builder = new RequestTypeBuilder(new Translator(mProtocol, mEnvironment), requestType);
+
+			return builder.Build().ToString();
 		}
 
 		public string GenerateHpp(X11.Struct struct_)

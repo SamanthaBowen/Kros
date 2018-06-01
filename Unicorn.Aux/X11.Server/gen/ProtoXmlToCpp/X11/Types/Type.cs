@@ -4,7 +4,8 @@ using System.Xml.Linq;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 {
-	public abstract class Type
+	public abstract class Type :
+		IType
 	{
 		protected static readonly XName sNameXmlName = XName.Get("name");
 

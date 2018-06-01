@@ -49,6 +49,14 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 			}
 		}
 
+		public IReadOnlyDictionary<byte, RequestType> RequestTypesByMajorOpcode
+		{
+			get
+			{
+				return mRequestTypes.ToDictionary((x) => x.MajorOpcode);
+			}
+		}
+
 		public IReadOnlyDictionary<string, Type> TypesByName
 		{
 			get
@@ -138,16 +146,16 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 
 		private void AddPrimitives()
 		{
-			AddType(new Primitive("void"));
-			AddType(new Primitive("char"));
-			AddType(new Primitive("BYTE"));
-			AddType(new Primitive("INT8"));
-			AddType(new Primitive("INT16"));
-			AddType(new Primitive("INT32"));
-			AddType(new Primitive("CARD8"));
-			AddType(new Primitive("CARD16"));
-			AddType(new Primitive("CARD32"));
-			AddType(new Primitive("BOOL"));
+			AddType(new Primitive("void", 1));
+			AddType(new Primitive("char", 1));
+			AddType(new Primitive("BYTE", 1));
+			AddType(new Primitive("INT8", 1));
+			AddType(new Primitive("INT16", 2));
+			AddType(new Primitive("INT32", 4));
+			AddType(new Primitive("CARD8", 1));
+			AddType(new Primitive("CARD16", 2));
+			AddType(new Primitive("CARD32", 4));
+			AddType(new Primitive("BOOL", 1));
 		}
 	}
 }

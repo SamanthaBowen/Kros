@@ -6,7 +6,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 {
 	public class Translator
 	{
-		private Dictionary<X11.Type, Cpp.Type> mTypes = new Dictionary<X11.Type, Cpp.Type>();
+		private Dictionary<X11.IType, Cpp.Type> mTypes = new Dictionary<X11.IType, Cpp.Type>();
 		private X11.Protocol mProtocol;
 		public Cpp.Environment Environment { get; private set; }
 
@@ -33,7 +33,13 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 
 		public Cpp.Identifier ToCppTypeId(string name)
 		{
-			return FirstUpperRestLower(name);
+			//return FirstUpperRestLower(name);
+			return name;
+		}
+
+		public Cpp.Identifier ToCppPrivateFieldId(string name)
+		{
+			return "m" + name.Split('_').Select((x) => FirstUpperRestLower(x)).Aggregate((x, y) => x + y);
 		}
 
 		public Cpp.Identifier ToCppPublicFieldId(string name)
@@ -41,7 +47,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 			return name.Split('_').Select((x) => FirstUpperRestLower(x)).Aggregate((x, y) => x + y);
 		}
 
-		public Cpp.Type ToCppType(X11.Type type)
+		public Cpp.Type ToCppType(X11.IType type)
 		{
 			if (mTypes.ContainsKey(type))
 				return mTypes[type];

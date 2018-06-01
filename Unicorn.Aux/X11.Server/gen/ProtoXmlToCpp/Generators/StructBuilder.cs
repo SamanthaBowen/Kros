@@ -7,7 +7,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 	{
 		Translator mTranslator;
 		X11.Struct mX11;
-		Cpp.StructDefinition mCpp;
+		Cpp.ClassDefinition mCpp;
 
 		public StructBuilder(Translator translator, X11.Struct struct_)
 		{
@@ -15,11 +15,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 			mX11 = struct_;
 		}
 
-		public Cpp.StructDefinition Build()
+		public Cpp.ClassDefinition Build()
 		{
 			if (mCpp == null)
 			{
-				mCpp = new Cpp.StructDefinition(mTranslator.ToCppTypeId(mX11.Name));
+				mCpp = new Cpp.ClassDefinition(mTranslator.ToCppTypeId(mX11.Name), Cpp.ClassType.Struct);
 
 				foreach (var member in mX11.Members)
 					Visit(member);

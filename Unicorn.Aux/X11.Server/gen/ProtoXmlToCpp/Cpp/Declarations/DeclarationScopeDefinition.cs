@@ -23,9 +23,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return declaration;
 		}
 
-		public StructDefinition DefineStruct(QualifiedIdentifier identifier)
+		public ClassDefinition DefineStruct(QualifiedIdentifier identifier)
 		{
-			var declaration = new StructDefinition(identifier);
+			var declaration = new ClassDefinition(identifier, ClassType.Struct);
 
 			mDeclarations.Add(declaration);
 			return declaration;

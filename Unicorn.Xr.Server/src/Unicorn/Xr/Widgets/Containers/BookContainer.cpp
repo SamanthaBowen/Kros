@@ -52,7 +52,14 @@ void BookContainer::AddWidgetImpl(const shared_ptr<Widget> &widget)
 
 void BookContainer::AddWidgetImpl(const shared_ptr<Widget> &widget, size_t index)
 {
-	AddWidgetImpl(widget, index, SizeMode::MaximizedPreferred);
+	SizeMode sizeMode;
+
+	if (widget->GetIsAutoSized())
+		sizeMode = SizeMode::MaximizedPreferred;
+	else
+		sizeMode = SizeMode::Manual;
+
+	AddWidgetImpl(widget, index, sizeMode);
 }
 
 void BookContainer::AddWidgetImpl(const shared_ptr<Widget> &widget, size_t index, SizeMode sizeMode)
@@ -102,6 +109,19 @@ void BookContainer::RemoveWidget(const shared_ptr<Widget> &widget)
 		UpdateSizeSpecs();
 		UpdatePlacement();
 	}
+}
+
+BookContainer::SizeMode BookContainer::GetWidgetSizeMode(const shared_ptr<Widget> &widget) const
+{
+	return mWidgetInfos.at(widget).SizeMode;
+}
+
+void BookContainer::SetWidgetSizeMode(const shared_ptr<Widget> &widget, SizeMode sizeMode)
+{
+	// TODO: Throw error if Widget not auto-sized and Size Modes not Manual.
+
+	mWidgetInfos.at(widget).SizeMode = sizeMode;
+	UpdateWidgetSize(widget);
 }
 
 ssize_t BookContainer::GetFirstTopPageIndex() const
@@ -170,9 +190,7 @@ void BookContainer::HandleWidgetSizeSpecsChanged(const shared_ptr<Widget> &widge
 void BookContainer::HandleWidgetIsAutoSizedChanged(const shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized)
 {
 	if (oldIsAutoSized && !newIsAutoSized)
-	{
-		// TODO: SetSizeMode
-	}
+		SetWidgetSizeMode(widget, SizeMode::Manual);
 }
 
 void BookContainer::HandleWidgetMovedOrResized(const shared_ptr<Widget> &widget, const Box &oldBox, const Box &newBox)
@@ -326,12 +344,6 @@ void BookContainer::UpdatePlacement()
 
 			const auto position = along * alongDir.GetUnitVec() + depth * depthDir.GetUnitVec();
 			SetArrangementPose(widget, Pose(position));
-
-			const size_t iMaybe = GetIndexFromPosition(position);
-			if (i != iMaybe)
-				cout << "Nay? " << i << " != " << iMaybe << endl;
-			else
-				cout << "Yay! " << i << " == " << iMaybe << endl;
 		}
 	}
 }

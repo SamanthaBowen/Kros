@@ -44,6 +44,9 @@ namespace Containers
 
 			void RemoveWidget(const std::shared_ptr<Widget> &widget);
 
+			SizeMode GetWidgetSizeMode(const std::shared_ptr<Widget> &widget) const;
+			void SetWidgetSizeMode(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
+
 			ssize_t GetFirstTopPageIndex() const;
 			void SetFirstTopPageIndex(ssize_t index);
 

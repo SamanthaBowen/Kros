@@ -8,7 +8,8 @@ namespace Unicorn
 		namespace Reference
 		{
 			constexpr double m = 1;
-			constexpr double cm = 0.01;
+			constexpr double cm = 0.01*m;
+			constexpr double mm = 0.001*m;
 		}
 	}
 }

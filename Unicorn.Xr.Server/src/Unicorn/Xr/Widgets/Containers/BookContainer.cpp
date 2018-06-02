@@ -104,14 +104,17 @@ void BookContainer::RemoveWidget(const shared_ptr<Widget> &widget)
 	}
 }
 
-size_t BookContainer::GetFirstTopPageIndex() const
+ssize_t BookContainer::GetFirstTopPageIndex() const
 {
 	return mTopPageFirstIndex;
 }
 
-void BookContainer::SetFirstTopPageIndex(size_t index)
+void BookContainer::SetFirstTopPageIndex(ssize_t index)
 {
-	mTopPageFirstIndex = index;
+	const ssize_t minFirstTopPageIndex = -(ssize_t(mTopPagesCount) - 1);
+	const ssize_t maxFirstTopPageIndex = max<ssize_t>(0, ssize_t(mWidgetsIndexed.size()) - 1);
+
+	mTopPageFirstIndex = clamp(index, minFirstTopPageIndex, maxFirstTopPageIndex);
 	UpdatePlacement();
 }
 
@@ -122,7 +125,7 @@ size_t BookContainer::GetTopPagesCount() const
 
 void BookContainer::SetTopPagesCount(size_t count)
 {
-	mTopPagesCount = count;
+	mTopPagesCount = max<size_t>(1, count);
 	UpdatePlacement();
 }
 
@@ -181,43 +184,13 @@ void BookContainer::HandleWidgetMovedOrResized(const shared_ptr<Widget> &widget,
 		UpdateSizeSpecs();
 }
 
-namespace
-{
-	inline vec<double, 3> cwise_product(const vec<double, 3> &a, const vec<double, 3> &b)
-	{
-		return { X(a) * X(b), Y(a) * Y(b), Z(a) * Z(b) };
-	}
-
-	inline double cwise_product_sum(const vec<double, 3> &a, const vec<double, 3> &b)
-	{
-		return X(a) * X(b) + Y(a) * Y(b) + Z(a) * Z(b);
-	}
-
-	inline vec<bool, 3> cwise_not(const vec<bool, 3> &v)
-	{
-		return { !X(v), !Y(v), !Z(v) };
-	}
-
-	inline vec<bool, 3> cwise_or(const vec<bool, 3> &a, const vec<bool, 3> &b)
-	{
-		return { X(a) || X(b), Y(a) || Y(b), Z(a) || Z(b) };
-	}
-
-	inline double OneWayClamp(double val, double clamp, double dir)
-	{
-		if (dir == 0)
-			return clamp;
-		else if (dir < 0)
-			return max(val, clamp);
-		else
-			return min(val, clamp);
-	}
-}
-
 void BookContainer::HandleWidgetReleased(const shared_ptr<Widget> &widget)
 {
-	// TODO: Finish
+	const auto &widgetInfo = mWidgetInfos.at(widget);
 
+	size_t offset = GetIndexFromPosition(widget->GetPosition()) - widgetInfo.Index;
+
+	SetFirstTopPageIndex(GetFirstTopPageIndex() - offset);
 	UpdatePlacement();
 }
 
@@ -242,6 +215,60 @@ namespace
 	}
 }
 
+size_t BookContainer::GetIndexFromPosition(const vec<double, 3> &position) const
+{
+	const ContentFlow &flow = GetFlow();
+	const ContentDirection alongDir = GetDirection().GetPhysicalDirection(flow);
+	const ContentDirection depthDir = flow.GetTertiaryPhysicalDirection();
+
+	const double containerDepth = depthDir.GetAxisAlignedComponentOf(GetSize());
+	double pageAlongSize = 0;
+	double pageDepth = 0;
+
+	for (const auto &widgetInfoPair : mWidgetInfos)
+	{
+		const auto &widget = widgetInfoPair.first;
+		const auto &widgetSize = GetArrangementSize(widget);
+
+		pageAlongSize = max(pageAlongSize, alongDir.GetAxisAlignedComponentOf(widgetSize));
+		pageDepth = max(pageDepth, depthDir.GetAxisAlignedComponentOf(widgetSize));
+	}
+
+	const double stackPageDepth = min(pageDepth, (containerDepth - pageDepth)/mWidgetsIndexed.size());
+	const size_t topPagesCount = GetTopPagesCount();
+	const auto topPagesBeginIndex = GetFirstTopPageIndex();
+	const auto topPagesEndIndex = topPagesBeginIndex + topPagesCount;
+
+	const double along = alongDir.GetDirectedComponentOf(position);
+	const double depth = depthDir.GetDirectedComponentOf(position);
+
+	if (depth < (-containerDepth/2.0 + pageDepth))
+	{
+		size_t iT;
+
+		iT = along/pageAlongSize + (topPagesCount)/2.0;
+		iT = clamp<size_t>(iT, 0, topPagesCount);
+		return iT + topPagesBeginIndex;
+	}
+	else
+	{
+		if (along < 0)
+		{
+			size_t iP;
+
+			iP = (depth + containerDepth/2.0 - pageDepth)/stackPageDepth;
+			return -(iP - topPagesBeginIndex + 1);
+		}
+		else
+		{
+			size_t iN;
+
+			iN = (depth + containerDepth/2.0 - pageDepth)/stackPageDepth;
+			return iN + topPagesEndIndex;
+		}
+	}
+}
+
 void BookContainer::UpdatePlacement()
 {
 	const ContentFlow &flow = GetFlow();
@@ -255,7 +282,7 @@ void BookContainer::UpdatePlacement()
 	for (const auto &widgetInfoPair : mWidgetInfos)
 	{
 		const auto &widget = widgetInfoPair.first;
-		const auto &widgetSize = widget->GetSize();
+		const auto &widgetSize = GetArrangementSize(widget);
 
 		pageAlongSize = max(pageAlongSize, alongDir.GetAxisAlignedComponentOf(widgetSize));
 		pageDepth = max(pageDepth, depthDir.GetAxisAlignedComponentOf(widgetSize));
@@ -263,40 +290,49 @@ void BookContainer::UpdatePlacement()
 
 	const double stackPageDepth = min(pageDepth, (containerDepth - pageDepth)/mWidgetsIndexed.size());
 	const size_t topPagesCount = GetTopPagesCount();
-	const size_t topPagesBeginIndex = GetFirstTopPageIndex();
-	const size_t topPagesEndIndex = topPagesBeginIndex + topPagesCount;
+	const auto topPagesBeginIndex = GetFirstTopPageIndex();
+	const auto topPagesEndIndex = topPagesBeginIndex + topPagesCount;
 
-	for (size_t i = 0; i < topPagesBeginIndex; ++i)
+	for (ssize_t i = 0; i < mWidgetsIndexed.size(); ++i)
 	{
 		const auto &widget = mWidgetsIndexed.at(i);
-		const auto iP = topPagesBeginIndex - i - 1;
 
-		const double depth = -containerDepth/2.0 + 1.5*pageDepth + (iP * stackPageDepth);
-		const double along = -((max<size_t>(2, topPagesCount) - 1)/2.0) * pageAlongSize;
+		if (!GetCompartment(widget)->GetGrabbed())
+		{
+			double depth;
+			double along;
 
-		SetArrangementPose(widget, Pose(along * alongDir.GetUnitVec() + depth * depthDir.GetUnitVec()));
-	}
+			if (i < topPagesBeginIndex)
+			{
+				const auto iP = topPagesBeginIndex - i - 1;
 
-	for (size_t i = max<size_t>(0, topPagesBeginIndex); i < min<size_t>(topPagesEndIndex, mWidgetsIndexed.size()); ++i)
-	{
-		const auto &widget = mWidgetsIndexed.at(i);
-		const auto iT = i - topPagesBeginIndex;
+				depth = -containerDepth/2.0 + 1.5*pageDepth + (iP * stackPageDepth);
+				along = -((max<size_t>(2, topPagesCount) - 1)/2.0) * pageAlongSize;
+			}
+			else if (i < topPagesEndIndex)
+			{
+				const auto iT = i - topPagesBeginIndex;
 
-		const double depth = -containerDepth/2.0 + pageDepth/2;
-		const double along = pageAlongSize * (iT - (topPagesCount - 1)/2.0);
+				depth = -containerDepth/2.0 + pageDepth/2;
+				along = pageAlongSize * (iT - (topPagesCount - 1)/2.0);
+			}
+			else
+			{
+				const auto iN = i - topPagesEndIndex;
 
-		SetArrangementPose(widget, Pose(along * alongDir.GetUnitVec() + depth * depthDir.GetUnitVec()));
-	}
+				depth = -containerDepth/2.0 + 1.5*pageDepth + (iN * stackPageDepth);
+				along = ((max<size_t>(2, topPagesCount) - 1)/2.0) * pageAlongSize;
+			}
 
-	for (size_t i = topPagesEndIndex; i < mWidgetsIndexed.size(); ++i)
-	{
-		const auto &widget = mWidgetsIndexed.at(i);
-		const auto iN = i - topPagesEndIndex;
+			const auto position = along * alongDir.GetUnitVec() + depth * depthDir.GetUnitVec();
+			SetArrangementPose(widget, Pose(position));
 
-		const double depth = -containerDepth/2.0 + 1.5*pageDepth + (iN * stackPageDepth);
-		const double along = ((max<size_t>(2, topPagesCount) - 1)/2.0) * pageAlongSize;
-
-		SetArrangementPose(widget, Pose(along * alongDir.GetUnitVec() + depth * depthDir.GetUnitVec()));
+			const size_t iMaybe = GetIndexFromPosition(position);
+			if (i != iMaybe)
+				cout << "Nay? " << i << " != " << iMaybe << endl;
+			else
+				cout << "Yay! " << i << " == " << iMaybe << endl;
+		}
 	}
 }
 
@@ -325,7 +361,7 @@ void BookContainer::UpdateSizeSpecs()
 	for (const auto &widgetInfoPair : mWidgetInfos)
 	{
 		const auto &widget = widgetInfoPair.first;
-		const auto &widgetSize = widget->GetSize();
+		const auto &widgetSize = GetArrangementSize(widget);
 
 		pageAlongSize = max(pageAlongSize, alongDir.GetAxisAlignedComponentOf(widgetSize));
 		pageAcrossSize = max(pageAcrossSize, acrossDir.GetAxisAlignedComponentOf(widgetSize));
@@ -352,7 +388,7 @@ void BookContainer::UpdateSizeSpecs()
 void BookContainer::UpdateWidgetRules(const shared_ptr<Widget> &widget)
 {
 	SetWidgetProgrammerMovable(widget, false);
-	SetWidgetUserMovable(widget, false);
+	SetWidgetUserMovable(widget, true);
 
 	vec<bool, 3> resizableDimensions { false, false, false };
 

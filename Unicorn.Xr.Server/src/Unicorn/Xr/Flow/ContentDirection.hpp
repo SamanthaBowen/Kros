@@ -72,6 +72,8 @@ namespace Flow
 			ContentDirection GetLogicalDirection(ContentFlow flow) const;
 			ContentDirection GetPhysicalDirection(ContentFlow flow) const;
 
+			double GetDirectedComponentOf(const boost::qvm::vec<double, 3> &v) const;
+
 			double GetAxisAlignedComponentOf(const boost::qvm::vec<double, 3> &v) const;
 			double &GetAxisAlignedComponentOf(boost::qvm::vec<double, 3> &v) const;
 	};
@@ -375,6 +377,11 @@ namespace Flow
 		}
 
 		throw std::logic_error("Invalid Flow Direction Axis (not listed in enum)");
+	}
+
+	inline double ContentDirection::GetDirectedComponentOf(const boost::qvm::vec<double, 3> &v) const
+	{
+		return char(LinearDirection) * GetAxisAlignedComponentOf(v);
 	}
 
 	inline double ContentDirection::GetAxisAlignedComponentOf(const boost::qvm::vec<double, 3> &v) const

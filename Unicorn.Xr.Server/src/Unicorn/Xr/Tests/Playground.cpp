@@ -114,12 +114,14 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	auto bookContainer = yield_shared(new BookContainer());
 	superspace->AddWidget(bookContainer);
 	bookContainer->SetPose(0.0, 0.0, -0.75);
+	bookContainer->SetAllowUserArrangement(true);
 	bookContainer->AddWidget(yield_shared(new Label("l0", "Page 0")));
 	bookContainer->AddWidget(yield_shared(new Label("l1", "Page 1")));
 	bookContainer->AddWidget(yield_shared(new Label("l2", "Page 2")));
 	bookContainer->AddWidget(yield_shared(new Label("l3", "Page 3")));
 	bookContainer->AddWidget(yield_shared(new Label("l4", "Page 4")));
 	bookContainer->AddWidget(yield_shared(new Label("l5", "Page 5")));
+	bookContainer->AddWidget(yield_shared(new Label("l6", "Page 6")));
 	bookContainer->SetTopPagesCount(3);
 	bookContainer->SetFirstTopPageIndex(2);
 

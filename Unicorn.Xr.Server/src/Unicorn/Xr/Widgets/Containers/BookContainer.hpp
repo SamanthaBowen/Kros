@@ -44,8 +44,8 @@ namespace Containers
 
 			void RemoveWidget(const std::shared_ptr<Widget> &widget);
 
-			size_t GetFirstTopPageIndex() const;
-			void SetFirstTopPageIndex(size_t index);
+			ssize_t GetFirstTopPageIndex() const;
+			void SetFirstTopPageIndex(ssize_t index);
 
 			size_t GetTopPagesCount() const;
 			void SetTopPagesCount(size_t count);
@@ -71,7 +71,7 @@ namespace Containers
 			std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mWidgetInfos;
 			std::vector<std::shared_ptr<Widget>> mWidgetsIndexed;
 
-			size_t mTopPageFirstIndex;
+			ssize_t mTopPageFirstIndex;
 			size_t mTopPagesCount;
 
 			Flow::ContentDirection mDirection;
@@ -87,6 +87,7 @@ namespace Containers
 			virtual void HandleWidgetMovedOrResized(const std::shared_ptr<Widget> &widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
 			virtual void HandleWidgetReleased(const std::shared_ptr<Widget> &widget) override;
 
+			size_t GetIndexFromPosition(const boost::qvm::vec<double, 3> &position) const;
 			void UpdatePlacement();
 
 			void UpdatePhysicalDirection();

@@ -7,6 +7,33 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	public class ArrayType :
 		Type
 	{
+		public sealed override string BaseName
+		{
+			get
+			{
+				return ElementType.ToString();
+			}
+		}
+
+		public sealed override string Prefix
+		{
+			get
+			{
+				return "";
+			}
+		}
+
+		public sealed override string Suffix
+		{
+			get
+			{
+				if (Length.HasValue)
+					return "[" + Length.Value.ToString() + "]";
+				else
+					return "[]";
+			}
+		}
+
 		public Type ElementType { get; set; }
 		public ulong? Length { get; set; }
 
@@ -26,20 +53,6 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		{
 			ElementType = elementType;
 			Length = null;
-		}
-
-		public sealed override string ToString()
-		{
-			StringBuilder builder = new StringBuilder();
-
-			builder.Append(ElementType).Append("[");
-
-			if (Length.HasValue)
-				builder.Append(Length.Value);
-
-			builder.Append("]");
-
-			return builder.ToString();
 		}
 	}
 }

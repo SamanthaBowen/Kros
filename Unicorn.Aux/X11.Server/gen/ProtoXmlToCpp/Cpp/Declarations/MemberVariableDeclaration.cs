@@ -19,7 +19,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			StringBuilder builder = new StringBuilder();
 
 			builder.Append('\t', indent);
-			builder.Append(IsStatic ? "static " : "").Append(Type).Append(" ").Append(Name).Append(";");
+			builder.Append(IsStatic ? "static " : "");
+			builder.Append(Type.BaseName).Append(" ").Append(Type.Prefix).Append(Name).Append(Type.Suffix).Append(";");
 
 			return builder.ToString();
 		}

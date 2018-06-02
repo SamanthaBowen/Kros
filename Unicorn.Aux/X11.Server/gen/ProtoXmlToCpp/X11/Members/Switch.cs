@@ -11,10 +11,18 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 		public static readonly XName XmlName = XName.Get("switch");
 		protected static readonly XName sNameXmlName = XName.Get("name");
 
+		private List<SwitchBitCase> mCases = new List<SwitchBitCase>();
+
 		public string Name { get; private set; }
 		public Expression Condition { get; private set; }
 
-		private List<SwitchBitCase> mCases = new List<SwitchBitCase>();
+		public IEnumerable<SwitchBitCase> Cases
+		{
+			get
+			{
+				return mCases;
+			}
+		}
 
 		public Switch(Protocol protocol, XElement xml)
 		{

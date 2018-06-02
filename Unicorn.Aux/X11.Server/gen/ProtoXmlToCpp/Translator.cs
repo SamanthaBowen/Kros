@@ -15,6 +15,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 			mProtocol = protocol;
 			Environment = environment;
 
+			mTypes.Add(protocol.TypesByName["char"], Environment.Char);
 			mTypes.Add(protocol.TypesByName["BOOL"], Environment.Bool);
 			mTypes.Add(protocol.TypesByName["BOOL32"], Environment.Bool);
 			mTypes.Add(protocol.TypesByName["BYTE"], Environment.Uint8);
@@ -52,7 +53,30 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 			if (mTypes.ContainsKey(type))
 				return mTypes[type];
 			else
-				return new Cpp.QualifiedType(ToCppTypeId(type.Name));
+			{
+				if (type is X11.XidType)
+					return ToCppType((X11.XidType)type);
+				else if (type is X11.XidUnion)
+					return ToCppType((X11.XidUnion)type);
+				else
+					return new Cpp.QualifiedType(ToCppTypeId(type.Name));
+			}
+		}
+
+		private Cpp.Type ToCppType(X11.XidType type)
+		{
+			var name = FirstUpperRestLower(type.Name);
+			var typeCpp = new Cpp.QualifiedType(name);
+
+			return typeCpp.MakePointerType();
+		}
+
+		private Cpp.Type ToCppType(X11.XidUnion type)
+		{
+			var name = FirstUpperRestLower(type.Name);
+			var typeCpp = new Cpp.QualifiedType(name);
+
+			return typeCpp.MakePointerType();
 		}
 	}
 }

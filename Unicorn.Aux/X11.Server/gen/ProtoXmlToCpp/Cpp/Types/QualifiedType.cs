@@ -7,6 +7,30 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	public class QualifiedType :
 		Type
 	{
+		public sealed override string BaseName
+		{
+			get
+			{
+				return Identifier.ToString();
+			}
+		}
+
+		public sealed override string Prefix
+		{
+			get
+			{
+				return "";
+			}
+		}
+
+		public sealed override string Suffix
+		{
+			get
+			{
+				return "";
+			}
+		}
+
 		public QualifiedIdentifier Identifier { get; set; }
 
 		public QualifiedType(QualifiedIdentifier identifier)
@@ -27,11 +51,6 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public QualifiedType(string identifier)
 		{
 			Identifier = new Identifier(identifier);
-		}
-
-		public sealed override string ToString()
-		{
-			return Identifier.ToString();
 		}
 	}
 }

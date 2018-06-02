@@ -4,6 +4,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class Environment
 	{
+		public readonly Type Char = new QualifiedType("char");
 		public readonly Type Bool = new QualifiedType("bool");
 		public readonly Type Int8 = new QualifiedType("int8_t");
 		public readonly Type Int16 = new QualifiedType("int16_t");
@@ -15,10 +16,14 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public readonly Type Uint64 = new QualifiedType("uint64_t");
 		public readonly Type Std = new QualifiedType("std");
 		public readonly QualifiedIdentifier StdVector;
+		public readonly QualifiedIdentifier StdOptional;
+		public readonly QualifiedIdentifier StdSharedPtr;
 
 		public Environment()
 		{
 			StdVector = Std.IdentifyInside("vector");
+			StdOptional = Std.IdentifyInside("optional");
+			StdSharedPtr = Std.IdentifyInside("shared_ptr");
 		}
 
 		public Type GetEnumAutoUnderlyingType(int min, int max)

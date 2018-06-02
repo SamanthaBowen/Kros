@@ -3,56 +3,49 @@ using System.Linq;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 {
-	public class RequestTypeBuilder
+	public abstract class StructoidBuilder
 	{
-		Translator mTranslator;
-		X11.RequestType mX11;
-		Cpp.ClassDefinition mCpp;
+		protected Translator mTranslator;
+		protected Cpp.ClassDefinition mCpp;
 		int mPadCount = 0;
 
-		public RequestTypeBuilder(Translator translator, X11.RequestType requestType)
+		public StructoidBuilder(Translator translator)
 		{
 			mTranslator = translator;
-			mX11 = requestType;
 		}
 
-		public Cpp.ClassDefinition Build()
+		protected void Visit(X11.Member member)
 		{
-			if (mCpp == null)
-			{
-				mCpp = new Cpp.ClassDefinition(mTranslator.ToCppTypeId(mX11.Name));
-
-				mCpp.DeclareBase(new Cpp.QualifiedType("Request"));
-
-				foreach (var member in mX11.Members)
-					Visit(member);
-			}
-
-			return mCpp;
+			Visit(member, false);
 		}
 
-		private void Visit(X11.Member member)
+		private void Visit(X11.Member member, bool optional)
 		{
 			if (member is X11.ExpressedField)
 				throw new NotImplementedException();
 			else if (member is X11.Field)
-				Visit((X11.Field)member);
+				Visit((X11.Field)member, optional);
 			else if (member is X11.List)
-				Visit((X11.List)member);
+				Visit((X11.List)member, optional);
 			else if (member is X11.Pad)
 				Visit((X11.Pad)member);
 			else if (member is X11.Switch)
-				throw new NotImplementedException();
+				Visit((X11.Switch)member, optional);
 			else
 				throw new NotSupportedException();
 		}
 
-		private void Visit(X11.Field field)
+		private void Visit(X11.Field field, bool optional)
 		{
-			mCpp.DeclareVariable(mTranslator.ToCppPrivateFieldId(field.Name), mTranslator.ToCppType(field.Type));
+			Cpp.Type type = mTranslator.ToCppType(field.Type);
+
+			if (optional)
+				type = mTranslator.Environment.StdOptional.TemplateInstance(type);
+
+			mCpp.DeclareVariable(mTranslator.ToCppPrivateFieldId(field.Name), type);
 		}
 
-		private void Visit(X11.List list)
+		private void Visit(X11.List list, bool optional)
 		{
 			Cpp.Type elementType = mTranslator.ToCppType(list.ElementType);
 			Cpp.Type type;
@@ -63,6 +56,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 			else
 				type = mTranslator.Environment.StdVector.TemplateInstance(elementType);
 
+			if (optional)
+				type = mTranslator.Environment.StdOptional.TemplateInstance(type);
+
 			mCpp.DeclareVariable(mTranslator.ToCppPrivateFieldId(list.Name), type);
 		}
 
@@ -72,6 +68,15 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 				throw new NotImplementedException();
 
 			mCpp.DeclareVariable("mPad" + mPadCount++, mTranslator.Environment.Uint8.MakeArrayType(pad.Size.Value));
+		}
+
+		private void Visit(X11.Switch switch_, bool optional)
+		{
+			if (optional)
+				throw new NotSupportedException("Can't have Switch within Switch.");
+
+			foreach (var case_ in switch_.Cases)
+				Visit(case_.Member, true);
 		}
 	}
 }

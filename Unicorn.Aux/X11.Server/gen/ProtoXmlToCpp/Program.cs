@@ -39,13 +39,24 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 					var protocol = new X11.Protocol(protoXml.Element(X11.Protocol.XmlName));
 					var generator = new Generator(protocol);
 
+					//foreach (var type in protocol.Types)
+					//	Console.WriteLine("{1} {0}", type.Name, type.GetType());
+
 					foreach (var type in protocol.RequestTypes)
 					{
-						Console.WriteLine("{1} {0}", type.Name, type.MajorOpcode);
+						try
+						{
+							string hpp = generator.GenerateHpp(type);
+							//Console.WriteLine(hpp);
+						}
+						catch (Exception ex)
+						{
+							Console.WriteLine("{1} {0} {2}", type.Name, type.MajorOpcode, ex.GetType().ToString());
+						}
 					}
 
 					//Console.WriteLine(generator.GenerateHpp(protocol.TypesByName["FORMAT"] as X11.Struct));
-					Console.WriteLine(generator.GenerateHpp(protocol.RequestTypesByMajorOpcode[16]));
+					//Console.WriteLine(generator.GenerateHpp(protocol.RequestTypesByMajorOpcode[17]));
 
 					//Console.Write("Generating files...");
 					//GenerateResponseTypeHpp(srcPath, protocol);

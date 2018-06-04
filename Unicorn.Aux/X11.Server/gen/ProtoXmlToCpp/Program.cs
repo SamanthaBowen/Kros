@@ -56,7 +56,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 					}
 
 					//Console.WriteLine(generator.GenerateHpp(protocol.TypesByName["FORMAT"] as X11.Struct));
-					//Console.WriteLine(generator.GenerateHpp(protocol.RequestTypesByMajorOpcode[17]));
+					Console.WriteLine(generator.GenerateHpp(protocol.RequestTypesByMajorOpcode[48]));
 
 					//Console.Write("Generating files...");
 					//GenerateResponseTypeHpp(srcPath, protocol);

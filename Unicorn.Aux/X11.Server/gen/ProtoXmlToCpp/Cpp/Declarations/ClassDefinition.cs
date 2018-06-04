@@ -27,7 +27,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	}
 
 	public class ClassDefinition :
-		Declaration
+		MemberDeclaration
 	{
 		public ClassType ClassType { get; set; }
 
@@ -35,8 +35,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		private List<MemberDeclaration> mMembers = new List<MemberDeclaration>();
 		private Accessibility mCurrentAccessibility;
 
-		public ClassDefinition(QualifiedIdentifier identifier, ClassType classType = ClassType.Class) :
-			base(identifier)
+		public ClassDefinition(QualifiedIdentifier identifier, ClassType classType = ClassType.Class, Accessibility accessibility = Accessibility.Default) :
+			base(identifier, accessibility)
 		{
 			ClassType = classType;
 			mCurrentAccessibility = Accessibility.Default;
@@ -131,6 +131,16 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public MemberVariableDeclaration DeclareVariable(Identifier identifier, Type type, bool isStatic, Accessibility accessibility)
 		{
 			var declaration = new MemberVariableDeclaration(identifier, type, isStatic, accessibility);
+
+			mMembers.Add(declaration);
+			mCurrentAccessibility = declaration.Accessibility;
+
+			return declaration;
+		}
+
+		public ClassDefinition DefineClass(Identifier identifier, ClassType classType, Accessibility accessibility)
+		{
+			var declaration = new ClassDefinition(identifier, classType, accessibility);
 
 			mMembers.Add(declaration);
 			mCurrentAccessibility = declaration.Accessibility;

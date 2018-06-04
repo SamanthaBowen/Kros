@@ -20,10 +20,18 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 		private static readonly XName sMajorOpcodeXmlName = XName.Get("opcode");
 		private static readonly XName sCombineAdjacentXmlName = XName.Get("combine-adjacent");
 
+		private List<ReplyType> mReplyTypes = new List<ReplyType>();
+
 		public byte MajorOpcode { get; private set; }
 		public bool CombineAdjacent { get; private set; }
 
-		private List<ReplyType> mReplyTypes = new List<ReplyType>();
+		public IEnumerable<ReplyType> ReplyTypes
+		{
+			get
+			{
+				return mReplyTypes;
+			}
+		}
 
 		public RequestType(Protocol protocol, XElement xml) :
 			base(protocol, xml)

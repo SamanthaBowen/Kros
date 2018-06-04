@@ -16,6 +16,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 			Environment = environment;
 
 			mTypes.Add(protocol.TypesByName["char"], Environment.Char);
+			mTypes.Add(protocol.TypesByName["CHAR2B"], Environment.Char16);
 			mTypes.Add(protocol.TypesByName["BOOL"], Environment.Bool);
 			mTypes.Add(protocol.TypesByName["BOOL32"], Environment.Bool);
 			mTypes.Add(protocol.TypesByName["BYTE"], Environment.Uint8);

@@ -22,11 +22,19 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 
 				mCpp.DeclareBase(new Cpp.QualifiedType("Request"));
 
+				foreach (var replyType in mX11.ReplyTypes)
+					Visit(replyType);
+
 				foreach (var member in mX11.Members)
 					Visit(member);
 			}
 
 			return mCpp;
+		}
+
+		private void Visit(X11.ReplyType replyType)
+		{
+
 		}
 	}
 }

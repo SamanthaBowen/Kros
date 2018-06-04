@@ -22,7 +22,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 		private void Visit(X11.Member member, bool optional)
 		{
 			if (member is X11.ExpressedField)
-				throw new NotImplementedException();
+				Visit((X11.ExpressedField)member);
 			else if (member is X11.Field)
 				Visit((X11.Field)member, optional);
 			else if (member is X11.List)
@@ -33,6 +33,10 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 				Visit((X11.Switch)member, optional);
 			else
 				throw new NotSupportedException();
+		}
+
+		private void Visit(X11.ExpressedField field)
+		{
 		}
 
 		private void Visit(X11.Field field, bool optional)
@@ -51,7 +55,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 			Cpp.Type type;
 			int count;
 
-			if (list.Count.TryEvaluate(out count))
+			if ((list.Count != null) && (list.Count.TryEvaluate(out count)))
 				type = elementType.MakeArrayType(count);
 			else
 				type = mTranslator.Environment.StdVector.TemplateInstance(elementType);

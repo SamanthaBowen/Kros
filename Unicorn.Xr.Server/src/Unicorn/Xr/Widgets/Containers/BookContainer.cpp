@@ -39,8 +39,7 @@ BookContainer::BookContainer
 	ContentDirection direction
 ) :
 	Container(name),
-	mTopPageFirstIndex(0),
-	mTopPagesCount(2),
+	mTopPagesRange(0, 2),
 	mDirection(direction)
 {
 }
@@ -124,29 +123,54 @@ void BookContainer::SetWidgetSizeMode(const shared_ptr<Widget> &widget, SizeMode
 	UpdateWidgetSize(widget);
 }
 
+pair<ssize_t, ssize_t> BookContainer::GetTopPagesRange() const
+{
+	return mTopPagesRange;
+}
+
+void BookContainer::SetTopPagesRange(const pair<ssize_t, ssize_t> &range)
+{
+	SetTopPagesRange(range.first, range.second);
+}
+
+void BookContainer::SetTopPagesRange(ssize_t begin, ssize_t end)
+{
+	if (end < begin)
+		throw invalid_argument("Invalid Range");
+
+	const ssize_t totalCount = mWidgetsIndexed.size();
+	const ssize_t count = end - begin;
+	begin = clamp<ssize_t>(begin, -(count - 1), max<ssize_t>(0, totalCount - 1));
+	end = clamp<ssize_t>(end, begin + 1, totalCount + (count - 1));
+
+	auto oldValue = exchange(mTopPagesRange, pair<ssize_t, ssize_t> { begin, end });
+
+	if ((oldValue.second - oldValue.first) != count)
+		UpdateSizeSpecs();
+
+	UpdatePlacement();
+
+	mTopPagesRangeChanged(oldValue, pair<ssize_t, ssize_t> { begin, end });
+}
+
 ssize_t BookContainer::GetFirstTopPageIndex() const
 {
-	return mTopPageFirstIndex;
+	return mTopPagesRange.first;
 }
 
 void BookContainer::SetFirstTopPageIndex(ssize_t index)
 {
-	const ssize_t minFirstTopPageIndex = -(ssize_t(mTopPagesCount) - 1);
-	const ssize_t maxFirstTopPageIndex = max<ssize_t>(0, ssize_t(mWidgetsIndexed.size()) - 1);
-
-	mTopPageFirstIndex = clamp(index, minFirstTopPageIndex, maxFirstTopPageIndex);
-	UpdatePlacement();
+	SetTopPagesRange(index, index + (mTopPagesRange.second - mTopPagesRange.first));
 }
 
 size_t BookContainer::GetTopPagesCount() const
 {
-	return mTopPagesCount;
+	return mTopPagesRange.second - mTopPagesRange.first;
 }
 
 void BookContainer::SetTopPagesCount(size_t count)
 {
-	mTopPagesCount = max<size_t>(1, count);
-	UpdatePlacement();
+	SetTopPagesRange(mTopPagesRange.first, mTopPagesRange.first + count);
 }
 
 ContentDirection BookContainer::GetDirection() const

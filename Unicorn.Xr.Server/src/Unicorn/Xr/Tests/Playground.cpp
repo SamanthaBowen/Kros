@@ -7,6 +7,7 @@
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
+#include "BookPanel.hpp"
 #include "EmailPanel.hpp"
 #include "FpsSign.hpp"
 #include "PoseSign.hpp"
@@ -23,7 +24,6 @@
 
 #include "Unicorn/Xr/Reference/HumanScale.hpp"
 #include "Unicorn/Xr/Reference/HumanDummy.hpp"
-#include "Unicorn/Xr/Reference/Papers.hpp"
 
 #include "Unicorn/Xr/Sources/AdapterSource.hpp"
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
@@ -78,42 +78,6 @@ using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Viewers;
 
-namespace
-{
-	std::shared_ptr<TextField> CreatePaper()
-	{
-		auto paper = yield_shared(new TextField());
-
-		paper->SetValue
-		(
-			"A Paper on the Inner Meaning of A Pointer" "\n"
-			"Pointer ID: (" + std::to_string(uint64_t(paper.get()) % 10) + ") " + std::to_string(uint64_t(paper.get())) + "\n"
-			"\n"
-			"It is known that the pointer by the name listed at the top " "\n"
-			"of the paper addresses this text field, but what may not be " "\n"
-			"known is that it is contained as a reference-counted " "\n"
-			"\"shared pointer\" implemented by a standard library." "\n"
-			"\n"
-			"That was just an abstract, because:" "\n"
-			"Lorem ipsum dolor sit amet consectetur adipiscing elit, " "\n"
-			"tortor justo curabitur interdum malesuada odio pulvinar " "\n"
-			"proin, diam habitant felis aptent rhoncus parturient. " "\n"
-			"Absolumtum equine kuso de specificus pony. " "\n"
-			"Parturient interdum rhoncus sit amet consectetur adipiscing " "\n"
-			"ipsum malesuada odio pulvinar proin, diam habitant felis. " "\n"
-		);
-
-		paper->SetSize
-		(
-			Reference::Papers::IsoA4::Width,
-			Reference::Papers::IsoA4::Height,
-			1*Reference::cm
-		);
-
-		return paper;
-	}
-}
-
 Playground::Playground(shared_ptr<Viewer> viewer) :
 	Entity("Playground")
 {
@@ -148,16 +112,9 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	}
 	*/
 
-	auto bookContainer = yield_shared(new BookContainer());
-	superspace->AddWidget(bookContainer);
-	bookContainer->SetPose(0.0, 0.0, -0.75);
-	bookContainer->SetAllowUserArrangement(true);
-
-	for (auto i = 0; i < 8; ++i)
-		bookContainer->AddWidget(CreatePaper());
-
-	bookContainer->SetTopPagesCount(2);
-	bookContainer->SetFirstTopPageIndex(2);
+	auto bookPanel = yield_shared(new BookPanel());
+	superspace->AddWidget(bookPanel);
+	bookPanel->SetPose(0.0, 0.0, -0.75);
 
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
 	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();

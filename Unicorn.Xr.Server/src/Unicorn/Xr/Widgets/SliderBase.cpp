@@ -24,14 +24,14 @@ using namespace Unicorn::Xr::Widgets::detail;
 
 // TODO: Overhaul Passing Grabs from one Widget to another.
 
-SliderBase::SliderBase() :
-	SliderBase("Slider Base")
+SliderBase::SliderBase(ContentDirection direction) :
+	SliderBase("Slider Base", direction)
 {
 }
 
-SliderBase::SliderBase(const utf8 &name) :
+SliderBase::SliderBase(const utf8 &name, ContentDirection direction) :
 	Widget(name),
-	mDirectionSource(ContentDirection::Next),
+	mDirectionSource(direction),
 	mMinimumSource(make_shared<StorageSource<double>>(0.0)),
 	mMaximumSource(make_shared<StorageSource<double>>(1.0)),
 	mSnapsToTicksSource(make_shared<StorageSource<bool>>(false)),

@@ -39,8 +39,8 @@ namespace Widgets
 		friend class Features::ScalarSlider;
 
 		public:
-			SliderBase();
-			SliderBase(const Utils::Text::utf8 &name);
+			SliderBase(Flow::ContentDirection direction);
+			SliderBase(const Utils::Text::utf8 &name, Flow::ContentDirection direction);
 
 			Flow::ContentDirection GetDirection() const;
 			void SetDirection(const Flow::ContentDirection &direction);

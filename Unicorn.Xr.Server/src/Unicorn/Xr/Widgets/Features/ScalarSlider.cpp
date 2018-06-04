@@ -39,6 +39,11 @@ ScalarSlider::ScalarSlider(const utf8 &name) :
 {
 }
 
+ScalarSlider::ScalarSlider(const utf8 &name, const shared_ptr<Source<double>> &source) :
+	ScalarSlider(name, source, ContentDirection::Next)
+{
+}
+
 namespace
 {
 	void NoopDelete(void *ptr)
@@ -46,8 +51,13 @@ namespace
 	}
 }
 
-ScalarSlider::ScalarSlider(const utf8 &name, const shared_ptr<Source<double>> &source) :
-	WrapperFeature(name, source),
+ScalarSlider::ScalarSlider
+(
+	const utf8 &name,
+	const shared_ptr<Source<double>> &source,
+	ContentDirection direction
+) :
+	WrapperFeature(name, source, direction),
 	mHandle
 	(
 		mInnerWidget->CreateEndHandle

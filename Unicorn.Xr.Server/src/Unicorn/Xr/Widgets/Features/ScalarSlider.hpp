@@ -26,6 +26,13 @@ namespace Features
 			ScalarSlider(const Utils::Text::utf8 &name);
 			ScalarSlider(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<double>> &source);
 
+			ScalarSlider
+			(
+				const Utils::Text::utf8 &name,
+				const std::shared_ptr<Sources::Source<double>> &source,
+				Flow::ContentDirection direction
+			);
+
 			Flow::ContentDirection GetDirection() const;
 			void SetDirection(const Flow::ContentDirection &direction);
 			std::shared_ptr<Sources::Source<Flow::ContentDirection>> GetDirectionSource() const;

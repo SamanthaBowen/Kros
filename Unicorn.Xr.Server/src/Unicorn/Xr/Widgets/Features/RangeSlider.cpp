@@ -45,6 +45,11 @@ RangeSlider::RangeSlider(const shared_ptr<Source<pair<double, double>>> &source)
 {
 }
 
+RangeSlider::RangeSlider(const utf8 &name, const shared_ptr<Source<pair<double, double>>> &source) :
+	RangeSlider(name, source, ContentDirection::Next)
+{
+}
+
 namespace
 {
 	void NoopDelete(void *ptr)
@@ -52,8 +57,13 @@ namespace
 	}
 }
 
-RangeSlider::RangeSlider(const utf8 &name, const shared_ptr<Source<pair<double, double>>> &source) :
-	WrapperFeature(name, source),
+RangeSlider::RangeSlider
+(
+	const utf8 &name,
+	const shared_ptr<Source<pair<double, double>>> &source,
+	ContentDirection direction
+) :
+	WrapperFeature(name, source, direction),
 	mHandleLower
 	(
 		mInnerWidget->CreateEndHandle

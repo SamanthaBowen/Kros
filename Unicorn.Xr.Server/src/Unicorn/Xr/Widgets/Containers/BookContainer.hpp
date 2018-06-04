@@ -47,6 +47,10 @@ namespace Containers
 			SizeMode GetWidgetSizeMode(const std::shared_ptr<Widget> &widget) const;
 			void SetWidgetSizeMode(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
 
+			std::pair<ssize_t, ssize_t> GetTopPagesRange() const;
+			void SetTopPagesRange(const std::pair<ssize_t, ssize_t> &range);
+			void SetTopPagesRange(ssize_t begin, ssize_t end);
+
 			ssize_t GetFirstTopPageIndex() const;
 			void SetFirstTopPageIndex(ssize_t index);
 
@@ -55,6 +59,12 @@ namespace Containers
 
 			Flow::ContentDirection GetDirection() const;
 			void SetDirection(Flow::ContentDirection direction);
+
+			template <typename H>
+			boost::signals2::connection AddTopPagesRangeChangedHandler(H &&handler)
+			{
+				return mTopPagesRangeChanged.connect(std::forward<H>(handler));
+			}
 		protected:
 			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
@@ -71,11 +81,20 @@ namespace Containers
 				);
 			};
 
+			boost::signals2::signal
+			<
+				void
+				(
+					const std::pair<ssize_t, ssize_t> &oldValue,
+					const std::pair<ssize_t, ssize_t> &newValue
+				)
+			>
+			mTopPagesRangeChanged;
+
 			std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mWidgetInfos;
 			std::vector<std::shared_ptr<Widget>> mWidgetsIndexed;
 
-			ssize_t mTopPageFirstIndex;
-			size_t mTopPagesCount;
+			std::pair<ssize_t, ssize_t> mTopPagesRange;
 
 			Flow::ContentDirection mDirection;
 

@@ -27,6 +27,13 @@ namespace Features
 			RangeSlider(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<std::pair<double, double>>> &source);
 			RangeSlider(const std::shared_ptr<Sources::Source<std::pair<double, double>>> &source);
 
+			RangeSlider
+			(
+				const Utils::Text::utf8 &name,
+				const std::shared_ptr<Sources::Source<std::pair<double, double>>> &source,
+				Flow::ContentDirection direction
+			);
+
 			Flow::ContentDirection GetDirection() const;
 			void SetDirection(const Flow::ContentDirection &direction);
 			std::shared_ptr<Sources::Source<Flow::ContentDirection>> GetDirectionSource() const;

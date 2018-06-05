@@ -26,6 +26,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 			mTypes.Add(protocol.TypesByName["CARD8"], Environment.Uint8);
 			mTypes.Add(protocol.TypesByName["CARD16"], Environment.Uint16);
 			mTypes.Add(protocol.TypesByName["CARD32"], Environment.Uint32);
+
+			mTypes.Add(protocol.TypesByName["STR"], Environment.StdString);
 		}
 
 		private string FirstUpperRestLower(string str)
@@ -78,6 +80,16 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 			var typeCpp = new Cpp.QualifiedType(name);
 
 			return typeCpp.MakePointerType();
+		}
+
+		public Cpp.Type ToCppListType(X11.IType type)
+		{
+			if (type == mProtocol.TypesByName["char"])
+				return Environment.StdString;
+			else if (type == mProtocol.TypesByName["CHAR2B"])
+				return Environment.StdU16String;
+			else
+				return Environment.StdVector.TemplateInstance(ToCppType(type));
 		}
 	}
 }

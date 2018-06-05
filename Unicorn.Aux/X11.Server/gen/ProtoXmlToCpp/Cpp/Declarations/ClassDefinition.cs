@@ -36,7 +36,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		private Accessibility mCurrentAccessibility;
 
 		public ClassDefinition(QualifiedIdentifier identifier, ClassType classType = ClassType.Class, Accessibility accessibility = Accessibility.Default) :
-			base(identifier, accessibility)
+			base(identifier, true, accessibility)
 		{
 			ClassType = classType;
 			mCurrentAccessibility = Accessibility.Default;
@@ -145,6 +145,13 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			mMembers.Add(declaration);
 			mCurrentAccessibility = declaration.Accessibility;
 
+			return declaration;
+		}
+
+		public T AddDeclaration<T>(T declaration)
+			where T : MemberDeclaration
+		{
+			mMembers.Add(declaration);
 			return declaration;
 		}
 	}

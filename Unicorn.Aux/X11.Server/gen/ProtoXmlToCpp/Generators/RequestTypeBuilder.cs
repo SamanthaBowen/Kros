@@ -22,8 +22,22 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 
 				mCpp.DeclareBase(new Cpp.QualifiedType("Request"));
 
-				foreach (var replyType in mX11.ReplyTypes)
-					Visit(replyType);
+				var replyTypesCount = mX11.ReplyTypes.Count();
+
+				if (replyTypesCount > 0)
+				{
+					if (replyTypesCount == 1)
+						Visit(mX11.ReplyTypes.First());
+					else
+					{
+						throw new NotImplementedException();
+
+						/*
+						foreach (var replyType in mX11.ReplyTypes)
+							Visit(replyType);
+						*/
+					}
+				}
 
 				foreach (var member in mX11.Members)
 					Visit(member);
@@ -34,7 +48,10 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 
 		private void Visit(X11.ReplyType replyType)
 		{
+			var classDef = new ReplyTypeBuilder(mTranslator, replyType).Build();
 
+			classDef.Accessibility = Cpp.Accessibility.Public;
+			mCpp.AddDeclaration(classDef);
 		}
 	}
 }

@@ -51,14 +51,13 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 
 		private void Visit(X11.List list, bool optional)
 		{
-			Cpp.Type elementType = mTranslator.ToCppType(list.ElementType);
 			Cpp.Type type;
 			int count;
 
 			if ((list.Count != null) && (list.Count.TryEvaluate(out count)))
-				type = elementType.MakeArrayType(count);
+				type = mTranslator.ToCppType(list.ElementType).MakeArrayType(count);
 			else
-				type = mTranslator.Environment.StdVector.TemplateInstance(elementType);
+				type = mTranslator.ToCppListType(list.ElementType);
 
 			if (optional)
 				type = mTranslator.Environment.StdOptional.TemplateInstance(type);

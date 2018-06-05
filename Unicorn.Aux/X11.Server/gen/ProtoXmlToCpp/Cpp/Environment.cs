@@ -15,13 +15,21 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public readonly Type Uint16 = new QualifiedType("uint16_t");
 		public readonly Type Uint32 = new QualifiedType("uint32_t");
 		public readonly Type Uint64 = new QualifiedType("uint64_t");
+
 		public readonly Type Std = new QualifiedType("std");
+		public readonly Type StdString;
+		public readonly Type StdU16String;
+		public readonly Type StdU32String;
 		public readonly QualifiedIdentifier StdVector;
 		public readonly QualifiedIdentifier StdOptional;
 		public readonly QualifiedIdentifier StdSharedPtr;
 
 		public Environment()
 		{
+			StdString = new QualifiedType(Std, "string");
+			StdU16String = new QualifiedType(Std, "u16string");
+			StdU32String = new QualifiedType(Std, "u32string");
+
 			StdVector = Std.IdentifyInside("vector");
 			StdOptional = Std.IdentifyInside("optional");
 			StdSharedPtr = Std.IdentifyInside("shared_ptr");

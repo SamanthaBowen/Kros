@@ -67,15 +67,31 @@ FilledSpace::SizeMode FilledSpace::GetWidgetSizeMode(const shared_ptr<Widget> &w
 	return mWidgetInfos.at(widget).SizeMode;
 }
 
+namespace
+{
+	bool is_defined(FilledSpace::SizeMode obj)
+	{
+		switch (obj)
+		{
+			case FilledSpace::SizeMode::Maximized:
+			case FilledSpace::SizeMode::Manual:
+				return true;
+		}
+
+		return false;
+	}
+}
+
 void FilledSpace::SetWidgetSizeMode(const shared_ptr<Widget> &widget, SizeMode sizeMode)
 {
 	if (sizeMode != SizeMode::Manual && widget->GetIsAutoSized())
 		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
 
+	if (!is_defined(sizeMode))
+		throw invalid_argument("Invalid enum value.");
+
 	mWidgetInfos.at(widget).SizeMode = sizeMode;
 	UpdateWidgetSize(widget);
-
-	// TODO: Throw exception if sizeMode is an invalid enum value.
 }
 
 void FilledSpace::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
@@ -169,7 +185,7 @@ void FilledSpace::UpdateWidgetRules(const shared_ptr<Widget> &widget)
 			return;
 	}
 
-	// TODO: Exception.
+	throw invalid_argument("Internal Unicorn Error: Invalid enum value.");
 }
 
 void FilledSpace::UpdateWidgetSize(const shared_ptr<Widget> &widget)
@@ -183,5 +199,5 @@ void FilledSpace::UpdateWidgetSize(const shared_ptr<Widget> &widget)
 			return;
 	}
 
-	// TODO: Exception.
+	throw invalid_argument("Internal Unicorn Error: Invalid enum value.");
 }

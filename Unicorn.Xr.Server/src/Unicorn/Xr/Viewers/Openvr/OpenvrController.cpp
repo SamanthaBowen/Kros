@@ -132,8 +132,9 @@ class OpenvrController::ComponentValues
 				);
 		}
 
+		// TODO: ReadonlySource that wraps another source.
 		// TODO: template <typename T>
-		// TODO: std::shared_ptr<Source<T>> GetSource() const;
+		// TODO: std::shared_ptr<Source<T>> GetSource(const Component<T> &component) const;
 };
 
 namespace

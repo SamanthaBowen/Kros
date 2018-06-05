@@ -63,7 +63,8 @@ void BookContainer::AddWidgetImpl(const shared_ptr<Widget> &widget, size_t index
 
 void BookContainer::AddWidgetImpl(const shared_ptr<Widget> &widget, size_t index, SizeMode sizeMode)
 {
-	// TODO: Throw error if Widget not auto-sized and Size Modes not Manual.
+	if (sizeMode != SizeMode::Manual && widget->GetIsAutoSized())
+			throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
 
 	if (mWidgetsIndexed.size() < index)
 		throw out_of_range("Index must be within [0, size].");
@@ -117,7 +118,8 @@ BookContainer::SizeMode BookContainer::GetWidgetSizeMode(const shared_ptr<Widget
 
 void BookContainer::SetWidgetSizeMode(const shared_ptr<Widget> &widget, SizeMode sizeMode)
 {
-	// TODO: Throw error if Widget not auto-sized and Size Modes not Manual.
+	if (sizeMode != SizeMode::Manual && widget->GetIsAutoSized())
+		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
 
 	mWidgetInfos.at(widget).SizeMode = sizeMode;
 	UpdateWidgetSize(widget);

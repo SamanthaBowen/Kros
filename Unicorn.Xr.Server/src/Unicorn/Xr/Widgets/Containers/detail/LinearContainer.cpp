@@ -123,7 +123,12 @@ void LinearContainer<BaseContainer>::AddWidgetImpl
 	AcrossSizeMode acrossSizeMode
 )
 {
-	// TODO: Throw error if Widget not auto-sized and Size Modes not Manual.
+	if
+	(
+		widget->GetIsAutoSized() and
+		((alongSizeMode != AlongSizeMode::Manual) or (acrossSizeMode != AcrossSizeMode::Manual))
+	)
+		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
 
 	if (mWidgetsIndexed.size() < index)
 		throw out_of_range("Index must be within [0, size].");

@@ -152,17 +152,45 @@ typename FreeformContainer<BaseContainer>::SizeMode FreeformContainer<BaseContai
 	return mWidgetInfos.at(widget).SizeMode;
 }
 
+namespace
+{
+	bool is_defined(typename FreeformContainer<Panel>::SizeMode obj)
+	{
+		switch (obj)
+		{
+			case FreeformContainer<Panel>::SizeMode::Manual:
+			case FreeformContainer<Panel>::SizeMode::Preferred:
+				return true;
+		}
+
+		return false;
+	}
+
+	bool is_defined(typename FreeformContainer<Space>::SizeMode obj)
+	{
+		switch (obj)
+		{
+			case FreeformContainer<Space>::SizeMode::Manual:
+			case FreeformContainer<Space>::SizeMode::Preferred:
+				return true;
+		}
+
+		return false;
+	}
+}
+
 template <typename BaseContainer>
 void FreeformContainer<BaseContainer>::SetWidgetSizeMode(const shared_ptr<Widget> &widget, SizeMode sizeMode)
 {
 	if (sizeMode != SizeMode::Manual && widget->GetIsAutoSized())
 		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
 
+	if (!is_defined(sizeMode))
+		throw invalid_argument("Invalid enum value.");
+
 	mWidgetInfos.at(widget).SizeMode = sizeMode;
 	UpdateWidgetRules(widget);
 	UpdateWidgetSize(widget);
-
-	// TODO: Throw exception if sizeMode is an invalid enum value.
 }
 
 template <typename BaseContainer>
@@ -338,7 +366,7 @@ void FreeformContainer<BaseContainer>::UpdateWidgetRules(const shared_ptr<Widget
 			return;
 	}
 
-	// TODO: Exception.
+	throw invalid_argument("Internal Unicorn Error: Invalid enum value.");
 }
 
 template <typename BaseContainer>
@@ -354,7 +382,7 @@ void FreeformContainer<BaseContainer>::UpdateWidgetSize(const shared_ptr<Widget>
 			return;
 	}
 
-	// TODO: Exception.
+	throw invalid_argument("Internal Unicorn Error: Invalid enum value.");
 }
 
 namespace Unicorn

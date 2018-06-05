@@ -28,40 +28,10 @@ ToggleButton::ToggleButton(const utf8 &name) :
 }
 
 ToggleButton::ToggleButton(const utf8 &name, const shared_ptr<Source<bool>> &source) :
-	Feature(name, source),
-	mButtonBase(AddChild(yield_shared(new ButtonBase())))
+	WrapperFeature(name, source)
 {
-	SetPreferredSize(mButtonBase->GetPreferredSize());
-
-	mSizeMinimumChangedConnection =
-		mButtonBase->AddMinimumSizeChangedHandler
-		(
-			[this](auto &&o, auto &&n)
-			{
-				SetMinimumSize(n);
-			}
-		);
-
-	mSizeMaximumChangedConnection =
-		mButtonBase->AddMaximumSizeChangedHandler
-		(
-			[this](auto &&o, auto &&n)
-			{
-				SetMaximumSize(n);
-			}
-		);
-
-	mSizePreferredChangedConnection =
-		mButtonBase->AddPreferredSizeChangedHandler
-		(
-			[this](auto &&o, auto &&n)
-			{
-				SetPreferredSize(n);
-			}
-		);
-
 	mPressedConnection =
-		mButtonBase->AddPressedHandler
+		mInnerWidget->AddPressedHandler
 		(
 			[this]()
 			{
@@ -72,12 +42,12 @@ ToggleButton::ToggleButton(const utf8 &name, const shared_ptr<Source<bool>> &sou
 	if (auto valueOpt = TryGetValue())
 	{
 		if (*valueOpt)
-			mButtonBase->SetIsHighlighted(true);
+			mInnerWidget->SetIsHighlighted(true);
 		else
-			mButtonBase->SetIsHighlighted(false);
+			mInnerWidget->SetIsHighlighted(false);
 	}
 	else
-		mButtonBase->SetIsHighlighted(false);
+		mInnerWidget->SetIsHighlighted(false);
 }
 
 ToggleButton::ToggleButton(const utf8 &name, bool value) :
@@ -94,17 +64,12 @@ ToggleButton::ToggleButton(const utf8 &name, bool value) :
 
 const shared_ptr<Widget> &ToggleButton::GetFaceWidget() const
 {
-	return mButtonBase->GetFaceWidget();
+	return mInnerWidget->GetFaceWidget();
 }
 
 void ToggleButton::SetFaceWidget(const shared_ptr<Widget> &faceWidget)
 {
-	mButtonBase->SetFaceWidget(faceWidget);
-}
-
-void ToggleButton::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
-{
-	mButtonBase->SetSize(newSize);
+	mInnerWidget->SetFaceWidget(faceWidget);
 }
 
 void ToggleButton::HandleThemeChanged()
@@ -114,12 +79,12 @@ void ToggleButton::HandleThemeChanged()
 	if (auto valueOpt = TryGetValue())
 	{
 		if (*valueOpt)
-			mButtonBase->SetMaxTravel(theme->GetButtonToggledMaxTravel());
+			mInnerWidget->SetMaxTravel(theme->GetButtonToggledMaxTravel());
 		else
-			mButtonBase->SetMaxTravel(theme->GetButtonMaxTravel());
+			mInnerWidget->SetMaxTravel(theme->GetButtonMaxTravel());
 	}
 	else
-		mButtonBase->SetMaxTravel((theme->GetButtonMaxTravel() + theme->GetButtonToggledMaxTravel())/2);
+		mInnerWidget->SetMaxTravel((theme->GetButtonMaxTravel() + theme->GetButtonToggledMaxTravel())/2);
 }
 
 void ToggleButton::HandleValueChanged(const optional<bool> &oldValue, const optional<bool> &newValue)
@@ -132,22 +97,22 @@ void ToggleButton::HandleValueChanged(const optional<bool> &oldValue, const opti
 		{
 			// Toggled
 
-			mButtonBase->SetIsHighlighted(true);
-			mButtonBase->SetMaxTravel(theme->GetButtonToggledMaxTravel());
+			mInnerWidget->SetIsHighlighted(true);
+			mInnerWidget->SetMaxTravel(theme->GetButtonToggledMaxTravel());
 		}
 		else
 		{
 			// Untoggled
 
-			mButtonBase->SetIsHighlighted(false);
-			mButtonBase->SetMaxTravel(theme->GetButtonMaxTravel());
+			mInnerWidget->SetIsHighlighted(false);
+			mInnerWidget->SetMaxTravel(theme->GetButtonMaxTravel());
 		}
 	}
 	else
 	{
 		// Noread
 
-		mButtonBase->SetIsHighlighted(false);
-		mButtonBase->SetMaxTravel((theme->GetButtonMaxTravel() + theme->GetButtonToggledMaxTravel())/2);
+		mInnerWidget->SetIsHighlighted(false);
+		mInnerWidget->SetMaxTravel((theme->GetButtonMaxTravel() + theme->GetButtonToggledMaxTravel())/2);
 	}
 }

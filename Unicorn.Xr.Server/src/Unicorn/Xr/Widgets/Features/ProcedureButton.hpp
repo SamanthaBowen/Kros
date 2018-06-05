@@ -3,7 +3,7 @@
 
 #include <functional>
 
-#include "Feature.hpp"
+#include "WrapperFeature.hpp"
 #include "Unicorn/Xr/Sources/StorageSource.hpp"
 #include "Unicorn/Xr/Widgets/ButtonBase.hpp"
 
@@ -19,8 +19,7 @@ namespace Xr
 				\brief A button that invokes a binded procedure when pressed.
 			*/
 			class ProcedureButton :
-				public Feature<std::function<void ()>>
-				// TODO: public WrapperFeature<std::function<void ()>, ButtonBase>
+				public WrapperFeature<std::function<void ()>, ButtonBase>
 			{
 				public:
 					ProcedureButton();
@@ -39,14 +38,9 @@ namespace Xr
 					const std::shared_ptr<Widget> &GetFaceWidget() const;
 					void SetFaceWidget(const std::shared_ptr<Widget> &faceWidget);
 				private:
-					std::shared_ptr<ButtonBase> mButtonBase;
-					boost::signals2::scoped_connection mSizeMinimumChangedConnection;
-					boost::signals2::scoped_connection mSizeMaximumChangedConnection;
-					boost::signals2::scoped_connection mSizePreferredChangedConnection;
 					boost::signals2::scoped_connection mPressedConnection;
 					boost::signals2::scoped_connection mReleasedConnection;
 
-					virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 					virtual void HandleThemeChanged() override;
 			};
 		}

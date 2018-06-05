@@ -3,7 +3,7 @@
 
 #include <functional>
 
-#include "Feature.hpp"
+#include "WrapperFeature.hpp"
 #include "Unicorn/Xr/Sources/StorageSource.hpp"
 #include "Unicorn/Xr/Widgets/ButtonBase.hpp"
 
@@ -19,8 +19,7 @@ namespace Xr
 				\brief A button that toggles a binded boolean when pressed.
 			*/
 			class ToggleButton :
-				public Feature<bool>
-				// TODO: public WrapperFeature<bool, ButtonBase>
+				public WrapperFeature<bool, ButtonBase>
 			{
 				public:
 					ToggleButton();
@@ -39,14 +38,9 @@ namespace Xr
 					const std::shared_ptr<Widget> &GetFaceWidget() const;
 					void SetFaceWidget(const std::shared_ptr<Widget> &faceWidget);
 				private:
-					std::shared_ptr<ButtonBase> mButtonBase;
-					boost::signals2::scoped_connection mSizeMinimumChangedConnection;
-					boost::signals2::scoped_connection mSizeMaximumChangedConnection;
-					boost::signals2::scoped_connection mSizePreferredChangedConnection;
 					boost::signals2::scoped_connection mPressedConnection;
 					boost::signals2::scoped_connection mReleasedConnection;
 
-					virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 					virtual void HandleThemeChanged() override;
 					virtual void HandleValueChanged(const std::optional<bool> &oldValue, const std::optional<bool> &newValue) override;
 			};

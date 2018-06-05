@@ -18,6 +18,7 @@ namespace detail
 {
 namespace Basics
 {
+	// TODO: Use material IDs so no Theme Changed handling is required for users of detail::Basics/detail::Parts.
 	class Cube :
 		public MovableEntity
 	{

@@ -24,6 +24,7 @@ namespace Containers
 			SecondaryAisleSelector operator[](std::nullopt_t s);
 
 			// TODO: Return created Aisle.
+			// TODO: Is is actually a symptom of a general problem of proxies getting invalidated by operations.
 			void InsertSecondaryAisle(size_t t);
 			void InsertSecondaryAisle(size_t t, const std::vector<std::shared_ptr<Widget>> &widgets);
 			void InsertTertiaryAisle(size_t s);

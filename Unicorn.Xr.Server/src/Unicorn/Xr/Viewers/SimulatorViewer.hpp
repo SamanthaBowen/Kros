@@ -93,6 +93,7 @@ namespace Xr
 				std::shared_ptr<Gestures::AbsolutePush> mXrGesturePush;
 
 			public: // TODO: Make private.
+				// TODO: We can do this by having viewers be responsable their own a virtual keyboards.
 				std::shared_ptr<Input::TextController> mXrTextController;
 			private:
 				std::shared_ptr<Widgets::TextCaret> mXrCaret;

@@ -24,54 +24,24 @@ ProcedureButton::ProcedureButton(const utf8 &name) :
 }
 
 ProcedureButton::ProcedureButton(const utf8 &name, const shared_ptr<Source<function<void ()>>> &source) :
-	Feature(name, source),
-	mButtonBase(AddChild(yield_shared(new ButtonBase())))
+	WrapperFeature(name, source)
 {
-	SetPreferredSize(mButtonBase->GetPreferredSize());
-
-	mSizeMinimumChangedConnection =
-		mButtonBase->AddMinimumSizeChangedHandler
-		(
-			[this](auto &&o, auto &&n)
-			{
-				SetMinimumSize(n);
-			}
-		);
-
-	mSizeMaximumChangedConnection =
-		mButtonBase->AddMaximumSizeChangedHandler
-		(
-			[this](auto &&o, auto &&n)
-			{
-				SetMaximumSize(n);
-			}
-		);
-
-	mSizePreferredChangedConnection =
-		mButtonBase->AddPreferredSizeChangedHandler
-		(
-			[this](auto &&o, auto &&n)
-			{
-				SetPreferredSize(n);
-			}
-		);
-
 	mPressedConnection =
-		mButtonBase->AddPressedHandler
+		mInnerWidget->AddPressedHandler
 		(
 			[this]()
 			{
-				mButtonBase->SetIsHighlighted(true);
+				mInnerWidget->SetIsHighlighted(true);
 				GetValue()();
 			}
 		);
 
 	mReleasedConnection =
-		mButtonBase->AddReleasedHandler
+		mInnerWidget->AddReleasedHandler
 		(
 			[this]()
 			{
-				mButtonBase->SetIsHighlighted(false);
+				mInnerWidget->SetIsHighlighted(false);
 			}
 		);
 }
@@ -90,20 +60,15 @@ ProcedureButton::ProcedureButton(const utf8 &name, const function<void ()> &valu
 
 const shared_ptr<Widget> &ProcedureButton::GetFaceWidget() const
 {
-	return mButtonBase->GetFaceWidget();
+	return mInnerWidget->GetFaceWidget();
 }
 
 void ProcedureButton::SetFaceWidget(const shared_ptr<Widget> &faceWidget)
 {
-	mButtonBase->SetFaceWidget(faceWidget);
-}
-
-void ProcedureButton::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
-{
-	mButtonBase->SetSize(newSize);
+	mInnerWidget->SetFaceWidget(faceWidget);
 }
 
 void ProcedureButton::HandleThemeChanged()
 {
-	mButtonBase->SetMaxTravel(GetTheme()->GetButtonMaxTravel());
+	mInnerWidget->SetMaxTravel(GetTheme()->GetButtonMaxTravel());
 }

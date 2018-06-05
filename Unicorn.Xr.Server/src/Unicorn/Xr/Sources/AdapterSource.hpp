@@ -133,6 +133,7 @@ namespace Sources
 			}
 		public:
 			// TODO: If Casting SFINAEs, use to_string.
+			// TODO: Utils should have a cast that utilzied to_string if needed.
 			template <typename U>
 			AdapterSource(std::shared_ptr<Source<U>> inner) :
 				AdapterSource(inner, [](auto &&u){ return T(u); }, [](auto &&t){ return U(t); })

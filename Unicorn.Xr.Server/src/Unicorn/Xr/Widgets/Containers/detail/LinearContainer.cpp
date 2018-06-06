@@ -125,7 +125,7 @@ void LinearContainer<BaseContainer>::AddWidgetImpl
 {
 	if
 	(
-		widget->GetIsAutoSized() and
+		!widget->GetIsAutoSized() and
 		((alongSizeMode != AlongSizeMode::Manual) or (acrossSizeMode != AcrossSizeMode::Manual))
 	)
 		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");

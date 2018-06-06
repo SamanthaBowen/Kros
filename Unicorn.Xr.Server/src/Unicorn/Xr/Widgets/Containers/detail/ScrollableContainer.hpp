@@ -1,0 +1,140 @@
+#ifndef Unicorn_Xr_Widgets_Containers_detail_ScrollableContainer_hpp
+#define Unicorn_Xr_Widgets_Containers_detail_ScrollableContainer_hpp
+
+#include <memory>
+#include <unordered_map>
+
+#include <boost/qvm/vec.hpp>
+#include <boost/signals2/connection.hpp>
+
+#include <Unicorn/Utils/Text/utf.hpp>
+
+#include "Unicorn/Xr/SizeSpecs.hpp"
+#include "Unicorn/Xr/Geometry/Box.hpp"
+#include "Unicorn/Xr/Gestures/Grab.hpp"
+#include "Unicorn/Xr/Gestures/RelativeGrab.hpp"
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace Widgets
+{
+	class Widget;
+
+	namespace Containers
+	{
+	namespace detail
+	{
+		template <typename BaseContainer>
+		class ScrollableContainer :
+			public BaseContainer
+		{
+			// TODO: Prevent setting IsUserArrangable to true.
+
+			public:
+				enum class SizeMode
+				{
+					Preferred,
+					Manual
+				};
+
+				ScrollableContainer(const Utils::Text::utf8 &name);
+				virtual ~ScrollableContainer() = default;
+
+				virtual bool GetGrabTargetable() const override;
+
+				template <typename W>
+				const std::shared_ptr<W> &SetWidget(const std::shared_ptr<W> &widget);
+
+				template <typename W>
+				const std::shared_ptr<W> &SetWidget(const std::shared_ptr<W> &widget, SizeMode sizeMode);
+
+				void RemoveWidget(const std::shared_ptr<Widget> &widget);
+
+				SizeMode GetWidgetSizeMode() const;
+				void SetWidgetSizeMode(SizeMode sizeMode);
+
+
+			protected:
+				boost::qvm::vec<double, 3> GetScrollPosition() const;
+				void SetScrollPosition(const boost::qvm::vec<double, 3> &scrollPosition);
+				boost::qvm::vec<double, 3> GetScrollWindowSize() const;
+				boost::qvm::vec<double, 3> GetScrollContentSize() const;
+
+				template <typename H>
+				boost::signals2::connection AddScrollPositionChangedHandler(H &&handler)
+				{
+					return mScrollPositionChanged.connect(std::forward<H>(handler));
+				}
+			private:
+				struct WidgetInfo
+				{
+					SizeMode SizeMode;
+
+					WidgetInfo();
+					explicit WidgetInfo(enum SizeMode sizeMode);
+				};
+
+				struct GrabInfo
+				{
+					std::shared_ptr<Gestures::RelativeGrab> Relative;
+					boost::signals2::scoped_connection PoseChangedConnection;
+
+					GrabInfo(const std::shared_ptr<Gestures::RelativeGrab> &relative, boost::signals2::connection &&poseChangedConnection) :
+						Relative(relative),
+						PoseChangedConnection(std::move(poseChangedConnection))
+					{
+					}
+				};
+
+				boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)>
+				mScrollPositionChanged;
+
+				std::shared_ptr<Widget> mWidget;
+				WidgetInfo mWidgetInfo;
+
+				std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;
+
+				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+
+				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
+				virtual void HandleGrabEnded(const std::shared_ptr<Gestures::Grab> &grab) override;
+
+				void SetWidgetImpl(const std::shared_ptr<Widget> &widget);
+				void SetWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
+
+				virtual void HandleWidgetSizeSpecsChanged(const std::shared_ptr<Widget> &widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs) override;
+				virtual void HandleWidgetIsAutoSizedChanged(const std::shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized) override;
+				virtual void HandleWidgetMovedOrResized(const std::shared_ptr<Widget> &widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
+				virtual void HandleWidgetReleased(const std::shared_ptr<Widget> &widget) override;
+
+				void HandleGrabMove(std::shared_ptr<Gestures::Grab> grab, const Pose &oldPose, const Pose &newPose);
+
+				void UpdateSizeSpecs();
+				void UpdateWidgetRules();
+				void UpdateWidgetSize();
+		};
+
+		template <typename BaseContainer>
+		template <typename W>
+		const std::shared_ptr<W> &ScrollableContainer<BaseContainer>::SetWidget(const std::shared_ptr<W> &widget)
+		{
+			SetWidgetImpl(widget);
+			return widget;
+		}
+
+		template <typename BaseContainer>
+		template <typename W>
+		const std::shared_ptr<W> &ScrollableContainer<BaseContainer>::SetWidget(const std::shared_ptr<W> &widget, SizeMode sizeMode)
+		{
+			SetWidgetImpl(widget, sizeMode);
+			return widget;
+		}
+	}
+	}
+}
+}
+}
+
+#endif

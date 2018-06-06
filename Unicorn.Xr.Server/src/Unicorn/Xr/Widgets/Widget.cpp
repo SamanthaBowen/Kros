@@ -90,9 +90,11 @@ void Widget::SetSize(const vec<double, 3> &size)
 		if (!X(resizable) || !Y(resizable) || !Z(resizable))
 			throw logic_error("Widget's Container does not allow resizing of Widget along certain dimensions.");
 	}
-
-	if (mIsAutoSized)
-		SetIsAutoSized(false);
+	else
+	{
+		if (mIsAutoSized)
+			SetIsAutoSized(false);
+	}
 
 	SetSizeInternal(size);
 }

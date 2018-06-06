@@ -40,6 +40,9 @@ namespace Widgets
 				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, bool keepBox = false);
 
 				template <typename W>
+				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, SizeMode sizeMode);
+
+				template <typename W>
 				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, const Geometry::Box &box);
 
 				void RemoveWidget(const std::shared_ptr<Widget> &widget);
@@ -58,6 +61,7 @@ namespace Widgets
 
 				std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mWidgetInfos;
 
+				void AddWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
 				void AddWidgetImpl(const std::shared_ptr<Widget> &widget, bool keepBox);
 				void AddWidgetImpl(const std::shared_ptr<Widget> &widget, const Geometry::Box &box);
 
@@ -76,6 +80,14 @@ namespace Widgets
 		inline FreeformContainer<BaseContainer>::WidgetInfo::WidgetInfo(enum SizeMode sizeMode) :
 			SizeMode(sizeMode)
 		{
+		}
+
+		template <typename BaseContainer>
+		template <typename W>
+		const std::shared_ptr<W> &FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, SizeMode sizeMode)
+		{
+			AddWidgetImpl(widget, sizeMode);
+			return widget;
 		}
 
 		template <typename BaseContainer>

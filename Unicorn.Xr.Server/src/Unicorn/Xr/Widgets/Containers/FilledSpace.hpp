@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Widgets_Containers_detail_FilledSpace_hpp
-#define Unicorn_Xr_Widgets_Containers_detail_FilledSpace_hpp
+#ifndef Unicorn_Xr_Widgets_Containers_FilledSpace_hpp
+#define Unicorn_Xr_Widgets_Containers_FilledSpace_hpp
 
 #include <memory>
 #include <unordered_map>

@@ -127,6 +127,22 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widge
 }
 
 template <typename BaseContainer>
+void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode sizeMode)
+{
+	// TODO: Exception if Size Mode is not manual but widget is not Auto Sized.
+
+	switch (sizeMode)
+	{
+		case SizeMode::Preferred:
+			AddWidgetImpl(widget, false);
+			return;
+		case SizeMode::Manual:
+			AddWidgetImpl(widget, true);
+			return;
+	}
+}
+
+template <typename BaseContainer>
 void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget, const Box &box)
 {
 	BaseContainer::AddWidgetInternal(widget);

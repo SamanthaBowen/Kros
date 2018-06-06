@@ -42,6 +42,8 @@
 #include "Unicorn/Xr/Widgets/Containers/LinearPanel.hpp"
 #include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
 #include "Unicorn/Xr/Widgets/Containers/BookContainer.hpp"
+#include "Unicorn/Xr/Widgets/Containers/ScrollableSpace.hpp"
+#include "Unicorn/Xr/Widgets/Containers/ScrollablePanel.hpp"
 
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/PictureView.hpp"
@@ -112,9 +114,29 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	}
 	*/
 
-	auto bookPanel = yield_shared(new BookPanel());
-	superspace->AddWidget(bookPanel);
-	bookPanel->SetPose(0.0, 0.0, -0.75);
+	utf8 text =
+		"0123456789ABCDEF" "\n"
+		"1              E" "\n"
+		"2 +----------+ D" "\n"
+		"3 | MUSIC 07 | C" "\n"
+		"4 | -------- | B" "\n"
+		"5 | 0 Do 000 | A" "\n"
+		"6 | 1 Re 001 | 9" "\n"
+		"7 | 2 Me 010 | 8" "\n"
+		"8 | 3 Fa 011 | 7" "\n"
+		"9 | 4 So 100 | 6" "\n"
+		"A | 5 La 101 | 5" "\n"
+		"B | 6 Te 110 | 4" "\n"
+		"C | 7 Xx 111 | 3" "\n"
+		"D +----------+ 2" "\n"
+		"E              1" "\n"
+		"FEDCBA9876543210";
+
+	auto scrollableContainer = yield_shared(new ScrollablePanel());
+	superspace->AddWidget(scrollableContainer, FreeformSpace::SizeMode::Manual);
+	scrollableContainer->SetPose(0.0, 0.0, -0.75);
+	scrollableContainer->SetSize(0.1, 0.1, 0.01);
+	scrollableContainer->SetWidget(yield_shared(new Label("l", text)));
 
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
 	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();

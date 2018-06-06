@@ -1,13 +1,9 @@
 #include "FilledSpace.hpp"
 
-#include <boost/algorithm/clamp.hpp>
-
 #include "Unicorn/Xr/Widgets/Compartment.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Space.hpp"
 
 using namespace std;
-
-using namespace boost::algorithm;
 using namespace boost::qvm;
 
 using namespace Unicorn::Utils::Text;

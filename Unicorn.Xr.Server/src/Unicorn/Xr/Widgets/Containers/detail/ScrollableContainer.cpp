@@ -1,8 +1,11 @@
 #include "ScrollableContainer.hpp"
 
+#include "Unicorn/Xr/Sources/PropertySource.hpp"
+
 #include "Unicorn/Xr/Widgets/Compartment.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Panel.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Space.hpp"
+#include "Unicorn/Xr/Widgets/Features/RangeSlider.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -10,11 +13,14 @@ using namespace boost::qvm;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Containers::detail;
+using namespace Unicorn::Xr::Widgets::Features;
 
 template <typename BaseContainer>
 inline ScrollableContainer<BaseContainer>::WidgetInfo::WidgetInfo(enum SizeMode sizeMode) :
@@ -28,10 +34,145 @@ inline ScrollableContainer<BaseContainer>::WidgetInfo::WidgetInfo() :
 {
 }
 
+namespace
+{
+	struct Xdim
+	{
+		static constexpr ContentDirection Direction = ContentDirection::Right;
+		//static constexpr const char *Name = "X";
+
+		template <typename V> static auto &A(V &&v) { return X(v); }
+		template <typename V> static auto A(const V &v) { return X(v); }
+	};
+
+	struct Ydim
+	{
+		static constexpr ContentDirection Direction = ContentDirection::Up;
+		//static constexpr const char *Name = "Y";
+
+		template <typename V> static auto &A(V &&v) { return Y(v); }
+		template <typename V> static auto A(const V &v) { return Y(v); }
+	};
+
+	struct Zdim
+	{
+		static constexpr ContentDirection Direction = ContentDirection::Right;
+		//static constexpr const char *Name = "Z";
+
+		template <typename V> static auto &A(V &&v) { return Z(v); }
+		template <typename V> static auto A(const V &v) { return Z(v); }
+	};
+
+	using Vec3Range = vec<pair<double, double>, 3>;
+
+	Vec3Range ToRange(const vec<double, 3> &position, const vec<double, 3> &windowSize)
+	{
+		const auto windowSizeHalf = windowSize/2;
+
+		return
+			{
+				pair<double, double> { X(position) - X(windowSizeHalf), X(position) + X(windowSizeHalf) },
+				pair<double, double> { Y(position) - Y(windowSizeHalf), Y(position) + Y(windowSizeHalf) },
+				pair<double, double> { Z(position) - Z(windowSizeHalf), Z(position) + Z(windowSizeHalf) }
+			};
+	}
+}
+
+template <typename BaseContainer>
+template <typename Dim>
+shared_ptr<Source<pair<double, double>>> ScrollableContainer<BaseContainer>::CreateScrollValueSource()
+{
+	return
+		make_shared<PropertySource<pair<double, double>>>
+		(
+			[this]()
+			{
+				return Dim::A(ToRange(GetScrollPosition(), GetScrollWindowSize()));
+			},
+			[this](auto &&newValue)
+			{
+				vec<double, 3> pos = GetScrollPosition();
+				Dim::A(pos) = (newValue.second - newValue.first)/2;
+
+				SetScrollPosition(pos);
+			},
+			[this](auto &&handler)
+			{
+				return
+					mScrollRangeChanged.connect
+					(
+						[handler { std::move(handler) }](auto &&o, auto &&n)
+						{
+							handler(Dim::A(o), Dim::A(n));
+						}
+					);
+			}
+		);
+}
+
+template <typename BaseContainer>
+template <typename Dim>
+shared_ptr<Source<double>> ScrollableContainer<BaseContainer>::CreateScrollBoundSource(double factor)
+{
+	return
+		make_shared<PropertySource<double>>
+		(
+			[this, factor]()
+			{
+				return factor * Dim::A(GetScrollContentSize())/2;
+			},
+			nullptr,
+			[this, factor](auto &&handler)
+			{
+				return
+					mScrollContentSizeChanged.connect
+					(
+						[handler { std::move(handler) }, factor](auto &&o, auto &&n)
+						{
+							handler(factor * Dim::A(o)/2, factor * Dim::A(n)/2);
+						}
+					);
+			}
+		);
+}
+
+template <typename BaseContainer>
+template <typename Dim>
+shared_ptr<RangeSlider> ScrollableContainer<BaseContainer>::CreateScrollBar()
+{
+	auto scrollBar =
+		yield_shared
+		(
+			new RangeSlider
+			(
+				CreateScrollValueSource<Dim>(),
+				CreateScrollBoundSource<Dim>(-1),
+				CreateScrollBoundSource<Dim>(1),
+				Dim::Direction
+			)
+		);
+
+	BaseContainer::AddChild(scrollBar);
+
+	scrollBar->AddSizeSpecsChangedHandler
+	(
+		[this](auto &&o, auto &&n)
+		{
+			UpdateScrollBars();
+		}
+	);
+
+	return scrollBar;
+}
+
 template <typename BaseContainer>
 ScrollableContainer<BaseContainer>::ScrollableContainer(const utf8 &name) :
-BaseContainer(name)
+	BaseContainer(name),
+	mScrollBarX(CreateScrollBar<Xdim>()),
+	mScrollBarY(CreateScrollBar<Ydim>()),
+	mScrollBarZ(CreateScrollBar<Zdim>())
 {
+	UpdateScrollBars();
 }
 
 template <typename BaseContainer>
@@ -55,8 +196,11 @@ void ScrollableContainer<BaseContainer>::SetWidgetImpl(const std::shared_ptr<Wid
 	if (!widget->GetIsAutoSized() and (mode != SizeMode::Manual))
 		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
 
+	vec<double, 3> oldScrollContentSize = { 0, 0, 0 };
+
 	if (mWidget)
 	{
+		oldScrollContentSize = BaseContainer::GetArrangementSize(mWidget);
 		SetScrollPosition({0, 0, 0});
 		BaseContainer::RemoveWidgetInternal(mWidget);
 	}
@@ -68,7 +212,10 @@ void ScrollableContainer<BaseContainer>::SetWidgetImpl(const std::shared_ptr<Wid
 	{
 		BaseContainer::AddWidgetInternal(widget);
 		SetScrollPosition({0, 0, 0});
+		mScrollContentSizeChanged(oldScrollContentSize, BaseContainer::GetArrangementSize(mWidget));
 	}
+	else
+		mScrollContentSizeChanged(oldScrollContentSize, {0, 0, 0});
 
 	UpdateWidgetRules();
 	UpdateWidgetSize();
@@ -140,31 +287,50 @@ vec<double, 3> ScrollableContainer<BaseContainer>::GetScrollPosition() const
 		return { 0, 0, 0 };
 }
 
+namespace
+{
+	vec<double, 3> ClampScrollPosition
+	(
+		const vec<double, 3> &position,
+		const vec<double, 3> &windowSize,
+		const vec<double, 3> &contentSize
+	)
+	{
+		auto maxOffset = (contentSize - windowSize)/2;
+		X(maxOffset) = max(0.0, X(maxOffset));
+		Y(maxOffset) = max(0.0, Y(maxOffset));
+		Z(maxOffset) = max(0.0, Z(maxOffset));
+
+		return
+			{
+				clamp(X(position), -X(maxOffset), X(maxOffset)),
+				clamp(Y(position), -Y(maxOffset), Y(maxOffset)),
+				clamp(Z(position), -Z(maxOffset), Z(maxOffset))
+			};
+	}
+}
+
 template <typename BaseContainer>
 void ScrollableContainer<BaseContainer>::SetScrollPosition(const vec<double, 3> &scrollPosition)
 {
-	auto maxOffset = (GetScrollContentSize() - GetScrollWindowSize())/2;
-	X(maxOffset) = max(0.0, X(maxOffset));
-	Y(maxOffset) = max(0.0, Y(maxOffset));
-	Z(maxOffset) = max(0.0, Z(maxOffset));
+	const auto scrollWindowSize = GetScrollWindowSize();
 
-	auto newScrollPosition = scrollPosition;
-	X(newScrollPosition) = clamp(X(newScrollPosition), -X(maxOffset), X(maxOffset));
-	Y(newScrollPosition) = clamp(Y(newScrollPosition), -Y(maxOffset), Y(maxOffset));
-	Z(newScrollPosition) = clamp(Z(newScrollPosition), -Z(maxOffset), Z(maxOffset));
+	const auto newScrollPosition =
+		ClampScrollPosition(scrollPosition, scrollWindowSize, GetScrollContentSize());
 
-	const auto oldScrollPosition = GetScrollPosition();
+	const auto oldScrollPosition = exchange(mScrollPosition, newScrollPosition);
 
 	if (oldScrollPosition != newScrollPosition)
 	{
-		if (mWidget)
-		{
-			BaseContainer::SetArrangementPose(mWidget, Pose(-newScrollPosition));
+		UpdateWidgetPose();
 
-			mScrollPositionChanged(oldScrollPosition, newScrollPosition);
-		}
-		else
-			mScrollPositionChanged(oldScrollPosition, newScrollPosition);
+		mScrollRangeChanged
+		(
+			ToRange(oldScrollPosition, scrollWindowSize),
+			ToRange(newScrollPosition, scrollWindowSize)
+		);
+
+		mScrollPositionChanged(oldScrollPosition, newScrollPosition);
 	}
 }
 
@@ -184,10 +350,30 @@ vec<double, 3> ScrollableContainer<BaseContainer>::GetScrollContentSize() const
 }
 
 template <typename BaseContainer>
+void ScrollableContainer<BaseContainer>::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
+{
+	UpdateScrollBars();
+}
+
+template <typename BaseContainer>
 void ScrollableContainer<BaseContainer>::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
-	// HACK: Hack to clamp position.
-	SetScrollPosition(GetScrollPosition());
+	UpdateScrollBars();
+
+	const auto newScrollPosition =
+		ClampScrollPosition(GetScrollPosition(), GetScrollWindowSize(), GetScrollContentSize());
+
+	const auto oldScrollPosition = exchange(mScrollPosition, newScrollPosition);
+
+	// TODO: Don't use direct sizes.
+	mScrollRangeChanged(ToRange(oldScrollPosition, oldSize), ToRange(newScrollPosition, newSize));
+
+	if (oldScrollPosition != newScrollPosition)
+	{
+		UpdateWidgetPose();
+
+		mScrollPositionChanged(oldScrollPosition, newScrollPosition);
+	}
 }
 
 template <typename BaseContainer>
@@ -207,7 +393,10 @@ template <typename BaseContainer>
 void ScrollableContainer<BaseContainer>::HandleWidgetMovedOrResized(const shared_ptr<Widget> &widget, const Box &oldArragementBox, const Box &newArrangementBox)
 {
 	if (oldArragementBox.Size != newArrangementBox.Size)
+	{
+		mScrollContentSizeChanged(oldArragementBox.Size, newArrangementBox.Size);
 		UpdateSizeSpecs();
+	}
 }
 
 template <typename BaseContainer>
@@ -300,6 +489,133 @@ void ScrollableContainer<BaseContainer>::UpdateSizeSpecs()
 	}
 
 	BaseContainer::SetSizeSpecs(sizeSpecs);
+}
+
+template <typename BaseContainer>
+void ScrollableContainer<BaseContainer>::UpdateWidgetPose()
+{
+	if (mWidget)
+		BaseContainer::SetArrangementPose(mWidget, Pose(-mScrollPosition));
+}
+
+namespace
+{
+	inline void UpdateScrollBarSizePart1(const shared_ptr<RangeSlider> &scollBar)
+	{
+		if (scollBar)
+		{
+			const auto scrollBarPrfSize =
+				scollBar->GetPreferredSize();
+
+			scollBar->SetSize
+			(
+				X(scrollBarPrfSize),
+				Y(scrollBarPrfSize),
+				Z(scrollBarPrfSize)
+			);
+		}
+	}
+}
+
+template <typename BaseContainer>
+void ScrollableContainer<BaseContainer>::UpdateScrollBars()
+{
+	const auto size = BaseContainer::GetSize();
+	const auto flow = BaseContainer::GetFlow();
+	const auto horLinearDir = flow.GetHorizontalDirection();
+	const auto verLinearDir = flow.GetVerticalDirection();
+
+	UpdateScrollBarSizePart1(mScrollBarX);
+	UpdateScrollBarSizePart1(mScrollBarY);
+	UpdateScrollBarSizePart1(mScrollBarZ);
+
+	vec<double, 3> scrollBarXSize = { 0, 0, 0 };
+	vec<double, 3> scrollBarYSize = { 0, 0, 0 };
+	vec<double, 3> scrollBarZSize = { 0, 0, 0 };
+
+	if (mScrollBarX)
+		scrollBarXSize = mScrollBarX->GetSize();
+	if (mScrollBarY)
+		scrollBarYSize = mScrollBarY->GetSize();
+	if (mScrollBarZ)
+		scrollBarZSize = mScrollBarZ->GetSize();
+
+	if (mScrollBarX)
+	{
+		const auto scrollBarPrfSize =
+			mScrollBarX->GetPreferredSize();
+
+		const auto gap = X(scrollBarYSize);
+
+		mScrollBarX->SetSize
+		(
+			X(size) - gap,
+			Y(scrollBarPrfSize),
+			Z(scrollBarPrfSize)
+		);
+
+		const auto offset = (size - mScrollBarX->GetSize())/2;
+
+		mScrollBarX->SetPosition
+		(
+			-int8_t(horLinearDir) * gap,
+			int8_t(verLinearDir) * Y(offset),
+			Z(offset)
+		);
+	}
+
+	if (mScrollBarY)
+	{
+		const auto scrollBarPrfSize =
+			mScrollBarY->GetPreferredSize();
+
+		const auto gap = Y(scrollBarXSize);
+
+		mScrollBarY->SetSize
+		(
+			X(scrollBarPrfSize),
+			Y(size) - gap,
+			Z(scrollBarPrfSize)
+		);
+
+		const auto offset = (size - mScrollBarY->GetSize())/2;
+
+		mScrollBarY->SetPosition
+		(
+			int8_t(horLinearDir) * X(offset),
+			-int8_t(verLinearDir) * gap,
+			Z(offset)
+		);
+	}
+
+	if (mScrollBarZ)
+	{
+		const auto scrollBarPrfSize =
+			mScrollBarZ->GetPreferredSize();
+
+		const auto gap =
+			max
+			(
+				Z(scrollBarXSize),
+				Z(scrollBarYSize)
+			);
+
+		mScrollBarZ->SetSize
+		(
+			X(scrollBarPrfSize),
+			Y(scrollBarPrfSize),
+			Z(size) - gap
+		);
+
+		const auto offset = (size - mScrollBarZ->GetSize())/2;
+
+		mScrollBarZ->SetPosition
+		(
+			int8_t(horLinearDir) * X(offset),
+			int8_t(verLinearDir) * Y(offset),
+			-gap
+		);
+	}
 }
 
 template <typename BaseContainer>

@@ -50,6 +50,33 @@ RangeSlider::RangeSlider(const utf8 &name, const shared_ptr<Source<pair<double, 
 {
 }
 
+RangeSlider::RangeSlider
+(
+	const utf8 &name,
+	const shared_ptr<Source<std::pair<double, double>>> &source,
+	ContentDirection direction
+) :
+	RangeSlider
+	(
+		name, source,
+		make_shared<StorageSource<double>>(0.0),
+		make_shared<StorageSource<double>>(1.0),
+		direction
+	)
+{
+}
+
+RangeSlider::RangeSlider
+(
+	const shared_ptr<Source<pair<double, double>>> &source,
+	const shared_ptr<Source<double>> &minimumSource,
+	const shared_ptr<Source<double>> &maximumSource,
+	ContentDirection direction
+) :
+	RangeSlider("Unnamed Range Slider", source, minimumSource, maximumSource, direction)
+{
+}
+
 namespace
 {
 	void NoopDelete(void *ptr)
@@ -61,9 +88,11 @@ RangeSlider::RangeSlider
 (
 	const utf8 &name,
 	const shared_ptr<Source<pair<double, double>>> &source,
+	const shared_ptr<Source<double>> &minimumSource,
+	const shared_ptr<Source<double>> &maximumSource,
 	ContentDirection direction
 ) :
-	WrapperFeature(name, source, direction),
+	WrapperFeature(name, source, minimumSource, maximumSource, direction),
 	mHandleLower
 	(
 		mInnerWidget->CreateEndHandle

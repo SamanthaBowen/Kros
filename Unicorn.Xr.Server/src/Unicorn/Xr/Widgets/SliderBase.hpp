@@ -42,6 +42,21 @@ namespace Widgets
 			SliderBase(Flow::ContentDirection direction);
 			SliderBase(const Utils::Text::utf8 &name, Flow::ContentDirection direction);
 
+			SliderBase
+			(
+				const std::shared_ptr<Sources::Source<double>> &minimumSource,
+				const std::shared_ptr<Sources::Source<double>> &maximumSource,
+				Flow::ContentDirection direction
+			);
+
+			SliderBase
+			(
+				const Utils::Text::utf8 &name,
+				const std::shared_ptr<Sources::Source<double>> &minimumSource,
+				const std::shared_ptr<Sources::Source<double>> &maximumSource,
+				Flow::ContentDirection direction
+			);
+
 			Flow::ContentDirection GetDirection() const;
 			void SetDirection(const Flow::ContentDirection &direction);
 			std::shared_ptr<Sources::Source<Flow::ContentDirection>> GetDirectionSource() const;

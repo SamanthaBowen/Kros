@@ -29,8 +29,25 @@ namespace Features
 
 			RangeSlider
 			(
+				const std::shared_ptr<Sources::Source<std::pair<double, double>>> &source,
+				const std::shared_ptr<Sources::Source<double>> &minimumSource,
+				const std::shared_ptr<Sources::Source<double>> &maximumSource,
+				Flow::ContentDirection direction
+			);
+
+			RangeSlider
+			(
 				const Utils::Text::utf8 &name,
 				const std::shared_ptr<Sources::Source<std::pair<double, double>>> &source,
+				Flow::ContentDirection direction
+			);
+
+			RangeSlider
+			(
+				const Utils::Text::utf8 &name,
+				const std::shared_ptr<Sources::Source<std::pair<double, double>>> &source,
+				const std::shared_ptr<Sources::Source<double>> &minimumSource,
+				const std::shared_ptr<Sources::Source<double>> &maximumSource,
 				Flow::ContentDirection direction
 			);
 

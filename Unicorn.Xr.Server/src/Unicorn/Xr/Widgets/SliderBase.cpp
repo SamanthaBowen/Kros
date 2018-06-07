@@ -30,10 +30,37 @@ SliderBase::SliderBase(ContentDirection direction) :
 }
 
 SliderBase::SliderBase(const utf8 &name, ContentDirection direction) :
+	SliderBase
+	(
+		name,
+		make_shared<StorageSource<double>>(0.0),
+		make_shared<StorageSource<double>>(1.0),
+		direction
+	)
+{
+}
+
+SliderBase::SliderBase
+(
+	const shared_ptr<Source<double>> &minimumSource,
+	const shared_ptr<Source<double>> &maximumSource,
+	ContentDirection direction
+) :
+	SliderBase("Slider Base", minimumSource, maximumSource, direction)
+{
+}
+
+SliderBase::SliderBase
+(
+	const utf8 &name,
+	const shared_ptr<Source<double>> &minimumSource,
+	const shared_ptr<Source<double>> &maximumSource,
+	ContentDirection direction
+) :
 	Widget(name),
 	mDirectionSource(direction),
-	mMinimumSource(make_shared<StorageSource<double>>(0.0)),
-	mMaximumSource(make_shared<StorageSource<double>>(1.0)),
+	mMinimumSource(minimumSource),
+	mMaximumSource(maximumSource),
 	mSnapsToTicksSource(make_shared<StorageSource<bool>>(false)),
 	mTrackStart(AddChild(yield_shared(new Plane(true)))),
 	mTrackEnd(AddChild(yield_shared(new Plane(true)))),

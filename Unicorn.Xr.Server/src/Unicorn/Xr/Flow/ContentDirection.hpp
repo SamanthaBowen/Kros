@@ -43,6 +43,9 @@ namespace Flow
 			static const ContentDirection Left;			//!< The physcial/visual left direction.
 			static const ContentDirection Right;		//!< The physcial/visual right direction.
 
+			static const ContentDirection Front;		//!< The physcial/visual front direction.
+			static const ContentDirection Back;			//!< The physcial/visual back direction.
+
 			static const ContentDirection Previous;		//!< The logical previous direction.
 			static const ContentDirection Next;			//!< The logical next direction.
 			static const ContentDirection PreviousLine;	//!< The logical previous line direction.
@@ -115,6 +118,20 @@ namespace Flow
 		(
 			ContentAxis::X,
 			ContentLinearDirection::Increasing
+		);
+
+	inline constexpr const ContentDirection ContentDirection::Front =
+		ContentDirection
+		(
+			ContentAxis::Z,
+			ContentLinearDirection::Increasing
+		);
+
+	inline constexpr const ContentDirection ContentDirection::Back =
+		ContentDirection
+		(
+			ContentAxis::Z,
+			ContentLinearDirection::Decreasing
 		);
 
 	inline constexpr const ContentDirection ContentDirection::Previous =
@@ -260,14 +277,14 @@ namespace Flow
 							ContentDirection
 							(
 								ContentAxis::LogicalPrimary,
-								ContentLinearDirection(char(flow.PrimaryLinearDirection) * char(LinearDirection))
+								ContentLinearDirection(int8_t(flow.PrimaryLinearDirection) * int8_t(LinearDirection))
 							);
 					case ContentOrientation::Vertical:
 						return
 							ContentDirection
 							(
 								ContentAxis::LogicalSecondary,
-								ContentLinearDirection(char(flow.SecondaryLinearDirection) * char(LinearDirection))
+								ContentLinearDirection(int8_t(flow.SecondaryLinearDirection) * int8_t(LinearDirection))
 							);
 					case ContentOrientation::Auto:
 						throw std::invalid_argument("ContentDirection::GetLogicalDirection expects an exact Content Flow.");
@@ -283,14 +300,14 @@ namespace Flow
 							ContentDirection
 							(
 								ContentAxis::LogicalSecondary,
-								ContentLinearDirection(char(flow.SecondaryLinearDirection) * char(LinearDirection))
+								ContentLinearDirection(int8_t(flow.SecondaryLinearDirection) * int8_t(LinearDirection))
 							);
 					case ContentOrientation::Vertical:
 						return
 							ContentDirection
 							(
 								ContentAxis::LogicalPrimary,
-								ContentLinearDirection(char(flow.PrimaryLinearDirection) * char(LinearDirection))
+								ContentLinearDirection(int8_t(flow.PrimaryLinearDirection) * int8_t(LinearDirection))
 							);
 					case ContentOrientation::Auto:
 						throw std::invalid_argument("ContentDirection::GetLogicalDirection expects an exact Content Flow.");
@@ -303,7 +320,7 @@ namespace Flow
 					ContentDirection
 					(
 						ContentAxis::LogicalTertiary,
-						ContentLinearDirection(-char(LinearDirection))
+						ContentLinearDirection(-int8_t(LinearDirection))
 					);
 				break;
 		}
@@ -328,14 +345,14 @@ namespace Flow
 							ContentDirection
 							(
 								ContentAxis::X,
-								ContentLinearDirection(char(flow.PrimaryLinearDirection) * char(LinearDirection))
+								ContentLinearDirection(int8_t(flow.PrimaryLinearDirection) * int8_t(LinearDirection))
 							);
 					case ContentOrientation::Vertical:
 						return
 							ContentDirection
 							(
 								ContentAxis::Y,
-								ContentLinearDirection(char(flow.PrimaryLinearDirection) * char(LinearDirection))
+								ContentLinearDirection(int8_t(flow.PrimaryLinearDirection) * int8_t(LinearDirection))
 							);
 					case ContentOrientation::Auto:
 						throw std::invalid_argument("ContentDirection::GetPhysicalDirection expects an exact Content Flow.");
@@ -351,14 +368,14 @@ namespace Flow
 							ContentDirection
 							(
 								ContentAxis::Y,
-								ContentLinearDirection(char(flow.SecondaryLinearDirection) * char(LinearDirection))
+								ContentLinearDirection(int8_t(flow.SecondaryLinearDirection) * int8_t(LinearDirection))
 							);
 					case ContentOrientation::Vertical:
 						return
 							ContentDirection
 							(
 								ContentAxis::X,
-								ContentLinearDirection(char(flow.SecondaryLinearDirection) * char(LinearDirection))
+								ContentLinearDirection(int8_t(flow.SecondaryLinearDirection) * int8_t(LinearDirection))
 							);
 					case ContentOrientation::Auto:
 						throw std::invalid_argument("ContentDirection::GetPhysicalDirection expects an exact Content Flow.");
@@ -371,7 +388,7 @@ namespace Flow
 					ContentDirection
 					(
 						ContentAxis::Z,
-						ContentLinearDirection(-char(LinearDirection))
+						ContentLinearDirection(-int8_t(LinearDirection))
 					);
 				break;
 		}
@@ -381,7 +398,7 @@ namespace Flow
 
 	inline double ContentDirection::GetDirectedComponentOf(const boost::qvm::vec<double, 3> &v) const
 	{
-		return char(LinearDirection) * GetAxisAlignedComponentOf(v);
+		return int8_t(LinearDirection) * GetAxisAlignedComponentOf(v);
 	}
 
 	inline double ContentDirection::GetAxisAlignedComponentOf(const boost::qvm::vec<double, 3> &v) const

@@ -21,7 +21,7 @@ using namespace Unicorn::Xr::Widgets::detail;
 SliderHandle::SliderHandle(shared_ptr<Source<pair<double, double>>> boundsSource) :
 	mCube(AddChild(yield_shared(new Cube()))),
 	mIsEnabled(true),
-	mOrientation(ContentOrientation::Horizontal),
+	mAxis(ContentAxis::X),
 	mMinPa(),
 	mMaxPa(),
 	mGrabMoveExcess(0.0),
@@ -49,14 +49,15 @@ void SliderHandle::SetIsEnabled(bool isEnabled)
 	mIsEnabled = isEnabled;
 }
 
-ContentOrientation SliderHandle::GetFlowOrientation() const
+ContentAxis SliderHandle::GetFlowAxis() const
 {
-	return mOrientation;
+	return mAxis;
 }
 
-void SliderHandle::SetFlowOrientation(ContentOrientation orientation)
+void SliderHandle::SetFlowAxis(ContentAxis axis)
 {
-	mOrientation = orientation;
+	mAxis = axis;
+	UpdateParts();
 }
 
 double SliderHandle::GetMinimumNocrash() const

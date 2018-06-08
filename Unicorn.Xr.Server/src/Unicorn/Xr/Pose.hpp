@@ -53,6 +53,9 @@ namespace Xr
 			boost::qvm::vec<double, 3> Position;
 			boost::qvm::quat<double> Orientation;
 
+			bool operator==(const Pose &rhs) const;
+			bool operator!=(const Pose &rhs) const;
+
 			/*!
 				\return The transformation matrix from the self/local space to the parent space.
 			*/
@@ -92,18 +95,18 @@ namespace Xr
 			}
 	};
 
-	inline bool operator==(const Pose &left, const Pose &right)
+	inline bool Pose::operator==(const Pose &rhs) const
 	{
 		return
-			(left.Position == right.Position) &&
-			(left.Orientation == right.Orientation);
+			(Position == rhs.Position) &&
+			(Orientation == rhs.Orientation);
 	}
 
-	inline bool operator!=(const Pose &left, const Pose &right)
+	inline bool Pose::operator!=(const Pose &rhs) const
 	{
 		return
-			(left.Position != right.Position) ||
-			(left.Orientation != right.Orientation);
+			(Position != rhs.Position) ||
+			(Orientation != rhs.Orientation);
 	}
 
 	inline Pose operator*(const Pose &left, const Pose &right)

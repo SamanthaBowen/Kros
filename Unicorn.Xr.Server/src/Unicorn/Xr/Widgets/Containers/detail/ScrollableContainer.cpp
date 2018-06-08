@@ -56,7 +56,7 @@ namespace
 
 	struct Zdim
 	{
-		static constexpr ContentDirection Direction = ContentDirection::Right;
+		static constexpr ContentDirection Direction = ContentDirection::Front;
 		//static constexpr const char *Name = "Z";
 
 		template <typename V> static auto &A(V &&v) { return Z(v); }
@@ -76,6 +76,18 @@ namespace
 				pair<double, double> { Z(position) - Z(windowSizeHalf), Z(position) + Z(windowSizeHalf) }
 			};
 	}
+
+	Vec3Range ClampRange(const Vec3Range &range, const vec<double, 3> &contentSize)
+	{
+		const auto contentSizeHalf = contentSize/2;
+
+		return
+			{
+				pair<double, double> { max(-X(contentSizeHalf), X(range).first), min(X(range).second, X(contentSizeHalf)) },
+				pair<double, double> { max(-Y(contentSizeHalf), Y(range).first), min(Y(range).second, Y(contentSizeHalf)) },
+				pair<double, double> { max(-Z(contentSizeHalf), Z(range).first), min(Z(range).second, Z(contentSizeHalf)) },
+			};
+	}
 }
 
 template <typename BaseContainer>
@@ -87,12 +99,12 @@ shared_ptr<Source<pair<double, double>>> ScrollableContainer<BaseContainer>::Cre
 		(
 			[this]()
 			{
-				return Dim::A(ToRange(GetScrollPosition(), GetScrollWindowSize()));
+				return Dim::A(ClampRange(ToRange(GetScrollPosition(), GetScrollWindowSize()), GetScrollContentSize()));
 			},
 			[this](auto &&newValue)
 			{
 				vec<double, 3> pos = GetScrollPosition();
-				Dim::A(pos) = (newValue.second - newValue.first)/2;
+				Dim::A(pos) = (newValue.second + newValue.first)/2;
 
 				SetScrollPosition(pos);
 			},
@@ -326,8 +338,8 @@ void ScrollableContainer<BaseContainer>::SetScrollPosition(const vec<double, 3> 
 
 		mScrollRangeChanged
 		(
-			ToRange(oldScrollPosition, scrollWindowSize),
-			ToRange(newScrollPosition, scrollWindowSize)
+			ClampRange(ToRange(oldScrollPosition, scrollWindowSize), GetScrollContentSize()),
+			ClampRange(ToRange(newScrollPosition, scrollWindowSize), GetScrollContentSize())
 		);
 
 		mScrollPositionChanged(oldScrollPosition, newScrollPosition);
@@ -366,7 +378,11 @@ void ScrollableContainer<BaseContainer>::HandleSizeChanged(const vec<double, 3> 
 	const auto oldScrollPosition = exchange(mScrollPosition, newScrollPosition);
 
 	// TODO: Don't use direct sizes.
-	mScrollRangeChanged(ToRange(oldScrollPosition, oldSize), ToRange(newScrollPosition, newSize));
+	mScrollRangeChanged
+	(
+		ClampRange(ToRange(oldScrollPosition, oldSize), GetScrollContentSize()),
+		ClampRange(ToRange(newScrollPosition, newSize), GetScrollContentSize())
+	);
 
 	if (oldScrollPosition != newScrollPosition)
 	{
@@ -558,7 +574,7 @@ void ScrollableContainer<BaseContainer>::UpdateScrollBars()
 
 		mScrollBarX->SetPosition
 		(
-			-int8_t(horLinearDir) * gap,
+			-int8_t(horLinearDir) * gap/2,
 			int8_t(verLinearDir) * Y(offset),
 			Z(offset)
 		);
@@ -583,7 +599,7 @@ void ScrollableContainer<BaseContainer>::UpdateScrollBars()
 		mScrollBarY->SetPosition
 		(
 			int8_t(horLinearDir) * X(offset),
-			-int8_t(verLinearDir) * gap,
+			-int8_t(verLinearDir) * gap/2,
 			Z(offset)
 		);
 	}
@@ -613,7 +629,7 @@ void ScrollableContainer<BaseContainer>::UpdateScrollBars()
 		(
 			int8_t(horLinearDir) * X(offset),
 			int8_t(verLinearDir) * Y(offset),
-			-gap
+			-gap/2
 		);
 	}
 }

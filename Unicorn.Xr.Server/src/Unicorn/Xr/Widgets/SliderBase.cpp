@@ -191,6 +191,7 @@ shared_ptr<SliderEndHandle> SliderBase::CreateEndHandle
 
 	mEndHandles.push_back(handle);
 
+	handle->SetFlowAxis(GetDirection().GetPhysicalDirection(GetFlow()).Axis);
 	handle->AddPoseChangedHandler(bind(&SliderBase::HandleEndHandleMoved, this, handle.get(), _1, _2));
 	handle->mWrapperSource.AddValueChangedHandler(bind(&SliderBase::HandleEndHandleValueChanged, this, handle.get(), _1, _2));
 	handle->mGrabDetached.connect(bind(&SliderBase::HandleEndHandleReleased, this, handle.get()));
@@ -208,6 +209,7 @@ shared_ptr<SliderMidHandle> SliderBase::CreateMidHandle
 
 	mMidHandles.push_back(handle);
 
+	handle->SetFlowAxis(GetDirection().GetPhysicalDirection(GetFlow()).Axis);
 	handle->AddPoseChangedHandler(bind(&SliderBase::HandleMidHandleMoved, this, handle.get(), _1, _2));
 	handle->mWrapperSource.AddValueChangedHandler(bind(&SliderBase::HandleMidHandleValueChanged, this, handle.get(), _1, _2));
 	handle->mGrabDetached.connect(bind(&SliderBase::HandleMidHandleReleased, this, handle.get()));
@@ -276,7 +278,7 @@ pair<double, double> SliderBase::SnapValueToNearestTick(pair<double, double> val
 	return { SnapValueToNearestTick(value.first), SnapValueToNearestTick(value.second) };
 }
 
-void SliderBase::HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow)
+void SliderBase::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
 {
 	UpdateDirection();
 }
@@ -419,29 +421,52 @@ void SliderBase::UpdateSizeSpecs()
 	const double inf = numeric_limits<double>::infinity();
 
 	auto &&theme = GetTheme();
+	const auto &flow = GetFlow();
 	double height = theme->GetSliderHandleHeight();
 	double depth = theme->GetSliderHandleDepth();
-	ContentOrientation orientation = GetDirection().GetOrientation(GetFlow());
+	ContentAxis axis = GetDirection().GetPhysicalDirection(GetFlow()).Axis;
 
-	switch (orientation)
+	SizeSpecs sizeSpecs;
+
+	switch (axis)
 	{
-		case ContentOrientation::Horizontal:
-		case ContentOrientation::Auto:
-			SetMinimumSize(0, height, depth);
-			SetMaximumSize(inf, height, depth);
-			SetPreferredSize(4 * height, height, depth);
+		case ContentAxis::X:
+			sizeSpecs.Minimum = { 0, height, depth };
+			sizeSpecs.Maximum = { inf, height, depth };
+			sizeSpecs.Preferred = { 4 * height, height, depth };
 			break;
-		case ContentOrientation::Vertical:
-			SetMinimumSize(height, 0, depth);
-			SetMaximumSize(height, inf, depth);
-			SetPreferredSize(height, 4 * height, depth);
+		case ContentAxis::Y:
+			sizeSpecs.Minimum = { height, 0, depth };
+			sizeSpecs.Maximum = { height, inf, depth };
+			sizeSpecs.Preferred = { height, 4 * height, depth };
 			break;
+		case ContentAxis::Z:
+			switch (flow.Orientation)
+			{
+				case ContentOrientation::Horizontal:
+					sizeSpecs.Minimum = { depth, height, 0 };
+					sizeSpecs.Maximum = { depth, height, inf };
+					sizeSpecs.Preferred = { depth, height, 4 * height };
+					break;
+				case ContentOrientation::Vertical:
+					sizeSpecs.Minimum = { height, depth, 0 };
+					sizeSpecs.Maximum = { height, depth, inf };
+					sizeSpecs.Preferred = { height, depth, 4 * height };
+					break;
+				case ContentOrientation::Auto:
+					throw logic_error("Internal Unicorn Error: Calculated Flow has Auto Orientation");
+			}
+			break;
+		default:
+			throw logic_error("Internal Unicorn Error: Not Physical Axis");
 	}
+
+	SetSizeSpecs(sizeSpecs);
 }
 
 void SliderBase::UpdateTrack()
 {
-	ContentOrientation orientation = GetDirection().GetOrientation(GetFlow());
+	ContentAxis axis = GetDirection().GetPhysicalDirection(GetFlow()).Axis;
 
 	for (auto &&segment : mTrackSegments)
 		RemoveChild(segment);
@@ -459,7 +484,7 @@ void SliderBase::UpdateTrack()
 	// segment count = ticks count - 1 = extra ticks count + 1
 	for (size_t i = 0; i < mTrackTicksExtra.size() + 1; ++i)
 	{
-		auto segment = AddChild(yield_shared(new SliderTrackSegment(orientation)));
+		auto segment = AddChild(yield_shared(new SliderTrackSegment(axis)));
 
 		// TODO: segment->mPokeStarted.connect(bind(&SliderBase::HandleSegmentPoked, this, segment.get(), _1));
 
@@ -471,23 +496,23 @@ void SliderBase::UpdateTrack()
 
 void SliderBase::UpdateDirection()
 {
-	ContentOrientation orientation = GetDirection().GetOrientation(GetFlow());
+	ContentAxis axis = GetDirection().GetPhysicalDirection(GetFlow()).Axis;
 
 	for (const auto &handle : mEndHandles)
-		handle->SetFlowOrientation(orientation);
+		handle->SetFlowAxis(axis);
 
 	for (const auto &handle : mMidHandles)
-		handle->SetFlowOrientation(orientation);
+		handle->SetFlowAxis(axis);
 
 	for (const auto &segment : mTrackSegments)
-		segment->SetFlowOrientation(orientation);
+		segment->SetFlowAxis(axis);
 
-	mTrackTickStart->SetFlowOrientation(orientation);
+	mTrackTickStart->SetFlowAxis(axis);
 
 	for (const auto &tick : mTrackTicksExtra)
-		tick.second->SetFlowOrientation(orientation);
+		tick.second->SetFlowAxis(axis);
 
-	mTrackTickEnd->SetFlowOrientation(orientation);
+	mTrackTickEnd->SetFlowAxis(axis);
 
 	UpdateSizeSpecs();
 	UpdateThicknesses();
@@ -497,27 +522,44 @@ void SliderBase::UpdateDirection()
 void SliderBase::UpdateThicknesses()
 {
 	auto &&theme = GetTheme();
+	const auto &flow = GetFlow();
 	double thickness = theme->GetSliderTrackThickness();
 
 	mTrackStart->SetSize({thickness, thickness, 0});
 	mTrackEnd->SetSize({thickness, thickness, 0});
 
-	// TODO: This should be based on ContentDirection, not ContentOrientation.
+	// TODO: This should be based on ContentDirection, not ContentAxis?
 
-	ContentOrientation orientation = GetDirection().GetOrientation(GetFlow());
+	ContentAxis axis = GetDirection().GetPhysicalDirection(flow).Axis;
 	const double tauDiv4 = acos(0.0);
 
-	switch (orientation)
+	switch (axis)
 	{
-		case ContentOrientation::Horizontal:
-		default:
+		case ContentAxis::X:
 			mTrackStart->SetOrientation(roty_quat(tauDiv4));
 			mTrackEnd->SetOrientation(roty_quat(-tauDiv4));
 			break;
-		case ContentOrientation::Vertical:
+		case ContentAxis::Y:
 			mTrackStart->SetOrientation(rotx_quat(tauDiv4));
 			mTrackEnd->SetOrientation(rotx_quat(-tauDiv4));
 			break;
+		case ContentAxis::Z:
+			mTrackStart->SetOrientation(identity_quat<double>());
+
+			switch(flow.Orientation)
+			{
+				case ContentOrientation::Horizontal:
+					mTrackEnd->SetOrientation(roty_quat(2*tauDiv4));
+					break;
+				case ContentOrientation::Vertical:
+					mTrackEnd->SetOrientation(rotx_quat(2*tauDiv4));
+					break;
+				default:
+					throw logic_error("Internal Unicorn Error: Calculated Flow with Auto Orientation");
+			}
+			break;
+		default:
+			throw logic_error("Internal Unicorn Error: Not Physical-Axis");
 	}
 }
 

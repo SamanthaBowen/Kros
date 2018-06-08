@@ -41,6 +41,12 @@ void SliderEndHandle::SetValue(double value)
 	mWrapperSource.SetValue(value);
 }
 
+void SliderEndHandle::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
+{
+	// Z-Axis Handles Depend on Flow
+	UpdateParts();
+}
+
 void SliderEndHandle::HandleThemeChanged()
 {
 	UpdateParts();
@@ -49,18 +55,33 @@ void SliderEndHandle::HandleThemeChanged()
 void SliderEndHandle::UpdateParts()
 {
 	auto &&theme = GetTheme();
+	const auto &flow = GetFlow();
 	auto thickness = theme->GetSliderHandleThickness();
 	auto height = theme->GetSliderHandleHeight();
 	auto depth = theme->GetSliderHandleDepth();
 
-	switch (GetFlowOrientation())
+	switch (GetFlowAxis())
 	{
-		case ContentOrientation::Horizontal:
-		default:
+		case ContentAxis::X:
 			SetSize({thickness, height, depth});
 			break;
-		case ContentOrientation::Vertical:
+		case ContentAxis::Y:
 			SetSize({height, thickness, depth});
 			break;
+		case ContentAxis::Z:
+			switch (flow.Orientation)
+			{
+				case ContentOrientation::Horizontal:
+					SetSize({depth, height, thickness});
+					break;
+				case ContentOrientation::Vertical:
+					SetSize({height, depth, thickness});
+					break;
+				case ContentOrientation::Auto:
+					throw logic_error("Internal Unicorn Error: Calculated flow should not have auto orientation.");
+			}
+			break;
+		default:
+			throw logic_error("Internal Unicorn Error: Given non-physical axis.");
 	}
 }

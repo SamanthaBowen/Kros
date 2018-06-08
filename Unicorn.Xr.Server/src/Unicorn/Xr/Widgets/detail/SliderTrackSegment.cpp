@@ -10,9 +10,9 @@ using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets::detail;
 
-SliderTrackSegment::SliderTrackSegment(Flow::ContentOrientation orientation) :
+SliderTrackSegment::SliderTrackSegment(Flow::ContentAxis axis) :
 	Widget("Slider Track Segment"),
-	mOrientation(orientation),
+	mAxis(axis),
 	mLength(0),
 	mBack(AddChild(yield_shared(new Plane(true)))),
 	mEdge0(AddChild(yield_shared(new Plane(true)))),
@@ -27,14 +27,14 @@ bool SliderTrackSegment::GetPokeTargetable() const
 }
 */
 
-ContentOrientation SliderTrackSegment::GetFlowOrientation() const
+ContentAxis SliderTrackSegment::GetFlowAxis() const
 {
-	return mOrientation;
+	return mAxis;
 }
 
-void SliderTrackSegment::SetFlowOrientation(ContentOrientation orientation)
+void SliderTrackSegment::SetFlowAxis(ContentAxis axis)
 {
-	mOrientation = orientation;
+	mAxis = axis;
 	UpdateParts();
 }
 
@@ -49,6 +49,12 @@ void SliderTrackSegment::SetLength(double length)
 	UpdateParts();
 }
 
+void SliderTrackSegment::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
+{
+	// Z-Axis Segments Depend on Flow
+	UpdateParts();
+}
+
 /* TODO:
 void SliderTrackSegment::HandlePokeStarted(const shared_ptr<Poke> &poke)
 {
@@ -56,15 +62,25 @@ void SliderTrackSegment::HandlePokeStarted(const shared_ptr<Poke> &poke)
 }
 */
 
+namespace
+{
+	template <typename Lhs, typename Rhs>
+	auto BoostQvmMul(Lhs &&lhs, Rhs &&rhs)
+	{
+		return boost::qvm::operator *(forward<Lhs>(lhs), forward<Rhs>(rhs));
+	}
+}
+
 void SliderTrackSegment::UpdateParts()
 {
+	// TODO: Refactor
+
 	const double tauDiv4 = acos(0.0);
 	double thickness = GetTheme()->GetSliderTrackThickness();
 
-	switch(mOrientation)
+	switch (mAxis)
 	{
-		case ContentOrientation::Horizontal:
-		default:
+		case ContentAxis::X:
 			mBack->SetSize({mLength, thickness, 0});
 			mBack->SetPose({0, 0, -thickness/2});
 			mEdge0->SetSize({mLength, thickness, 0});
@@ -74,7 +90,7 @@ void SliderTrackSegment::UpdateParts()
 
 			SetSize(mLength, thickness, thickness);
 			break;
-		case ContentOrientation::Vertical:
+		case ContentAxis::Y:
 			mBack->SetSize({thickness, mLength, 0});
 			mBack->SetPose({0, 0, -thickness/2});
 			mEdge0->SetSize({thickness, mLength, 0});
@@ -84,5 +100,37 @@ void SliderTrackSegment::UpdateParts()
 
 			SetSize(thickness, mLength, thickness);
 			break;
+		case ContentAxis::Z:
+		{
+			const auto &flow = GetFlow();
+			const int8_t pld = int8_t(flow.PrimaryLinearDirection);
+
+			switch (flow.Orientation)
+			{
+				case ContentOrientation::Horizontal:
+					mBack->SetSize({mLength, thickness, 0});
+					mBack->SetPose({-pld*thickness/2, 0, 0}, roty_quat(pld*tauDiv4));
+					mEdge0->SetSize({mLength, thickness, 0});
+					mEdge0->SetPose({0, thickness/2, 0}, BoostQvmMul(roty_quat(pld*tauDiv4), rotx_quat(tauDiv4)));
+					mEdge1->SetSize({mLength, thickness, 0});
+					mEdge1->SetPose({0, -thickness/2, 0}, BoostQvmMul(roty_quat(pld*tauDiv4), rotx_quat(-tauDiv4)));
+					break;
+				case ContentOrientation::Vertical:
+					mBack->SetSize({thickness, mLength, 0});
+					mBack->SetPose({0, -pld*thickness/2, 0}, rotx_quat(pld*tauDiv4));
+					mEdge0->SetSize({thickness, mLength, 0});
+					mEdge0->SetPose({-thickness/2, 0, 0}, BoostQvmMul(rotx_quat(pld*tauDiv4), roty_quat(tauDiv4)));
+					mEdge1->SetSize({thickness, mLength, 0});
+					mEdge1->SetPose({thickness/2, 0, 0}, BoostQvmMul(rotx_quat(pld*tauDiv4), roty_quat(-tauDiv4)));
+					break;
+				case ContentOrientation::Auto:
+					throw logic_error("Internal Unicorn Error: Calculated flow should not have auto orientation.");
+			}
+
+			SetSize(thickness, thickness, mLength);
+		}
+			break;
+		default:
+			throw logic_error("Internal Unicorn Error: Given non-physical axis.");
 	}
 }

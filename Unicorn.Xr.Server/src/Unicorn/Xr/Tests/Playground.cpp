@@ -132,11 +132,29 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 		"E              1" "\n"
 		"FEDCBA9876543210";
 
-	auto scrollableContainer = yield_shared(new ScrollablePanel());
+	auto scrollableContainer = yield_shared(new ScrollableSpace());
 	superspace->AddWidget(scrollableContainer, FreeformSpace::SizeMode::Manual);
 	scrollableContainer->SetPose(0.0, 0.0, -0.75);
-	scrollableContainer->SetSize(0.1, 0.1, 0.01);
-	scrollableContainer->SetWidget(yield_shared(new Label("l", text)));
+	scrollableContainer->SetSize(0.1, 0.1, 0.075);
+
+	auto textStack = yield_shared(new LinearSpace(ContentDirection::Back));
+	textStack->AddWidget(yield_shared(new Label("l0", text)));
+	textStack->AddWidget(yield_shared(new Label("l1", text)));
+	textStack->AddWidget(yield_shared(new Label("l2", text)));
+	textStack->AddWidget(yield_shared(new Label("l3", text)));
+	textStack->AddWidget(yield_shared(new Label("l4", text)));
+	textStack->AddWidget(yield_shared(new Label("l5", text)));
+	textStack->AddWidget(yield_shared(new Label("l6", text)));
+	textStack->AddWidget(yield_shared(new Label("l7", text)));
+	textStack->AddWidget(yield_shared(new Label("l8", text)));
+	textStack->AddWidget(yield_shared(new Label("l9", text)));
+	textStack->AddWidget(yield_shared(new Label("la", text)));
+	textStack->AddWidget(yield_shared(new Label("lb", text)));
+	textStack->AddWidget(yield_shared(new Label("lc", text)));
+	textStack->AddWidget(yield_shared(new Label("ld", text)));
+	textStack->AddWidget(yield_shared(new Label("le", text)));
+	textStack->AddWidget(yield_shared(new Label("lf", text)));
+	scrollableContainer->SetWidget(textStack);
 
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
 	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();

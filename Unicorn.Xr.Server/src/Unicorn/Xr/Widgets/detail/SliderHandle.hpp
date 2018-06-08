@@ -38,8 +38,8 @@ namespace Widgets
 				void SetIsEnabled(bool isEnabled);
 			protected:
 				// TODO: Event for PhysicalOrientation changing.
-				Flow::ContentOrientation GetFlowOrientation() const;
-				void SetFlowOrientation(Flow::ContentOrientation orientation);
+				Flow::ContentAxis GetFlowAxis() const;
+				void SetFlowAxis(Flow::ContentAxis Axis);
 
 				// Primary aligned (not directed)
 				void SetMinPa(double minPa);
@@ -50,7 +50,7 @@ namespace Widgets
 				std::shared_ptr<Parts::Cube> mCube;
 
 				bool mIsEnabled;
-				Flow::ContentOrientation mOrientation;
+				Flow::ContentAxis mAxis;
 				double mMinPa;
 				double mMaxPa;
 
@@ -77,31 +77,39 @@ namespace Widgets
 				void AttachGrab(const std::shared_ptr<Gestures::Grab> &grab);
 				void DetachGrab();
 				void OnGrabMoved(const Pose &oldPose, const Pose &newPose);
+
+				virtual void UpdateParts() = 0;
 		};
 
 		template <typename V, typename E>
 		E SliderHandle::Pa(const V &vec) const
 		{
-			switch (mOrientation)
+			switch (mAxis)
 			{
-				case Flow::ContentOrientation::Horizontal:
-				case Flow::ContentOrientation::Auto:
+				case Flow::ContentAxis::X:
 					return boost::qvm::X(vec);
-				case Flow::ContentOrientation::Vertical:
+				case Flow::ContentAxis::Y:
 					return boost::qvm::Y(vec);
+				case Flow::ContentAxis::Z:
+					return boost::qvm::Z(vec);
+				default:
+					throw std::logic_error("Internal Unicorn Error: Given non-physical axis.");
 			}
 		}
 
 		template <typename V, typename E>
 		E &SliderHandle::Pa(V &vec) const
 		{
-			switch (mOrientation)
+			switch (mAxis)
 			{
-				case Flow::ContentOrientation::Horizontal:
-				case Flow::ContentOrientation::Auto:
+				case Flow::ContentAxis::X:
 					return boost::qvm::X(vec);
-				case Flow::ContentOrientation::Vertical:
+				case Flow::ContentAxis::Y:
 					return boost::qvm::Y(vec);
+				case Flow::ContentAxis::Z:
+					return boost::qvm::Z(vec);
+				default:
+					throw std::logic_error("Internal Unicorn Error: Given non-physical axis.");
 			}
 		}
 	}

@@ -30,9 +30,10 @@ namespace detail
 			double GetValueNocrash();
 			void SetValue(double value);
 
+			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 			virtual void HandleThemeChanged() override;
 
-			void UpdateParts();
+			virtual void UpdateParts() override;
 	};
 }
 }

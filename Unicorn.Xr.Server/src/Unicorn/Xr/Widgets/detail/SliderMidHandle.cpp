@@ -63,14 +63,18 @@ void SliderMidHandle::UpdateParts()
 	auto &&theme = GetTheme();
 	const auto thickness = theme->GetSliderTrackFillingThickness();
 
-	switch (GetFlowOrientation())
+	switch (GetFlowAxis())
 	{
-		case ContentOrientation::Horizontal:
-		default:
+		case ContentAxis::X:
 			SetSize({mLength, thickness, thickness});
 			break;
-		case ContentOrientation::Vertical:
+		case ContentAxis::Y:
 			SetSize({thickness, mLength, thickness});
 			break;
+		case ContentAxis::Z:
+			SetSize({thickness, thickness, mLength});
+			break;
+		default:
+			throw logic_error("Internal Unicorn Error: Given non-physical axis.");
 	}
 }

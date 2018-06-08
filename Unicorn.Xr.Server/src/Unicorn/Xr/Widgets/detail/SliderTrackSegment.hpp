@@ -27,23 +27,25 @@ namespace Widgets
 			friend Features::SliderBar;
 
 			public:
-				SliderTrackSegment(Flow::ContentOrientation orientation);
+				SliderTrackSegment(Flow::ContentAxis axis);
 
 				// TODO: virtual bool GetPokeTargetable() const override;
 
-				Flow::ContentOrientation GetFlowOrientation() const;
-				void SetFlowOrientation(Flow::ContentOrientation orientation);
+				Flow::ContentAxis GetFlowAxis() const;
+				void SetFlowAxis(Flow::ContentAxis axis);
 
 				double GetLength() const;
 				void SetLength(double length);
 			private:
 				// TODO: boost::signals2::signal<void (const std::shared_ptr<Gestures::Poke> &grab)> mPokeStarted;
 
-				Flow::ContentOrientation mOrientation;
+				Flow::ContentAxis mAxis;
 				double mLength;
 				std::shared_ptr<Parts::Plane> mBack;
 				std::shared_ptr<Parts::Plane> mEdge0;
 				std::shared_ptr<Parts::Plane> mEdge1;
+
+				virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 
 				// TODO: virtual void HandlePokeStarted(const std::shared_ptr<Gestures::Poke> &poke) override;
 				void UpdateParts();

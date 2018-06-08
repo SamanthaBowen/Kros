@@ -230,26 +230,32 @@ namespace Widgets
 	template <typename V, typename E>
 	E SliderBase::Pa(const V &vec) const
 	{
-		switch (mDirectionSource.GetValue().GetOrientation(GetFlow()))
+		switch (mDirectionSource.GetValue().GetPhysicalDirection(GetFlow()).Axis)
 		{
-			case Flow::ContentOrientation::Horizontal:
-			case Flow::ContentOrientation::Auto:
+			case Flow::ContentAxis::X:
 				return boost::qvm::X(vec);
-			case Flow::ContentOrientation::Vertical:
+			case Flow::ContentAxis::Y:
 				return boost::qvm::Y(vec);
+			case Flow::ContentAxis::Z:
+				return boost::qvm::Z(vec);
+			default:
+				throw std::logic_error("Internal Unicorn Error: Given non-physical axis.");
 		}
 	}
 
 	template <typename V, typename E>
 	E &SliderBase::Pa(V &vec) const
 	{
-		switch (mDirectionSource.GetValue().GetOrientation(GetFlow()))
+		switch (mDirectionSource.GetValue().GetPhysicalDirection(GetFlow()).Axis)
 		{
-			case Flow::ContentOrientation::Horizontal:
-			case Flow::ContentOrientation::Auto:
+			case Flow::ContentAxis::X:
 				return boost::qvm::X(vec);
-			case Flow::ContentOrientation::Vertical:
+			case Flow::ContentAxis::Y:
 				return boost::qvm::Y(vec);
+			case Flow::ContentAxis::Z:
+				return boost::qvm::Z(vec);
+			default:
+				throw std::logic_error("Internal Unicorn Error: Given non-physical axis.");
 		}
 	}
 

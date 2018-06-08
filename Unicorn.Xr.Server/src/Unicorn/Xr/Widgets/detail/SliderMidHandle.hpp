@@ -36,7 +36,7 @@ namespace detail
 
 			virtual void HandleThemeChanged() override;
 
-			void UpdateParts();
+			virtual void UpdateParts() override;
 	};
 }
 }

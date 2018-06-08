@@ -28,19 +28,19 @@ namespace Widgets
 
 			public:
 				SliderTrackTick();
-				explicit SliderTrackTick(Flow::ContentOrientation orientation);
+				explicit SliderTrackTick(Flow::ContentAxis axis);
 
 				// TODO: virtual bool GetPokeTargetable() const override;
 
-				Flow::ContentOrientation GetFlowOrientation() const;
-				void SetFlowOrientation(Flow::ContentOrientation orientation);
+				Flow::ContentAxis GetFlowAxis() const;
+				void SetFlowAxis(Flow::ContentAxis axis);
 
 				double GetWidth() const;
 				void SetWidth(double width);
 			private:
 				// TODO: boost::signals2::signal<void (const std::shared_ptr<Gestures::Poke> &poke)> mPokeStarted;
 
-				Flow::ContentOrientation mOrientation;
+				Flow::ContentAxis mAxis;
 				double mWidth;
 				std::shared_ptr<Parts::Plane> mTop;
 				std::shared_ptr<Parts::Plane> mTopLeft;
@@ -49,6 +49,8 @@ namespace Widgets
 				std::shared_ptr<Parts::Plane> mBottomLeft;
 				std::shared_ptr<Parts::Plane> mBottomRight;
 				std::shared_ptr<Parts::Plane> mBottom;
+
+				virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 
 				// TODO: virtual void HandlePokeStarted(const std::shared_ptr<Gestures::Poke> &poke) override;
 				void UpdateParts();

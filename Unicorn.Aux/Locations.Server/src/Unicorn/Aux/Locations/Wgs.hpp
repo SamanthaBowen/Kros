@@ -11,11 +11,16 @@ namespace Aux
 {
 namespace Locations
 {
+	struct Ecef;
+
+	// WGS 84
 	struct Wgs
 	{
-		boost::units::quantity<boost::units::degree> Latitude;
-		boost::units::quantity<boost::units::degree> Longitude;
+		boost::units::quantity<boost::units::degree::plane_angle> Latitude;
+		boost::units::quantity<boost::units::degree::plane_angle> Longitude;
 		boost::units::quantity<boost::units::si::length> Altitude;
+
+		operator Ecef() const;
 
 		constexpr double GetLatitudeInDegrees() const
 		{

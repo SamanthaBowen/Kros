@@ -10,11 +10,15 @@ namespace Aux
 {
 namespace Locations
 {
+	struct Wgs;
+
 	struct Ecef
 	{
 		boost::units::quantity<boost::units::si::length> X;
 		boost::units::quantity<boost::units::si::length> Y;
 		boost::units::quantity<boost::units::si::length> Z;
+
+		operator Wgs() const;
 
 		constexpr double GetXInMeters() const
 		{

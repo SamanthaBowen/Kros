@@ -132,7 +132,29 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 		"E              1" "\n"
 		"FEDCBA9876543210";
 
+	/*
+	utf8 text =
+		"                " "\n"
+		"                " "\n"
+		"                " "\n"
+		"                " "\n"
+		"                " "\n"
+		"                " "\n"
+		"                " "\n"
+		"                " "\n"
+		"                " "\n"
+		"                " "\n"
+		"                " "\n"
+		"                " "\n"
+		"                " "\n"
+		"                " "\n"
+		"                " "\n"
+		"                ";
+	*/
+
 	auto scrollableContainer = yield_shared(new ScrollableSpace());
+	scrollableContainer->SetSecondaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Always);
+	scrollableContainer->SetTertiaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Never);
 	superspace->AddWidget(scrollableContainer, FreeformSpace::SizeMode::Manual);
 	scrollableContainer->SetPose(0.0, 0.0, -0.75);
 	scrollableContainer->SetSize(0.1, 0.1, 0.075);

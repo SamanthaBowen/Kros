@@ -17,6 +17,7 @@ ScrollablePanel::ScrollablePanel() :
 ScrollablePanel::ScrollablePanel(const utf8 &name) :
 	ScrollableContainer<Panel>(name)
 {
+	SetTertiaryScrollBarVisibility(ScrollBarVisibility::Never);
 }
 
 vec<double, 2> ScrollablePanel::GetScrollPosition() const

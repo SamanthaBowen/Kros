@@ -166,11 +166,13 @@ shared_ptr<RangeSlider> ScrollableContainer<BaseContainer>::CreateScrollBar()
 
 	BaseContainer::AddChild(scrollBar);
 
+	scrollBar->SetDebugSizeBoxVisible(true);
+
 	scrollBar->AddSizeSpecsChangedHandler
 	(
 		[this](auto &&o, auto &&n)
 		{
-			UpdateScrollBars();
+			UpdateScrollWindowAndScrollBars();
 		}
 	);
 
@@ -180,11 +182,21 @@ shared_ptr<RangeSlider> ScrollableContainer<BaseContainer>::CreateScrollBar()
 template <typename BaseContainer>
 ScrollableContainer<BaseContainer>::ScrollableContainer(const utf8 &name) :
 	BaseContainer(name),
+	mScrollWindowOffset({ 0, 0, 0 }),
 	mScrollBarX(CreateScrollBar<Xdim>()),
 	mScrollBarY(CreateScrollBar<Ydim>()),
-	mScrollBarZ(CreateScrollBar<Zdim>())
+	mScrollBarZ(CreateScrollBar<Zdim>()),
+	mScrollBarPVisibility(ScrollBarVisibility::Auto),
+	mScrollBarSVisibility(ScrollBarVisibility::Auto),
+	mScrollBarTVisibility(ScrollBarVisibility::Auto)
 {
-	UpdateScrollBars();
+	mDebugWindowBox = yield_shared(new Xr::detail::Basics::Proxy());
+	mDebugWindowBox->SetMesh(BaseContainer::GetTheme()->GetWireCubeMesh());
+	mDebugWindowBox->SetMaterial(BaseContainer::GetTheme()->GetGreenMaterial());
+
+	BaseContainer::AddChild(mDebugWindowBox);
+
+	UpdateScrollWindowAndScrollBars();
 }
 
 template <typename BaseContainer>
@@ -291,6 +303,48 @@ void ScrollableContainer<BaseContainer>::SetWidgetSizeMode(SizeMode sizeMode)
 }
 
 template <typename BaseContainer>
+typename ScrollableContainer<BaseContainer>::ScrollBarVisibility
+ScrollableContainer<BaseContainer>::GetPrimaryScrollBarVisibility() const
+{
+	return mScrollBarPVisibility;
+}
+
+template <typename BaseContainer>
+void ScrollableContainer<BaseContainer>::SetPrimaryScrollBarVisibility(ScrollBarVisibility visibility)
+{
+	mScrollBarPVisibility = visibility;
+	UpdateScrollWindowAndScrollBars();
+}
+
+template <typename BaseContainer>
+typename ScrollableContainer<BaseContainer>::ScrollBarVisibility
+ScrollableContainer<BaseContainer>::GetSecondaryScrollBarVisibility() const
+{
+	return mScrollBarSVisibility;
+}
+
+template <typename BaseContainer>
+void ScrollableContainer<BaseContainer>::SetSecondaryScrollBarVisibility(ScrollBarVisibility visibility)
+{
+	mScrollBarSVisibility = visibility;
+	UpdateScrollWindowAndScrollBars();
+}
+
+template <typename BaseContainer>
+typename ScrollableContainer<BaseContainer>::ScrollBarVisibility
+ScrollableContainer<BaseContainer>::GetTertiaryScrollBarVisibility() const
+{
+	return mScrollBarTVisibility;
+}
+
+template <typename BaseContainer>
+void ScrollableContainer<BaseContainer>::SetTertiaryScrollBarVisibility(ScrollBarVisibility visibility)
+{
+	mScrollBarTVisibility = visibility;
+	UpdateScrollWindowAndScrollBars();
+}
+
+template <typename BaseContainer>
 vec<double, 3> ScrollableContainer<BaseContainer>::GetScrollPosition() const
 {
 	if (mWidget)
@@ -349,7 +403,7 @@ void ScrollableContainer<BaseContainer>::SetScrollPosition(const vec<double, 3> 
 template <typename BaseContainer>
 vec<double, 3> ScrollableContainer<BaseContainer>::GetScrollWindowSize() const
 {
-	return BaseContainer::GetSize();
+	return mScrollWindowSize;
 }
 
 template <typename BaseContainer>
@@ -362,34 +416,22 @@ vec<double, 3> ScrollableContainer<BaseContainer>::GetScrollContentSize() const
 }
 
 template <typename BaseContainer>
+void ScrollableContainer<BaseContainer>::HandleThemeChanged()
+{
+	mDebugWindowBox->SetMesh(BaseContainer::GetTheme()->GetWireCubeMesh());
+	mDebugWindowBox->SetMaterial(BaseContainer::GetTheme()->GetGreenMaterial());
+}
+
+template <typename BaseContainer>
 void ScrollableContainer<BaseContainer>::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
 {
-	UpdateScrollBars();
+	UpdateScrollWindowAndScrollBars();
 }
 
 template <typename BaseContainer>
 void ScrollableContainer<BaseContainer>::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
 {
-	UpdateScrollBars();
-
-	const auto newScrollPosition =
-		ClampScrollPosition(GetScrollPosition(), GetScrollWindowSize(), GetScrollContentSize());
-
-	const auto oldScrollPosition = exchange(mScrollPosition, newScrollPosition);
-
-	// TODO: Don't use direct sizes.
-	mScrollRangeChanged
-	(
-		ClampRange(ToRange(oldScrollPosition, oldSize), GetScrollContentSize()),
-		ClampRange(ToRange(newScrollPosition, newSize), GetScrollContentSize())
-	);
-
-	if (oldScrollPosition != newScrollPosition)
-	{
-		UpdateWidgetPose();
-
-		mScrollPositionChanged(oldScrollPosition, newScrollPosition);
-	}
+	UpdateScrollWindowAndScrollBars();
 }
 
 template <typename BaseContainer>
@@ -412,6 +454,7 @@ void ScrollableContainer<BaseContainer>::HandleWidgetMovedOrResized(const shared
 	{
 		mScrollContentSizeChanged(oldArragementBox.Size, newArrangementBox.Size);
 		UpdateSizeSpecs();
+		UpdateScrollWindowAndScrollBars();
 	}
 }
 
@@ -511,61 +554,91 @@ template <typename BaseContainer>
 void ScrollableContainer<BaseContainer>::UpdateWidgetPose()
 {
 	if (mWidget)
-		BaseContainer::SetArrangementPose(mWidget, Pose(-mScrollPosition));
+		BaseContainer::SetArrangementPose(mWidget, Pose(-mScrollPosition + mScrollWindowOffset));
 }
 
-namespace
+template <typename BaseContainer>
+template <typename Dim>
+bool ScrollableContainer<BaseContainer>::GetIsScrollBarVisible(ScrollBarVisibility visibility)
 {
-	inline void UpdateScrollBarSizePart1(const shared_ptr<RangeSlider> &scollBar)
+	switch (visibility)
 	{
-		if (scollBar)
-		{
-			const auto scrollBarPrfSize =
-				scollBar->GetPreferredSize();
-
-			scollBar->SetSize
-			(
-				X(scrollBarPrfSize),
-				Y(scrollBarPrfSize),
-				Z(scrollBarPrfSize)
-			);
-		}
+		case ScrollBarVisibility::Never:
+			return false;
+		case ScrollBarVisibility::Auto:
+			return Dim::A(GetScrollWindowSize()) < Dim::A(GetScrollContentSize());
+		case ScrollBarVisibility::Always:
+			return true;
 	}
 }
 
 template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::UpdateScrollBars()
+void ScrollableContainer<BaseContainer>::UpdateScrollWindowAndScrollBars()
 {
-	const auto size = BaseContainer::GetSize();
 	const auto flow = BaseContainer::GetFlow();
+	bool hasX;
+	bool hasY;
+	const bool hasZ = GetIsScrollBarVisible<Zdim>(mScrollBarTVisibility);
+
+	switch (flow.Orientation)
+	{
+		case ContentOrientation::Horizontal:
+			hasX = GetIsScrollBarVisible<Xdim>(mScrollBarPVisibility);
+			hasY = GetIsScrollBarVisible<Ydim>(mScrollBarSVisibility);
+			break;
+		case ContentOrientation::Vertical:
+			hasX = GetIsScrollBarVisible<Xdim>(mScrollBarSVisibility);
+			hasY = GetIsScrollBarVisible<Ydim>(mScrollBarPVisibility);
+			break;
+		case ContentOrientation::Auto:
+			throw logic_error("Internal Unicorn Error: Calculated Flow with Auto Orientation");
+	}
+
+	mScrollBarX->SetVisible(hasX);
+	mScrollBarY->SetVisible(hasY);
+	mScrollBarZ->SetVisible(hasZ);
+
+	const auto size = BaseContainer::GetSize();
 	const auto horLinearDir = flow.GetHorizontalDirection();
 	const auto verLinearDir = flow.GetVerticalDirection();
 
-	UpdateScrollBarSizePart1(mScrollBarX);
-	UpdateScrollBarSizePart1(mScrollBarY);
-	UpdateScrollBarSizePart1(mScrollBarZ);
+	if (hasX)
+		mScrollBarX->SetSize(mScrollBarX->GetPreferredSize());
+	if (hasY)
+		mScrollBarY->SetSize(mScrollBarY->GetPreferredSize());
+	if (hasZ)
+		mScrollBarZ->SetSize(mScrollBarZ->GetPreferredSize());
 
 	vec<double, 3> scrollBarXSize = { 0, 0, 0 };
 	vec<double, 3> scrollBarYSize = { 0, 0, 0 };
 	vec<double, 3> scrollBarZSize = { 0, 0, 0 };
 
-	if (mScrollBarX)
+	if (hasX)
 		scrollBarXSize = mScrollBarX->GetSize();
-	if (mScrollBarY)
+	if (hasY)
 		scrollBarYSize = mScrollBarY->GetSize();
-	if (mScrollBarZ)
+	if (hasZ)
 		scrollBarZSize = mScrollBarZ->GetSize();
 
-	if (mScrollBarX)
+	double gapX = 0;
+	double gapY = 0;
+	double gapZ = 0;
+
+	if (hasX)
 	{
 		const auto scrollBarPrfSize =
 			mScrollBarX->GetPreferredSize();
 
-		const auto gap = X(scrollBarYSize);
+		gapX =
+			max
+			(
+				X(scrollBarYSize),
+				X(scrollBarZSize)
+			);
 
 		mScrollBarX->SetSize
 		(
-			X(size) - gap,
+			X(size) - gapX,
 			Y(scrollBarPrfSize),
 			Z(scrollBarPrfSize)
 		);
@@ -574,23 +647,28 @@ void ScrollableContainer<BaseContainer>::UpdateScrollBars()
 
 		mScrollBarX->SetPosition
 		(
-			-int8_t(horLinearDir) * gap/2,
+			-int8_t(horLinearDir) * gapX/2,
 			int8_t(verLinearDir) * Y(offset),
 			Z(offset)
 		);
 	}
 
-	if (mScrollBarY)
+	if (hasY)
 	{
 		const auto scrollBarPrfSize =
 			mScrollBarY->GetPreferredSize();
 
-		const auto gap = Y(scrollBarXSize);
+		gapY =
+			max
+			(
+				Y(scrollBarXSize),
+				Y(scrollBarZSize)
+			);
 
 		mScrollBarY->SetSize
 		(
 			X(scrollBarPrfSize),
-			Y(size) - gap,
+			Y(size) - gapY,
 			Z(scrollBarPrfSize)
 		);
 
@@ -599,17 +677,17 @@ void ScrollableContainer<BaseContainer>::UpdateScrollBars()
 		mScrollBarY->SetPosition
 		(
 			int8_t(horLinearDir) * X(offset),
-			-int8_t(verLinearDir) * gap/2,
+			-int8_t(verLinearDir) * gapY/2,
 			Z(offset)
 		);
 	}
 
-	if (mScrollBarZ)
+	if (hasZ)
 	{
 		const auto scrollBarPrfSize =
 			mScrollBarZ->GetPreferredSize();
 
-		const auto gap =
+		gapZ =
 			max
 			(
 				Z(scrollBarXSize),
@@ -620,7 +698,7 @@ void ScrollableContainer<BaseContainer>::UpdateScrollBars()
 		(
 			X(scrollBarPrfSize),
 			Y(scrollBarPrfSize),
-			Z(size) - gap
+			Z(size) - gapZ
 		);
 
 		const auto offset = (size - mScrollBarZ->GetSize())/2;
@@ -629,9 +707,46 @@ void ScrollableContainer<BaseContainer>::UpdateScrollBars()
 		(
 			int8_t(horLinearDir) * X(offset),
 			int8_t(verLinearDir) * Y(offset),
-			-gap/2
+			-gapZ/2
 		);
 	}
+
+	// We don't really need the Z gap.
+	mScrollWindowOffset =
+		{
+			0.0,//(-int8_t(horLinearDir)*gapX/2),
+			0.0,//(-int8_t(verLinearDir)*gapY/2),
+			0.0 //(-gapZ/2)
+		};
+
+	auto newScrollWindowSize = size;
+
+	//X(newScrollWindowSize) -= gapX;
+	//Y(newScrollWindowSize) -= gapY;
+
+	// We don't really need the Z gap.
+	//Z(newScrollWindowSize) -= gapZ;
+
+	const auto oldScrollWindowSize = exchange(mScrollWindowSize, newScrollWindowSize);
+
+	const auto newScrollPosition =
+		ClampScrollPosition(GetScrollPosition(), GetScrollWindowSize(), GetScrollContentSize());
+
+	const auto oldScrollPosition = exchange(mScrollPosition, newScrollPosition);
+
+	mScrollRangeChanged
+	(
+		ClampRange(ToRange(oldScrollPosition, oldScrollWindowSize), GetScrollContentSize()),
+		ClampRange(ToRange(newScrollPosition, newScrollWindowSize), GetScrollContentSize())
+	);
+
+	UpdateWidgetPose();
+
+	if (oldScrollPosition != newScrollPosition)
+		mScrollPositionChanged(oldScrollPosition, newScrollPosition);
+
+	mDebugWindowBox->SetPosition(mScrollWindowOffset);
+	mDebugWindowBox->SetScale(GetScrollWindowSize());
 }
 
 template <typename BaseContainer>

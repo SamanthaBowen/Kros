@@ -14,6 +14,8 @@
 #include "Unicorn/Xr/Gestures/Grab.hpp"
 #include "Unicorn/Xr/Gestures/RelativeGrab.hpp"
 
+#include "Unicorn/Xr/detail/Basics/Proxy.hpp"
+
 namespace Unicorn
 {
 namespace Xr
@@ -50,6 +52,13 @@ namespace Xr
 						Manual
 					};
 
+					enum class ScrollBarVisibility
+					{
+						Never,
+						Auto,
+						Always
+					};
+
 					ScrollableContainer(const Utils::Text::utf8 &name);
 					virtual ~ScrollableContainer() = default;
 
@@ -66,6 +75,10 @@ namespace Xr
 					SizeMode GetWidgetSizeMode() const;
 					void SetWidgetSizeMode(SizeMode sizeMode);
 
+					ScrollBarVisibility GetPrimaryScrollBarVisibility() const;
+					void SetPrimaryScrollBarVisibility(ScrollBarVisibility visibility);
+					ScrollBarVisibility GetSecondaryScrollBarVisibility() const;
+					void SetSecondaryScrollBarVisibility(ScrollBarVisibility visibility);
 
 				protected:
 					boost::qvm::vec<double, 3> GetScrollPosition() const;
@@ -78,6 +91,9 @@ namespace Xr
 					{
 						return mScrollPositionChanged.connect(std::forward<H>(handler));
 					}
+
+					ScrollBarVisibility GetTertiaryScrollBarVisibility() const;
+					void SetTertiaryScrollBarVisibility(ScrollBarVisibility visibility);
 				private:
 					struct WidgetInfo
 					{
@@ -125,10 +141,18 @@ namespace Xr
 					std::shared_ptr<Widget> mWidget;
 					WidgetInfo mWidgetInfo;
 					boost::qvm::vec<double, 3> mScrollPosition;
+					boost::qvm::vec<double, 3> mScrollWindowOffset;
+					boost::qvm::vec<double, 3> mScrollWindowSize;
 
 					std::shared_ptr<Features::RangeSlider> mScrollBarX;
 					std::shared_ptr<Features::RangeSlider> mScrollBarY;
 					std::shared_ptr<Features::RangeSlider> mScrollBarZ;
+
+					std::shared_ptr<Xr::detail::Basics::Proxy> mDebugWindowBox;
+
+					ScrollBarVisibility mScrollBarPVisibility;
+					ScrollBarVisibility mScrollBarSVisibility;
+					ScrollBarVisibility mScrollBarTVisibility;
 
 					std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;
 
@@ -141,6 +165,10 @@ namespace Xr
 					template <typename Dim>
 					std::shared_ptr<Features::RangeSlider> CreateScrollBar();
 
+					template <typename Dim>
+					bool GetIsScrollBarVisible(ScrollBarVisibility visibility);
+
+					virtual void HandleThemeChanged() override;
 					virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 					virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 
@@ -165,7 +193,7 @@ namespace Xr
 
 					void UpdateSizeSpecs();
 					void UpdateWidgetPose();
-					void UpdateScrollBars();
+					void UpdateScrollWindowAndScrollBars();
 					void UpdateWidgetRules();
 					void UpdateWidgetSize();
 			};

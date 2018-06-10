@@ -29,6 +29,9 @@ namespace Containers
 			using detail::ScrollableContainer<Space>::GetScrollWindowSize;
 			using detail::ScrollableContainer<Space>::GetScrollContentSize;
 			using detail::ScrollableContainer<Space>::AddScrollPositionChangedHandler;
+
+			using detail::ScrollableContainer<Space>::GetTertiaryScrollBarVisibility;
+			using detail::ScrollableContainer<Space>::SetTertiaryScrollBarVisibility;
 	};
 }
 }

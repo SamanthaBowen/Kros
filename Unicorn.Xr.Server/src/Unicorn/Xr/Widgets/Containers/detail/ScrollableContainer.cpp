@@ -166,8 +166,6 @@ shared_ptr<RangeSlider> ScrollableContainer<BaseContainer>::CreateScrollBar()
 
 	BaseContainer::AddChild(scrollBar);
 
-	scrollBar->SetDebugSizeBoxVisible(true);
-
 	scrollBar->AddSizeSpecsChangedHandler
 	(
 		[this](auto &&o, auto &&n)
@@ -347,10 +345,7 @@ void ScrollableContainer<BaseContainer>::SetTertiaryScrollBarVisibility(ScrollBa
 template <typename BaseContainer>
 vec<double, 3> ScrollableContainer<BaseContainer>::GetScrollPosition() const
 {
-	if (mWidget)
-		return -mWidget->GetPosition();
-	else
-		return { 0, 0, 0 };
+	return mScrollPosition;
 }
 
 namespace
@@ -594,9 +589,20 @@ void ScrollableContainer<BaseContainer>::UpdateScrollWindowAndScrollBars()
 			throw logic_error("Internal Unicorn Error: Calculated Flow with Auto Orientation");
 	}
 
-	mScrollBarX->SetVisible(hasX);
-	mScrollBarY->SetVisible(hasY);
-	mScrollBarZ->SetVisible(hasZ);
+	if (hasX)
+		BaseContainer::AddChild(mScrollBarX);
+	else
+		BaseContainer::RemoveChild(mScrollBarX);
+
+	if (hasY)
+		BaseContainer::AddChild(mScrollBarY);
+	else
+		BaseContainer::RemoveChild(mScrollBarY);
+
+	if (hasZ)
+		BaseContainer::AddChild(mScrollBarZ);
+	else
+		BaseContainer::RemoveChild(mScrollBarZ);
 
 	const auto size = BaseContainer::GetSize();
 	const auto horLinearDir = flow.GetHorizontalDirection();
@@ -714,15 +720,15 @@ void ScrollableContainer<BaseContainer>::UpdateScrollWindowAndScrollBars()
 	// We don't really need the Z gap.
 	mScrollWindowOffset =
 		{
-			0.0,//(-int8_t(horLinearDir)*gapX/2),
-			0.0,//(-int8_t(verLinearDir)*gapY/2),
+			(-int8_t(horLinearDir)*gapX/2),
+			(-int8_t(verLinearDir)*gapY/2),
 			0.0 //(-gapZ/2)
 		};
 
 	auto newScrollWindowSize = size;
 
-	//X(newScrollWindowSize) -= gapX;
-	//Y(newScrollWindowSize) -= gapY;
+	X(newScrollWindowSize) -= gapX;
+	Y(newScrollWindowSize) -= gapY;
 
 	// We don't really need the Z gap.
 	//Z(newScrollWindowSize) -= gapZ;

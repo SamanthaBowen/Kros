@@ -1,0 +1,74 @@
+#ifndef Unicorn_Aux_Geolocation_Orientation_hpp
+#define Unicorn_Aux_Geolocation_Orientation_hpp
+
+#include <optional>
+
+#include <boost/qvm/quat.hpp>
+#include <boost/qvm/quat_operations.hpp>
+#include <boost/units/systems/angle/degrees.hpp>
+
+#include "detail/EulerAngle.hpp"
+
+namespace Unicorn
+{
+namespace Aux
+{
+namespace Geolocation
+{
+	class Orientation
+	{
+		public:
+			using Angle = boost::units::quantity<boost::units::degree::plane_angle>;
+
+			Orientation();
+			Orientation(Angle heading);
+			Orientation(Angle heading, Angle pitch, Angle roll);
+
+			Angle GetHeading() const;
+			Angle GetPitch() const;
+			Angle GetRoll() const;
+
+			double GetHeadingInDegrees() const;
+			double GetPitchInDegrees() const;
+			double GetRollInDegrees() const;
+		private:
+			boost::qvm::quat<double> mQuat;
+			mutable std::optional<detail::EulerAngle> mEuler;
+
+			const detail::EulerAngle &GetEuler() const;
+	};
+
+	inline Orientation::Orientation() :
+		mQuat(boost::qvm::identity_quat<double>())
+	{
+	}
+
+	inline Orientation::Orientation(Angle heading) :
+		Orientation
+		(
+			heading,
+			0 * boost::units::degree::degrees,
+			0 * boost::units::degree::degrees
+		)
+	{
+	}
+
+	double Orientation::GetHeadingInDegrees() const
+	{
+		return GetHeading() / boost::units::degree::degrees;
+	}
+
+	double Orientation::GetPitchInDegrees() const
+	{
+		return GetPitch() / boost::units::degree::degrees;
+	}
+
+	double Orientation::GetRollInDegrees() const
+	{
+		return GetRoll() / boost::units::degree::degrees;
+	}
+}
+}
+}
+
+#endif

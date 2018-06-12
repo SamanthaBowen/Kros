@@ -2,7 +2,7 @@
 
 using namespace std;
 using namespace boost::units;
-using namespace Unicorn::Aux::Locations;
+using namespace Unicorn::Aux::Geolocation;
 
 const quantity<degree::plane_angle> &Location::GetLatitude() const
 {

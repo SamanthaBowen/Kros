@@ -30,8 +30,8 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#ifndef Unicorn_Aux_Locations_detail_EthzAslCode_hpp
-#define Unicorn_Aux_Locations_detail_EthzAslCode_hpp
+#ifndef Unicorn_Aux_Geolocation_detail_EthzAslCode_hpp
+#define Unicorn_Aux_Geolocation_detail_EthzAslCode_hpp
 
 #include <cmath>
 

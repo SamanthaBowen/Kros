@@ -1,22 +1,24 @@
-#ifndef Unicorn_Aux_Locations_Location_hpp
-#define Unicorn_Aux_Locations_Location_hpp
+#ifndef Unicorn_Aux_Geolocation_Location_hpp
+#define Unicorn_Aux_Geolocation_Location_hpp
 
 #include <optional>
 
-#include "Ecef.hpp"
-#include "Wgs.hpp"
+#include "../Geolocation/Ecef.hpp"
+#include "../Geolocation/Wgs.hpp"
 
 namespace Unicorn
 {
 namespace Aux
 {
-namespace Locations
+namespace Geolocation
 {
 	class Location
 	{
 		public:
 			using Angle = boost::units::quantity<boost::units::degree::plane_angle>;
 			using Length = boost::units::quantity<boost::units::si::length>;
+
+			// TODO: constexpr Location() = Meridian and Stuff.
 
 			Location(const Ecef &ecef);
 			Location(const Wgs &wgs);

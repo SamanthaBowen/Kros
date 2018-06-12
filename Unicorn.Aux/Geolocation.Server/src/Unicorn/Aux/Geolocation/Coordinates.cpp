@@ -6,7 +6,12 @@
 using namespace std;
 using namespace boost::units::degree;
 using namespace boost::units::si;
-using namespace Unicorn::Aux::Locations;
+using namespace Unicorn::Aux::Geolocation;
+
+int main(int agrc, char **argv)
+{
+	return 0;
+}
 
 Wgs::operator Ecef() const
 {

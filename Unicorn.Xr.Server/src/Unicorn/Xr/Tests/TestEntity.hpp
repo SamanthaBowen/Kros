@@ -14,8 +14,6 @@ namespace Tests
 	{
 		public:
 			TestEntity(int extra = 15);
-		protected:
-			virtual void HandleSceneChanged() override;
 	};
 }
 }

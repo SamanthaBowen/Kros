@@ -4,8 +4,9 @@
 
 using namespace std;
 
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
 Corner::Corner() :
@@ -13,7 +14,7 @@ Corner::Corner() :
 	mHighlightedExternally(false),
 	mHighlightedInternally(false)
 {
-	mCube = AddChild(yield_shared(new Cube()));
+	mCube = AddChild(yield_shared(new Cube(Material::Regular)));
 	AddSizeChangedHandler([this](auto &&, auto &&newSize) { mCube->SetSize(newSize); });
 
 	AddThemeChangedHandler
@@ -39,17 +40,25 @@ bool Corner::GetTouchTargetable() const
 void Corner::SetHighlighted(bool highlighted)
 {
 	mHighlightedExternally = highlighted;
-	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
+	UpdateHighlighted();
 }
 
 void Corner::HandleTouchStarted(const shared_ptr<Touch> &touch)
 {
 	mHighlightedInternally = GetIsBeingTouched();
-	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
+	UpdateHighlighted();
 }
 
 void Corner::HandleTouchEnded(const shared_ptr<Touch> &touch)
 {
 	mHighlightedInternally = GetIsBeingTouched();
-	mCube->SetHighlighted(mHighlightedExternally || mHighlightedInternally);
+	UpdateHighlighted();
+}
+
+void Corner::UpdateHighlighted()
+{
+	if (mHighlightedExternally || mHighlightedInternally)
+		mCube->SetMaterial(Material::Highlighted);
+	else
+		mCube->SetMaterial(Material::Regular);
 }

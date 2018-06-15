@@ -17,7 +17,7 @@
 
 #include "Unicorn/Xr/Root.hpp"
 
-#include "Unicorn/Xr/detail/Basics/Cube.hpp"
+#include "Unicorn/Xr/detail/Parts/Cube.hpp"
 
 #include "Unicorn/Xr/Gestures/Pointing.hpp"
 #include "Unicorn/Xr/Gestures/Touch.hpp"
@@ -37,7 +37,7 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail::Basics;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
@@ -179,7 +179,7 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 			gGripComponent
 		)
 	),
-	mCube(AddChild(yield_shared(new Cube({0.01, 0.01, 0.01})))),
+	mCube(AddChild(yield_shared(new Cube(Xr::detail::Material::Danger, {0.01, 0.01, 0.01})))),
 	mDebugLabel(AddChild(yield_shared(new Label("Debug Label", "")))),
 	mStatusLabel(nullptr),
 	mRulerEnd0(nullptr),
@@ -286,11 +286,6 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 		mStatusLabel->SetPosition(0, 0, 0.01);
 		mStatusLabel->SetOrientation(rotz_quat(2 * acos(0.0)));
 	}
-}
-
-void OpenvrController::HandleThemeChanged()
-{
-	mCube->SetMaterial(GetTheme()->GetDangerMaterial());
 }
 
 Handedness OpenvrController::GetHandedness()

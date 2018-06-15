@@ -1073,39 +1073,30 @@ double Theme::GetSliderTrackFillingThickness() const
 	return 0.75*cm;
 }
 
-const MaterialPtr &Theme::GetRegularMaterial() const
+const Ogre::MaterialPtr &Theme::GetMaterial(detail::Material material) const
 {
-	return mMaterialRegular;
+	switch (material)
+	{
+		case detail::Material::Regular:
+			return mMaterialRegular;
+		case detail::Material::Highlighted:
+			return mMaterialHighlighted;
+		case detail::Material::Danger:
+			return mMaterialDanger;
+		case detail::Material::Inert:
+			return mMaterialBackground;
+		case detail::Material::Paper:
+			return mMaterialPaper;
+		case detail::Material::Green:
+			return mMaterialGreen;
+		case detail::Material::Test:
+			return mMaterialTest;
+	}
 }
 
-const MaterialPtr &Theme::GetHighlightedMaterial() const
-{
-	return mMaterialHighlighted;
-}
-
-const MaterialPtr &Theme::GetBackgroundMaterial() const
-{
-	return mMaterialBackground;
-}
-
-const MaterialPtr &Theme::GetPaperMaterial() const
-{
-	return mMaterialPaper;
-}
-
-const MaterialPtr &Theme::GetTestMaterial() const
+const Ogre::MaterialPtr &Theme::GetTestMaterial() const
 {
 	return mMaterialTest;
-}
-
-const MaterialPtr &Theme::GetDangerMaterial() const
-{
-	return mMaterialDanger;
-}
-
-const MaterialPtr &Theme::GetGreenMaterial() const
-{
-	return mMaterialGreen;
 }
 
 const MeshPtr &Theme::GetCubeMesh() const

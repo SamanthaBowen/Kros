@@ -1,9 +1,9 @@
 #ifndef Unicorn_Xr_Widgets_detail_SliderHandle_hpp
 #define Unicorn_Xr_Widgets_detail_SliderHandle_hpp
 
+#include "Unicorn/Xr/detail/Parts/Cube.hpp"
 #include "Unicorn/Xr/Flow/ContentOrientation.hpp"
 #include "Unicorn/Xr/Gestures/Grab.hpp"
-#include "Unicorn/Xr/Parts/Cube.hpp"
 #include "Unicorn/Xr/Widgets/Features/Feature.hpp"
 
 namespace Unicorn
@@ -47,7 +47,7 @@ namespace Widgets
 			private:
 				boost::signals2::signal<void ()> mGrabDetached;
 
-				std::shared_ptr<Parts::Cube> mCube;
+				std::shared_ptr<Xr::detail::Parts::Cube> mCube;
 
 				bool mIsEnabled;
 				Flow::ContentAxis mAxis;

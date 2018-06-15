@@ -2,7 +2,8 @@
 #define Unicorn_Xr_Widgets_Features_TextField_hpp
 
 #include "BasicTextFeature.hpp"
-#include "Unicorn/Xr/Parts/InsideOutCube.hpp"
+
+#include "Unicorn/Xr/detail/Parts/InsideOutCube.hpp"
 
 namespace Unicorn
 {
@@ -32,7 +33,7 @@ namespace Features
 		protected:
 			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 		private:
-			std::shared_ptr<Parts::InsideOutCube> mPaper;
+			std::shared_ptr<Xr::detail::Parts::InsideOutCube> mPaper;
 	};
 }
 }

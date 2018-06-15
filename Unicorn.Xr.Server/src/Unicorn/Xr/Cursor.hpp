@@ -15,7 +15,7 @@ namespace Unicorn
 	{
 		namespace detail
 		{
-		namespace Basics
+		namespace Parts
 		{
 			class Cube;
 		}
@@ -39,7 +39,7 @@ namespace Unicorn
 				virtual void HandleThemeChanged() override;
 			private:
 				Mode mMode;
-				std::shared_ptr<detail::Basics::Cube> mCube;
+				std::shared_ptr<detail::Parts::Cube> mCube;
 
 				void UpdateMode();
 		};

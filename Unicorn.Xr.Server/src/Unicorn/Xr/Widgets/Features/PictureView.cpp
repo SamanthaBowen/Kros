@@ -25,7 +25,7 @@ using namespace Unicorn::Aux::Graphics::Colors;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::detail::Basics;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Graphics;
 using namespace Unicorn::Xr::Reference;

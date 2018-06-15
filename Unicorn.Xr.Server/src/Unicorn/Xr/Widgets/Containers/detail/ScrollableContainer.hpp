@@ -9,12 +9,12 @@
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
+#include "Unicorn/Xr/detail/Parts/WireCube.hpp"
 #include "Unicorn/Xr/SizeSpecs.hpp"
+
 #include "Unicorn/Xr/Geometry/Box.hpp"
 #include "Unicorn/Xr/Gestures/Grab.hpp"
 #include "Unicorn/Xr/Gestures/RelativeGrab.hpp"
-
-#include "Unicorn/Xr/detail/Basics/Proxy.hpp"
 
 namespace Unicorn
 {
@@ -148,7 +148,7 @@ namespace Xr
 					std::shared_ptr<Features::RangeSlider> mScrollBarY;
 					std::shared_ptr<Features::RangeSlider> mScrollBarZ;
 
-					std::shared_ptr<Xr::detail::Basics::Proxy> mDebugWindowBox;
+					std::shared_ptr<Xr::detail::Parts::WireCube> mDebugWindowBox;
 
 					ScrollBarVisibility mScrollBarPVisibility;
 					ScrollBarVisibility mScrollBarSVisibility;
@@ -168,7 +168,6 @@ namespace Xr
 					template <typename Dim>
 					bool GetIsScrollBarVisible(ScrollBarVisibility visibility);
 
-					virtual void HandleThemeChanged() override;
 					virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 					virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 

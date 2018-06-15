@@ -4,12 +4,12 @@
 #include <boost/algorithm/clamp.hpp>
 #include <boost/qvm/quat_operations.hpp>
 
-#include "../../Gestures/Grab.hpp"
-#include "../../Gestures/Push.hpp"
-#include "../../Gestures/RelativeGrab.hpp"
-#include "../../Gestures/RelativePush.hpp"
+#include "Unicorn/Xr/detail/Parts/Cube.hpp"
 
-#include "../../Parts/Cube.hpp"
+#include "Unicorn/Xr/Gestures/Grab.hpp"
+#include "Unicorn/Xr/Gestures/Push.hpp"
+#include "Unicorn/Xr/Gestures/RelativeGrab.hpp"
+#include "Unicorn/Xr/Gestures/RelativePush.hpp"
 
 #include "ButtonBlock.hpp"
 
@@ -22,9 +22,10 @@ using namespace boost::signals2;
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::detail;
 
@@ -46,7 +47,8 @@ ButtonBlock::ButtonBlock() :
 	Widget("Button Block"),
 	mMinZ(),
 	mMaxZ(),
-	mCube(AddChild(yield_shared(new Cube())))
+	mCube(AddChild(yield_shared(new Cube(Material::Regular)))),
+	mIsHighlighted(false)
 {
 }
 
@@ -62,12 +64,17 @@ bool ButtonBlock::GetPushTargetable() const
 
 bool ButtonBlock::GetHighlighted() const
 {
-	return mCube->GetHighlighted();
+	return mIsHighlighted;
 }
 
 void ButtonBlock::SetHighlighted(bool highlighted)
 {
-	mCube->SetHighlighted(highlighted);
+	mIsHighlighted = highlighted;
+
+	if (mIsHighlighted)
+		mCube->SetMaterial(Material::Highlighted);
+	else
+		mCube->SetMaterial(Material::Regular);
 }
 
 double ButtonBlock::GetMinZ() const

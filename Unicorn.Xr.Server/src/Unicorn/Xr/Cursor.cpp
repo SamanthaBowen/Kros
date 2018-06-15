@@ -5,17 +5,18 @@
 #include <OgreSceneNode.h>
 
 #include "detail/Theme.hpp"
-#include "detail/Basics/Cube.hpp"
+#include "detail/Parts/Cube.hpp"
 
 using namespace std;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail::Basics;
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 
 Cursor::Cursor() :
 	MovableEntity("Cursor"),
 	mMode(Mode::Normal),
-	mCube(AddChild(yield_shared(new Cube({0.01, 0.01, 0.01}))))
+	mCube(AddChild(yield_shared(new Cube(Material::Test, {0.01, 0.01, 0.01}))))
 {
 }
 
@@ -42,10 +43,10 @@ void Cursor::UpdateMode()
 	{
 		case Mode::Normal:
 		default:
-			mCube->SetMaterial(GetTheme()->GetTestMaterial());
+			mCube->SetMaterial(Material::Test);
 			break;
 		case Mode::Push:
-			mCube->SetMaterial(GetTheme()->GetDangerMaterial());
+			mCube->SetMaterial(Material::Danger);
 			break;
 	}
 }

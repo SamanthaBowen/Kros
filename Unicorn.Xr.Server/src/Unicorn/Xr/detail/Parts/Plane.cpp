@@ -12,18 +12,19 @@ using namespace boost::qvm;
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail::Basics;
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 
-Plane::Plane(bool isDoubleSided) :
-	Plane({1, 1}, isDoubleSided)
+Plane::Plane(Material material, bool isDoubleSided) :
+	Plane(material, {1, 1}, isDoubleSided)
 {
 }
 
-Plane::Plane(boost::qvm::vec<double, 2> size, bool isDoubleSided) :
+Plane::Plane(Material material, boost::qvm::vec<double, 2> size, bool isDoubleSided) :
 	MovableEntity("Plane"),
 	mSize(size),
 	mIsDoubleSided(isDoubleSided),
-	mMaterial(nullptr),
+	mMaterial(material),
 	mOgreInner(nullptr),
 	mOgreEntity(nullptr)
 {
@@ -53,40 +54,40 @@ void Plane::SetIsDoubleSided(bool isDoubleSided)
 		else
 			mOgreEntity = mOgreInner->getCreator()->createEntity(theme->GetOneSidedPlaneMesh());
 
-		if (mMaterial)
-			mOgreEntity->setMaterial(mMaterial);
-		else
-			mOgreEntity->setMaterial(theme->GetTestMaterial());
+		mOgreEntity->setMaterial(theme->GetMaterial(mMaterial));
 
 		mOgreInner->attachObject(mOgreEntity);
 	}
 }
 
-void Plane::SetMaterial(const shared_ptr<Ogre::Material> &material)
+void Plane::SetMaterial(Material material)
 {
 	mMaterial = material;
 
 	if (mOgreEntity)
-		mOgreEntity->setMaterial(material);
+		mOgreEntity->setMaterial(GetTheme()->GetMaterial(mMaterial));
 }
 
 void Plane::HandleSceneChanged()
 {
 	auto sceneNode = GetSceneNode();
-	auto theme = GetTheme();
 
-	mOgreInner = sceneNode->createChildSceneNode();
-	mOgreInner->setScale(X(mSize), Y(mSize), 1.0);
+	if (sceneNode)
+	{
+		auto theme = GetTheme();
 
-	if (mIsDoubleSided)
-		mOgreEntity = sceneNode->getCreator()->createEntity(theme->GetPlaneMesh());
+		mOgreInner = sceneNode->createChildSceneNode();
+		mOgreInner->setScale(X(mSize), Y(mSize), 1.0);
+
+		if (mIsDoubleSided)
+			mOgreEntity = sceneNode->getCreator()->createEntity(theme->GetPlaneMesh());
+		else
+			mOgreEntity = sceneNode->getCreator()->createEntity(theme->GetOneSidedPlaneMesh());
+
+		mOgreEntity->setMaterial(GetTheme()->GetMaterial(mMaterial));
+
+		mOgreInner->attachObject(mOgreEntity);
+	}
 	else
-		mOgreEntity = sceneNode->getCreator()->createEntity(theme->GetOneSidedPlaneMesh());
-
-	if (mMaterial)
-		mOgreEntity->setMaterial(mMaterial);
-	else
-		mOgreEntity->setMaterial(theme->GetTestMaterial());
-
-	mOgreInner->attachObject(mOgreEntity);
+		mOgreInner = nullptr;
 }

@@ -15,9 +15,10 @@ using namespace boost::qvm;
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::detail;
@@ -62,8 +63,8 @@ SliderBase::SliderBase
 	mMinimumSource(minimumSource),
 	mMaximumSource(maximumSource),
 	mSnapsToTicksSource(make_shared<StorageSource<bool>>(false)),
-	mTrackStart(AddChild(yield_shared(new Plane(true)))),
-	mTrackEnd(AddChild(yield_shared(new Plane(true)))),
+	mTrackStart(AddChild(yield_shared(new Plane(Material::Inert, true)))),
+	mTrackEnd(AddChild(yield_shared(new Plane(Material::Inert, true)))),
 	mTrackTickStart(AddChild(yield_shared(new SliderTrackTick()))),
 	mTrackTickEnd(AddChild(yield_shared(new SliderTrackTick())))
 {
@@ -525,8 +526,8 @@ void SliderBase::UpdateThicknesses()
 	const auto &flow = GetFlow();
 	double thickness = theme->GetSliderTrackThickness();
 
-	mTrackStart->SetSize({thickness, thickness, 0});
-	mTrackEnd->SetSize({thickness, thickness, 0});
+	mTrackStart->SetSize({thickness, thickness});
+	mTrackEnd->SetSize({thickness, thickness});
 
 	// TODO: This should be based on ContentDirection, not ContentAxis?
 

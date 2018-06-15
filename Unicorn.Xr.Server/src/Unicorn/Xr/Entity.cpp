@@ -487,6 +487,11 @@ void Entity::UpdateSceneNodes()
 			HandleSceneChanged();
 			UpdateVisibile();
 		}
+		else
+		{
+			mSceneNode = nullptr;
+			HandleSceneChanged();
+		}
 
 		for (auto &&child : mChildren)
 			child->UpdateSceneNodes();
@@ -498,5 +503,8 @@ void Entity::InvalidateSceneNodes()
 	mSceneNode = nullptr;
 
 	for (auto &&child : mChildren)
+	{
 		child->InvalidateSceneNodes();
+		child->HandleSceneChanged();
+	}
 }

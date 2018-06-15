@@ -12,7 +12,7 @@ using namespace boost::qvm;
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail::Basics;
+using namespace Unicorn::Xr::detail::Parts;
 
 Proxy::Proxy() :
 	Proxy({1.0, 1.0, 1.0})
@@ -73,20 +73,26 @@ void Proxy::SetMaterial(const shared_ptr<Ogre::Material> &material)
 void Proxy::HandleSceneChanged()
 {
 	auto sceneNode = GetSceneNode();
-	auto theme = GetTheme();
 
-	mOgreInner = sceneNode->createChildSceneNode();
-	mOgreInner->setScale(X(mScale), Y(mScale), Z(mScale));
+	if (sceneNode)
+	{
+		auto theme = GetTheme();
 
-	if (mMesh)
-		mOgreEntity = mOgreInner->getCreator()->createEntity(mMesh);
+		mOgreInner = sceneNode->createChildSceneNode();
+		mOgreInner->setScale(X(mScale), Y(mScale), Z(mScale));
+
+		if (mMesh)
+			mOgreEntity = mOgreInner->getCreator()->createEntity(mMesh);
+		else
+			mOgreEntity = mOgreInner->getCreator()->createEntity(theme->GetCubeMesh());
+
+		if (mMaterial)
+			mOgreEntity->setMaterial(mMaterial);
+		else
+			mOgreEntity->setMaterial(theme->GetTestMaterial());
+
+		mOgreInner->attachObject(mOgreEntity);
+	}
 	else
-		mOgreEntity = mOgreInner->getCreator()->createEntity(theme->GetCubeMesh());
-
-	if (mMaterial)
-		mOgreEntity->setMaterial(mMaterial);
-	else
-		mOgreEntity->setMaterial(theme->GetTestMaterial());
-
-	mOgreInner->attachObject(mOgreEntity);
+		mOgreInner = nullptr;
 }

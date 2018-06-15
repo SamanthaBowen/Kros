@@ -56,14 +56,12 @@ namespace Xr
 					const std::shared_ptr<Widgets::Features::Label> &GetDebugLabel();
 				protected:
 					OpenvrController(const std::shared_ptr<OpenvrSimulatorViewer> &viewer, uint32_t index);
-
-					virtual void HandleThemeChanged() override;
 				private:
 					class ComponentValues;
 
 					std::unique_ptr<ComponentValues> mComponentValues;
 
-					std::shared_ptr<detail::Basics::Cube> mCube;
+					std::shared_ptr<detail::Parts::Cube> mCube;
 					std::shared_ptr<Widgets::Features::Label> mDebugLabel;
 					std::shared_ptr<Widgets::Features::Label> mStatusLabel;
 

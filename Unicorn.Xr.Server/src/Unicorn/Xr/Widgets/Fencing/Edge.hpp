@@ -3,7 +3,8 @@
 
 #include <memory>
 
-#include "../../Parts/Cube.hpp"
+#include "Unicorn/Xr/detail/Parts/Cube.hpp"
+
 #include "../Widget.hpp"
 #include "GrabbableFencePiece.hpp"
 
@@ -35,7 +36,7 @@ namespace Fencing
 		private:
 			bool mHighlightedExternally;
 			bool mHighlightedInternally;
-			std::shared_ptr<Parts::Cube> mCube;
+			std::shared_ptr<detail::Parts::Cube> mCube;
 
 			/*
 			std::weak_ptr<Corner> mCornerX0;
@@ -44,6 +45,8 @@ namespace Fencing
 			std::weak_ptr<Face> mFaceY0;
 			std::weak_ptr<Face> mFaceY1;
 			*/
+
+			void UpdateHighlighted();
 	};
 }
 }

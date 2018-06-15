@@ -134,6 +134,7 @@ namespace Xr
 
 			//bool GetVisible() const;
 			bool GetSpecifiedVisible() const;
+			// TODO: Rename to SetSpecifiedVisible.
 			void SetVisible(bool visible);
 
 			Flow::ContentFlow GetFlow() const;

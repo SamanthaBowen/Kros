@@ -17,6 +17,8 @@ using namespace boost::signals2;
 
 using namespace Unicorn::Utils::Text;
 
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
@@ -143,7 +145,7 @@ void Widget::SetSizeInternal(const vec<double, 3> &size)
 	SetGestureBoundingBox(Box(Pose(), mSize));
 
 	if (mDebugSizeBox)
-		mDebugSizeBox->SetScale(mSize);
+		mDebugSizeBox->SetSize(mSize);
 
 	HandleSizeChanged(oldSize, mSize);
 	mSizeChanged(oldSize, mSize);
@@ -374,29 +376,16 @@ void Widget::SetDebugSizeBoxVisible(bool debugSizeBoxVisible)
 	{
 		if (!mDebugSizeBox)
 		{
-			mDebugSizeBox = yield_shared(new detail::Basics::Proxy());
-			mDebugSizeBox->SetMesh(GetTheme()->GetWireCubeMesh());
-			mDebugSizeBox->SetMaterial(GetTheme()->GetGreenMaterial());
-			mDebugSizeBox->SetScale(mSize);
+			mDebugSizeBox = yield_shared(new WireCube(Material::Green));
+			mDebugSizeBox->SetSize(mSize);
 
 			AddChild(mDebugSizeBox);
-
-			mDebugSizeBoxThemeChangedConnection =
-				AddThemeChangedHandler
-				(
-					[this]()
-					{
-						mDebugSizeBox->SetMesh(GetTheme()->GetWireCubeMesh());
-						mDebugSizeBox->SetMaterial(GetTheme()->GetGreenMaterial());
-					}
-				);
 		}
 	}
 	else
 	{
 		if (mDebugSizeBox)
 		{
-			mDebugSizeBoxThemeChangedConnection.disconnect();
 			RemoveChild(mDebugSizeBox);
 			mDebugSizeBox = nullptr;
 		}

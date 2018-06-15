@@ -1,12 +1,13 @@
 #include "RulerEdge.hpp"
 
 #include "RulerEnd.hpp"
-#include "Unicorn/Xr/detail/Basics/Cube.hpp"
+#include "Unicorn/Xr/detail/Parts/Cube.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Xr::detail::Basics;
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Widgets;
 
 RulerInfo RulerEdge::CreateRuler()
@@ -28,7 +29,7 @@ RulerInfo RulerEdge::CreateRuler()
 
 RulerEdge::RulerEdge(const shared_ptr<RulerEnd> &end0, const shared_ptr<RulerEnd> &end1) :
 	Widget("Ruler Edge"),
-	mCube(AddChild(yield_shared(new Cube()))),
+	mCube(AddChild(yield_shared(new Cube(Material::Regular)))),
 	mEnd0(end0),
 	mEnd1(end1)
 {
@@ -65,7 +66,7 @@ void RulerEdge::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<doubl
 
 void RulerEdge::HandleThemeChanged()
 {
-	mCube->SetMaterial(GetTheme()->GetRegularMaterial());
+	// TODO: Set Ruler Edge Size based on Theme
 }
 
 void RulerEdge::Update()

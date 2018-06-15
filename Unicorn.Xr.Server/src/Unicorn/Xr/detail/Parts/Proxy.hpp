@@ -1,0 +1,63 @@
+#ifndef Unicorn_Xr_detail_Parts_Proxy_hpp
+#define Unicorn_Xr_detail_Parts_Proxy_hpp
+
+#include <boost/qvm/vec.hpp>
+
+#include "Unicorn/Xr/MovableEntity.hpp"
+
+namespace Ogre
+{
+	class Material;
+	class Mesh;
+}
+
+namespace Unicorn
+{
+namespace Xr
+{
+namespace detail
+{
+	class Theme;
+
+	namespace Parts
+	{
+		class Proxy :
+			public MovableEntity
+		{
+			friend class detail::Theme;
+
+			public:
+				Proxy();
+				explicit Proxy(const boost::qvm::vec<double, 3> &scale);
+
+				const boost::qvm::vec<double, 3> &GetScale() const;
+				void SetScale(const boost::qvm::vec<double, 3> &scale);
+				void SetScale(double scaleX, double scaleY, double scaleZ);
+				void SetMesh(const std::shared_ptr<Ogre::Mesh> &mesh);
+				void SetMaterial(const std::shared_ptr<Ogre::Material> &material);
+			protected:
+				virtual void HandleSceneChanged() override;
+			private:
+				boost::qvm::vec<double, 3> mScale;
+				std::shared_ptr<Ogre::Mesh> mMesh;
+				std::shared_ptr<Ogre::Material> mMaterial;
+
+				Ogre::SceneNode *mOgreInner;
+				Ogre::Entity *mOgreEntity;
+		};
+
+		inline const boost::qvm::vec<double, 3> &Proxy::GetScale() const
+		{
+			return mScale;
+		}
+
+		inline void Proxy::SetScale(double scaleX, double scaleY, double scaleZ)
+		{
+			SetScale(boost::qvm::vec<double, 3>{scaleX, scaleY, scaleZ});
+		}
+	}
+}
+}
+}
+
+#endif

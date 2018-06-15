@@ -21,7 +21,6 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets::detail;
 using namespace Unicorn::Xr::Widgets::Features;

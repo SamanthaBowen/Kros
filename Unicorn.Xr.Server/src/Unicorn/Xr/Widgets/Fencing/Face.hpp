@@ -3,7 +3,8 @@
 
 #include <memory>
 
-#include "../../Parts/Plane.hpp"
+#include "Unicorn/Xr/detail/Parts/Plane.hpp"
+
 #include "../Widget.hpp"
 #include "FencePiece.hpp"
 
@@ -27,7 +28,7 @@ namespace Fencing
 			boost::qvm::vec<double, 2> GetWidthAndHeight() const;
 			void SetWidthAndHeight(const boost::qvm::vec<double, 2> &widthAndHeight);
 		private:
-			std::shared_ptr<Parts::Plane> mPlane;
+			std::shared_ptr<detail::Parts::Plane> mPlane;
 
 			/*
 			std::weak_ptr<Corner> mCornerX0Y0;

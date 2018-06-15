@@ -10,13 +10,14 @@ using namespace boost::qvm;
 
 using namespace Unicorn::Utils;
 
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets;
 
 TestWidget::TestWidget() :
 	Widget("Test Widget"),
-	mCube(yield_shared(new Cube()))
+	mCube(yield_shared(new Cube(Material::Regular)))
 {
 	AddChild(mCube);
 
@@ -36,20 +37,20 @@ bool TestWidget::GetGrabTargetable() const
 
 void TestWidget::HandlePointingStarted()
 {
-	mCube->SetHighlighted(true);
+	mCube->SetMaterial(Material::Highlighted);
 }
 
 void TestWidget::HandlePointingEnded()
 {
-	mCube->SetHighlighted(false);
+	mCube->SetMaterial(Material::Regular);
 }
 
 void TestWidget::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
-	//mCube->SetHighlighted(true);
+	//mCube->SetMaterial(Material::Highlighted);
 }
 
 void TestWidget::HandleGrabEnded(const shared_ptr<Grab> &grab)
 {
-	//mCube->SetHighlighted(false);
+	//mCube->SetMaterial(Material::Regular);
 }

@@ -13,6 +13,7 @@ using namespace boost::qvm;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
@@ -188,9 +189,7 @@ ScrollableContainer<BaseContainer>::ScrollableContainer(const utf8 &name) :
 	mScrollBarSVisibility(ScrollBarVisibility::Auto),
 	mScrollBarTVisibility(ScrollBarVisibility::Auto)
 {
-	mDebugWindowBox = yield_shared(new Xr::detail::Basics::Proxy());
-	mDebugWindowBox->SetMesh(BaseContainer::GetTheme()->GetWireCubeMesh());
-	mDebugWindowBox->SetMaterial(BaseContainer::GetTheme()->GetGreenMaterial());
+	mDebugWindowBox = yield_shared(new Parts::WireCube(Material::Green));
 
 	BaseContainer::AddChild(mDebugWindowBox);
 
@@ -408,13 +407,6 @@ vec<double, 3> ScrollableContainer<BaseContainer>::GetScrollContentSize() const
 		return BaseContainer::GetArrangementSize(mWidget);
 	else
 		return { 0, 0, 0 };
-}
-
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::HandleThemeChanged()
-{
-	mDebugWindowBox->SetMesh(BaseContainer::GetTheme()->GetWireCubeMesh());
-	mDebugWindowBox->SetMaterial(BaseContainer::GetTheme()->GetGreenMaterial());
 }
 
 template <typename BaseContainer>
@@ -752,7 +744,7 @@ void ScrollableContainer<BaseContainer>::UpdateScrollWindowAndScrollBars()
 		mScrollPositionChanged(oldScrollPosition, newScrollPosition);
 
 	mDebugWindowBox->SetPosition(mScrollWindowOffset);
-	mDebugWindowBox->SetScale(GetScrollWindowSize());
+	mDebugWindowBox->SetSize(GetScrollWindowSize());
 }
 
 template <typename BaseContainer>

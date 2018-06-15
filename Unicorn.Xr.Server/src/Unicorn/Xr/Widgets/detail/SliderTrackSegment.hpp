@@ -1,8 +1,8 @@
 #ifndef Unicorn_Xr_Widgets_detail_SliderTrackSegment_hpp
 #define Unicorn_Xr_Widgets_detail_SliderTrackSegment_hpp
 
+#include "Unicorn/Xr/detail/Parts/Plane.hpp"
 #include "Unicorn/Xr/Flow/ContentOrientation.hpp"
-#include "Unicorn/Xr/Parts/Plane.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 
 namespace Unicorn
@@ -41,9 +41,9 @@ namespace Widgets
 
 				Flow::ContentAxis mAxis;
 				double mLength;
-				std::shared_ptr<Parts::Plane> mBack;
-				std::shared_ptr<Parts::Plane> mEdge0;
-				std::shared_ptr<Parts::Plane> mEdge1;
+				std::shared_ptr<Xr::detail::Parts::Plane> mBack;
+				std::shared_ptr<Xr::detail::Parts::Plane> mEdge0;
+				std::shared_ptr<Xr::detail::Parts::Plane> mEdge1;
 
 				virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 

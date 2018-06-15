@@ -11,7 +11,7 @@
 
 #include "Unicorn/Xr/SizeSpecs.hpp"
 #include "Unicorn/Xr/Entity.hpp"
-#include "Unicorn/Xr/detail/Basics/Proxy.hpp"
+#include "Unicorn/Xr/detail/Parts/WireCube.hpp"
 
 namespace Unicorn
 {
@@ -195,8 +195,7 @@ namespace Xr
 				int mPointingCount;
 				int mTouchCount;
 
-				boost::signals2::scoped_connection mDebugSizeBoxThemeChangedConnection;
-				std::shared_ptr<detail::Basics::Proxy> mDebugSizeBox;
+				std::shared_ptr<detail::Parts::WireCube> mDebugSizeBox;
 
 				using Entity::OnSpecifiedFlowChange;
 				using Entity::SetGestureBoundingBox;

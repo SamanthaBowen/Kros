@@ -9,13 +9,17 @@
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 
+#include "Unicorn/Xr/detail/Material.hpp"
 #include "Unicorn/Xr/detail/Theme.hpp"
+#include "Unicorn/Xr/detail/Parts/Cube.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Tests;
 
 TestEntity::TestEntity(int extra) :
@@ -29,18 +33,7 @@ TestEntity::TestEntity(int extra) :
 
 		next->SetPose(Pose(0, 2, 0, orientation));
 
+		AddChild(yield_shared(new Cube(Material::Test)));
 		AddChild(next);
 	}
-}
-
-void TestEntity::HandleSceneChanged()
-{
-	auto sceneNode = GetSceneNode();
-	auto &&theme = GetTheme();
-
-	auto inner = sceneNode->createChildSceneNode();
-	auto entity = sceneNode->getCreator()->createEntity(theme->GetCubeMesh());
-
-	entity->setMaterial(theme->GetTestMaterial());
-	inner->attachObject(entity);
 }

@@ -1,14 +1,10 @@
-#ifndef Unicorn_Xr_detail_Basics_Plane_hpp
-#define Unicorn_Xr_detail_Basics_Plane_hpp
+#ifndef Unicorn_Xr_detail_Parts_Plane_hpp
+#define Unicorn_Xr_detail_Parts_Plane_hpp
 
 #include <boost/qvm/vec.hpp>
 
 #include "Unicorn/Xr/MovableEntity.hpp"
-
-namespace Ogre
-{
-	class Material;
-}
+#include "Unicorn/Xr/detail/Material.hpp"
 
 namespace Unicorn
 {
@@ -16,14 +12,14 @@ namespace Xr
 {
 namespace detail
 {
-namespace Basics
+namespace Parts
 {
 	class Plane :
 		public MovableEntity
 	{
 		public:
-			explicit Plane(bool isDoubleSided);
-			explicit Plane(boost::qvm::vec<double, 2> size, bool isDoubleSided);
+			explicit Plane(detail::Material material, bool isDoubleSided);
+			explicit Plane(detail::Material material, boost::qvm::vec<double, 2> size, bool isDoubleSided);
 
 			const boost::qvm::vec<double, 2> &GetSize() const;
 			void SetSize(const boost::qvm::vec<double, 2> &size);
@@ -32,14 +28,14 @@ namespace Basics
 			bool GetIsDoubleSided() const;
 			void SetIsDoubleSided(bool isDoubleSided);
 
-			void SetMaterial(const std::shared_ptr<Ogre::Material> &material);
+			void SetMaterial(detail::Material material);
 		protected:
 			virtual void HandleSceneChanged() override;
 		private:
 			boost::qvm::vec<double, 2> mSize;
 			bool mIsDoubleSided;
 
-			std::shared_ptr<Ogre::Material> mMaterial;
+			detail::Material mMaterial;
 
 			Ogre::SceneNode *mOgreInner;
 			Ogre::Entity *mOgreEntity;

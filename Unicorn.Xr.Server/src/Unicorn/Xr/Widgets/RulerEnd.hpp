@@ -9,7 +9,7 @@ namespace Xr
 {
 	namespace detail
 	{
-	namespace Basics
+	namespace Parts
 	{
 		class Cube;
 	}
@@ -30,7 +30,7 @@ namespace Xr
 				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 				virtual void HandleThemeChanged() override;
 			private:
-				std::shared_ptr<detail::Basics::Cube> mCube;
+				std::shared_ptr<detail::Parts::Cube> mCube;
 
 				std::weak_ptr<RulerEnd> mOpposite;
 

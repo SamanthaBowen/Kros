@@ -1,7 +1,7 @@
 #ifndef Unicorn_Xr_Widgets_Features_PictureView_hpp
 #define Unicorn_Xr_Widgets_Features_PictureView_hpp
 
-#include "Unicorn/Xr/detail/Basics/Proxy.hpp"
+#include "Unicorn/Xr/detail/Parts/Proxy.hpp"
 #include "Unicorn/Xr/Flow/ContentAlignment.hpp"
 #include "Unicorn/Xr/Graphics/Picture.hpp"
 
@@ -59,7 +59,9 @@ namespace Features
 			double GetPixelDensity() const;
 			void SetPixelDensity(double pixelDensity);
 		private:
-			std::shared_ptr<Xr::detail::Basics::Proxy> mCanvas;
+			// TODO: Don't directly use Ogre?
+
+			std::shared_ptr<Xr::detail::Parts::Proxy> mCanvas;
 			std::shared_ptr<Graphics::RasterPicture> mRasterized;
 			std::shared_ptr<Ogre::Texture> mOgreTexture;
 			std::shared_ptr<Ogre::Material> mOgreMaterial;

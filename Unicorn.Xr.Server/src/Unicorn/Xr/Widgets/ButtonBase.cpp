@@ -11,7 +11,7 @@
 #include "detail/ButtonBlock.hpp"
 
 #include "Unicorn/Xr/detail/Theme.hpp"
-#include "Unicorn/Xr/Parts/Plane.hpp"
+#include "Unicorn/Xr/detail/Parts/Plane.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -19,9 +19,10 @@ using namespace boost::qvm;
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::detail;
 using namespace Unicorn::Xr::Widgets::Containers;
@@ -31,11 +32,11 @@ ButtonBase::ButtonBase() :
 	mIsPressed(false),
 	mMaxTravel(GetTheme()->GetButtonMaxTravel()),
 	mBlock(AddChild(yield_shared(new ButtonBlock()))),
-	mPlaneTop(AddChild(yield_shared(new Plane(true)))),
-	mPlaneLeft(AddChild(yield_shared(new Plane(true)))),
-	mPlaneRight(AddChild(yield_shared(new Plane(true)))),
-	mPlaneBottom(AddChild(yield_shared(new Plane(true)))),
-	mPlaneBack(AddChild(yield_shared(new Plane(true)))),
+	mPlaneTop(AddChild(yield_shared(new Plane(Material::Inert, true)))),
+	mPlaneLeft(AddChild(yield_shared(new Plane(Material::Inert, true)))),
+	mPlaneRight(AddChild(yield_shared(new Plane(Material::Inert, true)))),
+	mPlaneBottom(AddChild(yield_shared(new Plane(Material::Inert, true)))),
+	mPlaneBack(AddChild(yield_shared(new Plane(Material::Inert, true)))),
 	mFaceWidgetContainer(AddChild(yield_shared(new FilledSpace("Face Widget Container"))))
 {
 	double tauDiv4 = acos(0.0);
@@ -194,19 +195,19 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	double slotZ = /*blockAndSlotZ*/ - blockAndSlotDepth/2 + Z(slotSizeHalf);
 
 	mPlaneTop->SetPosition(0, Y(slotSizeHalf), slotZ);
-	mPlaneTop->SetSize(XZ0(slotSize));
+	mPlaneTop->SetSize(XZ(slotSize));
 
 	mPlaneLeft->SetPosition(-X(slotSizeHalf), 0, slotZ);
-	mPlaneLeft->SetSize(ZY0(slotSize));
+	mPlaneLeft->SetSize(ZY(slotSize));
 
 	mPlaneRight->SetPosition(X(slotSizeHalf), 0, slotZ);
-	mPlaneRight->SetSize(ZY0(slotSize));
+	mPlaneRight->SetSize(ZY(slotSize));
 
 	mPlaneBottom->SetPosition(0, -Y(slotSizeHalf), slotZ);
-	mPlaneBottom->SetSize(XZ0(slotSize));
+	mPlaneBottom->SetSize(XZ(slotSize));
 
 	mPlaneBack->SetPosition(0, 0, slotZ - Z(slotSizeHalf));
-	mPlaneBack->SetSize(XY0(slotSize));
+	mPlaneBack->SetSize(XY(slotSize));
 
 	double blockZ = /*blockAndSlotZ +*/ blockAndSlotDepth/2 - Z(blockSize)/2;
 

@@ -4,12 +4,12 @@
 #include <map>
 #include <vector>
 
-#include "Widget.hpp"
+#include "Unicorn/Xr/detail/Parts/Plane.hpp"
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
-#include "Unicorn/Xr/Parts/Cube.hpp"
-#include "Unicorn/Xr/Parts/Plane.hpp"
 #include "Unicorn/Xr/Sources/Source.hpp"
 #include "Unicorn/Xr/Sources/WrapperSource.hpp"
+
+#include "Widget.hpp"
 
 namespace Unicorn
 {
@@ -137,8 +137,8 @@ namespace Widgets
 
 			std::vector<std::shared_ptr<detail::SliderEndHandle>> mEndHandles;
 			std::vector<std::shared_ptr<detail::SliderMidHandle>> mMidHandles;
-			std::shared_ptr<Parts::Plane> mTrackStart;
-			std::shared_ptr<Parts::Plane> mTrackEnd;
+			std::shared_ptr<Xr::detail::Parts::Plane> mTrackStart;
+			std::shared_ptr<Xr::detail::Parts::Plane> mTrackEnd;
 			std::vector<std::shared_ptr<detail::SliderTrackSegment>> mTrackSegments;
 			std::shared_ptr<detail::SliderTrackTick> mTrackTickStart;
 			std::shared_ptr<detail::SliderTrackTick> mTrackTickEnd;

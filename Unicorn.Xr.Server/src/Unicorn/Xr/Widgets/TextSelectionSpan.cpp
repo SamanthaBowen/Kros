@@ -4,16 +4,17 @@ using namespace std;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Parts;
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Widgets;
 
 TextSelectionSpan::TextSelectionSpan() :
-	mPlaneX0(AddChild(yield_shared(new Plane(false)))),
-	mPlaneX1(AddChild(yield_shared(new Plane(false)))),
-	mPlaneY0(AddChild(yield_shared(new Plane(false)))),
-	mPlaneY1(AddChild(yield_shared(new Plane(false)))),
-	mPlaneZ0(AddChild(yield_shared(new Plane(false)))),
-	mPlaneZ1(AddChild(yield_shared(new Plane(false))))
+	mPlaneX0(AddChild(yield_shared(new Plane(Material::Inert, false)))),
+	mPlaneX1(AddChild(yield_shared(new Plane(Material::Inert, false)))),
+	mPlaneY0(AddChild(yield_shared(new Plane(Material::Inert, false)))),
+	mPlaneY1(AddChild(yield_shared(new Plane(Material::Inert, false)))),
+	mPlaneZ0(AddChild(yield_shared(new Plane(Material::Inert, false)))),
+	mPlaneZ1(AddChild(yield_shared(new Plane(Material::Inert, false))))
 {
 	double tauDiv4 = acos(0.0);
 
@@ -38,10 +39,10 @@ void TextSelectionSpan::HandleSizeChanged(const vec<double, 3> &oldSize, const v
 	mPlaneZ0->SetPosition(0, 0, -Z(sizeHalf));
 	mPlaneZ1->SetPosition(0, 0, -Z(sizeHalf));
 
-	mPlaneX0->SetSize(ZY0(newSize));
-	mPlaneX1->SetSize(ZY0(newSize));
-	mPlaneY0->SetSize(XZ0(newSize));
-	mPlaneY1->SetSize(XZ0(newSize));
-	mPlaneZ0->SetSize(XY0(newSize));
-	mPlaneZ1->SetSize(XY0(newSize));
+	mPlaneX0->SetSize(ZY(newSize));
+	mPlaneX1->SetSize(ZY(newSize));
+	mPlaneY0->SetSize(XZ(newSize));
+	mPlaneY1->SetSize(XZ(newSize));
+	mPlaneZ0->SetSize(XY(newSize));
+	mPlaneZ1->SetSize(XY(newSize));
 }

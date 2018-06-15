@@ -12,14 +12,15 @@ using namespace std::placeholders;
 using namespace boost::algorithm;
 using namespace boost::qvm;
 
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets::detail;
 
 SliderHandle::SliderHandle(shared_ptr<Source<pair<double, double>>> boundsSource) :
-	mCube(AddChild(yield_shared(new Cube()))),
+	mCube(AddChild(yield_shared(new Cube(Material::Regular)))),
 	mIsEnabled(true),
 	mAxis(ContentAxis::X),
 	mMinPa(),
@@ -102,7 +103,7 @@ void SliderHandle::AttachGrab(const shared_ptr<Grab> &grab)
 		mGrabMoveConnection =
 			mGrab->AddPoseChangedHandler(bind(&SliderHandle::OnGrabMoved, this, _1, _2));
 
-		mCube->SetHighlighted(true);
+		mCube->SetMaterial(Material::Highlighted);
 	}
 }
 
@@ -111,7 +112,7 @@ void SliderHandle::DetachGrab()
 	mGrabUnmadeConnection.disconnect();
 	mGrabMoveConnection.disconnect();
 	mGrab = nullptr;
-	mCube->SetHighlighted(false);
+	mCube->SetMaterial(Material::Regular);
 	mGrabMoveExcess = 0;
 
 	mGrabDetached();

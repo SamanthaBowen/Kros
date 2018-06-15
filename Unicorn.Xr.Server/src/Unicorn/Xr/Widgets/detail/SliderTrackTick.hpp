@@ -1,8 +1,8 @@
 #ifndef Unicorn_Xr_Widgets_detail_SliderTrackTick_hpp
 #define Unicorn_Xr_Widgets_detail_SliderTrackTick_hpp
 
+#include "Unicorn/Xr/detail/Parts/Plane.hpp"
 #include "Unicorn/Xr/Flow/ContentOrientation.hpp"
-#include "Unicorn/Xr/Parts/Plane.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 
 namespace Unicorn
@@ -42,13 +42,13 @@ namespace Widgets
 
 				Flow::ContentAxis mAxis;
 				double mWidth;
-				std::shared_ptr<Parts::Plane> mTop;
-				std::shared_ptr<Parts::Plane> mTopLeft;
-				std::shared_ptr<Parts::Plane> mTopRight;
-				std::shared_ptr<Parts::Plane> mBack;
-				std::shared_ptr<Parts::Plane> mBottomLeft;
-				std::shared_ptr<Parts::Plane> mBottomRight;
-				std::shared_ptr<Parts::Plane> mBottom;
+				std::shared_ptr<Xr::detail::Parts::Plane> mTop;
+				std::shared_ptr<Xr::detail::Parts::Plane> mTopLeft;
+				std::shared_ptr<Xr::detail::Parts::Plane> mTopRight;
+				std::shared_ptr<Xr::detail::Parts::Plane> mBack;
+				std::shared_ptr<Xr::detail::Parts::Plane> mBottomLeft;
+				std::shared_ptr<Xr::detail::Parts::Plane> mBottomRight;
+				std::shared_ptr<Xr::detail::Parts::Plane> mBottom;
 
 				virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 

@@ -18,14 +18,17 @@ namespace Unicorn
 {
 namespace Xr
 {
-	namespace Gestures
+	namespace detail
 	{
-		class RelativeGrab;
-	}
-
 	namespace Parts
 	{
 		class Cube;
+	}
+	}
+
+	namespace Gestures
+	{
+		class RelativeGrab;
 	}
 
 	namespace Viewers
@@ -101,7 +104,7 @@ namespace Xr
 				std::shared_ptr<Viewers::Viewer> mViewer;
 				std::shared_ptr<Features::TextFeatureBase> mText;
 				Utils::Text::any_text_iterator mTextPosition;
-				std::shared_ptr<Parts::Cube> mCube;
+				std::shared_ptr<detail::Parts::Cube> mCube;
 				std::shared_ptr<TextSelection> mSelection;
 
 				std::shared_ptr<Gestures::RelativeGrab> mGrab;

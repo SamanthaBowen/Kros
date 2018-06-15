@@ -6,8 +6,9 @@ using namespace boost::qvm;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Flow;
-using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -29,7 +30,7 @@ TextField::TextField(const utf8 &name, const utf8 &value) :
 
 TextField::TextField(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	BasicTextFeature(name, source),
-	mPaper(AddChild(yield_shared(new InsideOutCube())))
+	mPaper(AddChild(yield_shared(new InsideOutCube(Material::Paper))))
 {
 	SetSuggestsCaret(true);
 

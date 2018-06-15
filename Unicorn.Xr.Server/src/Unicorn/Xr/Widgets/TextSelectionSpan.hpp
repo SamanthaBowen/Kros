@@ -2,7 +2,7 @@
 #define Unicorn_Xr_Widgets_TextSelectionSpan_hpp
 
 #include "Widget.hpp"
-#include "Unicorn/Xr/Parts/Plane.hpp"
+#include "Unicorn/Xr/detail/Parts/Plane.hpp"
 
 namespace Unicorn
 {
@@ -18,7 +18,7 @@ namespace Widgets
 		protected:
 			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 		private:
-			std::shared_ptr<Parts::Plane>
+			std::shared_ptr<detail::Parts::Plane>
 				mPlaneX0, mPlaneX1,
 				mPlaneY0, mPlaneY1,
 				mPlaneZ0, mPlaneZ1;

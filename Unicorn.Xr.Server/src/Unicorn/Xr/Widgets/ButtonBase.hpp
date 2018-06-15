@@ -13,9 +13,12 @@ namespace Unicorn
 {
 namespace Xr
 {
-	namespace Parts
+	namespace detail
+	{
+	namespace Basics
 	{
 		class Plane;
+	}
 	}
 
 	namespace Widgets
@@ -63,11 +66,11 @@ namespace Xr
 				double mMaxTravel;
 
 				std::shared_ptr<detail::ButtonBlock> mBlock;
-				std::shared_ptr<Xr::Parts::Plane> mPlaneTop;
-				std::shared_ptr<Xr::Parts::Plane> mPlaneLeft;
-				std::shared_ptr<Xr::Parts::Plane> mPlaneRight;
-				std::shared_ptr<Xr::Parts::Plane> mPlaneBottom;
-				std::shared_ptr<Xr::Parts::Plane> mPlaneBack;
+				std::shared_ptr<Xr::detail::Parts::Plane> mPlaneTop;
+				std::shared_ptr<Xr::detail::Parts::Plane> mPlaneLeft;
+				std::shared_ptr<Xr::detail::Parts::Plane> mPlaneRight;
+				std::shared_ptr<Xr::detail::Parts::Plane> mPlaneBottom;
+				std::shared_ptr<Xr::detail::Parts::Plane> mPlaneBack;
 
 				std::shared_ptr<Containers::FilledSpace> mFaceWidgetContainer;
 				std::shared_ptr<Widget> mFaceWidget;

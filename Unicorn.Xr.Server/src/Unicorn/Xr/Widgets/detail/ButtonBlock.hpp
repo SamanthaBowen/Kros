@@ -10,15 +10,18 @@ namespace Unicorn
 {
 namespace Xr
 {
+	namespace detail
+	{
+	namespace Parts
+	{
+		class Cube;
+	}
+	}
+
 	namespace Gestures
 	{
 		class RelativeGrab;
 		class RelativePush;
-	}
-
-	namespace Parts
-	{
-		class Cube;
 	}
 
 	namespace Widgets
@@ -71,7 +74,8 @@ namespace Xr
 				double mMinZ;
 				double mMaxZ;
 
-				std::shared_ptr<Parts::Cube> mCube;
+				std::shared_ptr<Xr::detail::Parts::Cube> mCube;
+				bool mIsHighlighted;
 
 				std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;
 				std::unordered_map<std::shared_ptr<Gestures::Push>, PushInfo> mPushes;

@@ -1,8 +1,8 @@
 #include "TextCaret.hpp"
 
+#include "Unicorn/Xr/detail/Parts/Cube.hpp"
 #include "Unicorn/Xr/detail/Theme.hpp"
 #include "Unicorn/Xr/Gestures/RelativeGrab.hpp"
-#include "Unicorn/Xr/Parts/Cube.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextFeature.hpp"
 
 using namespace std;
@@ -10,10 +10,11 @@ using namespace boost::qvm;
 
 using namespace Unicorn::Utils::Text;
 
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Input;
-using namespace Unicorn::Xr::Parts;
 using namespace Unicorn::Xr::Viewers;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -28,7 +29,7 @@ TextCaret::TextCaret
 	mViewer(viewer),
 	mText(textFeature),
 	mTextPosition(mText->GetCaretTextPosition(spacePosition)),
-	mCube(AddChild(yield_shared(new Cube())))
+	mCube(AddChild(yield_shared(new Cube(Material::Regular))))
 {
 	mText->AddCaret(static_pointer_cast<TextCaret>(shared_from_this()));
 	OnTextPositionChanged();
@@ -44,7 +45,7 @@ TextCaret::TextCaret
 	mViewer(viewer),
 	mText(textFeature),
 	mTextPosition(textPosition),
-	mCube(AddChild(yield_shared(new Cube())))
+	mCube(AddChild(yield_shared(new Cube(Material::Regular))))
 {
 	mText->AddCaret(static_pointer_cast<TextCaret>(shared_from_this()));
 	OnTextPositionChanged();

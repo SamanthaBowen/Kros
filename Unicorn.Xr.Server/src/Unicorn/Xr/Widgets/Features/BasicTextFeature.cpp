@@ -344,10 +344,15 @@ void BasicTextFeature::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDire
 
 void BasicTextFeature::HandleSceneChanged()
 {
-	mInnerSceneNode = GetSceneNode()->createChildSceneNode();
-	mInnerSceneNode->attachObject(mOgreText.get());
-	UpdateAlignmentExternalOnly();
-	UpdateOverflow();
+	if (auto sceneNode = GetSceneNode())
+	{
+		mInnerSceneNode = sceneNode->createChildSceneNode();
+		mInnerSceneNode->attachObject(mOgreText.get());
+		UpdateAlignmentExternalOnly();
+		UpdateOverflow();
+	}
+	else
+		mInnerSceneNode = nullptr;
 }
 
 void BasicTextFeature::HandleValueChanged(const optional<utf8> &oldValue, const optional<utf8> &newValue)

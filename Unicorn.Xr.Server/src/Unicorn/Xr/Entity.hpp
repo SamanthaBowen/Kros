@@ -27,9 +27,21 @@ namespace Unicorn
 {
 namespace Xr
 {
+	class Root;
+	class XrSession;
+
 	namespace detail
 	{
 		class Theme;
+
+		namespace Parts
+		{
+			class Proxy;
+			class Cube;
+			class InsideOutCube;
+			class Plane;
+			class WireCube;
+		}
 	}
 
 	namespace Gestures
@@ -37,8 +49,32 @@ namespace Xr
 		class Gesture;
 	}
 
-	class Root;
-	class XrSession;
+	// TODO: Human Dummy should use OgreProxy instead of directly accessing scene node.
+	namespace Reference
+	{
+		class HumanDummy;
+	}
+
+	// TODO: Isolate from Ogre... somehow.
+	namespace Viewers
+	{
+		class OpenvrSimulatorViewer;
+		class SimulatorViewer;
+
+		namespace Openvr
+		{
+			class OpenvrRenderModel;
+		}
+	}
+
+	// TODO: Yeah, idk what to do to isolate OGRE from BasicTextFeature.
+	namespace Widgets
+	{
+	namespace Features
+	{
+		class BasicTextFeature;
+	}
+	}
 
 	/*!
 		\brief Base class of all visible objects in an XR session.
@@ -50,6 +86,17 @@ namespace Xr
 		friend class XrSession;
 
 		friend class Gestures::Gesture;
+
+		friend class detail::Parts::Proxy;
+		friend class detail::Parts::Cube;
+		friend class detail::Parts::InsideOutCube;
+		friend class detail::Parts::Plane;
+		friend class detail::Parts::WireCube;
+		friend class Reference::HumanDummy;
+		friend class Viewers::OpenvrSimulatorViewer;
+		friend class Viewers::SimulatorViewer;
+		friend class Viewers::Openvr::OpenvrRenderModel;
+		friend class Widgets::Features::BasicTextFeature;
 
 		public:
 			Entity();
@@ -199,10 +246,6 @@ namespace Xr
 			boost::signals2::connection AddThemeChangedHandler(Func &&func) { return mThemeChanged.connect(func); }
 			template <typename Func>
 			void RemoveThemeChangedHandler(Func &&func) { mThemeChanged.disconnect(func); }
-
-			Ogre::SceneNode *GetSceneNode();
-			Ogre::SceneManager *GetSceneManager();
-			virtual void HandleSceneChanged() {}
 		private:
 			boost::signals2::signal<void (std::shared_ptr<Entity>, std::shared_ptr<Entity>)> mParentChanged;
 			boost::signals2::signal<void (std::shared_ptr<Entity>)> mChildAdded;
@@ -241,6 +284,10 @@ namespace Xr
 
 			void UpdateSceneNodes();
 			void InvalidateSceneNodes();
+
+			Ogre::SceneNode *GetSceneNode();
+			Ogre::SceneManager *GetSceneManager();
+			virtual void HandleSceneChanged() {}
 	};
 
 	inline const std::unordered_set<std::shared_ptr<Entity>> &Entity::GetChildren() const

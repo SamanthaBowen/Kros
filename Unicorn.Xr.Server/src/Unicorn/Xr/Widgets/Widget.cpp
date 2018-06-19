@@ -75,6 +75,11 @@ void Widget::SetPose(const Pose &pose)
 	SetPoseInternal(pose);
 }
 
+void Widget::SetPoseInternal(const Pose &pose)
+{
+	Entity::SetPose(pose);
+}
+
 void Widget::SetAbsoluteOrientation(const quat<double> &orientation)
 {
 	if (auto parent = GetParent())
@@ -127,11 +132,6 @@ void Widget::SetSize(optional<double> width, optional<double> height, optional<d
 			depth ? *depth : Z(mSize)
 		}
 	);
-}
-
-void Widget::SetPoseInternal(const Pose &pose)
-{
-	Entity::SetPose(pose);
 }
 
 void Widget::SetSizeInternal(const vec<double, 3> &size)

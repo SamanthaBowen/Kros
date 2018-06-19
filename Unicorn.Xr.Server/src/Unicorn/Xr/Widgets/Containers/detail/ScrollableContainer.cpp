@@ -199,6 +199,7 @@ ScrollableContainer<BaseContainer>::ScrollableContainer(const utf8 &name) :
 template <typename BaseContainer>
 bool ScrollableContainer<BaseContainer>::GetGrabTargetable() const
 {
+	// TODO: ScrollableContainer should only snatch grab if the grab started within the Scroll Window.
 	return true;
 }
 
@@ -221,6 +222,7 @@ void ScrollableContainer<BaseContainer>::SetWidgetImpl(const std::shared_ptr<Wid
 
 	if (mWidget)
 	{
+		mWidget->SetIsClipped(false);
 		oldScrollContentSize = BaseContainer::GetArrangementSize(mWidget);
 		SetScrollPosition({0, 0, 0});
 		BaseContainer::RemoveWidgetInternal(mWidget);
@@ -234,6 +236,9 @@ void ScrollableContainer<BaseContainer>::SetWidgetImpl(const std::shared_ptr<Wid
 		BaseContainer::AddWidgetInternal(widget);
 		SetScrollPosition({0, 0, 0});
 		mScrollContentSizeChanged(oldScrollContentSize, BaseContainer::GetArrangementSize(mWidget));
+
+		mWidget->SetClipBoundingBox(Box(Pose(), GetScrollWindowSize()));
+		mWidget->SetIsClipped(true);
 	}
 	else
 		mScrollContentSizeChanged(oldScrollContentSize, {0, 0, 0});
@@ -437,6 +442,13 @@ void ScrollableContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(const sh
 template <typename BaseContainer>
 void ScrollableContainer<BaseContainer>::HandleWidgetMovedOrResized(const shared_ptr<Widget> &widget, const Box &oldArragementBox, const Box &newArrangementBox)
 {
+	if (oldArragementBox.Pose != newArrangementBox.Pose)
+	{
+		// TODO: Refactor to UpdateWidgetClipBox.
+		if (mWidget)
+			mWidget->SetClipBoundingBox(Box(Pose(mScrollPosition), GetScrollWindowSize()));
+	}
+
 	if (oldArragementBox.Size != newArrangementBox.Size)
 	{
 		mScrollContentSizeChanged(oldArragementBox.Size, newArrangementBox.Size);
@@ -726,6 +738,9 @@ void ScrollableContainer<BaseContainer>::UpdateScrollWindowAndScrollBars()
 	//Z(newScrollWindowSize) -= gapZ;
 
 	const auto oldScrollWindowSize = exchange(mScrollWindowSize, newScrollWindowSize);
+
+	if (mWidget)
+		mWidget->SetClipBoundingBox(Box(Pose(mScrollPosition), GetScrollWindowSize()));
 
 	const auto newScrollPosition =
 		ClampScrollPosition(GetScrollPosition(), GetScrollWindowSize(), GetScrollContentSize());

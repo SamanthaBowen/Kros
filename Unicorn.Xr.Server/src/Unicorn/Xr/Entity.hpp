@@ -32,6 +32,7 @@ namespace Xr
 
 	namespace detail
 	{
+		class ClipNode;
 		class Theme;
 
 		namespace Parts
@@ -67,13 +68,24 @@ namespace Xr
 		}
 	}
 
-	// TODO: Yeah, idk what to do to isolate OGRE from BasicTextFeature.
+
 	namespace Widgets
 	{
-	namespace Features
-	{
-		class BasicTextFeature;
-	}
+		// TODO: Don't require friending ScrollableContainer to let it clip.
+		namespace Containers
+		{
+		namespace detail
+		{
+			template <typename BaseContainer>
+			class ScrollableContainer;
+		}
+		}
+
+		// TODO: Yeah, idk what to do to isolate OGRE from BasicTextFeature.
+		namespace Features
+		{
+			class BasicTextFeature;
+		}
 	}
 
 	/*!
@@ -97,6 +109,9 @@ namespace Xr
 		friend class Viewers::SimulatorViewer;
 		friend class Viewers::Openvr::OpenvrRenderModel;
 		friend class Widgets::Features::BasicTextFeature;
+
+		template <typename BaseContainer>
+		friend class Widgets::Containers::detail::ScrollableContainer;
 
 		public:
 			Entity();
@@ -255,7 +270,9 @@ namespace Xr
 			boost::signals2::signal<void (const Pose &, const Pose &)> mAbsolutePoseChanged;
 			boost::signals2::signal<void (bool, bool)> mVisibleChanged;
 			boost::signals2::signal<void (const Flow::ContentFlow &, const Flow::ContentFlow &)> mFlowChanged;
+			boost::signals2::signal<void (bool, bool)> mIsClippedChanged;
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxGestureChanged;
+			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxClipChanged;
 
 			std::weak_ptr<Entity> mParent;
 			boost::signals2::scoped_connection mParentAbsolutePoseChangedConnection;
@@ -265,7 +282,10 @@ namespace Xr
 			Pose mPose;
 			bool mVisible;
 			bool mVisibleGlobal;
+			bool mIsClipped;
 			Geometry::Box mBoundingBoxGesture;
+			Geometry::Box mBoundingBoxClip;
+			detail::ClipNode *mClipNode;
 
 			boost::signals2::signal<void ()> mThemeChanged;
 
@@ -274,6 +294,7 @@ namespace Xr
 			void AddChildImpl(std::shared_ptr<Entity> child);
 			void UpdateVisibile();
 
+			void OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newAbsolutePose);
 			void OnFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow);
 
 			void InjectGesture(std::shared_ptr<Gestures::Gesture> gesture);
@@ -284,6 +305,12 @@ namespace Xr
 
 			void UpdateSceneNodes();
 			void InvalidateSceneNodes();
+
+			bool GetIsClipped() const;
+			void SetIsClipped(bool isClipped);
+			Geometry::Box GetClipBoundingBox() const;
+			void SetClipBoundingBox(const Geometry::Box &box);
+			void UpdateClipBoxes();
 
 			Ogre::SceneNode *GetSceneNode();
 			Ogre::SceneManager *GetSceneManager();

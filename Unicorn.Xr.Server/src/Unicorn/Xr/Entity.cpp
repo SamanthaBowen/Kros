@@ -10,6 +10,7 @@
 #include <OgreSceneNode.h>
 
 #include "Root.hpp"
+#include "detail/ClipNode.hpp"
 #include "detail/Theme.hpp"
 #include "Flow/ContentFlow.hpp"
 #include "Gestures/Gesture.hpp"
@@ -36,6 +37,7 @@ Entity::Entity(const utf8 &name) :
 	mName(name),
 	mVisible(true),
 	mVisibleGlobal(true),
+	mIsClipped(false),
 	mBoundingBoxGesture
 	(
 		Pose(),
@@ -43,6 +45,14 @@ Entity::Entity(const utf8 &name) :
 		numeric_limits<double>::infinity(),
 		numeric_limits<double>::infinity()
 	),
+	mBoundingBoxClip
+	(
+		Pose(),
+		0,
+		0,
+		0
+	),
+	mClipNode(nullptr),
 	mSceneNode(nullptr)
 {
 }
@@ -52,6 +62,9 @@ Entity::~Entity()
 	// This will disconnect the child's event connections to prevent a crash.
 	for (auto &&child : mChildren)
 		child->SetParent(nullptr);
+
+	if (mIsClipped)
+		delete mClipNode;
 }
 
 XrSession *Entity::GetSession() const
@@ -90,6 +103,15 @@ void Entity::SetParent(shared_ptr<Entity> parent)
 	{
 		mParent = parent;
 
+		// Set Clip Node before any events have a chance to trigger.
+		if (mIsClipped)
+		{
+			mClipNode->SetParent(parent ? parent->mClipNode : nullptr);
+			UpdateClipBoxes();
+		}
+		else
+			mClipNode = (parent ? parent->mClipNode : nullptr);
+
 		if (oldParent)
 		{
 			mVisibleGlobal = true;
@@ -109,7 +131,7 @@ void Entity::SetParent(shared_ptr<Entity> parent)
 				(
 					[this](auto &&po, auto &&pn)
 					{
-						mAbsolutePoseChanged(po * mPose, pn * mPose);
+						OnAbsolutePoseChanged(po * mPose, pn * mPose);
 					}
 				);
 		}
@@ -175,10 +197,10 @@ void Entity::SetPose(const Pose &pose)
 	{
 		auto parentAbsPose = parent->GetAbsolutePose();
 
-		mAbsolutePoseChanged(parentAbsPose * oldPose, parentAbsPose * newPose);
+		OnAbsolutePoseChanged(parentAbsPose * oldPose, parentAbsPose * newPose);
 	}
 	else
-		mAbsolutePoseChanged(oldPose, newPose);
+		OnAbsolutePoseChanged(oldPose, newPose);
 }
 
 Pose Entity::GetAbsolutePose() const
@@ -189,6 +211,19 @@ Pose Entity::GetAbsolutePose() const
 	}
 	else
 		return mPose;
+}
+
+void Entity::OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newAbsolutePose)
+{
+	if (mIsClipped)
+	{
+		const auto &clipBox = GetClipBoundingBox();
+
+		mClipNode->SetBox(Box(newAbsolutePose * clipBox.Pose, clipBox.Size));
+		UpdateClipBoxes();
+	}
+
+	mAbsolutePoseChanged(oldAbsolutePose, newAbsolutePose);
 }
 
 vec<double, 3> Entity::GetAbsolutePosition() const
@@ -350,6 +385,33 @@ void Entity::OnFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlo
 	mFlowChanged(oldFlow, newFlow);
 }
 
+bool Entity::GetIsClipped() const
+{
+	return mIsClipped;
+}
+
+void Entity::SetIsClipped(bool isClipped)
+{
+	const auto oldIsClipped = exchange(mIsClipped, isClipped);
+
+	// This check is not just helpful to avoid unnecessary event triggers;
+	// it is critical to avoid leaking screwing up the Clip Node list.
+	if (oldIsClipped != mIsClipped)
+	{
+		if (mIsClipped)
+		{
+			const auto &clipBox = GetClipBoundingBox();
+
+			mClipNode = new ClipNode(mClipNode, Box(GetAbsolutePose() * clipBox.Pose, clipBox.Size));
+			UpdateClipBoxes();
+		}
+		else
+			delete exchange(mClipNode, mClipNode->GetParent());
+
+		mIsClippedChanged(oldIsClipped, isClipped);
+	}
+}
+
 Box Entity::GetGestureBoundingBox() const
 {
 	return mBoundingBoxGesture;
@@ -360,6 +422,18 @@ void Entity::SetGestureBoundingBox(const Box &box)
 	Box oldBox = exchange(mBoundingBoxGesture, box);
 
 	mBoundingBoxGestureChanged(oldBox, mBoundingBoxGesture);
+}
+
+Box Entity::GetClipBoundingBox() const
+{
+	return mBoundingBoxClip;
+}
+
+void Entity::SetClipBoundingBox(const Box &box)
+{
+	Box oldBox = exchange(mBoundingBoxClip, box);
+
+	mBoundingBoxClipChanged(oldBox, mBoundingBoxClip);
 }
 
 bool Entity::GetPointingTargetable() const
@@ -507,4 +581,56 @@ void Entity::InvalidateSceneNodes()
 		child->InvalidateSceneNodes();
 		child->HandleSceneChanged();
 	}
+}
+
+namespace
+{
+	void UpdateClipBoxesImpl(Ogre::Renderable *renderable, const ClipNode *clip)
+	{
+		// TODO: Finish
+	}
+
+	class ClipBoxUpdaterRenderableVisitor :
+		public Ogre::Renderable::Visitor
+	{
+		private:
+			const ClipNode *mClip;
+		public:
+			inline explicit ClipBoxUpdaterRenderableVisitor(const ClipNode *clip) :
+				mClip(clip)
+			{
+			}
+
+			inline virtual void visit(Ogre::Renderable *rend, uint16_t lodIndex, bool isDebug, Ogre::Any *any) override
+			{
+				UpdateClipBoxesImpl(rend, mClip);
+			}
+	};
+
+	void UpdateClipBoxesImpl(Ogre::MovableObject *object, const ClipNode *clip)
+	{
+		ClipBoxUpdaterRenderableVisitor visitor(clip);
+
+		object->visitRenderables(&visitor);
+	}
+
+	void UpdateClipBoxesImpl(Ogre::Node *node, const ClipNode *clip)
+	{
+		if (auto sceneNode = dynamic_cast<Ogre::SceneNode*>(node))
+		{
+			for (auto objItr = sceneNode->getAttachedObjectIterator(); objItr.hasMoreElements(); objItr.moveNext())
+				UpdateClipBoxesImpl(objItr.current()->second, clip);
+		}
+
+		for (auto nodeItr = node->getChildIterator(); nodeItr.hasMoreElements(); nodeItr.moveNext())
+			UpdateClipBoxesImpl(nodeItr.current()->second, clip);
+	}
+}
+
+void Entity::UpdateClipBoxes()
+{
+	// This function should only be called when IsClipped is true.
+
+	if (mSceneNode)
+		UpdateClipBoxesImpl(mSceneNode, mClipNode);
 }

@@ -12,6 +12,8 @@ optional<double> Ray::Intersects(const Box &box) const
 {
 	Ray ray = box.Pose.GetParentToSelfTransformationMatrix() * *this;
 
+	// TODO: Don't rely on OGRE for intersection check.
+
 	Ogre::Ray oRay =
 		Ogre::Ray
 		(

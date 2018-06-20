@@ -587,7 +587,12 @@ namespace
 {
 	void UpdateClipBoxesImpl(Ogre::Renderable *renderable, const ClipNode *clip)
 	{
-		// TODO: Finish
+		// TODO: No need to UpdateClipBoxes unless IsClipped is changed somehow.
+
+		if (clip)
+			renderable->getUserObjectBindings().setUserAny("Unicorn_ClipNode", Ogre::Any(clip));
+		else
+			renderable->getUserObjectBindings().eraseUserAny("Unicorn_ClipNode");
 	}
 
 	class ClipBoxUpdaterRenderableVisitor :

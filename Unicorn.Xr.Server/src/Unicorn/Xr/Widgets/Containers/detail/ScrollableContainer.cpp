@@ -630,21 +630,14 @@ void ScrollableContainer<BaseContainer>::UpdateScrollWindowAndScrollBars()
 	if (hasZ)
 		scrollBarZSize = mScrollBarZ->GetSize();
 
-	double gapX = 0;
-	double gapY = 0;
-	double gapZ = 0;
+	double gapX = max(X(scrollBarYSize), X(scrollBarZSize));
+	double gapY = max(Y(scrollBarXSize), Y(scrollBarZSize));
+	double gapZ = max(Z(scrollBarXSize), Z(scrollBarYSize));
 
 	if (hasX)
 	{
 		const auto scrollBarPrfSize =
 			mScrollBarX->GetPreferredSize();
-
-		gapX =
-			max
-			(
-				X(scrollBarYSize),
-				X(scrollBarZSize)
-			);
 
 		mScrollBarX->SetSize
 		(
@@ -668,13 +661,6 @@ void ScrollableContainer<BaseContainer>::UpdateScrollWindowAndScrollBars()
 		const auto scrollBarPrfSize =
 			mScrollBarY->GetPreferredSize();
 
-		gapY =
-			max
-			(
-				Y(scrollBarXSize),
-				Y(scrollBarZSize)
-			);
-
 		mScrollBarY->SetSize
 		(
 			X(scrollBarPrfSize),
@@ -696,13 +682,6 @@ void ScrollableContainer<BaseContainer>::UpdateScrollWindowAndScrollBars()
 	{
 		const auto scrollBarPrfSize =
 			mScrollBarZ->GetPreferredSize();
-
-		gapZ =
-			max
-			(
-				Z(scrollBarXSize),
-				Z(scrollBarYSize)
-			);
 
 		mScrollBarZ->SetSize
 		(

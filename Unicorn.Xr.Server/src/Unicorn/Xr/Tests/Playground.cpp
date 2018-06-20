@@ -159,6 +159,7 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	scrollableContainer->SetPose(0.0, 0.0, -0.75);
 	scrollableContainer->SetSize(0.1, 0.1, 0.075);
 
+	/*
 	auto textStack = yield_shared(new LinearSpace(ContentDirection::Back));
 	textStack->AddWidget(yield_shared(new Label("l0", text)));
 	textStack->AddWidget(yield_shared(new Label("l1", text)));
@@ -177,6 +178,9 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	textStack->AddWidget(yield_shared(new Label("le", text)));
 	textStack->AddWidget(yield_shared(new Label("lf", text)));
 	scrollableContainer->SetWidget(textStack);
+	*/
+
+	scrollableContainer->SetWidget(yield_shared(new Label("l", "Hello world!")));
 
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
 	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();

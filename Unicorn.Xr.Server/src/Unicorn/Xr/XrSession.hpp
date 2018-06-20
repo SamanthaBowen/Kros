@@ -7,6 +7,7 @@
 
 #include <OgreString.h>
 #include <OgreFrameListener.h>
+#include <OgreRenderObjectListener.h>
 
 namespace Ogre
 {
@@ -45,7 +46,7 @@ namespace Unicorn
 			\brief A Unicorn Session where an XR interface is provided.
 		*/
 		class XrSession :
-			private Ogre::FrameListener
+			private Ogre::FrameListener, private Ogre::RenderObjectListener
 		{
 			public:
 				XrSession();
@@ -80,6 +81,15 @@ namespace Unicorn
 
 				virtual bool frameStarted(const Ogre::FrameEvent& evt) override;
 				virtual bool frameRenderingQueued(const Ogre::FrameEvent& evt) override;
+
+				virtual void notifyRenderSingleObject
+				(
+					Ogre::Renderable *renderable,
+					const Ogre::Pass *pass,
+					const Ogre::AutoParamDataSource *source,
+					const Ogre::LightList *lightList,
+					bool suppressRenderStateChanges
+				) override;
 		};
 	}
 }

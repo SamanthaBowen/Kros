@@ -1,6 +1,8 @@
 #include "XrSession.hpp"
 
 #include <algorithm>
+
+#include <boost/qvm/map_mat_mat.hpp>
 #include <boost/qvm/quat_access.hpp>
 
 #include <OgreCamera.h>
@@ -17,6 +19,8 @@
 #include <OISInputManager.h>
 
 #include "Root.hpp"
+#include "detail/BoostQvmToOgre.hpp"
+#include "detail/ClipNode.hpp"
 #include "Reference/HumanScale.hpp"
 #include "Tests/Playground.hpp"
 #include "Viewers/SimulatorViewer.hpp"
@@ -30,6 +34,7 @@ using namespace boost::qvm;
 using namespace OIS;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Viewers;
@@ -96,6 +101,7 @@ bool XrSession::SetupOgreAndOis()
 	mInputManager = OIS::InputManager::createInputSystem(windowHnd);
 
 	mOgreRoot->addFrameListener(this);
+	mSceneManager->addRenderObjectListener(this);
 
 	return true;
 }
@@ -167,4 +173,129 @@ bool XrSession::frameStarted(const Ogre::FrameEvent& evt)
 bool XrSession::frameRenderingQueued(const Ogre::FrameEvent& evt)
 {
 	return !mShutdown;
+}
+
+namespace
+{
+	bool GetAreNormalsOpposite(const vec<double, 3> &v0, const vec<double, 3> &v1)
+	{
+		return
+			((Z(v0) <= 0) and (Z(v1) > 0)) or
+			((Z(v0) > 0) and (Z(v1) <= 0));
+	}
+
+	void ProcessEdge(const array<vec<double, 3>, 6> &faceNormals, size_t face0, size_t face1)
+	{
+		if (GetAreNormalsOpposite(faceNormals[face0], faceNormals[face1]))
+		{
+			cout << " ";
+
+			switch (face0 / 2)
+			{
+				case 0:
+					cout << "x";
+					break;
+				case 1:
+					cout << "y";
+					break;
+				case 2:
+					cout << "z";
+					break;
+				default:
+					cout << "?";
+					break;
+			}
+
+			if ((face0 % 2) == 0)
+				cout << "-";
+			else
+				cout << "+";
+
+			switch (face1 / 2)
+			{
+				case 0:
+					cout << "x";
+					break;
+				case 1:
+					cout << "y";
+					break;
+				case 2:
+					cout << "z";
+					break;
+				default:
+					cout << "?";
+					break;
+			}
+
+			if ((face1 % 2) == 0)
+				cout << "-";
+			else
+				cout << "+";
+		}
+	}
+}
+
+void XrSession::notifyRenderSingleObject
+(
+	Ogre::Renderable *renderable,
+	const Ogre::Pass *pass,
+	const Ogre::AutoParamDataSource *source,
+	const Ogre::LightList *lightList,
+	bool suppressRenderStateChanges
+)
+{
+	static int gFrameCount = 0;
+
+	auto clipNodeAny = renderable->getUserObjectBindings().getUserAny("Unicorn_ClipNode");
+
+	if (clipNodeAny.has_value())
+	{
+		while (gFrameCount >= 16*60)
+			gFrameCount -= 16*60;
+
+		if (gFrameCount == 0)
+		{
+			const auto vp = ToBoostQvm(source->getViewProjectionMatrix());
+
+			const ClipNode *clipNode = Ogre::any_cast<const ClipNode *>(clipNodeAny);
+
+			for (auto cn = clipNode; cn != nullptr; cn = cn->GetParent())
+			{
+				const auto &box = cn->GetBox();
+				auto corners = box.GetCorners();
+
+				for (auto &corner : corners)
+					corner = XYZ(vp * XYZ1(corner));
+
+				array<vec<double, 3>, 6> faceNormals;
+				faceNormals[0] = normalized(cross(corners[1] - corners[0], corners[2] - corners[0])); // Face X-
+				faceNormals[1] = normalized(cross(corners[4+2] - corners[4], corners[4+1] - corners[4])); // Face X+
+				faceNormals[2] = normalized(cross(corners[4] - corners[0], corners[1] - corners[0])); // Face Y-
+				faceNormals[3] = normalized(cross(corners[2+1] - corners[2], corners[2+4] - corners[2])); // Face Y+
+				faceNormals[4] = normalized(cross(corners[2] - corners[0], corners[4] - corners[0])); // Face Z-
+				faceNormals[5] = normalized(cross(corners[1+4] - corners[1], corners[1+2] - corners[1])); // Face Z+
+
+				cout << "Edges:";
+
+				ProcessEdge(faceNormals, 0, 2); // Edge X- Y-
+				ProcessEdge(faceNormals, 0, 3); // Edge X- Y+
+				ProcessEdge(faceNormals, 0, 4); // Edge X- Z-
+				ProcessEdge(faceNormals, 0, 5); // Edge X- Z+
+				ProcessEdge(faceNormals, 1, 2); // Edge X+ Y-
+				ProcessEdge(faceNormals, 1, 3); // Edge X+ Y+
+				ProcessEdge(faceNormals, 1, 4); // Edge X+ Z-
+				ProcessEdge(faceNormals, 1, 5); // Edge X+ Z+
+				ProcessEdge(faceNormals, 2, 4); // Edge Y- Z-
+				ProcessEdge(faceNormals, 2, 5); // Edge Y- Z+
+				ProcessEdge(faceNormals, 3, 4); // Edge Y+ Z-
+				ProcessEdge(faceNormals, 3, 5); // Edge Y+ Z+
+
+				cout << endl;
+
+				// TODO: Apply transforms or whatever.
+			}
+		}
+
+		++gFrameCount;
+	}
 }

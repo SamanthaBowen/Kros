@@ -19,7 +19,7 @@ namespace detail
 			ClipNode *GetParent();
 			const ClipNode *GetParent() const;
 			void SetParent(ClipNode *parent);
-			Geometry::Box GetBox() const;
+			const Geometry::Box &GetBox() const;
 			void SetBox(const Geometry::Box &box);
 		private:
 			ClipNode *mParent;
@@ -48,7 +48,7 @@ namespace detail
 		mParent = parent;
 	}
 
-	inline Geometry::Box ClipNode::GetBox() const
+	inline const Geometry::Box &ClipNode::GetBox() const
 	{
 		/*
 		boost::qvm::vec<double, 3> xn, xp, yn, yp, zn, zp;

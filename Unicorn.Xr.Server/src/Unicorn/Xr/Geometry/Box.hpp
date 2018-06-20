@@ -42,6 +42,10 @@ namespace Geometry
 		}
 
 		double GetVolume() const;
+
+		/*!
+			(-x, -y, -z) -> (-x, -y, z) -> (-x, y, -z) -> ... -> (x, -y, -z) -> ... -> (x, y, z)
+		*/
 		std::array<boost::qvm::vec<double, 3>, 8> GetCorners() const;
 
 		inline bool Contains(const boost::qvm::vec<double, 3> &point) const

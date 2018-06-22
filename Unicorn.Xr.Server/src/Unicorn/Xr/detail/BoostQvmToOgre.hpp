@@ -12,6 +12,11 @@ namespace Xr
 {
 namespace detail
 {
+	inline Ogre::Vector4 ToOgre(const boost::qvm::vec<double, 4> &bq)
+	{
+		return Ogre::Vector4(X(bq), Y(bq), Z(bq), W(bq));
+	}
+
 	inline Ogre::Matrix4 ToOgre(const boost::qvm::mat<double, 4, 4> &bq)
 	{
 		return

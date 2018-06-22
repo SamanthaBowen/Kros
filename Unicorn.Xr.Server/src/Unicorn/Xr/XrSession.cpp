@@ -9,6 +9,9 @@
 #include <OgreConfigFile.h>
 #include <OgreEntity.h>
 #include <OgreFontManager.h>
+#include <OgreGpuProgram.h>
+#include <OgreGpuProgramParams.h>
+#include <OgreGpuProgramManager.h>
 #include <OgreRenderWindow.h>
 #include <OgreRoot.h>
 #include <OgreSceneManager.h>
@@ -21,6 +24,7 @@
 #include "Root.hpp"
 #include "detail/BoostQvmToOgre.hpp"
 #include "detail/ClipNode.hpp"
+#include "Geometry/Plane.hpp"
 #include "Reference/HumanScale.hpp"
 #include "Tests/Playground.hpp"
 #include "Viewers/SimulatorViewer.hpp"
@@ -184,54 +188,44 @@ namespace
 			((Z(v0) > 0) and (Z(v1) <= 0));
 	}
 
-	void ProcessEdge(const array<vec<double, 3>, 6> &faceNormals, size_t face0, size_t face1)
+	void AddClipPlane(vector<float> &clipPlanesData, const Plane &plane)
 	{
-		if (GetAreNormalsOpposite(faceNormals[face0], faceNormals[face1]))
+		const auto &planeEquation = plane.GetEquation();
+
+		clipPlanesData.insert
+		(
+			clipPlanesData.end(),
+			{
+				float(X(planeEquation)),
+				float(Y(planeEquation)),
+				float(-Z(planeEquation)), // Becuase NDC has Z backwards.
+				float(W(planeEquation))
+			}
+		);
+	}
+
+	void ProcessEdge(vector<float> &clipPlanesData,  const array<vec<double, 3>, 6> &faceNormals, size_t face0, size_t face1, vec<double, 3> corner)
+	{
+		const auto n0 = faceNormals[face0];
+		const auto n1 = faceNormals[face1];
+
+		if (GetAreNormalsOpposite(n0, n1))
 		{
-			cout << " ";
+			const auto planeNormal = normalized(XY0(n0 + n1));
 
-			switch (face0 / 2)
-			{
-				case 0:
-					cout << "x";
-					break;
-				case 1:
-					cout << "y";
-					break;
-				case 2:
-					cout << "z";
-					break;
-				default:
-					cout << "?";
-					break;
-			}
-
-			if ((face0 % 2) == 0)
-				cout << "-";
-			else
-				cout << "+";
-
-			switch (face1 / 2)
-			{
-				case 0:
-					cout << "x";
-					break;
-				case 1:
-					cout << "y";
-					break;
-				case 2:
-					cout << "z";
-					break;
-				default:
-					cout << "?";
-					break;
-			}
-
-			if ((face1 % 2) == 0)
-				cout << "-";
-			else
-				cout << "+";
+			AddClipPlane(clipPlanesData, Plane(planeNormal, dot(corner, planeNormal)));
 		}
+	}
+
+	vec<double, 3> CalculateFaceNormal(const array<vec<double, 3>, 8> &corners, size_t corner0, size_t cornerI, size_t cornerJ)
+	{
+		return normalized(cross(corners[cornerI] - corners[corner0], corners[cornerJ] - corners[corner0]));
+	}
+
+	template <typename V>
+	inline auto XYZdivW(const V &vec)
+	{
+		return XYZ(vec)/W(vec);
 	}
 }
 
@@ -244,58 +238,87 @@ void XrSession::notifyRenderSingleObject
 	bool suppressRenderStateChanges
 )
 {
-	static int gFrameCount = 0;
+	size_t clipPlanesMaxCount = 6;
+
+	if (!Ogre::GpuProgramManager::getSingleton().getAvailableSharedParameters().count("Unicorn_ClipParams"))
+	{
+		auto clipParams = Ogre::GpuProgramManager::getSingleton().createSharedParameters("Unicorn_ClipParams");
+
+		clipParams->addConstantDefinition("clipPlanes", Ogre::GpuConstantType::GCT_FLOAT4, 4 * clipPlanesMaxCount);
+	}
+
+	Ogre::GpuSharedParametersPtr clipParams =
+		Ogre::GpuProgramManager::getSingleton().getSharedParameters("Unicorn_ClipParams");
 
 	auto clipNodeAny = renderable->getUserObjectBindings().getUserAny("Unicorn_ClipNode");
+	vector<float> clipPlanesData;
+	clipPlanesData.reserve(4 * clipPlanesMaxCount);
 
 	if (clipNodeAny.has_value())
 	{
-		while (gFrameCount >= 16*60)
-			gFrameCount -= 16*60;
+		const auto vp = ToBoostQvm(source->getViewProjectionMatrix());
 
-		if (gFrameCount == 0)
+		const ClipNode *clipNode = Ogre::any_cast<const ClipNode *>(clipNodeAny);
+
+		for (auto cn = clipNode; cn != nullptr; cn = cn->GetParent())
 		{
-			const auto vp = ToBoostQvm(source->getViewProjectionMatrix());
+			const auto &box = cn->GetBox();
+			auto corners = box.GetCorners();
 
-			const ClipNode *clipNode = Ogre::any_cast<const ClipNode *>(clipNodeAny);
-
-			for (auto cn = clipNode; cn != nullptr; cn = cn->GetParent())
+			for (auto &corner : corners)
 			{
-				const auto &box = cn->GetBox();
-				auto corners = box.GetCorners();
+				corner = XYZdivW(vp * XYZ1(corner));
 
-				for (auto &corner : corners)
-					corner = XYZ(vp * XYZ1(corner));
-
-				array<vec<double, 3>, 6> faceNormals;
-				faceNormals[0] = normalized(cross(corners[1] - corners[0], corners[2] - corners[0])); // Face X-
-				faceNormals[1] = normalized(cross(corners[4+2] - corners[4], corners[4+1] - corners[4])); // Face X+
-				faceNormals[2] = normalized(cross(corners[4] - corners[0], corners[1] - corners[0])); // Face Y-
-				faceNormals[3] = normalized(cross(corners[2+1] - corners[2], corners[2+4] - corners[2])); // Face Y+
-				faceNormals[4] = normalized(cross(corners[2] - corners[0], corners[4] - corners[0])); // Face Z-
-				faceNormals[5] = normalized(cross(corners[1+4] - corners[1], corners[1+2] - corners[1])); // Face Z+
-
-				cout << "Edges:";
-
-				ProcessEdge(faceNormals, 0, 2); // Edge X- Y-
-				ProcessEdge(faceNormals, 0, 3); // Edge X- Y+
-				ProcessEdge(faceNormals, 0, 4); // Edge X- Z-
-				ProcessEdge(faceNormals, 0, 5); // Edge X- Z+
-				ProcessEdge(faceNormals, 1, 2); // Edge X+ Y-
-				ProcessEdge(faceNormals, 1, 3); // Edge X+ Y+
-				ProcessEdge(faceNormals, 1, 4); // Edge X+ Z-
-				ProcessEdge(faceNormals, 1, 5); // Edge X+ Z+
-				ProcessEdge(faceNormals, 2, 4); // Edge Y- Z-
-				ProcessEdge(faceNormals, 2, 5); // Edge Y- Z+
-				ProcessEdge(faceNormals, 3, 4); // Edge Y+ Z-
-				ProcessEdge(faceNormals, 3, 5); // Edge Y+ Z+
-
-				cout << endl;
-
-				// TODO: Apply transforms or whatever.
+				// Becuase NDC has Z backwards.
+				Z(corner) *= -1;
 			}
-		}
 
-		++gFrameCount;
+			array<vec<double, 3>, 6> faceNormals;
+			faceNormals[0] = CalculateFaceNormal(corners, 0, 1, 2);		// Face X-
+			faceNormals[1] = CalculateFaceNormal(corners, 4, 4+2, 4+1);	// Face X+
+			faceNormals[2] = CalculateFaceNormal(corners, 0, 4, 1);		// Face Y-
+			faceNormals[3] = CalculateFaceNormal(corners, 2, 2+1, 2+4);	// Face Y+
+			faceNormals[4] = CalculateFaceNormal(corners, 0, 2, 4);		// Face Z-
+			faceNormals[5] = CalculateFaceNormal(corners, 1, 1+4, 1+2);	// Face Z+
+
+			ProcessEdge(clipPlanesData, faceNormals, 0, 2, corners[0]); // Edge X- Y-
+			ProcessEdge(clipPlanesData, faceNormals, 0, 3, corners[2]); // Edge X- Y+
+			ProcessEdge(clipPlanesData, faceNormals, 0, 4, corners[0]); // Edge X- Z-
+			ProcessEdge(clipPlanesData, faceNormals, 0, 5, corners[1]); // Edge X- Z+
+			ProcessEdge(clipPlanesData, faceNormals, 1, 2, corners[4]); // Edge X+ Y-
+			ProcessEdge(clipPlanesData, faceNormals, 1, 3, corners[2+4]); // Edge X+ Y+
+			ProcessEdge(clipPlanesData, faceNormals, 1, 4, corners[4]); // Edge X+ Z-
+			ProcessEdge(clipPlanesData, faceNormals, 1, 5, corners[1+4]); // Edge X+ Z+
+			ProcessEdge(clipPlanesData, faceNormals, 2, 4, corners[0]); // Edge Y- Z-
+			ProcessEdge(clipPlanesData, faceNormals, 2, 5, corners[1]); // Edge Y- Z+
+			ProcessEdge(clipPlanesData, faceNormals, 3, 4, corners[2]); // Edge Y+ Z-
+			ProcessEdge(clipPlanesData, faceNormals, 3, 5, corners[1+2]); // Edge Y+ Z+
+		}
 	}
+
+	uint32_t clipPlanesCount = (clipPlanesData.size() / 4);
+
+	if (clipPlanesCount < clipPlanesMaxCount)
+		clipPlanesData.resize(4 * clipPlanesMaxCount);
+	else if (clipPlanesCount > clipPlanesMaxCount)
+	{
+		// TODO: Resize GLSL macro values and reload shaders.
+		clipPlanesData.resize(4 * clipPlanesMaxCount);
+		clipPlanesCount = clipPlanesMaxCount;
+	}
+
+	auto vertexProgramArgs = pass->getVertexProgramParameters();
+	vertexProgramArgs->setNamedConstant("clipPlanesCount", clipPlanesCount);
+
+	// Magic from https://forums.ogre3d.org/viewtopic.php?f=2&t=82892
+	auto clipPlanesDefinition = vertexProgramArgs->_findNamedConstantDefinition("clipPlanes", false);
+	vertexProgramArgs->_writeRawConstants
+	(
+		clipPlanesDefinition->physicalIndex, clipPlanesData.data(), clipPlanesData.size()
+	);
+
+	pass->getFragmentProgramParameters()->setNamedConstant("clipPlanesCount", clipPlanesCount);
+
+	//mSceneManager->_setPass(pass, true);
+	mSceneManager->_markGpuParamsDirty(Ogre::GpuParamVariability::GPV_ALL);
 }

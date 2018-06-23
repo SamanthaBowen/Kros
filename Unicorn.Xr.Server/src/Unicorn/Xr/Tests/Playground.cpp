@@ -154,7 +154,7 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 
 	auto scrollableContainer = yield_shared(new ScrollableSpace());
 	scrollableContainer->SetSecondaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Always);
-	scrollableContainer->SetTertiaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Never);
+	//scrollableContainer->SetTertiaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Never);
 	superspace->AddWidget(scrollableContainer, FreeformSpace::SizeMode::Manual);
 	scrollableContainer->SetPose(0.0, 0.0, -0.75);
 	scrollableContainer->SetSize(0.1, 0.1, 0.075);

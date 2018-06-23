@@ -204,7 +204,7 @@ namespace
 		);
 	}
 
-	void ProcessEdge(vector<float> &clipPlanesData,  const array<vec<double, 3>, 6> &faceNormals, size_t face0, size_t face1, vec<double, 3> corner)
+	void ProcessEdge(vector<float> &clipPlanesData,  const array<vec<double, 3>, 6> &faceNormals, size_t face0, size_t face1, const vec<double, 3> &corner)
 	{
 		const auto n0 = faceNormals[face0];
 		const auto n1 = faceNormals[face1];
@@ -217,15 +217,33 @@ namespace
 		}
 	}
 
+	void ProcessFace(vector<float> &clipPlanesData, const vec<double, 3> &faceNormal, const vec<double, 3> &corner)
+	{
+		if (Z(faceNormal) > 0)
+			AddClipPlane(clipPlanesData, Plane(faceNormal, dot(corner, faceNormal)));
+	}
+
 	vec<double, 3> CalculateFaceNormal(const array<vec<double, 3>, 8> &corners, size_t corner0, size_t cornerI, size_t cornerJ)
 	{
-		return normalized(cross(corners[cornerI] - corners[corner0], corners[cornerJ] - corners[corner0]));
+		vec<double, 3> result =
+			cross(corners[cornerI] - corners[corner0], corners[cornerJ] - corners[corner0]);
+
+		if (mag(result) != 0)
+			return normalized(result);
+		else
+			return result;
 	}
 
 	template <typename V>
 	inline auto XYZdivW(const V &vec)
 	{
 		return XYZ(vec)/W(vec);
+	}
+
+	template <typename V>
+	inline auto XYZdivabsW(const V &v)
+	{
+		return XYZ(v)/abs(W(v));
 	}
 }
 
@@ -238,17 +256,7 @@ void XrSession::notifyRenderSingleObject
 	bool suppressRenderStateChanges
 )
 {
-	size_t clipPlanesMaxCount = 6;
-
-	if (!Ogre::GpuProgramManager::getSingleton().getAvailableSharedParameters().count("Unicorn_ClipParams"))
-	{
-		auto clipParams = Ogre::GpuProgramManager::getSingleton().createSharedParameters("Unicorn_ClipParams");
-
-		clipParams->addConstantDefinition("clipPlanes", Ogre::GpuConstantType::GCT_FLOAT4, 4 * clipPlanesMaxCount);
-	}
-
-	Ogre::GpuSharedParametersPtr clipParams =
-		Ogre::GpuProgramManager::getSingleton().getSharedParameters("Unicorn_ClipParams");
+	size_t clipPlanesMaxCount = 9;
 
 	auto clipNodeAny = renderable->getUserObjectBindings().getUserAny("Unicorn_ClipNode");
 	vector<float> clipPlanesData;
@@ -257,6 +265,7 @@ void XrSession::notifyRenderSingleObject
 	if (clipNodeAny.has_value())
 	{
 		const auto vp = ToBoostQvm(source->getViewProjectionMatrix());
+		const double wMin = source->getNearClipDistance();
 
 		const ClipNode *clipNode = Ogre::any_cast<const ClipNode *>(clipNodeAny);
 
@@ -267,32 +276,51 @@ void XrSession::notifyRenderSingleObject
 
 			for (auto &corner : corners)
 			{
-				corner = XYZdivW(vp * XYZ1(corner));
+				auto xyzw = (vp * XYZ1(corner));
+
+				double w = W(xyzw);
+
+				// TODO:
+				//if (w < 0)
+				//	w = 0;
+
+				corner = XYZ(xyzw/w);
 
 				// Becuase NDC has Z backwards.
 				Z(corner) *= -1;
 			}
 
-			array<vec<double, 3>, 6> faceNormals;
-			faceNormals[0] = CalculateFaceNormal(corners, 0, 1, 2);		// Face X-
-			faceNormals[1] = CalculateFaceNormal(corners, 4, 4+2, 4+1);	// Face X+
-			faceNormals[2] = CalculateFaceNormal(corners, 0, 4, 1);		// Face Y-
-			faceNormals[3] = CalculateFaceNormal(corners, 2, 2+1, 2+4);	// Face Y+
-			faceNormals[4] = CalculateFaceNormal(corners, 0, 2, 4);		// Face Z-
-			faceNormals[5] = CalculateFaceNormal(corners, 1, 1+4, 1+2);	// Face Z+
+			// HACK: This check let's us stick our head inside the box and not clip everything.
+			//if (!box.Contains(vec<double, 3>(XYZ(ToBoostQvm(source->getCameraPosition())))))
+			{
+				array<vec<double, 3>, 6> faceNormals;
+				faceNormals[0] = CalculateFaceNormal(corners, 0, 1, 2);		// Face X-
+				faceNormals[1] = CalculateFaceNormal(corners, 4, 4+2, 4+1);	// Face X+
+				faceNormals[2] = CalculateFaceNormal(corners, 0, 4, 1);		// Face Y-
+				faceNormals[3] = CalculateFaceNormal(corners, 2, 2+1, 2+4);	// Face Y+
+				faceNormals[4] = CalculateFaceNormal(corners, 0, 2, 4);		// Face Z-
+				faceNormals[5] = CalculateFaceNormal(corners, 1, 1+4, 1+2);	// Face Z+
 
-			ProcessEdge(clipPlanesData, faceNormals, 0, 2, corners[0]); // Edge X- Y-
-			ProcessEdge(clipPlanesData, faceNormals, 0, 3, corners[2]); // Edge X- Y+
-			ProcessEdge(clipPlanesData, faceNormals, 0, 4, corners[0]); // Edge X- Z-
-			ProcessEdge(clipPlanesData, faceNormals, 0, 5, corners[1]); // Edge X- Z+
-			ProcessEdge(clipPlanesData, faceNormals, 1, 2, corners[4]); // Edge X+ Y-
-			ProcessEdge(clipPlanesData, faceNormals, 1, 3, corners[2+4]); // Edge X+ Y+
-			ProcessEdge(clipPlanesData, faceNormals, 1, 4, corners[4]); // Edge X+ Z-
-			ProcessEdge(clipPlanesData, faceNormals, 1, 5, corners[1+4]); // Edge X+ Z+
-			ProcessEdge(clipPlanesData, faceNormals, 2, 4, corners[0]); // Edge Y- Z-
-			ProcessEdge(clipPlanesData, faceNormals, 2, 5, corners[1]); // Edge Y- Z+
-			ProcessEdge(clipPlanesData, faceNormals, 3, 4, corners[2]); // Edge Y+ Z-
-			ProcessEdge(clipPlanesData, faceNormals, 3, 5, corners[1+2]); // Edge Y+ Z+
+				ProcessFace(clipPlanesData, faceNormals[0], corners[0]);	// Face X-
+				ProcessFace(clipPlanesData, faceNormals[1], corners[4]);	// Face X+
+				ProcessFace(clipPlanesData, faceNormals[2], corners[0]);	// Face Y-
+				ProcessFace(clipPlanesData, faceNormals[3], corners[2]);	// Face Y+
+				ProcessFace(clipPlanesData, faceNormals[4], corners[0]);	// Face Z-
+				ProcessFace(clipPlanesData, faceNormals[5], corners[1]);	// Face Z+
+
+				ProcessEdge(clipPlanesData, faceNormals, 0, 2, corners[0]); // Edge X- Y-
+				ProcessEdge(clipPlanesData, faceNormals, 0, 3, corners[2]); // Edge X- Y+
+				ProcessEdge(clipPlanesData, faceNormals, 0, 4, corners[0]); // Edge X- Z-
+				ProcessEdge(clipPlanesData, faceNormals, 0, 5, corners[1]); // Edge X- Z+
+				ProcessEdge(clipPlanesData, faceNormals, 1, 2, corners[4]); // Edge X+ Y-
+				ProcessEdge(clipPlanesData, faceNormals, 1, 3, corners[2+4]); // Edge X+ Y+
+				ProcessEdge(clipPlanesData, faceNormals, 1, 4, corners[4]); // Edge X+ Z-
+				ProcessEdge(clipPlanesData, faceNormals, 1, 5, corners[1+4]); // Edge X+ Z+
+				ProcessEdge(clipPlanesData, faceNormals, 2, 4, corners[0]); // Edge Y- Z-
+				ProcessEdge(clipPlanesData, faceNormals, 2, 5, corners[1]); // Edge Y- Z+
+				ProcessEdge(clipPlanesData, faceNormals, 3, 4, corners[2]); // Edge Y+ Z-
+				ProcessEdge(clipPlanesData, faceNormals, 3, 5, corners[1+2]); // Edge Y+ Z+
+			}
 		}
 	}
 

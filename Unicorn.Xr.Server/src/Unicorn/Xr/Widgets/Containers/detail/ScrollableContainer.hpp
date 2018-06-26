@@ -9,7 +9,7 @@
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
-#include "Unicorn/Xr/detail/Parts/WireCube.hpp"
+#include "Unicorn/Xr/detail/Parts/InsideOutCube.hpp"
 #include "Unicorn/Xr/SizeSpecs.hpp"
 
 #include "Unicorn/Xr/Geometry/Box.hpp"
@@ -148,7 +148,7 @@ namespace Xr
 					std::shared_ptr<Features::RangeSlider> mScrollBarY;
 					std::shared_ptr<Features::RangeSlider> mScrollBarZ;
 
-					std::shared_ptr<Xr::detail::Parts::WireCube> mDebugWindowBox;
+					std::shared_ptr<Xr::detail::Parts::InsideOutCube> mScrollWindowBox;
 
 					ScrollBarVisibility mScrollBarPVisibility;
 					ScrollBarVisibility mScrollBarSVisibility;

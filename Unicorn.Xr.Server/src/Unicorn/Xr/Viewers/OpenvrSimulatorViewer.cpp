@@ -140,7 +140,7 @@ void OpenvrSimulatorViewer::Update()
 
 	mOpenvrCompositor->WaitGetPoses(trackedDevicePoses.data(), trackedDevicePoses.size(), nullptr, 0);
 
-	Ogre::Matrix4 viewMono = Ogre::Matrix4::IDENTITY;
+	auto viewMono = Ogre::Affine3::IDENTITY;
 
 	// Set Poses
 	for (unsigned int deviceIndex = 0; deviceIndex < vr::k_unMaxTrackedDeviceCount; ++deviceIndex)
@@ -175,8 +175,10 @@ void OpenvrSimulatorViewer::Update()
 		}
 	}
 
-	auto viewLeft = Ogre::Matrix4::getScale(1, -1, 1) * ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Left)).inverse() * viewMono;
-	auto viewRight = Ogre::Matrix4::getScale(1, -1, 1) * ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Right)).inverse() * viewMono;
+	const auto mirror = Ogre::Affine3::getScale(1, -1, 1);
+
+	auto viewLeft = mirror * ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Left)).inverse() * viewMono;
+	auto viewRight = mirror * ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Right)).inverse() * viewMono;
 	mCameraMono->setCustomViewMatrix(true, viewMono);
 	mCameraLeft->setCustomViewMatrix(true, viewLeft);
 	mCameraRight->setCustomViewMatrix(true, viewRight);

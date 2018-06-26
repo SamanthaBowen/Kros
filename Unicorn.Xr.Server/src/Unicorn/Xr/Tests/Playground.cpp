@@ -157,7 +157,7 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	//scrollableContainer->SetTertiaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Never);
 	superspace->AddWidget(scrollableContainer, FreeformSpace::SizeMode::Manual);
 	scrollableContainer->SetPose(0.0, 0.0, -0.75);
-	scrollableContainer->SetSize(0.1, 0.1, 0.075);
+	scrollableContainer->SetSize(0.15, 0.1, 0.1);
 
 	auto textStack = yield_shared(new LinearSpace(ContentDirection::Back));
 	textStack->AddWidget(yield_shared(new Label("l0", text)));
@@ -168,14 +168,6 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	textStack->AddWidget(yield_shared(new Label("l5", text)));
 	textStack->AddWidget(yield_shared(new Label("l6", text)));
 	textStack->AddWidget(yield_shared(new Label("l7", text)));
-	textStack->AddWidget(yield_shared(new Label("l8", text)));
-	textStack->AddWidget(yield_shared(new Label("l9", text)));
-	textStack->AddWidget(yield_shared(new Label("la", text)));
-	textStack->AddWidget(yield_shared(new Label("lb", text)));
-	textStack->AddWidget(yield_shared(new Label("lc", text)));
-	textStack->AddWidget(yield_shared(new Label("ld", text)));
-	textStack->AddWidget(yield_shared(new Label("le", text)));
-	textStack->AddWidget(yield_shared(new Label("lf", text)));
 	scrollableContainer->SetWidget(textStack);
 	//scrollableContainer->SetWidget(yield_shared(new Label("l", "Hello world!")));
 

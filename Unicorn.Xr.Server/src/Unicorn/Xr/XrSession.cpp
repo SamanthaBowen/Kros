@@ -9,9 +9,11 @@
 #include <OgreConfigFile.h>
 #include <OgreEntity.h>
 #include <OgreFontManager.h>
+#include <OgreTechnique.h>
 #include <OgreGpuProgram.h>
 #include <OgreGpuProgramParams.h>
 #include <OgreGpuProgramManager.h>
+#include <OgreHighLevelGpuProgram.h>
 #include <OgreRenderWindow.h>
 #include <OgreRoot.h>
 #include <OgreSceneManager.h>
@@ -86,8 +88,12 @@ bool XrSession::SetupOgreAndOis()
 
 	if (!mOgreRoot->restoreConfig())
 	{
+		// TODO: Bring back Config Dialog.
+		throw logic_error("Internal Unicorn Error: OGRE Config Dialog not supported.");
+		/*
 		if (!mOgreRoot->showConfigDialog())
 			return false;
+		*/
 	}
 
 	mWindow = mOgreRoot->initialise(true, "Unicorn XR Server Simulator");
@@ -245,6 +251,31 @@ namespace
 	{
 		return XYZ(v)/abs(W(v));
 	}
+
+	constexpr string_view ClipPlanesMaxCountSetStr = "UNICORN_CLIPPLANES_MAX_COUNT=";
+
+	bool TryGetClipPlaneMaxCount(const Ogre::HighLevelGpuProgramPtr &program, uint32_t &out)
+	{
+		string defines = program->getPreprocessorDefines();
+		size_t valueOffset = defines.find(ClipPlanesMaxCountSetStr);
+
+		if (valueOffset != string::npos)
+		{
+			valueOffset += ClipPlanesMaxCountSetStr.length();
+			string valueStr = defines.substr(valueOffset);
+
+			stringstream ss(valueStr);
+			ss.imbue(locale::classic());
+
+			ss >> out;
+			return true;
+		}
+		else
+		{
+			out = 0;
+			return false;
+		}
+	}
 }
 
 void XrSession::notifyRenderSingleObject
@@ -256,7 +287,30 @@ void XrSession::notifyRenderSingleObject
 	bool suppressRenderStateChanges
 )
 {
-	size_t clipPlanesMaxCount = 9;
+	const auto vertProgHl = dynamic_pointer_cast<Ogre::HighLevelGpuProgram>(pass->getVertexProgram());
+	const auto fragProgHl = dynamic_pointer_cast<Ogre::HighLevelGpuProgram>(pass->getFragmentProgram());
+
+	if (!vertProgHl or !fragProgHl)
+		throw logic_error("Internal Unicorn Error: Cast Woops!");
+
+	bool isClipPlanesMaxCountFresh = true;
+	uint32_t clipPlanesMaxCount = 9;
+
+	/*
+	{
+		uint32_t vertClipPlanesMaxCount;
+		uint32_t fragClipPlanesMaxCount;
+
+		// We don't want to short circuit, so we use & instead of and/&&.
+		isClipPlanesMaxCountFresh =
+			TryGetClipPlaneMaxCount(vertProgHl, vertClipPlanesMaxCount) &
+			TryGetClipPlaneMaxCount(fragProgHl, fragClipPlanesMaxCount);
+
+		isClipPlanesMaxCountFresh &= (vertClipPlanesMaxCount == fragClipPlanesMaxCount);
+
+		clipPlanesMaxCount = max(vertClipPlanesMaxCount, fragClipPlanesMaxCount);
+	}
+	*/
 
 	auto clipNodeAny = renderable->getUserObjectBindings().getUserAny("Unicorn_ClipNode");
 	vector<float> clipPlanesData;
@@ -265,7 +319,6 @@ void XrSession::notifyRenderSingleObject
 	if (clipNodeAny.has_value())
 	{
 		const auto vp = ToBoostQvm(source->getViewProjectionMatrix());
-		const double wMin = source->getNearClipDistance();
 
 		const ClipNode *clipNode = Ogre::any_cast<const ClipNode *>(clipNodeAny);
 
@@ -326,13 +379,63 @@ void XrSession::notifyRenderSingleObject
 
 	uint32_t clipPlanesCount = (clipPlanesData.size() / 4);
 
-	if (clipPlanesCount < clipPlanesMaxCount)
+	if (isClipPlanesMaxCountFresh and (clipPlanesCount <= clipPlanesMaxCount))
 		clipPlanesData.resize(4 * clipPlanesMaxCount);
-	else if (clipPlanesCount > clipPlanesMaxCount)
+	else
 	{
-		// TODO: Resize GLSL macro values and reload shaders.
-		clipPlanesData.resize(4 * clipPlanesMaxCount);
-		clipPlanesCount = clipPlanesMaxCount;
+		/*
+		if (clipPlanesMaxCount < 9)
+		{
+			cout << "\"" << vertProgHl->getPreprocessorDefines() << "\" -> ";
+
+			clipPlanesMaxCount = min<decltype(clipPlanesMaxCount)>(clipPlanesCount, 9);//max(clipPlanesMaxCount, clipPlanesCount);
+
+			string preprocessorDefines(ClipPlanesMaxCountSetStr);
+
+			{
+				stringstream ss;
+				ss.imbue(locale::classic());
+				ss << clipPlanesMaxCount;
+
+				preprocessorDefines += ss.str();
+			}
+
+			auto passMutable = pass->getParent()->getPass(pass->getIndex());
+
+			// We do not want to let OGRE handle recreating params since we don't know if it assumes that named constants are compatible.
+			passMutable->setVertexProgram("");
+			passMutable->setFragmentProgram("");
+
+			vertProgHl->setPreprocessorDefines(preprocessorDefines);
+			fragProgHl->setPreprocessorDefines(preprocessorDefines);
+			vertProgHl->reload();
+			fragProgHl->reload();
+
+			// Let's hope that set-by-name works, since direct set seems to be unavailable.
+			passMutable->setVertexProgram(vertProgHl->getName());
+			passMutable->setFragmentProgram(fragProgHl->getName());
+
+			cout << "\"" << vertProgHl->getPreprocessorDefines() << "\"" << endl;
+
+			//mSceneManager->_setPass(passMutable);
+		}*/
+
+		if (clipPlanesMaxCount < clipPlanesCount)
+		{
+			clipPlanesCount = clipPlanesMaxCount;
+			clipPlanesData.resize(4 * clipPlanesMaxCount);
+		}
+
+		/*
+		cout << "SHADER:";
+
+		if (!isClipPlanesMaxCountFresh)
+			cout << " (Not Fresh)";
+		if (clipPlanesCount > clipPlanesMaxCount)
+			cout << " (" << clipPlanesCount << " > " << clipPlanesMaxCount << ")";
+
+		cout << endl;
+		*/
 	}
 
 	auto vertexProgramArgs = pass->getVertexProgramParameters();
@@ -340,6 +443,16 @@ void XrSession::notifyRenderSingleObject
 
 	// Magic from https://forums.ogre3d.org/viewtopic.php?f=2&t=82892
 	auto clipPlanesDefinition = vertexProgramArgs->_findNamedConstantDefinition("clipPlanes", false);
+	const auto clipPlanesDefSize = clipPlanesDefinition->elementSize * clipPlanesDefinition->arraySize;
+
+	if (clipPlanesDefSize != clipPlanesData.size())
+		throw
+			logic_error
+			(
+				"Internal Unicorn Error: Def Size Woops with " +
+				std::to_string(clipPlanesDefSize) + " != " + std::to_string(clipPlanesData.size()) + "."
+			);
+
 	vertexProgramArgs->_writeRawConstants
 	(
 		clipPlanesDefinition->physicalIndex, clipPlanesData.data(), clipPlanesData.size()
@@ -347,6 +460,6 @@ void XrSession::notifyRenderSingleObject
 
 	pass->getFragmentProgramParameters()->setNamedConstant("clipPlanesCount", clipPlanesCount);
 
-	//mSceneManager->_setPass(pass, true);
+	mSceneManager->_setPass(pass, true);
 	mSceneManager->_markGpuParamsDirty(Ogre::GpuParamVariability::GPV_ALL);
 }

@@ -48,7 +48,8 @@ namespace
 
 	FontPtr GenerateFont()
 	{
-		auto font = Ogre::FontManager::getSingleton().create("Unifont", Theme::ResourceGroupName);
+		//auto font = Ogre::FontManager::getSingleton().create("Unifont", Theme::ResourceGroupName);
+		auto font = Ogre::FontManager::getSingleton().create("Unifont", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
 
 		font->setType(Ogre::FontType::FT_TRUETYPE);
 		font->setSource("Unifont.ttf");

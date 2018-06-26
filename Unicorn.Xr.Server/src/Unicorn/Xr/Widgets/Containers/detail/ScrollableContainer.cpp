@@ -181,18 +181,17 @@ shared_ptr<RangeSlider> ScrollableContainer<BaseContainer>::CreateScrollBar()
 template <typename BaseContainer>
 ScrollableContainer<BaseContainer>::ScrollableContainer(const utf8 &name) :
 	BaseContainer(name),
+	mScrollPosition({ 0, 0, 0 }),
 	mScrollWindowOffset({ 0, 0, 0 }),
+	mScrollWindowSize({ 0, 0, 0 }),
 	mScrollBarX(CreateScrollBar<Xdim>()),
 	mScrollBarY(CreateScrollBar<Ydim>()),
 	mScrollBarZ(CreateScrollBar<Zdim>()),
+	mScrollWindowBox(BaseContainer::AddChild(yield_shared(new Parts::InsideOutCube(Material::Inert)))),
 	mScrollBarPVisibility(ScrollBarVisibility::Auto),
 	mScrollBarSVisibility(ScrollBarVisibility::Auto),
 	mScrollBarTVisibility(ScrollBarVisibility::Auto)
 {
-	mDebugWindowBox = yield_shared(new Parts::WireCube(Material::Green));
-
-	BaseContainer::AddChild(mDebugWindowBox);
-
 	UpdateScrollWindowAndScrollBars();
 }
 
@@ -737,8 +736,8 @@ void ScrollableContainer<BaseContainer>::UpdateScrollWindowAndScrollBars()
 	if (oldScrollPosition != newScrollPosition)
 		mScrollPositionChanged(oldScrollPosition, newScrollPosition);
 
-	mDebugWindowBox->SetPosition(mScrollWindowOffset);
-	mDebugWindowBox->SetSize(GetScrollWindowSize());
+	mScrollWindowBox->SetPosition(mScrollWindowOffset);
+	mScrollWindowBox->SetSize(GetScrollWindowSize());
 }
 
 template <typename BaseContainer>

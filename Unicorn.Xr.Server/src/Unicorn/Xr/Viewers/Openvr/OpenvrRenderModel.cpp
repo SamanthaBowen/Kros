@@ -39,7 +39,7 @@ namespace
 		return x*x;
 	}
 
-	Ogre::MaterialPtr LoadRenderModelTexture(vr::TextureID_t textureId)
+	shared_ptr<Ogre::Material> LoadRenderModelTexture(vr::TextureID_t textureId)
 	{
 		auto openvrRenderModels = vr::VRRenderModels();
 		vr::RenderModel_TextureMap_t *openvrTexture;

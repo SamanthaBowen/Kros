@@ -14,15 +14,14 @@ namespace Viewers
 {
 namespace Openvr
 {
-	inline Ogre::Matrix4 ToOgre(const vr::HmdMatrix34_t &openvr)
+	inline Ogre::Affine3 ToOgre(const vr::HmdMatrix34_t &openvr)
 	{
 		return
-			Ogre::Matrix4
+			Ogre::Affine3
 			(
 				openvr.m[0][0], openvr.m[0][1], openvr.m[0][2], openvr.m[0][3],
 				openvr.m[1][0], openvr.m[1][1], openvr.m[1][2], openvr.m[1][3],
-				openvr.m[2][0], openvr.m[2][1], openvr.m[2][2], openvr.m[2][3],
-				0, 0, 0, 1
+				openvr.m[2][0], openvr.m[2][1], openvr.m[2][2], openvr.m[2][3]
 			);
 	}
 

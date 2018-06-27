@@ -14,6 +14,8 @@
 #include <OgreGpuProgramParams.h>
 #include <OgreGpuProgramManager.h>
 #include <OgreHighLevelGpuProgram.h>
+#include <OgreUnifiedHighLevelGpuProgram.h>
+#include <GLSL/OgreGLSLShaderCommon.h>
 #include <OgreRenderWindow.h>
 #include <OgreRoot.h>
 #include <OgreSceneManager.h>
@@ -276,6 +278,64 @@ namespace
 			return false;
 		}
 	}
+
+	vector<string_view> Split(const string &str)
+	{
+		vector<string_view> views;
+		string_view remaining = str;
+
+		while (remaining.length() > 0)
+		{
+			const auto viewEnd = remaining.find(" ");
+
+			if (viewEnd == string_view::npos)
+			{
+				views.push_back(remaining);
+				remaining.remove_prefix(remaining.length());
+			}
+			else
+			{
+				views.push_back(remaining.substr(0, viewEnd));
+
+				// Remove added view and space.
+				remaining.remove_prefix(viewEnd + 1);
+			}
+		}
+
+		return views;
+	}
+
+	void SetPreprocessorDefines
+	(
+		const shared_ptr<Ogre::UnifiedHighLevelGpuProgram> &program,
+		const string &preprocessorDefines
+	)
+	{
+		auto glslDelegate = static_pointer_cast<Ogre::GLSLShaderCommon>(program->_getDelegate());
+
+		program->setPreprocessorDefines(preprocessorDefines);
+		// Gosh darn it, it doesn't copy the defines over to the delgate? So we have to do it?
+		glslDelegate->setPreprocessorDefines(preprocessorDefines);
+
+		for (const auto &attachedShaderName : Split(glslDelegate->getAttachedShaderNames()))
+		{
+			auto attachedShader =
+				static_pointer_cast<Ogre::GLSLShaderCommon>
+				(
+					Ogre::GpuProgramManager::getSingleton().getByName(string(attachedShaderName))
+				);
+
+			attachedShader->setPreprocessorDefines(preprocessorDefines);
+			attachedShader->reload();
+
+			cout << "Attached Source ----" << endl;
+			cout << attachedShader->getSource() << endl;
+			cout << "----" << endl;
+		}
+
+		glslDelegate->reload();
+		program->reload();
+	}
 }
 
 void XrSession::notifyRenderSingleObject
@@ -287,16 +347,17 @@ void XrSession::notifyRenderSingleObject
 	bool suppressRenderStateChanges
 )
 {
-	const auto vertProgHl = dynamic_pointer_cast<Ogre::HighLevelGpuProgram>(pass->getVertexProgram());
-	const auto fragProgHl = dynamic_pointer_cast<Ogre::HighLevelGpuProgram>(pass->getFragmentProgram());
+	const auto vertProgHl = dynamic_pointer_cast<Ogre::UnifiedHighLevelGpuProgram>(pass->getVertexProgram());
+	const auto fragProgHl = dynamic_pointer_cast<Ogre::UnifiedHighLevelGpuProgram>(pass->getFragmentProgram());
 
 	if (!vertProgHl or !fragProgHl)
 		throw logic_error("Internal Unicorn Error: Cast Woops!");
 
 	bool isClipPlanesMaxCountFresh = true;
-	uint32_t clipPlanesMaxCount = 9;
 
-	/*
+	// TODO: Should start with 1, since array types with length 0 might be illegal.
+	uint32_t clipPlanesMaxCount = 0;
+
 	{
 		uint32_t vertClipPlanesMaxCount;
 		uint32_t fragClipPlanesMaxCount;
@@ -310,7 +371,6 @@ void XrSession::notifyRenderSingleObject
 
 		clipPlanesMaxCount = max(vertClipPlanesMaxCount, fragClipPlanesMaxCount);
 	}
-	*/
 
 	auto clipNodeAny = renderable->getUserObjectBindings().getUserAny("Unicorn_ClipNode");
 	vector<float> clipPlanesData;
@@ -383,10 +443,9 @@ void XrSession::notifyRenderSingleObject
 		clipPlanesData.resize(4 * clipPlanesMaxCount);
 	else
 	{
-		/*
 		if (clipPlanesMaxCount < 9)
 		{
-			cout << "\"" << vertProgHl->getPreprocessorDefines() << "\" -> ";
+			//cout << "\"" << vertProgHl->getPreprocessorDefines() << "\" -> ";
 
 			clipPlanesMaxCount = min<decltype(clipPlanesMaxCount)>(clipPlanesCount, 9);//max(clipPlanesMaxCount, clipPlanesCount);
 
@@ -406,36 +465,21 @@ void XrSession::notifyRenderSingleObject
 			passMutable->setVertexProgram("");
 			passMutable->setFragmentProgram("");
 
-			vertProgHl->setPreprocessorDefines(preprocessorDefines);
-			fragProgHl->setPreprocessorDefines(preprocessorDefines);
-			vertProgHl->reload();
-			fragProgHl->reload();
+			SetPreprocessorDefines(vertProgHl, preprocessorDefines);
+			SetPreprocessorDefines(fragProgHl, preprocessorDefines);
 
 			// Let's hope that set-by-name works, since direct set seems to be unavailable.
 			passMutable->setVertexProgram(vertProgHl->getName());
 			passMutable->setFragmentProgram(fragProgHl->getName());
 
-			cout << "\"" << vertProgHl->getPreprocessorDefines() << "\"" << endl;
-
 			//mSceneManager->_setPass(passMutable);
-		}*/
+		}
 
 		if (clipPlanesMaxCount < clipPlanesCount)
 		{
 			clipPlanesCount = clipPlanesMaxCount;
 			clipPlanesData.resize(4 * clipPlanesMaxCount);
 		}
-
-		/*
-		cout << "SHADER:";
-
-		if (!isClipPlanesMaxCountFresh)
-			cout << " (Not Fresh)";
-		if (clipPlanesCount > clipPlanesMaxCount)
-			cout << " (" << clipPlanesCount << " > " << clipPlanesMaxCount << ")";
-
-		cout << endl;
-		*/
 	}
 
 	auto vertexProgramArgs = pass->getVertexProgramParameters();

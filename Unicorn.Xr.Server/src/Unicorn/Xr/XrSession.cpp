@@ -356,8 +356,9 @@ void XrSession::notifyRenderSingleObject
 	bool isClipPlanesMaxCountFresh = true;
 
 	// TODO: Should start with 1, since array types with length 0 might be illegal.
-	uint32_t clipPlanesMaxCount = 0;
+	uint32_t clipPlanesMaxCount = 9;
 
+	/*
 	{
 		uint32_t vertClipPlanesMaxCount;
 		uint32_t fragClipPlanesMaxCount;
@@ -371,6 +372,7 @@ void XrSession::notifyRenderSingleObject
 
 		clipPlanesMaxCount = max(vertClipPlanesMaxCount, fragClipPlanesMaxCount);
 	}
+	*/
 
 	auto clipNodeAny = renderable->getUserObjectBindings().getUserAny("Unicorn_ClipNode");
 	vector<float> clipPlanesData;

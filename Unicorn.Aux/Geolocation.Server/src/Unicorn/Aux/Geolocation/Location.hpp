@@ -3,8 +3,8 @@
 
 #include <optional>
 
-#include "../Geolocation/Ecef.hpp"
-#include "../Geolocation/Wgs.hpp"
+#include "Ecef.hpp"
+#include "Wgs.hpp"
 
 namespace Unicorn
 {

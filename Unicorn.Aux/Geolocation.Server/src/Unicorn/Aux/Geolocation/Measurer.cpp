@@ -1,5 +1,8 @@
 #include "Measurer.hpp"
 
+using namespace std;
+using namespace Unicorn::Aux::Geolocation;
+
 Status Measurer::GetStatus() const
 {
 	return mStatus;

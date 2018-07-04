@@ -1,19 +1,61 @@
 #include "ApproximateLocation.hpp"
 
 #include <boost/qvm/map_mat_mat.hpp>
+#include <boost/qvm/map_mat_vec.hpp>
 #include <boost/qvm/mat_access.hpp>
+#include <boost/qvm/vec.hpp>
+#include <boost/qvm/vec_access.hpp>
+#include <boost/qvm/vec_operations.hpp>
+
+#include "detail/WgsConstants.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
 using namespace Unicorn::Aux::Geolocation;
+using namespace Unicorn::Aux::Geolocation::detail;
 
 namespace
 {
+	vec<double, 3> proj(const vec<double, 3> v, const vec<double, 3> onto)
+	{
+		return dot(v, onto) * onto;
+	}
+
 	mat<double, 3, 3> GetRotationMatrix(const Ecef &ecef)
 	{
-		// TODO: Implement.
-		static_assert(false, "This needs to be implemented.");
+		const vec<double, 3> xyz
+		{
+			ecef.GetXInMeters(),
+			ecef.GetYInMeters(),
+			ecef.GetZInMeters()
+		};
+
+		vec<double, 3> up = xyz;
+		Z(up) *= WgsConstants::SemimajorAxis / WgsConstants::SemiminorAxis;
+		normalize(up);
+
+		// Could be at the north pole, but it doesn't matter.
+		vec<double, 3> north = { 0, 0, 1 };
+		north -= xyz;
+		north = north - proj(up, north);
+
+		// If we are along the polar axis, hardcode north as away from 0°N 0°E (null island).
+		if (mag_sqr(north) == 0.0)
+			north = { -1, 0, 0 };
+		else
+			normalize(north);
+
+		// Since north and up are normalized, east should already be normalized.
+		const vec<double, 3> east = cross(north, up);
+
+		mat<double, 3, 3> m;
+
+		col<0>(m) = east;
+		col<1>(m) = north;
+		col<2>(m) = up;
+
+		return m;
 	}
 }
 
@@ -34,7 +76,6 @@ const ApproximateLocation::Error &ApproximateLocation::GetError() const
 
 		mErrorCache = Error();
 
-		// TODO: Can we just use the diagonals for this information?
 		mErrorCache->East = sqrt(A00(neaVariance)) * si::meters;
 		mErrorCache->North = sqrt(A11(neaVariance)) * si::meters;
 		mErrorCache->Altitude = sqrt(A22(neaVariance)) * si::meters;

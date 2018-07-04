@@ -20,7 +20,7 @@ namespace Geolocation
 			using Length = boost::units::quantity<boost::units::si::length>;
 
 			ApproximateLocation(const ApproximateEcef &ecef);
-			ApproximateLocation(const Location &exactLocation);
+			explicit ApproximateLocation(const Location &exactLocation);
 
 			operator ApproximateEcef() const;
 			explicit operator Location() const;

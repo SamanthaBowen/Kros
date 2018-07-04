@@ -34,14 +34,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define Unicorn_Aux_Geolocation_detail_EthzAslCode_hpp
 
 #include <cmath>
+#include "WgsConstants.hpp"
 
 namespace
 {
 	constexpr double Pi = M_PI;
 
-	constexpr double SemimajorAxis = 6'378'137;
-	constexpr double Flattening = 1 / 298.257'223'563;
-	constexpr double SemiminorAxis = SemimajorAxis * (1.0 - Flattening);
+	using namespace Unicorn::Aux::Geolocation::detail::WgsConstants;
 
 	constexpr double FirstEccentricitySquared =
 		1 - (SemiminorAxis*SemiminorAxis)/(SemimajorAxis*SemimajorAxis);

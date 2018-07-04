@@ -24,6 +24,8 @@ namespace Geolocation
 			Orientation(Angle heading);
 			Orientation(Angle heading, Angle pitch, Angle roll);
 
+			const boost::qvm::quat<double> &GetQuaternion() const;
+
 			Angle GetHeading() const;
 			Angle GetPitch() const;
 			Angle GetRoll() const;
@@ -53,17 +55,22 @@ namespace Geolocation
 	{
 	}
 
-	double Orientation::GetHeadingInDegrees() const
+	inline const boost::qvm::quat<double> &Orientation::GetQuaternion() const
+	{
+		return mQuat;
+	}
+
+	inline double Orientation::GetHeadingInDegrees() const
 	{
 		return GetHeading() / boost::units::degree::degrees;
 	}
 
-	double Orientation::GetPitchInDegrees() const
+	inline double Orientation::GetPitchInDegrees() const
 	{
 		return GetPitch() / boost::units::degree::degrees;
 	}
 
-	double Orientation::GetRollInDegrees() const
+	inline double Orientation::GetRollInDegrees() const
 	{
 		return GetRoll() / boost::units::degree::degrees;
 	}

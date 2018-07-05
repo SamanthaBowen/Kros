@@ -36,15 +36,15 @@ quantity<degree::plane_angle> ApproximateOrientation::GetRoll() const
 
 quantity<degree::plane_angle> ApproximateOrientation::GetHeadingError() const
 {
-	return quantity<degree::plane_angle>(A00(mVarianceInRadians) * radians);
+	return quantity<degree::plane_angle>(A00(mVarianceInRadiansSq) * radians);
 }
 
 quantity<degree::plane_angle> ApproximateOrientation::GetPitchError() const
 {
-	return quantity<degree::plane_angle>(A11(mVarianceInRadians) * radians);
+	return quantity<degree::plane_angle>(A11(mVarianceInRadiansSq) * radians);
 }
 
 quantity<degree::plane_angle> ApproximateOrientation::GetRollError() const
 {
-	return quantity<degree::plane_angle>(A22(mVarianceInRadians) * radians);
+	return quantity<degree::plane_angle>(A22(mVarianceInRadiansSq) * radians);
 }

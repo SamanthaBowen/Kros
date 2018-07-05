@@ -23,7 +23,9 @@ namespace Math
 
 			constexpr explicit operator T() const;
 
+			constexpr approximate<T> operator +(const T &rhs) const;
 			constexpr approximate<T> operator +(const approximate<T> &rhs) const;
+			constexpr approximate<Delta> operator -(const T &rhs) const;
 			constexpr approximate<Delta> operator -(const approximate<T> &rhs) const;
 
 			template <typename S>
@@ -72,6 +74,18 @@ namespace Math
 	constexpr typename approximate<T>::Delta approximate<T>::error() const
 	{
 		return mError;
+	}
+
+	template <typename T>
+	constexpr approximate<T> approximate<T>::operator +(const T &rhs) const
+	{
+		return approximate<T>(mMean + rhs, mError);
+	}
+
+	template <typename T>
+	constexpr approximate<typename approximate<T>::Delta> approximate<T>::operator -(const T &rhs) const
+	{
+		return approximate<Delta>(mMean - rhs, mError);
 	}
 
 	template <typename T>

@@ -34,7 +34,7 @@ namespace Geolocation
 			boost::qvm::quat<double> mMean;
 
 			// TODO: Document that this is yaw/heading, pitch, and roll (in that order).
-			boost::qvm::mat<double, 3, 3> mVarianceInRadians;
+			boost::qvm::mat<double, 3, 3> mVarianceInRadiansSq;
 			mutable std::optional<detail::EulerAngle> mMeanEuler;
 
 			const detail::EulerAngle &GetMeanEuler() const;
@@ -42,7 +42,7 @@ namespace Geolocation
 
 	inline ApproximateOrientation::ApproximateOrientation(const Orientation &exactValue) :
 		mMean(exactValue.GetQuaternion()),
-		mVarianceInRadians(boost::qvm::zero_mat<double, 3, 3>())
+		mVarianceInRadiansSq(boost::qvm::zero_mat<double, 3, 3>())
 	{
 	}
 

@@ -1,7 +1,7 @@
 #ifndef Unicorn_Aux_Geolocation_ApproximateEcef_hpp
 #define Unicorn_Aux_Geolocation_ApproximateEcef_hpp
 
-#include <boost/qvm/mat.hpp>
+#include <Unicorn/Utils/Math/BoostExtension/approximate.hpp>
 
 #include "Ecef.hpp"
 

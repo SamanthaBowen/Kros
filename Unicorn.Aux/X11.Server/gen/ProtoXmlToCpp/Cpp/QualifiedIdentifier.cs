@@ -16,10 +16,10 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return new QualifiedIdentifier(new Identifier(str));
 		}
 
-		public Type Qualifier { get; set; }
+		public IScope Qualifier { get; set; }
 		public Identifier Identifier { get; set; }
 
-		public QualifiedIdentifier(Type qualifier, Identifier identifier) :
+		public QualifiedIdentifier(IScope qualifier, Identifier identifier) :
 			this()
 		{
 			Qualifier = qualifier;
@@ -39,16 +39,6 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 				(Qualifier != null) ?
 					(Qualifier.ToString() + "::" + Identifier.ToString()) :
 					Identifier.ToString();
-		}
-
-		public static implicit operator QualifiedIdentifier(Type v)
-		{
-			throw new NotImplementedException();
-		}
-
-		public TemplateInstanceType TemplateInstance(params TemplateArgument[] arguments)
-		{
-			return new TemplateInstanceType(this, arguments);
 		}
 	}
 }

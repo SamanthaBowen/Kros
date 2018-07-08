@@ -5,7 +5,7 @@ using System.Xml.Linq;
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 {
 	public class XidUnion :
-		Type
+		XidType
 	{
 		public static readonly XName XmlName = XName.Get("xidunion");
 		private static readonly XName sMemberXmlName = XName.Get("type");
@@ -31,7 +31,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 				var elementName = element.Name;
 
 				if (elementName == sMemberXmlName)
-					mMembers.Add(protocol.XidRealTypesByName[element.Value]);
+					mMembers.Add(protocol.XidOriginalTypesByName[element.Value]);
 				else if (!Type.SupportsElement(elementName))
 					unknownElementNames.Add(elementName);
 			}

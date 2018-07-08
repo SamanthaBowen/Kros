@@ -26,7 +26,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 			var xmlName = xml.Name;
 
 			if (xmlName == ExpressedField.XmlName)
-				return new ExpressedField(xml);
+				return new ExpressedField(protocol, xml);
 			else if (xmlName == Field.XmlName)
 				return new Field(protocol, xml);
 			else if (xmlName == List.XmlName)

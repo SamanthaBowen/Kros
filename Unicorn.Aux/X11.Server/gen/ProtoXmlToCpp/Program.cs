@@ -50,23 +50,22 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 						{
 							string hpp = generator.GenerateHpp(type);
 							Console.WriteLine(hpp);
-
-
 						}
 						catch (Exception ex)
 						{
-							Console.WriteLine("// {2}", ex.GetType().ToString());
+							Console.WriteLine("// {0}", ex.GetType().ToString());
 						}
 
 						Console.WriteLine();
 					}
 
 					//Console.WriteLine(generator.GenerateHpp(protocol.TypesByName["FORMAT"] as X11.Struct));
-					//Console.WriteLine(generator.GenerateHpp(protocol.RequestTypesByMajorOpcode[99]));
+					Console.WriteLine(generator.GenerateHpp(protocol.RequestTypesByMajorOpcode[99]));
 
 					//Console.Write("Generating files...");
 					//GenerateResponseTypeHpp(srcPath, protocol);
 					//GenerateResponseTypeCpp(srcPath, protocol);
+					//File.WriteAllText(Path.Combine(directory, enumName + ".hpp"), code, new UTF8Encoding());
 					//Console.WriteLine(" done!");
 
 					foreach (var element in protoXml.Elements())
@@ -79,68 +78,6 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 
 			foreach (var unknownElementName in unknownElementNames)
 				Console.WriteLine("Unknown Element Name: " + unknownElementName.ToString());
-		}
-
-		private static void GenerateMajorOpcodesHpp(string directory, X11.Protocol protocol)
-		{
-			GenerateEnumHpp(directory, "MajorOpcode", protocol.RequestTypes.ToDictionary((x) => x.Name, (x) => x.MajorOpcode));
-		}
-
-		private static void GenerateMajorOpcodesCpp(string directory, X11.Protocol protocol)
-		{
-			GenerateEnumCpp(directory, "MajorOpcode", protocol.RequestTypes.ToDictionary((x) => x.Name, (x) => x.MajorOpcode));
-		}
-
-		private static void GenerateErrorCodesHpp(string directory, X11.Protocol protocol)
-		{
-			GenerateEnumHpp(directory, "ErrorCode", protocol.ErrorTypes.ToDictionary((x) => x.Name, (x) => x.ErrorCode));
-		}
-
-		private static void GenerateErrorCodesCpp(string directory, X11.Protocol protocol)
-		{
-			GenerateEnumCpp(directory, "ErrorCode", protocol.ErrorTypes.ToDictionary((x) => x.Name, (x) => x.ErrorCode));
-		}
-
-		private static void GenerateResponseTypeHpp(string directory, X11.Protocol protocol)
-		{
-			KeyValuePair<string, byte>[] builtins =
-				new KeyValuePair<string, byte>[2]
-				{
-					new KeyValuePair<string, byte>("Error", 0),
-					new KeyValuePair<string, byte>("Reply", 1)
-				};
-
-			var events = protocol.EventTypes.ToDictionary((x) => x.Name, (x) => x.ResponseType);
-
-			GenerateEnumHpp(directory, "ResponseType", builtins.Union(events));
-		}
-
-		private static void GenerateResponseTypeCpp(string directory, X11.Protocol protocol)
-		{
-			KeyValuePair<string, byte>[] builtins =
-				new KeyValuePair<string, byte>[2]
-				{
-					new KeyValuePair<string, byte>("Error", 0),
-					new KeyValuePair<string, byte>("Reply", 1)
-				};
-
-			var events = protocol.EventTypes.ToDictionary((x) => x.Name, (x) => x.ResponseType);
-
-			GenerateEnumCpp(directory, "ResponseType", builtins.Union(events));
-		}
-
-		private static void GenerateEnumHpp(string directory, string enumName, IEnumerable<KeyValuePair<string, byte>> values)
-		{
-			string code = new Generator(null).GenerateEnumHpp(enumName, values);
-
-			File.WriteAllText(Path.Combine(directory, enumName + ".hpp"), code, new UTF8Encoding());
-		}
-
-		private static void GenerateEnumCpp(string directory, string enumName, IEnumerable<KeyValuePair<string, byte>> values)
-		{
-			string code = new Generator(null).GenerateEnumCpp(enumName, values);
-
-			File.WriteAllText(Path.Combine(directory, enumName + ".cpp"), code, new UTF8Encoding());
 		}
 	}
 }

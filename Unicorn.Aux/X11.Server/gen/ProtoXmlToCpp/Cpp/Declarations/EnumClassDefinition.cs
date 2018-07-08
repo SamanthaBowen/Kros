@@ -4,19 +4,25 @@ using System.Text;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
-	public class EnumClassDefinition :
-		Declaration
+	public class EnumClassDefinition
 	{
-		private Type mUnderlyingType;
-		private List<EnumValueDefinition> mValues;
+		private EnumClass mDeclaration;
+		private List<EnumValue> mValues = new List<EnumValue>();
 
-		public EnumClassDefinition(QualifiedIdentifier name, Type underlyingType) :
-			base(name)
+		public IEnumerable<EnumValue> Values
 		{
-			mUnderlyingType = underlyingType;
-			mValues = new List<EnumValueDefinition>();
+			get
+			{
+				return mValues;
+			}
 		}
 
+		internal EnumClassDefinition(EnumClass declaration)
+		{
+			mDeclaration = declaration;
+		}
+
+		/* TODO:
 		public sealed override string ToString(int indent)
 		{
 			StringBuilder builder = new StringBuilder();
@@ -41,13 +47,25 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 
 			return builder.ToString();
 		}
+		*/
 
-		public EnumValueDefinition AddValue(Identifier name, int value)
+		public EnumValue AddValue(Identifier name, int value)
 		{
-			var enumValueDef = new EnumValueDefinition(name, value);
+			var enumValueDef = new EnumValue(name, value);
 
 			mValues.Add(enumValueDef);
 			return enumValueDef;
+		}
+
+		public EnumValue AddValue(KeyValuePair<string, int> enumValue)
+		{
+			return AddValue(enumValue.Key, enumValue.Value);
+		}
+
+		public void AddValues(IEnumerable<KeyValuePair<string, int>> enumValues)
+		{
+			foreach (var enumValue in enumValues)
+				AddValue(enumValue);
 		}
 	}
 }

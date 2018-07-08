@@ -4,16 +4,16 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	public class Reference :
 		Expression
 	{
-		public QualifiedIdentifier Identifier { get; set; }
+		public IReferable Target { get; set; }
 
-		public Reference(QualifiedIdentifier identifier)
+		public Reference(IReferable target)
 		{
-			Identifier = identifier;
+			Target = target;
 		}
 
 		public override string ToString()
 		{
-			return Identifier.ToString();
+			return Target.ToString();
 		}
 	}
 }

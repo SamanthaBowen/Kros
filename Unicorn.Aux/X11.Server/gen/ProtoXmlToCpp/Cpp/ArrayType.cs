@@ -5,51 +5,51 @@ using System.Text;
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class ArrayType :
-		Type
+		IType
 	{
-		public sealed override string BaseName
+		public string BaseName
 		{
 			get
 			{
-				return ElementType.ToString();
+				return ElementType.BaseName;
 			}
 		}
 
-		public sealed override string Prefix
+		public string Prefix
 		{
 			get
 			{
-				return "";
+				return ElementType.Prefix;
 			}
 		}
 
-		public sealed override string Suffix
+		public string Suffix
 		{
 			get
 			{
 				if (Length.HasValue)
-					return "[" + Length.Value.ToString() + "]";
+					return ElementType.Suffix + "[" + Length.Value + "]";
 				else
-					return "[]";
+					return ElementType.Suffix + "[]";
 			}
 		}
 
-		public Type ElementType { get; set; }
+		public IType ElementType { get; set; }
 		public ulong? Length { get; set; }
 
-		public ArrayType(Type elementType, int length)
+		public ArrayType(IType elementType, int length)
 		{
 			ElementType = elementType;
 			Length = (ulong)length;
 		}
 
-		public ArrayType(Type elementType, ulong length)
+		public ArrayType(IType elementType, ulong length)
 		{
 			ElementType = elementType;
 			Length = length;
 		}
 
-		public ArrayType(Type elementType)
+		public ArrayType(IType elementType)
 		{
 			ElementType = elementType;
 			Length = null;

@@ -25,7 +25,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 				return true;
 			else if (xmlName == Union.XmlName)
 				return true;
-			else if (xmlName == XidType.XmlName)
+			else if (xmlName == XidOriginalType.XmlName)
 				return true;
 			else if (xmlName == XidUnion.XmlName)
 				return true;
@@ -51,8 +51,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 				return new TypeAlias(protocol, xml);
 			else if (xmlName == Union.XmlName)
 				return new Union(protocol, xml);
-			else if (xmlName == XidType.XmlName)
-				return new XidType(xml);
+			else if (xmlName == XidOriginalType.XmlName)
+				return new XidOriginalType(xml);
 			else if (xmlName == XidUnion.XmlName)
 				return new XidUnion(protocol, xml);
 			else
@@ -108,6 +108,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 		protected Type(string name)
 		{
 			Name = name;
+		}
+
+		public override string ToString()
+		{
+			return Name + " (" + GetType().Name + ")";
 		}
 	}
 }

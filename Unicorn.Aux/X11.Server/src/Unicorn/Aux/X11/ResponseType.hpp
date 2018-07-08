@@ -49,7 +49,7 @@ namespace X11
 		ColormapNotify = 32,
 		ClientMessage = 33,
 		MappingNotify = 34,
-		GenericEvent = 35,
+		GeGeneric = 35,
 	};
 	
 	std::string to_string(ResponseType obj);

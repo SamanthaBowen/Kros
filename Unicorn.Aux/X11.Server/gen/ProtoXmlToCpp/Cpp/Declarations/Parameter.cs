@@ -4,25 +4,21 @@ using System.Text;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
-	public class Parameter
+	public class Parameter :
+		IReferable
 	{
 		public Identifier Name { get; set; }
-		public Type Type { get; set; }
+		public IType Type { get; set; }
 
-		public Parameter(Identifier name, Type type)
+		internal Parameter(Identifier name, IType type)
 		{
 			Name = name;
 			Type = type;
 		}
 
-		public sealed override string ToString()
-		{
-			return Type.ToString() + " " + Name.ToString();
-		}
-
 		public Reference Refer()
 		{
-			return new Reference(Name);
+			return new Reference(this);
 		}
 	}
 }

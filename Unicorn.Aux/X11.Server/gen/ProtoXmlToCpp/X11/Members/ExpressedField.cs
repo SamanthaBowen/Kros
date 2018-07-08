@@ -16,14 +16,14 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 		protected static readonly XName sAltEnumXmlName = XName.Get("altenum");
 
 		public string Name { get; private set; }
+		public IType Type { get; private set; }
 		public Expression Expression { get; private set; }
 
-		private string mType;
 		private string mEnum;
 		private string mMask;
 		private string mAltEnum;
 
-		public ExpressedField(XElement xml)
+		public ExpressedField(Protocol protocol, XElement xml)
 		{
 			HashSet<XName> unknownAttributeNames = new HashSet<XName>();
 
@@ -34,7 +34,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 				if (attributeName == sNameXmlName)
 					Name = attribute.Value;
 				else if (attributeName == sTypeXmlName)
-					mType = attribute.Value;
+					Type = protocol.TypesByName[attribute.Value];
 				else if (attributeName == sEnumXmlName)
 					mEnum = attribute.Value;
 				else if (attributeName == sMaskXmlName)

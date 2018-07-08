@@ -2,15 +2,21 @@
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
-	public class EnumValueDefinition
+	public class EnumValue :
+		IReferable
 	{
 		public Identifier Name { get; set; }
 		public int Value { get; set; }
 
-		public EnumValueDefinition(Identifier name, int value)
+		public EnumValue(Identifier name, int value)
 		{
 			Name = name;
 			Value = value;
+		}
+
+		public Reference Refer()
+		{
+			return new Reference(this);
 		}
 	}
 }

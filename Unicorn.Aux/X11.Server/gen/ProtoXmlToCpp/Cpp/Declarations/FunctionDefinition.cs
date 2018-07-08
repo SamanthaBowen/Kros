@@ -4,19 +4,18 @@ using System.Text;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
-	public class FunctionDefinition :
-		Declaration
+	public class FunctionDefinition
 	{
-		public Type ReturnType { get; set; }
-		private List<Parameter> mParameters = new List<Parameter>();
-		public Body Body { get; set; }
+		private Function mDeclaration;
 
-		public FunctionDefinition(QualifiedIdentifier name) :
-			base(name)
+		public Body Body { get; private set; } = new Body();
+
+		internal FunctionDefinition(Function declaration)
 		{
-			Body = new Body();
+			mDeclaration = declaration;
 		}
 
+		/* TODO:
 		public sealed override string ToString(int indent)
 		{
 			StringBuilder builder = new StringBuilder();
@@ -41,13 +40,6 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 
 			return builder.ToString();
 		}
-
-		public Parameter AddParameter(Identifier name, Type type)
-		{
-			var parameter = new Parameter(name, type);
-
-			mParameters.Add(parameter);
-			return parameter;
-		}
+		*/
 	}
 }

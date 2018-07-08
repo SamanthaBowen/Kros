@@ -41,5 +41,10 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		{
 			return AddStatement(new Switch(condition));
 		}
+
+		public Return AddReturn(Expression result)
+		{
+			return AddStatement(new Return(result));
+		}
 	}
 }

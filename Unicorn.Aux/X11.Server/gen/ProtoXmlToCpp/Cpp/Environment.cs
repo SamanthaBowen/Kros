@@ -4,43 +4,45 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class Environment
 	{
-		public readonly Type Char = new QualifiedType("char");
-		public readonly Type Char16 = new QualifiedType("char16_t");
-		public readonly Type Bool = new QualifiedType("bool");
-		public readonly Type Int8 = new QualifiedType("int8_t");
-		public readonly Type Int16 = new QualifiedType("int16_t");
-		public readonly Type Int32 = new QualifiedType("int32_t");
-		public readonly Type Int64 = new QualifiedType("int64_t");
-		public readonly Type Uint8 = new QualifiedType("uint8_t");
-		public readonly Type Uint16 = new QualifiedType("uint16_t");
-		public readonly Type Uint32 = new QualifiedType("uint32_t");
-		public readonly Type Uint64 = new QualifiedType("uint64_t");
+		public readonly IType Char = new Primitive("char");
+		public readonly IType Char16 = new Primitive("char16_t");
+		public readonly IType Bool = new Primitive("bool");
+		public readonly IType Int8 = new Primitive("int8_t");
+		public readonly IType Int16 = new Primitive("int16_t");
+		public readonly IType Int32 = new Primitive("int32_t");
+		public readonly IType Int64 = new Primitive("int64_t");
+		public readonly IType Uint8 = new Primitive("uint8_t");
+		public readonly IType Uint16 = new Primitive("uint16_t");
+		public readonly IType Uint32 = new Primitive("uint32_t");
+		public readonly IType Uint64 = new Primitive("uint64_t");
 
-		public readonly Type Std = new QualifiedType("std");
-		public readonly Type StdString;
-		public readonly Type StdU16String;
-		public readonly Type StdU32String;
-		public readonly QualifiedIdentifier StdVector;
-		public readonly QualifiedIdentifier StdOptional;
-		public readonly QualifiedIdentifier StdSharedPtr;
+		public readonly Namespace Std = new Namespace("std");
+		public readonly IType StdString;
+		public readonly IType StdU16String;
+		public readonly IType StdU32String;
+		public readonly ClassTemplate StdVector;
+		public readonly ClassTemplate StdOptional;
+		public readonly ClassTemplate StdSharedPtr;
 
 		public Environment()
 		{
-			StdString = new QualifiedType(Std, "string");
-			StdU16String = new QualifiedType(Std, "u16string");
-			StdU32String = new QualifiedType(Std, "u32string");
+			Std.Define();
 
-			StdVector = Std.IdentifyInside("vector");
-			StdOptional = Std.IdentifyInside("optional");
-			StdSharedPtr = Std.IdentifyInside("shared_ptr");
+			StdString = Std.Definition.CreateClass("string");
+			StdU16String = Std.Definition.CreateClass("u16string");
+			StdU32String = Std.Definition.CreateClass("u32string");
+
+			StdVector = Std.Definition.CreateClassTemplate("vector");
+			StdOptional = Std.Definition.CreateClassTemplate("optional");
+			StdSharedPtr = Std.Definition.CreateClassTemplate("shared_ptr");
 		}
 
-		public Type GetEnumAutoUnderlyingType(int min, int max)
+		public IType GetEnumAutoUnderlyingType(int min, int max)
 		{
 			return GetEnumAutoUnderlyingType((long)min, (ulong)max);
 		}
 
-		public Type GetEnumAutoUnderlyingType(long min, ulong max)
+		public IType GetEnumAutoUnderlyingType(long min, ulong max)
 		{
 			if (min < 0)
 			{

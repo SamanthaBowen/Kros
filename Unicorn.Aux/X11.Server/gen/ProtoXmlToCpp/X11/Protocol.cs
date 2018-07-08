@@ -49,6 +49,14 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 			}
 		}
 
+		public IEnumerable<Type> NonprimitiveTypes
+		{
+			get
+			{
+				return mTypes.Values.Where((x) => !(x is Primitive));
+			}
+		}
+
 		public IReadOnlyDictionary<byte, RequestType> RequestTypesByMajorOpcode
 		{
 			get
@@ -73,11 +81,19 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 			}
 		}
 
-		public IReadOnlyDictionary<string, XidType> XidRealTypesByName
+		public IReadOnlyDictionary<string, XidUnion> XidUnionsByName
 		{
 			get
 			{
-				return mTypes.Values.Where((x) => x is XidType).Cast<XidType>().ToDictionary((x) => x.Name);
+				return mTypes.Values.Where((x) => x is XidUnion).Cast<XidUnion>().ToDictionary((x) => x.Name);
+			}
+		}
+
+		public IReadOnlyDictionary<string, XidOriginalType> XidOriginalTypesByName
+		{
+			get
+			{
+				return mTypes.Values.Where((x) => x is XidOriginalType).Cast<XidOriginalType>().ToDictionary((x) => x.Name);
 			}
 		}
 

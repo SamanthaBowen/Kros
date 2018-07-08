@@ -4,155 +4,87 @@ using System.Text;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
-	public enum ClassType
+	public class ClassDefinition
 	{
-		Class,
-		Struct
-	}
+		private Class mDeclaration;
 
-	public static class ClassTypeUtilities
-	{
-		public static string GetKeyword(this ClassType classType)
+		private List<ClassBase> mBases = new List<ClassBase>();
+		private List<IMember> mMembers = new List<IMember>();
+		private Accessibility mCurrentAccessibility = Accessibility.Default;
+
+		public IEnumerable<ClassBase> Bases
 		{
-			switch (classType)
+			get
 			{
-				case ClassType.Class:
-					return "class";
-				case ClassType.Struct:
-					return "struct";
-				default:
-					return "class";
+				return mBases;
 			}
 		}
-	}
 
-	public class ClassDefinition :
-		MemberDeclaration
-	{
-		public ClassType ClassType { get; set; }
-
-		private List<BaseDeclaration> mBases = new List<BaseDeclaration>();
-		private List<MemberDeclaration> mMembers = new List<MemberDeclaration>();
-		private Accessibility mCurrentAccessibility;
-
-		public ClassDefinition(QualifiedIdentifier identifier, ClassType classType = ClassType.Class, Accessibility accessibility = Accessibility.Default) :
-			base(identifier, true, accessibility)
+		public IEnumerable<IMember> Members
 		{
-			ClassType = classType;
-			mCurrentAccessibility = Accessibility.Default;
+			get
+			{
+				return mMembers;
+			}
 		}
 
-		public override string ToString(int indent)
+		internal ClassDefinition(Class declaration)
 		{
-			StringBuilder builder = new StringBuilder();
-
-			if (mBases.Count > 0)
-			{
-				builder.Append('\t', indent);
-				builder.Append(ClassType.GetKeyword()).Append(" ").Append(Name).Append('\n');
-
-				builder.Append('\t', indent).Append('\t');
-
-				bool first = true;
-				foreach (var base_ in mBases)
-				{
-					if (first)
-						first = false;
-					else
-						builder.Append(", ");
-
-					builder.Append(base_.ToString());
-				}
-
-				builder.Append('\n');
-			}
-			else
-			{
-				builder.Append('\t', indent);
-				builder.Append("class ").Append(Name).Append('\n');
-			}
-
-			builder.Append('\t', indent);
-			builder.Append("{").Append('\n');
-
-			Accessibility accessibility = Accessibility.Default;
-
-			foreach (var member in mMembers)
-			{
-				if (member.Accessibility != accessibility)
-				{
-					accessibility = member.Accessibility;
-
-					builder.Append('\t', indent).Append('\t');
-					builder.Append(accessibility.GetKeyword()).Append(":").Append('\n');
-				}
-
-				if (accessibility == Accessibility.Default)
-					builder.Append(member.ToString(indent + 1)).Append('\n');
-				else
-					builder.Append(member.ToString(indent + 2)).Append('\n');
-			}
-
-			builder.Append('\t', indent);
-			builder.Append("};");
-
-			return builder.ToString();
+			mDeclaration = declaration;
 		}
 
-		public BaseDeclaration DeclareBase(Type type)
+		public ClassBase AddBase(IType type)
 		{
-			return DeclareBase(type, Accessibility.Public);
+			return AddBase(type, Accessibility.Public);
 		}
 
-		public BaseDeclaration DeclareBase(Type type, Accessibility accessibility)
+		public ClassBase AddBase(IType type, Accessibility accessibility)
 		{
-			var declaration = new BaseDeclaration(type, accessibility);
+			var declaration = new ClassBase(type, accessibility);
 
 			mBases.Add(declaration);
 			return declaration;
 		}
 
-		public MemberVariableDeclaration DeclareVariable(Identifier identifier, Type type)
+		public Variable CreateVariable(Identifier identifier, IType type)
 		{
-			if (ClassType == ClassType.Struct)
+			if (mDeclaration.ClassType == ClassType.Struct)
 			{
 				if (mCurrentAccessibility == Accessibility.Default)
-					return DeclareVariable(identifier, type, false, mCurrentAccessibility);
+					return CreateVariable(identifier, type, false, mCurrentAccessibility);
 			}
 
-			return DeclareVariable(identifier, type, false, Accessibility.Private);
+			return CreateVariable(identifier, type, false, Accessibility.Private);
 		}
 
-		public MemberVariableDeclaration DeclareVariable(Identifier identifier, Type type, Accessibility accessibility)
+		public Variable CreateVariable(Identifier identifier, IType type, Accessibility accessibility)
 		{
-			return DeclareVariable(identifier, type, false, accessibility);
+			return CreateVariable(identifier, type, false, accessibility);
 		}
 
-		public MemberVariableDeclaration DeclareVariable(Identifier identifier, Type type, bool isStatic, Accessibility accessibility)
+		public Variable CreateVariable(Identifier identifier, IType type, bool isStatic, Accessibility accessibility)
 		{
-			var declaration = new MemberVariableDeclaration(identifier, type, isStatic, accessibility);
+			var member = new Variable(mDeclaration, identifier, type, isStatic, accessibility);
 
-			mMembers.Add(declaration);
-			mCurrentAccessibility = declaration.Accessibility;
+			mMembers.Add(member);
+			mCurrentAccessibility = member.Accessibility;
 
-			return declaration;
+			return member;
 		}
 
-		public ClassDefinition DefineClass(Identifier identifier, ClassType classType, Accessibility accessibility)
+		public Class CreateClass(Identifier identifier, ClassType classType, Accessibility accessibility)
 		{
-			var declaration = new ClassDefinition(identifier, classType, accessibility);
+			var member = new Class(mDeclaration, identifier, classType, accessibility);
 
-			mMembers.Add(declaration);
-			mCurrentAccessibility = declaration.Accessibility;
+			mMembers.Add(member);
+			mCurrentAccessibility = member.Accessibility;
 
-			return declaration;
+			return member;
 		}
 
-		public T AddDeclaration<T>(T declaration)
-			where T : MemberDeclaration
+		public Class CreateClass(Identifier identifier, Accessibility accessibility)
 		{
-			mMembers.Add(declaration);
-			return declaration;
+			return CreateClass(identifier, ClassType.Class, accessibility);
 		}
 	}
 }

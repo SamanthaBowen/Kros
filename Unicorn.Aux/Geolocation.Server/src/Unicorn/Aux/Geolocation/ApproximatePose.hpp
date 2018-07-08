@@ -13,6 +13,9 @@ namespace Geolocation
 	/*!
 		\brief Represents an approximate position and orientation.
 	*/
+	/* TODO:
+	This will require support for approximate quaternions.
+
 	struct ApproximatePose
 	{
 		public:
@@ -20,8 +23,8 @@ namespace Geolocation
 
 			ApproximatePose(const Pose &exactPose);
 
-			approximate<boost::qvm::vec<Length, 3>> Position;
-			approximate<boost::qvm::quat<double>> Orientation;
+			Unicorn::Utils::Math::approximate<boost::qvm::vec<Length, 3>> Position;
+			Unicorn::Utils::Math::approximate<boost::qvm::quat<double>> Orientation;
 
 			explicit operator Pose() const;
 
@@ -33,6 +36,7 @@ namespace Geolocation
 		Orientation(exactPose.Orientation)
 	{
 	}
+	*/
 }
 }
 }

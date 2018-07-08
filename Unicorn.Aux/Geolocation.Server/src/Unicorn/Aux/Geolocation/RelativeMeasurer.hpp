@@ -3,7 +3,7 @@
 
 #include <memory>
 
-#include "ApproximatePose.hpp"
+#include "Pose.hpp"
 #include "Measurer.hpp"
 
 namespace Unicorn
@@ -21,14 +21,16 @@ namespace Geolocation
 			{ return mRelativeChanged.connect(std::forward<H>(handler)); }
 		protected:
 			void SetOriginMeasurer(const std::shared_ptr<Measurer> &originMeasurer);
-			void SetRelativePose(const ApproximatePose &newRealtivePose);
+
+			// TODO: Use ApproximatePose.
+			void SetRelativePose(const Pose &newRelativePose);
 		private:
 			std::shared_ptr<Measurer> mOrigin;
 
-			boost::signals2::signal<void (const ApproximatePose &oldValue, const ApproximatePose &newValue)>
+			boost::signals2::signal<void (const Pose &oldValue, const Pose &newValue)>
 			mRelativeChanged;
 
-			ApproximatePose mRelative;
+			Pose mRelative;
 
 			using Measurer::SetStatus;
 

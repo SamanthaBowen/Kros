@@ -21,6 +21,8 @@
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/length.hpp>
 
+#include <Unicorn/Utils/Math/BoostExtension/qvm_units.hpp>
+
 namespace Unicorn
 {
 namespace Aux
@@ -78,7 +80,13 @@ namespace Geolocation
 				XYZ(boost::qvm::col<0>(m)) = Orientation * boost::qvm::vec<double, 3>({ 1, 0, 0 });
 				XYZ(boost::qvm::col<1>(m)) = Orientation * boost::qvm::vec<double, 3>({ 0, 1, 0 });
 				XYZ(boost::qvm::col<2>(m)) = Orientation * boost::qvm::vec<double, 3>({ 0, 0, 1 });
-				XYZ(boost::qvm::col<3>(m)) = Position / boost::units::si::meters;
+				XYZ(boost::qvm::col<3>(m)) =
+					boost::qvm::vec<double, 3>
+					{
+						double(X(Position) / boost::units::si::meters),
+						double(Y(Position) / boost::units::si::meters),
+						double(Z(Position) / boost::units::si::meters)
+					};
 
 				boost::qvm::row<3>(m) = boost::qvm::vec<double, 4>({ 0, 0, 0, 1 });
 

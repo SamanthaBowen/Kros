@@ -9,7 +9,7 @@ void RelativeMeasurer::SetOriginMeasurer(const std::shared_ptr<Measurer> &origin
 	UpdateStatus();
 }
 
-void RelativeMeasurer::SetRelativePose(const ApproximatePose &newRealtivePose)
+void RelativeMeasurer::SetRelativePose(const Pose &newRelativePose)
 {
 	auto oldRelative = exchange(mRelative, newRelativePose);
 	mRelativeChanged(oldRelative, mRelative);

@@ -1,8 +1,9 @@
 #ifndef Unicorn_Aux_Geolocation_Status_hpp
 #define Unicorn_Aux_Geolocation_Status_hpp
 
-#include "ApproximateLocation.hpp"
-#include "ApproximateOrientation.hpp"
+#include "Location.hpp"
+#include "Orientation.hpp"
+#include "Pose.hpp"
 
 namespace Unicorn
 {
@@ -10,54 +11,34 @@ namespace Aux
 {
 namespace Geolocation
 {
-	struct Status
+	class Status
 	{
-		std::optional<ApproximateLocation> Location;
-		std::optional<ApproximateOrientation> Orientation;
+		public:
+			Status() = default;
+			// TODO: ApproximateLocation and ApproximateOrientation.
+			Status(const Pose &pose);
+			Status(const Location &location, const Orientation &orientation);
 
-		constexpr Status() = default;
-		Status(const ApproximateLocation &location, const ApproximateOrientation &orientation);
-
-		Status
-		(
-			const std::optional<ApproximateLocation> &location,
-			const std::optional<ApproximateOrientation> &orientation
-		);
-
-		//Status OffsetBy(const ApproximatePose &offset) const;
+			// TODO: ApproximatePose
+			Status OffsetBy(const Pose &offset) const;
+		private:
+			Pose mPose;
 	};
 
-	inline Status::Status(const ApproximateLocation &location, const ApproximateOrientation &orientation) :
-		Location(location),
-		Orientation(orientation)
+	inline Status::Status(const Pose &pose) :
+		mPose(pose)
 	{
 	}
 
-	inline Status::Status
-	(
-		const std::optional<ApproximateLocation> &location,
-		const std::optional<ApproximateOrientation> &orientation
-	) :
-		Location(location),
-		Orientation(orientation)
+	inline Status::Status(const Location &location, const Orientation &orientation) :
+		mPose(location.GetXYZ(), orientation.GetQuaternion())
 	{
 	}
 
-	/*
-	inline Status Status::OffsetBy(const ApproximatePose &offset) const
+	inline Status Status::OffsetBy(const Pose &offset) const
 	{
-		return
-			Status
-			(
-				Location ?
-					std::make_optional<ApproximateLocation>(*Location + (offset.Orientation * offset.Position)) :
-					std::nullopt,
-				Orientation ?
-					std::make_optional<ApproximateOrientation>(offset.Orientation * *Orientation) :
-					std::nullopt
-			);
+		return Status(mPose.OffsetBy(offset));
 	}
-	*/
 }
 }
 }

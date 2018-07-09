@@ -18,5 +18,5 @@ void RelativeMeasurer::SetRelativePose(const Pose &newRelativePose)
 
 void RelativeMeasurer::UpdateStatus()
 {
-	// TODO: Update.
+	SetStatus(mOrigin->GetStatus().OffsetBy(mRelative));
 }

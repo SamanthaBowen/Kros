@@ -135,7 +135,7 @@ namespace Geolocation
 			);
 	}
 
-	Pose Pose::RelativeTo(const Pose &origin) const
+	inline Pose Pose::RelativeTo(const Pose &origin) const
 	{
 		return
 			Pose

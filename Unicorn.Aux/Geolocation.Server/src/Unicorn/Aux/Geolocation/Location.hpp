@@ -2,6 +2,7 @@
 #define Unicorn_Aux_Geolocation_Location_hpp
 
 #include <optional>
+#include <boost/qvm/vec.hpp>
 
 #include "Ecef.hpp"
 #include "Wgs.hpp"
@@ -29,6 +30,8 @@ namespace Geolocation
 			const Angle &GetLatitude() const;
 			const Angle &GetLongitude() const;
 			const Length &GetAltitude() const;
+
+			boost::qvm::vec<Length, 3> GetXYZ() const;
 
 			const Length &GetX() const;
 			const Length &GetY() const;
@@ -72,6 +75,11 @@ namespace Geolocation
 	inline double Location::GetAltitudeInMeters() const
 	{
 		return GetAltitude() / boost::units::si::meters;
+	}
+
+	inline boost::qvm::vec<Location::Length, 3> Location::GetXYZ() const
+	{
+		return { GetX(), GetY(), GetZ() };
 	}
 
 	inline double Location::GetXInMeters() const

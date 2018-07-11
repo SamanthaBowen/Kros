@@ -5,27 +5,43 @@ using System.Text;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
+	/// <summary>
+	/// Represents a C++ namespace.
+	/// </summary>
 	public class Namespace :
-		SimpleDeclared, IScope, INamespaceScoped
+		IGlobalDeclaration, INameableScope
 	{
-		public new Namespace Parent
+		public Namespace Parent { get; private set; }
+		public Identifier Identifier { get; set; }
+		public NamespaceDefinition Definition { get; private set; } = null;
+
+		INameableScope IScoped<INameableScope>.Parent
 		{
 			get
 			{
-				return (Namespace)base.Parent;
+				return Parent;
 			}
 		}
 
-		public NamespaceDefinition Definition { get; private set; } = null;
-
-		public Namespace(Identifier name) :
-			this(null, name)
+		public Namespace(Identifier identifier) :
+			this(null, identifier)
 		{
 		}
 
-		internal Namespace(Namespace parent, Identifier name) :
-			base(parent, name)
+		internal Namespace(Namespace parent, Identifier identifier)
 		{
+			Parent = parent;
+			Identifier = identifier;
+		}
+
+		public string GetName(IScope scope)
+		{
+			// TODO: Use scope.
+
+			if (Parent != null)
+				return Parent.GetName(scope) + "::" + Identifier;
+			else
+				return Identifier;
 		}
 
 		public NamespaceDefinition Define()

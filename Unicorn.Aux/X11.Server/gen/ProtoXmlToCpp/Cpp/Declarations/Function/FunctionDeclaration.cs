@@ -4,37 +4,46 @@ using System.Text;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
-	public class Function :
-		SimpleMember, INamespaceScoped
+	public abstract class FunctionDeclaration<TParent> :
+		IFunctionDeclaration
+		where TParent : INameableScope
 	{
-		// TODO: This Type
 		private List<Parameter> mParameters = new List<Parameter>();
 
+		public TParent Parent { get; private set; }
+		public Identifier Identifier { get; private set; }
 		public FunctionDefinition Definition { get; private set; }
 		public IType ReturnType { get; set; }
 
-		public Function(Identifier identifier, IType returnType) :
-			this((Namespace)null, identifier, returnType)
+		INameableScope IScoped<INameableScope>.Parent
 		{
+			get
+			{
+				return Parent;
+			}
 		}
 
-		internal Function(Namespace parent, Identifier identifier, IType returnType) :
-			base(parent, identifier)
+		public IEnumerable<Parameter> Parameters
 		{
+			get
+			{
+				return mParameters;
+			}
+		}
+
+		internal FunctionDeclaration(TParent parent, Identifier identifier, IType returnType)
+		{
+			Parent = parent;
+			Identifier = identifier;
 			ReturnType = returnType;
+
 		}
 
-		internal Function(Namespace parent, Identifier identifier, IType returnType, IEnumerable<KeyValuePair<Identifier, IType>> parameters) :
+		internal FunctionDeclaration(TParent parent, Identifier identifier, IType returnType, IEnumerable<KeyValuePair<Identifier, IType>> parameters) :
 			this(parent, identifier, returnType)
 		{
 			foreach (var param in parameters)
 				AddParameter(param.Key, param.Value);
-		}
-
-		internal Function(Class parent, Identifier identifier, IType returnType, bool isStatic, Accessibility accessibility = Accessibility.Default) :
-			base(parent, identifier, isStatic, accessibility)
-		{
-			ReturnType = returnType;
 		}
 
 		/* TODO:
@@ -61,6 +70,16 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return builder.ToString();
 		}
 		*/
+
+		public string GetName(IScope scope)
+		{
+			// TODO: Use scope.
+
+			if (Parent != null)
+				return Parent.GetName(scope) + "::" + Identifier;
+			else
+				return Identifier;
+		}
 
 		public Parameter AddParameter(Identifier name, IType type)
 		{

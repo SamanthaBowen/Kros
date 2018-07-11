@@ -7,14 +7,6 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	public class PointerType :
 		IType
 	{
-		public string BaseName
-		{
-			get
-			{
-				return ElementType.BaseName;
-			}
-		}
-
 		public string Prefix
 		{
 			get
@@ -37,6 +29,16 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public PointerType(IType elementType)
 		{
 			ElementType = elementType;
+		}
+
+		public string GetName(IScope scope = null)
+		{
+			return GetBaseName(scope) + Prefix + Suffix;
+		}
+
+		public string GetBaseName(IScope scope = null)
+		{
+			return ElementType.GetBaseName(scope);
 		}
 	}
 }

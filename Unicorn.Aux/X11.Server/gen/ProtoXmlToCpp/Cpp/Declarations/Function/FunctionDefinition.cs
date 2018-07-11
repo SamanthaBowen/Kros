@@ -6,11 +6,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class FunctionDefinition
 	{
-		private Function mDeclaration;
+		private IFunctionDeclaration mDeclaration;
 
 		public Body Body { get; private set; } = new Body();
 
-		internal FunctionDefinition(Function declaration)
+		internal FunctionDefinition(IFunctionDeclaration declaration)
 		{
 			mDeclaration = declaration;
 		}

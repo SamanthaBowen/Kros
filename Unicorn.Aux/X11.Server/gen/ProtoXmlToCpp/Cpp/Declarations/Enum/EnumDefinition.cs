@@ -4,9 +4,9 @@ using System.Text;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
-	public class EnumClassDefinition
+	public class EnumDefinition
 	{
-		private EnumClass mDeclaration;
+		private IEnumDeclaration mDeclaration;
 		private List<EnumValue> mValues = new List<EnumValue>();
 
 		public IEnumerable<EnumValue> Values
@@ -17,7 +17,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			}
 		}
 
-		internal EnumClassDefinition(EnumClass declaration)
+		internal EnumDefinition(IEnumDeclaration declaration)
 		{
 			mDeclaration = declaration;
 		}

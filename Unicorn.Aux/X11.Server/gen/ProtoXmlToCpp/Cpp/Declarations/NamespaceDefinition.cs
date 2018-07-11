@@ -8,9 +8,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	public class NamespaceDefinition
 	{
 		private Namespace mDeclaration;
-		private List<INamespaceScoped> mChildren = new List<INamespaceScoped>();
+		private List<IGlobalDeclaration> mChildren = new List<IGlobalDeclaration>();
 
-		public IEnumerable<INamespaceScoped> Children
+		public IEnumerable<IGlobalDeclaration> Children
 		{
 			get
 			{
@@ -31,46 +31,51 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return child;
 		}
 
-		public Class CreateClass(Identifier identifier, ClassType classType = ClassType.Class)
+		public GlobalClass CreateClass(Identifier identifier, ClassType classType = ClassType.Class)
 		{
-			var child = new Class(mDeclaration, identifier, classType);
+			var child = new GlobalClass(mDeclaration, identifier, classType);
 
 			mChildren.Add(child);
 			return child;
 		}
 
-		public Class CreateStruct(Identifier identifier)
+		public GlobalClass CreateStruct(Identifier identifier)
 		{
 			return CreateClass(identifier, ClassType.Struct);
 		}
 
-		public ClassTemplate CreateClassTemplate(Identifier identifier, ClassType classType = ClassType.Class)
+		public GlobalClassTemplate CreateClassTemplate(Identifier identifier, ClassType classType = ClassType.Class)
 		{
-			var child = new ClassTemplate(mDeclaration, identifier, classType);
+			var child = new GlobalClassTemplate(mDeclaration, identifier, classType);
 
 			mChildren.Add(child);
 			return child;
 		}
 
-		public EnumClass CreateEnumClass(Identifier identifier, IType underlyingType = null)
+		public GlobalClassTemplate CreateStructTemplate(Identifier identifier)
 		{
-			var child = new EnumClass(mDeclaration, identifier, underlyingType);
+			return CreateClassTemplate(identifier, ClassType.Struct);
+		}
+
+		public GlobalEnum CreateEnum(Identifier identifier, bool isEnumClass)
+		{
+			var child = new GlobalEnum(mDeclaration, identifier, isEnumClass);
 
 			mChildren.Add(child);
 			return child;
 		}
 
-		public Function CreateFunction(Identifier identifier, IType returnType, IEnumerable<KeyValuePair<Identifier, IType>> parameters)
+		public GlobalEnum CreateEnumClass(Identifier identifier)
 		{
-			var child = new Function(mDeclaration, identifier, returnType, parameters);
+			return CreateEnum(identifier, true);
+		}
+
+		public GlobalVariable CreateVariable(Identifier identifier, IType type)
+		{
+			var child = new GlobalVariable(mDeclaration, identifier, type);
 
 			mChildren.Add(child);
 			return child;
-		}
-
-		public Function CreateFunction(Identifier identifier, IType returnType, params KeyValuePair<Identifier, IType>[] parameters)
-		{
-			return CreateFunction(identifier, returnType, (IEnumerable<KeyValuePair<Identifier, IType>>)parameters);
 		}
 	}
 }

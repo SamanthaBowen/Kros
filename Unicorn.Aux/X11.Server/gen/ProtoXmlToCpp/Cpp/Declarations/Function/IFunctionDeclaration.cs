@@ -1,0 +1,14 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
+{
+	public interface IFunctionDeclaration :
+		IDeclaration
+	{
+		IType ReturnType { get; set; }
+		IEnumerable<Parameter> Parameters { get; }
+
+		Parameter AddParameter(Identifier identifier, IType type);
+	}
+}

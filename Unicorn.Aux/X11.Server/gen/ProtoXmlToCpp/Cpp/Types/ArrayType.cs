@@ -7,14 +7,6 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	public class ArrayType :
 		IType
 	{
-		public string BaseName
-		{
-			get
-			{
-				return ElementType.BaseName;
-			}
-		}
-
 		public string Prefix
 		{
 			get
@@ -53,6 +45,17 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		{
 			ElementType = elementType;
 			Length = null;
+		}
+
+		// TODO: Simple Prefix and Suffix will probably be wrong.
+		public string GetName(IScope scope = null)
+		{
+			return GetBaseName(scope) + Prefix + Suffix;
+		}
+
+		public string GetBaseName(IScope scope = null)
+		{
+			return ElementType.GetBaseName(scope);
 		}
 	}
 }

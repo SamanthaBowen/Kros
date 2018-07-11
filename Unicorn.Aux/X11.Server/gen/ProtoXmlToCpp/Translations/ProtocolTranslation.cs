@@ -22,8 +22,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		public Cpp.Environment CppEnvironment { get; private set; } = new Cpp.Environment();
 		public Cpp.Namespace Cpp { get; private set; }
 		public Cpp.Namespace CppProtocolNamespace { get; private set; }
-		public Cpp.Class CppRequestClass { get; private set; }
-		public Cpp.Class CppReplyClass { get; private set; }
+		public Cpp.GlobalClass CppRequestClass { get; private set; }
+		public Cpp.GlobalClass CppReplyClass { get; private set; }
 
 		public ProtocolTranslation(X11.Protocol x11)
 		{
@@ -89,7 +89,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			}
 		}
 
-		private Cpp.Class TranslateType(X11.TypeAlias x11)
+		private Cpp.IType TranslateType(X11.TypeAlias x11)
 		{
 			var cpp = new AliasTranslation(this, x11).Cpp;
 			mMiscTypes.Add(x11, cpp);
@@ -97,7 +97,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			return cpp;
 		}
 
-		private Cpp.Class TranslateType(X11.Struct x11)
+		private Cpp.IType TranslateType(X11.Struct x11)
 		{
 			var cpp = new StructTranslation(this, x11).Cpp;
 			mMiscTypes.Add(x11, cpp);
@@ -105,7 +105,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			return cpp;
 		}
 
-		private Cpp.Class TranslateType(X11.XidOriginalType x11)
+		private Cpp.IType TranslateType(X11.XidOriginalType x11)
 		{
 			var cpp = Cpp.Definition.CreateClass(GetCppId(x11));
 			mXidTypes.Add(x11, cpp);
@@ -113,7 +113,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			return cpp;
 		}
 
-		private Cpp.Class TranslateType(X11.XidUnion x11)
+		private Cpp.IType TranslateType(X11.XidUnion x11)
 		{
 			var cpp = Cpp.Definition.CreateClass(GetCppId(x11));
 			mXidTypes.Add(x11, cpp);
@@ -121,7 +121,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			return cpp;
 		}
 
-		private Cpp.Class TranslateType(X11.RequestType x11)
+		private Cpp.IType TranslateType(X11.RequestType x11)
 		{
 			var cpp = new Translations.RequestTypeTranslation(this, x11).Cpp;
 			mRequestTypes.Add(x11, cpp);

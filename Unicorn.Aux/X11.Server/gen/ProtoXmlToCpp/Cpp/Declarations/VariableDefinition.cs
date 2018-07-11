@@ -3,9 +3,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class VariableDefinition
 	{
-		Variable mDeclaration;
+		IVariableDeclaration mDeclaration;
 
-		internal VariableDefinition(Variable declaration)
+		internal VariableDefinition(IVariableDeclaration declaration)
 		{
 			mDeclaration = declaration;
 		}

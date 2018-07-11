@@ -17,12 +17,12 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public readonly IType Uint64 = new Primitive("uint64_t");
 
 		public readonly Namespace Std = new Namespace("std");
-		public readonly IType StdString;
-		public readonly IType StdU16String;
-		public readonly IType StdU32String;
-		public readonly ClassTemplate StdVector;
-		public readonly ClassTemplate StdOptional;
-		public readonly ClassTemplate StdSharedPtr;
+		public readonly IClass StdString;
+		public readonly IClass StdU16String;
+		public readonly IClass StdU32String;
+		public readonly IClassTemplate StdVector;
+		public readonly IClassTemplate StdOptional;
+		public readonly IClassTemplate StdSharedPtr;
 
 		public Environment()
 		{

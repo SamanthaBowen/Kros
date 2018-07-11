@@ -2,9 +2,8 @@
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
-	public interface IDeclared
+	public interface IDeclaredClass :
+		IClassDeclaration, IClass
 	{
-		IScope Parent { get; }
-		Identifier Identifier { get; }
 	}
 }

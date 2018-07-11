@@ -4,8 +4,7 @@ using System.Text;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
-	public class Parameter :
-		IReferable
+	public class Parameter
 	{
 		public Identifier Name { get; set; }
 		public IType Type { get; set; }

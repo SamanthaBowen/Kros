@@ -1,10 +1,8 @@
 ﻿using System;
-
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
-	public interface IMember :
-		IDeclared
+	public interface IGlobalDeclaration :
+		IDeclaration, IScoped<Namespace>
 	{
-		Accessibility Accessibility { get; }
 	}
 }

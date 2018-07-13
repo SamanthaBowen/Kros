@@ -7,12 +7,13 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public abstract class EnumDeclaration<TParent> :
 		IEnumDeclaration
-		where TParent : INameableScope
+		where TParent : class, INameableScope
 	{
 		public TParent Parent { get; private set; }
 		public Identifier Identifier { get; set; }
 		public EnumDefinition Definition { get; private set; } = null;
 		public bool IsEnumClass { get; set; }
+		public IType UnderlyingType { get; set; }
 
 		INameableScope IScoped<INameableScope>.Parent
 		{
@@ -22,21 +23,33 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			}
 		}
 
-		internal EnumDeclaration(TParent parent, Identifier identifier, bool isEnumClass)
+		internal EnumDeclaration(TParent parent, Identifier identifier, bool isEnumClass, IType underlyingType)
 		{
 			Parent = parent;
 			Identifier = identifier;
 			IsEnumClass = isEnumClass;
+			UnderlyingType = underlyingType;
 		}
 
-		public string GetName(IScope scope)
+		public sealed override string ToString()
 		{
-			// TODO: Use scope.
+			return GetName();
+		}
 
-			if (Parent != null)
-				return Parent.GetName(scope) + "::" + Identifier;
-			else
+		public string GetName(IScope scope = null)
+		{
+			if ((Parent == null) || (scope?.IsUsing(Parent) ?? false))
 				return Identifier;
+			else
+				return Parent.GetName(scope) + "::" + Identifier;
+		}
+
+		public bool IsUsing(INameable nameable)
+		{
+			if (this == nameable)
+				return true;
+			else
+				return Parent?.IsUsing(nameable) ?? false;
 		}
 
 		public EnumDefinition Define()
@@ -46,6 +59,13 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 
 			Definition = new EnumDefinition(this);
 			return Definition;
+		}
+
+		public EnumDefinition Define(IEnumerable<KeyValuePair<Identifier, int>> values)
+		{
+			var def = Define();
+			def.AddValues(values);
+			return def;
 		}
 	}
 }

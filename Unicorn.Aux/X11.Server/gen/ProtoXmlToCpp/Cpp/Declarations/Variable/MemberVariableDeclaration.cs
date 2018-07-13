@@ -3,7 +3,7 @@
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class MemberVariableDeclaration :
-		VariableDeclaration<IClassDeclaration>, IMemberDeclaration /* TODO: Variable? */
+		VariableDeclaration<IClassDeclaration>, IMemberVariableDeclaration
 	{
 		private bool mIsStatic;
 

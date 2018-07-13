@@ -4,15 +4,23 @@ using System.Text;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
-	public class Parameter
+	public class Parameter :
+		IReferable
 	{
-		public Identifier Name { get; set; }
+		public Identifier Identifier { get; set; }
 		public IType Type { get; set; }
 
-		internal Parameter(Identifier name, IType type)
+		internal Parameter(Identifier identifier, IType type)
 		{
-			Name = name;
+			Identifier = identifier;
 			Type = type;
+		}
+
+		public string GetName(IScope scope = null)
+		{
+			// TODO: Use scope.
+
+			return Identifier;
 		}
 
 		public Reference Refer()

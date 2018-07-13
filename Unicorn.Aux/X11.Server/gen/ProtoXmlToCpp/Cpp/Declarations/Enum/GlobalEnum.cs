@@ -3,7 +3,7 @@
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class GlobalEnum :
-		EnumDeclaration<Namespace>, IGlobalDeclaration, IType
+		EnumDeclaration<Namespace>, IGlobalDeclaration, IDeclaredEnum
 	{
 		public string Prefix
 		{
@@ -22,12 +22,12 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		}
 
 		public GlobalEnum(Identifier identifier, bool isEnumClass = true) :
-			this(null, identifier, isEnumClass)
+			this(null, identifier, isEnumClass, null)
 		{
 		}
 
-		internal GlobalEnum(Namespace parent, Identifier identifier, bool isEnumClass) :
-			base(parent, identifier, isEnumClass)
+		internal GlobalEnum(Namespace parent, Identifier identifier, bool isEnumClass, IType underlyingType = null) :
+			base(parent, identifier, isEnumClass, underlyingType)
 		{
 		}
 

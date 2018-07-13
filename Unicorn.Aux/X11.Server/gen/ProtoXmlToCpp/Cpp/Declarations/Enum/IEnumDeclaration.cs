@@ -11,6 +11,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	{
 		EnumDefinition Definition { get; }
 		bool IsEnumClass { get; set; }
+		IType UnderlyingType { get; set; }
 
 		EnumDefinition Define();
 	}

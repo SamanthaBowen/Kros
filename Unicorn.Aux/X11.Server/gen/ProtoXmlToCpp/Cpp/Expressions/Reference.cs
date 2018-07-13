@@ -11,9 +11,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			Target = target;
 		}
 
-		public override string ToString()
+		public override string GetName(IScope scope, Precedence precedence)
 		{
-			return Target.ToString();
+			return Target.GetName(scope);
 		}
 	}
 }

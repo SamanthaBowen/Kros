@@ -5,9 +5,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	{
 		public sealed override string ToString()
 		{
-			return ToString(0);
+			return ToString(null, 0);
 		}
 
-		public abstract string ToString(int indent);
+		public abstract string ToString(IScope scope, int indent);
 	}
 }

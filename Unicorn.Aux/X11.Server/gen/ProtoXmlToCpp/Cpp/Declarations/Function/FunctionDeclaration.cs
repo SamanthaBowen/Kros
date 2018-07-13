@@ -46,39 +46,17 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 				AddParameter(param.Key, param.Value);
 		}
 
-		/* TODO:
-		public sealed override string ToString(int indent)
+		public sealed override string ToString()
 		{
-			StringBuilder builder = new StringBuilder();
-
-			builder.Append('\t', indent);
-			builder.Append(ReturnType).Append(" ").Append(Name).Append("(");
-
-			bool first = true;
-			foreach (var parameter in mParameters)
-			{
-				if (first)
-					first = false;
-				else
-					builder.Append(", ");
-
-				builder.Append(parameter);
-			}
-
-			builder.Append(");");
-
-			return builder.ToString();
+			return GetName();
 		}
-		*/
 
-		public string GetName(IScope scope)
+		public string GetName(IScope scope = null)
 		{
-			// TODO: Use scope.
-
-			if (Parent != null)
-				return Parent.GetName(scope) + "::" + Identifier;
-			else
+			if ((Parent == null) || (scope?.IsUsing(Parent) ?? false))
 				return Identifier;
+			else
+				return Parent.GetName(scope) + "::" + Identifier;
 		}
 
 		public Parameter AddParameter(Identifier name, IType type)

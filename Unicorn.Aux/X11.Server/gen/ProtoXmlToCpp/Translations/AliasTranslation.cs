@@ -9,7 +9,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 	{
 		public ProtocolTranslation Protocol { get; private set; }
 		public X11.TypeAlias X11 { get; private set; }
-		public Cpp.Class Cpp { get; private set; }
+		public Cpp.GlobalClass Cpp { get; private set; }
 
 		internal AliasTranslation(ProtocolTranslation protocol, X11.TypeAlias x11)
 		{

@@ -34,9 +34,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	public interface IClassDeclaration :
 		IDeclaration, INameableScope
 	{
-		ClassDefinition Definition { get; }
+		IClassDefinition Definition { get; }
 		ClassType ClassType { get; set; }
 
-		ClassDefinition Define();
+		IClassDefinition Define();
 	}
 }

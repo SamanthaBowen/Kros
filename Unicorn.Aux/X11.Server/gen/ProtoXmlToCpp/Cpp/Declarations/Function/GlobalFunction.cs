@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class GlobalFunction :
-		FunctionDeclaration<Namespace>, IGlobalDeclaration /* TODO: IFunction */
+		FunctionDeclaration<Namespace>, IGlobalFunctionDeclaration /* TODO: IFunction */
 	{
 		public GlobalFunction(Identifier identifier, IType returnType) :
 			this(null, identifier, returnType)

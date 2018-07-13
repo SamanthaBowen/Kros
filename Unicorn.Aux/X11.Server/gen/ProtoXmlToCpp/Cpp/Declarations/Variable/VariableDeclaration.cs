@@ -7,7 +7,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public abstract class VariableDeclaration<TParent> :
 		IVariableDeclaration
-		where TParent : INameableScope
+		where TParent : class, INameableScope
 	{
 		protected VariableDefinition mDefinition;
 
@@ -30,14 +30,17 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			Type = type;
 		}
 
-		public string GetName(IScope scope)
+		public sealed override string ToString()
 		{
-			// TODO: Use scope.
+			return GetName();
+		}
 
-			if (Parent != null)
-				return Parent.GetName(scope) + "::" + Identifier;
-			else
+		public string GetName(IScope scope = null)
+		{
+			if ((Parent == null) || (scope?.IsUsing(Parent) ?? false))
 				return Identifier;
+			else
+				return Parent.GetName(scope) + "::" + Identifier;
 		}
 
 		protected VariableDefinition Define()

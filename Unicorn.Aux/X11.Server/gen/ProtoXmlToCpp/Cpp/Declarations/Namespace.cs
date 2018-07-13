@@ -34,14 +34,25 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			Identifier = identifier;
 		}
 
-		public string GetName(IScope scope)
+		public override string ToString()
 		{
-			// TODO: Use scope.
+			return GetName();
+		}
 
-			if (Parent != null)
-				return Parent.GetName(scope) + "::" + Identifier;
-			else
+		public string GetName(IScope scope = null)
+		{
+			if ((Parent == null) || (scope?.IsUsing(Parent) ?? false))
 				return Identifier;
+			else
+				return Parent.GetName(scope) + "::" + Identifier;
+		}
+
+		public bool IsUsing(INameable nameable)
+		{
+			if (this == nameable)
+				return true;
+			else
+				return Parent?.IsUsing(nameable) ?? false;
 		}
 
 		public NamespaceDefinition Define()
@@ -53,9 +64,14 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return Definition;
 		}
 
-		public Namespace GetNamespace(Identifier id)
+		public Namespace GetNamespace(Identifier identifier)
 		{
-			return Definition?.Children.FirstOrDefault((x) => (x.Identifier == id) && (x is Namespace)) as Namespace;
+			return Definition?.Children.FirstOrDefault((x) => (x.Identifier == identifier) && (x is Namespace)) as Namespace;
+		}
+
+		public GlobalFunctionGroup GetFunctionGroup(Identifier identifier)
+		{
+			return Definition?.GetFunctionGroup(identifier);
 		}
 	}
 }

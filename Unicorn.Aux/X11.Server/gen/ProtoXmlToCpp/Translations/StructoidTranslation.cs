@@ -5,16 +5,17 @@ using Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 {
-	public abstract class StructoidTranslation<TStructoid>
-		where TStructoid : X11.Structoid
+	public abstract class StructoidTranslation<TX11, TCpp>
+		where TX11 : X11.Structoid
+        where TCpp : Cpp.IClassDeclaration
 	{
 		public ProtocolTranslation Protocol { get; private set; }
-		public TStructoid X11 { get; private set; }
-		public Cpp.Class Cpp { get; private set; }
+		public TX11 X11 { get; private set; }
+		public TCpp Cpp { get; private set; }
 
 		int mPadCount = 0;
 
-		protected StructoidTranslation(ProtocolTranslation protocol, TStructoid x11, Cpp.Class cpp)
+		protected StructoidTranslation(ProtocolTranslation protocol, TX11 x11, TCpp cpp)
 		{
 			Protocol = protocol;
 			X11 = x11;

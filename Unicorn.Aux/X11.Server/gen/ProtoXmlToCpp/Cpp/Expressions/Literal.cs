@@ -6,18 +6,35 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	public class Literal :
 		Expression
 	{
+		public static implicit operator Literal(int value)
+		{
+			return new Literal(value);
+		}
+
+		public static implicit operator Literal(string value)
+		{
+			return new Literal(value);
+		}
+
 		public object Value { get; private set; }
+
+		public Literal(int value)
+		{
+			Value = value;
+		}
 
 		public Literal(string value)
 		{
 			Value = value;
 		}
 
-		public override string ToString()
+		public override string GetName(IScope scope, Precedence precedence)
 		{
 			var builder = new StringBuilder();
 
-			if (Value is string)
+			if (Value is int)
+				builder.Append((int)Value);
+			else if (Value is string)
 			{
 				// HACK: This may be buggy if these characters can be encoded as UTF-16 surrogate
 

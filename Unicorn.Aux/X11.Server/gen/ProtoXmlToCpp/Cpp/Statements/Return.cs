@@ -13,12 +13,12 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			Expression = expression;
 		}
 
-		public sealed override string ToString(int indent)
+		public sealed override string ToString(IScope scope, int indent)
 		{
 			StringBuilder builder = new StringBuilder();
 
 			builder.Append('\t', indent);
-			builder.Append("return ").Append(Expression).Append(";");
+			builder.Append("return ").Append(Expression.GetName(scope)).Append(";");
 
 			return builder.ToString();
 		}

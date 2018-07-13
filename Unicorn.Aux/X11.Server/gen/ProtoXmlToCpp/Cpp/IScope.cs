@@ -8,5 +8,6 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	/// </summary>
 	public interface IScope
 	{
+		bool IsUsing(INameable nameable);
 	}
 }

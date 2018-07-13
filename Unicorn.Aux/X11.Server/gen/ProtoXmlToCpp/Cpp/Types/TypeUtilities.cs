@@ -4,6 +4,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public static class TypeUtilities
 	{
+		public static Construct Construct(this IType type, params Expression[] arguments)
+		{
+			return new Construct(type, arguments);
+		}
+
 		public static ArrayType MakeArrayType(this IType elementType)
 		{
 			return new ArrayType(elementType);

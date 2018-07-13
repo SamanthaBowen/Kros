@@ -16,10 +16,16 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public readonly IType Uint32 = new Primitive("uint32_t");
 		public readonly IType Uint64 = new Primitive("uint64_t");
 
+		public readonly IType Int = new Primitive("int");
+
 		public readonly Namespace Std = new Namespace("std");
+
+		// <string>
 		public readonly IClass StdString;
 		public readonly IClass StdU16String;
 		public readonly IClass StdU32String;
+		public readonly GlobalFunctionGroup StdToString;
+
 		public readonly IClassTemplate StdVector;
 		public readonly IClassTemplate StdOptional;
 		public readonly IClassTemplate StdSharedPtr;
@@ -31,6 +37,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			StdString = Std.Definition.CreateClass("string");
 			StdU16String = Std.Definition.CreateClass("u16string");
 			StdU32String = Std.Definition.CreateClass("u32string");
+
+			Std.Definition.CreateFunction("to_string", StdString).AddParameter("value", Int);
+			StdToString = Std.GetFunctionGroup("to_string");
 
 			StdVector = Std.Definition.CreateClassTemplate("vector");
 			StdOptional = Std.Definition.CreateClassTemplate("optional");

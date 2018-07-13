@@ -42,6 +42,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 					//foreach (var type in protocol.Types)
 					//	Console.WriteLine("{1} {0}", type.Name, type.GetType());
 
+					/*
 					foreach (var type in protocol.RequestTypes)
 					{
 						Console.WriteLine("// {1} {0}", type.Name, type.MajorOpcode);
@@ -57,10 +58,13 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 						}
 
 						Console.WriteLine();
-					}
+					}*/
 
 					//Console.WriteLine(generator.GenerateHpp(protocol.TypesByName["FORMAT"] as X11.Struct));
-					Console.WriteLine(generator.GenerateHpp(protocol.RequestTypesByMajorOpcode[99]));
+					//Console.WriteLine(generator.GenerateHpp(protocol.RequestTypesByMajorOpcode[99]));
+
+					string code = generator.GenerateMajorOpcodeCpp();
+					Console.WriteLine(code);
 
 					//Console.Write("Generating files...");
 					//GenerateResponseTypeHpp(srcPath, protocol);

@@ -16,18 +16,18 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			Condition = condition;
 		}
 
-		public sealed override string ToString(int indent)
+		public sealed override string ToString(IScope scope, int indent)
 		{
 			StringBuilder builder = new StringBuilder();
 
 			builder.Append('\t', indent);
-			builder.Append("switch (").Append(Condition).Append(")").Append('\n');
+			builder.Append("switch (").Append(Condition.GetName(scope)).Append(")").Append('\n');
 
 			builder.Append('\t', indent);
 			builder.Append("{").Append('\n');
 
 			foreach (var section in mSections)
-				builder.Append(section.ToString(indent + 1)).Append('\n');
+				builder.Append(section.ToString(scope, indent + 1)).Append('\n');
 
 			builder.Append('\t', indent);
 			builder.Append("}");
@@ -43,7 +43,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return section;
 		}
 
-		public SwitchDefault AddDefult()
+		public SwitchDefault AddDefault()
 		{
 			var section = new SwitchDefault();
 

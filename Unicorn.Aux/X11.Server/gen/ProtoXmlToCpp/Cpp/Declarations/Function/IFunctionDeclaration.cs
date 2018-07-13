@@ -8,6 +8,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	{
 		IType ReturnType { get; set; }
 		IEnumerable<Parameter> Parameters { get; }
+		FunctionDefinition Definition { get; }
 
 		Parameter AddParameter(Identifier identifier, IType type);
 	}

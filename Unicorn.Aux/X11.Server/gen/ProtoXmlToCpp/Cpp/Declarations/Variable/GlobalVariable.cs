@@ -3,7 +3,7 @@
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class GlobalVariable :
-		VariableDeclaration<Namespace>, IGlobalDeclaration /* TODO: Variable? */
+		VariableDeclaration<Namespace>, IGlobalDeclaration /* TODO: Variable */
 	{
 		public VariableDefinition Definition
 		{

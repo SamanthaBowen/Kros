@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class MemberFunctionDeclaration :
-		FunctionDeclaration<IClassDeclaration>, IMemberDeclaration
+		FunctionDeclaration<IClassDeclaration>, IMemberFunctionDeclaration
 	{
 		// TODO: This Type in MemberFunctionDeclaration
 		public Accessibility Accessibility { get; set; }

@@ -41,6 +41,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			mArguments = new List<ITemplateArgument>(arguments);
 		}
 
+		public override string ToString()
+		{
+			return GetName();
+		}
+
 		public string GetName(IScope scope = null)
 		{
 			StringBuilder builder = new StringBuilder();
@@ -55,7 +60,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 				else
 					builder.Append(", ");
 
-				builder.Append(arg.ToString());
+				builder.Append(arg.GetName(scope));
 			}
 
 			builder.Append(">");

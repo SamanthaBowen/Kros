@@ -11,7 +11,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		{
 		}
 
-		public override string ToString(int indent)
+		public override string ToString(IScope scope, int indent)
 		{
 			var builder = new StringBuilder();
 
@@ -19,10 +19,10 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			builder.Append("default:").Append('\n');
 
 			foreach (var statement in mStatements)
-				builder.Append(statement.ToString(indent + 1)).Append('\n');
+				builder.Append(statement.ToString(scope, indent + 1)).Append('\n');
 
 			if (Breaks)
-				builder.Append(new Break().ToString(indent + 1));
+				builder.Append(new Break().ToString(scope, indent + 1));
 
 			return builder.ToString();
 		}

@@ -7,14 +7,19 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	public class Body :
 		Statement
 	{
-		private List<Statement> mStatements = new List<Statement>();
+		private List<Statement> mStatements;
 
 		public Body()
 		{
-			
+			mStatements = new List<Statement>();
 		}
 
-		public sealed override string ToString(int indent)
+		public Body(params Statement[] statements)
+		{
+			mStatements = new List<Statement>(statements);
+		}
+
+		public sealed override string ToString(IScope scope, int indent)
 		{
 			StringBuilder builder = new StringBuilder();
 
@@ -22,7 +27,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			builder.Append("{").Append('\n');
 
 			foreach (var statement in mStatements)
-				builder.Append(statement.ToString(indent + 1)).Append('\n');
+				builder.Append(statement.ToString(scope, indent + 1)).Append('\n');
 
 			builder.Append('\t', indent);
 			builder.Append("}");

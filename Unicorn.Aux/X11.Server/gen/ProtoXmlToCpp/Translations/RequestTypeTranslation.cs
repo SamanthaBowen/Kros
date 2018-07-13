@@ -4,7 +4,7 @@ using System.Linq;
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 {
 	public class RequestTypeTranslation :
-		StructoidTranslation<X11.RequestType>
+		StructoidTranslation<X11.RequestType, Cpp.GlobalClass>
 	{
 		public RequestTypeTranslation(ProtocolTranslation protocol, X11.RequestType x11) :
 			base(protocol, x11, protocol.CppProtocolNamespace.Definition.CreateStruct(protocol.GetCppId(x11)))

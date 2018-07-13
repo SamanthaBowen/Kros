@@ -9,6 +9,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	{
 		private Namespace mDeclaration;
 		private List<IGlobalDeclaration> mChildren = new List<IGlobalDeclaration>();
+		private Dictionary<Identifier, GlobalFunctionGroup> mFunctionGroups = new Dictionary<Identifier, GlobalFunctionGroup>();
 
 		public IEnumerable<IGlobalDeclaration> Children
 		{
@@ -21,6 +22,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		internal NamespaceDefinition(Namespace declaration)
 		{
 			mDeclaration = declaration;
+		}
+
+		public GlobalFunctionGroup GetFunctionGroup(Identifier identifier)
+		{
+			return mFunctionGroups[identifier];
 		}
 
 		public Namespace CreateNamespace(Identifier identifier)
@@ -57,17 +63,17 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return CreateClassTemplate(identifier, ClassType.Struct);
 		}
 
-		public GlobalEnum CreateEnum(Identifier identifier, bool isEnumClass)
+		public GlobalEnum CreateEnum(Identifier identifier, bool isEnumClass, IType underlyingType = null)
 		{
-			var child = new GlobalEnum(mDeclaration, identifier, isEnumClass);
+			var child = new GlobalEnum(mDeclaration, identifier, isEnumClass, underlyingType);
 
 			mChildren.Add(child);
 			return child;
 		}
 
-		public GlobalEnum CreateEnumClass(Identifier identifier)
+		public GlobalEnum CreateEnumClass(Identifier identifier, IType underlyingType = null)
 		{
-			return CreateEnum(identifier, true);
+			return CreateEnum(identifier, true, underlyingType);
 		}
 
 		public GlobalVariable CreateVariable(Identifier identifier, IType type)
@@ -76,6 +82,35 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 
 			mChildren.Add(child);
 			return child;
+		}
+
+		public GlobalFunction CreateFunction(Identifier identifier, IType returnType)
+		{
+			var child = GetOrCreateFunctionGroup(identifier).CreateOverload(returnType);
+
+			mChildren.Add(child);
+			return child;
+		}
+
+		public GlobalFunction CreateFunction(Identifier identifier, IType returnType, IEnumerable<KeyValuePair<Identifier, IType>> parameters)
+		{
+			var function = CreateFunction(identifier, returnType);
+			function.AddParameters(parameters);
+
+			return function;
+		}
+
+		internal GlobalFunctionGroup GetOrCreateFunctionGroup(Identifier identifier)
+		{
+			GlobalFunctionGroup group;
+
+			if (!mFunctionGroups.TryGetValue(identifier, out group))
+			{
+				group = new GlobalFunctionGroup(mDeclaration, identifier);
+				mFunctionGroups.Add(identifier, group);
+			}
+
+			return group;
 		}
 	}
 }

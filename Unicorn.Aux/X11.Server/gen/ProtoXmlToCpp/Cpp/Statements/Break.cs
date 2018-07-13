@@ -10,7 +10,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		{
 		}
 
-		public sealed override string ToString(int indent)
+		public sealed override string ToString(IScope scope, int indent)
 		{
 			StringBuilder builder = new StringBuilder();
 

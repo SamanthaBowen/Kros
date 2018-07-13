@@ -15,18 +15,18 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			ConditionValue = conditionValue;
 		}
 
-		public override string ToString(int indent)
+		public override string ToString(IScope scope, int indent)
 		{
 			var builder = new StringBuilder();
 
 			builder.Append('\t', indent);
-			builder.Append("case ").Append(ConditionValue).Append(":");
+			builder.Append("case ").Append(ConditionValue.GetName(scope)).Append(":");
 
 			foreach (var statement in mStatements)
-				builder.Append('\n').Append(statement.ToString(indent + 1));
+				builder.Append('\n').Append(statement.ToString(scope, indent + 1));
 
 			if (Breaks && !(mStatements.LastOrDefault() is Return))
-				builder.Append('\n').Append(new Break().ToString(indent + 1));
+				builder.Append('\n').Append(new Break().ToString(scope, indent + 1));
 
 			return builder.ToString();
 		}

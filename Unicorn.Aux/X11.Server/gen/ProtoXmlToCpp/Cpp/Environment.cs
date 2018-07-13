@@ -4,6 +4,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class Environment
 	{
+		public readonly IType Void = new Primitive("void");
 		public readonly IType Char = new Primitive("char");
 		public readonly IType Char16 = new Primitive("char16_t");
 		public readonly IType Bool = new Primitive("bool");

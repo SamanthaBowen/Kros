@@ -38,7 +38,6 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			AddX11Primitive(x11.TypesByName["char"], CppEnvironment.Char);
 			AddX11Primitive(x11.TypesByName["CHAR2B"], CppEnvironment.Char16);
 			AddX11Primitive(x11.TypesByName["BOOL"], CppEnvironment.Bool);
-			AddX11Primitive(x11.TypesByName["BOOL32"], CppEnvironment.Bool);
 			AddX11Primitive(x11.TypesByName["BYTE"], CppEnvironment.Uint8);
 			AddX11Primitive(x11.TypesByName["INT8"], CppEnvironment.Int8);
 			AddX11Primitive(x11.TypesByName["INT16"], CppEnvironment.Int16);
@@ -47,6 +46,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			AddX11Primitive(x11.TypesByName["CARD16"], CppEnvironment.Uint16);
 			AddX11Primitive(x11.TypesByName["CARD32"], CppEnvironment.Uint32);
 
+			AddOverride(x11.TypesByName["BOOL32"], CppEnvironment.Bool);
 			AddOverride(x11.TypesByName["STR"], CppEnvironment.StdString);
 
 			Cpp = new Cpp.Namespace("Unicorn").Define().CreateNamespace("Aux").Define().CreateNamespace("X11");
@@ -111,7 +111,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 
 		private Cpp.GlobalClass TranslateType(X11.Struct x11)
 		{
-			var cpp = new StructTranslation(this, x11).Cpp;
+			var cpp = new StructTranslation(this, x11).CppType;
 			mMiscTypes.Add(x11, cpp);
 
 			return cpp;
@@ -135,7 +135,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 
 		private Cpp.GlobalClass TranslateType(X11.RequestType x11)
 		{
-			var cpp = new Translations.RequestTypeTranslation(this, x11).Cpp;
+			var cpp = new Translations.RequestTypeTranslation(this, x11).CppType;
 			mRequestTypes.Add(x11, cpp);
 
 			return cpp;

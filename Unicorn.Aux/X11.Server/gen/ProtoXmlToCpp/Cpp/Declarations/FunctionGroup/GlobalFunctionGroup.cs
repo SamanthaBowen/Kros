@@ -3,7 +3,7 @@
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class GlobalFunctionGroup :
-	FunctionGroup<Namespace, IGlobalFunctionDeclaration>, IReferable
+		FunctionGroup<Namespace, IGlobalFunctionDeclaration>, IReferable
 	{
 		internal GlobalFunctionGroup(Namespace parent, Identifier identifier) :
 			base(parent, identifier)
@@ -12,7 +12,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 
 		internal GlobalFunction CreateOverload(IType returnType)
 		{
-			return new GlobalFunction(Parent, Identifier, returnType);
+			var overload = new GlobalFunction(Parent, Identifier, returnType);
+			AddOverload(overload);
+			return overload;
 		}
 	}
 }

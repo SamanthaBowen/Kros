@@ -5,7 +5,7 @@ using System.Text;
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public interface IType :
-		INameable, ITemplateArgument
+		INameable, ITemplateArgument, ITemplateParameterType
 	{
 		string Prefix { get; }
 		string Suffix { get; }

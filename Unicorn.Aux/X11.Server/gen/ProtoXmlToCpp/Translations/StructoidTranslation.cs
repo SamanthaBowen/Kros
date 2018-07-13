@@ -10,18 +10,18 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
         where TCpp : Cpp.IClassDeclaration
 	{
 		public ProtocolTranslation Protocol { get; private set; }
-		public TX11 X11 { get; private set; }
-		public TCpp Cpp { get; private set; }
+		public TX11 X11Type { get; private set; }
+		public TCpp CppType { get; private set; }
 
 		int mPadCount = 0;
 
 		protected StructoidTranslation(ProtocolTranslation protocol, TX11 x11, TCpp cpp)
 		{
 			Protocol = protocol;
-			X11 = x11;
-			Cpp = cpp;
+			X11Type = x11;
+			CppType = cpp;
 
-			Cpp.Define();
+			CppType.Define();
 		}
 
 		protected int GenerateNewPadNumber()
@@ -59,7 +59,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			if (optional)
 				type = Protocol.CppEnvironment.StdOptional.MakeInstance(type);
 
-			Cpp.Definition.CreateVariable(Protocol.GetCppPrivateFieldId(field.Name), type);
+			CppType.Definition.CreateVariable(Protocol.GetCppPrivateFieldId(field.Name), type);
 		}
 
 		private void Translate(X11.Field field, bool optional)
@@ -69,7 +69,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			if (optional)
 				type = Protocol.CppEnvironment.StdOptional.MakeInstance(type);
 
-			Cpp.Definition.CreateVariable(Protocol.GetCppPrivateFieldId(field.Name), type);
+			CppType.Definition.CreateVariable(Protocol.GetCppPrivateFieldId(field.Name), type);
 		}
 
 		private void Translate(X11.List list, bool optional)
@@ -85,13 +85,13 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			if (optional)
 				type = Protocol.CppEnvironment.StdOptional.MakeInstance(type);
 
-			Cpp.Definition.CreateVariable(Protocol.GetCppPrivateFieldId(list.Name), type);
+			CppType.Definition.CreateVariable(Protocol.GetCppPrivateFieldId(list.Name), type);
 		}
 
 		protected virtual void Translate(X11.Pad pad)
 		{
 			if (pad.Size.HasValue)
-				Cpp.Definition.CreateVariable("mPad" + GenerateNewPadNumber(), Protocol.CppEnvironment.Uint8.MakeArrayType(pad.Size.Value));
+				CppType.Definition.CreateVariable("mPad" + GenerateNewPadNumber(), Protocol.CppEnvironment.Uint8.MakeArrayType(pad.Size.Value));
 			else if (pad.Align.HasValue)
 			{
 				// TODO: For serialization.

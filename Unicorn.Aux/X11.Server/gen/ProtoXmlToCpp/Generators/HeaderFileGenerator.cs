@@ -84,6 +84,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 			foreach (var rootDeclaration in mRootNamespaceNode.Declarations)
 				AppendGlobal(builder, rootDeclaration, 0).Append('\n');
 
+			builder.Append('\n');
 			builder.Append("#endif").Append('\n');
 
 			return builder.ToString();
@@ -122,7 +123,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 			NamespaceNode node = mNamespaces[namespace_];
 
 			if ((node.Declarations.Count() == 1) && (node.Declarations.Single() is Namespace))
-				AppendNamespace(builder, (Namespace)node.Declarations.Single(), indent);
+				AppendNamespace(builder, (Namespace)node.Declarations.Single(), indent).Append('\n');
 			else
 			{
 				bool first = true;
@@ -132,12 +133,12 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 						first = false;
 					else
 						builder.Append('\n');
-					AppendGlobal(builder, declaration, indent + 1);
+					AppendGlobal(builder, declaration, indent + 1).Append('\n');
 				}
 			}
 
 			builder.Append('\t', indent);
-			builder.Append("}").Append('\n');
+			builder.Append("}");
 
 			return builder;
 		}
@@ -193,7 +194,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 			}
 
 			builder.Append('\t', indent);
-			builder.Append("};").Append('\n');
+			builder.Append("};");
 
 			return builder;
 		}
@@ -229,7 +230,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 			}
 
 			builder.Append('\t', indent);
-			builder.Append("};").Append('\n');
+			builder.Append("};");
 
 			return builder;
 		}
@@ -242,7 +243,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 			builder.Append(returnType.GetBaseName(function.Parent)).Append(" ");
 			builder.Append(returnType.Prefix).Append(function.Identifier).Append(returnType.Suffix);
 
-			AppendParameters(builder, function.Parent, function.Parameters).Append(";").Append('\n');
+			AppendParameters(builder, function.Parent, function.Parameters).Append(";");
 
 			return builder;
 		}
@@ -267,7 +268,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 				builder.Append("static ");
 
 			builder.Append(type.GetBaseName(variable.Parent)).Append(" ");
-			builder.Append(type.Prefix).Append(variable.Identifier).Append(type.Suffix).Append(";").Append('\n');
+			builder.Append(type.Prefix).Append(variable.Identifier).Append(type.Suffix).Append(";");
 			return builder;
 		}
 	}

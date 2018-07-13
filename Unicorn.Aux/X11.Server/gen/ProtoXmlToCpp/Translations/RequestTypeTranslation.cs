@@ -7,16 +7,16 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		StructoidTranslation<X11.RequestType, Cpp.GlobalClass>
 	{
 		public RequestTypeTranslation(ProtocolTranslation protocol, X11.RequestType x11) :
-			base(protocol, x11, protocol.CppProtocolNamespace.Definition.CreateStruct(protocol.GetCppId(x11)))
+			base(protocol, x11, protocol.CppProtocolNamespace.Definition.CreateClass(protocol.GetCppId(x11)))
 		{
-			Cpp.Definition.AddBase(protocol.CppRequestClass);
+			CppType.Definition.AddBase(protocol.CppRequestClass);
 
-			var replyTypesCount = X11.ReplyTypes.Count();
+			var replyTypesCount = X11Type.ReplyTypes.Count();
 
 			if (replyTypesCount > 0)
 			{
 				if (replyTypesCount == 1)
-					Translate(X11.ReplyTypes.First());
+					Translate(X11Type.ReplyTypes.First());
 				else
 				{
 					throw new NotImplementedException();
@@ -28,7 +28,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 				}
 			}
 
-			foreach (var member in X11.Members)
+			foreach (var member in X11Type.Members)
 				Translate(member);
 		}
 

@@ -88,8 +88,6 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 			foreach (var defined in mDefineds)
 				AppendDefinition(builder, defined).Append('\n');
 
-			builder.Append("#endif").Append('\n');
-
 			return builder.ToString();
 		}
 

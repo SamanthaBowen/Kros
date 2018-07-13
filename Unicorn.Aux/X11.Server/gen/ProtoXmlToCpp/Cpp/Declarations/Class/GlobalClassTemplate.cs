@@ -4,15 +4,11 @@ using System.Collections.Generic;
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class GlobalClassTemplate :
-		ClassDeclaration
+		ClassTemplateDeclaration
 		<
-			Namespace,
-			IMemberClassDeclaration,
-			IMemberEnumDeclaration,
-			IMemberVariableDeclaration,
-			IMemberFunctionDeclaration
+			Namespace
 		>,
-		IGlobalDeclaration, IClassTemplate
+		IGlobalDeclaration, IDeclaredClassTemplate
 	{
 		public GlobalClassTemplate(Identifier identifier, ClassType classType = ClassType.Class) :
 			this(null, identifier, classType)

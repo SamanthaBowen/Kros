@@ -6,11 +6,6 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	public class ExpressionStatement :
 		Statement
 	{
-		public static implicit operator ExpressionStatement(Expression expression)
-		{
-			return new ExpressionStatement(expression);
-		}
-
 		public Expression Expression { get; set; }
 
 		public ExpressionStatement(Expression expression)

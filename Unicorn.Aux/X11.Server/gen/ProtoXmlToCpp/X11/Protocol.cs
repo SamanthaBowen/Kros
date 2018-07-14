@@ -49,6 +49,14 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 			}
 		}
 
+		public IEnumerable<Primitive> Primitives
+		{
+			get
+			{
+				return mTypes.Values.Where((x) => (x is Primitive)).Cast<Primitive>();
+			}
+		}
+
 		public IEnumerable<Type> NonprimitiveTypes
 		{
 			get
@@ -70,6 +78,14 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 			get
 			{
 				return mTypes;
+			}
+		}
+
+		public IReadOnlyDictionary<string, Primitive> PrimitivesByName
+		{
+			get
+			{
+				return mTypes.Values.Where((x) => x is Primitive).Cast<Primitive>().ToDictionary((x) => x.Name);
 			}
 		}
 

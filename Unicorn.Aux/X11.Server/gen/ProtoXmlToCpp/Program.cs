@@ -60,8 +60,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 						Console.WriteLine();
 					}*/
 
-					//Console.WriteLine(generator.GenerateHpp(protocol.TypesByName["FORMAT"] as X11.Struct));
-					Console.WriteLine(generator.GenerateHpp(protocol.RequestTypesByMajorOpcode[1]));
+					Console.WriteLine(generator.GenerateHpp(protocol.TypesByName["KEYCODE"] as X11.Struct));
+					//Console.WriteLine(generator.GenerateHpp(protocol.RequestTypesByMajorOpcode[1]));
 
 					//string hpp = generator.GenerateMajorOpcodeHpp();
 					//string cpp = generator.GenerateMajorOpcodeCpp();

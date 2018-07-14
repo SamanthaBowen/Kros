@@ -24,9 +24,24 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return new ArrayType(elementType, length);
 		}
 
+		public static ConstType MakeConstType(this IType elementType)
+		{
+			return new ConstType(elementType);
+		}
+
+		public static ReferenceType MakeConstRefType(this IType elementType)
+		{
+			return elementType.MakeConstType().MakeReferenceType();
+		}
+
 		public static PointerType MakePointerType(this IType elementType)
 		{
 			return new PointerType(elementType);
+		}
+
+		public static ReferenceType MakeReferenceType(this IType elementType)
+		{
+			return new ReferenceType(elementType);
 		}
 	}
 }

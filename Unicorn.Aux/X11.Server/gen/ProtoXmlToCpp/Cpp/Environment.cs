@@ -4,22 +4,25 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class Environment
 	{
-		public readonly IType Void = new Primitive("void");
-		public readonly IType Char = new Primitive("char");
-		public readonly IType Char16 = new Primitive("char16_t");
-		public readonly IType Bool = new Primitive("bool");
-		public readonly IType Int8 = new Primitive("int8_t");
-		public readonly IType Int16 = new Primitive("int16_t");
-		public readonly IType Int32 = new Primitive("int32_t");
-		public readonly IType Int64 = new Primitive("int64_t");
-		public readonly IType Uint8 = new Primitive("uint8_t");
-		public readonly IType Uint16 = new Primitive("uint16_t");
-		public readonly IType Uint32 = new Primitive("uint32_t");
-		public readonly IType Uint64 = new Primitive("uint64_t");
+		public readonly Primitive Void = new Primitive("void");
+		public readonly Primitive Char = new Primitive("char");
+		public readonly Primitive Char16 = new Primitive("char16_t");
+		public readonly Primitive Bool = new Primitive("bool");
+		public readonly Primitive Int8 = new Primitive("int8_t");
+		public readonly Primitive Int16 = new Primitive("int16_t");
+		public readonly Primitive Int32 = new Primitive("int32_t");
+		public readonly Primitive Int64 = new Primitive("int64_t");
+		public readonly Primitive UInt8 = new Primitive("uint8_t");
+		public readonly Primitive UInt16 = new Primitive("uint16_t");
+		public readonly Primitive UInt32 = new Primitive("uint32_t");
+		public readonly Primitive UInt64 = new Primitive("uint64_t");
 
-		public readonly IType Int = new Primitive("int");
+		public readonly Primitive Int = new Primitive("int");
 
 		public readonly Namespace Std = new Namespace("std");
+
+		// <stdexcept>
+		public readonly IClass StdLogicError;
 
 		// <string>
 		public readonly IClass StdString;
@@ -34,6 +37,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public Environment()
 		{
 			Std.Define();
+
+			StdLogicError = Std.Definition.CreateClass("logic_error");
 
 			StdString = Std.Definition.CreateClass("string");
 			StdU16String = Std.Definition.CreateClass("u16string");
@@ -72,13 +77,13 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 				if (max > System.UInt64.MaxValue)
 					throw new ArgumentOutOfRangeException();
 				else if (max > System.UInt32.MaxValue)
-					return Uint64;
+					return UInt64;
 				else if (max > System.UInt16.MaxValue)
-					return Uint32;
+					return UInt32;
 				else if (max > System.Byte.MaxValue)
-					return Uint16;
+					return UInt16;
 				else
-					return Uint8;
+					return UInt8;
 			}
 		}
 	}

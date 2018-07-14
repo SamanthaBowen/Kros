@@ -100,6 +100,14 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return function;
 		}
 
+		public GlobalFunctionTemplate CreateFunctionTemplate(Identifier identifier, IEnumerable<KeyValuePair<Identifier, ITemplateParameterType>> templateParameters)
+		{
+			var child = GetOrCreateFunctionGroup(identifier).CreateTemplateOverload(templateParameters);
+
+			mChildren.Add(child);
+			return child;
+		}
+
 		internal GlobalFunctionGroup GetOrCreateFunctionGroup(Identifier identifier)
 		{
 			GlobalFunctionGroup group;

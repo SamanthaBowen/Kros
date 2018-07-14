@@ -7,5 +7,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		INameable
 	{
 		IEnumerable<TemplateParameter> TemplateParameters { get; }
+
+		T MakeInstance(IEnumerable<ITemplateArgument> templateArguments);
 	}
 }

@@ -67,6 +67,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return new BinaryOperation(this, BinaryOperator.GreaterThan, right);
 		}
 
+		public MemberAccess Access(IMemberReferable member)
+		{
+			return new MemberAccess(this, member);
+		}
+
 		public Call Call(params Expression[] arguments)
 		{
 			return new Call(this, arguments);

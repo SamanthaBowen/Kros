@@ -7,9 +7,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		StructoidTranslation<X11.RequestType, Cpp.GlobalClass>
 	{
 		public RequestTypeTranslation(ProtocolTranslation protocol, X11.RequestType x11) :
-			base(protocol, x11, protocol.CppProtocolNamespace.Definition.CreateClass(protocol.GetCppId(x11)))
+			base(protocol, x11, protocol.Cpp.Protocol.Definition.CreateClass(protocol.GetCppId(x11)))
 		{
-			CppType.Definition.AddBase(protocol.CppRequestClass);
+			CppType.Definition.AddBase(protocol.Cpp.UnicornAuxX11.ProtocolRequest);
 
 			var replyTypesCount = X11Type.ReplyTypes.Count();
 

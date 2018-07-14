@@ -13,18 +13,16 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			return str.Substring(0, 1).ToUpperInvariant() + str.Substring(1).ToLowerInvariant();
 		}
 
-		private Dictionary<X11.IType, Cpp.IType> mPrimitiveTypes = new Dictionary<X11.IType, Cpp.IType>();
+		private Dictionary<X11.IType, IDataTypeTranslation<X11.IType, Cpp.IType>> mDataTypeTranslations =
+			new Dictionary<X11.IType, IDataTypeTranslation<X11.IType, IType>>();
+
 		private Dictionary<X11.IType, Cpp.IType> mOverridenTypes = new Dictionary<X11.IType, Cpp.IType>();
-		private Dictionary<X11.XidType, Cpp.IType> mXidTypes = new Dictionary<X11.XidType, Cpp.IType>();
 		private Dictionary<X11.RequestType, Cpp.IType> mRequestTypes = new Dictionary<X11.RequestType, Cpp.IType>();
 		private Dictionary<X11.IType, Cpp.IType> mMiscTypes = new Dictionary<X11.IType, Cpp.IType>();
 
 		public X11.Protocol X11 { get; private set; }
 		public Cpp.Environment CppEnvironment { get; private set; } = new Cpp.Environment();
-		public Cpp.Namespace Cpp { get; private set; }
-		public Cpp.Namespace CppProtocolNamespace { get; private set; }
-		public Cpp.GlobalClass CppRequestClass { get; private set; }
-		public Cpp.GlobalClass CppReplyClass { get; private set; }
+		public Pregenerated Cpp { get; private set; }
 		public Cpp.GlobalEnum CppMajorOpcode { get; private set; }
 		public Cpp.GlobalFunction CppMajorOpcodeToString { get; private set; }
 		public Cpp.GlobalEnum CppResponseType { get; private set; }
@@ -32,31 +30,25 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 
 		public ProtocolTranslation(X11.Protocol x11)
 		{
+			Cpp = new Pregenerated(CppEnvironment);
+
 			X11 = x11;
 
-			AddX11Primitive(x11.TypesByName["void"], CppEnvironment.Uint8);
-			AddX11Primitive(x11.TypesByName["char"], CppEnvironment.Char);
-			AddX11Primitive(x11.TypesByName["CHAR2B"], CppEnvironment.Char16);
-			AddX11Primitive(x11.TypesByName["BOOL"], CppEnvironment.Bool);
-			AddX11Primitive(x11.TypesByName["BYTE"], CppEnvironment.Uint8);
-			AddX11Primitive(x11.TypesByName["INT8"], CppEnvironment.Int8);
-			AddX11Primitive(x11.TypesByName["INT16"], CppEnvironment.Int16);
-			AddX11Primitive(x11.TypesByName["INT32"], CppEnvironment.Int32);
-			AddX11Primitive(x11.TypesByName["CARD8"], CppEnvironment.Uint8);
-			AddX11Primitive(x11.TypesByName["CARD16"], CppEnvironment.Uint16);
-			AddX11Primitive(x11.TypesByName["CARD32"], CppEnvironment.Uint32);
+			AddX11Primitive(x11.PrimitivesByName["void"], CppEnvironment.UInt8);
+			AddX11Primitive(x11.PrimitivesByName["char"], CppEnvironment.Char);
+			AddX11Primitive(x11.PrimitivesByName["BOOL"], CppEnvironment.Bool);
+			AddX11Primitive(x11.PrimitivesByName["BYTE"], CppEnvironment.UInt8);
+			AddX11Primitive(x11.PrimitivesByName["INT8"], CppEnvironment.Int8);
+			AddX11Primitive(x11.PrimitivesByName["INT16"], CppEnvironment.Int16);
+			AddX11Primitive(x11.PrimitivesByName["INT32"], CppEnvironment.Int32);
+			AddX11Primitive(x11.PrimitivesByName["CARD8"], CppEnvironment.UInt8);
+			AddX11Primitive(x11.PrimitivesByName["CARD16"], CppEnvironment.UInt16);
+			AddX11Primitive(x11.PrimitivesByName["CARD32"], CppEnvironment.UInt32);
+
+			AddOverride(x11.TypesByName["CHAR2B"], CppEnvironment.Char16);
 
 			AddOverride(x11.TypesByName["BOOL32"], CppEnvironment.Bool);
 			AddOverride(x11.TypesByName["STR"], CppEnvironment.StdString);
-
-			Cpp = new Cpp.Namespace("Unicorn").Define().CreateNamespace("Aux").Define().CreateNamespace("X11");
-			Cpp.Define();
-			CppProtocolNamespace = Cpp.Definition.CreateNamespace("Protocol");
-			CppProtocolNamespace.Define();
-			CppRequestClass = CppProtocolNamespace.Definition.CreateClass("Request");
-			CppRequestClass.Define();
-			CppReplyClass = CppProtocolNamespace.Definition.CreateClass("Reply");
-			CppReplyClass.Define();
 
 			TranslateRegularTypes();
 
@@ -67,9 +59,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			TranslateResponseTypeEnum();
 		}
 
-		private void AddX11Primitive(X11.IType x11, Cpp.IType cpp)
+		private void AddX11Primitive(X11.Primitive x11, Cpp.Primitive cpp)
 		{
-			mPrimitiveTypes.Add(x11, cpp);
+			mDataTypeTranslations.Add(x11, new PrimitiveTranslation(this, x11, cpp));
 		}
 
 		private void AddOverride(X11.IType x11, Cpp.IType cpp)
@@ -83,30 +75,26 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 				TranslateType(type);
 		}
 
-		private Cpp.IType TranslateType(X11.IType type)
+		private void TranslateType(X11.IType type)
 		{
 			if (type is X11.TypeAlias)
-				return TranslateType((X11.TypeAlias)type);
+				TranslateType((X11.TypeAlias)type);
 			else if (type is X11.Struct)
-				return TranslateType((X11.Struct)type);
+				TranslateType((X11.Struct)type);
 			else if (type is X11.XidOriginalType)
-				return TranslateType((X11.XidOriginalType)type);
+				TranslateType((X11.XidOriginalType)type);
 			else if (type is X11.XidUnion)
-				return TranslateType((X11.XidUnion)type);
+				TranslateType((X11.XidUnion)type);
 			else
 			{
-				// TODO: Renable
-				return null;
+				// TODO: Reenable?
 				//throw new NotSupportedException();
 			}
 		}
 
-		private Cpp.IType TranslateType(X11.TypeAlias x11)
+		private void TranslateType(X11.TypeAlias x11)
 		{
-			var cpp = new AliasTranslation(this, x11).Cpp;
-			mMiscTypes.Add(x11, cpp);
-
-			return cpp;
+			mDataTypeTranslations.Add(x11, new AliasTranslation(this, x11));
 		}
 
 		private Cpp.GlobalClass TranslateType(X11.Struct x11)
@@ -117,20 +105,14 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			return cpp;
 		}
 
-		private Cpp.GlobalClass TranslateType(X11.XidOriginalType x11)
+		private void TranslateType(X11.XidOriginalType x11)
 		{
-			var cpp = Cpp.Definition.CreateClass(GetCppId(x11));
-			mXidTypes.Add(x11, cpp);
-
-			return cpp;
+			mDataTypeTranslations.Add(x11, new XidTypeTranslation(this, x11));
 		}
 
-		private Cpp.GlobalClass TranslateType(X11.XidUnion x11)
+		private void TranslateType(X11.XidUnion x11)
 		{
-			var cpp = Cpp.Definition.CreateClass(GetCppId(x11));
-			mXidTypes.Add(x11, cpp);
-
-			return cpp;
+			mDataTypeTranslations.Add(x11, new XidTypeTranslation(this, x11));
 		}
 
 		private Cpp.GlobalClass TranslateType(X11.RequestType x11)
@@ -149,7 +131,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 				(obj) =>
 					new Cpp.IfElse
 					(
-						CppEnvironment.Uint8.Construct(obj.Refer()).MakeLessThanOrEquals(127),
+						CppEnvironment.UInt8.Construct(obj.Refer()).MakeLessThanOrEquals(127),
 						new Return("Unknown(" + CppEnvironment.StdToString.Refer().Call(CppEnvironment.Int.Construct(obj.Refer())) + ")"),
 						new Return("Extension(" + CppEnvironment.StdToString.Refer().Call(CppEnvironment.Int.Construct(obj.Refer())) + ")")
 					);
@@ -197,11 +179,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			out Cpp.GlobalFunction toString
 		)
 		{
-			var enumCpp = Cpp.Definition.CreateEnumClass(enumName, CppEnvironment.GetEnumAutoUnderlyingType(values.Min((x) => x.Value), values.Max((x) => x.Value)));
+			var enumCpp = Cpp.UnicornAuxX11.Namespace.Definition.CreateEnumClass(enumName, CppEnvironment.GetEnumAutoUnderlyingType(values.Min((x) => x.Value), values.Max((x) => x.Value)));
 			enumCpp.Define(values.OrderBy((x) => x.Value));
 
 			toString =
-				Cpp.Definition.CreateFunction("to_string", CppEnvironment.StdString);
+				Cpp.UnicornAuxX11.Namespace.Definition.CreateFunction("to_string", CppEnvironment.StdString);
 			var toStringObjParam = toString.AddParameter("obj", enumCpp);
 
 			var toStringDef = toString.Define();
@@ -223,30 +205,52 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			return enumCpp;
 		}
 
-		public Cpp.IType ToCpp(X11.IType type)
+		public IDataTypeTranslation<X11.IType, Cpp.IType> GetTranslation(X11.IType x11Type)
 		{
-			if (mOverridenTypes.ContainsKey(type))
-				return mOverridenTypes[type];
-
-			if (type is X11.Primitive)
-				return ToCpp((X11.Primitive)type);
-			else if (type is X11.TypeAlias)
-				return ToCpp((X11.TypeAlias)type);
-			else if (type is X11.Struct)
-				return ToCpp((X11.Struct)type);
-			else if (type is X11.XidOriginalType)
-				return ToCpp((X11.XidOriginalType)type);
-			else if (type is X11.XidUnion)
-				return ToCpp((X11.XidUnion)type);
-			else if (type is X11.RequestType)
-				return ToCpp((X11.RequestType)type);
+			if (x11Type is X11.Primitive)
+				return mDataTypeTranslations[x11Type];
+			else if (x11Type is X11.TypeAlias)
+				return mDataTypeTranslations[x11Type];
+			else if (x11Type is X11.Struct)
+				return mDataTypeTranslations[x11Type];
+			else if (x11Type is X11.XidOriginalType)
+				return mDataTypeTranslations[x11Type];
+			else if (x11Type is X11.XidUnion)
+				return mDataTypeTranslations[x11Type];
+			//else if (x11Type is X11.RequestType)
+			//	return mDataTypeTranslations[x11Type];
 			else
 				throw new NotSupportedException();
 		}
 
-		private Cpp.IType ToCpp(X11.Primitive x11)
+		public Cpp.IType ToCpp(X11.IType type)
 		{
-			return mPrimitiveTypes[x11];
+			IDataTypeTranslation<X11.IType, Cpp.IType> translation;
+
+			if (mDataTypeTranslations.TryGetValue(type, out translation))
+				return translation.CppType;
+
+			if (mOverridenTypes.ContainsKey(type))
+				return mOverridenTypes[type];
+
+			if (type is X11.Primitive)
+			{
+				// Should have been handled by a translation.
+				throw new InvalidOperationException();
+			}
+			else if (type is X11.TypeAlias)
+				return ToCpp((X11.TypeAlias)type);
+			else if (type is X11.Struct)
+				return ToCpp((X11.Struct)type);
+			else if (type is X11.XidType)
+			{
+				// Should have been handled by a translation.
+				throw new InvalidOperationException();
+			}
+			else if (type is X11.RequestType)
+				return ToCpp((X11.RequestType)type);
+			else
+				throw new NotSupportedException();
 		}
 
 		private Cpp.IType ToCpp(X11.TypeAlias x11)
@@ -257,16 +261,6 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		private Cpp.IType ToCpp(X11.Struct x11)
 		{
 			return mMiscTypes[x11];
-		}
-
-		private Cpp.IType ToCpp(X11.XidOriginalType x11)
-		{
-			return mXidTypes[x11].MakePointerType();
-		}
-
-		private Cpp.IType ToCpp(X11.XidUnion x11)
-		{
-			return mXidTypes[x11].MakePointerType();
 		}
 
 		private Cpp.IType ToCpp(X11.RequestType x11)
@@ -296,12 +290,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			return FirstUpperRestLower(x11.Name);
 		}
 
-		private Cpp.Identifier GetCppId(X11.XidType x11)
-		{
-			return FirstUpperRestLower(x11.Name);
-		}
-
-		private Cpp.Identifier GetCppId(X11.XidUnion x11)
+		internal Cpp.Identifier GetCppId(X11.XidType x11)
 		{
 			return FirstUpperRestLower(x11.Name);
 		}

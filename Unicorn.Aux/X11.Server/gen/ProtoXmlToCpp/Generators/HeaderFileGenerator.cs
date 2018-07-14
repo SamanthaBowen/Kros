@@ -250,10 +250,14 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 
 		private StringBuilder AppendMember(StringBuilder builder, Cpp.IMemberDeclaration member, int indent)
 		{
+			// TODO: Handle template members (e.g. template functions).
+
 			if (member is Cpp.IMemberClassDeclaration)
 				return AppendClass(builder, (IMemberClassDeclaration)member, indent);
 			else if (member is Cpp.IMemberVariableDeclaration)
 				return AppendMemberVariable(builder, (IMemberVariableDeclaration)member, indent);
+			else if (member is Cpp.IMemberFunctionDeclaration)
+				return AppendMemberFunction(builder, (IMemberFunctionDeclaration)member, indent); 
 			else
 				throw new NotImplementedException();
 		}
@@ -269,6 +273,23 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 
 			builder.Append(type.GetBaseName(variable.Parent)).Append(" ");
 			builder.Append(type.Prefix).Append(variable.Identifier).Append(type.Suffix).Append(";");
+			return builder;
+		}
+
+		private StringBuilder AppendMemberFunction(StringBuilder builder, Cpp.IMemberFunctionDeclaration function, int indent)
+		{
+			var type = function.ReturnType;
+
+			builder.Append('\t', indent);
+
+			if (function.IsStatic)
+				builder.Append("static ");
+
+			builder.Append(type.GetBaseName(function.Parent)).Append(" ");
+			builder.Append(type.Prefix).Append(function.Identifier).Append(type.Suffix);
+			AppendParameters(builder, function.Parent, function.Parameters);
+
+			builder.Append(";");
 			return builder;
 		}
 	}

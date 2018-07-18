@@ -6,30 +6,41 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public abstract class SwitchSection
 	{
+		private Switch mParent;
+		protected StatementSequence mStatements;
+
 		public bool Breaks { get; set; }
 
-		protected List<Statement> mStatements = new List<Statement>();
-
-		public SwitchSection()
+		protected SwitchSection(Switch parent)
 		{
+			mParent = parent;
+			mStatements = new StatementSequence(mParent);
 			Breaks = true;
 		}
 
-		public T AddStatement<T>(T statement)
-			where T : Statement
+		public ExpressionStatement AddStatement(Expression expression)
 		{
-			mStatements.Add(statement);
-			return statement;
+			return mStatements.AddStatement(expression);
 		}
 
-		public Switch AddSwitch(Expression condition)
+		public IfElse AddIfElse(Expression condition, Statement trueStatement, Statement falseStatement)
 		{
-			return AddStatement(new Switch(condition));
+			return mStatements.AddIfElse(condition, trueStatement, falseStatement);
 		}
 
 		public Return AddReturn(Expression result)
 		{
-			return AddStatement(new Return(result));
+			return mStatements.AddReturn(result);
+		}
+
+		public Switch AddSwitch(Expression condition)
+		{
+			return mStatements.AddSwitch(condition);
+		}
+
+		public Throw AddThrow(Expression exception)
+		{
+			return mStatements.AddThrow(exception);
 		}
 
 		public sealed override string ToString()

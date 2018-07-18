@@ -169,7 +169,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 			else
 			{
 				builder.Append('\t', indent);
-				builder.Append(class_.ClassType.GetKeyword()).Append(class_.Identifier).Append('\n');
+				builder.Append(class_.ClassType.GetKeyword()).Append(" ").Append(class_.Identifier).Append('\n');
 			}
 
 			builder.Append('\t', indent);

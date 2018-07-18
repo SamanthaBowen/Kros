@@ -37,6 +37,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		IClassDefinition Definition { get; }
 		ClassType ClassType { get; set; }
 
+		IMemberVariableDeclaration GetVariable(Identifier identifier);
+		IMemberFunctionDeclarationGroup GetFunctionGroup(Identifier identifier);
+
 		IClassDefinition Define();
 	}
 }

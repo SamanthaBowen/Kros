@@ -21,14 +21,14 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			CppType = cpp;
 		}
 
-		public Cpp.Statement MakeReadStatement(Cpp.Expression blobReader, Cpp.Expression inRef)
+		public void AppendReadStatements(Cpp.Body body, Cpp.Expression blobReader, Cpp.Expression inRef)
 		{
-			return blobReader.Access(Protocol.Cpp.LowProtocol.BlobReaderRead).Call(inRef);
+			body.AddStatement(blobReader.Access(Protocol.Cpp.LowProtocol.BlobReaderRead).Call(inRef));
 		}
 
-		public Cpp.Statement MakeWriteStatement(Cpp.Expression blobWriter, Cpp.Expression outValue)
+		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression blobWriter, Cpp.Expression outValue)
 		{
-			return blobWriter.Access(Protocol.Cpp.LowProtocol.BlobWriterWrite).Call(outValue);
+			body.AddStatement(blobWriter.Access(Protocol.Cpp.LowProtocol.BlobWriterWrite).Call(outValue));
 		}
 	}
 }

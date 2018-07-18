@@ -7,7 +7,7 @@ using Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 {
 	public class XidTypeTranslation :
-	IDataTypeTranslation<X11.XidType, Cpp.IType>
+		IDataTypeTranslation<X11.XidType, Cpp.IType>
 	{
 		public ProtocolTranslation Protocol { get; private set; }
 		public X11.XidType X11Type { get; private set; }
@@ -24,16 +24,16 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			CppType = mCppClass.MakePointerType();
 		}
 
-		public Cpp.Statement MakeReadStatement(Cpp.Expression blobReader, Cpp.Expression inRef)
+		public void AppendReadStatements(Cpp.Body body, Cpp.Expression blobReader, Cpp.Expression inRef)
 		{
-			// TODO: Return "throw std::logic_error();".
-			throw new NotImplementedException();
+			// TODO: Implement for real.
+			body.AddThrow(Protocol.CppEnvironment.StdLogicError.Construct());
 		}
 
-		public Cpp.Statement MakeWriteStatement(Cpp.Expression blobWriter, Cpp.Expression outValue)
+		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression blobWriter, Cpp.Expression outValue)
 		{
-			// TODO: Return "throw std::logic_error();".
-			throw new NotImplementedException();
+			// TODO: Implement for real.
+			body.AddThrow(Protocol.CppEnvironment.StdLogicError.Construct());
 		}
 	}
 }

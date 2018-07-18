@@ -1,0 +1,39 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+
+using Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
+
+namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
+{
+	public class EnumTranslation :
+		IDataTypeTranslation<X11.Enum, Cpp.IDeclaredEnum>
+	{
+		// TODO: global std::string to_string(GeneratedEnum obj);
+
+		public ProtocolTranslation Protocol { get; private set; }
+		public X11.Enum X11Type { get; private set; }
+		public Cpp.IDeclaredEnum CppType { get; private set; }
+
+		internal EnumTranslation(ProtocolTranslation protocol, X11.Enum x11)
+		{
+			Protocol = protocol;
+			X11Type = x11;
+			CppType = protocol.Cpp.UnicornAuxX11.Namespace.Definition.CreateEnumClass(protocol.GetCppId(x11));
+			CppType.Define();
+
+			foreach (var value in x11.Values)
+				CppType.Definition.AddValue(value.Name, value.Value);
+		}
+
+		public void AppendReadStatements(Cpp.Body body, Cpp.Expression blobReader, Cpp.Expression inRef)
+		{
+			throw new NotSupportedException();
+		}
+
+		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression blobWriter, Cpp.Expression outValue)
+		{
+			throw new NotSupportedException();
+		}
+	}
+}

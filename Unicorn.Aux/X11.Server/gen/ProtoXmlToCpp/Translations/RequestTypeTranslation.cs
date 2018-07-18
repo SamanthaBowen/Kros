@@ -28,8 +28,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 				}
 			}
 
-			foreach (var member in X11Type.Members)
-				Translate(member);
+			TranslateMembers();
 		}
 
 		private void Translate(X11.ReplyType replyType)

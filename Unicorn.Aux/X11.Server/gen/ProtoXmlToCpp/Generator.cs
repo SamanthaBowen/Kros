@@ -24,6 +24,16 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 				throw new NotSupportedException();
 		}
 
+		public string GenerateCpp(X11.IType x11)
+		{
+			var cpp = mTranslation.ToCpp(x11);
+
+			if (cpp is Cpp.IGlobalDeclaration)
+				return GenerateCpp((Cpp.IGlobalDeclaration)cpp);
+			else
+				throw new NotSupportedException();
+		}
+
 		public string GenerateMajorOpcodeHpp()
 		{
 			return GenerateHpp(mTranslation.CppMajorOpcode, mTranslation.CppMajorOpcodeToString);

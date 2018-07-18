@@ -10,7 +10,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	{
 		public Expression ConditionValue { get; set; }
 
-		public SwitchCase(Expression conditionValue)
+		internal SwitchCase(Switch parent, Expression conditionValue) :
+			base(parent)
 		{
 			ConditionValue = conditionValue;
 		}
@@ -22,10 +23,10 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			builder.Append('\t', indent);
 			builder.Append("case ").Append(ConditionValue.GetName(scope)).Append(":");
 
-			foreach (var statement in mStatements)
-				builder.Append('\n').Append(statement.ToString(scope, indent + 1));
+			if (mStatements.Statements.Any())
+				builder.Append('\n').Append(mStatements.ToString(scope, indent + 1));
 
-			if (Breaks && !(mStatements.LastOrDefault() is Return))
+			if (Breaks && !(mStatements.Statements.LastOrDefault() is Return))
 				builder.Append('\n').Append(new Break().ToString(scope, indent + 1));
 
 			return builder.ToString();

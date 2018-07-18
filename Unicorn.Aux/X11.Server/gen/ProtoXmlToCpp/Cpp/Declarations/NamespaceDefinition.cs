@@ -58,6 +58,16 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return child;
 		}
 
+		public GlobalClassTemplate CreateClassTemplate(Identifier identifier, ClassType classType, params KeyValuePair<Identifier, ITemplateParameterType>[] parameters)
+		{
+			var child = CreateClassTemplate(identifier, classType);
+
+			foreach (var param in parameters)
+				child.AddTemplateParameter(param.Key, param.Value);
+
+			return child;
+		}
+
 		public GlobalClassTemplate CreateStructTemplate(Identifier identifier)
 		{
 			return CreateClassTemplate(identifier, ClassType.Struct);
@@ -106,6 +116,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 
 			mChildren.Add(child);
 			return child;
+		}
+
+		public GlobalFunctionTemplate CreateFunctionTemplate(Identifier identifier, params KeyValuePair<Identifier, ITemplateParameterType>[] templateParameters)
+		{
+			return CreateFunctionTemplate(identifier, (IEnumerable<KeyValuePair<Identifier, ITemplateParameterType>>)templateParameters);
 		}
 
 		internal GlobalFunctionGroup GetOrCreateFunctionGroup(Identifier identifier)

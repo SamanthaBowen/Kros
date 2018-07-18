@@ -18,7 +18,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 
 		public static new bool GetIsXmlName(XName xmlName)
 		{
-			if (xmlName == EventRealType.XmlName)
+			if (xmlName == EventOriginalType.XmlName)
 				return true;
 			else if (xmlName == EventTypeAlias.XmlName)
 				return true;
@@ -30,10 +30,10 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 		{
 			var xmlName = xml.Name;
 
-			if (xmlName == EventRealType.XmlName)
-				return new EventRealType(protocol, xml);
+			if (xmlName == EventOriginalType.XmlName)
+				return new EventOriginalType(protocol, xml);
 			else if (xmlName == EventTypeAlias.XmlName)
-				return new EventTypeAlias(xml);
+				return new EventTypeAlias(protocol, xml);
 			else
 				throw new NotSupportedException("Not a supported Type.");
 		}

@@ -11,6 +11,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 
 		ClassBase AddBase(IClass type, Accessibility accessibility = Accessibility.Public);
 
+		IMemberVariableDeclaration GetVariable(Identifier identifier);
 		IMemberFunctionDeclarationGroup GetFunctionGroup(Identifier identifier);
 
 		IMemberClassDeclaration CreateClass(Identifier identifier, ClassType classType, Accessibility accessibility);
@@ -42,6 +43,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		where TMemberFunctionTemplateDeclaration : IMemberFunctionTemplateDeclaration
 		where TMemberFunctionDeclarationGroup : IMemberFunctionDeclarationGroup
 	{
+		new TMemberVariableDeclaration GetVariable(Identifier identifier);
 		new TMemberFunctionDeclarationGroup GetFunctionGroup(Identifier identifier);
 
 		new TMemberClassDeclaration CreateClass(Identifier identifier, ClassType classType, Accessibility accessibility);

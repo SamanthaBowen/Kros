@@ -6,8 +6,9 @@ using Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 {
-	public abstract class StructoidTranslation<TX11, TCpp>
-		where TX11 : X11.Structoid
+	public abstract class StructoidTranslation<TX11, TCpp> :
+		IDataTypeTranslation<X11.IStructoid, Cpp.IDeclaredClass>
+		where TX11 : X11.IStructoid
         where TCpp : Cpp.IDeclaredClass
 	{
 		private Cpp.IDeclaredMemberFunction mRead;
@@ -16,12 +17,29 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		private Cpp.IDeclaredMemberFunction mWrite;
 		private Cpp.Parameter mWriteWriterParam;
 		private Cpp.Parameter mWriteOutParam;
+		private List<IDataMemberTranslation<X11.Member>> mMemberTranslations = new List<IDataMemberTranslation<X11.Member>>();
 
 		public ProtocolTranslation Protocol { get; private set; }
 		public TX11 X11Type { get; private set; }
 		public TCpp CppType { get; private set; }
 
-		int mPadCount = 0;
+		X11.IStructoid IDataTypeTranslation<X11.IStructoid, Cpp.IDeclaredClass>.X11Type
+		{
+			get
+			{
+				return X11Type;
+			}
+		}
+
+		Cpp.IDeclaredClass IDataTypeTranslation<X11.IStructoid, Cpp.IDeclaredClass>.CppType
+		{
+			get
+			{
+				return CppType;
+			}
+		}
+
+		uint mPadCount = 0;
 
 		protected StructoidTranslation(ProtocolTranslation protocol, TX11 x11, TCpp cpp)
 		{
@@ -53,30 +71,45 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			mWrite.Define();
 		}
 
-		protected int GenerateNewPadNumber()
+		protected void TranslateMembers()
+		{
+			foreach (var member in X11Type.Members)
+				Translate(member);
+
+			foreach (var member in mMemberTranslations)
+			{
+				member.AppendReadStatements(mRead.Definition.Body, mReadReaderParam.Refer(), mReadInParam.Refer());
+				member.AppendWriteStatements(mWrite.Definition.Body, mWriteWriterParam.Refer(), mWriteOutParam.Refer());
+			}
+		}
+
+		public void AppendReadStatements(Cpp.Body body, Cpp.Expression blobReader, Cpp.Expression inRef)
+		{
+			body.AddStatement(CppType.GetFunctionGroup("Read").Refer().Call(blobReader, inRef));
+		}
+
+		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression blobWriter, Cpp.Expression outValue)
+		{
+			body.AddStatement(CppType.GetFunctionGroup("Write").Refer().Call(blobWriter, outValue));
+		}
+
+		protected uint GenerateNewPadNumber()
 		{
 			return mPadCount++;
 		}
 
-		protected void Translate(X11.Member member)
-		{
-			Translate(member, false);
-
-			// TODO: Translate to C++ Member Variable and C++ Read/Write Statements
-		}
-
-		private void Translate(X11.Member member, bool optional)
+		private void Translate(X11.Member member)
 		{
 			if (member is X11.ExpressedField)
-				Translate((X11.ExpressedField)member, optional);
+				throw new NotImplementedException();
 			else if (member is X11.Field)
-				Translate((X11.Field)member, optional);
+				Translate((X11.Field)member);
 			else if (member is X11.List)
-				Translate((X11.List)member, optional);
+				Translate((X11.List)member);
 			else if (member is X11.Pad)
 				Translate((X11.Pad)member);
 			else if (member is X11.Switch)
-				Translate((X11.Switch)member, optional);
+				Translate((X11.Switch)member);
 			else
 				throw new NotSupportedException();
 		}
@@ -93,62 +126,24 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			CppType.Definition.CreateVariable(Protocol.GetCppPrivateFieldId(field.Name), type);
 		}
 
-		private void Translate(X11.Field field, bool optional)
+		private void Translate(X11.Field field)
 		{
-			if (optional)
-				throw new NotImplementedException();
-
-			var fieldTypeTranslation = Protocol.GetTranslation(field.Type);
-
-			if (field.AltEnum != null)
-				throw new NotImplementedException();
-
-			if ((field.Enum != null) || (field.Mask != null))
-			{
-
-			}
-
-			CppType.Definition.CreateVariable(Protocol.GetCppPrivateFieldId(field.Name), fieldTypeTranslation.CppType);
-
-			mRead.Definition.Body.AddStatement(fieldTypeTranslation.MakeReadStatement(mReadReaderParam.Refer(), mReadInParam.Refer()));
-			mWrite.Definition.Body.AddStatement(fieldTypeTranslation.MakeWriteStatement(mWriteWriterParam.Refer(), mWriteOutParam.Refer()));
+			mMemberTranslations.Add(new FieldTranslation(this, field));
 		}
 
-		private void Translate(X11.List list, bool optional)
+		private void Translate(X11.List list)
 		{
-			Cpp.IType type;
-			int count;
-
-			if ((list.Count != null) && (list.Count.TryEvaluate(out count)))
-				type = Protocol.ToCpp(list.ElementType).MakeArrayType(count);
-			else
-				type = Protocol.GetCppType(list);
-
-			if (optional)
-				type = Protocol.CppEnvironment.StdOptional.MakeInstance(type);
-
-			CppType.Definition.CreateVariable(Protocol.GetCppPrivateFieldId(list.Name), type);
+			mMemberTranslations.Add(new ListTranslation(this, list));
 		}
 
 		protected virtual void Translate(X11.Pad pad)
 		{
-			if (pad.Size.HasValue)
-				CppType.Definition.CreateVariable("mPad" + GenerateNewPadNumber(), Protocol.CppEnvironment.UInt8.MakeArrayType(pad.Size.Value));
-			else if (pad.Align.HasValue)
-			{
-				// TODO: For serialization.
-			}
-			else
-				throw new NotSupportedException();
+			mMemberTranslations.Add(new PadTranslation(this, pad, GenerateNewPadNumber()));
 		}
 
-		private void Translate(X11.Switch switch_, bool optional)
+		private void Translate(X11.Switch switch_)
 		{
-			if (optional)
-				throw new NotSupportedException("Can't have Switch within Switch.");
-
-			foreach (var case_ in switch_.Cases)
-				Translate(case_.Member, true);
+			mMemberTranslations.Add(new SwitchTranslation(this, switch_));
 		}
 	}
 }

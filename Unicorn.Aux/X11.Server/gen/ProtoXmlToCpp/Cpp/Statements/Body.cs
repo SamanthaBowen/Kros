@@ -1,22 +1,25 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class Body :
-		Statement
+		LocalScopeStatement
 	{
-		private List<Statement> mStatements;
+		private StatementSequence mStatements;
 
-		public Body()
+		internal Body(INameableScope parent, uint id) :
+			base(parent, id)
 		{
-			mStatements = new List<Statement>();
+			mStatements = new StatementSequence(this);
 		}
 
-		public Body(params Statement[] statements)
+		internal Body(INameableScope parent, uint id, params Statement[] statements) :
+			base(parent, id)
 		{
-			mStatements = new List<Statement>(statements);
+			mStatements = new StatementSequence(this, statements);
 		}
 
 		public sealed override string ToString(IScope scope, int indent)
@@ -26,8 +29,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			builder.Append('\t', indent);
 			builder.Append("{").Append('\n');
 
-			foreach (var statement in mStatements)
-				builder.Append(statement.ToString(scope, indent + 1)).Append('\n');
+			if (mStatements.Statements.Any())
+				builder.Append(mStatements.ToString(scope, indent + 1)).Append('\n');
 
 			builder.Append('\t', indent);
 			builder.Append("}");
@@ -35,21 +38,42 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return builder.ToString();
 		}
 
+		/*
 		public T AddStatement<T>(T statement)
 			where T : Statement
 		{
-			mStatements.Add(statement);
-			return statement;
+			return mStatements.AddStatement(statement);
+		}
+		*/
+
+		public ExpressionStatement AddStatement(Expression expression)
+		{
+			return mStatements.AddStatement(expression);
 		}
 
-		public Switch AddSwitch(Expression condition)
+		public Body AddBody()
 		{
-			return AddStatement(new Switch(condition));
+			return mStatements.AddBody();
+		}
+
+		public DeclareLocalVariable AddDeclareVariable(Identifier identifier, IType type)
+		{
+			return mStatements.AddDeclareVariable(identifier, type);
 		}
 
 		public Return AddReturn(Expression result)
 		{
-			return AddStatement(new Return(result));
+			return mStatements.AddReturn(result);
+		}
+
+		public Switch AddSwitch(Expression condition)
+		{
+			return mStatements.AddSwitch(condition);
+		}
+
+		public Throw AddThrow(Expression exception)
+		{
+			return mStatements.AddThrow(exception);
 		}
 	}
 }

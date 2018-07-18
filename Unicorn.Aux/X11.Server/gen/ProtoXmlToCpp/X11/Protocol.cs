@@ -73,6 +73,22 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 			}
 		}
 
+		public IReadOnlyDictionary<byte, EventType> EventTypesByResponseType
+		{
+			get
+			{
+				return mEventTypes.ToDictionary((x) => x.ResponseType);
+			}
+		}
+
+		public IReadOnlyDictionary<string, EventOriginalType> EventOriginalTypesByName
+		{
+			get
+			{
+				return mEventTypes.Where((x) => x is EventOriginalType).Cast<EventOriginalType>().ToDictionary((x) => x.Name);
+			}
+		}
+
 		public IReadOnlyDictionary<string, Type> TypesByName
 		{
 			get

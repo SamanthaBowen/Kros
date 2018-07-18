@@ -5,6 +5,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	public abstract class Expression :
 		ITemplateArgument
 	{
+		public static implicit operator Expression(int value)
+		{
+			return new Literal(value);
+		}
+
 		public static BinaryOperation operator *(Expression left, Expression right)
 		{
 			return new BinaryOperation(left, BinaryOperator.Multiply, right);
@@ -46,6 +51,16 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		}
 
 		public abstract string GetName(IScope scope, Precedence precedence);
+
+		public BinaryOperation MakeAssign(Expression right)
+		{
+			return new BinaryOperation(this, BinaryOperator.Assign, right);
+		}
+
+		public Dereference MakeDereference()
+		{
+			return new Dereference(this);
+		}
 
 		public BinaryOperation MakeLessThan(Expression right)
 		{

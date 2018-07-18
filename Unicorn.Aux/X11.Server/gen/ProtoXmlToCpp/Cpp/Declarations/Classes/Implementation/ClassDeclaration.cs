@@ -44,7 +44,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 
 		public ClassType ClassType { get; set; }
 
-		INameableScope IScoped<INameableScope>.Parent
+		IScope IScoped<IScope>.Parent
 		{
 			get
 			{
@@ -126,9 +126,24 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return Define();
 		}
 
+		public TMemberVariableDeclaration GetVariable(Identifier identifier)
+		{
+			return Definition.GetVariable(identifier);
+		}
+
+		IMemberVariableDeclaration IClassDeclaration.GetVariable(Identifier identifier)
+		{
+			return GetVariable(identifier);
+		}
+
 		public TMemberFunctionDeclarationGroup GetFunctionGroup(Identifier identifier)
 		{
 			return Definition.GetFunctionGroup(identifier);
+		}
+
+		IMemberFunctionDeclarationGroup IClassDeclaration.GetFunctionGroup(Identifier identifier)
+		{
+			return GetFunctionGroup(identifier);
 		}
 
 		internal abstract TMemberClassDeclaration ConstructClass(Identifier identifier, ClassType classType, Accessibility accessibility);

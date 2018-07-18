@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
@@ -18,8 +19,15 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public readonly Primitive UInt64 = new Primitive("uint64_t");
 
 		public readonly Primitive Int = new Primitive("int");
+		public readonly Primitive Size = new Primitive("size_t");
 
 		public readonly Namespace Std = new Namespace("std");
+
+		// General
+		public readonly GlobalFunctionGroup StdGet;
+
+		// <arrray>
+		public readonly IClassTemplate StdArray;
 
 		// <stdexcept>
 		public readonly IClass StdLogicError;
@@ -30,6 +38,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public readonly IClass StdU32String;
 		public readonly GlobalFunctionGroup StdToString;
 
+		// <variant>
+		public readonly IClassTemplate StdVariant;
+
 		public readonly IClassTemplate StdVector;
 		public readonly IClassTemplate StdOptional;
 		public readonly IClassTemplate StdSharedPtr;
@@ -37,6 +48,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public Environment()
 		{
 			Std.Define();
+
+			StdArray = Std.Definition.CreateClassTemplate("array");
+			// TODO: Add Template Params
 
 			StdLogicError = Std.Definition.CreateClass("logic_error");
 
@@ -47,9 +61,21 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			Std.Definition.CreateFunction("to_string", StdString).AddParameter("value", Int);
 			StdToString = Std.GetFunctionGroup("to_string");
 
+			StdVariant = Std.Definition.CreateClassTemplate("variant");
+			// TODO: Add Template Parameters.
+			Std.Definition.CreateFunctionTemplate
+			(
+				"get",
+				new KeyValuePair<Identifier, ITemplateParameterType>("I", Size),
+				new KeyValuePair<Identifier, ITemplateParameterType>("Types", new TypenameType().MakeTemplateVariadic())
+			);
+
 			StdVector = Std.Definition.CreateClassTemplate("vector");
 			StdOptional = Std.Definition.CreateClassTemplate("optional");
 			StdSharedPtr = Std.Definition.CreateClassTemplate("shared_ptr");
+			// TODO: Add Template Parameters.
+
+			StdGet = Std.GetFunctionGroup("get");
 		}
 
 		public IType GetEnumAutoUnderlyingType(int min, int max)

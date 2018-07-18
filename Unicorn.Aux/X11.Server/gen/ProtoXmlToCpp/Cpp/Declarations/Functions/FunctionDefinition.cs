@@ -8,11 +8,12 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	{
 		private IFunctionDeclaration mDeclaration;
 
-		public Body Body { get; private set; } = new Body();
+		public Body Body { get; private set; }
 
 		internal FunctionDefinition(IFunctionDeclaration declaration)
 		{
 			mDeclaration = declaration;
+			Body = new Body(mDeclaration, 0);
 		}
 
 		/* TODO:

@@ -10,11 +10,14 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		<
 			DeclaredMemberClass,
 			DeclaredMemberEnum,
-			DeclaredMemberVariable,
+			IDeclaredMemberVariable,
 			IDeclaredMemberFunction,
 			IDeclaredMemberFunctionTemplate,
 			IDeclaredMemberFunctionGroup
 		>
 		Definition { get; }
+
+		new IDeclaredMemberVariable GetVariable(Identifier identifier);
+		new IDeclaredMemberFunctionGroup GetFunctionGroup(Identifier identifier);
 	}
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
@@ -7,7 +8,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 	public class SwitchDefault :
 		SwitchSection
 	{
-		public SwitchDefault()
+		internal SwitchDefault(Switch parent) :
+			base(parent)
 		{
 		}
 
@@ -16,13 +18,13 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			var builder = new StringBuilder();
 
 			builder.Append('\t', indent);
-			builder.Append("default:").Append('\n');
+			builder.Append("default:");
 
-			foreach (var statement in mStatements)
-				builder.Append(statement.ToString(scope, indent + 1)).Append('\n');
+			if (mStatements.Statements.Any())
+				builder.Append('\n').Append(mStatements.ToString(scope, indent + 1));
 
 			if (Breaks)
-				builder.Append(new Break().ToString(scope, indent + 1));
+				builder.Append('\n').Append(new Break().ToString(scope, indent + 1));
 
 			return builder.ToString();
 		}

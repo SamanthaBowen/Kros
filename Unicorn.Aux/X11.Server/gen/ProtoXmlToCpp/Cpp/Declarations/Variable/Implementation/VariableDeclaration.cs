@@ -15,7 +15,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public Identifier Identifier { get; set; }
 		public IType Type { get; set; }
 
-		INameableScope IScoped<INameableScope>.Parent
+		IScope IScoped<IScope>.Parent
 		{
 			get
 			{

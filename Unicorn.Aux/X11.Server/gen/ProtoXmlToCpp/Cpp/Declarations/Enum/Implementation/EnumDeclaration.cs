@@ -15,7 +15,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public bool IsEnumClass { get; set; }
 		public IType UnderlyingType { get; set; }
 
-		INameableScope IScoped<INameableScope>.Parent
+		IScope IScoped<IScope>.Parent
 		{
 			get
 			{

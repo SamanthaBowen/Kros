@@ -14,7 +14,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		public Cpp.GlobalClass CppType { get; private set; }
 
 		private IDataTypeTranslation<X11.IType, Cpp.IType> mValueTypeTranslation;
-		private Cpp.DeclaredMemberVariable mValueVariable;
+		private Cpp.IDeclaredMemberVariable mValueVariable;
 
 		public AliasTranslation(ProtocolTranslation protocol, X11.TypeAlias x11)
 		{
@@ -29,14 +29,14 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 				CppType.Definition.CreateVariable("mValue", mValueTypeTranslation.CppType, Accessibility.Private);
 		}
 
-		public Cpp.Statement MakeReadStatement(Cpp.Expression blobReader, Cpp.Expression inRef)
+		public void AppendReadStatements(Cpp.Body body, Cpp.Expression blobReader, Cpp.Expression inRef)
 		{
-			return mValueTypeTranslation.MakeReadStatement(blobReader, mValueTypeTranslation.CppType.MakeReferenceType().Construct(inRef));
+			mValueTypeTranslation.AppendReadStatements(body, blobReader, mValueTypeTranslation.CppType.MakeReferenceType().Construct(inRef));
 		}
 
-		public Cpp.Statement MakeWriteStatement(Cpp.Expression blobWriter, Cpp.Expression outValue)
+		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression blobWriter, Cpp.Expression outValue)
 		{
-			return mValueTypeTranslation.MakeWriteStatement(blobWriter, mValueTypeTranslation.CppType.Construct(outValue));
+			mValueTypeTranslation.AppendWriteStatements(body, blobWriter, mValueTypeTranslation.CppType.Construct(outValue));
 		}
 	}
 }

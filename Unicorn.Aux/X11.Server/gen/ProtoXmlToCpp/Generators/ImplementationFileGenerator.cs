@@ -36,6 +36,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 				return GetChildrenOfClass((IClassDeclaration)declaration);
 			else if (declaration is IFunctionDeclaration)
 				return new IDeclaration[0];
+			else if (declaration is IVariableDeclaration)
+				return new IDeclaration[0];
 			else
 				throw new NotImplementedException();
 		}
@@ -63,17 +65,21 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 			// Generate usings.
 
 			mScope.AddUsing(mCppEnvironment.Std);
+			// TODO: Add Using Unicorn::Utils
+			// TODO: Add Using Unicorn::Aux::X11
+			// TODO: Add Using Unicorn::Aux::X11::LowProtocol
+			// TODO: Add Using Unicorn::Aux::X11::Protocol
 
 			foreach (var defined in mDefineds)
 			{
-				INameableScope parent = defined.Parent;
+				IScope parent = defined.Parent;
 
 				while (parent != null)
 				{
 					if (parent is IScoped<INameableScope>)
 					{
 						if (parent is Namespace)
-							mScope.AddUsing(parent);
+							mScope.AddUsing((Namespace)parent);
 
 						parent = ((IScoped<INameableScope>)parent).Parent;
 					}
@@ -83,10 +89,10 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 			}
 
 			if (mScope.Usings.Any())
-				AppendUsings(builder, mScope).Append('\n');
+				AppendUsings(builder, mScope);
 
 			foreach (var defined in mDefineds)
-				AppendDefinition(builder, defined).Append('\n');
+				AppendDefinition(builder, defined);
 
 			return builder.ToString();
 		}
@@ -132,31 +138,69 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 				return builder;
 			else if (declaration is GlobalFunction)
 				return AppendGlobalFunctionDefinition(builder, (GlobalFunction)declaration);
+			else if (declaration is IDeclaredMemberFunction)
+				return AppendMemberFunctionDefinition(builder, (IDeclaredMemberFunction)declaration);
+			else if (declaration is IDeclaredMemberVariable)
+				return AppendMemberVariableDefinition(builder, (IDeclaredMemberVariable)declaration);
 			else
 				throw new NotImplementedException();
 		}
 
-		private StringBuilder AppendGlobalFunctionDefinition(StringBuilder buider, GlobalFunction function)
+		private StringBuilder AppendGlobalFunctionDefinition(StringBuilder builder, GlobalFunction function)
 		{
+			builder.Append('\n');
+
 			IType returnType = function.ReturnType;
 
-			buider.Append(returnType.GetName(mScope)).Append(" ").Append(returnType.Prefix);
+			builder.Append(returnType.GetName(mScope)).Append(" ").Append(returnType.Prefix);
 
 			if (function.Parent != null)
-				buider.Append(function.Parent.GetName(mScope)).Append("::").Append(function.Identifier);
+				builder.Append(function.Parent.GetName(mScope)).Append("::").Append(function.Identifier);
 			else
-				buider.Append(function.Identifier);
+				builder.Append(function.Identifier);
 
-			buider.Append(returnType.Suffix);
-			AppendParameters(buider, mScope, function.Parameters).Append('\n');
-			AppendBody(buider, function.Definition.Body, 0);
+			builder.Append(returnType.Suffix);
+			AppendParameters(builder, mScope, function.Parameters).Append('\n');
+			AppendBody(builder, function.Definition.Body, 0);
 
-			return buider;
+			return builder.Append('\n');
+		}
+
+		private StringBuilder AppendMemberFunctionDefinition(StringBuilder builder, IDeclaredMemberFunction function)
+		{
+			builder.Append('\n');
+
+			IType returnType = function.ReturnType;
+
+			builder.Append(returnType.GetName(mScope)).Append(" ").Append(returnType.Prefix);
+
+			if (function.Parent != null)
+				builder.Append(function.Parent.GetName(mScope)).Append("::").Append(function.Identifier);
+			else
+				builder.Append(function.Identifier);
+
+			builder.Append(returnType.Suffix);
+			AppendParameters(builder, new IntersectionScope(mScope, function.Parent), function.Parameters).Append('\n');
+			AppendBody(builder, function.Definition.Body, 0);
+
+			return builder.Append('\n');
+		}
+
+		private StringBuilder AppendMemberVariableDefinition(StringBuilder builder, IDeclaredMemberVariable variable)
+		{
+			// Non-Static Variables do not need a definition.
+			if (variable.IsStatic)
+			{
+				builder.Append('\n');
+				throw new NotImplementedException(); // .Append('\n')
+			}
+			else
+				return builder;
 		}
 
 		private StringBuilder AppendBody(StringBuilder builder, Body body, int indent)
 		{
-			return builder.Append(body.ToString(mScope, indent));
+			return builder.Append(body.ToString(new IntersectionScope(mScope, body), indent));
 		}
 	}
 }

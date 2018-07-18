@@ -4,9 +4,8 @@ using System.Xml.Linq;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 {
-	// TODO: Rename to EventOriginalType.
-	public class EventRealType :
-		EventType
+	public class EventOriginalType :
+		EventType, IStructoid
 	{
 		public static readonly XName XmlName = XName.Get("event");
 		private static readonly XName sNoSequenceNumberXmlName = XName.Get("no-sequence-number");
@@ -17,7 +16,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 
 		private Structure mStructure;
 
-		public EventRealType(Protocol protocol, XElement xml) :
+		public IEnumerable<Member> Members => mStructure.Members;
+
+		public EventOriginalType(Protocol protocol, XElement xml) :
 			base(xml)
 		{
 			mStructure = new Structure(protocol, xml);

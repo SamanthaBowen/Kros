@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
@@ -15,7 +16,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public FunctionDefinition Definition { get; private set; }
 		public IType ReturnType { get; set; }
 
-		INameableScope IScoped<INameableScope>.Parent
+		IScope IScoped<IScope>.Parent
 		{
 			get
 			{
@@ -57,6 +58,14 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 				return Identifier;
 			else
 				return Parent.GetName(scope) + "::" + Identifier;
+		}
+
+		public bool IsUsing(INameable nameable)
+		{
+			if ((nameable is Parameter) && Parameters.Contains((Parameter)nameable))
+				return true;
+
+			return Parent.IsUsing(nameable);
 		}
 
 		public Parameter AddParameter(Identifier name, IType type)

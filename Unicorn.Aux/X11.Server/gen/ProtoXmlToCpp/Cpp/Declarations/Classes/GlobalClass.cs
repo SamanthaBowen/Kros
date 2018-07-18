@@ -9,7 +9,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			Namespace,
 			DeclaredMemberClass,
 			DeclaredMemberEnum,
-			DeclaredMemberVariable,
+			IDeclaredMemberVariable,
 			IDeclaredMemberFunction,
 			IDeclaredMemberFunctionTemplate,
 			IDeclaredMemberFunctionGroup,
@@ -59,7 +59,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return new DeclaredMemberEnum(this, identifier, isEnumClass, underlyingType, accessibility);
 		}
 
-		internal override DeclaredMemberVariable ConstructVariable(Identifier identifier, IType type, bool isStatic, Accessibility accessibility)
+		internal override IDeclaredMemberVariable ConstructVariable(Identifier identifier, IType type, bool isStatic, Accessibility accessibility)
 		{
 			return new DeclaredMemberVariable(this, identifier, type, isStatic, accessibility);
 		}

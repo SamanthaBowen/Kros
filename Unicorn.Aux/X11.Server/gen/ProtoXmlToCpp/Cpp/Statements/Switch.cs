@@ -5,13 +5,14 @@ using System.Text;
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class Switch :
-		Statement
+		LocalScopeStatement
 	{
-		public Expression Condition { get; set; }
-
 		private List<SwitchSection> mSections = new List<SwitchSection>();
 
-		public Switch(Expression condition)
+		public Expression Condition { get; set; }
+
+		internal Switch(ILocalScope parent, uint id, Expression condition) :
+			base(parent, id)
 		{
 			Condition = condition;
 		}
@@ -37,7 +38,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 
 		public SwitchCase AddCase(Expression conditionValue)
 		{
-			var section = new SwitchCase(conditionValue);
+			var section = new SwitchCase(this, conditionValue);
 
 			mSections.Add(section);
 			return section;
@@ -45,7 +46,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 
 		public SwitchDefault AddDefault()
 		{
-			var section = new SwitchDefault();
+			var section = new SwitchDefault(this);
 
 			mSections.Add(section);
 			return section;

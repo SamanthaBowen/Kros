@@ -47,6 +47,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		public readonly GlobalClass ProtocolRequest;
 		public readonly GlobalClass ProtocolResponse;
 		public readonly GlobalClass ProtocolReply;
+		public readonly GlobalClass ProtocolEvent;
+		public readonly GlobalClassTemplate ProtocolAlternative;
 
 		internal PregeneratedUnicornAuxX11(Cpp.Environment env, Namespace unicornAuxX11)
 		{
@@ -61,6 +63,15 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			ProtocolRequest = Protocol.Definition.CreateClass("Request");
 			ProtocolResponse = Protocol.Definition.CreateClass("Response");
 			ProtocolReply = Protocol.Definition.CreateClass("Reply");
+			ProtocolEvent = Protocol.Definition.CreateClass("Event");
+
+			ProtocolAlternative =
+				Protocol.Definition.CreateClassTemplate
+				(
+					"Alternative", ClassType.Class,
+					new KeyValuePair<Identifier, ITemplateParameterType>("TClass", new TypenameType()),
+					new KeyValuePair<Identifier, ITemplateParameterType>("TAltEnum", new TypenameType())
+				);
 		}
 	}
 

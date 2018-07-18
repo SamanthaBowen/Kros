@@ -10,9 +10,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 		public static readonly XName XmlName = XName.Get("eventcopy");
 		private static readonly XName sAliasXmlName = XName.Get("ref");
 
-		public string Alias { get; private set; }
+		public EventOriginalType Alias { get; private set; }
 
-		public EventTypeAlias(XElement xml) :
+		public EventTypeAlias(Protocol protocol, XElement xml) :
 			base(xml)
 		{
 			HashSet<XName> unknownAttributeNames = new HashSet<XName>();
@@ -23,7 +23,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 				var attributeName = attribute.Name;
 
 				if (attributeName == sAliasXmlName)
-					Alias = attribute.Value;
+					Alias = protocol.EventOriginalTypesByName[attribute.Value];
 				else if (!EventType.SupportsAttribute(attributeName))
 					unknownAttributeNames.Add(attributeName);
 			}

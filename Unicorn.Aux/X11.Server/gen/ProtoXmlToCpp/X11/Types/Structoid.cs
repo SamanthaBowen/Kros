@@ -5,7 +5,7 @@ using System.Xml.Linq;
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 {
 	public abstract class Structoid :
-		Type
+		Type, IStructoid
 	{
 		protected static new bool SupportsAttribute(XName attributeName)
 		{

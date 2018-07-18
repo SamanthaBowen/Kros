@@ -52,6 +52,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 
 		private List<ClassBase> mBases = new List<ClassBase>();
 		private List<IMemberDeclaration> mMembers = new List<IMemberDeclaration>();
+		private Dictionary<Identifier, TMemberVariableDeclaration> mVariables =
+			new Dictionary<Identifier, TMemberVariableDeclaration>();
 		private Dictionary<Identifier, TMemberFunctionDeclarationGroupImpl> mFunctionGroups =
 			new Dictionary<Identifier, TMemberFunctionDeclarationGroupImpl>();
 
@@ -104,6 +106,16 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 
 			mBases.Add(declaration);
 			return declaration;
+		}
+
+		public TMemberVariableDeclaration GetVariable(Identifier identifier)
+		{
+			return mVariables[identifier];
+		}
+
+		IMemberVariableDeclaration IClassDefinition.GetVariable(Identifier identifier)
+		{
+			return GetVariable(identifier);
 		}
 
 		public TMemberFunctionDeclarationGroup GetFunctionGroup(Identifier identifier)
@@ -162,6 +174,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			var declaration = mDeclaration.ConstructVariable(identifier, type, isStatic, accessibility);
 
 			mMembers.Add(declaration);
+			mVariables.Add(identifier, declaration);
 			return declaration;
 		}
 

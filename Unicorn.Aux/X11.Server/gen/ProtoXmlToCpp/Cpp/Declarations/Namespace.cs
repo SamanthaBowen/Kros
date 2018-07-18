@@ -15,7 +15,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public Identifier Identifier { get; set; }
 		public NamespaceDefinition Definition { get; private set; } = null;
 
-		INameableScope IScoped<INameableScope>.Parent
+		IScope IScoped<IScope>.Parent
 		{
 			get
 			{
@@ -66,12 +66,12 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 
 		public Namespace GetNamespace(Identifier identifier)
 		{
-			return Definition?.Children.FirstOrDefault((x) => (x.Identifier == identifier) && (x is Namespace)) as Namespace;
+			return Definition.Children.FirstOrDefault((x) => (x.Identifier == identifier) && (x is Namespace)) as Namespace;
 		}
 
 		public GlobalFunctionGroup GetFunctionGroup(Identifier identifier)
 		{
-			return Definition?.GetFunctionGroup(identifier);
+			return Definition.GetFunctionGroup(identifier);
 		}
 	}
 }

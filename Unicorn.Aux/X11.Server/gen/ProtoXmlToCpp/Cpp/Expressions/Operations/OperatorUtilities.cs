@@ -57,6 +57,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		BitwiseOr,              // A |  B
 		LogicalAnd,             // A && B
 		LogicalOr,              // A || B
+		Assign,					// A = B
 	}
 
 	public static class OperatorUtilities
@@ -131,6 +132,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 					return OperatorCategory.LogicalAnding;
 				case BinaryOperator.LogicalOr:
 					return OperatorCategory.LogicalOring;
+				case BinaryOperator.Assign:
+					return OperatorCategory.CTA;
 				default:
 					throw new ArgumentException();
 			}
@@ -184,6 +187,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 					return "&&";
 				case BinaryOperator.LogicalOr:
 					return "||";
+				case BinaryOperator.Assign:
+					return "=";
 				default:
 					throw new ArgumentException();
 			}

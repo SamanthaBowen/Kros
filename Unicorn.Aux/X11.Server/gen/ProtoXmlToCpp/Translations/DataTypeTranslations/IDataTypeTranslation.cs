@@ -6,10 +6,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		where TX11Type : X11.IType
         where TCppType : Cpp.IType
 	{
+		ProtocolTranslation Protocol { get; }
 		TX11Type X11Type { get; }
 		TCppType CppType { get; }
 
-		Cpp.Statement MakeReadStatement(Cpp.Expression blobReader, Cpp.Expression inRef);
-		Cpp.Statement MakeWriteStatement(Cpp.Expression blobWriter, Cpp.Expression outValue);
+		void AppendReadStatements(Cpp.Body body, Cpp.Expression blobReader, Cpp.Expression inRef);
+		void AppendWriteStatements(Cpp.Body body, Cpp.Expression blobWriter, Cpp.Expression outValue);
 	}
 }

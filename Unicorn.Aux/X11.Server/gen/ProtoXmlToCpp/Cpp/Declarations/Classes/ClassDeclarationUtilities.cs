@@ -125,7 +125,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		public static V CreateVariable<C, E, V, F, FT, FG>
 		(
 			this IClassDefinition<C, E, V, F, FT, FG> definition,
-			Identifier identifier, IType type, Accessibility accessibility
+			Identifier identifier, IType type, Accessibility accessibility = Accessibility.Default
 		)
 			where C : IMemberClassDeclaration
 			where E : IMemberEnumDeclaration

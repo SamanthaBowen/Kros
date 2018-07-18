@@ -3,10 +3,12 @@
 
 #include <vector>
 #include <boost/endian/conversion.hpp>
-#include <Unicorn/Utils/array_proxy.hpp>
 
-#include "Unicorn/Aux/X11/MajorOpcode.hpp"
-#include "Unicorn/Aux/X11/ResponseType.hpp"
+#include <Unicorn/Utils/array_proxy.hpp>
+#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
+
+#include "Unicorn/Aux/X11/Protocol/MajorOpcode.hpp"
+#include "Unicorn/Aux/X11/Protocol/ResponseType.hpp"
 #include "Unicorn/Aux/X11/ErrorCode.hpp"
 #include "Blob.hpp"
 
@@ -37,8 +39,9 @@ namespace LowProtocol
 			void Write(uint16_t out);
 			void Write(uint32_t out);
 			void Write(uint64_t out);
-			void Write(MajorOpcode out);
-			void Write(ResponseType out);
+			void Write(const Graphics::Colors::Rgb<uint16_t> &out);
+			void Write(Protocol::MajorOpcode out);
+			void Write(Protocol::ResponseType out);
 			void Write(ErrorCode out);
 
 			template <typename T, size_t N>

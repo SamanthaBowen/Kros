@@ -1,9 +1,9 @@
 #include "Server.hpp"
 
 #include "Client.hpp"
-#include "RequestHandlers/DispatchingRequestHandler.hpp"
 #include "LowProtocol/RawRequest.hpp"
 #include "Protocol/Requests/UnknownRequest.hpp"
+#include "Protocol/RequestHandlers/DispatchingRequestHandler.hpp"
 #include "Protocol/UnknownReply.hpp"
 #include "Protocol/Errors/UnknownError.hpp"
 #include "Protocol/Events/UnknownEvent.hpp"

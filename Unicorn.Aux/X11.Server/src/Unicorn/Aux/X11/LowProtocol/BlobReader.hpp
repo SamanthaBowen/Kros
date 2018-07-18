@@ -3,11 +3,13 @@
 
 #include <vector>
 #include <boost/endian/conversion.hpp>
+
 #include <Unicorn/Utils/array_proxy.hpp>
 #include <Unicorn/Utils/unique_any_ptr.hpp>
+#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
 
-#include "Unicorn/Aux/X11/MajorOpcode.hpp"
-#include "Unicorn/Aux/X11/ResponseType.hpp"
+#include "Unicorn/Aux/X11/Protocol/MajorOpcode.hpp"
+#include "Unicorn/Aux/X11/Protocol/ResponseType.hpp"
 #include "Unicorn/Aux/X11/ErrorCode.hpp"
 #include "Blob.hpp"
 
@@ -40,8 +42,9 @@ namespace LowProtocol
 			void Read(uint16_t &in);
 			void Read(uint32_t &in);
 			void Read(uint64_t &in);
-			void Read(MajorOpcode &in);
-			void Read(ResponseType &in);
+			void Read(Graphics::Colors::Rgb<uint16_t> &in);
+			void Read(Protocol::MajorOpcode &in);
+			void Read(Protocol::ResponseType &in);
 			void Read(ErrorCode &in);
 
 			template <typename T, size_t N>

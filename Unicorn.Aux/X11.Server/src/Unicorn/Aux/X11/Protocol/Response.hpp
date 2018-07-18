@@ -1,7 +1,7 @@
 #ifndef Unicorn_Aux_X11_Protocol_Response_hpp
 #define Unicorn_Aux_X11_Protocol_Response_hpp
 
-#include "../ResponseType.hpp"
+#include "ResponseType.hpp"
 #include "Unicorn/Aux/X11/LowProtocol/RawResponse.hpp"
 
 namespace Unicorn

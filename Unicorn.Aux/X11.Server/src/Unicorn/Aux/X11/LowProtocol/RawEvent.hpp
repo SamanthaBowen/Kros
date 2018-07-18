@@ -22,7 +22,7 @@ namespace LowProtocol
 	*/
 	struct RawEvent
 	{
-		ResponseType Type;
+		Protocol::ResponseType Type;
 		Blob<1> Data0;
 		Blob<2> SequenceNumberPartBlob;
 		LowProtocol::Blob<28> Data1;

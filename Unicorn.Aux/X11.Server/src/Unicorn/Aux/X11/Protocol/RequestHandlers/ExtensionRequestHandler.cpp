@@ -2,11 +2,10 @@
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
+#include "Unicorn/Aux/X11/latin1.hpp"
 #include "Unicorn/Aux/X11/Client.hpp"
 #include "Unicorn/Aux/X11/Protocol/Request.hpp"
 #include "Unicorn/Aux/X11/LowProtocol/BlobReader.hpp"
-
-#include "../latin1.hpp"
 
 using namespace std;
 using namespace Unicorn::Utils::Text;

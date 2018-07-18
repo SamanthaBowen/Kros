@@ -5,7 +5,7 @@
 #include <unordered_set>
 
 #include "SetupHandler.hpp"
-#include "RequestHandler.hpp"
+#include "Protocol/RequestHandler.hpp"
 #include "Protocol/Request.hpp"
 #include "Protocol/Reply.hpp"
 #include "Protocol/Error.hpp"
@@ -34,7 +34,7 @@ namespace X11
 			std::unordered_set<Client*> mClients;
 
 			SetupHandler mSetupHandler;
-			std::unique_ptr<RequestHandler> mRequestHandler;
+			std::unique_ptr<Protocol::RequestHandler> mRequestHandler;
 
 			std::unique_ptr<Protocol::Request> Deserialize(const Client &client, const LowProtocol::RawRequest &request);
 			std::unique_ptr<Protocol::Reply> Deserialize(const Client &client, const LowProtocol::RawReply &reply);

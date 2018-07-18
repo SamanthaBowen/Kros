@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_RequestHandlers_DispatchingRequestHandler_hpp
-#define Unicorn_Aux_X11_RequestHandlers_DispatchingRequestHandler_hpp
+#ifndef Unicorn_Aux_X11_Protocol_RequestHandlers_DispatchingRequestHandler_hpp
+#define Unicorn_Aux_X11_Protocol_RequestHandlers_DispatchingRequestHandler_hpp
 
 #include <memory>
 #include <unordered_map>
@@ -10,6 +10,8 @@ namespace Unicorn
 namespace Aux
 {
 namespace X11
+{
+namespace Protocol
 {
 	class DispatchingRequestHandler :
 		public RequestHandler
@@ -22,6 +24,7 @@ namespace X11
 		private:
 			std::unordered_map<MajorOpcode, std::unique_ptr<RequestHandler>> mSubhandlers;
 	};
+}
 }
 }
 }

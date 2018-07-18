@@ -1,7 +1,7 @@
 #ifndef Unicorn_Aux_X11_LowProtocol_RawRequest_hpp
 #define Unicorn_Aux_X11_LowProtocol_RawRequest_hpp
 
-#include "../MajorOpcode.hpp"
+#include "../Protocol/MajorOpcode.hpp"
 #include "Blob.hpp"
 
 namespace Unicorn
@@ -22,7 +22,7 @@ namespace LowProtocol
 	struct RawRequest
 	{
 		uint64_t SequenceNumber;
-		MajorOpcode MajorOpcode;
+		Protocol::MajorOpcode MajorOpcode;
 		Blob<1> Data0;
 		Blob<LowProtocol::ArbitrarySize> Data1;
 	};

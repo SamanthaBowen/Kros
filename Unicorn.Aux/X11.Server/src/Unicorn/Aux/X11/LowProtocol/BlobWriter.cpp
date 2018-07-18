@@ -2,7 +2,10 @@
 
 using namespace std;
 using namespace boost::endian;
+
+using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Aux::X11::LowProtocol;
+using namespace Unicorn::Aux::X11::Protocol;
 
 BlobWriter::BlobWriter(boost::endian::order endian) :
 	mEndian(endian)
@@ -66,6 +69,16 @@ void BlobWriter::Write(uint64_t out)
 {
 	WriteImpl(&out);
 	to_channel_inplace(out);
+}
+
+void BlobWriter::Write(const Rgb<uint16_t> &out)
+{
+	Write(out.R);
+	Write(out.G);
+	Write(out.B);
+
+	uint16_t pad = numeric_limits<uint16_t>::max();
+	Write(pad);
 }
 
 void BlobWriter::Write(MajorOpcode out)

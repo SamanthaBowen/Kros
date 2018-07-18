@@ -3,8 +3,9 @@
 using namespace std;
 using namespace Unicorn::Aux;
 using namespace Unicorn::Aux::X11;
+using namespace Unicorn::Aux::X11::Protocol;
 
-string X11::to_string(MajorOpcode obj)
+string Protocol::to_string(MajorOpcode obj)
 {
 	switch (obj)
 	{

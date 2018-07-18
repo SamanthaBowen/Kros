@@ -3,7 +3,7 @@
 
 #include "Blob.hpp"
 #include "../ErrorCode.hpp"
-#include "../MajorOpcode.hpp"
+#include "../Protocol/MajorOpcode.hpp"
 
 namespace Unicorn
 {
@@ -27,11 +27,11 @@ namespace LowProtocol
 	*/
 	struct RawError
 	{
-		ResponseType Type;
+		Protocol::ResponseType Type;
 		ErrorCode ErrorCode;
 		uint16_t SequenceNumberPart;
 		uint32_t ResourceId;
-		MajorOpcode MajorOpcode;
+		Protocol::MajorOpcode MajorOpcode;
 		uint16_t MinorOpcode;
 		LowProtocol::Blob<1> Pad0;
 		LowProtocol::Blob<20> Pad1;

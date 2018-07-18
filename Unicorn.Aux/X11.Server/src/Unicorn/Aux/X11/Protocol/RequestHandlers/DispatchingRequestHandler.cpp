@@ -2,7 +2,7 @@
 
 #include <Unicorn/Utils/Math/Functions.hpp>
 
-#include "../Client.hpp"
+#include "Unicorn/Aux/X11/Client.hpp"
 
 #include "AtomRequestHandler.hpp"
 #include "GetPropertyHandler.hpp"

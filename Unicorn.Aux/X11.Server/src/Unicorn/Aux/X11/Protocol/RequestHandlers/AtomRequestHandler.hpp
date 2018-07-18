@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_RequestHandlers_AtomRequestHandler_hpp
-#define Unicorn_Aux_X11_RequestHandlers_AtomRequestHandler_hpp
+#ifndef Unicorn_Aux_X11_Protocol_RequestHandlers_AtomRequestHandler_hpp
+#define Unicorn_Aux_X11_Protocol_RequestHandlers_AtomRequestHandler_hpp
 
 #include "../RequestHandler.hpp"
 
@@ -8,6 +8,8 @@ namespace Unicorn
 namespace Aux
 {
 namespace X11
+{
+namespace Protocol
 {
 	class AtomRequestHandler :
 		public RequestHandler
@@ -18,6 +20,7 @@ namespace X11
 			void HandleInternAtom(Client &client, const Protocol::Request &request);
 			void HandleGetAtomName(Client &client, const Protocol::Request &request);
 	};
+}
 }
 }
 }

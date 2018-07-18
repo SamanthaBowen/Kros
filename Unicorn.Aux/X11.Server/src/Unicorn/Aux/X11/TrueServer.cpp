@@ -11,9 +11,9 @@
 
 #include "Client.hpp"
 #include "Server.hpp"
-#include "MajorOpcode.hpp"
 #include "LowProtocol/BlobReader.hpp"
 #include "LowProtocol/BlobWriter.hpp"
+#include "Protocol/MajorOpcode.hpp"
 #include "Protocol/Request.hpp"
 
 using namespace std;
@@ -343,7 +343,8 @@ unique_ptr<Response> TrueServer::TryReceiveResponse()
 				return mClient->GetServer().Deserialize(*mClient, *error);
 			}
 				break;
-			case ResponseType::GenericEvent:
+			// TODO: Rename GeGeneric to GenericEvent
+			case ResponseType::GeGeneric:
 			{
 				cout << "XGE Event" << endl;
 				std::terminate();

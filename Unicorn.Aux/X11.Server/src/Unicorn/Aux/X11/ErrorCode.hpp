@@ -7,6 +7,7 @@ namespace Aux
 {
 namespace X11
 {
+	// TODO: Move to Protocol
 	enum class ErrorCode :
 		uint8_t
 	{

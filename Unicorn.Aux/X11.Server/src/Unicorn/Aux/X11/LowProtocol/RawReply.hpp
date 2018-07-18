@@ -2,6 +2,7 @@
 #define Unicorn_Aux_X11_LowProtocol_RawReply_hpp
 
 #include "Blob.hpp"
+#include "../Protocol/ResponseType.hpp"
 
 namespace Unicorn
 {
@@ -24,7 +25,7 @@ namespace LowProtocol
 	*/
 	struct RawReply
 	{
-		ResponseType Type;
+		Protocol::ResponseType Type;
 		Blob<1> Data0;
 		uint16_t SequenceNumberPart;
 		LowProtocol::Blob<24> Data1;

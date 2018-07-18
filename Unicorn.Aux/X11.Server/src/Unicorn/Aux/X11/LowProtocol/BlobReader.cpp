@@ -2,7 +2,10 @@
 
 using namespace std;
 using namespace boost::endian;
+
+using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Aux::X11::LowProtocol;
+using namespace Unicorn::Aux::X11::Protocol;
 
 void BlobReader::Read(bool &in)
 {
@@ -65,6 +68,16 @@ void BlobReader::Read(uint64_t &in)
 {
 	ReadImpl(&in);
 	to_native_inplace(in);
+}
+
+void BlobReader::Read(Rgb<uint16_t> &in)
+{
+	Read(in.R);
+	Read(in.G);
+	Read(in.B);
+
+	uint16_t pad;
+	Read(pad);
 }
 
 void BlobReader::Read(MajorOpcode &in)

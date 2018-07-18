@@ -10,9 +10,9 @@
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
 #include "Server.hpp"
-#include "MajorOpcode.hpp"
 #include "LowProtocol/BlobReader.hpp"
 #include "LowProtocol/BlobWriter.hpp"
+#include "Protocol/MajorOpcode.hpp"
 
 using namespace std;
 using namespace boost::endian;

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_MajorOpcode_hpp
-#define Unicorn_Aux_X11_MajorOpcode_hpp
+#ifndef Unicorn_Aux_X11_Protocol_MajorOpcode_hpp
+#define Unicorn_Aux_X11_Protocol_MajorOpcode_hpp
 
 #include <string>
 
@@ -8,6 +8,8 @@ namespace Unicorn
 namespace Aux
 {
 namespace X11
+{
+namespace Protocol
 {
 	enum class MajorOpcode :
 		uint8_t
@@ -110,6 +112,7 @@ namespace X11
 	};
 
 	std::string to_string(MajorOpcode obj);
+}
 }
 }
 }

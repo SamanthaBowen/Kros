@@ -1,7 +1,7 @@
 #ifndef Unicorn_Aux_X11_Protocol_Request_hpp
 #define Unicorn_Aux_X11_Protocol_Request_hpp
 
-#include "../MajorOpcode.hpp"
+#include "MajorOpcode.hpp"
 #include "Unicorn/Aux/X11/LowProtocol/RawRequest.hpp"
 
 namespace Unicorn

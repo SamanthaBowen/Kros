@@ -7,13 +7,7 @@
 
 #include "Blob.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace LowProtocol
+namespace Unicorn::Aux::X11::LowProtocol
 {
 	class Channel
 	{
@@ -57,9 +51,6 @@ namespace LowProtocol
 		else
 			return false;
 	}
-}
-}
-}
 }
 
 #endif

@@ -3,13 +3,7 @@
 
 #include "../Point.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace Segment
+namespace Unicorn::Aux::X11::Shapes
 {
 	/*
 		X11 Format
@@ -27,9 +21,6 @@ namespace Segment
 		Point Point0;
 		Point Point1;
 	};
-}
-}
-}
 }
 
 #endif

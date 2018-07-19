@@ -3,13 +3,7 @@
 
 #include "Reply.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace Protocol
+namespace Unicorn::Aux::X11::Protocol
 {
 	class UnknownReply final :
 		public Reply
@@ -23,9 +17,6 @@ namespace Protocol
 			LowProtocol::Blob<24> mData1;
 			LowProtocol::Blob<LowProtocol::ArbitrarySize> mDataAdditional;
 	};
-}
-}
-}
 }
 
 #endif

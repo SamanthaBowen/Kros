@@ -3,11 +3,7 @@
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
+namespace Unicorn::Aux::X11
 {
 	class latin1
 	{
@@ -18,6 +14,19 @@ namespace X11
 			latin1() = default;
 			latin1(const latin1 &obj) = default;
 			latin1(latin1 &&obj) = default;
+
+			template <size_t N>
+			latin1(const char (&data)[N]) :
+				mData(data)
+			{
+				// Verify that data is in the intersection of latin1 and utf8 (i.e. 7-bit ascii).
+
+				for (size_t i = 0; i < N; ++i)
+				{
+					if (uint8_t(data[i]) > 0b0111'1111)
+						throw std::invalid_argument("latin1 will only except 7-bit ASCII literals. Try the other constructors.");
+				}
+			}
 
 			latin1(const Utils::Text::utf8 &u8);
 			explicit latin1(const std::string &data);
@@ -67,8 +76,6 @@ namespace X11
 	{
 		return mData.data();
 	}
-}
-}
 }
 
 #endif

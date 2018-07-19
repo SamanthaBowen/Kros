@@ -12,13 +12,7 @@
 #include "Unicorn/Aux/X11/ErrorCode.hpp"
 #include "Blob.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace LowProtocol
+namespace Unicorn::Aux::X11::LowProtocol
 {
 	class BlobWriter
 	{
@@ -98,9 +92,6 @@ namespace LowProtocol
 	{
 		WriteImpl(blob.size(), blob.data());
 	}
-}
-}
-}
 }
 
 #endif

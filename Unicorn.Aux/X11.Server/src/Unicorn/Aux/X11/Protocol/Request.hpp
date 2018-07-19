@@ -4,11 +4,7 @@
 #include "MajorOpcode.hpp"
 #include "Unicorn/Aux/X11/LowProtocol/RawRequest.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
+namespace Unicorn::Aux::X11
 {
 	class Client;
 
@@ -45,8 +41,6 @@ namespace X11
 			return mMajorOpcode;
 		}
 	}
-}
-}
 }
 
 #endif

@@ -4,11 +4,7 @@
 #include "ResponseType.hpp"
 #include "Unicorn/Aux/X11/LowProtocol/RawResponse.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
+namespace Unicorn::Aux::X11
 {
 	class Client;
 
@@ -42,8 +38,6 @@ namespace X11
 			return mSequenceNumber;
 		}
 	}
-}
-}
 }
 
 #endif

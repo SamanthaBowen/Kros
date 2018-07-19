@@ -1,11 +1,7 @@
 #ifndef Unicorn_Aux_X11_Size_hpp
 #define Unicorn_Aux_X11_Size_hpp
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
+namespace Unicorn::Aux::X11
 {
 	/*
 		X11 Format
@@ -19,8 +15,6 @@ namespace X11
 		uint16_t Width;
 		uint16_t Height;
 	};
-}
-}
 }
 
 #endif

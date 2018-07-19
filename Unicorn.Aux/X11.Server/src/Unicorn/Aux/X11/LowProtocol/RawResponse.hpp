@@ -7,13 +7,7 @@
 #include "RawError.hpp"
 #include "RawEvent.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace LowProtocol
+namespace Unicorn::Aux::X11::LowProtocol
 {
 	using RawResponse =
 		std::variant
@@ -30,9 +24,6 @@ namespace LowProtocol
 			std::unique_ptr<RawError>,
 			std::unique_ptr<RawEvent>
 		>;
-}
-}
-}
 }
 
 #endif

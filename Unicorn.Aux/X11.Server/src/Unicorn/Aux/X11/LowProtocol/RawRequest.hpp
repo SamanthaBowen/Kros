@@ -4,13 +4,7 @@
 #include "../Protocol/MajorOpcode.hpp"
 #include "Blob.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace LowProtocol
+namespace Unicorn::Aux::X11::LowProtocol
 {
 	/*
 		Request X11 Format:
@@ -26,9 +20,6 @@ namespace LowProtocol
 		Blob<1> Data0;
 		Blob<LowProtocol::ArbitrarySize> Data1;
 	};
-}
-}
-}
 }
 
 #endif

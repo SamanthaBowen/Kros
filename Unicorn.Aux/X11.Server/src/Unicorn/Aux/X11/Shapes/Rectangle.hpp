@@ -4,13 +4,7 @@
 #include "../Point.hpp"
 #include "../Size.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace Shapes
+namespace Unicorn::Aux::X11::Shapes
 {
 	/*
 		X11 Format
@@ -29,9 +23,6 @@ namespace Shapes
 		Point Point;
 		Size Size;
 	};
-}
-}
-}
 }
 
 #endif

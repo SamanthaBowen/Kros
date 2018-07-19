@@ -3,13 +3,7 @@
 
 #include "Blob.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace LowProtocol
+namespace Unicorn::Aux::X11::LowProtocol
 {
 	/*
 		Reply X11 Format:
@@ -27,9 +21,6 @@ namespace LowProtocol
 		Blob<2> SequenceNumberPartBlob;
 		LowProtocol::Blob<28> Data1;
 	};
-}
-}
-}
 }
 
 #endif

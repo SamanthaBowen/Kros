@@ -3,13 +3,7 @@
 
 #include <string>
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace Protocol
+namespace Unicorn::Aux::X11::Protocol
 {
 	enum class ResponseType :
 		uint8_t
@@ -53,9 +47,6 @@ namespace Protocol
 	};
 	
 	std::string to_string(ResponseType obj);
-}
-}
-}
 }
 
 #endif

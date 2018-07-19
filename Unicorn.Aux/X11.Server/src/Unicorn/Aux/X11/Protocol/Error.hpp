@@ -3,13 +3,7 @@
 
 #include "Response.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace Protocol
+namespace Unicorn::Aux::X11::Protocol
 {
 	class Error :
 		public Response
@@ -51,9 +45,6 @@ namespace Protocol
 	{
 		return mMinorOpcode;
 	}
-}
-}
-}
 }
 
 #endif

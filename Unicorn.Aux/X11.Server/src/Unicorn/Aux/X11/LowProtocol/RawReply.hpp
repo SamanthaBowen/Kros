@@ -4,13 +4,7 @@
 #include "Blob.hpp"
 #include "../Protocol/ResponseType.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace LowProtocol
+namespace Unicorn::Aux::X11::LowProtocol
 {
 	/*
 		Reply X11 Format:
@@ -31,9 +25,6 @@ namespace LowProtocol
 		LowProtocol::Blob<24> Data1;
 		LowProtocol::Blob<LowProtocol::ArbitrarySize> DataAdditional;
 	};
-}
-}
-}
 }
 
 #endif

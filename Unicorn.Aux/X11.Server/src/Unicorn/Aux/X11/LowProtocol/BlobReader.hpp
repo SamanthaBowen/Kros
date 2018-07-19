@@ -13,13 +13,7 @@
 #include "Unicorn/Aux/X11/ErrorCode.hpp"
 #include "Blob.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace LowProtocol
+namespace Unicorn::Aux::X11::LowProtocol
 {
 	class BlobReader
 	{
@@ -142,9 +136,6 @@ namespace LowProtocol
 		char pad[N];
 		ReadImpl(N, pad);
 	}
-}
-}
-}
 }
 
 #endif

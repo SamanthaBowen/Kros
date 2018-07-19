@@ -5,13 +5,7 @@
 #include "../ErrorCode.hpp"
 #include "../Protocol/MajorOpcode.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace LowProtocol
+namespace Unicorn::Aux::X11::LowProtocol
 {
 	/*
 		Error X11 Format:
@@ -36,9 +30,6 @@ namespace LowProtocol
 		LowProtocol::Blob<1> Pad0;
 		LowProtocol::Blob<20> Pad1;
 	};
-}
-}
-}
 }
 
 #endif

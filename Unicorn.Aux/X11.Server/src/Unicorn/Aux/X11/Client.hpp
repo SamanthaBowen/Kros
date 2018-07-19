@@ -12,11 +12,7 @@
 #include "TrueServer.hpp"
 #include "LowProtocol/Channel.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
+namespace Unicorn::Aux::X11
 {
 	class Listener;
 	class Server;
@@ -71,8 +67,6 @@ namespace X11
 	{
 		return mEndian;
 	}
-}
-}
 }
 
 #endif

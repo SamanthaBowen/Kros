@@ -4,13 +4,7 @@
 #include <array>
 #include <vector>
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace LowProtocol
+namespace Unicorn::Aux::X11::LowProtocol
 {
 	enum ArbitrarySizeType
 	{
@@ -154,9 +148,6 @@ namespace LowProtocol
 
 	template <auto Size>
 	using Blob = detail::BlobImpl<detail::Simplify(Size)>;
-}
-}
-}
 }
 
 #endif

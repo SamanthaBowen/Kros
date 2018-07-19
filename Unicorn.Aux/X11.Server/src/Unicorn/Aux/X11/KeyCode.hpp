@@ -1,12 +1,9 @@
 #ifndef Unicorn_Aux_X11_KeyCode_hpp
 #define Unicorn_Aux_X11_KeyCode_hpp
 
-namespace Unicorn
+namespace Unicorn::Aux::X11
 {
-namespace Aux
-{
-namespace X11
-{
+	// TODO: Document that this is the Physical or Logical key.
 	class KeyCode
 	{
 		public:
@@ -32,8 +29,6 @@ namespace X11
 	{
 		return mValue;
 	}
-}
-}
 }
 
 #endif

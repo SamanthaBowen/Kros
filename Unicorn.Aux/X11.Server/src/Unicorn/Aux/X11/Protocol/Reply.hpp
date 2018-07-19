@@ -3,13 +3,7 @@
 
 #include "Response.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace Protocol
+namespace Unicorn::Aux::X11::Protocol
 {
 	class Reply :
 		public Response
@@ -23,9 +17,6 @@ namespace Protocol
 
 			virtual std::unique_ptr<LowProtocol::RawReply> SerializeReply(const Client &client) const = 0;
 	};
-}
-}
-}
 }
 
 #endif

@@ -1,11 +1,7 @@
 #ifndef Unicorn_Aux_X11_Point_hpp
 #define Unicorn_Aux_X11_Point_hpp
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
+namespace Unicorn::Aux::X11
 {
 	/*
 		X11 Format
@@ -19,8 +15,6 @@ namespace X11
 		int16_t X;
 		int16_t Y;
 	};
-}
-}
 }
 
 #endif

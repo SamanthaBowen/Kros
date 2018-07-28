@@ -3,6 +3,8 @@
 
 #include "../RequestHandler.hpp"
 
+#include "../Requests/16_InternAtom.hpp"
+
 namespace Unicorn
 {
 namespace Aux
@@ -17,7 +19,7 @@ namespace Protocol
 		public:
 			virtual void Handle(Client &client, const Protocol::Request &request) override;
 		private:
-			void HandleInternAtom(Client &client, const Protocol::Request &request);
+			void HandleInternAtom(Client &client, const Protocol::InternAtom &request);
 			void HandleGetAtomName(Client &client, const Protocol::Request &request);
 	};
 }

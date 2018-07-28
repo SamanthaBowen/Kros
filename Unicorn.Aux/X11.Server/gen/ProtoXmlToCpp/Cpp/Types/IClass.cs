@@ -5,6 +5,6 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		IType
 	{
 		// TODO: IMemberVariable GetVariable(Identifier identifier);
-		// TODO: IMemberFunctionGroup GetFunctionGroup(Identifier identifier);
+		IMemberFunctionGroup GetFunctionGroup(Identifier identifier);
 	}
 }

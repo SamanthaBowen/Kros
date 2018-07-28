@@ -7,9 +7,9 @@ namespace Unicorn::Aux::X11
 	{
 		public:
 			// TODO: Document
-			constexpr PointerButton PrimaryButton;		// Left Button for Right-Handed People
-			constexpr PointerButton SecondaryButton;	// Right Button for Right-Handed People
-			constexpr PointerButton MiddleButton;		// Middle Button
+			static const PointerButton PrimaryButton;		// Left Button for Right-Handed People
+			static const PointerButton SecondaryButton;	// Right Button for Right-Handed People
+			static const PointerButton MiddleButton;		// Middle Button
 
 			constexpr explicit PointerButton(uint8_t value);
 
@@ -19,14 +19,14 @@ namespace Unicorn::Aux::X11
 			uint8_t mValue;
 	};
 
-	inline constexpr PointerButton PrimaryButton { 1 };
-	inline constexpr PointerButton MiddleButton { 2 };
-	inline constexpr PointerButton SecondaryButton { 3 };
-
 	inline constexpr PointerButton::PointerButton(uint8_t value) :
 		mValue(value)
 	{
 	}
+
+	inline constexpr PointerButton PointerButton::PrimaryButton { 1 };
+	inline constexpr PointerButton PointerButton::MiddleButton { 2 };
+	inline constexpr PointerButton PointerButton::SecondaryButton { 3 };
 
 	inline constexpr PointerButton::operator uint8_t() const
 	{
@@ -37,8 +37,6 @@ namespace Unicorn::Aux::X11
 	{
 		return mValue;
 	}
-}
-}
 }
 
 #endif

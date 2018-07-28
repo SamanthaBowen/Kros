@@ -21,6 +21,7 @@ namespace Aux
 namespace X11
 {
 	class Client;
+	class Server;
 
 	namespace Protocol
 	{
@@ -29,12 +30,13 @@ namespace X11
 		class Response;
 	}
 
+	// TODO: Inherit from Server and only support one Client.
 	class TrueServer
 	{
-		friend class X11::Client;
+		friend X11::Client;
 
 		public:
-			TrueServer(Client *client);
+			TrueServer(Server *server, Client *client);
 			~TrueServer();
 
 			std::unique_ptr<Protocol::SetupResponse> Setup(const Protocol::SetupRequest &setupRequest);
@@ -64,6 +66,7 @@ namespace X11
 			Utils::Threadsafe::threadsafe_queue<std::unique_ptr<Protocol::Response>> mUnexpectedResponses;
 			std::unordered_map<uint16_t, ResponsePromise> mInternalPromises;
 
+			Server *mServer;
 			Client *mClient;
 			boost::endian::order mEndian;
 			uint64_t mRequestSequenceNumber;

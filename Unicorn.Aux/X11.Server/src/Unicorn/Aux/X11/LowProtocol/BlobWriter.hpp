@@ -5,11 +5,29 @@
 #include <boost/endian/conversion.hpp>
 
 #include <Unicorn/Utils/array_proxy.hpp>
+#include <Unicorn/Utils/Math/Functions.hpp>
+
 #include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
+
+#include "Unicorn/Aux/X11/KeyCode.hpp"
+#include "Unicorn/Aux/X11/KeySymbol.hpp"
+#include "Unicorn/Aux/X11/Point.hpp"
+#include "Unicorn/Aux/X11/PointerButton.hpp"
+#include "Unicorn/Aux/X11/Size.hpp"
+
+#include "Unicorn/Aux/X11/detail/Host.hpp"
+#include "Unicorn/Aux/X11/detail/Pixel.hpp"
+#include "Unicorn/Aux/X11/detail/PixelMask.hpp"
+#include "Unicorn/Aux/X11/detail/Timestamp.hpp"
 
 #include "Unicorn/Aux/X11/Protocol/MajorOpcode.hpp"
 #include "Unicorn/Aux/X11/Protocol/ResponseType.hpp"
 #include "Unicorn/Aux/X11/ErrorCode.hpp"
+
+#include "Unicorn/Aux/X11/Shapes/Arc.hpp"
+#include "Unicorn/Aux/X11/Shapes/Rectangle.hpp"
+#include "Unicorn/Aux/X11/Shapes/Segment.hpp"
+
 #include "Blob.hpp"
 
 namespace Unicorn::Aux::X11::LowProtocol
@@ -24,7 +42,11 @@ namespace Unicorn::Aux::X11::LowProtocol
 			template <size_t Size>
 			Blob<Size> Build();
 
+			size_t GetBytesWritten() const;
+
+			void Write(bool out);
 			void Write(char out);
+			void Write(char16_t out);
 			void Write(int8_t out);
 			void Write(int16_t out);
 			void Write(int32_t out);
@@ -34,18 +56,39 @@ namespace Unicorn::Aux::X11::LowProtocol
 			void Write(uint32_t out);
 			void Write(uint64_t out);
 			void Write(const Graphics::Colors::Rgb<uint16_t> &out);
+			void Write(KeyCode out);
+			void Write(KeySymbol out);
+			void Write(Point out);
+			void Write(PointerButton out);
+			void Write(Size out);
+			void Write(const X11::detail::Host &out);
+			void Write(X11::detail::Pixel out);
+			void Write(X11::detail::PixelMask out);
+			void Write(X11::detail::Timestamp out);
 			void Write(Protocol::MajorOpcode out);
 			void Write(Protocol::ResponseType out);
 			void Write(ErrorCode out);
+			void Write(Shapes::Arc out);
+			void Write(Shapes::Rectangle out);
+			void Write(Shapes::Segment out);
 
 			template <typename T, size_t N>
 			void Write(const T (&out)[N]);
+
+			template <typename T, size_t N>
+			void Write(const std::array<T, N> &out);
+
+			template <typename T>
+			void Write(const T *outData, size_t outSize);
 
 			template <typename T>
 			void Write(const Utils::array_view<T> &out);
 
 			template <auto Size>
 			void Write(const detail::BlobImpl<Size> &blob);
+
+			void WritePad(size_t size);
+			void Align(size_t size);
 		private:
 			std::vector<char> mData;
 			boost::endian::order mEndian;
@@ -73,11 +116,30 @@ namespace Unicorn::Aux::X11::LowProtocol
 		return blob;
 	}
 
+	inline size_t BlobWriter::GetBytesWritten() const
+	{
+		return mData.size();
+	}
+
 	template <typename T, size_t N>
 	void BlobWriter::Write(const T (&out)[N])
 	{
 		for (size_t i = 0; i < N; ++i)
 			Write(out[i]);
+	}
+
+	template <typename T, size_t N>
+	void BlobWriter::Write(const std::array<T, N> &out)
+	{
+		for (size_t i = 0; i < N; ++i)
+			Write(out[i]);
+	}
+
+	template <typename T>
+	void BlobWriter::Write(const T *outData, size_t outSize)
+	{
+		for (size_t i = 0; i < outSize; ++i)
+			Write(outData[i]);
 	}
 
 	template <typename T>
@@ -91,6 +153,16 @@ namespace Unicorn::Aux::X11::LowProtocol
 	void BlobWriter::Write(const detail::BlobImpl<Size> &blob)
 	{
 		WriteImpl(blob.size(), blob.data());
+	}
+
+	inline void BlobWriter::WritePad(size_t size)
+	{
+		mData.resize(mData.size() + size);
+	}
+
+	inline void BlobWriter::Align(size_t size)
+	{
+		mData.resize(size*Utils::Math::divide_round_away(mData.size(), size));
 	}
 }
 

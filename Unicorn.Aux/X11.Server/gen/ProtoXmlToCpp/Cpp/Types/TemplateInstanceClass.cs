@@ -72,5 +72,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		{
 			return GetName(scope);
 		}
+
+		public IMemberFunctionGroup GetFunctionGroup(Identifier identifier)
+		{
+			// TODO: Implement.
+			throw new NotImplementedException();
+		}
 	}
 }

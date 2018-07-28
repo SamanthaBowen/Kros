@@ -49,6 +49,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return GetName(scope);
 		}
 
+		IMemberFunctionGroup IClass.GetFunctionGroup(Identifier identifier)
+		{
+			return GetFunctionGroup(identifier);
+		}
+
 		internal override DeclaredMemberClass ConstructClass(Identifier identifier, ClassType classType, Accessibility accessibility)
 		{
 			return new DeclaredMemberClass(this, identifier, classType, accessibility);

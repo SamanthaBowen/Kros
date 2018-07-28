@@ -3,13 +3,7 @@
 
 #include "../Request.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace Protocol
+namespace Unicorn::Aux::X11::Protocol
 {
 	class UnknownRequest final :
 		public Request
@@ -22,9 +16,6 @@ namespace Protocol
 			LowProtocol::Blob<1> mData0;
 			LowProtocol::Blob<LowProtocol::ArbitrarySize> mData1;
 	};
-}
-}
-}
 }
 
 #endif

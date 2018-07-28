@@ -1,5 +1,6 @@
 #include "Client.hpp"
 
+#include <iomanip>
 #include <unistd.h>
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -60,7 +61,13 @@ namespace
 			case EWOULDBLOCK:
 				return false;
 			default:
-				throw PosixError(errorNumber);
+			{
+				PosixError ex(errorNumber);
+
+				cout << ex.what() << endl;
+
+				throw ex;
+			}
 		}
 	}
 
@@ -94,7 +101,7 @@ namespace
 
 Client::Client(Server *server, int fd) :
 	mServer(server),
-	mTrueServer(this),
+	mTrueServer(mServer, this),
 	mRunning(true),
 	mClientFd(fd),
 	mEndian(order::native),
@@ -277,14 +284,9 @@ void Client::SendSetupResponse(const SetupResponse &setupResponse)
 
 	if (setupResponse.mData.Result == SetupResult::Success)
 	{
-		blobWriter.Write(setupResponse.mSuccessData->ReleaseNumber);
-		blobWriter.Write(setupResponse.mSuccessData->ResourceIdBase);
-		blobWriter.Write(setupResponse.mSuccessData->ResourceIdMask);
-		blobWriter.Write(setupResponse.mSuccessData->MotionBufferSize);
-		blobWriter.Write(setupResponse.mSuccessData->VendorLength);
-		blobWriter.Write(setupResponse.mSuccessData->MaxRequestWordCount);
-		blobWriter.Write(setupResponse.mSuccessData->RootsCount);
-		blobWriter.Write(setupResponse.mSuccessData->PixmapFormatsCount);
+		setupResponse.WriteSuccessData(blobWriter);
+
+		// TODO: Setup Response should have it's own Write function?
 	}
 
 	blobWriter.Write(array_view(setupResponse.mExtra.data(), setupResponse.mExtra.size()));
@@ -294,10 +296,9 @@ void Client::SendSetupResponse(const SetupResponse &setupResponse)
 
 unique_ptr<Request> Client::TryReceiveRequest()
 {
-	// TODO: 4 instead of ArbitrarySize.
-	Blob<ArbitrarySize> header;
+	Blob<4> header;
 
-	if (mChannel->TryReceive(4, header))
+	if (mChannel->TryReceive(header))
 	{
 		RawRequest request;
 
@@ -318,6 +319,16 @@ unique_ptr<Request> Client::TryReceiveRequest()
 
 		size_t additionalLength = (4*wordCount) - header.size();
 		request.Data1 = mChannel->Receive(additionalLength);
+
+		/*
+		cout << "0[";
+		cout << setfill('0') << hex;
+		for (auto x = header.data(); x < header.data() + header.size(); ++x)
+			cout << setw(2) << int(uint8_t(*x)) << " ";
+		for (auto x = request.Data1.data(); x < request.Data1.data() + request.Data1.size(); ++x)
+			cout << setw(2) << int(uint8_t(*x)) << " ";
+		cout << "]" << endl;
+		*/
 
 		request.SequenceNumber = ++mRequestSequenceNumber;
 		return mServer->Deserialize(*this, request);

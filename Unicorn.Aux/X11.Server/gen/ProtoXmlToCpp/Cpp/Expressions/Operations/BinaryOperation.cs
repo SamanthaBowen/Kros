@@ -58,6 +58,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 				case BinaryOperator.BitwiseOr:
 				case BinaryOperator.LogicalAnd:
 				case BinaryOperator.LogicalOr:
+				case BinaryOperator.Assign:
 					builder.Append(LeftExpression.GetName(scope, leftP)).Append(" ").Append(Operator.GetString()).Append(" ").Append(RightExpression.GetName(scope, rightP));
 					break;
 			}

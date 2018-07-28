@@ -1,6 +1,8 @@
 #ifndef Unicorn_Aux_X11_Size_hpp
 #define Unicorn_Aux_X11_Size_hpp
 
+#include <cstdint>
+
 namespace Unicorn::Aux::X11
 {
 	/*

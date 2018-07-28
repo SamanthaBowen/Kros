@@ -59,13 +59,15 @@ namespace Unicorn::Aux::X11
 	class KeySymbol
 	{
 		public:
-			static constexpr KeySymbol NoSymbol;
-			static constexpr KeySymbol VoidSymbol;
+			static const KeySymbol NoSymbol;
+			static const KeySymbol VoidSymbol;
 
 			constexpr explicit KeySymbol(uint32_t value);
 
 			constexpr explicit operator uint32_t() const;
 			constexpr explicit operator uint32_t &();
+
+			constexpr bool operator ==(KeySymbol rhs) const;
 
 			constexpr KeySymbolCategory GetCategory() const;
 			constexpr char32_t GetUnicodeCodepoint() const;
@@ -73,13 +75,13 @@ namespace Unicorn::Aux::X11
 			uint32_t mValue;
 	};
 
-	static constexpr KeySymbol KeySymbol::NoSymbol { 0x00'000000 };
-	static constexpr KeySymbol KeySymbol::VoidSymbol { 0x00'FFFFFF };
-
-	inline constexpr KeySymbol::KeyCode(uint32_t value) :
+	inline constexpr KeySymbol::KeySymbol(uint32_t value) :
 		mValue(value)
 	{
 	}
+
+	constexpr KeySymbol KeySymbol::NoSymbol { 0x00'000000 };
+	constexpr KeySymbol KeySymbol::VoidSymbol { 0x00'FFFFFF };
 
 	inline constexpr KeySymbol::operator uint32_t() const
 	{
@@ -89,6 +91,11 @@ namespace Unicorn::Aux::X11
 	inline constexpr KeySymbol::operator uint32_t &()
 	{
 		return mValue;
+	}
+
+	inline constexpr bool KeySymbol::operator ==(KeySymbol rhs) const
+	{
+		return mValue == rhs.mValue;
 	}
 
 	inline constexpr KeySymbolCategory KeySymbol::GetCategory() const
@@ -122,9 +129,9 @@ namespace Unicorn::Aux::X11
 			case KeySymbolCategory::Unicode:
 				return char32_t(mValue - 0x01'000000);
 			case KeySymbolCategory::Legacy:
-				throw logic_error("Maybe Internal Unicorn Error: No support yet for converting Legacy Symbols to Unicode codepoints.");
+				throw std::logic_error("Maybe Internal Unicorn Error: No support yet for converting Legacy Symbols to Unicode codepoints.");
 			default:
-				throw logic_error("Does not have an associated Unicode codepoint.");
+				throw std::logic_error("Does not have an associated Unicode codepoint.");
 		}
 	}
 }

@@ -53,7 +53,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			mCppMember = mStructoid.CppType.Definition.CreateVariable(identifier, type);
 		}
 
-		public void AppendReadStatements(Body body, Expression blobReader, Expression inStructRef)
+		public void AppendReadStatements(Body body, Expression server, Expression blobReader, Expression inStructRef)
 		{
 			if (mCppMember.Type is ArrayType)
 			{
@@ -71,7 +71,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			body.AddThrow(Protocol.CppEnvironment.StdLogicError.Construct());
 		}
 
-		public void AppendWriteStatements(Body body, Expression blobWriter, Expression outStructValue)
+		public void AppendWriteStatements(Body body, Expression server, Expression blobWriter, Expression outStructValue)
 		{
 			// TODO: For Loop
 

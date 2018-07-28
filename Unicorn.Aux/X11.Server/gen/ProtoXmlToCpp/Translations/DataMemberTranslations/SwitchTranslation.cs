@@ -48,13 +48,13 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			}
 		}
 
-		public void AppendReadStatements(Body body, Expression blobReader, Expression inStructRef)
+		public void AppendReadStatements(Body body, Expression server, Expression blobReader, Expression inStructRef)
 		{
 			// TODO: Implement.
 			body.AddThrow(Protocol.CppEnvironment.StdLogicError.Construct());
 		}
 
-		public void AppendWriteStatements(Body body, Expression blobWriter, Expression outStructValue)
+		public void AppendWriteStatements(Body body, Expression server, Expression blobWriter, Expression outStructValue)
 		{
 			// TODO: Implement.
 			body.AddThrow(Protocol.CppEnvironment.StdLogicError.Construct());

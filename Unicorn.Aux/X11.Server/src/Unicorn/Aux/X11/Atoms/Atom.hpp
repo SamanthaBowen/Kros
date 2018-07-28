@@ -15,15 +15,21 @@ namespace Unicorn::Aux::X11
 	}
 
 	// TODO: Rename to BuiltinAtomPurpose?
-	enum class AtomPurpose
+	enum class AtomPurpose :
+		uint8_t
 	{
-		Selection,
-		PropertyName,
-		PropertyType,
-		FontProperty,
-		ClientMessageType,
-		NotBuiltin
+		Selection			= 0x01,
+		PropertyName		= 0x02,
+		PropertyType		= 0x04,
+		FontProperty		= 0x08,
+		ClientMessageType	= 0x10,
+		NotBuiltin			= 0x20,
 	};
+
+	constexpr AtomPurpose operator |(AtomPurpose lhs, AtomPurpose rhs)
+	{
+		return AtomPurpose(uint8_t(lhs) | uint8_t(rhs));
+	}
 
 	class Atom :
 		public IdentifiedObject

@@ -73,7 +73,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			mCppMember = mStructoid.CppType.Definition.CreateVariable(identifier, type);
 		}
 
-		public void AppendReadStatements(Body body, Expression blobReader, Expression inStructRef)
+		public void AppendReadStatements(Body body, Expression server, Expression blobReader, Expression inStructRef)
 		{
 			Expression memberReference = mCppMember.Refer();
 
@@ -89,14 +89,15 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			{
 				var localIntermediate = body.AddDeclareVariable(Protocol.GetCppLocalId(X11Member.Name), mIntermediateTranslation.CppType).Declaration;
 
-				mIntermediateTranslation.AppendReadStatements(body, blobReader, localIntermediate.Refer());
+				mIntermediateTranslation.AppendReadStatements(body, server, blobReader, localIntermediate.Refer());
+
 				body.AddStatement(memberReference.MakeAssign(mCppMember.Type.Construct(localIntermediate.Refer())));
 			}
 			else
-				mIntermediateTranslation.AppendReadStatements(body, blobReader, memberReference);
+				mIntermediateTranslation.AppendReadStatements(body, server, blobReader, memberReference);
 		}
 
-		public void AppendWriteStatements(Body body, Expression blobWriter, Expression outStructValue)
+		public void AppendWriteStatements(Body body, Expression server, Expression blobWriter, Expression outStructValue)
 		{
 			Expression memberReference = mCppMember.Refer();
 
@@ -110,13 +111,12 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			}
 			else if (IsEnumOrMask)
 			{
-				var localIntermediate = body.AddDeclareVariable(Protocol.GetCppLocalId(X11Member.Name), mIntermediateTranslation.CppType).Declaration;
+				var intermediateExpr = mIntermediateTranslation.CppType.Construct(memberReference);
 
-				body.AddStatement(localIntermediate.Refer().MakeAssign(localIntermediate.Type.Construct(memberReference)));
-				mIntermediateTranslation.AppendWriteStatements(body, blobWriter, localIntermediate.Refer());
+				mIntermediateTranslation.AppendWriteStatements(body, server, blobWriter,intermediateExpr);
 			}
 			else
-				mIntermediateTranslation.AppendWriteStatements(body, blobWriter, memberReference);
+				mIntermediateTranslation.AppendWriteStatements(body, server, blobWriter, memberReference);
 		}
 	}
 }

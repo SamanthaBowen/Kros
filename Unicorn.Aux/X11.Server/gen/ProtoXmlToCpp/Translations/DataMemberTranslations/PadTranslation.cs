@@ -51,7 +51,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 				throw new NotSupportedException();
 		}
 
-		public void AppendReadStatements(Body body, Expression blobReader, Expression inStructRef)
+		public void AppendReadStatements(Body body, Expression server, Expression blobReader, Expression inStructRef)
 		{
 			if (X11Member.Align.HasValue)
 				body.AddThrow(Protocol.CppEnvironment.StdLogicError.Construct());
@@ -59,7 +59,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 				body.AddStatement(blobReader.Access(Protocol.Cpp.LowProtocol.BlobReaderRead).Call(mCppMember.Refer()));
 		}
 
-		public void AppendWriteStatements(Body body, Expression blobWriter, Expression outStructValue)
+		public void AppendWriteStatements(Body body, Expression server, Expression blobWriter, Expression outStructValue)
 		{
 			if (X11Member.Align.HasValue)
 				body.AddThrow(Protocol.CppEnvironment.StdLogicError.Construct());

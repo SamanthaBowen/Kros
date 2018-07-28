@@ -46,10 +46,34 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			AddX11Primitive(x11.PrimitivesByName["CARD16"], CppEnvironment.UInt16);
 			AddX11Primitive(x11.PrimitivesByName["CARD32"], CppEnvironment.UInt32);
 
-			AddOverride(x11.TypesByName["CHAR2B"], CppEnvironment.Char16);
+			AddSimpleDataTypeTranslation(x11.TypesByName["CHAR2B"], CppEnvironment.Char16, BlobIoMethod.Direct);
+			AddSpecialCase(new StringTranslation(this)); // STR struct
 
 			AddOverride(x11.TypesByName["BOOL32"], CppEnvironment.Bool);
-			AddOverride(x11.TypesByName["STR"], CppEnvironment.StdString);
+
+			AddSimpleDataTypeTranslation(x11.TypesByName["ARC"], Cpp.UnicornAuxX11.Shapes.Arc, BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["BUTTON"], Cpp.UnicornAuxX11.PointerButton, BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["HOST"], Cpp.UnicornAuxX11.DetailHost, BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["KEYCODE"], Cpp.UnicornAuxX11.KeyCode, BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["KEYSYM"], Cpp.UnicornAuxX11.KeySymbol, BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["POINT"], Cpp.UnicornAuxX11.Point, BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["RECTANGLE"], Cpp.UnicornAuxX11.Shapes.Rectangle, BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["RGB"], Cpp.UnicornAuxColors.Rgb.MakeInstance(CppEnvironment.UInt16), BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["SEGMENT"], Cpp.UnicornAuxX11.Shapes.Segment, BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["TIMECOORD"], Cpp.UnicornAuxX11.TimedPoint, BlobIoMethod.StaticWithServer);
+
+			AddSpecialCase(new Bool32Translation(this)); // BOOL32 alias
+			AddSpecialCase(new TimestampTranslation(this)); // TIMESTAMP alias
+
+			// Unused outside of setup, which is manually written anyway.
+			AddSpecialCase(x11.TypesByName["DEPTH"], null);
+			AddSpecialCase(x11.TypesByName["FORMAT"], null);
+			AddSpecialCase(x11.TypesByName["SCREEN"], null);
+			AddSpecialCase(x11.TypesByName["VISUALTYPE"], null);
+			AddSpecialCase(x11.TypesByName["SetupRequest"], null);
+			AddSpecialCase(x11.TypesByName["SetupFailed"], null);
+			AddSpecialCase(x11.TypesByName["SetupAuthenticate"], null);
+			AddSpecialCase(x11.TypesByName["Setup"], null);
 
 			// TODO: Wait, this will not work.
 			AddSpecialCase(x11.TypesByName["ClientMessageData"], null);
@@ -91,7 +115,12 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 
 		private void AddX11Primitive(X11.Primitive x11, Cpp.Primitive cpp)
 		{
-			mDataTypeTranslations.Add(x11, new PrimitiveTranslation(this, x11, cpp));
+			AddSimpleDataTypeTranslation(x11, cpp, BlobIoMethod.Direct);
+		}
+
+		private void AddSimpleDataTypeTranslation(X11.IType x11, Cpp.IType cpp, BlobIoMethod blobIoMethod)
+		{
+			mDataTypeTranslations.Add(x11, new SimpleDataTypeTranslation(this, x11, cpp, blobIoMethod));
 		}
 
 		private void AddSpecialCase(X11.IType type, IDataTypeTranslation<X11.IType, Cpp.IType> translation)
@@ -120,8 +149,15 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 
 		private void TranslateType(X11.IType type)
 		{
+			if (mDataTypeTranslations.ContainsKey(type))
+				return;
+
 			if (type is X11.Struct)
+			{
+				Console.WriteLine("Unoverriden Regular Struct: " + type.Name);
+
 				TranslateType((X11.Struct)type);
+			}
 			else if (type is X11.TypeAlias)
 				TranslateType((X11.TypeAlias)type);
 			else if (type is X11.Union)
@@ -397,7 +433,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 
 		internal Cpp.Identifier GetCppLocalId(string name)
 		{
-			return name.Split('_').Select((x) => x.ToLowerInvariant()).Aggregate((x, y) => x + y);
+			return Identifier.MakeValidIdentifier(name.Split('_').Select((x) => x.ToLowerInvariant()).Aggregate((x, y) => x + y));
 		}
 	}
 }

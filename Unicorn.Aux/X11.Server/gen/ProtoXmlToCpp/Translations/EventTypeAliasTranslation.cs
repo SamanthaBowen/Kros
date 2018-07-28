@@ -24,14 +24,14 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			mCopy = new EventOriginalTypeTranslation(protocol, X11Type.Alias, Protocol.GetCppId(X11Type));
 		}
 
-		public void AppendReadStatements(Cpp.Body body, Cpp.Expression blobReader, Cpp.Expression inRef)
+		public void AppendReadStatements(Cpp.Body body, Cpp.Expression server, Cpp.Expression blobReader, Cpp.Expression inRef)
 		{
-			mCopy.AppendReadStatements(body, blobReader, inRef);
+			mCopy.AppendReadStatements(body, server, blobReader, inRef);
 		}
 
-		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression blobWriter, Cpp.Expression outValue)
+		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression server, Cpp.Expression blobWriter, Cpp.Expression outValue)
 		{
-			mCopy.AppendWriteStatements(body, blobWriter, outValue);
+			mCopy.AppendWriteStatements(body, server, blobWriter, outValue);
 		}
 	}
 }

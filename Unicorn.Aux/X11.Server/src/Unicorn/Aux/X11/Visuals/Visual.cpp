@@ -1,26 +1,55 @@
 #include "Visual.hpp"
 
+#include "Unicorn/Aux/X11/LowProtocol/BlobWriter.hpp"
+
 using namespace std;
 using namespace Unicorn::Aux::X11;
+using namespace Unicorn::Aux::X11::detail;
+using namespace Unicorn::Aux::X11::LowProtocol;
 
 Visual::Visual
 (
 	uint32_t id,
 	VisualClass class_,
-	uint8_t bitsPerPixel,
+	uint8_t depth,
 	uint8_t bitsPerRgbComponent,
 	uint16_t colormapSize,
-	uint32_t redMask,
-	uint32_t greenMask,
-	uint32_t blueMask
+	PixelMask redMask,
+	PixelMask greenMask,
+	PixelMask blueMask
 ) :
 	IdentifiedObject(id),
 	mClass(class_),
-	mBitsPerPixel(bitsPerPixel),
+	mDepth(depth),
 	mBitsPerRgbComponent(bitsPerRgbComponent),
 	mColormapSize(colormapSize),
 	mRedMask(redMask),
 	mGreenMask(greenMask),
 	mBlueMask(blueMask)
 {
+}
+
+/*
+	X11 Format:
+		Visual* Id
+		VisualClass(uint8) VisualClass
+		uint8 BitsPerRgbComponent
+		uint16 ColormapSize
+		PixelMask RedMask
+		PixelMask GreenMask
+		PixelMask BlueMask
+		byte[4] pad
+*/
+void Visual::Write(BlobWriter &writer)
+{
+	uint8_t pad[4];
+
+	writer.Write(GetId());
+	writer.Write(uint8_t(mClass));
+	writer.Write(mBitsPerRgbComponent);
+	writer.Write(mColormapSize);
+	writer.Write(mRedMask);
+	writer.Write(mGreenMask);
+	writer.Write(mBlueMask);
+	writer.Write(pad);
 }

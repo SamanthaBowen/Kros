@@ -10,7 +10,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		TX11Type X11Type { get; }
 		TCppType CppType { get; }
 
-		void AppendReadStatements(Cpp.Body body, Cpp.Expression blobReader, Cpp.Expression inRef);
-		void AppendWriteStatements(Cpp.Body body, Cpp.Expression blobWriter, Cpp.Expression outValue);
+		void AppendReadStatements(Cpp.Body body, Cpp.Expression server, Cpp.Expression blobReader, Cpp.Expression inRef);
+		void AppendWriteStatements(Cpp.Body body, Cpp.Expression server, Cpp.Expression blobWriter, Cpp.Expression outValue);
 	}
 }

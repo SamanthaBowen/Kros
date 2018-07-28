@@ -23,15 +23,27 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			CppType.Define();
 
 			foreach (var value in x11.Values)
-				CppType.Definition.AddValue(value.Name, value.Value);
+			{
+				switch (value.Type)
+				{
+					case X11.EnumValueType.Bit:
+						CppType.Definition.AddValue(value.Name, 1 << value.Value);
+						break;
+					case X11.EnumValueType.Value:
+						CppType.Definition.AddValue(value.Name, value.Value);
+						break;
+					default:
+						throw new InvalidOperationException();
+				}				
+			}
 		}
 
-		public void AppendReadStatements(Cpp.Body body, Cpp.Expression blobReader, Cpp.Expression inRef)
+		public void AppendReadStatements(Cpp.Body body, Cpp.Expression server, Cpp.Expression blobReader, Cpp.Expression inRef)
 		{
 			throw new NotSupportedException();
 		}
 
-		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression blobWriter, Cpp.Expression outValue)
+		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression server, Cpp.Expression blobWriter, Cpp.Expression outValue)
 		{
 			throw new NotSupportedException();
 		}

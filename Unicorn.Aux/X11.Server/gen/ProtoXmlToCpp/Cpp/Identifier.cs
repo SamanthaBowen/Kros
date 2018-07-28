@@ -1,9 +1,31 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public struct Identifier
 	{
+		// TODO: Use offical set of invalid characters.
+		private static readonly char[] InvalidCharacters =
+			new char[]
+			{
+				'`', '~', '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '-', '=', '+',
+				'\t', '[', '{', ']', '}', '\\', '|',
+				';', ':', '\'', '\"', '\n', '\r',
+				',', '<', '.', '>', '/', '?',
+				' '
+			};
+
+		public static IEnumerable<string> ReservedKeywords
+		{
+			get
+			{
+				yield return "class";
+				yield return "struct";
+			}
+		}
+
 		public static implicit operator string(Identifier identifier)
 		{
 			return identifier.Value;
@@ -14,26 +36,26 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return new Identifier(str);
 		}
 
+		public static Identifier MakeValidIdentifier(string value)
+		{
+			value = value.Split(InvalidCharacters).Aggregate((x, y) => x + y);
+
+			if (ReservedKeywords.Contains(value))
+				value += "_";
+
+			return value;
+		}
+
 		private static string AssertValid(string value)
 		{
 			// TODO: Use proper system.
 
-			if
-			(
-				value.IndexOfAny
-				(
-					new char[]
-					{
-						'`', '~', '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '-', '=', '+',
-						'\t', '[', '{', ']', '}', '\\', '|',
-						';', ':', '\'', '\"', '\n', '\r',
-						',', '<', '.', '>', '/', '?',
-						' '
-					}
-				) >= 0
-			)
+			if (value.IndexOfAny(InvalidCharacters) >= 0)
 				throw new ArgumentException("Invalid C++ Identifier (probably)");
-			
+
+			if (ReservedKeywords.Contains(value))
+				throw new ArgumentException("Reserved C++ keywords cannot be a C++ identifier.");
+
 			return value;
 		}
 

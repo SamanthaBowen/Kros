@@ -35,6 +35,8 @@ namespace Unicorn::Aux::X11::LowProtocol
 				BlobImpl(const BlobImpl &obj);
 				BlobImpl(BlobImpl &&obj);
 
+				BlobImpl(BlobImpl<ArbitrarySize> &&obj);
+
 				BlobImpl &operator =(const BlobImpl &rhs);
 				BlobImpl &operator =(BlobImpl &&rhs);
 
@@ -80,6 +82,16 @@ namespace Unicorn::Aux::X11::LowProtocol
 		BlobImpl<Size>::BlobImpl(BlobImpl<Size> &&obj) :
 			mData(std::move(obj.mData))
 		{
+		}
+
+		template <size_t Size>
+		BlobImpl<Size>::BlobImpl(BlobImpl<ArbitrarySize> &&obj) :
+			mData(std::make_unique<std::array<char, Size>>())
+		{
+			if (obj.size() <  Size)
+				throw std::logic_error("Arbitrary blob not big enough.");
+
+			std::copy(obj.data(), obj.data() + Size, mData->data());
 		}
 
 		template <size_t Size>

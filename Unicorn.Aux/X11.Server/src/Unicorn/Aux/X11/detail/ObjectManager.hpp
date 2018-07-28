@@ -15,14 +15,15 @@ namespace detail
 	class ObjectManager
 	{
 		public:
-			ObjectManager();
+			ObjectManager(uint32_t lastReservedId);
 		protected:
-			Object *GetObject(uint32_t id) const;
+			bool TryGetObject(uint32_t id, Object *&out) const;
 			void AddObject(Object *object);
 
 			template <typename T = Object, typename... Args>
 			T *CreateObject(Args&&... args);
 		private:
+			const uint32_t mLastReservedId;
 			uint32_t mNextId;
 			std::unordered_map<uint32_t, Object*> mObjectsById;
 
@@ -30,15 +31,22 @@ namespace detail
 	};
 
 	template <typename Object>
-	ObjectManager<Object>::ObjectManager() :
-		mNextId(1)
+	ObjectManager<Object>::ObjectManager(uint32_t lastReservedId) :
+		mLastReservedId(lastReservedId),
+		mNextId(mLastReservedId + 1)
 	{
+		mObjectsById.emplace(0, nullptr);
+
+		for (uint32_t i = 1; i <= mLastReservedId; ++i)
+			mObjectsById.emplace(i, nullptr);
 	}
 
 	template <typename Object>
-	Object *ObjectManager<Object>::GetObject(uint32_t id) const
+	bool ObjectManager<Object>::TryGetObject(uint32_t id, Object *&out) const
 	{
-		return mObjectsById.at(id);
+		out = mObjectsById.at(id);
+
+		return (id == 0) or (mLastReservedId < id);
 	}
 
 	template <typename Object>
@@ -69,7 +77,7 @@ namespace detail
 		if (mObjectsById.size() >= (std::numeric_limits<decltype(mNextId)>::max() - 1))
 			throw std::logic_error("Too Many Objects");
 
-		while (mObjectsById.count(mNextId) || (mNextId == 0))
+		while (mObjectsById.count(mNextId) or (mNextId <= mLastReservedId))
 			++mNextId;
 	}
 }

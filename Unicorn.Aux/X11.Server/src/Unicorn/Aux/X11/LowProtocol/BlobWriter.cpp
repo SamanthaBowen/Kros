@@ -1,11 +1,18 @@
 #include "BlobWriter.hpp"
 
+#include <Unicorn/Utils/Math/Functions.hpp>
+
 using namespace std;
 using namespace boost::endian;
+using namespace Unicorn::Utils::Math;
 
 using namespace Unicorn::Aux::Graphics::Colors;
+
+using namespace Unicorn::Aux::X11;
+using namespace Unicorn::Aux::X11::detail;
 using namespace Unicorn::Aux::X11::LowProtocol;
 using namespace Unicorn::Aux::X11::Protocol;
+using namespace Unicorn::Aux::X11::Shapes;
 
 BlobWriter::BlobWriter(boost::endian::order endian) :
 	mEndian(endian)
@@ -20,7 +27,17 @@ Blob<ArbitrarySize> BlobWriter::Build()
 	return Blob<ArbitrarySize>(move(dataToMove));
 }
 
+void BlobWriter::Write(bool out)
+{
+	Write(out ? uint8_t(1) : uint8_t(0));
+}
+
 void BlobWriter::Write(char out)
+{
+	WriteImpl(&out);
+}
+
+void BlobWriter::Write(char16_t out)
 {
 	WriteImpl(&out);
 }
@@ -81,6 +98,59 @@ void BlobWriter::Write(const Rgb<uint16_t> &out)
 	Write(pad);
 }
 
+void BlobWriter::Write(KeyCode out)
+{
+	return Write(uint8_t(out));
+}
+
+void BlobWriter::Write(KeySymbol out)
+{
+	return Write(uint32_t(out));
+}
+
+void BlobWriter::Write(Point out)
+{
+	Write(out.X);
+	Write(out.Y);
+}
+
+void BlobWriter::Write(PointerButton out)
+{
+	Write(uint8_t(out));
+}
+
+void BlobWriter::Write(Size out)
+{
+	Write(out.Width);
+	Write(out.Height);
+}
+
+void BlobWriter::Write(const Host &out)
+{
+	uint16_t addressLength = out.Address.size();
+	array<uint8_t, 4> pad;
+
+	Write(uint8_t(out.Family));
+	Write(addressLength);
+	Write(out.Address.data(), out.Address.size());
+	Write(pad.data(), 4*divide_round_away(addressLength, 4) - addressLength);
+}
+
+void BlobWriter::Write(Pixel out)
+{
+	return Write(uint32_t(out));
+}
+
+void BlobWriter::Write(PixelMask out)
+{
+	return Write(uint32_t(out));
+}
+
+void BlobWriter::Write(Timestamp out)
+{
+	return Write(uint32_t(out));
+}
+
 void BlobWriter::Write(MajorOpcode out)
 {
 	return Write(uint8_t(out));
@@ -94,6 +164,25 @@ void BlobWriter::Write(ResponseType out)
 void BlobWriter::Write(ErrorCode out)
 {
 	return Write(uint8_t(out));
+}
+
+void BlobWriter::Write(Arc out)
+{
+	Write(out.Rectangle);
+	Write(out.StartAngle.value());
+	Write(out.Length.value());
+}
+
+void BlobWriter::Write(Rectangle out)
+{
+	Write(out.Point);
+	Write(out.Size);
+}
+
+void BlobWriter::Write(Segment out)
+{
+	Write(out.Point0);
+	Write(out.Point1);
 }
 
 template <typename T>

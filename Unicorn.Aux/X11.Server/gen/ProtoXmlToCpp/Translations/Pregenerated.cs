@@ -9,6 +9,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 	{
 		private Cpp.Environment mEnvironment;
 
+		public PregeneratedUnicornAuxColors UnicornAuxColors { get; private set; }
 		public PregeneratedUnicornAuxX11 UnicornAuxX11 { get; private set; }
 
 		public PregeneratedLowProtocol LowProtocol
@@ -31,9 +32,24 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		{
 			mEnvironment = environment;
 
-			var uax11 = new Namespace("Unicorn").Define().CreateNamespace("Aux").Define().CreateNamespace("X11");
-			uax11.Define();
-			UnicornAuxX11 = new PregeneratedUnicornAuxX11(mEnvironment, uax11);
+			var ua = new Namespace("Unicorn").Define().CreateNamespace("Aux");
+			ua.Define();
+			UnicornAuxX11 = new PregeneratedUnicornAuxX11(mEnvironment, ua);
+			UnicornAuxColors = new PregeneratedUnicornAuxColors(mEnvironment, ua);
+		}
+	}
+
+	public class PregeneratedUnicornAuxColors
+	{
+		public readonly Namespace Namespace;
+
+		public readonly GlobalClassTemplate Rgb;
+
+		internal PregeneratedUnicornAuxColors(Cpp.Environment env, Namespace unicornAux)
+		{
+			Namespace = unicornAux.Definition.CreateNamespace("Colors");
+			Namespace.Define();
+			Rgb = Namespace.Definition.CreateClassTemplate("Rgb", new KeyValuePair<Identifier, ITemplateParameterType>("T", new TypenameType()));
 		}
 	}
 
@@ -42,6 +58,20 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		public readonly Namespace Namespace;
 
 		public PregeneratedLowProtocol LowProtocol { get; private set; }
+		public PregeneratedShapes Shapes { get; private set; }
+
+		public readonly GlobalClass DetailHost;
+		public readonly GlobalClass DetailTimestamp;
+
+		public readonly GlobalClass Server;
+		public readonly IDeclaredMemberFunctionGroup ServerSerialize;
+		public readonly IDeclaredMemberFunctionGroup ServerDeserialize;
+
+		public readonly GlobalClass KeyCode;
+		public readonly GlobalClass KeySymbol;
+		public readonly GlobalClass Point;
+		public readonly GlobalClass PointerButton;
+		public readonly GlobalClass TimedPoint;
 
 		public readonly Namespace Protocol;
 		public readonly GlobalClass ProtocolRequest;
@@ -50,13 +80,31 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		public readonly GlobalClass ProtocolEvent;
 		public readonly GlobalClassTemplate ProtocolAlternative;
 
-		internal PregeneratedUnicornAuxX11(Cpp.Environment env, Namespace unicornAuxX11)
+		internal PregeneratedUnicornAuxX11(Cpp.Environment env, Namespace unicornAux)
 		{
-			Namespace = unicornAuxX11;
+			Namespace = unicornAux.Definition.CreateNamespace("X11");
+			Namespace.Define();
 
-			var lowProtocol = Namespace.Definition.CreateNamespace("LowProtocol");
-			lowProtocol.Define();
-			LowProtocol = new PregeneratedLowProtocol(env, lowProtocol);
+			var detail = Namespace.Definition.CreateNamespace("detail");
+			detail.Define();
+
+			DetailHost = detail.Definition.CreateStruct("Host");
+			DetailTimestamp = detail.Definition.CreateClass("Timestamp");
+
+			Server = Namespace.Definition.CreateClass("Server");
+			Server.Define();
+			Server.Definition.CreateFunction("Serialize", DetailTimestamp);
+			Server.Definition.CreateFunction("Deserialize", env.StdChronoSteadyClockTimePoint);
+			ServerSerialize = Server.GetFunctionGroup("Serialize");
+			ServerDeserialize = Server.GetFunctionGroup("Deserialize");
+
+			KeyCode = Namespace.Definition.CreateClass("KeyCode");
+			KeySymbol = Namespace.Definition.CreateClass("KeySymbol");
+			Point = Namespace.Definition.CreateClass("Point");
+			PointerButton = Namespace.Definition.CreateClass("PointerButton");
+			TimedPoint = Namespace.Definition.CreateClass("TimedPoint");
+
+			LowProtocol = new PregeneratedLowProtocol(env, Namespace);
 
 			Protocol = Namespace.Definition.CreateNamespace("Protocol");
 			Protocol.Define();
@@ -72,6 +120,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 					new KeyValuePair<Identifier, ITemplateParameterType>("TClass", new TypenameType()),
 					new KeyValuePair<Identifier, ITemplateParameterType>("TAltEnum", new TypenameType())
 				);
+
+			Shapes = new PregeneratedShapes(env, Namespace);
 		}
 	}
 
@@ -85,9 +135,10 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		public readonly GlobalClass BlobWriter;
 		public readonly IMemberFunctionGroup BlobWriterWrite;
 
-		internal PregeneratedLowProtocol(Cpp.Environment env, Namespace lowProtocol)
+		internal PregeneratedLowProtocol(Cpp.Environment env, Cpp.Namespace x11)
 		{
-			Namespace = lowProtocol;
+			Namespace = x11.Definition.CreateNamespace("LowProtocol");
+			Namespace.Define();
 
 			BlobReader = Namespace.Definition.CreateClass("BlobReader");
 			BlobReader.Define();
@@ -116,6 +167,25 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			BlobWriter.Definition.CreateFunction("Write", env.Void, new KeyValuePair<Identifier, IType>("out", env.UInt32));
 			BlobWriter.Definition.CreateFunction("Write", env.Void, new KeyValuePair<Identifier, IType>("out", env.UInt64));
 			BlobWriterWrite = BlobWriter.GetFunctionGroup("Write");
+		}
+	}
+
+	public class PregeneratedShapes
+	{
+		public readonly Namespace Namespace;
+
+		public readonly GlobalClass Arc;
+		public readonly GlobalClass Rectangle;
+		public readonly GlobalClass Segment;
+
+		internal PregeneratedShapes(Cpp.Environment env, Cpp.Namespace x11)
+		{
+			Namespace = x11.Definition.CreateNamespace("Shapes");
+			Namespace.Define();
+
+			Arc = Namespace.Definition.CreateClass("Arc");
+			Rectangle = Namespace.Definition.CreateClass("Rectangle");
+			Segment = Namespace.Definition.CreateClass("Segment");
 		}
 	}
 }

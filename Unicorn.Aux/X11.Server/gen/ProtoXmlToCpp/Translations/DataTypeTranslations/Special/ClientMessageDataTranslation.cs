@@ -42,7 +42,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			return Protocol.CppEnvironment.StdArray.MakeInstance(element, new Literal(length));
 		}
 
-		public void AppendReadStatements(Cpp.Body body, Cpp.Expression blobReader, Cpp.Expression inRef)
+		public void AppendReadStatements(Cpp.Body body, Cpp.Expression server, Cpp.Expression blobReader, Cpp.Expression inRef)
 		{
 			var switch_ = body.AddSwitch(mFormatExpression);
 
@@ -63,7 +63,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			return case_;
 		}
 
-		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression blobWriter, Cpp.Expression outValue)
+		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression server, Cpp.Expression blobWriter, Cpp.Expression outValue)
 		{
 			var switch_ = body.AddSwitch(mFormatExpression);
 

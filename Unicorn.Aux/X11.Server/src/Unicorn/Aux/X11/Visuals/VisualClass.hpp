@@ -10,6 +10,7 @@ namespace X11
 	enum class VisualClass :
 		uint8_t
 	{
+		// TODO: Rename these.
 		StaticGray	= 0,
 		GrayScale	= 1,
 		StaticColor	= 2,

@@ -7,6 +7,7 @@ namespace Unicorn::Aux::X11
 	class KeyCode
 	{
 		public:
+			KeyCode();
 			constexpr explicit KeyCode(uint8_t value);
 
 			constexpr explicit operator uint8_t() const;
@@ -14,6 +15,11 @@ namespace Unicorn::Aux::X11
 		private:
 			uint8_t mValue;
 	};
+
+	inline KeyCode::KeyCode() :
+		mValue()
+	{
+	}
 
 	inline constexpr KeyCode::KeyCode(uint8_t value) :
 		mValue(value)

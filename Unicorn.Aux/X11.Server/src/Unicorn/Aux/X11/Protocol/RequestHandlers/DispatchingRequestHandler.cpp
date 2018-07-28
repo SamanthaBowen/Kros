@@ -16,10 +16,10 @@ using namespace Unicorn::Aux::X11::Protocol;
 DispatchingRequestHandler::DispatchingRequestHandler()
 {
 	// TODO: Add Handlers.
-	//AddHandler(MajorOpcode::InternAtom, make_unique<AtomRequestHandler>());
+	AddHandler(MajorOpcode::InternAtom, make_unique<AtomRequestHandler>());
 	//AddHandler(MajorOpcode::GetAtomName, make_unique<AtomRequestHandler>());
 	//AddHandler(MajorOpcode::GetProperty, make_unique<GetPropertyHandler>());
-	//AddHandler(MajorOpcode::QueryExtension, make_unique<ExtensionRequestHandler>());
+	AddHandler(MajorOpcode::QueryExtension, make_unique<ExtensionRequestHandler>());
 }
 
 void DispatchingRequestHandler::Handle(Client &client, const Request &request)

@@ -17,8 +17,6 @@ namespace Unicorn::Aux::X11::Shapes
 	*/
 	struct Rectangle
 	{
-		// TODO: Read and Write
-
 		// TODO: Rename to UpLeftCorner?
 		Point Point;
 		Size Size;

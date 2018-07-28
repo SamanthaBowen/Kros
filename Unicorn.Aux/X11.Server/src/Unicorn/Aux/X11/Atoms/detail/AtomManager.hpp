@@ -11,64 +11,98 @@ namespace Unicorn::Aux::X11::detail
 		ObjectManager<Atom>
 	{
 		public:
-			Atom *const PrimarySelection;
-			Atom *const SecondarySelection;
+			// Selection Atoms
+			class Atom *const PrimarySelection;
+			class Atom *const SecondarySelection;
 
-			Atom *const ArcType;
-			Atom *const AtomType;
-			Atom *const BitmapType;
-			Atom *const CardinalType;
-			Atom *const ColormapType;
-			Atom *const CursorType;
+			// Normal Property Name and Type Atoms
+			class Atom *const Arc;
+			class Atom *const Atom;
+			class Atom *const Bitmap;
+			class Atom *const Cardinal;
+			class Atom *const Colormap;
+			class Atom *const Cursor;
+			class Atom *const CutBuffer0;
+			class Atom *const CutBuffer1;
+			class Atom *const CutBuffer2;
+			class Atom *const CutBuffer3;
+			class Atom *const CutBuffer4;
+			class Atom *const CutBuffer5;
+			class Atom *const CutBuffer6;
+			class Atom *const CutBuffer7;
+			class Atom *const Drawable;
+			class Atom *const Font;
+			class Atom *const Integer;
+			class Atom *const Pixmap;
+			class Atom *const Point;
+			class Atom *const Rectangle;
+			class Atom *const ResourceManager;
+			class Atom *const RgbColormap;
+			class Atom *const RgbBestMap;
+			class Atom *const RgbBlueMap;
+			class Atom *const RgbDefaultMap;
+			class Atom *const RgbGrayMap;
+			class Atom *const RgbGreenMap;
+			class Atom *const RgbRedMap;
+			class Atom *const String;
+			class Atom *const VisualId;
+			class Atom *const Window;
 
-			Atom *const CutBuffer0Property;
-			Atom *const CutBuffer1Property;
-			Atom *const CutBuffer2Property;
-			Atom *const CutBuffer3Property;
-			Atom *const CutBuffer4Property;
-			Atom *const CutBuffer5Property;
-			Atom *const CutBuffer6Property;
-			Atom *const CutBuffer7Property;
+			// 1st Window Manager related Property Name and Type Atoms
+			class Atom *const WmCommand;
+			class Atom *const WmHints;
+			class Atom *const WmClientMachine;
+			class Atom *const WmIconName;
+			class Atom *const WmIconSize;
+			class Atom *const WmName;
+			class Atom *const WmNormalHints;
+			class Atom *const WmSizeHints;
+			class Atom *const WmZoomHints;
+
+			/*
+			class Atom *const FontMinSpace;
+			class Atom *const FontNormalSpace;
+			class Atom *const FontMaxSpace;
+			class Atom *const FontEndSpace;
+			class Atom *const FontSuperscriptX;
+			class Atom *const FontSuperscriptY;
+			class Atom *const FontSubscriptX;
+			class Atom *const FontSubscriptY;
+			class Atom *const FontUnderlinePosition;
+			class Atom *const FontUnderlineThickness;
+			class Atom *const FontStrikeoutDescent;
+			class Atom *const FontStrikeoutAscent;
+			*/
 
 			// TODO: Finish predefined atoms.
 
 			/*
-			Atom *const RgbBestMapProperty;
-			Atom *const RgbDefaultMapProperty;
-			Atom *const RgbRedMapProperty;
-			Atom *const RgbGreenMapProperty;
-			Atom *const RgbBlueMapProperty;
-			Atom *const RgbGreyMapProperty;
-			Atom *const ResourceManagerProperty;
-			// TODO: WM_* Properties
+			Atom *const FontItalicAngle;
+			Atom *const FontXHeight;
+			Atom *const FontQuadWidth;
+			Atom *const FontWeight;
+			Atom *const FontPointSize;
+			Atom *const FontResolution;
+			Atom *const FontCopyright;
+			Atom *const FontNotice;
+			Atom *const FontName;
+			Atom *const FontFamilyName;
+			Atom *const FontFullName;
+			Atom *const FontCapHeight;
 			*/
 
 			/*
-			Atom *const DrawableType;
-			Atom *const FontType;
-			Atom *const IntegerType;
-			Atom *const PixmapType;
-			Atom *const PointType;
-			Atom *const RgbColormapType;
-			Atom *const RectangleType;
-			Atom *const StringType;
-			Atom *const VisualIdType;
-			Atom *const WindowType;
-			// TODO: WM_HINTS, WM_SIZE_HINTS
+			Atom *const WmClass;
+			Atom *const WmTransientFor;
 			*/
 
 			AtomManager();
 
-			Atom *GetAtom(uint32_t id);
-			Atom *CreateAtom(latin1 name);
+			class Atom *GetAtom(uint32_t id);
+			class Atom *CreateAtom(latin1 name);
 		private:
-			Atom *CreateAtom(uint32_t id, latin1 name, AtomPurpose purpose);
+			class Atom *CreateAtom(uint32_t id, latin1 name, AtomPurpose purpose);
 	};
-
-	inline Atom *AtomManager::GetAtom(uint32_t id)
-	{
-		return GetObject(id);
-	}
 }
 
 #endif

@@ -17,19 +17,11 @@ namespace detail
 		ObjectManager<Resource>
 	{
 		public:
+			ResourceManager();
+
 			Resource *GetResource(uint32_t id);
 			void AddResource(Resource *resource);
 	};
-
-	inline Resource *ResourceManager::GetResource(uint32_t id)
-	{
-		return GetObject(id);
-	}
-
-	inline void ResourceManager::AddResource(Resource *resource)
-	{
-		AddObject(resource);
-	}
 }
 }
 }

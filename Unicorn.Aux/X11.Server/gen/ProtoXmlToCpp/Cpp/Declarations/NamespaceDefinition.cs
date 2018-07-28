@@ -68,9 +68,19 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			return child;
 		}
 
+		public GlobalClassTemplate CreateClassTemplate(Identifier identifier, params KeyValuePair<Identifier, ITemplateParameterType>[] parameters)
+		{
+			return CreateClassTemplate(identifier, ClassType.Class, parameters);
+		}
+
 		public GlobalClassTemplate CreateStructTemplate(Identifier identifier)
 		{
 			return CreateClassTemplate(identifier, ClassType.Struct);
+		}
+
+		public GlobalClassTemplate CreateStructTemplate(Identifier identifier, params KeyValuePair<Identifier, ITemplateParameterType>[] parameters)
+		{
+			return CreateClassTemplate(identifier, ClassType.Struct, parameters);
 		}
 
 		public GlobalEnum CreateEnum(Identifier identifier, bool isEnumClass, IType underlyingType = null)

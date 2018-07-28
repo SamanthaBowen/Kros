@@ -2,17 +2,18 @@
 #define Unicorn_Aux_X11_Shapes_Arc_hpp
 
 #include <boost/units/make_scaled_unit.hpp>
+#include <boost/units/quantity.hpp>
 #include <boost/units/systems/angle/degrees.hpp>
 
-#include "../Rectangle.hpp"
+#include "Rectangle.hpp"
 
 namespace Unicorn::Aux::X11::Shapes
 {
 	using AngleUnit =
 		boost::units::make_scaled_unit
 		<
-			boost::units::degrees::degree,
-			boost::units::scale<64, static_rational<-1>>
+			boost::units::degree::plane_angle,
+			boost::units::scale<64, boost::units::static_rational<-1>>
 		>::type;
 
 	using Angle = boost::units::quantity<AngleUnit, int16_t>;
@@ -29,8 +30,6 @@ namespace Unicorn::Aux::X11::Shapes
 	*/
 	struct Arc
 	{
-		// TODO: Read and Write
-
 		Rectangle Rectangle;
 		Angle StartAngle;
 		Angle Length;

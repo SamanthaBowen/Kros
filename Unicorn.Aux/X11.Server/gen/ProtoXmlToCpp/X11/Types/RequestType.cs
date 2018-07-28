@@ -23,6 +23,10 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 		private List<ReplyType> mReplyTypes = new List<ReplyType>();
 
 		public byte MajorOpcode { get; private set; }
+
+		/// <summary>
+		/// If this is true, requests of the same type can be safely combined.
+		/// </summary>
 		public bool CombineAdjacent { get; private set; }
 
 		public IEnumerable<ReplyType> ReplyTypes

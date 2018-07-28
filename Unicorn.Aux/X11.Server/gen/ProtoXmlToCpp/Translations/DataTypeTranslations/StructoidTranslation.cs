@@ -12,9 +12,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
         where TCpp : Cpp.IDeclaredClass
 	{
 		private Cpp.IDeclaredMemberFunction mRead;
+		private Cpp.Parameter mReadServerParam;
 		private Cpp.Parameter mReadReaderParam;
 		private Cpp.Parameter mReadInParam;
 		private Cpp.IDeclaredMemberFunction mWrite;
+		private Cpp.Parameter mWriteServerParam;
 		private Cpp.Parameter mWriteWriterParam;
 		private Cpp.Parameter mWriteOutParam;
 		private List<IDataMemberTranslation<X11.Member>> mMemberTranslations = new List<IDataMemberTranslation<X11.Member>>();
@@ -54,6 +56,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 					"Read", true, Cpp.Accessibility.Public,
 					Protocol.CppEnvironment.Void
 				);
+			mReadServerParam = mRead.AddParameter("server", Protocol.Cpp.UnicornAuxX11.Server.MakeReferenceType());
 			mReadReaderParam = mRead.AddParameter("reader", Protocol.Cpp.LowProtocol.BlobReader.MakeReferenceType());
 			mReadInParam = mRead.AddParameter("in", CppType.MakeReferenceType());
 
@@ -65,6 +68,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 					"Write", true, Cpp.Accessibility.Public,
 					Protocol.CppEnvironment.Void
 				);
+			mWriteServerParam = mWrite.AddParameter("server", Protocol.Cpp.UnicornAuxX11.Server.MakeReferenceType());
 			mWriteWriterParam = mWrite.AddParameter("writer", Protocol.Cpp.LowProtocol.BlobWriter.MakeReferenceType());
 			mWriteOutParam = mWrite.AddParameter("out", CppType.MakeConstRefType());
 
@@ -78,19 +82,19 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 
 			foreach (var member in mMemberTranslations)
 			{
-				member.AppendReadStatements(mRead.Definition.Body, mReadReaderParam.Refer(), mReadInParam.Refer());
-				member.AppendWriteStatements(mWrite.Definition.Body, mWriteWriterParam.Refer(), mWriteOutParam.Refer());
+				member.AppendReadStatements(mRead.Definition.Body, mReadServerParam.Refer(), mReadReaderParam.Refer(), mReadInParam.Refer());
+				member.AppendWriteStatements(mWrite.Definition.Body, mWriteServerParam.Refer(), mWriteWriterParam.Refer(), mWriteOutParam.Refer());
 			}
 		}
 
-		public void AppendReadStatements(Cpp.Body body, Cpp.Expression blobReader, Cpp.Expression inRef)
+		public void AppendReadStatements(Cpp.Body body, Cpp.Expression server, Cpp.Expression blobReader, Cpp.Expression inRef)
 		{
-			body.AddStatement(CppType.GetFunctionGroup("Read").Refer().Call(blobReader, inRef));
+			body.AddStatement(CppType.GetFunctionGroup("Read").Refer().Call(server, blobReader, inRef));
 		}
 
-		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression blobWriter, Cpp.Expression outValue)
+		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression server, Cpp.Expression blobWriter, Cpp.Expression outValue)
 		{
-			body.AddStatement(CppType.GetFunctionGroup("Write").Refer().Call(blobWriter, outValue));
+			body.AddStatement(CppType.GetFunctionGroup("Write").Refer().Call(server, blobWriter, outValue));
 		}
 
 		protected uint GenerateNewPadNumber()

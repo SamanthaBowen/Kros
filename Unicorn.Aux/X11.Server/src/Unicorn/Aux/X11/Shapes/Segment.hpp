@@ -16,8 +16,6 @@ namespace Unicorn::Aux::X11::Shapes
 	*/
 	struct Segment
 	{
-		// TODO: Read and Write
-
 		Point Point0;
 		Point Point1;
 	};

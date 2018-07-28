@@ -40,6 +40,7 @@ namespace Unicorn::Aux::X11
 			char *data();
 			const char *data() const;
 
+			size_t length() const;
 			size_t size() const;
 			void resize(size_t newSize);
 		private:
@@ -55,6 +56,11 @@ namespace Unicorn::Aux::X11
 	{
 		lhs.mData += rhs.mData;
 		return lhs;
+	}
+
+	inline size_t latin1::length() const
+	{
+		return mData.length();
 	}
 
 	inline size_t latin1::size() const

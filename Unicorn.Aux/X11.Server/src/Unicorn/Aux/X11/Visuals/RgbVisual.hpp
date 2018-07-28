@@ -19,9 +19,9 @@ namespace Unicorn::Aux::X11
 				uint8_t bitsPerPixel,
 				uint8_t bitsPerRgbComponent,
 				uint16_t colormapSize,
-				uint32_t redMask,
-				uint32_t greenMask,
-				uint32_t blueMask
+				detail::PixelMask redMask,
+				detail::PixelMask greenMask,
+				detail::PixelMask blueMask
 			);
 	};
 }

@@ -29,14 +29,14 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 				CppType.Definition.CreateVariable("mValue", mValueTypeTranslation.CppType, Accessibility.Private);
 		}
 
-		public void AppendReadStatements(Cpp.Body body, Cpp.Expression blobReader, Cpp.Expression inRef)
+		public void AppendReadStatements(Cpp.Body body, Cpp.Expression server, Cpp.Expression blobReader, Cpp.Expression inRef)
 		{
-			mValueTypeTranslation.AppendReadStatements(body, blobReader, mValueTypeTranslation.CppType.MakeReferenceType().Construct(inRef));
+			mValueTypeTranslation.AppendReadStatements(body, server, blobReader, mValueTypeTranslation.CppType.MakeReferenceType().Construct(inRef));
 		}
 
-		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression blobWriter, Cpp.Expression outValue)
+		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression server, Cpp.Expression blobWriter, Cpp.Expression outValue)
 		{
-			mValueTypeTranslation.AppendWriteStatements(body, blobWriter, mValueTypeTranslation.CppType.Construct(outValue));
+			mValueTypeTranslation.AppendWriteStatements(body, server, blobWriter, mValueTypeTranslation.CppType.Construct(outValue));
 		}
 	}
 }

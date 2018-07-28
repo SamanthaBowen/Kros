@@ -29,11 +29,19 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 		// <arrray>
 		public readonly IClassTemplate StdArray;
 
+		// <chrono>
+		public readonly Namespace StdChrono;
+		public readonly GlobalClass StdChronoSteadyClock;
+		public readonly DeclaredMemberClass StdChronoSteadyClockTimePoint;
+
 		// <stdexcept>
 		public readonly IClass StdLogicError;
 
 		// <string>
-		public readonly IClass StdString;
+		public readonly IDeclaredClass StdString;
+		public readonly IMemberFunctionGroup StdStringData;
+		public readonly IMemberFunctionGroup StdStringLength;
+		public readonly IMemberFunctionGroup StdStringResize;
 		public readonly IClass StdU16String;
 		public readonly IClass StdU32String;
 		public readonly GlobalFunctionGroup StdToString;
@@ -52,11 +60,26 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 			StdArray = Std.Definition.CreateClassTemplate("array");
 			// TODO: Add Template Params
 
+			StdChrono = Std.Definition.CreateNamespace("chrono");
+			StdChrono.Define();
+			StdChronoSteadyClock = StdChrono.Definition.CreateClass("steady_clock");
+			StdChronoSteadyClock.Define();
+			StdChronoSteadyClockTimePoint = StdChronoSteadyClock.Definition.CreateClass("time_point");
+
 			StdLogicError = Std.Definition.CreateClass("logic_error");
 
 			StdString = Std.Definition.CreateClass("string");
 			StdU16String = Std.Definition.CreateClass("u16string");
 			StdU32String = Std.Definition.CreateClass("u32string");
+
+			StdString.Define();
+			StdString.Definition.CreateFunction("data", Char.MakePointerType());
+			StdString.Definition.CreateFunction("length", Size);
+			StdString.Definition.CreateFunction("resize", Void, new KeyValuePair<Identifier, IType>("count", Size));
+
+			StdStringData = StdString.GetFunctionGroup("data");
+			StdStringLength = StdString.GetFunctionGroup("length");
+			StdStringResize = StdString.GetFunctionGroup("resize");
 
 			Std.Definition.CreateFunction("to_string", StdString).AddParameter("value", Int);
 			StdToString = Std.GetFunctionGroup("to_string");

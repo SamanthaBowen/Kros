@@ -25,6 +25,7 @@ Listener::Listener() :
 	sockaddr_un socketAddr;
 	socketAddr.sun_family = AF_UNIX;
 
+	/*
 	while (true)
 	{
 		mSocketPath = displays + "/" + ("X" + std::to_string(mDisplayNumber));
@@ -38,12 +39,24 @@ Listener::Listener() :
 		{
 			auto error = errno;
 
-			// Only throw if we can just try a different path.
+			// Only throw if we can't just try a different path.
 			if (error != EADDRINUSE)
 				throw PosixError(error);
 		}
 
 		++mDisplayNumber;
+	}
+	*/
+	{
+		mDisplayNumber = 1;
+		mSocketPath = displays + "/" + ("X" + std::to_string(mDisplayNumber));
+		auto pathStr = mSocketPath;
+
+		strncpy(socketAddr.sun_path, pathStr.c_str(), sizeof(socketAddr.sun_path)/sizeof(char));
+
+		unlink(mSocketPath.c_str());
+		if (::bind(mSocketFd, (const sockaddr*)(&socketAddr), sizeof(socketAddr)) == -1)
+			throw PosixError(errno);
 	}
 }
 

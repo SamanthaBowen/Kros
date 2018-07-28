@@ -3,10 +3,14 @@
 
 #include <optional>
 #include <string>
+#include <vector>
+
 #include <boost/endian/conversion.hpp>
 
 #include "Unicorn/Aux/X11/KeyCode.hpp"
+#include "Unicorn/Aux/X11/Screen.hpp"
 #include "Unicorn/Aux/X11/Version.hpp"
+#include "Unicorn/Aux/X11/detail/PixmapFormat.hpp"
 
 #include "Unicorn/Aux/X11/LowProtocol/Blob.hpp"
 
@@ -17,11 +21,13 @@ namespace Aux
 namespace X11
 {
 	class Client;
+	class Server;
 	class TrueServer;
 
 	namespace LowProtocol
 	{
 		class BlobReader;
+		class BlobWriter;
 	}
 
 	namespace Protocol
@@ -34,10 +40,11 @@ namespace X11
 			Authenticate = 2,
 		};
 
-		enum class BitEndian
+		enum class BitEndian :
+			uint8_t
 		{
-			LeastSignificantFirst,
-			MostSignificantFirst,
+			LeastSignificantFirst	= 0,
+			MostSignificantFirst	= 1,
 		};
 
 		/*!
@@ -67,6 +74,7 @@ namespace X11
 		class SetupResponse
 		{
 			friend class X11::Client;
+			friend class X11::Server;
 			friend class X11::TrueServer;
 
 			public:
@@ -87,25 +95,25 @@ namespace X11
 					uint32_t ResourceIdBase;
 					uint32_t ResourceIdMask;
 					uint32_t MotionBufferSize;
-					uint16_t VendorLength;
-					// TODO: std::string Vendor;
+					std::string Vendor;
 					uint16_t MaxRequestWordCount;
-					uint8_t RootsCount;
-					// TODO: ? Roots
-					uint8_t PixmapFormatsCount;
-					// TODO: ? PixmapFormats
-					// TODO: boost::endian::order ImageByteOrder;
-					// TODO: BitEndian BitmapBitOrder
-					// TODO: ? BitmapScanlineUnit
-					// TODO: ? BitmapScanlinePad;
-					// TODO: KeyCode MinKeyCode;
-					// TODO: KeyCode MaxKeyCode;
+					std::vector<Screen*> Roots;
+					std::vector<detail::PixmapFormat> PixmapFormats;
+					boost::endian::order ImageByteOrder;
+					BitEndian BitmapBitOrder;
+					uint8_t BitmapScanlineUnitSize;
+					uint8_t BitmapScanlinePad;
+					KeyCode MinKeyCode;
+					KeyCode MaxKeyCode;
+					uint8_t Pad0[4];
+					std::array<uint8_t, 4> Pad1;
 				};
 
 				std::optional<SuccessData> mSuccessData;
 				LowProtocol::Blob<LowProtocol::ArbitrarySize> mExtra;
 
-				void ReadSuccessData(LowProtocol::BlobReader &blobReader, size_t &dataLeft);
+				void ReadSuccessData(Server &server, LowProtocol::BlobReader &reader);
+				void WriteSuccessData(LowProtocol::BlobWriter &writer) const;
 		};
 
 		inline constexpr SetupResult SetupResponse::GetResult() const

@@ -3,6 +3,8 @@
 
 #include "../RequestHandler.hpp"
 
+#include "../Requests/98_QueryExtension.hpp"
+
 namespace Unicorn
 {
 namespace Aux
@@ -17,7 +19,7 @@ namespace Protocol
 		public:
 			virtual void Handle(Client &client, const Protocol::Request &request) override;
 		private:
-			void HandleQueryExtension(Client &client, const Protocol::Request &request);
+			void HandleQueryExtension(Client &client, const Protocol::QueryExtension &request);
 
 			//Protocol::Response GenerateQueryExtensionResponse(Client &client, const Protocol::Request &request);
 	};

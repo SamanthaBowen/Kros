@@ -37,7 +37,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 
 		public string GetName(IScope scope = null)
 		{
-			if ((Parent == null) || (scope?.IsUsing(Parent) ?? false))
+			if ((scope != null) && (scope.IsUsing(this) || scope.IsUsing(Parent)))
+				return Identifier;
+			else if (Parent == null)
 				return Identifier;
 			else
 				return Parent.GetName(scope) + "::" + Identifier;

@@ -24,13 +24,13 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			CppType = mCppClass.MakePointerType();
 		}
 
-		public void AppendReadStatements(Cpp.Body body, Cpp.Expression blobReader, Cpp.Expression inRef)
+		public void AppendReadStatements(Cpp.Body body, Cpp.Expression server, Cpp.Expression blobReader, Cpp.Expression inRef)
 		{
 			// TODO: Implement for real.
 			body.AddThrow(Protocol.CppEnvironment.StdLogicError.Construct());
 		}
 
-		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression blobWriter, Cpp.Expression outValue)
+		public void AppendWriteStatements(Cpp.Body body, Cpp.Expression server, Cpp.Expression blobWriter, Cpp.Expression outValue)
 		{
 			// TODO: Implement for real.
 			body.AddThrow(Protocol.CppEnvironment.StdLogicError.Construct());

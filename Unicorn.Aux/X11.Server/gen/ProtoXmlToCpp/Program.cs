@@ -39,6 +39,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 					var protocol = new X11.Protocol(protoXml.Element(X11.Protocol.XmlName));
 					var generator = new Generator(protocol);
 
+					/*
 					foreach
 					(
 						var type in protocol.Types
@@ -46,6 +47,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 							.Where((x) => true)
 					)
 						Console.WriteLine("// {0}", type.Name, type.GetType());
+					*/
 
 					/*
 					foreach (var type in protocol.RequestTypes)
@@ -66,8 +68,8 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 					}*/
 
 					//Console.WriteLine(generator.GenerateHpp(protocol.TypesByName["DEPTH"]));
-					//Console.WriteLine(generator.GenerateHpp(protocol.RequestTypesByMajorOpcode[20]));
-					//Console.WriteLine(generator.GenerateCpp(protocol.RequestTypesByMajorOpcode[33]));
+					Console.WriteLine(generator.GenerateHpp(protocol.RequestTypesByMajorOpcode[17]));
+					Console.WriteLine(generator.GenerateCpp(protocol.RequestTypesByMajorOpcode[17]));
 					//Console.WriteLine(generator.GenerateCpp(protocol.EventTypesByResponseType[33]));
 
 					//string hpp = generator.GenerateMajorOpcodeHpp();

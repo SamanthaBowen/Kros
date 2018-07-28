@@ -7,6 +7,11 @@ using namespace std;
 using namespace Unicorn::Aux::X11;
 using namespace Unicorn::Aux::X11::detail;
 
+VisualManager::VisualManager() :
+	ObjectManager(0)
+{
+}
+
 Visual *VisualManager::CreateVisual
 (
 	uint32_t id,
@@ -14,9 +19,9 @@ Visual *VisualManager::CreateVisual
 	uint8_t bitsPerPixel,
 	uint8_t bitsPerRgbComponent,
 	uint16_t colormapSize,
-	uint32_t redMask,
-	uint32_t greenMask,
-	uint32_t blueMask
+	PixelMask redMask,
+	PixelMask greenMask,
+	PixelMask blueMask
 )
 {
 	Visual *visual;
@@ -39,4 +44,14 @@ Visual *VisualManager::CreateVisual
 
 	AddObject(visual);
 	return visual;
+}
+
+Visual *VisualManager::GetVisual(uint32_t id)
+{
+	Visual *out;
+
+	if (TryGetObject(id, out))
+		return out;
+	else
+		throw invalid_argument("Invalid Visual ID");
 }

@@ -2,16 +2,23 @@
 #define Unicorn_Aux_X11_Visual_hpp
 
 #include "Unicorn/Aux/X11/IdentifiedObject.hpp"
+#include "Unicorn/Aux/X11/detail/PixelMask.hpp"
+
 #include "VisualClass.hpp"
 
 namespace Unicorn::Aux::X11
 {
 	namespace detail
 	{
+		class VisualManager;
+
 		template <typename Object>
 		class ObjectManager;
+	}
 
-		class VisualManager;
+	namespace LowProtocol
+	{
+		class BlobWriter;
 	}
 
 	class Visual :
@@ -20,27 +27,31 @@ namespace Unicorn::Aux::X11
 		friend class detail::ObjectManager<Visual>;
 		friend class detail::VisualManager;
 
+		public:
+			void Write(LowProtocol::BlobWriter &writer);
 		protected:
 			VisualClass mClass;
-			uint8_t mBitsPerPixel;
+			uint8_t mDepth;
 			uint8_t mBitsPerRgbComponent;
 			uint16_t mColormapSize;
 
 			// Used by RgbVisual
-			uint32_t mRedMask;
-			uint32_t mGreenMask;
-			uint32_t mBlueMask;
+			detail::PixelMask mRedMask;
+			detail::PixelMask mGreenMask;
+			detail::PixelMask mBlueMask;
+
+			// TODO: Carry Pad.
 
 			Visual
 			(
 				uint32_t id,
 				VisualClass class_,
-				uint8_t bitsPerPixel,
+				uint8_t depth,
 				uint8_t bitsPerRgbComponent,
 				uint16_t colormapSize,
-				uint32_t redMask,
-				uint32_t greenMask,
-				uint32_t blueMask
+				detail::PixelMask redMask,
+				detail::PixelMask greenMask,
+				detail::PixelMask blueMask
 			);
 	};
 }

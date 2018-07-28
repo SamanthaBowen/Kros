@@ -17,7 +17,7 @@ void ExtensionRequestHandler::Handle(Client &client, const Request &request)
 	switch (request.GetMajorOpcode())
 	{
 		case MajorOpcode::QueryExtension:
-			HandleQueryExtension(client, request);
+			HandleQueryExtension(client, static_cast<const QueryExtension&>(request));
 			break;
 		default:
 			// TODO: Error.
@@ -25,27 +25,12 @@ void ExtensionRequestHandler::Handle(Client &client, const Request &request)
 	}
 }
 
-void ExtensionRequestHandler::HandleQueryExtension(Client &client, const Request &request)
+void ExtensionRequestHandler::HandleQueryExtension(Client &client, const QueryExtension &request)
 {
-	throw logic_error("Not Implemented");
-
-	/*
-	latin1 name;
-
-	LowProtocol::BlobReader reader(request.GetData1(), client.GetEndian());
-	uint16_t nameSize;
-	reader.Read(nameSize);
-	name.resize(nameSize);
-	reader.ReadPad<2>();
-	reader.Read(name.data(), name.size());
-
 	cout <<
 		"QueryExtension" <<
-		"[" << (request.GetSequenceNumber() ? int(uint16_t(*request.GetSequenceNumber())) : int(-1)) << "]" <<
-		"(\"" << utf8(name) << "\")" << endl;
+		"(\"" << utf8(request.GetName()) << "\")" << endl;
 
-	auto response = client.GetTrueServer().SendExpectingResponse(request).get();
-	// TODO: Parse Response
-	client.SendResponse(*response);
-	*/
+	// TODO: Handle, don't forward.
+	client.GetTrueServer().SendWithoutExpectingResponse(request);
 }

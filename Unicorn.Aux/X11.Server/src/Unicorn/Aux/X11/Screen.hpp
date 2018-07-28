@@ -1,0 +1,72 @@
+#ifndef Unicorn_Aux_X11_Screen_hpp
+#define Unicorn_Aux_X11_Screen_hpp
+
+#include <memory>
+#include <unordered_map>
+
+#include <boost/qvm/vec.hpp>
+
+#include <boost/units/quantity.hpp>
+#include <boost/units/make_scaled_unit.hpp>
+#include <boost/units/systems/si.hpp>
+
+#include "BackingStoreCondition.hpp"
+#include "EventMask.hpp"
+#include "Size.hpp"
+#include "detail/Pixel.hpp"
+#include "Resources/Colormap.hpp"
+#include "Resources/InputOutputWindow.hpp"
+#include "Visuals/Visual.hpp"
+
+namespace Unicorn::Aux::X11
+{
+	class Server;
+
+	namespace detail
+	{
+		class VisualGroup;
+	}
+
+	namespace LowProtocol
+	{
+		class BlobReader;
+		class BlobWriter;
+	}
+
+	struct BackingStoreSupport
+	{
+		BackingStoreCondition Condition;
+		bool SaveUnderAvailible;
+	};
+
+	class Screen
+	{
+		friend class X11::Server;
+
+		public:
+			void Write(LowProtocol::BlobWriter &writer) const;
+		private:
+			using millimeter =
+				boost::units::make_scaled_unit
+				<
+					boost::units::si::length /* meter */,
+					boost::units::scale<10, boost::units::static_rational<-3>>
+				>::type;
+
+			using Length = boost::units::quantity<millimeter, uint16_t>;
+
+			InputOutputWindow *mRootWindow;
+			Colormap *mDefaultColormap;
+			detail::Pixel mWhitePixel;
+			detail::Pixel mBlackPixel;
+			EventMask mCurrentInputMasks;
+			Size mSizeInPixels;
+			boost::qvm::vec<Length, 2> mSizePhysical;
+			uint16_t mMaxInstalledColormapsGuaranteed;
+			uint16_t mMaxInstalledColormapsAbsolute;
+			BackingStoreSupport mBackingStoreSupport;
+			std::unordered_map<uint8_t, std::unique_ptr<detail::VisualGroup>> mVisualGroupsByDepth;
+	};
+}
+
+#endif

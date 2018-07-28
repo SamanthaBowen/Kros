@@ -1,5 +1,6 @@
 #include "TrueServer.hpp"
 
+#include <iomanip>
 #include <unistd.h>
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -83,9 +84,10 @@ namespace
 	}
 }
 
-TrueServer::TrueServer(Client *client) :
+TrueServer::TrueServer(Server *server, Client *client) :
 	mRunning(true),
 	mFd(),
+	mServer(server),
 	mClient(client),
 	mRequestSequenceNumber(0)
 {
@@ -243,6 +245,10 @@ void TrueServer::SendSetupRequest(const SetupRequest &setupRequest)
 	mChannel->Send(blobWriter.Build());
 }
 
+static void Noop()
+{
+}
+
 unique_ptr<SetupResponse> TrueServer::ReceiveSetupResponse()
 {
 	auto setupResponse = make_unique<SetupResponse>();
@@ -261,16 +267,17 @@ unique_ptr<SetupResponse> TrueServer::ReceiveSetupResponse()
 
 	{
 		auto additionalReader = BlobReader(mChannel->Receive(additionalSize), mEndian);
-		size_t extraSize = additionalSize;
 
 		setupResponse->mData.Reason.resize(reasonLen);
 		additionalReader.Read(array_proxy(setupResponse->mData.Reason.data(), reasonLen));
-		extraSize -= reasonLen;
 
 		if (setupResponse->mData.Result == SetupResult::Success)
-			setupResponse->ReadSuccessData(additionalReader, extraSize);
+			setupResponse->ReadSuccessData(*mServer, additionalReader);
 
-		additionalReader.Read(setupResponse->mExtra, extraSize);
+		if (additionalReader.GetBytesLeft() > 0)
+			Noop();
+
+		additionalReader.Read(setupResponse->mExtra, additionalReader.GetBytesLeft());
 	}
 
 	return setupResponse;
@@ -284,10 +291,24 @@ void TrueServer::SendRequest(const Request &request)
 
 	writer.Write(uint8_t(requestRaw->MajorOpcode));
 	writer.Write(requestRaw->Data0);
+
+	if ((requestRaw->Data1.size() % 4) != 0)
+		throw logic_error("Unaligned Request Data");
+
 	writer.Write(uint16_t(divide_round_away(4 + requestRaw->Data1.size(), 4)));
 	writer.Write(requestRaw->Data1);
 
-	mChannel->Send(writer.Build());
+	auto blob = writer.Build();
+
+	/*
+	cout << "1[";
+	cout << setfill('0') << hex;
+	for (auto x = blob.data(); x < blob.data() + blob.size(); ++x)
+		cout << setw(2) << int(uint8_t(*x)) << " ";
+	cout << "]" << endl;
+	*/
+
+	mChannel->Send(blob);
 
 	mRequestSequenceNumber = requestRaw->SequenceNumber;
 }

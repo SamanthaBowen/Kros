@@ -2,6 +2,7 @@
 
 using namespace std;
 using namespace Unicorn::Aux::X11;
+using namespace Unicorn::Aux::X11::detail;
 
 RgbVisual::RgbVisual
 (
@@ -10,9 +11,9 @@ RgbVisual::RgbVisual
 	uint8_t bitsPerPixel,
 	uint8_t bitsPerRgbComponent,
 	uint16_t colormapSize,
-	uint32_t redMask,
-	uint32_t greenMask,
-	uint32_t blueMask
+	PixelMask redMask,
+	PixelMask greenMask,
+	PixelMask blueMask
 ) :
 	Visual(id, class_, bitsPerPixel, bitsPerRgbComponent, colormapSize, redMask, greenMask, blueMask)
 {

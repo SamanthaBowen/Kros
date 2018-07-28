@@ -3,18 +3,18 @@
 
 #include "Resource.hpp"
 
-namespace Unicorn
+namespace Unicorn::Aux::X11
 {
-namespace Aux
-{
-namespace X11
-{
+	class Server;
+
 	class Colormap :
 		public Resource
 	{
+		friend class X11::Server;
+
+		private:
+			Colormap(uint32_t id);
 	};
-}
-}
 }
 
 #endif

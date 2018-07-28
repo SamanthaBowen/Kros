@@ -6,11 +6,29 @@
 
 #include <Unicorn/Utils/array_proxy.hpp>
 #include <Unicorn/Utils/unique_any_ptr.hpp>
+#include <Unicorn/Utils/Math/Functions.hpp>
+
 #include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
+
+#include "Unicorn/Aux/X11/KeyCode.hpp"
+#include "Unicorn/Aux/X11/KeySymbol.hpp"
+#include "Unicorn/Aux/X11/Point.hpp"
+#include "Unicorn/Aux/X11/PointerButton.hpp"
+#include "Unicorn/Aux/X11/Size.hpp"
+
+#include "Unicorn/Aux/X11/detail/Host.hpp"
+#include "Unicorn/Aux/X11/detail/Pixel.hpp"
+#include "Unicorn/Aux/X11/detail/PixelMask.hpp"
+#include "Unicorn/Aux/X11/detail/Timestamp.hpp"
 
 #include "Unicorn/Aux/X11/Protocol/MajorOpcode.hpp"
 #include "Unicorn/Aux/X11/Protocol/ResponseType.hpp"
 #include "Unicorn/Aux/X11/ErrorCode.hpp"
+
+#include "Unicorn/Aux/X11/Shapes/Arc.hpp"
+#include "Unicorn/Aux/X11/Shapes/Rectangle.hpp"
+#include "Unicorn/Aux/X11/Shapes/Segment.hpp"
+
 #include "Blob.hpp"
 
 namespace Unicorn::Aux::X11::LowProtocol
@@ -26,8 +44,13 @@ namespace Unicorn::Aux::X11::LowProtocol
 			boost::endian::order GetEndian() const;
 			void SetEndian(boost::endian::order endian);
 
+			size_t GetBytesRead() const;
+			size_t GetBytesLeft() const;
+			size_t GetBytesTotal() const;
+
 			void Read(bool &in);
 			void Read(char &in);
+			void Read(char16_t &in);
 			void Read(int8_t &in);
 			void Read(int16_t &in);
 			void Read(int32_t &in);
@@ -37,12 +60,27 @@ namespace Unicorn::Aux::X11::LowProtocol
 			void Read(uint32_t &in);
 			void Read(uint64_t &in);
 			void Read(Graphics::Colors::Rgb<uint16_t> &in);
+			void Read(KeyCode &in);
+			void Read(KeySymbol &in);
+			void Read(Point &in);
+			void Read(PointerButton &in);
+			void Read(Size &in);
+			void Read(X11::detail::Host &in);
+			void Read(X11::detail::Pixel &in);
+			void Read(X11::detail::PixelMask &in);
+			void Read(X11::detail::Timestamp &in);
 			void Read(Protocol::MajorOpcode &in);
 			void Read(Protocol::ResponseType &in);
 			void Read(ErrorCode &in);
+			void Read(Shapes::Arc &in);
+			void Read(Shapes::Rectangle &in);
+			void Read(Shapes::Segment &in);
 
 			template <typename T, size_t N>
 			void Read(T (&in)[N]);
+
+			template <typename T, size_t N>
+			void Read(std::array<T, N> &in);
 
 			template <typename T>
 			void Read(T *inData, size_t inSize);
@@ -55,8 +93,8 @@ namespace Unicorn::Aux::X11::LowProtocol
 
 			void Read(detail::BlobImpl<ArbitrarySize> &in, size_t inSize);
 
-			template <size_t N>
-			void ReadPad();
+			void ReadPad(size_t size);
+			void Align(size_t size);
 		private:
 			Blob<ArbitrarySize> mBlob;
 			boost::endian::order mEndian;
@@ -94,8 +132,30 @@ namespace Unicorn::Aux::X11::LowProtocol
 		mEndian = endian;
 	}
 
+	inline size_t BlobReader::GetBytesRead() const
+	{
+		return mIndex;
+	}
+
+	inline size_t BlobReader::GetBytesLeft() const
+	{
+		return GetBytesTotal() - GetBytesRead();
+	}
+
+	inline size_t BlobReader::GetBytesTotal() const
+	{
+		return mBlob.size();
+	}
+
 	template <typename T, size_t N>
 	void BlobReader::Read(T (&in)[N])
+	{
+		for (size_t i = 0; i < N; ++i)
+			Read(in[i]);
+	}
+
+	template <typename T, size_t N>
+	void BlobReader::Read(std::array<T, N> &in)
 	{
 		for (size_t i = 0; i < N; ++i)
 			Read(in[i]);
@@ -130,11 +190,15 @@ namespace Unicorn::Aux::X11::LowProtocol
 		in = detail::BlobImpl<ArbitrarySize>(inVec);
 	}
 
-	template <size_t N>
-	void BlobReader::ReadPad()
+	inline void BlobReader::ReadPad(size_t size)
 	{
-		char pad[N];
-		ReadImpl(N, pad);
+		std::unique_ptr<char[]> pad(new char[size]);
+		ReadImpl(size, pad.get());
+	}
+
+	inline void BlobReader::Align(size_t size)
+	{
+		ReadPad(size*Utils::Math::divide_round_away(mIndex, size) - mIndex);
 	}
 }
 

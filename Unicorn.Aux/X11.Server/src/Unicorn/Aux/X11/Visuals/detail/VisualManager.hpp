@@ -2,6 +2,7 @@
 #define Unicorn_Aux_X11_Visuals_detail_VisualManager_hpp
 
 #include "Unicorn/Aux/X11/detail/ObjectManager.hpp"
+#include "Unicorn/Aux/X11/LowProtocol/Blob.hpp"
 
 #include "../Visual.hpp"
 
@@ -30,7 +31,8 @@ namespace Unicorn::Aux::X11
 					uint16_t colormapSize,
 					detail::PixelMask redMask,
 					detail::PixelMask greenMask,
-					detail::PixelMask blueMask
+					detail::PixelMask blueMask,
+					LowProtocol::Blob<4> &&unused
 				);
 		};
 	}

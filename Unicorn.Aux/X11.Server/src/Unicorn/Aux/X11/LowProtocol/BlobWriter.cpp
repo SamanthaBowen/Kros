@@ -125,6 +125,12 @@ void BlobWriter::Write(Size out)
 	Write(out.Height);
 }
 
+void BlobWriter::Write(Version out)
+{
+	Write(out.Major);
+	Write(out.Minor);
+}
+
 void BlobWriter::Write(const Host &out)
 {
 	uint16_t addressLength = out.Address.size();
@@ -162,6 +168,16 @@ void BlobWriter::Write(ResponseType out)
 }
 
 void BlobWriter::Write(ErrorCode out)
+{
+	return Write(uint8_t(out));
+}
+
+void BlobWriter::Write(Xkb::MinorOpcode out)
+{
+	return Write(uint8_t(out));
+}
+
+void BlobWriter::Write(Glx::MinorOpcode out)
 {
 	return Write(uint8_t(out));
 }

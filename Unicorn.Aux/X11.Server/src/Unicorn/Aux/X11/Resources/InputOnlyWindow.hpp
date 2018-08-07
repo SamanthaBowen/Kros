@@ -3,29 +3,30 @@
 
 #include "Window.hpp"
 
-namespace Unicorn
+namespace Unicorn::Aux::X11
 {
-namespace Aux
-{
-namespace X11
-{
+	namespace detail
+	{
+		class ResourceManager;
+	}
+
 	class InputOnlyWindow :
 		public Window
 	{
-		public:
-			// TODO: Getters for Parent, Class, Visual, Point, BorderThickness
+			friend detail::ResourceManager;
+
 		private:
 			InputOnlyWindow
 			(
+				Server *server,
 				uint32_t id,
 				Window *parent,
 				Visual *visual,
-				const Point &point,
-				const Size &size,
+				Point point,
+				Size size,
+				const WindowOptions &options
 			);
 	};
-}
-}
 }
 
 #endif

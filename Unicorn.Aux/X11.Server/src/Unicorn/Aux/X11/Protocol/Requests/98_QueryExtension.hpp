@@ -31,12 +31,17 @@ namespace Unicorn::Aux::X11::Protocol
 		public:
 			Reply(Client &client, const LowProtocol::RawReply &reply);
 			virtual ~Reply() = default;
+
+			bool GetIsPresent() const;
+			MajorOpcode GetMajorOpcode() const;
+			ResponseType GetEventCodesBase() const;
+			ErrorCode GetErrorCodesBase() const;
 		private:
 			std::array<uint8_t, 1> mPad0;
 			bool mIsPresent;
 			MajorOpcode mMajorOpcode;
-			ResponseType mFirstEvent;
-			ErrorCode mFirstError;
+			ResponseType mEventCodesBase;
+			ErrorCode mErrorCodesBase;
 			std::array<uint8_t, 20> mPad1;
 
 			virtual std::unique_ptr<LowProtocol::RawReply> SerializeReply(const Client &client) const override final;
@@ -45,6 +50,26 @@ namespace Unicorn::Aux::X11::Protocol
 	inline const latin1 &QueryExtension::GetName() const
 	{
 		return mName;
+	}
+
+	inline bool QueryExtension::Reply::GetIsPresent() const
+	{
+		return mIsPresent;
+	}
+
+	inline MajorOpcode QueryExtension::Reply::GetMajorOpcode() const
+	{
+		return mMajorOpcode;
+	}
+
+	inline ResponseType QueryExtension::Reply::GetEventCodesBase() const
+	{
+		return mEventCodesBase;
+	}
+
+	inline ErrorCode QueryExtension::Reply::GetErrorCodesBase() const
+	{
+		return mErrorCodesBase;
 	}
 }
 

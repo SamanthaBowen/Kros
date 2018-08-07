@@ -5,25 +5,42 @@
 
 namespace Unicorn::Aux::X11
 {
-	class Server;
+	namespace detail
+	{
+		class ResourceManager;
+	}
 
 	class InputOutputWindow :
 		public Window
 	{
-		friend class X11::Server;
+		friend detail::ResourceManager;
 
-		public:
-			// TODO: Getters for Parent, Class, Visual, Point, BorderThickness
 		private:
+			// TODO: Consider spliting off a RootWindow class that inherits InputOutputWindow
 			InputOutputWindow
 			(
+				Server *server,
+				uint32_t id,
+				Screen *rootScreen,
+				Visual *visual,
+				Point point,
+				Size size,
+				uint16_t borderThickness,
+				uint8_t depth,
+				const WindowOptions &options
+			);
+
+			InputOutputWindow
+			(
+				Server *server,
 				uint32_t id,
 				InputOutputWindow *parent,
 				Visual *visual,
 				Point point,
 				Size size,
 				uint16_t borderThickness,
-				uint8_t depth
+				uint8_t depth,
+				const WindowOptions &options
 			);
 	};
 }

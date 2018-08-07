@@ -14,3 +14,8 @@ Drawable::Drawable
 	mDepth(depth)
 {
 }
+
+void Drawable::SetSize(Size size)
+{
+	mSize = size;
+}

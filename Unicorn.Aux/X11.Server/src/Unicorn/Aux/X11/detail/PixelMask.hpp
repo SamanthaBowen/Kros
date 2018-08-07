@@ -1,11 +1,16 @@
 #ifndef Unicorn_Aux_X11_detail_PixelMask
 #define Unicorn_Aux_X11_detail_PixelMask
 
+#include <limits>
+
 namespace Unicorn::Aux::X11::detail
 {
 	class PixelMask
 	{
 		public:
+			static const PixelMask All;
+			static const PixelMask None;
+
 			PixelMask();
 			constexpr explicit PixelMask(uint32_t value);
 
@@ -28,6 +33,9 @@ namespace Unicorn::Aux::X11::detail
 		mValue(value)
 	{
 	}
+
+	constexpr PixelMask PixelMask::All { std::numeric_limits<uint32_t>::max() };
+	constexpr PixelMask PixelMask::None { 0 };
 
 	inline constexpr PixelMask::operator uint32_t() const
 	{

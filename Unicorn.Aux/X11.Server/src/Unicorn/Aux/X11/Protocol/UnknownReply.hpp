@@ -14,8 +14,7 @@ namespace Unicorn::Aux::X11::Protocol
 			virtual std::unique_ptr<LowProtocol::RawReply> SerializeReply(const Client &client) const override final;
 		private:
 			LowProtocol::Blob<1> mData0;
-			LowProtocol::Blob<24> mData1;
-			LowProtocol::Blob<LowProtocol::ArbitrarySize> mDataAdditional;
+			LowProtocol::Blob<LowProtocol::ArbitrarySize> mData1;
 	};
 }
 

@@ -14,6 +14,7 @@
 #include "Unicorn/Aux/X11/Point.hpp"
 #include "Unicorn/Aux/X11/PointerButton.hpp"
 #include "Unicorn/Aux/X11/Size.hpp"
+#include "Unicorn/Aux/X11/Version.hpp"
 
 #include "Unicorn/Aux/X11/detail/Host.hpp"
 #include "Unicorn/Aux/X11/detail/Pixel.hpp"
@@ -23,6 +24,8 @@
 #include "Unicorn/Aux/X11/Protocol/MajorOpcode.hpp"
 #include "Unicorn/Aux/X11/Protocol/ResponseType.hpp"
 #include "Unicorn/Aux/X11/ErrorCode.hpp"
+#include "Unicorn/Aux/X11/Protocol/Xkb/MinorOpcode.hpp"
+#include "Unicorn/Aux/X11/Protocol/Glx/MinorOpcode.hpp"
 
 #include "Unicorn/Aux/X11/Shapes/Arc.hpp"
 #include "Unicorn/Aux/X11/Shapes/Rectangle.hpp"
@@ -61,6 +64,7 @@ namespace Unicorn::Aux::X11::LowProtocol
 			void Write(Point out);
 			void Write(PointerButton out);
 			void Write(Size out);
+			void Write(Version out);
 			void Write(const X11::detail::Host &out);
 			void Write(X11::detail::Pixel out);
 			void Write(X11::detail::PixelMask out);
@@ -68,6 +72,8 @@ namespace Unicorn::Aux::X11::LowProtocol
 			void Write(Protocol::MajorOpcode out);
 			void Write(Protocol::ResponseType out);
 			void Write(ErrorCode out);
+			void Write(Protocol::Xkb::MinorOpcode out);
+			void Write(Protocol::Glx::MinorOpcode out);
 			void Write(Shapes::Arc out);
 			void Write(Shapes::Rectangle out);
 			void Write(Shapes::Segment out);

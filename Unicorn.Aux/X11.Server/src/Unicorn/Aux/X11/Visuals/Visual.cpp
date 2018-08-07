@@ -16,7 +16,8 @@ Visual::Visual
 	uint16_t colormapSize,
 	PixelMask redMask,
 	PixelMask greenMask,
-	PixelMask blueMask
+	PixelMask blueMask,
+	Blob<4> &&unused
 ) :
 	IdentifiedObject(id),
 	mClass(class_),
@@ -25,7 +26,8 @@ Visual::Visual
 	mColormapSize(colormapSize),
 	mRedMask(redMask),
 	mGreenMask(greenMask),
-	mBlueMask(blueMask)
+	mBlueMask(blueMask),
+	mUnused(move(unused))
 {
 }
 

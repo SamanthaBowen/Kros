@@ -55,20 +55,60 @@ Atom *AtomManager::GetAtom(uint32_t id)
 {
 	class Atom *out;
 
-	if (TryGetObject(id, out))
+	if (TryGetAtom(id, out))
 		return out;
 	else
 		throw invalid_argument("Invalid Atom ID");
 }
 
-Atom *AtomManager::CreateAtom(latin1 name)
+Atom *AtomManager::CreateAtom(uint32_t id, const latin1 &name)
 {
-	return CreateObject(name, AtomPurpose::NotBuiltin);
+	class Atom *out;
+
+	if (TryGetAtom(id, out))
+		throw invalid_argument("Atom with that Id already exists.");
+	else if (mAtomsByName.count(name))
+		throw invalid_argument("Atom with that name already exists.");
+	else
+		return CreateAtom(id, name, AtomPurpose::NotBuiltin);
+}
+
+bool AtomManager::TryGetAtom(uint32_t id, class Atom *&out)
+{
+	return TryGetObject(id, out);
+}
+
+bool AtomManager::TryGetAtom(const latin1 &name, class Atom *&out)
+{
+	if (mAtomsByName.count(name))
+	{
+		out = mAtomsByName.at(name);
+		return true;
+	}
+	else
+		return false;
+}
+
+bool AtomManager::TryGetOrCreateAtom(const latin1 &name, class Atom *&out)
+{
+	if (mAtomsByName.count(name))
+	{
+		out = mAtomsByName.at(name);
+		return true;
+	}
+	else
+	{
+		class Atom *atom = CreateObject(name, AtomPurpose::NotBuiltin);
+		mAtomsByName.emplace(name, atom);
+		out = atom;
+		return true;
+	}
 }
 
 Atom *AtomManager::CreateAtom(uint32_t id, latin1 name, AtomPurpose purpose)
 {
 	class Atom *atom = new class Atom(id, name, purpose);
 	AddObject(atom);
+	mAtomsByName.emplace(name, atom);
 	return atom;
 }

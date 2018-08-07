@@ -1,6 +1,8 @@
 #ifndef Unicorn_Aux_X11_Atoms_detail_AtomManager_hpp
 #define Unicorn_Aux_X11_Atoms_detail_AtomManager_hpp
 
+#include <unordered_map>
+
 #include "Unicorn/Aux/X11/detail/ObjectManager.hpp"
 
 #include "../Atom.hpp"
@@ -10,6 +12,12 @@ namespace Unicorn::Aux::X11::detail
 	class AtomManager :
 		ObjectManager<Atom>
 	{
+		private:
+			/*
+				Must be declared before predefined Atoms, so that it can get initialized before Atoms
+				get added to it.
+			*/
+			std::unordered_map<latin1, class Atom*> mAtomsByName;
 		public:
 			// Selection Atoms
 			class Atom *const PrimarySelection;
@@ -99,7 +107,10 @@ namespace Unicorn::Aux::X11::detail
 			AtomManager();
 
 			class Atom *GetAtom(uint32_t id);
-			class Atom *CreateAtom(latin1 name);
+			class Atom *CreateAtom(uint32_t id, const latin1 &name);
+			bool TryGetAtom(uint32_t id, class Atom *&out);
+			bool TryGetAtom(const latin1 &name, class Atom *&out);
+			bool TryGetOrCreateAtom(const latin1 &name, class Atom *&out);
 		private:
 			class Atom *CreateAtom(uint32_t id, latin1 name, AtomPurpose purpose);
 	};

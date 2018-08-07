@@ -4,6 +4,8 @@
 
 #include "Unicorn/Aux/X11/latin1.hpp"
 #include "Unicorn/Aux/X11/Client.hpp"
+#include "Unicorn/Aux/X11/Server.hpp"
+#include "Unicorn/Aux/X11/Extension.hpp"
 #include "Unicorn/Aux/X11/Protocol/Request.hpp"
 #include "Unicorn/Aux/X11/LowProtocol/BlobReader.hpp"
 
@@ -20,7 +22,7 @@ void ExtensionRequestHandler::Handle(Client &client, const Request &request)
 			HandleQueryExtension(client, static_cast<const QueryExtension&>(request));
 			break;
 		default:
-			// TODO: Error.
+			throw logic_error("Internal Unicorn Error: Handler screwed up.");
 			break;
 	}
 }
@@ -29,8 +31,54 @@ void ExtensionRequestHandler::HandleQueryExtension(Client &client, const QueryEx
 {
 	cout <<
 		"QueryExtension" <<
-		"(\"" << utf8(request.GetName()) << "\")" << endl;
+		"(\"" << utf8(request.GetName()) << "\") -> ";
 
-	// TODO: Handle, don't forward.
-	client.GetTrueServer().SendWithoutExpectingResponse(request);
+	Extension *extension;
+
+	if (client.GetServer().TryGetExtension(request.GetName(), extension))
+	{
+		// TODO: Handle, don't forward.
+		auto response = client.GetTrueServer().SendExpectingReply(request).get();
+
+		if (extension->GetIsRegistered())
+			cout << "extension\"" << utf8(extension->GetName()) << "\"";
+		else
+		{
+			if (auto reply = dynamic_cast<QueryExtension::Reply*>(response.get()))
+			{
+				if (reply->GetIsPresent())
+				{
+					extension->Register
+					(
+						reply->GetMajorOpcode(),
+						reply->GetEventCodesBase(),
+						reply->GetErrorCodesBase()
+					);
+
+					cout << "REGISTERED extension\"" << utf8(extension->GetName()) << "\"";
+
+					cout
+						<< "("
+						<< "MajrOp: " << int(reply->GetMajorOpcode()) << ", "
+						<< "Events: " << int(reply->GetEventCodesBase()) << ", "
+						<< "Errors: " << int(reply->GetErrorCodesBase())
+						<< ")";
+				}
+				else
+					cout << "Not Present" << endl;
+			}
+			else
+				cout << "ERROR";
+		}
+
+		client.SendResponse(*response);
+	}
+	else
+	{
+		cout << "UNLISTED";
+
+		client.SendResponse(*(client.GetTrueServer().SendExpectingReply(request).get()));
+	}
+
+	cout << endl;
 }

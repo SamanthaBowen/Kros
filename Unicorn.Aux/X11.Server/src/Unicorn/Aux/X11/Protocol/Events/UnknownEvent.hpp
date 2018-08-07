@@ -3,13 +3,7 @@
 
 #include "../Event.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace Protocol
+namespace Unicorn::Aux::X11::Protocol
 {
 	class UnknownEvent final :
 		public Event
@@ -23,9 +17,6 @@ namespace Protocol
 			LowProtocol::Blob<2> mSequenceNumberPartBlob;
 			LowProtocol::Blob<28> mData1;
 	};
-}
-}
-}
 }
 
 #endif

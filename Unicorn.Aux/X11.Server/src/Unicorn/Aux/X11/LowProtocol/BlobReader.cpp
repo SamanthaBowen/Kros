@@ -119,6 +119,12 @@ void BlobReader::Read(Size &in)
 	Read(in.Height);
 }
 
+void BlobReader::Read(Version &in)
+{
+	Read(in.Major);
+	Read(in.Minor);
+}
+
 void BlobReader::Read(Host &in)
 {
 	uint16_t addressLength;
@@ -158,6 +164,16 @@ void BlobReader::Read(ResponseType &in)
 }
 
 void BlobReader::Read(ErrorCode &in)
+{
+	Read((uint8_t&)(in));
+}
+
+void BlobReader::Read(Xkb::MinorOpcode &in)
+{
+	Read((uint8_t&)(in));
+}
+
+void BlobReader::Read(Glx::MinorOpcode &in)
 {
 	Read((uint8_t&)(in));
 }

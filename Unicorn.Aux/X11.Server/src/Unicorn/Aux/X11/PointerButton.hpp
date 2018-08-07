@@ -6,10 +6,9 @@ namespace Unicorn::Aux::X11
 	class PointerButton
 	{
 		public:
-			// TODO: Document
-			static const PointerButton PrimaryButton;		// Left Button for Right-Handed People
-			static const PointerButton SecondaryButton;	// Right Button for Right-Handed People
-			static const PointerButton MiddleButton;		// Middle Button
+			static const PointerButton PrimaryButton;	//!< Left Button for Right-Handed People
+			static const PointerButton SecondaryButton;	//!< Right Button for Right-Handed People
+			static const PointerButton MiddleButton;	//!< Middle Button
 
 			constexpr explicit PointerButton(uint8_t value);
 

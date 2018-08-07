@@ -3,7 +3,9 @@
 
 namespace Unicorn::Aux::X11
 {
-	// TODO: Document that this is the Physical or Logical key.
+	/*!
+		\brief Represents an X11 ID of a physical keyboard key.
+	*/
 	class KeyCode
 	{
 		public:

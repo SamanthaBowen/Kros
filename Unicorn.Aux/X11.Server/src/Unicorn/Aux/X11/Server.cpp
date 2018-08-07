@@ -8,9 +8,21 @@
 #include "LowProtocol/BlobReader.hpp"
 #include "LowProtocol/RawRequest.hpp"
 
+#include "Protocol/Requests/01_CreateWindow.hpp"
+#include "Protocol/Requests/08_MapWindow.hpp"
+#include "Protocol/Requests/12_ConfigureWindow.hpp"
 #include "Protocol/Requests/16_InternAtom.hpp"
+#include "Protocol/Requests/18_ChangeProperty.hpp"
+#include "Protocol/Requests/20_GetProperty.hpp"
+#include "Protocol/Requests/43_GetInputFocus.hpp"
+#include "Protocol/Requests/55_CreateGc.hpp"
+#include "Protocol/Requests/78_CreateColormap.hpp"
 #include "Protocol/Requests/98_QueryExtension.hpp"
+#include "Protocol/Requests/BigRequests/BigReqEnable.hpp"
+#include "Protocol/Requests/GenericEvents/GeQueryVersion.hpp"
 #include "Protocol/Requests/UnknownRequest.hpp"
+#include "Protocol/Xkb/Requests/Request.hpp"
+#include "Protocol/Glx/Request.hpp"
 
 #include "Protocol/RequestHandlers/DispatchingRequestHandler.hpp"
 #include "Protocol/UnknownReply.hpp"
@@ -25,9 +37,10 @@ using namespace Unicorn::Aux::X11::detail;
 using namespace Unicorn::Aux::X11::Protocol;
 using namespace Unicorn::Aux::X11::LowProtocol;
 
-Server::Server()
+Server::Server() :
+	mResourceManager(this)
 {
-	mRequestHandler = make_unique<DispatchingRequestHandler>();
+	mRequestHandler = make_unique<DispatchingRequestHandler>(*this);
 	mStartTime = steady_clock::now();
 }
 
@@ -47,14 +60,143 @@ Client *Server::AddClient(int fd)
 	return client;
 }
 
+const ExtensionManager &Server::GetExtensionManager()
+{
+	return mExtensionManager;
+}
+
+bool Server::TryGetExtension(const latin1 &name, Extension *&out)
+{
+	return mExtensionManager.TryGetExtension(name, out);
+}
+
 Atom *Server::GetAtom(uint32_t id)
 {
 	return mAtomManager.GetAtom(id);
 }
 
+Atom *Server::CreateAtom(uint32_t id, const latin1 &name)
+{
+	return mAtomManager.CreateAtom(id, name);
+}
+
+bool Server::TryGetAtom(const latin1 &name, Atom *&out)
+{
+	return mAtomManager.TryGetAtom(name, out);
+}
+
+bool Server::TryGetOrCreateAtom(const latin1 &name, Atom *&out)
+{
+	return mAtomManager.TryGetOrCreateAtom(name, out);
+}
+
+Colormap *Server::GetColormap(uint32_t id)
+{
+	return mResourceManager.GetColormap(id);
+}
+
+Colormap *Server::CreateColormap(uint32_t id, Screen *screen, Visual *visual)
+{
+	return mResourceManager.CreateColormap(id, screen, visual);
+}
+
+Colormap *Server::CopyColormap(const Colormap &copyFrom)
+{
+	cout << "Warning: Copying Colormaps not yet supported." << endl;
+	return nullptr;
+}
+
+Cursor *Server::GetCursor(uint32_t id)
+{
+	return mResourceManager.GetCursor(id);
+}
+
+Drawable *Server::GetDrawable(uint32_t id)
+{
+	return mResourceManager.GetDrawable(id);
+}
+
+Font *Server::GetFont(uint32_t id)
+{
+	return mResourceManager.GetOrCreateFont(id);
+}
+
+GraphicsContext *Server::CreateGraphicsContext
+(
+	uint32_t id, Drawable *drawable, const GraphicsContextOptions &options
+)
+{
+	return mResourceManager.CreateGraphicsContext(id, drawable, options);
+}
+
+Pixmap *Server::GetPixmap(uint32_t id)
+{
+	return mResourceManager.GetPixmap(id);
+}
+
+Pixmap *Server::CopyPixmap(const Pixmap &copyFrom)
+{
+	cout << "Warning: Copying Pixmaps not yet supported." << endl;
+	return nullptr;
+}
+
+Window *Server::GetWindow(uint32_t id)
+{
+	return mResourceManager.GetWindow(id);
+}
+
+Window *Server::CreateWindow
+(
+	uint32_t id,
+	WindowClass class_,
+	Window *parent,
+	Visual *visual,
+	Point point,
+	Size size,
+	uint16_t borderThickness,
+	uint8_t depth,
+	const WindowOptions &options
+)
+{
+	// TODO: Checking
+
+	switch (class_)
+	{
+		case WindowClass::InputOnly:
+			return
+				mResourceManager.CreateInputOnlyWindow
+				(
+					id, parent, visual, point, size, options
+				);
+		case WindowClass::InputOutput:
+			return
+				mResourceManager.CreateInputOutputWindow
+				(
+					id, static_cast<InputOutputWindow*>(parent), visual, point, size,
+					borderThickness, depth,
+					options
+				);
+		default:
+			throw logic_error("Invalid Window Class");
+	}
+}
+
 Visual *Server::GetVisual(uint32_t id)
 {
 	return mVisualManager.GetVisual(id);
+}
+
+void Server::SetInputFocusedWindow(const InputFocusedWindowOption &inputFocusedWindow)
+{
+	if (inputFocusedWindow.has_regular_value())
+		mInputFocusedWindow = inputFocusedWindow.regular_value();
+	else
+		throw logic_error("Not Implemented");
+}
+
+void Server::SetInputFocusFallback(InputFocusFallback inputFocusFallback)
+{
+	mInputFocusFallback = inputFocusFallback;
 }
 
 namespace
@@ -103,30 +245,105 @@ Timestamp Server::Serialize(const steady_clock::time_point &timePoint)
 	return Timestamp(timestampVal);
 }
 
-unique_ptr<Request> Server::Deserialize(const Client &client, const RawRequest &request)
+unique_ptr<Request> Server::Deserialize(Client &client, const RawRequest &request)
 {
+	// TODO: Deserializer Map
+
 	switch (request.MajorOpcode)
 	{
+		case MajorOpcode::CreateWindow:
+			return make_unique<Protocol::CreateWindow>(client, request);
+		case MajorOpcode::MapWindow:
+			return make_unique<Protocol::MapWindow>(client, request);
+		case MajorOpcode::ConfigureWindow:
+			return make_unique<Protocol::ConfigureWindow>(client, request);
 		case MajorOpcode::InternAtom:
-			return make_unique<InternAtom>(client, request);
+			return make_unique<Protocol::InternAtom>(client, request);
+		case MajorOpcode::ChangeProperty:
+			return make_unique<Protocol::ChangeProperty>(client, request);
+		case MajorOpcode::GetProperty:
+			return make_unique<Protocol::GetProperty>(client, request);
+		case MajorOpcode::GetInputFocus:
+			return make_unique<Protocol::GetInputFocus>(client, request);
+		case MajorOpcode::CreateGC:
+			return make_unique<Protocol::CreateGc>(client, request);
+		case MajorOpcode::CreateColormap:
+			return make_unique<Protocol::CreateColormap>(client, request);
 		case MajorOpcode::QueryExtension:
-			return make_unique<QueryExtension>(client, request);
+			return make_unique<Protocol::QueryExtension>(client, request);
 		default:
-			return make_unique<UnknownRequest>(client, request);
+			if (mExtensionManager.BigRequests->GetOwns(request.MajorOpcode))
+				return make_unique<Protocol::BigReqEnable>(client, request);
+			else if (mExtensionManager.GenericEvents->GetOwns(request.MajorOpcode))
+				return make_unique<Protocol::GeQueryVersion>(client, request);
+			else if (mExtensionManager.Keyboard->GetOwns(request.MajorOpcode))
+				return make_unique<Protocol::Xkb::Request>(client, request);
+			else if (mExtensionManager.Glx->GetOwns(request.MajorOpcode))
+				return make_unique<Protocol::Glx::Request>(client, request);
+			else
+				return make_unique<Protocol::UnknownRequest>(client, request);
 	}
 }
 
-unique_ptr<Reply> Server::Deserialize(const Client &client, const RawReply &reply)
+unique_ptr<Response> Server::Deserialize(Client &client, const RawResponsePtr &response)
+{
+	if (auto reply = get_if<unique_ptr<RawReply>>(&response))
+		return Deserialize(client, **reply);
+	else if (auto error = get_if<unique_ptr<RawError>>(&response))
+		return Deserialize(client, **error);
+	else if (auto event = get_if<unique_ptr<RawEvent>>(&response))
+		return Deserialize(client, **event);
+	else
+		throw logic_error("Internal Unicorn Error");
+}
+
+unique_ptr<Response> Server::Deserialize(Client &client, const RawResponsePtr &response, MajorOpcode requestMajorOpcode)
+{
+	if (auto reply = get_if<unique_ptr<RawReply>>(&response))
+		return Deserialize(client, **reply, requestMajorOpcode);
+	else if (auto error = get_if<unique_ptr<RawError>>(&response))
+		return Deserialize(client, **error);
+	else if (auto event = get_if<unique_ptr<RawEvent>>(&response))
+		return Deserialize(client, **event);
+	else
+		throw logic_error("Internal Unicorn Error");
+}
+
+unique_ptr<Reply> Server::Deserialize(Client &client, const RawReply &reply)
 {
 	return make_unique<UnknownReply>(client, reply);
 }
 
-unique_ptr<Error> Server::Deserialize(const Client &client, const RawError &error)
+unique_ptr<Reply> Server::Deserialize(Client &client, const RawReply &reply, MajorOpcode majorOpcode)
+{
+	// TODO: Deserializer Map
+
+	switch (majorOpcode)
+	{
+		case MajorOpcode::InternAtom:
+			return make_unique<InternAtom::Reply>(client, reply);
+		case MajorOpcode::GetProperty:
+			return make_unique<GetProperty::Reply>(client, reply);
+		case MajorOpcode::GetInputFocus:
+			return make_unique<GetInputFocus::Reply>(client, reply);
+		case MajorOpcode::QueryExtension:
+			return make_unique<QueryExtension::Reply>(client, reply);
+		default:
+			if (mExtensionManager.BigRequests->GetOwns(majorOpcode))
+				return make_unique<BigReqEnable::Reply>(client, reply);
+			else if (mExtensionManager.GenericEvents->GetOwns(majorOpcode))
+				return make_unique<GeQueryVersion::Reply>(client, reply);
+			else
+				return make_unique<UnknownReply>(client, reply);
+	}
+}
+
+unique_ptr<Error> Server::Deserialize(Client &client, const RawError &error)
 {
 	return make_unique<UnknownError>(client, error);
 }
 
-unique_ptr<Event> Server::Deserialize(const Client &client, const RawEvent &event)
+unique_ptr<Event> Server::Deserialize(Client &client, const RawEvent &event)
 {
 	return make_unique<UnknownEvent>(client, event);
 }
@@ -190,25 +407,22 @@ Screen *Server::ReadTrueScreen(BlobReader &reader)
 
 	Visual *rootVisual = GetVisual(rootVisualId);
 
-	// TODO: ResourceManager.CreateWindow
 	InputOutputWindow *rootWindow =
-		new InputOutputWindow
+		mResourceManager.CreateRootWindow
 		(
 			rootWindowId,
-			nullptr,
+			screen.get(),
 			rootVisual,
 			Point(0, 0),
 			screen->mSizeInPixels,
 			0,
-			rootDepth
+			rootDepth,
+			WindowOptions() // TODO: What are the Root Window Attributes?
 		);
 
-	mResourceManager.AddResource(rootWindow);
 	screen->mRootWindow = rootWindow;
 
-	Colormap *defaultColormap = new Colormap(defaultColormapId);
-
-	mResourceManager.AddResource(defaultColormap);
+	Colormap *defaultColormap = mResourceManager.CreateColormap(defaultColormapId, screen.get(), rootVisual);
 	screen->mDefaultColormap = defaultColormap;
 
 	screen->mCurrentInputMasks = EventMask(currentInputMasks);
@@ -272,7 +486,7 @@ Visual *Server::ReadTrueVisual(uint8_t depth, LowProtocol::BlobReader &reader)
 	PixelMask redMask;
 	PixelMask greenMask;
 	PixelMask blueMask;
-	uint8_t pad[4];
+	Blob<4> unused;
 
 	reader.Read(id);
 	reader.Read((uint8_t&)(class_));
@@ -281,11 +495,13 @@ Visual *Server::ReadTrueVisual(uint8_t depth, LowProtocol::BlobReader &reader)
 	reader.Read(redMask);
 	reader.Read(greenMask);
 	reader.Read(blueMask);
-	reader.Read(pad);
+	reader.Read(unused);
 
 	return
 		mVisualManager.CreateVisual
 		(
-			id, class_, depth, bitsPerRgbComponent, colormapSize, redMask, greenMask, blueMask
+			id, class_, depth, bitsPerRgbComponent, colormapSize,
+			redMask, greenMask, blueMask,
+			move(unused)
 		);
 }

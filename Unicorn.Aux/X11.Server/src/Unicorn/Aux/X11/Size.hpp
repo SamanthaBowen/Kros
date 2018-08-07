@@ -12,11 +12,24 @@ namespace Unicorn::Aux::X11
 	*/
 	struct Size
 	{
-		// TODO: Read and Write
-
 		uint16_t Width;
 		uint16_t Height;
+
+		Size();
+		constexpr Size(uint16_t width, uint16_t height);
 	};
+
+	inline Size::Size() :
+		Width(),
+		Height()
+	{
+	}
+
+	inline constexpr Size::Size(uint16_t width, uint16_t height) :
+		Width(width),
+		Height(height)
+	{
+	}
 }
 
 #endif

@@ -3,13 +3,7 @@
 
 #include "../Error.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace Protocol
+namespace Unicorn::Aux::X11::Protocol
 {
 	class UnknownError final :
 		public Error
@@ -22,9 +16,6 @@ namespace Protocol
 			LowProtocol::Blob<1> mPad0;
 			LowProtocol::Blob<20> mPad1;
 	};
-}
-}
-}
 }
 
 #endif

@@ -60,8 +60,8 @@ QueryExtension::Reply::Reply(Client &client, const RawReply &reply) :
 	BlobReader reader1(reply.Data1, endian);
 	reader1.Read(mIsPresent);
 	reader1.Read(mMajorOpcode);
-	reader1.Read(mFirstEvent);
-	reader1.Read(mFirstError);
+	reader1.Read(mEventCodesBase);
+	reader1.Read(mErrorCodesBase);
 	reader1.Read(mPad1);
 }
 
@@ -76,8 +76,8 @@ unique_ptr<RawReply> QueryExtension::Reply::SerializeReply(const Client &client)
 	BlobWriter writer1(endian);
 	writer1.Write(mIsPresent);
 	writer1.Write(mMajorOpcode);
-	writer1.Write(mFirstEvent);
-	writer1.Write(mFirstError);
+	writer1.Write(mEventCodesBase);
+	writer1.Write(mErrorCodesBase);
 	writer1.Write(mPad1);
 
 	rawReply->Data0 = writer0.Build();

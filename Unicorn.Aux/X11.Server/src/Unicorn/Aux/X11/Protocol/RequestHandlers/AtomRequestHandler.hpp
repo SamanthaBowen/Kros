@@ -5,13 +5,7 @@
 
 #include "../Requests/16_InternAtom.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace Protocol
+namespace Unicorn::Aux::X11::Protocol
 {
 	class AtomRequestHandler :
 		public RequestHandler
@@ -22,9 +16,6 @@ namespace Protocol
 			void HandleInternAtom(Client &client, const Protocol::InternAtom &request);
 			void HandleGetAtomName(Client &client, const Protocol::Request &request);
 	};
-}
-}
-}
 }
 
 #endif

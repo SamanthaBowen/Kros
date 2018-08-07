@@ -46,6 +46,8 @@ namespace Unicorn::Aux::X11::Protocol
 		GeGeneric = 35,
 	};
 	
+	inline constexpr ResponseType FirstExtensionEventCode = ResponseType(64);
+
 	std::string to_string(ResponseType obj);
 }
 

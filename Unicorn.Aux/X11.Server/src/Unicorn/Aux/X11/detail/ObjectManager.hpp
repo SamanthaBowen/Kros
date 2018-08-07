@@ -3,13 +3,7 @@
 
 #include <unordered_map>
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace detail
+namespace Unicorn::Aux::X11::detail
 {
 	template <typename Object>
 	class ObjectManager
@@ -44,9 +38,14 @@ namespace detail
 	template <typename Object>
 	bool ObjectManager<Object>::TryGetObject(uint32_t id, Object *&out) const
 	{
-		out = mObjectsById.at(id);
+		if (mObjectsById.count(id))
+		{
+			out = mObjectsById.at(id);
 
-		return (id == 0) or (mLastReservedId < id);
+			return (id == 0) or (mLastReservedId < id);
+		}
+		else
+			return false;
 	}
 
 	template <typename Object>
@@ -80,9 +79,6 @@ namespace detail
 		while (mObjectsById.count(mNextId) or (mNextId <= mLastReservedId))
 			++mNextId;
 	}
-}
-}
-}
 }
 
 #endif

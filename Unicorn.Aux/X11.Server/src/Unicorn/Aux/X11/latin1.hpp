@@ -34,8 +34,13 @@ namespace Unicorn::Aux::X11
 
 			operator Utils::Text::utf8() const;
 
-			latin1 &operator=(const latin1 &rhs) = default;
-			latin1 &operator=(latin1 &&rhs) = default;
+			bool operator ==(const latin1 &rhs) const;
+			bool operator !=(const latin1 &rhs) const;
+
+			latin1 &operator =(const latin1 &rhs) = default;
+			latin1 &operator =(latin1 &&rhs) = default;
+
+			size_t hash_code() const;
 
 			char *data();
 			const char *data() const;
@@ -56,6 +61,21 @@ namespace Unicorn::Aux::X11
 	{
 		lhs.mData += rhs.mData;
 		return lhs;
+	}
+
+	inline bool latin1::operator ==(const latin1 &rhs) const
+	{
+		return mData == rhs.mData;
+	}
+
+	inline bool latin1::operator !=(const latin1 &rhs) const
+	{
+		return mData != rhs.mData;
+	}
+
+	inline size_t latin1::hash_code() const
+	{
+		return std::hash<std::string>()(mData);
 	}
 
 	inline size_t latin1::length() const
@@ -82,6 +102,18 @@ namespace Unicorn::Aux::X11
 	{
 		return mData.data();
 	}
+}
+
+namespace std
+{
+	template<>
+	struct hash<Unicorn::Aux::X11::latin1>
+	{
+		std::size_t operator()(const Unicorn::Aux::X11::latin1 &obj) const
+		{
+			return obj.hash_code();
+		}
+	};
 }
 
 #endif

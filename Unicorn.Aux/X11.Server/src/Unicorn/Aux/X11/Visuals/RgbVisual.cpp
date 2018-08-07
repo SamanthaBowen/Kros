@@ -3,6 +3,7 @@
 using namespace std;
 using namespace Unicorn::Aux::X11;
 using namespace Unicorn::Aux::X11::detail;
+using namespace Unicorn::Aux::X11::LowProtocol;
 
 RgbVisual::RgbVisual
 (
@@ -13,8 +14,14 @@ RgbVisual::RgbVisual
 	uint16_t colormapSize,
 	PixelMask redMask,
 	PixelMask greenMask,
-	PixelMask blueMask
+	PixelMask blueMask,
+	Blob<4> &&unused
 ) :
-	Visual(id, class_, bitsPerPixel, bitsPerRgbComponent, colormapSize, redMask, greenMask, blueMask)
+	Visual
+	(
+		id, class_, bitsPerPixel, bitsPerRgbComponent, colormapSize,
+		redMask, greenMask, blueMask,
+		move(unused)
+	)
 {
 }

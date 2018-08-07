@@ -145,15 +145,81 @@ string Protocol::to_string(MajorOpcode obj)
 		case MajorOpcode::FreeGC:
 			return "FreeGC";
 
+		case MajorOpcode::ClearArea:
+			return "ClearArea";
+		case MajorOpcode::CopyArea:
+			return "CopyArea";
+		case MajorOpcode::CopyPlane:
+			return "CopyPlane";
+		case MajorOpcode::PolyPoint:
+			return "PolyPoint";
+		case MajorOpcode::PolyLine:
+			return "PolyLine";
+		case MajorOpcode::PolySegment:
+			return "PolySegment";
+		case MajorOpcode::PolyRectangle:
+			return "PolyRectangle";
+		case MajorOpcode::PolyArc:
+			return "PolyArc";
+		case MajorOpcode::FillPoly:
+			return "FillPoly";
+		case MajorOpcode::PolyFillRectangle:
+			return "PolyFillRectangle";
+		case MajorOpcode::PolyFillArc:
+			return "PolyFillArc";
+		case MajorOpcode::PutImage:
+			return "PutImage";
+		case MajorOpcode::GetImage:
+			return "GetImage";
+		case MajorOpcode::PolyText8:
+			return "PolyText8";
+		case MajorOpcode::PolyText16:
+			return "PolyText16";
+		case MajorOpcode::ImageText8:
+			return "ImageText8";
+		case MajorOpcode::ImageText16:
+			return "ImageText16";
+
+		case MajorOpcode::CreateColormap:
+			return "CreateColormap";
+		case MajorOpcode::FreeColormap:
+			return "FreeColormap";
+		case MajorOpcode::CopyColormapAndFree:
+			return "CopyColormapAndFree";
+		case MajorOpcode::InstallColormap:
+			return "InstallColormap";
+		case MajorOpcode::UninstallColormap:
+			return "UninstallColormap";
+		case MajorOpcode::ListInstalledColormaps:
+			return "ListInstalledColormaps";
+		case MajorOpcode::AllocColor:
+			return "AllocColor";
+		case MajorOpcode::AllocNamedColor:
+			return "AllocNamedColor";
+		case MajorOpcode::AllocColorCells:
+			return "AllocColorCells";
+		case MajorOpcode::AllocColorPlanes:
+			return "AllocColorPlanes";
+		case MajorOpcode::FreeColors:
+			return "FreeColors";
+		case MajorOpcode::StoreColors:
+			return "StoreColors";
+		case MajorOpcode::StoreNamedColor:
+			return "StoreNamedColor";
+		case MajorOpcode::QueryColors:
+			return "QueryColors";
+		case MajorOpcode::LookupColor:
+			return "LookupColor";
+
 		case MajorOpcode::QueryExtension:
 			return "QueryExtension";
 
 		case MajorOpcode::NoOperation:
 			return "NoOperation";
-		default:
-			if (uint8_t(obj) <= 127)
-				return "Unknown(" + std::to_string(int(obj)) + ")";
-			else
-				return "Extension(" + std::to_string(int(obj)) + ")";
 	}
+
+	if (uint8_t(obj) <= 127)
+		return "Unknown(" + std::to_string(int(obj)) + ")";
+	else
+		return "Extension(" + std::to_string(int(obj)) + ")";
 }

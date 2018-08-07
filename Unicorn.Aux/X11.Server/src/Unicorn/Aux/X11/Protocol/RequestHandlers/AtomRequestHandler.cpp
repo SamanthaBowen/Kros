@@ -2,9 +2,10 @@
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
+#include "Unicorn/Aux/X11/latin1.hpp"
 #include "Unicorn/Aux/X11/Client.hpp"
+#include "Unicorn/Aux/X11/Server.hpp"
 #include "Unicorn/Aux/X11/LowProtocol/BlobReader.hpp"
-#include "../../latin1.hpp"
 
 using namespace std;
 using namespace Unicorn::Utils::Text;
@@ -22,23 +23,48 @@ void AtomRequestHandler::Handle(Client &client, const Request &request)
 			HandleGetAtomName(client, request);
 			break;
 		default:
-			// TODO: Error.
+			throw logic_error("Internal Unicorn Error: Handler screwed up.");
 			break;
 	}
 }
 
 void AtomRequestHandler::HandleInternAtom(Client &client, const InternAtom &request)
 {
-	cout << "InternAtom(\"" << utf8(request.GetName()) << "\", " << request.GetOnlyIfExists() << ")" << endl;
+	cout << "InternAtom(\"" << utf8(request.GetName()) << "\", " << request.GetOnlyIfExists() << ")";
 
 	// TODO: Handle, don't forward.
-	auto responseF = client.GetTrueServer().SendExpectingResponse(request);
-	client.SendResponse(*(responseF.get()));
+	auto responseF = client.GetTrueServer().SendExpectingReply(request);
+	unique_ptr<Response> response;
+
+	Atom *atom = nullptr;
+
+	if (client.GetServer().TryGetAtom(request.GetName(), atom))
+	{
+		cout << " -> atom\"" << utf8(atom->GetName()) << "\"";
+
+		response = responseF.get();
+	}
+	else
+	{
+		response = responseF.get();
+
+		if (const InternAtom::Reply *reply = dynamic_cast<const InternAtom::Reply *>(response.get()))
+		{
+			atom = client.GetServer().CreateAtom(reply->GetAtomId(), request.GetName());
+			cout << " -> NEW atom\"" << utf8(atom->GetName()) << "\"";
+		}
+		else
+			cout << " -> ERROR";
+	}
+
+	cout << endl;
+
+	client.SendResponse(*response);
 }
 
 void AtomRequestHandler::HandleGetAtomName(Client &client, const Request &request)
 {
 	// TODO: Intercept
 
-	client.GetTrueServer().SendWithoutExpectingResponse(request);
+	client.GetTrueServer().SendWithoutExpectingReply(request);
 }

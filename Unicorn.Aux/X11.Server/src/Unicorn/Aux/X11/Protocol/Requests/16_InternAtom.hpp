@@ -33,9 +33,11 @@ namespace Unicorn::Aux::X11::Protocol
 		public:
 			Reply(Client &client, const LowProtocol::RawReply &reply);
 			virtual ~Reply() = default;
+
+			uint32_t GetAtomId() const;
 		private:
 			std::array<uint8_t, 1> mPad0;
-			Atom *mAtom;
+			uint32_t mAtomId;
 			std::array<uint8_t, 20> mPad1;
 
 			virtual std::unique_ptr<LowProtocol::RawReply> SerializeReply(const Client &client) const override final;
@@ -49,6 +51,11 @@ namespace Unicorn::Aux::X11::Protocol
 	inline const latin1 &InternAtom::GetName() const
 	{
 		return mName;
+	}
+
+	inline uint32_t InternAtom::Reply::GetAtomId() const
+	{
+		return mAtomId;
 	}
 }
 

@@ -182,7 +182,12 @@ void Client::HandleThread()
 
 		// Forward Unexpected Responses
 		if (auto response = mTrueServer.TryGetUnexpectedResponse())
+		{
+			if (response->GetType() == ResponseType::Reply)
+				cout << "Unexpected Reply" << endl;
+
 			SendResponse(*response);
+		}
 	}
 }
 
@@ -321,13 +326,16 @@ unique_ptr<Request> Client::TryReceiveRequest()
 		request.Data1 = mChannel->Receive(additionalLength);
 
 		/*
-		cout << "0[";
-		cout << setfill('0') << hex;
-		for (auto x = header.data(); x < header.data() + header.size(); ++x)
-			cout << setw(2) << int(uint8_t(*x)) << " ";
-		for (auto x = request.Data1.data(); x < request.Data1.data() + request.Data1.size(); ++x)
-			cout << setw(2) << int(uint8_t(*x)) << " ";
-		cout << "]" << endl;
+		if (request.MajorOpcode == MajorOpcode::CreateWindow)
+		{
+			cout << "c->s[";
+			cout << setfill('0') << hex;
+			for (auto x = header.data(); x < header.data() + header.size(); ++x)
+				cout << setw(2) << int(uint8_t(*x)) << " ";
+			for (auto x = request.Data1.data(); x < request.Data1.data() + request.Data1.size(); ++x)
+				cout << setw(2) << int(uint8_t(*x)) << " ";
+			cout << "]" << endl;
+		}
 		*/
 
 		request.SequenceNumber = ++mRequestSequenceNumber;
@@ -351,12 +359,16 @@ void Client::SendResponse(const Response &response)
 		writer.Write(rawReply->Data0);
 		writer.Write(rawReply->SequenceNumberPart);
 
-		const uint32_t additionalWordCount = divide_round_away(rawReply->DataAdditional.size(), 4);
+		const auto data1Size = rawReply->Data1.size();
+		const uint32_t additionalWordCount = divide_round_away(max<size_t>(0, data1Size - 24), 4);
 
 		writer.Write(additionalWordCount);
 		writer.Write(rawReply->Data1);
-		writer.Write(rawReply->DataAdditional);
-		// TODO: What if Additional.size() < 4*writer.Write(replyData.DataAdditional); Pad!
+
+		if (data1Size < 24)
+			writer.WritePad(data1Size - 24);
+
+		writer.Align(4);
 	}
 	else if (auto rawErrorOpt = get_if<unique_ptr<RawError>>(&rawResponse))
 	{

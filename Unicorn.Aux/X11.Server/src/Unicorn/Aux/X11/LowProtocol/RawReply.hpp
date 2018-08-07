@@ -22,8 +22,7 @@ namespace Unicorn::Aux::X11::LowProtocol
 		Protocol::ResponseType Type;
 		Blob<1> Data0;
 		uint16_t SequenceNumberPart;
-		LowProtocol::Blob<24> Data1;
-		LowProtocol::Blob<LowProtocol::ArbitrarySize> DataAdditional;
+		LowProtocol::Blob<LowProtocol::ArbitrarySize> Data1;
 	};
 }
 

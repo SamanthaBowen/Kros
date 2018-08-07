@@ -5,13 +5,7 @@
 
 #include "../Requests/98_QueryExtension.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
-{
-namespace Protocol
+namespace Unicorn::Aux::X11::Protocol
 {
 	class ExtensionRequestHandler :
 		public RequestHandler
@@ -23,9 +17,6 @@ namespace Protocol
 
 			//Protocol::Response GenerateQueryExtensionResponse(Client &client, const Protocol::Request &request);
 	};
-}
-}
-}
 }
 
 #endif

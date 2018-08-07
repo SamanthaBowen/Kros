@@ -40,8 +40,8 @@ namespace X11
 			~TrueServer();
 
 			std::unique_ptr<Protocol::SetupResponse> Setup(const Protocol::SetupRequest &setupRequest);
-			void SendWithoutExpectingResponse(const Protocol::Request &request);
-			std::future<std::unique_ptr<Protocol::Response>> SendExpectingResponse(const Protocol::Request &request);
+			void SendWithoutExpectingReply(const Protocol::Request &request);
+			std::future<std::unique_ptr<Protocol::Response>> SendExpectingReply(const Protocol::Request &request);
 			std::unique_ptr<Protocol::Response> TryGetUnexpectedResponse();
 		private:
 			using ResponsePromise = std::promise<std::unique_ptr<Protocol::Response>>;
@@ -49,10 +49,11 @@ namespace X11
 			struct ResponseExpectation
 			{
 				uint16_t SequenceNumber;
+				Protocol::MajorOpcode RequestMajorOpcode;
 				ResponsePromise Promise;
 
-				ResponseExpectation(uint64_t sequenceNumber);
-				ResponseExpectation(uint64_t sequenceNumber, ResponsePromise &&promise);
+				ResponseExpectation(uint64_t sequenceNumber, Protocol::MajorOpcode requestMajorOpcode);
+				ResponseExpectation(ResponseExpectation &&obj);
 			};
 
 			std::thread mThread;
@@ -64,7 +65,7 @@ namespace X11
 
 			Utils::Threadsafe::threadsafe_queue<ResponseExpectation> mExpectations;
 			Utils::Threadsafe::threadsafe_queue<std::unique_ptr<Protocol::Response>> mUnexpectedResponses;
-			std::unordered_map<uint16_t, ResponsePromise> mInternalPromises;
+			std::unordered_map<uint16_t, ResponseExpectation> mInternalExpectations;
 
 			Server *mServer;
 			Client *mClient;
@@ -79,6 +80,7 @@ namespace X11
 			std::unique_ptr<Protocol::SetupResponse> ReceiveSetupResponse();
 			void SendRequest(const Protocol::Request &request);
 			std::unique_ptr<Protocol::Response> TryReceiveResponse();
+			bool TryReceiveRawResponse(LowProtocol::RawResponsePtr &out);
 	};
 }
 }

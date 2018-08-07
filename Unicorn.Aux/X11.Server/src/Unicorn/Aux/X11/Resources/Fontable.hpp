@@ -12,6 +12,8 @@ namespace X11
 	class Fontable :
 		public Resource
 	{
+		protected:
+			Fontable(uint32_t id);
 	};
 }
 }

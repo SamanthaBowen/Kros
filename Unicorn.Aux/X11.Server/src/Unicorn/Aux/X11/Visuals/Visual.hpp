@@ -3,6 +3,7 @@
 
 #include "Unicorn/Aux/X11/IdentifiedObject.hpp"
 #include "Unicorn/Aux/X11/detail/PixelMask.hpp"
+#include "Unicorn/Aux/X11/LowProtocol/Blob.hpp"
 
 #include "VisualClass.hpp"
 
@@ -40,7 +41,7 @@ namespace Unicorn::Aux::X11
 			detail::PixelMask mGreenMask;
 			detail::PixelMask mBlueMask;
 
-			// TODO: Carry Pad.
+			LowProtocol::Blob<4> mUnused;
 
 			Visual
 			(
@@ -51,7 +52,8 @@ namespace Unicorn::Aux::X11
 				uint16_t colormapSize,
 				detail::PixelMask redMask,
 				detail::PixelMask greenMask,
-				detail::PixelMask blueMask
+				detail::PixelMask blueMask,
+				LowProtocol::Blob<4> &&unused
 			);
 	};
 }

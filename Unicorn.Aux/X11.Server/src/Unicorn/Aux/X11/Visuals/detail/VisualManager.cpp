@@ -6,6 +6,7 @@
 using namespace std;
 using namespace Unicorn::Aux::X11;
 using namespace Unicorn::Aux::X11::detail;
+using namespace Unicorn::Aux::X11::LowProtocol;
 
 VisualManager::VisualManager() :
 	ObjectManager(0)
@@ -21,7 +22,8 @@ Visual *VisualManager::CreateVisual
 	uint16_t colormapSize,
 	PixelMask redMask,
 	PixelMask greenMask,
-	PixelMask blueMask
+	PixelMask blueMask,
+	Blob<4> &&unused
 )
 {
 	Visual *visual;
@@ -32,11 +34,23 @@ Visual *VisualManager::CreateVisual
 		case VisualClass::GrayScale:
 		case VisualClass::StaticColor:
 		case VisualClass::StaticGray:
-			visual = new Visual(id, class_, bitsPerPixel, bitsPerRgbComponent, colormapSize, redMask, greenMask, blueMask);
+			visual =
+				new Visual
+				(
+					id, class_, bitsPerPixel, bitsPerRgbComponent, colormapSize,
+					redMask, greenMask, blueMask,
+					move(unused)
+				);
 			break;
 		case VisualClass::DirectColor:
 		case VisualClass::TrueColor:
-			visual = new RgbVisual(id, class_, bitsPerPixel, bitsPerRgbComponent, colormapSize, redMask, greenMask, blueMask);
+			visual =
+				new RgbVisual
+				(
+					id, class_, bitsPerPixel, bitsPerRgbComponent, colormapSize,
+					redMask, greenMask, blueMask,
+					move(unused)
+				);
 			break;
 		default:
 			throw logic_error("Invalid Visual Type");

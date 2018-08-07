@@ -55,7 +55,9 @@ namespace Unicorn::Aux::X11
 		Currency	= 32,
 	};
 
-	// TODO: Document that this is a symbol on key such as "=" vs "+".
+	/*!
+		\brief Represents an X11 ID of a logical keyboard key, such as "=" and "+".
+	*/
 	class KeySymbol
 	{
 		public:

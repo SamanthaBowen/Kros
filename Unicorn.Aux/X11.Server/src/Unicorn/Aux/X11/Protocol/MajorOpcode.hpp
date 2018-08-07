@@ -100,10 +100,50 @@ namespace Unicorn::Aux::X11::Protocol
 		SetClipRectangles		= 59,
 		FreeGC					= 60,
 
+		// Drawables
+		ClearArea				= 61,
+		CopyArea				= 62,
+		CopyPlane				= 63,
+		PolyPoint				= 64,
+		PolyLine				= 65,
+		PolySegment				= 66,
+		PolyRectangle			= 67,
+		PolyArc					= 68,
+		FillPoly				= 69,
+		PolyFillRectangle		= 70,
+		PolyFillArc				= 71,
+		PutImage				= 72,
+		GetImage				= 73,
+		PolyText8				= 74,
+		PolyText16				= 75,
+		ImageText8				= 76,
+		ImageText16				= 77,
+
+		// Colormaps
+		CreateColormap			= 78,
+		FreeColormap			= 79,
+		CopyColormapAndFree		= 80,
+		InstallColormap			= 81,
+		UninstallColormap		= 82,
+		ListInstalledColormaps	= 83,
+		AllocColor				= 84,
+		AllocNamedColor			= 85,
+		AllocColorCells			= 86,
+		AllocColorPlanes		= 87,
+		FreeColors				= 88,
+		StoreColors				= 89,
+		StoreNamedColor			= 90,
+		QueryColors				= 91,
+		LookupColor				= 92,
+
+		// TODO: Finish
+
 		QueryExtension			= 98,
 
 		NoOperation				= 127,
 	};
+
+	inline constexpr MajorOpcode FirstExtensionMajorOpcode = MajorOpcode(128);
 
 	std::string to_string(MajorOpcode obj);
 }

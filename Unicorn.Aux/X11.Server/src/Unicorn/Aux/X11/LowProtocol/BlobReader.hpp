@@ -15,6 +15,7 @@
 #include "Unicorn/Aux/X11/Point.hpp"
 #include "Unicorn/Aux/X11/PointerButton.hpp"
 #include "Unicorn/Aux/X11/Size.hpp"
+#include "Unicorn/Aux/X11/Version.hpp"
 
 #include "Unicorn/Aux/X11/detail/Host.hpp"
 #include "Unicorn/Aux/X11/detail/Pixel.hpp"
@@ -24,6 +25,8 @@
 #include "Unicorn/Aux/X11/Protocol/MajorOpcode.hpp"
 #include "Unicorn/Aux/X11/Protocol/ResponseType.hpp"
 #include "Unicorn/Aux/X11/ErrorCode.hpp"
+#include "Unicorn/Aux/X11/Protocol/Xkb/MinorOpcode.hpp"
+#include "Unicorn/Aux/X11/Protocol/Glx/MinorOpcode.hpp"
 
 #include "Unicorn/Aux/X11/Shapes/Arc.hpp"
 #include "Unicorn/Aux/X11/Shapes/Rectangle.hpp"
@@ -65,6 +68,7 @@ namespace Unicorn::Aux::X11::LowProtocol
 			void Read(Point &in);
 			void Read(PointerButton &in);
 			void Read(Size &in);
+			void Read(Version &in);
 			void Read(X11::detail::Host &in);
 			void Read(X11::detail::Pixel &in);
 			void Read(X11::detail::PixelMask &in);
@@ -72,6 +76,8 @@ namespace Unicorn::Aux::X11::LowProtocol
 			void Read(Protocol::MajorOpcode &in);
 			void Read(Protocol::ResponseType &in);
 			void Read(ErrorCode &in);
+			void Read(Protocol::Xkb::MinorOpcode &in);
+			void Read(Protocol::Glx::MinorOpcode &in);
 			void Read(Shapes::Arc &in);
 			void Read(Shapes::Rectangle &in);
 			void Read(Shapes::Segment &in);

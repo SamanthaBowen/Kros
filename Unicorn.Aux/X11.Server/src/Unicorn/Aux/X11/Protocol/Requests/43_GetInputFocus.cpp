@@ -1,0 +1,79 @@
+#include "43_GetInputFocus.hpp"
+
+#include "Unicorn/Aux/X11/Client.hpp"
+#include "Unicorn/Aux/X11/Server.hpp"
+#include "Unicorn/Aux/X11/LowProtocol/BlobReader.hpp"
+#include "Unicorn/Aux/X11/LowProtocol/BlobWriter.hpp"
+
+using namespace std;
+using namespace Unicorn::Aux::X11::LowProtocol;
+using namespace Unicorn::Aux::X11::Protocol;
+
+GetInputFocus::GetInputFocus(const Client &client, const RawRequest &request) :
+	Request(client, request)
+{
+}
+
+unique_ptr<RawRequest> GetInputFocus::Serialize(const Client &client) const
+{
+	auto rawRequest = Request::Serialize(client);
+	const auto endian = client.GetEndian();
+
+	BlobWriter writer0(endian);
+	writer0.WritePad(1);
+
+	BlobWriter writer1(endian);
+
+	rawRequest->Data0 = writer0.Build();
+	rawRequest->Data1 = writer1.Build();
+
+	return rawRequest;
+}
+
+GetInputFocus::Reply::Reply(Client &client, const RawReply &reply) :
+	Protocol::Reply(client, reply)
+{
+	const auto endian = client.GetEndian();
+
+	BlobReader reader0(reply.Data0, endian);
+	reader0.Read((uint8_t&)(mFallback));
+
+	uint32_t windowId;
+
+	BlobReader reader1(reply.Data1, endian);
+	reader1.Read(windowId);
+
+	switch (InputFocusFallback(windowId))
+	{
+		case InputFocusFallback::None:
+		case InputFocusFallback::PointerRoot:
+		case InputFocusFallback::Parent:
+		case InputFocusFallback::FollowKeyboard:
+			mWindow = InputFocusedWindowOption(InputFocusFallback(windowId));
+			break;
+		default:
+			mWindow = client.GetServer().GetWindow(windowId);
+			break;
+	}
+}
+
+unique_ptr<RawReply> GetInputFocus::Reply::SerializeReply(const Client &client) const
+{
+	auto rawReply = Protocol::Reply::SerializeReply(client);
+	const auto endian = client.GetEndian();
+
+	BlobWriter writer0(endian);
+	writer0.Write(uint8_t(mFallback));
+
+	BlobWriter writer1(endian);
+
+	if (mWindow.has_regular_value())
+		writer1.Write(uint32_t(mWindow.regular_value() ? mWindow.regular_value()->GetId() : 0));
+	else
+		writer1.Write(uint32_t(mWindow.alt_value()));
+
+	rawReply->Data0 = writer0.Build();
+	rawReply->Data1 = writer1.Build();
+
+	return rawReply;
+}

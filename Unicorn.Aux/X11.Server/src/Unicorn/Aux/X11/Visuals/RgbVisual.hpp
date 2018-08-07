@@ -21,7 +21,8 @@ namespace Unicorn::Aux::X11
 				uint16_t colormapSize,
 				detail::PixelMask redMask,
 				detail::PixelMask greenMask,
-				detail::PixelMask blueMask
+				detail::PixelMask blueMask,
+				LowProtocol::Blob<4> &&unused
 			);
 	};
 }

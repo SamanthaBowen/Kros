@@ -1,11 +1,7 @@
 #ifndef Unicorn_Aux_X11_EventMask_hpp
 #define Unicorn_Aux_X11_EventMask_hpp
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace X11
+namespace Unicorn::Aux::X11
 {
 	enum class EventMask
 	{
@@ -36,8 +32,8 @@ namespace X11
 		ColorMapChange			= 0x1 << 23,
 		OwnerGrabButton			= 0x1 << 24,
 	};
-}
-}
+
+	inline constexpr EventMask EmptyEventMask = EventMask(0);
 }
 
 #endif

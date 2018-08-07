@@ -3,18 +3,21 @@
 
 #include "Fontable.hpp"
 
-namespace Unicorn
+namespace Unicorn::Aux::X11
 {
-namespace Aux
-{
-namespace X11
-{
+	namespace detail
+	{
+		class ResourceManager;
+	}
+
 	class Font :
 		public Fontable
 	{
+		friend detail::ResourceManager;
+
+		private:
+			Font(uint32_t id);
 	};
-}
-}
 }
 
 #endif

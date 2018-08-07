@@ -14,7 +14,7 @@ namespace Unicorn::Aux::X11
 		class AtomManager;
 	}
 
-	// TODO: Rename to BuiltinAtomPurpose?
+	// TODO: Rename to Atom Namespace?
 	enum class AtomPurpose :
 		uint8_t
 	{

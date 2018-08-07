@@ -25,7 +25,6 @@ InternAtom::InternAtom(const Client &client, const RawRequest &request) :
 
 	mName.resize(nameSize);
 	reader1.Read(mName.data(), mName.size());
-	// TODO: Pad?
 }
 
 unique_ptr<RawRequest> InternAtom::Serialize(const Client &client) const
@@ -53,16 +52,12 @@ InternAtom::Reply::Reply(Client &client, const RawReply &reply) :
 {
 	const auto endian = client.GetEndian();
 
-	uint32_t atomId;
-
 	BlobReader reader0(reply.Data0, endian);
 	reader0.Read(mPad0);
 
 	BlobReader reader1(reply.Data1, endian);
-	reader1.Read(atomId);
+	reader1.Read(mAtomId);
 	reader1.Read(mPad1);
-
-	mAtom = client.GetServer().GetAtom(atomId);
 }
 
 unique_ptr<RawReply> InternAtom::Reply::SerializeReply(const Client &client) const
@@ -74,7 +69,7 @@ unique_ptr<RawReply> InternAtom::Reply::SerializeReply(const Client &client) con
 	writer0.Write(mPad0);
 
 	BlobWriter writer1(endian);
-	writer1.Write(mAtom->GetId());
+	writer1.Write(mAtomId);
 	writer1.Write(mPad1);
 
 	rawReply->Data0 = writer0.Build();

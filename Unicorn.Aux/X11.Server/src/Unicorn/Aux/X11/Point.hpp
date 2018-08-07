@@ -12,11 +12,18 @@ namespace Unicorn::Aux::X11
 	*/
 	struct Point
 	{
+		Point();
 		constexpr Point(int16_t x, int16_t y);
 
 		int16_t X;
 		int16_t Y;
 	};
+
+	inline Point::Point() :
+		X(),
+		Y()
+	{
+	}
 
 	inline constexpr Point::Point(int16_t x, int16_t y) :
 		X(x),

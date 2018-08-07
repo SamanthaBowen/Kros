@@ -14,12 +14,13 @@
 #include "EventMask.hpp"
 #include "Size.hpp"
 #include "detail/Pixel.hpp"
-#include "Resources/Colormap.hpp"
-#include "Resources/InputOutputWindow.hpp"
 #include "Visuals/Visual.hpp"
 
 namespace Unicorn::Aux::X11
 {
+	class Colormap;
+	class InputOutputWindow;
+
 	class Server;
 
 	namespace detail
@@ -68,5 +69,8 @@ namespace Unicorn::Aux::X11
 			std::unordered_map<uint8_t, std::unique_ptr<detail::VisualGroup>> mVisualGroupsByDepth;
 	};
 }
+
+#include "Resources/Colormap.hpp"
+#include "Resources/InputOutputWindow.hpp"
 
 #endif

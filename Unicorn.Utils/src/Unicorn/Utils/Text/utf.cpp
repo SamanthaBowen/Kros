@@ -143,7 +143,7 @@ utf8 utf8::text_iterator::get_line() const
 			lineEndItr.offset(segment_type::CodePoint, 1);
 	}
 
-	return mStr->substr(mCodeUnitIndex, lineEndItr.mCodeUnitIndex - mCodeUnitIndex);
+	return utf8(mStr->substr(mCodeUnitIndex, lineEndItr.mCodeUnitIndex - mCodeUnitIndex));
 }
 
 utf8::text_iterator &utf8::text_iterator::offset(segment_type type, ssize_t amount)
@@ -486,7 +486,7 @@ size_t utf8::length(segment_type segmentType) const
 
 utf8 utf8::substr(const text_iterator &first, const text_iterator &last) const
 {
-	return mData.substr(first.mCodeUnitIndex, last.mCodeUnitIndex - first.mCodeUnitIndex);
+	return utf8(mData.substr(first.mCodeUnitIndex, last.mCodeUnitIndex - first.mCodeUnitIndex));
 }
 
 utf8::text_iterator utf8::insert(const text_iterator &itr, const utf8 &text)
@@ -597,7 +597,7 @@ utf16 utf16::text_iterator::get_line() const
 			lineEndItr.offset(segment_type::CodePoint, 1);
 	}
 
-	return mStr->substr(mCodeUnitIndex, lineEndItr.mCodeUnitIndex - mCodeUnitIndex);
+	return utf16(mStr->substr(mCodeUnitIndex, lineEndItr.mCodeUnitIndex - mCodeUnitIndex));
 }
 
 utf16::text_iterator &utf16::text_iterator::offset(segment_type type, ssize_t amount)
@@ -940,7 +940,7 @@ size_t utf16::length(segment_type segmentType) const
 
 utf16 utf16::substr(const text_iterator &first, const text_iterator &last) const
 {
-	return mData.substr(first.mCodeUnitIndex, last.mCodeUnitIndex - first.mCodeUnitIndex);
+	return utf16(mData.substr(first.mCodeUnitIndex, last.mCodeUnitIndex - first.mCodeUnitIndex));
 }
 
 utf16::text_iterator utf16::insert(const text_iterator &itr, const utf16 &text)
@@ -1050,7 +1050,7 @@ utf32 utf32::text_iterator::get_line() const
 			lineEndItr.offset(segment_type::CodePoint, 1);
 	}
 
-	return mStr->substr(mCodeUnitIndex, lineEndItr.mCodeUnitIndex - mCodeUnitIndex);
+	return utf32(mStr->substr(mCodeUnitIndex, lineEndItr.mCodeUnitIndex - mCodeUnitIndex));
 }
 
 utf32::text_iterator &utf32::text_iterator::offset(segment_type type, ssize_t amount)
@@ -1343,7 +1343,7 @@ size_t utf32::length(segment_type segmentType) const
 
 utf32 utf32::substr(const text_iterator &first, const text_iterator &last) const
 {
-	return mData.substr(first.mCodeUnitIndex, last.mCodeUnitIndex - first.mCodeUnitIndex);
+	return utf32(mData.substr(first.mCodeUnitIndex, last.mCodeUnitIndex - first.mCodeUnitIndex));
 }
 
 utf32::text_iterator utf32::insert(const text_iterator &itr, const utf32 &text)

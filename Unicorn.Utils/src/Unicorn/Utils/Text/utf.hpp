@@ -87,9 +87,10 @@ namespace Text
 			utf8(const utf8 &obj) = default;
 			utf8(utf8 &&obj) = default;
 
-			utf8(std::string &&data);	//!< \brief Move Construct from Basic char String (assumes each char is a UTF-8 code unit)
-			utf8(const utf16 &u16);		//!< \brief Implicit Convert from UTF-16
-			utf8(const utf32 &u32);		//!< \brief Implicit Convert from UTF-32
+			explicit utf8(const std::string &data);	//!< \brief Copy Construct from Basic char String (assumes each char is a UTF-8 code unit)
+			explicit utf8(std::string &&data);		//!< \brief Move Construct from Basic char String (assumes each char is a UTF-8 code unit)
+			utf8(const utf16 &u16);					//!< \brief Implicit Convert from UTF-16
+			utf8(const utf32 &u32);					//!< \brief Implicit Convert from UTF-32
 			utf8(std::initializer_list<char> l);
 			utf8(const char *s, size_t count);
 			utf8(const char *s);
@@ -171,8 +172,9 @@ namespace Text
 			utf16(const utf16 &obj) = default;
 			utf16(utf16 &&obj) = default;
 
-			utf16(std::u16string &&data);	//!< \brief Move Construct from Basic char16_t String (assumes each char16_t is a UTF-16 code unit)
-			utf16(const utf8 &u8);			//!< \brief Implicit Convert from UTF-16
+			explicit utf16(const std::u16string &data);	//!< \brief Copy Construct from Basic char16_t String (assumes each char16_t is a UTF-16 code unit)
+			explicit utf16(std::u16string &&data);		//!< \brief Move Construct from Basic char16_t String (assumes each char16_t is a UTF-16 code unit)
+			utf16(const utf8 &u8);						//!< \brief Implicit Convert from UTF-16
 			utf16(std::initializer_list<char16_t> l);
 			utf16(const char16_t *s, size_t count);
 			utf16(const char16_t *s);
@@ -254,7 +256,8 @@ namespace Text
 			utf32(const utf32 &obj) = default;
 			utf32(utf32 &&obj) = default;
 
-			utf32(std::u32string &&data);	//!< \brief Move Construct from Basic char32_t String (assumes each char32_t is a UTF-32 code unit)
+			explicit utf32(const std::u32string &data);	//!< \brief Move Construct from Basic char32_t String (assumes each char32_t is a UTF-32 code unit)
+			explicit utf32(std::u32string &&data);	//!< \brief Move Construct from Basic char32_t String (assumes each char32_t is a UTF-32 code unit)
 			utf32(const utf8 &u8);			//!< \brief Implicit Convert from UTF-8
 			utf32(std::initializer_list<char32_t> l);
 			utf32(const char32_t *s, size_t count);
@@ -275,27 +278,27 @@ namespace Text
 
 	inline utf8 operator +(const utf8 &lhs, const utf8 &rhs)
 	{
-		return lhs.mData + rhs.mData;
+		return utf8(lhs.mData + rhs.mData);
 	}
 
 	inline utf8 operator +(const utf8 &lhs, const char *rhs)
 	{
-		return lhs.mData + rhs;
+		return utf8(lhs.mData + rhs);
 	}
 
 	inline utf8 operator +(const utf8 &lhs, char rhs)
 	{
-		return lhs.mData + rhs;
+		return utf8(lhs.mData + rhs);
 	}
 
 	inline utf8 operator +(const char *lhs, const utf8 &rhs)
 	{
-		return lhs + rhs.mData;
+		return utf8(lhs + rhs.mData);
 	}
 
 	inline utf8 operator +(char lhs, const utf8 &rhs)
 	{
-		return lhs + rhs.mData;
+		return utf8(lhs + rhs.mData);
 	}
 
 	inline utf8 &operator +=(utf8 &lhs, const utf8 &rhs)
@@ -312,27 +315,27 @@ namespace Text
 
 	inline utf16 operator +(const utf16 &lhs, const utf16 &rhs)
 	{
-		return lhs.mData + rhs.mData;
+		return utf16(lhs.mData + rhs.mData);
 	}
 
 	inline utf16 operator +(const utf16 &lhs, const char16_t *rhs)
 	{
-		return lhs.mData + rhs;
+		return utf16(lhs.mData + rhs);
 	}
 
 	inline utf16 operator +(const utf16 &lhs, char16_t rhs)
 	{
-		return lhs.mData + rhs;
+		return utf16(lhs.mData + rhs);
 	}
 
 	inline utf16 operator +(const char16_t *lhs, const utf16 &rhs)
 	{
-		return lhs + rhs.mData;
+		return utf16(lhs + rhs.mData);
 	}
 
 	inline utf16 operator +(char16_t lhs, const utf16 &rhs)
 	{
-		return lhs + rhs.mData;
+		return utf16(lhs + rhs.mData);
 	}
 
 	inline utf16 &operator +=(utf16 &lhs, const utf16 &rhs)
@@ -349,27 +352,27 @@ namespace Text
 
 	inline utf32 operator +(const utf32 &lhs, const utf32 &rhs)
 	{
-		return lhs.mData + rhs.mData;
+		return utf32(lhs.mData + rhs.mData);
 	}
 
 	inline utf32 operator +(const utf32 &lhs, const char32_t *rhs)
 	{
-		return lhs.mData + rhs;
+		return utf32(lhs.mData + rhs);
 	}
 
 	inline utf32 operator +(const utf32 &lhs, char32_t rhs)
 	{
-		return lhs.mData + rhs;
+		return utf32(lhs.mData + rhs);
 	}
 
 	inline utf32 operator +(const char32_t *lhs, const utf32 &rhs)
 	{
-		return lhs + rhs.mData;
+		return utf32(lhs + rhs.mData);
 	}
 
 	inline utf32 operator +(char32_t lhs, const utf32 &rhs)
 	{
-		return lhs + rhs.mData;
+		return utf32(lhs + rhs.mData);
 	}
 
 	inline utf32 &operator +=(utf32 &lhs, const utf32 &rhs)
@@ -382,6 +385,11 @@ namespace Text
 	{
 		lhs.mData += rhs;
 		return lhs;
+	}
+
+	inline utf8::utf8(const std::string &data) :
+		text_base(data)
+	{
 	}
 
 	inline utf8::utf8(std::string &&data) :
@@ -434,6 +442,11 @@ namespace Text
 		return text_iterator(&mData, mData.size());
 	}
 
+	inline utf16::utf16(const std::u16string &data) :
+		text_base(data)
+	{
+	}
+
 	inline utf16::utf16(std::u16string &&data) :
 		text_base(std::move(data))
 	{
@@ -477,6 +490,11 @@ namespace Text
 	inline utf16::text_iterator utf16::end() const
 	{
 		return text_iterator(&mData, mData.size());
+	}
+
+	inline utf32::utf32(const std::u32string &data) :
+		text_base(data)
+	{
 	}
 
 	inline utf32::utf32(std::u32string &&data) :

@@ -19,3 +19,8 @@ unique_ptr<RawRequest> Request::Serialize(const Client &client) const
 
 	return rawRequest;
 }
+
+uint8_t Request::GetMinorOpcodeByte() const
+{
+	return 0;
+}

@@ -3,6 +3,7 @@
 
 #include <atomic>
 #include <memory>
+#include <mutex>
 #include <thread>
 
 #include <boost/endian/conversion.hpp>
@@ -16,10 +17,12 @@ namespace Unicorn::Aux::X11
 {
 	class Listener;
 	class Server;
+	class TrueServer;
 
 	class Client
 	{
 		friend class X11::Server;
+		friend class X11::TrueServer;
 
 		public:
 			~Client();
@@ -45,12 +48,16 @@ namespace Unicorn::Aux::X11
 			boost::endian::order mEndian;
 			uint64_t mRequestSequenceNumber;
 
+			std::mutex mWriteMutex;
+
 			Client(Server *server, int fd);
 			void HandleThread();
 
 			std::unique_ptr<Protocol::SetupRequest> ReceiveSetupRequest();
 			void SendSetupResponse(const Protocol::SetupResponse &setupResponse);
 			std::unique_ptr<Protocol::Request> TryReceiveRequest();
+
+			void HandleUnexpectedResponse();
 	};
 
 	inline Server &Client::GetServer()

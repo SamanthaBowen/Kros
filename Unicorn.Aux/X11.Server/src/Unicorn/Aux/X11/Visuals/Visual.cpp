@@ -40,12 +40,10 @@ Visual::Visual
 		PixelMask RedMask
 		PixelMask GreenMask
 		PixelMask BlueMask
-		byte[4] pad
+		byte[4] unused
 */
 void Visual::Write(BlobWriter &writer)
 {
-	uint8_t pad[4];
-
 	writer.Write(GetId());
 	writer.Write(uint8_t(mClass));
 	writer.Write(mBitsPerRgbComponent);
@@ -53,5 +51,10 @@ void Visual::Write(BlobWriter &writer)
 	writer.Write(mRedMask);
 	writer.Write(mGreenMask);
 	writer.Write(mBlueMask);
-	writer.Write(pad);
+	writer.Write(mUnused);
+}
+
+void Visual::SetGlxInfo(const VisualGlxInfo &glxInfo)
+{
+	mGlxInfo = make_unique<VisualGlxInfo>(glxInfo);
 }

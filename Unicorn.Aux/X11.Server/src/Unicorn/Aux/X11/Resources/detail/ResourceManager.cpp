@@ -111,6 +111,16 @@ Window *ResourceManager::GetWindow(uint32_t id)
 	return static_cast<Window*>(GetResource(id));
 }
 
+bool ResourceManager::TryGetWindow(uint32_t id, Window *&out)
+{
+	Resource *resource;
+
+	if (TryGetResource(id, resource))
+		return (out = dynamic_cast<Window*>(resource));
+	else
+		return false;
+}
+
 InputOnlyWindow *ResourceManager::CreateInputOnlyWindow
 (
 	uint32_t id,

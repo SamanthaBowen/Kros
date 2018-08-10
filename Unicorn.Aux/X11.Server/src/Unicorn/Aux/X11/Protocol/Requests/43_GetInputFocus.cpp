@@ -12,6 +12,12 @@ using namespace Unicorn::Aux::X11::Protocol;
 GetInputFocus::GetInputFocus(const Client &client, const RawRequest &request) :
 	Request(client, request)
 {
+	const auto endian = client.GetEndian();
+
+	BlobReader reader0(request.Data0, endian);
+	reader0.Read(mPad);
+
+	//BlobReader reader1(request.Data1, endian);
 }
 
 unique_ptr<RawRequest> GetInputFocus::Serialize(const Client &client) const
@@ -20,7 +26,7 @@ unique_ptr<RawRequest> GetInputFocus::Serialize(const Client &client) const
 	const auto endian = client.GetEndian();
 
 	BlobWriter writer0(endian);
-	writer0.WritePad(1);
+	writer0.Write(mPad);
 
 	BlobWriter writer1(endian);
 
@@ -43,18 +49,20 @@ GetInputFocus::Reply::Reply(Client &client, const RawReply &reply) :
 	BlobReader reader1(reply.Data1, endian);
 	reader1.Read(windowId);
 
-	switch (InputFocusFallback(windowId))
+	switch (windowId)
 	{
-		case InputFocusFallback::None:
-		case InputFocusFallback::PointerRoot:
-		case InputFocusFallback::Parent:
-		case InputFocusFallback::FollowKeyboard:
-			mWindow = InputFocusedWindowOption(InputFocusFallback(windowId));
+		case uint32_t(InputFocusFallback::None):
+		case uint32_t(InputFocusFallback::PointerRoot):
+		case uint32_t(InputFocusFallback::Parent):
+		case uint32_t(InputFocusFallback::FollowKeyboard):
+			mInputFocus = InputFocusFallback(windowId);
 			break;
 		default:
-			mWindow = client.GetServer().GetWindow(windowId);
+			mInputFocus = client.GetServer().GetWindow(windowId);
 			break;
 	}
+
+	reader1.Read(mPad);
 }
 
 unique_ptr<RawReply> GetInputFocus::Reply::SerializeReply(const Client &client) const
@@ -67,10 +75,12 @@ unique_ptr<RawReply> GetInputFocus::Reply::SerializeReply(const Client &client) 
 
 	BlobWriter writer1(endian);
 
-	if (mWindow.has_regular_value())
-		writer1.Write(uint32_t(mWindow.regular_value() ? mWindow.regular_value()->GetId() : 0));
+	if (mInputFocus.has_regular_value())
+		writer1.Write(uint32_t(mInputFocus.regular_value() ? mInputFocus.regular_value()->GetId() : 0));
 	else
-		writer1.Write(uint32_t(mWindow.alt_value()));
+		writer1.Write(uint32_t(mInputFocus.alt_value()));
+
+	writer1.Write(mPad);
 
 	rawReply->Data0 = writer0.Build();
 	rawReply->Data1 = writer1.Build();

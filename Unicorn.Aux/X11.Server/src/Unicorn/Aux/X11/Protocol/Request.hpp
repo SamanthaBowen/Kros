@@ -22,6 +22,7 @@ namespace Unicorn::Aux::X11
 
 				uint64_t GetSequenceNumber() const;
 				MajorOpcode GetMajorOpcode() const;
+				virtual uint8_t GetMinorOpcodeByte() const;
 
 				virtual std::unique_ptr<LowProtocol::RawRequest> Serialize(const Client &client) const = 0;
 			protected:

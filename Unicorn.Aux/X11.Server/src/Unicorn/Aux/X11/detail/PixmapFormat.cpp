@@ -17,20 +17,16 @@ using namespace Unicorn::Aux::X11::detail;
 
 void PixmapFormat::Read(LowProtocol::BlobReader &reader, PixmapFormat &in)
 {
-	uint8_t pad[5];
-
 	reader.Read(in.Depth);
 	reader.Read(in.BitsPerPixel);
 	reader.Read(in.ScanlinePad);
-	reader.Read(pad);
+	reader.Read(in.mPad);
 }
 
 void PixmapFormat::Write(LowProtocol::BlobWriter &writer, const PixmapFormat &out)
 {
-	uint8_t pad[5];
-
 	writer.Write(out.Depth);
 	writer.Write(out.BitsPerPixel);
 	writer.Write(out.ScanlinePad);
-	writer.Write(pad);
+	writer.Write(out.mPad);
 }

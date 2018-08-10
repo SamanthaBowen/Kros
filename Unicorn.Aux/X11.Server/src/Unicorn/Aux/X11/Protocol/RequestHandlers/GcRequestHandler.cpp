@@ -27,7 +27,7 @@ void GcRequestHandler::Handle(Client &client, const Request &request)
 
 void GcRequestHandler::HandleCreateGc(Client &client, const CreateGc &request)
 {
-	cout << "CreateGC(...)" << endl;
+	//cout << "CreateGC(...)" << endl;
 
 	// TODO: Handle, don't forward.
 	client.GetTrueServer().SendWithoutExpectingReply(request);

@@ -14,6 +14,12 @@ using namespace Unicorn::Aux::X11;
 using namespace Unicorn::Aux::X11::detail;
 using namespace Unicorn::Aux::X11::LowProtocol;
 
+Screen::Screen(Server *server, uint32_t id) :
+	mServer(server),
+	mId(id)
+{
+}
+
 /*
 	X11 Format:
 		Window* RootWindow
@@ -53,4 +59,12 @@ void Screen::Write(LowProtocol::BlobWriter &writer) const
 
 	for (auto &&visualGroupPair : mVisualGroupsByDepth)
 		visualGroupPair.second->Write(writer);
+}
+
+GlxFramebufferConfig *Screen::AddGlxFramebufferConfig(const GlxFramebufferConfigInfo &info)
+{
+	auto glxFbConfig = mServer->mGlxFbConfigManager.CreateGlxFramebufferConfig(info);
+
+	mGlxFbConfigs.insert(glxFbConfig);
+	return glxFbConfig;
 }

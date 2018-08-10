@@ -27,21 +27,31 @@ void ServerRequestHandler::Handle(Client &client, const Request &request)
 
 void ServerRequestHandler::HandleGetInputFocus(Client &client, const GetInputFocus &request)
 {
-	cout << "GetInputFocus() -> ";
+	//cout << "GetInputFocus() -> ";
 
 	// TODO: Handle, don't forward.
-	auto response = client.GetTrueServer().SendExpectingReply(request).get();
+	auto responseF = client.GetTrueServer().SendExpectingReply(request);
+	unique_ptr<Response> response = responseF.get();
+
+	//client.GetTrueServer().SendWithoutExpectingReply(request);
 
 	if (const GetInputFocus::Reply *reply = dynamic_cast<const GetInputFocus::Reply *>(response.get()))
 	{
-		client.GetServer().SetInputFocusedWindow(reply->GetWindow());
+		client.GetServer().SetInputFocus(reply->GetInputFocus());
 		client.GetServer().SetInputFocusFallback(reply->GetFallback());
-		cout << "Done";
-	}
-	else
-		cout << "Error?";
 
-	cout << endl;
+		// TODO: to_string(InputFoucsFallback)
+		//if (reply->GetInputFocus().has_regular_value())
+		//	cout << "Window";
+		//else
+		//	cout << "alt(" << int(reply->GetInputFocus().alt_value()) << ")";
+
+		//cout << "/" << int(reply->GetFallback());
+	}
+	//else
+		//cout << "Error?";
+
+	//cout << endl;
 
 	client.SendResponse(*response);
 }

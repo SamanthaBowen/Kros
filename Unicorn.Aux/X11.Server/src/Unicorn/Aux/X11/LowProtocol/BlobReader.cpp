@@ -119,12 +119,6 @@ void BlobReader::Read(Size &in)
 	Read(in.Height);
 }
 
-void BlobReader::Read(Version &in)
-{
-	Read(in.Major);
-	Read(in.Minor);
-}
-
 void BlobReader::Read(Host &in)
 {
 	uint16_t addressLength;

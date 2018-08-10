@@ -19,7 +19,7 @@ namespace Unicorn::Aux::X11::Protocol
 		protected:
 			virtual std::unique_ptr<LowProtocol::RawRequest> Serialize(const Client &client) const override;
 		private:
-			Version mClientVersion;
+			Version2s mClientVersion;
 	};
 
 	class GeQueryVersion::Reply final :
@@ -30,7 +30,7 @@ namespace Unicorn::Aux::X11::Protocol
 			virtual ~Reply() = default;
 		private:
 			std::array<uint8_t, 1> mPad0;
-			Version mVersion;
+			Version2s mVersion;
 			std::array<uint8_t, 20> mPad1;
 
 			virtual std::unique_ptr<LowProtocol::RawReply> SerializeReply(const Client &client) const override final;

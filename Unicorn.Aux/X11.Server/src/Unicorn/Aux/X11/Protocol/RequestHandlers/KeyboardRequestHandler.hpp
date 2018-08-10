@@ -3,7 +3,8 @@
 
 #include "../RequestHandler.hpp"
 
-#include "../Xkb/Requests/Request.hpp"
+#include "Unicorn/Aux/X11/Protocol/Xkb/Requests/000_UseExtension.hpp"
+#include "Unicorn/Aux/X11/Protocol/Xkb/Requests/UnknownRequest.hpp"
 
 namespace Unicorn::Aux::X11::Protocol
 {
@@ -13,7 +14,8 @@ namespace Unicorn::Aux::X11::Protocol
 		public:
 			virtual void Handle(Client &client, const Protocol::Request &request) override;
 		private:
-			void HandleXkbRequest(Client &client, const Protocol::Xkb::Request &request);
+			void HandleXkbUseExtension(Client &client, const Protocol::Xkb::UseExtension &request);
+			void HandleXkbUnknownRequest(Client &client, const Protocol::Xkb::Request &request);
 	};
 }
 

@@ -16,7 +16,7 @@ namespace
 	{
 		SetupResult Result;
 		uint8_t ReasonLength;
-		Version Version;
+		Version2s Version;
 		uint16_t AdditionalWordCount;
 	};
 }

@@ -64,7 +64,6 @@ namespace Unicorn::Aux::X11::LowProtocol
 			void Write(Point out);
 			void Write(PointerButton out);
 			void Write(Size out);
-			void Write(Version out);
 			void Write(const X11::detail::Host &out);
 			void Write(X11::detail::Pixel out);
 			void Write(X11::detail::PixelMask out);
@@ -89,6 +88,9 @@ namespace Unicorn::Aux::X11::LowProtocol
 
 			template <typename T>
 			void Write(const Utils::array_view<T> &out);
+
+			template <typename Mj, typename Mn>
+			void Write(Version<Mj, Mn> out);
 
 			template <auto Size>
 			void Write(const detail::BlobImpl<Size> &blob);
@@ -153,6 +155,13 @@ namespace Unicorn::Aux::X11::LowProtocol
 	{
 		for (size_t i = 0; i < out.size(); ++i)
 			Write(out[i]);
+	}
+
+	template <typename Mj, typename Mn>
+	inline void BlobWriter::Write(Version<Mj, Mn> out)
+	{
+		Write(out.Major);
+		Write(out.Minor);
 	}
 
 	template <auto Size>

@@ -3,6 +3,8 @@
 
 #include <cstdint>
 
+#include "Unicorn/Aux/X11/LowProtocol/Blob.hpp"
+
 namespace Unicorn::Aux::X11
 {
 	namespace LowProtocol
@@ -21,6 +23,9 @@ namespace Unicorn::Aux::X11
 			uint8_t Depth;
 			uint8_t BitsPerPixel;
 			uint8_t ScanlinePad;
+
+			private:
+				LowProtocol::Blob<5> mPad;
 		};
 	}
 }

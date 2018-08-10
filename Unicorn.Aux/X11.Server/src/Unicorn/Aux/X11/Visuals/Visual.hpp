@@ -1,11 +1,14 @@
 #ifndef Unicorn_Aux_X11_Visual_hpp
 #define Unicorn_Aux_X11_Visual_hpp
 
+#include <unordered_map>
+
 #include "Unicorn/Aux/X11/IdentifiedObject.hpp"
 #include "Unicorn/Aux/X11/detail/PixelMask.hpp"
 #include "Unicorn/Aux/X11/LowProtocol/Blob.hpp"
 
 #include "VisualClass.hpp"
+#include "VisualGlxInfo.hpp"
 
 namespace Unicorn::Aux::X11
 {
@@ -30,6 +33,8 @@ namespace Unicorn::Aux::X11
 
 		public:
 			void Write(LowProtocol::BlobWriter &writer);
+
+			void SetGlxInfo(const VisualGlxInfo &glxInfo);
 		protected:
 			VisualClass mClass;
 			uint8_t mDepth;
@@ -42,6 +47,8 @@ namespace Unicorn::Aux::X11
 			detail::PixelMask mBlueMask;
 
 			LowProtocol::Blob<4> mUnused;
+
+			std::unique_ptr<VisualGlxInfo> mGlxInfo;
 
 			Visual
 			(

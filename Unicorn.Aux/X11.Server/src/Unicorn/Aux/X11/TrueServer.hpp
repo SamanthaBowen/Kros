@@ -50,9 +50,16 @@ namespace X11
 			{
 				uint16_t SequenceNumber;
 				Protocol::MajorOpcode RequestMajorOpcode;
+				uint8_t RequestMinorOpcode;
 				ResponsePromise Promise;
 
-				ResponseExpectation(uint64_t sequenceNumber, Protocol::MajorOpcode requestMajorOpcode);
+				ResponseExpectation
+				(
+					uint64_t sequenceNumber,
+					Protocol::MajorOpcode requestMajorOpcode,
+					uint8_t requestMinorOpcode
+				);
+
 				ResponseExpectation(ResponseExpectation &&obj);
 			};
 

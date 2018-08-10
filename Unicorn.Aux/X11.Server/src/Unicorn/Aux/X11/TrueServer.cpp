@@ -29,15 +29,21 @@ using namespace Unicorn::Aux::X11;
 using namespace Unicorn::Aux::X11::LowProtocol;
 using namespace Unicorn::Aux::X11::Protocol;
 
-inline TrueServer::ResponseExpectation::ResponseExpectation(uint64_t sequenceNumber, MajorOpcode requestMajorOpcode) :
+inline TrueServer::ResponseExpectation::ResponseExpectation
+(
+	uint64_t sequenceNumber,
+	MajorOpcode requestMajorOpcode, uint8_t requestMinorOpcode
+) :
 	SequenceNumber(sequenceNumber % std::numeric_limits<decltype(SequenceNumber)>::max()),
-	RequestMajorOpcode(requestMajorOpcode)
+	RequestMajorOpcode(requestMajorOpcode),
+	RequestMinorOpcode(requestMinorOpcode)
 {
 }
 
 inline TrueServer::ResponseExpectation::ResponseExpectation(TrueServer::ResponseExpectation &&obj) :
 	SequenceNumber(obj.SequenceNumber),
 	RequestMajorOpcode(obj.RequestMajorOpcode),
+	RequestMinorOpcode(obj.RequestMinorOpcode),
 	Promise(move(obj.Promise))
 {
 }
@@ -60,6 +66,14 @@ namespace
 
 				if (recvLen < len)
 					throw logic_error("Partial Receive");
+
+				/*
+				cout << "t->[";
+				cout << setfill('0');
+				for (size_t i = 0; i < len; ++i)
+					cout << hex << setw(2) << int(((uint8_t*)(buf))[i]) << " ";
+				cout << "]" << endl;
+				*/
 
 				return true;
 			case EWOULDBLOCK:
@@ -127,7 +141,13 @@ void TrueServer::SendWithoutExpectingReply(const Request &request)
 
 future<unique_ptr<Response>> TrueServer::SendExpectingReply(const Request &request)
 {
-	ResponseExpectation expectation(request.GetSequenceNumber(), request.GetMajorOpcode());
+	ResponseExpectation expectation
+	(
+		request.GetSequenceNumber(),
+		request.GetMajorOpcode(),
+		request.GetMinorOpcodeByte()
+	);
+
 	auto future = expectation.Promise.get_future();
 
 	mExpectations.push(move(expectation));
@@ -182,17 +202,43 @@ void TrueServer::HandleThread()
 					{
 						auto &expectation = mInternalExpectations.at(sequenceNumberPart);
 
+						if (expectation.RequestMinorOpcode == uint8_t(Glx::MinorOpcode::GetFBConfigs))
+						{
+							BlobWriter writer(mClient->GetEndian());
+
+							writer.Write((*replyRaw)->Type);
+							writer.Write((*replyRaw)->Data0);
+							writer.Write((*replyRaw)->SequenceNumberPart);
+							writer.Write(uint32_t(divide_round_away(max<ssize_t>(0, (*replyRaw)->Data1.size() - 24), 4)));
+							writer.Write((*replyRaw)->Data1);
+
+							const auto blob = writer.Build();
+
+							/*
+							cout << endl;
+							cout << "t->s[";
+							cout << setfill('0') << hex;
+							for (auto x = blob.data(); x < blob.data() + blob.size(); ++x)
+								cout << setw(2) << int(uint8_t(*x)) << " ";
+							cout << "]" << endl;
+							*/
+						}
+
 						expectation.Promise.set_value
 						(
 							mClient->GetServer().Deserialize
 							(
-								*mClient, **replyRaw, expectation.RequestMajorOpcode
+								*mClient, **replyRaw,
+								expectation.RequestMajorOpcode, expectation.RequestMinorOpcode
 							)
 						);
 						mInternalExpectations.erase(sequenceNumberPart);
 					}
 					else
+					{
 						mUnexpectedResponses.push(mClient->GetServer().Deserialize(*mClient, **replyRaw));
+						mClient->HandleUnexpectedResponse();
+					}
 				}
 				else if (auto errorRaw = get_if<unique_ptr<RawError>>(&responseRaw))
 				{
@@ -212,10 +258,16 @@ void TrueServer::HandleThread()
 						mInternalExpectations.erase(sequenceNumberPart);
 					}
 					else
+					{
 						mUnexpectedResponses.push(mClient->GetServer().Deserialize(*mClient, **errorRaw));
+						mClient->HandleUnexpectedResponse();
+					}
 				}
 				else if (auto eventRaw = get_if<unique_ptr<RawEvent>>(&responseRaw))
+				{
 					mUnexpectedResponses.push(mClient->GetServer().Deserialize(*mClient, **eventRaw));
+					mClient->HandleUnexpectedResponse();
+				}
 				else
 					throw logic_error("Internal Unicorn Error");
 			}
@@ -277,10 +329,6 @@ void TrueServer::SendSetupRequest(const SetupRequest &setupRequest)
 	mChannel->Send(blobWriter.Build());
 }
 
-static void Noop()
-{
-}
-
 unique_ptr<SetupResponse> TrueServer::ReceiveSetupResponse()
 {
 	auto setupResponse = make_unique<SetupResponse>();
@@ -301,13 +349,10 @@ unique_ptr<SetupResponse> TrueServer::ReceiveSetupResponse()
 		auto additionalReader = BlobReader(mChannel->Receive(additionalSize), mEndian);
 
 		setupResponse->mData.Reason.resize(reasonLen);
-		additionalReader.Read(array_proxy(setupResponse->mData.Reason.data(), reasonLen));
+		additionalReader.Read(setupResponse->mData.Reason.data(), reasonLen);
 
 		if (setupResponse->mData.Result == SetupResult::Success)
 			setupResponse->ReadSuccessData(*mServer, additionalReader);
-
-		if (additionalReader.GetBytesLeft() > 0)
-			Noop();
 
 		additionalReader.Read(setupResponse->mExtra, additionalReader.GetBytesLeft());
 	}
@@ -333,7 +378,7 @@ void TrueServer::SendRequest(const Request &request)
 	auto blob = writer.Build();
 
 	/*
-	if (request.GetMajorOpcode() == MajorOpcode::CreateWindow)
+	if (request.GetMajorOpcode() == MajorOpcode::GetInputFocus)
 	{
 		cout << "s->t[";
 		cout << setfill('0') << hex;
@@ -391,20 +436,23 @@ bool TrueServer::TryReceiveRawResponse(RawResponsePtr& out)
 				bodyReader.Read(data1a);
 
 				/*
-				//if (glxMinorOpcode == Glx::MinorOpcode::GetFBConfigs)
+				//if (Glx::MinorOpcode(reply->Data0.data()[0]) == Glx::MinorOpcode::GetFBConfigs)
 				{
 					cout << endl;
 					cout << "GLX HACK TEST" << endl;
 
 					BlobReader glxHackReader(data1a, mEndian);
-					uint32_t glxHackFbs, glxHackProps;
-					glxHackReader.Read(glxHackFbs);
+					uint32_t glxHackObjs, glxHackProps;
+					glxHackReader.Read(glxHackObjs);
 					glxHackReader.Read(glxHackProps);
 
-					cout << "FBS:   " << glxHackFbs << endl;
+					cout << "OBJS:  " << glxHackObjs << endl;
 					cout << "PROPS: " << glxHackProps << endl;
+					cout << "WORDS: " << additionalWordCount << endl;
 				}
+				*/
 
+				/*
 				if (4 * additionalWordCount >= 54776)
 				{
 					cout << "GLX HACK TEST" << endl;

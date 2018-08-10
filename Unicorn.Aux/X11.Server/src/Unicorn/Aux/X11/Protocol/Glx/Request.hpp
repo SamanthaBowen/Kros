@@ -8,19 +8,22 @@
 
 namespace Unicorn::Aux::X11::Protocol::Glx
 {
-	// TODO: Split into Glx::Request base class and Glx::UnknownRequest final class
-	class Request final :
+	class Request :
 		public Protocol::Request
 	{
 		public:
+			static MinorOpcode GetMinorOpcode(const LowProtocol::RawRequest &request);
+
 			Request(const Client &client, const LowProtocol::RawRequest &request);
 
 			MinorOpcode GetMinorOpcode() const;
 		protected:
-			virtual std::unique_ptr<LowProtocol::RawRequest> Serialize(const Client &client) const override;
+			virtual std::unique_ptr<LowProtocol::RawRequest> Serialize(const Client &client) const override final;
+			virtual LowProtocol::Blob<LowProtocol::ArbitrarySize> SerializeGlx(const Client &client) const = 0;
 		private:
 			MinorOpcode mMinorOpcode;
-			LowProtocol::Blob<LowProtocol::ArbitrarySize> mData1;
+
+			virtual uint8_t GetMinorOpcodeByte() const override final;
 	};
 
 	inline MinorOpcode Request::GetMinorOpcode() const

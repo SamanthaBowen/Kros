@@ -30,7 +30,7 @@ void AtomRequestHandler::Handle(Client &client, const Request &request)
 
 void AtomRequestHandler::HandleInternAtom(Client &client, const InternAtom &request)
 {
-	cout << "InternAtom(\"" << utf8(request.GetName()) << "\", " << request.GetOnlyIfExists() << ")";
+	//cout << "InternAtom(\"" << utf8(request.GetName()) << "\", " << request.GetOnlyIfExists() << ") -> ";
 
 	// TODO: Handle, don't forward.
 	auto responseF = client.GetTrueServer().SendExpectingReply(request);
@@ -40,7 +40,7 @@ void AtomRequestHandler::HandleInternAtom(Client &client, const InternAtom &requ
 
 	if (client.GetServer().TryGetAtom(request.GetName(), atom))
 	{
-		cout << " -> atom\"" << utf8(atom->GetName()) << "\"";
+		//cout << "atom\"" << utf8(atom->GetName()) << "\"";
 
 		response = responseF.get();
 	}
@@ -51,10 +51,10 @@ void AtomRequestHandler::HandleInternAtom(Client &client, const InternAtom &requ
 		if (const InternAtom::Reply *reply = dynamic_cast<const InternAtom::Reply *>(response.get()))
 		{
 			atom = client.GetServer().CreateAtom(reply->GetAtomId(), request.GetName());
-			cout << " -> NEW atom\"" << utf8(atom->GetName()) << "\"";
+			//cout << "NEW atom\"" << utf8(atom->GetName()) << "\"";
 		}
-		else
-			cout << " -> ERROR";
+		//else
+			//cout << "ERROR";
 	}
 
 	cout << endl;

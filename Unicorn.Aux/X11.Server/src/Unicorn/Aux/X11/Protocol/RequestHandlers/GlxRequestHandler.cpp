@@ -17,12 +17,118 @@ void GlxRequestHandler::Handle(Client &client, const Request &request)
 	Extension *glx = client.GetServer().GetExtensionManager().Glx;
 
 	if (glx->GetOwns(request.GetMajorOpcode()))
-		HandleGlxRequest(client, static_cast<const Glx::Request&>(request));
+	{
+		const Glx::Request &requestGlx = static_cast<const Glx::Request &>(request);
+
+		switch (requestGlx.GetMinorOpcode())
+		{
+			case Glx::MinorOpcode::QueryVersion:
+				HandleQueryVersion(client, static_cast<const Glx::QueryVersion&>(requestGlx));
+				break;
+			case Glx::MinorOpcode::GetVisualConfigs:
+				HandleGetVisualConfigs(client, static_cast<const Glx::GetVisualConfigs&>(requestGlx));
+				break;
+			case Glx::MinorOpcode::QueryServerString:
+				HandleQueryServerString(client, static_cast<const Glx::QueryServerString&>(requestGlx));
+				break;
+			case Glx::MinorOpcode::GetFBConfigs:
+				HandleGetFBConfigs(client, static_cast<const Glx::GetFBConfigs&>(requestGlx));
+				break;
+			default:
+				HandleUnknownRequest(client, requestGlx);
+				break;
+		}
+	}
 	else
 		throw logic_error("Internal Unicorn Error: Handler screwed up.");
 }
 
-void GlxRequestHandler::HandleGlxRequest(Client &client, const Glx::Request &request)
+void GlxRequestHandler::HandleQueryVersion(Client &client, const Glx::QueryVersion &request)
+{
+	cout << "GlxQueryVersion("
+		<< request.GetVersion().Major
+		<< "." << request.GetVersion().Minor
+		<< ") -> ";
+
+	// TODO: Handle, don't forward.
+	const auto response = client.GetTrueServer().SendExpectingReply(request).get();
+
+	if (auto reply = dynamic_cast<const Glx::QueryVersion::Reply *>(response.get()))
+	{
+		cout
+			<< reply->GetVersion().Major
+			<< "." << reply->GetVersion().Minor;
+	}
+	else
+		cout << "ERROR";
+
+	cout << endl;
+
+	client.SendResponse(*response);
+}
+
+void GlxRequestHandler::HandleGetVisualConfigs(Client &client, const Glx::GetVisualConfigs &request)
+{
+	cout << "GlxGetVisualConfigs(...) -> ";
+
+	// TODO: Handle, don't forward.
+	const auto response = client.GetTrueServer().SendExpectingReply(request).get();
+
+	if (auto reply = dynamic_cast<const Glx::GetVisualConfigs::Reply *>(response.get()))
+	{
+		cout << "OK";
+
+		for (const auto &visualGlxInfo : reply->GetVisualGlxInfos())
+			visualGlxInfo.first->SetGlxInfo(visualGlxInfo.second);
+	}
+	else
+		cout << "ERROR";
+
+	cout << endl;
+
+	client.SendResponse(*response);
+}
+
+void GlxRequestHandler::HandleQueryServerString(Client &client, const Glx::QueryServerString &request)
+{
+	cout << "GlxQueryServerString(..., " << int(request.GetStringId()) << ") -> ";
+
+	// TODO: Handle, don't forward.
+	const auto response = client.GetTrueServer().SendExpectingReply(request).get();
+
+	if (auto reply = dynamic_cast<const Glx::QueryServerString::Reply *>(response.get()))
+		cout << "\"" << reply->GetString() << "\"";
+	else
+		cout << "ERROR";
+
+	cout << endl;
+
+	client.SendResponse(*response);
+}
+
+void GlxRequestHandler::HandleGetFBConfigs(Client &client, const Glx::GetFBConfigs &request)
+{
+	cout << "GetFBConfigs(...) -> ";
+
+	// TODO: Handle, don't forward.
+	const auto response = client.GetTrueServer().SendExpectingReply(request).get();
+
+	if (auto reply = dynamic_cast<const Glx::GetFBConfigs::Reply *>(response.get()))
+	{
+		cout << "OK";
+
+		for (const auto &glxFbConfigInfo : reply->GetFramebufferConfigInfos())
+			request.GetScreen()->AddGlxFramebufferConfig(glxFbConfigInfo);
+	}
+	else
+		cout << "ERROR";
+
+	cout << endl;
+
+	client.SendResponse(*response);
+}
+
+void GlxRequestHandler::HandleUnknownRequest(Client &client, const Glx::Request &request)
 {
 	cout << "Unsupported Glx Minor Opcode: " << to_string(request.GetMinorOpcode()) << endl;
 

@@ -125,12 +125,6 @@ void BlobWriter::Write(Size out)
 	Write(out.Height);
 }
 
-void BlobWriter::Write(Version out)
-{
-	Write(out.Major);
-	Write(out.Minor);
-}
-
 void BlobWriter::Write(const Host &out)
 {
 	uint16_t addressLength = out.Address.size();

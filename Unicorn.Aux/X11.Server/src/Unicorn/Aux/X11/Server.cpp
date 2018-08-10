@@ -20,9 +20,17 @@
 #include "Protocol/Requests/98_QueryExtension.hpp"
 #include "Protocol/Requests/BigRequests/BigReqEnable.hpp"
 #include "Protocol/Requests/GenericEvents/GeQueryVersion.hpp"
+
+#include "Protocol/Xkb/Requests/000_UseExtension.hpp"
+#include "Protocol/Xkb/Requests/UnknownRequest.hpp"
+
+#include "Protocol/Glx/Requests/007_QueryVersion.hpp"
+#include "Protocol/Glx/Requests/014_GetVisualConfigs.hpp"
+#include "Protocol/Glx/Requests/019_QueryServerString.hpp"
+#include "Protocol/Glx/Requests/021_GetFBConfigs.hpp"
+#include "Protocol/Glx/Requests/UnknownRequest.hpp"
+
 #include "Protocol/Requests/UnknownRequest.hpp"
-#include "Protocol/Xkb/Requests/Request.hpp"
-#include "Protocol/Glx/Request.hpp"
 
 #include "Protocol/RequestHandlers/DispatchingRequestHandler.hpp"
 #include "Protocol/UnknownReply.hpp"
@@ -68,6 +76,11 @@ const ExtensionManager &Server::GetExtensionManager()
 bool Server::TryGetExtension(const latin1 &name, Extension *&out)
 {
 	return mExtensionManager.TryGetExtension(name, out);
+}
+
+Screen *Server::GetScreen(uint32_t id)
+{
+	return mScreens.at(id).get();
 }
 
 Atom *Server::GetAtom(uint32_t id)
@@ -142,7 +155,23 @@ Pixmap *Server::CopyPixmap(const Pixmap &copyFrom)
 
 Window *Server::GetWindow(uint32_t id)
 {
-	return mResourceManager.GetWindow(id);
+	Window *window;
+
+	if (mResourceManager.TryGetWindow(id, window))
+		return window;
+	else
+	{
+		// TODO: Do not create a unknown window.
+		InputOutputWindow *unknownWindow =
+			mResourceManager.CreateRootWindow
+			(
+				id, (Screen*)(nullptr), nullptr,
+				Point(), Size(), 0, 0,
+				WindowOptions()
+			);
+
+		return unknownWindow;
+	}
 }
 
 Window *Server::CreateWindow
@@ -186,10 +215,25 @@ Visual *Server::GetVisual(uint32_t id)
 	return mVisualManager.GetVisual(id);
 }
 
-void Server::SetInputFocusedWindow(const InputFocusedWindowOption &inputFocusedWindow)
+void Server::SetInputFocus(const InputFocusOption &inputFocus)
 {
-	if (inputFocusedWindow.has_regular_value())
-		mInputFocusedWindow = inputFocusedWindow.regular_value();
+	if (inputFocus.has_regular_value())
+		mInputFocus = inputFocus.regular_value();
+	else if (inputFocus.has_alt_value())
+	{
+		switch (inputFocus.alt_value())
+		{
+			case InputFocusFallback::None:
+			case InputFocusFallback::PointerRoot:
+			case InputFocusFallback::FollowKeyboard:
+				mInputFocus = inputFocus;
+				return;
+			case InputFocusFallback::Parent:
+				throw logic_error("Not Implemented");
+		}
+
+		throw logic_error("Not Implemented");
+	}
 	else
 		throw logic_error("Not Implemented");
 }
@@ -277,9 +321,31 @@ unique_ptr<Request> Server::Deserialize(Client &client, const RawRequest &reques
 			else if (mExtensionManager.GenericEvents->GetOwns(request.MajorOpcode))
 				return make_unique<Protocol::GeQueryVersion>(client, request);
 			else if (mExtensionManager.Keyboard->GetOwns(request.MajorOpcode))
-				return make_unique<Protocol::Xkb::Request>(client, request);
+			{
+				switch (Protocol::Xkb::Request::GetMinorOpcode(request))
+				{
+					case Xkb::MinorOpcode::UseExtension:
+						return make_unique<Protocol::Xkb::UseExtension>(client, request);
+					default:
+						return make_unique<Protocol::Xkb::UnknownRequest>(client, request);
+				}
+			}
 			else if (mExtensionManager.Glx->GetOwns(request.MajorOpcode))
-				return make_unique<Protocol::Glx::Request>(client, request);
+			{
+				switch (Protocol::Glx::Request::GetMinorOpcode(request))
+				{
+					case Glx::MinorOpcode::QueryVersion:
+						return make_unique<Protocol::Glx::QueryVersion>(client, request);
+					case Glx::MinorOpcode::GetVisualConfigs:
+						return make_unique<Protocol::Glx::GetVisualConfigs>(client, request);
+					case Glx::MinorOpcode::QueryServerString:
+						return make_unique<Protocol::Glx::QueryServerString>(client, request);
+					case Glx::MinorOpcode::GetFBConfigs:
+						return make_unique<Protocol::Glx::GetFBConfigs>(client, request);
+					default:
+						return make_unique<Protocol::Glx::UnknownRequest>(client, request);
+				}
+			}
 			else
 				return make_unique<Protocol::UnknownRequest>(client, request);
 	}
@@ -297,10 +363,14 @@ unique_ptr<Response> Server::Deserialize(Client &client, const RawResponsePtr &r
 		throw logic_error("Internal Unicorn Error");
 }
 
-unique_ptr<Response> Server::Deserialize(Client &client, const RawResponsePtr &response, MajorOpcode requestMajorOpcode)
+unique_ptr<Response> Server::Deserialize
+(
+	Client &client, const RawResponsePtr &response,
+	MajorOpcode requestMajorOpcode, uint8_t requestMinorOpcode
+)
 {
 	if (auto reply = get_if<unique_ptr<RawReply>>(&response))
-		return Deserialize(client, **reply, requestMajorOpcode);
+		return Deserialize(client, **reply, requestMajorOpcode, requestMinorOpcode);
 	else if (auto error = get_if<unique_ptr<RawError>>(&response))
 		return Deserialize(client, **error);
 	else if (auto event = get_if<unique_ptr<RawEvent>>(&response))
@@ -314,11 +384,15 @@ unique_ptr<Reply> Server::Deserialize(Client &client, const RawReply &reply)
 	return make_unique<UnknownReply>(client, reply);
 }
 
-unique_ptr<Reply> Server::Deserialize(Client &client, const RawReply &reply, MajorOpcode majorOpcode)
+unique_ptr<Reply> Server::Deserialize
+(
+	Client &client, const RawReply &reply,
+	MajorOpcode requestMajorOpcode, uint8_t requestMinorOpcode
+)
 {
 	// TODO: Deserializer Map
 
-	switch (majorOpcode)
+	switch (requestMajorOpcode)
 	{
 		case MajorOpcode::InternAtom:
 			return make_unique<InternAtom::Reply>(client, reply);
@@ -329,13 +403,40 @@ unique_ptr<Reply> Server::Deserialize(Client &client, const RawReply &reply, Maj
 		case MajorOpcode::QueryExtension:
 			return make_unique<QueryExtension::Reply>(client, reply);
 		default:
-			if (mExtensionManager.BigRequests->GetOwns(majorOpcode))
+			if (mExtensionManager.BigRequests->GetOwns(requestMajorOpcode))
 				return make_unique<BigReqEnable::Reply>(client, reply);
-			else if (mExtensionManager.GenericEvents->GetOwns(majorOpcode))
+			else if (mExtensionManager.GenericEvents->GetOwns(requestMajorOpcode))
 				return make_unique<GeQueryVersion::Reply>(client, reply);
-			else
-				return make_unique<UnknownReply>(client, reply);
+			else if (mExtensionManager.Keyboard->GetOwns(requestMajorOpcode))
+			{
+				switch (Xkb::MinorOpcode(requestMinorOpcode))
+				{
+					case Xkb::MinorOpcode::UseExtension:
+						return make_unique<Xkb::UseExtension::Reply>(client, reply);
+					default:
+						break;
+				}
+			}
+			else if (mExtensionManager.Glx->GetOwns(requestMajorOpcode))
+			{
+				switch (Glx::MinorOpcode(requestMinorOpcode))
+				{
+					case Glx::MinorOpcode::QueryVersion:
+						return make_unique<Glx::QueryVersion::Reply>(client, reply);
+					case Glx::MinorOpcode::GetVisualConfigs:
+						return make_unique<Glx::GetVisualConfigs::Reply>(client, reply);
+					case Glx::MinorOpcode::QueryServerString:
+						return make_unique<Glx::QueryServerString::Reply>(client, reply);
+					case Glx::MinorOpcode::GetFBConfigs:
+						return make_unique<Glx::GetFBConfigs::Reply>(client, reply);
+					default:
+						break;
+				}
+			}
+			break;
 	}
+
+	return make_unique<UnknownReply>(client, reply);
 }
 
 unique_ptr<Error> Server::Deserialize(Client &client, const RawError &error)
@@ -369,7 +470,9 @@ unique_ptr<Event> Server::Deserialize(Client &client, const RawEvent &event)
 */
 Screen *Server::ReadTrueScreen(BlobReader &reader)
 {
-	unique_ptr<Screen> screen(new Screen());
+	const uint32_t screenId = mScreens.size();
+
+	unique_ptr<Screen> screen(new Screen(this, screenId));
 
 	uint32_t rootWindowId;
 	uint32_t defaultColormapId;
@@ -475,7 +578,7 @@ unique_ptr<VisualGroup> Server::ReadTrueVisualGroup(LowProtocol::BlobReader &rea
 		PixelMask RedMask
 		PixelMask GreenMask
 		PixelMask BlueMask
-		byte[4] pad
+		byte[4] unused
 */
 Visual *Server::ReadTrueVisual(uint8_t depth, LowProtocol::BlobReader &reader)
 {

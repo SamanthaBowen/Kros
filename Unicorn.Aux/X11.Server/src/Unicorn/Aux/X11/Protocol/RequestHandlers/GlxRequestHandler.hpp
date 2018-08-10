@@ -3,7 +3,11 @@
 
 #include "../RequestHandler.hpp"
 
-#include "../Glx/Request.hpp"
+#include "Unicorn/Aux/X11/Protocol/Glx/Requests/007_QueryVersion.hpp"
+#include "Unicorn/Aux/X11/Protocol/Glx/Requests/014_GetVisualConfigs.hpp"
+#include "Unicorn/Aux/X11/Protocol/Glx/Requests/019_QueryServerString.hpp"
+#include "Unicorn/Aux/X11/Protocol/Glx/Requests/021_GetFBConfigs.hpp"
+#include "Unicorn/Aux/X11/Protocol/Glx/Requests/UnknownRequest.hpp"
 
 namespace Unicorn::Aux::X11::Protocol
 {
@@ -13,7 +17,11 @@ namespace Unicorn::Aux::X11::Protocol
 		public:
 			virtual void Handle(Client &client, const Protocol::Request &request) override;
 		private:
-			void HandleGlxRequest(Client &client, const Protocol::Glx::Request &request);
+			void HandleQueryVersion(Client &client, const Protocol::Glx::QueryVersion &request);
+			void HandleGetVisualConfigs(Client &client, const Protocol::Glx::GetVisualConfigs &request);
+			void HandleQueryServerString(Client &client, const Protocol::Glx::QueryServerString &request);
+			void HandleGetFBConfigs(Client &client, const Protocol::Glx::GetFBConfigs &request);
+			void HandleUnknownRequest(Client &client, const Protocol::Glx::Request &request);
 	};
 }
 

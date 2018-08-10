@@ -20,6 +20,8 @@ namespace Unicorn::Aux::X11::Protocol
 			GetInputFocus(const Client &client, const LowProtocol::RawRequest &request);
 		protected:
 			virtual std::unique_ptr<LowProtocol::RawRequest> Serialize(const Client &client) const override;
+		private:
+			uint8_t mPad;
 	};
 
 	class GetInputFocus::Reply final :
@@ -32,10 +34,11 @@ namespace Unicorn::Aux::X11::Protocol
 			InputFocusFallback GetFallback() const;
 
 			// TODO: InputFocusOption (smaller set) vs InputFocusedWindowOption (larger set)?
-			InputFocusedWindowOption GetWindow() const;
+			InputFocusOption GetInputFocus() const;
 		private:
 			InputFocusFallback mFallback;
-			InputFocusedWindowOption mWindow;
+			InputFocusOption mInputFocus;
+			std::array<uint8_t, 20> mPad;
 
 			virtual std::unique_ptr<LowProtocol::RawReply> SerializeReply(const Client &client) const override final;
 	};
@@ -45,9 +48,9 @@ namespace Unicorn::Aux::X11::Protocol
 		return mFallback;
 	}
 
-	inline InputFocusedWindowOption GetInputFocus::Reply::GetWindow() const
+	inline InputFocusOption GetInputFocus::Reply::GetInputFocus() const
 	{
-		return mWindow;
+		return mInputFocus;
 	}
 }
 

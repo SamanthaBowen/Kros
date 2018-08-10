@@ -24,7 +24,7 @@ void GeRequestHandler::Handle(Client &client, const Request &request)
 
 void GeRequestHandler::HandleGeQueryVersion(Client &client, const GeQueryVersion &request)
 {
-	cout << "GEQueryVersion()" << endl;
+	//cout << "GEQueryVersion()" << endl;
 
 	// TODO: Handle, don't forward.
 	client.SendResponse(*(client.GetTrueServer().SendExpectingReply(request).get()));

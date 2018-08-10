@@ -14,6 +14,7 @@ namespace X11
 	{
 		protected:
 			Resource(uint32_t id);
+			virtual ~Resource() = default;
 	};
 }
 }

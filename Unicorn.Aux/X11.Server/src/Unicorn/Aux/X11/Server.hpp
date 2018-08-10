@@ -20,11 +20,14 @@
 #include "Atoms/detail/AtomManager.hpp"
 #include "Resources/detail/ResourceManager.hpp"
 #include "Visuals/detail/VisualManager.hpp"
+#include "GlxFramebufferConfigs/detail/GlxFramebufferConfigManager.hpp"
 
 namespace Unicorn::Aux::X11
 {
 	class Client;
+	class Screen;
 	class TrueServer;
+
 	struct TimedPoint;
 
 	namespace detail
@@ -37,12 +40,13 @@ namespace Unicorn::Aux::X11
 		class SetupResponse;
 	}
 
-	using InputFocusedWindowOption =
+	using InputFocusOption =
 		detail::Option<Window*, InputFocusFallback>;
 
 	class Server
 	{
 		friend X11::Client;
+		friend X11::Screen;
 		friend X11::TrueServer;
 		friend X11::TimedPoint;
 		friend Protocol::SetupResponse;
@@ -55,6 +59,9 @@ namespace Unicorn::Aux::X11
 
 			const detail::ExtensionManager &GetExtensionManager();
 			bool TryGetExtension(const latin1 &name, Extension *&out);
+
+			// TODO: Change to TryGetScreen
+			Screen *GetScreen(uint32_t id);
 
 			Atom *GetAtom(uint32_t id);
 			Atom *CreateAtom(uint32_t id, const latin1 &name);
@@ -91,9 +98,9 @@ namespace Unicorn::Aux::X11
 
 			Visual *GetVisual(uint32_t id);
 
-			Window *GetInputFocusedWindow();
+			InputFocusOption GetInputFocus();
 			// TODO: X11 Result
-			void SetInputFocusedWindow(const InputFocusedWindowOption &inputFocusedWindow);
+			void SetInputFocus(const InputFocusOption &inputFocus);
 			InputFocusFallback GetInputFocusFallback();
 			void SetInputFocusFallback(InputFocusFallback inputFocusFallback);
 		private:
@@ -103,9 +110,11 @@ namespace Unicorn::Aux::X11
 			detail::AtomManager mAtomManager;
 			detail::ResourceManager mResourceManager;
 			detail::VisualManager mVisualManager;
+			detail::GlxFramebufferConfigManager mGlxFbConfigManager;
+
 			std::vector<std::unique_ptr<Screen>> mScreens;
 
-			Window *mInputFocusedWindow;
+			InputFocusOption mInputFocus;
 			InputFocusFallback mInputFocusFallback;
 
 			std::unordered_set<Client*> mClients;
@@ -122,17 +131,26 @@ namespace Unicorn::Aux::X11
 			std::unique_ptr<Protocol::Error> Deserialize(Client &client, const LowProtocol::RawError &error);
 			std::unique_ptr<Protocol::Event> Deserialize(Client &client, const LowProtocol::RawEvent &event);
 
-			std::unique_ptr<Protocol::Response> Deserialize(Client &client, const LowProtocol::RawResponsePtr &response, Protocol::MajorOpcode majorOpcode);
-			std::unique_ptr<Protocol::Reply> Deserialize(Client &client, const LowProtocol::RawReply &reply, Protocol::MajorOpcode majorOpcode);
+			std::unique_ptr<Protocol::Response> Deserialize
+			(
+				Client &client, const LowProtocol::RawResponsePtr &response,
+				Protocol::MajorOpcode requestMajorOpcode, uint8_t requestMinorOpcode
+			);
+
+			std::unique_ptr<Protocol::Reply> Deserialize
+			(
+				Client &client, const LowProtocol::RawReply &reply,
+				Protocol::MajorOpcode requestMajorOpcode, uint8_t requestMinorOpcode
+			);
 
 			Screen *ReadTrueScreen(LowProtocol::BlobReader &reader);
 			std::unique_ptr<detail::VisualGroup> ReadTrueVisualGroup(LowProtocol::BlobReader &reader);
 			Visual *ReadTrueVisual(uint8_t depth, LowProtocol::BlobReader &reader);
 	};
 
-	inline Window *Server::GetInputFocusedWindow()
+	inline InputFocusOption Server::GetInputFocus()
 	{
-		return mInputFocusedWindow;
+		return mInputFocus;
 	}
 
 	inline InputFocusFallback Server::GetInputFocusFallback()

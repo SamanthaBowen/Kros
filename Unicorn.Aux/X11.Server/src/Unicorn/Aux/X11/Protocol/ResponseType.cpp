@@ -82,4 +82,9 @@ string Protocol::to_string(ResponseType obj)
 		case ResponseType::GeGeneric:
 			return "GeGeneric";
 	}
+
+	if ((64 <= uint8_t(obj)) && (uint8_t(obj) <= 127))
+		return "Extension(" + std::to_string(int(obj)) + ")";
+	else
+		return "Unknown(" + std::to_string(int(obj)) + ")";
 }

@@ -68,7 +68,6 @@ namespace Unicorn::Aux::X11::LowProtocol
 			void Read(Point &in);
 			void Read(PointerButton &in);
 			void Read(Size &in);
-			void Read(Version &in);
 			void Read(X11::detail::Host &in);
 			void Read(X11::detail::Pixel &in);
 			void Read(X11::detail::PixelMask &in);
@@ -93,6 +92,9 @@ namespace Unicorn::Aux::X11::LowProtocol
 
 			template <typename T>
 			void Read(const Utils::array_proxy<T> &in);
+
+			template <typename Mj, typename Mn>
+			void Read(Version<Mj, Mn> &in);
 
 			template <auto Size>
 			void Read(detail::BlobImpl<Size> &blob);
@@ -179,6 +181,13 @@ namespace Unicorn::Aux::X11::LowProtocol
 	{
 		for (size_t i = 0; i < in.size(); ++i)
 			Read(in[i]);
+	}
+
+	template <typename Mj, typename Mn>
+	inline void BlobReader::Read(Version<Mj, Mn> &in)
+	{
+		Read(in.Major);
+		Read(in.Minor);
 	}
 
 	template <auto Size>

@@ -85,7 +85,7 @@ namespace X11
 				{
 					SetupResult Result;
 					std::string Reason;
-					Version Version;
+					Version2s Version;
 					uint16_t AdditionalWordCount;
 				} mData;
 

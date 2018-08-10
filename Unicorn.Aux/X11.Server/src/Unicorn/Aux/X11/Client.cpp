@@ -31,8 +31,6 @@ namespace
 {
 	bool TryRead(int from, void *buf, size_t len)
 	{
-		static bool sStuck = false;
-
 		if (len <= 0)
 			return true;
 
@@ -43,36 +41,29 @@ namespace
 		switch (errorNumber)
 		{
 			case 0:
-				if (recvLen >= len)
-				{
-					check(recv(from, buf, len, MSG_WAITALL));
-					sStuck = false;
-					return true;
-				}
-				else
-				{
-					if (recvLen > 0 && !sStuck)
-					{
-						cout << "Have: " << recvLen << "/" << len << endl;
-						sStuck = true;
-					}
-					return false;
-				}
+				recvLen = check(recv(from, buf, len, MSG_WAITALL));
+
+				if (recvLen < len)
+					throw logic_error("Partial Receive");
+
+				return true;
 			case EWOULDBLOCK:
 				return false;
 			default:
-			{
-				PosixError ex(errorNumber);
-
-				cout << ex.what() << endl;
-
-				throw ex;
-			}
+				throw PosixError(errorNumber);
 		}
 	}
 
 	void Write(int to, const void *buf, size_t len)
 	{
+		/*
+		cout << "->c[";
+		cout << setfill('0');
+		for (size_t i = 0; i < len; ++i)
+			cout << hex << setw(2) << int(((uint8_t*)(buf))[i]) << " ";
+		cout << "]" << endl;
+		*/
+
 		check(send(to, buf, len, MSG_WAITALL));
 	}
 
@@ -180,14 +171,9 @@ void Client::HandleThread()
 		if (auto request = TryReceiveRequest())
 			mServer->mRequestHandler->Handle(*this, *request);
 
+		// TODO: Shouldn't ever be called from here.
 		// Forward Unexpected Responses
-		if (auto response = mTrueServer.TryGetUnexpectedResponse())
-		{
-			if (response->GetType() == ResponseType::Reply)
-				cout << "Unexpected Reply" << endl;
-
-			SendResponse(*response);
-		}
+		HandleUnexpectedResponse();
 	}
 }
 
@@ -285,14 +271,11 @@ void Client::SendSetupResponse(const SetupResponse &setupResponse)
 	blobWriter.Write(setupResponse.mData.Version.Minor);
 	blobWriter.Write(setupResponse.mData.AdditionalWordCount);
 
-	blobWriter.Write(array_view(setupResponse.mData.Reason.data(), reasonLen));
+	blobWriter.Write(setupResponse.mData.Reason.data(), reasonLen);
 
+	// TODO: Setup Response should have it's own Write function?
 	if (setupResponse.mData.Result == SetupResult::Success)
-	{
 		setupResponse.WriteSuccessData(blobWriter);
-
-		// TODO: Setup Response should have it's own Write function?
-	}
 
 	blobWriter.Write(array_view(setupResponse.mExtra.data(), setupResponse.mExtra.size()));
 
@@ -326,7 +309,7 @@ unique_ptr<Request> Client::TryReceiveRequest()
 		request.Data1 = mChannel->Receive(additionalLength);
 
 		/*
-		if (request.MajorOpcode == MajorOpcode::CreateWindow)
+		if (request.MajorOpcode == MajorOpcode::GetInputFocus)
 		{
 			cout << "c->s[";
 			cout << setfill('0') << hex;
@@ -347,6 +330,8 @@ unique_ptr<Request> Client::TryReceiveRequest()
 
 void Client::SendResponse(const Response &response)
 {
+	scoped_lock lock(mWriteMutex);
+
 	BlobWriter writer(GetEndian());
 
 	auto rawResponse = response.Serialize(*this);
@@ -360,13 +345,13 @@ void Client::SendResponse(const Response &response)
 		writer.Write(rawReply->SequenceNumberPart);
 
 		const auto data1Size = rawReply->Data1.size();
-		const uint32_t additionalWordCount = divide_round_away(max<size_t>(0, data1Size - 24), 4);
+		const uint32_t additionalWordCount = divide_round_away(max<ssize_t>(0, data1Size - 24), 4);
 
 		writer.Write(additionalWordCount);
 		writer.Write(rawReply->Data1);
 
 		if (data1Size < 24)
-			writer.WritePad(data1Size - 24);
+			writer.WritePad(24 - data1Size);
 
 		writer.Align(4);
 	}
@@ -386,6 +371,8 @@ void Client::SendResponse(const Response &response)
 	}
 	else if (auto rawEventOpt = get_if<unique_ptr<RawEvent>>(&rawResponse))
 	{
+		cout << "Event: " << to_string(response.GetType()) << endl;
+
 		const auto &rawEvent = *rawEventOpt;
 
 		writer.Write(rawEvent->Type);
@@ -397,5 +384,30 @@ void Client::SendResponse(const Response &response)
 	else
 		throw logic_error("Invalid raw reponse type.");
 
-	mChannel->Send(writer.Build());
+	const auto blob = writer.Build();
+
+	/*
+	if (dynamic_cast<const Glx::GetFBConfigs::Reply *>(&response))
+	{
+		cout << endl;
+		cout << "s->c[";
+		cout << setfill('0') << hex;
+		for (auto x = blob.data(); x < blob.data() + blob.size(); ++x)
+			cout << setw(2) << int(uint8_t(*x)) << " ";
+		cout << "]" << endl;
+	}
+	*/
+
+	mChannel->Send(blob);
+}
+
+void Client::HandleUnexpectedResponse()
+{
+	if (auto response = mTrueServer.TryGetUnexpectedResponse())
+	{
+		if (response->GetType() == ResponseType::Reply)
+			cout << "Unexpected Reply" << endl;
+
+		SendResponse(*response);
+	}
 }

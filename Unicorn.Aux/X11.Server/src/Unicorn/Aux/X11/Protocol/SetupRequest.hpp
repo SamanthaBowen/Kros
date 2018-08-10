@@ -42,7 +42,7 @@ namespace X11
 				{
 					boost::endian::order ByteOrder;
 					uint8_t Pad0;
-					Version Version;
+					Version2s Version;
 					std::string AuthenticationProtocol;
 					std::string AuthenticationData;
 					uint8_t Pad1[2];

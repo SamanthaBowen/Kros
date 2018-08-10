@@ -3,6 +3,7 @@
 
 #include <memory>
 #include <unordered_map>
+#include <unordered_set>
 
 #include <boost/qvm/vec.hpp>
 
@@ -15,6 +16,7 @@
 #include "Size.hpp"
 #include "detail/Pixel.hpp"
 #include "Visuals/Visual.hpp"
+#include "GlxFramebufferConfigs/GlxFramebufferConfig.hpp"
 
 namespace Unicorn::Aux::X11
 {
@@ -45,7 +47,13 @@ namespace Unicorn::Aux::X11
 		friend class X11::Server;
 
 		public:
+			Screen(Server *server, uint32_t id);
+
 			void Write(LowProtocol::BlobWriter &writer) const;
+
+			uint32_t GetId() const;
+
+			GlxFramebufferConfig *AddGlxFramebufferConfig(const GlxFramebufferConfigInfo &info);
 		private:
 			using millimeter =
 				boost::units::make_scaled_unit
@@ -55,6 +63,9 @@ namespace Unicorn::Aux::X11
 				>::type;
 
 			using Length = boost::units::quantity<millimeter, uint16_t>;
+
+			Server *mServer;
+			uint32_t mId;
 
 			InputOutputWindow *mRootWindow;
 			Colormap *mDefaultColormap;
@@ -67,7 +78,14 @@ namespace Unicorn::Aux::X11
 			uint16_t mMaxInstalledColormapsAbsolute;
 			BackingStoreSupport mBackingStoreSupport;
 			std::unordered_map<uint8_t, std::unique_ptr<detail::VisualGroup>> mVisualGroupsByDepth;
+
+			std::unordered_set<GlxFramebufferConfig*> mGlxFbConfigs;
 	};
+
+	inline uint32_t Screen::GetId() const
+	{
+		return mId;
+	}
 }
 
 #include "Resources/Colormap.hpp"

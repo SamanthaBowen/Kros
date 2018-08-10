@@ -32,6 +32,7 @@ namespace Unicorn::Aux::X11::detail
 			Font *GetOrCreateFont(uint32_t id);
 			Pixmap *GetPixmap(uint32_t id);
 			Window *GetWindow(uint32_t id);
+			bool TryGetWindow(uint32_t id, Window *&out);
 
 			GraphicsContext *CreateGraphicsContext
 			(

@@ -24,7 +24,7 @@ void BigRequestsRequestHandler::Handle(Client &client, const Request &request)
 
 void BigRequestsRequestHandler::HandleBigReqEnable(Client &client, const BigReqEnable &request)
 {
-	cout << "BigReqEnable()" << endl;
+	//cout << "BigReqEnable()" << endl;
 
 	// TODO: Handle, don't forward.
 	auto responseF = client.GetTrueServer().SendExpectingReply(request);

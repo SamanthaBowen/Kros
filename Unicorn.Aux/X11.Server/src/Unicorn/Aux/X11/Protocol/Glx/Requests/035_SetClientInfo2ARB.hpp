@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "Unicorn/Aux/X11/Version.hpp"
+#include "Unicorn/Aux/X11/GlContextVersion.hpp"
 
 #include "Unicorn/Aux/X11/Protocol/Reply.hpp"
 #include "Unicorn/Aux/X11/Protocol/Glx/Request.hpp"
@@ -17,14 +18,14 @@ namespace Unicorn::Aux::X11::Protocol::Glx
 			SetClientInfo2ARB(Client &client, const LowProtocol::RawRequest &request);
 
 			Version2i GetClientGlxVersion() const;
-			// TODO: Profiles
+			const std::vector<GlContextVersionMask> &GetContextVersions() const;
 			const std::string &GetGlExtensionsString() const;
 			const std::string &GetGlxExtensionsString() const;
 		protected:
 			virtual LowProtocol::Blob<LowProtocol::ArbitrarySize> SerializeGlx(const Client &client) const override;
 		private:
 			Version2i mClientGlxVersion;
-			std::vector<GlProfiles> mProfiles;
+			std::vector<GlContextVersionMask> mContextVersions;
 
 			// TODO: Figure out text encoding.
 			std::string mGlExtensionsString;
@@ -36,7 +37,10 @@ namespace Unicorn::Aux::X11::Protocol::Glx
 		return mClientGlxVersion;
 	}
 
-	// TODO: Profiles
+	inline const std::vector<GlContextVersionMask> &SetClientInfo2ARB::GetContextVersions() const
+	{
+		return mContextVersions;
+	}
 
 	inline const std::string &SetClientInfo2ARB::GetGlExtensionsString() const
 	{

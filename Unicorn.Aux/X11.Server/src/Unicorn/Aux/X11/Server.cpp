@@ -28,6 +28,7 @@
 #include "Protocol/Glx/Requests/014_GetVisualConfigs.hpp"
 #include "Protocol/Glx/Requests/019_QueryServerString.hpp"
 #include "Protocol/Glx/Requests/021_GetFBConfigs.hpp"
+#include "Protocol/Glx/Requests/035_SetClientInfo2ARB.hpp"
 #include "Protocol/Glx/Requests/UnknownRequest.hpp"
 
 #include "Protocol/Requests/UnknownRequest.hpp"
@@ -342,6 +343,8 @@ unique_ptr<Request> Server::Deserialize(Client &client, const RawRequest &reques
 						return make_unique<Protocol::Glx::QueryServerString>(client, request);
 					case Glx::MinorOpcode::GetFBConfigs:
 						return make_unique<Protocol::Glx::GetFBConfigs>(client, request);
+					case Glx::MinorOpcode::SetClientInfo2ARB:
+						return make_unique<Protocol::Glx::SetClientInfo2ARB>(client, request);
 					default:
 						return make_unique<Protocol::Glx::UnknownRequest>(client, request);
 				}

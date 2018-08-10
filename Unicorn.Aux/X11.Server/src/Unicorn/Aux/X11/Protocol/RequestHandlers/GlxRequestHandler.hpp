@@ -7,6 +7,7 @@
 #include "Unicorn/Aux/X11/Protocol/Glx/Requests/014_GetVisualConfigs.hpp"
 #include "Unicorn/Aux/X11/Protocol/Glx/Requests/019_QueryServerString.hpp"
 #include "Unicorn/Aux/X11/Protocol/Glx/Requests/021_GetFBConfigs.hpp"
+#include "Unicorn/Aux/X11/Protocol/Glx/Requests/035_SetClientInfo2ARB.hpp"
 #include "Unicorn/Aux/X11/Protocol/Glx/Requests/UnknownRequest.hpp"
 
 namespace Unicorn::Aux::X11::Protocol
@@ -21,6 +22,7 @@ namespace Unicorn::Aux::X11::Protocol
 			void HandleGetVisualConfigs(Client &client, const Protocol::Glx::GetVisualConfigs &request);
 			void HandleQueryServerString(Client &client, const Protocol::Glx::QueryServerString &request);
 			void HandleGetFBConfigs(Client &client, const Protocol::Glx::GetFBConfigs &request);
+			void HandleSetClientInfo2ARB(Client &client, const Protocol::Glx::SetClientInfo2ARB &request);
 			void HandleUnknownRequest(Client &client, const Protocol::Glx::Request &request);
 	};
 }

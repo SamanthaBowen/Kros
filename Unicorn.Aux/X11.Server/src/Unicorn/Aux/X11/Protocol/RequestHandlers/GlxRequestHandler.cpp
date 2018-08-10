@@ -34,6 +34,9 @@ void GlxRequestHandler::Handle(Client &client, const Request &request)
 			case Glx::MinorOpcode::GetFBConfigs:
 				HandleGetFBConfigs(client, static_cast<const Glx::GetFBConfigs&>(requestGlx));
 				break;
+			case Glx::MinorOpcode::SetClientInfo2ARB:
+				HandleSetClientInfo2ARB(client, static_cast<const Glx::SetClientInfo2ARB&>(requestGlx));
+				break;
 			default:
 				HandleUnknownRequest(client, requestGlx);
 				break;
@@ -126,6 +129,23 @@ void GlxRequestHandler::HandleGetFBConfigs(Client &client, const Glx::GetFBConfi
 	cout << endl;
 
 	client.SendResponse(*response);
+}
+
+void GlxRequestHandler::HandleSetClientInfo2ARB(Client &client, const Glx::SetClientInfo2ARB &request)
+{
+	cout
+		<< "SetClientInfo2ARB" << endl
+		<< "(" << endl
+		<< "\t" "glx v"
+			<< request.GetClientGlxVersion().Major << "."
+			<< request.GetClientGlxVersion().Minor << ", "
+			<< endl
+		<< "\t" "..." ", " << endl
+		<< "\t" "gl ext  \"" << utf8(request.GetGlExtensionsString()) << "\"" ", " << endl
+		<< "\t" "glx ext \"" << utf8(request.GetGlxExtensionsString()) << "\"" << endl
+		<< ")" << endl;
+
+	client.GetTrueServer().SendWithoutExpectingReply(request);
 }
 
 void GlxRequestHandler::HandleUnknownRequest(Client &client, const Glx::Request &request)

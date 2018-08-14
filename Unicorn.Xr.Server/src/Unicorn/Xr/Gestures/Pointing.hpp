@@ -6,11 +6,7 @@
 #include "Gesture.hpp"
 #include "Unicorn/Xr/Geometry/Ray.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Gestures
+namespace Unicorn::Xr::Gestures
 {
 	class Pointing :
 		public Gesture
@@ -38,8 +34,6 @@ namespace Gestures
 
 			void SetRay(const Geometry::Ray &ray);
 	};
-}
-}
 }
 
 #endif

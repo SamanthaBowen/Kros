@@ -6,11 +6,7 @@
 #include "UseFeatureDelta.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextFeature.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Commands
+namespace Unicorn::Xr::Commands
 {
 	class InsertAtDelta :
 		public UseFeatureDelta<Widgets::Features::TextFeatureBase>
@@ -24,8 +20,6 @@ namespace Commands
 			Utils::Text::any_text mText;
 			Utils::Text::any_text_iterator mPosition;
 	};
-}
-}
 }
 
 #endif

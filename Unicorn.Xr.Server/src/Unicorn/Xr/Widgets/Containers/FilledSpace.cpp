@@ -119,12 +119,12 @@ void FilledSpace::HandleWidgetReleased(const shared_ptr<Widget> &widget)
 
 void FilledSpace::UpdateSizeSpecs()
 {
-	constexpr double inf = numeric_limits<double>::infinity();
+	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
 	SizeSpecs sizeSpecs;
 	const auto &widgets = GetWidgets();
 
-	sizeSpecs.Maximum = { inf, inf, inf };
+	sizeSpecs.Maximum = { infLength, infLength, infLength };
 
 	for (auto &&widget : widgets)
 	{

@@ -5,15 +5,7 @@
 #include <Unicorn/Utils/Hash/hash.hpp>
 #include <Unicorn/Utils/Text/segment_type.hpp>
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Text
-{
-namespace detail
-{
-namespace Icu
+namespace Unicorn::Utils::Text::detail::Icu
 {
 	template <typename TextIterator>
 	class WrapperCodepointIterator :
@@ -298,10 +290,6 @@ namespace Icu
 	{
 		throw std::logic_error("Internal Unicorn Error: ICU is obsessed with UTF-16.");
 	}
-}
-}
-}
-}
 }
 
 #endif

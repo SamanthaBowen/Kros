@@ -5,11 +5,7 @@
 #include "ContentLinearDirection.hpp"
 #include "ContentOrientation.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Flow
+namespace Unicorn::Xr::Flow
 {
 	class ContentDirection;
 
@@ -17,26 +13,30 @@ namespace Flow
 	class ContentFlow
 	{
 		public:
+			template <typename T>
 			class scalar_proxy
 			{
 				friend class ContentFlow;
 
 				public:
-					constexpr operator double() const;
-					constexpr scalar_proxy &operator =(double rhs);
+					constexpr operator T() const;
+					constexpr scalar_proxy &operator =(T rhs);
 				private:
 					double mFactor;
-					double &mReference;
+					T &mReference;
 
 					scalar_proxy() = delete;
 					constexpr scalar_proxy(const scalar_proxy &) = default;
 					constexpr scalar_proxy(scalar_proxy &&) = default;
 
-					constexpr scalar_proxy(double factor, double &reference);
+					constexpr scalar_proxy(double factor, T &reference);
 			};
 
-			static constexpr scalar_proxy make_proxy(double factor, double &reference);
-			static constexpr double make_proxy(double factor, double reference);
+			template <typename T>
+			static constexpr scalar_proxy<T> make_proxy(double factor, T &reference);
+
+			template <typename T>
+			static constexpr double make_proxy(double factor, T reference);
 
 			static constexpr ContentLinearDirection TertiaryLinearDirection = ContentLinearDirection::Decreasing;
 
@@ -121,16 +121,10 @@ namespace Flow
 			auto Ss(V &&v) const -> decltype(X(std::forward<V>(v)));
 	};
 }
-}
-}
 
 #include "ContentDirection.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Flow
+namespace Unicorn::Xr::Flow
 {
 	inline constexpr const ContentFlow ContentFlow::LtrTtb =
 		ContentFlow
@@ -180,28 +174,33 @@ namespace Flow
 			ContentLinearDirection::Auto
 		);
 
-	inline constexpr ContentFlow::scalar_proxy::scalar_proxy(double factor, double &reference) :
+	template <typename T>
+	inline constexpr ContentFlow::scalar_proxy<T>::scalar_proxy(double factor, T &reference) :
 		mFactor(factor), mReference(reference)
 	{
 	}
 
-	inline constexpr ContentFlow::scalar_proxy::operator double() const
+	template <typename T>
+	inline constexpr ContentFlow::scalar_proxy<T>::operator T() const
 	{
 		return mFactor * mReference;
 	}
 
-	inline constexpr ContentFlow::scalar_proxy &ContentFlow::scalar_proxy::operator =(double rhs)
+	template <typename T>
+	inline constexpr ContentFlow::scalar_proxy<T> &ContentFlow::scalar_proxy<T>::operator =(T rhs)
 	{
 		mReference = rhs/mFactor;
 		return *this;
 	}
 
-	inline constexpr ContentFlow::scalar_proxy ContentFlow::make_proxy(double factor, double &reference)
+	template <typename T>
+	inline constexpr ContentFlow::scalar_proxy<T> ContentFlow::make_proxy(double factor, T &reference)
 	{
-		return scalar_proxy(factor, reference);
+		return scalar_proxy<T>(factor, reference);
 	}
 
-	inline constexpr double ContentFlow::make_proxy(double factor, double reference)
+	template <typename T>
+	inline constexpr double ContentFlow::make_proxy(double factor, T reference)
 	{
 		return factor * reference;
 	}
@@ -349,8 +348,6 @@ namespace Flow
 	{
 		return Z(std::forward<V>(v));
 	}
-}
-}
 }
 
 #endif

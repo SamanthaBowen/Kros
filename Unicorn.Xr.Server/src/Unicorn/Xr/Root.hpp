@@ -9,9 +9,7 @@ namespace Ogre
 	class SceneNode;
 }
 
-namespace Unicorn
-{
-namespace Xr
+namespace Unicorn::Xr
 {
 	/*!
 		\brief A root Entity of which all entities are children of.
@@ -48,7 +46,6 @@ namespace Xr
 
 			using Entity::SetParent;
 	};
-}
 }
 
 #endif

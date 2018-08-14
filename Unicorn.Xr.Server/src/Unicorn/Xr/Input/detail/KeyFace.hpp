@@ -44,8 +44,7 @@ namespace detail
 
 			virtual void HandleSizeChanged
 			(
-				const boost::qvm::vec<double, 3> &oldSize,
-				const boost::qvm::vec<double, 3> &newSize
+				const Geometry::Size &oldSize, const Geometry::Size &newSize
 			) override;
 
 			void UpdateLabelValue

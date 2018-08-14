@@ -4,9 +4,7 @@
 #include <memory>
 #include <boost/signals2/signal.hpp>
 
-namespace Unicorn
-{
-namespace Xr
+namespace Unicorn::Xr
 {
 	class Entity;
 
@@ -50,7 +48,6 @@ namespace Xr
 				boost::signals2::signal<void ()> mUnmade;
 		};
 	}
-}
 }
 
 #include "Unicorn/Xr/Viewers/Viewer.hpp"

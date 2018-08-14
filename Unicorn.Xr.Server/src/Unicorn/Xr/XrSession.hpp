@@ -23,75 +23,72 @@ namespace OIS
 	class InputManager;
 }
 
-namespace Unicorn
+namespace Unicorn::Xr
 {
-	namespace Xr
+	class Root;
+	class Cursor;
+
+	namespace Gestures
 	{
-		class Root;
-		class Cursor;
-
-		namespace Gestures
-		{
-			class AbsolutePointing;
-			class AbsoluteTouch;
-			class AbsoluteGrab;
-		}
-
-		namespace Viewers
-		{
-			class Viewer;
-		}
-
-		/*!
-			\brief A Unicorn Session where an XR interface is provided.
-		*/
-		class XrSession :
-			private Ogre::FrameListener, private Ogre::RenderObjectListener
-		{
-			public:
-				XrSession();
-				~XrSession();
-
-				/*!
-					\brief Enter a loop that will run until the session is stopped.
-				*/
-				bool Run();
-
-				/*!
-					\brief Stop the session's execution loop.
-				*/
-				void Stop();
-			private:
-				std::unique_ptr<Ogre::Root> mOgreRoot;
-				Ogre::String mConfigResources;
-				Ogre::String mConfigPlugins;
-				Ogre::RenderWindow *mWindow;
-				Ogre::SceneManager *mSceneManager;
-				std::unique_ptr<Ogre::FontManager> mFontManager;
-
-				OIS::InputManager* mInputManager;
-
-				std::shared_ptr<Viewers::Viewer> mXrViewer;
-				std::shared_ptr<Root> mXrRoot;
-
-				bool mShutdown;
-
-				bool SetupOgreAndOis();
-				bool SetupXr();
-
-				virtual bool frameStarted(const Ogre::FrameEvent& evt) override;
-				virtual bool frameRenderingQueued(const Ogre::FrameEvent& evt) override;
-
-				virtual void notifyRenderSingleObject
-				(
-					Ogre::Renderable *renderable,
-					const Ogre::Pass *pass,
-					const Ogre::AutoParamDataSource *source,
-					const Ogre::LightList *lightList,
-					bool suppressRenderStateChanges
-				) override;
-		};
+		class AbsolutePointing;
+		class AbsoluteTouch;
+		class AbsoluteGrab;
 	}
+
+	namespace Viewers
+	{
+		class Viewer;
+	}
+
+	/*!
+		\brief A Unicorn Session where an XR interface is provided.
+	*/
+	class XrSession :
+		private Ogre::FrameListener, private Ogre::RenderObjectListener
+	{
+		public:
+			XrSession();
+			~XrSession();
+
+			/*!
+				\brief Enter a loop that will run until the session is stopped.
+			*/
+			bool Run();
+
+			/*!
+				\brief Stop the session's execution loop.
+			*/
+			void Stop();
+		private:
+			std::unique_ptr<Ogre::Root> mOgreRoot;
+			Ogre::String mConfigResources;
+			Ogre::String mConfigPlugins;
+			Ogre::RenderWindow *mWindow;
+			Ogre::SceneManager *mSceneManager;
+			std::unique_ptr<Ogre::FontManager> mFontManager;
+
+			OIS::InputManager* mInputManager;
+
+			std::shared_ptr<Viewers::Viewer> mXrViewer;
+			std::shared_ptr<Root> mXrRoot;
+
+			bool mShutdown;
+
+			bool SetupOgreAndOis();
+			bool SetupXr();
+
+			virtual bool frameStarted(const Ogre::FrameEvent& evt) override;
+			virtual bool frameRenderingQueued(const Ogre::FrameEvent& evt) override;
+
+			virtual void notifyRenderSingleObject
+			(
+				Ogre::Renderable *renderable,
+				const Ogre::Pass *pass,
+				const Ogre::AutoParamDataSource *source,
+				const Ogre::LightList *lightList,
+				bool suppressRenderStateChanges
+			) override;
+	};
 }
 
 #endif

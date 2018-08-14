@@ -3,9 +3,7 @@
 
 #include <type_traits>
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	template <typename T>
 	class unaligned
@@ -65,7 +63,6 @@ namespace Utils
 		for (size_t i = 0; i < sizeof(T); ++i)
 			mData[i] = reinterpret_cast<char*>(&value)[i];
 	}
-}
 }
 
 #endif

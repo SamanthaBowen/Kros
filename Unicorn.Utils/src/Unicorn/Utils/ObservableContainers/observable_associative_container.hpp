@@ -4,11 +4,7 @@
 #include <type_traits>
 #include <boost/signals2/signal.hpp>
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace ObservableContainers
+namespace Unicorn::Utils::ObservableContainers
 {
 	namespace detail
 	{
@@ -240,8 +236,6 @@ namespace ObservableContainers
 	{
 		return mChanged.connect(handler);
 	}
-}
-}
 }
 
 #endif

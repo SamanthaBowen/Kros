@@ -1,9 +1,7 @@
 #ifndef Unicorn_Utils_collection_hpp
 #define Unicorn_Utils_collection_hpp
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	namespace detail
 	{
@@ -56,7 +54,6 @@ namespace Utils
 	{
 		detail::push_back_or_insert(c, i, detail::Dummy());
 	}
-}
 }
 
 #endif

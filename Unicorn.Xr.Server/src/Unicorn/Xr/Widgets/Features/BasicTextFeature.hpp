@@ -47,7 +47,7 @@ namespace Xr
 					virtual ~BasicTextFeature() = default;
 
 					virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<double, 3> &spacePosition) override;
-					virtual boost::qvm::vec<double, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const override;
+					virtual boost::qvm::vec<Pose::Length, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const override;
 					virtual double GetFontSize(const Utils::Text::any_text_iterator &textPosition) const override;
 					virtual Flow::ContentFlow GetTextDirectionAt(const Utils::Text::any_text_iterator &textPosition) const override;
 
@@ -69,7 +69,7 @@ namespace Xr
 					std::unique_ptr<Xr::detail::MovableText> mOgreText;
 
 					virtual void MoveCaret(const std::shared_ptr<TextCaret> &caret, Flow::ContentDirection direction, Input::TextUnit unit) override;
-					virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+					virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 				private:
 					Ogre::SceneNode *mInnerSceneNode;
 

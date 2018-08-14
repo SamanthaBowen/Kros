@@ -6,11 +6,7 @@
 #include <boost/qvm/map_mat_vec.hpp>
 #include <OgreMatrix4.h>
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace detail
+namespace Unicorn::Xr::detail
 {
 	inline Ogre::Vector4 ToOgre(const boost::qvm::vec<double, 4> &bq)
 	{
@@ -46,8 +42,6 @@ namespace detail
 
 		return bq;
 	}
-}
-}
 }
 
 #endif

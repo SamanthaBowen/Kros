@@ -8,11 +8,7 @@
 
 #include <Unicorn/Aux/Commands/Command.hpp>
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Commands
+namespace Unicorn::Xr::Commands
 {
 	class InsertCommand :
 		public Aux::Commands::Command
@@ -27,8 +23,6 @@ namespace Commands
 	{
 		return mText;
 	}
-}
-}
 }
 
 #endif

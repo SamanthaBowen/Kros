@@ -112,7 +112,7 @@ namespace Xr
 				boost::signals2::connection mGrabMoveConnection;
 				boost::qvm::vec<double, 3> mTargetPosition;
 
-				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
 
 				void AttachGrab(const std::shared_ptr<Gestures::Grab> &grab);

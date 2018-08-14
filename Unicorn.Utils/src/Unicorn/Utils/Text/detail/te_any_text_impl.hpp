@@ -4,13 +4,7 @@
 #include <memory>
 #include "any_text_impl.hpp"
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Text
-{
-namespace detail
+namespace Unicorn::Utils::Text::detail
 {
 	template<typename Text>
 	class te_any_text_impl :
@@ -147,9 +141,6 @@ namespace detail
 			virtual any_text_iterator end() const override;
 			virtual any_text substr(const any_text_iterator &first, const any_text_iterator &last) const override;
 	};
-}
-}
-}
 }
 
 #include "Unicorn/Utils/Text/any_text_iterator.hpp"

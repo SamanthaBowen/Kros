@@ -12,47 +12,54 @@
 
 #include "Unicorn/Xr/Pose.hpp"
 
-namespace Unicorn
+#include "Quantities.hpp"
+
+namespace Unicorn::Xr::Geometry
 {
-	namespace Xr
+	struct Box;
+
+	struct Sphere
 	{
-		namespace Geometry
+		boost::qvm::vec<Length, 3> Center;
+		Length Radius;
+
+		inline Sphere() :
+			Center(boost::qvm::zero_vec<Length, 3>()),
+			Radius(Length::from_value(0))
 		{
-			struct Box;
-
-			struct Sphere
-			{
-				boost::qvm::vec<double, 3> Center;
-				double Radius;
-
-				inline Sphere() :
-					Radius(0.0)
-				{
-				}
-
-				inline Sphere(const boost::qvm::vec<double, 3> &center, double radius) :
-					Center(center),
-					Radius(radius)
-				{
-				}
-
-				Sphere RelativeTo(const Pose &pose) const;
-				bool Intersects(const Box &box) const;
-			};
 		}
+
+		inline Sphere(const boost::qvm::vec<Length, 3> &center, Length radius) :
+			Center(center),
+			Radius(radius)
+		{
+		}
+
+		boost::qvm::vec<double, 3> GetCenterInMeters() const;
+
+		Sphere RelativeTo(const Pose &pose) const;
+		bool Intersects(const Box &box) const;
+	};
+
+	inline boost::qvm::vec<double, 3> Sphere::GetCenterInMeters() const
+	{
+		return Center / boost::units::si::meters;
 	}
 }
 
 #include "Box.hpp"
 
-inline Unicorn::Xr::Geometry::Sphere Unicorn::Xr::Geometry::Sphere::RelativeTo(const Unicorn::Xr::Pose &pose) const
+namespace Unicorn::Xr::Geometry
 {
-	return Unicorn::Xr::Geometry::Sphere(inverse(pose.Orientation) * (Center - pose.Position), Radius);
-}
+	inline Sphere Sphere::RelativeTo(const Pose &pose) const
+	{
+		return Unicorn::Xr::Geometry::Sphere(inverse(pose.Orientation) * (Center - pose.Position), Radius);
+	}
 
-inline bool Unicorn::Xr::Geometry::Sphere::Intersects(const Unicorn::Xr::Geometry::Box &box) const
-{
-	return box.Intersects(*this);
+	inline bool Sphere::Intersects(const Box &box) const
+	{
+		return box.Intersects(*this);
+	}
 }
 
 #endif

@@ -169,7 +169,7 @@ namespace Xr
 					bool GetIsScrollBarVisible(ScrollBarVisibility visibility);
 
 					virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
-					virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+					virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 
 					virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
 					virtual void HandleGrabEnded(const std::shared_ptr<Gestures::Grab> &grab) override;

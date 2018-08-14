@@ -4,9 +4,7 @@
 #include <functional>
 #include <boost/functional/hash.hpp>
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	template <typename T, typename Enable = void>
 	struct is_std_hashable :
@@ -37,7 +35,6 @@ namespace Utils
 
 	template <typename T>
 	constexpr bool is_boost_hashable_v = is_boost_hashable<T>::value;
-}
 }
 
 #endif

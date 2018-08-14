@@ -8,11 +8,7 @@
 #include "segment_type.hpp"
 #include "utf.hpp"
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Text
+namespace Unicorn::Utils::Text
 {
 	class any_text_iterator;
 
@@ -155,8 +151,6 @@ namespace Text
 			any_text_iterator end() const;
 			any_text substr(const text_iterator &first, const text_iterator &last) const;
 	};
-}
-}
 }
 
 #include "any_text_iterator.hpp"

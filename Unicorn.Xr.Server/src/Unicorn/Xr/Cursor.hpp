@@ -9,41 +9,35 @@ namespace Ogre
 	class Entity;
 }
 
-namespace Unicorn
+namespace Unicorn::Xr
 {
-	namespace Xr
+	namespace detail::Parts
 	{
-		namespace detail
-		{
-		namespace Parts
-		{
-			class Cube;
-		}
-		}
-
-		class Cursor :
-			public MovableEntity
-		{
-			public:
-				enum class Mode
-				{
-					Normal,
-					Push
-				};
-
-				Cursor();
-
-				Mode GetMode() const;
-				void SetMode(Mode mode);
-			protected:
-				virtual void HandleThemeChanged() override;
-			private:
-				Mode mMode;
-				std::shared_ptr<detail::Parts::Cube> mCube;
-
-				void UpdateMode();
-		};
+		class Cube;
 	}
+
+	class Cursor :
+		public MovableEntity
+	{
+		public:
+			enum class Mode
+			{
+				Normal,
+				Push
+			};
+
+			Cursor();
+
+			Mode GetMode() const;
+			void SetMode(Mode mode);
+		protected:
+			virtual void HandleThemeChanged() override;
+		private:
+			Mode mMode;
+			std::shared_ptr<detail::Parts::Cube> mCube;
+
+			void UpdateMode();
+	};
 }
 
 #endif

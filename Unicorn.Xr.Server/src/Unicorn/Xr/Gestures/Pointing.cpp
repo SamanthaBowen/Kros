@@ -30,12 +30,15 @@ Pointing::Pointing(const shared_ptr<Viewer> &viewer, const Ray &ray) :
 {
 }
 
-boost::optional<double> Distance(shared_ptr<Entity> entity, const Ray &ray)
+namespace
 {
-	const Box &box = entity->GetGestureBoundingBox();
-	const Ray &rayLocal = entity->GetWorldToSelfTransformationMatrix() * ray;
+	optional<double> Distance(shared_ptr<Entity> entity, const Ray &ray)
+	{
+		const Box &box = entity->GetGestureBoundingBox();
+		const Ray &rayLocal = entity->GetWorldToSelfTransformationMatrix() * ray;
 
-	return rayLocal.Intersects(box);
+		return rayLocal.Intersects(box);
+	}
 }
 
 void Pointing::Propogate(shared_ptr<Entity> entity)

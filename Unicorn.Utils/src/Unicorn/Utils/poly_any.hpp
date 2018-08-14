@@ -3,9 +3,7 @@
 
 #include <memory>
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	/*!
 		\brief A container for polymorphic types with value semantics.
@@ -271,7 +269,6 @@ namespace Utils
 		private:
 			std::unique_ptr<T> mValue;
 	};
-}
 }
 
 namespace std

@@ -1,11 +1,7 @@
 #ifndef Unicorn_Xr_Flow_ContentLinearDirection_hpp
 #define Unicorn_Xr_Flow_ContentLinearDirection_hpp
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Flow
+namespace Unicorn::Xr::Flow
 {
 	//! \brief The direction that content is placed.
 	enum class ContentLinearDirection :
@@ -15,8 +11,6 @@ namespace Flow
 		Increasing = 1,		//! \brief The X/Y/Z position decreases as logical position increases.
 		Auto = 0,
 	};
-}
-}
 }
 
 #endif

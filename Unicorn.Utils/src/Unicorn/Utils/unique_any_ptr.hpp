@@ -3,9 +3,7 @@
 
 #include <memory>
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	class unique_any_ptr
 	{
@@ -114,7 +112,6 @@ namespace Utils
 	{
 		return mPtr;
 	}
-}
 }
 
 #endif

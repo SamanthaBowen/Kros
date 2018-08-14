@@ -1,11 +1,7 @@
 #ifndef Unicorn_Utils_Text_segement_type_hpp
 #define Unicorn_Utils_Text_segement_type_hpp
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Text
+namespace Unicorn::Utils::Text
 {
 	/*!
 		\brief The type of text segments.
@@ -17,8 +13,6 @@ namespace Text
 		Character = 2,	//!< Character (also called Grapheme Clusters), which sometimes consists of multiple Code Points.
 		Line = 4,		//!< Line (separated by line breaks)
 	};
-}
-}
 }
 
 #endif

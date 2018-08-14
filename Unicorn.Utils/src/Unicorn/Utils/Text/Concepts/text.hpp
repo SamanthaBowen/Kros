@@ -9,72 +9,61 @@
 #include "Unicorn/Utils/Text/segment_type.hpp"
 #include "Unicorn/Utils/Text/utf.hpp"
 
-namespace Unicorn
+namespace Unicorn::Utils::Text::Concepts
 {
-namespace Utils
-{
-namespace Text
-{
-	namespace Concepts
+	template <typename Object, typename Target>
+	struct const_implicitly_convertible
 	{
-		template <typename Object, typename Target>
-		struct const_implicitly_convertible
-		{
-			static Target apply(const Object &self) { return self; }
-		};
+		static Target apply(const Object &self) { return self; }
+	};
 
-		template <typename Text>
-		struct has_length
-		{
-			static size_t apply(const Text &self, segment_type segmentType) { return self.length(segmentType); }
-		};
+	template <typename Text>
+	struct has_length
+	{
+		static size_t apply(const Text &self, segment_type segmentType) { return self.length(segmentType); }
+	};
 
-		template <typename Text, typename TextIter>
-		struct has_begin
-		{
-			static TextIter apply(const Text &self);
-		};
+	template <typename Text, typename TextIter>
+	struct has_begin
+	{
+		static TextIter apply(const Text &self);
+	};
 
-		template <typename Text, typename TextIter>
-		struct has_end
-		{
-			static TextIter apply(const Text &self);
-		};
+	template <typename Text, typename TextIter>
+	struct has_end
+	{
+		static TextIter apply(const Text &self);
+	};
 
-		template <typename Text, typename TextIter>
-		struct has_insert
-		{
-			static TextIter apply(Text &self, const any_text_iterator &itr, const Text &text);
-		};
+	template <typename Text, typename TextIter>
+	struct has_insert
+	{
+		static TextIter apply(Text &self, const any_text_iterator &itr, const Text &text);
+	};
 
-		template <typename Text, typename TextIter>
-		struct has_erase
-		{
-			static TextIter apply(Text &self, const any_text_iterator &first, const any_text_iterator &last);
-		};
+	template <typename Text, typename TextIter>
+	struct has_erase
+	{
+		static TextIter apply(Text &self, const any_text_iterator &first, const any_text_iterator &last);
+	};
 
-		template <typename Text = boost::type_erasure::_self, typename TextIter>
-		struct text :
-			boost::mpl::vector
-			<
-				boost::type_erasure::copy_constructible<Text>,
-				const_implicitly_convertible<Text, utf8>,
-				const_implicitly_convertible<Text, utf32>,
-				has_length<Text>,
-				has_begin<Text, TextIter>,
-				has_end<Text, TextIter>,
-				has_insert<Text, TextIter>,
-				has_erase<Text, TextIter>
-			>
-		{};
-	}
-}
-}
+	template <typename Text = boost::type_erasure::_self, typename TextIter>
+	struct text :
+		boost::mpl::vector
+		<
+			boost::type_erasure::copy_constructible<Text>,
+			const_implicitly_convertible<Text, utf8>,
+			const_implicitly_convertible<Text, utf32>,
+			has_length<Text>,
+			has_begin<Text, TextIter>,
+			has_end<Text, TextIter>,
+			has_insert<Text, TextIter>,
+			has_erase<Text, TextIter>
+		>
+	{};
 }
 
-namespace boost
-{
-namespace type_erasure
+namespace boost::type_erasure
 {
 	template <typename Object, typename Target, typename Base>
 	struct concept_interface<Unicorn::Utils::Text::Concepts::const_implicitly_convertible<Object, Target>, Base, Object> :

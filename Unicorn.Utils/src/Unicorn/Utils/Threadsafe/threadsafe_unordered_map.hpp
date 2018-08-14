@@ -4,11 +4,7 @@
 #include <shared_mutex>
 #include <unordered_map>
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Threadsafe
+namespace Unicorn::Utils::Threadsafe
 {
 	// TODO: Fix: If lock is called by a thread that already owns the mutex in any mode (shared or exclusive), the behavior is undefined.
 	// TODO: Implement remaining functions.

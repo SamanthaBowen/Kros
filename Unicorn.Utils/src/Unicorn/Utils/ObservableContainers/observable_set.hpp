@@ -5,11 +5,7 @@
 
 #include "observable_associative_container.hpp"
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace ObservableContainers
+namespace Unicorn::Utils::ObservableContainers
 {
 	template
 	<
@@ -193,8 +189,6 @@ namespace ObservableContainers
 		else
 			return 0;
 	}
-}
-}
 }
 
 #endif

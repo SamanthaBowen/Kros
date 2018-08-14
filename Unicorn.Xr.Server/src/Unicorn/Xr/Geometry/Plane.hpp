@@ -7,15 +7,10 @@
 #include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/vec_mat_operations.hpp>
 
-#include <boost/optional.hpp>
-
+#include "Quantities.hpp"
 #include "Box.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Geometry
+namespace Unicorn::Xr::Geometry
 {
 	class Plane;
 
@@ -30,8 +25,8 @@ namespace Geometry
 			Plane(const boost::qvm::vec<double, 3> &normal, double distance);
 
 			const boost::qvm::vec<double, 4> &GetEquation() const;
-			boost::qvm::vec<double, 3> GetNormal() const;
-			double GetDistance() const;
+			boost::qvm::vec<Length, 3> GetNormal() const;
+			Length GetDistance() const;
 		private:
 			boost::qvm::vec<double, 4> mEquation;
 	};
@@ -57,17 +52,15 @@ namespace Geometry
 		return mEquation;
 	}
 
-	inline boost::qvm::vec<double, 3> Plane::GetNormal() const
+	inline boost::qvm::vec<Length, 3> Plane::GetNormal() const
 	{
 		return XYZ(mEquation);
 	}
 
-	inline double Plane::GetDistance() const
+	inline Length Plane::GetDistance() const
 	{
 		return -W(mEquation);
 	}
-}
-}
 }
 
 #endif

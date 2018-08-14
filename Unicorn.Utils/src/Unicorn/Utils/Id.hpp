@@ -8,9 +8,7 @@
 #include "Hash/hash.hpp"
 #include "Text/utf.hpp"
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	/*!
 		\brief Represents unique identifiers used throughout the entire Unicorn platform.
@@ -93,7 +91,6 @@ namespace Utils
 	{
 		return "{" + boost::uuids::to_string(Uuid) + ", \"" + ReverseDomainName + "\"}";
 	}
-}
 }
 
 namespace std

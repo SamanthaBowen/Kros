@@ -4,11 +4,7 @@
 #include <shared_mutex>
 #include <queue>
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Threadsafe
+namespace Unicorn::Utils::Threadsafe
 {
 	// TODO: Implement remaining functions.
 

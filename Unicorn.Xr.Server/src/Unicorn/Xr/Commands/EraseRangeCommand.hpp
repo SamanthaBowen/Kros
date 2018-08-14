@@ -8,11 +8,7 @@
 
 #include <Unicorn/Aux/Commands/Command.hpp>
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Commands
+namespace Unicorn::Xr::Commands
 {
 	class EraseRangeCommand :
 		public Aux::Commands::Command
@@ -34,8 +30,6 @@ namespace Commands
 	{
 		return mEnd;
 	}
-}
-}
 }
 
 #endif

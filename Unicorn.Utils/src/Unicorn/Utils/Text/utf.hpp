@@ -13,11 +13,7 @@
 #include "segment_type.hpp"
 #include "detail/text_base.hpp"
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Text
+namespace Unicorn::Utils::Text
 {
 	class utf8;
 	class utf16;
@@ -87,8 +83,8 @@ namespace Text
 			utf8(const utf8 &obj) = default;
 			utf8(utf8 &&obj) = default;
 
-			explicit utf8(const std::string &data);	//!< \brief Copy Construct from Basic char String (assumes each char is a UTF-8 code unit)
-			explicit utf8(std::string &&data);		//!< \brief Move Construct from Basic char String (assumes each char is a UTF-8 code unit)
+			utf8(const std::string &data);			//!< \brief Copy Construct from Basic char String (assumes each char is a UTF-8 code unit)
+			utf8(std::string &&data);				//!< \brief Move Construct from Basic char String (assumes each char is a UTF-8 code unit)
 			utf8(const utf16 &u16);					//!< \brief Implicit Convert from UTF-16
 			utf8(const utf32 &u32);					//!< \brief Implicit Convert from UTF-32
 			utf8(std::initializer_list<char> l);
@@ -172,9 +168,9 @@ namespace Text
 			utf16(const utf16 &obj) = default;
 			utf16(utf16 &&obj) = default;
 
-			explicit utf16(const std::u16string &data);	//!< \brief Copy Construct from Basic char16_t String (assumes each char16_t is a UTF-16 code unit)
-			explicit utf16(std::u16string &&data);		//!< \brief Move Construct from Basic char16_t String (assumes each char16_t is a UTF-16 code unit)
-			utf16(const utf8 &u8);						//!< \brief Implicit Convert from UTF-16
+			utf16(const std::u16string &data);	//!< \brief Copy Construct from Basic char16_t String (assumes each char16_t is a UTF-16 code unit)
+			utf16(std::u16string &&data);		//!< \brief Move Construct from Basic char16_t String (assumes each char16_t is a UTF-16 code unit)
+			utf16(const utf8 &u8);				//!< \brief Implicit Convert from UTF-16
 			utf16(std::initializer_list<char16_t> l);
 			utf16(const char16_t *s, size_t count);
 			utf16(const char16_t *s);
@@ -256,9 +252,9 @@ namespace Text
 			utf32(const utf32 &obj) = default;
 			utf32(utf32 &&obj) = default;
 
-			explicit utf32(const std::u32string &data);	//!< \brief Move Construct from Basic char32_t String (assumes each char32_t is a UTF-32 code unit)
-			explicit utf32(std::u32string &&data);	//!< \brief Move Construct from Basic char32_t String (assumes each char32_t is a UTF-32 code unit)
-			utf32(const utf8 &u8);			//!< \brief Implicit Convert from UTF-8
+			utf32(const std::u32string &data);	//!< \brief Move Construct from Basic char32_t String (assumes each char32_t is a UTF-32 code unit)
+			utf32(std::u32string &&data);		//!< \brief Move Construct from Basic char32_t String (assumes each char32_t is a UTF-32 code unit)
+			utf32(const utf8 &u8);				//!< \brief Implicit Convert from UTF-8
 			utf32(std::initializer_list<char32_t> l);
 			utf32(const char32_t *s, size_t count);
 			utf32(const char32_t *s);
@@ -541,8 +537,6 @@ namespace Text
 	{
 		return text_iterator(&mData, mData.size());
 	}
-}
-}
 }
 
 namespace std

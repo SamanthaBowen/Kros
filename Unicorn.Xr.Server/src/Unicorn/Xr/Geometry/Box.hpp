@@ -3,59 +3,61 @@
 
 #include <array>
 #include <cmath>
+#include <optional>
 
-#include <boost/optional/optional.hpp>
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/vec_mat_operations.hpp>
 #include <boost/qvm/swizzle.hpp>
 
+#include <boost/units/cmath.hpp>
+
 #include "Unicorn/Xr/Pose.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Geometry
+#include "Quantities.hpp"
+
+namespace Unicorn::Xr::Geometry
 {
 	struct Sphere;
 
 	struct Box
 	{
 		Xr::Pose Pose;
-		boost::qvm::vec<double, 3> Size;
+		boost::qvm::vec<Length, 3> Size;
 
 		Box() :
-			Box(Xr::Pose(), boost::qvm::zero_vec<double, 3>())
+			Box(Xr::Pose(), boost::qvm::zero_vec<Length, 3>())
 		{
 		}
 
-		Box(const Xr::Pose &pose, const boost::qvm::vec<double, 3> &size) :
+		Box(const Xr::Pose &pose, const boost::qvm::vec<Length, 3> &size) :
 			Pose(pose),
 			Size(size)
 		{
 		}
 
-		Box(const Xr::Pose &pose, double width, double height, double depth) :
-			Box(pose, boost::qvm::vec<double, 3>({{width, height, depth}}))
+		/* TODO: ?
+		Box(const Xr::Pose &pose, Length width, Length height, Length depth) :
+			Box(pose, boost::qvm::vec<Length, 3>({ width, height, depth }))
 		{
 		}
+		*/
 
-		double GetVolume() const;
+		Volume GetVolume() const;
 
 		/*!
 			(-x, -y, -z) -> (-x, -y, z) -> (-x, y, -z) -> ... -> (x, -y, -z) -> ... -> (x, y, z)
 		*/
-		std::array<boost::qvm::vec<double, 3>, 8> GetCorners() const;
+		std::array<boost::qvm::vec<Length, 3>, 8> GetCorners() const;
 
-		inline bool Contains(const boost::qvm::vec<double, 3> &point) const
+		inline bool Contains(const boost::qvm::vec<Length, 3> &point) const
 		{
-			boost::qvm::vec<double, 4> pointAdapted = Pose.GetParentToSelfTransformationMatrix() * boost::qvm::XYZ1(point);
+			const boost::qvm::vec<Length, 4> pointAdapted = Pose.GetParentToSelfTransformationMatrix() * boost::qvm::XYZ1(point);
 
 			return
-				std::abs(boost::qvm::X(pointAdapted)) <= boost::qvm::X(Size)/2 &&
-				std::abs(boost::qvm::Y(pointAdapted)) <= boost::qvm::Y(Size)/2 &&
-				std::abs(boost::qvm::Z(pointAdapted)) <= boost::qvm::Z(Size)/2;
+				abs(boost::qvm::X(pointAdapted)) <= boost::qvm::X(Size)/2.0 &&
+				abs(boost::qvm::Y(pointAdapted)) <= boost::qvm::Y(Size)/2.0 &&
+				abs(boost::qvm::Z(pointAdapted)) <= boost::qvm::Z(Size)/2.0;
 		}
 
 		Box RelativeTo(const Xr::Pose &pose) const;
@@ -65,10 +67,10 @@ namespace Geometry
 
 		bool Contains(const Box &other) const;
 
-		boost::optional<boost::qvm::vec<double, 3>> Penetrates
+		std::optional<boost::qvm::vec<double, 3>> Penetrates
 		(
 			const Box &other,
-			const boost::optional<boost::qvm::vec<double, 3>> &direction = boost::none
+			const std::optional<boost::qvm::vec<double, 3>> &direction = std::nullopt
 		) const;
 
 		boost::qvm::vec<double, 3> GetContactOffsetFrom
@@ -85,36 +87,37 @@ namespace Geometry
 		return Box(Pose.RelativeTo(pose), Size);
 	}
 }
-}
-}
 
 #include "detail/BoxSphere.hpp"
 
-inline double Unicorn::Xr::Geometry::Box::GetVolume() const
+namespace Unicorn::Xr::Geometry
 {
-	return boost::qvm::X(Size) * boost::qvm::Y(Size) * boost::qvm::Z(Size);
-}
+	inline Volume Box::GetVolume() const
+	{
+		return boost::qvm::X(Size) * boost::qvm::Y(Size) * boost::qvm::Z(Size);
+	}
 
-inline bool Unicorn::Xr::Geometry::Box::Contains(const Unicorn::Xr::Geometry::Sphere &sphere) const
-{
-	Unicorn::Xr::Geometry::Sphere sphereAdapted = sphere.RelativeTo(Pose);
-	auto boxHalfSize = Size/2;
+	inline bool Box::Contains(const Sphere &sphere) const
+	{
+		const auto sphereAdapted = sphere.RelativeTo(Pose);
+		auto boxHalfSize = Size/2.0;
 
-	return
-		Unicorn::Xr::Geometry::detail::BoxSphereContainmentCheck<0>(boxHalfSize, sphereAdapted) &&
-		Unicorn::Xr::Geometry::detail::BoxSphereContainmentCheck<1>(boxHalfSize, sphereAdapted) &&
-		Unicorn::Xr::Geometry::detail::BoxSphereContainmentCheck<2>(boxHalfSize, sphereAdapted);
-}
+		return
+			detail::BoxSphereContainmentCheck<0>(boxHalfSize, sphereAdapted) &&
+			detail::BoxSphereContainmentCheck<1>(boxHalfSize, sphereAdapted) &&
+			detail::BoxSphereContainmentCheck<2>(boxHalfSize, sphereAdapted);
+	}
 
-inline bool Unicorn::Xr::Geometry::Box::Intersects(const Unicorn::Xr::Geometry::Sphere &sphere) const
-{
-	Unicorn::Xr::Geometry::Sphere sphereAdapted = sphere.RelativeTo(Pose);
-	auto boxHalfSize = Size/2;
+	inline bool Box::Intersects(const Sphere &sphere) const
+	{
+		const auto sphereAdapted = sphere.RelativeTo(Pose);
+		auto boxHalfSize = Size/2.0;
 
-	return
-		Unicorn::Xr::Geometry::detail::BoxSphereIntersectionCheck<0>(boxHalfSize, sphereAdapted) &&
-		Unicorn::Xr::Geometry::detail::BoxSphereIntersectionCheck<1>(boxHalfSize, sphereAdapted) &&
-		Unicorn::Xr::Geometry::detail::BoxSphereIntersectionCheck<2>(boxHalfSize, sphereAdapted);
+		return
+			detail::BoxSphereIntersectionCheck<0>(boxHalfSize, sphereAdapted) &&
+			detail::BoxSphereIntersectionCheck<1>(boxHalfSize, sphereAdapted) &&
+			detail::BoxSphereIntersectionCheck<2>(boxHalfSize, sphereAdapted);
+	}
 }
 
 #endif

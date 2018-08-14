@@ -1,9 +1,7 @@
 #ifndef Unicorn_Utils_finally_hpp
 #define Unicorn_Utils_finally_hpp
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	// Thanks Chris!
 
@@ -63,7 +61,6 @@ namespace Utils
 	{
 		mActive = false;
 	}
-}
 }
 
 #endif

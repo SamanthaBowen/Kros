@@ -5,11 +5,7 @@
 
 #include "observable_sequence_container.hpp"
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace ObservableContainers
+namespace Unicorn::Utils::ObservableContainers
 {
 	template <typename T, typename Allocator = std::allocator<T>>
 	class observable_list :
@@ -293,8 +289,6 @@ namespace ObservableContainers
 			mChanged(oldSize, removedItems, {mInternal.end(), mInternal.end()}, boost::irange<size_type>(0, 0));
 		}
 	}
-}
-}
 }
 
 #endif

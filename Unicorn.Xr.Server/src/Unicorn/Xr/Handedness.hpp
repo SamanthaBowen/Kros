@@ -1,9 +1,7 @@
 #ifndef Unicorn_Xr_Handedness_hpp
 #define Unicorn_Xr_Handedness_hpp
 
-namespace Unicorn
-{
-namespace Xr
+namespace Unicorn::Xr
 {
 	//! \brief The hand preference of the user, device, or whatever.
 	enum class Handedness
@@ -12,7 +10,6 @@ namespace Xr
 		LeftHanded  = 1, //!< Left hand is preferred.
 		RightHanded = 2, //!< Right hand is preferred.
 	};
-}
 }
 
 #endif

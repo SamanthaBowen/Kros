@@ -31,7 +31,7 @@ namespace Features
 			{
 			}
 		protected:
-			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 		private:
 			std::shared_ptr<Xr::detail::Parts::InsideOutCube> mPaper;
 	};

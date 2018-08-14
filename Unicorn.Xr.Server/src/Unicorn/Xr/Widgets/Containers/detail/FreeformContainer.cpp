@@ -33,13 +33,15 @@ FreeformContainer<BaseContainer>::~FreeformContainer()
 template <typename BaseContainer>
 void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget, bool keepBox)
 {
+	constexpr auto zeroLen = Length::from_value(0);
+
 	if (!keepBox)
 	{
 		auto current = BaseContainer::GetWidgets();
 
-		double minX = 0, maxX = 0;
-		double minY = 0, maxY = 0;
-		double minZ = 0, maxZ = 0;
+		auto minX = zeroLen, maxX = zeroLen;
+		auto minY = zeroLen, maxY = zeroLen;
+		auto minZ = zeroLen, maxZ = zeroLen;
 
 		// Accumulate max dimensions occupied.
 		for (auto &&someWidget : current)
@@ -73,20 +75,20 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widge
 
 		UpdateWidgetRules(widget);
 
-		double midX = (minX + maxX)/2;
-		double midY = (minY + maxY)/2;
-		double midZ = (minZ + maxZ)/2;
+		const auto midX = (minX + maxX)/2;
+		const auto midY = (minY + maxY)/2;
+		const auto midZ = (minZ + maxZ)/2;
 
-		double deltaX = maxX - minX;
-		double deltaY = maxY - minY;
-		double deltaZ = maxZ - minZ;
+		const auto deltaX = maxX - minX;
+		const auto deltaY = maxY - minY;
+		const auto deltaZ = maxZ - minZ;
 
 		Pose suggestedPose;
 		const auto &addedSize = BaseContainer::GetArrangementSize(widget);
 
 		if (deltaX <= deltaY && deltaX <= deltaZ)
 		{
-			double cellWidthDiv2 = X(addedSize)/2;
+			const auto cellWidthDiv2 = X(addedSize)/2;
 
 			if (midX < 0)
 				suggestedPose = Pose(maxX + cellWidthDiv2, midY, midZ);
@@ -95,7 +97,7 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widge
 		}
 		else if (deltaY <= deltaX && deltaY <= deltaZ)
 		{
-			double cellHeightDiv2 = Y(addedSize)/2;
+			const auto cellHeightDiv2 = Y(addedSize)/2;
 
 			if (midY < 0)
 				suggestedPose = Pose(midX, maxY + cellHeightDiv2, midZ);
@@ -104,7 +106,7 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widge
 		}
 		else
 		{
-			double cellDepthDiv2 = Z(addedSize)/2;
+			const auto cellDepthDiv2 = Z(addedSize)/2;
 
 			if (midZ < 0)
 				suggestedPose = Pose(midX, midY, maxZ + cellDepthDiv2);

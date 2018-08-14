@@ -9,6 +9,7 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::detail;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
@@ -38,13 +39,13 @@ void KeyFace::SetLabelValues
 
 void KeyFace::HandleThemeChanged()
 {
-	constexpr auto inf = numeric_limits<double>::infinity();
+	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 	const auto &theme = GetTheme();
 
 	SizeSpecs sizeSpecs;
-	sizeSpecs.Minimum = { 0, 0, theme->GetCaretDepth() };
-	sizeSpecs.Preferred = { 0, 0, theme->GetCaretDepth() };
-	sizeSpecs.Maximum = { inf, inf, theme->GetCaretDepth() };
+	sizeSpecs.Minimum = { 0*m, 0*m, theme->GetCaretDepth() };
+	sizeSpecs.Preferred = { 0*m, 0*m, theme->GetCaretDepth() };
+	sizeSpecs.Maximum = { infLength, infLength, theme->GetCaretDepth() };
 
 	SetSizeSpecs(sizeSpecs);
 }
@@ -54,7 +55,7 @@ void KeyFace::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &n
 	UpdateLabelArrangement();
 }
 
-void KeyFace::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void KeyFace::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	UpdateLabelArrangement();
 }

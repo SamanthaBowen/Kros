@@ -61,7 +61,7 @@ namespace Xr
 				virtual std::shared_ptr<Widgets::TextCaret> ConsiderCaret
 				(
 					const std::shared_ptr<Widgets::Features::TextFeatureBase> &target,
-					const boost::qvm::vec<double, 3> &relativePosition
+					const boost::qvm::vec<Geometry::Length, 3> &relativePosition
 				) override;
 
 				std::shared_ptr<Widgets::TextCaret> GetCaret();
@@ -100,7 +100,7 @@ namespace Xr
 
 				MouseMode mXrMouseMode;
 				boost::qvm::vec<int, 2> mXrMouseXYi;
-				double mXrMouseZ;
+				Geometry::Length mXrMouseZ;
 
 				double mTopSpeed;
 

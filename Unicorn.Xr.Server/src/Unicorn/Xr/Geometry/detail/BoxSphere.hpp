@@ -4,41 +4,32 @@
 #include "../Box.hpp"
 #include "../Sphere.hpp"
 
-namespace Unicorn
+namespace Unicorn::Xr::Geometry::detail
 {
-	namespace Xr
+	template <int I>
+	inline bool BoxSphereContainmentCheck(const boost::qvm::vec<Length, 3> &boxHalfSize, const Sphere &sphere)
 	{
-		namespace Geometry
-		{
-			namespace detail
-			{
-				template <int I>
-				inline bool BoxSphereContainmentCheck(const boost::qvm::vec<double, 3> &boxHalfSize, const Sphere &sphere)
-				{
-					double sphCenter = boost::qvm::A<I>(sphere.Center);
+		const auto sphCenter = boost::qvm::A<I>(sphere.Center);
 
-					return
-						(-boost::qvm::A<I>(boxHalfSize) <= sphCenter - sphere.Radius) &&
-						(sphCenter + sphere.Radius <= boost::qvm::A<I>(boxHalfSize));
-				}
+		return
+			(-boost::qvm::A<I>(boxHalfSize) <= sphCenter - sphere.Radius) &&
+			(sphCenter + sphere.Radius <= boost::qvm::A<I>(boxHalfSize));
+	}
 
-				template <int I>
-				inline bool BoxSphereIntersectionCheck(const boost::qvm::vec<double, 3> &boxHalfSize, const Sphere &sphere)
-				{
-					double sphCenter = boost::qvm::A<I>(sphere.Center);
+	template <int I>
+	inline bool BoxSphereIntersectionCheck(const boost::qvm::vec<Length, 3> &boxHalfSize, const Sphere &sphere)
+	{
+		const auto sphCenter = boost::qvm::A<I>(sphere.Center);
 
-					return
-						(
-							(-boost::qvm::A<I>(boxHalfSize) <= sphCenter - sphere.Radius) &&
-							(sphCenter - sphere.Radius <= boost::qvm::A<I>(boxHalfSize))
-						) ||
-						(
-							(-boost::qvm::A<I>(boxHalfSize) <= sphCenter + sphere.Radius) &&
-							(sphCenter + sphere.Radius <= boost::qvm::A<I>(boxHalfSize))
-						);
-				}
-			}
-		}
+		return
+			(
+				(-boost::qvm::A<I>(boxHalfSize) <= sphCenter - sphere.Radius) &&
+				(sphCenter - sphere.Radius <= boost::qvm::A<I>(boxHalfSize))
+			) ||
+			(
+				(-boost::qvm::A<I>(boxHalfSize) <= sphCenter + sphere.Radius) &&
+				(sphCenter + sphere.Radius <= boost::qvm::A<I>(boxHalfSize))
+			);
 	}
 }
 

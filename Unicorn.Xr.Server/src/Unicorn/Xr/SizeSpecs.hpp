@@ -4,9 +4,9 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_operations.hpp>
 
-namespace Unicorn
-{
-namespace Xr
+#include "Geometry/Quantities.hpp"
+
+namespace Unicorn::Xr
 {
 	/*!
 		\brief Represents minimum, preferred, and maximum sizes.
@@ -17,18 +17,18 @@ namespace Xr
 			SizeSpecs() :
 				SizeSpecs
 				(
-					boost::qvm::zero_vec<double, 3>(),
-					boost::qvm::zero_vec<double, 3>(),
-					boost::qvm::zero_vec<double, 3>()
+					boost::qvm::zero_vec<Geometry::Length, 3>(),
+					boost::qvm::zero_vec<Geometry::Length, 3>(),
+					boost::qvm::zero_vec<Geometry::Length, 3>()
 				)
 			{
 			}
 
 			explicit SizeSpecs
 			(
-				const boost::qvm::vec<double, 3> &minimum,
-				const boost::qvm::vec<double, 3> &preferred,
-				const boost::qvm::vec<double, 3> &maximum
+				const boost::qvm::vec<Geometry::Length, 3> &minimum,
+				const boost::qvm::vec<Geometry::Length, 3> &preferred,
+				const boost::qvm::vec<Geometry::Length, 3> &maximum
 			) :
 				Minimum(minimum),
 				Preferred(preferred),
@@ -36,9 +36,9 @@ namespace Xr
 			{
 			}
 
-			boost::qvm::vec<double, 3> Minimum;
-			boost::qvm::vec<double, 3> Preferred;
-			boost::qvm::vec<double, 3> Maximum;
+			boost::qvm::vec<Geometry::Length, 3> Minimum;
+			boost::qvm::vec<Geometry::Length, 3> Preferred;
+			boost::qvm::vec<Geometry::Length, 3> Maximum;
 	};
 
 	inline bool operator==(const SizeSpecs &left, const SizeSpecs &right)
@@ -57,7 +57,7 @@ namespace Xr
 			(left.Maximum != right.Maximum);
 	}
 
-	inline SizeSpecs operator+(const SizeSpecs &left, const boost::qvm::vec<double,3 > &right)
+	inline SizeSpecs operator+(const SizeSpecs &left, const boost::qvm::vec<Geometry::Length, 3> &right)
 	{
 		return
 			SizeSpecs
@@ -68,7 +68,7 @@ namespace Xr
 			);
 	}
 
-	inline SizeSpecs operator-(const SizeSpecs &left, const boost::qvm::vec<double,3 > &right)
+	inline SizeSpecs operator-(const SizeSpecs &left, const boost::qvm::vec<Geometry::Length, 3> &right)
 	{
 		return
 			SizeSpecs
@@ -78,7 +78,6 @@ namespace Xr
 				left.Maximum - right
 			);
 	}
-}
 }
 
 #endif

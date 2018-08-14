@@ -80,28 +80,28 @@ Box Container::GetArrangementBox(const std::shared_ptr<Widget> &widget) const
 	return Box(widget->GetPose(), compartment->GetSize());
 }
 
-vec<double, 3> Container::GetArrangementSize(const std::shared_ptr<Widget> &widget) const
+vec<Length, 3> Container::GetArrangementSize(const std::shared_ptr<Widget> &widget) const
 {
 	const auto &compartment = mWidgetInfos.at(widget).Compartment;
 
 	return widget->GetSize() + compartment->GetPaddingSizeDelta();
 }
 
-vec<double, 3> Container::GetMinimumArrangementSize(const shared_ptr<Widget> &widget) const
+vec<Length, 3> Container::GetMinimumArrangementSize(const shared_ptr<Widget> &widget) const
 {
 	const auto &compartment = mWidgetInfos.at(widget).Compartment;
 
 	return widget->GetMinimumSize() + compartment->GetPaddingSizeDelta();
 }
 
-vec<double, 3> Container::GetPreferredArrangementSize(const shared_ptr<Widget> &widget) const
+vec<Length, 3> Container::GetPreferredArrangementSize(const shared_ptr<Widget> &widget) const
 {
 	const auto &compartment = mWidgetInfos.at(widget).Compartment;
 
 	return widget->GetPreferredSize() + compartment->GetPaddingSizeDelta();
 }
 
-vec<double, 3> Container::GetMaximumArrangementSize(const shared_ptr<Widget> &widget) const
+vec<Length, 3> Container::GetMaximumArrangementSize(const shared_ptr<Widget> &widget) const
 {
 	const auto &compartment = mWidgetInfos.at(widget).Compartment;
 
@@ -114,7 +114,7 @@ void Container::SetArrangementBox(const shared_ptr<Widget> &widget, const Box &b
 	SetArrangementSize(widget, box.Size);
 }
 
-void Container::SetArrangementBox(const shared_ptr<Widget> &widget, const vec<double, 3> &position, const vec<double, 3> &size)
+void Container::SetArrangementBox(const shared_ptr<Widget> &widget, const vec<Length, 3> &position, const vec<Length, 3> &size)
 {
 	widget->SetPose(position);
 	SetArrangementSize(widget, size);
@@ -125,12 +125,12 @@ void Container::SetArrangementPose(const shared_ptr<Widget> &widget, const Pose 
 	widget->SetPoseInternal(pose);
 }
 
-void Container::SetArrangementSize(const shared_ptr<Widget> &widget, const vec<double, 3> &size)
+void Container::SetArrangementSize(const shared_ptr<Widget> &widget, const vec<Length, 3> &size)
 {
 	widget->SetSizeInternal(size - GetCompartment(widget)->GetPaddingSizeDelta());
 }
 
-void Container::SetArrangementSize(const shared_ptr<Widget> &widget, optional<double> width, optional<double> height, optional<double> depth)
+void Container::SetArrangementSize(const shared_ptr<Widget> &widget, optional<Length> width, optional<Length> height, optional<Length> depth)
 {
 	auto padding = GetCompartment(widget)->GetPaddingSizeDelta();
 	auto oldSize = widget->GetSize();

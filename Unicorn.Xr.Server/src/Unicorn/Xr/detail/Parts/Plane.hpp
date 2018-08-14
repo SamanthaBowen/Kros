@@ -6,24 +6,18 @@
 #include "Unicorn/Xr/MovableEntity.hpp"
 #include "Unicorn/Xr/detail/Material.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace detail
-{
-namespace Parts
+namespace Unicorn::Xr::detail::Parts
 {
 	class Plane :
 		public MovableEntity
 	{
 		public:
 			explicit Plane(detail::Material material, bool isDoubleSided);
-			explicit Plane(detail::Material material, boost::qvm::vec<double, 2> size, bool isDoubleSided);
+			explicit Plane(detail::Material material, boost::qvm::vec<Geometry::Length, 2> size, bool isDoubleSided);
 
-			const boost::qvm::vec<double, 2> &GetSize() const;
-			void SetSize(const boost::qvm::vec<double, 2> &size);
-			void SetSize(double width, double height);
+			const boost::qvm::vec<Geometry::Length, 2> &GetSize() const;
+			void SetSize(const boost::qvm::vec<Geometry::Length, 2> &size);
+			// TODO: void SetSize(double width, double height);
 
 			bool GetIsDoubleSided() const;
 			void SetIsDoubleSided(bool isDoubleSided);
@@ -32,7 +26,7 @@ namespace Parts
 		protected:
 			virtual void HandleSceneChanged() override;
 		private:
-			boost::qvm::vec<double, 2> mSize;
+			boost::qvm::vec<Geometry::Length, 2> mSize;
 			bool mIsDoubleSided;
 
 			detail::Material mMaterial;
@@ -41,23 +35,22 @@ namespace Parts
 			Ogre::Entity *mOgreEntity;
 	};
 
-	inline const boost::qvm::vec<double, 2> &Plane::GetSize() const
+	inline const boost::qvm::vec<Geometry::Length, 2> &Plane::GetSize() const
 	{
 		return mSize;
 	}
 
+	/* TODO:
 	inline void Plane::SetSize(double width, double height)
 	{
 		SetSize(boost::qvm::vec<double, 2>{width, height});
 	}
+	*/
 
 	inline bool Plane::GetIsDoubleSided() const
 	{
 		return mIsDoubleSided;
 	}
-}
-}
-}
 }
 
 #endif

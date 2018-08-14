@@ -4,20 +4,17 @@
 #include <OgreFont.h>
 #include <OgrePrerequisites.h>
 
+#include "Unicorn/Xr/Geometry/Quantities.hpp"
+
 #include "Material.hpp"
 
-namespace Unicorn
-{
-namespace Xr
+namespace Unicorn::Xr
 {
 	class Root;
 
-	namespace Widgets
-	{
-	namespace Features
+	namespace Widgets::Features
 	{
 		class PictureView;
-	}
 	}
 
 	namespace detail
@@ -49,30 +46,30 @@ namespace Xr
 				Ogre::FontPtr GetFont() const;
 				Ogre::MaterialPtr GetFontMaterial() const;
 
-				double GetPadding() const;
+				Geometry::Length GetPadding() const;
 
-				double GetFenceCornerThickness() const;
-				double GetFenceEdgeThickness() const;
-				double GetFenceFaceThickness() const;
+				Geometry::Length GetFenceCornerThickness() const;
+				Geometry::Length GetFenceEdgeThickness() const;
+				Geometry::Length GetFenceFaceThickness() const;
 
-				double GetButtonMinimumThickness() const;
-				double GetButtonBlockDepth() const;
-				double GetButtonSlotDepth() const;
-				double GetButtonSlotInnerMargin() const;
-				double GetButtonMaxTravel() const;
-				double GetButtonToggledMaxTravel() const;
+				Geometry::Length GetButtonMinimumThickness() const;
+				Geometry::Length GetButtonBlockDepth() const;
+				Geometry::Length GetButtonSlotDepth() const;
+				Geometry::Length GetButtonSlotInnerMargin() const;
+				Geometry::Length GetButtonMaxTravel() const;
+				Geometry::Length GetButtonToggledMaxTravel() const;
 
-				double GetTextHeight() const;
-				double GetCaretThickness() const;
-				double GetCaretDepth() const;
+				Geometry::Length GetTextHeight() const;
+				Geometry::Length GetCaretThickness() const;
+				Geometry::Length GetCaretDepth() const;
 
-				double GetSliderHandleThickness() const;
-				double GetSliderHandleHeight() const;
-				double GetSliderHandleDepth() const;
-				double GetSliderTrackThickness() const;
-				double GetSliderTrackTickThickness() const;
-				double GetSliderTrackTickHeight() const;
-				double GetSliderTrackFillingThickness() const;
+				Geometry::Length GetSliderHandleThickness() const;
+				Geometry::Length GetSliderHandleHeight() const;
+				Geometry::Length GetSliderHandleDepth() const;
+				Geometry::Length GetSliderTrackThickness() const;
+				Geometry::Length GetSliderTrackTickThickness() const;
+				Geometry::Length GetSliderTrackTickHeight() const;
+				Geometry::Length GetSliderTrackFillingThickness() const;
 			private:
 				static Theme *const gThemeFallback;
 
@@ -108,7 +105,6 @@ namespace Xr
 				const Ogre::MeshPtr &GetWireCubeMesh() const;
 		};
 	}
-}
 }
 
 #endif

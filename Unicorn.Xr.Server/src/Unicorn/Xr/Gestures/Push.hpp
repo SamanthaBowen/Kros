@@ -6,11 +6,7 @@
 #include "Gesture.hpp"
 #include "Unicorn/Xr/Geometry/Ray.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Gestures
+namespace Unicorn::Xr::Gestures
 {
 	class Push :
 		public Gesture
@@ -52,8 +48,6 @@ namespace Gestures
 			void SetBox(const Geometry::Box &box);
 			void SetDirection(const boost::qvm::vec<double, 3> &direction);
 	};
-}
-}
 }
 
 #endif

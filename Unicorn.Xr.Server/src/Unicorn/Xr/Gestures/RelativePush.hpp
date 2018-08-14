@@ -10,11 +10,7 @@
 
 #include "Push.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Gestures
+namespace Unicorn::Xr::Gestures
 {
 	class RelativePush :
 		public std::enable_shared_from_this<RelativePush>
@@ -40,8 +36,6 @@ namespace Gestures
 			boost::signals2::scoped_connection mAbsoluteBoxChangedConnection;
 			boost::signals2::scoped_connection mOriginAbsolutePoseChangedConnection;
 	};
-}
-}
 }
 
 #endif

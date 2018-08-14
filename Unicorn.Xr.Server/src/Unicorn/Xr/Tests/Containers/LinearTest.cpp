@@ -40,15 +40,17 @@ using namespace Unicorn::Xr::Tests::Containers;
 LinearTest::LinearTest() :
 	Entity("Linear Container Test")
 {
+	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
+
 	auto superspace = yield_shared(new FreeformSpace());
-	superspace->SetSize({numeric_limits<double>::infinity(), numeric_limits<double>::infinity(), numeric_limits<double>::infinity()});
+	superspace->SetSize({ infLength, infLength, infLength });
 	superspace->SetAllowUserArrangement(true);
 
 	AddChild(superspace);
 
 	auto space0 = superspace->AddWidget(yield_shared(new LinearSpace()));
 	space0->SetAllowUserArrangement(true);
-	space0->SetPose({0.0, 0.0, -0.5});
+	space0->SetPose({ 0.0, 0.0, -0.5 });
 	space0->AddWidget(yield_shared(new Label("", "Space 0")), LinearSpace::AlongSizeMode::MaximizedManual);
 	space0->AddWidget(yield_shared(new Label("", "1")), LinearSpace::AlongSizeMode::Preferred);
 	space0->AddWidget(yield_shared(new Label("", "2")), LinearSpace::AlongSizeMode::MaximizedManual);
@@ -56,20 +58,20 @@ LinearTest::LinearTest() :
 	space0->SetSize(0.25, 0.25, 0.25);
 
 	auto space1 = superspace->AddWidget(yield_shared(new LinearSpace(ContentDirection::Next)));
-	space1->SetPose({0.5, 0.0, 0.0}, roty_quat(-acos(0.0)));
+	space1->SetPose({ 0.5, 0.0, 0.0 }, roty_quat(-acos(0.0)));
 	space1->AddWidget(yield_shared(new Label("", "0")));
 	space1->AddWidget(yield_shared(new Label("", "Space 1")));
 	space1->AddWidget(yield_shared(new Label("", "2")));
 
 	auto panel0 = superspace->AddWidget(yield_shared(new LinearPanel(ContentDirection::Next)));
 	panel0->SetAllowUserArrangement(true);
-	panel0->SetPose({-0.5, 0.0, 0.0}, roty_quat(acos(0.0)));
+	panel0->SetPose({ -0.5, 0.0, 0.0 }, roty_quat(acos(0.0)));
 	panel0->AddWidget(yield_shared(new Label("", "Panel 0")));
 	panel0->AddWidget(yield_shared(new Label("", "1")));
 	panel0->AddWidget(yield_shared(new Label("", "2")));
 
 	auto panel1 = superspace->AddWidget(yield_shared(new LinearPanel()));
-	panel1->SetPose({0.0, 0.0, 0.5}, roty_quat(2*acos(0.0)));
+	panel1->SetPose({ 0.0, 0.0, 0.5 }, roty_quat(2*acos(0.0)));
 	panel1->AddWidget(yield_shared(new Label("", "0")));
 	panel1->AddWidget(yield_shared(new Label("", "Panel 1")));
 	panel1->AddWidget(yield_shared(new Label("", "2")));

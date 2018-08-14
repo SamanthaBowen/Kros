@@ -3,11 +3,7 @@
 
 #include <type_traits>
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Typetraits
+namespace Unicorn::Utils::Typetraits
 {
 	template <typename T, typename Enable = void>
 	struct underlying_type
@@ -23,8 +19,6 @@ namespace Typetraits
 
 	template <typename T>
 	using underlying_type_t = typename underlying_type<T>::type;
-}
-}
 }
 
 #endif

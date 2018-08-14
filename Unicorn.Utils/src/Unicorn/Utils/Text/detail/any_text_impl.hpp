@@ -7,11 +7,7 @@
 #include "Unicorn/Utils/Text/segment_type.hpp"
 #include "Unicorn/Utils/Text/utf.hpp"
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Text
+namespace Unicorn::Utils::Text
 {
 	class any_text;
 
@@ -48,8 +44,6 @@ namespace Text
 				virtual any_text_iterator erase(const any_text_iterator &first, const any_text_iterator &last) = 0;
 		};
 	}
-}
-}
 }
 
 #endif

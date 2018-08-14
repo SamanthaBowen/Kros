@@ -5,11 +5,7 @@
 #include <boost/range/irange.hpp>
 #include <boost/signals2/signal.hpp>
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace ObservableContainers
+namespace Unicorn::Utils::ObservableContainers
 {
 	template <typename Container>
 	class observable_sequence_container
@@ -209,8 +205,6 @@ namespace ObservableContainers
 	{
 		return mChanged.connect(handler);
 	}
-}
-}
 }
 
 #endif

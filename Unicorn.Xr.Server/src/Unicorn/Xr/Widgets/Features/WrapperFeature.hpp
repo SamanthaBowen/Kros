@@ -3,13 +3,7 @@
 
 #include "Feature.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Features
+namespace Unicorn::Xr::Widgets::Features
 {
 	/*!
 		\brief A feature that conveniently wraps a single Widget.
@@ -28,7 +22,7 @@ namespace Features
 		protected:
 			std::shared_ptr<W> mInnerWidget;
 
-			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 	};
 
 	template <typename T, typename W>
@@ -48,13 +42,10 @@ namespace Features
 	}
 
 	template <typename T, typename W>
-	void WrapperFeature<T, W>::HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize)
+	void WrapperFeature<T, W>::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize)
 	{
 		mInnerWidget->SetSize(newSize);
 	}
-}
-}
-}
 }
 
 #endif

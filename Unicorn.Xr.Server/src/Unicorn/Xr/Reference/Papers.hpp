@@ -3,20 +3,14 @@
 
 #include "Metric.hpp"
 
-namespace Unicorn
+namespace Unicorn::Xr::Reference
 {
-	namespace Xr
+	namespace Papers
 	{
-		namespace Reference
+		namespace IsoA4
 		{
-			namespace Papers
-			{
-				namespace IsoA4
-				{
-					constexpr double Width = 210*mm;
-					constexpr double Height = 297*mm;
-				}
-			}
+			constexpr auto Width = 210*mm;
+			constexpr auto Height = 297*mm;
 		}
 	}
 }

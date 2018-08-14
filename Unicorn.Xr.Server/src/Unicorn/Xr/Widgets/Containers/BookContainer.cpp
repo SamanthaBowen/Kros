@@ -259,15 +259,15 @@ namespace
 	}
 }
 
-size_t BookContainer::GetIndexFromPosition(const vec<double, 3> &position) const
+size_t BookContainer::GetIndexFromPosition(const vec<Length, 3> &position) const
 {
 	const ContentFlow &flow = GetFlow();
 	const ContentDirection alongDir = GetDirection().GetPhysicalDirection(flow);
 	const ContentDirection depthDir = flow.GetTertiaryPhysicalDirection();
 
-	const double containerDepth = depthDir.GetAxisAlignedComponentOf(GetSize());
-	double pageAlongSize = 0;
-	double pageDepth = 0;
+	const auto containerDepth = depthDir.GetAxisAlignedComponentOf(GetSize());
+	auto pageAlongSize = 0;
+	auto pageDepth = 0;
 
 	for (const auto &widgetInfoPair : mWidgetInfos)
 	{
@@ -319,9 +319,9 @@ void BookContainer::UpdatePlacement()
 	const ContentDirection alongDir = GetDirection().GetPhysicalDirection(flow);
 	const ContentDirection depthDir = flow.GetTertiaryPhysicalDirection();
 
-	const double containerDepth = depthDir.GetAxisAlignedComponentOf(GetSize());
-	double pageAlongSize = 0;
-	double pageDepth = 0;
+	const auto containerDepth = depthDir.GetAxisAlignedComponentOf(GetSize());
+	Length pageAlongSize = 0;
+	Length pageDepth = 0;
 
 	for (const auto &widgetInfoPair : mWidgetInfos)
 	{
@@ -343,8 +343,8 @@ void BookContainer::UpdatePlacement()
 
 		if (!GetCompartment(widget)->GetGrabbed())
 		{
-			double depth;
-			double along;
+			Length depth;
+			Length along;
 
 			if (i < topPagesBeginIndex)
 			{

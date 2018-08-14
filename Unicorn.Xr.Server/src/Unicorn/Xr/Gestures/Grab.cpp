@@ -59,7 +59,8 @@ struct EntityVolumeComparer
 {
 	bool operator()(const shared_ptr<Entity> &a, const shared_ptr<Entity> &b) const
 	{
-		return std::less<double>()(a->GetGestureBoundingBox().GetVolume(), b->GetGestureBoundingBox().GetVolume());
+		return a->GetGestureBoundingBox().GetVolume() < b->GetGestureBoundingBox().GetVolume();
+		//return std::less<Volume>()(a->GetGestureBoundingBox().GetVolume(), b->GetGestureBoundingBox().GetVolume());
 	}
 };
 
@@ -102,7 +103,7 @@ AbsoluteGrab::AbsoluteGrab(const shared_ptr<Viewer> &viewer, const Sphere &spher
 {
 }
 
-AbsoluteGrab::AbsoluteGrab(const shared_ptr<Viewer> &viewer, const Pose &pose, double radius) :
+AbsoluteGrab::AbsoluteGrab(const shared_ptr<Viewer> &viewer, const Pose &pose, Length radius) :
 	AbsoluteGrab(viewer, Sphere(pose.Position, radius), pose.Orientation)
 {
 }
@@ -135,7 +136,7 @@ void AbsoluteGrab::SetPose(const Pose &pose)
 	mSphereChanged(Sphere(oldSphereCenter, mSphere.Radius), mSphere);
 }
 
-void AbsoluteGrab::SetRadius(double radius)
+void AbsoluteGrab::SetRadius(Length radius)
 {
 	const auto &oldSphereRadius = exchange(mSphere.Radius, radius);
 

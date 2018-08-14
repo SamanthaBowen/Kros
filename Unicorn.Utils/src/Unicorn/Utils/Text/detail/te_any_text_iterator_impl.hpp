@@ -4,11 +4,7 @@
 #include <memory>
 #include "any_text_iterator_impl.hpp"
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Text
+namespace Unicorn::Utils::Text
 {
 	class any_text_iterator;
 
@@ -125,8 +121,6 @@ namespace Text
 
 		};
 	}
-}
-}
 }
 
 #include "Unicorn/Utils/Text/any_text.hpp"

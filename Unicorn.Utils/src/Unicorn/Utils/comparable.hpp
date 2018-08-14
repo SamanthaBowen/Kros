@@ -3,9 +3,7 @@
 
 #include "equatable.hpp"
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	/*!
 		\brief A base class for less than and greater than comparable and polymorphic types.
@@ -84,7 +82,6 @@ namespace Utils
 		protected:
 			virtual ~comparable() = default;
 	};
-}
 }
 
 #endif

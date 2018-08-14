@@ -3,11 +3,7 @@
 
 #include "Unicorn/Xr/MovableEntity.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Reference
+namespace Unicorn::Xr::Reference
 {
 	class HumanDummy :
 		public MovableEntity
@@ -17,8 +13,6 @@ namespace Reference
 		protected:
 			virtual void HandleSceneChanged() override;
 	};
-}
-}
 }
 
 #endif

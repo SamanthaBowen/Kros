@@ -5,11 +5,7 @@
 
 #include "Unicorn/Xr/Geometry/Box.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace detail
+namespace Unicorn::Xr::detail
 {
 	class ClipNode
 	{
@@ -79,8 +75,6 @@ namespace detail
 
 		mBox = box;
 	}
-}
-}
 }
 
 #endif

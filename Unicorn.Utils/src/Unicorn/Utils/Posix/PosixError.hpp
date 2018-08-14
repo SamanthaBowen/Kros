@@ -3,11 +3,7 @@
 
 #include <stdexcept>
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Posix
+namespace Unicorn::Utils::Posix
 {
 	class PosixError :
 		std::exception
@@ -45,8 +41,6 @@ namespace Posix
 
 		return result;
 	}
-}
-}
 }
 
 #endif

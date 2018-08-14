@@ -8,11 +8,7 @@
 
 #include "segment_type.hpp"
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Text
+namespace Unicorn::Utils::Text
 {
 	namespace detail
 	{
@@ -100,8 +96,6 @@ namespace Text
 		private:
 			poly_any<detail::any_text_iterator_impl> mImpl;
 	};
-}
-}
 }
 
 #include "any_text.hpp"

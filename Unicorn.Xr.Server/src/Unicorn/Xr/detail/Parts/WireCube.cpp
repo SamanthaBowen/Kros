@@ -14,13 +14,14 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
+using namespace Unicorn::Xr::Geometry;
 
 WireCube::WireCube(Material material) :
-	WireCube(material, {1.0, 1.0, 1.0})
+	WireCube(material, { 1.0, 1.0, 1.0 })
 {
 }
 
-WireCube::WireCube(Material material, const vec<double, 3> &size) :
+WireCube::WireCube(Material material, const Size &size) :
 	MovableEntity("Wire Cube"),
 	mSize(size),
 	mMaterial(material),
@@ -29,7 +30,7 @@ WireCube::WireCube(Material material, const vec<double, 3> &size) :
 {
 }
 
-void WireCube::SetSize(const vec<double, 3> &size)
+void WireCube::SetSize(const Size &size)
 {
 	mSize = size;
 

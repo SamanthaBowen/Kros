@@ -1,40 +1,37 @@
 #ifndef Unicorn_Xr_Geometry_Ray_hpp
 #define Unicorn_Xr_Geometry_Ray_hpp
 
+#include <optional>
+
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/swizzle.hpp>
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/vec_mat_operations.hpp>
 
-#include <boost/optional.hpp>
-
+#include "Quantities.hpp"
 #include "Box.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Geometry
+namespace Unicorn::Xr::Geometry
 {
 	struct Ray
 	{
-		boost::qvm::vec<double, 3> Start;
-		boost::qvm::vec<double, 3> Direction;
+		boost::qvm::vec<Length, 3> Start;
+		boost::qvm::vec<Length, 3> Direction;
 
 		Ray() :
-			Start(boost::qvm::zero_vec<double, 3>()),
-			Direction(boost::qvm::zero_vec<double, 3>())
+			Start(boost::qvm::zero_vec<Length, 3>()),
+			Direction(boost::qvm::zero_vec<Length, 3>())
 		{
 		}
 
-		Ray(boost::qvm::vec<double, 3> &&start, boost::qvm::vec<double, 3> &&direction) :
+		Ray(boost::qvm::vec<Length, 3> &&start, boost::qvm::vec<Length, 3> &&direction) :
 			Start(std::move(start)),
 			Direction(std::move(direction))
 		{
 		}
 
-		boost::optional<double> Intersects(const Box &box) const;
+		std::optional<double> Intersects(const Box &box) const;
 	};
 
 	inline Ray operator*(const boost::qvm::mat<double, 4, 4> &left, const Ray &right)
@@ -51,8 +48,6 @@ namespace Geometry
 	{
 		return Ray(left * right.Start, left * right.Direction);
 	}
-}
-}
 }
 
 #endif

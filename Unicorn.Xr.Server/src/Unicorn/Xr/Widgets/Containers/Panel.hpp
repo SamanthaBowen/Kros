@@ -24,7 +24,7 @@ namespace Containers
 
 	inline void Panel::Constrict(Geometry::Box &box) const
 	{
-		double containerDepthHalf = Z(GetSize())/2;
+		const auto containerDepthHalf = Z(GetSize())/2;
 
 		X(box.Pose.Orientation) = 0;
 		Y(box.Pose.Orientation) = 0;

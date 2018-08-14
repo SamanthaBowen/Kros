@@ -23,9 +23,7 @@ namespace Ogre
 	class SceneNode;
 }
 
-namespace Unicorn
-{
-namespace Xr
+namespace Unicorn::Xr
 {
 	class Root;
 	class XrSession;
@@ -72,13 +70,10 @@ namespace Xr
 	namespace Widgets
 	{
 		// TODO: Don't require friending ScrollableContainer to let it clip.
-		namespace Containers
-		{
-		namespace detail
+		namespace Containers::detail
 		{
 			template <typename BaseContainer>
 			class ScrollableContainer;
-		}
 		}
 
 		// TODO: Yeah, idk what to do to isolate OGRE from BasicTextFeature.
@@ -178,7 +173,8 @@ namespace Xr
 			template <typename Func>
 			void RemovePoseChangedHandler(Func &&func) { mPoseChanged.disconnect(func); }
 
-			const boost::qvm::vec<double, 3> &GetPosition() const;
+			const boost::qvm::vec<Pose::Length, 3> &GetPosition() const;
+			boost::qvm::vec<double, 3> GetPositionInMeters() const;
 			boost::qvm::quat<double> GetOrientation() const;
 
 			Pose GetAbsolutePose() const;
@@ -188,7 +184,7 @@ namespace Xr
 			template <typename Func>
 			void RemoveAbsolutePoseChangedHandler(Func &&func) { mAbsolutePoseChanged.disconnect(func); }
 
-			boost::qvm::vec<double, 3> GetAbsolutePosition() const;
+			boost::qvm::vec<Pose::Length, 3> GetAbsolutePosition() const;
 			boost::qvm::quat<double> GetAbsoluteOrientation() const;
 
 			boost::qvm::mat<double, 4, 4> GetSelfToWorldTransformationMatrix() const;
@@ -239,12 +235,12 @@ namespace Xr
 			void RemoveChildRemovedHandler(Func &&func) { mChildRemoved.disconnect(func); }
 
 			void SetPose(const Pose &pose);
-			void SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation);
-			void SetPose(const boost::qvm::vec<double, 3> position);
-			void SetPose(double x, double y, double z);
+			// TODO: ? void SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation);
+			// TODO: ? void SetPose(const boost::qvm::vec<double, 3> position);
+			// TODO: ? void SetPose(double x, double y, double z);
 
-			void SetPosition(const boost::qvm::vec<double, 3> &position);
-			void SetPosition(double x, double y, double z);
+			void SetPosition(const boost::qvm::vec<Pose::Length, 3> &position);
+			// TODO: ? void SetPosition(double x, double y, double z);
 			void SetOrientation(const boost::qvm::quat<double> &orientation);
 			void SetAbsoluteOrientation(const boost::qvm::quat<double> &orientation);
 
@@ -332,6 +328,7 @@ namespace Xr
 		return mPose;
 	}
 
+	/* TODO: ?
 	inline void Entity::SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation)
 	{
 		SetPose(Pose(position, orientation));
@@ -344,23 +341,31 @@ namespace Xr
 
 	inline void Entity::SetPose(double x, double y, double z)
 	{
-		SetPose({{x, y, z}});
+		SetPose({ x, y, z });
 	}
+	*/
 
-	inline const boost::qvm::vec<double, 3> &Entity::GetPosition() const
+	inline const boost::qvm::vec<Pose::Length, 3> &Entity::GetPosition() const
 	{
 		return GetPose().Position;
 	}
 
-	inline void Entity::SetPosition(const boost::qvm::vec<double, 3> &position)
+	inline boost::qvm::vec<double, 3> Entity::GetPositionInMeters() const
+	{
+		return GetPose().GetPositionInMeters();
+	}
+
+	inline void Entity::SetPosition(const boost::qvm::vec<Pose::Length, 3> &position)
 	{
 		SetPose(Pose(position, mPose.Orientation));
 	}
 
+	/* TODO: ?
 	inline void Entity::SetPosition(double x, double y, double z)
 	{
 		SetPosition({{x, y, z}});
 	}
+	*/
 
 	inline boost::qvm::quat<double> Entity::GetOrientation() const
 	{
@@ -371,7 +376,6 @@ namespace Xr
 	{
 		SetPose(Pose(mPose.Position, orientation));
 	}
-}
 }
 
 #endif

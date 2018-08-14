@@ -9,11 +9,7 @@
 #include "ContentFlow.hpp"
 #include "ContentLinearPosition.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Flow
+namespace Unicorn::Xr::Flow
 {
 	//! \brief The coordinate system used by ContentAlignment.
 	enum class ContentAlignmentMode
@@ -125,8 +121,6 @@ namespace Flow
 				throw std::invalid_argument("Invalid Content Alignment Mode (not listed in enum)");
 		}
 	}
-}
-}
 }
 
 #endif

@@ -4,9 +4,7 @@
 #include <memory>
 #include <stdexcept>
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	/*!
 		\brief A base class that create its own `shared_ptr`.
@@ -129,7 +127,6 @@ namespace Utils
 	{
 		return std::static_pointer_cast<T>(obj->yield_shared_from_this());
 	}
-}
 }
 
 #endif

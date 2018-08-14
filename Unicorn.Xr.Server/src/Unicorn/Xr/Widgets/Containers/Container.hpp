@@ -87,15 +87,26 @@ namespace Widgets
 
 				std::shared_ptr<Compartment> GetCompartment(const std::shared_ptr<Widget> &widget);
 				Geometry::Box GetArrangementBox(const std::shared_ptr<Widget> &widget) const;
-				boost::qvm::vec<double, 3> GetMinimumArrangementSize(const std::shared_ptr<Widget> &widget) const;
-				boost::qvm::vec<double, 3> GetPreferredArrangementSize(const std::shared_ptr<Widget> &widget) const;
-				boost::qvm::vec<double, 3> GetMaximumArrangementSize(const std::shared_ptr<Widget> &widget) const;
+				boost::qvm::vec<Geometry::Length, 3> GetMinimumArrangementSize(const std::shared_ptr<Widget> &widget) const;
+				boost::qvm::vec<Geometry::Length, 3> GetPreferredArrangementSize(const std::shared_ptr<Widget> &widget) const;
+				boost::qvm::vec<Geometry::Length, 3> GetMaximumArrangementSize(const std::shared_ptr<Widget> &widget) const;
 
 				void SetArrangementBox(const std::shared_ptr<Widget> &widget, const Geometry::Box &box);
-				void SetArrangementBox(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &position, const boost::qvm::vec<double, 3> &size);
+
+				void SetArrangementBox
+				(
+					const std::shared_ptr<Widget> &widget,
+					const boost::qvm::vec<Geometry::Length, 3> &position, const boost::qvm::vec<Geometry::Length, 3> &size
+				);
+
 				void SetArrangementPose(const std::shared_ptr<Widget> &widget, const Pose &pose);
-				void SetArrangementSize(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &size);
-				void SetArrangementSize(const std::shared_ptr<Widget> &widget, std::optional<double> width, std::optional<double> height, std::optional<double> depth);
+				void SetArrangementSize(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<Geometry::Length, 3> &size);
+
+				void SetArrangementSize
+				(
+					const std::shared_ptr<Widget> &widget,
+					std::optional<Geometry::Length> width, std::optional<Geometry::Length> height, std::optional<Geometry::Length> depth
+				);
 
 				void AddWidgetInternal(const std::shared_ptr<Widget> &widget);
 				void RemoveWidgetInternal(const std::shared_ptr<Widget> &widget);

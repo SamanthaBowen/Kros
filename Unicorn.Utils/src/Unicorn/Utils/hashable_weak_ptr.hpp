@@ -4,9 +4,7 @@
 #include <memory>
 #include <stdexcept>
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	template <typename T>
 	class hashable_weak_ptr
@@ -57,7 +55,6 @@ namespace Utils
 	{
 		return obj.hash_code();
 	}
-}
 }
 
 namespace std

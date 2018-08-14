@@ -3,9 +3,7 @@
 
 #include "Entity.hpp"
 
-namespace Unicorn
-{
-namespace Xr
+namespace Unicorn::Xr
 {
 	/*!
 		\brief Base class of non-Widget entities that can be moved around by the programmer.
@@ -24,7 +22,6 @@ namespace Xr
 			using Entity::SetOrientation;
 			using Entity::SetAbsoluteOrientation;
 	};
-}
 }
 
 #endif

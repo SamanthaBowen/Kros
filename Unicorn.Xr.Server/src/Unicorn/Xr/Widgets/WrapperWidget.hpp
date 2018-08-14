@@ -23,7 +23,7 @@ namespace Widgets
 		protected:
 			std::shared_ptr<W> mInnerWidget;
 
-			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+			virtual void HandleSizeChanged(const boost::qvm::vec<Geometry::Length, 3> &oldSize, const boost::qvm::vec<Geometry::Length, 3> &newSize) override;
 	};
 
 	template <typename W>
@@ -43,7 +43,7 @@ namespace Widgets
 	}
 
 	template <typename W>
-	void WrapperWidget<W>::HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize)
+	void WrapperWidget<W>::HandleSizeChanged(const boost::qvm::vec<Geometry::Length, 3> &oldSize, const boost::qvm::vec<Geometry::Length, 3> &newSize)
 	{
 		mInnerWidget->SetSize(newSize);
 	}

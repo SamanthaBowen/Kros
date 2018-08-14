@@ -5,11 +5,7 @@
 
 #include "Functions.hpp"
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Math
+namespace Unicorn::Utils::Math
 {
 	template <typename T>
 	class approximate
@@ -153,8 +149,6 @@ namespace Math
 	{
 		return rhs.right_hand_product(lhs);
 	}
-}
-}
 }
 
 #endif

@@ -5,9 +5,7 @@
 
 #include "hasher.hpp"
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	namespace detail
 	{
@@ -84,7 +82,6 @@ namespace Utils
 
 		return seed;
 	}
-}
 }
 
 #endif

@@ -3,9 +3,7 @@
 
 #include <memory>
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	/*!
 		\brief A base class for cloneable polymorphic types.
@@ -72,7 +70,6 @@ namespace Utils
 				return std::unique_ptr<T>(std::move(*this).clone());
 			}
 	};
-}
 }
 
 #endif

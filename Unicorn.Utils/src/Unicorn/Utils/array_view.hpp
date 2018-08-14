@@ -3,9 +3,7 @@
 
 #include "array_proxy.hpp"
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	template <typename T>
 	class array_view :
@@ -47,7 +45,6 @@ namespace Utils
 		array_proxy<const T>(obj)
 	{
 	}
-}
 }
 
 #endif

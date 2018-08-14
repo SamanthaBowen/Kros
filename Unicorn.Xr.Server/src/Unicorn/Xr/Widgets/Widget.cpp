@@ -9,6 +9,8 @@
 #include "Unicorn/Xr/Gestures/Pointing.hpp"
 #include "Unicorn/Xr/Gestures/Touch.hpp"
 
+#include "Unicorn/Xr/Reference/Metric.hpp"
+
 using namespace std;
 
 using boost::algorithm::clamp;
@@ -30,12 +32,17 @@ Widget::Widget() :
 {
 }
 
+namespace
+{
+	constexpr auto inf = numeric_limits<double>::infinity();
+}
+
 Widget::Widget(const utf8 &name) :
 	Entity(name),
 	mSize({0, 0, 0}),
-	mSizeMinimum({0.0, 0.0, 0.0}),
-	mSizePreferred({0.04, 0.04, 0.04}),
-	mSizeMaximum({numeric_limits<double>::infinity(), numeric_limits<double>::infinity(), numeric_limits<double>::infinity()}),
+	mSizeMinimum({ 0.0*m, 0.0*m, 0.0*m }),
+	mSizePreferred({ 0.04*m, 0.04*m, 0.04*m }),
+	mSizeMaximum({ inf*m, inf*m, inf*m }),
 	mIsAutoSized(true),
 	mPointingCount(0),
 	mTouchCount(0)
@@ -88,7 +95,7 @@ void Widget::SetAbsoluteOrientation(const quat<double> &orientation)
 		SetOrientation(orientation);
 }
 
-void Widget::SetSize(const vec<double, 3> &size)
+void Widget::SetSize(const vec<Length, 3> &size)
 {
 	if (auto container = GetContainer())
 	{
@@ -106,7 +113,7 @@ void Widget::SetSize(const vec<double, 3> &size)
 	SetSizeInternal(size);
 }
 
-void Widget::SetSize(optional<double> width, optional<double> height, optional<double> depth)
+void Widget::SetSize(optional<Length> width, optional<Length> height, optional<Length> depth)
 {
 	if (auto container = GetContainer())
 	{
@@ -134,7 +141,7 @@ void Widget::SetSize(optional<double> width, optional<double> height, optional<d
 	);
 }
 
-void Widget::SetSizeInternal(const vec<double, 3> &size)
+void Widget::SetSizeInternal(const vec<Length, 3> &size)
 {
 	vec<double, 3> oldSize = exchange(mSize, size);
 
@@ -153,7 +160,7 @@ void Widget::SetSizeInternal(const vec<double, 3> &size)
 
 namespace
 {
-	inline bool IsClamped(const vec<double, 3> &size, const vec<double, 3> &minSize, const vec<double, 3> &maxSize)
+	inline bool IsClamped(const vec<Length, 3> &size, const vec<Length, 3> &minSize, const vec<Length, 3> &maxSize)
 	{
 		return
 			((X(minSize) <= X(size)) and (X(size) <= X(maxSize))) and
@@ -164,9 +171,9 @@ namespace
 
 void Widget::SetSizeSpecs(const SizeSpecs &sizeSpecs)
 {
-	vec<double, 3> oldSizeMinimum = exchange(mSizeMinimum, sizeSpecs.Minimum);
-	vec<double, 3> oldSizeMaximum = exchange(mSizeMaximum, sizeSpecs.Maximum);
-	vec<double, 3> oldSizePreferred = exchange(mSizePreferred, sizeSpecs.Preferred);
+	vec<Length, 3> oldSizeMinimum = exchange(mSizeMinimum, sizeSpecs.Minimum);
+	vec<Length, 3> oldSizeMaximum = exchange(mSizeMaximum, sizeSpecs.Maximum);
+	vec<Length, 3> oldSizePreferred = exchange(mSizePreferred, sizeSpecs.Preferred);
 
 	//if (mDebugSizeBox)
 	//	mDebugSizeBox->SetScale(mSizePreferred);
@@ -190,7 +197,7 @@ void Widget::SetSizeSpecs(const SizeSpecs &sizeSpecs)
 	);
 }
 
-void Widget::SetMinimumSize(const vec<double, 3> &minimumSize)
+void Widget::SetMinimumSize(const vec<Length, 3> &minimumSize)
 {
 	vec<double, 3> oldSizeMinimum = exchange(mSizeMinimum, minimumSize);
 
@@ -207,7 +214,7 @@ void Widget::SetMinimumSize(const vec<double, 3> &minimumSize)
 	);
 }
 
-void Widget::SetMaximumSize(const vec<double, 3> &maximumSize)
+void Widget::SetMaximumSize(const vec<Length, 3> &maximumSize)
 {
 	vec<double, 3> oldSizeMaximum = exchange(mSizeMaximum, maximumSize);
 
@@ -224,7 +231,7 @@ void Widget::SetMaximumSize(const vec<double, 3> &maximumSize)
 	);
 }
 
-void Widget::SetPreferredSize(const vec<double, 3> &preferredSize)
+void Widget::SetPreferredSize(const vec<Length, 3> &preferredSize)
 {
 	vec<double, 3> oldSizePreferred = exchange(mSizePreferred, preferredSize);
 

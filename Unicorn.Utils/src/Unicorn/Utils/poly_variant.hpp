@@ -4,9 +4,7 @@
 #include <algorithm>
 #include <type_traits>
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	namespace detail
 	{
@@ -145,7 +143,6 @@ namespace Utils
 	{
 		return reinterpret_cast<const Base*>(&mStorage);
 	}
-}
 }
 
 #endif

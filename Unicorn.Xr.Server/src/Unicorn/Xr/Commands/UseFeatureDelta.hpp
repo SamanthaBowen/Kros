@@ -6,11 +6,7 @@
 
 #include "Unicorn/Xr/Widgets/Features/Feature.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Commands
+namespace Unicorn::Xr::Commands
 {
 	template <typename TFeature>
 	class UseFeatureDelta :
@@ -24,8 +20,6 @@ namespace Commands
 		private:
 			std::weak_ptr<TFeature> mFeature;
 	};
-}
-}
 }
 
 #endif

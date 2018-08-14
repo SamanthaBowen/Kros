@@ -50,18 +50,18 @@ namespace Xr
 				std::shared_ptr<Containers::Container> GetContainer();
 
 				void SetPose(const Pose &pose);
-				void SetPose(const boost::qvm::vec<double, 3> position);
-				void SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation);
+				// TODO: ? void SetPose(const boost::qvm::vec<double, 3> position);
+				// TODO: ? void SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation);
 				void SetPose(double x, double y, double z);
 
-				void SetPosition(const boost::qvm::vec<double, 3> &position);
-				void SetPosition(double x, double y, double z);
+				void SetPosition(const boost::qvm::vec<Geometry::Length, 3> &position);
+				// TODO: ? void SetPosition(double x, double y, double z);
 				void SetOrientation(const boost::qvm::quat<double> &orientation);
 				void SetAbsoluteOrientation(const boost::qvm::quat<double> &orientation);
 
-				const boost::qvm::vec<double, 3> &GetSize() const;			//!< \return This widgets's size.
-				void SetSize(const boost::qvm::vec<double, 3> &size);		//!< \brief Set this widgets's size.
-				void SetSize(double width, double height, double depth);	//!< \brief Set this widgets's size.
+				const boost::qvm::vec<Geometry::Length, 3> &GetSize() const;			//!< \return This widgets's size.
+				void SetSize(const boost::qvm::vec<Geometry::Length, 3> &size);		//!< \brief Set this widgets's size.
+				// TODO: ? void SetSize(double width, double height, double depth);	//!< \brief Set this widgets's size.
 
 				template <typename Func>
 				boost::signals2::connection AddSizeChangedHandler(Func &&func) { return mSizeChanged.connect(func); }
@@ -69,8 +69,8 @@ namespace Xr
 				void RemoveSizeChangedHandler(Func &&func) { mSizeChanged.disconnect(func); }
 
 				SizeSpecs GetSizeSpecs() const;								//!< \return This widgets's minimum, preferred, and maximum sizes.
-				const boost::qvm::vec<double, 3> &GetMinimumSize() const;	//!< \return This widgets's minimum size.
-				const boost::qvm::vec<double, 3> &GetMaximumSize() const;	//!< \return This widgets's maximum size.
+				const boost::qvm::vec<Geometry::Length, 3> &GetMinimumSize() const;	//!< \return This widgets's minimum size.
+				const boost::qvm::vec<Geometry::Length, 3> &GetMaximumSize() const;	//!< \return This widgets's maximum size.
 
 				/*!
 					\brief Gets this widget's preferred size.
@@ -80,7 +80,7 @@ namespace Xr
 
 					\return This widgets's preferred size.
 				*/
-				const boost::qvm::vec<double, 3> &GetPreferredSize() const;
+				const boost::qvm::vec<Geometry::Length, 3> &GetPreferredSize() const;
 
 				bool GetIsAutoSized() const;			//!< \return Whether this widget's size is automatically set.
 
@@ -135,17 +135,26 @@ namespace Xr
 				void SetDebugSizeBoxVisible(bool debugSizeBoxVisible);
 			protected:
 				void SetSizeSpecs(const SizeSpecs &sizeSpecs);
-				void SetMinimumSize(const boost::qvm::vec<double, 3> &minimumSize);
-				void SetMinimumSize(double minimumWidth, double minimumHeight, double minimumDepth);
-				void SetMaximumSize(const boost::qvm::vec<double, 3> &maximumSize);
-				void SetMaximumSize(double maximumWidth, double maximumHeight, double maximumDepth);
-				void SetPreferredSize(const boost::qvm::vec<double, 3> &preferredSize);
-				void SetPreferredSize(double preferredWidth, double preferredHeight, double preferredDepth);
+				void SetMinimumSize(const boost::qvm::vec<Geometry::Length, 3> &minimumSize);
+				// TODO: ? void SetMinimumSize(double minimumWidth, double minimumHeight, double minimumDepth);
+				void SetMaximumSize(const boost::qvm::vec<Geometry::Length, 3> &maximumSize);
+				// TODO: ? void SetMaximumSize(double maximumWidth, double maximumHeight, double maximumDepth);
+				void SetPreferredSize(const boost::qvm::vec<Geometry::Length, 3> &preferredSize);
+				// TODO: ? void SetPreferredSize(double preferredWidth, double preferredHeight, double preferredDepth);
 
 				bool GetIsBeingTouched() const;
 
-				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) {}
-				virtual void HandlePreferredSizeChanged(const boost::qvm::vec<double, 3> &oldPreferredSize, const boost::qvm::vec<double, 3> &newPreferredSize) {}
+				virtual void HandleSizeChanged
+				(
+					const boost::qvm::vec<Geometry::Length, 3> &oldSize,
+					const boost::qvm::vec<Geometry::Length, 3> &newSize
+				) {}
+
+				virtual void HandlePreferredSizeChanged
+				(
+					const boost::qvm::vec<Geometry::Length, 3> &oldPreferredSize,
+					const boost::qvm::vec<Geometry::Length, 3> &newPreferredSize
+				) {}
 
 				virtual void HandlePointingStarted();
 				virtual void HandlePointingEnded();
@@ -161,7 +170,12 @@ namespace Xr
 				using Entity::SetOrientation;
 				using Entity::SetAbsoluteOrientation;
 
-				void SetSize(std::optional<double> width, std::optional<double> height, std::optional<double> depth);
+				void SetSize
+				(
+					std::optional<Geometry::Length> width,
+					std::optional<Geometry::Length> height,
+					std::optional<Geometry::Length> depth
+				);
 
 				struct GestureSubscription
 				{
@@ -172,16 +186,16 @@ namespace Xr
 
 				boost::signals2::scoped_connection mParentChangedConnection;
 
-				boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)> mSizeChanged;
-				boost::qvm::vec<double, 3> mSize;
+				boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)> mSizeChanged;
+				boost::qvm::vec<Geometry::Length, 3> mSize;
 
 				boost::signals2::signal<void (const SizeSpecs &, const SizeSpecs &)> mSizeSpecsChanged;
-				boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)> mSizeMinimumChanged;
-				boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)> mSizePreferredChanged;
-				boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)> mSizeMaximumChanged;
-				boost::qvm::vec<double, 3> mSizeMinimum;
-				boost::qvm::vec<double, 3> mSizePreferred;
-				boost::qvm::vec<double, 3> mSizeMaximum;
+				boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)> mSizeMinimumChanged;
+				boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)> mSizePreferredChanged;
+				boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)> mSizeMaximumChanged;
+				boost::qvm::vec<Geometry::Length, 3> mSizeMinimum;
+				boost::qvm::vec<Geometry::Length, 3> mSizePreferred;
+				boost::qvm::vec<Geometry::Length, 3> mSizeMaximum;
 
 				boost::signals2::signal<void (bool, bool)> mIsAutoSizedChanged;
 				bool mIsAutoSized;
@@ -209,6 +223,7 @@ namespace Xr
 				virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture) override final;
 		};
 
+		/* TODO: ?
 		inline void Widget::SetPose(const boost::qvm::vec<double, 3> position)
 		{
 			SetPose(Pose(position));
@@ -223,31 +238,36 @@ namespace Xr
 		{
 			SetPose({x, y, z});
 		}
+		*/
 
-		inline void Widget::SetPosition(const boost::qvm::vec<double, 3> &position)
+		inline void Widget::SetPosition(const boost::qvm::vec<Geometry::Length, 3> &position)
 		{
 			SetPose(Pose(position, GetOrientation()));
 		}
 
+		/* TODO: ?
 		inline void Widget::SetPosition(double x, double y, double z)
 		{
 			SetPosition({{x, y, z}});
 		}
+		*/
 
 		inline void Widget::SetOrientation(const boost::qvm::quat<double> &orientation)
 		{
 			SetPose(Pose(GetPosition(), orientation));
 		}
 
-		inline const boost::qvm::vec<double, 3> &Widget::GetSize() const
+		inline const boost::qvm::vec<Geometry::Length, 3> &Widget::GetSize() const
 		{
 			return mSize;
 		}
 
+		/* TODO: ?
 		inline void Widget::SetSize(double width, double height, double depth)
 		{
 			SetSize(boost::qvm::vec<double, 3>{{width, height, depth}});
 		}
+		*/
 
 		inline SizeSpecs Widget::GetSizeSpecs() const
 		{
@@ -260,17 +280,17 @@ namespace Xr
 				);
 		}
 
-		inline const boost::qvm::vec<double, 3> &Widget::GetMinimumSize() const
+		inline const boost::qvm::vec<Geometry::Length, 3> &Widget::GetMinimumSize() const
 		{
 			return mSizeMinimum;
 		}
 
-		inline const boost::qvm::vec<double, 3> &Widget::GetMaximumSize() const
+		inline const boost::qvm::vec<Geometry::Length, 3> &Widget::GetMaximumSize() const
 		{
 			return mSizeMaximum;
 		}
 
-		inline const boost::qvm::vec<double, 3> &Widget::GetPreferredSize() const
+		inline const boost::qvm::vec<Geometry::Length, 3> &Widget::GetPreferredSize() const
 		{
 			return mSizePreferred;
 		}
@@ -280,6 +300,7 @@ namespace Xr
 			return mIsAutoSized;
 		}
 
+		/* TODO: ?
 		inline void Widget::SetMinimumSize(double minimumWidth, double minimumHeight, double minimumDepth)
 		{
 			SetMinimumSize({minimumWidth, minimumHeight, minimumDepth});
@@ -294,6 +315,7 @@ namespace Xr
 		{
 			SetPreferredSize({preferredWidth, preferredHeight, preferredDepth});
 		}
+		*/
 	}
 }
 }

@@ -6,92 +6,78 @@
 
 #include "Unicorn/Utils/Text/segment_type.hpp"
 
-namespace Unicorn
+namespace Unicorn::Utils::Text::Concepts
 {
-namespace Utils
-{
-namespace Text
-{
-	namespace Concepts
+	template <typename Text>
+	struct text;
+
+	template <typename TextIter>
+	struct has_get_codepoint
 	{
-		template <typename Text>
-		struct text;
-	}
+		static char32_t apply(const TextIter &iter) { return iter.get_codepoint(); }
+	};
 
-	namespace Concepts
+	template <typename TextIter, typename Text>
+	struct has_get_character
 	{
-		template <typename TextIter>
-		struct has_get_codepoint
-		{
-			static char32_t apply(const TextIter &iter) { return iter.get_codepoint(); }
-		};
+		static Text apply(const TextIter &iter);
+	};
 
-		template <typename TextIter, typename Text>
-		struct has_get_character
-		{
-			static Text apply(const TextIter &iter);
-		};
+	template <typename TextIter>
+	struct has_offset
+	{
+		static TextIter &apply(TextIter &iter, segment_type segmentType, size_t amount) { return iter.offset(segmentType, amount); }
+	};
 
-		template <typename TextIter>
-		struct has_offset
-		{
-			static TextIter &apply(TextIter &iter, segment_type segmentType, size_t amount) { return iter.offset(segmentType, amount); }
-		};
+	template <typename TextIter>
+	struct has_get_codeunit_index
+	{
+		static size_t apply(const TextIter &iter) { return iter.get_codeunit_index(); }
+	};
 
-		template <typename TextIter>
-		struct has_get_codeunit_index
-		{
-			static size_t apply(const TextIter &iter) { return iter.get_codeunit_index(); }
-		};
+	template <typename TextIter>
+	struct has_get_codepoint_index
+	{
+		static size_t apply(const TextIter &iter) { return iter.get_codepoint_index(); }
+	};
 
-		template <typename TextIter>
-		struct has_get_codepoint_index
-		{
-			static size_t apply(const TextIter &iter) { return iter.get_codepoint_index(); }
-		};
+	template <typename TextIter>
+	struct has_get_character_index
+	{
+		static size_t apply(const TextIter &iter) { return iter.get_character_index(); }
+	};
 
-		template <typename TextIter>
-		struct has_get_character_index
-		{
-			static size_t apply(const TextIter &iter) { return iter.get_character_index(); }
-		};
+	template <typename TextIter>
+	struct has_get_line_index
+	{
+		static size_t apply(const TextIter &iter) { return iter.get_line_index(); }
+	};
 
-		template <typename TextIter>
-		struct has_get_line_index
-		{
-			static size_t apply(const TextIter &iter) { return iter.get_line_index(); }
-		};
+	template <typename TextIter>
+	struct has_get_linechar_index
+	{
+		static size_t apply(const TextIter &iter) { return iter.get_linechar_index(); }
+	};
 
-		template <typename TextIter>
-		struct has_get_linechar_index
-		{
-			static size_t apply(const TextIter &iter) { return iter.get_linechar_index(); }
-		};
-
-		template <typename TextIter, typename Text>
-		struct text_iterator :
-			boost::mpl::vector
-			<
-				boost::type_erasure::copy_constructible<TextIter>,
-				boost::type_erasure::equality_comparable<TextIter>,
-				has_get_codepoint<TextIter>,
-				has_get_character<TextIter, Text>,
-				has_offset<TextIter>,
-				has_get_codeunit_index<TextIter>,
-				has_get_codepoint_index<TextIter>,
-				has_get_character_index<TextIter>,
-				has_get_line_index<TextIter>,
-				has_get_linechar_index<TextIter>
-			>
-		{};
-	}
-}
-}
+	template <typename TextIter, typename Text>
+	struct text_iterator :
+		boost::mpl::vector
+		<
+			boost::type_erasure::copy_constructible<TextIter>,
+			boost::type_erasure::equality_comparable<TextIter>,
+			has_get_codepoint<TextIter>,
+			has_get_character<TextIter, Text>,
+			has_offset<TextIter>,
+			has_get_codeunit_index<TextIter>,
+			has_get_codepoint_index<TextIter>,
+			has_get_character_index<TextIter>,
+			has_get_line_index<TextIter>,
+			has_get_linechar_index<TextIter>
+		>
+	{};
 }
 
-namespace boost
-{
-namespace type_erasure
+namespace boost::type_erasure
 {
 	template <typename TextIter, typename Base>
 	struct concept_interface<Unicorn::Utils::Text::Concepts::has_get_codepoint<TextIter>, Base, TextIter> :
@@ -169,7 +155,6 @@ namespace type_erasure
 			return call(Unicorn::Utils::Text::Concepts::has_get_linechar_index<TextIter>(), *this);
 		}
 	};
-}
 }
 
 #include "text.hpp"

@@ -6,11 +6,7 @@
 
 #include "Unicorn/Xr/Widgets/Features/Feature.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Commands
+namespace Unicorn::Xr::Commands
 {
 	template <typename T>
 	class UseFeatureDelta;
@@ -39,8 +35,6 @@ namespace Commands
 		mTarget(target)
 	{
 	}
-}
-}
 }
 
 #include "UseFeatureDelta.hpp"

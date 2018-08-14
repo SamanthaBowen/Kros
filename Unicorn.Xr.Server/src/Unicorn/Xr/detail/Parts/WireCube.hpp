@@ -6,47 +6,40 @@
 #include "Unicorn/Xr/MovableEntity.hpp"
 #include "Unicorn/Xr/detail/Material.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace detail
-{
-namespace Parts
+namespace Unicorn::Xr::detail::Parts
 {
 	class WireCube :
 		public MovableEntity
 	{
 		public:
 			explicit WireCube(detail::Material material);
-			explicit WireCube(detail::Material material, const boost::qvm::vec<double, 3> &size);
+			explicit WireCube(detail::Material material, const Geometry::Size &size);
 
-			const boost::qvm::vec<double, 3> &GetSize() const;
-			void SetSize(const boost::qvm::vec<double, 3> &size);
-			void SetSize(double width, double height, double depth);
+			const Geometry::Size &GetSize() const;
+			void SetSize(const Geometry::Size &size);
+			// TODO: ? void SetSize(double width, double height, double depth);
 			void SetMaterial(detail::Material material);
 		protected:
 			virtual void HandleSceneChanged() override;
 		private:
-			boost::qvm::vec<double, 3> mSize;
+			Geometry::Size mSize;
 			detail::Material mMaterial;
 
 			Ogre::SceneNode *mOgreInner;
 			Ogre::Entity *mOgreEntity;
 	};
 
-	inline const boost::qvm::vec<double, 3> &WireCube::GetSize() const
+	inline const Geometry::Size &WireCube::GetSize() const
 	{
 		return mSize;
 	}
 
+	/* TODO: ?
 	inline void WireCube::SetSize(double width, double height, double depth)
 	{
 		SetSize(boost::qvm::vec<double, 3>{width, height, depth});
 	}
-}
-}
-}
+	*/
 }
 
 #endif

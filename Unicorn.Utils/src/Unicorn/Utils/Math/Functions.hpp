@@ -1,11 +1,7 @@
 #ifndef Unicorn_Utils_Math_Functions_hpp
 #define Unicorn_Utils_Math_Functions_hpp
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Math
+namespace Unicorn::Utils::Math
 {
 	/*!
 		\brief Retrieve the sign of a number.
@@ -40,8 +36,6 @@ namespace Math
 	{
 		return (num/den) + sign(num % den);
 	}
-}
-}
 }
 
 #endif

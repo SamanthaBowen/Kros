@@ -39,7 +39,7 @@ namespace Xr
 
 				std::pair<std::shared_ptr<RulerEnd>, std::shared_ptr<RulerEnd>> GetEnds();
 			protected:
-				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 				virtual void HandleThemeChanged() override;
 			private:
 				std::shared_ptr<detail::Parts::Cube> mCube;

@@ -8,11 +8,7 @@
 #include "ContentLinearDirection.hpp"
 #include "ContentOrientation.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Flow
+namespace Unicorn::Xr::Flow
 {
 	class ContentFlow;
 
@@ -81,16 +77,10 @@ namespace Flow
 			double &GetAxisAlignedComponentOf(boost::qvm::vec<double, 3> &v) const;
 	};
 }
-}
-}
 
 #include "ContentFlow.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Flow
+namespace Unicorn::Xr::Flow
 {
 	inline constexpr const ContentDirection ContentDirection::Up =
 		ContentDirection
@@ -438,8 +428,6 @@ namespace Flow
 
 		throw std::logic_error("Invalid Flow Direction Axis (not listed in enum)");
 	}
-}
-}
 }
 
 #endif

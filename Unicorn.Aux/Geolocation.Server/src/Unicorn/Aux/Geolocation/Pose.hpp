@@ -18,97 +18,89 @@
 #include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/vec_operations.hpp>
 
-#include <boost/units/quantity.hpp>
-#include <boost/units/systems/si/length.hpp>
-
 #include <Unicorn/Utils/Math/BoostExtension/qvm_units.hpp>
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Geolocation
+namespace Unicorn::Aux::Geolocation
 {
 	/*!
 		\brief Represents a position and orientation.
 	*/
 	struct Pose
 	{
-		public:
-			using Length = boost::units::quantity<boost::units::si::length>;
+		using Length = boost::units::quantity<boost::units::si::length>;
 
-			Pose() :
-				Pose(boost::qvm::zero_vec<Length, 3>(), boost::qvm::identity_quat<double>())
-			{
-			}
+		boost::qvm::vec<Length, 3> Position;
+		boost::qvm::quat<double> Orientation;
 
-			explicit Pose(const boost::qvm::vec<Length, 3> &position, const boost::qvm::quat<double> &orientation) :
-				Position(position),
-				Orientation(orientation)
-			{
-			}
+		Pose() :
+			Pose(boost::qvm::zero_vec<Length, 3>(), boost::qvm::identity_quat<double>())
+		{
+		}
 
-			explicit Pose(const boost::qvm::vec<Length, 3> &position) :
-				Pose(position, boost::qvm::identity_quat<double>())
-			{
-			}
+		explicit Pose(const boost::qvm::vec<Length, 3> &position, const boost::qvm::quat<double> &orientation) :
+			Position(position),
+			Orientation(orientation)
+		{
+		}
 
-			explicit Pose(Length x, Length y, Length z) :
-				Pose({ x, y, z }, boost::qvm::identity_quat<double>())
-			{
-			}
+		explicit Pose(const boost::qvm::vec<Length, 3> &position) :
+			Pose(position, boost::qvm::identity_quat<double>())
+		{
+		}
 
-			explicit Pose(Length x, Length y, Length z, const boost::qvm::quat<double> &orientation) :
-				Pose({ x, y, z }, orientation)
-			{
-			}
+		explicit Pose(Length x, Length y, Length z) :
+			Pose({ x, y, z }, boost::qvm::identity_quat<double>())
+		{
+		}
 
-			boost::qvm::vec<Length, 3> Position;
-			boost::qvm::quat<double> Orientation;
+		explicit Pose(Length x, Length y, Length z, const boost::qvm::quat<double> &orientation) :
+			Pose({ x, y, z }, orientation)
+		{
+		}
 
-			bool operator==(const Pose &rhs) const;
-			bool operator!=(const Pose &rhs) const;
+		bool operator==(const Pose &rhs) const;
+		bool operator!=(const Pose &rhs) const;
 
-			// TODO: Document that this assumes meters.
-			/*!
-				\return The transformation matrix from the self/local space to the parent space.
-			*/
-			boost::qvm::mat<double, 4, 4> GetSelfToParentTransformationMatrix() const
-			{
-				boost::qvm::mat<double, 4, 4> m;
+		// TODO: Document that this assumes meters.
+		/*!
+			\return The transformation matrix from the self/local space to the parent space.
+		*/
+		boost::qvm::mat<double, 4, 4> GetSelfToParentTransformationMatrix() const
+		{
+			boost::qvm::mat<double, 4, 4> m;
 
-				XYZ(boost::qvm::col<0>(m)) = Orientation * boost::qvm::vec<double, 3>({ 1, 0, 0 });
-				XYZ(boost::qvm::col<1>(m)) = Orientation * boost::qvm::vec<double, 3>({ 0, 1, 0 });
-				XYZ(boost::qvm::col<2>(m)) = Orientation * boost::qvm::vec<double, 3>({ 0, 0, 1 });
-				XYZ(boost::qvm::col<3>(m)) =
-					boost::qvm::vec<double, 3>
-					{
-						double(X(Position) / boost::units::si::meters),
-						double(Y(Position) / boost::units::si::meters),
-						double(Z(Position) / boost::units::si::meters)
-					};
+			XYZ(boost::qvm::col<0>(m)) = Orientation * boost::qvm::vec<double, 3>({ 1, 0, 0 });
+			XYZ(boost::qvm::col<1>(m)) = Orientation * boost::qvm::vec<double, 3>({ 0, 1, 0 });
+			XYZ(boost::qvm::col<2>(m)) = Orientation * boost::qvm::vec<double, 3>({ 0, 0, 1 });
+			XYZ(boost::qvm::col<3>(m)) =
+				boost::qvm::vec<double, 3>
+				{
+					double(X(Position) / boost::units::si::meters),
+					double(Y(Position) / boost::units::si::meters),
+					double(Z(Position) / boost::units::si::meters)
+				};
 
-				boost::qvm::row<3>(m) = boost::qvm::vec<double, 4>({ 0, 0, 0, 1 });
+			boost::qvm::row<3>(m) = boost::qvm::vec<double, 4>({ 0, 0, 0, 1 });
 
-				return m;
-			}
+			return m;
+		}
 
-			// TODO: Document that this assumes meters.
-			/*!
-				\return The transformation matrix from the parent space to the self/local space.
-			*/
-			boost::qvm::mat<double, 4, 4> GetParentToSelfTransformationMatrix() const
-			{
-				return boost::qvm::inverse(GetSelfToParentTransformationMatrix());
-			}
+		// TODO: Document that this assumes meters.
+		/*!
+			\return The transformation matrix from the parent space to the self/local space.
+		*/
+		boost::qvm::mat<double, 4, 4> GetParentToSelfTransformationMatrix() const
+		{
+			return boost::qvm::inverse(GetSelfToParentTransformationMatrix());
+		}
 
-			// TODO: Document
-			Pose OffsetBy(const Pose &offset) const;
+		// TODO: Document
+		Pose OffsetBy(const Pose &offset) const;
 
-			/*!
-				\return If this Pose and origin are in the same space, this Pose transformed to origin's space.
-			*/
-			Pose RelativeTo(const Pose &origin) const;
+		/*!
+			\return If this Pose and origin are in the same space, this Pose transformed to origin's space.
+		*/
+		Pose RelativeTo(const Pose &origin) const;
 	};
 
 	inline bool Pose::operator==(const Pose &rhs) const
@@ -154,8 +146,6 @@ namespace Geolocation
 				lhs * rhs.Orientation
 			);
 	}
-}
-}
 }
 
 #endif

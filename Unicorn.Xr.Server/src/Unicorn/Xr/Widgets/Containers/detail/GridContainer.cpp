@@ -914,7 +914,7 @@ void GridContainer<BaseContainer>::UpdatePlacement()
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize)
+void GridContainer<BaseContainer>::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	if (oldSize != newSize)
 		UpdatePlacement();

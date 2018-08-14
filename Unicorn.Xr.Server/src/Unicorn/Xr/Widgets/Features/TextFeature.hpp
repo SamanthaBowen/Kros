@@ -170,7 +170,8 @@ namespace Widgets
 						touch->GetViewer()->ConsiderCaret
 						(
 							std::static_pointer_cast<TextFeature>(Widget::shared_from_this()),
-							boost::qvm::XYZ(Entity::GetWorldToSelfTransformationMatrix() * boost::qvm::XYZ1(touch->GetSphere().Center))
+							XYZ(Entity::GetWorldToSelfTransformationMatrix() * XYZ1(touch->GetSphere().GetCenterInMeters()))
+								* boost::units::si::meters
 						);
 					}
 				}

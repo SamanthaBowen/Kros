@@ -134,17 +134,17 @@ void CubeFence::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<doubl
 void CubeFence::UpdateFence()
 {
 	auto &&theme = GetTheme();
-	auto size = GetSize();
+	const auto size = GetSize();
 	const auto cornerThickness = theme->GetFenceCornerThickness();
 	const auto cornerThicknessHalf = cornerThickness/2;
 
-	const double width = X(size);
-	const double height = Y(size);
-	const double depth = Z(size);
+	const auto width = X(size);
+	const auto height = Y(size);
+	const auto depth = Z(size);
 
-	const double cornerX = width/2 - cornerThicknessHalf;
-	const double cornerY = height/2 - cornerThicknessHalf;
-	const double cornerZ = depth/2 - cornerThicknessHalf;
+	const auto cornerX = width/2 - cornerThicknessHalf;
+	const auto cornerY = height/2 - cornerThicknessHalf;
+	const auto cornerZ = depth/2 - cornerThicknessHalf;
 
 	mCornerX0Y0Z0->SetPose(Pose(-cornerX, -cornerY, -cornerZ));
 	mCornerX0Y0Z1->SetPose(Pose(-cornerX, -cornerY, cornerZ));

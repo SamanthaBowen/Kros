@@ -7,11 +7,7 @@
 
 #include "../approximate.hpp"
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Math
+namespace Unicorn::Utils::Math
 {
 	template <auto D, typename Unit>
 	class approximate<boost::qvm::vec<boost::units::quantity<Unit, double>, D>>
@@ -71,8 +67,6 @@ namespace Math
 	{
 		return mVariance;
 	}
-}
-}
 }
 
 #endif

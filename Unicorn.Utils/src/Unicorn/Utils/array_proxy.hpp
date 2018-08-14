@@ -1,9 +1,7 @@
 #ifndef Unicorn_Utils_array_proxy_hpp
 #define Unicorn_Utils_array_proxy_hpp
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	template <typename T>
 	class array_view;
@@ -39,7 +37,6 @@ namespace Utils
 			T *mData;
 			const size_t mSize;
 	};
-}
 }
 
 #include "array_view.hpp"
@@ -137,7 +134,6 @@ namespace Utils
 	{
 		return mSize;
 	}
-}
 }
 
 #endif

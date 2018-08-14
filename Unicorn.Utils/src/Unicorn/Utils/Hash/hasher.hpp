@@ -6,9 +6,7 @@
 
 #include "is_hashable.hpp"
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	template <typename T, typename Enable = void>
 	struct hasher;
@@ -76,7 +74,6 @@ namespace Utils
 			return collection_hash(obj);
 		}
 	};
-}
 }
 
 #include "hash.hpp"

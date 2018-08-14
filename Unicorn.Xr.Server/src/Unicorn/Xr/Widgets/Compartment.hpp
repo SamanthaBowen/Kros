@@ -114,7 +114,7 @@ namespace Widgets
 			void HandleGrabEndedImpl(const std::shared_ptr<Gestures::Grab> &grab);
 
 			virtual void HandleThemeChanged() override;
-			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 
 			void HandleInnerPoseChanged(const Pose &newInnerPose);
 			void HandleInnerSizeChanged();

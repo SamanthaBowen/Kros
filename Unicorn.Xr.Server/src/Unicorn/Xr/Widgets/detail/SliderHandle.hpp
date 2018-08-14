@@ -57,7 +57,7 @@ namespace Widgets
 				std::shared_ptr<Gestures::RelativeGrab> mGrab;
 				boost::signals2::connection mGrabUnmadeConnection;
 				boost::signals2::connection mGrabMoveConnection;
-				double mGrabMoveExcess;
+				Geometry::Length mGrabMoveExcess;
 
 				Sources::WrapperSource<std::pair<double, double>> mBoundsSource;
 

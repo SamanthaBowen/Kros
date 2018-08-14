@@ -31,8 +31,11 @@
 #include "Unicorn/Xr/Widgets/RulerEnd.hpp"
 
 using namespace std;
+
 using namespace boost::qvm;
+using namespace boost::units;
 using namespace boost::uuids;
+
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
@@ -179,7 +182,7 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 			gGripComponent
 		)
 	),
-	mCube(AddChild(yield_shared(new Cube(Xr::detail::Material::Danger, {0.01, 0.01, 0.01})))),
+	mCube(AddChild(yield_shared(new Cube(Xr::detail::Material::Danger, { 0.01, 0.01, 0.01 })))),
 	mDebugLabel(AddChild(yield_shared(new Label("Debug Label", "")))),
 	mStatusLabel(nullptr),
 	mRulerEnd0(nullptr),
@@ -431,7 +434,11 @@ void OpenvrController::Update()
 	OpenvrTrackedEntity::Update();
 
 	if (mRulerEnd0 && mRulerEnd1)
-		mDebugLabel->SetValue(std::to_string(mag(mRulerEnd1->GetAbsolutePosition() - mRulerEnd0->GetAbsolutePosition())));
+	{
+		const auto distance = mag(mRulerEnd1->GetAbsolutePosition() - mRulerEnd0->GetAbsolutePosition());
+
+		mDebugLabel->SetValue(std::to_string(distance / si::meters));
+	}
 
 	mDebugLabel->SetPosition(0, Y(mDebugLabel->GetSize())/2, 0);
 

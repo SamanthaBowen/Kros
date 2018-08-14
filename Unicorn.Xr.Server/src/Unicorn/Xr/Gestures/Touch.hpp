@@ -4,11 +4,7 @@
 #include "Gesture.hpp"
 #include "Unicorn/Xr/Geometry/Sphere.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Gestures
+namespace Unicorn::Xr::Gestures
 {
 	class Touch :
 		public Gesture
@@ -36,8 +32,6 @@ namespace Gestures
 
 			void SetSphere(const Geometry::Sphere &sphere);
 	};
-}
-}
 }
 
 #endif

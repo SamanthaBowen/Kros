@@ -8,13 +8,7 @@
 
 #include "../RasterPicture.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Graphics
-{
-namespace detail
+namespace Unicorn::Xr::Graphics::detail
 {
 	class FreeImagePicture :
 		public RasterPicture
@@ -51,9 +45,6 @@ namespace detail
 			template <typename T>
 			void FillBufferImpl(GamutTarget gamutTarget, T (&buffer)[]) const;
 	};
-}
-}
-}
 }
 
 #endif

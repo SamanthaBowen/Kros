@@ -9,11 +9,7 @@
 #include <OgreSimpleRenderable.h>
 #include <OgreRenderOperation.h>
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace detail
+namespace Unicorn::Xr::detail
 {
 	class MovableText :
 		public Ogre::SimpleRenderable
@@ -67,8 +63,6 @@ namespace detail
 			void WriteLtrVisual(const std::u32string &text);
 			void WriteLtrVisualLine(const std::u32string_view &text, void *&buf, Ogre::Vector3 left);
 	};
-}
-}
 }
 
 #endif

@@ -138,11 +138,11 @@ void ButtonBase::HandleThemeChanged()
 
 void ButtonBase::HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose)
 {
-	double minZ = mBlock->GetMinZ();
-	double maxZ = mBlock->GetMaxZ();
-	double maxTravel = maxZ - minZ;
-	double oldRatio = (maxZ - Z(oldPose.Position))/maxTravel;
-	double newRatio = (maxZ - Z(newPose.Position))/maxTravel;
+	const auto minZ = mBlock->GetMinZ();
+	const auto maxZ = mBlock->GetMaxZ();
+	const auto maxTravel = maxZ - minZ;
+	const double oldRatio = (maxZ - Z(oldPose.Position))/maxTravel;
+	const double newRatio = (maxZ - Z(newPose.Position))/maxTravel;
 
 	HandleTravelRatioChanged(oldRatio, newRatio);
 	mTravelRatioChanged(oldRatio, newRatio);
@@ -185,14 +185,14 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	double innerMargin2 = 2 * theme.GetButtonSlotInnerMargin();
 
 	const auto &size = GetSize();
-	vec<double, 3> slotSize = {{X(size), Y(size), theme.GetButtonSlotDepth()}};
-	vec<double, 3> blockSize = {{X(slotSize) - innerMargin2, Y(slotSize) - innerMargin2, theme.GetButtonBlockDepth()}};
+	vec<double, 3> slotSize = { X(size), Y(size), theme.GetButtonSlotDepth() };
+	vec<double, 3> blockSize = { X(slotSize) - innerMargin2, Y(slotSize) - innerMargin2, theme.GetButtonBlockDepth() };
 	const auto &slotSizeHalf = slotSize/2;
 
-	double blockAndSlotDepth = Z(blockSize) + theme.GetButtonMaxTravel();
-	//double blockAndSlotZ = ContentAlignment::GetZ(mZAlignment) * (Z(size) - blockAndSlotDepth)/2;
+	auto blockAndSlotDepth = Z(blockSize) + theme.GetButtonMaxTravel();
+	//auto blockAndSlotZ = ContentAlignment::GetZ(mZAlignment) * (Z(size) - blockAndSlotDepth)/2;
 
-	double slotZ = /*blockAndSlotZ*/ - blockAndSlotDepth/2 + Z(slotSizeHalf);
+	auto slotZ = /*blockAndSlotZ*/ - blockAndSlotDepth/2 + Z(slotSizeHalf);
 
 	mPlaneTop->SetPosition(0, Y(slotSizeHalf), slotZ);
 	mPlaneTop->SetSize(XZ(slotSize));
@@ -209,7 +209,7 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	mPlaneBack->SetPosition(0, 0, slotZ - Z(slotSizeHalf));
 	mPlaneBack->SetSize(XY(slotSize));
 
-	double blockZ = /*blockAndSlotZ +*/ blockAndSlotDepth/2 - Z(blockSize)/2;
+	auto blockZ = /*blockAndSlotZ +*/ blockAndSlotDepth/2 - Z(blockSize)/2;
 
 	// HACK: Temporarily make block unusable while we mutate it's position and size.
 	if (cancelPush)
@@ -235,8 +235,8 @@ void ButtonBase::UpdateSizeSpecs()
 	const double inf = numeric_limits<double>::infinity();
 
 	auto &&theme = GetTheme();
-	double preferredDepth = theme->GetButtonBlockDepth() + theme->GetButtonMaxTravel();
-	const double preferredThickness = theme->GetButtonMinimumThickness();
+	const auto preferredDepth = theme->GetButtonBlockDepth() + theme->GetButtonMaxTravel();
+	const auto preferredThickness = theme->GetButtonMinimumThickness();
 	const auto buttonSlotPadding = theme->GetButtonSlotInnerMargin();
 
 	SizeSpecs sizeSpecs;

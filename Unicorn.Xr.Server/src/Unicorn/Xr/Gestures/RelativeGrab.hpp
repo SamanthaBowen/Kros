@@ -9,11 +9,7 @@
 #include "Unicorn/Xr/Pose.hpp"
 #include "Unicorn/Xr/Geometry/Sphere.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Gestures
+namespace Unicorn::Xr::Gestures
 {
 	class RelativeGrab
 	{
@@ -40,8 +36,6 @@ namespace Gestures
 			boost::signals2::signal<void ()> mUpdated;
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
 	};
-}
-}
 }
 
 #endif

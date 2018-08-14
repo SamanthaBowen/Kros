@@ -10,11 +10,7 @@
 #include "Unicorn/Xr/Pose.hpp"
 #include "Unicorn/Xr/Geometry/Sphere.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Gestures
+namespace Unicorn::Xr::Gestures
 {
 	class Grab :
 		public Gesture
@@ -35,7 +31,7 @@ namespace Gestures
 			boost::qvm::quat<double> mOrientation;
 			boost::signals2::signal<void (const Geometry::Sphere &, const Geometry::Sphere &)> mSphereChanged;
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
-			boost::signals2::signal<void (double, double)> mRadiusChanged;
+			boost::signals2::signal<void (Geometry::Length, Geometry::Length)> mRadiusChanged;
 
 			Grab(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
 
@@ -51,17 +47,15 @@ namespace Gestures
 	{
 		public:
 			AbsoluteGrab(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
-			AbsoluteGrab(const std::shared_ptr<Viewers::Viewer> &viewer, const Pose &pose, double radius);
+			AbsoluteGrab(const std::shared_ptr<Viewers::Viewer> &viewer, const Pose &pose, Geometry::Length radius);
 
 			void SetSphere(const Geometry::Sphere &sphere);
 			void SetOrientation(const boost::qvm::quat<double> &orientation);
 			void SetPose(const Pose &pose);
-			void SetRadius(double radius);
+			void SetRadius(Geometry::Length radius);
 
 			using Gesture::Unmake;
 	};
-}
-}
 }
 
 #endif

@@ -3,11 +3,7 @@
 
 #include <cstddef>
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Plusplus
+namespace Unicorn::Utils::Plusplus
 {
 	template <typename T>
 	using type = T;
@@ -35,8 +31,6 @@ namespace Plusplus
 	{
 		return *reinterpret_cast<const T (*)[L]>(items);
 	}
-}
-}
 }
 
 #endif

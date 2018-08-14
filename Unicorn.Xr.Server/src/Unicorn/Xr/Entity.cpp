@@ -32,6 +32,12 @@ Entity::Entity() :
 {
 }
 
+namespace
+{
+	constexpr auto zeroLength = Geometry::Length::from_value(0);
+	constexpr auto infLength = Geometry::Length::from_value(numeric_limits<double>::infinity());
+}
+
 Entity::Entity(const utf8 &name) :
 	mParent(),
 	mName(name),
@@ -41,16 +47,12 @@ Entity::Entity(const utf8 &name) :
 	mBoundingBoxGesture
 	(
 		Pose(),
-		numeric_limits<double>::infinity(),
-		numeric_limits<double>::infinity(),
-		numeric_limits<double>::infinity()
+		infLength, infLength, infLength
 	),
 	mBoundingBoxClip
 	(
 		Pose(),
-		0,
-		0,
-		0
+		zeroLength, zeroLength, zeroLength
 	),
 	mClipNode(nullptr),
 	mSceneNode(nullptr)
@@ -131,7 +133,7 @@ void Entity::SetParent(shared_ptr<Entity> parent)
 				(
 					[this](auto &&po, auto &&pn)
 					{
-						OnAbsolutePoseChanged(po * mPose, pn * mPose);
+						OnAbsolutePoseChanged(po.OffsetBy(mPose), pn.OffsetBy(mPose));
 					}
 				);
 		}
@@ -187,7 +189,9 @@ void Entity::SetPose(const Pose &pose)
 
 	if (mSceneNode)
 	{
-		mSceneNode->setPosition(Ogre::Vector3(X(pose.Position), Y(pose.Position), Z(pose.Position)));
+		const auto positionInMeters = pose.GetPositionInMeters();
+
+		mSceneNode->setPosition(Ogre::Vector3(X(positionInMeters), Y(positionInMeters), Z(positionInMeters)));
 		mSceneNode->setOrientation(Ogre::Quaternion(S(pose.Orientation), X(pose.Orientation), Y(pose.Orientation), Z(pose.Orientation)));
 	}
 
@@ -197,7 +201,7 @@ void Entity::SetPose(const Pose &pose)
 	{
 		auto parentAbsPose = parent->GetAbsolutePose();
 
-		OnAbsolutePoseChanged(parentAbsPose * oldPose, parentAbsPose * newPose);
+		OnAbsolutePoseChanged(parentAbsPose.OffsetBy(oldPose), parentAbsPose.OffsetBy(newPose));
 	}
 	else
 		OnAbsolutePoseChanged(oldPose, newPose);
@@ -207,7 +211,7 @@ Pose Entity::GetAbsolutePose() const
 {
 	if (auto parent = mParent.lock())
 	{
-		return parent->GetAbsolutePose() * mPose;
+		return parent->GetAbsolutePose().OffsetBy(mPose);
 	}
 	else
 		return mPose;
@@ -219,22 +223,22 @@ void Entity::OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newA
 	{
 		const auto &clipBox = GetClipBoundingBox();
 
-		mClipNode->SetBox(Box(newAbsolutePose * clipBox.Pose, clipBox.Size));
+		mClipNode->SetBox(Box(newAbsolutePose.OffsetBy(clipBox.Pose), clipBox.Size));
 		UpdateClipBoxes();
 	}
 
 	mAbsolutePoseChanged(oldAbsolutePose, newAbsolutePose);
 }
 
-vec<double, 3> Entity::GetAbsolutePosition() const
+vec<Length, 3> Entity::GetAbsolutePosition() const
 {
 	if (auto parent = mParent.lock())
 	{
 		vec<double, 4> position;
-		XYZ(position) = mPose.Position;
+		XYZ(position) = mPose.GetPositionInMeters();
 		W(position) = 1;
 
-		return XYZ(parent->GetSelfToWorldTransformationMatrix() * position);
+		return XYZ(parent->GetSelfToWorldTransformationMatrix() * position) * boost::units::si::meters;
 	}
 	else
 		return mPose.Position;
@@ -402,7 +406,7 @@ void Entity::SetIsClipped(bool isClipped)
 		{
 			const auto &clipBox = GetClipBoundingBox();
 
-			mClipNode = new ClipNode(mClipNode, Box(GetAbsolutePose() * clipBox.Pose, clipBox.Size));
+			mClipNode = new ClipNode(mClipNode, Box(GetAbsolutePose().OffsetBy(clipBox.Pose), clipBox.Size));
 			UpdateClipBoxes();
 		}
 		else
@@ -554,7 +558,9 @@ void Entity::UpdateSceneNodes()
 			mSceneNode =
 				parent->mSceneNode->createChildSceneNode
 				(
-					Ogre::Vector3(X(mPose.Position), Y(mPose.Position), Z(mPose.Position)),
+					const positionInMeters = mPose.GetPositionInMeters();
+
+					Ogre::Vector3(X(positionInMeters), Y(positionInMeters), Z(positionInMeters)),
 					Ogre::Quaternion(S(mPose.Orientation), X(mPose.Orientation), Y(mPose.Orientation), Z(mPose.Orientation))
 				);
 

@@ -5,9 +5,7 @@
 #include <optional>
 #include <type_traits>
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	namespace detail
 	{
@@ -164,7 +162,6 @@ namespace Utils
 
 	template <typename T>
 	using derefed_t = std::remove_reference_t<decltype(deref(std::declval<T>()))>;
-}
 }
 
 #endif

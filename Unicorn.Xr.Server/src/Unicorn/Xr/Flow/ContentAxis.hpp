@@ -1,11 +1,7 @@
 #ifndef Unicorn_Xr_Flow_ContentAxis_hpp
 #define Unicorn_Xr_Flow_ContentAxis_hpp
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Flow
+namespace Unicorn::Xr::Flow
 {
 	//! \brief The axis used by ContentDirection.
 	enum class ContentAxis :
@@ -18,8 +14,6 @@ namespace Flow
 		Y,					//!< The physical/visual Y axis.
 		Z					//!< The physical/visual Z axis.
 	};
-}
-}
 }
 
 #endif

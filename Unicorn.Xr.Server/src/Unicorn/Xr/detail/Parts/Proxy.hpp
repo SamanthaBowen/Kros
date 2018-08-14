@@ -11,11 +11,7 @@ namespace Ogre
 	class Mesh;
 }
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace detail
+namespace Unicorn::Xr::detail
 {
 	class Theme;
 
@@ -38,7 +34,7 @@ namespace detail
 			protected:
 				virtual void HandleSceneChanged() override;
 			private:
-				boost::qvm::vec<double, 3> mScale;
+				boost::qvm::vec<Geometry::Length, 3> mScale;
 				std::shared_ptr<Ogre::Mesh> mMesh;
 				std::shared_ptr<Ogre::Material> mMaterial;
 
@@ -56,8 +52,6 @@ namespace detail
 			SetScale(boost::qvm::vec<double, 3>{scaleX, scaleY, scaleZ});
 		}
 	}
-}
-}
 }
 
 #endif

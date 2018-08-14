@@ -1,9 +1,7 @@
 #ifndef Unicorn_Utils_equatable_hpp
 #define Unicorn_Utils_equatable_hpp
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	/*!
 		\brief A base class for equality comparable and hashable polymorphic types.
@@ -58,7 +56,6 @@ namespace Utils
 	{
 		throw std::logic_error("You need to override equals. This implementation only exists as a workaround for an internal issue.");
 	}
-}
 }
 
 namespace std

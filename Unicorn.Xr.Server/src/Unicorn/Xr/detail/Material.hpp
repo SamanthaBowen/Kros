@@ -1,11 +1,7 @@
 #ifndef Unicorn_Xr_detail_Material_hpp
 #define Unicorn_Xr_detail_Material_hpp
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace detail
+namespace Unicorn::Xr::detail
 {
 	enum class Material
 	{
@@ -17,8 +13,6 @@ namespace detail
 		Green,
 		Test,
 	};
-}
-}
 }
 
 #endif

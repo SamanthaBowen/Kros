@@ -3,15 +3,10 @@
 #include <array>
 #include <limits>
 
-#include <boost/optional.hpp>
 #include <boost/qvm/map_mat_mat.hpp>
 #include <boost/qvm/vec_operations.hpp>
 
 using namespace std;
-
-using boost::optional;
-using boost::make_optional;
-
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
@@ -19,23 +14,25 @@ using namespace Unicorn::Xr::Geometry;
 
 namespace
 {
+	constexpr auto infLen = Length::from_value(numeric_limits<double>::infinity());
+
 	inline double Sum(const vec<double, 3> &vec)
 	{
 		return abs(X(vec)) + abs(Y(vec)) + abs(Z(vec));
 	}
 
-	array<vec<double, 3>, 8> GetCorners(const Box &box, const Box &fallback)
+	array<vec<Length, 3>, 8> GetCorners(const Box &box, const Box &fallback)
 	{
 		// HACK: Because quaternions * vectors with an infinite value component doesn't work.
-		double fallbackExtreme = Sum(box.Pose.Position) + Sum(fallback.Pose.Position);
+		Length fallbackExtreme = Sum(box.Pose.Position) + Sum(fallback.Pose.Position);
 
 		const auto &sizeHalf = box.Size/2;
-		double x = (X(sizeHalf) == numeric_limits<double>::infinity()) ? fallbackExtreme : X(sizeHalf);
-		double y = (Y(sizeHalf) == numeric_limits<double>::infinity()) ? fallbackExtreme : Y(sizeHalf);
-		double z = (Z(sizeHalf) == numeric_limits<double>::infinity()) ? fallbackExtreme : Z(sizeHalf);
+		Length x = (X(sizeHalf) == infLen) ? fallbackExtreme : X(sizeHalf);
+		Length y = (Y(sizeHalf) == infLen) ? fallbackExtreme : Y(sizeHalf);
+		Length z = (Z(sizeHalf) == infLen) ? fallbackExtreme : Z(sizeHalf);
 
 		return
-			array<vec<double, 3>, 8>
+			array<vec<Length, 3>, 8>
 			{
 				box.Pose.Position + box.Pose.Orientation * vec<double, 3>{-x, -y, -z},
 				box.Pose.Position + box.Pose.Orientation * vec<double, 3>{-x, -y, z},
@@ -70,18 +67,18 @@ namespace
 	{
 		// HACK: So much hack trying to get infinite sizes not to break everything.
 
-		array<boost::optional<vec<double, 3>>, 6> axises =
-			{{
-				(X(subject.Size) == numeric_limits<double>::infinity()) ? boost::none : boost::make_optional(subject.Pose.Orientation * vec<double, 3>{{1, 0, 0}}),
-				(Y(subject.Size) == numeric_limits<double>::infinity()) ? boost::none : boost::make_optional(subject.Pose.Orientation * vec<double, 3>{{0, 1, 0}}),
-				(Z(subject.Size) == numeric_limits<double>::infinity()) ? boost::none : boost::make_optional(subject.Pose.Orientation * vec<double, 3>{{0, 0, 1}}),
-				(X(other.Size) == numeric_limits<double>::infinity()) ? boost::none : boost::make_optional(other.Pose.Orientation * vec<double, 3>{{1, 0, 0}}),
-				(Y(other.Size) == numeric_limits<double>::infinity()) ? boost::none : boost::make_optional(other.Pose.Orientation * vec<double, 3>{{0, 1, 0}}),
-				(Z(other.Size) == numeric_limits<double>::infinity()) ? boost::none : boost::make_optional(other.Pose.Orientation * vec<double, 3>{{0, 0, 1}}),
-			}};
+		array<optional<vec<double, 3>>, 6> axises =
+			{
+				(X(subject.Size) == infLen) ? nullopt : make_optional(subject.Pose.Orientation * vec<double, 3>{ 1, 0, 0 }),
+				(Y(subject.Size) == infLen) ? nullopt : make_optional(subject.Pose.Orientation * vec<double, 3>{ 0, 1, 0 }),
+				(Z(subject.Size) == infLen) ? nullopt : make_optional(subject.Pose.Orientation * vec<double, 3>{ 0, 0, 1 }),
+				(X(other.Size) == infLen) ? nullopt : make_optional(other.Pose.Orientation * vec<double, 3>{ 1, 0, 0 }),
+				(Y(other.Size) == infLen) ? nullopt : make_optional(other.Pose.Orientation * vec<double, 3>{ 0, 1, 0 }),
+				(Z(other.Size) == infLen) ? nullopt : make_optional(other.Pose.Orientation * vec<double, 3>{ 0, 0, 1 }),
+			};
 
-		array<vec<double, 3>, 8> corners0 = GetCorners(subject, other);
-		array<vec<double, 3>, 8> corners1 = GetCorners(other, subject);
+		const auto corners0 = GetCorners(subject, other);
+		const auto corners1 = GetCorners(other, subject);
 
 		vec<double, 3> minimumVector;
 		double minimumDepth = numeric_limits<double>::infinity();
@@ -130,7 +127,7 @@ namespace
 	}
 }
 
-array<vec<double, 3>, 8> Box::GetCorners() const
+array<vec<Length, 3>, 8> Box::GetCorners() const
 {
 	return ::GetCorners(*this, *this);
 }

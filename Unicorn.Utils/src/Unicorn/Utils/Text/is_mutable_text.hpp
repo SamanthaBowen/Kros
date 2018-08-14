@@ -5,11 +5,7 @@
 
 #include "any_text.hpp"
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Text
+namespace Unicorn::Utils::Text
 {
 	namespace detail
 	{
@@ -35,8 +31,6 @@ namespace Text
 	constexpr bool is_mutable_text_v = is_mutable_text<Text>::value;
 
 	static_assert(is_mutable_text_v<any_text> == true, "Bad SFINAE Setup");
-}
-}
 }
 
 #endif

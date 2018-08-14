@@ -3,11 +3,7 @@
 
 #include "ContentLinearDirection.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Flow
+namespace Unicorn::Xr::Flow
 {
 	//! \brief The orientation along which flow mostly occurs.
 	enum class ContentOrientation
@@ -16,8 +12,6 @@ namespace Flow
 		Vertical,		//!< Content (such as text), is vertical.
 		Auto,
 	};
-}
-}
 }
 
 #endif

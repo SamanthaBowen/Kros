@@ -8,11 +8,7 @@
 
 #include "Picture.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Graphics
+namespace Unicorn::Xr::Graphics
 {
 	class RasterPicture :
 		public Picture, private std::enable_shared_from_this<RasterPicture>
@@ -48,8 +44,6 @@ namespace Graphics
 			template <typename T>
 			void FillBufferImpl(GamutTarget gamutTarget, T (&buffer)[]) const;
 	};
-}
-}
 }
 
 #endif

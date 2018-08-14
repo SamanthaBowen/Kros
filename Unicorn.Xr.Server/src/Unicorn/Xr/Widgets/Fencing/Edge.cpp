@@ -26,8 +26,8 @@ Edge::Edge() :
 
 			if (theme)
 			{
-				double thickness = theme->GetFenceEdgeThickness();
-				SetSize({{GetLength(), thickness, thickness}});
+				const auto thickness = theme->GetFenceEdgeThickness();
+				SetSize({ GetLength(), thickness, thickness });
 			}
 		}
 	);
@@ -42,7 +42,7 @@ void Edge::SetLength(double length)
 {
 	auto &&size = GetSize();
 
-	SetSize({{length, Y(size), Z(size)}});
+	SetSize({ length, Y(size), Z(size) });
 }
 
 bool Edge::GetTouchTargetable() const

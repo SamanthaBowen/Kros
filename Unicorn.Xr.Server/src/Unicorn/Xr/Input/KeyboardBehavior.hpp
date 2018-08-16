@@ -8,11 +8,7 @@
 #include "KeyLevelBehaviors.hpp"
 #include "KeySymbol.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Input
+namespace Unicorn::Xr::Input
 {
 	class KeyboardBehavior
 	{
@@ -117,8 +113,6 @@ namespace Input
 	{
 		return mKeys.at(keySymbol);
 	}
-}
-}
 }
 
 #endif

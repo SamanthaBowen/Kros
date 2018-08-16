@@ -13,12 +13,9 @@ namespace Unicorn
 {
 namespace Xr
 {
-	namespace detail
-	{
-	namespace Basics
+	namespace detail::Basics
 	{
 		class Plane;
-	}
 	}
 
 	namespace Widgets
@@ -40,8 +37,8 @@ namespace Xr
 				bool GetIsHighlighted() const;
 				void SetIsHighlighted(bool isHighlighted);
 
-				double GetMaxTravel() const;
-				void SetMaxTravel(double maxTravel);
+				Geometry::Length GetMaxTravel() const;
+				void SetMaxTravel(Geometry::Length maxTravel);
 
 				template <typename Func>
 				boost::signals2::connection AddTravelRatioChangedHandler(Func &&func) { return mTravelRatioChanged.connect(func); }
@@ -63,7 +60,7 @@ namespace Xr
 				boost::signals2::signal<void ()> mPressed;
 				boost::signals2::signal<void ()> mReleased;
 
-				double mMaxTravel;
+				Geometry::Length mMaxTravel;
 
 				std::shared_ptr<detail::ButtonBlock> mBlock;
 				std::shared_ptr<Xr::detail::Parts::Plane> mPlaneTop;

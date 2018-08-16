@@ -3,13 +3,7 @@
 
 #include "KeySymbol.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Input
-{
-namespace Keys
+namespace Unicorn::Xr::Input::Keys
 {
 	extern KeySymbol A;
 	extern KeySymbol B;
@@ -128,9 +122,6 @@ namespace Keys
 	extern KeySymbol RightAlt;
 	extern KeySymbol RightOs;
 	extern KeySymbol Menu;
-}
-}
-}
 }
 
 #endif

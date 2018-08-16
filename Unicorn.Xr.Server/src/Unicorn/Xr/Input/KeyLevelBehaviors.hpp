@@ -11,11 +11,7 @@
 
 #include "KeySymbol.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Input
+namespace Unicorn::Xr::Input
 {
 	class TextController;
 	class KeyBehavior;
@@ -140,8 +136,6 @@ namespace Input
 			KeyLevelCustomModifierBehavior,
 			KeyLevelInsertModeToggleBehavior
 		>;
-}
-}
 }
 
 #include "KeyBehavior.hpp"

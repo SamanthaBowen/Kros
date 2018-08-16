@@ -39,11 +39,13 @@ PoseSign::PoseSign() :
 			),
 			[](auto &&pose) -> utf8
 			{
+				const auto positionInMeters = pose.GetPositionInMeters();
+
 				return
 					"("
-					"x=" + std::to_string(X(pose.Position)) + ", "
-					"y=" + std::to_string(Y(pose.Position)) + ", "
-					"z=" + std::to_string(Z(pose.Position)) +
+					"x=" + std::to_string(X(positionInMeters)) + "m" ", "
+					"y=" + std::to_string(Y(positionInMeters)) + "m" ", "
+					"z=" + std::to_string(Z(positionInMeters)) + "m"
 					")\n"
 					"("
 					"qs=" + std::to_string(S(pose.Orientation)) + ", "

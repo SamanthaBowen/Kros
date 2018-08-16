@@ -8,6 +8,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets::detail;
 
@@ -19,7 +20,7 @@ SliderTrackTick::SliderTrackTick() :
 SliderTrackTick::SliderTrackTick(Flow::ContentAxis axis) :
 	Widget("Slider Track Tick"),
 	mAxis(axis),
-	mWidth(0),
+	mWidth(Length::from_value(0)),
 	mTop(AddChild(yield_shared(new Plane(Material::Inert, true)))),
 	mTopLeft(AddChild(yield_shared(new Plane(Material::Inert, true)))),
 	mTopRight(AddChild(yield_shared(new Plane(Material::Inert, true)))),
@@ -48,12 +49,12 @@ void SliderTrackTick::SetFlowAxis(ContentAxis axis)
 	UpdateParts();
 }
 
-double SliderTrackTick::GetWidth() const
+Length SliderTrackTick::GetWidth() const
 {
 	return mWidth;
 }
 
-void SliderTrackTick::SetWidth(double width)
+void SliderTrackTick::SetWidth(Length width)
 {
 	mWidth = width;
 	UpdateParts();
@@ -85,51 +86,52 @@ void SliderTrackTick::UpdateParts()
 {
 	// TODO: Refactor
 
+	constexpr auto zeroLength = Length::from_value(0);
 	const double tauDiv4 = acos(0.0);
-	double thickness = GetTheme()->GetSliderTrackThickness();
-	double height = GetTheme()->GetSliderTrackTickHeight();
-	double sidePieceHeight = (height - thickness)/2;
-	double sidePiecePosition = height/2 - sidePieceHeight/2;
+	const auto thickness = GetTheme()->GetSliderTrackThickness();
+	const auto height = GetTheme()->GetSliderTrackTickHeight();
+	const auto sidePieceHeight = (height - thickness)/2;
+	const auto sidePiecePosition = height/2 - sidePieceHeight/2;
 
 	switch (mAxis)
 	{
 		case ContentAxis::X:
-			mTop->SetSize({mWidth, thickness});
-			mTop->SetPose({0, height/2, 0}, rotx_quat(tauDiv4));
-			mTopLeft->SetSize({thickness, sidePieceHeight});
-			mTopLeft->SetPose({-mWidth/2, sidePiecePosition, 0}, roty_quat(tauDiv4));
-			mTopRight->SetSize({thickness, sidePieceHeight});
-			mTopRight->SetPose({mWidth/2, sidePiecePosition, 0}, roty_quat(-tauDiv4));
+			mTop->SetSize(mWidth, thickness);
+			mTop->SetPose({ zeroLength, height/2, zeroLength }, rotx_quat(tauDiv4));
+			mTopLeft->SetSize(thickness, sidePieceHeight);
+			mTopLeft->SetPose({ -mWidth/2, sidePiecePosition, zeroLength }, roty_quat(tauDiv4));
+			mTopRight->SetSize(thickness, sidePieceHeight);
+			mTopRight->SetPose({ mWidth/2, sidePiecePosition, zeroLength }, roty_quat(-tauDiv4));
 
-			mBottom->SetSize({mWidth, thickness});
-			mBottom->SetPose({0, -height/2, 0}, rotx_quat(-tauDiv4));
-			mBottomLeft->SetSize({thickness, sidePieceHeight});
-			mBottomLeft->SetPose({-mWidth/2, -sidePiecePosition, 0}, roty_quat(tauDiv4));
-			mBottomRight->SetSize({thickness, sidePieceHeight});
-			mBottomRight->SetPose({mWidth/2, -sidePiecePosition, 0}, roty_quat(-tauDiv4));
+			mBottom->SetSize(mWidth, thickness);
+			mBottom->SetPose({zeroLength, -height/2, zeroLength}, rotx_quat(-tauDiv4));
+			mBottomLeft->SetSize(thickness, sidePieceHeight);
+			mBottomLeft->SetPose({-mWidth/2, -sidePiecePosition, zeroLength}, roty_quat(tauDiv4));
+			mBottomRight->SetSize(thickness, sidePieceHeight);
+			mBottomRight->SetPose({mWidth/2, -sidePiecePosition, zeroLength}, roty_quat(-tauDiv4));
 
-			mBack->SetSize({mWidth, height});
-			mBack->SetPose({0, 0, -thickness/2});
+			mBack->SetSize(mWidth, height);
+			mBack->SetPose({0, 0, -thickness/2}, identity_quat<double>());
 
 			SetSize(mWidth, height, thickness);
 			break;
 		case ContentAxis::Y:
-			mTop->SetSize({thickness, mWidth});
-			mTop->SetPose({-height/2, 0, 0}, roty_quat(tauDiv4));
-			mTopLeft->SetSize({sidePieceHeight, thickness});
-			mTopLeft->SetPose({-sidePiecePosition, -mWidth/2, 0}, rotx_quat(-tauDiv4));
-			mTopRight->SetSize({sidePieceHeight, thickness});
-			mTopRight->SetPose({-sidePiecePosition, mWidth/2, 0}, rotx_quat(tauDiv4));
+			mTop->SetSize(thickness, mWidth);
+			mTop->SetPose({-height/2, zeroLength, zeroLength}, roty_quat(tauDiv4));
+			mTopLeft->SetSize(sidePieceHeight, thickness);
+			mTopLeft->SetPose({-sidePiecePosition, -mWidth/2, zeroLength}, rotx_quat(-tauDiv4));
+			mTopRight->SetSize(sidePieceHeight, thickness);
+			mTopRight->SetPose({-sidePiecePosition, mWidth/2, zeroLength}, rotx_quat(tauDiv4));
 
-			mBottom->SetSize({thickness, mWidth});
-			mBottom->SetPose({height/2, 0, 0}, roty_quat(-tauDiv4));
-			mBottomLeft->SetSize({sidePieceHeight, thickness});
-			mBottomLeft->SetPose({sidePiecePosition, -mWidth/2, 0}, rotx_quat(-tauDiv4));
-			mBottomRight->SetSize({sidePieceHeight, thickness});
-			mBottomRight->SetPose({sidePiecePosition, mWidth/2, 0}, rotx_quat(tauDiv4));
+			mBottom->SetSize(thickness, mWidth);
+			mBottom->SetPose({height/2, zeroLength, zeroLength}, roty_quat(-tauDiv4));
+			mBottomLeft->SetSize(sidePieceHeight, thickness);
+			mBottomLeft->SetPose({sidePiecePosition, -mWidth/2, zeroLength}, rotx_quat(-tauDiv4));
+			mBottomRight->SetSize(sidePieceHeight, thickness);
+			mBottomRight->SetPose({sidePiecePosition, mWidth/2, zeroLength}, rotx_quat(tauDiv4));
 
-			mBack->SetSize({height, mWidth});
-			mBack->SetPose({0, 0, -thickness/2});
+			mBack->SetSize(height, mWidth);
+			mBack->SetPose({zeroLength, zeroLength, -thickness/2}, identity_quat<double>());
 
 			SetSize(height, mWidth, thickness);
 			break;
@@ -142,44 +144,44 @@ void SliderTrackTick::UpdateParts()
 			{
 				case ContentOrientation::Horizontal:
 				{
-					mTop->SetSize({mWidth, thickness});
-					mTop->SetPose({0, height/2, 0}, BoostQvmMul(roty_quat(pld*tauDiv4), rotx_quat(tauDiv4)));
-					mTopLeft->SetSize({thickness, sidePieceHeight});
-					mTopLeft->SetPose({0, sidePiecePosition, -pld*mWidth/2}, BoostQvmMul(roty_quat(pld*tauDiv4), roty_quat(tauDiv4)));
-					mTopRight->SetSize({thickness, sidePieceHeight});
-					mTopRight->SetPose({0, sidePiecePosition, pld*mWidth/2}, BoostQvmMul(roty_quat(pld*tauDiv4), roty_quat(-tauDiv4)));
+					mTop->SetSize(mWidth, thickness);
+					mTop->SetPose({zeroLength, height/2, zeroLength}, BoostQvmMul(roty_quat(pld*tauDiv4), rotx_quat(tauDiv4)));
+					mTopLeft->SetSize(thickness, sidePieceHeight);
+					mTopLeft->SetPose({zeroLength, sidePiecePosition, -pld*mWidth/2}, BoostQvmMul(roty_quat(pld*tauDiv4), roty_quat(tauDiv4)));
+					mTopRight->SetSize(thickness, sidePieceHeight);
+					mTopRight->SetPose({zeroLength, sidePiecePosition, pld*mWidth/2}, BoostQvmMul(roty_quat(pld*tauDiv4), roty_quat(-tauDiv4)));
 
-					mBottom->SetSize({mWidth, thickness});
-					mBottom->SetPose({0, -height/2, 0}, BoostQvmMul(roty_quat(pld*tauDiv4), rotx_quat(-tauDiv4)));
-					mBottomLeft->SetSize({thickness, sidePieceHeight});
-					mBottomLeft->SetPose({0, -sidePiecePosition, -pld*mWidth/2}, BoostQvmMul(roty_quat(pld*tauDiv4), roty_quat(tauDiv4)));
-					mBottomRight->SetSize({thickness, sidePieceHeight});
-					mBottomRight->SetPose({0, -sidePiecePosition, pld*mWidth/2}, BoostQvmMul(roty_quat(pld*tauDiv4), roty_quat(-tauDiv4)));
+					mBottom->SetSize(mWidth, thickness);
+					mBottom->SetPose({zeroLength, -height/2, zeroLength}, BoostQvmMul(roty_quat(pld*tauDiv4), rotx_quat(-tauDiv4)));
+					mBottomLeft->SetSize(thickness, sidePieceHeight);
+					mBottomLeft->SetPose({ zeroLength, -sidePiecePosition, -pld*mWidth/2 }, BoostQvmMul(roty_quat(pld*tauDiv4), roty_quat(tauDiv4)));
+					mBottomRight->SetSize(thickness, sidePieceHeight);
+					mBottomRight->SetPose({ zeroLength, -sidePiecePosition, pld*mWidth/2 }, BoostQvmMul(roty_quat(pld*tauDiv4), roty_quat(-tauDiv4)));
 
-					mBack->SetSize({mWidth, height});
-					mBack->SetPose({-pld*thickness/2, 0, 0}, roty_quat(pld*tauDiv4));
+					mBack->SetSize(mWidth, height);
+					mBack->SetPose({ -pld*thickness/2, zeroLength, zeroLength }, roty_quat(pld*tauDiv4));
 
 					SetSize(thickness, height, mWidth);
 				}
 					break;
 				case ContentOrientation::Vertical:
 				{
-					mTop->SetSize({thickness, mWidth});
-					mTop->SetPose({-height/2, 0, 0}, BoostQvmMul(rotx_quat(pld*tauDiv4), roty_quat(tauDiv4)));
-					mTopLeft->SetSize({sidePieceHeight, thickness});
-					mTopLeft->SetPose({-sidePiecePosition, 0, -pld*mWidth/2}, BoostQvmMul(rotx_quat(pld*tauDiv4), rotx_quat(-tauDiv4)));
-					mTopRight->SetSize({sidePieceHeight, thickness});
-					mTopRight->SetPose({-sidePiecePosition, 0, pld*mWidth/2}, BoostQvmMul(rotx_quat(pld*tauDiv4), rotx_quat(tauDiv4)));
+					mTop->SetSize(thickness, mWidth);
+					mTop->SetPose({ -height/2, zeroLength, zeroLength}, BoostQvmMul(rotx_quat(pld*tauDiv4), roty_quat(tauDiv4)));
+					mTopLeft->SetSize(sidePieceHeight, thickness);
+					mTopLeft->SetPose({ -sidePiecePosition, zeroLength, -pld*mWidth/2 }, BoostQvmMul(rotx_quat(pld*tauDiv4), rotx_quat(-tauDiv4)));
+					mTopRight->SetSize(sidePieceHeight, thickness);
+					mTopRight->SetPose({ -sidePiecePosition, zeroLength, pld*mWidth/2 }, BoostQvmMul(rotx_quat(pld*tauDiv4), rotx_quat(tauDiv4)));
 
-					mBottom->SetSize({thickness, mWidth});
-					mBottom->SetPose({height/2, 0, 0}, BoostQvmMul(rotx_quat(pld*tauDiv4), roty_quat(-tauDiv4)));
-					mBottomLeft->SetSize({sidePieceHeight, thickness});
-					mBottomLeft->SetPose({sidePiecePosition, 0, -pld*mWidth/2}, BoostQvmMul(rotx_quat(pld*tauDiv4), rotx_quat(-tauDiv4)));
-					mBottomRight->SetSize({sidePieceHeight, thickness});
-					mBottomRight->SetPose({sidePiecePosition, 0, pld*mWidth/2}, BoostQvmMul(rotx_quat(pld*tauDiv4), rotx_quat(tauDiv4)));
+					mBottom->SetSize(thickness, mWidth);
+					mBottom->SetPose({ height/2, zeroLength, zeroLength }, BoostQvmMul(rotx_quat(pld*tauDiv4), roty_quat(-tauDiv4)));
+					mBottomLeft->SetSize(sidePieceHeight, thickness);
+					mBottomLeft->SetPose({ sidePiecePosition, zeroLength, -pld*mWidth/2 }, BoostQvmMul(rotx_quat(pld*tauDiv4), rotx_quat(-tauDiv4)));
+					mBottomRight->SetSize(sidePieceHeight, thickness);
+					mBottomRight->SetPose({ sidePiecePosition, zeroLength, pld*mWidth/2 }, BoostQvmMul(rotx_quat(pld*tauDiv4), rotx_quat(tauDiv4)));
 
-					mBack->SetSize({height, mWidth});
-					mBack->SetPose({0, -pld*thickness/2, 0}, rotx_quat(pld*tauDiv4));
+					mBack->SetSize(height, mWidth);
+					mBack->SetPose({ zeroLength, -pld*thickness/2, zeroLength }, rotx_quat(pld*tauDiv4));
 
 					SetSize(height, thickness, mWidth);
 				}

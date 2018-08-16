@@ -6,13 +6,7 @@
 #include "Unicorn/Xr/Widgets/Containers/LinearPanel.hpp"
 #include "Unicorn/Xr/Widgets/Features/Feature.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Tests
-{
-namespace MediaPlayer
+namespace Unicorn::Xr::Tests::MediaPlayer
 {
 	class PlayerPanel :
 		public Widgets::Features::Feature<std::shared_ptr<Player>>
@@ -22,11 +16,8 @@ namespace MediaPlayer
 		private:
 			std::shared_ptr<Widgets::Containers::LinearPanel> mPanel;
 
-			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 	};
-}
-}
-}
 }
 
 #endif

@@ -6,11 +6,7 @@
 
 #include "Source.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Sources
+namespace Unicorn::Xr::Sources
 {
 	/*!
 		\return A Source that converts values between this Source's user and an another Source.
@@ -186,8 +182,6 @@ namespace Sources
 				return mValueChanged.connect(handler);
 			}
 	};
-}
-}
 }
 
 #endif

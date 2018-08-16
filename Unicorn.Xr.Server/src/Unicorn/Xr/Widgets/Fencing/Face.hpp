@@ -25,8 +25,9 @@ namespace Fencing
 		public:
 			Face();
 
-			boost::qvm::vec<double, 2> GetWidthAndHeight() const;
-			void SetWidthAndHeight(const boost::qvm::vec<double, 2> &widthAndHeight);
+			boost::qvm::vec<Geometry::Length, 2> GetWidthAndHeight() const;
+			void SetWidthAndHeight(const boost::qvm::vec<Geometry::Length, 2> &widthAndHeight);
+			void SetWidthAndHeight(Geometry::Length width, Geometry::Length height);
 		private:
 			std::shared_ptr<detail::Parts::Plane> mPlane;
 
@@ -42,6 +43,11 @@ namespace Fencing
 			std::weak_ptr<Corner> mEdgeY1;
 			*/
 	};
+
+	inline void Face::SetWidthAndHeight(Geometry::Length width, Geometry::Length height)
+	{
+		SetWidthAndHeight({ width, height });
+	}
 }
 }
 }

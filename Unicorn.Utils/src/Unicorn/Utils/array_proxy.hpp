@@ -41,9 +41,7 @@ namespace Unicorn::Utils
 
 #include "array_view.hpp"
 
-namespace Unicorn
-{
-namespace Utils
+namespace Unicorn::Utils
 {
 	template <typename T>
 	constexpr array_proxy<T>::array_proxy(T *data, size_t size) :

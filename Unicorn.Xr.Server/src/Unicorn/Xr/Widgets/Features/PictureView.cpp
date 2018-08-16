@@ -18,6 +18,7 @@
 
 using namespace std;
 using namespace boost::qvm;
+using namespace boost::units;
 
 using namespace Unicorn::Utils::Text;
 
@@ -27,6 +28,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Graphics;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
@@ -68,7 +70,7 @@ PictureView::PictureView(const utf8 &name, const shared_ptr<Source<PicturePtr>> 
 	),
 	mDownscaleModeSource(ScaleMode::Fit),
 	mUpscaleModeSource(ScaleMode::Fit),
-	mPixelDensitySource(2160 / 3*cm) // TODO: This may be ridiculously too high.
+	mPixelDensitySource(Density(2160.0 / boost::units::quantity<boost::units::si::length>(3*cm))) // TODO: This may be ridiculously too high.
 {
 	UpdatePicture();
 
@@ -140,17 +142,17 @@ void PictureView::SetUpscaleMode(PictureView::ScaleMode upscaleMode)
 	mUpscaleModeSource.SetValue(upscaleMode);
 }
 
-double PictureView::GetPixelDensity() const
+PictureView::Density PictureView::GetPixelDensity() const
 {
 	return mPixelDensitySource.GetValue();
 }
 
-void PictureView::SetPixelDensity(double pixelDensity)
+void PictureView::SetPixelDensity(Density pixelDensity)
 {
 	mPixelDensitySource.SetValue(pixelDensity);
 }
 
-void PictureView::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void PictureView::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	UpdateAlignmentAndScaleMode();
 }
@@ -183,17 +185,17 @@ void PictureView::ClearOgre()
 
 void PictureView::UpdatePicture()
 {
-	constexpr double infinity = numeric_limits<double>::infinity();
-	vec<double, 2> pictureSize;
+	constexpr double inf = numeric_limits<double>::infinity();
+	vec<Length, 2> pictureSize;
 
 	if (auto value = GetValue())
 		pictureSize = value->GetPhysicalSize();
 	else
-		pictureSize = {0.02, 0.02}; // TODO: Use theme.
+		pictureSize = { 0.02*m, 0.02*m }; // TODO: Use theme.
 
-	SetMinimumSize(0.0, 0.0, infinity);
-	SetPreferredSize(X(pictureSize), Y(pictureSize), infinity);
-	SetMaximumSize(infinity, infinity, infinity);
+	SetMinimumSize(0.0*m, 0.0*m, inf*m);
+	SetPreferredSize(X(pictureSize), Y(pictureSize), inf*m);
+	SetMaximumSize(inf*m, inf*m, inf*m);
 
 	UpdateRasterization();
 	UpdateAlignmentAndScaleMode();
@@ -267,9 +269,9 @@ void PictureView::UpdateRasterization()
 
 namespace
 {
-	vec<double, 2> GetTargetSize
+	vec<Length, 2> GetTargetSize
 	(
-		const vec<double, 2> &featureSize, const vec<double, 2> &pictureSize,
+		const vec<Length, 2> &featureSize, const vec<Length, 2> &pictureSize,
 		PictureView::ScaleMode scaleMode
 	)
 	{
@@ -296,9 +298,9 @@ namespace
 		}
 	}
 
-	vec<double, 2> GetTargetSize
+	vec<Length, 2> GetTargetSize
 	(
-		const vec<double, 2> &featureSize, const vec<double, 2> &pictureSize,
+		const vec<Length, 2> &featureSize, const vec<Length, 2> &pictureSize,
 		PictureView::ScaleMode downscaleMode, PictureView::ScaleMode upscaleMode
 	)
 	{
@@ -325,12 +327,12 @@ void PictureView::UpdateAlignmentAndScaleMode()
 
 		mCanvas->SetScale
 		(
-			min(X(targetSize), X(featureSize)),
-			min(Y(targetSize), Y(featureSize)),
+			min(X(targetSize), X(featureSize)) / si::meters,
+			min(Y(targetSize), Y(featureSize)) / si::meters,
 			1
 		);
 
-		vec<double, 2> canvasSize = XY(mCanvas->GetScale());
+		auto canvasSize = vec<double, 2>(XY(mCanvas->GetScale())) * si::meters;
 		auto alignmentHalf = GetAlignment().GetXYZ(GetFlow())/2;
 
 		// Crop
@@ -343,9 +345,9 @@ void PictureView::UpdateAlignmentAndScaleMode()
 			mOgreTus->setTextureScale(cropX, cropY);
 		}
 
-		double offX = X(alignmentHalf)*(X(featureSize) - X(canvasSize));
-		double offY = Y(alignmentHalf)*(Y(featureSize) - Y(canvasSize));
-		double offZ = Z(alignmentHalf)*Z(featureSize);
+		const auto offX = X(alignmentHalf)*(X(featureSize) - X(canvasSize));
+		const auto offY = Y(alignmentHalf)*(Y(featureSize) - Y(canvasSize));
+		const auto offZ = Z(alignmentHalf)*Z(featureSize);
 		mCanvas->SetPosition(offX, offY, offZ);
 	}
 }

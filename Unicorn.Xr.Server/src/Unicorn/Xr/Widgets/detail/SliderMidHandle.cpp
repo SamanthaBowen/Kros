@@ -8,6 +8,7 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets::detail;
@@ -41,12 +42,12 @@ void SliderMidHandle::SetValue(pair<double, double> value)
 	mWrapperSource.SetValue(value);
 }
 
-double SliderMidHandle::GetLength()
+Length SliderMidHandle::GetLength()
 {
 	return mLength;
 }
 
-void SliderMidHandle::SetLength(double length)
+void SliderMidHandle::SetLength(Length length)
 {
 	mLength = length;
 	UpdateParts();
@@ -65,13 +66,13 @@ void SliderMidHandle::UpdateParts()
 	switch (GetFlowAxis())
 	{
 		case ContentAxis::X:
-			SetSize({mLength, thickness, thickness});
+			SetSize(mLength, thickness, thickness);
 			break;
 		case ContentAxis::Y:
-			SetSize({thickness, mLength, thickness});
+			SetSize(thickness, mLength, thickness);
 			break;
 		case ContentAxis::Z:
-			SetSize({thickness, thickness, mLength});
+			SetSize(thickness, thickness, mLength);
 			break;
 		default:
 			throw logic_error("Internal Unicorn Error: Given non-physical axis.");

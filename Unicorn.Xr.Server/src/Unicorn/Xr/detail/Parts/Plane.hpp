@@ -17,7 +17,7 @@ namespace Unicorn::Xr::detail::Parts
 
 			const boost::qvm::vec<Geometry::Length, 2> &GetSize() const;
 			void SetSize(const boost::qvm::vec<Geometry::Length, 2> &size);
-			// TODO: void SetSize(double width, double height);
+			void SetSize(Geometry::Length width, Geometry::Length height);
 
 			bool GetIsDoubleSided() const;
 			void SetIsDoubleSided(bool isDoubleSided);
@@ -40,12 +40,10 @@ namespace Unicorn::Xr::detail::Parts
 		return mSize;
 	}
 
-	/* TODO:
-	inline void Plane::SetSize(double width, double height)
+	inline void Plane::SetSize(Geometry::Length width, Geometry::Length height)
 	{
-		SetSize(boost::qvm::vec<double, 2>{width, height});
+		SetSize(boost::qvm::vec<Geometry::Length, 2>{ width, height });
 	}
-	*/
 
 	inline bool Plane::GetIsDoubleSided() const
 	{

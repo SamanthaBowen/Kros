@@ -6,11 +6,7 @@
 
 #include "Source.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Sources
+namespace Unicorn::Xr::Sources
 {
 	/*!
 		\return A Source that contains functions to handle reading and writing a member of an object from another Source.
@@ -453,8 +449,6 @@ namespace Sources
 				isValid
 			);
 	}
-}
-}
 }
 
 #endif

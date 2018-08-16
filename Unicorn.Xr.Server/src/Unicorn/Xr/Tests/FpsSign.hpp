@@ -4,20 +4,14 @@
 #include "Unicorn/Xr/Viewers/Viewer.hpp"
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 
-namespace Unicorn
+namespace Unicorn::Xr::Tests
 {
-	namespace Xr
+	class FpsSign :
+		public Widgets::Features::Label
 	{
-		namespace Tests
-		{
-			class FpsSign :
-				public Widgets::Features::Label
-			{
-				public:
-					FpsSign(const std::shared_ptr<Viewers::Viewer> &viewer);
-			};
-		}
-	}
+		public:
+			FpsSign(const std::shared_ptr<Viewers::Viewer> &viewer);
+	};
 }
 
 #endif

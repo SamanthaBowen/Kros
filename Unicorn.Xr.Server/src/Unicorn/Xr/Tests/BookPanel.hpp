@@ -3,20 +3,14 @@
 
 #include "Unicorn/Xr/Widgets/Containers/LinearPanel.hpp"
 
-namespace Unicorn
+namespace Unicorn::Xr::Tests
 {
-	namespace Xr
+	class BookPanel :
+		public Widgets::Containers::LinearPanel
 	{
-		namespace Tests
-		{
-			class BookPanel :
-				public Widgets::Containers::LinearPanel
-			{
-				public:
-					BookPanel();
-			};
-		}
-	}
+		public:
+			BookPanel();
+	};
 }
 
 #endif

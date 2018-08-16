@@ -17,15 +17,15 @@ namespace Unicorn::Xr::Geometry
 	struct Ray
 	{
 		boost::qvm::vec<Length, 3> Start;
-		boost::qvm::vec<Length, 3> Direction;
+		boost::qvm::vec<double, 3> Direction;
 
 		Ray() :
 			Start(boost::qvm::zero_vec<Length, 3>()),
-			Direction(boost::qvm::zero_vec<Length, 3>())
+			Direction(boost::qvm::zero_vec<double, 3>())
 		{
 		}
 
-		Ray(boost::qvm::vec<Length, 3> &&start, boost::qvm::vec<Length, 3> &&direction) :
+		Ray(boost::qvm::vec<Length, 3> &&start, boost::qvm::vec<double, 3> &&direction) :
 			Start(std::move(start)),
 			Direction(std::move(direction))
 		{
@@ -39,7 +39,9 @@ namespace Unicorn::Xr::Geometry
 		return
 			Ray
 			(
-				boost::qvm::XYZ(left * boost::qvm::XYZ1(right.Start)),
+				boost::qvm::vec<double, 3>
+				(boost::qvm::XYZ(left * boost::qvm::XYZ1(right.Start / boost::units::si::meters)))
+					* boost::units::si::meters,
 				boost::qvm::XYZ(left * boost::qvm::XYZ0(right.Direction))
 			);
 	}

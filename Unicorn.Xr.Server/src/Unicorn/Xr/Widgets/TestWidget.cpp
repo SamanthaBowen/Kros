@@ -3,6 +3,8 @@
 
 #include "../Gestures/Grab.hpp"
 
+#include "Unicorn/Xr/Reference/Metric.hpp"
+
 #include "TestWidget.hpp"
 
 using namespace std;
@@ -13,6 +15,7 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 
 TestWidget::TestWidget() :
@@ -22,7 +25,7 @@ TestWidget::TestWidget() :
 	AddChild(mCube);
 
 	AddSizeChangedHandler([this](auto &&, auto &&newSize){ mCube->SetSize(newSize); });
-	SetSize({{0.1, 0.1, 0.1}});
+	SetSize(0.1*m, 0.1*m, 0.1*m);
 }
 
 bool TestWidget::GetPointingTargetable() const

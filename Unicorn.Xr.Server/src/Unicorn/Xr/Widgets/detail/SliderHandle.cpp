@@ -5,6 +5,7 @@
 #include <boost/algorithm/clamp.hpp>
 
 #include "Unicorn/Xr/Gestures/RelativeGrab.hpp"
+#include "Unicorn/Xr/Reference/Metric.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -15,7 +16,9 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets::detail;
 
@@ -25,7 +28,7 @@ SliderHandle::SliderHandle(shared_ptr<Source<pair<double, double>>> boundsSource
 	mAxis(ContentAxis::X),
 	mMinPa(),
 	mMaxPa(),
-	mGrabMoveExcess(0.0),
+	mGrabMoveExcess(0.0*m),
 	mBoundsSource(move(boundsSource))
 {
 }
@@ -71,17 +74,17 @@ double SliderHandle::GetMaximumNocrash() const
 	return mBoundsSource.TryGetValue().value_or(pair<double, double> {0, 0}).second;
 }
 
-void SliderHandle::SetMinPa(double minPa)
+void SliderHandle::SetMinPa(Length minPa)
 {
 	mMinPa = minPa;
 }
 
-void SliderHandle::SetMaxPa(double maxPa)
+void SliderHandle::SetMaxPa(Length maxPa)
 {
 	mMaxPa = maxPa;
 }
 
-void SliderHandle::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void SliderHandle::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	mCube->SetSize(newSize);
 }
@@ -123,7 +126,7 @@ void SliderHandle::OnGrabMoved(const Pose &oldPose, const Pose &newPose)
 	auto newGrabPosition = newPose.Position;
 	auto deltaPa = Pa(newGrabPosition - oldPose.Position);
 
-	if (mGrabMoveExcess < 0)
+	if (mGrabMoveExcess < 0*m)
 	{
 		if (-mGrabMoveExcess < deltaPa)
 		{
@@ -136,7 +139,7 @@ void SliderHandle::OnGrabMoved(const Pose &oldPose, const Pose &newPose)
 			deltaPa = 0;
 		}
 	}
-	else if (0 < mGrabMoveExcess)
+	else if (0*m < mGrabMoveExcess)
 	{
 		if (deltaPa < -mGrabMoveExcess)
 		{

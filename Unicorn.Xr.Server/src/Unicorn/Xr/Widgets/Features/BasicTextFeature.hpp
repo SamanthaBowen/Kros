@@ -46,18 +46,18 @@ namespace Xr
 
 					virtual ~BasicTextFeature() = default;
 
-					virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<double, 3> &spacePosition) override;
-					virtual boost::qvm::vec<Pose::Length, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const override;
-					virtual double GetFontSize(const Utils::Text::any_text_iterator &textPosition) const override;
+					virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<Geometry::Length, 3> &spacePosition) override;
+					virtual boost::qvm::vec<Geometry::Length, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const override;
+					virtual Geometry::Length GetFontSize(const Utils::Text::any_text_iterator &textPosition) const override;
 					virtual Flow::ContentFlow GetTextDirectionAt(const Utils::Text::any_text_iterator &textPosition) const override;
 
 					Flow::ContentAlignment GetAlignment() const;
 					void SetAlignment(const Flow::ContentAlignment &alignment);
 
-					std::shared_ptr<Sources::Source<double>> GetCharacterHeightSource();
-					void SetCharacterHeightSource(const std::shared_ptr<Sources::Source<double>> &source);
-					double GetCharacterHeight() const;
-					void SetCharacterHeight(double characterHeight);
+					std::shared_ptr<Sources::Source<Geometry::Length>> GetCharacterHeightSource();
+					void SetCharacterHeightSource(const std::shared_ptr<Sources::Source<Geometry::Length>> &source);
+					Geometry::Length GetCharacterHeight() const;
+					void SetCharacterHeight(Geometry::Length characterHeight);
 
 					Flow::ContentFlow GetSpecifiedTextFlow() const;
 					Flow::ContentFlow GetTextFlow() const;
@@ -74,7 +74,7 @@ namespace Xr
 					Ogre::SceneNode *mInnerSceneNode;
 
 					Sources::WrapperSource<Flow::ContentAlignment> mAlignmentSource;
-					Sources::WrapperSource<double> mCharacterHeightSource;
+					Sources::WrapperSource<Geometry::Length> mCharacterHeightSource;
 					Sources::WrapperSource<Flow::ContentFlow> mTextFlowSource;
 					Sources::WrapperSource<OverflowMode> mOverflowModeSource;
 

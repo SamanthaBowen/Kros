@@ -24,6 +24,7 @@ using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 
@@ -143,7 +144,7 @@ void Widget::SetSize(optional<Length> width, optional<Length> height, optional<L
 
 void Widget::SetSizeInternal(const vec<Length, 3> &size)
 {
-	vec<double, 3> oldSize = exchange(mSize, size);
+	const auto oldSize = exchange(mSize, size);
 
 	X(mSize) = clamp(X(mSize), X(mSizeMinimum), X(mSizeMaximum));
 	Y(mSize) = clamp(Y(mSize), Y(mSizeMinimum), Y(mSizeMaximum));
@@ -199,7 +200,7 @@ void Widget::SetSizeSpecs(const SizeSpecs &sizeSpecs)
 
 void Widget::SetMinimumSize(const vec<Length, 3> &minimumSize)
 {
-	vec<double, 3> oldSizeMinimum = exchange(mSizeMinimum, minimumSize);
+	const auto oldSizeMinimum = exchange(mSizeMinimum, minimumSize);
 
 	// Update size.
 	if (!IsClamped(mSize, mSizeMinimum, mSizeMaximum))
@@ -216,7 +217,7 @@ void Widget::SetMinimumSize(const vec<Length, 3> &minimumSize)
 
 void Widget::SetMaximumSize(const vec<Length, 3> &maximumSize)
 {
-	vec<double, 3> oldSizeMaximum = exchange(mSizeMaximum, maximumSize);
+	const auto oldSizeMaximum = exchange(mSizeMaximum, maximumSize);
 
 	// Update size.
 	if (!IsClamped(mSize, mSizeMinimum, mSizeMaximum))
@@ -233,7 +234,7 @@ void Widget::SetMaximumSize(const vec<Length, 3> &maximumSize)
 
 void Widget::SetPreferredSize(const vec<Length, 3> &preferredSize)
 {
-	vec<double, 3> oldSizePreferred = exchange(mSizePreferred, preferredSize);
+	const auto oldSizePreferred = exchange(mSizePreferred, preferredSize);
 
 	//if (mDebugSizeBox)
 	//	mDebugSizeBox->SetScale(mSizePreferred);

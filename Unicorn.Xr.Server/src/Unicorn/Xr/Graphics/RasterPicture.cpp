@@ -3,7 +3,9 @@
 #include <boost/qvm/vec_operations.hpp>
 
 using namespace std;
+
 using namespace boost::qvm;
+using namespace boost::units;
 
 using namespace Unicorn::Aux::Graphics::Colors;
 
@@ -37,15 +39,15 @@ void RasterPicture::FillBufferImpl(GamutTarget gamutTarget, T (&buffer)[]) const
 		buffer[i] = Convert(converter, bufferColors[i]);
 }
 
-vec<double, 2> RasterPicture::GetPhysicalSize() const
+vec<quantity<si::length>, 2> RasterPicture::GetPhysicalSize() const
 {
 	auto pixelSize = GetResolution();
 	auto pixelDensity = GetPixelDensity();
 
 	return
 		{
-			X(pixelSize) / X(pixelDensity),
-			Y(pixelSize) / Y(pixelDensity)
+			double(X(pixelSize)) / X(pixelDensity),
+			double(Y(pixelSize)) / Y(pixelDensity)
 		};
 }
 

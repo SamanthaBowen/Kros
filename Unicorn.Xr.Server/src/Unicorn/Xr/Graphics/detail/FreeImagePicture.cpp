@@ -4,6 +4,7 @@
 #include <FreeImagePlus.h>
 
 #include <Unicorn/Utils/array_view.hpp>
+#include <Unicorn/Utils/Math/BoostExtension/qvm_units.hpp>
 
 #include <Unicorn/Aux/Graphics/Colors/IccTransform.hpp>
 
@@ -139,7 +140,7 @@ FreeImagePicture::~FreeImagePicture()
 		delete mImpl;
 }
 
-shared_ptr<RasterPicture> FreeImagePicture::Rasterize(double minimumPixelDensity) const
+shared_ptr<RasterPicture> FreeImagePicture::Rasterize(Density minimumPixelDensity) const
 {
 	auto currentPixelDensity = GetPixelDensity();
 
@@ -157,8 +158,8 @@ shared_ptr<RasterPicture> FreeImagePicture::Rasterize(double minimumPixelDensity
 		min(X(currentPixelDensity), Y(currentPixelDensity)) < minimumPixelDensity
 	)
 	{
-		auto targetSize =
-			GetPhysicalSize()*minimumPixelDensity;
+		vec<double, 2> targetSize =
+			GetPhysicalSize() * minimumPixelDensity;
 
 		clone->mImpl->Image.rescale(X(targetSize), Y(targetSize), FILTER_BOX);
 	}
@@ -166,12 +167,12 @@ shared_ptr<RasterPicture> FreeImagePicture::Rasterize(double minimumPixelDensity
 	return clone;
 }
 
-vec<double, 2> FreeImagePicture::GetPixelDensity() const
+vec<FreeImagePicture::Density, 2> FreeImagePicture::GetPixelDensity() const
 {
 	return
 	{
-		mImpl->Image.getHorizontalResolution() * (m/cm),
-		mImpl->Image.getVerticalResolution() * (m/cm)
+		mImpl->Image.getHorizontalResolution() * (1.0/cm),
+		mImpl->Image.getVerticalResolution() * (1.0/cm)
 	};
 }
 

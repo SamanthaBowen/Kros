@@ -36,7 +36,7 @@ namespace Unicorn::Xr::Flow
 			static constexpr scalar_proxy<T> make_proxy(double factor, T &reference);
 
 			template <typename T>
-			static constexpr double make_proxy(double factor, T reference);
+			static constexpr T make_proxy(double factor, T reference);
 
 			static constexpr ContentLinearDirection TertiaryLinearDirection = ContentLinearDirection::Decreasing;
 
@@ -105,8 +105,11 @@ namespace Unicorn::Xr::Flow
 			ContentDirection GetPrimaryPhysicalDirection() const;
 			ContentDirection GetSecondaryPhysicalDirection() const;
 
-			boost::qvm::vec<double, 3> FromPhysicalToLogicalSizeVec(const boost::qvm::vec<double, 3> &physical) const;
-			boost::qvm::vec<double, 3> FromLogicalToPhysicalSizeVec(const boost::qvm::vec<double, 3> &logical) const;
+			template <typename T>
+			boost::qvm::vec<T, 3> FromPhysicalToLogicalSizeVec(const boost::qvm::vec<T, 3> &physical) const;
+
+			template <typename T>
+			boost::qvm::vec<T, 3> FromLogicalToPhysicalSizeVec(const boost::qvm::vec<T, 3> &logical) const;
 
 			template <typename V>
 			auto Pd(V &&v) const -> decltype(ContentFlow::make_proxy(1.0, X(std::forward<V>(v))));
@@ -200,7 +203,7 @@ namespace Unicorn::Xr::Flow
 	}
 
 	template <typename T>
-	inline constexpr double ContentFlow::make_proxy(double factor, T reference)
+	inline constexpr T ContentFlow::make_proxy(double factor, T reference)
 	{
 		return factor * reference;
 	}
@@ -255,7 +258,8 @@ namespace Unicorn::Xr::Flow
 		}
 	}
 
-	inline boost::qvm::vec<double, 3> ContentFlow::FromPhysicalToLogicalSizeVec(const boost::qvm::vec<double, 3> &physical) const
+	template <typename T>
+	inline boost::qvm::vec<T, 3> ContentFlow::FromPhysicalToLogicalSizeVec(const boost::qvm::vec<T, 3> &physical) const
 	{
 		switch (Orientation)
 		{
@@ -268,7 +272,8 @@ namespace Unicorn::Xr::Flow
 		}
 	}
 
-	inline boost::qvm::vec<double, 3> ContentFlow::FromLogicalToPhysicalSizeVec(const boost::qvm::vec<double, 3> &logical) const
+	template <typename T>
+	inline boost::qvm::vec<T, 3> ContentFlow::FromLogicalToPhysicalSizeVec(const boost::qvm::vec<T, 3> &logical) const
 	{
 		switch (Orientation)
 		{
@@ -282,7 +287,8 @@ namespace Unicorn::Xr::Flow
 	}
 
 	template <typename V>
-	inline auto ContentFlow::Pd(V &&v) const -> decltype(ContentFlow::make_proxy(1.0, X(std::forward<V>(v))))
+	inline auto ContentFlow::Pd(V &&v) const ->
+		decltype(ContentFlow::make_proxy(1.0, X(std::forward<V>(v))))
 	{
 		switch (Orientation)
 		{
@@ -296,7 +302,8 @@ namespace Unicorn::Xr::Flow
 	}
 
 	template <typename V>
-	inline auto ContentFlow::Sd(V &&v) const -> decltype(ContentFlow::make_proxy(1.0, X(std::forward<V>(v))))
+	inline auto ContentFlow::Sd(V &&v) const ->
+		decltype(ContentFlow::make_proxy(1.0, X(std::forward<V>(v))))
 	{
 		switch (Orientation)
 		{
@@ -310,7 +317,8 @@ namespace Unicorn::Xr::Flow
 	}
 
 	template <typename V>
-	inline auto ContentFlow::Ps(V &&v) const -> decltype(X(std::forward<V>(v)))
+	inline auto ContentFlow::Ps(V &&v) const ->
+		decltype(X(std::forward<V>(v)))
 	{
 		switch (Orientation)
 		{
@@ -324,7 +332,8 @@ namespace Unicorn::Xr::Flow
 	}
 
 	template <typename V>
-	inline auto ContentFlow::Ss(V &&v) const -> decltype(X(std::forward<V>(v)))
+	inline auto ContentFlow::Ss(V &&v) const ->
+		decltype(X(std::forward<V>(v)))
 	{
 		switch (Orientation)
 		{
@@ -338,13 +347,15 @@ namespace Unicorn::Xr::Flow
 	}
 
 	template <typename V>
-	inline auto ContentFlow::Td(V &&v) -> decltype(ContentFlow::make_proxy(X(std::forward<V>(v)), 1.0))
+	inline auto ContentFlow::Td(V &&v) ->
+		decltype(ContentFlow::make_proxy(X(std::forward<V>(v)), 1.0))
 	{
 		return make_proxy(double(TertiaryLinearDirection), Z(std::forward<V>(v)));
 	}
 
 	template <typename V>
-	inline auto ContentFlow::Ts(V &&v) -> decltype(X(std::forward<V>(v)))
+	inline auto ContentFlow::Ts(V &&v) ->
+		decltype(X(std::forward<V>(v)))
 	{
 		return Z(std::forward<V>(v));
 	}

@@ -125,7 +125,7 @@ namespace Widgets
 			Sources::WrapperSource<double> *GetMinimumWrapperSource();
 			Sources::WrapperSource<double> *GetMaximumWrapperSource();
 
-			double MapValueToPa(double value) const;
+			Geometry::Length MapValueToPa(double value) const;
 
 			double SnapValueToNearestTick(double value);
 			std::pair<double, double> SnapValueToNearestTick(std::pair<double, double> value);
@@ -161,7 +161,7 @@ namespace Widgets
 
 			// Physical Properties Changed
 			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
-			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleThemeChanged() override;
 
 			// Values Changed

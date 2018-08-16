@@ -6,25 +6,31 @@
 #include <OgreSceneNode.h>
 
 #include "Unicorn/Xr/detail/Theme.hpp"
+#include "Unicorn/Xr/Reference/Metric.hpp"
 
 using namespace std;
+
 using namespace boost::qvm;
+using namespace boost::units;
+
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Parts;
+using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Reference;
 
 Cube::Cube() :
-	Cube(Material::Test, {1.0, 1.0, 1.0})
+	Cube(Material::Test, { 1.0*m, 1.0*m, 1.0*m })
 {
 }
 
 Cube::Cube(Material material) :
-	Cube(material, {1.0, 1.0, 1.0})
+	Cube(material, { 1.0*m, 1.0*m, 1.0*m })
 {
 }
 
-Cube::Cube(Material material, const vec<double, 3> &size) :
+Cube::Cube(Material material, const vec<Length, 3> &size) :
 	MovableEntity("Cube"),
 	mSize(size),
 	mMaterial(material),
@@ -33,12 +39,16 @@ Cube::Cube(Material material, const vec<double, 3> &size) :
 {
 }
 
-void Cube::SetSize(const vec<double, 3> &size)
+void Cube::SetSize(const vec<Length, 3> &size)
 {
 	mSize = size;
 
 	if (mOgreInner)
-		mOgreInner->setScale(X(mSize), Y(mSize), Z(mSize));
+	{
+		const auto sizeInMeters = mSize / si::meters;
+
+		mOgreInner->setScale(X(sizeInMeters), Y(sizeInMeters), Z(sizeInMeters));
+	}
 }
 
 void Cube::SetMaterial(Material material)
@@ -58,7 +68,7 @@ void Cube::HandleSceneChanged()
 		auto theme = GetTheme();
 
 		mOgreInner = sceneNode->createChildSceneNode();
-		mOgreInner->setScale(X(mSize), Y(mSize), Z(mSize));
+		mOgreInner->setScale(X(mSize) / si::meters, Y(mSize) / si::meters, Z(mSize) / si::meters);
 
 		mOgreEntity = sceneNode->getCreator()->createEntity(theme->GetCubeMesh());
 		mOgreEntity->setMaterial(GetTheme()->GetMaterial(mMaterial));

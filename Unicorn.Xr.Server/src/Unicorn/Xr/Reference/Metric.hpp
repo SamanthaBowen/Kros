@@ -1,11 +1,12 @@
 #ifndef Unicorn_Xr_Reference_Metric_hpp
 #define Unicorn_Xr_Reference_Metric_hpp
 
+#include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/length.hpp>
 
 namespace Unicorn::Xr::Reference
 {
-	constexpr auto m = boost::units::si::meter;
+	constexpr auto m = 1.0 * boost::units::si::meter;
 	constexpr auto cm = 0.01*m;
 	constexpr auto mm = 0.001*m;
 }

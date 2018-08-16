@@ -238,7 +238,7 @@ vec<Length, 3> Entity::GetAbsolutePosition() const
 		XYZ(position) = mPose.GetPositionInMeters();
 		W(position) = 1;
 
-		return XYZ(parent->GetSelfToWorldTransformationMatrix() * position) * boost::units::si::meters;
+		return vec<double, 3>(XYZ(parent->GetSelfToWorldTransformationMatrix() * position)) * boost::units::si::meters;
 	}
 	else
 		return mPose.Position;
@@ -555,11 +555,11 @@ void Entity::UpdateSceneNodes()
 
 		if (sceneManagerNew)
 		{
+			const auto positionInMeters = mPose.GetPositionInMeters();
+
 			mSceneNode =
 				parent->mSceneNode->createChildSceneNode
 				(
-					const positionInMeters = mPose.GetPositionInMeters();
-
 					Ogre::Vector3(X(positionInMeters), Y(positionInMeters), Z(positionInMeters)),
 					Ogre::Quaternion(S(mPose.Orientation), X(mPose.Orientation), Y(mPose.Orientation), Z(mPose.Orientation))
 				);

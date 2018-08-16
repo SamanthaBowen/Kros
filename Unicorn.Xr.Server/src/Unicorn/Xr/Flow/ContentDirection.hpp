@@ -71,10 +71,14 @@ namespace Unicorn::Xr::Flow
 			ContentDirection GetLogicalDirection(ContentFlow flow) const;
 			ContentDirection GetPhysicalDirection(ContentFlow flow) const;
 
-			double GetDirectedComponentOf(const boost::qvm::vec<double, 3> &v) const;
+			template <typename T>
+			T GetDirectedComponentOf(const boost::qvm::vec<T, 3> &v) const;
 
-			double GetAxisAlignedComponentOf(const boost::qvm::vec<double, 3> &v) const;
-			double &GetAxisAlignedComponentOf(boost::qvm::vec<double, 3> &v) const;
+			template <typename T>
+			T GetAxisAlignedComponentOf(const boost::qvm::vec<T, 3> &v) const;
+
+			template <typename T>
+			T &GetAxisAlignedComponentOf(boost::qvm::vec<T, 3> &v) const;
 	};
 }
 
@@ -386,12 +390,14 @@ namespace Unicorn::Xr::Flow
 		throw std::logic_error("Invalid Flow Direction Axis (not listed in enum)");
 	}
 
-	inline double ContentDirection::GetDirectedComponentOf(const boost::qvm::vec<double, 3> &v) const
+	template <typename T>
+	inline T ContentDirection::GetDirectedComponentOf(const boost::qvm::vec<T, 3> &v) const
 	{
 		return int8_t(LinearDirection) * GetAxisAlignedComponentOf(v);
 	}
 
-	inline double ContentDirection::GetAxisAlignedComponentOf(const boost::qvm::vec<double, 3> &v) const
+	template <typename T>
+	inline T ContentDirection::GetAxisAlignedComponentOf(const boost::qvm::vec<T, 3> &v) const
 	{
 		switch (Axis)
 		{
@@ -410,7 +416,8 @@ namespace Unicorn::Xr::Flow
 		throw std::logic_error("Invalid Flow Direction Axis (not listed in enum)");
 	}
 
-	inline double &ContentDirection::GetAxisAlignedComponentOf(boost::qvm::vec<double, 3> &v) const
+	template <typename T>
+	inline T &ContentDirection::GetAxisAlignedComponentOf(boost::qvm::vec<T, 3> &v) const
 	{
 		switch (Axis)
 		{

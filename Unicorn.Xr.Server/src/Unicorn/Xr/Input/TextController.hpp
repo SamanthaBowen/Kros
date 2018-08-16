@@ -8,11 +8,7 @@
 
 #include "Unicorn/Xr/Widgets/TextCaret.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Input
+namespace Unicorn::Xr::Input
 {
 	class TextController
 	{
@@ -39,8 +35,6 @@ namespace Input
 
 			void HandleKeyIsPressedChanged(KeySymbol keySymbol, bool oldIsPressed, bool newIsPressed);
 	};
-}
-}
 }
 
 #endif

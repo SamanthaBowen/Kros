@@ -6,13 +6,7 @@
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Input
-{
-namespace detail
+namespace Unicorn::Xr::Input::detail
 {
 	class Key;
 
@@ -55,9 +49,6 @@ namespace detail
 
 			void UpdateLabelArrangement();
 	};
-}
-}
-}
 }
 
 #endif

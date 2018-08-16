@@ -13,6 +13,7 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Viewers;
@@ -23,7 +24,7 @@ TextCaret::TextCaret
 (
 	const shared_ptr<Viewer> &viewer,
 	const shared_ptr<TextFeatureBase> &textFeature,
-	const vec<double, 3> &spacePosition
+	const vec<Length, 3> &spacePosition
 ) :
 	Widget("Text Caret"),
 	mViewer(viewer),
@@ -71,7 +72,7 @@ any_text_iterator TextCaret::GetTextPosition() const
 	return mTextPosition;
 }
 
-void TextCaret::MoveTo(const boost::qvm::vec<double, 3> &spacePosition)
+void TextCaret::MoveTo(const boost::qvm::vec<Length, 3> &spacePosition)
 {
 	MoveTo(mText->GetCaretTextPosition(spacePosition));
 }
@@ -194,7 +195,7 @@ void TextCaret::HandleThemeChanged()
 	UpdateSize();
 }
 
-void TextCaret::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void TextCaret::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	mCube->SetSize(newSize);
 }
@@ -281,7 +282,7 @@ void TextCaret::UpdateSize()
 	const auto theme = GetTheme();
 
 	if (mText->GetTextDirectionAt(mTextPosition).Orientation == ContentOrientation::Vertical)
-		SetSize({mText->GetFontSize(mTextPosition), theme->GetCaretThickness(), theme->GetCaretDepth()});
+		SetSize(mText->GetFontSize(mTextPosition), theme->GetCaretThickness(), theme->GetCaretDepth());
 	else
-		SetSize({theme->GetCaretThickness(), mText->GetFontSize(mTextPosition), theme->GetCaretDepth()});
+		SetSize(theme->GetCaretThickness(), mText->GetFontSize(mTextPosition), theme->GetCaretDepth());
 }

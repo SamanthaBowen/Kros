@@ -18,9 +18,9 @@ namespace Unicorn::Xr::Graphics::detail
 			FreeImagePicture(const Utils::Text::utf8 &uri);
 			virtual ~FreeImagePicture();
 
-			virtual std::shared_ptr<RasterPicture> Rasterize(double minimumPixelDensity) const override final;
+			virtual std::shared_ptr<RasterPicture> Rasterize(Density minimumPixelDensity) const override final;
 
-			virtual boost::qvm::vec<double, 2> GetPixelDensity() const override final;
+			virtual boost::qvm::vec<Density, 2> GetPixelDensity() const override final;
 			virtual boost::qvm::vec<size_t, 2> GetResolution() const override final;
 			virtual void FillBuffer(Aux::Graphics::Colors::Colora (&buffer)[]) const override final;
 

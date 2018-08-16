@@ -62,7 +62,7 @@ namespace Xr
 				(
 					const std::shared_ptr<Viewers::Viewer> &viewer,
 					const std::shared_ptr<Features::TextFeatureBase> &textFeature,
-					const boost::qvm::vec<double, 3> &spacePosition
+					const boost::qvm::vec<Geometry::Length, 3> &spacePosition
 				);
 
 				TextCaret
@@ -82,7 +82,7 @@ namespace Xr
 				template <typename Func>
 				boost::signals2::connection AddTextPositionChangedHandler(Func &&func) { return mTextPositionChanged.connect(func); }
 
-				void MoveTo(const boost::qvm::vec<double, 3> &spacePosition);
+				void MoveTo(const boost::qvm::vec<Geometry::Length, 3> &spacePosition);
 				void MoveTo(const Utils::Text::any_text_iterator &textPosition);
 				void Move(Flow::ContentDirection direction, Input::TextUnit unit = Input::TextUnit::Character);
 				void Offset(Utils::Text::segment_type segmentType, ssize_t amount);
@@ -110,7 +110,7 @@ namespace Xr
 				std::shared_ptr<Gestures::RelativeGrab> mGrab;
 				boost::signals2::connection mGrabUnmadeConnection;
 				boost::signals2::connection mGrabMoveConnection;
-				boost::qvm::vec<double, 3> mTargetPosition;
+				boost::qvm::vec<Geometry::Length, 3> mTargetPosition;
 
 				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;

@@ -3,20 +3,14 @@
 
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 
-namespace Unicorn
+namespace Unicorn::Xr::Tests
 {
-	namespace Xr
+	class PoseSign :
+		public Widgets::Features::Label
 	{
-		namespace Tests
-		{
-			class PoseSign :
-				public Widgets::Features::Label
-			{
-				public:
-					PoseSign();
-			};
-		}
-	}
+		public:
+			PoseSign();
+	};
 }
 
 #endif

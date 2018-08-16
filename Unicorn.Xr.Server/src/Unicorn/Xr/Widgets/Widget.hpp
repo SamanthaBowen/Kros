@@ -51,16 +51,22 @@ namespace Xr
 
 				void SetPose(const Pose &pose);
 				// TODO: ? void SetPose(const boost::qvm::vec<double, 3> position);
-				// TODO: ? void SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation);
-				void SetPose(double x, double y, double z);
+				// TODO: ? void SetPose(double x, double y, double z);
+
+				void SetPose
+				(
+					const boost::qvm::vec<Geometry::Length, 3> position,
+					const boost::qvm::quat<double> orientation
+				);
 
 				void SetPosition(const boost::qvm::vec<Geometry::Length, 3> &position);
-				// TODO: ? void SetPosition(double x, double y, double z);
+				void SetPosition(Geometry::Length x, Geometry::Length y, Geometry::Length z);
 				void SetOrientation(const boost::qvm::quat<double> &orientation);
 				void SetAbsoluteOrientation(const boost::qvm::quat<double> &orientation);
 
 				const boost::qvm::vec<Geometry::Length, 3> &GetSize() const;			//!< \return This widgets's size.
 				void SetSize(const boost::qvm::vec<Geometry::Length, 3> &size);		//!< \brief Set this widgets's size.
+				void SetSize(Geometry::Length width, Geometry::Length height, Geometry::Length depth);	//!< \brief Set this widgets's size.
 				// TODO: ? void SetSize(double width, double height, double depth);	//!< \brief Set this widgets's size.
 
 				template <typename Func>
@@ -136,11 +142,11 @@ namespace Xr
 			protected:
 				void SetSizeSpecs(const SizeSpecs &sizeSpecs);
 				void SetMinimumSize(const boost::qvm::vec<Geometry::Length, 3> &minimumSize);
-				// TODO: ? void SetMinimumSize(double minimumWidth, double minimumHeight, double minimumDepth);
+				void SetMinimumSize(Geometry::Length minimumWidth, Geometry::Length minimumHeight, Geometry::Length minimumDepth);
 				void SetMaximumSize(const boost::qvm::vec<Geometry::Length, 3> &maximumSize);
-				// TODO: ? void SetMaximumSize(double maximumWidth, double maximumHeight, double maximumDepth);
+				void SetMaximumSize(Geometry::Length maximumWidth, Geometry::Length maximumHeight, Geometry::Length maximumDepth);
 				void SetPreferredSize(const boost::qvm::vec<Geometry::Length, 3> &preferredSize);
-				// TODO: ? void SetPreferredSize(double preferredWidth, double preferredHeight, double preferredDepth);
+				void SetPreferredSize(Geometry::Length preferredWidth, Geometry::Length preferredHeight, Geometry::Length preferredDepth);
 
 				bool GetIsBeingTouched() const;
 
@@ -215,7 +221,7 @@ namespace Xr
 				using Entity::SetGestureBoundingBox;
 
 				void SetPoseInternal(const Pose &pose);
-				void SetSizeInternal(const boost::qvm::vec<double, 3> &size);
+				void SetSizeInternal(const Geometry::Size &size);
 
 				void UpdateAutoSize();
 
@@ -223,15 +229,19 @@ namespace Xr
 				virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture) override final;
 		};
 
+		inline void Widget::SetPose
+		(
+			const boost::qvm::vec<Geometry::Length, 3> position,
+			const boost::qvm::quat<double> orientation
+		)
+		{
+			SetPose(Pose(position, orientation));
+		}
+
 		/* TODO: ?
 		inline void Widget::SetPose(const boost::qvm::vec<double, 3> position)
 		{
 			SetPose(Pose(position));
-		}
-
-		inline void Widget::SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation)
-		{
-			SetPose(Pose(position, orientation));
 		}
 
 		inline void Widget::SetPose(double x, double y, double z)
@@ -245,12 +255,10 @@ namespace Xr
 			SetPose(Pose(position, GetOrientation()));
 		}
 
-		/* TODO: ?
-		inline void Widget::SetPosition(double x, double y, double z)
+		inline void Widget::SetPosition(Geometry::Length x, Geometry::Length y, Geometry::Length z)
 		{
-			SetPosition({{x, y, z}});
+			SetPosition({ x, y, z });
 		}
-		*/
 
 		inline void Widget::SetOrientation(const boost::qvm::quat<double> &orientation)
 		{
@@ -262,12 +270,10 @@ namespace Xr
 			return mSize;
 		}
 
-		/* TODO: ?
-		inline void Widget::SetSize(double width, double height, double depth)
+		inline void Widget::SetSize(Geometry::Length width, Geometry::Length height, Geometry::Length depth)
 		{
-			SetSize(boost::qvm::vec<double, 3>{{width, height, depth}});
+			SetSize(boost::qvm::vec<Geometry::Length, 3>{ width, height, depth });
 		}
-		*/
 
 		inline SizeSpecs Widget::GetSizeSpecs() const
 		{
@@ -300,22 +306,20 @@ namespace Xr
 			return mIsAutoSized;
 		}
 
-		/* TODO: ?
-		inline void Widget::SetMinimumSize(double minimumWidth, double minimumHeight, double minimumDepth)
+		inline void Widget::SetMinimumSize(Geometry::Length minimumWidth, Geometry::Length minimumHeight, Geometry::Length minimumDepth)
 		{
-			SetMinimumSize({minimumWidth, minimumHeight, minimumDepth});
+			SetMinimumSize({ minimumWidth, minimumHeight, minimumDepth });
 		}
 
-		inline void Widget::SetMaximumSize(double maximumWidth, double maximumHeight, double maximumDepth)
+		inline void Widget::SetMaximumSize(Geometry::Length maximumWidth, Geometry::Length maximumHeight, Geometry::Length maximumDepth)
 		{
-			SetMaximumSize({maximumWidth, maximumHeight, maximumDepth});
+			SetMaximumSize({ maximumWidth, maximumHeight, maximumDepth });
 		}
 
-		inline void Widget::SetPreferredSize(double preferredWidth, double preferredHeight, double preferredDepth)
+		inline void Widget::SetPreferredSize(Geometry::Length preferredWidth, Geometry::Length preferredHeight, Geometry::Length preferredDepth)
 		{
-			SetPreferredSize({preferredWidth, preferredHeight, preferredDepth});
+			SetPreferredSize({ preferredWidth, preferredHeight, preferredDepth });
 		}
-		*/
 	}
 }
 }

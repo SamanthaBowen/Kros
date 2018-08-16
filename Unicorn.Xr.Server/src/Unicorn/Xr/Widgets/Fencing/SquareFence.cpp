@@ -7,6 +7,7 @@
 using namespace std;
 using namespace boost::qvm;
 
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
@@ -55,7 +56,7 @@ void SquareFence::SetHighlighted(bool highlighted)
 	mEdgeY1->SetHighlighted(highlighted);
 }
 
-boost::optional<vec<bool, 3>> SquareFence::GetCornerInfo(const shared_ptr<Entity> &corner) const
+optional<vec<bool, 3>> SquareFence::GetCornerInfo(const shared_ptr<Entity> &corner) const
 {
 	if (corner == mCornerX0Y0)
 		return {{{0, 0, 0}}};
@@ -66,7 +67,7 @@ boost::optional<vec<bool, 3>> SquareFence::GetCornerInfo(const shared_ptr<Entity
 	else if (corner == mCornerX1Y1)
 		return {{{1, 1, 0}}};
 
-	return boost::none;
+	return nullopt;
 }
 
 void SquareFence::HandleThemeChanged()
@@ -74,7 +75,7 @@ void SquareFence::HandleThemeChanged()
 	UpdateFence();
 }
 
-void SquareFence::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void SquareFence::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	UpdateFence();
 }
@@ -86,13 +87,13 @@ void SquareFence::UpdateFence()
 	const auto cornerThickness = theme->GetFenceCornerThickness();
 	const auto cornerThicknessHalf = cornerThickness/2;
 
-	const double width = X(size);
-	const double height = Y(size);
-	const double depth = Z(size);
+	const auto width = X(size);
+	const auto height = Y(size);
+	const auto depth = Z(size);
 
-	const double cornerX = width/2 - cornerThicknessHalf;
-	const double cornerY = height/2 - cornerThicknessHalf;
-	const double cornerZ = depth/2 - cornerThicknessHalf;
+	const auto cornerX = width/2 - cornerThicknessHalf;
+	const auto cornerY = height/2 - cornerThicknessHalf;
+	const auto cornerZ = depth/2 - cornerThicknessHalf;
 
 	mCornerX0Y0->SetPose(Pose(-cornerX, -cornerY, -cornerZ));
 	mCornerX0Y1->SetPose(Pose(-cornerX, cornerY, -cornerZ));
@@ -105,11 +106,11 @@ void SquareFence::UpdateFence()
 	const auto edgeThickness = theme->GetFenceEdgeThickness();
 	const auto edgeThicknessHalf = edgeThickness/2;
 
-	const double edgeX = width/2 - edgeThicknessHalf;
-	const double edgeY = height/2 - edgeThicknessHalf;
-	const double edgeZ = depth/2 - edgeThicknessHalf;
-	const double edgeWidth = width - 2*cornerThickness;
-	const double edgeHeight = height - 2*cornerThickness;
+	const auto edgeX = width/2 - edgeThicknessHalf;
+	const auto edgeY = height/2 - edgeThicknessHalf;
+	const auto edgeZ = depth/2 - edgeThicknessHalf;
+	const auto edgeWidth = width - 2*cornerThickness;
+	const auto edgeHeight = height - 2*cornerThickness;
 
 	mEdgeX0->SetPose(Pose(0, -edgeY, -edgeZ));
 	mEdgeX0->SetLength(edgeWidth);
@@ -121,12 +122,12 @@ void SquareFence::UpdateFence()
 	mEdgeY1->SetPose(Pose(edgeX, 0, -edgeZ, rotz));
 	mEdgeY1->SetLength(edgeHeight);
 
-	const double faceWidth = width - edgeThickness;
-	const double faceHeight = height - edgeThickness;
+	const auto faceWidth = width - edgeThickness;
+	const auto faceHeight = height - edgeThickness;
 
 	mFaceFront->SetPose(Pose(0, 0, -edgeZ));
-	mFaceFront->SetWidthAndHeight({{faceWidth, faceHeight}});
+	mFaceFront->SetWidthAndHeight(faceWidth, faceHeight);
 
 	mFaceBack->SetPose(Pose(0, 0, -edgeZ, roty_quat(tauDiv4 * 2.0)));
-	mFaceBack->SetWidthAndHeight({{faceWidth, faceHeight}});
+	mFaceBack->SetWidthAndHeight(faceWidth, faceHeight);
 }

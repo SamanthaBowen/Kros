@@ -5,11 +5,7 @@
 
 #include "Source.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Sources
+namespace Unicorn::Xr::Sources
 {
 	template <typename T>
 	class TieSource;
@@ -118,8 +114,6 @@ namespace Sources
 				return mValueChanged.connect(handler);
 			}
 	};
-}
-}
 }
 
 #endif

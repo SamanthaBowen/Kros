@@ -9,6 +9,7 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
@@ -102,13 +103,15 @@ void TextLineField::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDirecti
 
 void TextLineField::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
 {
+	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
+
 	switch (GetFlow().Orientation)
 	{
 		case ContentOrientation::Horizontal:
-			SetMaximumSize(numeric_limits<double>::infinity(), Y(GetPreferredSize()), Z(GetMaximumSize()));
+			SetMaximumSize(infLength, Y(GetPreferredSize()), Z(GetMaximumSize()));
 			break;
 		case ContentOrientation::Vertical:
-			SetMaximumSize(X(GetPreferredSize()), numeric_limits<double>::infinity(), Z(GetMaximumSize()));
+			SetMaximumSize(X(GetPreferredSize()), infLength, Z(GetMaximumSize()));
 			break;
 		case ContentOrientation::Auto:
 			// TODO: Assert fail.
@@ -116,15 +119,17 @@ void TextLineField::HandleFlowChanged(const ContentFlow &oldFlow, const ContentF
 	}
 }
 
-void TextLineField::HandlePreferredSizeChanged(const vec<double, 3> &oldPreferredSize, const vec<double, 3> &newPreferredSize)
+void TextLineField::HandlePreferredSizeChanged(const Size &oldPreferredSize, const Size &newPreferredSize)
 {
+	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
+
 	switch (GetFlow().Orientation)
 	{
 		case ContentOrientation::Horizontal:
-			SetMaximumSize(numeric_limits<double>::infinity(), Y(GetPreferredSize()), Z(GetMaximumSize()));
+			SetMaximumSize(infLength, Y(GetPreferredSize()), Z(GetMaximumSize()));
 			break;
 		case ContentOrientation::Vertical:
-			SetMaximumSize(X(GetPreferredSize()), numeric_limits<double>::infinity(), Z(GetMaximumSize()));
+			SetMaximumSize(X(GetPreferredSize()), infLength, Z(GetMaximumSize()));
 			break;
 		case ContentOrientation::Auto:
 			// TODO: Assert fail.

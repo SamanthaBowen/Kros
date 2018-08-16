@@ -235,12 +235,18 @@ namespace Unicorn::Xr
 			void RemoveChildRemovedHandler(Func &&func) { mChildRemoved.disconnect(func); }
 
 			void SetPose(const Pose &pose);
-			// TODO: ? void SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation);
+
+			void SetPose
+			(
+				const boost::qvm::vec<Geometry::Length, 3> position,
+				const boost::qvm::quat<double> orientation
+			);
+
 			// TODO: ? void SetPose(const boost::qvm::vec<double, 3> position);
 			// TODO: ? void SetPose(double x, double y, double z);
 
-			void SetPosition(const boost::qvm::vec<Pose::Length, 3> &position);
-			// TODO: ? void SetPosition(double x, double y, double z);
+			void SetPosition(const boost::qvm::vec<Geometry::Length, 3> &position);
+			void SetPosition(Geometry::Length x, Geometry::Length y, Geometry::Length z);
 			void SetOrientation(const boost::qvm::quat<double> &orientation);
 			void SetAbsoluteOrientation(const boost::qvm::quat<double> &orientation);
 
@@ -328,12 +334,16 @@ namespace Unicorn::Xr
 		return mPose;
 	}
 
-	/* TODO: ?
-	inline void Entity::SetPose(const boost::qvm::vec<double, 3> position, const boost::qvm::quat<double> orientation)
+	inline void Entity::SetPose
+	(
+		const boost::qvm::vec<Geometry::Length, 3> position,
+		const boost::qvm::quat<double> orientation
+	)
 	{
 		SetPose(Pose(position, orientation));
 	}
 
+	/* TODO: ?
 	inline void Entity::SetPose(const boost::qvm::vec<double, 3> position)
 	{
 		SetPose(Pose(position));
@@ -360,12 +370,10 @@ namespace Unicorn::Xr
 		SetPose(Pose(position, mPose.Orientation));
 	}
 
-	/* TODO: ?
-	inline void Entity::SetPosition(double x, double y, double z)
+	inline void Entity::SetPosition(Geometry::Length x, Geometry::Length y, Geometry::Length z)
 	{
-		SetPosition({{x, y, z}});
+		SetPosition({ x, y, z });
 	}
-	*/
 
 	inline boost::qvm::quat<double> Entity::GetOrientation() const
 	{

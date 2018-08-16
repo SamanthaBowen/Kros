@@ -25,14 +25,14 @@ namespace detail
 			);
 		private:
 			Sources::WrapperSource<std::pair<double, double>> mWrapperSource;
-			double mLength;
+			Geometry::Length mLength;
 
 			std::pair<double, double> GetValue();
 			std::pair<double, double> GetValueNocrash();
 			void SetValue(std::pair<double, double> value);
 
-			double GetLength();
-			void SetLength(double length);
+			Geometry::Length GetLength();
+			void SetLength(Geometry::Length length);
 
 			virtual void HandleThemeChanged() override;
 

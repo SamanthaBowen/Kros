@@ -3,11 +3,7 @@
 
 #include "KeyboardBehavior.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Input
+namespace Unicorn::Xr::Input
 {
 	class TestKeyboardBehavior :
 		public KeyboardBehavior
@@ -15,8 +11,6 @@ namespace Input
 		public:
 			TestKeyboardBehavior();
 	};
-}
-}
 }
 
 #endif

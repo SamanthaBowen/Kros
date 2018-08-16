@@ -13,6 +13,8 @@
 #include "Unicorn/Xr/detail/Theme.hpp"
 #include "Unicorn/Xr/detail/Parts/Cube.hpp"
 
+#include "Unicorn/Xr/Reference/Metric.hpp"
+
 using namespace std;
 using namespace boost::qvm;
 using namespace Unicorn::Utils;
@@ -20,6 +22,7 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Tests;
 
 TestEntity::TestEntity(int extra) :
@@ -31,7 +34,7 @@ TestEntity::TestEntity(int extra) :
 
 		auto &&orientation = rotx_quat<double>( acos(-1.0)*2 * (1.0/64.0) );
 
-		next->SetPose(Pose(0, 2, 0, orientation));
+		next->SetPose(Pose(0*m, 2*m, 0*m, orientation));
 
 		AddChild(yield_shared(new Cube(Material::Test)));
 		AddChild(next);

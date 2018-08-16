@@ -90,7 +90,7 @@ void FilledSpace::SetWidgetSizeMode(const shared_ptr<Widget> &widget, SizeMode s
 	UpdateWidgetSize(widget);
 }
 
-void FilledSpace::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void FilledSpace::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	for (auto &&widgetInfoPair : mWidgetInfos)
 		UpdateWidgetSize(widgetInfoPair.first);

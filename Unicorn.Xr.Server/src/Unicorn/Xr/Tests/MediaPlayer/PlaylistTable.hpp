@@ -5,13 +5,7 @@
 #include "Player.hpp"
 #include "Unicorn/Xr/Widgets/Features/Table.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Tests
-{
-namespace MediaPlayer
+namespace Unicorn::Xr::Tests::MediaPlayer
 {
 	class PlaylistTable :
 		public Widgets::Features::Table<std::shared_ptr<Playlist>>
@@ -27,9 +21,6 @@ namespace MediaPlayer
 				const std::optional<std::shared_ptr<Player>> &newPlayer
 			);
 	};
-}
-}
-}
 }
 
 #endif

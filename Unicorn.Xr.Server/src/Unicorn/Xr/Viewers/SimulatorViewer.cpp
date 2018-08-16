@@ -2,6 +2,7 @@
 
 #include <boost/algorithm/clamp.hpp>
 #include <boost/qvm/vec_mat_operations.hpp>
+#include <boost/units/systems/si/time.hpp>
 
 #include <OgreCamera.h>
 #include <OgreRenderWindow.h>
@@ -20,6 +21,7 @@
 
 #include "Unicorn/Xr/Reference/HumanScale.hpp"
 #include "Unicorn/Xr/Reference/HumanDummy.hpp"
+#include "Unicorn/Xr/Reference/Metric.hpp"
 
 #include "Unicorn/Xr/Widgets/TextCaret.hpp"
 
@@ -27,6 +29,7 @@ using namespace std;
 
 using namespace boost::algorithm;
 using namespace boost::qvm;
+using namespace boost::units;
 
 using namespace OIS;
 
@@ -43,7 +46,10 @@ using namespace Unicorn::Xr::Viewers;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
-constexpr double cTouchRadius = 0.0;
+namespace
+{
+	constexpr auto cTouchRadius = 0.0*m;
+}
 
 SimulatorViewer::SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* inputManager) :
 	Viewer("Simulator Viewer"),
@@ -69,7 +75,7 @@ SimulatorViewer::SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* 
 	),
 	mXrMouseMode(MouseMode::Cursor),
 	mXrMouseZ(Reference::Human::ThumbTipReach::cFemale5p),
-	mTopSpeed(0.5 /* meters per second */)
+	mTopSpeed(0.5 * si::meters_per_second)
 {
 	mKeyboard = static_cast<OIS::Keyboard*>(mInputManager->createInputObject(OIS::OISKeyboard, true));
 	mKeyboard->setGrab(false);
@@ -110,7 +116,7 @@ double SimulatorViewer::GetAverageFps()
 shared_ptr<TextCaret> SimulatorViewer::ConsiderCaret
 (
 	const shared_ptr<TextFeatureBase> &target,
-	const vec<double, 3> &relativePosition
+	const vec<Length, 3> &relativePosition
 )
 {
 	if (mXrCaret)
@@ -176,32 +182,32 @@ bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
 	if (!mCameraMono)
 		return true;
 
-	const double &timeDelta = evt.timeSinceLastFrame;
+	const auto timeDelta = evt.timeSinceLastFrame * si::seconds;
 
 	mKeyboard->capture();
 	mMouse->capture();
 
-	vec<double, 3> positionDelta = {{0, 0, 0}};
+	vec<double, 3> positionDeltaDir = { 0, 0, 0 };
 
 	if (mKeyboard->isKeyDown(KC_NUMPAD4))
-		X(positionDelta) -= 1;
+		X(positionDeltaDir) -= 1;
 	if (mKeyboard->isKeyDown(KC_NUMPAD6))
-		X(positionDelta) += 1;
+		X(positionDeltaDir) += 1;
 	if (mKeyboard->isKeyDown(KC_NUMPAD8))
-		Z(positionDelta) -= 1;
+		Z(positionDeltaDir) -= 1;
 	if (mKeyboard->isKeyDown(KC_NUMPAD5) || mKeyboard->isKeyDown(KC_NUMPAD2))
-		Z(positionDelta) += 1;
+		Z(positionDeltaDir) += 1;
 	if (mKeyboard->isKeyDown(KC_NUMPAD1))
-		Y(positionDelta) -= 1;
+		Y(positionDeltaDir) -= 1;
 	if (mKeyboard->isKeyDown(KC_NUMPAD9))
-		Y(positionDelta) += 1;
+		Y(positionDeltaDir) += 1;
 
-	if (mag_sqr(positionDelta) != 0)
-		normalize(positionDelta);
+	if (mag_sqr(positionDeltaDir) != 0)
+		normalize(positionDeltaDir);
 
 	auto oldPose = GetPose();
 
-	positionDelta = (oldPose.Orientation * (timeDelta * mTopSpeed * positionDelta));
+	vec<Length, 3> positionDelta = oldPose.Orientation * (timeDelta * mTopSpeed * positionDeltaDir);
 	SetPosition(oldPose.Position + positionDelta);
 
 	auto &&mouseState = mMouse->getMouseState();
@@ -231,15 +237,16 @@ bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
 
 	// HACK: Apply deltas to avoid cursor lagging behind.
 
-	ray.Start = vec<double, 3>{{oRay.getOrigin().x, oRay.getOrigin().y, oRay.getOrigin().z}} + positionDelta;
-	ray.Direction = vec<double, 3>{{oRay.getDirection().x, oRay.getDirection().y, oRay.getDirection().z}};
+	ray.Start = vec<double, 3>{ oRay.getOrigin().x, oRay.getOrigin().y, oRay.getOrigin().z } * si::meters + positionDelta;
+	ray.Direction = vec<double, 3>{ oRay.getDirection().x, oRay.getDirection().y, oRay.getDirection().z };
 
 	ray = orientationDelta*(this->GetWorldToSelfTransformationMatrix() * ray);
 
-	auto cursorPosition = ray.Start + normalized(ray.Direction) * mXrMouseZ;
-	cursorPosition *= -mXrMouseZ/Z(cursorPosition);
+	auto cursorPosition = ray.Start + (normalized(ray.Direction) * mXrMouseZ);
 
-	mXrCursor->SetPose(cursorPosition);
+	cursorPosition *= double(-mXrMouseZ/Z(cursorPosition));
+
+	mXrCursor->SetPose(Pose(cursorPosition));
 
 	auto cursorAbsPose = mXrCursor->GetAbsolutePose();
 
@@ -257,10 +264,13 @@ bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
 
 	if (mXrGesturePush)
 	{
-		auto delta = cursorAbsPose.Position - mXrGesturePush->GetPose().Position;
+		vec<double, 3> delta =
+			(cursorAbsPose.Position - mXrGesturePush->GetPose().Position) / si::meters +
+			GetAbsoluteOrientation() * vec<double, 3>{ 0, 0, -2 };
+		normalize(delta);
 
 		mXrGesturePush->SetPose(cursorAbsPose);
-		mXrGesturePush->SetDirection(normalized(delta + GetAbsoluteOrientation() * vec<double, 3>{{0, 0, -2}}));
+		mXrGesturePush->SetDirection(delta);
 	}
 
 	// HACK: This is a hack. Use events instead.
@@ -366,17 +376,24 @@ bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 					mXrDummy->SetParent(GetRoot());
 					mXrDummy->SetPose
 					(
-						XYZ
+						vec<double, 3>
 						(
-							GetSelfToWorldTransformationMatrix() *
-							vec<double, 4>
-							{{
-								0,
-								-(Human::Height::cMean - Human::Head::Length::cRoughAvg - 2*cm)/2,
-								Human::Head::Length::cRoughAvg,
-								1
-							}}
-						),
+							XYZ
+							(
+								GetSelfToWorldTransformationMatrix() *
+								vec<double, 4>
+								{
+									0,
+									-(
+										Human::Height::cMean -
+										Human::Head::Length::cRoughAvg -
+										2*cm
+									)/2 / si::meters,
+									Human::Head::Length::cRoughAvg / si::meters,
+									1
+								}
+							)
+						) * si::meters,
 						GetAbsoluteOrientation()
 					);
 				}
@@ -576,7 +593,7 @@ bool SimulatorViewer::mouseMoved(const MouseEvent &arg)
 	auto &&mouseZ = arg.state.Z.rel;
 
 	if (mouseZ != 0)
-		mXrMouseZ = clamp(mXrMouseZ + mouseZ * 1*cm/120, 0.0, Reference::Human::ThumbTipReach::cMale95p);
+		mXrMouseZ = clamp(mXrMouseZ + mouseZ * 1*cm/120, 0.0*m, Reference::Human::ThumbTipReach::cMale95p);
 
 	return true;
 }
@@ -590,7 +607,7 @@ bool SimulatorViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
 				make_shared<AbsoluteGrab>
 				(
 					static_pointer_cast<Viewer>(shared_from_this()),
-					mXrCursor->GetAbsolutePose(), 0
+					mXrCursor->GetAbsolutePose(), 0*m
 				);
 			break;
 		case OIS::MB_Right:
@@ -608,7 +625,7 @@ bool SimulatorViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
 					make_shared<AbsoluteGrab>
 					(
 						static_pointer_cast<Viewer>(shared_from_this()),
-						mXrCursorSecondaryGrab->GetAbsolutePose(), 0
+						mXrCursorSecondaryGrab->GetAbsolutePose(), 0*m
 					);
 			}
 			break;
@@ -627,8 +644,8 @@ bool SimulatorViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
 					make_shared<AbsolutePush>
 					(
 						static_pointer_cast<Viewer>(shared_from_this()),
-						Box(mXrCursor->GetAbsolutePose(), {{0.01, 0.01, 0.01}}),
-						GetAbsoluteOrientation() * vec<double, 3>{{0, 0, -1}}
+						Box(mXrCursor->GetAbsolutePose(), { 1*cm, 1*cm, 1*cm }),
+						GetAbsoluteOrientation() * vec<double, 3>{ 0, 0, -1 }
 					);
 			}
 			break;

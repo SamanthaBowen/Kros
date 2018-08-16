@@ -118,11 +118,11 @@ namespace Features
 			void Replace(const URemoved &removed, const UAdded &added, bool iteratorsInvalided);
 
 			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
-			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleValueChanged(const std::optional<Collection> &oldValue, const std::optional<Collection> &newValue) override;
 
 			void HandleAttributePoseChanged(TableAttribute<Iterator> *attribute, const Pose &oldPose, const Pose &newPose);
-			void HandleAttributeArrangementSizeChanged(TableAttribute<Iterator> *attribute, const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize);
+			void HandleAttributeArrangementSizeChanged(TableAttribute<Iterator> *attribute, const Geometry::Size &oldSize, const Geometry::Size &newSize);
 			void HandleHeaderVisibleChanged(const std::optional<bool> &oldValue, const std::optional<bool> &newValue);
 
 			void UpdateEntrySizeSpecs(TableEntry<Iterator> *entry);
@@ -574,19 +574,19 @@ namespace Features
 	}
 
 	template <typename Collection>
-	void Table<Collection>::HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize)
+	void Table<Collection>::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize)
 	{
 		const auto attributesPanelDepth = Z(mAttributesPanel->GetPreferredSize());
 
-		boost::qvm::vec<double, 3> primaryPanelSize = XYZ(newSize);
+		boost::qvm::vec<Geometry::Length, 3> primaryPanelSize = XYZ(newSize);
 		Z(primaryPanelSize) -= attributesPanelDepth/2;
 		mPrimaryPanel->SetSize(primaryPanelSize);
-		mPrimaryPanel->SetPose(0, 0, (Z(newSize) - Z(mPrimaryPanel->GetSize()))/2);
+		mPrimaryPanel->SetPose(Pose(0, 0, (Z(newSize) - Z(mPrimaryPanel->GetSize()))/2));
 
-		boost::qvm::vec<double, 3> attributesPanelSize = XYZ(newSize);
+		boost::qvm::vec<Geometry::Length, 3> attributesPanelSize = XYZ(newSize);
 		Z(attributesPanelSize) = attributesPanelDepth;
 		mAttributesPanel->SetSize(attributesPanelSize);
-		mAttributesPanel->SetPose(0, 0, (-Z(newSize) + attributesPanelDepth)/2);
+		mAttributesPanel->SetPose(Pose(0, 0, (-Z(newSize) + attributesPanelDepth)/2));
 	}
 
 	template <typename Collection>
@@ -623,7 +623,7 @@ namespace Features
 	void Table<Collection>::HandleAttributeArrangementSizeChanged
 	(
 		TableAttribute<Iterator> *attribute,
-		const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize
+		const Geometry::Size &oldSize, const Geometry::Size &newSize
 	)
 	{
 		UpdateHeaderCell(attribute);
@@ -650,12 +650,13 @@ namespace Features
 	template <typename Collection>
 	void Table<Collection>::UpdateEntrySizeSpecs(TableEntry<Iterator> *entry)
 	{
-		constexpr auto inf = std::numeric_limits<double>::infinity();
+		constexpr auto infLength =
+			Geometry::Length::from_value(std::numeric_limits<double>::infinity());
 
 		const auto &flow = Feature<Collection>::GetFlow();
 
-		boost::qvm::vec<double, 3> minimumSize { 0, 0, 0 };
-		boost::qvm::vec<double, 3> preferredSize { 0, 0, 0 };
+		boost::qvm::vec<Geometry::Length, 3> minimumSize = boost::qvm::zero_vec<Geometry::Length, 3>();
+		boost::qvm::vec<Geometry::Length, 3> preferredSize = boost::qvm::zero_vec<Geometry::Length, 3>();
 
 		for (auto &&cellInfoAttributePair : entry->mCellInfos)
 		{
@@ -671,18 +672,19 @@ namespace Features
 			flow.Ts(preferredSize) = std::max(flow.Ts(preferredSize), flow.Ts(cellPreferredSize));
 		}
 
-		entry->SetSizeSpecs(SizeSpecs(minimumSize, preferredSize, { inf, inf, inf }));
+		entry->SetSizeSpecs(SizeSpecs(minimumSize, preferredSize, { infLength, infLength, infLength }));
 	}
 
 	template <typename Collection>
 	void Table<Collection>::UpdateAttributeSizeSpecs(TableAttribute<Iterator> *attribute)
 	{
-		constexpr auto inf = std::numeric_limits<double>::infinity();
+		constexpr auto infLength =
+			Geometry::Length::from_value(std::numeric_limits<double>::infinity());
 
 		const auto &flow = Feature<Collection>::GetFlow();
 
-		boost::qvm::vec<double, 3> minimumSize { 0, 0, 0 };
-		boost::qvm::vec<double, 3> preferredSize { 0, 0, 0 };
+		boost::qvm::vec<Geometry::Length, 3> minimumSize = boost::qvm::zero_vec<Geometry::Length, 3>();
+		boost::qvm::vec<Geometry::Length, 3> preferredSize = boost::qvm::zero_vec<Geometry::Length, 3>();
 
 		for (auto &&entry : mEntries)
 		{
@@ -696,7 +698,7 @@ namespace Features
 			flow.Ss(preferredSize) += flow.Ss(cellPreferredSize);
 		}
 
-		attribute->SetSizeSpecs(SizeSpecs(minimumSize, preferredSize, { inf, inf, inf }));
+		attribute->SetSizeSpecs(SizeSpecs(minimumSize, preferredSize, { infLength, infLength, infLength }));
 	}
 
 	template <typename Collection>
@@ -707,7 +709,7 @@ namespace Features
 		{
 			const auto primaryMinimumSize = mPrimaryPanel->GetMinimumSize();
 			const auto attributesMinimumSize = mAttributesPanel->GetMinimumSize();
-			boost::qvm::vec<double, 3> minimumSize;
+			Geometry::Size minimumSize;
 			X(minimumSize) = std::max(X(primaryMinimumSize), X(attributesMinimumSize));
 			Y(minimumSize) = std::max(Y(primaryMinimumSize), Y(attributesMinimumSize));
 			Z(minimumSize) =
@@ -723,7 +725,7 @@ namespace Features
 		{
 			const auto primaryPreferredSize = mPrimaryPanel->GetPreferredSize();
 			const auto attributesPreferredSize = mAttributesPanel->GetPreferredSize();
-			boost::qvm::vec<double, 3> preferredSize;
+			Geometry::Size preferredSize;
 			X(preferredSize) = std::max(X(primaryPreferredSize), X(attributesPreferredSize));
 			Y(preferredSize) = std::max(Y(primaryPreferredSize), Y(attributesPreferredSize));
 			Z(preferredSize) =
@@ -736,8 +738,9 @@ namespace Features
 			sizeSpecs.Preferred = preferredSize;
 		}
 
-		constexpr auto inf = std::numeric_limits<double>::infinity();
-		sizeSpecs.Maximum = { inf, inf, inf };
+		constexpr auto infLength =
+			Geometry::Length::from_value(std::numeric_limits<double>::infinity());
+		sizeSpecs.Maximum = { infLength, infLength, infLength };
 
 		Feature<Collection>::SetSizeSpecs(sizeSpecs);
 	}

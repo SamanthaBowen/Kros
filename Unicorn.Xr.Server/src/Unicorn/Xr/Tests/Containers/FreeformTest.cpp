@@ -11,6 +11,7 @@
 
 #include "Unicorn/Xr/Reference/HumanScale.hpp"
 #include "Unicorn/Xr/Reference/HumanDummy.hpp"
+#include "Unicorn/Xr/Reference/Metric.hpp"
 
 #include "Unicorn/Xr/Widgets/Containers/FreeformSpace.hpp"
 #include "Unicorn/Xr/Widgets/Containers/FreeformPanel.hpp"
@@ -30,6 +31,7 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -39,26 +41,29 @@ using namespace Unicorn::Xr::Tests::Containers;
 FreeformTest::FreeformTest() :
 	Entity("Freeform Container Test")
 {
+	constexpr auto infLength =
+		Length::from_value(numeric_limits<double>::infinity());
+
 	auto superspace = yield_shared(new FreeformSpace());
-	superspace->SetSize({numeric_limits<double>::infinity(), numeric_limits<double>::infinity(), numeric_limits<double>::infinity()});
+	superspace->SetSize(infLength, infLength, infLength);
 	superspace->SetAllowUserArrangement(true);
 
 	AddChild(superspace);
 
 	auto space0 = superspace->AddWidget(yield_shared(new FreeformSpace()));
 	space0->SetAllowUserArrangement(true);
-	space0->SetPose({0.0, 0.0, -0.5});
+	space0->SetPose({ 0.0*m, 0.0*m, -0.5*m }, identity_quat<double>());
 	auto space0a = space0->AddWidget(yield_shared(new Label("space0a", "Space 0")));
 	auto space0m = space0->AddWidget(yield_shared(new Label("", "Manual")));
 	space0m->SetIsAutoSized(false);
 
 	auto space1 = superspace->AddWidget(yield_shared(new FreeformSpace()));
-	space1->SetPose({0.5, 0.0, 0.0}, roty_quat(-acos(0.0)));
+	space1->SetPose({ 0.5*m, 0.0*m, 0.0*m }, roty_quat(-acos(0.0)));
 	auto space1a = space1->AddWidget(yield_shared(new Label("", "Space 1")));
 	auto space1m = space1->AddWidget(yield_shared(new Label("", "Manual")));
 	space1m->SetIsAutoSized(false);
 	superspace->SetWidgetSizeMode(space1, FreeformSpace::SizeMode::Manual);
-	space1->SetSize(0.125, 0.125, 0.125);
+	space1->SetSize(0.125*m, 0.125*m, 0.125*m);
 
 	/*
 	auto panel0 = yield_shared(new FreeformPanel());

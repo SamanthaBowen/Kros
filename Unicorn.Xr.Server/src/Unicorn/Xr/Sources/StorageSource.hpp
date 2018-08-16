@@ -8,11 +8,7 @@
 
 #include "Source.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Sources
+namespace Unicorn::Xr::Sources
 {
 	namespace detail
 	{
@@ -121,8 +117,6 @@ namespace Sources
 				return boost::signals2::connection();
 			}
 	};
-}
-}
 }
 
 #endif

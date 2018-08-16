@@ -116,7 +116,7 @@ void Container::SetArrangementBox(const shared_ptr<Widget> &widget, const Box &b
 
 void Container::SetArrangementBox(const shared_ptr<Widget> &widget, const vec<Length, 3> &position, const vec<Length, 3> &size)
 {
-	widget->SetPose(position);
+	widget->SetPose(Pose(position));
 	SetArrangementSize(widget, size);
 }
 
@@ -132,7 +132,7 @@ void Container::SetArrangementSize(const shared_ptr<Widget> &widget, const vec<L
 
 void Container::SetArrangementSize(const shared_ptr<Widget> &widget, optional<Length> width, optional<Length> height, optional<Length> depth)
 {
-	auto padding = GetCompartment(widget)->GetPaddingSizeDelta();
+	const auto padding = GetCompartment(widget)->GetPaddingSizeDelta();
 	auto oldSize = widget->GetSize();
 
 	auto widthVal = width ? *width - X(padding) : X(oldSize);
@@ -262,7 +262,7 @@ void Container::OnCompartmentMoved(const shared_ptr<Widget> &widget, const Pose 
 	}
 }
 
-void Container::OnCompartmentResized(const shared_ptr<Widget> &widget, const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void Container::OnCompartmentResized(const shared_ptr<Widget> &widget, const Size &oldSize, const Size &newSize)
 {
 	if (oldSize != newSize)
 	{

@@ -54,12 +54,12 @@ namespace Unicorn::Xr::Geometry
 
 	inline boost::qvm::vec<Length, 3> Plane::GetNormal() const
 	{
-		return XYZ(mEquation);
+		return boost::qvm::vec<double, 3>(XYZ(mEquation)) * boost::units::si::meters;
 	}
 
 	inline Length Plane::GetDistance() const
 	{
-		return -W(mEquation);
+		return -W(mEquation) * boost::units::si::meters;
 	}
 }
 

@@ -30,6 +30,7 @@
 #include "detail/ClipNode.hpp"
 #include "Geometry/Plane.hpp"
 #include "Reference/HumanScale.hpp"
+#include "Reference/Metric.hpp"
 #include "Tests/Playground.hpp"
 #include "Viewers/SimulatorViewer.hpp"
 #include "Viewers/OpenvrSimulatorViewer.hpp"
@@ -38,13 +39,17 @@
 //#include "Tests/Containers/LinearTest.hpp"
 
 using namespace std;
+
 using namespace boost::qvm;
+using namespace boost::units;
+
 using namespace OIS;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Viewers;
 
 template <typename T>
@@ -121,7 +126,7 @@ bool XrSession::SetupOgreAndOis()
 bool XrSession::SetupXr()
 {
 	mXrViewer = yield_shared(new Xr::Viewers::SimulatorViewer(mWindow, mInputManager));
-	mXrViewer->SetPosition(0, Xr::Reference::Human::Height::cFemale5p, 0);
+	mXrViewer->SetPosition(0*m, Xr::Reference::Human::Height::cFemale5p, 0*m);
 	//mXrViewer = yield_shared(new Xr::Viewers::OpenvrSimulatorViewer(mWindow));
 
 	mSceneManager->setAmbientLight(Ogre::ColourValue(0.75, 0.75, 0.75));
@@ -387,7 +392,11 @@ void XrSession::notifyRenderSingleObject
 		for (auto cn = clipNode; cn != nullptr; cn = cn->GetParent())
 		{
 			const auto &box = cn->GetBox();
-			auto corners = box.GetCorners();
+			const auto cornersQ = box.GetCorners();
+			array<vec<double, 3>, 8> corners;
+
+			for (size_t i = 0; i < cornersQ.size(); ++i)
+				corners[i] = cornersQ[i] / si::meters;
 
 			for (auto &corner : corners)
 			{

@@ -3,13 +3,7 @@
 
 #include "Unicorn/Xr/Entity.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Tests
-{
-namespace Containers
+namespace Unicorn::Xr::Tests::Containers
 {
 	class FreeformTest :
 		public Entity
@@ -17,9 +11,6 @@ namespace Containers
 		public:
 			FreeformTest();
 	};
-}
-}
-}
 }
 
 #endif

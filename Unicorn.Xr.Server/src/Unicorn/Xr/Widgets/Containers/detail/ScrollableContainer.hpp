@@ -81,10 +81,10 @@ namespace Xr
 					void SetSecondaryScrollBarVisibility(ScrollBarVisibility visibility);
 
 				protected:
-					boost::qvm::vec<double, 3> GetScrollPosition() const;
-					void SetScrollPosition(const boost::qvm::vec<double, 3> &scrollPosition);
-					boost::qvm::vec<double, 3> GetScrollWindowSize() const;
-					boost::qvm::vec<double, 3> GetScrollContentSize() const;
+					boost::qvm::vec<Geometry::Length, 3> GetScrollPosition() const;
+					void SetScrollPosition(const boost::qvm::vec<Geometry::Length, 3> &scrollPosition);
+					boost::qvm::vec<Geometry::Length, 3> GetScrollWindowSize() const;
+					boost::qvm::vec<Geometry::Length, 3> GetScrollContentSize() const;
 
 					template <typename H>
 					boost::signals2::connection AddScrollPositionChangedHandler(H &&handler)
@@ -119,30 +119,30 @@ namespace Xr
 					<
 						void
 						(
-							const boost::qvm::vec<std::pair<double, double>, 3> &,
-							const boost::qvm::vec<std::pair<double, double>, 3> &
+							const boost::qvm::vec<std::pair<Geometry::Length, Geometry::Length>, 3> &,
+							const boost::qvm::vec<std::pair<Geometry::Length, Geometry::Length>, 3> &
 						)
 					>
 					mScrollRangeChanged;
 
-					boost::signals2::signal<void (const boost::qvm::vec<double, 3> &, const boost::qvm::vec<double, 3> &)>
+					boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)>
 					mScrollPositionChanged;
 
 					boost::signals2::signal
 					<
 						void
 						(
-							const boost::qvm::vec<double, 3> &,
-							const boost::qvm::vec<double, 3> &
+							const boost::qvm::vec<Geometry::Length, 3> &,
+							const boost::qvm::vec<Geometry::Length, 3> &
 						)
 					>
 					mScrollContentSizeChanged;
 
 					std::shared_ptr<Widget> mWidget;
 					WidgetInfo mWidgetInfo;
-					boost::qvm::vec<double, 3> mScrollPosition;
-					boost::qvm::vec<double, 3> mScrollWindowOffset;
-					boost::qvm::vec<double, 3> mScrollWindowSize;
+					boost::qvm::vec<Geometry::Length, 3> mScrollPosition;
+					boost::qvm::vec<Geometry::Length, 3> mScrollWindowOffset;
+					boost::qvm::vec<Geometry::Length, 3> mScrollWindowSize;
 
 					std::shared_ptr<Features::RangeSlider> mScrollBarX;
 					std::shared_ptr<Features::RangeSlider> mScrollBarY;

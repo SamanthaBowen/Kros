@@ -7,7 +7,9 @@
 #include <boost/qvm/vec_operations.hpp>
 
 using namespace std;
+
 using namespace boost::qvm;
+using namespace boost::units;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
@@ -16,7 +18,7 @@ namespace
 {
 	constexpr auto infLen = Length::from_value(numeric_limits<double>::infinity());
 
-	inline double Sum(const vec<double, 3> &vec)
+	inline Length Sum(const vec<Length, 3> &vec)
 	{
 		return abs(X(vec)) + abs(Y(vec)) + abs(Z(vec));
 	}
@@ -24,34 +26,36 @@ namespace
 	array<vec<Length, 3>, 8> GetCorners(const Box &box, const Box &fallback)
 	{
 		// HACK: Because quaternions * vectors with an infinite value component doesn't work.
-		Length fallbackExtreme = Sum(box.Pose.Position) + Sum(fallback.Pose.Position);
+		const auto fallbackExtreme = Sum(box.Pose.Position) + Sum(fallback.Pose.Position);
 
 		const auto &sizeHalf = box.Size/2;
-		Length x = (X(sizeHalf) == infLen) ? fallbackExtreme : X(sizeHalf);
-		Length y = (Y(sizeHalf) == infLen) ? fallbackExtreme : Y(sizeHalf);
-		Length z = (Z(sizeHalf) == infLen) ? fallbackExtreme : Z(sizeHalf);
+		const auto x = (X(sizeHalf) == infLen) ? fallbackExtreme : X(sizeHalf);
+		const auto y = (Y(sizeHalf) == infLen) ? fallbackExtreme : Y(sizeHalf);
+		const auto z = (Z(sizeHalf) == infLen) ? fallbackExtreme : Z(sizeHalf);
 
 		return
 			array<vec<Length, 3>, 8>
 			{
-				box.Pose.Position + box.Pose.Orientation * vec<double, 3>{-x, -y, -z},
-				box.Pose.Position + box.Pose.Orientation * vec<double, 3>{-x, -y, z},
-				box.Pose.Position + box.Pose.Orientation * vec<double, 3>{-x, y, -z},
-				box.Pose.Position + box.Pose.Orientation * vec<double, 3>{-x, y, z},
-				box.Pose.Position + box.Pose.Orientation * vec<double, 3>{x, -y, -z},
-				box.Pose.Position + box.Pose.Orientation * vec<double, 3>{x, -y, z},
-				box.Pose.Position + box.Pose.Orientation * vec<double, 3>{x, y, -z},
-				box.Pose.Position + box.Pose.Orientation * vec<double, 3>{x, y, z}
+				box.Pose.Position + box.Pose.Orientation * vec<Length, 3>{-x, -y, -z},
+				box.Pose.Position + box.Pose.Orientation * vec<Length, 3>{-x, -y, z},
+				box.Pose.Position + box.Pose.Orientation * vec<Length, 3>{-x, y, -z},
+				box.Pose.Position + box.Pose.Orientation * vec<Length, 3>{-x, y, z},
+				box.Pose.Position + box.Pose.Orientation * vec<Length, 3>{x, -y, -z},
+				box.Pose.Position + box.Pose.Orientation * vec<Length, 3>{x, -y, z},
+				box.Pose.Position + box.Pose.Orientation * vec<Length, 3>{x, y, -z},
+				box.Pose.Position + box.Pose.Orientation * vec<Length, 3>{x, y, z}
 			};
 	}
 
-	inline bool IsGoodDepth(const double &depth, double &out)
+	template <typename T>
+	inline bool IsGoodDepth(const T &depth, T &out)
 	{
 		out = depth;
 		return true;
 	}
 
-	inline bool IsGoodDepth(const optional<double> &depth, double &out)
+	template <typename T>
+	inline bool IsGoodDepth(const optional<T> &depth, T &out)
 	{
 		if (depth)
 		{
@@ -65,6 +69,9 @@ namespace
 	template <typename Mpv, typename DepthFunc>
 	Mpv BoxGetMpv(const Box &subject, const Box &other, DepthFunc &&getDepth)
 	{
+		constexpr auto infLength =
+			Length::from_value(numeric_limits<double>::infinity());
+
 		// HACK: So much hack trying to get infinite sizes not to break everything.
 
 		array<optional<vec<double, 3>>, 6> axises =
@@ -80,8 +87,8 @@ namespace
 		const auto corners0 = GetCorners(subject, other);
 		const auto corners1 = GetCorners(other, subject);
 
-		vec<double, 3> minimumVector;
-		double minimumDepth = numeric_limits<double>::infinity();
+		vec<Length, 3> minimumVector;
+		auto minimumDepth = infLength;
 
 		for (const auto &axisOpt : axises)
 		{
@@ -89,26 +96,26 @@ namespace
 			{
 				const auto &axis = *axisOpt;
 
-				double min0 = numeric_limits<double>::infinity();
-				double max0 = -numeric_limits<double>::infinity();
-				double min1 = numeric_limits<double>::infinity();
-				double max1 = -numeric_limits<double>::infinity();
+				auto min0 = infLength;
+				auto max0 = -infLength;
+				auto min1 = infLength;
+				auto max1 = -infLength;
 
 				for (const auto &corner0 : corners0)
 				{
-					double val = dot(axis, corner0);
+					auto val = dot(axis, corner0);
 					min0 = min(min0, val);
 					max0 = max(max0, val);
 				}
 
 				for (const auto &corner1 : corners1)
 				{
-					double val = dot(axis, corner1);
+					auto val = dot(axis, corner1);
 					min1 = min(min1, val);
 					max1 = max(max1, val);
 				}
 
-				double depth;
+				Length depth;
 
 				if (IsGoodDepth(getDepth(axis, min0, max0, min1, max1), depth))
 				{
@@ -132,38 +139,42 @@ array<vec<Length, 3>, 8> Box::GetCorners() const
 	return ::GetCorners(*this, *this);
 }
 
+
+// TODO: ...I have no idea how this code works... There's probably a public domain algorithm I got this from, but it would be nice to have the origin for reference.
 bool Box::Contains(const Box &other) const
 {
 	return
 		bool
 		(
-			BoxGetMpv<optional<vec<double, 3>>>
+			BoxGetMpv<optional<vec<Length, 3>>>
 			(
 				*this, other,
-				[](auto &&axis, auto &&min0, auto &&max0, auto &&min1, auto &&max1) -> optional<double>
+				[](auto &&axis, auto &&min0, auto &&max0, auto &&min1, auto &&max1) ->
+					optional<Length>
 				{
 					if (min0 <= min1 && max1 <= max0)
-						return 1;
+						return 1.0*si::meters; // HACK: ...shouldn't have units?
 					else
-						return boost::none;
+						return nullopt;
 				}
 			)
 		);
 }
 
-optional<vec<double, 3>> Box::Penetrates(const Box &other, const optional<vec<double, 3>> &direction) const
+optional<vec<Length, 3>> Box::Penetrates(const Box &other, const optional<vec<double, 3>> &direction) const
 {
 	return
-		BoxGetMpv<optional<vec<double, 3>>>
+		BoxGetMpv<optional<vec<Length, 3>>>
 		(
 			*this, other,
-			[direction](auto &&axis, auto &&min0, auto &&max0, auto &&min1, auto &&max1) -> optional<double>
+			[direction](auto &&axis, auto &&min0, auto &&max0, auto &&min1, auto &&max1) ->
+				optional<Length>
 			{
 				if (max1 < min0 || max0 < min1)
-					return boost::none;
+					return nullopt;
 				else
 				{
-					double depth;
+					Length depth;
 
 					if (direction)
 					{
@@ -176,8 +187,8 @@ optional<vec<double, 3>> Box::Penetrates(const Box &other, const optional<vec<do
 					}
 					else
 					{
-						double depth0 = max0 - min1;
-						double depth1 = min0 - max1;
+						auto depth0 = max0 - min1;
+						auto depth1 = min0 - max1;
 
 						if (abs(depth0) < abs(depth1))
 							depth = depth0;
@@ -191,15 +202,15 @@ optional<vec<double, 3>> Box::Penetrates(const Box &other, const optional<vec<do
 		);
 }
 
-vec<double, 3> Box::GetContactOffsetFrom(const Box &other, const boost::qvm::vec<double, 3> &direction) const
+vec<Length, 3> Box::GetContactOffsetFrom(const Box &other, const boost::qvm::vec<double, 3> &direction) const
 {
 	return
-		BoxGetMpv<vec<double, 3>>
+		BoxGetMpv<vec<Length, 3>>
 		(
 			*this, other,
 			[direction](auto &&axis, auto &&min0, auto &&max0, auto &&min1, auto &&max1)
 			{
-				double depth;
+				Length depth;
 
 				double dir = dot(direction, axis);
 
@@ -213,18 +224,18 @@ vec<double, 3> Box::GetContactOffsetFrom(const Box &other, const boost::qvm::vec
 		);
 }
 
-vec<double, 3> Box::GetContainmentOffsetFrom(const Box &other) const
+vec<Length, 3> Box::GetContainmentOffsetFrom(const Box &other) const
 {
 	return
-		BoxGetMpv<vec<double, 3>>
+		BoxGetMpv<vec<Length, 3>>
 		(
 			*this, other,
 			[](auto &&axis, auto &&min0, auto &&max0, auto &&min1, auto &&max1)
 			{
-				double depth;
+				Length depth;
 
-				double depth0 = min0 - min1;
-				double depth1 = max0 - max1;
+				auto depth0 = min0 - min1;
+				auto depth1 = max0 - max1;
 
 				if (abs(depth0) < abs(depth1))
 					depth = depth0;

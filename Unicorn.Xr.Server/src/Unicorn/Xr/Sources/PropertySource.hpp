@@ -5,11 +5,7 @@
 
 #include "Source.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Sources
+namespace Unicorn::Xr::Sources
 {
 	/*!
 		\return A Source that contains functions to handle reading and writing.
@@ -90,8 +86,6 @@ namespace Sources
 				return mAddValueChangedHandler([handler](const T &o, const T &n) { handler(o, n); });
 			}
 	};
-}
-}
 }
 
 #endif

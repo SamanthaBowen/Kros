@@ -5,6 +5,7 @@
 
 using namespace std;
 using namespace boost;
+using namespace boost::units;
 
 using namespace Unicorn::Xr::Geometry;
 
@@ -14,18 +15,20 @@ optional<double> Ray::Intersects(const Box &box) const
 
 	// TODO: Don't rely on OGRE for intersection check.
 
+	const auto rayStart = ray.Start / si::meters;
+
 	Ogre::Ray oRay =
 		Ogre::Ray
 		(
-			Ogre::Vector3(X(ray.Start), Y(ray.Start), Z(ray.Start)),
+			Ogre::Vector3(X(rayStart), Y(rayStart), Z(rayStart)),
 			Ogre::Vector3(X(ray.Direction), Y(ray.Direction), Z(ray.Direction))
 		);
 
 	// Because one small floating point error can cause a negative size.
-	auto size = box.Size;
-	X(size) = max(X(size), 0.0);
-	Y(size) = max(Y(size), 0.0);
-	Z(size) = max(Z(size), 0.0);
+	boost::qvm::vec<double, 3> size = box.Size / si::meters;
+	X(size) = max(0.0, X(size));
+	Y(size) = max(0.0, Y(size));
+	Z(size) = max(0.0, Z(size));
 
 	Ogre::AxisAlignedBox oBox =
 		Ogre::AxisAlignedBox
@@ -39,5 +42,5 @@ optional<double> Ray::Intersects(const Box &box) const
 	if (pair.first)
 		return pair.second;
 	else
-		return none;
+		return nullopt;
 }

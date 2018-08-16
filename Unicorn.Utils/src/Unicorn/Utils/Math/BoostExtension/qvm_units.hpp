@@ -10,38 +10,87 @@
 
 namespace Unicorn::Utils::Math::detail
 {
-	template <template<typename> typename Op, size_t I, size_t L, typename V, typename U, typename O>
-	void OperateRemaining(V &&v, U &&u, O &out)
-	{
-		if constexpr (L > 0)
-		{
-			boost::qvm::A<I>(out) = Op<void>()(boost::qvm::A<I>(v), u);
-			OperateRemaining<Op, I + 1, L - 1>(v, std::forward<U>(u), out);
-		}
-	}
+	template <template<typename> typename Op, typename L, typename R>
+	using ScalarResult =
+		decltype
+		(
+			Op<void>()(std::declval<L>(), std::declval<R>())
+		);
 
-	template <template<typename> typename Op, typename V, typename UnitDim, typename UnitSystem>
-	inline auto Operate(const V &v, const boost::units::unit<UnitDim, UnitSystem> &u) ->
+	static_assert
+	(
+		std::is_same_v
+		<
+			ScalarResult<std::divides, double, double>,
+			ScalarResult<std::divides, double, double>
+		>
+	);
+
+	template <template<typename> typename Op, typename V, typename S>
+	using VectorResultVS =
 		std::enable_if_t
 		<
 			boost::qvm::is_vec<V>::value,
 			boost::qvm::vec
 			<
-				decltype(std::declval<typename boost::qvm::vec_traits<V>::scalar_type>() * u),
+				ScalarResult<Op, typename boost::qvm::vec_traits<V>::scalar_type, S>,
 				boost::qvm::vec_traits<V>::dim
 			>
-		>
+		>;
+
+	template <template<typename> typename Op, typename S, typename V>
+	using VectorResultSV =
+		std::enable_if_t
+		<
+			boost::qvm::is_vec<V>::value,
+			boost::qvm::vec
+			<
+				ScalarResult<Op, S, typename boost::qvm::vec_traits<V>::scalar_type>,
+				boost::qvm::vec_traits<V>::dim
+			>
+		>;
+
+	template <template<typename> typename Op, size_t I, size_t L, typename V, typename S, typename O>
+	void OperateRemainingVS(V &&v, S &&s, O &out)
+	{
+		if constexpr (L > 0)
+		{
+			boost::qvm::A<I>(out) = Op<void>()(boost::qvm::A<I>(v), s);
+			OperateRemainingVS<Op, I + 1, L - 1>(std::forward<V>(v), std::forward<S>(s), out);
+		}
+	}
+
+	template <template<typename> typename Op, size_t I, size_t L, typename S, typename V, typename O>
+	void OperateRemainingSV(S &&s, V &&v, O &out)
+	{
+		if constexpr (L > 0)
+		{
+			boost::qvm::A<I>(out) = Op<void>()(s, boost::qvm::A<I>(v));
+			OperateRemainingSV<Op, I + 1, L - 1>(std::forward<S>(s), std::forward<V>(v), out);
+		}
+	}
+
+	template <template<typename> typename Op, typename V, typename S>
+	inline auto OperateVS(const V &v, const S &s) ->
+		VectorResultVS<Op, V, S>
 	{
 		constexpr auto dim = boost::qvm::vec_traits<V>::dim;
 
-		boost::qvm::vec
-		<
-			decltype(std::declval<typename boost::qvm::vec_traits<V>::scalar_type>() * u),
-			boost::qvm::vec_traits<V>::dim
-		>
-		result;
+		VectorResultVS<Op, V, S> result;
 
-		OperateRemaining<std::multiplies, 0, dim>(v, u, result);
+		OperateRemainingVS<Op, 0, dim>(v, s, result);
+		return result;
+	}
+
+	template <template<typename> typename Op, typename S, typename V>
+	inline auto OperateSV(const S &s, const V &v) ->
+		VectorResultSV<Op, S, V>
+	{
+		constexpr auto dim = boost::qvm::vec_traits<V>::dim;
+
+		VectorResultSV<Op, S, V> result;
+
+		OperateRemainingVS<Op, 0, dim>(v, s, result);
 		return result;
 	}
 }
@@ -70,22 +119,60 @@ namespace boost
 				if (v == 0)
 					return boost::units::quantity<Unit, Y>::from_value(v);
 				else
-					throw std::logic_error("Zero is the only unit-less value that makes sense for boost::units::quantity.");
+				{
+					if constexpr (std::is_same_v<typename Unit::dimension_type, boost::units::dimensionless_type>)
+						return boost::units::quantity<Unit, Y>::from_value(v);
+					else
+						throw std::logic_error("Zero is the only unit-less value that makes sense for boost::units::quantity.");
+				}
 			}
 		};
 
-		template <typename VT, size_t VL, typename UnitDim, typename UnitSystem>
+		template <typename VT, int VL, typename UnitDim, typename UnitSystem>
 		inline auto operator *(const boost::qvm::vec<VT, VL> &v, const boost::units::unit<UnitDim, UnitSystem> &u)
 		{
-			return Unicorn::Utils::Math::detail::Operate<std::multiplies, 0, VL>(v, u);
+			return Unicorn::Utils::Math::detail::OperateVS<std::multiplies>(v, u);
 		}
 
-		template <typename VT, size_t VL, typename UnitDim, typename UnitSystem>
+		template <typename VT, int VL, typename UnitDim, typename UnitSystem>
 		inline auto operator /(const boost::qvm::vec<VT, VL> &v, const boost::units::unit<UnitDim, UnitSystem> &u)
 		{
-			return Unicorn::Utils::Math::detail::Operate<std::divides, 0, VL>(v, u);
+			return Unicorn::Utils::Math::detail::OperateVS<std::divides>(v, u);
 		}
 
+		template <typename VT, int VL, typename QuantityUnit, typename QuantityY>
+		inline auto operator *(const boost::qvm::vec<VT, VL> &v, const boost::units::quantity<QuantityUnit, QuantityY> &q)
+		{
+			return Unicorn::Utils::Math::detail::OperateVS<std::multiplies>(v, q);
+		}
+
+		template <typename VT, int VL, typename QuantityUnit, typename QuantityY>
+		inline auto operator /(const boost::qvm::vec<VT, VL> &v, const boost::units::quantity<QuantityUnit, QuantityY> &q)
+		{
+			return Unicorn::Utils::Math::detail::OperateVS<std::divides>(v, q);
+		}
+
+		template <typename VT, int VL, typename QuantityUnit, typename QuantityY>
+		inline auto operator *
+		(
+			const boost::units::quantity<QuantityUnit, QuantityY> &q,
+			const boost::qvm::vec<VT, VL> &v
+		)
+		{
+			return Unicorn::Utils::Math::detail::OperateSV<std::multiplies>(q, v);
+		}
+
+		template <typename VT, int VL, typename QuantityUnit, typename QuantityY>
+		inline auto operator /
+		(
+			const boost::units::quantity<QuantityUnit, QuantityY> &q,
+			const boost::qvm::vec<VT, VL> &v
+		)
+		{
+			return Unicorn::Utils::Math::detail::OperateSV<std::divides>(q, v);
+		}
+
+		/*
 		template <typename VT, typename UnitDim, typename UnitSystem>
 		inline auto operator *
 		(
@@ -93,7 +180,7 @@ namespace boost
 			const boost::units::unit<UnitDim, UnitSystem> &u
 		)
 		{
-			return Unicorn::Utils::Math::detail::Operate<std::multiplies, 0, 3>(v, u);
+			return Unicorn::Utils::Math::detail::Operate<std::multiplies>(v, u);
 		}
 
 		template <typename VT, typename UnitDim, typename UnitSystem>
@@ -103,7 +190,45 @@ namespace boost
 			const boost::units::unit<UnitDim, UnitSystem> &u
 		)
 		{
-			return Unicorn::Utils::Math::detail::Operate<std::divides, 0, 3>(v, u);
+			return Unicorn::Utils::Math::detail::Operate<std::divides>(v, u);
+		}
+		*/
+
+		// TODO: Generalized Length
+		template <typename QuantityUnit, typename QuantityY>
+		inline auto mag
+		(
+			const boost::qvm::vec<boost::units::quantity<QuantityUnit, QuantityY>, 3> &v
+		)
+		{
+			return
+				boost::units::quantity<QuantityUnit, QuantityY>::from_value
+				(
+					sqrt
+					(
+						X(v).value()*X(v).value() +
+						Y(v).value()*Y(v).value() +
+						Z(v).value()*Z(v).value()
+					)
+				);
+		}
+
+		template <typename QuantityUnit, typename QuantityY>
+		inline auto normalized
+		(
+			const boost::qvm::vec<boost::units::quantity<QuantityUnit, QuantityY>, 3> &v
+		)
+		{
+			return
+				normalized
+				(
+					boost::qvm::vec<QuantityY, 3>
+					{
+						X(v).value(),
+						Y(v).value(),
+						Z(v).value()
+					}
+				);
 		}
 	}
 }

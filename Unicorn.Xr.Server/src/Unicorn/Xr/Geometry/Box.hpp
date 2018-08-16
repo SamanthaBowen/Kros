@@ -36,12 +36,10 @@ namespace Unicorn::Xr::Geometry
 		{
 		}
 
-		/* TODO: ?
 		Box(const Xr::Pose &pose, Length width, Length height, Length depth) :
 			Box(pose, boost::qvm::vec<Length, 3>({ width, height, depth }))
 		{
 		}
-		*/
 
 		Volume GetVolume() const;
 
@@ -52,7 +50,14 @@ namespace Unicorn::Xr::Geometry
 
 		inline bool Contains(const boost::qvm::vec<Length, 3> &point) const
 		{
-			const boost::qvm::vec<Length, 4> pointAdapted = Pose.GetParentToSelfTransformationMatrix() * boost::qvm::XYZ1(point);
+			const boost::qvm::vec<Length, 3> pointAdapted =
+				boost::qvm::vec<double, 3>
+				(
+					boost::qvm::XYZ
+					(
+						Pose.GetParentToSelfTransformationMatrix() * boost::qvm::XYZ1(point / boost::units::si::meters)
+					)
+				) * boost::units::si::meters;
 
 			return
 				abs(boost::qvm::X(pointAdapted)) <= boost::qvm::X(Size)/2.0 &&
@@ -67,19 +72,19 @@ namespace Unicorn::Xr::Geometry
 
 		bool Contains(const Box &other) const;
 
-		std::optional<boost::qvm::vec<double, 3>> Penetrates
+		std::optional<boost::qvm::vec<Length, 3>> Penetrates
 		(
 			const Box &other,
 			const std::optional<boost::qvm::vec<double, 3>> &direction = std::nullopt
 		) const;
 
-		boost::qvm::vec<double, 3> GetContactOffsetFrom
+		boost::qvm::vec<Length, 3> GetContactOffsetFrom
 		(
 			const Box &other,
 			const boost::qvm::vec<double, 3> &direction
 		) const;
 
-		boost::qvm::vec<double, 3> GetContainmentOffsetFrom(const Box &other) const;
+		boost::qvm::vec<Length, 3> GetContainmentOffsetFrom(const Box &other) const;
 	};
 
 	inline Box Box::RelativeTo(const Xr::Pose &pose) const

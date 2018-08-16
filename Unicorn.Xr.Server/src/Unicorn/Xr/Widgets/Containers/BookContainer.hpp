@@ -67,7 +67,7 @@ namespace Containers
 			}
 		protected:
 			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
-			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 		private:
 			struct WidgetInfo
 			{
@@ -109,7 +109,7 @@ namespace Containers
 			virtual void HandleWidgetMovedOrResized(const std::shared_ptr<Widget> &widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
 			virtual void HandleWidgetReleased(const std::shared_ptr<Widget> &widget) override;
 
-			size_t GetIndexFromPosition(const boost::qvm::vec<double, 3> &position) const;
+			size_t GetIndexFromPosition(const boost::qvm::vec<Geometry::Length, 3> &position) const;
 			void UpdatePlacement();
 
 			void UpdatePhysicalDirection();

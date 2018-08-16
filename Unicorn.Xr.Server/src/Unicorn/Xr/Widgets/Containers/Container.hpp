@@ -80,7 +80,7 @@ namespace Widgets
 				*/
 				void SetAllowUserArrangement(bool allowUserArrangement);
 
-				boost::qvm::vec<double, 3> GetArrangementSize(const std::shared_ptr<Widget> &widget) const;
+				boost::qvm::vec<Geometry::Length, 3> GetArrangementSize(const std::shared_ptr<Widget> &widget) const;
 			protected:
 				//virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 				//virtual void HandleThemeChanged() override;
@@ -139,7 +139,7 @@ namespace Widgets
 				virtual void HandleWidgetReleased(const std::shared_ptr<Widget> &widget) {}
 
 				void OnCompartmentMoved(const std::shared_ptr<Widget> &widget, const Pose &oldPose, const Pose &newPose);
-				void OnCompartmentResized(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize);
+				void OnCompartmentResized(const std::shared_ptr<Widget> &widget, const Geometry::Size &oldSize, const Geometry::Size &newSize);
 				void OnCompartmentSizeSpecsChanged(const std::shared_ptr<Widget> &widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs);
 				void OnCompartmentIsAutoSizedChanged(const std::shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized);
 				void OnCompartmentGrabbedChanged(const std::shared_ptr<Widget> &widget, bool grabbed);

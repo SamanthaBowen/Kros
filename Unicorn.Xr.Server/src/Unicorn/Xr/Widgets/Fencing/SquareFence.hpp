@@ -1,7 +1,7 @@
 #ifndef Unicorn_Xr_Widgets_Fencing_SquareFence_hpp
 #define Unicorn_Xr_Widgets_Fencing_SquareFence_hpp
 
-#include <boost/optional.hpp>
+#include <optional>
 
 #include "Corner.hpp"
 #include "Edge.hpp"
@@ -24,7 +24,7 @@ namespace Fencing
 			SquareFence();
 
 			virtual void SetHighlighted(bool highlighted) override final;
-			virtual boost::optional<boost::qvm::vec<bool, 3>> GetCornerInfo(const std::shared_ptr<Entity> &corner) const override final;
+			virtual std::optional<boost::qvm::vec<bool, 3>> GetCornerInfo(const std::shared_ptr<Entity> &corner) const override final;
 		private:
 			std::shared_ptr<Corner>
 				mCornerX0Y0, mCornerX0Y1,
@@ -37,7 +37,7 @@ namespace Fencing
 			std::shared_ptr<Face> mFaceFront, mFaceBack;
 
 			virtual void HandleThemeChanged() override;
-			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 
 			void UpdateFence();
 	};

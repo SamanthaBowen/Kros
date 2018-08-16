@@ -2,7 +2,9 @@
 #define Unicorn_Xr_Viewers_SimulatorViewer_hpp
 
 #include <iomanip>
+
 #include <boost/qvm/vec.hpp>
+#include <boost/units/systems/si/velocity.hpp>
 
 #include <OgreFrameListener.h>
 #include <OgreString.h>
@@ -102,7 +104,7 @@ namespace Xr
 				boost::qvm::vec<int, 2> mXrMouseXYi;
 				Geometry::Length mXrMouseZ;
 
-				double mTopSpeed;
+				boost::units::quantity<boost::units::si::velocity> mTopSpeed;
 
 				Aux::Clipboards::Clipboard mClipboard;
 

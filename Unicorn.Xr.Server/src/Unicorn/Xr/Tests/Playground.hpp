@@ -3,24 +3,21 @@
 
 #include "Unicorn/Xr/Entity.hpp"
 
-namespace Unicorn
+namespace Unicorn::Xr
 {
-	namespace Xr
+	namespace Viewers
 	{
-		namespace Viewers
-		{
-			class Viewer;
-		}
+		class Viewer;
+	}
 
-		namespace Tests
+	namespace Tests
+	{
+		class Playground :
+			public Entity
 		{
-			class Playground :
-				public Entity
-			{
-				public:
-					Playground(std::shared_ptr<Viewers::Viewer> viewer);
-			};
-		}
+			public:
+				Playground(std::shared_ptr<Viewers::Viewer> viewer);
+		};
 	}
 }
 

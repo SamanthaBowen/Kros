@@ -218,7 +218,7 @@ PlayerPanel::PlayerPanel() :
 	controlsC->AddWidget(stopButton);
 }
 
-void PlayerPanel::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void PlayerPanel::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	mPanel->SetSize(newSize);
 }

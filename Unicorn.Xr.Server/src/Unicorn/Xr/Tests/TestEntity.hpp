@@ -3,11 +3,7 @@
 
 #include "Unicorn/Xr/MovableEntity.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Tests
+namespace Unicorn::Xr::Tests
 {
 	class TestEntity :
 		public MovableEntity
@@ -15,8 +11,6 @@ namespace Tests
 		public:
 			TestEntity(int extra = 15);
 	};
-}
-}
 }
 
 #endif

@@ -10,12 +10,9 @@ namespace Unicorn
 {
 namespace Xr
 {
-	namespace detail
-	{
-	namespace Parts
+	namespace detail::Parts
 	{
 		class Cube;
-	}
 	}
 
 	namespace Gestures
@@ -24,9 +21,7 @@ namespace Xr
 		class RelativePush;
 	}
 
-	namespace Widgets
-	{
-	namespace detail
+	namespace Widgets::detail
 	{
 		class ButtonBlock :
 			public Widget
@@ -40,18 +35,18 @@ namespace Xr
 				bool GetHighlighted() const;
 				void SetHighlighted(bool highlighted);
 
-				double GetMinZ() const;
-				void SetMinZ(double minZ);
+				Geometry::Length GetMinZ() const;
+				void SetMinZ(Geometry::Length minZ);
 
-				double GetMaxZ() const;
-				void SetMaxZ(double maxZ);
+				Geometry::Length GetMaxZ() const;
+				void SetMaxZ(Geometry::Length maxZ);
 
 				void CancelAllGestures();
 			private:
 				struct GrabInfo
 				{
 					std::shared_ptr<Gestures::RelativeGrab> Relative;
-					double Travel;
+					Geometry::Length Travel;
 					boost::signals2::scoped_connection MoveConnection;
 
 					GrabInfo(const std::shared_ptr<Gestures::RelativeGrab> &relative, boost::signals2::connection &&moveConnection);
@@ -71,8 +66,8 @@ namespace Xr
 					);
 				};
 
-				double mMinZ;
-				double mMaxZ;
+				Geometry::Length mMinZ;
+				Geometry::Length mMaxZ;
 
 				std::shared_ptr<Xr::detail::Parts::Cube> mCube;
 				bool mIsHighlighted;
@@ -80,7 +75,7 @@ namespace Xr
 				std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;
 				std::unordered_map<std::shared_ptr<Gestures::Push>, PushInfo> mPushes;
 
-				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 				void UpdateParts();
 
 				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
@@ -97,7 +92,6 @@ namespace Xr
 					const Geometry::Box &pushBoxNew
 				);
 		};
-	}
 	}
 }
 }

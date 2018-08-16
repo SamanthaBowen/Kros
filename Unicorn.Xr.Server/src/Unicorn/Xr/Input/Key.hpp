@@ -5,11 +5,7 @@
 
 #include "KeySymbol.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Input
+namespace Unicorn::Xr::Input
 {
 	class VirtualKeyboard;
 
@@ -41,8 +37,6 @@ namespace Input
 
 			void HandleButtonIsPressedChanged(bool oldValue, bool newValue);
 	};
-}
-}
 }
 
 #endif

@@ -5,13 +5,7 @@
 
 #include "Playlist.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Tests
-{
-namespace MediaPlayer
+namespace Unicorn::Xr::Tests::MediaPlayer
 {
 	class Player
 	{
@@ -140,9 +134,6 @@ namespace MediaPlayer
 	{
 		return mCurrentTrackChanged.connect(std::move(handler));
 	}
-}
-}
-}
 }
 
 #endif

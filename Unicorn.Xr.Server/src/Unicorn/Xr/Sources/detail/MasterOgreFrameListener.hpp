@@ -7,11 +7,7 @@
 #include <OgreFrameListener.h>
 #include <OgreRoot.h>
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Sources
+namespace Unicorn::Xr::Sources
 {
 	template <typename T>
 	class FramePolledPropertySource;
@@ -44,8 +40,6 @@ namespace Sources
 				virtual bool frameEnded(const Ogre::FrameEvent& evt) override;
 		};
 	}
-}
-}
 }
 
 #endif

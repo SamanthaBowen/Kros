@@ -88,13 +88,19 @@ namespace Widgets
 				struct SliceInfo
 				{
 					bool Expand;
-					double Thickness;
-					double ThicknessMin;
-					double ThicknessPreferred;
+					Geometry::Length Thickness;
+					Geometry::Length ThicknessMin;
+					Geometry::Length ThicknessPreferred;
 
 					SliceInfo();
 					void ClearThickness();
-					void UpdateThickness(double thickness, double thicknessMin, double thicknessPreferred, size_t span);
+					void UpdateThickness
+					(
+						Geometry::Length thickness,
+						Geometry::Length thicknessMin,
+						Geometry::Length thicknessPreferred,
+						size_t span
+					);
 				};
 
 				std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mInfosByWidget;

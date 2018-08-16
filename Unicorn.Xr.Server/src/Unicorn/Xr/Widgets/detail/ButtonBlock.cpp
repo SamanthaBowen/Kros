@@ -29,9 +29,14 @@ using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::detail;
 
+namespace
+{
+	constexpr auto zeroLength = Length::from_value(0);
+}
+
 ButtonBlock::GrabInfo::GrabInfo(const shared_ptr<RelativeGrab> &relative, connection &&moveConnection) :
 	Relative(relative),
-	Travel(0),
+	Travel(zeroLength),
 	MoveConnection(move(moveConnection))
 {
 }
@@ -77,22 +82,22 @@ void ButtonBlock::SetHighlighted(bool highlighted)
 		mCube->SetMaterial(Material::Regular);
 }
 
-double ButtonBlock::GetMinZ() const
+Length ButtonBlock::GetMinZ() const
 {
 	return mMinZ;
 }
 
-void ButtonBlock::SetMinZ(double minZ)
+void ButtonBlock::SetMinZ(Length minZ)
 {
 	mMinZ = minZ;
 }
 
-double ButtonBlock::GetMaxZ() const
+Length ButtonBlock::GetMaxZ() const
 {
 	return mMaxZ;
 }
 
-void ButtonBlock::SetMaxZ(double maxZ)
+void ButtonBlock::SetMaxZ(Length maxZ)
 {
 	mMaxZ = maxZ;
 
@@ -106,7 +111,7 @@ void ButtonBlock::CancelAllGestures()
 	mPushes.clear();
 }
 
-void ButtonBlock::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void ButtonBlock::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	mCube->SetSize(newSize);
 }
@@ -154,7 +159,7 @@ void ButtonBlock::HandlePushStarted(const shared_ptr<Push> &push)
 		auto pv = relative->GetBox().RelativeTo(GetPose()).Penetrates(GetGestureBoundingBox());
 
 		// Check if we are pushing on the front.
-		if (pv && Z(*pv) < 0)
+		if (pv && Z(*pv) < zeroLength)
 		{
 			mPushes.emplace
 			(
@@ -192,9 +197,9 @@ void ButtonBlock::HandlePushEnded(const shared_ptr<Push> &push)
 void ButtonBlock::HandleGrabMoved(const shared_ptr<Gestures::RelativeGrab> &grab, const Pose &grabPoseOld, const Pose &grabPoseNew)
 {
 	bool activeGrab = true;
-	double grabZNew = Z(grabPoseNew.Position);
-	double zOld = Z(grabPoseOld.Position);
-	double zNew = grabZNew;
+	const auto grabZNew = Z(grabPoseNew.Position);
+	auto zOld = Z(grabPoseOld.Position);
+	auto zNew = grabZNew;
 
 	for (auto &&grabCannidatePair : mGrabs)
 	{
@@ -202,7 +207,7 @@ void ButtonBlock::HandleGrabMoved(const shared_ptr<Gestures::RelativeGrab> &grab
 
 		if (cannidate != grab)
 		{
-			double cannidateZ = Z(cannidate->GetPose().Position);
+			const auto cannidateZ = Z(cannidate->GetPose().Position);
 
 			// Prioritize grabs farthest away from triggering button.
 
@@ -217,7 +222,7 @@ void ButtonBlock::HandleGrabMoved(const shared_ptr<Gestures::RelativeGrab> &grab
 		}
 	}
 
-	double travel = mGrabs.at(grab->GetAbsolute()).Travel + zNew - zOld;
+	const auto travel = mGrabs.at(grab->GetAbsolute()).Travel + zNew - zOld;
 
 	if (!activeGrab && (grabZNew < mMinZ || mMaxZ < grabZNew))
 		mGrabs.erase(grab->GetAbsolute());
@@ -240,7 +245,7 @@ void ButtonBlock::HandlePushBoxChanged(const shared_ptr<RelativePush> &push, con
 		const auto &pushBoxNewR = pushBoxNew.RelativeTo(poseOld);
 		const auto &gestureBoundingBox = GetGestureBoundingBox();
 
-		auto pv = pushBoxNewR.GetContactOffsetFrom(gestureBoundingBox, vec<double, 3>{{0, 0, -1}});
+		auto pv = pushBoxNewR.GetContactOffsetFrom(gestureBoundingBox, vec<double, 3>{ 0, 0, -1 });
 
 		// Make sure there's still XY containment.
 		if
@@ -250,7 +255,7 @@ void ButtonBlock::HandlePushBoxChanged(const shared_ptr<RelativePush> &push, con
 				Box
 				(
 					gestureBoundingBox.Pose,
-					{{X(gestureBoundingBox.Size), Y(gestureBoundingBox.Size), numeric_limits<double>::infinity()}}
+					{ X(gestureBoundingBox.Size), Y(gestureBoundingBox.Size), Length::from_value(numeric_limits<double>::infinity()) }
 				)
 			)
 		)
@@ -260,7 +265,7 @@ void ButtonBlock::HandlePushBoxChanged(const shared_ptr<RelativePush> &push, con
 		}
 		else
 		{
-			double newZ = Z(poseOld.Position) + Z(pv);
+			auto newZ = Z(poseOld.Position) + Z(pv);
 
 			if (newZ > mMaxZ)
 			{

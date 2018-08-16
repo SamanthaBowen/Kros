@@ -2,24 +2,29 @@
 
 #include <algorithm>
 #include <limits>
+#include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 
 #include <OgreSceneNode.h>
 
 #include "detail/SourceTextIterator.hpp"
 #include "Unicorn/Xr/detail/Theme.hpp"
+#include "Unicorn/Xr/Reference/Metric.hpp"
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
 
 using namespace std;
 
 using namespace boost::qvm;
+using namespace boost::units;
 
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Widgets::Features::detail;
@@ -48,17 +53,17 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 		ContentAlignment
 		(
 			ContentAlignmentMode::HorizontalLogical,
-			{{
+			{
 				ContentLinearPosition::Center,
 				ContentLinearPosition::Center,
 				ContentLinearPosition::Center
-			}}
+			}
 		)
 	),
 	mCharacterHeightSource
 	(
 		// TODO: ThemeDefaultUserOverridableSource
-		make_shared<PropertySource<double>>
+		make_shared<PropertySource<Length>>
 		(
 			[this]() { return GetTheme()->GetTextHeight(); },
 			nullptr,
@@ -83,7 +88,7 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 	UpdateAlignmentAll();
 
 	// TODO: mOgreText might get deleted by RemoveChild. Compensate.
-	mOgreText->SetCharacterHeight(GetCharacterHeight());
+	mOgreText->SetCharacterHeight(GetCharacterHeight() / si::meters);
 	mOgreText->SetColour(Ogre::ColourValue::White);
 	mOgreText->SetLineHeightRatio(1);
 
@@ -101,7 +106,7 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 	(
 		[this](auto &&o, auto &&n)
 		{
-			mOgreText->SetCharacterHeight(*n);
+			mOgreText->SetCharacterHeight(*n / si::meters);
 			UpdateOverflow();
 		}
 	);
@@ -124,11 +129,11 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 	);
 }
 
-any_text_iterator BasicTextFeature::GetCaretTextPosition(const vec<double, 3> &spacePosition)
+any_text_iterator BasicTextFeature::GetCaretTextPosition(const vec<Length, 3> &spacePosition)
 {
 	if (mInnerSceneNode)
 	{
-		Ogre::Vector3 spacePositionOgre(X(spacePosition), Y(spacePosition), Z(spacePosition));
+		Ogre::Vector3 spacePositionOgre(X(spacePosition) / si::meters, Y(spacePosition) / si::meters, Z(spacePosition) / si::meters);
 		spacePositionOgre -= mInnerSceneNode->getPosition();
 		spacePositionOgre /= mInnerSceneNode->getScale();
 
@@ -143,10 +148,10 @@ any_text_iterator BasicTextFeature::GetCaretTextPosition(const vec<double, 3> &s
 		return SourceTextIterator<utf8>(GetWrapperSource());
 }
 
-vec<double, 3> BasicTextFeature::GetCaretSpacePosition(const any_text_iterator &textPosition) const
+vec<Length, 3> BasicTextFeature::GetCaretSpacePosition(const any_text_iterator &textPosition) const
 {
 	if (!mInnerSceneNode)
-		return {0.0, 0.0, 0.0};
+		return { 0.0*m, 0.0*m, 0.0*m };
 
 	Ogre::Vector3 resultOgre;
 
@@ -177,16 +182,16 @@ vec<double, 3> BasicTextFeature::GetCaretSpacePosition(const any_text_iterator &
 	resultOgre *= mInnerSceneNode->getScale();
 	resultOgre += mInnerSceneNode->getPosition();
 
-	vec<double, 3> result;
+	vec<Length, 3> result;
 
-	X(result) = resultOgre.x;
-	Y(result) = resultOgre.y;
-	Z(result) = resultOgre.z;
+	X(result) = resultOgre.x * si::meters;
+	Y(result) = resultOgre.y * si::meters;
+	Z(result) = resultOgre.z * si::meters;
 
 	return result;
 }
 
-double BasicTextFeature::GetFontSize(const any_text_iterator &textPosition) const
+Length BasicTextFeature::GetFontSize(const any_text_iterator &textPosition) const
 {
 	return GetCharacterHeight() * (mInnerSceneNode ? mInnerSceneNode->getScale().y : 1.0);
 }
@@ -206,22 +211,22 @@ void BasicTextFeature::SetAlignment(const ContentAlignment &alignment)
 	mAlignmentSource.SetValue(alignment);
 }
 
-shared_ptr<Source<double>> BasicTextFeature::GetCharacterHeightSource()
+shared_ptr<Source<Length>> BasicTextFeature::GetCharacterHeightSource()
 {
 	return mCharacterHeightSource.GetInnerSource();
 }
 
-void BasicTextFeature::SetCharacterHeightSource(const shared_ptr<Source<double>> &source)
+void BasicTextFeature::SetCharacterHeightSource(const shared_ptr<Source<Length>> &source)
 {
 	mCharacterHeightSource.SetInnerSource(source);
 }
 
-double BasicTextFeature::GetCharacterHeight() const
+Length BasicTextFeature::GetCharacterHeight() const
 {
 	return mCharacterHeightSource.GetValue();
 }
 
-void BasicTextFeature::SetCharacterHeight(double characterHeight)
+void BasicTextFeature::SetCharacterHeight(Length characterHeight)
 {
 	mCharacterHeightSource.SetValue(characterHeight);
 }
@@ -363,7 +368,7 @@ void BasicTextFeature::HandleValueChanged(const optional<utf8> &oldValue, const 
 	UpdateOverflow();
 }
 
-void BasicTextFeature::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void BasicTextFeature::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	if (oldSize != newSize)
 	{
@@ -388,20 +393,38 @@ void BasicTextFeature::HandleThemeChanged()
 
 void BasicTextFeature::UpdateAlignmentAll()
 {
-	auto vec = mAlignmentSource.GetValue().GetXYZ(mTextFlowSource.GetValue());
+	const auto v = mAlignmentSource.GetValue().GetXYZ(mTextFlowSource.GetValue());
 
-	mOgreText->SetAlignment(Ogre::Vector2(X(vec), Y(vec)));
+	mOgreText->SetAlignment(Ogre::Vector2(X(v), Y(v)));
 
 	if (GetSceneNode())
-		mInnerSceneNode->setPosition(X(GetSize())/2 * X(vec), Y(GetSize())/2 * Y(vec), Z(GetSize())/2 * Z(vec));
+	{
+		const vec<double, 3> innerPosition =
+			{
+				X(GetSize())/2 * X(v) / si::meters,
+				Y(GetSize())/2 * Y(v) / si::meters,
+				Z(GetSize())/2 * Z(v) / si::meters
+			};
+
+		mInnerSceneNode->setPosition(X(innerPosition), Y(innerPosition), Z(innerPosition));
+	}
 }
 
 void BasicTextFeature::UpdateAlignmentExternalOnly()
 {
-	auto vec = mAlignmentSource.GetValue().GetXYZ(mTextFlowSource.GetValue());
-
 	if (GetSceneNode())
-		mInnerSceneNode->setPosition(X(GetSize())/2 * X(vec), Y(GetSize())/2 * Y(vec), Z(GetSize())/2 * Z(vec));
+	{
+		const auto v = mAlignmentSource.GetValue().GetXYZ(mTextFlowSource.GetValue());
+
+		const vec<double, 3> innerPosition =
+			{
+				X(GetSize())/2 * X(v) / si::meters,
+				Y(GetSize())/2 * Y(v) / si::meters,
+				Z(GetSize())/2 * Z(v) / si::meters
+			};
+
+		mInnerSceneNode->setPosition(X(innerPosition), Y(innerPosition), Z(innerPosition));
+	}
 }
 
 void BasicTextFeature::UpdateOverflow()
@@ -410,19 +433,25 @@ void BasicTextFeature::UpdateOverflow()
 	{
 		if (GetSceneNode())
 		{
-			double caretDepth = GetTheme()->GetCaretDepth();
-			double infinity = numeric_limits<double>::infinity();
+			constexpr auto zeroLength = Length::from_value(0);
+			constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
+			const auto caretDepth = GetTheme()->GetCaretDepth();
 
-			SetMinimumSize(0.0, 0.0, caretDepth);
-			SetPreferredSize(max(mOgreText->GetCharacterWidth(' ')/2, mOgreText->GetMaxWidth()), mOgreText->GetMaxHeight(), caretDepth);
-			SetMaximumSize(infinity, infinity, caretDepth);
+			SetMinimumSize(zeroLength, zeroLength, caretDepth);
+			SetPreferredSize
+			(
+				max(mOgreText->GetCharacterWidth(' ')/2, mOgreText->GetMaxWidth()) * si::meters,
+				mOgreText->GetMaxHeight() * si::meters,
+				caretDepth
+			);
+			SetMaximumSize(infLength, infLength, caretDepth);
 
 			auto size = GetSize();
 
 			mInnerSceneNode->setScale
 			(
-				min(1.0, X(size)/mOgreText->GetMaxWidth()),
-				min(1.0, Y(size)/mOgreText->GetMaxHeight()),
+				min<double>(1.0, X(size)/mOgreText->GetMaxWidth() / si::meters),
+				min<double>(1.0, Y(size)/mOgreText->GetMaxHeight() / si::meters),
 				1
 			);
 

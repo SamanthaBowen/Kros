@@ -1,13 +1,19 @@
 #include "RulerEdge.hpp"
 
-#include "RulerEnd.hpp"
 #include "Unicorn/Xr/detail/Parts/Cube.hpp"
+#include "Unicorn/Xr/Reference/Metric.hpp"
+
+#include "RulerEnd.hpp"
 
 using namespace std;
+
 using namespace boost::qvm;
+using namespace boost::units;
 
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
+using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 
 RulerInfo RulerEdge::CreateRuler()
@@ -33,7 +39,7 @@ RulerEdge::RulerEdge(const shared_ptr<RulerEnd> &end0, const shared_ptr<RulerEnd
 	mEnd0(end0),
 	mEnd1(end1)
 {
-	SetSize(0.005, 0.005, 0.005);
+	SetSize(0.5*cm, 0.5*cm, 0.5*cm);
 
 	mEnd0.lock()->AddAbsolutePoseChangedHandler
 	(
@@ -59,7 +65,7 @@ pair<shared_ptr<RulerEnd>, shared_ptr<RulerEnd>> RulerEdge::GetEnds()
 	return {mEnd0.lock(), mEnd1.lock()};
 }
 
-void RulerEdge::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void RulerEdge::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	mCube->SetSize(newSize);
 }
@@ -79,21 +85,23 @@ void RulerEdge::Update()
 
 	auto delta = v1 - v0;
 
-	SetSize(mag(delta) - 0.01, 0.005, 0.005);
+	SetSize(mag(delta) - 1*cm, 0.5*cm, 0.5*cm);
 
-	if (mag_sqr(delta) == 0)
+	vec<double, 3> deltaUnitless = delta / si::meters;
+
+	if (mag_sqr(deltaUnitless) == 0)
 		SetOrientation(boost::qvm::identity_quat<double>());
 	else
 	{
-		normalize(delta);
+		normalize(deltaUnitless);
 
 		quat<double> orientation;
 
-		const auto &crossed = cross(vec<double, 3>{1, 0, 0}, delta);
+		const auto &crossed = cross(vec<double, 3>{ 1, 0, 0 }, deltaUnitless);
 		X(orientation) = X(crossed);
 		Y(orientation) = Y(crossed);
 		Z(orientation) = Z(crossed);
-		S(orientation) = sqrt(mag_sqr(delta)) + X(delta);
+		S(orientation) = sqrt(mag_sqr(deltaUnitless)) + X(deltaUnitless);
 
 		SetOrientation(normalized(orientation));
 	}

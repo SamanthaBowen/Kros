@@ -139,7 +139,7 @@ namespace Widgets
 					Flow::ContentAlignment Alignment;
 					AlongSizeMode AlongSizeMode;
 					AcrossSizeMode AcrossSizeMode;
-					boost::qvm::vec<double, 3> ReleasedSize;
+					boost::qvm::vec<Geometry::Length, 3> ReleasedSize;
 
 					explicit WidgetInfo
 					(
@@ -195,7 +195,7 @@ namespace Widgets
 				void UpdatePlacement();
 
 				void UpdatePhysicalDirection();
-				void UpdateWidgetReleasedSize(const std::shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &widgetSize);
+				void UpdateWidgetReleasedSize(const std::shared_ptr<Widget> &widget, const Geometry::Size &widgetSize);
 				void UpdateAlongMaximizedWidgets();
 				void UpdateSizeSpecs();
 				void UpdateWidgetRules(const std::shared_ptr<Widget> &widget);

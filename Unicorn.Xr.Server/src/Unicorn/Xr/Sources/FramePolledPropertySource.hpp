@@ -9,11 +9,7 @@
 #include "detail/MasterOgreFrameListener.hpp"
 #include "Source.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Sources
+namespace Unicorn::Xr::Sources
 {
 	/*!
 		\return A Source that is similar to PropertySource, but triggers (and only triggers) ValueChanged on each frame.
@@ -92,8 +88,6 @@ namespace Sources
 				return true;
 			}
 	};
-}
-}
 }
 
 #endif

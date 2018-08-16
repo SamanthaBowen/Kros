@@ -24,10 +24,10 @@ namespace Containers
 			ScrollablePanel();
 			ScrollablePanel(const Utils::Text::utf8 &name);
 
-			boost::qvm::vec<double, 2> GetScrollPosition() const;
-			void SetScrollPosition(const boost::qvm::vec<double, 2> &scrollPosition);
-			boost::qvm::vec<double, 2> GetScrollWindowSize() const;
-			boost::qvm::vec<double, 2> GetScrollContentSize() const;
+			boost::qvm::vec<Geometry::Length, 2> GetScrollPosition() const;
+			void SetScrollPosition(const boost::qvm::vec<Geometry::Length, 2> &scrollPosition);
+			boost::qvm::vec<Geometry::Length, 2> GetScrollWindowSize() const;
+			boost::qvm::vec<Geometry::Length, 2> GetScrollContentSize() const;
 
 			template <typename H>
 			boost::signals2::connection AddScrollPositionChangedHandler(H &&handler)

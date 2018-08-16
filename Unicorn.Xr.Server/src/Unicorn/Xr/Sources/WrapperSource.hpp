@@ -7,11 +7,7 @@
 #include "AdapterSource.hpp"
 #include "StorageSource.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Sources
+namespace Unicorn::Xr::Sources
 {
 	template <typename T>
 	class WrapperSource :
@@ -134,8 +130,6 @@ namespace Sources
 				return mInnerSourceChanged.connect(handler);
 			}
 	};
-}
-}
 }
 
 #endif

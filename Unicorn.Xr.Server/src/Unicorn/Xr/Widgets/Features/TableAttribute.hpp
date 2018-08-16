@@ -39,7 +39,7 @@ namespace Features
 			template <typename SourceFactory, typename FeatureFactory>
 			TableAttribute(const Utils::Text::utf8 &name, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory);
 
-			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 
 			void SetSizeSpecs(const SizeSpecs &sizeSpecs);
 	};
@@ -67,7 +67,7 @@ namespace Features
 	}
 
 	template <typename Iterator>
-	void TableAttribute<Iterator>::HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize)
+	void TableAttribute<Iterator>::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize)
 	{
 		// TODO: Resize cells.
 	}

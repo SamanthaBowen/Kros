@@ -24,6 +24,7 @@
 
 #include "Unicorn/Xr/Reference/HumanScale.hpp"
 #include "Unicorn/Xr/Reference/HumanDummy.hpp"
+#include "Unicorn/Xr/Reference/Metric.hpp"
 
 #include "Unicorn/Xr/Sources/AdapterSource.hpp"
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
@@ -73,6 +74,7 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Graphics;
 using namespace Unicorn::Xr::Input;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
@@ -83,12 +85,14 @@ using namespace Unicorn::Xr::Viewers;
 Playground::Playground(shared_ptr<Viewer> viewer) :
 	Entity("Playground")
 {
+	constexpr auto inf = numeric_limits<double>::infinity();
+
 	auto testEntity = yield_shared(new TestEntity());
-	testEntity->SetPose(Pose(0, 8, 0));
+	testEntity->SetPose(Pose(0*m, 8*m, 0*m));
 	AddChild(testEntity);
 
 	auto superspace = yield_shared(new FreeformSpace());
-	superspace->SetSize({numeric_limits<double>::infinity(), numeric_limits<double>::infinity(), numeric_limits<double>::infinity()});
+	superspace->SetSize(inf*m, inf*m, inf*m);
 	superspace->SetAllowUserArrangement(true);
 
 	AddChild(superspace);
@@ -156,8 +160,8 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	scrollableContainer->SetSecondaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Always);
 	//scrollableContainer->SetTertiaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Never);
 	superspace->AddWidget(scrollableContainer, FreeformSpace::SizeMode::Manual);
-	scrollableContainer->SetPose(0.0, 0.0, -0.75);
-	scrollableContainer->SetSize(0.15, 0.1, 0.1);
+	scrollableContainer->SetPose(Pose(0.0*m, 0.0*m, -0.75*m));
+	scrollableContainer->SetSize(0.15*m, 0.1*m, 0.1*m);
 
 	auto textStack = yield_shared(new LinearSpace(ContentDirection::Back));
 	textStack->AddWidget(yield_shared(new Label("l0", text)));
@@ -187,7 +191,7 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 
 	auto mediaPlayerPanel = yield_shared(new MediaPlayer::PlayerPanel());
 	superspace->AddWidget(mediaPlayerPanel);
-	mediaPlayerPanel->SetPose({{0.4, 0.3, -0.5}}, roty_quat(-acos(0.0)*(0.75)));
+	mediaPlayerPanel->SetPose({ 0.4*m, 0.3*m, -0.5*m }, roty_quat(-acos(0.0)*(0.75)));
 	mediaPlayerPanel->SetValue(player);
 
 	/*
@@ -221,13 +225,13 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 
 	auto poseSign = yield_shared(new PoseSign());
 	superspace->AddWidget(poseSign);
-	poseSign->SetPose({{-0.4, 0, -0.5}}, roty_quat(acos(0.0)*(0.75)));
+	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
 
 	auto fpsSign = yield_shared(new FpsSign(viewer));
 	superspace->AddWidget(fpsSign);
-	fpsSign->SetPose({{0.0, 0.25, -0.7}}, rotx_quat(acos(0.0)/2));
+	fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(acos(0.0)/2));
 
 	auto emailPanel = yield_shared(new EmailPanel());
 	superspace->AddWidget(emailPanel);
-	emailPanel->SetPose({{0.4, 0, -0.5}}, roty_quat(-acos(0.0)*(0.75)));
+	emailPanel->SetPose({ 0.4*m, 0*m, -0.5*m }, roty_quat(-acos(0.0)*(0.75)));
 }

@@ -15,13 +15,17 @@
 
 using namespace std;
 using namespace std::placeholders;
+
 using namespace boost::qvm;
+using namespace boost::units;
+
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::detail;
@@ -97,12 +101,12 @@ void ButtonBase::SetIsHighlighted(bool isHighlighted)
 	mBlock->SetHighlighted(isHighlighted);
 }
 
-double ButtonBase::GetMaxTravel() const
+Length ButtonBase::GetMaxTravel() const
 {
 	return mMaxTravel;
 }
 
-void ButtonBase::SetMaxTravel(double maxTravel)
+void ButtonBase::SetMaxTravel(Length maxTravel)
 {
 	mMaxTravel = maxTravel;
 	mBlock->SetMaxZ(mBlock->GetMinZ() + mMaxTravel);
@@ -125,7 +129,7 @@ void ButtonBase::HandleReleased()
 {
 }
 
-void ButtonBase::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void ButtonBase::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	UpdateParts(Z(oldSize) != Z(newSize));
 }
@@ -167,7 +171,7 @@ void ButtonBase::UpdateFaceWidgetPose()
 {
 	mFaceWidgetContainer->SetPose
 	(
-		mBlock->GetPosition() + _00Z(mBlock->GetSize())/2 + _00Z(mFaceWidgetContainer->GetSize())/2
+		Pose(mBlock->GetPosition() + _00Z(mBlock->GetSize())/2 + _00Z(mFaceWidgetContainer->GetSize())/2)
 	);
 }
 
@@ -182,14 +186,14 @@ void ButtonBase::UpdateParts(bool cancelPush)
 		mBlock->CancelAllGestures();
 
 	auto &&theme = *GetTheme();
-	double innerMargin2 = 2 * theme.GetButtonSlotInnerMargin();
+	const auto innerMargin2 = 2 * theme.GetButtonSlotInnerMargin();
 
 	const auto &size = GetSize();
-	vec<double, 3> slotSize = { X(size), Y(size), theme.GetButtonSlotDepth() };
-	vec<double, 3> blockSize = { X(slotSize) - innerMargin2, Y(slotSize) - innerMargin2, theme.GetButtonBlockDepth() };
+	const vec<Length, 3> slotSize = { X(size), Y(size), theme.GetButtonSlotDepth() };
+	const vec<Length, 3> blockSize = { X(slotSize) - innerMargin2, Y(slotSize) - innerMargin2, theme.GetButtonBlockDepth() };
 	const auto &slotSizeHalf = slotSize/2;
 
-	auto blockAndSlotDepth = Z(blockSize) + theme.GetButtonMaxTravel();
+	const auto blockAndSlotDepth = Z(blockSize) + theme.GetButtonMaxTravel();
 	//auto blockAndSlotZ = ContentAlignment::GetZ(mZAlignment) * (Z(size) - blockAndSlotDepth)/2;
 
 	auto slotZ = /*blockAndSlotZ*/ - blockAndSlotDepth/2 + Z(slotSizeHalf);
@@ -214,8 +218,8 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	// HACK: Temporarily make block unusable while we mutate it's position and size.
 	if (cancelPush)
 	{
-		mBlock->SetMinZ(-numeric_limits<double>::infinity());
-		mBlock->SetMaxZ(numeric_limits<double>::infinity());
+		mBlock->SetMinZ(-numeric_limits<double>::infinity() * si::meters);
+		mBlock->SetMaxZ(numeric_limits<double>::infinity() * si::meters);
 		mBlock->SetPosition(0, 0, blockZ);
 	}
 
@@ -232,10 +236,11 @@ void ButtonBase::UpdateParts(bool cancelPush)
 
 void ButtonBase::UpdateSizeSpecs()
 {
-	const double inf = numeric_limits<double>::infinity();
+	const auto infLength =
+		numeric_limits<double>::infinity() * si::meters;
 
 	auto &&theme = GetTheme();
-	const auto preferredDepth = theme->GetButtonBlockDepth() + theme->GetButtonMaxTravel();
+	auto preferredDepth = theme->GetButtonBlockDepth() + theme->GetButtonMaxTravel();
 	const auto preferredThickness = theme->GetButtonMinimumThickness();
 	const auto buttonSlotPadding = theme->GetButtonSlotInnerMargin();
 
@@ -255,7 +260,7 @@ void ButtonBase::UpdateSizeSpecs()
 				Y(faceWidgetContainerMinSize) + buttonSlotPadding,
 				preferredDepth
 			};
-		sizeSpecs.Maximum = { inf, inf, preferredDepth };
+		sizeSpecs.Maximum = { infLength, infLength, preferredDepth };
 		sizeSpecs.Preferred =
 			{
 				max(X(faceWidgetContainerPrfSize) + buttonSlotPadding, preferredThickness),
@@ -266,7 +271,7 @@ void ButtonBase::UpdateSizeSpecs()
 	else
 	{
 		sizeSpecs.Minimum = { buttonSlotPadding, buttonSlotPadding, preferredDepth };
-		sizeSpecs.Maximum = { inf, inf, preferredDepth };
+		sizeSpecs.Maximum = { infLength, infLength, preferredDepth };
 
 		sizeSpecs.Preferred =
 			{

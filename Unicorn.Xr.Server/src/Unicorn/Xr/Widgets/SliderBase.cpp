@@ -18,6 +18,7 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
@@ -218,7 +219,7 @@ shared_ptr<SliderMidHandle> SliderBase::CreateMidHandle
 	return handle;
 }
 
-double SliderBase::MapValueToPa(double value) const
+Length SliderBase::MapValueToPa(double value) const
 {
 	const double min = GetMinimumNocrash();
 	const double max = GetMaximumNocrash();
@@ -284,7 +285,7 @@ void SliderBase::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow
 	UpdateDirection();
 }
 
-void SliderBase::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void SliderBase::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	UpdateTrackArrangement();
 }
@@ -354,8 +355,8 @@ void SliderBase::HandleEndHandleMoved(SliderEndHandle *handle, const Pose &oldPo
 {
 	if (handle->GetIsGrabbed() && (oldPose != newPose))
 	{
-		double minPa = Pa(mTrackTickStart->GetPosition());
-		double rangePa = Pa(mTrackTickEnd->GetPosition()) - minPa;
+		auto minPa = Pa(mTrackTickStart->GetPosition());
+		auto rangePa = Pa(mTrackTickEnd->GetPosition()) - minPa;
 		double ratio = (Pa(handle->GetPosition()) - minPa)/rangePa;
 		double minVal = GetMinimum();
 		double value = ratio * (GetMaximum() - minVal) + minVal;
@@ -379,8 +380,8 @@ void SliderBase::HandleMidHandleMoved(SliderMidHandle *handle, const Pose &oldPo
 {
 	if (handle->GetIsGrabbed() && (oldPose != newPose))
 	{
-		double minPa = Pa(mTrackTickStart->GetPosition());
-		double rangePa = Pa(mTrackTickEnd->GetPosition()) - minPa;
+		auto minPa = Pa(mTrackTickStart->GetPosition());
+		auto rangePa = Pa(mTrackTickEnd->GetPosition()) - minPa;
 		const double minVal = GetMinimum();
 		const double maxVal = GetMaximum();
 
@@ -419,12 +420,13 @@ void SliderBase::HandleSegmentPoked(SliderTrackSegment *segment, const shared_pt
 
 void SliderBase::UpdateSizeSpecs()
 {
-	const double inf = numeric_limits<double>::infinity();
+	constexpr auto zeroLength = Length::from_value(0);
+	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
 	auto &&theme = GetTheme();
 	const auto &flow = GetFlow();
-	double height = theme->GetSliderHandleHeight();
-	double depth = theme->GetSliderHandleDepth();
+	auto height = theme->GetSliderHandleHeight();
+	auto depth = theme->GetSliderHandleDepth();
 	ContentAxis axis = GetDirection().GetPhysicalDirection(GetFlow()).Axis;
 
 	SizeSpecs sizeSpecs;
@@ -432,26 +434,26 @@ void SliderBase::UpdateSizeSpecs()
 	switch (axis)
 	{
 		case ContentAxis::X:
-			sizeSpecs.Minimum = { 0, height, depth };
-			sizeSpecs.Maximum = { inf, height, depth };
+			sizeSpecs.Minimum = { zeroLength, height, depth };
+			sizeSpecs.Maximum = { infLength, height, depth };
 			sizeSpecs.Preferred = { 4 * height, height, depth };
 			break;
 		case ContentAxis::Y:
-			sizeSpecs.Minimum = { height, 0, depth };
-			sizeSpecs.Maximum = { height, inf, depth };
+			sizeSpecs.Minimum = { height, zeroLength, depth };
+			sizeSpecs.Maximum = { height, infLength, depth };
 			sizeSpecs.Preferred = { height, 4 * height, depth };
 			break;
 		case ContentAxis::Z:
 			switch (flow.Orientation)
 			{
 				case ContentOrientation::Horizontal:
-					sizeSpecs.Minimum = { depth, height, 0 };
-					sizeSpecs.Maximum = { depth, height, inf };
+					sizeSpecs.Minimum = { depth, height, zeroLength };
+					sizeSpecs.Maximum = { depth, height, infLength };
 					sizeSpecs.Preferred = { depth, height, 4 * height };
 					break;
 				case ContentOrientation::Vertical:
-					sizeSpecs.Minimum = { height, depth, 0 };
-					sizeSpecs.Maximum = { height, depth, inf };
+					sizeSpecs.Minimum = { height, depth, zeroLength };
+					sizeSpecs.Maximum = { height, depth, infLength };
 					sizeSpecs.Preferred = { height, depth, 4 * height };
 					break;
 				case ContentOrientation::Auto:
@@ -524,7 +526,7 @@ void SliderBase::UpdateThicknesses()
 {
 	auto &&theme = GetTheme();
 	const auto &flow = GetFlow();
-	double thickness = theme->GetSliderTrackThickness();
+	auto thickness = theme->GetSliderTrackThickness();
 
 	mTrackStart->SetSize({thickness, thickness});
 	mTrackEnd->SetSize({thickness, thickness});
@@ -566,12 +568,14 @@ void SliderBase::UpdateThicknesses()
 
 namespace
 {
-	inline vec<double, 3> cwise_product(const vec<double, 3> &a, const vec<double, 3> &b)
+	template <typename L, typename R>
+	inline vec<decltype(declval<L>() * declval<R>()), 3> cwise_product(const vec<L, 3> &a, const vec<R, 3> &b)
 	{
 		return { X(a) * X(b), Y(a) * Y(b), Z(a) * Z(b) };
 	}
 
-	inline double cwise_product_sum(const vec<double, 3> &a, const vec<double, 3> &b)
+	template <typename L, typename R>
+	inline auto cwise_product_sum(const vec<L, 3> &a, const vec<R, 3> &b)
 	{
 		return X(a) * X(b) + Y(a) * Y(b) + Z(a) * Z(b);
 	}
@@ -585,7 +589,7 @@ void SliderBase::UpdateTrackArrangement()
 	const auto &flow = GetFlow();
 
 	auto handleLogicalSize =
-		vec<double, 3>
+		vec<Length, 3>
 		{
 			theme->GetSliderHandleThickness(),
 			theme->GetSliderHandleHeight(),
@@ -605,7 +609,6 @@ void SliderBase::UpdateTrackArrangement()
 	mTrackEnd->SetPosition(cwise_product(dir, spanHalf));
 
 	size_t segIndex = 0;
-	vec<double, 3> segStart;
 
 	mTrackTickStart->SetWidth(tickWidth);
 	mTrackTickStart->SetPosition(mTrackStart->GetPosition() + cwise_product(dir, mTrackTickStart->GetSize()/2));
@@ -618,7 +621,7 @@ void SliderBase::UpdateTrackArrangement()
 		handle->SetMaxPa(max(Pa(mTrackTickStart->GetPosition()), Pa(mTrackTickEnd->GetPosition())));
 	}
 
-	segStart = mTrackTickStart->GetPosition() + cwise_product(dir, mTrackTickStart->GetSize()/2);
+	auto segStart = mTrackTickStart->GetPosition() + cwise_product(dir, mTrackTickStart->GetSize()/2);
 
 	for (auto &&extraTickPair : mTrackTicksExtra)
 	{
@@ -628,7 +631,7 @@ void SliderBase::UpdateTrackArrangement()
 		extraTick->SetWidth(tickWidth);
 		extraTick->SetPosition((1.0 - ratio) * mTrackTickStart->GetPosition() + ratio * mTrackTickEnd->GetPosition());
 
-		double length = abs(cwise_product_sum(dir, extraTick->GetPosition() - segStart)) - cwise_product_sum(dir, extraTick->GetSize())/2;
+		auto length = abs(cwise_product_sum(dir, extraTick->GetPosition() - segStart)) - cwise_product_sum(dir, extraTick->GetSize())/2;
 		mTrackSegments[segIndex]->SetLength(length);
 		mTrackSegments[segIndex]->SetPosition(segStart + length/2 * dir);
 
@@ -636,7 +639,7 @@ void SliderBase::UpdateTrackArrangement()
 		segStart = extraTickPair.second->GetPosition() + cwise_product(dir, extraTickPair.second->GetSize()/2);
 	}
 
-	double length = abs(cwise_product_sum(dir, mTrackTickEnd->GetPosition() - segStart)) - cwise_product_sum(dir, mTrackTickEnd->GetSize())/2;
+	auto length = abs(cwise_product_sum(dir, mTrackTickEnd->GetPosition() - segStart)) - cwise_product_sum(dir, mTrackTickEnd->GetSize())/2;
 	mTrackSegments[segIndex]->SetLength(length);
 	mTrackSegments[segIndex]->SetPosition(segStart + length/2 * dir);
 
@@ -664,17 +667,17 @@ void SliderBase::UpdateHandleArrangement(const shared_ptr<SliderMidHandle> &hand
 	{
 		const auto value = handle->GetValueNocrash();
 
-		const double lowerPa = MapValueToPa(value.first);
-		const double upperPa = MapValueToPa(value.second);
+		const auto lowerPa = MapValueToPa(value.first);
+		const auto upperPa = MapValueToPa(value.second);
 
-		const double midPa = (lowerPa + upperPa)/2;
+		const auto midPa = (lowerPa + upperPa)/2;
 
 		handle->SetPosition(midPa * GetPrimaryAxis());
 		handle->SetLength(abs(upperPa - lowerPa));
 	}
 
-	const double minValPa = MapValueToPa(handle->GetMinimumNocrash());
-	const double maxValPa = MapValueToPa(handle->GetMaximumNocrash());
+	const auto minValPa = MapValueToPa(handle->GetMinimumNocrash());
+	const auto maxValPa = MapValueToPa(handle->GetMaximumNocrash());
 
 	handle->SetMinPa(min(minValPa, maxValPa) + Pa(handleSizeHalf));
 	handle->SetMaxPa(max(minValPa, maxValPa) - Pa(handleSizeHalf));

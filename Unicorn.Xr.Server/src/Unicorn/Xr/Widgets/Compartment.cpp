@@ -13,7 +13,9 @@
 
 using namespace std;
 using namespace std::placeholders;
+
 using namespace boost::qvm;
+using namespace boost::units;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
@@ -27,7 +29,7 @@ Compartment::Compartment(shared_ptr<Widget> inner, shared_ptr<Fence> fence) :
 	mInner(inner),
 	mFence(AddChild(fence)),
 	mAllowUserMovement(false),
-	mUserResizableDimensions({false, false, false})
+	mUserResizableDimensions({ false, false, false })
 {
 	mInnerPoseChangedConnection = mInner->AddPoseChangedHandler(bind(&Compartment::HandleInnerPoseChanged, this, _2));
 	mInnerSizeChangedConnection = mInner->AddSizeChangedHandler(bind(&Compartment::HandleInnerSizeChanged, this));
@@ -107,23 +109,23 @@ bool Compartment::GetGrabbed() const
 	return mGrabs.size() > 0;
 }
 
-boost::qvm::vec<double, 3> Compartment::GetPadding() const
+vec<Length, 3> Compartment::GetPadding() const
 {
 	auto padding = GetTheme()->GetPadding();
 
-	return {padding, padding, padding};
+	return { padding, padding, padding };
 }
 
-boost::qvm::vec<double, 3> Compartment::GetPaddingSizeDelta() const
+vec<Length, 3> Compartment::GetPaddingSizeDelta() const
 {
 	if (mFence->GetSpecifiedVisible())
 	{
 		auto padding2 = 2 * GetTheme()->GetPadding();
 
-		return {padding2, padding2, padding2};
+		return { padding2, padding2, padding2 };
 	}
 	else
-		return {0.0, 0.0, 0.0};
+		return { 0.0 * si::meters, 0.0 * si::meters, 0.0 * si::meters };
 }
 
 void Compartment::HandleTouchStarted(const shared_ptr<Touch> &touch)
@@ -195,7 +197,7 @@ void Compartment::HandleThemeChanged()
 	UpdateSizeSpecs();
 }
 
-void Compartment::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void Compartment::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	mFence->SetSize(newSize);
 }
@@ -356,7 +358,7 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 				Y(distanceDelta) = Y(resizeDimensions) ? Y(distanceDelta) : 0;
 				Z(distanceDelta) = Z(resizeDimensions) ? Z(distanceDelta) : 0;
 
-				vec<double, 3> size = mInner->GetSize() + distanceDelta;
+				auto size = mInner->GetSize() + distanceDelta;
 
 				mInner->SetSizeInternal(size);
 				return;
@@ -366,8 +368,8 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 		if (mAllowUserMovement)
 		{
 			quat<double> orientationDelta;
-			const auto &v0 = oldPose.Position - other.Position;
-			const auto &v1 = newPose.Position - other.Position;
+			const auto v0 = (oldPose.Position - other.Position) / si::meters;
+			const auto v1 = (newPose.Position - other.Position) / si::meters;
 
 			const auto &crossed = cross(v0, v1);
 			X(orientationDelta) = X(crossed);
@@ -403,13 +405,19 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 			const auto relativeOldPosition = oldPose.Position - other.Position;
 			const auto distanceDelta = mag(relativeNewPosition) - mag(relativeOldPosition);
 
-			vec<double, 3> strech = innerOrientationInverse * newPose.Position - innerOrientationInverse * other.Position;
+			vec<double, 3> strechDir =
+				(innerOrientationInverse * newPose.Position - innerOrientationInverse * other.Position)
+					/ si::meters;
 
-			if (mag_sqr(strech) == 0)
-				strech = innerOrientationInverse * oldPose.Position - innerOrientationInverse * other.Position;
+			if (mag_sqr(strechDir) == 0)
+			{
+				strechDir =
+					(innerOrientationInverse * oldPose.Position - innerOrientationInverse * other.Position)
+						/ si::meters;
+			}
 
-			if (mag_sqr(strech) != 0)
-				normalize(strech);
+			if (mag_sqr(strechDir) != 0)
+				normalize(strechDir);
 
 			if (mAllowUserMovement)
 			{
@@ -417,37 +425,37 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 				(
 					Pose
 					(
-						innerPose.Position + (innerPose.Orientation * (distanceDelta/2 * strech)),
+						innerPose.Position + (innerPose.Orientation * (distanceDelta/2 * strechDir)),
 						innerPose.Orientation
 					)
 				);
 			}
 
 			{
-				const vec<double, 3> relativeNewPositionMasked
+				const vec<Length, 3> relativeNewPositionMasked
 				{
 					X(mUserResizableDimensions) ? X(innerOrientationInverse * relativeNewPosition) : 0,
 					Y(mUserResizableDimensions) ? Y(innerOrientationInverse * relativeNewPosition) : 0,
 					Z(mUserResizableDimensions) ? Z(innerOrientationInverse * relativeNewPosition) : 0
 				};
 
-				const vec<double, 3> relativeOldPositionMasked
+				const vec<Length, 3> relativeOldPositionMasked
 				{
 					X(mUserResizableDimensions) ? X(innerOrientationInverse * relativeOldPosition) : 0,
 					Y(mUserResizableDimensions) ? Y(innerOrientationInverse * relativeOldPosition) : 0,
 					Z(mUserResizableDimensions) ? Z(innerOrientationInverse * relativeOldPosition) : 0
 				};
 
-				X(strech) = X(mUserResizableDimensions) ? abs(X(strech)) : 0;
-				Y(strech) = Y(mUserResizableDimensions) ? abs(Y(strech)) : 0;
-				Z(strech) = Z(mUserResizableDimensions) ? abs(Z(strech)) : 0;
+				X(strechDir) = X(mUserResizableDimensions) ? abs(X(strechDir)) : 0;
+				Y(strechDir) = Y(mUserResizableDimensions) ? abs(Y(strechDir)) : 0;
+				Z(strechDir) = Z(mUserResizableDimensions) ? abs(Z(strechDir)) : 0;
 
-				if (mag_sqr(strech) != 0)
-					normalize(strech);
+				if (mag_sqr(strechDir) != 0)
+					normalize(strechDir);
 
-				strech *= mag(relativeNewPositionMasked) - mag(relativeOldPositionMasked);
+				auto strech = (mag(relativeNewPositionMasked) - mag(relativeOldPositionMasked)) * strechDir;
 
-				vec<double, 3> size = mInner->GetSize() + strech;
+				const auto size = mInner->GetSize() + strech;
 
 				mInner->SetSizeInternal(size);
 			}

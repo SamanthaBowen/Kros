@@ -6,11 +6,7 @@
 #include "Unicorn/Xr/Widgets/WrapperWidget.hpp"
 #include "Unicorn/Xr/Widgets/Containers/LinearPanel.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Input
+namespace Unicorn::Xr::Input
 {
 	namespace detail
 	{
@@ -52,8 +48,6 @@ namespace Input
 	{
 		return std::hash<detail::KeySymbolImpl*>()(mImpl);
 	}
-}
-}
 }
 
 namespace std

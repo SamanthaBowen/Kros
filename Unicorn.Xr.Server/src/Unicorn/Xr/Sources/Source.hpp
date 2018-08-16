@@ -4,11 +4,7 @@
 #include <optional>
 #include <boost/signals2/signal.hpp>
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Sources
+namespace Unicorn::Xr::Sources
 {
 	/*!
 		\return Represents an object location to read or write.
@@ -46,8 +42,6 @@ namespace Sources
 
 			virtual boost::signals2::connection AddValueChangedHandler(const ValueChangedHandler &handler) = 0;
 	};
-}
-}
 }
 
 #endif

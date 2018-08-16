@@ -25,8 +25,8 @@ Corner::Corner() :
 
 			if (theme)
 			{
-				double width = theme->GetFenceCornerThickness();
-				SetSize({{width, width, width}});
+				const auto width = theme->GetFenceCornerThickness();
+				SetSize(width, width, width);
 			}
 		}
 	);

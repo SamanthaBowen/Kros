@@ -4,11 +4,7 @@
 #include <tuple>
 #include "KeyLevelBehaviors.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Input
+namespace Unicorn::Xr::Input
 {
 	class KeyBehavior
 	{
@@ -172,8 +168,6 @@ namespace Input
 
 		throw std::logic_error("Invalid Key Level");
 	}
-}
-}
 }
 
 #endif

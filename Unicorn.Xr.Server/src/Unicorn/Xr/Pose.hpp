@@ -67,14 +67,6 @@ namespace Unicorn::Xr
 		inline boost::qvm::vec<double, 3> GetPositionInMeters() const
 		{
 			return Position / boost::units::si::meters;
-			/*
-			return
-				{
-					double(X(Position) / boost::units::si::meters),
-					double(Y(Position) / boost::units::si::meters),
-					double(Z(Position) / boost::units::si::meters)
-				};
-			*/
 		}
 
 		// TODO: Document that this assumes meters.

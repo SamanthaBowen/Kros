@@ -42,8 +42,8 @@ namespace Widgets
 				void SetFlowAxis(Flow::ContentAxis Axis);
 
 				// Primary aligned (not directed)
-				void SetMinPa(double minPa);
-				void SetMaxPa(double maxPa);
+				void SetMinPa(Geometry::Length minPa);
+				void SetMaxPa(Geometry::Length maxPa);
 			private:
 				boost::signals2::signal<void ()> mGrabDetached;
 
@@ -51,8 +51,8 @@ namespace Widgets
 
 				bool mIsEnabled;
 				Flow::ContentAxis mAxis;
-				double mMinPa;
-				double mMaxPa;
+				Geometry::Length mMinPa;
+				Geometry::Length mMaxPa;
 
 				std::shared_ptr<Gestures::RelativeGrab> mGrab;
 				boost::signals2::connection mGrabUnmadeConnection;
@@ -71,7 +71,7 @@ namespace Widgets
 				double GetMinimumNocrash() const;
 				double GetMaximumNocrash() const;
 
-				virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 
 				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
 				void AttachGrab(const std::shared_ptr<Gestures::Grab> &grab);

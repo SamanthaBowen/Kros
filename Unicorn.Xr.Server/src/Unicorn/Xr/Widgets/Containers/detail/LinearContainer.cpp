@@ -7,7 +7,9 @@
 #include "Unicorn/Xr/Widgets/Containers/Space.hpp"
 
 using namespace std;
+
 using namespace boost::qvm;
+using namespace boost::units;
 
 using namespace Unicorn::Utils::Text;
 
@@ -30,7 +32,7 @@ LinearContainer<BaseContainer>::WidgetInfo::WidgetInfo
 	Alignment(alignment),
 	AlongSizeMode(alongSizeMode),
 	AcrossSizeMode(acrossSizeMode),
-	ReleasedSize({0, 0, 0})
+	ReleasedSize(zero_vec<Length, 3>())
 {
 }
 
@@ -281,7 +283,7 @@ void LinearContainer<BaseContainer>::SetGravity(Flow::ContentLinearPosition grav
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void LinearContainer<BaseContainer>::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	if (oldSize != newSize)
 	{
@@ -351,12 +353,14 @@ void LinearContainer<BaseContainer>::HandleWidgetMovedOrResized(const shared_ptr
 
 namespace
 {
-	inline vec<double, 3> cwise_product(const vec<double, 3> &a, const vec<double, 3> &b)
+	template <typename L, typename R>
+	inline vec<decltype(declval<L>() * declval<R>()), 3> cwise_product(const vec<L, 3> &a, const vec<R, 3> &b)
 	{
 		return { X(a) * X(b), Y(a) * Y(b), Z(a) * Z(b) };
 	}
 
-	inline double cwise_product_sum(const vec<double, 3> &a, const vec<double, 3> &b)
+	template <typename L, typename R>
+	inline auto cwise_product_sum(const vec<L, 3> &a, const vec<R, 3> &b)
 	{
 		return X(a) * X(b) + Y(a) * Y(b) + Z(a) * Z(b);
 	}
@@ -371,7 +375,8 @@ namespace
 		return { X(a) || X(b), Y(a) || Y(b), Z(a) || Z(b) };
 	}
 
-	inline double OneWayClamp(double val, double clamp, double dir)
+	template <typename T>
+	inline T OneWayClamp(T val, T clamp, double dir)
 	{
 		if (dir == 0)
 			return clamp;
@@ -386,7 +391,7 @@ template <typename BaseContainer>
 void LinearContainer<BaseContainer>::HandleWidgetReleased(const shared_ptr<Widget> &widget)
 {
 	auto dir = GetDirection().GetUnitVec(BaseContainer::GetFlow());
-	multimap<double, shared_ptr<Widget>> widgetsByL;
+	multimap<Length, shared_ptr<Widget>> widgetsByL;
 
 	// Generate widget list ordered by Direction position.
 	for (auto &&widget : mWidgetsIndexed)
@@ -414,14 +419,16 @@ void LinearContainer<BaseContainer>::HandleWidgetReleased(const shared_ptr<Widge
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::UpdatePlacement()
 {
+	constexpr auto zeroLength = Length::from_value(0);
+
 	// TODO: Same code for isAnyWidgetGrabbed and NOT isAnyWidgetGrabbed.
 
 	const auto dir = GetDirection().GetUnitVec(BaseContainer::GetFlow());
-	multimap<double, shared_ptr<Widget>> widgetsByL;
+	multimap<Length, shared_ptr<Widget>> widgetsByL;
 	bool isAnyWidgetGrabbed = false;
 
 	// Generate ordered list of widgets based on Direction position, accumulate occupied along space, and check if any widget is grabbed.
-	double occupiedLength = 0;
+	Length occupiedLength = zeroLength;
 	for (auto &&widget : mWidgetsIndexed)
 	{
 		widgetsByL.insert(make_pair(cwise_product_sum(dir, widget->GetPosition()), widget));
@@ -435,7 +442,7 @@ void LinearContainer<BaseContainer>::UpdatePlacement()
 	const auto &containerSizeHalf = BaseContainer::GetSize()/2;
 
 	// Calculate unoffset position of starting point.
-	vec<double, 3> xyz = char(mGravity) * cwise_product(dir, containerSizeHalf) - (occupiedLength * (char(mGravity) + 1)/2) * dir;
+	vec<Length, 3> xyz = double(int8_t(mGravity)) * cwise_product(dir, containerSizeHalf) - (occupiedLength * double(int8_t(mGravity) + 1)/2) * dir;
 
 	if (isAnyWidgetGrabbed)
 	{
@@ -453,32 +460,32 @@ void LinearContainer<BaseContainer>::UpdatePlacement()
 			const auto widgetArSizeHalf = BaseContainer::GetArrangementSize(widget)/2;
 			xyz += cwise_product(dir, widgetArSizeHalf);
 
-			double ox = 0;
-			double oy = 0;
-			double oz = 0;
+			auto ox = Length::from_value(0);
+			auto oy = Length::from_value(0);
+			auto oz = Length::from_value(0);
 
 			// Calculate position offset if previous widget is grabbed.
 			if (widgetPrevious && BaseContainer::GetCompartment(widgetPrevious)->GetGrabbed())
 			{
 				const auto &wpPos = widgetPrevious->GetPosition();
-				const auto &wpArSizeHalf = BaseContainer::GetArrangementSize(widgetPrevious)/2;
+				const auto wpArSizeHalf = BaseContainer::GetArrangementSize(widgetPrevious)/2;
 				auto delta = cwise_product(dir, widgetArSizeHalf + wpArSizeHalf);
 
-				ox += (X(wpArSizeHalf)/X(widgetArSizeHalf)) * OneWayClamp((X(xyz) - X(delta)) - X(wpPos), 0, X(dir));
-				oy += (Y(wpArSizeHalf)/Y(widgetArSizeHalf)) * OneWayClamp((Y(xyz) - Y(delta)) - Y(wpPos), 0, Y(dir));
-				oz += (Z(wpArSizeHalf)/Z(widgetArSizeHalf)) * OneWayClamp((Z(xyz) - Z(delta)) - Z(wpPos), 0, Z(dir));
+				ox += (X(wpArSizeHalf)/X(widgetArSizeHalf)) * OneWayClamp((X(xyz) - X(delta)) - X(wpPos), zeroLength, X(dir));
+				oy += (Y(wpArSizeHalf)/Y(widgetArSizeHalf)) * OneWayClamp((Y(xyz) - Y(delta)) - Y(wpPos), zeroLength, Y(dir));
+				oz += (Z(wpArSizeHalf)/Z(widgetArSizeHalf)) * OneWayClamp((Z(xyz) - Z(delta)) - Z(wpPos), zeroLength, Z(dir));
 			}
 
 			// Calculate position offset if next widget is grabbed.
 			if (widgetNext && BaseContainer::GetCompartment(widgetNext)->GetGrabbed())
 			{
 				const auto &wnPos = widgetNext->GetPosition();
-				const auto &wnArSizeHalf = BaseContainer::GetArrangementSize(widgetNext)/2;
+				const auto wnArSizeHalf = BaseContainer::GetArrangementSize(widgetNext)/2;
 				auto delta = cwise_product(dir, widgetArSizeHalf + BaseContainer::GetArrangementSize(widgetNext)/2);
 
-				ox += (X(wnArSizeHalf)/X(widgetArSizeHalf)) * OneWayClamp((X(xyz) + X(delta)) - X(wnPos), 0, -X(dir));
-				oy += (Y(wnArSizeHalf)/Y(widgetArSizeHalf)) * OneWayClamp((Y(xyz) + Y(delta)) - Y(wnPos), 0, -Y(dir));
-				oz += (Z(wnArSizeHalf)/Z(widgetArSizeHalf)) * OneWayClamp((Z(xyz) + Z(delta)) - Z(wnPos), 0, -Z(dir));
+				ox += (X(wnArSizeHalf)/X(widgetArSizeHalf)) * OneWayClamp((X(xyz) + X(delta)) - X(wnPos), zeroLength, -X(dir));
+				oy += (Y(wnArSizeHalf)/Y(widgetArSizeHalf)) * OneWayClamp((Y(xyz) + Y(delta)) - Y(wnPos), zeroLength, -Y(dir));
+				oz += (Z(wnArSizeHalf)/Z(widgetArSizeHalf)) * OneWayClamp((Z(xyz) + Z(delta)) - Z(wnPos), zeroLength, -Z(dir));
 			}
 
 			// Apply position offset if current widget is NOT grabbed.
@@ -486,11 +493,10 @@ void LinearContainer<BaseContainer>::UpdatePlacement()
 			{
 				vec<double, 3> alignment = mWidgetInfos.at(widget).Alignment.GetXYZ(BaseContainer::GetFlow());
 				alignment = cwise_product(alignment, vec<double, 3>{1 - abs(X(dir)), 1 - abs(Y(dir)), 1 - abs(Z(dir))});
-				alignment = cwise_product(alignment, containerSizeHalf - widgetArSizeHalf);
 
-				const auto xyzAligned = xyz + alignment;
+				const auto xyzAligned = xyz + cwise_product(alignment, containerSizeHalf - widgetArSizeHalf);
 
-				Box box = Box(Pose(xyzAligned + vec<double, 3>{ox, oy, oz}), BaseContainer::GetArrangementSize(widget));
+				Box box = Box(Pose(xyzAligned + vec<Length, 3>{ ox, oy, oz }), BaseContainer::GetArrangementSize(widget));
 				BaseContainer::Constrict(box);
 
 				BaseContainer::SetArrangementPose(widget, box.Pose);
@@ -513,9 +519,10 @@ void LinearContainer<BaseContainer>::UpdatePlacement()
 
 			vec<double, 3> alignment = mWidgetInfos.at(widget).Alignment.GetXYZ(BaseContainer::GetFlow());
 			alignment = cwise_product(alignment, vec<double, 3>{1 - abs(X(dir)), 1 - abs(Y(dir)), 1 - abs(Z(dir))});
-			alignment = cwise_product(alignment, containerSizeHalf - widgetArSizeHalf);
 
-			Box box = Box(Pose(xyz + alignment), BaseContainer::GetArrangementSize(widget));
+			const auto xyzAligned = xyz + cwise_product(alignment, containerSizeHalf - widgetArSizeHalf);
+
+			Box box = Box(Pose(xyzAligned), BaseContainer::GetArrangementSize(widget));
 			BaseContainer::Constrict(box);
 			BaseContainer::SetArrangementPose(widget, box.Pose);
 
@@ -536,7 +543,7 @@ void LinearContainer<BaseContainer>::UpdatePhysicalDirection()
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::UpdateWidgetReleasedSize(const shared_ptr<Widget> &widget, const boost::qvm::vec<double, 3> &widgetSize)
+void LinearContainer<BaseContainer>::UpdateWidgetReleasedSize(const shared_ptr<Widget> &widget, const Size &widgetSize)
 {
 	auto &widgetInfo = mWidgetInfos.at(widget);
 
@@ -544,20 +551,20 @@ void LinearContainer<BaseContainer>::UpdateWidgetReleasedSize(const shared_ptr<W
 	{
 		const auto &flow = BaseContainer::GetFlow();
 		const ContentDirection physicalDirection = GetDirection().GetPhysicalDirection(flow);
-		const auto alongVec = physicalDirection.GetPositiveUnitVec(flow);
-		const auto acrossVec = vec<double, 3>{1, 1, 1} - alongVec;
+		const vec<double, 3> alongVec = physicalDirection.GetPositiveUnitVec(flow);
+		const auto acrossVec = vec<double, 3>{ 1, 1, 1 } - alongVec;
 
 		const auto widgetSizeDelta = widgetSize - widgetInfo.ReleasedSize;
 		widgetInfo.ReleasedSize = widgetSize;
 
 		if
 		(
-			((cwise_product(alongVec, widgetSizeDelta) != vec<double, 3>{ 0, 0, 0 }) and (widgetInfo.AlongSizeMode != AlongSizeMode::Max)) and
-			((cwise_product(acrossVec, widgetSizeDelta) != vec<double, 3>{ 0, 0, 0 }) and (widgetInfo.AcrossSizeMode != AcrossSizeMode::Max))
+			((cwise_product(alongVec, widgetSizeDelta) != zero_vec<Length, 3>()) and (widgetInfo.AlongSizeMode != AlongSizeMode::Max)) and
+			((cwise_product(acrossVec, widgetSizeDelta) != zero_vec<Length, 3>()) and (widgetInfo.AcrossSizeMode != AcrossSizeMode::Max))
 		)
 			UpdateSizeSpecs();
 
-		if (cwise_product(alongVec, widgetSizeDelta) != vec<double, 3>{ 0, 0, 0 })
+		if (cwise_product(alongVec, widgetSizeDelta) != zero_vec<Length, 3>())
 		{
 			UpdateAlongMaximizedWidgets();
 			UpdatePlacement();
@@ -570,7 +577,7 @@ void LinearContainer<BaseContainer>::UpdateAlongMaximizedWidgets()
 {
 	const auto physicalDirection = GetDirection().GetPhysicalDirection(BaseContainer::GetFlow());
 
-	double freeSpace = physicalDirection.GetAxisAlignedComponentOf(BaseContainer::GetSize());
+	auto freeSpace = physicalDirection.GetAxisAlignedComponentOf(BaseContainer::GetSize());
 	vector<std::shared_ptr<Widget>> autoMaximizedWidgets;
 	vector<std::shared_ptr<Widget>> manualMaximizedWidgets;
 
@@ -605,7 +612,7 @@ void LinearContainer<BaseContainer>::UpdateAlongMaximizedWidgets()
 
 	// Resize auto maximized widgets.
 	{
-		double dividedFreeSpace;
+		Length dividedFreeSpace;
 
 		// Calculate the free space for each auto Maximized widget.
 		bool removedAutoMaximizedWidget = true;
@@ -665,7 +672,7 @@ void LinearContainer<BaseContainer>::UpdateAlongMaximizedWidgets()
 
 	// Resize manual maximized widgets.
 	{
-		double dividedManMaxAdjustment;
+		Length dividedManMaxAdjustment;
 
 		// Calculate the adjustment needed for each manual Maximized widget.
 		bool removedManualMaximizedWidget = true;
@@ -769,19 +776,19 @@ void LinearContainer<BaseContainer>::UpdateSizeSpecs()
 	const auto &flow = BaseContainer::GetFlow();
 	const ContentDirection physicalDirection = GetDirection().GetPhysicalDirection(flow);
 	const auto alongVec = physicalDirection.GetPositiveUnitVec(flow);
-	const auto acrossVec = vec<double, 3>{1, 1, 1} - alongVec;
+	const auto acrossVec = vec<double, 3>{ 1, 1, 1 } - alongVec;
 
 	SizeSpecs sizeSpecs;
-	sizeSpecs.Minimum = {0, 0, 0};
-	sizeSpecs.Preferred = {0, 0, 0};
-	sizeSpecs.Maximum = {inf, inf, inf};
+	sizeSpecs.Minimum = vec<double, 3>{ 0, 0, 0 } * si::meters;
+	sizeSpecs.Preferred = vec<double, 3>{ 0, 0, 0 } * si::meters;
+	sizeSpecs.Maximum = vec<double, 3>{ inf, inf, inf } * si::meters;
 
 	for (auto &&widgetInfoPair : mWidgetInfos)
 	{
 		const auto &widget = widgetInfoPair.first;
 		const auto &widgetInfo = widgetInfoPair.second;
 
-		vec<double, 3> widgetMinPrfSize {0, 0, 0};
+		vec<Length, 3> widgetMinPrfSize { 0 * si::meters, 0 * si::meters, 0 * si::meters };
 
 		// Calculate widget "preferred" size.
 
@@ -888,12 +895,12 @@ void LinearContainer<BaseContainer>::UpdateWidgetSize(const shared_ptr<Widget> &
 {
 	auto &widgetInfo = mWidgetInfos.at(widget);
 
-	vec<double, 3> widgetSize { 0, 0, 0 };
+	vec<Length, 3> widgetSize { 0 * si::meters, 0 * si::meters, 0 * si::meters };
 
 	const auto &flow = BaseContainer::GetFlow();
 	const auto alongPhysDir = GetDirection().GetPhysicalDirection(flow);
 	const auto alongFactor = alongPhysDir.GetPositiveUnitVec(flow);
-	const auto acrossFactor = vec<double, 3>{1, 1, 1} - alongFactor;
+	const auto acrossFactor = vec<double, 3>{ 1, 1, 1 } - alongFactor;
 
 	switch (widgetInfo.AcrossSizeMode)
 	{

@@ -5,11 +5,7 @@
 
 #include "Source.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Sources
+namespace Unicorn::Xr::Sources
 {
 	template <typename T, size_t Index>
 	class UntieSource;
@@ -93,8 +89,6 @@ namespace Sources
 					);
 			}
 	};
-}
-}
 }
 
 #endif

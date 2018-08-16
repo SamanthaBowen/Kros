@@ -25,8 +25,8 @@ namespace Fencing
 		public:
 			Edge();
 
-			double GetLength() const;
-			void SetLength(double length);
+			Geometry::Length GetLength() const;
+			void SetLength(Geometry::Length length);
 
 			virtual bool GetTouchTargetable() const override;
 			void SetHighlighted(bool highlighted);

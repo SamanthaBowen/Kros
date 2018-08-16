@@ -1,12 +1,16 @@
 #include "Key.hpp"
 
+#include "Unicorn/Xr/Reference/Metric.hpp"
+
 using namespace std;
 using namespace boost::qvm;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::detail;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -24,7 +28,7 @@ Key::Key
 {
 	mFace->SetLabelValues(lv0, lv1, lv2, lv3);
 
-	SetSize(0.02 * heightRatio, 0.02 * widthRatio, 0);
+	SetSize(2*cm * heightRatio, 2*cm * widthRatio, 0*cm);
 
 	mInner->SetIsAutoSized(false);
 	mInner->SetFaceWidget(mFace);
@@ -38,7 +42,7 @@ Key::Key
 	);
 }
 
-void Key::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void Key::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	mInner->SetSize(newSize);
 }

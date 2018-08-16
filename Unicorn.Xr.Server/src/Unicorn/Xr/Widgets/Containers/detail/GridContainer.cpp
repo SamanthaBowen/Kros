@@ -8,7 +8,9 @@
 #include "Unicorn/Xr/Widgets/Containers/Space.hpp"
 
 using namespace std;
+
 using namespace boost::qvm;
+using namespace boost::units;
 
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
@@ -30,22 +32,25 @@ inline GridContainer<BaseContainer>::WidgetInfo::WidgetInfo(const struct Placeme
 template <typename BaseContainer>
 inline GridContainer<BaseContainer>::SliceInfo::SliceInfo() :
 	Expand(false),
-	Thickness(0),
-	ThicknessMin(0),
-	ThicknessPreferred(0)
+	Thickness(Length::from_value(0)),
+	ThicknessMin(Length::from_value(0)),
+	ThicknessPreferred(Length::from_value(0))
 {
 }
 
 template <typename BaseContainer>
 void inline GridContainer<BaseContainer>::SliceInfo::ClearThickness()
 {
-	Thickness = 0;
-	ThicknessMin = 0;
-	ThicknessPreferred = 0;
+	Thickness = Length::from_value(0);
+	ThicknessMin = Length::from_value(0);
+	ThicknessPreferred = Length::from_value(0);
 }
 
 template <typename BaseContainer>
-void inline GridContainer<BaseContainer>::SliceInfo::UpdateThickness(double thickness, double thicknessMin, double thicknessPreferred, size_t span)
+void inline GridContainer<BaseContainer>::SliceInfo::UpdateThickness
+(
+	Length thickness, Length thicknessMin, Length thicknessPreferred, size_t span
+)
 {
 	Thickness = max(Thickness, thickness/span);
 	ThicknessMin = max(ThicknessMin, thicknessMin/span);
@@ -682,7 +687,8 @@ void GridContainer<BaseContainer>::UpdateSlices()
 
 namespace
 {
-	inline vec<double, 3> cwise_product(const vec<double, 3> &a, const vec<double, 3> &b)
+	template <typename L, typename R>
+	inline vec<decltype(declval<L>() * declval<R>()), 3> cwise_product(const vec<L, 3> &a, const vec<R, 3> &b)
 	{
 		return { X(a) * X(b), Y(a) * Y(b), Z(a) * Z(b) };
 	}
@@ -755,9 +761,9 @@ void GridContainer<BaseContainer>::UpdateExistingSlices()
 		}
 	}
 
-	vec<double, 3> sizeMinLogical { 0, 0, 0 };
-	vec<double, 3> sizePrfLogical { 0, 0, 0 };
-	vec<double, 3> gridSizeLogical { 0, 0, 0 };
+	vec<Length, 3> sizeMinLogical { 0 * si::meters, 0 * si::meters, 0 * si::meters };
+	vec<Length, 3> sizePrfLogical { 0 * si::meters, 0 * si::meters, 0 * si::meters };
+	vec<Length, 3> gridSizeLogical { 0 * si::meters, 0 * si::meters, 0 * si::meters };
 
 	size_t expandingPSlices = 0;
 	size_t expandingSSlices = 0;
@@ -796,7 +802,7 @@ void GridContainer<BaseContainer>::UpdateExistingSlices()
 
 	const auto size = BaseContainer::GetSize();
 	const auto excessDividedLogical =
-		cwise_product(size - gridSizeLogical, { 1.0/expandingPSlices, 1.0/expandingSSlices, 1.0/expandingTSlices });
+		cwise_product(size - gridSizeLogical, vec<double, 3>{ 1.0/expandingPSlices, 1.0/expandingSSlices, 1.0/expandingTSlices });
 
 	for (auto &slice : mSlicesPrimary)
 	{
@@ -840,7 +846,7 @@ void GridContainer<BaseContainer>::UpdatePlacement()
 	const auto gravityXyz = GetGravity().GetXYZ(flow);
 	const auto size = BaseContainer::GetSize();
 
-	vec<double, 3> gridSizeLogical { 0, 0, 0 };
+	vec<Length, 3> gridSizeLogical = zero_vec<Length, 3>();
 
 	for (size_t p = 0; p < mSlicesPrimary.size(); ++p)
 		X(gridSizeLogical) += mSlicesPrimary[p].Thickness;
@@ -862,8 +868,8 @@ void GridContainer<BaseContainer>::UpdatePlacement()
 		const auto &widget = infoByWidget.first;
 		const auto &info = infoByWidget.second;
 		const auto &placement = info.Placement;
-		vec<double, 3> cellSizeLogical { 0, 0, 0 };
-		vec<double, 3> widgetOffsetLogical { 0, 0, 0 };
+		vec<Length, 3> cellSizeLogical = zero_vec<Length, 3>();
+		vec<Length, 3> widgetOffsetLogical = zero_vec<Length, 3>();
 
 		// HACK: When UpdatePlacement gets called before UpdateLayout, slices may be missing. Return early if so.
 		if (mSlicesPrimary.size() < placement.Index[0] + placement.Span[0])
@@ -888,12 +894,12 @@ void GridContainer<BaseContainer>::UpdatePlacement()
 
 		widgetOffsetLogical += cellSizeLogical/2;
 
-		const vec<double, 3> cellSize =
+		const auto cellSize =
 			dirPs*X(cellSizeLogical) +
 			dirSs*Y(cellSizeLogical) +
 			dirTs*Z(cellSizeLogical);
 
-		vec<double, 3> widgetOffset =
+		vec<Length, 3> widgetOffset =
 			dirP*X(widgetOffsetLogical) +
 			dirS*Y(widgetOffsetLogical) +
 			dirT*Z(widgetOffsetLogical);

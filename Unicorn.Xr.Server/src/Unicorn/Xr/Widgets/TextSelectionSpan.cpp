@@ -1,11 +1,15 @@
 #include "TextSelectionSpan.hpp"
 
+#include "Unicorn/Xr/Reference/Metric.hpp"
+
 using namespace std;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
+using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 
 TextSelectionSpan::TextSelectionSpan() :
@@ -25,19 +29,21 @@ TextSelectionSpan::TextSelectionSpan() :
 
 	mPlaneZ1->SetOrientation(roty_quat(2*tauDiv4));
 
-	SetSize(0.1, 0.1, 0.1);
+	SetSize(0.1*m, 0.1*m, 0.1*m);
 }
 
-void TextSelectionSpan::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void TextSelectionSpan::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
+	constexpr auto zeroLength = Length::from_value(0);
+
 	const auto sizeHalf = newSize / 2;
 
-	mPlaneX0->SetPosition(-X(sizeHalf), 0, 0);
-	mPlaneX1->SetPosition(X(sizeHalf), 0, 0);
-	mPlaneY0->SetPosition(0, -Y(sizeHalf), 0);
-	mPlaneY1->SetPosition(0, Y(sizeHalf), 0);
-	mPlaneZ0->SetPosition(0, 0, -Z(sizeHalf));
-	mPlaneZ1->SetPosition(0, 0, -Z(sizeHalf));
+	mPlaneX0->SetPosition(-X(sizeHalf), zeroLength, zeroLength);
+	mPlaneX1->SetPosition(X(sizeHalf), zeroLength, zeroLength);
+	mPlaneY0->SetPosition(zeroLength, -Y(sizeHalf), zeroLength);
+	mPlaneY1->SetPosition(zeroLength, Y(sizeHalf), zeroLength);
+	mPlaneZ0->SetPosition(zeroLength, zeroLength, -Z(sizeHalf));
+	mPlaneZ1->SetPosition(zeroLength, zeroLength, -Z(sizeHalf));
 
 	mPlaneX0->SetSize(ZY(newSize));
 	mPlaneX1->SetSize(ZY(newSize));

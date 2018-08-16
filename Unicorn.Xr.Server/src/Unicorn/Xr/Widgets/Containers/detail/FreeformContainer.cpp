@@ -2,6 +2,7 @@
 
 #include <boost/algorithm/clamp.hpp>
 
+#include "Unicorn/Xr/Reference/Metric.hpp"
 #include "Unicorn/Xr/Widgets/Compartment.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Panel.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Space.hpp"
@@ -15,6 +16,7 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Containers::detail;
@@ -90,7 +92,7 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widge
 		{
 			const auto cellWidthDiv2 = X(addedSize)/2;
 
-			if (midX < 0)
+			if (midX < 0*m)
 				suggestedPose = Pose(maxX + cellWidthDiv2, midY, midZ);
 			else
 				suggestedPose = Pose(minX - cellWidthDiv2, midY, midZ);
@@ -99,7 +101,7 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widge
 		{
 			const auto cellHeightDiv2 = Y(addedSize)/2;
 
-			if (midY < 0)
+			if (midY < 0*m)
 				suggestedPose = Pose(midX, maxY + cellHeightDiv2, midZ);
 			else
 				suggestedPose = Pose(midX, minY - cellHeightDiv2, midZ);
@@ -108,7 +110,7 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widge
 		{
 			const auto cellDepthDiv2 = Z(addedSize)/2;
 
-			if (midZ < 0)
+			if (midZ < 0*m)
 				suggestedPose = Pose(midX, midY, maxZ + cellDepthDiv2);
 			else
 				suggestedPose = Pose(midX, midY, minZ - cellDepthDiv2);
@@ -212,7 +214,7 @@ void FreeformContainer<BaseContainer>::SetWidgetSizeMode(const shared_ptr<Widget
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void FreeformContainer<BaseContainer>::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	for (auto &&widgetInfoPair : mWidgetInfos)
 		ConstrainWidget(widgetInfoPair.first);
@@ -251,15 +253,18 @@ void FreeformContainer<BaseContainer>::HandleWidgetReleased(const std::shared_pt
 template <typename BaseContainer>
 void FreeformContainer<BaseContainer>::ConstrainWidget(const std::shared_ptr<Widget> &widget)
 {
-	auto containerSize = BaseContainer::GetSize();
-	auto containerHalfSize = containerSize/2;
+	constexpr auto zeroLength = Length::from_value(0);
+	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
-	const double &minX = -X(containerHalfSize);
-	const double &maxX = X(containerHalfSize);
-	const double &minY = -Y(containerHalfSize);
-	const double &maxY = Y(containerHalfSize);
-	const double &minZ = -Z(containerHalfSize);
-	const double &maxZ = Z(containerHalfSize);
+	const auto containerSize = BaseContainer::GetSize();
+	const auto containerHalfSize = containerSize/2;
+
+	const auto minX = -X(containerHalfSize);
+	const auto maxX = X(containerHalfSize);
+	const auto minY = -Y(containerHalfSize);
+	const auto maxY = Y(containerHalfSize);
+	const auto minZ = -Z(containerHalfSize);
+	const auto maxZ = Z(containerHalfSize);
 
 	const auto &containerBox = Box(Pose(), containerSize);
 
@@ -267,12 +272,12 @@ void FreeformContainer<BaseContainer>::ConstrainWidget(const std::shared_ptr<Wid
 	BaseContainer::Constrict(box);
 
 	bool arrange = false;
-	double minXOff = numeric_limits<double>::infinity();
-	double minYOff = numeric_limits<double>::infinity();
-	double minZOff = numeric_limits<double>::infinity();
-	double maxXOff = -numeric_limits<double>::infinity();
-	double maxYOff = -numeric_limits<double>::infinity();
-	double maxZOff = -numeric_limits<double>::infinity();
+	auto minXOff = infLength;
+	auto minYOff = infLength;
+	auto minZOff = infLength;
+	auto maxXOff = -infLength;
+	auto maxYOff = -infLength;
+	auto maxZOff = -infLength;
 
 	for (auto &&corner : box.GetCorners())
 	{
@@ -291,27 +296,27 @@ void FreeformContainer<BaseContainer>::ConstrainWidget(const std::shared_ptr<Wid
 	{
 		// If it's too big to fit anyway, let's just center.
 
-		if (-minXOff + maxXOff > 0)
-			X(box.Pose.Position) = minXOff = maxXOff = 0;
+		if (-minXOff + maxXOff > zeroLength)
+			X(box.Pose.Position) = minXOff = maxXOff = zeroLength;
 		else
 		{
-			minXOff = min(minXOff, 0.0);
-			maxXOff = max(maxXOff, 0.0);
+			minXOff = min(minXOff, zeroLength);
+			maxXOff = max(maxXOff, zeroLength);
 		}
 
-		if (-minYOff + maxYOff > 0)
-			Y(box.Pose.Position) = minYOff = maxYOff = 0;
+		if (-minYOff + maxYOff > zeroLength)
+			Y(box.Pose.Position) = minYOff = maxYOff = zeroLength;
 		else
 		{
-			minYOff = min(minYOff, 0.0);
-			maxYOff = max(maxYOff, 0.0);
+			minYOff = min(minYOff, zeroLength);
+			maxYOff = max(maxYOff, zeroLength);
 		}
 
-		if (-minZOff + maxZOff > 0)
-			Z(box.Pose.Position) = minZOff = maxZOff = 0;
+		if (-minZOff + maxZOff > zeroLength)
+			Z(box.Pose.Position) = minZOff = maxZOff = zeroLength;
 		{
-			minZOff = min(minZOff, 0.0);
-			maxZOff = max(maxZOff, 0.0);
+			minZOff = min(minZOff, zeroLength);
+			maxZOff = max(maxZOff, zeroLength);
 		}
 
 		X(box.Pose.Position) = clamp(X(box.Pose.Position) - minXOff - maxXOff, minX, maxX);
@@ -325,6 +330,8 @@ void FreeformContainer<BaseContainer>::ConstrainWidget(const std::shared_ptr<Wid
 template <typename BaseContainer>
 void FreeformContainer<BaseContainer>::UpdateSizeSpecs()
 {
+	constexpr auto zeroLength = Length::from_value(0);
+
 	// TODO: Should this be...
 	// MinSize = widgets.Size.sum()
 	// PrfSize = MinSize
@@ -333,9 +340,9 @@ void FreeformContainer<BaseContainer>::UpdateSizeSpecs()
 
 	const auto &current = BaseContainer::GetWidgets();
 
-	double minX = 0, maxX = 0, sizeX = 0;
-	double minY = 0, maxY = 0, sizeY = 0;
-	double minZ = 0, maxZ = 0, sizeZ = 0;
+	auto minX = zeroLength, maxX = zeroLength, sizeX = zeroLength;
+	auto minY = zeroLength, maxY = zeroLength, sizeY = zeroLength;
+	auto minZ = zeroLength, maxZ = zeroLength, sizeZ = zeroLength;
 
 	for (auto &&someWidget : current)
 	{

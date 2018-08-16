@@ -77,7 +77,7 @@ void KeyFace::UpdateLabelValue(shared_ptr<Label> &label, optional<utf8> value)
 		{
 			label = AddChild(yield_shared(new Label("Label 0")));
 			label->AddSizeChangedHandler([this](auto &&o, auto &&n) { UpdateLabelArrangement(); });
-			label->SetCharacterHeightSource(make_shared<StorageSource<double>>(0.75*cm));
+			label->SetCharacterHeightSource(make_shared<StorageSource<Length>>(0.75*cm));
 		}
 		label->SetValue(*value);
 	}
@@ -106,15 +106,15 @@ void KeyFace::UpdateLabelArrangement()
 
 				const auto off2 = sizeHalf - 0.5*mLabel2->GetSize();
 
-				mLabel0->SetPose((-flow.Pd(off0) * priDir) + (-flow.Sd(off0) * secDir));
-				mLabel1->SetPose((-flow.Pd(off1) * priDir) + (flow.Sd(off1) * secDir));
-				mLabel2->SetPose((flow.Pd(off2) * priDir) + (-flow.Sd(off2) * secDir));
+				mLabel0->SetPose(Pose((-flow.Pd(off0) * priDir) + (-flow.Sd(off0) * secDir)));
+				mLabel1->SetPose(Pose((-flow.Pd(off1) * priDir) + (flow.Sd(off1) * secDir)));
+				mLabel2->SetPose(Pose((flow.Pd(off2) * priDir) + (-flow.Sd(off2) * secDir)));
 
 				if(mLabel3)
 				{
 					const auto off3 = sizeHalf - 0.5*mLabel3->GetSize();
 
-					mLabel3->SetPose((flow.Pd(off3) * priDir) + (flow.Sd(off3) * secDir));
+					mLabel3->SetPose(Pose((flow.Pd(off3) * priDir) + (flow.Sd(off3) * secDir)));
 				}
 			}
 			else
@@ -123,8 +123,8 @@ void KeyFace::UpdateLabelArrangement()
 				// |   |
 				// | 0 |
 
-				mLabel0->SetPose(-flow.Sd(off0) * secDir);
-				mLabel1->SetPose(flow.Sd(off1) * secDir);
+				mLabel0->SetPose(Pose(-flow.Sd(off0) * secDir));
+				mLabel1->SetPose(Pose(flow.Sd(off1) * secDir));
 			}
 		}
 		else
@@ -133,7 +133,7 @@ void KeyFace::UpdateLabelArrangement()
 			// | 0 |
 			// |   |
 
-			mLabel0->SetPose(0, 0, 0);
+			mLabel0->SetPose(Pose(0*m, 0*m, 0*m));
 		}
 	}
 }

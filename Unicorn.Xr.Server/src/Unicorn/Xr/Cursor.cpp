@@ -6,17 +6,19 @@
 
 #include "detail/Theme.hpp"
 #include "detail/Parts/Cube.hpp"
+#include "Reference/Metric.hpp"
 
 using namespace std;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
+using namespace Unicorn::Xr::Reference;
 
 Cursor::Cursor() :
 	MovableEntity("Cursor"),
 	mMode(Mode::Normal),
-	mCube(AddChild(yield_shared(new Cube(Material::Test, {0.01, 0.01, 0.01}))))
+	mCube(AddChild(yield_shared(new Cube(Material::Test, { 0.01*m, 0.01*m, 0.01*m }))))
 {
 }
 

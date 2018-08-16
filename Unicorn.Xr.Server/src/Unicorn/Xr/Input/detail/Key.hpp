@@ -5,13 +5,7 @@
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 #include "Unicorn/Xr/Widgets/Features/HoldButton.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Input
-{
-namespace detail
+namespace Unicorn::Xr::Input::detail
 {
 	class Key :
 		public Widgets::Widget
@@ -48,8 +42,8 @@ namespace detail
 
 			virtual void HandleSizeChanged
 			(
-				const boost::qvm::vec<double, 3> &oldSize,
-				const boost::qvm::vec<double, 3> &newSize
+				const Geometry::Size &oldSize,
+				const Geometry::Size &newSize
 			) override;
 	};
 
@@ -57,9 +51,6 @@ namespace detail
 	{
 		return mInner->GetValue();
 	}
-}
-}
-}
 }
 
 #endif

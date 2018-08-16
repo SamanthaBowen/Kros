@@ -19,6 +19,7 @@ using namespace std;
 using namespace Ogre;
 
 using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
 
 static const double cRegluarAlpha = 0.75;
@@ -974,102 +975,102 @@ MaterialPtr Theme::GetFontMaterial() const
 	return mFontMaterial;
 }
 
-double Theme::GetPadding() const
+Length Theme::GetPadding() const
 {
 	return 1*cm;
 }
 
-double Theme::GetFenceCornerThickness() const
+Length Theme::GetFenceCornerThickness() const
 {
 	return 1*cm;
 }
 
-double Theme::GetFenceEdgeThickness() const
+Length Theme::GetFenceEdgeThickness() const
 {
 	return 0.5*cm;
 }
 
-double Theme::GetFenceFaceThickness() const
+Length Theme::GetFenceFaceThickness() const
 {
 	return 0.25*cm;
 }
 
-double Theme::GetButtonMinimumThickness() const
+Length Theme::GetButtonMinimumThickness() const
 {
-	return 0.05;
+	return 5*cm;
 }
 
-double Theme::GetButtonBlockDepth() const
+Length Theme::GetButtonBlockDepth() const
 {
-	return 0.025;
+	return 2.5*cm;
 }
 
-double Theme::GetButtonSlotDepth() const
+Length Theme::GetButtonSlotDepth() const
 {
 	return GetButtonBlockDepth();
 }
 
-double Theme::GetButtonSlotInnerMargin() const
+Length Theme::GetButtonSlotInnerMargin() const
 {
 	return 0.125*cm;
 }
 
-double Theme::GetButtonMaxTravel() const
+Length Theme::GetButtonMaxTravel() const
 {
 	return 0.75 * GetButtonSlotDepth();
 }
 
-double Theme::GetButtonToggledMaxTravel() const
+Length Theme::GetButtonToggledMaxTravel() const
 {
 	return 0.375 * GetButtonSlotDepth();
 }
 
-double Theme::GetTextHeight() const
+Length Theme::GetTextHeight() const
 {
 	return 1.5*cm;
 }
 
-double Theme::GetCaretThickness() const
+Length Theme::GetCaretThickness() const
 {
 	return 0.5*cm;
 }
 
-double Theme::GetCaretDepth() const
+Length Theme::GetCaretDepth() const
 {
-	return 0.01;
+	return 1*cm;
 }
 
-double Theme::GetSliderHandleThickness() const
+Length Theme::GetSliderHandleThickness() const
 {
 	return 1.25*cm;
 }
 
-double Theme::GetSliderHandleHeight() const
+Length Theme::GetSliderHandleHeight() const
 {
 	return 2*cm;
 }
 
-double Theme::GetSliderHandleDepth() const
+Length Theme::GetSliderHandleDepth() const
 {
 	return 1*cm;
 }
 
-double Theme::GetSliderTrackThickness() const
+Length Theme::GetSliderTrackThickness() const
 {
 	return 1*cm;
 }
 
-double Theme::GetSliderTrackTickThickness() const
+Length Theme::GetSliderTrackTickThickness() const
 {
 	return 0.75*cm;
 }
 
-double Theme::GetSliderTrackTickHeight() const
+Length Theme::GetSliderTrackTickHeight() const
 {
 	return 1.5*cm;
 }
 
-double Theme::GetSliderTrackFillingThickness() const
+Length Theme::GetSliderTrackFillingThickness() const
 {
 	return 0.75*cm;
 }

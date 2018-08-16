@@ -5,10 +5,12 @@
 
 using namespace std;
 using namespace boost::qvm;
+using namespace boost::units;
 
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Viewers;
 
 Viewer::Viewer() :
@@ -21,13 +23,14 @@ Viewer::Viewer(const utf8 &name) :
 {
 }
 
-void Viewer::LookAt(const vec<double, 3> &absoluteTarget)
+void Viewer::LookAt(const vec<Length, 3> &absoluteTarget)
 {
-	vec<double, 3> relativeTarget = absoluteTarget - GetAbsolutePosition();
+	auto relativeTarget = absoluteTarget - GetAbsolutePosition();
 
-	const auto &quatZX = roty_quat(atan2(-Z(relativeTarget), -X(relativeTarget)));
+	// TODO: It would be nice if atan2 worked for quantities (which it should since atan2 sort of divides).
+	const quat<double> quatZX = roty_quat(atan2(double(-Z(relativeTarget) / si::meters), double(-X(relativeTarget) / si::meters)));
 	relativeTarget = quatZX * relativeTarget;
-	const auto &quatYZ = rotx_quat(atan2(Y(relativeTarget), -Z(relativeTarget)));
+	const quat<double> quatYZ = rotx_quat(atan2(double(Y(relativeTarget) / si::meters), double(-Z(relativeTarget) / si::meters)));
 
-	SetAbsoluteOrientation(boost::qvm::operator*(quatYZ, quatZX));
+	SetAbsoluteOrientation(quatYZ * quatZX);
 }

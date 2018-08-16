@@ -3,15 +3,14 @@
 #include <limits>
 #include <map>
 #include <memory>
+#include <optional>
 #include <utility>
 
-#include <boost/optional.hpp>
 #include <boost/qvm/mat_operations.hpp>
 
 #include "Unicorn/Xr/Entity.hpp"
 
 using namespace std;
-
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
@@ -66,7 +65,7 @@ bool Pointing::PropogateImpl(shared_ptr<Entity> entity)
 
 	for (auto &&child : entity->GetChildren())
 	{
-		boost::optional<double> distance = Distance(child, mRay);
+		optional<double> distance = Distance(child, mRay);
 
 		if (distance)
 			cannidates.insert(make_pair(*distance, child));

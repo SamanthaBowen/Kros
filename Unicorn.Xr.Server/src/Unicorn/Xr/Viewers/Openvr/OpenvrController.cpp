@@ -24,6 +24,8 @@
 #include "Unicorn/Xr/Gestures/Push.hpp"
 #include "Unicorn/Xr/Gestures/Grab.hpp"
 
+#include "Unicorn/Xr/Reference/Metric.hpp"
+
 #include "Unicorn/Xr/Sources/Source.hpp"
 #include "Unicorn/Xr/Sources/StorageSource.hpp"
 
@@ -43,6 +45,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Viewers;
 using namespace Unicorn::Xr::Viewers::Openvr;
@@ -182,7 +185,7 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 			gGripComponent
 		)
 	),
-	mCube(AddChild(yield_shared(new Cube(Xr::detail::Material::Danger, { 0.01, 0.01, 0.01 })))),
+	mCube(AddChild(yield_shared(new Cube(Xr::detail::Material::Danger, { 1*cm, 1*cm, 1*cm })))),
 	mDebugLabel(AddChild(yield_shared(new Label("Debug Label", "")))),
 	mStatusLabel(nullptr),
 	mRulerEnd0(nullptr),
@@ -222,7 +225,7 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 					mXrGestureGrab = make_shared<AbsoluteGrab>
 					(
 						static_pointer_cast<Viewer>(viewer),
-						GetAbsolutePose(), 0
+						GetAbsolutePose(), 0*m
 					);
 				}
 			}
@@ -286,7 +289,7 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 		statusRenderModel->SetIsAutoVisibility(false);
 		statusRenderModel->SetVisible(true);
 		mStatusLabel = statusRenderModel->AddChild(yield_shared(new Label("Status Label", "N 00%")));
-		mStatusLabel->SetPosition(0, 0, 0.01);
+		mStatusLabel->SetPosition(0*m, 0*m, 0.01*m);
 		mStatusLabel->SetOrientation(rotz_quat(2 * acos(0.0)));
 	}
 }
@@ -427,7 +430,10 @@ static utf8 GetDebugText(uint32_t eventType, const vr::VREvent_Controller_t &dat
 	return debugText;
 }
 
-constexpr double cTouchRadius = 0.0;
+namespace
+{
+	constexpr auto cTouchRadius = 0.0*m;
+}
 
 void OpenvrController::Update()
 {
@@ -440,7 +446,7 @@ void OpenvrController::Update()
 		mDebugLabel->SetValue(std::to_string(distance / si::meters));
 	}
 
-	mDebugLabel->SetPosition(0, Y(mDebugLabel->GetSize())/2, 0);
+	mDebugLabel->SetPosition(0*m, Y(mDebugLabel->GetSize())/2, 0*m);
 
 	if (mStatusLabel)
 	{
@@ -478,7 +484,7 @@ void OpenvrController::Update()
 	if (mViewer.lock()->mOpenvrSystem->GetControllerState(mIndex, &state, sizeof(state)))
 	{
 		if (state.ulButtonTouched & vr::ButtonMaskFromId(vr::EVRButtonId(vr::EVRButtonId::k_EButton_Axis0)))
-			mComponentValues->GetSource(gTouchpadComponent)->SetValue(vec<double, 2>({state.rAxis[0].x, state.rAxis[0].y}));
+			mComponentValues->GetSource(gTouchpadComponent)->SetValue(vec<double, 2>({ state.rAxis[0].x, state.rAxis[0].y }));
 
 		mComponentValues->GetSource(gTriggerComponent)->SetValue({state.rAxis[1].x});
 	}
@@ -489,7 +495,7 @@ void OpenvrController::Update()
 	{
 		Unicorn::Xr::Geometry::Ray ray;
 		ray.Start = absPose.Position;
-		ray.Direction = absPose.Orientation * vec<double, 3>{0, 0, -1};
+		ray.Direction = absPose.Orientation * vec<double, 3>{ 0, 0, -1 };
 
 		mXrGesturePointing->SetRay(ray);
 	}
@@ -502,7 +508,7 @@ void OpenvrController::Update()
 		auto delta = absPose.Position - mXrGesturePush->GetPose().Position;
 
 		mXrGesturePush->SetPose(absPose);
-		mXrGesturePush->SetDirection(normalized(delta + absPose.Orientation * vec<double, 3>{{0, 0, -2}}));
+		mXrGesturePush->SetDirection(normalized(delta + absPose.Orientation * vec<Length, 3>{ 0, 0, -2*m }));
 	}
 
 	if (mXrGestureGrab)
@@ -573,7 +579,7 @@ void OpenvrController::HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_C
 					mComponentValues->GetSource(gTouchpadPressComponent)->SetValue(false);
 					break;
 				case vr::VREvent_ButtonTouch:
-					mComponentValues->GetSource(gTouchpadComponent)->SetValue(vec<double, 2>({state.rAxis[0].x, state.rAxis[0].y}));
+					mComponentValues->GetSource(gTouchpadComponent)->SetValue(vec<double, 2>({ state.rAxis[0].x, state.rAxis[0].y }));
 					break;
 				case vr::VREvent_ButtonUntouch:
 					mComponentValues->GetSource(gTouchpadComponent)->SetValue(nullopt);

@@ -3,20 +3,14 @@
 
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 
-namespace Unicorn
+namespace Unicorn::Xr::Tests
 {
-	namespace Xr
+	class WelcomeSign :
+		public Widgets::Features::Label
 	{
-		namespace Tests
-		{
-			class WelcomeSign :
-				public Widgets::Features::Label
-			{
-				public:
-					WelcomeSign();
-			};
-		}
-	}
+		public:
+			WelcomeSign();
+	};
 }
 
 #endif

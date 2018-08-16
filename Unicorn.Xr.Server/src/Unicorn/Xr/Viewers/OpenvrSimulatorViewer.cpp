@@ -26,6 +26,7 @@ using namespace boost::qvm;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Viewers;
 using namespace Unicorn::Xr::Viewers::Openvr;
 using namespace Unicorn::Xr::Widgets;
@@ -220,7 +221,7 @@ void OpenvrSimulatorViewer::Update()
 	while (mOpenvrSystem->PollNextEvent(&openvrEvent, sizeof(openvrEvent)))
 		HandleOpenvrEvent(openvrEvent);
 
-	optional<vec<double, 3>> lastControllerPosition = nullopt;
+	optional<vec<Length, 3>> lastControllerPosition = nullopt;
 
 	// Update Tracked Entities
 	for (unsigned int deviceIndex = 0; deviceIndex < vr::k_unMaxTrackedDeviceCount; ++deviceIndex)
@@ -266,7 +267,7 @@ double OpenvrSimulatorViewer::GetAverageFps()
 shared_ptr<TextCaret> OpenvrSimulatorViewer::ConsiderCaret
 (
 	const shared_ptr<TextFeatureBase> &target,
-	const vec<double, 3> &relativePosition
+	const vec<Length, 3> &relativePosition
 )
 {
 	if (mXrCaret)
@@ -275,7 +276,15 @@ shared_ptr<TextCaret> OpenvrSimulatorViewer::ConsiderCaret
 		mXrCaret->RemoveSelf();
 	}
 
-	mXrCaret = yield_shared(new TextCaret(static_pointer_cast<Viewer>(shared_from_this()), target, relativePosition));
+	mXrCaret =
+		yield_shared
+		(
+			new TextCaret
+			(
+				static_pointer_cast<Viewer>(shared_from_this()),
+				target, relativePosition
+			)
+		);
 
 	if (mXrTextController)
 		mXrTextController->SetCaret(mXrCaret);

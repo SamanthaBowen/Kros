@@ -7,6 +7,7 @@
 using namespace std;
 using namespace boost::qvm;
 
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
@@ -99,7 +100,7 @@ void CubeFence::SetHighlighted(bool highlighted)
 	mEdgeZ0b11->SetHighlighted(highlighted);
 }
 
-boost::optional<vec<bool, 3>> CubeFence::GetCornerInfo(const shared_ptr<Entity> &corner) const
+optional<vec<bool, 3>> CubeFence::GetCornerInfo(const shared_ptr<Entity> &corner) const
 {
 	if (corner == mCornerX0Y0Z0)
 		return {{{0, 0, 0}}};
@@ -118,7 +119,7 @@ boost::optional<vec<bool, 3>> CubeFence::GetCornerInfo(const shared_ptr<Entity> 
 	else if (corner == mCornerX1Y1Z1)
 		return {{{1, 1, 1}}};
 
-	return boost::none;
+	return nullopt;
 }
 
 void CubeFence::HandleThemeChanged()
@@ -126,7 +127,7 @@ void CubeFence::HandleThemeChanged()
 	UpdateFence();
 }
 
-void CubeFence::HandleSizeChanged(const vec<double, 3> &oldSize, const vec<double, 3> &newSize)
+void CubeFence::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	UpdateFence();
 }
@@ -158,12 +159,12 @@ void CubeFence::UpdateFence()
 	const auto edgeThickness = theme->GetFenceEdgeThickness();
 	const auto edgeThicknessHalf = edgeThickness/2;
 
-	const double edgeX = width/2 - edgeThicknessHalf;
-	const double edgeY = height/2 - edgeThicknessHalf;
-	const double edgeZ = depth/2 - edgeThicknessHalf;
-	const double edgeWidth = width - 2*cornerThickness;
-	const double edgeHeight = height - 2*cornerThickness;
-	const double edgeDepth = depth - 2*cornerThickness;
+	const auto edgeX = width/2 - edgeThicknessHalf;
+	const auto edgeY = height/2 - edgeThicknessHalf;
+	const auto edgeZ = depth/2 - edgeThicknessHalf;
+	const auto edgeWidth = width - 2*cornerThickness;
+	const auto edgeHeight = height - 2*cornerThickness;
+	const auto edgeDepth = depth - 2*cornerThickness;
 
 	const double tauDiv4 = acos(-1.0)/2;
 	auto &&rotx = rotx_quat(tauDiv4);
@@ -199,22 +200,22 @@ void CubeFence::UpdateFence()
 	mEdgeZ0b11->SetPose(Pose(edgeX, edgeY, 0, roty));
 	mEdgeZ0b11->SetLength(edgeDepth);
 
-	const double faceWidth = width - edgeThickness;
-	const double faceHeight = height - edgeThickness;
-	const double faceDepth = depth - edgeThickness;
+	const auto faceWidth = width - edgeThickness;
+	const auto faceHeight = height - edgeThickness;
+	const auto faceDepth = depth - edgeThickness;
 
 	mFaceX0->SetPose(Pose(-edgeX, 0, 0, roty));
-	mFaceX0->SetWidthAndHeight({{faceDepth, faceHeight}});
+	mFaceX0->SetWidthAndHeight(faceDepth, faceHeight);
 	mFaceX1->SetPose(Pose(edgeX, 0, 0, rotym));
-	mFaceX1->SetWidthAndHeight({{faceDepth, faceHeight}});
+	mFaceX1->SetWidthAndHeight(faceDepth, faceHeight);
 
 	mFaceY0->SetPose(Pose(0, -edgeY, 0, rotxm));
-	mFaceY0->SetWidthAndHeight({{faceWidth, faceDepth}});
+	mFaceY0->SetWidthAndHeight(faceWidth, faceDepth);
 	mFaceY1->SetPose(Pose(0, edgeY, 0, rotx));
-	mFaceY1->SetWidthAndHeight({{faceWidth, faceDepth}});
+	mFaceY1->SetWidthAndHeight(faceWidth, faceDepth);
 
 	mFaceZ0->SetPose(Pose(0, 0, -edgeZ));
-	mFaceZ0->SetWidthAndHeight({{faceWidth, faceHeight}});
+	mFaceZ0->SetWidthAndHeight(faceWidth, faceHeight);
 	mFaceZ1->SetPose(Pose(0, 0, edgeZ, roty_quat(tauDiv4 * 2.0)));
-	mFaceZ1->SetWidthAndHeight({{faceWidth, faceHeight}});
+	mFaceZ1->SetWidthAndHeight(faceWidth, faceHeight);
 }

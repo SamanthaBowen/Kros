@@ -26,6 +26,8 @@ namespace Features
 	{
 		// TODO: Auto-Sizing.
 
+		private:
+			using Density = decltype(1.0 / std::declval<boost::units::quantity<boost::units::si::length>>());
 		public:
 			enum class ScaleMode
 			{
@@ -56,8 +58,8 @@ namespace Features
 			ScaleMode GetUpscaleMode() const;
 			void SetUpscaleMode(ScaleMode upscaleMode);
 
-			double GetPixelDensity() const;
-			void SetPixelDensity(double pixelDensity);
+			Density GetPixelDensity() const;
+			void SetPixelDensity(Density pixelDensity);
 		private:
 			// TODO: Don't directly use Ogre?
 
@@ -71,9 +73,9 @@ namespace Features
 			Sources::WrapperSource<Flow::ContentAlignment> mAlignmentSource;
 			Sources::WrapperSource<ScaleMode> mDownscaleModeSource;
 			Sources::WrapperSource<ScaleMode> mUpscaleModeSource;
-			Sources::WrapperSource<double> mPixelDensitySource;
+			Sources::WrapperSource<Density> mPixelDensitySource;
 
-			virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleThemeChanged() override;
 
 			virtual void HandleValueChanged

@@ -42,8 +42,12 @@ namespace Openvr
 		return
 			Pose
 			(
-				{position.x, position.y, position.z},
-				{orientation.w, orientation.x, orientation.y, orientation.z}
+				{
+					position.x * boost::units::si::meters,
+					position.y * boost::units::si::meters,
+					position.z * boost::units::si::meters
+				},
+				{ orientation.w, orientation.x, orientation.y, orientation.z }
 			);
 	}
 

@@ -9,11 +9,7 @@
 #include "Unicorn/Xr/Widgets/WrapperWidget.hpp"
 #include "Unicorn/Xr/Widgets/Containers/LinearPanel.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Input
+namespace Unicorn::Xr::Input
 {
 	namespace detail
 	{
@@ -51,8 +47,6 @@ namespace Input
 
 			std::shared_ptr<detail::Key> CreateKey(KeySymbol symbol, float widthRatio = 1, float heightRatio = 1);
 	};
-}
-}
 }
 
 #endif

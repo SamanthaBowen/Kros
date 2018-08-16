@@ -7,6 +7,7 @@ using namespace std;
 
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
@@ -27,22 +28,22 @@ Edge::Edge() :
 			if (theme)
 			{
 				const auto thickness = theme->GetFenceEdgeThickness();
-				SetSize({ GetLength(), thickness, thickness });
+				SetSize(GetLength(), thickness, thickness);
 			}
 		}
 	);
 }
 
-double Edge::GetLength() const
+Length Edge::GetLength() const
 {
 	return X(GetSize());
 }
 
-void Edge::SetLength(double length)
+void Edge::SetLength(Length length)
 {
 	auto &&size = GetSize();
 
-	SetSize({ length, Y(size), Z(size) });
+	SetSize(length, Y(size), Z(size));
 }
 
 bool Edge::GetTouchTargetable() const

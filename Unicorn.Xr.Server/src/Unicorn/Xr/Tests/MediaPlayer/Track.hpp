@@ -3,13 +3,7 @@
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Tests
-{
-namespace MediaPlayer
+namespace Unicorn::Xr::Tests::MediaPlayer
 {
 	class Track
 	{
@@ -83,9 +77,6 @@ namespace MediaPlayer
 	{
 		return Length;
 	}
-}
-}
-}
 }
 
 #endif

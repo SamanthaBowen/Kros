@@ -35,13 +35,13 @@ namespace Widgets
 				Flow::ContentAxis GetFlowAxis() const;
 				void SetFlowAxis(Flow::ContentAxis axis);
 
-				double GetWidth() const;
-				void SetWidth(double width);
+				Geometry::Length GetWidth() const;
+				void SetWidth(Geometry::Length width);
 			private:
 				// TODO: boost::signals2::signal<void (const std::shared_ptr<Gestures::Poke> &poke)> mPokeStarted;
 
 				Flow::ContentAxis mAxis;
-				double mWidth;
+				Geometry::Length mWidth;
 				std::shared_ptr<Xr::detail::Parts::Plane> mTop;
 				std::shared_ptr<Xr::detail::Parts::Plane> mTopLeft;
 				std::shared_ptr<Xr::detail::Parts::Plane> mTopRight;

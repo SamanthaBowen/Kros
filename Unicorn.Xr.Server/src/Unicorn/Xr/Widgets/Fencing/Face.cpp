@@ -9,6 +9,7 @@ using namespace boost::qvm;
 
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
 Face::Face() :
@@ -25,19 +26,19 @@ Face::Face() :
 
 			if (theme)
 			{
-				double thickness = theme->GetFenceFaceThickness();
+				const auto thickness = theme->GetFenceFaceThickness();
 				SetSize({X(GetSize()), Y(GetSize()), thickness});
 			}
 		}
 	);
 }
 
-vec<double, 2> Face::GetWidthAndHeight() const
+vec<Length, 2> Face::GetWidthAndHeight() const
 {
 	return XY(GetSize());
 }
 
-void Face::SetWidthAndHeight(const vec<double, 2> &widthAndHeight)
+void Face::SetWidthAndHeight(const vec<Length, 2> &widthAndHeight)
 {
 	SetSize({X(widthAndHeight), Y(widthAndHeight), Z(GetSize())});
 }

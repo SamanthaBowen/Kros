@@ -3,6 +3,8 @@
 
 // TODO: Document that is allows boost::qvm to work with boost::units::quantities.
 
+#include <functional>
+
 #include <boost/qvm/deduce_scalar.hpp>
 #include <boost/units/quantity.hpp>
 

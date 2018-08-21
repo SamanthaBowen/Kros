@@ -9,6 +9,8 @@
 #include <OgreFrameListener.h>
 #include <OgreRenderObjectListener.h>
 
+#include "Geolocation/Earth.hpp"
+
 namespace Ogre
 {
 	class Root;
@@ -69,6 +71,7 @@ namespace Unicorn::Xr
 
 			OIS::InputManager* mInputManager;
 
+			std::shared_ptr<Xr::Geolocation::Earth> mEarth;
 			std::shared_ptr<Viewers::Viewer> mXrViewer;
 			std::shared_ptr<Root> mXrRoot;
 

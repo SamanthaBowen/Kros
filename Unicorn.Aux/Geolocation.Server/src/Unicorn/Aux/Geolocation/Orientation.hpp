@@ -9,11 +9,7 @@
 
 #include "detail/EulerAngle.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Geolocation
+namespace Unicorn::Aux::Geolocation
 {
 	class Orientation
 	{
@@ -21,11 +17,15 @@ namespace Geolocation
 			using Angle = boost::units::quantity<boost::units::degree::plane_angle>;
 
 			Orientation();
-			Orientation(Angle heading);
+			explicit Orientation(const boost::qvm::quat<double> &quaternion);
+			explicit Orientation(Angle heading);
 			Orientation(Angle heading, Angle pitch, Angle roll);
+
+			operator const boost::qvm::quat<double> &() const;
 
 			const boost::qvm::quat<double> &GetQuaternion() const;
 
+			// TODO: Adjust from math range to GPS range.
 			Angle GetHeading() const;
 			Angle GetPitch() const;
 			Angle GetRoll() const;
@@ -45,6 +45,11 @@ namespace Geolocation
 	{
 	}
 
+	inline Orientation::Orientation(const boost::qvm::quat<double> &quaternion) :
+		mQuat(quaternion)
+	{
+	}
+
 	inline Orientation::Orientation(Angle heading) :
 		Orientation
 		(
@@ -53,6 +58,11 @@ namespace Geolocation
 			0 * boost::units::degree::degrees
 		)
 	{
+	}
+
+	inline Orientation::operator const boost::qvm::quat<double> &() const
+	{
+		return GetQuaternion();
 	}
 
 	inline const boost::qvm::quat<double> &Orientation::GetQuaternion() const
@@ -74,8 +84,6 @@ namespace Geolocation
 	{
 		return GetRoll() / boost::units::degree::degrees;
 	}
-}
-}
 }
 
 #endif

@@ -183,12 +183,12 @@ namespace
 			{
 				const auto &vertex = renderModel->rVertexData[vertexI];
 
-				minX = min(minX, vertex.vPosition.v[0]);
-				minY = min(minY, vertex.vPosition.v[1]);
-				minZ = min(minZ, vertex.vPosition.v[2]);
-				maxX = max(maxX, vertex.vPosition.v[0]);
-				maxY = max(maxY, vertex.vPosition.v[1]);
-				maxZ = max(maxZ, vertex.vPosition.v[2]);
+				minX = min<Ogre::Real>(minX, vertex.vPosition.v[0]);
+				minY = min<Ogre::Real>(minY, vertex.vPosition.v[1]);
+				minZ = min<Ogre::Real>(minZ, vertex.vPosition.v[2]);
+				maxX = max<Ogre::Real>(maxX, vertex.vPosition.v[0]);
+				maxY = max<Ogre::Real>(maxY, vertex.vPosition.v[1]);
+				maxZ = max<Ogre::Real>(maxZ, vertex.vPosition.v[2]);
 				radius = max(radius, mag(vec<Ogre::Real, 3>{vertex.vPosition.v[0], vertex.vPosition.v[1], vertex.vPosition.v[2]}));
 			}
 

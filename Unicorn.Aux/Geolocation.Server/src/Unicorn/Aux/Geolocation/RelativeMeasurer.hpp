@@ -6,11 +6,7 @@
 #include "Pose.hpp"
 #include "Measurer.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Geolocation
+namespace Unicorn::Aux::Geolocation
 {
 	class RelativeMeasurer :
 		public Measurer
@@ -20,6 +16,8 @@ namespace Geolocation
 			boost::signals2::connection AddRelativePoseChangedHandler(H &&handler)
 			{ return mRelativeChanged.connect(std::forward<H>(handler)); }
 		protected:
+			RelativeMeasurer(const std::shared_ptr<Measurer> &originMeasurer);
+
 			void SetOriginMeasurer(const std::shared_ptr<Measurer> &originMeasurer);
 
 			// TODO: Use ApproximatePose.
@@ -36,8 +34,6 @@ namespace Geolocation
 
 			void UpdateStatus();
 	};
-}
-}
 }
 
 #endif

@@ -18,12 +18,21 @@ using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Tests;
 
 PoseSign::PoseSign() :
+	PoseSign(nullptr)
+{
+}
+
+PoseSign::PoseSign(const shared_ptr<Entity> &trackedEntity) :
 	Label
 	(
 		"Pose Sign",
 		shared_ptr<Source<utf8>>(nullptr)
-	)
+	),
+	mTrackedEntity(trackedEntity)
 {
+	Entity *const trackedEntityRaw =
+		trackedEntity ? trackedEntity.get() : this;
+
 	SetSource
 	(
 		make_shared<AdapterSource<utf8>>
@@ -32,9 +41,9 @@ PoseSign::PoseSign() :
 			(
 				make_shared<PropertySource<Pose>>
 				(
-					bind(&Entity::GetAbsolutePose, this),
+					bind(&Entity::GetAbsolutePose, trackedEntityRaw),
 					nullptr,
-					bind(&Entity::AddAbsolutePoseChangedHandler<const PropertySource<Pose>::ValueChangedHandler &>, this, _1)
+					bind(&Entity::AddAbsolutePoseChangedHandler<const PropertySource<Pose>::ValueChangedHandler &>, trackedEntityRaw, _1)
 				)
 			),
 			[](auto &&pose) -> utf8
@@ -57,4 +66,10 @@ PoseSign::PoseSign() :
 			nullptr
 		)
 	);
+}
+
+PoseSign::~PoseSign()
+{
+	// HACK: Ideally, the source would have lambda captures for tracked entities besides this, but I'm lazy.
+	SetSource(nullptr);
 }

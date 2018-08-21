@@ -7,11 +7,7 @@
 #include "Ecef.hpp"
 #include "Wgs.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Geolocation
+namespace Unicorn::Aux::Geolocation
 {
 	class Location
 	{
@@ -21,6 +17,7 @@ namespace Geolocation
 
 			// TODO: constexpr Location() = Meridian and Stuff.
 
+			explicit Location(const boost::qvm::vec<Length, 3> &ecef);
 			Location(const Ecef &ecef);
 			Location(const Wgs &wgs);
 
@@ -32,6 +29,7 @@ namespace Geolocation
 			const Length &GetAltitude() const;
 
 			boost::qvm::vec<Length, 3> GetXYZ() const;
+			boost::qvm::vec<double, 3> GetXYZInMeters() const;
 
 			const Length &GetX() const;
 			const Length &GetY() const;
@@ -82,6 +80,11 @@ namespace Geolocation
 		return { GetX(), GetY(), GetZ() };
 	}
 
+	inline boost::qvm::vec<double, 3> Location::GetXYZInMeters() const
+	{
+		return { GetXInMeters(), GetYInMeters(), GetZInMeters() };
+	}
+
 	inline double Location::GetXInMeters() const
 	{
 		return GetX() / boost::units::si::meters;
@@ -96,8 +99,6 @@ namespace Geolocation
 	{
 		return GetZ() / boost::units::si::meters;
 	}
-}
-}
 }
 
 #endif

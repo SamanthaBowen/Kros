@@ -6,11 +6,7 @@
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/mat_operations.hpp>
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Geolocation
+namespace Unicorn::Aux::Geolocation
 {
 	class ApproximateOrientation
 	{
@@ -60,8 +56,6 @@ namespace Geolocation
 	{
 		return GetRoll() / boost::units::degree::degrees;
 	}
-}
-}
 }
 
 #endif

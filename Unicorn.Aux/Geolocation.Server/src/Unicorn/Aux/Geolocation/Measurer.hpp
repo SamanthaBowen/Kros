@@ -5,11 +5,7 @@
 
 #include "Status.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Geolocation
+namespace Unicorn::Aux::Geolocation
 {
 	class Measurer
 	{
@@ -26,8 +22,6 @@ namespace Geolocation
 
 			Status mStatus;
 	};
-}
-}
 }
 
 #endif

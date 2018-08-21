@@ -10,9 +10,14 @@
 #include <OgreSceneNode.h>
 #include <OgreViewport.h>
 
+#include <Unicorn/Aux/Geolocation/Measurers/FixedMeasurer.hpp>
+
 #include "Unicorn/Xr/Cursor.hpp"
 #include "Unicorn/Xr/Root.hpp"
 #include "Unicorn/Xr/XrSession.hpp"
+
+#include "Unicorn/Xr/Geolocation/EarthView.hpp"
+#include "Unicorn/Xr/Geolocation/TrackedEntityMeasurer.hpp"
 
 #include "Unicorn/Xr/Gestures/Pointing.hpp"
 #include "Unicorn/Xr/Gestures/Touch.hpp"
@@ -22,6 +27,8 @@
 #include "Unicorn/Xr/Reference/HumanScale.hpp"
 #include "Unicorn/Xr/Reference/HumanDummy.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
+
+#include "Unicorn/Xr/Tests/TestEntity.hpp"
 
 #include "Unicorn/Xr/Widgets/TextCaret.hpp"
 
@@ -34,14 +41,18 @@ using namespace boost::units;
 using namespace OIS;
 
 using namespace Unicorn::Utils::Text;
+
 using namespace Unicorn::Aux::Clipboards;
+using namespace Unicorn::Aux::Geolocation;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Viewers;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -51,7 +62,12 @@ namespace
 	constexpr auto cTouchRadius = 0.0*m;
 }
 
-SimulatorViewer::SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* inputManager) :
+SimulatorViewer::SimulatorViewer
+(
+	Ogre::RenderWindow *window,
+	OIS::InputManager* inputManager,
+	const shared_ptr<Earth> &earth
+) :
 	Viewer("Simulator Viewer"),
 	mWindow(window),
 	mCameraMono(nullptr),
@@ -77,6 +93,20 @@ SimulatorViewer::SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* 
 	mXrMouseZ(Reference::Human::ThumbTipReach::cFemale5p),
 	mTopSpeed(0.5 * si::meters_per_second)
 {
+	// Nintendo NY (10 Rockefeller Plaza, New York, NY 10020)
+	const auto geoNintendo = Wgs(40.758077*degree::degrees, -73.979443*degree::degrees);
+
+	// Starbucks across from Nintendo NY (28 W 48th St, New York, NY 10036)
+	const auto geoStarbucks = Wgs(40.757696*degree::degrees, -73.979684*degree::degrees);
+
+	const auto fixedOrigin = make_shared<FixedMeasurer>(Status(geoNintendo));
+	mGeolocationMeasurer = make_shared<TrackedEntityMeasurer>(fixedOrigin, yield_shared(this));
+
+	earth->AddLandmark(yield_shared(new TestEntity()), geoNintendo);
+	earth->AddLandmark(yield_shared(new TestEntity()), geoStarbucks);
+
+	AddChild(yield_shared(new EarthView(earth, mGeolocationMeasurer)));
+
 	mKeyboard = static_cast<OIS::Keyboard*>(mInputManager->createInputObject(OIS::OISKeyboard, true));
 	mKeyboard->setGrab(false);
 	mKeyboard->capture();
@@ -136,6 +166,11 @@ shared_ptr<TextCaret> SimulatorViewer::ConsiderCaret
 shared_ptr<TextCaret> SimulatorViewer::GetCaret()
 {
 	return mXrCaret;
+}
+
+shared_ptr<Measurer> SimulatorViewer::GetGeolocationMeasurer()
+{
+	return mGeolocationMeasurer;
 }
 
 void SimulatorViewer::HandleSceneChanged()

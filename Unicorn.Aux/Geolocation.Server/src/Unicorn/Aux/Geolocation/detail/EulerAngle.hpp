@@ -6,13 +6,7 @@
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/plane_angle.hpp>
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Geolocation
-{
-namespace detail
+namespace Unicorn::Aux::Geolocation::detail
 {
 	struct EulerAngle
 	{
@@ -20,15 +14,18 @@ namespace detail
 
 		Angle Roll;
 		Angle Pitch;
+
+		// TODO: Document forward=0°, right=90°, range=[0°, 360°)
 		Angle Yaw;
 
+		// TODO: Document that this assumes...
+		// X = Right
+		// Y = Up
+		// Z = Backward
 		EulerAngle(const boost::qvm::quat<double> &quat);
 
 		operator boost::qvm::quat<double>() const;
 	};
-}
-}
-}
 }
 
 #endif

@@ -3,7 +3,12 @@
 using namespace std;
 using namespace Unicorn::Aux::Geolocation;
 
-void RelativeMeasurer::SetOriginMeasurer(const std::shared_ptr<Measurer> &originMeasurer)
+RelativeMeasurer::RelativeMeasurer(const shared_ptr<Measurer> &originMeasurer)
+{
+	SetOriginMeasurer(originMeasurer);
+}
+
+void RelativeMeasurer::SetOriginMeasurer(const shared_ptr<Measurer> &originMeasurer)
 {
 	mOrigin = originMeasurer;
 	UpdateStatus();

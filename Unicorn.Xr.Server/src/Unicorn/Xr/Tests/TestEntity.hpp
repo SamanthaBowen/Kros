@@ -9,7 +9,7 @@ namespace Unicorn::Xr::Tests
 		public MovableEntity
 	{
 		public:
-			TestEntity(int extra = 15);
+			TestEntity(int extra = 0);
 	};
 }
 

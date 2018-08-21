@@ -28,6 +28,8 @@ using namespace Unicorn::Xr::Tests;
 TestEntity::TestEntity(int extra) :
 	MovableEntity("Test Entity")
 {
+	AddChild(yield_shared(new Cube(Material::Test)));
+
 	if (extra > 0)
 	{
 		shared_ptr<TestEntity> next = yield_shared(new TestEntity(extra - 1));
@@ -36,7 +38,6 @@ TestEntity::TestEntity(int extra) :
 
 		next->SetPose(Pose(0*m, 2*m, 0*m, orientation));
 
-		AddChild(yield_shared(new Cube(Material::Test)));
 		AddChild(next);
 	}
 }

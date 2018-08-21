@@ -7,11 +7,7 @@
 #include "ApproximateEcef.hpp"
 #include "Location.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Geolocation
+namespace Unicorn::Aux::Geolocation
 {
 	class ApproximateLocation
 	{
@@ -110,8 +106,6 @@ namespace Geolocation
 	{
 		return GetZ() / boost::units::si::meters;
 	}
-}
-}
 }
 
 #endif

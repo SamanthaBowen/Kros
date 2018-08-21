@@ -16,7 +16,9 @@
 #include <OISMouse.h>
 
 #include <Unicorn/Aux/Clipboards/Clipboard.hpp>
+#include <Unicorn/Aux/Geolocation/Measurer.hpp>
 
+#include "Unicorn/Xr/Geolocation/Earth.hpp"
 #include "Unicorn/Xr/Input/TextController.hpp"
 
 #include "Viewer.hpp"
@@ -27,9 +29,7 @@ namespace Ogre
 	class Viewport;
 }
 
-namespace Unicorn
-{
-namespace Xr
+namespace Unicorn::Xr
 {
 	class Cursor;
 
@@ -54,7 +54,7 @@ namespace Xr
 			private OIS::KeyListener, private OIS::MouseListener
 		{
 			public:
-				SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* inputManager);
+				SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* inputManager, const std::shared_ptr<Xr::Geolocation::Earth> &earth);
 				virtual ~SimulatorViewer() override;
 
 				virtual void Update() override;
@@ -67,6 +67,8 @@ namespace Xr
 				) override;
 
 				std::shared_ptr<Widgets::TextCaret> GetCaret();
+
+				std::shared_ptr<Aux::Geolocation::Measurer> GetGeolocationMeasurer();
 			protected:
 				virtual void HandleSceneChanged() override;
 			private:
@@ -83,6 +85,8 @@ namespace Xr
 				OIS::InputManager* mInputManager;
 				OIS::Keyboard* mKeyboard;
 				OIS::Mouse* mMouse;
+
+				std::shared_ptr<Aux::Geolocation::Measurer> mGeolocationMeasurer;
 
 				std::shared_ptr<Cursor> mXrCursor;
 				std::shared_ptr<Cursor> mXrCursorSecondaryGrab;
@@ -130,7 +134,6 @@ namespace Xr
 				virtual bool mouseReleased(const OIS::MouseEvent &arg, OIS::MouseButtonID id) override;
 		};
 	}
-}
 }
 
 #endif

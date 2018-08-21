@@ -10,6 +10,11 @@ namespace Unicorn::Xr::Tests
 	{
 		public:
 			PoseSign();
+			PoseSign(const std::shared_ptr<Entity> &trackedEntity);
+
+			~PoseSign();
+		private:
+			std::shared_ptr<Entity> mTrackedEntity;
 	};
 }
 

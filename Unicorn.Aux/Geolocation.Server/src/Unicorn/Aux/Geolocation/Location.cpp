@@ -1,8 +1,27 @@
 #include "Location.hpp"
 
+#include <boost/qvm/vec_access.hpp>
+
 using namespace std;
 using namespace boost::units;
+using namespace boost::qvm;
 using namespace Unicorn::Aux::Geolocation;
+
+Location::Location(const vec<Length, 3> &ecef) :
+	mEcef(X(ecef), Y(ecef), Z(ecef))
+{
+}
+
+Location::Location(const Ecef &ecef) :
+	mEcef(ecef)
+{
+}
+
+Location::Location(const Wgs &wgs) :
+	mEcef(wgs),
+	mWgsCache(wgs)
+{
+}
 
 const quantity<degree::plane_angle> &Location::GetLatitude() const
 {

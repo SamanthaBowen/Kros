@@ -5,11 +5,7 @@
 #include <boost/units/systems/si/length.hpp>
 #include <boost/units/systems/angle/degrees.hpp>
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Geolocation
+namespace Unicorn::Aux::Geolocation
 {
 	struct Ecef;
 
@@ -25,6 +21,7 @@ namespace Geolocation
 
 		constexpr Wgs();
 		constexpr Wgs(const Wgs &obj);
+		constexpr Wgs(Angle latitude, Angle longitude);
 		constexpr Wgs(Angle latitude, Angle longitude, Length altitude);
 
 		operator Ecef() const;
@@ -56,14 +53,17 @@ namespace Geolocation
 	{
 	}
 
+	inline constexpr Wgs::Wgs(Angle latitude, Angle longitude) :
+		Wgs(latitude, longitude, 0*boost::units::si::meters)
+	{
+	}
+
 	inline constexpr Wgs::Wgs(Angle latitude, Angle longitude, Length altitude) :
 		Latitude(latitude),
 		Longitude(longitude),
 		Altitude(altitude)
 	{
 	}
-}
-}
 }
 
 #endif

@@ -6,10 +6,12 @@
 #include <string>
 
 #include <Unicorn/Utils/Text/utf.hpp>
+#include <Unicorn/Aux/Geolocation/Wgs.hpp>
 
 #include "BookPanel.hpp"
 #include "EmailPanel.hpp"
 #include "FpsSign.hpp"
+#include "GeolocationSign.hpp"
 #include "PoseSign.hpp"
 #include "TestEntity.hpp"
 #include "WelcomeSign.hpp"
@@ -18,6 +20,8 @@
 #include "MediaPlayer/PlayerPanel.hpp"
 
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
+
+#include "Unicorn/Xr/Geolocation/Earth.hpp"
 
 #include "Unicorn/Xr/Input/VirtualKeyboard.hpp"
 #include "Unicorn/Xr/Input/TestKeyboardBehavior.hpp"
@@ -63,13 +67,17 @@ using namespace std;
 using namespace std::placeholders;
 
 using namespace boost::qvm;
+using namespace boost::units;
 
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::ObservableContainers;
 using namespace Unicorn::Utils::Text;
 
+using namespace Unicorn::Aux::Geolocation;
+
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Graphics;
@@ -82,12 +90,12 @@ using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Viewers;
 
-Playground::Playground(shared_ptr<Viewer> viewer) :
+Playground::Playground(shared_ptr<Earth> earth, shared_ptr<Viewer> viewer) :
 	Entity("Playground")
 {
 	constexpr auto inf = numeric_limits<double>::infinity();
 
-	auto testEntity = yield_shared(new TestEntity());
+	auto testEntity = yield_shared(new TestEntity(15));
 	testEntity->SetPose(Pose(0*m, 8*m, 0*m));
 	AddChild(testEntity);
 
@@ -135,26 +143,6 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 		"D +----------+ 2" "\n"
 		"E              1" "\n"
 		"FEDCBA9876543210";
-
-	/*
-	utf8 text =
-		"                " "\n"
-		"                " "\n"
-		"                " "\n"
-		"                " "\n"
-		"                " "\n"
-		"                " "\n"
-		"                " "\n"
-		"                " "\n"
-		"                " "\n"
-		"                " "\n"
-		"                " "\n"
-		"                " "\n"
-		"                " "\n"
-		"                " "\n"
-		"                " "\n"
-		"                ";
-	*/
 
 	auto scrollableContainer = yield_shared(new ScrollableSpace());
 	scrollableContainer->SetSecondaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Always);
@@ -223,7 +211,13 @@ Playground::Playground(shared_ptr<Viewer> viewer) :
 	expandable->SetPose(0.0, 0.0, -1.0);
 	expandable->SetSize(0.40, 0.40, 0.10);*/
 
-	auto poseSign = yield_shared(new PoseSign());
+	shared_ptr<Widget> poseSign;
+
+	if (auto viewerS = dynamic_pointer_cast<SimulatorViewer>(viewer))
+		poseSign = yield_shared(new GeolocationSign(viewerS->GetGeolocationMeasurer()));
+	else
+		poseSign = yield_shared(new PoseSign());
+
 	superspace->AddWidget(poseSign);
 	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
 

@@ -5,11 +5,7 @@
 
 #include "Ecef.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Geolocation
+namespace Unicorn::Aux::Geolocation
 {
 	class ApproximateEcef
 	{
@@ -38,8 +34,6 @@ namespace Geolocation
 	{
 		return mVarianceMatrix;
 	}
-}
-}
 }
 
 #endif

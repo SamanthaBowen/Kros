@@ -5,22 +5,24 @@
 #include "Orientation.hpp"
 #include "Pose.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Geolocation
+namespace Unicorn::Aux::Geolocation
 {
 	class Status
 	{
 		public:
 			Status() = default;
 			// TODO: ApproximateLocation and ApproximateOrientation.
-			Status(const Pose &pose);
+			explicit Status(const Pose &pose);
+			explicit Status(const Location &location);
 			Status(const Location &location, const Orientation &orientation);
+
+			explicit operator const Pose &() const;
 
 			// TODO: ApproximatePose
 			Status OffsetBy(const Pose &offset) const;
+
+			Location GetLocation() const;
+			Orientation GetOrientation() const;
 		private:
 			Pose mPose;
 	};
@@ -30,17 +32,25 @@ namespace Geolocation
 	{
 	}
 
-	inline Status::Status(const Location &location, const Orientation &orientation) :
-		mPose(location.GetXYZ(), orientation.GetQuaternion())
+	inline Status::Status(const Location &location) :
+		Status(location, Orientation())
 	{
+	}
+
+	inline Status::operator const Pose &() const
+	{
+		return mPose;
 	}
 
 	inline Status Status::OffsetBy(const Pose &offset) const
 	{
 		return Status(mPose.OffsetBy(offset));
 	}
-}
-}
+
+	inline Location Status::GetLocation() const
+	{
+		return Location(mPose.Position);
+	}
 }
 
 #endif

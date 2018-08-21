@@ -1,0 +1,61 @@
+#include "Status.hpp"
+
+#include <boost/units/quantity.hpp>
+#include <boost/units/systems/si/plane_angle.hpp>
+
+#include "detail/WgsConstants.hpp"
+
+using namespace std;
+
+using namespace boost::qvm;
+using namespace boost::units;
+using namespace boost::units::si;
+
+using namespace Unicorn::Aux::Geolocation;
+using namespace Unicorn::Aux::Geolocation::detail;
+
+namespace
+{
+	constexpr double pi = M_PI;
+
+	quat<double> GetZeroNorthQuat()
+	{
+		// TODO: Confirm math?
+		return
+			rotz_quat(pi/2) *
+			rotx_quat(pi);
+	}
+
+	// https://math.stackexchange.com/questions/175191/normal-to-ellipse-and-angle-at-major-axis
+
+	quat<double> GetLocalQuat(const Wgs &wgs)
+	{
+		constexpr auto aOverBSq =
+			(WgsConstants::SemimajorAxis * WgsConstants::SemimajorAxis) /
+			(WgsConstants::SemiminorAxis * WgsConstants::SemiminorAxis);
+
+		const double lon = quantity<si::plane_angle>(wgs.Longitude) / radians;
+		const double lat = quantity<si::plane_angle>(wgs.Latitude) / radians;
+
+		// TODO: Confirm math.
+		return
+			rotz_quat(atan(aOverBSq * tan(lon))) *
+			roty_quat(-atan(aOverBSq * tan(lat)));
+	}
+}
+
+Status::Status(const Location &location, const Orientation &orientation) :
+	mPose(location.GetXYZ(), GetLocalQuat(location) * GetZeroNorthQuat() * orientation.GetQuaternion())
+{
+}
+
+Orientation Status::GetOrientation() const
+{
+	// TODO: Confirm math.
+	return
+		Orientation
+		(
+			inverse(GetLocalQuat(GetLocation()) * GetZeroNorthQuat()) *
+			mPose.Orientation
+		);
+}

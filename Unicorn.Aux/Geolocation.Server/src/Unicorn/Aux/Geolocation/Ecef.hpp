@@ -4,11 +4,7 @@
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/length.hpp>
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Geolocation
+namespace Unicorn::Aux::Geolocation
 {
 	struct Wgs;
 
@@ -66,8 +62,6 @@ namespace Geolocation
 		Z(z)
 	{
 	}
-}
-}
 }
 
 #endif

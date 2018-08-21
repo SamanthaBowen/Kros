@@ -4,11 +4,7 @@
 #include <Unicorn/Utils/Math/BoostExtension/approximate.hpp>
 #include "Pose.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Geolocation
+namespace Unicorn::Aux::Geolocation
 {
 	/*!
 		\brief Represents an approximate position and orientation.
@@ -37,8 +33,6 @@ namespace Geolocation
 	{
 	}
 	*/
-}
-}
 }
 
 #endif

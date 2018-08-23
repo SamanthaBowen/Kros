@@ -14,19 +14,32 @@
 
 #include <openvr.h>
 
+#include <Unicorn/Aux/Geolocation/Measurers/FixedMeasurer.hpp>
+
+#include "Unicorn/Xr/Geolocation/EarthView.hpp"
+#include "Unicorn/Xr/Geolocation/TrackedEntityMeasurer.hpp"
+
+#include "Unicorn/Xr/Tests/TestEntity.hpp"
+#include "Unicorn/Xr/Widgets/TextCaret.hpp"
+
 #include "Openvr/Convert.hpp"
 #include "Openvr/OpenvrTrackedEntity.hpp"
 #include "Openvr/OpenvrController.hpp"
 #include "Openvr/OpenvrTrackingReference.hpp"
 
-#include "Unicorn/Xr/Widgets/TextCaret.hpp"
-
 using namespace std;
+
 using namespace boost::qvm;
+using namespace boost::units;
+
 using namespace Unicorn::Utils::Text;
 
+using namespace Unicorn::Aux::Geolocation;
+
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Viewers;
 using namespace Unicorn::Xr::Viewers::Openvr;
 using namespace Unicorn::Xr::Widgets;
@@ -85,7 +98,7 @@ static Ogre::Viewport *InitializeEye(Ogre::SceneNode &cameraNode, Ogre::RenderTa
 	return viewport;
 }
 
-OpenvrSimulatorViewer::OpenvrSimulatorViewer(Ogre::RenderWindow *monoWindow) :
+OpenvrSimulatorViewer::OpenvrSimulatorViewer(Ogre::RenderWindow *monoWindow, const shared_ptr<Earth> &earth) :
 	mOpenvrTextureLeft(new vr::Texture_t()),
 	mOpenvrTextureRight(new vr::Texture_t()),
 	mCameraMono(nullptr),
@@ -95,6 +108,20 @@ OpenvrSimulatorViewer::OpenvrSimulatorViewer(Ogre::RenderWindow *monoWindow) :
 	mViewportRight(nullptr),
 	mTrackedEntities(vr::k_unMaxTrackedDeviceCount, nullptr)
 {
+	// Nintendo NY (10 Rockefeller Plaza, New York, NY 10020)
+	const auto geoNintendo = Wgs(40.758077*degree::degrees, -73.979443*degree::degrees);
+
+	// Starbucks across from Nintendo NY (28 W 48th St, New York, NY 10036)
+	const auto geoStarbucks = Wgs(40.757696*degree::degrees, -73.979684*degree::degrees);
+
+	const auto fixedOrigin = make_shared<FixedMeasurer>(Status(geoNintendo));
+	mGeolocationMeasurer = make_shared<TrackedEntityMeasurer>(fixedOrigin, yield_shared(this));
+
+	earth->AddLandmark(yield_shared(new TestEntity()), geoNintendo);
+	earth->AddLandmark(yield_shared(new TestEntity()), geoStarbucks);
+
+	AddChild(yield_shared(new EarthView(earth, mGeolocationMeasurer)));
+
 	vr::HmdError openvrError = vr::HmdError::VRInitError_None;
 	mOpenvrSystem = vr::VR_Init(&openvrError, vr::VRApplication_Scene);
 
@@ -178,8 +205,8 @@ void OpenvrSimulatorViewer::Update()
 
 	const auto mirror = Ogre::Affine3::getScale(1, -1, 1);
 
-	auto viewLeft = mirror * ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Left)).inverse() * viewMono;
-	auto viewRight = mirror * ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Right)).inverse() * viewMono;
+	const auto viewLeft = mirror * ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Left)).inverse() * viewMono;
+	const auto viewRight = mirror * ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Right)).inverse() * viewMono;
 	mCameraMono->setCustomViewMatrix(true, viewMono);
 	mCameraLeft->setCustomViewMatrix(true, viewLeft);
 	mCameraRight->setCustomViewMatrix(true, viewRight);
@@ -290,6 +317,11 @@ shared_ptr<TextCaret> OpenvrSimulatorViewer::ConsiderCaret
 		mXrTextController->SetCaret(mXrCaret);
 
 	return mXrCaret;
+}
+
+shared_ptr<Measurer> OpenvrSimulatorViewer::GetGeolocationMeasurer()
+{
+	return mGeolocationMeasurer;
 }
 
 void OpenvrSimulatorViewer::HandleSceneChanged()

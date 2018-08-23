@@ -6,13 +6,7 @@
 
 #include "Unicorn/Xr/Pose.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Viewers
-{
-namespace Openvr
+namespace Unicorn::Xr::Viewers::Openvr
 {
 	inline Ogre::Affine3 ToOgre(const vr::HmdMatrix34_t &openvr)
 	{
@@ -39,7 +33,7 @@ namespace Openvr
 
 	inline Pose ToXrPose(const Ogre::Vector3 &position, const Ogre::Quaternion &orientation)
 	{
-		return
+		auto pose =
 			Pose
 			(
 				{
@@ -49,6 +43,15 @@ namespace Openvr
 				},
 				{ orientation.w, orientation.x, orientation.y, orientation.z }
 			);
+
+		normalize(pose.Orientation);
+
+		return pose;
+	}
+
+	inline Pose ToXrPose(const Ogre::Affine3 &ogre)
+	{
+		return ToXrPose(ogre.getTrans(), ogre.extractQuaternion());
 	}
 
 	inline Pose ToXrPose(const Ogre::Matrix4 &ogre)
@@ -60,9 +63,6 @@ namespace Openvr
 	{
 		return ToXrPose(ToOgre(openvr));
 	}
-}
-}
-}
 }
 
 #endif

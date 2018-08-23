@@ -25,7 +25,6 @@ namespace Unicorn::Aux::Geolocation
 
 			const boost::qvm::quat<double> &GetQuaternion() const;
 
-			// TODO: Adjust from math range to GPS range.
 			Angle GetHeading() const;
 			Angle GetPitch() const;
 			Angle GetRoll() const;

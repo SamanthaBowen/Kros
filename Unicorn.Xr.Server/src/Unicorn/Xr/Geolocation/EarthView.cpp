@@ -6,6 +6,7 @@ using namespace std;
 using namespace std::placeholders;
 
 using namespace boost::qvm;
+using namespace boost::units;
 
 using namespace Unicorn::Aux::Geolocation;
 

@@ -213,7 +213,9 @@ Playground::Playground(shared_ptr<Earth> earth, shared_ptr<Viewer> viewer) :
 
 	shared_ptr<Widget> poseSign;
 
-	if (auto viewerS = dynamic_pointer_cast<SimulatorViewer>(viewer))
+	if (auto viewerS = dynamic_pointer_cast<OpenvrSimulatorViewer>(viewer))
+		poseSign = yield_shared(new GeolocationSign(viewerS->GetGeolocationMeasurer()));
+	else if (auto viewerS = dynamic_pointer_cast<SimulatorViewer>(viewer))
 		poseSign = yield_shared(new GeolocationSign(viewerS->GetGeolocationMeasurer()));
 	else
 		poseSign = yield_shared(new PoseSign());

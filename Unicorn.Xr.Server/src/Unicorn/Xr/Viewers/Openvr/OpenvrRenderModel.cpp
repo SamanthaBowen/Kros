@@ -63,7 +63,9 @@ namespace
 					"Openvr_Texture_" + std::to_string(textureId), Theme::ResourceGroupName,
 					Ogre::TextureType::TEX_TYPE_2D,
 					width, height,
-					0, Ogre::PixelFormat::PF_R8G8B8A8, Ogre::TextureUsage::TU_DEFAULT
+					0,
+					Ogre::PixelFormat::PF_A8B8G8R8,
+					Ogre::TextureUsage::TU_DEFAULT
 				);
 
 			Ogre::HardwarePixelBufferSharedPtr pixelBuffer = ogreTexture->getBuffer();

@@ -22,7 +22,7 @@ namespace Unicorn::Aux::Geolocation::detail
 		// X = Right
 		// Y = Up
 		// Z = Backward
-		EulerAngle(const boost::qvm::quat<double> &quat);
+		EulerAngle(const boost::qvm::quat<double> &q);
 
 		operator boost::qvm::quat<double>() const;
 	};

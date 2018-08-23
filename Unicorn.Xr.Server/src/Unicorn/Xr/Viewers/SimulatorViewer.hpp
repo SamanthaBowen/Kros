@@ -78,6 +78,8 @@ namespace Unicorn::Xr
 					Cursor = 1,
 				};
 
+				std::shared_ptr<Aux::Geolocation::Measurer> mGeolocationMeasurer;
+
 				Ogre::RenderWindow *mWindow;
 				Ogre::Camera *mCameraMono;
 				std::unique_ptr<Ogre::Viewport> mViewportMono;
@@ -85,8 +87,6 @@ namespace Unicorn::Xr
 				OIS::InputManager* mInputManager;
 				OIS::Keyboard* mKeyboard;
 				OIS::Mouse* mMouse;
-
-				std::shared_ptr<Aux::Geolocation::Measurer> mGeolocationMeasurer;
 
 				std::shared_ptr<Cursor> mXrCursor;
 				std::shared_ptr<Cursor> mXrCursorSecondaryGrab;

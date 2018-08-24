@@ -20,6 +20,7 @@ namespace Unicorn::Aux::Geolocation
 			explicit Location(const boost::qvm::vec<Length, 3> &ecef);
 			Location(const Ecef &ecef);
 			Location(const Wgs &wgs);
+			Location(Angle latitude, Angle longitude, Length altitude);
 
 			operator Ecef() const;
 			operator Wgs() const;
@@ -46,6 +47,11 @@ namespace Unicorn::Aux::Geolocation
 			Ecef mEcef;
 			mutable std::optional<Wgs> mWgsCache;
 	};
+
+	inline Location::Location(Angle latitude, Angle longitude, Length altitude) :
+		Location(Wgs(latitude, longitude, altitude))
+	{
+	}
 
 	inline Location::operator Ecef() const
 	{

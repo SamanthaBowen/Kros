@@ -469,8 +469,8 @@ namespace
 
 		mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
 		{
-			const float width = 1;
-			const float r = width / 2;
+			constexpr float width = 1;
+			constexpr float r = width / 2;
 
 			// X- Face
 			mo->position(-r, -r, -r);
@@ -565,6 +565,94 @@ namespace
 		mo->end();
 
 		return mo->convertToMesh("Unicorn_Xr_Cube");
+	}
+
+	MeshPtr GenerateIsoscelesTriangularPrismMesh(MaterialPtr mat)
+	{
+		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_IsoscelesTriangularPrism"));
+
+		mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
+		{
+			constexpr float width = 1;
+			constexpr float r = width / 2;
+
+			// TODO: Do these off-axis normals need to be... err... normalized?
+
+			// X- Face
+			mo->position(-r, -r, -r);
+			mo->normal(-2, 1, 0);
+			mo->textureCoord(GetUv(CubeFace::X0, false, false));
+			mo->position(0, r, -r);
+			mo->normal(-2, 1, 0);
+			mo->textureCoord(GetUv(CubeFace::X0, false, true));
+			mo->position(0, r, r);
+			mo->normal(-2, 1, 0);
+			mo->textureCoord(GetUv(CubeFace::X0, true, true));
+			mo->position(-r, -r, r);
+			mo->normal(-2, 1, 0);
+			mo->textureCoord(GetUv(CubeFace::X0, true, false));
+			mo->quad(3, 2, 1, 0);
+
+			// X+ Face
+			mo->position(r, -r, r);
+			mo->normal(2, 1, 0);
+			mo->textureCoord(GetUv(CubeFace::X1, false, false));
+			mo->position(0, r, r);
+			mo->normal(2, 1, 0);
+			mo->textureCoord(GetUv(CubeFace::X1, false, true));
+			mo->position(0, r, -r);
+			mo->normal(2, 1, 0);
+			mo->textureCoord(GetUv(CubeFace::X1, true, true));
+			mo->position(r, -r, -r);
+			mo->normal(2, 1, 0);
+			mo->textureCoord(GetUv(CubeFace::X1, true, false));
+			mo->quad(7, 6, 5, 4);
+
+			// Y- Face
+			mo->position(-r, -r, -r);
+			mo->normal(0, -1, 0);
+			mo->textureCoord(GetUv(CubeFace::Y0, false, false));
+			mo->position(-r, -r, r);
+			mo->normal(0, -1, 0);
+			mo->textureCoord(GetUv(CubeFace::Y0, false, true));
+			mo->position(r, -r, r);
+			mo->normal(0, -1, 0);
+			mo->textureCoord(GetUv(CubeFace::Y0, true, true));
+			mo->position(r, -r, -r);
+			mo->normal(0, -1, 0);
+			mo->textureCoord(GetUv(CubeFace::Y0, true, false));
+			mo->quad(11, 10, 9, 8);
+
+			// Y+ Face
+			// None
+
+			// Z- Face
+			mo->position(r, -r, -r);
+			mo->normal(0, 0, -1);
+			mo->textureCoord(GetUv(CubeFace::Z0, false, false));
+			mo->position(0, r, -r);
+			mo->normal(0, 0, -1);
+			mo->textureCoord(GetUv(CubeFace::Z0, false, true));
+			mo->position(-r, -r, -r);
+			mo->normal(0, 0, -1);
+			mo->textureCoord(GetUv(CubeFace::Z0, true, false));
+			mo->triangle(14, 13, 12);
+
+			// Z+ Face
+			mo->position(-r, -r, r);
+			mo->normal(0, 0, 1);
+			mo->textureCoord(GetUv(CubeFace::Z1, false, false));
+			mo->position(0, r, r);
+			mo->normal(0, 0, 1);
+			mo->textureCoord(GetUv(CubeFace::Z1, true, true));
+			mo->position(r, -r, r);
+			mo->normal(0, 0, 1);
+			mo->textureCoord(GetUv(CubeFace::Z1, true, false));
+			mo->triangle(17, 16, 15);
+		}
+		mo->end();
+
+		return mo->convertToMesh("Unicorn_Xr_IsoscelesTriangularPrism");
 	}
 
 	MeshPtr GenerateInsideOutCubeMesh(MaterialPtr mat)
@@ -958,6 +1046,7 @@ Theme::Theme(SceneManager *sceneManager)
 	mMaterialGreen = GenerateGreenMaterial();
 
 	mMeshCube = GenerateCubeMesh(mMaterialRegular);
+	mMeshIsoscelesTriangularPrism = GenerateIsoscelesTriangularPrismMesh(mMaterialRegular);
 	mMeshPlane = GeneratePlaneMesh(mMaterialBackground);
 	mMeshPlaneOneSided = GenerateOneSidedPlaneMesh(mMaterialBackground);
 	mMeshInsideOutCube = GenerateInsideOutCubeMesh(mMaterialRegular);
@@ -1104,6 +1193,11 @@ const Ogre::MaterialPtr &Theme::GetTestMaterial() const
 const MeshPtr &Theme::GetCubeMesh() const
 {
 	return mMeshCube;
+}
+
+const MeshPtr &Theme::GetIsoscelesTriangularPrismMesh() const
+{
+	return mMeshIsoscelesTriangularPrism;
 }
 
 const MeshPtr &Theme::GetPlaneMesh() const

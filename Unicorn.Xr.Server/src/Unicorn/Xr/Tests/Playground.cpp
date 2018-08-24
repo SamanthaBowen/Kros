@@ -19,6 +19,8 @@
 #include "MediaPlayer/PlaylistTable.hpp"
 #include "MediaPlayer/PlayerPanel.hpp"
 
+#include "Navigator/Compass.hpp"
+
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
 
 #include "Unicorn/Xr/Geolocation/Earth.hpp"
@@ -222,6 +224,9 @@ Playground::Playground(shared_ptr<Earth> earth, shared_ptr<Viewer> viewer) :
 
 	superspace->AddWidget(poseSign);
 	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
+
+	const auto compass = superspace->AddWidget(yield_shared(new Navigator::Compass(earth)));
+	compass->SetPose({ -0.4*m, 20*cm, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
 
 	auto fpsSign = yield_shared(new FpsSign(viewer));
 	superspace->AddWidget(fpsSign);

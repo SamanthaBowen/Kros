@@ -85,6 +85,7 @@ namespace Unicorn::Xr
 				Ogre::MaterialPtr mMaterialGreen;
 
 				Ogre::MeshPtr mMeshCube;
+				Ogre::MeshPtr mMeshIsoscelesTriangularPrism;
 				Ogre::MeshPtr mMeshPlane;
 				Ogre::MeshPtr mMeshPlaneOneSided;
 				Ogre::MeshPtr mMeshInsideOutCube;
@@ -98,6 +99,7 @@ namespace Unicorn::Xr
 				const Ogre::MaterialPtr &GetTestMaterial() const;
 
 				const Ogre::MeshPtr &GetCubeMesh() const;
+				const Ogre::MeshPtr &GetIsoscelesTriangularPrismMesh() const;
 				const Ogre::MeshPtr &GetPlaneMesh() const;
 				const Ogre::MeshPtr &GetOneSidedPlaneMesh() const;
 				const Ogre::MeshPtr &GetInsideOutCubeMesh() const;

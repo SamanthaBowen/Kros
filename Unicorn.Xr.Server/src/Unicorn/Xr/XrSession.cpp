@@ -127,9 +127,9 @@ bool XrSession::SetupXr()
 {
 	mEarth = yield_shared(new Xr::Geolocation::Earth());
 
-	//mXrViewer = yield_shared(new Xr::Viewers::SimulatorViewer(mWindow, mInputManager, mEarth));
-	//mXrViewer->SetPosition(0*m, Xr::Reference::Human::Height::cFemale5p, 0*m);
-	mXrViewer = yield_shared(new Xr::Viewers::OpenvrSimulatorViewer(mWindow, mEarth));
+	mXrViewer = yield_shared(new Xr::Viewers::SimulatorViewer(mWindow, mInputManager, mEarth));
+	mXrViewer->SetPosition(0*m, Xr::Reference::Human::Height::cFemale5p, 0*m);
+	//mXrViewer = yield_shared(new Xr::Viewers::OpenvrSimulatorViewer(mWindow, mEarth));
 
 	mSceneManager->setAmbientLight(Ogre::ColourValue(0.75, 0.75, 0.75));
 

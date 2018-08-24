@@ -24,6 +24,7 @@ namespace Unicorn::Xr
 			class Proxy;
 			class Cube;
 			class InsideOutCube;
+			class IsoscelesTriangularPrism;
 			class Plane;
 			class WireCube;
 		}
@@ -34,6 +35,7 @@ namespace Unicorn::Xr
 			friend class Parts::Proxy;
 			friend class Parts::Cube;
 			friend class Parts::InsideOutCube;
+			friend class Parts::IsoscelesTriangularPrism;
 			friend class Parts::Plane;
 			friend class Parts::WireCube;
 			friend class Widgets::Features::PictureView;
@@ -83,6 +85,7 @@ namespace Unicorn::Xr
 				Ogre::MaterialPtr mMaterialTest;
 				Ogre::MaterialPtr mMaterialDanger;
 				Ogre::MaterialPtr mMaterialGreen;
+				Ogre::MaterialPtr mMaterialBlue;
 
 				Ogre::MeshPtr mMeshCube;
 				Ogre::MeshPtr mMeshIsoscelesTriangularPrism;

@@ -38,6 +38,7 @@ namespace Unicorn::Xr
 			class Proxy;
 			class Cube;
 			class InsideOutCube;
+			class IsoscelesTriangularPrism;
 			class Plane;
 			class WireCube;
 		}
@@ -97,6 +98,7 @@ namespace Unicorn::Xr
 		friend class detail::Parts::Proxy;
 		friend class detail::Parts::Cube;
 		friend class detail::Parts::InsideOutCube;
+		friend class detail::Parts::IsoscelesTriangularPrism;
 		friend class detail::Parts::Plane;
 		friend class detail::Parts::WireCube;
 		friend class Reference::HumanDummy;

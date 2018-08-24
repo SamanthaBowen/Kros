@@ -23,7 +23,7 @@ namespace Unicorn::Xr
 			private:
 				std::shared_ptr<Xr::Geolocation::Earth> mEarth;
 				Aux::Geolocation::Location mTarget;
-				std::shared_ptr<Widgets::Widget> mAffixedWidget;
+				std::shared_ptr<Widgets::Widget> mAffixedEntity;
 
 				boost::signals2::scoped_connection mEarthMovedConnection;
 

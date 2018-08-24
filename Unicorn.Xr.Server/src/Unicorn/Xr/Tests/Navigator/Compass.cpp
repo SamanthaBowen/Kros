@@ -4,7 +4,9 @@
 
 #include "Compass.hpp"
 
+#include "Unicorn/Xr/detail/Parts/IsoscelesTriangularPrism.hpp"
 #include "Unicorn/Xr/Geolocation/Earth.hpp"
+#include "Unicorn/Xr/Reference/Metric.hpp"
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 
 using namespace std;
@@ -19,10 +21,13 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Geolocation;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -39,7 +44,9 @@ Compass::Compass(const shared_ptr<Earth> &earth, const Location &target) :
 	mEarth(earth),
 	mTarget(target)
 {
-	mAffixedWidget = AddChild(yield_shared(new Label("Needle", "↑")));
+	mAffixedEntity = AddChild(yield_shared(new Label("Needle", "↑")));
+	//mAffixedEntity =
+	//	AddChild(yield_shared(new IsoscelesTriangularPrism(Material::Blue, { 1*cm, 3*cm, 1*cm })));
 
 	mEarthMovedConnection =
 		mEarth->AddAbsolutePoseChangedHandler
@@ -55,5 +62,5 @@ void Compass::HandleEarthMoved(const Pose &newPose)
 	const auto offset = targetPose.RelativeTo(GetAbsolutePose()).Position;
 	const double angle = atan2(double(-X(offset) / si::meters), double(-Z(offset) / si::meters));
 
-	mAffixedWidget->SetOrientation(rotz_quat(angle));
+	mAffixedEntity->SetOrientation(rotz_quat(angle));
 }

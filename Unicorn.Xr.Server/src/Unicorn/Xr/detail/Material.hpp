@@ -11,6 +11,7 @@ namespace Unicorn::Xr::detail
 		Inert,
 		Paper,
 		Green,
+		Blue,
 		Test,
 	};
 }

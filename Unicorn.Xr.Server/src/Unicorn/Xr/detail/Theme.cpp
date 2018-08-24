@@ -389,26 +389,20 @@ namespace
 		return mat;
 	}
 
-	MaterialPtr GenerateGreenMaterial()
+	MaterialPtr GenerateSolidColorMaterial(string name, ColourValue color)
 	{
 		GenerateCubeTexture
 		(
-			"Unicorn_Xr_Tex_Green",
+			"Unicorn_Xr_Tex_" + name,
 			array<ColourValue, 8>
 			{
-				ColourValue(0.0, 1.0, 0.0, 1.0),
-				ColourValue(0.0, 1.0, 0.0, 1.0),
-				ColourValue(0.0, 1.0, 0.0, 1.0),
-				ColourValue(0.0, 1.0, 0.0, 1.0),
-				ColourValue(0.0, 1.0, 0.0, 1.0),
-				ColourValue(0.0, 1.0, 0.0, 1.0),
-				ColourValue(0.0, 1.0, 0.0, 1.0),
-				ColourValue(0.0, 1.0, 0.0, 1.0),
+				color, color, color, color,
+				color, color, color, color
 			}
 		);
 
 		MaterialManager &matMan = MaterialManager::getSingleton();
-		MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Green", Theme::ResourceGroupName);
+		MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_" + name, Theme::ResourceGroupName);
 
 		Technique *t0 = mat->getTechnique(0);
 		Pass *p0 = t0->getPass(0);
@@ -416,7 +410,7 @@ namespace
 		p0->setVertexProgram("Ads_v");
 		p0->setFragmentProgram("Ads_f");
 
-		auto texUnitState0 = p0->createTextureUnitState("Unicorn_Xr_Tex_Green");
+		auto texUnitState0 = p0->createTextureUnitState("Unicorn_Xr_Tex_" + name);
 		texUnitState0->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
 
 		return mat;
@@ -1043,7 +1037,8 @@ Theme::Theme(SceneManager *sceneManager)
 	mMaterialPaper = GeneratePaperMaterial();
 	mMaterialTest = GenerateTestMaterial();
 	mMaterialDanger = GenerateDangerMaterial();
-	mMaterialGreen = GenerateGreenMaterial();
+	mMaterialGreen = GenerateSolidColorMaterial("Green", ColourValue(0.0, 1.0, 0.0, 1.0));
+	mMaterialBlue = GenerateSolidColorMaterial("Blue", ColourValue(0.0, 0.0, 1.0, 1.0));
 
 	mMeshCube = GenerateCubeMesh(mMaterialRegular);
 	mMeshIsoscelesTriangularPrism = GenerateIsoscelesTriangularPrismMesh(mMaterialRegular);
@@ -1180,6 +1175,8 @@ const Ogre::MaterialPtr &Theme::GetMaterial(detail::Material material) const
 			return mMaterialPaper;
 		case detail::Material::Green:
 			return mMaterialGreen;
+		case detail::Material::Blue:
+			return mMaterialBlue;
 		case detail::Material::Test:
 			return mMaterialTest;
 	}

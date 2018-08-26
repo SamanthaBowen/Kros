@@ -5,10 +5,18 @@ set(CMAKE_TOOLCHAIN_FILE "../build/utils/unicorn.toolchain.cmake")
 ExternalProject_Add
 (
 	"icu4c"
+	
+	# Download
 	DOWNLOAD_DIR "../../external/icu4c"
 	URL "https://ssl.icu-project.org/files/icu4c/62.1/icu4c-62_1-src.tgz"
 	URL_HASH SHA256=3dd9868d666350dda66a6e305eecde9d479fb70b30d5b55d78a1deffb97d5aa3
 	TLS_VERIFY true
-	# TODO: Configure
-	# TODO: Build
+	
+	# Configure
+	SOURCE_DIR "${CMAKE_SRC_DIR}/external/icu/source"
+	CONFIGURE_COMMAND "./configure"
+	
+	# Build
+	BUILD_DIR "${CMAKE_SRC_DIR}/external/icu/source"
+	BUILD_COMMAND "make"
 )

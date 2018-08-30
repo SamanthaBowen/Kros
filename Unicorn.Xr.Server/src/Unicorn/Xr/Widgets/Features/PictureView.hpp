@@ -37,6 +37,8 @@ namespace Features
 				Fill	= 3, //!< Scale down or up until it fills, maintaining aspect ratio.
 			};
 
+			PictureView(const std::shared_ptr<const Graphics::Picture> &value);
+			PictureView(const std::shared_ptr<Sources::Source<std::shared_ptr<const Graphics::Picture>>> &source);
 			PictureView(const Utils::Text::utf8 &name);
 			PictureView(const Utils::Text::utf8 &name, const std::shared_ptr<const Graphics::Picture> &value);
 			PictureView(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<std::shared_ptr<const Graphics::Picture>>> &source);

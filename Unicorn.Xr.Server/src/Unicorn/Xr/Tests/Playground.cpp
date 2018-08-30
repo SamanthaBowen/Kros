@@ -6,20 +6,8 @@
 #include <string>
 
 #include <Unicorn/Utils/Text/utf.hpp>
+#include <Unicorn/Aux/Geolocation/Measurer.hpp>
 #include <Unicorn/Aux/Geolocation/Wgs.hpp>
-
-#include "BookPanel.hpp"
-#include "EmailPanel.hpp"
-#include "FpsSign.hpp"
-#include "GeolocationSign.hpp"
-#include "PoseSign.hpp"
-#include "TestEntity.hpp"
-#include "WelcomeSign.hpp"
-
-#include "MediaPlayer/PlaylistTable.hpp"
-#include "MediaPlayer/PlayerPanel.hpp"
-
-#include "Navigator/Compass.hpp"
 
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
 
@@ -65,6 +53,22 @@
 #include "Unicorn/Xr/Viewers/SimulatorViewer.hpp"
 #include "Unicorn/Xr/Viewers/OpenvrSimulatorViewer.hpp"
 
+#include "BookPanel.hpp"
+#include "EmailPanel.hpp"
+#include "FpsSign.hpp"
+#include "GeolocationSign.hpp"
+#include "PoseSign.hpp"
+#include "TestEntity.hpp"
+#include "WelcomeSign.hpp"
+
+#include "MediaPlayer/PlaylistTable.hpp"
+#include "MediaPlayer/PlayerPanel.hpp"
+
+#include "Navigator/Compass.hpp"
+#include "Navigator/Minimap.hpp"
+#include "Navigator/PathSegment.hpp"
+#include "Navigator/TurnArrow.hpp"
+
 using namespace std;
 using namespace std::placeholders;
 
@@ -91,6 +95,100 @@ using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Viewers;
+
+namespace
+{
+	double GetHeadingAngle(const vec<Length, 3> &delta)
+	{
+		return
+			atan2
+			(
+				-double(X(delta) / si::meters),
+				-double(Z(delta) / si::meters)
+			);
+	}
+
+	void AddStraightPathLandmarkSegment(const shared_ptr<Earth> &earth, Location start, Location end)
+	{
+		const auto startStatus = Status(start, Orientation());
+
+		auto delta = Pose(Status(end, Orientation())).RelativeTo(Pose(startStatus));
+		const auto deltaMag = mag(delta.Position);
+
+		if (deltaMag > 2*m)
+		{
+			const auto latAvg = (end.GetLatitude() + start.GetLatitude()) / 2;
+			const auto lonAvg = (end.GetLongitude() + start.GetLongitude()) / 2;
+			const auto altAvg = (end.GetAltitude() + start.GetAltitude()) / 2;
+
+			const auto mid = Location(latAvg, lonAvg, altAvg);
+
+			AddStraightPathLandmarkSegment(earth, start, mid);
+			AddStraightPathLandmarkSegment(earth, mid, end);
+		}
+		else
+		{
+			delta.Position /= 2;
+			delta.Orientation =
+				roty_quat(GetHeadingAngle(delta.Position));// *
+				rotx_quat(atan2(double(Y(delta.Position) / si::meters), double(mag(vec<Length, 2>(XZ(delta.Position)) / si::meters))));
+
+			earth->AddLandmark(yield_shared(new Navigator::PathSegment(deltaMag)), startStatus.OffsetBy(delta));
+		}
+	}
+
+	void AddStraightPath(const shared_ptr<Earth> &earth, const shared_ptr<Navigator::Minimap> &minimap, Location start, Location end)
+	{
+		const auto startStatus = Status(start, Orientation());
+
+		auto delta = Pose(Status(end, Orientation())).RelativeTo(Pose(startStatus));
+		const auto deltaMag = mag(delta.Position);
+
+		if (deltaMag > 16*m)
+		{
+			const auto latAvg = (end.GetLatitude() + start.GetLatitude()) / 2;
+			const auto lonAvg = (end.GetLongitude() + start.GetLongitude()) / 2;
+			const auto altAvg = (end.GetAltitude() + start.GetAltitude()) / 2;
+
+			const auto mid = Location(latAvg, lonAvg, altAvg);
+
+			AddStraightPath(earth, minimap, start, mid);
+			AddStraightPath(earth, minimap, mid, end);
+		}
+		else
+		{
+			minimap->AddPath(start, end);
+			AddStraightPathLandmarkSegment(earth, start, end);
+		}
+	}
+
+	void AddTurn(const shared_ptr<Earth> &earth, Location start, Location mid, Location end)
+	{
+		const double headingStartToMid =
+			GetHeadingAngle
+			(
+				Pose(Status(mid, Orientation())).RelativeTo(Pose(Status(start, Orientation()))).Position
+			);
+		const double headingMidToEnd =
+			GetHeadingAngle
+			(
+				Pose(Status(end, Orientation())).RelativeTo(Pose(Status(mid, Orientation()))).Position
+			);
+
+		const auto midStatus = Status(mid, Orientation());
+
+		const auto offset =
+			Pose
+			(
+				0*m, Human::Height::cFemale5p, 0*m,
+				//identity_quat<double>()
+				roty_quat(headingStartToMid) *
+				rotz_quat(headingMidToEnd - headingStartToMid)
+			);
+
+		earth->AddLandmark(yield_shared(new Navigator::TurnArrow()), midStatus.OffsetBy(offset));
+	}
+}
 
 Playground::Playground(shared_ptr<Earth> earth, shared_ptr<Viewer> viewer) :
 	Entity("Playground")
@@ -213,20 +311,38 @@ Playground::Playground(shared_ptr<Earth> earth, shared_ptr<Viewer> viewer) :
 	expandable->SetPose(0.0, 0.0, -1.0);
 	expandable->SetSize(0.40, 0.40, 0.10);*/
 
-	shared_ptr<Widget> poseSign;
+	shared_ptr<Measurer> geoMeasurer = nullptr;
 
 	if (auto viewerS = dynamic_pointer_cast<OpenvrSimulatorViewer>(viewer))
-		poseSign = yield_shared(new GeolocationSign(viewerS->GetGeolocationMeasurer()));
+		geoMeasurer = viewerS->GetGeolocationMeasurer();
 	else if (auto viewerS = dynamic_pointer_cast<SimulatorViewer>(viewer))
-		poseSign = yield_shared(new GeolocationSign(viewerS->GetGeolocationMeasurer()));
+		geoMeasurer = viewerS->GetGeolocationMeasurer();
+
+	shared_ptr<Widget> poseSign;
+
+	if (geoMeasurer)
+		poseSign = yield_shared(new GeolocationSign(geoMeasurer));
 	else
 		poseSign = yield_shared(new PoseSign());
 
 	superspace->AddWidget(poseSign);
 	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
 
-	const auto compass = superspace->AddWidget(yield_shared(new Navigator::Compass(earth)));
-	compass->SetPose({ -0.4*m, 20*cm, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
+	if (geoMeasurer)
+	{
+		const auto minimap = yield_shared(new Navigator::Minimap(geoMeasurer));
+
+		const auto compass = superspace->AddWidget(yield_shared(new Navigator::Compass(earth, minimap)));
+		compass->SetPose({ -0.4*m, 20*cm, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
+
+		const auto geoNyNintendo = Wgs(40.758077*degree::degrees, -73.979443*degree::degrees);
+		const auto geoNyPronto = Wgs(40.757754*degree::degrees, -73.979733*degree::degrees);
+		const auto geoNyStarbucks = Wgs(40.757696*degree::degrees, -73.979684*degree::degrees);
+
+		AddStraightPath(earth, minimap, geoNyNintendo, geoNyPronto);
+		AddStraightPath(earth, minimap, geoNyPronto, geoNyStarbucks);
+		AddTurn(earth, geoNyNintendo, geoNyPronto, geoNyStarbucks);
+	}
 
 	auto fpsSign = yield_shared(new FpsSign(viewer));
 	superspace->AddWidget(fpsSign);

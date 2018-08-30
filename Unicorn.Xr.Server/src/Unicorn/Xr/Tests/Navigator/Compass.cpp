@@ -35,24 +35,38 @@ using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Tests::Navigator;
 
 Compass::Compass(const shared_ptr<Earth> &earth) :
-	Compass(earth, Wgs(90 * degree::degrees, 0 * degree::degrees, 0 * si::meters))
+	Compass(earth, yield_shared(new Label("Needle", "↑")))
 {
 }
 
-Compass::Compass(const shared_ptr<Earth> &earth, const Location &target) :
+Compass::Compass(const shared_ptr<Earth> &earth, shared_ptr<Widget> affixedWidget) :
+	Compass(earth, Wgs(90 * degree::degrees, 0 * degree::degrees, 0 * si::meters), affixedWidget)
+{
+}
+
+Compass::Compass(const shared_ptr<Earth> &earth, const Location &target, shared_ptr<Widget> affixedWidget) :
 	Widget("Compass"),
 	mEarth(earth),
-	mTarget(target)
+	mTarget(target),
+	mAffixedEntity(AddChild(affixedWidget))
 {
-	mAffixedEntity = AddChild(yield_shared(new Label("Needle", "↑")));
 	//mAffixedEntity =
 	//	AddChild(yield_shared(new IsoscelesTriangularPrism(Material::Blue, { 1*cm, 3*cm, 1*cm })));
+
+	SetIsClipped(true);
+	SetSize(8*cm, 8*cm, 1*cm);
+	SetClipBoundingBox(Box(Pose(), GetSize()));
 
 	mEarthMovedConnection =
 		mEarth->AddAbsolutePoseChangedHandler
 		(
 			bind(&Compass::HandleEarthMoved, this, _2)
 		);
+}
+
+void Compass::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize)
+{
+	SetClipBoundingBox(Box(Pose(), newSize));
 }
 
 void Compass::HandleEarthMoved(const Pose &newPose)

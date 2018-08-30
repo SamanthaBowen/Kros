@@ -19,7 +19,14 @@ namespace Unicorn::Xr
 		{
 			public:
 				Compass(const std::shared_ptr<Xr::Geolocation::Earth> &earth);
-				Compass(const std::shared_ptr<Xr::Geolocation::Earth> &earth, const Aux::Geolocation::Location &target);
+				Compass(const std::shared_ptr<Xr::Geolocation::Earth> &earth, std::shared_ptr<Widgets::Widget> affixedWidget);
+
+				Compass
+				(
+					const std::shared_ptr<Xr::Geolocation::Earth> &earth,
+					const Aux::Geolocation::Location &target,
+					std::shared_ptr<Widgets::Widget> affixedWidget
+				);
 			private:
 				std::shared_ptr<Xr::Geolocation::Earth> mEarth;
 				Aux::Geolocation::Location mTarget;
@@ -27,6 +34,7 @@ namespace Unicorn::Xr
 
 				boost::signals2::scoped_connection mEarthMovedConnection;
 
+				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 				void HandleEarthMoved(const Pose &newPose);
 		};
 	}

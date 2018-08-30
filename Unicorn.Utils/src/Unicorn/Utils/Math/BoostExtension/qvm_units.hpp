@@ -200,6 +200,23 @@ namespace boost
 		template <typename QuantityUnit, typename QuantityY>
 		inline auto mag
 		(
+			const boost::qvm::vec<boost::units::quantity<QuantityUnit, QuantityY>, 2> &v
+		)
+		{
+			return
+				boost::units::quantity<QuantityUnit, QuantityY>::from_value
+				(
+					sqrt
+					(
+						X(v).value()*X(v).value() +
+						Y(v).value()*Y(v).value()
+					)
+				);
+		}
+
+		template <typename QuantityUnit, typename QuantityY>
+		inline auto mag
+		(
 			const boost::qvm::vec<boost::units::quantity<QuantityUnit, QuantityY>, 3> &v
 		)
 		{

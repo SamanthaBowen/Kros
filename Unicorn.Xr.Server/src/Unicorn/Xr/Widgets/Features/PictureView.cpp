@@ -39,6 +39,16 @@ namespace
 	using PicturePtr = shared_ptr<const Picture>;
 }
 
+PictureView::PictureView(const PicturePtr &value) :
+	PictureView("Unnamed Picture View", value)
+{
+}
+
+PictureView::PictureView(const shared_ptr<Source<PicturePtr>> &source) :
+	PictureView("Unnamed Picture View", source)
+{
+}
+
 PictureView::PictureView(const utf8 &name) :
 	PictureView(name, PicturePtr(nullptr))
 {
@@ -191,10 +201,10 @@ void PictureView::UpdatePicture()
 	if (auto value = GetValue())
 		pictureSize = value->GetPhysicalSize();
 	else
-		pictureSize = { 0.02*m, 0.02*m }; // TODO: Use theme.
+		pictureSize = { 2*cm, 2*cm }; // TODO: Use theme.
 
-	SetMinimumSize(0.0*m, 0.0*m, inf*m);
-	SetPreferredSize(X(pictureSize), Y(pictureSize), inf*m);
+	SetMinimumSize(0.0*m, 0.0*m, 0.0*m);
+	SetPreferredSize(X(pictureSize), Y(pictureSize), 2*cm); // TODO: Use theme.
 	SetMaximumSize(inf*m, inf*m, inf*m);
 
 	UpdateRasterization();

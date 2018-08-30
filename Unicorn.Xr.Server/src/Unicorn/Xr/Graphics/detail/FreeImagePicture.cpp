@@ -108,7 +108,7 @@ struct FreeImagePicture::FreeImageImpl
 				static_cast<ios*>(Stream.get())
 			)
 		)
-			throw std::exception();
+			throw std::exception(); // TODO: Exception Message
 	}
 
 	template <typename... Args>

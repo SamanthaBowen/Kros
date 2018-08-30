@@ -310,11 +310,14 @@ namespace Unicorn::Xr
 			void UpdateSceneNodes();
 			void InvalidateSceneNodes();
 
+			// HACK: TODO: Allow 3rd-party programmer clipping with a proper API.
+		protected:
 			bool GetIsClipped() const;
 			void SetIsClipped(bool isClipped);
 			Geometry::Box GetClipBoundingBox() const;
 			void SetClipBoundingBox(const Geometry::Box &box);
 			void UpdateClipBoxes();
+		private:
 
 			Ogre::SceneNode *GetSceneNode();
 			Ogre::SceneManager *GetSceneManager();

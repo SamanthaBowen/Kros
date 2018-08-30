@@ -92,18 +92,18 @@ SimulatorViewer::SimulatorViewer
 	mXrMouseMode(MouseMode::Cursor),
 	mXrMouseZ(Reference::Human::ThumbTipReach::cFemale5p),
 	mTopSpeed(0.5 * si::meters_per_second)
+	//mTopSpeed(10 * si::meters_per_second)
 {
 	// Nintendo NY (10 Rockefeller Plaza, New York, NY 10020)
-	const auto geoNintendo = Wgs(40.758077*degree::degrees, -73.979443*degree::degrees);
-
+	const auto geoNyNintendo = Wgs(40.758077*degree::degrees, -73.979443*degree::degrees);
 	// Starbucks across from Nintendo NY (28 W 48th St, New York, NY 10036)
-	const auto geoStarbucks = Wgs(40.757696*degree::degrees, -73.979684*degree::degrees);
+	const auto geoNyStarbucks = Wgs(40.757696*degree::degrees, -73.979684*degree::degrees);
 
-	const auto fixedOrigin = make_shared<FixedMeasurer>(Status(geoNintendo));
+	const auto fixedOrigin = make_shared<FixedMeasurer>(Status(geoNyNintendo));
 	mGeolocationMeasurer = make_shared<TrackedEntityMeasurer>(fixedOrigin, yield_shared(this));
 
-	earth->AddLandmark(yield_shared(new TestEntity()), geoNintendo);
-	earth->AddLandmark(yield_shared(new TestEntity()), geoStarbucks);
+	//earth->AddLandmark(yield_shared(new TestEntity()), geoNyNintendo);
+	earth->AddLandmark(yield_shared(new TestEntity()), geoNyStarbucks);
 
 	AddChild(yield_shared(new EarthView(earth, mGeolocationMeasurer)));
 

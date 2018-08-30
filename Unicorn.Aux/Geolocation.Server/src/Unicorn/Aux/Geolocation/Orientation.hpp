@@ -32,6 +32,10 @@ namespace Unicorn::Aux::Geolocation
 			double GetHeadingInDegrees() const;
 			double GetPitchInDegrees() const;
 			double GetRollInDegrees() const;
+
+			double GetHeadingInRadians() const;
+			double GetPitchInRadians() const;
+			double GetRollInRadians() const;
 		private:
 			boost::qvm::quat<double> mQuat;
 			mutable std::optional<detail::EulerAngle> mEuler;
@@ -82,6 +86,21 @@ namespace Unicorn::Aux::Geolocation
 	inline double Orientation::GetRollInDegrees() const
 	{
 		return GetRoll() / boost::units::degree::degrees;
+	}
+
+	inline double Orientation::GetHeadingInRadians() const
+	{
+		return boost::units::quantity<boost::units::si::plane_angle>(GetHeading()) / boost::units::si::radians;
+	}
+
+	inline double Orientation::GetPitchInRadians() const
+	{
+		return boost::units::quantity<boost::units::si::plane_angle>(GetPitch()) / boost::units::si::radians;
+	}
+
+	inline double Orientation::GetRollInRadians() const
+	{
+		return boost::units::quantity<boost::units::si::plane_angle>(GetRoll()) / boost::units::si::radians;
 	}
 }
 

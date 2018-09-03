@@ -36,11 +36,6 @@ namespace Unicorn::Xr
 		namespace Parts
 		{
 			class Proxy;
-			class Cube;
-			class InsideOutCube;
-			class IsoscelesTriangularPrism;
-			class Plane;
-			class WireCube;
 		}
 	}
 
@@ -96,11 +91,6 @@ namespace Unicorn::Xr
 		friend class Gestures::Gesture;
 
 		friend class detail::Parts::Proxy;
-		friend class detail::Parts::Cube;
-		friend class detail::Parts::InsideOutCube;
-		friend class detail::Parts::IsoscelesTriangularPrism;
-		friend class detail::Parts::Plane;
-		friend class detail::Parts::WireCube;
 		friend class Reference::HumanDummy;
 		friend class Viewers::OpenvrSimulatorViewer;
 		friend class Viewers::SimulatorViewer;
@@ -192,10 +182,9 @@ namespace Unicorn::Xr
 			boost::qvm::mat<double, 4, 4> GetSelfToWorldTransformationMatrix() const;
 			boost::qvm::mat<double, 4, 4> GetWorldToSelfTransformationMatrix() const;
 
-			//bool GetVisible() const;
+			bool GetVisible() const;
 			bool GetSpecifiedVisible() const;
-			// TODO: Rename to SetSpecifiedVisible.
-			void SetVisible(bool visible);
+			void SetSpecifiedVisible(bool visible);
 
 			Flow::ContentFlow GetFlow() const;
 			virtual std::optional<Flow::ContentFlow> GetSpecifiedFlow() const;
@@ -272,7 +261,10 @@ namespace Unicorn::Xr
 			boost::signals2::signal<void (const Utils::Text::utf8 &, const Utils::Text::utf8 &)> mNameChanged;
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
 			boost::signals2::signal<void (const Pose &, const Pose &)> mAbsolutePoseChanged;
+
+			// Distinguish between Specified Visible and (Calculated) Visible.
 			boost::signals2::signal<void (bool, bool)> mVisibleChanged;
+
 			boost::signals2::signal<void (const Flow::ContentFlow &, const Flow::ContentFlow &)> mFlowChanged;
 			boost::signals2::signal<void (bool, bool)> mIsClippedChanged;
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxGestureChanged;
@@ -284,7 +276,7 @@ namespace Unicorn::Xr
 			std::unordered_set<std::shared_ptr<Entity>> mChildren;
 			Utils::Text::utf8 mName;
 			Pose mPose;
-			bool mVisible;
+			bool mVisibleSpecified;
 			bool mVisibleGlobal;
 			bool mIsClipped;
 			Geometry::Box mBoundingBoxGesture;

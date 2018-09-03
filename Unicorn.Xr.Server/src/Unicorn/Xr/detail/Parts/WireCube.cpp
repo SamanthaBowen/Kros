@@ -8,6 +8,8 @@
 #include "Unicorn/Xr/detail/Theme.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
+#include "Proxy.hpp"
+
 using namespace std;
 
 using namespace boost::qvm;
@@ -30,45 +32,27 @@ WireCube::WireCube(Material material, const Size &size) :
 	MovableEntity("Wire Cube"),
 	mSize(size),
 	mMaterial(material),
-	mOgreInner(nullptr),
-	mOgreEntity(nullptr)
+	mProxy(AddChild(yield_shared(new Proxy())))
 {
+	mProxy->SetScale(mSize / si::meters);
 }
 
 void WireCube::SetSize(const Size &size)
 {
 	mSize = size;
-
-	const auto sizeInMeters = mSize / si::meters;
-
-	if (mOgreInner)
-		mOgreInner->setScale(X(sizeInMeters), Y(sizeInMeters), Z(sizeInMeters));
+	mProxy->SetScale(mSize / si::meters);
 }
 
 void WireCube::SetMaterial(Material material)
 {
 	mMaterial = material;
-
-	if (mOgreEntity)
-		mOgreEntity->setMaterial(GetTheme()->GetMaterial(mMaterial));
+	mProxy->SetMaterial(GetTheme()->GetMaterial(mMaterial));
 }
 
-void WireCube::HandleSceneChanged()
+void WireCube::HandleThemeChanged()
 {
-	auto sceneNode = GetSceneNode();
+	auto theme = GetTheme();
 
-	if (sceneNode)
-	{
-		auto theme = GetTheme();
-
-		mOgreInner = sceneNode->createChildSceneNode();
-		mOgreInner->setScale(X(mSize) / si::meters, Y(mSize) / si::meters, Z(mSize) / si::meters);
-
-		mOgreEntity = sceneNode->getCreator()->createEntity(theme->GetWireCubeMesh());
-		mOgreEntity->setMaterial(GetTheme()->GetMaterial(mMaterial));
-
-		mOgreInner->attachObject(mOgreEntity);
-	}
-	else
-		mOgreInner = nullptr;
+	mProxy->SetMesh(theme->GetWireCubeMesh());
+	mProxy->SetMaterial(theme->GetMaterial(mMaterial));
 }

@@ -8,6 +8,8 @@
 
 namespace Unicorn::Xr::detail::Parts
 {
+	class Proxy;
+
 	class IsoscelesTriangularPrism :
 		public MovableEntity
 	{
@@ -23,13 +25,12 @@ namespace Unicorn::Xr::detail::Parts
 			void SetThickness(Geometry::Length thickness);
 			void SetMaterial(detail::Material material);
 		protected:
-			virtual void HandleSceneChanged() override;
+			virtual void HandleThemeChanged() override;
 		private:
 			Geometry::Size mSize;
 			Material mMaterial;
 
-			Ogre::SceneNode *mOgreInner;
-			Ogre::Entity *mOgreEntity;
+			std::shared_ptr<Proxy> mProxy;
 	};
 
 	inline const Geometry::Size &IsoscelesTriangularPrism::GetSize() const

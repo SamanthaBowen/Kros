@@ -271,10 +271,10 @@ void PictureView::UpdateRasterization()
 		p0->setFragmentProgram("Ads_f");
 
 		mCanvas->SetMaterial(mOgreMaterial);
-		mCanvas->SetVisible(true);
+		mCanvas->SetSpecifiedVisible(true);
 	}
 	else
-		mCanvas->SetVisible(false);
+		mCanvas->SetSpecifiedVisible(false);
 }
 
 namespace

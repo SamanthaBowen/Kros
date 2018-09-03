@@ -8,6 +8,8 @@
 #include "Unicorn/Xr/detail/Theme.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
+#include "Proxy.hpp"
+
 using namespace std;
 
 using namespace boost::qvm;
@@ -34,21 +36,15 @@ IsoscelesTriangularPrism::IsoscelesTriangularPrism(Material material, const vec<
 	MovableEntity("Isosceles Triangular Prism"),
 	mSize(size),
 	mMaterial(material),
-	mOgreInner(nullptr),
-	mOgreEntity(nullptr)
+	mProxy(AddChild(yield_shared(new Proxy())))
 {
+	mProxy->SetScale(mSize / si::meters);
 }
 
 void IsoscelesTriangularPrism::SetSize(const vec<Length, 3> &size)
 {
 	mSize = size;
-
-	if (mOgreInner)
-	{
-		const auto sizeInMeters = mSize / si::meters;
-
-		mOgreInner->setScale(X(sizeInMeters), Y(sizeInMeters), Z(sizeInMeters));
-	}
+	mProxy->SetScale(mSize / si::meters);
 }
 
 void IsoscelesTriangularPrism::SetWidth(Length width)
@@ -69,27 +65,13 @@ void IsoscelesTriangularPrism::SetThickness(Length thickness)
 void IsoscelesTriangularPrism::SetMaterial(Material material)
 {
 	mMaterial = material;
-
-	if (mOgreEntity)
-		mOgreEntity->setMaterial(GetTheme()->GetMaterial(mMaterial));
+	mProxy->SetMaterial(GetTheme()->GetMaterial(mMaterial));
 }
 
-void IsoscelesTriangularPrism::HandleSceneChanged()
+void IsoscelesTriangularPrism::HandleThemeChanged()
 {
-	auto sceneNode = GetSceneNode();
+	auto theme = GetTheme();
 
-	if (sceneNode)
-	{
-		auto theme = GetTheme();
-
-		mOgreInner = sceneNode->createChildSceneNode();
-		mOgreInner->setScale(X(mSize) / si::meters, Y(mSize) / si::meters, Z(mSize) / si::meters);
-
-		mOgreEntity = sceneNode->getCreator()->createEntity(theme->GetIsoscelesTriangularPrismMesh());
-		mOgreEntity->setMaterial(GetTheme()->GetMaterial(mMaterial));
-
-		mOgreInner->attachObject(mOgreEntity);
-	}
-	else
-		mOgreInner = nullptr;
+	mProxy->SetMesh(theme->GetIsoscelesTriangularPrismMesh());
+	mProxy->SetMaterial(theme->GetMaterial(mMaterial));
 }

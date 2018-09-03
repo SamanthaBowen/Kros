@@ -8,6 +8,8 @@
 #include "Unicorn/Xr/detail/Theme.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
+#include "Proxy.hpp"
+
 using namespace std;
 
 using namespace boost::qvm;
@@ -34,47 +36,27 @@ Cube::Cube(Material material, const vec<Length, 3> &size) :
 	MovableEntity("Cube"),
 	mSize(size),
 	mMaterial(material),
-	mOgreInner(nullptr),
-	mOgreEntity(nullptr)
+	mProxy(AddChild(yield_shared(new Proxy())))
 {
+	mProxy->SetScale(mSize / si::meters);
 }
 
 void Cube::SetSize(const vec<Length, 3> &size)
 {
 	mSize = size;
-
-	if (mOgreInner)
-	{
-		const auto sizeInMeters = mSize / si::meters;
-
-		mOgreInner->setScale(X(sizeInMeters), Y(sizeInMeters), Z(sizeInMeters));
-	}
+	mProxy->SetScale(mSize / si::meters);
 }
 
 void Cube::SetMaterial(Material material)
 {
 	mMaterial = material;
-
-	if (mOgreEntity)
-		mOgreEntity->setMaterial(GetTheme()->GetMaterial(mMaterial));
+	mProxy->SetMaterial(GetTheme()->GetMaterial(mMaterial));
 }
 
-void Cube::HandleSceneChanged()
+void Cube::HandleThemeChanged()
 {
-	auto sceneNode = GetSceneNode();
+	auto theme = GetTheme();
 
-	if (sceneNode)
-	{
-		auto theme = GetTheme();
-
-		mOgreInner = sceneNode->createChildSceneNode();
-		mOgreInner->setScale(X(mSize) / si::meters, Y(mSize) / si::meters, Z(mSize) / si::meters);
-
-		mOgreEntity = sceneNode->getCreator()->createEntity(theme->GetCubeMesh());
-		mOgreEntity->setMaterial(GetTheme()->GetMaterial(mMaterial));
-
-		mOgreInner->attachObject(mOgreEntity);
-	}
-	else
-		mOgreInner = nullptr;
+	mProxy->SetMesh(theme->GetCubeMesh());
+	mProxy->SetMaterial(theme->GetMaterial(mMaterial));
 }

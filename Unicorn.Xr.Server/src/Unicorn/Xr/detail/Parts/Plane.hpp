@@ -8,6 +8,8 @@
 
 namespace Unicorn::Xr::detail::Parts
 {
+	class Proxy;
+
 	class Plane :
 		public MovableEntity
 	{
@@ -24,15 +26,14 @@ namespace Unicorn::Xr::detail::Parts
 
 			void SetMaterial(detail::Material material);
 		protected:
-			virtual void HandleSceneChanged() override;
+			virtual void HandleThemeChanged() override;
 		private:
 			boost::qvm::vec<Geometry::Length, 2> mSize;
 			bool mIsDoubleSided;
 
 			detail::Material mMaterial;
 
-			Ogre::SceneNode *mOgreInner;
-			Ogre::Entity *mOgreEntity;
+			std::shared_ptr<Proxy> mProxy;
 	};
 
 	inline const boost::qvm::vec<Geometry::Length, 2> &Plane::GetSize() const

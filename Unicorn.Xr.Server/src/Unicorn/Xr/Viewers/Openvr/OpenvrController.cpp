@@ -287,7 +287,7 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &view
 		auto statusRenderModel = renderModels.at("status");
 
 		statusRenderModel->SetIsAutoVisibility(false);
-		statusRenderModel->SetVisible(true);
+		statusRenderModel->SetSpecifiedVisible(true);
 		mStatusLabel = statusRenderModel->AddChild(yield_shared(new Label("Status Label", "N 00%")));
 		mStatusLabel->SetPosition(0*m, 0*m, 0.01*m);
 		mStatusLabel->SetOrientation(rotz_quat(2 * acos(0.0)));
@@ -299,6 +299,7 @@ Handedness OpenvrController::GetHandedness()
 	switch (mViewer.lock()->mOpenvrSystem->GetControllerRoleForTrackedDeviceIndex(mIndex))
 	{
 		case vr::ETrackedControllerRole::TrackedControllerRole_Invalid:
+		case vr::ETrackedControllerRole::TrackedControllerRole_OptOut:
 			return Handedness::None;
 		case vr::ETrackedControllerRole::TrackedControllerRole_LeftHand:
 			return Handedness::LeftHanded;

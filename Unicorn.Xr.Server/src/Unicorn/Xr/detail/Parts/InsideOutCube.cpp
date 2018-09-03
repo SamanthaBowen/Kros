@@ -8,6 +8,8 @@
 #include "Unicorn/Xr/detail/Theme.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
+#include "Proxy.hpp"
+
 using namespace std;
 
 using namespace boost::qvm;
@@ -35,47 +37,27 @@ InsideOutCube::InsideOutCube(Material material, const vec<Length, 3> &size) :
 	MovableEntity("Inside Out Cube"),
 	mSize(size),
 	mMaterial(material),
-	mOgreInner(nullptr),
-	mOgreEntity(nullptr)
+	mProxy(AddChild(yield_shared(new Proxy())))
 {
+	mProxy->SetScale(mSize / si::meters);
 }
 
 void InsideOutCube::SetSize(const vec<Length, 3> &size)
 {
 	mSize = size;
-
-	const auto sizeInMeters = mSize / si::meters;
-
-	if (mOgreInner)
-		mOgreInner->setScale(X(sizeInMeters), Y(sizeInMeters), Z(sizeInMeters));
+	mProxy->SetScale(mSize / si::meters);
 }
 
 void InsideOutCube::SetMaterial(Material material)
 {
 	mMaterial = material;
-
-	if (mOgreEntity)
-		mOgreEntity->setMaterial(GetTheme()->GetMaterial(mMaterial));
+	mProxy->SetMaterial(GetTheme()->GetMaterial(mMaterial));
 }
 
-void InsideOutCube::HandleSceneChanged()
+void InsideOutCube::HandleThemeChanged()
 {
-	auto sceneNode = GetSceneNode();
+	auto theme = GetTheme();
 
-	if (sceneNode)
-	{
-		auto theme = GetTheme();
-
-		const auto sizeInMeters = mSize / si::meters;
-
-		mOgreInner = sceneNode->createChildSceneNode();
-		mOgreInner->setScale(X(sizeInMeters), Y(sizeInMeters), Z(sizeInMeters));
-
-		mOgreEntity = sceneNode->getCreator()->createEntity(theme->GetInsideOutCubeMesh());
-		mOgreEntity->setMaterial(GetTheme()->GetMaterial(mMaterial));
-
-		mOgreInner->attachObject(mOgreEntity);
-	}
-	else
-		mOgreInner = nullptr;
+	mProxy->SetMesh(theme->GetInsideOutCubeMesh());
+	mProxy->SetMaterial(theme->GetMaterial(mMaterial));
 }

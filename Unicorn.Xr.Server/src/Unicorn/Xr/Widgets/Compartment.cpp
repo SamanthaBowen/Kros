@@ -79,7 +79,7 @@ bool Compartment::GetFenceVisible() const
 
 void Compartment::SetFenceVisible(bool fenceVisible)
 {
-	mFence->SetVisible(fenceVisible);
+	mFence->SetSpecifiedVisible(fenceVisible);
 
 	SetSize(mInner->GetSize() + GetPaddingSizeDelta());
 }

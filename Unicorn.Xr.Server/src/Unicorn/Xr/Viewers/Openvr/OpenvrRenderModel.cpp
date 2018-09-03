@@ -338,7 +338,7 @@ void OpenvrRenderModel::Update()
 		);
 
 		if (mIsAutoVisibility)
-			SetVisible(componentState.uProperties & vr::EVRComponentProperty::VRComponentProperty_IsVisible);
+			SetSpecifiedVisible(componentState.uProperties & vr::EVRComponentProperty::VRComponentProperty_IsVisible);
 
 		Ogre::Matrix4 ogreLocalMatrix = ToOgre(componentState.mTrackingToComponentLocal) * Ogre::Quaternion(Ogre::Degree(180), Ogre::Vector3::UNIT_Y);
 		SetPose(ToXrPose(ogreLocalMatrix));

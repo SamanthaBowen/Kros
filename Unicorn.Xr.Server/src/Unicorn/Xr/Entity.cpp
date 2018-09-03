@@ -41,7 +41,7 @@ namespace
 Entity::Entity(const utf8 &name) :
 	mParent(),
 	mName(name),
-	mVisible(true),
+	mVisibleSpecified(true),
 	mVisibleGlobal(true),
 	mIsClipped(false),
 	mBoundingBoxGesture
@@ -124,7 +124,7 @@ void Entity::SetParent(shared_ptr<Entity> parent)
 
 		if (parent)
 		{
-			mVisibleGlobal = parent->mVisibleGlobal && mVisible;
+			mVisibleGlobal = parent->mVisibleGlobal && mVisibleSpecified;
 			parent->AddChild(shared_from_this());
 			mParentThemeChangedConnection = parent->AddThemeChangedHandler([this]() { OnThemeChanged(); });
 
@@ -276,35 +276,33 @@ mat<double, 4, 4> Entity::GetWorldToSelfTransformationMatrix() const
 		return mPose.GetParentToSelfTransformationMatrix();
 }
 
-/*
 bool Entity::GetVisible() const
 {
-	return mVisible;
+	return mVisibleGlobal;
 }
-*/
 
 bool Entity::GetSpecifiedVisible() const
 {
-	return mVisible;
+	return mVisibleSpecified;
 }
 
-void Entity::SetVisible(bool visible)
+void Entity::SetSpecifiedVisible(bool visible)
 {
-	if (mVisible != visible)
+	if (mVisibleSpecified != visible)
 	{
-		bool old = exchange(mVisible, visible);
+		bool old = exchange(mVisibleSpecified, visible);
 
 		UpdateVisibile();
-		mVisibleChanged(old, mVisible);
+		mVisibleChanged(old, mVisibleSpecified);
 	}
 }
 
 void Entity::UpdateVisibile()
 {
 	if (auto &&parentSp = GetParent())
-		mVisibleGlobal = parentSp->mVisibleGlobal && mVisible;
+		mVisibleGlobal = parentSp->mVisibleGlobal && mVisibleSpecified;
 	else
-		mVisibleGlobal = mVisible;
+		mVisibleGlobal = mVisibleSpecified;
 
 	if (mSceneNode)
 	{

@@ -8,6 +8,8 @@
 
 namespace Unicorn::Xr::detail::Parts
 {
+	class Proxy;
+
 	class InsideOutCube :
 		public MovableEntity
 	{
@@ -22,13 +24,12 @@ namespace Unicorn::Xr::detail::Parts
 			detail::Material GetMaterial() const;
 			void SetMaterial(detail::Material material);
 		protected:
-			virtual void HandleSceneChanged() override;
+			virtual void HandleThemeChanged() override;
 		private:
 			Geometry::Size mSize;
 			Material mMaterial;
 
-			Ogre::SceneNode *mOgreInner;
-			Ogre::Entity *mOgreEntity;
+			std::shared_ptr<Proxy> mProxy;
 	};
 
 	inline const Geometry::Size &InsideOutCube::GetSize() const

@@ -15,7 +15,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Parts;
 
 Proxy::Proxy() :
-	Proxy({1.0, 1.0, 1.0})
+	Proxy({ 1.0, 1.0, 1.0 })
 {
 }
 
@@ -33,7 +33,7 @@ void Proxy::SetScale(const vec<double, 3> &scale)
 {
 	mScale = scale;
 
-	if (GetSceneNode())
+	if (mOgreInner)
 		mOgreInner->setScale(X(mScale), Y(mScale), Z(mScale));
 }
 
@@ -41,7 +41,7 @@ void Proxy::SetMesh(const shared_ptr<Ogre::Mesh> &mesh)
 {
 	mMesh = mesh;
 
-	if (mOgreEntity)
+	if (mOgreInner)
 	{
 		auto theme = GetTheme();
 
@@ -58,6 +58,7 @@ void Proxy::SetMesh(const shared_ptr<Ogre::Mesh> &mesh)
 		else
 			mOgreEntity->setMaterial(theme->GetTestMaterial());
 
+		mOgreEntity->setVisible(GetVisible());
 		mOgreInner->attachObject(mOgreEntity);
 	}
 }
@@ -91,6 +92,7 @@ void Proxy::HandleSceneChanged()
 		else
 			mOgreEntity->setMaterial(theme->GetTestMaterial());
 
+		mOgreEntity->setVisible(GetVisible());
 		mOgreInner->attachObject(mOgreEntity);
 	}
 	else

@@ -13,9 +13,13 @@ ExternalProject_Add(
 	
 	# Configure
 	SOURCE_DIR "${CMAKE_SOURCE_DIR}/external/icu4c"
-	CONFIGURE_COMMAND "${CMAKE_SOURCE_DIR}/external/icu4c/source/configure"
+	CONFIGURE_COMMAND "${CMAKE_SOURCE_DIR}/build/utils/WrapConfigure.bsh" "./configure"
 	
 	# Build
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/icu4c/source"
-	BUILD_COMMAND "make -C ${CMAKE_SOURCE_DIR}/external/icu4c/source"
+	BUILD_COMMAND "make"
+	
+	# Install (or rather, don't install)
+	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/icu4c/source"
+	INSTALL_COMMAND ":"
 )

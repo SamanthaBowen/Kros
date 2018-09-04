@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.1)
+
+set(CMAKE_TOOLCHAIN_FILE "../build/utils/unicorn.toolchain.cmake")
+
+ExternalProject_Add(
+	"boost"
+	
+	# Download
+	GIT_SUBMODULES boost
+	
+	# Configure
+	SOURCE_DIR "${CMAKE_SOURCE_DIR}/external/boost"
+	CONFIGURE_COMMAND "./bootstrap.sh"
+	
+	# Build
+	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/boost"
+	BUILD_COMMAND "./b2" toolset=clang cxxflags="-stdlib=libc++" linkflags="-stdlib=libc++" --with-atomic --with-chrono --with-iostreams --with-locale --with-system --with-thread
+	
+	# Install (or rather, don't install)
+	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/boost"
+	INSTALL_COMMAND ":"
+)

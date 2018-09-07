@@ -78,7 +78,7 @@ namespace Xr
 					Sources::WrapperSource<Flow::ContentFlow> mTextFlowSource;
 					Sources::WrapperSource<OverflowMode> mOverflowModeSource;
 
-					virtual void HandleSceneChanged() override;
+					void InitializeOgre();
 
 					virtual void HandleValueChanged(const std::optional<Utils::Text::utf8> &oldValue, const std::optional<Utils::Text::utf8> &newValue) override;
 					virtual void HandleThemeChanged() override;

@@ -21,11 +21,12 @@ using namespace Unicorn::Xr::Reference;
 HumanDummy::HumanDummy() :
 	MovableEntity("Human Dummy")
 {
+	InitializeOgre();
 }
 
-void HumanDummy::HandleSceneChanged()
+void HumanDummy::InitializeOgre()
 {
-	auto &&sceneNode = GetSceneNode();
+	const auto sceneNode = GetSceneNode();
 
 	/*constexpr double height = Human::Height::cMean;
 

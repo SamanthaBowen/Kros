@@ -85,13 +85,16 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 	mTextFlowSource(ContentFlow::LtrTtb),
 	mOverflowModeSource(OverflowMode::Scale)
 {
+	InitializeOgre();
+
 	UpdateAlignmentAll();
 
-	// TODO: mOgreText might get deleted by RemoveChild. Compensate.
+	// TODO: Should this be here?
+	UpdateOverflow();
+
 	mOgreText->SetCharacterHeight(GetCharacterHeight() / si::meters);
 	mOgreText->SetColour(Ogre::ColourValue::White);
 	mOgreText->SetLineHeightRatio(1);
-
 	mOgreText->SetText(optional<utf32>(TryGetValue()).value_or(U"<unreadable source>"));
 
 	mAlignmentSource.AddValueChangedHandler
@@ -129,8 +132,18 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 	);
 }
 
+void BasicTextFeature::InitializeOgre()
+{
+	auto sceneNode = GetSceneNode();
+
+	// TODO: Lock access to InnerSceneNode and OgreText.
+	mInnerSceneNode = sceneNode->createChildSceneNode();
+	mInnerSceneNode->attachObject(mOgreText.get());
+}
+
 any_text_iterator BasicTextFeature::GetCaretTextPosition(const vec<Length, 3> &spacePosition)
 {
+	// TODO: These if (mInnerSceneNode) checks are no longer necessary.
 	if (mInnerSceneNode)
 	{
 		Ogre::Vector3 spacePositionOgre(X(spacePosition) / si::meters, Y(spacePosition) / si::meters, Z(spacePosition) / si::meters);
@@ -347,19 +360,6 @@ void BasicTextFeature::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDire
 	caret->MoveTo(textPosition);
 }
 
-void BasicTextFeature::HandleSceneChanged()
-{
-	if (auto sceneNode = GetSceneNode())
-	{
-		mInnerSceneNode = sceneNode->createChildSceneNode();
-		mInnerSceneNode->attachObject(mOgreText.get());
-		UpdateAlignmentExternalOnly();
-		UpdateOverflow();
-	}
-	else
-		mInnerSceneNode = nullptr;
-}
-
 void BasicTextFeature::HandleValueChanged(const optional<utf8> &oldValue, const optional<utf8> &newValue)
 {
 	TextFeature::HandleValueChanged(oldValue, newValue);
@@ -397,65 +397,56 @@ void BasicTextFeature::UpdateAlignmentAll()
 
 	mOgreText->SetAlignment(Ogre::Vector2(X(v), Y(v)));
 
-	if (GetSceneNode())
-	{
-		const vec<double, 3> innerPosition =
-			{
-				X(GetSize())/2 * X(v) / si::meters,
-				Y(GetSize())/2 * Y(v) / si::meters,
-				Z(GetSize())/2 * Z(v) / si::meters
-			};
+	const vec<double, 3> innerPosition =
+		{
+			X(GetSize())/2 * X(v) / si::meters,
+			Y(GetSize())/2 * Y(v) / si::meters,
+			Z(GetSize())/2 * Z(v) / si::meters
+		};
 
-		mInnerSceneNode->setPosition(X(innerPosition), Y(innerPosition), Z(innerPosition));
-	}
+	mInnerSceneNode->setPosition(X(innerPosition), Y(innerPosition), Z(innerPosition));
 }
 
 void BasicTextFeature::UpdateAlignmentExternalOnly()
 {
-	if (GetSceneNode())
-	{
-		const auto v = mAlignmentSource.GetValue().GetXYZ(mTextFlowSource.GetValue());
+	const auto v = mAlignmentSource.GetValue().GetXYZ(mTextFlowSource.GetValue());
 
-		const vec<double, 3> innerPosition =
-			{
-				X(GetSize())/2 * X(v) / si::meters,
-				Y(GetSize())/2 * Y(v) / si::meters,
-				Z(GetSize())/2 * Z(v) / si::meters
-			};
+	const vec<double, 3> innerPosition =
+		{
+			X(GetSize())/2 * X(v) / si::meters,
+			Y(GetSize())/2 * Y(v) / si::meters,
+			Z(GetSize())/2 * Z(v) / si::meters
+		};
 
-		mInnerSceneNode->setPosition(X(innerPosition), Y(innerPosition), Z(innerPosition));
-	}
+	mInnerSceneNode->setPosition(X(innerPosition), Y(innerPosition), Z(innerPosition));
 }
 
 void BasicTextFeature::UpdateOverflow()
 {
 	if (mOverflowModeSource.GetValue() == OverflowMode::Scale)
 	{
-		if (GetSceneNode())
-		{
-			constexpr auto zeroLength = Length::from_value(0);
-			constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
-			const auto caretDepth = GetTheme()->GetCaretDepth();
+		constexpr auto zeroLength = Length::from_value(0);
+		constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
+		const auto caretDepth = GetTheme()->GetCaretDepth();
 
-			SetMinimumSize(zeroLength, zeroLength, caretDepth);
-			SetPreferredSize
-			(
-				max(mOgreText->GetCharacterWidth(' ')/2, mOgreText->GetMaxWidth()) * si::meters,
-				mOgreText->GetMaxHeight() * si::meters,
-				caretDepth
-			);
-			SetMaximumSize(infLength, infLength, caretDepth);
+		SetMinimumSize(zeroLength, zeroLength, caretDepth);
+		SetPreferredSize
+		(
+			max(mOgreText->GetCharacterWidth(' ')/2, mOgreText->GetMaxWidth()) * si::meters,
+			mOgreText->GetMaxHeight() * si::meters,
+			caretDepth
+		);
+		SetMaximumSize(infLength, infLength, caretDepth);
 
-			auto size = GetSize();
+		auto size = GetSize();
 
-			mInnerSceneNode->setScale
-			(
-				min<double>(1.0, X(size)/mOgreText->GetMaxWidth() / si::meters),
-				min<double>(1.0, Y(size)/mOgreText->GetMaxHeight() / si::meters),
-				1
-			);
+		mInnerSceneNode->setScale
+		(
+			min<double>(1.0, X(size)/mOgreText->GetMaxWidth() / si::meters),
+			min<double>(1.0, Y(size)/mOgreText->GetMaxHeight() / si::meters),
+			1
+		);
 
-			UpdateCarets();
-		}
+		UpdateCarets();
 	}
 }

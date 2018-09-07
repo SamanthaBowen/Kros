@@ -18,13 +18,7 @@ namespace Unicorn::Xr
 		public Entity
 	{
 		public:
-			/*!
-				\brief Construct
-
-				\param session The session.
-				\param sceneNode The OGRE scene node to attach to.
-			*/
-			Root(XrSession *session, Ogre::SceneNode *sceneNode);
+			Root();
 
 			// Let child system be public for Root.
 			using Entity::GetChildren;
@@ -37,11 +31,8 @@ namespace Unicorn::Xr
 
 			using Entity::InjectGesture;
 
-			virtual XrSession *GetSession() const override;
-
 			const detail::Theme &GetTheme() const;
 		private:
-			XrSession *mSession;
 			detail::Theme mTheme;
 
 			using Entity::SetParent;

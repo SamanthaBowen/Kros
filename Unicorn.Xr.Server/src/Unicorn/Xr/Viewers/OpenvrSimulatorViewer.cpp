@@ -153,12 +153,30 @@ OpenvrSimulatorViewer::OpenvrSimulatorViewer(Ogre::RenderWindow *monoWindow, con
 	// Initialize tracked devices.
 	for (unsigned int deviceIndex = 0; deviceIndex < vr::k_unMaxTrackedDeviceCount; ++deviceIndex)
 		AddDevice(deviceIndex);
+
+	InitializeOgre();
 }
 
 OpenvrSimulatorViewer::~OpenvrSimulatorViewer()
 {
 	vr::VR_Shutdown();
 	mOpenvrSystem = nullptr;
+}
+
+void OpenvrSimulatorViewer::InitializeOgre()
+{
+	// TODO: Lock access to Ogre Viewports and Cameras.
+
+	auto sceneNode = GetSceneNode();
+	auto cameraNode = sceneNode->createChildSceneNode();
+	cameraNode->lookAt(Ogre::Vector3(0, 0, -256), Ogre::Node::TransformSpace::TS_PARENT);
+
+	mViewportMono = unique_ptr<Ogre::Viewport>(InitializeEye(*cameraNode, *mRenderTargetMono, &mCameraMono));
+	mViewportLeft = InitializeEye(*cameraNode, *mRenderTargetLeft, &mCameraLeft);
+	mViewportRight = InitializeEye(*cameraNode, *mRenderTargetRight, &mCameraRight);
+
+	mCameraLeft->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
+	mCameraRight->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
 }
 
 void OpenvrSimulatorViewer::Update()
@@ -323,20 +341,6 @@ shared_ptr<Measurer> OpenvrSimulatorViewer::GetGeolocationMeasurer()
 	return mGeolocationMeasurer;
 }
 
-void OpenvrSimulatorViewer::HandleSceneChanged()
-{
-	auto sceneNode = GetSceneNode();
-	auto cameraNode = sceneNode->createChildSceneNode();
-	cameraNode->lookAt(Ogre::Vector3(0, 0, -256), Ogre::Node::TransformSpace::TS_PARENT);
-
-	mViewportMono = unique_ptr<Ogre::Viewport>(InitializeEye(*cameraNode, *mRenderTargetMono, &mCameraMono));
-	mViewportLeft = InitializeEye(*cameraNode, *mRenderTargetLeft, &mCameraLeft);
-	mViewportRight = InitializeEye(*cameraNode, *mRenderTargetRight, &mCameraRight);
-
-	mCameraLeft->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
-	mCameraRight->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
-}
-
 void OpenvrSimulatorViewer::AddDevice(uint32_t index)
 {
 	if (!mTrackedEntities[index])
@@ -389,5 +393,6 @@ void OpenvrSimulatorViewer::HandleOpenvrEvent(const vr::VREvent_t &event)
 				controller->HandleOpenvrEvent(event.eventType, event.data.controller);
 		}
 			break;
+		// TODO: vr::VREvent_HideRenderModels and vr::VREvent_ShowRenderModels
 	}
 }

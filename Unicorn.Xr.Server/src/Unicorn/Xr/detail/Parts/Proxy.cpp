@@ -24,9 +24,40 @@ Proxy::Proxy(const vec<double, 3> &scale) :
 	mScale(scale),
 	mMesh(nullptr),
 	mMaterial(nullptr),
-	mOgreInner(nullptr),
 	mOgreEntity(nullptr)
 {
+	InitializeOgre();
+}
+
+void Proxy::InitializeOgre()
+{
+	// TODO: Lock access to OgreInner and OgreEntity.
+
+	auto sceneNode = GetSceneNode();
+
+	auto theme = GetTheme();
+
+	const auto defaultMesh = theme->GetCubeMesh();
+	const auto defaultMaterial = theme->GetTestMaterial();
+
+	mOgreInner = sceneNode->createChildSceneNode();
+	mOgreInner->setScale(X(mScale), Y(mScale), Z(mScale));
+
+	if (mMesh)
+		mOgreEntity = mOgreInner->getCreator()->createEntity(mMesh);
+	else if (defaultMesh)
+		mOgreEntity = mOgreInner->getCreator()->createEntity(defaultMesh);
+
+	if (mOgreEntity)
+	{
+		if (mMaterial)
+			mOgreEntity->setMaterial(mMaterial);
+		else if (defaultMaterial)
+			mOgreEntity->setMaterial(defaultMaterial);
+
+		mOgreInner->attachObject(mOgreEntity);
+		mOgreEntity->setVisible(GetVisible());
+	}
 }
 
 void Proxy::SetScale(const vec<double, 3> &scale)
@@ -41,60 +72,64 @@ void Proxy::SetMesh(const shared_ptr<Ogre::Mesh> &mesh)
 {
 	mMesh = mesh;
 
-	if (mOgreInner)
-	{
-		auto theme = GetTheme();
+	auto theme = GetTheme();
+	const auto defaultMesh = theme->GetCubeMesh();
+	const auto defaultMaterial = theme->GetTestMaterial();
 
-		mOgreInner->detachObject(mOgreEntity);
-		delete mOgreEntity;
+	{
+		// TODO: static Entity::GetOgreSceneManager()
+		auto sceneManager = GetSceneNode()->getCreator();
+
+		if (mOgreEntity)
+		{
+			mOgreInner->detachObject(mOgreEntity);
+			sceneManager->destroyMovableObject(mOgreEntity);
+			mOgreEntity = nullptr;
+		}
 
 		if (mMesh)
 			mOgreEntity = mOgreInner->getCreator()->createEntity(mMesh);
-		else
-			mOgreEntity = mOgreInner->getCreator()->createEntity(theme->GetCubeMesh());
+		else if (defaultMesh)
+			mOgreEntity = mOgreInner->getCreator()->createEntity(defaultMesh);
 
-		if (mMaterial)
-			mOgreEntity->setMaterial(mMaterial);
-		else
-			mOgreEntity->setMaterial(theme->GetTestMaterial());
+		if (mOgreEntity)
+		{
+			if (mMaterial)
+				mOgreEntity->setMaterial(mMaterial);
+			else if (defaultMaterial)
+				mOgreEntity->setMaterial(defaultMaterial);
 
-		mOgreEntity->setVisible(GetVisible());
-		mOgreInner->attachObject(mOgreEntity);
+			mOgreInner->attachObject(mOgreEntity);
+			mOgreEntity->setVisible(GetVisible());
+		}
 	}
 }
 
 void Proxy::SetMaterial(const shared_ptr<Ogre::Material> &material)
 {
+	const auto defaultMaterial = GetTheme()->GetTestMaterial();
+
 	mMaterial = material;
 
 	if (mOgreEntity)
-		mOgreEntity->setMaterial(material);
+	{
+		if (mMaterial)
+			mOgreEntity->setMaterial(material);
+		else if (defaultMaterial)
+			mOgreEntity->setMaterial(defaultMaterial);
+	}
 }
 
-void Proxy::HandleSceneChanged()
+void Proxy::HandleThemeChanged()
 {
-	auto sceneNode = GetSceneNode();
+	auto theme = GetTheme();
 
-	if (sceneNode)
-	{
-		auto theme = GetTheme();
+	const auto defaultMesh = theme->GetCubeMesh();
+	const auto defaultMaterial = theme->GetTestMaterial();
 
-		mOgreInner = sceneNode->createChildSceneNode();
-		mOgreInner->setScale(X(mScale), Y(mScale), Z(mScale));
+	if (!mMesh)
+		SetMesh(mMesh);
 
-		if (mMesh)
-			mOgreEntity = mOgreInner->getCreator()->createEntity(mMesh);
-		else
-			mOgreEntity = mOgreInner->getCreator()->createEntity(theme->GetCubeMesh());
-
-		if (mMaterial)
-			mOgreEntity->setMaterial(mMaterial);
-		else
-			mOgreEntity->setMaterial(theme->GetTestMaterial());
-
-		mOgreEntity->setVisible(GetVisible());
-		mOgreInner->attachObject(mOgreEntity);
-	}
-	else
-		mOgreInner = nullptr;
+	if (mOgreEntity && defaultMaterial && !mMaterial)
+		mOgreEntity->setMaterial(defaultMaterial);
 }

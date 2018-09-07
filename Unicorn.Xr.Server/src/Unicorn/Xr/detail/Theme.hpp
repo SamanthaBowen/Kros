@@ -96,6 +96,8 @@ namespace Unicorn::Xr
 				Ogre::MeshPtr mMeshWireCube;
 
 				Theme();
+
+				// TODO: Don't take in the SceneManager as a parameter.
 				Theme(Ogre::SceneManager *sceneManager);
 
 				const Ogre::MaterialPtr &GetMaterial(detail::Material material) const;

@@ -10,6 +10,7 @@
 #include <boost/signals2/signal.hpp>
 
 #include <Unicorn/Utils/auto_shared.hpp>
+#include <Unicorn/Utils/locked_ptr.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Pose.hpp"
@@ -106,7 +107,6 @@ namespace Unicorn::Xr
 
 			virtual ~Entity();
 
-			virtual XrSession *GetSession() const;		//!< \return The XR session that this entity is participating in.
 			std::shared_ptr<Root> GetRoot();			//!< \return The Root this entity is a direct or indirect child of.
 
 			/*!
@@ -299,9 +299,6 @@ namespace Unicorn::Xr
 
 			void OnThemeChanged();
 
-			void UpdateSceneNodes();
-			void InvalidateSceneNodes();
-
 			// HACK: TODO: Allow 3rd-party programmer clipping with a proper API.
 		protected:
 			bool GetIsClipped() const;
@@ -311,9 +308,7 @@ namespace Unicorn::Xr
 			void UpdateClipBoxes();
 		private:
 
-			Ogre::SceneNode *GetSceneNode();
-			Ogre::SceneManager *GetSceneManager();
-			virtual void HandleSceneChanged() {}
+			Utils::locked_ptr<Ogre::SceneNode> GetSceneNode();
 	};
 
 	inline const std::unordered_set<std::shared_ptr<Entity>> &Entity::GetChildren() const

@@ -1,18 +1,21 @@
 #include "Root.hpp"
 
+#include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
+
+#include "XrSession.hpp"
 
 using namespace std;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Gestures;
 
-Root::Root(XrSession *session, Ogre::SceneNode *sceneNode) :
+Root::Root() :
 	Entity("Root"),
-	mSession(session),
-	mTheme(sceneNode->getCreator())
+	// TODO: Can we get away with bypassing the lock for Theme?
+	mTheme(XrSession::GetInstance().GetOgreSceneManager().get())
 {
-	mSceneNode = sceneNode;
+	XrSession::GetInstance().GetOgreSceneManager()->getRootSceneNode()->addChild(mSceneNode);
 
 	AddParentChangedHandler
 	(
@@ -22,11 +25,6 @@ Root::Root(XrSession *session, Ogre::SceneNode *sceneNode) :
 				throw logic_error("Root can not have a parent.");
 		}
 	);
-}
-
-XrSession *Root::GetSession() const
-{
-	return mSession;
 }
 
 const detail::Theme &Root::GetTheme() const

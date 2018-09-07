@@ -24,8 +24,7 @@ namespace Openvr
 		public:
 			bool GetIsAutoVisibility() const;
 			void SetIsAutoVisibility(bool isAutoVisibility);
-		protected:
-			virtual void HandleSceneChanged() override;
+
 		private:
 			bool mIsAutoVisibility;
 
@@ -40,6 +39,8 @@ namespace Openvr
 			Ogre::Entity *mOgreEntity;
 
 			OpenvrRenderModel(std::shared_ptr<OpenvrTrackedEntity> trackedEntity, const std::string &renderModelName, const std::optional<std::string> &componentName);
+
+			void InitializeOgre();
 
 			int32_t GetTextureId();
 			void SetTextureId(int32_t textureId);

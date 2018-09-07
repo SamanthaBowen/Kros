@@ -53,8 +53,6 @@ namespace Viewers
 			) override;
 
 			std::shared_ptr<Aux::Geolocation::Measurer> GetGeolocationMeasurer();
-		protected:
-			virtual void HandleSceneChanged() override;
 		private:
 			std::shared_ptr<Aux::Geolocation::Measurer> mGeolocationMeasurer;
 
@@ -81,6 +79,8 @@ namespace Viewers
 				std::shared_ptr<Input::TextController> mXrTextController;
 			private:
 				std::shared_ptr<Widgets::TextCaret> mXrCaret;
+
+			void InitializeOgre();
 
 			void AddDevice(uint32_t index);
 			void HandleOpenvrEvent(const vr::VREvent_t &event);

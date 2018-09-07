@@ -2,12 +2,15 @@
 #define Unicorn_Xr_XrSession_hpp
 
 #include <memory>
+#include <mutex>
 
 #include <boost/qvm/vec.hpp>
 
 #include <OgreString.h>
 #include <OgreFrameListener.h>
 #include <OgreRenderObjectListener.h>
+
+#include <Unicorn/Utils/locked_ptr.hpp>
 
 #include "Geolocation/Earth.hpp"
 
@@ -27,6 +30,7 @@ namespace OIS
 
 namespace Unicorn::Xr
 {
+	class Entity;
 	class Root;
 	class Cursor;
 
@@ -48,7 +52,12 @@ namespace Unicorn::Xr
 	class XrSession :
 		private Ogre::FrameListener, private Ogre::RenderObjectListener
 	{
+		friend Xr::Entity;
+		friend Xr::Root;
+
 		public:
+			static XrSession &GetInstance();
+
 			XrSession();
 			~XrSession();
 
@@ -62,6 +71,9 @@ namespace Unicorn::Xr
 			*/
 			void Stop();
 		private:
+			static XrSession *sInstance;
+
+			std::recursive_mutex mOgreMutex;
 			std::unique_ptr<Ogre::Root> mOgreRoot;
 			Ogre::String mConfigResources;
 			Ogre::String mConfigPlugins;
@@ -79,6 +91,8 @@ namespace Unicorn::Xr
 
 			bool SetupOgreAndOis();
 			bool SetupXr();
+
+			Utils::locked_ptr<Ogre::SceneManager> GetOgreSceneManager();
 
 			virtual bool frameStarted(const Ogre::FrameEvent& evt) override;
 			virtual bool frameRenderingQueued(const Ogre::FrameEvent& evt) override;

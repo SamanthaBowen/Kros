@@ -69,8 +69,6 @@ namespace Unicorn::Xr
 				std::shared_ptr<Widgets::TextCaret> GetCaret();
 
 				std::shared_ptr<Aux::Geolocation::Measurer> GetGeolocationMeasurer();
-			protected:
-				virtual void HandleSceneChanged() override;
 			private:
 				enum class MouseMode
 				{
@@ -111,6 +109,8 @@ namespace Unicorn::Xr
 				boost::units::quantity<boost::units::si::velocity> mTopSpeed;
 
 				Aux::Clipboards::Clipboard mClipboard;
+
+				void InitializeOgre();
 
 				void SetMouseMode(MouseMode mouseMode);
 

@@ -10,8 +10,8 @@ namespace Unicorn::Xr::Reference
 	{
 		public:
 			HumanDummy();
-		protected:
-			virtual void HandleSceneChanged() override;
+		private:
+			void InitializeOgre();
 	};
 }
 

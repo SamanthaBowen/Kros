@@ -256,6 +256,26 @@ OpenvrRenderModel::OpenvrRenderModel(shared_ptr<OpenvrTrackedEntity> trackedEnti
 	}
 	else
 		mComponentRenderModelName = mRenderModelName;
+
+	InitializeOgre();
+}
+
+void OpenvrRenderModel::InitializeOgre()
+{
+	// TODO: Lock access to OgreInner and OgreEntity.
+
+	const auto sceneNode = GetSceneNode();
+
+	mOgreInner = sceneNode->createChildSceneNode();
+	mOgreEntity = sceneNode->getCreator()->createEntity(GetRenderModelMesh(mComponentRenderModelName));
+
+	if (mTextureId >= 0)
+	{
+		if (auto material = GetRenderModelMaterial(mTextureId))
+			mOgreEntity->setMaterial(material);
+	}
+
+	mOgreInner->attachObject(mOgreEntity);
 }
 
 bool OpenvrRenderModel::GetIsAutoVisibility() const
@@ -291,25 +311,6 @@ void OpenvrRenderModel::SetTextureId(int32_t textureId)
 			// TODO: Easier management of internal OGRE entities.
 			// TODO: mOgreEntity->setVisible(this->GetCalcuatedVisible());
 		}
-	}
-}
-
-void OpenvrRenderModel::HandleSceneChanged()
-{
-	mOgreEntity = nullptr;
-
-	if (auto &&sceneNode = GetSceneNode())
-	{
-		mOgreInner = sceneNode->createChildSceneNode();
-		mOgreEntity = sceneNode->getCreator()->createEntity(GetRenderModelMesh(mComponentRenderModelName));
-
-		if (mTextureId >= 0)
-		{
-			if (auto material = GetRenderModelMaterial(mTextureId))
-				mOgreEntity->setMaterial(material);
-		}
-
-		mOgreInner->attachObject(mOgreEntity);
 	}
 }
 

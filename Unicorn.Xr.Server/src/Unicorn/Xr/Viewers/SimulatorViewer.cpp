@@ -122,6 +122,8 @@ SimulatorViewer::SimulatorViewer
 	Ogre::WindowEventUtilities::addWindowEventListener(mWindow, this);
 
 	Ogre::Root::getSingleton().addFrameListener(this);
+
+	InitializeOgre();
 }
 
 SimulatorViewer::~SimulatorViewer()
@@ -131,6 +133,27 @@ SimulatorViewer::~SimulatorViewer()
 		windowClosed(mWindow);
 		mWindow->destroy();
 	}
+}
+
+void SimulatorViewer::InitializeOgre()
+{
+	auto sceneNode = GetSceneNode();
+
+	mCameraMono = sceneNode->getCreator()->createCamera("Camera");
+	mCameraMono->setNearClipDistance(0.001);
+
+	auto cameraNode = sceneNode->createChildSceneNode();
+	cameraNode->lookAt(Ogre::Vector3(0, 0, -256), Ogre::Node::TransformSpace::TS_PARENT);
+	cameraNode->attachObject(mCameraMono);
+
+	mWindow->removeAllViewports();
+	mViewportMono = unique_ptr<Ogre::Viewport>(mWindow->addViewport(mCameraMono));
+	mViewportMono->setBackgroundColour(Ogre::ColourValue(0, 0, 0));
+
+	mCameraMono->setAspectRatio
+	(
+		Ogre::Real(mViewportMono->getActualWidth()) / Ogre::Real(mViewportMono->getActualHeight())
+	);
 }
 
 void SimulatorViewer::Update()
@@ -171,27 +194,6 @@ shared_ptr<TextCaret> SimulatorViewer::GetCaret()
 shared_ptr<Measurer> SimulatorViewer::GetGeolocationMeasurer()
 {
 	return mGeolocationMeasurer;
-}
-
-void SimulatorViewer::HandleSceneChanged()
-{
-	auto sceneNode = GetSceneNode();
-
-	mCameraMono = sceneNode->getCreator()->createCamera("Camera");
-	mCameraMono->setNearClipDistance(0.001);
-
-	auto cameraNode = sceneNode->createChildSceneNode();
-	cameraNode->lookAt(Ogre::Vector3(0, 0, -256), Ogre::Node::TransformSpace::TS_PARENT);
-	cameraNode->attachObject(mCameraMono);
-
-	mWindow->removeAllViewports();
-	mViewportMono = unique_ptr<Ogre::Viewport>(mWindow->addViewport(mCameraMono));
-	mViewportMono->setBackgroundColour(Ogre::ColourValue(0, 0, 0));
-
-	mCameraMono->setAspectRatio
-	(
-		Ogre::Real(mViewportMono->getActualWidth()) / Ogre::Real(mViewportMono->getActualHeight())
-	);
 }
 
 void SimulatorViewer::SetMouseMode(MouseMode mouseMode)
@@ -370,8 +372,7 @@ bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 	switch (arg.key)
 	{
 		case KC_ESCAPE:
-			if (auto session = GetSession())
-				session->Stop();
+			XrSession::GetInstance().Stop();
 			break;
 		case KeyCode::KC_RSHIFT:
 			SetMouseMode(MouseMode::Freelook);

@@ -45,6 +45,8 @@ using namespace boost::units;
 
 using namespace OIS;
 
+using namespace Unicorn::Utils;
+
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
@@ -52,21 +54,28 @@ using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Viewers;
 
-template <typename T>
-constexpr const T &clamp(const T &val, const T &low, const T &high)
+XrSession *XrSession::sInstance;
+
+XrSession &XrSession::GetInstance()
 {
-	return max(low, min(val, high));
+	return *sInstance;
 }
 
 XrSession::XrSession() :
 	mShutdown(false)
 {
+	if (sInstance)
+		throw logic_error("Only one XR session can be created.");
+	else
+		sInstance = this;
+
 	SetupOgreAndOis();
 	SetupXr();
 }
 
 XrSession::~XrSession()
 {
+	sInstance = nullptr;
 }
 
 bool XrSession::SetupOgreAndOis()
@@ -144,9 +153,7 @@ bool XrSession::SetupXr()
 	ogreNode->setPosition(0, -64, -64);
 	ogreNode->attachObject(ogreEntity);*/
 
-	Ogre::SceneNode* xrRootNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
-	xrRootNode->setPosition(0, 0, 0);
-	mXrRoot = yield_shared(new Xr::Root(this, xrRootNode));
+	mXrRoot = yield_shared(new Xr::Root());
 	mXrRoot->AddChild(mXrViewer);
 
 	auto playground = yield_shared(new Xr::Tests::Playground(mEarth, mXrViewer));
@@ -182,6 +189,11 @@ bool XrSession::Run()
 void XrSession::Stop()
 {
 	mShutdown = true;
+}
+
+locked_ptr<Ogre::SceneManager> XrSession::GetOgreSceneManager()
+{
+	return locked_ptr(mSceneManager, mOgreMutex);
 }
 
 bool XrSession::frameStarted(const Ogre::FrameEvent& evt)

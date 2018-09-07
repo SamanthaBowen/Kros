@@ -10,6 +10,7 @@
 #include <OgreSceneNode.h>
 
 #include "Root.hpp"
+#include "XrSession.hpp"
 #include "detail/ClipNode.hpp"
 #include "detail/Theme.hpp"
 #include "Flow/ContentFlow.hpp"
@@ -19,6 +20,7 @@ using namespace std;
 
 using namespace boost::qvm;
 
+using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
@@ -55,8 +57,15 @@ Entity::Entity(const utf8 &name) :
 		zeroLength, zeroLength, zeroLength
 	),
 	mClipNode(nullptr),
-	mSceneNode(nullptr)
+	mSceneNode(XrSession::GetInstance().GetOgreSceneManager()->createSceneNode())
 {
+	// TODO: Is this needed?
+	{
+		const auto sceneNode = GetSceneNode();
+
+		sceneNode->setPosition(0, 0, 0);
+		sceneNode->setOrientation(Ogre::Quaternion(1.0, 0.0, 0.0, 0.0));
+	}
 }
 
 Entity::~Entity()
@@ -67,14 +76,22 @@ Entity::~Entity()
 
 	if (mIsClipped)
 		delete mClipNode;
-}
 
-XrSession *Entity::GetSession() const
-{
-	if (auto parent = GetParent())
-		return parent->GetSession();
-	else
-		return nullptr;
+	{
+		const auto sceneNode = GetSceneNode();
+		const auto sceneManager = sceneNode->getCreator();
+
+		// Destroy and remove all attached Ogre objects.
+		auto &&objectIter = sceneNode->getAttachedObjectIterator();
+		while (objectIter.hasMoreElements())
+			sceneManager->destroyMovableObject(objectIter.getNext());
+		sceneNode->detachAllObjects();
+
+		// Remove, but don't destory all children, since the child Unicorn Entities still assume that their OGRE scene nodes are valid.
+		sceneNode->removeAllChildren();
+
+		sceneManager->destroySceneNode(sceneNode.get());
+	}
 }
 
 shared_ptr<Entity> Entity::GetParent() const
@@ -116,7 +133,7 @@ void Entity::SetParent(shared_ptr<Entity> parent)
 
 		if (oldParent)
 		{
-			mVisibleGlobal = true;
+			mVisibleGlobal = mVisibleSpecified;
 			mParentAbsolutePoseChangedConnection.disconnect();
 			mParentThemeChangedConnection.disconnect();
 			oldParent->RemoveChild(shared_from_this());
@@ -138,7 +155,20 @@ void Entity::SetParent(shared_ptr<Entity> parent)
 				);
 		}
 
-		UpdateSceneNodes();
+		// Reparent Ogre scene node.
+		{
+			const auto sceneNode = GetSceneNode();
+			const auto parentSceneNodeOld = sceneNode->getParentSceneNode();
+
+			if (parentSceneNodeOld)
+				parentSceneNodeOld->removeChild(sceneNode.get());
+
+			if (parent)
+				parent->GetSceneNode()->addChild(sceneNode.get());
+		}
+
+		// TODO: Part of this function might have code redundant with the visibility calculation code earlier in this function.
+		UpdateVisibile();
 
 		mParentChanged(oldParent, parent);
 		OnThemeChanged();
@@ -186,13 +216,13 @@ void Entity::SetPose(const Pose &pose)
 
 	Pose oldPose = exchange(mPose, pose);
 	const Pose &newPose = mPose;
+	const auto newPositionInMeters = newPose.GetPositionInMeters();
 
-	if (mSceneNode)
 	{
-		const auto positionInMeters = pose.GetPositionInMeters();
+		const auto sceneNode = GetSceneNode();
 
-		mSceneNode->setPosition(Ogre::Vector3(X(positionInMeters), Y(positionInMeters), Z(positionInMeters)));
-		mSceneNode->setOrientation(Ogre::Quaternion(S(pose.Orientation), X(pose.Orientation), Y(pose.Orientation), Z(pose.Orientation)));
+		sceneNode->setPosition(Ogre::Vector3(X(newPositionInMeters), Y(newPositionInMeters), Z(newPositionInMeters)));
+		sceneNode->setOrientation(Ogre::Quaternion(S(pose.Orientation), X(pose.Orientation), Y(pose.Orientation), Z(pose.Orientation)));
 	}
 
 	mPoseChanged(oldPose, newPose);
@@ -210,9 +240,7 @@ void Entity::SetPose(const Pose &pose)
 Pose Entity::GetAbsolutePose() const
 {
 	if (auto parent = mParent.lock())
-	{
 		return parent->GetAbsolutePose().OffsetBy(mPose);
-	}
 	else
 		return mPose;
 }
@@ -304,58 +332,54 @@ void Entity::UpdateVisibile()
 	else
 		mVisibleGlobal = mVisibleSpecified;
 
-	if (mSceneNode)
 	{
-		if (mVisibleGlobal)
-		{
-			mSceneNode->setVisible(true);
+		const auto sceneNode = GetSceneNode();
 
-			for (auto &&child : mChildren)
-			{
-				if (child->mSceneNode)
-					child->UpdateVisibile();
-			}
-		}
-		else
-			mSceneNode->setVisible(false);
+		sceneNode->setVisible(mVisibleGlobal);
+
+		for (auto &&child : mChildren)
+			child->UpdateVisibile();
 	}
 }
 
-inline ContentFlow Calcuate(const Entity &entity, optional<ContentFlow> flow)
+namespace
 {
-	// TODO: Use Culture and don't just assume LtrTtb.
-
-	if (flow)
+	inline ContentFlow Calcuate(const Entity &entity, optional<ContentFlow> flow)
 	{
-		auto flowC = *flow;
+		// TODO: Use Culture and don't just assume LtrTtb.
 
-		if (flowC.Orientation == ContentOrientation::Auto)
-			flowC.Orientation = ContentOrientation::Horizontal;
-
-		switch (flowC.Orientation)
+		if (flow)
 		{
-			case ContentOrientation::Horizontal:
-				if (flowC.PrimaryLinearDirection == ContentLinearDirection::Auto)
-					flowC.PrimaryLinearDirection = ContentLinearDirection::Increasing;
-				if (flowC.SecondaryLinearDirection == ContentLinearDirection::Auto)
-					flowC.SecondaryLinearDirection = ContentLinearDirection::Decreasing;
-				break;
-			case ContentOrientation::Vertical:
-				if (flowC.PrimaryLinearDirection == ContentLinearDirection::Auto)
-					flowC.PrimaryLinearDirection = ContentLinearDirection::Decreasing;
-				if (flowC.SecondaryLinearDirection == ContentLinearDirection::Auto)
-					flowC.SecondaryLinearDirection = ContentLinearDirection::Increasing;
-				break;
-			case ContentOrientation::Auto:
-				break;
-		}
+			auto flowC = *flow;
 
-		return flowC;
+			if (flowC.Orientation == ContentOrientation::Auto)
+				flowC.Orientation = ContentOrientation::Horizontal;
+
+			switch (flowC.Orientation)
+			{
+				case ContentOrientation::Horizontal:
+					if (flowC.PrimaryLinearDirection == ContentLinearDirection::Auto)
+						flowC.PrimaryLinearDirection = ContentLinearDirection::Increasing;
+					if (flowC.SecondaryLinearDirection == ContentLinearDirection::Auto)
+						flowC.SecondaryLinearDirection = ContentLinearDirection::Decreasing;
+					break;
+				case ContentOrientation::Vertical:
+					if (flowC.PrimaryLinearDirection == ContentLinearDirection::Auto)
+						flowC.PrimaryLinearDirection = ContentLinearDirection::Decreasing;
+					if (flowC.SecondaryLinearDirection == ContentLinearDirection::Auto)
+						flowC.SecondaryLinearDirection = ContentLinearDirection::Increasing;
+					break;
+				case ContentOrientation::Auto:
+					break;
+			}
+
+			return flowC;
+		}
+		else if (auto parent = entity.GetParent())
+			return parent->GetFlow();
+		else
+			return ContentFlow::LtrTtb;
 	}
-	else if (auto parent = entity.GetParent())
-		return parent->GetFlow();
-	else
-		return ContentFlow::LtrTtb;
 }
 
 ContentFlow Entity::GetFlow() const
@@ -499,92 +523,10 @@ void Entity::OnThemeChanged()
 	mThemeChanged();
 }
 
-Ogre::SceneNode *Entity::GetSceneNode()
+locked_ptr<Ogre::SceneNode> Entity::GetSceneNode()
 {
-	return mSceneNode;
-}
-
-Ogre::SceneManager *Entity::GetSceneManager()
-{
-	return mSceneNode ? mSceneNode->getCreator() : nullptr;
-}
-
-void Entity::UpdateSceneNodes()
-{
-	shared_ptr<Entity> parent = mParent.lock();
-
-	Ogre::SceneManager *sceneManagerOld = GetSceneManager();
-	Ogre::SceneManager *sceneManagerNew = parent ? parent->GetSceneManager() : nullptr;
-
-	if (sceneManagerOld == sceneManagerNew)
-	{
-		if (mSceneNode)
-		{
-			auto &&snParentOld = mSceneNode->getParentSceneNode();
-
-			if (snParentOld)
-				snParentOld->removeChild(mSceneNode);
-
-			parent->mSceneNode->addChild(mSceneNode);
-			UpdateVisibile();
-		}
-	}
-	else
-	{
-		if (mSceneNode)
-		{
-			mSceneNode->removeAndDestroyAllChildren();
-
-			auto &&objectIter = mSceneNode->getAttachedObjectIterator();
-
-			while (objectIter.hasMoreElements())
-				sceneManagerOld->destroyMovableObject(objectIter.getNext());
-
-			mSceneNode->detachAllObjects();
-
-			auto &&snParent = mSceneNode->getParentSceneNode();
-
-			if (snParent)
-				snParent->removeChild(mSceneNode);
-
-			sceneManagerOld->destroySceneNode(mSceneNode);
-			InvalidateSceneNodes();
-		}
-
-		if (sceneManagerNew)
-		{
-			const auto positionInMeters = mPose.GetPositionInMeters();
-
-			mSceneNode =
-				parent->mSceneNode->createChildSceneNode
-				(
-					Ogre::Vector3(X(positionInMeters), Y(positionInMeters), Z(positionInMeters)),
-					Ogre::Quaternion(S(mPose.Orientation), X(mPose.Orientation), Y(mPose.Orientation), Z(mPose.Orientation))
-				);
-
-			HandleSceneChanged();
-			UpdateVisibile();
-		}
-		else
-		{
-			mSceneNode = nullptr;
-			HandleSceneChanged();
-		}
-
-		for (auto &&child : mChildren)
-			child->UpdateSceneNodes();
-	}
-}
-
-void Entity::InvalidateSceneNodes()
-{
-	mSceneNode = nullptr;
-
-	for (auto &&child : mChildren)
-	{
-		child->InvalidateSceneNodes();
-		child->HandleSceneChanged();
-	}
+	// TODO: Should we be using a GetOgreMutex function?
+	return locked_ptr(mSceneNode, XrSession::GetInstance().mOgreMutex);
 }
 
 namespace

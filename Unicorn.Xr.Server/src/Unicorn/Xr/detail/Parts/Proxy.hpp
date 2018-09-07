@@ -32,7 +32,7 @@ namespace Unicorn::Xr::detail
 				void SetMesh(const std::shared_ptr<Ogre::Mesh> &mesh);
 				void SetMaterial(const std::shared_ptr<Ogre::Material> &material);
 			protected:
-				virtual void HandleSceneChanged() override;
+				virtual void HandleThemeChanged() override;
 			private:
 				boost::qvm::vec<double, 3> mScale;
 				std::shared_ptr<Ogre::Mesh> mMesh;
@@ -40,6 +40,8 @@ namespace Unicorn::Xr::detail
 
 				Ogre::SceneNode *mOgreInner;
 				Ogre::Entity *mOgreEntity;
+
+				void InitializeOgre();
 		};
 
 		inline const boost::qvm::vec<double, 3> &Proxy::GetScale() const

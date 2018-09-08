@@ -118,6 +118,9 @@ SimulatorViewer::SimulatorViewer
 	mMouse->capture();
 	mMouse->setEventCallback(this);
 
+	// Lock Ogre.
+	const auto sceneNode = GetSceneNode();
+
 	windowResized(mWindow);
 	Ogre::WindowEventUtilities::addWindowEventListener(mWindow, this);
 
@@ -163,6 +166,9 @@ void SimulatorViewer::Update()
 
 double SimulatorViewer::GetAverageFps()
 {
+	// Lock Ogre.
+	const auto sceneNode = GetSceneNode();
+
 	return mWindow->getStatistics().avgFPS;
 }
 

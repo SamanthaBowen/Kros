@@ -66,12 +66,14 @@ namespace Xr
 					OverflowMode GetOverflowMode() const;
 					void SetOverflowMode(OverflowMode overflowMode);
 				protected:
-					std::unique_ptr<Xr::detail::MovableText> mOgreText;
-
 					virtual void MoveCaret(const std::shared_ptr<TextCaret> &caret, Flow::ContentDirection direction, Input::TextUnit unit) override;
 					virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
+
+					// TODO: Add public TextColorSource and protected IsMultiline so this function can be private.
+					Utils::locked_ptr<Xr::detail::MovableText> GetOgreText();
 				private:
-					Ogre::SceneNode *mInnerSceneNode;
+					Ogre::SceneNode *mOgreInner;
+					std::unique_ptr<Xr::detail::MovableText> mOgreText;
 
 					Sources::WrapperSource<Flow::ContentAlignment> mAlignmentSource;
 					Sources::WrapperSource<Geometry::Length> mCharacterHeightSource;
@@ -79,6 +81,7 @@ namespace Xr
 					Sources::WrapperSource<OverflowMode> mOverflowModeSource;
 
 					void InitializeOgre();
+					Utils::locked_ptr<Ogre::SceneNode> GetOgreInnerSceneNode() const;
 
 					virtual void HandleValueChanged(const std::optional<Utils::Text::utf8> &oldValue, const std::optional<Utils::Text::utf8> &newValue) override;
 					virtual void HandleThemeChanged() override;

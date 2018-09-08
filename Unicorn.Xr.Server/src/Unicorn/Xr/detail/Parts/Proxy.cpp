@@ -31,8 +31,6 @@ Proxy::Proxy(const vec<double, 3> &scale) :
 
 void Proxy::InitializeOgre()
 {
-	// TODO: Lock access to OgreInner and OgreEntity.
-
 	auto sceneNode = GetSceneNode();
 
 	auto theme = GetTheme();
@@ -64,8 +62,7 @@ void Proxy::SetScale(const vec<double, 3> &scale)
 {
 	mScale = scale;
 
-	if (mOgreInner)
-		mOgreInner->setScale(X(mScale), Y(mScale), Z(mScale));
+	GetOgreInnerSceneNode()->setScale(X(mScale), Y(mScale), Z(mScale));
 }
 
 void Proxy::SetMesh(const shared_ptr<Ogre::Mesh> &mesh)
@@ -111,12 +108,12 @@ void Proxy::SetMaterial(const shared_ptr<Ogre::Material> &material)
 
 	mMaterial = material;
 
-	if (mOgreEntity)
+	if (auto ogreEntity = GetOgreEntity())
 	{
 		if (mMaterial)
-			mOgreEntity->setMaterial(material);
+			ogreEntity->setMaterial(material);
 		else if (defaultMaterial)
-			mOgreEntity->setMaterial(defaultMaterial);
+			ogreEntity->setMaterial(defaultMaterial);
 	}
 }
 
@@ -130,6 +127,17 @@ void Proxy::HandleThemeChanged()
 	if (!mMesh)
 		SetMesh(mMesh);
 
-	if (mOgreEntity && defaultMaterial && !mMaterial)
-		mOgreEntity->setMaterial(defaultMaterial);
+	auto ogreEntity = GetOgreEntity();
+	if (ogreEntity && defaultMaterial && !mMaterial)
+		ogreEntity->setMaterial(defaultMaterial);
+}
+
+locked_ptr<Ogre::SceneNode> Proxy::GetOgreInnerSceneNode()
+{
+	return locked_ptr(GetSceneNode(), mOgreInner);
+}
+
+locked_ptr<Ogre::Entity> Proxy::GetOgreEntity()
+{
+	return locked_ptr(GetSceneNode(), mOgreEntity);
 }

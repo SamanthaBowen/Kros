@@ -41,6 +41,7 @@ namespace Openvr
 			OpenvrRenderModel(std::shared_ptr<OpenvrTrackedEntity> trackedEntity, const std::string &renderModelName, const std::optional<std::string> &componentName);
 
 			void InitializeOgre();
+			Utils::locked_ptr<Ogre::SceneNode> GetOgreInnerSceneNode();
 
 			int32_t GetTextureId();
 			void SetTextureId(int32_t textureId);

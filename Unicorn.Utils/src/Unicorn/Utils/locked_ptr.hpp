@@ -1,58 +1,130 @@
 #ifndef Unicorn_Utils_locked_ptr_hpp
 #define Unicorn_Utils_locked_ptr_hpp
 
+#include <memory>
 #include <mutex>
 
 namespace Unicorn::Utils
 {
-	template <typename T, typename Lock=std::unique_lock<std::recursive_mutex>>
-	class locked_ptr
+	template <typename Pointer, typename Lock>
+	class basic_locked_ptr
 	{
+		template <typename P2, typename L2>
+		friend class Utils::basic_locked_ptr;
+
 		public:
+			using element_type = typename std::pointer_traits<Pointer>::element_type;
 			using mutex_type = typename Lock::mutex_type;
 
-			locked_ptr(T *ptr, Lock &&lock);
-			locked_ptr(T *ptr, mutex_type &mutex);
+			basic_locked_ptr();
+			basic_locked_ptr(Pointer ptr, Lock &&lock);
+			basic_locked_ptr(Pointer ptr, mutex_type &mutex);
 
-			T &operator *() const;
-			T *operator ->() const;
+			// TODO: Document that this is the aliasing constructor.
+			template <typename P2>
+			basic_locked_ptr(basic_locked_ptr<P2, Lock> &&locked, Pointer ptr);
 
-			T *get() const;
+			explicit operator bool() const;
+
+			element_type &operator *() const;
+			element_type *operator ->() const;
+
+			const Pointer &get() const;
 		private:
-			T *mPtr;
+			Pointer mPtr;
 			Lock mLock;
+
+			Lock &&release_lock() &&;
 	};
 
-	template <typename T, typename Lock>
-	locked_ptr<T, Lock>::locked_ptr(T *ptr, Lock &&lock) :
-		mPtr(ptr),
+	template <typename T, typename Lock=std::unique_lock<std::recursive_mutex>>
+	class locked_ptr :
+		public basic_locked_ptr<T*, Lock>
+	{
+		public:
+			using element_type = typename basic_locked_ptr<T*, Lock>::element_type;
+			using mutex_type = typename basic_locked_ptr<T*, Lock>::mutex_type;
+
+			locked_ptr() = default;
+
+			inline locked_ptr(T *ptr, Lock &&lock) :
+				basic_locked_ptr<T*, Lock>(ptr, std::move(lock))
+			{
+			}
+
+			inline locked_ptr(T *ptr, mutex_type &mutex) :
+				basic_locked_ptr<T*, Lock>(ptr, mutex)
+			{
+			}
+
+			template <typename P2>
+			inline locked_ptr(basic_locked_ptr<P2, Lock> &&locked, T *ptr) :
+				basic_locked_ptr<T*, Lock>(std::move(locked), ptr)
+			{
+			}
+	};
+
+	template <typename T, typename Lock=std::unique_lock<std::recursive_mutex>>
+	using locked_unique_ptr = basic_locked_ptr<std::unique_ptr<T>, Lock>;
+
+	template <typename Pointer, typename Lock>
+	inline basic_locked_ptr<Pointer, Lock>::basic_locked_ptr() :
+		mPtr(nullptr),
+		mLock()
+	{
+	}
+
+	template <typename Pointer, typename Lock>
+	inline basic_locked_ptr<Pointer, Lock>::basic_locked_ptr(Pointer ptr, Lock &&lock) :
+		mPtr(std::move(ptr)),
 		mLock(std::move(lock))
 	{
 	}
 
-	template <typename T, typename Lock>
-	locked_ptr<T, Lock>::locked_ptr(T *ptr, mutex_type &mutex) :
-		mPtr(ptr),
+	template <typename Pointer, typename Lock>
+	inline basic_locked_ptr<Pointer, Lock>::basic_locked_ptr(Pointer ptr, mutex_type &mutex) :
+		mPtr(std::move(ptr)),
 		mLock(mutex)
 	{
 	}
 
-	template <typename T, typename Lock>
-	T &locked_ptr<T, Lock>::operator *() const
+	template <typename Pointer, typename Lock>
+	template <typename P2>
+	inline basic_locked_ptr<Pointer, Lock>::basic_locked_ptr(basic_locked_ptr<P2, Lock> &&locked, Pointer ptr) :
+		mPtr(std::move(ptr)),
+		mLock(std::move(locked).release_lock())
+	{
+	}
+
+	template <typename Pointer, typename Lock>
+	inline basic_locked_ptr<Pointer, Lock>::operator bool() const
+	{
+		return bool(mPtr);
+	}
+
+	template <typename Pointer, typename Lock>
+	inline typename basic_locked_ptr<Pointer, Lock>::element_type &basic_locked_ptr<Pointer, Lock>::operator *() const
 	{
 		return *mPtr;
 	}
 
-	template <typename T, typename Lock>
-	T *locked_ptr<T, Lock>::operator ->() const
+	template <typename Pointer, typename Lock>
+	inline typename basic_locked_ptr<Pointer, Lock>::element_type *basic_locked_ptr<Pointer, Lock>::operator ->() const
 	{
 		return mPtr;
 	}
 
-	template <typename T, typename Lock>
-	T *locked_ptr<T, Lock>::get() const
+	template <typename Pointer, typename Lock>
+	inline const Pointer &basic_locked_ptr<Pointer, Lock>::get() const
 	{
 		return mPtr;
+	}
+
+	template <typename Pointer, typename Lock>
+	inline Lock &&basic_locked_ptr<Pointer, Lock>::release_lock() &&
+	{
+		mPtr = nullptr;
+		return std::move(mLock);
 	}
 }
 

@@ -309,6 +309,7 @@ namespace Unicorn::Xr
 		private:
 
 			Utils::locked_ptr<Ogre::SceneNode> GetSceneNode();
+			Utils::locked_ptr<const Ogre::SceneNode> GetSceneNode() const;
 	};
 
 	inline const std::unordered_set<std::shared_ptr<Entity>> &Entity::GetChildren() const

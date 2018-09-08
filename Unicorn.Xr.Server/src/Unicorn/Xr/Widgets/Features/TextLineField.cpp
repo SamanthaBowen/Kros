@@ -33,7 +33,7 @@ TextLineField::TextLineField(const utf8 &name, const utf8 &value) :
 TextLineField::TextLineField(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	TextField(name, source)
 {
-	mOgreText->SetMultiline(false);
+	GetOgreText()->SetMultiline(false);
 }
 
 void TextLineField::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDirection direction, TextUnit unit)

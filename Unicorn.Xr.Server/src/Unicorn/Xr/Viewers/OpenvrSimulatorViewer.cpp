@@ -141,6 +141,9 @@ OpenvrSimulatorViewer::OpenvrSimulatorViewer(Ogre::RenderWindow *monoWindow, con
 	uint32_t width, height;
 	mOpenvrSystem->GetRecommendedRenderTargetSize(&width, &height);
 
+	// Lock Ogre.
+	const auto sceneNode = GetSceneNode();
+
 	mOgreTextureLeft = InitializeTexture(mOpenvrTextureLeft.get(), width, height);
 	mOgreTextureRight = InitializeTexture(mOpenvrTextureRight.get(), width, height);
 
@@ -305,6 +308,9 @@ void OpenvrSimulatorViewer::Update()
 
 double OpenvrSimulatorViewer::GetAverageFps()
 {
+	// Lock Ogre
+	const auto sceneNode = GetSceneNode();
+
 	return mRenderTargetMono->getStatistics().avgFPS;
 }
 

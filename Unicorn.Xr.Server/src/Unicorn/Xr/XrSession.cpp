@@ -165,7 +165,17 @@ bool XrSession::SetupXr()
 
 bool XrSession::Run()
 {
-	while (true)
+	/*
+	future<bool> ogreFuture;
+
+	{
+		promise<bool> ogrePromise;
+		ogreFuture = ogrePromise.get_future();
+		mThreadOgre = thread((void (XrSession::*)(promise<bool>&&))(&XrSession::RunOgre), this, move(ogrePromise));
+	}
+	*/
+
+	while (!mShutdown)
 	{
 		Ogre::WindowEventUtilities::messagePump();
 
@@ -181,7 +191,44 @@ bool XrSession::Run()
 			return false;
 	}
 
-	//mOgreRoot->startRendering();
+	//mThreadOgre.join();
+	//return ogreFuture.get();
+	return true;
+}
+
+// TODO: RunOgre functions are not used because multithreading is broken. Make multithreading work.
+
+void XrSession::RunOgre(std::promise<bool> &&promise)
+{
+	std::promise<bool> p = move(promise);
+
+	try
+	{
+		p.set_value(RunOgre());
+	}
+	catch (...)
+	{
+		p.set_exception(current_exception());
+	}
+}
+
+bool XrSession::RunOgre()
+{
+	while (!mShutdown)
+	{
+		scoped_lock lock { mOgreMutex };
+
+		if (!mOgreRoot->_fireFrameStarted())
+			return false;
+
+		if (!mOgreRoot->_fireFrameRenderingQueued())
+			return false;
+
+		mXrViewer->Update();
+
+		if (!mOgreRoot->_fireFrameEnded())
+			return false;
+	}
 
 	return true;
 }

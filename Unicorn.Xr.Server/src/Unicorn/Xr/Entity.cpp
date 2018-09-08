@@ -529,6 +529,12 @@ locked_ptr<Ogre::SceneNode> Entity::GetSceneNode()
 	return locked_ptr(mSceneNode, XrSession::GetInstance().mOgreMutex);
 }
 
+locked_ptr<const Ogre::SceneNode> Entity::GetSceneNode() const
+{
+	// TODO: Should we be using a GetOgreMutex function?
+	return locked_ptr((const Ogre::SceneNode *)(mSceneNode), XrSession::GetInstance().mOgreMutex);
+}
+
 namespace
 {
 	void UpdateClipBoxesImpl(Ogre::Renderable *renderable, const ClipNode *clip)
@@ -582,6 +588,5 @@ void Entity::UpdateClipBoxes()
 {
 	// This function should only be called when IsClipped is true.
 
-	if (mSceneNode)
-		UpdateClipBoxesImpl(mSceneNode, mClipNode);
+	UpdateClipBoxesImpl(GetSceneNode().get(), mClipNode);
 }

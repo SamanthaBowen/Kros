@@ -17,6 +17,7 @@ using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
 
+using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
@@ -47,7 +48,6 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const utf32 &value) :
 BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	TextFeature(name, source),
 	mOgreText(make_unique<MovableText>()),
-	mInnerSceneNode(nullptr),
 	mAlignmentSource
 	(
 		ContentAlignment
@@ -136,35 +136,31 @@ void BasicTextFeature::InitializeOgre()
 {
 	auto sceneNode = GetSceneNode();
 
-	// TODO: Lock access to InnerSceneNode and OgreText.
-	mInnerSceneNode = sceneNode->createChildSceneNode();
-	mInnerSceneNode->attachObject(mOgreText.get());
+	mOgreInner = sceneNode->createChildSceneNode();
+	mOgreInner->attachObject(mOgreText.get());
 }
 
 any_text_iterator BasicTextFeature::GetCaretTextPosition(const vec<Length, 3> &spacePosition)
 {
-	// TODO: These if (mInnerSceneNode) checks are no longer necessary.
-	if (mInnerSceneNode)
-	{
-		Ogre::Vector3 spacePositionOgre(X(spacePosition) / si::meters, Y(spacePosition) / si::meters, Z(spacePosition) / si::meters);
-		spacePositionOgre -= mInnerSceneNode->getPosition();
-		spacePositionOgre /= mInnerSceneNode->getScale();
+	const auto ogreInner = GetOgreInnerSceneNode();
 
-		pair<size_t, size_t> lineAndLineChar = mOgreText->GetCaretLineAndLineChar(spacePositionOgre);
+	Ogre::Vector3 spacePositionOgre(X(spacePosition) / si::meters, Y(spacePosition) / si::meters, Z(spacePosition) / si::meters);
+	spacePositionOgre -= ogreInner->getPosition();
+	spacePositionOgre /= ogreInner->getScale();
 
-		return
-			SourceTextIterator<utf8>(GetWrapperSource())
-				.offset(segment_type::Line, lineAndLineChar.first)
-				.offset(segment_type::Character, lineAndLineChar.second);
-	}
-	else
-		return SourceTextIterator<utf8>(GetWrapperSource());
+	// TODO: Use GetOgreText()?
+	pair<size_t, size_t> lineAndLineChar = mOgreText->GetCaretLineAndLineChar(spacePositionOgre);
+
+	return
+		SourceTextIterator<utf8>(GetWrapperSource())
+			.offset(segment_type::Line, lineAndLineChar.first)
+			.offset(segment_type::Character, lineAndLineChar.second);
 }
 
 vec<Length, 3> BasicTextFeature::GetCaretSpacePosition(const any_text_iterator &textPosition) const
 {
-	if (!mInnerSceneNode)
-		return { 0.0*m, 0.0*m, 0.0*m };
+	const auto ogreInner = GetOgreInnerSceneNode();
+	// TODO: Use GetOgreText()?
 
 	Ogre::Vector3 resultOgre;
 
@@ -192,8 +188,8 @@ vec<Length, 3> BasicTextFeature::GetCaretSpacePosition(const any_text_iterator &
 			);
 	}
 
-	resultOgre *= mInnerSceneNode->getScale();
-	resultOgre += mInnerSceneNode->getPosition();
+	resultOgre *= ogreInner->getScale();
+	resultOgre += ogreInner->getPosition();
 
 	vec<Length, 3> result;
 
@@ -206,7 +202,8 @@ vec<Length, 3> BasicTextFeature::GetCaretSpacePosition(const any_text_iterator &
 
 Length BasicTextFeature::GetFontSize(const any_text_iterator &textPosition) const
 {
-	return GetCharacterHeight() * (mInnerSceneNode ? mInnerSceneNode->getScale().y : 1.0);
+	// TODO: Record scale so we don't have to get a locked pointer to Ogre object.
+	return GetCharacterHeight() * GetOgreInnerSceneNode()->getScale().y;
 }
 
 ContentFlow BasicTextFeature::GetTextDirectionAt(const any_text_iterator &textPosition) const
@@ -364,7 +361,7 @@ void BasicTextFeature::HandleValueChanged(const optional<utf8> &oldValue, const 
 {
 	TextFeature::HandleValueChanged(oldValue, newValue);
 
-	mOgreText->SetText(newValue ? utf32(*newValue) : U"<unreadable source>");
+	GetOgreText()->SetText(newValue ? utf32(*newValue) : U"<unreadable source>");
 	UpdateOverflow();
 }
 
@@ -385,7 +382,7 @@ void BasicTextFeature::HandleThemeChanged()
 	{
 		if (auto fontMaterial = theme->GetFontMaterial())
 		{
-			mOgreText->SetFontAndMaterial(font, fontMaterial);
+			GetOgreText()->SetFontAndMaterial(font, fontMaterial);
 			UpdateOverflow();
 		}
 	}
@@ -393,6 +390,9 @@ void BasicTextFeature::HandleThemeChanged()
 
 void BasicTextFeature::UpdateAlignmentAll()
 {
+	// TODO: Use GetOgreText()?
+	const auto ogreInner = GetOgreInnerSceneNode();
+
 	const auto v = mAlignmentSource.GetValue().GetXYZ(mTextFlowSource.GetValue());
 
 	mOgreText->SetAlignment(Ogre::Vector2(X(v), Y(v)));
@@ -404,7 +404,7 @@ void BasicTextFeature::UpdateAlignmentAll()
 			Z(GetSize())/2 * Z(v) / si::meters
 		};
 
-	mInnerSceneNode->setPosition(X(innerPosition), Y(innerPosition), Z(innerPosition));
+	ogreInner->setPosition(X(innerPosition), Y(innerPosition), Z(innerPosition));
 }
 
 void BasicTextFeature::UpdateAlignmentExternalOnly()
@@ -418,13 +418,16 @@ void BasicTextFeature::UpdateAlignmentExternalOnly()
 			Z(GetSize())/2 * Z(v) / si::meters
 		};
 
-	mInnerSceneNode->setPosition(X(innerPosition), Y(innerPosition), Z(innerPosition));
+	GetOgreInnerSceneNode()->setPosition(X(innerPosition), Y(innerPosition), Z(innerPosition));
 }
 
 void BasicTextFeature::UpdateOverflow()
 {
 	if (mOverflowModeSource.GetValue() == OverflowMode::Scale)
 	{
+		// TODO: Use GetOgreText()?
+		const auto ogreInner = GetOgreInnerSceneNode();
+
 		constexpr auto zeroLength = Length::from_value(0);
 		constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 		const auto caretDepth = GetTheme()->GetCaretDepth();
@@ -440,7 +443,7 @@ void BasicTextFeature::UpdateOverflow()
 
 		auto size = GetSize();
 
-		mInnerSceneNode->setScale
+		ogreInner->setScale
 		(
 			min<double>(1.0, X(size)/mOgreText->GetMaxWidth() / si::meters),
 			min<double>(1.0, Y(size)/mOgreText->GetMaxHeight() / si::meters),
@@ -449,4 +452,14 @@ void BasicTextFeature::UpdateOverflow()
 
 		UpdateCarets();
 	}
+}
+
+locked_ptr<Ogre::SceneNode> BasicTextFeature::GetOgreInnerSceneNode() const
+{
+	return locked_ptr(GetSceneNode(), mOgreInner);
+}
+
+locked_ptr<MovableText> BasicTextFeature::GetOgreText()
+{
+	return locked_ptr(GetSceneNode(), mOgreText.get());
 }

@@ -42,6 +42,9 @@ namespace Unicorn::Xr::detail
 				Ogre::Entity *mOgreEntity;
 
 				void InitializeOgre();
+
+				Utils::locked_ptr<Ogre::SceneNode> GetOgreInnerSceneNode();
+				Utils::locked_ptr<Ogre::Entity> GetOgreEntity();
 		};
 
 		inline const boost::qvm::vec<double, 3> &Proxy::GetScale() const

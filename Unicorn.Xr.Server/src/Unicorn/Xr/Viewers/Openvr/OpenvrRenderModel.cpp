@@ -27,6 +27,8 @@
 
 using namespace std;
 using namespace boost::qvm;
+using namespace Unicorn::Utils;
+
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Viewers::Openvr;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -262,8 +264,6 @@ OpenvrRenderModel::OpenvrRenderModel(shared_ptr<OpenvrTrackedEntity> trackedEnti
 
 void OpenvrRenderModel::InitializeOgre()
 {
-	// TODO: Lock access to OgreInner and OgreEntity.
-
 	const auto sceneNode = GetSceneNode();
 
 	mOgreInner = sceneNode->createChildSceneNode();
@@ -295,6 +295,8 @@ int32_t OpenvrRenderModel::GetTextureId()
 
 void OpenvrRenderModel::SetTextureId(int32_t textureId)
 {
+	const auto ogreInner = GetOgreInnerSceneNode();
+
 	mTextureId = textureId;
 
 	if (mOgreEntity)
@@ -305,9 +307,9 @@ void OpenvrRenderModel::SetTextureId(int32_t textureId)
 			mOgreEntity->setMaterial(material);
 		else
 		{
-			mOgreInner->removeAndDestroyAllChildren();
+			ogreInner->removeAndDestroyAllChildren();
 			mOgreEntity = mOgreInner->getCreator()->createEntity(GetRenderModelMesh(mComponentRenderModelName));
-			mOgreInner->attachObject(mOgreEntity);
+			ogreInner->attachObject(mOgreEntity);
 			// TODO: Easier management of internal OGRE entities.
 			// TODO: mOgreEntity->setVisible(this->GetCalcuatedVisible());
 		}
@@ -344,14 +346,21 @@ void OpenvrRenderModel::Update()
 		Ogre::Matrix4 ogreLocalMatrix = ToOgre(componentState.mTrackingToComponentLocal) * Ogre::Quaternion(Ogre::Degree(180), Ogre::Vector3::UNIT_Y);
 		SetPose(ToXrPose(ogreLocalMatrix));
 
+		const auto ogreInner = GetOgreInnerSceneNode();
+
 		if (mOgreEntity)
 		{
 			auto ogreModelMatrix = ogreLocalMatrix.inverse() * ToOgre(componentState.mTrackingToComponentRenderModel);
 			auto ogreModelPosition = ogreModelMatrix.getTrans();
 			auto ogreModelOrientation = ogreModelMatrix.extractQuaternion();
 
-			mOgreInner->setPosition(ogreModelPosition);
-			mOgreInner->setOrientation(ogreModelOrientation);
+			ogreInner->setPosition(ogreModelPosition);
+			ogreInner->setOrientation(ogreModelOrientation);
 		}
 	}
+}
+
+locked_ptr<Ogre::SceneNode> OpenvrRenderModel::GetOgreInnerSceneNode()
+{
+	return locked_ptr(GetSceneNode(), mOgreInner);
 }

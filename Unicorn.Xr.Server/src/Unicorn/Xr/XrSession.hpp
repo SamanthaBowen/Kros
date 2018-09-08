@@ -1,8 +1,11 @@
 #ifndef Unicorn_Xr_XrSession_hpp
 #define Unicorn_Xr_XrSession_hpp
 
+#include <atomic>
+#include <future>
 #include <memory>
 #include <mutex>
+#include <thread>
 
 #include <boost/qvm/vec.hpp>
 
@@ -87,10 +90,14 @@ namespace Unicorn::Xr
 			std::shared_ptr<Viewers::Viewer> mXrViewer;
 			std::shared_ptr<Root> mXrRoot;
 
-			bool mShutdown;
+			std::thread mThreadOgre;
+			std::atomic_bool mShutdown;
 
 			bool SetupOgreAndOis();
 			bool SetupXr();
+
+			void RunOgre(std::promise<bool> &&promise);
+			bool RunOgre();
 
 			Utils::locked_ptr<Ogre::SceneManager> GetOgreSceneManager();
 

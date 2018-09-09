@@ -1,9 +1,7 @@
 cmake_minimum_required(VERSION 3.1)
 
-set(CMAKE_TOOLCHAIN_FILE "../build/utils/unicorn.toolchain.cmake")
+file(GLOB_RECURSE UnicornUtils_Src "${PROJECT_SOURCE_DIR}/Unicorn.Utils/src/*.cpp")
+add_library("Unicorn.Utils" SHARED ${UnicornUtils_Src})
 
-project("Unicorn C++ Utils" CXX)
-
-file(GLOB_RECURSE UnicornUtils_Src "${PROJECT_SOURCE_DIR}/src/*.cpp")
-add_library("unicorn-utils" SHARED ${UnicornUtils_Src})
-target_include_directories("unicorn-utils" PRIVATE "${PROJECT_SOURCE_DIR}/src")
+set_target_properties("Unicorn.Utils" PROPERTIES PREFIX "")
+target_include_directories("Unicorn.Utils" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Utils/src")

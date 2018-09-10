@@ -1,3 +1,6 @@
+# Project Files
 /.settings/
+
+# Binary Output Files
 /Debug/
 /Release/

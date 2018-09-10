@@ -12,3 +12,7 @@ project("Unicorn" CXX)
 add_compile_options(-std=c++17)
 
 add_subdirectory("Unicorn.Utils")
+add_subdirectory("Unicorn.Aux/Clipboards.Server")
+add_subdirectory("Unicorn.Aux/Editing.Server")
+add_subdirectory("Unicorn.Aux/Geolocation.Server")
+add_subdirectory("Unicorn.Aux/Graphics/Colors.Client")

@@ -4,8 +4,13 @@
 .project
 .cproject
 
-# Visual Studios and VS Code Project Files
+# Visual Studios Project Files
 .vs/
+*.sln
+*.csproj
+*.csproj.user
+
+# VS Code Project Files
 .vscode/
 
 # Binary Output Files

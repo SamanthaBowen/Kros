@@ -1,6 +1,11 @@
-cmake_minimum_required(VERSION, 3.1)
+cmake_minimum_required(VERSION 3.1)
 
-project("Unicorn Aux Clipboard Server" CXX)
+file(GLOB_RECURSE UnicornAuxEditSrv_Src "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Editing.Server/src/*.cpp")
+add_library("Unicorn.Aux.Editing.Server" SHARED ${UnicornAuxEditSrv_Src})
 
-file(GLOB UnicornAuxClipboardSrv_Src "src/.cpp")
-add_library("unicorn-aux-clipboard-server" SHARED UnicornAuxClipboardSrv_Src)
+set_target_properties("Unicorn.Aux.Editing.Server" PROPERTIES PREFIX "")
+
+target_include_directories("Unicorn.Aux.Editing.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Editing.Server/src")
+target_include_directories("Unicorn.Aux.Editing.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Utils/src")
+
+target_link_libraries("Unicorn.Aux.Editing.Server" "Unicorn.Utils")

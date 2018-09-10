@@ -60,7 +60,7 @@ namespace Unicorn::Utils::ObservableContainers
 	};
 
 	template <typename Key, typename Hash, typename KeyEqual, typename Allocator>
-	void observable_unordered_set<Key, Hash, KeyEqual, Allocator>::capacity() const
+	size_type observable_unordered_set<Key, Hash, KeyEqual, Allocator>::capacity() const
 	{
 		return mInternal.max_load_factor()*mInternal.bucket_count();
 	}

@@ -482,6 +482,8 @@ size_t utf8::length(segment_type segmentType) const
 		}
 			break;
 	}
+
+	throw invalid_argument("Internal Unicorn Error: Invalid Enum Value");
 }
 
 utf8 utf8::substr(const text_iterator &first, const text_iterator &last) const
@@ -936,6 +938,8 @@ size_t utf16::length(segment_type segmentType) const
 		}
 			break;
 	}
+
+	throw invalid_argument("Internal Unicorn Error: Invalid Enum Value");
 }
 
 utf16 utf16::substr(const text_iterator &first, const text_iterator &last) const
@@ -1339,6 +1343,8 @@ size_t utf32::length(segment_type segmentType) const
 		}
 			break;
 	}
+
+	throw invalid_argument("Internal Unicorn Error: Invalid Enum Value");
 }
 
 utf32 utf32::substr(const text_iterator &first, const text_iterator &last) const

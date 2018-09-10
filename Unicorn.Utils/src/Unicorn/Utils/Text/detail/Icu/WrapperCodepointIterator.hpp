@@ -223,6 +223,8 @@ namespace Unicorn::Utils::Text::detail::Icu
 				mInnerCurrent.offset(segment_type::CodePoint, delta);
 				return pos = end + delta;
 		}
+
+		throw std::invalid_argument("Internal Unicorn Error: Invalid Enum Value");
 	}
 
 	template <typename TextIterator>

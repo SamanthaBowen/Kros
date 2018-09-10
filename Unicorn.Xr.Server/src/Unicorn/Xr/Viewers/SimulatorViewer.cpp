@@ -377,10 +377,10 @@ bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 {
 	switch (arg.key)
 	{
-		case KC_ESCAPE:
+		case KeyCode::KC_ESCAPE:
 			XrSession::GetInstance().Stop();
 			break;
-		case KeyCode::KC_RSHIFT:
+		case KeyCode::KC_DECIMAL:
 			SetMouseMode(MouseMode::Freelook);
 			break;
 			break;
@@ -467,7 +467,7 @@ bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 
 bool SimulatorViewer::keyReleased(const KeyEvent &arg)
 {
-	if (arg.key == KeyCode::KC_RSHIFT)
+	if (arg.key == KeyCode::KC_DECIMAL)
 		SetMouseMode(MouseMode::Cursor);
 
 	return true;
@@ -545,6 +545,7 @@ void SimulatorViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
 			case KeyCode::KC_NUMPAD7:
 			case KeyCode::KC_NUMPAD8:
 			case KeyCode::KC_NUMPAD9:
+			case KeyCode::KC_DECIMAL:
 				return;
 			case KeyCode::KC_V:
 				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))

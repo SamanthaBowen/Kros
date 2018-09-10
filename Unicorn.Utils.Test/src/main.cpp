@@ -4,7 +4,7 @@
 
 #include "Unicorn/Utils/cloneable.hpp"
 #include "Unicorn/Utils/equatable.hpp"
-#include "Unicorn/Utils/poly.hpp"
+#include "Unicorn/Utils/poly_any.hpp"
 #include "Unicorn/Utils/Macros/CloneableMacros.hpp"
 #include "Unicorn/Utils/Macros/HashableMacros.hpp"
 
@@ -131,42 +131,42 @@ bool TestClone()
 	return true;
 }
 
-bool TestPoly()
+bool TestPolyAny()
 {
-	cout << "### Testing Poly ###" << endl;
+	cout << "### Testing Poly Any ###" << endl;
 
 	cout << "- Copy and Move Value Construct -" << endl;
-	poly<A> cm0 = A(1001);
-	poly<Base> cm1 = (const A &)cm0;
+	poly_any<A> cm0 = A(1001);
+	poly_any<Base> cm1 = (const A &)cm0;
 	cout << "TODO: Assert A 1001 == " << ((Base &)(cm0)).to_string() << endl;
 	cout << "TODO: Assert A 1001 == " << ((Base &)(cm1)).to_string() << endl;
 
 	cout << "- Construct from Unique Ptr -" << endl;
-	poly<Base> itemA(make_unique<A>());
+	poly_any<Base> itemA(make_unique<A>());
 
 	cout << "- Move Construct -" << endl;
-	poly<Base> itemB(poly<B>(make_unique<B>()));
+	poly_any<Base> itemB(poly_any<B>(make_unique<B>()));
 
 	cout << "- Readonly Access -" << endl;
-	cout << "TODO: Assert A == " << ((const Base &)((const poly<Base> &)(itemA))).to_string() << endl;
-	cout << "TODO: Assert B == " << ((const Base &)((const poly<Base> &)(itemB))).to_string() << endl;
+	cout << "TODO: Assert A == " << ((const Base &)((const poly_any<Base> &)(itemA))).to_string() << endl;
+	cout << "TODO: Assert B == " << ((const Base &)((const poly_any<Base> &)(itemB))).to_string() << endl;
 
 	cout << "- Regular Access -" << endl;
 	cout << "TODO: Assert A == " << ((Base &)(itemA)).to_string() << endl;
 	cout << "TODO: Assert B == " << ((Base &)(itemB)).to_string() << endl;
 
 	cout << "- Compare -" << endl;
-	cout << "TODO: Assert " << (poly<A>(A(42)) == A(42)) << endl;
-	cout << "TODO: Assert " << (poly<A>(A(42)) == poly<A>(A(42))) << endl;
-	cout << "TODO: Assert " << (poly<Base>(A(42)) == poly<Base>(A(42))) << endl;
-	cout << "TODO: Assert " << (poly<Base>(A(42)) == A(42)) << endl;
-	cout << "TODO: Assert " << (poly<A>(A(42)) != poly<A>(A(47))) << endl;
-	cout << "TODO: Assert " << (poly<A>(A(42)) != A(47)) << endl;
-	cout << "TODO: Assert " << (poly<Base>(A(42)) != poly<Base>(B())) << endl;
-	cout << "TODO: Assert " << (poly<Base>(A(42)) != B()) << endl;
+	cout << "TODO: Assert " << (poly_any<A>(A(42)) == A(42)) << endl;
+	cout << "TODO: Assert " << (poly_any<A>(A(42)) == poly_any<A>(A(42))) << endl;
+	cout << "TODO: Assert " << (poly_any<Base>(A(42)) == poly_any<Base>(A(42))) << endl;
+	cout << "TODO: Assert " << (poly_any<Base>(A(42)) == A(42)) << endl;
+	cout << "TODO: Assert " << (poly_any<A>(A(42)) != poly_any<A>(A(47))) << endl;
+	cout << "TODO: Assert " << (poly_any<A>(A(42)) != A(47)) << endl;
+	cout << "TODO: Assert " << (poly_any<Base>(A(42)) != poly_any<Base>(B())) << endl;
+	cout << "TODO: Assert " << (poly_any<Base>(A(42)) != B()) << endl;
 
 	cout << "- Swaps -" << endl;
-	//void swap(poly<T> &other)
+	//void swap(poly_any<T> &other)
 	swap(itemA, itemB);
 	itemA.swap(itemB);
 	swap(itemA, itemB);
@@ -175,8 +175,8 @@ bool TestPoly()
 	swap(itemA, itemB);
 
 	cout << "- Hashes -" << endl;
-	cout << "TODO: Assert " << std::hash<Base>()(A()) << " == " << std::hash<poly<Base>>()(itemA) << endl;
-	cout << "TODO: Assert " << std::hash<Base>()(B()) << " == " << std::hash<poly<Base>>()(itemB) << endl;
+	cout << "TODO: Assert " << std::hash<Base>()(A()) << " == " << std::hash<poly_any<Base>>()(itemA) << endl;
+	cout << "TODO: Assert " << std::hash<Base>()(B()) << " == " << std::hash<poly_any<Base>>()(itemB) << endl;
 
 	// TODO: Use proper unit test stuff.
 	cout << endl;
@@ -186,7 +186,7 @@ bool TestPoly()
 int main()
 {
 	//TestClone();
-	//TestPoly();
+	//TestPolyAny();
 	//TestEvents();
 	//TestText();
 	TestObservableContainers();

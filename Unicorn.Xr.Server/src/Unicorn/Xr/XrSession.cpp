@@ -134,6 +134,7 @@ bool XrSession::SetupOgreAndOis()
 
 bool XrSession::SetupXr()
 {
+	mXrRoot = yield_shared(new Xr::Root());
 	mEarth = yield_shared(new Xr::Geolocation::Earth());
 
 	mXrViewer = yield_shared(new Xr::Viewers::SimulatorViewer(mWindow, mInputManager, mEarth));
@@ -153,7 +154,6 @@ bool XrSession::SetupXr()
 	ogreNode->setPosition(0, -64, -64);
 	ogreNode->attachObject(ogreEntity);*/
 
-	mXrRoot = yield_shared(new Xr::Root());
 	mXrRoot->AddChild(mXrViewer);
 
 	auto playground = yield_shared(new Xr::Tests::Playground(mEarth, mXrViewer));

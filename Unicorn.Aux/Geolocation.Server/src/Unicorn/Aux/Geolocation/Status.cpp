@@ -26,7 +26,10 @@ namespace
 			rotx_quat(pi);
 	}
 
-	// https://math.stackexchange.com/questions/175191/normal-to-ellipse-and-angle-at-major-axis
+	/*
+		Uses mathematical ideas from
+		https://math.stackexchange.com/questions/175191/normal-to-ellipse-and-angle-at-major-axis
+	*/
 
 	quat<double> GetLocalQuat(const Wgs &wgs)
 	{

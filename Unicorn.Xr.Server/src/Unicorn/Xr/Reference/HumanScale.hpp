@@ -13,6 +13,11 @@ namespace Unicorn::Xr::Reference
 			and that those countries contain humans too.
 		*/
 
+		/*
+			Data from CDC and NASA are "work[s] of the United States Government", so they
+			are in the public domain.
+		*/
+
 		namespace Height
 		{
 			// https://www.cdc.gov/nchs/fastats/body-measurements.htm

@@ -25,7 +25,10 @@ namespace
 	}
 }
 
-// https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles
+/*
+	Uses mathematical ideas from
+	https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles
+*/
 
 EulerAngle::EulerAngle(const quat<double> &q)
 {

@@ -152,12 +152,18 @@ namespace Colors
 {
 	inline CieXYZ::CieXYZ(const Color &color)
 	{
-		// https://www.w3.org/Graphics/Color/sRGB.html
+		/*
+			Uses standard from
+			https://www.w3.org/Graphics/Color/sRGB.html
+		*/
 		constexpr CieXYZ red = CiexyY(0.64, 0.33, 1.0);
 		constexpr CieXYZ green = CiexyY(0.30, 0.60, 1.0);
 		constexpr CieXYZ blue = CiexyY(0.15, 0.06, 1.0);
 
-		// http://www.brucelindbloom.com/index.html?Eqn_RGB_XYZ_Matrix.html
+		/*
+			Uses mathematical ideas from
+			http://www.brucelindbloom.com/index.html?Eqn_RGB_XYZ_Matrix.html
+		*/
 
 		boost::qvm::mat<float, 3, 3> m
 		{
@@ -180,12 +186,18 @@ namespace Colors
 
 	inline CieXYZ::operator Color() const
 	{
-		// https://www.w3.org/Graphics/Color/sRGB.html
+		/*
+			Uses standard from
+			https://www.w3.org/Graphics/Color/sRGB.html
+		*/
 		constexpr CieXYZ red = CiexyY(0.64, 0.33, 1.0);
 		constexpr CieXYZ green = CiexyY(0.30, 0.60, 1.0);
 		constexpr CieXYZ blue = CiexyY(0.15, 0.06, 1.0);
 
-		// http://www.brucelindbloom.com/index.html?Eqn_RGB_XYZ_Matrix.html
+		/*
+			Uses mathematical ideas from
+			http://www.brucelindbloom.com/index.html?Eqn_RGB_XYZ_Matrix.html
+		*/
 
 		boost::qvm::mat<float, 3, 3> m
 		{

@@ -563,7 +563,16 @@ void XrSession::notifyRenderSingleObject
 	auto vertexProgramArgs = pass->getVertexProgramParameters();
 	vertexProgramArgs->setNamedConstant("clipPlanesCount", clipPlanesCount);
 
-	// Magic from https://forums.ogre3d.org/viewtopic.php?f=2&t=82892
+	/*
+		Each of the follow is possibly from https://forums.ogre3d.org/viewtopic.php?f=2&t=82892
+		 * To use
+GpuProgramParameters::_findNamedConstantDefinition together
+GpuProgramParameters::_writeRawConstants to set the data for an array shader uniform variable.
+		 * Using Ogre::SceneManager::_markGpuParamsDirty to make sure the params were updated.
+
+		My judgment as a non-lawyer is that the following usage of the two does not violate any copyright
+		that may apply to the forum posts at the given web address.
+	*/
 	auto clipPlanesDefinition = vertexProgramArgs->_findNamedConstantDefinition("clipPlanes", false);
 	const auto clipPlanesDefSize = clipPlanesDefinition->elementSize * clipPlanesDefinition->arraySize;
 

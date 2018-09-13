@@ -11,8 +11,11 @@ namespace Graphics
 {
 namespace Colors
 {
-	// http://www.color.org/ICC1V42.pdf
-	// https://www.w3.org/Graphics/Color/sRGB.html
+	/*
+		Uses standards from
+		http://www.color.org/ICC1V42.pdf
+		https://www.w3.org/Graphics/Color/sRGB.html
+	*/
 
 	namespace Illuminants
 	{

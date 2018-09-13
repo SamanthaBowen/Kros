@@ -18,22 +18,16 @@ namespace Unicorn
 {
 namespace Xr
 {
-	namespace detail
-	{
-	namespace Parts
+	class Viewer;
+
+	namespace detail::Parts
 	{
 		class Cube;
-	}
 	}
 
 	namespace Gestures
 	{
 		class RelativeGrab;
-	}
-
-	namespace Viewers
-	{
-		class Viewer;
 	}
 
 	namespace Widgets
@@ -60,14 +54,14 @@ namespace Xr
 			public:
 				TextCaret
 				(
-					const std::shared_ptr<Viewers::Viewer> &viewer,
+					const std::shared_ptr<Viewer> &viewer,
 					const std::shared_ptr<Features::TextFeatureBase> &textFeature,
 					const boost::qvm::vec<Geometry::Length, 3> &spacePosition
 				);
 
 				TextCaret
 				(
-					const std::shared_ptr<Viewers::Viewer> &viewer,
+					const std::shared_ptr<Viewer> &viewer,
 					const std::shared_ptr<Features::TextFeatureBase> &textFeature,
 					Utils::Text::any_text_iterator textPosition
 				);
@@ -76,7 +70,7 @@ namespace Xr
 
 				void RemoveSelf();
 
-				std::shared_ptr<Viewers::Viewer> GetViewer() const;
+				std::shared_ptr<Viewer> GetViewer() const;
 				Utils::Text::any_text_iterator GetTextPosition() const;
 
 				template <typename Func>
@@ -101,7 +95,7 @@ namespace Xr
 					void(const Utils::Text::any_text_iterator &newIter)
 				> mTextPositionChanged;
 
-				std::shared_ptr<Viewers::Viewer> mViewer;
+				std::shared_ptr<Viewer> mViewer;
 				std::shared_ptr<Features::TextFeatureBase> mText;
 				Utils::Text::any_text_iterator mTextPosition;
 				std::shared_ptr<detail::Parts::Cube> mCube;
@@ -126,6 +120,6 @@ namespace Xr
 }
 
 #include "TextSelection.hpp"
-#include "Unicorn/Xr/Viewers/Viewer.hpp"
+#include "Unicorn/Xr/Viewer.hpp"
 
 #endif

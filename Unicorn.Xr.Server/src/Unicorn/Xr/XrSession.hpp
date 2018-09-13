@@ -14,6 +14,7 @@
 #include <OgreRenderObjectListener.h>
 
 #include <Unicorn/Utils/locked_ptr.hpp>
+#include <Unicorn/Utils/Threadsafe/threadsafe_queue.hpp>
 
 #include "Geolocation/Earth.hpp"
 
@@ -36,17 +37,13 @@ namespace Unicorn::Xr
 	class Entity;
 	class Root;
 	class Cursor;
+	class Viewer;
 
 	namespace Gestures
 	{
 		class AbsolutePointing;
 		class AbsoluteTouch;
 		class AbsoluteGrab;
-	}
-
-	namespace Viewers
-	{
-		class Viewer;
 	}
 
 	/*!
@@ -57,6 +54,7 @@ namespace Unicorn::Xr
 	{
 		friend Xr::Entity;
 		friend Xr::Root;
+		friend Xr::Viewer;
 
 		public:
 			static XrSession &GetInstance();
@@ -64,17 +62,20 @@ namespace Unicorn::Xr
 			XrSession();
 			~XrSession();
 
-			/*!
-				\brief Enter a loop that will run until the session is stopped.
-			*/
-			bool Run();
+			void WaitForStop();
 
 			/*!
 				\brief Stop the session's execution loop.
 			*/
 			void Stop();
+
+			template <typename Func, typename... Args>
+			std::future<std::invoke_result_t<Func, Args...>> InvokeOnUiThread(Func &&func, Args&&... args);
 		private:
 			static XrSession *sInstance;
+
+			std::thread mThreadUi;
+			Utils::Threadsafe::threadsafe_queue<std::function<void()>> mUiInvokes;
 
 			std::recursive_mutex mOgreMutex;
 			std::unique_ptr<Ogre::Root> mOgreRoot;
@@ -87,15 +88,18 @@ namespace Unicorn::Xr
 			OIS::InputManager* mInputManager;
 
 			std::shared_ptr<Xr::Geolocation::Earth> mEarth;
-			std::shared_ptr<Viewers::Viewer> mXrViewer;
 			std::shared_ptr<Root> mXrRoot;
+			std::vector<Viewer*> mViewers;
 
 			std::thread mThreadOgre;
 			std::atomic_bool mShutdown;
 
+			void InvokeOnUiThreadImpl(std::function<void()> func);
+
 			bool SetupOgreAndOis();
 			bool SetupXr();
 
+			bool RunUi();
 			void RunOgre(std::promise<bool> &&promise);
 			bool RunOgre();
 
@@ -113,6 +117,32 @@ namespace Unicorn::Xr
 				bool suppressRenderStateChanges
 			) override;
 	};
+
+	template <typename Func, typename... Args>
+	inline std::future<std::invoke_result_t<Func, Args...>> XrSession::InvokeOnUiThread(Func &&func, Args&&... args)
+	{
+		std::promise<std::invoke_result_t<Func, Args...>> promise;
+		auto future = promise.get_future();
+
+		// NOTE: Tried to directly capture the args in bulk, but variadic capture with initializers doesn't seem to be available.
+		std::tuple<Args...> argsTuple { std::forward<Args>(args)... };
+
+		InvokeOnUiThreadImpl
+		(
+			[p { std::move(promise) }, f { std::forward<Func>(func) }, at { std::move(argsTuple) }]
+			()
+			{
+				try
+				{
+					p.set_value(f(std::move(at)));
+				}
+				catch (...)
+				{
+					p.set_exception(std::current_exception());
+				}
+			}
+		);
+	}
 }
 
 #endif

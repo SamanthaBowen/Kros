@@ -7,7 +7,6 @@ using namespace std;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Viewers;
 
 Touch::Touch(const shared_ptr<Viewer> &viewer) :
 	Gesture(viewer)

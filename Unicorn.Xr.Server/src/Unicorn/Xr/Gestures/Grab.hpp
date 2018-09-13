@@ -33,7 +33,7 @@ namespace Unicorn::Xr::Gestures
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
 			boost::signals2::signal<void (Geometry::Length, Geometry::Length)> mRadiusChanged;
 
-			Grab(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
+			Grab(const std::shared_ptr<Viewer> &viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
 
 			virtual void Propogate(std::shared_ptr<Entity> entity) override;
 		private:
@@ -46,8 +46,8 @@ namespace Unicorn::Xr::Gestures
 		public Grab
 	{
 		public:
-			AbsoluteGrab(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
-			AbsoluteGrab(const std::shared_ptr<Viewers::Viewer> &viewer, const Pose &pose, Geometry::Length radius);
+			AbsoluteGrab(const std::shared_ptr<Viewer> &viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
+			AbsoluteGrab(const std::shared_ptr<Viewer> &viewer, const Pose &pose, Geometry::Length radius);
 
 			void SetSphere(const Geometry::Sphere &sphere);
 			void SetOrientation(const boost::qvm::quat<double> &orientation);

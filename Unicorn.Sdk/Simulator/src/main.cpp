@@ -10,7 +10,9 @@ int main()
 	cout << "Dear Princess Celestia," << endl;
 
 	XrSession session;
-	session.Run();
 
+	cout << "XR Session Started" << endl;
+
+	session.WaitForStop();
 	return 0;
 }

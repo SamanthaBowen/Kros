@@ -240,7 +240,5 @@ namespace Unicorn::Utils::Threadsafe
 			}
 	};
 }
-}
-}
 
 #endif

@@ -8,7 +8,6 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Viewers;
 
 Grab::Grab(const shared_ptr<Viewer> &viewer, const Sphere &sphere, const quat<double> &orientation) :
 	Gesture(viewer),

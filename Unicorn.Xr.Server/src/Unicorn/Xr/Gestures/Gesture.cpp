@@ -6,7 +6,6 @@ using namespace std;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Viewers;
 
 Gesture::Gesture(const shared_ptr<Viewer> &viewer) :
 	mViewer(viewer),

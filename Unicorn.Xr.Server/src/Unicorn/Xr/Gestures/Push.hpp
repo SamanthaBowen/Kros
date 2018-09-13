@@ -26,8 +26,8 @@ namespace Unicorn::Xr::Gestures
 			Geometry::Box mBox;
 			boost::qvm::vec<double, 3> mDirection;
 
-			Push(const std::shared_ptr<Viewers::Viewer> &viewer);
-			Push(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction);
+			Push(const std::shared_ptr<Viewer> &viewer);
+			Push(const std::shared_ptr<Viewer> &viewer, const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction);
 
 			virtual void Propogate(std::shared_ptr<Entity> entity) override;
 		private:
@@ -39,8 +39,8 @@ namespace Unicorn::Xr::Gestures
 		public Push
 	{
 		public:
-			AbsolutePush(const std::shared_ptr<Viewers::Viewer> &viewer);
-			AbsolutePush(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction);
+			AbsolutePush(const std::shared_ptr<Viewer> &viewer);
+			AbsolutePush(const std::shared_ptr<Viewer> &viewer, const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction);
 
 			using Gesture::Unmake;
 

@@ -3,6 +3,8 @@
 #include <cmath>
 #include <boost/qvm/quat_operations.hpp>
 
+#include "XrSession.hpp"
+
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
@@ -11,16 +13,32 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Viewers;
 
 Viewer::Viewer() :
-	Entity("Viewer")
+	Viewer("Viewer")
 {
 }
 
 Viewer::Viewer(const utf8 &name) :
 	Entity(name)
 {
+	XrSession::GetInstance().mViewers.push_back(this);
+}
+
+Viewer::~Viewer()
+{
+	auto &viewers = XrSession::GetInstance().mViewers;
+
+	for (auto itr = viewers.begin(); itr != viewers.end(); ++itr)
+	{
+		if (*itr == this)
+		{
+			viewers.erase(itr);
+
+			// Iterators invalid, break.
+			break;
+		}
+	}
 }
 
 void Viewer::LookAt(const vec<Length, 3> &absoluteTarget)

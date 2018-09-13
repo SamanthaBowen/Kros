@@ -16,8 +16,8 @@ namespace Unicorn::Xr::Gestures
 		protected:
 			Geometry::Ray mRay;
 
-			Pointing(const std::shared_ptr<Viewers::Viewer> &viewer);
-			Pointing(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Ray &ray);
+			Pointing(const std::shared_ptr<Viewer> &viewer);
+			Pointing(const std::shared_ptr<Viewer> &viewer, const Geometry::Ray &ray);
 
 			virtual void Propogate(std::shared_ptr<Entity> entity) override;
 		private:
@@ -29,8 +29,8 @@ namespace Unicorn::Xr::Gestures
 		public Pointing
 	{
 		public:
-			AbsolutePointing(const std::shared_ptr<Viewers::Viewer> &viewer);
-			AbsolutePointing(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Ray &ray);
+			AbsolutePointing(const std::shared_ptr<Viewer> &viewer);
+			AbsolutePointing(const std::shared_ptr<Viewer> &viewer, const Geometry::Ray &ray);
 
 			void SetRay(const Geometry::Ray &ray);
 	};

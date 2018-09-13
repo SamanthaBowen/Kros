@@ -5,14 +5,11 @@
 
 namespace Unicorn::Xr
 {
+	class Viewer;
+
 	namespace Geolocation
 	{
 		class Earth;
-	}
-
-	namespace Viewers
-	{
-		class Viewer;
 	}
 
 	namespace Tests
@@ -21,7 +18,7 @@ namespace Unicorn::Xr
 			public Entity
 		{
 			public:
-				Playground(std::shared_ptr<Geolocation::Earth> earth, std::shared_ptr<Viewers::Viewer> viewer);
+				Playground(std::shared_ptr<Geolocation::Earth> earth, std::shared_ptr<Viewer> viewer);
 		};
 	}
 }

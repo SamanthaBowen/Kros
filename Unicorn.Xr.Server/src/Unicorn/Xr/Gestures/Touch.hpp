@@ -14,8 +14,8 @@ namespace Unicorn::Xr::Gestures
 		protected:
 			Geometry::Sphere mSphere;
 
-			Touch(const std::shared_ptr<Viewers::Viewer> &viewer);
-			Touch(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Sphere &sphere);
+			Touch(const std::shared_ptr<Viewer> &viewer);
+			Touch(const std::shared_ptr<Viewer> &viewer, const Geometry::Sphere &sphere);
 
 			virtual void Propogate(std::shared_ptr<Entity> entity) override;
 		private:
@@ -27,8 +27,8 @@ namespace Unicorn::Xr::Gestures
 		public Touch
 	{
 		public:
-			AbsoluteTouch(const std::shared_ptr<Viewers::Viewer> &viewer);
-			AbsoluteTouch(const std::shared_ptr<Viewers::Viewer> &viewer, const Geometry::Sphere &sphere);
+			AbsoluteTouch(const std::shared_ptr<Viewer> &viewer);
+			AbsoluteTouch(const std::shared_ptr<Viewer> &viewer, const Geometry::Sphere &sphere);
 
 			void SetSphere(const Geometry::Sphere &sphere);
 	};

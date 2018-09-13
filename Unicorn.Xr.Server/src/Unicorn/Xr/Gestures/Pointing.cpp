@@ -16,7 +16,6 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Viewers;
 
 Pointing::Pointing(const shared_ptr<Viewer> &viewer) :
 	Gesture(viewer)

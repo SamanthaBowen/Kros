@@ -52,7 +52,6 @@ using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Viewers;
 
 XrSession *XrSession::sInstance;
 
@@ -69,12 +68,12 @@ XrSession::XrSession() :
 	else
 		sInstance = this;
 
-	SetupOgreAndOis();
-	SetupXr();
+	mThreadUi = thread(&XrSession::RunUi, this);
 }
 
 XrSession::~XrSession()
 {
+	WaitForStop();
 	sInstance = nullptr;
 }
 
@@ -137,9 +136,9 @@ bool XrSession::SetupXr()
 	mXrRoot = yield_shared(new Xr::Root());
 	mEarth = yield_shared(new Xr::Geolocation::Earth());
 
-	mXrViewer = yield_shared(new Xr::Viewers::SimulatorViewer(mWindow, mInputManager, mEarth));
-	mXrViewer->SetPosition(0*m, Xr::Reference::Human::Height::cFemale5p, 0*m);
-	//mXrViewer = yield_shared(new Xr::Viewers::OpenvrSimulatorViewer(mWindow, mEarth));
+	auto viewer = yield_shared(new Xr::Viewers::SimulatorViewer(mWindow, mInputManager, mEarth));
+	viewer->SetPosition(0*m, Xr::Reference::Human::Height::cFemale5p, 0*m);
+	//viewer = yield_shared(new Xr::Viewers::OpenvrSimulatorViewer(mWindow, mEarth));
 
 	mSceneManager->setAmbientLight(Ogre::ColourValue(0.75, 0.75, 0.75));
 
@@ -149,34 +148,30 @@ bool XrSession::SetupXr()
 	lightNode->attachObject(light);
 	lightNode->setPosition(0, 0, 0);
 
-	/*Ogre::Entity* ogreEntity = mSceneManager->createEntity("ogrehead.mesh");
-	Ogre::SceneNode* ogreNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
-	ogreNode->setPosition(0, -64, -64);
-	ogreNode->attachObject(ogreEntity);*/
+	// mSceneManager->createEntity("ogrehead.mesh");
 
-	mXrRoot->AddChild(mXrViewer);
+	mXrRoot->AddChild(viewer);
 
-	auto playground = yield_shared(new Xr::Tests::Playground(mEarth, mXrViewer));
+	auto playground = yield_shared(new Xr::Tests::Playground(mEarth, viewer));
 	playground->SetPosition(0, Xr::Reference::Human::Height::cFemale5p, 0);
 	mXrRoot->AddChild(playground);
 
 	return true;
 }
 
-bool XrSession::Run()
+bool XrSession::RunUi()
 {
-	/*
-	future<bool> ogreFuture;
-
-	{
-		promise<bool> ogrePromise;
-		ogreFuture = ogrePromise.get_future();
-		mThreadOgre = thread((void (XrSession::*)(promise<bool>&&))(&XrSession::RunOgre), this, move(ogrePromise));
-	}
-	*/
+	SetupOgreAndOis();
+	SetupXr();
 
 	while (!mShutdown)
 	{
+		auto uiInvokes = mUiInvokes.make_mutable_view();
+		std::function<void()> uiInvoke;
+
+		while (uiInvokes.pop(uiInvoke))
+			uiInvoke();
+
 		Ogre::WindowEventUtilities::messagePump();
 
 		if (!mOgreRoot->_fireFrameStarted())
@@ -185,14 +180,13 @@ bool XrSession::Run()
 		if (!mOgreRoot->_fireFrameRenderingQueued())
 			return false;
 
-		mXrViewer->Update();
+		for (const auto &viewer : mViewers)
+			viewer->Update();
 
 		if (!mOgreRoot->_fireFrameEnded())
 			return false;
 	}
 
-	//mThreadOgre.join();
-	//return ogreFuture.get();
 	return true;
 }
 
@@ -224,7 +218,8 @@ bool XrSession::RunOgre()
 		if (!mOgreRoot->_fireFrameRenderingQueued())
 			return false;
 
-		mXrViewer->Update();
+		for (auto viewer : mViewers)
+			viewer->Update();
 
 		if (!mOgreRoot->_fireFrameEnded())
 			return false;
@@ -233,9 +228,20 @@ bool XrSession::RunOgre()
 	return true;
 }
 
+void XrSession::WaitForStop()
+{
+	mThreadUi.join();
+}
+
 void XrSession::Stop()
 {
 	mShutdown = true;
+	WaitForStop();
+}
+
+void XrSession::InvokeOnUiThreadImpl(function<void()> func)
+{
+	mUiInvokes.push(move(func));
 }
 
 locked_ptr<Ogre::SceneManager> XrSession::GetOgreSceneManager()

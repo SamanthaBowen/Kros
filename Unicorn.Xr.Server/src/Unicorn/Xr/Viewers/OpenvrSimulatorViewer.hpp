@@ -6,10 +6,9 @@
 
 #include <Unicorn/Aux/Geolocation/Measurer.hpp>
 
+#include "Unicorn/Xr/Viewer.hpp"
 #include "Unicorn/Xr/Geolocation/Earth.hpp"
 #include "Unicorn/Xr/Input/TextController.hpp"
-
-#include "Viewer.hpp"
 
 namespace vr
 {

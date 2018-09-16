@@ -22,21 +22,17 @@
 #include <OgreSceneNode.h>
 #include <OgreTextureManager.h>
 #include <OgreViewport.h>
+#include <OgreWindowEventUtilities.h>
 
 #include <OISInputManager.h>
 
 #include "Root.hpp"
+#include "Viewer.hpp"
 #include "detail/BoostQvmToOgre.hpp"
 #include "detail/ClipNode.hpp"
 #include "Geometry/Plane.hpp"
 #include "Reference/HumanScale.hpp"
 #include "Reference/Metric.hpp"
-#include "Tests/Playground.hpp"
-#include "Viewers/SimulatorViewer.hpp"
-#include "Viewers/OpenvrSimulatorViewer.hpp"
-
-//#include "Tests/Containers/FreeformTest.hpp"
-//#include "Tests/Containers/LinearTest.hpp"
 
 using namespace std;
 
@@ -136,10 +132,6 @@ bool XrSession::SetupXr()
 	mXrRoot = yield_shared(new Xr::Root());
 	mEarth = yield_shared(new Xr::Geolocation::Earth());
 
-	auto viewer = yield_shared(new Xr::Viewers::SimulatorViewer(mWindow, mInputManager, mEarth));
-	viewer->SetPosition(0*m, Xr::Reference::Human::Height::cFemale5p, 0*m);
-	//viewer = yield_shared(new Xr::Viewers::OpenvrSimulatorViewer(mWindow, mEarth));
-
 	mSceneManager->setAmbientLight(Ogre::ColourValue(0.75, 0.75, 0.75));
 
 	Ogre::SceneNode *lightNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
@@ -149,12 +141,6 @@ bool XrSession::SetupXr()
 	lightNode->setPosition(0, 0, 0);
 
 	// mSceneManager->createEntity("ogrehead.mesh");
-
-	mXrRoot->AddChild(viewer);
-
-	auto playground = yield_shared(new Xr::Tests::Playground(mEarth, viewer));
-	playground->SetPosition(0, Xr::Reference::Human::Height::cFemale5p, 0);
-	mXrRoot->AddChild(playground);
 
 	return true;
 }

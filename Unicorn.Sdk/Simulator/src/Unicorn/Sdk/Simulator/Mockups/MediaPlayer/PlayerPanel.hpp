@@ -1,0 +1,23 @@
+#ifndef Unicorn_Sdk_Simulator_Mockups_MediaPlayer_PlayerPanel_hpp
+#define Unicorn_Sdk_Simulator_Mockups_MediaPlayer_PlayerPanel_hpp
+
+#include <Unicorn/Xr/Widgets/Containers/LinearPanel.hpp>
+#include <Unicorn/Xr/Widgets/Features/Feature.hpp>
+
+#include "Player.hpp"
+
+namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer
+{
+	class PlayerPanel :
+		public Xr::Widgets::Features::Feature<std::shared_ptr<Player>>
+	{
+		public:
+			PlayerPanel();
+		private:
+			std::shared_ptr<Xr::Widgets::Containers::LinearPanel> mPanel;
+
+			virtual void HandleSizeChanged(const Xr::Geometry::Size &oldSize, const Xr::Geometry::Size &newSize) override;
+	};
+}
+
+#endif

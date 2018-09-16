@@ -24,6 +24,17 @@ namespace Ogre
 	class SceneNode;
 }
 
+// TODO: Isolate from Ogre... somehow.
+namespace Unicorn::Sdk::Simulator::Viewers
+{
+	class Viewer;
+
+	namespace Openvr
+	{
+		class OpenvrRenderModel;
+	}
+}
+
 namespace Unicorn::Xr
 {
 	class Root;
@@ -51,19 +62,6 @@ namespace Unicorn::Xr
 		class HumanDummy;
 	}
 
-	// TODO: Isolate from Ogre... somehow.
-	namespace Viewers
-	{
-		class OpenvrSimulatorViewer;
-		class SimulatorViewer;
-
-		namespace Openvr
-		{
-			class OpenvrRenderModel;
-		}
-	}
-
-
 	namespace Widgets
 	{
 		// TODO: Don't require friending ScrollableContainer to let it clip.
@@ -86,17 +84,18 @@ namespace Unicorn::Xr
 	class Entity :
 		public Utils::auto_shared<Entity>
 	{
-		friend class Root;
-		friend class XrSession;
+		friend Xr::Root;
+		friend Xr::XrSession;
 
-		friend class Gestures::Gesture;
+		friend Gestures::Gesture;
 
-		friend class detail::Parts::Proxy;
-		friend class Reference::HumanDummy;
-		friend class Viewers::OpenvrSimulatorViewer;
-		friend class Viewers::SimulatorViewer;
-		friend class Viewers::Openvr::OpenvrRenderModel;
-		friend class Widgets::Features::BasicTextFeature;
+		friend detail::Parts::Proxy;
+		friend Reference::HumanDummy;
+		friend Widgets::Features::BasicTextFeature;
+
+		// TODO: Unfriend
+		friend Unicorn::Sdk::Simulator::Viewers::Viewer;
+		friend Unicorn::Sdk::Simulator::Viewers::Openvr::OpenvrRenderModel;
 
 		template <typename BaseContainer>
 		friend class Widgets::Containers::detail::ScrollableContainer;

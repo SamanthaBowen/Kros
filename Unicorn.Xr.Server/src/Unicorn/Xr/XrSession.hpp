@@ -16,6 +16,7 @@
 #include <Unicorn/Utils/locked_ptr.hpp>
 #include <Unicorn/Utils/Threadsafe/threadsafe_queue.hpp>
 
+#include "Root.hpp"
 #include "Geolocation/Earth.hpp"
 
 namespace Ogre
@@ -71,6 +72,13 @@ namespace Unicorn::Xr
 
 			template <typename Func, typename... Args>
 			std::future<std::invoke_result_t<Func, Args...>> InvokeOnUiThread(Func &&func, Args&&... args);
+
+			const std::shared_ptr<Root> &GetRoot();
+			const std::shared_ptr<Xr::Geolocation::Earth> &GetEarth();
+
+			// TODO: Move Window and InputManager from XrSession to Sdk Simulator.
+			Ogre::RenderWindow *GetWindow();
+			OIS::InputManager *GetInputManager();
 		private:
 			static XrSession *sInstance;
 
@@ -121,27 +129,59 @@ namespace Unicorn::Xr
 	template <typename Func, typename... Args>
 	inline std::future<std::invoke_result_t<Func, Args...>> XrSession::InvokeOnUiThread(Func &&func, Args&&... args)
 	{
-		std::promise<std::invoke_result_t<Func, Args...>> promise;
-		auto future = promise.get_future();
+		// We have to make a sharedable promise since std::functions are copyable and promises are not.
+		auto promisePtr =
+			std::make_shared<std::promise<std::invoke_result_t<Func, Args...>>>();
+		auto future = promisePtr->get_future();
 
 		// NOTE: Tried to directly capture the args in bulk, but variadic capture with initializers doesn't seem to be available.
 		std::tuple<Args...> argsTuple { std::forward<Args>(args)... };
 
 		InvokeOnUiThreadImpl
 		(
-			[p { std::move(promise) }, f { std::forward<Func>(func) }, at { std::move(argsTuple) }]
-			()
+			[promisePtr { std::move(promisePtr) }, func { std::forward<Func>(func) }, argsTuple { std::move(argsTuple) }]
+			() mutable -> void
 			{
+				auto &promise = *promisePtr;
+
 				try
 				{
-					p.set_value(f(std::move(at)));
+					if constexpr (std::is_same_v<std::invoke_result_t<Func, Args...>, void>)
+					{
+						std::apply(func, std::move(argsTuple));
+						promise.set_value();
+					}
+					else
+						promise.set_value(std::apply(func, std::move(argsTuple)));
 				}
 				catch (...)
 				{
-					p.set_exception(std::current_exception());
+					promise.set_exception(std::current_exception());
 				}
 			}
 		);
+
+		return future;
+	}
+
+	inline const std::shared_ptr<Root> &XrSession::GetRoot()
+	{
+		return mXrRoot;
+	}
+
+	inline const std::shared_ptr<Xr::Geolocation::Earth> &XrSession::GetEarth()
+	{
+		return mEarth;
+	}
+
+	inline Ogre::RenderWindow *XrSession::GetWindow()
+	{
+		return mWindow;
+	}
+
+	inline OIS::InputManager *XrSession::GetInputManager()
+	{
+		return mInputManager;
 	}
 }
 

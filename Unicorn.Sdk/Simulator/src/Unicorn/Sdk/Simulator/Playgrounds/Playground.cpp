@@ -1,0 +1,360 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
+#include "Playground.hpp"
+
+#include <cmath>
+#include <string>
+
+#include <Unicorn/Utils/Text/utf.hpp>
+#include <Unicorn/Aux/Geolocation/Measurer.hpp>
+#include <Unicorn/Aux/Geolocation/Wgs.hpp>
+
+#include <Unicorn/Xr/Flow/ContentDirection.hpp>
+
+#include <Unicorn/Xr/Geolocation/Earth.hpp>
+
+#include <Unicorn/Xr/Input/VirtualKeyboard.hpp>
+#include <Unicorn/Xr/Input/TestKeyboardBehavior.hpp>
+
+#include <Unicorn/Xr/Reference/HumanScale.hpp>
+#include <Unicorn/Xr/Reference/HumanDummy.hpp>
+#include <Unicorn/Xr/Reference/Metric.hpp>
+
+#include <Unicorn/Xr/Sources/AdapterSource.hpp>
+#include <Unicorn/Xr/Sources/PropertySource.hpp>
+#include <Unicorn/Xr/Sources/FramePolledPropertySource.hpp>
+#include <Unicorn/Xr/Sources/UntieSource.hpp>
+
+#include <Unicorn/Xr/Widgets/ButtonBase.hpp>
+#include <Unicorn/Xr/Widgets/Expandable.hpp>
+#include <Unicorn/Xr/Widgets/TextCaret.hpp>
+#include <Unicorn/Xr/Widgets/TestWidget.hpp>
+
+#include <Unicorn/Xr/Widgets/Containers/FreeformSpace.hpp>
+#include <Unicorn/Xr/Widgets/Containers/LinearSpace.hpp>
+#include <Unicorn/Xr/Widgets/Containers/GridSpace.hpp>
+#include <Unicorn/Xr/Widgets/Containers/FreeformPanel.hpp>
+#include <Unicorn/Xr/Widgets/Containers/LinearPanel.hpp>
+#include <Unicorn/Xr/Widgets/Containers/GridPanel.hpp>
+#include <Unicorn/Xr/Widgets/Containers/BookContainer.hpp>
+#include <Unicorn/Xr/Widgets/Containers/ScrollableSpace.hpp>
+#include <Unicorn/Xr/Widgets/Containers/ScrollablePanel.hpp>
+
+#include <Unicorn/Xr/Widgets/Features/Label.hpp>
+#include <Unicorn/Xr/Widgets/Features/PictureView.hpp>
+#include <Unicorn/Xr/Widgets/Features/ProcedureButton.hpp>
+#include <Unicorn/Xr/Widgets/Features/RangeSlider.hpp>
+#include <Unicorn/Xr/Widgets/Features/ScalarSlider.hpp>
+#include <Unicorn/Xr/Widgets/Features/Table.hpp>
+#include <Unicorn/Xr/Widgets/Features/TextField.hpp>
+#include <Unicorn/Xr/Widgets/Features/TextLineField.hpp>
+#include <Unicorn/Xr/Widgets/Features/ToggleButton.hpp>
+
+#include <Unicorn/Xr/Tests/TestEntity.hpp>
+
+#include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
+#include "Unicorn/Sdk/Simulator/Viewers/OpenvrSimulatorViewer.hpp"
+
+#include "Unicorn/Sdk/Simulator/Mockups/BookPanel.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/EmailPanel.hpp"
+
+#include "Unicorn/Sdk/Simulator/Mockups/MediaPlayer/PlaylistTable.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/MediaPlayer/PlayerPanel.hpp"
+
+#include "Unicorn/Sdk/Simulator/Mockups/Navigator/Compass.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/Navigator/Minimap.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/Navigator/PathSegment.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/Navigator/TurnArrow.hpp"
+
+#include "FpsSign.hpp"
+#include "GeolocationSign.hpp"
+#include "PoseSign.hpp"
+#include "WelcomeSign.hpp"
+
+using namespace std;
+using namespace std::placeholders;
+
+using namespace boost::qvm;
+using namespace boost::units;
+
+using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::ObservableContainers;
+using namespace Unicorn::Utils::Text;
+
+using namespace Unicorn::Aux::Geolocation;
+
+using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geolocation;
+using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Graphics;
+using namespace Unicorn::Xr::Input;
+using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Widgets;
+using namespace Unicorn::Xr::Widgets::Containers;
+using namespace Unicorn::Xr::Widgets::Features;
+using namespace Unicorn::Xr::Tests;
+
+using namespace Unicorn::Sdk::Simulator;
+using namespace Unicorn::Sdk::Simulator::Mockups;
+using namespace Unicorn::Sdk::Simulator::Playgrounds;
+using namespace Unicorn::Sdk::Simulator::Viewers;
+
+namespace
+{
+	double GetHeadingAngle(const vec<Length, 3> &delta)
+	{
+		return
+			atan2
+			(
+				-double(X(delta) / si::meters),
+				-double(Z(delta) / si::meters)
+			);
+	}
+
+	void AddStraightPathLandmarkSegment(const shared_ptr<Earth> &earth, Location start, Location end)
+	{
+		const auto startStatus = Status(start, Orientation());
+
+		auto delta = Pose(Status(end, Orientation())).RelativeTo(Pose(startStatus));
+		const auto deltaMag = mag(delta.Position);
+
+		if (deltaMag > 2*m)
+		{
+			const auto latAvg = (end.GetLatitude() + start.GetLatitude()) / 2;
+			const auto lonAvg = (end.GetLongitude() + start.GetLongitude()) / 2;
+			const auto altAvg = (end.GetAltitude() + start.GetAltitude()) / 2;
+
+			const auto mid = Location(latAvg, lonAvg, altAvg);
+
+			AddStraightPathLandmarkSegment(earth, start, mid);
+			AddStraightPathLandmarkSegment(earth, mid, end);
+		}
+		else
+		{
+			delta.Position /= 2;
+			delta.Orientation =
+				roty_quat(GetHeadingAngle(delta.Position));// *
+				rotx_quat(atan2(double(Y(delta.Position) / si::meters), double(mag(vec<Length, 2>(XZ(delta.Position)) / si::meters))));
+
+			earth->AddLandmark(yield_shared(new Navigator::PathSegment(deltaMag)), startStatus.OffsetBy(delta));
+		}
+	}
+
+	void AddStraightPath(const shared_ptr<Earth> &earth, const shared_ptr<Navigator::Minimap> &minimap, Location start, Location end)
+	{
+		const auto startStatus = Status(start, Orientation());
+
+		auto delta = Pose(Status(end, Orientation())).RelativeTo(Pose(startStatus));
+		const auto deltaMag = mag(delta.Position);
+
+		if (deltaMag > 16*m)
+		{
+			const auto latAvg = (end.GetLatitude() + start.GetLatitude()) / 2;
+			const auto lonAvg = (end.GetLongitude() + start.GetLongitude()) / 2;
+			const auto altAvg = (end.GetAltitude() + start.GetAltitude()) / 2;
+
+			const auto mid = Location(latAvg, lonAvg, altAvg);
+
+			AddStraightPath(earth, minimap, start, mid);
+			AddStraightPath(earth, minimap, mid, end);
+		}
+		else
+		{
+			minimap->AddPath(start, end);
+			AddStraightPathLandmarkSegment(earth, start, end);
+		}
+	}
+
+	void AddTurn(const shared_ptr<Earth> &earth, Location start, Location mid, Location end)
+	{
+		const double headingStartToMid =
+			GetHeadingAngle
+			(
+				Pose(Status(mid, Orientation())).RelativeTo(Pose(Status(start, Orientation()))).Position
+			);
+		const double headingMidToEnd =
+			GetHeadingAngle
+			(
+				Pose(Status(end, Orientation())).RelativeTo(Pose(Status(mid, Orientation()))).Position
+			);
+
+		const auto midStatus = Status(mid, Orientation());
+
+		const auto offset =
+			Pose
+			(
+				0*m, Human::Height::cFemale5p, 0*m,
+				//identity_quat<double>()
+				roty_quat(headingStartToMid) *
+				rotz_quat(headingMidToEnd - headingStartToMid)
+			);
+
+		earth->AddLandmark(yield_shared(new Navigator::TurnArrow()), midStatus.OffsetBy(offset));
+	}
+}
+
+Playground::Playground(shared_ptr<Earth> earth, shared_ptr<Viewers::Viewer> viewer) :
+	MovableEntity("Playground")
+{
+	constexpr auto inf = numeric_limits<double>::infinity();
+
+	auto testEntity = yield_shared(new TestEntity(15));
+	testEntity->SetPose(Pose(0*m, 8*m, 0*m));
+	AddChild(testEntity);
+
+	auto superspace = yield_shared(new FreeformSpace());
+	superspace->SetSize(inf*m, inf*m, inf*m);
+	superspace->SetAllowUserArrangement(true);
+
+	AddChild(superspace);
+
+	//auto welcomeSign = yield_shared(new WelcomeSign());
+	//superspace->AddWidget(welcomeSign);
+	//welcomeSign->SetPose(0.0, 0.0, -0.75);
+
+	/*
+	auto keyboard = yield_shared(new VirtualKeyboard());
+	superspace->AddWidget(keyboard);
+	keyboard->SetPose(0.0, 0.0, -0.75);
+
+	if (auto viewerS = dynamic_pointer_cast<SimulatorViewer>(viewer))
+	{
+		viewerS->mXrTextController =
+			make_shared<TextController>(keyboard, make_shared<TestKeyboardBehavior>());
+	}
+	else if (auto viewerOvr = dynamic_pointer_cast<OpenvrSimulatorViewer>(viewer))
+	{
+		viewerOvr->mXrTextController =
+			make_shared<TextController>(keyboard, make_shared<TestKeyboardBehavior>());
+	}
+	*/
+
+	utf8 text =
+		"0123456789ABCDEF" "\n"
+		"1              E" "\n"
+		"2 +----------+ D" "\n"
+		"3 | MUSIC 07 | C" "\n"
+		"4 | -------- | B" "\n"
+		"5 | 0 Do 000 | A" "\n"
+		"6 | 1 Re 001 | 9" "\n"
+		"7 | 2 Me 010 | 8" "\n"
+		"8 | 3 Fa 011 | 7" "\n"
+		"9 | 4 So 100 | 6" "\n"
+		"A | 5 La 101 | 5" "\n"
+		"B | 6 Te 110 | 4" "\n"
+		"C | 7 Xx 111 | 3" "\n"
+		"D +----------+ 2" "\n"
+		"E              1" "\n"
+		"FEDCBA9876543210";
+
+	auto scrollableContainer = yield_shared(new ScrollableSpace());
+	scrollableContainer->SetSecondaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Always);
+	//scrollableContainer->SetTertiaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Never);
+	superspace->AddWidget(scrollableContainer, FreeformSpace::SizeMode::Manual);
+	scrollableContainer->SetPose(Pose(0.0*m, 0.0*m, -0.75*m));
+	scrollableContainer->SetSize(0.15*m, 0.1*m, 0.1*m);
+
+	auto textStack = yield_shared(new LinearSpace(ContentDirection::Back));
+	textStack->AddWidget(yield_shared(new Label("l0", text)));
+	textStack->AddWidget(yield_shared(new Label("l1", text)));
+	textStack->AddWidget(yield_shared(new Label("l2", text)));
+	textStack->AddWidget(yield_shared(new Label("l3", text)));
+	textStack->AddWidget(yield_shared(new Label("l4", text)));
+	textStack->AddWidget(yield_shared(new Label("l5", text)));
+	textStack->AddWidget(yield_shared(new Label("l6", text)));
+	textStack->AddWidget(yield_shared(new Label("l7", text)));
+	scrollableContainer->SetWidget(textStack);
+	//scrollableContainer->SetWidget(yield_shared(new Label("l", "Hello world!")));
+
+	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
+	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();
+
+	playlist->insert
+	(
+		playlist->end(),
+		{
+			MediaPlayer::Track { "Judgement Day", "DragonForce", "Reaching into Infinity", 6*60 + 13 },
+			MediaPlayer::Track { "Fighting of the Spirit", "S.S.H.", "BLAST FROM THE PAST", 4*60 + 10 }
+		}
+	);
+
+	player->SetPlaylist(playlist);
+
+	auto mediaPlayerPanel = yield_shared(new MediaPlayer::PlayerPanel());
+	superspace->AddWidget(mediaPlayerPanel);
+	mediaPlayerPanel->SetPose({ 0.4*m, 0.3*m, -0.5*m }, roty_quat(-acos(0.0)*(0.75)));
+	mediaPlayerPanel->SetValue(player);
+
+	/*
+	auto pictureView =
+		yield_shared
+		(
+			new PictureView
+			(
+				"Picture",
+				"/home/sam/Unicorn/Test-ImageView.png"
+			)
+		);
+	superspace->AddWidget(pictureView);
+	pictureView->SetPose(0.0, 0.0, -1.0);
+	pictureView->SetSize(0.10, 0.10, 0.10);
+	*/
+
+	/*auto expandable =
+		yield_shared
+		(
+			new Expandable<utf8>
+			(
+				"Expandable",
+				[](auto &&s) { return yield_shared(new Label("l", s)); },
+				[](auto &&s) { return yield_shared(new TextField("t", s)); }
+			)
+		);
+	superspace->AddWidget(expandable);
+	expandable->SetPose(0.0, 0.0, -1.0);
+	expandable->SetSize(0.40, 0.40, 0.10);*/
+
+	shared_ptr<Measurer> geoMeasurer = nullptr;
+
+	if (auto viewerS = dynamic_pointer_cast<OpenvrSimulatorViewer>(viewer))
+		geoMeasurer = viewerS->GetGeolocationMeasurer();
+	else if (auto viewerS = dynamic_pointer_cast<SimulatorViewer>(viewer))
+		geoMeasurer = viewerS->GetGeolocationMeasurer();
+
+	shared_ptr<Widget> poseSign;
+
+	if (geoMeasurer)
+		poseSign = yield_shared(new GeolocationSign(geoMeasurer));
+	else
+		poseSign = yield_shared(new PoseSign());
+
+	superspace->AddWidget(poseSign);
+	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
+
+	if (geoMeasurer)
+	{
+		const auto minimap = yield_shared(new Navigator::Minimap(geoMeasurer));
+
+		const auto compass = superspace->AddWidget(yield_shared(new Navigator::Compass(earth, minimap)));
+		compass->SetPose({ -0.4*m, 20*cm, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
+
+		const auto geoNyNintendo = Wgs(40.758077*degree::degrees, -73.979443*degree::degrees);
+		const auto geoNyPronto = Wgs(40.757754*degree::degrees, -73.979733*degree::degrees);
+		const auto geoNyStarbucks = Wgs(40.757696*degree::degrees, -73.979684*degree::degrees);
+
+		AddStraightPath(earth, minimap, geoNyNintendo, geoNyPronto);
+		AddStraightPath(earth, minimap, geoNyPronto, geoNyStarbucks);
+		AddTurn(earth, geoNyNintendo, geoNyPronto, geoNyStarbucks);
+	}
+
+	auto fpsSign = yield_shared(new FpsSign(viewer));
+	superspace->AddWidget(fpsSign);
+	fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(acos(0.0)/2));
+
+	auto emailPanel = yield_shared(new EmailPanel());
+	superspace->AddWidget(emailPanel);
+	emailPanel->SetPose({ 0.4*m, 0*m, -0.5*m }, roty_quat(-acos(0.0)*(0.75)));
+}

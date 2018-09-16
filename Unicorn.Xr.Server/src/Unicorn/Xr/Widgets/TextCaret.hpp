@@ -14,9 +14,7 @@
 
 #include "Widget.hpp"
 
-namespace Unicorn
-{
-namespace Xr
+namespace Unicorn::Xr
 {
 	class Viewer;
 
@@ -116,7 +114,6 @@ namespace Xr
 				void UpdateSize();
 		};
 	}
-}
 }
 
 #include "TextSelection.hpp"

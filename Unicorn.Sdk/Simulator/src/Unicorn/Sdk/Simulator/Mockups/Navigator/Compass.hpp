@@ -28,9 +28,12 @@ namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 		private:
 			std::shared_ptr<Xr::Geolocation::Earth> mEarth;
 			Aux::Geolocation::Location mTarget;
+			mutable std::optional<Xr::Pose> mTargetPoseCache;
 			std::shared_ptr<Xr::Widgets::Widget> mAffixedEntity;
 
 			boost::signals2::scoped_connection mEarthMovedConnection;
+
+			Xr::Pose GetTargetPose() const;
 
 			virtual void HandleSizeChanged(const Xr::Geometry::Size &oldSize, const Xr::Geometry::Size &newSize) override;
 			void HandleEarthMoved(const Xr::Pose &newPose);

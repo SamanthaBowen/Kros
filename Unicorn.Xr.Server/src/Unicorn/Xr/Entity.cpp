@@ -120,7 +120,11 @@ void Entity::SetParent(shared_ptr<Entity> parent)
 
 	if (oldParent != parent)
 	{
+		const auto oldAbsolutePose = GetAbsolutePose();
+
 		mParent = parent;
+
+		InvalidateAbsolutePoseCache();
 
 		// Set Clip Node before any events have a chance to trigger.
 		if (mIsClipped)
@@ -150,7 +154,8 @@ void Entity::SetParent(shared_ptr<Entity> parent)
 				(
 					[this](auto &&po, auto &&pn)
 					{
-						OnAbsolutePoseChanged(po.OffsetBy(mPose), pn.OffsetBy(mPose));
+						InvalidateAbsolutePoseCache();
+						OnAbsolutePoseChanged(po.OffsetBy(mPose), UpdateAbsolutePoseCache(pn.OffsetBy(mPose)));
 					}
 				);
 		}
@@ -170,6 +175,7 @@ void Entity::SetParent(shared_ptr<Entity> parent)
 		// TODO: Part of this function might have code redundant with the visibility calculation code earlier in this function.
 		UpdateVisibile();
 
+		OnAbsolutePoseChanged(oldAbsolutePose, GetAbsolutePose());
 		mParentChanged(oldParent, parent);
 		OnThemeChanged();
 	}
@@ -227,22 +233,41 @@ void Entity::SetPose(const Pose &pose)
 
 	mPoseChanged(oldPose, newPose);
 
+	InvalidateAbsolutePoseCache();
+
 	if (const auto &parent = mParent.lock())
 	{
 		auto parentAbsPose = parent->GetAbsolutePose();
 
-		OnAbsolutePoseChanged(parentAbsPose.OffsetBy(oldPose), parentAbsPose.OffsetBy(newPose));
+		OnAbsolutePoseChanged(parentAbsPose.OffsetBy(oldPose), UpdateAbsolutePoseCache(parentAbsPose.OffsetBy(newPose)));
 	}
 	else
-		OnAbsolutePoseChanged(oldPose, newPose);
+		OnAbsolutePoseChanged(oldPose, UpdateAbsolutePoseCache(newPose));
+}
+
+void Entity::InvalidateAbsolutePoseCache()
+{
+	mAbsolutePoseCache = nullopt;
+	InvalidateAbsoluteGestureBoundingBoxCache();
+}
+
+const Pose &Entity::UpdateAbsolutePoseCache(const Pose &absolutePose)
+{
+	mAbsolutePoseCache = absolutePose;
+	return absolutePose;
 }
 
 Pose Entity::GetAbsolutePose() const
 {
-	if (auto parent = mParent.lock())
-		return parent->GetAbsolutePose().OffsetBy(mPose);
-	else
-		return mPose;
+	if (!mAbsolutePoseCache)
+	{
+		if (auto parent = mParent.lock())
+			mAbsolutePoseCache = parent->GetAbsolutePose().OffsetBy(mPose);
+		else
+			mAbsolutePoseCache = mPose;
+	}
+
+	return *mAbsolutePoseCache;
 }
 
 void Entity::OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newAbsolutePose)
@@ -260,6 +285,7 @@ void Entity::OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newA
 
 vec<Length, 3> Entity::GetAbsolutePosition() const
 {
+	/*
 	if (auto parent = mParent.lock())
 	{
 		vec<double, 4> position;
@@ -270,14 +296,19 @@ vec<Length, 3> Entity::GetAbsolutePosition() const
 	}
 	else
 		return mPose.Position;
+	*/
+	return GetAbsolutePose().Position;
 }
 
 quat<double> Entity::GetAbsoluteOrientation() const
 {
+	/*
 	if (auto parent = mParent.lock())
 		return parent->GetAbsoluteOrientation() * mPose.Orientation;
 	else
 		return mPose.Orientation;
+	*/
+	return GetAbsolutePose().Orientation;
 }
 
 void Entity::SetAbsoluteOrientation(const quat<double> &orientation)
@@ -447,7 +478,22 @@ void Entity::SetGestureBoundingBox(const Box &box)
 {
 	Box oldBox = exchange(mBoundingBoxGesture, box);
 
+	InvalidateAbsoluteGestureBoundingBoxCache();
+
 	mBoundingBoxGestureChanged(oldBox, mBoundingBoxGesture);
+}
+
+void Entity::InvalidateAbsoluteGestureBoundingBoxCache()
+{
+	mAbsoluteBoundingBoxGestureCache = nullopt;
+}
+
+Geometry::Box Entity::GetAbsoluteGestureBoundingBox() const
+{
+	if (!mAbsoluteBoundingBoxGestureCache)
+		mAbsoluteBoundingBoxGestureCache = Box(GetAbsolutePose().OffsetBy(mBoundingBoxGesture.Pose), mBoundingBoxGesture.Size);
+
+	return *mAbsoluteBoundingBoxGestureCache;
 }
 
 Box Entity::GetClipBoundingBox() const

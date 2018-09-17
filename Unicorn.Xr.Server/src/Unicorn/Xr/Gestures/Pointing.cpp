@@ -32,10 +32,9 @@ namespace
 {
 	optional<double> Distance(shared_ptr<Entity> entity, const Ray &ray)
 	{
-		const Box &box = entity->GetGestureBoundingBox();
-		const Ray &rayLocal = entity->GetWorldToSelfTransformationMatrix() * ray;
+		const Box &boxAbsolute = entity->GetAbsoluteGestureBoundingBox();
 
-		return rayLocal.Intersects(box);
+		return ray.Intersects(boxAbsolute);
 	}
 }
 

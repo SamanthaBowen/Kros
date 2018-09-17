@@ -64,6 +64,14 @@ Compass::Compass(const shared_ptr<Earth> &earth, const Location &target, shared_
 		);
 }
 
+Pose Compass::GetTargetPose() const
+{
+	if (!mTargetPoseCache)
+		mTargetPoseCache = Pose(Status(mTarget));
+
+	return *mTargetPoseCache;
+}
+
 void Compass::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize)
 {
 	SetClipBoundingBox(Box(Pose(), newSize));
@@ -71,7 +79,7 @@ void Compass::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::S
 
 void Compass::HandleEarthMoved(const Pose &newPose)
 {
-	const Pose targetPose = newPose.OffsetBy(Pose(Status(mTarget)));
+	const Pose targetPose = newPose.OffsetBy(GetTargetPose());
 
 	const auto offset = targetPose.RelativeTo(GetAbsolutePose()).Position;
 	const double angle = atan2(double(-X(offset) / si::meters), double(-Z(offset) / si::meters));

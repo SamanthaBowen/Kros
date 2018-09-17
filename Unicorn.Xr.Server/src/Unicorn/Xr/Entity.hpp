@@ -200,6 +200,8 @@ namespace Unicorn::Xr
 			template <typename Func>
 			void RemoveGestureBoundingBoxChangedHandler(Func &&func) { mBoundingBoxGestureChanged.disconnect(func); }
 
+			Geometry::Box GetAbsoluteGestureBoundingBox() const;
+
 			virtual bool GetPointingTargetable() const;
 			virtual bool GetTouchTargetable() const;
 			virtual bool GetGrabTargetable() const;
@@ -275,10 +277,12 @@ namespace Unicorn::Xr
 			std::unordered_set<std::shared_ptr<Entity>> mChildren;
 			Utils::Text::utf8 mName;
 			Pose mPose;
+			mutable std::optional<Pose> mAbsolutePoseCache;
 			bool mVisibleSpecified;
 			bool mVisibleGlobal;
 			bool mIsClipped;
 			Geometry::Box mBoundingBoxGesture;
+			mutable std::optional<Geometry::Box> mAbsoluteBoundingBoxGestureCache;
 			Geometry::Box mBoundingBoxClip;
 			detail::ClipNode *mClipNode;
 
@@ -306,6 +310,10 @@ namespace Unicorn::Xr
 			void SetClipBoundingBox(const Geometry::Box &box);
 			void UpdateClipBoxes();
 		private:
+
+			void InvalidateAbsolutePoseCache();
+			const Pose &UpdateAbsolutePoseCache(const Pose &absolutePose);
+			void InvalidateAbsoluteGestureBoundingBoxCache();
 
 			Utils::locked_ptr<Ogre::SceneNode> GetSceneNode();
 			Utils::locked_ptr<const Ogre::SceneNode> GetSceneNode() const;

@@ -275,11 +275,6 @@ void Widget::SetFlow(optional<ContentFlow> flow)
 	OnSpecifiedFlowChange(oldFlow, flow);
 }
 
-Widget::GestureSubscription::GestureSubscription(connection &&unmadeConnection) :
-	UnmadeConnection(unmadeConnection)
-{
-}
-
 bool Widget::GetIsBeingTouched() const
 {
 	return mTouchCount > 0;
@@ -294,14 +289,9 @@ void Widget::UpdateAutoSize()
 
 void Widget::OnTargetedByGesture(shared_ptr<Gesture> gesture)
 {
-	if (!mGestureSubscriptions.count(gesture))
+	if (!mTargetingGestures.count(gesture))
 	{
-		mGestureSubscriptions.emplace
-		(
-			piecewise_construct,
-			make_tuple(gesture),
-			make_tuple(gesture->AddUnmadeHandler([this, gesture] (){ OnUntargetedByGesture(gesture); }))
-		);
+		mTargetingGestures.insert(gesture);
 		mTargetedByGesture(gesture);
 
 		if (dynamic_pointer_cast<const Pointing>(gesture))
@@ -323,9 +313,9 @@ void Widget::OnTargetedByGesture(shared_ptr<Gesture> gesture)
 
 void Widget::OnUntargetedByGesture(shared_ptr<Gesture> gesture)
 {
-	if (mGestureSubscriptions.count(gesture))
+	if (mTargetingGestures.count(gesture))
 	{
-		mGestureSubscriptions.erase(gesture);
+		mTargetingGestures.erase(gesture);
 		mUntargetedByGesture(gesture);
 
 		if (dynamic_pointer_cast<const Pointing>(gesture))

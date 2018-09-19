@@ -6,6 +6,7 @@
 
 namespace Unicorn::Xr::Gestures
 {
+	// TODO: Have Pointing, Touch, Push, and maybe others inherit from PropagatingGesture.
 	class Touch :
 		public Gesture
 	{
@@ -16,11 +17,13 @@ namespace Unicorn::Xr::Gestures
 
 			Touch(const std::shared_ptr<Viewer> &viewer);
 			Touch(const std::shared_ptr<Viewer> &viewer, const Geometry::Sphere &sphere);
-
-			virtual void Propogate(std::shared_ptr<Entity> entity) override;
 		private:
-			bool PropogateImpl(std::shared_ptr<Entity> entity);
-			void UntargetAll(std::shared_ptr<Entity> entity);
+			std::unordered_set<std::shared_ptr<Entity>> mPropagatedEntities;
+
+			virtual void InjectInto(std::shared_ptr<Entity> entity) override;
+
+			bool Propagate(std::shared_ptr<Entity> entity);
+			void Unpropagate(std::shared_ptr<Entity> entity);
 	};
 
 	class AbsoluteTouch :

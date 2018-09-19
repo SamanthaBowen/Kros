@@ -38,10 +38,9 @@ namespace
 	}
 }
 
-void Pointing::Propogate(shared_ptr<Entity> entity)
+void Pointing::InjectInto(shared_ptr<Entity> entity)
 {
-	if (entity->GetParent() == nullptr)
-		PropogateImpl(entity);
+	Propagate(entity);
 }
 
 Ray Pointing::GetRay() const
@@ -49,18 +48,25 @@ Ray Pointing::GetRay() const
 	return mRay;
 }
 
-bool Pointing::PropogateImpl(shared_ptr<Entity> entity)
+bool Pointing::Propagate(shared_ptr<Entity> entity)
 {
-	bool result = false;
-
-	if (entity->GetPointingTargetable())
+	if (Distance(entity, mRay))
+		return PropagateImpl(entity);
+	else
 	{
-		Target(entity);
-		result = true;
+		Unpropagate(entity);
+		return false;
 	}
+}
 
+bool Pointing::PropagateImpl(shared_ptr<Entity> entity)
+{
+	// Pointing propagated, searching for target.
+
+	bool foundTarget = false;
+
+	// Looking for children to propagate to.
 	multimap<double, shared_ptr<Entity>> cannidates;
-
 	for (auto &&child : entity->GetChildren())
 	{
 		optional<double> distance = Distance(child, mRay);
@@ -68,33 +74,48 @@ bool Pointing::PropogateImpl(shared_ptr<Entity> entity)
 		if (distance)
 			cannidates.insert(make_pair(*distance, child));
 		else
-			UntargetAll(child);
+			Unpropagate(child);
 	}
-
-	bool untargeting = false;
 
 	for (auto &&cannidatePair : cannidates)
 	{
 		auto &&cannidate = cannidatePair.second;
 
-		if (untargeting)
-			UntargetAll(cannidate);
-		else if (PropogateImpl(cannidate))
+		if (!foundTarget)
 		{
-			result = true;
-			untargeting = true;
+			if (PropagateImpl(cannidate))
+				foundTarget = true;
 		}
+		else
+			Unpropagate(cannidate);
 	}
 
-	return result;
+	// If we have not found a target child, check if current entity can be the target.
+	if (!foundTarget && entity->GetPointingTargetable())
+	{
+		Target(entity);
+		foundTarget = true;
+	}
+
+	// If we still have no target. Unpropogate ourselves.
+	if (foundTarget)
+		mPropagatedEntities.insert(entity);
+	else
+		Unpropagate(entity);
+
+	return foundTarget;
 }
 
-void Pointing::UntargetAll(shared_ptr<Entity> entity)
+void Pointing::Unpropagate(shared_ptr<Entity> entity)
 {
-	Untarget(entity);
+	if (mPropagatedEntities.count(entity))
+	{
+		Untarget(entity);
+		mPropagatedEntities.erase(entity);
 
-	for (auto &&child : entity->GetChildren())
-		UntargetAll(child);
+		for (auto &&child : entity->GetChildren())
+			Unpropagate(child);
+	}
 }
 
 AbsolutePointing::AbsolutePointing(const shared_ptr<Viewer> &viewer) :

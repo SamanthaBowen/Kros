@@ -2,6 +2,8 @@
 #define Unicorn_Xr_Gestures_Gesture_hpp
 
 #include <memory>
+#include <unordered_set>
+
 #include <boost/signals2/signal.hpp>
 
 namespace Unicorn::Xr
@@ -18,7 +20,7 @@ namespace Unicorn::Xr
 
 			public:
 				std::shared_ptr<Viewer> GetViewer() const;
-				bool GetMade() const;
+				bool GetIsMade() const;
 
 				template <typename Func>
 				boost::signals2::connection AddUnmadeHandler(Func &&func) { return mUnmade.connect(func); }
@@ -34,14 +36,15 @@ namespace Unicorn::Xr
 				void Untarget(std::shared_ptr<Entity> entity);
 				void Unmake();
 
-				virtual void Propogate(std::shared_ptr<Entity> entity) = 0;
-
 				template <typename Func>
 				boost::signals2::connection AddUpdatedHandler(Func &&func) { return mUpdated.connect(func); }
 			private:
 				std::shared_ptr<Viewer> mViewer;
-				bool mMade;
+				bool mIsMade;
 				boost::signals2::signal<void ()> mUnmade;
+				std::unordered_set<std::shared_ptr<Entity>> mTargets;
+
+				virtual void InjectInto(std::shared_ptr<Entity> entity) = 0;
 		};
 	}
 }

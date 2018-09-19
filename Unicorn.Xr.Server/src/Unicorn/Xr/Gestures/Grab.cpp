@@ -25,11 +25,11 @@ static bool Contains(shared_ptr<Entity> entity, const Sphere &sphere)
 	return box.Contains(sphereLocal);
 }
 
-void Grab::Propogate(shared_ptr<Entity> entity)
+void Grab::InjectInto(shared_ptr<Entity> entity)
 {
 	if (!mGrabbedEntity)
 	{
-		if (!PropogateImpl(entity))
+		if (!PropagateImpl(entity))
 			Unmake();
 	}
 }
@@ -63,7 +63,7 @@ struct EntityVolumeComparer
 	}
 };
 
-bool Grab::PropogateImpl(shared_ptr<Entity> entity)
+bool Grab::PropagateImpl(shared_ptr<Entity> entity)
 {
 	if (Contains(entity, mSphere))
 	{
@@ -80,7 +80,7 @@ bool Grab::PropogateImpl(shared_ptr<Entity> entity)
 
 		for (auto &&child : children)
 		{
-			if (PropogateImpl(child))
+			if (PropagateImpl(child))
 				return true;
 		}
 

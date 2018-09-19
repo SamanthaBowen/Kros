@@ -69,7 +69,7 @@ XrSession::XrSession() :
 
 XrSession::~XrSession()
 {
-	WaitForStop();
+	Stop();
 	sInstance = nullptr;
 }
 

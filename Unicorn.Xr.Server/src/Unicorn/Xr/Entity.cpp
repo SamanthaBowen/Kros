@@ -530,8 +530,8 @@ bool Entity::GetPushTargetable() const
 
 void Entity::InjectGesture(shared_ptr<Gesture> gesture)
 {
-	if (gesture->GetMade())
-		gesture->Propogate(shared_from_this());
+	if (gesture->GetIsMade())
+		gesture->InjectInto(shared_from_this());
 }
 
 void Entity::OnTargetedByGesture(shared_ptr<Gesture> gesture)

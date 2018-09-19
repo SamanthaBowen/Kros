@@ -34,12 +34,11 @@ namespace Unicorn::Xr::Gestures
 			boost::signals2::signal<void (Geometry::Length, Geometry::Length)> mRadiusChanged;
 
 			Grab(const std::shared_ptr<Viewer> &viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
-
-			virtual void Propogate(std::shared_ptr<Entity> entity) override;
 		private:
 			std::shared_ptr<Entity> mGrabbedEntity;
 
-			bool PropogateImpl(std::shared_ptr<Entity> entity);
+			virtual void InjectInto(std::shared_ptr<Entity> entity) override;
+			bool PropagateImpl(std::shared_ptr<Entity> entity);
 	};
 
 	class AbsoluteGrab :

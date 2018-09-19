@@ -38,10 +38,9 @@ static bool Intersects(shared_ptr<Entity> entity, const Box &box)
 	return bool(entityBox.Penetrates(boxLocal));
 }
 
-void Push::Propogate(shared_ptr<Entity> entity)
+void Push::InjectInto(shared_ptr<Entity> entity)
 {
-	if (entity->GetParent() == nullptr)
-		PropogateImpl(entity);
+	Propagate(entity);
 }
 
 Box Push::GetBox() const
@@ -59,31 +58,53 @@ Pose Push::GetPose() const
 	return mBox.Pose;
 }
 
-bool Push::PropogateImpl(shared_ptr<Entity> entity)
+bool Push::Propagate(shared_ptr<Entity> entity)
 {
 	if (Intersects(entity, mBox))
 	{
-		if (entity->GetPushTargetable())
-			Target(entity);
+		bool foundTarget = false;
 
 		for (auto &&child : entity->GetChildren())
 		{
-			if (!PropogateImpl(child))
-				UntargetAll(child);
+			if (!foundTarget)
+			{
+				if (Propagate(child))
+					foundTarget = true;
+			}
+			else
+				Unpropagate(child);
 		}
 
-		return true;
+		if (!foundTarget && entity->GetPushTargetable())
+		{
+			Target(entity);
+			foundTarget = true;
+		}
+
+		if (foundTarget)
+			mPropagatedEntities.insert(entity);
+		else
+			Unpropagate(entity);
+
+		return foundTarget;
 	}
 	else
+	{
+		Unpropagate(entity);
 		return false;
+	}
 }
 
-void Push::UntargetAll(shared_ptr<Entity> entity)
+void Push::Unpropagate(shared_ptr<Entity> entity)
 {
-	Untarget(entity);
+	if (mPropagatedEntities.count(entity))
+	{
+		Untarget(entity);
+		mPropagatedEntities.erase(entity);
 
-	for (auto &&child : entity->GetChildren())
-		UntargetAll(child);
+		for (auto &&child : entity->GetChildren())
+			Unpropagate(child);
+	}
 }
 
 AbsolutePush::AbsolutePush(const shared_ptr<Viewer> &viewer) :

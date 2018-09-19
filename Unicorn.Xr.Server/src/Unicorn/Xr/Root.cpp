@@ -8,6 +8,7 @@
 using namespace std;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Gestures;
 
 Root::Root() :
@@ -27,7 +28,7 @@ Root::Root() :
 	);
 }
 
-const detail::Theme &Root::GetTheme() const
+const Theme &Root::GetTheme() const
 {
 	return mTheme;
 }

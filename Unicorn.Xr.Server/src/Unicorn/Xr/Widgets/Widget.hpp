@@ -183,13 +183,6 @@ namespace Xr
 					std::optional<Geometry::Length> depth
 				);
 
-				struct GestureSubscription
-				{
-					boost::signals2::scoped_connection UnmadeConnection;
-
-					GestureSubscription(boost::signals2::connection &&unmadeConnection);
-				};
-
 				boost::signals2::scoped_connection mParentChangedConnection;
 
 				boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)> mSizeChanged;
@@ -211,7 +204,7 @@ namespace Xr
 				boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mTargetedByGesture;
 				boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mUntargetedByGesture;
 
-				std::unordered_map<std::shared_ptr<const Gestures::Gesture>, GestureSubscription> mGestureSubscriptions;
+				std::unordered_set<std::shared_ptr<const Gestures::Gesture>> mTargetingGestures;
 				int mPointingCount;
 				int mTouchCount;
 

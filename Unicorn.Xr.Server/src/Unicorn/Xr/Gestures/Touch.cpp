@@ -21,16 +21,14 @@ Touch::Touch(const shared_ptr<Viewer> &viewer, const Sphere &sphere) :
 
 static bool Intersects(shared_ptr<Entity> entity, const Sphere &sphere)
 {
-	const Box &box = entity->GetGestureBoundingBox();
-	const Sphere &sphereLocal = sphere.RelativeTo(entity->GetAbsolutePose());
+	const Box &boxAbsolute = entity->GetAbsoluteGestureBoundingBox();
 
-	return sphereLocal.Intersects(box);
+	return sphere.Intersects(boxAbsolute);
 }
 
-void Touch::Propogate(shared_ptr<Entity> entity)
+void Touch::InjectInto(shared_ptr<Entity> entity)
 {
-	if (entity->GetParent() == nullptr)
-		PropogateImpl(entity);
+	Propagate(entity);
 }
 
 Sphere Touch::GetSphere() const
@@ -38,31 +36,49 @@ Sphere Touch::GetSphere() const
 	return mSphere;
 }
 
-bool Touch::PropogateImpl(shared_ptr<Entity> entity)
+bool Touch::Propagate(shared_ptr<Entity> entity)
 {
 	if (Intersects(entity, mSphere))
 	{
-		if (entity->GetTouchTargetable())
-			Target(entity);
+		bool foundTarget = false;
 
 		for (auto &&child : entity->GetChildren())
 		{
-			if (!PropogateImpl(child))
-				UntargetAll(child);
+			if (Propagate(child))
+				foundTarget = true;
 		}
 
-		return true;
+		// Both the parent and the child can be targeted at the same time.
+		if (entity->GetTouchTargetable())
+		{
+			Target(entity);
+			foundTarget = true;
+		}
+
+		if (foundTarget)
+			mPropagatedEntities.insert(entity);
+		else
+			Unpropagate(entity);
+
+		return foundTarget;
 	}
 	else
+	{
+		Unpropagate(entity);
 		return false;
+	}
 }
 
-void Touch::UntargetAll(shared_ptr<Entity> entity)
+void Touch::Unpropagate(shared_ptr<Entity> entity)
 {
-	Untarget(entity);
+	if (mPropagatedEntities.count(entity))
+	{
+		Untarget(entity);
+		mPropagatedEntities.erase(entity);
 
-	for (auto &&child : entity->GetChildren())
-		UntargetAll(child);
+		for (auto &&child : entity->GetChildren())
+			Unpropagate(child);
+	}
 }
 
 AbsoluteTouch::AbsoluteTouch(const shared_ptr<Viewer> &viewer) :

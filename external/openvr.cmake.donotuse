@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.12)
+
+get_filename_component(UNICORN_CMAKE_TOOLCHAIN_FILE "${CMAKE_TOOLCHAIN_FILE}" ABSOLUTE)
+
+ExternalProject_Add(
+	"openvr"
+	
+	# Download
+	GIT_SUBMODULES openvr
+	
+	# Configure
+	SOURCE_DIR "${CMAKE_SOURCE_DIR}/external/openvr"
+	CMAKE_GENERATOR ${CMAKE_GENERATOR}
+	CMAKE_ARGS -DCMAKE_TOOLCHAIN_FILE=${UNICORN_CMAKE_TOOLCHAIN_FILE}
+	
+	# Build
+	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/openvr"
+	
+	# Install (or rather, don't install)
+	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/openvr"
+	INSTALL_COMMAND ":"
+)

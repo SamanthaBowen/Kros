@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.1)
+cmake_minimum_required(VERSION 3.12)
 
 set(CMAKE_TOOLCHAIN_FILE "build/utils/unicorn.toolchain.cmake")
 include("build/utils/unicorn.toolchain.cmake")
@@ -6,6 +6,7 @@ include("build/utils/unicorn.toolchain.cmake")
 include("${CMAKE_ROOT}/Modules/ExternalProject.cmake")
 include("external/boost.cmake")
 include("external/icu4c.cmake")
+include("external/openvr.cmake")
 
 project("Unicorn" CXX)
 

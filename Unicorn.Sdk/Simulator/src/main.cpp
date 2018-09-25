@@ -31,7 +31,7 @@ int main()
 
 			auto viewer = yield_shared(new SimulatorViewer(session.GetWindow(), session.GetInputManager(), earth));
 			viewer->SetPosition(0*m, Human::Height::cFemale5p, 0*m);
-			//viewer = yield_shared(new Xr::Viewers::OpenvrSimulatorViewer(session.GetmWindow(), mEarth));
+			//auto viewer = yield_shared(new OpenvrSimulatorViewer(session.GetWindow(), earth));
 			root->AddChild(viewer);
 
 			auto playground = yield_shared(new Playground(earth, viewer));

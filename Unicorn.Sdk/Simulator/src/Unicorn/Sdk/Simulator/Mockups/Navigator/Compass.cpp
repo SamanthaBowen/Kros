@@ -54,8 +54,9 @@ Compass::Compass(const shared_ptr<Earth> &earth, const Location &target, shared_
 	//	AddChild(yield_shared(new IsoscelesTriangularPrism(Material::Blue, { 1*cm, 3*cm, 1*cm })));
 
 	SetIsClipped(true);
+
+	// This will also set the clip bounding box.
 	SetSize(8*cm, 8*cm, 1*cm);
-	SetClipBoundingBox(Box(Pose(), GetSize()));
 
 	mEarthMovedConnection =
 		mEarth->AddAbsolutePoseChangedHandler

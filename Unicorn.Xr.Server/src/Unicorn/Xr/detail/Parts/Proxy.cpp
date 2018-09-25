@@ -99,6 +99,8 @@ void Proxy::SetMesh(const shared_ptr<Ogre::Mesh> &mesh)
 			mOgreInner->attachObject(mOgreEntity);
 			mOgreEntity->setVisible(GetVisible());
 		}
+
+		UpdateClipBoxes();
 	}
 }
 

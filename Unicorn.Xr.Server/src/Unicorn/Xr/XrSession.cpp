@@ -405,6 +405,8 @@ void XrSession::notifyRenderSingleObject
 	bool suppressRenderStateChanges
 )
 {
+	auto passMutable = pass->getParent()->getPass(pass->getIndex());
+
 	const auto vertProgHl = dynamic_pointer_cast<Ogre::UnifiedHighLevelGpuProgram>(pass->getVertexProgram());
 	const auto fragProgHl = dynamic_pointer_cast<Ogre::UnifiedHighLevelGpuProgram>(pass->getFragmentProgram());
 
@@ -433,10 +435,11 @@ void XrSession::notifyRenderSingleObject
 	*/
 
 	auto clipNodeAny = renderable->getUserObjectBindings().getUserAny("Unicorn_ClipNode");
+	bool hasClipNode = clipNodeAny.has_value();
 	vector<float> clipPlanesData;
 	clipPlanesData.reserve(4 * clipPlanesMaxCount);
 
-	if (clipNodeAny.has_value())
+	if (hasClipNode)
 	{
 		const auto vp = ToBoostQvm(source->getViewProjectionMatrix());
 
@@ -499,84 +502,96 @@ void XrSession::notifyRenderSingleObject
 				ProcessEdge(clipPlanesData, faceNormals, 3, 5, corners[1+2]); // Edge Y+ Z+
 			}
 		}
+
+		passMutable->getUserObjectBindings().setUserAny("Unicorn_Altered", Ogre::Any(true));
 	}
 
-	uint32_t clipPlanesCount = (clipPlanesData.size() / 4);
+	const auto passAlteredOpt = Ogre::any_cast<bool>(&passMutable->getUserObjectBindings().getUserAny("Unicorn_Altered"));
+	const bool altered =
+		passAlteredOpt ? *passAlteredOpt : false;
 
-	if (isClipPlanesMaxCountFresh and (clipPlanesCount <= clipPlanesMaxCount))
-		clipPlanesData.resize(4 * clipPlanesMaxCount);
-	else
+	if (altered)
 	{
-		if (clipPlanesMaxCount < 9)
+		uint32_t clipPlanesCount = (clipPlanesData.size() / 4);
+
+		if (isClipPlanesMaxCountFresh and (clipPlanesCount <= clipPlanesMaxCount))
+			clipPlanesData.resize(4 * clipPlanesMaxCount);
+		else
 		{
-			//cout << "\"" << vertProgHl->getPreprocessorDefines() << "\" -> ";
-
-			clipPlanesMaxCount = min<decltype(clipPlanesMaxCount)>(clipPlanesCount, 9);//max(clipPlanesMaxCount, clipPlanesCount);
-
-			string preprocessorDefines(ClipPlanesMaxCountSetStr);
-
+			if (clipPlanesMaxCount < 9)
 			{
-				stringstream ss;
-				ss.imbue(locale::classic());
-				ss << clipPlanesMaxCount;
+				//cout << "\"" << vertProgHl->getPreprocessorDefines() << "\" -> ";
 
-				preprocessorDefines += ss.str();
+				clipPlanesMaxCount = min<decltype(clipPlanesMaxCount)>(clipPlanesCount, 9);//max(clipPlanesMaxCount, clipPlanesCount);
+
+				string preprocessorDefines(ClipPlanesMaxCountSetStr);
+
+				{
+					stringstream ss;
+					ss.imbue(locale::classic());
+					ss << clipPlanesMaxCount;
+
+					preprocessorDefines += ss.str();
+				}
+
+				auto passMutable = pass->getParent()->getPass(pass->getIndex());
+
+				// We do not want to let OGRE handle recreating params since we don't know if it assumes that named constants are compatible.
+				passMutable->setVertexProgram("");
+				passMutable->setFragmentProgram("");
+
+				SetPreprocessorDefines(vertProgHl, preprocessorDefines);
+				SetPreprocessorDefines(fragProgHl, preprocessorDefines);
+
+				// Let's hope that set-by-name works, since direct set seems to be unavailable.
+				passMutable->setVertexProgram(vertProgHl->getName());
+				passMutable->setFragmentProgram(fragProgHl->getName());
+
+				//mSceneManager->_setPass(passMutable);
 			}
 
-			auto passMutable = pass->getParent()->getPass(pass->getIndex());
-
-			// We do not want to let OGRE handle recreating params since we don't know if it assumes that named constants are compatible.
-			passMutable->setVertexProgram("");
-			passMutable->setFragmentProgram("");
-
-			SetPreprocessorDefines(vertProgHl, preprocessorDefines);
-			SetPreprocessorDefines(fragProgHl, preprocessorDefines);
-
-			// Let's hope that set-by-name works, since direct set seems to be unavailable.
-			passMutable->setVertexProgram(vertProgHl->getName());
-			passMutable->setFragmentProgram(fragProgHl->getName());
-
-			//mSceneManager->_setPass(passMutable);
+			if (clipPlanesMaxCount < clipPlanesCount)
+			{
+				clipPlanesCount = clipPlanesMaxCount;
+				clipPlanesData.resize(4 * clipPlanesMaxCount);
+			}
 		}
 
-		if (clipPlanesMaxCount < clipPlanesCount)
-		{
-			clipPlanesCount = clipPlanesMaxCount;
-			clipPlanesData.resize(4 * clipPlanesMaxCount);
-		}
+		auto vertexProgramArgs = pass->getVertexProgramParameters();
+		vertexProgramArgs->setNamedConstant("clipPlanesCount", clipPlanesCount);
+
+		/*
+			Each of the follow is possibly from https://forums.ogre3d.org/viewtopic.php?f=2&t=82892
+			 * To use
+				GpuProgramParameters::_findNamedConstantDefinition together
+				GpuProgramParameters::_writeRawConstants to set the data for an array shader uniform variable.
+			 * Using Ogre::SceneManager::_markGpuParamsDirty to make sure the params were updated.
+
+			My judgment as a non-lawyer is that the following usage of the two does not violate any copyright
+			that may apply to the forum posts at the given web address.
+		*/
+		auto clipPlanesDefinition = vertexProgramArgs->_findNamedConstantDefinition("clipPlanes", false);
+		const auto clipPlanesDefSize = clipPlanesDefinition->elementSize * clipPlanesDefinition->arraySize;
+
+		if (clipPlanesDefSize != clipPlanesData.size())
+			throw
+				logic_error
+				(
+					"Internal Unicorn Error: Def Size Woops with " +
+					std::to_string(clipPlanesDefSize) + " != " + std::to_string(clipPlanesData.size()) + "."
+				);
+
+		vertexProgramArgs->_writeRawConstants
+		(
+			clipPlanesDefinition->physicalIndex, clipPlanesData.data(), clipPlanesData.size()
+		);
+
+		pass->getFragmentProgramParameters()->setNamedConstant("clipPlanesCount", clipPlanesCount);
+
+		mSceneManager->_setPass(pass, true);
+		mSceneManager->_markGpuParamsDirty(Ogre::GpuParamVariability::GPV_ALL);
+
+		if (!hasClipNode)
+			passMutable->getUserObjectBindings().setUserAny("Unicorn_Altered", Ogre::Any(false));
 	}
-
-	auto vertexProgramArgs = pass->getVertexProgramParameters();
-	vertexProgramArgs->setNamedConstant("clipPlanesCount", clipPlanesCount);
-
-	/*
-		Each of the follow is possibly from https://forums.ogre3d.org/viewtopic.php?f=2&t=82892
-		 * To use
-GpuProgramParameters::_findNamedConstantDefinition together
-GpuProgramParameters::_writeRawConstants to set the data for an array shader uniform variable.
-		 * Using Ogre::SceneManager::_markGpuParamsDirty to make sure the params were updated.
-
-		My judgment as a non-lawyer is that the following usage of the two does not violate any copyright
-		that may apply to the forum posts at the given web address.
-	*/
-	auto clipPlanesDefinition = vertexProgramArgs->_findNamedConstantDefinition("clipPlanes", false);
-	const auto clipPlanesDefSize = clipPlanesDefinition->elementSize * clipPlanesDefinition->arraySize;
-
-	if (clipPlanesDefSize != clipPlanesData.size())
-		throw
-			logic_error
-			(
-				"Internal Unicorn Error: Def Size Woops with " +
-				std::to_string(clipPlanesDefSize) + " != " + std::to_string(clipPlanesData.size()) + "."
-			);
-
-	vertexProgramArgs->_writeRawConstants
-	(
-		clipPlanesDefinition->physicalIndex, clipPlanesData.data(), clipPlanesData.size()
-	);
-
-	pass->getFragmentProgramParameters()->setNamedConstant("clipPlanesCount", clipPlanesCount);
-
-	mSceneManager->_setPass(pass, true);
-	mSceneManager->_markGpuParamsDirty(Ogre::GpuParamVariability::GPV_ALL);
 }

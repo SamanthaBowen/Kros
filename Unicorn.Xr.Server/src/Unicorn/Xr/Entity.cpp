@@ -127,13 +127,15 @@ void Entity::SetParent(shared_ptr<Entity> parent)
 		InvalidateAbsolutePoseCache();
 
 		// Set Clip Node before any events have a chance to trigger.
+		bool clipUpdateNeeded = false;
 		if (mIsClipped)
-		{
 			mClipNode->SetParent(parent ? parent->mClipNode : nullptr);
-			UpdateClipBoxes();
-		}
 		else
+		{
+			const auto oldClipNode = mClipNode;
 			mClipNode = (parent ? parent->mClipNode : nullptr);
+			clipUpdateNeeded = (mClipNode != oldClipNode);
+		}
 
 		if (oldParent)
 		{
@@ -171,6 +173,10 @@ void Entity::SetParent(shared_ptr<Entity> parent)
 			if (parent)
 				parent->GetSceneNode()->addChild(sceneNode.get());
 		}
+
+		// Update cliping.
+		if (clipUpdateNeeded)
+			UpdateClipBoxes();
 
 		// TODO: Part of this function might have code redundant with the visibility calculation code earlier in this function.
 		UpdateVisibile();
@@ -277,7 +283,6 @@ void Entity::OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newA
 		const auto &clipBox = GetClipBoundingBox();
 
 		mClipNode->SetBox(Box(newAbsolutePose.OffsetBy(clipBox.Pose), clipBox.Size));
-		UpdateClipBoxes();
 	}
 
 	mAbsolutePoseChanged(oldAbsolutePose, newAbsolutePose);
@@ -460,10 +465,11 @@ void Entity::SetIsClipped(bool isClipped)
 			const auto &clipBox = GetClipBoundingBox();
 
 			mClipNode = new ClipNode(mClipNode, Box(GetAbsolutePose().OffsetBy(clipBox.Pose), clipBox.Size));
-			UpdateClipBoxes();
 		}
 		else
 			delete exchange(mClipNode, mClipNode->GetParent());
+
+		UpdateClipBoxes();
 
 		mIsClippedChanged(oldIsClipped, isClipped);
 	}
@@ -504,6 +510,9 @@ Box Entity::GetClipBoundingBox() const
 void Entity::SetClipBoundingBox(const Box &box)
 {
 	Box oldBox = exchange(mBoundingBoxClip, box);
+
+	if (mIsClipped)
+		mClipNode->SetBox(Box(GetAbsolutePose().OffsetBy(mBoundingBoxClip.Pose), mBoundingBoxClip.Size));
 
 	mBoundingBoxClipChanged(oldBox, mBoundingBoxClip);
 }
@@ -585,8 +594,6 @@ namespace
 {
 	void UpdateClipBoxesImpl(Ogre::Renderable *renderable, const ClipNode *clip)
 	{
-		// TODO: No need to UpdateClipBoxes unless IsClipped is changed somehow.
-
 		if (clip)
 			renderable->getUserObjectBindings().setUserAny("Unicorn_ClipNode", Ogre::Any(clip));
 		else
@@ -632,7 +639,18 @@ namespace
 
 void Entity::UpdateClipBoxes()
 {
-	// This function should only be called when IsClipped is true.
+	// This function should only be called when IsClipped is changed.
 
 	UpdateClipBoxesImpl(GetSceneNode().get(), mClipNode);
+
+	for (const auto &child : mChildren)
+	{
+		if (child->mIsClipped)
+			child->mClipNode->SetParent(mClipNode);
+		else
+		{
+			child->mClipNode = mClipNode;
+			child->UpdateClipBoxes();
+		}
+	}
 }

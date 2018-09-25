@@ -26,6 +26,7 @@ namespace Ogre
 	class SceneManager;
 	class FontManager;
 	class Camera;
+	class Pass;
 }
 
 namespace OIS

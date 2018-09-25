@@ -297,7 +297,7 @@ bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
 	auto cursorAbsPose = mXrCursor->GetAbsolutePose();
 
 	ray.Start = cursorAbsPose.Position;
-	ray.Direction = mXrCursor->GetAbsoluteOrientation() * ray.Direction;
+	ray.Direction = cursorAbsPose.Orientation * ray.Direction;
 
 	mXrGesturePointing->SetRay(ray);
 

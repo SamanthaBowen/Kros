@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.12)
+
+ExternalProject_Add(
+	"FreeImage"
+	
+	# Download
+	DOWNLOAD_DIR "${CMAKE_SOURCE_DIR}/external"
+	URL "https://downloads.sourceforge.net/project/freeimage/Source%20Distribution/3.18.0/FreeImage3180.zip"
+	TLS_VERIFY true
+	
+	# Configure
+	SOURCE_DIR "${CMAKE_SOURCE_DIR}/external/FreeImage"
+	CONFIGURE_COMMAND ":"
+	# TODO: Add Makefile.unicorn makefile.
+	
+	# Build
+	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/FreeImage"
+	BUILD_COMMAND make -f Makefile.unicorn
+	
+	# Install (or rather, don't install)
+	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/FreeImage"
+	INSTALL_COMMAND ":"
+)

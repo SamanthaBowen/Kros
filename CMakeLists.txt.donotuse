@@ -5,6 +5,8 @@ include("build/utils/unicorn.toolchain.cmake")
 
 include("${CMAKE_ROOT}/Modules/ExternalProject.cmake")
 include("external/boost.cmake")
+include("external/freeimage.cmake")
+include("external/glslang.cmake")
 include("external/icu4c.cmake")
 include("external/openvr.cmake")
 

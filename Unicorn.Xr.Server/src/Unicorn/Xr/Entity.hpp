@@ -311,6 +311,8 @@ namespace Unicorn::Xr
 			void UpdateClipBoxes();
 		private:
 
+			void SetParentInternal(Entity *oldParent, const std::shared_ptr<Entity> &newParent);
+
 			void InvalidateAbsolutePoseCache();
 			const Pose &UpdateAbsolutePoseCache(const Pose &absolutePose);
 			void InvalidateAbsoluteGestureBoundingBoxCache();

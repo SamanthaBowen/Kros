@@ -4,15 +4,7 @@
 #include "../CieXYZ.hpp"
 #include "../Rgb.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Graphics
-{
-namespace Colors
-{
-namespace detail
+namespace Unicorn::Aux::Graphics::Colors::detail
 {
 	template <typename T>
 	struct color_model_traits;
@@ -20,6 +12,8 @@ namespace detail
 	template <>
 	struct color_model_traits<CieXYZ>
 	{
+		using channel_type = CieXYZ::channel_type;
+
 		using with_alpha = CieXYZa;
 		using without_alpha = CieXYZ;
 	};
@@ -27,6 +21,8 @@ namespace detail
 	template <>
 	struct color_model_traits<CieXYZa>
 	{
+		using channel_type = CieXYZa::channel_type;
+
 		using with_alpha = CieXYZa;
 		using without_alpha = CieXYZ;
 	};
@@ -34,6 +30,8 @@ namespace detail
 	template <typename U>
 	struct color_model_traits<Rgb<U>>
 	{
+		using channel_type = typename Rgb<U>::channel_type;
+
 		using with_alpha = Rgba<U>;
 		using without_alpha = Rgb<U>;
 	};
@@ -41,13 +39,29 @@ namespace detail
 	template <typename U>
 	struct color_model_traits<Rgba<U>>
 	{
+		using channel_type = typename Rgba<U>::channel_type;
+
 		using with_alpha = Rgba<U>;
 		using without_alpha = Rgb<U>;
 	};
-}
-}
-}
-}
+
+	template <typename U>
+	struct color_model_traits<Bgr<U>>
+	{
+		using channel_type = typename Bgr<U>::channel_type;
+
+		using with_alpha = Bgra<U>;
+		using without_alpha = Bgr<U>;
+	};
+
+	template <typename U>
+	struct color_model_traits<Bgra<U>>
+	{
+		using channel_type = typename Bgra<U>::channel_type;
+
+		using with_alpha = Bgra<U>;
+		using without_alpha = Bgr<U>;
+	};
 }
 
 #endif

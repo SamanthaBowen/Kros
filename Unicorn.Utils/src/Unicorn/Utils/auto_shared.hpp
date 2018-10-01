@@ -1,6 +1,7 @@
 #ifndef Unicorn_Utils_auto_shared_hpp
 #define Unicorn_Utils_auto_shared_hpp
 
+#include <iostream>
 #include <memory>
 #include <stdexcept>
 
@@ -82,8 +83,28 @@ namespace Unicorn::Utils
 			{
 			}
 
+			// TODO: Rethink memory management of Entities in the XR Server.
 			~auto_shared()
 			{
+				if (mSharedSelf)
+				{
+					/*
+						NOTE:
+						Since this destructor is probably already being called by
+						the unwinding of an exception. We will just print to cerr and terminate.
+					*/
+					const auto ex =
+						std::logic_error
+						(
+							"Object deleted before yield_shared could be called. "
+							"This is possibly due to an exception being thrown in the "
+							"object's constructor."
+						);
+
+					std::cerr << ex.what() << std::endl;
+					std::terminate();
+				}
+
 				// TODO: Uncomment
 				/*
 				if (!mWeakSelf.expired())

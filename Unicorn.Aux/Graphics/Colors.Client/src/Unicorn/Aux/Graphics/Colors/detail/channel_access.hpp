@@ -6,25 +6,12 @@
 
 #include "../CieXYZ.hpp"
 #include "../Rgb.hpp"
+#include "../Bgr.hpp"
 #include "../Cmyk.hpp"
 #include "channel.hpp"
 
-namespace Unicorn
+namespace Unicorn::Aux::Graphics::Colors::detail
 {
-namespace Aux
-{
-namespace Graphics
-{
-namespace Colors
-{
-namespace detail
-{
-	template <typename T>
-	inline channel<one> A(Rgb<T> &rgb)
-	{
-		return one();
-	}
-
 	template <typename T>
 	inline channel<const one> A(const Rgb<T> &rgb)
 	{
@@ -41,6 +28,24 @@ namespace detail
 	inline channel<const T> A(const Rgba<T> &rgba)
 	{
 		return rgba.A;
+	}
+
+	template <typename T>
+	inline channel<const one> A(const Bgr<T> &bgr)
+	{
+		return one();
+	}
+
+	template <typename T>
+	inline channel<T> A(Bgra<T> &bgra)
+	{
+		return bgra.A;
+	}
+
+	template <typename T>
+	inline channel<const T> A(const Bgra<T> &bgra)
+	{
+		return bgra.A;
 	}
 
 	template <typename T>
@@ -86,10 +91,6 @@ namespace detail
 	{
 		return xyza.A;
 	}
-}
-}
-}
-}
 }
 
 #endif

@@ -4,15 +4,7 @@
 #include <type_traits>
 #include <limits>
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Graphics
-{
-namespace Colors
-{
-namespace detail
+namespace Unicorn::Aux::Graphics::Colors::detail
 {
 	struct one
 	{
@@ -85,10 +77,6 @@ namespace detail
 			return T(src) / channel_traits<U>::max();
 		}
 	};
-}
-}
-}
-}
 }
 
 #endif

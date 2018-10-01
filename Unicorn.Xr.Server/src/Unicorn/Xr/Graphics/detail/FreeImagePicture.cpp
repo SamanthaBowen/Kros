@@ -142,7 +142,12 @@ FreeImagePicture::~FreeImagePicture()
 
 shared_ptr<RasterPicture> FreeImagePicture::Rasterize(Density minimumPixelDensity) const
 {
-	auto currentPixelDensity = GetPixelDensity();
+	const auto currentPixelDensityOpt = GetPixelDensity();
+
+	if (!currentPixelDensityOpt)
+		throw logic_error("Pictures with no set pixel density can't be rasterized to a target minimumPixelDensity.");
+
+	const auto &currentPixelDensity = *currentPixelDensityOpt;
 
 	auto clone =
 		shared_ptr<FreeImagePicture>
@@ -159,7 +164,7 @@ shared_ptr<RasterPicture> FreeImagePicture::Rasterize(Density minimumPixelDensit
 	)
 	{
 		vec<double, 2> targetSize =
-			GetPhysicalSize() * minimumPixelDensity;
+			*GetPhysicalSize() * minimumPixelDensity;
 
 		clone->mImpl->Image.rescale(X(targetSize), Y(targetSize), FILTER_BOX);
 	}
@@ -167,13 +172,14 @@ shared_ptr<RasterPicture> FreeImagePicture::Rasterize(Density minimumPixelDensit
 	return clone;
 }
 
-vec<FreeImagePicture::Density, 2> FreeImagePicture::GetPixelDensity() const
+optional<vec<FreeImagePicture::Density, 2>> FreeImagePicture::GetPixelDensity() const
 {
 	return
-	{
-		mImpl->Image.getHorizontalResolution() * (1.0/cm),
-		mImpl->Image.getVerticalResolution() * (1.0/cm)
-	};
+		vec<FreeImagePicture::Density, 2>
+		{
+			mImpl->Image.getHorizontalResolution() * (1.0/cm),
+			mImpl->Image.getVerticalResolution() * (1.0/cm)
+		};
 }
 
 vec<size_t, 2> FreeImagePicture::GetResolution() const

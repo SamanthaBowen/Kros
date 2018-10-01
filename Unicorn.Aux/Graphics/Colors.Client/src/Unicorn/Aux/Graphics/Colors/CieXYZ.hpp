@@ -6,16 +6,12 @@
 
 #include "Color.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Graphics
-{
-namespace Colors
+namespace Unicorn::Aux::Graphics::Colors
 {
 	struct CieXYZ
 	{
+		using channel_type = float;
+
 		union
 		{
 			float XYZ[3];
@@ -69,6 +65,8 @@ namespace Colors
 
 	struct CieXYZa
 	{
+		using channel_type = float;
+
 		union
 		{
 			float XYZA[4];
@@ -130,9 +128,6 @@ namespace Colors
 		}
 	};
 }
-}
-}
-}
 
 #include <boost/qvm/map_mat_vec.hpp>
 #include <boost/qvm/vec_operations.hpp>
@@ -142,13 +137,7 @@ namespace Colors
 #include "Illuminants.hpp"
 #include "Lms.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Graphics
-{
-namespace Colors
+namespace Unicorn::Aux::Graphics::Colors
 {
 	inline CieXYZ::CieXYZ(const Color &color)
 	{
@@ -238,9 +227,6 @@ namespace Colors
 	{
 		return Colora(Color(XYZ), A);
 	}
-}
-}
-}
 }
 
 #endif

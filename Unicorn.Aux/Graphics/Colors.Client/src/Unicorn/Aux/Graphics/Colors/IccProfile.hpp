@@ -15,13 +15,7 @@
 #include "IccTransform.hpp"
 #include "RenderingIntent.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Graphics
-{
-namespace Colors
+namespace Unicorn::Aux::Graphics::Colors
 {
 	template <typename Src, typename Dst>
 	class IccTransform;
@@ -34,29 +28,39 @@ namespace Colors
 		private:
 			template <typename T>
 			using ConvertedColor =
-				std::conditional_t
+				std::enable_if_t
 				<
-					std::is_assignable_v<Rgba<float>, T>,
-					Colora,
+					std::is_assignable_v<Rgba<float>, T> ||
+					std::is_assignable_v<Rgb<float>, T>,
 					std::conditional_t
 					<
-						std::is_assignable_v<Rgb<float>, T>,
-						Color,
-						void
+						std::is_assignable_v<Rgba<float>, T>,
+						Colora,
+						std::conditional_t
+						<
+							std::is_assignable_v<Rgb<float>, T>,
+							Color,
+							void
+						>
 					>
 				>;
 
 			template <typename T>
 				using ConvertedXYZ =
-					std::conditional_t
+					std::enable_if_t
 					<
-						std::is_assignable_v<Rgba<float>, T>,
-						CieXYZa,
+						std::is_assignable_v<Rgba<float>, T> ||
+						std::is_assignable_v<Rgb<float>, T>,
 						std::conditional_t
 						<
-							std::is_assignable_v<Rgb<float>, T>,
-							CieXYZ,
-							void
+							std::is_assignable_v<Rgba<float>, T>,
+							CieXYZa,
+							std::conditional_t
+							<
+								std::is_assignable_v<Rgb<float>, T>,
+								CieXYZ,
+								void
+							>
 						>
 					>;
 		public:
@@ -125,9 +129,6 @@ namespace Colors
 				)
 			);
 	}
-}
-}
-}
 }
 
 #endif

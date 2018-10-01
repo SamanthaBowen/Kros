@@ -80,7 +80,8 @@ PictureView::PictureView(const utf8 &name, const shared_ptr<Source<PicturePtr>> 
 	),
 	mDownscaleModeSource(ScaleMode::Fit),
 	mUpscaleModeSource(ScaleMode::Fit),
-	mPixelDensitySource(Density(2160.0 / boost::units::quantity<boost::units::si::length>(3*cm))) // TODO: This may be ridiculously too high.
+	//mPixelDensitySource(Density(2160.0 / quantity<length>(3*cm))) // TODO: This may be ridiculously too high.
+	mPixelDensitySource(Density(38.0/cm))
 {
 	UpdatePicture();
 
@@ -199,7 +200,7 @@ void PictureView::UpdatePicture()
 	vec<Length, 2> pictureSize;
 
 	if (auto value = GetValue())
-		pictureSize = value->GetPhysicalSize();
+		pictureSize = *value->GetPhysicalSize();
 	else
 		pictureSize = { 2*cm, 2*cm }; // TODO: Use theme.
 
@@ -332,7 +333,7 @@ void PictureView::UpdateAlignmentAndScaleMode()
 	if (mRasterized)
 	{
 		auto featureSize = GetSize();
-		auto pictureSize = mRasterized->GetPhysicalSize();
+		auto pictureSize = *mRasterized->GetPhysicalSize();
 		auto targetSize = GetTargetSize(XY(featureSize), pictureSize, GetDownscaleMode(), GetUpscaleMode());
 
 		mCanvas->SetScale

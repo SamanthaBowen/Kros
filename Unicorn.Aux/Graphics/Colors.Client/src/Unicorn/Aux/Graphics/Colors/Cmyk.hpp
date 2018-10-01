@@ -4,17 +4,13 @@
 #include "detail/channel_traits.hpp"
 #include "Rgb.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Graphics
-{
-namespace Colors
+namespace Unicorn::Aux::Graphics::Colors
 {
 	template <typename T = float>
 	struct Cmyk
 	{
+		using channel_type = T;
+
 		union
 		{
 			T CMYK[4];
@@ -88,6 +84,8 @@ namespace Colors
 	template <typename T = float>
 	struct Cmyka
 	{
+		using channel_type = T;
+
 		union
 		{
 			T CMYKA[5];
@@ -156,9 +154,6 @@ namespace Colors
 			return CMYKA[index];
 		}
 	};
-}
-}
-}
 }
 
 #endif

@@ -20,7 +20,7 @@ namespace Unicorn::Xr::Graphics::detail
 
 			virtual std::shared_ptr<RasterPicture> Rasterize(Density minimumPixelDensity) const override final;
 
-			virtual boost::qvm::vec<Density, 2> GetPixelDensity() const override final;
+			virtual std::optional<boost::qvm::vec<Density, 2>> GetPixelDensity() const override final;
 			virtual boost::qvm::vec<size_t, 2> GetResolution() const override final;
 			virtual void FillBuffer(Aux::Graphics::Colors::Colora (&buffer)[]) const override final;
 

@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Graphics_Picture_hpp
 
 #include <memory>
+#include <optional>
 
 #include <boost/qvm/vec.hpp>
 
@@ -15,11 +16,12 @@ namespace Unicorn::Xr::Graphics
 	class Picture
 	{
 		protected:
-			using Density = decltype(1.0 / std::declval<boost::units::quantity<boost::units::si::length>>());
+			using Length = boost::units::quantity<boost::units::si::length>;
+			using Density = decltype(1.0 / std::declval<Length>());
 		public:
 			virtual ~Picture() = default;
 
-			virtual boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 2> GetPhysicalSize() const = 0;
+			virtual std::optional<boost::qvm::vec<Length, 2>> GetPhysicalSize() const = 0;
 			virtual std::shared_ptr<RasterPicture> Rasterize(Density minimumPixelDensity) const = 0;
 	};
 }

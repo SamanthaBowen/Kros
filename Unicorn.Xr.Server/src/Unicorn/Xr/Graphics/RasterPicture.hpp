@@ -26,9 +26,9 @@ namespace Unicorn::Xr::Graphics
 				}
 			};
 
-			virtual boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 2> GetPhysicalSize() const override;
+			virtual std::optional<boost::qvm::vec<Length, 2>> GetPhysicalSize() const override;
 
-			virtual boost::qvm::vec<Density, 2> GetPixelDensity() const = 0;
+			virtual std::optional<boost::qvm::vec<Density, 2>> GetPixelDensity() const = 0;
 			virtual boost::qvm::vec<size_t, 2> GetResolution() const = 0;
 			size_t GetPixelCount() const;
 			virtual void FillBuffer(Aux::Graphics::Colors::Colora (&buffer)[]) const = 0;

@@ -39,16 +39,21 @@ void RasterPicture::FillBufferImpl(GamutTarget gamutTarget, T (&buffer)[]) const
 		buffer[i] = Convert(converter, bufferColors[i]);
 }
 
-vec<quantity<si::length>, 2> RasterPicture::GetPhysicalSize() const
+optional<vec<RasterPicture::Length, 2>> RasterPicture::GetPhysicalSize() const
 {
-	auto pixelSize = GetResolution();
-	auto pixelDensity = GetPixelDensity();
+	if (const auto pixelDensity = GetPixelDensity())
+	{
+		const auto pixelSize = GetResolution();
 
-	return
-		{
-			double(X(pixelSize)) / X(pixelDensity),
-			double(Y(pixelSize)) / Y(pixelDensity)
-		};
+		return
+			vec<Length, 2>
+			{
+				double(X(pixelSize)) / X(*pixelDensity),
+				double(Y(pixelSize)) / Y(*pixelDensity)
+			};
+	}
+	else
+		return nullopt;
 }
 
 size_t RasterPicture::GetPixelCount() const

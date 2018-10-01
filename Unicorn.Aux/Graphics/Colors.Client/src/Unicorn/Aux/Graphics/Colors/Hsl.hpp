@@ -1,17 +1,13 @@
 #ifndef Unicorn_Aux_Graphics_Colors_Hsl_hpp
 #define Unicorn_Aux_Graphics_Colors_Hsl_hpp
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Graphics
-{
-namespace Colors
+namespace Unicorn::Aux::Graphics::Colors
 {
 	template <typename T = float>
 	struct Hsl
 	{
+		using channel_type = T;
+
 		union
 		{
 			T HSL[3];
@@ -37,6 +33,8 @@ namespace Colors
 	template <typename T = float>
 	struct Hsla
 	{
+		using channel_type = T;
+
 		union
 		{
 			T HSLA[4];
@@ -66,9 +64,6 @@ namespace Colors
 			return HSLA[index];
 		}
 	};
-}
-}
-}
 }
 
 #endif

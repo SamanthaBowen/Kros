@@ -4,13 +4,7 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Graphics
-{
-namespace Colors
+namespace Unicorn::Aux::Graphics::Colors
 {
 	struct Colora;
 
@@ -89,9 +83,6 @@ namespace Colors
 		Red(color.Red), Green(color.Green), Blue(color.Blue)
 	{
 	}
-}
-}
-}
 }
 
 #endif

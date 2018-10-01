@@ -70,9 +70,17 @@ Entity::Entity(const utf8 &name) :
 
 Entity::~Entity()
 {
+	// We need to make a copy of the children set to prevent modification of an iterated collection.
+	const auto children = mChildren;
+
 	// This will disconnect the child's event connections to prevent a crash.
-	for (auto &&child : mChildren)
-		child->SetParent(nullptr);
+	for (const auto child : children)
+	{
+		child->SetParentInternal(this, nullptr);
+
+		// TODO: Event stuff is wrong because we shouldn't pass a pointer of a destructing object.
+		child->mParentChanged(nullptr, nullptr);
+	}
 
 	if (mIsClipped)
 		delete mClipNode;
@@ -120,71 +128,78 @@ void Entity::SetParent(shared_ptr<Entity> parent)
 
 	if (oldParent != parent)
 	{
-		const auto oldAbsolutePose = GetAbsolutePose();
-
-		mParent = parent;
-
-		InvalidateAbsolutePoseCache();
-
-		// Set Clip Node before any events have a chance to trigger.
-		bool clipUpdateNeeded = false;
-		if (mIsClipped)
-			mClipNode->SetParent(parent ? parent->mClipNode : nullptr);
-		else
-		{
-			const auto oldClipNode = mClipNode;
-			mClipNode = (parent ? parent->mClipNode : nullptr);
-			clipUpdateNeeded = (mClipNode != oldClipNode);
-		}
-
-		if (oldParent)
-		{
-			mVisibleGlobal = mVisibleSpecified;
-			mParentAbsolutePoseChangedConnection.disconnect();
-			mParentThemeChangedConnection.disconnect();
-			oldParent->RemoveChild(shared_from_this());
-		}
-
-		if (parent)
-		{
-			mVisibleGlobal = parent->mVisibleGlobal && mVisibleSpecified;
-			parent->AddChild(shared_from_this());
-			mParentThemeChangedConnection = parent->AddThemeChangedHandler([this]() { OnThemeChanged(); });
-
-			mParentAbsolutePoseChangedConnection =
-				parent->AddAbsolutePoseChangedHandler
-				(
-					[this](auto &&po, auto &&pn)
-					{
-						InvalidateAbsolutePoseCache();
-						OnAbsolutePoseChanged(po.OffsetBy(mPose), UpdateAbsolutePoseCache(pn.OffsetBy(mPose)));
-					}
-				);
-		}
-
-		// Reparent Ogre scene node.
-		{
-			const auto sceneNode = GetSceneNode();
-			const auto parentSceneNodeOld = sceneNode->getParentSceneNode();
-
-			if (parentSceneNodeOld)
-				parentSceneNodeOld->removeChild(sceneNode.get());
-
-			if (parent)
-				parent->GetSceneNode()->addChild(sceneNode.get());
-		}
-
-		// Update cliping.
-		if (clipUpdateNeeded)
-			UpdateClipBoxes();
-
-		// TODO: Part of this function might have code redundant with the visibility calculation code earlier in this function.
-		UpdateVisibile();
-
-		OnAbsolutePoseChanged(oldAbsolutePose, GetAbsolutePose());
+		SetParentInternal(oldParent.get(), parent);
 		mParentChanged(oldParent, parent);
-		OnThemeChanged();
 	}
+}
+
+void Entity::SetParentInternal(Entity *oldParent, const shared_ptr<Entity> &newParent)
+{
+	const auto keepAlive = shared_from_this();
+
+	const auto oldAbsolutePose = GetAbsolutePose();
+
+	mParent = newParent;
+
+	InvalidateAbsolutePoseCache();
+
+	// Set Clip Node before any events have a chance to trigger.
+	bool clipUpdateNeeded = false;
+	if (mIsClipped)
+		mClipNode->SetParent(newParent ? newParent->mClipNode : nullptr);
+	else
+	{
+		const auto oldClipNode = mClipNode;
+		mClipNode = (newParent ? newParent->mClipNode : nullptr);
+		clipUpdateNeeded = (mClipNode != oldClipNode);
+	}
+
+	if (oldParent)
+	{
+		mVisibleGlobal = mVisibleSpecified;
+		mParentAbsolutePoseChangedConnection.disconnect();
+		mParentThemeChangedConnection.disconnect();
+		oldParent->RemoveChild(shared_from_this());
+	}
+
+	if (newParent)
+	{
+		mVisibleGlobal = newParent->mVisibleGlobal && mVisibleSpecified;
+		newParent->AddChild(shared_from_this());
+		mParentThemeChangedConnection = newParent->AddThemeChangedHandler([this]() { OnThemeChanged(); });
+
+		mParentAbsolutePoseChangedConnection =
+			newParent->AddAbsolutePoseChangedHandler
+			(
+				[this](auto &&po, auto &&pn)
+				{
+					InvalidateAbsolutePoseCache();
+					OnAbsolutePoseChanged(po.OffsetBy(mPose), UpdateAbsolutePoseCache(pn.OffsetBy(mPose)));
+				}
+			);
+	}
+
+	// Reparent Ogre scene node.
+	{
+		const auto sceneNode = GetSceneNode();
+		const auto parentSceneNodeOld = sceneNode->getParentSceneNode();
+
+		if (parentSceneNodeOld)
+			parentSceneNodeOld->removeChild(sceneNode.get());
+
+		if (newParent)
+			newParent->GetSceneNode()->addChild(sceneNode.get());
+	}
+
+	// Update cliping.
+	if (clipUpdateNeeded)
+		UpdateClipBoxes();
+
+	// TODO: Part of this function might have code redundant with the visibility calculation code earlier in this function.
+	UpdateVisibile();
+
+	OnAbsolutePoseChanged(oldAbsolutePose, GetAbsolutePose());
+	OnThemeChanged();
 }
 
 void Entity::AddChildImpl(std::shared_ptr<Entity> child)

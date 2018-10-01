@@ -1,17 +1,13 @@
 #ifndef Unicorn_Aux_Graphics_Colors_Hsv_hpp
 #define Unicorn_Aux_Graphics_Colors_Hsv_hpp
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Graphics
-{
-namespace Colors
+namespace Unicorn::Aux::Graphics::Colors
 {
 	template <typename T = float>
 	struct Hsv
 	{
+		using channel_type = T;
+
 		union
 		{
 			T HSV[3];
@@ -37,6 +33,8 @@ namespace Colors
 	template <typename T = float>
 	struct Hsva
 	{
+		using channel_type = T;
+
 		union
 		{
 			T HSVA[4];
@@ -66,9 +64,6 @@ namespace Colors
 			return HSVA[index];
 		}
 	};
-}
-}
-}
 }
 
 #endif

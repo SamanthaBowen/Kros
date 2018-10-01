@@ -6,6 +6,7 @@
 
 #include "Unicorn/Xr/detail/Parts/IsoscelesTriangularPrism.hpp"
 #include "Unicorn/Xr/Graphics/detail/FreeImagePicture.hpp"
+#include "Unicorn/Xr/Graphics/detail/OpencvPicture.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 #include "Unicorn/Xr/Widgets/Features/PictureView.hpp"
 
@@ -44,7 +45,15 @@ Minimap::Minimap(const shared_ptr<Measurer> &measurer, bool centeredOnYou) :
 {
 	mYou = AddChild(yield_shared(new IsoscelesTriangularPrism(Material::Blue, { 0.5*cm, 1*cm, 0.5*cm })));
 	mMap = AddChild(yield_shared(new Map()));
-	mPictureView = mMap->AddChild(yield_shared(new PictureView(make_shared<Graphics::detail::FreeImagePicture>("Unicorn-Minimap-Test.png"))));
+
+	// 38/cm is a metric approximation of 96/in.
+	//auto picture = make_shared<Graphics::detail::FreeImagePicture>("Unicorn-Minimap-Test.png");
+	auto picture = make_shared<Graphics::detail::OpencvPicture>("Unicorn-Minimap-Test.png", 38.0/cm);\
+
+	if (X(picture->GetResolution()) == 0)
+		throw logic_error("FAIL!");
+
+	mPictureView = mMap->AddChild(yield_shared(new PictureView(picture)));
 	mPictureView->SetUpscaleMode(PictureView::ScaleMode::Fill);
 	mPictureView->SetSize(8*cm, 8*cm, 1*cm);
 

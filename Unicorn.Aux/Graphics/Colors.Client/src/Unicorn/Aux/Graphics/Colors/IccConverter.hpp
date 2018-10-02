@@ -54,20 +54,6 @@ namespace Unicorn::Aux::Graphics::Colors
 					dst[i] = dstXyz[i];
 				}
 			}
-
-			void operator()(const Src (&src)[], Colora (&dst)[], size_t size) const
-			{
-				static_assert(sizeof(Color) == sizeof(CieXYZ));
-
-				CieXYZ (&dstXyz)[] = *reinterpret_cast<CieXYZ(*)[]>(&dst);
-				mSrcToXyz(src, dstXyz, size);
-
-				for (size_t i = 0; i < size; ++i)
-				{
-					dstXyz[i] = dstXyz[i].Adapted(Illuminants::D50, Illuminants::D65);
-					dst[i] = Colora(dstXyz[i], 1.0);
-				}
-			}
 		private:
 			IccConverter(IccTransform<Src, CieXYZ> &&srcToXyz) :
 				mSrcToXyz(std::move(srcToXyz))

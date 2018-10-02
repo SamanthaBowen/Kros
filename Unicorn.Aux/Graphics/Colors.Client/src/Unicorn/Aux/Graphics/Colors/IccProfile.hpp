@@ -49,15 +49,15 @@ namespace Unicorn::Aux::Graphics::Colors
 				using ConvertedXYZ =
 					std::enable_if_t
 					<
-						std::is_assignable_v<Rgba<float>, T> ||
-						std::is_assignable_v<Rgb<float>, T>,
+						std::is_same_v<T, Colora> ||
+						std::is_same_v<T, Color>,
 						std::conditional_t
 						<
-							std::is_assignable_v<Rgba<float>, T>,
+							std::is_same_v<T, Colora>,
 							CieXYZa,
 							std::conditional_t
 							<
-								std::is_assignable_v<Rgb<float>, T>,
+								std::is_same_v<T, Color>,
 								CieXYZ,
 								void
 							>
@@ -75,11 +75,11 @@ namespace Unicorn::Aux::Graphics::Colors
 			template <typename Dst>
 			IccConverter<ConvertedColor<Dst>, Dst> GetConverterFromColor(RenderingIntent renderingIntent) const;
 
-			template <typename Src>
-			IccConverter<Src, ConvertedColor<Src>> GetConverterToColor(RenderingIntent renderingIntent) const;
+			template <typename Src, typename Dst = ConvertedColor<Src>>
+			IccConverter<Src, Dst> GetConverterToColor(RenderingIntent renderingIntent) const;
 
-			template <typename Src>
-			IccConverter<Src, ConvertedColor<Src>> GetConverterToColor() const;
+			template <typename Src, typename Dst = ConvertedColor<Src>>
+			IccConverter<Src, Dst> GetConverterToColor() const;
 		private:
 			static IccProfile sProfileXYZ;
 
@@ -94,7 +94,7 @@ namespace Unicorn::Aux::Graphics::Colors
 		return
 			IccConverter<ConvertedColor<Dst>, Dst>
 			(
-				IccTransform<ConvertedXYZ<Dst>, Dst>
+				IccTransform<ConvertedXYZ<ConvertedColor<Dst>>, Dst>
 				(
 					sProfileXYZ, *this,
 					renderingIntent
@@ -102,13 +102,13 @@ namespace Unicorn::Aux::Graphics::Colors
 			);
 	}
 
-	template <typename Src>
-	IccConverter<Src, IccProfile::ConvertedColor<Src>> IccProfile::GetConverterToColor(RenderingIntent renderingIntent) const
+	template <typename Src, typename Dst>
+	IccConverter<Src, Dst> IccProfile::GetConverterToColor(RenderingIntent renderingIntent) const
 	{
 		return
-			IccConverter<Src, ConvertedColor<Src>>
+			IccConverter<Src, Dst>
 			(
-				IccTransform<Src, ConvertedXYZ<Src>>
+				IccTransform<Src, ConvertedXYZ<Dst>>
 				(
 					*this, sProfileXYZ,
 					renderingIntent
@@ -116,13 +116,13 @@ namespace Unicorn::Aux::Graphics::Colors
 			);
 	}
 
-	template <typename Src>
-	IccConverter<Src, IccProfile::ConvertedColor<Src>> IccProfile::GetConverterToColor() const
+	template <typename Src, typename Dst>
+	IccConverter<Src, Dst> IccProfile::GetConverterToColor() const
 	{
 		return
-			IccConverter<Src, ConvertedColor<Src>>
+			IccConverter<Src, Dst>
 			(
-				IccTransform<Src, ConvertedXYZ<Src>>
+				IccTransform<Src, ConvertedXYZ<Dst>>
 				(
 					*this, sProfileXYZ,
 					RenderingIntent::RelativeColorimetric

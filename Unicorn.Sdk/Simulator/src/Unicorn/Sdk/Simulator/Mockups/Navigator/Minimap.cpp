@@ -50,9 +50,6 @@ Minimap::Minimap(const shared_ptr<Measurer> &measurer, bool centeredOnYou) :
 	//auto picture = make_shared<Graphics::detail::FreeImagePicture>("Unicorn-Minimap-Test.png");
 	auto picture = make_shared<Graphics::detail::OpencvPicture>("Unicorn-Minimap-Test.png", 38.0/cm);\
 
-	if (X(picture->GetResolution()) == 0)
-		throw logic_error("FAIL!");
-
 	mPictureView = mMap->AddChild(yield_shared(new PictureView(picture)));
 	mPictureView->SetUpscaleMode(PictureView::ScaleMode::Fill);
 	mPictureView->SetSize(8*cm, 8*cm, 1*cm);

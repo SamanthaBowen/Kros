@@ -116,7 +116,6 @@ OpencvPicture::OpencvPicture(const cv::Mat &matrix, const Metadata &metadata, co
 	mMatrix(matrix),
 	mMetadata(metadata)
 {
-
 	if (!GetIsChannelCountValid(mMetadata.Colorspace, matrix.channels()))
 		throw invalid_argument("Colorspace channel count and matrix channel count are not equal.");
 }
@@ -169,6 +168,8 @@ shared_ptr<const IccProfile> OpencvPicture::GetEffectiveIccProfile() const
 		return IccProfile::GetSrgbProfile();
 }
 
+#include <typeinfo>
+
 namespace
 {
 	template <typename MatrixColor, typename BufferColor>
@@ -206,7 +207,7 @@ namespace
 	template <typename MatrixColor>
 	void FillBuffer(const cv::Mat &mat, Colora (&buffer)[], const shared_ptr<const IccProfile> &profile)
 	{
-		const auto converter = profile->GetConverterToColor<MatrixColor>();
+		const auto converter = profile->GetConverterToColor<MatrixColor, Colora>();
 
 		const auto width = mat.cols;
 		const auto height = mat.rows;
@@ -231,6 +232,31 @@ namespace
 				*reinterpret_cast<Colora(*)[]>(&buffer[s * scanlineWidth]),
 				scanlineWidth
 			);
+
+			/*
+			for (size_t i = 0; i < scanlineWidth; ++i)
+			{
+				const auto pixelM = (*scanline)[i];
+				const auto pixelB = buffer[i];
+
+				if constexpr (is_same_v<remove_cv_t<decltype(pixelM)>, Bgr<uint8_t>>)
+				{
+					cout
+						<< "("
+						<< "dR=" << 255*pixelB.Red - int(pixelM.R) << ", "
+						<< "dG=" << 255*pixelB.Green - int(pixelM.G) << ", "
+						<< "dB=" << 255*pixelB.Blue - int(pixelM.B)
+						<< ")"
+						<< endl;
+				}
+				else
+				{
+					cout << "Not BGR!" << endl;
+				}
+			}
+
+			terminate();
+			*/
 		}
 	}
 

@@ -7,7 +7,7 @@
 
 namespace Unicorn::Sdk::Simulator::Viewers
 {
-	class OpenvrSimulatorViewer;
+	class OpenvrViewer;
 
 	namespace Openvr
 	{
@@ -16,7 +16,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		class OpenvrTrackedEntity :
 			public Xr::Entity
 		{
-			friend class Viewers::OpenvrSimulatorViewer;
+			friend class Viewers::OpenvrViewer;
 			friend class Openvr::OpenvrRenderModel;
 
 			public:
@@ -24,11 +24,11 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 				const std::unordered_map<std::optional<std::string>, std::shared_ptr<OpenvrRenderModel>> &GetRenderModels();
 			protected:
-				std::weak_ptr<OpenvrSimulatorViewer> mViewer;
+				std::weak_ptr<OpenvrViewer> mViewer;
 				uint32_t mIndex;
 
-				OpenvrTrackedEntity(const std::shared_ptr<OpenvrSimulatorViewer> &viewer, uint32_t index);
-				OpenvrTrackedEntity(const Utils::Text::utf8 &name, const std::shared_ptr<OpenvrSimulatorViewer> &viewer, uint32_t index);
+				OpenvrTrackedEntity(const std::shared_ptr<OpenvrViewer> &viewer, uint32_t index);
+				OpenvrTrackedEntity(const Utils::Text::utf8 &name, const std::shared_ptr<OpenvrViewer> &viewer, uint32_t index);
 
 				virtual void Update();
 

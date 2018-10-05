@@ -232,31 +232,6 @@ namespace
 				*reinterpret_cast<Colora(*)[]>(&buffer[s * scanlineWidth]),
 				scanlineWidth
 			);
-
-			/*
-			for (size_t i = 0; i < scanlineWidth; ++i)
-			{
-				const auto pixelM = (*scanline)[i];
-				const auto pixelB = buffer[i];
-
-				if constexpr (is_same_v<remove_cv_t<decltype(pixelM)>, Bgr<uint8_t>>)
-				{
-					cout
-						<< "("
-						<< "dR=" << 255*pixelB.Red - int(pixelM.R) << ", "
-						<< "dG=" << 255*pixelB.Green - int(pixelM.G) << ", "
-						<< "dB=" << 255*pixelB.Blue - int(pixelM.B)
-						<< ")"
-						<< endl;
-				}
-				else
-				{
-					cout << "Not BGR!" << endl;
-				}
-			}
-
-			terminate();
-			*/
 		}
 	}
 

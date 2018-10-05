@@ -234,8 +234,8 @@ namespace Unicorn::Xr
 				const boost::qvm::quat<double> orientation
 			);
 
-			// TODO: ? void SetPose(const boost::qvm::vec<double, 3> position);
-			// TODO: ? void SetPose(double x, double y, double z);
+			void SetPose(const boost::qvm::vec<Geometry::Length, 3> position);
+			void SetPose(Geometry::Length x, Geometry::Length y, Geometry::Length z);
 
 			void SetPosition(const boost::qvm::vec<Geometry::Length, 3> &position);
 			void SetPosition(Geometry::Length x, Geometry::Length y, Geometry::Length z);
@@ -345,17 +345,15 @@ namespace Unicorn::Xr
 		SetPose(Pose(position, orientation));
 	}
 
-	/* TODO: ?
-	inline void Entity::SetPose(const boost::qvm::vec<double, 3> position)
+	inline void Entity::SetPose(const boost::qvm::vec<Geometry::Length, 3> position)
 	{
 		SetPose(Pose(position));
 	}
 
-	inline void Entity::SetPose(double x, double y, double z)
+	inline void Entity::SetPose(Geometry::Length x, Geometry::Length y, Geometry::Length z)
 	{
 		SetPose({ x, y, z });
 	}
-	*/
 
 	inline const boost::qvm::vec<Pose::Length, 3> &Entity::GetPosition() const
 	{

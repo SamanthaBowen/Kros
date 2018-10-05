@@ -17,7 +17,7 @@
 #include <OgreTexture.h>
 #include <OgreTextureManager.h>
 
-#include "../OpenvrSimulatorViewer.hpp"
+#include "../OpenvrViewer.hpp"
 #include "Convert.hpp"
 #include "OpenvrTrackedEntity.hpp"
 #include "OpenvrController.hpp"

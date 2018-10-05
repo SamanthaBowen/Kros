@@ -2,7 +2,7 @@
 
 #include <openvr.h>
 
-#include "../OpenvrSimulatorViewer.hpp"
+#include "../OpenvrViewer.hpp"
 #include "OpenvrRenderModel.hpp"
 
 #include "Unicorn/Sdk/Simulator/Cursor.hpp"
@@ -36,12 +36,12 @@ namespace
 	}
 }
 
-OpenvrTrackedEntity::OpenvrTrackedEntity(const shared_ptr<OpenvrSimulatorViewer> &viewer, uint32_t index) :
+OpenvrTrackedEntity::OpenvrTrackedEntity(const shared_ptr<OpenvrViewer> &viewer, uint32_t index) :
 	OpenvrTrackedEntity("Openvr Tracked Entity", viewer, index)
 {
 }
 
-OpenvrTrackedEntity::OpenvrTrackedEntity(const utf8 &name, const shared_ptr<OpenvrSimulatorViewer> &viewer, uint32_t index) :
+OpenvrTrackedEntity::OpenvrTrackedEntity(const utf8 &name, const shared_ptr<OpenvrViewer> &viewer, uint32_t index) :
 	Entity(name),
 	mViewer(viewer),
 	mIndex(index)

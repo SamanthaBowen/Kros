@@ -1,4 +1,4 @@
-#include "OpenvrSimulatorViewer.hpp"
+#include "OpenvrViewer.hpp"
 
 #include <optional>
 
@@ -14,14 +14,7 @@
 
 #include <openvr.h>
 
-#include <Unicorn/Aux/Geolocation/Measurers/FixedMeasurer.hpp>
-
-#include <Unicorn/Xr/Geolocation/EarthView.hpp>
-#include <Unicorn/Xr/Geolocation/TrackedEntityMeasurer.hpp>
-
 #include <Unicorn/Xr/Widgets/TextCaret.hpp>
-
-#include "Unicorn/Xr/Tests/TestEntity.hpp"
 
 #include "Openvr/Convert.hpp"
 #include "Openvr/OpenvrTrackedEntity.hpp"
@@ -35,12 +28,9 @@ using namespace boost::units;
 
 using namespace Unicorn::Utils::Text;
 
-using namespace Unicorn::Aux::Geolocation;
-
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -101,7 +91,8 @@ static Ogre::Viewport *InitializeEye(Ogre::SceneNode &cameraNode, Ogre::RenderTa
 	return viewport;
 }
 
-OpenvrSimulatorViewer::OpenvrSimulatorViewer(Ogre::RenderWindow *monoWindow, const shared_ptr<Earth> &earth) :
+OpenvrViewer::OpenvrViewer(Ogre::RenderWindow *monoWindow, const shared_ptr<Earth> &earth) :
+	Viewers::Viewer("Openvr Simulator Viewer", earth),
 	mOpenvrTextureLeft(new vr::Texture_t()),
 	mOpenvrTextureRight(new vr::Texture_t()),
 	mCameraMono(nullptr),
@@ -111,19 +102,6 @@ OpenvrSimulatorViewer::OpenvrSimulatorViewer(Ogre::RenderWindow *monoWindow, con
 	mViewportRight(nullptr),
 	mTrackedEntities(vr::k_unMaxTrackedDeviceCount, nullptr)
 {
-	// Nintendo NY (10 Rockefeller Plaza, New York, NY 10020)
-	const auto geoNyNintendo = Wgs(40.758077*degree::degrees, -73.979443*degree::degrees);
-	// Starbucks across from Nintendo NY (28 W 48th St, New York, NY 10036)
-	const auto geoNyStarbucks = Wgs(40.757696*degree::degrees, -73.979684*degree::degrees);
-
-	const auto fixedOrigin = make_shared<FixedMeasurer>(Status(geoNyNintendo));
-	mGeolocationMeasurer = make_shared<TrackedEntityMeasurer>(fixedOrigin, yield_shared(this));
-
-	//earth->AddLandmark(yield_shared(new TestEntity()), geoNyNintendo);
-	earth->AddLandmark(yield_shared(new TestEntity()), geoNyStarbucks);
-
-	AddChild(yield_shared(new EarthView(earth, mGeolocationMeasurer)));
-
 	vr::HmdError openvrError = vr::HmdError::VRInitError_None;
 	mOpenvrSystem = vr::VR_Init(&openvrError, vr::VRApplication_Scene);
 
@@ -163,13 +141,13 @@ OpenvrSimulatorViewer::OpenvrSimulatorViewer(Ogre::RenderWindow *monoWindow, con
 	InitializeOgre();
 }
 
-OpenvrSimulatorViewer::~OpenvrSimulatorViewer()
+OpenvrViewer::~OpenvrViewer()
 {
 	vr::VR_Shutdown();
 	mOpenvrSystem = nullptr;
 }
 
-void OpenvrSimulatorViewer::InitializeOgre()
+void OpenvrViewer::InitializeOgre()
 {
 	// TODO: Lock access to Ogre Viewports and Cameras.
 
@@ -185,7 +163,7 @@ void OpenvrSimulatorViewer::InitializeOgre()
 	mCameraRight->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
 }
 
-void OpenvrSimulatorViewer::Update()
+void OpenvrViewer::Update()
 {
 	array<vr::TrackedDevicePose_t, vr::k_unMaxTrackedDeviceCount> trackedDevicePoses;
 
@@ -309,7 +287,7 @@ void OpenvrSimulatorViewer::Update()
 	}
 }
 
-double OpenvrSimulatorViewer::GetAverageFps()
+double OpenvrViewer::GetAverageFps()
 {
 	// Lock Ogre
 	const auto sceneNode = GetSceneNode();
@@ -317,7 +295,7 @@ double OpenvrSimulatorViewer::GetAverageFps()
 	return mRenderTargetMono->getStatistics().avgFPS;
 }
 
-shared_ptr<TextCaret> OpenvrSimulatorViewer::ConsiderCaret
+shared_ptr<TextCaret> OpenvrViewer::ConsiderCaret
 (
 	const shared_ptr<TextFeatureBase> &target,
 	const vec<Length, 3> &relativePosition
@@ -345,16 +323,12 @@ shared_ptr<TextCaret> OpenvrSimulatorViewer::ConsiderCaret
 	return mXrCaret;
 }
 
-shared_ptr<Measurer> OpenvrSimulatorViewer::GetGeolocationMeasurer()
-{
-	return mGeolocationMeasurer;
-}
 
-void OpenvrSimulatorViewer::AddDevice(uint32_t index)
+void OpenvrViewer::AddDevice(uint32_t index)
 {
 	if (!mTrackedEntities[index])
 	{
-		auto thisSp = static_pointer_cast<OpenvrSimulatorViewer>(shared_from_this());
+		auto thisSp = static_pointer_cast<OpenvrViewer>(shared_from_this());
 
 		switch (mOpenvrSystem->GetTrackedDeviceClass(index))
 		{
@@ -379,7 +353,7 @@ void OpenvrSimulatorViewer::AddDevice(uint32_t index)
 	}
 }
 
-void OpenvrSimulatorViewer::HandleOpenvrEvent(const vr::VREvent_t &event)
+void OpenvrViewer::HandleOpenvrEvent(const vr::VREvent_t &event)
 {
 	auto deviceIndex = event.trackedDeviceIndex;
 

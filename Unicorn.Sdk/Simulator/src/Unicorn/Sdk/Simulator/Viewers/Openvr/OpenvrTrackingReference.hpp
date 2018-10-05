@@ -5,17 +5,17 @@
 
 namespace Unicorn::Sdk::Simulator::Viewers
 {
-	class OpenvrSimulatorViewer;
+	class OpenvrViewer;
 
 	namespace Openvr
 	{
 		class OpenvrTrackingReference :
 			public OpenvrTrackedEntity
 		{
-			friend class Viewers::OpenvrSimulatorViewer;
+			friend class Viewers::OpenvrViewer;
 
 			protected:
-				OpenvrTrackingReference(const std::shared_ptr<OpenvrSimulatorViewer> &viewer, uint32_t index);
+				OpenvrTrackingReference(const std::shared_ptr<OpenvrViewer> &viewer, uint32_t index);
 		};
 	}
 }

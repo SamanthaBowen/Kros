@@ -72,6 +72,9 @@ namespace Unicorn::Xr
 				Geometry::Length GetSliderTrackTickThickness() const;
 				Geometry::Length GetSliderTrackTickHeight() const;
 				Geometry::Length GetSliderTrackFillingThickness() const;
+
+				// HACK: This has been made public so Sdk.Simulator.Viewers.Camera can use it.
+				const Ogre::MeshPtr &GetPlaneCanvasMesh() const;
 			private:
 				static Theme *const gThemeFallback;
 
@@ -108,7 +111,6 @@ namespace Unicorn::Xr
 				const Ogre::MeshPtr &GetPlaneMesh() const;
 				const Ogre::MeshPtr &GetOneSidedPlaneMesh() const;
 				const Ogre::MeshPtr &GetInsideOutCubeMesh() const;
-				const Ogre::MeshPtr &GetPlaneCanvasMesh() const;
 				const Ogre::MeshPtr &GetWireCubeMesh() const;
 		};
 	}

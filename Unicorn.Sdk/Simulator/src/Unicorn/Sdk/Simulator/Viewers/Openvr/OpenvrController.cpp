@@ -12,7 +12,7 @@
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 
-#include "../OpenvrSimulatorViewer.hpp"
+#include "../OpenvrViewer.hpp"
 #include "OpenvrRenderModel.hpp"
 
 #include "Unicorn/Xr/Root.hpp"
@@ -172,7 +172,7 @@ namespace
 	}
 }
 
-OpenvrController::OpenvrController(const shared_ptr<OpenvrSimulatorViewer> &viewer, uint32_t index) :
+OpenvrController::OpenvrController(const shared_ptr<OpenvrViewer> &viewer, uint32_t index) :
 	OpenvrTrackedEntity("Openvr Controller", viewer, index),
 	mComponentValues
 	(

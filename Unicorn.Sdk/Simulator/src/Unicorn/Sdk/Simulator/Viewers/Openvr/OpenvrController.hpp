@@ -41,7 +41,7 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 	class OpenvrController :
 		public OpenvrTrackedEntity
 	{
-		friend class Viewers::OpenvrSimulatorViewer;
+		friend class Viewers::OpenvrViewer;
 		friend class Openvr::OpenvrRenderModel;
 
 		public:
@@ -49,7 +49,7 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 
 			const std::shared_ptr<Xr::Widgets::Features::Label> &GetDebugLabel();
 		protected:
-			OpenvrController(const std::shared_ptr<OpenvrSimulatorViewer> &viewer, uint32_t index);
+			OpenvrController(const std::shared_ptr<OpenvrViewer> &viewer, uint32_t index);
 		private:
 			class ComponentValues;
 

@@ -1,7 +1,9 @@
-#ifndef Unicorn_Sdk_Simulator_Viewer_hpp
-#define Unicorn_Sdk_Simulator_Viewer_hpp
+#ifndef Unicorn_Sdk_Simulator_SimulatorViewer_hpp
+#define Unicorn_Sdk_Simulator_SimulatorViewer_hpp
 
+#include <Unicorn/Aux/Geolocation/Measurer.hpp>
 #include <Unicorn/Xr/Viewer.hpp>
+#include <Unicorn/Xr/Geolocation/Earth.hpp>
 
 namespace Unicorn::Sdk::Simulator::Viewers
 {
@@ -9,21 +11,15 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		public Xr::Viewer
 	{
 		public:
-			Viewer();
-			Viewer(const Utils::Text::utf8 &name);
+			Viewer(const std::shared_ptr<Xr::Geolocation::Earth> &earth);
+			Viewer(const Utils::Text::utf8 &name, const std::shared_ptr<Xr::Geolocation::Earth> &earth);
+
+			std::shared_ptr<Aux::Geolocation::Measurer> GetGeolocationMeasurer();
 		protected:
 			using Xr::Entity::GetSceneNode;
+
+			std::shared_ptr<Aux::Geolocation::Measurer> mGeolocationMeasurer;
 	};
-
-	inline Viewer::Viewer() :
-		Viewers::Viewer("Simulator Viewer")
-	{
-	}
-
-	inline Viewer::Viewer(const Utils::Text::utf8 &name) :
-		Xr::Viewer(name)
-	{
-	}
 }
 
 #endif

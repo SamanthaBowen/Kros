@@ -1,3 +1,4 @@
+
 #define BOOST_BIND_NO_PLACEHOLDERS
 
 #include "Playground.hpp"
@@ -52,8 +53,8 @@
 
 #include <Unicorn/Xr/Tests/TestEntity.hpp>
 
-#include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
-#include "Unicorn/Sdk/Simulator/Viewers/OpenvrSimulatorViewer.hpp"
+#include "Unicorn/Sdk/Simulator/Viewers/DesktopViewer.hpp"
+#include "Unicorn/Sdk/Simulator/Viewers/OpenvrViewer.hpp"
 
 #include "Unicorn/Sdk/Simulator/Mockups/BookPanel.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/EmailPanel.hpp"
@@ -70,6 +71,8 @@
 #include "GeolocationSign.hpp"
 #include "PoseSign.hpp"
 #include "WelcomeSign.hpp"
+
+#include <Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp>
 
 using namespace std;
 using namespace std::placeholders;
@@ -220,12 +223,12 @@ Playground::Playground(shared_ptr<Earth> earth, shared_ptr<Viewers::Viewer> view
 	superspace->AddWidget(keyboard);
 	keyboard->SetPose(0.0, 0.0, -0.75);
 
-	if (auto viewerS = dynamic_pointer_cast<SimulatorViewer>(viewer))
+	if (auto viewerS = dynamic_pointer_cast<DekstopViewer>(viewer))
 	{
 		viewerS->mXrTextController =
 			make_shared<TextController>(keyboard, make_shared<TestKeyboardBehavior>());
 	}
-	else if (auto viewerOvr = dynamic_pointer_cast<OpenvrSimulatorViewer>(viewer))
+	else if (auto viewerOvr = dynamic_pointer_cast<OpenvrViewer>(viewer))
 	{
 		viewerOvr->mXrTextController =
 			make_shared<TextController>(keyboard, make_shared<TestKeyboardBehavior>());
@@ -319,9 +322,9 @@ Playground::Playground(shared_ptr<Earth> earth, shared_ptr<Viewers::Viewer> view
 
 	shared_ptr<Measurer> geoMeasurer = nullptr;
 
-	if (auto viewerS = dynamic_pointer_cast<OpenvrSimulatorViewer>(viewer))
+	if (auto viewerS = dynamic_pointer_cast<OpenvrViewer>(viewer))
 		geoMeasurer = viewerS->GetGeolocationMeasurer();
-	else if (auto viewerS = dynamic_pointer_cast<SimulatorViewer>(viewer))
+	else if (auto viewerS = dynamic_pointer_cast<DesktopViewer>(viewer))
 		geoMeasurer = viewerS->GetGeolocationMeasurer();
 
 	shared_ptr<Widget> poseSign;
@@ -334,6 +337,7 @@ Playground::Playground(shared_ptr<Earth> earth, shared_ptr<Viewers::Viewer> view
 	superspace->AddWidget(poseSign);
 	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
 
+	/*
 	if (geoMeasurer)
 	{
 		const auto minimap = yield_shared(new Navigator::Minimap(geoMeasurer));
@@ -341,14 +345,22 @@ Playground::Playground(shared_ptr<Earth> earth, shared_ptr<Viewers::Viewer> view
 		const auto compass = superspace->AddWidget(yield_shared(new Navigator::Compass(earth, minimap)));
 		compass->SetPose({ -0.4*m, 20*cm, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
 
+		// Nintendo NY (10 Rockefeller Plaza, New York, NY 10020)
 		const auto geoNyNintendo = Wgs(40.758077*degree::degrees, -73.979443*degree::degrees);
+
 		const auto geoNyPronto = Wgs(40.757754*degree::degrees, -73.979733*degree::degrees);
+
+		// Starbucks across from Nintendo NY (28 W 48th St, New York, NY 10036)
 		const auto geoNyStarbucks = Wgs(40.757696*degree::degrees, -73.979684*degree::degrees);
+
+		//earth->AddLandmark(yield_shared(new TestEntity()), geoNyNintendo);
+		earth->AddLandmark(yield_shared(new TestEntity()), geoNyStarbucks);
 
 		AddStraightPath(earth, minimap, geoNyNintendo, geoNyPronto);
 		AddStraightPath(earth, minimap, geoNyPronto, geoNyStarbucks);
 		AddTurn(earth, geoNyNintendo, geoNyPronto, geoNyStarbucks);
 	}
+	*/
 
 	auto fpsSign = yield_shared(new FpsSign(viewer));
 	superspace->AddWidget(fpsSign);

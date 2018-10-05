@@ -4,8 +4,6 @@
 #include <atomic>
 #include <vector>
 
-#include <Unicorn/Aux/Geolocation/Measurer.hpp>
-
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 #include <Unicorn/Xr/Input/TextController.hpp>
 
@@ -28,7 +26,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		class OpenvrRenderModel;
 	}
 
-	class OpenvrSimulatorViewer :
+	class OpenvrViewer :
 		public Viewers::Viewer
 	{
 		friend class Openvr::OpenvrTrackedEntity;
@@ -36,8 +34,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		friend class Openvr::OpenvrRenderModel;
 
 		public:
-			OpenvrSimulatorViewer(Ogre::RenderWindow *monoWindow, const std::shared_ptr<Xr::Geolocation::Earth> &earth);
-			virtual ~OpenvrSimulatorViewer() override;
+			OpenvrViewer(Ogre::RenderWindow *monoWindow, const std::shared_ptr<Xr::Geolocation::Earth> &earth);
+			virtual ~OpenvrViewer() override;
 
 			virtual void Update() override;
 			virtual double GetAverageFps() override;
@@ -47,11 +45,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 				const std::shared_ptr<Xr::Widgets::Features::TextFeatureBase> &target,
 				const boost::qvm::vec<Xr::Geometry::Length, 3> &relativePosition
 			) override;
-
-			std::shared_ptr<Aux::Geolocation::Measurer> GetGeolocationMeasurer();
 		private:
-			std::shared_ptr<Aux::Geolocation::Measurer> mGeolocationMeasurer;
-
 			vr::IVRSystem *mOpenvrSystem;
 			vr::IVRCompositor *mOpenvrCompositor;
 			std::unique_ptr<vr::Texture_t> mOpenvrTextureLeft;

@@ -16,7 +16,6 @@
 #include <OISMouse.h>
 
 #include <Unicorn/Aux/Clipboards/Clipboard.hpp>
-#include <Unicorn/Aux/Geolocation/Measurer.hpp>
 
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 #include <Unicorn/Xr/Input/TextController.hpp>
@@ -51,14 +50,16 @@ namespace Unicorn::Sdk::Simulator
 
 	namespace Viewers
 	{
-		class SimulatorViewer :
+		class ArCamera;
+
+		class DesktopViewer :
 			public Viewers::Viewer,
 			private Ogre::FrameListener, private Ogre::WindowEventListener,
 			private OIS::KeyListener, private OIS::MouseListener
 		{
 			public:
-				SimulatorViewer(Ogre::RenderWindow *window, OIS::InputManager* inputManager, const std::shared_ptr<Xr::Geolocation::Earth> &earth);
-				virtual ~SimulatorViewer() override;
+				DesktopViewer(Ogre::RenderWindow *window, OIS::InputManager* inputManager, const std::shared_ptr<Xr::Geolocation::Earth> &earth);
+				virtual ~DesktopViewer() override;
 
 				using Entity::SetPose;
 				using Entity::SetPosition;
@@ -74,8 +75,6 @@ namespace Unicorn::Sdk::Simulator
 				) override;
 
 				std::shared_ptr<Xr::Widgets::TextCaret> GetCaret();
-
-				std::shared_ptr<Aux::Geolocation::Measurer> GetGeolocationMeasurer();
 			private:
 				enum class MouseMode
 				{
@@ -83,7 +82,7 @@ namespace Unicorn::Sdk::Simulator
 					Cursor = 1,
 				};
 
-				std::shared_ptr<Aux::Geolocation::Measurer> mGeolocationMeasurer;
+				std::shared_ptr<ArCamera> mArCameraMono;
 
 				Ogre::RenderWindow *mWindow;
 				Ogre::Camera *mCameraMono;

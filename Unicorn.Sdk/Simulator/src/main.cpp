@@ -5,8 +5,8 @@
 #include <Unicorn/Xr/Reference/Metric.hpp>
 
 #include "Unicorn/Sdk/Simulator/Playgrounds/Playground.hpp"
-#include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
-#include "Unicorn/Sdk/Simulator/Viewers/OpenvrSimulatorViewer.hpp"
+#include "Unicorn/Sdk/Simulator/Viewers/DesktopViewer.hpp"
+#include "Unicorn/Sdk/Simulator/Viewers/OpenvrViewer.hpp"
 
 using namespace std;
 using namespace Unicorn::Xr;
@@ -29,9 +29,9 @@ int main()
 			const auto &root = session.GetRoot();
 			const auto &earth = session.GetEarth();
 
-			auto viewer = yield_shared(new SimulatorViewer(session.GetWindow(), session.GetInputManager(), earth));
+			auto viewer = yield_shared(new DesktopViewer(session.GetWindow(), session.GetInputManager(), earth));
 			viewer->SetPosition(0*m, Human::Height::cFemale5p, 0*m);
-			//auto viewer = yield_shared(new OpenvrSimulatorViewer(session.GetWindow(), earth));
+			//auto viewer = yield_shared(new OpenvrViewer(session.GetWindow(), earth));
 			root->AddChild(viewer);
 
 			auto playground = yield_shared(new Playground(earth, viewer));

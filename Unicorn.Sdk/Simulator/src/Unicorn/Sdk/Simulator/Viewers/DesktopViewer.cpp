@@ -1,4 +1,4 @@
-#include "SimulatorViewer.hpp"
+#include "DesktopViewer.hpp"
 
 #include <boost/algorithm/clamp.hpp>
 #include <boost/qvm/vec_mat_operations.hpp>
@@ -29,9 +29,8 @@
 
 #include <Unicorn/Xr/Widgets/TextCaret.hpp>
 
-#include "Unicorn/Xr/Tests/TestEntity.hpp"
-
 #include "Unicorn/Sdk/Simulator/Cursor.hpp"
+#include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
 
 using namespace std;
 
@@ -53,7 +52,6 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Tests;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -65,13 +63,13 @@ namespace
 	constexpr auto cTouchRadius = 0.0*m;
 }
 
-SimulatorViewer::SimulatorViewer
+DesktopViewer::DesktopViewer
 (
 	Ogre::RenderWindow *window,
 	OIS::InputManager* inputManager,
 	const shared_ptr<Earth> &earth
 ) :
-	Viewer("Simulator Viewer"),
+	Viewer("Desktop Simulator Viewer", earth),
 	mWindow(window),
 	mCameraMono(nullptr),
 	mInputManager(inputManager),
@@ -97,18 +95,7 @@ SimulatorViewer::SimulatorViewer
 	mTopSpeed(0.5 * si::meters_per_second)
 	//mTopSpeed(10 * si::meters_per_second)
 {
-	// Nintendo NY (10 Rockefeller Plaza, New York, NY 10020)
-	const auto geoNyNintendo = Wgs(40.758077*degree::degrees, -73.979443*degree::degrees);
-	// Starbucks across from Nintendo NY (28 W 48th St, New York, NY 10036)
-	const auto geoNyStarbucks = Wgs(40.757696*degree::degrees, -73.979684*degree::degrees);
-
-	const auto fixedOrigin = make_shared<FixedMeasurer>(Status(geoNyNintendo));
-	mGeolocationMeasurer = make_shared<TrackedEntityMeasurer>(fixedOrigin, yield_shared(this));
-
-	//earth->AddLandmark(yield_shared(new TestEntity()), geoNyNintendo);
-	earth->AddLandmark(yield_shared(new TestEntity()), geoNyStarbucks);
-
-	AddChild(yield_shared(new EarthView(earth, mGeolocationMeasurer)));
+	mArCameraMono = AddChild(yield_shared(new ArCamera()));
 
 	mKeyboard = static_cast<OIS::Keyboard*>(mInputManager->createInputObject(OIS::OISKeyboard, true));
 	mKeyboard->setGrab(false);
@@ -132,7 +119,7 @@ SimulatorViewer::SimulatorViewer
 	InitializeOgre();
 }
 
-SimulatorViewer::~SimulatorViewer()
+DesktopViewer::~DesktopViewer()
 {
 	if (mWindow)
 	{
@@ -141,7 +128,7 @@ SimulatorViewer::~SimulatorViewer()
 	}
 }
 
-void SimulatorViewer::InitializeOgre()
+void DesktopViewer::InitializeOgre()
 {
 	auto sceneNode = GetSceneNode();
 
@@ -162,12 +149,12 @@ void SimulatorViewer::InitializeOgre()
 	);
 }
 
-void SimulatorViewer::Update()
+void DesktopViewer::Update()
 {
 	mWindow->update(true);
 }
 
-double SimulatorViewer::GetAverageFps()
+double DesktopViewer::GetAverageFps()
 {
 	// Lock Ogre.
 	const auto sceneNode = GetSceneNode();
@@ -175,7 +162,7 @@ double SimulatorViewer::GetAverageFps()
 	return mWindow->getStatistics().avgFPS;
 }
 
-shared_ptr<TextCaret> SimulatorViewer::ConsiderCaret
+shared_ptr<TextCaret> DesktopViewer::ConsiderCaret
 (
 	const shared_ptr<TextFeatureBase> &target,
 	const vec<Length, 3> &relativePosition
@@ -195,17 +182,12 @@ shared_ptr<TextCaret> SimulatorViewer::ConsiderCaret
 	return mXrCaret;
 }
 
-shared_ptr<TextCaret> SimulatorViewer::GetCaret()
+shared_ptr<TextCaret> DesktopViewer::GetCaret()
 {
 	return mXrCaret;
 }
 
-shared_ptr<Measurer> SimulatorViewer::GetGeolocationMeasurer()
-{
-	return mGeolocationMeasurer;
-}
-
-void SimulatorViewer::SetMouseMode(MouseMode mouseMode)
+void DesktopViewer::SetMouseMode(MouseMode mouseMode)
 {
 	mXrMouseMode = mouseMode;
 
@@ -223,8 +205,11 @@ void SimulatorViewer::SetMouseMode(MouseMode mouseMode)
 	}
 }
 
-bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
+bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 {
+	mArCameraMono->Grab();
+	mArCameraMono->Retrieve();
+
 	if (!mCameraMono)
 		return true;
 
@@ -342,7 +327,7 @@ bool SimulatorViewer::frameStarted(const Ogre::FrameEvent& evt)
 	return true;
 }
 
-bool SimulatorViewer::frameRenderingQueued(const Ogre::FrameEvent& evt)
+bool DesktopViewer::frameRenderingQueued(const Ogre::FrameEvent& evt)
 {
 	if (mWindow->isClosed())
 		return false;
@@ -350,7 +335,7 @@ bool SimulatorViewer::frameRenderingQueued(const Ogre::FrameEvent& evt)
 	return true;
 }
 
-void SimulatorViewer::windowResized(Ogre::RenderWindow* rw)
+void DesktopViewer::windowResized(Ogre::RenderWindow* rw)
 {
 	unsigned int width, height, depth;
 	int left, top;
@@ -361,7 +346,7 @@ void SimulatorViewer::windowResized(Ogre::RenderWindow* rw)
 	ms.height = height;
 }
 
-void SimulatorViewer::windowClosed(Ogre::RenderWindow* rw)
+void DesktopViewer::windowClosed(Ogre::RenderWindow* rw)
 {
 	if (rw == mWindow)
 	{
@@ -378,7 +363,7 @@ void SimulatorViewer::windowClosed(Ogre::RenderWindow* rw)
 	}
 }
 
-bool SimulatorViewer::keyPressed(const KeyEvent &arg)
+bool DesktopViewer::keyPressed(const KeyEvent &arg)
 {
 	switch (arg.key)
 	{
@@ -470,7 +455,7 @@ bool SimulatorViewer::keyPressed(const KeyEvent &arg)
 	return true;
 }
 
-bool SimulatorViewer::keyReleased(const KeyEvent &arg)
+bool DesktopViewer::keyReleased(const KeyEvent &arg)
 {
 	if (arg.key == KeyCode::KC_DECIMAL)
 		SetMouseMode(MouseMode::Cursor);
@@ -478,13 +463,13 @@ bool SimulatorViewer::keyReleased(const KeyEvent &arg)
 	return true;
 }
 
-bool SimulatorViewer::keyRepeated(const KeyEvent &arg)
+bool DesktopViewer::keyRepeated(const KeyEvent &arg)
 {
 	HandleCaretActionKey(arg);
 	return true;
 }
 
-void SimulatorViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
+void DesktopViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
 {
 	if (mXrCaret)
 	{
@@ -628,7 +613,7 @@ void SimulatorViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
 	}
 }
 
-void SimulatorViewer::HandleCaretSelectKey()
+void DesktopViewer::HandleCaretSelectKey()
 {
 	if (mKeyboard->isKeyDown(KeyCode::KC_LSHIFT))
 		mXrCaret->StartAttachedSelection();
@@ -636,7 +621,7 @@ void SimulatorViewer::HandleCaretSelectKey()
 		mXrCaret->StopAttachedSelection();
 }
 
-bool SimulatorViewer::mouseMoved(const MouseEvent &arg)
+bool DesktopViewer::mouseMoved(const MouseEvent &arg)
 {
 	auto &&mouseZ = arg.state.Z.rel;
 
@@ -646,7 +631,7 @@ bool SimulatorViewer::mouseMoved(const MouseEvent &arg)
 	return true;
 }
 
-bool SimulatorViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
+bool DesktopViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
 {
 	switch (id)
 	{
@@ -704,7 +689,7 @@ bool SimulatorViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
 	return true;
 }
 
-bool SimulatorViewer::mouseReleased(const MouseEvent &arg, OIS::MouseButtonID id)
+bool DesktopViewer::mouseReleased(const MouseEvent &arg, OIS::MouseButtonID id)
 {
 	if (id == OIS::MB_Left)
 	{

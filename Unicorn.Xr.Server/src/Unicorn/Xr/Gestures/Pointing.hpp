@@ -21,11 +21,11 @@ namespace Unicorn::Xr::Gestures
 		private:
 			std::unordered_set<std::shared_ptr<Entity>> mPropagatedEntities;
 
-			virtual void InjectInto(std::shared_ptr<Entity> entity) override;
+			virtual void InjectInto(Entity *entity) override;
 
-			bool Propagate(std::shared_ptr<Entity> entity);
-			bool PropagateImpl(std::shared_ptr<Entity> entity);
-			void Unpropagate(std::shared_ptr<Entity> entity);
+			bool Propagate(Entity *entity);
+			bool PropagateImpl(Entity *entity);
+			void Unpropagate(Entity *entity);
 	};
 
 	class AbsolutePointing :

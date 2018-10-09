@@ -65,6 +65,7 @@ namespace Unicorn::Aux::Graphics::Colors
 		B(), G(), R()
 	{
 		static_assert(sizeof(Bgr<T>) == 3*sizeof(T));
+		static_assert(alignof(Bgr<T>) == alignof(T));
 	}
 
 	template <typename T>
@@ -72,6 +73,7 @@ namespace Unicorn::Aux::Graphics::Colors
 		B(B), G(g), R(r)
 	{
 		static_assert(sizeof(Bgr<T>) == 3*sizeof(T));
+		static_assert(alignof(Bgr<T>) == alignof(T));
 	}
 
 	template <typename T>
@@ -82,6 +84,7 @@ namespace Unicorn::Aux::Graphics::Colors
 		R(detail::channel_traits<T>::from(obj.R))
 	{
 		static_assert(sizeof(Bgr<T>) == 3*sizeof(T));
+		static_assert(alignof(Bgr<T>) == alignof(T));
 	}
 
 	template <typename T>
@@ -92,6 +95,7 @@ namespace Unicorn::Aux::Graphics::Colors
 		R(detail::channel_traits<T>::from(obj.R))
 	{
 		static_assert(sizeof(Bgr<T>) == 3*sizeof(T));
+		static_assert(alignof(Bgr<T>) == alignof(T));
 	}
 
 	template <typename T = float>

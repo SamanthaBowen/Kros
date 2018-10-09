@@ -60,9 +60,9 @@ Widget::Widget(const utf8 &name) :
 		);
 }
 
-shared_ptr<Container> Widget::GetContainer()
+Container *Widget::GetContainer()
 {
-	const auto container = dynamic_pointer_cast<Container>(GetParent());
+	const auto container = dynamic_cast<Container*>(GetParent());
 
 	if (container && container->mWidgetInfos.count(static_pointer_cast<Widget>(shared_from_this())))
 		return container;

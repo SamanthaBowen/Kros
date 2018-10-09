@@ -485,7 +485,7 @@ void ScrollableContainer<BaseContainer>::HandleWidgetReleased(const shared_ptr<W
 template <typename BaseContainer>
 void ScrollableContainer<BaseContainer>::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
-	const auto &relativeGrab = make_shared<RelativeGrab>(grab, BaseContainer::shared_from_this());
+	const auto &relativeGrab = make_shared<RelativeGrab>(grab, this);
 
 	mGrabs.emplace
 	(

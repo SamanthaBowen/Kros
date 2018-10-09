@@ -17,15 +17,18 @@ Grab::Grab(const shared_ptr<Viewer> &viewer, const Sphere &sphere, const quat<do
 {
 }
 
-static bool Contains(shared_ptr<Entity> entity, const Sphere &sphere)
+namespace
 {
-	const Box &box = entity->GetGestureBoundingBox();
-	const Sphere &sphereLocal = sphere.RelativeTo(entity->GetAbsolutePose());
+	bool Contains(Entity *entity, const Sphere &sphere)
+	{
+		const Box &box = entity->GetGestureBoundingBox();
+		const Sphere &sphereLocal = sphere.RelativeTo(entity->GetAbsolutePose());
 
-	return box.Contains(sphereLocal);
+		return box.Contains(sphereLocal);
+	}
 }
 
-void Grab::InjectInto(shared_ptr<Entity> entity)
+void Grab::InjectInto(Entity *entity)
 {
 	if (!mGrabbedEntity)
 	{
@@ -54,16 +57,19 @@ Pose Grab::GetPose() const
 	return Pose(mSphere.Center, mOrientation);
 }
 
-struct EntityVolumeComparer
+namespace
 {
-	bool operator()(const shared_ptr<Entity> &a, const shared_ptr<Entity> &b) const
+	struct EntityVolumeComparer
 	{
-		return a->GetGestureBoundingBox().GetVolume() < b->GetGestureBoundingBox().GetVolume();
-		//return std::less<Volume>()(a->GetGestureBoundingBox().GetVolume(), b->GetGestureBoundingBox().GetVolume());
-	}
+		bool operator()(Entity *a, Entity *b) const
+		{
+			return a->GetGestureBoundingBox().GetVolume() < b->GetGestureBoundingBox().GetVolume();
+			//return std::less<Volume>()(a->GetGestureBoundingBox().GetVolume(), b->GetGestureBoundingBox().GetVolume());
+		}
 };
+}
 
-bool Grab::PropagateImpl(shared_ptr<Entity> entity)
+bool Grab::PropagateImpl(Entity *entity)
 {
 	if (Contains(entity, mSphere))
 	{
@@ -72,7 +78,7 @@ bool Grab::PropagateImpl(shared_ptr<Entity> entity)
 
 		const auto &childrenUnsorted = entity->GetChildren();
 
-		multiset<shared_ptr<Entity>, EntityVolumeComparer> children
+		multiset<Entity*, EntityVolumeComparer> children
 		(
 			childrenUnsorted.cbegin(),
 			childrenUnsorted.cend()
@@ -86,7 +92,7 @@ bool Grab::PropagateImpl(shared_ptr<Entity> entity)
 
 		if (entity->GetGrabTargetable())
 		{
-			mGrabbedEntity = entity;
+			mGrabbedEntity = entity->shared_from_this();
 			Target(entity);
 			return true;
 		}

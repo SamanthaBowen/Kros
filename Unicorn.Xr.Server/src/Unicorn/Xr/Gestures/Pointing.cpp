@@ -30,7 +30,7 @@ Pointing::Pointing(const shared_ptr<Viewer> &viewer, const Ray &ray) :
 
 namespace
 {
-	optional<double> Distance(shared_ptr<Entity> entity, const Ray &ray)
+	optional<double> Distance(Entity *entity, const Ray &ray)
 	{
 		const Box &boxAbsolute = entity->GetAbsoluteGestureBoundingBox();
 
@@ -38,7 +38,7 @@ namespace
 	}
 }
 
-void Pointing::InjectInto(shared_ptr<Entity> entity)
+void Pointing::InjectInto(Entity *entity)
 {
 	Propagate(entity);
 }
@@ -48,7 +48,7 @@ Ray Pointing::GetRay() const
 	return mRay;
 }
 
-bool Pointing::Propagate(shared_ptr<Entity> entity)
+bool Pointing::Propagate(Entity *entity)
 {
 	if (Distance(entity, mRay))
 		return PropagateImpl(entity);
@@ -59,14 +59,14 @@ bool Pointing::Propagate(shared_ptr<Entity> entity)
 	}
 }
 
-bool Pointing::PropagateImpl(shared_ptr<Entity> entity)
+bool Pointing::PropagateImpl(Entity *entity)
 {
 	// Pointing propagated, searching for target.
 
 	bool foundTarget = false;
 
 	// Looking for children to propagate to.
-	multimap<double, shared_ptr<Entity>> cannidates;
+	multimap<double, Entity*> cannidates;
 	for (auto &&child : entity->GetChildren())
 	{
 		optional<double> distance = Distance(child, mRay);
@@ -99,19 +99,21 @@ bool Pointing::PropagateImpl(shared_ptr<Entity> entity)
 
 	// If we still have no target. Unpropogate ourselves.
 	if (foundTarget)
-		mPropagatedEntities.insert(entity);
+		mPropagatedEntities.insert(entity->shared_from_this());
 	else
 		Unpropagate(entity);
 
 	return foundTarget;
 }
 
-void Pointing::Unpropagate(shared_ptr<Entity> entity)
+void Pointing::Unpropagate(Entity *entity)
 {
-	if (mPropagatedEntities.count(entity))
+	const auto entitySp = entity->shared_from_this();
+
+	if (mPropagatedEntities.count(entitySp))
 	{
 		Untarget(entity);
-		mPropagatedEntities.erase(entity);
+		mPropagatedEntities.erase(entitySp);
 
 		for (auto &&child : entity->GetChildren())
 			Unpropagate(child);

@@ -7,9 +7,9 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
-RelativePush::RelativePush(const shared_ptr<Push> &absolute, const shared_ptr<Entity> &origin) :
+RelativePush::RelativePush(const shared_ptr<Push> &absolute, Entity *origin) :
 	mAbsolute(absolute),
-	mOrigin(origin)
+	mOrigin(origin->shared_from_this())
 {
 	mAbsoluteBoxChangedConnection =
 		mAbsolute->AddBoxChangedHandler

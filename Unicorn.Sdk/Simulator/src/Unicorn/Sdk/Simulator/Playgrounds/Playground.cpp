@@ -14,6 +14,8 @@
 
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 
+#include <Unicorn/Xr/Graphics/detail/OpencvPicture.hpp>
+
 #include <Unicorn/Xr/Input/VirtualKeyboard.hpp>
 #include <Unicorn/Xr/Input/TestKeyboardBehavior.hpp>
 
@@ -336,6 +338,12 @@ Playground::Playground(shared_ptr<Earth> earth, shared_ptr<Viewers::Viewer> view
 
 	superspace->AddWidget(poseSign);
 	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
+
+	auto picture = make_shared<Graphics::detail::OpencvPicture>("Unicorn-Minimap-Test.png", 38.0/cm);
+	auto pictureView = superspace->AddWidget(yield_shared(new PictureView(picture)), FreeformSpace::SizeMode::Manual);
+	pictureView->SetUpscaleMode(PictureView::ScaleMode::Fill);
+	pictureView->SetPose({ -0.4*m, 20*cm, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
+	pictureView->SetSize(8*cm, 8*cm, 1*cm);
 
 	/*
 	if (geoMeasurer)

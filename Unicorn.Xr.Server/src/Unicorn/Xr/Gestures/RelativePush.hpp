@@ -16,7 +16,7 @@ namespace Unicorn::Xr::Gestures
 		public std::enable_shared_from_this<RelativePush>
 	{
 		public:
-			RelativePush(const std::shared_ptr<Push> &absolute, const std::shared_ptr<Entity> &origin);
+			RelativePush(const std::shared_ptr<Push> &absolute, Entity *origin);
 
 			Geometry::Box GetBox() const;
 			boost::qvm::vec<double, 3> GetDirection() const;

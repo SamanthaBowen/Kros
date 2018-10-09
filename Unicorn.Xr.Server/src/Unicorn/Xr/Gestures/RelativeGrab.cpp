@@ -5,9 +5,9 @@ using namespace std;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Gestures;
 
-RelativeGrab::RelativeGrab(const shared_ptr<Grab> &absolute, const shared_ptr<Entity> &origin) :
+RelativeGrab::RelativeGrab(const shared_ptr<Grab> &absolute, Entity *origin) :
 	mAbsolute(absolute),
-	mOrigin(origin),
+	mOrigin(origin->shared_from_this()),
 	mPoseOriginal(mAbsolute->GetPose().RelativeTo(mOrigin->GetAbsolutePose()))
 {
 	mAbsolutePoseChangedConnection =

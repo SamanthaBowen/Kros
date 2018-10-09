@@ -230,8 +230,9 @@ void PictureView::UpdateRasterization()
 		mOgreTexture =
 			ogreTextureMan.createManual
 			(
-				"PictureView_Tex_" + std::to_string(uint64_t(this)),
-				Theme::ResourceGroupName,
+				"Unicorn_Xr_Tex_" + std::to_string(uint64_t(&mOgreTexture)),
+				//Theme::ResourceGroupName,
+				Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
 				Ogre::TEX_TYPE_2D,
 				X(pixelSize), Y(pixelSize),
 				0, // TODO: Ogre::MIP_DEFAULT,
@@ -256,20 +257,25 @@ void PictureView::UpdateRasterization()
 		}
 		pixelBuffer->unlock();
 
-		mOgreMaterial =
-			ogreMaterialMan.create
-			(
-				"PictureView_Mat_" + std::to_string(uint64_t(this)),
-				Theme::ResourceGroupName
-			);
-		auto p0 = mOgreMaterial->getTechnique(0)->getPass(0);
-		mOgreTus = p0->createTextureUnitState();
+		if (!mOgreMaterial)
+		{
+			mOgreMaterial =
+				ogreMaterialMan.create
+				(
+					"Unicorn_Xr_Mat_" + std::to_string(uint64_t(&mOgreMaterial)),
+					//Theme::ResourceGroupName,
+					Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
+				);
+			auto p0 = mOgreMaterial->getTechnique(0)->getPass(0);
+			mOgreTus = p0->createTextureUnitState();
+			mOgreTus->setTextureFiltering(Ogre::TFO_NONE);
+			p0->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA);
+			p0->setDepthWriteEnabled(false);
+			p0->setVertexProgram("Ads_v");
+			p0->setFragmentProgram("Ads_f");
+		}
+
 		mOgreTus->setTexture(mOgreTexture);
-		mOgreTus->setTextureFiltering(Ogre::TFO_NONE);
-		p0->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA);
-		p0->setDepthWriteEnabled(false);
-		p0->setVertexProgram("Ads_v");
-		p0->setFragmentProgram("Ads_f");
 
 		mCanvas->SetMaterial(mOgreMaterial);
 		mCanvas->SetSpecifiedVisible(true);

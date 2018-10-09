@@ -106,7 +106,7 @@ namespace Unicorn::Xr
 
 			virtual ~Entity();
 
-			std::shared_ptr<Root> GetRoot();			//!< \return The Root this entity is a direct or indirect child of.
+			Root *GetRoot();			//!< \return The Root this entity is a direct or indirect child of.
 
 			/*!
 				\brief Get this entity's parent entity.
@@ -115,7 +115,7 @@ namespace Unicorn::Xr
 
 				\return The parent entity.
 			*/
-			std::shared_ptr<Entity> GetParent() const;
+			Entity *GetParent() const;
 
 			// TODO: Make this function private.
 			/*!
@@ -125,14 +125,14 @@ namespace Unicorn::Xr
 
 				\param parent The new parent entity.
 			*/
-			void SetParent(std::shared_ptr<Entity> parent);
+			void SetParent(Entity *parent);
 
 			template <typename Func>
 			boost::signals2::connection AddParentChangedHandler(Func &&func) { return mParentChanged.connect(func); }
 			template <typename Func>
 			void RemoveParentChangedHandler(Func &&func) { mParentChanged.disconnect(func); }
 
-			const std::unordered_set<std::shared_ptr<Entity>> &GetChildren() const;
+			const std::unordered_set<Entity*> &GetChildren() const;
 
 			/*!
 				\brief Get this entity's name.
@@ -214,6 +214,7 @@ namespace Unicorn::Xr
 				return child;
 			}
 
+			bool RemoveChild(Entity *child);
 			bool RemoveChild(std::shared_ptr<Entity> child);
 
 			template <typename Func>
@@ -256,9 +257,9 @@ namespace Unicorn::Xr
 			template <typename Func>
 			void RemoveThemeChangedHandler(Func &&func) { mThemeChanged.disconnect(func); }
 		private:
-			boost::signals2::signal<void (std::shared_ptr<Entity>, std::shared_ptr<Entity>)> mParentChanged;
-			boost::signals2::signal<void (std::shared_ptr<Entity>)> mChildAdded;
-			boost::signals2::signal<void (std::shared_ptr<Entity>)> mChildRemoved;
+			boost::signals2::signal<void (Entity*, Entity*)> mParentChanged;
+			boost::signals2::signal<void (Entity*)> mChildAdded;
+			boost::signals2::signal<void (Entity*)> mChildRemoved;
 			boost::signals2::signal<void (const Utils::Text::utf8 &, const Utils::Text::utf8 &)> mNameChanged;
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
 			boost::signals2::signal<void (const Pose &, const Pose &)> mAbsolutePoseChanged;
@@ -271,10 +272,11 @@ namespace Unicorn::Xr
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxGestureChanged;
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxClipChanged;
 
-			std::weak_ptr<Entity> mParent;
+			Entity *mParent;
 			boost::signals2::scoped_connection mParentAbsolutePoseChangedConnection;
 			boost::signals2::scoped_connection mParentThemeChangedConnection;
-			std::unordered_set<std::shared_ptr<Entity>> mChildren;
+			std::unordered_set<Entity*> mChildren;
+			std::unordered_map<Entity*, std::shared_ptr<Entity>> mChildrenShared;
 			Utils::Text::utf8 mName;
 			Pose mPose;
 			mutable std::optional<Pose> mAbsolutePoseCache;
@@ -290,6 +292,9 @@ namespace Unicorn::Xr
 
 			Ogre::SceneNode *mSceneNode;
 
+			const Root *GetRoot() const;
+
+			void AddChildImpl(Entity *child);
 			void AddChildImpl(std::shared_ptr<Entity> child);
 			void UpdateVisibile();
 
@@ -311,8 +316,6 @@ namespace Unicorn::Xr
 			void UpdateClipBoxes();
 		private:
 
-			void SetParentInternal(Entity *oldParent, const std::shared_ptr<Entity> &newParent);
-
 			void InvalidateAbsolutePoseCache();
 			const Pose &UpdateAbsolutePoseCache(const Pose &absolutePose);
 			void InvalidateAbsoluteGestureBoundingBoxCache();
@@ -321,7 +324,7 @@ namespace Unicorn::Xr
 			Utils::locked_ptr<const Ogre::SceneNode> GetSceneNode() const;
 	};
 
-	inline const std::unordered_set<std::shared_ptr<Entity>> &Entity::GetChildren() const
+	inline const std::unordered_set<Entity*> &Entity::GetChildren() const
 	{
 		return mChildren;
 	}

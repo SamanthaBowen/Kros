@@ -270,7 +270,7 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrViewer> &viewer, uint3
 			}
 			else if ((*o >= 0.5) && (*n < 0.5))
 			{
-				if (mRulerEnd1 && (mRulerEnd1->GetParent() == shared_from_this()))
+				if (mRulerEnd1 && (mRulerEnd1->GetParent() == this))
 				{
 					auto rulerEnd1Position = mRulerEnd1->GetAbsolutePosition();
 

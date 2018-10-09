@@ -23,20 +23,24 @@ bool Gesture::GetIsMade() const
 	return mIsMade;
 }
 
-void Gesture::Target(shared_ptr<Entity> entity)
+void Gesture::Target(Entity *entity)
 {
-	if (!mTargets.count(entity))
+	const auto entitySp = entity->shared_from_this();
+
+	if (!mTargets.count(entitySp))
 	{
-		mTargets.insert(entity);
+		mTargets.insert(entitySp);
 		entity->OnTargetedByGesture(shared_from_this());
 	}
 }
 
-void Gesture::Untarget(shared_ptr<Entity> entity)
+void Gesture::Untarget(Entity *entity)
 {
-	if (mTargets.count(entity))
+	const auto entitySp = entity->shared_from_this();
+
+	if (mTargets.count(entitySp))
 	{
-		mTargets.erase(entity);
+		mTargets.erase(entitySp);
 		entity->OnUntargetedByGesture(shared_from_this());
 	}
 }

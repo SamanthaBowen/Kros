@@ -32,6 +32,13 @@ ArCamera::ArCamera() :
 	mVideo(make_unique<cv::VideoCapture>(0)),
 	mFrameYuyv(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameBgr(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	mFrameSize
+	(
+		{
+			size_t(mVideo->get(cv::CAP_PROP_FRAME_WIDTH)),
+			size_t(mVideo->get(cv::CAP_PROP_FRAME_HEIGHT))
+		}
+	),
 	mTexturePool
 	(
 		Ogre::TEX_TYPE_2D,
@@ -39,15 +46,10 @@ ArCamera::ArCamera() :
 		0,
 		Ogre::PF_BYTE_BGR
 	),
+	mTextureState(nullptr),
 	mProxy(AddChild(yield_shared(new Proxy())))
 {
 	mVideo->set(cv::CAP_PROP_CONVERT_RGB, false);
-
-	mFrameSize =
-		{
-			size_t(mVideo->get(cv::CAP_PROP_FRAME_WIDTH)),
-			size_t(mVideo->get(cv::CAP_PROP_FRAME_HEIGHT))
-		};
 }
 
 void ArCamera::HandleThemeChanged()
@@ -78,12 +80,17 @@ void ArCamera::Retrieve()
 
 		// TODO: It would be flippin' cool if we could just copy from GPU memory directly to GPU memory.
 
+		const auto texture = mTexturePool.Allocate();
+		texture->getBuffer()->lock(Ogre::HardwareBuffer::HBL_DISCARD);
+
 		mTextureFutures.push
 		(
 			async
 			(
 				&ArCamera::FillTexture,
-				this, mFrameBgr->getMat(cv::ACCESS_READ).clone()
+				this,
+				mFrameBgr->getMat(cv::ACCESS_READ).clone(),
+				texture
 			)
 		);
 	}
@@ -92,6 +99,8 @@ void ArCamera::Retrieve()
 	{
 		auto oldTexture = exchange(mTextureCurrent, mTextureFutures.front().get());
 		mTextureFutures.pop();
+
+		mTextureCurrent->getBuffer()->unlock();
 
 		if (oldTexture)
 			mTexturePool.Free(move(oldTexture));
@@ -124,24 +133,22 @@ void ArCamera::Retrieve()
 	}
 }
 
-shared_ptr<Ogre::Texture> ArCamera::FillTexture(cv::Mat frameBgr)
+shared_ptr<Ogre::Texture> ArCamera::FillTexture
+(
+	cv::Mat frameBgr,
+	shared_ptr<Ogre::Texture> texture
+)
 {
-	shared_ptr<Ogre::Texture> texture = mTexturePool.Allocate();
-
-	const auto pixelBuffer = texture->getBuffer();
-
-	pixelBuffer->lock(Ogre::HardwareBuffer::HBL_DISCARD);
-	const auto &pixelBox = pixelBuffer->getCurrentLock();
+	const Ogre::PixelBox &pixelBox = texture->getBuffer()->getCurrentLock();
 
 	if (!frameBgr.isContinuous() || !pixelBox.isConsecutive())
 		throw logic_error("Input or output pixel data not consecutive.");
 
 	const auto frameBegin = reinterpret_cast<const Bgr<uint8_t> *>(frameBgr.ptr<uint8_t>(0));
-	const auto frameEnd = frameBegin + X(mFrameSize) * Y(mFrameSize);
+	const auto frameEnd = frameBegin + (X(mFrameSize) * Y(mFrameSize));
 	const auto texBegin = reinterpret_cast<Bgr<uint8_t>*>(pixelBox.data);
 
 	copy(frameBegin, frameEnd, texBegin);
 
-	pixelBuffer->unlock();
 	return texture;
 }

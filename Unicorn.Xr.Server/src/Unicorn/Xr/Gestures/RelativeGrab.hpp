@@ -14,7 +14,7 @@ namespace Unicorn::Xr::Gestures
 	class RelativeGrab
 	{
 		public:
-			RelativeGrab(const std::shared_ptr<Grab> &absolute, const std::shared_ptr<Entity> &origin);
+			RelativeGrab(const std::shared_ptr<Grab> &absolute, Entity *origin);
 
 			std::shared_ptr<Entity> GetTarget() const;
 			Pose GetPose() const;

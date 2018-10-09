@@ -19,6 +19,7 @@ namespace Ogre
 {
 	class Material;
 	class Texture;
+	class PixelBox;
 }
 
 namespace Unicorn::Xr::detail::Parts
@@ -58,7 +59,11 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			std::shared_ptr<Xr::detail::Parts::Proxy> mProxy;
 
-			std::shared_ptr<Ogre::Texture> FillTexture(cv::Mat frameBgr);
+			std::shared_ptr<Ogre::Texture> FillTexture
+			(
+				cv::Mat frameBgr,
+				std::shared_ptr<Ogre::Texture> texture
+			);
 	};
 }
 

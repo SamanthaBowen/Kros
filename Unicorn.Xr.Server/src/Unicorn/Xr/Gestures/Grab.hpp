@@ -37,8 +37,8 @@ namespace Unicorn::Xr::Gestures
 		private:
 			std::shared_ptr<Entity> mGrabbedEntity;
 
-			virtual void InjectInto(std::shared_ptr<Entity> entity) override;
-			bool PropagateImpl(std::shared_ptr<Entity> entity);
+			virtual void InjectInto(Entity *entity) override;
+			bool PropagateImpl(Entity *entity);
 	};
 
 	class AbsoluteGrab :

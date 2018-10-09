@@ -32,8 +32,8 @@ namespace Unicorn::Xr
 				Gesture(const std::shared_ptr<Viewer> &viewer);
 				virtual ~Gesture() = default;
 
-				void Target(std::shared_ptr<Entity> entity);
-				void Untarget(std::shared_ptr<Entity> entity);
+				void Target(Entity *entity);
+				void Untarget(Entity *entity);
 				void Unmake();
 
 				template <typename Func>
@@ -44,7 +44,7 @@ namespace Unicorn::Xr
 				boost::signals2::signal<void ()> mUnmade;
 				std::unordered_set<std::shared_ptr<Entity>> mTargets;
 
-				virtual void InjectInto(std::shared_ptr<Entity> entity) = 0;
+				virtual void InjectInto(Entity *entity) = 0;
 		};
 	}
 }

@@ -19,14 +19,17 @@ Touch::Touch(const shared_ptr<Viewer> &viewer, const Sphere &sphere) :
 {
 }
 
-static bool Intersects(shared_ptr<Entity> entity, const Sphere &sphere)
+namespace
 {
-	const Box &boxAbsolute = entity->GetAbsoluteGestureBoundingBox();
+	bool Intersects(Entity *entity, const Sphere &sphere)
+	{
+		const Box &boxAbsolute = entity->GetAbsoluteGestureBoundingBox();
 
-	return sphere.Intersects(boxAbsolute);
+		return sphere.Intersects(boxAbsolute);
+	}
 }
 
-void Touch::InjectInto(shared_ptr<Entity> entity)
+void Touch::InjectInto(Entity *entity)
 {
 	Propagate(entity);
 }
@@ -36,7 +39,7 @@ Sphere Touch::GetSphere() const
 	return mSphere;
 }
 
-bool Touch::Propagate(shared_ptr<Entity> entity)
+bool Touch::Propagate(Entity *entity)
 {
 	if (Intersects(entity, mSphere))
 	{
@@ -56,7 +59,7 @@ bool Touch::Propagate(shared_ptr<Entity> entity)
 		}
 
 		if (foundTarget)
-			mPropagatedEntities.insert(entity);
+			mPropagatedEntities.insert(entity->shared_from_this());
 		else
 			Unpropagate(entity);
 
@@ -69,12 +72,14 @@ bool Touch::Propagate(shared_ptr<Entity> entity)
 	}
 }
 
-void Touch::Unpropagate(shared_ptr<Entity> entity)
+void Touch::Unpropagate(Entity *entity)
 {
-	if (mPropagatedEntities.count(entity))
+	const auto entitySp = entity->shared_from_this();
+
+	if (mPropagatedEntities.count(entitySp))
 	{
 		Untarget(entity);
-		mPropagatedEntities.erase(entity);
+		mPropagatedEntities.erase(entitySp);
 
 		for (auto &&child : entity->GetChildren())
 			Unpropagate(child);

@@ -30,15 +30,18 @@ Push::Push(const shared_ptr<Viewer> &viewer, const Geometry::Box &box, const boo
 {
 }
 
-static bool Intersects(shared_ptr<Entity> entity, const Box &box)
+namespace
 {
-	const Box &entityBox = entity->GetGestureBoundingBox();
-	const Box &boxLocal = box.RelativeTo(entity->GetAbsolutePose());
+	bool Intersects(Entity *entity, const Box &box)
+	{
+		const Box &entityBox = entity->GetGestureBoundingBox();
+		const Box &boxLocal = box.RelativeTo(entity->GetAbsolutePose());
 
-	return bool(entityBox.Penetrates(boxLocal));
+		return bool(entityBox.Penetrates(boxLocal));
+	}
 }
 
-void Push::InjectInto(shared_ptr<Entity> entity)
+void Push::InjectInto(Entity *entity)
 {
 	Propagate(entity);
 }
@@ -58,7 +61,7 @@ Pose Push::GetPose() const
 	return mBox.Pose;
 }
 
-bool Push::Propagate(shared_ptr<Entity> entity)
+bool Push::Propagate(Entity *entity)
 {
 	if (Intersects(entity, mBox))
 	{
@@ -82,7 +85,7 @@ bool Push::Propagate(shared_ptr<Entity> entity)
 		}
 
 		if (foundTarget)
-			mPropagatedEntities.insert(entity);
+			mPropagatedEntities.insert(entity->shared_from_this());
 		else
 			Unpropagate(entity);
 
@@ -95,12 +98,14 @@ bool Push::Propagate(shared_ptr<Entity> entity)
 	}
 }
 
-void Push::Unpropagate(shared_ptr<Entity> entity)
+void Push::Unpropagate(Entity *entity)
 {
-	if (mPropagatedEntities.count(entity))
+	const auto entitySp = entity->shared_from_this();
+
+	if (mPropagatedEntities.count(entitySp))
 	{
 		Untarget(entity);
-		mPropagatedEntities.erase(entity);
+		mPropagatedEntities.erase(entitySp);
 
 		for (auto &&child : entity->GetChildren())
 			Unpropagate(child);

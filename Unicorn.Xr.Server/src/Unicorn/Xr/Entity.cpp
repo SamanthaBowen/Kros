@@ -41,7 +41,7 @@ namespace
 }
 
 Entity::Entity(const utf8 &name) :
-	mParent(),
+	mParent(nullptr),
 	mName(name),
 	mVisibleSpecified(true),
 	mVisibleGlobal(true),
@@ -70,16 +70,15 @@ Entity::Entity(const utf8 &name) :
 
 Entity::~Entity()
 {
+	SetParent(nullptr);
+
 	// We need to make a copy of the children set to prevent modification of an iterated collection.
 	const auto children = mChildren;
 
 	// This will disconnect the child's event connections to prevent a crash.
 	for (const auto child : children)
 	{
-		child->SetParentInternal(this, nullptr);
-
-		// TODO: Event stuff is wrong because we shouldn't pass a pointer of a destructing object.
-		child->mParentChanged(nullptr, nullptr);
+		RemoveChild(child);
 	}
 
 	if (mIsClipped)
@@ -102,44 +101,40 @@ Entity::~Entity()
 	}
 }
 
-shared_ptr<Entity> Entity::GetParent() const
+Entity *Entity::GetParent() const
 {
-	return mParent.lock();
+	return mParent;
 }
 
-std::shared_ptr<Root> Entity::GetRoot()
+Root *Entity::GetRoot()
 {
-	shared_ptr<Entity> entity = shared_from_this();
-
-	if (entity)
-	{
-		if (auto &&entityRoot = dynamic_pointer_cast<Root>(entity))
-			return entityRoot;
-		else if (shared_ptr<Entity> parent = entity->GetParent())
-			return parent->GetRoot();
-	}
-
-	return nullptr;
+	if (const auto root = dynamic_cast<Root*>(this))
+		return root;
+	else if (mParent)
+		return mParent->GetRoot();
+	else
+		return nullptr;
 }
 
-void Entity::SetParent(shared_ptr<Entity> parent)
+const Root *Entity::GetRoot() const
 {
-	shared_ptr<Entity> oldParent = mParent.lock();
-
-	if (oldParent != parent)
-	{
-		SetParentInternal(oldParent.get(), parent);
-		mParentChanged(oldParent, parent);
-	}
+	if (const auto root = dynamic_cast<const Root *>(this))
+		return root;
+	else if (mParent)
+		return mParent->GetRoot();
+	else
+		return nullptr;
 }
 
-void Entity::SetParentInternal(Entity *oldParent, const shared_ptr<Entity> &newParent)
+void Entity::SetParent(Entity *newParent)
 {
-	const auto keepAlive = shared_from_this();
-
 	const auto oldAbsolutePose = GetAbsolutePose();
+	const auto oldParent = exchange(mParent, newParent);
 
-	mParent = newParent;
+	const auto keepAlive =
+		oldParent ?
+			(oldParent->mChildrenShared.count(this) ? oldParent->mChildrenShared.at(this) : nullptr) :
+			nullptr;
 
 	InvalidateAbsolutePoseCache();
 
@@ -159,13 +154,13 @@ void Entity::SetParentInternal(Entity *oldParent, const shared_ptr<Entity> &newP
 		mVisibleGlobal = mVisibleSpecified;
 		mParentAbsolutePoseChangedConnection.disconnect();
 		mParentThemeChangedConnection.disconnect();
-		oldParent->RemoveChild(shared_from_this());
+		oldParent->RemoveChild(this);
 	}
 
 	if (newParent)
 	{
 		mVisibleGlobal = newParent->mVisibleGlobal && mVisibleSpecified;
-		newParent->AddChild(shared_from_this());
+		newParent->AddChild(this);
 		mParentThemeChangedConnection = newParent->AddThemeChangedHandler([this]() { OnThemeChanged(); });
 
 		mParentAbsolutePoseChangedConnection =
@@ -202,28 +197,44 @@ void Entity::SetParentInternal(Entity *oldParent, const shared_ptr<Entity> &newP
 	OnThemeChanged();
 }
 
-void Entity::AddChildImpl(std::shared_ptr<Entity> child)
+void Entity::AddChildImpl(Entity *child)
 {
 	if (!mChildren.count(child))
 	{
 		mChildren.insert(child);
-		child->SetParent(shared_from_this());
+		child->SetParent(this);
 
 		mChildAdded(child);
 	}
 }
 
-bool Entity::RemoveChild(shared_ptr<Entity> child)
+void Entity::AddChildImpl(shared_ptr<Entity> child)
+{
+	mChildrenShared.emplace(child.get(), child);
+
+	AddChildImpl(child.get());
+}
+
+bool Entity::RemoveChild(Entity *child)
 {
 	if (mChildren.erase(child) > 0)
 	{
 		child->SetParent(nullptr);
-
 		mChildRemoved(child);
+
+		// If child was held by shared_ptr, keep is active until we are done with it.
+		if (!mChildren.count(child))
+			mChildrenShared.erase(child);
+
 		return true;
 	}
 	else
 		return false;
+}
+
+bool Entity::RemoveChild(shared_ptr<Entity> child)
+{
+	return RemoveChild(child.get());
 }
 
 void Entity::SetName(const utf8 &name)
@@ -256,9 +267,9 @@ void Entity::SetPose(const Pose &pose)
 
 	InvalidateAbsolutePoseCache();
 
-	if (const auto &parent = mParent.lock())
+	if (mParent)
 	{
-		auto parentAbsPose = parent->GetAbsolutePose();
+		auto parentAbsPose = mParent->GetAbsolutePose();
 
 		OnAbsolutePoseChanged(parentAbsPose.OffsetBy(oldPose), UpdateAbsolutePoseCache(parentAbsPose.OffsetBy(newPose)));
 	}
@@ -282,8 +293,8 @@ Pose Entity::GetAbsolutePose() const
 {
 	if (!mAbsolutePoseCache)
 	{
-		if (auto parent = mParent.lock())
-			mAbsolutePoseCache = parent->GetAbsolutePose().OffsetBy(mPose);
+		if (mParent)
+			mAbsolutePoseCache = mParent->GetAbsolutePose().OffsetBy(mPose);
 		else
 			mAbsolutePoseCache = mPose;
 	}
@@ -306,13 +317,13 @@ void Entity::OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newA
 vec<Length, 3> Entity::GetAbsolutePosition() const
 {
 	/*
-	if (auto parent = mParent.lock())
+	if (mParent)
 	{
 		vec<double, 4> position;
 		XYZ(position) = mPose.GetPositionInMeters();
 		W(position) = 1;
 
-		return vec<double, 3>(XYZ(parent->GetSelfToWorldTransformationMatrix() * position)) * boost::units::si::meters;
+		return vec<double, 3>(XYZ(mParent->GetSelfToWorldTransformationMatrix() * position)) * boost::units::si::meters;
 	}
 	else
 		return mPose.Position;
@@ -323,8 +334,8 @@ vec<Length, 3> Entity::GetAbsolutePosition() const
 quat<double> Entity::GetAbsoluteOrientation() const
 {
 	/*
-	if (auto parent = mParent.lock())
-		return parent->GetAbsoluteOrientation() * mPose.Orientation;
+	if (mParent)
+		return mParent->GetAbsoluteOrientation() * mPose.Orientation;
 	else
 		return mPose.Orientation;
 	*/
@@ -333,24 +344,24 @@ quat<double> Entity::GetAbsoluteOrientation() const
 
 void Entity::SetAbsoluteOrientation(const quat<double> &orientation)
 {
-	if (auto parent = mParent.lock())
-		SetOrientation(inverse(parent->GetAbsoluteOrientation()) * orientation);
+	if (mParent)
+		SetOrientation(inverse(mParent->GetAbsoluteOrientation()) * orientation);
 	else
 		SetOrientation(orientation);
 }
 
 mat<double, 4, 4> Entity::GetSelfToWorldTransformationMatrix() const
 {
-	if (auto parent = mParent.lock())
-		return parent->GetSelfToWorldTransformationMatrix() * mPose.GetSelfToParentTransformationMatrix();
+	if (mParent)
+		return mParent->GetSelfToWorldTransformationMatrix() * mPose.GetSelfToParentTransformationMatrix();
 	else
 		return mPose.GetSelfToParentTransformationMatrix();
 }
 
 mat<double, 4, 4> Entity::GetWorldToSelfTransformationMatrix() const
 {
-	if (auto parent = mParent.lock())
-		return mPose.GetParentToSelfTransformationMatrix() * parent->GetWorldToSelfTransformationMatrix();
+	if (mParent)
+		return mPose.GetParentToSelfTransformationMatrix() * mParent->GetWorldToSelfTransformationMatrix();
 	else
 		return mPose.GetParentToSelfTransformationMatrix();
 }
@@ -555,7 +566,7 @@ bool Entity::GetPushTargetable() const
 void Entity::InjectGesture(shared_ptr<Gesture> gesture)
 {
 	if (gesture->GetIsMade())
-		gesture->InjectInto(shared_from_this());
+		gesture->InjectInto(this);
 }
 
 void Entity::OnTargetedByGesture(shared_ptr<Gesture> gesture)
@@ -568,20 +579,7 @@ void Entity::OnUntargetedByGesture(shared_ptr<Gesture> gesture)
 
 const Theme *Entity::GetTheme() const
 {
-	shared_ptr<const Entity> entity = shared_from_this();
-	shared_ptr<const Root> root = nullptr;
-
-	while (entity)
-	{
-		root = dynamic_pointer_cast<const Root>(entity);
-
-		if (root)
-			break;
-
-		entity = entity->mParent.lock();
-	}
-
-	if (root)
+	if (const auto root = GetRoot())
 		return &(root->GetTheme());
 	else
 		return &(Theme::GetFallbackTheme());

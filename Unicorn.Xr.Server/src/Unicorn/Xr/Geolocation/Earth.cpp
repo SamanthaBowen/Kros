@@ -22,7 +22,7 @@ void Earth::RemoveLandmark(const shared_ptr<MovableEntity> &entity)
 
 Status Earth::GetLandmarkStatus(const shared_ptr<MovableEntity> &entity) const
 {
-	if (GetChildren().count(entity))
+	if (GetChildren().count(entity.get()))
 		return Status(entity->GetPose());
 	else
 		throw logic_error("Entity is not a landmark of this Earth.");

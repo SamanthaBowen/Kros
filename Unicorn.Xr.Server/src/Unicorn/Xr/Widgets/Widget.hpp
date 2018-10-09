@@ -47,7 +47,7 @@ namespace Xr
 				Widget();
 				Widget(const Utils::Text::utf8 &name);
 
-				std::shared_ptr<Containers::Container> GetContainer();
+				Containers::Container *GetContainer();
 
 				void SetPose(const Pose &pose);
 				// TODO: ? void SetPose(const boost::qvm::vec<double, 3> position);

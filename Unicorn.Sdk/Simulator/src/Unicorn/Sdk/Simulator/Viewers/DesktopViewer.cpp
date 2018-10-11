@@ -207,7 +207,6 @@ void DesktopViewer::SetMouseMode(MouseMode mouseMode)
 
 bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 {
-	mArCameraMono->Grab();
 	mArCameraMono->Retrieve();
 
 	if (!mCameraMono)

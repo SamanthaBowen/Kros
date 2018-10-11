@@ -121,9 +121,9 @@ void ArCamera::HandleThemeChanged()
 	mProxy->SetMesh(GetTheme()->GetPlaneCanvasMesh());
 }
 
-void ArCamera::Grab()
+bool ArCamera::Grab()
 {
-	mVideo->grab();
+	return mVideo->grab();
 }
 
 namespace
@@ -137,16 +137,22 @@ namespace
 
 void ArCamera::Retrieve()
 {
-	if (mVideo->retrieve(*mFrameYuyv))
+	if (mGrabFuture.valid() && IsReady(mGrabFuture))
 	{
-		//cv::cvtColor(*mFrameYuyv, *mFrameBgr, cv::COLOR_YUV2BGR_UYVY);
-		cv::cvtColor(*mFrameYuyv, *mFrameBgr, cv::COLOR_YUV2BGR_YUYV);
-		//mFrameYuyv->copyTo(*mFrameBgr);
-		cv::flip(*mFrameBgr, *mFrameBgr, 0);
+		if (mGrabFuture.get() && mVideo->retrieve(*mFrameYuyv))
+		{
+			//cv::cvtColor(*mFrameYuyv, *mFrameBgr, cv::COLOR_YUV2BGR_UYVY);
+			cv::cvtColor(*mFrameYuyv, *mFrameBgr, cv::COLOR_YUV2BGR_YUYV);
+			//mFrameYuyv->copyTo(*mFrameBgr);
+			cv::flip(*mFrameBgr, *mFrameBgr, 0);
 
-		mFrameBgr->copyTo(*mBufferCvMapped);
-		mTextureCv->copyFrom(*mBufferCv);
+			mFrameBgr->copyTo(*mBufferCvMapped);
+			mTextureCv->copyFrom(*mBufferCv);
+		}
 	}
+
+	if (!mGrabFuture.valid())
+		mGrabFuture = async(&ArCamera::Grab, this);
 
 	if (!mMaterial)
 	{

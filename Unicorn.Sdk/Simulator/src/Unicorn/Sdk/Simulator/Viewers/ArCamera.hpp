@@ -3,10 +3,7 @@
 
 #include <future>
 #include <memory>
-#include <queue>
 #include <Unicorn/Xr/MovableEntity.hpp>
-
-#include "Unicorn/Sdk/Simulator/detail/TexturePool.hpp"
 
 namespace cv
 {
@@ -45,7 +42,6 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			ArCamera();
 			~ArCamera();
 
-			void Grab();
 			void Retrieve();
 		protected:
 			virtual void HandleThemeChanged() override;
@@ -65,6 +61,10 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::unique_ptr<cv::UMat> mBufferCvMapped;
 
 			std::shared_ptr<Xr::detail::Parts::Proxy> mProxy;
+
+			std::future<bool> mGrabFuture;
+
+			bool Grab();
 	};
 }
 

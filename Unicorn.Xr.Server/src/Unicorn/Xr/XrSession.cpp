@@ -5,6 +5,10 @@
 #include <boost/qvm/map_mat_mat.hpp>
 #include <boost/qvm/quat_access.hpp>
 
+#include <opencv2/core.hpp>
+#include <opencv2/core/ocl.hpp>
+#include <opencv2/core/opengl.hpp>
+
 #include <OgreCamera.h>
 #include <OgreConfigFile.h>
 #include <OgreEntity.h>
@@ -127,6 +131,28 @@ bool XrSession::SetupOgreAndOis()
 	return true;
 }
 
+bool XrSession::SetupOpencv()
+{
+	/*
+		It was suggested in an OpenCV sample to
+			* check if OpenCL is available
+			* call initializeContextFromGL
+			* check if OpenCL is actually being used
+	*/
+
+	if (!cv::ocl::haveOpenCL())
+		return false;
+
+	cv::ogl::ocl::initializeContextFromGL();
+
+	cv::ocl::setUseOpenCL(true);
+
+	if (!cv::ocl::useOpenCL())
+		return false;
+
+	return true;
+}
+
 bool XrSession::SetupXr()
 {
 	mXrRoot = yield_shared(new Xr::Root());
@@ -147,8 +173,8 @@ bool XrSession::SetupXr()
 
 bool XrSession::RunUi()
 {
-	SetupOgreAndOis();
-	SetupXr();
+	if (!(SetupOgreAndOis() && SetupOpencv() && SetupXr()))
+		throw runtime_error("XR Session failed to start.");
 
 	while (!mShutdown)
 	{

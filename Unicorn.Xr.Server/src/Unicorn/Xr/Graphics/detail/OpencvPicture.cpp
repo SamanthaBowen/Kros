@@ -92,27 +92,37 @@ namespace
 	using Colorspace_t = typename Colorspace_<Colorspace, T>::type;
 }
 
-struct OpencvPicture::matrix_by_ref_tag
+struct OpencvPicture::unflipped_matrix_by_ref_tag
 {
-	constexpr matrix_by_ref_tag() = default;
+	constexpr unflipped_matrix_by_ref_tag() = default;
 };
 
 OpencvPicture::OpencvPicture(const utf8 &uri) :
-	OpencvPicture(cv::imread(uri), Metadata(), matrix_by_ref_tag())
+	OpencvPicture(cv::imread(uri), Metadata(), unflipped_matrix_by_ref_tag())
 {
 }
 
 OpencvPicture::OpencvPicture(const utf8 &uri, Density defaultPixelDensity) :
-	OpencvPicture(cv::imread(uri), Metadata(defaultPixelDensity), matrix_by_ref_tag())
+	OpencvPicture(cv::imread(uri), Metadata(defaultPixelDensity), unflipped_matrix_by_ref_tag())
 {
+}
+
+namespace
+{
+	auto FlipClone(const cv::Mat &matrix)
+	{
+		cv::Mat m = matrix.clone();
+		cv::flip(m, m, 0);
+		return m;
+	}
 }
 
 OpencvPicture::OpencvPicture(const cv::Mat &matrix, const Metadata &metadata) :
-	OpencvPicture(matrix.clone(), metadata, matrix_by_ref_tag())
+	OpencvPicture(FlipClone(matrix), metadata, unflipped_matrix_by_ref_tag())
 {
 }
 
-OpencvPicture::OpencvPicture(const cv::Mat &matrix, const Metadata &metadata, const matrix_by_ref_tag &tag) :
+OpencvPicture::OpencvPicture(const cv::Mat &matrix, const Metadata &metadata, const unflipped_matrix_by_ref_tag &tag) :
 	mMatrix(matrix),
 	mMetadata(metadata)
 {
@@ -139,7 +149,7 @@ shared_ptr<RasterPicture> OpencvPicture::Rasterize(Density minimumPixelDensity) 
 		// TODO: Find out if this scaling code always crashes.
 		cv::Mat outMatrix;
 		cv::resize(mMatrix, outMatrix, cv::Size(), scaleFactor, scaleFactor, cv::INTER_NEAREST);
-		return make_shared<OpencvPicture>(move(outMatrix), mMetadata, matrix_by_ref_tag());
+		return make_shared<OpencvPicture>(move(outMatrix), mMetadata, unflipped_matrix_by_ref_tag());
 	}
 	else
 		return make_shared<OpencvPicture>(mMatrix, mMetadata);

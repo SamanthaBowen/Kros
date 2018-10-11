@@ -17,7 +17,7 @@ namespace Unicorn::Xr::Graphics::detail
 		public RasterPicture
 	{
 		public:
-			struct matrix_by_ref_tag;
+			struct unflipped_matrix_by_ref_tag;
 
 			enum class Colorspace
 			{
@@ -52,7 +52,7 @@ namespace Unicorn::Xr::Graphics::detail
 			OpencvPicture(const Utils::Text::utf8 &uri);
 			OpencvPicture(const Utils::Text::utf8 &uri, Density defaultPixelDensity);
 			OpencvPicture(const cv::Mat &matrix, const Metadata &metadata);
-			OpencvPicture(const cv::Mat &matrix, const Metadata &metadata, const matrix_by_ref_tag &tag);
+			OpencvPicture(const cv::Mat &matrix, const Metadata &metadata, const unflipped_matrix_by_ref_tag &tag);
 			virtual ~OpencvPicture() = default;
 
 			virtual std::shared_ptr<RasterPicture> Rasterize(Density minimumPixelDensity) const override final;

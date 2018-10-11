@@ -106,6 +106,7 @@ namespace Unicorn::Xr
 			void InvokeOnUiThreadImpl(std::function<void()> func);
 
 			bool SetupOgreAndOis();
+			bool SetupOpencv();
 			bool SetupXr();
 
 			bool RunUi();

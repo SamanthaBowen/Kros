@@ -9,6 +9,7 @@
 #include <OgreHardwarePixelBuffer.h>
 #include <OgreMaterial.h>
 #include <OgreMaterialManager.h>
+#include <OgreSceneNode.h>
 #include <OgreTexture.h>
 #include <OgreTextureManager.h>
 #include <OgreTechnique.h>
@@ -18,6 +19,8 @@
 #include <Unicorn/Aux/Graphics/Colors/Bgr.hpp>
 #include <Unicorn/Xr/detail/Parts/Proxy.hpp>
 
+#include "Unicorn/Sdk/Simulator/detail/ArOverlay.hpp"
+
 using namespace std;
 using namespace std::chrono;
 
@@ -25,9 +28,10 @@ using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Parts;
 
+using namespace Unicorn::Sdk::Simulator::detail;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
-// Some Code from http://http://wiki.ogre3d.org/Creating+dynamic+textures, which is placed in the Public Domain.
+// Some Code from https://wiki.ogre3d.org/Creating+dynamic+textures, which is placed in the Public Domain.
 // https://wiki.ogre3d.org/Public+Domain+Unlicense
 
 namespace
@@ -57,8 +61,10 @@ ArCamera::ArCamera() :
 	mVideo(make_unique<cv::VideoCapture>("/dev/video0", cv::CAP_V4L2)),
 	mFrameYuyv(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameBgr(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	mTextureState(nullptr),
-	mProxy(AddChild(yield_shared(new Proxy())))
+	mTextureColorState(nullptr),
+	mTextureDepthState(nullptr),
+	//mProxy(AddChild(yield_shared(new Proxy())))
+	mOverlay(nullptr)
 {
 	mVideo->set(cv::CAP_PROP_CONVERT_RGB, false);
 
@@ -80,6 +86,18 @@ ArCamera::ArCamera() :
 			X(mFrameSize), Y(mFrameSize),
 			0,
 			Ogre::PF_BYTE_BGR,
+			Ogre::TextureUsage::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE
+		);
+
+	mTextureDepth =
+		Ogre::TextureManager::getSingleton().createManual
+		(
+			"Unicorn_Sdk_Simulator_" + std::to_string(uint64_t(&mTextureDepth)),
+			Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
+			Ogre::TEX_TYPE_2D,
+			X(mFrameSize), Y(mFrameSize),
+			0,
+			Ogre::PF_FLOAT32_R,
 			Ogre::TextureUsage::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE
 		);
 
@@ -108,6 +126,22 @@ ArCamera::ArCamera() :
 	}
 	else
 		throw runtime_error("Unicorn Simulator must be started using OpenGL 3+.");
+
+	constexpr float maxDepth = 1.0;
+
+	const auto textureDepthBuffer = mTextureDepth->getBuffer();
+	textureDepthBuffer->lock(Ogre::HardwareBuffer::HBL_DISCARD);
+	const auto &pixelBox = textureDepthBuffer->getCurrentLock();
+
+	if (!pixelBox.isConsecutive())
+		throw logic_error("Internal Unicorn Error: Non-consecutive pixel box not supported.");
+
+	float *const pixelsBegin = reinterpret_cast<float*>(pixelBox.data);
+	float *const pixelsEnd = pixelsBegin + X(mFrameSize) * Y(mFrameSize);
+	for (float *pixel = pixelsBegin; pixel != pixelsEnd; ++pixel)
+		*pixel = maxDepth;
+
+	textureDepthBuffer->unlock();
 }
 
 ArCamera::~ArCamera()
@@ -118,7 +152,7 @@ ArCamera::~ArCamera()
 
 void ArCamera::HandleThemeChanged()
 {
-	mProxy->SetMesh(GetTheme()->GetPlaneCanvasMesh());
+	//mProxy->SetMesh(GetTheme()->GetPlaneCanvasMesh());
 }
 
 bool ArCamera::Grab()
@@ -156,6 +190,13 @@ void ArCamera::Retrieve()
 
 	if (!mMaterial)
 	{
+		mOverlay = new ArOverlay();
+
+		{
+			auto sceneNode = GetSceneNode();
+			sceneNode->attachObject(mOverlay);
+		}
+
 		mMaterial =
 			Ogre::MaterialManager::getSingleton().create
 			(
@@ -166,14 +207,20 @@ void ArCamera::Retrieve()
 		Ogre::Technique *t0 = mMaterial->getTechnique(0);
 		Ogre::Pass *p0 = t0->getPass(0);
 
-		mTextureState = p0->createTextureUnitState();
-		mTextureState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
+		mTextureColorState = p0->createTextureUnitState();
+		mTextureColorState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
+
+		// TODO: Set filtering to something smooth?
+		mTextureDepthState = p0->createTextureUnitState();
+		mTextureDepthState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
 
 		p0->setVertexProgram("Ar_v");
 		p0->setFragmentProgram("Ar_f");
 
-		mProxy->SetMaterial(mMaterial);
+		//mProxy->SetMaterial(mMaterial);
+		mOverlay->SetMaterial(mMaterial);
 
-		mTextureState->setTexture(mTexture);
+		mTextureColorState->setTexture(mTexture);
+		mTextureDepthState->setTexture(mTextureDepth);
 	}
 }

@@ -30,42 +30,55 @@ namespace Unicorn::Xr::detail::Parts
 	class Proxy;
 }
 
-namespace Unicorn::Sdk::Simulator::Viewers
+namespace Unicorn::Sdk::Simulator
 {
-	class ArCamera :
-		public Xr::MovableEntity
+	namespace detail
 	{
-		public:
-			using Angle = boost::units::quantity<boost::units::si::plane_angle>;
-			using Density = decltype(1.0 / std::declval<Angle>());
+		class ArOverlay;
+	}
 
-			ArCamera();
-			~ArCamera();
+	namespace Viewers
+	{
+		class ArCamera :
+			public Xr::MovableEntity
+		{
+			public:
+				using Angle = boost::units::quantity<boost::units::si::plane_angle>;
+				using Density = decltype(1.0 / std::declval<Angle>());
 
-			void Retrieve();
-		protected:
-			virtual void HandleThemeChanged() override;
-		private:
-			// TODO: Use ICC Profile
-			std::unique_ptr<cv::VideoCapture> mVideo;
-			std::unique_ptr<cv::UMat> mFrameYuyv;
-			std::unique_ptr<cv::UMat> mFrameBgr;
-			boost::qvm::vec<size_t, 2> mFrameSize;
-			boost::qvm::vec<Density, 2> mPixelDensity;
+				ArCamera();
+				~ArCamera();
 
-			std::shared_ptr<Ogre::Material> mMaterial;
-			Ogre::TextureUnitState *mTextureState;
-			std::shared_ptr<Ogre::Texture> mTexture;
-			std::unique_ptr<cv::ogl::Texture2D> mTextureCv;
-			std::unique_ptr<cv::ogl::Buffer> mBufferCv;
-			std::unique_ptr<cv::UMat> mBufferCvMapped;
+				void Retrieve();
+			protected:
+				virtual void HandleThemeChanged() override;
+			private:
+				// TODO: Use ICC Profile
+				std::unique_ptr<cv::VideoCapture> mVideo;
+				std::unique_ptr<cv::UMat> mFrameYuyv;
+				std::unique_ptr<cv::UMat> mFrameBgr;
+				boost::qvm::vec<size_t, 2> mFrameSize;
+				boost::qvm::vec<Density, 2> mPixelDensity;
 
-			std::shared_ptr<Xr::detail::Parts::Proxy> mProxy;
+				std::shared_ptr<Ogre::Material> mMaterial;
 
-			std::future<bool> mGrabFuture;
+				Ogre::TextureUnitState *mTextureColorState;
+				std::shared_ptr<Ogre::Texture> mTexture;
+				std::unique_ptr<cv::ogl::Texture2D> mTextureCv;
+				std::unique_ptr<cv::ogl::Buffer> mBufferCv;
+				std::unique_ptr<cv::UMat> mBufferCvMapped;
 
-			bool Grab();
-	};
+				Ogre::TextureUnitState *mTextureDepthState;
+				std::shared_ptr<Ogre::Texture> mTextureDepth;
+
+				//std::shared_ptr<Xr::detail::Parts::Proxy> mProxy;
+				detail::ArOverlay *mOverlay;
+
+				std::future<bool> mGrabFuture;
+
+				bool Grab();
+		};
+	}
 }
 
 #endif

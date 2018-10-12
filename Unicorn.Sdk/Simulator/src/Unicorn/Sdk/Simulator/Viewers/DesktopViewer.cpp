@@ -372,6 +372,8 @@ bool DesktopViewer::keyPressed(const KeyEvent &arg)
 		case KeyCode::KC_DECIMAL:
 			SetMouseMode(MouseMode::Freelook);
 			break;
+		case KeyCode::KC_ADD:
+			SetOrientation(identity_quat<double>());
 			break;
 		case KeyCode::KC_C:
 			if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
@@ -535,6 +537,7 @@ void DesktopViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
 			case KeyCode::KC_NUMPAD8:
 			case KeyCode::KC_NUMPAD9:
 			case KeyCode::KC_DECIMAL:
+			case KeyCode::KC_ADD:
 				return;
 			case KeyCode::KC_V:
 				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))

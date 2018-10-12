@@ -269,17 +269,20 @@ void MovableText::WriteLogicial(const u32string &text)
 	WriteLtrVisual(text);
 }
 
-bool isspace(char32_t ucp)
+namespace
 {
-	switch (ucp)
+	bool isspace(char32_t ucp)
 	{
-		case U' ':
-		case U'\t':
-		case U'\n':
-		case U'\r':
-			return true;
-		default:
-			return false;
+		switch (ucp)
+		{
+			case U' ':
+			case U'\t':
+			case U'\n':
+			case U'\r':
+				return true;
+			default:
+				return false;
+		}
 	}
 }
 
@@ -425,10 +428,13 @@ void MovableText::WriteLtrVisual(const u32string &text)
 	mNeedsUpdate = false;
 }
 
-template <typename T>
-inline T *&Ve(void *&buf)
+namespace
 {
-	return (T*&)(buf);
+	template <typename T>
+	inline T *&Ve(void *&buf)
+	{
+		return (T*&)(buf);
+	}
 }
 
 void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vector3 left)

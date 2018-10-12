@@ -9,6 +9,8 @@
 #include "Unicorn/Sdk/Simulator/Viewers/OpenvrViewer.hpp"
 
 using namespace std;
+using namespace boost::qvm;
+
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Sdk::Simulator::Playgrounds;

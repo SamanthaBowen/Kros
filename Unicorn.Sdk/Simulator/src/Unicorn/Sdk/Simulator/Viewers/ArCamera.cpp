@@ -24,6 +24,9 @@
 using namespace std;
 using namespace std::chrono;
 
+using namespace boost::qvm;
+using namespace boost::units;
+
 using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Parts;
@@ -61,6 +64,7 @@ ArCamera::ArCamera() :
 	mVideo(make_unique<cv::VideoCapture>("/dev/video0", cv::CAP_V4L2)),
 	mFrameYuyv(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameBgr(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	mMaterialPass0(nullptr),
 	mTextureColorState(nullptr),
 	mTextureDepthState(nullptr),
 	//mProxy(AddChild(yield_shared(new Proxy())))
@@ -76,6 +80,11 @@ ArCamera::ArCamera() :
 			size_t(mVideo->get(cv::CAP_PROP_FRAME_WIDTH)),
 			size_t(mVideo->get(cv::CAP_PROP_FRAME_HEIGHT))
 		};
+
+	// Set Default FOV
+	Y(mFov) = 1 * si::radians;
+	const double aspectRatio = double(X(mFrameSize))/double(Y(mFrameSize));
+	X(mFov) = 2*atan(aspectRatio * tan(Y(mFov)/2));
 
 	mTexture =
 		Ogre::TextureManager::getSingleton().createManual
@@ -155,6 +164,22 @@ void ArCamera::HandleThemeChanged()
 	//mProxy->SetMesh(GetTheme()->GetPlaneCanvasMesh());
 }
 
+void ArCamera::SetFov(const vec<Angle, 2> &fov)
+{
+	mFov = fov;
+
+	if (mMaterialPass0)
+	{
+		Ogre::Vector2 tanHalfFov
+		(
+			tan(double(X(mFov) / si::radians)/2),
+			tan(double(Y(mFov) / si::radians)/2)
+		);
+
+		mMaterialPass0->getVertexProgramParameters()->setNamedConstant("tanHalfFov", tanHalfFov);
+	}
+}
+
 bool ArCamera::Grab()
 {
 	return mVideo->grab();
@@ -205,17 +230,25 @@ void ArCamera::Retrieve()
 			);
 
 		Ogre::Technique *t0 = mMaterial->getTechnique(0);
-		Ogre::Pass *p0 = t0->getPass(0);
+		mMaterialPass0 = t0->getPass(0);
 
-		mTextureColorState = p0->createTextureUnitState();
+		// Set programs and FOV argument.
+		mMaterialPass0->setVertexProgram("Ar_v");
+		mMaterialPass0->setFragmentProgram("Ar_f");
+
+		Ogre::Vector2 tanHalfFov
+		(
+			tan(double(X(mFov) / si::radians)/2),
+			tan(double(Y(mFov) / si::radians)/2)
+		);
+		mMaterialPass0->getVertexProgramParameters()->setNamedConstant("tanHalfFov", tanHalfFov);
+
+		mTextureColorState = mMaterialPass0->createTextureUnitState();
 		mTextureColorState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
 
 		// TODO: Set filtering to something smooth?
-		mTextureDepthState = p0->createTextureUnitState();
+		mTextureDepthState = mMaterialPass0->createTextureUnitState();
 		mTextureDepthState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
-
-		p0->setVertexProgram("Ar_v");
-		p0->setFragmentProgram("Ar_f");
 
 		//mProxy->SetMaterial(mMaterial);
 		mOverlay->SetMaterial(mMaterial);

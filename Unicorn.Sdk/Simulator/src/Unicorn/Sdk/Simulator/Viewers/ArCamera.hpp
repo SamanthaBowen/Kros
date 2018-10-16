@@ -58,9 +58,10 @@ namespace Unicorn::Sdk::Simulator
 				std::unique_ptr<cv::UMat> mFrameYuyv;
 				std::unique_ptr<cv::UMat> mFrameBgr;
 				boost::qvm::vec<size_t, 2> mFrameSize;
-				boost::qvm::vec<Density, 2> mPixelDensity;
+				boost::qvm::vec<Angle, 2> mFov;
 
 				std::shared_ptr<Ogre::Material> mMaterial;
+				Ogre::Pass *mMaterialPass0;
 
 				Ogre::TextureUnitState *mTextureColorState;
 				std::shared_ptr<Ogre::Texture> mTexture;
@@ -76,6 +77,7 @@ namespace Unicorn::Sdk::Simulator
 
 				std::future<bool> mGrabFuture;
 
+				void SetFov(const boost::qvm::vec<Angle, 2> &fov);
 				bool Grab();
 		};
 	}

@@ -6,6 +6,7 @@
 
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/length.hpp>
+#include <boost/units/systems/si/plane_angle.hpp>
 
 #include <opencv2/core.hpp>
 
@@ -24,7 +25,12 @@ namespace Unicorn::Sdk::Simulator::detail
 				K2P2K6S4Tau2	= K2P2K6S4	| 0x40,
 			};
 
+			using Angle = boost::units::quantity<boost::units::si::plane_angle>;
 			using Length = boost::units::quantity<boost::units::si::length>;
+
+			CameraProfile(const cv::FileStorage &calibrationFile);
+
+			const boost::qvm::vec<Angle, 2> &GetFov() const;
 
 			cv::Mat GenerateCvCameraMatrix(boost::qvm::vec<uint32_t, 2> sizeInPixels) const;
 			cv::Mat GenerateCvDistortionCoefficents(CvDistortCoefSequence coefs) const;
@@ -35,7 +41,14 @@ namespace Unicorn::Sdk::Simulator::detail
 			boost::qvm::vec<double, 2> mTangentalDistortionCoefs;	// _[i] = p_(i+1)
 			std::vector<double> mThinPrismDistortionCoefs;			// _[i] = s_(i+1)
 			boost::qvm::vec<double, 2> mTiltDistortionCoefs;		// Y(_) = τ_y (τ = tau)
+
+			boost::qvm::vec<Angle, 2> mFov;	// 2*atan( (Sensor Size/Focal Length) / 2 )
 	};
+
+	inline const boost::qvm::vec<CameraProfile::Angle, 2> &CameraProfile::GetFov() const
+	{
+		return mFov;
+	}
 }
 
 #endif

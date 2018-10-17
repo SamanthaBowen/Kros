@@ -20,9 +20,11 @@
 #include <Unicorn/Xr/detail/Parts/Proxy.hpp>
 
 #include "Unicorn/Sdk/Simulator/detail/ArOverlay.hpp"
+#include "Unicorn/Sdk/Simulator/detail/CameraProfile.hpp"
 
 using namespace std;
 using namespace std::chrono;
+using namespace std::filesystem;
 
 using namespace boost::qvm;
 using namespace boost::units;
@@ -59,7 +61,13 @@ namespace
 	}
 }
 
-ArCamera::ArCamera() :
+ArCamera::ArCamera(const path &profilePath) :
+	ArCamera(make_unique<CameraProfile>(cv::FileStorage(profilePath.string(), cv::FileStorage::READ)))
+{
+}
+
+ArCamera::ArCamera(unique_ptr<CameraProfile> &&profile) :
+	mProfile(move(profile)),
 	//mVideo(make_unique<cv::VideoCapture>("/dev/video2", cv::CAP_V4L2)),
 	mVideo(make_unique<cv::VideoCapture>("/dev/video0", cv::CAP_V4L2)),
 	mFrameYuyv(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
@@ -80,11 +88,6 @@ ArCamera::ArCamera() :
 			size_t(mVideo->get(cv::CAP_PROP_FRAME_WIDTH)),
 			size_t(mVideo->get(cv::CAP_PROP_FRAME_HEIGHT))
 		};
-
-	// Set Default FOV
-	Y(mFov) = 1 * si::radians;
-	const double aspectRatio = double(X(mFrameSize))/double(Y(mFrameSize));
-	X(mFov) = 2*atan(aspectRatio * tan(Y(mFov)/2));
 
 	mTexture =
 		Ogre::TextureManager::getSingleton().createManual

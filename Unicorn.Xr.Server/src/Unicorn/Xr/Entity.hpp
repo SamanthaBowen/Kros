@@ -210,10 +210,10 @@ namespace Unicorn::Xr
 			virtual bool GetPushTargetable() const;
 		protected:
 			template <typename T>
-			T AddChild(T &&child)
+			T &&AddChild(T &&child)
 			{
 				AddChildImpl(child);
-				return child;
+				return std::forward<T>(child);
 			}
 
 			bool RemoveChild(Entity *child);

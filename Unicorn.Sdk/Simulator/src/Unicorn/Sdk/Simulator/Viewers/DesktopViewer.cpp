@@ -33,6 +33,7 @@
 #include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
 
 using namespace std;
+using namespace std::filesystem;
 
 using namespace boost::algorithm;
 using namespace boost::qvm;
@@ -95,7 +96,7 @@ DesktopViewer::DesktopViewer
 	mTopSpeed(0.5 * si::meters_per_second)
 	//mTopSpeed(10 * si::meters_per_second)
 {
-	mArCameraMono = AddChild(yield_shared(new ArCamera()));
+	mArCameraMono = AddChild(yield_shared(new ArCamera(u8path("CameraMono.xml"))));
 
 	mKeyboard = static_cast<OIS::Keyboard*>(mInputManager->createInputObject(OIS::OISKeyboard, true));
 	mKeyboard->setGrab(false);

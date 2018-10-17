@@ -101,7 +101,7 @@ namespace
 
 			openvrRenderModels->FreeTexture(openvrTexture);
 
-			return material;
+			return move(material);
 		}
 
 		return nullptr;

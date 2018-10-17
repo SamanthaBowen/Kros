@@ -1,6 +1,7 @@
 #ifndef Unicorn_Sdk_Simulator_Viewers_Camera_hpp
 #define Unicorn_Sdk_Simulator_Viewers_Camera_hpp
 
+#include <filesystem>
 #include <future>
 #include <memory>
 #include <Unicorn/Xr/MovableEntity.hpp>
@@ -35,6 +36,7 @@ namespace Unicorn::Sdk::Simulator
 	namespace detail
 	{
 		class ArOverlay;
+		class CameraProfile;
 	}
 
 	namespace Viewers
@@ -46,13 +48,16 @@ namespace Unicorn::Sdk::Simulator
 				using Angle = boost::units::quantity<boost::units::si::plane_angle>;
 				using Density = decltype(1.0 / std::declval<Angle>());
 
-				ArCamera();
+				ArCamera(const std::filesystem::path &profilePath);
+				ArCamera(std::unique_ptr<detail::CameraProfile> &&profile);
 				~ArCamera();
 
 				void Retrieve();
 			protected:
 				virtual void HandleThemeChanged() override;
 			private:
+				std::unique_ptr<detail::CameraProfile> mProfile;
+
 				// TODO: Use ICC Profile
 				std::unique_ptr<cv::VideoCapture> mVideo;
 				std::unique_ptr<cv::UMat> mFrameYuyv;

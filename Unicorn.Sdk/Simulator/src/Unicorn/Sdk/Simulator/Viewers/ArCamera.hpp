@@ -4,11 +4,13 @@
 #include <filesystem>
 #include <future>
 #include <memory>
+
+#include <opencv2/core.hpp>
+
 #include <Unicorn/Xr/MovableEntity.hpp>
 
 namespace cv
 {
-	class Mat;
 	class UMat;
 	class VideoCapture;
 
@@ -48,22 +50,21 @@ namespace Unicorn::Sdk::Simulator
 				using Angle = boost::units::quantity<boost::units::si::plane_angle>;
 				using Density = decltype(1.0 / std::declval<Angle>());
 
+				ArCamera();
 				ArCamera(const std::filesystem::path &profilePath);
 				ArCamera(std::unique_ptr<detail::CameraProfile> &&profile);
-				~ArCamera();
+
+				virtual ~ArCamera() override;
 
 				void Retrieve();
-			protected:
-				virtual void HandleThemeChanged() override;
 			private:
 				std::unique_ptr<detail::CameraProfile> mProfile;
 
 				// TODO: Use ICC Profile
 				std::unique_ptr<cv::VideoCapture> mVideo;
 				std::unique_ptr<cv::UMat> mFrameYuyv;
-				std::unique_ptr<cv::UMat> mFrameBgr;
+				std::unique_ptr<cv::UMat> mFrameBgrUndistorted;
 				boost::qvm::vec<size_t, 2> mFrameSize;
-				boost::qvm::vec<Angle, 2> mFov;
 
 				std::shared_ptr<Ogre::Material> mMaterial;
 				Ogre::Pass *mMaterialPass0;
@@ -82,7 +83,12 @@ namespace Unicorn::Sdk::Simulator
 
 				std::future<bool> mGrabFuture;
 
-				void SetFov(const boost::qvm::vec<Angle, 2> &fov);
+				cv::Mat mUndistortMap1;
+				cv::Mat mUndistortMap2;
+				cv::Rect mRoi;
+
+				void UpdateUndistortMaps();
+
 				bool Grab();
 		};
 	}

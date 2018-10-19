@@ -17,8 +17,33 @@ namespace
 	}
 }
 
+CameraProfile::CameraProfile()
+{
+	mPrincipalOffset	= { 0.0, 0.0 };
+
+	mRadialDistortionCoefs.resize(6, 0.0);
+	X(mTangentalDistortionCoefs)	= 0.0;
+	Y(mTangentalDistortionCoefs)	= 0.0;
+	mThinPrismDistortionCoefs.resize(4, 0.0);
+	X(mTiltDistortionCoefs)			= 0.0;
+	Y(mTiltDistortionCoefs)			= 0.0;
+
+	X(mFov) = 1.0 * si::radians;
+	Y(mFov) = 1.0 * si::radians;
+
+	X(mFocalLengths) = 0.5/tan( (X(mFov) / si::radians) / 2 );
+	Y(mFocalLengths) = 0.5/tan( (Y(mFov) / si::radians) / 2 );
+}
+
 CameraProfile::CameraProfile(const cv::FileStorage &calibrationFile)
 {
+	mRadialDistortionCoefs.resize(6, 0.0);
+	X(mTangentalDistortionCoefs) = 0.0;
+	Y(mTangentalDistortionCoefs) = 0.0;
+	mThinPrismDistortionCoefs.resize(4, 0.0);
+	X(mTiltDistortionCoefs) = 0.0;
+	Y(mTiltDistortionCoefs) = 0.0;
+
 	// TODO: Standard Deviations for Utils::approximate
 
 	cv::Size cameraResolution;
@@ -29,27 +54,27 @@ CameraProfile::CameraProfile(const cv::FileStorage &calibrationFile)
 		calibrationFile["cameraResolution"] >> cameraResolution;
 	else if
 	(
-		!calibrationFile["image_Width"].isNone() and
-		!calibrationFile["image_Height"].isNone()
+		!calibrationFile["image_width"].isNone() and
+		!calibrationFile["image_height"].isNone()
 	)
 	{
-		calibrationFile["image_Width"] >> cameraResolution.width;
-		calibrationFile["image_Height"] >> cameraResolution.height;
+		calibrationFile["image_width"] >> cameraResolution.width;
+		calibrationFile["image_height"] >> cameraResolution.height;
 	}
 	else
 		throw invalid_argument("Missing Camera Resolution");
 
 	if (!calibrationFile["cameraMatrix"].isNone())
 		calibrationFile["cameraMatrix"] >> cameraMatrix;
-	else if (!calibrationFile["Camera_Matrix"].isNone())
-		calibrationFile["Camera_Matrix"] >> cameraMatrix;
+	else if (!calibrationFile["camera_matrix"].isNone())
+		calibrationFile["camera_matrix"] >> cameraMatrix;
 	else
 		throw invalid_argument("Missing Camera Matrix");
 
 	if (!calibrationFile["dist_coeffs"].isNone())
 		calibrationFile["dist_coeffs"] >> distCoeffs;
-	else if (!calibrationFile["Distortion_Coefficients"].isNone())
-		calibrationFile["Distortion_Coefficients"] >> distCoeffs;
+	else if (!calibrationFile["distortion_coefficients"].isNone())
+		calibrationFile["distortion_coefficients"] >> distCoeffs;
 	else
 		throw invalid_argument("Missing Distortion Coefficients");
 
@@ -86,24 +111,24 @@ CameraProfile::CameraProfile(const cv::FileStorage &calibrationFile)
 		case CvDistortCoefSequence::K2P2K6:
 		case CvDistortCoefSequence::K2P2K6S4:
 		case CvDistortCoefSequence::K2P2K6S4Tau2:
-			mRadialDistortionCoefs.push_back(distCoeffs.at<double>(0));
-			mRadialDistortionCoefs.push_back(distCoeffs.at<double>(1));
+			mRadialDistortionCoefs[0] = distCoeffs.at<double>(0);
+			mRadialDistortionCoefs[1] = distCoeffs.at<double>(1);
 			X(mTangentalDistortionCoefs) = distCoeffs.at<double>(2);
 			Y(mTangentalDistortionCoefs) = distCoeffs.at<double>(3);
 			if (distCoeffs.cols >= 5)
-				mRadialDistortionCoefs.push_back(distCoeffs.at<double>(4));
+				mRadialDistortionCoefs[2] = distCoeffs.at<double>(4);
 			if (distCoeffs.cols >= 8)
 			{
-				mRadialDistortionCoefs.push_back(distCoeffs.at<double>(5));
-				mRadialDistortionCoefs.push_back(distCoeffs.at<double>(6));
-				mRadialDistortionCoefs.push_back(distCoeffs.at<double>(7));
+				mRadialDistortionCoefs[3] = distCoeffs.at<double>(5);
+				mRadialDistortionCoefs[4] = distCoeffs.at<double>(6);
+				mRadialDistortionCoefs[5] = distCoeffs.at<double>(7);
 			}
 			if (distCoeffs.cols >= 12)
 			{
-				mThinPrismDistortionCoefs.push_back(distCoeffs.at<double>(8));
-				mThinPrismDistortionCoefs.push_back(distCoeffs.at<double>(9));
-				mThinPrismDistortionCoefs.push_back(distCoeffs.at<double>(10));
-				mThinPrismDistortionCoefs.push_back(distCoeffs.at<double>(11));
+				mThinPrismDistortionCoefs[0] = distCoeffs.at<double>(8);
+				mThinPrismDistortionCoefs[1] = distCoeffs.at<double>(9);
+				mThinPrismDistortionCoefs[2] = distCoeffs.at<double>(10);
+				mThinPrismDistortionCoefs[3] = distCoeffs.at<double>(11);
 			}
 			if (distCoeffs.cols >= 14)
 			{
@@ -112,10 +137,10 @@ CameraProfile::CameraProfile(const cv::FileStorage &calibrationFile)
 			}
 			break;
 		case CvDistortCoefSequence::K4:
-			mRadialDistortionCoefs.push_back(distCoeffs.at<double>(0));
-			mRadialDistortionCoefs.push_back(distCoeffs.at<double>(1));
-			mRadialDistortionCoefs.push_back(distCoeffs.at<double>(2));
-			mRadialDistortionCoefs.push_back(distCoeffs.at<double>(3));
+			mRadialDistortionCoefs[0] = distCoeffs.at<double>(0);
+			mRadialDistortionCoefs[1] = distCoeffs.at<double>(1);
+			mRadialDistortionCoefs[2] = distCoeffs.at<double>(2);
+			mRadialDistortionCoefs[3] = distCoeffs.at<double>(3);
 			break;
 	}
 

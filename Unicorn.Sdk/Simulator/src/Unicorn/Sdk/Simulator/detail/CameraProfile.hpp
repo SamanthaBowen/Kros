@@ -28,6 +28,7 @@ namespace Unicorn::Sdk::Simulator::detail
 			using Angle = boost::units::quantity<boost::units::si::plane_angle>;
 			using Length = boost::units::quantity<boost::units::si::length>;
 
+			CameraProfile(); // TODO: Document that this is a fallback profile.
 			CameraProfile(const cv::FileStorage &calibrationFile);
 
 			const boost::qvm::vec<Angle, 2> &GetFov() const;

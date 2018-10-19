@@ -5,6 +5,7 @@
 #include <opencv2/core/opengl.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/videoio.hpp>
+#include <opencv2/calib3d.hpp>
 
 #include <OgreHardwarePixelBuffer.h>
 #include <OgreMaterial.h>
@@ -61,6 +62,11 @@ namespace
 	}
 }
 
+ArCamera::ArCamera() :
+	ArCamera(make_unique<CameraProfile>())
+{
+}
+
 ArCamera::ArCamera(const path &profilePath) :
 	ArCamera(make_unique<CameraProfile>(cv::FileStorage(profilePath.string(), cv::FileStorage::READ)))
 {
@@ -68,20 +74,19 @@ ArCamera::ArCamera(const path &profilePath) :
 
 ArCamera::ArCamera(unique_ptr<CameraProfile> &&profile) :
 	mProfile(move(profile)),
-	//mVideo(make_unique<cv::VideoCapture>("/dev/video2", cv::CAP_V4L2)),
-	mVideo(make_unique<cv::VideoCapture>("/dev/video0", cv::CAP_V4L2)),
+	mVideo(make_unique<cv::VideoCapture>("/dev/video2", cv::CAP_V4L2)),
+	//mVideo(make_unique<cv::VideoCapture>("/dev/video0", cv::CAP_V4L2)),
 	mFrameYuyv(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	mFrameBgr(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mMaterialPass0(nullptr),
 	mTextureColorState(nullptr),
 	mTextureDepthState(nullptr),
-	//mProxy(AddChild(yield_shared(new Proxy())))
 	mOverlay(nullptr)
 {
 	mVideo->set(cv::CAP_PROP_CONVERT_RGB, false);
 
-	//SetVideoMode(*mVideo, 1920, 1080, 60);
-	SetVideoMode(*mVideo, 1280, 720, 30);
+	SetVideoMode(*mVideo, 1920, 1080, 60);
+	//SetVideoMode(*mVideo, 1280, 720, 30);
 
 	mFrameSize =
 		{
@@ -154,6 +159,8 @@ ArCamera::ArCamera(unique_ptr<CameraProfile> &&profile) :
 		*pixel = maxDepth;
 
 	textureDepthBuffer->unlock();
+
+	UpdateUndistortMaps();
 }
 
 ArCamera::~ArCamera()
@@ -162,24 +169,38 @@ ArCamera::~ArCamera()
 		cv::ogl::unmapGLBuffer(*mBufferCvMapped);
 }
 
-void ArCamera::HandleThemeChanged()
+void ArCamera::UpdateUndistortMaps()
 {
-	//mProxy->SetMesh(GetTheme()->GetPlaneCanvasMesh());
-}
+	auto cameraMatrix = mProfile->GenerateCvCameraMatrix(mFrameSize);
+	auto distortCoefs = mProfile->GenerateCvDistortionCoefficents(CameraProfile::CvDistortCoefSequence::K2P2K6S4Tau2);
+	//auto distortCoefs = mProfile->GenerateCvDistortionCoefficents(CameraProfile::CvDistortCoefSequence::K2P2K3);
 
-void ArCamera::SetFov(const vec<Angle, 2> &fov)
-{
-	mFov = fov;
-
-	if (mMaterialPass0)
-	{
-		Ogre::Vector2 tanHalfFov
+	auto newCameraMatrix =
+		cv::getOptimalNewCameraMatrix
 		(
-			tan(double(X(mFov) / si::radians)/2),
-			tan(double(Y(mFov) / si::radians)/2)
+			cameraMatrix, distortCoefs,
+			cv::Size(X(mFrameSize), Y(mFrameSize)),
+			0,
+			cv::Size(X(mFrameSize), Y(mFrameSize)),
+			&mRoi
 		);
 
-		mMaterialPass0->getVertexProgramParameters()->setNamedConstant("tanHalfFov", tanHalfFov);
+	try
+	{
+		cv::initUndistortRectifyMap
+		(
+			cameraMatrix, distortCoefs,
+			cv::Mat(),
+			newCameraMatrix,
+			cv::Size(X(mFrameSize), Y(mFrameSize)),
+			CV_32FC2,
+			mUndistortMap1,
+			mUndistortMap2
+		);
+	}
+	catch (const exception &ex)
+	{
+		terminate();
 	}
 }
 
@@ -203,12 +224,19 @@ void ArCamera::Retrieve()
 	{
 		if (mGrabFuture.get() && mVideo->retrieve(*mFrameYuyv))
 		{
-			//cv::cvtColor(*mFrameYuyv, *mFrameBgr, cv::COLOR_YUV2BGR_UYVY);
-			cv::cvtColor(*mFrameYuyv, *mFrameBgr, cv::COLOR_YUV2BGR_YUYV);
-			//mFrameYuyv->copyTo(*mFrameBgr);
-			cv::flip(*mFrameBgr, *mFrameBgr, 0);
+			cv::cvtColor(*mFrameYuyv, *mFrameBgrUndistorted, cv::COLOR_YUV2BGR_UYVY);
+			//cv::cvtColor(*mFrameYuyv, *mFrameBgrUndistorted, cv::COLOR_YUV2BGR_YUYV);
 
-			mFrameBgr->copyTo(*mBufferCvMapped);
+			cv::remap
+			(
+				*mFrameBgrUndistorted, *mFrameBgrUndistorted,
+				mUndistortMap1, mUndistortMap2,
+				cv::INTER_LINEAR
+			);
+
+			cv::flip(*mFrameBgrUndistorted, *mFrameBgrUndistorted, 0);
+
+			mFrameBgrUndistorted->copyTo(*mBufferCvMapped);
 			mTextureCv->copyFrom(*mBufferCv);
 		}
 	}
@@ -239,10 +267,11 @@ void ArCamera::Retrieve()
 		mMaterialPass0->setVertexProgram("Ar_v");
 		mMaterialPass0->setFragmentProgram("Ar_f");
 
+		const auto &fov = mProfile->GetFov();
 		Ogre::Vector2 tanHalfFov
 		(
-			tan(double(X(mFov) / si::radians)/2),
-			tan(double(Y(mFov) / si::radians)/2)
+			tan(double(X(fov) / si::radians)/2),
+			tan(double(Y(fov) / si::radians)/2)
 		);
 		mMaterialPass0->getVertexProgramParameters()->setNamedConstant("tanHalfFov", tanHalfFov);
 
@@ -253,7 +282,6 @@ void ArCamera::Retrieve()
 		mTextureDepthState = mMaterialPass0->createTextureUnitState();
 		mTextureDepthState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
 
-		//mProxy->SetMaterial(mMaterial);
 		mOverlay->SetMaterial(mMaterial);
 
 		mTextureColorState->setTexture(mTexture);

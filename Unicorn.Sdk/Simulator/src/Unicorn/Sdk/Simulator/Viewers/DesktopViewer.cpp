@@ -97,6 +97,7 @@ DesktopViewer::DesktopViewer
 	//mTopSpeed(10 * si::meters_per_second)
 {
 	mArCameraMono = AddChild(yield_shared(new ArCamera(u8path("CameraMono.xml"))));
+	//mArCameraMono = AddChild(yield_shared(new ArCamera()));
 
 	mKeyboard = static_cast<OIS::Keyboard*>(mInputManager->createInputObject(OIS::OISKeyboard, true));
 	mKeyboard->setGrab(false);

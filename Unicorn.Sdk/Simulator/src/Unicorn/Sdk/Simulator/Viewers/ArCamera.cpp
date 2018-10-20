@@ -76,7 +76,8 @@ ArCamera::ArCamera(unique_ptr<CameraProfile> &&profile) :
 	mProfile(move(profile)),
 	mVideo(make_unique<cv::VideoCapture>("/dev/video2", cv::CAP_V4L2)),
 	//mVideo(make_unique<cv::VideoCapture>("/dev/video0", cv::CAP_V4L2)),
-	mFrameYuyv(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	mFrameRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	mFrameBgrDistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mMaterialPass0(nullptr),
 	mTextureColorState(nullptr),
@@ -85,8 +86,11 @@ ArCamera::ArCamera(unique_ptr<CameraProfile> &&profile) :
 {
 	mVideo->set(cv::CAP_PROP_CONVERT_RGB, false);
 
+	// TODO: Automatically get best mode.
 	SetVideoMode(*mVideo, 1920, 1080, 60);
 	//SetVideoMode(*mVideo, 1280, 720, 30);
+
+	mColorEncoding = ColorEncoding(mVideo->get(cv::CAP_PROP_FOURCC));
 
 	mFrameSize =
 		{
@@ -173,24 +177,25 @@ void ArCamera::UpdateUndistortMaps()
 {
 	auto cameraMatrix = mProfile->GenerateCvCameraMatrix(mFrameSize);
 	auto distortCoefs = mProfile->GenerateCvDistortionCoefficents(CameraProfile::CvDistortCoefSequence::K2P2K6S4Tau2);
-	//auto distortCoefs = mProfile->GenerateCvDistortionCoefficents(CameraProfile::CvDistortCoefSequence::K2P2K3);
 
-	auto newCameraMatrix =
+	cv::Mat newCameraMatrix;
+	newCameraMatrix =
 		cv::getOptimalNewCameraMatrix
 		(
 			cameraMatrix, distortCoefs,
 			cv::Size(X(mFrameSize), Y(mFrameSize)),
 			0,
-			cv::Size(X(mFrameSize), Y(mFrameSize)),
-			&mRoi
+			cv::Size(X(mFrameSize), Y(mFrameSize))
 		);
+
+	// TODO: cv::Matx (e.g. Matx33d) is amazing and we should use it more often.
 
 	try
 	{
 		cv::initUndistortRectifyMap
 		(
 			cameraMatrix, distortCoefs,
-			cv::Mat(),
+			cv::noArray(),
 			newCameraMatrix,
 			cv::Size(X(mFrameSize), Y(mFrameSize)),
 			CV_32FC2,
@@ -222,17 +227,28 @@ void ArCamera::Retrieve()
 {
 	if (mGrabFuture.valid() && IsReady(mGrabFuture))
 	{
-		if (mGrabFuture.get() && mVideo->retrieve(*mFrameYuyv))
+		if (mGrabFuture.get() && mVideo->retrieve(*mFrameRaw))
 		{
-			cv::cvtColor(*mFrameYuyv, *mFrameBgrUndistorted, cv::COLOR_YUV2BGR_UYVY);
-			//cv::cvtColor(*mFrameYuyv, *mFrameBgrUndistorted, cv::COLOR_YUV2BGR_YUYV);
+			switch (mColorEncoding)
+			{
+				case ColorEncoding::UYVY:
+					cv::cvtColor(*mFrameRaw, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_UYVY);
+					break;
+				case ColorEncoding::YUYV:
+					cv::cvtColor(*mFrameRaw, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_YUYV);
+					break;
+				default:
+					throw logic_error("The given color encoding is not yet supported.");
+					break;
+			}
 
 			cv::remap
 			(
-				*mFrameBgrUndistorted, *mFrameBgrUndistorted,
+				*mFrameBgrDistorted, *mFrameBgrUndistorted,
 				mUndistortMap1, mUndistortMap2,
 				cv::INTER_LINEAR
 			);
+			//mFrameBgrDistorted->copyTo(*mFrameBgrUndistorted);
 
 			cv::flip(*mFrameBgrUndistorted, *mFrameBgrUndistorted, 0);
 

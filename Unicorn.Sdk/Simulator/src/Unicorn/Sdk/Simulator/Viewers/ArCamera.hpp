@@ -58,11 +58,19 @@ namespace Unicorn::Sdk::Simulator
 
 				void Retrieve();
 			private:
-				std::unique_ptr<detail::CameraProfile> mProfile;
+				enum class ColorEncoding
+				{
+					UYVY = 0x59'56'59'55,
+					YUYV = 0x56'59'55'59,
+				};
 
+				std::unique_ptr<detail::CameraProfile> mProfile;
 				// TODO: Use ICC Profile
 				std::unique_ptr<cv::VideoCapture> mVideo;
-				std::unique_ptr<cv::UMat> mFrameYuyv;
+				ColorEncoding mColorEncoding;
+
+				std::unique_ptr<cv::UMat> mFrameRaw;
+				std::unique_ptr<cv::UMat> mFrameBgrDistorted;
 				std::unique_ptr<cv::UMat> mFrameBgrUndistorted;
 				boost::qvm::vec<size_t, 2> mFrameSize;
 
@@ -85,7 +93,6 @@ namespace Unicorn::Sdk::Simulator
 
 				cv::Mat mUndistortMap1;
 				cv::Mat mUndistortMap2;
-				cv::Rect mRoi;
 
 				void UpdateUndistortMaps();
 

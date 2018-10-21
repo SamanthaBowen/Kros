@@ -94,6 +94,7 @@ namespace Unicorn::Sdk::Simulator
 				cv::Mat mUndistortMap1;
 				cv::Mat mUndistortMap2;
 
+				void SetupOverlay();
 				void UpdateUndistortMaps();
 
 				bool Grab();

@@ -74,8 +74,8 @@ ArCamera::ArCamera(const path &profilePath) :
 
 ArCamera::ArCamera(unique_ptr<CameraProfile> &&profile) :
 	mProfile(move(profile)),
-	mVideo(make_unique<cv::VideoCapture>("/dev/video2", cv::CAP_V4L2)),
-	//mVideo(make_unique<cv::VideoCapture>("/dev/video0", cv::CAP_V4L2)),
+	//mVideo(make_unique<cv::VideoCapture>("/dev/video2", cv::CAP_V4L2)),
+	mVideo(make_unique<cv::VideoCapture>("/dev/video0", cv::CAP_V4L2)),
 	mFrameRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameBgrDistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
@@ -87,8 +87,8 @@ ArCamera::ArCamera(unique_ptr<CameraProfile> &&profile) :
 	mVideo->set(cv::CAP_PROP_CONVERT_RGB, false);
 
 	// TODO: Automatically get best mode.
-	SetVideoMode(*mVideo, 1920, 1080, 60);
-	//SetVideoMode(*mVideo, 1280, 720, 30);
+	//SetVideoMode(*mVideo, 1920, 1080, 60);
+	SetVideoMode(*mVideo, 1280, 720, 30);
 
 	mColorEncoding = ColorEncoding(mVideo->get(cv::CAP_PROP_FOURCC));
 
@@ -173,6 +173,50 @@ ArCamera::~ArCamera()
 		cv::ogl::unmapGLBuffer(*mBufferCvMapped);
 }
 
+void ArCamera::SetupOverlay()
+{
+	mOverlay = new ArOverlay();
+
+	{
+		auto sceneNode = GetSceneNode();
+		sceneNode->attachObject(mOverlay);
+	}
+
+	mMaterial =
+		Ogre::MaterialManager::getSingleton().create
+		(
+			"Unicorn_Sdk_Simulator_" + std::to_string(uint64_t(&mMaterial)),
+			Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
+		);
+
+	Ogre::Technique *t0 = mMaterial->getTechnique(0);
+	mMaterialPass0 = t0->getPass(0);
+
+	// Set programs and FOV argument.
+	mMaterialPass0->setVertexProgram("Ar_v");
+	mMaterialPass0->setFragmentProgram("Ar_f");
+
+	const auto &fov = mProfile->GetFov();
+	Ogre::Vector2 tanHalfFov
+	(
+		tan(double(X(fov) / si::radians)/2),
+		tan(double(Y(fov) / si::radians)/2)
+	);
+	mMaterialPass0->getVertexProgramParameters()->setNamedConstant("tanHalfFov", tanHalfFov);
+
+	mTextureColorState = mMaterialPass0->createTextureUnitState();
+	mTextureColorState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
+
+	// TODO: Set filtering to something smooth?
+	mTextureDepthState = mMaterialPass0->createTextureUnitState();
+	mTextureDepthState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
+
+	mOverlay->SetMaterial(mMaterial);
+
+	mTextureColorState->setTexture(mTexture);
+	mTextureDepthState->setTexture(mTextureDepth);
+}
+
 void ArCamera::UpdateUndistortMaps()
 {
 	auto cameraMatrix = mProfile->GenerateCvCameraMatrix(mFrameSize);
@@ -254,53 +298,12 @@ void ArCamera::Retrieve()
 
 			mFrameBgrUndistorted->copyTo(*mBufferCvMapped);
 			mTextureCv->copyFrom(*mBufferCv);
+
+			if (!mOverlay)
+				SetupOverlay();
 		}
 	}
 
 	if (!mGrabFuture.valid())
 		mGrabFuture = async(&ArCamera::Grab, this);
-
-	if (!mMaterial)
-	{
-		mOverlay = new ArOverlay();
-
-		{
-			auto sceneNode = GetSceneNode();
-			sceneNode->attachObject(mOverlay);
-		}
-
-		mMaterial =
-			Ogre::MaterialManager::getSingleton().create
-			(
-				"Unicorn_Sdk_Simulator_" + std::to_string(uint64_t(&mMaterial)),
-				Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
-			);
-
-		Ogre::Technique *t0 = mMaterial->getTechnique(0);
-		mMaterialPass0 = t0->getPass(0);
-
-		// Set programs and FOV argument.
-		mMaterialPass0->setVertexProgram("Ar_v");
-		mMaterialPass0->setFragmentProgram("Ar_f");
-
-		const auto &fov = mProfile->GetFov();
-		Ogre::Vector2 tanHalfFov
-		(
-			tan(double(X(fov) / si::radians)/2),
-			tan(double(Y(fov) / si::radians)/2)
-		);
-		mMaterialPass0->getVertexProgramParameters()->setNamedConstant("tanHalfFov", tanHalfFov);
-
-		mTextureColorState = mMaterialPass0->createTextureUnitState();
-		mTextureColorState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
-
-		// TODO: Set filtering to something smooth?
-		mTextureDepthState = mMaterialPass0->createTextureUnitState();
-		mTextureDepthState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
-
-		mOverlay->SetMaterial(mMaterial);
-
-		mTextureColorState->setTexture(mTexture);
-		mTextureDepthState->setTexture(mTextureDepth);
-	}
 }

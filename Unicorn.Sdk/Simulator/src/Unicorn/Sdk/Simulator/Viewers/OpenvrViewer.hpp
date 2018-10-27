@@ -19,6 +19,8 @@ namespace vr
 
 namespace Unicorn::Sdk::Simulator::Viewers
 {
+	class ArCamera;
+
 	namespace Openvr
 	{
 		class OpenvrTrackedEntity;
@@ -34,7 +36,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		friend class Openvr::OpenvrRenderModel;
 
 		public:
-			OpenvrViewer(Ogre::RenderWindow *monoWindow, const std::shared_ptr<Xr::Geolocation::Earth> &earth);
+			OpenvrViewer(Ogre::RenderWindow *monoWindow, const std::shared_ptr<Xr::Geolocation::Earth> &earth, const Utils::Text::utf8 &arCameraPath);
 			virtual ~OpenvrViewer() override;
 
 			virtual void Update() override;
@@ -46,6 +48,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 				const boost::qvm::vec<Xr::Geometry::Length, 3> &relativePosition
 			) override;
 		private:
+			std::shared_ptr<ArCamera> mArCameraMono;
+
 			vr::IVRSystem *mOpenvrSystem;
 			vr::IVRCompositor *mOpenvrCompositor;
 			std::unique_ptr<vr::Texture_t> mOpenvrTextureLeft;

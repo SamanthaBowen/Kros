@@ -11,29 +11,34 @@
 using namespace std;
 using namespace boost::qvm;
 
+using namespace Unicorn::Utils::Text;
+
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Sdk::Simulator::Playgrounds;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
-int main()
+int main(int argc, char **argv)
 {
 	cout << "Dear Princess Celestia," << endl;
 
-	XrSession session;
+	utf8 arCameraPath = "/dev/video0";
 
-	cout << "Adding Simulator Entities" << endl;
+	if (argc >= 1)
+		arCameraPath = argv[1];
+
+	XrSession session;
 
 	session.InvokeOnUiThread
 	(
-		[&session]()
+		[&session, arCameraPath { move (arCameraPath) }]()
 		{
 			const auto &root = session.GetRoot();
 			const auto &earth = session.GetEarth();
 
-			auto viewer = yield_shared(new DesktopViewer(session.GetWindow(), session.GetInputManager(), earth));
-			viewer->SetPosition(0*m, Human::Height::cFemale5p, 0*m);
-			//auto viewer = yield_shared(new OpenvrViewer(session.GetWindow(), earth));
+			//auto viewer = yield_shared(new DesktopViewer(session.GetWindow(), session.GetInputManager(), earth));
+			//viewer->SetPosition(0*m, Human::Height::cFemale5p, 0*m);
+			auto viewer = yield_shared(new OpenvrViewer(session.GetWindow(), earth, arCameraPath));
 			root->AddChild(viewer);
 
 			auto playground = yield_shared(new Playground(earth, viewer));
@@ -41,8 +46,6 @@ int main()
 			root->AddChild(playground);
 		}
 	);
-
-	cout << "Done" << endl;
 
 	session.WaitForStop();
 	return 0;

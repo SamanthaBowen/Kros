@@ -96,7 +96,7 @@ DesktopViewer::DesktopViewer
 	mTopSpeed(0.5 * si::meters_per_second)
 	//mTopSpeed(10 * si::meters_per_second)
 {
-	mArCameraMono = AddChild(yield_shared(new ArCamera(u8path("CameraMono.xml"))));
+	mArCameraMono = AddChild(yield_shared(new ArCamera("/dev/video0", u8path("CameraMono.xml"))));
 	//mArCameraMono = AddChild(yield_shared(new ArCamera()));
 
 	mKeyboard = static_cast<OIS::Keyboard*>(mInputManager->createInputObject(OIS::OISKeyboard, true));
@@ -209,7 +209,7 @@ void DesktopViewer::SetMouseMode(MouseMode mouseMode)
 
 bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 {
-	mArCameraMono->Retrieve();
+	mArCameraMono->Update();
 
 	if (!mCameraMono)
 		return true;

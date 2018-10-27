@@ -51,12 +51,12 @@ namespace Unicorn::Sdk::Simulator
 				using Density = decltype(1.0 / std::declval<Angle>());
 
 				ArCamera();
-				ArCamera(const std::filesystem::path &profilePath);
-				ArCamera(std::unique_ptr<detail::CameraProfile> &&profile);
+				ArCamera(const Utils::Text::utf8 &cameraPath, const std::filesystem::path &profilePath);
+				ArCamera(const Utils::Text::utf8 &cameraPath, std::unique_ptr<detail::CameraProfile> &&profile);
 
 				virtual ~ArCamera() override;
 
-				void Retrieve();
+				void Update();
 			private:
 				enum class ColorEncoding
 				{

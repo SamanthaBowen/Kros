@@ -173,8 +173,12 @@ bool XrSession::SetupXr()
 
 bool XrSession::RunUi()
 {
-	if (!(SetupOgreAndOis() && SetupOpencv() && SetupXr()))
-		throw runtime_error("XR Session failed to start.");
+	if (!SetupOgreAndOis())
+		throw runtime_error("Failed to setup Ogre or OIS.");
+	if (!SetupOpencv())
+		throw runtime_error("Failed to setup OpenCV.");
+	if (!SetupXr())
+		throw runtime_error("Failed to setup XR.");
 
 	while (!mShutdown)
 	{
@@ -184,6 +188,7 @@ bool XrSession::RunUi()
 		while (uiInvokes.pop(uiInvoke))
 			uiInvoke();
 
+		// TODO: Remove dependency on Ogre::WindowEventUtilities?
 		Ogre::WindowEventUtilities::messagePump();
 
 		if (!mOgreRoot->_fireFrameStarted())

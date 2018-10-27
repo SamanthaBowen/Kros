@@ -1,5 +1,7 @@
 #include "ArCamera.hpp"
 
+#include <cmath>
+
 #include <opencv2/core.hpp>
 #include <opencv2/core/ocl.hpp>
 #include <opencv2/core/opengl.hpp>
@@ -29,6 +31,8 @@ using namespace std::filesystem;
 
 using namespace boost::qvm;
 using namespace boost::units;
+
+using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Xr;
@@ -63,16 +67,16 @@ namespace
 }
 
 ArCamera::ArCamera() :
-	ArCamera(make_unique<CameraProfile>())
+	ArCamera("/dev/video0", make_unique<CameraProfile>())
 {
 }
 
-ArCamera::ArCamera(const path &profilePath) :
-	ArCamera(make_unique<CameraProfile>(cv::FileStorage(profilePath.string(), cv::FileStorage::READ)))
+ArCamera::ArCamera(const utf8 &cameraPath, const path &profilePath) :
+	ArCamera(cameraPath, make_unique<CameraProfile>(cv::FileStorage(profilePath.string(), cv::FileStorage::READ)))
 {
 }
 
-ArCamera::ArCamera(unique_ptr<CameraProfile> &&profile) :
+ArCamera::ArCamera(const utf8 &cameraPath, unique_ptr<CameraProfile> &&profile) :
 	mProfile(move(profile)),
 	//mVideo(make_unique<cv::VideoCapture>("/dev/video2", cv::CAP_V4L2)),
 	mVideo(make_unique<cv::VideoCapture>("/dev/video0", cv::CAP_V4L2)),
@@ -87,8 +91,8 @@ ArCamera::ArCamera(unique_ptr<CameraProfile> &&profile) :
 	mVideo->set(cv::CAP_PROP_CONVERT_RGB, false);
 
 	// TODO: Automatically get best mode.
-	//SetVideoMode(*mVideo, 1920, 1080, 60);
-	SetVideoMode(*mVideo, 1280, 720, 30);
+	SetVideoMode(*mVideo, 1920, 1080, 60);
+	//SetVideoMode(*mVideo, 1280, 720, 30);
 
 	mColorEncoding = ColorEncoding(mVideo->get(cv::CAP_PROP_FOURCC));
 
@@ -148,7 +152,7 @@ ArCamera::ArCamera(unique_ptr<CameraProfile> &&profile) :
 	else
 		throw runtime_error("Unicorn Simulator must be started using OpenGL 3+.");
 
-	constexpr float maxDepth = 1.0;
+	const float maxDepth = nextafter(1.0f, 0.0f);
 
 	const auto textureDepthBuffer = mTextureDepth->getBuffer();
 	textureDepthBuffer->lock(Ogre::HardwareBuffer::HBL_DISCARD);
@@ -267,7 +271,7 @@ namespace
 	}
 }
 
-void ArCamera::Retrieve()
+void ArCamera::Update()
 {
 	if (mGrabFuture.valid() && IsReady(mGrabFuture))
 	{

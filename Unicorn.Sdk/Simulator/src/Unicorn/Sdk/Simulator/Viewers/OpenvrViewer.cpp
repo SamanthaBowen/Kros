@@ -14,6 +14,7 @@
 
 #include <openvr.h>
 
+#include <Unicorn/Xr/Reference/Metric.hpp>
 #include <Unicorn/Xr/Widgets/TextCaret.hpp>
 
 #include "Openvr/Convert.hpp"
@@ -21,7 +22,10 @@
 #include "Openvr/OpenvrController.hpp"
 #include "Openvr/OpenvrTrackingReference.hpp"
 
+#include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
+
 using namespace std;
+using namespace std::filesystem;
 
 using namespace boost::qvm;
 using namespace boost::units;
@@ -31,6 +35,7 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -38,60 +43,63 @@ using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 using namespace Unicorn::Sdk::Simulator::Viewers::Openvr;
 
-static Ogre::TexturePtr InitializeTexture(vr::Texture_t *openvrTexture, uint32_t width, uint32_t height)
+namespace
 {
-	Ogre::TexturePtr ogreTexture =
-		Ogre::TextureManager::getSingleton()
-			.createManual
-			(
-				"OpenvrEye" + to_string(uint64_t(openvrTexture)),
-				Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-				Ogre::TEX_TYPE_2D,
-				width, height, 0,
-				Ogre::PF_R8G8B8A8,
-				Ogre::TU_RENDERTARGET
-			);
-
-	if (auto ogreGlTexture = dynamic_cast<Ogre::GL3PlusTexture*>(ogreTexture.get()))
+	Ogre::TexturePtr InitializeTexture(vr::Texture_t *openvrTexture, uint32_t width, uint32_t height)
 	{
-		auto id = ogreGlTexture->getGLID();
+		Ogre::TexturePtr ogreTexture =
+			Ogre::TextureManager::getSingleton()
+				.createManual
+				(
+					"OpenvrEye" + to_string(uint64_t(openvrTexture)),
+					Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
+					Ogre::TEX_TYPE_2D,
+					width, height, 0,
+					Ogre::PF_R8G8B8A8,
+					Ogre::TU_RENDERTARGET
+				);
 
-		openvrTexture->handle = reinterpret_cast<void*>(id);
-		openvrTexture->eType = vr::TextureType_OpenGL;
-		openvrTexture->eColorSpace = vr::ColorSpace_Gamma;
+		if (auto ogreGlTexture = dynamic_cast<Ogre::GL3PlusTexture*>(ogreTexture.get()))
+		{
+			auto id = ogreGlTexture->getGLID();
+
+			openvrTexture->handle = reinterpret_cast<void*>(id);
+			openvrTexture->eType = vr::TextureType_OpenGL;
+			openvrTexture->eColorSpace = vr::ColorSpace_Gamma;
+		}
+		else
+		{
+			cout << "Ogre not using OpenGL!" << endl;
+			terminate();
+		}
+
+		// TODO: else if GL compatibility.
+
+		return ogreTexture;
 	}
-	else
+
+	constexpr Ogre::Real NearClipDistance = 0.001;
+
+	Ogre::Viewport *InitializeEye(Ogre::SceneNode &cameraNode, Ogre::RenderTarget &renderTarget, Ogre::Camera **camera)
 	{
-		cout << "Ogre not using OpenGL!" << endl;
-		terminate();
+		*camera = cameraNode.getCreator()->createCamera("Camera"s + to_string(uint64_t(camera)));
+		cameraNode.attachObject(*camera);
+
+		renderTarget.removeAllViewports();
+
+		Ogre::Viewport *viewport = renderTarget.addViewport(*camera);
+		viewport->setClearEveryFrame(true);
+		viewport->setBackgroundColour(Ogre::ColourValue::Black);
+		viewport->setOverlaysEnabled(false);
+
+		(*camera)->setNearClipDistance(NearClipDistance);
+		(*camera)->setAspectRatio(Ogre::Real(viewport->getActualWidth()) / Ogre::Real(viewport->getActualHeight()));
+
+		return viewport;
 	}
-
-	// TODO: else if GL compatibility.
-
-	return ogreTexture;
 }
 
-constexpr Ogre::Real NearClipDistance = 0.001;
-
-static Ogre::Viewport *InitializeEye(Ogre::SceneNode &cameraNode, Ogre::RenderTarget &renderTarget, Ogre::Camera **camera)
-{
-	*camera = cameraNode.getCreator()->createCamera("Camera"s + to_string(uint64_t(camera)));
-	cameraNode.attachObject(*camera);
-
-	renderTarget.removeAllViewports();
-
-	Ogre::Viewport *viewport = renderTarget.addViewport(*camera);
-	viewport->setClearEveryFrame(true);
-	viewport->setBackgroundColour(Ogre::ColourValue::Black);
-	viewport->setOverlaysEnabled(false);
-
-	(*camera)->setNearClipDistance(NearClipDistance);
-	(*camera)->setAspectRatio(Ogre::Real(viewport->getActualWidth()) / Ogre::Real(viewport->getActualHeight()));
-
-	return viewport;
-}
-
-OpenvrViewer::OpenvrViewer(Ogre::RenderWindow *monoWindow, const shared_ptr<Earth> &earth) :
+OpenvrViewer::OpenvrViewer(Ogre::RenderWindow *monoWindow, const shared_ptr<Earth> &earth, const utf8 &arCameraPath) :
 	Viewers::Viewer("Openvr Simulator Viewer", earth),
 	mOpenvrTextureLeft(new vr::Texture_t()),
 	mOpenvrTextureRight(new vr::Texture_t()),
@@ -102,6 +110,8 @@ OpenvrViewer::OpenvrViewer(Ogre::RenderWindow *monoWindow, const shared_ptr<Eart
 	mViewportRight(nullptr),
 	mTrackedEntities(vr::k_unMaxTrackedDeviceCount, nullptr)
 {
+	mArCameraMono = AddChild(yield_shared(new ArCamera(arCameraPath, u8path("CameraMono.xml"))));
+
 	vr::HmdError openvrError = vr::HmdError::VRInitError_None;
 	mOpenvrSystem = vr::VR_Init(&openvrError, vr::VRApplication_Scene);
 
@@ -165,6 +175,8 @@ void OpenvrViewer::InitializeOgre()
 
 void OpenvrViewer::Update()
 {
+	mArCameraMono->Update();
+
 	array<vr::TrackedDevicePose_t, vr::k_unMaxTrackedDeviceCount> trackedDevicePoses;
 
 	mOpenvrCompositor->WaitGetPoses(trackedDevicePoses.data(), trackedDevicePoses.size(), nullptr, 0);

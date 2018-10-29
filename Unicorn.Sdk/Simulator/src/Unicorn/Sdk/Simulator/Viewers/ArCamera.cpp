@@ -78,8 +78,7 @@ ArCamera::ArCamera(const utf8 &cameraPath, const path &profilePath) :
 
 ArCamera::ArCamera(const utf8 &cameraPath, unique_ptr<CameraProfile> &&profile) :
 	mProfile(move(profile)),
-	//mVideo(make_unique<cv::VideoCapture>("/dev/video2", cv::CAP_V4L2)),
-	mVideo(make_unique<cv::VideoCapture>("/dev/video0", cv::CAP_V4L2)),
+	mVideo(make_unique<cv::VideoCapture>(cameraPath, cv::CAP_V4L2)),
 	mFrameRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameBgrDistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),

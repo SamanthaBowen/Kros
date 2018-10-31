@@ -46,23 +46,32 @@ using namespace Unicorn::Sdk::Simulator::Viewers;
 
 namespace
 {
-	void SetVideoMode(cv::VideoCapture &video, uint32_t width, uint32_t height, double fps)
+	void SetVideoMode(cv::VideoCapture &video, uint32_t colorEncoding, uint32_t width, uint32_t height, double fps)
 	{
 		video.set(cv::CAP_PROP_FRAME_WIDTH, width);
 		video.set(cv::CAP_PROP_FRAME_HEIGHT, height);
 		video.set(cv::CAP_PROP_FPS, fps);
+		video.set(cv::CAP_PROP_FOURCC, colorEncoding);
 
 		const auto actualWidth = video.get(cv::CAP_PROP_FRAME_WIDTH);
 		const auto actualHeight = video.get(cv::CAP_PROP_FRAME_HEIGHT);
 		//const auto actualFps = video.get(cv::CAP_PROP_FPS);
+		const auto actualColorEncoding = video.get(cv::CAP_PROP_FOURCC);
 
 		if
 		(
 			(actualWidth != width) or
-			(actualHeight != height)// or
+			(actualHeight != height) or
 			//(actualFps != fps) // Don't check FPS, since it might vary.
+			(actualColorEncoding != colorEncoding)
 		)
-			throw runtime_error(std::to_string(width) + "x" + std::to_string(height) + " @" + std::to_string(fps) + " is not available.");
+		{
+			throw
+				runtime_error
+				(
+					std::to_string(width) + "x" + std::to_string(height) + " @" + std::to_string(fps) +
+					" with the specified color encoding" + " is not available.");
+		}
 	}
 }
 
@@ -87,11 +96,12 @@ ArCamera::ArCamera(const utf8 &cameraPath, unique_ptr<CameraProfile> &&profile) 
 	mTextureDepthState(nullptr),
 	mOverlay(nullptr)
 {
-	mVideo->set(cv::CAP_PROP_CONVERT_RGB, false);
+	//mVideo->set(cv::CAP_PROP_CONVERT_RGB, false);
 
 	// TODO: Automatically get best mode.
-	SetVideoMode(*mVideo, 1920, 1080, 60);
-	//SetVideoMode(*mVideo, 1280, 720, 30);
+	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::YUYV), 1920, 1080, 60);
+	SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1920, 1080, 60);
+	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 30);
 
 	mColorEncoding = ColorEncoding(mVideo->get(cv::CAP_PROP_FOURCC));
 
@@ -283,6 +293,10 @@ void ArCamera::Update()
 					break;
 				case ColorEncoding::YUYV:
 					cv::cvtColor(*mFrameRaw, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_YUYV);
+					break;
+				case ColorEncoding::MJPG:
+					//cv::cvtColor(*mFrameRaw, *mFrameBgrDistorted, cv::COLOR_BGR2BGR);
+					mFrameRaw->copyTo(*mFrameBgrDistorted);
 					break;
 				default:
 					throw logic_error("The given color encoding is not yet supported.");

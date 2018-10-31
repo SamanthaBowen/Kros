@@ -58,10 +58,12 @@ namespace Unicorn::Sdk::Simulator
 
 				void Update();
 			private:
-				enum class ColorEncoding
+				enum class ColorEncoding :
+					uint32_t
 				{
-					UYVY = 0x59'56'59'55,
-					YUYV = 0x56'59'55'59,
+					UYVY	= 0x59'56'59'55,
+					YUYV	= 0x56'59'55'59,
+					MJPG	= 0x47'50'4A'4D,
 				};
 
 				std::unique_ptr<detail::CameraProfile> mProfile;

@@ -24,7 +24,7 @@ int main(int argc, char **argv)
 
 	utf8 arCameraPath = "/dev/video0";
 
-	if (argc >= 1)
+	if (argc > 1)
 		arCameraPath = argv[1];
 
 	XrSession session;

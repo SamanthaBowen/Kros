@@ -37,8 +37,8 @@ namespace Unicorn::Xr::Input::detail
 					);
 			}
 		private:
-			std::shared_ptr<KeyFace> mFace;
-			std::shared_ptr<Widgets::Features::HoldButton> mInner;
+			std::unique_ptr<KeyFace> mFace;
+			std::unique_ptr<Widgets::Features::HoldButton> mInner;
 
 			virtual void HandleSizeChanged
 			(

@@ -50,7 +50,7 @@ auto Container::GetWidgets() -> decltype(mWidgetInfos | map_keys)
 	return mWidgetInfos | map_keys;
 }
 
-bool Container::ContainsWidget(const shared_ptr<Widget> &widget)
+bool Container::ContainsWidget(Widget *widget)
 {
 	return (mWidgetInfos.count(widget) > 0);
 }
@@ -68,40 +68,40 @@ void Container::SetAllowUserArrangement(bool allowUserArrangement)
 		UpdateCompartment(pair.first, pair.second.Compartment);
 }
 
-shared_ptr<Compartment> Container::GetCompartment(const shared_ptr<Widget> &widget)
+shared_ptr<Compartment> Container::GetCompartment(Widget *widget)
 {
 	return mWidgetInfos.at(widget).Compartment;
 }
 
-Box Container::GetArrangementBox(const std::shared_ptr<Widget> &widget) const
+Box Container::GetArrangementBox(Widget *widget) const
 {
 	const auto &compartment = mWidgetInfos.at(widget).Compartment;
 
 	return Box(widget->GetPose(), compartment->GetSize());
 }
 
-vec<Length, 3> Container::GetArrangementSize(const std::shared_ptr<Widget> &widget) const
+vec<Length, 3> Container::GetArrangementSize(Widget *widget) const
 {
 	const auto &compartment = mWidgetInfos.at(widget).Compartment;
 
 	return widget->GetSize() + compartment->GetPaddingSizeDelta();
 }
 
-vec<Length, 3> Container::GetMinimumArrangementSize(const shared_ptr<Widget> &widget) const
+vec<Length, 3> Container::GetMinimumArrangementSize(Widget *widget) const
 {
 	const auto &compartment = mWidgetInfos.at(widget).Compartment;
 
 	return widget->GetMinimumSize() + compartment->GetPaddingSizeDelta();
 }
 
-vec<Length, 3> Container::GetPreferredArrangementSize(const shared_ptr<Widget> &widget) const
+vec<Length, 3> Container::GetPreferredArrangementSize(Widget *widget) const
 {
 	const auto &compartment = mWidgetInfos.at(widget).Compartment;
 
 	return widget->GetPreferredSize() + compartment->GetPaddingSizeDelta();
 }
 
-vec<Length, 3> Container::GetMaximumArrangementSize(const shared_ptr<Widget> &widget) const
+vec<Length, 3> Container::GetMaximumArrangementSize(Widget *widget) const
 {
 	const auto &compartment = mWidgetInfos.at(widget).Compartment;
 

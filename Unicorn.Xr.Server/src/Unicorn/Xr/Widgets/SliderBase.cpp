@@ -299,7 +299,7 @@ void SliderBase::HandleThemeChanged()
 
 void SliderBase::HandleEndHandleValueChanged(SliderEndHandle *handle, optional<double> oldValue, optional<double> newValue)
 {
-	UpdateHandleArrangement(static_pointer_cast<SliderEndHandle>(handle->shared_from_this()));
+	UpdateHandleArrangement(handle);
 }
 
 void SliderBase::HandleMidHandleValueChanged
@@ -309,7 +309,7 @@ void SliderBase::HandleMidHandleValueChanged
 	optional<pair<double, double>> newValue
 )
 {
-	UpdateHandleArrangement(static_pointer_cast<SliderMidHandle>(handle->shared_from_this()));
+	UpdateHandleArrangement(handle);
 }
 
 void SliderBase::HandleEndHandleBoundsChanged
@@ -319,7 +319,7 @@ void SliderBase::HandleEndHandleBoundsChanged
 	optional<pair<double, double>> newValue
 )
 {
-	UpdateHandleArrangement(static_pointer_cast<SliderEndHandle>(handle->shared_from_this()));
+	UpdateHandleArrangement(handle);
 }
 
 void SliderBase::HandleMidHandleBoundsChanged
@@ -329,7 +329,7 @@ void SliderBase::HandleMidHandleBoundsChanged
 	optional<pair<double, double>> newValue
 )
 {
-	UpdateHandleArrangement(static_pointer_cast<SliderMidHandle>(handle->shared_from_this()));
+	UpdateHandleArrangement(handle);
 }
 
 void SliderBase::HandleMinOrMaxChanged()
@@ -650,7 +650,7 @@ void SliderBase::UpdateTrackArrangement()
 		UpdateHandleArrangement(handle);
 }
 
-void SliderBase::UpdateHandleArrangement(const shared_ptr<SliderEndHandle> &handle)
+void SliderBase::UpdateHandleArrangement(const SliderEndHandle *handle)
 {
 	if (!handle->GetIsGrabbed())
 		handle->SetPosition(MapValueToPa(handle->GetValueNocrash()) * GetPrimaryAxis());
@@ -659,7 +659,7 @@ void SliderBase::UpdateHandleArrangement(const shared_ptr<SliderEndHandle> &hand
 	handle->SetMaxPa(MapValueToPa(handle->GetMaximumNocrash()));
 }
 
-void SliderBase::UpdateHandleArrangement(const shared_ptr<SliderMidHandle> &handle)
+void SliderBase::UpdateHandleArrangement(const SliderMidHandle *&handle)
 {
 	const auto handleSizeHalf = handle->GetSize()/2;
 

@@ -18,10 +18,10 @@ namespace Unicorn::Xr::Input::detail
 		public:
 			virtual ~KeyFace() = default;
 		private:
-			std::shared_ptr<Widgets::Features::Label> mLabel0;
-			std::shared_ptr<Widgets::Features::Label> mLabel1;
-			std::shared_ptr<Widgets::Features::Label> mLabel2;
-			std::shared_ptr<Widgets::Features::Label> mLabel3;
+			std::unique_ptr<Widgets::Features::Label> mLabel0;
+			std::unique_ptr<Widgets::Features::Label> mLabel1;
+			std::unique_ptr<Widgets::Features::Label> mLabel2;
+			std::unique_ptr<Widgets::Features::Label> mLabel3;
 
 			KeyFace();
 
@@ -43,7 +43,7 @@ namespace Unicorn::Xr::Input::detail
 
 			void UpdateLabelValue
 			(
-				std::shared_ptr<Widgets::Features::Label> &label,
+				std::unique_ptr<Widgets::Features::Label> &label,
 				std::optional<Utils::Text::utf8> value
 			);
 

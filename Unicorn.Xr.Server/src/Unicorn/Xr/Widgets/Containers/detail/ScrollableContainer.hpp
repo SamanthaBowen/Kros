@@ -144,11 +144,11 @@ namespace Xr
 					boost::qvm::vec<Geometry::Length, 3> mScrollWindowOffset;
 					boost::qvm::vec<Geometry::Length, 3> mScrollWindowSize;
 
-					std::shared_ptr<Features::RangeSlider> mScrollBarX;
-					std::shared_ptr<Features::RangeSlider> mScrollBarY;
-					std::shared_ptr<Features::RangeSlider> mScrollBarZ;
+					std::unique_ptr<Features::RangeSlider> mScrollBarX;
+					std::unique_ptr<Features::RangeSlider> mScrollBarY;
+					std::unique_ptr<Features::RangeSlider> mScrollBarZ;
 
-					std::shared_ptr<Xr::detail::Parts::InsideOutCube> mScrollWindowBox;
+					std::unique_ptr<Xr::detail::Parts::InsideOutCube> mScrollWindowBox;
 
 					ScrollBarVisibility mScrollBarPVisibility;
 					ScrollBarVisibility mScrollBarSVisibility;
@@ -163,7 +163,7 @@ namespace Xr
 					std::shared_ptr<Sources::Source<double>> CreateScrollBoundSource(double factor);
 
 					template <typename Dim>
-					std::shared_ptr<Features::RangeSlider> CreateScrollBar();
+					std::unique_ptr<Features::RangeSlider> CreateScrollBar();
 
 					template <typename Dim>
 					bool GetIsScrollBarVisible(ScrollBarVisibility visibility);

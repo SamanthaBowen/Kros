@@ -29,7 +29,7 @@ namespace Fencing
 			void SetWidthAndHeight(const boost::qvm::vec<Geometry::Length, 2> &widthAndHeight);
 			void SetWidthAndHeight(Geometry::Length width, Geometry::Length height);
 		private:
-			std::shared_ptr<detail::Parts::Plane> mPlane;
+			std::unique_ptr<detail::Parts::Plane> mPlane;
 
 			/*
 			std::weak_ptr<Corner> mCornerX0Y0;

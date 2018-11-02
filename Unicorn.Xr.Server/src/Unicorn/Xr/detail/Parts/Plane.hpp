@@ -6,10 +6,10 @@
 #include "Unicorn/Xr/MovableEntity.hpp"
 #include "Unicorn/Xr/detail/Material.hpp"
 
+#include "Proxy.hpp"
+
 namespace Unicorn::Xr::detail::Parts
 {
-	class Proxy;
-
 	class Plane :
 		public MovableEntity
 	{
@@ -33,7 +33,7 @@ namespace Unicorn::Xr::detail::Parts
 
 			detail::Material mMaterial;
 
-			std::shared_ptr<Proxy> mProxy;
+			std::unique_ptr<Proxy> mProxy;
 	};
 
 	inline const boost::qvm::vec<Geometry::Length, 2> &Plane::GetSize() const

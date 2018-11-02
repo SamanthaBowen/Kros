@@ -26,15 +26,15 @@ namespace Fencing
 			virtual void SetHighlighted(bool highlighted) override final;
 			virtual std::optional<boost::qvm::vec<bool, 3>> GetCornerInfo(const std::shared_ptr<Entity> &corner) const override final;
 		private:
-			std::shared_ptr<Corner>
+			std::unique_ptr<Corner>
 				mCornerX0Y0, mCornerX0Y1,
 				mCornerX1Y0, mCornerX1Y1;
 
-			std::shared_ptr<Edge>
+			std::unique_ptr<Edge>
 				mEdgeX0, mEdgeX1,
 				mEdgeY0, mEdgeY1;
 
-			std::shared_ptr<Face> mFaceFront, mFaceBack;
+			std::unique_ptr<Face> mFaceFront, mFaceBack;
 
 			virtual void HandleThemeChanged() override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;

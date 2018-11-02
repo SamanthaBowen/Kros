@@ -15,7 +15,7 @@ using namespace Unicorn::Xr::Widgets::Fencing;
 Face::Face() :
 	FencePiece("Fence Face")
 {
-	mPlane = AddChild(yield_shared(new Plane(Material::Inert, false)));
+	mPlane = AddChildUnowned(make_unique<Plane>(Material::Inert, false));
 	AddSizeChangedHandler([this](auto &&, auto &&newSize) { mPlane->SetSize(XY(newSize)); });
 
 	AddThemeChangedHandler

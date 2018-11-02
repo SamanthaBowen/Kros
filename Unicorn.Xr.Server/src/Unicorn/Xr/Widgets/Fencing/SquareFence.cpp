@@ -19,16 +19,16 @@ inline void AddGrabChangedHandler(P &&piece, S &&signal)
 
 SquareFence::SquareFence() :
 	Fence("Square Fence"),
-	mCornerX0Y0(AddChild(yield_shared(new Corner()))),
-	mCornerX0Y1(AddChild(yield_shared(new Corner()))),
-	mCornerX1Y0(AddChild(yield_shared(new Corner()))),
-	mCornerX1Y1(AddChild(yield_shared(new Corner()))),
-	mEdgeX0(AddChild(yield_shared(new Edge()))),
-	mEdgeX1(AddChild(yield_shared(new Edge()))),
-	mEdgeY0(AddChild(yield_shared(new Edge()))),
-	mEdgeY1(AddChild(yield_shared(new Edge()))),
-	mFaceFront(AddChild(yield_shared(new Face()))),
-	mFaceBack(AddChild(yield_shared(new Face())))
+	mCornerX0Y0(AddChildUnowned(make_unique<Corner>())),
+	mCornerX0Y1(AddChildUnowned(make_unique<Corner>())),
+	mCornerX1Y0(AddChildUnowned(make_unique<Corner>())),
+	mCornerX1Y1(AddChildUnowned(make_unique<Corner>())),
+	mEdgeX0(AddChildUnowned(make_unique<Edge>())),
+	mEdgeX1(AddChildUnowned(make_unique<Edge>())),
+	mEdgeY0(AddChildUnowned(make_unique<Edge>())),
+	mEdgeY1(AddChildUnowned(make_unique<Edge>())),
+	mFaceFront(AddChildUnowned(make_unique<Face>())),
+	mFaceBack(AddChildUnowned(make_unique<Face>()))
 {
 	AddGrabChangedHandler(mCornerX0Y0, mPieceGrabChanged);
 	AddGrabChangedHandler(mCornerX0Y1, mPieceGrabChanged);

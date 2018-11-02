@@ -98,7 +98,7 @@ namespace Widgets
 			boost::signals2::scoped_connection mInnerSizeSpecsChangedConnection;
 			boost::signals2::scoped_connection mInnerIsAutoSizedChangedConnection;
 
-			std::shared_ptr<Fencing::Fence> mFence;
+			std::unique_ptr<Fencing::Fence> mFence;
 			boost::signals2::scoped_connection mFencePieceGrabChangedConnection;
 			Pose mPoseOriginalLayout;
 
@@ -108,7 +108,7 @@ namespace Widgets
 			boost::signals2::signal<void (bool grabbed)> mGrabbedChanged;
 			std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;
 
-			Compartment(std::shared_ptr<Widget> inner, std::shared_ptr<Fencing::Fence> fence);
+			Compartment(std::shared_ptr<Widget> inner, std::unique_ptr<Fencing::Fence> &&fence);
 
 			void HandleGrabStartedImpl(const std::shared_ptr<Gestures::Grab> &grab);
 			void HandleGrabEndedImpl(const std::shared_ptr<Gestures::Grab> &grab);

@@ -45,7 +45,7 @@ namespace Widgets
 			std::shared_ptr<TextCaret> mCaret1;
 			bool mSelectedAll;
 
-			std::deque<std::shared_ptr<TextSelectionSpan>> mSpans;
+			std::deque<std::unique_ptr<TextSelectionSpan>> mSpans;
 			ssize_t mLineDifference;
 
 			void UpdateSpan0(const std::shared_ptr<TextSelectionSpan> &span, ssize_t newLineDifference);

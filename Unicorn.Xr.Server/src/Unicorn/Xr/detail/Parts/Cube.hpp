@@ -6,10 +6,10 @@
 #include "Unicorn/Xr/MovableEntity.hpp"
 #include "Unicorn/Xr/detail/Material.hpp"
 
+#include "Proxy.hpp"
+
 namespace Unicorn::Xr::detail::Parts
 {
-	class Proxy;
-
 	class Cube :
 		public MovableEntity
 	{
@@ -28,7 +28,7 @@ namespace Unicorn::Xr::detail::Parts
 			Geometry::Size mSize;
 			Material mMaterial;
 
-			std::shared_ptr<Proxy> mProxy;
+			std::unique_ptr<Proxy> mProxy;
 	};
 
 	inline const Geometry::Size &Cube::GetSize() const

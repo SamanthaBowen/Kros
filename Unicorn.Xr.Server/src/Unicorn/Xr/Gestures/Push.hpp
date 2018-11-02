@@ -29,7 +29,7 @@ namespace Unicorn::Xr::Gestures
 			Push(const std::shared_ptr<Viewer> &viewer);
 			Push(const std::shared_ptr<Viewer> &viewer, const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction);
 		private:
-			std::unordered_set<std::shared_ptr<Entity>> mPropagatedEntities;
+			std::unordered_map<Entity*, boost::signals2::scoped_connection> mPropagatedEntities;
 
 			virtual void InjectInto(Entity *entity) override;
 

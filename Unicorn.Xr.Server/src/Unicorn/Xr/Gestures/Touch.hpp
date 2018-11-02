@@ -18,7 +18,7 @@ namespace Unicorn::Xr::Gestures
 			Touch(const std::shared_ptr<Viewer> &viewer);
 			Touch(const std::shared_ptr<Viewer> &viewer, const Geometry::Sphere &sphere);
 		private:
-			std::unordered_set<std::shared_ptr<Entity>> mPropagatedEntities;
+			std::unordered_map<Entity*, boost::signals2::scoped_connection> mPropagatedEntities;
 
 			virtual void InjectInto(Entity *entity) override;
 

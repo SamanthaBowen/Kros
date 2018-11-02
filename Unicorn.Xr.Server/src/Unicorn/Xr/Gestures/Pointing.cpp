@@ -99,7 +99,7 @@ bool Pointing::PropagateImpl(Entity *entity)
 
 	// If we still have no target. Unpropogate ourselves.
 	if (foundTarget)
-		mPropagatedEntities.insert(entity->shared_from_this());
+		mPropagatedEntities.emplace(entity, entity->AddDestroyedHandler([this, entity]() { mPropagatedEntities.erase(entity); }));
 	else
 		Unpropagate(entity);
 
@@ -108,12 +108,10 @@ bool Pointing::PropagateImpl(Entity *entity)
 
 void Pointing::Unpropagate(Entity *entity)
 {
-	const auto entitySp = entity->shared_from_this();
-
-	if (mPropagatedEntities.count(entitySp))
+	if (mPropagatedEntities.count(entity))
 	{
 		Untarget(entity);
-		mPropagatedEntities.erase(entitySp);
+		mPropagatedEntities.erase(entity);
 
 		for (auto &&child : entity->GetChildren())
 			Unpropagate(child);

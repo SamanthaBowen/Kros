@@ -8,8 +8,6 @@
 #include "Unicorn/Xr/detail/Theme.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
-#include "Proxy.hpp"
-
 using namespace std;
 
 using namespace boost::qvm;
@@ -36,7 +34,7 @@ IsoscelesTriangularPrism::IsoscelesTriangularPrism(Material material, const vec<
 	MovableEntity("Isosceles Triangular Prism"),
 	mSize(size),
 	mMaterial(material),
-	mProxy(AddChild(yield_shared(new Proxy())))
+	mProxy(AddChildUnowned(make_unique<Proxy>()))
 {
 	mProxy->SetScale(mSize / si::meters);
 }

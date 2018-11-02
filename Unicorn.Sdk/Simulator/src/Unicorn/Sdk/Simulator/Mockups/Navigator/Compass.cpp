@@ -35,7 +35,7 @@ using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Sdk::Simulator::Mockups::Navigator;
 
 Compass::Compass(const shared_ptr<Earth> &earth) :
-	Compass(earth, yield_shared(new Label("Needle", "↑")))
+	Compass(earth, make_shared<Label>("Needle", "↑"))
 {
 }
 

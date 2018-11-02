@@ -32,11 +32,12 @@ namespace Containers
 			virtual ~FilledSpace();
 
 			template <typename W>
-			const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget);
+			W &&AddWidget(W &&widget);
 
 			template <typename W>
-			const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, SizeMode sizeMode);
+			W &&AddWidget(W &&widget, SizeMode sizeMode);
 
+			void RemoveWidget(Widget *widget);
 			void RemoveWidget(const std::shared_ptr<Widget> &widget);
 
 			SizeMode GetWidgetSizeMode(const std::shared_ptr<Widget> &widget) const;
@@ -51,9 +52,11 @@ namespace Containers
 				explicit WidgetInfo(enum SizeMode sizeMode);
 			};
 
-			std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mWidgetInfos;
+			std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
 
+			void AddWidgetImpl(Widget *widget);
 			void AddWidgetImpl(const std::shared_ptr<Widget> &widget);
+			void AddWidgetImpl(Widget *widget, SizeMode sizeMode);
 			void AddWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
 
 			virtual void HandleWidgetSizeSpecsChanged(const std::shared_ptr<Widget> &widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs) override;
@@ -67,17 +70,17 @@ namespace Containers
 	};
 
 	template <typename W>
-	const std::shared_ptr<W> &FilledSpace::AddWidget(const std::shared_ptr<W> &widget)
+	W &&FilledSpace::AddWidget(W &&widget)
 	{
 		AddWidgetImpl(widget);
-		return widget;
+		return std::forward<W>(widget);
 	}
 
 	template <typename W>
-	const std::shared_ptr<W> &FilledSpace::AddWidget(const std::shared_ptr<W> &widget, SizeMode sizeMode)
+	W &&FilledSpace::AddWidget(W &&widget, SizeMode sizeMode)
 	{
 		AddWidgetImpl(widget, sizeMode);
-		return widget;
+		return std::forward<W>(widget);
 	}
 }
 }

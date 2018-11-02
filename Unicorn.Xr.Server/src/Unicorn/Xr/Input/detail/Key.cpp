@@ -23,15 +23,15 @@ Key::Key
 	double heightRatio,
 	double widthRatio
 ) :
-	mFace(yield_shared(new KeyFace())),
-	mInner(AddChild(yield_shared(new HoldButton())))
+	mFace(make_unique<KeyFace>()),
+	mInner(AddChildUnowned(make_unique<HoldButton>()))
 {
 	mFace->SetLabelValues(lv0, lv1, lv2, lv3);
 
 	SetSize(2*cm * heightRatio, 2*cm * widthRatio, 0*cm);
 
 	mInner->SetIsAutoSized(false);
-	mInner->SetFaceWidget(mFace);
+	mInner->SetFaceWidget(mFace.get());
 	mInner->AddSizeSpecsChangedHandler
 	(
 		[this](auto &&o, auto &&n)

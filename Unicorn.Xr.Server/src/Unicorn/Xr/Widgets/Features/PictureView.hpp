@@ -65,7 +65,7 @@ namespace Features
 		private:
 			// TODO: Don't directly use Ogre?
 
-			std::shared_ptr<Xr::detail::Parts::Proxy> mCanvas;
+			std::unique_ptr<Xr::detail::Parts::Proxy> mCanvas;
 			std::shared_ptr<Graphics::RasterPicture> mRasterized;
 			std::shared_ptr<Ogre::Texture> mOgreTexture;
 			std::shared_ptr<Ogre::Material> mOgreMaterial;

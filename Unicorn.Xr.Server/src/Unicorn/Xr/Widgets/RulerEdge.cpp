@@ -20,13 +20,13 @@ RulerInfo RulerEdge::CreateRuler()
 {
 	RulerInfo ruler;
 
-	auto end0 = yield_shared(new RulerEnd());
-	auto end1 = yield_shared(new RulerEnd());
+	auto end0 = make_shared<RulerEnd>();
+	auto end1 = make_shared<RulerEnd>();
 
 	end0->mOpposite = end1;
 	end1->mOpposite = end0;
 
-	ruler.Edge = yield_shared(new RulerEdge(end0, end1));
+	ruler.Edge = make_shared<RulerEdge>(end0, end1);
 	ruler.End0 = end0;
 	ruler.End1 = end1;
 
@@ -35,7 +35,7 @@ RulerInfo RulerEdge::CreateRuler()
 
 RulerEdge::RulerEdge(const shared_ptr<RulerEnd> &end0, const shared_ptr<RulerEnd> &end1) :
 	Widget("Ruler Edge"),
-	mCube(AddChild(yield_shared(new Cube(Material::Regular)))),
+	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular))),
 	mEnd0(end0),
 	mEnd1(end1)
 {

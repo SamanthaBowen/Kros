@@ -20,8 +20,7 @@ TextSelection::TextSelection(const std::shared_ptr<TextCaret> &caret0, const std
 	if (mCaret0->mText != mCaret1->mText)
 		throw invalid_argument("Carets must be associated with the same TextFeature.");
 
-	// This shouldn't cause a memory leak since shared ownership is one-way from parent to child.
-	mSpans.push_front(AddChild(yield_shared(new TextSelectionSpan())));
+	mSpans.push_front(AddChildUnowned(make_unique<TextSelectionSpan>()));
 
 	mCaret0Moved =
 		mCaret0->AddTextPositionChangedHandler

@@ -167,18 +167,15 @@ shared_ptr<Source<double>> ScrollableContainer<BaseContainer>::CreateScrollBound
 
 template <typename BaseContainer>
 template <typename Dim>
-shared_ptr<RangeSlider> ScrollableContainer<BaseContainer>::CreateScrollBar()
+unique_tr<RangeSlider> ScrollableContainer<BaseContainer>::CreateScrollBar()
 {
 	auto scrollBar =
-		yield_shared
+		make_unique<RangeSlider>
 		(
-			new RangeSlider
-			(
-				CreateScrollValueSource<Dim>(),
-				CreateScrollBoundSource<Dim>(-1),
-				CreateScrollBoundSource<Dim>(1),
-				Dim::Direction
-			)
+			CreateScrollValueSource<Dim>(),
+			CreateScrollBoundSource<Dim>(-1),
+			CreateScrollBoundSource<Dim>(1),
+			Dim::Direction
 		);
 
 	BaseContainer::AddChild(scrollBar);
@@ -203,7 +200,7 @@ ScrollableContainer<BaseContainer>::ScrollableContainer(const utf8 &name) :
 	mScrollBarX(CreateScrollBar<Xdim>()),
 	mScrollBarY(CreateScrollBar<Ydim>()),
 	mScrollBarZ(CreateScrollBar<Zdim>()),
-	mScrollWindowBox(BaseContainer::AddChild(yield_shared(new Parts::InsideOutCube(Material::Inert)))),
+	mScrollWindowBox(BaseContainer::AddChildUnowned(make_unique<Parts::InsideOutCube>(Material::Inert))),
 	mScrollBarPVisibility(ScrollBarVisibility::Auto),
 	mScrollBarSVisibility(ScrollBarVisibility::Auto),
 	mScrollBarTVisibility(ScrollBarVisibility::Auto)

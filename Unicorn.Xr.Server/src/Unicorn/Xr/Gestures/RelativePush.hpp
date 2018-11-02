@@ -31,9 +31,10 @@ namespace Unicorn::Xr::Gestures
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoxChanged;
 
 			std::shared_ptr<Push> mAbsolute;
-			std::shared_ptr<Entity> mOrigin;
+			Entity *mOrigin;
 
 			boost::signals2::scoped_connection mAbsoluteBoxChangedConnection;
+			boost::signals2::scoped_connection mOriginDestroyed;
 			boost::signals2::scoped_connection mOriginAbsolutePoseChangedConnection;
 	};
 }

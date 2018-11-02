@@ -155,8 +155,8 @@ bool XrSession::SetupOpencv()
 
 bool XrSession::SetupXr()
 {
-	mXrRoot = yield_shared(new Xr::Root());
-	mEarth = yield_shared(new Xr::Geolocation::Earth());
+	mXrRoot = make_unqiue<Xr::Root>();
+	mEarth = make_unqiue<Xr::Geolocation::Earth>();
 
 	mSceneManager->setAmbientLight(Ogre::ColourValue(0.75, 0.75, 0.75));
 

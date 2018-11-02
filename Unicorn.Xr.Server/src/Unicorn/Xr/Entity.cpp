@@ -99,6 +99,8 @@ Entity::~Entity()
 
 		sceneManager->destroySceneNode(sceneNode.get());
 	}
+
+	mDestroyed();
 }
 
 Entity *Entity::GetParent() const
@@ -131,6 +133,7 @@ void Entity::SetParent(Entity *newParent)
 	const auto oldAbsolutePose = GetAbsolutePose();
 	const auto oldParent = exchange(mParent, newParent);
 
+	// TODO: Support keep alive with unique_ptr.
 	const auto keepAlive =
 		oldParent ?
 			(oldParent->mChildrenShared.count(this) ? oldParent->mChildrenShared.at(this) : nullptr) :

@@ -30,7 +30,7 @@ namespace Xr
 				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 				virtual void HandleThemeChanged() override;
 			private:
-				std::shared_ptr<detail::Parts::Cube> mCube;
+				std::unique_ptr<detail::Parts::Cube> mCube;
 
 				std::weak_ptr<RulerEnd> mOpposite;
 

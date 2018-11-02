@@ -14,7 +14,7 @@ Corner::Corner() :
 	mHighlightedExternally(false),
 	mHighlightedInternally(false)
 {
-	mCube = AddChild(yield_shared(new Cube(Material::Regular)));
+	mCube = AddChildUnowned(make_unique<Cube>(Material::Regular));
 	AddSizeChangedHandler([this](auto &&, auto &&newSize) { mCube->SetSize(newSize); });
 
 	AddThemeChangedHandler

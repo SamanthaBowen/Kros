@@ -70,7 +70,7 @@ namespace Unicorn::Sdk::Simulator
 
 				virtual std::shared_ptr<Xr::Widgets::TextCaret> ConsiderCaret
 				(
-					const std::shared_ptr<Xr::Widgets::Features::TextFeatureBase> &target,
+					const Xr::Widgets::Features::TextFeatureBase *target,
 					const boost::qvm::vec<Xr::Geometry::Length, 3> &relativePosition
 				) override;
 

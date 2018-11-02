@@ -82,8 +82,8 @@ namespace Unicorn::Xr
 	/*!
 		\brief Base class of all visible objects in an XR session.
 	*/
-	class Entity :
-		public Utils::auto_shared<Entity>
+	class Entity// :
+		//public Utils::auto_shared<Entity>
 	{
 		friend Xr::Root;
 		friend Xr::XrSession;
@@ -107,6 +107,9 @@ namespace Unicorn::Xr
 			Entity(const Utils::Text::utf8 &name);
 
 			virtual ~Entity();
+
+			template <typename Func>
+			boost::signals2::connection AddDestroyedHandler(Func &&func) { return mDestroyed.connect(func); }
 
 			Root *GetRoot();			//!< \return The Root this entity is a direct or indirect child of.
 
@@ -216,6 +219,13 @@ namespace Unicorn::Xr
 				return std::forward<T>(child);
 			}
 
+			template <typename T>
+			std::unique_ptr<T> &&AddChildUnowned(std::unique_ptr<T> &&child)
+			{
+				AddChildImpl(child.get());
+				return std::forward<std::unique_ptr<T>>(child);
+			}
+
 			bool RemoveChild(Entity *child);
 			bool RemoveChild(std::shared_ptr<Entity> child);
 
@@ -259,6 +269,8 @@ namespace Unicorn::Xr
 			template <typename Func>
 			void RemoveThemeChangedHandler(Func &&func) { mThemeChanged.disconnect(func); }
 		private:
+			boost::signals2::signal<void ()> mDestroyed;
+
 			boost::signals2::signal<void (Entity*, Entity*)> mParentChanged;
 			boost::signals2::signal<void (Entity*)> mChildAdded;
 			boost::signals2::signal<void (Entity*)> mChildRemoved;
@@ -298,6 +310,7 @@ namespace Unicorn::Xr
 
 			void AddChildImpl(Entity *child);
 			void AddChildImpl(std::shared_ptr<Entity> child);
+			void AddChildImpl(std::unique_ptr<Entity> &&child);
 			void UpdateVisibile();
 
 			void OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newAbsolutePose);

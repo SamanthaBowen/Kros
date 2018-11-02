@@ -33,7 +33,7 @@ namespace Fencing
 		private:
 			bool mHighlightedExternally;
 			bool mHighlightedInternally;
-			std::shared_ptr<detail::Parts::Cube> mCube;
+			std::unique_ptr<detail::Parts::Cube> mCube;
 
 			/*
 			std::weak_ptr<Edge> mEdgeX;

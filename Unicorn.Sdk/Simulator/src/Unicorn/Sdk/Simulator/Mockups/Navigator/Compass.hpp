@@ -29,7 +29,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 			std::shared_ptr<Xr::Geolocation::Earth> mEarth;
 			Aux::Geolocation::Location mTarget;
 			mutable std::optional<Xr::Pose> mTargetPoseCache;
-			std::shared_ptr<Xr::Widgets::Widget> mAffixedEntity;
+			std::shared_ptr<Xr::Widgets::Widget> mAffixedEntity; // TODO: Switch to unique_ptr.
 
 			boost::signals2::scoped_connection mEarthMovedConnection;
 

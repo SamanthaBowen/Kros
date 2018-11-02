@@ -74,8 +74,8 @@ namespace Unicorn::Xr
 			template <typename Func, typename... Args>
 			std::future<std::invoke_result_t<Func, Args...>> InvokeOnUiThread(Func &&func, Args&&... args);
 
-			const std::shared_ptr<Root> &GetRoot();
-			const std::shared_ptr<Xr::Geolocation::Earth> &GetEarth();
+			Root *GetRoot();
+			Xr::Geolocation::Earth *GetEarth();
 
 			// TODO: Move Window and InputManager from XrSession to Sdk Simulator.
 			Ogre::RenderWindow *GetWindow();
@@ -96,8 +96,8 @@ namespace Unicorn::Xr
 
 			OIS::InputManager* mInputManager;
 
-			std::shared_ptr<Xr::Geolocation::Earth> mEarth;
-			std::shared_ptr<Root> mXrRoot;
+			std::unique_ptr<Xr::Geolocation::Earth> mEarth;
+			std::unique_ptr<Root> mXrRoot;
 			std::vector<Viewer*> mViewers;
 
 			std::thread mThreadOgre;
@@ -166,14 +166,14 @@ namespace Unicorn::Xr
 		return future;
 	}
 
-	inline const std::shared_ptr<Root> &XrSession::GetRoot()
+	inline Root *XrSession::GetRoot()
 	{
-		return mXrRoot;
+		return mXrRoot.get();
 	}
 
-	inline const std::shared_ptr<Xr::Geolocation::Earth> &XrSession::GetEarth()
+	inline Xr::Geolocation::Earth *XrSession::GetEarth()
 	{
-		return mEarth;
+		return mEarth.get();
 	}
 
 	inline Ogre::RenderWindow *XrSession::GetWindow()

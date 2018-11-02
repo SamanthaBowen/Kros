@@ -61,7 +61,7 @@ PictureView::PictureView(const utf8 &name, const PicturePtr &value) :
 
 PictureView::PictureView(const utf8 &name, const shared_ptr<Source<PicturePtr>> &source) :
 	Feature(name, source),
-	mCanvas(AddChild(yield_shared(new Proxy()))),
+	mCanvas(AddChildUnowned(make_unique<Proxy>())),
 	mRasterized(nullptr),
 	mOgreTexture(nullptr),
 	mOgreMaterial(nullptr),

@@ -85,7 +85,7 @@ bool Push::Propagate(Entity *entity)
 		}
 
 		if (foundTarget)
-			mPropagatedEntities.insert(entity->shared_from_this());
+			mPropagatedEntities.emplace(entity, entity->AddDestroyedHandler([this, entity]() { mPropagatedEntities.erase(entity); }));
 		else
 			Unpropagate(entity);
 
@@ -100,12 +100,10 @@ bool Push::Propagate(Entity *entity)
 
 void Push::Unpropagate(Entity *entity)
 {
-	const auto entitySp = entity->shared_from_this();
-
-	if (mPropagatedEntities.count(entitySp))
+	if (mPropagatedEntities.count(entity))
 	{
 		Untarget(entity);
-		mPropagatedEntities.erase(entitySp);
+		mPropagatedEntities.erase(entity);
 
 		for (auto &&child : entity->GetChildren())
 			Unpropagate(child);

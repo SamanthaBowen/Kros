@@ -24,10 +24,10 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-Compartment::Compartment(shared_ptr<Widget> inner, shared_ptr<Fence> fence) :
+Compartment::Compartment(shared_ptr<Widget> inner, unique_ptr<Fence> &&fence) :
 	Widget("Compartment"),
 	mInner(inner),
-	mFence(AddChild(fence)),
+	mFence(AddChildUnowned(move(fence))),
 	mAllowUserMovement(false),
 	mUserResizableDimensions({ false, false, false })
 {

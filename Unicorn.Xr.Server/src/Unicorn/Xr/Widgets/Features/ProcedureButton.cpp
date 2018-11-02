@@ -58,12 +58,12 @@ ProcedureButton::ProcedureButton(const utf8 &name, const function<void ()> &valu
 {
 }
 
-const shared_ptr<Widget> &ProcedureButton::GetFaceWidget() const
+Widget *ProcedureButton::GetFaceWidget() const
 {
 	return mInnerWidget->GetFaceWidget();
 }
 
-void ProcedureButton::SetFaceWidget(const shared_ptr<Widget> &faceWidget)
+void ProcedureButton::SetFaceWidget(Widget *faceWidget)
 {
 	mInnerWidget->SetFaceWidget(faceWidget);
 }

@@ -36,14 +36,14 @@ namespace Fencing
 		private:
 			bool mHighlightedExternally;
 			bool mHighlightedInternally;
-			std::shared_ptr<detail::Parts::Cube> mCube;
+			std::unique_ptr<detail::Parts::Cube> mCube;
 
 			/*
-			std::weak_ptr<Corner> mCornerX0;
-			std::weak_ptr<Corner> mCornerX1;
+			Corner *mCornerX0;
+			Corner *mCornerX1;
 
-			std::weak_ptr<Face> mFaceY0;
-			std::weak_ptr<Face> mFaceY1;
+			Face *mFaceY0;
+			Face *mFaceY1;
 			*/
 
 			void UpdateHighlighted();

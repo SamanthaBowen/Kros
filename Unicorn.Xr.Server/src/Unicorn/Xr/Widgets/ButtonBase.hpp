@@ -31,8 +31,8 @@ namespace Xr
 			public:
 				ButtonBase();
 
-				const std::shared_ptr<Widget> &GetFaceWidget() const;
-				void SetFaceWidget(const std::shared_ptr<Widget> &faceWidget);
+				Widget *GetFaceWidget() const;
+				void SetFaceWidget(Widget *faceWidget);
 
 				bool GetIsHighlighted() const;
 				void SetIsHighlighted(bool isHighlighted);
@@ -70,7 +70,7 @@ namespace Xr
 				std::shared_ptr<Xr::detail::Parts::Plane> mPlaneBack;
 
 				std::shared_ptr<Containers::FilledSpace> mFaceWidgetContainer;
-				std::shared_ptr<Widget> mFaceWidget;
+				Widget *mFaceWidget;
 
 				boost::signals2::scoped_connection mBlockPoseChangedConnection;
 				boost::signals2::scoped_connection mFaceWidgetSizeSpecsChangedConnection;
@@ -85,7 +85,7 @@ namespace Xr
 				void UpdateSizeSpecs();
 		};
 
-		inline const std::shared_ptr<Widget> &ButtonBase::GetFaceWidget() const
+		inline Widget *ButtonBase::GetFaceWidget() const
 		{
 			return mFaceWidget;
 		}

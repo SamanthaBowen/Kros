@@ -33,7 +33,7 @@ namespace Features
 		protected:
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 		private:
-			std::shared_ptr<Xr::detail::Parts::InsideOutCube> mPaper;
+			std::unique_ptr<Xr::detail::Parts::InsideOutCube> mPaper;
 	};
 }
 }

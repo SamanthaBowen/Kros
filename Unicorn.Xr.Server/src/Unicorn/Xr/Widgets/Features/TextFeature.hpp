@@ -169,7 +169,7 @@ namespace Widgets
 					{
 						touch->GetViewer()->ConsiderCaret
 						(
-							std::static_pointer_cast<TextFeature>(Widget::shared_from_this()),
+							this,
 							boost::qvm::vec<double, 3>
 							(
 								XYZ

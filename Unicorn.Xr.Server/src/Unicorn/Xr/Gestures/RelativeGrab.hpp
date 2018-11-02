@@ -16,7 +16,7 @@ namespace Unicorn::Xr::Gestures
 		public:
 			RelativeGrab(const std::shared_ptr<Grab> &absolute, Entity *origin);
 
-			std::shared_ptr<Entity> GetTarget() const;
+			Entity *GetTarget() const;
 			Pose GetPose() const;
 			Pose GetOriginalPose() const;
 
@@ -28,9 +28,11 @@ namespace Unicorn::Xr::Gestures
 			void RemovePoseChangedHandler(Func &&func) { mPoseChanged.disconnect(func); }
 		private:
 			std::shared_ptr<Grab> mAbsolute;
-			std::shared_ptr<Entity> mOrigin;
+			Entity *mOrigin;
 			Pose mPoseOriginal;
+
 			boost::signals2::scoped_connection mAbsolutePoseChangedConnection;
+			boost::signals2::scoped_connection mOriginDestroyed;
 			boost::signals2::scoped_connection mOriginAbsolutePoseChangedConnection;
 
 			boost::signals2::signal<void ()> mUpdated;

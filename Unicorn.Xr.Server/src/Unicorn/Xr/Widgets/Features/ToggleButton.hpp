@@ -35,8 +35,8 @@ namespace Xr
 
 					virtual ~ToggleButton() = default;
 
-					const std::shared_ptr<Widget> &GetFaceWidget() const;
-					void SetFaceWidget(const std::shared_ptr<Widget> &faceWidget);
+					Widget *GetFaceWidget() const;
+					void SetFaceWidget(Widget *faceWidget);
 				private:
 					boost::signals2::scoped_connection mPressedConnection;
 					boost::signals2::scoped_connection mReleasedConnection;

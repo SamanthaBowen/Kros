@@ -73,7 +73,7 @@ ButtonBase::ButtonBase() :
 
 }
 
-void ButtonBase::SetFaceWidget(const shared_ptr<Widget> &faceWidget)
+void ButtonBase::SetFaceWidget(Widget *faceWidget)
 {
 	if (mFaceWidget)
 	{

@@ -9,7 +9,7 @@ using namespace Unicorn::Xr::Gestures;
 
 RelativePush::RelativePush(const shared_ptr<Push> &absolute, Entity *origin) :
 	mAbsolute(absolute),
-	mOrigin(origin->shared_from_this())
+	mOrigin(origin)
 {
 	mAbsoluteBoxChangedConnection =
 		mAbsolute->AddBoxChangedHandler
@@ -22,6 +22,15 @@ RelativePush::RelativePush(const shared_ptr<Push> &absolute, Entity *origin) :
 
 				mBoxChanged(o.RelativeTo(originAbsPose), n.RelativeTo(originAbsPose));
 				mUpdated();
+			}
+		);
+
+	mOriginDestroyed =
+		mOrigin->AddDestroyedHandler
+		(
+			[this]()
+			{
+				mOrigin = nullptr;
 			}
 		);
 
@@ -41,11 +50,15 @@ RelativePush::RelativePush(const shared_ptr<Push> &absolute, Entity *origin) :
 
 Box RelativePush::GetBox() const
 {
+	// TODO: Throw exception if origin is null.
+
 	return mAbsolute->GetBox().RelativeTo(mOrigin->GetAbsolutePose());
 }
 
 vec<double, 3> RelativePush::GetDirection() const
 {
+	// TODO: Throw exception if origin is null.
+
 	return mOrigin->GetAbsoluteOrientation() * mAbsolute->GetDirection();
 }
 

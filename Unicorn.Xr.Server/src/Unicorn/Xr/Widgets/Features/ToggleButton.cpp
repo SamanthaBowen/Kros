@@ -62,12 +62,12 @@ ToggleButton::ToggleButton(const utf8 &name, bool value) :
 {
 }
 
-const shared_ptr<Widget> &ToggleButton::GetFaceWidget() const
+Widget *ToggleButton::GetFaceWidget() const
 {
 	return mInnerWidget->GetFaceWidget();
 }
 
-void ToggleButton::SetFaceWidget(const shared_ptr<Widget> &faceWidget)
+void ToggleButton::SetFaceWidget(Widget *faceWidget)
 {
 	mInnerWidget->SetFaceWidget(faceWidget);
 }

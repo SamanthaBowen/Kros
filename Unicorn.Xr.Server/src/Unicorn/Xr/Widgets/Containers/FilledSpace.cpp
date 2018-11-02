@@ -27,12 +27,35 @@ FilledSpace::~FilledSpace()
 {
 }
 
+void FilledSpace::AddWidgetImpl(Widget *widget)
+{
+	if (widget->GetIsAutoSized())
+		AddWidgetImpl(widget, SizeMode::Maximized);
+	else
+		AddWidgetImpl(widget, SizeMode::Manual);
+}
+
 void FilledSpace::AddWidgetImpl(const shared_ptr<Widget> &widget)
 {
 	if (widget->GetIsAutoSized())
 		AddWidgetImpl(widget, SizeMode::Maximized);
 	else
 		AddWidgetImpl(widget, SizeMode::Manual);
+}
+
+void FilledSpace::AddWidgetImpl(Widget *widget, SizeMode mode)
+{
+	if (!widget->GetIsAutoSized() and (mode != SizeMode::Manual))
+		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
+
+	mWidgetInfos.emplace(widget, WidgetInfo(mode));
+	AddWidgetInternal(widget);
+
+	SetArrangementPose(widget, Pose());
+
+	UpdateWidgetRules(widget);
+	UpdateWidgetSize(widget);
+	UpdateSizeSpecs();
 }
 
 void FilledSpace::AddWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode mode)
@@ -47,6 +70,14 @@ void FilledSpace::AddWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode 
 
 	UpdateWidgetRules(widget);
 	UpdateWidgetSize(widget);
+	UpdateSizeSpecs();
+}
+
+void FilledSpace::RemoveWidget(Widget *widget)
+{
+	RemoveWidgetInternal(widget);
+	mWidgetInfos.erase(widget);
+
 	UpdateSizeSpecs();
 }
 

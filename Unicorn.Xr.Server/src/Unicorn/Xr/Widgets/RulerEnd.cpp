@@ -14,7 +14,7 @@ using namespace Unicorn::Xr::Widgets;
 
 RulerEnd::RulerEnd() :
 	Widget("Ruler End"),
-	mCube(AddChild(yield_shared(new Cube(Material::Regular)))),
+	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular))),
 	mOpposite()
 {
 	SetSize(0.01*m, 0.01*m, 0.01*m);

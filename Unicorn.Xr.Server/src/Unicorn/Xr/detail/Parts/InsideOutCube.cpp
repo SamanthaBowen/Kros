@@ -8,8 +8,6 @@
 #include "Unicorn/Xr/detail/Theme.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
-#include "Proxy.hpp"
-
 using namespace std;
 
 using namespace boost::qvm;
@@ -37,7 +35,7 @@ InsideOutCube::InsideOutCube(Material material, const vec<Length, 3> &size) :
 	MovableEntity("Inside Out Cube"),
 	mSize(size),
 	mMaterial(material),
-	mProxy(AddChild(yield_shared(new Proxy())))
+	mProxy(AddChildUnowned(make_unique<Proxy>()))
 {
 	mProxy->SetScale(mSize / si::meters);
 }

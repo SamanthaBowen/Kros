@@ -213,8 +213,8 @@ namespace Widgets
 			void UpdateDirection();
 			void UpdateThicknesses();
 			void UpdateTrackArrangement();
-			void UpdateHandleArrangement(const std::shared_ptr<detail::SliderEndHandle> &handle);
-			void UpdateHandleArrangement(const std::shared_ptr<detail::SliderMidHandle> &handle);
+			void UpdateHandleArrangement(const detail::SliderEndHandle *handle);
+			void UpdateHandleArrangement(const detail::SliderMidHandle *handle);
 	};
 
 	inline Sources::WrapperSource<double> *SliderBase::GetMinimumWrapperSource()

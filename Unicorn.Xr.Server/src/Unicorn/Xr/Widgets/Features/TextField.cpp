@@ -30,7 +30,7 @@ TextField::TextField(const utf8 &name, const utf8 &value) :
 
 TextField::TextField(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	BasicTextFeature(name, source),
-	mPaper(AddChild(yield_shared(new InsideOutCube(Material::Paper))))
+	mPaper(AddChildUnowned(make_unique<InsideOutCube>(Material::Paper)))
 {
 	SetSuggestsCaret(true);
 

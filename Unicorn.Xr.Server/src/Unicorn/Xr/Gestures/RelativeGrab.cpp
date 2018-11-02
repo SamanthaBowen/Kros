@@ -7,7 +7,7 @@ using namespace Unicorn::Xr::Gestures;
 
 RelativeGrab::RelativeGrab(const shared_ptr<Grab> &absolute, Entity *origin) :
 	mAbsolute(absolute),
-	mOrigin(origin->shared_from_this()),
+	mOrigin(origin),
 	mPoseOriginal(mAbsolute->GetPose().RelativeTo(mOrigin->GetAbsolutePose()))
 {
 	mAbsolutePoseChangedConnection =
@@ -22,8 +22,16 @@ RelativeGrab::RelativeGrab(const shared_ptr<Grab> &absolute, Entity *origin) :
 			}
 		);
 
+	mOriginDestroyed =
+		mOrigin->AddDestroyedHandler
+		(
+			[this]()
+			{
+				mOrigin = nullptr;
+			}
+		);
+
 	mOriginAbsolutePoseChangedConnection =
-	(
 		mOrigin->AddAbsolutePoseChangedHandler
 		(
 			[this](auto &&oldOrigin, auto &&newOrigin)
@@ -33,8 +41,7 @@ RelativeGrab::RelativeGrab(const shared_ptr<Grab> &absolute, Entity *origin) :
 				mUpdated();
 				mPoseChanged(abs.RelativeTo(oldOrigin), abs.RelativeTo(newOrigin));
 			}
-		)
-	);
+		);
 }
 
 shared_ptr<Entity> RelativeGrab::GetTarget() const
@@ -44,6 +51,8 @@ shared_ptr<Entity> RelativeGrab::GetTarget() const
 
 Pose RelativeGrab::GetPose() const
 {
+	// TODO: Throw exception if origin is null.
+
 	return mAbsolute->GetPose().RelativeTo(mOrigin->GetAbsolutePose());
 }
 

@@ -69,13 +69,13 @@ namespace
 	}
 }
 
-void KeyFace::UpdateLabelValue(shared_ptr<Label> &label, optional<utf8> value)
+void KeyFace::UpdateLabelValue(unique_ptr<Label> &label, optional<utf8> value)
 {
 	if (value)
 	{
 		if (!label)
 		{
-			label = AddChild(yield_shared(new Label("Label 0")));
+			label = AddChildUnowned(make_unique<Label>("Label"));
 			label->AddSizeChangedHandler([this](auto &&o, auto &&n) { UpdateLabelArrangement(); });
 			label->SetCharacterHeightSource(make_shared<StorageSource<Length>>(0.75*cm));
 		}

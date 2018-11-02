@@ -151,9 +151,11 @@ void VirtualKeyboard::SetupKeyLabels()
 
 void VirtualKeyboard::SetupKeys()
 {
-	auto secAlpha = mInnerWidget->AddWidget(yield_shared(new LinearPanel(ContentDirection::NextLine)));
+	// TODO: Use unique_ptr instead.
 
-	auto rowF = secAlpha->AddWidget(yield_shared(new LinearPanel(ContentDirection::Next)));
+	auto secAlpha = mInnerWidget->AddWidget(make_shared<LinearPanel>(ContentDirection::NextLine));
+
+	auto rowF = secAlpha->AddWidget(make_shared<LinearPanel>(ContentDirection::Next));
 	rowF->AddWidget(CreateKey(Keys::Escape));
 	rowF->AddWidget(CreateKey(Keys::F1));
 	rowF->AddWidget(CreateKey(Keys::F2));
@@ -168,7 +170,7 @@ void VirtualKeyboard::SetupKeys()
 	rowF->AddWidget(CreateKey(Keys::F11));
 	rowF->AddWidget(CreateKey(Keys::F12));
 
-	auto rowN = secAlpha->AddWidget(yield_shared(new LinearPanel(ContentDirection::Next)));
+	auto rowN = secAlpha->AddWidget(make_shared<LinearPanel>(ContentDirection::Next));
 	rowN->AddWidget(CreateKey(Keys::GraveAccent));
 	rowN->AddWidget(CreateKey(Keys::_1));
 	rowN->AddWidget(CreateKey(Keys::_2));
@@ -184,7 +186,7 @@ void VirtualKeyboard::SetupKeys()
 	rowN->AddWidget(CreateKey(Keys::Equals));
 	rowN->AddWidget(CreateKey(Keys::Backspace, 1.5));
 
-	auto rowTqp = secAlpha->AddWidget(yield_shared(new LinearPanel(ContentDirection::Next)));
+	auto rowTqp = secAlpha->AddWidget(make_shared<LinearPanel>(ContentDirection::Next));
 	rowTqp->AddWidget(CreateKey(Keys::Tab, 1.25));
 	rowTqp->AddWidget(CreateKey(Keys::Q));
 	rowTqp->AddWidget(CreateKey(Keys::W));
@@ -200,7 +202,7 @@ void VirtualKeyboard::SetupKeys()
 	rowTqp->AddWidget(CreateKey(Keys::RightBracket));
 	rowTqp->AddWidget(CreateKey(Keys::Backslash, 1.25));
 
-	auto rowCal = secAlpha->AddWidget(yield_shared(new LinearPanel(ContentDirection::Next)));
+	auto rowCal = secAlpha->AddWidget(make_shared<LinearPanel>(ContentDirection::Next));
 	rowCal->AddWidget(CreateKey(Keys::CapsLock, 1.5));
 	rowCal->AddWidget(CreateKey(Keys::A));
 	rowCal->AddWidget(CreateKey(Keys::S));
@@ -215,7 +217,7 @@ void VirtualKeyboard::SetupKeys()
 	rowCal->AddWidget(CreateKey(Keys::Apostrophe));
 	rowCal->AddWidget(CreateKey(Keys::Enter, 2));
 
-	auto rowSzm = secAlpha->AddWidget(yield_shared(new LinearPanel(ContentDirection::Next)));
+	auto rowSzm = secAlpha->AddWidget(make_shared<LinearPanel>(ContentDirection::Next));
 	rowSzm->AddWidget(CreateKey(Keys::LeftShift, 1.75));
 	rowSzm->AddWidget(CreateKey(Keys::Z));
 	rowSzm->AddWidget(CreateKey(Keys::X));
@@ -229,7 +231,7 @@ void VirtualKeyboard::SetupKeys()
 	rowSzm->AddWidget(CreateKey(Keys::ForwardSlash));
 	rowSzm->AddWidget(CreateKey(Keys::RightShift, 2.75));
 
-	auto rowCtrl = secAlpha->AddWidget(yield_shared(new LinearPanel(ContentDirection::Next)));
+	auto rowCtrl = secAlpha->AddWidget(make_shared<LinearPanel>(ContentDirection::Next));
 	rowCtrl->AddWidget(CreateKey(Keys::LeftControl, 1.25));
 	rowCtrl->AddWidget(CreateKey(Keys::LeftOs, 1.25));
 	rowCtrl->AddWidget(CreateKey(Keys::LeftAlt, 1.25));
@@ -239,15 +241,15 @@ void VirtualKeyboard::SetupKeys()
 	rowCtrl->AddWidget(CreateKey(Keys::Menu, 1.25));
 	rowCtrl->AddWidget(CreateKey(Keys::RightControl, 1.25));
 
-	auto secEdit = mInnerWidget->AddWidget(yield_shared(new LinearPanel("Edit Section", ContentDirection::NextLine)));
+	auto secEdit = mInnerWidget->AddWidget(make_shared<LinearPanel>("Edit Section", ContentDirection::NextLine));
 
-	auto rowSys = secEdit->AddWidget(yield_shared(new LinearPanel("System Row", ContentDirection::Next)));
+	auto rowSys = secEdit->AddWidget(make_shared<LinearPanel>("System Row", ContentDirection::Next));
 	rowSys->AddWidget(CreateKey(Keys::PrintScreen));
 	//rowSys->AddWidget(CreateKey(Keys::SystemRequest, "SysRq"));
 	rowSys->AddWidget(CreateKey(Keys::ScrollLock));
 	rowSys->AddWidget(CreateKey(Keys::PauseBreak));
 
-	auto gridEdit = secEdit->AddWidget(yield_shared(new GridPanel("Edit Grid")));
+	auto gridEdit = secEdit->AddWidget(make_shared<GridPanel>("Edit Grid"));
 	gridEdit->GetCells()[0][0] = CreateKey(Keys::Insert);
 	gridEdit->GetCells()[1][0] = CreateKey(Keys::Home);
 	gridEdit->GetCells()[2][0] = CreateKey(Keys::PageUp);
@@ -259,7 +261,7 @@ void VirtualKeyboard::SetupKeys()
 	gridEdit->GetCells()[1][3] = CreateKey(Keys::ArrowDown);
 	gridEdit->GetCells()[2][3] = CreateKey(Keys::ArrowRight);
 
-	auto secNum = mInnerWidget->AddWidget(yield_shared(new LinearPanel("Numpad Section", ContentDirection::NextLine)));
+	auto secNum = mInnerWidget->AddWidget(make_shared<LinearPanel>("Numpad Section", ContentDirection::NextLine));
 
 	//auto rowMedia = secNum->AddWidget(yield_shared(new LinearPanel(ContentDirection::Next)));
 	//rowMedia->AddWidget(CreateKey(Keys::Calculator, "\U0001F5A9", "Calc"));
@@ -267,7 +269,7 @@ void VirtualKeyboard::SetupKeys()
 	//rowMedia->AddWidget(CreateKey(Keys::MediaPlayPause, "\u23EF"));
 	//rowMedia->AddWidget(CreateKey(Keys::MediaNext, "\u23ED"));
 
-	auto gridNum = secNum->AddWidget(yield_shared(new GridPanel("Numpad Grid")));
+	auto gridNum = secNum->AddWidget(make_shared<GridPanel>("Numpad Grid"));
 	gridNum->GetCells()[0][0] = CreateKey(Keys::NumLock);
 	gridNum->GetCells()[1][0] = CreateKey(Keys::NumForwardSlash);
 	gridNum->GetCells()[2][0] = CreateKey(Keys::NumAstrisk);
@@ -306,10 +308,10 @@ shared_ptr<KeyButton> VirtualKeyboard::CreateKey(KeySymbol symbol, float widthRa
 	if (mKeyLabels.count(symbol))
 	{
 		const auto &label = mKeyLabels.at(symbol);
-		button = yield_shared(new KeyButton(label[0], label[1], label[2], label[3], widthRatio, heightRatio));
+		button = make_shared<KeyButton>(label[0], label[1], label[2], label[3], widthRatio, heightRatio);
 	}
 	else
-		button = yield_shared(new KeyButton(symbol.GetName(), "?", "?", "?", widthRatio, heightRatio));
+		button = make_shared<KeyButton>(symbol.GetName(), "?", "?", "?", widthRatio, heightRatio);
 
 	Key &key = mKeys.emplace_back(button);
 	key.mSymbol = symbol;

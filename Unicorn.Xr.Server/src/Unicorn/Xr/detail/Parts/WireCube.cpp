@@ -8,8 +8,6 @@
 #include "Unicorn/Xr/detail/Theme.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
-#include "Proxy.hpp"
-
 using namespace std;
 
 using namespace boost::qvm;
@@ -32,7 +30,7 @@ WireCube::WireCube(Material material, const Size &size) :
 	MovableEntity("Wire Cube"),
 	mSize(size),
 	mMaterial(material),
-	mProxy(AddChild(yield_shared(new Proxy())))
+	mProxy(AddChildUnowned(make_unique<Proxy>()))
 {
 	mProxy->SetScale(mSize / si::meters);
 }

@@ -267,7 +267,7 @@ void BasicTextFeature::SetOverflowMode(OverflowMode overflowMode)
 	mOverflowModeSource.SetValue(overflowMode);
 }
 
-void BasicTextFeature::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDirection direction, TextUnit unit)
+void BasicTextFeature::MoveCaret(TextCaret *caret, ContentDirection direction, TextUnit unit)
 {
 	auto textPosition = caret->GetTextPosition();
 

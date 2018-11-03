@@ -23,7 +23,7 @@ using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets::detail;
 
 SliderHandle::SliderHandle(shared_ptr<Source<pair<double, double>>> boundsSource) :
-	mCube(AddChild(yield_shared(new Cube(Material::Regular)))),
+	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular))),
 	mIsEnabled(true),
 	mAxis(ContentAxis::X),
 	mMinPa(),

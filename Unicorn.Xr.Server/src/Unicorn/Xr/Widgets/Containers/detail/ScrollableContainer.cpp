@@ -5,7 +5,6 @@
 #include "Unicorn/Xr/Widgets/Compartment.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Panel.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Space.hpp"
-#include "Unicorn/Xr/Widgets/Features/RangeSlider.hpp"
 
 using namespace std;
 
@@ -167,7 +166,7 @@ shared_ptr<Source<double>> ScrollableContainer<BaseContainer>::CreateScrollBound
 
 template <typename BaseContainer>
 template <typename Dim>
-unique_tr<RangeSlider> ScrollableContainer<BaseContainer>::CreateScrollBar()
+unique_ptr<RangeSlider> ScrollableContainer<BaseContainer>::CreateScrollBar()
 {
 	auto scrollBar =
 		make_unique<RangeSlider>
@@ -178,7 +177,7 @@ unique_tr<RangeSlider> ScrollableContainer<BaseContainer>::CreateScrollBar()
 			Dim::Direction
 		);
 
-	BaseContainer::AddChild(scrollBar);
+	BaseContainer::AddChild(scrollBar.get());
 
 	scrollBar->AddSizeSpecsChangedHandler
 	(
@@ -443,20 +442,20 @@ void ScrollableContainer<BaseContainer>::HandleSizeChanged(const Size &oldSize, 
 }
 
 template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::HandleWidgetSizeSpecsChanged(const shared_ptr<Widget> &widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
+void ScrollableContainer<BaseContainer>::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
 {
 	UpdateWidgetSize();
 }
 
 template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(const shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized)
+void ScrollableContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
 {
 	if (!newIsAutoSized)
 		SetWidgetSizeMode(SizeMode::Manual);
 }
 
 template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::HandleWidgetMovedOrResized(const shared_ptr<Widget> &widget, const Box &oldArragementBox, const Box &newArrangementBox)
+void ScrollableContainer<BaseContainer>::HandleWidgetMovedOrResized(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
 {
 	if (oldArragementBox.Pose != newArrangementBox.Pose)
 	{
@@ -474,7 +473,7 @@ void ScrollableContainer<BaseContainer>::HandleWidgetMovedOrResized(const shared
 }
 
 template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::HandleWidgetReleased(const shared_ptr<Widget> &widget)
+void ScrollableContainer<BaseContainer>::HandleWidgetReleased(Widget *widget)
 {
 	// TODO: Widget should be immovable and non-resizable?
 }
@@ -799,20 +798,8 @@ void ScrollableContainer<BaseContainer>::UpdateWidgetSize()
 	}
 }
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
-{
-namespace detail
+namespace Unicorn::Xr::Widgets::Containers::detail
 {
 	template class ScrollableContainer<Panel>;
 	template class ScrollableContainer<Space>;
-}
-}
-}
-}
 }

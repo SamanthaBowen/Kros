@@ -56,16 +56,16 @@ void SquareFence::SetHighlighted(bool highlighted)
 	mEdgeY1->SetHighlighted(highlighted);
 }
 
-optional<vec<bool, 3>> SquareFence::GetCornerInfo(const shared_ptr<Entity> &corner) const
+optional<vec<bool, 3>> SquareFence::GetCornerInfo(Entity *corner) const
 {
-	if (corner == mCornerX0Y0)
-		return {{{0, 0, 0}}};
-	else if (corner == mCornerX0Y1)
-		return {{{0, 1, 0}}};
-	else if (corner == mCornerX1Y0)
-		return {{{1, 0, 0}}};
-	else if (corner == mCornerX1Y1)
-		return {{{1, 1, 0}}};
+	if (corner == mCornerX0Y0.get())
+		return vec<bool, 3>{ 0, 0, 0 };
+	else if (corner == mCornerX0Y1.get())
+		return vec<bool, 3>{ 0, 1, 0 };
+	else if (corner == mCornerX1Y0.get())
+		return vec<bool, 3>{ 1, 0, 0 };
+	else if (corner == mCornerX1Y1.get())
+		return vec<bool, 3>{ 1, 1, 0 };
 
 	return nullopt;
 }

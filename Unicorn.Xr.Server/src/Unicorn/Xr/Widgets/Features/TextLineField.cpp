@@ -36,7 +36,7 @@ TextLineField::TextLineField(const utf8 &name, const shared_ptr<Source<utf8>> &s
 	GetOgreText()->SetMultiline(false);
 }
 
-void TextLineField::MoveCaret(const shared_ptr<TextCaret> &caret, ContentDirection direction, TextUnit unit)
+void TextLineField::MoveCaret(TextCaret *caret, ContentDirection direction, TextUnit unit)
 {
 	switch (direction.Axis)
 	{

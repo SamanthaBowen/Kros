@@ -16,9 +16,9 @@ SliderTrackSegment::SliderTrackSegment(Flow::ContentAxis axis) :
 	Widget("Slider Track Segment"),
 	mAxis(axis),
 	mLength(0),
-	mBack(AddChild(yield_shared(new Plane(Material::Inert, true)))),
-	mEdge0(AddChild(yield_shared(new Plane(Material::Inert, true)))),
-	mEdge1(AddChild(yield_shared(new Plane(Material::Inert, true))))
+	mBack(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mEdge0(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mEdge1(AddChildUnowned(make_unique<Plane>(Material::Inert, true)))
 {
 }
 

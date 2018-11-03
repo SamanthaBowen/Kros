@@ -41,9 +41,9 @@ namespace Widgets
 
 				Flow::ContentAxis mAxis;
 				Geometry::Length mLength;
-				std::shared_ptr<Xr::detail::Parts::Plane> mBack;
-				std::shared_ptr<Xr::detail::Parts::Plane> mEdge0;
-				std::shared_ptr<Xr::detail::Parts::Plane> mEdge1;
+				std::unique_ptr<Xr::detail::Parts::Plane> mBack;
+				std::unique_ptr<Xr::detail::Parts::Plane> mEdge0;
+				std::unique_ptr<Xr::detail::Parts::Plane> mEdge1;
 
 				virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 

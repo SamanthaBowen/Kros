@@ -30,9 +30,9 @@ TextCaret::TextCaret
 	mViewer(viewer),
 	mText(textFeature),
 	mTextPosition(mText->GetCaretTextPosition(spacePosition)),
-	mCube(AddChild(yield_shared(new Cube(Material::Regular))))
+	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular)))
 {
-	mText->AddCaret(static_pointer_cast<TextCaret>(shared_from_this()));
+	mText->AddCaret(this);
 	OnTextPositionChanged();
 }
 
@@ -46,9 +46,9 @@ TextCaret::TextCaret
 	mViewer(viewer),
 	mText(textFeature),
 	mTextPosition(textPosition),
-	mCube(AddChild(yield_shared(new Cube(Material::Regular))))
+	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular)))
 {
-	mText->AddCaret(static_pointer_cast<TextCaret>(shared_from_this()));
+	mText->AddCaret(this);
 	OnTextPositionChanged();
 }
 
@@ -59,7 +59,8 @@ bool TextCaret::GetGrabTargetable() const
 
 void TextCaret::RemoveSelf()
 {
-	mText->RemoveCaret(static_pointer_cast<TextCaret>(shared_from_this()));
+	// TODO: Does this need to be called by the destructor?
+	mText->RemoveCaret(this);
 }
 
 shared_ptr<Viewer> TextCaret::GetViewer() const
@@ -85,7 +86,7 @@ void TextCaret::MoveTo(const Utils::Text::any_text_iterator &textPosition)
 
 void TextCaret::Move(ContentDirection direction, TextUnit unit)
 {
-	mText->MoveCaret(static_pointer_cast<TextCaret>(shared_from_this()), direction, unit);
+	mText->MoveCaret(this, direction, unit);
 }
 
 void TextCaret::Offset(segment_type segmentType, ssize_t amount)
@@ -166,9 +167,9 @@ void TextCaret::StartAttachedSelection()
 {
 	if (!mSelection)
 	{
-		const auto otherCaret = yield_shared(new TextCaret(mViewer, mText, mTextPosition));
+		mSecondaryCaret = make_unique<TextCaret>(mViewer, mText, mTextPosition);
 
-		mSelection = yield_shared(new TextSelection(static_pointer_cast<TextCaret>(shared_from_this()), otherCaret));
+		mSelection = make_unique<TextSelection>(this, mSecondaryCaret.get()));
 		mText->AddSelection(mSelection);
 	}
 }
@@ -187,6 +188,7 @@ void TextCaret::StopAttachedSelection()
 
 		mText->RemoveSelection(mSelection);
 		mSelection = nullptr;
+		mSecondaryCaret = nullptr;
 	}
 }
 
@@ -209,9 +211,9 @@ void TextCaret::HandleGrabStarted(const shared_ptr<Grab> &grab)
 			if (!mSelection)
 				StartAttachedSelection();
 			else
-				mSelection->GetOppositeCaret(static_pointer_cast<TextCaret>(shared_from_this()))->MoveTo(mTextPosition);
+				mSelection->GetOppositeCaret(this)->MoveTo(mTextPosition);
 
-			mSelection->GetOppositeCaret(static_pointer_cast<TextCaret>(shared_from_this()))->AttachGrab(grab);
+			mSelection->GetOppositeCaret(this)->AttachGrab(grab);
 		}
 		else
 			AttachGrab(grab);

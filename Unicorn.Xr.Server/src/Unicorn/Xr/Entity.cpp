@@ -235,11 +235,6 @@ bool Entity::RemoveChild(Entity *child)
 		return false;
 }
 
-bool Entity::RemoveChild(shared_ptr<Entity> child)
-{
-	return RemoveChild(child.get());
-}
-
 void Entity::SetName(const utf8 &name)
 {
 	if (mName != name)

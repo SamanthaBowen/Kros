@@ -16,21 +16,17 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 
-RulerInfo RulerEdge::CreateRuler()
+unique_ptr<RulerEdge> RulerEdge::CreateRuler()
 {
 	RulerInfo ruler;
 
-	auto end0 = make_shared<RulerEnd>();
-	auto end1 = make_shared<RulerEnd>();
+	auto end0 = unique_ptr(new RulerEnd());
+	auto end1 = unique_ptr(new RulerEnd());
 
 	end0->mOpposite = end1;
 	end1->mOpposite = end0;
 
-	ruler.Edge = make_shared<RulerEdge>(end0, end1);
-	ruler.End0 = end0;
-	ruler.End1 = end1;
-
-	return ruler;
+	return make_unique<RulerEdge>(move(end0), move(end1));
 }
 
 RulerEdge::RulerEdge(const shared_ptr<RulerEnd> &end0, const shared_ptr<RulerEnd> &end1) :

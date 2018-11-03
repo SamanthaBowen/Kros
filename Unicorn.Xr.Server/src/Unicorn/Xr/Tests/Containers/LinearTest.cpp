@@ -50,31 +50,31 @@ LinearTest::LinearTest() :
 
 	AddChild(superspace);
 
-	auto space0 = superspace->AddWidget(yield_shared(new LinearSpace()));
+	auto space0 = superspace->AddWidget(make_shared<LinearSpace>());
 	space0->SetAllowUserArrangement(true);
 	space0->SetPose({ 0.0*m, 0.0*m, -0.5*m }, identity_quat<double>());
-	space0->AddWidget(yield_shared(new Label("", "Space 0")), LinearSpace::AlongSizeMode::MaximizedManual);
-	space0->AddWidget(yield_shared(new Label("", "1")), LinearSpace::AlongSizeMode::Preferred);
-	space0->AddWidget(yield_shared(new Label("", "2")), LinearSpace::AlongSizeMode::MaximizedManual);
+	space0->AddWidget(make_shared<Label>("", "Space 0"), LinearSpace::AlongSizeMode::MaximizedManual);
+	space0->AddWidget(make_shared<Label>("", "1"), LinearSpace::AlongSizeMode::Preferred);
+	space0->AddWidget(make_shared<Label>("", "2"), LinearSpace::AlongSizeMode::MaximizedManual);
 	space0->SetIsAutoSized(false);
 	space0->SetSize(0.25*m, 0.25*m, 0.25*m);
 
-	auto space1 = superspace->AddWidget(yield_shared(new LinearSpace(ContentDirection::Next)));
+	auto space1 = superspace->AddWidget(make_shared<LinearSpace>(ContentDirection::Next));
 	space1->SetPose({ 0.5*m, 0.0*m, 0.0*m }, roty_quat(-acos(0.0)));
-	space1->AddWidget(yield_shared(new Label("", "0")));
-	space1->AddWidget(yield_shared(new Label("", "Space 1")));
-	space1->AddWidget(yield_shared(new Label("", "2")));
+	space1->AddWidget(make_shared<Label>("", "0"));
+	space1->AddWidget(make_shared<Label>("", "Space 1"));
+	space1->AddWidget(make_shared<Label>("", "2"));
 
-	auto panel0 = superspace->AddWidget(yield_shared(new LinearPanel(ContentDirection::Next)));
+	auto panel0 = superspace->AddWidget(make_shared<LinearSpace>(ContentDirection::Next));
 	panel0->SetAllowUserArrangement(true);
 	panel0->SetPose({ -0.5*m, 0.0*m, 0.0*m }, roty_quat(acos(0.0)));
-	panel0->AddWidget(yield_shared(new Label("", "Panel 0")));
-	panel0->AddWidget(yield_shared(new Label("", "1")));
-	panel0->AddWidget(yield_shared(new Label("", "2")));
+	panel0->AddWidget(make_shared<Label>("", "Panel 0"));
+	panel0->AddWidget(make_shared<Label>("", "1"));
+	panel0->AddWidget(make_shared<Label>("", "2"));
 
-	auto panel1 = superspace->AddWidget(yield_shared(new LinearPanel()));
+	auto panel1 = superspace->AddWidget(make_shared<LinearSpace>());
 	panel1->SetPose({ 0.0*m, 0.0*m, 0.5*m }, roty_quat(2*acos(0.0)));
-	panel1->AddWidget(yield_shared(new Label("", "0")));
-	panel1->AddWidget(yield_shared(new Label("", "Panel 1")));
-	panel1->AddWidget(yield_shared(new Label("", "2")));
+	panel1->AddWidget(make_shared<Label>("", "0"));
+	panel1->AddWidget(make_shared<Label>("", "Panel 1"));
+	panel1->AddWidget(make_shared<Label>("", "2"));
 }

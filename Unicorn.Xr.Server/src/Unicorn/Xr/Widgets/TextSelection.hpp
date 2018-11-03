@@ -31,18 +31,18 @@ namespace Widgets
 		friend class Features::TextFeatureBase;
 
 		public:
-			TextSelection(const std::shared_ptr<TextCaret> &caret0, const std::shared_ptr<TextCaret> &caret1);
+			TextSelection(TextCaret *caret0, TextCaret *caret1);
 
 			Utils::Text::any_text GetSelected() const;
 			void DeleteSelected();
-			std::array<std::shared_ptr<TextCaret>, 2> GetAttachedCarets();
-			std::shared_ptr<TextCaret> GetOppositeCaret(const std::shared_ptr<TextCaret> &other);
+			std::array<TextCaret*, 2> GetAttachedCarets();
+			TextCaret *GetOppositeCaret(TextCaret *other);
 		private:
 			boost::signals2::scoped_connection mCaret0Moved;
 			boost::signals2::scoped_connection mCaret1Moved;
 
-			std::shared_ptr<TextCaret> mCaret0;
-			std::shared_ptr<TextCaret> mCaret1;
+			TextCaret *mCaret0;
+			TextCaret *mCaret1;
 			bool mSelectedAll;
 
 			std::deque<std::unique_ptr<TextSelectionSpan>> mSpans;

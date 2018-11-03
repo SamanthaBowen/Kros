@@ -47,7 +47,7 @@ namespace Widgets
 			private:
 				boost::signals2::signal<void ()> mGrabDetached;
 
-				std::shared_ptr<Xr::detail::Parts::Cube> mCube;
+				std::unique_ptr<Xr::detail::Parts::Cube> mCube;
 
 				bool mIsEnabled;
 				Flow::ContentAxis mAxis;

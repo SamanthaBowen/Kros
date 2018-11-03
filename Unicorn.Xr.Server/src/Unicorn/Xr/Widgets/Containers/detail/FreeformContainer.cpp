@@ -33,7 +33,7 @@ FreeformContainer<BaseContainer>::~FreeformContainer()
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget, bool keepBox)
+void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, bool keepBox)
 {
 	constexpr auto zeroLen = Length::from_value(0);
 
@@ -131,7 +131,7 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widge
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode sizeMode)
+void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, SizeMode sizeMode)
 {
 	// TODO: Exception if Size Mode is not manual but widget is not Auto Sized.
 
@@ -147,7 +147,7 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widge
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget, const Box &box)
+void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, const Box &box)
 {
 	BaseContainer::AddWidgetInternal(widget);
 	mWidgetInfos.emplace(widget, WidgetInfo(SizeMode::Manual));
@@ -159,7 +159,7 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widge
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::RemoveWidget(const std::shared_ptr<Widget> &widget)
+void FreeformContainer<BaseContainer>::RemoveWidget(Widget *widget)
 {
 	mWidgetInfos.erase(widget);
 	BaseContainer::RemoveWidgetInternal(widget);
@@ -167,7 +167,7 @@ void FreeformContainer<BaseContainer>::RemoveWidget(const std::shared_ptr<Widget
 }
 
 template <typename BaseContainer>
-typename FreeformContainer<BaseContainer>::SizeMode FreeformContainer<BaseContainer>::GetWidgetSizeMode(const shared_ptr<Widget> &widget) const
+typename FreeformContainer<BaseContainer>::SizeMode FreeformContainer<BaseContainer>::GetWidgetSizeMode(Widget *widget) const
 {
 	return mWidgetInfos.at(widget).SizeMode;
 }
@@ -200,7 +200,7 @@ namespace
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::SetWidgetSizeMode(const shared_ptr<Widget> &widget, SizeMode sizeMode)
+void FreeformContainer<BaseContainer>::SetWidgetSizeMode(Widget *widget, SizeMode sizeMode)
 {
 	if (sizeMode != SizeMode::Manual && widget->GetIsAutoSized())
 		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
@@ -221,20 +221,20 @@ void FreeformContainer<BaseContainer>::HandleSizeChanged(const Size &oldSize, co
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::HandleWidgetSizeSpecsChanged(const shared_ptr<Widget> &widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
+void FreeformContainer<BaseContainer>::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
 {
 	UpdateWidgetSize(widget);
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(const shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized)
+void FreeformContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
 {
 	if (!newIsAutoSized)
 		SetWidgetSizeMode(widget, SizeMode::Manual);
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::HandleWidgetMovedOrResized(const shared_ptr<Widget> &widget, const Box &oldArragementBox, const Box &newArrangementBox)
+void FreeformContainer<BaseContainer>::HandleWidgetMovedOrResized(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
 {
 	if (!BaseContainer::GetCompartment(widget)->GetGrabbed())
 	{
@@ -244,14 +244,14 @@ void FreeformContainer<BaseContainer>::HandleWidgetMovedOrResized(const shared_p
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::HandleWidgetReleased(const std::shared_ptr<Widget> &widget)
+void FreeformContainer<BaseContainer>::HandleWidgetReleased(Widget *widget)
 {
 	ConstrainWidget(widget);
 	UpdateSizeSpecs();
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::ConstrainWidget(const std::shared_ptr<Widget> &widget)
+void FreeformContainer<BaseContainer>::ConstrainWidget(Widget *widget)
 {
 	constexpr auto zeroLength = Length::from_value(0);
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
@@ -374,7 +374,7 @@ void FreeformContainer<BaseContainer>::UpdateSizeSpecs()
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::UpdateWidgetRules(const shared_ptr<Widget> &widget)
+void FreeformContainer<BaseContainer>::UpdateWidgetRules(Widget *widget)
 {
 	BaseContainer::SetWidgetProgrammerMovable(widget, true);
 	BaseContainer::SetWidgetUserMovable(widget, true);
@@ -395,7 +395,7 @@ void FreeformContainer<BaseContainer>::UpdateWidgetRules(const shared_ptr<Widget
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::UpdateWidgetSize(const shared_ptr<Widget> &widget)
+void FreeformContainer<BaseContainer>::UpdateWidgetSize(Widget *widget)
 {
 	switch (GetWidgetSizeMode(widget))
 	{
@@ -410,20 +410,8 @@ void FreeformContainer<BaseContainer>::UpdateWidgetSize(const shared_ptr<Widget>
 	throw invalid_argument("Internal Unicorn Error: Invalid enum value.");
 }
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
-{
-namespace detail
+namespace Unicorn::Xr::Widgets::Containers::detail
 {
 	template class FreeformContainer<Panel>;
 	template class FreeformContainer<Space>;
-}
-}
-}
-}
 }

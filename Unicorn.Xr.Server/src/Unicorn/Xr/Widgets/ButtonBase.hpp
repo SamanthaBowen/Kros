@@ -4,93 +4,80 @@
 #include <memory>
 #include <unordered_map>
 
-#include "../Flow/ContentAlignment.hpp"
+#include "Unicorn/Xr/detail/Parts/Plane.hpp"
+#include "Unicorn/Xr/Flow/ContentAlignment.hpp"
 
 #include "Widget.hpp"
+#include "detail/ButtonBlock.hpp"
 #include "Containers/FilledSpace.hpp"
 
-namespace Unicorn
+namespace Unicorn::Xr::Widgets
 {
-namespace Xr
-{
-	namespace detail::Basics
+	class ButtonBase :
+		public Widget
 	{
-		class Plane;
-	}
+		public:
+			ButtonBase();
 
-	namespace Widgets
+			Widget *GetFaceWidget() const;
+			void SetFaceWidget(Widget *faceWidget);
+			void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
+
+			bool GetIsHighlighted() const;
+			void SetIsHighlighted(bool isHighlighted);
+
+			Geometry::Length GetMaxTravel() const;
+			void SetMaxTravel(Geometry::Length maxTravel);
+
+			template <typename Func>
+			boost::signals2::connection AddTravelRatioChangedHandler(Func &&func) { return mTravelRatioChanged.connect(func); }
+
+			template <typename Func>
+			boost::signals2::connection AddPressedHandler(Func &&func) { return mPressed.connect(func); }
+
+			template <typename Func>
+			boost::signals2::connection AddReleasedHandler(Func &&func) { return mReleased.connect(func); }
+		protected:
+			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
+			virtual void HandleTravelRatioChanged(double oldTravelRatio, double newTravelRatio);
+			virtual void HandlePressed();
+			virtual void HandleReleased();
+		private:
+			bool mIsPressed;
+
+			boost::signals2::signal<void (double oldTravelRatio, double newTravelRatio)> mTravelRatioChanged;
+			boost::signals2::signal<void ()> mPressed;
+			boost::signals2::signal<void ()> mReleased;
+
+			Geometry::Length mMaxTravel;
+
+			std::unique_ptr<detail::ButtonBlock> mBlock;
+			std::unique_ptr<Xr::detail::Parts::Plane> mPlaneTop;
+			std::unique_ptr<Xr::detail::Parts::Plane> mPlaneLeft;
+			std::unique_ptr<Xr::detail::Parts::Plane> mPlaneRight;
+			std::unique_ptr<Xr::detail::Parts::Plane> mPlaneBottom;
+			std::unique_ptr<Xr::detail::Parts::Plane> mPlaneBack;
+
+			std::unique_ptr<Containers::FilledSpace> mFaceWidgetContainer;
+			Widget *mFaceWidget;
+
+			boost::signals2::scoped_connection mBlockPoseChangedConnection;
+			boost::signals2::scoped_connection mFaceWidgetSizeSpecsChangedConnection;
+			boost::signals2::scoped_connection mFaceWidgetSizeChangedConnection;
+
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
+			virtual void HandleThemeChanged() override;
+			void HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose);
+			void UpdateFaceWidgetPose();
+			void UpdateFaceWidgetSize();
+			void UpdateParts(bool cancelPush);
+			void UpdateSizeSpecs();
+	};
+
+	inline Widget *ButtonBase::GetFaceWidget() const
 	{
-		namespace detail
-		{
-			class ButtonBlock;
-		}
-
-		class ButtonBase :
-			public Widget
-		{
-			public:
-				ButtonBase();
-
-				Widget *GetFaceWidget() const;
-				void SetFaceWidget(Widget *faceWidget);
-
-				bool GetIsHighlighted() const;
-				void SetIsHighlighted(bool isHighlighted);
-
-				Geometry::Length GetMaxTravel() const;
-				void SetMaxTravel(Geometry::Length maxTravel);
-
-				template <typename Func>
-				boost::signals2::connection AddTravelRatioChangedHandler(Func &&func) { return mTravelRatioChanged.connect(func); }
-
-				template <typename Func>
-				boost::signals2::connection AddPressedHandler(Func &&func) { return mPressed.connect(func); }
-
-				template <typename Func>
-				boost::signals2::connection AddReleasedHandler(Func &&func) { return mReleased.connect(func); }
-			protected:
-				virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
-				virtual void HandleTravelRatioChanged(double oldTravelRatio, double newTravelRatio);
-				virtual void HandlePressed();
-				virtual void HandleReleased();
-			private:
-				bool mIsPressed;
-
-				boost::signals2::signal<void (double oldTravelRatio, double newTravelRatio)> mTravelRatioChanged;
-				boost::signals2::signal<void ()> mPressed;
-				boost::signals2::signal<void ()> mReleased;
-
-				Geometry::Length mMaxTravel;
-
-				std::shared_ptr<detail::ButtonBlock> mBlock;
-				std::shared_ptr<Xr::detail::Parts::Plane> mPlaneTop;
-				std::shared_ptr<Xr::detail::Parts::Plane> mPlaneLeft;
-				std::shared_ptr<Xr::detail::Parts::Plane> mPlaneRight;
-				std::shared_ptr<Xr::detail::Parts::Plane> mPlaneBottom;
-				std::shared_ptr<Xr::detail::Parts::Plane> mPlaneBack;
-
-				std::shared_ptr<Containers::FilledSpace> mFaceWidgetContainer;
-				Widget *mFaceWidget;
-
-				boost::signals2::scoped_connection mBlockPoseChangedConnection;
-				boost::signals2::scoped_connection mFaceWidgetSizeSpecsChangedConnection;
-				boost::signals2::scoped_connection mFaceWidgetSizeChangedConnection;
-
-				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
-				virtual void HandleThemeChanged() override;
-				void HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose);
-				void UpdateFaceWidgetPose();
-				void UpdateFaceWidgetSize();
-				void UpdateParts(bool cancelPush);
-				void UpdateSizeSpecs();
-		};
-
-		inline Widget *ButtonBase::GetFaceWidget() const
-		{
-			return mFaceWidget;
-		}
+		return mFaceWidget;
 	}
-}
 }
 
 #endif

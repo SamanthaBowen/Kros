@@ -96,8 +96,9 @@ namespace Unicorn::Xr
 				std::shared_ptr<Viewer> mViewer;
 				std::shared_ptr<Features::TextFeatureBase> mText;
 				Utils::Text::any_text_iterator mTextPosition;
-				std::shared_ptr<detail::Parts::Cube> mCube;
-				std::shared_ptr<TextSelection> mSelection;
+				std::unique_ptr<detail::Parts::Cube> mCube;
+				std::unique_ptr<TextSelection> mSelection;
+				std::unique_ptr<TextCaret> mSecondaryCaret;
 
 				std::shared_ptr<Gestures::RelativeGrab> mGrab;
 				boost::signals2::connection mGrabUnmadeConnection;

@@ -44,7 +44,7 @@ RelativeGrab::RelativeGrab(const shared_ptr<Grab> &absolute, Entity *origin) :
 		);
 }
 
-shared_ptr<Entity> RelativeGrab::GetTarget() const
+Entity *RelativeGrab::GetTarget() const
 {
 	return mAbsolute->GetTarget();
 }

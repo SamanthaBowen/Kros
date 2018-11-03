@@ -92,7 +92,8 @@ bool Grab::PropagateImpl(Entity *entity)
 
 		if (entity->GetGrabTargetable())
 		{
-			mGrabbedEntity = entity->shared_from_this();
+			mGrabbedEntity = entity;
+			mGrabbedEntityDestroyedConnection = entity->AddDestroyedHandler([this]() { mGrabbedEntity = nullptr; });
 			Target(entity);
 			return true;
 		}

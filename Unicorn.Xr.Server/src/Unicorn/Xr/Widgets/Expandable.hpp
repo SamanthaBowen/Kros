@@ -18,6 +18,7 @@ namespace Widgets
 		public Widget
 	{
 		public:
+			// TODO: Use unique_ptr?
 			using WidgetFactory = std::shared_ptr<Widget>();
 
 			Expandable
@@ -33,7 +34,7 @@ namespace Widgets
 		private:
 			Sources::WrapperSource<bool> mExpandedSource;
 
-			std::shared_ptr<Containers::LinearPanel> mPanel;
+			std::unique_ptr<Containers::LinearPanel> mPanel;
 			std::shared_ptr<Features::ToggleButton> mExpandButton;
 			std::shared_ptr<Widget> mExpanded;
 			std::function<WidgetFactory> mPreviewFactory;

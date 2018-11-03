@@ -32,7 +32,7 @@ namespace Features
 			{
 			}
 		protected:
-			virtual void MoveCaret(const std::shared_ptr<TextCaret> &caret, Flow::ContentDirection direction, Input::TextUnit unit) override;
+			virtual void MoveCaret(TextCaret *caret, Flow::ContentDirection direction, Input::TextUnit unit) override;
 
 			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 			virtual void HandlePreferredSizeChanged(const Geometry::Size &oldPreferredSize, const Geometry::Size &newPreferredSize) override;

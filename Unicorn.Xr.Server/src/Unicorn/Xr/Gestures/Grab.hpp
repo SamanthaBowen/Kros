@@ -35,7 +35,8 @@ namespace Unicorn::Xr::Gestures
 
 			Grab(const std::shared_ptr<Viewer> &viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
 		private:
-			std::shared_ptr<Entity> mGrabbedEntity;
+			Entity *mGrabbedEntity;
+			boost::signals2::scoped_connection mGrabbedEntityDestroyedConnection;
 
 			virtual void InjectInto(Entity *entity) override;
 			bool PropagateImpl(Entity *entity);

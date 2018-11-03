@@ -208,7 +208,7 @@ namespace Xr
 				int mPointingCount;
 				int mTouchCount;
 
-				std::shared_ptr<detail::Parts::WireCube> mDebugSizeBox;
+				std::unique_ptr<detail::Parts::WireCube> mDebugSizeBox;
 
 				using Entity::OnSpecifiedFlowChange;
 				using Entity::SetGestureBoundingBox;

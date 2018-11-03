@@ -20,13 +20,6 @@ namespace Xr
 		class RulerEnd;
 		class RulerEdge;
 
-		struct RulerInfo
-		{
-			std::shared_ptr<RulerEdge> Edge;
-			std::shared_ptr<RulerEnd> End0;
-			std::shared_ptr<RulerEnd> End1;
-		};
-
 		// TODO: Ruler Entity
 		// TODO: Movable Ruler
 		// TODO: Movable Ruler Ends
@@ -35,19 +28,19 @@ namespace Xr
 			public Widget
 		{
 			public:
-				static RulerInfo CreateRuler();
+				static std::unique_ptr<RulerEdge> CreateRuler();
 
-				std::pair<std::shared_ptr<RulerEnd>, std::shared_ptr<RulerEnd>> GetEnds();
+				std::pair<RulerEnd*, RulerEnd*> GetEnds();
 			protected:
 				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 				virtual void HandleThemeChanged() override;
 			private:
 				std::unique_ptr<detail::Parts::Cube> mCube;
 
-				std::weak_ptr<RulerEnd> mEnd0;
-				std::weak_ptr<RulerEnd> mEnd1;
+				std::unique_ptr<RulerEnd> mEnd0;
+				std::unique_ptr<RulerEnd> mEnd1;
 
-				RulerEdge(const std::shared_ptr<RulerEnd> &end0, const std::shared_ptr<RulerEnd> &end1);
+				RulerEdge(std::unique_ptr<RulerEnd> &&end0, std::unique_ptr<RulerEnd> &&end1);
 
 				void Update();
 		};

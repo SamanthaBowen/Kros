@@ -21,13 +21,13 @@ SliderTrackTick::SliderTrackTick(Flow::ContentAxis axis) :
 	Widget("Slider Track Tick"),
 	mAxis(axis),
 	mWidth(Length::from_value(0)),
-	mTop(AddChild(yield_shared(new Plane(Material::Inert, true)))),
-	mTopLeft(AddChild(yield_shared(new Plane(Material::Inert, true)))),
-	mTopRight(AddChild(yield_shared(new Plane(Material::Inert, true)))),
-	mBack(AddChild(yield_shared(new Plane(Material::Inert, true)))),
-	mBottomLeft(AddChild(yield_shared(new Plane(Material::Inert, true)))),
-	mBottomRight(AddChild(yield_shared(new Plane(Material::Inert, true)))),
-	mBottom(AddChild(yield_shared(new Plane(Material::Inert, true))))
+	mTop(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mTopLeft(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mTopRight(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mBack(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mBottomLeft(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mBottomRight(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mBottom(AddChildUnowned(make_unique<Plane>(Material::Inert, true)))
 {
 }
 

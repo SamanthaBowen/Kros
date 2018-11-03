@@ -64,7 +64,7 @@ Container *Widget::GetContainer()
 {
 	const auto container = dynamic_cast<Container*>(GetParent());
 
-	if (container && container->mWidgetInfos.count(static_pointer_cast<Widget>(shared_from_this())))
+	if (container && container->mWidgetInfos.count(this))
 		return container;
 	else
 		return nullptr;
@@ -74,7 +74,7 @@ void Widget::SetPose(const Pose &pose)
 {
 	if (auto container = GetContainer())
 	{
-		auto movable = container->GetWidgetProgrammerMovable(static_pointer_cast<Widget>(shared_from_this()));
+		auto movable = container->GetWidgetProgrammerMovable(this);
 
 		if (!movable)
 			throw logic_error("Widget's Container does not allow moving of Widget.");
@@ -100,7 +100,7 @@ void Widget::SetSize(const vec<Length, 3> &size)
 {
 	if (auto container = GetContainer())
 	{
-		auto resizable = container->GetWidgetProgrammerResizableDimensions(static_pointer_cast<Widget>(shared_from_this()));
+		auto resizable = container->GetWidgetProgrammerResizableDimensions(this);
 
 		if (!X(resizable) || !Y(resizable) || !Z(resizable))
 			throw logic_error("Widget's Container does not allow resizing of Widget along certain dimensions.");
@@ -118,7 +118,7 @@ void Widget::SetSize(optional<Length> width, optional<Length> height, optional<L
 {
 	if (auto container = GetContainer())
 	{
-		auto resizable = container->GetWidgetProgrammerResizableDimensions(static_pointer_cast<Widget>(shared_from_this()));
+		auto resizable = container->GetWidgetProgrammerResizableDimensions(this);
 
 		if
 		(
@@ -374,10 +374,10 @@ void Widget::SetDebugSizeBoxVisible(bool debugSizeBoxVisible)
 	{
 		if (!mDebugSizeBox)
 		{
-			mDebugSizeBox = yield_shared(new WireCube(Material::Green));
+			mDebugSizeBox = make_unique<WireCube>(Material::Green);
 			mDebugSizeBox->SetSize(mSize);
 
-			AddChild(mDebugSizeBox);
+			AddChildUnowned(mDebugSizeBox);
 		}
 	}
 	else

@@ -134,17 +134,17 @@ namespace Widgets
 				virtual std::shared_ptr<Compartment> CreateCompartment(Widget *widget) const = 0;
 				void UpdateCompartment(Widget *widget, const std::shared_ptr<Compartment> &compartment);
 
-				virtual void HandleWidgetSizeSpecsChanged(const std::shared_ptr<Widget> &widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangmentSizeSpecs) {}
-				virtual void HandleWidgetIsAutoSizedChanged(const std::shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized) {}
-				virtual void HandleWidgetMovedOrResized(const std::shared_ptr<Widget> &widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) {}
-				virtual void HandleWidgetGrabbed(const std::shared_ptr<Widget> &widget) {}
-				virtual void HandleWidgetReleased(const std::shared_ptr<Widget> &widget) {}
+				virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangmentSizeSpecs) {}
+				virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) {}
+				virtual void HandleWidgetMovedOrResized(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) {}
+				virtual void HandleWidgetGrabbed(Widget *widget) {}
+				virtual void HandleWidgetReleased(Widget *widget) {}
 
-				void OnCompartmentMoved(const std::shared_ptr<Widget> &widget, const Pose &oldPose, const Pose &newPose);
-				void OnCompartmentResized(const std::shared_ptr<Widget> &widget, const Geometry::Size &oldSize, const Geometry::Size &newSize);
-				void OnCompartmentSizeSpecsChanged(const std::shared_ptr<Widget> &widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs);
-				void OnCompartmentIsAutoSizedChanged(const std::shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized);
-				void OnCompartmentGrabbedChanged(const std::shared_ptr<Widget> &widget, bool grabbed);
+				void OnCompartmentMoved(Widget *widget, const Pose &oldPose, const Pose &newPose);
+				void OnCompartmentResized(Widget *widget, const Geometry::Size &oldSize, const Geometry::Size &newSize);
+				void OnCompartmentSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs);
+				void OnCompartmentIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized);
+				void OnCompartmentGrabbedChanged(Widget *widget, bool grabbed);
 		};
 
 		inline void Container::SetWidgetProgrammerResizableDimensions(const std::shared_ptr<Widget> &widget, bool x, bool y, bool z)

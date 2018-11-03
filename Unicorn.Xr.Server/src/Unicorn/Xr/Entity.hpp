@@ -220,6 +220,13 @@ namespace Unicorn::Xr
 			}
 
 			template <typename T>
+			const std::unique_ptr<T> &AddChildUnowned(const std::unique_ptr<T> &child)
+			{
+				AddChildImpl(child.get());
+				return child;
+			}
+
+			template <typename T>
 			std::unique_ptr<T> &&AddChildUnowned(std::unique_ptr<T> &&child)
 			{
 				AddChildImpl(child.get());
@@ -228,6 +235,9 @@ namespace Unicorn::Xr
 
 			bool RemoveChild(Entity *child);
 			bool RemoveChild(std::shared_ptr<Entity> child);
+
+			template <typename W>
+			bool RemoveChild(const std::unique_ptr<W> &child);
 
 			template <typename Func>
 			boost::signals2::connection AddChildAddedHandler(Func &&func) { return mChildAdded.connect(func); }
@@ -401,6 +411,17 @@ namespace Unicorn::Xr
 	inline void Entity::SetOrientation(const boost::qvm::quat<double> &orientation)
 	{
 		SetPose(Pose(mPose.Position, orientation));
+	}
+
+	inline bool Entity::RemoveChild(std::shared_ptr<Entity> child)
+	{
+		return RemoveChild(child.get());
+	}
+
+	template <typename W>
+	inline bool Entity::RemoveChild(const std::unique_ptr<W> &child)
+	{
+		return RemoveChild(child.get());
 	}
 }
 

@@ -44,25 +44,25 @@ FreeformTest::FreeformTest() :
 	constexpr auto infLength =
 		Length::from_value(numeric_limits<double>::infinity());
 
-	auto superspace = yield_shared(new FreeformSpace());
+	auto superspace = make_shared<FreeformSpace>();
 	superspace->SetSize(infLength, infLength, infLength);
 	superspace->SetAllowUserArrangement(true);
 
 	AddChild(superspace);
 
-	auto space0 = superspace->AddWidget(yield_shared(new FreeformSpace()));
+	auto space0 = superspace->AddWidget(make_shared<FreeformSpace>());
 	space0->SetAllowUserArrangement(true);
 	space0->SetPose({ 0.0*m, 0.0*m, -0.5*m }, identity_quat<double>());
-	auto space0a = space0->AddWidget(yield_shared(new Label("space0a", "Space 0")));
-	auto space0m = space0->AddWidget(yield_shared(new Label("", "Manual")));
+	auto space0a = space0->AddWidget(make_shared<Label>("space0a", "Space 0"));
+	auto space0m = space0->AddWidget(make_shared<Label>("", "Manual"));
 	space0m->SetIsAutoSized(false);
 
-	auto space1 = superspace->AddWidget(yield_shared(new FreeformSpace()));
+	auto space1 = superspace->AddWidget(make_shared<FreeformSpace>());
 	space1->SetPose({ 0.5*m, 0.0*m, 0.0*m }, roty_quat(-acos(0.0)));
 	auto space1a = space1->AddWidget(yield_shared(new Label("", "Space 1")));
 	auto space1m = space1->AddWidget(yield_shared(new Label("", "Manual")));
 	space1m->SetIsAutoSized(false);
-	superspace->SetWidgetSizeMode(space1, FreeformSpace::SizeMode::Manual);
+	superspace->SetWidgetSizeMode(space1.get(), FreeformSpace::SizeMode::Manual);
 	space1->SetSize(0.125*m, 0.125*m, 0.125*m);
 
 	/*

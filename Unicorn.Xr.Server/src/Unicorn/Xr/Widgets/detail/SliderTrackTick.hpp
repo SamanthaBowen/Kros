@@ -42,13 +42,13 @@ namespace Widgets
 
 				Flow::ContentAxis mAxis;
 				Geometry::Length mWidth;
-				std::shared_ptr<Xr::detail::Parts::Plane> mTop;
-				std::shared_ptr<Xr::detail::Parts::Plane> mTopLeft;
-				std::shared_ptr<Xr::detail::Parts::Plane> mTopRight;
-				std::shared_ptr<Xr::detail::Parts::Plane> mBack;
-				std::shared_ptr<Xr::detail::Parts::Plane> mBottomLeft;
-				std::shared_ptr<Xr::detail::Parts::Plane> mBottomRight;
-				std::shared_ptr<Xr::detail::Parts::Plane> mBottom;
+				std::unique_ptr<Xr::detail::Parts::Plane> mTop;
+				std::unique_ptr<Xr::detail::Parts::Plane> mTopLeft;
+				std::unique_ptr<Xr::detail::Parts::Plane> mTopRight;
+				std::unique_ptr<Xr::detail::Parts::Plane> mBack;
+				std::unique_ptr<Xr::detail::Parts::Plane> mBottomLeft;
+				std::unique_ptr<Xr::detail::Parts::Plane> mBottomRight;
+				std::unique_ptr<Xr::detail::Parts::Plane> mBottom;
 
 				virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 

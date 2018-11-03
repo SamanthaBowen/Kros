@@ -19,7 +19,7 @@ namespace Fencing
 		public:
 			virtual void SetHighlighted(bool highlighted) = 0;
 
-			virtual std::optional<boost::qvm::vec<bool, 3>> GetCornerInfo(const std::shared_ptr<Entity> &corner) const = 0;
+			virtual std::optional<boost::qvm::vec<bool, 3>> GetCornerInfo(Entity *corner) const = 0;
 
 			template <typename Func>
 			boost::signals2::connection AddPieceGrabChangedHandler(Func &&func) { return mPieceGrabChanged.connect(func); }

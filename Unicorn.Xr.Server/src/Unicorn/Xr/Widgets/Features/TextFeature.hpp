@@ -54,12 +54,12 @@ namespace Widgets
 					mSuggestsCaret = suggestsCaret;
 				}
 
-				virtual void AddCaret(const std::shared_ptr<TextCaret> &caret) override
+				virtual void AddCaret(TextCaret *caret) override
 				{
 					mCarets.insert(Feature<Text>::AddChild(caret));
 				}
 
-				virtual void RemoveCaret(const std::shared_ptr<TextCaret> &caret) override
+				virtual void RemoveCaret(TextCaret *caret) override
 				{
 					Feature<Text>::RemoveChild(caret);
 					mCarets.erase(caret);
@@ -203,12 +203,12 @@ namespace Widgets
 				virtual void HandleInsert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) {}
 				virtual void HandleDelete(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) {}
 			private:
-				virtual void AddSelection(const std::shared_ptr<TextSelection> &selection) override
+				virtual void AddSelection(TextSelection *selection) override
 				{
 					Feature<Text>::AddChild(selection);
 				}
 
-				virtual void RemoveSelection(const std::shared_ptr<TextSelection> &selection) override
+				virtual void RemoveSelection(TextSelection *selection) override
 				{
 					Feature<Text>::RemoveChild(selection);
 				}

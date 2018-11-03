@@ -22,18 +22,16 @@ Expandable::Expandable
 ) :
 	Widget(name),
 	mExpandedSource(false),
-	mPanel(AddChild(yield_shared(new LinearPanel()))),
+	mPanel(AddChildUnowned(make_unique<LinearPanel>())),
 	mExpandButton
 	(
+		// TODO: Use unique_ptr.
 		mPanel->AddWidget
 		(
-			yield_shared
+			make_shared<ToggleButton>
 			(
-				new ToggleButton
-				(
-					"Expand/Collapse Toggle",
-					shared_ptr<Source<bool>>(&mExpandedSource, [](auto &&){})
-				)
+				"Expand/Collapse Toggle",
+				shared_ptr<Source<bool>>(&mExpandedSource, [](auto &&){})
 			)
 		)
 	),

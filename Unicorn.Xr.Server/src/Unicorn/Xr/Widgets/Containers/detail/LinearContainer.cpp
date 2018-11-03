@@ -55,19 +55,19 @@ LinearContainer<BaseContainer>::~LinearContainer()
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget)
+void LinearContainer<BaseContainer>::AddWidgetImpl(Widget *widget)
 {
 	AddWidgetImpl(widget, mWidgetsIndexed.size(), ContentAlignment::Center);
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget, size_t index)
+void LinearContainer<BaseContainer>::AddWidgetImpl(Widget *widget, size_t index)
 {
 	AddWidgetImpl(widget, index, ContentAlignment::Center);
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget> &widget, const ContentAlignment &alignment)
+void LinearContainer<BaseContainer>::AddWidgetImpl(Widget *widget, const ContentAlignment &alignment)
 {
 	AddWidgetImpl(widget, mWidgetsIndexed.size(), alignment);
 }
@@ -75,7 +75,7 @@ void LinearContainer<BaseContainer>::AddWidgetImpl(const std::shared_ptr<Widget>
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::AddWidgetImpl
 (
-	const shared_ptr<Widget> &widget,
+	Widget *widget,
 	size_t index,
 	const ContentAlignment &alignment
 )
@@ -95,7 +95,7 @@ void LinearContainer<BaseContainer>::AddWidgetImpl
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::AddWidgetImpl
 (
-	const shared_ptr<Widget> &widget,
+	Widget *widget,
 	AlongSizeMode alongSizeMode,
 	AcrossSizeMode acrossSizeMode
 )
@@ -106,7 +106,7 @@ void LinearContainer<BaseContainer>::AddWidgetImpl
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::AddWidgetImpl
 (
-	const shared_ptr<Widget> &widget,
+	Widget *widget,
 	const ContentAlignment &alignment,
 	AlongSizeMode alongSizeMode,
 	AcrossSizeMode acrossSizeMode
@@ -118,7 +118,7 @@ void LinearContainer<BaseContainer>::AddWidgetImpl
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::AddWidgetImpl
 (
-	const shared_ptr<Widget> &widget,
+	Widget *widget,
 	size_t index,
 	const ContentAlignment &alignment,
 	AlongSizeMode alongSizeMode,
@@ -163,7 +163,7 @@ void LinearContainer<BaseContainer>::AddWidgetImpl
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::RemoveWidget(const shared_ptr<Widget> &widget)
+void LinearContainer<BaseContainer>::RemoveWidget(Widget *widget)
 {
 	if (mWidgetInfos.count(widget))
 	{
@@ -189,19 +189,19 @@ void LinearContainer<BaseContainer>::RemoveWidget(size_t index)
 }
 
 template <typename BaseContainer>
-inline shared_ptr<Widget> LinearContainer<BaseContainer>::GetWidgetByIndex(size_t index) const
+inline Widget *LinearContainer<BaseContainer>::GetWidgetByIndex(size_t index) const
 {
 	return mWidgetsIndexed[index];
 }
 
 template <typename BaseContainer>
-inline size_t LinearContainer<BaseContainer>::GetIndexOfWidget(const shared_ptr<Widget> &widget) const
+inline size_t LinearContainer<BaseContainer>::GetIndexOfWidget(const Widget *widget) const
 {
 	return mWidgetInfos.at(widget).Index;
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::SetIndexOfWidget(const shared_ptr<Widget> &widget, size_t index)
+void LinearContainer<BaseContainer>::SetIndexOfWidget(Widget *widget, size_t index)
 {
 	size_t index0 = mWidgetInfos.at(widget).Index;
 	size_t index1 = index;
@@ -214,20 +214,20 @@ void LinearContainer<BaseContainer>::SetIndexOfWidget(const shared_ptr<Widget> &
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::SetWidgetAlignment(const shared_ptr<Widget> &widget, const ContentAlignment &alignment)
+void LinearContainer<BaseContainer>::SetWidgetAlignment(Widget *widget, const ContentAlignment &alignment)
 {
 	mWidgetInfos.at(widget).Alignment = alignment;
 	UpdatePlacement();
 }
 
 template <typename BaseContainer>
-typename LinearContainer<BaseContainer>::AlongSizeMode LinearContainer<BaseContainer>::GetWidgetAlongSizeMode(const shared_ptr<Widget> &widget) const
+typename LinearContainer<BaseContainer>::AlongSizeMode LinearContainer<BaseContainer>::GetWidgetAlongSizeMode(Widget *widget) const
 {
 	return mWidgetInfos.at(widget).AlongSizeMode;
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::SetWidgetAlongSizeMode(const shared_ptr<Widget> &widget, AlongSizeMode alongSizeMode)
+void LinearContainer<BaseContainer>::SetWidgetAlongSizeMode(Widget *widget, AlongSizeMode alongSizeMode)
 {
 	if (!widget->GetIsAutoSized() && (alongSizeMode != AlongSizeMode::Manual))
 		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
@@ -239,13 +239,13 @@ void LinearContainer<BaseContainer>::SetWidgetAlongSizeMode(const shared_ptr<Wid
 }
 
 template <typename BaseContainer>
-typename LinearContainer<BaseContainer>::AcrossSizeMode LinearContainer<BaseContainer>::GetWidgetAcrossSizeMode(const shared_ptr<Widget> &widget) const
+typename LinearContainer<BaseContainer>::AcrossSizeMode LinearContainer<BaseContainer>::GetWidgetAcrossSizeMode(Widget *widget) const
 {
 	return mWidgetInfos.at(widget).AcrossSizeMode;
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::SetWidgetAcrossSizeMode(const shared_ptr<Widget> &widget, AcrossSizeMode acrossSizeMode)
+void LinearContainer<BaseContainer>::SetWidgetAcrossSizeMode(Widget *widget, AcrossSizeMode acrossSizeMode)
 {
 	if (!widget->GetIsAutoSized() && (acrossSizeMode != AcrossSizeMode::Manual))
 		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
@@ -302,7 +302,7 @@ void LinearContainer<BaseContainer>::HandleFlowChanged(const ContentFlow &oldFlo
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::HandleWidgetSizeSpecsChanged(const shared_ptr<Widget> &widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
+void LinearContainer<BaseContainer>::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
 {
 	UpdateSizeSpecs();
 
@@ -311,7 +311,7 @@ void LinearContainer<BaseContainer>::HandleWidgetSizeSpecsChanged(const shared_p
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(const shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized)
+void LinearContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
 {
 	if (oldIsAutoSized && !newIsAutoSized)
 	{
@@ -321,7 +321,7 @@ void LinearContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(const shared
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::HandleWidgetMovedOrResized(const shared_ptr<Widget> &widget, const Box &oldBox, const Box &newBox)
+void LinearContainer<BaseContainer>::HandleWidgetMovedOrResized(Widget *widget, const Box &oldBox, const Box &newBox)
 {
 	if (BaseContainer::GetCompartment(widget)->GetGrabbed())
 	{
@@ -388,10 +388,10 @@ namespace
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::HandleWidgetReleased(const shared_ptr<Widget> &widget)
+void LinearContainer<BaseContainer>::HandleWidgetReleased(Widget *widget)
 {
 	auto dir = GetDirection().GetUnitVec(BaseContainer::GetFlow());
-	multimap<Length, shared_ptr<Widget>> widgetsByL;
+	multimap<Length, Widget*> widgetsByL;
 
 	// Generate widget list ordered by Direction position.
 	for (auto &&widget : mWidgetsIndexed)
@@ -424,7 +424,7 @@ void LinearContainer<BaseContainer>::UpdatePlacement()
 	// TODO: Same code for isAnyWidgetGrabbed and NOT isAnyWidgetGrabbed.
 
 	const auto dir = GetDirection().GetUnitVec(BaseContainer::GetFlow());
-	multimap<Length, shared_ptr<Widget>> widgetsByL;
+	multimap<Length, Widget*> widgetsByL;
 	bool isAnyWidgetGrabbed = false;
 
 	// Generate ordered list of widgets based on Direction position, accumulate occupied along space, and check if any widget is grabbed.
@@ -446,12 +446,12 @@ void LinearContainer<BaseContainer>::UpdatePlacement()
 
 	if (isAnyWidgetGrabbed)
 	{
-		shared_ptr<Widget> widgetPrevious = nullptr;
+		Widget *widgetPrevious = nullptr;
 
 		for (auto itr = widgetsByL.begin(); itr != widgetsByL.end(); /* incremented during loop */)
 		{
 			auto &&widget = itr->second;
-			shared_ptr<Widget> widgetNext = nullptr;
+			Widget *widgetNext = nullptr;
 
 			if (++itr != widgetsByL.end())
 				widgetNext = itr->second;
@@ -543,7 +543,7 @@ void LinearContainer<BaseContainer>::UpdatePhysicalDirection()
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::UpdateWidgetReleasedSize(const shared_ptr<Widget> &widget, const Size &widgetSize)
+void LinearContainer<BaseContainer>::UpdateWidgetReleasedSize(Widget *widget, const Size &widgetSize)
 {
 	auto &widgetInfo = mWidgetInfos.at(widget);
 
@@ -578,8 +578,8 @@ void LinearContainer<BaseContainer>::UpdateAlongMaximizedWidgets()
 	const auto physicalDirection = GetDirection().GetPhysicalDirection(BaseContainer::GetFlow());
 
 	auto freeSpace = physicalDirection.GetAxisAlignedComponentOf(BaseContainer::GetSize());
-	vector<std::shared_ptr<Widget>> autoMaximizedWidgets;
-	vector<std::shared_ptr<Widget>> manualMaximizedWidgets;
+	vector<Widget*> autoMaximizedWidgets;
+	vector<Widget*> manualMaximizedWidgets;
 
 	// Calculate total free space for auto Maximized widgets and collect list of auto and manual Maximized widgets.
 	for (auto &&widgetInfoPair : mWidgetInfos)
@@ -854,7 +854,7 @@ void LinearContainer<BaseContainer>::UpdateSizeSpecs()
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::UpdateWidgetRules(const shared_ptr<Widget> &widget)
+void LinearContainer<BaseContainer>::UpdateWidgetRules(Widget *widget)
 {
 	const auto &widgetInfo = mWidgetInfos.at(widget);
 
@@ -891,7 +891,7 @@ void LinearContainer<BaseContainer>::UpdateWidgetRules(const shared_ptr<Widget> 
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::UpdateWidgetSize(const shared_ptr<Widget> &widget)
+void LinearContainer<BaseContainer>::UpdateWidgetSize(Widget *widget)
 {
 	auto &widgetInfo = mWidgetInfos.at(widget);
 

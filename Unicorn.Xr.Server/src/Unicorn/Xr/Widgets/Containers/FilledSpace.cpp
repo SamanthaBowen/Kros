@@ -127,23 +127,23 @@ void FilledSpace::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 		UpdateWidgetSize(widgetInfoPair.first);
 }
 
-void FilledSpace::HandleWidgetSizeSpecsChanged(const shared_ptr<Widget> &widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
+void FilledSpace::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
 {
 	UpdateWidgetSize(widget);
 }
 
-void FilledSpace::HandleWidgetIsAutoSizedChanged(const shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized)
+void FilledSpace::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
 {
 	if (!newIsAutoSized)
 		SetWidgetSizeMode(widget, SizeMode::Manual);
 }
 
-void FilledSpace::HandleWidgetMovedOrResized(const shared_ptr<Widget> &widget, const Box &oldArragementBox, const Box &newArrangementBox)
+void FilledSpace::HandleWidgetMovedOrResized(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
 {
 	UpdateSizeSpecs();
 }
 
-void FilledSpace::HandleWidgetReleased(const shared_ptr<Widget> &widget)
+void FilledSpace::HandleWidgetReleased(Widget *widget)
 {
 	// Widget should be immovable and non-resizable.
 }

@@ -16,6 +16,8 @@
 #include "Unicorn/Xr/Gestures/Grab.hpp"
 #include "Unicorn/Xr/Gestures/RelativeGrab.hpp"
 
+#include "Unicorn/Xr/Widgets/Features/RangeSlider.hpp"
+
 namespace Unicorn
 {
 namespace Xr
@@ -30,14 +32,7 @@ namespace Xr
 	{
 		class Widget;
 
-		namespace Features
-		{
-			class RangeSlider;
-		}
-
-		namespace Containers
-		{
-		namespace detail
+		namespace Containers::detail
 		{
 			template <typename BaseContainer>
 			class ScrollableContainer :
@@ -179,14 +174,14 @@ namespace Xr
 
 					virtual void HandleWidgetSizeSpecsChanged
 					(
-						const std::shared_ptr<Widget> &widget,
+						Widget *widget,
 						const SizeSpecs &oldArrangementSizeSpecs,
 						const SizeSpecs &newArrangementSizeSpecs
 					) override;
 
-					virtual void HandleWidgetIsAutoSizedChanged(const std::shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized) override;
-					virtual void HandleWidgetMovedOrResized(const std::shared_ptr<Widget> &widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
-					virtual void HandleWidgetReleased(const std::shared_ptr<Widget> &widget) override;
+					virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
+					virtual void HandleWidgetMovedOrResized(Widget *widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
+					virtual void HandleWidgetReleased(Widget *widget) override;
 
 					void HandleGrabMove(std::shared_ptr<Gestures::Grab> grab, const Pose &oldPose, const Pose &newPose);
 
@@ -212,7 +207,6 @@ namespace Xr
 				SetWidgetImpl(widget, sizeMode);
 				return widget;
 			}
-		}
 		}
 	}
 }

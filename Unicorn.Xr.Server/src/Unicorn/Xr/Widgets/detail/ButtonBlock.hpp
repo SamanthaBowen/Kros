@@ -69,7 +69,7 @@ namespace Xr
 				Geometry::Length mMinZ;
 				Geometry::Length mMaxZ;
 
-				std::shared_ptr<Xr::detail::Parts::Cube> mCube;
+				std::unique_ptr<Xr::detail::Parts::Cube> mCube;
 				bool mIsHighlighted;
 
 				std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;

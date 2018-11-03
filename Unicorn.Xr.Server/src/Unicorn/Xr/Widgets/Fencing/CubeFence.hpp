@@ -24,7 +24,7 @@ namespace Fencing
 			CubeFence();
 
 			virtual void SetHighlighted(bool highlighted) override final;
-			virtual std::optional<boost::qvm::vec<bool, 3>> GetCornerInfo(const std::shared_ptr<Entity> &corner) const override final;
+			virtual std::optional<boost::qvm::vec<bool, 3>> GetCornerInfo(Entity *corner) const override final;
 		private:
 			std::unique_ptr<Corner>
 				mCornerX0Y0Z0, mCornerX0Y0Z1, mCornerX0Y1Z0, mCornerX0Y1Z1,

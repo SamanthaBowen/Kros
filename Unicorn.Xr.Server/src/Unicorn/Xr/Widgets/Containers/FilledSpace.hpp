@@ -59,10 +59,10 @@ namespace Containers
 			void AddWidgetImpl(Widget *widget, SizeMode sizeMode);
 			void AddWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
 
-			virtual void HandleWidgetSizeSpecsChanged(const std::shared_ptr<Widget> &widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs) override;
-			virtual void HandleWidgetIsAutoSizedChanged(const std::shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized) override;
-			virtual void HandleWidgetMovedOrResized(const std::shared_ptr<Widget> &widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
-			virtual void HandleWidgetReleased(const std::shared_ptr<Widget> &widget) override;
+			virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs) override;
+			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
+			virtual void HandleWidgetMovedOrResized(Widget *widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
+			virtual void HandleWidgetReleased(Widget *widget) override;
 
 			void UpdateSizeSpecs();
 			void UpdateWidgetRules(const std::shared_ptr<Widget> &widget);

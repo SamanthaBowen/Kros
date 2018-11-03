@@ -56,12 +56,12 @@ HoldButton::HoldButton(const utf8 &name, const shared_ptr<Source<bool>> &source)
 		);
 }
 
-const shared_ptr<Widget> &HoldButton::GetFaceWidget() const
+Widget *HoldButton::GetFaceWidget() const
 {
 	return mInnerWidget->GetFaceWidget();
 }
 
-void HoldButton::SetFaceWidget(const shared_ptr<Widget> &faceWidget)
+void HoldButton::SetFaceWidget(Widget *faceWidget)
 {
 	mInnerWidget->SetFaceWidget(faceWidget);
 }

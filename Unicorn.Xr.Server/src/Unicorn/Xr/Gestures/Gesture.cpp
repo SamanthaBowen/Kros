@@ -25,34 +25,52 @@ bool Gesture::GetIsMade() const
 
 void Gesture::Target(Entity *entity)
 {
-	const auto entitySp = entity->shared_from_this();
-
-	if (!mTargets.count(entitySp))
+	if (!mTargets.count(entity))
 	{
 		mTargets.insert(entitySp);
+		mTargetsDestroyedConnections.emplace
+		(
+			entity,
+			entity->AddDestroyedHandler
+			(
+				[this]()
+				{
+					mTargets.erase(entity);
+					mTargetsDestroyedConnections.erase(entity);
+				}
+			)
+		);
 		entity->OnTargetedByGesture(shared_from_this());
 	}
 }
 
 void Gesture::Untarget(Entity *entity)
 {
-	const auto entitySp = entity->shared_from_this();
-
-	if (mTargets.count(entitySp))
+	if (mTargets.count(entity))
 	{
-		mTargets.erase(entitySp);
+		mTargetsDestroyedConnections.erase(entity);
+		mTargets.erase(entity);
 		entity->OnUntargetedByGesture(shared_from_this());
 	}
 }
 
 void Gesture::Unmake()
 {
+	mTargetsDestroyedConnections.clear();
+
 	// From what I can tell, "auto" without & should copy by-value.
 	auto targets = move(mTargets);
 
 	// Untarget all targets.
 	for (const auto &target : targets)
-		target->OnUntargetedByGesture(shared_from_this());
+	{
+		/*
+			HACK:
+			In case an target entity gets destroyed while untargeting another entity, we need to check if it's still in our list.
+		*/
+		if (mTargetsDestroyedConnections.count(target))
+			target->OnUntargetedByGesture(shared_from_this());
+	}
 
 	shared_ptr<Gesture> keepAlive = shared_from_this();
 

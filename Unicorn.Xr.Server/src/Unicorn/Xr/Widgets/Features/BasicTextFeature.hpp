@@ -66,7 +66,7 @@ namespace Xr
 					OverflowMode GetOverflowMode() const;
 					void SetOverflowMode(OverflowMode overflowMode);
 				protected:
-					virtual void MoveCaret(const std::shared_ptr<TextCaret> &caret, Flow::ContentDirection direction, Input::TextUnit unit) override;
+					virtual void MoveCaret(TextCaret *caret, Flow::ContentDirection direction, Input::TextUnit unit) override;
 					virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 
 					// TODO: Add public TextColorSource and protected IsMultiline so this function can be private.

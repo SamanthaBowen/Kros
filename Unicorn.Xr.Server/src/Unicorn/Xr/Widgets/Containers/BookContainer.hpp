@@ -6,13 +6,7 @@
 
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	class BookContainer :
 		public Container
@@ -37,15 +31,16 @@ namespace Containers
 			);
 
 			template <typename W>
-			const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget);
+			W &&AddWidget(W &&widget);
 
 			template <typename W>
-			const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, size_t index);
+			W &&AddWidget(W &&widget, size_t index);
 
+			void RemoveWidget(Widget *widget);
 			void RemoveWidget(const std::shared_ptr<Widget> &widget);
 
-			SizeMode GetWidgetSizeMode(const std::shared_ptr<Widget> &widget) const;
-			void SetWidgetSizeMode(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
+			SizeMode GetWidgetSizeMode(Widget *widget) const;
+			void SetWidgetSizeMode(Widget *widget, SizeMode sizeMode);
 
 			std::pair<ssize_t, ssize_t> GetTopPagesRange() const;
 			void SetTopPagesRange(const std::pair<ssize_t, ssize_t> &range);
@@ -91,49 +86,51 @@ namespace Containers
 			>
 			mTopPagesRangeChanged;
 
-			std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mWidgetInfos;
-			std::vector<std::shared_ptr<Widget>> mWidgetsIndexed;
+			std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
+			std::vector<Widget*> mWidgetsIndexed;
 
 			std::pair<ssize_t, ssize_t> mTopPagesRange;
 
 			Flow::ContentDirection mDirection;
 
-			virtual std::shared_ptr<Compartment> CreateCompartment(const std::shared_ptr<Widget> &widget) const override;
+			virtual std::shared_ptr<Compartment> CreateCompartment(Widget *widget) const override;
 
-			void AddWidgetImpl(const std::shared_ptr<Widget> &widget);
-			void AddWidgetImpl(const std::shared_ptr<Widget> &widget, size_t index);
-			void AddWidgetImpl(const std::shared_ptr<Widget> &widget, size_t index, SizeMode sizeMode);
+			void AddWidgetImpl(Widget *widget);
+			void AddWidgetImpl(Widget *widget, size_t index);
+			void AddWidgetImpl(Widget *widget, size_t index, SizeMode sizeMode);
 
-			virtual void HandleWidgetSizeSpecsChanged(const std::shared_ptr<Widget> &widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs) override;
-			virtual void HandleWidgetIsAutoSizedChanged(const std::shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized) override;
-			virtual void HandleWidgetMovedOrResized(const std::shared_ptr<Widget> &widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
-			virtual void HandleWidgetReleased(const std::shared_ptr<Widget> &widget) override;
+			virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs) override;
+			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
+			virtual void HandleWidgetMovedOrResized(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
+			virtual void HandleWidgetReleased(Widget *widget) override;
 
 			size_t GetIndexFromPosition(const boost::qvm::vec<Geometry::Length, 3> &position) const;
 			void UpdatePlacement();
 
 			void UpdatePhysicalDirection();
 			void UpdateSizeSpecs();
-			void UpdateWidgetRules(const std::shared_ptr<Widget> &widget);
-			void UpdateWidgetSize(const std::shared_ptr<Widget> &widget);
+			void UpdateWidgetRules(const Widget *widget);
+			void UpdateWidgetSize(const Widget *widget);
 	};
 
 	template <typename W>
-	const std::shared_ptr<W> &BookContainer::AddWidget(const std::shared_ptr<W> &widget)
+	inline W &&BookContainer::AddWidget(W &&widget)
 	{
 		AddWidgetImpl(widget);
-		return widget;
+		return std::forward<W>(widget);
 	}
 
 	template <typename W>
-	const std::shared_ptr<W> &BookContainer::AddWidget(const std::shared_ptr<W> &widget, size_t index)
+	inline W &&BookContainer::AddWidget(W &&widget, size_t index)
 	{
 		AddWidgetImpl(widget, index);
-		return widget;
+		return std::forward<W>(widget);
 	}
-}
-}
-}
+
+	inline void BookContainer::RemoveWidget(const std::shared_ptr<Widget> &widget)
+	{
+		RemoveWidget(widget.get());
+	}
 }
 
 #endif

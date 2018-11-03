@@ -8,10 +8,7 @@
 
 #include <boost/qvm/quat_operations.hpp>
 
-#include "detail/ButtonBlock.hpp"
-
 #include "Unicorn/Xr/detail/Theme.hpp"
-#include "Unicorn/Xr/detail/Parts/Plane.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -35,13 +32,13 @@ ButtonBase::ButtonBase() :
 	Widget("Button Base"),
 	mIsPressed(false),
 	mMaxTravel(GetTheme()->GetButtonMaxTravel()),
-	mBlock(AddChild(yield_shared(new ButtonBlock()))),
-	mPlaneTop(AddChild(yield_shared(new Plane(Material::Inert, true)))),
-	mPlaneLeft(AddChild(yield_shared(new Plane(Material::Inert, true)))),
-	mPlaneRight(AddChild(yield_shared(new Plane(Material::Inert, true)))),
-	mPlaneBottom(AddChild(yield_shared(new Plane(Material::Inert, true)))),
-	mPlaneBack(AddChild(yield_shared(new Plane(Material::Inert, true)))),
-	mFaceWidgetContainer(AddChild(yield_shared(new FilledSpace("Face Widget Container"))))
+	mBlock(AddChildUnowned(make_unique<ButtonBlock>())),
+	mPlaneTop(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mPlaneLeft(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mPlaneRight(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mPlaneBottom(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mPlaneBack(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mFaceWidgetContainer(AddChildUnowned(make_unique<FilledSpace>("Face Widget Container")))
 {
 	double tauDiv4 = acos(0.0);
 
@@ -82,6 +79,24 @@ void ButtonBase::SetFaceWidget(Widget *faceWidget)
 	}
 
 	mFaceWidget = faceWidget;
+
+	if (mFaceWidget)
+		mFaceWidgetContainer->AddWidget(mFaceWidget);
+
+	UpdateFaceWidgetPose();
+	UpdateFaceWidgetSize();
+	UpdateSizeSpecs();
+}
+
+void ButtonBase::SetFaceWidget(shared_ptr<Widget> faceWidget)
+{
+	if (mFaceWidget)
+	{
+		mFaceWidgetContainer->RemoveWidget(mFaceWidget);
+		mFaceWidget = nullptr;
+	}
+
+	mFaceWidget = faceWidget.get();
 
 	if (mFaceWidget)
 		mFaceWidgetContainer->AddWidget(mFaceWidget);

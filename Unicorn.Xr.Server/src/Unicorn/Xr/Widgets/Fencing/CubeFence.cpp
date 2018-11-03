@@ -100,24 +100,24 @@ void CubeFence::SetHighlighted(bool highlighted)
 	mEdgeZ0b11->SetHighlighted(highlighted);
 }
 
-optional<vec<bool, 3>> CubeFence::GetCornerInfo(const shared_ptr<Entity> &corner) const
+optional<vec<bool, 3>> CubeFence::GetCornerInfo(Entity *corner) const
 {
-	if (corner == mCornerX0Y0Z0)
-		return {{{0, 0, 0}}};
-	else if (corner == mCornerX0Y0Z1)
-		return {{{0, 0, 1}}};
-	else if (corner == mCornerX0Y1Z0)
-		return {{{0, 1, 0}}};
-	else if (corner == mCornerX0Y1Z1)
-		return {{{0, 1, 1}}};
-	else if (corner == mCornerX1Y0Z0)
-		return {{{1, 0, 0}}};
-	else if (corner == mCornerX1Y0Z1)
-		return {{{1, 0, 1}}};
-	else if (corner == mCornerX1Y1Z0)
-		return {{{1, 1, 0}}};
-	else if (corner == mCornerX1Y1Z1)
-		return {{{1, 1, 1}}};
+	if (corner == mCornerX0Y0Z0.get())
+		return vec<bool, 3>{ 0, 0, 0 };
+	else if (corner == mCornerX0Y0Z1.get())
+		return vec<bool, 3>{ 0, 0, 1 };
+	else if (corner == mCornerX0Y1Z0.get())
+		return vec<bool, 3>{ 0, 1, 0 };
+	else if (corner == mCornerX0Y1Z1.get())
+		return vec<bool, 3>{ 0, 1, 1 };
+	else if (corner == mCornerX1Y0Z0.get())
+		return vec<bool, 3>{ 1, 0, 0 };
+	else if (corner == mCornerX1Y0Z1.get())
+		return vec<bool, 3>{ 1, 0, 1 };
+	else if (corner == mCornerX1Y1Z0.get())
+		return vec<bool, 3>{ 1, 1, 0 };
+	else if (corner == mCornerX1Y1Z1.get())
+		return vec<bool, 3>{ 1, 1, 1 };
 
 	return nullopt;
 }

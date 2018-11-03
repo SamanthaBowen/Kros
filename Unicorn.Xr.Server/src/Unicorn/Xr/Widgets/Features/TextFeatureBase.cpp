@@ -1,4 +1,5 @@
 #include "TextFeatureBase.hpp"
+
 #include "Unicorn/Xr/Widgets/TextCaret.hpp"
 
 using namespace std;

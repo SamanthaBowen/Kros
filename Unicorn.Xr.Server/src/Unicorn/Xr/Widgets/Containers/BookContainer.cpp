@@ -46,12 +46,12 @@ BookContainer::BookContainer
 {
 }
 
-void BookContainer::AddWidgetImpl(const shared_ptr<Widget> &widget)
+void BookContainer::AddWidgetImpl(Widget *widget)
 {
 	AddWidgetImpl(widget, mWidgetsIndexed.size());
 }
 
-void BookContainer::AddWidgetImpl(const shared_ptr<Widget> &widget, size_t index)
+void BookContainer::AddWidgetImpl(Widget *widget, size_t index)
 {
 	SizeMode sizeMode;
 
@@ -63,7 +63,7 @@ void BookContainer::AddWidgetImpl(const shared_ptr<Widget> &widget, size_t index
 	AddWidgetImpl(widget, index, sizeMode);
 }
 
-void BookContainer::AddWidgetImpl(const shared_ptr<Widget> &widget, size_t index, SizeMode sizeMode)
+void BookContainer::AddWidgetImpl(Widget *widget, size_t index, SizeMode sizeMode)
 {
 	if (sizeMode != SizeMode::Manual && widget->GetIsAutoSized())
 			throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
@@ -95,7 +95,7 @@ void BookContainer::AddWidgetImpl(const shared_ptr<Widget> &widget, size_t index
 	UpdatePlacement();
 }
 
-void BookContainer::RemoveWidget(const shared_ptr<Widget> &widget)
+void BookContainer::RemoveWidget(Widget *widget)
 {
 	if (mWidgetInfos.count(widget))
 	{
@@ -113,12 +113,12 @@ void BookContainer::RemoveWidget(const shared_ptr<Widget> &widget)
 	}
 }
 
-BookContainer::SizeMode BookContainer::GetWidgetSizeMode(const shared_ptr<Widget> &widget) const
+BookContainer::SizeMode BookContainer::GetWidgetSizeMode(Widget *widget) const
 {
 	return mWidgetInfos.at(widget).SizeMode;
 }
 
-void BookContainer::SetWidgetSizeMode(const shared_ptr<Widget> &widget, SizeMode sizeMode)
+void BookContainer::SetWidgetSizeMode(Widget *widget, SizeMode sizeMode)
 {
 	if (sizeMode != SizeMode::Manual && widget->GetIsAutoSized())
 		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
@@ -209,19 +209,19 @@ shared_ptr<Compartment> BookContainer::CreateCompartment(const shared_ptr<Widget
 	return yield_shared(new Compartment(widget, yield_shared(new SquareFence())));
 }
 
-void BookContainer::HandleWidgetSizeSpecsChanged(const shared_ptr<Widget> &widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
+void BookContainer::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
 {
 	UpdateWidgetSize(widget);
 	UpdateSizeSpecs();
 }
 
-void BookContainer::HandleWidgetIsAutoSizedChanged(const shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized)
+void BookContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
 {
 	if (oldIsAutoSized && !newIsAutoSized)
 		SetWidgetSizeMode(widget, SizeMode::Manual);
 }
 
-void BookContainer::HandleWidgetMovedOrResized(const shared_ptr<Widget> &widget, const Box &oldBox, const Box &newBox)
+void BookContainer::HandleWidgetMovedOrResized(Widget *widget, const Box &oldBox, const Box &newBox)
 {
 	if (oldBox.Pose != newBox.Pose)
 		UpdatePlacement();
@@ -230,7 +230,7 @@ void BookContainer::HandleWidgetMovedOrResized(const shared_ptr<Widget> &widget,
 		UpdateSizeSpecs();
 }
 
-void BookContainer::HandleWidgetReleased(const shared_ptr<Widget> &widget)
+void BookContainer::HandleWidgetReleased(Widget *widget)
 {
 	const auto &widgetInfo = mWidgetInfos.at(widget);
 

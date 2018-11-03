@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Gestures_Gesture_hpp
 
 #include <memory>
+#include <unordered_map>
 #include <unordered_set>
 
 #include <boost/signals2/signal.hpp>
@@ -42,7 +43,8 @@ namespace Unicorn::Xr
 				std::shared_ptr<Viewer> mViewer;
 				bool mIsMade;
 				boost::signals2::signal<void ()> mUnmade;
-				std::unordered_set<std::shared_ptr<Entity>> mTargets;
+				std::unordered_set<Entity*> mTargets;
+				std::unordered_map<Entity*, boost::signals2::scoped_connection> mTargetsDestroyedConnections;
 
 				virtual void InjectInto(Entity *entity) = 0;
 		};

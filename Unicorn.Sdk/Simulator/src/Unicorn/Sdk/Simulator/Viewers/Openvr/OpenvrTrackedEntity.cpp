@@ -36,12 +36,12 @@ namespace
 	}
 }
 
-OpenvrTrackedEntity::OpenvrTrackedEntity(const shared_ptr<OpenvrViewer> &viewer, uint32_t index) :
+OpenvrTrackedEntity::OpenvrTrackedEntity(OpenvrViewer *viewer, uint32_t index) :
 	OpenvrTrackedEntity("Openvr Tracked Entity", viewer, index)
 {
 }
 
-OpenvrTrackedEntity::OpenvrTrackedEntity(const utf8 &name, const shared_ptr<OpenvrViewer> &viewer, uint32_t index) :
+OpenvrTrackedEntity::OpenvrTrackedEntity(const utf8 &name, OpenvrViewer *viewer, uint32_t index) :
 	Entity(name),
 	mViewer(viewer),
 	mIndex(index)
@@ -65,7 +65,7 @@ OpenvrTrackedEntity::OpenvrTrackedEntity(const utf8 &name, const shared_ptr<Open
 float OpenvrTrackedEntity::GetBatteryRatio()
 {
 	// TODO: What if device does not provide battery?
-	return GetFloatProperty(mViewer.lock()->mOpenvrSystem, mIndex, vr::ETrackedDeviceProperty::Prop_DeviceBatteryPercentage_Float);
+	return GetFloatProperty(mViewer->mOpenvrSystem, mIndex, vr::ETrackedDeviceProperty::Prop_DeviceBatteryPercentage_Float);
 }
 
 void OpenvrTrackedEntity::Update()
@@ -79,11 +79,11 @@ shared_ptr<OpenvrRenderModel> OpenvrTrackedEntity::AddRenderModel(const optional
 	auto renderModel =
 		AddChild
 		(
-			yield_shared
+			shared_ptr<OpenvrRenderModel>
 			(
 				new OpenvrRenderModel
 				(
-					static_pointer_cast<OpenvrTrackedEntity>(shared_from_this()),
+					this,
 					GetRenderModelName(), componentName
 				)
 			)
@@ -95,7 +95,7 @@ shared_ptr<OpenvrRenderModel> OpenvrTrackedEntity::AddRenderModel(const optional
 
 string OpenvrTrackedEntity::GetRenderModelName()
 {
-	return GetStringProperty(mViewer.lock()->mOpenvrSystem, mIndex, vr::ETrackedDeviceProperty::Prop_RenderModelName_String);
+	return GetStringProperty(mViewer->mOpenvrSystem, mIndex, vr::ETrackedDeviceProperty::Prop_RenderModelName_String);
 }
 
 vector<string> OpenvrTrackedEntity::GetComponentNames()

@@ -68,8 +68,15 @@ Entity::Entity(const utf8 &name) :
 	}
 }
 
+#include <iostream>
+
 Entity::~Entity()
 {
+	cerr << "Destroying Entity \"" << GetName() << "\"" << endl;
+
+	if (GetName() == "Desktop Simulator Viewer")
+		cerr << "WOAH!" << endl;
+
 	SetParent(nullptr);
 
 	// We need to make a copy of the children set to prevent modification of an iterated collection.

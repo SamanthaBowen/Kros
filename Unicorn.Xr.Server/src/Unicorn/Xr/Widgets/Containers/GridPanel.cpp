@@ -81,19 +81,19 @@ void GridPanel::SecondaryAisleSelector::RemoveSecondaryAisle(size_t p)
 	mGridPanel->GridContainer::RemoveAisle(Axis::Tertiary, 0, Axis::Primary, p);
 }
 
-GridPanel::Cell::operator shared_ptr<Widget>()
+GridPanel::Cell::operator Widget*()
 {
 	return mGridPanel->GridContainer::GetWidget({mP, mS, 0});
 }
 
-shared_ptr<Widget> GridPanel::Cell::operator =(const shared_ptr<Widget> &rhs)
+Widget *GridPanel::Cell::operator =(Widget *rhs)
 {
-	mGridPanel->GridContainer::AddWidget(rhs, {{mP, mS, 0}, {1, 1, 1}}, ContentAlignment::Center);
-	return *this;
+	mGridPanel->GridContainer::AddWidget(rhs, { {mP, mS, 0}, {1, 1, 1} }, ContentAlignment::Center);
+	return rhs;
 }
 
-shared_ptr<Widget> GridPanel::Cell::operator =(shared_ptr<Widget> &&rhs)
+const shared_ptr<Widget> &GridPanel::Cell::operator =(const shared_ptr<Widget> &rhs)
 {
-	mGridPanel->GridContainer::AddWidget(move(rhs), {{mP, mS, 0}, {1, 1, 1}}, ContentAlignment::Center);
-	return *this;
+	mGridPanel->GridContainer::AddWidget(rhs, { {mP, mS, 0}, {1, 1, 1} }, ContentAlignment::Center);
+	return rhs;
 }

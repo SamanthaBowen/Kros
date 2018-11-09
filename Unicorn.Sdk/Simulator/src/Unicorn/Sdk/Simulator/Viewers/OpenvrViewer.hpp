@@ -36,7 +36,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		friend class Openvr::OpenvrRenderModel;
 
 		public:
-			OpenvrViewer(Ogre::RenderWindow *monoWindow, const std::shared_ptr<Xr::Geolocation::Earth> &earth, const Utils::Text::utf8 &arCameraPath);
+			OpenvrViewer(Ogre::RenderWindow *monoWindow, Xr::Geolocation::Earth *earth, const Utils::Text::utf8 &arCameraPath);
 			virtual ~OpenvrViewer() override;
 
 			virtual void Update() override;
@@ -44,11 +44,11 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			virtual std::shared_ptr<Xr::Widgets::TextCaret> ConsiderCaret
 			(
-				const Xr::Widgets::Features::TextFeatureBase *target,
+				Xr::Widgets::Features::TextFeatureBase *target,
 				const boost::qvm::vec<Xr::Geometry::Length, 3> &relativePosition
 			) override;
 		private:
-			std::shared_ptr<ArCamera> mArCameraMono;
+			std::unique_ptr<ArCamera> mArCameraMono;
 
 			vr::IVRSystem *mOpenvrSystem;
 			vr::IVRCompositor *mOpenvrCompositor;
@@ -67,7 +67,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			Ogre::Viewport *mViewportLeft;
 			Ogre::Viewport *mViewportRight;
 
-			std::vector<std::shared_ptr<Openvr::OpenvrTrackedEntity>> mTrackedEntities;
+			std::vector<std::unique_ptr<Openvr::OpenvrTrackedEntity>> mTrackedEntities;
 
 			public: // TODO: Make private.
 				std::shared_ptr<Xr::Input::TextController> mXrTextController;

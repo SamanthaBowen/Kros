@@ -13,13 +13,7 @@
 #include "Unicorn/Xr/Widgets/Containers/LinearPanel.hpp"
 #include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Features
+namespace Unicorn::Xr::Widgets::Features
 {
 	template <typename Collection>
 	class Table :
@@ -54,7 +48,7 @@ namespace Features
 			virtual ~Table() = default;
 
 			template <typename SourceFactory, typename FeatureFactory>
-			std::shared_ptr<TableAttribute<Iterator>> AddAttribute(const Utils::Text::utf8 &name, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory);
+			TableAttribute<Iterator> *AddAttribute(const Utils::Text::utf8 &name, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory);
 
 			bool GetHeaderVisible() const;
 			void SetHeaderVisible(bool headerVisible);
@@ -93,22 +87,22 @@ namespace Features
 					}
 			};
 
-			std::shared_ptr<Containers::LinearPanel> mPrimaryPanel;
-			std::shared_ptr<Containers::LinearPanel> mEntriesPanel;
-			std::shared_ptr<Containers::LinearPanel> mAttributesPanel;
-			// TODO: std::shared_ptr<Containers::FreeformSpace> mCellSpace;
+			std::unique_ptr<Containers::LinearPanel> mPrimaryPanel;
+			std::unique_ptr<Containers::LinearPanel> mEntriesPanel;
+			std::unique_ptr<Containers::LinearPanel> mAttributesPanel;
+			// TODO: std::unique_ptr<Containers::FreeformSpace> mCellSpace;
 
-			std::shared_ptr<detail::TableHeader<Iterator>> mHeader;
-			std::vector<std::shared_ptr<TableEntry<Iterator>>> mEntries;
-			std::vector<std::shared_ptr<TableAttribute<Iterator>>> mAttributes;
+			std::unique_ptr<detail::TableHeader<Iterator>> mHeader;
+			std::vector<std::unique_ptr<TableEntry<Iterator>>> mEntries;
+			std::vector<std::unique_ptr<TableAttribute<Iterator>>> mAttributes;
 			Sources::WrapperSource<bool> mHeaderVisibleSource;
 
 			std::function<boost::signals2::scoped_connection(CollectionDerefed &)> mAddCollectionChangedHandler;
 			boost::signals2::scoped_connection mCollectionChangedConnection;
 
-			std::shared_ptr<TableEntry<Iterator>> CreateEntry(size_t index, size_t duplicateIndex, const Iterator &itr);
-			std::shared_ptr<Widget> CreateEntryCell(const std::shared_ptr<TableEntry<Iterator>> &entry, TableAttribute<Iterator> *attribute);
-			void UpdateEntryCell(const std::shared_ptr<TableEntry<Iterator>> &entry, TableAttribute<Iterator> *attribute);
+			TableEntry<Iterator> *CreateEntry(size_t index, size_t duplicateIndex, const Iterator &itr);
+			Widget *CreateEntryCell(TableEntry<Iterator> *entry, TableAttribute<Iterator> *attribute);
+			void UpdateEntryCell(TableEntry<Iterator> *entry, TableAttribute<Iterator> *attribute);
 			void UpdateHeaderCell(TableAttribute<Iterator> *attribute);
 
 			template <typename URemoved, typename UAdded, typename Invalidated>
@@ -173,48 +167,39 @@ namespace Features
 		Feature<Collection>(name, source),
 		mPrimaryPanel
 		(
-			Feature<Collection>::AddChild
+			Feature<Collection>::AddChildUnowned
 			(
-				yield_shared
+				std::make_unique<Containers::LinearPanel>
 				(
-					new Containers::LinearPanel
-					(
-						"Header and Entries",
-						Flow::ContentDirection::NextLine
-					)
+					"Header and Entries",
+					Flow::ContentDirection::NextLine
 				)
 			)
 		),
 		mEntriesPanel
 		(
-			mPrimaryPanel->AddWidget
+			mPrimaryPanel->AddWidgetUnowned
 			(
-				yield_shared
+				std::make_unique<Containers::LinearPanel>
 				(
-					new Containers::LinearPanel
-					(
-						"Entries",
-						Flow::ContentDirection::NextLine
-					)
+					"Entries",
+					Flow::ContentDirection::NextLine
 				),
 				Containers::LinearPanel::AlongSizeMode::Max
 			)
 		),
 		mAttributesPanel
 		(
-			Feature<Collection>::AddChild
+			Feature<Collection>::AddChildUnowned
 			(
-				yield_shared
+				std::make_unique<Containers::LinearPanel>
 				(
-					new Containers::LinearPanel
-					(
-						"Attributes",
-						Flow::ContentDirection::Next
-					)
+					"Attributes",
+					Flow::ContentDirection::Next
 				)
 			)
 		),
-		mHeader(mPrimaryPanel->AddWidget(yield_shared(new detail::TableHeader<Iterator>()), 0)),
+		mHeader(mPrimaryPanel->AddWidgetUnowned(std::unique_ptr<detail::TableHeader<Iterator>>(new detail::TableHeader<Iterator>()), 0)),
 		mHeaderVisibleSource(true)
 	{
 		SetAddCollectionChangedHandler(std::forward<AddCollectionChangedHandler>(addCollectionChangedHandler));
@@ -238,39 +223,42 @@ namespace Features
 
 	template <typename Collection>
 	template <typename SourceFactory, typename FeatureFactory>
-	std::shared_ptr<TableAttribute<typename Table<Collection>::Iterator>> Table<Collection>::AddAttribute(const Utils::Text::utf8 &name, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory)
+	TableAttribute<typename Table<Collection>::Iterator> *Table<Collection>::AddAttribute(const Utils::Text::utf8 &name, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory)
 	{
-		auto attribute = yield_shared(new TableAttribute<Iterator>(name, std::forward<SourceFactory>(sourceFactory), std::forward<FeatureFactory>(featureFactory)));
-		auto attributeRawPtr = attribute.get();
+		std::unique_ptr<TableAttribute<Iterator>> attributeUPtr
+		(
+			new TableAttribute<Iterator>(name, std::forward<SourceFactory>(sourceFactory), std::forward<FeatureFactory>(featureFactory))
+		);
+		auto attribute = attributeUPtr.get();
 
 		const auto index = mAttributes.size();
 		attribute->mIndex = index;
-		mAttributes.emplace_back(attribute);
+		mAttributes.emplace_back(move(attributeUPtr));
 		mAttributesPanel->AddWidget(attribute, index);
 
 		attribute->AddPoseChangedHandler
 		(
-			[this, attributeRawPtr](auto &&o, auto &&n)
+			[this, attribute](auto &&o, auto &&n)
 			{
-				HandleAttributePoseChanged(attributeRawPtr, o, n);
+				HandleAttributePoseChanged(attribute, o, n);
 			}
 		);
 
 		// TODO: Should be Arrangement Size, not Size.
 		attribute->AddSizeChangedHandler
 		(
-			[this, attributeRawPtr](auto &&o, auto &&n)
+			[this, attribute](auto &&o, auto &&n)
 			{
-				HandleAttributeArrangementSizeChanged(attributeRawPtr, o, n);
+				HandleAttributeArrangementSizeChanged(attribute, o, n);
 			}
 		);
 
-		mHeader->AddCell(attributeRawPtr, attributeRawPtr->mHeader);
+		mHeader->AddCell(attribute, attribute->mHeader.get());
 
 		for (auto &&entry : mEntries)
-			CreateEntryCell(entry, attributeRawPtr);
+			CreateEntryCell(entry.get(), attribute);
 
-		UpdateAttributeSizeSpecs(attributeRawPtr);
+		UpdateAttributeSizeSpecs(attribute);
 
 		return attribute;
 	}
@@ -356,19 +344,19 @@ namespace Features
 	}
 
 	template <typename Collection>
-	std::shared_ptr<TableEntry<typename Table<Collection>::Iterator>> Table<Collection>::CreateEntry(size_t index, size_t duplicateIndex, const Iterator &itr)
+	TableEntry<typename Table<Collection>::Iterator> *Table<Collection>::CreateEntry(size_t index, size_t duplicateIndex, const Iterator &itr)
 	{
-		auto entry = yield_shared(new TableEntry<Iterator>(itr, index, duplicateIndex));
-		mEntries.insert(mEntries.begin() + index, entry);
-		mEntriesPanel->AddWidget(entry, index);
+		auto entryUPtr = std::unique_ptr<TableEntry<Iterator>>(new TableEntry<Iterator>(itr, index, duplicateIndex));
+		const auto entry = entryUPtr.get();
 
-		auto entryRawPtr = entry.get();
+		mEntries.insert(mEntries.begin() + index, move(entryUPtr));
+		mEntriesPanel->AddWidget(entry, index);
 
 		entry->mCellSizeSpecsChanged.connect
 		(
-			[this, entryRawPtr](auto &&attribute)
+			[this, entry](auto &&attribute)
 			{
-				UpdateEntrySizeSpecs(entryRawPtr);
+				UpdateEntrySizeSpecs(entry);
 				UpdateAttributeSizeSpecs(attribute);
 			}
 		);
@@ -376,33 +364,32 @@ namespace Features
 		for (auto &&attribute : mAttributes)
 			CreateEntryCell(entry, attribute.get());
 
-		UpdateEntrySizeSpecs(entryRawPtr);
+		UpdateEntrySizeSpecs(entry);
 
 		return entry;
 	}
 
 	template <typename Collection>
-	std::shared_ptr<Widget> Table<Collection>::CreateEntryCell(const std::shared_ptr<TableEntry<Iterator>> &entry, TableAttribute<Iterator> *attribute)
+	Widget *Table<Collection>::CreateEntryCell(TableEntry<Iterator> *entry, TableAttribute<Iterator> *attribute)
 	{
-		auto cell = attribute->mWidgetFactory(entry->GetIterator());
-		entry->AddCell(attribute, cell);
+		auto cellUPtr = attribute->mWidgetFactory(entry->GetIterator());
+		const auto cell = cellUPtr.get();
+		entry->AddCell(attribute, move(cellUPtr));
 
 		UpdateEntryCell(entry, attribute);
 		return cell;
 	}
 
 	template <typename Collection>
-	void Table<Collection>::UpdateEntryCell(const std::shared_ptr<TableEntry<Iterator>> &entry, TableAttribute<Iterator> *attribute)
+	void Table<Collection>::UpdateEntryCell(TableEntry<Iterator> *entry, TableAttribute<Iterator> *attribute)
 	{
-		const auto attributeSp = std::static_pointer_cast<TableAttribute<Iterator>>(attribute->shared_from_this());
-
 		const auto flow = Feature<Collection>::GetFlow();
 		const auto attributeRelativePosition =
 			flow.Pd(attribute->GetPose().Position) * flow.GetPrimaryPhysicalDirection().GetUnitVec();
 		const auto entryThickness =
 			flow.Ss(entry->GetSize());
 		const auto attributeThickness =
-			flow.Ps(attributeSp->GetSize());
+			flow.Ps(attribute->GetSize());
 
 		if (entry->mCellInfos.count(attribute))
 		{
@@ -420,13 +407,11 @@ namespace Features
 	template <typename Collection>
 	void Table<Collection>::UpdateHeaderCell(TableAttribute<Iterator> *attribute)
 	{
-		const auto attributeSp = std::static_pointer_cast<TableAttribute<Iterator>>(attribute->shared_from_this());
-
 		const auto flow = Feature<Collection>::GetFlow();
 		const auto attributeRelativePosition =
 			flow.Pd(attribute->GetPose().Position) * flow.GetPrimaryPhysicalDirection().GetUnitVec();
 		const auto attributeThickness =
-			flow.Ps(mAttributesPanel->GetArrangementSize(attributeSp));
+			flow.Ps(mAttributesPanel->GetArrangementSize(attribute));
 
 		if (mHeader->mCells.count(attribute))
 		{
@@ -616,7 +601,7 @@ namespace Features
 		UpdateHeaderCell(attribute);
 
 		for (auto &&entry : mEntries)
-			UpdateEntryCell(entry, attribute);
+			UpdateEntryCell(entry.get(), attribute);
 	}
 
 	template <typename Collection>
@@ -629,7 +614,7 @@ namespace Features
 		UpdateHeaderCell(attribute);
 
 		for (auto &&entry : mEntries)
-			UpdateEntryCell(entry, attribute);
+			UpdateEntryCell(entry.get(), attribute);
 	}
 
 	template <typename Collection>
@@ -744,9 +729,6 @@ namespace Features
 
 		Feature<Collection>::SetSizeSpecs(sizeSpecs);
 	}
-}
-}
-}
 }
 
 #endif

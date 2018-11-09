@@ -14,18 +14,12 @@
 #include "Unicorn/Xr/Flow/ContentLinearPosition.hpp"
 #include "Unicorn/Xr/Geometry/Box.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
+namespace Unicorn::Xr::Widgets
 {
 	class Compartment;
 	class Widget;
 
-	namespace Containers
-	{
-	namespace detail
+	namespace Containers::detail
 	{
 		/*
 			TODO: Container Behavior
@@ -50,7 +44,8 @@ namespace Widgets
 				Flow::ContentAlignment GetGravity() const;
 				void SetGravity(Flow::ContentAlignment gravity);
 
-				void RemoveWidget(std::shared_ptr<Widget> widget);
+				void RemoveWidget(Widget *widget);
+				void RemoveWidget(const std::shared_ptr<Widget> &widget);
 			protected:
 				enum class Axis
 				{
@@ -65,7 +60,8 @@ namespace Widgets
 					std::array<size_t, 3> Span;
 				};
 
-				std::shared_ptr<Widget> GetWidget(const std::array<size_t, 3> &index);
+				Widget *GetWidget(const std::array<size_t, 3> &index);
+				void AddWidget(Widget *widget, const Placement &placement, Flow::ContentAlignment alignment);
 				void AddWidget(const std::shared_ptr<Widget> &widget, const Placement &placement, Flow::ContentAlignment alignment);
 				void InsertGap(Axis axis, ssize_t i);
 				void InsertGap(Axis axis0, size_t i0, Axis a1, ssize_t i1);
@@ -103,12 +99,12 @@ namespace Widgets
 					);
 				};
 
-				std::unordered_map<std::shared_ptr<Widget>, WidgetInfo> mInfosByWidget;
+				std::unordered_map<Widget*, WidgetInfo> mInfosByWidget;
 
 				std::unordered_map
 				<
 					std::array<size_t, 3>,
-					std::shared_ptr<Widget>,
+					Widget*,
 					Utils::hasher<std::array<size_t, 3>>
 				> mWidgetsIndexed;
 
@@ -123,25 +119,28 @@ namespace Widgets
 				bool mAlteringExistingSlices;
 				bool mAlteringPlacement;
 
-				virtual void HandleWidgetSizeSpecsChanged(const std::shared_ptr<Widget> &widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs) override;
-				virtual void HandleWidgetIsAutoSizedChanged(const std::shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized) override;
-				virtual void HandleWidgetMovedOrResized(const std::shared_ptr<Widget> &widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
-				virtual void HandleWidgetReleased(const std::shared_ptr<Widget> &widget) override;
+				virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs) override;
+				virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
+				virtual void HandleWidgetMovedOrResized(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
+				virtual void HandleWidgetReleased(Widget *widget) override;
 
-				void SetWidgetPlacement(const std::shared_ptr<Widget> &widget, const Placement &placement, bool updateLayout = true);
-				void RemoveWidgetImpl(std::shared_ptr<Widget> widget, bool updateLayout);
+				void SetWidgetPlacement(Widget *widget, const Placement &placement, bool updateLayout = true);
+				void RemoveWidgetImpl(Widget *widget, bool updateLayout);
 
 				void UpdateSlices();
 				void UpdateExistingSlices();
 				void UpdatePlacement();
 
-				void UpdateWidgetRules(const std::shared_ptr<Widget> &widget);
-				void UpdateWidgetSize(const std::shared_ptr<Widget> &widget);
+				void UpdateWidgetRules(Widget *widget);
+				void UpdateWidgetSize(Widget *widget);
 		};
+
+		template <typename BaseContainer>
+		void GridContainer<BaseContainer>::RemoveWidget(const std::shared_ptr<Widget> &widget)
+		{
+			return RemoveWidget(widget.get());
+		}
 	}
-	}
-}
-}
 }
 
 #endif

@@ -215,6 +215,15 @@ bool ScrollableContainer<BaseContainer>::GetGrabTargetable() const
 }
 
 template <typename BaseContainer>
+void ScrollableContainer<BaseContainer>::SetWidgetImpl(Widget *widget)
+{
+	if (widget->GetIsAutoSized())
+		SetWidgetImpl(widget, SizeMode::Preferred);
+	else
+		SetWidgetImpl(widget, SizeMode::Manual);
+}
+
+template <typename BaseContainer>
 void ScrollableContainer<BaseContainer>::SetWidgetImpl(const shared_ptr<Widget> &widget)
 {
 	if (widget->GetIsAutoSized())
@@ -224,7 +233,7 @@ void ScrollableContainer<BaseContainer>::SetWidgetImpl(const shared_ptr<Widget> 
 }
 
 template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::SetWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode mode)
+void ScrollableContainer<BaseContainer>::SetWidgetImpl(Widget *widget, SizeMode mode)
 {
 	constexpr auto zeroLength = Length::from_value(0);
 
@@ -262,7 +271,45 @@ void ScrollableContainer<BaseContainer>::SetWidgetImpl(const std::shared_ptr<Wid
 }
 
 template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::RemoveWidget(const shared_ptr<Widget> &widget)
+void ScrollableContainer<BaseContainer>::SetWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode mode)
+{
+	constexpr auto zeroLength = Length::from_value(0);
+
+	if (!widget->GetIsAutoSized() and (mode != SizeMode::Manual))
+		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
+
+	vec<Length, 3> oldScrollContentSize = zero_vec<Length, 3>();
+
+	if (mWidget)
+	{
+		mWidget->SetIsClipped(false);
+		oldScrollContentSize = BaseContainer::GetArrangementSize(mWidget);
+		SetScrollPosition({zeroLength, zeroLength, zeroLength});
+		BaseContainer::RemoveWidgetInternal(mWidget);
+	}
+
+	mWidget = widget.get();
+	mWidgetInfo = WidgetInfo(mode);
+
+	if (mWidget)
+	{
+		BaseContainer::AddWidgetInternal(widget);
+		SetScrollPosition({zeroLength, zeroLength, zeroLength});
+		mScrollContentSizeChanged(oldScrollContentSize, BaseContainer::GetArrangementSize(mWidget));
+
+		mWidget->SetClipBoundingBox(Box(Pose(), GetScrollWindowSize()));
+		mWidget->SetIsClipped(true);
+	}
+	else
+		mScrollContentSizeChanged(oldScrollContentSize, {zeroLength, zeroLength, zeroLength});
+
+	UpdateWidgetRules();
+	UpdateWidgetSize();
+	UpdateSizeSpecs();
+}
+
+template <typename BaseContainer>
+void ScrollableContainer<BaseContainer>::RemoveWidget(Widget *widget)
 {
 	if (mWidget == widget)
 		SetWidgetImpl(nullptr);
@@ -610,17 +657,17 @@ void ScrollableContainer<BaseContainer>::UpdateScrollWindowAndScrollBars()
 	}
 
 	if (hasX)
-		BaseContainer::AddChild(mScrollBarX);
+		BaseContainer::AddChildUnowned(mScrollBarX);
 	else
 		BaseContainer::RemoveChild(mScrollBarX);
 
 	if (hasY)
-		BaseContainer::AddChild(mScrollBarY);
+		BaseContainer::AddChildUnowned(mScrollBarY);
 	else
 		BaseContainer::RemoveChild(mScrollBarY);
 
 	if (hasZ)
-		BaseContainer::AddChild(mScrollBarZ);
+		BaseContainer::AddChildUnowned(mScrollBarZ);
 	else
 		BaseContainer::RemoveChild(mScrollBarZ);
 

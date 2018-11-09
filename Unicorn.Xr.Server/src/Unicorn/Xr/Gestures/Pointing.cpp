@@ -17,12 +17,12 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
-Pointing::Pointing(const shared_ptr<Viewer> &viewer) :
+Pointing::Pointing(Viewer *viewer) :
 	Gesture(viewer)
 {
 }
 
-Pointing::Pointing(const shared_ptr<Viewer> &viewer, const Ray &ray) :
+Pointing::Pointing(Viewer *viewer, const Ray &ray) :
 	Gesture(viewer),
 	mRay(ray)
 {
@@ -118,12 +118,12 @@ void Pointing::Unpropagate(Entity *entity)
 	}
 }
 
-AbsolutePointing::AbsolutePointing(const shared_ptr<Viewer> &viewer) :
+AbsolutePointing::AbsolutePointing(Viewer *viewer) :
 	Pointing(viewer)
 {
 }
 
-AbsolutePointing::AbsolutePointing(const shared_ptr<Viewer> &viewer, const Ray &ray) :
+AbsolutePointing::AbsolutePointing(Viewer *viewer, const Ray &ray) :
 	Pointing(viewer, move(ray))
 {
 }

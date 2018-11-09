@@ -23,7 +23,7 @@ Key::Key
 	double heightRatio,
 	double widthRatio
 ) :
-	mFace(make_unique<KeyFace>()),
+	mFace(unique_ptr<KeyFace>(new KeyFace())),
 	mInner(AddChildUnowned(make_unique<HoldButton>()))
 {
 	mFace->SetLabelValues(lv0, lv1, lv2, lv3);

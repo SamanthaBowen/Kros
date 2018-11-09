@@ -9,6 +9,7 @@
 #include <Unicorn/Utils/Text/any_text.hpp>
 #include <Unicorn/Utils/Text/any_text_iterator.hpp>
 
+#include "Unicorn/Xr/detail/Parts/Cube.hpp"
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
 #include "Unicorn/Xr/Input/TextUnit.hpp"
 
@@ -17,11 +18,6 @@
 namespace Unicorn::Xr
 {
 	class Viewer;
-
-	namespace detail::Parts
-	{
-		class Cube;
-	}
 
 	namespace Gestures
 	{
@@ -52,15 +48,15 @@ namespace Unicorn::Xr
 			public:
 				TextCaret
 				(
-					const std::shared_ptr<Viewer> &viewer,
-					const std::shared_ptr<Features::TextFeatureBase> &textFeature,
+					Viewer *viewer,
+					Features::TextFeatureBase *textFeature,
 					const boost::qvm::vec<Geometry::Length, 3> &spacePosition
 				);
 
 				TextCaret
 				(
-					const std::shared_ptr<Viewer> &viewer,
-					const std::shared_ptr<Features::TextFeatureBase> &textFeature,
+					Viewer *viewer,
+					Features::TextFeatureBase *textFeature,
 					Utils::Text::any_text_iterator textPosition
 				);
 
@@ -68,7 +64,7 @@ namespace Unicorn::Xr
 
 				void RemoveSelf();
 
-				std::shared_ptr<Viewer> GetViewer() const;
+				Viewer *GetViewer() const;
 				Utils::Text::any_text_iterator GetTextPosition() const;
 
 				template <typename Func>
@@ -82,7 +78,7 @@ namespace Unicorn::Xr
 				void Delete(Flow::ContentDirection direction, Input::TextUnit unit = Input::TextUnit::Character);
 				void Insert(const Utils::Text::any_text &text);
 
-				std::shared_ptr<TextSelection> GetAttachedSelection() const;
+				TextSelection *GetAttachedSelection() const;
 				void StartAttachedSelection();
 				void StopAttachedSelection();
 			protected:
@@ -93,8 +89,8 @@ namespace Unicorn::Xr
 					void(const Utils::Text::any_text_iterator &newIter)
 				> mTextPositionChanged;
 
-				std::shared_ptr<Viewer> mViewer;
-				std::shared_ptr<Features::TextFeatureBase> mText;
+				Viewer *mViewer;
+				Features::TextFeatureBase *mText;
 				Utils::Text::any_text_iterator mTextPosition;
 				std::unique_ptr<detail::Parts::Cube> mCube;
 				std::unique_ptr<TextSelection> mSelection;

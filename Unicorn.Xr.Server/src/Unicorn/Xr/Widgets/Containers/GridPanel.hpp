@@ -8,13 +8,7 @@
 #include "Unicorn/Xr/Flow/ContentLinearPosition.hpp"
 #include "detail/GridContainer.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	namespace detail
 	{
@@ -76,28 +70,16 @@ namespace Containers
 			);
 	};
 }
-}
-}
-}
 
 #include "detail/GridPanelProxies/AisleSelectors.hpp"
 #include "detail/GridPanelProxies/Aisles.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	inline GridPanel::SecondaryAisleSelector GridPanel::GetCells()
 	{
 		return SecondaryAisleSelector(this);
 	}
-}
-}
-}
 }
 
 #endif

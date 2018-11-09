@@ -58,7 +58,7 @@ namespace Unicorn::Sdk::Simulator
 			private OIS::KeyListener, private OIS::MouseListener
 		{
 			public:
-				DesktopViewer(Ogre::RenderWindow *window, OIS::InputManager* inputManager, const std::shared_ptr<Xr::Geolocation::Earth> &earth);
+				DesktopViewer(Ogre::RenderWindow *window, OIS::InputManager* inputManager, Xr::Geolocation::Earth *earth);
 				virtual ~DesktopViewer() override;
 
 				using Entity::SetPose;
@@ -70,7 +70,7 @@ namespace Unicorn::Sdk::Simulator
 
 				virtual std::shared_ptr<Xr::Widgets::TextCaret> ConsiderCaret
 				(
-					const Xr::Widgets::Features::TextFeatureBase *target,
+					Xr::Widgets::Features::TextFeatureBase *target,
 					const boost::qvm::vec<Xr::Geometry::Length, 3> &relativePosition
 				) override;
 
@@ -82,7 +82,7 @@ namespace Unicorn::Sdk::Simulator
 					Cursor = 1,
 				};
 
-				std::shared_ptr<ArCamera> mArCameraMono;
+				std::unique_ptr<ArCamera> mArCameraMono;
 
 				Ogre::RenderWindow *mWindow;
 				Ogre::Camera *mCameraMono;
@@ -92,9 +92,9 @@ namespace Unicorn::Sdk::Simulator
 				OIS::Keyboard* mKeyboard;
 				OIS::Mouse* mMouse;
 
-				std::shared_ptr<Cursor> mXrCursor;
-				std::shared_ptr<Cursor> mXrCursorSecondaryGrab;
-				std::shared_ptr<Xr::Reference::HumanDummy> mXrDummy;
+				std::unique_ptr<Cursor> mXrCursor;
+				std::unique_ptr<Cursor> mXrCursorSecondaryGrab;
+				std::unique_ptr<Xr::Reference::HumanDummy> mXrDummy;
 
 				std::shared_ptr<Xr::Gestures::AbsolutePointing> mXrGesturePointing;
 				std::shared_ptr<Xr::Gestures::AbsoluteTouch> mXrGestureTouch;

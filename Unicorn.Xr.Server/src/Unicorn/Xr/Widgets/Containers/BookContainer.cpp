@@ -46,12 +46,29 @@ BookContainer::BookContainer
 {
 }
 
-void BookContainer::AddWidgetImpl(Widget *widget)
+namespace
+{
+	template <typename T>
+	inline T *get_raw(T *ptr)
+	{
+		return ptr;
+	}
+
+	template <typename T>
+	inline T *get_raw(const shared_ptr<T> &ptr)
+	{
+		return ptr.get();
+	}
+}
+
+template <typename WPtr>
+void BookContainer::AddWidgetImpl(WPtr widget)
 {
 	AddWidgetImpl(widget, mWidgetsIndexed.size());
 }
 
-void BookContainer::AddWidgetImpl(Widget *widget, size_t index)
+template <typename WPtr>
+void BookContainer::AddWidgetImpl(WPtr widget, size_t index)
 {
 	SizeMode sizeMode;
 
@@ -63,7 +80,8 @@ void BookContainer::AddWidgetImpl(Widget *widget, size_t index)
 	AddWidgetImpl(widget, index, sizeMode);
 }
 
-void BookContainer::AddWidgetImpl(Widget *widget, size_t index, SizeMode sizeMode)
+template <typename WPtr>
+void BookContainer::AddWidgetImpl(WPtr widget, size_t index, SizeMode sizeMode)
 {
 	if (sizeMode != SizeMode::Manual && widget->GetIsAutoSized())
 			throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
@@ -74,7 +92,7 @@ void BookContainer::AddWidgetImpl(Widget *widget, size_t index, SizeMode sizeMod
 	mWidgetInfos.emplace
 	(
 		piecewise_construct,
-		forward_as_tuple(widget),
+		forward_as_tuple(get_raw(widget)),
 		forward_as_tuple
 		(
 			index,
@@ -82,15 +100,15 @@ void BookContainer::AddWidgetImpl(Widget *widget, size_t index, SizeMode sizeMod
 		)
 	);
 
-	auto fixStart = mWidgetsIndexed.insert(mWidgetsIndexed.begin() + index, widget) + 1;
+	auto fixStart = mWidgetsIndexed.insert(mWidgetsIndexed.begin() + index, get_raw(widget)) + 1;
 
 	for (auto fixItr = fixStart; fixItr != mWidgetsIndexed.end(); ++fixItr)
 		++mWidgetInfos.at(*fixItr).Index;
 
 	AddWidgetInternal(widget);
 
-	UpdateWidgetRules(widget);
-	UpdateWidgetSize(widget);
+	UpdateWidgetRules(get_raw(widget));
+	UpdateWidgetSize(get_raw(widget));
 	UpdateSizeSpecs();
 	UpdatePlacement();
 }
@@ -204,9 +222,9 @@ void BookContainer::HandleFlowChanged(const ContentFlow &oldFlow, const ContentF
 	UpdatePhysicalDirection();
 }
 
-shared_ptr<Compartment> BookContainer::CreateCompartment(const shared_ptr<Widget> &widget) const
+unique_ptr<Compartment> BookContainer::CreateCompartment(Widget *widget) const
 {
-	return yield_shared(new Compartment(widget, yield_shared(new SquareFence())));
+	return unique_ptr<Compartment>(new Compartment(widget, make_unique<SquareFence>()));
 }
 
 void BookContainer::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
@@ -425,7 +443,7 @@ void BookContainer::UpdateSizeSpecs()
 	SetSizeSpecs(sizeSpecs);
 }
 
-void BookContainer::UpdateWidgetRules(const shared_ptr<Widget> &widget)
+void BookContainer::UpdateWidgetRules(Widget *widget)
 {
 	SetWidgetProgrammerMovable(widget, false);
 	SetWidgetUserMovable(widget, true);
@@ -436,7 +454,7 @@ void BookContainer::UpdateWidgetRules(const shared_ptr<Widget> &widget)
 	SetWidgetUserResizableDimensions(widget, resizableDimensions);
 }
 
-void BookContainer::UpdateWidgetSize(const shared_ptr<Widget> &widget)
+void BookContainer::UpdateWidgetSize(Widget *widget)
 {
 	const auto &widgetInfo = mWidgetInfos.at(widget);
 
@@ -475,4 +493,14 @@ void BookContainer::UpdateWidgetSize(const shared_ptr<Widget> &widget)
 		case SizeMode::Manual:
 			break;
 	}
+}
+
+namespace Unicorn::Xr::Widgets::Containers
+{
+	template void BookContainer::AddWidgetImpl<Widget*>(Widget*);
+	template void BookContainer::AddWidgetImpl<Widget*>(Widget*, size_t);
+	template void BookContainer::AddWidgetImpl<Widget*>(Widget*, size_t, SizeMode);
+	template void BookContainer::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &);
+	template void BookContainer::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t);
+	template void BookContainer::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t, SizeMode);
 }

@@ -13,9 +13,7 @@
 #include "Unicorn/Xr/Entity.hpp"
 #include "Unicorn/Xr/detail/Parts/WireCube.hpp"
 
-namespace Unicorn
-{
-namespace Xr
+namespace Unicorn::Xr
 {
 	namespace Gestures
 	{
@@ -314,7 +312,6 @@ namespace Xr
 			SetPreferredSize({ preferredWidth, preferredHeight, preferredDepth });
 		}
 	}
-}
 }
 
 #include "Containers/Container.hpp"

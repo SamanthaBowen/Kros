@@ -29,7 +29,7 @@ namespace
 {
 	std::shared_ptr<TextField> CreatePaper()
 	{
-		auto paper = yield_shared(new TextField());
+		auto paper = make_shared<TextField>();
 
 		paper->SetValue
 		(
@@ -66,7 +66,7 @@ BookPanel::BookPanel() :
 {
 	SetAllowUserArrangement(false);
 
-	auto bookContainer = yield_shared(new BookContainer());
+	auto bookContainer = make_shared<BookContainer>();
 	AddWidget(bookContainer);
 	bookContainer->SetAllowUserArrangement(true);
 
@@ -102,7 +102,7 @@ BookPanel::BookPanel() :
 			}
 		);
 
-	auto scrollBar = yield_shared(new RangeSlider("Scroll Bar", scrollS, ContentDirection::Next));
+	auto scrollBar = make_shared<RangeSlider>("Scroll Bar", scrollS, ContentDirection::Next);
 	scrollBar->SetMinimum(0);
 	scrollBar->SetMaximum(size(bookContainer->GetWidgets()));
 	AddWidget(scrollBar);

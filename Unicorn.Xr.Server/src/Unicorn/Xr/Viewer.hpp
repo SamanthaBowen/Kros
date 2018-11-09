@@ -33,7 +33,7 @@ namespace Xr
 
 			virtual std::shared_ptr<Widgets::TextCaret> ConsiderCaret
 			(
-				const Widgets::Features::TextFeatureBase *target,
+				Widgets::Features::TextFeatureBase *target,
 				const boost::qvm::vec<Pose::Length, 3> &relativePosition
 			) = 0;
 	};

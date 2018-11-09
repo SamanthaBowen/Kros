@@ -16,8 +16,8 @@ namespace Unicorn::Xr::Gestures
 		protected:
 			Geometry::Ray mRay;
 
-			Pointing(const std::shared_ptr<Viewer> &viewer);
-			Pointing(const std::shared_ptr<Viewer> &viewer, const Geometry::Ray &ray);
+			Pointing(Viewer *viewer);
+			Pointing(Viewer *viewer, const Geometry::Ray &ray);
 		private:
 			std::unordered_map<Entity*, boost::signals2::scoped_connection> mPropagatedEntities;
 
@@ -32,8 +32,8 @@ namespace Unicorn::Xr::Gestures
 		public Pointing
 	{
 		public:
-			AbsolutePointing(const std::shared_ptr<Viewer> &viewer);
-			AbsolutePointing(const std::shared_ptr<Viewer> &viewer, const Geometry::Ray &ray);
+			AbsolutePointing(Viewer *viewer);
+			AbsolutePointing(Viewer *viewer, const Geometry::Ray &ray);
 
 			void SetRay(const Geometry::Ray &ray);
 	};

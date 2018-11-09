@@ -4,10 +4,12 @@
 #include <Unicorn/Xr/Reference/Metric.hpp>
 
 using namespace std;
+using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
 
 using namespace Unicorn::Sdk::Simulator;
@@ -15,7 +17,7 @@ using namespace Unicorn::Sdk::Simulator;
 Cursor::Cursor() :
 	MovableEntity("Cursor"),
 	mMode(Mode::Normal),
-	mCube(AddChild(yield_shared(new Cube(Material::Test, { 0.01*m, 0.01*m, 0.01*m }))))
+	mCube(AddChildUnowned(make_unique<Cube>(Material::Test, vec<Length, 3>{ 0.01*m, 0.01*m, 0.01*m })))
 {
 }
 

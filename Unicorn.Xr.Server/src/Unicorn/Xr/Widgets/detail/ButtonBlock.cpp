@@ -4,8 +4,6 @@
 #include <boost/algorithm/clamp.hpp>
 #include <boost/qvm/quat_operations.hpp>
 
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
-
 #include "Unicorn/Xr/Gestures/Grab.hpp"
 #include "Unicorn/Xr/Gestures/Push.hpp"
 #include "Unicorn/Xr/Gestures/RelativeGrab.hpp"

@@ -9,7 +9,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
-Grab::Grab(const shared_ptr<Viewer> &viewer, const Sphere &sphere, const quat<double> &orientation) :
+Grab::Grab(Viewer *viewer, const Sphere &sphere, const quat<double> &orientation) :
 	Gesture(viewer),
 	mSphere(sphere),
 	mOrientation(orientation),
@@ -37,7 +37,7 @@ void Grab::InjectInto(Entity *entity)
 	}
 }
 
-shared_ptr<Entity> Grab::GetTarget() const
+Entity *Grab::GetTarget() const
 {
 	return mGrabbedEntity;
 }
@@ -104,12 +104,12 @@ bool Grab::PropagateImpl(Entity *entity)
 		return false;
 }
 
-AbsoluteGrab::AbsoluteGrab(const shared_ptr<Viewer> &viewer, const Sphere &sphere, const quat<double> &orientation) :
+AbsoluteGrab::AbsoluteGrab(Viewer *viewer, const Sphere &sphere, const quat<double> &orientation) :
 	Grab(viewer, sphere, orientation)
 {
 }
 
-AbsoluteGrab::AbsoluteGrab(const shared_ptr<Viewer> &viewer, const Pose &pose, Length radius) :
+AbsoluteGrab::AbsoluteGrab(Viewer *viewer, const Pose &pose, Length radius) :
 	AbsoluteGrab(viewer, Sphere(pose.Position, radius), pose.Orientation)
 {
 }

@@ -3,11 +3,8 @@
 
 #include <Unicorn/Xr/MovableEntity.hpp>
 
-namespace Unicorn::Xr::detail::Parts
-{
-	class Cube;
-	class IsoscelesTriangularPrism;
-}
+#include "Unicorn/Xr/detail/Parts/Cube.hpp"
+#include "Unicorn/Xr/detail/Parts/IsoscelesTriangularPrism.hpp"
 
 namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 {
@@ -17,8 +14,8 @@ namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 		public:
 			MiniPathSegment(Xr::Geometry::Length length);
 		private:
-			std::shared_ptr<Xr::detail::Parts::Cube> mLine;
-			std::shared_ptr<Xr::detail::Parts::IsoscelesTriangularPrism> mArrow;
+			std::unique_ptr<Xr::detail::Parts::Cube> mLine;
+			std::unique_ptr<Xr::detail::Parts::IsoscelesTriangularPrism> mArrow;
 	};
 }
 

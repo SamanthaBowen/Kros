@@ -4,13 +4,14 @@
 #include <boost/signals2/connection.hpp>
 #include <boost/signals2/signal.hpp>
 
-#include "Grab.hpp"
 #include "Unicorn/Xr/Entity.hpp"
 #include "Unicorn/Xr/Pose.hpp"
 #include "Unicorn/Xr/Geometry/Sphere.hpp"
 
 namespace Unicorn::Xr::Gestures
 {
+	class Grab;
+
 	class RelativeGrab
 	{
 		public:
@@ -39,5 +40,7 @@ namespace Unicorn::Xr::Gestures
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
 	};
 }
+
+#include "Grab.hpp"
 
 #endif

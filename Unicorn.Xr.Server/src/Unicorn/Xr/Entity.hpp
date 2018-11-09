@@ -212,11 +212,18 @@ namespace Unicorn::Xr
 			virtual bool GetGrabTargetable() const;
 			virtual bool GetPushTargetable() const;
 		protected:
-			template <typename T>
-			T &&AddChild(T &&child)
+			template <typename E>
+			E *AddChild(E *child)
 			{
 				AddChildImpl(child);
-				return std::forward<T>(child);
+				return child;
+			}
+
+			template <typename E>
+			const std::shared_ptr<E> &AddChild(const std::shared_ptr<E> &child)
+			{
+				AddChildImpl(child);
+				return child;
 			}
 
 			template <typename T>

@@ -72,6 +72,11 @@ void ToggleButton::SetFaceWidget(Widget *faceWidget)
 	mInnerWidget->SetFaceWidget(faceWidget);
 }
 
+void ToggleButton::SetFaceWidget(shared_ptr<Widget> faceWidget)
+{
+	mInnerWidget->SetFaceWidget(move(faceWidget));
+}
+
 void ToggleButton::HandleThemeChanged()
 {
 	auto theme = GetTheme();

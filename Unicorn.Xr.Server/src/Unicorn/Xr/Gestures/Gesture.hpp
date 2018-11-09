@@ -20,7 +20,7 @@ namespace Unicorn::Xr
 			friend class Unicorn::Xr::Entity;
 
 			public:
-				std::shared_ptr<Viewer> GetViewer() const;
+				Viewer *GetViewer() const;
 				bool GetIsMade() const;
 
 				template <typename Func>
@@ -30,7 +30,7 @@ namespace Unicorn::Xr
 			protected:
 				boost::signals2::signal<void ()> mUpdated;
 
-				Gesture(const std::shared_ptr<Viewer> &viewer);
+				Gesture(Viewer *viewer);
 				virtual ~Gesture() = default;
 
 				void Target(Entity *entity);
@@ -40,7 +40,7 @@ namespace Unicorn::Xr
 				template <typename Func>
 				boost::signals2::connection AddUpdatedHandler(Func &&func) { return mUpdated.connect(func); }
 			private:
-				std::shared_ptr<Viewer> mViewer;
+				Viewer *mViewer;
 				bool mIsMade;
 				boost::signals2::signal<void ()> mUnmade;
 				std::unordered_set<Entity*> mTargets;

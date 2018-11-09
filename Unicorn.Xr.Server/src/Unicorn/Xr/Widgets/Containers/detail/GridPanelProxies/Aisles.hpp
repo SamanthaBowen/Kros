@@ -3,13 +3,7 @@
 
 #include "AisleSelectors.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	class GridPanel::Cell
 	{
@@ -19,10 +13,10 @@ namespace Containers
 		public:
 			Widget &operator *();
 			Widget *operator ->();
-			operator std::shared_ptr<Widget>();
+			operator Widget*();
 
-			std::shared_ptr<Widget> operator =(const std::shared_ptr<Widget> &rhs);
-			std::shared_ptr<Widget> operator =(std::shared_ptr<Widget> &&rhs);
+			Widget *operator =(Widget *rhs);
+			const std::shared_ptr<Widget> &operator =(const std::shared_ptr<Widget> &rhs);
 		private:
 			GridPanel *mGridPanel;
 			size_t mP, mS;
@@ -88,16 +82,13 @@ namespace Containers
 
 	inline Widget &GridPanel::Cell::operator *()
 	{
-		return *static_cast<std::shared_ptr<Widget>>(*this);
+		return *static_cast<Widget*>(*this);
 	}
 
 	inline Widget *GridPanel::Cell::operator ->()
 	{
-		return &*static_cast<std::shared_ptr<Widget>>(*this);
+		return static_cast<Widget*>(*this);
 	}
-}
-}
-}
 }
 
 #endif

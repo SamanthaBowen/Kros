@@ -10,13 +10,7 @@
 #include "Unicorn/Xr/Geometry/Box.hpp"
 #include "Space.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	class FilledSpace :
 		public Space
@@ -31,17 +25,16 @@ namespace Containers
 			FilledSpace(const Utils::Text::utf8 &name);
 			virtual ~FilledSpace();
 
-			template <typename W>
-			W &&AddWidget(W &&widget);
-
-			template <typename W>
-			W &&AddWidget(W &&widget, SizeMode sizeMode);
+			Widget *AddWidget(Widget *widget);
+			Widget *AddWidget(Widget *widget, SizeMode sizeMode);
+			const std::shared_ptr<Widget> &AddWidget(const std::shared_ptr<Widget> &widget);
+			const std::shared_ptr<Widget> &AddWidget(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
 
 			void RemoveWidget(Widget *widget);
 			void RemoveWidget(const std::shared_ptr<Widget> &widget);
 
-			SizeMode GetWidgetSizeMode(const std::shared_ptr<Widget> &widget) const;
-			void SetWidgetSizeMode(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
+			SizeMode GetWidgetSizeMode(Widget *widget) const;
+			void SetWidgetSizeMode(Widget *widget, SizeMode sizeMode);
 		protected:
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 		private:
@@ -55,8 +48,8 @@ namespace Containers
 			std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
 
 			void AddWidgetImpl(Widget *widget);
-			void AddWidgetImpl(const std::shared_ptr<Widget> &widget);
 			void AddWidgetImpl(Widget *widget, SizeMode sizeMode);
+			void AddWidgetImpl(const std::shared_ptr<Widget> &widget);
 			void AddWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
 
 			virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs) override;
@@ -65,26 +58,33 @@ namespace Containers
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
 			void UpdateSizeSpecs();
-			void UpdateWidgetRules(const std::shared_ptr<Widget> &widget);
-			void UpdateWidgetSize(const std::shared_ptr<Widget> &widget);
+			void UpdateWidgetRules(Widget *widget);
+			void UpdateWidgetSize(Widget *widget);
 	};
 
-	template <typename W>
-	W &&FilledSpace::AddWidget(W &&widget)
+	inline Widget *FilledSpace::AddWidget(Widget *widget)
 	{
 		AddWidgetImpl(widget);
-		return std::forward<W>(widget);
+		return widget;
 	}
 
-	template <typename W>
-	W &&FilledSpace::AddWidget(W &&widget, SizeMode sizeMode)
+	inline Widget *FilledSpace::AddWidget(Widget *widget, SizeMode sizeMode)
 	{
 		AddWidgetImpl(widget, sizeMode);
-		return std::forward<W>(widget);
+		return widget;
 	}
-}
-}
-}
+
+	inline const std::shared_ptr<Widget> &FilledSpace::AddWidget(const std::shared_ptr<Widget> &widget)
+	{
+		AddWidgetImpl(widget);
+		return widget;
+	}
+
+	inline const std::shared_ptr<Widget> &FilledSpace::AddWidget(const std::shared_ptr<Widget> &widget, SizeMode sizeMode)
+	{
+		AddWidgetImpl(widget, sizeMode);
+		return widget;
+	}
 }
 
 #endif

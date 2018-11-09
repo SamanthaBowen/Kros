@@ -10,22 +10,13 @@
 #include "Unicorn/Xr/Sources/WrapperSource.hpp"
 
 #include "Widget.hpp"
+#include "detail/SliderEndHandle.hpp"
+#include "detail/SliderMidHandle.hpp"
+#include "detail/SliderTrackSegment.hpp"
+#include "detail/SliderTrackTick.hpp"
 
-namespace Unicorn
+namespace Unicorn::Xr::Widgets
 {
-namespace Xr
-{
-namespace Widgets
-{
-	namespace detail
-	{
-		class SliderHandle;
-		class SliderEndHandle;
-		class SliderMidHandle;
-		class SliderTrackSegment;
-		class SliderTrackTick;
-	}
-
 	namespace Features
 	{
 		class RangeSlider;
@@ -77,12 +68,12 @@ namespace Widgets
 			std::shared_ptr<Sources::Source<bool>> GetSnapsToTicksSource() const;
 			void SetSnapsToTicksSource(const std::shared_ptr<Sources::Source<bool>> &snapsToTicksSource);
 
-			std::shared_ptr<detail::SliderEndHandle> CreateEndHandle
+			detail::SliderEndHandle *CreateEndHandle
 			(
 				std::shared_ptr<Sources::Source<double>> valueSource,
 				std::shared_ptr<Sources::Source<std::pair<double, double>>> boundsSource
 			);
-			std::shared_ptr<detail::SliderMidHandle> CreateMidHandle
+			detail::SliderMidHandle *CreateMidHandle
 			(
 				std::shared_ptr<Sources::Source<std::pair<double, double>>> valueSource,
 				std::shared_ptr<Sources::Source<std::pair<double, double>>> boundsSource
@@ -135,14 +126,14 @@ namespace Widgets
 			Sources::WrapperSource<double> mMaximumSource;
 			Sources::WrapperSource<bool> mSnapsToTicksSource;
 
-			std::vector<std::shared_ptr<detail::SliderEndHandle>> mEndHandles;
-			std::vector<std::shared_ptr<detail::SliderMidHandle>> mMidHandles;
-			std::shared_ptr<Xr::detail::Parts::Plane> mTrackStart;
-			std::shared_ptr<Xr::detail::Parts::Plane> mTrackEnd;
-			std::vector<std::shared_ptr<detail::SliderTrackSegment>> mTrackSegments;
-			std::shared_ptr<detail::SliderTrackTick> mTrackTickStart;
-			std::shared_ptr<detail::SliderTrackTick> mTrackTickEnd;
-			std::map<double, std::shared_ptr<detail::SliderTrackTick>> mTrackTicksExtra;
+			std::vector<std::unique_ptr<detail::SliderEndHandle>> mEndHandles;
+			std::vector<std::unique_ptr<detail::SliderMidHandle>> mMidHandles;
+			std::unique_ptr<Xr::detail::Parts::Plane> mTrackStart;
+			std::unique_ptr<Xr::detail::Parts::Plane> mTrackEnd;
+			std::vector<std::unique_ptr<detail::SliderTrackSegment>> mTrackSegments;
+			std::unique_ptr<detail::SliderTrackTick> mTrackTickStart;
+			std::unique_ptr<detail::SliderTrackTick> mTrackTickEnd;
+			std::map<double, std::unique_ptr<detail::SliderTrackTick>> mTrackTicksExtra;
 
 			boost::qvm::vec<double, 3> GetPrimaryAxis() const;
 
@@ -213,8 +204,8 @@ namespace Widgets
 			void UpdateDirection();
 			void UpdateThicknesses();
 			void UpdateTrackArrangement();
-			void UpdateHandleArrangement(const detail::SliderEndHandle *handle);
-			void UpdateHandleArrangement(const detail::SliderMidHandle *handle);
+			void UpdateHandleArrangement(detail::SliderEndHandle *handle);
+			void UpdateHandleArrangement(detail::SliderMidHandle *handle);
 	};
 
 	inline Sources::WrapperSource<double> *SliderBase::GetMinimumWrapperSource()
@@ -307,8 +298,6 @@ namespace Widgets
 
 		throw std::invalid_argument("Invalid enum value");
 	}
-}
-}
 }
 
 #endif

@@ -114,27 +114,25 @@ PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource
 					)
 				);
 		},
+		// TODO: Have ToggleButton accept a faceWidget argument.
 		[](auto &&source)
 		{
 			const auto label =
-				yield_shared
+				make_shared<Label>
 				(
-					new Label
+					make_shared<AdapterSource<utf8>>
 					(
-						make_shared<AdapterSource<utf8>>
-						(
-							source,
-							[](bool val) { return val ? "\u23F5"s : " "s; },
-							nullptr
-						)
+						source,
+						[](bool val) { return val ? "\u23F5"s : " "s; },
+						nullptr
 					)
 				);
 
-			const auto button =
-				yield_shared(new ToggleButton("Button", source));
+			// TODO: Have ToggleButton accept a faceWidget argument.
+			auto button = make_unique<ToggleButton>("Button", source);
 
 			button->SetFaceWidget(label);
-			return button;
+			return move(button);
 		}
 	);
 	AddAttribute
@@ -146,7 +144,7 @@ PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource
 		},
 		[](auto &&source)
 		{
-			return yield_shared(new Label(source));
+			return make_unique<Label>(source);
 		}
 	);
 	AddAttribute
@@ -158,7 +156,7 @@ PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource
 		},
 		[](auto &&source)
 		{
-			return yield_shared(new Label(AdaptToString(source)));
+			return make_unique<Label>(AdaptToString(source));
 		}
 	);
 	AddAttribute
@@ -170,7 +168,7 @@ PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource
 		},
 		[](auto &&source)
 		{
-			return yield_shared(new Label(source));
+			return make_unique<Label>(source);
 		}
 	);
 	AddAttribute
@@ -182,7 +180,7 @@ PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource
 		},
 		[](auto &&source)
 		{
-			return yield_shared(new Label(source));
+			return make_unique<Label>(source);
 		}
 	);
 }

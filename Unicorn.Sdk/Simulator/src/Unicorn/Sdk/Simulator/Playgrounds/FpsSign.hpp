@@ -11,7 +11,7 @@ namespace Unicorn::Xr::Tests
 		public Xr::Widgets::Features::Label
 	{
 		public:
-			FpsSign(const std::shared_ptr<Viewer> &viewer);
+			FpsSign(Viewer *viewer);
 	};
 }
 

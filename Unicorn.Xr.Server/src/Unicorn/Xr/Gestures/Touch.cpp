@@ -8,12 +8,12 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
-Touch::Touch(const shared_ptr<Viewer> &viewer) :
+Touch::Touch(Viewer *viewer) :
 	Gesture(viewer)
 {
 }
 
-Touch::Touch(const shared_ptr<Viewer> &viewer, const Sphere &sphere) :
+Touch::Touch(Viewer *viewer, const Sphere &sphere) :
 	Gesture(viewer),
 	mSphere(sphere)
 {
@@ -84,12 +84,12 @@ void Touch::Unpropagate(Entity *entity)
 	}
 }
 
-AbsoluteTouch::AbsoluteTouch(const shared_ptr<Viewer> &viewer) :
+AbsoluteTouch::AbsoluteTouch(Viewer *viewer) :
 	Touch(viewer)
 {
 }
 
-AbsoluteTouch::AbsoluteTouch(const shared_ptr<Viewer> &viewer, const Sphere &sphere) :
+AbsoluteTouch::AbsoluteTouch(Viewer *viewer, const Sphere &sphere) :
 	Touch(viewer, sphere)
 {
 }

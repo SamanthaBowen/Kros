@@ -16,7 +16,7 @@ Panel::Panel(const utf8 &name) :
 {
 }
 
-shared_ptr<Compartment> Panel::CreateCompartment(Widget *widget) const
+unique_ptr<Compartment> Panel::CreateCompartment(Widget *widget) const
 {
-	return yield_shared(new Compartment(widget, yield_shared(new SquareFence())));
+	return unique_ptr<Compartment>(new Compartment(widget, make_unique<SquareFence>()));
 }

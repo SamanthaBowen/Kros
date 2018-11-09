@@ -51,7 +51,7 @@ Compass::Compass(const shared_ptr<Earth> &earth, const Location &target, shared_
 	mAffixedEntity(AddChild(affixedWidget))
 {
 	//mAffixedEntity =
-	//	AddChild(yield_shared(new IsoscelesTriangularPrism(Material::Blue, { 1*cm, 3*cm, 1*cm })));
+	//	AddChild(make_shared<IsoscelesTriangularPrism>(Material::Blue, { 1*cm, 3*cm, 1*cm }));
 
 	SetIsClipped(true);
 

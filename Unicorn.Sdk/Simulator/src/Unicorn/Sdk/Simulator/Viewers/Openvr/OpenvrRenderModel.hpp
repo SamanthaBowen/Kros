@@ -23,7 +23,7 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 		private:
 			bool mIsAutoVisibility;
 
-			std::weak_ptr<OpenvrTrackedEntity> mTrackedEntity;
+			OpenvrTrackedEntity *mTrackedEntity;
 
 			std::string mRenderModelName;
 			std::optional<std::string> mComponentName;
@@ -33,7 +33,7 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 			Ogre::SceneNode *mOgreInner;
 			Ogre::Entity *mOgreEntity;
 
-			OpenvrRenderModel(std::shared_ptr<OpenvrTrackedEntity> trackedEntity, const std::string &renderModelName, const std::optional<std::string> &componentName);
+			OpenvrRenderModel(OpenvrTrackedEntity *trackedEntity, const std::string &renderModelName, const std::optional<std::string> &componentName);
 
 			void InitializeOgre();
 			Utils::locked_ptr<Ogre::SceneNode> GetOgreInnerSceneNode();

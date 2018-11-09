@@ -23,6 +23,7 @@ namespace Unicorn::Xr
 			// Let child system be public for Root.
 			using Entity::GetChildren;
 			using Entity::AddChild;
+			using Entity::AddChildUnowned;
 			using Entity::RemoveChild;
 			using Entity::AddChildAddedHandler;
 			using Entity::RemoveChildAddedHandler;

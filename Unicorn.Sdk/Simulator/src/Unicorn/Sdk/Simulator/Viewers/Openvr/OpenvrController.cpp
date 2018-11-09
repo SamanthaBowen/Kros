@@ -5,32 +5,22 @@
 
 #include <openvr.h>
 
-#include <Unicorn/Utils/unique_any_ptr.hpp>
-#include <Unicorn/Utils/Id.hpp>
-
 #include <OgreEntity.h>
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 
+#include <Unicorn/Xr/Root.hpp>
+#include <Unicorn/Xr/detail/Parts/Cube.hpp>
+#include <Unicorn/Xr/Gestures/Pointing.hpp>
+#include <Unicorn/Xr/Gestures/Touch.hpp>
+#include <Unicorn/Xr/Gestures/Push.hpp>
+#include <Unicorn/Xr/Gestures/Grab.hpp>
+#include <Unicorn/Xr/Reference/Metric.hpp>
+#include <Unicorn/Xr/Sources/StorageSource.hpp>
+#include <Unicorn/Xr/Widgets/RulerEnd.hpp>
+
 #include "../OpenvrViewer.hpp"
 #include "OpenvrRenderModel.hpp"
-
-#include "Unicorn/Xr/Root.hpp"
-
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
-
-#include "Unicorn/Xr/Gestures/Pointing.hpp"
-#include "Unicorn/Xr/Gestures/Touch.hpp"
-#include "Unicorn/Xr/Gestures/Push.hpp"
-#include "Unicorn/Xr/Gestures/Grab.hpp"
-
-#include "Unicorn/Xr/Reference/Metric.hpp"
-
-#include "Unicorn/Xr/Sources/Source.hpp"
-#include "Unicorn/Xr/Sources/StorageSource.hpp"
-
-#include "Unicorn/Xr/Widgets/RulerEdge.hpp"
-#include "Unicorn/Xr/Widgets/RulerEnd.hpp"
 
 using namespace std;
 
@@ -53,106 +43,40 @@ using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 using namespace Unicorn::Sdk::Simulator::Viewers::Openvr;
 
-namespace
+template <typename... Ts>
+OpenvrController::ComponentValues::ComponentValues(const Component<Ts> &... components)
 {
-	template <typename T = void>
-	class Component;
-
-	template <>
-	class Component<void>
-	{
-		public:
-			const Id Id;
-
-			inline Component(struct Id &&id) :
-				Id(std::move(id))
-			{
-			}
-
-			inline bool operator==(const Component &rhs) const
-			{
-				return Id == rhs.Id;
-			}
-
-			inline size_t hash_code() const
-			{
-				return Id.hash_code();
-			}
-	};
-
-	template <typename T>
-	class Component :
-		public Component<void>
-	{
-		public:
-			inline Component(struct Id &&id) :
-				Component<void>(std::move(id))
-			{
-			}
-	};
+	FillSources(components...);
 }
 
-namespace std
+void OpenvrController::ComponentValues::FillSources()
 {
-	template <typename T>
-	struct hash<Component<T>>
-	{
-		size_t operator()(const Component<T> &obj) const
-		{
-			return obj.hash_code();
-		}
-	};
 }
 
-class OpenvrController::ComponentValues
+template <typename T0, typename... TRemaining>
+void OpenvrController::ComponentValues::FillSources
+(const Component<T0> &c0, const Component<TRemaining> &... cr)
 {
-	private:
-		std::weak_ptr<OpenvrController> mController;
-		std::unordered_map<Component<void>, unique_any_ptr> mSources;
+	mSources.emplace(c0, make_shared<StorageSource<T0>>());
+	FillSources(cr...);
+}
 
-		void FillSources()
-		{
-		}
-
-		template <typename T0, typename... TRemaining>
-		void FillSources(const Component<T0> &c0, const Component<TRemaining> &... cr)
-		{
-			mSources.emplace(c0, new StorageSource<T0>);
-			FillSources(cr...);
-		}
-	public:
-		template <typename... Ts>
-		ComponentValues(const std::shared_ptr<OpenvrController> &controller, const Component<Ts> &... components) :
-			mController(controller)
-		{
-			FillSources(components...);
-		}
-
-		template <typename T>
-		std::shared_ptr<Source<T>> GetSource(const Component<T> &component)
-		{
-			return
-				std::shared_ptr
-				(
-					mController.lock(),
-					static_cast<Source<T>*>(mSources.at(component).get())
-				);
-		}
-
-		// TODO: ReadonlySource that wraps another source.
-		// TODO: template <typename T>
-		// TODO: std::shared_ptr<Source<T>> GetSource(const Component<T> &component) const;
-};
+template <typename T>
+shared_ptr<Source<T>> OpenvrController::ComponentValues::GetSource(const Component<T> &component)
+{
+	return
+		static_pointer_cast<Source<T>>(mSources.at(component));
+}
 
 namespace
 {
-	Component<bool> gMenuButtonComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.MenuButton"));
-	Component<optional<vec<double, 2>>> gTouchpadComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.Touchpad"));
-	Component<bool> gTouchpadPressComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.TouchpadButton"));
-	Component<double> gTriggerComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.Trigger"));
-	Component<bool> gGripComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.Grip"));
+	OpenvrController::Component<bool> gMenuButtonComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.MenuButton"));
+	OpenvrController::Component<optional<vec<double, 2>>> gTouchpadComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.Touchpad"));
+	OpenvrController::Component<bool> gTouchpadPressComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.TouchpadButton"));
+	OpenvrController::Component<double> gTriggerComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.Trigger"));
+	OpenvrController::Component<bool> gGripComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.Grip"));
 
-	const Component<bool> &GetButtonComponent(vr::EVRButtonId button)
+	const OpenvrController::Component<bool> &GetButtonComponent(vr::EVRButtonId button)
 	{
 		switch (button)
 		{
@@ -172,13 +96,12 @@ namespace
 	}
 }
 
-OpenvrController::OpenvrController(const shared_ptr<OpenvrViewer> &viewer, uint32_t index) :
+OpenvrController::OpenvrController(OpenvrViewer *viewer, uint32_t index) :
 	OpenvrTrackedEntity("Openvr Controller", viewer, index),
 	mComponentValues
 	(
 		new ComponentValues
 		(
-			static_pointer_cast<OpenvrController>(shared_from_this()),
 			gMenuButtonComponent,
 			gTouchpadComponent,
 			gTouchpadPressComponent,
@@ -186,31 +109,22 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrViewer> &viewer, uint3
 			gGripComponent
 		)
 	),
-	mCube(AddChild(yield_shared(new Cube(Xr::detail::Material::Danger, { 1*cm, 1*cm, 1*cm })))),
-	mDebugLabel(AddChild(yield_shared(new Label("Debug Label", "")))),
+	mCube(AddChildUnowned(make_unique<Cube>(Xr::detail::Material::Danger, vec<Length, 3>{ 1*cm, 1*cm, 1*cm }))),
+	mDebugLabel(AddChildUnowned(make_unique<Label>("Debug Label", ""))),
 	mStatusLabel(nullptr),
 	mRulerEnd0(nullptr),
 	mRulerEnd1(nullptr),
 	mXrGesturePointing
 	(
-		make_shared<Gestures::AbsolutePointing>
-		(
-			static_pointer_cast<Viewer>(viewer)
-		)
+		make_shared<Gestures::AbsolutePointing>(viewer)
 	),
 	mXrGestureTouch
 	(
-		make_shared<Gestures::AbsoluteTouch>
-		(
-			static_pointer_cast<Viewer>(viewer)
-		)
+		make_shared<Gestures::AbsoluteTouch>(viewer)
 	),
 	mXrGesturePush
 	(
-		make_shared<Gestures::AbsolutePush>
-		(
-			static_pointer_cast<Viewer>(viewer)
-		)
+		make_shared<Gestures::AbsolutePush>(viewer)
 	)
 {
 	// Add grip handler.
@@ -221,11 +135,11 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrViewer> &viewer, uint3
 			if (!*o && *n)
 			{
 				// Begin Grab
-				if (auto viewer = mViewer.lock())
+				if (mViewer)
 				{
 					mXrGestureGrab = make_shared<AbsoluteGrab>
 					(
-						static_pointer_cast<Viewer>(viewer),
+						mViewer,
 						GetAbsolutePose(), 0*m
 					);
 				}
@@ -257,11 +171,12 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrViewer> &viewer, uint3
 					mRulerEnd1->SetParent(nullptr);
 
 				auto ruler = RulerEdge::CreateRuler();
-				mRulerEdge = move(ruler.Edge);
-				GetRoot()->AddChild(mRulerEdge);
+				mRulerEdge = move(ruler);
+				GetRoot()->AddChildUnowned(mRulerEdge);
 
-				mRulerEnd0 = move(ruler.End0);
-				mRulerEnd1 = move(ruler.End1);
+				const auto rulerEnds = ruler->GetEnds();
+				mRulerEnd0 = rulerEnds.first;
+				mRulerEnd1 = rulerEnds.second;
 
 				GetRoot()->AddChild(mRulerEnd0);
 				mRulerEnd0->SetPosition(GetAbsolutePosition());
@@ -289,7 +204,7 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrViewer> &viewer, uint3
 
 		statusRenderModel->SetIsAutoVisibility(false);
 		statusRenderModel->SetSpecifiedVisible(true);
-		mStatusLabel = statusRenderModel->AddChild(yield_shared(new Label("Status Label", "N 00%")));
+		mStatusLabel = statusRenderModel->AddChildUnowned(make_unique<Label>("Status Label", "N 00%"));
 		mStatusLabel->SetPosition(0*m, 0*m, 0.01*m);
 		mStatusLabel->SetOrientation(rotz_quat(2 * acos(0.0)));
 	}
@@ -297,7 +212,7 @@ OpenvrController::OpenvrController(const shared_ptr<OpenvrViewer> &viewer, uint3
 
 Handedness OpenvrController::GetHandedness()
 {
-	switch (mViewer.lock()->mOpenvrSystem->GetControllerRoleForTrackedDeviceIndex(mIndex))
+	switch (mViewer->mOpenvrSystem->GetControllerRoleForTrackedDeviceIndex(mIndex))
 	{
 		case vr::ETrackedControllerRole::TrackedControllerRole_Invalid:
 		case vr::ETrackedControllerRole::TrackedControllerRole_OptOut:
@@ -483,7 +398,7 @@ void OpenvrController::Update()
 
 	vr::VRControllerState_t state;
 
-	if (mViewer.lock()->mOpenvrSystem->GetControllerState(mIndex, &state, sizeof(state)))
+	if (mViewer->mOpenvrSystem->GetControllerState(mIndex, &state, sizeof(state)))
 	{
 		if (state.ulButtonTouched & vr::ButtonMaskFromId(vr::EVRButtonId(vr::EVRButtonId::k_EButton_Axis0)))
 			mComponentValues->GetSource(gTouchpadComponent)->SetValue(vec<double, 2>({ state.rAxis[0].x, state.rAxis[0].y }));
@@ -540,7 +455,7 @@ void OpenvrController::HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_C
 	bool gotState = false;
 	vr::VRControllerState_t state;
 
-	if (mViewer.lock()->mOpenvrSystem->GetControllerState(mIndex, &state, sizeof(state)))
+	if (mViewer->mOpenvrSystem->GetControllerState(mIndex, &state, sizeof(state)))
 		gotState = true;
 
 	auto button = vr::EVRButtonId(data.button);

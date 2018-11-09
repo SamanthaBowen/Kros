@@ -1,7 +1,5 @@
 #include "PathSegment.hpp"
 
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
-#include "Unicorn/Xr/detail/Parts/IsoscelesTriangularPrism.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
 using namespace std;
@@ -30,7 +28,7 @@ PathSegment::PathSegment(Length length) :
 	// TODO: Some places in code use M_PI, which is not standard. Have Unicorn::Utils::Math::pi and ...::tau;
 	const auto tauDiv4 = acos(0.0);
 
-	mLine = AddChild(yield_shared(new Cube(Material::Green, { 4*cm, 4*cm, length })));
-	mArrow = AddChild(yield_shared(new IsoscelesTriangularPrism(Material::Green, { 25*cm, 50*cm, 4*cm })));
+	mLine = AddChildUnowned(make_unique<Cube>(Material::Green, vec<Length, 3>{ 4*cm, 4*cm, length }));
+	mArrow = AddChildUnowned(make_unique<IsoscelesTriangularPrism>(Material::Green, vec<Length, 3>{ 25*cm, 50*cm, 4*cm }));
 	mArrow->SetOrientation(rotx_quat(-tauDiv4));
 }

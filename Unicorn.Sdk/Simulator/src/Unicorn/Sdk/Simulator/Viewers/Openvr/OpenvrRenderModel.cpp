@@ -234,7 +234,7 @@ namespace
 	}
 }
 
-OpenvrRenderModel::OpenvrRenderModel(shared_ptr<OpenvrTrackedEntity> trackedEntity, const string &renderModelName, const optional<string> &componentName) :
+OpenvrRenderModel::OpenvrRenderModel(OpenvrTrackedEntity *trackedEntity, const string &renderModelName, const optional<string> &componentName) :
 	Entity("Openvr Render Model"),
 	mIsAutoVisibility(true),
 	mTrackedEntity(trackedEntity),
@@ -328,9 +328,9 @@ void OpenvrRenderModel::Update()
 
 		controllerModeState.bScrollWheelVisible = false;
 
-		if (auto trackedEntity = mTrackedEntity.lock())
+		if (auto trackedEntity = mTrackedEntity)
 		{
-			if (auto viewer = trackedEntity->mViewer.lock())
+			if (auto viewer = trackedEntity->mViewer)
 				viewer->mOpenvrSystem->GetControllerState(trackedEntity->mIndex, &controllerState, sizeof(controllerState));
 		}
 

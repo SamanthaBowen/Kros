@@ -64,40 +64,29 @@ namespace
 	constexpr auto cTouchRadius = 0.0*m;
 }
 
-DesktopViewer::DesktopViewer
-(
-	Ogre::RenderWindow *window,
-	OIS::InputManager* inputManager,
-	const shared_ptr<Earth> &earth
-) :
+DesktopViewer::DesktopViewer(Ogre::RenderWindow *window, OIS::InputManager* inputManager, Earth *earth) :
 	Viewer("Desktop Simulator Viewer", earth),
 	mWindow(window),
 	mCameraMono(nullptr),
 	mInputManager(inputManager),
-	mXrCursor(AddChild(yield_shared(new Cursor()))),
-	mXrCursorSecondaryGrab(yield_shared(new Cursor())),
-	mXrDummy(yield_shared(new Reference::HumanDummy())),
+	mXrCursor(AddChildUnowned(make_unique<Cursor>())),
+	mXrCursorSecondaryGrab(make_unique<Cursor>()),
+	mXrDummy(make_unique<Reference::HumanDummy>()),
 	mXrGesturePointing
 	(
-		make_shared<Gestures::AbsolutePointing>
-		(
-			static_pointer_cast<Viewer>(shared_from_this())
-		)
+		make_shared<Gestures::AbsolutePointing>(this)
 	),
 	mXrGestureTouch
 	(
-		make_shared<Gestures::AbsoluteTouch>
-		(
-			static_pointer_cast<Viewer>(shared_from_this())
-		)
+		make_shared<Gestures::AbsoluteTouch>(this)
 	),
 	mXrMouseMode(MouseMode::Cursor),
 	mXrMouseZ(Reference::Human::ThumbTipReach::cFemale5p),
 	mTopSpeed(0.5 * si::meters_per_second)
 	//mTopSpeed(10 * si::meters_per_second)
 {
-	mArCameraMono = AddChild(yield_shared(new ArCamera("/dev/video0", u8path("CameraMono.xml"))));
-	//mArCameraMono = AddChild(yield_shared(new ArCamera()));
+	mArCameraMono = AddChildUnowned(make_unique<ArCamera>("/dev/video0", u8path("CameraMono.xml")));
+	//mArCameraMono = AddChildUnowned(make_unique<ArCamera>());
 
 	mKeyboard = static_cast<OIS::Keyboard*>(mInputManager->createInputObject(OIS::OISKeyboard, true));
 	mKeyboard->setGrab(false);
@@ -166,7 +155,7 @@ double DesktopViewer::GetAverageFps()
 
 shared_ptr<TextCaret> DesktopViewer::ConsiderCaret
 (
-	const shared_ptr<TextFeatureBase> &target,
+	TextFeatureBase *target,
 	const vec<Length, 3> &relativePosition
 )
 {
@@ -176,7 +165,7 @@ shared_ptr<TextCaret> DesktopViewer::ConsiderCaret
 		mXrCaret->RemoveSelf();
 	}
 
-	mXrCaret = yield_shared(new TextCaret(static_pointer_cast<Viewer>(shared_from_this()), target, relativePosition));
+	mXrCaret = make_shared<TextCaret>(this, target, relativePosition);
 
 	if (mXrTextController)
 		mXrTextController->SetCaret(mXrCaret);
@@ -442,10 +431,7 @@ bool DesktopViewer::keyPressed(const KeyEvent &arg)
 				else
 				{
 					mXrGestureTouch =
-						make_shared<Gestures::AbsoluteTouch>
-						(
-							static_pointer_cast<Viewer>(shared_from_this())
-						);
+						make_shared<Gestures::AbsoluteTouch>(this);
 				}
 			}
 			break;
@@ -643,7 +629,7 @@ bool DesktopViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
 			mXrGestureGrabPrimary =
 				make_shared<AbsoluteGrab>
 				(
-					static_pointer_cast<Viewer>(shared_from_this()),
+					this,
 					mXrCursor->GetAbsolutePose(), 0*m
 				);
 			break;
@@ -661,7 +647,7 @@ bool DesktopViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
 				mXrGestureGrabSecondary =
 					make_shared<AbsoluteGrab>
 					(
-						static_pointer_cast<Viewer>(shared_from_this()),
+						this,
 						mXrCursorSecondaryGrab->GetAbsolutePose(), 0*m
 					);
 			}
@@ -680,7 +666,7 @@ bool DesktopViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
 				mXrGesturePush =
 					make_shared<AbsolutePush>
 					(
-						static_pointer_cast<Viewer>(shared_from_this()),
+						this,
 						Box(mXrCursor->GetAbsolutePose(), { 1*cm, 1*cm, 1*cm }),
 						GetAbsoluteOrientation() * vec<double, 3>{ 0, 0, -1 }
 					);

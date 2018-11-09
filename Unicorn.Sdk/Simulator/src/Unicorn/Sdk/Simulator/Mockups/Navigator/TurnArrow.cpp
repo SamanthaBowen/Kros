@@ -1,7 +1,5 @@
 #include "TurnArrow.hpp"
 
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
-#include "Unicorn/Xr/detail/Parts/IsoscelesTriangularPrism.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
 using namespace std;
@@ -27,8 +25,8 @@ using namespace Unicorn::Sdk::Simulator::Mockups::Navigator;
 TurnArrow::TurnArrow() :
 	MovableEntity("Turn Arrow")
 {
-	mHead = AddChild(yield_shared(new IsoscelesTriangularPrism(Material::Green, { 25*cm, 25*cm, 5*cm })));
-	mTail = AddChild(yield_shared(new Cube(Material::Green, { 5*cm, 25*cm, 5*cm })));
+	mHead = AddChildUnowned(make_unique<IsoscelesTriangularPrism>(Material::Green, vec<Length, 3>{ 25*cm, 25*cm, 5*cm }));
+	mTail = AddChildUnowned(make_unique<Cube>(Material::Green, vec<Length, 3>{ 5*cm, 25*cm, 5*cm }));
 
 	mHead->SetPosition(0*cm, 12.5*cm, 0*cm);
 	mTail->SetPosition(0*cm, -12.5*cm, 0*cm);

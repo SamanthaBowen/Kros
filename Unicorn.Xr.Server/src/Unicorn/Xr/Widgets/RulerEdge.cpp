@@ -1,9 +1,6 @@
 #include "RulerEdge.hpp"
 
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
-
-#include "RulerEnd.hpp"
 
 using namespace std;
 
@@ -18,26 +15,24 @@ using namespace Unicorn::Xr::Widgets;
 
 unique_ptr<RulerEdge> RulerEdge::CreateRuler()
 {
-	RulerInfo ruler;
+	auto end0 = unique_ptr<RulerEnd>(new RulerEnd());
+	auto end1 = unique_ptr<RulerEnd>(new RulerEnd());
 
-	auto end0 = unique_ptr(new RulerEnd());
-	auto end1 = unique_ptr(new RulerEnd());
+	end0->mOpposite = end1.get();
+	end1->mOpposite = end0.get();
 
-	end0->mOpposite = end1;
-	end1->mOpposite = end0;
-
-	return make_unique<RulerEdge>(move(end0), move(end1));
+	return unique_ptr<RulerEdge>(new RulerEdge(move(end0), move(end1)));
 }
 
-RulerEdge::RulerEdge(const shared_ptr<RulerEnd> &end0, const shared_ptr<RulerEnd> &end1) :
+RulerEdge::RulerEdge(unique_ptr<RulerEnd> &&end0, unique_ptr<RulerEnd> &&end1) :
 	Widget("Ruler Edge"),
 	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular))),
-	mEnd0(end0),
-	mEnd1(end1)
+	mEnd0(move(end0)),
+	mEnd1(move(end1))
 {
 	SetSize(0.5*cm, 0.5*cm, 0.5*cm);
 
-	mEnd0.lock()->AddAbsolutePoseChangedHandler
+	mEnd0->AddAbsolutePoseChangedHandler
 	(
 		[this](auto &&o, auto &&n)
 		{
@@ -46,7 +41,7 @@ RulerEdge::RulerEdge(const shared_ptr<RulerEnd> &end0, const shared_ptr<RulerEnd
 		}
 	);
 
-	mEnd1.lock()->AddAbsolutePoseChangedHandler
+	mEnd1->AddAbsolutePoseChangedHandler
 	(
 		[this](auto &&o, auto &&n)
 		{
@@ -56,9 +51,9 @@ RulerEdge::RulerEdge(const shared_ptr<RulerEnd> &end0, const shared_ptr<RulerEnd
 	);
 }
 
-pair<shared_ptr<RulerEnd>, shared_ptr<RulerEnd>> RulerEdge::GetEnds()
+pair<RulerEnd*, RulerEnd*> RulerEdge::GetEnds()
 {
-	return {mEnd0.lock(), mEnd1.lock()};
+	return { mEnd0.get(), mEnd1.get() };
 }
 
 void RulerEdge::HandleSizeChanged(const Size &oldSize, const Size &newSize)
@@ -73,11 +68,8 @@ void RulerEdge::HandleThemeChanged()
 
 void RulerEdge::Update()
 {
-	auto end0 = mEnd0.lock();
-	auto end1 = mEnd1.lock();
-
-	auto v0 = end0->GetAbsolutePosition();
-	auto v1 = end1->GetAbsolutePosition();
+	auto v0 = mEnd0->GetAbsolutePosition();
+	auto v1 = mEnd1->GetAbsolutePosition();
 
 	auto delta = v1 - v0;
 
@@ -104,6 +96,6 @@ void RulerEdge::Update()
 
 	SetPosition((v1 + v0)/2);
 
-	end0->SetAbsoluteOrientation(GetOrientation());
-	end1->SetAbsoluteOrientation(GetOrientation());
+	mEnd0->SetAbsoluteOrientation(GetOrientation());
+	mEnd1->SetAbsoluteOrientation(GetOrientation());
 }

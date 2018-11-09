@@ -14,7 +14,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Geolocation;
 
-EarthView::EarthView(const shared_ptr<Earth> &earth, const shared_ptr<Measurer> &originMeasurer) :
+EarthView::EarthView(Earth *earth, const shared_ptr<Measurer> &originMeasurer) :
 	mEarth(AddChild(earth)),
 	mOriginMeasurer(originMeasurer),
 	mDefaultEarthPose()

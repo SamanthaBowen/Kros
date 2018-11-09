@@ -15,7 +15,7 @@ Space::Space(const utf8 &name) :
 {
 }
 
-shared_ptr<Compartment> Space::CreateCompartment(Widget *widget) const
+unique_ptr<Compartment> Space::CreateCompartment(Widget *widget) const
 {
-	return yield_shared(new Compartment(widget, yield_shared(new CubeFence())));
+	return unique_ptr<Compartment>(new Compartment(widget, make_unique<CubeFence>()));
 }

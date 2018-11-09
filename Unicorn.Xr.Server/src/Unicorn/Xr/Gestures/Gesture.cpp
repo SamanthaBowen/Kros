@@ -7,13 +7,13 @@ using namespace std;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Gestures;
 
-Gesture::Gesture(const shared_ptr<Viewer> &viewer) :
+Gesture::Gesture(Viewer *viewer) :
 	mViewer(viewer),
 	mIsMade(true)
 {
 }
 
-shared_ptr<Viewer> Gesture::GetViewer() const
+Viewer *Gesture::GetViewer() const
 {
 	return mViewer;
 }
@@ -27,13 +27,13 @@ void Gesture::Target(Entity *entity)
 {
 	if (!mTargets.count(entity))
 	{
-		mTargets.insert(entitySp);
+		mTargets.insert(entity);
 		mTargetsDestroyedConnections.emplace
 		(
 			entity,
 			entity->AddDestroyedHandler
 			(
-				[this]()
+				[this, entity]()
 				{
 					mTargets.erase(entity);
 					mTargetsDestroyedConnections.erase(entity);

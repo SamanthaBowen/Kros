@@ -10,7 +10,7 @@ using namespace Unicorn::Aux::Geolocation;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
 
-TrackedEntityMeasurer::TrackedEntityMeasurer(const shared_ptr<Measurer> &originMeasurer, const shared_ptr<Entity> &trackedEntity) :
+TrackedEntityMeasurer::TrackedEntityMeasurer(const shared_ptr<Measurer> &originMeasurer, Entity *trackedEntity) :
 	RelativeMeasurer(originMeasurer),
 	mTrackedEntity(trackedEntity)
 {

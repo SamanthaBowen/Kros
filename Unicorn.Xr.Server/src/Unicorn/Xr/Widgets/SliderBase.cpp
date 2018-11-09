@@ -3,10 +3,6 @@
 #include "SliderBase.hpp"
 
 #include <limits>
-#include "detail/SliderEndHandle.hpp"
-#include "detail/SliderMidHandle.hpp"
-#include "detail/SliderTrackSegment.hpp"
-#include "detail/SliderTrackTick.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -64,10 +60,10 @@ SliderBase::SliderBase
 	mMinimumSource(minimumSource),
 	mMaximumSource(maximumSource),
 	mSnapsToTicksSource(make_shared<StorageSource<bool>>(false)),
-	mTrackStart(AddChild(yield_shared(new Plane(Material::Inert, true)))),
-	mTrackEnd(AddChild(yield_shared(new Plane(Material::Inert, true)))),
-	mTrackTickStart(AddChild(yield_shared(new SliderTrackTick()))),
-	mTrackTickEnd(AddChild(yield_shared(new SliderTrackTick())))
+	mTrackStart(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mTrackEnd(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mTrackTickStart(AddChildUnowned(make_unique<SliderTrackTick>())),
+	mTrackTickEnd(AddChildUnowned(make_unique<SliderTrackTick>()))
 {
 	mDirectionSource.AddValueChangedHandler(bind(&SliderBase::UpdateDirection, this));
 
@@ -183,38 +179,40 @@ void SliderBase::SetSnapsToTicksSource(const std::shared_ptr<Source<bool>> &snap
 	mSnapsToTicksSource.SetInnerSource(snapsToTicksSource);
 }
 
-shared_ptr<SliderEndHandle> SliderBase::CreateEndHandle
+SliderEndHandle *SliderBase::CreateEndHandle
 (
 	shared_ptr<Source<double>> valueSource,
 	shared_ptr<Source<pair<double, double>>> boundsSource
 )
 {
-	auto handle = AddChild(yield_shared(new SliderEndHandle(move(valueSource), move(boundsSource))));
+	auto handleUptr = AddChildUnowned(make_unique<SliderEndHandle>(move(valueSource), move(boundsSource)));
+	const auto handle = handleUptr.get();
 
-	mEndHandles.push_back(handle);
+	mEndHandles.push_back(move(handleUptr));
 
 	handle->SetFlowAxis(GetDirection().GetPhysicalDirection(GetFlow()).Axis);
-	handle->AddPoseChangedHandler(bind(&SliderBase::HandleEndHandleMoved, this, handle.get(), _1, _2));
-	handle->mWrapperSource.AddValueChangedHandler(bind(&SliderBase::HandleEndHandleValueChanged, this, handle.get(), _1, _2));
-	handle->mGrabDetached.connect(bind(&SliderBase::HandleEndHandleReleased, this, handle.get()));
+	handle->AddPoseChangedHandler(bind(&SliderBase::HandleEndHandleMoved, this, handle, _1, _2));
+	handle->mWrapperSource.AddValueChangedHandler(bind(&SliderBase::HandleEndHandleValueChanged, this, handle, _1, _2));
+	handle->mGrabDetached.connect(bind(&SliderBase::HandleEndHandleReleased, this, handle));
 
 	return handle;
 }
 
-shared_ptr<SliderMidHandle> SliderBase::CreateMidHandle
+SliderMidHandle *SliderBase::CreateMidHandle
 (
 	shared_ptr<Source<pair<double, double>>> valueSource,
 	shared_ptr<Source<pair<double, double>>> boundsSource
 )
 {
-	auto handle = AddChild(yield_shared(new SliderMidHandle(move(valueSource), move(boundsSource))));
+	auto handleUptr = AddChildUnowned(make_unique<SliderMidHandle>(move(valueSource), move(boundsSource)));
+	const auto handle = handleUptr.get();
 
-	mMidHandles.push_back(handle);
+	mMidHandles.push_back(move(handleUptr));
 
 	handle->SetFlowAxis(GetDirection().GetPhysicalDirection(GetFlow()).Axis);
-	handle->AddPoseChangedHandler(bind(&SliderBase::HandleMidHandleMoved, this, handle.get(), _1, _2));
-	handle->mWrapperSource.AddValueChangedHandler(bind(&SliderBase::HandleMidHandleValueChanged, this, handle.get(), _1, _2));
-	handle->mGrabDetached.connect(bind(&SliderBase::HandleMidHandleReleased, this, handle.get()));
+	handle->AddPoseChangedHandler(bind(&SliderBase::HandleMidHandleMoved, this, handle, _1, _2));
+	handle->mWrapperSource.AddValueChangedHandler(bind(&SliderBase::HandleMidHandleValueChanged, this, handle, _1, _2));
+	handle->mGrabDetached.connect(bind(&SliderBase::HandleMidHandleReleased, this, handle));
 
 	return handle;
 }
@@ -248,21 +246,21 @@ double SliderBase::SnapValueToNearestTick(double value)
 		auto lowerItr = mTrackTicksExtra.lower_bound(value);
 		auto upperItr = mTrackTicksExtra.upper_bound(value);
 
-		pair<double, std::shared_ptr<SliderTrackTick>> lower;
-		pair<double, std::shared_ptr<SliderTrackTick>> upper;
+		pair<double, SliderTrackTick*> lower;
+		pair<double, SliderTrackTick*> upper;
 
 		if (lowerItr != mTrackTicksExtra.end())
 			--lowerItr;
 
 		if (lowerItr != mTrackTicksExtra.end())
-			lower = *lowerItr;
+			lower = { lowerItr->first, lowerItr->second.get() };
 		else
-			lower = make_pair(minVal, mTrackTickStart);
+			lower = make_pair(minVal, mTrackTickStart.get());
 
 		if (upperItr != mTrackTicksExtra.end())
-			upper = *upperItr;
+			upper = { upperItr->first, upperItr->second.get() };
 		else
-			upper = make_pair(maxVal, mTrackTickEnd);
+			upper = make_pair(maxVal, mTrackTickEnd.get());
 
 		double breakingPoint = (lower.first + upper.first)/2;
 
@@ -372,7 +370,7 @@ void SliderBase::HandleEndHandleReleased(SliderEndHandle *handle)
 	{
 		handle->SetValue(SnapValueToNearestTick(handle->GetValue()));
 
-		UpdateHandleArrangement(static_pointer_cast<SliderEndHandle>(handle->shared_from_this()));
+		UpdateHandleArrangement(handle);
 	}
 }
 
@@ -402,7 +400,7 @@ void SliderBase::HandleMidHandleReleased(SliderMidHandle *handle)
 	{
 		handle->SetValue(SnapValueToNearestTick(handle->GetValue()));
 
-		UpdateHandleArrangement(static_pointer_cast<SliderMidHandle>(handle->shared_from_this()));
+		UpdateHandleArrangement(handle);
 	}
 }
 
@@ -487,11 +485,11 @@ void SliderBase::UpdateTrack()
 	// segment count = ticks count - 1 = extra ticks count + 1
 	for (size_t i = 0; i < mTrackTicksExtra.size() + 1; ++i)
 	{
-		auto segment = AddChild(yield_shared(new SliderTrackSegment(axis)));
+		auto segment = AddChildUnowned(make_unique<SliderTrackSegment>(axis));
 
 		// TODO: segment->mPokeStarted.connect(bind(&SliderBase::HandleSegmentPoked, this, segment.get(), _1));
 
-		mTrackSegments.push_back(segment);
+		mTrackSegments.push_back(move(segment));
 	}
 
 	UpdateDirection();
@@ -644,13 +642,13 @@ void SliderBase::UpdateTrackArrangement()
 	mTrackSegments[segIndex]->SetPosition(segStart + length/2 * dir);
 
 	for (const auto &handle : mEndHandles)
-		UpdateHandleArrangement(handle);
+		UpdateHandleArrangement(handle.get());
 
 	for (const auto &handle : mMidHandles)
-		UpdateHandleArrangement(handle);
+		UpdateHandleArrangement(handle.get());
 }
 
-void SliderBase::UpdateHandleArrangement(const SliderEndHandle *handle)
+void SliderBase::UpdateHandleArrangement(SliderEndHandle *handle)
 {
 	if (!handle->GetIsGrabbed())
 		handle->SetPosition(MapValueToPa(handle->GetValueNocrash()) * GetPrimaryAxis());
@@ -659,7 +657,7 @@ void SliderBase::UpdateHandleArrangement(const SliderEndHandle *handle)
 	handle->SetMaxPa(MapValueToPa(handle->GetMaximumNocrash()));
 }
 
-void SliderBase::UpdateHandleArrangement(const SliderMidHandle *&handle)
+void SliderBase::UpdateHandleArrangement(SliderMidHandle *handle)
 {
 	const auto handleSizeHalf = handle->GetSize()/2;
 

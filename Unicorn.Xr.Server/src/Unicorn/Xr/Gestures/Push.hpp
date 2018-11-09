@@ -26,8 +26,8 @@ namespace Unicorn::Xr::Gestures
 			Geometry::Box mBox;
 			boost::qvm::vec<double, 3> mDirection;
 
-			Push(const std::shared_ptr<Viewer> &viewer);
-			Push(const std::shared_ptr<Viewer> &viewer, const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction);
+			Push(Viewer *viewer);
+			Push(Viewer *viewer, const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction);
 		private:
 			std::unordered_map<Entity*, boost::signals2::scoped_connection> mPropagatedEntities;
 
@@ -41,8 +41,8 @@ namespace Unicorn::Xr::Gestures
 		public Push
 	{
 		public:
-			AbsolutePush(const std::shared_ptr<Viewer> &viewer);
-			AbsolutePush(const std::shared_ptr<Viewer> &viewer, const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction);
+			AbsolutePush(Viewer *viewer);
+			AbsolutePush(Viewer *viewer, const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction);
 
 			using Gesture::Unmake;
 

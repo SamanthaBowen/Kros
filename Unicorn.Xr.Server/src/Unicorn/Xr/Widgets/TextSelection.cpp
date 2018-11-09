@@ -2,7 +2,6 @@
 
 #include <stdexcept>
 
-#include "TextSelectionSpan.hpp"
 #include "Features/TextFeature.hpp"
 
 using namespace std;
@@ -40,8 +39,8 @@ TextSelection::TextSelection(TextCaret *caret0, TextCaret *caret1) :
 
 					while (lineDifference < mLineDifference)
 					{
-						UpdateSpan0(mSpans.front(), lineDifference);
-						mSpans.push_front(AddChild(yield_shared(new TextSelectionSpan())));
+						UpdateSpan0(mSpans.front().get(), lineDifference);
+						mSpans.push_front(AddChildUnowned(make_unique<TextSelectionSpan>()));
 						--mLineDifference;
 					}
 				}
@@ -56,13 +55,13 @@ TextSelection::TextSelection(TextCaret *caret0, TextCaret *caret1) :
 
 					while (mLineDifference < lineDifference)
 					{
-						UpdateSpan0(mSpans.front(), lineDifference);
-						mSpans.push_front(AddChild(yield_shared(new TextSelectionSpan())));
+						UpdateSpan0(mSpans.front().get(), lineDifference);
+						mSpans.push_front(AddChildUnowned(make_unique<TextSelectionSpan>()));
 						++mLineDifference;
 					}
 				}
 
-				UpdateSpan0(mSpans.front(), lineDifference);
+				UpdateSpan0(mSpans.front().get(), lineDifference);
 			}
 		);
 
@@ -84,8 +83,8 @@ TextSelection::TextSelection(TextCaret *caret0, TextCaret *caret1) :
 
 					while (mLineDifference < lineDifference)
 					{
-						UpdateSpan1(mSpans.back(), lineDifference);
-						mSpans.push_back(AddChild(yield_shared(new TextSelectionSpan())));
+						UpdateSpan1(mSpans.back().get(), lineDifference);
+						mSpans.push_back(AddChildUnowned(make_unique<TextSelectionSpan>()));
 						++mLineDifference;
 					}
 				}
@@ -100,13 +99,13 @@ TextSelection::TextSelection(TextCaret *caret0, TextCaret *caret1) :
 
 					while (lineDifference < mLineDifference)
 					{
-						UpdateSpan1(mSpans.back(), lineDifference);
-						mSpans.push_back(AddChild(yield_shared(new TextSelectionSpan())));
+						UpdateSpan1(mSpans.back().get(), lineDifference);
+						mSpans.push_back(AddChildUnowned(make_unique<TextSelectionSpan>()));
 						--mLineDifference;
 					}
 				}
 
-				UpdateSpan1(mSpans.back(), lineDifference);
+				UpdateSpan1(mSpans.back().get(), lineDifference);
 			}
 		);
 }
@@ -127,12 +126,12 @@ void TextSelection::DeleteSelected()
 	mCaret0->mText->Delete(minPos, maxPos);
 }
 
-array<shared_ptr<TextCaret>, 2> TextSelection::GetAttachedCarets()
+array<TextCaret*, 2> TextSelection::GetAttachedCarets()
 {
 	return { mCaret0, mCaret1 };
 }
 
-shared_ptr<TextCaret> TextSelection::GetOppositeCaret(const shared_ptr<TextCaret> &other)
+TextCaret *TextSelection::GetOppositeCaret(TextCaret *other)
 {
 	if (mCaret0 == other)
 		return mCaret1;
@@ -142,10 +141,8 @@ shared_ptr<TextCaret> TextSelection::GetOppositeCaret(const shared_ptr<TextCaret
 
 // HACK: Having 2 copies of Update Span just for each Caret is gross. Merge them somehow.
 
-void TextSelection::UpdateSpan0(const std::shared_ptr<TextSelectionSpan> &span, ssize_t newLineDifference)
+void TextSelection::UpdateSpan0(TextSelectionSpan *span, ssize_t newLineDifference)
 {
-	const auto text = mCaret0->mText;
-
 	any_text_iterator lineCaretT = mCaret0->mTextPosition;
 
 	if (mLineDifference != newLineDifference)
@@ -181,10 +178,8 @@ void TextSelection::UpdateSpan0(const std::shared_ptr<TextSelectionSpan> &span, 
 	}
 }
 
-void TextSelection::UpdateSpan1(const std::shared_ptr<TextSelectionSpan> &span, ssize_t newLineDifference)
+void TextSelection::UpdateSpan1(TextSelectionSpan *span, ssize_t newLineDifference)
 {
-	const auto text = mCaret0->mText;
-
 	any_text_iterator lineCaretT = mCaret1->mTextPosition;
 
 	if (mLineDifference != newLineDifference)
@@ -220,7 +215,7 @@ void TextSelection::UpdateSpan1(const std::shared_ptr<TextSelectionSpan> &span, 
 	}
 }
 
-void TextSelection::SetSpan(const shared_ptr<TextSelectionSpan> &span, const any_text_iterator &iter0, const any_text_iterator &iter1)
+void TextSelection::SetSpan(TextSelectionSpan *span, const any_text_iterator &iter0, const any_text_iterator &iter1)
 {
 	const auto text = mCaret0->mText;
 	const auto iter0S = text->GetCaretSpacePosition(iter0);

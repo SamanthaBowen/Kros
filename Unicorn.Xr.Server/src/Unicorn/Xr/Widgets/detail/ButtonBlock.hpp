@@ -4,17 +4,11 @@
 #include <memory>
 #include <unordered_map>
 
-#include "../Widget.hpp"
+#include "Unicorn/Xr/detail/Parts/Cube.hpp"
+#include "Unicorn/Xr/Widgets/Widget.hpp"
 
-namespace Unicorn
+namespace Unicorn::Xr
 {
-namespace Xr
-{
-	namespace detail::Parts
-	{
-		class Cube;
-	}
-
 	namespace Gestures
 	{
 		class RelativeGrab;
@@ -93,7 +87,6 @@ namespace Xr
 				);
 		};
 	}
-}
 }
 
 #endif

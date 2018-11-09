@@ -16,7 +16,7 @@ namespace Unicorn::Xr::Gestures
 		public Gesture
 	{
 		public:
-			std::shared_ptr<Entity> GetTarget() const;
+			Entity *GetTarget() const;
 			Geometry::Sphere GetSphere() const;
 			boost::qvm::quat<double> GetOrientation() const;
 
@@ -33,7 +33,7 @@ namespace Unicorn::Xr::Gestures
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
 			boost::signals2::signal<void (Geometry::Length, Geometry::Length)> mRadiusChanged;
 
-			Grab(const std::shared_ptr<Viewer> &viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
+			Grab(Viewer *viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
 		private:
 			Entity *mGrabbedEntity;
 			boost::signals2::scoped_connection mGrabbedEntityDestroyedConnection;
@@ -46,8 +46,8 @@ namespace Unicorn::Xr::Gestures
 		public Grab
 	{
 		public:
-			AbsoluteGrab(const std::shared_ptr<Viewer> &viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
-			AbsoluteGrab(const std::shared_ptr<Viewer> &viewer, const Pose &pose, Geometry::Length radius);
+			AbsoluteGrab(Viewer *viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
+			AbsoluteGrab(Viewer *viewer, const Pose &pose, Geometry::Length radius);
 
 			void SetSphere(const Geometry::Sphere &sphere);
 			void SetOrientation(const boost::qvm::quat<double> &orientation);

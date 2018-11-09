@@ -14,7 +14,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer
 		public:
 			PlayerPanel();
 		private:
-			std::shared_ptr<Xr::Widgets::Containers::LinearPanel> mPanel;
+			std::unique_ptr<Xr::Widgets::Containers::LinearPanel> mPanel;
 
 			virtual void HandleSizeChanged(const Xr::Geometry::Size &oldSize, const Xr::Geometry::Size &newSize) override;
 	};

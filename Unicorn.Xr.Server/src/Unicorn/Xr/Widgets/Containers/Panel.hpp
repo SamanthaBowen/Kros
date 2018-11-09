@@ -19,7 +19,7 @@ namespace Containers
 		protected:
 			void Constrict(Geometry::Box &box) const;
 		private:
-			virtual std::shared_ptr<Compartment> CreateCompartment(Widget *widget) const override;
+			virtual std::unique_ptr<Compartment> CreateCompartment(Widget *widget) const override;
 	};
 
 	inline void Panel::Constrict(Geometry::Box &box) const

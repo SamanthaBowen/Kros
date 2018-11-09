@@ -1,43 +1,31 @@
 #ifndef Unicorn_Xr_Widgets_RulerEnd_hpp
 #define Unicorn_Xr_Widgets_RulerEnd_hpp
 
+#include "Unicorn/Xr/detail/Parts/Cube.hpp"
+
 #include "Widget.hpp"
 
-namespace Unicorn
+namespace Unicorn::Xr::Widgets
 {
-namespace Xr
-{
-	namespace detail
+	class RulerEdge;
+
+	class RulerEnd :
+		public Widget
 	{
-	namespace Parts
-	{
-		class Cube;
-	}
-	}
+		friend class Widgets::RulerEdge;
 
-	namespace Widgets
-	{
-		class RulerEdge;
+		public:
+			RulerEnd *GetOpposite();
+		protected:
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
+			virtual void HandleThemeChanged() override;
+		private:
+			std::unique_ptr<detail::Parts::Cube> mCube;
 
-		class RulerEnd :
-			public Widget
-		{
-			friend class Widgets::RulerEdge;
+			RulerEnd *mOpposite;
 
-			public:
-				std::shared_ptr<RulerEnd> GetOpposite();
-			protected:
-				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
-				virtual void HandleThemeChanged() override;
-			private:
-				std::unique_ptr<detail::Parts::Cube> mCube;
-
-				std::weak_ptr<RulerEnd> mOpposite;
-
-				RulerEnd();
-		};
-	}
-}
+			RulerEnd();
+	};
 }
 
 #endif

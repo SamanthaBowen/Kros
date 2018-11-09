@@ -38,7 +38,7 @@ namespace Widgets
 	template <typename W>
 	template <typename... Args>
 	WrapperWidget<W>::WrapperWidget(const Utils::Text::utf8 &name, Args... innerWidgetArgs) :
-		WrapperWidget(name, yield_shared(new W(std::forward<Args>(innerWidgetArgs)...)))
+		WrapperWidget(name, std::make_shared<W>(std::forward<Args>(innerWidgetArgs)...))
 	{
 	}
 

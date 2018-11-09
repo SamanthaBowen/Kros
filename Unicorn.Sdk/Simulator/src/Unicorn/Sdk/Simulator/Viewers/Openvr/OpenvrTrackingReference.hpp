@@ -15,7 +15,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			friend class Viewers::OpenvrViewer;
 
 			protected:
-				OpenvrTrackingReference(const std::shared_ptr<OpenvrViewer> &viewer, uint32_t index);
+				OpenvrTrackingReference(OpenvrViewer *viewer, uint32_t index);
 		};
 	}
 }

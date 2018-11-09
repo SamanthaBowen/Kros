@@ -24,11 +24,11 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 				const std::unordered_map<std::optional<std::string>, std::shared_ptr<OpenvrRenderModel>> &GetRenderModels();
 			protected:
-				std::weak_ptr<OpenvrViewer> mViewer;
+				OpenvrViewer *mViewer;
 				uint32_t mIndex;
 
-				OpenvrTrackedEntity(const std::shared_ptr<OpenvrViewer> &viewer, uint32_t index);
-				OpenvrTrackedEntity(const Utils::Text::utf8 &name, const std::shared_ptr<OpenvrViewer> &viewer, uint32_t index);
+				OpenvrTrackedEntity(OpenvrViewer *viewer, uint32_t index);
+				OpenvrTrackedEntity(const Utils::Text::utf8 &name, OpenvrViewer *viewer, uint32_t index);
 
 				virtual void Update();
 

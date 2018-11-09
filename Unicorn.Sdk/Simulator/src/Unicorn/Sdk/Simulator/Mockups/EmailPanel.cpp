@@ -32,50 +32,50 @@ EmailPanel::EmailPanel() :
 	SetAllowUserArrangement(false);
 	SetGravity(ContentLinearPosition::Start);
 
-	auto toL = yield_shared(new Label("To Label", "To"));
+	auto toL = make_shared<Label>("To Label", "To");
 	toL->SetAlignment(ContentAlignment::TextStart);
 	AddWidget(toL, ContentAlignment::TextStart);
 
-	auto toF = yield_shared(new TextLineField("To Field", "dev@example.com"));
+	auto toF = make_shared<TextLineField>("To Field", "dev@example.com");
 	AddWidget(toF);
 
-	auto ccL = yield_shared(new Label("Cc Label", "Cc"));
+	auto ccL = make_shared<Label>("Cc Label", "Cc");
 	ccL->SetAlignment(ContentAlignment::TextStart);
 	AddWidget(ccL, ContentAlignment::TextStart);
 
-	auto ccF = yield_shared(new TextLineField("Cc Field", ""));
+	auto ccF = make_shared<TextLineField>("Cc Field", "");
 	AddWidget(ccF);
 
-	auto bccL = yield_shared(new Label("Bcc Label", "Bcc"));
+	auto bccL = make_shared<Label>("Bcc Label", "Bcc");
 	bccL->SetAlignment(ContentAlignment::TextStart);
 	AddWidget(bccL, ContentAlignment::TextStart);
 
-	auto bccF = yield_shared(new TextLineField("Bcc Field", ""));
+	auto bccF = make_shared<TextLineField>("Bcc Field", "");
 	AddWidget(bccF);
 
-	auto fromL = yield_shared(new Label("From Label", "From"));
+	auto fromL = make_shared<Label>("From Label", "From");
 	fromL->SetAlignment(ContentAlignment::TextStart);
 	AddWidget(fromL, ContentAlignment::TextStart);
 
-	auto fromF = yield_shared(new TextLineField("From Field", ""));
+	auto fromF = make_shared<TextLineField>("From Field", "");
 	AddWidget(fromF);
 
-	auto subjectL = yield_shared(new Label("Subject Label", "Subject"));
+	auto subjectL = make_shared<Label>("Subject Label", "Subject");
 	subjectL->SetAlignment(ContentAlignment::TextStart);
 	AddWidget(subjectL, ContentAlignment::TextStart);
 
-	auto subjectF = yield_shared(new TextLineField("Subject Field", "Unicorn Media Published!"));
+	auto subjectF = make_shared<TextLineField>("Subject Field", "Unicorn Media Published!");
 	AddWidget(subjectF);
 
-	auto contentL = yield_shared(new Label("Content Label", "Content"));
+	auto contentL = make_shared<Label>("Content Label", "Content");
 	contentL->SetAlignment(ContentAlignment::TextStart);
 	AddWidget(contentL, ContentAlignment::TextStart);
 
-	auto contentF = yield_shared(new TextField("Content Field", ""));
+	auto contentF = make_shared<TextField>("Content Field", "");
 	AddWidget(contentF, LinearPanel::AlongSizeMode::Max);
 
-	auto sendL = yield_shared(new Label("Send Label", "Send"));
-	auto sendButton = yield_shared(new ProcedureButton("Send Button", [](){}));
+	auto sendL = make_shared<Label>("Send Label", "Send");
+	auto sendButton = make_shared<ProcedureButton>("Send Button", [](){});
 	sendButton->SetFaceWidget(sendL);
 	AddWidget(sendButton);
 }

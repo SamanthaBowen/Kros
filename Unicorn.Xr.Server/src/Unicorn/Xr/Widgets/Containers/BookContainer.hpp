@@ -30,11 +30,16 @@ namespace Unicorn::Xr::Widgets::Containers
 				Flow::ContentDirection direction = Flow::ContentDirection::Next
 			);
 
-			template <typename W>
-			W &&AddWidget(W &&widget);
+			Widget *AddWidget(Widget *widget);
+			Widget *AddWidget(Widget *widget, size_t index);
+
+			const std::shared_ptr<Widget> &AddWidget(const std::shared_ptr<Widget> &widget);
+			const std::shared_ptr<Widget> &AddWidget(const std::shared_ptr<Widget> &widget, size_t index);
 
 			template <typename W>
-			W &&AddWidget(W &&widget, size_t index);
+			std::unique_ptr<W> &&AddWidget(std::unique_ptr<W> &&widget);
+			template <typename W>
+			std::unique_ptr<W> &&AddWidget(std::unique_ptr<W> &&widget, size_t index);
 
 			void RemoveWidget(Widget *widget);
 			void RemoveWidget(const std::shared_ptr<Widget> &widget);
@@ -93,11 +98,14 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			Flow::ContentDirection mDirection;
 
-			virtual std::shared_ptr<Compartment> CreateCompartment(Widget *widget) const override;
+			virtual std::unique_ptr<Compartment> CreateCompartment(Widget *widget) const override;
 
-			void AddWidgetImpl(Widget *widget);
-			void AddWidgetImpl(Widget *widget, size_t index);
-			void AddWidgetImpl(Widget *widget, size_t index, SizeMode sizeMode);
+			template <typename WPtr>
+			void AddWidgetImpl(WPtr widget);
+			template <typename WPtr>
+			void AddWidgetImpl(WPtr widget, size_t index);
+			template <typename WPtr>
+			void AddWidgetImpl(WPtr widget, size_t index, SizeMode sizeMode);
 
 			virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs) override;
 			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
@@ -109,22 +117,46 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			void UpdatePhysicalDirection();
 			void UpdateSizeSpecs();
-			void UpdateWidgetRules(const Widget *widget);
-			void UpdateWidgetSize(const Widget *widget);
+			void UpdateWidgetRules(Widget *widget);
+			void UpdateWidgetSize(Widget *widget);
 	};
 
-	template <typename W>
-	inline W &&BookContainer::AddWidget(W &&widget)
+	inline Widget *BookContainer::AddWidget(Widget *widget)
 	{
-		AddWidgetImpl(widget);
-		return std::forward<W>(widget);
+		AddWidgetImpl<Widget*>(widget);
+		return widget;
+	}
+
+	inline Widget *BookContainer::AddWidget(Widget *widget, size_t index)
+	{
+		AddWidgetImpl<Widget*>(widget, index);
+		return widget;
+	}
+
+	inline const std::shared_ptr<Widget> &BookContainer::AddWidget(const std::shared_ptr<Widget> &widget)
+	{
+		AddWidgetImpl<const std::shared_ptr<Widget> &>(widget);
+		return widget;
+	}
+
+	inline const std::shared_ptr<Widget> &BookContainer::AddWidget(const std::shared_ptr<Widget> &widget, size_t index)
+	{
+		AddWidgetImpl<const std::shared_ptr<Widget> &>(widget, index);
+		return widget;
 	}
 
 	template <typename W>
-	inline W &&BookContainer::AddWidget(W &&widget, size_t index)
+	inline std::unique_ptr<W> &&AddWidget(std::unique_ptr<W> &&widget)
 	{
-		AddWidgetImpl(widget, index);
-		return std::forward<W>(widget);
+		AddWidget(widget.get());
+		return std::forward<std::unique_ptr<W>>(widget);
+	}
+
+	template <typename W>
+	inline std::unique_ptr<W> &&AddWidget(std::unique_ptr<W> &&widget, size_t index)
+	{
+		AddWidget(widget.get(), index);
+		return std::forward<std::unique_ptr<W>>(widget);
 	}
 
 	inline void BookContainer::RemoveWidget(const std::shared_ptr<Widget> &widget)

@@ -9,7 +9,6 @@
 #include <boost/qvm/map_mat_vec.hpp>
 
 #include "Unicorn/Xr/detail/Theme.hpp"
-#include "Unicorn/Xr/Widgets/Fencing/Fence.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -24,7 +23,7 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-Compartment::Compartment(shared_ptr<Widget> inner, unique_ptr<Fence> &&fence) :
+Compartment::Compartment(Widget *inner, unique_ptr<Fence> &&fence) :
 	Widget("Compartment"),
 	mInner(inner),
 	mFence(AddChildUnowned(move(fence))),
@@ -67,7 +66,7 @@ bool Compartment::GetGrabTargetable() const
 		Z(mUserResizableDimensions);
 }
 
-shared_ptr<Widget> Compartment::GetInnerWidget() const
+Widget *Compartment::GetInnerWidget() const
 {
 	return mInner;
 }

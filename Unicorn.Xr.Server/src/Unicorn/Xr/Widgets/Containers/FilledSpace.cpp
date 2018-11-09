@@ -63,13 +63,13 @@ void FilledSpace::AddWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode 
 	if (!widget->GetIsAutoSized() and (mode != SizeMode::Manual))
 		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
 
-	mWidgetInfos.emplace(widget, WidgetInfo(mode));
+	mWidgetInfos.emplace(widget.get(), WidgetInfo(mode));
 	AddWidgetInternal(widget);
 
-	SetArrangementPose(widget, Pose());
+	SetArrangementPose(widget.get(), Pose());
 
-	UpdateWidgetRules(widget);
-	UpdateWidgetSize(widget);
+	UpdateWidgetRules(widget.get());
+	UpdateWidgetSize(widget.get());
 	UpdateSizeSpecs();
 }
 
@@ -83,13 +83,10 @@ void FilledSpace::RemoveWidget(Widget *widget)
 
 void FilledSpace::RemoveWidget(const shared_ptr<Widget> &widget)
 {
-	RemoveWidgetInternal(widget);
-	mWidgetInfos.erase(widget);
-
-	UpdateSizeSpecs();
+	RemoveWidget(widget.get());
 }
 
-FilledSpace::SizeMode FilledSpace::GetWidgetSizeMode(const shared_ptr<Widget> &widget) const
+FilledSpace::SizeMode FilledSpace::GetWidgetSizeMode(Widget *widget) const
 {
 	return mWidgetInfos.at(widget).SizeMode;
 }
@@ -109,7 +106,7 @@ namespace
 	}
 }
 
-void FilledSpace::SetWidgetSizeMode(const shared_ptr<Widget> &widget, SizeMode sizeMode)
+void FilledSpace::SetWidgetSizeMode(Widget *widget, SizeMode sizeMode)
 {
 	if (sizeMode != SizeMode::Manual && widget->GetIsAutoSized())
 		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
@@ -196,7 +193,7 @@ void FilledSpace::UpdateSizeSpecs()
 	SetSizeSpecs(sizeSpecs);
 }
 
-void FilledSpace::UpdateWidgetRules(const shared_ptr<Widget> &widget)
+void FilledSpace::UpdateWidgetRules(Widget *widget)
 {
 	SetWidgetProgrammerMovable(widget, false);
 	SetWidgetUserMovable(widget, false);
@@ -215,7 +212,7 @@ void FilledSpace::UpdateWidgetRules(const shared_ptr<Widget> &widget)
 	throw invalid_argument("Internal Unicorn Error: Invalid enum value.");
 }
 
-void FilledSpace::UpdateWidgetSize(const shared_ptr<Widget> &widget)
+void FilledSpace::UpdateWidgetSize(Widget *widget)
 {
 	switch (GetWidgetSizeMode(widget))
 	{

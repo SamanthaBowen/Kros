@@ -4,11 +4,9 @@
 
 #include <cmath>
 
-#include <Unicorn/Xr/detail/Parts/IsoscelesTriangularPrism.hpp>
 #include <Unicorn/Xr/Graphics/detail/FreeImagePicture.hpp>
 #include <Unicorn/Xr/Graphics/detail/OpencvPicture.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
-#include <Unicorn/Xr/Widgets/Features/PictureView.hpp>
 
 #include "MiniPathSegment.hpp"
 
@@ -43,14 +41,14 @@ Minimap::Minimap(const shared_ptr<Measurer> &measurer, bool centeredOnYou) :
 	mCenteredOnYou(centeredOnYou),
 	mMapOrigin(Wgs(40.758077*degree::degrees, -73.979443*degree::degrees)) // Nintendo NY (10 Rockefeller Plaza, New York, NY 10020)
 {
-	mYou = AddChild(yield_shared(new IsoscelesTriangularPrism(Material::Blue, { 0.5*cm, 1*cm, 0.5*cm })));
-	mMap = AddChild(yield_shared(new Map()));
+	mYou = AddChildUnowned(make_unique<IsoscelesTriangularPrism>(Material::Blue, vec<Length, 3>{ 0.5*cm, 1*cm, 0.5*cm }));
+	mMap = AddChildUnowned(make_unique<Map>());
 
 	// 38/cm is a metric approximation of 96/in.
 	//auto picture = make_shared<Graphics::detail::FreeImagePicture>("Unicorn-Minimap-Test.png");
 	auto picture = make_shared<Graphics::detail::OpencvPicture>("Unicorn-Minimap-Test.png", 38.0/cm);\
 
-	mPictureView = mMap->AddChild(yield_shared(new PictureView(picture)));
+	mPictureView = mMap->AddChildUnowned(make_unique<PictureView>(picture));
 	mPictureView->SetUpscaleMode(PictureView::ScaleMode::Fill);
 	mPictureView->SetSize(8*cm, 8*cm, 1*cm);
 
@@ -78,7 +76,7 @@ void Minimap::AddPath(const Location &start, const Location &end)
 	const auto deltaLonDegs = end.GetLongitudeInDegrees() - startLonDegs;
 	const auto deltaLatDegs = end.GetLatitudeInDegrees() - startLatDegs;
 
-	const auto segment = yield_shared(new MiniPathSegment(sqrt(deltaLonDegs*deltaLonDegs + deltaLatDegs*deltaLatDegs) * scalePerDegree));
+	const auto segment = make_shared<MiniPathSegment>(sqrt(deltaLonDegs*deltaLonDegs + deltaLatDegs*deltaLatDegs) * scalePerDegree);
 	mMap->AddChild(segment);
 	segment->SetOrientation(rotz_quat(atan2(-deltaLonDegs, deltaLatDegs)));
 

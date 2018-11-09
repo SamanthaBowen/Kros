@@ -99,7 +99,7 @@ namespace
 	}
 }
 
-OpenvrViewer::OpenvrViewer(Ogre::RenderWindow *monoWindow, const shared_ptr<Earth> &earth, const utf8 &arCameraPath) :
+OpenvrViewer::OpenvrViewer(Ogre::RenderWindow *monoWindow, Earth *earth, const utf8 &arCameraPath) :
 	Viewers::Viewer("Openvr Simulator Viewer", earth),
 	mOpenvrTextureLeft(new vr::Texture_t()),
 	mOpenvrTextureRight(new vr::Texture_t()),
@@ -108,9 +108,9 @@ OpenvrViewer::OpenvrViewer(Ogre::RenderWindow *monoWindow, const shared_ptr<Eart
 	mCameraRight(nullptr),
 	mViewportLeft(nullptr),
 	mViewportRight(nullptr),
-	mTrackedEntities(vr::k_unMaxTrackedDeviceCount, nullptr)
+	mTrackedEntities(vr::k_unMaxTrackedDeviceCount)
 {
-	mArCameraMono = AddChild(yield_shared(new ArCamera(arCameraPath, u8path("CameraMono.xml"))));
+	mArCameraMono = AddChildUnowned(make_unique<ArCamera>(arCameraPath, u8path("CameraMono.xml")));
 
 	vr::HmdError openvrError = vr::HmdError::VRInitError_None;
 	mOpenvrSystem = vr::VR_Init(&openvrError, vr::VRApplication_Scene);
@@ -206,7 +206,7 @@ void OpenvrViewer::Update()
 				case vr::TrackedDeviceClass_Controller:
 				case vr::TrackedDeviceClass_GenericTracker:
 				case vr::TrackedDeviceClass_TrackingReference:
-					if (auto trackedEntity = mTrackedEntities[deviceIndex])
+					if (const auto trackedEntity = mTrackedEntities[deviceIndex].get())
 						trackedEntity->SetPose(ToXrPose(pose.mDeviceToAbsoluteTracking).RelativeTo(GetPose()));
 					break;
 					break;
@@ -274,7 +274,7 @@ void OpenvrViewer::Update()
 			case vr::TrackedDeviceClass_HMD:
 				break;
 			case vr::TrackedDeviceClass_Controller:
-				if (auto trackedEntity = static_pointer_cast<OpenvrController>(mTrackedEntities[deviceIndex]))
+				if (const auto trackedEntity = static_cast<OpenvrController*>(mTrackedEntities[deviceIndex].get()))
 				{
 					trackedEntity->Update();
 					if (lastControllerPosition)
@@ -290,7 +290,7 @@ void OpenvrViewer::Update()
 				}
 				break;
 			case vr::TrackedDeviceClass_GenericTracker:
-				if (auto trackedEntity = mTrackedEntities[deviceIndex])
+				if (const auto trackedEntity = mTrackedEntities[deviceIndex].get())
 					trackedEntity->Update();
 				break;
 			default:
@@ -309,7 +309,7 @@ double OpenvrViewer::GetAverageFps()
 
 shared_ptr<TextCaret> OpenvrViewer::ConsiderCaret
 (
-	const shared_ptr<TextFeatureBase> &target,
+	TextFeatureBase *target,
 	const vec<Length, 3> &relativePosition
 )
 {
@@ -320,13 +320,10 @@ shared_ptr<TextCaret> OpenvrViewer::ConsiderCaret
 	}
 
 	mXrCaret =
-		yield_shared
+		make_shared<TextCaret>
 		(
-			new TextCaret
-			(
-				static_pointer_cast<Viewer>(shared_from_this()),
-				target, relativePosition
-			)
+			this,
+			target, relativePosition
 		);
 
 	if (mXrTextController)
@@ -340,8 +337,6 @@ void OpenvrViewer::AddDevice(uint32_t index)
 {
 	if (!mTrackedEntities[index])
 	{
-		auto thisSp = static_pointer_cast<OpenvrViewer>(shared_from_this());
-
 		switch (mOpenvrSystem->GetTrackedDeviceClass(index))
 		{
 			case vr::TrackedDeviceClass_Invalid:
@@ -350,13 +345,13 @@ void OpenvrViewer::AddDevice(uint32_t index)
 				// TODO: ?
 				break;
 			case vr::TrackedDeviceClass_Controller:
-				mTrackedEntities[index] = AddChild(yield_shared(new OpenvrController(thisSp, index)));
+				mTrackedEntities[index] = AddChildUnowned(unique_ptr<OpenvrController>(new OpenvrController(this, index)));
 				break;
 			case vr::TrackedDeviceClass_GenericTracker:
-				mTrackedEntities[index] = AddChild(yield_shared(new OpenvrTrackedEntity(thisSp, index)));
+				mTrackedEntities[index] = AddChildUnowned(unique_ptr<OpenvrTrackedEntity>(new OpenvrTrackedEntity(this, index)));
 				break;
 			case vr::TrackedDeviceClass_TrackingReference:
-				mTrackedEntities[index] = AddChild(yield_shared(new OpenvrTrackingReference(thisSp, index)));
+				mTrackedEntities[index] = AddChildUnowned(unique_ptr<OpenvrTrackingReference>(new OpenvrTrackingReference(this, index)));
 				break;
 			case vr::TrackedDeviceClass_DisplayRedirect:
 				// TODO: ?
@@ -382,7 +377,7 @@ void OpenvrViewer::HandleOpenvrEvent(const vr::VREvent_t &event)
 		case vr::VREvent_ButtonTouch:
 		case vr::VREvent_ButtonUntouch:
 		{
-			auto controller = static_pointer_cast<OpenvrController>(mTrackedEntities[deviceIndex]);
+			const auto controller = static_cast<OpenvrController*>(mTrackedEntities[deviceIndex].get());
 
 			if (controller)
 				controller->HandleOpenvrEvent(event.eventType, event.data.controller);

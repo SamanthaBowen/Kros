@@ -86,7 +86,7 @@ void GridContainer<BaseContainer>::SetGravity(ContentAlignment gravity)
 }
 
 template <typename BaseContainer>
-shared_ptr<Widget> GridContainer<BaseContainer>::GetWidget(const array<size_t, 3> &index)
+Widget *GridContainer<BaseContainer>::GetWidget(const array<size_t, 3> &index)
 {
 	if (mWidgetsIndexed.count(index) > 0)
 		return mWidgetsIndexed.at(index);
@@ -95,7 +95,7 @@ shared_ptr<Widget> GridContainer<BaseContainer>::GetWidget(const array<size_t, 3
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::AddWidget(const shared_ptr<Widget> &widget, const Placement &placement, ContentAlignment alignment)
+void GridContainer<BaseContainer>::AddWidget(Widget *widget, const Placement &placement, ContentAlignment alignment)
 {
 	if ((placement.Span[0] <= 0) || (placement.Span[1] <= 0) || (placement.Span[2] <= 0))
 		throw logic_error("Widget placement in Grid must have non-zero span.");
@@ -125,13 +125,43 @@ void GridContainer<BaseContainer>::AddWidget(const shared_ptr<Widget> &widget, c
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::RemoveWidget(shared_ptr<Widget> widget)
+void GridContainer<BaseContainer>::AddWidget(const shared_ptr<Widget> &widget, const Placement &placement, ContentAlignment alignment)
+{
+	if ((placement.Span[0] <= 0) || (placement.Span[1] <= 0) || (placement.Span[2] <= 0))
+		throw logic_error("Widget placement in Grid must have non-zero span.");
+
+	// We do the basic adding to the container before grid specialized stuff.
+	// This is important because grid's own event handlers can cause an exception.
+
+	if (widget)
+	{
+		BaseContainer::AddWidgetInternal(widget);
+		UpdateWidgetRules(widget.get());
+	}
+
+	if (widget)
+	{
+		mInfosByWidget.emplace
+		(
+			piecewise_construct,
+			forward_as_tuple(widget.get()),
+			forward_as_tuple(Placement{{0, 0, 0}, {0, 0, 0}}, alignment)
+		);
+	}
+
+	SetWidgetPlacement(widget.get(), placement, false);
+
+	UpdateSlices();
+}
+
+template <typename BaseContainer>
+void GridContainer<BaseContainer>::RemoveWidget(Widget *widget)
 {
 	RemoveWidgetImpl(widget, true);
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::SetWidgetPlacement(const shared_ptr<Widget> &widget, const Placement &placement, bool updateLayout)
+void GridContainer<BaseContainer>::SetWidgetPlacement(Widget *widget, const Placement &placement, bool updateLayout)
 {
 	if ((placement.Span[0] <= 0) || (placement.Span[1] <= 0) || (placement.Span[2] <= 0))
 		throw logic_error("Widget placement in Grid must have non-zero span.");
@@ -626,7 +656,7 @@ void GridContainer<BaseContainer>::RemoveCell(Axis sliceAxis, size_t sliceI, Axi
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::RemoveWidgetImpl(shared_ptr<Widget> widget, bool updateLayout)
+void GridContainer<BaseContainer>::RemoveWidgetImpl(Widget *widget, bool updateLayout)
 {
 	if (mInfosByWidget.count(widget))
 	{
@@ -933,13 +963,13 @@ void GridContainer<BaseContainer>::HandleFlowChanged(const Flow::ContentFlow &ol
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::HandleWidgetSizeSpecsChanged(const shared_ptr<Widget> &widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
+void GridContainer<BaseContainer>::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
 {
 	UpdateWidgetSize(widget);
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(const shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized)
+void GridContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
 {
 	// TODO: if (!newIsAutoSized)
 	// TODO:	SetWidgetSizeMode(widget, SizeMode::Manual);
@@ -948,7 +978,7 @@ void GridContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(const shared_p
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::HandleWidgetMovedOrResized(const shared_ptr<Widget> &widget, const Box &oldBox, const Box &newBox)
+void GridContainer<BaseContainer>::HandleWidgetMovedOrResized(Widget *widget, const Box &oldBox, const Box &newBox)
 {
 	if (oldBox.Pose != newBox.Pose)
 	{
@@ -961,13 +991,13 @@ void GridContainer<BaseContainer>::HandleWidgetMovedOrResized(const shared_ptr<W
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::HandleWidgetReleased(const shared_ptr<Widget> &widget)
+void GridContainer<BaseContainer>::HandleWidgetReleased(Widget *widget)
 {
 	UpdatePlacement();
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::UpdateWidgetRules(const shared_ptr<Widget> &widget)
+void GridContainer<BaseContainer>::UpdateWidgetRules(Widget *widget)
 {
 	BaseContainer::SetWidgetProgrammerMovable(widget, false);
 	BaseContainer::SetWidgetUserMovable(widget, false);
@@ -976,7 +1006,7 @@ void GridContainer<BaseContainer>::UpdateWidgetRules(const shared_ptr<Widget> &w
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::UpdateWidgetSize(const shared_ptr<Widget> &widget)
+void GridContainer<BaseContainer>::UpdateWidgetSize(Widget *widget)
 {
 	// TODO: Use GridContainer's Size Mode.
 

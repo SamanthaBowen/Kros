@@ -119,7 +119,7 @@ namespace
 			);
 	}
 
-	void AddStraightPathLandmarkSegment(const shared_ptr<Earth> &earth, Location start, Location end)
+	void AddStraightPathLandmarkSegment(Earth *earth, Location start, Location end)
 	{
 		const auto startStatus = Status(start, Orientation());
 
@@ -144,11 +144,11 @@ namespace
 				roty_quat(GetHeadingAngle(delta.Position));// *
 				rotx_quat(atan2(double(Y(delta.Position) / si::meters), double(mag(vec<Length, 2>(XZ(delta.Position)) / si::meters))));
 
-			earth->AddLandmark(yield_shared(new Navigator::PathSegment(deltaMag)), startStatus.OffsetBy(delta));
+			earth->AddLandmark(make_shared<Navigator::PathSegment>(deltaMag), startStatus.OffsetBy(delta));
 		}
 	}
 
-	void AddStraightPath(const shared_ptr<Earth> &earth, const shared_ptr<Navigator::Minimap> &minimap, Location start, Location end)
+	void AddStraightPath(Earth *earth, const shared_ptr<Navigator::Minimap> &minimap, Location start, Location end)
 	{
 		const auto startStatus = Status(start, Orientation());
 
@@ -173,7 +173,7 @@ namespace
 		}
 	}
 
-	void AddTurn(const shared_ptr<Earth> &earth, Location start, Location mid, Location end)
+	void AddTurn(Earth *earth, Location start, Location mid, Location end)
 	{
 		const double headingStartToMid =
 			GetHeadingAngle
@@ -197,20 +197,20 @@ namespace
 				rotz_quat(headingMidToEnd - headingStartToMid)
 			);
 
-		earth->AddLandmark(yield_shared(new Navigator::TurnArrow()), midStatus.OffsetBy(offset));
+		earth->AddLandmark(make_shared<Navigator::TurnArrow>(), midStatus.OffsetBy(offset));
 	}
 }
 
-Playground::Playground(shared_ptr<Earth> earth, shared_ptr<Viewers::Viewer> viewer) :
+Playground::Playground(Earth *earth, Viewers::Viewer *viewer) :
 	MovableEntity("Playground")
 {
 	constexpr auto inf = numeric_limits<double>::infinity();
 
-	auto testEntity = yield_shared(new TestEntity(15));
+	auto testEntity = make_shared<TestEntity>(15);
 	testEntity->SetPose(Pose(0*m, 8*m, 0*m));
 	AddChild(testEntity);
 
-	auto superspace = yield_shared(new FreeformSpace());
+	auto superspace = make_shared<FreeformSpace>();
 	superspace->SetSize(inf*m, inf*m, inf*m);
 	superspace->SetAllowUserArrangement(true);
 
@@ -255,22 +255,22 @@ Playground::Playground(shared_ptr<Earth> earth, shared_ptr<Viewers::Viewer> view
 		"E              1" "\n"
 		"FEDCBA9876543210";
 
-	auto scrollableContainer = yield_shared(new ScrollableSpace());
+	auto scrollableContainer = make_shared<ScrollableSpace>();
 	scrollableContainer->SetSecondaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Always);
 	//scrollableContainer->SetTertiaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Never);
 	superspace->AddWidget(scrollableContainer, FreeformSpace::SizeMode::Manual);
 	scrollableContainer->SetPose(Pose(0.0*m, 0.0*m, -0.75*m));
 	scrollableContainer->SetSize(0.15*m, 0.1*m, 0.1*m);
 
-	auto textStack = yield_shared(new LinearSpace(ContentDirection::Back));
-	textStack->AddWidget(yield_shared(new Label("l0", text)));
-	textStack->AddWidget(yield_shared(new Label("l1", text)));
-	textStack->AddWidget(yield_shared(new Label("l2", text)));
-	textStack->AddWidget(yield_shared(new Label("l3", text)));
-	textStack->AddWidget(yield_shared(new Label("l4", text)));
-	textStack->AddWidget(yield_shared(new Label("l5", text)));
-	textStack->AddWidget(yield_shared(new Label("l6", text)));
-	textStack->AddWidget(yield_shared(new Label("l7", text)));
+	auto textStack = make_shared<LinearSpace>(ContentDirection::Back);
+	textStack->AddWidget(make_shared<Label>("l0", text));
+	textStack->AddWidget(make_shared<Label>("l1", text));
+	textStack->AddWidget(make_shared<Label>("l2", text));
+	textStack->AddWidget(make_shared<Label>("l3", text));
+	textStack->AddWidget(make_shared<Label>("l4", text));
+	textStack->AddWidget(make_shared<Label>("l5", text));
+	textStack->AddWidget(make_shared<Label>("l6", text));
+	textStack->AddWidget(make_shared<Label>("l7", text));
 	scrollableContainer->SetWidget(textStack);
 	//scrollableContainer->SetWidget(yield_shared(new Label("l", "Hello world!")));
 
@@ -288,7 +288,7 @@ Playground::Playground(shared_ptr<Earth> earth, shared_ptr<Viewers::Viewer> view
 
 	player->SetPlaylist(playlist);
 
-	auto mediaPlayerPanel = yield_shared(new MediaPlayer::PlayerPanel());
+	auto mediaPlayerPanel = make_shared<MediaPlayer::PlayerPanel>();
 	superspace->AddWidget(mediaPlayerPanel);
 	mediaPlayerPanel->SetPose({ 0.4*m, 0.3*m, -0.5*m }, roty_quat(-acos(0.0)*(0.75)));
 	mediaPlayerPanel->SetValue(player);
@@ -324,23 +324,23 @@ Playground::Playground(shared_ptr<Earth> earth, shared_ptr<Viewers::Viewer> view
 
 	shared_ptr<Measurer> geoMeasurer = nullptr;
 
-	if (auto viewerS = dynamic_pointer_cast<OpenvrViewer>(viewer))
+	if (auto viewerS = dynamic_cast<OpenvrViewer*>(viewer))
 		geoMeasurer = viewerS->GetGeolocationMeasurer();
-	else if (auto viewerS = dynamic_pointer_cast<DesktopViewer>(viewer))
+	else if (auto viewerS = dynamic_cast<DesktopViewer*>(viewer))
 		geoMeasurer = viewerS->GetGeolocationMeasurer();
 
 	shared_ptr<Widget> poseSign;
 
 	if (geoMeasurer)
-		poseSign = yield_shared(new GeolocationSign(geoMeasurer));
+		poseSign = make_shared<GeolocationSign>(geoMeasurer);
 	else
-		poseSign = yield_shared(new PoseSign());
+		poseSign = make_shared<PoseSign>();
 
 	superspace->AddWidget(poseSign);
 	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
 
 	auto picture = make_shared<Graphics::detail::OpencvPicture>("Unicorn-Minimap-Test.png", 38.0/cm);
-	auto pictureView = superspace->AddWidget(yield_shared(new PictureView(picture)), FreeformSpace::SizeMode::Manual);
+	auto pictureView = superspace->AddWidget(make_shared<PictureView>(picture), FreeformSpace::SizeMode::Manual);
 	pictureView->SetUpscaleMode(PictureView::ScaleMode::Fill);
 	pictureView->SetPose({ -0.4*m, 20*cm, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
 	pictureView->SetSize(8*cm, 8*cm, 1*cm);
@@ -370,11 +370,11 @@ Playground::Playground(shared_ptr<Earth> earth, shared_ptr<Viewers::Viewer> view
 	}
 	*/
 
-	auto fpsSign = yield_shared(new FpsSign(viewer));
+	auto fpsSign = make_shared<FpsSign>(viewer);
 	superspace->AddWidget(fpsSign);
 	fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(acos(0.0)/2));
 
-	auto emailPanel = yield_shared(new EmailPanel());
+	auto emailPanel = make_shared<EmailPanel>();
 	superspace->AddWidget(emailPanel);
 	emailPanel->SetPose({ 0.4*m, 0*m, -0.5*m }, roty_quat(-acos(0.0)*(0.75)));
 }

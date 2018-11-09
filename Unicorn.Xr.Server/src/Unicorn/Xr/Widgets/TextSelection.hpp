@@ -10,11 +10,7 @@
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
+namespace Unicorn::Xr::Widgets
 {
 	class TextCaret;
 	class TextSelectionSpan;
@@ -48,20 +44,19 @@ namespace Widgets
 			std::deque<std::unique_ptr<TextSelectionSpan>> mSpans;
 			ssize_t mLineDifference;
 
-			void UpdateSpan0(const std::shared_ptr<TextSelectionSpan> &span, ssize_t newLineDifference);
-			void UpdateSpan1(const std::shared_ptr<TextSelectionSpan> &span, ssize_t newLineDifference);
+			void UpdateSpan0(TextSelectionSpan *span, ssize_t newLineDifference);
+			void UpdateSpan1(TextSelectionSpan *span, ssize_t newLineDifference);
 
 			void SetSpan
 			(
-				const std::shared_ptr<TextSelectionSpan> &span,
+				TextSelectionSpan *span,
 				const Utils::Text::any_text_iterator &iter0,
 				const Utils::Text::any_text_iterator &iter1
 			);
 	};
 }
-}
-}
 
 #include "TextCaret.hpp"
+#include "TextSelectionSpan.hpp"
 
 #endif

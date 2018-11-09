@@ -1,6 +1,5 @@
 #include "RulerEnd.hpp"
 
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
 using namespace std;
@@ -20,9 +19,9 @@ RulerEnd::RulerEnd() :
 	SetSize(0.01*m, 0.01*m, 0.01*m);
 }
 
-shared_ptr<RulerEnd> RulerEnd::GetOpposite()
+RulerEnd *RulerEnd::GetOpposite()
 {
-	return mOpposite.lock();
+	return mOpposite;
 }
 
 void RulerEnd::HandleSizeChanged(const Size &oldSize, const Size &newSize)

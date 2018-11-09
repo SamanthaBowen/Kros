@@ -1,8 +1,7 @@
 #include <cmath>
 #include <boost/qvm/quat_operations.hpp>
 
-#include "../Gestures/Grab.hpp"
-
+#include "Unicorn/Xr/Gestures/Grab.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
 #include "TestWidget.hpp"
@@ -20,10 +19,8 @@ using namespace Unicorn::Xr::Widgets;
 
 TestWidget::TestWidget() :
 	Widget("Test Widget"),
-	mCube(yield_shared(new Cube(Material::Regular)))
+	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular)))
 {
-	AddChild(mCube);
-
 	AddSizeChangedHandler([this](auto &&, auto &&newSize){ mCube->SetSize(newSize); });
 	SetSize(0.1*m, 0.1*m, 0.1*m);
 }

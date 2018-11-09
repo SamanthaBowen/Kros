@@ -15,8 +15,8 @@ namespace Unicorn::Xr::Gestures
 		protected:
 			Geometry::Sphere mSphere;
 
-			Touch(const std::shared_ptr<Viewer> &viewer);
-			Touch(const std::shared_ptr<Viewer> &viewer, const Geometry::Sphere &sphere);
+			Touch(Viewer *viewer);
+			Touch(Viewer *viewer, const Geometry::Sphere &sphere);
 		private:
 			std::unordered_map<Entity*, boost::signals2::scoped_connection> mPropagatedEntities;
 
@@ -30,8 +30,8 @@ namespace Unicorn::Xr::Gestures
 		public Touch
 	{
 		public:
-			AbsoluteTouch(const std::shared_ptr<Viewer> &viewer);
-			AbsoluteTouch(const std::shared_ptr<Viewer> &viewer, const Geometry::Sphere &sphere);
+			AbsoluteTouch(Viewer *viewer);
+			AbsoluteTouch(Viewer *viewer, const Geometry::Sphere &sphere);
 
 			void SetSphere(const Geometry::Sphere &sphere);
 	};

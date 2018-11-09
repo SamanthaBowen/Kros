@@ -6,13 +6,7 @@
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 #include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Features
+namespace Unicorn::Xr::Widgets::Features
 {
 	template <typename Collection>
 	class Table;
@@ -30,16 +24,16 @@ namespace Features
 			friend class Features::Table;
 
 			private:
-				std::unordered_map<const TableAttribute<Iterator> *, std::shared_ptr<Widget>> mCells;
+				std::unordered_map<const TableAttribute<Iterator> *, Widget*> mCells;
 
 				TableHeader() = default;
 
-				void AddCell(const TableAttribute<Iterator> *attribute, const std::shared_ptr<Widget> &cell);
+				void AddCell(const TableAttribute<Iterator> *attribute, Widget *cell);
 				void RemoveCell(const TableAttribute<Iterator> *attribute);
 		};
 
 		template <typename Iterator>
-		void TableHeader<Iterator>::AddCell(const TableAttribute<Iterator> *attribute, const std::shared_ptr<Widget> &cell)
+		void TableHeader<Iterator>::AddCell(const TableAttribute<Iterator> *attribute, Widget *cell)
 		{
 			Widget::AddChild(cell);
 			mCells.emplace(attribute, cell);
@@ -57,9 +51,6 @@ namespace Features
 			}
 		}
 	}
-}
-}
-}
 }
 
 #endif

@@ -8,13 +8,7 @@
 #include "Unicorn/Xr/Flow/ContentLinearPosition.hpp"
 #include "detail/GridContainer.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	namespace detail
 	{
@@ -81,28 +75,16 @@ namespace Containers
 			);
 	};
 }
-}
-}
-}
 
 #include "detail/GridSpaceProxies/SliceSelectors.hpp"
 #include "detail/GridSpaceProxies/Slices.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	inline GridSpace::PrimarySliceSelector GridSpace::GetCells()
 	{
 		return PrimarySliceSelector(this);
 	}
-}
-}
-}
 }
 
 #endif

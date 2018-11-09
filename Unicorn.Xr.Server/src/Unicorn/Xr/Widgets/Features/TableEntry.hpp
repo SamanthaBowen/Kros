@@ -7,13 +7,7 @@
 
 #include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Features
+namespace Unicorn::Xr::Widgets::Features
 {
 	template <typename Collection>
 	class Table;
@@ -39,12 +33,12 @@ namespace Features
 
 			struct CellInfo
 			{
-				std::shared_ptr<Widget> Widget;
+				std::unique_ptr<Widget> Widget;
 				boost::signals2::scoped_connection SizeSpecsChangedConnection;
 
 				CellInfo
 				(
-					const std::shared_ptr<class Widget> &widget,
+					std::unique_ptr<class Widget> &&widget,
 					boost::signals2::scoped_connection sizeSpecsChangedConnection
 				);
 			};
@@ -58,7 +52,7 @@ namespace Features
 
 			TableEntry(const Iterator &iterator, size_t index, size_t duplicateIndex);
 
-			void AddCell(TableAttribute<Iterator> *attribute, const std::shared_ptr<Widget> &cell);
+			void AddCell(TableAttribute<Iterator> *attribute, std::unique_ptr<Widget> &&cell);
 			void RemoveCell(TableAttribute<Iterator> *attribute);
 
 			void SetSizeSpecs(const SizeSpecs &sizeSpecs);
@@ -67,10 +61,10 @@ namespace Features
 	template <typename Iterator>
 	inline TableEntry<Iterator>::CellInfo::CellInfo
 	(
-		const std::shared_ptr<class Widget> &widget,
+		std::unique_ptr<class Widget> &&widget,
 		boost::signals2::scoped_connection sizeSpecsChangedConnection
 	) :
-		Widget(widget),
+		Widget(std::move(widget)),
 		SizeSpecsChangedConnection(std::move(sizeSpecsChangedConnection))
 	{
 	}
@@ -97,9 +91,11 @@ namespace Features
 	}
 
 	template <typename Iterator>
-	void TableEntry<Iterator>::AddCell(TableAttribute<Iterator> *attribute, const std::shared_ptr<Widget> &cell)
+	void TableEntry<Iterator>::AddCell(TableAttribute<Iterator> *attribute, std::unique_ptr<Widget> &&cell)
 	{
-		Feature<Item>::AddChild(cell);
+		Feature<Item>::AddChildUnowned(cell);
+
+		Widget *cellRaw = cell.get();
 
 		mCellInfos.emplace
 		(
@@ -107,8 +103,8 @@ namespace Features
 			std::make_tuple(attribute),
 			std::make_tuple
 			(
-				cell,
-				cell->AddSizeSpecsChangedHandler
+				std::move(cell),
+				cellRaw->AddSizeSpecsChangedHandler
 				(
 					[this, attribute](auto &&, auto &&)
 					{
@@ -126,8 +122,8 @@ namespace Features
 		{
 			auto cell = mCellInfos.at(attribute).Widget;
 
-			mCellInfos.erase(attribute);
 			Feature<Item>::RemoveChild(cell);
+			mCellInfos.erase(attribute);
 		}
 	}
 
@@ -136,9 +132,6 @@ namespace Features
 	{
 		Widget::SetSizeSpecs(sizeSpecs);
 	}
-}
-}
-}
 }
 
 #endif

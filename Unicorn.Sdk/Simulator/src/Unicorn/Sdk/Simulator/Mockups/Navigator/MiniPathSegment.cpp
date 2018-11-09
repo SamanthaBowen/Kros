@@ -1,7 +1,5 @@
 #include "MiniPathSegment.hpp"
 
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
-#include "Unicorn/Xr/detail/Parts/IsoscelesTriangularPrism.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
 using namespace std;
@@ -27,7 +25,7 @@ using namespace Unicorn::Sdk::Simulator::Mockups::Navigator;
 MiniPathSegment::MiniPathSegment(Length length) :
 	MovableEntity("Mini Path Segment")
 {
-	mLine = AddChild(yield_shared(new Cube(Material::Green, { 0.25*cm, length, 0.25*cm })));
-	mArrow = AddChild(yield_shared(new IsoscelesTriangularPrism(Material::Green, { 0.5*cm, 1*cm, 0.25*cm })));
+	mLine = AddChildUnowned(make_unique<Cube>(Material::Green, vec<Length, 3>{ 0.25*cm, length, 0.25*cm }));
+	mArrow = AddChildUnowned(make_unique<IsoscelesTriangularPrism>(Material::Green, vec<Length, 3>{ 0.5*cm, 1*cm, 0.25*cm }));
 	//mArrow->SetOrientation(rotx_quat(-tauDiv4));
 }

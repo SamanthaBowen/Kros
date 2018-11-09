@@ -6,13 +6,7 @@
 #include "Feature.hpp"
 #include "Label.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Features
+namespace Unicorn::Xr::Widgets::Features
 {
 	template <typename Collection>
 	class Table;
@@ -28,13 +22,13 @@ namespace Features
 			size_t mIndex;
 
 			// TODO: Should TableAttribute inherit Feature<Attribute>?
-			std::shared_ptr<Widget> mHeader;
+			std::unique_ptr<Widget> mHeader;
 
 			// TODO: `Iterator->Widget!` or `TableEntry->Widget!`?
-			std::function<std::shared_ptr<Widget>(const Iterator &)> mWidgetFactory;
+			std::function<std::unique_ptr<Widget>(const Iterator &)> mWidgetFactory;
 
 			template <typename SourceFactory, typename FeatureFactory>
-			TableAttribute(const std::shared_ptr<Widget> &header, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory);
+			TableAttribute(std::unique_ptr<Widget> &&header, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory);
 
 			template <typename SourceFactory, typename FeatureFactory>
 			TableAttribute(const Utils::Text::utf8 &name, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory);
@@ -46,9 +40,9 @@ namespace Features
 
 	template <typename Iterator>
 	template <typename SourceFactory, typename FeatureFactory>
-	TableAttribute<Iterator>::TableAttribute(const std::shared_ptr<Widget> &header, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory) :
+	TableAttribute<Iterator>::TableAttribute(std::unique_ptr<Widget> &&header, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory) :
 		Widget(std::to_string(uint64_t(this))),
-		mHeader(header),
+		mHeader(std::move(header)),
 		mWidgetFactory
 		(
 			[sf { std::move(sourceFactory) }, ff { std::move(featureFactory) }](const Iterator &iter)
@@ -62,7 +56,11 @@ namespace Features
 	template <typename Iterator>
 	template <typename SourceFactory, typename FeatureFactory>
 	TableAttribute<Iterator>::TableAttribute(const Utils::Text::utf8 &name, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory) :
-		TableAttribute(yield_shared(new Label(std::to_string(uint64_t(this) + 1), name)), std::forward<SourceFactory>(sourceFactory), std::forward<FeatureFactory>(featureFactory))
+		TableAttribute
+		(
+			std::make_unique<Label>(std::to_string(uint64_t(this) + 1), name),
+			std::forward<SourceFactory>(sourceFactory), std::forward<FeatureFactory>(featureFactory)
+		)
 	{
 	}
 
@@ -77,9 +75,6 @@ namespace Features
 	{
 		Widget::SetSizeSpecs(sizeSpecs);
 	}
-}
-}
-}
 }
 
 #endif

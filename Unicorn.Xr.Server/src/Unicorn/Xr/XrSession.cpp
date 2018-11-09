@@ -155,8 +155,8 @@ bool XrSession::SetupOpencv()
 
 bool XrSession::SetupXr()
 {
-	mXrRoot = make_unqiue<Xr::Root>();
-	mEarth = make_unqiue<Xr::Geolocation::Earth>();
+	mXrRoot = make_unique<Xr::Root>();
+	mEarth = unique_ptr<Xr::Geolocation::Earth>(new Xr::Geolocation::Earth());
 
 	mSceneManager->setAmbientLight(Ogre::ColourValue(0.75, 0.75, 0.75));
 
@@ -186,7 +186,17 @@ bool XrSession::RunUi()
 		std::function<void()> uiInvoke;
 
 		while (uiInvokes.pop(uiInvoke))
-			uiInvoke();
+		{
+			try
+			{
+				uiInvoke();
+			}
+			catch (...)
+			{
+				cerr << "EXCEPTION 2" << endl;
+				throw;
+			}
+		}
 
 		// TODO: Remove dependency on Ogre::WindowEventUtilities?
 		Ogre::WindowEventUtilities::messagePump();

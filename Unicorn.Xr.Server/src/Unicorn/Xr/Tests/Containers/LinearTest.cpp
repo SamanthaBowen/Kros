@@ -44,7 +44,7 @@ LinearTest::LinearTest() :
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
-	auto superspace = yield_shared(new FreeformSpace());
+	auto superspace = make_shared<FreeformSpace>();
 	superspace->SetSize({ infLength, infLength, infLength });
 	superspace->SetAllowUserArrangement(true);
 

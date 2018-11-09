@@ -1,51 +1,37 @@
 #ifndef Unicorn_Xr_Widgets_RulerEdge_hpp
 #define Unicorn_Xr_Widgets_RulerEdge_hpp
 
+#include "Unicorn/Xr/detail/Parts/Cube.hpp"
+
 #include "Widget.hpp"
+#include "RulerEnd.hpp"
 
-namespace Unicorn
+namespace Unicorn::Xr::Widgets
 {
-namespace Xr
-{
-	namespace detail
+	// TODO: Ruler Entity
+	// TODO: Movable Ruler
+	// TODO: Movable Ruler Ends
+
+	class RulerEdge :
+		public Widget
 	{
-	namespace Parts
-	{
-		class Cube;
-	}
-	}
+		public:
+			static std::unique_ptr<RulerEdge> CreateRuler();
 
-	namespace Widgets
-	{
-		class RulerEnd;
-		class RulerEdge;
+			std::pair<RulerEnd*, RulerEnd*> GetEnds();
+		protected:
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
+			virtual void HandleThemeChanged() override;
+		private:
+			std::unique_ptr<detail::Parts::Cube> mCube;
 
-		// TODO: Ruler Entity
-		// TODO: Movable Ruler
-		// TODO: Movable Ruler Ends
+			std::unique_ptr<RulerEnd> mEnd0;
+			std::unique_ptr<RulerEnd> mEnd1;
 
-		class RulerEdge :
-			public Widget
-		{
-			public:
-				static std::unique_ptr<RulerEdge> CreateRuler();
+			RulerEdge(std::unique_ptr<RulerEnd> &&end0, std::unique_ptr<RulerEnd> &&end1);
 
-				std::pair<RulerEnd*, RulerEnd*> GetEnds();
-			protected:
-				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
-				virtual void HandleThemeChanged() override;
-			private:
-				std::unique_ptr<detail::Parts::Cube> mCube;
-
-				std::unique_ptr<RulerEnd> mEnd0;
-				std::unique_ptr<RulerEnd> mEnd1;
-
-				RulerEdge(std::unique_ptr<RulerEnd> &&end0, std::unique_ptr<RulerEnd> &&end1);
-
-				void Update();
-		};
-	}
-}
+			void Update();
+	};
 }
 
 #endif

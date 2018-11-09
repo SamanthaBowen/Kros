@@ -11,12 +11,9 @@
 #include "Unicorn/Xr/Gestures/RelativeGrab.hpp"
 
 #include "Widget.hpp"
+#include "Fencing/Fence.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
+namespace Unicorn::Xr::Widgets
 {
 	namespace Containers
 	{
@@ -25,11 +22,6 @@ namespace Widgets
 		class FreeformSpace;
 		class LinearSpace;
 		class BookContainer;
-	}
-
-	namespace Fencing
-	{
-		class Fence;
 	}
 
 	class Compartment :
@@ -45,7 +37,7 @@ namespace Widgets
 			virtual bool GetTouchTargetable() const override;
 			virtual bool GetGrabTargetable() const override;
 
-			std::shared_ptr<Widget> GetInnerWidget() const;
+			Widget *GetInnerWidget() const;
 
 			bool GetFenceVisible() const;
 			void SetFenceVisible(bool fenceVisible);
@@ -91,7 +83,7 @@ namespace Widgets
 				}
 			};
 
-			std::shared_ptr<Widget> mInner;
+			Widget *mInner;
 			boost::signals2::signal<void (bool oldIsAutoSized, bool newIsAutoSized)> mInnerIsAutoSizedChanged;
 			boost::signals2::scoped_connection mInnerPoseChangedConnection;
 			boost::signals2::scoped_connection mInnerSizeChangedConnection;
@@ -108,7 +100,7 @@ namespace Widgets
 			boost::signals2::signal<void (bool grabbed)> mGrabbedChanged;
 			std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;
 
-			Compartment(std::shared_ptr<Widget> inner, std::unique_ptr<Fencing::Fence> &&fence);
+			Compartment(Widget *inner, std::unique_ptr<Fencing::Fence> &&fence);
 
 			void HandleGrabStartedImpl(const std::shared_ptr<Gestures::Grab> &grab);
 			void HandleGrabEndedImpl(const std::shared_ptr<Gestures::Grab> &grab);
@@ -130,8 +122,6 @@ namespace Widgets
 	{
 		SetUserResizableDimensions(boost::qvm::vec<bool, 3>{x, y, z});
 	}
-}
-}
 }
 
 #endif

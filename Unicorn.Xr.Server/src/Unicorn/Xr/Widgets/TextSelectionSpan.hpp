@@ -1,14 +1,11 @@
 #ifndef Unicorn_Xr_Widgets_TextSelectionSpan_hpp
 #define Unicorn_Xr_Widgets_TextSelectionSpan_hpp
 
-#include "Widget.hpp"
 #include "Unicorn/Xr/detail/Parts/Plane.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
+#include "Widget.hpp"
+
+namespace Unicorn::Xr::Widgets
 {
 	class TextSelectionSpan :
 		public Widget
@@ -24,8 +21,5 @@ namespace Widgets
 				mPlaneZ0, mPlaneZ1;
 	};
 }
-}
-}
-
 
 #endif

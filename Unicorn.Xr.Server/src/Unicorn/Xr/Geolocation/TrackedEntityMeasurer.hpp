@@ -11,11 +11,11 @@ namespace Unicorn::Xr::Geolocation
 		public Aux::Geolocation::RelativeMeasurer
 	{
 		public:
-			TrackedEntityMeasurer(const std::shared_ptr<Aux::Geolocation::Measurer> &originMeasurer, const std::shared_ptr<Entity> &trackedEntity);
+			TrackedEntityMeasurer(const std::shared_ptr<Aux::Geolocation::Measurer> &originMeasurer, Entity *trackedEntity);
 
 			using RelativeMeasurer::SetOriginMeasurer;
 		private:
-			std::shared_ptr<Entity> mTrackedEntity;
+			Entity *mTrackedEntity;
 
 			void HandleTrackedEntityPoseChanged(const Pose &newPose);
 	};

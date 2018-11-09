@@ -32,8 +32,24 @@ FreeformContainer<BaseContainer>::~FreeformContainer()
 {
 }
 
+namespace
+{
+	template <typename T>
+	inline T *get_raw(T *ptr)
+	{
+		return ptr;
+	}
+
+	template <typename T>
+	inline T *get_raw(const shared_ptr<T> &ptr)
+	{
+		return ptr.get();
+	}
+}
+
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, bool keepBox)
+template <typename WPtr>
+void FreeformContainer<BaseContainer>::AddWidgetImpl(WPtr widget, bool keepBox)
 {
 	constexpr auto zeroLen = Length::from_value(0);
 
@@ -65,17 +81,17 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, bool keepBo
 
 		// Non-Auto Sized widgets forced to Manual Size Mode.
 		if (widget->GetIsAutoSized())
-			mWidgetInfos.emplace(widget, WidgetInfo(SizeMode::Preferred));
+			mWidgetInfos.emplace(get_raw(widget), WidgetInfo(SizeMode::Preferred));
 		else
-			mWidgetInfos.emplace(widget, WidgetInfo(SizeMode::Manual));
+			mWidgetInfos.emplace(get_raw(widget), WidgetInfo(SizeMode::Manual));
 
 		BaseContainer::AddWidgetInternal(widget);
 
 		// Maybe we could use UpdateWidgetSize instead... maybe.
 		if (widgetIsAutoSized)
-			BaseContainer::SetArrangementSize(widget, BaseContainer::GetPreferredArrangementSize(widget));
+			BaseContainer::SetArrangementSize(get_raw(widget), BaseContainer::GetPreferredArrangementSize(get_raw(widget)));
 
-		UpdateWidgetRules(widget);
+		UpdateWidgetRules(get_raw(widget));
 
 		const auto midX = (minX + maxX)/2;
 		const auto midY = (minY + maxY)/2;
@@ -86,7 +102,7 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, bool keepBo
 		const auto deltaZ = maxZ - minZ;
 
 		Pose suggestedPose;
-		const auto &addedSize = BaseContainer::GetArrangementSize(widget);
+		const auto &addedSize = BaseContainer::GetArrangementSize(get_raw(widget));
 
 		if (deltaX <= deltaY && deltaX <= deltaZ)
 		{
@@ -118,20 +134,21 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, bool keepBo
 
 		auto box = Box(suggestedPose, addedSize);
 		BaseContainer::Constrict(box);
-		BaseContainer::SetArrangementPose(widget, box.Pose);
+		BaseContainer::SetArrangementPose(get_raw(widget), box.Pose);
 	}
 	else
 	{
 		BaseContainer::AddWidgetInternal(widget);
-		mWidgetInfos.emplace(widget, WidgetInfo(SizeMode::Manual));
-		UpdateWidgetRules(widget);
+		mWidgetInfos.emplace(get_raw(widget), WidgetInfo(SizeMode::Manual));
+		UpdateWidgetRules(get_raw(widget));
 	}
 
 	UpdateSizeSpecs();
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, SizeMode sizeMode)
+template <typename WPtr>
+void FreeformContainer<BaseContainer>::AddWidgetImpl(WPtr widget, SizeMode sizeMode)
 {
 	// TODO: Exception if Size Mode is not manual but widget is not Auto Sized.
 
@@ -147,14 +164,15 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, SizeMode si
 }
 
 template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, const Box &box)
+template <typename WPtr>
+void FreeformContainer<BaseContainer>::AddWidgetImpl(WPtr widget, const Box &box)
 {
 	BaseContainer::AddWidgetInternal(widget);
-	mWidgetInfos.emplace(widget, WidgetInfo(SizeMode::Manual));
+	mWidgetInfos.emplace(get_raw(widget), WidgetInfo(SizeMode::Manual));
 
 	Box box2 = box;
 	BaseContainer::Constrict(box2);
-	BaseContainer::SetArrangementBox(widget, box2);
+	BaseContainer::SetArrangementBox(get_raw(widget), box2);
 	UpdateSizeSpecs();
 }
 
@@ -413,5 +431,18 @@ void FreeformContainer<BaseContainer>::UpdateWidgetSize(Widget *widget)
 namespace Unicorn::Xr::Widgets::Containers::detail
 {
 	template class FreeformContainer<Panel>;
+	template void FreeformContainer<Panel>::AddWidgetImpl<Widget*>(Widget*, bool);
+	template void FreeformContainer<Panel>::AddWidgetImpl<Widget*>(Widget*, SizeMode);
+	template void FreeformContainer<Panel>::AddWidgetImpl<Widget*>(Widget*, const Box &);
+	template void FreeformContainer<Panel>::AddWidgetImpl<const shared_ptr<Widget>&>(const shared_ptr<Widget>&, bool);
+	template void FreeformContainer<Panel>::AddWidgetImpl<const shared_ptr<Widget>&>(const shared_ptr<Widget>&, SizeMode);
+	template void FreeformContainer<Panel>::AddWidgetImpl<const shared_ptr<Widget>&>(const shared_ptr<Widget>&, const Box &);
+
 	template class FreeformContainer<Space>;
+	template void FreeformContainer<Space>::AddWidgetImpl<Widget*>(Widget*, bool);
+	template void FreeformContainer<Space>::AddWidgetImpl<Widget*>(Widget*, SizeMode);
+	template void FreeformContainer<Space>::AddWidgetImpl<Widget*>(Widget*, const Box &);
+	template void FreeformContainer<Space>::AddWidgetImpl<const shared_ptr<Widget>&>(const shared_ptr<Widget>&, bool);
+	template void FreeformContainer<Space>::AddWidgetImpl<const shared_ptr<Widget>&>(const shared_ptr<Widget>&, SizeMode);
+	template void FreeformContainer<Space>::AddWidgetImpl<const shared_ptr<Widget>&>(const shared_ptr<Widget>&, const Box &);
 }

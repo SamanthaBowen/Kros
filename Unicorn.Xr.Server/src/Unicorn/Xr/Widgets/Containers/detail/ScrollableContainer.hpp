@@ -18,9 +18,7 @@
 
 #include "Unicorn/Xr/Widgets/Features/RangeSlider.hpp"
 
-namespace Unicorn
-{
-namespace Xr
+namespace Unicorn::Xr
 {
 	namespace Sources
 	{
@@ -60,11 +58,16 @@ namespace Xr
 					virtual bool GetGrabTargetable() const override;
 
 					template <typename W>
-					const std::shared_ptr<W> &SetWidget(const std::shared_ptr<W> &widget);
+					W *SetWidget(W *widget);
+					template <typename W>
+					W *SetWidget(W *widget, SizeMode sizeMode);
 
+					template <typename W>
+					const std::shared_ptr<W> &SetWidget(const std::shared_ptr<W> &widget);
 					template <typename W>
 					const std::shared_ptr<W> &SetWidget(const std::shared_ptr<W> &widget, SizeMode sizeMode);
 
+					void RemoveWidget(Widget *widget);
 					void RemoveWidget(const std::shared_ptr<Widget> &widget);
 
 					SizeMode GetWidgetSizeMode() const;
@@ -133,7 +136,7 @@ namespace Xr
 					>
 					mScrollContentSizeChanged;
 
-					std::shared_ptr<Widget> mWidget;
+					Widget *mWidget;
 					WidgetInfo mWidgetInfo;
 					boost::qvm::vec<Geometry::Length, 3> mScrollPosition;
 					boost::qvm::vec<Geometry::Length, 3> mScrollWindowOffset;
@@ -169,6 +172,8 @@ namespace Xr
 					virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
 					virtual void HandleGrabEnded(const std::shared_ptr<Gestures::Grab> &grab) override;
 
+					void SetWidgetImpl(Widget *widget);
+					void SetWidgetImpl(Widget *widget, SizeMode sizeMode);
 					void SetWidgetImpl(const std::shared_ptr<Widget> &widget);
 					void SetWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
 
@@ -194,6 +199,22 @@ namespace Xr
 
 			template <typename BaseContainer>
 			template <typename W>
+			W *ScrollableContainer<BaseContainer>::SetWidget(W *widget)
+			{
+				SetWidgetImpl(widget);
+				return widget;
+			}
+
+			template <typename BaseContainer>
+			template <typename W>
+			W *ScrollableContainer<BaseContainer>::SetWidget(W *widget, SizeMode sizeMode)
+			{
+				SetWidgetImpl(widget, sizeMode);
+				return widget;
+			}
+
+			template <typename BaseContainer>
+			template <typename W>
 			const std::shared_ptr<W> &ScrollableContainer<BaseContainer>::SetWidget(const std::shared_ptr<W> &widget)
 			{
 				SetWidgetImpl(widget);
@@ -207,9 +228,14 @@ namespace Xr
 				SetWidgetImpl(widget, sizeMode);
 				return widget;
 			}
+
+			template <typename BaseContainer>
+			void ScrollableContainer<BaseContainer>::RemoveWidget(const std::shared_ptr<Widget> &widget)
+			{
+				RemoveWidget(widget.get());
+			}
 		}
 	}
-}
 }
 
 #endif

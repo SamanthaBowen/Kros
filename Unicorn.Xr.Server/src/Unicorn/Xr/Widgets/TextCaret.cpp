@@ -1,6 +1,5 @@
 #include "TextCaret.hpp"
 
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
 #include "Unicorn/Xr/detail/Theme.hpp"
 #include "Unicorn/Xr/Gestures/RelativeGrab.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextFeature.hpp"
@@ -22,8 +21,8 @@ using namespace Unicorn::Xr::Widgets::Features;
 
 TextCaret::TextCaret
 (
-	const shared_ptr<Viewer> &viewer,
-	const shared_ptr<TextFeatureBase> &textFeature,
+	Viewer *viewer,
+	TextFeatureBase *textFeature,
 	const vec<Length, 3> &spacePosition
 ) :
 	Widget("Text Caret"),
@@ -38,8 +37,8 @@ TextCaret::TextCaret
 
 TextCaret::TextCaret
 (
-	const shared_ptr<Viewer> &viewer,
-	const shared_ptr<TextFeatureBase> &textFeature,
+	Viewer *viewer,
+	TextFeatureBase *textFeature,
 	any_text_iterator textPosition
 ) :
 	Widget("Text Caret"),
@@ -63,7 +62,7 @@ void TextCaret::RemoveSelf()
 	mText->RemoveCaret(this);
 }
 
-shared_ptr<Viewer> TextCaret::GetViewer() const
+Viewer *TextCaret::GetViewer() const
 {
 	return mViewer;
 }
@@ -158,9 +157,9 @@ void TextCaret::Insert(const any_text &text)
 	mText->Insert(mTextPosition, text);
 }
 
-shared_ptr<TextSelection> TextCaret::GetAttachedSelection() const
+TextSelection *TextCaret::GetAttachedSelection() const
 {
-	return mSelection;
+	return mSelection.get();
 }
 
 void TextCaret::StartAttachedSelection()
@@ -169,8 +168,8 @@ void TextCaret::StartAttachedSelection()
 	{
 		mSecondaryCaret = make_unique<TextCaret>(mViewer, mText, mTextPosition);
 
-		mSelection = make_unique<TextSelection>(this, mSecondaryCaret.get()));
-		mText->AddSelection(mSelection);
+		mSelection = make_unique<TextSelection>(this, mSecondaryCaret.get());
+		mText->AddSelection(mSelection.get());
 	}
 }
 
@@ -181,12 +180,12 @@ void TextCaret::StopAttachedSelection()
 		// Remove Attached Caret
 		const auto carets = mSelection->GetAttachedCarets();
 
-		if (carets[0].get() != this)
+		if (carets[0] != this)
 			mText->RemoveCaret(carets[0]);
 		else
 			mText->RemoveCaret(carets[1]);
 
-		mText->RemoveSelection(mSelection);
+		mText->RemoveSelection(mSelection.get());
 		mSelection = nullptr;
 		mSecondaryCaret = nullptr;
 	}

@@ -21,7 +21,7 @@ namespace Widgets
 			virtual bool GetPointingTargetable() const override;
 			virtual bool GetGrabTargetable() const override;
 		private:
-			std::shared_ptr<Xr::detail::Parts::Cube> mCube;
+			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
 
 			virtual void HandlePointingStarted() override;
 			virtual void HandlePointingEnded() override;

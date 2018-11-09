@@ -1,7 +1,6 @@
 #define BOOST_BIND_NO_PLACEHOLDERS
 
 #include "Container.hpp"
-#include "Unicorn/Xr/Widgets/Compartment.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -19,14 +18,14 @@ using namespace Unicorn::Xr::Widgets::Containers;
 
 Container::WidgetInfo::WidgetInfo
 (
-	const shared_ptr<class Compartment> &compartment,
+	unique_ptr<class Compartment> &&compartment,
 	scoped_connection compartmentPoseChangedConnection,
 	scoped_connection compartmentSizeChangedConnection,
 	scoped_connection compartmentGrabbedChangedConnection,
 	scoped_connection compartmentSizeSpecsChangedConnection,
 	scoped_connection isAutoSizedChangedConnection
 ) :
-	Compartment(compartment),
+	Compartment(move(compartment)),
 	ProgrammerMovable(false),
 	ProgrammerResizableDimensions({false, false, false}),
 	UserMovable(false),
@@ -65,12 +64,12 @@ void Container::SetAllowUserArrangement(bool allowUserArrangement)
 	mAllowUserArrangement = allowUserArrangement;
 
 	for (auto &&pair : mWidgetInfos)
-		UpdateCompartment(pair.first, pair.second.Compartment);
+		UpdateCompartment(pair.first, pair.second.Compartment.get());
 }
 
-shared_ptr<Compartment> Container::GetCompartment(Widget *widget)
+Compartment *Container::GetCompartment(Widget *widget)
 {
-	return mWidgetInfos.at(widget).Compartment;
+	return mWidgetInfos.at(widget).Compartment.get();
 }
 
 Box Container::GetArrangementBox(Widget *widget) const
@@ -108,29 +107,29 @@ vec<Length, 3> Container::GetMaximumArrangementSize(Widget *widget) const
 	return widget->GetMaximumSize() + compartment->GetPaddingSizeDelta();
 }
 
-void Container::SetArrangementBox(const shared_ptr<Widget> &widget, const Box &box)
+void Container::SetArrangementBox(Widget *widget, const Box &box)
 {
 	widget->SetPose(box.Pose);
 	SetArrangementSize(widget, box.Size);
 }
 
-void Container::SetArrangementBox(const shared_ptr<Widget> &widget, const vec<Length, 3> &position, const vec<Length, 3> &size)
+void Container::SetArrangementBox(Widget *widget, const vec<Length, 3> &position, const vec<Length, 3> &size)
 {
 	widget->SetPose(Pose(position));
 	SetArrangementSize(widget, size);
 }
 
-void Container::SetArrangementPose(const shared_ptr<Widget> &widget, const Pose &pose)
+void Container::SetArrangementPose(Widget *widget, const Pose &pose)
 {
 	widget->SetPoseInternal(pose);
 }
 
-void Container::SetArrangementSize(const shared_ptr<Widget> &widget, const vec<Length, 3> &size)
+void Container::SetArrangementSize(Widget *widget, const vec<Length, 3> &size)
 {
 	widget->SetSizeInternal(size - GetCompartment(widget)->GetPaddingSizeDelta());
 }
 
-void Container::SetArrangementSize(const shared_ptr<Widget> &widget, optional<Length> width, optional<Length> height, optional<Length> depth)
+void Container::SetArrangementSize(Widget *widget, optional<Length> width, optional<Length> height, optional<Length> depth)
 {
 	const auto padding = GetCompartment(widget)->GetPaddingSizeDelta();
 	auto oldSize = widget->GetSize();
@@ -142,11 +141,12 @@ void Container::SetArrangementSize(const shared_ptr<Widget> &widget, optional<Le
 	widget->SetSizeInternal({widthVal, heightVal, depthVal});
 }
 
-void Container::AddWidgetInternal(const shared_ptr<Widget> &widget)
+void Container::AddWidgetInternal(Widget *widget)
 {
 	if (!mWidgetInfos.count(widget))
 	{
-		auto compartment = CreateCompartment(widget);
+		auto compartmentUp = CreateCompartment(widget);
+		auto compartment = compartmentUp.get();
 
 		mWidgetInfos.emplace
 		(
@@ -154,7 +154,7 @@ void Container::AddWidgetInternal(const shared_ptr<Widget> &widget)
 			forward_as_tuple(widget),
 			forward_as_tuple
 			(
-				compartment,
+				move(compartmentUp),
 				compartment->AddPoseChangedHandler(bind(&Container::OnCompartmentMoved, this, widget, _1, _2)),
 				compartment->AddSizeChangedHandler(bind(&Container::OnCompartmentResized, this, widget, _1, _2)),
 				compartment->AddGrabbedChangedHandler(bind(&Container::OnCompartmentGrabbedChanged, this, widget, _1)),
@@ -170,13 +170,42 @@ void Container::AddWidgetInternal(const shared_ptr<Widget> &widget)
 	}
 }
 
-void Container::RemoveWidgetInternal(const shared_ptr<Widget> &widget)
+void Container::AddWidgetInternal(const shared_ptr<Widget> &widget)
+{
+	if (!mWidgetInfos.count(widget.get()))
+	{
+		auto compartmentUp = CreateCompartment(widget.get());
+		auto compartment = compartmentUp.get();
+
+		mWidgetInfos.emplace
+		(
+			piecewise_construct,
+			forward_as_tuple(widget.get()),
+			forward_as_tuple
+			(
+				move(compartmentUp),
+				compartment->AddPoseChangedHandler(bind(&Container::OnCompartmentMoved, this, widget.get(), _1, _2)),
+				compartment->AddSizeChangedHandler(bind(&Container::OnCompartmentResized, this, widget.get(), _1, _2)),
+				compartment->AddGrabbedChangedHandler(bind(&Container::OnCompartmentGrabbedChanged, this, widget.get(), _1)),
+				compartment->AddSizeSpecsChangedHandler(bind(&Container::OnCompartmentSizeSpecsChanged, this, widget.get(), _1, _2)),
+				compartment->AddInnerIsAutoSizedChangedHandler(bind(&Container::OnCompartmentIsAutoSizedChanged, this, widget.get(), _1, _2))
+			)
+		);
+
+		AddChild(compartment);
+		AddChild(widget);
+		UpdateCompartment(widget.get(), compartment);
+		mWidgetAdded(widget.get());
+	}
+}
+
+void Container::RemoveWidgetInternal(Widget *widget)
 {
 	if (mWidgetInfos.count(widget))
 	{
-		auto compartment = mWidgetInfos.at(widget).Compartment;
-
+		auto compartment = move(mWidgetInfos.at(widget).Compartment);
 		mWidgetInfos.erase(widget);
+
 		RemoveChild(widget);
 		RemoveChild(compartment);
 
@@ -184,32 +213,37 @@ void Container::RemoveWidgetInternal(const shared_ptr<Widget> &widget)
 	}
 }
 
-bool Container::GetWidgetProgrammerMovable(const shared_ptr<Widget> &widget) const
+void Container::RemoveWidgetInternal(const shared_ptr<Widget> &widget)
+{
+	RemoveWidgetInternal(widget.get());
+}
+
+bool Container::GetWidgetProgrammerMovable(Widget *widget) const
 {
 	return mWidgetInfos.at(widget).ProgrammerMovable;
 }
 
-void Container::SetWidgetProgrammerMovable(const shared_ptr<Widget> &widget, bool programmerMovable)
+void Container::SetWidgetProgrammerMovable(Widget *widget, bool programmerMovable)
 {
 	mWidgetInfos.at(widget).ProgrammerMovable = programmerMovable;
 }
 
-vec<bool, 3> Container::GetWidgetProgrammerResizableDimensions(const shared_ptr<Widget> &widget) const
+vec<bool, 3> Container::GetWidgetProgrammerResizableDimensions(Widget *widget) const
 {
 	return mWidgetInfos.at(widget).ProgrammerResizableDimensions;
 }
 
-void Container::SetWidgetProgrammerResizableDimensions(const shared_ptr<Widget> &widget, const vec<bool, 3> &programmerResiszableDimensions)
+void Container::SetWidgetProgrammerResizableDimensions(Widget *widget, const vec<bool, 3> &programmerResiszableDimensions)
 {
 	mWidgetInfos.at(widget).ProgrammerResizableDimensions = programmerResiszableDimensions;
 }
 
-bool Container::GetWidgetUserMovable(const shared_ptr<Widget> &widget) const
+bool Container::GetWidgetUserMovable(Widget *widget) const
 {
 	return mWidgetInfos.at(widget).UserMovable;
 }
 
-void Container::SetWidgetUserMovable(const shared_ptr<Widget> &widget, bool userMovable)
+void Container::SetWidgetUserMovable(Widget *widget, bool userMovable)
 {
 	auto &widgetInfo = mWidgetInfos.at(widget);
 	widgetInfo.UserMovable = userMovable;
@@ -218,12 +252,12 @@ void Container::SetWidgetUserMovable(const shared_ptr<Widget> &widget, bool user
 		widgetInfo.Compartment->SetAllowUserMovement(widgetInfo.UserMovable);
 }
 
-vec<bool, 3> Container::GetWidgetUserResizableDimensions(const shared_ptr<Widget> &widget) const
+vec<bool, 3> Container::GetWidgetUserResizableDimensions(Widget *widget) const
 {
 	return mWidgetInfos.at(widget).UserResizableDimensions;
 }
 
-void Container::SetWidgetUserResizableDimensions(const shared_ptr<Widget> &widget, const vec<bool, 3> &userResiszableDimensions)
+void Container::SetWidgetUserResizableDimensions(Widget *widget, const vec<bool, 3> &userResiszableDimensions)
 {
 	auto &widgetInfo = mWidgetInfos.at(widget);
 	widgetInfo.UserResizableDimensions = userResiszableDimensions;
@@ -232,7 +266,7 @@ void Container::SetWidgetUserResizableDimensions(const shared_ptr<Widget> &widge
 		widgetInfo.Compartment->SetUserResizableDimensions(widgetInfo.UserResizableDimensions);
 }
 
-void Container::UpdateCompartment(const shared_ptr<Widget> &widget, const shared_ptr<Compartment> &compartment)
+void Container::UpdateCompartment(Widget *widget, Compartment *compartment)
 {
 	if (mAllowUserArrangement)
 	{
@@ -250,7 +284,7 @@ void Container::UpdateCompartment(const shared_ptr<Widget> &widget, const shared
 	}
 }
 
-void Container::OnCompartmentMoved(const shared_ptr<Widget> &widget, const Pose &oldPose, const Pose &newPose)
+void Container::OnCompartmentMoved(Widget *widget, const Pose &oldPose, const Pose &newPose)
 {
 	if (oldPose != newPose)
 	{
@@ -262,7 +296,7 @@ void Container::OnCompartmentMoved(const shared_ptr<Widget> &widget, const Pose 
 	}
 }
 
-void Container::OnCompartmentResized(const shared_ptr<Widget> &widget, const Size &oldSize, const Size &newSize)
+void Container::OnCompartmentResized(Widget *widget, const Size &oldSize, const Size &newSize)
 {
 	if (oldSize != newSize)
 	{
@@ -274,18 +308,18 @@ void Container::OnCompartmentResized(const shared_ptr<Widget> &widget, const Siz
 	}
 }
 
-void Container::OnCompartmentSizeSpecsChanged(const shared_ptr<Widget> &widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
+void Container::OnCompartmentSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
 {
 	if (oldSizeSpecs != newSizeSpecs)
 		HandleWidgetSizeSpecsChanged(widget, oldSizeSpecs, newSizeSpecs);
 }
 
-void Container::OnCompartmentIsAutoSizedChanged(const shared_ptr<Widget> &widget, bool oldIsAutoSized, bool newIsAutoSized)
+void Container::OnCompartmentIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
 {
 	HandleWidgetIsAutoSizedChanged(widget, oldIsAutoSized, newIsAutoSized);
 }
 
-void Container::OnCompartmentGrabbedChanged(const shared_ptr<Widget> &widget, bool grabbed)
+void Container::OnCompartmentGrabbedChanged(Widget *widget, bool grabbed)
 {
 	if (grabbed)
 		HandleWidgetGrabbed(widget);

@@ -28,7 +28,7 @@ namespace Unicorn::Sdk::Simulator
 			virtual void HandleThemeChanged() override;
 		private:
 			Mode mMode;
-			std::shared_ptr<Xr::detail::Parts::Cube> mCube;
+			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
 
 			void UpdateMode();
 	};

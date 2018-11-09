@@ -79,7 +79,7 @@ namespace
 
 PlayerPanel::PlayerPanel() :
 	Feature("Player Panel"),
-	mPanel(AddChild(make_shared<LinearPanel>()))
+	mPanel(AddChildUnowned(make_unique<LinearPanel>()))
 {
 	mPanel->SetAllowUserArrangement(false);
 	mPanel->SetGravity(ContentLinearPosition::Center);
@@ -107,43 +107,37 @@ PlayerPanel::PlayerPanel() :
 		);
 
 	auto expandablePlaylistTable =
-		yield_shared
+		make_shared<Expandable>
 		(
-			new Expandable
-			(
-				"Playlist",
-				[artistS, titleS]()
-				{
-					auto currentTrackPanel =
-						yield_shared
-						(
-							new LinearPanel(ContentDirection::NextLine)
-						);
+			"Playlist",
+			[artistS, titleS]()
+			{
+				auto currentTrackPanel =
+					make_shared<LinearPanel>(ContentDirection::NextLine);
 
-					auto artistF = yield_shared(new Label("Artist Field", artistS));
-					currentTrackPanel->AddWidget(artistF);
+				auto artistF = make_shared<Label>("Artist Field", artistS);
+				currentTrackPanel->AddWidget(artistF);
 
-					auto titleF = yield_shared(new Label("Title Field", titleS));
-					currentTrackPanel->AddWidget(titleF);
+				auto titleF = make_shared<Label>("Title Field", titleS);
+				currentTrackPanel->AddWidget(titleF);
 
-					return currentTrackPanel;
-				},
-				[playerS, playlistS]()
-				{
-					auto playlistTable = yield_shared(new PlaylistTable(playerS));
-					playlistTable->SetSource
+				return currentTrackPanel;
+			},
+			[playerS, playlistS]()
+			{
+				auto playlistTable = make_shared<PlaylistTable>(playerS);
+				playlistTable->SetSource
+				(
+					MakeSubpropertySource
 					(
-						MakeSubpropertySource
-						(
-							playerS,
-							&Player::GetPlaylist,
-							&Player::SetPlaylist,
-							&Player::AddPlaylistChangedHandler
-						)
-					);
-					return playlistTable;
-				}
-			)
+						playerS,
+						&Player::GetPlaylist,
+						&Player::SetPlaylist,
+						&Player::AddPlaylistChangedHandler
+					)
+				);
+				return playlistTable;
+			}
 		);
 	mPanel->AddWidget(expandablePlaylistTable);
 
@@ -154,26 +148,26 @@ PlayerPanel::PlayerPanel() :
 			[playlistS](auto &&trackItr) { return IsTrackIteratorValid(playlistS, trackItr); }
 		);
 
-	auto seekC = yield_shared(new LinearPanel("Seeking Panel"));
+	auto seekC = make_shared<LinearPanel>("Seeking Panel");
 	seekC->SetAllowUserArrangement(false);
 	seekC->SetDirection(ContentDirection::Next);
 	mPanel->AddWidget(seekC);
 
 	auto timeS = MakeSubpropertySource(playerS, &Player::GetCurrentTrackTime, &Player::SetCurrentTrackTime, &Player::AddCurrentTrackTimeChangedHandler);
-	auto timeF = yield_shared(new Label("Time Field", AdaptToString(timeS)));
+	auto timeF = make_shared<Label>("Time Field", AdaptToString(timeS));
 	seekC->AddWidget(timeF, ContentAlignment::CenterStart);
 
-	auto timeSliderF = yield_shared(new ScalarSlider("Seekbar"));
+	auto timeSliderF = make_shared<ScalarSlider>("Seekbar");
 	timeSliderF->SetMinimum(0.0);
 	timeSliderF->SetMaximumSource(lengthS);
 	timeSliderF->SetSource(timeS);
 	timeSliderF->SetDirection(ContentDirection::Next);
 	seekC->AddWidget(timeSliderF, ContentAlignment::Center, LinearPanel::AlongSizeMode::Max);
 
-	auto lengthF = yield_shared(new Label("Length Field", AdaptToString(lengthS)));
+	auto lengthF = make_shared<Label>("Length Field", AdaptToString(lengthS));
 	seekC->AddWidget(lengthF, ContentAlignment::CenterEnd);
 
-	auto controlsC = yield_shared(new LinearPanel("Controls Panel"));
+	auto controlsC = make_shared<LinearPanel>("Controls Panel");
 	controlsC->SetAllowUserArrangement(false);
 	controlsC->SetDirection(ContentDirection::Next);
 	controlsC->SetGravity(ContentLinearPosition::Start);
@@ -181,38 +175,32 @@ PlayerPanel::PlayerPanel() :
 
 	auto playingS = MakeSubpropertySource(playerS, &Player::GetIsPlaying, &Player::SetIsPlaying, &Player::AddIsPlayingChangedHandler);
 	auto playPauseL =
-		yield_shared
+		make_shared<Label>
 		(
-			new Label
+			"Play/Pause Label",
+			make_shared<AdapterSource<utf8>>
 			(
-				"Play/Pause Label",
-				make_shared<AdapterSource<utf8>>
-				(
-					static_pointer_cast<Source<bool>>(playingS),
-					&GetPlayButtonText,
-					nullptr
-				)
+				static_pointer_cast<Source<bool>>(playingS),
+				&GetPlayButtonText,
+				nullptr
 			)
 		);
 
-	auto playPauseButton = yield_shared(new ToggleButton("Play/Pause Button", playingS));
+	auto playPauseButton = make_shared<ToggleButton>("Play/Pause Button", playingS);
 	playPauseButton->SetFaceWidget(playPauseL);
 	controlsC->AddWidget(playPauseButton);
 
-	auto stopL = yield_shared(new Label("Stop Label", "\u23F9"));
+	auto stopL = make_shared<Label>("Stop Label", "\u23F9");
 
 	auto stopButton =
-		yield_shared
+		make_shared<ProcedureButton>
 		(
-			new ProcedureButton
-			(
-				"Stop Button",
-				[playingS, timeS]()
-				{
-					playingS->SetValue(false);
-					timeS->SetValue(0.0);
-				}
-			)
+			"Stop Button",
+			[playingS, timeS]()
+			{
+				playingS->SetValue(false);
+				timeS->SetValue(0.0);
+			}
 		);
 
 	stopButton->SetFaceWidget(stopL);

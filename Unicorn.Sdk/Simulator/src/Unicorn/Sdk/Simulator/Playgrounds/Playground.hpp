@@ -14,7 +14,7 @@ namespace Unicorn::Sdk::Simulator
 			public Xr::MovableEntity
 		{
 			public:
-				Playground(std::shared_ptr<Xr::Geolocation::Earth> earth, std::shared_ptr<Viewers::Viewer> viewer);
+				Playground(Xr::Geolocation::Earth *earth, Viewers::Viewer *viewer);
 		};
 	}
 }

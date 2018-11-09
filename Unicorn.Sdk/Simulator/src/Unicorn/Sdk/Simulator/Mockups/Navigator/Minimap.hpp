@@ -3,20 +3,9 @@
 
 #include <Unicorn/Aux/Geolocation/Measurer.hpp>
 
+#include <Unicorn/Xr/detail/Parts/IsoscelesTriangularPrism.hpp>
 #include <Unicorn/Xr/Widgets/Widget.hpp>
-
-namespace Unicorn::Xr
-{
-	namespace detail::Parts
-	{
-		class IsoscelesTriangularPrism;
-	}
-
-	namespace Widgets::Features
-	{
-		class PictureView;
-	}
-}
+#include <Unicorn/Xr/Widgets/Features/PictureView.hpp>
 
 namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 {
@@ -37,9 +26,9 @@ namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 			std::shared_ptr<Aux::Geolocation::Measurer> mMeasurer;
 			bool mCenteredOnYou;
 			Aux::Geolocation::Location mMapOrigin;
-			std::shared_ptr<Xr::detail::Parts::IsoscelesTriangularPrism> mYou;
-			std::shared_ptr<Map> mMap;
-			std::shared_ptr<Xr::Widgets::Features::PictureView> mPictureView;
+			std::unique_ptr<Xr::detail::Parts::IsoscelesTriangularPrism> mYou;
+			std::unique_ptr<Map> mMap;
+			std::unique_ptr<Xr::Widgets::Features::PictureView> mPictureView;
 
 			boost::signals2::scoped_connection mStatusChangedConnection;
 

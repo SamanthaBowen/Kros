@@ -3,13 +3,7 @@
 
 #include "Slices.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	class GridSpace::Cell
 	{
@@ -20,10 +14,10 @@ namespace Containers
 		public:
 			Widget &operator *();
 			Widget *operator ->();
-			operator std::shared_ptr<Widget>();
+			operator Widget*();
 
-			std::shared_ptr<Widget> operator =(const std::shared_ptr<Widget> &rhs);
-			std::shared_ptr<Widget> operator =(std::shared_ptr<Widget> &&rhs);
+			Widget *operator =(Widget *rhs);
+			const std::shared_ptr<Widget> &operator =(const std::shared_ptr<Widget> &rhs);
 		private:
 			GridSpace *mGridSpace;
 			size_t mP, mS, mT;
@@ -116,16 +110,13 @@ namespace Containers
 
 	inline Widget &GridSpace::Cell::operator *()
 	{
-		return *static_cast<std::shared_ptr<Widget>>(*this);
+		return *static_cast<Widget*>(*this);
 	}
 
 	inline Widget *GridSpace::Cell::operator ->()
 	{
-		return &*static_cast<std::shared_ptr<Widget>>(*this);
+		return static_cast<Widget*>(*this);
 	}
-}
-}
-}
 }
 
 #endif

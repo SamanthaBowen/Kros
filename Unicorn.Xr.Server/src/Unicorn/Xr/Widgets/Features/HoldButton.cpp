@@ -66,6 +66,10 @@ void HoldButton::SetFaceWidget(Widget *faceWidget)
 	mInnerWidget->SetFaceWidget(faceWidget);
 }
 
+void HoldButton::SetFaceWidget(shared_ptr<Widget> faceWidget)
+{
+	mInnerWidget->SetFaceWidget(move(faceWidget));
+}
 
 void HoldButton::HandleThemeChanged()
 {

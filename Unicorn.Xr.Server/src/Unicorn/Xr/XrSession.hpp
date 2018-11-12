@@ -72,7 +72,10 @@ namespace Unicorn::Xr
 			void Stop();
 
 			template <typename Func, typename... Args>
-			std::future<std::invoke_result_t<Func, Args...>> InvokeOnUiThread(Func &&func, Args&&... args);
+			std::future<std::invoke_result_t<Func, Args...>> BeginInvokeOnUiThread(Func &&func, Args&&... args);
+
+			template <typename Func, typename... Args>
+			std::invoke_result_t<Func, Args...> InvokeOnUiThread(Func &&func, Args&&... args);
 
 			Root *GetRoot();
 			Xr::Geolocation::Earth *GetEarth();
@@ -129,7 +132,7 @@ namespace Unicorn::Xr
 	};
 
 	template <typename Func, typename... Args>
-	inline std::future<std::invoke_result_t<Func, Args...>> XrSession::InvokeOnUiThread(Func &&func, Args&&... args)
+	inline std::future<std::invoke_result_t<Func, Args...>> XrSession::BeginInvokeOnUiThread(Func &&func, Args&&... args)
 	{
 		// We have to make a sharedable promise since std::functions are copyable and promises are not.
 		auto promisePtr =
@@ -146,7 +149,7 @@ namespace Unicorn::Xr
 			{
 				auto &promise = *promisePtr;
 
-				try
+				//try
 				{
 					if constexpr (std::is_same_v<std::invoke_result_t<Func, Args...>, void>)
 					{
@@ -156,14 +159,20 @@ namespace Unicorn::Xr
 					else
 						promise.set_value(std::apply(func, std::move(argsTuple)));
 				}
-				catch (...)
+				/*catch (...)
 				{
 					promise.set_exception(std::current_exception());
-				}
+				}*/
 			}
 		);
 
 		return future;
+	}
+
+	template <typename Func, typename... Args>
+	inline std::invoke_result_t<Func, Args...> XrSession::InvokeOnUiThread(Func &&func, Args&&... args)
+	{
+		return BeginInvokeOnUiThread(std::forward<Func>(func), std::forward<Args>(args)...).get();
 	}
 
 	inline Root *XrSession::GetRoot()

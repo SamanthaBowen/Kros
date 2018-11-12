@@ -8,13 +8,7 @@
 #include "../Widget.hpp"
 #include "FencePiece.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Fencing
+namespace Unicorn::Xr::Widgets::Fencing
 {
 	class Corner;
 	class Edge;
@@ -42,15 +36,15 @@ namespace Fencing
 			std::weak_ptr<Corner> mEdgeY0;
 			std::weak_ptr<Corner> mEdgeY1;
 			*/
+
+			virtual void HandleThemeChanged() override;
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 	};
 
 	inline void Face::SetWidthAndHeight(Geometry::Length width, Geometry::Length height)
 	{
 		SetWidthAndHeight({ width, height });
 	}
-}
-}
-}
 }
 
 #include "Corner.hpp"

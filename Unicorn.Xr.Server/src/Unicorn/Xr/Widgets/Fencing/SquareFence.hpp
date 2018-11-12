@@ -9,13 +9,7 @@
 #include "Fence.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Fencing
+namespace Unicorn::Xr::Widgets::Fencing
 {
 	class SquareFence :
 		public Fence
@@ -41,9 +35,6 @@ namespace Fencing
 
 			void UpdateFence();
 	};
-}
-}
-}
 }
 
 #endif

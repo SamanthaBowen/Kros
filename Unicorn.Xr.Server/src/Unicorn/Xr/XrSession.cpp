@@ -186,17 +186,7 @@ bool XrSession::RunUi()
 		std::function<void()> uiInvoke;
 
 		while (uiInvokes.pop(uiInvoke))
-		{
-			try
-			{
-				uiInvoke();
-			}
-			catch (...)
-			{
-				cerr << "EXCEPTION 2" << endl;
-				throw;
-			}
-		}
+			uiInvoke();
 
 		// TODO: Remove dependency on Ogre::WindowEventUtilities?
 		Ogre::WindowEventUtilities::messagePump();

@@ -100,8 +100,8 @@ ArCamera::ArCamera(const utf8 &cameraPath, unique_ptr<CameraProfile> &&profile) 
 
 	// TODO: Automatically get best mode.
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::YUYV), 1920, 1080, 60);
-	SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1920, 1080, 60);
-	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 30);
+	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1920, 1080, 60);
+	SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 30);
 
 	mColorEncoding = ColorEncoding(mVideo->get(cv::CAP_PROP_FOURCC));
 

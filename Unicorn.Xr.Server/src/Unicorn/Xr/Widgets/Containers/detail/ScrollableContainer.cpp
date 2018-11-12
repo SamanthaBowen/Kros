@@ -193,6 +193,7 @@ unique_ptr<RangeSlider> ScrollableContainer<BaseContainer>::CreateScrollBar()
 template <typename BaseContainer>
 ScrollableContainer<BaseContainer>::ScrollableContainer(const utf8 &name) :
 	BaseContainer(name),
+	mWidget(nullptr),
 	mScrollPosition({ 0, 0, 0 }),
 	mScrollWindowOffset({ 0, 0, 0 }),
 	mScrollWindowSize({ 0, 0, 0 }),

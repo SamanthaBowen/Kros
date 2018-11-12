@@ -33,25 +33,17 @@ int main(int argc, char **argv)
 	(
 		[&session, arCameraPath { move (arCameraPath) }]()
 		{
-			try
-			{
-				const auto &root = session.GetRoot();
-				const auto &earth = session.GetEarth();
+			const auto &root = session.GetRoot();
+			const auto &earth = session.GetEarth();
 
-				auto viewer = make_shared<DesktopViewer>(session.GetWindow(), session.GetInputManager(), earth);
-				viewer->SetPosition(0*m, Human::Height::cFemale5p, 0*m);
-				//auto viewer = make_shared<OpenvrViewer>(session.GetWindow(), earth, arCameraPath);
-				root->AddChild(viewer);
+			auto viewer = make_shared<DesktopViewer>(session.GetWindow(), session.GetInputManager(), earth);
+			viewer->SetPosition(0*m, Human::Height::cFemale5p, 0*m);
+			//auto viewer = make_shared<OpenvrViewer>(session.GetWindow(), earth, arCameraPath);
+			root->AddChild(viewer);
 
-				auto playground = make_shared<Playground>(earth, viewer.get());
-				playground->SetPosition(0, Human::Height::cFemale5p, 0);
-				root->AddChild(playground);
-			}
-			catch (...)
-			{
-				cerr << "EXCEPTION!" << endl;
-				throw;
-			}
+			auto playground = make_shared<Playground>(earth, viewer.get());
+			playground->SetPosition(0, Human::Height::cFemale5p, 0);
+			root->AddChild(playground);
 		}
 	);
 

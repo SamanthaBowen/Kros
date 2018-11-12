@@ -41,7 +41,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			template <typename W>
 			std::unique_ptr<W> &&AddWidget(std::unique_ptr<W> &&widget, size_t index);
 
-			void RemoveWidget(Widget *widget);
+			virtual void RemoveWidget(Widget *widget) override;
 			void RemoveWidget(const std::shared_ptr<Widget> &widget);
 
 			SizeMode GetWidgetSizeMode(Widget *widget) const;

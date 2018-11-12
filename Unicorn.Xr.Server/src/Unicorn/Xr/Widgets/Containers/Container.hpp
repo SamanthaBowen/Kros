@@ -57,6 +57,8 @@ namespace Unicorn::Xr::Widgets::Containers
 			*/
 			auto GetWidgets() -> decltype(std::declval<std::unordered_map<Widget*, WidgetInfo>>() | boost::adaptors::map_keys);
 			bool ContainsWidget(Widget *widget);
+			virtual void RemoveWidget(Widget *widget) = 0;
+			// TODO: void RemoveWidget(const std::shared_ptr<Widget> &widget); inlined
 
 			/*!
 				\brief Get whether the user can rearrange the layout of the Widgets.

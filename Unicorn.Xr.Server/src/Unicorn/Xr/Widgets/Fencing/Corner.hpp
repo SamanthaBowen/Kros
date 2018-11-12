@@ -45,6 +45,9 @@ namespace Fencing
 			std::weak_ptr<Face> mFaceZX;
 			*/
 
+			virtual void HandleThemeChanged() override;
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
+
 			void UpdateHighlighted();
 	};
 }

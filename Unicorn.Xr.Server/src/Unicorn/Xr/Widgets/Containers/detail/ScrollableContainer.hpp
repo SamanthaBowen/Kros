@@ -67,7 +67,7 @@ namespace Unicorn::Xr
 					template <typename W>
 					const std::shared_ptr<W> &SetWidget(const std::shared_ptr<W> &widget, SizeMode sizeMode);
 
-					void RemoveWidget(Widget *widget);
+					virtual void RemoveWidget(Widget *widget) override;
 					void RemoveWidget(const std::shared_ptr<Widget> &widget);
 
 					SizeMode GetWidgetSizeMode() const;

@@ -6,30 +6,16 @@ using namespace std;
 
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
 Corner::Corner() :
 	GrabbableFencePiece("Fence Corner"),
 	mHighlightedExternally(false),
-	mHighlightedInternally(false)
+	mHighlightedInternally(false),
+	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular)))
 {
-	mCube = AddChildUnowned(make_unique<Cube>(Material::Regular));
-	AddSizeChangedHandler([this](auto &&, auto &&newSize) { mCube->SetSize(newSize); });
-
-	AddThemeChangedHandler
-	(
-		[this]()
-		{
-			auto &&theme = GetTheme();
-
-			if (theme)
-			{
-				const auto width = theme->GetFenceCornerThickness();
-				SetSize(width, width, width);
-			}
-		}
-	);
 }
 
 bool Corner::GetTouchTargetable() const
@@ -41,6 +27,22 @@ void Corner::SetHighlighted(bool highlighted)
 {
 	mHighlightedExternally = highlighted;
 	UpdateHighlighted();
+}
+
+void Corner::HandleThemeChanged()
+{
+	const auto theme = GetTheme();
+
+	if (theme)
+	{
+		const auto width = theme->GetFenceCornerThickness();
+		SetSize(width, width, width);
+	}
+}
+
+void Corner::HandleSizeChanged(const Size &oldSize, const Size &newSize)
+{
+	mCube->SetSize(newSize);
 }
 
 void Corner::HandleTouchStarted(const shared_ptr<Touch> &touch)

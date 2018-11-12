@@ -60,6 +60,12 @@ Widget::Widget(const utf8 &name) :
 		);
 }
 
+Widget::~Widget()
+{
+	if (const auto container = GetContainer())
+		container->RemoveWidget(this);
+}
+
 Container *Widget::GetContainer()
 {
 	const auto container = dynamic_cast<Container*>(GetParent());

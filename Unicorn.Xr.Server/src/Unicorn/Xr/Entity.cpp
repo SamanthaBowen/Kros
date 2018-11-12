@@ -68,15 +68,8 @@ Entity::Entity(const utf8 &name) :
 	}
 }
 
-#include <iostream>
-
 Entity::~Entity()
 {
-	cerr << "Destroying Entity \"" << GetName() << "\"" << endl;
-
-	if (GetName() == "Desktop Simulator Viewer")
-		cerr << "WOAH!" << endl;
-
 	SetParent(nullptr);
 
 	// We need to make a copy of the children set to prevent modification of an iterated collection.
@@ -96,7 +89,7 @@ Entity::~Entity()
 		const auto sceneManager = sceneNode->getCreator();
 
 		// Destroy and remove all attached Ogre objects.
-		auto &&objectIter = sceneNode->getAttachedObjectIterator();
+		auto objectIter = sceneNode->getAttachedObjectIterator();
 		while (objectIter.hasMoreElements())
 			sceneManager->destroyMovableObject(objectIter.getNext());
 		sceneNode->detachAllObjects();

@@ -46,6 +46,9 @@ namespace Fencing
 			Face *mFaceY1;
 			*/
 
+			virtual void HandleThemeChanged() override;
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
+
 			void UpdateHighlighted();
 	};
 }

@@ -38,7 +38,8 @@ ButtonBase::ButtonBase() :
 	mPlaneRight(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
 	mPlaneBottom(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
 	mPlaneBack(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
-	mFaceWidgetContainer(AddChildUnowned(make_unique<FilledSpace>("Face Widget Container")))
+	mFaceWidgetContainer(AddChildUnowned(make_unique<FilledSpace>("Face Widget Container"))),
+	mFaceWidget(nullptr)
 {
 	double tauDiv4 = acos(0.0);
 
@@ -80,8 +81,8 @@ void ButtonBase::SetFaceWidget(Widget *faceWidget)
 
 	mFaceWidget = faceWidget;
 
-	if (mFaceWidget)
-		mFaceWidgetContainer->AddWidget(mFaceWidget);
+	if (faceWidget)
+		mFaceWidgetContainer->AddWidget(faceWidget);
 
 	UpdateFaceWidgetPose();
 	UpdateFaceWidgetSize();
@@ -98,8 +99,8 @@ void ButtonBase::SetFaceWidget(shared_ptr<Widget> faceWidget)
 
 	mFaceWidget = faceWidget.get();
 
-	if (mFaceWidget)
-		mFaceWidgetContainer->AddWidget(mFaceWidget);
+	if (faceWidget)
+		mFaceWidgetContainer->AddWidget(faceWidget);
 
 	UpdateFaceWidgetPose();
 	UpdateFaceWidgetSize();

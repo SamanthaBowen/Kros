@@ -121,7 +121,7 @@ namespace Unicorn::Xr::Widgets
 				template <typename W, typename... Args>
 				std::unique_ptr<W> &&AddWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args);
 
-				void RemoveWidget(Widget *widget);
+				virtual void RemoveWidget(Widget *widget) override;
 				void RemoveWidget(const std::shared_ptr<Widget> &widget);
 				void RemoveWidget(size_t index);
 

@@ -44,7 +44,7 @@ namespace Unicorn::Xr::Widgets
 				Flow::ContentAlignment GetGravity() const;
 				void SetGravity(Flow::ContentAlignment gravity);
 
-				void RemoveWidget(Widget *widget);
+				virtual void RemoveWidget(Widget *widget) override;
 				void RemoveWidget(const std::shared_ptr<Widget> &widget);
 			protected:
 				enum class Axis

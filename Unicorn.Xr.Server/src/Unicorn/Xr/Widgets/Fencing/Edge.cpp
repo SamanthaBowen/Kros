@@ -14,24 +14,9 @@ using namespace Unicorn::Xr::Widgets::Fencing;
 Edge::Edge() :
 	GrabbableFencePiece("Fence Edge"),
 	mHighlightedExternally(false),
-	mHighlightedInternally(false)
+	mHighlightedInternally(false),
+	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular)))
 {
-	mCube = AddChildUnowned(make_unique<Cube>(Material::Regular));
-	AddSizeChangedHandler([this](auto &&, auto &&newSize) { mCube->SetSize(newSize); });
-
-	AddThemeChangedHandler
-	(
-		[this]()
-		{
-			auto &&theme = GetTheme();
-
-			if (theme)
-			{
-				const auto thickness = theme->GetFenceEdgeThickness();
-				SetSize(GetLength(), thickness, thickness);
-			}
-		}
-	);
 }
 
 Length Edge::GetLength() const
@@ -55,6 +40,22 @@ void Edge::SetHighlighted(bool highlighted)
 {
 	mHighlightedExternally = highlighted;
 	UpdateHighlighted();
+}
+
+void Edge::HandleThemeChanged()
+{
+	const auto theme = GetTheme();
+
+	if (theme)
+	{
+		const auto thickness = theme->GetFenceEdgeThickness();
+		SetSize(GetLength(), thickness, thickness);
+	}
+}
+
+void Edge::HandleSizeChanged(const Size &oldSize, const Size &newSize)
+{
+	mCube->SetSize(newSize);
 }
 
 void Edge::HandleTouchStarted(const shared_ptr<Touch> &touch)

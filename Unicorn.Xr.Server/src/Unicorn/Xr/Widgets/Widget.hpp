@@ -45,6 +45,8 @@ namespace Unicorn::Xr
 				Widget();
 				Widget(const Utils::Text::utf8 &name);
 
+				virtual ~Widget();
+
 				Containers::Container *GetContainer();
 
 				void SetPose(const Pose &pose);

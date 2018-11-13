@@ -81,11 +81,6 @@ void FilledSpace::RemoveWidget(Widget *widget)
 	UpdateSizeSpecs();
 }
 
-void FilledSpace::RemoveWidget(const shared_ptr<Widget> &widget)
-{
-	RemoveWidget(widget.get());
-}
-
 FilledSpace::SizeMode FilledSpace::GetWidgetSizeMode(Widget *widget) const
 {
 	return mWidgetInfos.at(widget).SizeMode;

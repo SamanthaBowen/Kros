@@ -45,7 +45,7 @@ namespace Unicorn::Xr::Widgets
 				void SetGravity(Flow::ContentAlignment gravity);
 
 				virtual void RemoveWidget(Widget *widget) override;
-				void RemoveWidget(const std::shared_ptr<Widget> &widget);
+				using BaseContainer::RemoveWidget;
 			protected:
 				enum class Axis
 				{
@@ -134,12 +134,6 @@ namespace Unicorn::Xr::Widgets
 				void UpdateWidgetRules(Widget *widget);
 				void UpdateWidgetSize(Widget *widget);
 		};
-
-		template <typename BaseContainer>
-		void GridContainer<BaseContainer>::RemoveWidget(const std::shared_ptr<Widget> &widget)
-		{
-			return RemoveWidget(widget.get());
-		}
 	}
 }
 

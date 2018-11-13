@@ -3,13 +3,7 @@
 
 #include "Container.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	class Panel :
 		public Container
@@ -36,9 +30,6 @@ namespace Containers
 
 		Z(box.Pose.Position) = -containerDepthHalf + Z(box.Size)/2;
 	}
-}
-}
-}
 }
 
 #endif

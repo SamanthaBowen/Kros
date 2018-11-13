@@ -3,13 +3,7 @@
 
 #include "Container.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	class Space :
 		public Container
@@ -25,9 +19,6 @@ namespace Containers
 	inline void Space::Constrict(Geometry::Box &box) const
 	{
 	}
-}
-}
-}
 }
 
 #endif

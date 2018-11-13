@@ -68,7 +68,7 @@ namespace Unicorn::Xr
 					const std::shared_ptr<W> &SetWidget(const std::shared_ptr<W> &widget, SizeMode sizeMode);
 
 					virtual void RemoveWidget(Widget *widget) override;
-					void RemoveWidget(const std::shared_ptr<Widget> &widget);
+					using BaseContainer::RemoveWidget;
 
 					SizeMode GetWidgetSizeMode() const;
 					void SetWidgetSizeMode(SizeMode sizeMode);
@@ -227,12 +227,6 @@ namespace Unicorn::Xr
 			{
 				SetWidgetImpl(widget, sizeMode);
 				return widget;
-			}
-
-			template <typename BaseContainer>
-			void ScrollableContainer<BaseContainer>::RemoveWidget(const std::shared_ptr<Widget> &widget)
-			{
-				RemoveWidget(widget.get());
 			}
 		}
 	}

@@ -122,8 +122,8 @@ namespace Unicorn::Xr::Widgets
 				std::unique_ptr<W> &&AddWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args);
 
 				virtual void RemoveWidget(Widget *widget) override;
-				void RemoveWidget(const std::shared_ptr<Widget> &widget);
 				void RemoveWidget(size_t index);
+				using BaseContainer::RemoveWidget;
 
 				Widget *GetWidgetByIndex(size_t index) const;
 
@@ -420,12 +420,6 @@ namespace Unicorn::Xr::Widgets
 		{
 			AddWidget(widget.get(), std::forward<Args>(args)...);
 			return std::forward<std::unique_ptr<W>>(widget);
-		}
-
-		template <typename BaseContainer>
-		inline void LinearContainer<BaseContainer>::RemoveWidget(const std::shared_ptr<Widget> &widget)
-		{
-			RemoveWidget(widget.get());
 		}
 	}
 }

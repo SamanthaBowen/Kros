@@ -8,13 +8,7 @@
 #include "Unicorn/Xr/Flow/ContentLinearPosition.hpp"
 #include "detail/LinearContainer.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	namespace detail
 	{
@@ -41,9 +35,6 @@ namespace Containers
 				Flow::ContentLinearPosition gravity = Flow::ContentLinearPosition::Start
 			);
 	};
-}
-}
-}
 }
 
 #endif

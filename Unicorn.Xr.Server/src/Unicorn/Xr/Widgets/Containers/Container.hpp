@@ -58,7 +58,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			auto GetWidgets() -> decltype(std::declval<std::unordered_map<Widget*, WidgetInfo>>() | boost::adaptors::map_keys);
 			bool ContainsWidget(Widget *widget);
 			virtual void RemoveWidget(Widget *widget) = 0;
-			// TODO: void RemoveWidget(const std::shared_ptr<Widget> &widget); inlined
+			void RemoveWidget(const std::shared_ptr<Widget> &widget);
 
 			/*!
 				\brief Get whether the user can rearrange the layout of the Widgets.
@@ -141,6 +141,11 @@ namespace Unicorn::Xr::Widgets::Containers
 			void OnCompartmentIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized);
 			void OnCompartmentGrabbedChanged(Widget *widget, bool grabbed);
 	};
+
+	inline void Container::RemoveWidget(const std::shared_ptr<Widget> &widget)
+	{
+		RemoveWidget(widget.get());
+	}
 
 	inline void Container::SetWidgetProgrammerResizableDimensions(Widget *widget, bool x, bool y, bool z)
 	{

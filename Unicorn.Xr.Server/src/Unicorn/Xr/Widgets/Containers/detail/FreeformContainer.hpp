@@ -49,7 +49,7 @@ namespace Unicorn::Xr::Widgets
 				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, const Geometry::Box &box);
 
 				virtual void RemoveWidget(Widget *widget) override;
-				void RemoveWidget(const std::shared_ptr<Widget> &widget);
+				using BaseContainer::RemoveWidget;
 
 				SizeMode GetWidgetSizeMode(Widget *widget) const;
 				void SetWidgetSizeMode(Widget *widget, SizeMode sizeMode);
@@ -137,12 +137,6 @@ namespace Unicorn::Xr::Widgets
 		{
 			AddWidgetImpl<const std::shared_ptr<Widget> &>(widget, box);
 			return widget;
-		}
-
-		template <typename BaseContainer>
-		inline void FreeformContainer<BaseContainer>::RemoveWidget(const std::shared_ptr<Widget> &widget)
-		{
-			RemoveWidget(widget.get());
 		}
 	}
 }

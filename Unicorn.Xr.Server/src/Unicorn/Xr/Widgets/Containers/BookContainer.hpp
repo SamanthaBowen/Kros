@@ -42,7 +42,6 @@ namespace Unicorn::Xr::Widgets::Containers
 			std::unique_ptr<W> &&AddWidget(std::unique_ptr<W> &&widget, size_t index);
 
 			virtual void RemoveWidget(Widget *widget) override;
-			void RemoveWidget(const std::shared_ptr<Widget> &widget);
 
 			SizeMode GetWidgetSizeMode(Widget *widget) const;
 			void SetWidgetSizeMode(Widget *widget, SizeMode sizeMode);
@@ -157,11 +156,6 @@ namespace Unicorn::Xr::Widgets::Containers
 	{
 		AddWidget(widget.get(), index);
 		return std::forward<std::unique_ptr<W>>(widget);
-	}
-
-	inline void BookContainer::RemoveWidget(const std::shared_ptr<Widget> &widget)
-	{
-		RemoveWidget(widget.get());
 	}
 }
 

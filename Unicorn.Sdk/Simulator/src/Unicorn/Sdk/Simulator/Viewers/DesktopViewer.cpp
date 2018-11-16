@@ -33,7 +33,6 @@
 #include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
 
 using namespace std;
-using namespace std::filesystem;
 
 using namespace boost::algorithm;
 using namespace boost::qvm;
@@ -64,8 +63,15 @@ namespace
 	constexpr auto cTouchRadius = 0.0*m;
 }
 
-DesktopViewer::DesktopViewer(Ogre::RenderWindow *window, OIS::InputManager* inputManager, Earth *earth) :
+DesktopViewer::DesktopViewer
+(
+	Ogre::RenderWindow *window,
+	OIS::InputManager* inputManager,
+	Earth *earth,
+	unique_ptr<ArCamera> arCamera
+) :
 	Viewer("Desktop Simulator Viewer", earth),
+	mArCameraMono(arCamera ? AddChildUnowned(move(arCamera)) : nullptr),
 	mWindow(window),
 	mCameraMono(nullptr),
 	mInputManager(inputManager),
@@ -85,9 +91,6 @@ DesktopViewer::DesktopViewer(Ogre::RenderWindow *window, OIS::InputManager* inpu
 	mTopSpeed(0.5 * si::meters_per_second)
 	//mTopSpeed(10 * si::meters_per_second)
 {
-	mArCameraMono = AddChildUnowned(make_unique<ArCamera>("/dev/video0", u8path("CameraMono.xml")));
-	//mArCameraMono = AddChildUnowned(make_unique<ArCamera>());
-
 	mKeyboard = static_cast<OIS::Keyboard*>(mInputManager->createInputObject(OIS::OISKeyboard, true));
 	mKeyboard->setGrab(false);
 	mKeyboard->capture();
@@ -198,7 +201,8 @@ void DesktopViewer::SetMouseMode(MouseMode mouseMode)
 
 bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 {
-	mArCameraMono->Update();
+	if (mArCameraMono)
+		mArCameraMono->Update();
 
 	if (!mCameraMono)
 		return true;

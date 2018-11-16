@@ -25,8 +25,6 @@
 #include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
 
 using namespace std;
-using namespace std::filesystem;
-
 using namespace boost::qvm;
 using namespace boost::units;
 
@@ -99,8 +97,18 @@ namespace
 	}
 }
 
-OpenvrViewer::OpenvrViewer(Ogre::RenderWindow *monoWindow, Earth *earth, const utf8 &arCameraPath) :
+OpenvrViewer::OpenvrViewer
+(
+	Ogre::RenderWindow *monoWindow,
+	Earth *earth,
+	unique_ptr<ArCamera> arMonoCamera,
+	unique_ptr<ArCamera> arLeftCamera,
+	unique_ptr<ArCamera> arRightCamera
+) :
 	Viewers::Viewer("Openvr Simulator Viewer", earth),
+	mArCameraMono(arMonoCamera ? AddChildUnowned(move(arMonoCamera)) : nullptr),
+	mArCameraLeft(arLeftCamera ? AddChildUnowned(move(arLeftCamera)) : nullptr),
+	mArCameraRight(arRightCamera ? AddChildUnowned(move(arRightCamera)) : nullptr),
 	mOpenvrTextureLeft(new vr::Texture_t()),
 	mOpenvrTextureRight(new vr::Texture_t()),
 	mCameraMono(nullptr),
@@ -110,10 +118,6 @@ OpenvrViewer::OpenvrViewer(Ogre::RenderWindow *monoWindow, Earth *earth, const u
 	mViewportRight(nullptr),
 	mTrackedEntities(vr::k_unMaxTrackedDeviceCount)
 {
-	mArCameraMono = AddChildUnowned(make_unique<ArCamera>(arCameraPath, u8path("CameraMono.xml")));
-	mArCameraLeft = nullptr;
-	mArCameraRight = nullptr;
-
 	vr::HmdError openvrError = vr::HmdError::VRInitError_None;
 	mOpenvrSystem = vr::VR_Init(&openvrError, vr::VRApplication_Scene);
 

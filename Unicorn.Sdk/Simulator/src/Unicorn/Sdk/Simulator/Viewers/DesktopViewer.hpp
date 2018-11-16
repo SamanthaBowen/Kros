@@ -58,7 +58,13 @@ namespace Unicorn::Sdk::Simulator
 			private OIS::KeyListener, private OIS::MouseListener
 		{
 			public:
-				DesktopViewer(Ogre::RenderWindow *window, OIS::InputManager* inputManager, Xr::Geolocation::Earth *earth);
+				DesktopViewer
+				(
+					Ogre::RenderWindow *window,
+					OIS::InputManager* inputManager,
+					Xr::Geolocation::Earth *earth,
+					std::unique_ptr<ArCamera> arCamera = nullptr
+				);
 				virtual ~DesktopViewer() override;
 
 				using Entity::SetPose;

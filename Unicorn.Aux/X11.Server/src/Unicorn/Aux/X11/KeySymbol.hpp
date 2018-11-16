@@ -19,7 +19,7 @@ namespace Unicorn::Aux::X11
 		uint8_t
 	{
 		Keyboard		= 255,
-		KkbExtension	= 254,
+		KkbExtension	= 254, // TODO: This should be Xkb, not Kkb.
 		Ibm3270			= 253,
 	};
 

@@ -57,6 +57,7 @@ namespace Unicorn::Sdk::Simulator
 				virtual ~ArCamera() override;
 
 				void Update();
+				void PrepareForRendering(bool overlayVisible);
 			private:
 				enum class ColorEncoding :
 					uint32_t

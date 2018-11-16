@@ -96,14 +96,23 @@ ArCamera::ArCamera(const utf8 &cameraPath, unique_ptr<CameraProfile> &&profile) 
 	mTextureDepthState(nullptr),
 	mOverlay(nullptr)
 {
-	//mVideo->set(cv::CAP_PROP_CONVERT_RGB, false);
-
 	// TODO: Automatically get best mode.
-	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::YUYV), 1920, 1080, 60);
+	SetVideoMode(*mVideo, uint32_t(ColorEncoding::UYVY), 1920, 1080, 60);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1920, 1080, 60);
-	SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 30);
+	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 30);
+	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::YUYV), 612, 460, 30);
 
 	mColorEncoding = ColorEncoding(mVideo->get(cv::CAP_PROP_FOURCC));
+
+	switch (mColorEncoding)
+	{
+		case ColorEncoding::UYVY:
+		case ColorEncoding::YUYV:
+			mVideo->set(cv::CAP_PROP_CONVERT_RGB, false);
+			break;
+		case ColorEncoding::MJPG:
+			break;
+	}
 
 	mFrameSize =
 		{
@@ -323,4 +332,10 @@ void ArCamera::Update()
 
 	if (!mGrabFuture.valid())
 		mGrabFuture = async(&ArCamera::Grab, this);
+}
+
+void ArCamera::PrepareForRendering(bool overlayVisible)
+{
+	if (mOverlay)
+		mOverlay->setVisible(overlayVisible);
 }

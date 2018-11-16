@@ -36,6 +36,13 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		friend class Openvr::OpenvrRenderModel;
 
 		public:
+			enum class StereoChannel
+			{
+				Mono	= 0,
+				Left	= 1,
+				Right	= 2,
+			};
+
 			OpenvrViewer(Ogre::RenderWindow *monoWindow, Xr::Geolocation::Earth *earth, const Utils::Text::utf8 &arCameraPath);
 			virtual ~OpenvrViewer() override;
 
@@ -49,6 +56,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			) override;
 		private:
 			std::unique_ptr<ArCamera> mArCameraMono;
+			std::unique_ptr<ArCamera> mArCameraLeft;
+			std::unique_ptr<ArCamera> mArCameraRight;
 
 			vr::IVRSystem *mOpenvrSystem;
 			vr::IVRCompositor *mOpenvrCompositor;
@@ -78,6 +87,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			void AddDevice(uint32_t index);
 			void HandleOpenvrEvent(const vr::VREvent_t &event);
+
+			void Render(StereoChannel stereoChannel);
 	};
 }
 

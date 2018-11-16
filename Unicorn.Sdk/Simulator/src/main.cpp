@@ -36,9 +36,9 @@ int main(int argc, char **argv)
 			const auto &root = session.GetRoot();
 			const auto &earth = session.GetEarth();
 
-			auto viewer = make_shared<DesktopViewer>(session.GetWindow(), session.GetInputManager(), earth);
-			viewer->SetPosition(0*m, Human::Height::cFemale5p, 0*m);
-			//auto viewer = make_shared<OpenvrViewer>(session.GetWindow(), earth, arCameraPath);
+			//auto viewer = make_shared<DesktopViewer>(session.GetWindow(), session.GetInputManager(), earth);
+			//viewer->SetPosition(0*m, Human::Height::cFemale5p, 0*m);
+			auto viewer = make_shared<OpenvrViewer>(session.GetWindow(), earth, arCameraPath);
 			root->AddChild(viewer);
 
 			auto playground = make_shared<Playground>(earth, viewer.get());

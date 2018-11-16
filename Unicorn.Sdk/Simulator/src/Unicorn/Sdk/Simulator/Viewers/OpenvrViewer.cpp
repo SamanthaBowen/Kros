@@ -111,6 +111,8 @@ OpenvrViewer::OpenvrViewer(Ogre::RenderWindow *monoWindow, Earth *earth, const u
 	mTrackedEntities(vr::k_unMaxTrackedDeviceCount)
 {
 	mArCameraMono = AddChildUnowned(make_unique<ArCamera>(arCameraPath, u8path("CameraMono.xml")));
+	mArCameraLeft = nullptr;
+	mArCameraRight = nullptr;
 
 	vr::HmdError openvrError = vr::HmdError::VRInitError_None;
 	mOpenvrSystem = vr::VR_Init(&openvrError, vr::VRApplication_Scene);
@@ -173,9 +175,75 @@ void OpenvrViewer::InitializeOgre()
 	mCameraRight->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
 }
 
+namespace
+{
+	bool PrepareForRendering(const unique_ptr<ArCamera> &arCamera, bool overlayVisible)
+	{
+		if (arCamera)
+		{
+			arCamera->PrepareForRendering(overlayVisible);
+			return true;
+		}
+		else
+			return false;
+	}
+}
+
+void OpenvrViewer::Render(StereoChannel stereoChannel)
+{
+	switch (stereoChannel)
+	{
+		case StereoChannel::Mono:
+		{
+			if (PrepareForRendering(mArCameraMono, true))
+				PrepareForRendering(mArCameraRight, false);
+			else
+				PrepareForRendering(mArCameraRight, true);
+			PrepareForRendering(mArCameraLeft, false);
+		}
+			break;
+		case StereoChannel::Left:
+		{
+			if (PrepareForRendering(mArCameraLeft, true))
+				PrepareForRendering(mArCameraMono, false);
+			else
+				PrepareForRendering(mArCameraMono, true);
+			PrepareForRendering(mArCameraRight, false);
+		}
+			break;
+		case StereoChannel::Right:
+		{
+			if (PrepareForRendering(mArCameraRight, true))
+				PrepareForRendering(mArCameraMono, false);
+			else
+				PrepareForRendering(mArCameraRight, true);
+			PrepareForRendering(mArCameraLeft, false);
+		}
+			break;
+	}
+
+	switch (stereoChannel)
+	{
+		case StereoChannel::Mono:
+			mRenderTargetMono->update(true);
+			break;
+		case StereoChannel::Left:
+			mRenderTargetLeft->update(true);
+			break;
+		case StereoChannel::Right:
+			mRenderTargetRight->update(true);
+			break;
+	}
+}
+
 void OpenvrViewer::Update()
 {
-	mArCameraMono->Update();
+	if (mArCameraMono)
+		mArCameraMono->Update();
+	if (mArCameraLeft)
+		mArCameraLeft->Update();
+	if (mArCameraRight)
+		mArCameraRight->Update();
 
 	array<vr::TrackedDevicePose_t, vr::k_unMaxTrackedDeviceCount> trackedDevicePoses;
 
@@ -249,9 +317,9 @@ void OpenvrViewer::Update()
 	mCameraLeft->setCustomProjectionMatrix(true, projectionLeft);
 	mCameraRight->setCustomProjectionMatrix(true, projectionRight);
 
-	mRenderTargetMono->update(true);
-	mRenderTargetLeft->update(true);
-	mRenderTargetRight->update(true);
+	Render(StereoChannel::Mono);
+	Render(StereoChannel::Left);
+	Render(StereoChannel::Right);
 
 	mOpenvrCompositor->Submit(vr::Eye_Left, mOpenvrTextureLeft.get());
 	mOpenvrCompositor->Submit(vr::Eye_Right, mOpenvrTextureRight.get());

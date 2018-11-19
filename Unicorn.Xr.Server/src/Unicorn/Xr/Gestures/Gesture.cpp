@@ -56,8 +56,6 @@ void Gesture::Untarget(Entity *entity)
 
 void Gesture::Unmake()
 {
-	mTargetsDestroyedConnections.clear();
-
 	// From what I can tell, "auto" without & should copy by-value.
 	auto targets = move(mTargets);
 
@@ -69,8 +67,13 @@ void Gesture::Unmake()
 			In case an target entity gets destroyed while untargeting another entity, we need to check if it's still in our list.
 		*/
 		if (mTargetsDestroyedConnections.count(target))
+		{
 			target->OnUntargetedByGesture(shared_from_this());
+			mTargetsDestroyedConnections.erase(target);
+		}
 	}
+
+	// TODO: Assert mTargetsDestroyedConnections is empty.
 
 	shared_ptr<Gesture> keepAlive = shared_from_this();
 

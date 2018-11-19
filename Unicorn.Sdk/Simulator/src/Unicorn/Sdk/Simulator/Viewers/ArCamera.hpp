@@ -124,6 +124,7 @@ namespace Unicorn::Sdk::Simulator
 				void UpdateUndistortMaps();
 
 				bool Grab();
+				bool GrabAndRetrieve();
 		};
 	}
 }

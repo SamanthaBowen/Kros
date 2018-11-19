@@ -94,11 +94,13 @@ ArCamera::ArCamera(const utf8 &cameraPath, unique_ptr<CameraProfile> &&profile, 
 	mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mMaterialPass0(nullptr),
 	mTextureColorState(nullptr),
-	mTextureDepthState(nullptr)
+	mTextureDepthState(nullptr),
+	mOverlay(nullptr)
 {
 	// TODO: Automatically get best mode.
-	SetVideoMode(*mVideo, uint32_t(ColorEncoding::UYVY), 1920, 1080, 60);
+	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::UYVY), 1920, 1080, 60);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1920, 1080, 60);
+	SetVideoMode(*mVideo, uint32_t(ColorEncoding::UYVY), 1280, 720, 60);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 30);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::YUYV), 612, 460, 30);
 
@@ -307,6 +309,60 @@ bool ArCamera::Grab()
 	return mVideo->grab();
 }
 
+bool ArCamera::GrabAndRetrieve()
+{
+	if (Grab() && mVideo->retrieve(*mFrameRaw))
+	{
+		switch (mColorEncoding)
+		{
+			case ColorEncoding::UYVY:
+				cv::cvtColor(*mFrameRaw, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_UYVY);
+				break;
+			case ColorEncoding::YUYV:
+				cv::cvtColor(*mFrameRaw, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_YUYV);
+				break;
+			case ColorEncoding::MJPG:
+				//cv::cvtColor(*mFrameRaw, *mFrameBgrDistorted, cv::COLOR_BGR2BGR);
+				mFrameRaw->copyTo(*mFrameBgrDistorted);
+				break;
+			default:
+				throw logic_error("The given color encoding is not yet supported.");
+				break;
+		}
+
+		cv::remap
+		(
+			*mFrameBgrDistorted, *mFrameBgrUndistorted,
+			mUndistortMap1, mUndistortMap2,
+			cv::INTER_LINEAR
+		);
+		//mFrameBgrDistorted->copyTo(*mFrameBgrUndistorted);
+
+		cv::flip(*mFrameBgrUndistorted, *mFrameBgrUndistorted, 0);
+
+		switch (mOrientation)
+		{
+			case Orientation::Identity:
+				break;
+			case Orientation::_90DegreesCc:
+				cv::rotate(*mFrameBgrUndistorted, *mFrameBgrUndistorted, cv::ROTATE_90_COUNTERCLOCKWISE);
+				break;
+			case Orientation::_180DegreesCc:
+				cv::rotate(*mFrameBgrUndistorted, *mFrameBgrUndistorted, cv::ROTATE_180);
+				break;
+			case Orientation::_270DegreesCc:
+				cv::rotate(*mFrameBgrUndistorted, *mFrameBgrUndistorted, cv::ROTATE_90_CLOCKWISE);
+				break;
+		}
+
+		cv::ocl::finish();
+
+		return true;
+	}
+	else
+		return false;
+}
+
 namespace
 {
 	template <typename T>
@@ -320,38 +376,8 @@ void ArCamera::Update()
 {
 	if (mGrabFuture.valid() && IsReady(mGrabFuture))
 	{
-		if (mGrabFuture.get() && mVideo->retrieve(*mFrameRaw))
+		if (mGrabFuture.get())// && mVideo->retrieve(*mFrameRaw))
 		{
-			switch (mColorEncoding)
-			{
-				case ColorEncoding::UYVY:
-					cv::cvtColor(*mFrameRaw, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_UYVY);
-					break;
-				case ColorEncoding::YUYV:
-					cv::cvtColor(*mFrameRaw, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_YUYV);
-					break;
-				case ColorEncoding::MJPG:
-					//cv::cvtColor(*mFrameRaw, *mFrameBgrDistorted, cv::COLOR_BGR2BGR);
-					mFrameRaw->copyTo(*mFrameBgrDistorted);
-					break;
-				default:
-					throw logic_error("The given color encoding is not yet supported.");
-					break;
-			}
-
-			cv::remap
-			(
-				*mFrameBgrDistorted, *mFrameBgrUndistorted,
-				mUndistortMap1, mUndistortMap2,
-				cv::INTER_LINEAR
-			);
-			//mFrameBgrDistorted->copyTo(*mFrameBgrUndistorted);
-
-			cv::flip(*mFrameBgrUndistorted, *mFrameBgrUndistorted, 0);
-
-			if ((uint8_t(mOrientation) % 2) == 1)
-				cv::rotate(*mFrameBgrUndistorted, *mFrameBgrUndistorted, cv::ROTATE_90_COUNTERCLOCKWISE);
-
 			mFrameBgrUndistorted->copyTo(*mBufferCvMapped);
 			mTextureCv->copyFrom(*mBufferCv);
 
@@ -361,7 +387,7 @@ void ArCamera::Update()
 	}
 
 	if (!mGrabFuture.valid())
-		mGrabFuture = async(&ArCamera::Grab, this);
+		mGrabFuture = async(&ArCamera::GrabAndRetrieve, this);
 }
 
 void ArCamera::PrepareForRendering(bool overlayVisible)

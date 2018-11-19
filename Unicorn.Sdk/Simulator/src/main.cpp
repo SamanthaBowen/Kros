@@ -36,10 +36,32 @@ namespace
 			return nullopt;
 	}
 
-	unique_ptr<ArCamera> MakeArCamera(const optional<utf8> &devicePath, const string_view &configPath)
+	unique_ptr<ArCamera> MakeArCamera(const optional<utf8> &devicePath, const string_view &configPath, int angle)
 	{
 		if (devicePath)
-			return make_unique<ArCamera>(*devicePath, u8path(configPath));
+		{
+			ArCamera::Orientation orientation;
+
+			switch (angle)
+			{
+				case 0:
+					orientation = ArCamera::Orientation::Identity;
+					break;
+				case 90:
+					orientation = ArCamera::Orientation::_90DegreesCc;
+					break;
+				case 180:
+					orientation = ArCamera::Orientation::_180DegreesCc;
+					break;
+				case 270:
+					orientation = ArCamera::Orientation::_270DegreesCc;
+					break;
+				default:
+					throw invalid_argument("AR Camera orientation angle must be 0, 90, 180, or 270.");
+			}
+
+			return make_unique<ArCamera>(*devicePath, u8path(configPath), orientation);
+		}
 		else
 			return nullptr;
 	}
@@ -54,7 +76,10 @@ int main(int argc, char **argv)
 		("viewer,v", bp::value<string>()->default_value("desktop"), "Which viewer type to use (\"desktop\" or \"openvr\").")
 		("ar-mono,arm", bp::value<string>(), "Path to Mono AR Camera device.")
 		("ar-left,arl", bp::value<string>(), "Path to Left AR Camera device.")
-		("ar-right,arr", bp::value<string>(), "Path to Right AR Camera device.");
+		("ar-right,arr", bp::value<string>(), "Path to Right AR Camera device.")
+		("ar-mono-angle", bp::value<int>()->default_value(0), "Mono AR Camera orientation (0, 90, 180, or 270).")
+		("ar-left-angle", bp::value<int>()->default_value(0), "Left AR Camera orientation (0, 90, 180, or 270).")
+		("ar-right-angle", bp::value<int>()->default_value(0), "Right AR Camera orientation (0, 90, 180, or 270).");
 
 	bp::variables_map argVars;
 	bp::store(bp::parse_command_line(argc, argv, argVarsDesc), argVars);
@@ -72,6 +97,9 @@ int main(int argc, char **argv)
 	optional<utf8> arCameraMonoPath = try_get_as<string>(argVars, "ar-mono");
 	optional<utf8> arCameraLeftPath = try_get_as<string>(argVars, "ar-left");
 	optional<utf8> arCameraRightPath = try_get_as<string>(argVars, "ar-right");
+	int arCameraMonoAngle = argVars["ar-mono-angle"].as<int>();
+	int arCameraLeftAngle = argVars["ar-left-angle"].as<int>();
+	int arCameraRightAngle = argVars["ar-right-angle"].as<int>();
 
 	XrSession session;
 
@@ -82,7 +110,8 @@ int main(int argc, char **argv)
 			viewerType { move(viewerType) },
 			arCameraMonoPath { move(arCameraMonoPath) },
 			arCameraLeftPath { move(arCameraLeftPath) },
-			arCameraRightPath { move(arCameraRightPath) }
+			arCameraRightPath { move(arCameraRightPath) },
+			arCameraMonoAngle, arCameraLeftAngle, arCameraRightAngle
 		]
 		() -> void
 		{
@@ -97,7 +126,7 @@ int main(int argc, char **argv)
 					make_shared<DesktopViewer>
 					(
 						session.GetWindow(), session.GetInputManager(), earth,
-						MakeArCamera(arCameraMonoPath, "ArCamera-Mono.xml")
+						MakeArCamera(arCameraMonoPath, "ArCamera-Mono.xml", arCameraMonoAngle)
 					);
 				viewerDesktop->SetPosition(0*m, Human::Height::cFemale5p, 0*m);
 				viewer = viewerDesktop;
@@ -108,9 +137,9 @@ int main(int argc, char **argv)
 					make_shared<OpenvrViewer>
 					(
 						session.GetWindow(), earth,
-						MakeArCamera(arCameraMonoPath, "ArCamera-Mono.xml"),
-						MakeArCamera(arCameraLeftPath, "ArCamera-Left.xml"),
-						MakeArCamera(arCameraRightPath, "ArCamera-Right.xml")
+						MakeArCamera(arCameraMonoPath, "ArCamera-Mono.xml", arCameraMonoAngle),
+						MakeArCamera(arCameraLeftPath, "ArCamera-Left.xml", arCameraLeftAngle),
+						MakeArCamera(arCameraRightPath, "ArCamera-Right.xml", arCameraRightAngle)
 					);
 			}
 			else

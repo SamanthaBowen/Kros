@@ -118,6 +118,11 @@ OpenvrViewer::OpenvrViewer
 	mViewportRight(nullptr),
 	mTrackedEntities(vr::k_unMaxTrackedDeviceCount)
 {
+	if (mArCameraLeft)
+		mArCameraLeft->SetPosition(4*cm, 0*m, 0*m);
+	if (mArCameraRight)
+		mArCameraRight->SetPosition(-4*cm, 0*m, 0*m);
+
 	vr::HmdError openvrError = vr::HmdError::VRInitError_None;
 	mOpenvrSystem = vr::VR_Init(&openvrError, vr::VRApplication_Scene);
 

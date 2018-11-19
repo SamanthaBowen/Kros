@@ -80,21 +80,21 @@ ArCamera::ArCamera() :
 {
 }
 
-ArCamera::ArCamera(const utf8 &cameraPath, const path &profilePath) :
-	ArCamera(cameraPath, make_unique<CameraProfile>(cv::FileStorage(profilePath.string(), cv::FileStorage::READ)))
+ArCamera::ArCamera(const utf8 &cameraPath, const path &profilePath, Orientation orientation) :
+	ArCamera(cameraPath, make_unique<CameraProfile>(cv::FileStorage(profilePath.string(), cv::FileStorage::READ)), orientation)
 {
 }
 
-ArCamera::ArCamera(const utf8 &cameraPath, unique_ptr<CameraProfile> &&profile) :
+ArCamera::ArCamera(const utf8 &cameraPath, unique_ptr<CameraProfile> &&profile, Orientation orientation) :
 	mProfile(move(profile)),
 	mVideo(make_unique<cv::VideoCapture>(cameraPath, cv::CAP_V4L2)),
+	mOrientation(orientation),
 	mFrameRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameBgrDistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mMaterialPass0(nullptr),
 	mTextureColorState(nullptr),
-	mTextureDepthState(nullptr),
-	mOverlay(nullptr)
+	mTextureDepthState(nullptr)
 {
 	// TODO: Automatically get best mode.
 	SetVideoMode(*mVideo, uint32_t(ColorEncoding::UYVY), 1920, 1080, 60);
@@ -114,11 +114,22 @@ ArCamera::ArCamera(const utf8 &cameraPath, unique_ptr<CameraProfile> &&profile) 
 			break;
 	}
 
-	mFrameSize =
+	mFrameRawSize =
 		{
 			size_t(mVideo->get(cv::CAP_PROP_FRAME_WIDTH)),
 			size_t(mVideo->get(cv::CAP_PROP_FRAME_HEIGHT))
 		};
+
+	if ((uint8_t(mOrientation) % 2) == 0)
+		mFrameSize = mFrameRawSize;
+	else
+	{
+		mFrameSize =
+			{
+				Y(mFrameRawSize),
+				X(mFrameRawSize)
+			};
+	}
 
 	mTexture =
 		Ogre::TextureManager::getSingleton().createManual
@@ -219,11 +230,27 @@ void ArCamera::SetupOverlay()
 	mMaterialPass0->setFragmentProgram("Ar_f");
 
 	const auto &fov = mProfile->GetFov();
-	Ogre::Vector2 tanHalfFov
-	(
-		tan(double(X(fov) / si::radians)/2),
-		tan(double(Y(fov) / si::radians)/2)
-	);
+	Ogre::Vector2 tanHalfFov;
+
+	if ((uint8_t(mOrientation) % 2) == 0)
+	{
+		tanHalfFov =
+			Ogre::Vector2
+			(
+				tan(double(X(fov) / si::radians)/2),
+				tan(double(Y(fov) / si::radians)/2)
+			);
+	}
+	else
+	{
+		tanHalfFov =
+			Ogre::Vector2
+			(
+				tan(double(Y(fov) / si::radians)/2),
+				tan(double(X(fov) / si::radians)/2)
+			);
+	}
+
 	mMaterialPass0->getVertexProgramParameters()->setNamedConstant("tanHalfFov", tanHalfFov);
 
 	mTextureColorState = mMaterialPass0->createTextureUnitState();
@@ -241,7 +268,7 @@ void ArCamera::SetupOverlay()
 
 void ArCamera::UpdateUndistortMaps()
 {
-	auto cameraMatrix = mProfile->GenerateCvCameraMatrix(mFrameSize);
+	auto cameraMatrix = mProfile->GenerateCvCameraMatrix(mFrameRawSize);
 	auto distortCoefs = mProfile->GenerateCvDistortionCoefficents(CameraProfile::CvDistortCoefSequence::K2P2K6S4Tau2);
 
 	cv::Mat newCameraMatrix;
@@ -249,9 +276,9 @@ void ArCamera::UpdateUndistortMaps()
 		cv::getOptimalNewCameraMatrix
 		(
 			cameraMatrix, distortCoefs,
-			cv::Size(X(mFrameSize), Y(mFrameSize)),
+			cv::Size(X(mFrameRawSize), Y(mFrameRawSize)),
 			0,
-			cv::Size(X(mFrameSize), Y(mFrameSize))
+			cv::Size(X(mFrameRawSize), Y(mFrameRawSize))
 		);
 
 	// TODO: cv::Matx (e.g. Matx33d) is amazing and we should use it more often.
@@ -263,7 +290,7 @@ void ArCamera::UpdateUndistortMaps()
 			cameraMatrix, distortCoefs,
 			cv::noArray(),
 			newCameraMatrix,
-			cv::Size(X(mFrameSize), Y(mFrameSize)),
+			cv::Size(X(mFrameRawSize), Y(mFrameRawSize)),
 			CV_32FC2,
 			mUndistortMap1,
 			mUndistortMap2
@@ -321,6 +348,9 @@ void ArCamera::Update()
 			//mFrameBgrDistorted->copyTo(*mFrameBgrUndistorted);
 
 			cv::flip(*mFrameBgrUndistorted, *mFrameBgrUndistorted, 0);
+
+			if ((uint8_t(mOrientation) % 2) == 1)
+				cv::rotate(*mFrameBgrUndistorted, *mFrameBgrUndistorted, cv::ROTATE_90_COUNTERCLOCKWISE);
 
 			mFrameBgrUndistorted->copyTo(*mBufferCvMapped);
 			mTextureCv->copyFrom(*mBufferCv);

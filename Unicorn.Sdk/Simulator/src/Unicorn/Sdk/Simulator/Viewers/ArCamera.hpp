@@ -50,9 +50,30 @@ namespace Unicorn::Sdk::Simulator
 				using Angle = boost::units::quantity<boost::units::si::plane_angle>;
 				using Density = decltype(1.0 / std::declval<Angle>());
 
+				enum class Orientation :
+					uint8_t
+				{
+					Identity		= 0,
+					_90DegreesCc	= 1,
+					_180DegreesCc	= 2,
+					_270DegreesCc	= 3,
+				};
+
 				ArCamera();
-				ArCamera(const Utils::Text::utf8 &cameraPath, const std::filesystem::path &profilePath);
-				ArCamera(const Utils::Text::utf8 &cameraPath, std::unique_ptr<detail::CameraProfile> &&profile);
+
+				ArCamera
+				(
+					const Utils::Text::utf8 &cameraPath,
+					const std::filesystem::path &profilePath,
+					Orientation orientation = Orientation::Identity
+				);
+
+				ArCamera
+				(
+					const Utils::Text::utf8 &cameraPath,
+					std::unique_ptr<detail::CameraProfile> &&profile,
+					Orientation orientation = Orientation::Identity
+				);
 
 				virtual ~ArCamera() override;
 
@@ -71,10 +92,12 @@ namespace Unicorn::Sdk::Simulator
 				// TODO: Use ICC Profile
 				std::unique_ptr<cv::VideoCapture> mVideo;
 				ColorEncoding mColorEncoding;
+				Orientation mOrientation;
 
 				std::unique_ptr<cv::UMat> mFrameRaw;
 				std::unique_ptr<cv::UMat> mFrameBgrDistorted;
 				std::unique_ptr<cv::UMat> mFrameBgrUndistorted;
+				boost::qvm::vec<size_t, 2> mFrameRawSize;
 				boost::qvm::vec<size_t, 2> mFrameSize;
 
 				std::shared_ptr<Ogre::Material> mMaterial;

@@ -20,7 +20,8 @@
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 #include <Unicorn/Xr/Input/TextController.hpp>
 
-#include "Viewer.hpp"
+#include "SimulatorViewer.hpp"
+#include "ArCameraSet.hpp"
 
 namespace Ogre
 {
@@ -53,7 +54,7 @@ namespace Unicorn::Sdk::Simulator
 		class ArCamera;
 
 		class DesktopViewer :
-			public Viewers::Viewer,
+			public SimulatorViewer,
 			private Ogre::FrameListener, private Ogre::WindowEventListener,
 			private OIS::KeyListener, private OIS::MouseListener
 		{
@@ -88,7 +89,7 @@ namespace Unicorn::Sdk::Simulator
 					Cursor = 1,
 				};
 
-				std::unique_ptr<ArCamera> mArCameraMono;
+				std::unique_ptr<ArCameraSet> mArCameraSet;
 
 				Ogre::RenderWindow *mWindow;
 				Ogre::Camera *mCameraMono;

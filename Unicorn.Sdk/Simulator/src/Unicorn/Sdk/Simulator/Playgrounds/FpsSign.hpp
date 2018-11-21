@@ -3,15 +3,15 @@
 
 #include <Unicorn/Xr/Widgets/Features/Label.hpp>
 
-#include "Unicorn/Sdk/Simulator/Viewers/Viewer.hpp"
+#include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 
-namespace Unicorn::Xr::Tests
+namespace Unicorn::Sdk::Simulator::Playgrounds
 {
 	class FpsSign :
 		public Xr::Widgets::Features::Label
 	{
 		public:
-			FpsSign(Viewer *viewer);
+			FpsSign(Viewers::SimulatorViewer *viewer);
 	};
 }
 

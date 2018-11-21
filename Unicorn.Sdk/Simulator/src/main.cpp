@@ -118,7 +118,7 @@ int main(int argc, char **argv)
 			const auto &root = session.GetRoot();
 			const auto &earth = session.GetEarth();
 
-			shared_ptr<Unicorn::Sdk::Simulator::Viewers::Viewer> viewer;
+			shared_ptr<SimulatorViewer> viewer;
 
 			if (viewerType == "desktop")
 			{

@@ -4,7 +4,7 @@
 #include <Unicorn/Xr/MovableEntity.hpp>
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 
-#include "Unicorn/Sdk/Simulator/Viewers/Viewer.hpp"
+#include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 
 namespace Unicorn::Sdk::Simulator
 {
@@ -14,7 +14,7 @@ namespace Unicorn::Sdk::Simulator
 			public Xr::MovableEntity
 		{
 			public:
-				Playground(Xr::Geolocation::Earth *earth, Viewers::Viewer *viewer);
+				Playground(Xr::Geolocation::Earth *earth, Viewers::SimulatorViewer *viewer);
 		};
 	}
 }

@@ -7,12 +7,12 @@
 
 namespace Unicorn::Sdk::Simulator::Viewers
 {
-	class Viewer :
+	class SimulatorViewer :
 		public Xr::Viewer
 	{
 		public:
-			Viewer(Xr::Geolocation::Earth *earth);
-			Viewer(const Utils::Text::utf8 &name, Xr::Geolocation::Earth *earth);
+			SimulatorViewer(Xr::Geolocation::Earth *earth);
+			SimulatorViewer(const Utils::Text::utf8 &name, Xr::Geolocation::Earth *earth);
 
 			std::shared_ptr<Aux::Geolocation::Measurer> GetGeolocationMeasurer();
 		protected:

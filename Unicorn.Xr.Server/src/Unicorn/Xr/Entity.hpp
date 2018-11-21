@@ -28,7 +28,7 @@ namespace Ogre
 namespace Unicorn::Sdk::Simulator::Viewers
 {
 	class ArCamera;
-	class Viewer;
+	class SimulatorViewer;
 
 	namespace Openvr
 	{
@@ -96,7 +96,7 @@ namespace Unicorn::Xr
 
 		// TODO: Unfriend
 		friend Unicorn::Sdk::Simulator::Viewers::ArCamera;
-		friend Unicorn::Sdk::Simulator::Viewers::Viewer;
+		friend Unicorn::Sdk::Simulator::Viewers::SimulatorViewer;
 		friend Unicorn::Sdk::Simulator::Viewers::Openvr::OpenvrRenderModel;
 
 		template <typename BaseContainer>

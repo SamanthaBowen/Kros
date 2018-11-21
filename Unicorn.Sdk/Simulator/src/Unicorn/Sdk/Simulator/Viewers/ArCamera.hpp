@@ -1,5 +1,5 @@
-#ifndef Unicorn_Sdk_Simulator_Viewers_Camera_hpp
-#define Unicorn_Sdk_Simulator_Viewers_Camera_hpp
+#ifndef Unicorn_Sdk_Simulator_Viewers_ArCamera_hpp
+#define Unicorn_Sdk_Simulator_Viewers_ArCamera_hpp
 
 #include <filesystem>
 #include <future>
@@ -97,6 +97,7 @@ namespace Unicorn::Sdk::Simulator
 				std::unique_ptr<cv::UMat> mFrameRaw;
 				std::unique_ptr<cv::UMat> mFrameBgrDistorted;
 				std::unique_ptr<cv::UMat> mFrameBgrUndistorted;
+				std::unique_ptr<cv::UMat> mFrameMarked;
 				boost::qvm::vec<size_t, 2> mFrameRawSize;
 				boost::qvm::vec<size_t, 2> mFrameSize;
 

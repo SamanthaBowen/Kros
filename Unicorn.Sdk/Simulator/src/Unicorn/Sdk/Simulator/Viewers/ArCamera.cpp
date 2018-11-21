@@ -92,6 +92,7 @@ ArCamera::ArCamera(const utf8 &cameraPath, unique_ptr<CameraProfile> &&profile, 
 	mFrameRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameBgrDistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	mFrameMarked(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mMaterialPass0(nullptr),
 	mTextureColorState(nullptr),
 	mTextureDepthState(nullptr),
@@ -336,7 +337,6 @@ bool ArCamera::GrabAndRetrieve()
 			mUndistortMap1, mUndistortMap2,
 			cv::INTER_LINEAR
 		);
-		//mFrameBgrDistorted->copyTo(*mFrameBgrUndistorted);
 
 		cv::flip(*mFrameBgrUndistorted, *mFrameBgrUndistorted, 0);
 
@@ -374,11 +374,53 @@ namespace
 
 void ArCamera::Update()
 {
-	if (mGrabFuture.valid() && IsReady(mGrabFuture))
+	//if (mGrabFuture.valid() && IsReady(mGrabFuture))
+	if (GrabAndRetrieve())
 	{
-		if (mGrabFuture.get())// && mVideo->retrieve(*mFrameRaw))
+		//if (mGrabFuture.get())// && mVideo->retrieve(*mFrameRaw))
 		{
-			mFrameBgrUndistorted->copyTo(*mBufferCvMapped);
+			mFrameBgrUndistorted->copyTo(*mFrameMarked);
+
+			/*
+			const cv::Size chessboardPatternSize(6, 7);
+			vector<cv::Point2f> chessboardCorners;
+
+			if
+			(
+				cv::findChessboardCorners
+				(
+					*mFrameBgrUndistorted,
+					chessboardPatternSize,
+					chessboardCorners,
+					cv::CALIB_CB_ADAPTIVE_THRESH |
+					cv::CALIB_CB_NORMALIZE_IMAGE |
+					cv::CALIB_CB_FAST_CHECK
+				)
+			)
+			{
+				cv::Mat frameGray;
+				cv::cvtColor(*mFrameBgrUndistorted, frameGray, cv::COLOR_BGR2GRAY);
+
+				cv::cornerSubPix
+				(
+					frameGray,
+					chessboardCorners,
+					cv::Size(11, 11),
+					cv::Size(-1, -1),
+					cv::TermCriteria(cv::TermCriteria::EPS + cv::TermCriteria::COUNT, 32, 0.001)
+				);
+
+				cv::drawChessboardCorners
+				(
+					*mFrameMarked,
+					chessboardPatternSize,
+					chessboardCorners,
+					true
+				);
+			}
+			*/
+
+			mFrameMarked->copyTo(*mBufferCvMapped);
 			mTextureCv->copyFrom(*mBufferCv);
 
 			if (!mOverlay)
@@ -386,8 +428,8 @@ void ArCamera::Update()
 		}
 	}
 
-	if (!mGrabFuture.valid())
-		mGrabFuture = async(&ArCamera::GrabAndRetrieve, this);
+	//if (!mGrabFuture.valid())
+	//	mGrabFuture = async(&ArCamera::GrabAndRetrieve, this);
 }
 
 void ArCamera::PrepareForRendering(bool overlayVisible)

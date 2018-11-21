@@ -1,4 +1,4 @@
-#include "Viewer.hpp"
+#include "SimulatorViewer.hpp"
 
 #include <Unicorn/Aux/Geolocation/Measurers/FixedMeasurer.hpp>
 #include <Unicorn/Xr/Geolocation/EarthView.hpp>
@@ -8,17 +8,18 @@ using namespace std;
 using namespace boost::units;
 using namespace Unicorn::Aux::Geolocation;
 
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
 
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
-Viewer::Viewer(Earth *earth) :
-	Viewers::Viewer("Simulator Viewer", earth)
+SimulatorViewer::SimulatorViewer(Earth *earth) :
+	SimulatorViewer("Simulator Viewer", earth)
 {
 }
 
-Viewer::Viewer(const Utils::Text::utf8 &name, Earth *earth) :
-	Xr::Viewer(name)
+SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
+	Viewer(name)
 {
 	// Nintendo NY (10 Rockefeller Plaza, New York, NY 10020)
 	const auto geoNyNintendo = Wgs(40.758077*degree::degrees, -73.979443*degree::degrees);
@@ -29,7 +30,7 @@ Viewer::Viewer(const Utils::Text::utf8 &name, Earth *earth) :
 	AddChild(make_shared<EarthView>(earth, mGeolocationMeasurer));
 }
 
-shared_ptr<Measurer> Viewer::GetGeolocationMeasurer()
+shared_ptr<Measurer> SimulatorViewer::GetGeolocationMeasurer()
 {
 	return mGeolocationMeasurer;
 }

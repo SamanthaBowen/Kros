@@ -7,7 +7,9 @@
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 #include <Unicorn/Xr/Input/TextController.hpp>
 
-#include "Viewer.hpp"
+#include "SimulatorViewer.hpp"
+#include "ArCameraSet.hpp"
+#include "StereoChannel.hpp"
 
 namespace vr
 {
@@ -29,20 +31,13 @@ namespace Unicorn::Sdk::Simulator::Viewers
 	}
 
 	class OpenvrViewer :
-		public Viewers::Viewer
+		public SimulatorViewer
 	{
 		friend class Openvr::OpenvrTrackedEntity;
 		friend class Openvr::OpenvrController;
 		friend class Openvr::OpenvrRenderModel;
 
 		public:
-			enum class StereoChannel
-			{
-				Mono	= 0,
-				Left	= 1,
-				Right	= 2,
-			};
-
 			OpenvrViewer
 			(
 				Ogre::RenderWindow *monoWindow,
@@ -62,9 +57,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 				const boost::qvm::vec<Xr::Geometry::Length, 3> &relativePosition
 			) override;
 		private:
-			std::unique_ptr<ArCamera> mArCameraMono;
-			std::unique_ptr<ArCamera> mArCameraLeft;
-			std::unique_ptr<ArCamera> mArCameraRight;
+			std::unique_ptr<ArCameraSet> mArCameraSet;
 
 			vr::IVRSystem *mOpenvrSystem;
 			vr::IVRCompositor *mOpenvrCompositor;

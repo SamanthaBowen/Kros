@@ -74,7 +74,7 @@
 #include "PoseSign.hpp"
 #include "WelcomeSign.hpp"
 
-#include <Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp>
+#include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -201,7 +201,7 @@ namespace
 	}
 }
 
-Playground::Playground(Earth *earth, Viewers::Viewer *viewer) :
+Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	MovableEntity("Playground")
 {
 	constexpr auto inf = numeric_limits<double>::infinity();
@@ -237,6 +237,7 @@ Playground::Playground(Earth *earth, Viewers::Viewer *viewer) :
 	}
 	*/
 
+	/*
 	utf8 text =
 		"0123456789ABCDEF" "\n"
 		"1              E" "\n"
@@ -254,6 +255,38 @@ Playground::Playground(Earth *earth, Viewers::Viewer *viewer) :
 		"D +----------+ 2" "\n"
 		"E              1" "\n"
 		"FEDCBA9876543210";
+	*/
+
+	utf8 text =
+		"  # Interesting Unimportant Text #   " "\n"
+		"" "\n"
+		"    This text is very unimportant but" "\n"
+		"interesting. It's so interesting, in " "\n"
+		"fact, that you should pretend that   " "\n"
+		"it's very important. So important,   " "\n"
+		"that you would take the time to read " "\n"
+		"it when you should be doing thing    " "\n"
+		"that are actually important.         " "\n"
+		"    I briefly considered using a     " "\n"
+		"Lorem Ipsum generator. But actual    " "\n"
+		"English text gives a better idea of  " "\n"
+		"how things will be displayed, but I  " "\n"
+		"think you've got the idea at this    " "\n"
+		"point.                               " "\n"
+		"" "\n"
+		"    \"In publishing and graphic       " "\n"
+		"design, lorem ipsum is a placeholder " "\n"
+		"text used to demonstrate the visual  " "\n"
+		"form of a document without relying on" "\n"
+		"meaningful content (also called      " "\n"
+		"greeking).\" - Wikipedia              " "\n"
+		"    This text is very unimportant but" "\n"
+		"interesting. It's so interesting, in " "\n"
+		"fact, that you should pretend that   " "\n"
+		"it's very important. So important,   " "\n"
+		"that you would take the time to read " "\n"
+		"it when you should be doing thing    " "\n"
+		"that are actually important.         ";
 
 	auto scrollableContainer = make_shared<ScrollableSpace>();
 	scrollableContainer->SetSecondaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Always);
@@ -263,6 +296,7 @@ Playground::Playground(Earth *earth, Viewers::Viewer *viewer) :
 	scrollableContainer->SetSize(0.15*m, 0.1*m, 0.1*m);
 
 	auto textStack = make_shared<LinearSpace>(ContentDirection::Back);
+	/*
 	textStack->AddWidget(make_shared<Label>("l0", text));
 	textStack->AddWidget(make_shared<Label>("l1", text));
 	textStack->AddWidget(make_shared<Label>("l2", text));
@@ -272,7 +306,8 @@ Playground::Playground(Earth *earth, Viewers::Viewer *viewer) :
 	textStack->AddWidget(make_shared<Label>("l6", text));
 	textStack->AddWidget(make_shared<Label>("l7", text));
 	scrollableContainer->SetWidget(textStack);
-	//scrollableContainer->SetWidget(yield_shared(new Label("l", "Hello world!")));
+	*/
+	scrollableContainer->SetWidget(make_shared<Label>("l", text));
 
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
 	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();

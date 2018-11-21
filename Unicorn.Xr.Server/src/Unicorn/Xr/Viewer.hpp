@@ -3,9 +3,7 @@
 
 #include "Unicorn/Xr/Entity.hpp"
 
-namespace Unicorn
-{
-namespace Xr
+namespace Unicorn::Xr
 {
 	namespace Widgets
 	{
@@ -37,7 +35,6 @@ namespace Xr
 				const boost::qvm::vec<Pose::Length, 3> &relativePosition
 			) = 0;
 	};
-}
 }
 
 #include "Unicorn/Xr/Widgets/TextCaret.hpp"

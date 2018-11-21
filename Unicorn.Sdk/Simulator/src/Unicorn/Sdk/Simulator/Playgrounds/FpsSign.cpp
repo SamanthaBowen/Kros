@@ -14,9 +14,11 @@ using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Xr::Tests;
 
-FpsSign::FpsSign(Viewer *viewer) :
+using namespace Unicorn::Sdk::Simulator::Playgrounds;
+using namespace Unicorn::Sdk::Simulator::Viewers;
+
+FpsSign::FpsSign(SimulatorViewer *viewer) :
 	Label
 	(
 		"FPS Sign",

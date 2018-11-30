@@ -29,6 +29,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 {
 	class ArCamera;
 	class SimulatorViewer;
+	class CalibrationTool;
 
 	namespace Openvr
 	{
@@ -97,6 +98,7 @@ namespace Unicorn::Xr
 		// TODO: Unfriend
 		friend Unicorn::Sdk::Simulator::Viewers::ArCamera;
 		friend Unicorn::Sdk::Simulator::Viewers::SimulatorViewer;
+		friend Unicorn::Sdk::Simulator::Viewers::CalibrationTool;
 		friend Unicorn::Sdk::Simulator::Viewers::Openvr::OpenvrRenderModel;
 
 		template <typename BaseContainer>

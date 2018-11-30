@@ -42,9 +42,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			(
 				Ogre::RenderWindow *monoWindow,
 				Xr::Geolocation::Earth *earth,
-				std::unique_ptr<ArCamera> arMonoCamera,
-				std::unique_ptr<ArCamera> arLeftCamera,
-				std::unique_ptr<ArCamera> arRightCamera
+				std::unique_ptr<ArCameraSet> arCameraSet
 			);
 			virtual ~OpenvrViewer() override;
 

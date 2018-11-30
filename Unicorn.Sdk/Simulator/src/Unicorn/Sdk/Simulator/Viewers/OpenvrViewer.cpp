@@ -101,23 +101,10 @@ OpenvrViewer::OpenvrViewer
 (
 	Ogre::RenderWindow *monoWindow,
 	Earth *earth,
-	unique_ptr<ArCamera> arMonoCamera,
-	unique_ptr<ArCamera> arLeftCamera,
-	unique_ptr<ArCamera> arRightCamera
+	unique_ptr<ArCameraSet> arCameraSet
 ) :
 	SimulatorViewer("Openvr Simulator Viewer", earth),
-	mArCameraSet
-	(
-		AddChildUnowned
-		(
-			make_unique<ArCameraSet>
-			(
-				move(arMonoCamera),
-				move(arLeftCamera),
-				move(arRightCamera)
-			)
-		)
-	),
+	mArCameraSet(AddChildUnowned(move(arCameraSet))),
 	mOpenvrTextureLeft(new vr::Texture_t()),
 	mOpenvrTextureRight(new vr::Texture_t()),
 	mCameraMono(nullptr),

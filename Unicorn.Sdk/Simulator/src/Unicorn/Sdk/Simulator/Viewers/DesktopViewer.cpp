@@ -68,10 +68,10 @@ DesktopViewer::DesktopViewer
 	Ogre::RenderWindow *window,
 	OIS::InputManager* inputManager,
 	Earth *earth,
-	unique_ptr<ArCamera> arCamera
+	unique_ptr<ArCameraSet> arCameraSet
 ) :
 	SimulatorViewer("Desktop Simulator Viewer", earth),
-	mArCameraSet(AddChildUnowned(make_unique<ArCameraSet>(move(arCamera), nullptr, nullptr))),
+	mArCameraSet(AddChildUnowned(move(arCameraSet))),
 	mWindow(window),
 	mCameraMono(nullptr),
 	mInputManager(inputManager),
@@ -135,7 +135,7 @@ void DesktopViewer::InitializeOgre()
 
 	mWindow->removeAllViewports();
 	mViewportMono = unique_ptr<Ogre::Viewport>(mWindow->addViewport(mCameraMono));
-	mViewportMono->setBackgroundColour(Ogre::ColourValue(0, 0, 0));
+	mViewportMono->setBackgroundColour(Ogre::ColourValue::Black);
 
 	mCameraMono->setAspectRatio
 	(
@@ -202,9 +202,6 @@ void DesktopViewer::SetMouseMode(MouseMode mouseMode)
 
 bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 {
-	if (!mCameraMono)
-		return true;
-
 	const auto timeDelta = evt.timeSinceLastFrame * si::seconds;
 
 	mKeyboard->capture();

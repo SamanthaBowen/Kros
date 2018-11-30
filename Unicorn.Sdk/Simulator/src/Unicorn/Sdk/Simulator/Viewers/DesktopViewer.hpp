@@ -64,7 +64,7 @@ namespace Unicorn::Sdk::Simulator
 					Ogre::RenderWindow *window,
 					OIS::InputManager* inputManager,
 					Xr::Geolocation::Earth *earth,
-					std::unique_ptr<ArCamera> arCamera = nullptr
+					std::unique_ptr<ArCameraSet> arCameraSet = nullptr
 				);
 				virtual ~DesktopViewer() override;
 

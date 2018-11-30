@@ -2,8 +2,6 @@
 
 #include <cmath>
 
-#include <opencv2/core.hpp>
-#include <opencv2/core/ocl.hpp>
 #include <opencv2/core/opengl.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/videoio.hpp>
@@ -101,8 +99,8 @@ ArCamera::ArCamera(const utf8 &cameraPath, unique_ptr<CameraProfile> &&profile, 
 	// TODO: Automatically get best mode.
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::UYVY), 1920, 1080, 60);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1920, 1080, 60);
-	SetVideoMode(*mVideo, uint32_t(ColorEncoding::UYVY), 1280, 720, 60);
-	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 30);
+	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::UYVY), 1280, 720, 60);
+	SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 30);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::YUYV), 612, 460, 30);
 
 	mColorEncoding = ColorEncoding(mVideo->get(cv::CAP_PROP_FOURCC));
@@ -310,9 +308,9 @@ bool ArCamera::Grab()
 	return mVideo->grab();
 }
 
-bool ArCamera::GrabAndRetrieve()
+bool ArCamera::Retrieve()
 {
-	if (Grab() && mVideo->retrieve(*mFrameRaw))
+	if (mVideo->retrieve(*mFrameRaw))
 	{
 		switch (mColorEncoding)
 		{
@@ -355,7 +353,7 @@ bool ArCamera::GrabAndRetrieve()
 				break;
 		}
 
-		cv::ocl::finish();
+
 
 		return true;
 	}
@@ -374,62 +372,19 @@ namespace
 
 void ArCamera::Update()
 {
-	//if (mGrabFuture.valid() && IsReady(mGrabFuture))
-	if (GrabAndRetrieve())
+	if (mCalibrationHandler)
 	{
-		//if (mGrabFuture.get())// && mVideo->retrieve(*mFrameRaw))
-		{
-			mFrameBgrUndistorted->copyTo(*mFrameMarked);
-
-			/*
-			const cv::Size chessboardPatternSize(6, 7);
-			vector<cv::Point2f> chessboardCorners;
-
-			if
-			(
-				cv::findChessboardCorners
-				(
-					*mFrameBgrUndistorted,
-					chessboardPatternSize,
-					chessboardCorners,
-					cv::CALIB_CB_ADAPTIVE_THRESH |
-					cv::CALIB_CB_NORMALIZE_IMAGE |
-					cv::CALIB_CB_FAST_CHECK
-				)
-			)
-			{
-				cv::Mat frameGray;
-				cv::cvtColor(*mFrameBgrUndistorted, frameGray, cv::COLOR_BGR2GRAY);
-
-				cv::cornerSubPix
-				(
-					frameGray,
-					chessboardCorners,
-					cv::Size(11, 11),
-					cv::Size(-1, -1),
-					cv::TermCriteria(cv::TermCriteria::EPS + cv::TermCriteria::COUNT, 32, 0.001)
-				);
-
-				cv::drawChessboardCorners
-				(
-					*mFrameMarked,
-					chessboardPatternSize,
-					chessboardCorners,
-					true
-				);
-			}
-			*/
-
-			mFrameMarked->copyTo(*mBufferCvMapped);
-			mTextureCv->copyFrom(*mBufferCv);
-
-			if (!mOverlay)
-				SetupOverlay();
-		}
+		mFrameBgrUndistorted->copyTo(*mFrameMarked);
+		mCalibrationHandler(*mFrameBgrUndistorted, *mFrameMarked);
+		mFrameMarked->copyTo(*mBufferCvMapped);
 	}
+	else
+		mFrameBgrUndistorted->copyTo(*mBufferCvMapped);
 
-	//if (!mGrabFuture.valid())
-	//	mGrabFuture = async(&ArCamera::GrabAndRetrieve, this);
+	mTextureCv->copyFrom(*mBufferCv);
+
+	if (!mOverlay)
+		SetupOverlay();
 }
 
 void ArCamera::PrepareForRendering(bool overlayVisible)

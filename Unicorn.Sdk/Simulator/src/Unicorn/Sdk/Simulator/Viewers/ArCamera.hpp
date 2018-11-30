@@ -43,9 +43,13 @@ namespace Unicorn::Sdk::Simulator
 
 	namespace Viewers
 	{
+		class ArCameraSet;
+
 		class ArCamera :
 			public Xr::MovableEntity
 		{
+			friend Viewers::ArCameraSet;
+
 			public:
 				using Angle = boost::units::quantity<boost::units::si::plane_angle>;
 				using Density = decltype(1.0 / std::declval<Angle>());
@@ -94,6 +98,9 @@ namespace Unicorn::Sdk::Simulator
 				ColorEncoding mColorEncoding;
 				Orientation mOrientation;
 
+				std::function<void(cv::UMat &in, cv::UMat &out)> mCalibrationHandler;
+				std::optional<std::vector<cv::Point2f>> mFoundChessboardCorners;
+
 				std::unique_ptr<cv::UMat> mFrameRaw;
 				std::unique_ptr<cv::UMat> mFrameBgrDistorted;
 				std::unique_ptr<cv::UMat> mFrameBgrUndistorted;
@@ -116,8 +123,6 @@ namespace Unicorn::Sdk::Simulator
 				//std::shared_ptr<Xr::detail::Parts::Proxy> mProxy;
 				detail::ArOverlay *mOverlay;
 
-				std::future<bool> mGrabFuture;
-
 				cv::Mat mUndistortMap1;
 				cv::Mat mUndistortMap2;
 
@@ -125,7 +130,7 @@ namespace Unicorn::Sdk::Simulator
 				void UpdateUndistortMaps();
 
 				bool Grab();
-				bool GrabAndRetrieve();
+				bool Retrieve();
 		};
 	}
 }

@@ -11,6 +11,7 @@
 #include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
 #include "Unicorn/Sdk/Simulator/Viewers/DesktopViewer.hpp"
 #include "Unicorn/Sdk/Simulator/Viewers/OpenvrViewer.hpp"
+#include "Unicorn/Sdk/Simulator/Viewers/CalibrationTool.hpp"
 
 using namespace std;
 using namespace std::filesystem;
@@ -73,7 +74,7 @@ int main(int argc, char **argv)
 
 	argVarsDesc.add_options()
 		("help,?", "Print Help Message")
-		("viewer,v", bp::value<string>()->default_value("desktop"), "Which viewer type to use (\"desktop\" or \"openvr\").")
+		("viewer,v", bp::value<string>()->default_value("desktop"), "Which viewer type to use (\"desktop\", \"openvr\", or \"tool\").")
 		("ar-mono,arm", bp::value<string>(), "Path to Mono AR Camera device.")
 		("ar-left,arl", bp::value<string>(), "Path to Left AR Camera device.")
 		("ar-right,arr", bp::value<string>(), "Path to Right AR Camera device.")
@@ -118,7 +119,15 @@ int main(int argc, char **argv)
 			const auto &root = session.GetRoot();
 			const auto &earth = session.GetEarth();
 
-			shared_ptr<SimulatorViewer> viewer;
+			shared_ptr<Viewer> viewer;
+
+			unique_ptr<ArCameraSet> arCameraSet =
+				make_unique<ArCameraSet>
+				(
+					MakeArCamera(arCameraMonoPath, "ArCamera-Mono.xml", arCameraMonoAngle),
+					MakeArCamera(arCameraLeftPath, "ArCamera-Left.xml", arCameraLeftAngle),
+					MakeArCamera(arCameraRightPath, "ArCamera-Right.xml", arCameraRightAngle)
+				);
 
 			if (viewerType == "desktop")
 			{
@@ -126,7 +135,7 @@ int main(int argc, char **argv)
 					make_shared<DesktopViewer>
 					(
 						session.GetWindow(), session.GetInputManager(), earth,
-						MakeArCamera(arCameraMonoPath, "ArCamera-Mono.xml", arCameraMonoAngle)
+						move(arCameraSet)
 					);
 				viewerDesktop->SetPosition(0*m, Human::Height::cFemale5p, 0*m);
 				viewer = viewerDesktop;
@@ -137,9 +146,16 @@ int main(int argc, char **argv)
 					make_shared<OpenvrViewer>
 					(
 						session.GetWindow(), earth,
-						MakeArCamera(arCameraMonoPath, "ArCamera-Mono.xml", arCameraMonoAngle),
-						MakeArCamera(arCameraLeftPath, "ArCamera-Left.xml", arCameraLeftAngle),
-						MakeArCamera(arCameraRightPath, "ArCamera-Right.xml", arCameraRightAngle)
+						move(arCameraSet)
+					);
+			}
+			else if (viewerType == "tool")
+			{
+				viewer =
+					make_shared<CalibrationTool>
+					(
+						session.GetWindow(),
+						move(arCameraSet)
 					);
 			}
 			else
@@ -151,9 +167,12 @@ int main(int argc, char **argv)
 
 			root->AddChild(viewer);
 
-			auto playground = make_shared<Playground>(earth, viewer.get());
-			playground->SetPosition(0, Human::Height::cFemale5p, 0);
-			root->AddChild(playground);
+			if (const auto viewerSimulation = dynamic_pointer_cast<SimulatorViewer>(viewer))
+			{
+				auto playground = make_shared<Playground>(earth, viewerSimulation.get());
+				playground->SetPosition(0, Human::Height::cFemale5p, 0);
+				root->AddChild(playground);
+			}
 		}
 	);
 

@@ -15,14 +15,19 @@
 
 using namespace std;
 using namespace std::filesystem;
+
 using namespace boost::qvm;
+using namespace boost::units;
 
 namespace bp = boost::program_options;
 
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
+
+using namespace Unicorn::Sdk::Simulator::detail;
 using namespace Unicorn::Sdk::Simulator::Playgrounds;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
@@ -37,31 +42,15 @@ namespace
 			return nullopt;
 	}
 
-	unique_ptr<ArCamera> MakeArCamera(const optional<utf8> &devicePath, const string_view &configPath, int angle)
+	unique_ptr<CameraPlacement> MakeCameraPlacement(const optional<utf8> &devicePath, const string_view &profilePath, Length offset, int angle)
 	{
 		if (devicePath)
 		{
-			ArCamera::Orientation orientation;
+			unique_ptr<CameraInfo> info = make_unique<CameraInfo>(*devicePath, path(profilePath));
+			const double angleInRadians = quantity<si::plane_angle>(double(angle) * degree::degrees)/si::radians;
+			const auto orientation = quat<double>(rotz_quat<double>(angleInRadians));
 
-			switch (angle)
-			{
-				case 0:
-					orientation = ArCamera::Orientation::Identity;
-					break;
-				case 90:
-					orientation = ArCamera::Orientation::_90DegreesCc;
-					break;
-				case 180:
-					orientation = ArCamera::Orientation::_180DegreesCc;
-					break;
-				case 270:
-					orientation = ArCamera::Orientation::_270DegreesCc;
-					break;
-				default:
-					throw invalid_argument("AR Camera orientation angle must be 0, 90, 180, or 270.");
-			}
-
-			return make_unique<ArCamera>(*devicePath, u8path(configPath), orientation);
+			return make_unique<CameraPlacement>(move(info), Pose(offset, 0*m, 0*m, orientation));
 		}
 		else
 			return nullptr;
@@ -124,9 +113,12 @@ int main(int argc, char **argv)
 			unique_ptr<ArCameraSet> arCameraSet =
 				make_unique<ArCameraSet>
 				(
-					MakeArCamera(arCameraMonoPath, "ArCamera-Mono.xml", arCameraMonoAngle),
-					MakeArCamera(arCameraLeftPath, "ArCamera-Left.xml", arCameraLeftAngle),
-					MakeArCamera(arCameraRightPath, "ArCamera-Right.xml", arCameraRightAngle)
+					make_unique<CameraSetInfo>
+					(
+						MakeCameraPlacement(arCameraMonoPath, "ArCamera-Mono.xml", 0*cm, arCameraMonoAngle),
+						MakeCameraPlacement(arCameraLeftPath, "ArCamera-Left.xml", -4*cm, arCameraLeftAngle),
+						MakeCameraPlacement(arCameraRightPath, "ArCamera-Right.xml", 4*cm, arCameraRightAngle)
+					)
 				);
 
 			if (viewerType == "desktop")

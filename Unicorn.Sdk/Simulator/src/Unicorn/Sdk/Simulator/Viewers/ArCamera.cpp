@@ -21,7 +21,7 @@
 #include <Unicorn/Xr/detail/Parts/Proxy.hpp>
 
 #include "Unicorn/Sdk/Simulator/detail/ArOverlay.hpp"
-#include "Unicorn/Sdk/Simulator/detail/CameraProfile.hpp"
+#include "Unicorn/Sdk/Simulator/detail/CameraInfo.hpp"
 
 using namespace std;
 using namespace std::chrono;
@@ -73,18 +73,13 @@ namespace
 	}
 }
 
-ArCamera::ArCamera() :
-	ArCamera("/dev/video0", make_unique<CameraProfile>())
+ArCamera::ArCamera(const detail::CameraInfo &info) :
+	ArCamera(info.mDevicePath, info.mProfile)
 {
 }
 
-ArCamera::ArCamera(const utf8 &cameraPath, const path &profilePath, Orientation orientation) :
-	ArCamera(cameraPath, make_unique<CameraProfile>(cv::FileStorage(profilePath.string(), cv::FileStorage::READ)), orientation)
-{
-}
-
-ArCamera::ArCamera(const utf8 &cameraPath, unique_ptr<CameraProfile> &&profile, Orientation orientation) :
-	mProfile(move(profile)),
+ArCamera::ArCamera(const utf8 &cameraPath, const CameraProfile &profile, Orientation orientation) :
+	mProfile(make_unique<CameraProfile>(profile)),
 	mVideo(make_unique<cv::VideoCapture>(cameraPath, cv::CAP_V4L2)),
 	mOrientation(orientation),
 	mFrameRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),

@@ -4,10 +4,10 @@
 #include <filesystem>
 #include <future>
 #include <memory>
-
 #include <opencv2/core.hpp>
-
 #include <Unicorn/Xr/MovableEntity.hpp>
+
+#include "Unicorn/Sdk/Simulator/detail/CameraInfo.hpp"
 
 namespace cv
 {
@@ -38,7 +38,6 @@ namespace Unicorn::Sdk::Simulator
 	namespace detail
 	{
 		class ArOverlay;
-		class CameraProfile;
 	}
 
 	namespace Viewers
@@ -63,19 +62,12 @@ namespace Unicorn::Sdk::Simulator
 					_270DegreesCc	= 3,
 				};
 
-				ArCamera();
+				ArCamera(const detail::CameraInfo &info);
 
 				ArCamera
 				(
 					const Utils::Text::utf8 &cameraPath,
-					const std::filesystem::path &profilePath,
-					Orientation orientation = Orientation::Identity
-				);
-
-				ArCamera
-				(
-					const Utils::Text::utf8 &cameraPath,
-					std::unique_ptr<detail::CameraProfile> &&profile,
+					const detail::CameraProfile &profile,
 					Orientation orientation = Orientation::Identity
 				);
 

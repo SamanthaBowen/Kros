@@ -1,10 +1,11 @@
-#include "CameraProfile.hpp"
-
 #include <boost/qvm/vec_access.hpp>
+#include <Unicorn/Sdk/Simulator/detail/CameraInfo.hpp>
 
 using namespace std;
+using namespace std::filesystem;
 using namespace boost::qvm;
 using namespace boost::units;
+using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Sdk::Simulator::detail;
 
@@ -261,4 +262,10 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents(CvDistortCoefSequence coe
 	}
 
 	throw invalid_argument("Invalid Enum Value");
+}
+
+CameraInfo::CameraInfo(const utf8 &devicePath, const path &profilePath) :
+	mDevicePath(devicePath),
+	mProfile(cv::FileStorage(profilePath.string(), cv::FileStorage::READ))
+{
 }

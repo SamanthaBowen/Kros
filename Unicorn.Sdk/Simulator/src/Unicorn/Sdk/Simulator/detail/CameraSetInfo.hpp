@@ -1,0 +1,72 @@
+#ifndef Unicorn_Sdk_Simulator_detail_CameraSetInfo_hpp
+#define Unicorn_Sdk_Simulator_detail_CameraSetInfo_hpp
+
+#include <optional>
+#include <Unicorn/Utils/Text/utf.hpp>
+#include <Unicorn/Utils/Math/Pose.hpp>
+
+#include "CameraInfo.hpp"
+
+namespace Unicorn::Sdk::Simulator::detail
+{
+	class CameraPlacement
+	{
+		public:
+			CameraPlacement(const CameraPlacement &obj);
+			CameraPlacement(std::unique_ptr<CameraInfo> &&cameraInfo, const Utils::Math::Pose &pose);
+
+			const CameraInfo &GetCameraInfo() const;
+			const Utils::Math::Pose &GetPose() const;
+		private:
+			std::unique_ptr<CameraInfo> mCameraInfo;
+
+			// TODO: Extrinsic Matrix?
+			Utils::Math::Pose mPose;
+	};
+
+	inline const CameraInfo &CameraPlacement::GetCameraInfo() const
+	{
+		return *mCameraInfo;
+	}
+
+	inline const Utils::Math::Pose &CameraPlacement::GetPose() const
+	{
+		return mPose;
+	}
+
+	class CameraSetInfo
+	{
+		public:
+			CameraSetInfo
+			(
+				std::unique_ptr<CameraPlacement> &&monoPlacement,
+				std::unique_ptr<CameraPlacement> &&leftPlacement,
+				std::unique_ptr<CameraPlacement> &&rightPlacement
+			);
+
+			const std::optional<CameraPlacement> &GetMonoPlacement() const;
+			const std::optional<CameraPlacement> &GetLeftPlacement() const;
+			const std::optional<CameraPlacement> &GetRightPlacement() const;
+		private:
+			std::optional<CameraPlacement> mMono;
+			std::optional<CameraPlacement> mLeft;
+			std::optional<CameraPlacement> mRight;
+	};
+
+	inline const std::optional<CameraPlacement> &CameraSetInfo::GetMonoPlacement() const
+	{
+		return mMono;
+	}
+
+	inline const std::optional<CameraPlacement> &CameraSetInfo::GetLeftPlacement() const
+	{
+		return mLeft;
+	}
+
+	inline const std::optional<CameraPlacement> &CameraSetInfo::GetRightPlacement() const
+	{
+		return mRight;
+	}
+}
+
+#endif

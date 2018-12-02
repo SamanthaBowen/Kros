@@ -13,17 +13,27 @@ using namespace std;
 using namespace std::placeholders;
 using namespace Unicorn::Xr::Reference;
 
+using namespace Unicorn::Sdk::Simulator::detail;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
-ArCameraSet::ArCameraSet(unique_ptr<ArCamera> mono, unique_ptr<ArCamera> left, unique_ptr<ArCamera> right) :
-	mMono(mono ? AddChildUnowned(move(mono)) : nullptr),
-	mLeft(left ? AddChildUnowned(move(left)) : nullptr),
-	mRight(right ? AddChildUnowned(move(right)) : nullptr)
+ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
+	mInfo(move(info)),
+	mMono(CreateCameraUnowned(mInfo->GetMonoPlacement())),
+	mLeft(CreateCameraUnowned(mInfo->GetLeftPlacement())),
+	mRight(CreateCameraUnowned(mInfo->GetRightPlacement()))
 {
-	if (mLeft)
-		mLeft->SetPosition(4*cm, 0*m, 0*m);
-	if (mRight)
-		mRight->SetPosition(-4*cm, 0*m, 0*m);
+}
+
+unique_ptr<ArCamera> ArCameraSet::CreateCameraUnowned(const optional<CameraPlacement> &cameraPlacement)
+{
+	if (cameraPlacement)
+	{
+		auto camera = AddChildUnowned(make_unique<ArCamera>(cameraPlacement->GetCameraInfo()));
+		camera->SetPose(cameraPlacement->GetPose());
+		return camera;
+	}
+	else
+		return nullptr;
 }
 
 void ArCameraSet::SetFindsChessboard(bool findsChessboard)
@@ -133,6 +143,9 @@ void ArCameraSet::FindChessboard(ArCamera &camera, cv::UMat &in, cv::UMat &out)
 {
 	const cv::Size chessboardPatternSize(6, 7);
 	auto &foundChessboardCorners = camera.mFoundChessboardCorners;
+
+	if (!foundChessboardCorners)
+		foundChessboardCorners.emplace();
 
 	if
 	(

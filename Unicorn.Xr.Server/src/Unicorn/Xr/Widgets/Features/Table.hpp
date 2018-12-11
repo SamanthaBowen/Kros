@@ -100,6 +100,9 @@ namespace Unicorn::Xr::Widgets::Features
 			std::function<boost::signals2::scoped_connection(CollectionDerefed &)> mAddCollectionChangedHandler;
 			boost::signals2::scoped_connection mCollectionChangedConnection;
 
+			boost::signals2::scoped_connection mPrimaryPanelSizeSpecsChangedConnection;
+			boost::signals2::scoped_connection mAttributesPanelSizeSpecsChangedConnection;
+
 			TableEntry<Iterator> *CreateEntry(size_t index, size_t duplicateIndex, const Iterator &itr);
 			Widget *CreateEntryCell(TableEntry<Iterator> *entry, TableAttribute<Iterator> *attribute);
 			void UpdateEntryCell(TableEntry<Iterator> *entry, TableAttribute<Iterator> *attribute);
@@ -204,11 +207,11 @@ namespace Unicorn::Xr::Widgets::Features
 	{
 		SetAddCollectionChangedHandler(std::forward<AddCollectionChangedHandler>(addCollectionChangedHandler));
 
-		mPrimaryPanel->AddSizeSpecsChangedHandler([this](auto &&o, auto &&n) { UpdateSizeSpecs(); });
+		mPrimaryPanelSizeSpecsChangedConnection = mPrimaryPanel->AddSizeSpecsChangedHandler([this](auto &&o, auto &&n) { UpdateSizeSpecs(); });
 
 		mEntriesPanel->SetAllowUserArrangement(true);
 
-		mAttributesPanel->AddSizeSpecsChangedHandler([this](auto &&o, auto &&n) { UpdateSizeSpecs(); });
+		mAttributesPanelSizeSpecsChangedConnection = mAttributesPanel->AddSizeSpecsChangedHandler([this](auto &&o, auto &&n) { UpdateSizeSpecs(); });
 		mAttributesPanel->SetAllowUserArrangement(true);
 
 		auto valueOpt = Feature<Collection>::TryGetValue();

@@ -42,18 +42,66 @@ namespace
 			return nullopt;
 	}
 
-	unique_ptr<CameraPlacement> MakeCameraPlacement(const optional<utf8> &devicePath, const string_view &profilePath, Length offset, int angle)
+	unique_ptr<CameraInfo> MakeCameraInfo(const optional<utf8> &devicePath, const string_view &profilePath, int angle)
 	{
 		if (devicePath)
 		{
-			unique_ptr<CameraInfo> info = make_unique<CameraInfo>(*devicePath, path(profilePath));
-			const double angleInRadians = quantity<si::plane_angle>(double(angle) * degree::degrees)/si::radians;
-			const auto orientation = quat<double>(rotz_quat<double>(angleInRadians));
+			CameraOrientation orientation;
 
-			return make_unique<CameraPlacement>(move(info), Pose(offset, 0*m, 0*m, orientation));
+			switch (angle)
+			{
+				case 0:
+					orientation = CameraOrientation::Identity;
+					break;
+				case 90:
+					orientation = CameraOrientation::_90DegreesCc;
+					break;
+				case 180:
+					orientation = CameraOrientation::_180DegreesCc;
+					break;
+				case 270:
+					orientation = CameraOrientation::_270DegreesCc;
+					break;
+				default:
+					throw invalid_argument("Angle must be 0, 90, 180, or 270.");
+					break;
+			}
+
+			return make_unique<CameraInfo>(*devicePath, path(profilePath), orientation);
 		}
 		else
 			return nullptr;
+	}
+
+	unique_ptr<CameraSetInfo> MakeCameraSetInfo
+	(
+		unique_ptr<CameraInfo> &&monoInfo,
+		unique_ptr<CameraInfo> &&leftInfo,
+		unique_ptr<CameraInfo> &&rightInfo,
+		bool useSetCalibrationFile
+	)
+	{
+		if (useSetCalibrationFile)
+		{
+			return
+				make_unique<CameraSetInfo>
+				(
+					path("ArCameraSet.xml"),
+					move(monoInfo),
+					move(leftInfo),
+					move(rightInfo)
+				);
+		}
+		else
+		{
+			return
+				make_unique<CameraSetInfo>
+				(
+					monoInfo ? make_unique<CameraPlacement>(move(monoInfo), Pose( 0*cm, 0*m, 0*m)) : nullptr,
+					leftInfo ? make_unique<CameraPlacement>(move(leftInfo), Pose(-4*cm, 0*m, 0*m)) : nullptr,
+					rightInfo ? make_unique<CameraPlacement>(move(rightInfo), Pose( 4*cm, 0*m, 0*m)) : nullptr
+				);
+		}
 	}
 }
 
@@ -113,11 +161,12 @@ int main(int argc, char **argv)
 			unique_ptr<ArCameraSet> arCameraSet =
 				make_unique<ArCameraSet>
 				(
-					make_unique<CameraSetInfo>
+					MakeCameraSetInfo
 					(
-						MakeCameraPlacement(arCameraMonoPath, "ArCamera-Mono.xml", 0*cm, arCameraMonoAngle),
-						MakeCameraPlacement(arCameraLeftPath, "ArCamera-Left.xml", -4*cm, arCameraLeftAngle),
-						MakeCameraPlacement(arCameraRightPath, "ArCamera-Right.xml", 4*cm, arCameraRightAngle)
+						MakeCameraInfo(arCameraMonoPath, "ArCamera-Mono.xml", arCameraMonoAngle),
+						MakeCameraInfo(arCameraLeftPath, "ArCamera-Left.xml", arCameraLeftAngle),
+						MakeCameraInfo(arCameraRightPath, "ArCamera-Right.xml", arCameraRightAngle),
+						viewerType != "tool"
 					)
 				);
 
@@ -146,7 +195,7 @@ int main(int argc, char **argv)
 				viewer =
 					make_shared<CalibrationTool>
 					(
-						session.GetWindow(),
+						session.GetWindow(), session.GetInputManager(),
 						move(arCameraSet)
 					);
 			}

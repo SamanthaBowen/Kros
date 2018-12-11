@@ -28,7 +28,7 @@ unique_ptr<ArCamera> ArCameraSet::CreateCameraUnowned(const optional<CameraPlace
 {
 	if (cameraPlacement)
 	{
-		auto camera = AddChildUnowned(make_unique<ArCamera>(cameraPlacement->GetCameraInfo()));
+		auto camera = AddChildUnowned(unique_ptr<ArCamera>(new ArCamera(this, cameraPlacement->GetCameraInfo())));
 		camera->SetPose(cameraPlacement->GetPose());
 		return camera;
 	}
@@ -36,26 +36,24 @@ unique_ptr<ArCamera> ArCameraSet::CreateCameraUnowned(const optional<CameraPlace
 		return nullptr;
 }
 
-void ArCameraSet::SetFindsChessboard(bool findsChessboard)
+ArCamera *ArCameraSet::GetMonoCamera() const
 {
-	if (findsChessboard)
-	{
-		if (mMono)
-			mMono->mCalibrationHandler = bind(&ArCameraSet::FindChessboard, this, ref(*mMono), _1, _2);
-		if (mLeft)
-			mLeft->mCalibrationHandler = bind(&ArCameraSet::FindChessboard, this, ref(*mLeft), _1, _2);
-		if (mRight)
-			mRight->mCalibrationHandler = bind(&ArCameraSet::FindChessboard, this, ref(*mLeft), _1, _2);
-	}
-	else
-	{
-		if (mMono)
-			mMono->mCalibrationHandler = nullptr;
-		if (mLeft)
-			mLeft->mCalibrationHandler = nullptr;
-		if (mRight)
-			mRight->mCalibrationHandler = nullptr;
-	}
+	return mMono.get();
+}
+
+ArCamera *ArCameraSet::GetLeftCamera() const
+{
+	return mLeft.get();
+}
+
+ArCamera *ArCameraSet::GetRightCamera() const
+{
+	return mRight.get();
+}
+
+void ArCameraSet::SetCalibrationHandler(function<bool(ArCamera &camera, cv::UMat &in, cv::UMat &out)> &&handler)
+{
+	mCalibrationHandler = move(handler);
 }
 
 void ArCameraSet::Update()
@@ -139,47 +137,10 @@ void ArCameraSet::PrepareForRendering(StereoChannel channel)
 	}
 }
 
-void ArCameraSet::FindChessboard(ArCamera &camera, cv::UMat &in, cv::UMat &out)
+bool ArCameraSet::HandleCalibration(ArCamera &camera, cv::UMat &in, cv::UMat &out)
 {
-	const cv::Size chessboardPatternSize(6, 7);
-	auto &foundChessboardCorners = camera.mFoundChessboardCorners;
-
-	if (!foundChessboardCorners)
-		foundChessboardCorners.emplace();
-
-	if
-	(
-		cv::findChessboardCorners
-		(
-			in,
-			chessboardPatternSize,
-			*foundChessboardCorners,
-			cv::CALIB_CB_ADAPTIVE_THRESH |
-			cv::CALIB_CB_NORMALIZE_IMAGE |
-			cv::CALIB_CB_FAST_CHECK
-		)
-	)
-	{
-		cv::Mat frameGray;
-		cv::cvtColor(in, frameGray, cv::COLOR_BGR2GRAY);
-
-		cv::cornerSubPix
-		(
-			frameGray,
-			*foundChessboardCorners,
-			cv::Size(11, 11),
-			cv::Size(-1, -1),
-			cv::TermCriteria(cv::TermCriteria::EPS + cv::TermCriteria::COUNT, 32, 0.001)
-		);
-
-		cv::drawChessboardCorners
-		(
-			out,
-			chessboardPatternSize,
-			*foundChessboardCorners,
-			true
-		);
-	}
+	if (mCalibrationHandler)
+		return mCalibrationHandler(camera, in, out);
 	else
-		foundChessboardCorners = nullopt;
+		return false;
 }

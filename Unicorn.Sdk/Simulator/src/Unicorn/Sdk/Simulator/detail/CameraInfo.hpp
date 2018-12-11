@@ -61,15 +61,30 @@ namespace Unicorn::Sdk::Simulator
 			return mFov;
 		}
 
+		enum class CameraOrientation :
+			uint8_t
+		{
+			Identity		= 0,
+			_90DegreesCc	= 1,
+			_180DegreesCc	= 2,
+			_270DegreesCc	= 3,
+		};
+
 		class CameraInfo
 		{
 			friend Viewers::ArCamera;
 
 			public:
-				CameraInfo(const Utils::Text::utf8 &devicePath, const std::filesystem::path &profilePath);
+				CameraInfo
+				(
+					const Utils::Text::utf8 &devicePath,
+					const std::filesystem::path &profilePath,
+					CameraOrientation orientation
+				);
 			private:
 				Utils::Text::utf8 mDevicePath;
 				CameraProfile mProfile;
+				CameraOrientation mOrientation;
 		};
 	}
 }

@@ -1,9 +1,13 @@
 #ifndef Unicorn_Sdk_Simulator_detail_CameraSetInfo_hpp
 #define Unicorn_Sdk_Simulator_detail_CameraSetInfo_hpp
 
+#include <filesystem>
 #include <optional>
+
 #include <Unicorn/Utils/Text/utf.hpp>
 #include <Unicorn/Utils/Math/Pose.hpp>
+
+#include <opencv2/core.hpp>
 
 #include "CameraInfo.hpp"
 
@@ -13,6 +17,7 @@ namespace Unicorn::Sdk::Simulator::detail
 	{
 		public:
 			CameraPlacement(const CameraPlacement &obj);
+			CameraPlacement(CameraPlacement &&obj);
 			CameraPlacement(std::unique_ptr<CameraInfo> &&cameraInfo, const Utils::Math::Pose &pose);
 
 			const CameraInfo &GetCameraInfo() const;
@@ -42,6 +47,14 @@ namespace Unicorn::Sdk::Simulator::detail
 				std::unique_ptr<CameraPlacement> &&monoPlacement,
 				std::unique_ptr<CameraPlacement> &&leftPlacement,
 				std::unique_ptr<CameraPlacement> &&rightPlacement
+			);
+
+			CameraSetInfo
+			(
+				const std::filesystem::path &profilePath,
+				std::unique_ptr<CameraInfo> &&monoInfo,
+				std::unique_ptr<CameraInfo> &&leftInfo,
+				std::unique_ptr<CameraInfo> &&rightInfo
 			);
 
 			const std::optional<CameraPlacement> &GetMonoPlacement() const;

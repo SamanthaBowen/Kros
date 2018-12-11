@@ -1,6 +1,7 @@
 #ifndef Unicorn_Sdk_Simulator_Viewers_ArCameraSet_hpp
 #define Unicorn_Sdk_Simulator_Viewers_ArCameraSet_hpp
 
+#include <unordered_map>
 #include <Unicorn/Xr/MovableEntity.hpp>
 
 #include "ArCamera.hpp"
@@ -13,10 +14,16 @@ namespace Unicorn::Sdk::Simulator::Viewers
 	class ArCameraSet :
 		public Xr::MovableEntity
 	{
+		friend class Viewers::ArCamera;
+
 		public:
 			ArCameraSet(std::unique_ptr<detail::CameraSetInfo> &&info);
 
-			void SetFindsChessboard(bool findsChessboard);
+			ArCamera *GetMonoCamera() const;
+			ArCamera *GetLeftCamera() const;
+			ArCamera *GetRightCamera() const;
+
+			void SetCalibrationHandler(std::function<bool(ArCamera &camera, cv::UMat &in, cv::UMat &out)> &&handler);
 
 			void Update();
 			void PrepareForRendering(StereoChannel channel);
@@ -27,9 +34,10 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::unique_ptr<ArCamera> mLeft;
 			std::unique_ptr<ArCamera> mRight;
 
-			std::unique_ptr<ArCamera> CreateCameraUnowned(const std::optional<detail::CameraPlacement> &cameraPlacement);
+			std::function<bool(ArCamera &camera, cv::UMat &in, cv::UMat &out)> mCalibrationHandler;
 
-			void FindChessboard(ArCamera &camera, cv::UMat &in, cv::UMat &out);
+			std::unique_ptr<ArCamera> CreateCameraUnowned(const std::optional<detail::CameraPlacement> &cameraPlacement);
+			bool HandleCalibration(ArCamera &camera, cv::UMat &in, cv::UMat &out);
 	};
 }
 

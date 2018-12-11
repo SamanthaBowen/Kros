@@ -53,23 +53,7 @@ namespace Unicorn::Sdk::Simulator
 				using Angle = boost::units::quantity<boost::units::si::plane_angle>;
 				using Density = decltype(1.0 / std::declval<Angle>());
 
-				enum class Orientation :
-					uint8_t
-				{
-					Identity		= 0,
-					_90DegreesCc	= 1,
-					_180DegreesCc	= 2,
-					_270DegreesCc	= 3,
-				};
-
-				ArCamera(const detail::CameraInfo &info);
-
-				ArCamera
-				(
-					const Utils::Text::utf8 &cameraPath,
-					const detail::CameraProfile &profile,
-					Orientation orientation = Orientation::Identity
-				);
+				using Orientation = detail::CameraOrientation;
 
 				virtual ~ArCamera() override;
 
@@ -84,14 +68,12 @@ namespace Unicorn::Sdk::Simulator
 					MJPG	= 0x47'50'4A'4D,
 				};
 
+				ArCameraSet *mCameraSet;
 				std::unique_ptr<detail::CameraProfile> mProfile;
 				// TODO: Use ICC Profile
 				std::unique_ptr<cv::VideoCapture> mVideo;
 				ColorEncoding mColorEncoding;
 				Orientation mOrientation;
-
-				std::function<void(cv::UMat &in, cv::UMat &out)> mCalibrationHandler;
-				std::optional<std::vector<cv::Point2f>> mFoundChessboardCorners;
 
 				std::unique_ptr<cv::UMat> mFrameRaw;
 				std::unique_ptr<cv::UMat> mFrameBgrDistorted;
@@ -117,6 +99,16 @@ namespace Unicorn::Sdk::Simulator
 
 				cv::Mat mUndistortMap1;
 				cv::Mat mUndistortMap2;
+
+				ArCamera(ArCameraSet *cameraSet, const detail::CameraInfo &info);
+
+				ArCamera
+				(
+					ArCameraSet *cameraSet,
+					const Utils::Text::utf8 &cameraPath,
+					const detail::CameraProfile &profile,
+					Orientation orientation
+				);
 
 				void SetupOverlay();
 				void UpdateUndistortMaps();

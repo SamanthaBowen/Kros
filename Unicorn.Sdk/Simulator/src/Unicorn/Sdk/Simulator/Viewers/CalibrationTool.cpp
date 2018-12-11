@@ -1,4 +1,11 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include "CalibrationTool.hpp"
+
+#include <opencv2/core/ocl.hpp>
+#include <opencv2/imgproc.hpp>
+#include <opencv2/videoio.hpp>
+#include <opencv2/calib3d.hpp>
 
 #include <OgreCamera.h>
 #include <OgreSceneManager.h>
@@ -6,6 +13,7 @@
 #include <OgreRenderWindow.h>
 
 using namespace std;
+using namespace std::placeholders;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
@@ -15,17 +23,53 @@ using namespace Unicorn::Xr::Widgets::Features;
 
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
+const cv::Size2i CalibrationTool::ChessboardPatternSize(6, 7);
+const cv::Size2d CalibrationTool::ChessboardSquareSizeInMeters(0.027, 0.027);
+
+vector<cv::Point3f> CalibrationTool::GenerateChessboardCornersObj()
+{
+	vector<cv::Point3f> corners;
+	corners.reserve(ChessboardPatternSize.width * ChessboardPatternSize.height);
+
+	for (int y = 0; y < ChessboardPatternSize.height; ++y)
+	{
+		for (int x = 0; x < ChessboardPatternSize.width; ++x)
+		{
+			corners.emplace_back
+			(
+				x*ChessboardSquareSizeInMeters.width,
+				y*ChessboardSquareSizeInMeters.height,
+				0
+			);
+		}
+	}
+
+	return corners;
+}
+
+const vector<cv::Point3f> CalibrationTool::ChessboardCornersObj(GenerateChessboardCornersObj());
+
 CalibrationTool::CalibrationTool
 (
 	Ogre::RenderWindow *window,
+	OIS::InputManager* inputManager,
 	unique_ptr<ArCameraSet> arCameraSet
 ) :
 	mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mWindow(window),
+	mInputManager(inputManager),
 	mCamera(GetSceneNode()->getCreator()->createCamera("Camera"))
 {
+	mKeyboard = static_cast<OIS::Keyboard*>(mInputManager->createInputObject(OIS::OISKeyboard, true));
+	mKeyboard->setGrab(false);
+	mKeyboard->capture();
+	mKeyboard->setEventCallback(this);
+
 	if (mArCameraSet)
-		mArCameraSet->SetFindsChessboard(true);
+	{
+		std::function<bool(ArCamera &camera, cv::UMat &in, cv::UMat &out)> handler = bind(&CalibrationTool::FindChessboard, this, _1, _2, _3);
+		mArCameraSet->SetCalibrationHandler(move(handler));
+	}
 
 	mCamera->setNearClipDistance(0.001);
 
@@ -68,8 +112,15 @@ CalibrationTool::CalibrationTool
 	);
 }
 
+CalibrationTool::~CalibrationTool()
+{
+	mKeyboard->setEventCallback(nullptr);
+}
+
 void CalibrationTool::Update()
 {
+	mKeyboard->capture();
+
 	mArCameraSet->Update();
 
 	mArCameraSet->PrepareForRendering(StereoChannel::Left);
@@ -95,4 +146,147 @@ shared_ptr<TextCaret> CalibrationTool::ConsiderCaret
 )
 {
 	return nullptr;
+}
+
+bool CalibrationTool::FindChessboard(ArCamera &camera, cv::UMat &in, cv::UMat &out)
+{
+	// std::unordered_map<...>::operator[] inserts if not found.
+	auto &foundChessboardCorners = mChessboardCorners[&camera];
+
+	if (!foundChessboardCorners)
+		foundChessboardCorners.emplace();
+
+	if
+	(
+		cv::findChessboardCorners
+		(
+			in,
+			ChessboardPatternSize,
+			*foundChessboardCorners,
+			cv::CALIB_CB_ADAPTIVE_THRESH |
+			cv::CALIB_CB_NORMALIZE_IMAGE |
+			cv::CALIB_CB_FAST_CHECK
+		)
+	)
+	{
+		in.copyTo(out);
+
+		cv::Mat frameGray;
+		cv::cvtColor(in, frameGray, cv::COLOR_BGR2GRAY);
+
+		cv::cornerSubPix
+		(
+			frameGray,
+			*foundChessboardCorners,
+			cv::Size2i(11, 11),
+			cv::Size2i(-1, -1),
+			cv::TermCriteria(cv::TermCriteria::EPS + cv::TermCriteria::COUNT, 32, 0.001)
+		);
+
+		cv::drawChessboardCorners
+		(
+			out,
+			ChessboardPatternSize,
+			*foundChessboardCorners,
+			true
+		);
+
+		return true;
+	}
+	else
+	{
+		foundChessboardCorners = nullopt;
+		return false;
+	}
+}
+
+void CalibrationTool::RecordPoints()
+{
+	//const auto monoCamera = mArCameraSet->GetMonoCamera();
+	const auto leftCamera = mArCameraSet->GetLeftCamera();
+	const auto rightCamera = mArCameraSet->GetRightCamera();
+	//const auto leftCamera = monoCamera;
+	//const auto rightCamera = monoCamera;
+
+	cout << endl;
+
+	if (leftCamera && rightCamera)
+	{
+		const auto &cornersLeftImg = mChessboardCorners[leftCamera];
+		const auto &cornersRightImg = mChessboardCorners[rightCamera];
+
+		cv::Matx33d rotation;
+		cv::Vec3d translation;
+		cv::Matx33d essential;
+		cv::Matx33d fundamental;
+
+		if (cornersLeftImg && cornersRightImg)
+		{
+			mObjectPoints.push_back(ChessboardCornersObj);
+			mImageLeftPoints.push_back(*cornersLeftImg);
+			mImageRightPoints.push_back(*cornersRightImg);
+
+			cout << "POINTS RECORDED" << endl;
+
+			cv::Mat camLMat = cv::Mat_<double>::eye(3, 3);
+			cv::Mat camRMat = cv::Mat_<double>::eye(3, 3);
+			cv::Mat camLDistcoefs = cv::Mat(cv::Vec4d::zeros());
+			cv::Mat camRDistcoefs = cv::Mat(cv::Vec4d::zeros());
+
+			double result =
+				cv::stereoCalibrate
+				(
+					mObjectPoints,
+					mImageLeftPoints,
+					mImageRightPoints,
+					camLMat, camLDistcoefs,
+					camRMat, camRDistcoefs,
+					cv::Size2i(1920, 1080), // This value should be unused since it is only for calculated the intrinsic matrix.
+					rotation,
+					translation,
+					essential,
+					fundamental,
+					cv::CALIB_FIX_INTRINSIC,
+					cv::TermCriteria(cv::TermCriteria::EPS + cv::TermCriteria::COUNT, 32, 0.001)
+				);
+
+			cout << "RMS?:        " << result << endl;
+			cout << "Translation: " << translation << endl;
+			cout << "Rotation:    " << rotation << endl;
+
+			cv::FileStorage fs("ArCameraSet.xml", cv::FileStorage::WRITE);
+
+			fs << "translation" << translation;
+			fs << "rotation" << rotation;
+			fs << "essential" << essential;
+			fs.release();
+		}
+		else
+			cout << "CHESSBOARD NOT FOUND IN BOTH CAMERAS" << endl;
+	}
+	else
+		cout << "MISSING LEFT AND/OR RIGHT CAMERA" << endl;
+
+	cout << endl;
+}
+
+bool CalibrationTool::keyPressed(const OIS::KeyEvent &arg)
+{
+	switch (arg.key)
+	{
+		case OIS::KeyCode::KC_SPACE:
+		case OIS::KeyCode::KC_RETURN:
+		case OIS::KeyCode::KC_NUMPADENTER:
+			RecordPoints();
+			break;
+		default:
+			break;
+	}
+
+	return true;
+}
+
+bool CalibrationTool::keyReleased(const OIS::KeyEvent &arg)
+{
+	return true;
 }

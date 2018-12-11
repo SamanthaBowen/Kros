@@ -23,6 +23,8 @@
 #include "Unicorn/Sdk/Simulator/detail/ArOverlay.hpp"
 #include "Unicorn/Sdk/Simulator/detail/CameraInfo.hpp"
 
+#include "ArCameraSet.hpp"
+
 using namespace std;
 using namespace std::chrono;
 using namespace std::filesystem;
@@ -73,12 +75,13 @@ namespace
 	}
 }
 
-ArCamera::ArCamera(const detail::CameraInfo &info) :
-	ArCamera(info.mDevicePath, info.mProfile)
+ArCamera::ArCamera(ArCameraSet *cameraSet, const detail::CameraInfo &info) :
+	ArCamera(cameraSet, info.mDevicePath, info.mProfile, info.mOrientation)
 {
 }
 
-ArCamera::ArCamera(const utf8 &cameraPath, const CameraProfile &profile, Orientation orientation) :
+ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraProfile &profile, Orientation orientation) :
+	mCameraSet(cameraSet),
 	mProfile(make_unique<CameraProfile>(profile)),
 	mVideo(make_unique<cv::VideoCapture>(cameraPath, cv::CAP_V4L2)),
 	mOrientation(orientation),
@@ -92,7 +95,6 @@ ArCamera::ArCamera(const utf8 &cameraPath, const CameraProfile &profile, Orienta
 	mOverlay(nullptr)
 {
 	// TODO: Automatically get best mode.
-	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::UYVY), 1920, 1080, 60);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1920, 1080, 60);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::UYVY), 1280, 720, 60);
 	SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 30);
@@ -348,8 +350,6 @@ bool ArCamera::Retrieve()
 				break;
 		}
 
-
-
 		return true;
 	}
 	else
@@ -367,12 +367,8 @@ namespace
 
 void ArCamera::Update()
 {
-	if (mCalibrationHandler)
-	{
-		mFrameBgrUndistorted->copyTo(*mFrameMarked);
-		mCalibrationHandler(*mFrameBgrUndistorted, *mFrameMarked);
+	if (mCameraSet->HandleCalibration(*this, *mFrameBgrUndistorted, *mFrameMarked))
 		mFrameMarked->copyTo(*mBufferCvMapped);
-	}
 	else
 		mFrameBgrUndistorted->copyTo(*mBufferCvMapped);
 

@@ -264,8 +264,14 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents(CvDistortCoefSequence coe
 	throw invalid_argument("Invalid Enum Value");
 }
 
-CameraInfo::CameraInfo(const utf8 &devicePath, const path &profilePath) :
+CameraInfo::CameraInfo
+(
+	const utf8 &devicePath,
+	const path &profilePath,
+	CameraOrientation orientation
+) :
 	mDevicePath(devicePath),
-	mProfile(cv::FileStorage(profilePath.string(), cv::FileStorage::READ))
+	mProfile(cv::FileStorage(profilePath.string(), cv::FileStorage::READ)),
+	mOrientation(orientation)
 {
 }

@@ -3,6 +3,10 @@
 
 #include <OgreViewport.h>
 
+#include <OISEvents.h>
+#include <OISInputManager.h>
+#include <OISKeyboard.h>
+
 #include <Unicorn/Xr/Viewer.hpp>
 
 #include "ArCameraSet.hpp"
@@ -10,16 +14,17 @@
 namespace Unicorn::Sdk::Simulator::Viewers
 {
 	class CalibrationTool :
-		public Xr::Viewer
+		public Xr::Viewer, private OIS::KeyListener
 	{
 		public:
 			CalibrationTool
 			(
 				Ogre::RenderWindow *window,
+				OIS::InputManager* inputManager,
 				std::unique_ptr<ArCameraSet> arCameraSet
 			);
 
-			virtual ~CalibrationTool() = default;
+			virtual ~CalibrationTool();
 
 			virtual void Update() override;
 			virtual double GetAverageFps() override; // TODO: Should be Framerate : frequency, not Fps : raw float.
@@ -30,12 +35,32 @@ namespace Unicorn::Sdk::Simulator::Viewers
 				const boost::qvm::vec<Xr::Geometry::Length, 3> &relativePosition
 			) override;
 		private:
+			static const cv::Size2i ChessboardPatternSize;
+			static const cv::Size2d ChessboardSquareSizeInMeters;
+			static const std::vector<cv::Point3f> ChessboardCornersObj;
+
+			static std::vector<cv::Point3f> GenerateChessboardCornersObj();
+
 			std::unique_ptr<ArCameraSet> mArCameraSet;
 
 			Ogre::RenderWindow *mWindow;
+			OIS::InputManager* mInputManager;
+			OIS::Keyboard* mKeyboard;
+
 			Ogre::Camera *mCamera;
 			std::unique_ptr<Ogre::Viewport> mViewportLeft;
 			std::unique_ptr<Ogre::Viewport> mViewportRight;
+
+			std::unordered_map<ArCamera*, std::optional<std::vector<cv::Point2f>>> mChessboardCorners;
+			std::vector<std::vector<cv::Point3f>> mObjectPoints;
+			std::vector<std::vector<cv::Point2f>> mImageLeftPoints;
+			std::vector<std::vector<cv::Point2f>> mImageRightPoints;
+
+			bool FindChessboard(ArCamera &camera, cv::UMat &in, cv::UMat &out);
+			void RecordPoints();
+
+			virtual bool keyPressed(const OIS::KeyEvent &arg) override;
+			virtual bool keyReleased(const OIS::KeyEvent &arg) override;
 	};
 }
 

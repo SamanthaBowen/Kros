@@ -7,6 +7,7 @@ using namespace std;
 using namespace std::filesystem;
 
 using namespace boost::qvm;
+using namespace boost::units;
 
 using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Sdk::Simulator::detail;
@@ -64,8 +65,14 @@ CameraSetInfo::CameraSetInfo
 {
 	cv::FileStorage calibrationFile(profilePath.string(), cv::FileStorage::READ);
 
+	cv::Matx33d essential;
 	cv::Vec3d translation;
 	cv::Matx33d rotation;
+
+	if (!calibrationFile["essential"].isNone())
+		calibrationFile["essential"] >> essential;
+	else
+		throw invalid_argument("Missing Essential Matrix");
 
 	if (!calibrationFile["translation"].isNone())
 		calibrationFile["translation"] >> translation;
@@ -77,10 +84,10 @@ CameraSetInfo::CameraSetInfo
 	else
 		throw invalid_argument("Missing Rotation Matrix");
 
-	Pose rightPose2 = ToXrPose(translation, rotation);
+	Pose rightPose2 = ToXrPose(ToOgre(translation, rotation).inverse());
 	normalize(rightPose2.Orientation);
 
-	const auto rightPosition = inverse(rightPose2.Orientation)*(rightPose2.Position/2);
+	const auto rightPosition = rightPose2.Position/2;
 	const auto &rightOrientationAxis = vec<double, 3> { X(rightPose2.Orientation), Y(rightPose2.Orientation), Z(rightPose2.Orientation) };
 	const auto rightOrientationAngle = acos(S(rightPose2.Orientation)); // (2*acos(S(rightPose2.Orientation)))/2;
 
@@ -88,11 +95,13 @@ CameraSetInfo::CameraSetInfo
 	const auto leftPose = Pose(-rightPosition, normalized(rot_quat(rightOrientationAxis, -rightOrientationAngle)));
 	const auto rightPose = Pose(rightPosition, normalized(rot_quat(rightOrientationAxis, rightOrientationAngle)));
 
+	//cout << "Mono Focal Length X: " << X(monoInfo->GetProfile().GetFocalLengths())/si::meters << "m" << endl;
+
 	cout << "Mono Pose: " << to_string(monoPose) << endl;
 	cout << "Left Pose: " << to_string(leftPose) << endl;
 	cout << "Right Pose: " << to_string(rightPose) << endl;
 
 	MakeCameraPlacement(move(monoInfo), monoPose, mMono);
-	MakeCameraPlacement(move(monoInfo), leftPose, mLeft);
-	MakeCameraPlacement(move(monoInfo), rightPose, mRight);
+	MakeCameraPlacement(move(leftInfo), leftPose, mLeft);
+	MakeCameraPlacement(move(rightInfo), rightPose, mRight);
 }

@@ -41,6 +41,7 @@ namespace Unicorn::Sdk::Simulator
 				CameraProfile(); // TODO: Document that this is a fallback profile.
 				CameraProfile(const cv::FileStorage &calibrationFile);
 
+				boost::qvm::vec<Length, 2> GetFocalLengths() const;
 				const boost::qvm::vec<Angle, 2> &GetFov() const;
 
 				cv::Mat GenerateCvCameraMatrix(boost::qvm::vec<uint32_t, 2> sizeInPixels) const;
@@ -55,11 +56,6 @@ namespace Unicorn::Sdk::Simulator
 
 				boost::qvm::vec<Angle, 2> mFov;	// 2*atan( (Sensor Size/Focal Length) / 2 )
 		};
-
-		inline const boost::qvm::vec<CameraProfile::Angle, 2> &CameraProfile::GetFov() const
-		{
-			return mFov;
-		}
 
 		enum class CameraOrientation :
 			uint8_t
@@ -81,11 +77,28 @@ namespace Unicorn::Sdk::Simulator
 					const std::filesystem::path &profilePath,
 					CameraOrientation orientation
 				);
+
+				const CameraProfile &GetProfile() const;
 			private:
 				Utils::Text::utf8 mDevicePath;
 				CameraProfile mProfile;
 				CameraOrientation mOrientation;
 		};
+
+		inline boost::qvm::vec<CameraProfile::Length, 2> CameraProfile::GetFocalLengths() const
+		{
+			return { Length::from_value(X(mFocalLengths)), Length::from_value(Y(mFocalLengths)) };
+		}
+
+		inline const boost::qvm::vec<CameraProfile::Angle, 2> &CameraProfile::GetFov() const
+		{
+			return mFov;
+		}
+
+		inline const CameraProfile &CameraInfo::GetProfile() const
+		{
+			return mProfile;
+		}
 	}
 }
 

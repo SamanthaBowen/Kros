@@ -55,6 +55,7 @@ CalibrationTool::CalibrationTool
 	OIS::InputManager* inputManager,
 	unique_ptr<ArCameraSet> arCameraSet
 ) :
+	mCurrentState(State::NotFinding),
 	mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mWindow(window),
 	mInputManager(inputManager),
@@ -123,6 +124,12 @@ void CalibrationTool::Update()
 
 	mArCameraSet->Update();
 
+	if ((mCurrentState & State::Recording) == State::Recording)
+	{
+		RecordPoints();
+		//mCurrentState = State::Finding;
+	}
+
 	mArCameraSet->PrepareForRendering(StereoChannel::Left);
 	mViewportLeft->update();
 	mArCameraSet->PrepareForRendering(StereoChannel::Right);
@@ -158,6 +165,7 @@ bool CalibrationTool::FindChessboard(ArCamera &camera, cv::UMat &in, cv::UMat &o
 
 	if
 	(
+		bool(mCurrentState & State::Finding) and
 		cv::findChessboardCorners
 		(
 			in,
@@ -274,10 +282,28 @@ bool CalibrationTool::keyPressed(const OIS::KeyEvent &arg)
 {
 	switch (arg.key)
 	{
+		case OIS::KeyCode::KC_UP:
+			mCurrentState = State::NotFinding;
+			break;
+		case OIS::KeyCode::KC_DOWN:
+			mCurrentState = State::Finding;
+			break;
 		case OIS::KeyCode::KC_SPACE:
 		case OIS::KeyCode::KC_RETURN:
 		case OIS::KeyCode::KC_NUMPADENTER:
-			RecordPoints();
+			switch (mCurrentState)
+			{
+				case State::NotFinding:
+					mCurrentState = State::Finding;
+					break;
+				case State::Finding:
+					mCurrentState = State::Recording;
+					break;
+				case State::Recording:
+				default:
+					mCurrentState = State::NotFinding;
+					break;
+			}
 			break;
 		default:
 			break;

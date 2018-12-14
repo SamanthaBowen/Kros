@@ -35,11 +35,23 @@ namespace Unicorn::Sdk::Simulator::Viewers
 				const boost::qvm::vec<Xr::Geometry::Length, 3> &relativePosition
 			) override;
 		private:
+			enum class State :
+				uint8_t
+			{
+				NotFinding	= 0,
+				Finding		= 1,
+				Recording	= 3,
+			};
+
+			friend State operator &(State, State);
+
 			static const cv::Size2i ChessboardPatternSize;
 			static const cv::Size2d ChessboardSquareSizeInMeters;
 			static const std::vector<cv::Point3f> ChessboardCornersObj;
 
 			static std::vector<cv::Point3f> GenerateChessboardCornersObj();
+
+			State mCurrentState;
 
 			std::unique_ptr<ArCameraSet> mArCameraSet;
 
@@ -62,6 +74,11 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			virtual bool keyPressed(const OIS::KeyEvent &arg) override;
 			virtual bool keyReleased(const OIS::KeyEvent &arg) override;
 	};
+
+	inline CalibrationTool::State operator &(CalibrationTool::State lhs, CalibrationTool::State rhs)
+	{
+		return CalibrationTool::State(uint8_t(lhs) & uint8_t(rhs));
+	}
 }
 
 #endif

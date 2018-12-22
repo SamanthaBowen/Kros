@@ -4,21 +4,18 @@
 #include <filesystem>
 #include <future>
 #include <memory>
+
 #include <opencv2/core.hpp>
+#include <opencv2/videoio.hpp>
+
 #include <Unicorn/Xr/MovableEntity.hpp>
 
 #include "Unicorn/Sdk/Simulator/detail/CameraInfo.hpp"
+#include "Unicorn/Sdk/Simulator/detail/InteropTexture.hpp"
 
 namespace cv
 {
 	class UMat;
-	class VideoCapture;
-
-	namespace ogl
-	{
-		class Buffer;
-		class Texture2D;
-	}
 }
 
 namespace Ogre
@@ -55,8 +52,6 @@ namespace Unicorn::Sdk::Simulator
 
 				using Orientation = detail::CameraOrientation;
 
-				virtual ~ArCamera() override;
-
 				void Update();
 				void PrepareForRendering(bool overlayVisible);
 			private:
@@ -69,30 +64,31 @@ namespace Unicorn::Sdk::Simulator
 				};
 
 				ArCameraSet *mCameraSet;
-				std::unique_ptr<detail::CameraProfile> mProfile;
+				std::unique_ptr<detail::CameraInfo> mInfo;
 				// TODO: Use ICC Profile
 				std::unique_ptr<cv::VideoCapture> mVideo;
 				ColorEncoding mColorEncoding;
-				Orientation mOrientation;
 
-				std::unique_ptr<cv::UMat> mFrameRaw;
-				std::unique_ptr<cv::UMat> mFrameBgrDistorted;
+				// TODO: Optionally share raw and distorted to save space.
+				std::shared_ptr<cv::UMat> mFrameRaw;
+				std::shared_ptr<cv::UMat> mFrameBgrDistorted;
 				std::unique_ptr<cv::UMat> mFrameBgrUndistorted;
+				std::unique_ptr<cv::UMat> mFrameGray;
 				std::unique_ptr<cv::UMat> mFrameMarked;
 				boost::qvm::vec<size_t, 2> mFrameRawSize;
 				boost::qvm::vec<size_t, 2> mFrameSize;
+
+				std::unique_ptr<cv::UMat> mDisparityRaw;
+				std::unique_ptr<cv::UMat> mDisparity;
 
 				std::shared_ptr<Ogre::Material> mMaterial;
 				Ogre::Pass *mMaterialPass0;
 
 				Ogre::TextureUnitState *mTextureColorState;
-				std::shared_ptr<Ogre::Texture> mTexture;
-				std::unique_ptr<cv::ogl::Texture2D> mTextureCv;
-				std::unique_ptr<cv::ogl::Buffer> mBufferCv;
-				std::unique_ptr<cv::UMat> mBufferCvMapped;
+				detail::InteropTexture mTextureColor;
 
 				Ogre::TextureUnitState *mTextureDepthState;
-				std::shared_ptr<Ogre::Texture> mTextureDepth;
+				detail::InteropTexture mTextureDepth;
 
 				//std::shared_ptr<Xr::detail::Parts::Proxy> mProxy;
 				detail::ArOverlay *mOverlay;
@@ -100,18 +96,21 @@ namespace Unicorn::Sdk::Simulator
 				cv::Mat mUndistortMap1;
 				cv::Mat mUndistortMap2;
 
-				ArCamera(ArCameraSet *cameraSet, const detail::CameraInfo &info);
+				ArCamera
+				(
+					ArCameraSet *cameraSet,
+					const detail::CameraInfo &info
+				);
 
 				ArCamera
 				(
 					ArCameraSet *cameraSet,
 					const Utils::Text::utf8 &cameraPath,
-					const detail::CameraProfile &profile,
-					Orientation orientation
+					const detail::CameraInfo &info
 				);
 
 				void SetupOverlay();
-				void UpdateUndistortMaps();
+				void UpdateUndistortRectifyMap(cv::InputArray &stereoR = cv::noArray());
 
 				bool Grab();
 				bool Retrieve();

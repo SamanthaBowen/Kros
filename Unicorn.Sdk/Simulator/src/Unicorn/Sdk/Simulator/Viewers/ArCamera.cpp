@@ -4,24 +4,22 @@
 
 #include <opencv2/core/opengl.hpp>
 #include <opencv2/imgproc.hpp>
-#include <opencv2/videoio.hpp>
 #include <opencv2/calib3d.hpp>
 
 #include <OgreHardwarePixelBuffer.h>
 #include <OgreMaterial.h>
 #include <OgreMaterialManager.h>
 #include <OgreSceneNode.h>
-#include <OgreTexture.h>
 #include <OgreTextureManager.h>
 #include <OgreTechnique.h>
 #include <OgrePass.h>
-#include <OgreGL3PlusTexture.h>
 
 #include <Unicorn/Aux/Graphics/Colors/Bgr.hpp>
 #include <Unicorn/Xr/detail/Parts/Proxy.hpp>
 
 #include "Unicorn/Sdk/Simulator/detail/ArOverlay.hpp"
 #include "Unicorn/Sdk/Simulator/detail/CameraInfo.hpp"
+#include "Unicorn/Sdk/Simulator/detail/InteropTexture.hpp"
 
 #include "ArCameraSet.hpp"
 
@@ -76,19 +74,20 @@ namespace
 }
 
 ArCamera::ArCamera(ArCameraSet *cameraSet, const detail::CameraInfo &info) :
-	ArCamera(cameraSet, info.mDevicePath, info.mProfile, info.mOrientation)
+	ArCamera(cameraSet, info.mDevicePath, info)
 {
 }
 
-ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraProfile &profile, Orientation orientation) :
+ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraInfo &info) :
 	mCameraSet(cameraSet),
-	mProfile(make_unique<CameraProfile>(profile)),
+	mInfo(make_unique<CameraInfo>(info)),
 	mVideo(make_unique<cv::VideoCapture>(cameraPath, cv::CAP_V4L2)),
-	mOrientation(orientation),
-	mFrameRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	mFrameBgrDistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	mFrameRaw(make_shared<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	mFrameGray(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameMarked(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	mDisparityRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	mDisparity(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mMaterialPass0(nullptr),
 	mTextureColorState(nullptr),
 	mTextureDepthState(nullptr),
@@ -107,8 +106,10 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraP
 		case ColorEncoding::UYVY:
 		case ColorEncoding::YUYV:
 			mVideo->set(cv::CAP_PROP_CONVERT_RGB, false);
+			mFrameBgrDistorted = make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY);
 			break;
 		case ColorEncoding::MJPG:
+			mFrameBgrDistorted = mFrameRaw;
 			break;
 	}
 
@@ -118,7 +119,7 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraP
 			size_t(mVideo->get(cv::CAP_PROP_FRAME_HEIGHT))
 		};
 
-	if ((uint8_t(mOrientation) % 2) == 0)
+	if ((uint8_t(mInfo->GetOrientation()) % 2) == 0)
 		mFrameSize = mFrameRawSize;
 	else
 	{
@@ -129,10 +130,10 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraP
 			};
 	}
 
-	mTexture =
+	mTextureColor =
 		Ogre::TextureManager::getSingleton().createManual
 		(
-			"Unicorn_Sdk_Simulator_" + std::to_string(uint64_t(&mTexture)),
+			"Unicorn_Sdk_Simulator_" + std::to_string(uint64_t(&mTextureColor)),
 			Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
 			Ogre::TEX_TYPE_2D,
 			X(mFrameSize), Y(mFrameSize),
@@ -153,55 +154,9 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraP
 			Ogre::TextureUsage::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE
 		);
 
-	if (const auto textureOgl = dynamic_pointer_cast<Ogre::GL3PlusTexture>(mTexture))
-	{
-		mTextureCv =
-			make_unique<cv::ogl::Texture2D>
-			(
-				cv::Size(X(mFrameSize), Y(mFrameSize)),
-				cv::ogl::Texture2D::Format::RGB,
-				textureOgl->getGLID(),
-				false
-			);
+	mTextureDepth.GetOpencvUMat() = cv::Scalar(0);
 
-		mBufferCv =
-			make_unique<cv::ogl::Buffer>
-			(
-				cv::Size(X(mFrameSize), Y(mFrameSize)),
-				CV_8UC3,
-				cv::ogl::Buffer::Target::PIXEL_UNPACK_BUFFER,
-				true
-			);
-
-		mBufferCvMapped = make_unique<cv::UMat>();
-		*mBufferCvMapped = cv::ogl::mapGLBuffer(*mBufferCv, cv::AccessFlag::ACCESS_WRITE);
-	}
-	else
-		throw runtime_error("Unicorn Simulator must be started using OpenGL 3+.");
-
-	const float maxDepth = nextafter(1.0f, 0.0f);
-
-	const auto textureDepthBuffer = mTextureDepth->getBuffer();
-	textureDepthBuffer->lock(Ogre::HardwareBuffer::HBL_DISCARD);
-	const auto &pixelBox = textureDepthBuffer->getCurrentLock();
-
-	if (!pixelBox.isConsecutive())
-		throw logic_error("Internal Unicorn Error: Non-consecutive pixel box not supported.");
-
-	float *const pixelsBegin = reinterpret_cast<float*>(pixelBox.data);
-	float *const pixelsEnd = pixelsBegin + X(mFrameSize) * Y(mFrameSize);
-	for (float *pixel = pixelsBegin; pixel != pixelsEnd; ++pixel)
-		*pixel = maxDepth;
-
-	textureDepthBuffer->unlock();
-
-	UpdateUndistortMaps();
-}
-
-ArCamera::~ArCamera()
-{
-	if (mBufferCvMapped)
-		cv::ogl::unmapGLBuffer(*mBufferCvMapped);
+	UpdateUndistortRectifyMap();
 }
 
 void ArCamera::SetupOverlay()
@@ -227,10 +182,10 @@ void ArCamera::SetupOverlay()
 	mMaterialPass0->setVertexProgram("Ar_v");
 	mMaterialPass0->setFragmentProgram("Ar_f");
 
-	const auto &fov = mProfile->GetFov();
+	const auto &fov = mInfo->GetProfile().GetFov();
 	Ogre::Vector2 tanHalfFov;
 
-	if ((uint8_t(mOrientation) % 2) == 0)
+	if ((uint8_t(mInfo->GetOrientation()) % 2) == 0)
 	{
 		tanHalfFov =
 			Ogre::Vector2
@@ -260,35 +215,37 @@ void ArCamera::SetupOverlay()
 
 	mOverlay->SetMaterial(mMaterial);
 
-	mTextureColorState->setTexture(mTexture);
-	mTextureDepthState->setTexture(mTextureDepth);
+	mTextureColorState->setTexture(mTextureColor.GetOgreTexture());
+	mTextureDepthState->setTexture(mTextureDepth.GetOgreTexture());
 }
 
-void ArCamera::UpdateUndistortMaps()
+void ArCamera::UpdateUndistortRectifyMap(cv::InputArray &stereoR)
 {
-	auto cameraMatrix = mProfile->GenerateCvCameraMatrix(mFrameRawSize);
-	auto distortCoefs = mProfile->GenerateCvDistortionCoefficents(CameraProfile::CvDistortCoefSequence::K2P2K6S4Tau2);
+	auto cameraMatrix = mInfo->GenerateCvCameraMatrix(mFrameSize);
+	auto distortCoefs = mInfo->GenerateCvDistortionCoefficents(CameraProfile::CvDistortCoefSequence::K2P2K6S4Tau2);
 
 	cv::Mat newCameraMatrix;
 	newCameraMatrix =
 		cv::getOptimalNewCameraMatrix
 		(
 			cameraMatrix, distortCoefs,
-			cv::Size(X(mFrameRawSize), Y(mFrameRawSize)),
+			cv::Size(X(mFrameSize), Y(mFrameSize)),
 			0,
-			cv::Size(X(mFrameRawSize), Y(mFrameRawSize))
+			cv::Size(X(mFrameSize), Y(mFrameSize))
 		);
 
 	// TODO: cv::Matx (e.g. Matx33d) is amazing and we should use it more often.
+
+	// TODO: Any orientation except for Identity, will lead to slighly incorrect results. Fix this.
 
 	try
 	{
 		cv::initUndistortRectifyMap
 		(
 			cameraMatrix, distortCoefs,
-			cv::noArray(),
+			stereoR,
 			newCameraMatrix,
-			cv::Size(X(mFrameRawSize), Y(mFrameRawSize)),
+			cv::Size(X(mFrameSize), Y(mFrameSize)),
 			CV_32FC2,
 			mUndistortMap1,
 			mUndistortMap2
@@ -318,11 +275,26 @@ bool ArCamera::Retrieve()
 				cv::cvtColor(*mFrameRaw, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_YUYV);
 				break;
 			case ColorEncoding::MJPG:
-				//cv::cvtColor(*mFrameRaw, *mFrameBgrDistorted, cv::COLOR_BGR2BGR);
-				mFrameRaw->copyTo(*mFrameBgrDistorted);
+				if (mFrameRaw != mFrameBgrDistorted)
+					mFrameRaw->copyTo(*mFrameBgrDistorted);
 				break;
 			default:
 				throw logic_error("The given color encoding is not yet supported.");
+				break;
+		}
+
+		switch (mInfo->GetOrientation())
+		{
+			case Orientation::Identity:
+				break;
+			case Orientation::_90DegreesCc:
+				cv::rotate(*mFrameBgrDistorted, *mFrameBgrDistorted, cv::ROTATE_90_COUNTERCLOCKWISE);
+				break;
+			case Orientation::_180DegreesCc:
+				cv::rotate(*mFrameBgrDistorted, *mFrameBgrDistorted, cv::ROTATE_180);
+				break;
+			case Orientation::_270DegreesCc:
+				cv::rotate(*mFrameBgrDistorted, *mFrameBgrDistorted, cv::ROTATE_90_CLOCKWISE);
 				break;
 		}
 
@@ -334,21 +306,6 @@ bool ArCamera::Retrieve()
 		);
 
 		cv::flip(*mFrameBgrUndistorted, *mFrameBgrUndistorted, 0);
-
-		switch (mOrientation)
-		{
-			case Orientation::Identity:
-				break;
-			case Orientation::_90DegreesCc:
-				cv::rotate(*mFrameBgrUndistorted, *mFrameBgrUndistorted, cv::ROTATE_90_COUNTERCLOCKWISE);
-				break;
-			case Orientation::_180DegreesCc:
-				cv::rotate(*mFrameBgrUndistorted, *mFrameBgrUndistorted, cv::ROTATE_180);
-				break;
-			case Orientation::_270DegreesCc:
-				cv::rotate(*mFrameBgrUndistorted, *mFrameBgrUndistorted, cv::ROTATE_90_CLOCKWISE);
-				break;
-		}
 
 		return true;
 	}
@@ -367,12 +324,18 @@ namespace
 
 void ArCamera::Update()
 {
-	if (mCameraSet->HandleCalibration(*this, *mFrameBgrUndistorted, *mFrameMarked))
-		mFrameMarked->copyTo(*mBufferCvMapped);
-	else
-		mFrameBgrUndistorted->copyTo(*mBufferCvMapped);
+	auto &colorOcvMat = mTextureColor.GetOpencvUMat();
 
-	mTextureCv->copyFrom(*mBufferCv);
+	if (mCameraSet->HandleCalibration(*this, *mFrameBgrUndistorted, *mFrameMarked))
+		mFrameMarked->copyTo(colorOcvMat);
+	else
+		mFrameBgrUndistorted->copyTo(colorOcvMat);
+
+	auto &depthOcvMat = mTextureDepth.GetOpencvUMat();
+	mDisparity->copyTo(depthOcvMat);
+
+	mTextureColor.CopyOpencvToOgre();
+	mTextureDepth.CopyOpencvToOgre();
 
 	if (!mOverlay)
 		SetupOverlay();

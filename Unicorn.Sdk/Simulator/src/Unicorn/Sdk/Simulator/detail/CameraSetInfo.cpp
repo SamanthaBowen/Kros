@@ -40,7 +40,9 @@ CameraSetInfo::CameraSetInfo
 ) :
 	mMono(monoPlacement ? make_optional(*monoPlacement) : nullopt),
 	mLeft(leftPlacement ? make_optional(*leftPlacement) : nullopt),
-	mRight(rightPlacement ? make_optional(*rightPlacement) : nullopt)
+	mRight(rightPlacement ? make_optional(*rightPlacement) : nullopt),
+	mStereoTranslation(0, 0, 0),
+	mStereoRotation(cv::Matx33d::eye())
 {
 }
 
@@ -66,8 +68,6 @@ CameraSetInfo::CameraSetInfo
 	cv::FileStorage calibrationFile(profilePath.string(), cv::FileStorage::READ);
 
 	cv::Matx33d essential;
-	cv::Vec3d translation;
-	cv::Matx33d rotation;
 
 	if (!calibrationFile["essential"].isNone())
 		calibrationFile["essential"] >> essential;
@@ -75,33 +75,43 @@ CameraSetInfo::CameraSetInfo
 		throw invalid_argument("Missing Essential Matrix");
 
 	if (!calibrationFile["translation"].isNone())
-		calibrationFile["translation"] >> translation;
+		calibrationFile["translation"] >> mStereoTranslation;
 	else
 		throw invalid_argument("Missing Translation Vector");
 
 	if (!calibrationFile["rotation"].isNone())
-		calibrationFile["rotation"] >> rotation;
+		calibrationFile["rotation"] >> mStereoRotation;
 	else
 		throw invalid_argument("Missing Rotation Matrix");
 
-	Pose rightPose2 = ToXrPose(ToOgre(translation, rotation).inverse());
+	Pose rightPose2 = ToXrPose(ToOgre(mStereoTranslation, mStereoRotation).inverse());
 	normalize(rightPose2.Orientation);
 
-	const auto rightPosition = rightPose2.Position/2;
 	const auto &rightOrientationAxis = vec<double, 3> { X(rightPose2.Orientation), Y(rightPose2.Orientation), Z(rightPose2.Orientation) };
 	const auto rightOrientationAngle = acos(S(rightPose2.Orientation)); // (2*acos(S(rightPose2.Orientation)))/2;
 
 	const auto monoPose = Pose();
-	const auto leftPose = Pose(-rightPosition, normalized(rot_quat(rightOrientationAxis, -rightOrientationAngle)));
-	const auto rightPose = Pose(rightPosition, normalized(rot_quat(rightOrientationAxis, rightOrientationAngle)));
-
-	//cout << "Mono Focal Length X: " << X(monoInfo->GetProfile().GetFocalLengths())/si::meters << "m" << endl;
-
-	cout << "Mono Pose: " << to_string(monoPose) << endl;
-	cout << "Left Pose: " << to_string(leftPose) << endl;
-	cout << "Right Pose: " << to_string(rightPose) << endl;
-
+	cout << "Mono Pose:  " << to_string(monoPose) << endl;
 	MakeCameraPlacement(move(monoInfo), monoPose, mMono);
-	MakeCameraPlacement(move(leftInfo), leftPose, mLeft);
-	MakeCameraPlacement(move(rightInfo), rightPose, mRight);
+
+	if (rightInfo)
+	{
+		// TODO: This compensation is probably wrong.
+		const auto rightPosition =
+			(rightPose2.Position/2) -
+				vec<Pose::Length, 3>
+				{
+					X(rightInfo->GetProfile().GetFocalLengths()) * sin(rightOrientationAngle/2),
+					Y(rightInfo->GetProfile().GetFocalLengths()) * sin(rightOrientationAngle/2),
+					Pose::Length::from_value(0)
+				};
+
+		const auto leftPose = Pose(-rightPosition, normalized(rot_quat(rightOrientationAxis, -rightOrientationAngle)));
+		const auto rightPose = Pose(rightPosition, normalized(rot_quat(rightOrientationAxis, rightOrientationAngle)));
+
+		cout << "Left Pose:  " << to_string(leftPose) << endl;
+		cout << "Right Pose: " << to_string(rightPose) << endl;
+		MakeCameraPlacement(move(leftInfo), leftPose, mLeft);
+		MakeCameraPlacement(move(rightInfo), rightPose, mRight);
+	}
 }

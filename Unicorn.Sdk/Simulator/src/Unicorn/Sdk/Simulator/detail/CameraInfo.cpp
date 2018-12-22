@@ -149,16 +149,52 @@ CameraProfile::CameraProfile(const cv::FileStorage &calibrationFile)
 	Y(mFov) = 2*atan(0.5/Y(mFocalLengths)) * si::radians;
 }
 
-cv::Mat CameraProfile::GenerateCvCameraMatrix(vec<uint32_t, 2> sizeInPixels) const
+cv::Mat CameraProfile::GenerateCvCameraMatrix
+(
+	vec<uint32_t, 2> sizeInPixels,
+	CameraOrientation orientation
+) const
 {
 	cv::Mat mat(3, 3, CV_64F);
 
-	mat.at<double>(0, 0) = X(mFocalLengths) * X(sizeInPixels);
+	double focalLengthX = X(mFocalLengths) * X(sizeInPixels);
+	double focalLengthY = Y(mFocalLengths) * Y(sizeInPixels);
+	double principalOffsetX = X(mPrincipalOffset) * X(sizeInPixels);
+	double principalOffsetY = Y(mPrincipalOffset) * Y(sizeInPixels);
+
+	switch (orientation)
+	{
+		case CameraOrientation::Identity:
+		case CameraOrientation::_180DegreesCc:
+			break;
+		case CameraOrientation::_90DegreesCc:
+		case CameraOrientation::_270DegreesCc:
+			swap(focalLengthX, focalLengthY);
+			swap(principalOffsetX, principalOffsetY);
+			throw logic_error("Sideways not yet supported.");
+			break;
+	}
+
+	switch (orientation)
+	{
+		case CameraOrientation::Identity:
+			break;
+		case CameraOrientation::_180DegreesCc:
+			principalOffsetX = X(sizeInPixels) - principalOffsetX;
+			principalOffsetY = Y(sizeInPixels) - principalOffsetY;
+			break;
+		case CameraOrientation::_90DegreesCc:
+		case CameraOrientation::_270DegreesCc:
+			throw logic_error("Sideways not yet supported.");
+
+	}
+
+	mat.at<double>(0, 0) = focalLengthX;
 	mat.at<double>(0, 1) = 0;
-	mat.at<double>(0, 2) = X(mPrincipalOffset) * X(sizeInPixels);
+	mat.at<double>(0, 2) = principalOffsetX;
 	mat.at<double>(1, 0) = 0;
-	mat.at<double>(1, 1) = Y(mFocalLengths) * Y(sizeInPixels);
-	mat.at<double>(1, 2) = Y(mPrincipalOffset) * Y(sizeInPixels);
+	mat.at<double>(1, 1) = focalLengthY;
+	mat.at<double>(1, 2) = principalOffsetY;
 	mat.at<double>(2, 0) = 0;
 	mat.at<double>(2, 1) = 0;
 	mat.at<double>(2, 2) = 1;
@@ -166,8 +202,17 @@ cv::Mat CameraProfile::GenerateCvCameraMatrix(vec<uint32_t, 2> sizeInPixels) con
 	return mat;
 }
 
-cv::Mat CameraProfile::GenerateCvDistortionCoefficents(CvDistortCoefSequence coefs) const
+cv::Mat CameraProfile::GenerateCvDistortionCoefficents
+(
+	CvDistortCoefSequence coefs,
+	CameraOrientation orientation
+) const
 {
+	// TODO: Use orientation here to?
+
+	const double radial0 = mRadialDistortionCoefs.at(0);
+	const double radial1 = mRadialDistortionCoefs.at(1);
+
 	switch (coefs)
 	{
 		case CvDistortCoefSequence::K2P2:
@@ -175,8 +220,8 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents(CvDistortCoefSequence coe
 				cv::Mat
 				(
 					{
-						mRadialDistortionCoefs.at(0),
-						mRadialDistortionCoefs.at(1),
+						radial0,
+						radial1,
 						X(mTangentalDistortionCoefs),
 						Y(mTangentalDistortionCoefs)
 					}
@@ -186,8 +231,8 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents(CvDistortCoefSequence coe
 				cv::Mat
 				(
 					{
-						mRadialDistortionCoefs.at(0),
-						mRadialDistortionCoefs.at(1),
+						radial0,
+						radial1,
 						mRadialDistortionCoefs.at(2),
 						mRadialDistortionCoefs.at(3)
 					}
@@ -197,8 +242,8 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents(CvDistortCoefSequence coe
 				cv::Mat
 				(
 					{
-						mRadialDistortionCoefs.at(0),
-						mRadialDistortionCoefs.at(1),
+						radial0,
+						radial1,
 						X(mTangentalDistortionCoefs),
 						Y(mTangentalDistortionCoefs),
 						mRadialDistortionCoefs.at(2)
@@ -209,8 +254,8 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents(CvDistortCoefSequence coe
 				cv::Mat
 				(
 					{
-						mRadialDistortionCoefs.at(0),
-						mRadialDistortionCoefs.at(1),
+						radial0,
+						radial1,
 						X(mTangentalDistortionCoefs),
 						Y(mTangentalDistortionCoefs),
 						mRadialDistortionCoefs.at(2),

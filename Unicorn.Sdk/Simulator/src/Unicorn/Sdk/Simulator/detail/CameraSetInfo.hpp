@@ -60,10 +60,16 @@ namespace Unicorn::Sdk::Simulator::detail
 			const std::optional<CameraPlacement> &GetMonoPlacement() const;
 			const std::optional<CameraPlacement> &GetLeftPlacement() const;
 			const std::optional<CameraPlacement> &GetRightPlacement() const;
+
+			const cv::Vec3d &GetCvStereoTranslation() const;
+			const cv::Matx33d &GetCvStereoRotation() const;
 		private:
 			std::optional<CameraPlacement> mMono;
 			std::optional<CameraPlacement> mLeft;
 			std::optional<CameraPlacement> mRight;
+
+			cv::Vec3d mStereoTranslation;
+			cv::Matx33d mStereoRotation;
 	};
 
 	inline const std::optional<CameraPlacement> &CameraSetInfo::GetMonoPlacement() const
@@ -79,6 +85,16 @@ namespace Unicorn::Sdk::Simulator::detail
 	inline const std::optional<CameraPlacement> &CameraSetInfo::GetRightPlacement() const
 	{
 		return mRight;
+	}
+
+	inline const cv::Vec3d &CameraSetInfo::GetCvStereoTranslation() const
+	{
+		return mStereoTranslation;
+	}
+
+	inline const cv::Matx33d &CameraSetInfo::GetCvStereoRotation() const
+	{
+		return mStereoRotation;
 	}
 }
 

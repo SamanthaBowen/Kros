@@ -11,6 +11,10 @@
 
 using namespace std;
 using namespace std::placeholders;
+using namespace boost::qvm;
+
+using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
 
 using namespace Unicorn::Sdk::Simulator::detail;
@@ -22,6 +26,34 @@ ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 	mLeft(CreateCameraUnowned(mInfo->GetLeftPlacement())),
 	mRight(CreateCameraUnowned(mInfo->GetRightPlacement()))
 {
+	if (mLeft && mRight && (mLeft->mFrameSize == mRight->mFrameSize))
+	{
+		const auto &leftInfo = mLeft->mInfo;
+		auto leftM = leftInfo->GenerateCvCameraMatrix(mLeft->mFrameSize);
+		auto leftDist = leftInfo->GenerateCvDistortionCoefficents(CameraProfile::CvDistortCoefSequence::K2P2K6S4Tau2);
+
+		const auto &rightInfo = mRight->mInfo;
+		auto rightM = rightInfo->GenerateCvCameraMatrix(mRight->mFrameSize);
+		auto rightDist = rightInfo->GenerateCvDistortionCoefficents(CameraProfile::CvDistortCoefSequence::K2P2K6S4Tau2);
+
+		cv::Matx33d leftR, rightR;
+		cv::Matx34d leftP, rightP;
+		cv::Matx44d q;
+
+		cv::stereoRectify
+		(
+			leftM, leftDist,
+			rightM, rightDist,
+			cv::Size2i(X(mLeft->mFrameSize), Y(mLeft->mFrameSize)),
+			mInfo->GetCvStereoRotation(), mInfo->GetCvStereoTranslation(),
+			leftR, rightR,
+			leftP, rightP,
+			q
+		);
+
+		mLeft->UpdateUndistortRectifyMap(leftR);
+		mRight->UpdateUndistortRectifyMap(rightR);
+	}
 }
 
 unique_ptr<ArCamera> ArCameraSet::CreateCameraUnowned(const optional<CameraPlacement> &cameraPlacement)
@@ -29,7 +61,11 @@ unique_ptr<ArCamera> ArCameraSet::CreateCameraUnowned(const optional<CameraPlace
 	if (cameraPlacement)
 	{
 		auto camera = AddChildUnowned(unique_ptr<ArCamera>(new ArCamera(this, cameraPlacement->GetCameraInfo())));
-		camera->SetPose(cameraPlacement->GetPose());
+
+		Pose pose = cameraPlacement->GetPose();
+		pose.Orientation = identity_quat<double>();
+		camera->SetPose(pose);
+
 		return camera;
 	}
 	else
@@ -75,6 +111,34 @@ void ArCameraSet::Update()
 		leftReady &= mLeft->Retrieve();
 	if (rightReady)
 		rightReady &= mRight->Retrieve();
+
+	/*
+	if (leftReady && rightReady)
+	{
+		auto &leftFrameGray = *mLeft->mFrameGray;
+		auto &rightFrameGray = *mRight->mFrameGray;
+
+		cv::cvtColor(*mLeft->mFrameBgrUndistorted, leftFrameGray, cv::COLOR_BGR2GRAY);
+		cv::cvtColor(*mRight->mFrameBgrUndistorted, rightFrameGray, cv::COLOR_BGR2GRAY);
+
+		auto stereoLeft = cv::StereoBM::create(512, 43);
+		auto stereoRight = cv::StereoBM::create(512, 43);
+		stereoRight->setMinDisparity(-512);
+
+		stereoLeft->compute
+		(
+			leftFrameGray, rightFrameGray, *mLeft->mDisparityRaw
+		);
+
+		stereoRight->compute
+		(
+			rightFrameGray, leftFrameGray, *mRight->mDisparityRaw
+		);
+
+		mLeft->mDisparityRaw->convertTo(*mLeft->mDisparity, CV_32FC1, 1.0/8.0);
+		mRight->mDisparityRaw->convertTo(*mRight->mDisparity, CV_32FC1, -1.0/8.0);
+	}
+	*/
 
 	cv::ocl::finish();
 

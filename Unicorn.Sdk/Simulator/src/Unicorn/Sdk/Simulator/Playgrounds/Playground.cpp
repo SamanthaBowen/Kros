@@ -293,7 +293,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	//scrollableContainer->SetTertiaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Never);
 	superspace->AddWidget(scrollableContainer, FreeformSpace::SizeMode::Manual);
 	scrollableContainer->SetPose(Pose(0.0*m, 0.0*m, -0.75*m));
-	scrollableContainer->SetSize(0.15*m, 0.1*m, 0.1*m);
+	scrollableContainer->SetSize(20*cm, 15*cm, 0.1*m);
 
 	auto textStack = make_shared<LinearSpace>(ContentDirection::Back);
 	/*

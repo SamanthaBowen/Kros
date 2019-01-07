@@ -39,17 +39,27 @@ ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 		cv::Matx33d leftR, rightR;
 		cv::Matx34d leftP, rightP;
 		cv::Matx44d q;
+		const auto stereoTranslation = mInfo->GetCvStereoTranslation();
 
-		cv::stereoRectify
-		(
-			leftM, leftDist,
-			rightM, rightDist,
-			cv::Size2i(X(mLeft->mFrameSize), Y(mLeft->mFrameSize)),
-			mInfo->GetCvStereoRotation(), mInfo->GetCvStereoTranslation(),
-			leftR, rightR,
-			leftP, rightP,
-			q
-		);
+		// Apparently, "norm" in this context does not mean normalized.
+		if (norm(stereoTranslation) != 0)
+		{
+			cv::stereoRectify
+			(
+				leftM, leftDist,
+				rightM, rightDist,
+				cv::Size2i(X(mLeft->mFrameSize), Y(mLeft->mFrameSize)),
+				mInfo->GetCvStereoRotation(), stereoTranslation,
+				leftR, rightR,
+				leftP, rightP,
+				q
+			);
+		}
+		else
+		{
+			leftR = cv::Matx33d::eye();
+			rightR = cv::Matx33d::eye();
+		}
 
 		mLeft->UpdateUndistortRectifyMap(leftR);
 		mRight->UpdateUndistortRectifyMap(rightR);

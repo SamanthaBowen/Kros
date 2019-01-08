@@ -10,8 +10,7 @@ ExternalProject_Add(
 	
 	# Configure
 	SOURCE_DIR "${CMAKE_SOURCE_DIR}/external/FreeImage"
-	CONFIGURE_COMMAND ":"
-	# TODO: Add Makefile.unicorn makefile.
+	CONFIGURE_COMMAND "${CMAKE_SOURCE_DIR}/build/utils/Configure-FreeImage.bsh"
 	
 	# Build
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/FreeImage"

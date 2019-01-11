@@ -14,7 +14,7 @@ ExternalProject_Add(
 	
 	# Build
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/FreeImage"
-	BUILD_COMMAND make -f Makefile.unicorn
+	BUILD_COMMAND "${CMAKE_SOURCE_DIR}/build/utils/Build-FreeImage.bsh"
 	
 	# Install (or rather, don't install)
 	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/FreeImage"

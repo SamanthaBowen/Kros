@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.12)
+
+ExternalProject_Add(
+	"ois"
+	
+	# Download
+	GIT_SUBMODULES OIS
+	
+	# Configure
+	SOURCE_DIR "${CMAKE_SOURCE_DIR}/external/OIS"
+	CONFIGURE_COMMAND "${CMAKE_SOURCE_DIR}/build/utils/Configure-Ois.bsh"
+	
+	# Build
+	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/OIS"
+	BUILD_COMMAND "make"
+	
+	# Install (or rather, don't install)
+	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/OIS"
+	INSTALL_COMMAND ":"
+)

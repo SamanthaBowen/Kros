@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.12)
 get_filename_component(UNICORN_CMAKE_TOOLCHAIN_FILE "${CMAKE_TOOLCHAIN_FILE}" ABSOLUTE)
 
 ExternalProject_Add(
-	"opencv"
+	"Project_opencv"
 	
 	# Download
 	GIT_SUBMODULES opencv
@@ -14,7 +14,6 @@ ExternalProject_Add(
 	CMAKE_ARGS "-DCMAKE_TOOLCHAIN_FILE=${UNICORN_CMAKE_TOOLCHAIN_FILE}"
 	CMAKE_ARGS "-DCMAKE_INSTALL_PREFIX=${CMAKE_SOURCE_DIR}/external/opencv/install"
 	CMAKE_CACHE_ARGS "-DBUILD_EXAMPLES:BOOL=ON"
-	CMAKE_CACHE_ARGS "-DBUILD_opencv_world:BOOL=ON"
 	CMAKE_CACHE_ARGS "-DWITH_VULKAN:BOOL=ON"
 	
 	# Build
@@ -24,3 +23,12 @@ ExternalProject_Add(
 	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/opencv/install"
 	INSTALL_COMMAND ":"
 )
+
+add_library(opencv_core SHARED IMPORTED)
+set_property(TARGET opencv_core IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/external/opencv/build/lib/libopencv_core.so")
+
+add_library(opencv_calib3d SHARED IMPORTED)
+set_property(TARGET opencv_calib3d IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/external/opencv/build/lib/libopencv_calib3d.so")
+
+add_library(opencv_flann SHARED IMPORTED)
+set_property(TARGET opencv_flann IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/external/opencv/build/lib/libopencv_flann.so")

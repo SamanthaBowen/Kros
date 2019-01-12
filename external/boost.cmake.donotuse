@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.12)
 
 ExternalProject_Add(
-	"boost"
+	"Project_boost"
 	
 	# Download
 	GIT_SUBMODULES boost
@@ -18,3 +18,21 @@ ExternalProject_Add(
 	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/boost"
 	INSTALL_COMMAND ":"
 )
+
+add_library(boost_atomic SHARED IMPORTED)
+set_property(TARGET boost_atomic IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/external/boost/stage/lib/libboost_atomic.so")
+
+add_library(boost_chrono SHARED IMPORTED)
+set_property(TARGET boost_chrono IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/external/boost/stage/lib/libboost_chrono.so")
+
+add_library(boost_iostreams SHARED IMPORTED)
+set_property(TARGET boost_iostreams IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/external/boost/stage/lib/libboost_iostreams.so")
+
+add_library(boost_locale SHARED IMPORTED)
+set_property(TARGET boost_locale IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/external/boost/stage/lib/libboost_locale.so")
+
+add_library(boost_system SHARED IMPORTED)
+set_property(TARGET boost_system IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/external/boost/stage/lib/libboost_system.so")
+
+add_library(boost_thread SHARED IMPORTED)
+set_property(TARGET boost_thread IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/external/boost/stage/lib/libboost_thread.so")

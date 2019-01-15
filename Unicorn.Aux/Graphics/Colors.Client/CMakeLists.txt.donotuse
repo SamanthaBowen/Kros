@@ -9,3 +9,4 @@ target_include_directories("Unicorn.Aux.Graphics.Colors.Client" PRIVATE "${PROJE
 target_include_directories("Unicorn.Aux.Graphics.Colors.Client" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Utils/src")
 
 target_link_libraries("Unicorn.Aux.Graphics.Colors.Client" "Unicorn.Utils")
+target_link_libraries("Unicorn.Aux.Graphics.Colors.Client" "lcms2")

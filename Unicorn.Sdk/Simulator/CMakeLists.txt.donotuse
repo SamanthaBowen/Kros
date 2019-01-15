@@ -1,0 +1,43 @@
+cmake_minimum_required(VERSION 3.12)
+
+file(GLOB_RECURSE UnicornSdkSimulator_Src "${PROJECT_SOURCE_DIR}/Unicorn.Sdk/Simulator/src/*.cpp")
+add_executable("Unicorn.Sdk.Simulator" ${UnicornSdkSimulator_Src})
+
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Sdk/Simulator/src")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Xr.Server/src")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Utils/src")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Core.Standalone/src")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Clipboards.Server/src")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Editing.Server/src")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Geolocation.Server/src")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Graphics/Colors.Client/src")
+
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/build/include")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/OgreMain/include")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/Components/Bites/include")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/Components/Overlay/include")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/RenderSystems/GLSupport/include")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/RenderSystems/GL3Plus/include")
+
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/OIS/includes")
+
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/build")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/modules/core/include")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/modules/calib3d/include")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/modules/features2d/include")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/modules/flann/include")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/modules/imgproc/include")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/modules/videoio/include")
+
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/openvr/headers")
+
+target_link_libraries("Unicorn.Sdk.Simulator" "Unicorn.Xr.Server")
+target_link_libraries("Unicorn.Sdk.Simulator" "Unicorn.Aux.Geolocation.Server")
+target_link_libraries("Unicorn.Sdk.Simulator" "Unicorn.Utils")
+target_link_libraries("Unicorn.Sdk.Simulator" "freeimage")
+target_link_libraries("Unicorn.Sdk.Simulator" "OgreMain")
+target_link_libraries("Unicorn.Sdk.Simulator" "OgreBites")
+target_link_libraries("Unicorn.Sdk.Simulator" "OgreOverlay")
+target_link_libraries("Unicorn.Sdk.Simulator" "OIS")
+target_link_libraries("Unicorn.Sdk.Simulator" "opencv_core")
+target_link_libraries("Unicorn.Sdk.Simulator" "openvr_api")

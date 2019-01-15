@@ -22,6 +22,9 @@ ExternalProject_Add(
 	
 	# Build
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/ogre/build"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/ogre/build/lib/libOgreMain.so"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/ogre/build/lib/libOgreBites.so"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/ogre/build/lib/libOgreOverlay.so"
 	
 	# Install (or rather, don't install)
 	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/ogre/inst"
@@ -29,4 +32,13 @@ ExternalProject_Add(
 )
 
 add_library(OgreMain SHARED IMPORTED)
-set_property(TARGET OgreMain IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/external/ogre/build/libOgreMain.so")
+add_dependencies(OgreMain Project_ogre)
+set_property(TARGET OgreMain PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/ogre/build/lib/libOgreMain.so")
+
+add_library(OgreBites SHARED IMPORTED)
+add_dependencies(OgreBites Project_ogre)
+set_property(TARGET OgreBites PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/ogre/build/lib/libOgreBites.so")
+
+add_library(OgreOverlay SHARED IMPORTED)
+add_dependencies(OgreOverlay Project_ogre)
+set_property(TARGET OgreOverlay PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/ogre/build/lib/libOgreOverlay.so")

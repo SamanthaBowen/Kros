@@ -15,6 +15,8 @@ ExternalProject_Add(
 	# Build
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/FreeImage"
 	BUILD_COMMAND "${CMAKE_SOURCE_DIR}/build/utils/Build-FreeImage.bsh"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/FreeImage/Dist/libfreeimage-3.18.0.so"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/FreeImage/Dist/libfreeimageplus-3.18.0.so"
 	
 	# Install (or rather, don't install)
 	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/FreeImage"
@@ -22,7 +24,9 @@ ExternalProject_Add(
 )
 
 add_library(freeimage SHARED IMPORTED)
-set_property(TARGET freeimage IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/external/Dist/libfreeimage-3.18.so")
+add_dependencies(freeimage Project_FreeImage)
+set_property(TARGET freeimage PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/FreeImage/Dist/libfreeimage-3.18.0.so")
 
 add_library(freeimageplus SHARED IMPORTED)
-set_property(TARGET freeimageplus IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/external/Dist/libfreeimageplus-3.18.so")
+add_dependencies(freeimageplus Project_FreeImage)
+set_property(TARGET freeimageplus PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/FreeImage/Dist/libfreeimageplus-3.18.0.so")

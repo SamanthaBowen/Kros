@@ -18,6 +18,9 @@ ExternalProject_Add(
 	
 	# Build
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/opencv/build"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_core.so"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_calib3d.so"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_flann.so"
 	
 	# Install (or rather, don't install)
 	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/opencv/install"
@@ -25,10 +28,13 @@ ExternalProject_Add(
 )
 
 add_library(opencv_core SHARED IMPORTED)
-set_property(TARGET opencv_core IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/external/opencv/build/lib/libopencv_core.so")
+add_dependencies(opencv_core Project_opencv)
+set_property(TARGET opencv_core PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_core.so")
 
 add_library(opencv_calib3d SHARED IMPORTED)
-set_property(TARGET opencv_calib3d IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/external/opencv/build/lib/libopencv_calib3d.so")
+add_dependencies(opencv_calib3d Project_opencv)
+set_property(TARGET opencv_calib3d PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_calib3d.so")
 
 add_library(opencv_flann SHARED IMPORTED)
-set_property(TARGET opencv_flann IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/external/opencv/build/lib/libopencv_flann.so")
+add_dependencies(opencv_flann Project_opencv)
+set_property(TARGET opencv_flann PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_flann.so")

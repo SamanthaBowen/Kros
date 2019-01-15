@@ -13,6 +13,7 @@ ExternalProject_Add(
 	# Build
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/OIS"
 	BUILD_COMMAND "make"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/OIS/src/.libs/libOIS.so"
 	
 	# Install (or rather, don't install)
 	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/OIS"
@@ -20,4 +21,5 @@ ExternalProject_Add(
 )
 
 add_library(OIS SHARED IMPORTED)
-set_property(TARGET OIS IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/external/OIS/src/.libs/libOIS.so")
+add_dependencies(OIS Project_OIS)
+set_property(TARGET OIS PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/OIS/src/.libs/libOIS.so")

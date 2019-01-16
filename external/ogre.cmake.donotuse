@@ -24,6 +24,7 @@ ExternalProject_Add(
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/ogre/build"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/ogre/build/lib/libOgreMain.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/ogre/build/lib/libOgreBites.so"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/ogre/build/lib/libOgreOverlay.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/ogre/build/lib/RenderSystem_GL3Plus.so"
 	
 	# Install (or rather, don't install)

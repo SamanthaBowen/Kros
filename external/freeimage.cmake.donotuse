@@ -19,8 +19,8 @@ ExternalProject_Add(
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/FreeImage/Dist/libfreeimageplus-3.18.0.so"
 	
 	# Install
-	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/FreeImage/Install"
-	INSTALL_COMMAND "${CMAKE_SOURCE_DIR}/build/utils/Install-FreeImage.bsh"
+	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/FreeImage"
+	INSTALL_COMMAND ":"
 )
 
 add_library(freeimage SHARED IMPORTED)

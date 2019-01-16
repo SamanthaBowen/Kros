@@ -14,13 +14,18 @@ ExternalProject_Add(
 	CMAKE_ARGS "-DCMAKE_TOOLCHAIN_FILE=${UNICORN_CMAKE_TOOLCHAIN_FILE}"
 	CMAKE_ARGS "-DCMAKE_INSTALL_PREFIX=${CMAKE_SOURCE_DIR}/external/opencv/install"
 	CMAKE_CACHE_ARGS "-DBUILD_EXAMPLES:BOOL=ON"
+	CMAKE_CACHE_ARGS "-DWITH_OPENGL:BOOL=ON"
 	CMAKE_CACHE_ARGS "-DWITH_VULKAN:BOOL=ON"
+	CMAKE_CACHE_ARGS "-DWITH_QT:BOOL=ON"
 	
 	# Build
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/opencv/build"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_core.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_calib3d.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_flann.so"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_imgcodecs.so"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_imgproc.so"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_videoio.so"
 	
 	# Install (or rather, don't install)
 	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/opencv/install"
@@ -38,3 +43,15 @@ set_property(TARGET opencv_calib3d PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_
 add_library(opencv_flann SHARED IMPORTED)
 add_dependencies(opencv_flann Project_opencv)
 set_property(TARGET opencv_flann PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_flann.so")
+
+add_library(opencv_imgcodecs SHARED IMPORTED)
+add_dependencies(opencv_imgcodecs Project_opencv)
+set_property(TARGET opencv_imgcodecs PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_imgcodecs.so")
+
+add_library(opencv_imgproc SHARED IMPORTED)
+add_dependencies(opencv_imgproc Project_opencv)
+set_property(TARGET opencv_imgproc PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_imgproc.so")
+
+add_library(opencv_videoio SHARED IMPORTED)
+add_dependencies(opencv_videoio Project_opencv)
+set_property(TARGET opencv_videoio PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_videoio.so")

@@ -4,6 +4,9 @@ set(CMAKE_TOOLCHAIN_FILE "build/utils/unicorn.toolchain.cmake")
 include("build/utils/unicorn.toolchain.cmake")
 
 include("${CMAKE_ROOT}/Modules/ExternalProject.cmake")
+
+project("Unicorn" CXX)
+
 include("external/boost.cmake")
 include("external/freeimage.cmake")
 include("external/glslang.cmake")
@@ -12,8 +15,6 @@ include("external/ogre.cmake")
 include("external/ois.cmake")
 include("external/opencv.cmake")
 include("external/openvr.cmake")
-
-project("Unicorn" CXX)
 
 add_compile_options(-std=c++17)
 

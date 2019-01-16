@@ -24,7 +24,7 @@ ExternalProject_Add(
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/ogre/build"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/ogre/build/lib/libOgreMain.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/ogre/build/lib/libOgreBites.so"
-	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/ogre/build/lib/libOgreOverlay.so"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/ogre/build/lib/RenderSystem_GL3Plus.so"
 	
 	# Install (or rather, don't install)
 	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/ogre/inst"
@@ -42,3 +42,7 @@ set_property(TARGET OgreBites PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/
 add_library(OgreOverlay SHARED IMPORTED)
 add_dependencies(OgreOverlay Project_ogre)
 set_property(TARGET OgreOverlay PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/ogre/build/lib/libOgreOverlay.so")
+
+add_library(OgreRenderSystem_GL3Plus SHARED IMPORTED)
+add_dependencies(OgreRenderSystem_GL3Plus Project_ogre)
+set_property(TARGET OgreRenderSystem_GL3Plus PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/ogre/build/lib/RenderSystem_GL3Plus.so")

@@ -42,7 +42,6 @@ VERLIBNAME = $(LIBNAME).$(VER_MAJOR)
 HEADER = Source/FreeImage.h
 HEADERFIP = Wrapper/FreeImagePlus/FreeImagePlus.h
 
-
 default: all
 
 all: dist
@@ -53,6 +52,8 @@ dist: FreeImage
 	cp *.so Dist/
 	cp Source/FreeImage.h Dist/
 	cp Wrapper/FreeImagePlus/FreeImagePlus.h Dist/
+	ln -sf $(SHAREDLIB) Dist/$(VERLIBNAME)
+	ln -sf $(VERLIBNAME) Dist/$(LIBNAME)
 
 dos2unix:
 	@$(DOS2UNIX) $(SRCS)
@@ -82,4 +83,3 @@ install:
 
 clean:
 	rm -f core Dist/*.* u2dtmp* $(MODULES) $(STATICLIB) $(SHAREDLIB) $(LIBNAME)
-

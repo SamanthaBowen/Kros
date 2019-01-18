@@ -1,0 +1,261 @@
+material humanref_0_base
+{
+    receive_shadows on
+
+    technique
+    {
+        pass
+        {
+			vertex_program_ref Abs_v
+			{
+			}
+			fragment_program_ref Abs_f
+			{
+			}
+			
+            lighting on
+
+            ambient 0.110000 0.110000 0.110000 1
+            diffuse 0.590333 0.440000 0.338000 1.000000
+            specular 0.300000 0.300000 0.300000 122.880000
+            emissive 0.000000 0.000000 0.000000
+
+            depth_write on
+
+            //texture_unit litsphereTexture
+            //{
+            //    texture textures/adaptive_skin_tone.png
+            //}
+
+        }
+    }
+}
+
+material humanref_1_ponytail01
+{
+    receive_shadows on
+
+    technique
+    {
+        pass
+        {
+			vertex_program_ref Abs_v
+			{
+			}
+			fragment_program_ref Abs_f
+			{
+			}
+			
+            lighting on
+
+            ambient 0.110000 0.110000 0.110000 1
+            diffuse 1.000000 1.000000 1.000000 1.000000
+            specular 0.047059 0.047059 0.047059 122.880000
+            emissive 0.000000 0.000000 0.000000
+
+            depth_write off
+            alpha_rejection greater 128
+
+            texture_unit diffuseTexture
+            {
+                texture textures/ponytail01_diffuse.png
+            }
+
+            //texture_unit litsphereTexture
+            //{
+            //    texture textures/lit_hair.png
+            //}
+
+        }
+    }
+}
+
+material humanref_2_low_poly
+{
+    receive_shadows on
+
+    technique
+    {
+        pass
+        {
+			vertex_program_ref Abs_v
+			{
+			}
+			fragment_program_ref Abs_f
+			{
+			}
+			
+            lighting on
+
+            ambient 0.110000 0.110000 0.110000 1
+            diffuse 1.000000 1.000000 1.000000 1.000000
+            specular 1.000000 1.000000 1.000000 128.000000
+            emissive 0.000000 0.000000 0.000000
+
+            depth_write off
+            alpha_rejection greater 128
+
+            texture_unit diffuseTexture
+            {
+                texture textures/brown_eye.png
+            }
+
+            //texture_unit litsphereTexture
+            //{
+            //    texture textures/skinmat_eye.png
+            //}
+
+        }
+    }
+}
+
+material humanref_3_eyebrow001
+{
+    receive_shadows on
+
+    technique
+    {
+        pass
+        {
+			vertex_program_ref Abs_v
+			{
+			}
+			fragment_program_ref Abs_f
+			{
+			}
+			
+            lighting on
+
+            ambient 1.000000 1.000000 1.000000 1
+            diffuse 1.000000 1.000000 1.000000 1.000000
+            specular 0.000000 0.000000 0.000000 64.000000
+            emissive 0.000000 0.000000 0.000000
+
+            depth_write off
+            alpha_rejection greater 128
+
+            texture_unit diffuseTexture
+            {
+                texture textures/eyebrow001.png
+            }
+
+        }
+    }
+}
+
+material humanref_4_eyelashes01
+{
+    receive_shadows on
+
+    technique
+    {
+        pass
+        {
+			vertex_program_ref Abs_v
+			{
+			}
+			fragment_program_ref Abs_f
+			{
+			}
+			
+            lighting on
+
+            ambient 1.000000 1.000000 1.000000 1
+            diffuse 1.000000 1.000000 1.000000 1.000000
+            specular 0.000000 0.000000 0.000000 64.000000
+            emissive 0.000000 0.000000 0.000000
+
+            depth_write off
+            alpha_rejection greater 128
+
+            texture_unit diffuseTexture
+            {
+                texture textures/eyelashes01.png
+            }
+
+        }
+    }
+}
+
+material humanref_5_female_casualsuit01
+{
+    receive_shadows on
+
+    technique
+    {
+        pass
+        {
+			vertex_program_ref Abs_v
+			fragment_program_ref Abs_f
+			
+            lighting on
+
+            ambient 1.000000 1.000000 1.000000 1
+            diffuse 1.000000 1.000000 1.000000 1.000000
+            specular 0.027451 0.027451 0.027451 25.100800
+            emissive 0.000000 0.000000 0.000000
+
+            depth_write on
+
+            texture_unit diffuseTexture
+            {
+                texture textures/female_casualsuit01_diffuse.png
+            }
+
+            //texture_unit normalMapTexture
+            //{
+            //    texture textures/female_casualsuit01_normal.png
+            //}
+
+            //texture_unit aoMapTexture
+            //{
+            //    texture textures/female_casualsuit01_ao.png
+            //}
+
+            //texture_unit litsphereTexture
+            //{
+            //    texture textures/lit_matte.png
+            //}
+
+        }
+    }
+}
+
+material humanref_6_shoes04
+{
+    receive_shadows on
+
+    technique
+    {
+        pass
+        {
+			vertex_program_ref Abs_v
+			fragment_program_ref Abs_f
+			
+            lighting on
+
+            ambient 0.105882 0.105882 0.105882 1
+            diffuse 1.000000 1.000000 1.000000 1.000000
+            specular 0.278431 0.278431 0.278431 51.200000
+            emissive 0.000000 0.000000 0.000000
+
+            depth_write on
+
+            texture_unit diffuseTexture
+            {
+                texture textures/shoes04_diffuse.png
+            }
+
+            //texture_unit normalMapTexture
+            //{
+            //    texture textures/shoes04_normal.png
+            //}
+
+            //texture_unit litsphereTexture
+            //{
+            //    texture textures/lit_refl_sharp.png
+            //}
+
+        }
+    }
+}

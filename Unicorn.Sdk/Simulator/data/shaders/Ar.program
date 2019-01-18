@@ -1,0 +1,35 @@
+vertex_program Ar_v unified
+{
+	delegate Ar_v_glsl
+}
+
+vertex_program Ar_v_glsl glsl
+{
+	source Ar.vert.glsl
+	
+	default_params
+	{
+		param_named_auto wv worldview_matrix
+		param_named_auto p projection_matrix
+		param_named_auto texColorMat texture_matrix 0
+		param_named_auto texDepthMat texture_matrix 1
+	}
+}
+
+fragment_program Ar_f unified
+{
+	delegate Ar_f_glsl
+}
+
+fragment_program Ar_f_glsl glsl
+{
+	source Ar.frag.glsl
+	
+	default_params
+	{
+		param_named texColor int 0
+		param_named texDepth int 1
+		param_named_auto proj projection_matrix
+		param_named_auto farClip far_clip_distance
+	}
+}

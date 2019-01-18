@@ -1,0 +1,42 @@
+vertex_program Ads_Clip_v_glsl glsl
+{
+	source Clip.vert.glsl
+}
+
+fragment_program Ads_Clip_f_glsl glsl
+{
+	source Clip.frag.glsl
+}
+
+vertex_program Ads_v unified
+{
+	delegate Ads_v_glsl
+}
+
+vertex_program Ads_v_glsl glsl
+{
+	source Ads.vert.glsl
+	attach Ads_Clip_v_glsl
+	
+	default_params
+	{
+		param_named_auto wvp worldviewproj_matrix
+		param_named_auto tex0mat texture_matrix 0
+	}
+}
+
+fragment_program Ads_f unified
+{
+	delegate Ads_f_glsl
+}
+
+fragment_program Ads_f_glsl glsl
+{
+	source Ads.frag.glsl
+	attach Ads_Clip_f_glsl
+	
+	default_params
+	{
+		param_named tex0 int 0
+	}
+}

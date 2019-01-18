@@ -1,0 +1,41 @@
+vertex_program TrackedDevice_Clip_v_glsl glsl
+{
+	source Clip.vert.glsl
+}
+
+fragment_program TrackedDevice_Clip_f_glsl glsl
+{
+	source Clip.frag.glsl
+}
+
+vertex_program TrackedDevice_v unified
+{
+	delegate TrackedDevice_v_glsl
+}
+
+vertex_program TrackedDevice_v_glsl glsl
+{
+	source TrackedDevice.vert.glsl
+	attach TrackedDevice_Clip_v_glsl
+	
+	default_params
+	{
+		param_named_auto wvp worldviewproj_matrix
+	}
+}
+
+fragment_program TrackedDevice_f unified
+{
+	delegate TrackedDevice_f_glsl
+}
+
+fragment_program TrackedDevice_f_glsl glsl
+{
+	source TrackedDevice.frag.glsl
+	attach TrackedDevice_Clip_f_glsl
+	
+	default_params
+	{
+		param_named tex0 int 0
+	}
+}

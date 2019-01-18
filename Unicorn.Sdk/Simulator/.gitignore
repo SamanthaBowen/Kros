@@ -10,7 +10,6 @@ ogre.cfg
 Ogre.log
 plugins.cfg
 resources.cfg
-/media/
 
 # Misc Files
 /src/old/

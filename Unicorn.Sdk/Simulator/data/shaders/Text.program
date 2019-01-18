@@ -1,0 +1,41 @@
+vertex_program Text_Clip_v_glsl glsl
+{
+	source Clip.vert.glsl
+}
+
+fragment_program Text_Clip_f_glsl glsl
+{
+	source Clip.frag.glsl
+}
+
+vertex_program Text_v unified
+{
+	delegate Text_v_glsl
+}
+
+vertex_program Text_v_glsl glsl
+{
+	source Text.vert.glsl
+	attach Text_Clip_v_glsl
+	
+	default_params
+	{
+		param_named_auto wvp worldviewproj_matrix
+	}
+}
+
+fragment_program Text_f unified
+{
+	delegate Text_f_glsl
+}
+
+fragment_program Text_f_glsl glsl
+{
+	source Text.frag.glsl
+	attach Text_Clip_f_glsl
+	
+	default_params
+	{
+		param_named tex0 int 0
+	}
+}

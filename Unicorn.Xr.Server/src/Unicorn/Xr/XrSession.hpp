@@ -91,6 +91,7 @@ namespace Unicorn::Xr
 
 			std::recursive_mutex mOgreMutex;
 			std::unique_ptr<Ogre::Root> mOgreRoot;
+			Ogre::String mConfigGeneral;
 			Ogre::String mConfigResources;
 			Ogre::String mConfigPlugins;
 			Ogre::RenderWindow *mWindow;

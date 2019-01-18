@@ -5,11 +5,8 @@
 /Debug/
 /Release/
 
-# OGRE Files
-ogre.cfg
-Ogre.log
-plugins.cfg
-resources.cfg
+# Log Files
+ogre.log
 
 # Misc Files
 /src/old/

@@ -79,10 +79,11 @@ XrSession::~XrSession()
 
 bool XrSession::SetupOgreAndOis()
 {
-	mConfigResources = "resources.cfg";
-	mConfigPlugins = "plugins.cfg";
+	mConfigGeneral = "config/ogre.cfg";
+	mConfigResources = "data/resources.cfg";
+	mConfigPlugins = "config/ogre-plugins.cfg";
 
-	mOgreRoot = make_unique<Ogre::Root>(mConfigPlugins);
+	mOgreRoot = make_unique<Ogre::Root>(mConfigPlugins, mConfigGeneral, "ogre.log");
 
 	Ogre::ConfigFile cf;
 	cf.load(mConfigResources);

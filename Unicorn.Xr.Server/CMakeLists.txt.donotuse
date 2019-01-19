@@ -20,7 +20,7 @@ target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/ex
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/Components/Overlay/include")
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/RenderSystems/GLSupport/include")
 
-target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/OIS/includes")
+target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/ois/includes")
 
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/build")
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/modules/core/include")

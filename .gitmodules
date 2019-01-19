@@ -1,6 +1,3 @@
-[submodule "modified-external/OIS"]
-	path = modified-external/OIS
-	url = https://github.com/wgois/OIS.git
 [submodule "external/boost"]
 	path = external/boost
 	url = https://github.com/boostorg/boost.git
@@ -16,3 +13,9 @@
 [submodule "external/opencv"]
 	path = external/opencv
 	url = https://github.com/opencv/opencv.git
+[submodule "external/ois"]
+	path = external/ois
+	url = git@bitbucket.org:SamBowen/ois.git
+[submodule "external/ogre"]
+	path = external/ogre
+	url = git@bitbucket.org:SamBowen/ogre.git

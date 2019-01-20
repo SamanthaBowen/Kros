@@ -104,7 +104,7 @@ OpenvrViewer::OpenvrViewer
 	unique_ptr<ArCameraSet> arCameraSet
 ) :
 	SimulatorViewer("Openvr Simulator Viewer", earth),
-	mArCameraSet(AddChildUnowned(move(arCameraSet))),
+	mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mOpenvrTextureLeft(new vr::Texture_t()),
 	mOpenvrTextureRight(new vr::Texture_t()),
 	mCameraMono(nullptr),
@@ -179,7 +179,8 @@ void OpenvrViewer::InitializeOgre()
 
 void OpenvrViewer::Render(StereoChannel stereoChannel)
 {
-	mArCameraSet->PrepareForRendering(stereoChannel);
+	if (mArCameraSet)
+		mArCameraSet->PrepareForRendering(stereoChannel);
 
 	switch (stereoChannel)
 	{
@@ -269,7 +270,8 @@ void OpenvrViewer::Update()
 	mCameraLeft->setCustomProjectionMatrix(true, projectionLeft);
 	mCameraRight->setCustomProjectionMatrix(true, projectionRight);
 
-	mArCameraSet->Update();
+	if (mArCameraSet)
+		mArCameraSet->Update();
 
 	Render(StereoChannel::Mono);
 	Render(StereoChannel::Left);

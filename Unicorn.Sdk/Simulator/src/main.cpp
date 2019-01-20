@@ -158,17 +158,25 @@ int main(int argc, char **argv)
 
 			shared_ptr<Viewer> viewer;
 
-			unique_ptr<ArCameraSet> arCameraSet =
+			unique_ptr<ArCameraSet> arCameraSet = nullptr;
+			auto arMonoInfo = MakeCameraInfo(arCameraMonoPath, "ArCamera-Mono.xml", arCameraMonoAngle);
+			auto arLeftInfo = MakeCameraInfo(arCameraLeftPath, "ArCamera-Left.xml", arCameraLeftAngle);
+			auto arRightInfo = MakeCameraInfo(arCameraRightPath, "ArCamera-Right.xml", arCameraRightAngle);
+
+			// Only bother reading a config file and creating a camera set if there are any cameras.
+			if (arMonoInfo or arLeftInfo or arRightInfo)
+			{
 				make_unique<ArCameraSet>
 				(
 					MakeCameraSetInfo
 					(
-						MakeCameraInfo(arCameraMonoPath, "ArCamera-Mono.xml", arCameraMonoAngle),
-						MakeCameraInfo(arCameraLeftPath, "ArCamera-Left.xml", arCameraLeftAngle),
-						MakeCameraInfo(arCameraRightPath, "ArCamera-Right.xml", arCameraRightAngle),
+						move(arMonoInfo),
+						move(arLeftInfo),
+						move(arRightInfo),
 						viewerType != "tool"
 					)
 				);
+			}
 
 			if (viewerType == "desktop")
 			{

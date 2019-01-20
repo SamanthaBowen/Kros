@@ -374,11 +374,13 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	superspace->AddWidget(poseSign);
 	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
 
+	/*
 	auto picture = make_shared<Graphics::detail::OpencvPicture>("Unicorn-Minimap-Test.png", 38.0/cm);
 	auto pictureView = superspace->AddWidget(make_shared<PictureView>(picture), FreeformSpace::SizeMode::Manual);
 	pictureView->SetUpscaleMode(PictureView::ScaleMode::Fill);
 	pictureView->SetPose({ -0.4*m, 20*cm, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
 	pictureView->SetSize(8*cm, 8*cm, 1*cm);
+	*/
 
 	/*
 	if (geoMeasurer)

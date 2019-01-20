@@ -71,7 +71,7 @@ DesktopViewer::DesktopViewer
 	unique_ptr<ArCameraSet> arCameraSet
 ) :
 	SimulatorViewer("Desktop Simulator Viewer", earth),
-	mArCameraSet(AddChildUnowned(move(arCameraSet))),
+	mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mWindow(window),
 	mCameraMono(nullptr),
 	mInputManager(inputManager),
@@ -145,7 +145,9 @@ void DesktopViewer::InitializeOgre()
 
 void DesktopViewer::Update()
 {
-	mArCameraSet->PrepareForRendering(StereoChannel::Mono);
+	if (mArCameraSet)
+		mArCameraSet->PrepareForRendering(StereoChannel::Mono);
+
 	mWindow->update(true);
 }
 
@@ -313,7 +315,8 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 			root->InjectGesture(mXrGesturePush);
 	}
 
-	mArCameraSet->Update();
+	if (mArCameraSet)
+		mArCameraSet->Update();
 
 	return true;
 }

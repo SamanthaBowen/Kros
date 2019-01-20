@@ -144,7 +144,7 @@ namespace Codecs
 			{
 				return
 					detail::TupleCodecImpl<Tuple, std::index_sequence_for<ElementCodecs...>, ElementCodecs...>
-					(&mCodecs).template GetWriteSize(tuple);
+					(&mCodecs).GetWriteSize(tuple);
 			}
 
 			template <typename Tuple, typename Out>

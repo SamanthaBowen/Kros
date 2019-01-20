@@ -1,9 +1,6 @@
 [submodule "external/boost"]
 	path = external/boost
 	url = https://github.com/boostorg/boost.git
-[submodule "external/libancillary"]
-	path = external/libancillary
-	url = https://gitorious.org/libancillary/libancillary.git
 [submodule "external/glslang"]
 	path = external/glslang
 	url = https://github.com/KhronosGroup/glslang.git
@@ -19,3 +16,6 @@
 [submodule "external/ogre"]
 	path = external/ogre
 	url = git@bitbucket.org:SamBowen/ogre.git
+[submodule "external/libancillary"]
+	path = external/libancillary
+	url = https://github.com/mhaberler/libancillary.git

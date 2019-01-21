@@ -362,7 +362,7 @@ bool DesktopViewer::keyPressed(const KeyEvent &arg)
 	switch (arg.key)
 	{
 		case KeyCode::KC_ESCAPE:
-			XrSession::GetInstance().Stop();
+			XrSession::GetInstance().InvokeStop();
 			break;
 		case KeyCode::KC_DECIMAL:
 			SetMouseMode(MouseMode::Freelook);

@@ -71,6 +71,8 @@ namespace Unicorn::Xr
 			*/
 			void Stop();
 
+			void InvokeStop();
+
 			template <typename Func, typename... Args>
 			std::future<std::invoke_result_t<Func, Args...>> BeginInvokeOnUiThread(Func &&func, Args&&... args);
 

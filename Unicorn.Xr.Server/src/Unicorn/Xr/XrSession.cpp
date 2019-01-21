@@ -253,8 +253,13 @@ void XrSession::WaitForStop()
 
 void XrSession::Stop()
 {
-	mShutdown = true;
+	InvokeStop();
 	WaitForStop();
+}
+
+void XrSession::InvokeStop()
+{
+	mShutdown = true;
 }
 
 void XrSession::InvokeOnUiThreadImpl(function<void()> func)

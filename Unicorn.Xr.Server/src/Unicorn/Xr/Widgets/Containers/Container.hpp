@@ -45,6 +45,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			};
 		public:
 			Container(const Utils::Text::utf8 &name);
+			virtual ~Container();
 
 			/*!
 				\brief Gets the set of Widgets added to this Container through Container methods.

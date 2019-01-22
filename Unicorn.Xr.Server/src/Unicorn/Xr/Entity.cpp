@@ -225,7 +225,7 @@ bool Entity::RemoveChild(Entity *child)
 		child->SetParent(nullptr);
 		mChildRemoved(child);
 
-		// If child was held by shared_ptr, keep is active until we are done with it.
+		// If child was held by shared_ptr, keep it active until we are done with it.
 		if (!mChildren.count(child))
 			mChildrenShared.erase(child);
 

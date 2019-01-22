@@ -44,6 +44,20 @@ Container::Container(const utf8 &name) :
 {
 }
 
+Container::~Container()
+{
+	// Since Widgets track their parent container, we need to remove the contained widgets before this stops being a Container.
+
+	vector<Widget*> widgets;
+	widgets.reserve(mWidgetInfos.size());
+
+	for (const auto &widgetInfoPair : mWidgetInfos)
+		widgets.push_back(widgetInfoPair.first);
+
+	for (const auto widget : widgets)
+		RemoveWidgetInternal(widget);
+}
+
 auto Container::GetWidgets() -> decltype(mWidgetInfos | map_keys)
 {
 	return mWidgetInfos | map_keys;

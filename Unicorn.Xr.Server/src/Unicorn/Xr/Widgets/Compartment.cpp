@@ -129,12 +129,12 @@ vec<Length, 3> Compartment::GetPaddingSizeDelta() const
 
 void Compartment::HandleTouchStarted(const shared_ptr<Touch> &touch)
 {
-	return mFence->SetHighlighted(GetIsBeingTouched());
+	mFence->SetHighlighted(GetIsBeingTouched());
 }
 
 void Compartment::HandleTouchEnded(const shared_ptr<Touch> &touch)
 {
-	return mFence->SetHighlighted(GetIsBeingTouched());
+	mFence->SetHighlighted(GetIsBeingTouched());
 }
 
 void Compartment::HandleGrabStarted(const shared_ptr<Grab> &grab)

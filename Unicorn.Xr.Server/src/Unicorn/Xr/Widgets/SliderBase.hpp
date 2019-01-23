@@ -48,6 +48,8 @@ namespace Unicorn::Xr::Widgets
 				Flow::ContentDirection direction
 			);
 
+			virtual ~SliderBase() = default;
+
 			Flow::ContentDirection GetDirection() const;
 			void SetDirection(const Flow::ContentDirection &direction);
 			std::shared_ptr<Sources::Source<Flow::ContentDirection>> GetDirectionSource() const;

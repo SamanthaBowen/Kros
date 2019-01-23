@@ -217,12 +217,18 @@ void Container::RemoveWidgetInternal(Widget *widget)
 {
 	if (mWidgetInfos.count(widget))
 	{
-		auto compartment = move(mWidgetInfos.at(widget).Compartment);
-		mWidgetInfos.erase(widget);
+		// Remove and delete the compartment first, since all the Widget-Compartment interactions are managed by Compartment.
+		{
+			auto compartment = move(mWidgetInfos.at(widget).Compartment);
+			mWidgetInfos.erase(widget);
+
+			RemoveChild(compartment);
+		}
 
 		RemoveChild(widget);
-		RemoveChild(compartment);
 
+		// TODO: widget may have been deleted. If so, we should not be spreading around a pointer to it.
+		// TODO: Ideally, if it's a shared_ptr, we should retrieve it and keep it alive until after this event is invoked.
 		mWidgetRemoved(widget);
 	}
 }

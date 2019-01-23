@@ -3,13 +3,7 @@
 
 #include "SliderHandle.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace detail
+namespace Unicorn::Xr::Widgets::detail
 {
 	class SliderMidHandle :
 		public SliderHandle
@@ -23,6 +17,8 @@ namespace detail
 				std::shared_ptr<Sources::Source<std::pair<double, double>>> valueSource,
 				std::shared_ptr<Sources::Source<std::pair<double, double>>> boundsSource
 			);
+
+			virtual ~SliderMidHandle() = default;
 		private:
 			Sources::WrapperSource<std::pair<double, double>> mWrapperSource;
 			Geometry::Length mLength;
@@ -38,9 +34,6 @@ namespace detail
 
 			virtual void UpdateParts() override;
 	};
-}
-}
-}
 }
 
 #endif

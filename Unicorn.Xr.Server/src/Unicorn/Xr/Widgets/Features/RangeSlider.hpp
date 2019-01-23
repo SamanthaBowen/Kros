@@ -7,13 +7,7 @@
 #include "Unicorn/Xr/Widgets/SliderBase.hpp"
 #include "WrapperFeature.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Features
+namespace Unicorn::Xr::Widgets::Features
 {
 	/*!
 		\brief A slider bar with two end handles that binds to a number range, given a minimum and a maximum.
@@ -74,9 +68,9 @@ namespace Features
 			boost::signals2::connection mInnerTickGrabbedConnection;
 			boost::signals2::connection mInnerSegmentGrabbedConnection;
 
-			std::shared_ptr<Widgets::detail::SliderEndHandle> mHandleLower;
-			std::shared_ptr<Widgets::detail::SliderEndHandle> mHandleUpper;
-			std::shared_ptr<Widgets::detail::SliderMidHandle> mFilling;
+			Widgets::detail::SliderEndHandle *mHandleLower;
+			Widgets::detail::SliderEndHandle *mHandleUpper;
+			Widgets::detail::SliderMidHandle *mFilling;
 
 			// Primary aligned, not directed
 			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
@@ -113,9 +107,6 @@ namespace Features
 				return boost::qvm::Y(vec);
 		}
 	}
-}
-}
-}
 }
 
 #endif

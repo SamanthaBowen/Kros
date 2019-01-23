@@ -56,8 +56,8 @@ namespace Features
 			boost::signals2::connection mInnerTickGrabbedConnection;
 			boost::signals2::connection mInnerSegmentGrabbedConnection;
 
-			std::shared_ptr<Widgets::detail::SliderEndHandle> mHandle;
-			std::shared_ptr<Widgets::detail::SliderMidHandle> mFilling;
+			Widgets::detail::SliderEndHandle *mHandle;
+			Widgets::detail::SliderMidHandle *mFilling;
 
 			// Primary aligned, not directed
 			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>

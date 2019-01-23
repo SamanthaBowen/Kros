@@ -3,11 +3,7 @@
 
 #include "Widget.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
+namespace Unicorn::Xr::Widgets
 {
 	template <typename W>
 	class WrapperWidget :
@@ -47,8 +43,6 @@ namespace Widgets
 	{
 		mInnerWidget->SetSize(newSize);
 	}
-}
-}
 }
 
 #endif

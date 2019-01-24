@@ -74,6 +74,14 @@ XrSession::XrSession() :
 XrSession::~XrSession()
 {
 	Stop();
+
+	/*
+		Because XR stuff may depend on the ability to obtain the singleton instance,
+		we need to delete the XR Root before we set the singleton instance pointer to null.
+	*/
+	mEarth = nullptr;
+	mXrRoot = nullptr;
+
 	sInstance = nullptr;
 }
 
@@ -248,7 +256,8 @@ bool XrSession::RunOgre()
 
 void XrSession::WaitForStop()
 {
-	mThreadUi.join();
+	if (mThreadUi.joinable())
+		mThreadUi.join();
 }
 
 void XrSession::Stop()

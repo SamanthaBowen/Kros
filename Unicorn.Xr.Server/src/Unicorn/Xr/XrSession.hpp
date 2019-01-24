@@ -102,8 +102,8 @@ namespace Unicorn::Xr
 
 			OIS::InputManager* mInputManager;
 
-			std::unique_ptr<Xr::Geolocation::Earth> mEarth;
 			std::unique_ptr<Root> mXrRoot;
+			std::unique_ptr<Xr::Geolocation::Earth> mEarth;
 			std::vector<Viewer*> mViewers;
 
 			std::thread mThreadOgre;

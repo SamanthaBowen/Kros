@@ -59,7 +59,24 @@ bool Touch::Propagate(Entity *entity)
 		}
 
 		if (foundTarget)
-			mPropagatedEntities.emplace(entity, entity->AddDestroyedHandler([this, entity]() { mPropagatedEntities.erase(entity); }));
+		{
+			if (!mPropagatedEntities.count(entity))
+			{
+				mPropagatedEntities.emplace
+				(
+					entity,
+					entity->AddDestroyedHandler
+					(
+						[this, entity]()
+						{
+							cerr << "Touched Entity Destroyed: " << hex << uintptr_t(entity) << endl;
+							cerr << "Touch With Destroyed Entity: " << hex << uintptr_t(this) << endl;
+							mPropagatedEntities.erase(entity);
+						}
+					)
+				);
+			}
+		}
 		else
 			Unpropagate(entity);
 

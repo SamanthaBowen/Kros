@@ -99,7 +99,10 @@ bool Pointing::PropagateImpl(Entity *entity)
 
 	// If we still have no target. Unpropogate ourselves.
 	if (foundTarget)
-		mPropagatedEntities.emplace(entity, entity->AddDestroyedHandler([this, entity]() { mPropagatedEntities.erase(entity); }));
+	{
+		if (!mPropagatedEntities.count(entity))
+			mPropagatedEntities.emplace(entity, entity->AddDestroyedHandler([this, entity]() { mPropagatedEntities.erase(entity); }));
+	}
 	else
 		Unpropagate(entity);
 

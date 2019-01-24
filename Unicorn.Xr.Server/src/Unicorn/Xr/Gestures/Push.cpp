@@ -85,7 +85,10 @@ bool Push::Propagate(Entity *entity)
 		}
 
 		if (foundTarget)
-			mPropagatedEntities.emplace(entity, entity->AddDestroyedHandler([this, entity]() { mPropagatedEntities.erase(entity); }));
+		{
+			if (!mPropagatedEntities.count(entity))
+				mPropagatedEntities.emplace(entity, entity->AddDestroyedHandler([this, entity]() { mPropagatedEntities.erase(entity); }));
+		}
 		else
 			Unpropagate(entity);
 

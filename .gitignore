@@ -1,3 +1,6 @@
+# Build Files
+/build/ninja
+
 # Eclipse Project Files
 /.metadata/
 .settings/

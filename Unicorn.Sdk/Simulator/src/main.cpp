@@ -166,16 +166,17 @@ int main(int argc, char **argv)
 			// Only bother reading a config file and creating a camera set if there are any cameras.
 			if (arMonoInfo or arLeftInfo or arRightInfo)
 			{
-				make_unique<ArCameraSet>
-				(
-					MakeCameraSetInfo
+				arCameraSet =
+					make_unique<ArCameraSet>
 					(
-						move(arMonoInfo),
-						move(arLeftInfo),
-						move(arRightInfo),
-						viewerType != "tool"
-					)
-				);
+						MakeCameraSetInfo
+						(
+							move(arMonoInfo),
+							move(arLeftInfo),
+							move(arRightInfo),
+							viewerType != "tool"
+						)
+					);
 			}
 
 			if (viewerType == "desktop")

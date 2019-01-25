@@ -331,8 +331,8 @@ void ArCamera::Update()
 	else
 		mFrameBgrUndistorted->copyTo(colorOcvMat);
 
-	auto &depthOcvMat = mTextureDepth.GetOpencvUMat();
-	mDisparity->copyTo(depthOcvMat);
+	//auto &depthOcvMat = mTextureDepth.GetOpencvUMat();
+	//mDisparity->copyTo(depthOcvMat);
 
 	mTextureColor.CopyOpencvToOgre();
 	mTextureDepth.CopyOpencvToOgre();

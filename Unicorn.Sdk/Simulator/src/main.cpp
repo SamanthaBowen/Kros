@@ -42,7 +42,7 @@ namespace
 			return nullopt;
 	}
 
-	unique_ptr<CameraInfo> MakeCameraInfo(const optional<utf8> &devicePath, const string_view &profilePath, int angle)
+	unique_ptr<CameraInfo> MakeCameraInfo(const optional<utf8> &devicePath, int angle, const string_view &profilePath)
 	{
 		if (devicePath)
 		{
@@ -67,7 +67,7 @@ namespace
 					break;
 			}
 
-			return make_unique<CameraInfo>(*devicePath, path(profilePath), orientation);
+			return make_unique<CameraInfo>(*devicePath, orientation, path(profilePath));
 		}
 		else
 			return nullptr;
@@ -159,9 +159,9 @@ int main(int argc, char **argv)
 			shared_ptr<Viewer> viewer;
 
 			unique_ptr<ArCameraSet> arCameraSet = nullptr;
-			auto arMonoInfo = MakeCameraInfo(arCameraMonoPath, "ArCamera-Mono.xml", arCameraMonoAngle);
-			auto arLeftInfo = MakeCameraInfo(arCameraLeftPath, "ArCamera-Left.xml", arCameraLeftAngle);
-			auto arRightInfo = MakeCameraInfo(arCameraRightPath, "ArCamera-Right.xml", arCameraRightAngle);
+			auto arMonoInfo = MakeCameraInfo(arCameraMonoPath, arCameraMonoAngle, "ArCamera-Mono.xml");
+			auto arLeftInfo = MakeCameraInfo(arCameraLeftPath, arCameraLeftAngle, "ArCamera-Left.xml");
+			auto arRightInfo = MakeCameraInfo(arCameraRightPath, arCameraRightAngle, "ArCamera-Right.xml");
 
 			// Only bother reading a config file and creating a camera set if there are any cameras.
 			if (arMonoInfo or arLeftInfo or arRightInfo)

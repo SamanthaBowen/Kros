@@ -18,6 +18,12 @@ include("external/openvr.cmake")
 
 add_compile_options(-std=c++17)
 
+# Debug Options
+if (CMAKE_BUILD_TYPE EQUAL "Debug")
+    add_compile_options(-fsanitize=address)
+    add_compile_options(-fno-omit-frame-pointer)
+endif (CMAKE_BUILD_TYPE EQUAL "Debug")
+
 add_subdirectory("Unicorn.Utils")
 add_subdirectory("Unicorn.Aux/Clipboards.Server")
 add_subdirectory("Unicorn.Aux/Editing.Server")

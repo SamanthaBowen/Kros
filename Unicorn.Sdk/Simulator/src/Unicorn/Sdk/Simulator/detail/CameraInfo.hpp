@@ -48,6 +48,7 @@ namespace Unicorn::Sdk::Simulator
 				using Length = boost::units::quantity<boost::units::si::length>;
 
 				CameraProfile(); // TODO: Document that this is a fallback profile.
+				CameraProfile(const std::filesystem::path &calibrationFilePath);
 				CameraProfile(const cv::FileStorage &calibrationFile);
 
 				boost::qvm::vec<Length, 2> GetFocalLengths() const;
@@ -83,19 +84,28 @@ namespace Unicorn::Sdk::Simulator
 				CameraInfo
 				(
 					const Utils::Text::utf8 &devicePath,
-					const std::filesystem::path &profilePath,
-					CameraOrientation orientation
+					CameraOrientation orientation,
+					CameraProfile &&profile
+				);
+
+				CameraInfo
+				(
+					const Utils::Text::utf8 &devicePath,
+					CameraOrientation orientation,
+					const std::filesystem::path &profilePath
 				);
 
 				const CameraProfile &GetProfile() const;
+				void SetProfile(CameraProfile &&profile);
+
 				CameraOrientation GetOrientation() const;
 
 				cv::Mat GenerateCvCameraMatrix(boost::qvm::vec<uint32_t, 2> sizeInPixels) const;
 				cv::Mat GenerateCvDistortionCoefficents(CameraProfile::CvDistortCoefSequence coefs) const;
 			private:
 				Utils::Text::utf8 mDevicePath;
-				CameraProfile mProfile;
 				CameraOrientation mOrientation;
+				CameraProfile mProfile;
 		};
 
 		inline boost::qvm::vec<CameraProfile::Length, 2> CameraProfile::GetFocalLengths() const
@@ -111,6 +121,11 @@ namespace Unicorn::Sdk::Simulator
 		inline const CameraProfile &CameraInfo::GetProfile() const
 		{
 			return mProfile;
+		}
+
+		inline void CameraInfo::SetProfile(CameraProfile &&profile)
+		{
+			mProfile = std::move(profile);
 		}
 
 		inline CameraOrientation CameraInfo::GetOrientation() const

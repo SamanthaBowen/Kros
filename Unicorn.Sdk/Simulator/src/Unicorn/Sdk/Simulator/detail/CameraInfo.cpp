@@ -29,11 +29,16 @@ CameraProfile::CameraProfile()
 	X(mTiltDistortionCoefs)			= 0.0;
 	Y(mTiltDistortionCoefs)			= 0.0;
 
-	X(mFov) = 1.0 * si::radians;
-	Y(mFov) = 1.0 * si::radians;
+	X(mFocalLengths) = 1.0;
+	Y(mFocalLengths) = 1.0;
 
-	X(mFocalLengths) = 0.5/tan( (X(mFov) / si::radians) / 2 );
-	Y(mFocalLengths) = 0.5/tan( (Y(mFov) / si::radians) / 2 );
+	X(mFov) = 2*atan(0.5/X(mFocalLengths)) * si::radians;
+	Y(mFov) = 2*atan(0.5/Y(mFocalLengths)) * si::radians;
+}
+
+CameraProfile::CameraProfile(const path &calibrationFilePath) :
+	CameraProfile(cv::FileStorage(calibrationFilePath.string(), cv::FileStorage::READ))
+{
 }
 
 CameraProfile::CameraProfile(const cv::FileStorage &calibrationFile)
@@ -312,11 +317,23 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents
 CameraInfo::CameraInfo
 (
 	const utf8 &devicePath,
-	const path &profilePath,
-	CameraOrientation orientation
+	CameraOrientation orientation,
+	CameraProfile &&profile
 ) :
 	mDevicePath(devicePath),
-	mProfile(cv::FileStorage(profilePath.string(), cv::FileStorage::READ)),
-	mOrientation(orientation)
+	mOrientation(orientation),
+	mProfile(move(profile))
+{
+}
+
+CameraInfo::CameraInfo
+(
+	const utf8 &devicePath,
+	CameraOrientation orientation,
+	const path &profilePath
+) :
+	mDevicePath(devicePath),
+	mOrientation(orientation),
+	mProfile(profilePath)
 {
 }

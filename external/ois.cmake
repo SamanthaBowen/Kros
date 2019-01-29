@@ -12,7 +12,7 @@ ExternalProject_Add(
 	
 	# Build
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/ois"
-	BUILD_COMMAND "make"
+	BUILD_COMMAND "${CMAKE_SOURCE_DIR}/build/utils/Build-Ois.bsh"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/ois/src/.libs/libOIS.so"
 	
 	# Install (or rather, don't install)

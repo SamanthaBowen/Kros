@@ -90,9 +90,7 @@ CameraSetInfo::CameraSetInfo
 	const auto &rightOrientationAxis = vec<double, 3> { X(rightPose2.Orientation), Y(rightPose2.Orientation), Z(rightPose2.Orientation) };
 	const auto rightOrientationAngle = acos(S(rightPose2.Orientation)); // (2*acos(S(rightPose2.Orientation)))/2;
 
-	const auto monoPose = Pose();
-	cout << "Mono Pose:  " << to_string(monoPose) << endl;
-	MakeCameraPlacement(move(monoInfo), monoPose, mMono);
+	MakeCameraPlacement(move(monoInfo), Pose(), mMono);
 
 	if (rightInfo)
 	{
@@ -109,8 +107,6 @@ CameraSetInfo::CameraSetInfo
 		const auto leftPose = Pose(-rightPosition, normalized(rot_quat(rightOrientationAxis, -rightOrientationAngle)));
 		const auto rightPose = Pose(rightPosition, normalized(rot_quat(rightOrientationAxis, rightOrientationAngle)));
 
-		cout << "Left Pose:  " << to_string(leftPose) << endl;
-		cout << "Right Pose: " << to_string(rightPose) << endl;
 		MakeCameraPlacement(move(leftInfo), leftPose, mLeft);
 		MakeCameraPlacement(move(rightInfo), rightPose, mRight);
 	}

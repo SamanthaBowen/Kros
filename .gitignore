@@ -1,5 +1,6 @@
 # Build Files
 /build/ninja
+/build/vscode
 
 # Eclipse Project Files
 /.metadata/

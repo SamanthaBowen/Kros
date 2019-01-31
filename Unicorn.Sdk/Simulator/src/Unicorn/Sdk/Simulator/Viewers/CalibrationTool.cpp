@@ -13,7 +13,9 @@
 #include <OgreRenderWindow.h>
 
 using namespace std;
+using namespace std::filesystem;
 using namespace std::placeholders;
+
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
@@ -80,36 +82,73 @@ CalibrationTool::CalibrationTool
 
 	mWindow->removeAllViewports();
 
-	mViewportLeft =
-		unique_ptr<Ogre::Viewport>
-		(
-			mWindow->addViewport
-			(
-				mCamera,
-				0,
-				0.0, 0.0, 0.5, 1.0
-			)
-		);
+	const auto *const arCameraMono = mArCameraSet->GetMonoCamera();
+	const auto *const arCameraLeft = mArCameraSet->GetLeftCamera();
+	const auto *const arCameraRight = mArCameraSet->GetRightCamera();
 
-	mViewportRight =
-		unique_ptr<Ogre::Viewport>
-		(
-			mWindow->addViewport
+	if (arCameraLeft && arCameraRight)
+	{
+		mViewportLeft =
+			unique_ptr<Ogre::Viewport>
 			(
-				mCamera,
-				1,
-				0.5, 0.0, 0.5, 1.0
-			)
-		);
+				mWindow->addViewport
+				(
+					mCamera,
+					0,
+					0.0, 0.0, 0.5, 1.0
+				)
+			);
 
-	mViewportLeft->setAutoUpdated(false);
-	mViewportLeft->setBackgroundColour(Ogre::ColourValue::Red);
-	mViewportRight->setAutoUpdated(false);
-	mViewportRight->setBackgroundColour(Ogre::ColourValue::Blue);
+		mViewportRight =
+			unique_ptr<Ogre::Viewport>
+			(
+				mWindow->addViewport
+				(
+					mCamera,
+					1,
+					0.5, 0.0, 0.5, 1.0
+				)
+			);
+	}
+	else if (arCameraMono)
+	{
+		mViewportMono =
+			unique_ptr<Ogre::Viewport>
+			(
+				mWindow->addViewport
+				(
+					mCamera,
+					0,
+					0.0, 0.0, 1.0, 1.0
+				)
+			);
+	}
+
+	const Ogre::Viewport *exampleViewport;
+
+	if (mViewportMono)
+	{
+		mViewportMono->setAutoUpdated(false);
+		mViewportMono->setBackgroundColour(Ogre::ColourValue::Green);
+		exampleViewport = mViewportMono.get();
+	}
+	
+	if (mViewportLeft)
+	{
+		mViewportLeft->setAutoUpdated(false);
+		mViewportLeft->setBackgroundColour(Ogre::ColourValue::Red);
+		exampleViewport = mViewportLeft.get();
+	}
+
+	if (mViewportRight)
+	{
+		mViewportRight->setAutoUpdated(false);
+		mViewportRight->setBackgroundColour(Ogre::ColourValue::Blue);
+	}
 
 	mCamera->setAspectRatio
 	(
-		Ogre::Real(mViewportLeft->getActualWidth()) / Ogre::Real(mViewportLeft->getActualHeight())
+		Ogre::Real(exampleViewport->getActualWidth()) / Ogre::Real(exampleViewport->getActualHeight())
 	);
 }
 
@@ -127,13 +166,26 @@ void CalibrationTool::Update()
 	if ((mCurrentState & State::Recording) == State::Recording)
 	{
 		RecordPoints();
-		//mCurrentState = State::Finding;
+		mCurrentState = State::Finding;
 	}
 
-	mArCameraSet->PrepareForRendering(StereoChannel::Left);
-	mViewportLeft->update();
-	mArCameraSet->PrepareForRendering(StereoChannel::Right);
-	mViewportRight->update();
+	if (mViewportMono)
+	{
+		mArCameraSet->PrepareForRendering(StereoChannel::Mono);
+		mViewportMono->update();
+	}
+
+	if (mViewportLeft)
+	{
+		mArCameraSet->PrepareForRendering(StereoChannel::Left);
+		mViewportLeft->update();
+	}
+
+	if (mViewportRight)
+	{
+		mArCameraSet->PrepareForRendering(StereoChannel::Right);
+		mViewportRight->update();
+	}
 
 	mWindow->swapBuffers();
 }
@@ -153,6 +205,27 @@ shared_ptr<TextCaret> CalibrationTool::ConsiderCaret
 )
 {
 	return nullptr;
+}
+
+void CalibrationTool::SetCurrentState(State state)
+{
+	switch (state)
+	{
+		case State::NotFinding:
+		case State::Finding:
+		case State::Recording:
+			if (mCurrentState == State::Testing)
+			{
+				// TODO:
+			}
+			break;
+		case State::Testing:
+			if (mCurrentState != State::Testing)
+			{
+				// TODO:
+			}
+			break;
+	}
 }
 
 bool CalibrationTool::FindChessboard(ArCamera &camera, cv::UMat &in, cv::UMat &out)
@@ -210,23 +283,19 @@ bool CalibrationTool::FindChessboard(ArCamera &camera, cv::UMat &in, cv::UMat &o
 
 void CalibrationTool::RecordPoints()
 {
-	//const auto monoCamera = mArCameraSet->GetMonoCamera();
+	const auto monoCamera = mArCameraSet->GetMonoCamera();
 	const auto leftCamera = mArCameraSet->GetLeftCamera();
 	const auto rightCamera = mArCameraSet->GetRightCamera();
-	//const auto leftCamera = monoCamera;
-	//const auto rightCamera = monoCamera;
+
+	bool pointsRecorded = false;
 
 	cout << endl;
 
+	// Record
 	if (leftCamera && rightCamera)
 	{
 		const auto &cornersLeftImg = mChessboardCorners[leftCamera];
 		const auto &cornersRightImg = mChessboardCorners[rightCamera];
-
-		cv::Matx33d rotation;
-		cv::Vec3d translation;
-		cv::Matx33d essential;
-		cv::Matx33d fundamental;
 
 		if (cornersLeftImg && cornersRightImg)
 		{
@@ -234,48 +303,122 @@ void CalibrationTool::RecordPoints()
 			mImageLeftPoints.push_back(*cornersLeftImg);
 			mImageRightPoints.push_back(*cornersRightImg);
 
-			cout << "POINTS RECORDED" << endl;
-
-			cv::Mat camLMat = cv::Mat_<double>::eye(3, 3);
-			cv::Mat camRMat = cv::Mat_<double>::eye(3, 3);
-			cv::Mat camLDistcoefs = cv::Mat(cv::Vec4d::zeros());
-			cv::Mat camRDistcoefs = cv::Mat(cv::Vec4d::zeros());
-
-			double result =
-				cv::stereoCalibrate
-				(
-					mObjectPoints,
-					mImageLeftPoints,
-					mImageRightPoints,
-					camLMat, camLDistcoefs,
-					camRMat, camRDistcoefs,
-					cv::Size2i(1920, 1080), // This value should be unused since it is only for calculated the intrinsic matrix.
-					rotation,
-					translation,
-					essential,
-					fundamental,
-					cv::CALIB_FIX_INTRINSIC,
-					cv::TermCriteria(cv::TermCriteria::EPS + cv::TermCriteria::COUNT, 32, 0.001)
-				);
-
-			cout << "RMS?:        " << result << endl;
-			cout << "Translation: " << translation << endl;
-			cout << "Rotation:    " << rotation << endl;
-
-			cv::FileStorage fs("ArCameraSet.xml", cv::FileStorage::WRITE);
-
-			fs << "translation" << translation;
-			fs << "rotation" << rotation;
-			fs << "essential" << essential;
-			fs.release();
+			pointsRecorded = true;
 		}
-		else
-			cout << "CHESSBOARD NOT FOUND IN BOTH CAMERAS" << endl;
 	}
+	else if (monoCamera)
+	{
+		const auto &cornersImg = mChessboardCorners[monoCamera];
+
+		if (cornersImg)
+		{
+			mObjectPoints.push_back(ChessboardCornersObj);
+			mImageMonoPoints.push_back(*cornersImg);
+
+			pointsRecorded = true;
+		}
+	}
+
+	if (pointsRecorded)
+	{
+		cout << "POINTS RECORDED" << endl;
+	}
+	else
+		cout << "CHESSBOARD NOT FOUND IN ALL CAMERAS" << endl;
+	
+
+	if (leftCamera && rightCamera)
+		CalibrateStereo();
+	else if (monoCamera)
+		CalibrateMono(monoCamera, mImageMonoPoints, path("ArCamera-Mono.xml"));
 	else
 		cout << "MISSING LEFT AND/OR RIGHT CAMERA" << endl;
 
 	cout << endl;
+}
+
+void CalibrationTool::CalibrateMono
+(
+	ArCamera *camera,
+	const vector<vector<cv::Point2f>> &imagePoints,
+	const path &calibrationFile
+)
+{
+	cv::Matx33d cameraMatrix;
+	cv::Mat distCoeffs;
+
+	const cv::Size2i resolution
+	(
+		X(camera->GetResolution()),
+		Y(camera->GetResolution())
+	);
+
+	double rms =
+		cv::calibrateCamera
+		(
+			mObjectPoints,
+			imagePoints,
+			resolution,
+			cameraMatrix,
+			distCoeffs,
+			cv::noArray(),
+			cv::noArray(),
+			cv::CALIB_RATIONAL_MODEL |
+			cv::CALIB_THIN_PRISM_MODEL |
+			cv::CALIB_TILTED_MODEL
+		);
+
+	cout << "RMS:        " << rms << endl;
+
+	cv::FileStorage fs(calibrationFile.string(), cv::FileStorage::WRITE);
+
+	fs << "framesCount" << int(imagePoints.size());
+	fs << "cameraResolution" << resolution;
+	fs << "cameraMatrix" << cameraMatrix;
+	fs << "dist_coeffs" << distCoeffs;
+	fs << "avg_reprojection_error" << rms;
+	fs.release();
+}
+
+void CalibrationTool::CalibrateStereo()
+{
+	cv::Matx33d rotation;
+	cv::Vec3d translation;
+	cv::Matx33d essential;
+	cv::Matx33d fundamental;
+
+	cv::Mat camLMat = cv::Mat_<double>::eye(3, 3);
+	cv::Mat camRMat = cv::Mat_<double>::eye(3, 3);
+	cv::Mat camLDistcoefs = cv::Mat(cv::Vec4d::zeros());
+	cv::Mat camRDistcoefs = cv::Mat(cv::Vec4d::zeros());
+
+	double result =
+		cv::stereoCalibrate
+		(
+			mObjectPoints,
+			mImageLeftPoints,
+			mImageRightPoints,
+			camLMat, camLDistcoefs,
+			camRMat, camRDistcoefs,
+			cv::Size2i(1920, 1080), // This value should be unused since it is only for calculated the intrinsic matrix.
+			rotation,
+			translation,
+			essential,
+			fundamental,
+			cv::CALIB_FIX_INTRINSIC,
+			cv::TermCriteria(cv::TermCriteria::EPS + cv::TermCriteria::COUNT, 32, 0.001)
+		);
+
+	cout << "RMS?:        " << result << endl;
+	cout << "Translation: " << translation << endl;
+	cout << "Rotation:    " << rotation << endl;
+
+	cv::FileStorage fs("ArCameraSet.xml", cv::FileStorage::WRITE);
+
+	fs << "translation" << translation;
+	fs << "rotation" << rotation;
+	fs << "essential" << essential;
+	fs.release();
 }
 
 bool CalibrationTool::keyPressed(const OIS::KeyEvent &arg)
@@ -283,10 +426,12 @@ bool CalibrationTool::keyPressed(const OIS::KeyEvent &arg)
 	switch (arg.key)
 	{
 		case OIS::KeyCode::KC_UP:
-			mCurrentState = State::NotFinding;
+			SetCurrentState(State::NotFinding);
+			cout << "not finding" << endl;
 			break;
 		case OIS::KeyCode::KC_DOWN:
-			mCurrentState = State::Finding;
+			SetCurrentState(State::Finding);
+			cout << "finding" << endl;
 			break;
 		case OIS::KeyCode::KC_SPACE:
 		case OIS::KeyCode::KC_RETURN:
@@ -294,14 +439,14 @@ bool CalibrationTool::keyPressed(const OIS::KeyEvent &arg)
 			switch (mCurrentState)
 			{
 				case State::NotFinding:
-					mCurrentState = State::Finding;
+					SetCurrentState(State::Finding);
 					break;
 				case State::Finding:
-					mCurrentState = State::Recording;
+					SetCurrentState(State::Recording);
 					break;
 				case State::Recording:
 				default:
-					mCurrentState = State::NotFinding;
+					SetCurrentState(State::NotFinding);
 					break;
 			}
 			break;

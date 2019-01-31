@@ -39,6 +39,21 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::unique_ptr<ArCamera> CreateCameraUnowned(const std::optional<detail::CameraPlacement> &cameraPlacement);
 			bool HandleCalibration(ArCamera &camera, cv::UMat &in, cv::UMat &out);
 	};
+
+	inline ArCamera *ArCameraSet::GetMonoCamera() const
+	{
+		return mMono.get();
+	}
+
+	inline ArCamera *ArCameraSet::GetLeftCamera() const
+	{
+		return mLeft.get();
+	}
+
+	inline ArCamera *ArCameraSet::GetRightCamera() const
+	{
+		return mRight.get();
+	}
 }
 
 #endif

@@ -27,6 +27,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
 
+using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::detail;
 using namespace Unicorn::Sdk::Simulator::Playgrounds;
 using namespace Unicorn::Sdk::Simulator::Viewers;
@@ -42,7 +43,7 @@ namespace
 			return nullopt;
 	}
 
-	unique_ptr<CameraInfo> MakeCameraInfo(const optional<utf8> &devicePath, int angle, const string_view &profilePath)
+	unique_ptr<CameraInfo> MakeCameraInfo(const optional<utf8> &devicePath, int angle, const optional<string_view> &profilePath)
 	{
 		if (devicePath)
 		{
@@ -67,7 +68,7 @@ namespace
 					break;
 			}
 
-			return make_unique<CameraInfo>(*devicePath, orientation, path(profilePath));
+			return make_unique<CameraInfo>(*devicePath, orientation, profilePath ? path(*profilePath) : CameraProfile());
 		}
 		else
 			return nullptr;
@@ -155,13 +156,27 @@ int main(int argc, char **argv)
 		{
 			const auto &root = session.GetRoot();
 			const auto &earth = session.GetEarth();
+			const auto isTool = (viewerType == "tool");
 
 			shared_ptr<Viewer> viewer;
 
 			unique_ptr<ArCameraSet> arCameraSet = nullptr;
-			auto arMonoInfo = MakeCameraInfo(arCameraMonoPath, arCameraMonoAngle, "ArCamera-Mono.xml");
-			auto arLeftInfo = MakeCameraInfo(arCameraLeftPath, arCameraLeftAngle, "ArCamera-Left.xml");
-			auto arRightInfo = MakeCameraInfo(arCameraRightPath, arCameraRightAngle, "ArCamera-Right.xml");
+			unique_ptr<CameraInfo> arMonoInfo;
+			unique_ptr<CameraInfo> arLeftInfo;
+			unique_ptr<CameraInfo> arRightInfo;
+
+			if (isTool)
+			{
+				arMonoInfo = MakeCameraInfo(arCameraMonoPath, arCameraMonoAngle, nullopt);
+				arLeftInfo = MakeCameraInfo(arCameraLeftPath, arCameraLeftAngle, nullopt);
+				arRightInfo = MakeCameraInfo(arCameraRightPath, arCameraRightAngle, nullopt);
+			}
+			else
+			{
+				arMonoInfo = MakeCameraInfo(arCameraMonoPath, arCameraMonoAngle, "ArCamera-Mono.xml");
+				arLeftInfo = MakeCameraInfo(arCameraLeftPath, arCameraLeftAngle, "ArCamera-Left.xml");
+				arRightInfo = MakeCameraInfo(arCameraRightPath, arCameraRightAngle, "ArCamera-Right.xml");
+			}
 
 			// Only bother reading a config file and creating a camera set if there are any cameras.
 			if (arMonoInfo or arLeftInfo or arRightInfo)
@@ -174,7 +189,7 @@ int main(int argc, char **argv)
 							move(arMonoInfo),
 							move(arLeftInfo),
 							move(arRightInfo),
-							viewerType != "tool"
+							!isTool
 						)
 					);
 			}

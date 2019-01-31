@@ -5,11 +5,11 @@
 
 using namespace std;
 using namespace std::filesystem;
-
 using namespace boost::qvm;
 using namespace boost::units;
-
 using namespace Unicorn::Utils::Math;
+
+using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::detail;
 
 #include "OpencvConvert.hpp"

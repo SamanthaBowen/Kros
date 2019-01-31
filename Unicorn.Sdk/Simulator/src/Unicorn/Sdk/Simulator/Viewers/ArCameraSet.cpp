@@ -61,8 +61,8 @@ ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 			rightR = cv::Matx33d::eye();
 		}
 
-		mLeft->UpdateUndistortRectifyMap(leftR);
-		mRight->UpdateUndistortRectifyMap(rightR);
+		mLeft->SetRectifyMatrix(leftR);
+		mRight->SetRectifyMatrix(rightR);
 	}
 }
 
@@ -80,21 +80,6 @@ unique_ptr<ArCamera> ArCameraSet::CreateCameraUnowned(const optional<CameraPlace
 	}
 	else
 		return nullptr;
-}
-
-ArCamera *ArCameraSet::GetMonoCamera() const
-{
-	return mMono.get();
-}
-
-ArCamera *ArCameraSet::GetLeftCamera() const
-{
-	return mLeft.get();
-}
-
-ArCamera *ArCameraSet::GetRightCamera() const
-{
-	return mRight.get();
 }
 
 void ArCameraSet::SetCalibrationHandler(function<bool(ArCamera &camera, cv::UMat &in, cv::UMat &out)> &&handler)

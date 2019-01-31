@@ -9,7 +9,7 @@
 
 #include <opencv2/core.hpp>
 
-#include "CameraInfo.hpp"
+#include "Unicorn/Sdk/Simulator/CameraInfo.hpp"
 
 namespace Unicorn::Sdk::Simulator::detail
 {

@@ -17,8 +17,8 @@
 #include <Unicorn/Aux/Graphics/Colors/Bgr.hpp>
 #include <Unicorn/Xr/detail/Parts/Proxy.hpp>
 
+#include "Unicorn/Sdk/Simulator/CameraInfo.hpp"
 #include "Unicorn/Sdk/Simulator/detail/ArOverlay.hpp"
-#include "Unicorn/Sdk/Simulator/detail/CameraInfo.hpp"
 #include "Unicorn/Sdk/Simulator/detail/InteropTexture.hpp"
 
 #include "ArCameraSet.hpp"
@@ -73,7 +73,7 @@ namespace
 	}
 }
 
-ArCamera::ArCamera(ArCameraSet *cameraSet, const detail::CameraInfo &info) :
+ArCamera::ArCamera(ArCameraSet *cameraSet, const CameraInfo &info) :
 	ArCamera(cameraSet, info.mDevicePath, info)
 {
 }
@@ -91,12 +91,13 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 	mMaterialPass0(nullptr),
 	mTextureColorState(nullptr),
 	mTextureDepthState(nullptr),
-	mOverlay(nullptr)
+	mOverlay(nullptr),
+	mRectifyMatrix(cv::Matx33d::eye())
 {
 	// TODO: Automatically get best mode.
-	SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1920, 1080, 60);
+	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1920, 1080, 60);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::UYVY), 1280, 720, 60);
-	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 30);
+	SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 30);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::YUYV), 612, 460, 30);
 
 	mColorEncoding = ColorEncoding(mVideo->get(cv::CAP_PROP_FOURCC));
@@ -182,6 +183,23 @@ void ArCamera::SetupOverlay()
 	mMaterialPass0->setVertexProgram("Ar_v");
 	mMaterialPass0->setFragmentProgram("Ar_f");
 
+	mTextureColorState = mMaterialPass0->createTextureUnitState();
+	mTextureColorState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
+
+	// TODO: Set filtering to something smooth?
+	mTextureDepthState = mMaterialPass0->createTextureUnitState();
+	mTextureDepthState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
+
+	mOverlay->SetMaterial(mMaterial);
+
+	mTextureColorState->setTexture(mTextureColor.GetOgreTexture());
+	mTextureDepthState->setTexture(mTextureDepth.GetOgreTexture());
+
+	UpdateOverlay();
+}
+
+void ArCamera::UpdateOverlay()
+{
 	const auto &fov = mInfo->GetProfile().GetFov();
 	Ogre::Vector2 tanHalfFov;
 
@@ -205,21 +223,9 @@ void ArCamera::SetupOverlay()
 	}
 
 	mMaterialPass0->getVertexProgramParameters()->setNamedConstant("tanHalfFov", tanHalfFov);
-
-	mTextureColorState = mMaterialPass0->createTextureUnitState();
-	mTextureColorState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
-
-	// TODO: Set filtering to something smooth?
-	mTextureDepthState = mMaterialPass0->createTextureUnitState();
-	mTextureDepthState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
-
-	mOverlay->SetMaterial(mMaterial);
-
-	mTextureColorState->setTexture(mTextureColor.GetOgreTexture());
-	mTextureDepthState->setTexture(mTextureDepth.GetOgreTexture());
 }
 
-void ArCamera::UpdateUndistortRectifyMap(cv::InputArray &stereoR)
+void ArCamera::UpdateUndistortRectifyMap()
 {
 	auto cameraMatrix = mInfo->GenerateCvCameraMatrix(mFrameSize);
 	auto distortCoefs = mInfo->GenerateCvDistortionCoefficents(CameraProfile::CvDistortCoefSequence::K2P2K6S4Tau2);
@@ -243,7 +249,7 @@ void ArCamera::UpdateUndistortRectifyMap(cv::InputArray &stereoR)
 		cv::initUndistortRectifyMap
 		(
 			cameraMatrix, distortCoefs,
-			stereoR,
+			mRectifyMatrix,
 			newCameraMatrix,
 			cv::Size(X(mFrameSize), Y(mFrameSize)),
 			CV_32FC2,
@@ -345,4 +351,16 @@ void ArCamera::PrepareForRendering(bool overlayVisible)
 {
 	if (mOverlay)
 		mOverlay->setVisible(overlayVisible);
+}
+
+void ArCamera::SetProfile(CameraProfile &&profile)
+{
+	mInfo->SetProfile(move(profile));
+	UpdateUndistortRectifyMap();
+}
+
+void ArCamera::SetRectifyMatrix(const cv::Matx33d &rectifyMatrix)
+{
+	mRectifyMatrix = rectifyMatrix;
+	UpdateUndistortRectifyMap();
 }

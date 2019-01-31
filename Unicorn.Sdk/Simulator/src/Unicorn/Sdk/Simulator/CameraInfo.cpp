@@ -1,5 +1,6 @@
+#include "CameraInfo.hpp"
+
 #include <boost/qvm/vec_access.hpp>
-#include <Unicorn/Sdk/Simulator/detail/CameraInfo.hpp>
 
 using namespace std;
 using namespace std::filesystem;
@@ -7,7 +8,7 @@ using namespace boost::qvm;
 using namespace boost::units;
 using namespace Unicorn::Utils::Text;
 
-using namespace Unicorn::Sdk::Simulator::detail;
+using namespace Unicorn::Sdk::Simulator;
 
 namespace
 {
@@ -191,7 +192,7 @@ cv::Mat CameraProfile::GenerateCvCameraMatrix
 		case CameraOrientation::_90DegreesCc:
 		case CameraOrientation::_270DegreesCc:
 			throw logic_error("Sideways not yet supported.");
-
+			break;
 	}
 
 	mat.at<double>(0, 0) = focalLengthX;

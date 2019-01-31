@@ -10,7 +10,7 @@
 
 #include <Unicorn/Xr/MovableEntity.hpp>
 
-#include "Unicorn/Sdk/Simulator/detail/CameraInfo.hpp"
+#include "Unicorn/Sdk/Simulator/CameraInfo.hpp"
 #include "Unicorn/Sdk/Simulator/detail/InteropTexture.hpp"
 
 namespace cv
@@ -50,10 +50,13 @@ namespace Unicorn::Sdk::Simulator
 				using Angle = boost::units::quantity<boost::units::si::plane_angle>;
 				using Density = decltype(1.0 / std::declval<Angle>());
 
-				using Orientation = detail::CameraOrientation;
+				using Orientation = CameraOrientation;
+
+				const boost::qvm::vec<size_t, 2> &GetResolution() const;
 
 				void Update();
 				void PrepareForRendering(bool overlayVisible);
+				void SetProfile(CameraProfile &&profile);
 			private:
 				enum class ColorEncoding :
 					uint32_t
@@ -64,7 +67,7 @@ namespace Unicorn::Sdk::Simulator
 				};
 
 				ArCameraSet *mCameraSet;
-				std::unique_ptr<detail::CameraInfo> mInfo;
+				std::unique_ptr<CameraInfo> mInfo;
 				// TODO: Use ICC Profile
 				std::unique_ptr<cv::VideoCapture> mVideo;
 				ColorEncoding mColorEncoding;
@@ -93,28 +96,38 @@ namespace Unicorn::Sdk::Simulator
 				//std::shared_ptr<Xr::detail::Parts::Proxy> mProxy;
 				detail::ArOverlay *mOverlay;
 
+				cv::Matx33d mRectifyMatrix;
+
 				cv::Mat mUndistortMap1;
 				cv::Mat mUndistortMap2;
 
 				ArCamera
 				(
 					ArCameraSet *cameraSet,
-					const detail::CameraInfo &info
+					const CameraInfo &info
 				);
 
 				ArCamera
 				(
 					ArCameraSet *cameraSet,
 					const Utils::Text::utf8 &cameraPath,
-					const detail::CameraInfo &info
+					const CameraInfo &info
 				);
 
 				void SetupOverlay();
-				void UpdateUndistortRectifyMap(cv::InputArray &stereoR = cv::noArray());
+				void UpdateOverlay();
+
+				void SetRectifyMatrix(const cv::Matx33d &rectifyMatrix);
+				void UpdateUndistortRectifyMap();
 
 				bool Grab();
 				bool Retrieve();
 		};
+
+		inline const boost::qvm::vec<size_t, 2> &ArCamera::GetResolution() const
+		{
+			return mFrameSize;
+		}
 	}
 }
 

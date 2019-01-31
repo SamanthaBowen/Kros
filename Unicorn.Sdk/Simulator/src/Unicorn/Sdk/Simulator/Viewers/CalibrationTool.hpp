@@ -40,7 +40,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			{
 				NotFinding	= 0,
 				Finding		= 1,
-				Recording	= 3,
+				Recording	= 1 | 2,
+				Testing		= 4,
 			};
 
 			friend State operator &(State, State);
@@ -60,16 +61,28 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			OIS::Keyboard* mKeyboard;
 
 			Ogre::Camera *mCamera;
+			std::unique_ptr<Ogre::Viewport> mViewportMono;
 			std::unique_ptr<Ogre::Viewport> mViewportLeft;
 			std::unique_ptr<Ogre::Viewport> mViewportRight;
 
 			std::unordered_map<ArCamera*, std::optional<std::vector<cv::Point2f>>> mChessboardCorners;
 			std::vector<std::vector<cv::Point3f>> mObjectPoints;
+			std::vector<std::vector<cv::Point2f>> mImageMonoPoints;
 			std::vector<std::vector<cv::Point2f>> mImageLeftPoints;
 			std::vector<std::vector<cv::Point2f>> mImageRightPoints;
 
+			void SetCurrentState(State state);
+
 			bool FindChessboard(ArCamera &camera, cv::UMat &in, cv::UMat &out);
 			void RecordPoints();
+			void CalibrateStereo();
+
+			void CalibrateMono
+			(
+				ArCamera *camera,
+				const std::vector<std::vector<cv::Point2f>> &imagePoints,
+				const std::filesystem::path &calibrationFile
+			);
 
 			virtual bool keyPressed(const OIS::KeyEvent &arg) override;
 			virtual bool keyReleased(const OIS::KeyEvent &arg) override;

@@ -163,7 +163,7 @@ void CalibrationTool::Update()
 
 	mArCameraSet->Update();
 
-	if (bool(mCurrentState & State::Recording))
+	if ((mCurrentState & State::Recording) == State::Recording)
 	{
 		RecordPoints();
 		SetCurrentState(State::Finding);
@@ -246,7 +246,7 @@ bool CalibrationTool::FindChessboard(ArCamera &camera, cv::UMat &in, cv::UMat &o
 
 	if
 	(
-		bool(mCurrentState & State::Finding) and
+		((mCurrentState & State::Finding) == State::Finding) and
 		cv::findChessboardCorners
 		(
 			in,
@@ -300,7 +300,7 @@ void CalibrationTool::RecordPoints()
 	cout << endl;
 
 	// Record
-	if (leftCamera && rightCamera)
+	if (leftCamera and rightCamera)
 	{
 		const auto &cornersLeftImg = mChessboardCorners[leftCamera];
 		const auto &cornersRightImg = mChessboardCorners[rightCamera];
@@ -330,17 +330,16 @@ void CalibrationTool::RecordPoints()
 	if (pointsRecorded)
 	{
 		cout << "POINTS RECORDED" << endl;
+		
+		if (leftCamera && rightCamera)
+			CalibrateStereo();
+		else if (monoCamera)
+			CalibrateMono(monoCamera, mImageMonoPoints, path("ArCamera-Mono.xml"));
+		else
+			cout << "MISSING LEFT AND/OR RIGHT CAMERA" << endl;
 	}
 	else
 		cout << "CHESSBOARD NOT FOUND IN ALL CAMERAS" << endl;
-	
-
-	if (leftCamera && rightCamera)
-		CalibrateStereo();
-	else if (monoCamera)
-		CalibrateMono(monoCamera, mImageMonoPoints, path("ArCamera-Mono.xml"));
-	else
-		cout << "MISSING LEFT AND/OR RIGHT CAMERA" << endl;
 
 	cout << endl;
 }

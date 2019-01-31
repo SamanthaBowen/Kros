@@ -165,7 +165,7 @@ int main(int argc, char **argv)
 			unique_ptr<CameraInfo> arLeftInfo;
 			unique_ptr<CameraInfo> arRightInfo;
 
-			if (isTool)
+			if (isTool and !(arCameraLeftPath and arCameraRightPath))
 			{
 				arMonoInfo = MakeCameraInfo(arCameraMonoPath, arCameraMonoAngle, nullopt);
 				arLeftInfo = MakeCameraInfo(arCameraLeftPath, arCameraLeftAngle, nullopt);

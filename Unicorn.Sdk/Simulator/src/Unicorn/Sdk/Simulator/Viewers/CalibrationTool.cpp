@@ -163,10 +163,10 @@ void CalibrationTool::Update()
 
 	mArCameraSet->Update();
 
-	if ((mCurrentState & State::Recording) == State::Recording)
+	if (bool(mCurrentState & State::Recording))
 	{
 		RecordPoints();
-		mCurrentState = State::Finding;
+		SetCurrentState(State::Finding);
 	}
 
 	if (mViewportMono)
@@ -209,6 +209,10 @@ shared_ptr<TextCaret> CalibrationTool::ConsiderCaret
 
 void CalibrationTool::SetCurrentState(State state)
 {
+	const auto monoCamera = mArCameraSet->GetMonoCamera();
+	const auto leftCamera = mArCameraSet->GetLeftCamera();
+	const auto rightCamera = mArCameraSet->GetRightCamera();
+
 	switch (state)
 	{
 		case State::NotFinding:
@@ -216,16 +220,20 @@ void CalibrationTool::SetCurrentState(State state)
 		case State::Recording:
 			if (mCurrentState == State::Testing)
 			{
-				// TODO:
+				if (monoCamera and !leftCamera and !rightCamera)
+					monoCamera->SetProfile(CameraProfile());
 			}
 			break;
 		case State::Testing:
 			if (mCurrentState != State::Testing)
 			{
-				// TODO:
+				if (monoCamera and !leftCamera and !rightCamera)
+					monoCamera->SetProfile(CameraProfile(path("ArCamera-Mono.xml")));
 			}
 			break;
 	}
+
+	mCurrentState = state;
 }
 
 bool CalibrationTool::FindChessboard(ArCamera &camera, cv::UMat &in, cv::UMat &out)
@@ -297,7 +305,7 @@ void CalibrationTool::RecordPoints()
 		const auto &cornersLeftImg = mChessboardCorners[leftCamera];
 		const auto &cornersRightImg = mChessboardCorners[rightCamera];
 
-		if (cornersLeftImg && cornersRightImg)
+		if (cornersLeftImg and cornersRightImg)
 		{
 			mObjectPoints.push_back(ChessboardCornersObj);
 			mImageLeftPoints.push_back(*cornersLeftImg);
@@ -432,6 +440,10 @@ bool CalibrationTool::keyPressed(const OIS::KeyEvent &arg)
 		case OIS::KeyCode::KC_DOWN:
 			SetCurrentState(State::Finding);
 			cout << "finding" << endl;
+			break;
+		case OIS::KeyCode::KC_T:
+			SetCurrentState(State::Testing);
+			cout << "testing (only meaningful for intrinsic single camera calibration)" << endl;
 			break;
 		case OIS::KeyCode::KC_SPACE:
 		case OIS::KeyCode::KC_RETURN:

@@ -357,6 +357,7 @@ void ArCamera::SetProfile(CameraProfile &&profile)
 {
 	mInfo->SetProfile(move(profile));
 	UpdateUndistortRectifyMap();
+	UpdateOverlay();
 }
 
 void ArCamera::SetRectifyMatrix(const cv::Matx33d &rectifyMatrix)

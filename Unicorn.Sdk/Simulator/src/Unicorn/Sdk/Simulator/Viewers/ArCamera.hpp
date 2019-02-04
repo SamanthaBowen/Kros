@@ -73,16 +73,16 @@ namespace Unicorn::Sdk::Simulator
 				ColorEncoding mColorEncoding;
 
 				// TODO: Optionally share raw and distorted to save space.
-				std::shared_ptr<cv::UMat> mFrameRaw;
-				std::shared_ptr<cv::UMat> mFrameBgrDistorted;
+				//std::shared_ptr<cv::UMat> mFrameRaw;
+				std::unique_ptr<cv::UMat> mFrameBgrDistorted;
 				std::unique_ptr<cv::UMat> mFrameBgrUndistorted;
 				std::unique_ptr<cv::UMat> mFrameGray;
 				std::unique_ptr<cv::UMat> mFrameMarked;
 				boost::qvm::vec<size_t, 2> mFrameRawSize;
 				boost::qvm::vec<size_t, 2> mFrameSize;
 
-				std::unique_ptr<cv::UMat> mDisparityRaw;
-				std::unique_ptr<cv::UMat> mDisparity;
+				//std::unique_ptr<cv::UMat> mDisparityRaw;
+				//std::unique_ptr<cv::UMat> mDisparity;
 
 				std::shared_ptr<Ogre::Material> mMaterial;
 				Ogre::Pass *mMaterialPass0;
@@ -98,8 +98,8 @@ namespace Unicorn::Sdk::Simulator
 
 				cv::Matx33d mRectifyMatrix;
 
-				cv::Mat mUndistortMap1;
-				cv::Mat mUndistortMap2;
+				cv::UMat mUndistortMap1;
+				cv::UMat mUndistortMap2;
 
 				ArCamera
 				(

@@ -82,17 +82,20 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 	mCameraSet(cameraSet),
 	mInfo(make_unique<CameraInfo>(info)),
 	mVideo(make_unique<cv::VideoCapture>(cameraPath, cv::CAP_V4L2)),
-	mFrameRaw(make_shared<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	//mFrameRaw(make_shared<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	mFrameBgrDistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_SHARED_MEMORY)),
+	mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_SHARED_MEMORY)),
 	mFrameGray(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameMarked(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	mDisparityRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	mDisparity(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	//mDisparityRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	//mDisparity(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mMaterialPass0(nullptr),
 	mTextureColorState(nullptr),
 	mTextureDepthState(nullptr),
 	mOverlay(nullptr),
-	mRectifyMatrix(cv::Matx33d::eye())
+	mRectifyMatrix(cv::Matx33d::eye()),
+	mUndistortMap1(cv::USAGE_ALLOCATE_DEVICE_MEMORY),
+	mUndistortMap2(cv::USAGE_ALLOCATE_DEVICE_MEMORY)
 {
 	// TODO: Automatically get best mode.
 	SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1920, 1080, 60);
@@ -108,10 +111,10 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 		case ColorEncoding::UYVY:
 		case ColorEncoding::YUYV:
 			mVideo->set(cv::CAP_PROP_CONVERT_RGB, false);
-			mFrameBgrDistorted = make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY);
+			//mFrameBgrDistorted = make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY);
 			break;
 		case ColorEncoding::MJPG:
-			mFrameBgrDistorted = mFrameRaw;
+			//mFrameBgrDistorted = mFrameRaw;
 			break;
 	}
 
@@ -271,19 +274,19 @@ bool ArCamera::Grab()
 
 bool ArCamera::Retrieve()
 {
-	if (mVideo->retrieve(*mFrameRaw))
+	if (mVideo->retrieve(*mFrameBgrDistorted))
 	{
 		switch (mColorEncoding)
 		{
 			case ColorEncoding::UYVY:
-				cv::cvtColor(*mFrameRaw, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_UYVY);
+				cv::cvtColor(*mFrameBgrDistorted, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_UYVY);
 				break;
 			case ColorEncoding::YUYV:
-				cv::cvtColor(*mFrameRaw, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_YUYV);
+				cv::cvtColor(*mFrameBgrDistorted, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_YUYV);
 				break;
 			case ColorEncoding::MJPG:
-				if (mFrameRaw != mFrameBgrDistorted)
-					mFrameRaw->copyTo(*mFrameBgrDistorted);
+				//if (mFrameRaw != mFrameBgrDistorted)
+				//	mFrameRaw->copyTo(*mFrameBgrDistorted);
 				break;
 			default:
 				throw logic_error("The given color encoding is not yet supported.");

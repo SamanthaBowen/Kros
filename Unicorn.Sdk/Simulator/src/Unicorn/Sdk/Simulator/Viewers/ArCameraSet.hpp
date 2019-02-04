@@ -1,7 +1,11 @@
 #ifndef Unicorn_Sdk_Simulator_Viewers_ArCameraSet_hpp
 #define Unicorn_Sdk_Simulator_Viewers_ArCameraSet_hpp
 
+#include <atomic>
+#include <mutex>
+#include <thread>
 #include <unordered_map>
+
 #include <Unicorn/Xr/MovableEntity.hpp>
 
 #include "ArCamera.hpp"
@@ -18,6 +22,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 		public:
 			ArCameraSet(std::unique_ptr<detail::CameraSetInfo> &&info);
+			~ArCameraSet();
 
 			ArCamera *GetMonoCamera() const;
 			ArCamera *GetLeftCamera() const;
@@ -34,9 +39,14 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::unique_ptr<ArCamera> mLeft;
 			std::unique_ptr<ArCamera> mRight;
 
+			std::atomic_bool mIsDestructing;
+			std::mutex mRetrievedFrameMutex;
+			std::thread mFrameRetrievalThread;
+
 			std::function<bool(ArCamera &camera, cv::UMat &in, cv::UMat &out)> mCalibrationHandler;
 
 			std::unique_ptr<ArCamera> CreateCameraUnowned(const std::optional<detail::CameraPlacement> &cameraPlacement);
+			void HandleFrameRetrievalThread();
 			bool HandleCalibration(ArCamera &camera, cv::UMat &in, cv::UMat &out);
 	};
 

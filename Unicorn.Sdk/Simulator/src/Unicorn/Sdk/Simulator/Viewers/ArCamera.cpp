@@ -83,8 +83,8 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 	mInfo(make_unique<CameraInfo>(info)),
 	mVideo(make_unique<cv::VideoCapture>(cameraPath, cv::CAP_V4L2)),
 	//mFrameRaw(make_shared<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	mFrameBgrDistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_SHARED_MEMORY)),
-	mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_SHARED_MEMORY)),
+	mFrameBgrDistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameGray(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameMarked(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	//mDisparityRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
@@ -159,6 +159,7 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 			Ogre::TextureUsage::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE
 		);
 
+	mTextureColor.GetOpencvUMat() = cv::Vec3i(255, 255, 255);
 	mTextureDepth.GetOpencvUMat() = cv::Scalar(0);
 
 	UpdateUndistortRectifyMap();

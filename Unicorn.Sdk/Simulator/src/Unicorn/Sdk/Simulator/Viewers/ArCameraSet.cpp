@@ -97,76 +97,80 @@ void ArCameraSet::SetCalibrationHandler(function<bool(ArCamera &camera, cv::UMat
 	mCalibrationHandler = move(handler);
 }
 
+void ArCameraSet::GrabAndRetrieveFrame()
+{
+	bool monoReady = mMono ? true : false;
+	bool leftReady = mLeft ? true : false;
+	bool rightReady = mRight ? true : false;
+
+	if (monoReady)
+		monoReady &= mMono->Grab();
+	if (leftReady)
+		leftReady &= mLeft->Grab();
+	if (rightReady)
+		rightReady &= mRight->Grab();
+
+	if (monoReady || leftReady || rightReady)
+	{
+		auto lock = unique_lock(mRetrievedFrameMutex);
+
+		if (monoReady)
+			monoReady &= mMono->Retrieve();
+		if (leftReady)
+			leftReady &= mLeft->Retrieve();
+		if (rightReady)
+			rightReady &= mRight->Retrieve();
+
+		/*
+		if (leftReady && rightReady)
+		{
+			auto &leftFrameGray = *mLeft->mFrameGray;
+			auto &rightFrameGray = *mRight->mFrameGray;
+
+			cv::cvtColor(*mLeft->mFrameBgrUndistorted, leftFrameGray, cv::COLOR_BGR2GRAY);
+			cv::cvtColor(*mRight->mFrameBgrUndistorted, rightFrameGray, cv::COLOR_BGR2GRAY);
+
+			auto stereoLeft = cv::StereoBM::create(512, 43);
+			auto stereoRight = cv::StereoBM::create(512, 43);
+			stereoRight->setMinDisparity(-512);
+
+			stereoLeft->compute
+			(
+				leftFrameGray, rightFrameGray, *mLeft->mDisparityRaw
+			);
+
+			stereoRight->compute
+			(
+				rightFrameGray, leftFrameGray, *mRight->mDisparityRaw
+			);
+
+			mLeft->mDisparityRaw->convertTo(*mLeft->mDisparity, CV_32FC1, 1.0/8.0);
+			mRight->mDisparityRaw->convertTo(*mRight->mDisparity, CV_32FC1, -1.0/8.0);
+		}
+		*/
+		
+		cv::ocl::finish();
+	}
+}
+
 void ArCameraSet::HandleFrameRetrievalThread()
 {
 	while (!mIsDestructing)
-	{
-		bool monoReady = mMono ? true : false;
-		bool leftReady = mLeft ? true : false;
-		bool rightReady = mRight ? true : false;
-
-		if (monoReady)
-			monoReady &= mMono->Grab();
-		if (leftReady)
-			leftReady &= mLeft->Grab();
-		if (rightReady)
-			rightReady &= mRight->Grab();
-
-		{
-			auto lock = unique_lock(mRetrievedFrameMutex);
-
-			if (monoReady)
-				monoReady &= mMono->Retrieve();
-			if (leftReady)
-				leftReady &= mLeft->Retrieve();
-			if (rightReady)
-				rightReady &= mRight->Retrieve();
-
-			/*
-			if (leftReady && rightReady)
-			{
-				auto &leftFrameGray = *mLeft->mFrameGray;
-				auto &rightFrameGray = *mRight->mFrameGray;
-
-				cv::cvtColor(*mLeft->mFrameBgrUndistorted, leftFrameGray, cv::COLOR_BGR2GRAY);
-				cv::cvtColor(*mRight->mFrameBgrUndistorted, rightFrameGray, cv::COLOR_BGR2GRAY);
-
-				auto stereoLeft = cv::StereoBM::create(512, 43);
-				auto stereoRight = cv::StereoBM::create(512, 43);
-				stereoRight->setMinDisparity(-512);
-
-				stereoLeft->compute
-				(
-					leftFrameGray, rightFrameGray, *mLeft->mDisparityRaw
-				);
-
-				stereoRight->compute
-				(
-					rightFrameGray, leftFrameGray, *mRight->mDisparityRaw
-				);
-
-				mLeft->mDisparityRaw->convertTo(*mLeft->mDisparity, CV_32FC1, 1.0/8.0);
-				mRight->mDisparityRaw->convertTo(*mRight->mDisparity, CV_32FC1, -1.0/8.0);
-			}
-			*/
-		}
-	}
+		GrabAndRetrieveFrame();
 }
 
 void ArCameraSet::Update()
 {
-	{
-		auto lock = unique_lock(mRetrievedFrameMutex);
+	//GrabAndRetrieveFrame();
+	
+	auto lock = unique_lock(mRetrievedFrameMutex);
 
-		cv::ocl::finish();
-
-		if (mMono)
-			mMono->Update();
-		if (mLeft)
-			mLeft->Update();
-		if (mRight)
-			mRight->Update();
-	}
+	if (mMono)
+		mMono->Update();
+	if (mLeft)
+		mLeft->Update();
+	if (mRight)
+		mRight->Update();
 }
 
 namespace

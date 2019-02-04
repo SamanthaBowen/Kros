@@ -46,6 +46,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::function<bool(ArCamera &camera, cv::UMat &in, cv::UMat &out)> mCalibrationHandler;
 
 			std::unique_ptr<ArCamera> CreateCameraUnowned(const std::optional<detail::CameraPlacement> &cameraPlacement);
+			void GrabAndRetrieveFrame();
 			void HandleFrameRetrievalThread();
 			bool HandleCalibration(ArCamera &camera, cv::UMat &in, cv::UMat &out);
 	};

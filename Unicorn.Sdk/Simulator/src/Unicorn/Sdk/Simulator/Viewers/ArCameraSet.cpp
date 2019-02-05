@@ -148,8 +148,6 @@ void ArCameraSet::GrabAndRetrieveFrame()
 			mRight->mDisparityRaw->convertTo(*mRight->mDisparity, CV_32FC1, -1.0/8.0);
 		}
 		*/
-		
-		cv::ocl::finish();
 	}
 }
 
@@ -164,6 +162,8 @@ void ArCameraSet::Update()
 	//GrabAndRetrieveFrame();
 	
 	auto lock = unique_lock(mRetrievedFrameMutex);
+
+	cv::ocl::finish();
 
 	if (mMono)
 		mMono->Update();

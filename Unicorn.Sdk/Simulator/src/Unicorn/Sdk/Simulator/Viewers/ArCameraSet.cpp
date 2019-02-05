@@ -27,6 +27,9 @@ ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 	mMono(CreateCameraUnowned(mInfo->GetMonoPlacement())),
 	mLeft(CreateCameraUnowned(mInfo->GetLeftPlacement())),
 	mRight(CreateCameraUnowned(mInfo->GetRightPlacement())),
+	mFrameReadyMono(false),
+	mFrameReadyLeft(false),
+	mFrameReadyRight(false),
 	mIsDestructing(false)
 {
 	if (mLeft && mRight && (mLeft->mFrameSize == mRight->mFrameSize))
@@ -113,7 +116,7 @@ void ArCameraSet::GrabAndRetrieveFrame()
 	if (monoReady || leftReady || rightReady)
 	{
 		auto lock = unique_lock(mRetrievedFrameMutex);
-
+		
 		if (monoReady)
 			monoReady &= mMono->Retrieve();
 		if (leftReady)
@@ -121,6 +124,12 @@ void ArCameraSet::GrabAndRetrieveFrame()
 		if (rightReady)
 			rightReady &= mRight->Retrieve();
 
+		cv::ocl::finish();
+		
+		mFrameReadyMono = monoReady;
+		mFrameReadyLeft = leftReady;
+		mFrameReadyRight = rightReady;
+		
 		/*
 		if (leftReady && rightReady)
 		{
@@ -163,13 +172,11 @@ void ArCameraSet::Update()
 	
 	auto lock = unique_lock(mRetrievedFrameMutex);
 
-	cv::ocl::finish();
-
-	if (mMono)
+	if (exchange(mFrameReadyMono, false))
 		mMono->Update();
-	if (mLeft)
+	if (exchange(mFrameReadyLeft, false))
 		mLeft->Update();
-	if (mRight)
+	if (exchange(mFrameReadyRight, false))
 		mRight->Update();
 }
 

@@ -39,9 +39,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::unique_ptr<ArCamera> mLeft;
 			std::unique_ptr<ArCamera> mRight;
 
-			bool mFrameReadyMono;
-			bool mFrameReadyLeft;
-			bool mFrameReadyRight;
+			std::atomic_bool mFrameReady;
 			
 			std::atomic_bool mIsDestructing;
 			std::mutex mRetrievedFrameMutex;

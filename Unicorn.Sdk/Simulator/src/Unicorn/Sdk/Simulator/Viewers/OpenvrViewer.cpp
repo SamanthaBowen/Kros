@@ -143,6 +143,7 @@ OpenvrViewer::OpenvrViewer
 	mRenderTargetMono = monoWindow;
 	mRenderTargetLeft = mOgreTextureLeft->getBuffer()->getRenderTarget();
 	mRenderTargetRight = mOgreTextureRight->getBuffer()->getRenderTarget();
+	mRenderTargetMono->setAutoUpdated(false);
 	mRenderTargetLeft->setAutoUpdated(false);
 	mRenderTargetRight->setAutoUpdated(false);
 
@@ -273,7 +274,7 @@ void OpenvrViewer::Update()
 	if (mArCameraSet)
 		mArCameraSet->Update();
 
-	Render(StereoChannel::Mono);
+	//Render(StereoChannel::Mono);
 	Render(StereoChannel::Left);
 	Render(StereoChannel::Right);
 	// TODO: Set ArCameraSet Invisible
@@ -329,7 +330,7 @@ double OpenvrViewer::GetAverageFps()
 	// Lock Ogre
 	const auto sceneNode = GetSceneNode();
 
-	return mRenderTargetMono->getStatistics().avgFPS;
+	return mRenderTargetRight->getStatistics().avgFPS;
 }
 
 shared_ptr<TextCaret> OpenvrViewer::ConsiderCaret

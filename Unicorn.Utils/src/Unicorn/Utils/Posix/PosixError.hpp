@@ -2,6 +2,7 @@
 #define Unicorn_Utils_Posix_PosixError_hpp
 
 #include <stdexcept>
+#include <system_error>
 
 namespace Unicorn::Utils::Posix
 {
@@ -14,6 +15,11 @@ namespace Unicorn::Utils::Posix
 
 			inline PosixError(int errorNumber) :
 				mErrorCode(errorNumber)
+			{
+			}
+
+			inline PosixError(std::errc errorNumber) :
+				PosixError(int(errorNumber))
 			{
 			}
 

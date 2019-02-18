@@ -98,10 +98,10 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 	mUndistortMap2(cv::USAGE_ALLOCATE_DEVICE_MEMORY)
 {
 	// TODO: Automatically get best mode.
-	SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1920, 1080, 60);
+	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1920, 1080, 60);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::UYVY), 1280, 720, 60);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 60);
-	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 30);
+	SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 30);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::YUYV), 612, 460, 30);
 
 	mColorEncoding = ColorEncoding(mVideo->get(cv::CAP_PROP_FOURCC));
@@ -114,6 +114,7 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 			//mFrameBgrDistorted = make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY);
 			break;
 		case ColorEncoding::MJPG:
+		case ColorEncoding::JPEG:
 			//mFrameBgrDistorted = mFrameRaw;
 			break;
 	}
@@ -286,6 +287,7 @@ bool ArCamera::Retrieve()
 				cv::cvtColor(*mFrameBgrDistorted, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_YUYV);
 				break;
 			case ColorEncoding::MJPG:
+			case ColorEncoding::JPEG:
 				//if (mFrameRaw != mFrameBgrDistorted)
 				//	mFrameRaw->copyTo(*mFrameBgrDistorted);
 				break;

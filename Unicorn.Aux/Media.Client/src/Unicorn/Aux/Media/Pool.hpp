@@ -1,0 +1,122 @@
+#ifndef Unicorn_Aux_Media_Pool_hpp
+#define Unicorn_Aux_Media_Pool_hpp
+
+#include <vector>
+#include <boost/flyweight.hpp>
+#include <boost/lockfree/queue.hpp>
+
+#include "Message.hpp"
+
+namespace Unicorn::Aux::Media
+{
+	namespace detail
+	{
+		class Pipe;
+	}
+
+	class PoolBase
+	{
+		friend Media::detail::Pipe;
+
+		public:
+			virtual ~PoolBase() = default;
+
+			virtual size_t GetBuffersCount() const = 0;
+		protected:
+			virtual Message &GetBuffer(size_t index) = 0;
+
+			virtual bool Consume(size_t &index) = 0;
+			virtual void Release(size_t index) = 0;
+
+			virtual bool Allocate(size_t &index) = 0;
+			virtual void Produce(size_t index) = 0;
+	};
+
+	template <typename TMessage>
+	class Pool final :
+		public PoolBase
+	{
+		public:
+			Pool(typename TMessage::Format format, size_t buffersCount);
+			virtual ~Pool() = default;
+
+			virtual size_t GetBuffersCount() const override final;
+			virtual TMessage &GetBuffer(size_t index) override final;
+
+			virtual bool Consume(size_t &index) override final;
+			virtual void Release(size_t index) override final;
+
+			virtual bool Allocate(size_t &index) override final;
+			virtual void Produce(size_t index) override final;
+		private:
+			boost::flyweight<typename TMessage::Format> mFormat;
+			std::vector<TMessage> mBuffers;
+
+			boost::lockfree::queue
+			<
+				size_t,
+				boost::lockfree::fixed_sized<true>
+			>
+			mToWriter;
+
+			boost::lockfree::queue
+			<
+				size_t,
+				boost::lockfree::fixed_sized<true>
+			>
+			mToReader;
+	};
+
+	template <typename TMessage>
+	inline Pool<TMessage>::Pool(typename TMessage::Format format, size_t buffersCount) :
+		mFormat(format),
+		mToWriter(buffersCount),
+		mToReader(buffersCount)
+	{
+		mBuffers.reserve(buffersCount);
+
+		for (size_t i = 0; i < buffersCount; ++i)
+		{
+			mBuffers.emplace_back(mFormat);
+			mToWriter.push(i);
+		}
+	}
+
+	template <typename TMessage>
+	inline size_t Pool<TMessage>::GetBuffersCount() const
+	{
+		return mBuffers.size();
+	}
+
+	template <typename TMessage>
+	inline TMessage &Pool<TMessage>::GetBuffer(size_t index)
+	{
+		return mBuffers.at(index);
+	}
+
+	template <typename TMessage>
+	inline bool Pool<TMessage>::Consume(size_t &index)
+	{
+		return mToReader.pop(index);
+	}
+
+	template <typename TMessage>
+	inline void Pool<TMessage>::Release(size_t index)
+	{
+		mToWriter.push(index);
+	}
+
+	template <typename TMessage>
+	inline bool Pool<TMessage>::Allocate(size_t &index)
+	{
+		return mToWriter.pop(index);
+	}
+
+	template <typename TMessage>
+	inline void Pool<TMessage>::Produce(size_t index)
+	{
+		mToReader.push(index);
+	}
+}
+
+#endif

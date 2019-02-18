@@ -1,6 +1,8 @@
 #ifndef Unicorn_Utils_array_proxy_hpp
 #define Unicorn_Utils_array_proxy_hpp
 
+#include <cstddef>
+
 namespace Unicorn::Utils
 {
 	template <typename T>

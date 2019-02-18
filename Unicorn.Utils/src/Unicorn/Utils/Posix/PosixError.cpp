@@ -13,7 +13,7 @@ int PosixError::GetCurrentErrorNumber()
 
 PosixError PosixError::GetCurrent()
 {
-	return PosixError(GetCurrentErrorNumber());
+	return PosixError(errc(GetCurrentErrorNumber()));
 }
 
 const char *PosixError::what() const noexcept

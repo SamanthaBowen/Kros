@@ -64,6 +64,7 @@ namespace Unicorn::Sdk::Simulator
 					UYVY	= 0x59'56'59'55,
 					YUYV	= 0x56'59'55'59,
 					MJPG	= 0x47'50'4A'4D,
+					JPEG	= 0x47'45'50'4A,
 				};
 
 				ArCameraSet *mCameraSet;

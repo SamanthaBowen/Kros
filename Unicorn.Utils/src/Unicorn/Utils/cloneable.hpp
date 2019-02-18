@@ -28,7 +28,12 @@ namespace Unicorn::Utils
 
 				\return The copy.
 			*/
-			virtual T *clone() && = 0;
+			virtual T *clone() &&
+			{
+				static_assert(!std::is_rvalue_reference_v<decltype(*this)>);
+
+				return clone();
+			}
 
 			/*!
 				\brief Create a deep copy, or a copy that behaves as if it were a deep copy.

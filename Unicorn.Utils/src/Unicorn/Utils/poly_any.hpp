@@ -19,6 +19,8 @@ namespace Unicorn::Utils
 		public:
 			poly_any() = delete;
 
+			// TODO: Use `clone_unique` instead of `clone`.
+
 			/*!
 				\brief Copy Construtor
 
@@ -269,6 +271,12 @@ namespace Unicorn::Utils
 		private:
 			std::unique_ptr<T> mValue;
 	};
+
+	template <typename T>
+	inline size_t hash_value(const poly_any<T> &obj)
+	{
+		return std::hash<poly_any<T>>()(obj);
+	}
 }
 
 namespace std

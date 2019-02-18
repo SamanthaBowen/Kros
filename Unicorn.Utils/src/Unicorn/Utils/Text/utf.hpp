@@ -74,7 +74,7 @@ namespace Unicorn::Utils::Text
 			}
 
 			template <typename Itr>
-			utf8(Itr &&first, Itr &&last) :
+			utf8(Itr first, Itr last) :
 				text_base(std::forward<Itr>(first), std::forward<Itr>(last))
 			{
 			}

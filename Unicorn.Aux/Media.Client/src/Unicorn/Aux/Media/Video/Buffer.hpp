@@ -3,6 +3,7 @@
 
 #include <Unicorn/Utils/array_proxy.hpp>
 
+#include "Unicorn/Aux/Media/MappedMemory.hpp"
 #include "BufferFormat.hpp"
 
 namespace Unicorn::Aux::Media::Video
@@ -15,14 +16,19 @@ namespace Unicorn::Aux::Media::Video
 				friend class Video::Buffer;
 
 				public:
+					Plane(Plane &&other);
 					Plane(const BufferFormat::PlaneFormat &format);
 
-					size_t GetDataMaxSize() const;
+					void InitializeData(MappedMemory &&memory);
+
 					void *GetData();
 					const void *GetData() const;
+					size_t GetDataMaxSize() const;
+					size_t GetDataSize() const;
+					void SetDataSize(size_t dataSize);
 				private:
-					std::unique_ptr<std::byte[]> mData;
-					size_t mDataMaxSize;
+					MappedMemory mMemory;
+					size_t mDataSize;
 			};
 
 			Buffer(const BufferFormat &format);
@@ -37,19 +43,29 @@ namespace Unicorn::Aux::Media::Video
 			std::vector<Plane> mPlanes;
 	};
 
-	inline size_t Buffer::Plane::GetDataMaxSize() const
-	{
-		return mDataMaxSize;
-	}
-
 	inline void *Buffer::Plane::GetData()
 	{
-		return mData.get();
+		return mMemory.data();
 	}
 
 	inline const void *Buffer::Plane::GetData() const
 	{
-		return mData.get();
+		return mMemory.data();
+	}
+
+	inline size_t Buffer::Plane::GetDataMaxSize() const
+	{
+		return mMemory.size();
+	}
+
+	inline size_t Buffer::Plane::GetDataSize() const
+	{
+		return mDataSize;
+	}
+
+	inline void Buffer::Plane::SetDataSize(size_t dataSize)
+	{
+		mDataSize = dataSize;
 	}
 
 	inline const BufferFormat &Buffer::GetFormat() const

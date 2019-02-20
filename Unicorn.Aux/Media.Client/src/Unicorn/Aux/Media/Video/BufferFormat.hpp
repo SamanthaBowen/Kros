@@ -34,12 +34,20 @@ namespace Unicorn::Aux::Media::Video
 		public:
 			struct PlaneFormat
 			{
-				size_t MaxDataSize;
 				std::optional<size_t> LineDataSize;
+
+				PlaneFormat(std::optional<size_t> lineDataSize);
+				PlaneFormat(const PlaneFormat &other) = default;
 
 				bool operator ==(const PlaneFormat &rhs) const;
 				size_t hash_code() const;
 			};
+
+			static BufferFormat GetMjpegFormat
+			(
+				boost::qvm::vec<uint32_t, 2> resolution,
+				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
+			);
 
 			// TODO: Ideally, we shouldn't need to take the `planes` parameter.
 			BufferFormat
@@ -64,20 +72,36 @@ namespace Unicorn::Aux::Media::Video
 			std::vector<BufferFormat::PlaneFormat> mPlanes;
 	};
 
+	inline BufferFormat::PlaneFormat::PlaneFormat(std::optional<size_t> lineDataSize) :
+		LineDataSize(lineDataSize)
+	{
+	}
+
 	inline bool BufferFormat::PlaneFormat::operator ==(const PlaneFormat &rhs) const
 	{
 		return
-			(MaxDataSize == rhs.MaxDataSize) and
 			(LineDataSize == rhs.LineDataSize);
 	}
 
 	inline size_t BufferFormat::PlaneFormat::hash_code() const
 	{
 		return
-			Utils::combined_hash
+			std::hash<decltype(LineDataSize)>()(LineDataSize);
+	}
+
+	inline BufferFormat BufferFormat::GetMjpegFormat
+	(
+		boost::qvm::vec<uint32_t, 2> resolution,
+		const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
+	)
+	{
+		return
+			BufferFormat
 			(
-				MaxDataSize,
-				LineDataSize
+				resolution,
+				BufferEncoding::Mjpeg,
+				colorspace,
+				{ PlaneFormat(std::nullopt) }
 			);
 	}
 

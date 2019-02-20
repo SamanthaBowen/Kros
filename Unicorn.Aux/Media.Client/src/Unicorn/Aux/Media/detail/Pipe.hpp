@@ -11,6 +11,7 @@
 
 namespace Unicorn::Aux::Media
 {
+	class Source;
 	class InStream;
 	class OutStream;
 
@@ -18,6 +19,7 @@ namespace Unicorn::Aux::Media
 	{
 		class Pipe
 		{
+			friend Media::Source;
 			friend Media::InStream;
 			friend Media::OutStream;
 
@@ -112,8 +114,8 @@ namespace Unicorn::Aux::Media
 		inline void Pipe::AddPool(TPool &&pool)
 		{
 			size_t index = mPools.size();
-			mPoolIndexesByFormat.emplace(index, pool.GetFormat());
-			mPools.push_back(std::make_unique<Pool>(std::move(pool)));
+			mPoolIndexesByFormat.emplace(pool.GetFormat(), index);
+			mPools.push_back(std::make_unique<TPool>(std::move(pool)));
 		}
 
 		inline void Pipe::AddPools()
@@ -124,7 +126,7 @@ namespace Unicorn::Aux::Media
 		inline void Pipe::AddPools(TPool0&& pool0, TPoolsR&&... poolsR)
 		{
 			AddPool(std::forward<TPool0>(pool0));
-			AddPools(std::forward<poolsR>(poolsR)...);
+			AddPools(std::forward<TPoolsR>(poolsR)...);
 		}
 	}
 }

@@ -18,19 +18,23 @@ extern "C"
 	struct v4l2_output;
 	struct v4l2_audio;
 	struct v4l2_audioout;
+	struct v4l2_format;
 	struct v4l2_buffer;
 }
 
 namespace Unicorn::Aux::Media
 {
 	class V4lSource :
-		Source
+		public Source
 	{
 		public:
 			V4lSource(const std::filesystem::path &path);
 			virtual ~V4lSource();
 
-			virtual void HandleOpen(std::unique_ptr<OutStream> stream) override;
+			// TODO: Return poly_variant.
+			Utils::poly_flyweight<Video::VideoFormat> GetFormat();
+			bool GetSupportsFormat(const Video::VideoFormat &format);
+			bool TrySetFormat(const Video::VideoFormat &format);
 		private:
 			// These values come from V4L API documentation.
 			enum class Priority
@@ -139,15 +143,15 @@ namespace Unicorn::Aux::Media
 			std::vector<AudioInput> mAudioInputs;
 			std::vector<AudioOutput> mAudioOutputs;
 
+			std::unique_ptr<v4l2_format> mFormat;
+
 			std::atomic_bool mContinueStreaming;
 			std::thread mStreamThread;
 
+			virtual void HandleOpenRead(std::unique_ptr<OutStream> stream) override;
+
 			Priority GetPriority();
 			void SetPriority(Priority priority);
-
-			std::shared_ptr<const Video::VideoFormat> GetFormat();
-			bool GetSupportsFormat(const Video::VideoFormat &format);
-			bool TrySetFormat(const Video::VideoFormat &format);
 
 			void Queue(v4l2_buffer &buffer);
 			bool Dequeue(v4l2_buffer &buffer);

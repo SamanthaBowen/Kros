@@ -3,6 +3,7 @@
 #include <fcntl.h>
 #include <libv4l2.h>
 #include <linux/videodev2.h>
+#include <sys/mman.h>
 
 #include <Unicorn/Aux/Graphics/Colors/IccProfile.hpp>
 #include <Unicorn/Utils/Posix/PosixError.hpp>
@@ -44,7 +45,7 @@ namespace
 
 		do
 		{
-			check(v4l2_ioctl(fd, request, &obj, &errorCode));
+			check(v4l2_ioctl(fd, request, &obj), errorCode);
 
 			switch (errorCode)
 			{
@@ -52,6 +53,10 @@ namespace
 					objects.emplace_back(obj);
 					break;
 				case int(errc::invalid_argument):
+					// We reached passed the bounds.
+					break;
+				case int(errc::inappropriate_io_control_operation):
+					// The device (or the driver), does not support this kind of enumerable.
 					break;
 				default:
 					throw PosixError(errorCode);
@@ -113,6 +118,8 @@ namespace
 
 	void ToV4l(const VideoFormat &unicorn, v4l2_format &v4l)
 	{
+		memset(&v4l, 0, sizeof(v4l));
+
 		if (const IntraframeFormat *intraframe = dynamic_cast<const IntraframeFormat *>(&unicorn))
 		{
 			const BufferFormat &bufferFormat = intraframe->GetFrameFormat().GetBufferFormat();
@@ -128,7 +135,6 @@ namespace
 				v4lPixFormat.pixelformat = ToV4l(bufferFormat.GetEncoding());
 				v4lPixFormat.field = V4L2_FIELD_NONE;
 				v4lPixFormat.bytesperline = planes[0].LineDataSize.value_or(0);
-				v4lPixFormat.sizeimage = planes[0].MaxDataSize;
 				v4lPixFormat.colorspace = ToV4l(bufferFormat.GetColorspace());
 				v4lPixFormat.priv = 0;
 			}
@@ -139,23 +145,37 @@ namespace
 			throw logic_error("Not yet implemented.");
 	}
 
-	shared_ptr<VideoFormat> FromV4l(const v4l2_pix_format &v4l)
+	poly_flyweight<VideoFormat> FromV4l(const v4l2_pix_format &v4l)
 	{
 		switch (v4l.field)
 		{
 			case V4L2_FIELD_NONE:
 			{
 				if (v4l.priv == V4L2_PIX_FMT_PRIV_MAGIC)
-					throw logic_error("Not yet implemented.");
+				{
+					if (v4l.flags != 0)
+						throw logic_error("Extended Format Flags not yet supported.");
+
+					if (v4l.ycbcr_enc != V4L2_YCBCR_ENC_DEFAULT)
+						throw logic_error("Colorspace override not yet supported.");
+
+					if (v4l.quantization != V4L2_QUANTIZATION_DEFAULT)
+						throw logic_error("Alternative color quantization not yet supported.");
+
+					if (v4l.xfer_func != V4L2_XFER_FUNC_DEFAULT)
+						throw logic_error("Alternative color transform function not yet supported.");
+				}
 
 				const vec<uint32_t, 2> resolution { v4l.width, v4l.height };
 				const auto encoding = FromV4lPixFmt(v4l.pixelformat);
-				BufferFormat::PlaneFormat plane;
-				plane.MaxDataSize = v4l.sizeimage;
-				plane.LineDataSize = (v4l.bytesperline != 0) ? optional<size_t>(v4l.bytesperline) : optional<size_t>(nullopt);
+
+				const BufferFormat::PlaneFormat plane
+				(
+					(v4l.bytesperline != 0) ? optional<size_t>(v4l.bytesperline) : optional<size_t>(nullopt)
+				);
 
 				return
-					make_shared<IntraframeFormat>
+					IntraframeFormat
 					(
 						FrameFormat
 						(
@@ -175,7 +195,7 @@ namespace
 		throw logic_error("Not yet implemented.");
 	}
 
-	shared_ptr<VideoFormat> FromV4l(const v4l2_format &v4l)
+	poly_flyweight<VideoFormat> FromV4l(const v4l2_format &v4l)
 	{
 		switch (v4l.type)
 		{
@@ -245,7 +265,7 @@ V4lSource::~V4lSource()
 	v4l2_close(mFd);
 }
 
-void V4lSource::HandleOpen(unique_ptr<OutStream> stream)
+void V4lSource::HandleOpenRead(unique_ptr<OutStream> stream)
 {
 	if (mContinueStreaming.exchange(true))
 		throw logic_error("This video source only supports one stream.");
@@ -269,10 +289,12 @@ void V4lSource::SetPriority(V4lSource::Priority priority)
 	check(v4l2_ioctl(mFd, VIDIOC_S_PRIORITY, &priority));
 }
 
-shared_ptr<const Video::VideoFormat> V4lSource::GetFormat()
+poly_flyweight<Video::VideoFormat> V4lSource::GetFormat()
 {
+	// TODO: Only query if mFormat is null?
 	v4l2_format formatV4l;
 	memset(&formatV4l, 0, sizeof(formatV4l));
+	formatV4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 
 	check(v4l2_ioctl(mFd, VIDIOC_G_FMT, &formatV4l));
 	return FromV4l(formatV4l);
@@ -312,6 +334,7 @@ bool V4lSource::TrySetFormat(const VideoFormat &format)
 	switch (errorCode)
 	{
 		case 0:
+			mFormat = make_unique<v4l2_format>(formatV4l);
 			return true;
 		case int(errc::invalid_argument):
 			return false;
@@ -335,7 +358,7 @@ bool V4lSource::Dequeue(v4l2_buffer &buffer)
 	{
 		case 0:
 			return true;
-		case int(errc::resource_unavailable_try_again):
+		case int(errc::operation_would_block):
 			return false;
 		default:
 			throw PosixError(errorCode);
@@ -344,7 +367,8 @@ bool V4lSource::Dequeue(v4l2_buffer &buffer)
 
 void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 {
-	const auto frameFormat = poly_flyweight(static_pointer_cast<const IntraframeFormat>(GetFormat())->GetFrameFormat());
+	//const auto &formatV4l = *mFormat;
+	const auto frameFormat = poly_flyweight(static_cast<const IntraframeFormat &>(GetFormat().get()).GetFrameFormat());
 	const size_t buffersCount = stream->GetBuffersCount(frameFormat);
 	unique_ptr<v4l2_buffer[]> buffers = make_unique<v4l2_buffer[]>(buffersCount);
 
@@ -353,30 +377,48 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 	memset(&request, 0, sizeof(request));
 	request.count = buffersCount;
 	request.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-	request.memory = V4L2_MEMORY_USERPTR;
+	request.memory = V4L2_MEMORY_MMAP;
 
 	check(v4l2_ioctl(mFd, VIDIOC_REQBUFS, &request));
 
 	v4l2_buffer dequedBufferV4l;
 	memset(&dequedBufferV4l, 0, sizeof(dequedBufferV4l));
 	dequedBufferV4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-	dequedBufferV4l.memory = V4L2_MEMORY_USERPTR;
+	dequedBufferV4l.memory = V4L2_MEMORY_MMAP;
 
 	{
 		size_t bufferIndex;
 
 		while (stream->Allocate(frameFormat, bufferIndex))
 		{
-			auto &plane = stream->GetBuffer<Frame>(frameFormat, bufferIndex).GetBuffer().GetPlane(0);
 			auto &bufferV4l = buffers[bufferIndex];
 
 			memset(&bufferV4l, 0, sizeof(bufferV4l));
 			bufferV4l = dequedBufferV4l;
 			bufferV4l.index = bufferIndex;
-			dequedBufferV4l.m.userptr = uintptr_t((void*)(plane.GetData()));
-			dequedBufferV4l.length = plane.GetDataMaxSize();
+			bufferV4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+			bufferV4l.memory = V4L2_MEMORY_MMAP;
 
-			Queue(bufferV4l);
+			v4l2_ioctl(mFd, VIDIOC_QUERYBUF, &bufferV4l);
+
+			const size_t memSize = bufferV4l.length;
+			void *const memData =
+				mmap
+				(
+					nullptr, memSize,
+					PROT_READ | PROT_WRITE,
+					MAP_SHARED,
+					mFd,
+					bufferV4l.m.offset
+				);
+
+			if (memData == MAP_FAILED)
+				throw runtime_error("Memory Mapping failed.");
+
+			auto &plane = stream->GetBuffer<Frame>(frameFormat, bufferIndex).GetBuffer().GetPlane(0);
+			plane.InitializeData(MappedMemory(memData, memSize));
+
+			Queue(buffers[bufferIndex]);
 		}
 	}
 
@@ -393,6 +435,7 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 
 	while (mContinueStreaming)
 	{
+		// queue buffers released by readers
 		{
 			size_t bufferIndex;
 
@@ -400,39 +443,49 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 				Queue(buffers[bufferIndex]);
 		}
 
+		// dequeue buffers for writer to produce
+		while (mContinueStreaming && Dequeue(dequedBufferV4l))
 		{
-			while (mContinueStreaming && Dequeue(dequedBufferV4l))
+			const size_t bufferIndex = dequedBufferV4l.index;
+			auto &buffer = stream->GetBuffer<Frame>(frameFormat, bufferIndex);
+			auto &bufferV4l = buffers[bufferIndex];
+			bufferV4l = dequedBufferV4l;
+
+			buffer.GetBuffer().GetPlane(0).SetDataSize(bufferV4l.bytesused);
+
+			if (bufferV4l.field != V4L2_FIELD_NONE)
+				throw logic_error("Interlaced Formats not yet supported.");
+
+			if (bufferV4l.flags & V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC)
 			{
-				const size_t bufferIndex = dequedBufferV4l.index;
-				auto &buffer = stream->GetBuffer<Frame>(frameFormat, bufferIndex);
-				auto &bufferV4l = buffers[bufferIndex];
-				bufferV4l = dequedBufferV4l;
-
-				if (bufferV4l.field != V4L2_FIELD_NONE)
-					throw logic_error("Interlaced Formats not yet supported.");
-
-				if (bufferV4l.flags & V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC)
+				switch (bufferV4l.flags & V4L2_BUF_FLAG_TSTAMP_SRC_MASK)
 				{
-					switch (bufferV4l.flags & V4L2_BUF_FLAG_TSTAMP_SRC_MASK)
+					case V4L2_BUF_FLAG_TSTAMP_SRC_EOF:
 					{
-						case V4L2_BUF_FLAG_TSTAMP_SRC_EOF:
-						{
-							const auto timestampTimespec = bufferV4l.timestamp;
-							steady_clock::duration timestamp = seconds(timestampTimespec.tv_sec) + microseconds(timestampTimespec.tv_usec);
-							buffer.SetStreamTimestamp(timestamp - streamStart);
-						}
-							break;
-						case V4L2_BUF_FLAG_TSTAMP_SRC_SOE:
-						default:
-							throw logic_error("Only End-of-Frame Timestamps are supported.");
-							break;
+						const auto timestampTimespec = bufferV4l.timestamp;
+						steady_clock::duration timestamp = seconds(timestampTimespec.tv_sec) + microseconds(timestampTimespec.tv_usec);
+						buffer.SetStreamTimestamp(timestamp - streamStart);
 					}
-				}
-				else
-					throw logic_error("Requires frame timestamp.");
+						break;
+					case V4L2_BUF_FLAG_TSTAMP_SRC_SOE:
+					{
+						// HACK: This is wrong because Stream Timestamps are supposed to be for completed messages, not the start of exposure.
+						// TODO: Generate a correct timestamp.
 
-				stream->Produce(frameFormat, bufferIndex);
+						const auto timestampTimespec = bufferV4l.timestamp;
+						steady_clock::duration timestamp = seconds(timestampTimespec.tv_sec) + microseconds(timestampTimespec.tv_usec);
+						buffer.SetStreamTimestamp(timestamp - streamStart);
+					}
+						break;
+					default:
+						throw logic_error("Timestamp source not yet supported.");
+						break;
+				}
 			}
+			else
+				throw logic_error("Requires frame timestamp.");
+
+			stream->Produce(frameFormat, bufferIndex);
 		}
 	}
 

@@ -3,15 +3,19 @@
 
 #include <chrono>
 
+#include "MessageFormat.hpp"
+
 namespace Unicorn::Aux::Media
 {
 	class Message
 	{
 		public:
+			virtual ~Message() = default;
+
 			// TODO: MediaClock?
 
 			/*!
-				\brief Get the timestamp relative to the start of the portion of media that can be streamed.
+				\brief Get the timestamp of the completed relative to the start of the portion of media that can be streamed.
 
 				For recorded media, this is the same as the media timestamp.
 

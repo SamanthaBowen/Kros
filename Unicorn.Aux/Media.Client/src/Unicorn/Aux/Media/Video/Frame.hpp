@@ -16,6 +16,7 @@ namespace Unicorn::Aux::Media::Video
 		public:
 			using Format = FrameFormat;
 
+			Frame(Frame &&other);
 			Frame(const Utils::poly_flyweight<Format> &format);
 
 			const Utils::poly_flyweight<Format> &GetFormat() const;

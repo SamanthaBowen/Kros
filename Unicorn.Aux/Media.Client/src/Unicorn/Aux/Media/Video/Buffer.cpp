@@ -4,10 +4,20 @@ using namespace std;
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Aux::Media::Video;
 
-Buffer::Plane::Plane(const BufferFormat::PlaneFormat &format) :
-	mData(new byte[format.MaxDataSize]),
-	mDataMaxSize(format.MaxDataSize)
+Buffer::Plane::Plane(Plane &&other) :
+	mMemory(move(other.mMemory)),
+	mDataSize(exchange(other.mDataSize, 0))
 {
+}
+
+Buffer::Plane::Plane(const BufferFormat::PlaneFormat &format) :
+	mDataSize(0)
+{
+}
+
+void Buffer::Plane::InitializeData(MappedMemory &&memory)
+{
+	mMemory = move(memory);
 }
 
 Buffer::Buffer(const BufferFormat &format) :

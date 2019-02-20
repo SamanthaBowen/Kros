@@ -12,18 +12,18 @@ namespace Unicorn::Aux::Media
 			virtual ~Source() = default;
 
 			template <typename... TPools>
-			std::unique_ptr<InStream> Open(TPools&&... pools);
+			std::unique_ptr<InStream> OpenRead(TPools&&... pools);
 		private:
-			virtual void HandleOpen(std::unique_ptr<OutStream> stream) = 0;
+			virtual void HandleOpenRead(std::unique_ptr<OutStream> stream) = 0;
 	};
 
 	template <typename... TPools>
-	std::unique_ptr<InStream> Source::Open(TPools&&... pools)
+	inline std::unique_ptr<InStream> Source::OpenRead(TPools&&... pools)
 	{
-		auto stream = std::make_shared<detail::Pipe>(std::forward<TPools>(pools)...);
+		auto pipe = std::shared_ptr<detail::Pipe>(new detail::Pipe(std::forward<TPools>(pools)...));
 
-		HandleOpen(std::make_unique<OutStream>(stream));
-		return std::make_unique<InStream>(stream);
+		HandleOpenRead(std::unique_ptr<OutStream>(new OutStream(pipe)));
+		return std::unique_ptr<InStream>(new InStream(move(pipe)));
 	}
 }
 

@@ -37,8 +37,11 @@ namespace Unicorn::Aux::Media
 		public PoolBase
 	{
 		public:
+			Pool(Pool<TMessage> &&other);
 			Pool(typename TMessage::Format format, size_t buffersCount);
 			virtual ~Pool() = default;
+
+			const Utils::poly_flyweight<typename TMessage::Format> &GetFormat() const;
 
 			virtual size_t GetBuffersCount() const override final;
 			virtual TMessage &GetBuffer(size_t index) override final;
@@ -49,37 +52,49 @@ namespace Unicorn::Aux::Media
 			virtual bool Allocate(size_t &index) override final;
 			virtual void Produce(size_t index) override final;
 		private:
-			boost::flyweight<typename TMessage::Format> mFormat;
+			using LockfreeIndexQueue =
+				boost::lockfree::queue
+				<
+					size_t,
+					boost::lockfree::fixed_sized<true>
+				>;
+
+			Utils::poly_flyweight<typename TMessage::Format> mFormat;
 			std::vector<TMessage> mBuffers;
 
-			boost::lockfree::queue
-			<
-				size_t,
-				boost::lockfree::fixed_sized<true>
-			>
-			mToWriter;
+			std::unique_ptr<LockfreeIndexQueue> mToWriter;
 
-			boost::lockfree::queue
-			<
-				size_t,
-				boost::lockfree::fixed_sized<true>
-			>
-			mToReader;
+			std::unique_ptr<LockfreeIndexQueue> mToReader;
 	};
+
+	template <typename TMessage>
+	inline Pool<TMessage>::Pool(Pool<TMessage> &&other) :
+		mFormat(std::move(other.mFormat)),
+		mBuffers(std::move(other.mBuffers)),
+		mToWriter(std::move(other.mToWriter)),
+		mToReader(std::move(other.mToReader))
+	{
+	}
 
 	template <typename TMessage>
 	inline Pool<TMessage>::Pool(typename TMessage::Format format, size_t buffersCount) :
 		mFormat(format),
-		mToWriter(buffersCount),
-		mToReader(buffersCount)
+		mToWriter(std::make_unique<LockfreeIndexQueue>(buffersCount)),
+		mToReader(std::make_unique<LockfreeIndexQueue>(buffersCount))
 	{
 		mBuffers.reserve(buffersCount);
 
 		for (size_t i = 0; i < buffersCount; ++i)
 		{
 			mBuffers.emplace_back(mFormat);
-			mToWriter.push(i);
+			mToWriter->push(i);
 		}
+	}
+
+	template <typename TMessage>
+	inline const Utils::poly_flyweight<typename TMessage::Format> &Pool<TMessage>::GetFormat() const
+	{
+		return mFormat;
 	}
 
 	template <typename TMessage>
@@ -97,25 +112,25 @@ namespace Unicorn::Aux::Media
 	template <typename TMessage>
 	inline bool Pool<TMessage>::Consume(size_t &index)
 	{
-		return mToReader.pop(index);
+		return mToReader->pop(index);
 	}
 
 	template <typename TMessage>
 	inline void Pool<TMessage>::Release(size_t index)
 	{
-		mToWriter.push(index);
+		mToWriter->push(index);
 	}
 
 	template <typename TMessage>
 	inline bool Pool<TMessage>::Allocate(size_t &index)
 	{
-		return mToWriter.pop(index);
+		return mToWriter->pop(index);
 	}
 
 	template <typename TMessage>
 	inline void Pool<TMessage>::Produce(size_t index)
 	{
-		mToReader.push(index);
+		mToReader->push(index);
 	}
 }
 

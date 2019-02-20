@@ -12,8 +12,12 @@
 
 namespace Unicorn::Aux::Media
 {
+	class Source;
+
 	class InStream
 	{
+		friend Media::Source;
+
 		public:
 			/*
 			template <typename TMessage>
@@ -27,10 +31,14 @@ namespace Unicorn::Aux::Media
 			bool TryReadAny(const std::function<void (const Message &message)> &consumer);
 		private:
 			std::shared_ptr<detail::Pipe> mPipe;
+
+			InStream(const std::shared_ptr<detail::Pipe> &pipe);
 	};
 
 	class OutStream
 	{
+		friend Media::Source;
+
 		public:
 			/*
 			template <typename TMessage>
@@ -52,7 +60,14 @@ namespace Unicorn::Aux::Media
 			void Produce(const Utils::poly_flyweight<MessageFormat> &format, size_t index);
 		private:
 			std::shared_ptr<detail::Pipe> mPipe;
+
+			OutStream(const std::shared_ptr<detail::Pipe> &pipe);
 	};
+
+	inline InStream::InStream(const std::shared_ptr<detail::Pipe> &pipe) :
+		mPipe(pipe)
+	{
+	}
 
 	/*
 	template <typename TMessage>
@@ -69,6 +84,11 @@ namespace Unicorn::Aux::Media
 	bool InStream::TryReadAny(const std::function<void (const Message &message)> &consumer)
 	{
 		return mPipe->TryReadAny(consumer);
+	}
+
+	inline OutStream::OutStream(const std::shared_ptr<detail::Pipe> &pipe) :
+		mPipe(pipe)
+	{
 	}
 
 	/*

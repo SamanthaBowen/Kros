@@ -15,6 +15,12 @@ namespace Unicorn::Aux::Media::Video
 		public MessageFormat
 	{
 		public:
+			static FrameFormat GetMjpegFormat
+			(
+				boost::qvm::vec<uint32_t, 2> resolution,
+				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
+			);
+
 			FrameFormat(const BufferFormat &bufferFormat);
 
 			virtual bool equals(const MessageFormat &other) const override;
@@ -25,6 +31,15 @@ namespace Unicorn::Aux::Media::Video
 		private:
 			boost::flyweight<BufferFormat> mBufferFormat;
 	};
+
+	inline FrameFormat FrameFormat::GetMjpegFormat
+	(
+		boost::qvm::vec<uint32_t, 2> resolution,
+		const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
+	)
+	{
+		return FrameFormat(BufferFormat::GetMjpegFormat(resolution, colorspace));
+	}
 
 	inline FrameFormat::FrameFormat(const BufferFormat &bufferFormat) :
 		mBufferFormat(bufferFormat)

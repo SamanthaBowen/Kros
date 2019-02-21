@@ -14,7 +14,7 @@ namespace Unicorn::Aux::Media
 	{
 		public:
 			class Format :
-				public MessageFormat
+				public detail::MessageFormat_<EndOfStream>
 			{
 				public:
 					Format();

@@ -6,11 +6,37 @@
 
 namespace Unicorn::Aux::Media
 {
+	class PoolBase;
+
 	class MessageFormat :
 		public Utils::cloneable<MessageFormat>,
 		public Utils::equatable<MessageFormat>
 	{
+		public:
+			virtual std::unique_ptr<PoolBase> CreatePool(size_t buffersCount) const = 0;
 	};
+
+	namespace detail
+	{
+		template <typename TMessage>
+		class MessageFormat_ :
+			public MessageFormat
+		{
+			public:
+				virtual std::unique_ptr<PoolBase> CreatePool(size_t buffersCount) const override final;
+		};
+	}
+}
+
+#include "Pool.hpp"
+
+namespace Unicorn::Aux::Media::detail
+{
+	template <typename TMessage>
+	inline std::unique_ptr<PoolBase> MessageFormat_<TMessage>::CreatePool(size_t buffersCount) const
+	{
+		return std::make_unique<Pool<TMessage>>((const typename TMessage::Format &)(*this), buffersCount);
+	}
 }
 
 namespace std

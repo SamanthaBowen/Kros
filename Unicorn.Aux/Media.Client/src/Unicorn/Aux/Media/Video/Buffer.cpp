@@ -1,6 +1,7 @@
 #include "Buffer.hpp"
 
 using namespace std;
+using namespace Unicorn::Utils;
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Aux::Media::Video;
 
@@ -15,7 +16,12 @@ Buffer::Plane::Plane(const BufferFormat::PlaneFormat &format) :
 {
 }
 
-void Buffer::Plane::InitializeData(MappedMemory &&memory)
+void Buffer::Plane::InitializeData(size_t dataMaxSize)
+{
+	mMemory.initialize(dataMaxSize);
+}
+
+void Buffer::Plane::InitializeData(detail::Memory &&memory)
 {
 	mMemory = move(memory);
 }

@@ -5,6 +5,7 @@
 
 #include "FrameFormat.hpp"
 #include "VideoFormat.hpp"
+#include "IntraframeEncoding.hpp"
 
 namespace Unicorn::Aux::Media::Video
 {
@@ -22,12 +23,9 @@ namespace Unicorn::Aux::Media::Video
 			const FrameFormat &GetFrameFormat() const;
 		private:
 			Utils::poly_flyweight<FrameFormat> mFrameFormat;
-	};
 
-	IntraframeFormat::IntraframeFormat(const Utils::poly_flyweight<FrameFormat> &frameFormat) :
-		mFrameFormat(frameFormat)
-	{
-	}
+			virtual Utils::poly_flyweight<VideoEncoding> GetEncodingVideoImpl() const override;
+	};
 
 	inline bool IntraframeFormat::equals(const StreamFormat &other) const
 	{
@@ -52,7 +50,12 @@ namespace Unicorn::Aux::Media::Video
 		return new IntraframeFormat(*this);
 	}
 
-	const FrameFormat &IntraframeFormat::GetFrameFormat() const
+	inline Utils::poly_flyweight<VideoEncoding> IntraframeFormat::GetEncodingVideoImpl() const
+	{
+		return IntraframeEncoding(mFrameFormat.get().GetBufferFormat().GetEncoding());
+	}
+
+	inline const FrameFormat &IntraframeFormat::GetFrameFormat() const
 	{
 		return mFrameFormat;
 	}

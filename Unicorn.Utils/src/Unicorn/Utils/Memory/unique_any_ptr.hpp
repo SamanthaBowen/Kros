@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_unique_any_ptr_hpp
-#define Unicorn_Utils_unique_any_ptr_hpp
+#ifndef Unicorn_Utils_Memory_unique_any_ptr_hpp
+#define Unicorn_Utils_Memory_unique_any_ptr_hpp
 
 #include <memory>
 

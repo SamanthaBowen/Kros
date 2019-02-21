@@ -3,12 +3,14 @@
 #include <fcntl.h>
 #include <libv4l2.h>
 #include <linux/videodev2.h>
+#include <sys/ioctl.h>
 #include <sys/mman.h>
 
 #include <Unicorn/Aux/Graphics/Colors/IccProfile.hpp>
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
 #include "EndOfStream.hpp"
+#include "FormatChange.hpp"
 #include "Video/Frame.hpp"
 #include "Video/IntraframeFormat.hpp"
 
@@ -28,6 +30,12 @@ using namespace Unicorn::Aux::Media::Video;
 
 namespace
 {
+	template <typename... TArgs>
+	inline int V4lIoctl(int fd, unsigned long request, TArgs... args)
+	{
+		return ioctl(fd, request, args...);
+	}
+
 	template <size_t Size>
 	utf8 MakeString(const unsigned char (&cstr)[Size])
 	{
@@ -45,7 +53,7 @@ namespace
 
 		do
 		{
-			check(v4l2_ioctl(fd, request, &obj), errorCode);
+			check(V4lIoctl(fd, request, &obj), errorCode);
 
 			switch (errorCode)
 			{
@@ -75,6 +83,8 @@ namespace
 				return V4L2_PIX_FMT_UYVY;
 			case BufferEncoding::YUYV:
 				return V4L2_PIX_FMT_YUYV;
+			case BufferEncoding::B8G8R8:
+				return V4L2_PIX_FMT_BGR24;
 			case BufferEncoding::Mjpeg:
 				return V4L2_PIX_FMT_MJPEG;
 		}
@@ -90,6 +100,8 @@ namespace
 				return BufferEncoding::UYVY;
 			case V4L2_PIX_FMT_YUYV:
 				return BufferEncoding::YUYV;
+			case V4L2_PIX_FMT_BGR24:
+				return BufferEncoding::B8G8R8;
 			case V4L2_PIX_FMT_MJPEG:
 				return BufferEncoding::Mjpeg;
 		}
@@ -134,7 +146,7 @@ namespace
 				v4lPixFormat.height = Y(bufferFormat.GetResolution());
 				v4lPixFormat.pixelformat = ToV4l(bufferFormat.GetEncoding());
 				v4lPixFormat.field = V4L2_FIELD_NONE;
-				v4lPixFormat.bytesperline = planes[0].LineDataSize.value_or(0);
+				v4lPixFormat.bytesperline = planes[0].RowDataSize.value_or(0);
 				v4lPixFormat.colorspace = ToV4l(bufferFormat.GetColorspace());
 				v4lPixFormat.priv = 0;
 			}
@@ -169,10 +181,10 @@ namespace
 				const vec<uint32_t, 2> resolution { v4l.width, v4l.height };
 				const auto encoding = FromV4lPixFmt(v4l.pixelformat);
 
-				const BufferFormat::PlaneFormat plane
-				(
-					(v4l.bytesperline != 0) ? optional<size_t>(v4l.bytesperline) : optional<size_t>(nullopt)
-				);
+				// TODO: Use C++20 designated initializers once they are available.
+				BufferFormat::PlaneFormat plane;
+
+				plane.RowDataSize = (v4l.bytesperline != 0) ? optional<size_t>(v4l.bytesperline) : optional<size_t>(nullopt);
 
 				return
 					IntraframeFormat
@@ -237,7 +249,7 @@ V4lSource::V4lSource(const path &path) :
 {
 	v4l2_capability caps;
 
-	check(v4l2_ioctl(mFd, VIDIOC_QUERYCAP, &caps));
+	check(V4lIoctl(mFd, VIDIOC_QUERYCAP, &caps));
 
 	mDriverName = MakeString(caps.driver);
 	mName = MakeString(caps.card);
@@ -280,13 +292,13 @@ V4lSource::Priority V4lSource::GetPriority()
 {
 	Priority priority;
 
-	check(v4l2_ioctl(mFd, VIDIOC_G_PRIORITY, &priority));
+	check(V4lIoctl(mFd, VIDIOC_G_PRIORITY, &priority));
 	return priority;
 }
 
 void V4lSource::SetPriority(V4lSource::Priority priority)
 {
-	check(v4l2_ioctl(mFd, VIDIOC_S_PRIORITY, &priority));
+	check(V4lIoctl(mFd, VIDIOC_S_PRIORITY, &priority));
 }
 
 poly_flyweight<Video::VideoFormat> V4lSource::GetFormat()
@@ -296,7 +308,7 @@ poly_flyweight<Video::VideoFormat> V4lSource::GetFormat()
 	memset(&formatV4l, 0, sizeof(formatV4l));
 	formatV4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 
-	check(v4l2_ioctl(mFd, VIDIOC_G_FMT, &formatV4l));
+	check(V4lIoctl(mFd, VIDIOC_G_FMT, &formatV4l));
 	return FromV4l(formatV4l);
 }
 
@@ -308,7 +320,7 @@ bool V4lSource::GetSupportsFormat(const Video::VideoFormat &format)
 	ToV4l(format, formatV4l);
 
 	int errorCode;
-	check(v4l2_ioctl(mFd, VIDIOC_TRY_FMT, &formatV4l), errorCode);
+	check(V4lIoctl(mFd, VIDIOC_TRY_FMT, &formatV4l), errorCode);
 
 	switch (errorCode)
 	{
@@ -329,7 +341,7 @@ bool V4lSource::TrySetFormat(const VideoFormat &format)
 	ToV4l(format, formatV4l);
 
 	int errorCode;
-	check(v4l2_ioctl(mFd, VIDIOC_S_FMT, &formatV4l), errorCode);
+	check(V4lIoctl(mFd, VIDIOC_S_FMT, &formatV4l), errorCode);
 
 	switch (errorCode)
 	{
@@ -345,14 +357,14 @@ bool V4lSource::TrySetFormat(const VideoFormat &format)
 
 void V4lSource::Queue(v4l2_buffer &buffer)
 {
-	check(v4l2_ioctl(mFd, VIDIOC_QBUF, &buffer));
+	check(V4lIoctl(mFd, VIDIOC_QBUF, &buffer));
 }
 
 bool V4lSource::Dequeue(v4l2_buffer &buffer)
 {
 	int errorCode;
 
-	check(v4l2_ioctl(mFd, VIDIOC_DQBUF, &buffer), errorCode);
+	check(V4lIoctl(mFd, VIDIOC_DQBUF, &buffer), errorCode);
 
 	switch (errorCode)
 	{
@@ -367,8 +379,19 @@ bool V4lSource::Dequeue(v4l2_buffer &buffer)
 
 void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 {
-	//const auto &formatV4l = *mFormat;
-	const auto frameFormat = poly_flyweight(static_cast<const IntraframeFormat &>(GetFormat().get()).GetFrameFormat());
+	const auto streamFormat = poly_flyweight(static_cast<const IntraframeFormat &>(GetFormat().get()));
+
+	stream->Write<FormatChange>
+	(
+		FormatChange::Format(),
+		[&streamFormat](FormatChange &formatChange)
+		{
+			formatChange.SetStreamTimestamp(steady_clock::duration::zero());
+			formatChange.SetStreamFormat(streamFormat);
+		}
+	);
+
+	const auto frameFormat = streamFormat.get().GetFrameFormat();
 	const size_t buffersCount = stream->GetBuffersCount(frameFormat);
 	unique_ptr<v4l2_buffer[]> buffers = make_unique<v4l2_buffer[]>(buffersCount);
 
@@ -379,7 +402,7 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 	request.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 	request.memory = V4L2_MEMORY_MMAP;
 
-	check(v4l2_ioctl(mFd, VIDIOC_REQBUFS, &request));
+	check(V4lIoctl(mFd, VIDIOC_REQBUFS, &request));
 
 	v4l2_buffer dequedBufferV4l;
 	memset(&dequedBufferV4l, 0, sizeof(dequedBufferV4l));
@@ -399,7 +422,7 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 			bufferV4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 			bufferV4l.memory = V4L2_MEMORY_MMAP;
 
-			v4l2_ioctl(mFd, VIDIOC_QUERYBUF, &bufferV4l);
+			V4lIoctl(mFd, VIDIOC_QUERYBUF, &bufferV4l);
 
 			const size_t memSize = bufferV4l.length;
 			void *const memData =
@@ -416,7 +439,7 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 				throw runtime_error("Memory Mapping failed.");
 
 			auto &plane = stream->GetBuffer<Frame>(frameFormat, bufferIndex).GetBuffer().GetPlane(0);
-			plane.InitializeData(MappedMemory(memData, memSize));
+			plane.InitializeData(detail::Memory(memData, memSize, [](byte *data, size_t size) { munmap(data, size); }));
 
 			Queue(buffers[bufferIndex]);
 		}
@@ -424,7 +447,7 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 
 	// The argument taken by VIDIOC_STREAMON is undocumented, but examples seem to use a V4L buffer type.
 	const int streamArg = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-	check(v4l2_ioctl(mFd, VIDIOC_STREAMON, &streamArg));
+	check(V4lIoctl(mFd, VIDIOC_STREAMON, &streamArg));
 	steady_clock::duration streamStart;
 
 	{
@@ -506,5 +529,5 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 		}
 	);
 
-	check(v4l2_ioctl(mFd, VIDIOC_STREAMOFF, &streamArg));
+	check(V4lIoctl(mFd, VIDIOC_STREAMOFF, &streamArg));
 }

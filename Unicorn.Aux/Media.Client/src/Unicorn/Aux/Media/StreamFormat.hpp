@@ -1,8 +1,14 @@
 #ifndef Unicorn_Aux_Media_StreamFormat_hpp
 #define Unicorn_Aux_Media_StreamFormat_hpp
 
+#include <unordered_set>
+
 #include <Unicorn/Utils/cloneable.hpp>
 #include <Unicorn/Utils/equatable.hpp>
+#include <Unicorn/Utils/poly_flyweight.hpp>
+
+#include "MessageFormat.hpp"
+#include "StreamEncoding.hpp"
 
 namespace Unicorn::Aux::Media
 {
@@ -10,7 +16,33 @@ namespace Unicorn::Aux::Media
 		public Utils::cloneable<StreamFormat>,
 		public Utils::equatable<StreamFormat>
 	{
+		public:
+			virtual ~StreamFormat() = default;
+
+			Utils::poly_flyweight<StreamEncoding> GetEncoding() const;
+			const std::unordered_set<Utils::poly_flyweight<MessageFormat>> &GetMessageFormats() const;
+		protected:
+			StreamFormat(std::unordered_set<Utils::poly_flyweight<MessageFormat>> &&messageFormats);
+		private:
+			std::unordered_set<Utils::poly_flyweight<MessageFormat>> mMessageFormats;
+
+			virtual Utils::poly_flyweight<StreamEncoding> GetEncodingStreamImpl() const = 0;
 	};
+
+	inline StreamFormat::StreamFormat(std::unordered_set<Utils::poly_flyweight<MessageFormat>> &&messageFormats) :
+		mMessageFormats(std::move(messageFormats))
+	{
+	}
+
+	inline Utils::poly_flyweight<StreamEncoding> StreamFormat::GetEncoding() const
+	{
+		return GetEncodingStreamImpl();
+	}
+
+	inline const std::unordered_set<Utils::poly_flyweight<MessageFormat>> &StreamFormat::GetMessageFormats() const
+	{
+		return mMessageFormats;
+	}
 }
 
 namespace std

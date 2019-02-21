@@ -11,10 +11,19 @@
 
 namespace Unicorn::Aux::Media::Video
 {
+	class Frame;
+
 	class FrameFormat :
-		public MessageFormat
+		public detail::MessageFormat_<Frame>
 	{
 		public:
+			static FrameFormat GetRgbFormat
+			(
+				RgbBufferEncoding encoding,
+				boost::qvm::vec<uint32_t, 2> resolution,
+				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
+			);
+
 			static FrameFormat GetMjpegFormat
 			(
 				boost::qvm::vec<uint32_t, 2> resolution,
@@ -31,16 +40,12 @@ namespace Unicorn::Aux::Media::Video
 		private:
 			boost::flyweight<BufferFormat> mBufferFormat;
 	};
+}
 
-	inline FrameFormat FrameFormat::GetMjpegFormat
-	(
-		boost::qvm::vec<uint32_t, 2> resolution,
-		const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
-	)
-	{
-		return FrameFormat(BufferFormat::GetMjpegFormat(resolution, colorspace));
-	}
+#include "Frame.hpp"
 
+namespace Unicorn::Aux::Media::Video
+{
 	inline FrameFormat::FrameFormat(const BufferFormat &bufferFormat) :
 		mBufferFormat(bufferFormat)
 	{

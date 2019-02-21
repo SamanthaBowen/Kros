@@ -1,0 +1,127 @@
+#ifndef Unicorn_Utils_Memory_unique_array_hpp
+#define Unicorn_Utils_Memory_unique_array_hpp
+
+#include <memory>
+
+namespace Unicorn::Utils
+{
+	template <typename T>
+	class unique_array
+	{
+		public:
+			using pointer = typename std::unique_ptr<T[]>::pointer;
+
+			constexpr unique_array();
+			constexpr unique_array(std::nullptr_t ptr);
+			constexpr unique_array(unique_array<T> &&other);
+
+			template <size_t Size>
+			constexpr unique_array(std::unique_ptr<T[Size]> &&ptr);
+
+			template <size_t Size>
+			explicit unique_array(T (*ptr)[Size]);
+
+			unique_array &operator=(unique_array &&rhs);
+			unique_array &operator=(std::nullptr_t rhs);
+
+			operator bool() const;
+			T &operator[](size_t index) const;
+
+			pointer release();
+
+			T *data() const;
+			size_t size() const;
+		private:
+			std::unique_ptr<T[]> mPtr;
+			size_t mSize;
+	};
+
+	template <typename T>
+	inline constexpr unique_array<T>::unique_array() :
+		mPtr(nullptr),
+		mSize(0)
+	{
+	}
+
+	template <typename T>
+	inline constexpr unique_array<T>::unique_array(std::nullptr_t ptr) :
+		mPtr(ptr),
+		mSize(0)
+	{
+	}
+
+	template <typename T>
+	inline constexpr unique_array<T>::unique_array(unique_array<T> &&other) :
+		mPtr(std::move(other.mPtr)),
+		mSize(std::exchange(other.mSize, 0))
+	{
+	}
+
+	template <typename T>
+	template <size_t Size>
+	inline constexpr unique_array<T>::unique_array(std::unique_ptr<T[Size]> &&ptr) :
+		mPtr(std::move(ptr)),
+		mSize(Size)
+	{
+	}
+
+	template <typename T>
+	template <size_t Size>
+	inline unique_array<T>::unique_array(T (*ptr)[Size]) :
+		mPtr(ptr),
+		mSize(Size)
+	{
+	}
+
+	template <typename T>
+	inline unique_array<T> &unique_array<T>::operator =(unique_array<T> &&rhs)
+	{
+		mPtr = std::move(rhs.mPtr);
+		mSize = std::exchange(rhs.mSize, 0);
+
+		return *this;
+	}
+
+	template <typename T>
+	inline unique_array<T> &unique_array<T>::operator =(std::nullptr_t rhs)
+	{
+		mPtr = rhs;
+		mSize = 0;
+
+		return *this;
+	}
+
+	template <typename T>
+	inline unique_array<T>::operator bool() const
+	{
+		return mPtr;
+	}
+
+	template <typename T>
+	T &unique_array<T>::operator[](size_t index) const
+	{
+		return mPtr[index];
+	}
+
+	template <typename T>
+	typename unique_array<T>::pointer unique_array<T>::release()
+	{
+		pointer ptr = mPtr.release();
+		mSize = 0;
+		return ptr;
+	}
+
+	template <typename T>
+	T *unique_array<T>::data() const
+	{
+		return mPtr.get();
+	}
+
+	template <typename T>
+	size_t unique_array<T>::size() const
+	{
+		return mSize;
+	}
+}
+
+#endif

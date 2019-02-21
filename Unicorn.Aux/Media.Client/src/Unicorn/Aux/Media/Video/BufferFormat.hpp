@@ -9,23 +9,10 @@
 #include <Unicorn/Utils/Hash/hash.hpp>
 #include <Unicorn/Aux/Graphics/Colors/IccProfile.hpp>
 
+#include "BufferEncoding.hpp"
+
 namespace Unicorn::Aux::Media::Video
 {
-	/*!
-		\brief An intraframe encoding scheme that can either be used for whole frames for interlaced fields.
-
-		Values match conventional FourCC values.
-	*/
-	enum class BufferEncoding :
-		uint32_t
-	{
-		// TODO: Are these values going to be wrong in big-endian mode?
-		UYVY	= 0x59'56'59'55,	//!< \brief 2 Pixels = 4 Bytes =  U Y0  V Y1 (FourCC: UYVY)
-		YUYV	= 0x56'59'55'59,	//!< \brief 2 Pixels = 4 Bytes = Y0  U Y1  V (FourCC: YUYV)
-		// TODO: Packed RGB Formats
-		Mjpeg	= 0x47'45'50'4A,	//!< \brief Motion JPEG (FourCC: MJPG)
-	};
-
 	/*!
 		\brief A format for picture buffers for frames and fields.
 	*/
@@ -34,14 +21,18 @@ namespace Unicorn::Aux::Media::Video
 		public:
 			struct PlaneFormat
 			{
-				std::optional<size_t> LineDataSize;
-
-				PlaneFormat(std::optional<size_t> lineDataSize);
-				PlaneFormat(const PlaneFormat &other) = default;
+				std::optional<size_t> RowDataSize;
 
 				bool operator ==(const PlaneFormat &rhs) const;
 				size_t hash_code() const;
 			};
+
+			static BufferFormat GetRgbFormat
+			(
+				RgbBufferEncoding encoding,
+				boost::qvm::vec<uint32_t, 2> resolution,
+				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
+			);
 
 			static BufferFormat GetMjpegFormat
 			(
@@ -72,37 +63,16 @@ namespace Unicorn::Aux::Media::Video
 			std::vector<BufferFormat::PlaneFormat> mPlanes;
 	};
 
-	inline BufferFormat::PlaneFormat::PlaneFormat(std::optional<size_t> lineDataSize) :
-		LineDataSize(lineDataSize)
-	{
-	}
-
 	inline bool BufferFormat::PlaneFormat::operator ==(const PlaneFormat &rhs) const
 	{
 		return
-			(LineDataSize == rhs.LineDataSize);
+			(RowDataSize == rhs.RowDataSize);
 	}
 
 	inline size_t BufferFormat::PlaneFormat::hash_code() const
 	{
 		return
-			std::hash<decltype(LineDataSize)>()(LineDataSize);
-	}
-
-	inline BufferFormat BufferFormat::GetMjpegFormat
-	(
-		boost::qvm::vec<uint32_t, 2> resolution,
-		const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
-	)
-	{
-		return
-			BufferFormat
-			(
-				resolution,
-				BufferEncoding::Mjpeg,
-				colorspace,
-				{ PlaneFormat(std::nullopt) }
-			);
+			std::hash<decltype(RowDataSize)>()(RowDataSize);
 	}
 
 	inline BufferFormat::BufferFormat

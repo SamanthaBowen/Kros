@@ -2,13 +2,13 @@
 #define Unicorn_Aux_Media_Pool_hpp
 
 #include <vector>
-#include <boost/flyweight.hpp>
 #include <boost/lockfree/queue.hpp>
-
-#include "Message.hpp"
+#include <Unicorn/Utils/poly_flyweight.hpp>
 
 namespace Unicorn::Aux::Media
 {
+	class Message;
+
 	namespace detail
 	{
 		class Pipe;
@@ -21,10 +21,12 @@ namespace Unicorn::Aux::Media
 		public:
 			virtual ~PoolBase() = default;
 
+			virtual Utils::poly_flyweight<MessageFormat> GetFormat() const = 0;
 			virtual size_t GetBuffersCount() const = 0;
 		protected:
 			virtual Message &GetBuffer(size_t index) = 0;
 
+			virtual bool HasConsumables() const = 0;
 			virtual bool Consume(size_t &index) = 0;
 			virtual void Release(size_t index) = 0;
 
@@ -41,11 +43,12 @@ namespace Unicorn::Aux::Media
 			Pool(typename TMessage::Format format, size_t buffersCount);
 			virtual ~Pool() = default;
 
-			const Utils::poly_flyweight<typename TMessage::Format> &GetFormat() const;
+			virtual Utils::poly_flyweight<MessageFormat> GetFormat() const override;
 
 			virtual size_t GetBuffersCount() const override final;
 			virtual TMessage &GetBuffer(size_t index) override final;
 
+			virtual bool HasConsumables() const override final;
 			virtual bool Consume(size_t &index) override final;
 			virtual void Release(size_t index) override final;
 
@@ -66,7 +69,12 @@ namespace Unicorn::Aux::Media
 
 			std::unique_ptr<LockfreeIndexQueue> mToReader;
 	};
+}
 
+#include "Message.hpp"
+
+namespace Unicorn::Aux::Media
+{
 	template <typename TMessage>
 	inline Pool<TMessage>::Pool(Pool<TMessage> &&other) :
 		mFormat(std::move(other.mFormat)),
@@ -92,7 +100,7 @@ namespace Unicorn::Aux::Media
 	}
 
 	template <typename TMessage>
-	inline const Utils::poly_flyweight<typename TMessage::Format> &Pool<TMessage>::GetFormat() const
+	inline Utils::poly_flyweight<MessageFormat> Pool<TMessage>::GetFormat() const
 	{
 		return mFormat;
 	}
@@ -107,6 +115,12 @@ namespace Unicorn::Aux::Media
 	inline TMessage &Pool<TMessage>::GetBuffer(size_t index)
 	{
 		return mBuffers.at(index);
+	}
+
+	template <typename TMessage>
+	inline bool Pool<TMessage>::HasConsumables() const
+	{
+		return !mToReader->empty();
 	}
 
 	template <typename TMessage>

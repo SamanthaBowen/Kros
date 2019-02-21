@@ -2,8 +2,9 @@
 #define Unicorn_Aux_Media_Video_Buffer_hpp
 
 #include <Unicorn/Utils/array_proxy.hpp>
+#include <Unicorn/Utils/Memory/unique_array.hpp>
 
-#include "Unicorn/Aux/Media/MappedMemory.hpp"
+#include "Unicorn/Aux/Media/detail/Memory.hpp"
 #include "BufferFormat.hpp"
 
 namespace Unicorn::Aux::Media::Video
@@ -19,7 +20,8 @@ namespace Unicorn::Aux::Media::Video
 					Plane(Plane &&other);
 					Plane(const BufferFormat::PlaneFormat &format);
 
-					void InitializeData(MappedMemory &&memory);
+					void InitializeData(size_t dataMaxSize);
+					void InitializeData(detail::Memory &&memory);
 
 					void *GetData();
 					const void *GetData() const;
@@ -27,7 +29,7 @@ namespace Unicorn::Aux::Media::Video
 					size_t GetDataSize() const;
 					void SetDataSize(size_t dataSize);
 				private:
-					MappedMemory mMemory;
+					detail::Memory mMemory;
 					size_t mDataSize;
 			};
 

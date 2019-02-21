@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Media_Stream_hpp
-#define Unicorn_Aux_Media_Stream_hpp
+#ifndef Unicorn_Aux_Media_OutStream_hpp
+#define Unicorn_Aux_Media_OutStream_hpp
 
 #include <functional>
 #include <unordered_map>
@@ -12,31 +12,12 @@
 
 namespace Unicorn::Aux::Media
 {
+	class Sink;
 	class Source;
-
-	class InStream
-	{
-		friend Media::Source;
-
-		public:
-			/*
-			template <typename TMessage>
-			void Initialize
-			(
-				const Utils::poly_flyweight<typename TMessage::Format> &format,
-				const std::function<void (size_t index, const TMessage &message)> &bufferInitializer
-			);
-			*/
-
-			bool TryReadAny(const std::function<void (const Message &message)> &consumer);
-		private:
-			std::shared_ptr<detail::Pipe> mPipe;
-
-			InStream(const std::shared_ptr<detail::Pipe> &pipe);
-	};
 
 	class OutStream
 	{
+		friend Media::Sink;
 		friend Media::Source;
 
 		public:
@@ -62,34 +43,8 @@ namespace Unicorn::Aux::Media
 			std::shared_ptr<detail::Pipe> mPipe;
 
 			OutStream(const std::shared_ptr<detail::Pipe> &pipe);
+			OutStream(std::shared_ptr<detail::Pipe> &&pipe);
 	};
-
-	inline InStream::InStream(const std::shared_ptr<detail::Pipe> &pipe) :
-		mPipe(pipe)
-	{
-	}
-
-	/*
-	template <typename TMessage>
-	inline void InStream::Initialize
-	(
-		const Utils::poly_flyweight<typename TMessage::Format> &format,
-		const std::function<void (size_t index, const TMessage &message)> &bufferInitializer
-	)
-	{
-		return mPipe->Initialize(format, bufferInitializer);
-	}
-	*/
-
-	bool InStream::TryReadAny(const std::function<void (const Message &message)> &consumer)
-	{
-		return mPipe->TryReadAny(consumer);
-	}
-
-	inline OutStream::OutStream(const std::shared_ptr<detail::Pipe> &pipe) :
-		mPipe(pipe)
-	{
-	}
 
 	/*
 	template <typename TMessage>

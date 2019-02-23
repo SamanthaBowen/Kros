@@ -9,6 +9,12 @@ target_include_directories("Unicorn.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_
 target_include_directories("Unicorn.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Utils/src")
 target_include_directories("Unicorn.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Graphics/Colors.Client/src")
 
+target_include_directories("Unicorn.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/build")
+target_include_directories("Unicorn.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/modules/core/include")
+target_include_directories("Unicorn.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/modules/imgcodecs/include")
+
 target_link_libraries("Unicorn.Aux.Media.Client" "v4l2")
 target_link_libraries("Unicorn.Aux.Media.Client" "Unicorn.Utils")
 target_link_libraries("Unicorn.Aux.Media.Client" "Unicorn.Aux.Graphics.Colors.Client")
+target_link_libraries("Unicorn.Aux.Media.Client" "opencv_core")
+target_link_libraries("Unicorn.Aux.Media.Client" "opencv_imgcodecs")

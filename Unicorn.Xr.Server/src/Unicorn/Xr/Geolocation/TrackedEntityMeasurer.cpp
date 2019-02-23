@@ -14,12 +14,25 @@ TrackedEntityMeasurer::TrackedEntityMeasurer(const shared_ptr<Measurer> &originM
 	RelativeMeasurer(originMeasurer),
 	mTrackedEntity(trackedEntity)
 {
-	trackedEntity->AddPoseChangedHandler
-	(
-		bind(&TrackedEntityMeasurer::HandleTrackedEntityPoseChanged, this, _2)
-	);
+	mTrackedDestroyed =
+		mTrackedEntity->AddDestroyedHandler
+		(
+			bind(&TrackedEntityMeasurer::HandleTrackedEntityDestroyed, this)
+		);
+
+	mTrackedPosedChanged =
+		trackedEntity->AddPoseChangedHandler
+		(
+			bind(&TrackedEntityMeasurer::HandleTrackedEntityPoseChanged, this, _2)
+		);
 
 	HandleTrackedEntityPoseChanged(trackedEntity->GetPose());
+}
+
+void TrackedEntityMeasurer::HandleTrackedEntityDestroyed()
+{
+	mTrackedDestroyed.disconnect();
+	mTrackedEntity = nullptr;
 }
 
 void TrackedEntityMeasurer::HandleTrackedEntityPoseChanged(const Pose &newPose)

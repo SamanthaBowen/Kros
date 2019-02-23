@@ -6,8 +6,13 @@ using namespace std;
 using namespace Unicorn::Utils;
 using namespace Unicorn::Aux::Media;
 
+FormatChange::FormatChange(const FormatChange &other) :
+	mStreamFormat(other.mStreamFormat)
+{
+}
+
 FormatChange::FormatChange(FormatChange &&other) :
-	mStreamFormat(std::move(other.mStreamFormat))
+	mStreamFormat(move(other.mStreamFormat))
 {
 }
 

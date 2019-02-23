@@ -18,64 +18,97 @@ using namespace cv;
 using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Aux::Media;
 
+namespace
+{
+	bool TrySetFormats(V4lSource &source)
+	{
+		return false;
+	}
+
+	template <typename T0, typename... TR>
+	bool TrySetFormats(V4lSource &source, const T0& format0, const TR&... formatsR)
+	{
+		if (source.TrySetFormat(format0))
+			return true;
+		else
+			return TrySetFormats(source, formatsR...);
+	}
+
+	constexpr Video::IntraframeFormat::Frequency Fps(int32_t fps)
+	{
+		return Video::IntraframeFormat::Frequency::from_value(fps);
+	}
+}
+
 int main()
 {
-	try
+	const string windowName = "Unicorn Aux Media Test";
+
+	V4lSource source("/dev/video0");
+	OpencvCodec codec;
+
+	if
+	(
+		!TrySetFormats
+		(
+			source,
+			Video::IntraframeFormat(Video::FrameFormat::GetMjpegFormat({ 1280, 720 }, IccProfile::GetSrgbProfile()), Fps(60)),
+			Video::IntraframeFormat(Video::FrameFormat::GetMjpegFormat({ 1280, 720 }, IccProfile::GetSrgbProfile()), Fps(30)),
+			Video::IntraframeFormat(Video::FrameFormat::GetMjpegFormat({ 1280, 720 }, IccProfile::GetSrgbProfile()))
+		)
+	)
+		throw invalid_argument("Frame Format not supported.");
+
+	const auto sourceStreamFormat = dynamic_cast<const Video::IntraframeFormat &>(source.GetFormat().get());
+	const auto sourceFrameFormat = sourceStreamFormat.GetFrameFormat();
+	const auto sourceFramerate = sourceStreamFormat.GetNominalFramerate();
+	const auto opencvFrameFormat = codec.GetConvertedFormat(sourceFrameFormat);
+
+	if (sourceFramerate)
 	{
-		const string windowName = "Unicorn Aux Media Test";
+		if (sourceFramerate->value().denominator() == 1)
+			cout << sourceFramerate->value().numerator()  << " FPS" << endl;
+		else
+			cout << sourceFramerate->value().numerator() << "/" << sourceFramerate->value().denominator() << " FPS" << endl;
+	}
+	else
+		cout << "No Nominal Framerate" << endl;
 
-		V4lSource source("/dev/video0");
-		OpencvCodec codec;
+	namedWindow(windowName);
+	startWindowThread();
 
-		const auto sourceFrameFormat = Video::FrameFormat::GetMjpegFormat({ 1280, 720 }, IccProfile::GetSrgbProfile());
-		const auto opencvFrameFormat = codec.GetConvertedFormat(sourceFrameFormat);
+	const auto stream = codec.OpenRead(source.OpenRead());
 
-		// TODO: DV Timing?
+	size_t frameCount = 0;
 
-		if (!source.TrySetFormat(Video::IntraframeFormat(sourceFrameFormat)))
-			throw invalid_argument("Frame Format not supported.");
-
-		namedWindow(windowName);
-		startWindowThread();
-
-		const auto stream = codec.OpenRead(source.OpenRead());
-
-		size_t frameCount = 0;
-
-		bool streaming = true;
-		do
-		{
-			stream->TryReadAny
-			(
-				[windowName, &streaming, &frameCount]
-				(const Message &message)
+	bool streaming = true;
+	do
+	{
+		stream->TryReadAny
+		(
+			[windowName, &streaming, &frameCount]
+			(const Message &message)
+			{
+				if (const auto eos = dynamic_cast<const EndOfStream *>(&message))
 				{
-					if (const auto eos = dynamic_cast<const EndOfStream *>(&message))
-					{
-						streaming = false;
-					}
-					else if (const auto frame = dynamic_cast<const Video::Frame *>(&message))
-					{
-						const auto resolution = frame->GetFormat().get().GetBufferFormat().GetResolution();
-						const auto &plane = frame->GetBuffer().GetPlane(0);
-						Mat mat(Y(resolution), X(resolution), CV_8UC3);
-
-						const auto planeData = (const uint8_t *)(plane.GetData());
-						copy(planeData, planeData + plane.GetDataSize(), mat.data);
-
-						imshow(windowName, mat);
-						waitKey(1);
-
-						++frameCount;
-					}
+					streaming = false;
 				}
-			);
-		}
-		while (streaming);
+				else if (const auto frame = dynamic_cast<const Video::Frame *>(&message))
+				{
+					const auto resolution = frame->GetFormat().get().GetBufferFormat().GetResolution();
+					const auto &plane = frame->GetBuffer().GetPlane(0);
+					Mat mat(Y(resolution), X(resolution), CV_8UC3);
+
+					const auto planeData = (const uint8_t *)(plane.GetData());
+					copy(planeData, planeData + plane.GetDataSize(), mat.data);
+
+					imshow(windowName, mat);
+					waitKey(1);
+
+					++frameCount;
+				}
+			}
+		);
 	}
-	catch (const exception &ex)
-	{
-		cerr << "Exception: " << ex.what() << endl;
-		throw;
-	}
+	while (streaming);
 }

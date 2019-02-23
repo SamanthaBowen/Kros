@@ -6,6 +6,7 @@
 #include <thread>
 #include <unordered_map>
 
+#include <Unicorn/Aux/Media/InputSyncronizer.hpp>
 #include <Unicorn/Xr/MovableEntity.hpp>
 
 #include "ArCamera.hpp"
@@ -38,6 +39,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::unique_ptr<ArCamera> mMono;
 			std::unique_ptr<ArCamera> mLeft;
 			std::unique_ptr<ArCamera> mRight;
+
+			Aux::Media::InputSyncronizer mFrameSync;
 
 			std::atomic_bool mFrameReady;
 			

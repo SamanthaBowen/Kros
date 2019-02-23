@@ -4,16 +4,28 @@
 #include <Unicorn/Utils/cloneable.hpp>
 #include <Unicorn/Utils/equatable.hpp>
 
+#include "PoolExhaustionBehavior.hpp"
+
 namespace Unicorn::Aux::Media
 {
 	class PoolBase;
+
+	enum class Element
+	{
+		Control,
+		Video,
+		// TODO: Audio,
+		// TODO: Captioning or Captions,
+		// TODO: Metadata
+	};
 
 	class MessageFormat :
 		public Utils::cloneable<MessageFormat>,
 		public Utils::equatable<MessageFormat>
 	{
 		public:
-			virtual std::unique_ptr<PoolBase> CreatePool(size_t buffersCount) const = 0;
+			virtual Element GetElement() const = 0;
+			virtual std::unique_ptr<PoolBase> CreatePool(size_t buffersCount, PoolExhaustionBehavior exhaustionBehavior) const = 0;
 	};
 
 	namespace detail
@@ -23,7 +35,8 @@ namespace Unicorn::Aux::Media
 			public MessageFormat
 		{
 			public:
-				virtual std::unique_ptr<PoolBase> CreatePool(size_t buffersCount) const override final;
+				virtual Element GetElement() const override final;
+				virtual std::unique_ptr<PoolBase> CreatePool(size_t buffersCount, PoolExhaustionBehavior exhaustionBehavior) const override final;
 		};
 	}
 }
@@ -33,9 +46,15 @@ namespace Unicorn::Aux::Media
 namespace Unicorn::Aux::Media::detail
 {
 	template <typename TMessage>
-	inline std::unique_ptr<PoolBase> MessageFormat_<TMessage>::CreatePool(size_t buffersCount) const
+	inline Element MessageFormat_<TMessage>::GetElement() const
 	{
-		return std::make_unique<Pool<TMessage>>((const typename TMessage::Format &)(*this), buffersCount);
+		return TMessage::Element;
+	}
+
+	template <typename TMessage>
+	inline std::unique_ptr<PoolBase> MessageFormat_<TMessage>::CreatePool(size_t buffersCount, PoolExhaustionBehavior exhaustionBehavior) const
+	{
+		return std::make_unique<Pool<TMessage>>((const typename TMessage::Format &)(*this), buffersCount, exhaustionBehavior);
 	}
 }
 

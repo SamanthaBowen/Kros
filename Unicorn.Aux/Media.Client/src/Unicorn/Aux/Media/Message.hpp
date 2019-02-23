@@ -7,8 +7,15 @@
 
 namespace Unicorn::Aux::Media
 {
+	namespace detail
+	{
+		class Pipe;
+	}
+
 	class Message
 	{
+		friend detail::Pipe;
+
 		public:
 			virtual ~Message() = default;
 
@@ -33,6 +40,10 @@ namespace Unicorn::Aux::Media
 			// TODO: Frame Exposure Timing Information
 		private:
 			std::chrono::steady_clock::duration mStreamTimestamp;
+
+			virtual Utils::poly_flyweight<MessageFormat> GetFormatImpl() const = 0;
+			virtual void AssignUnchecked(const Message &rhs) = 0;
+			virtual void AssignUnchecked(Message &&rhs) = 0;
 	};
 
 	inline std::chrono::steady_clock::duration Message::GetStreamTimestamp() const

@@ -45,7 +45,7 @@ size_t Pipe::GetBuffersCount(const poly_flyweight<MessageFormat> &format) const
 	return GetPool(format).GetBuffersCount();
 }
 
-bool Pipe::TryReadAny(const function<void (const Message &message)> &consumer)
+optional<MessageReadHandle> Pipe::TryReadAny()
 {
 	PoolBase *pool;
 
@@ -54,40 +54,100 @@ bool Pipe::TryReadAny(const function<void (const Message &message)> &consumer)
 		size_t bufferIndex;
 
 		if (pool->Consume(bufferIndex))
-		{
-			const auto &buffer = pool->GetBuffer(bufferIndex);
-
-			consumer(buffer);
-			pool->Release(bufferIndex);
-			return true;
-		}
-
-		if
-		(
-			!pool->HasConsumables() and
-			!mCurrentFormat.get().GetMessageFormats().count(pool->GetFormat())
-		)
-		{
-			mPoolsByFormat.erase(pool->GetFormat());
-			mPools.erase(pool);
-		}
+			return MessageReadHandle(this, pool, bufferIndex);
 	}
 
-	return false;
+	return nullopt;
 }
 
-// TODO: These functions are currently broken because they will bypass the Format Change check.
+// TODO: This function is currently broken because they will bypass the Format Change check?
 /*
 bool Pipe::Consume(const poly_flyweight<MessageFormat> &format, size_t &index)
 {
 	return mPoolsByFormat.at(format)->Consume(index);
 }
-
-void Pipe::Release(const poly_flyweight<MessageFormat> &format, size_t index)
-{
-	mPoolsByFormat.at(format)->Release(index);
-}
 */
+
+void Pipe::Release(PoolBase *pool, size_t bufferIndex)
+{
+	pool->Release(bufferIndex);
+
+	if
+	(
+		!pool->HasConsumables() and
+		!mCurrentFormat.get().GetMessageFormats().count(pool->GetFormat())
+	)
+	{
+		mPoolsByFormat.erase(pool->GetFormat());
+		mPools.erase(pool);
+	}
+}
+
+void Pipe::Write(const Message &message)
+{
+	PoolBase *pool = mPoolsByFormat[message.GetFormatImpl()];
+	size_t bufferIndex;
+
+	while (!pool->Allocate(bufferIndex))
+	{
+		// TODO: Implement DropEarliest
+		//bool foundAlternativeBuffer = false;
+
+		switch (pool->GetExhaustionBehavior())
+		{
+			case PoolExhaustionBehavior::ThrowException:
+				throw std::runtime_error("Pool Exhausted");
+			case PoolExhaustionBehavior::DropNew:
+				return;
+		}
+
+		//if (foundAlternativeBuffer)
+		//	break;
+	}
+
+	auto &buffer = pool->GetBuffer(bufferIndex);
+
+	buffer.AssignUnchecked(message);
+
+	if (const auto formatChange = dynamic_cast<const FormatChange *>(&buffer))
+		SetCurrentFormat(formatChange->GetStreamFormat());
+
+	pool->Produce(bufferIndex);
+	mReadQueue.push(pool);
+}
+
+void Pipe::Write(Message &&message)
+{
+	PoolBase *pool = mPoolsByFormat[message.GetFormatImpl()];
+	size_t bufferIndex;
+
+	while (!pool->Allocate(bufferIndex))
+	{
+		// TODO: Implement DropEarliest
+		//bool foundAlternativeBuffer = false;
+
+		switch (pool->GetExhaustionBehavior())
+		{
+			case PoolExhaustionBehavior::ThrowException:
+				throw std::runtime_error("Pool Exhausted");
+			case PoolExhaustionBehavior::DropNew:
+				return;
+		}
+
+		//if (foundAlternativeBuffer)
+		//	break;
+	}
+
+	auto &buffer = pool->GetBuffer(bufferIndex);
+
+	buffer.AssignUnchecked(move(message));
+
+	if (const auto formatChange = dynamic_cast<const FormatChange *>(&buffer))
+		SetCurrentFormat(formatChange->GetStreamFormat());
+
+	pool->Produce(bufferIndex);
+	mReadQueue.push(pool);
+}
 
 bool Pipe::Allocate(const poly_flyweight<MessageFormat> &format, size_t &index)
 {

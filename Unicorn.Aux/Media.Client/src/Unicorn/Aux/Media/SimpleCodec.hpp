@@ -29,8 +29,8 @@ namespace Unicorn::Aux::Media
 				const Utils::poly_flyweight<typename TInputMessage::Format> &inputFormat
 			) const = 0;
 
-			template <typename... TPools>
-			std::unique_ptr<InStream> OpenRead(std::unique_ptr<InStream> innerStream, TPools&&... pools);
+			template <typename... TArgs>
+			std::unique_ptr<InStream> OpenRead(std::unique_ptr<InStream> innerStream, TArgs&&... args);
 		protected:
 			virtual void ConvertImpl(const TInputMessage &in, TOutputMessage &out) const = 0;
 		private:
@@ -57,11 +57,11 @@ namespace Unicorn::Aux::Media
 	}
 
 	template <typename TInputMessage, typename TOutputMessage>
-	template <typename... TPools>
-	std::unique_ptr<InStream> SimpleCodec<TInputMessage, TOutputMessage>::OpenRead(std::unique_ptr<InStream> innerStream, TPools&&... pools)
+	template <typename... TArgs>
+	std::unique_ptr<InStream> SimpleCodec<TInputMessage, TOutputMessage>::OpenRead(std::unique_ptr<InStream> innerStream, TArgs&&... args)
 	{
 		AddInput(std::move(innerStream));
-		return Source::OpenRead(std::forward<TPools>(pools)...);
+		return Source::OpenRead(std::forward<TArgs>(args)...);
 	}
 
 	template <typename TInputMessage, typename TOutputMessage>

@@ -2,6 +2,11 @@
 #define Unicorn_Aux_Media_Video_IntraframeFormat_hpp
 
 #include <memory>
+#include <optional>
+
+#include <boost/rational.hpp>
+#include <boost/units/quantity.hpp>
+#include <boost/units/systems/si/frequency.hpp>
 
 #include "FrameFormat.hpp"
 #include "VideoFormat.hpp"
@@ -13,7 +18,9 @@ namespace Unicorn::Aux::Media::Video
 		public VideoFormat
 	{
 		public:
-			IntraframeFormat(const Utils::poly_flyweight<FrameFormat> &frameFormat);
+			using Frequency = boost::units::quantity<boost::units::si::frequency, boost::rational<int32_t>>;
+
+			IntraframeFormat(const Utils::poly_flyweight<FrameFormat> &frameFormat, std::optional<Frequency> nominalFramerate = std::nullopt);
 			virtual ~IntraframeFormat() = default;
 
 			virtual bool equals(const StreamFormat &other) const override;
@@ -21,8 +28,10 @@ namespace Unicorn::Aux::Media::Video
 			virtual StreamFormat *clone() const& override;
 
 			const FrameFormat &GetFrameFormat() const;
+			std::optional<Frequency> GetNominalFramerate() const;
 		private:
 			Utils::poly_flyweight<FrameFormat> mFrameFormat;
+			std::optional<Frequency> mFramerateNominal;
 
 			virtual Utils::poly_flyweight<VideoEncoding> GetEncodingVideoImpl() const override;
 	};
@@ -30,19 +39,39 @@ namespace Unicorn::Aux::Media::Video
 	inline bool IntraframeFormat::equals(const StreamFormat &other) const
 	{
 		if (const auto otherF = dynamic_cast<const IntraframeFormat *>(&other))
-			return mFrameFormat == otherF->mFrameFormat;
+		{
+			return
+				(mFrameFormat == otherF->mFrameFormat) and
+				(mFramerateNominal == otherF->mFramerateNominal);
+		}
 		else
 			return false;
 	}
 
 	inline size_t IntraframeFormat::hash_code() const
 	{
-		return
-			Utils::combined_hash
-			(
-				std::type_index(typeid(IntraframeFormat)),
-				mFrameFormat
-			);
+		if (mFramerateNominal)
+		{
+			return
+				Utils::combined_hash
+				(
+					std::type_index(typeid(IntraframeFormat)),
+					mFrameFormat,
+					mFramerateNominal->value().numerator(),
+					mFramerateNominal->value().denominator()
+				);
+		}
+		else
+		{
+			return
+				Utils::combined_hash
+				(
+					std::type_index(typeid(IntraframeFormat)),
+					mFrameFormat,
+					std::numeric_limits<int32_t>::lowest(),
+					int32_t(0)
+				);
+		}
 	}
 
 	inline StreamFormat *IntraframeFormat::clone() const&
@@ -58,6 +87,11 @@ namespace Unicorn::Aux::Media::Video
 	inline const FrameFormat &IntraframeFormat::GetFrameFormat() const
 	{
 		return mFrameFormat;
+	}
+
+	inline std::optional<IntraframeFormat::Frequency> IntraframeFormat::GetNominalFramerate() const
+	{
+		return mFramerateNominal;
 	}
 }
 

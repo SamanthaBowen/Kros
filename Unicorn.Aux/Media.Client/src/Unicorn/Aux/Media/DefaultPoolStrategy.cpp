@@ -6,7 +6,13 @@ using namespace Unicorn::Aux::Media;
 
 unique_ptr<PoolBase> DefaultPoolStrategy::Allocate(const poly_flyweight<MessageFormat> &format)
 {
-	return format.get().CreatePool(4);
+	switch (format.get().GetElement())
+	{
+		case Element::Control:
+			return format.get().CreatePool(4, PoolExhaustionBehavior::ThrowException);
+		case Element::Video:
+			return format.get().CreatePool(4, PoolExhaustionBehavior::DropNew);
+	}
 }
 
 void DefaultPoolStrategy::Free(unique_ptr<PoolBase> &&pool)

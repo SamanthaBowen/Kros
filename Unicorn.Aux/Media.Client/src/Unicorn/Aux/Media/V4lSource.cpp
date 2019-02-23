@@ -28,6 +28,8 @@ using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Aux::Media::Video;
 
+using boost::rational;
+
 namespace
 {
 	template <typename... TArgs>
@@ -45,9 +47,9 @@ namespace
 	}
 
 	template <typename V4lObj, typename IntR, typename UncObj>
-	void Enumerate(int fd, IntR request, vector<UncObj> &objects)
+	void Enumerate(int fd, IntR request, vector<UncObj> &objects, V4lObj input)
 	{
-		V4lObj obj;
+		V4lObj obj = input;
 		obj.index = 0;
 		int errorCode;
 
@@ -75,6 +77,14 @@ namespace
 		while (errorCode == 0);
 	}
 
+	template <typename V4lObj, typename IntR, typename UncObj>
+	void Enumerate(int fd, IntR request, vector<UncObj> &objects)
+	{
+		V4lObj input;
+		memset(&input, 0, sizeof(input));
+		return Enumerate(fd, request, objects, input);
+	}
+
 	uint32_t ToV4l(BufferEncoding encoding)
 	{
 		switch (encoding)
@@ -85,6 +95,8 @@ namespace
 				return V4L2_PIX_FMT_YUYV;
 			case BufferEncoding::B8G8R8:
 				return V4L2_PIX_FMT_BGR24;
+			case BufferEncoding::Jpeg:
+				return V4L2_PIX_FMT_JPEG;
 			case BufferEncoding::Mjpeg:
 				return V4L2_PIX_FMT_MJPEG;
 		}
@@ -128,9 +140,12 @@ namespace
 		throw logic_error("Not yet implemented.");
 	}
 
-	void ToV4l(const VideoFormat &unicorn, v4l2_format &v4l)
+	void ToV4l(const VideoFormat &unicorn, v4l2_format &v4lF, v4l2_streamparm &v4lS)
 	{
-		memset(&v4l, 0, sizeof(v4l));
+		memset(&v4lF, 0, sizeof(v4lF));
+		memset(&v4lS, 0, sizeof(v4lS));
+
+		v4lS.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 
 		if (const IntraframeFormat *intraframe = dynamic_cast<const IntraframeFormat *>(&unicorn))
 		{
@@ -139,8 +154,8 @@ namespace
 
 			if (planes.size() == 1)
 			{
-				v4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-				v4l2_pix_format &v4lPixFormat = v4l.fmt.pix;
+				v4lF.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+				v4l2_pix_format &v4lPixFormat = v4lF.fmt.pix;
 
 				v4lPixFormat.width = X(bufferFormat.GetResolution());
 				v4lPixFormat.height = Y(bufferFormat.GetResolution());
@@ -152,39 +167,68 @@ namespace
 			}
 			else
 				throw logic_error("Not yet implemented.");
+
+			const auto framerate = intraframe->GetNominalFramerate();
+
+			if (framerate)
+			{
+				v4lS.parm.capture.capability |= V4L2_CAP_TIMEPERFRAME;
+
+				// Time per Frame is the inverse of Framerate
+				// Also, both our internal units and V4L's time per frame uses SI seconds.
+				v4lS.parm.capture.timeperframe.numerator = framerate->value().denominator();
+				v4lS.parm.capture.timeperframe.denominator = framerate->value().numerator();
+			}
 		}
 		else
 			throw logic_error("Not yet implemented.");
 	}
 
-	poly_flyweight<VideoFormat> FromV4l(const v4l2_pix_format &v4l)
+	poly_flyweight<VideoFormat> FromV4l(const v4l2_pix_format &v4lF, const v4l2_captureparm &v4lS)
 	{
-		switch (v4l.field)
+		switch (v4lF.field)
 		{
 			case V4L2_FIELD_NONE:
 			{
-				if (v4l.priv == V4L2_PIX_FMT_PRIV_MAGIC)
+				if (v4lF.priv == V4L2_PIX_FMT_PRIV_MAGIC)
 				{
-					if (v4l.flags != 0)
+					if (v4lF.flags != 0)
 						throw logic_error("Extended Format Flags not yet supported.");
 
-					if (v4l.ycbcr_enc != V4L2_YCBCR_ENC_DEFAULT)
+					if (v4lF.ycbcr_enc != V4L2_YCBCR_ENC_DEFAULT)
 						throw logic_error("Colorspace override not yet supported.");
 
-					if (v4l.quantization != V4L2_QUANTIZATION_DEFAULT)
+					if (v4lF.quantization != V4L2_QUANTIZATION_DEFAULT)
 						throw logic_error("Alternative color quantization not yet supported.");
 
-					if (v4l.xfer_func != V4L2_XFER_FUNC_DEFAULT)
+					if (v4lF.xfer_func != V4L2_XFER_FUNC_DEFAULT)
 						throw logic_error("Alternative color transform function not yet supported.");
 				}
 
-				const vec<uint32_t, 2> resolution { v4l.width, v4l.height };
-				const auto encoding = FromV4lPixFmt(v4l.pixelformat);
+				const vec<uint32_t, 2> resolution { v4lF.width, v4lF.height };
+				const auto encoding = FromV4lPixFmt(v4lF.pixelformat);
 
 				// TODO: Use C++20 designated initializers once they are available.
 				BufferFormat::PlaneFormat plane;
 
-				plane.RowDataSize = (v4l.bytesperline != 0) ? optional<size_t>(v4l.bytesperline) : optional<size_t>(nullopt);
+				plane.RowDataSize = (v4lF.bytesperline != 0) ? optional<size_t>(v4lF.bytesperline) : optional<size_t>(nullopt);
+
+				optional<IntraframeFormat::Frequency> framerate = nullopt;
+
+				if (v4lS.capability & V4L2_CAP_TIMEPERFRAME)
+				{
+					// Framerate is the inverse of Time per Frame
+					// Also, both our internal units and V4L's time per frame uses SI seconds.
+					framerate =
+						IntraframeFormat::Frequency::from_value
+						(
+							rational<int32_t>
+							(
+								v4lS.timeperframe.denominator,
+								v4lS.timeperframe.numerator
+							)
+						);
+				}
 
 				return
 					IntraframeFormat
@@ -195,10 +239,11 @@ namespace
 							(
 								resolution,
 								encoding,
-								FromV4l(v4l2_colorspace(v4l.colorspace)),
+								FromV4l(v4l2_colorspace(v4lF.colorspace)),
 								vector<BufferFormat::PlaneFormat> { plane }
 							)
-						)
+						),
+						framerate
 					);
 			}
 				break;
@@ -207,12 +252,15 @@ namespace
 		throw logic_error("Not yet implemented.");
 	}
 
-	poly_flyweight<VideoFormat> FromV4l(const v4l2_format &v4l)
+	poly_flyweight<VideoFormat> FromV4l(const v4l2_format &v4lF, const v4l2_streamparm &v4lS)
 	{
-		switch (v4l.type)
+		if (v4lF.type != v4lS.type)
+			throw logic_error("IO direction of V4L Format and Stream Parameter are not the same.");
+
+		switch (v4lF.type)
 		{
 			case V4L2_BUF_TYPE_VIDEO_CAPTURE:
-				return FromV4l(v4l.fmt.pix);
+				return FromV4l(v4lF.fmt.pix, v4lS.parm.capture);
 		}
 
 		throw logic_error("Not yet implemented.");
@@ -304,55 +352,148 @@ void V4lSource::SetPriority(V4lSource::Priority priority)
 poly_flyweight<Video::VideoFormat> V4lSource::GetFormat()
 {
 	// TODO: Only query if mFormat is null?
-	v4l2_format formatV4l;
-	memset(&formatV4l, 0, sizeof(formatV4l));
-	formatV4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 
-	check(V4lIoctl(mFd, VIDIOC_G_FMT, &formatV4l));
-	return FromV4l(formatV4l);
+	v4l2_format v4lF;
+	memset(&v4lF, 0, sizeof(v4lF));
+	v4lF.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+
+	v4l2_streamparm v4lS;
+	memset(&v4lS, 0, sizeof(v4lS));
+	v4lS.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+
+	check(V4lIoctl(mFd, VIDIOC_G_FMT, &v4lF));
+	check(V4lIoctl(mFd, VIDIOC_G_PARM, &v4lS));
+	return FromV4l(v4lF, v4lS);
 }
 
 bool V4lSource::GetSupportsFormat(const Video::VideoFormat &format)
 {
-	v4l2_format formatV4l;
-	memset(&formatV4l, 0, sizeof(formatV4l));
+	v4l2_format v4lF;
+	memset(&v4lF, 0, sizeof(v4lF));
 
-	ToV4l(format, formatV4l);
+	v4l2_streamparm v4lS;
+	memset(&v4lS, 0, sizeof(v4lS));
 
-	int errorCode;
-	check(V4lIoctl(mFd, VIDIOC_TRY_FMT, &formatV4l), errorCode);
+	ToV4l(format, v4lF, v4lS);
 
-	switch (errorCode)
+	int errorCodeF;
+	check(V4lIoctl(mFd, VIDIOC_TRY_FMT, &v4lF), errorCodeF);
+
+	switch (errorCodeF)
 	{
 		case 0:
-			return true;
+			break;
 		case int(errc::invalid_argument):
 			return false;
 		default:
-			throw PosixError(errorCode);
+			throw PosixError(errorCodeF);
 	}
+
+	if (const auto *formatIf = dynamic_cast<const Video::IntraframeFormat *>(&format))
+	{
+		const auto framerateOpt = formatIf->GetNominalFramerate();
+
+		if (framerateOpt)
+		{
+			const auto framerate = *framerateOpt;
+
+			v4l2_frmivalenum frameintervalIn;
+			memset(&frameintervalIn, 0, sizeof(frameintervalIn));
+
+			switch (v4lF.type)
+			{
+				case V4L2_BUF_TYPE_VIDEO_CAPTURE:
+				{
+					frameintervalIn.pixel_format = v4lF.fmt.pix.pixelformat;
+					frameintervalIn.width = v4lF.fmt.pix.width;
+					frameintervalIn.height = v4lF.fmt.pix.height;
+				}
+					break;
+				default:
+					throw logic_error("Not yet supported.");
+			}
+
+			vector<v4l2_frmivalenum> frameintervals;
+			Enumerate(mFd, VIDIOC_ENUM_FRAMEINTERVALS, frameintervals, frameintervalIn);
+
+			for (const auto &fi : frameintervals)
+			{
+				switch (v4l2_frmivaltypes(fi.type))
+				{
+					case V4L2_FRMIVAL_TYPE_DISCRETE:
+					{
+						// Framerate = Interval^-1
+						const auto supportedFramerate =
+							Video::IntraframeFormat::Frequency::from_value
+							(
+								rational<int32_t>
+								(
+									fi.discrete.denominator,
+									fi.discrete.numerator
+								)
+							);
+
+						if (framerate == supportedFramerate)
+							return true;
+					}
+						break;
+					case V4L2_FRMIVAL_TYPE_CONTINUOUS:
+					case V4L2_FRMIVAL_TYPE_STEPWISE:
+						// TODO: Support these kinds of frame intervals.
+						break;
+				}
+			}
+
+			// Could not find a matching framerate.
+			return false;
+		}
+		else
+			return true;
+	}
+	else
+		throw logic_error("Only intraframe formats are currently supported.");
 }
 
 bool V4lSource::TrySetFormat(const VideoFormat &format)
 {
-	v4l2_format formatV4l;
-	memset(&formatV4l, 0, sizeof(formatV4l));
+	v4l2_format v4lF;
+	memset(&v4lF, 0, sizeof(v4lF));
 
-	ToV4l(format, formatV4l);
+	v4l2_streamparm v4lS;
+	memset(&v4lS, 0, sizeof(v4lS));
 
-	int errorCode;
-	check(V4lIoctl(mFd, VIDIOC_S_FMT, &formatV4l), errorCode);
+	ToV4l(format, v4lF, v4lS);
 
-	switch (errorCode)
+	// HACK: This might be wasteful, but it avoids side effects in case we don't support it.
+	if (!GetSupportsFormat(format))
+		return false;
+
+	int errorCodeF, errorCodeS;
+	check(V4lIoctl(mFd, VIDIOC_S_FMT, &v4lF), errorCodeF);
+	check(V4lIoctl(mFd, VIDIOC_S_PARM, &v4lS), errorCodeS);
+
+	switch (errorCodeF)
 	{
 		case 0:
-			mFormat = make_unique<v4l2_format>(formatV4l);
-			return true;
+			break;
 		case int(errc::invalid_argument):
 			return false;
 		default:
-			throw PosixError(errorCode);
+			throw PosixError(errorCodeF);
 	}
+
+	switch (errorCodeS)
+	{
+		case 0:
+			break;
+		case int(errc::invalid_argument):
+			return false;
+		default:
+			throw PosixError(errorCodeS);
+	}
+
+	mFormat = make_unique<v4l2_format>(v4lF);
+	return true;
 }
 
 void V4lSource::Queue(v4l2_buffer &buffer)

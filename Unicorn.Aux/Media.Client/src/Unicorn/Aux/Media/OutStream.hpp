@@ -30,6 +30,9 @@ namespace Unicorn::Aux::Media
 			);
 			*/
 
+			void Write(const Message &message);
+			void Write(Message &&message);
+
 			template <typename TMessage>
 			void Write(const Utils::poly_flyweight<typename TMessage::Format> &format, const std::function<void (TMessage &message)> &producer);
 

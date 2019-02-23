@@ -2,11 +2,14 @@
 #define Unicorn_Aux_Media_InStream_hpp
 
 #include <functional>
+#include <optional>
 #include <unordered_map>
+
 #include <Unicorn/Utils/poly_flyweight.hpp>
 
 #include "Message.hpp"
 #include "MessageFormat.hpp"
+#include "MessageReadHandle.hpp"
 #include "Pool.hpp"
 #include "detail/Pipe.hpp"
 
@@ -30,6 +33,7 @@ namespace Unicorn::Aux::Media
 			);
 			*/
 
+			std::optional<MessageReadHandle> TryReadAny();
 			bool TryReadAny(const std::function<void (const Message &message)> &consumer);
 		private:
 			std::shared_ptr<detail::Pipe> mPipe;
@@ -50,9 +54,22 @@ namespace Unicorn::Aux::Media
 	}
 	*/
 
+	inline std::optional<MessageReadHandle> InStream::TryReadAny()
+	{
+		return mPipe->TryReadAny();
+	}
+
 	inline bool InStream::TryReadAny(const std::function<void (const Message &message)> &consumer)
 	{
-		return mPipe->TryReadAny(consumer);
+		const auto handle = mPipe->TryReadAny();
+
+		if (handle)
+		{
+			consumer(**handle);
+			return true;
+		}
+		else
+			return false;
 	}
 }
 

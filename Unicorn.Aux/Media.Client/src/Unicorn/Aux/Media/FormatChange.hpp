@@ -25,8 +25,14 @@ namespace Unicorn::Aux::Media
 					virtual MessageFormat *clone() const& override;
 			};
 
+			static constexpr const Element Element = Element::Control;
+
+			FormatChange(const FormatChange &other);
 			FormatChange(FormatChange &&other);
 			FormatChange(const Utils::poly_flyweight<Format> &format);
+
+			FormatChange &operator =(const FormatChange &rhs);
+			FormatChange &operator =(FormatChange &&rhs);
 
 			//Utils::poly_flyweight<Format> GetFormat() const;
 
@@ -34,6 +40,10 @@ namespace Unicorn::Aux::Media
 			void SetStreamFormat(const Utils::poly_flyweight<StreamFormat> &streamFormat);
 		private:
 			Utils::poly_flyweight<StreamFormat> mStreamFormat;
+
+			virtual Utils::poly_flyweight<MessageFormat> GetFormatImpl() const override final;
+			virtual void AssignUnchecked(const Message &rhs) override;
+			virtual void AssignUnchecked(Message &&rhs) override;
 	};
 
 	inline FormatChange::Format::Format()
@@ -55,12 +65,39 @@ namespace Unicorn::Aux::Media
 		return new FormatChange::Format();
 	}
 
+	inline FormatChange &FormatChange::operator =(const FormatChange &rhs)
+	{
+		mStreamFormat = rhs.mStreamFormat;
+		return *this;
+	}
+
+	inline FormatChange &FormatChange::operator =(FormatChange &&rhs)
+	{
+		mStreamFormat = std::move(rhs.mStreamFormat);
+		return *this;
+	}
+
+	inline void FormatChange::AssignUnchecked(const Message &rhs)
+	{
+		*this = static_cast<const FormatChange &>(rhs);
+	}
+
+	inline void FormatChange::AssignUnchecked(Message &&rhs)
+	{
+		*this = std::move(static_cast<FormatChange &>(rhs));
+	}
+
 	/*
 	inline Utils::poly_flyweight<FormatChange::Format> FormatChange::GetFormat() const
 	{
 		return FormatChange::Format();
 	}
 	*/
+
+	inline Utils::poly_flyweight<MessageFormat> FormatChange::GetFormatImpl() const
+	{
+		return FormatChange::Format();
+	}
 
 	inline Utils::poly_flyweight<StreamFormat> FormatChange::GetStreamFormat() const
 	{

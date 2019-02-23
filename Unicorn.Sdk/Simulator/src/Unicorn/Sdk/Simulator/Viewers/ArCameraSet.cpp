@@ -15,6 +15,8 @@ using namespace std::placeholders;
 
 using namespace boost::qvm;
 
+using namespace Unicorn::Aux::Media;
+
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
@@ -67,6 +69,35 @@ ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 
 		mLeft->SetRectifyMatrix(leftR);
 		mRight->SetRectifyMatrix(rightR);
+	}
+
+	vector<unique_ptr<InStream>> unsyncedInputs;
+
+	if (mLeft and mRight)
+	{
+		unsyncedInputs.push_back(mLeft->mVideoSource.OpenRead());
+		unsyncedInputs.push_back(mRight->mVideoSource.OpenRead());
+
+		if (mMono)
+			unsyncedInputs.push_back(mMono->mVideoSource.OpenRead());
+
+		auto inputs = mFrameSync.Syncronize(move(unsyncedInputs));
+		mLeft->mVideoInput = move(inputs[0]);
+		mRight->mVideoInput = move(inputs[1]);
+
+		if (mMono)
+			mMono->mVideoInput = move(inputs[2]);
+	}
+	else
+	{
+		// Don't bother syncing.
+
+		if (mMono)
+			mMono->mVideoInput = mMono->mVideoSource.OpenRead();
+		if (mLeft)
+			mLeft->mVideoInput = mLeft->mVideoSource.OpenRead();
+		if (mRight)
+			mRight->mVideoInput = mRight->mVideoSource.OpenRead();
 	}
 
 	mFrameRetrievalThread = thread(&ArCameraSet::HandleFrameRetrievalThread, this);

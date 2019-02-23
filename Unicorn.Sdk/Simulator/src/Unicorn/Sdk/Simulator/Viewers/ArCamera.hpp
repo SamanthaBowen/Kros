@@ -8,6 +8,8 @@
 #include <opencv2/core.hpp>
 #include <opencv2/videoio.hpp>
 
+#include <Unicorn/Aux/Media/V4lSource.hpp>
+#include <Unicorn/Aux/Media/Video/BufferEncoding.hpp>
 #include <Unicorn/Xr/MovableEntity.hpp>
 
 #include "Unicorn/Sdk/Simulator/CameraInfo.hpp"
@@ -58,20 +60,13 @@ namespace Unicorn::Sdk::Simulator
 				void PrepareForRendering(bool overlayVisible);
 				void SetProfile(CameraProfile &&profile);
 			private:
-				enum class ColorEncoding :
-					uint32_t
-				{
-					UYVY	= 0x59'56'59'55,
-					YUYV	= 0x56'59'55'59,
-					MJPG	= 0x47'50'4A'4D,
-					JPEG	= 0x47'45'50'4A,
-				};
-
 				ArCameraSet *mCameraSet;
 				std::unique_ptr<CameraInfo> mInfo;
 				// TODO: Use ICC Profile
-				std::unique_ptr<cv::VideoCapture> mVideo;
-				ColorEncoding mColorEncoding;
+				//std::unique_ptr<cv::VideoCapture> mVideo;
+				Aux::Media::V4lSource mVideoSource;
+				std::unique_ptr<Aux::Media::InStream> mVideoInput;
+				Aux::Media::Video::BufferEncoding mColorEncoding;
 
 				// TODO: Optionally share raw and distorted to save space.
 				//std::shared_ptr<cv::UMat> mFrameRaw;

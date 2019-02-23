@@ -15,6 +15,8 @@
 #include <OgrePass.h>
 
 #include <Unicorn/Aux/Graphics/Colors/Bgr.hpp>
+#include <Unicorn/Aux/Media/Video/Frame.hpp>
+#include <Unicorn/Aux/Media/Video/IntraframeFormat.hpp>
 #include <Unicorn/Xr/detail/Parts/Proxy.hpp>
 
 #include "Unicorn/Sdk/Simulator/CameraInfo.hpp"
@@ -33,6 +35,8 @@ using namespace boost::units;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Unicorn::Aux::Media;
+using namespace Unicorn::Aux::Media::Video;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Parts;
 
@@ -44,6 +48,7 @@ using namespace Unicorn::Sdk::Simulator::Viewers;
 
 namespace
 {
+	/*
 	void SetVideoMode(cv::VideoCapture &video, uint32_t colorEncoding, uint32_t width, uint32_t height, double fps)
 	{
 		video.set(cv::CAP_PROP_FRAME_WIDTH, width);
@@ -71,6 +76,40 @@ namespace
 					" with the specified color encoding" + " is not available.");
 		}
 	}
+	*/
+
+	bool TrySetFormats(V4lSource &source)
+	{
+		return false;
+	}
+
+	template <typename T0, typename... TR>
+	bool TrySetFormats(V4lSource &source, const T0& format0, const TR&... formatsR)
+	{
+		if (source.TrySetFormat(format0))
+			return true;
+		else
+			return TrySetFormats(source, formatsR...);
+	}
+
+	IntraframeFormat VideoMjpegFormat(uint32_t width, uint32_t height)
+	{
+		return
+			IntraframeFormat
+			(
+				FrameFormat::GetMjpegFormat({ width, height }, IccProfile::GetSrgbProfile())
+			);
+	}
+
+	IntraframeFormat VideoMjpegFormat(uint32_t width, uint32_t height, int32_t fps)
+	{
+		return
+			IntraframeFormat
+			(
+				FrameFormat::GetMjpegFormat({ width, height }, IccProfile::GetSrgbProfile()),
+				IntraframeFormat::Frequency::from_value(fps)
+			);
+	}
 }
 
 ArCamera::ArCamera(ArCameraSet *cameraSet, const CameraInfo &info) :
@@ -81,7 +120,8 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const CameraInfo &info) :
 ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraInfo &info) :
 	mCameraSet(cameraSet),
 	mInfo(make_unique<CameraInfo>(info)),
-	mVideo(make_unique<cv::VideoCapture>(cameraPath, cv::CAP_V4L2)),
+	//mVideo(make_unique<cv::VideoCapture>(cameraPath, cv::CAP_V4L2)),
+	mVideoSource(path(string(cameraPath))),
 	//mFrameRaw(make_shared<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameBgrDistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
@@ -97,33 +137,55 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 	mUndistortMap1(cv::USAGE_ALLOCATE_DEVICE_MEMORY),
 	mUndistortMap2(cv::USAGE_ALLOCATE_DEVICE_MEMORY)
 {
-	// TODO: Automatically get best mode.
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1920, 1080, 60);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::UYVY), 1280, 720, 60);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 60);
-	SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 30);
+	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 30);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::YUYV), 612, 460, 30);
 
-	mColorEncoding = ColorEncoding(mVideo->get(cv::CAP_PROP_FOURCC));
+	if
+	(
+		!TrySetFormats
+		(
+			mVideoSource,
+			VideoMjpegFormat(1920, 1080, 60),
+			VideoMjpegFormat(1280, 720, 60),
+			VideoMjpegFormat(1920, 1080, 30),
+			VideoMjpegFormat(1280, 720, 30),
+			VideoMjpegFormat(1920, 1080),
+			VideoMjpegFormat(1280, 720),
+			VideoMjpegFormat(612, 460)
+		)
+	)
+		throw runtime_error("Could not use any supported video format.");
+
+	//mColorEncoding = ColorEncoding(mVideo->get(cv::CAP_PROP_FOURCC));
+	mColorEncoding = BufferEncoding::B8G8R8;
 
 	switch (mColorEncoding)
 	{
-		case ColorEncoding::UYVY:
-		case ColorEncoding::YUYV:
-			mVideo->set(cv::CAP_PROP_CONVERT_RGB, false);
+		case BufferEncoding::UYVY:
+		case BufferEncoding::YUYV:
+			//mVideo->set(cv::CAP_PROP_CONVERT_RGB, false);
 			//mFrameBgrDistorted = make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY);
 			break;
-		case ColorEncoding::MJPG:
-		case ColorEncoding::JPEG:
+		case BufferEncoding::Mjpeg:
+		case BufferEncoding::Jpeg:
+		case BufferEncoding::B8G8R8:
 			//mFrameBgrDistorted = mFrameRaw;
 			break;
 	}
 
+	/*
 	mFrameRawSize =
 		{
 			size_t(mVideo->get(cv::CAP_PROP_FRAME_WIDTH)),
 			size_t(mVideo->get(cv::CAP_PROP_FRAME_HEIGHT))
 		};
+	*/
+
+	// TODO: RasterVideoFormat so we don't have to keep casting.
+	mFrameRawSize = dynamic_cast<const IntraframeFormat &>(mVideoSource.GetFormat().get()).GetFrameFormat().GetBufferFormat().GetResolution();
 
 	if ((uint8_t(mInfo->GetOrientation()) % 2) == 0)
 		mFrameSize = mFrameRawSize;
@@ -271,23 +333,41 @@ void ArCamera::UpdateUndistortRectifyMap()
 
 bool ArCamera::Grab()
 {
-	return mVideo->grab();
+	//return mVideo->grab();
+
+	if (auto frameHandle = mVideoInput->TryReadAny())
+	{
+		if (const auto *frame = dynamic_cast<const Frame *>(frameHandle.value().get()))
+		{
+			const auto &plane = frame->GetBuffer().GetPlane(0);
+
+			// TODO: It would be nice if the plane data matched the standard iterable interface (e.g. data, size, begin, end, etc...)
+			mFrameBgrDistorted->setTo(cv::_InputArray((const uint8_t *)(plane.GetData()), plane.GetDataSize()));
+
+			return true;
+		}
+	}
+
+	return false;
 }
 
 bool ArCamera::Retrieve()
 {
+	/*
 	if (mVideo->retrieve(*mFrameBgrDistorted))
 	{
+	*/
 		switch (mColorEncoding)
 		{
-			case ColorEncoding::UYVY:
+			case BufferEncoding::UYVY:
 				cv::cvtColor(*mFrameBgrDistorted, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_UYVY);
 				break;
-			case ColorEncoding::YUYV:
+			case BufferEncoding::YUYV:
 				cv::cvtColor(*mFrameBgrDistorted, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_YUYV);
 				break;
-			case ColorEncoding::MJPG:
-			case ColorEncoding::JPEG:
+			case BufferEncoding::B8G8R8:
+			case BufferEncoding::Mjpeg:
+			case BufferEncoding::Jpeg:
 				//if (mFrameRaw != mFrameBgrDistorted)
 				//	mFrameRaw->copyTo(*mFrameBgrDistorted);
 				break;
@@ -321,9 +401,11 @@ bool ArCamera::Retrieve()
 		cv::flip(*mFrameBgrUndistorted, *mFrameBgrUndistorted, 0);
 
 		return true;
+	/*
 	}
 	else
 		return false;
+	*/
 }
 
 namespace

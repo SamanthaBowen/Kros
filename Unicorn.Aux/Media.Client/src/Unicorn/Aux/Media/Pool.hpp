@@ -5,9 +5,12 @@
 #include <boost/lockfree/queue.hpp>
 #include <Unicorn/Utils/poly_flyweight.hpp>
 
+#include "PoolExhaustionBehavior.hpp"
+
 namespace Unicorn::Aux::Media
 {
 	class Message;
+	class MessageReadHandle;
 
 	namespace detail
 	{
@@ -16,6 +19,7 @@ namespace Unicorn::Aux::Media
 
 	class PoolBase
 	{
+		friend Media::MessageReadHandle;
 		friend Media::detail::Pipe;
 
 		public:
@@ -23,7 +27,10 @@ namespace Unicorn::Aux::Media
 
 			virtual Utils::poly_flyweight<MessageFormat> GetFormat() const = 0;
 			virtual size_t GetBuffersCount() const = 0;
+			PoolExhaustionBehavior GetExhaustionBehavior() const;
 		protected:
+			PoolBase(PoolExhaustionBehavior exhaustionBehavior);
+
 			virtual Message &GetBuffer(size_t index) = 0;
 
 			virtual bool HasConsumables() const = 0;
@@ -32,7 +39,19 @@ namespace Unicorn::Aux::Media
 
 			virtual bool Allocate(size_t &index) = 0;
 			virtual void Produce(size_t index) = 0;
+		private:
+			PoolExhaustionBehavior mExhaustionBehavior;
 	};
+
+	inline PoolBase::PoolBase(PoolExhaustionBehavior exhaustionBehavior) :
+		mExhaustionBehavior(exhaustionBehavior)
+	{
+	}
+
+	inline PoolExhaustionBehavior PoolBase::GetExhaustionBehavior() const
+	{
+		return mExhaustionBehavior;
+	}
 
 	template <typename TMessage>
 	class Pool final :
@@ -40,7 +59,7 @@ namespace Unicorn::Aux::Media
 	{
 		public:
 			Pool(Pool<TMessage> &&other);
-			Pool(typename TMessage::Format format, size_t buffersCount);
+			Pool(typename TMessage::Format format, size_t buffersCount, PoolExhaustionBehavior exhaustionBehavior);
 			virtual ~Pool() = default;
 
 			virtual Utils::poly_flyweight<MessageFormat> GetFormat() const override;
@@ -77,6 +96,7 @@ namespace Unicorn::Aux::Media
 {
 	template <typename TMessage>
 	inline Pool<TMessage>::Pool(Pool<TMessage> &&other) :
+		PoolBase(other.GetExhaustionBehavior()),
 		mFormat(std::move(other.mFormat)),
 		mBuffers(std::move(other.mBuffers)),
 		mToWriter(std::move(other.mToWriter)),
@@ -85,7 +105,8 @@ namespace Unicorn::Aux::Media
 	}
 
 	template <typename TMessage>
-	inline Pool<TMessage>::Pool(typename TMessage::Format format, size_t buffersCount) :
+	inline Pool<TMessage>::Pool(typename TMessage::Format format, size_t buffersCount, PoolExhaustionBehavior exhaustionBehavior) :
+		PoolBase(exhaustionBehavior),
 		mFormat(format),
 		mToWriter(std::make_unique<LockfreeIndexQueue>(buffersCount)),
 		mToReader(std::make_unique<LockfreeIndexQueue>(buffersCount))

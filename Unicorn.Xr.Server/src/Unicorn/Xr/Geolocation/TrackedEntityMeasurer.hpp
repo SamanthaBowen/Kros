@@ -14,11 +14,21 @@ namespace Unicorn::Xr::Geolocation
 			TrackedEntityMeasurer(const std::shared_ptr<Aux::Geolocation::Measurer> &originMeasurer, Entity *trackedEntity);
 
 			using RelativeMeasurer::SetOriginMeasurer;
+
+			Entity *GetTrackedEntity() const;
 		private:
 			Entity *mTrackedEntity;
+			boost::signals2::scoped_connection mTrackedDestroyed;
+			boost::signals2::scoped_connection mTrackedPosedChanged;
 
+			void HandleTrackedEntityDestroyed();
 			void HandleTrackedEntityPoseChanged(const Pose &newPose);
 	};
+
+	inline Entity *TrackedEntityMeasurer::GetTrackedEntity() const
+	{
+		return mTrackedEntity;
+	}
 }
 
 #endif

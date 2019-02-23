@@ -11,6 +11,7 @@ target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR
 target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Editing.Server/src")
 target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Geolocation.Server/src")
 target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Graphics/Colors.Client/src")
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Media.Client/src")
 
 target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/boost")
 
@@ -37,6 +38,7 @@ target_link_libraries("Unicorn.Sdk.Simulator" "Unicorn.Xr.Server")
 target_link_libraries("Unicorn.Sdk.Simulator" "Unicorn.Aux.Clipboards.Server")
 target_link_libraries("Unicorn.Sdk.Simulator" "Unicorn.Aux.Editing.Server")
 target_link_libraries("Unicorn.Sdk.Simulator" "Unicorn.Aux.Geolocation.Server")
+target_link_libraries("Unicorn.Sdk.Simulator" "Unicorn.Aux.Media.Client")
 target_link_libraries("Unicorn.Sdk.Simulator" "Unicorn.Utils")
 target_link_libraries("Unicorn.Sdk.Simulator" "boost_program_options")
 target_link_libraries("Unicorn.Sdk.Simulator" "pthread")

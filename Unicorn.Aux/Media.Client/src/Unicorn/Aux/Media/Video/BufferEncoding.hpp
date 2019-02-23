@@ -35,6 +35,7 @@ namespace Unicorn::Aux::Media::Video
 		// TODO: More Packed RGB Formats
 
 		// Compressed Formats
+		Jpeg	= GetFourccCode("JPEG"),	//!< \brief JPEG
 		Mjpeg	= GetFourccCode("MPJG"),	//!< \brief Motion JPEG
 	};
 

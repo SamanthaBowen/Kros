@@ -17,8 +17,12 @@ namespace Unicorn::Aux::Media::Video
 				friend class Video::Buffer;
 
 				public:
+					Plane(const Plane &other);
 					Plane(Plane &&other);
 					Plane(const BufferFormat::PlaneFormat &format);
+
+					Plane &operator =(const Plane &rhs);
+					Plane &operator =(Plane &&rhs);
 
 					void InitializeData(size_t dataMaxSize);
 					void InitializeData(detail::Memory &&memory);

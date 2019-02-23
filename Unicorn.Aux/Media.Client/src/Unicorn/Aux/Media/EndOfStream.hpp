@@ -24,10 +24,16 @@ namespace Unicorn::Aux::Media
 					virtual MessageFormat *clone() const& override;
 			};
 
+			static constexpr const Element Element = Element::Control;
+
 			EndOfStream();
 			EndOfStream(const Utils::poly_flyweight<Format> &format);
 
 			Utils::poly_flyweight<Format> GetFormat() const;
+		private:
+			virtual Utils::poly_flyweight<MessageFormat> GetFormatImpl() const override final;
+			virtual void AssignUnchecked(const Message &rhs) override;
+			virtual void AssignUnchecked(Message &&rhs) override;
 	};
 
 	inline EndOfStream::Format::Format()
@@ -57,9 +63,24 @@ namespace Unicorn::Aux::Media
 	{
 	}
 
+	inline void EndOfStream::AssignUnchecked(const Message &rhs)
+	{
+		*this = static_cast<const EndOfStream &>(rhs);
+	}
+
+	inline void EndOfStream::AssignUnchecked(Message &&rhs)
+	{
+		*this = std::move(static_cast<EndOfStream &>(rhs));
+	}
+
 	inline Utils::poly_flyweight<EndOfStream::Format> EndOfStream::GetFormat() const
 	{
 		return EndOfStream::Format();
+	}
+
+	inline Utils::poly_flyweight<MessageFormat> EndOfStream::GetFormatImpl() const
+	{
+		return GetFormat();
 	}
 }
 

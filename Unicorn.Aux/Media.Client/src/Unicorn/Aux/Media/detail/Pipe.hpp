@@ -2,7 +2,9 @@
 #define Unicorn_Aux_Media_detail_Pipe_hpp
 
 #include <functional>
+#include <optional>
 #include <unordered_map>
+
 #include <Unicorn/Utils/poly_flyweight.hpp>
 
 #include "../Message.hpp"
@@ -11,6 +13,7 @@
 #include "../Pool.hpp"
 #include "../PoolStrategy.hpp"
 #include "../FormatChange.hpp"
+#include "../MessageReadHandle.hpp"
 
 namespace Unicorn::Aux::Media
 {
@@ -25,12 +28,9 @@ namespace Unicorn::Aux::Media
 		{
 			friend Media::Sink;
 			friend Media::Source;
-			friend Media::InStream;
-			friend Media::OutStream;
+			friend Media::MessageReadHandle;
 
-			private:
-				Pipe(std::unique_ptr<PoolStrategy> &&poolStrategy);
-
+			public:
 				const PoolBase &GetPool(const Utils::poly_flyweight<MessageFormat> &format) const;
 
 				template <typename TMessage>
@@ -41,15 +41,21 @@ namespace Unicorn::Aux::Media
 
 				size_t GetBuffersCount(const Utils::poly_flyweight<MessageFormat> &format) const;
 
-				bool TryReadAny(const std::function<void (const Message &message)> &consumer);
+				std::optional<MessageReadHandle> TryReadAny();
 
 				// TODO: Allow OutStream to get handle to pool without allowing direct pool manipulation, so we don't have to keep fetching the pool.
 				//bool Consume(const Utils::poly_flyweight<MessageFormat> &format, size_t &index);
 				//void Release(const Utils::poly_flyweight<MessageFormat> &format, size_t index);
 
+				// TODO: Have these three write methods use the same code, rather than copied code.
+
+				void Write(const Message &message);
+				void Write(Message &&message);
+
 				template <typename TMessage>
 				void Write(const Utils::poly_flyweight<typename TMessage::Format> &format, const std::function<void (TMessage &message)> &producer);
 
+				// TODO: Allocate doesn't/can't utilize PoolExhaustionBehavior.
 				bool Allocate(const Utils::poly_flyweight<MessageFormat> &format, size_t &index);
 				void Produce(const Utils::poly_flyweight<MessageFormat> &format, size_t index);
 			private:
@@ -61,8 +67,12 @@ namespace Unicorn::Aux::Media
 
 				std::unordered_map<Utils::poly_flyweight<MessageFormat>, PoolBase*> mPoolsByFormat;
 
+				Pipe(std::unique_ptr<PoolStrategy> &&poolStrategy);
+
 				void SetCurrentFormat(const Utils::poly_flyweight<StreamFormat> &format);
 				void AddPool(const Utils::poly_flyweight<MessageFormat> &messageFormat);
+
+				void Release(PoolBase *pool, size_t bufferIndex);
 		};
 
 		template <typename TMessage>
@@ -83,23 +93,32 @@ namespace Unicorn::Aux::Media
 			PoolBase *pool = mPoolsByFormat[format];
 			size_t bufferIndex;
 
-			if (pool->Allocate(bufferIndex))
+			while (!pool->Allocate(bufferIndex))
 			{
-				auto &buffer = static_cast<TMessage &>(pool->GetBuffer(bufferIndex));
+				// TODO: Implement DropEarliest
+				//bool foundAlternativeBuffer = false;
 
-				producer(buffer);
+				switch (pool->GetExhaustionBehavior())
+				{
+					case PoolExhaustionBehavior::ThrowException:
+						throw std::runtime_error("Pool Exhausted");
+					case PoolExhaustionBehavior::DropNew:
+						return;
+				}
 
-				if (const auto formatChange = dynamic_cast<const FormatChange *>(&buffer))
-					SetCurrentFormat(formatChange->GetStreamFormat());
-
-				pool->Produce(bufferIndex);
-				mReadQueue.push(pool);
+				//if (foundAlternativeBuffer)
+				//	break;
 			}
-			else
-			{
-				// TODO: Pool Exhaustion Behavior
-				throw std::logic_error("Pool Exhaustion Behavior not yet implemented.");
-			}
+
+			auto &buffer = static_cast<TMessage &>(pool->GetBuffer(bufferIndex));
+
+			producer(buffer);
+
+			if (const auto formatChange = dynamic_cast<const FormatChange *>(&buffer))
+				SetCurrentFormat(formatChange->GetStreamFormat());
+
+			pool->Produce(bufferIndex);
+			mReadQueue.push(pool);
 		}
 	}
 }

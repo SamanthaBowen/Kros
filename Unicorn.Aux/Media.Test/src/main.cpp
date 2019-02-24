@@ -11,7 +11,7 @@
 #include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
 #include "Unicorn/Aux/Media/Video/Frame.hpp"
 #include "Unicorn/Aux/Media/Video/FrameFormat.hpp"
-#include "Unicorn/Aux/Media/OpencvCodec.hpp"
+#include "Unicorn/Aux/Media/Video/Codecs/OpencvCodec.hpp"
 
 using namespace std;
 using namespace cv;
@@ -45,7 +45,7 @@ int main()
 	const string windowName = "Unicorn Aux Media Test";
 
 	V4lSource source("/dev/video0");
-	OpencvCodec codec;
+	Video::Codecs::OpencvCodec codec;
 
 	if
 	(

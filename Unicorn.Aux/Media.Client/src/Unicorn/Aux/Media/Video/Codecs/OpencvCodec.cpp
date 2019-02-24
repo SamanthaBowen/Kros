@@ -3,12 +3,16 @@
 #include <algorithm>
 #include <opencv2/imgcodecs.hpp>
 
-#include "Video/IntraframeFormat.hpp"
+#include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
 
 using namespace std;
 using namespace cv;
+
 using namespace Unicorn::Utils;
+
 using namespace Unicorn::Aux::Media;
+using namespace Unicorn::Aux::Media::Video;
+using namespace Unicorn::Aux::Media::Video::Codecs;
 
 poly_flyweight<StreamFormat> OpencvCodec::GetConvertedFormat(const poly_flyweight<StreamFormat> &inputFormat) const
 {
@@ -18,7 +22,7 @@ poly_flyweight<StreamFormat> OpencvCodec::GetConvertedFormat(const poly_flyweigh
 		throw invalid_argument("Input stream format not supported by this codec.");
 }
 
-poly_flyweight<Video::Frame::Format> OpencvCodec::GetConvertedFormat(const poly_flyweight<Video::Frame::Format> &inputFormat) const
+poly_flyweight<Frame::Format> OpencvCodec::GetConvertedFormat(const poly_flyweight<Frame::Format> &inputFormat) const
 {
 	const auto &inputBufferFormat = inputFormat.get().GetBufferFormat();
 
@@ -31,7 +35,7 @@ poly_flyweight<Video::Frame::Format> OpencvCodec::GetConvertedFormat(const poly_
 		return
 			Video::Frame::Format::GetRgbFormat
 			(
-				Video::RgbBufferEncoding::B8G8R8,
+				RgbBufferEncoding::B8G8R8,
 				inputBufferFormat.GetResolution(),
 				inputBufferFormat.GetColorspace()
 			);
@@ -40,7 +44,7 @@ poly_flyweight<Video::Frame::Format> OpencvCodec::GetConvertedFormat(const poly_
 		throw invalid_argument("Input message format not supported by this codec.");
 }
 
-void OpencvCodec::ConvertImpl(const Video::Frame &in, Video::Frame &out) const
+void OpencvCodec::ConvertImpl(const Frame &in, Frame &out) const
 {
 	const auto &inPlane = in.GetBuffer().GetPlane(0);
 	const auto outResolution = out.GetFormat().get().GetBufferFormat().GetResolution();

@@ -7,6 +7,7 @@
 #include <opencv2/videoio.hpp>
 #include <opencv2/calib3d.hpp>
 
+#include <Unicorn/Aux/Media/Video/Codecs/OpencvCodec.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
 
 using namespace std;
@@ -16,6 +17,7 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 
 using namespace Unicorn::Aux::Media;
+using namespace Unicorn::Aux::Media::Video::Codecs;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
@@ -73,13 +75,15 @@ ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 
 	vector<unique_ptr<InStream>> unsyncedInputs;
 
+	// TODO: Use Opencv codec.
+
 	if (mLeft and mRight)
 	{
-		unsyncedInputs.push_back(mLeft->mVideoSource.OpenRead());
-		unsyncedInputs.push_back(mRight->mVideoSource.OpenRead());
+		unsyncedInputs.push_back(make_shared<OpencvCodec>()->OpenRead(mLeft->mVideoSource.OpenRead()));
+		unsyncedInputs.push_back(make_shared<OpencvCodec>()->OpenRead(mRight->mVideoSource.OpenRead()));
 
 		if (mMono)
-			unsyncedInputs.push_back(mMono->mVideoSource.OpenRead());
+			unsyncedInputs.push_back(make_shared<OpencvCodec>()->OpenRead(mMono->mVideoSource.OpenRead()));
 
 		auto inputs = mFrameSync.Syncronize(move(unsyncedInputs));
 		mLeft->mVideoInput = move(inputs[0]);
@@ -93,11 +97,11 @@ ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 		// Don't bother syncing.
 
 		if (mMono)
-			mMono->mVideoInput = mMono->mVideoSource.OpenRead();
+			mMono->mVideoInput = make_shared<OpencvCodec>()->OpenRead(mMono->mVideoSource.OpenRead());
 		if (mLeft)
-			mLeft->mVideoInput = mLeft->mVideoSource.OpenRead();
+			mLeft->mVideoInput = make_shared<OpencvCodec>()->OpenRead(mLeft->mVideoSource.OpenRead());
 		if (mRight)
-			mRight->mVideoInput = mRight->mVideoSource.OpenRead();
+			mRight->mVideoInput = make_shared<OpencvCodec>()->OpenRead(mRight->mVideoSource.OpenRead());
 	}
 
 	mFrameRetrievalThread = thread(&ArCameraSet::HandleFrameRetrievalThread, this);

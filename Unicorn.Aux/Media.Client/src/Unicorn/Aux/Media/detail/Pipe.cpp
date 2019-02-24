@@ -1,5 +1,7 @@
 #include "Pipe.hpp"
 
+#include "../Source.hpp"
+#include "../Sink.hpp"
 #include "../EndOfStream.hpp"
 #include "../InitialStreamFormat.hpp"
 
@@ -8,11 +10,15 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Aux::Media::detail;
 
-Pipe::Pipe(unique_ptr<PoolStrategy> &&poolStrategy) :
+Pipe::Pipe(Source *source, Sink *sink, unique_ptr<PoolStrategy> &&poolStrategy) :
 	mPoolStrategy(move(poolStrategy)),
 	mCurrentFormat(InitialStreamFormat()),
 	mReadQueue(4)
 {
+	// If a node is not tracked by shared pointers, this will simply store a null pointer with no problems.
+	mKeepAliveSource = source ? dynamic_pointer_cast<Source>(source->weak_from_this().lock()) : nullptr;
+	mKeepAliveSink = sink ? dynamic_pointer_cast<Sink>(sink->weak_from_this().lock()) : nullptr;
+
 	AddPool(FormatChange::Format());
 	AddPool(EndOfStream::Format());
 }

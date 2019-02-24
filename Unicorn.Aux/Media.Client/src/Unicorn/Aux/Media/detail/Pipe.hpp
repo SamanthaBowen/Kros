@@ -59,6 +59,9 @@ namespace Unicorn::Aux::Media
 				bool Allocate(const Utils::poly_flyweight<MessageFormat> &format, size_t &index);
 				void Produce(const Utils::poly_flyweight<MessageFormat> &format, size_t index);
 			private:
+				std::shared_ptr<Source> mKeepAliveSource;
+				std::shared_ptr<Sink> mKeepAliveSink;
+
 				std::unique_ptr<PoolStrategy> mPoolStrategy;
 				std::unordered_map<PoolBase*, std::unique_ptr<PoolBase>> mPools;
 				Utils::poly_flyweight<StreamFormat> mCurrentFormat;
@@ -67,7 +70,7 @@ namespace Unicorn::Aux::Media
 
 				std::unordered_map<Utils::poly_flyweight<MessageFormat>, PoolBase*> mPoolsByFormat;
 
-				Pipe(std::unique_ptr<PoolStrategy> &&poolStrategy);
+				Pipe(Source *source, Sink *sink, std::unique_ptr<PoolStrategy> &&poolStrategy);
 
 				void SetCurrentFormat(const Utils::poly_flyweight<StreamFormat> &format);
 				void AddPool(const Utils::poly_flyweight<MessageFormat> &messageFormat);

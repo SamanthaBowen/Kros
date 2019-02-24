@@ -19,7 +19,7 @@ unique_ptr<OutStream> Sink::OpenWrite()
 
 unique_ptr<OutStream> Sink::OpenWrite(unique_ptr<PoolStrategy> &&poolStrategy)
 {
-	auto pipe = shared_ptr<detail::Pipe>(new detail::Pipe(move(poolStrategy)));
+	auto pipe = shared_ptr<detail::Pipe>(new detail::Pipe(nullptr, this, move(poolStrategy)));
 
 	AddInput(unique_ptr<InStream>(new InStream(pipe)));
 	return unique_ptr<OutStream>(new OutStream(move(pipe)));

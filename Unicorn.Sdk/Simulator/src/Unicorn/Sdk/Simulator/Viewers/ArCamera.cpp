@@ -2,6 +2,7 @@
 
 #include <cmath>
 
+#include <opencv2/core.hpp>
 #include <opencv2/core/opengl.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/calib3d.hpp>
@@ -122,13 +123,6 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 	mInfo(make_unique<CameraInfo>(info)),
 	//mVideo(make_unique<cv::VideoCapture>(cameraPath, cv::CAP_V4L2)),
 	mVideoSource(path(string(cameraPath))),
-	//mFrameRaw(make_shared<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	mFrameBgrDistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	mFrameGray(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	mFrameMarked(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	//mDisparityRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	//mDisparity(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 	mMaterialPass0(nullptr),
 	mTextureColorState(nullptr),
 	mTextureDepthState(nullptr),
@@ -197,6 +191,20 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 				X(mFrameRawSize)
 			};
 	}
+
+	//mFrameRaw(make_shared<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	//mFrameBgrDistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	//mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	//mFrameGray(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	//mFrameMarked(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	//mDisparityRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	//mDisparity(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+
+	// Note that Opencv puts rows before cols in the constructor.
+	mFrameBgrDistorted = make_unique<cv::UMat>(Y(mFrameRawSize), X(mFrameRawSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
+	mFrameBgrUndistorted = make_unique<cv::UMat>(Y(mFrameSize), X(mFrameSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
+	mFrameGray = make_unique<cv::UMat>(Y(mFrameSize), X(mFrameSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
+	mFrameMarked = make_unique<cv::UMat>(Y(mFrameSize), X(mFrameSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
 
 	mTextureColor =
 		Ogre::TextureManager::getSingleton().createManual
@@ -341,8 +349,11 @@ bool ArCamera::Grab()
 		{
 			const auto &plane = frame->GetBuffer().GetPlane(0);
 
-			// TODO: It would be nice if the plane data matched the standard iterable interface (e.g. data, size, begin, end, etc...)
-			mFrameBgrDistorted->setTo(cv::_InputArray((const uint8_t *)(plane.GetData()), plane.GetDataSize()));
+			if (frame->GetFormat().get().GetBufferFormat().GetResolution() != mFrameRawSize)
+				throw runtime_error("Frame resolution does not match expectation.");
+
+			cv::Mat mat(Y(mFrameRawSize), X(mFrameRawSize), CV_8UC3, (uint8_t *)(plane.GetData()), cv::Mat::AUTO_STEP);
+			mat.copyTo(*mFrameBgrDistorted);
 
 			return true;
 		}

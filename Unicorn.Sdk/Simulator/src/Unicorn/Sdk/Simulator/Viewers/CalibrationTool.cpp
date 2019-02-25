@@ -380,9 +380,19 @@ void CalibrationTool::CalibrateMono
 	cv::FileStorage fs(calibrationFile.string(), cv::FileStorage::WRITE);
 
 	fs << "framesCount" << int(imagePoints.size());
-	fs << "cameraResolution" << resolution;
-	fs << "cameraMatrix" << cameraMatrix;
-	fs << "dist_coeffs" << distCoeffs;
+
+	CameraProfile
+	(
+		resolution,
+		CameraProfile::CvDistortCoefSequence::K2P2K6S4Tau2,
+		camera->GetInfo().GetOrientation(),
+		cameraMatrix,
+		distCoeffs
+	).Save(fs, resolution, CameraProfile::CvDistortCoefSequence::K2P2K6S4Tau2);
+	//fs << "cameraResolution" << resolution;
+	//fs << "cameraMatrix" << cameraMatrix;
+	//fs << "dist_coeffs" << distCoeffs;
+
 	fs << "avg_reprojection_error" << rms;
 	fs.release();
 }

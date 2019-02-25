@@ -50,6 +50,22 @@ namespace Unicorn::Sdk::Simulator
 			CameraProfile(const std::filesystem::path &calibrationFilePath);
 			CameraProfile(const cv::FileStorage &calibrationFile);
 
+			CameraProfile
+			(
+				cv::Size cameraResolution,
+				CvDistortCoefSequence coefSequence,
+				CameraOrientation orientation,
+				const cv::Matx33d &cameraMatrix,
+				const cv::Mat &distCoeffs
+			);
+
+			void Save
+			(
+				cv::FileStorage &calibrationFile,
+				cv::Size cameraResolution,
+				CvDistortCoefSequence distortCoefSequence
+			);
+
 			boost::qvm::vec<Length, 2> GetFocalLengths() const;
 			const boost::qvm::vec<Angle, 2> &GetFov() const;
 
@@ -69,11 +85,19 @@ namespace Unicorn::Sdk::Simulator
 			boost::qvm::vec<double, 2> mPrincipalOffset;			// Principal Offset / Sensor Size (along corresponding dimensions)
 			std::vector<double> mRadialDistortionCoefs;				// _[i] = k_(i+1)
 			boost::qvm::vec<double, 2> mTangentalDistortionCoefs;	// _[i] = p_(i+1)
-			// TODO: Breakup into boost::qvm::vec<std::vector<double>, 2>. X(_)[0] = s_1; Y(_)[0] = s_3
-			std::vector<double> mThinPrismDistortionCoefs;			// _[i] = s_(i+1)
+			std::vector<boost::qvm::vec<double, 2>> mThinPrismDistortionCoefs;	// X(_[0]) = s_1; Y(_[0]) = s_3
 			boost::qvm::vec<double, 2> mTiltDistortionCoefs;		// Y(_) = τ_y (τ = tau)
 
 			boost::qvm::vec<Angle, 2> mFov;	// 2*atan( (Sensor Size/Focal Length) / 2 )
+
+			void Initialize
+			(
+				cv::Size cameraResolution,
+				CvDistortCoefSequence coefSequence,
+				CameraOrientation orientation,
+				const cv::Matx33d &cameraMatrix,
+				const cv::Mat &distCoeffs
+			);
 	};
 
 	class CameraInfo

@@ -54,6 +54,7 @@ namespace Unicorn::Sdk::Simulator
 
 				using Orientation = CameraOrientation;
 
+				const CameraInfo &GetInfo() const;
 				const boost::qvm::vec<size_t, 2> &GetResolution() const;
 
 				void Update();
@@ -119,6 +120,11 @@ namespace Unicorn::Sdk::Simulator
 				bool Grab();
 				bool Retrieve();
 		};
+
+		inline const CameraInfo &ArCamera::GetInfo() const
+		{
+			return *mInfo;
+		}
 
 		inline const boost::qvm::vec<size_t, 2> &ArCamera::GetResolution() const
 		{

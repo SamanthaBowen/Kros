@@ -1,6 +1,7 @@
 #include "CameraInfo.hpp"
 
 #include <boost/qvm/vec_access.hpp>
+#include <boost/qvm/vec_operations.hpp>
 
 using namespace std;
 using namespace std::filesystem;
@@ -26,7 +27,7 @@ CameraProfile::CameraProfile()
 	mRadialDistortionCoefs.resize(6, 0.0);
 	X(mTangentalDistortionCoefs)	= 0.0;
 	Y(mTangentalDistortionCoefs)	= 0.0;
-	mThinPrismDistortionCoefs.resize(4, 0.0);
+	mThinPrismDistortionCoefs.resize(2, vec<double, 2> { 0.0, 0.0 });
 	X(mTiltDistortionCoefs)			= 0.0;
 	Y(mTiltDistortionCoefs)			= 0.0;
 
@@ -44,13 +45,6 @@ CameraProfile::CameraProfile(const path &calibrationFilePath) :
 
 CameraProfile::CameraProfile(const cv::FileStorage &calibrationFile)
 {
-	mRadialDistortionCoefs.resize(6, 0.0);
-	X(mTangentalDistortionCoefs) = 0.0;
-	Y(mTangentalDistortionCoefs) = 0.0;
-	mThinPrismDistortionCoefs.resize(4, 0.0);
-	X(mTiltDistortionCoefs) = 0.0;
-	Y(mTiltDistortionCoefs) = 0.0;
-
 	// TODO: Standard Deviations for Utils::approximate
 
 	cv::Size cameraResolution;
@@ -88,18 +82,6 @@ CameraProfile::CameraProfile(const cv::FileStorage &calibrationFile)
 	cameraMatrix.convertTo(cameraMatrix, CV_64F);
 	distCoeffs.convertTo(distCoeffs, CV_64F);
 
-	X(mFocalLengths) = cameraMatrix.at<double>(0, 0) / cameraResolution.width;
-	AssertCameraMatElementConstant(cameraMatrix.at<double>(0, 1), 0);
-	X(mPrincipalOffset) = cameraMatrix.at<double>(0, 2) / cameraResolution.width;
-
-	AssertCameraMatElementConstant(cameraMatrix.at<double>(1, 0), 0);
-	Y(mFocalLengths) = cameraMatrix.at<double>(1, 1) / cameraResolution.height;
-	Y(mPrincipalOffset) = cameraMatrix.at<double>(1, 2) / cameraResolution.height;
-
-	AssertCameraMatElementConstant(cameraMatrix.at<double>(2, 0), 0);
-	AssertCameraMatElementConstant(cameraMatrix.at<double>(2, 1), 0);
-	AssertCameraMatElementConstant(cameraMatrix.at<double>(2, 2), 1);
-
 	auto coefsSequence = CvDistortCoefSequence::K2P2K6S4Tau2;
 
 	if (!calibrationFile["fisheye_model"].isNone())
@@ -111,7 +93,50 @@ CameraProfile::CameraProfile(const cv::FileStorage &calibrationFile)
 			coefsSequence = CvDistortCoefSequence::K4;
 	}
 
-	switch (coefsSequence)
+	Initialize(cameraResolution, coefsSequence, CameraOrientation::Identity, cv::Matx33d(cameraMatrix), distCoeffs);
+}
+
+CameraProfile::CameraProfile
+(
+	cv::Size cameraResolution,
+	CvDistortCoefSequence coefSequence,
+	CameraOrientation orientation,
+	const cv::Matx33d &cameraMatrix,
+	const cv::Mat &distCoeffs
+)
+{
+	Initialize(cameraResolution, coefSequence, orientation, cameraMatrix, distCoeffs);
+}
+
+void CameraProfile::Initialize
+(
+	cv::Size cameraResolution,
+	CvDistortCoefSequence coefSequence,
+	CameraOrientation orientation,
+	const cv::Matx33d &cameraMatrix,
+	const cv::Mat &distCoeffs
+)
+{
+	mRadialDistortionCoefs.resize(6, 0.0);
+	X(mTangentalDistortionCoefs) = 0.0;
+	Y(mTangentalDistortionCoefs) = 0.0;
+	mThinPrismDistortionCoefs.resize(2, vec<double, 2> { 0.0, 0.0 });
+	X(mTiltDistortionCoefs) = 0.0;
+	Y(mTiltDistortionCoefs) = 0.0;
+
+	X(mFocalLengths) = cameraMatrix(0, 0) / cameraResolution.width;
+	AssertCameraMatElementConstant(cameraMatrix(0, 1), 0);
+	X(mPrincipalOffset) = cameraMatrix(0, 2) / cameraResolution.width;
+
+	AssertCameraMatElementConstant(cameraMatrix(1, 0), 0);
+	Y(mFocalLengths) = cameraMatrix(1, 1) / cameraResolution.height;
+	Y(mPrincipalOffset) = cameraMatrix(1, 2) / cameraResolution.height;
+
+	AssertCameraMatElementConstant(cameraMatrix(2, 0), 0);
+	AssertCameraMatElementConstant(cameraMatrix(2, 1), 0);
+	AssertCameraMatElementConstant(cameraMatrix(2, 2), 1);
+
+	switch (coefSequence)
 	{
 		case CvDistortCoefSequence::K2P2:
 		case CvDistortCoefSequence::K2P2K3:
@@ -132,10 +157,10 @@ CameraProfile::CameraProfile(const cv::FileStorage &calibrationFile)
 			}
 			if (distCoeffs.cols >= 12)
 			{
-				mThinPrismDistortionCoefs[0] = distCoeffs.at<double>(8);
-				mThinPrismDistortionCoefs[1] = distCoeffs.at<double>(9);
-				mThinPrismDistortionCoefs[2] = distCoeffs.at<double>(10);
-				mThinPrismDistortionCoefs[3] = distCoeffs.at<double>(11);
+				X(mThinPrismDistortionCoefs[0]) = distCoeffs.at<double>(8);
+				X(mThinPrismDistortionCoefs[1]) = distCoeffs.at<double>(9);
+				Y(mThinPrismDistortionCoefs[0]) = distCoeffs.at<double>(10);
+				Y(mThinPrismDistortionCoefs[1]) = distCoeffs.at<double>(11);
 			}
 			if (distCoeffs.cols >= 14)
 			{
@@ -151,8 +176,42 @@ CameraProfile::CameraProfile(const cv::FileStorage &calibrationFile)
 			break;
 	}
 
+	// If matrix and distortion were obtained after orientation was applied, we need to unapply it.
+	switch (orientation)
+	{
+		case CameraOrientation::Identity:
+			break;
+		case CameraOrientation::_180DegreesCc:
+			mPrincipalOffset = -mPrincipalOffset;
+			mTangentalDistortionCoefs = -mTangentalDistortionCoefs;
+
+			for (auto &coef : mThinPrismDistortionCoefs)
+				coef = -1.0*coef;
+
+			mTiltDistortionCoefs = -mTiltDistortionCoefs;
+			break;
+		case CameraOrientation::_90DegreesCc:
+		case CameraOrientation::_270DegreesCc:
+			throw logic_error("Sideways not yet supported.");
+			break;
+	}
+
 	X(mFov) = 2*atan(0.5/X(mFocalLengths)) * si::radians;
 	Y(mFov) = 2*atan(0.5/Y(mFocalLengths)) * si::radians;
+}
+
+void CameraProfile::Save
+(
+	cv::FileStorage &calibrationFile,
+	cv::Size cameraResolution,
+	CvDistortCoefSequence distortCoefSequence
+)
+{
+	const vec<uint32_t, 2> resolutionQvm { uint32_t(cameraResolution.width), uint32_t(cameraResolution.height) };
+
+	calibrationFile << "cameraResolution" << cameraResolution;
+	calibrationFile << "cameraMatrix" << GenerateCvCameraMatrix(resolutionQvm, CameraOrientation::Identity);
+	calibrationFile << "dist_coeffs" << GenerateCvDistortionCoefficents(distortCoefSequence, CameraOrientation::Identity);
 }
 
 cv::Mat CameraProfile::GenerateCvCameraMatrix
@@ -186,8 +245,8 @@ cv::Mat CameraProfile::GenerateCvCameraMatrix
 		case CameraOrientation::Identity:
 			break;
 		case CameraOrientation::_180DegreesCc:
-			principalOffsetPixelsX = X(sizeInPixels) - principalOffsetPixelsX;
-			principalOffsetPixelsY = Y(sizeInPixels) - principalOffsetPixelsY;
+			principalOffsetPixelsX = -principalOffsetPixelsX;
+			principalOffsetPixelsY = -principalOffsetPixelsY;
 			break;
 		case CameraOrientation::_90DegreesCc:
 		case CameraOrientation::_270DegreesCc:
@@ -222,6 +281,10 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents
 	double tangentalY = Y(mTangentalDistortionCoefs);
 	
 	// TODO: Adjust Thin Prism coefficients.
+	double thinPrismX0 = X(mThinPrismDistortionCoefs.at(0));
+	double thinPrismX1 = X(mThinPrismDistortionCoefs.at(1));
+	double thinPrismY0 = Y(mThinPrismDistortionCoefs.at(0));
+	double thinPrismY1 = Y(mThinPrismDistortionCoefs.at(1));
 	
 	double tiltX = X(mTiltDistortionCoefs);
 	double tiltY = Y(mTiltDistortionCoefs);
@@ -233,6 +296,10 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents
 		case CameraOrientation::_180DegreesCc:
 			tangentalX = -tangentalX;
 			tangentalY = -tangentalY;
+			thinPrismX0 = -thinPrismX0;
+			thinPrismX1 = -thinPrismX1;
+			thinPrismY0 = -thinPrismY0;
+			thinPrismY1 = -thinPrismY1;
 			tiltX = -tiltX;
 			tiltY = -tiltY;
 			break;
@@ -306,10 +373,10 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents
 						mRadialDistortionCoefs.at(3),
 						mRadialDistortionCoefs.at(4),
 						mRadialDistortionCoefs.at(5),
-						mThinPrismDistortionCoefs.at(0),
-						mThinPrismDistortionCoefs.at(1),
-						mThinPrismDistortionCoefs.at(2),
-						mThinPrismDistortionCoefs.at(3)
+						thinPrismX0,
+						thinPrismX1,
+						thinPrismY0,
+						thinPrismY1
 					}
 				);
 		case CvDistortCoefSequence::K2P2K6S4Tau2:
@@ -325,10 +392,10 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents
 						mRadialDistortionCoefs.at(3),
 						mRadialDistortionCoefs.at(4),
 						mRadialDistortionCoefs.at(5),
-						mThinPrismDistortionCoefs.at(0),
-						mThinPrismDistortionCoefs.at(1),
-						mThinPrismDistortionCoefs.at(2),
-						mThinPrismDistortionCoefs.at(3),
+						thinPrismX0,
+						thinPrismX1,
+						thinPrismY0,
+						thinPrismY1,
 						tiltX,
 						tiltY
 					}

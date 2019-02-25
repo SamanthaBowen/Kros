@@ -94,18 +94,31 @@ CameraSetInfo::CameraSetInfo
 
 	if (rightInfo)
 	{
-		// TODO: This compensation is probably wrong.
+		const auto rightFocalLength = ( X(rightInfo->GetProfile().GetFocalLengths()) + Y(rightInfo->GetProfile().GetFocalLengths()) )/2;
+		
+		const auto rightImagePlaneOffset =
+			vec<Pose::Length, 3>
+			{
+				Pose::Length::from_value(0),
+				Pose::Length::from_value(0),
+				rightFocalLength
+			};
+		
+		const quat<double> rightOrientation =
+			(mag(rightOrientationAxis) == 0.0) ?
+				quat<double>(identity_quat<double>()) :
+				quat<double>(normalized(rot_quat(rightOrientationAxis, rightOrientationAngle)));
+		
 		const auto rightPosition =
-			(rightPose2.Position/2) -
-				vec<Pose::Length, 3>
-				{
-					X(rightInfo->GetProfile().GetFocalLengths()) * sin(rightOrientationAngle/2),
-					Y(rightInfo->GetProfile().GetFocalLengths()) * sin(rightOrientationAngle/2),
-					Pose::Length::from_value(0)
-				};
+			(rightPose2.Position/2) - XY0(rightOrientation*rightImagePlaneOffset);
 
-		const auto leftPose = Pose(-rightPosition, normalized(rot_quat(rightOrientationAxis, -rightOrientationAngle)));
-		const auto rightPose = Pose(rightPosition, normalized(rot_quat(rightOrientationAxis, rightOrientationAngle)));
+		const quat<double> leftOrientation =
+			(mag(rightOrientationAxis) == 0.0) ?
+				quat<double>(identity_quat<double>()) :
+				quat<double>(normalized(rot_quat(rightOrientationAxis, -rightOrientationAngle)));
+		
+		const auto leftPose = Pose(-rightPosition, leftOrientation);
+		const auto rightPose = Pose(rightPosition, rightOrientation);
 
 		MakeCameraPlacement(move(leftInfo), leftPose, mLeft);
 		MakeCameraPlacement(move(rightInfo), rightPose, mRight);

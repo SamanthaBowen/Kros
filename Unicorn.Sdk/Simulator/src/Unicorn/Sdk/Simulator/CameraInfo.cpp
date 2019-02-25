@@ -182,7 +182,8 @@ void CameraProfile::Initialize
 		case CameraOrientation::Identity:
 			break;
 		case CameraOrientation::_180DegreesCc:
-			mPrincipalOffset = -mPrincipalOffset;
+			// TODO: Should Principal point range -1, 0, 1 instead of 0, 0.5, 1.
+			mPrincipalOffset = vec<double, 2> { 1.0 } - mPrincipalOffset;
 			mTangentalDistortionCoefs = -mTangentalDistortionCoefs;
 
 			for (auto &coef : mThinPrismDistortionCoefs)
@@ -245,8 +246,8 @@ cv::Mat CameraProfile::GenerateCvCameraMatrix
 		case CameraOrientation::Identity:
 			break;
 		case CameraOrientation::_180DegreesCc:
-			principalOffsetPixelsX = -principalOffsetPixelsX;
-			principalOffsetPixelsY = -principalOffsetPixelsY;
+			principalOffsetPixelsX = X(sizeInPixels) - principalOffsetPixelsX;
+			principalOffsetPixelsY = Y(sizeInPixels) - principalOffsetPixelsY;
 			break;
 		case CameraOrientation::_90DegreesCc:
 		case CameraOrientation::_270DegreesCc:

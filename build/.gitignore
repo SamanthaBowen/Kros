@@ -1,0 +1,5 @@
+# Build Files
+/ninja
+/vscode
+/Debug
+/Release

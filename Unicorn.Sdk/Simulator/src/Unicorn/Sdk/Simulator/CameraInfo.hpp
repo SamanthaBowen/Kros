@@ -69,6 +69,7 @@ namespace Unicorn::Sdk::Simulator
 			boost::qvm::vec<double, 2> mPrincipalOffset;			// Principal Offset / Sensor Size (along corresponding dimensions)
 			std::vector<double> mRadialDistortionCoefs;				// _[i] = k_(i+1)
 			boost::qvm::vec<double, 2> mTangentalDistortionCoefs;	// _[i] = p_(i+1)
+			// TODO: Breakup into boost::qvm::vec<std::vector<double>, 2>. X(_)[0] = s_1; Y(_)[0] = s_3
 			std::vector<double> mThinPrismDistortionCoefs;			// _[i] = s_(i+1)
 			boost::qvm::vec<double, 2> mTiltDistortionCoefs;		// Y(_) = τ_y (τ = tau)
 

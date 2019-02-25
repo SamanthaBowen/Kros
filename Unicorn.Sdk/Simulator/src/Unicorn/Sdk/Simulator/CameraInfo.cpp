@@ -165,8 +165,8 @@ cv::Mat CameraProfile::GenerateCvCameraMatrix
 
 	double focalLengthX = X(mFocalLengths) * X(sizeInPixels);
 	double focalLengthY = Y(mFocalLengths) * Y(sizeInPixels);
-	double principalOffsetX = X(mPrincipalOffset) * X(sizeInPixels);
-	double principalOffsetY = Y(mPrincipalOffset) * Y(sizeInPixels);
+	double principalOffsetPixelsX = X(mPrincipalOffset) * X(sizeInPixels);
+	double principalOffsetPixelsY = Y(mPrincipalOffset) * Y(sizeInPixels);
 
 	switch (orientation)
 	{
@@ -176,7 +176,7 @@ cv::Mat CameraProfile::GenerateCvCameraMatrix
 		case CameraOrientation::_90DegreesCc:
 		case CameraOrientation::_270DegreesCc:
 			swap(focalLengthX, focalLengthY);
-			swap(principalOffsetX, principalOffsetY);
+			swap(principalOffsetPixelsX, principalOffsetPixelsY);
 			throw logic_error("Sideways not yet supported.");
 			break;
 	}
@@ -186,8 +186,8 @@ cv::Mat CameraProfile::GenerateCvCameraMatrix
 		case CameraOrientation::Identity:
 			break;
 		case CameraOrientation::_180DegreesCc:
-			principalOffsetX = X(sizeInPixels) - principalOffsetX;
-			principalOffsetY = Y(sizeInPixels) - principalOffsetY;
+			principalOffsetPixelsX = X(sizeInPixels) - principalOffsetPixelsX;
+			principalOffsetPixelsY = Y(sizeInPixels) - principalOffsetPixelsY;
 			break;
 		case CameraOrientation::_90DegreesCc:
 		case CameraOrientation::_270DegreesCc:
@@ -197,10 +197,10 @@ cv::Mat CameraProfile::GenerateCvCameraMatrix
 
 	mat.at<double>(0, 0) = focalLengthX;
 	mat.at<double>(0, 1) = 0;
-	mat.at<double>(0, 2) = principalOffsetX;
+	mat.at<double>(0, 2) = principalOffsetPixelsX;
 	mat.at<double>(1, 0) = 0;
 	mat.at<double>(1, 1) = focalLengthY;
-	mat.at<double>(1, 2) = principalOffsetY;
+	mat.at<double>(1, 2) = principalOffsetPixelsY;
 	mat.at<double>(2, 0) = 0;
 	mat.at<double>(2, 1) = 0;
 	mat.at<double>(2, 2) = 1;
@@ -214,10 +214,33 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents
 	CameraOrientation orientation
 ) const
 {
-	// TODO: Use orientation here to?
-
+	// Radial does not need to be adjusted based on orientation.
 	const double radial0 = mRadialDistortionCoefs.at(0);
 	const double radial1 = mRadialDistortionCoefs.at(1);
+	
+	double tangentalX = X(mTangentalDistortionCoefs);
+	double tangentalY = Y(mTangentalDistortionCoefs);
+	
+	// TODO: Adjust Thin Prism coefficients.
+	
+	double tiltX = X(mTiltDistortionCoefs);
+	double tiltY = Y(mTiltDistortionCoefs);
+	
+	switch (orientation)
+	{
+		case CameraOrientation::Identity:
+			break;
+		case CameraOrientation::_180DegreesCc:
+			tangentalX = -tangentalX;
+			tangentalY = -tangentalY;
+			tiltX = -tiltX;
+			tiltY = -tiltY;
+			break;
+		case CameraOrientation::_90DegreesCc:
+		case CameraOrientation::_270DegreesCc:
+			throw logic_error("Sideways not yet supported.");
+			break;
+	}
 
 	switch (coefs)
 	{
@@ -228,8 +251,8 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents
 					{
 						radial0,
 						radial1,
-						X(mTangentalDistortionCoefs),
-						Y(mTangentalDistortionCoefs)
+						tangentalX,
+						tangentalY
 					}
 				);
 		case CvDistortCoefSequence::K4:
@@ -250,8 +273,8 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents
 					{
 						radial0,
 						radial1,
-						X(mTangentalDistortionCoefs),
-						Y(mTangentalDistortionCoefs),
+						tangentalX,
+						tangentalY,
 						mRadialDistortionCoefs.at(2)
 					}
 				);
@@ -262,8 +285,8 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents
 					{
 						radial0,
 						radial1,
-						X(mTangentalDistortionCoefs),
-						Y(mTangentalDistortionCoefs),
+						tangentalX,
+						tangentalY,
 						mRadialDistortionCoefs.at(2),
 						mRadialDistortionCoefs.at(3),
 						mRadialDistortionCoefs.at(4),
@@ -277,8 +300,8 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents
 					{
 						mRadialDistortionCoefs.at(0),
 						mRadialDistortionCoefs.at(1),
-						X(mTangentalDistortionCoefs),
-						Y(mTangentalDistortionCoefs),
+						tangentalX,
+						tangentalY,
 						mRadialDistortionCoefs.at(2),
 						mRadialDistortionCoefs.at(3),
 						mRadialDistortionCoefs.at(4),
@@ -296,8 +319,8 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents
 					{
 						mRadialDistortionCoefs.at(0),
 						mRadialDistortionCoefs.at(1),
-						X(mTangentalDistortionCoefs),
-						Y(mTangentalDistortionCoefs),
+						tangentalX,
+						tangentalY,
 						mRadialDistortionCoefs.at(2),
 						mRadialDistortionCoefs.at(3),
 						mRadialDistortionCoefs.at(4),
@@ -306,8 +329,8 @@ cv::Mat CameraProfile::GenerateCvDistortionCoefficents
 						mThinPrismDistortionCoefs.at(1),
 						mThinPrismDistortionCoefs.at(2),
 						mThinPrismDistortionCoefs.at(3),
-						X(mTiltDistortionCoefs),
-						Y(mTiltDistortionCoefs)
+						tiltX,
+						tiltY
 					}
 				);
 	}

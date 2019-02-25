@@ -75,8 +75,6 @@ ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 
 	vector<unique_ptr<InStream>> unsyncedInputs;
 
-	// TODO: Use Opencv codec.
-
 	if (mLeft and mRight)
 	{
 		unsyncedInputs.push_back(make_shared<OpencvCodec>()->OpenRead(mLeft->mVideoSource.OpenRead()));

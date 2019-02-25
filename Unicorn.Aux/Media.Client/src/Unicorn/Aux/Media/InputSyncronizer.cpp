@@ -60,7 +60,7 @@ void InputSyncronizer::HandleStreaming()
 {
 	const size_t nodesCount = mNodes.size();
 	vector<steady_clock::duration> messagesStreamTimestamps(nodesCount, steady_clock::duration::zero());
-	vector<optional<MessageReadHandle>> messages;
+	vector<optional<MessageReadHandle>> messages(nodesCount);
 	dynamic_bitset nodesEnded(nodesCount);
 
 	while (mContinueStreaming)

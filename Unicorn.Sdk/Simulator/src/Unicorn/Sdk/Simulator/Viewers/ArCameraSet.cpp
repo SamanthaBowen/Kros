@@ -31,6 +31,9 @@ ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 	mMono(CreateCameraUnowned(mInfo->GetMonoPlacement())),
 	mLeft(CreateCameraUnowned(mInfo->GetLeftPlacement())),
 	mRight(CreateCameraUnowned(mInfo->GetRightPlacement())),
+	mFrameGrabbedMono(!mMono),
+	mFrameGrabbedLeft(!mLeft),
+	mFrameGrabbedRight(!mRight),
 	mFrameReady(false),
 	mIsDestructing(false)
 {
@@ -75,6 +78,7 @@ ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 
 	vector<unique_ptr<InStream>> unsyncedInputs;
 
+	/*
 	if (mLeft and mRight)
 	{
 		unsyncedInputs.push_back(make_shared<OpencvCodec>()->OpenRead(mLeft->mVideoSource.OpenRead()));
@@ -91,6 +95,7 @@ ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 			mMono->mVideoInput = move(inputs[2]);
 	}
 	else
+	*/
 	{
 		// Don't bother syncing.
 
@@ -133,30 +138,39 @@ void ArCameraSet::SetCalibrationHandler(function<bool(ArCamera &camera, cv::UMat
 
 void ArCameraSet::GrabAndRetrieveFrame()
 {
-	bool monoReady = mMono ? true : false;
-	bool leftReady = mLeft ? true : false;
-	bool rightReady = mRight ? true : false;
+	if (mMono and !mFrameGrabbedMono)
+		mFrameGrabbedMono = mMono->Grab();
 
-	if (monoReady)
-		monoReady &= mMono->Grab();
-	if (leftReady)
-		leftReady &= mLeft->Grab();
-	if (rightReady)
-		rightReady &= mRight->Grab();
+	if (mLeft and !mFrameGrabbedLeft)
+		mFrameGrabbedLeft = mLeft->Grab();
 
-	if (monoReady or leftReady or rightReady)
+	if (mRight and !mFrameGrabbedRight)
+		mFrameGrabbedRight = mRight->Grab();
+
+	if (mFrameGrabbedMono and mFrameGrabbedLeft and mFrameGrabbedRight)
 	{
 		while (mFrameReady)
 			;
 
-		auto lock = unique_lock(mRetrievedFrameMutex);
+		//auto lock = unique_lock(mRetrievedFrameMutex);
+
+		if (mMono)
+		{
+			mMono->Retrieve();
+			mFrameGrabbedMono = false;
+		}
+
+		if (mLeft)
+		{
+			mLeft->Retrieve();
+			mFrameGrabbedLeft = false;
+		}
 		
-		if (monoReady)
-			monoReady &= mMono->Retrieve();
-		if (leftReady)
-			leftReady &= mLeft->Retrieve();
-		if (rightReady)
-			rightReady &= mRight->Retrieve();
+		if (mRight)
+		{
+			mRight->Retrieve();
+			mFrameGrabbedRight = false;
+		}
 
 		cv::ocl::finish();
 
@@ -204,7 +218,7 @@ void ArCameraSet::Update()
 	
 	if (mFrameReady)
 	{
-		auto lock = unique_lock(mRetrievedFrameMutex);
+		//auto lock = unique_lock(mRetrievedFrameMutex);
 
 		if (mMono)
 			mMono->Update();

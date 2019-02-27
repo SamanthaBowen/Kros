@@ -40,12 +40,13 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::unique_ptr<ArCamera> mLeft;
 			std::unique_ptr<ArCamera> mRight;
 
-			Aux::Media::InputSyncronizer mFrameSync;
-
+			bool mFrameGrabbedMono;
+			bool mFrameGrabbedLeft;
+			bool mFrameGrabbedRight;
 			std::atomic_bool mFrameReady;
 			
 			std::atomic_bool mIsDestructing;
-			std::mutex mRetrievedFrameMutex;
+			//std::mutex mRetrievedFrameMutex;
 			std::thread mFrameRetrievalThread;
 
 			std::function<bool(ArCamera &camera, cv::UMat &in, cv::UMat &out)> mCalibrationHandler;

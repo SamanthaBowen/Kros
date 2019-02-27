@@ -202,8 +202,8 @@ namespace
 		p0->setVertexProgram("Ads_v");
 		p0->setFragmentProgram("Ads_f");
 
-		p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
-		p0->setDepthWriteEnabled(false);
+		//p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
+		//p0->setDepthWriteEnabled(false);
 
 		//p0->setDiffuse(cColorShade2);
 
@@ -240,8 +240,8 @@ namespace
 		p0->setVertexProgram("Ads_v");
 		p0->setFragmentProgram("Ads_f");
 
-		p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
-		p0->setDepthWriteEnabled(false);
+		//p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
+		//p0->setDepthWriteEnabled(false);
 
 		auto texState = p0->createTextureUnitState("Unicorn_Xr_Tex_Highlighted");
 		texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);

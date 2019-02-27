@@ -159,7 +159,7 @@ void ArCameraSet::GrabAndRetrieveFrame()
 			rightReady &= mRight->Retrieve();
 
 		cv::ocl::finish();
-		
+
 		mFrameReady = true;
 		
 		/*

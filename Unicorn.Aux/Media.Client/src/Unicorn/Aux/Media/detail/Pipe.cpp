@@ -6,6 +6,8 @@
 #include "../InitialStreamFormat.hpp"
 
 using namespace std;
+using namespace std::chrono;
+
 using namespace Unicorn::Utils;
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Aux::Media::detail;
@@ -60,7 +62,10 @@ optional<MessageReadHandle> Pipe::TryReadAny()
 		size_t bufferIndex;
 
 		if (pool->Consume(bufferIndex))
+		{
+			pool->GetBuffer(bufferIndex).SetOutputTimestamp(steady_clock::now());
 			return MessageReadHandle(this, pool, bufferIndex);
+		}
 	}
 
 	return nullopt;
@@ -114,6 +119,7 @@ void Pipe::Write(const Message &message)
 	auto &buffer = pool->GetBuffer(bufferIndex);
 
 	buffer.AssignUnchecked(message);
+	//buffer.SetOutputTimestamp(steady_clock::now());
 
 	if (const auto formatChange = dynamic_cast<const FormatChange *>(&buffer))
 		SetCurrentFormat(formatChange->GetStreamFormat());
@@ -147,6 +153,7 @@ void Pipe::Write(Message &&message)
 	auto &buffer = pool->GetBuffer(bufferIndex);
 
 	buffer.AssignUnchecked(move(message));
+	//buffer.SetOutputTimestamp(steady_clock::now());
 
 	if (const auto formatChange = dynamic_cast<const FormatChange *>(&buffer))
 		SetCurrentFormat(formatChange->GetStreamFormat());

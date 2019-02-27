@@ -59,7 +59,7 @@ vector<unique_ptr<InStream>> InputSyncronizer::Syncronize(vector<unique_ptr<InSt
 void InputSyncronizer::HandleStreaming()
 {
 	const size_t nodesCount = mNodes.size();
-	vector<steady_clock::duration> messagesStreamTimestamps(nodesCount, steady_clock::duration::zero());
+	vector<steady_clock::time_point> messagesTimestamps(nodesCount, steady_clock::time_point::min());
 	vector<optional<MessageReadHandle>> messages(nodesCount);
 	dynamic_bitset nodesEnded(nodesCount);
 
@@ -82,24 +82,24 @@ void InputSyncronizer::HandleStreaming()
 
 					if (const auto messageEos = dynamic_cast<const EndOfStream *>(message))
 					{
-						messagesStreamTimestamps[i] = steady_clock::duration::max();
+						messagesTimestamps[i] = steady_clock::time_point::max();
 						nodesEnded[i] = true;
 					}
 					else
-						messagesStreamTimestamps[i] = message->GetStreamTimestamp();
+						messagesTimestamps[i] = message->GetTargetOutputTimestamp();
 				}
 			}
 		}
 
-		const steady_clock::duration streamTimestampSynced =
-			*min_element(messagesStreamTimestamps.begin(), messagesStreamTimestamps.end());
+		const auto timestampSynced =
+			*min_element(messagesTimestamps.begin(), messagesTimestamps.end());
 
 		for (size_t i = 0; i < nodesCount; ++i)
 		{
 			if (!mContinueStreaming)
 				break;
 
-			if (messages[i].has_value() and (messagesStreamTimestamps[i] <= streamTimestampSynced))
+			if (messages[i].has_value() and (messagesTimestamps[i] <= timestampSynced))
 			{
 				mNodes[i].Output->Write(*(messages[i].value()));
 

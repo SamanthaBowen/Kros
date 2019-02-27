@@ -14,6 +14,7 @@
 #include "Unicorn/Aux/Media/Video/Codecs/OpencvCodec.hpp"
 
 using namespace std;
+using namespace std::chrono;
 using namespace cv;
 using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Aux::Media;
@@ -106,6 +107,9 @@ int main()
 					waitKey(1);
 
 					++frameCount;
+
+					if ((frameCount % 30) == 0)
+						cout << "Latency: " << duration_cast<duration<double>>(frame->GetLatency()).count() << " s" << endl;
 				}
 			}
 		);

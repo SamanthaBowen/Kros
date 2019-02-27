@@ -116,6 +116,7 @@ namespace Unicorn::Aux::Media
 			auto &buffer = static_cast<TMessage &>(pool->GetBuffer(bufferIndex));
 
 			producer(buffer);
+			buffer.SetOutputTimestamp(std::chrono::steady_clock::now());
 
 			if (const auto formatChange = dynamic_cast<const FormatChange *>(&buffer))
 				SetCurrentFormat(formatChange->GetStreamFormat());

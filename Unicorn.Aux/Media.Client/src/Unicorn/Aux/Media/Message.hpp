@@ -4,6 +4,7 @@
 #include <chrono>
 
 #include "MessageFormat.hpp"
+#include "MediaTimestampInfo.hpp"
 
 namespace Unicorn::Aux::Media
 {
@@ -19,41 +20,94 @@ namespace Unicorn::Aux::Media
 		public:
 			virtual ~Message() = default;
 
-			// TODO: MediaClock?
+			/*!
+				\brief Get the timestamp information of the completed message relative to the start of the observable portion of the media.
+
+				\return The timestamp information of the completed message relative to the start of the observable portion of the media.
+			*/
+			MediaTimestampInfo GetMediaTimestampInfo() const;
+			void SetMediaTimestampInfo(MediaTimestampInfo timestampInfo);
+			void SetMediaTimestampInfo(bool isAbsolute, std::chrono::steady_clock::duration timestamp);
 
 			/*!
-				\brief Get the timestamp of the completed relative to the start of the portion of media that can be streamed.
+				\brief Get the timestamp at which the complete effects of the message should be output.
 
-				For recorded media, this is the same as the media timestamp.
+				The target output timestamp is when a perfect zero-latency pipeline would output the complete effects of the message.
 
-				For streaming media, this is only the same as the media timestamp if it is available.
-				Otherwise, it is the timestamp relative to the start of the stream.
+				If playback is always forward at 100% speed, this will increase at the same rate as the media timestamp.
+				This timestamp should only be altered if an intentional delay (e.g. a broadcast delay) is being inserted.
 
-				\return The stream timestamp.
+				\return The timestamp at which the complete effects of the message should be output.
 			*/
-			std::chrono::steady_clock::duration GetStreamTimestamp() const;
-			void SetStreamTimestamp(std::chrono::steady_clock::duration timestamp);
+			std::chrono::steady_clock::time_point GetTargetOutputTimestamp() const;
+			void SetTargetOutputTimestamp(std::chrono::steady_clock::time_point timestamp);
 
-			// TODO: Media Timestamp
+			/*!
+				\brief Get the timestamp at which this message was last read from a stream.
+
+				\return The timestamp at which this message was last read from a stream.
+			*/
+			std::chrono::steady_clock::time_point GetOutputTimestamp() const;
+
+			/*!
+				\brief Get the difference between the output timestamp and the target output timestamp.
+
+				\return The difference between the output timestamp and the target output timestamp.
+			*/
+			std::chrono::steady_clock::duration GetLatency() const;
+
 			// TODO: Real Timestamp (i.e. UTC/TAI)
-			// TODO: Output Timestamp
 			// TODO: Frame Exposure Timing Information
 		private:
-			std::chrono::steady_clock::duration mStreamTimestamp;
+			MediaTimestampInfo mMediaTimestampInfo;
+			std::chrono::steady_clock::time_point mTargetOutputTimestamp;
+			std::chrono::steady_clock::time_point mOutputTimestamp;
 
 			virtual Utils::poly_flyweight<MessageFormat> GetFormatImpl() const = 0;
 			virtual void AssignUnchecked(const Message &rhs) = 0;
 			virtual void AssignUnchecked(Message &&rhs) = 0;
+
+			void SetOutputTimestamp(std::chrono::steady_clock::time_point timestamp);
 	};
 
-	inline std::chrono::steady_clock::duration Message::GetStreamTimestamp() const
+	inline MediaTimestampInfo Message::GetMediaTimestampInfo() const
 	{
-		return mStreamTimestamp;
+		return mMediaTimestampInfo;
 	}
 
-	inline void Message::SetStreamTimestamp(std::chrono::steady_clock::duration timestamp)
+	inline void Message::SetMediaTimestampInfo(MediaTimestampInfo timestampInfo)
 	{
-		mStreamTimestamp = timestamp;
+		mMediaTimestampInfo = timestampInfo;
+	}
+
+	inline void Message::SetMediaTimestampInfo(bool isAbsolute, std::chrono::steady_clock::duration timestamp)
+	{
+		SetMediaTimestampInfo(MediaTimestampInfo(isAbsolute, timestamp));
+	}
+
+	inline std::chrono::steady_clock::time_point Message::GetTargetOutputTimestamp() const
+	{
+		return mTargetOutputTimestamp;
+	}
+
+	inline void Message::SetTargetOutputTimestamp(std::chrono::steady_clock::time_point timestamp)
+	{
+		mTargetOutputTimestamp = timestamp;
+	}
+
+	inline std::chrono::steady_clock::time_point Message::GetOutputTimestamp() const
+	{
+		return mOutputTimestamp;
+	}
+
+	inline void Message::SetOutputTimestamp(std::chrono::steady_clock::time_point timestamp)
+	{
+		mOutputTimestamp = timestamp;
+	}
+
+	inline std::chrono::steady_clock::duration Message::GetLatency() const
+	{
+		return mOutputTimestamp - mTargetOutputTimestamp;
 	}
 }
 

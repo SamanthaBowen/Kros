@@ -112,7 +112,8 @@ namespace Unicorn::Aux::Media
 							GetConvertedFormat(inFormat),
 							[this, inC](TInputMessage &out)
 							{
-								out.SetStreamTimestamp(inC->GetStreamTimestamp());
+								out.SetMediaTimestampInfo(inC->GetMediaTimestampInfo());
+								out.SetTargetOutputTimestamp(inC->GetTargetOutputTimestamp());
 								ConvertImpl(*inC, out);
 							}
 						);
@@ -124,7 +125,8 @@ namespace Unicorn::Aux::Media
 							FormatChange::Format(),
 							[this, inF](FormatChange &out)
 							{
-								out.SetStreamTimestamp(inF->GetStreamTimestamp());
+								out.SetMediaTimestampInfo(inF->GetMediaTimestampInfo());
+								out.SetTargetOutputTimestamp(inF->GetTargetOutputTimestamp());
 								out.SetStreamFormat(GetConvertedFormat(inF->GetStreamFormat()));
 							}
 						);

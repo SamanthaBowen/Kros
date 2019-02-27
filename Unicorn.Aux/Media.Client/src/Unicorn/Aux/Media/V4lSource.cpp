@@ -527,7 +527,8 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 		FormatChange::Format(),
 		[&streamFormat](FormatChange &formatChange)
 		{
-			formatChange.SetStreamTimestamp(steady_clock::duration::zero());
+			formatChange.SetMediaTimestampInfo(MediaTimestampInfo(false, steady_clock::duration::zero()));
+			formatChange.SetTargetOutputTimestamp(steady_clock::now());
 			formatChange.SetStreamFormat(streamFormat);
 		}
 	);
@@ -589,12 +590,13 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 	// The argument taken by VIDIOC_STREAMON is undocumented, but examples seem to use a V4L buffer type.
 	const int streamArg = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 	check(V4lIoctl(mFd, VIDIOC_STREAMON, &streamArg));
-	steady_clock::duration streamStart;
+	const auto outputStart = steady_clock::now();
+	steady_clock::duration monotonicStart;
 
 	{
 		timespec streamStartTimespec;
 		clock_gettime(CLOCK_MONOTONIC, &streamStartTimespec);
-		streamStart = seconds(streamStartTimespec.tv_sec) + nanoseconds(streamStartTimespec.tv_nsec);
+		monotonicStart = seconds(streamStartTimespec.tv_sec) + nanoseconds(streamStartTimespec.tv_nsec);
 	}
 
 	while (mContinueStreaming)
@@ -626,9 +628,13 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 				{
 					case V4L2_BUF_FLAG_TSTAMP_SRC_EOF:
 					{
+						// TODO: Is V4L's timestamp already 0 at start?
 						const auto timestampTimespec = bufferV4l.timestamp;
 						steady_clock::duration timestamp = seconds(timestampTimespec.tv_sec) + microseconds(timestampTimespec.tv_usec);
-						buffer.SetStreamTimestamp(timestamp - streamStart);
+						const auto monotonicDelta = timestamp - monotonicStart;
+
+						buffer.SetMediaTimestampInfo(false, monotonicDelta);
+						buffer.SetTargetOutputTimestamp(outputStart + monotonicDelta);
 					}
 						break;
 					case V4L2_BUF_FLAG_TSTAMP_SRC_SOE:
@@ -638,7 +644,10 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 
 						const auto timestampTimespec = bufferV4l.timestamp;
 						steady_clock::duration timestamp = seconds(timestampTimespec.tv_sec) + microseconds(timestampTimespec.tv_usec);
-						buffer.SetStreamTimestamp(timestamp - streamStart);
+						const auto monotonicDelta = timestamp - monotonicStart;
+
+						buffer.SetMediaTimestampInfo(false, monotonicDelta);
+						buffer.SetTargetOutputTimestamp(outputStart + monotonicDelta);
 					}
 						break;
 					default:
@@ -653,20 +662,23 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 		}
 	}
 
-	steady_clock::duration streamEnd;
+	steady_clock::duration endMonotonicDelta;
 
 	{
 		timespec streamEndTimespec;
 		clock_gettime(CLOCK_MONOTONIC, &streamEndTimespec);
-		streamEnd = seconds(streamEndTimespec.tv_sec) + nanoseconds(streamEndTimespec.tv_nsec);
+		endMonotonicDelta =
+			(seconds(streamEndTimespec.tv_sec) + nanoseconds(streamEndTimespec.tv_nsec)) -
+			monotonicStart;
 	}
 
 	stream->Write<EndOfStream>
 	(
 		EndOfStream::Format(),
-		[streamEnd, streamStart](EndOfStream &eos)
+		[outputStart, endMonotonicDelta](EndOfStream &eos)
 		{
-			eos.SetStreamTimestamp(streamEnd - streamStart);
+			eos.SetMediaTimestampInfo(false, endMonotonicDelta);
+			eos.SetTargetOutputTimestamp(outputStart + endMonotonicDelta);
 		}
 	);
 

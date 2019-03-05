@@ -9,7 +9,6 @@
 #include <boost/qvm/mat.hpp>
 #include <boost/signals2/signal.hpp>
 
-#include <Unicorn/Utils/auto_shared.hpp>
 #include <Unicorn/Utils/locked_ptr.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
@@ -83,8 +82,7 @@ namespace Unicorn::Xr
 	/*!
 		\brief Base class of all visible objects in an XR session.
 	*/
-	class Entity// :
-		//public Utils::auto_shared<Entity>
+	class Entity
 	{
 		friend Xr::Root;
 		friend Xr::XrSession;

@@ -382,10 +382,12 @@ void V4lSource::InitializeControls()
 {
 	v4l2_query_ext_ctrl control;
 	memset(&control, 0, sizeof(control));
-
-	for (control.id = V4L2_CID_BASE; control.id < V4L2_CID_LASTP1; ++(control.id))
+	control.id = 0 | V4L2_CTRL_FLAG_NEXT_CTRL;
+	
+	int errorCode;
+	
+	do
 	{
-		int errorCode;
 		check(V4lIoctl(mFd, VIDIOC_QUERY_EXT_CTRL, &control), errorCode);
 
 		switch (errorCode)
@@ -402,7 +404,10 @@ void V4lSource::InitializeControls()
 			default:
 				throw PosixError(errorCode);
 		}
+		
+		control.id |= V4L2_CTRL_FLAG_NEXT_CTRL;
 	}
+	while (errorCode == 0);
 }
 
 void V4lSource::AddControl(v4l2_query_ext_ctrl control)
@@ -410,6 +415,7 @@ void V4lSource::AddControl(v4l2_query_ext_ctrl control)
 	const auto id = control.id;
 	const char (&name)[32] = control.name;
 	const auto flags = control.flags;
+	// TODO: Recognize Control Class (e.g. User, Camera, MPEG, etc...)
 
 	if (control.elems != 1)
 		throw logic_error("Only non-array controls currently supported.");

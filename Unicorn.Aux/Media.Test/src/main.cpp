@@ -6,6 +6,7 @@
 #include <opencv2/highgui.hpp>
 
 #include "Unicorn/Aux/Media/EndOfStream.hpp"
+#include "Unicorn/Aux/Media/Gauge.hpp"
 #include "Unicorn/Aux/Media/Pool.hpp"
 #include "Unicorn/Aux/Media/V4lSource.hpp"
 #include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
@@ -15,6 +16,7 @@
 
 using namespace std;
 using namespace std::chrono;
+using namespace boost::units;
 using namespace cv;
 using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Aux::Media;
@@ -47,6 +49,7 @@ int main()
 
 	V4lSource source("/dev/video0");
 	Video::Codecs::OpencvCodec codec;
+	Gauge gauage;
 
 	if
 	(
@@ -78,7 +81,8 @@ int main()
 	namedWindow(windowName);
 	startWindowThread();
 
-	const auto stream = codec.OpenRead(source.OpenRead());
+	const auto stream = gauage.OpenRead(codec.OpenRead(source.OpenRead()));
+	//const auto stream = codec.OpenRead(source.OpenRead());
 
 	size_t frameCount = 0;
 
@@ -87,7 +91,7 @@ int main()
 	{
 		stream->TryReadAny
 		(
-			[windowName, &streaming, &frameCount]
+			[windowName, &streaming, &gauage, &frameCount]
 			(const Message &message)
 			{
 				if (const auto eos = dynamic_cast<const EndOfStream *>(&message))
@@ -109,7 +113,10 @@ int main()
 					++frameCount;
 
 					if ((frameCount % 30) == 0)
-						cout << "Latency: " << duration_cast<duration<double>>(frame->GetLatency()).count() << " s" << endl;
+					{
+						cout << "Framerate: " << gauage.GetVideoFrameRate()/si::hertz << " fps" << endl;
+						cout << "Latency:   " << duration_cast<duration<double>>(frame->GetLatency()).count() << " s" << endl;
+					}
 				}
 			}
 		);

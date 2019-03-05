@@ -4,8 +4,7 @@
 #include <atomic>
 #include <thread>
 
-#include "Sink.hpp"
-#include "Source.hpp"
+#include "Filter.hpp"
 #include "StreamFormat.hpp"
 #include "EndOfStream.hpp"
 #include "FormatChange.hpp"
@@ -14,7 +13,7 @@ namespace Unicorn::Aux::Media
 {
 	template <typename TInputMessage, typename TOutputMessage>
 	class SimpleCodec :
-		public Sink, public Source
+		public Filter
 	{
 		public:
 			virtual ~SimpleCodec();
@@ -28,23 +27,14 @@ namespace Unicorn::Aux::Media
 			(
 				const Utils::poly_flyweight<typename TInputMessage::Format> &inputFormat
 			) const = 0;
-
-			template <typename... TArgs>
-			std::unique_ptr<InStream> OpenRead(std::unique_ptr<InStream> innerStream, TArgs&&... args);
 		protected:
 			virtual void ConvertImpl(const TInputMessage &in, TOutputMessage &out) const = 0;
 		private:
-			std::unique_ptr<InStream> mInput;
-			std::unique_ptr<OutStream> mOutput;
-
 			std::atomic_bool mContinueStreaming;
 			std::thread mThread;
 
-			virtual void HandleOpenWrite(std::unique_ptr<InStream> stream) override final;
-			virtual void HandleOpenRead(std::unique_ptr<OutStream> stream) override final;
-
-			void TryBeginStreaming();
-			void HandleStreaming();
+			virtual void HandleOpen(std::unique_ptr<InStream> input, std::unique_ptr<OutStream> output) override final;
+			void HandleThread(std::unique_ptr<InStream> input, std::unique_ptr<OutStream> output);
 	};
 
 	template <typename TInputMessage, typename TOutputMessage>
@@ -57,57 +47,26 @@ namespace Unicorn::Aux::Media
 	}
 
 	template <typename TInputMessage, typename TOutputMessage>
-	template <typename... TArgs>
-	std::unique_ptr<InStream> SimpleCodec<TInputMessage, TOutputMessage>::OpenRead(std::unique_ptr<InStream> innerStream, TArgs&&... args)
+	void SimpleCodec<TInputMessage, TOutputMessage>::HandleOpen(std::unique_ptr<InStream> input, std::unique_ptr<OutStream> output)
 	{
-		AddInput(std::move(innerStream));
-		return Source::OpenRead(std::forward<TArgs>(args)...);
+		mContinueStreaming = true;
+		mThread = std::thread(&SimpleCodec::HandleThread, this, std::move(input), std::move(output));
 	}
 
 	template <typename TInputMessage, typename TOutputMessage>
-	void SimpleCodec<TInputMessage, TOutputMessage>::HandleOpenWrite(std::unique_ptr<InStream> stream)
-	{
-		if (mInput)
-			throw std::logic_error("Codec already has input.");
-
-		mInput = std::move(stream);
-		TryBeginStreaming();
-	}
-
-	template <typename TInputMessage, typename TOutputMessage>
-	void SimpleCodec<TInputMessage, TOutputMessage>::HandleOpenRead(std::unique_ptr<OutStream> stream)
-	{
-		if (mOutput)
-			throw std::logic_error("Codec already has output.");
-
-		mOutput = std::move(stream);
-		TryBeginStreaming();
-	}
-
-	template <typename TInputMessage, typename TOutputMessage>
-	void SimpleCodec<TInputMessage, TOutputMessage>::TryBeginStreaming()
-	{
-		if (mInput and mOutput)
-		{
-			mContinueStreaming = true;
-			mThread = std::thread(&SimpleCodec::HandleStreaming, this);
-		}
-	}
-
-	template <typename TInputMessage, typename TOutputMessage>
-	void SimpleCodec<TInputMessage, TOutputMessage>::HandleStreaming()
+	void SimpleCodec<TInputMessage, TOutputMessage>::HandleThread(std::unique_ptr<InStream> input, std::unique_ptr<OutStream> output)
 	{
 		while (mContinueStreaming)
 		{
-			mInput->TryReadAny
+			input->TryReadAny
 			(
-				[this](const Message &in)
+				[this, &output](const Message &in)
 				{
 					if (const auto inC = dynamic_cast<const TInputMessage *>(&in))
 					{
 						const auto &inFormat = inC->GetFormat();
 
-						mOutput->Write<TInputMessage>
+						output->Write<TInputMessage>
 						(
 							GetConvertedFormat(inFormat),
 							[this, inC](TInputMessage &out)
@@ -120,7 +79,7 @@ namespace Unicorn::Aux::Media
 					}
 					else if (const auto inF = dynamic_cast<const FormatChange *>(&in))
 					{
-						mOutput->Write<FormatChange>
+						output->Write<FormatChange>
 						(
 							FormatChange::Format(),
 							[this, inF](FormatChange &out)
@@ -133,7 +92,7 @@ namespace Unicorn::Aux::Media
 					}
 					else if (const auto eos = dynamic_cast<const EndOfStream *>(&in))
 					{
-						mOutput->Write<EndOfStream>
+						output->Write<EndOfStream>
 						(
 							EndOfStream::Format(),
 							[eos](EndOfStream &out)

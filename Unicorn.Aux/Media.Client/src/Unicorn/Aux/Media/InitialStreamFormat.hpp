@@ -24,6 +24,8 @@ namespace Unicorn::Aux::Media
 			virtual bool equals(const StreamFormat &other) const override;
 			virtual size_t hash_code() const override;
 			virtual StreamFormat *clone() const& override;
+
+			virtual Utils::poly_flyweight<StreamFormat> GetElementFormat(Element element) const override final;
 		private:
 			virtual Utils::poly_flyweight<StreamEncoding> GetEncodingStreamImpl() const override;
 	};

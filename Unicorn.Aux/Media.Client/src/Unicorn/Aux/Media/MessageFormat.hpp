@@ -4,20 +4,12 @@
 #include <Unicorn/Utils/cloneable.hpp>
 #include <Unicorn/Utils/equatable.hpp>
 
+#include "Element.hpp"
 #include "PoolExhaustionBehavior.hpp"
 
 namespace Unicorn::Aux::Media
 {
 	class PoolBase;
-
-	enum class Element
-	{
-		Control,
-		Video,
-		// TODO: Audio,
-		// TODO: Captioning or Captions,
-		// TODO: Metadata
-	};
 
 	class MessageFormat :
 		public Utils::cloneable<MessageFormat>,

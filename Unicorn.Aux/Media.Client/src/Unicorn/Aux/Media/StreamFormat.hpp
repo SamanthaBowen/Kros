@@ -7,6 +7,7 @@
 #include <Unicorn/Utils/equatable.hpp>
 #include <Unicorn/Utils/Poly/poly_flyweight.hpp>
 
+#include "Element.hpp"
 #include "MessageFormat.hpp"
 #include "StreamEncoding.hpp"
 
@@ -21,6 +22,7 @@ namespace Unicorn::Aux::Media
 
 			Utils::poly_flyweight<StreamEncoding> GetEncoding() const;
 			const std::unordered_set<Utils::poly_flyweight<MessageFormat>> &GetMessageFormats() const;
+			virtual Utils::poly_flyweight<StreamFormat> GetElementFormat(Element element) const = 0;
 		protected:
 			StreamFormat(std::unordered_set<Utils::poly_flyweight<MessageFormat>> &&messageFormats);
 		private:

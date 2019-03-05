@@ -68,12 +68,14 @@ namespace Unicorn::Aux::Media
 	inline FormatChange &FormatChange::operator =(const FormatChange &rhs)
 	{
 		mStreamFormat = rhs.mStreamFormat;
+		Message::operator =((Message &)rhs);
 		return *this;
 	}
 
 	inline FormatChange &FormatChange::operator =(FormatChange &&rhs)
 	{
 		mStreamFormat = std::move(rhs.mStreamFormat);
+		Message::operator =((Message &)rhs);
 		return *this;
 	}
 

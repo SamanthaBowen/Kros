@@ -27,6 +27,7 @@ Frame &Frame::operator =(const Frame &frame)
 {
 	mFormat = frame.mFormat;
 	mBuffer = frame.mBuffer;
+	Message::operator =((Message &)frame);
 	return *this;
 }
 
@@ -34,5 +35,6 @@ Frame &Frame::operator =(Frame &&frame)
 {
 	mFormat = move(frame.mFormat);
 	mBuffer = move(frame.mBuffer);
+	Message::operator =((Message &)frame);
 	return *this;
 }

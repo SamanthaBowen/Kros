@@ -2,7 +2,7 @@
 #define Unicorn_Aux_Media_Video_Frame_hpp
 
 #include <memory>
-#include <Unicorn/Utils/poly_flyweight.hpp>
+#include <Unicorn/Utils/Poly/poly_flyweight.hpp>
 
 #include "Unicorn/Aux/Media/Message.hpp"
 #include "Buffer.hpp"

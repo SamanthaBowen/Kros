@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_poly_variant_hpp
-#define Unicorn_Utils_poly_variant_hpp
+#ifndef Unicorn_Utils_Poly_poly_variant_hpp
+#define Unicorn_Utils_Poly_poly_variant_hpp
 
 #include <algorithm>
 #include <type_traits>
@@ -16,7 +16,7 @@ namespace Unicorn::Utils
 		template <typename... T>
 		constexpr bool Or(bool arg0, T... argsRemaining)
 		{
-			return arg0 || Or(argsRemaining...);
+			return arg0 or Or(argsRemaining...);
 		}
 
 		constexpr bool And()
@@ -27,7 +27,7 @@ namespace Unicorn::Utils
 		template <typename... T>
 		constexpr bool And(bool arg0, T... argsRemaining)
 		{
-			return arg0 && And(argsRemaining...);
+			return arg0 and And(argsRemaining...);
 		}
 
 		template <typename Base, typename T>
@@ -74,6 +74,18 @@ namespace Unicorn::Utils
 		private:
 			std::aligned_storage_t<std::max({ sizeof(Ts)... }), std::max({ alignof(Ts)... })> mStorage;
 	};
+
+	template <typename T, typename Base, typename... Ts>
+	constexpr T &get(poly_variant<Base, Ts...> &variant)
+	{
+		return dynamic_cast<T&>((Base&)(variant));
+	}
+
+	template <typename T, typename Base, typename... Ts>
+	constexpr T *get_if(poly_variant<Base, Ts...> *variant)
+	{
+		return dynamic_cast<T*>(&(Base&)(*variant));
+	}
 
 	template <typename Base, typename... Ts>
 	template <typename T, typename... Args>

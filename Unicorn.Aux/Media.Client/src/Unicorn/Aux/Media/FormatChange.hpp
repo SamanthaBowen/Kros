@@ -3,7 +3,7 @@
 
 #include <typeindex>
 #include <typeinfo>
-#include <Unicorn/Utils/poly_flyweight.hpp>
+#include <Unicorn/Utils/Poly/poly_flyweight.hpp>
 
 #include "Message.hpp"
 #include "StreamFormat.hpp"

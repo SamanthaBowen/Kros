@@ -19,13 +19,15 @@ namespace Unicorn::Utils::Text
 	class utf16;
 	class utf32;
 
+	// TODO: utf8_view, utf16_view, and utf32_view?
+
 	/*!
 		\brief An explicitly UTF-8 string that can be implicitly converted to other encodings.
 
 		This is the recommended type for all basic text throughout library APIs and program usage.
 	*/
 	class utf8 :
-		public detail::text_base<std::string>
+		public detail::text_base<char>
 	{
 		friend utf8 operator +(const utf8 &lhs, const utf8 &rhs);
 		friend utf8 operator +(const utf8 &lhs, const char *rhs);
@@ -83,6 +85,7 @@ namespace Unicorn::Utils::Text
 			utf8(const utf8 &obj) = default;
 			utf8(utf8 &&obj) = default;
 
+			utf8(const std::string_view &data);		//!< \brief Copy Construct from Basic char String View (assumes each char is a UTF-8 code unit)
 			utf8(const std::string &data);			//!< \brief Copy Construct from Basic char String (assumes each char is a UTF-8 code unit)
 			utf8(std::string &&data);				//!< \brief Move Construct from Basic char String (assumes each char is a UTF-8 code unit)
 			utf8(const utf16 &u16);					//!< \brief Implicit Convert from UTF-16
@@ -110,7 +113,7 @@ namespace Unicorn::Utils::Text
 		This type should be avoided unless interacting with a system that uses UTF-16 as its native encoding (e.g. CLI).
 	*/
 	class utf16 :
-		public detail::text_base<std::u16string>
+		public detail::text_base<char16_t>
 	{
 		friend utf16 operator +(const utf16 &lhs, const utf16 &rhs);
 		friend utf16 operator +(const utf16 &lhs, const char16_t *rhs);
@@ -168,9 +171,10 @@ namespace Unicorn::Utils::Text
 			utf16(const utf16 &obj) = default;
 			utf16(utf16 &&obj) = default;
 
-			utf16(const std::u16string &data);	//!< \brief Copy Construct from Basic char16_t String (assumes each char16_t is a UTF-16 code unit)
-			utf16(std::u16string &&data);		//!< \brief Move Construct from Basic char16_t String (assumes each char16_t is a UTF-16 code unit)
-			utf16(const utf8 &u8);				//!< \brief Implicit Convert from UTF-16
+			utf16(const std::u16string_view &data);	//!< \brief Copy Construct from Basic char16_t String View (assumes each char16_t is a UTF-16 code unit)
+			utf16(const std::u16string &data);		//!< \brief Copy Construct from Basic char16_t String (assumes each char16_t is a UTF-16 code unit)
+			utf16(std::u16string &&data);			//!< \brief Move Construct from Basic char16_t String (assumes each char16_t is a UTF-16 code unit)
+			utf16(const utf8 &u8);					//!< \brief Implicit Convert from UTF-16
 			utf16(std::initializer_list<char16_t> l);
 			utf16(const char16_t *s, size_t count);
 			utf16(const char16_t *s);
@@ -194,7 +198,7 @@ namespace Unicorn::Utils::Text
 		This type should be avoided in favor of utf8.
 	*/
 	class utf32 :
-		public detail::text_base<std::u32string>
+		public detail::text_base<char32_t>
 	{
 		friend utf32 operator +(const utf32 &lhs, const utf32 &rhs);
 		friend utf32 operator +(const utf32 &lhs, const char32_t *rhs);
@@ -252,9 +256,10 @@ namespace Unicorn::Utils::Text
 			utf32(const utf32 &obj) = default;
 			utf32(utf32 &&obj) = default;
 
-			utf32(const std::u32string &data);	//!< \brief Move Construct from Basic char32_t String (assumes each char32_t is a UTF-32 code unit)
-			utf32(std::u32string &&data);		//!< \brief Move Construct from Basic char32_t String (assumes each char32_t is a UTF-32 code unit)
-			utf32(const utf8 &u8);				//!< \brief Implicit Convert from UTF-8
+			utf32(const std::u32string_view &data);	//!< \brief Move Construct from Basic char32_t String View (assumes each char32_t is a UTF-32 code unit)
+			utf32(const std::u32string &data);		//!< \brief Move Construct from Basic char32_t String (assumes each char32_t is a UTF-32 code unit)
+			utf32(std::u32string &&data);			//!< \brief Move Construct from Basic char32_t String (assumes each char32_t is a UTF-32 code unit)
+			utf32(const utf8 &u8);					//!< \brief Implicit Convert from UTF-8
 			utf32(std::initializer_list<char32_t> l);
 			utf32(const char32_t *s, size_t count);
 			utf32(const char32_t *s);
@@ -383,6 +388,11 @@ namespace Unicorn::Utils::Text
 		return lhs;
 	}
 
+	inline utf8::utf8(const std::string_view &data) :
+		text_base(data)
+	{
+	}
+
 	inline utf8::utf8(const std::string &data) :
 		text_base(data)
 	{
@@ -438,6 +448,11 @@ namespace Unicorn::Utils::Text
 		return text_iterator(&mData, mData.size());
 	}
 
+	inline utf16::utf16(const std::u16string_view &data) :
+		text_base(data)
+	{
+	}
+
 	inline utf16::utf16(const std::u16string &data) :
 		text_base(data)
 	{
@@ -486,6 +501,11 @@ namespace Unicorn::Utils::Text
 	inline utf16::text_iterator utf16::end() const
 	{
 		return text_iterator(&mData, mData.size());
+	}
+
+	inline utf32::utf32(const std::u32string_view &data) :
+		text_base(data)
+	{
 	}
 
 	inline utf32::utf32(const std::u32string &data) :

@@ -5,7 +5,7 @@
 
 #include <Unicorn/Utils/cloneable.hpp>
 #include <Unicorn/Utils/equatable.hpp>
-#include <Unicorn/Utils/poly_flyweight.hpp>
+#include <Unicorn/Utils/Poly/poly_flyweight.hpp>
 
 #include "MessageFormat.hpp"
 #include "StreamEncoding.hpp"

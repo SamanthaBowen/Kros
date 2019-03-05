@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_poly_flyweight_hpp
-#define Unicorn_Utils_poly_flyweight_hpp
+#ifndef Unicorn_Utils_Poly_poly_flyweight_hpp
+#define Unicorn_Utils_Poly_poly_flyweight_hpp
 
 #include <memory>
 #include <boost/flyweight.hpp>

@@ -5,8 +5,11 @@
 #include <filesystem>
 #include <memory>
 #include <thread>
+#include <unordered_map>
 #include <vector>
 
+#include <Unicorn/Utils/runtime_enum.hpp>
+#include <Unicorn/Utils/Poly/poly_variant.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Source.hpp"
@@ -20,6 +23,7 @@ extern "C"
 	struct v4l2_audioout;
 	struct v4l2_format;
 	struct v4l2_buffer;
+	struct v4l2_query_ext_ctrl;
 }
 
 namespace Unicorn::Aux::Media
@@ -28,13 +32,27 @@ namespace Unicorn::Aux::Media
 		public Source
 	{
 		public:
+			// values copied from V4L documentation
+			enum class PowerLineFrequencyFiltering
+			{
+				Disabled	= 0,
+				_50Hz		= 1,
+				_60Hz		= 2,
+				Auto		= 3,
+			};
+
+			template <typename T, typename Enabled = void>
+			class Control;
+
 			V4lSource(const std::filesystem::path &path);
 			virtual ~V4lSource();
 
-			// TODO: Return poly_variant.
 			Utils::poly_flyweight<Video::VideoFormat> GetFormat();
 			bool GetSupportsFormat(const Video::VideoFormat &format);
 			bool TrySetFormat(const Video::VideoFormat &format);
+
+			std::optional<Control<bool>> GetAutoGainControl();
+			std::optional<Control<int32_t>> GetGainControl();
 		private:
 			// These values come from V4L API documentation.
 			enum class Priority
@@ -128,6 +146,49 @@ namespace Unicorn::Aux::Media
 				AudioOutput(const v4l2_audioout &audioout);
 			};
 
+			// These values are taken from V4L's documentation.
+			enum class ControlFlags
+			{
+				Disabled		= 0x0001,
+				Grabbed			= 0x0002,
+				ReadOnly		= 0x0004,
+				UpdatesOthers	= 0x0008,
+				Inactive		= 0x0010,
+				Slider			= 0x0020,
+				WriteOnly		= 0x0040,
+				Volatile		= 0x0080,
+				HasPayload		= 0x0100,
+				ExecuteOnWrite	= 0x0200,
+				ModifyLayout	= 0x0400,
+			};
+
+			class ControlBase
+			{
+				protected:
+					ControlBase(V4lSource *source, uint32_t controlId);
+				private:
+					std::shared_ptr<V4lSource> mSource;
+					uint32_t mControlId;
+			};
+
+			struct ControlImpl;
+			struct IntegerControlImpl;
+			struct BooleanControlImpl;
+			struct BitmaskControlImpl;
+			struct StringControlImpl;
+			struct EnumMenuControlImpl;
+
+			using ControlImplVariant =
+				Utils::poly_variant
+				<
+					ControlImpl,
+					IntegerControlImpl,
+					BooleanControlImpl,
+					BitmaskControlImpl,
+					StringControlImpl,
+					EnumMenuControlImpl
+				>;
+
 			int mFd;
 
 			// Capabilities
@@ -143,6 +204,8 @@ namespace Unicorn::Aux::Media
 			std::vector<AudioInput> mAudioInputs;
 			std::vector<AudioOutput> mAudioOutputs;
 
+			std::unordered_map<uint32_t, ControlImplVariant> mControls;
+
 			std::unique_ptr<v4l2_format> mFormat;
 
 			std::atomic_bool mContinueStreaming;
@@ -153,10 +216,235 @@ namespace Unicorn::Aux::Media
 			Priority GetPriority();
 			void SetPriority(Priority priority);
 
+			template <typename T>
+			std::optional<Control<T>> GetIntegerControl(uint32_t controlId);
+
+			template <typename T>
+			std::optional<Control<T>> GetBooleanControl(uint32_t controlId);
+
+			template <typename T>
+			std::optional<Control<T>> GetEnumMenuControl(uint32_t controlId);
+
+			void InitializeControls();
+			void AddControl(v4l2_query_ext_ctrl control);
+			std::unique_ptr<Utils::runtime_enum<uint32_t>> CreateEnumMenuEnum(uint32_t controlId);
+
 			void Queue(v4l2_buffer &buffer);
 			bool Dequeue(v4l2_buffer &buffer);
 			void HandleStreamThread(std::unique_ptr<OutStream> stream);
 	};
+
+	struct V4lSource::ControlImpl
+	{
+		uint32_t Id;
+		std::array<char, 32> Name;
+		V4lSource::ControlFlags Flags;
+
+		ControlImpl(uint32_t id, const char (&name)[32], ControlFlags flags);
+		virtual ~ControlImpl() = default;
+	};
+
+	struct V4lSource::IntegerControlImpl :
+		public ControlImpl
+	{
+		uint32_t DefaultValue;
+		uint32_t Minimum;
+		uint32_t Maximum;
+		uint32_t Step;
+
+		IntegerControlImpl
+		(
+			uint32_t id, const char (&name)[32], ControlFlags flags,
+			uint32_t defaultValue, uint32_t minimum, uint32_t maximum, uint32_t step
+		);
+	};
+
+	struct V4lSource::BooleanControlImpl :
+		public ControlImpl
+	{
+		bool DefaultValue;
+
+		BooleanControlImpl
+		(
+			uint32_t id, const char (&name)[32], ControlFlags flags,
+			bool defaultValue
+		);
+	};
+
+	struct V4lSource::BitmaskControlImpl :
+		public ControlImpl
+	{
+		std::bitset<32> DefaultValue;
+		std::bitset<32> UsedBits;
+
+		BitmaskControlImpl
+		(
+			uint32_t id, const char (&name)[32], ControlFlags flags,
+			std::bitset<32> defaultValue, std::bitset<32> usedBits
+		);
+	};
+
+	struct V4lSource::StringControlImpl :
+		public ControlImpl
+	{
+		uint32_t MinimumLength;
+		uint32_t MaximumLength;
+		uint32_t LengthStep;
+
+		StringControlImpl
+		(
+			uint32_t id, const char (&name)[32], ControlFlags flags,
+			uint32_t minLength, uint32_t maxLength, uint32_t lengthStep
+		);
+	};
+
+	struct V4lSource::EnumMenuControlImpl :
+		public ControlImpl
+	{
+		Utils::runtime_enum_value<uint32_t> DefaultValue;
+		std::unique_ptr<Utils::runtime_enum<uint32_t>> Enum;
+
+		EnumMenuControlImpl
+		(
+			uint32_t id, const char (&name)[32], ControlFlags flags,
+			Utils::runtime_enum_value<uint32_t> defaultValue, std::unique_ptr<Utils::runtime_enum<uint32_t>> &&enum_
+		);
+	};
+
+	template <typename T, typename Enabled>
+	class V4lSource::Control :
+		private ControlBase
+	{
+	};
+
+	// INTEGER
+	template <>
+	class V4lSource::Control<int32_t, void> :
+		private ControlBase
+	{
+		friend Media::V4lSource;
+
+		public:
+			int32_t GetMinimum() const;
+			int32_t GetMaximum() const;
+			int32_t GetStep() const;
+			int32_t GetDefaultValue() const;
+
+			int32_t GetValue() const;
+			void SetValue(int32_t value);
+		private:
+			IntegerControlImpl *mImpl;
+
+			Control(V4lSource *source, IntegerControlImpl *impl);
+	};
+
+	// BOOLEAN
+	template <>
+	class V4lSource::Control<bool, void> :
+		private ControlBase
+	{
+		friend Media::V4lSource;
+
+		public:
+			bool GetDefaultValue() const;
+
+			bool GetValue() const;
+			void SetValue(bool value);
+		private:
+			BooleanControlImpl *mImpl;
+
+			Control(V4lSource *source, BooleanControlImpl *impl);
+	};
+
+	// BITMASK
+	template <size_t N>
+	class V4lSource::Control<std::bitset<N>, void> :
+		private ControlBase
+	{
+		friend Media::V4lSource;
+
+		public:
+			std::bitset<N> GetDefaultValue() const;
+
+			std::bitset<N> GetValue() const;
+			void SetValue(std::bitset<N> value);
+		private:
+			BitmaskControlImpl *mImpl;
+
+			Control(V4lSource *source, BitmaskControlImpl *impl);
+	};
+
+	// STRING
+	template <>
+	class V4lSource::Control<std::string, void> :
+		private ControlBase
+	{
+		friend Media::V4lSource;
+
+		public:
+			uint32_t GetMinimumLength() const;
+			uint32_t GetMaximumLength() const;
+			uint32_t GetLengthStep() const;
+
+			std::string GetValue() const;
+			void SetValue(std::string value);
+		private:
+			StringControlImpl *mImpl;
+
+			Control(V4lSource *source, StringControlImpl *impl);
+	};
+
+	// MENU
+	template <typename T>
+	class V4lSource::Control<T, std::enable_if_t<std::is_enum_v<T>>> :
+		private ControlBase
+	{
+		friend Media::V4lSource;
+
+		public:
+			T GetDefaultValue() const;
+
+			T GetValue() const;
+			void SetValue(T value);
+		private:
+			EnumMenuControlImpl *mImpl;
+
+			Control(V4lSource *source, EnumMenuControlImpl *impl);
+	};
+
+	inline V4lSource::Control<int32_t>::Control(V4lSource *source, IntegerControlImpl *impl) :
+		ControlBase(source, impl->Id),
+		mImpl(impl)
+	{
+	}
+
+	inline V4lSource::Control<bool>::Control(V4lSource *source, BooleanControlImpl *impl) :
+		ControlBase(source, impl->Id),
+		mImpl(impl)
+	{
+	}
+
+	template <size_t N>
+	inline V4lSource::Control<std::bitset<N>>::Control(V4lSource *source, BitmaskControlImpl *impl) :
+		ControlBase(source, impl->Id),
+		mImpl(impl)
+	{
+	}
+
+	inline V4lSource::Control<std::string>::Control(V4lSource *source, StringControlImpl *impl) :
+		ControlBase(source, impl->Id),
+		mImpl(impl)
+	{
+	}
+
+	template <typename T>
+	inline V4lSource::Control<T, std::enable_if_t<std::is_enum_v<T>>>::Control(V4lSource *source, EnumMenuControlImpl *impl) :
+		ControlBase(source, impl->Id),
+		mImpl(impl)
+	{
+	}
+
+	// TODO: INTEGER64, U8, U16, and U32
 }
 
 #endif

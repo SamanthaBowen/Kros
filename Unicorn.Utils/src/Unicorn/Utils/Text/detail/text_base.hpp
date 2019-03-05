@@ -11,17 +11,17 @@ namespace Unicorn::Utils::Text::detail
 
 		\param String The underlying string type.
 	*/
-	template <typename String>
+	template <typename Char>
 	class text_base
 	{
 		protected:
-			String mData;
+			std::basic_string<Char> mData;
 		public:
-			using size_type = size_t;
-			using value_type = typename String::value_type;
+			using size_type = typename std::basic_string<Char>::size_type;
+			using value_type = typename std::basic_string<Char>::value_type;
 
 			template <typename Stream>
-			friend auto operator<<(Stream &stream, const text_base<String> &text) -> decltype(stream << std::declval<String>())
+			friend auto operator<<(Stream &stream, const text_base<Char> &text) -> decltype(stream << std::declval<std::basic_string<Char>>())
 			{
 				return stream << text.mData;
 			}
@@ -40,19 +40,19 @@ namespace Unicorn::Utils::Text::detail
 			{
 			}
 
-			template <typename String::size_type N>
-			text_base(const typename String::value_type (&data)[N]) :
+			template <size_type N>
+			text_base(const value_type (&data)[N]) :
 				mData(data)
 			{
 			}
 
-			template <typename String::size_type N>
-			text_base(const typename String::value_type *data) :
+			template <size_type N>
+			text_base(const value_type *data) :
 				mData(data)
 			{
 			}
 
-			text_base(std::initializer_list<typename String::value_type> l) :
+			text_base(std::initializer_list<value_type> l) :
 				mData(l)
 			{
 			}
@@ -63,57 +63,67 @@ namespace Unicorn::Utils::Text::detail
 			{
 			}
 
-			text_base(const String &data) :
+			text_base(const std::basic_string_view<Char> &data) :
 				mData(data)
 			{
 			}
 
-			text_base(String &&data) :
+			text_base(const std::basic_string<Char> &data) :
+				mData(data)
+			{
+			}
+
+			text_base(std::basic_string<Char> &&data) :
 				mData(std::move(data))
 			{
 			}
 
-			text_base(const typename String::value_type *s, size_t count) :
+			text_base(const value_type *s, size_t count) :
 				mData(s, count)
 			{
 			}
 
-			operator const String &() const
+			text_base(const value_type *s) :
+				mData(s)
+			{
+			}
+
+			operator const std::basic_string<Char> &() const
 			{
 				return mData;
 			}
 
-			operator String &()
+			operator std::basic_string<Char> &()
 			{
 				return mData;
 			}
 
-			bool operator ==(const text_base<String> &rhs) const
+			bool operator ==(const text_base<Char> &rhs) const
 			{
 				return mData == rhs.mData;
 			}
 
-			bool operator !=(const text_base<String> &rhs) const
+			bool operator !=(const text_base<Char> &rhs) const
 			{
 				return mData != rhs.mData;
 			}
 
-			bool operator <(const text_base<String> &rhs) const
+			bool operator <(const text_base<Char> &rhs) const
 			{
 				return mData < rhs.mData;
 			}
 
-			bool operator >(const text_base<String> &rhs) const
+			bool operator >(const text_base<Char> &rhs) const
 			{
 				return mData > rhs.mData;
 			}
 
-			bool operator <=(const text_base<String> &rhs) const
+			bool operator <=(const text_base<Char> &rhs) const
 			{
 				return mData <= rhs.mData;
 			}
 
-			bool operator >=(const text_base<String> &rhs) const
+			bool operator >=(const text_base<Char> &rhs) const
 			{
 				return mData >= rhs.mData;
 			}
@@ -123,10 +133,10 @@ namespace Unicorn::Utils::Text::detail
 
 			size_t hash_code() const
 			{
-				return std::hash<String>()(mData);
+				return std::hash<std::basic_string<Char>>()(mData);
 			}
 
-			void push_back(typename String::value_type c)
+			void push_back(value_type c)
 			{
 				mData.push_back(c);
 			}

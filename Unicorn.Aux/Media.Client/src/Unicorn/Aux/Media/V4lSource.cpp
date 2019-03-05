@@ -7,6 +7,7 @@
 #include <sys/mman.h>
 
 #include <Unicorn/Aux/Graphics/Colors/IccProfile.hpp>
+#include <Unicorn/Utils/Plusplus.hpp>
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
 #include "EndOfStream.hpp"
@@ -38,14 +39,7 @@ namespace
 		return ioctl(fd, request, args...);
 	}
 
-	template <size_t Size>
-	utf8 MakeString(const unsigned char (&cstr)[Size])
-	{
-		const char *begin = (const char *)(cstr);
-		const char *end = (const char *)(memchr(begin, '\0', Size));
-		return utf8(begin, end ? end : (begin + Size));
-	}
-
+	// TODO: This should have have to take a collection and could just accept a generic foreach function.
 	template <typename V4lObj, typename IntR, typename UncObj>
 	void Enumerate(int fd, IntR request, vector<UncObj> &objects, V4lObj input)
 	{
@@ -270,25 +264,92 @@ namespace
 V4lSource::VideoInput::VideoInput(const v4l2_input &input)
 {
 	Index = input.index;
-	Name = MakeString(input.name);
+	Name = as_nt_string_view(input.name);
 }
 
 V4lSource::VideoOutput::VideoOutput(const v4l2_output &output)
 {
 	Index = output.index;
-	Name = MakeString(output.name);
+	Name = as_nt_string_view(output.name);
 }
 
 V4lSource::AudioInput::AudioInput(const v4l2_audio &audio)
 {
 	Index = audio.index;
-	Name = MakeString(audio.name);
+	Name = as_nt_string_view(audio.name);
 }
 
 V4lSource::AudioOutput::AudioOutput(const v4l2_audioout &audioout)
 {
 	Index = audioout.index;
-	Name = MakeString(audioout.name);
+	Name = as_nt_string_view(audioout.name);
+}
+
+V4lSource::ControlImpl::ControlImpl(uint32_t id, const char (&name)[32], ControlFlags flags) :
+	Id(id), Flags(flags)
+{
+	copy_n(&name[0], 32, Name.begin());
+}
+
+V4lSource::IntegerControlImpl::IntegerControlImpl
+(
+	uint32_t id, const char (&name)[32], ControlFlags flags,
+	uint32_t defaultValue, uint32_t minimum, uint32_t maximum, uint32_t step
+) :
+	ControlImpl(id, name, flags),
+	DefaultValue(defaultValue), Minimum(minimum), Maximum(maximum), Step(step)
+{
+}
+
+V4lSource::BooleanControlImpl::BooleanControlImpl
+(
+	uint32_t id, const char (&name)[32], ControlFlags flags,
+	bool defaultValue
+) :
+	ControlImpl(id, name, flags),
+	DefaultValue(defaultValue)
+{
+}
+
+V4lSource::BitmaskControlImpl::BitmaskControlImpl
+(
+	uint32_t id, const char (&name)[32], ControlFlags flags,
+	bitset<32> defaultValue, bitset<32> usedBits
+) :
+	ControlImpl(id, name, flags),
+	DefaultValue(defaultValue), UsedBits(usedBits)
+{
+}
+
+V4lSource::StringControlImpl::StringControlImpl
+(
+	uint32_t id, const char (&name)[32], ControlFlags flags,
+	uint32_t minLength, uint32_t maxLength, uint32_t lengthStep
+) :
+	ControlImpl(id, name, flags),
+	MinimumLength(minLength), MaximumLength(maxLength), LengthStep(lengthStep)
+{
+}
+
+V4lSource::EnumMenuControlImpl::EnumMenuControlImpl
+(
+	uint32_t id, const char (&name)[32], ControlFlags flags,
+	runtime_enum_value<uint32_t> defaultValue, std::unique_ptr<runtime_enum<uint32_t>> &&enum_
+) :
+	ControlImpl(id, name, flags),
+	DefaultValue(defaultValue), Enum(move(enum_))
+{
+}
+
+V4lSource::ControlBase::ControlBase(V4lSource *source, uint32_t controlId)
+{
+	// If the source is not managed by a shared pointer, create a shared pointer with a no-op deleter.
+	if (auto sharedPtr = dynamic_pointer_cast<V4lSource>(source->weak_from_this().lock()))
+		mSource = move(sharedPtr);
+	else
+		mSource = shared_ptr<V4lSource>(source, [](void *ptr) { });
+
+	mControlId = controlId;
 }
 
 V4lSource::V4lSource(const path &path) :
@@ -299,9 +360,9 @@ V4lSource::V4lSource(const path &path) :
 
 	check(V4lIoctl(mFd, VIDIOC_QUERYCAP, &caps));
 
-	mDriverName = MakeString(caps.driver);
-	mName = MakeString(caps.card);
-	mBusInfo = MakeString(caps.bus_info);
+	mDriverName = as_nt_string_view(caps.driver);
+	mName = as_nt_string_view(caps.card);
+	mBusInfo = as_nt_string_view(caps.bus_info);
 	mPhysicalCapabilities = Capabilities(caps.capabilities);
 	mLogicalCapabilities = Capabilities(caps.device_caps);
 
@@ -312,7 +373,172 @@ V4lSource::V4lSource(const path &path) :
 	Enumerate<v4l2_audio>(mFd, VIDIOC_ENUMAUDIO, mAudioInputs);
 	Enumerate<v4l2_audioout>(mFd, VIDIOC_ENUMAUDOUT, mAudioOutputs);
 
+	InitializeControls();
+
 	// TODO: ...
+}
+
+void V4lSource::InitializeControls()
+{
+	v4l2_query_ext_ctrl control;
+	memset(&control, 0, sizeof(control));
+
+	for (control.id = V4L2_CID_BASE; control.id < V4L2_CID_LASTP1; ++(control.id))
+	{
+		int errorCode;
+		check(V4lIoctl(mFd, VIDIOC_QUERY_EXT_CTRL, &control), errorCode);
+
+		switch (errorCode)
+		{
+			case 0:
+				AddControl(control);
+				break;
+			case int(errc::invalid_argument):
+				// We reached passed the bounds.
+				break;
+			case int(errc::inappropriate_io_control_operation):
+				// The device (or the driver), does not support this kind of enumerable.
+				break;
+			default:
+				throw PosixError(errorCode);
+		}
+	}
+}
+
+void V4lSource::AddControl(v4l2_query_ext_ctrl control)
+{
+	const auto id = control.id;
+	const char (&name)[32] = control.name;
+	const auto flags = control.flags;
+
+	if (control.elems != 1)
+		throw logic_error("Only non-array controls currently supported.");
+	if (control.nr_of_dims != 0)
+		throw logic_error("Only non-array controls currently supported.");
+
+	switch (control.type)
+	{
+		case V4L2_CTRL_TYPE_INTEGER:
+			mControls.emplace
+			(
+				piecewise_construct,
+				forward_as_tuple(control.id),
+				forward_as_tuple
+				(
+					in_place_type<IntegerControlImpl>,
+					id, (const char (&)[32])name, ControlFlags(flags),
+					control.default_value,
+					control.minimum,
+					control.maximum,
+					control.step
+				)
+			);
+			break;
+		case V4L2_CTRL_TYPE_BOOLEAN:
+			mControls.emplace
+			(
+				piecewise_construct,
+				forward_as_tuple(control.id),
+				forward_as_tuple
+				(
+					in_place_type<BooleanControlImpl>,
+					id, (const char (&)[32])name, ControlFlags(flags),
+					control.default_value
+				)
+			);
+			break;
+		case V4L2_CTRL_TYPE_MENU:
+			{
+				auto enum_ = CreateEnumMenuEnum(id);
+				const auto defaultValue = (*enum_)(control.default_value);
+
+				mControls.emplace
+				(
+					piecewise_construct,
+					forward_as_tuple(control.id),
+					forward_as_tuple
+					(
+						in_place_type<EnumMenuControlImpl>,
+						id, (const char (&)[32])name, ControlFlags(flags),
+						defaultValue,
+						move(enum_)
+					)
+				);
+			}
+			break;
+		case V4L2_CTRL_TYPE_INTEGER_MENU:
+			throw logic_error("Control type not yet supported.");
+		case V4L2_CTRL_TYPE_BITMASK:
+			mControls.emplace
+			(
+				piecewise_construct,
+				forward_as_tuple(control.id),
+				forward_as_tuple
+				(
+					in_place_type<BitmaskControlImpl>,
+					id, (const char (&)[32])name, ControlFlags(flags),
+					control.default_value,
+					control.maximum
+				)
+			);
+			break;
+		case V4L2_CTRL_TYPE_BUTTON:
+		case V4L2_CTRL_TYPE_INTEGER64:
+			throw logic_error("Control type not yet supported.");
+		case V4L2_CTRL_TYPE_STRING:
+			mControls.emplace
+			(
+				piecewise_construct,
+				forward_as_tuple(control.id),
+				forward_as_tuple
+				(
+					in_place_type<StringControlImpl>,
+					id, (const char (&)[32])name, ControlFlags(flags),
+					control.minimum,
+					control.maximum,
+					control.step
+				)
+			);
+			break;
+		default:
+			throw logic_error("Control type not yet supported.");
+	}
+}
+
+unique_ptr<runtime_enum<uint32_t>> V4lSource::CreateEnumMenuEnum(uint32_t controlId)
+{
+	vector<pair<string, uint32_t>> items;
+
+	v4l2_querymenu menuItem;
+	memset(&menuItem, 0, sizeof(menuItem));
+	menuItem.id = controlId;
+	menuItem.index = 0;
+
+	int errorCode;
+	do
+	{
+		check(V4lIoctl(mFd, VIDIOC_QUERYMENU, &menuItem), errorCode);
+
+		switch (errorCode)
+		{
+			case 0:
+				items.emplace_back(string((char*)(&menuItem.name[0])), menuItem.index);
+				break;
+			case int(errc::invalid_argument):
+				// We reached passed the bounds.
+				break;
+			case int(errc::inappropriate_io_control_operation):
+				// The device (or the driver), does not support this kind of enumerable.
+				break;
+			default:
+				throw PosixError(errorCode);
+		}
+
+		++(menuItem.index);
+	}
+	while (errorCode == 0);
+
+	return make_unique<runtime_enum<uint32_t>>(items);
 }
 
 V4lSource::~V4lSource()
@@ -343,6 +569,7 @@ V4lSource::Priority V4lSource::GetPriority()
 	check(V4lIoctl(mFd, VIDIOC_G_PRIORITY, &priority));
 	return priority;
 }
+
 
 void V4lSource::SetPriority(V4lSource::Priority priority)
 {
@@ -494,6 +721,43 @@ bool V4lSource::TrySetFormat(const VideoFormat &format)
 
 	mFormat = make_unique<v4l2_format>(v4lF);
 	return true;
+}
+
+template <typename T>
+optional<V4lSource::Control<T>> V4lSource::GetIntegerControl(uint32_t controlId)
+{
+	if (mControls.count(controlId))
+		return Control<T>(this, get_if<IntegerControlImpl>(&mControls.at(controlId)));
+	else
+		return nullopt;
+}
+
+template <typename T>
+optional<V4lSource::Control<T>> V4lSource::GetBooleanControl(uint32_t controlId)
+{
+	if (mControls.count(controlId))
+		return Control<T>(this, get_if<BooleanControlImpl>(&mControls.at(controlId)));
+	else
+		return nullopt;
+}
+
+template <typename T>
+optional<V4lSource::Control<T>> V4lSource::GetEnumMenuControl(uint32_t controlId)
+{
+	if (mControls.count(controlId))
+		return Control<T>(this, get<EnumMenuControlImpl>(mControls.at(controlId)));
+	else
+		return nullopt;
+}
+
+optional<V4lSource::Control<bool>> V4lSource::GetAutoGainControl()
+{
+	return GetBooleanControl<bool>(V4L2_CID_AUTOGAIN);
+}
+
+optional<V4lSource::Control<int32_t>> V4lSource::GetGainControl()
+{
+	return GetIntegerControl<int32_t>(V4L2_CID_GAIN);
 }
 
 void V4lSource::Queue(v4l2_buffer &buffer)

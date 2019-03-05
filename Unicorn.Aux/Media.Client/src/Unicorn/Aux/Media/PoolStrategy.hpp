@@ -2,7 +2,7 @@
 #define Unicorn_Aux_Media_PoolStrategy_hpp
 
 #include <memory>
-#include <Unicorn/Utils/poly_flyweight.hpp>
+#include <Unicorn/Utils/Poly/poly_flyweight.hpp>
 
 namespace Unicorn::Aux::Media
 {

@@ -2,34 +2,54 @@
 #define Unicorn_Utils_Plusplus_hpp
 
 #include <cstddef>
+#include <string>
 
-namespace Unicorn::Utils::Plusplus
+namespace Unicorn::Utils
 {
-	template <typename T>
-	using type = T;
+	namespace detail
+	{
+		template <typename T>
+		using type = T;
+	}
 
 	template <typename T>
-	type<T(&)[]> as_array(T *items)
+	inline detail::type<T(&)[]> as_array(T *items)
 	{
 		return *reinterpret_cast<T(*)[]>(items);
 	}
 
 	template <typename T>
-	type<const T (&)[]> as_array(const T *items)
+	inline detail::type<const T (&)[]> as_array(const T *items)
 	{
 		return *reinterpret_cast<const T (*)[]>(items);
 	}
 
 	template <size_t L, typename T>
-	type<T(&)[L]> as_array(T *items)
+	inline detail::type<T(&)[L]> as_array(T *items)
 	{
 		return *reinterpret_cast<T(*)[L]>(items);
 	}
 
 	template <size_t L, typename T>
-	type<const T (&)[L]> as_array(const T *items)
+	inline detail::type<const T (&)[L]> as_array(const T *items)
 	{
 		return *reinterpret_cast<const T (*)[L]>(items);
+	}
+
+	template <size_t L>
+	inline std::string_view as_nt_string_view(const char (&str)[L])
+	{
+		const char *begin = (const char *)(str);
+		const char *end = (const char *)(std::memchr(begin, '\0', L));
+		return std::string_view(begin, end ? (end - begin) : L);
+	}
+
+	template <size_t L>
+	inline std::string_view as_nt_string_view(const unsigned char (&str)[L])
+	{
+		const char *begin = (const char *)(str);
+		const char *end = (const char *)(std::memchr(begin, '\0', L));
+		return std::string_view(begin, end ? (end - begin) : L);
 	}
 }
 

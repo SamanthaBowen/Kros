@@ -3,7 +3,7 @@
 
 #include <vector>
 #include <boost/lockfree/queue.hpp>
-#include <Unicorn/Utils/poly_flyweight.hpp>
+#include <Unicorn/Utils/Poly/poly_flyweight.hpp>
 
 #include "PoolExhaustionBehavior.hpp"
 

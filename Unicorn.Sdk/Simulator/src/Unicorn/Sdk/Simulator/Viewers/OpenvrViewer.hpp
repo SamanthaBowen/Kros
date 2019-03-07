@@ -48,6 +48,9 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			virtual void Update() override;
 			virtual double GetAverageFps() override;
+			virtual double GetArPossibleFps() override;
+			virtual double GetArActualFps() override;
+			virtual Duration GetArLatency() override;
 
 			virtual std::shared_ptr<Xr::Widgets::TextCaret> ConsiderCaret
 			(

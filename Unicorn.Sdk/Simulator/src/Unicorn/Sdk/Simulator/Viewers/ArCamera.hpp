@@ -1,6 +1,7 @@
 #ifndef Unicorn_Sdk_Simulator_Viewers_ArCamera_hpp
 #define Unicorn_Sdk_Simulator_Viewers_ArCamera_hpp
 
+#include <chrono>
 #include <filesystem>
 #include <future>
 #include <memory>
@@ -8,6 +9,7 @@
 #include <opencv2/core.hpp>
 #include <opencv2/videoio.hpp>
 
+#include <Unicorn/Aux/Media/Gauge.hpp>
 #include <Unicorn/Aux/Media/V4lSource.hpp>
 #include <Unicorn/Aux/Media/Video/BufferEncoding.hpp>
 #include <Unicorn/Xr/MovableEntity.hpp>
@@ -66,6 +68,7 @@ namespace Unicorn::Sdk::Simulator
 				// TODO: Use ICC Profile
 				//std::unique_ptr<cv::VideoCapture> mVideo;
 				Aux::Media::V4lSource mVideoSource;
+				Aux::Media::Gauge mVideoGauge;
 				std::unique_ptr<Aux::Media::InStream> mVideoInput;
 				Aux::Media::Video::BufferEncoding mColorEncoding;
 
@@ -97,6 +100,9 @@ namespace Unicorn::Sdk::Simulator
 
 				cv::UMat mUndistortMap1;
 				cv::UMat mUndistortMap2;
+
+				std::chrono::steady_clock::time_point mLastFrameTargetOutputTimestamp;
+				double mFramerateActualInHz;
 
 				ArCamera
 				(

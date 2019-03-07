@@ -15,6 +15,7 @@ using namespace std::chrono;
 using namespace std::placeholders;
 
 using namespace boost::qvm;
+using namespace boost::units;
 
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Aux::Media::Video::Codecs;
@@ -35,6 +36,7 @@ ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 	mFrameGrabbedLeft(!mLeft),
 	mFrameGrabbedRight(!mRight),
 	mFrameReady(false),
+	mFramerateActualInHz(0),
 	mIsDestructing(false)
 {
 	if (mLeft && mRight && (mLeft->mFrameSize == mRight->mFrameSize))
@@ -96,16 +98,10 @@ ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 	}
 	else
 	*/
-	{
-		// Don't bother syncing.
 
-		if (mMono)
-			mMono->mVideoInput = make_shared<OpencvCodec>()->OpenRead(mMono->mVideoSource.OpenRead());
-		if (mLeft)
-			mLeft->mVideoInput = make_shared<OpencvCodec>()->OpenRead(mLeft->mVideoSource.OpenRead());
-		if (mRight)
-			mRight->mVideoInput = make_shared<OpencvCodec>()->OpenRead(mRight->mVideoSource.OpenRead());
-	}
+	OpenCameraStream(mMono);
+	OpenCameraStream(mLeft);
+	OpenCameraStream(mRight);
 
 	mFrameRetrievalThread = thread(&ArCameraSet::HandleFrameRetrievalThread, this);
 }
@@ -129,6 +125,53 @@ unique_ptr<ArCamera> ArCameraSet::CreateCameraUnowned(const optional<CameraPlace
 	}
 	else
 		return nullptr;
+}
+
+void ArCameraSet::OpenCameraStream(const unique_ptr<ArCamera> &camera)
+{
+	if (camera)
+	{
+		camera->mVideoInput =
+			camera->mVideoGauge.OpenRead
+			(
+				make_shared<OpencvCodec>()->OpenRead(camera->mVideoSource.OpenRead())
+			);
+	}
+}
+
+ArCameraSet::Frequency ArCameraSet::GetPossibleFramerate() const
+{
+	Frequency framerate =
+		Frequency::from_value(numeric_limits<double>::infinity());
+
+	if (mMono)
+		framerate = min(framerate, mMono->mVideoGauge.GetVideoFrameRate());
+	if (mLeft)
+		framerate = min(framerate, mLeft->mVideoGauge.GetVideoFrameRate());
+	if (mRight)
+		framerate = min(framerate, mRight->mVideoGauge.GetVideoFrameRate());
+
+	return framerate;
+}
+
+ArCameraSet::Frequency ArCameraSet::GetActualFramerate() const
+{
+	return double(mFramerateActualInHz)*si::hertz;
+}
+
+ArCameraSet::Duration ArCameraSet::GetLatency() const
+{
+	Duration latency =
+		Duration::from_value(0);
+
+	if (mMono)
+		latency = max(latency, mMono->mVideoGauge.GetVideoLatency());
+	if (mLeft)
+		latency = max(latency, mLeft->mVideoGauge.GetVideoLatency());
+	if (mRight)
+		latency = max(latency, mRight->mVideoGauge.GetVideoLatency());
+
+	return latency;
 }
 
 void ArCameraSet::SetCalibrationHandler(function<bool(ArCamera &camera, cv::UMat &in, cv::UMat &out)> &&handler)
@@ -174,6 +217,17 @@ void ArCameraSet::GrabAndRetrieveFrame()
 
 		cv::ocl::finish();
 
+		double framerateActualInHz = numeric_limits<double>::infinity();
+
+		if (mMono)
+			framerateActualInHz = min(framerateActualInHz, mMono->mFramerateActualInHz);
+		if (mLeft)
+			framerateActualInHz = min(framerateActualInHz, mLeft->mFramerateActualInHz);
+		if (mRight)
+			framerateActualInHz = min(framerateActualInHz, mRight->mFramerateActualInHz);
+
+		mFramerateActualInHz = framerateActualInHz;
+
 		mFrameReady = true;
 		
 		/*
@@ -208,6 +262,15 @@ void ArCameraSet::GrabAndRetrieveFrame()
 
 void ArCameraSet::HandleFrameRetrievalThread()
 {
+	const auto now = steady_clock::now();
+
+	if (mMono)
+		mMono->mLastFrameTargetOutputTimestamp = now;
+	if (mLeft)
+		mLeft->mLastFrameTargetOutputTimestamp = now;
+	if (mRight)
+		mRight->mLastFrameTargetOutputTimestamp = now;
+
 	while (!mIsDestructing)
 		GrabAndRetrieveFrame();
 }

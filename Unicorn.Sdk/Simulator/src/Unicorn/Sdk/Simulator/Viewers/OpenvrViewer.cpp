@@ -333,6 +333,30 @@ double OpenvrViewer::GetAverageFps()
 	return mRenderTargetRight->getStatistics().avgFPS;
 }
 
+double OpenvrViewer::GetArPossibleFps()
+{
+	if (mArCameraSet)
+		return mArCameraSet->GetPossibleFramerate()/si::hertz;
+	else
+		return 0.0;
+}
+
+double OpenvrViewer::GetArActualFps()
+{
+	if (mArCameraSet)
+		return mArCameraSet->GetActualFramerate()/si::hertz;
+	else
+		return 0.0;
+}
+
+OpenvrViewer::Duration OpenvrViewer::GetArLatency()
+{
+	if (mArCameraSet)
+		return mArCameraSet->GetLatency();
+	else
+		return Duration::from_value(numeric_limits<double>::infinity());
+}
+
 shared_ptr<TextCaret> OpenvrViewer::ConsiderCaret
 (
 	TextFeatureBase *target,

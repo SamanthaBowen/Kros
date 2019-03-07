@@ -6,6 +6,7 @@
 #include "Unicorn/Xr/Sources/FramePolledPropertySource.hpp"
 
 using namespace std;
+using namespace boost::units;
 
 using namespace Unicorn::Utils::Text;
 
@@ -31,33 +32,11 @@ FpsSign::FpsSign(SimulatorViewer *viewer) :
 		(
 			[viewer]() -> utf8
 			{
-				//return "FPS: " + std::to_string(viewer->GetAverageFps());
-
-				//double fps = viewer->GetAverageFps();
-				//int fakeRandom = int(fps * 8);
-
-				//if (fakeRandom % 4 == 0)
-					return "FPS: " + std::to_string(viewer->GetAverageFps()) + "";
-				//else if (fakeRandom % 4 == 1)
-				//	return "FPS: " + std::to_string(viewer->GetAverageFps()) + ".";
-				//else if (fakeRandom % 4 == 2)
-				//	return "FPS: " + std::to_string(viewer->GetAverageFps()) + "..";
-				//else// if (fakeRandom % 4 == 3)
-				//	return "FPS: " + std::to_string(viewer->GetAverageFps()) + "...";
-
-				/*
-				if (const auto caret = viewer->GetCaret())
-				{
-					const auto selection = caret->GetAttachedSelection();
-
-					if (selection)
-						return selection->GetSelected();
-					else
-						return "<nothing selected>";
-				}
-				else
-					return "<no caret>";
-				*/
+				return
+					"            FPS: " + std::to_string(viewer->GetAverageFps()) + "\n"
+					"AR Possible FPS: " + std::to_string(viewer->GetArPossibleFps()) + "\n"
+					"  AR Actual FPS: " + std::to_string(viewer->GetArActualFps()) + "\n"
+					"    AR Latency : " + std::to_string(viewer->GetArLatency()/si::seconds) + " s";
 			},
 			nullptr
 		)

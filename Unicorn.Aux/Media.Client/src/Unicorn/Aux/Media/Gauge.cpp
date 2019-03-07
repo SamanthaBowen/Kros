@@ -11,7 +11,8 @@ using namespace boost::units;
 using namespace Unicorn::Aux::Media;
 
 Gauge::Gauge() :
-	mVideoFrameRateInHz(0)
+	mVideoFrameRateInHz(0),
+	mVideoLatencyInS(0)
 {
 }
 
@@ -31,21 +32,22 @@ void Gauge::HandleOpen(std::unique_ptr<InStream> input, std::unique_ptr<OutStrea
 
 void Gauge::HandleThread(std::unique_ptr<InStream> input, std::unique_ptr<OutStream> output)
 {
-	steady_clock::time_point lastVideoFrameTimestamp = steady_clock::now();
+	steady_clock::time_point lastVideoFrameTargetTimestamp = steady_clock::now();
 
 	while (mContinueStreaming)
 	{
 		input->TryReadAny
 		(
-			[this, &output, &lastVideoFrameTimestamp](const Message &in)
+			[this, &output, &lastVideoFrameTargetTimestamp](const Message &in)
 			{
 				if (const auto inFrame = dynamic_cast<const Video::Frame *>(&in))
 				{
-					const auto timestamp = inFrame->GetTargetOutputTimestamp();
-					const auto interval = timestamp - exchange(lastVideoFrameTimestamp, timestamp);
+					const auto targetTimestamp = inFrame->GetTargetOutputTimestamp();
+					const auto interval = targetTimestamp - exchange(lastVideoFrameTargetTimestamp, targetTimestamp);
 
 					mVideoFrameRateInHz =
 						(1.0/duration_cast<duration<double>>(interval).count());
+					mVideoLatencyInS = duration_cast<duration<double>>(inFrame->GetOutputTimestamp() - targetTimestamp).count();
 				}
 				else if (const auto inF = dynamic_cast<const FormatChange *>(&in))
 				{

@@ -6,6 +6,10 @@
 #include <thread>
 #include <unordered_map>
 
+#include <boost/units/quantity.hpp>
+#include <boost/units/systems/si/frequency.hpp>
+#include <boost/units/systems/si/time.hpp>
+
 #include <Unicorn/Aux/Media/InputSyncronizer.hpp>
 #include <Unicorn/Xr/MovableEntity.hpp>
 
@@ -22,12 +26,19 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		friend class Viewers::ArCamera;
 
 		public:
+			using Duration = boost::units::quantity<boost::units::si::time>;
+			using Frequency = boost::units::quantity<boost::units::si::frequency>;
+
 			ArCameraSet(std::unique_ptr<detail::CameraSetInfo> &&info);
 			~ArCameraSet();
 
 			ArCamera *GetMonoCamera() const;
 			ArCamera *GetLeftCamera() const;
 			ArCamera *GetRightCamera() const;
+
+			Frequency GetPossibleFramerate() const;
+			Frequency GetActualFramerate() const;
+			Duration GetLatency() const;
 
 			void SetCalibrationHandler(std::function<bool(ArCamera &camera, cv::UMat &in, cv::UMat &out)> &&handler);
 
@@ -45,6 +56,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			bool mFrameGrabbedRight;
 			std::atomic_bool mFrameReady;
 			
+			std::atomic<double> mFramerateActualInHz;
+
 			std::atomic_bool mIsDestructing;
 			//std::mutex mRetrievedFrameMutex;
 			std::thread mFrameRetrievalThread;
@@ -52,6 +65,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::function<bool(ArCamera &camera, cv::UMat &in, cv::UMat &out)> mCalibrationHandler;
 
 			std::unique_ptr<ArCamera> CreateCameraUnowned(const std::optional<detail::CameraPlacement> &cameraPlacement);
+			void OpenCameraStream(const std::unique_ptr<ArCamera> &camera);
 			void GrabAndRetrieveFrame();
 			void HandleFrameRetrievalThread();
 			bool HandleCalibration(ArCamera &camera, cv::UMat &in, cv::UMat &out);

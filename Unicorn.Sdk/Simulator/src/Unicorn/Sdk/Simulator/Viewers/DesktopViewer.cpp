@@ -159,6 +159,30 @@ double DesktopViewer::GetAverageFps()
 	return mWindow->getStatistics().avgFPS;
 }
 
+double DesktopViewer::GetArPossibleFps()
+{
+	if (mArCameraSet)
+		return mArCameraSet->GetPossibleFramerate()/si::hertz;
+	else
+		return 0.0;
+}
+
+double DesktopViewer::GetArActualFps()
+{
+	if (mArCameraSet)
+		return mArCameraSet->GetActualFramerate()/si::hertz;
+	else
+		return 0.0;
+}
+
+DesktopViewer::Duration DesktopViewer::GetArLatency()
+{
+	if (mArCameraSet)
+		return mArCameraSet->GetLatency();
+	else
+		return Duration::from_value(numeric_limits<double>::infinity());
+}
+
 shared_ptr<TextCaret> DesktopViewer::ConsiderCaret
 (
 	TextFeatureBase *target,

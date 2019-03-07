@@ -129,7 +129,8 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 	mOverlay(nullptr),
 	mRectifyMatrix(cv::Matx33d::eye()),
 	mUndistortMap1(cv::USAGE_ALLOCATE_DEVICE_MEMORY),
-	mUndistortMap2(cv::USAGE_ALLOCATE_DEVICE_MEMORY)
+	mUndistortMap2(cv::USAGE_ALLOCATE_DEVICE_MEMORY),
+	mFramerateActualInHz(0)
 {
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1920, 1080, 60);
 	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::UYVY), 1280, 720, 60);
@@ -354,6 +355,11 @@ bool ArCamera::Grab()
 
 			cv::Mat mat(Y(mFrameRawSize), X(mFrameRawSize), CV_8UC3, (uint8_t *)(plane.GetData()), cv::Mat::AUTO_STEP);
 			mat.copyTo(*mFrameBgrDistorted);
+
+			const auto targetOutputTimestamp = frame->GetTargetOutputTimestamp();
+			const auto frameInterval = targetOutputTimestamp - exchange(mLastFrameTargetOutputTimestamp, targetOutputTimestamp);
+
+			mFramerateActualInHz = 1.0/duration_cast<duration<double>>(frameInterval).count();
 
 			return true;
 		}

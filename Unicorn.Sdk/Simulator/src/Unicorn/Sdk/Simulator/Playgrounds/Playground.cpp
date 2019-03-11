@@ -206,9 +206,11 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 {
 	constexpr auto inf = numeric_limits<double>::infinity();
 
+	/*
 	auto testEntity = make_shared<TestEntity>(15);
 	testEntity->SetPose(Pose(0*m, 8*m, 0*m));
 	AddChild(testEntity);
+	*/
 
 	auto superspace = make_shared<FreeformSpace>();
 	superspace->SetSize(inf*m, inf*m, inf*m);
@@ -288,14 +290,16 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		"it when you should be doing thing    " "\n"
 		"that are actually important.         ";
 
+	/*
 	auto scrollableContainer = make_shared<ScrollableSpace>();
 	scrollableContainer->SetSecondaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Always);
 	//scrollableContainer->SetTertiaryScrollBarVisibility(ScrollableSpace::ScrollBarVisibility::Never);
 	superspace->AddWidget(scrollableContainer, FreeformSpace::SizeMode::Manual);
 	scrollableContainer->SetPose(Pose(0.0*m, 0.0*m, -0.75*m));
 	scrollableContainer->SetSize(20*cm, 15*cm, 0.1*m);
+	*/
 
-	auto textStack = make_shared<LinearSpace>(ContentDirection::Back);
+	//auto textStack = make_shared<LinearSpace>(ContentDirection::Back);
 	/*
 	textStack->AddWidget(make_shared<Label>("l0", text));
 	textStack->AddWidget(make_shared<Label>("l1", text));
@@ -307,8 +311,9 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	textStack->AddWidget(make_shared<Label>("l7", text));
 	scrollableContainer->SetWidget(textStack);
 	*/
-	scrollableContainer->SetWidget(make_shared<Label>("l", text));
+	//scrollableContainer->SetWidget(make_shared<Label>("l", text));
 
+	/*
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
 	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();
 
@@ -327,6 +332,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	superspace->AddWidget(mediaPlayerPanel);
 	mediaPlayerPanel->SetPose({ 0.4*m, 0.3*m, -0.5*m }, roty_quat(-acos(0.0)*(0.75)));
 	mediaPlayerPanel->SetValue(player);
+	*/
 
 	/*
 	auto pictureView =
@@ -411,7 +417,9 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	superspace->AddWidget(fpsSign);
 	fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(acos(0.0)/2));
 
+	/*
 	auto emailPanel = make_shared<EmailPanel>();
 	superspace->AddWidget(emailPanel);
 	emailPanel->SetPose({ 0.4*m, 0*m, -0.5*m }, roty_quat(-acos(0.0)*(0.75)));
+	*/
 }

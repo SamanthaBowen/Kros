@@ -143,13 +143,13 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 		!TrySetFormats
 		(
 			mVideoSource,
-			VideoMjpegFormat(1920, 1080, 60),
-			VideoMjpegFormat(1280, 720, 60),
-			VideoMjpegFormat(1920, 1080, 30),
-			VideoMjpegFormat(1280, 720, 30),
-			VideoMjpegFormat(1920, 1080),
-			VideoMjpegFormat(1280, 720),
-			VideoMjpegFormat(612, 460)
+			VideoMjpegFormat(1920, 1080, 60)
+			//VideoMjpegFormat(1280, 720, 60),
+			//VideoMjpegFormat(1920, 1080, 30),
+			//VideoMjpegFormat(1280, 720, 30),
+			//VideoMjpegFormat(1920, 1080),
+			//VideoMjpegFormat(1280, 720),
+			//VideoMjpegFormat(612, 460)
 		)
 	)
 		throw runtime_error("Could not use any supported video format.");

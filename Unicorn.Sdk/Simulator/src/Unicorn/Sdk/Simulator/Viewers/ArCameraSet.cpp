@@ -78,11 +78,11 @@ ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 		mRight->SetRectifyMatrix(rightR);
 	}
 
-	vector<unique_ptr<InStream>> unsyncedInputs;
-
 	/*
 	if (mLeft and mRight)
 	{
+		vector<unique_ptr<InStream>> unsyncedInputs;
+		
 		unsyncedInputs.push_back(make_shared<OpencvCodec>()->OpenRead(mLeft->mVideoSource.OpenRead()));
 		unsyncedInputs.push_back(make_shared<OpencvCodec>()->OpenRead(mRight->mVideoSource.OpenRead()));
 
@@ -134,7 +134,13 @@ void ArCameraSet::OpenCameraStream(const unique_ptr<ArCamera> &camera)
 		camera->mVideoInput =
 			camera->mVideoGauge.OpenRead
 			(
-				make_shared<OpencvCodec>()->OpenRead(camera->mVideoSource.OpenRead())
+				make_shared<OpencvCodec>()->OpenRead
+				(
+					//camera->mVideoGauge.OpenRead
+					(
+						camera->mVideoSource.OpenRead()
+					)
+				)
 			);
 	}
 }

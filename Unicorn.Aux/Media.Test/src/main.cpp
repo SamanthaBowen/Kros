@@ -5,10 +5,9 @@
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/highgui.hpp>
 
-#include "Unicorn/Aux/Media/EndOfStream.hpp"
 #include "Unicorn/Aux/Media/Gauge.hpp"
-#include "Unicorn/Aux/Media/Pool.hpp"
 #include "Unicorn/Aux/Media/V4lSource.hpp"
+#include "Unicorn/Aux/Media/Control/EndOfStream.hpp"
 #include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
 #include "Unicorn/Aux/Media/Video/Frame.hpp"
 #include "Unicorn/Aux/Media/Video/FrameFormat.hpp"
@@ -20,6 +19,7 @@ using namespace boost::units;
 using namespace cv;
 using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Aux::Media;
+using namespace Unicorn::Aux::Media::Control;
 
 namespace
 {
@@ -81,45 +81,40 @@ int main()
 	namedWindow(windowName);
 	startWindowThread();
 
-	const auto stream = gauage.OpenRead(codec.OpenRead(source.OpenRead()));
-	//const auto stream = codec.OpenRead(source.OpenRead());
+	const auto stream = gauage.Open(codec.Connect(source));
+	//const auto stream = codec.Open(source);
 
 	size_t frameCount = 0;
 
 	bool streaming = true;
 	do
 	{
-		stream->TryReadAny
-		(
-			[windowName, &streaming, &gauage, &frameCount]
-			(const Message &message)
+		const auto message = stream->Read();
+
+		if (const auto eos = dynamic_cast<const EndOfStream *>(&*message))
+		{
+			streaming = false;
+		}
+		else if (const auto frame = dynamic_cast<const Video::Frame *>(&*message))
+		{
+			const auto resolution = frame->GetFormat().get().GetImageFormat().GetResolution();
+			const auto &plane = frame->GetImage().GetPlane(0);
+			Mat mat(Y(resolution), X(resolution), CV_8UC3);
+
+			const auto planeData = (const uint8_t *)(plane.Buffer.data());
+			copy(planeData, planeData + plane.Buffer.size(), mat.data);
+
+			imshow(windowName, mat);
+			waitKey(1);
+
+			++frameCount;
+
+			if ((frameCount % 30) == 0)
 			{
-				if (const auto eos = dynamic_cast<const EndOfStream *>(&message))
-				{
-					streaming = false;
-				}
-				else if (const auto frame = dynamic_cast<const Video::Frame *>(&message))
-				{
-					const auto resolution = frame->GetFormat().get().GetBufferFormat().GetResolution();
-					const auto &plane = frame->GetBuffer().GetPlane(0);
-					Mat mat(Y(resolution), X(resolution), CV_8UC3);
-
-					const auto planeData = (const uint8_t *)(plane.GetData());
-					copy(planeData, planeData + plane.GetDataSize(), mat.data);
-
-					imshow(windowName, mat);
-					waitKey(1);
-
-					++frameCount;
-
-					if ((frameCount % 30) == 0)
-					{
-						cout << "Framerate: " << gauage.GetVideoFrameRate()/si::hertz << " fps" << endl;
-						cout << "Latency:   " << duration_cast<duration<double>>(frame->GetLatency()).count() << " s" << endl;
-					}
-				}
+				cout << "Framerate: " << gauage.GetVideoFrameRate()/si::hertz << " fps" << endl;
+				cout << "Latency:   " << duration_cast<duration<double>>(frame->GetLatency()).count() << " s" << endl;
 			}
-		);
+		}
 	}
 	while (streaming);
 }

@@ -191,6 +191,8 @@ namespace Unicorn::Aux::Media
 
 			int mFd;
 
+			size_t mBuffersCount;
+
 			// Capabilities
 			Utils::Text::utf8 mDriverName;
 			// TODO: ? mDriverVersion;

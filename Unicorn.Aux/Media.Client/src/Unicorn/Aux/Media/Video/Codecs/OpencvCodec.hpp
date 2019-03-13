@@ -4,6 +4,7 @@
 #include <atomic>
 #include <thread>
 
+#include "Unicorn/Aux/Media/BufferPool.hpp"
 #include "Unicorn/Aux/Media/SimpleCodec.hpp"
 #include "Unicorn/Aux/Media/Video/Frame.hpp"
 
@@ -25,7 +26,9 @@ namespace Unicorn::Aux::Media::Video::Codecs
 				const Utils::poly_flyweight<Frame::Format> &inputFormat
 			) const override final;
 		protected:
-			virtual void ConvertImpl(const Frame &in, Frame &out) const override final;
+			virtual void ConvertImpl(const Frame &in, Frame &out) override final;
+		private:
+			BufferPool mBufferPool;
 	};
 }
 

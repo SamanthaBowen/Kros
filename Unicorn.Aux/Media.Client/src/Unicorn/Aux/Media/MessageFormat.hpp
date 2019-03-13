@@ -5,19 +5,15 @@
 #include <Unicorn/Utils/equatable.hpp>
 
 #include "Element.hpp"
-#include "PoolExhaustionBehavior.hpp"
 
 namespace Unicorn::Aux::Media
 {
-	class PoolBase;
-
 	class MessageFormat :
 		public Utils::cloneable<MessageFormat>,
 		public Utils::equatable<MessageFormat>
 	{
 		public:
 			virtual Element GetElement() const = 0;
-			virtual std::unique_ptr<PoolBase> CreatePool(size_t buffersCount, PoolExhaustionBehavior exhaustionBehavior) const = 0;
 	};
 
 	namespace detail
@@ -28,25 +24,13 @@ namespace Unicorn::Aux::Media
 		{
 			public:
 				virtual Element GetElement() const override final;
-				virtual std::unique_ptr<PoolBase> CreatePool(size_t buffersCount, PoolExhaustionBehavior exhaustionBehavior) const override final;
 		};
-	}
-}
 
-#include "Pool.hpp"
-
-namespace Unicorn::Aux::Media::detail
-{
-	template <typename TMessage>
-	inline Element MessageFormat_<TMessage>::GetElement() const
-	{
-		return TMessage::Element;
-	}
-
-	template <typename TMessage>
-	inline std::unique_ptr<PoolBase> MessageFormat_<TMessage>::CreatePool(size_t buffersCount, PoolExhaustionBehavior exhaustionBehavior) const
-	{
-		return std::make_unique<Pool<TMessage>>((const typename TMessage::Format &)(*this), buffersCount, exhaustionBehavior);
+		template <typename TMessage>
+		inline Element MessageFormat_<TMessage>::GetElement() const
+		{
+			return TMessage::Element;
+		}
 	}
 }
 

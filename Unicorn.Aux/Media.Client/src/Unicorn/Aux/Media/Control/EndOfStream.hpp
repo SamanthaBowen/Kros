@@ -1,13 +1,13 @@
-#ifndef Unicorn_Aux_Media_EndOfStream_hpp
-#define Unicorn_Aux_Media_EndOfStream_hpp
+#ifndef Unicorn_Aux_Media_Control_EndOfStream_hpp
+#define Unicorn_Aux_Media_Control_EndOfStream_hpp
 
 #include <typeindex>
 #include <typeinfo>
 #include <Unicorn/Utils/Poly/poly_flyweight.hpp>
 
-#include "Message.hpp"
+#include "Unicorn/Aux/Media/Message.hpp"
 
-namespace Unicorn::Aux::Media
+namespace Unicorn::Aux::Media::Control
 {
 	class EndOfStream :
 		public Message
@@ -29,11 +29,12 @@ namespace Unicorn::Aux::Media
 			EndOfStream();
 			EndOfStream(const Utils::poly_flyweight<Format> &format);
 
+			virtual Message *clone() const& override;
+			virtual Message *clone() && override;
+
 			Utils::poly_flyweight<Format> GetFormat() const;
 		private:
 			virtual Utils::poly_flyweight<MessageFormat> GetFormatImpl() const override final;
-			virtual void AssignUnchecked(const Message &rhs) override;
-			virtual void AssignUnchecked(Message &&rhs) override;
 	};
 
 	inline EndOfStream::Format::Format()
@@ -63,14 +64,14 @@ namespace Unicorn::Aux::Media
 	{
 	}
 
-	inline void EndOfStream::AssignUnchecked(const Message &rhs)
+	inline Message *EndOfStream::clone() const&
 	{
-		*this = static_cast<const EndOfStream &>(rhs);
+		return new EndOfStream(*this);
 	}
 
-	inline void EndOfStream::AssignUnchecked(Message &&rhs)
+	inline Message *EndOfStream::clone() &&
 	{
-		*this = std::move(static_cast<EndOfStream &>(rhs));
+		return new EndOfStream(std::move(*this));
 	}
 
 	inline Utils::poly_flyweight<EndOfStream::Format> EndOfStream::GetFormat() const

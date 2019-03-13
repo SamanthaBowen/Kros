@@ -1,0 +1,67 @@
+#ifndef Unicorn_Aux_Media_Video_Image_hpp
+#define Unicorn_Aux_Media_Video_Image_hpp
+
+#include <Unicorn/Utils/array_proxy.hpp>
+
+#include "Unicorn/Aux/Media/Buffer.hpp"
+#include "ImageFormat.hpp"
+
+namespace Unicorn::Aux::Media::Video
+{
+	class Image
+	{
+		public:
+			class Plane
+			{
+				friend class Video::Image;
+
+				public:
+					Plane(const Plane &other);
+					Plane(Plane &&other);
+					Plane(const ImageFormat::PlaneFormat &format);
+
+					Plane &operator =(const Plane &rhs);
+					Plane &operator =(Plane &&rhs);
+
+					Buffer Buffer;
+			};
+
+			Image(const ImageFormat &format);
+
+			const ImageFormat &GetFormat() const;
+			Utils::array_proxy<Plane> GetPlanes();
+			Utils::array_view<Plane> GetPlanes() const;
+			Plane &GetPlane(size_t index);
+			const Plane &GetPlane(size_t index) const;
+		private:
+			ImageFormat mFormat;
+			std::vector<Plane> mPlanes;
+	};
+
+	inline const ImageFormat &Image::GetFormat() const
+	{
+		return mFormat;
+	}
+
+	inline Utils::array_proxy<Image::Plane> Image::GetPlanes()
+	{
+		return Utils::array_proxy<Image::Plane>(mPlanes.data(), mPlanes.size());
+	}
+
+	inline Utils::array_view<Image::Plane> Image::GetPlanes() const
+	{
+		return Utils::array_view<Image::Plane>(mPlanes.data(), mPlanes.size());
+	}
+
+	inline Image::Plane &Image::GetPlane(size_t index)
+	{
+		return mPlanes.at(index);
+	}
+
+	inline const Image::Plane &Image::GetPlane(size_t index) const
+	{
+		return mPlanes.at(index);
+	}
+}
+
+#endif

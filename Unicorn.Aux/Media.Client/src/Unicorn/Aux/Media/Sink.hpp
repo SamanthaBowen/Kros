@@ -1,25 +1,29 @@
 #ifndef Unicorn_Aux_Media_Sink_hpp
 #define Unicorn_Aux_Media_Sink_hpp
 
+#include <memory>
+
 #include "Node.hpp"
-#include "InStream.hpp"
-#include "OutStream.hpp"
-#include "PoolStrategy.hpp"
 
 namespace Unicorn::Aux::Media
 {
 	class Sink :
-		public virtual Node
+		public Node
 	{
 		public:
-			virtual ~Sink() = default;
-
-			void AddInput(std::unique_ptr<InStream> &&input);
-			std::unique_ptr<OutStream> OpenWrite();
-			std::unique_ptr<OutStream> OpenWrite(std::unique_ptr<PoolStrategy> &&poolStrategy);
+			SinkPin *GetPin();
+		protected:
+			Sink();
 		private:
+			std::unique_ptr<SinkPin> mPin;
+
 			virtual void HandleOpenWrite(std::unique_ptr<InStream> stream) = 0;
 	};
+
+	inline SinkPin *Sink::GetPin()
+	{
+		return mPin.get();
+	}
 }
 
 #endif

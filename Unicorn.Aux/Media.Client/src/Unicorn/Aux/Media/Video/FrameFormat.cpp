@@ -8,12 +8,12 @@ using namespace Unicorn::Aux::Media::Video;
 
 FrameFormat FrameFormat::GetRgbFormat
 (
-	RgbBufferEncoding encoding,
+	RgbImageEncoding encoding,
 	vec<uint32_t, 2> resolution,
 	const shared_ptr<const IccProfile> &colorspace
 )
 {
-	return FrameFormat(BufferFormat::GetRgbFormat(encoding, resolution, colorspace));
+	return FrameFormat(ImageFormat::GetRgbFormat(encoding, resolution, colorspace));
 }
 
 FrameFormat FrameFormat::GetMjpegFormat
@@ -22,5 +22,5 @@ FrameFormat FrameFormat::GetMjpegFormat
 	const shared_ptr<const IccProfile> &colorspace
 )
 {
-	return FrameFormat(BufferFormat::GetMjpegFormat(resolution, colorspace));
+	return FrameFormat(ImageFormat::GetMjpegFormat(resolution, colorspace));
 }

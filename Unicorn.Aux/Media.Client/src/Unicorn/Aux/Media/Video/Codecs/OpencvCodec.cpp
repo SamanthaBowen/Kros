@@ -24,36 +24,35 @@ poly_flyweight<StreamFormat> OpencvCodec::GetConvertedFormat(const poly_flyweigh
 
 poly_flyweight<Frame::Format> OpencvCodec::GetConvertedFormat(const poly_flyweight<Frame::Format> &inputFormat) const
 {
-	const auto &inputBufferFormat = inputFormat.get().GetBufferFormat();
+	const auto &inputImageFormat = inputFormat.get().GetImageFormat();
 
 	if
 	(
-		(inputBufferFormat.GetEncoding() == Video::BufferEncoding::Mjpeg) and
-		(inputBufferFormat.GetPlanes().size() == 1)
+		(inputImageFormat.GetEncoding() == Video::ImageEncoding::Mjpeg) and
+		(inputImageFormat.GetPlanes().size() == 1)
 	)
 	{
 		return
 			Video::Frame::Format::GetRgbFormat
 			(
-				RgbBufferEncoding::B8G8R8,
-				inputBufferFormat.GetResolution(),
-				inputBufferFormat.GetColorspace()
+				RgbImageEncoding::B8G8R8,
+				inputImageFormat.GetResolution(),
+				inputImageFormat.GetColorspace()
 			);
 	}
 	else
 		throw invalid_argument("Input message format not supported by this codec.");
 }
 
-void OpencvCodec::ConvertImpl(const Frame &in, Frame &out) const
+void OpencvCodec::ConvertImpl(const Frame &in, Frame &out)
 {
-	const auto &inPlane = in.GetBuffer().GetPlane(0);
-	const auto outResolution = out.GetFormat().get().GetBufferFormat().GetResolution();
+	const auto &inPlane = in.GetImage().GetPlane(0);
+	const auto outResolution = out.GetFormat().get().GetImageFormat().GetResolution();
 	const size_t outDataSize = 3 * X(outResolution)*Y(outResolution);
-	auto &outPlane = out.GetBuffer().GetPlane(0);
+	auto &outPlaneBuffer = out.GetImage().GetPlane(0).Buffer;
 
-	outPlane.InitializeData(outDataSize);
-	outPlane.SetDataSize(outDataSize);
+	outPlaneBuffer = mBufferPool.Allocate(outDataSize);
 
-	Mat mat(Y(outResolution), X(outResolution), CV_8UC3, (uint8_t *)(outPlane.GetData()), Mat::AUTO_STEP);
-	imdecode(_InputArray((const uint8_t *)(inPlane.GetData()), inPlane.GetDataSize()), ImreadModes::IMREAD_COLOR, &mat);
+	Mat mat(Y(outResolution), X(outResolution), CV_8UC3, (uint8_t *)(outPlaneBuffer.data()), Mat::AUTO_STEP);
+	imdecode(_InputArray((const uint8_t *)(inPlane.Buffer.data()), inPlane.Buffer.size()), ImreadModes::IMREAD_COLOR, &mat);
 }

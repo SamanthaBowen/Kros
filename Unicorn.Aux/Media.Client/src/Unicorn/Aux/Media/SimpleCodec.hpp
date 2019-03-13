@@ -6,8 +6,8 @@
 
 #include "Filter.hpp"
 #include "StreamFormat.hpp"
-#include "EndOfStream.hpp"
-#include "FormatChange.hpp"
+#include "Control/EndOfStream.hpp"
+#include "Control/FormatChange.hpp"
 
 namespace Unicorn::Aux::Media
 {
@@ -28,7 +28,7 @@ namespace Unicorn::Aux::Media
 				const Utils::poly_flyweight<typename TInputMessage::Format> &inputFormat
 			) const = 0;
 		protected:
-			virtual void ConvertImpl(const TInputMessage &in, TOutputMessage &out) const = 0;
+			virtual void ConvertImpl(const TInputMessage &in, TOutputMessage &out) = 0;
 		private:
 			std::atomic_bool mContinueStreaming;
 			std::thread mThread;
@@ -58,55 +58,32 @@ namespace Unicorn::Aux::Media
 	{
 		while (mContinueStreaming)
 		{
-			input->TryReadAny
-			(
-				[this, &output](const Message &in)
-				{
-					if (const auto inC = dynamic_cast<const TInputMessage *>(&in))
-					{
-						const auto &inFormat = inC->GetFormat();
+			const auto in = input->Read();
 
-						output->Write<TInputMessage>
-						(
-							GetConvertedFormat(inFormat),
-							[this, inC](TInputMessage &out)
-							{
-								out.SetMediaTimestampInfo(inC->GetMediaTimestampInfo());
-								out.SetTargetOutputTimestamp(inC->GetTargetOutputTimestamp());
-								ConvertImpl(*inC, out);
-							}
-						);
-					}
-					else if (const auto inF = dynamic_cast<const FormatChange *>(&in))
-					{
-						output->Write<FormatChange>
-						(
-							FormatChange::Format(),
-							[this, inF](FormatChange &out)
-							{
-								out.SetMediaTimestampInfo(inF->GetMediaTimestampInfo());
-								out.SetTargetOutputTimestamp(inF->GetTargetOutputTimestamp());
-								out.SetStreamFormat(GetConvertedFormat(inF->GetStreamFormat()));
-							}
-						);
-					}
-					else if (const auto eos = dynamic_cast<const EndOfStream *>(&in))
-					{
-						output->Write<EndOfStream>
-						(
-							EndOfStream::Format(),
-							[eos](EndOfStream &out)
-							{
-								out = *eos;
-							}
-						);
+			if (const auto inConvertable = dynamic_cast<const TInputMessage *>(&*in))
+			{
+				TOutputMessage out(GetConvertedFormat(inConvertable->GetFormat()));
 
-						mContinueStreaming = false;
-					}
-					else
-						throw std::logic_error("Message type not supported by Simple Codecs.");
-				}
-			);
+				out.SetMediaTimestampInfo(inConvertable->GetMediaTimestampInfo());
+				out.SetTargetOutputTimestamp(inConvertable->GetTargetOutputTimestamp());
+				ConvertImpl(*inConvertable, out);
+
+				output->Write(std::move(out));
+			}
+			else if (const auto inFormatChange = dynamic_cast<const Control::FormatChange *>(&*in))
+			{
+				Control::FormatChange out;
+
+				out.SetMediaTimestampInfo(inFormatChange->GetMediaTimestampInfo());
+				out.SetTargetOutputTimestamp(inFormatChange->GetTargetOutputTimestamp());
+				out.SetStreamFormat(GetConvertedFormat(inFormatChange->GetStreamFormat()));
+
+				output->Write(std::move(out));
+			}
+			else if (const auto eos = dynamic_cast<const Control::EndOfStream *>(&*in))
+				output->Write(*eos);
+			else
+				throw std::logic_error("Message type not supported by Simple Codecs.");;
 		}
 	}
 }

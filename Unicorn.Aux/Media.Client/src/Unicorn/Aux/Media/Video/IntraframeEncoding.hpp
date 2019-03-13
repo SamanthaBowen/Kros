@@ -4,7 +4,7 @@
 #include <memory>
 
 #include "VideoEncoding.hpp"
-#include "BufferEncoding.hpp"
+#include "ImageEncoding.hpp"
 
 namespace Unicorn::Aux::Media::Video
 {
@@ -12,19 +12,19 @@ namespace Unicorn::Aux::Media::Video
 		public VideoEncoding
 	{
 		public:
-			IntraframeEncoding(BufferEncoding frameFormat);
+			IntraframeEncoding(ImageEncoding frameFormat);
 			virtual ~IntraframeEncoding() = default;
 
 			virtual bool equals(const StreamEncoding &other) const override;
 			virtual size_t hash_code() const override;
 			virtual StreamEncoding *clone() const& override;
 
-			BufferEncoding GetFrameEncoding() const;
+			ImageEncoding GetFrameEncoding() const;
 		private:
-			BufferEncoding mFrameEncoding;
+			ImageEncoding mFrameEncoding;
 	};
 
-	inline IntraframeEncoding::IntraframeEncoding(BufferEncoding frameEncoding) :
+	inline IntraframeEncoding::IntraframeEncoding(ImageEncoding frameEncoding) :
 		mFrameEncoding(frameEncoding)
 	{
 	}
@@ -52,7 +52,7 @@ namespace Unicorn::Aux::Media::Video
 		return new IntraframeEncoding(*this);
 	}
 
-	inline BufferEncoding IntraframeEncoding::GetFrameEncoding() const
+	inline ImageEncoding IntraframeEncoding::GetFrameEncoding() const
 	{
 		return mFrameEncoding;
 	}

@@ -1,27 +1,30 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include "Filter.hpp"
 
 using namespace std;
+using namespace std::placeholders;
 using namespace Unicorn::Aux::Media;
 
-void Filter::HandleOpenWrite(std::unique_ptr<InStream> stream)
+Filter::Filter() :
+	mSink(CreateSinkPin(bind(&Filter::HandleOpenWrite, this, _1))),
+	mSource(CreateSourcePin(bind(&Filter::HandleOpenRead, this, _1)))
 {
-	if (mInput)
-		throw logic_error("Filter already has input.");
+}
 
+void Filter::HandleOpenWrite(unique_ptr<InStream> stream)
+{
 	mInput = move(stream);
-	TryOpen();
+	TryHandleOpen();
 }
 
-void Filter::HandleOpenRead(std::unique_ptr<OutStream> stream)
+void Filter::HandleOpenRead(unique_ptr<OutStream> stream)
 {
-	if (mOutput)
-		throw logic_error("Filter already has output.");
-
 	mOutput = move(stream);
-	TryOpen();
+	TryHandleOpen();
 }
 
-void Filter::TryOpen()
+void Filter::TryHandleOpen()
 {
 	if (mInput and mOutput)
 		HandleOpen(move(mInput), move(mOutput));

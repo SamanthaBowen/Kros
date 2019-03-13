@@ -10,14 +10,14 @@
 #include <Unicorn/Utils/Hash/hash.hpp>
 #include <Unicorn/Aux/Graphics/Colors/IccProfile.hpp>
 
-#include "BufferEncoding.hpp"
+#include "ImageEncoding.hpp"
 
 namespace Unicorn::Aux::Media::Video
 {
 	/*!
-		\brief A format for picture buffers for frames and fields.
+		\brief An image format for frames and fields.
 	*/
-	class BufferFormat
+	class ImageFormat
 	{
 		public:
 			struct PlaneFormat
@@ -28,60 +28,60 @@ namespace Unicorn::Aux::Media::Video
 				size_t hash_code() const;
 			};
 
-			static BufferFormat GetRgbFormat
+			static ImageFormat GetRgbFormat
 			(
-				RgbBufferEncoding encoding,
+				RgbImageEncoding encoding,
 				boost::qvm::vec<uint32_t, 2> resolution,
 				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
 			);
 
-			static BufferFormat GetMjpegFormat
+			static ImageFormat GetMjpegFormat
 			(
 				boost::qvm::vec<uint32_t, 2> resolution,
 				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
 			);
 
 			// TODO: Ideally, we shouldn't need to take the `planes` parameter.
-			BufferFormat
+			ImageFormat
 			(
 				boost::qvm::vec<uint32_t, 2> resolution,
-				BufferEncoding encoding,
+				ImageEncoding encoding,
 				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace,
 				std::vector<PlaneFormat> &&planes
 			);
 
-			bool operator ==(const BufferFormat &rhs) const;
+			bool operator ==(const ImageFormat &rhs) const;
 			size_t hash_code() const;
 
 			const boost::qvm::vec<uint32_t, 2> &GetResolution() const;
-			BufferEncoding GetEncoding() const;
+			ImageEncoding GetEncoding() const;
 			const std::shared_ptr<const Graphics::Colors::IccProfile> &GetColorspace() const;
 			const std::vector<PlaneFormat> &GetPlanes() const;
 		private:
 			boost::qvm::vec<uint32_t, 2> mResolution;
-			BufferEncoding mEncoding;
+			ImageEncoding mEncoding;
 			std::shared_ptr<const Graphics::Colors::IccProfile> mColorspace;
-			std::vector<BufferFormat::PlaneFormat> mPlanes;
+			std::vector<ImageFormat::PlaneFormat> mPlanes;
 	};
 
-	inline bool BufferFormat::PlaneFormat::operator ==(const PlaneFormat &rhs) const
+	inline bool ImageFormat::PlaneFormat::operator ==(const PlaneFormat &rhs) const
 	{
 		return
 			(RowDataSize == rhs.RowDataSize);
 	}
 
-	inline size_t BufferFormat::PlaneFormat::hash_code() const
+	inline size_t ImageFormat::PlaneFormat::hash_code() const
 	{
 		return
 			std::hash<decltype(RowDataSize)>()(RowDataSize);
 	}
 
-	inline BufferFormat::BufferFormat
+	inline ImageFormat::ImageFormat
 	(
 		boost::qvm::vec<uint32_t, 2> resolution,
-		BufferEncoding encoding,
+		ImageEncoding encoding,
 		const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace,
-		std::vector<BufferFormat::PlaneFormat> &&planes
+		std::vector<ImageFormat::PlaneFormat> &&planes
 	) :
 		mResolution(resolution),
 		mEncoding(encoding),
@@ -90,7 +90,7 @@ namespace Unicorn::Aux::Media::Video
 	{
 	}
 
-	inline bool BufferFormat::operator ==(const BufferFormat &rhs) const
+	inline bool ImageFormat::operator ==(const ImageFormat &rhs) const
 	{
 		return
 			(mResolution == rhs.mResolution) and
@@ -99,7 +99,7 @@ namespace Unicorn::Aux::Media::Video
 			(mPlanes == rhs.mPlanes);
 	}
 
-	inline size_t BufferFormat::hash_code() const
+	inline size_t ImageFormat::hash_code() const
 	{
 		return
 			Utils::combined_hash
@@ -112,27 +112,27 @@ namespace Unicorn::Aux::Media::Video
 			);
 	}
 
-	inline const boost::qvm::vec<uint32_t, 2> &BufferFormat::GetResolution() const
+	inline const boost::qvm::vec<uint32_t, 2> &ImageFormat::GetResolution() const
 	{
 		return mResolution;
 	}
 
-	inline BufferEncoding BufferFormat::GetEncoding() const
+	inline ImageEncoding ImageFormat::GetEncoding() const
 	{
 		return mEncoding;
 	}
 
-	inline const std::shared_ptr<const Graphics::Colors::IccProfile> &BufferFormat::GetColorspace() const
+	inline const std::shared_ptr<const Graphics::Colors::IccProfile> &ImageFormat::GetColorspace() const
 	{
 		return mColorspace;
 	}
 
-	inline const std::vector<BufferFormat::PlaneFormat> &BufferFormat::GetPlanes() const
+	inline const std::vector<ImageFormat::PlaneFormat> &ImageFormat::GetPlanes() const
 	{
 		return mPlanes;
 	}
 
-	inline size_t hash_value(const BufferFormat &obj)
+	inline size_t hash_value(const ImageFormat &obj)
 	{
 		return obj.hash_code();
 	}
@@ -141,18 +141,18 @@ namespace Unicorn::Aux::Media::Video
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Aux::Media::Video::BufferFormat::PlaneFormat>
+	struct hash<Unicorn::Aux::Media::Video::ImageFormat::PlaneFormat>
 	{
-		size_t operator()(const Unicorn::Aux::Media::Video::BufferFormat::PlaneFormat &obj) const
+		size_t operator()(const Unicorn::Aux::Media::Video::ImageFormat::PlaneFormat &obj) const
 		{
 			return obj.hash_code();
 		}
 	};
 
 	template <>
-	struct hash<Unicorn::Aux::Media::Video::BufferFormat>
+	struct hash<Unicorn::Aux::Media::Video::ImageFormat>
 	{
-		size_t operator()(const Unicorn::Aux::Media::Video::BufferFormat &obj) const
+		size_t operator()(const Unicorn::Aux::Media::Video::ImageFormat &obj) const
 		{
 			return obj.hash_code();
 		}

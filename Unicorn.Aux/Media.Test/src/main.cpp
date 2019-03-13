@@ -5,8 +5,9 @@
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/highgui.hpp>
 
-#include "Unicorn/Aux/Media/Gauge.hpp"
-#include "Unicorn/Aux/Media/V4lSource.hpp"
+#include "Unicorn/Aux/Media/Filters/Gauge.hpp"
+#include "Unicorn/Aux/Media/Filters/Queue.hpp"
+#include "Unicorn/Aux/Media/Sources/V4lSource.hpp"
 #include "Unicorn/Aux/Media/Control/EndOfStream.hpp"
 #include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
 #include "Unicorn/Aux/Media/Video/Frame.hpp"
@@ -18,8 +19,11 @@ using namespace std::chrono;
 using namespace boost::units;
 using namespace cv;
 using namespace Unicorn::Aux::Graphics::Colors;
+
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Aux::Media::Control;
+using namespace Unicorn::Aux::Media::Filters;
+using namespace Unicorn::Aux::Media::Sources;
 
 namespace
 {
@@ -81,8 +85,7 @@ int main()
 	namedWindow(windowName);
 	startWindowThread();
 
-	const auto stream = gauage.Open(codec.Connect(source));
-	//const auto stream = codec.Open(source);
+	const auto stream = make_shared<Queue>(4)->Open(gauage.Connect(codec.Connect(make_shared<Queue>(4)->Connect(source))));
 
 	size_t frameCount = 0;
 

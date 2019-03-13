@@ -1,15 +1,17 @@
 #include "Gauge.hpp"
 
-#include "Control/EndOfStream.hpp"
-#include "Control/FormatChange.hpp"
-#include "Video/Frame.hpp"
-#include "Video/IntraframeFormat.hpp"
+#include "Unicorn/Aux/Media/Control/EndOfStream.hpp"
+#include "Unicorn/Aux/Media/Control/FormatChange.hpp"
+#include "Unicorn/Aux/Media/Video/Frame.hpp"
+#include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
 
 using namespace std;
 using namespace std::chrono;
 using namespace boost::units;
+
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Aux::Media::Control;
+using namespace Unicorn::Aux::Media::Filters;
 
 Gauge::Gauge() :
 	mVideoFrameRateInHz(0),

@@ -28,12 +28,12 @@ namespace Unicorn::Aux::Media::Control
 			static constexpr const Element Element = Element::Control;
 
 			FormatChange();
-			FormatChange(const FormatChange &other);
-			FormatChange(FormatChange &&other);
+			FormatChange(const FormatChange &other) = default;
+			FormatChange(FormatChange &&other) = default;
 			FormatChange(const Utils::poly_flyweight<Format> &format);
 
-			FormatChange &operator =(const FormatChange &rhs);
-			FormatChange &operator =(FormatChange &&rhs);
+			FormatChange &operator =(const FormatChange &rhs) = default;
+			FormatChange &operator =(FormatChange &&rhs) = default;
 
 			virtual Message *clone() const& override;
 			virtual Message *clone() && override;
@@ -67,6 +67,7 @@ namespace Unicorn::Aux::Media::Control
 		return new FormatChange::Format();
 	}
 
+	/*
 	inline FormatChange &FormatChange::operator =(const FormatChange &rhs)
 	{
 		mStreamFormat = rhs.mStreamFormat;
@@ -80,6 +81,7 @@ namespace Unicorn::Aux::Media::Control
 		Message::operator =((Message &)rhs);
 		return *this;
 	}
+	*/
 
 	inline Message *FormatChange::clone() const&
 	{

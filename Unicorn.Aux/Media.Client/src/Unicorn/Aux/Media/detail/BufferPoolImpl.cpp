@@ -3,6 +3,22 @@
 using namespace std;
 using namespace Unicorn::Aux::Media::detail;
 
+BufferPoolImpl::BufferPoolImpl() :
+	mBuffers(1)
+{
+}
+
+BufferPoolImpl::~BufferPoolImpl()
+{
+	mBuffers.consume_all
+	(
+		[](byte *buffer)
+		{
+			delete [] buffer;
+		}
+	);
+}
+
 size_t BufferPoolImpl::GetBufferCapacity() const
 {
 	return mBufferCapacity;
@@ -12,21 +28,32 @@ unique_ptr<byte[]> BufferPoolImpl::Allocate(size_t size)
 {
 	if (mBufferCapacity <= size)
 	{
-		mBuffers.clear();
-		mBufferCapacity = size;
+		{
+			auto lock = unique_lock(mCapacityMutex);
+			mBufferCapacity = size;
+		}
+
+		mBuffers.consume_all([](byte *buffer) {});
 	}
 
 	if (mBuffers.empty())
-		mBuffers.push_back(make_unique<byte[]>(mBufferCapacity));
+	{
+		if (!mBuffers.push(new byte[mBufferCapacity]))
+			throw logic_error("Unabled to Enqueue New Buffer");
+	}
 
-	unique_ptr<byte[]> buffer = move(mBuffers.front());
-	mBuffers.pop_front();
+	byte *buffer;
 
-	return buffer;
+	if (!mBuffers.pop(buffer))
+		throw logic_error("Unabled to Dequeue New Buffer");
+
+	return unique_ptr<byte[]>(buffer);
 }
 
 void BufferPoolImpl::Free(unique_ptr<byte[]> buffer, size_t capacity)
 {
+	auto lock = shared_lock(mCapacityMutex);
+
 	if (mBufferCapacity <= capacity)
-		mBuffers.push_back(move(buffer));
+		mBuffers.push(buffer.release());
 }

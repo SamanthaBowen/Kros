@@ -12,16 +12,6 @@ FormatChange::FormatChange() :
 {
 }
 
-FormatChange::FormatChange(const FormatChange &other) :
-	mStreamFormat(other.mStreamFormat)
-{
-}
-
-FormatChange::FormatChange(FormatChange &&other) :
-	mStreamFormat(move(other.mStreamFormat))
-{
-}
-
 FormatChange::FormatChange(const poly_flyweight<Format> &format) :
 	mStreamFormat(InitialStreamFormat())
 {

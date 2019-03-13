@@ -17,12 +17,12 @@ namespace Unicorn::Aux::Media::Video
 			using Format = FrameFormat;
 			static constexpr const Element Element = Element::Video;
 
-			Frame(const Frame &other);
-			Frame(Frame &&other);
+			Frame(const Frame &other) = default;
+			Frame(Frame &&other) = default;
 			Frame(const Utils::poly_flyweight<Format> &format);
 
-			Frame &operator =(const Frame &frame);
-			Frame &operator =(Frame &&frame);
+			Frame &operator =(const Frame &frame) = default;
+			Frame &operator =(Frame &&frame) = default;
 
 			virtual Message *clone() const& override;
 			virtual Message *clone() && override;

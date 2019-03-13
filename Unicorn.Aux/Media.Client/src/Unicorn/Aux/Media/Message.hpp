@@ -10,9 +10,16 @@
 
 namespace Unicorn::Aux::Media
 {
+	namespace detail
+	{
+		class Pipe;
+	}
+
 	class Message :
 		public Utils::cloneable<Message>
 	{
+		friend detail::Pipe;
+
 		public:
 			virtual ~Message() = default;
 
@@ -54,6 +61,10 @@ namespace Unicorn::Aux::Media
 
 			// TODO: Real Timestamp (i.e. UTC/TAI)
 			// TODO: Frame Exposure Timing Information
+		protected:
+			Message() = default;
+			Message(const Message &other) = default;
+			Message(Message &&other) = default;
 		private:
 			MediaTimestampInfo mMediaTimestampInfo;
 			std::chrono::steady_clock::time_point mTargetOutputTimestamp;

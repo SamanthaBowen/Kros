@@ -10,11 +10,11 @@
 #include <Unicorn/Utils/Plusplus.hpp>
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
-#include "BufferPool.hpp"
-#include "Control/EndOfStream.hpp"
-#include "Control/FormatChange.hpp"
-#include "Video/Frame.hpp"
-#include "Video/IntraframeFormat.hpp"
+#include "Unicorn/Aux/Media/BufferPool.hpp"
+#include "Unicorn/Aux/Media/Control/EndOfStream.hpp"
+#include "Unicorn/Aux/Media/Control/FormatChange.hpp"
+#include "Unicorn/Aux/Media/Video/Frame.hpp"
+#include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
 
 using namespace std;
 using namespace std::chrono;
@@ -27,9 +27,11 @@ using namespace Unicorn::Utils::Posix;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Aux::Graphics::Colors;
+
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Aux::Media::Control;
 using namespace Unicorn::Aux::Media::Video;
+using namespace Unicorn::Aux::Media::Sources;
 
 using boost::rational;
 
@@ -837,7 +839,7 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 	v4l2_requestbuffers request;
 
 	memset(&request, 0, sizeof(request));
-	request.count = buffersCount;
+	request.count = buffersCount;	// TODO: V4L may return fewer or more buffers, handle this!
 	request.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 	request.memory = V4L2_MEMORY_MMAP;
 

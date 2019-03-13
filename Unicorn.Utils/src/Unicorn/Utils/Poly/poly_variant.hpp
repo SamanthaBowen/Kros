@@ -34,9 +34,12 @@ namespace Unicorn::Utils
 		constexpr bool is_zero_offset_base_of_v = (static_cast<Base*>((T*)0) == (Base*)0);
 	}
 
-	template <typename Base, typename... Ts>
-	class poly_variant;
+	/*!
+		\brief Similar to `std::variant`, but where all options must inherit from a common base.
 
+		\tparam Base The base type of objects to be contained.
+		\tparam Ts The variant options.
+	*/
 	template <typename Base, typename... Ts>
 	class poly_variant
 	{

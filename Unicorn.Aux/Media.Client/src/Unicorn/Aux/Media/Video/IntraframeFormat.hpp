@@ -81,7 +81,7 @@ namespace Unicorn::Aux::Media::Video
 
 	inline Utils::poly_flyweight<VideoEncoding> IntraframeFormat::GetEncodingVideoImpl() const
 	{
-		return IntraframeEncoding(mFrameFormat.get().GetBufferFormat().GetEncoding());
+		return IntraframeEncoding(mFrameFormat.get().GetImageFormat().GetEncoding());
 	}
 
 	inline const FrameFormat &IntraframeFormat::GetFrameFormat() const

@@ -8,6 +8,11 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief A flyweight for objects of polymorphic types.
+
+		\tparam T The base type of objects to be represented.
+	*/
 	template <typename T>
 	class poly_flyweight
 	{

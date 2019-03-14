@@ -1,7 +1,11 @@
 #ifndef Unicorn_Aux_Media_Node_hpp
 #define Unicorn_Aux_Media_Node_hpp
 
+#include <functional>
 #include <memory>
+
+#include "SinkPin.hpp"
+#include "SourcePin.hpp"
 
 namespace Unicorn::Aux::Media
 {
@@ -10,6 +14,9 @@ namespace Unicorn::Aux::Media
 	{
 		public:
 			virtual ~Node() = default;
+		protected:
+			std::unique_ptr<SinkPin> CreateSinkPin(std::function<void (std::unique_ptr<InStream>)> openHandler);
+			std::unique_ptr<SourcePin> CreateSourcePin(std::function<void (std::unique_ptr<OutStream>)> openHandler);
 	};
 }
 

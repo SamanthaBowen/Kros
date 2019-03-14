@@ -1,4 +1,4 @@
-#include "BufferFormat.hpp"
+#include "ImageFormat.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -8,19 +8,19 @@ using namespace Unicorn::Aux::Media::Video;
 
 namespace
 {
-	size_t GetPixelDataSize(RgbBufferEncoding encoding)
+	size_t GetPixelDataSize(RgbImageEncoding encoding)
 	{
 		switch (encoding)
 		{
-			case RgbBufferEncoding::B8G8R8:
+			case RgbImageEncoding::B8G8R8:
 				return 3;
 		}
 	}
 }
 
-BufferFormat BufferFormat::GetRgbFormat
+ImageFormat ImageFormat::GetRgbFormat
 (
-	RgbBufferEncoding encoding,
+	RgbImageEncoding encoding,
 	vec<uint32_t, 2> resolution,
 	const shared_ptr<const IccProfile> &colorspace
 )
@@ -30,16 +30,16 @@ BufferFormat BufferFormat::GetRgbFormat
 	plane.RowDataSize = X(resolution) * GetPixelDataSize(encoding);
 
 	return
-		BufferFormat
+		ImageFormat
 		(
 			resolution,
-			BufferEncoding(encoding),
+			ImageEncoding(encoding),
 			colorspace,
 			{ plane }
 		);
 }
 
-BufferFormat BufferFormat::GetMjpegFormat
+ImageFormat ImageFormat::GetMjpegFormat
 (
 	vec<uint32_t, 2> resolution,
 	const shared_ptr<const IccProfile> &colorspace
@@ -50,10 +50,10 @@ BufferFormat BufferFormat::GetMjpegFormat
 	plane.RowDataSize = nullopt;
 
 	return
-		BufferFormat
+		ImageFormat
 		(
 			resolution,
-			BufferEncoding::Mjpeg,
+			ImageEncoding::Mjpeg,
 			colorspace,
 			{ plane }
 		);

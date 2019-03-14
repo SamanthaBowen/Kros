@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Media_Gauge_hpp
-#define Unicorn_Aux_Media_Gauge_hpp
+#ifndef Unicorn_Aux_Media_Filters_Gauge_hpp
+#define Unicorn_Aux_Media_Filters_Gauge_hpp
 
 #include <atomic>
 #include <thread>
@@ -8,10 +8,10 @@
 #include <boost/units/systems/si/frequency.hpp>
 #include <boost/units/systems/si/time.hpp>
 
-#include "Filter.hpp"
-#include "StreamFormat.hpp"
+#include "Unicorn/Aux/Media/Filter.hpp"
+#include "Unicorn/Aux/Media/StreamFormat.hpp"
 
-namespace Unicorn::Aux::Media
+namespace Unicorn::Aux::Media::Filters
 {
 	class Gauge :
 		public Filter

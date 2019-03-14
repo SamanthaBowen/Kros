@@ -1,5 +1,7 @@
 #include "OutStream.hpp"
 
+#include "detail/Pipe.hpp"
+
 using namespace std;
 using namespace Unicorn::Utils;
 using namespace Unicorn::Aux::Media;
@@ -14,12 +16,7 @@ OutStream::OutStream(shared_ptr<detail::Pipe> &&pipe) :
 {
 }
 
-void OutStream::Write(const Message &message)
-{
-	mPipe->Write(message);
-}
-
-void OutStream::Write(Message &&message)
+void OutStream::Write(poly_any<Message> message)
 {
 	mPipe->Write(move(message));
 }

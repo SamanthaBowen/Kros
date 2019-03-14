@@ -10,10 +10,11 @@
 #include <Unicorn/Utils/Plusplus.hpp>
 #include <Unicorn/Utils/Posix/PosixError.hpp>
 
-#include "EndOfStream.hpp"
-#include "FormatChange.hpp"
-#include "Video/Frame.hpp"
-#include "Video/IntraframeFormat.hpp"
+#include "Unicorn/Aux/Media/BufferPool.hpp"
+#include "Unicorn/Aux/Media/Control/EndOfStream.hpp"
+#include "Unicorn/Aux/Media/Control/FormatChange.hpp"
+#include "Unicorn/Aux/Media/Video/Frame.hpp"
+#include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
 
 using namespace std;
 using namespace std::chrono;
@@ -26,8 +27,11 @@ using namespace Unicorn::Utils::Posix;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Aux::Graphics::Colors;
+
 using namespace Unicorn::Aux::Media;
+using namespace Unicorn::Aux::Media::Control;
 using namespace Unicorn::Aux::Media::Video;
+using namespace Unicorn::Aux::Media::Sources;
 
 using boost::rational;
 
@@ -79,37 +83,37 @@ namespace
 		return Enumerate(fd, request, objects, input);
 	}
 
-	uint32_t ToV4l(BufferEncoding encoding)
+	uint32_t ToV4l(ImageEncoding encoding)
 	{
 		switch (encoding)
 		{
-			case BufferEncoding::UYVY:
+			case ImageEncoding::UYVY:
 				return V4L2_PIX_FMT_UYVY;
-			case BufferEncoding::YUYV:
+			case ImageEncoding::YUYV:
 				return V4L2_PIX_FMT_YUYV;
-			case BufferEncoding::B8G8R8:
+			case ImageEncoding::B8G8R8:
 				return V4L2_PIX_FMT_BGR24;
-			case BufferEncoding::Jpeg:
+			case ImageEncoding::Jpeg:
 				return V4L2_PIX_FMT_JPEG;
-			case BufferEncoding::Mjpeg:
+			case ImageEncoding::Mjpeg:
 				return V4L2_PIX_FMT_MJPEG;
 		}
 
 		throw logic_error("Not yet implemented.");
 	}
 
-	BufferEncoding FromV4lPixFmt(uint32_t pixFmt)
+	ImageEncoding FromV4lPixFmt(uint32_t pixFmt)
 	{
 		switch (pixFmt)
 		{
 			case V4L2_PIX_FMT_UYVY:
-				return BufferEncoding::UYVY;
+				return ImageEncoding::UYVY;
 			case V4L2_PIX_FMT_YUYV:
-				return BufferEncoding::YUYV;
+				return ImageEncoding::YUYV;
 			case V4L2_PIX_FMT_BGR24:
-				return BufferEncoding::B8G8R8;
+				return ImageEncoding::B8G8R8;
 			case V4L2_PIX_FMT_MJPEG:
-				return BufferEncoding::Mjpeg;
+				return ImageEncoding::Mjpeg;
 		}
 
 		throw logic_error("Not yet implemented.");
@@ -143,20 +147,20 @@ namespace
 
 		if (const IntraframeFormat *intraframe = dynamic_cast<const IntraframeFormat *>(&unicorn))
 		{
-			const BufferFormat &bufferFormat = intraframe->GetFrameFormat().GetBufferFormat();
-			const auto &planes = bufferFormat.GetPlanes();
+			const ImageFormat &imageFormat = intraframe->GetFrameFormat().GetImageFormat();
+			const auto &planes = imageFormat.GetPlanes();
 
 			if (planes.size() == 1)
 			{
 				v4lF.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 				v4l2_pix_format &v4lPixFormat = v4lF.fmt.pix;
 
-				v4lPixFormat.width = X(bufferFormat.GetResolution());
-				v4lPixFormat.height = Y(bufferFormat.GetResolution());
-				v4lPixFormat.pixelformat = ToV4l(bufferFormat.GetEncoding());
+				v4lPixFormat.width = X(imageFormat.GetResolution());
+				v4lPixFormat.height = Y(imageFormat.GetResolution());
+				v4lPixFormat.pixelformat = ToV4l(imageFormat.GetEncoding());
 				v4lPixFormat.field = V4L2_FIELD_NONE;
 				v4lPixFormat.bytesperline = planes[0].RowDataSize.value_or(0);
-				v4lPixFormat.colorspace = ToV4l(bufferFormat.GetColorspace());
+				v4lPixFormat.colorspace = ToV4l(imageFormat.GetColorspace());
 				v4lPixFormat.priv = 0;
 			}
 			else
@@ -203,7 +207,7 @@ namespace
 				const auto encoding = FromV4lPixFmt(v4lF.pixelformat);
 
 				// TODO: Use C++20 designated initializers once they are available.
-				BufferFormat::PlaneFormat plane;
+				ImageFormat::PlaneFormat plane;
 
 				plane.RowDataSize = (v4lF.bytesperline != 0) ? optional<size_t>(v4lF.bytesperline) : optional<size_t>(nullopt);
 
@@ -229,12 +233,12 @@ namespace
 					(
 						FrameFormat
 						(
-							BufferFormat
+							ImageFormat
 							(
 								resolution,
 								encoding,
 								FromV4l(v4l2_colorspace(v4lF.colorspace)),
-								vector<BufferFormat::PlaneFormat> { plane }
+								vector<ImageFormat::PlaneFormat> { plane }
 							)
 						),
 						framerate
@@ -354,6 +358,7 @@ V4lSource::ControlBase::ControlBase(V4lSource *source, uint32_t controlId)
 
 V4lSource::V4lSource(const path &path) :
 	mFd(check(v4l2_open(path.native().c_str(), O_RDWR | O_NONBLOCK))),
+	mBuffersCount(4),
 	mContinueStreaming(false)
 {
 	v4l2_capability caps;
@@ -788,29 +793,53 @@ bool V4lSource::Dequeue(v4l2_buffer &buffer)
 	}
 }
 
+namespace
+{
+	class MmappedMemory
+	{
+		public:
+			byte *Data;
+			size_t Size;
+
+			MmappedMemory(void *data, size_t size) :
+				Data((byte *)(data)),
+				Size(size)
+			{
+			}
+
+			~MmappedMemory()
+			{
+				munmap((void *)(Data), Size);
+			}
+	};
+}
+
 void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 {
 	const auto streamFormat = poly_flyweight(static_cast<const IntraframeFormat &>(GetFormat().get()));
 
-	stream->Write<FormatChange>
-	(
-		FormatChange::Format(),
-		[&streamFormat](FormatChange &formatChange)
-		{
-			formatChange.SetMediaTimestampInfo(MediaTimestampInfo(false, steady_clock::duration::zero()));
-			formatChange.SetTargetOutputTimestamp(steady_clock::now());
-			formatChange.SetStreamFormat(streamFormat);
-		}
-	);
+	{
+		FormatChange formatChange;
+		formatChange.SetMediaTimestampInfo(MediaTimestampInfo(false, steady_clock::duration::zero()));
+		formatChange.SetTargetOutputTimestamp(steady_clock::now());
+		formatChange.SetStreamFormat(streamFormat);
+
+		stream->Write(move(formatChange));
+	}
 
 	const auto frameFormat = streamFormat.get().GetFrameFormat();
-	const size_t buffersCount = stream->GetBuffersCount(frameFormat);
+	const size_t buffersCount = mBuffersCount;
 	unique_ptr<v4l2_buffer[]> buffers = make_unique<v4l2_buffer[]>(buffersCount);
+
+	BufferPool planeBufferPool;
+
+	vector<MmappedMemory> memories;
+	memories.reserve(buffersCount);
 
 	v4l2_requestbuffers request;
 
 	memset(&request, 0, sizeof(request));
-	request.count = buffersCount;
+	request.count = buffersCount;	// TODO: V4L may return fewer or more buffers, handle this!
 	request.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 	request.memory = V4L2_MEMORY_MMAP;
 
@@ -821,40 +850,35 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 	dequedBufferV4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 	dequedBufferV4l.memory = V4L2_MEMORY_MMAP;
 
+	for (size_t bufferIndex = 0; bufferIndex < buffersCount; ++bufferIndex)
 	{
-		size_t bufferIndex;
+		auto &bufferV4l = buffers[bufferIndex];
 
-		while (stream->Allocate(frameFormat, bufferIndex))
-		{
-			auto &bufferV4l = buffers[bufferIndex];
+		memset(&bufferV4l, 0, sizeof(bufferV4l));
+		bufferV4l = dequedBufferV4l;
+		bufferV4l.index = bufferIndex;
+		bufferV4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+		bufferV4l.memory = V4L2_MEMORY_MMAP;
 
-			memset(&bufferV4l, 0, sizeof(bufferV4l));
-			bufferV4l = dequedBufferV4l;
-			bufferV4l.index = bufferIndex;
-			bufferV4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-			bufferV4l.memory = V4L2_MEMORY_MMAP;
+		V4lIoctl(mFd, VIDIOC_QUERYBUF, &bufferV4l);
 
-			V4lIoctl(mFd, VIDIOC_QUERYBUF, &bufferV4l);
+		const size_t memSize = bufferV4l.length;
+		void *const memData =
+			mmap
+			(
+				nullptr, memSize,
+				PROT_READ | PROT_WRITE,
+				MAP_SHARED,
+				mFd,
+				bufferV4l.m.offset
+			);
 
-			const size_t memSize = bufferV4l.length;
-			void *const memData =
-				mmap
-				(
-					nullptr, memSize,
-					PROT_READ | PROT_WRITE,
-					MAP_SHARED,
-					mFd,
-					bufferV4l.m.offset
-				);
+		if (memData == MAP_FAILED)
+			throw runtime_error("Memory Mapping failed.");
 
-			if (memData == MAP_FAILED)
-				throw runtime_error("Memory Mapping failed.");
+		memories.emplace_back(memData, memSize);
 
-			auto &plane = stream->GetBuffer<Frame>(frameFormat, bufferIndex).GetBuffer().GetPlane(0);
-			plane.InitializeData(detail::Memory(memData, memSize, [](byte *data, size_t size) { munmap(data, size); }));
-
-			Queue(buffers[bufferIndex]);
-		}
+		Queue(buffers[bufferIndex]);
 	}
 
 	// The argument taken by VIDIOC_STREAMON is undocumented, but examples seem to use a V4L buffer type.
@@ -871,23 +895,19 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 
 	while (mContinueStreaming)
 	{
-		// queue buffers released by readers
-		{
-			size_t bufferIndex;
-
-			while (mContinueStreaming && stream->Allocate(frameFormat, bufferIndex))
-				Queue(buffers[bufferIndex]);
-		}
-
 		// dequeue buffers for writer to produce
-		while (mContinueStreaming && Dequeue(dequedBufferV4l))
+		while (mContinueStreaming and Dequeue(dequedBufferV4l))
 		{
 			const size_t bufferIndex = dequedBufferV4l.index;
-			auto &buffer = stream->GetBuffer<Frame>(frameFormat, bufferIndex);
 			auto &bufferV4l = buffers[bufferIndex];
+			auto &memory = memories[bufferIndex];
 			bufferV4l = dequedBufferV4l;
 
-			buffer.GetBuffer().GetPlane(0).SetDataSize(bufferV4l.bytesused);
+			Frame frame(frameFormat);
+
+			auto &planeBuffer = frame.GetImage().GetPlane(0).Buffer;
+			planeBuffer = planeBufferPool.Allocate(bufferV4l.bytesused);
+			copy(memory.Data, memory.Data + bufferV4l.bytesused, planeBuffer.data());
 
 			if (bufferV4l.field != V4L2_FIELD_NONE)
 				throw logic_error("Interlaced Formats not yet supported.");
@@ -903,8 +923,8 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 						steady_clock::duration timestamp = seconds(timestampTimespec.tv_sec) + microseconds(timestampTimespec.tv_usec);
 						const auto monotonicDelta = timestamp - monotonicStart;
 
-						buffer.SetMediaTimestampInfo(false, monotonicDelta);
-						buffer.SetTargetOutputTimestamp(outputStart + monotonicDelta);
+						frame.SetMediaTimestampInfo(false, monotonicDelta);
+						frame.SetTargetOutputTimestamp(outputStart + monotonicDelta);
 					}
 						break;
 					case V4L2_BUF_FLAG_TSTAMP_SRC_SOE:
@@ -916,8 +936,8 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 						steady_clock::duration timestamp = seconds(timestampTimespec.tv_sec) + microseconds(timestampTimespec.tv_usec);
 						const auto monotonicDelta = timestamp - monotonicStart;
 
-						buffer.SetMediaTimestampInfo(false, monotonicDelta);
-						buffer.SetTargetOutputTimestamp(outputStart + monotonicDelta);
+						frame.SetMediaTimestampInfo(false, monotonicDelta);
+						frame.SetTargetOutputTimestamp(outputStart + monotonicDelta);
 					}
 						break;
 					default:
@@ -928,7 +948,10 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 			else
 				throw logic_error("Requires frame timestamp.");
 
-			stream->Produce(frameFormat, bufferIndex);
+			stream->Write(move(frame));
+
+			// requeue buffer
+			Queue(buffers[bufferIndex]);
 		}
 	}
 
@@ -942,15 +965,13 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 			monotonicStart;
 	}
 
-	stream->Write<EndOfStream>
-	(
-		EndOfStream::Format(),
-		[outputStart, endMonotonicDelta](EndOfStream &eos)
-		{
-			eos.SetMediaTimestampInfo(false, endMonotonicDelta);
-			eos.SetTargetOutputTimestamp(outputStart + endMonotonicDelta);
-		}
-	);
+	{
+		EndOfStream eos;
+		eos.SetMediaTimestampInfo(false, endMonotonicDelta);
+		eos.SetTargetOutputTimestamp(outputStart + endMonotonicDelta);
+
+		stream->Write(move(eos));
+	}
 
 	check(V4lIoctl(mFd, VIDIOC_STREAMOFF, &streamArg));
 }

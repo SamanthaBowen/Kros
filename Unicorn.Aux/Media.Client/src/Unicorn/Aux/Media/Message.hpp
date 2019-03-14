@@ -2,9 +2,11 @@
 #define Unicorn_Aux_Media_Message_hpp
 
 #include <chrono>
+#include <Unicorn/Utils/cloneable.hpp>
+#include <Unicorn/Utils/Poly/poly_flyweight.hpp>
 
-#include "MessageFormat.hpp"
 #include "MediaTimestampInfo.hpp"
+#include "MessageFormat.hpp"
 
 namespace Unicorn::Aux::Media
 {
@@ -13,7 +15,8 @@ namespace Unicorn::Aux::Media
 		class Pipe;
 	}
 
-	class Message
+	class Message :
+		public Utils::cloneable<Message>
 	{
 		friend detail::Pipe;
 
@@ -58,14 +61,16 @@ namespace Unicorn::Aux::Media
 
 			// TODO: Real Timestamp (i.e. UTC/TAI)
 			// TODO: Frame Exposure Timing Information
+		protected:
+			Message() = default;
+			Message(const Message &other) = default;
+			Message(Message &&other) = default;
 		private:
 			MediaTimestampInfo mMediaTimestampInfo;
 			std::chrono::steady_clock::time_point mTargetOutputTimestamp;
 			std::chrono::steady_clock::time_point mOutputTimestamp;
 
 			virtual Utils::poly_flyweight<MessageFormat> GetFormatImpl() const = 0;
-			virtual void AssignUnchecked(const Message &rhs) = 0;
-			virtual void AssignUnchecked(Message &&rhs) = 0;
 
 			void SetOutputTimestamp(std::chrono::steady_clock::time_point timestamp);
 	};

@@ -5,7 +5,7 @@
 #include <Unicorn/Utils/Poly/poly_flyweight.hpp>
 
 #include "Unicorn/Aux/Media/Message.hpp"
-#include "Buffer.hpp"
+#include "Image.hpp"
 #include "FrameFormat.hpp"
 
 namespace Unicorn::Aux::Media::Video
@@ -17,34 +17,35 @@ namespace Unicorn::Aux::Media::Video
 			using Format = FrameFormat;
 			static constexpr const Element Element = Element::Video;
 
-			Frame(const Frame &other);
-			Frame(Frame &&other);
+			Frame(const Frame &other) = default;
+			Frame(Frame &&other) = default;
 			Frame(const Utils::poly_flyweight<Format> &format);
 
-			Frame &operator =(const Frame &frame);
-			Frame &operator =(Frame &&frame);
+			Frame &operator =(const Frame &frame) = default;
+			Frame &operator =(Frame &&frame) = default;
+
+			virtual Message *clone() const& override;
+			virtual Message *clone() && override;
 
 			const Utils::poly_flyweight<Format> &GetFormat() const;
 			// TODO: Map from Stereoscopic (and Free Viewpoint?) Channel to Buffer (e.g. Mono Buffer, Stereo Left Buffer)
-			Buffer &GetBuffer();
-			const Buffer &GetBuffer() const;
+			Image &GetImage();
+			const Image &GetImage() const;
 		private:
 			Utils::poly_flyweight<Format> mFormat;
-			Buffer mBuffer;
+			Image mImage;
 
 			virtual Utils::poly_flyweight<MessageFormat> GetFormatImpl() const override final;
-			virtual void AssignUnchecked(const Message &rhs) override;
-			virtual void AssignUnchecked(Message &&rhs) override;
 	};
 
-	inline void Frame::AssignUnchecked(const Message &rhs)
+	inline Message *Frame::clone() const&
 	{
-		*this = static_cast<const Frame &>(rhs);
+		return new Frame(*this);
 	}
 
-	inline void Frame::AssignUnchecked(Message &&rhs)
+	inline Message *Frame::clone() &&
 	{
-		*this = std::move(static_cast<Frame &>(rhs));
+		return new Frame(std::move(*this));
 	}
 
 	inline const Utils::poly_flyweight<Frame::Format> &Frame::GetFormat() const
@@ -57,14 +58,14 @@ namespace Unicorn::Aux::Media::Video
 		return GetFormat();
 	}
 
-	inline Buffer &Frame::GetBuffer()
+	inline Image &Frame::GetImage()
 	{
-		return mBuffer;
+		return mImage;
 	}
 
-	inline const Buffer &Frame::GetBuffer() const
+	inline const Image &Frame::GetImage() const
 	{
-		return mBuffer;
+		return mImage;
 	}
 }
 

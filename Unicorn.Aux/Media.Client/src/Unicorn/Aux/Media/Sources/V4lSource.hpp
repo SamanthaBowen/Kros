@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Media_V4lSource_hpp
-#define Unicorn_Aux_Media_V4lSource_hpp
+#ifndef Unicorn_Aux_Media_Sources_V4lSource_hpp
+#define Unicorn_Aux_Media_Sources_V4lSource_hpp
 
 #include <atomic>
 #include <filesystem>
@@ -12,8 +12,8 @@
 #include <Unicorn/Utils/Poly/poly_variant.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
-#include "Source.hpp"
-#include "Video/VideoFormat.hpp"
+#include "Unicorn/Aux/Media/Source.hpp"
+#include "Unicorn/Aux/Media/Video/VideoFormat.hpp"
 
 extern "C"
 {
@@ -26,7 +26,7 @@ extern "C"
 	struct v4l2_query_ext_ctrl;
 }
 
-namespace Unicorn::Aux::Media
+namespace Unicorn::Aux::Media::Sources
 {
 	class V4lSource :
 		public Source
@@ -191,6 +191,8 @@ namespace Unicorn::Aux::Media
 
 			int mFd;
 
+			size_t mBuffersCount;
+
 			// Capabilities
 			Utils::Text::utf8 mDriverName;
 			// TODO: ? mDriverVersion;
@@ -322,7 +324,7 @@ namespace Unicorn::Aux::Media
 	class V4lSource::Control<int32_t, void> :
 		private ControlBase
 	{
-		friend Media::V4lSource;
+		friend V4lSource;
 
 		public:
 			int32_t GetMinimum() const;
@@ -343,7 +345,7 @@ namespace Unicorn::Aux::Media
 	class V4lSource::Control<bool, void> :
 		private ControlBase
 	{
-		friend Media::V4lSource;
+		friend V4lSource;
 
 		public:
 			bool GetDefaultValue() const;
@@ -361,7 +363,7 @@ namespace Unicorn::Aux::Media
 	class V4lSource::Control<std::bitset<N>, void> :
 		private ControlBase
 	{
-		friend Media::V4lSource;
+		friend V4lSource;
 
 		public:
 			std::bitset<N> GetDefaultValue() const;
@@ -379,7 +381,7 @@ namespace Unicorn::Aux::Media
 	class V4lSource::Control<std::string, void> :
 		private ControlBase
 	{
-		friend Media::V4lSource;
+		friend V4lSource;
 
 		public:
 			uint32_t GetMinimumLength() const;
@@ -399,7 +401,7 @@ namespace Unicorn::Aux::Media
 	class V4lSource::Control<T, std::enable_if_t<std::is_enum_v<T>>> :
 		private ControlBase
 	{
-		friend Media::V4lSource;
+		friend V4lSource;
 
 		public:
 			T GetDefaultValue() const;

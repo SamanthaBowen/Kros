@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Media_Video_BufferEncoding_hpp
-#define Unicorn_Aux_Media_Video_BufferEncoding_hpp
+#ifndef Unicorn_Aux_Media_Video_ImageEncoding_hpp
+#define Unicorn_Aux_Media_Video_ImageEncoding_hpp
 
 #include <stdexcept>
 
@@ -19,11 +19,11 @@ namespace Unicorn::Aux::Media::Video
 	}
 
 	/*!
-		\brief An intraframe encoding scheme that can either be used for whole frames for interlaced fields.
+		\brief An image encoding scheme that can either be used for whole frames for interlaced fields.
 
 		Values match conventional FourCC values.
 	*/
-	enum class BufferEncoding :
+	enum class ImageEncoding :
 		uint32_t
 	{
 		// YUV Formats
@@ -39,10 +39,10 @@ namespace Unicorn::Aux::Media::Video
 		Mjpeg	= GetFourccCode("MPJG"),	//!< \brief Motion JPEG
 	};
 
-	enum class RgbBufferEncoding :
+	enum class RgbImageEncoding :
 		uint32_t
 	{
-		B8G8R8	= uint32_t(BufferEncoding::B8G8R8),
+		B8G8R8	= uint32_t(ImageEncoding::B8G8R8),
 	};
 }
 

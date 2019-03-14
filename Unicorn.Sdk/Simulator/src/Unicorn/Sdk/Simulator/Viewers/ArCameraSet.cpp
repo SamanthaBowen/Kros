@@ -7,6 +7,7 @@
 #include <opencv2/videoio.hpp>
 #include <opencv2/calib3d.hpp>
 
+#include <Unicorn/Aux/Media/Filters/Queue.hpp>
 #include <Unicorn/Aux/Media/Video/Codecs/OpencvCodec.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
 
@@ -133,7 +134,10 @@ void ArCameraSet::OpenCameraStream(const unique_ptr<ArCamera> &camera)
 			(
 				make_shared<OpencvCodec>()->Connect
 				(
-					camera->mVideoSource
+					make_shared<Filters::Queue>(4, Filters::QueueFilledBehavior::DropOldest)->Connect
+					(
+						camera->mVideoSource
+					)
 				)
 			).Open();
 	}

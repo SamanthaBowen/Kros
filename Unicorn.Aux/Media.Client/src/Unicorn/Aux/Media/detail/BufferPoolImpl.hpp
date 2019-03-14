@@ -25,6 +25,7 @@ namespace Unicorn::Aux::Media::detail
 
 			boost::lockfree::queue<std::byte*> mBuffers;
 			std::atomic_size_t mBufferCapacity;
+			size_t mBuffersCount;
 	};
 }
 

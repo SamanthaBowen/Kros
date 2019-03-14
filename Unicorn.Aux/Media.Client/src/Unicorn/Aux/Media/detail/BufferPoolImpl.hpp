@@ -18,6 +18,7 @@ namespace Unicorn::Aux::Media::detail
 			// TODO: Document that Allocate should only be called from a single thread, but that Free is supposed to be thread-safe.
 
 			size_t GetBufferCapacity() const;
+			void SetBufferCapacity(size_t bufferCapacity);
 			std::unique_ptr<std::byte[]> Allocate(size_t size);
 			void Free(std::unique_ptr<std::byte[]> buffer, size_t capacity);
 		private:

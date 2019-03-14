@@ -6,6 +6,11 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief Similar to weak_ptr<T>, but it can be hashed like a regular pointer can be.
+
+		\tparam T The element type.
+	*/
 	template <typename T>
 	class hashable_weak_ptr
 	{

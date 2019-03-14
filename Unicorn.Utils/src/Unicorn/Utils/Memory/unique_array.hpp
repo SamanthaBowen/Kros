@@ -5,6 +5,11 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief Similar to unique_ptr<T[]>, but it keeps track of the array size.
+
+		\tparam T The element type.
+	*/
 	template <typename T>
 	class unique_array
 	{

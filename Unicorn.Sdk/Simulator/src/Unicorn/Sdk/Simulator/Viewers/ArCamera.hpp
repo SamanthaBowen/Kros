@@ -54,11 +54,14 @@ namespace Unicorn::Sdk::Simulator
 			public:
 				using Angle = boost::units::quantity<boost::units::si::plane_angle>;
 				using Density = decltype(1.0 / std::declval<Angle>());
+				using Duration = boost::units::quantity<boost::units::si::time>;
 
 				using Orientation = CameraOrientation;
 
 				const CameraInfo &GetInfo() const;
 				const boost::qvm::vec<size_t, 2> &GetResolution() const;
+
+				Duration GetLatency() const;
 
 				void Update();
 				void PrepareForRendering(bool overlayVisible);
@@ -69,7 +72,8 @@ namespace Unicorn::Sdk::Simulator
 				// TODO: Use ICC Profile
 				//std::unique_ptr<cv::VideoCapture> mVideo;
 				Aux::Media::Sources::V4lSource mVideoSource;
-				Aux::Media::Filters::Gauge mVideoGauge;
+				Aux::Media::Filters::Gauge mVideoPreFilterGauge;
+				Aux::Media::Filters::Gauge mVideoPostFilterGauge;
 				std::unique_ptr<Aux::Media::InStream> mVideoInput;
 				Aux::Media::Video::ImageEncoding mColorEncoding;
 

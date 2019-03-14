@@ -145,58 +145,55 @@ namespace Unicorn::Utils::Text::detail
 
 #include "Unicorn/Utils/Text/any_text_iterator.hpp"
 
-template <typename Text>
-inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::detail::te_any_text_impl<Text>::begin() const
+namespace Unicorn::Utils::Text::detail
 {
-	return mText->begin();
-}
+	template <typename Text>
+	inline any_text_iterator te_any_text_impl<Text>::begin() const
+	{
+		return mText->begin();
+	}
 
-template <typename Text>
-inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::detail::te_any_text_impl<Text>::end() const
-{
-	return mText->end();
-}
+	template <typename Text>
+	inline any_text_iterator te_any_text_impl<Text>::end() const
+	{
+		return mText->end();
+	}
 
-template <typename Text>
-inline
-Unicorn::Utils::Text::any_text
-Unicorn::Utils::Text::detail::te_any_text_impl<Text>::substr(const any_text_iterator &first, const any_text_iterator &last)
-const
-{
-	return mText->substr(first.any_cast<typename Text::text_iterator>(), last.any_cast<typename Text::text_iterator>());
-}
+	template <typename Text>
+	inline any_text te_any_text_impl<Text>::substr(const any_text_iterator &first, const any_text_iterator &last) const
+	{
+		return mText->substr(first.any_cast<typename Text::text_iterator>(), last.any_cast<typename Text::text_iterator>());
+	}
 
-template <typename Text>
-inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::detail::te_any_text_impl<Text>::insert(const any_text_iterator &itr, const any_text &text)
-{
-	return mText->insert(itr.any_cast<typename Text::text_iterator>(), text);
-}
+	template <typename Text>
+	inline any_text_iterator te_any_text_impl<Text>::insert(const any_text_iterator &itr, const any_text &text)
+	{
+		return mText->insert(itr.any_cast<typename Text::text_iterator>(), text);
+	}
 
-template <typename Text>
-inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::detail::te_any_text_impl<Text>::erase(const any_text_iterator &first, const any_text_iterator &last)
-{
-	return mText->erase(first.any_cast<typename Text::text_iterator>(), last.any_cast<typename Text::text_iterator>());
-}
+	template <typename Text>
+	inline any_text_iterator te_any_text_impl<Text>::erase(const any_text_iterator &first, const any_text_iterator &last)
+	{
+		return mText->erase(first.any_cast<typename Text::text_iterator>(), last.any_cast<typename Text::text_iterator>());
+	}
 
-template <typename Text>
-inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::detail::te_any_text_impl<const Text>::begin() const
-{
-	return mText->begin();
-}
+	template <typename Text>
+	inline any_text_iterator te_any_text_impl<const Text>::begin() const
+	{
+		return mText->begin();
+	}
 
-template <typename Text>
-inline Unicorn::Utils::Text::any_text_iterator Unicorn::Utils::Text::detail::te_any_text_impl<const Text>::end() const
-{
-	return mText->end();
-}
+	template <typename Text>
+	inline any_text_iterator te_any_text_impl<const Text>::end() const
+	{
+		return mText->end();
+	}
 
-template <typename Text>
-inline
-Unicorn::Utils::Text::any_text
-Unicorn::Utils::Text::detail::te_any_text_impl<const Text>::substr(const any_text_iterator &first, const any_text_iterator &last)
-const
-{
-	return mText->substr(first.any_cast<typename Text::text_iterator>(), last.any_cast<typename Text::text_iterator>());
+	template <typename Text>
+	inline any_text te_any_text_impl<const Text>::substr(const any_text_iterator &first, const any_text_iterator &last) const
+	{
+		return mText->substr(first.any_cast<typename Text::text_iterator>(), last.any_cast<typename Text::text_iterator>());
+	}
 }
 
 #endif

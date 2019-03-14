@@ -5,6 +5,8 @@
 
 namespace Unicorn::Utils
 {
+	// TODO: Why is array_view not just a type alias for array_proxy?
+
 	template <typename T>
 	class array_view :
 		public array_proxy<const T>

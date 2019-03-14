@@ -130,13 +130,13 @@ void ArCameraSet::OpenCameraStream(const unique_ptr<ArCamera> &camera)
 	if (camera)
 	{
 		camera->mVideoInput =
-			camera->mVideoGauge.Connect
+			camera->mVideoPostFilterGauge.Connect
 			(
 				make_shared<OpencvCodec>()->Connect
 				(
 					make_shared<Filters::Queue>(4, Filters::QueueFilledBehavior::DropOldest)->Connect
 					(
-						camera->mVideoSource
+						camera->mVideoPreFilterGauge.Connect(camera->mVideoSource)
 					)
 				)
 			).Open();
@@ -149,11 +149,11 @@ ArCameraSet::Frequency ArCameraSet::GetPossibleFramerate() const
 		Frequency::from_value(numeric_limits<double>::infinity());
 
 	if (mMono)
-		framerate = min(framerate, mMono->mVideoGauge.GetVideoFrameRate());
+		framerate = min(framerate, mMono->mVideoPostFilterGauge.GetVideoFrameRate());
 	if (mLeft)
-		framerate = min(framerate, mLeft->mVideoGauge.GetVideoFrameRate());
+		framerate = min(framerate, mLeft->mVideoPostFilterGauge.GetVideoFrameRate());
 	if (mRight)
-		framerate = min(framerate, mRight->mVideoGauge.GetVideoFrameRate());
+		framerate = min(framerate, mRight->mVideoPostFilterGauge.GetVideoFrameRate());
 
 	return framerate;
 }
@@ -169,11 +169,11 @@ ArCameraSet::Duration ArCameraSet::GetLatency() const
 		Duration::from_value(0);
 
 	if (mMono)
-		latency = max(latency, mMono->mVideoGauge.GetVideoLatency());
+		latency = max(latency, mMono->GetLatency());
 	if (mLeft)
-		latency = max(latency, mLeft->mVideoGauge.GetVideoLatency());
+		latency = max(latency, mLeft->GetLatency());
 	if (mRight)
-		latency = max(latency, mRight->mVideoGauge.GetVideoLatency());
+		latency = max(latency, mRight->GetLatency());
 
 	return latency;
 }

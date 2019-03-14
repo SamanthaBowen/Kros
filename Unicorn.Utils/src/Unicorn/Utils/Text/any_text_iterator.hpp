@@ -101,24 +101,27 @@ namespace Unicorn::Utils::Text
 #include "any_text.hpp"
 #include "detail/te_any_text_iterator_impl.hpp"
 
-template <typename TextIter, typename... Args>
-inline
-std::unique_ptr<Unicorn::Utils::Text::detail::te_any_text_iterator_impl<typename std::decay<TextIter>::type>>
-Unicorn::Utils::Text::any_text_iterator::MakeImplementation(Args &&... args)
+namespace Unicorn::Utils::Text
 {
-	return std::make_unique<detail::te_any_text_iterator_impl<typename std::decay<TextIter>::type>>(std::forward<Args>(args)...);
-}
+	template <typename TextIter, typename... Args>
+	inline
+	std::unique_ptr<detail::te_any_text_iterator_impl<typename std::decay<TextIter>::type>>
+	any_text_iterator::MakeImplementation(Args &&... args)
+	{
+		return std::make_unique<detail::te_any_text_iterator_impl<typename std::decay<TextIter>::type>>(std::forward<Args>(args)...);
+	}
 
-template <typename TextIter>
-TextIter &Unicorn::Utils::Text::any_text_iterator::any_cast()
-{
-	return static_cast<detail::te_any_text_iterator_impl<TextIter>&>(*mImpl).mIter;
-}
+	template <typename TextIter>
+	TextIter &any_text_iterator::any_cast()
+	{
+		return static_cast<detail::te_any_text_iterator_impl<TextIter>&>(*mImpl).mIter;
+	}
 
-template <typename TextIter>
-const TextIter &Unicorn::Utils::Text::any_text_iterator::any_cast() const
-{
-	return static_cast<const detail::te_any_text_iterator_impl<TextIter>&>(*mImpl).mIter;
+	template <typename TextIter>
+	const TextIter &any_text_iterator::any_cast() const
+	{
+		return static_cast<const detail::te_any_text_iterator_impl<TextIter>&>(*mImpl).mIter;
+	}
 }
 
 #endif

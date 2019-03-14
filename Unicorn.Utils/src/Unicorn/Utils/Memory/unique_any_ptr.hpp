@@ -5,6 +5,9 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief Similar to unique_ptr, but it can hold an object of any type.
+	*/
 	class unique_any_ptr
 	{
 		public:

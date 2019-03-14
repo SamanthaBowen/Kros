@@ -150,10 +150,10 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 		!TrySetFormats
 		(
 			mVideoSource,
-			VideoMjpegFormat(1920, 1080, 60)
-			//VideoMjpegFormat(1280, 720, 60),
+			VideoMjpegFormat(1920, 1080, 60),
+			VideoMjpegFormat(1280, 720, 60),
 			//VideoMjpegFormat(1920, 1080, 30),
-			//VideoMjpegFormat(1280, 720, 30),
+			VideoMjpegFormat(1280, 720, 30)
 			//VideoMjpegFormat(1920, 1080),
 			//VideoMjpegFormat(1280, 720),
 			//VideoMjpegFormat(612, 460)
@@ -242,6 +242,11 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 	mTextureDepth.GetOpencvUMat() = cv::Scalar(0);
 
 	UpdateUndistortRectifyMap();
+}
+
+ArCamera::Duration ArCamera::GetLatency() const
+{
+	return mVideoPostFilterGauge.GetVideoLatency() - mVideoPreFilterGauge.GetVideoLatency();
 }
 
 void ArCamera::SetupOverlay()

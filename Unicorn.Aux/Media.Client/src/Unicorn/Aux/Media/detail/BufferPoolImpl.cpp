@@ -1,7 +1,5 @@
 #include "BufferPoolImpl.hpp"
 
-#include <iostream>
-
 using namespace std;
 using namespace Unicorn::Aux::Media::detail;
 
@@ -28,18 +26,21 @@ size_t BufferPoolImpl::GetBufferCapacity() const
 	return mBufferCapacity;
 }
 
+void BufferPoolImpl::SetBufferCapacity(size_t bufferCapacity)
+{
+	{
+		auto lock = unique_lock(mCapacityMutex);
+		mBufferCapacity = bufferCapacity;
+	}
+
+	mBuffers.consume_all([](byte *buffer) {});
+	mBuffersCount = 0;
+}
+
 unique_ptr<byte[]> BufferPoolImpl::Allocate(size_t size)
 {
 	if (mBufferCapacity < size)
-	{
-		{
-			auto lock = unique_lock(mCapacityMutex);
-			mBufferCapacity = size;
-		}
-
-		mBuffers.consume_all([](byte *buffer) {});
-		mBuffersCount = 0;
-	}
+		SetBufferCapacity(size);
 
 	if (mBuffers.empty())
 	{
@@ -47,7 +48,6 @@ unique_ptr<byte[]> BufferPoolImpl::Allocate(size_t size)
 			throw logic_error("Unabled to Enqueue New Buffer");
 
 		++mBuffersCount;
-		cerr << "Buffer Pool now has " << mBuffersCount << " buffers." << endl;
 	}
 
 	byte *buffer;

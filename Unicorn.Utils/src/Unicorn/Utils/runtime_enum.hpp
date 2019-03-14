@@ -14,6 +14,13 @@ namespace Unicorn::Utils
 	template <typename T>
 	class runtime_enum_value;
 
+	/*!
+		\brief Represents an enum type created at runtime.
+
+		Allows enum types to be created at runtime.
+
+		\tparam T The underlying value type (similar to how a real enum has an underlying value type).
+	*/
 	template <typename T>
 	class runtime_enum
 	{
@@ -38,6 +45,11 @@ namespace Unicorn::Utils
 			std::map<underlying_type, const value_impl*> mValuesByValue;
 	};
 
+	/*!
+		\brief Represents a possible value of an enum type created at runtime.
+
+		\tparam T The underlying value type (similar to how a real enum has an underlying value type).
+	*/
 	template <typename T>
 	class runtime_enum_value
 	{

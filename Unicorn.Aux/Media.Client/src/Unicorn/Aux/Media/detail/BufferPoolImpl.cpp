@@ -4,7 +4,8 @@ using namespace std;
 using namespace Unicorn::Aux::Media::detail;
 
 BufferPoolImpl::BufferPoolImpl() :
-	mBuffers(1)
+	mBuffers(1),
+	mBufferCapacity(0)
 {
 }
 

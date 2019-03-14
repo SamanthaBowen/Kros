@@ -32,9 +32,6 @@ ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 	mMono(CreateCameraUnowned(mInfo->GetMonoPlacement())),
 	mLeft(CreateCameraUnowned(mInfo->GetLeftPlacement())),
 	mRight(CreateCameraUnowned(mInfo->GetRightPlacement())),
-	mFrameGrabbedMono(!mMono),
-	mFrameGrabbedLeft(!mLeft),
-	mFrameGrabbedRight(!mRight),
 	mFrameReady(false),
 	mFramerateActualInHz(0),
 	mIsDestructing(false)
@@ -132,10 +129,13 @@ void ArCameraSet::OpenCameraStream(const unique_ptr<ArCamera> &camera)
 	if (camera)
 	{
 		camera->mVideoInput =
-			camera->mVideoGauge.OpenRead
+			camera->mVideoGauge.Connect
 			(
-				make_shared<OpencvCodec>()->OpenRead(camera->mVideoSource.OpenRead())
-			);
+				make_shared<OpencvCodec>()->Connect
+				(
+					camera->mVideoSource
+				)
+			).Open();
 	}
 }
 
@@ -181,16 +181,16 @@ void ArCameraSet::SetCalibrationHandler(function<bool(ArCamera &camera, cv::UMat
 
 void ArCameraSet::GrabAndRetrieveFrame()
 {
-	if (mMono and !mFrameGrabbedMono)
-		mFrameGrabbedMono = mMono->Grab();
+	bool frameGrabbed = true;
 
-	if (mLeft and !mFrameGrabbedLeft)
-		mFrameGrabbedLeft = mLeft->Grab();
+	if (mMono)
+		frameGrabbed &= mMono->Grab();
+	if (mLeft)
+		frameGrabbed &= mLeft->Grab();
+	if (mRight)
+		frameGrabbed &= mRight->Grab();
 
-	if (mRight and !mFrameGrabbedRight)
-		mFrameGrabbedRight = mRight->Grab();
-
-	if (mFrameGrabbedMono and mFrameGrabbedLeft and mFrameGrabbedRight)
+	if (frameGrabbed)
 	{
 		while (mFrameReady)
 			;
@@ -198,22 +198,11 @@ void ArCameraSet::GrabAndRetrieveFrame()
 		//auto lock = unique_lock(mRetrievedFrameMutex);
 
 		if (mMono)
-		{
 			mMono->Retrieve();
-			mFrameGrabbedMono = false;
-		}
-
 		if (mLeft)
-		{
 			mLeft->Retrieve();
-			mFrameGrabbedLeft = false;
-		}
-		
 		if (mRight)
-		{
 			mRight->Retrieve();
-			mFrameGrabbedRight = false;
-		}
 
 		cv::ocl::finish();
 

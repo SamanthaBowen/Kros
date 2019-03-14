@@ -9,9 +9,10 @@
 #include <opencv2/core.hpp>
 #include <opencv2/videoio.hpp>
 
-#include <Unicorn/Aux/Media/Gauge.hpp>
-#include <Unicorn/Aux/Media/V4lSource.hpp>
-#include <Unicorn/Aux/Media/Video/BufferEncoding.hpp>
+#include <Unicorn/Aux/Media/Video/ImageEncoding.hpp>
+#include <Unicorn/Aux/Media/Filters/Gauge.hpp>
+#include <Unicorn/Aux/Media/Sources/V4lSource.hpp>
+
 #include <Unicorn/Xr/MovableEntity.hpp>
 
 #include "Unicorn/Sdk/Simulator/CameraInfo.hpp"
@@ -67,10 +68,10 @@ namespace Unicorn::Sdk::Simulator
 				std::unique_ptr<CameraInfo> mInfo;
 				// TODO: Use ICC Profile
 				//std::unique_ptr<cv::VideoCapture> mVideo;
-				Aux::Media::V4lSource mVideoSource;
-				Aux::Media::Gauge mVideoGauge;
+				Aux::Media::Sources::V4lSource mVideoSource;
+				Aux::Media::Filters::Gauge mVideoGauge;
 				std::unique_ptr<Aux::Media::InStream> mVideoInput;
-				Aux::Media::Video::BufferEncoding mColorEncoding;
+				Aux::Media::Video::ImageEncoding mColorEncoding;
 
 				// TODO: Optionally share raw and distorted to save space.
 				//std::shared_ptr<cv::UMat> mFrameRaw;

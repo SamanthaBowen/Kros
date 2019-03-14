@@ -10,7 +10,6 @@
 #include <boost/units/systems/si/frequency.hpp>
 #include <boost/units/systems/si/time.hpp>
 
-#include <Unicorn/Aux/Media/InputSyncronizer.hpp>
 #include <Unicorn/Xr/MovableEntity.hpp>
 
 #include "ArCamera.hpp"
@@ -51,9 +50,6 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::unique_ptr<ArCamera> mLeft;
 			std::unique_ptr<ArCamera> mRight;
 
-			bool mFrameGrabbedMono;
-			bool mFrameGrabbedLeft;
-			bool mFrameGrabbedRight;
 			std::atomic_bool mFrameReady;
 			
 			std::atomic<double> mFramerateActualInHz;

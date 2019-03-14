@@ -16,8 +16,11 @@
 #include <OgrePass.h>
 
 #include <Unicorn/Aux/Graphics/Colors/Bgr.hpp>
+
+#include <Unicorn/Aux/Media/Control/EndOfStream.hpp>
 #include <Unicorn/Aux/Media/Video/Frame.hpp>
 #include <Unicorn/Aux/Media/Video/IntraframeFormat.hpp>
+
 #include <Unicorn/Xr/detail/Parts/Proxy.hpp>
 
 #include "Unicorn/Sdk/Simulator/CameraInfo.hpp"
@@ -36,8 +39,12 @@ using namespace boost::units;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Aux::Graphics::Colors;
+
 using namespace Unicorn::Aux::Media;
+using namespace Unicorn::Aux::Media::Control;
 using namespace Unicorn::Aux::Media::Video;
+using namespace Unicorn::Aux::Media::Sources;
+
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Parts;
 
@@ -155,18 +162,18 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 		throw runtime_error("Could not use any supported video format.");
 
 	//mColorEncoding = ColorEncoding(mVideo->get(cv::CAP_PROP_FOURCC));
-	mColorEncoding = BufferEncoding::B8G8R8;
+	mColorEncoding = ImageEncoding::B8G8R8;
 
 	switch (mColorEncoding)
 	{
-		case BufferEncoding::UYVY:
-		case BufferEncoding::YUYV:
+		case ImageEncoding::UYVY:
+		case ImageEncoding::YUYV:
 			//mVideo->set(cv::CAP_PROP_CONVERT_RGB, false);
 			//mFrameBgrDistorted = make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY);
 			break;
-		case BufferEncoding::Mjpeg:
-		case BufferEncoding::Jpeg:
-		case BufferEncoding::B8G8R8:
+		case ImageEncoding::Mjpeg:
+		case ImageEncoding::Jpeg:
+		case ImageEncoding::B8G8R8:
 			//mFrameBgrDistorted = mFrameRaw;
 			break;
 	}
@@ -180,7 +187,7 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 	*/
 
 	// TODO: RasterVideoFormat so we don't have to keep casting.
-	mFrameRawSize = dynamic_cast<const IntraframeFormat &>(mVideoSource.GetFormat().get()).GetFrameFormat().GetBufferFormat().GetResolution();
+	mFrameRawSize = dynamic_cast<const IntraframeFormat &>(mVideoSource.GetFormat().get()).GetFrameFormat().GetImageFormat().GetResolution();
 
 	if ((uint8_t(mInfo->GetOrientation()) % 2) == 0)
 		mFrameSize = mFrameRawSize;
@@ -344,16 +351,21 @@ bool ArCamera::Grab()
 {
 	//return mVideo->grab();
 
-	if (auto frameHandle = mVideoInput->TryReadAny())
-	{
-		if (const auto *frame = dynamic_cast<const Frame *>(frameHandle.value().get()))
-		{
-			const auto &plane = frame->GetBuffer().GetPlane(0);
+	if (!mVideoInput)
+		return false;
 
-			if (frame->GetFormat().get().GetBufferFormat().GetResolution() != mFrameRawSize)
+	while (true)
+	{
+		auto message = mVideoInput->Read();
+
+		if (auto frame = dynamic_cast<Frame *>(&*message))
+		{
+			const auto &plane = frame->GetImage().GetPlane(0);
+
+			if (frame->GetFormat().get().GetImageFormat().GetResolution() != mFrameRawSize)
 				throw runtime_error("Frame resolution does not match expectation.");
 
-			cv::Mat mat(Y(mFrameRawSize), X(mFrameRawSize), CV_8UC3, (uint8_t *)(plane.GetData()), cv::Mat::AUTO_STEP);
+			cv::Mat mat(Y(mFrameRawSize), X(mFrameRawSize), CV_8UC3, (uint8_t *)(plane.Buffer.data()), cv::Mat::AUTO_STEP);
 			mat.copyTo(*mFrameBgrDistorted);
 
 			const auto targetOutputTimestamp = frame->GetTargetOutputTimestamp();
@@ -362,6 +374,11 @@ bool ArCamera::Grab()
 			mFramerateActualInHz = 1.0/duration_cast<duration<double>>(frameInterval).count();
 
 			return true;
+		}
+		else if (const auto eos = dynamic_cast<const EndOfStream *>(&*message))
+		{
+			mVideoInput = nullptr;
+			return false;
 		}
 	}
 
@@ -376,15 +393,15 @@ bool ArCamera::Retrieve()
 	*/
 		switch (mColorEncoding)
 		{
-			case BufferEncoding::UYVY:
+			case ImageEncoding::UYVY:
 				cv::cvtColor(*mFrameBgrDistorted, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_UYVY);
 				break;
-			case BufferEncoding::YUYV:
+			case ImageEncoding::YUYV:
 				cv::cvtColor(*mFrameBgrDistorted, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_YUYV);
 				break;
-			case BufferEncoding::B8G8R8:
-			case BufferEncoding::Mjpeg:
-			case BufferEncoding::Jpeg:
+			case ImageEncoding::B8G8R8:
+			case ImageEncoding::Mjpeg:
+			case ImageEncoding::Jpeg:
 				//if (mFrameRaw != mFrameBgrDistorted)
 				//	mFrameRaw->copyTo(*mFrameBgrDistorted);
 				break;

@@ -5,6 +5,9 @@
 
 namespace Unicorn::Utils::Typetraits
 {
+	/*!
+		\brief Similar to std::underlying_type, but gives back T if T is not an enum.
+	*/
 	template <typename T, typename Enable = void>
 	struct underlying_type
 	{

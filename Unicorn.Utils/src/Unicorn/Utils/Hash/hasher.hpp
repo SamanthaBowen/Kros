@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_hasher_hpp
-#define Unicorn_Utils_hasher_hpp
+#ifndef Unicorn_Utils_Hash_hasher_hpp
+#define Unicorn_Utils_Hash_hasher_hpp
 
 #include <functional>
 #include <iterator>

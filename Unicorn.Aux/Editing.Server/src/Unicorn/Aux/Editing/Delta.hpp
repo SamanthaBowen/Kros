@@ -3,11 +3,7 @@
 
 #include <memory>
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Editing
+namespace Unicorn::Aux::Editing
 {
 	class Command;
 
@@ -19,8 +15,6 @@ namespace Editing
 			virtual void Apply() = 0;
 			virtual void Unapply() = 0;
 	};
-}
-}
 }
 
 #endif

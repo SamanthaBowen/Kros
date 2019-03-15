@@ -125,16 +125,19 @@ namespace Unicorn::Utils::Text
 
 #include "Unicorn/Utils/Text/any_text.hpp"
 
-template<typename TextIter>
-inline Unicorn::Utils::Text::any_text Unicorn::Utils::Text::detail::te_any_text_iterator_impl<TextIter>::get_character() const
+namespace Unicorn::Utils::Text::detail
 {
-	return mIter.get_character();
-}
+	template<typename TextIter>
+	inline any_text detail::te_any_text_iterator_impl<TextIter>::get_character() const
+	{
+		return mIter.get_character();
+	}
 
-template<typename TextIter>
-inline Unicorn::Utils::Text::any_text Unicorn::Utils::Text::detail::te_any_text_iterator_impl<TextIter>::get_line() const
-{
-	return mIter.get_line();
+	template<typename TextIter>
+	inline any_text detail::te_any_text_iterator_impl<TextIter>::get_line() const
+	{
+		return mIter.get_line();
+	}
 }
 
 #endif

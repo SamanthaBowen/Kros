@@ -5,6 +5,11 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief Allows for the unaligned storage of trivial types, such as primitives.
+
+		\tparam T The element type.
+	*/
 	template <typename T>
 	class unaligned
 	{

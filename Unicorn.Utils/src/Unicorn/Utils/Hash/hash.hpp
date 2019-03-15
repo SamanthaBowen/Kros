@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_hash_hpp
-#define Unicorn_Utils_hash_hpp
+#ifndef Unicorn_Utils_Hash_hash_hpp
+#define Unicorn_Utils_Hash_hash_hpp
 
 #include <boost/functional/hash.hpp>
 

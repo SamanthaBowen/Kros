@@ -20,3 +20,8 @@ poly_any<Message> InStream::Read()
 {
 	return mPipe->Read();
 }
+
+void InStream::SetConsumerForAll(function<void (poly_any<Message>)> consumerForAll)
+{
+	mPipe->SetConsumerForAll(move(consumerForAll));
+}

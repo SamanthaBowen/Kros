@@ -5,11 +5,7 @@
 
 #include "Delta.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Editing
+namespace Unicorn::Aux::Editing
 {
 	class UndoRedoHistory
 	{
@@ -23,8 +19,6 @@ namespace Editing
 			std::vector<std::unique_ptr<Delta>> mUndoStack;
 			std::vector<std::unique_ptr<Delta>> mRedoStack;
 	};
-}
-}
 }
 
 #endif

@@ -8,11 +8,7 @@
 
 #include "Clip.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Clipboards
+namespace Unicorn::Aux::Clipboards
 {
 	/*!
 		\brief A clipboard that can hold at least one Clip, an object copied by the user (e.g. copied text with Ctrl+C).
@@ -32,8 +28,6 @@ namespace Clipboards
 		private:
 			std::multiset<std::unique_ptr<Clip>, TimeCreatedLess> mClips;
 	};
-}
-}
 }
 
 #endif

@@ -107,7 +107,6 @@ namespace boost::type_erasure
 		as_param<Base, TextIter>::type erase(const Unicorn::Utils::Text::any_text_iterator &first, const Unicorn::Utils::Text::any_text_iterator &last) const;
 	};
 }
-}
 
 template <typename Text, typename TextIter>
 TextIter Unicorn::Utils::Text::Concepts::has_begin<Text>::apply(const Text &self)

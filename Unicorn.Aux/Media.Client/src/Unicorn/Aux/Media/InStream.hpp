@@ -1,6 +1,7 @@
 #ifndef Unicorn_Aux_Media_InStream_hpp
 #define Unicorn_Aux_Media_InStream_hpp
 
+#include <functional>
 #include <Unicorn/Utils/Poly/poly_any.hpp>
 
 #include "Message.hpp"
@@ -23,6 +24,7 @@ namespace Unicorn::Aux::Media
 
 		public:
 			Utils::poly_any<Message> Read();
+			void SetConsumerForAll(std::function<void (Utils::poly_any<Message>)> consumerForAll);
 		private:
 			std::shared_ptr<detail::Pipe> mPipe;
 			std::shared_ptr<Node> mOwnedSource;

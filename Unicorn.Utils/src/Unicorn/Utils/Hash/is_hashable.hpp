@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_is_std_hashable_hpp
-#define Unicorn_Utils_is_std_hashable_hpp
+#ifndef Unicorn_Utils_Hash_is_hashable_hpp
+#define Unicorn_Utils_Hash_is_hashable_hpp
 
 #include <functional>
 #include <boost/functional/hash.hpp>

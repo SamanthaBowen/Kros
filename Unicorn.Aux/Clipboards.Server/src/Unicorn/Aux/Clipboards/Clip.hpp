@@ -6,11 +6,7 @@
 #include <Unicorn/Utils/Text/any_text.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Clipboards
+namespace Unicorn::Aux::Clipboards
 {
 	class Clipboard;
 
@@ -36,8 +32,6 @@ namespace Clipboards
 	{
 		return mTimeCreated;
 	}
-}
-}
 }
 
 #endif

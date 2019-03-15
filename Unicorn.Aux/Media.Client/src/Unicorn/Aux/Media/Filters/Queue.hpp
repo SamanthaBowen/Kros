@@ -46,6 +46,8 @@ namespace Unicorn::Aux::Media::Filters
 
 			void HandleProducerThread(std::unique_ptr<InStream> stream);
 			void HandleConsumerThread(std::unique_ptr<OutStream> stream);
+
+			void Produce(Utils::poly_any<Message> newMessage);
 	};
 }
 

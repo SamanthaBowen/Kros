@@ -5,7 +5,10 @@
 
 namespace Unicorn::Utils
 {
-	// TODO: Why is array_view not just a type alias for array_proxy?
+	/*
+		TODO:	Make array_view a type alias of array_proxy and still allow casts between array_proxy<T>
+				and array_view<T> (i.e. array_proxy<const T>).
+	*/
 
 	template <typename T>
 	class array_view :

@@ -1,8 +1,13 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include "Queue.hpp"
 
 #include "Unicorn/Aux/Media/Control/EndOfStream.hpp"
 
 using namespace std;
+using namespace std::placeholders;
+using namespace Unicorn::Utils;
+
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Aux::Media::Control;
 using namespace Unicorn::Aux::Media::Filters;
@@ -33,54 +38,57 @@ void Queue::HandleOpen(unique_ptr<InStream> input, unique_ptr<OutStream> output)
 {
 	mContinueStreaming = true;
 
-	mProducerThread = thread(&Queue::HandleProducerThread, this, move(input));
+	input->SetConsumerForAll(bind(&Queue::Produce, this, _1));
+	//mProducerThread = thread(&Queue::HandleProducerThread, this, move(input));
 	mConsumerThread = thread(&Queue::HandleConsumerThread, this, move(output));
 }
 
 void Queue::HandleProducerThread(unique_ptr<InStream> stream)
 {
 	while (mContinueStreaming)
+		Produce(stream->Read());
+}
+
+void Queue::Produce(poly_any<Message> newMessage)
+{
+	size_t slotIndex;
+	bool hasSlot = false;
+
+	// TODO: Important Control Messages in general should probably have special priority anyway.
+	if (auto eos = dynamic_cast<EndOfStream*>(&*newMessage))
 	{
-		auto newMessage = stream->Read();
-		size_t slotIndex;
-		bool hasSlot = false;
+		// Ensure that we get a slot to put End of Stream in.
 
-		// TODO: Important Control Messages in general should probably have special priority anyway.
-		if (auto eos = dynamic_cast<EndOfStream*>(&*newMessage))
+		while (!(hasSlot = mSlotIndexInQueue.pop(slotIndex)))
+			;
+	}
+	else if (!(hasSlot = mSlotIndexInQueue.pop(slotIndex)))
+	{
+		switch (mFilledBehavior)
 		{
-			// Ensure that we get a slot to put End of Stream in.
-
-			while (!(hasSlot = mSlotIndexInQueue.pop(slotIndex)))
-				;
-		}
-		else if (!(hasSlot = mSlotIndexInQueue.pop(slotIndex)))
-		{
-			switch (mFilledBehavior)
+			case QueueFilledBehavior::ThrowException:
+				throw runtime_error("Media Queue Exhausted");
+				break;
+			case QueueFilledBehavior::DropNewest:
+				// Doing nothing will drop the newest message.
+				break;
+			case QueueFilledBehavior::DropOldest:
 			{
-				case QueueFilledBehavior::ThrowException:
-					throw runtime_error("Media Queue Exhausted");
-					break;
-				case QueueFilledBehavior::DropNewest:
-					// Doing nothing will drop the newest message.
-					break;
-				case QueueFilledBehavior::DropOldest:
-				{
-					// TODO: This could end up dropping an important control message.
-					// Steal directly from the end of the out queue if possible.
-					hasSlot = mSlotIndexOutQueue.pop(slotIndex);
+				// TODO: This could end up dropping an important control message.
+				// Steal directly from the end of the out queue if possible.
+				hasSlot = mSlotIndexOutQueue.pop(slotIndex);
 
-					// Otherwise, that means there is nothing in the out queue and the newest is also the oldest, so drop newest.
-					// Doing nothing will drop the newest message (which is also the oldest).
-				}
-					break;
+				// Otherwise, that means there is nothing in the out queue and the newest is also the oldest, so drop newest.
+				// Doing nothing will drop the newest message (which is also the oldest).
 			}
+				break;
 		}
+	}
 
-		if (hasSlot)
-		{
-			mSlots[slotIndex] = move(newMessage);
-			mSlotIndexOutQueue.push(slotIndex);
-		}
+	if (hasSlot)
+	{
+		mSlots[slotIndex] = move(newMessage);
+		mSlotIndexOutQueue.push(slotIndex);
 	}
 }
 

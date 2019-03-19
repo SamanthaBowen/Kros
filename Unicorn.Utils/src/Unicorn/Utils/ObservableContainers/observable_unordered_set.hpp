@@ -37,6 +37,8 @@ namespace Unicorn::Utils::ObservableContainers
 			template <typename... Args>
 			inline observable_unordered_set(Args&&... args) : observable_associative_container<container_type>(std::forward<Args>(args)...) {}
 
+			size_type size() const;
+
 			void clear() noexcept;
 
 			std::pair<const_iterator, bool> insert(const value_type &value);
@@ -60,9 +62,17 @@ namespace Unicorn::Utils::ObservableContainers
 	};
 
 	template <typename Key, typename Hash, typename KeyEqual, typename Allocator>
-	size_type observable_unordered_set<Key, Hash, KeyEqual, Allocator>::capacity() const
+	typename observable_unordered_set<Key, Hash, KeyEqual, Allocator>::size_type
+	observable_unordered_set<Key, Hash, KeyEqual, Allocator>::capacity() const
 	{
 		return mInternal.max_load_factor()*mInternal.bucket_count();
+	}
+
+	template <typename Key, typename Hash, typename KeyEqual, typename Allocator>
+	typename observable_unordered_set<Key, Hash, KeyEqual, Allocator>::size_type
+	observable_unordered_set<Key, Hash, KeyEqual, Allocator>::size() const
+	{
+		return observable_associative_container<std::unordered_set<Key, Hash, KeyEqual, Allocator>>::size();
 	}
 
 	template <typename Key, typename Hash, typename KeyEqual, typename Allocator>

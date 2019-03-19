@@ -101,7 +101,7 @@ namespace Unicorn::Utils::ObservableContainers
 	{
 		const auto oldCapacity = capacity();
 		auto addBegin = mInternal.insert(pos, std::move(value));
-		const auto index = std::distance(mInternal.begin(), addBegin);
+		const size_type index = std::distance(mInternal.begin(), addBegin);
 
 		mChanged
 		(
@@ -109,7 +109,7 @@ namespace Unicorn::Utils::ObservableContainers
 			removed_items(), {addBegin, addBegin + 1},
 			(oldCapacity == capacity()) ?
 				boost::irange(index, size()) :
-				boost::irange(0, size())
+				boost::irange<size_type>(0, size())
 		);
 		return addBegin;
 	}
@@ -119,7 +119,7 @@ namespace Unicorn::Utils::ObservableContainers
 	{
 		const auto oldCapacity = capacity();
 		auto addBegin = mInternal.insert(pos, count, value);
-		const auto index = std::distance(mInternal.begin(), addBegin);
+		const size_type index = std::distance(mInternal.begin(), addBegin);
 
 		mChanged
 		(
@@ -137,7 +137,7 @@ namespace Unicorn::Utils::ObservableContainers
 	{
 		const auto oldCapacity = capacity();
 		auto addBegin = mInternal.insert(pos, ilist);
-		const auto index = std::distance(mInternal.begin(), addBegin);
+		const size_type index = std::distance(mInternal.begin(), addBegin);
 
 		mChanged
 		(
@@ -157,7 +157,7 @@ namespace Unicorn::Utils::ObservableContainers
 		const auto oldCapacity = capacity();
 		const auto distance = std::distance(first, last);
 		const auto addBegin = mInternal.insert(pos, first, last);
-		const auto index = std::distance(mInternal.begin(), addBegin);
+		const size_type index = std::distance(mInternal.begin(), addBegin);
 
 		mChanged
 		(
@@ -176,7 +176,7 @@ namespace Unicorn::Utils::ObservableContainers
 	{
 		const auto oldCapacity = capacity();
 		const auto addBegin = mInternal.emplace(pos, std::forward<Args>(args)...);
-		const auto index = std::distance(mInternal.begin(), addBegin);
+		const size_type index = std::distance(mInternal.begin(), addBegin);
 
 		mChanged
 		(
@@ -184,7 +184,7 @@ namespace Unicorn::Utils::ObservableContainers
 			removed_items(), {addBegin, addBegin + 1},
 			(oldCapacity == capacity()) ?
 				boost::irange(index, size()) :
-				boost::irange(0, size())
+				boost::irange<size_type>(0, size())
 		);
 		return addBegin;
 	}
@@ -196,13 +196,13 @@ namespace Unicorn::Utils::ObservableContainers
 		removedItems.reserve(1);
 		removedItems.emplace_back(std::move(*pos));
 		const auto eraseItr = mInternal.erase(pos);
-		const auto index = std::distance(mInternal.begin(), eraseItr);
+		const size_type index = std::distance(mInternal.begin(), eraseItr);
 
 		mChanged
 		(
 			index,
 			removedItems, {eraseItr, eraseItr},
-			boost::irange<size_type>(index, size())
+			boost::irange(index, size())
 		);
 		return eraseItr;
 	}
@@ -212,13 +212,13 @@ namespace Unicorn::Utils::ObservableContainers
 	{
 		removed_items removedItems(first, last);
 		const auto eraseItr = mInternal.erase(first, last);
-		const auto index = std::distance(mInternal.begin(), eraseItr);
+		const size_type index = std::distance(mInternal.begin(), eraseItr);
 
 		mChanged
 		(
 			index,
 			removedItems, {eraseItr, eraseItr},
-			boost::irange<size_type>(index, size())
+			boost::irange(index, size())
 		);
 		return eraseItr;
 	}
@@ -227,7 +227,7 @@ namespace Unicorn::Utils::ObservableContainers
 	void observable_vector<T, Allocator>::push_back(const T &value)
 	{
 		const auto oldCapacity = mInternal.capacity();
-		const auto index = mInternal.size();
+		const size_type index = mInternal.size();
 		mInternal.push_back(value);
 
 		mChanged
@@ -235,7 +235,7 @@ namespace Unicorn::Utils::ObservableContainers
 			index,
 			removed_items(), {mInternal.begin() + index, mInternal.end()},
 			(oldCapacity == mInternal.capacity()) ?
-				boost::irange<size_type>(index, index) :
+				boost::irange(index, index) :
 				boost::irange<size_type>(0, mInternal.size())
 		);
 	}
@@ -244,7 +244,7 @@ namespace Unicorn::Utils::ObservableContainers
 	void observable_vector<T, Allocator>::push_back(T &&value)
 	{
 		const auto oldCapacity = mInternal.capacity();
-		const auto index = mInternal.size();
+		const size_type index = mInternal.size();
 		mInternal.push_back(std::move(value));
 
 		mChanged
@@ -252,7 +252,7 @@ namespace Unicorn::Utils::ObservableContainers
 			index,
 			removed_items(), {mInternal.begin() + index, mInternal.end()},
 			(oldCapacity == mInternal.capacity()) ?
-				boost::irange<size_type>(index, index) :
+				boost::irange(index, index) :
 				boost::irange<size_type>(0, mInternal.size())
 		);
 	}
@@ -264,13 +264,13 @@ namespace Unicorn::Utils::ObservableContainers
 		removedItems.reserve(1);
 		removedItems.emplace_back(std::move(mInternal.back()));
 		mInternal.pop_back();
-		const auto index = mInternal.size();
+		const size_type index = mInternal.size();
 
 		mChanged
 		(
 			index,
 			removedItems, {mInternal.end(), mInternal.end()},
-			boost::irange<size_type>(index, index)
+			boost::irange(index, index)
 		);
 	}
 
@@ -279,7 +279,7 @@ namespace Unicorn::Utils::ObservableContainers
 	typename observable_vector<T, Allocator>::const_reference observable_vector<T, Allocator>::emplace_back(Args&&... args)
 	{
 		const auto oldCapacity = mInternal.capacity();
-		const auto index = mInternal.size();
+		const size_type index = mInternal.size();
 		const_reference result = mInternal.emplace_back(std::forward<Args>(args)...);
 
 		mChanged
@@ -287,7 +287,7 @@ namespace Unicorn::Utils::ObservableContainers
 			index,
 			removed_items(), {mInternal.begin() + index, mInternal.end()},
 			(oldCapacity == mInternal.capacity()) ?
-				boost::irange<size_type>(index, index) :
+				boost::irange(index, index) :
 				boost::irange<size_type>(0, mInternal.size())
 		);
 		return result;

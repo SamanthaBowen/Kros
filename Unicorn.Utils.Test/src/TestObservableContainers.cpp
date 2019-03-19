@@ -17,7 +17,7 @@ namespace
 	{
 		collection.connect_changed
 		(
-			[](size_t index, auto &&removedItems, auto &&addedItems)
+			[](size_t index, auto &&removedItems, auto &&addedItems, auto &&invalidatedIterator)
 			{
 				cout << "At " << index << ", removed (";
 
@@ -53,7 +53,7 @@ namespace
 	{
 		collection.connect_changed
 		(
-			[](auto &&removedItems, auto &&addedItems)
+			[](auto &&removedItems, auto &&addedItems, auto &&invalidatedIterator)
 			{
 				cout << "Removed (";
 

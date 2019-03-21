@@ -6,9 +6,12 @@
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 
+#include <boost/units/systems/si/prefixes.hpp>
+
 #include <Unicorn/Aux/Graphics/Colors/IccProfile.hpp>
 #include <Unicorn/Utils/Plusplus.hpp>
 #include <Unicorn/Utils/Posix/PosixError.hpp>
+#include <Unicorn/Utils/Invertible/lambda.hpp>
 
 #include "Unicorn/Aux/Media/BufferPool.hpp"
 #include "Unicorn/Aux/Media/Control/EndOfStream.hpp"
@@ -21,6 +24,7 @@ using namespace std::chrono;
 using namespace std::filesystem;
 
 using namespace boost::qvm;
+using namespace boost::units;
 
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Posix;
@@ -305,6 +309,47 @@ V4lSource::IntegerControlImpl::IntegerControlImpl
 {
 }
 
+uint32_t V4lSource::IntegerControlImpl::GetValue(V4lSource *source) const
+{
+	v4l2_ext_controls controls;
+	memset(&controls, 0, sizeof(controls));
+
+	v4l2_ext_control control;
+	memset(&control, 0, sizeof(control));
+
+	controls.ctrl_class = 0;
+	controls.which = V4L2_CTRL_WHICH_CUR_VAL;
+	controls.count = 1;
+	controls.controls = &control;
+
+	control.id = Id;
+	control.size = 0;
+
+	check(V4lIoctl(source->mFd, VIDIOC_G_EXT_CTRLS, &controls));
+
+	return control.value;
+}
+
+void V4lSource::IntegerControlImpl::SetValue(V4lSource *source, uint32_t value)
+{
+	v4l2_ext_controls controls;
+	memset(&controls, 0, sizeof(controls));
+
+	v4l2_ext_control control;
+	memset(&control, 0, sizeof(control));
+
+	controls.ctrl_class = 0;
+	controls.which = V4L2_CTRL_WHICH_CUR_VAL;
+	controls.count = 1;
+	controls.controls = &control;
+
+	control.id = Id;
+	control.size = 0;
+	control.value = value;
+
+	check(V4lIoctl(source->mFd, VIDIOC_S_EXT_CTRLS, &controls));
+}
+
 V4lSource::BooleanControlImpl::BooleanControlImpl
 (
 	uint32_t id, const char (&name)[32], ControlFlags flags,
@@ -313,6 +358,47 @@ V4lSource::BooleanControlImpl::BooleanControlImpl
 	ControlImpl(id, name, flags),
 	DefaultValue(defaultValue)
 {
+}
+
+bool V4lSource::BooleanControlImpl::GetValue(V4lSource *source) const
+{
+	v4l2_ext_controls controls;
+	memset(&controls, 0, sizeof(controls));
+
+	v4l2_ext_control control;
+	memset(&control, 0, sizeof(control));
+
+	controls.ctrl_class = 0;
+	controls.which = V4L2_CTRL_WHICH_CUR_VAL;
+	controls.count = 1;
+	controls.controls = &control;
+
+	control.id = Id;
+	control.size = 0;
+
+	check(V4lIoctl(source->mFd, VIDIOC_G_EXT_CTRLS, &controls));
+
+	return control.value;
+}
+
+void V4lSource::BooleanControlImpl::SetValue(V4lSource *source, bool value)
+{
+	v4l2_ext_controls controls;
+	memset(&controls, 0, sizeof(controls));
+
+	v4l2_ext_control control;
+	memset(&control, 0, sizeof(control));
+
+	controls.ctrl_class = 0;
+	controls.which = V4L2_CTRL_WHICH_CUR_VAL;
+	controls.count = 1;
+	controls.controls = &control;
+
+	control.id = Id;
+	control.size = 0;
+	control.value = value;
+
+	check(V4lIoctl(source->mFd, VIDIOC_S_EXT_CTRLS, &controls));
 }
 
 V4lSource::BitmaskControlImpl::BitmaskControlImpl
@@ -343,6 +429,50 @@ V4lSource::EnumMenuControlImpl::EnumMenuControlImpl
 	ControlImpl(id, name, flags),
 	DefaultValue(defaultValue), Enum(move(enum_))
 {
+}
+
+runtime_enum_value<uint32_t> V4lSource::EnumMenuControlImpl::GetValue(V4lSource *source) const
+{
+	v4l2_ext_controls controls;
+	memset(&controls, 0, sizeof(controls));
+
+	v4l2_ext_control control;
+	memset(&control, 0, sizeof(control));
+
+	controls.ctrl_class = 0;
+	controls.which = V4L2_CTRL_WHICH_CUR_VAL;
+	controls.count = 1;
+	controls.controls = &control;
+
+	control.id = Id;
+	control.size = 0;
+
+	check(V4lIoctl(source->mFd, VIDIOC_G_EXT_CTRLS, &controls));
+
+	return (*Enum)(control.value);
+}
+
+void V4lSource::EnumMenuControlImpl::SetValue(V4lSource *source, runtime_enum_value<uint32_t> value)
+{
+	if (&(value.get_enum()) != Enum.get())
+		throw invalid_argument("Enum value from wrong enum.");
+
+	v4l2_ext_controls controls;
+	memset(&controls, 0, sizeof(controls));
+
+	v4l2_ext_control control;
+	memset(&control, 0, sizeof(control));
+
+	controls.ctrl_class = 0;
+	controls.which = V4L2_CTRL_WHICH_CUR_VAL;
+	controls.count = 1;
+	controls.controls = &control;
+
+	control.id = Id;
+	control.size = 0;
+	control.value = uint32_t(value);
+
+	check(V4lIoctl(source->mFd, VIDIOC_S_EXT_CTRLS, &controls));
 }
 
 V4lSource::ControlBase::ControlBase(V4lSource *source, uint32_t controlId)
@@ -562,6 +692,58 @@ V4lSource::~V4lSource()
 	v4l2_close(mFd);
 }
 
+optional<V4lSource::Control<bool>> V4lSource::GetAutoExposureControl()
+{
+	if (auto impl = GetEnumMenuControlImpl(V4L2_CID_EXPOSURE_AUTO))
+	{
+		const auto &enum_ = *(impl->Enum);
+
+		return
+			Control<bool>
+			(
+				this, impl,
+				mapping
+				(
+					pair(enum_(V4L2_EXPOSURE_AUTO), true),
+					pair(enum_(V4L2_EXPOSURE_MANUAL), false)
+				)
+			);
+	}
+	else
+		return nullopt;
+}
+
+optional<V4lSource::Control<int32_t>> V4lSource::GetGainControl()
+{
+	if (auto impl = GetIntegerControlImpl(V4L2_CID_GAIN))
+	{
+		return
+			Control<int32_t>
+			(
+				this, impl
+			);
+	}
+	else
+		return nullopt;
+}
+
+optional<V4lSource::Control<V4lSource::Duration>> V4lSource::GetExposureControl()
+{
+	if (auto impl = GetIntegerControlImpl(V4L2_CID_EXPOSURE_ABSOLUTE))
+	{
+		auto lambda = (_x * 1.0);
+
+		return
+			Control<Duration>
+			(
+				this, impl,
+				lambda * Duration(100 * si::micro * si::seconds)
+			);
+	}
+	else
+		return nullopt;
+}
+
 void V4lSource::HandleOpenRead(unique_ptr<OutStream> stream)
 {
 	if (mContinueStreaming.exchange(true))
@@ -734,41 +916,28 @@ bool V4lSource::TrySetFormat(const VideoFormat &format)
 	return true;
 }
 
-template <typename T>
-optional<V4lSource::Control<T>> V4lSource::GetIntegerControl(uint32_t controlId)
+V4lSource::IntegerControlImpl *V4lSource::GetIntegerControlImpl(uint32_t controlId)
 {
 	if (mControls.count(controlId))
-		return Control<T>(this, get_if<IntegerControlImpl>(&mControls.at(controlId)));
+		return get_if<IntegerControlImpl>(&mControls.at(controlId));
 	else
-		return nullopt;
+		return nullptr;
 }
 
-template <typename T>
-optional<V4lSource::Control<T>> V4lSource::GetBooleanControl(uint32_t controlId)
+V4lSource::BooleanControlImpl *V4lSource::GetBooleanControlImpl(uint32_t controlId)
 {
 	if (mControls.count(controlId))
-		return Control<T>(this, get_if<BooleanControlImpl>(&mControls.at(controlId)));
+		return get_if<BooleanControlImpl>(&mControls.at(controlId));
 	else
-		return nullopt;
+		return nullptr;
 }
 
-template <typename T>
-optional<V4lSource::Control<T>> V4lSource::GetEnumMenuControl(uint32_t controlId)
+V4lSource::EnumMenuControlImpl *V4lSource::GetEnumMenuControlImpl(uint32_t controlId)
 {
 	if (mControls.count(controlId))
-		return Control<T>(this, get<EnumMenuControlImpl>(mControls.at(controlId)));
+		return get_if<EnumMenuControlImpl>(&mControls.at(controlId));
 	else
-		return nullopt;
-}
-
-optional<V4lSource::Control<bool>> V4lSource::GetAutoGainControl()
-{
-	return GetBooleanControl<bool>(V4L2_CID_AUTOGAIN);
-}
-
-optional<V4lSource::Control<int32_t>> V4lSource::GetGainControl()
-{
-	return GetIntegerControl<int32_t>(V4L2_CID_GAIN);
+		return nullptr;
 }
 
 void V4lSource::Queue(v4l2_buffer &buffer)

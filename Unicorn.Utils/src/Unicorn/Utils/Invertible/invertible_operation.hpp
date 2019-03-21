@@ -26,6 +26,9 @@ namespace Unicorn::Utils
 	template <typename Out, typename In>
 	class invertible_operation<Out(In)>
 	{
+		template <typename F>
+		friend class Utils::invertible_operation;
+
 		public:
 			template <typename Op>
 			invertible_operation(Op &&op);

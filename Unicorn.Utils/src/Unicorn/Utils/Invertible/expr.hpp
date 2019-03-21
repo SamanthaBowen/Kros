@@ -118,6 +118,39 @@ namespace Unicorn::Utils
 				chain_ops(e.op, std::negate())
 			);
 	}
+
+	template <typename T, typename Op, typename R>
+	inline constexpr auto operator *(const expr<T, Op> &e, R &&rhs)
+	{
+		return
+			expr
+			(
+				e.reference,
+				chain_ops(e.op, mutliply(std::forward<R>(rhs)))
+			);
+	}
+
+	template <typename T, typename Op, typename L>
+	inline constexpr auto operator *(L &&lhs, const expr<T, Op> &e)
+	{
+		return
+			expr
+			(
+				e.reference,
+				chain_ops(e.op, reverse_multiply(std::forward<L>(lhs)))
+			);
+	}
+
+	template <typename T, typename Op, typename R>
+	inline constexpr auto operator /(const expr<T, Op> &e, R &&rhs)
+	{
+		return
+			expr
+			(
+				e.reference,
+				chain_ops(e.op, divide(std::forward<R>(rhs)))
+			);
+	}
 }
 
 #include "detail/switch.hpp"

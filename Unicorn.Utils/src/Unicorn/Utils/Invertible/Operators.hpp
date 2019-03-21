@@ -51,6 +51,40 @@ namespace Unicorn::Utils
 	};
 
 	template <typename T>
+	struct multiply
+	{
+		const T factor;
+
+		inline constexpr multiply(T factor) :
+			factor(factor)
+		{
+		}
+
+		template <typename L>
+		inline constexpr auto operator()(L &&lhs) const
+		{
+			return std::forward<L>(lhs) * factor;
+		}
+	};
+
+	template <typename T>
+	struct divide
+	{
+		const T divisor;
+
+		inline constexpr divide(T divisor) :
+			divisor(divisor)
+		{
+		}
+
+		template <typename L>
+		inline constexpr auto operator()(L &&lhs) const
+		{
+			return std::forward<L>(lhs) / divisor;
+		}
+	};
+
+	template <typename T>
 	struct reverse_add
 	{
 		const T term;
@@ -84,6 +118,23 @@ namespace Unicorn::Utils
 		}
 	};
 
+	template <typename T>
+	struct reverse_multiply
+	{
+		const T factor;
+
+		inline constexpr reverse_multiply(T factor) :
+			factor(factor)
+		{
+		}
+
+		template <typename R>
+		inline constexpr auto operator()(R &&rhs) const
+		{
+			return factor * std::forward<R>(rhs);
+		}
+	};
+
 	// TODO: logical_and, logical_or
 
 	template <typename T>
@@ -93,10 +144,19 @@ namespace Unicorn::Utils
 	subtract(T term) -> subtract<T>;
 
 	template <typename T>
+	multiply(T factor) -> multiply<T>;
+
+	template <typename T>
+	divide(T divisor) -> divide<T>;
+
+	template <typename T>
 	reverse_add(T term) -> reverse_add<T>;
 
 	template <typename T>
 	reverse_subtract(T term) -> reverse_subtract<T>;
+
+	template <typename T>
+	reverse_multiply(T factor) -> reverse_multiply<T>;
 
 	namespace detail
 	{

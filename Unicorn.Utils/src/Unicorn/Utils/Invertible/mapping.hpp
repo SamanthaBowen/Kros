@@ -30,6 +30,18 @@ namespace Unicorn::Utils
 
 	namespace detail
 	{
+		template <typename T, size_t Size, size_t... Indexes>
+		std::array<T, Size> to_array_impl(T (&array)[Size], std::index_sequence<Indexes...>)
+		{
+			return std::array<T, Size> { array[Indexes]... };
+		}
+
+		template <typename T, size_t Size>
+		std::array<T, Size> to_array(T (&array)[Size])
+		{
+			return to_array_impl(array, std::make_index_sequence<Size>());
+		}
+
 		template <typename Key, typename Value, size_t CasesCount>
 		struct mapping_impl
 		{
@@ -37,6 +49,11 @@ namespace Unicorn::Utils
 
 			inline constexpr mapping_impl(std::array<std::pair<Key, Value>, CasesCount> cases) :
 				cases(cases)
+			{
+			}
+
+			inline constexpr mapping_impl(std::pair<Key, Value> (&cases)[CasesCount]) :
+				cases(to_array(cases))
 			{
 			}
 

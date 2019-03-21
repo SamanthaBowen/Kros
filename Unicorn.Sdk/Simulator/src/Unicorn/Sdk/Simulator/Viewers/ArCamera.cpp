@@ -161,6 +161,17 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 	)
 		throw runtime_error("Could not use any supported video format.");
 
+	auto autoExposureControl = mVideoSource.GetAutoExposureControl();
+	auto exposureControl = mVideoSource.GetExposureControl();
+	auto gainControl = mVideoSource.GetGainControl();
+
+	if (autoExposureControl and exposureControl and gainControl)
+	{
+		autoExposureControl->SetValue(false);
+		exposureControl->SetValue((1/60.0) * si::seconds);
+		gainControl->SetValue(1);
+	}
+
 	//mColorEncoding = ColorEncoding(mVideo->get(cv::CAP_PROP_FOURCC));
 	mColorEncoding = ImageEncoding::B8G8R8;
 

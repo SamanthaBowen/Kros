@@ -3,6 +3,9 @@
 
 #include <array>
 #include <functional>
+#include <vector>
+
+#include "Unicorn/Utils/Plusplus.hpp"
 
 #include "Operators.hpp"
 #include "mapping.hpp"
@@ -41,6 +44,18 @@ namespace Unicorn::Utils
 	}
 
 	template <typename T>
+	inline constexpr auto inverse(multiply<T> op)
+	{
+		return divide(op.factor);
+	}
+
+	template <typename T>
+	inline constexpr auto inverse(divide<T> op)
+	{
+		return multiply(op.divisor);
+	}
+
+	template <typename T>
 	inline constexpr reverse_add<T> inverse(reverse_add<T> op)
 	{
 		return reverse_add(-op.term);
@@ -52,18 +67,25 @@ namespace Unicorn::Utils
 		return reverse_subtract(op.minuend);
 	}
 
+	template <typename T>
+	inline constexpr auto inverse(reverse_multiply<T> op)
+	{
+		return divide(op.factor);
+	}
+
 	template <typename Key, typename Value, size_t CasesCount>
 	inline constexpr detail::mapping_impl<Value, Key, CasesCount> inverse(detail::mapping_impl<Key, Value, CasesCount> op)
 	{
-		std::array<std::pair<Value, Key>, CasesCount> cases;
+		std::vector<std::pair<Value, Key>> cases;
+		cases.reserve(CasesCount);
 
 		for (size_t i = 0; i < CasesCount; ++i)
-			cases[i] = std::pair(op.cases[i].second, op.cases[i].first);
+			cases.emplace_back(op.cases[i].second, op.cases[i].first);
 
 		return
 			detail::mapping_impl<Value, Key, CasesCount>
 			(
-				cases
+				as_array<CasesCount>(cases.data())
 			);
 	}
 }

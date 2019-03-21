@@ -59,11 +59,14 @@ namespace Unicorn::Utils
 			using underlying_type = T;
 			using enum_type = runtime_enum<T>;
 
+			bool operator ==(const runtime_enum_value<T> &rhs) const;
+			bool operator !=(const runtime_enum_value<T> &rhs) const;
+
+			explicit operator underlying_type() const;
+
 			const enum_type &get_enum() const;
 			const std::string &get_name() const;
 			underlying_type get_value() const;
-
-			explicit operator underlying_type() const;
 		private:
 			const typename enum_type::value_impl *mImpl;
 
@@ -136,6 +139,24 @@ namespace Unicorn::Utils
 	}
 
 	template <typename T>
+	inline bool runtime_enum_value<T>::operator ==(const runtime_enum_value<T> &rhs) const
+	{
+		return mImpl == rhs.mImpl;
+	}
+
+	template <typename T>
+	inline bool runtime_enum_value<T>::operator !=(const runtime_enum_value<T> &rhs) const
+	{
+		return mImpl != rhs.mImpl;
+	}
+
+	template <typename T>
+	inline runtime_enum_value<T>::operator T() const
+	{
+		return get_value();
+	}
+
+	template <typename T>
 	inline const runtime_enum<T> &runtime_enum_value<T>::get_enum() const
 	{
 		return *(mImpl->Enum);
@@ -151,12 +172,6 @@ namespace Unicorn::Utils
 	inline T runtime_enum_value<T>::get_value() const
 	{
 		return mImpl->Value;
-	}
-
-	template <typename T>
-	inline runtime_enum_value<T>::operator T() const
-	{
-		return get_value();
 	}
 }
 

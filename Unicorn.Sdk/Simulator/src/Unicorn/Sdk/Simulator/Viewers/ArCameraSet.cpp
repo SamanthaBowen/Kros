@@ -140,6 +140,17 @@ void ArCameraSet::OpenCameraStream(const unique_ptr<ArCamera> &camera)
 					)
 				)
 			).Open();
+
+		auto autoExposureControl = camera->mVideoSource.GetAutoExposureControl();
+		auto exposureControl = camera->mVideoSource.GetExposureControl();
+		auto gainControl = camera->mVideoSource.GetGainControl();
+
+		if (autoExposureControl and exposureControl and gainControl)
+		{
+			autoExposureControl->SetValue(false);
+			exposureControl->SetValue((1/60.0) * si::seconds);
+			gainControl->SetValue(1);
+		}
 	}
 }
 

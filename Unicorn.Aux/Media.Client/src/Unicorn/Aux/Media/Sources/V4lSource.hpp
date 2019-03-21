@@ -66,6 +66,7 @@ namespace Unicorn::Aux::Media::Sources
 			bool GetSupportsFormat(const Video::VideoFormat &format);
 			bool TrySetFormat(const Video::VideoFormat &format);
 
+			std::optional<Control<double>> GetGammaControl();
 			std::optional<Control<bool>> GetAutoExposureControl();
 			std::optional<Control<int32_t>> GetGainControl();
 			std::optional<Control<Duration>> GetExposureControl();

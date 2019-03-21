@@ -692,6 +692,21 @@ V4lSource::~V4lSource()
 	v4l2_close(mFd);
 }
 
+optional<V4lSource::Control<double>> V4lSource::GetGammaControl()
+{
+	if (auto impl = GetIntegerControlImpl(V4L2_CID_GAMMA))
+	{
+		return
+			Control<double>
+			(
+				this, impl,
+				(1.0/100.0) * _x
+			);
+	}
+	else
+		return nullopt;
+}
+
 optional<V4lSource::Control<bool>> V4lSource::GetAutoExposureControl()
 {
 	if (auto impl = GetEnumMenuControlImpl(V4L2_CID_EXPOSURE_AUTO))

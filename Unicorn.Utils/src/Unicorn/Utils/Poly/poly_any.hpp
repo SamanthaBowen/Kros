@@ -5,6 +5,17 @@
 
 namespace Unicorn::Utils
 {
+	// TODO: Allow empty constructor (either as default constructor or nullptr arg).
+
+	template <typename T>
+	class poly_any;
+
+	template <typename T, typename Base>
+	const T *any_cast(const poly_any<Base> *obj) noexcept;
+
+	template <typename T, typename Base>
+	T *any_cast(poly_any<Base> *obj) noexcept;
+
 	/*!
 		\brief A container for polymorphic types with value semantics.
 
@@ -13,6 +24,12 @@ namespace Unicorn::Utils
 	template <typename T>
 	class poly_any
 	{
+		template <typename X, typename Y>
+		friend const X *Utils::any_cast(const poly_any<Y> *obj) noexcept;
+
+		template <typename X, typename Y>
+		friend X *Utils::any_cast(poly_any<Y> *obj) noexcept;
+
 		template<typename U>
 		friend class poly_any;
 
@@ -277,16 +294,46 @@ namespace Unicorn::Utils
 	{
 		return std::hash<poly_any<T>>()(obj);
 	}
+
+	template<typename T>
+	void swap(poly_any<T> &lhs, poly_any<T> &rhs)
+	{
+		lhs.swap(rhs);
+	}
+
+	template <typename T, typename Base>
+	T any_cast(const poly_any<Base> &obj)
+	{
+		return dynamic_cast<T>((const Base &)(obj));
+	}
+
+	template <typename T, typename Base>
+	T any_cast(poly_any<Base> &obj)
+	{
+		return dynamic_cast<T>((Base &)(obj));
+	}
+
+	template <typename T, typename Base>
+	T any_cast(poly_any<Base> &&obj)
+	{
+		return dynamic_cast<T>((Base &&)(std::move(obj)));
+	}
+
+	template <typename T, typename Base>
+	const T *any_cast(const poly_any<Base> *obj) noexcept
+	{
+		return dynamic_cast<const T *>(obj->mValue.get());
+	}
+
+	template <typename T, typename Base>
+	T *any_cast(poly_any<Base> *obj) noexcept
+	{
+		return dynamic_cast<T *>(obj->mValue.get());
+	}
 }
 
 namespace std
 {
-	template<typename T>
-	void swap(Unicorn::Utils::poly_any<T> &left, Unicorn::Utils::poly_any<T> &right)
-	{
-		left.swap(right);
-	}
-
 	template<typename T>
 	struct hash<Unicorn::Utils::poly_any<T>>
 	{

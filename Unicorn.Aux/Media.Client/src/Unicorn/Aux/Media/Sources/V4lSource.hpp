@@ -3,6 +3,7 @@
 
 #include <atomic>
 #include <filesystem>
+#include <future>
 #include <memory>
 #include <thread>
 #include <unordered_map>
@@ -245,7 +246,7 @@ namespace Unicorn::Aux::Media::Sources
 
 			void Queue(v4l2_buffer &buffer);
 			bool Dequeue(v4l2_buffer &buffer);
-			void HandleStreamThread(std::unique_ptr<OutStream> stream);
+			void HandleStreamThread(std::unique_ptr<OutStream> stream, std::promise<void> openedPromise);
 	};
 
 	struct V4lSource::ControlImpl

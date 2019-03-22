@@ -767,7 +767,12 @@ void V4lSource::HandleOpenRead(unique_ptr<OutStream> stream)
 	if (mStreamThread.joinable())
 		mStreamThread.join();
 
-	mStreamThread = thread(&V4lSource::HandleStreamThread, this, move(stream));
+	promise<void> openedPromise;
+	auto openedFuture = openedPromise.get_future();
+
+	mStreamThread = thread(&V4lSource::HandleStreamThread, this, move(stream), move(openedPromise));
+
+	openedFuture.get();
 }
 
 V4lSource::Priority V4lSource::GetPriority()
@@ -998,9 +1003,95 @@ namespace
 	};
 }
 
-void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
+void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream, promise<void> openedPromise)
 {
 	const auto streamFormat = poly_flyweight(static_cast<const IntraframeFormat &>(GetFormat().get()));
+	const auto frameFormat = streamFormat.get().GetFrameFormat();
+
+	unique_ptr<v4l2_buffer[]> buffers;
+	BufferPool planeBufferPool;
+	vector<MmappedMemory> memories;
+	v4l2_buffer dequedBufferV4l;
+
+	// The argument taken by VIDIOC_STREAMON is undocumented, but examples seem to use a V4L buffer type.
+	const int streamArg = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+
+	steady_clock::time_point outputStart;
+	steady_clock::duration monotonicStart;
+
+	try
+	{
+		const size_t buffersCount = mBuffersCount;
+		buffers = make_unique<v4l2_buffer[]>(buffersCount);
+
+		//BufferPool planeBufferPool;
+
+		//vector<MmappedMemory> memories;
+		memories.reserve(buffersCount);
+
+		v4l2_requestbuffers request;
+
+		memset(&request, 0, sizeof(request));
+		request.count = buffersCount;	// TODO: V4L may return fewer or more buffers, handle this!
+		request.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+		request.memory = V4L2_MEMORY_MMAP;
+
+		check(V4lIoctl(mFd, VIDIOC_REQBUFS, &request));
+
+		//v4l2_buffer dequedBufferV4l;
+		memset(&dequedBufferV4l, 0, sizeof(dequedBufferV4l));
+		dequedBufferV4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+		dequedBufferV4l.memory = V4L2_MEMORY_MMAP;
+
+		for (size_t bufferIndex = 0; bufferIndex < buffersCount; ++bufferIndex)
+		{
+			auto &bufferV4l = buffers[bufferIndex];
+
+			memset(&bufferV4l, 0, sizeof(bufferV4l));
+			bufferV4l = dequedBufferV4l;
+			bufferV4l.index = bufferIndex;
+			bufferV4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+			bufferV4l.memory = V4L2_MEMORY_MMAP;
+
+			V4lIoctl(mFd, VIDIOC_QUERYBUF, &bufferV4l);
+
+			const size_t memSize = bufferV4l.length;
+			void *const memData =
+				mmap
+				(
+					nullptr, memSize,
+					PROT_READ | PROT_WRITE,
+					MAP_SHARED,
+					mFd,
+					bufferV4l.m.offset
+				);
+
+			if (memData == MAP_FAILED)
+				throw runtime_error("Memory Mapping failed.");
+
+			memories.emplace_back(memData, memSize);
+
+			Queue(buffers[bufferIndex]);
+		}
+
+		// The argument taken by VIDIOC_STREAMON is undocumented, but examples seem to use a V4L buffer type.
+		//const int streamArg = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+		check(V4lIoctl(mFd, VIDIOC_STREAMON, &streamArg));
+		outputStart = steady_clock::now();
+		//steady_clock::duration monotonicStart;
+
+		{
+			timespec streamStartTimespec;
+			clock_gettime(CLOCK_MONOTONIC, &streamStartTimespec);
+			monotonicStart = seconds(streamStartTimespec.tv_sec) + nanoseconds(streamStartTimespec.tv_nsec);
+		}
+	}
+	catch (...)
+	{
+		openedPromise.set_exception_at_thread_exit(current_exception());
+	}
+
+	openedPromise.set_value();
 
 	{
 		FormatChange formatChange;
@@ -1009,72 +1100,6 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream)
 		formatChange.SetStreamFormat(streamFormat);
 
 		stream->Write(move(formatChange));
-	}
-
-	const auto frameFormat = streamFormat.get().GetFrameFormat();
-	const size_t buffersCount = mBuffersCount;
-	unique_ptr<v4l2_buffer[]> buffers = make_unique<v4l2_buffer[]>(buffersCount);
-
-	BufferPool planeBufferPool;
-
-	vector<MmappedMemory> memories;
-	memories.reserve(buffersCount);
-
-	v4l2_requestbuffers request;
-
-	memset(&request, 0, sizeof(request));
-	request.count = buffersCount;	// TODO: V4L may return fewer or more buffers, handle this!
-	request.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-	request.memory = V4L2_MEMORY_MMAP;
-
-	check(V4lIoctl(mFd, VIDIOC_REQBUFS, &request));
-
-	v4l2_buffer dequedBufferV4l;
-	memset(&dequedBufferV4l, 0, sizeof(dequedBufferV4l));
-	dequedBufferV4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-	dequedBufferV4l.memory = V4L2_MEMORY_MMAP;
-
-	for (size_t bufferIndex = 0; bufferIndex < buffersCount; ++bufferIndex)
-	{
-		auto &bufferV4l = buffers[bufferIndex];
-
-		memset(&bufferV4l, 0, sizeof(bufferV4l));
-		bufferV4l = dequedBufferV4l;
-		bufferV4l.index = bufferIndex;
-		bufferV4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-		bufferV4l.memory = V4L2_MEMORY_MMAP;
-
-		V4lIoctl(mFd, VIDIOC_QUERYBUF, &bufferV4l);
-
-		const size_t memSize = bufferV4l.length;
-		void *const memData =
-			mmap
-			(
-				nullptr, memSize,
-				PROT_READ | PROT_WRITE,
-				MAP_SHARED,
-				mFd,
-				bufferV4l.m.offset
-			);
-
-		if (memData == MAP_FAILED)
-			throw runtime_error("Memory Mapping failed.");
-
-		memories.emplace_back(memData, memSize);
-
-		Queue(buffers[bufferIndex]);
-	}
-
-	// The argument taken by VIDIOC_STREAMON is undocumented, but examples seem to use a V4L buffer type.
-	const int streamArg = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-	check(V4lIoctl(mFd, VIDIOC_STREAMON, &streamArg));
-	const auto outputStart = steady_clock::now();
-	steady_clock::duration monotonicStart;
-
-	{
-		timespec streamStartTimespec;
-		clock_gettime(CLOCK_MONOTONIC, &streamStartTimespec);
-		monotonicStart = seconds(streamStartTimespec.tv_sec) + nanoseconds(streamStartTimespec.tv_nsec);
 	}
 
 	while (mContinueStreaming)

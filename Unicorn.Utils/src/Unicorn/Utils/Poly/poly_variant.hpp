@@ -8,31 +8,11 @@ namespace Unicorn::Utils
 {
 	namespace detail
 	{
-		constexpr bool Or()
-		{
-			return false;
-		}
-
-		template <typename... T>
-		constexpr bool Or(bool arg0, T... argsRemaining)
-		{
-			return arg0 or Or(argsRemaining...);
-		}
-
-		constexpr bool And()
-		{
-			return true;
-		}
-
-		template <typename... T>
-		constexpr bool And(bool arg0, T... argsRemaining)
-		{
-			return arg0 and And(argsRemaining...);
-		}
-
 		template <typename Base, typename T>
 		constexpr bool is_zero_offset_base_of_v = (static_cast<Base*>((T*)0) == (Base*)0);
 	}
+
+	// TODO: Maybe allow empty variants under the correct circumstances (e.g. std::monostate_t as a variant option).
 
 	/*!
 		\brief Similar to `std::variant`, but where all options must inherit from a common base.
@@ -45,13 +25,13 @@ namespace Unicorn::Utils
 	{
 		static_assert
 		(
-			detail::And(detail::is_zero_offset_base_of_v<Base, Ts>...),
+			(detail::is_zero_offset_base_of_v<Base, Ts> and ...),
 			"Each T must have the same address as the address of it's base."
 		);
 
 		static_assert
 		(
-			(std::is_trivially_destructible_v<Base> && detail::And(std::is_trivially_destructible_v<Ts>...)) ||
+			(std::is_trivially_destructible_v<Base> and (std::is_trivially_destructible_v<Ts> and ...)) or
 			(std::has_virtual_destructor_v<Base>),
 			"Base and each T must either be trivially destructible or have virtual destructors."
 		);
@@ -61,10 +41,10 @@ namespace Unicorn::Utils
 			constexpr poly_variant(std::in_place_type_t<T> tag, Args&&... args);
 
 			template <typename T>
-			constexpr poly_variant(const std::enable_if_t<detail::Or(std::is_same_v<T, Ts>...), T> &rhs);
+			constexpr poly_variant(const std::enable_if_t<(std::is_same_v<T, Ts> or ...), T> &rhs);
 
 			template <typename T>
-			constexpr poly_variant(std::enable_if_t<detail::Or(std::is_same_v<T, Ts>...), T> &&rhs);
+			constexpr poly_variant(std::enable_if_t<(std::is_same_v<T, Ts> or ...), T> &&rhs);
 
 			~poly_variant();
 
@@ -98,21 +78,21 @@ namespace Unicorn::Utils
 		Args&&... args
 	)
 	{
-		static_assert(detail::Or(std::is_same_v<T, Ts>...), "T must be one the supported types in Ts.");
+		static_assert((std::is_same_v<T, Ts> or ...), "T must be one the supported types in Ts.");
 
 		new (&mStorage) T(std::forward<Args>(args)...);
 	}
 
 	template <typename Base, typename... Ts>
 	template <typename T>
-	constexpr poly_variant<Base, Ts...>::poly_variant(const std::enable_if_t<detail::Or(std::is_same_v<T, Ts>...), T> &rhs)
+	constexpr poly_variant<Base, Ts...>::poly_variant(const std::enable_if_t<(std::is_same_v<T, Ts> or ...), T> &rhs)
 	{
 		new (&mStorage) T(rhs);
 	}
 
 	template <typename Base, typename... Ts>
 	template <typename T>
-	constexpr poly_variant<Base, Ts...>::poly_variant(std::enable_if_t<detail::Or(std::is_same_v<T, Ts>...), T> &&rhs)
+	constexpr poly_variant<Base, Ts...>::poly_variant(std::enable_if_t<(std::is_same_v<T, Ts> or ...), T> &&rhs)
 	{
 		new (&mStorage) T(std::move(rhs));
 	}

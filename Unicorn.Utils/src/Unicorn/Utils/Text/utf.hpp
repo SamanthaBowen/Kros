@@ -13,6 +13,8 @@
 #include "segment_type.hpp"
 #include "detail/text_base.hpp"
 
+// TODO: Move all text stuff from Utils::Text to just Utils.
+
 namespace Unicorn::Utils::Text
 {
 	class utf8;

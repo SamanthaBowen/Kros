@@ -24,8 +24,8 @@ namespace Unicorn::Aux::Input
 
 			Session();
 
-			Component GetComponentImpl(const Utils::Id &id) const;
-			Component ExportComponentImpl(Utils::Id &&id, std::type_index type, const ComponentInfo &info);
+			Component<void> GetComponentImpl(const Utils::Id &id) const;
+			Component<void> ExportComponentImpl(Utils::Id &&id, std::type_index type, const ComponentInfo &info);
 	};
 
 	inline Session &Session::GetInstance()
@@ -33,7 +33,7 @@ namespace Unicorn::Aux::Input
 		return mInstance;
 	}
 
-	template <typename T = void>
+	template <typename T>
 	inline Component<T> Session::GetComponent(const Utils::Id &id) const
 	{
 		const auto component = GetComponentImpl(id);

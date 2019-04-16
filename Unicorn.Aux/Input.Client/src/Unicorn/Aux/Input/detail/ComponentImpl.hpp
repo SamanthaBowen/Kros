@@ -11,7 +11,7 @@ namespace Unicorn::Aux::Input::detail
 			const Utils::Id Id;
 			const std::type_index Type;
 			const ComponentInfo Info;
-		private:
+
 			ComponentImpl(Utils::Id &&id, std::type_index type, ComponentInfo &&info);
 	};
 

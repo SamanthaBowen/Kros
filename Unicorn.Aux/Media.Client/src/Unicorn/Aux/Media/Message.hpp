@@ -65,6 +65,9 @@ namespace Unicorn::Aux::Media
 			Message() = default;
 			Message(const Message &other) = default;
 			Message(Message &&other) = default;
+
+			Message &operator =(const Message &message) = default;
+			Message &operator =(Message &&message) = default;
 		private:
 			MediaTimestampInfo mMediaTimestampInfo;
 			std::chrono::steady_clock::time_point mTargetOutputTimestamp;

@@ -1,0 +1,228 @@
+#ifndef Unicorn_Aux_Input_Path_hpp
+#define Unicorn_Aux_Input_Path_hpp
+
+#include <algorithm>
+#include <vector>
+#include <Unicorn/Utils/Hash/hash.hpp>
+
+#include "Component.hpp"
+
+namespace Unicorn::Aux::Input
+{
+	template <typename T = void>
+	class Path;
+
+	template <typename L>
+	Path<void> operator /(const Path<L> &lhs, const Path<void> &rhs);
+
+	template <typename L, typename R>
+	Path<R> operator /(const Path<L> &lhs, const Path<R> &rhs);
+
+	template <>
+	class Path<void>
+	{
+		template <typename L>
+		friend Path<void> Input::operator /(const Path<L> &lhs, const Path<void> &rhs);
+
+		template <typename L, typename R>
+		friend Path<R> Input::operator /(const Path<L> &lhs, const Path<R> &rhs);
+
+		public:
+			using iterator = std::vector<Component<void>>::const_iterator;
+
+			Path() = default;
+
+			template <typename U>
+			Path(const Path<U> &other);
+
+			Path(Component<void> other);
+
+			Path(const Path<void> &lhs, const Path<void> &rhs);
+			// TODO: Move Reference Versions
+
+			template <typename U>
+			bool operator==(const Path<U> &rhs) const;
+
+			size_t hash_code() const;
+			iterator begin() const;
+			iterator end() const;
+		private:
+			std::vector<Component<void>> mSegments;
+
+			size_t size() const;
+	};
+
+	template <typename T>
+	class Path
+	{
+		template <typename L>
+		friend Path<void> Input::operator /(const Path<L> &lhs, const Path<void> &rhs);
+
+		template <typename L, typename R>
+		friend Path<R> Input::operator /(const Path<L> &lhs, const Path<R> &rhs);
+
+		public:
+			class iterator
+			{
+				public:
+					Component<void> operator*() const;
+					iterator& operator++();
+				private:
+					iterator(const Path<T> *path, size_t index);
+
+					const Path<T> *mPath;
+					size_t mIndex;
+			};
+
+			template <typename U>
+			Path(const Path<U> &other);
+
+			Path(Component<T> other);
+
+			template <typename U>
+			bool operator==(const Path<U> &rhs) const;
+
+			size_t hash_code() const;
+			iterator begin() const;
+			iterator end() const;
+		private:
+			std::vector<Component<void>> mSegmentsFirst;
+			Component<T> mSegmentLast;
+
+			Path() = default;
+
+			size_t size() const;
+	};
+
+	template <typename L>
+	inline Path<void> operator /(const Path<L> &lhs, const Path<void> &rhs)
+	{
+		Path<void> path;
+
+		path.mSegments.reserve(lhs.size() + rhs.size());
+		path.mSegments.insert(path.mSegments.end(), lhs.begin(), lhs.end());
+		path.mSegments.insert(path.mSegments.end(), rhs.begin(), rhs.end());
+
+		return path;
+	}
+
+	template <typename L, typename R>
+	inline Path<R> operator /(const Path<L> &lhs, const Path<R> &rhs)
+	{
+		Path<R> path;
+
+		path.mSegmentsFirst.reserve(lhs.size() + rhs.mSegmentsFirst.size());
+		path.mSegmentsFirst.insert(path.mSegmentsFirst.end(), lhs.begin(), lhs.end());
+		path.mSegmentsFirst.insert(path.mSegmentsFirst.end(), rhs.mSegmentsFirst.begin(), rhs.mSegmentsFirst.end());
+		path.mSegmentLast = rhs.mSegmentLast;
+
+		return path;
+	}
+
+	inline Path<void>::Path(Component<void> other) :
+		mSegments({ other })
+	{
+	}
+
+	template <typename T>
+	inline Path<T>::Path(Component<T> other) :
+		mSegmentLast(other)
+	{
+	}
+
+	template <typename U>
+	inline bool Path<void>::operator==(const Path<U> &rhs) const
+	{
+		return std::equal(begin(), end(), rhs.begin(), rhs.end());
+	}
+
+	template <typename T>
+	template <typename U>
+	inline bool Path<T>::operator==(const Path<U> &rhs) const
+	{
+		return std::equal(begin(), end(), rhs.begin(), rhs.end());
+	}
+
+	inline size_t Path<void>::hash_code() const
+	{
+		return Utils::collection_hash(mSegments);
+	}
+
+	template <typename T>
+	inline size_t Path<T>::hash_code() const
+	{
+		return Utils::combined_hash(mSegmentsFirst, mSegmentLast);
+	}
+
+	inline Path<void>::iterator Path<void>::begin() const
+	{
+		return mSegments.begin();
+	}
+
+	inline Path<void>::iterator Path<void>::end() const
+	{
+		return mSegments.end();
+	}
+
+	inline size_t Path<void>::size() const
+	{
+		return mSegments.size();
+	}
+
+	template <typename T>
+	inline typename Path<T>::iterator Path<T>::begin() const
+	{
+		return iterator(this, 0);
+	}
+
+	template <typename T>
+	inline typename Path<T>::iterator Path<T>::end() const
+	{
+		return iterator(this, mSegmentsFirst.size() + 1);
+	}
+
+	template <typename T>
+	inline size_t Path<T>::size() const
+	{
+		return mSegmentsFirst.size() + 1;
+	}
+
+	template <typename T>
+	inline Path<T>::iterator::iterator(const Path<T> *path, size_t index) :
+		mPath(path),
+		mIndex(index)
+	{
+	}
+
+	template <typename T>
+	inline Component<void> Path<T>::iterator::operator*() const
+	{
+		if (mIndex < mPath->mSegmentsFirst.size())
+			return mPath->mSegmentsFirst[mIndex];
+		else if (mIndex == mPath->mSegmentsFirst.size())
+			return mPath->mSegmentLast;
+		else
+			throw std::out_of_range("Index larger than Path segment count.");
+	}
+
+	template <typename T>
+	inline typename Path<T>::iterator& Path<T>::iterator::operator++()
+	{
+		++mIndex;
+		return *this;
+	}
+}
+
+namespace std
+{
+	template <typename T>
+	struct hash<Unicorn::Aux::Input::Path<T>>
+	{
+		size_t operator()(const Unicorn::Aux::Input::Path<T> &obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+}
+
+#endif

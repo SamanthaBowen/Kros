@@ -6,12 +6,12 @@ using namespace std;
 using namespace Unicorn::Utils;
 using namespace Unicorn::Aux::Input;
 
-Component Session::GetComponentImpl(const Id &id) const
+Component<void> Session::GetComponentImpl(const Id &id) const
 {
-	return Component(&(mComponents.at(id)));
+	return Component<void>(&(mComponents.at(id)));
 }
 
-Component Session::ExportComponentImpl(Id &&id, type_index type, const ComponentInfo &info)
+Component<void> Session::ExportComponentImpl(Id &&id, type_index type, const ComponentInfo &info)
 {
 	auto result =
 		mComponents.emplace
@@ -22,5 +22,7 @@ Component Session::ExportComponentImpl(Id &&id, type_index type, const Component
 		);
 
 	if (result.second)
-		return Component(&*(result.first));
+		return Component<void>(&(result.first->second));
+	else
+		throw logic_error("Component with Id already exported.");
 }

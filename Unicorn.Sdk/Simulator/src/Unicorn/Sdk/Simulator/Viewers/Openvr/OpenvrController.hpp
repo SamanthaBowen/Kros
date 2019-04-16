@@ -2,6 +2,7 @@
 #define Unicorn_Sdk_Simulator_Viewers_Openvr_OpenvrController_hpp
 
 #include <Unicorn/Utils/Id.hpp>
+#include <Unicorn/Aux/Input/Path.hpp>
 
 #include <Unicorn/Xr/Handedness.hpp>
 #include <Unicorn/Xr/Sources/Source.hpp>

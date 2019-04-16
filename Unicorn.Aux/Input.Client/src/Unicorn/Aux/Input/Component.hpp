@@ -8,6 +8,8 @@
 
 namespace Unicorn::Aux::Input
 {
+	class Session;
+
 	namespace detail
 	{
 		class ComponentImpl;
@@ -19,6 +21,11 @@ namespace Unicorn::Aux::Input
 	template <>
 	class Component<void>
 	{
+		friend Session;
+
+		template <typename U>
+		friend class Input::Component;
+
 		public:
 			bool operator==(const Component &rhs) const;
 			bool operator!=(const Component &rhs) const;
@@ -28,13 +35,18 @@ namespace Unicorn::Aux::Input
 			std::type_index GetType() const;
 			const ComponentInfo &GetInfo() const;
 		private:
-			detail::ComponentImpl *mImpl;
+			const detail::ComponentImpl *mImpl;
+
+			Component(const detail::ComponentImpl *impl);
 	};
 
 	template <typename T>
 	class Component :
 		public Component<void>
 	{
+		public:
+			template <typename U>
+			explicit Component(Component<U> other);
 	};
 
 	inline bool Component<void>::operator==(const Component<void> &rhs) const
@@ -50,6 +62,15 @@ namespace Unicorn::Aux::Input
 	inline size_t Component<void>::hash_code() const
 	{
 		return std::hash<decltype(mImpl)>()(mImpl);
+	}
+
+	template <typename T>
+	template <typename U>
+	inline Component<T>::Component(Component<U> other) :
+		Component<void>(other.mImpl)
+	{
+		if (other.GetType() != typeid(T))
+			throw std::logic_error("Wrong component type.");
 	}
 }
 

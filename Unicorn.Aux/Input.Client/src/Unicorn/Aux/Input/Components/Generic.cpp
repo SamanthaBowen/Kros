@@ -1,9 +1,13 @@
 #include "Generic.hpp"
 
-#include "Session.hpp"
+#include <boost/uuid/nil_generator.hpp>
+
+#include "Unicorn/Aux/Input/Session.hpp"
 
 using namespace std;
 using namespace boost::qvm;
+using namespace boost::uuids;
+using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Input;
 

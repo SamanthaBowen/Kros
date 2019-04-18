@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.10)
 
 file(GLOB_RECURSE UnicornSdkSimulator_Src "${PROJECT_SOURCE_DIR}/Unicorn.Sdk/Simulator/src/*.cpp")
 add_executable("Unicorn.Sdk.Simulator" ${UnicornSdkSimulator_Src})

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.10)
 
 file(GLOB_RECURSE UnicornAuxEditSrv_Src "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Editing.Server/src/*.cpp")
 add_library("Unicorn.Aux.Editing.Server" SHARED ${UnicornAuxEditSrv_Src})

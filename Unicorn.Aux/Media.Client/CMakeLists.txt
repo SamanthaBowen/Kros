@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.10)
 
 file(GLOB_RECURSE UnicornAuxMediaCln_Src "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Media.Client/src/*.cpp")
 add_library("Unicorn.Aux.Media.Client" SHARED ${UnicornAuxMediaCln_Src})

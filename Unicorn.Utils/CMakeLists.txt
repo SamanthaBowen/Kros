@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.10)
 
 file(GLOB_RECURSE UnicornUtils_Src "${PROJECT_SOURCE_DIR}/Unicorn.Utils/src/*.cpp")
 add_library("Unicorn.Utils" SHARED ${UnicornUtils_Src})

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.10)
 
 file(GLOB_RECURSE UnicornAuxGeoSrv_Src "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Geolocation.Server/src/*.cpp")
 add_library("Unicorn.Aux.Geolocation.Server" SHARED ${UnicornAuxGeoSrv_Src})

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.10)
 
 file(GLOB_RECURSE UnicornAuxClipSrv_Src "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Clipboards.Server/src/*.cpp")
 add_library("Unicorn.Aux.Clipboards.Server" SHARED ${UnicornAuxClipSrv_Src})

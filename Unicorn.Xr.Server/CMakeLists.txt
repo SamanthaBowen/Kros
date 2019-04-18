@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.10)
 
 file(GLOB_RECURSE UnicornXrSrv_Src "${PROJECT_SOURCE_DIR}/Unicorn.Xr.Server/src/*.cpp")
 add_library("Unicorn.Xr.Server" SHARED ${UnicornXrSrv_Src})

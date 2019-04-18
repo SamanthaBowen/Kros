@@ -6,6 +6,12 @@ using namespace std;
 using namespace Unicorn::Utils;
 using namespace Unicorn::Aux::Input;
 
+Session Session::mInstance;
+
+Session::Session()
+{
+}
+
 Component<void> Session::GetComponentImpl(const Id &id) const
 {
 	return Component<void>(&(mComponents.at(id)));

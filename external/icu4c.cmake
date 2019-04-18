@@ -5,8 +5,8 @@ ExternalProject_Add(
 	
 	# Download
 	DOWNLOAD_DIR "${CMAKE_SOURCE_DIR}/external"
-	URL "https://ssl.icu-project.org/files/icu4c/63.1/icu4c-63_1-src.tgz"
-	URL_HASH SHA256=05c490b69454fce5860b7e8e2821231674af0a11d7ef2febea9a32512998cb9d
+	URL "https://github.com/unicode-org/icu/releases/download/release-64-1/icu4c-64_1-src.tgz"
+	URL_HASH SHA256=92f1b7b9d51b396679c17f35a2112423361b8da3c1b9de00aa94fd768ae296e6
 	TLS_VERIFY true
 	
 	# Configure

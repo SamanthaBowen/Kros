@@ -28,16 +28,16 @@ namespace
 	}
 }
 
-namespace Unicorn::Xr::Input::Components::Generic
+namespace Unicorn::Aux::Input::Components
 {
-	Component Trackpad = ExportGenericComponent<void>("Trackpad");
-	Component Trigger = ExportGenericComponent<void>("Trigger");
-	Component System = ExportGenericComponent<void>("SystemButton");
-	Component Menu = ExportGenericComponent<void>("MenuButton");
-	Component Grip = ExportGenericComponent<void>("Grip");
+	Component Generic::Trackpad = ExportGenericComponent<void>("Trackpad");
+	Component Generic::Trigger = ExportGenericComponent<void>("Trigger");
+	Component Generic::System = ExportGenericComponent<void>("SystemButton");
+	Component Generic::Menu = ExportGenericComponent<void>("MenuButton");
+	Component Generic::Grip = ExportGenericComponent<void>("Grip");
 
-	Component<bool> Touch = ExportGenericComponent<bool>("Touch");
-	Component<optional<vec<double, 2>>> TouchTrack = ExportGenericComponent<optional<vec<double, 2>>>("TouchTrack");
-	Component<double> Press = ExportGenericComponent<double>("Press");
-	Component<bool> Click = ExportGenericComponent<bool>("Click");
+	Component<bool> Generic::Touch = ExportGenericComponent<bool>("Touch");
+	Component<optional<vec<double, 2>>> Generic::TouchTrack = ExportGenericComponent<optional<vec<double, 2>>>("TouchTrack");
+	Component<double> Generic::Press = ExportGenericComponent<double>("Press");
+	Component<bool> Generic::Click = ExportGenericComponent<bool>("Click");
 }

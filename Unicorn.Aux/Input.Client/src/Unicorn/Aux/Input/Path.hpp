@@ -12,6 +12,34 @@ namespace Unicorn::Aux::Input
 	template <typename T = void>
 	class Path;
 
+	namespace detail
+	{
+		template <typename T>
+		class PathIterator
+		{
+			friend class Input::Path<T>;
+
+			public:
+				using difference_type = size_t;
+				using value_type = Component<void>;
+				using pointer = const value_type*;
+				using reference = const value_type&;
+				using iterator_category = std::input_iterator_tag;
+
+				bool operator==(const PathIterator<T> &rhs) const;
+				bool operator!=(const PathIterator<T> &rhs) const;
+				reference operator*() const;
+				pointer operator->() const;
+				PathIterator<T>& operator++();
+				PathIterator<T> operator++(int);
+			private:
+				PathIterator(const Path<T> *path, size_t index);
+
+				const Path<T> *mPath;
+				size_t mIndex;
+		};
+	}
+
 	template <typename L>
 	Path<void> operator /(const Path<L> &lhs, const Path<void> &rhs);
 
@@ -61,21 +89,14 @@ namespace Unicorn::Aux::Input
 		template <typename L, typename R>
 		friend Path<R> Input::operator /(const Path<L> &lhs, const Path<R> &rhs);
 
+		friend class detail::PathIterator<T>;
+
 		public:
-			class iterator
-			{
-				public:
-					Component<void> operator*() const;
-					iterator& operator++();
-				private:
-					iterator(const Path<T> *path, size_t index);
+			using iterator = detail::PathIterator<T>;
 
-					const Path<T> *mPath;
-					size_t mIndex;
-			};
-
-			template <typename U>
-			Path(const Path<U> &other);
+			// TODO: Implement this Constructor
+			//template <typename U>
+			//explicit Path(const Path<U> &other);
 
 			Path(Component<T> other);
 
@@ -89,10 +110,28 @@ namespace Unicorn::Aux::Input
 			std::vector<Component<void>> mSegmentsFirst;
 			Component<T> mSegmentLast;
 
-			Path() = default;
+			Path();
 
 			size_t size() const;
 	};
+
+	template <typename L, typename R>
+	inline Path<R> operator /(const Path<L> &lhs, const Component<R> &rhs)
+	{
+		return lhs / Path<R>(rhs);
+	}
+
+	template <typename L, typename R>
+	inline Path<R> operator /(const Component<L> &lhs, const Path<R> &rhs)
+	{
+		return Path<L>(lhs) / rhs;
+	}
+
+	template <typename L, typename R>
+	inline Path<R> operator /(const Component<L> &lhs, const Component<R> &rhs)
+	{
+		return Path<L>(lhs) / Path<R>(rhs);
+	}
 
 	template <typename L>
 	inline Path<void> operator /(const Path<L> &lhs, const Path<void> &rhs)
@@ -127,6 +166,18 @@ namespace Unicorn::Aux::Input
 	template <typename T>
 	inline Path<T>::Path(Component<T> other) :
 		mSegmentLast(other)
+	{
+	}
+
+	template <typename U>
+	inline Path<void>::Path(const Path<U> &other)
+	{
+		mSegments.insert(mSegments.begin(), other.begin(), other.end());
+	}
+
+	template <typename T>
+	inline Path<T>::Path() :
+		mSegmentLast(nullptr)
 	{
 	}
 
@@ -188,14 +239,20 @@ namespace Unicorn::Aux::Input
 	}
 
 	template <typename T>
-	inline Path<T>::iterator::iterator(const Path<T> *path, size_t index) :
+	inline detail::PathIterator<T>::PathIterator(const Path<T> *path, size_t index) :
 		mPath(path),
 		mIndex(index)
 	{
 	}
 
 	template <typename T>
-	inline Component<void> Path<T>::iterator::operator*() const
+	inline bool detail::PathIterator<T>::operator!=(const detail::PathIterator<T> &rhs) const
+	{
+		return (mPath != rhs.mPath) or (mIndex != rhs.mIndex);
+	}
+
+	template <typename T>
+	inline typename detail::PathIterator<T>::reference detail::PathIterator<T>::operator*() const
 	{
 		if (mIndex < mPath->mSegmentsFirst.size())
 			return mPath->mSegmentsFirst[mIndex];
@@ -206,10 +263,25 @@ namespace Unicorn::Aux::Input
 	}
 
 	template <typename T>
-	inline typename Path<T>::iterator& Path<T>::iterator::operator++()
+	inline typename detail::PathIterator<T>::pointer detail::PathIterator<T>::operator->() const
+	{
+		return &(operator *());
+	}
+
+	template <typename T>
+	inline detail::PathIterator<T>& detail::PathIterator<T>::operator++()
 	{
 		++mIndex;
 		return *this;
+	}
+
+	template <typename T>
+	inline detail::PathIterator<T> detail::PathIterator<T>::operator++(int)
+	{
+		detail::PathIterator<T> before = *this;
+		++(*this);
+
+		return before;
 	}
 }
 

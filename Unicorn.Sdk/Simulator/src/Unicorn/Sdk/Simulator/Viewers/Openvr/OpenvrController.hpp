@@ -49,9 +49,7 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 		friend class Openvr::OpenvrRenderModel;
 
 		public:
-			// TODO: Move some of this to Unicorn.Aux.Input.
-			template <typename T = void>
-			class Component;
+			virtual ~OpenvrController() = default;
 
 			Xr::Handedness GetHandedness();
 
@@ -80,55 +78,10 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 			void HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_Controller_t &data);
 	};
 
-	template <>
-	class OpenvrController::Component<void>
-	{
-		public:
-			const Unicorn::Utils::Id Id;
-
-			inline Component(Unicorn::Utils::Id &&id) :
-				Id(std::move(id))
-			{
-			}
-
-			inline bool operator==(const Component &rhs) const
-			{
-				return Id == rhs.Id;
-			}
-
-			inline size_t hash_code() const
-			{
-				return Id.hash_code();
-			}
-	};
-
-	template <typename T>
-	class OpenvrController::Component :
-		public Component<void>
-	{
-		public:
-			inline Component(Unicorn::Utils::Id &&id) :
-				Component<void>(std::move(id))
-			{
-			}
-	};
-
 	inline Xr::Widgets::Features::Label *OpenvrController::GetDebugLabel()
 	{
 		return mDebugLabel.get();
 	}
-}
-
-namespace std
-{
-	template <typename T>
-	struct hash<Unicorn::Sdk::Simulator::Viewers::Openvr::OpenvrController::Component<T>>
-	{
-		size_t operator()(const Unicorn::Sdk::Simulator::Viewers::Openvr::OpenvrController::Component<T> &obj) const
-		{
-			return obj.hash_code();
-		}
-	};
 }
 
 namespace Unicorn::Sdk::Simulator::Viewers::Openvr
@@ -136,18 +89,18 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 	class OpenvrController::ComponentValues
 	{
 		private:
-			std::unordered_map<Component<void>, std::shared_ptr<void>> mSources;
+			std::unordered_map<Aux::Input::Path<void>, std::shared_ptr<void>> mSources;
 
 			void FillSources();
 
 			template <typename T0, typename... TRemaining>
-			void FillSources(const Component<T0> &c0, const Component<TRemaining> &... cr);
+			void FillSources(const Aux::Input::Path<T0> &c0, const Aux::Input::Path<TRemaining> &... cr);
 		public:
 			template <typename... Ts>
-			ComponentValues(const Component<Ts> &... components);
+			ComponentValues(const Aux::Input::Path<Ts> &... components);
 
 			template <typename T>
-			std::shared_ptr<Unicorn::Xr::Sources::Source<T>> GetSource(const Component<T> &component);
+			std::shared_ptr<Unicorn::Xr::Sources::Source<T>> GetSource(const Aux::Input::Path<T> &component);
 
 			// TODO: ReadonlySource that wraps another source.
 			// TODO: template <typename T>

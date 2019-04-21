@@ -9,6 +9,8 @@
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 
+#include <Unicorn/Aux/Input/Components/Generic.hpp>
+
 #include <Unicorn/Xr/Root.hpp>
 #include <Unicorn/Xr/detail/Parts/Cube.hpp>
 #include <Unicorn/Xr/Gestures/Pointing.hpp>
@@ -31,6 +33,8 @@ using namespace boost::uuids;
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
+using namespace Unicorn::Aux::Input;
+
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
@@ -44,7 +48,7 @@ using namespace Unicorn::Sdk::Simulator::Viewers;
 using namespace Unicorn::Sdk::Simulator::Viewers::Openvr;
 
 template <typename... Ts>
-OpenvrController::ComponentValues::ComponentValues(const Component<Ts> &... components)
+OpenvrController::ComponentValues::ComponentValues(const Path<Ts> &... components)
 {
 	FillSources(components...);
 }
@@ -55,14 +59,14 @@ void OpenvrController::ComponentValues::FillSources()
 
 template <typename T0, typename... TRemaining>
 void OpenvrController::ComponentValues::FillSources
-(const Component<T0> &c0, const Component<TRemaining> &... cr)
+(const Path<T0> &c0, const Path<TRemaining> &... cr)
 {
 	mSources.emplace(c0, make_shared<StorageSource<T0>>());
 	FillSources(cr...);
 }
 
 template <typename T>
-shared_ptr<Source<T>> OpenvrController::ComponentValues::GetSource(const Component<T> &component)
+shared_ptr<Source<T>> OpenvrController::ComponentValues::GetSource(const Path<T> &component)
 {
 	return
 		static_pointer_cast<Source<T>>(mSources.at(component));
@@ -70,20 +74,20 @@ shared_ptr<Source<T>> OpenvrController::ComponentValues::GetSource(const Compone
 
 namespace
 {
-	OpenvrController::Component<bool> gMenuButtonComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.MenuButton"));
-	OpenvrController::Component<optional<vec<double, 2>>> gTouchpadComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.Touchpad"));
-	OpenvrController::Component<bool> gTouchpadPressComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.TouchpadButton"));
-	OpenvrController::Component<double> gTriggerComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.Trigger"));
-	OpenvrController::Component<bool> gGripComponent(Id(nil_uuid(), "0.Unicorn.Xr.Openvr.Controller.Grip"));
+	Path<bool> gMenuClickPath = Components::Generic::Menu / Components::Generic::Click;
+	Path<optional<vec<double, 2>>> gTouchpadTouchTrackPath = Components::Generic::Trackpad / Components::Generic::TouchTrack;
+	Path<bool> gTouchpadClickPath = Components::Generic::Trackpad / Components::Generic::Click;
+	Path<double> gTriggerPressPath = Components::Generic::Trigger / Components::Generic::Press;
+	Path<bool> gGripClickPath = Components::Generic::Grip / Components::Generic::Click;
 
-	const OpenvrController::Component<bool> &GetButtonComponent(vr::EVRButtonId button)
+	const Path<bool> &GetButtonClickPath(vr::EVRButtonId button)
 	{
 		switch (button)
 		{
 			case vr::k_EButton_ApplicationMenu:
-				return gMenuButtonComponent;
+				return gMenuClickPath;
 			case vr::k_EButton_Grip:
-				return gGripComponent;
+				return gGripClickPath;
 			case vr::k_EButton_System:
 			case vr::k_EButton_DPad_Left:
 			case vr::k_EButton_DPad_Up:
@@ -102,11 +106,11 @@ OpenvrController::OpenvrController(OpenvrViewer *viewer, uint32_t index) :
 	(
 		new ComponentValues
 		(
-			gMenuButtonComponent,
-			gTouchpadComponent,
-			gTouchpadPressComponent,
-			gTriggerComponent,
-			gGripComponent
+			gMenuClickPath,
+			gTouchpadTouchTrackPath,
+			gTouchpadClickPath,
+			gTriggerPressPath,
+			gGripClickPath
 		)
 	),
 	mCube(AddChildUnowned(make_unique<Cube>(Xr::detail::Material::Danger, vec<Length, 3>{ 1*cm, 1*cm, 1*cm }))),
@@ -128,7 +132,7 @@ OpenvrController::OpenvrController(OpenvrViewer *viewer, uint32_t index) :
 	)
 {
 	// Add grip handler.
-	mComponentValues->GetSource(gGripComponent)->AddValueChangedHandler
+	mComponentValues->GetSource(gGripClickPath)->AddValueChangedHandler
 	(
 		[this](auto o, auto n)
 		{
@@ -157,7 +161,7 @@ OpenvrController::OpenvrController(OpenvrViewer *viewer, uint32_t index) :
 	);
 
 	// Add trigger handler.
-	mComponentValues->GetSource(gTriggerComponent)->AddValueChangedHandler
+	mComponentValues->GetSource(gTriggerPressPath)->AddValueChangedHandler
 	(
 		[this](auto o, auto n)
 		{
@@ -401,9 +405,9 @@ void OpenvrController::Update()
 	if (mViewer->mOpenvrSystem->GetControllerState(mIndex, &state, sizeof(state)))
 	{
 		if (state.ulButtonTouched & vr::ButtonMaskFromId(vr::EVRButtonId(vr::EVRButtonId::k_EButton_Axis0)))
-			mComponentValues->GetSource(gTouchpadComponent)->SetValue(vec<double, 2>({ state.rAxis[0].x, state.rAxis[0].y }));
+			mComponentValues->GetSource(gTouchpadTouchTrackPath)->SetValue(vec<double, 2>({ state.rAxis[0].x, state.rAxis[0].y }));
 
-		mComponentValues->GetSource(gTriggerComponent)->SetValue({state.rAxis[1].x});
+		mComponentValues->GetSource(gTriggerPressPath)->SetValue({state.rAxis[1].x});
 	}
 
 	auto absPose = GetAbsolutePose();
@@ -473,10 +477,10 @@ void OpenvrController::HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_C
 			switch (vr::EVREventType(eventType))
 			{
 				case vr::VREvent_ButtonPress:
-					mComponentValues->GetSource(GetButtonComponent(button))->SetValue(true);
+					mComponentValues->GetSource(GetButtonClickPath(button))->SetValue(true);
 					break;
 				case vr::VREvent_ButtonUnpress:
-					mComponentValues->GetSource(GetButtonComponent(button))->SetValue(false);
+					mComponentValues->GetSource(GetButtonClickPath(button))->SetValue(false);
 					break;
 				case vr::VREvent_ButtonTouch:
 				case vr::VREvent_ButtonUntouch:
@@ -490,16 +494,16 @@ void OpenvrController::HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_C
 			switch (vr::EVREventType(eventType))
 			{
 				case vr::VREvent_ButtonPress:
-					mComponentValues->GetSource(gTouchpadPressComponent)->SetValue(true);
+					mComponentValues->GetSource(gTouchpadClickPath)->SetValue(true);
 					break;
 				case vr::VREvent_ButtonUnpress:
-					mComponentValues->GetSource(gTouchpadPressComponent)->SetValue(false);
+					mComponentValues->GetSource(gTouchpadClickPath)->SetValue(false);
 					break;
 				case vr::VREvent_ButtonTouch:
-					mComponentValues->GetSource(gTouchpadComponent)->SetValue(vec<double, 2>({ state.rAxis[0].x, state.rAxis[0].y }));
+					mComponentValues->GetSource(gTouchpadTouchTrackPath)->SetValue(vec<double, 2>({ state.rAxis[0].x, state.rAxis[0].y }));
 					break;
 				case vr::VREvent_ButtonUntouch:
-					mComponentValues->GetSource(gTouchpadComponent)->SetValue(nullopt);
+					mComponentValues->GetSource(gTouchpadTouchTrackPath)->SetValue(nullopt);
 					break;
 				default:
 					break;

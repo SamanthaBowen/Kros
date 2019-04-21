@@ -18,10 +18,16 @@ namespace Unicorn::Aux::Input
 	template <typename T = void>
 	class Component;
 
+	template <typename T>
+	class Path;
+
 	template <>
 	class Component<void>
 	{
 		friend Session;
+
+		template <typename U>
+		friend class Input::Path;
 
 		template <typename U>
 		friend class Input::Component;
@@ -44,10 +50,30 @@ namespace Unicorn::Aux::Input
 	class Component :
 		public Component<void>
 	{
+		template <typename U>
+		friend class Input::Path;
+
 		public:
 			template <typename U>
 			explicit Component(Component<U> other);
+		private:
+			Component(const detail::ComponentImpl *impl);
 	};
+
+	template <typename T>
+	inline Component<T>::Component(const detail::ComponentImpl *impl) :
+		Component<void>(impl)
+	{
+	}
+
+	template <typename T>
+	template <typename U>
+	inline Component<T>::Component(Component<U> other) :
+		Component<void>(other.mImpl)
+	{
+		if (other.GetType() != typeid(T))
+			throw std::logic_error("Wrong component type.");
+	}
 
 	inline bool Component<void>::operator==(const Component<void> &rhs) const
 	{
@@ -63,15 +89,6 @@ namespace Unicorn::Aux::Input
 	{
 		return std::hash<decltype(mImpl)>()(mImpl);
 	}
-
-	template <typename T>
-	template <typename U>
-	inline Component<T>::Component(Component<U> other) :
-		Component<void>(other.mImpl)
-	{
-		if (other.GetType() != typeid(T))
-			throw std::logic_error("Wrong component type.");
-	}
 }
 
 namespace std
@@ -85,5 +102,7 @@ namespace std
 		}
 	};
 }
+
+#include "Path.hpp"
 
 #endif

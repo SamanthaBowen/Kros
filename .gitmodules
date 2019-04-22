@@ -12,10 +12,10 @@
 	url = https://github.com/opencv/opencv.git
 [submodule "external/ois"]
 	path = external/ois
-	url = git@bitbucket.org:SamBowen/ois.git
+	url = https://bitbucket.org/SamBowen/ois.git
 [submodule "external/ogre"]
 	path = external/ogre
-	url = git@bitbucket.org:SamBowen/ogre.git
+	url = https://bitbucket.org/SamBowen/ogre.git
 [submodule "external/libancillary"]
 	path = external/libancillary
 	url = https://github.com/mhaberler/libancillary.git

@@ -9,6 +9,8 @@ target_include_directories("Unicorn.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_
 target_include_directories("Unicorn.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Utils/src")
 target_include_directories("Unicorn.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Graphics/Colors.Client/src")
 
+target_include_directories("Unicorn.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR}/external/boost")
+
 target_include_directories("Unicorn.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/build")
 target_include_directories("Unicorn.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/modules/core/include")
 target_include_directories("Unicorn.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/modules/imgcodecs/include")

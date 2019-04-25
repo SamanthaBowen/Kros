@@ -2,7 +2,7 @@
 #define Unicorn_Sdk_Simulator_Viewers_Openvr_OpenvrController_hpp
 
 #include <Unicorn/Utils/Id.hpp>
-#include <Unicorn/Aux/Input/Path.hpp>
+#include <Unicorn/Aux/Input/Controller.hpp>
 
 #include <Unicorn/Xr/Handedness.hpp>
 #include <Unicorn/Xr/Sources/Source.hpp>
@@ -43,7 +43,7 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 	class OpenvrRenderModel;
 
 	class OpenvrController :
-		public OpenvrTrackedEntity
+		public OpenvrTrackedEntity, public Aux::Input::Controller
 	{
 		friend class Viewers::OpenvrViewer;
 		friend class Openvr::OpenvrRenderModel;
@@ -57,10 +57,6 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 		protected:
 			OpenvrController(OpenvrViewer *viewer, uint32_t index);
 		private:
-			class ComponentValues;
-
-			std::unique_ptr<ComponentValues> mComponentValues;
-
 			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
 			std::unique_ptr<Xr::Widgets::Features::Label> mDebugLabel;
 			std::unique_ptr<Xr::Widgets::Features::Label> mStatusLabel;
@@ -82,30 +78,6 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 	{
 		return mDebugLabel.get();
 	}
-}
-
-namespace Unicorn::Sdk::Simulator::Viewers::Openvr
-{
-	class OpenvrController::ComponentValues
-	{
-		private:
-			std::unordered_map<Aux::Input::Path<void>, std::shared_ptr<void>> mSources;
-
-			void FillSources();
-
-			template <typename T0, typename... TRemaining>
-			void FillSources(const Aux::Input::Path<T0> &c0, const Aux::Input::Path<TRemaining> &... cr);
-		public:
-			template <typename... Ts>
-			ComponentValues(const Aux::Input::Path<Ts> &... components);
-
-			template <typename T>
-			std::shared_ptr<Unicorn::Xr::Sources::Source<T>> GetSource(const Aux::Input::Path<T> &component);
-
-			// TODO: ReadonlySource that wraps another source.
-			// TODO: template <typename T>
-			// TODO: std::shared_ptr<Source<T>> GetSource(const Component<T> &component) const;
-	};
 }
 
 #endif

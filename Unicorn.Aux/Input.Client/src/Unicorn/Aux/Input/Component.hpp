@@ -1,10 +1,12 @@
 #ifndef Unicorn_Aux_Input_Component_hpp
 #define Unicorn_Aux_Input_Component_hpp
 
+#include <memory>
 #include <typeindex>
 #include <Unicorn/Utils/Id.hpp>
 
 #include "ComponentInfo.hpp"
+#include "State.hpp"
 
 namespace Unicorn::Aux::Input
 {
@@ -59,6 +61,9 @@ namespace Unicorn::Aux::Input
 		private:
 			Component(const detail::ComponentImpl *impl);
 	};
+
+	template <typename T>
+	using StateComponent = Component<std::shared_ptr<State<T>>>;
 
 	template <typename T>
 	inline Component<T>::Component(const detail::ComponentImpl *impl) :

@@ -14,10 +14,10 @@ namespace Unicorn::Aux::Input::Components::Generic
 	extern Component<void> Menu;
 	extern Component<void> Grip;
 
-	extern Component<bool> Touch;
-	extern Component<std::optional<boost::qvm::vec<double, 2>>> TouchTrack;
-	extern Component<double> Press;
-	extern Component<bool> Click;
+	extern StateComponent<const bool> Touch;
+	extern StateComponent<const std::optional<boost::qvm::vec<double, 2>>> TouchTrack;
+	extern StateComponent<const double> Press;
+	extern StateComponent<const bool> Click;
 }
 
 #endif

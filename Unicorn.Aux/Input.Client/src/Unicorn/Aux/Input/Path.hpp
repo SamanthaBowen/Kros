@@ -74,12 +74,16 @@ namespace Unicorn::Aux::Input
 			size_t hash_code() const;
 			iterator begin() const;
 			iterator end() const;
+
+			bool empty() const;
+			Path<void> parent_path() const;
 		private:
 			std::vector<Component<void>> mSegments;
 
 			size_t size() const;
 	};
 
+	// TODO: Inherit from Path<void>?
 	template <typename T>
 	class Path
 	{
@@ -106,6 +110,9 @@ namespace Unicorn::Aux::Input
 			size_t hash_code() const;
 			iterator begin() const;
 			iterator end() const;
+
+			bool empty() const;
+			Path<void> parent_path() const;
 		private:
 			std::vector<Component<void>> mSegmentsFirst;
 			Component<T> mSegmentLast;
@@ -114,6 +121,9 @@ namespace Unicorn::Aux::Input
 
 			size_t size() const;
 	};
+
+	template <typename T>
+	using StatePath = Path<std::shared_ptr<State<T>>>;
 
 	template <typename L, typename R>
 	inline Path<R> operator /(const Path<L> &lhs, const Component<R> &rhs)
@@ -236,6 +246,39 @@ namespace Unicorn::Aux::Input
 	inline size_t Path<T>::size() const
 	{
 		return mSegmentsFirst.size() + 1;
+	}
+
+	inline bool Path<void>::empty() const
+	{
+		return mSegments.empty();
+	}
+
+	template <typename T>
+	inline bool Path<T>::empty() const
+	{
+		return false;
+	}
+
+	inline Path<void> Path<void>::parent_path() const
+	{
+		if (empty())
+			return *this;
+		else
+		{
+			Path<void> parentPath;
+
+			parentPath.mSegments.insert(parentPath.mSegments.begin(), mSegments.begin(), mSegments.end() - 1);
+			return parentPath;
+		}
+	}
+
+	template <typename T>
+	inline Path<void> Path<T>::parent_path() const
+	{
+		Path<void> parentPath;
+
+		parentPath.mSegments = mSegmentsFirst;
+		return parentPath;
 	}
 
 	template <typename T>

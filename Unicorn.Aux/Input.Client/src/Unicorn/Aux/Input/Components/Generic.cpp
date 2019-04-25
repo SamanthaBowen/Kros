@@ -13,6 +13,8 @@ using namespace Unicorn::Aux::Input;
 
 namespace
 {
+	using vec2 = vec<double, 2>;
+
 	template <typename T>
 	Component<T> ExportGenericComponent(utf8 name)
 	{
@@ -26,6 +28,12 @@ namespace
 				move(info)
 			);
 	}
+
+	template <typename T>
+	StateComponent<T> ExportGenericStateComponent(utf8 name)
+	{
+		return ExportGenericComponent<shared_ptr<State<T>>>(name);
+	}
 }
 
 namespace Unicorn::Aux::Input::Components
@@ -36,8 +44,8 @@ namespace Unicorn::Aux::Input::Components
 	Component Generic::Menu = ExportGenericComponent<void>("MenuButton");
 	Component Generic::Grip = ExportGenericComponent<void>("Grip");
 
-	Component<bool> Generic::Touch = ExportGenericComponent<bool>("Touch");
-	Component<optional<vec<double, 2>>> Generic::TouchTrack = ExportGenericComponent<optional<vec<double, 2>>>("TouchTrack");
-	Component<double> Generic::Press = ExportGenericComponent<double>("Press");
-	Component<bool> Generic::Click = ExportGenericComponent<bool>("Click");
+	StateComponent<const bool> Generic::Touch = ExportGenericStateComponent<const bool>("Touch");
+	StateComponent<const optional<vec2>> Generic::TouchTrack = ExportGenericStateComponent<const optional<vec2>>("TouchTrack");
+	StateComponent<const double> Generic::Press = ExportGenericStateComponent<const double>("Press");
+	StateComponent<const bool> Generic::Click = ExportGenericStateComponent<const bool>("Click");
 }

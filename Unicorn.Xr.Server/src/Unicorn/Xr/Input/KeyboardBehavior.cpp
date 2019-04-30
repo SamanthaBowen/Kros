@@ -2,6 +2,7 @@
 
 using namespace std;
 using namespace Unicorn::Utils::Text;
+using namespace Unicorn::Aux::Input;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Input;
 
@@ -11,7 +12,7 @@ KeyboardBehavior::KeyboardBehavior()
 
 void KeyboardBehavior::AddLetterKey
 (
-	KeySymbol symbol,
+	Component<void> component,
 	utf8 lowercase,
 	utf8 uppercase,
 	optional<utf8> level2,
@@ -21,7 +22,7 @@ void KeyboardBehavior::AddLetterKey
 	mKeys.emplace
 	(
 		piecewise_construct,
-		make_tuple(symbol),
+		make_tuple(component),
 		make_tuple
 		(
 			true,
@@ -36,7 +37,7 @@ void KeyboardBehavior::AddLetterKey
 
 void KeyboardBehavior::AddNumberOrSymbolKey
 (
-	KeySymbol symbol,
+	Component<void> component,
 	utf8 level0,
 	optional<utf8> level1,
 	optional<utf8> level2,
@@ -46,7 +47,7 @@ void KeyboardBehavior::AddNumberOrSymbolKey
 	mKeys.emplace
 	(
 		piecewise_construct,
-		make_tuple(symbol),
+		make_tuple(component),
 		make_tuple
 		(
 			false,
@@ -71,7 +72,7 @@ void KeyboardBehavior::AddNumberOrSymbolKey
 
 void KeyboardBehavior::AddSpecialInsertKey
 (
-	KeySymbol symbol,
+	Component<void> component,
 	utf8 englishName,
 	optional<utf8> symbolName,
 	utf8 value
@@ -82,7 +83,7 @@ void KeyboardBehavior::AddSpecialInsertKey
 	mKeys.emplace
 	(
 		piecewise_construct,
-		make_tuple(symbol),
+		make_tuple(component),
 		make_tuple
 		(
 			false,
@@ -97,7 +98,7 @@ void KeyboardBehavior::AddSpecialInsertKey
 
 void KeyboardBehavior::AddEraseKey
 (
-	KeySymbol symbol,
+	Component<void> component,
 	utf8 englishName,
 	optional<utf8> symbolName,
 	ContentDirection direction
@@ -108,7 +109,7 @@ void KeyboardBehavior::AddEraseKey
 	mKeys.emplace
 	(
 		piecewise_construct,
-		make_tuple(symbol),
+		make_tuple(component),
 		make_tuple
 		(
 			false,
@@ -123,7 +124,7 @@ void KeyboardBehavior::AddEraseKey
 
 void KeyboardBehavior::AddLevelLockKey
 (
-	KeySymbol symbol,
+	Component<void> component,
 	utf8 englishName,
 	optional<utf8> symbolName,
 	KeyLevelLevelLockBehavior::LockType lockType
@@ -134,7 +135,7 @@ void KeyboardBehavior::AddLevelLockKey
 	mKeys.emplace
 	(
 		piecewise_construct,
-		make_tuple(symbol),
+		make_tuple(component),
 		make_tuple
 		(
 			false,
@@ -149,7 +150,7 @@ void KeyboardBehavior::AddLevelLockKey
 
 void KeyboardBehavior::AddLevelModifierKey
 (
-	KeySymbol symbol,
+	Component<void> component,
 	Utils::Text::utf8 englishName,
 	std::optional<Utils::Text::utf8> symbolName,
 	uint8_t level
@@ -160,7 +161,7 @@ void KeyboardBehavior::AddLevelModifierKey
 	mKeys.emplace
 	(
 		piecewise_construct,
-		make_tuple(symbol),
+		make_tuple(component),
 		make_tuple
 		(
 			false,
@@ -175,7 +176,7 @@ void KeyboardBehavior::AddLevelModifierKey
 
 void KeyboardBehavior::AddCaretNavigationKey
 (
-	KeySymbol symbol,
+	Component<void> component,
 	Utils::Text::utf8 englishName,
 	std::optional<Utils::Text::utf8> symbolName,
 	ContentDirection flow,
@@ -187,7 +188,7 @@ void KeyboardBehavior::AddCaretNavigationKey
 	mKeys.emplace
 	(
 		piecewise_construct,
-		make_tuple(symbol),
+		make_tuple(component),
 		make_tuple
 		(
 			false,
@@ -202,14 +203,14 @@ void KeyboardBehavior::AddCaretNavigationKey
 
 void KeyboardBehavior::AddNumNullKey
 (
-	KeySymbol symbol,
+	Component<void> component,
 	utf8 value
 )
 {
 	mKeys.emplace
 	(
 		piecewise_construct,
-		make_tuple(symbol),
+		make_tuple(component),
 		make_tuple
 		(
 			false,
@@ -224,7 +225,7 @@ void KeyboardBehavior::AddNumNullKey
 
 void KeyboardBehavior::AddNumCaretNavigationKey
 (
-	KeySymbol symbol,
+	Component<void> component,
 	utf8 value,
 	utf8 opName,
 	ContentDirection direction,
@@ -234,7 +235,7 @@ void KeyboardBehavior::AddNumCaretNavigationKey
 	mKeys.emplace
 	(
 		piecewise_construct,
-		make_tuple(symbol),
+		make_tuple(component),
 		make_tuple
 		(
 			false,
@@ -249,7 +250,7 @@ void KeyboardBehavior::AddNumCaretNavigationKey
 
 void KeyboardBehavior::AddNumEraseKey
 (
-	KeySymbol symbol,
+	Component<void> component,
 	utf8 value,
 	utf8 opName,
 	ContentDirection direction
@@ -258,7 +259,7 @@ void KeyboardBehavior::AddNumEraseKey
 	mKeys.emplace
 	(
 		piecewise_construct,
-		make_tuple(symbol),
+		make_tuple(component),
 		make_tuple
 		(
 			false,

@@ -2,8 +2,7 @@
 #define Unicorn_Xr_Input_Key
 
 #include <boost/signals2/signal.hpp>
-
-#include "KeySymbol.hpp"
+#include <Unicorn/Aux/Input/Components/Keyboard.hpp>
 
 namespace Unicorn::Xr::Input
 {
@@ -21,7 +20,7 @@ namespace Unicorn::Xr::Input
 		public:
 			Key(const std::shared_ptr<detail::Key> &button);
 
-			KeySymbol GetSymbol() const;
+			Aux::Input::Component<void> GetComponent() const;
 			bool GetIsPressed() const;
 
 			template <typename H>
@@ -33,7 +32,7 @@ namespace Unicorn::Xr::Input
 			std::shared_ptr<detail::Key> mButton;
 			boost::signals2::signal<void (bool oldIsPressed, bool newIsPressed)> mIsPressedChanged;
 
-			KeySymbol mSymbol;
+			Aux::Input::Component<void> mComponent;
 
 			void HandleButtonIsPressedChanged(bool oldValue, bool newValue);
 	};

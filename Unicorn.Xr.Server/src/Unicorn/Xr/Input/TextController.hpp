@@ -33,7 +33,7 @@ namespace Unicorn::Xr::Input
 			bool mIsNumLocked;
 			std::shared_ptr<Widgets::TextCaret> mCaret;
 
-			void HandleKeyIsPressedChanged(KeySymbol keySymbol, bool oldIsPressed, bool newIsPressed);
+			void HandleKeyIsPressedChanged(Aux::Input::Component<void> key, bool oldIsPressed, bool newIsPressed);
 	};
 }
 

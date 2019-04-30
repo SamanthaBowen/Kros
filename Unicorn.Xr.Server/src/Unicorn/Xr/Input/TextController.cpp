@@ -10,6 +10,8 @@ using namespace std::placeholders;
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
+using namespace Unicorn::Aux::Input;
+
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Widgets;
@@ -51,15 +53,15 @@ void TextController::InvertIsNumLocked()
 	mIsNumLocked = !mIsNumLocked;
 }
 
-void TextController::HandleKeyIsPressedChanged(KeySymbol keySymbol, bool oldIsPressed, bool newIsPressed)
+void TextController::HandleKeyIsPressedChanged(Component<void> key, bool oldIsPressed, bool newIsPressed)
 {
 	if (mCaret)
 	{
 		if (!oldIsPressed && newIsPressed)
 		{
-			if (mBehavior->GetKeys().count(keySymbol))
+			if (mBehavior->GetKeys().count(key))
 			{
-				const auto &keyBehavior = (*mBehavior)[keySymbol];
+				const auto &keyBehavior = (*mBehavior)[key];
 
 				auto level = mLevel;
 
@@ -76,7 +78,7 @@ void TextController::HandleKeyIsPressedChanged(KeySymbol keySymbol, bool oldIsPr
 					mLevel = 0;
 			}
 			else
-				cout << "Keyboard Behavior does not support " << keySymbol.GetName() << " key." << endl;
+				cout << "Keyboard Behavior does not support " << key.GetInfo().Name << " key." << endl;
 		}
 	}
 }

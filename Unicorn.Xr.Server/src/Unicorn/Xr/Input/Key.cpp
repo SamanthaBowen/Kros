@@ -7,18 +7,19 @@
 
 using namespace std;
 using namespace std::placeholders;
+using namespace Unicorn::Aux::Input;
 using namespace Unicorn::Xr::Input;
 
 Key::Key(const shared_ptr<detail::Key> &button) :
 	mButton(button),
-	mSymbol(nullptr)
+	mComponent(nullptr)
 {
 	mButton->AddIsPressedChangedHandler(bind(&Key::HandleButtonIsPressedChanged, this, _1, _2));
 }
 
-KeySymbol Key::GetSymbol() const
+Component<void> Key::GetComponent() const
 {
-	return mSymbol;
+	return mComponent;
 }
 
 bool Key::GetIsPressed() const

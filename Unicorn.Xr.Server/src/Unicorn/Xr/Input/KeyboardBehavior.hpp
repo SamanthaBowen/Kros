@@ -4,9 +4,10 @@
 #include <optional>
 #include <unordered_map>
 
+#include <Unicorn/Aux/Input/Component.hpp>
+
 #include "KeyBehavior.hpp"
 #include "KeyLevelBehaviors.hpp"
-#include "KeySymbol.hpp"
 
 namespace Unicorn::Xr::Input
 {
@@ -15,13 +16,13 @@ namespace Unicorn::Xr::Input
 		public:
 			KeyboardBehavior();
 
-			const std::unordered_map<KeySymbol, KeyBehavior> &GetKeys() const;
+			const std::unordered_map<Aux::Input::Component<void>, KeyBehavior> &GetKeys() const;
 
-			const KeyBehavior &operator[](KeySymbol keySymbol) const;
+			const KeyBehavior &operator[](Aux::Input::Component<void> component) const;
 		protected:
 			void AddLetterKey
 			(
-				KeySymbol symbol,
+				Aux::Input::Component<void> component,
 				Utils::Text::utf8 lowercase,
 				Utils::Text::utf8 uppercase,
 				std::optional<Utils::Text::utf8> level2 = std::nullopt,
@@ -30,7 +31,7 @@ namespace Unicorn::Xr::Input
 
 			void AddNumberOrSymbolKey
 			(
-				KeySymbol symbol,
+				Aux::Input::Component<void> component,
 				Utils::Text::utf8 level0,
 				std::optional<Utils::Text::utf8> level1 = std::nullopt,
 				std::optional<Utils::Text::utf8> level2 = std::nullopt,
@@ -39,7 +40,7 @@ namespace Unicorn::Xr::Input
 
 			void AddSpecialInsertKey
 			(
-				KeySymbol symbol,
+				Aux::Input::Component<void> component,
 				Utils::Text::utf8 englishName,
 				std::optional<Utils::Text::utf8> symbolName,
 				Utils::Text::utf8 value
@@ -47,7 +48,7 @@ namespace Unicorn::Xr::Input
 
 			void AddEraseKey
 			(
-				KeySymbol symbol,
+				Aux::Input::Component<void> component,
 				Utils::Text::utf8 englishName,
 				std::optional<Utils::Text::utf8> symbolName,
 				Flow::ContentDirection direction
@@ -55,7 +56,7 @@ namespace Unicorn::Xr::Input
 
 			void AddLevelLockKey
 			(
-				KeySymbol symbol,
+				Aux::Input::Component<void> component,
 				Utils::Text::utf8 englishName,
 				std::optional<Utils::Text::utf8> symbolName,
 				KeyLevelLevelLockBehavior::LockType lockType
@@ -63,7 +64,7 @@ namespace Unicorn::Xr::Input
 
 			void AddLevelModifierKey
 			(
-				KeySymbol symbol,
+				Aux::Input::Component<void> component,
 				Utils::Text::utf8 englishName,
 				std::optional<Utils::Text::utf8> symbolName,
 				uint8_t level
@@ -71,7 +72,7 @@ namespace Unicorn::Xr::Input
 
 			void AddCaretNavigationKey
 			(
-				KeySymbol symbol,
+				Aux::Input::Component<void> component,
 				Utils::Text::utf8 englishName,
 				std::optional<Utils::Text::utf8> symbolName,
 				Flow::ContentDirection direction,
@@ -80,13 +81,13 @@ namespace Unicorn::Xr::Input
 
 			void AddNumNullKey
 			(
-				KeySymbol symbol,
+				Aux::Input::Component<void> component,
 				Utils::Text::utf8 value
 			);
 
 			void AddNumCaretNavigationKey
 			(
-				KeySymbol symbol,
+				Aux::Input::Component<void> component,
 				Utils::Text::utf8 value,
 				Utils::Text::utf8 opName,
 				Flow::ContentDirection direction,
@@ -95,23 +96,23 @@ namespace Unicorn::Xr::Input
 
 			void AddNumEraseKey
 			(
-				KeySymbol symbol,
+				Aux::Input::Component<void> component,
 				Utils::Text::utf8 value,
 				Utils::Text::utf8 opName,
 				Flow::ContentDirection direction
 			);
 		private:
-			std::unordered_map<KeySymbol, KeyBehavior> mKeys;
+			std::unordered_map<Aux::Input::Component<void>, KeyBehavior> mKeys;
 	};
 
-	inline const std::unordered_map<KeySymbol, KeyBehavior> &KeyboardBehavior::GetKeys() const
+	inline const std::unordered_map<Aux::Input::Component<void>, KeyBehavior> &KeyboardBehavior::GetKeys() const
 	{
 		return mKeys;
 	}
 
-	inline const KeyBehavior &KeyboardBehavior::operator[](KeySymbol keySymbol) const
+	inline const KeyBehavior &KeyboardBehavior::operator[](Aux::Input::Component<void> component) const
 	{
-		return mKeys.at(keySymbol);
+		return mKeys.at(component);
 	}
 }
 

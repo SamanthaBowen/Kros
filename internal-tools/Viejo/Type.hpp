@@ -8,6 +8,9 @@ namespace Mono
 {
 	class Class;
 	
+	/*
+		NOTE: In Mono's API, private context-dependant flags (e.g. parameter IsOut) is stored in the type. This does not reflect what the CLI documentation says. This means that direct type comparisons are broken.
+	*/
 	class Type
 	{
 		public:
@@ -61,6 +64,7 @@ namespace Mono
 			
 			std::string GetFullName();
 			Kind GetKind();
+			Class GetClass();
 		private:
 			MonoType* mInternal;
 	};
@@ -77,6 +81,7 @@ namespace Mono
 	
 	inline Type::operator Class()
 	{
+		// TODO: This might be wrong for generic types?
 		switch (GetKind())
 		{
 			case Kind::Class:
@@ -95,6 +100,11 @@ namespace Mono
 	Type::Kind Type::GetKind()
 	{
 		return Kind(mono_type_get_type(mInternal));
+	}
+	
+	Class Type::GetClass()
+	{
+		return mono_class_from_mono_type(mInternal);
 	}
 }
 

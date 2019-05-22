@@ -25,6 +25,8 @@ namespace Mono
 		private:
 			MonoImage* mInternal;
 	};
+	
+	Image GetCorlib();
 }
 
 #include "Class.hpp"
@@ -64,6 +66,11 @@ namespace Mono
 			return std::move(*class_);
 		else
 			throw std::logic_error("Class not found.");
+	}
+	
+	inline Image GetCorlib()
+	{
+		return mono_get_corlib();
 	}
 }
 

@@ -2,17 +2,26 @@
 #define Viejo_Domain_hpp
 
 #include <string>
+#include <mono/metadata/appdomain.h>
 #include <mono/jit/jit.h>
-
-#include "Assembly.hpp"
 
 namespace Mono
 {
+	class Assembly;
 	class UnhandledObject;
+	class ValueObject;
+	
+	namespace detail
+	{
+		template <typename T>
+		struct TypeTraits;
+	}
 	
 	class Domain
 	{
 		public:
+			static Domain GetCurrent();
+			
 			Domain(const Domain &other) = delete;
 			
 			explicit Domain(std::string name);
@@ -23,36 +32,48 @@ namespace Mono
 			// TODO: Take std::filesystem::path
 			Assembly OpenAssembly(std::string filepath);
 			
-			UnhandledObject Box(bool value);
-			UnhandledObject Box(int8_t value);
-			UnhandledObject Box(int16_t value);
-			UnhandledObject Box(int32_t value);
-			UnhandledObject Box(int64_t value);
-			UnhandledObject Box(uint8_t value);
-			UnhandledObject Box(uint16_t value);
-			UnhandledObject Box(uint32_t value);
-			UnhandledObject Box(uint64_t value);
+			template <typename T>
+			std::enable_if_t<detail::TypeTraits<T>::IsValueType, UnhandledObject> Box(T value);
 			
 			int ExecuteMain(Assembly &assembly, int argc, char** argv);
 		private:
 			MonoDomain* mInternal;
+			bool mOwns;
 			// TODO: enum { Jit, Interpreter } mRuntimeMode;
+			
+			Domain(MonoDomain* internal);
+			
+			UnhandledObject Box(ValueObject value);
 	};
 }
 
+#include "Assembly.hpp"
 #include "Class.hpp"
 #include "Object.hpp"
+#include "detail/TypeTraits.hpp"
 
 namespace Mono
 {
+	Domain Domain::GetCurrent()
+	{
+		return mono_domain_get();
+	}
+	
 	inline Domain::Domain(std::string name) :
-		mInternal(mono_jit_init(name.c_str()))
+		mInternal(mono_jit_init(name.c_str())),
+		mOwns(true)
+	{
+	}
+	
+	inline Domain::Domain(MonoDomain* internal) :
+		mInternal(internal),
+		mOwns(false)
 	{
 	}
 	
 	inline Domain::~Domain()
 	{
-		if (mInternal)
+		if (mOwns and mInternal)
 			mono_jit_cleanup(mInternal);
 	}
 	
@@ -71,49 +92,15 @@ namespace Mono
 			throw std::runtime_error("Failed to open assembly.");
 	}
 	
-	UnhandledObject Domain::Box(bool value)
+	template <typename T>
+	std::enable_if_t<detail::TypeTraits<T>::IsValueType, UnhandledObject> Domain::Box(T value)
 	{
-		return UnhandledObject(mono_value_box(mInternal, GetBooleanClass().GetInternal(), &value));
+		return UnhandledObject(mono_value_box(mInternal, detail::TypeTraits<T>::GetClass().GetInternal(), &value));
 	}
 	
-	UnhandledObject Domain::Box(int8_t value)
+	UnhandledObject Domain::Box(ValueObject value)
 	{
-		return UnhandledObject(mono_value_box(mInternal, GetSByteClass().GetInternal(), &value));
-	}
-	
-	UnhandledObject Domain::Box(int16_t value)
-	{
-		return UnhandledObject(mono_value_box(mInternal, GetInt16Class().GetInternal(), &value));
-	}
-	
-	UnhandledObject Domain::Box(int32_t value)
-	{
-		return UnhandledObject(mono_value_box(mInternal, GetInt32Class().GetInternal(), &value));
-	}
-	
-	UnhandledObject Domain::Box(int64_t value)
-	{
-		return UnhandledObject(mono_value_box(mInternal, GetInt64Class().GetInternal(), &value));
-	}
-	
-	UnhandledObject Domain::Box(uint8_t value)
-	{
-		return UnhandledObject(mono_value_box(mInternal, GetByteClass().GetInternal(), &value));
-	}
-	
-	UnhandledObject Domain::Box(uint16_t value)
-	{
-		return UnhandledObject(mono_value_box(mInternal, GetUInt16Class().GetInternal(), &value));
-	}
-	
-	UnhandledObject Domain::Box(uint32_t value)
-	{
-		return UnhandledObject(mono_value_box(mInternal, GetUInt32Class().GetInternal(), &value));
-	}
-	
-	UnhandledObject Domain::Box(uint64_t value)
-	{
-		return UnhandledObject(mono_value_box(mInternal, GetUInt64Class().GetInternal(), &value));
+		return mono_value_box(mInternal, value.GetClass().GetInternal(), value.GetData());
 	}
 	
 	inline int Domain::ExecuteMain(Assembly &assembly, int argc, char** argv)

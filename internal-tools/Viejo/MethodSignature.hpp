@@ -1,14 +1,13 @@
 #ifndef Viejo_MethodSignature_hpp
 #define Viejo_MethodSignature_hpp
 
-#include <string>
+#include <vector>
 #include <mono/metadata/metadata.h>
-
-#include "Type.hpp"
 
 namespace Mono
 {
 	class Class;
+	class Type;
 	
 	class MethodSignature
 	{
@@ -20,14 +19,21 @@ namespace Mono
 			
 			~MethodSignature();
 			
-			MonoMethodSignature* GetInternal();
-			Type GetReturnType();
-			bool GetHasExplicitThis();
-			bool GetIsInstanceMethod();
+			MonoMethodSignature* GetInternal() const;
+			Type GetReturnType() const;
+			bool GetHasExplicitThis() const;
+			bool GetIsInstanceMethod() const;
+			// TODO: GetCallConvention
+			std::vector<Type> GetParameterTypes() const;
 		private:
 			MonoMethodSignature* mInternal;
 	};
-	
+}
+
+#include "Type.hpp"
+
+namespace Mono
+{
 	inline MethodSignature::MethodSignature(MethodSignature &&other) :
 		mInternal(std::exchange(other.mInternal, nullptr))
 	{
@@ -42,24 +48,37 @@ namespace Mono
 	{
 	}
 	
-	inline MonoMethodSignature* MethodSignature::GetInternal()
+	inline MonoMethodSignature* MethodSignature::GetInternal() const
 	{
 		return mInternal;
 	}
 	
-	inline Type MethodSignature::GetReturnType()
+	inline Type MethodSignature::GetReturnType() const
 	{
 		return mono_signature_get_return_type(mInternal);
 	}
 	
-	inline bool MethodSignature::GetHasExplicitThis()
+	inline bool MethodSignature::GetHasExplicitThis() const
 	{
 		return mono_signature_explicit_this(mInternal);
 	}
 	
-	inline bool MethodSignature::GetIsInstanceMethod()
+	inline bool MethodSignature::GetIsInstanceMethod() const
 	{
 		return mono_signature_is_instance(mInternal);
+	}
+	
+	inline std::vector<Type> MethodSignature::GetParameterTypes() const
+	{
+		std::vector<Type> parameterTypes;
+		parameterTypes.reserve(mono_signature_get_param_count(mInternal));
+		
+		void* itr = nullptr;
+		
+		for (MonoType* item = mono_signature_get_params(mInternal, &itr); item != nullptr; item = mono_signature_get_params(mInternal, &itr))
+			parameterTypes.emplace_back(item);
+		
+		return parameterTypes;
 	}
 }
 

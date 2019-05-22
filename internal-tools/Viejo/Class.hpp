@@ -44,9 +44,6 @@ namespace Mono
 					mono_class_get_properties
 				>;
 			
-			Class(const Class& other) = delete;
-			Class(Class&& other);
-			
 			Class(MonoClass* internal);
 			
 			~Class();
@@ -69,6 +66,7 @@ namespace Mono
 	};
 	
 	Class GetObjectClass();
+	Class GetVoidClass();
 	Class GetBooleanClass();
 	Class GetSByteClass();
 	Class GetByteClass();
@@ -78,6 +76,9 @@ namespace Mono
 	Class GetUInt32Class();
 	Class GetInt64Class();
 	Class GetUInt64Class();
+	Class GetSingleClass();
+	Class GetDoubleClass();
+	Class GetCharClass();
 	// TODO: Other Classes
 }
 
@@ -89,10 +90,12 @@ namespace Mono
 
 namespace Mono
 {
+	/*
 	inline Class::Class(Class &&other) :
 		mInternal(std::exchange(other.mInternal, nullptr))
 	{
 	}
+	*/
 	
 	inline Class::Class(MonoClass* internal) :
 		mInternal(internal)
@@ -154,6 +157,7 @@ namespace Mono
 	}
 	
 	inline Class GetObjectClass()	{ return mono_get_object_class(); }
+	inline Class GetVoidClass()		{ return mono_get_void_class(); }
 	inline Class GetBooleanClass()	{ return mono_get_boolean_class(); }
 	inline Class GetSByteClass()	{ return mono_get_sbyte_class(); }
 	inline Class GetByteClass()		{ return mono_get_byte_class(); }
@@ -163,6 +167,9 @@ namespace Mono
 	inline Class GetUInt32Class()	{ return mono_get_uint32_class(); }
 	inline Class GetInt64Class()	{ return mono_get_int64_class(); }
 	inline Class GetUInt64Class()	{ return mono_get_uint64_class(); }
+	inline Class GetSingleClass()	{ return mono_get_single_class(); }
+	inline Class GetDoubleClass()	{ return mono_get_double_class(); }
+	inline Class GetCharClass()		{ return mono_get_char_class(); }
 }
 
 #endif

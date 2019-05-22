@@ -15,8 +15,6 @@ namespace Mono
 			~MethodDescription();
 			
 			constexpr MonoMethodDesc* GetInternal();
-			
-			int ExecuteMain(Assembly &assembly, int argc, char** argv);
 		private:
 			MonoMethodDesc* mInternal;
 	};

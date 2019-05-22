@@ -4,11 +4,13 @@
 #include <array>
 #include <string>
 #include <mono/metadata/debug-helpers.h>
+#include <mono/metadata/metadata.h>
 #include "MethodSignature.hpp"
 
 namespace Mono
 {
 	class Class;
+	class Parameter;
 	class UnhandledObject;
 	
 	class Method
@@ -16,53 +18,49 @@ namespace Mono
 		public:
 			using InternalType = MonoMethod;
 			
-			Method(const Method& other) = delete;
-			Method(Method&& other);
+			Method(const Method& other) = default;
+			Method(Method&& other) = default;
 			
 			Method(MonoMethod* internal);
 			
 			~Method();
 			
 			MonoMethod* GetInternal();
-			Class GetClass();
-			std::string GetName();
-			MethodSignature GetSignature();
+			Class GetClass() const;
+			std::string GetName() const;
+			MethodSignature GetSignature() const;
+			bool GetIsInstanceMethod() const;
+			std::vector<Parameter> GetParameters() const;
 			
-			// NOTE: `Invoke` will make no attempt to cast args. Make sure you get `Args` exactly right!
+			template <typename Return = UnhandledObject, typename... Args>
+			Return InvokeDirect(Args&&... args);
 			
-			template <typename... Args>
-			UnhandledObject Invoke(std::nullptr_t this_, Args... args);
-			template <typename This, typename... Args>
-			UnhandledObject Invoke(This this_, Args... args);
+			// TODO: template <typename Return = UnhandledObject, typename... Args> Return InvokeUnchecked(Args&&... args);
 		private:
 			MonoMethod* mInternal;
+			
+			template <size_t L>
+			UnhandledObject InvokeDirectImpl(const std::vector<Type>& argTypes, std::array<void*, L>& args);
+			
+			template <size_t L, typename Arg0, typename... ArgsR>
+			UnhandledObject InvokeDirectImpl(const std::vector<Type>& argTypes, std::array<void*, L>& args, Arg0&& arg0, ArgsR&&... argsRemaining);
 	};
 }
 
+#include "Domain.hpp"
 #include "Class.hpp"
+#include "Parameter.hpp"
 #include "Object.hpp"
+#include "detail/TypeTraits.hpp"
 
 namespace Mono
 {
-	namespace detail
-	{
-		void* Pass(bool& arg) { return &arg; }
-		void* Pass(int8_t& arg) { return &arg; }
-		void* Pass(uint8_t& arg) { return &arg; }
-		void* Pass(int16_t& arg) { return &arg; }
-		void* Pass(uint16_t& arg) { return &arg; }
-		void* Pass(int32_t& arg) { return &arg; }
-		void* Pass(uint32_t& arg) { return &arg; }
-		void* Pass(int64_t& arg) { return &arg; }
-		void* Pass(uint64_t& arg) { return &arg; }
-		void* Pass(const UnhandledObject& arg) { return arg.GetInternal(); }
-		void* Pass(Object arg) { return arg.GetInternal(); }
-	}
-	
-	inline Method::Method(Method &&other) :
+	/*
+	inline Method::Method(Method&& other) :
 		mInternal(std::exchange(other.mInternal, nullptr))
 	{
 	}
+	*/
 	
 	inline Method::Method(MonoMethod* internal) :
 		mInternal(internal)
@@ -78,39 +76,142 @@ namespace Mono
 		return mInternal;
 	}
 	
-	inline Class Method::GetClass()
+	inline Class Method::GetClass() const
 	{
 		return mono_method_get_class(mInternal);
 	}
 	
-	inline std::string Method::GetName()
+	inline std::string Method::GetName() const
 	{
 		return std::string(mono_method_get_name(mInternal));
 	}
 	
-	inline MethodSignature Method::GetSignature()
+	inline MethodSignature Method::GetSignature() const
 	{
 		return mono_method_signature(mInternal);
 	}
 	
-	template <typename... Args>
-	UnhandledObject Method::Invoke(std::nullptr_t this_, Args... args)
+	inline bool Method::GetIsInstanceMethod() const
 	{
-		std::array<void*, sizeof...(Args)> monoArgs { detail::Pass(args)... };
-		
-		// TODO: Support exceptions.
-		// UnhandledObjects are OK since it will just be a temporary object.
-		return mono_runtime_invoke(mInternal, this_, monoArgs.data(), nullptr);
+		return GetSignature().GetIsInstanceMethod();
 	}
 	
-	template <typename This, typename... Args>
-	UnhandledObject Method::Invoke(This this_, Args... args)
+	inline std::vector<Parameter> Method::GetParameters() const
 	{
-		std::array<void*, sizeof...(Args)> monoArgs { detail::Pass(args)... };
+		std::vector<Parameter> parameters;
 		
+		const auto& signature = GetSignature();
+		const auto& types = signature.GetParameterTypes();
+		std::vector<const char *> names(types.size());
+		mono_method_get_param_names(mInternal, names.data());
+		
+		parameters.reserve(types.size());
+		
+		for (size_t i = 0; i < parameters.size(); ++i)
+		{
+			parameters.push_back
+			(
+				Parameter
+				(
+					i, types[i], names[i],
+					mono_signature_param_is_out(signature.GetInternal(), i)
+				)
+			);
+		}
+		
+		return parameters;
+	}
+	
+	template <typename Return, typename... Args>
+	Return Method::InvokeDirect(Args&&... args)
+	{
+		constexpr size_t argsCount = sizeof...(args);
+		
+		const auto& signature = GetSignature();
+		
+		std::vector<Type> argTypes;
+		argTypes.reserve(argsCount);
+		
+		const auto& paramTypes = signature.GetParameterTypes();
+		
+		if (signature.GetIsInstanceMethod())
+		{
+			if (signature.GetHasExplicitThis())
+				throw std::logic_error("Viejo does not know how to handle methods with explicit this.");
+			
+			if (argsCount != (1 + paramTypes.size()))
+				throw std::invalid_argument("Argument count mismatch.");
+			
+			argTypes.push_back(GetClass());
+			
+			for (size_t paramI = 0; paramI < paramTypes.size(); ++paramI)
+				argTypes.push_back(paramTypes[paramI]);
+		}
+		else
+		{
+			if (argsCount != paramTypes.size())
+				throw std::invalid_argument("Argument count mismatch.");
+			
+			for (size_t paramI = 0; paramI < paramTypes.size(); ++paramI)
+				argTypes.push_back(paramTypes[paramI]);
+		}
+		
+		std::array<void*, argsCount> monoArgs;
+		
+		return Return(InvokeDirectImpl(argTypes, monoArgs, std::forward<Args>(args)...));
+	}
+	
+	template <size_t L>
+	UnhandledObject Method::InvokeDirectImpl(const std::vector<Type>& argTypes, std::array<void*, L>& args)
+	{
 		// TODO: Support exceptions.
+		
+		const auto& signature = GetSignature();
+		
 		// UnhandledObjects are OK since it will just be a temporary object.
-		return mono_runtime_invoke(mInternal, detail::Pass(this_), monoArgs.data(), nullptr);
+		
+		void* monoThis;
+		void** monoArgs;
+		
+		if (signature.GetIsInstanceMethod())
+		{
+			if (signature.GetHasExplicitThis())
+				throw std::logic_error("Viejo does not know how to handle methods with explicit this.");
+			
+			if constexpr (L >= 1)
+			{
+				monoThis = std::get<0>(args);
+				monoArgs = args.data() + 1;
+			}
+			else
+				throw std::logic_error("Argument count mismatch.");
+		}
+		else
+		{
+			monoThis = nullptr;
+			monoArgs = args.data();
+		}
+		
+		return mono_runtime_invoke(mInternal, monoThis, monoArgs, nullptr);
+	}
+	
+	template <size_t L, typename Arg0, typename... ArgsR>
+	UnhandledObject Method::InvokeDirectImpl(const std::vector<Type>& argTypes, std::array<void*, L>& args, Arg0&& arg0, ArgsR&&... argsRemaining)
+	{
+		const size_t argIndex = args.size() - (1 + sizeof...(ArgsR));
+		
+		return
+			detail::TypeTraits<Arg0>::Set
+			(
+				[this, argIndex, &argTypes, &args, &argsRemaining...](void* arg)
+				{
+					args[argIndex] = arg;
+					return InvokeDirectImpl(argTypes, args, std::forward<ArgsR>(argsRemaining)...);
+				},
+				std::forward<Arg0>(arg0),
+				argTypes[argIndex],
+				Domain::GetCurrent
+			);
 	}
 }
 

@@ -12,6 +12,8 @@ namespace Mono
 	class Method;
 	class Property;
 	class Object;
+	class UnhandledArray;
+	class UnhandledString;
 	
 	namespace detail
 	{
@@ -35,6 +37,8 @@ namespace Mono
 		friend Domain;
 		friend Method;
 		friend Object;
+		friend UnhandledArray;
+		friend UnhandledString;
 		
 		template <typename T>
 		friend struct detail::Unboxer;
@@ -81,6 +85,8 @@ namespace Mono
 			
 			template <typename Return = UnhandledObject, typename... Args>
 			Return Invoke(Method method, Args&&... args) const;
+			
+			UnhandledString ToString() const;
 		private:
 			MonoObject* mInternal;
 			
@@ -102,6 +108,7 @@ namespace Mono
 #include "Property.hpp"
 #include "Object.hpp"
 #include "ValueObject.hpp"
+#include "UnhandledString.hpp"
 #include "detail/Unboxer.hpp"
 #include "detail/TypeTraits.hpp"
 
@@ -118,7 +125,7 @@ namespace Mono
 	}
 	
 	inline UnhandledObject::UnhandledObject(MonoObject* internal) :
-		mInternal(internal)
+		mInternal(std::exchange(internal, nullptr)) // Erase the argument so the conservative scanner can collect.
 	{
 	}
 	
@@ -268,6 +275,12 @@ namespace Mono
 			return method.InvokeDirect<Return>(*this, std::forward<Args>(args)...);
 		else
 			return method.InvokeDirect<Return>(std::forward<Args>(args)...);
+	}
+	
+	inline UnhandledString UnhandledObject::ToString() const
+	{
+		// TODO: Support exceptions.
+		return mono_object_to_string(mInternal, nullptr);
 	}
 }
 

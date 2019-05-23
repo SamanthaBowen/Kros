@@ -11,12 +11,13 @@ namespace Mono
 	class Field;
 	class Method;
 	class Object;
+	class UnhandledString;
 	
 	class Object
 	{
 		public:
 			// TODO: Allow implicit boxing using Domain::GetCurrent()
-			Object(Object&& other);
+			Object(std::nullptr_t internal);
 			Object(const UnhandledObject& other);
 			Object(MonoObject* internal);
 			
@@ -47,6 +48,8 @@ namespace Mono
 			
 			template <typename Return = UnhandledObject, typename... Args>
 			Return Invoke(Method method, Args&&... args) const;
+			
+			UnhandledString ToString() const;
 		private:
 			uint32_t mGcHandle;
 			
@@ -61,13 +64,21 @@ namespace Mono
 #include "Property.hpp"
 #include "UnhandledObject.hpp"
 #include "ValueObject.hpp"
+#include "UnhandledString.hpp"
 
 namespace Mono
 {
+	/*
 	inline Object::Object(Object&& other) :
 		mGcHandle(std::exchange(other.mGcHandle, 0))
 	{
 		// `GCHandle.FromIntPtr` implies that 0 is always an invalid GC Handle.
+	}
+	*/
+	
+	inline Object::Object(std::nullptr_t internal) :
+		mGcHandle(0) // `GCHandle.FromIntPtr` implies that 0 is always an invalid GC Handle.
+	{
 	}
 	
 	inline Object::Object(const UnhandledObject& other) :
@@ -76,7 +87,7 @@ namespace Mono
 	}
 	
 	inline Object::Object(MonoObject* internal) : // `internal` is on the stack, so it's safe for now.
-		mGcHandle(mono_gchandle_new(internal, true))
+		mGcHandle(mono_gchandle_new(internal, true)) // TODO: Check if nullptr?
 	{
 	}
 	
@@ -148,6 +159,11 @@ namespace Mono
 	inline Return Object::InvokeDirect(Method method, Args&&... args) const
 	{
 		return UnhandledObject(GetInternal()).InvokeDirect<Return>(method, std::forward<Args>(args)...);
+	}
+	
+	inline UnhandledString Object::ToString() const
+	{
+		return UnhandledObject(GetInternal()).ToString();
 	}
 }
 

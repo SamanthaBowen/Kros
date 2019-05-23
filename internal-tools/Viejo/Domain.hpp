@@ -2,6 +2,7 @@
 #define Viejo_Domain_hpp
 
 #include <string>
+#include <string_view>
 #include <mono/metadata/appdomain.h>
 #include <mono/jit/jit.h>
 
@@ -9,6 +10,7 @@ namespace Mono
 {
 	class Assembly;
 	class UnhandledObject;
+	class UnhandledString;
 	class ValueObject;
 	
 	namespace detail
@@ -35,6 +37,9 @@ namespace Mono
 			template <typename T>
 			std::enable_if_t<detail::TypeTraits<T>::IsValueType, UnhandledObject> Box(T value);
 			
+			UnhandledString NewString(const std::string_view &text);
+			UnhandledString NewString(const std::u16string_view &text);
+			
 			int ExecuteMain(Assembly &assembly, int argc, char** argv);
 		private:
 			MonoDomain* mInternal;
@@ -49,7 +54,8 @@ namespace Mono
 
 #include "Assembly.hpp"
 #include "Class.hpp"
-#include "Object.hpp"
+#include "UnhandledObject.hpp"
+#include "UnhandledString.hpp"
 #include "detail/TypeTraits.hpp"
 
 namespace Mono
@@ -98,9 +104,19 @@ namespace Mono
 		return UnhandledObject(mono_value_box(mInternal, detail::TypeTraits<T>::GetClass().GetInternal(), &value));
 	}
 	
-	UnhandledObject Domain::Box(ValueObject value)
+	inline UnhandledObject Domain::Box(ValueObject value)
 	{
 		return mono_value_box(mInternal, value.GetClass().GetInternal(), value.GetData());
+	}
+	
+	inline UnhandledString Domain::NewString(const std::string_view &text)
+	{
+		return mono_string_new_len(mInternal, text.data(), text.size());
+	}
+	
+	inline UnhandledString Domain::NewString(const std::u16string_view &text)
+	{
+		return mono_string_new_utf16(mInternal, (const uint16_t *)(text.data()), text.size());
 	}
 	
 	inline int Domain::ExecuteMain(Assembly &assembly, int argc, char** argv)

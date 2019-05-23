@@ -56,6 +56,8 @@ namespace Mono
 			Image GetImage() const;
 			std::string GetName() const;
 			
+			Class GetElementClass() const;
+			
 			Fields GetFields() const;
 			Properties GetProperties() const;
 			
@@ -134,6 +136,11 @@ namespace Mono
 	inline std::string Class::GetName() const
 	{
 		return std::string(mono_class_get_name(mInternal));
+	}
+	
+	inline Class Class::GetElementClass() const
+	{
+		return mono_class_get_element_class(mInternal);
 	}
 	
 	inline Class::Fields Class::GetFields() const

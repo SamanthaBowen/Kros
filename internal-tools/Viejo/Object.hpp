@@ -4,24 +4,29 @@
 #include <functional>
 #include <mono/metadata/object.h>
 
+#include "GcHandle.hpp"
+
 namespace Mono
 {
 	class Domain;
 	class Class;
 	class Field;
 	class Method;
+	class GcHandle;
 	class Object;
 	class UnhandledString;
 	
 	class Object
 	{
 		public:
+			// TODO: Explicit copy+move constructors+assignments.
+			
 			// TODO: Allow implicit boxing using Domain::GetCurrent()
 			Object(std::nullptr_t internal);
 			Object(const UnhandledObject& other);
 			Object(MonoObject* internal);
 			
-			~Object();
+			operator UnhandledObject() const;
 			
 			template <typename T>
 			explicit operator T() const;
@@ -32,9 +37,9 @@ namespace Mono
 			Class GetClass() const;
 			Method GetVirtualMethod(Method method) const;
 			// TODO: Hash
-			// TODO: ToString
+			UnhandledString ToString() const;
 			
-			template <typename T>
+			template <typename T = UnhandledObject>
 			T GetFieldValue(Field field) const;
 			
 			template <typename T>
@@ -48,10 +53,8 @@ namespace Mono
 			
 			template <typename Return = UnhandledObject, typename... Args>
 			Return Invoke(Method method, Args&&... args) const;
-			
-			UnhandledString ToString() const;
 		private:
-			uint32_t mGcHandle;
+			GcHandle mGcHandle;
 			
 			template <typename Return = UnhandledObject, typename... Args>
 			Return InvokeDirect(Method method, Args&&... args) const;
@@ -63,21 +66,20 @@ namespace Mono
 #include "Method.hpp"
 #include "Property.hpp"
 #include "UnhandledObject.hpp"
-#include "ValueObject.hpp"
 #include "UnhandledString.hpp"
 
 namespace Mono
 {
 	/*
 	inline Object::Object(Object&& other) :
-		mGcHandle(std::exchange(other.mGcHandle, 0))
+		mGcHandle(std::exchange(other.mGcHandle, nullptr))
 	{
 		// `GCHandle.FromIntPtr` implies that 0 is always an invalid GC Handle.
 	}
 	*/
 	
 	inline Object::Object(std::nullptr_t internal) :
-		mGcHandle(0) // `GCHandle.FromIntPtr` implies that 0 is always an invalid GC Handle.
+		mGcHandle(internal)
 	{
 	}
 	
@@ -86,84 +88,83 @@ namespace Mono
 	{
 	}
 	
-	inline Object::Object(MonoObject* internal) : // `internal` is on the stack, so it's safe for now.
-		mGcHandle(mono_gchandle_new(internal, true)) // TODO: Check if nullptr?
+	inline Object::Object(MonoObject* internal) :
+		mGcHandle(internal, true)
 	{
-	}
-	
-	inline Object::~Object()
-	{
-		if (mGcHandle)
-			mono_gchandle_free(mGcHandle);
 	}
 	
 	inline MonoObject* Object::GetInternal() const
 	{
-		return mono_gchandle_get_target(mGcHandle);
+		return mGcHandle.Get().GetInternal();
 	}
 	
 	inline bool Object::GetIsNotNull() const
 	{
-		return (mGcHandle != 0);
+		return (mGcHandle != nullptr);
 	}
 	
 	// The following function are OK to use UnhandledObject since it will remain on the stack.
 	
+	inline Object::operator UnhandledObject() const
+	{
+		return mGcHandle.Get();
+	}
+	
 	template <typename T>
 	inline Object::operator T() const
 	{
-		return T(UnhandledObject(GetInternal()));
+		return T(mGcHandle.Get());
 	}
 	
 	inline Class Object::GetClass() const
 	{
-		return UnhandledObject(GetInternal()).GetClass();
+		return mGcHandle.Get().GetClass();
 	}
 	
 	inline Method Object::GetVirtualMethod(Method method) const
 	{
-		return UnhandledObject(GetInternal()).GetVirtualMethod(method.GetInternal());
+		return mGcHandle.Get().GetVirtualMethod(method.GetInternal());
+	}
+	
+	inline UnhandledString Object::ToString() const
+	{
+		return mGcHandle.Get().ToString();
 	}
 	
 	template <typename T>
 	inline T Object::GetFieldValue(Field field) const
 	{
-		return UnhandledObject(GetInternal()).GetFieldValue<T>(field);
+		return mGcHandle.Get().GetFieldValue<T>(field);
 	}
 	
 	template <typename T>
 	inline void Object::SetFieldValue(Field field, T value) const
 	{
-		UnhandledObject(GetInternal()).SetFieldValue<T>(field, value);
+		mGcHandle.Get().SetFieldValue<T>(field, value);
 	}
 	
 	template <typename T, typename... Args>
 	T Object::GetPropertyValue(Property property, Args&&... args) const
 	{
-		return UnhandledObject(GetInternal()).GetPropertyValue<T>(property, std::forward<Args>(args)...);
+		return mGcHandle.Get().GetPropertyValue<T>(property, std::forward<Args>(args)...);
 	}
 	
 	template <typename T, typename... Args>
 	void Object::SetPropertyValue(Property property, Args&&... args, T&& value) const
 	{
-		return UnhandledObject(GetInternal()).SetPropertyValue(property, std::forward<Args>(args)..., std::forward<T>(value));
+		return mGcHandle.Get().SetPropertyValue(property, std::forward<Args>(args)..., std::forward<T>(value));
 	}
 	
 	template <typename Return, typename... Args>
 	inline Return Object::Invoke(Method method, Args&&... args) const
 	{
-		return UnhandledObject(GetInternal()).Invoke<Return>(method, std::forward<Args>(args)...);
+		return mGcHandle.Get().Invoke<Return>(method, std::forward<Args>(args)...);
 	}
 	
 	template <typename Return, typename... Args>
 	inline Return Object::InvokeDirect(Method method, Args&&... args) const
 	{
-		return UnhandledObject(GetInternal()).InvokeDirect<Return>(method, std::forward<Args>(args)...);
-	}
-	
-	inline UnhandledString Object::ToString() const
-	{
-		return UnhandledObject(GetInternal()).ToString();
+		return mGcHandle.Get().InvokeDirect<Return>(method, std::forward<Args>(args)...);
 	}
 }
 

@@ -36,16 +36,16 @@ namespace Mono
 				ValueType				= MONO_TYPE_VALUETYPE,
 				Class					= MONO_TYPE_CLASS,
 				GenericTypeParameter	= MONO_TYPE_VAR,
-				// TODO: Array vs SzArray?
+				Array					= MONO_TYPE_ARRAY,
 				GenericInstance			= MONO_TYPE_GENERICINST,
-				// TODO: TypedByRef?
+				TypedReference			= MONO_TYPE_TYPEDBYREF,		//< struct System.TypedReference
 				
 				IntPtr					= MONO_TYPE_I,
 				UIntPtr					= MONO_TYPE_U,
 				
 				FunctionPointer			= MONO_TYPE_FNPTR,
 				Object					= MONO_TYPE_OBJECT,
-				// TODO: Array vs SzArray?
+				VectorArray				= MONO_TYPE_SZARRAY,
 				
 				GenericMethodParameter	= MONO_TYPE_MVAR,
 				RequiredCustomModifier	= MONO_TYPE_CMOD_REQD,
@@ -60,11 +60,14 @@ namespace Mono
 			
 			Type(MonoType* internal);
 			
-			explicit operator Class();
+			explicit operator Class() const;
 			
-			std::string GetFullName();
-			Kind GetKind();
-			Class GetClass();
+			std::string GetFullName() const;
+			Kind GetKind() const;
+			Class GetClass() const;
+			
+			bool GetIsValueType() const;
+			bool GetIsObjectReferenceType() const;
 		private:
 			MonoType* mInternal;
 	};
@@ -79,7 +82,7 @@ namespace Mono
 	{
 	}
 	
-	inline Type::operator Class()
+	inline Type::operator Class() const
 	{
 		// TODO: This might be wrong for generic types?
 		switch (GetKind())
@@ -92,19 +95,69 @@ namespace Mono
 		}
 	}
 	
-	std::string Type::GetFullName()
+	std::string Type::GetFullName() const
 	{
 		return mono_type_full_name(mInternal);
 	}
 	
-	Type::Kind Type::GetKind()
+	Type::Kind Type::GetKind() const
 	{
 		return Kind(mono_type_get_type(mInternal));
 	}
 	
-	Class Type::GetClass()
+	Class Type::GetClass() const
 	{
 		return mono_class_from_mono_type(mInternal);
+	}
+	
+	bool Type::GetIsValueType() const
+	{
+		switch (GetKind())
+		{
+			case Kind::Void:
+			case Kind::Bool:
+			case Kind::Char:
+			case Kind::Int8:
+			case Kind::Int16:
+			case Kind::Int32:
+			case Kind::Int64:
+			case Kind::UInt8:
+			case Kind::UInt16:
+			case Kind::UInt32:
+			case Kind::UInt64:
+			case Kind::Float32:
+			case Kind::Float64:
+			case Kind::ValueType:
+			case Kind::TypedReference:
+			case Kind::IntPtr:
+			case Kind::UIntPtr:
+			case Kind::Enum:
+				return true;
+			case Kind::Pointer:
+			case Kind::Ref:
+			case Kind::Class:
+			case Kind::GenericTypeParameter:
+			case Kind::Array:
+			case Kind::FunctionPointer:
+			case Kind::Object:
+			case Kind::VectorArray:
+			case Kind::GenericMethodParameter:
+			case Kind::RequiredCustomModifier:
+			case Kind::OptionalCustomModifier:
+			case Kind::Internal:
+			case Kind::Sentinel:
+			case Kind::Pinned:
+				return false;
+			case Kind::GenericInstance:
+				return mono_type_generic_inst_is_valuetype(mInternal);
+			default:
+				return false;
+		}
+	}
+	
+	bool Type::GetIsObjectReferenceType() const
+	{
+		return mono_type_is_reference(mInternal);
 	}
 }
 

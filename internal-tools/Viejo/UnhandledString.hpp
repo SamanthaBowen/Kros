@@ -34,6 +34,8 @@ namespace Mono
 			size_t size() const;
 			size_t length() const;
 			bool empty() const;
+			
+			UnhandledString ToString() const;
 		private:
 			MonoString* mInternal;
 			
@@ -45,8 +47,6 @@ namespace Mono
 			operator std::u16string_view() const;
 	};
 }
-
-#include "String.hpp"
 
 namespace Mono
 {
@@ -136,6 +136,11 @@ namespace Mono
 	inline bool UnhandledString::empty() const
 	{
 		return size() == 0;
+	}
+	
+	inline UnhandledString UnhandledString::ToString() const
+	{
+		return UnhandledObject(*this).ToString();
 	}
 }
 

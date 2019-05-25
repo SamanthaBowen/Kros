@@ -6,6 +6,7 @@
 
 namespace Mono
 {
+	class UnhandledObject;
 	class Object;
 	class UnhandledString;
 	
@@ -13,11 +14,14 @@ namespace Mono
 	{
 		public:
 			String(UnhandledString other);
+			explicit String(UnhandledObject other);
 			
 			operator std::string() const;
 			operator std::u16string_view() const;
 			operator std::u16string() const;
+			
 			operator UnhandledString() const;
+			operator UnhandledObject() const;
 			operator Object() const;
 			
 			bool operator ==(std::u16string_view rhs) const;
@@ -29,6 +33,8 @@ namespace Mono
 			size_t size() const;
 			size_t length() const;
 			bool empty() const;
+			
+			UnhandledString ToString() const;
 		private:
 			Object mObject;
 			
@@ -43,6 +49,11 @@ namespace Mono
 {
 	inline String::String(UnhandledString other) :
 		mObject((MonoObject*)(other.GetInternal()))
+	{
+	}
+	
+	inline String::String(UnhandledObject other) :
+		String(UnhandledString(std::move(other)))
 	{
 	}
 	
@@ -69,6 +80,11 @@ namespace Mono
 	inline String::operator UnhandledString() const
 	{
 		return UnhandledString(GetInternal());
+	}
+	
+	inline String::operator UnhandledObject() const
+	{
+		return mObject;
 	}
 	
 	inline String::operator Object() const
@@ -109,6 +125,11 @@ namespace Mono
 	inline bool String::empty() const
 	{
 		return UnhandledString(GetInternal()).empty();
+	}
+	
+	inline UnhandledString String::ToString() const
+	{
+		return UnhandledObject(*this).ToString();
 	}
 }
 

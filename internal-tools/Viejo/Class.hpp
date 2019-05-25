@@ -2,7 +2,6 @@
 #define Viejo_Class_hpp
 
 #include <mono/metadata/class.h>
-#include "detail/Iterator.hpp"
 
 namespace Mono
 {
@@ -12,8 +11,33 @@ namespace Mono
 	class Property;
 	class Type;
 	
+	namespace detail
+	{
+		template
+		<
+			typename Container,
+			typename Element,
+			auto GetCount,
+			auto GetNext
+		>
+		class Iterable;
+	}
+	
+	struct ValueAllocationInfo
+	{
+		uint32_t Size;
+		uint32_t Alignment;
+		
+		constexpr ValueAllocationInfo();
+		constexpr ValueAllocationInfo(uint32_t size, uint32_t alignment);
+	};
+	
+	void swap(Class& lhs, Class& rhs);
+	
 	class Class
 	{
+		friend void Mono::swap(Class& lhs, Class& rhs);
+		
 		public:
 			using InternalType = MonoClass;
 			
@@ -48,17 +72,26 @@ namespace Mono
 			
 			~Class();
 			
+			operator MonoClass*() const;
+			operator Type() const;
+			
 			bool operator ==(Class rhs) const;
 			bool operator !=(Class rhs) const;
-			operator Type() const;
 			
 			MonoClass* GetInternal() const;
 			Image GetImage() const;
 			std::string GetName() const;
 			
-			Class GetElementClass() const;
+			Class GetParent() const;
+			bool GetIsValueType() const;
 			
-			Fields GetFields() const;
+			Class GetElementClass() const;
+			int32_t GetRank() const;
+			
+			ValueAllocationInfo GetValueAllocationInfo();
+			
+			Fields GetFields() const; // TODO: include Parent Fields?
+			Field GetField(const std::string& name) const;
 			Properties GetProperties() const;
 			
 			Methods GetMethods() const;
@@ -82,6 +115,9 @@ namespace Mono
 	Class GetDoubleClass();
 	Class GetCharClass();
 	// TODO: Other Classes
+	
+	Class GetArrayClass();
+	Class GetArrayClass(Class elementClass, uint32_t rank = 1, bool bounded = false);
 }
 
 #include "Image.hpp"
@@ -89,9 +125,27 @@ namespace Mono
 #include "Method.hpp"
 #include "Property.hpp"
 #include "Type.hpp"
+#include "detail/Iterator.hpp"
 
 namespace Mono
 {
+	inline constexpr ValueAllocationInfo::ValueAllocationInfo() :
+		Size(),
+		Alignment()
+	{
+	}
+	
+	inline constexpr ValueAllocationInfo::ValueAllocationInfo(uint32_t size, uint32_t alignment) :
+		Size(size),
+		Alignment(alignment)
+	{
+	}
+	
+	inline void swap(Class& lhs, Class& rhs)
+	{
+		std::swap(lhs.mInternal, rhs.mInternal);
+	}
+	
 	/*
 	inline Class::Class(Class &&other) :
 		mInternal(std::exchange(other.mInternal, nullptr))
@@ -108,6 +162,16 @@ namespace Mono
 	{
 	}
 	
+	inline Class::operator MonoClass*() const
+	{
+		return GetInternal();
+	}
+	
+	inline Class::operator Type() const
+	{
+		return mono_class_get_type(mInternal);
+	}
+	
 	inline bool Class::operator ==(Class rhs) const
 	{
 		return mInternal == rhs.mInternal;
@@ -116,11 +180,6 @@ namespace Mono
 	inline bool Class::operator !=(Class rhs) const
 	{
 		return mInternal != rhs.mInternal;
-	}
-	
-	inline Class::operator Type() const
-	{
-		return mono_class_get_type(mInternal);
 	}
 	
 	inline MonoClass* Class::GetInternal() const
@@ -138,14 +197,42 @@ namespace Mono
 		return std::string(mono_class_get_name(mInternal));
 	}
 	
+	inline Class Class::GetParent() const
+	{
+		return mono_class_get_parent(mInternal);
+	}
+	
+	bool Class::GetIsValueType() const
+	{
+		return Type(*this).GetIsValueType();
+	}
+	
 	inline Class Class::GetElementClass() const
 	{
 		return mono_class_get_element_class(mInternal);
 	}
 	
+	inline int32_t Class::GetRank() const
+	{
+		return mono_class_get_rank(mInternal);
+	}
+	
+	inline ValueAllocationInfo Class::GetValueAllocationInfo()
+	{
+		ValueAllocationInfo info;
+		
+		info.Size = mono_class_value_size(mInternal, &info.Alignment);
+		return info;
+	}
+	
 	inline Class::Fields Class::GetFields() const
 	{
 		return Fields(*this);
+	}
+	
+	inline Field Class::GetField(const std::string& name) const
+	{
+		return mono_class_get_field_from_name(mInternal, name.c_str());
 	}
 	
 	inline Class::Methods Class::GetMethods() const
@@ -177,6 +264,13 @@ namespace Mono
 	inline Class GetSingleClass()	{ return mono_get_single_class(); }
 	inline Class GetDoubleClass()	{ return mono_get_double_class(); }
 	inline Class GetCharClass()		{ return mono_get_char_class(); }
+	
+	inline Class GetArrayClass()	{ return mono_get_array_class(); }
+	
+	inline Class GetArrayClass(Class elementClass, uint32_t rank, bool bounded)
+	{
+		return mono_bounded_array_class_get(elementClass, rank, bounded);
+	}
 }
 
 #endif

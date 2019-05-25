@@ -8,10 +8,14 @@
 
 namespace Mono
 {
+	struct ArrayBound;
+	
 	class Assembly;
+	class Class;
 	class UnhandledObject;
+	class UnhandledArray;
 	class UnhandledString;
-	class ValueObject;
+	class UnhandledValueObject;
 	
 	namespace detail
 	{
@@ -26,16 +30,30 @@ namespace Mono
 			
 			Domain(const Domain &other) = delete;
 			
+			Domain(MonoDomain* internal);
 			explicit Domain(std::string name);
+			
 			~Domain();
 			
-			constexpr MonoDomain* GetInternal();
+			operator MonoDomain*() const;
+			
+			constexpr MonoDomain* GetInternal() const;
 			
 			// TODO: Take std::filesystem::path
 			Assembly OpenAssembly(std::string filepath);
 			
 			template <typename T>
 			std::enable_if_t<detail::TypeTraits<T>::IsValueType, UnhandledObject> Box(T value);
+			
+			UnhandledObject Box(const UnhandledValueObject &value);
+			
+			template <typename... Lengths>
+			UnhandledArray NewArray(Class elementClass, Lengths... lengths);
+			
+			template <typename... Bounds>
+			UnhandledArray NewArrayWithArrayClass(Class arrayClass, Bounds... bounds);
+			
+			UnhandledArray NewArrayWithArrayClass(Class arrayClass, const std::vector<ArrayBound> &bounds);
 			
 			UnhandledString NewString(const std::string_view &text);
 			UnhandledString NewString(const std::u16string_view &text);
@@ -45,10 +63,6 @@ namespace Mono
 			MonoDomain* mInternal;
 			bool mOwns;
 			// TODO: enum { Jit, Interpreter } mRuntimeMode;
-			
-			Domain(MonoDomain* internal);
-			
-			UnhandledObject Box(ValueObject value);
 	};
 }
 
@@ -56,6 +70,7 @@ namespace Mono
 #include "Class.hpp"
 #include "UnhandledObject.hpp"
 #include "UnhandledString.hpp"
+#include "UnhandledArray.hpp"
 #include "detail/TypeTraits.hpp"
 
 namespace Mono
@@ -83,7 +98,12 @@ namespace Mono
 			mono_jit_cleanup(mInternal);
 	}
 	
-	inline constexpr MonoDomain* Domain::GetInternal()
+	inline Domain::operator MonoDomain*() const
+	{
+		return GetInternal();
+	}
+	
+	inline constexpr MonoDomain* Domain::GetInternal() const
 	{
 		return mInternal;
 	}
@@ -104,9 +124,51 @@ namespace Mono
 		return UnhandledObject(mono_value_box(mInternal, detail::TypeTraits<T>::GetClass().GetInternal(), &value));
 	}
 	
-	inline UnhandledObject Domain::Box(ValueObject value)
+	inline UnhandledObject Domain::Box(const UnhandledValueObject &value)
 	{
-		return mono_value_box(mInternal, value.GetClass().GetInternal(), value.GetData());
+		return mono_value_box(mInternal, value.GetClass().GetInternal(), const_cast<void*>(value.GetData()));
+	}
+	
+	template <typename... Lengths>
+	inline UnhandledArray Domain::NewArray(Class elementClass, Lengths... lengths)
+	{
+		return
+			NewArrayWithArrayClass
+			(
+				GetArrayClass(elementClass, sizeof...(Lengths)),
+				lengths...
+			);
+	}
+	
+	template <typename... Bounds>
+	UnhandledArray Domain::NewArrayWithArrayClass(Class arrayClass, Bounds... bounds)
+	{
+		return
+			NewArrayWithArrayClass
+			(
+				arrayClass,
+				std::vector<ArrayBound> { ArrayBound(bounds)... }
+			);
+	}
+	
+	inline UnhandledArray Domain::NewArrayWithArrayClass(Class arrayClass, const std::vector<ArrayBound> &bounds)
+	{
+		if (arrayClass.GetRank() != bounds.size())
+			throw std::invalid_argument("Rank mismatch.");
+		
+		std::vector<uintptr_t> lengths;
+		std::vector<intptr_t> lowerBounds;
+		
+		lengths.reserve(bounds.size());
+		lowerBounds.reserve(bounds.size());
+		
+		for (size_t i = 0; i < bounds.size(); ++i)
+		{
+			lengths.push_back(bounds[i].Length);
+			lowerBounds.push_back(bounds[i].LowerBound);
+		}
+		
+		return mono_array_new_full(mInternal, arrayClass, lengths.data(), lowerBounds.data());
 	}
 	
 	inline UnhandledString Domain::NewString(const std::string_view &text)

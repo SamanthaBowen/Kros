@@ -1,180 +1,238 @@
 #ifndef Viejo_ValueObject_hpp
 #define Viejo_ValueObject_hpp
 
+#include <boost/dynamic_bitset/dynamic_bitset.hpp>
+#include <vector>
+
 namespace Mono
 {
 	class Class;
+	class GcHandle;
 	class UnhandledObject;
-	class Object;
+	class UnhandledValueObject;
 	
-	namespace detail
-	{
-		template <typename T>
-		struct Unboxer;
-		
-		template <typename T>
-		struct TypeTraits;
-	}
+	void swap(ValueObject& lhs, ValueObject& rhs);
 	
 	class ValueObject
 	{
-		// TODO: It is a huge problem if a ValueObject contains a reference to an Object as it might get GC'ed.
-		
-		template <typename T>
-		friend struct detail::Unboxer;
-		
-		template <typename T>
-		friend struct detail::TypeTraits;
+		friend void Mono::swap(ValueObject& lhs, ValueObject& rhs);
 		
 		public:
-			explicit operator bool() const;
-			explicit operator int8_t() const;
-			explicit operator int16_t() const;
-			explicit operator int32_t() const;
-			explicit operator int64_t() const;
-			explicit operator uint8_t() const;
-			explicit operator uint16_t() const;
-			explicit operator uint32_t() const;
-			explicit operator uint64_t() const;
-			explicit operator float() const;
-			explicit operator double() const;
-			explicit operator char16_t() const;
-			
-			Class GetClass() const;
-			void* GetData() const;
-			
-			template <typename T>
-			T GetAndCast() const;
-			
-			// TODO: Method GetVirtualMethod(Method method) const;
-			// TODO: Hash and ToString
-			
-			template <typename T>
-			T GetFieldValue(Field field) const;
-			
-			template <typename T>
-			void SetFieldValue(Field field, T value) const;
-			
-			// TODO: template <typename Return = UnhandledObject, typename... Args> Return Invoke(Method method, Args&&... args) const;
-		private:
-			Class mClass;
-			std::unique_ptr<std::byte[]> mData;
-			
 			ValueObject(const ValueObject& other);
 			ValueObject(ValueObject&& other);
 			
-			// Default Value Constructor
+			ValueObject(const UnhandledValueObject& other);
+			
+			// Empty Constructor
 			ValueObject(Class class_);
 			
-			// Unboxing Constructors
-			ValueObject(const UnhandledObject &obj);
+			explicit ValueObject(const UnhandledObject& other);
 			
-			// Boxing Constructors
-			// TODO: use Domain::GetCurrent operator UnhandledObject() const;
-			// TODO: use Domain::GetCurrent operator Object() const;
+			~ValueObject();
 			
-			size_t AllocateData();
+			operator const UnhandledValueObject() const;
+			operator UnhandledValueObject();
 			
 			template <typename T>
-			T UnboxUnchecked() const;
+			explicit operator T() const;
 			
-			// TODO: template <typename Return = UnhandledObject, typename... Args> Return InvokeDirect(Method method, Args&&... args) const;
+			ValueObject& operator=(UnhandledObject rhs);
+			ValueObject& operator=(const UnhandledValueObject &rhs);
+			void Clear();
+			
+			Class GetClass() const;
+			void* GetData();
+			const void* GetData() const;
+			
+			template <typename T = UnhandledObject>
+			T GetFieldValue(Field field) const;
+			
+			template <typename T>
+			void SetFieldValue(Field field, T value);
+		private:
+			using Data = std::byte[];
+			
+			Class mClass;
+			Data* mData;
+			boost::dynamic_bitset<uint8_t> mIsReferenceByFieldIndex;
+			MonoClassField* mFieldsBase;
+			size_t mFieldSize;
+			std::vector<std::pair<Field, GcHandle>> mGcHandles;
+			
+			void Initialize(Class class_);
+			void CopyData(const UnhandledValueObject& obj);
 	};
 }
 
-#include "Domain.hpp"
-#include "Class.hpp"
-#include "Method.hpp"
-#include "Object.hpp"
-#include "detail/Unboxer.hpp"
-#include "detail/TypeTraits.hpp"
-
 namespace Mono
 {
-	inline ValueObject::ValueObject(const ValueObject& other) :
-		mClass(other.mClass)
+	inline void swap(ValueObject& lhs, ValueObject& rhs)
 	{
-		AllocateData();
-		mono_value_copy(mData.get(), other.mData.get(), mClass.GetInternal());
+		swap(lhs.mClass, rhs.mClass);
+		swap(lhs.mData, rhs.mData);
+		std::swap(lhs.mFieldsBase, rhs.mFieldsBase);
+		swap(lhs.mIsReferenceByFieldIndex, rhs.mIsReferenceByFieldIndex);
+		swap(lhs.mGcHandles, rhs.mGcHandles);
+	}
+	
+	inline ValueObject::ValueObject(const ValueObject& other) :
+		ValueObject((const UnhandledValueObject)(other))
+	{
 	}
 	
 	inline ValueObject::ValueObject(ValueObject&& other) :
-		mClass(std::exchange(other.mClass, GetVoidClass()))
+		ValueObject(GetVoidClass())
 	{
-		AllocateData();
+		swap(*this, other);
 	}
 	
-	inline ValueObject::ValueObject(const UnhandledObject &obj) :
-		mClass(obj.GetClass())
+	inline ValueObject::ValueObject(const UnhandledValueObject& other) :
+		ValueObject(other.GetClass())
 	{
-		AllocateData();
-		mono_value_copy(mData.get(), mono_object_unbox(obj.GetInternal()), mClass.GetInternal());
+		CopyData(other);
+	}
+	
+	inline ValueObject::ValueObject(const UnhandledObject& other) :
+		ValueObject(UnhandledValueObject(other))
+	{
 	}
 	
 	inline ValueObject::ValueObject(Class class_) :
 		mClass(class_)
 	{
-		size_t size = AllocateData();
-		
-		std::fill(mData.get(), mData.get() + size, std::byte(0));
+		Initialize(class_);
 	}
 	
-	inline size_t ValueObject::AllocateData()
+	void ValueObject::Initialize(Class class_)
 	{
-		uint32_t size;
-		uint32_t align;
-		size = mono_class_value_size(mClass.GetInternal(), &align);
+		mClass = class_;
 		
-		mData = std::unique_ptr<std::byte[]>((std::byte*)(aligned_alloc(align, size)));
-		return size;
+		const auto allocInfo = mClass.GetValueAllocationInfo();
+		mData = (Data*)(std::aligned_alloc(allocInfo.Alignment, allocInfo.Size));
+		
+		const auto& fields = class_.GetFields();
+		
+		mIsReferenceByFieldIndex = boost::dynamic_bitset<uint8_t>(class_.GetFields().size());
+		mGcHandles.clear();
+		
+		if (fields.size() == 0)
+			mFieldsBase = nullptr;
+		else
+		{
+			mFieldsBase = *(fields.begin());
+			mFieldSize = 1;
+			
+			auto fieldIter = fields.begin();
+			
+			for (size_t i = 0; i < fields.size(); ++i)
+			{
+				const auto field = *fieldIter;
+				const auto fieldType = field.GetType();
+				
+				if (i == 1)
+					mFieldSize = (std::byte*)(field.GetInternal()) - (std::byte*)(mFieldsBase);
+				
+				if (fieldType.GetIsObjectReferenceType())
+				{
+					mIsReferenceByFieldIndex[i] = true;
+					mGcHandles.emplace_back(field, nullptr);
+				}
+				else if (fieldType.GetIsValueType())
+					mIsReferenceByFieldIndex[i] = false;
+				else
+					throw std::logic_error("Field has a type that is not recognized as either a value type or a reference type.");
+				
+				++fieldIter;
+			}
+			
+			mGcHandles.shrink_to_fit();
+		}
+		
+		Clear();
+	}
+	
+	void ValueObject::CopyData(const UnhandledValueObject& obj)
+	{
+		mono_value_copy(GetData(), const_cast<void*>(obj.GetData()), mClass);
+		
+		for (auto& handlePair : mGcHandles)
+			handlePair.second = GcHandle(GetFieldValue<UnhandledObject>(handlePair.first), true);
+	}
+	
+	inline ValueObject::~ValueObject()
+	{
+		std::free(mData);
+	}
+	
+	inline ValueObject::operator UnhandledValueObject()
+	{
+		return UnhandledValueObject(mClass, mData);
+	}
+	
+	inline ValueObject::operator const UnhandledValueObject() const
+	{
+		return UnhandledValueObject(mClass, mData);
 	}
 	
 	template <typename T>
-	inline T ValueObject::GetAndCast() const
+	inline ValueObject::operator T() const
 	{
-		return detail::Unboxer<T>::UnboxAndCast(*this);
+		return T((const UnhandledValueObject)(*this));
 	}
 	
-	template <typename T>
-	inline T ValueObject::UnboxUnchecked() const
+	inline ValueObject& ValueObject::operator=(UnhandledObject rhs)
 	{
-		return *(const T *)(mData.get());
+		return *this = (const UnhandledValueObject)(rhs);
 	}
 	
-	inline ValueObject::operator bool() const		{ return GetAndCast<bool>(); }
-	inline ValueObject::operator int8_t() const		{ return GetAndCast<int8_t>(); }
-	inline ValueObject::operator int16_t() const	{ return GetAndCast<int16_t>(); }
-	inline ValueObject::operator int32_t() const	{ return GetAndCast<int32_t>(); }
-	inline ValueObject::operator int64_t() const	{ return GetAndCast<int64_t>(); }
-	inline ValueObject::operator uint8_t() const	{ return GetAndCast<uint8_t>(); }
-	inline ValueObject::operator uint16_t() const	{ return GetAndCast<uint16_t>(); }
-	inline ValueObject::operator uint32_t() const	{ return GetAndCast<uint32_t>(); }
-	inline ValueObject::operator uint64_t() const	{ return GetAndCast<uint64_t>(); }
-	inline ValueObject::operator float() const		{ return GetAndCast<float>(); }
-	inline ValueObject::operator double() const		{ return GetAndCast<double>(); }
-	inline ValueObject::operator char16_t() const	{ return GetAndCast<char16_t>(); }
+	inline ValueObject& ValueObject::operator=(const UnhandledValueObject &rhs)
+	{
+		if (mClass != rhs.GetClass())
+			Initialize(mClass);
+		
+		CopyData(rhs);
+		return *this;
+	}
+	
+	inline void ValueObject::Clear()
+	{
+		std::fill(&(*mData)[0], &(*mData)[mClass.GetValueAllocationInfo().Size], std::byte(0));
+			
+		for (auto& handlePair : mGcHandles)
+			handlePair.second = nullptr;
+	}
 	
 	inline Class ValueObject::GetClass() const
 	{
 		return mClass;
 	}
 	
-	inline void* ValueObject::GetData() const
+	inline void* ValueObject::GetData()
 	{
-		return mData.get();
+		return mData;
+	}
+	
+	inline const void* ValueObject::GetData() const
+	{
+		return mData;
 	}
 	
 	template <typename T>
 	inline T ValueObject::GetFieldValue(Field field) const
 	{
-		// TODO: Cast?
-		// TODO: Get uint32_t mono_field_get_offset(MonoClassField* field)
+		return ( (const UnhandledValueObject)(*this) ).GetFieldValue<T>(field);
 	}
 	
 	template <typename T>
-	inline void ValueObject::SetFieldValue(Field field, T value) const
+	inline void ValueObject::SetFieldValue(Field field, T value)
 	{
-		// TODO: Cast?
+		const size_t fieldIndex = ((std::byte*)(field.GetInternal()) - (std::byte*)(mFieldsBase))/mFieldSize;
+		
+		if (mIsReferenceByFieldIndex[fieldIndex])
+		{
+			for (auto& handlePair : mGcHandles)
+				handlePair.second = GcHandle(UnhandledObject(value), true);
+		}
 	}
 }
 

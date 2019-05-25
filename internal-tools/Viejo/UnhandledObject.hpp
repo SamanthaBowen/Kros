@@ -11,9 +11,15 @@ namespace Mono
 	class Field;
 	class Method;
 	class Property;
+	class GcHandle;
 	class Object;
 	class UnhandledArray;
 	class UnhandledString;
+	class UnhandledValueObject;
+	class ValueObject;
+	
+	template <typename ValueObjectHandler>
+	std::invoke_result_t<ValueObjectHandler, UnhandledValueObject&> CreateAndUseValueObject(Class class_, ValueObjectHandler&& handler);
 	
 	namespace detail
 	{
@@ -36,9 +42,15 @@ namespace Mono
 	{
 		friend Domain;
 		friend Method;
+		friend GcHandle;
 		friend Object;
 		friend UnhandledArray;
 		friend UnhandledString;
+		friend UnhandledValueObject;
+		friend ValueObject;
+		
+		template <typename ValueObjectHandler>
+		friend std::invoke_result_t<ValueObjectHandler, UnhandledValueObject&> Mono::CreateAndUseValueObject(Class class_, ValueObjectHandler&& handler);
 		
 		template <typename T>
 		friend struct detail::Unboxer;
@@ -62,8 +74,12 @@ namespace Mono
 			explicit operator double() const;
 			explicit operator char16_t() const;
 			
+			explicit operator UnhandledArray() &&;
+			explicit operator UnhandledString() &&;
+			
 			MonoObject* GetInternal() const;
 			bool GetIsNotNull() const;
+			Domain GetDomain() const;
 			Class GetClass() const;
 			
 			template <typename T>
@@ -71,7 +87,7 @@ namespace Mono
 			
 			Method GetVirtualMethod(Method method) const;
 			
-			template <typename T>
+			template <typename T = UnhandledObject>
 			T GetFieldValue(Field field) const;
 			
 			template <typename T>
@@ -94,6 +110,8 @@ namespace Mono
 			UnhandledObject(UnhandledObject&& other);
 			UnhandledObject(MonoObject* internal);
 			
+			explicit operator const UnhandledValueObject() const;
+			
 			template <typename Return = UnhandledObject, typename... Args>
 			Return InvokeDirect(Method method, Args&&... args) const;
 			
@@ -106,8 +124,7 @@ namespace Mono
 #include "Class.hpp"
 #include "Method.hpp"
 #include "Property.hpp"
-#include "Object.hpp"
-#include "ValueObject.hpp"
+#include "UnhandledArray.hpp"
 #include "UnhandledString.hpp"
 #include "detail/Unboxer.hpp"
 #include "detail/TypeTraits.hpp"
@@ -192,6 +209,29 @@ namespace Mono
 		return UnboxAndCast<uint64_t>();
 	}
 	
+	inline UnhandledObject::operator char16_t() const
+	{
+		return UnboxAndCast<char16_t>();
+	}
+	
+	inline UnhandledObject::operator UnhandledArray() &&
+	{
+		return UnhandledArray((MonoArray*)(std::exchange(mInternal, nullptr)));
+	}
+	
+	inline UnhandledObject::operator UnhandledString() &&
+	{
+		return UnhandledString((MonoString*)(std::exchange(mInternal, nullptr)));
+	}
+	
+	inline UnhandledObject::operator const UnhandledValueObject() const
+	{
+		if (!GetClass().GetIsValueType())
+			throw std::bad_cast();
+		
+		return UnhandledValueObject(GetClass(), mono_object_unbox(mInternal));
+	}
+	
 	inline MonoObject* UnhandledObject::GetInternal() const
 	{
 		return mInternal;
@@ -200,6 +240,11 @@ namespace Mono
 	inline bool UnhandledObject::GetIsNotNull() const
 	{
 		return (mInternal != nullptr);
+	}
+	
+	inline Domain UnhandledObject::GetDomain() const
+	{
+		return mono_object_get_domain(mInternal);
 	}
 	
 	inline Class UnhandledObject::GetClass() const
@@ -225,8 +270,8 @@ namespace Mono
 			field.GetType(),
 			std::bind
 			(
-				mono_object_get_domain,
-				mInternal, std::placeholders::_1
+				&UnhandledObject::GetDomain,
+				this
 			)
 		);
 	}
@@ -244,8 +289,8 @@ namespace Mono
 			field.GetType(),
 			std::bind
 			(
-				mono_object_get_domain,
-				mInternal, std::placeholders::_1
+				&UnhandledObject::GetDomain,
+				this
 			)
 		);
 	}

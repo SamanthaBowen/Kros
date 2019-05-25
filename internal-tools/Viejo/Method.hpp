@@ -32,6 +32,11 @@ namespace Mono
 			bool GetIsInstanceMethod() const;
 			std::vector<Parameter> GetParameters() const;
 			
+			template <typename Return = UnhandledObject>
+			Return Invoke();
+			
+			// TODO: template <typename Return = UnhandledObject, typename Arg0, typename... ArgsR> Return Invoke(Arg0&& arg0, ArgsR&&... argsR);
+			
 			template <typename Return = UnhandledObject, typename... Args>
 			Return InvokeDirect(Args&&... args);
 			
@@ -51,6 +56,7 @@ namespace Mono
 #include "Class.hpp"
 #include "Parameter.hpp"
 #include "Object.hpp"
+#include "Exception.hpp"
 #include "detail/TypeTraits.hpp"
 
 namespace Mono
@@ -120,6 +126,12 @@ namespace Mono
 		}
 		
 		return parameters;
+	}
+	
+	template <typename Return>
+	Return Method::Invoke()
+	{
+		return InvokeDirect<Return>();
 	}
 	
 	template <typename Return, typename... Args>
@@ -192,7 +204,13 @@ namespace Mono
 			monoArgs = args.data();
 		}
 		
-		return mono_runtime_invoke(mInternal, monoThis, monoArgs, nullptr);
+		UnhandledObject exception(nullptr);
+		UnhandledObject result = mono_runtime_invoke(mInternal, monoThis, monoArgs, &exception.mInternal);
+		
+		if (exception.GetIsNotNull())
+			throw Exception(exception);
+		else
+			return result;
 	}
 	
 	template <size_t L, typename Arg0, typename... ArgsR>

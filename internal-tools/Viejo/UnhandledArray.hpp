@@ -8,22 +8,35 @@ namespace Mono
 	class UnhandledObject;
 	class Array;
 	
+	struct ArrayBound
+	{
+		constexpr static ArrayBound Bounds(ssize_t lowerBound, ssize_t upperBound);
+		
+		constexpr ArrayBound(size_t length);
+		constexpr ArrayBound(size_t length, ssize_t lowerBound);
+		
+		size_t Length;
+		ssize_t LowerBound;
+		
+		constexpr size_t GetLength() const;
+		constexpr ssize_t GetLowerBound() const;
+		constexpr ssize_t GetUpperBound() const;
+	};
+	
 	class UnhandledArray
 	{
 		friend Domain;
 		friend Array;
+		friend UnhandledObject;
 		
 		public:
-			template <typename T>
-			class ElementProxy;
-			
 			~UnhandledArray();
-			
-			MonoArray* GetInternal() const;
 			
 			operator UnhandledObject() const;
 			
+			MonoArray* GetInternal() const;
 			Class GetClass() const;
+			UnhandledString ToString() const;
 			
 			// TODO: template <typename T> T at(size_t pos) const;?
 			
@@ -47,9 +60,41 @@ namespace Mono
 
 #include "Class.hpp"
 #include "UnhandledObject.hpp"
+#include "UnhandledString.hpp"
 
 namespace Mono
 {
+	constexpr ArrayBound ArrayBound::Bounds(ssize_t lowerBound, ssize_t upperBound)
+	{
+		return ArrayBound(upperBound - lowerBound, lowerBound);
+	}
+	
+	constexpr ArrayBound::ArrayBound(size_t length, ssize_t lowerBound) :
+		Length(length),
+		LowerBound(lowerBound)
+	{
+	}
+	
+	constexpr ArrayBound::ArrayBound(size_t length) :
+		ArrayBound(length, 0)
+	{
+	}
+	
+	constexpr size_t ArrayBound::GetLength() const
+	{
+		return Length;
+	}
+	
+	constexpr ssize_t ArrayBound::GetLowerBound() const
+	{
+		return LowerBound;
+	}
+	
+	constexpr ssize_t ArrayBound::GetUpperBound() const
+	{
+		return LowerBound + Length;
+	}
+	
 	inline UnhandledArray::UnhandledArray(UnhandledArray&& other) :
 		mInternal(std::exchange(other.mInternal, nullptr))
 	{
@@ -79,6 +124,11 @@ namespace Mono
 	inline Class UnhandledArray::GetClass() const
 	{
 		return UnhandledObject(*this).GetClass();
+	}
+	
+	inline UnhandledString UnhandledArray::ToString() const
+	{
+		return UnhandledObject(*this).ToString();
 	}
 	
 	template <typename T>

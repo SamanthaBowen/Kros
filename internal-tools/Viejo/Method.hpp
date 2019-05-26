@@ -25,7 +25,7 @@ namespace Mono
 			
 			~Method();
 			
-			MonoMethod* GetInternal();
+			MonoMethod* GetInternal() const;
 			Class GetClass() const;
 			std::string GetName() const;
 			MethodSignature GetSignature() const;
@@ -33,22 +33,22 @@ namespace Mono
 			std::vector<Parameter> GetParameters() const;
 			
 			template <typename Return = UnhandledObject>
-			Return Invoke();
+			Return Invoke() const;
 			
-			// TODO: template <typename Return = UnhandledObject, typename Arg0, typename... ArgsR> Return Invoke(Arg0&& arg0, ArgsR&&... argsR);
+			// TODO: template <typename Return = UnhandledObject, typename Arg0, typename... ArgsR> Return Invoke(Arg0&& arg0, ArgsR&&... argsR) const;
 			
 			template <typename Return = UnhandledObject, typename... Args>
-			Return InvokeDirect(Args&&... args);
+			Return InvokeDirect(Args&&... args) const;
 			
-			// TODO: template <typename Return = UnhandledObject, typename... Args> Return InvokeUnchecked(Args&&... args);
+			// TODO: template <typename Return = UnhandledObject, typename... Args> Return InvokeUnchecked(Args&&... args) const;
 		private:
 			MonoMethod* mInternal;
 			
 			template <size_t L>
-			UnhandledObject InvokeDirectImpl(const std::vector<Type>& argTypes, std::array<void*, L>& args);
+			UnhandledObject InvokeDirectImpl(const std::vector<Type>& argTypes, std::array<void*, L>& args) const;
 			
 			template <size_t L, typename Arg0, typename... ArgsR>
-			UnhandledObject InvokeDirectImpl(const std::vector<Type>& argTypes, std::array<void*, L>& args, Arg0&& arg0, ArgsR&&... argsRemaining);
+			UnhandledObject InvokeDirectImpl(const std::vector<Type>& argTypes, std::array<void*, L>& args, Arg0&& arg0, ArgsR&&... argsRemaining) const;
 	};
 }
 
@@ -77,7 +77,7 @@ namespace Mono
 	{
 	}
 	
-	inline MonoMethod* Method::GetInternal()
+	inline MonoMethod* Method::GetInternal() const
 	{
 		return mInternal;
 	}
@@ -129,13 +129,13 @@ namespace Mono
 	}
 	
 	template <typename Return>
-	Return Method::Invoke()
+	Return Method::Invoke() const
 	{
 		return InvokeDirect<Return>();
 	}
 	
 	template <typename Return, typename... Args>
-	Return Method::InvokeDirect(Args&&... args)
+	Return Method::InvokeDirect(Args&&... args) const
 	{
 		constexpr size_t argsCount = sizeof...(args);
 		
@@ -174,7 +174,7 @@ namespace Mono
 	}
 	
 	template <size_t L>
-	UnhandledObject Method::InvokeDirectImpl(const std::vector<Type>& argTypes, std::array<void*, L>& args)
+	UnhandledObject Method::InvokeDirectImpl(const std::vector<Type>& argTypes, std::array<void*, L>& args) const
 	{
 		// TODO: Support exceptions.
 		
@@ -214,7 +214,7 @@ namespace Mono
 	}
 	
 	template <size_t L, typename Arg0, typename... ArgsR>
-	UnhandledObject Method::InvokeDirectImpl(const std::vector<Type>& argTypes, std::array<void*, L>& args, Arg0&& arg0, ArgsR&&... argsRemaining)
+	UnhandledObject Method::InvokeDirectImpl(const std::vector<Type>& argTypes, std::array<void*, L>& args, Arg0&& arg0, ArgsR&&... argsRemaining) const
 	{
 		const size_t argIndex = args.size() - (1 + sizeof...(ArgsR));
 		

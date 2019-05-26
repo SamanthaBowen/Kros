@@ -4,6 +4,7 @@
 namespace Mono
 {
 	class Domain;
+	class Method;
 	class Class;
 	class UnhandledObject;
 	class Array;
@@ -26,6 +27,7 @@ namespace Mono
 	class UnhandledArray
 	{
 		friend Domain;
+		friend Method;
 		friend Array;
 		friend UnhandledObject;
 		

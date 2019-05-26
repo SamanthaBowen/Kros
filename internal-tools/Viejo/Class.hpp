@@ -114,6 +114,7 @@ namespace Mono
 	Class GetSingleClass();
 	Class GetDoubleClass();
 	Class GetCharClass();
+	Class GetStringClass();
 	// TODO: Other Classes
 	
 	Class GetArrayClass();
@@ -264,6 +265,7 @@ namespace Mono
 	inline Class GetSingleClass()	{ return mono_get_single_class(); }
 	inline Class GetDoubleClass()	{ return mono_get_double_class(); }
 	inline Class GetCharClass()		{ return mono_get_char_class(); }
+	inline Class GetStringClass()	{ return mono_get_string_class(); }
 	
 	inline Class GetArrayClass()	{ return mono_get_array_class(); }
 	

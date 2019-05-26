@@ -624,7 +624,7 @@ namespace Mono::detail
 						[takeVoidPtr, value](UnhandledValueObject& obj)
 						{
 							obj = value;
-							takeVoidPtr(obj.GetData());
+							return takeVoidPtr(obj.GetData());
 						}
 					);
 			default:
@@ -891,7 +891,7 @@ namespace Mono::detail
 						[takeVoidPtr, value](UnhandledValueObject& obj)
 						{
 							obj = value;
-							takeVoidPtr(obj.GetData());
+							return takeVoidPtr(obj.GetData());
 						}
 					);
 				break;

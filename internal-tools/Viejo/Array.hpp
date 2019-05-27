@@ -28,10 +28,10 @@ namespace Mono
 			// TODO: bool empty() const;
 			
 			template <typename T>
-			T Get(size_t index);
+			T Get(size_t index) const;
 			
 			template <typename T>
-			void Set(size_t index, T value);
+			void Set(size_t index, T value) const;
 		private:
 			Object mObject;
 	};
@@ -83,13 +83,13 @@ namespace Mono
 	}
 	
 	template <typename T>
-	T Array::Get(size_t index)
+	T Array::Get(size_t index) const
 	{
 		return UnhandledArray(*this).Get<T>(index);
 	}
 	
 	template <typename T>
-	void Array::Set(size_t index, T value)
+	void Array::Set(size_t index, T value) const
 	{
 		UnhandledArray(*this).Set<T>(index, value);
 	}

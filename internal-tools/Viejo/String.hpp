@@ -13,7 +13,8 @@ namespace Mono
 	class String
 	{
 		public:
-			String(UnhandledString other);
+			String(const UnhandledString& other);
+			String(UnhandledString&& other);
 			explicit String(UnhandledObject other);
 			
 			operator std::string() const;
@@ -47,8 +48,13 @@ namespace Mono
 
 namespace Mono
 {
-	inline String::String(UnhandledString other) :
+	inline String::String(const UnhandledString& other) :
 		mObject((MonoObject*)(other.GetInternal()))
+	{
+	}
+	
+	inline String::String(UnhandledString&& other) :
+		mObject((MonoObject*)(std::exchange(other.mInternal, nullptr)))
 	{
 	}
 	

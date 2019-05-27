@@ -2,6 +2,7 @@
 #define Viejo_Exception_hpp
 
 #include <stdexcept>
+#include <string>
 
 namespace Mono
 {
@@ -15,10 +16,13 @@ namespace Mono
 			
 			operator const Object &() const;
 			
+			virtual const char* what() const noexcept override final;
+			
 			Class GetClass() const;
 			UnhandledString ToString() const;
 		private:
 			Object mObject;
+			std::string mWhat;
 	};
 }
 
@@ -28,13 +32,19 @@ namespace Mono
 namespace Mono
 {
 	inline Exception::Exception(Object other) :
-		mObject(std::move(other))
+		mObject(std::move(other)),
+		mWhat(mObject.ToString())
 	{
 	}
 	
 	inline Exception::operator const Object &() const
 	{
 		return mObject;
+	}
+	
+	inline const char* Exception::what() const noexcept
+	{
+		return mWhat.c_str();
 	}
 	
 	inline Class Exception::GetClass() const

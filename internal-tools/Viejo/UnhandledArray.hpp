@@ -37,6 +37,7 @@ namespace Mono
 			operator UnhandledObject() const;
 			
 			MonoArray* GetInternal() const;
+			Domain GetDomain() const;
 			Class GetClass() const;
 			UnhandledString ToString() const;
 			
@@ -123,6 +124,11 @@ namespace Mono
 		return (MonoObject*)(mInternal);
 	}
 	
+	inline Domain UnhandledArray::GetDomain() const
+	{
+		return UnhandledObject(*this).GetDomain();
+	}
+	
 	inline Class UnhandledArray::GetClass() const
 	{
 		return UnhandledObject(*this).GetClass();
@@ -146,7 +152,7 @@ namespace Mono
 			std::bind
 			(
 				mono_object_get_domain,
-				mInternal, std::placeholders::_1
+				mInternal
 			)
 		);
 	}
@@ -160,11 +166,12 @@ namespace Mono
 		detail::TypeTraits<T>::Set
 		(
 			mono_array_addr_with_size(mInternal, elementSize, index),
+			value,
 			class_.GetElementClass(),
 			std::bind
 			(
-				mono_object_get_domain,
-				mInternal, std::placeholders::_1
+				&UnhandledArray::GetDomain,
+				this
 			)
 		);
 	}

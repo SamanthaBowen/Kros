@@ -193,7 +193,7 @@ namespace Mono::detail
 	void PrimitiveTypeTraits<T, TypeKind_, GetClassF>::Set(void* ptr, T value, Type type, DomainGetter getDomain)
 	{
 		if (type.GetKind() == TypeKind)
-			return *(T *)(ptr) = value;
+			*(T *)(ptr) = value;
 		else if (type.GetKind() == Type::Kind::Object)
 			return TypeTraits<UnhandledObject>::Set(ptr, getDomain().Box(value), type, std::forward<DomainGetter>(getDomain));
 		else

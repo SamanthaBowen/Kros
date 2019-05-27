@@ -4,7 +4,6 @@
 
 #include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
 
-#include "KeySymbols.hpp"
 #include "detail/Key.hpp"
 
 using namespace std;

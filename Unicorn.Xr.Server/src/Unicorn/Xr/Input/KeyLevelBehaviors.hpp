@@ -5,11 +5,10 @@
 
 #include <Unicorn/Utils/Poly/poly_variant.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
+#include <Unicorn/Aux/Input/Component.hpp>
 
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
 #include "Unicorn/Xr/Widgets/TextCaret.hpp"
-
-#include "KeySymbol.hpp"
 
 namespace Unicorn::Xr::Input
 {
@@ -115,7 +114,7 @@ namespace Unicorn::Xr::Input
 		public KeyLevelBehavior
 	{
 		private:
-			std::unordered_map<KeySymbol, KeyBehavior> mKeys;
+			std::unordered_map<Aux::Input::Component<void>, KeyBehavior> mKeys;
 	};
 
 	class KeyLevelInsertModeToggleBehavior :

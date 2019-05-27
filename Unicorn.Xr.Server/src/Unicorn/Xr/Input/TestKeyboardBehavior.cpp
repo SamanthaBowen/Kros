@@ -1,105 +1,107 @@
 #include "TestKeyboardBehavior.hpp"
 
-#include "KeySymbols.hpp"
+#include <Unicorn/Aux/Input/Components/Keyboard.hpp>
 
 using namespace std;
 using namespace Unicorn::Utils::Text;
+using namespace Unicorn::Aux::Input;
+using namespace Unicorn::Aux::Input::Components;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Input;
 
 TestKeyboardBehavior::TestKeyboardBehavior()
 {
-	AddNumberOrSymbolKey(Keys::GraveAccent, "`", "~");
-	AddNumberOrSymbolKey(Keys::_1, "1", "!", "¬", "¡");
-	AddNumberOrSymbolKey(Keys::_2, "2", "@");
-	AddNumberOrSymbolKey(Keys::_3, "3", "#");
-	AddNumberOrSymbolKey(Keys::_4, "4", "$", "€");
-	AddNumberOrSymbolKey(Keys::_5, "5", "%");
-	AddNumberOrSymbolKey(Keys::_6, "6", "^");
-	AddNumberOrSymbolKey(Keys::_7, "7", "&", "∧", "∩");
-	AddNumberOrSymbolKey(Keys::_8, "8", "*", "×", "∙");
-	AddNumberOrSymbolKey(Keys::_9, "9", "(");
-	AddNumberOrSymbolKey(Keys::_0, "0", ")", "∅");
-	AddNumberOrSymbolKey(Keys::Minus, "-", "_");
-	AddNumberOrSymbolKey(Keys::Equals, "=", "+", "≈", "±");
-	AddEraseKey(Keys::Backspace, "Backspace", "\u232B", ContentDirection::Previous);
+	AddNumberOrSymbolKey(Keyboard::GraveAccent, "`", "~");
+	AddNumberOrSymbolKey(Keyboard::_1, "1", "!", "¬", "¡");
+	AddNumberOrSymbolKey(Keyboard::_2, "2", "@");
+	AddNumberOrSymbolKey(Keyboard::_3, "3", "#");
+	AddNumberOrSymbolKey(Keyboard::_4, "4", "$", "€");
+	AddNumberOrSymbolKey(Keyboard::_5, "5", "%");
+	AddNumberOrSymbolKey(Keyboard::_6, "6", "^");
+	AddNumberOrSymbolKey(Keyboard::_7, "7", "&", "∧", "∩");
+	AddNumberOrSymbolKey(Keyboard::_8, "8", "*", "×", "∙");
+	AddNumberOrSymbolKey(Keyboard::_9, "9", "(");
+	AddNumberOrSymbolKey(Keyboard::_0, "0", ")", "∅");
+	AddNumberOrSymbolKey(Keyboard::Minus, "-", "_");
+	AddNumberOrSymbolKey(Keyboard::Equals, "=", "+", "≈", "±");
+	AddEraseKey(Keyboard::Backspace, "Backspace", "\u232B", ContentDirection::Previous);
 
-	AddSpecialInsertKey(Keys::Tab, "Tab", "\u21B9", "\t");
-	AddLetterKey(Keys::Q, "q", "Q");
-	AddLetterKey(Keys::W, "w", "W");
-	AddLetterKey(Keys::E, "e", "E", "∈", "∃");
-	AddLetterKey(Keys::R, "r", "R");
-	AddLetterKey(Keys::T, "t", "T", "θ", "τ");
-	AddLetterKey(Keys::Y, "y", "Y");
-	AddLetterKey(Keys::U, "u", "U");
-	AddLetterKey(Keys::I, "i", "I", "∞", "∫");
-	AddLetterKey(Keys::O, "o", "O", "ω", "Ω");
-	AddLetterKey(Keys::P, "p", "P", "π", "∏");
-	AddNumberOrSymbolKey(Keys::LeftBracket, "[", "{");
-	AddNumberOrSymbolKey(Keys::RightBracket, "]", "}");
-	AddNumberOrSymbolKey(Keys::Backslash, "\\", "|", "∨", "∪");
+	AddSpecialInsertKey(Keyboard::Tab, "Tab", "\u21B9", "\t");
+	AddLetterKey(Keyboard::Q, "q", "Q");
+	AddLetterKey(Keyboard::W, "w", "W");
+	AddLetterKey(Keyboard::E, "e", "E", "∈", "∃");
+	AddLetterKey(Keyboard::R, "r", "R");
+	AddLetterKey(Keyboard::T, "t", "T", "θ", "τ");
+	AddLetterKey(Keyboard::Y, "y", "Y");
+	AddLetterKey(Keyboard::U, "u", "U");
+	AddLetterKey(Keyboard::I, "i", "I", "∞", "∫");
+	AddLetterKey(Keyboard::O, "o", "O", "ω", "Ω");
+	AddLetterKey(Keyboard::P, "p", "P", "π", "∏");
+	AddNumberOrSymbolKey(Keyboard::LeftBracket, "[", "{");
+	AddNumberOrSymbolKey(Keyboard::RightBracket, "]", "}");
+	AddNumberOrSymbolKey(Keyboard::Backslash, "\\", "|", "∨", "∪");
 
-	AddLevelLockKey(Keys::CapsLock, "Caps Lock", "\u21EA", KeyLevelLevelLockBehavior::LockType::Caps);
-	AddLetterKey(Keys::A, "a", "A", "α", "∀");
-	AddLetterKey(Keys::S, "s", "S", "σ", "∑");
-	AddLetterKey(Keys::D, "d", "D", "δ", "Δ");
-	AddLetterKey(Keys::F, "f", "F");
-	AddLetterKey(Keys::G, "g", "G", "γ", "Γ");
-	AddLetterKey(Keys::H, "h", "H");
-	AddLetterKey(Keys::J, "j", "J");
-	AddLetterKey(Keys::K, "k", "K");
-	AddLetterKey(Keys::L, "l", "L", "λ");
-	AddNumberOrSymbolKey(Keys::Semicolon, ";", ":");
-	AddNumberOrSymbolKey(Keys::Apostrophe, "'", "\"");
-	AddSpecialInsertKey(Keys::Enter, "Enter", "\u21B5", "\n");
+	AddLevelLockKey(Keyboard::CapsLock, "Caps Lock", "\u21EA", KeyLevelLevelLockBehavior::LockType::Caps);
+	AddLetterKey(Keyboard::A, "a", "A", "α", "∀");
+	AddLetterKey(Keyboard::S, "s", "S", "σ", "∑");
+	AddLetterKey(Keyboard::D, "d", "D", "δ", "Δ");
+	AddLetterKey(Keyboard::F, "f", "F");
+	AddLetterKey(Keyboard::G, "g", "G", "γ", "Γ");
+	AddLetterKey(Keyboard::H, "h", "H");
+	AddLetterKey(Keyboard::J, "j", "J");
+	AddLetterKey(Keyboard::K, "k", "K");
+	AddLetterKey(Keyboard::L, "l", "L", "λ");
+	AddNumberOrSymbolKey(Keyboard::Semicolon, ";", ":");
+	AddNumberOrSymbolKey(Keyboard::Apostrophe, "'", "\"");
+	AddSpecialInsertKey(Keyboard::Enter, "Enter", "\u21B5", "\n");
 
-	AddLevelModifierKey(Keys::LeftShift, "Shift", "\u21E7", 1);
-	AddLetterKey(Keys::Z, "z", "Z");
-	AddLetterKey(Keys::X, "x", "X");
-	AddLetterKey(Keys::C, "c", "C", "©");
-	AddLetterKey(Keys::V, "v", "V");
-	AddLetterKey(Keys::B, "b", "B", "β");
-	AddLetterKey(Keys::N, "n", "N", "ñ", "Ñ");
-	AddLetterKey(Keys::M, "m", "M", "μ");
-	AddNumberOrSymbolKey(Keys::Comma, ",", "<", "≤");
-	AddNumberOrSymbolKey(Keys::Period, ".", ">", "≥");
-	AddNumberOrSymbolKey(Keys::ForwardSlash, "/", "?", "÷", "¿");
-	AddLevelModifierKey(Keys::RightShift, "Shift", "\u21E7", 1);
+	AddLevelModifierKey(Keyboard::LeftShift, "Shift", "\u21E7", 1);
+	AddLetterKey(Keyboard::Z, "z", "Z");
+	AddLetterKey(Keyboard::X, "x", "X");
+	AddLetterKey(Keyboard::C, "c", "C", "©");
+	AddLetterKey(Keyboard::V, "v", "V");
+	AddLetterKey(Keyboard::B, "b", "B", "β");
+	AddLetterKey(Keyboard::N, "n", "N", "ñ", "Ñ");
+	AddLetterKey(Keyboard::M, "m", "M", "μ");
+	AddNumberOrSymbolKey(Keyboard::Comma, ",", "<", "≤");
+	AddNumberOrSymbolKey(Keyboard::Period, ".", ">", "≥");
+	AddNumberOrSymbolKey(Keyboard::ForwardSlash, "/", "?", "÷", "¿");
+	AddLevelModifierKey(Keyboard::RightShift, "Shift", "\u21E7", 1);
 
 	// TODO: Left Control
 	// TODO: Left OS, Left Alt
-	AddNumberOrSymbolKey(Keys::Space, " ");
-	AddLevelModifierKey(Keys::RightAlt, "AltGr", "\u2387\u2325", 2);
+	AddNumberOrSymbolKey(Keyboard::Space, " ");
+	AddLevelModifierKey(Keyboard::RightAlt, "AltGr", "\u2387\u2325", 2);
 	// TODO: Right Control
 
 	// TODO: Insert/Overwrite Mode
-	AddCaretNavigationKey(Keys::Home, "Home", "\u21E4", ContentDirection::Previous, TextUnit::Document);
-	AddCaretNavigationKey(Keys::PageUp, "PgUp", "\u21F1", ContentDirection::PreviousLine, TextUnit::Document);
-	AddEraseKey(Keys::Delete, "Delete", "\u2326", ContentDirection::Next);
-	AddCaretNavigationKey(Keys::End, "End", "\u21E5", ContentDirection::Next, TextUnit::Document);
-	AddCaretNavigationKey(Keys::PageDown, "PgDn", "\u21F2", ContentDirection::NextLine, TextUnit::Document);
+	AddCaretNavigationKey(Keyboard::Home, "Home", "\u21E4", ContentDirection::Previous, TextUnit::Document);
+	AddCaretNavigationKey(Keyboard::PageUp, "PgUp", "\u21F1", ContentDirection::PreviousLine, TextUnit::Document);
+	AddEraseKey(Keyboard::Delete, "Delete", "\u2326", ContentDirection::Next);
+	AddCaretNavigationKey(Keyboard::End, "End", "\u21E5", ContentDirection::Next, TextUnit::Document);
+	AddCaretNavigationKey(Keyboard::PageDown, "PgDn", "\u21F2", ContentDirection::NextLine, TextUnit::Document);
 
-	AddCaretNavigationKey(Keys::ArrowUp, "\u2191", nullopt, ContentDirection::Up, TextUnit::Character);
-	AddCaretNavigationKey(Keys::ArrowLeft, "\u2190", nullopt, ContentDirection::Left, TextUnit::Character);
-	AddCaretNavigationKey(Keys::ArrowDown, "\u2193", nullopt, ContentDirection::Down, TextUnit::Character);
-	AddCaretNavigationKey(Keys::ArrowRight, "\u2192", nullopt, ContentDirection::Right, TextUnit::Character);
+	AddCaretNavigationKey(Keyboard::ArrowUp, "\u2191", nullopt, ContentDirection::Up, TextUnit::Character);
+	AddCaretNavigationKey(Keyboard::ArrowLeft, "\u2190", nullopt, ContentDirection::Left, TextUnit::Character);
+	AddCaretNavigationKey(Keyboard::ArrowDown, "\u2193", nullopt, ContentDirection::Down, TextUnit::Character);
+	AddCaretNavigationKey(Keyboard::ArrowRight, "\u2192", nullopt, ContentDirection::Right, TextUnit::Character);
 
-	AddLevelLockKey(Keys::NumLock, "Num Lock", "\u21ED", KeyLevelLevelLockBehavior::LockType::Num);
-	AddNumberOrSymbolKey(Keys::NumForwardSlash, "/", "÷");
-	AddNumberOrSymbolKey(Keys::NumAstrisk, "*", "×", "∙");
-	AddNumberOrSymbolKey(Keys::NumMinus, "-");
-	AddNumberOrSymbolKey(Keys::NumPlus, "+");
-	AddSpecialInsertKey(Keys::NumEnter, "Enter", nullopt, "\n");
+	AddLevelLockKey(Keyboard::NumLock, "Num Lock", "\u21ED", KeyLevelLevelLockBehavior::LockType::Num);
+	AddNumberOrSymbolKey(Keyboard::NumForwardSlash, "/", "÷");
+	AddNumberOrSymbolKey(Keyboard::NumAstrisk, "*", "×", "∙");
+	AddNumberOrSymbolKey(Keyboard::NumMinus, "-");
+	AddNumberOrSymbolKey(Keyboard::NumPlus, "+");
+	AddSpecialInsertKey(Keyboard::NumEnter, "Enter", nullopt, "\n");
 
-	AddNumCaretNavigationKey(Keys::Num7, "7", "Home", ContentDirection::Previous, TextUnit::Document);
-	AddNumCaretNavigationKey(Keys::Num8, "8", "\u2191", ContentDirection::Up, TextUnit::Character);
-	AddNumCaretNavigationKey(Keys::Num9, "9", "PgUp", ContentDirection::PreviousLine, TextUnit::Document);
-	AddNumCaretNavigationKey(Keys::Num4, "4", "\u2190", ContentDirection::Left, TextUnit::Character);
-	AddNumNullKey(Keys::Num5, "5");
-	AddNumCaretNavigationKey(Keys::Num6, "6", "\u2192", ContentDirection::Right, TextUnit::Character);
-	AddNumCaretNavigationKey(Keys::Num1, "1", "End", ContentDirection::Next, TextUnit::Document);
-	AddNumCaretNavigationKey(Keys::Num2, "2", "\u2193", ContentDirection::Down, TextUnit::Character);
-	AddNumCaretNavigationKey(Keys::Num3, "3", "PgDn", ContentDirection::NextLine, TextUnit::Document);
-	AddNumNullKey(Keys::Num0, "0");
-	AddNumEraseKey(Keys::NumDot, ".", "Delete", ContentDirection::Next);
+	AddNumCaretNavigationKey(Keyboard::Num7, "7", "Home", ContentDirection::Previous, TextUnit::Document);
+	AddNumCaretNavigationKey(Keyboard::Num8, "8", "\u2191", ContentDirection::Up, TextUnit::Character);
+	AddNumCaretNavigationKey(Keyboard::Num9, "9", "PgUp", ContentDirection::PreviousLine, TextUnit::Document);
+	AddNumCaretNavigationKey(Keyboard::Num4, "4", "\u2190", ContentDirection::Left, TextUnit::Character);
+	AddNumNullKey(Keyboard::Num5, "5");
+	AddNumCaretNavigationKey(Keyboard::Num6, "6", "\u2192", ContentDirection::Right, TextUnit::Character);
+	AddNumCaretNavigationKey(Keyboard::Num1, "1", "End", ContentDirection::Next, TextUnit::Document);
+	AddNumCaretNavigationKey(Keyboard::Num2, "2", "\u2193", ContentDirection::Down, TextUnit::Character);
+	AddNumCaretNavigationKey(Keyboard::Num3, "3", "PgDn", ContentDirection::NextLine, TextUnit::Document);
+	AddNumNullKey(Keyboard::Num0, "0");
+	AddNumEraseKey(Keyboard::NumDot, ".", "Delete", ContentDirection::Next);
 }

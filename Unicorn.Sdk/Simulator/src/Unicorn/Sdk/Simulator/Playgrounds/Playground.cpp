@@ -222,22 +222,22 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	//superspace->AddWidget(welcomeSign);
 	//welcomeSign->SetPose(0.0, 0.0, -0.75);
 
-	/*
-	auto keyboard = yield_shared(new VirtualKeyboard());
+	/**/
+	auto keyboard = make_shared<VirtualKeyboard>();
 	superspace->AddWidget(keyboard);
-	keyboard->SetPose(0.0, 0.0, -0.75);
+	keyboard->SetPose(0.0*m, 0.0*m, -0.75*m);
 
-	if (auto viewerS = dynamic_pointer_cast<DekstopViewer>(viewer))
+	if (auto viewerS = dynamic_cast<DesktopViewer*>(viewer))
 	{
 		viewerS->mXrTextController =
 			make_shared<TextController>(keyboard, make_shared<TestKeyboardBehavior>());
 	}
-	else if (auto viewerOvr = dynamic_pointer_cast<OpenvrViewer>(viewer))
+	else if (auto viewerOvr = dynamic_cast<OpenvrViewer*>(viewer))
 	{
 		viewerOvr->mXrTextController =
 			make_shared<TextController>(keyboard, make_shared<TestKeyboardBehavior>());
 	}
-	*/
+	/**/
 
 	/*
 	utf8 text =
@@ -417,9 +417,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	superspace->AddWidget(fpsSign);
 	fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(acos(0.0)/2));
 
-	/*
 	auto emailPanel = make_shared<EmailPanel>();
 	superspace->AddWidget(emailPanel);
 	emailPanel->SetPose({ 0.4*m, 0*m, -0.5*m }, roty_quat(-acos(0.0)*(0.75)));
-	*/
 }

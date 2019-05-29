@@ -16,22 +16,15 @@ namespace Unicorn::Aux::Input
 			Component<T> GetComponent(const Utils::Id &id) const;
 
 			template <typename T>
-			Component<T> ExportComponent(Utils::Id &&id, const ComponentInfo &info);
+			Component<T> ExportComponent(Utils::Id &&id, ComponentInfo &&info);
 		private:
-			static Session mInstance;
-
 			std::unordered_map<Utils::Id, detail::ComponentImpl> mComponents;
 
 			Session();
 
 			Component<void> GetComponentImpl(const Utils::Id &id) const;
-			Component<void> ExportComponentImpl(Utils::Id &&id, std::type_index type, const ComponentInfo &info);
+			Component<void> ExportComponentImpl(Utils::Id &&id, std::type_index type, ComponentInfo &&info);
 	};
-
-	inline Session &Session::GetInstance()
-	{
-		return mInstance;
-	}
 
 	template <typename T>
 	inline Component<T> Session::GetComponent(const Utils::Id &id) const
@@ -50,9 +43,9 @@ namespace Unicorn::Aux::Input
 	}
 
 	template <typename T>
-	Component<T> Session::ExportComponent(Utils::Id &&id, const ComponentInfo &info)
+	Component<T> Session::ExportComponent(Utils::Id &&id, ComponentInfo &&info)
 	{
-		return Component<T>(ExportComponentImpl(std::move(id), typeid(T), info));
+		return Component<T>(ExportComponentImpl(std::move(id), typeid(T), std::move(info)));
 	}
 }
 

@@ -50,8 +50,8 @@ namespace Unicorn::Xr
 				Containers::Container *GetContainer();
 
 				void SetPose(const Pose &pose);
-				// TODO: ? void SetPose(const boost::qvm::vec<double, 3> position);
-				// TODO: ? void SetPose(double x, double y, double z);
+				void SetPose(const boost::qvm::vec<Geometry::Length, 3> position);
+				void SetPose(Geometry::Length x, Geometry::Length y, Geometry::Length z);
 
 				void SetPose
 				(
@@ -231,17 +231,15 @@ namespace Unicorn::Xr
 			SetPose(Pose(position, orientation));
 		}
 
-		/* TODO: ?
-		inline void Widget::SetPose(const boost::qvm::vec<double, 3> position)
+		inline void Widget::SetPose(const boost::qvm::vec<Geometry::Length, 3> position)
 		{
 			SetPose(Pose(position));
 		}
 
-		inline void Widget::SetPose(double x, double y, double z)
+		inline void Widget::SetPose(Geometry::Length x, Geometry::Length y, Geometry::Length z)
 		{
 			SetPose({x, y, z});
 		}
-		*/
 
 		inline void Widget::SetPosition(const boost::qvm::vec<Geometry::Length, 3> &position)
 		{

@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Input_Key
 
 #include <boost/signals2/signal.hpp>
+#include <Unicorn/Aux/Input/State.hpp>
 #include <Unicorn/Aux/Input/Components/Keyboard.hpp>
 
 namespace Unicorn::Xr::Input
@@ -21,6 +22,7 @@ namespace Unicorn::Xr::Input
 			Key(const std::shared_ptr<detail::Key> &button);
 
 			Aux::Input::Component<void> GetComponent() const;
+			std::shared_ptr<Aux::Input::State<const bool>> GetClickState() const;
 			bool GetIsPressed() const;
 
 			template <typename H>

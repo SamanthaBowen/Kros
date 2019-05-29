@@ -12,10 +12,10 @@ namespace Unicorn::Aux::Input::detail
 			const std::type_index Type;
 			const ComponentInfo Info;
 
-			ComponentImpl(Utils::Id &&id, std::type_index type, ComponentInfo &&info);
+			ComponentImpl(Utils::Id id, std::type_index type, ComponentInfo info);
 	};
 
-	inline ComponentImpl::ComponentImpl(Utils::Id &&id, std::type_index type, ComponentInfo &&info) :
+	inline ComponentImpl::ComponentImpl(Utils::Id id, std::type_index type, ComponentInfo info) :
 		Id(std::move(id)),
 		Type(type),
 		Info(std::move(info))

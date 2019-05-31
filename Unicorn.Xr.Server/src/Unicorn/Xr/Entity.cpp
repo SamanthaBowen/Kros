@@ -200,6 +200,11 @@ void Entity::SetParent(Entity *newParent)
 	OnThemeChanged();
 }
 
+void Entity::AddChild(unique_ptr<Entity> &&child)
+{
+	AddChildImpl(move(child));
+}
+
 void Entity::AddChildImpl(Entity *child)
 {
 	if (!mChildren.count(child))
@@ -216,6 +221,11 @@ void Entity::AddChildImpl(shared_ptr<Entity> child)
 	mChildrenShared.emplace(child.get(), child);
 
 	AddChildImpl(child.get());
+}
+
+void Entity::AddChildImpl(unique_ptr<Entity> &&child)
+{
+	AddChildImpl(shared_ptr<Entity>(child.release()));
 }
 
 bool Entity::RemoveChild(Entity *child)

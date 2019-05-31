@@ -226,6 +226,8 @@ namespace Unicorn::Xr
 				return child;
 			}
 
+			void AddChild(std::unique_ptr<Entity> &&child);
+
 			template <typename T>
 			const std::unique_ptr<T> &AddChildUnowned(const std::unique_ptr<T> &child)
 			{

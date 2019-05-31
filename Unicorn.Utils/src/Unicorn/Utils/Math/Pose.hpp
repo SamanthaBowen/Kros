@@ -159,6 +159,18 @@ namespace Unicorn::Utils::Math
 			);
 	}
 
+	inline void swap(Pose &lhs, Pose &rhs)
+	{
+		std::swap(X(lhs.Position), X(rhs.Position));
+		std::swap(Y(lhs.Position), Y(rhs.Position));
+		std::swap(Z(lhs.Position), Z(rhs.Position));
+
+		std::swap(S(lhs.Orientation), S(rhs.Orientation));
+		std::swap(X(lhs.Orientation), X(rhs.Orientation));
+		std::swap(Y(lhs.Orientation), Y(rhs.Orientation));
+		std::swap(Z(lhs.Orientation), Z(rhs.Orientation));
+	}
+
 	inline std::string to_string(const Pose &pose)
 	{
 		const auto positionInMeters = pose.GetPositionInMeters();

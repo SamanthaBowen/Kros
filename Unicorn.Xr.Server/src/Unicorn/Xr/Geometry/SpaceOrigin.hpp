@@ -1,0 +1,48 @@
+#include "Space.hpp"
+
+#ifndef Unicorn_Xr_Geometry_SpaceOrigin_hpp
+#define Unicorn_Xr_Geometry_SpaceOrigin_hpp
+
+#include <memory>
+#include <boost/signals2/signal.hpp>
+#include "Unicorn/Xr/Pose.hpp"
+
+namespace Unicorn::Xr::Geometry
+{
+	class SpaceOrigin :
+		public std::enable_shared_from_this<SpaceOrigin>
+	{
+		public:
+			Space GetCurrentSpace() const;
+			void SetCurrentSpace(Space currentSpace);
+
+			Space GetPermanentSpace() const;
+
+			//template <typename Handler>
+			//boost::signals2::connection AddCurrentSpaceChangedHandler(Handler &&handler);
+		private:
+			Space mCurrentSpace;
+			boost::signals2::signal<void (const Space &oldSpace, const Space &newSpace)> mCurrentSpaceChanged;
+			// TODO: Relations
+	};
+
+	inline Space SpaceOrigin::GetCurrentSpace() const
+	{
+		return mCurrentSpace;
+	}
+
+	inline Space SpaceOrigin::GetPermanentSpace() const
+	{
+		return Space(shared_from_this(), Pose());
+	}
+
+	/*
+	template <typename Handler>
+	inline boost::signals2::connection SpaceOrigin::AddCurrentSpaceChangedHandler(Handler &&handler)
+	{
+		return mCurrentSpaceChanged.connect(std::forward<Handler>(handler));
+	}
+	*/
+}
+
+#endif

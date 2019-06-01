@@ -5,11 +5,13 @@
 
 namespace Unicorn::Xr::Widgets::Containers
 {
+	// TODO: Rename to PanelContainer.
 	class Panel :
 		public Container
 	{
 		public:
 			Panel(const Utils::Text::utf8 &name);
+			virtual ~Panel() = default;
 		protected:
 			void Constrict(Geometry::Box &box) const;
 		private:

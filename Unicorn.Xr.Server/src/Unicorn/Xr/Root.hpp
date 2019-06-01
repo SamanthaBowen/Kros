@@ -3,7 +3,6 @@
 
 #include "Entity.hpp"
 #include "detail/Theme.hpp"
-#include "Geometry/SpaceOrigin.hpp"
 
 namespace Ogre
 {
@@ -35,7 +34,6 @@ namespace Unicorn::Xr
 
 			const detail::Theme &GetTheme() const;
 		private:
-			std::shared_ptr<Geometry::SpaceOrigin> mOrigin;
 			detail::Theme mTheme;
 
 			using Entity::SetParent;

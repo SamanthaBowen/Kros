@@ -18,7 +18,7 @@ namespace Unicorn::Xr::Widgets
 	namespace Containers
 	{
 		class Panel;
-		class Space;
+		class SpaceContainer;
 		class FreeformSpace;
 		class LinearSpace;
 		class BookContainer;
@@ -28,7 +28,7 @@ namespace Unicorn::Xr::Widgets
 		public Widget
 	{
 		friend class Containers::Panel;
-		friend class Containers::Space;
+		friend class Containers::SpaceContainer;
 
 		// TODO: Allow any container to construct the Compartment?
 		friend class Containers::BookContainer;

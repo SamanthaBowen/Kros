@@ -40,8 +40,11 @@ void Bone::SetSite1(Site *site1)
 	mSite1 = site1;
 	ConnectBranch(site1);
 
-	// TODO: AddSpaceChainChangedHandler, Space.AddOriginChangedHandler, or Space.AddRelationChangedHandler(Space base, Handler&&)?
-	mSite0->GetCurrentSpaceState()->AddValueChangedHandler(bind(&Bone::UpdateAutoStates, this));
+	mSite0->GetSpace().AddRelationChangedHandler
+	(
+		mSite1->GetSpace(),
+		bind(&Bone::UpdateAutoStates, this)
+	);
 
 	UpdateAutoStates();
 }
@@ -51,13 +54,13 @@ void Bone::ConnectBranch(Site *branch)
 	if (!mSite1)
 		throw invalid_argument("Bone needs a first site in order to connect branches.");
 
-	branch->SetCurrentSpace(mSite0->GetPermanentSpace());
+	branch->SetCurrentSpace(mSite0->GetSpace());
 }
 
 void Bone::UpdateAutoStates()
 {
-	const auto site0Space = mSite0->GetPermanentSpace();
-	const auto site1Offset = *(mSite1->GetPermanentSpace().RelativeTo(site0Space));
+	const auto site0Space = mSite0->GetSpace();
+	const auto site1Offset = *(mSite1->GetSpace().RelativeTo(site0Space));
 
 	auto midpointOffset = site1Offset;
 	midpointOffset.Position /= 2;

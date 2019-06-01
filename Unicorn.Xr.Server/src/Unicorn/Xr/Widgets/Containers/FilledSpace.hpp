@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Widgets_Containers_FilledSpace_hpp
-#define Unicorn_Xr_Widgets_Containers_FilledSpace_hpp
+#ifndef Unicorn_Xr_Widgets_Containers_FilledSpaceContainer_hpp
+#define Unicorn_Xr_Widgets_Containers_FilledSpaceContainer_hpp
 
 #include <memory>
 #include <unordered_map>
@@ -8,12 +8,13 @@
 
 #include "Unicorn/Xr/SizeSpecs.hpp"
 #include "Unicorn/Xr/Geometry/Box.hpp"
-#include "Space.hpp"
+#include "SpaceContainer.hpp"
 
 namespace Unicorn::Xr::Widgets::Containers
 {
+	// TODO: Rename to FilledSpaceContainer
 	class FilledSpace :
-		public Space
+		public SpaceContainer
 	{
 		public:
 			enum class SizeMode

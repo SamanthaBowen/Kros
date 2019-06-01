@@ -1,10 +1,10 @@
-#ifndef Unicorn_Xr_Widgets_Containers_GridSpace_hpp
-#define Unicorn_Xr_Widgets_Containers_GridSpace_hpp
+#ifndef Unicorn_Xr_Widgets_Containers_GridSpaceContainer_hpp
+#define Unicorn_Xr_Widgets_Containers_GridSpaceContainer_hpp
 
 #include <unordered_map>
 #include <vector>
 
-#include "Space.hpp"
+#include "SpaceContainer.hpp"
 #include "Unicorn/Xr/Flow/ContentLinearPosition.hpp"
 #include "detail/GridContainer.hpp"
 
@@ -12,14 +12,16 @@ namespace Unicorn::Xr::Widgets::Containers
 {
 	namespace detail
 	{
-		extern template class GridContainer<Space>;
+		extern template class GridContainer<SpaceContainer>;
 	}
+
+	// TODO: Rename to GridSpaceContainer
 
 	/*!
 		\brief A 3D spatial container where the Widgets are arranged in a grid.
 	*/
 	class GridSpace :
-		public detail::GridContainer<Space>
+		public detail::GridContainer<SpaceContainer>
 	{
 		public:
 			struct Placement

@@ -7,13 +7,17 @@
 
 namespace Unicorn::Xr::Input::Skeletons
 {
+	class Bone;
 	class Skeleton;
 
 	class Site
 	{
+		friend Bone;
 		friend Skeleton;
 
 		public:
+			Site();
+
 			Geometry::Space GetSpace() const;
 		private:
 			std::shared_ptr<Geometry::SpaceOrigin> mSpaceOrigin;

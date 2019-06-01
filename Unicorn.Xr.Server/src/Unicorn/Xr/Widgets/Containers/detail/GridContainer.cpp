@@ -5,7 +5,7 @@
 
 #include "Unicorn/Xr/Widgets/Compartment.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Panel.hpp"
-#include "Unicorn/Xr/Widgets/Containers/Space.hpp"
+#include "Unicorn/Xr/Widgets/Containers/SpaceContainer.hpp"
 
 using namespace std;
 
@@ -1014,20 +1014,8 @@ void GridContainer<BaseContainer>::UpdateWidgetSize(Widget *widget)
 		BaseContainer::SetArrangementSize(widget, BaseContainer::GetPreferredArrangementSize(widget));
 }
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
-{
-namespace detail
+namespace Unicorn::Xr::Widgets::Containers::detail
 {
 	template class GridContainer<Panel>;
-	template class GridContainer<Space>;
-}
-}
-}
-}
+	template class GridContainer<SpaceContainer>;
 }

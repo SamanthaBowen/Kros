@@ -14,6 +14,6 @@ ScrollableSpace::ScrollableSpace() :
 }
 
 ScrollableSpace::ScrollableSpace(const utf8 &name) :
-	ScrollableContainer<Space>(name)
+	ScrollableContainer<SpaceContainer>(name)
 {
 }

@@ -9,9 +9,16 @@
 
 namespace Unicorn::Xr::Geometry
 {
+	namespace detail
+	{
+		class SpaceRelation;
+	}
+
 	class SpaceOrigin :
 		public std::enable_shared_from_this<SpaceOrigin>
 	{
+		friend detail::SpaceRelation;
+
 		public:
 			Space GetCurrentSpace() const;
 			void SetCurrentSpace(Space currentSpace);
@@ -23,6 +30,12 @@ namespace Unicorn::Xr::Geometry
 		private:
 			Space mCurrentSpace;
 			boost::signals2::signal<void (const Space &oldSpace, const Space &newSpace)> mCurrentSpaceChanged;
+
+			// NOTE: This is mutable so that event handlers can be added even via const reference.
+			mutable boost::signals2::signal<void ()> mOriginsChanged;
+
+			boost::signals2::scoped_connection mCurrentSpaceOriginsChangedConnection;
+
 			// TODO: Relations
 	};
 

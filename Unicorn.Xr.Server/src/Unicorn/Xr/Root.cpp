@@ -14,7 +14,6 @@ using namespace Unicorn::Xr::Gestures;
 
 Root::Root() :
 	Entity("Root"),
-	mOrigin(make_shared<SpaceOrigin>()),
 	// TODO: Can we get away with bypassing the lock for Theme?
 	mTheme(XrSession::GetInstance().GetOgreSceneManager().get())
 {

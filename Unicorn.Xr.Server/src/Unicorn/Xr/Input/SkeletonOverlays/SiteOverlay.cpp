@@ -1,9 +1,12 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include "SiteOverlay.hpp"
 
 #include "Unicorn/Xr/detail/Parts/Cube.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
 using namespace std;
+using namespace std::placeholders;
 
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
@@ -19,4 +22,31 @@ SiteOverlay::SiteOverlay(Site *site) :
 
 SiteOverlay::~SiteOverlay()
 {
+}
+
+void SiteOverlay::HandleParentChanged(Entity *oldParent, Entity *newParent)
+{
+	mSpaceRelationChangedConnection =
+		mSite->GetSpace().AddRelationChangedHandler
+		(
+			newParent->GetSpace(),
+			bind(&SiteOverlay::HandleSpaceRelationChanged, this, _1, _2)
+		);
+}
+
+void SiteOverlay::HandleSpaceRelationChanged
+(
+	const optional<Pose> &oldRelation,
+	const optional<Pose> &newRelation
+)
+{
+	// NOTE: This will be broken if the parent changes.
+
+	if (newRelation)
+	{
+		SetPose(*newRelation);
+		SetSpecifiedVisible(true);
+	}
+	else
+		SetSpecifiedVisible(false);
 }

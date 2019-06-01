@@ -4,7 +4,7 @@
 
 #include "Unicorn/Xr/Widgets/Compartment.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Panel.hpp"
-#include "Unicorn/Xr/Widgets/Containers/Space.hpp"
+#include "Unicorn/Xr/Widgets/Containers/SpaceContainer.hpp"
 
 using namespace std;
 
@@ -336,12 +336,12 @@ namespace
 		return false;
 	}
 
-	bool is_defined(ScrollableContainer<Space>::SizeMode obj)
+	bool is_defined(ScrollableContainer<SpaceContainer>::SizeMode obj)
 	{
 		switch (obj)
 		{
-			case ScrollableContainer<Space>::SizeMode::Preferred:
-			case ScrollableContainer<Space>::SizeMode::Manual:
+			case ScrollableContainer<SpaceContainer>::SizeMode::Preferred:
+			case ScrollableContainer<SpaceContainer>::SizeMode::Manual:
 				return true;
 		}
 
@@ -849,5 +849,5 @@ void ScrollableContainer<BaseContainer>::UpdateWidgetSize()
 namespace Unicorn::Xr::Widgets::Containers::detail
 {
 	template class ScrollableContainer<Panel>;
-	template class ScrollableContainer<Space>;
+	template class ScrollableContainer<SpaceContainer>;
 }

@@ -5,7 +5,7 @@
 #include "Unicorn/Xr/Reference/Metric.hpp"
 #include "Unicorn/Xr/Widgets/Compartment.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Panel.hpp"
-#include "Unicorn/Xr/Widgets/Containers/Space.hpp"
+#include "Unicorn/Xr/Widgets/Containers/SpaceContainer.hpp"
 
 using namespace std;
 
@@ -204,12 +204,12 @@ namespace
 		return false;
 	}
 
-	bool is_defined(typename FreeformContainer<Space>::SizeMode obj)
+	bool is_defined(typename FreeformContainer<SpaceContainer>::SizeMode obj)
 	{
 		switch (obj)
 		{
-			case FreeformContainer<Space>::SizeMode::Manual:
-			case FreeformContainer<Space>::SizeMode::Preferred:
+			case FreeformContainer<SpaceContainer>::SizeMode::Manual:
+			case FreeformContainer<SpaceContainer>::SizeMode::Preferred:
 				return true;
 		}
 
@@ -438,11 +438,11 @@ namespace Unicorn::Xr::Widgets::Containers::detail
 	template void FreeformContainer<Panel>::AddWidgetImpl<const shared_ptr<Widget>&>(const shared_ptr<Widget>&, SizeMode);
 	template void FreeformContainer<Panel>::AddWidgetImpl<const shared_ptr<Widget>&>(const shared_ptr<Widget>&, const Box &);
 
-	template class FreeformContainer<Space>;
-	template void FreeformContainer<Space>::AddWidgetImpl<Widget*>(Widget*, bool);
-	template void FreeformContainer<Space>::AddWidgetImpl<Widget*>(Widget*, SizeMode);
-	template void FreeformContainer<Space>::AddWidgetImpl<Widget*>(Widget*, const Box &);
-	template void FreeformContainer<Space>::AddWidgetImpl<const shared_ptr<Widget>&>(const shared_ptr<Widget>&, bool);
-	template void FreeformContainer<Space>::AddWidgetImpl<const shared_ptr<Widget>&>(const shared_ptr<Widget>&, SizeMode);
-	template void FreeformContainer<Space>::AddWidgetImpl<const shared_ptr<Widget>&>(const shared_ptr<Widget>&, const Box &);
+	template class FreeformContainer<SpaceContainer>;
+	template void FreeformContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*, bool);
+	template void FreeformContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*, SizeMode);
+	template void FreeformContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*, const Box &);
+	template void FreeformContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget>&>(const shared_ptr<Widget>&, bool);
+	template void FreeformContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget>&>(const shared_ptr<Widget>&, SizeMode);
+	template void FreeformContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget>&>(const shared_ptr<Widget>&, const Box &);
 }

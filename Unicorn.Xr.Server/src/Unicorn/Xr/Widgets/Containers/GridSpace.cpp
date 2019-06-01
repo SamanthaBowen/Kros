@@ -15,7 +15,7 @@ GridSpace::GridSpace() :
 }
 
 GridSpace::GridSpace(const utf8 &name) :
-	GridContainer<Space>(name)
+	GridContainer<SpaceContainer>(name)
 {
 }
 

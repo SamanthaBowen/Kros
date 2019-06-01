@@ -1,4 +1,3 @@
-
 #define BOOST_BIND_NO_PLACEHOLDERS
 
 #include "Playground.hpp"
@@ -74,7 +73,7 @@
 #include "PoseSign.hpp"
 #include "WelcomeSign.hpp"
 
-#include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
+#include "Unicorn/Xr/Input/SkeletonOverlays/SkeletonOverlay.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -106,6 +105,9 @@ using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::Mockups;
 using namespace Unicorn::Sdk::Simulator::Playgrounds;
 using namespace Unicorn::Sdk::Simulator::Viewers;
+
+using namespace Unicorn::Xr::Input::Skeletons;
+using namespace Unicorn::Xr::Input::SkeletonOverlays;
 
 namespace
 {
@@ -222,7 +224,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	//superspace->AddWidget(welcomeSign);
 	//welcomeSign->SetPose(0.0, 0.0, -0.75);
 
-	/**/
+	/*
 	auto keyboard = make_shared<VirtualKeyboard>();
 	superspace->AddWidget(keyboard);
 	keyboard->SetPose(0.0*m, 0.0*m, -0.75*m);
@@ -237,7 +239,10 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		viewerOvr->mXrTextController =
 			make_shared<TextController>(keyboard, make_shared<TestKeyboardBehavior>());
 	}
-	/**/
+	*/
+
+	mSkeleton.SetOrigin(GetSpace());
+	AddChild(make_unique<SkeletonOverlay>(&mSkeleton));
 
 	/*
 	utf8 text =

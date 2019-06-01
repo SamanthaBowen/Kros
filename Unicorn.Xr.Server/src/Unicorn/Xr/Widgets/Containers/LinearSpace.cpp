@@ -9,7 +9,7 @@ using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Containers::detail;
 
 LinearSpace::LinearSpace(const utf8 &name, ContentDirection direction, ContentLinearPosition gravity) :
-	LinearContainer<Space>(name, direction, gravity)
+	LinearContainer<SpaceContainer>(name, direction, gravity)
 {
 }
 

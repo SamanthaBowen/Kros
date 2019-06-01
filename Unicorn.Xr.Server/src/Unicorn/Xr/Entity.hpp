@@ -16,6 +16,7 @@
 #include "detail/Theme.hpp"
 #include "Flow/ContentFlow.hpp"
 #include "Geometry/Box.hpp"
+#include "Geometry/SpaceOrigin.hpp"
 
 namespace Ogre
 {
@@ -162,6 +163,8 @@ namespace Unicorn::Xr
 			template <typename Func>
 			void RemoveNameChangedHandler(Func &&func) { mNameChanged.disconnect(func); }
 
+			Geometry::Space GetSpace() const;
+
 			const Pose &GetPose() const;
 
 			template <typename Func>
@@ -274,8 +277,10 @@ namespace Unicorn::Xr
 			void SetOrientation(const boost::qvm::quat<double> &orientation);
 			void SetAbsoluteOrientation(const boost::qvm::quat<double> &orientation);
 
-			void OnSpecifiedFlowChange(const std::optional<Flow::ContentFlow> &oldFlow, const std::optional<Flow::ContentFlow> &newFlow);
+			void OnParentChanged(Entity *oldParent, Entity *newParent);
+			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) {}
 
+			void OnSpecifiedFlowChange(const std::optional<Flow::ContentFlow> &oldFlow, const std::optional<Flow::ContentFlow> &newFlow);
 			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) {}
 
 			void SetGestureBoundingBox(const Geometry::Box &box);
@@ -311,8 +316,19 @@ namespace Unicorn::Xr
 			std::unordered_set<Entity*> mChildren;
 			std::unordered_map<Entity*, std::shared_ptr<Entity>> mChildrenShared;
 			Utils::Text::utf8 mName;
+
+			/*
+				NOTE:
+
+				This should act like a cache, only being altered from a const context when it needs to exist.
+				Additionally, except for initialization, the SpaceOrigin being pointed to should only be altered from
+				a non-const context.
+			*/
+			mutable std::weak_ptr<Geometry::SpaceOrigin> mSpaceOrigin;
+
 			Pose mPose;
 			mutable std::optional<Pose> mAbsolutePoseCache;
+
 			bool mVisibleSpecified;
 			bool mVisibleGlobal;
 			bool mIsClipped;
@@ -331,6 +347,8 @@ namespace Unicorn::Xr
 			void AddChildImpl(std::shared_ptr<Entity> child);
 			void AddChildImpl(std::unique_ptr<Entity> &&child);
 			void UpdateVisibile();
+
+			void UpdateSpace();
 
 			void OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newAbsolutePose);
 			void OnFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow);

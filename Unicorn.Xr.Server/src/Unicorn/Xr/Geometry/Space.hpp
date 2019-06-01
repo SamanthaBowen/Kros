@@ -9,8 +9,16 @@ namespace Unicorn::Xr::Geometry
 {
 	class SpaceOrigin;
 
+	namespace detail
+	{
+		class SpaceRelation;
+	}
+
 	class Space
 	{
+		friend SpaceOrigin;
+		friend detail::SpaceRelation;
+
 		public:
 			Space();
 			Space(const Space &other);
@@ -33,6 +41,7 @@ namespace Unicorn::Xr::Geometry
 }
 
 #include "SpaceOrigin.hpp"
+#include "detail/SpaceRelation.hpp"
 
 namespace Unicorn::Xr::Geometry
 {
@@ -103,6 +112,23 @@ namespace Unicorn::Xr::Geometry
 		}
 
 		return std::nullopt;
+	}
+
+	template <typename Handler>
+	boost::signals2::connection Space::AddRelationChangedHandler(const Space &base, Handler &&handler)
+	{
+		auto relationUniquePtr = std::unique_ptr<detail::SpaceRelation>(new detail::SpaceRelation(*this, base));
+		const auto relationRaw = relationUniquePtr.get();
+
+		return
+			relationRaw->mRelationChanged.connect
+			(
+				detail::SpaceRelationChangedHandler<Handler>
+				(
+					std::move(relationUniquePtr),
+					std::move(handler)
+				)
+			);
 	}
 }
 

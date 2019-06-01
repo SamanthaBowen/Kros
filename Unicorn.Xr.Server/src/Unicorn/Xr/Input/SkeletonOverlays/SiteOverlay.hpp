@@ -17,10 +17,20 @@ namespace Unicorn::Xr::Input::SkeletonOverlays
 	{
 		public:
 			SiteOverlay(Skeletons::Site *site);
-			~SiteOverlay();
+			virtual ~SiteOverlay();
+		protected:
+			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) override;
 		private:
 			Skeletons::Site *mSite;
 			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
+
+			boost::signals2::scoped_connection mSpaceRelationChangedConnection;
+
+			void HandleSpaceRelationChanged
+			(
+				const std::optional<Pose> &oldRelation,
+				const std::optional<Pose> &newRelation
+			);
 	};
 }
 

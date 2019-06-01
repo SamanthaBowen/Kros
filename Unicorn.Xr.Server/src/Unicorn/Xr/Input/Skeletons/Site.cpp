@@ -10,6 +10,11 @@ using namespace Unicorn::Aux::Input;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::Skeletons;
 
+Site::Site() :
+	mSpaceOrigin(make_shared<SpaceOrigin>())
+{
+}
+
 Space Site::GetSpace() const
 {
 	return mSpaceOrigin->GetPermanentSpace();

@@ -13,6 +13,6 @@ FreeformSpace::FreeformSpace() :
 }
 
 FreeformSpace::FreeformSpace(const utf8 &name) :
-	FreeformContainer<Space>(name)
+	FreeformContainer<SpaceContainer>(name)
 {
 }

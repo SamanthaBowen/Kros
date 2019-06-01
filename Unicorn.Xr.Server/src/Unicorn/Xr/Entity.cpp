@@ -140,6 +140,7 @@ void Entity::SetParent(Entity *newParent)
 			nullptr;
 
 	InvalidateAbsolutePoseCache();
+	UpdateSpace();
 
 	// Set Clip Node before any events have a chance to trigger.
 	bool clipUpdateNeeded = false;
@@ -196,8 +197,15 @@ void Entity::SetParent(Entity *newParent)
 	// TODO: Part of this function might have code redundant with the visibility calculation code earlier in this function.
 	UpdateVisibile();
 
+	OnParentChanged(oldParent, newParent);
 	OnAbsolutePoseChanged(oldAbsolutePose, GetAbsolutePose());
 	OnThemeChanged();
+}
+
+void Entity::OnParentChanged(Entity *oldParent, Entity *newParent)
+{
+	HandleParentChanged(oldParent, newParent);
+	mParentChanged(oldParent, newParent);
 }
 
 void Entity::AddChild(unique_ptr<Entity> &&child)
@@ -256,6 +264,33 @@ void Entity::SetName(const utf8 &name)
 	}
 }
 
+Space Entity::GetSpace() const
+{
+	if (auto spaceOrigin = mSpaceOrigin.lock())
+		return spaceOrigin->GetPermanentSpace();
+	else
+	{
+		spaceOrigin = make_shared<SpaceOrigin>();
+		mSpaceOrigin = spaceOrigin;
+
+		if (mParent)
+			spaceOrigin->SetCurrentSpace(mParent->GetSpace().OffsetBy(mPose));
+
+		return spaceOrigin->GetPermanentSpace();
+	}
+}
+
+void Entity::UpdateSpace()
+{
+	if (const auto spaceOrigin = mSpaceOrigin.lock())
+	{
+		if (mParent)
+			spaceOrigin->SetCurrentSpace(mParent->GetSpace().OffsetBy(mPose));
+		else
+			spaceOrigin->SetCurrentSpace(Space());
+	}
+}
+
 void Entity::SetPose(const Pose &pose)
 {
 	// TODO: Consider only triggering event if newPose != oldPose.
@@ -271,9 +306,10 @@ void Entity::SetPose(const Pose &pose)
 		sceneNode->setOrientation(Ogre::Quaternion(S(pose.Orientation), X(pose.Orientation), Y(pose.Orientation), Z(pose.Orientation)));
 	}
 
-	mPoseChanged(oldPose, newPose);
-
 	InvalidateAbsolutePoseCache();
+	UpdateSpace();
+
+	mPoseChanged(oldPose, newPose);
 
 	if (mParent)
 	{

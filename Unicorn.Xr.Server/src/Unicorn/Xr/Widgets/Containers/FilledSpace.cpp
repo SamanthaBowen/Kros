@@ -1,7 +1,6 @@
 #include "FilledSpace.hpp"
 
 #include "Unicorn/Xr/Widgets/Compartment.hpp"
-#include "Unicorn/Xr/Widgets/Containers/Space.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -19,7 +18,7 @@ inline FilledSpace::WidgetInfo::WidgetInfo(enum SizeMode sizeMode) :
 }
 
 FilledSpace::FilledSpace(const utf8 &name) :
-	Space(name)
+	SpaceContainer(name)
 {
 }
 

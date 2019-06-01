@@ -4,7 +4,7 @@
 
 #include "Unicorn/Xr/Widgets/Compartment.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Panel.hpp"
-#include "Unicorn/Xr/Widgets/Containers/Space.hpp"
+#include "Unicorn/Xr/Widgets/Containers/SpaceContainer.hpp"
 
 using namespace std;
 
@@ -982,19 +982,19 @@ namespace Unicorn::Xr::Widgets::Containers::detail
 	template void LinearContainer<Panel>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
 	template void LinearContainer<Panel>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
 
-	template class LinearContainer<Space>;
-	template void LinearContainer<Space>::AddWidgetImpl<Widget*>(Widget*);
-	template void LinearContainer<Space>::AddWidgetImpl<Widget*>(Widget*, size_t);
-	template void LinearContainer<Space>::AddWidgetImpl<Widget*>(Widget*, const Flow::ContentAlignment &);
-	template void LinearContainer<Space>::AddWidgetImpl<Widget*>(Widget*, size_t, const Flow::ContentAlignment &);
-	template void LinearContainer<Space>::AddWidgetImpl<Widget*>(Widget*, AlongSizeMode, AcrossSizeMode);
-	template void LinearContainer<Space>::AddWidgetImpl<Widget*>(Widget*, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
-	template void LinearContainer<Space>::AddWidgetImpl<Widget*>(Widget*, size_t, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
-	template void LinearContainer<Space>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &);
-	template void LinearContainer<Space>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t);
-	template void LinearContainer<Space>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, const Flow::ContentAlignment &);
-	template void LinearContainer<Space>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t, const Flow::ContentAlignment &);
-	template void LinearContainer<Space>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, AlongSizeMode, AcrossSizeMode);
-	template void LinearContainer<Space>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
-	template void LinearContainer<Space>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
+	template class LinearContainer<SpaceContainer>;
+	template void LinearContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*);
+	template void LinearContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*, size_t);
+	template void LinearContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*, const Flow::ContentAlignment &);
+	template void LinearContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*, size_t, const Flow::ContentAlignment &);
+	template void LinearContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*, AlongSizeMode, AcrossSizeMode);
+	template void LinearContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
+	template void LinearContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*, size_t, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
+	template void LinearContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &);
+	template void LinearContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t);
+	template void LinearContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, const Flow::ContentAlignment &);
+	template void LinearContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t, const Flow::ContentAlignment &);
+	template void LinearContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, AlongSizeMode, AcrossSizeMode);
+	template void LinearContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
+	template void LinearContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
 }

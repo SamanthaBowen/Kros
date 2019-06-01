@@ -17,10 +17,23 @@ namespace Unicorn::Xr::Input::SkeletonOverlays
 	{
 		public:
 			BoneOverlay(Skeletons::Bone *bone);
-			~BoneOverlay();
+			virtual ~BoneOverlay();
+		protected:
+			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) override;
 		private:
 			Skeletons::Bone *mBone;
 			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
+
+			boost::signals2::scoped_connection mSpaceRelationChangedConnection;
+			boost::signals2::scoped_connection mLengthChangedConnection;
+
+			void HandleMidpointSpaceRelationChanged
+			(
+				const std::optional<Pose> &oldRelation,
+				const std::optional<Pose> &newRelation
+			);
+
+			void SetLength(Geometry::Length length);
 	};
 }
 

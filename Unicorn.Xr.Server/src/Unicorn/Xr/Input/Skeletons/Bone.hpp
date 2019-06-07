@@ -18,6 +18,7 @@ namespace Unicorn::Xr::Input::Skeletons
 
 		public:
 			Bone();
+			Bone(Site *site0);
 
 			Geometry::Space GetMidpointSpace() const;
 			std::shared_ptr<Aux::Input::State<const Geometry::Length>> GetLengthState() const;

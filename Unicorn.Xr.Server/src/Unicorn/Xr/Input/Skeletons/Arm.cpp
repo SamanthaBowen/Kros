@@ -7,7 +7,7 @@ using namespace Unicorn::Xr::Input::Skeletons;
 
 Arm::Arm(Handedness side) :
 	mSide(side),
-	Hand(side)
+	Hand(side, &Wrist)
 {
 	Skeleton::ConnectChain
 	(

@@ -5,8 +5,9 @@
 using namespace std;
 using namespace Unicorn::Xr::Input::Skeletons;
 
-Hand::Hand(Handedness side) :
-	mSide(side)
+Hand::Hand(Handedness side, Joint *wrist) :
+	mSide(side),
+	Carpus(wrist)
 {
 	Skeleton::ConnectTree
 	(

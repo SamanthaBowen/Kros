@@ -10,7 +10,12 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::Skeletons;
 
 Bone::Bone() :
-	mSite0(nullptr),
+	Bone(nullptr)
+{
+}
+
+Bone::Bone(Site *site0) :
+	mSite0(site0),
 	mSite1(nullptr),
 	mAutoMidpointSpaceOrigin(make_shared<SpaceOrigin>()),
 	mMidpointSpaceOrigin(make_shared<SpaceOrigin>()),
@@ -51,7 +56,7 @@ void Bone::SetSite1(Site *site1)
 
 void Bone::ConnectBranch(Site *branch)
 {
-	if (!mSite1)
+	if (!mSite0)
 		throw invalid_argument("Bone needs a first site in order to connect branches.");
 
 	branch->SetCurrentSpace(mSite0->GetSpace());

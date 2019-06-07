@@ -9,6 +9,8 @@
 
 namespace Unicorn::Xr::Input::Skeletons
 {
+	class Joint;
+
 	class Hand
 	{
 		private:
@@ -23,7 +25,7 @@ namespace Unicorn::Xr::Input::Skeletons
 			Finger ThirdFinger;
 			Finger ForthFinger;
 
-			Hand(Handedness side);
+			Hand(Handedness side, Joint *wrist);
 	};
 }
 

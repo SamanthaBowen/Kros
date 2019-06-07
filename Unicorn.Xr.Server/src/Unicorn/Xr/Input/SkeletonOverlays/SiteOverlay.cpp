@@ -32,6 +32,8 @@ void SiteOverlay::HandleParentChanged(Entity *oldParent, Entity *newParent)
 			newParent->GetSpace(),
 			bind(&SiteOverlay::HandleSpaceRelationChanged, this, _1, _2)
 		);
+
+	HandleSpaceRelationChanged(nullopt, mSite->GetSpace().RelativeTo(newParent->GetSpace()));
 }
 
 void SiteOverlay::HandleSpaceRelationChanged

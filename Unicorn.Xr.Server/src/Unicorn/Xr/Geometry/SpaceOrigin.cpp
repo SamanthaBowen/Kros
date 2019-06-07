@@ -7,8 +7,14 @@ void SpaceOrigin::SetCurrentSpace(Space currentSpace)
 {
 	const auto oldSpace = exchange(mCurrentSpace, move(currentSpace));
 
-	mCurrentSpaceOriginsChangedConnection =
-		mCurrentSpace.mOrigin->mOriginsChanged.connect([this]() { mOriginsChanged(); });
+	if (mCurrentSpace.mOrigin)
+	{
+		mCurrentSpaceOriginsChangedConnection =
+			mCurrentSpace.mOrigin->mOriginsChanged.connect([this]() { mOriginsChanged(); });
+	}
+	else
+		mCurrentSpaceOriginsChangedConnection.disconnect();
+
 	mOriginsChanged();
 
 	mCurrentSpaceChanged(oldSpace, mCurrentSpace);

@@ -11,6 +11,7 @@ target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Un
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Editing.Server/src")
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Geolocation.Server/src")
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Graphics/Colors.Client/src")
+target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Input.Client/src")
 
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/boost")
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/FreeImage/Dist")
@@ -30,6 +31,7 @@ target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/ex
 
 target_link_libraries("Unicorn.Xr.Server" "Unicorn.Aux.Geolocation.Server")
 target_link_libraries("Unicorn.Xr.Server" "Unicorn.Aux.Graphics.Colors.Client")
+target_link_libraries("Unicorn.Xr.Server" "Unicorn.Aux.Input.Client")
 target_link_libraries("Unicorn.Xr.Server" "Unicorn.Utils")
 target_link_libraries("Unicorn.Xr.Server" "freeimageplus")
 target_link_libraries("Unicorn.Xr.Server" "OgreMain")

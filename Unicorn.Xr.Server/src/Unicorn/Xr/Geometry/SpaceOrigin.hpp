@@ -22,6 +22,7 @@ namespace Unicorn::Xr::Geometry
 		public:
 			Space GetCurrentSpace() const;
 			void SetCurrentSpace(Space currentSpace);
+			bool GetIsRoot() const;
 
 			Space GetPermanentSpace() const;
 
@@ -42,6 +43,11 @@ namespace Unicorn::Xr::Geometry
 	inline Space SpaceOrigin::GetCurrentSpace() const
 	{
 		return mCurrentSpace;
+	}
+
+	inline bool SpaceOrigin::GetIsRoot() const
+	{
+		return (mCurrentSpace.mOrigin == nullptr);
 	}
 
 	inline Space SpaceOrigin::GetPermanentSpace() const

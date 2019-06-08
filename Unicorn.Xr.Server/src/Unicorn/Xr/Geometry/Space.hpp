@@ -96,10 +96,14 @@ namespace Unicorn::Xr::Geometry
 			// Are they directly the same origin?
 			if (mOrigin.get() == base.mOrigin.get())
 				return mOffset.RelativeTo(base.mOffset);
+			else if (mOrigin->GetIsRoot() and base.mOrigin->GetIsRoot())
+				return std::nullopt;
 			else
 			{
-				const auto originSpace = mOrigin->GetCurrentSpace();
-				const auto baseOriginSpace = mOrigin->GetCurrentSpace();
+				const auto originSpace =
+					mOrigin->GetIsRoot() ? *this : mOrigin->GetCurrentSpace();
+				const auto baseOriginSpace =
+					base.mOrigin->GetIsRoot() ? base : base.mOrigin->GetCurrentSpace();
 
 				// Is there a relationship between the origins?
 				if (const auto originPose = originSpace.RelativeTo(baseOriginSpace))

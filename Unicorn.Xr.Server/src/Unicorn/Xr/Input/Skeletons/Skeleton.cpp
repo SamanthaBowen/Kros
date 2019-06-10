@@ -29,6 +29,10 @@ shared_ptr<State<const Space>> Skeleton::CreateState(const shared_ptr<SpaceOrigi
 }
 */
 
+void Skeleton::ConnectChain(Site& node0)
+{
+}
+
 void Skeleton::ConnectChain(Joint& node0, Bone& node1)
 {
 	node0.mBone = &node1;
@@ -59,7 +63,12 @@ Skeleton::Skeleton() :
 	RightArm.Shoulder.SetCurrentSpace(mOrigin->GetPermanentSpace());
 }
 
-void Skeleton::SetOrigin(Space origin)
+Space Skeleton::GetSpace()
 {
-	mOrigin->SetCurrentSpace(origin);
+	return mOrigin->GetPermanentSpace();
+}
+
+void Skeleton::SetCurrentSpace(Space currentSpace)
+{
+	mOrigin->SetCurrentSpace(currentSpace);
 }

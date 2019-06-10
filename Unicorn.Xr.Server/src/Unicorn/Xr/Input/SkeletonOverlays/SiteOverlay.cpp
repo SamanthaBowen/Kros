@@ -16,7 +16,13 @@ using namespace Unicorn::Xr::Reference;
 
 SiteOverlay::SiteOverlay(Site *site) :
 	mSite(site),
-	mCube(unique_ptr<Cube>(new Cube(Material::Regular, { 1*cm, 1*cm, 1*cm })))
+	mCube
+	(
+		AddChildUnowned
+		(
+			unique_ptr<Cube>(new Cube(Material::Regular, { 1*cm, 1*cm, 1*cm }))
+		)
+	)
 {
 }
 

@@ -1,16 +1,51 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include "SkeletonOverlay.hpp"
 
 #include "BoneOverlay.hpp"
 #include "SiteOverlay.hpp"
 
 using namespace std;
+using namespace std::placeholders;
+
+using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::Skeletons;
 using namespace Unicorn::Xr::Input::SkeletonOverlays;
 
 SkeletonOverlay::SkeletonOverlay(Skeleton *skeleton) :
 	mSkeleton(skeleton)
 {
-	Add(mSkeleton->LeftArm);
+	Add(mSkeleton->RightArm);
+}
+
+void SkeletonOverlay::HandleParentChanged(Entity *oldParent, Entity *newParent)
+{
+	mSpaceRelationChangedConnection =
+		mSkeleton->GetSpace().AddRelationChangedHandler
+		(
+			newParent->GetSpace(),
+			bind(&SkeletonOverlay::HandleSpaceRelationChanged, this, _1, _2)
+		);
+
+	HandleSpaceRelationChanged(nullopt, mSkeleton->GetSpace().RelativeTo(newParent->GetSpace()));
+}
+
+void SkeletonOverlay::HandleSpaceRelationChanged
+(
+	const optional<Pose> &oldRelation,
+	const optional<Pose> &newRelation
+)
+{
+	// NOTE: This will be broken if the parent changes.
+
+	if (newRelation)
+	{
+		SetPose(*newRelation);
+		SetSpecifiedVisible(true);
+	}
+	else
+		SetSpecifiedVisible(false);
 }
 
 void SkeletonOverlay::Add(Arm &arm)

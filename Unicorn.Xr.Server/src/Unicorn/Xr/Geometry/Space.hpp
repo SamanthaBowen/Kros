@@ -101,9 +101,9 @@ namespace Unicorn::Xr::Geometry
 			else
 			{
 				const auto originSpace =
-					mOrigin->GetIsRoot() ? *this : mOrigin->GetCurrentSpace();
+					mOrigin->GetIsRoot() ? mOrigin->GetPermanentSpace() : mOrigin->GetCurrentSpace();
 				const auto baseOriginSpace =
-					base.mOrigin->GetIsRoot() ? base : base.mOrigin->GetCurrentSpace();
+					base.mOrigin->GetIsRoot() ? base.mOrigin->GetPermanentSpace() : base.mOrigin->GetCurrentSpace();
 
 				// Is there a relationship between the origins?
 				if (const auto originPose = originSpace.RelativeTo(baseOriginSpace))

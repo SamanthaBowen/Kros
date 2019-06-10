@@ -25,6 +25,7 @@ namespace Unicorn::Xr::Input::Skeletons
 		friend Finger;
 
 		private:
+			static void ConnectChain(Site& node0);
 			static void ConnectChain(Joint& node0, Bone& node1);
 			static void ConnectChain(Bone& node0, Joint& node1);
 			static void ConnectChain(Bone& node0, EndSite& node1);
@@ -46,7 +47,8 @@ namespace Unicorn::Xr::Input::Skeletons
 
 			Skeleton();
 
-			void SetOrigin(Geometry::Space space);
+			Geometry::Space GetSpace();
+			void SetCurrentSpace(Geometry::Space currentSpace);
 	};
 
 	template <typename N0, typename N1, typename N2, typename... NR>

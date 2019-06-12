@@ -14,7 +14,7 @@ using namespace Unicorn::Xr::Input::Skeletons;
 using namespace Unicorn::Xr::Input::SkeletonOverlays;
 using namespace Unicorn::Xr::Reference;
 
-SiteOverlay::SiteOverlay(Site *site) :
+SiteOverlay::SiteOverlay(const Site *site) :
 	mSite(site),
 	mCube
 	(

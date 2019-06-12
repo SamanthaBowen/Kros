@@ -30,9 +30,19 @@ Space Bone::GetMidpointSpace() const
 	return mMidpointSpaceOrigin->GetPermanentSpace();
 }
 
+void Bone::SetMidpointCurrentSpace(Space midpointCurrentSpace)
+{
+	mMidpointSpaceOrigin->SetCurrentSpace(midpointCurrentSpace);
+}
+
 shared_ptr<State<const Length>> Bone::GetLengthState() const
 {
 	return mLengthState;
+}
+
+void Bone::SetLengthState(shared_ptr<State<const Length>> lengthState)
+{
+	mLengthState = lengthState;
 }
 
 void Bone::SetSite0(Site *site0)

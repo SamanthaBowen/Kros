@@ -35,7 +35,7 @@ void Skeleton::ConnectChain(Site& node0)
 
 void Skeleton::ConnectChain(Joint& node0, Bone& node1)
 {
-	node0.mBone = &node1;
+	node0.SetBone(&node1);
 	node1.SetSite0(&node0);
 }
 
@@ -63,7 +63,7 @@ Skeleton::Skeleton() :
 	RightArm.Shoulder.SetCurrentSpace(mOrigin->GetPermanentSpace());
 }
 
-Space Skeleton::GetSpace()
+Space Skeleton::GetSpace() const
 {
 	return mOrigin->GetPermanentSpace();
 }

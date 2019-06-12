@@ -4,6 +4,9 @@
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/mat_access.hpp>
 #include <boost/qvm/map_mat_vec.hpp>
+#include <boost/qvm/quat.hpp>
+#include <boost/qvm/quat_operations.hpp>
+
 #include <OgreMatrix4.h>
 
 namespace Unicorn::Xr::detail
@@ -41,6 +44,13 @@ namespace Unicorn::Xr::detail
 		boost::qvm::row<3>(bq) = boost::qvm::vec<double, 4> { ogre[3][0], ogre[3][1], ogre[3][2], ogre[3][3] };
 
 		return bq;
+	}
+
+	inline boost::qvm::quat<double> ToBoostQvmNormalized(const Ogre::Quaternion &ogre)
+	{
+		boost::qvm::quat<double> boostQvm { ogre.w, ogre.x, ogre.y, ogre.z };
+
+		return normalized(boostQvm);
 	}
 }
 

@@ -3,7 +3,10 @@
 
 #include <memory>
 #include <boost/qvm/quat.hpp>
+#include <boost/signals2/connection.hpp>
+#include <Unicorn/Aux/Input/State.hpp>
 #include <Unicorn/Aux/Input/StorageState.hpp>
+
 #include "Site.hpp"
 #include "Bone.hpp"
 
@@ -17,11 +20,20 @@ namespace Unicorn::Xr::Input::Skeletons
 		friend Skeleton;
 
 		public:
+			Joint();
+
 			std::shared_ptr<Aux::Input::State<const boost::qvm::quat<double>>> GetBendState() const;
-			void SetBend(const boost::qvm::quat<double> &bend);
+			void SetBendState(std::shared_ptr<Aux::Input::State<const boost::qvm::quat<double>>> bendState);
 		private:
 			Bone *mBone;
-			std::shared_ptr<Aux::Input::StorageState<boost::qvm::quat<double>>> mBendState;
+
+			std::shared_ptr<Aux::Input::StorageState<boost::qvm::quat<double>>> mAutoBendState;
+			std::shared_ptr<Aux::Input::State<const boost::qvm::quat<double>>> mBendState;
+
+			boost::signals2::scoped_connection mBoneSpaceRelationChangedConnection;
+
+			void SetBone(Bone *bone);
+			void HandleBoneSpaceRelationChanged(const std::optional<Pose> &oldRelation, const std::optional<Pose> &newRelation);
 	};
 }
 

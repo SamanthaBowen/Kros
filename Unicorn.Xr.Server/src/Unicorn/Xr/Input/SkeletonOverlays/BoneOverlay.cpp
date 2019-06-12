@@ -15,7 +15,7 @@ using namespace Unicorn::Xr::Input::Skeletons;
 using namespace Unicorn::Xr::Input::SkeletonOverlays;
 using namespace Unicorn::Xr::Reference;
 
-BoneOverlay::BoneOverlay(Bone *bone) :
+BoneOverlay::BoneOverlay(const Bone *bone) :
 	mBone(bone),
 	mCube(unique_ptr<Cube>(new Cube(Material::Regular)))
 {

@@ -13,7 +13,7 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::Skeletons;
 using namespace Unicorn::Xr::Input::SkeletonOverlays;
 
-SkeletonOverlay::SkeletonOverlay(Skeleton *skeleton) :
+SkeletonOverlay::SkeletonOverlay(const Skeleton *skeleton) :
 	mSkeleton(skeleton)
 {
 	Add(mSkeleton->RightArm);
@@ -48,7 +48,7 @@ void SkeletonOverlay::HandleSpaceRelationChanged
 		SetSpecifiedVisible(false);
 }
 
-void SkeletonOverlay::Add(Arm &arm)
+void SkeletonOverlay::Add(const Arm &arm)
 {
 	Add(arm.Shoulder);
 	Add(arm.UpperArm);
@@ -58,12 +58,12 @@ void SkeletonOverlay::Add(Arm &arm)
 	Add(arm.Hand);
 }
 
-void SkeletonOverlay::Add(Bone &bone)
+void SkeletonOverlay::Add(const Bone &bone)
 {
 	AddChild(make_unique<BoneOverlay>(&bone));
 }
 
-void SkeletonOverlay::Add(Finger &finger)
+void SkeletonOverlay::Add(const Finger &finger)
 {
 	Add(finger.Cmc);
 	Add(finger.Metacarpal);
@@ -76,7 +76,7 @@ void SkeletonOverlay::Add(Finger &finger)
 	Add(finger.Tip);
 }
 
-void SkeletonOverlay::Add(Hand &hand)
+void SkeletonOverlay::Add(const Hand &hand)
 {
 	Add(hand.Carpus);
 	Add(hand.Palm);
@@ -88,12 +88,12 @@ void SkeletonOverlay::Add(Hand &hand)
 	Add(hand.ForthFinger);
 }
 
-void SkeletonOverlay::Add(Site &site)
+void SkeletonOverlay::Add(const Site &site)
 {
 	AddChild(make_unique<SiteOverlay>(&site));
 }
 
-void SkeletonOverlay::Add(Thumb &thumb)
+void SkeletonOverlay::Add(const Thumb &thumb)
 {
 	Add(thumb.Cmc);
 	Add(thumb.Metacarpal);

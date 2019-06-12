@@ -241,8 +241,8 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	}
 	*/
 
-	mSkeleton.SetCurrentSpace(GetSpace().OffsetBy(Pose(0.0*m, 0.0*m, -0.75*m)));
-	AddChild(make_unique<SkeletonOverlay>(&mSkeleton));
+	mSkeletonController.SetOrigin(GetSpace().OffsetBy(Pose(0.0*m, 0.0*m, -0.75*m)));
+	AddChild(make_unique<SkeletonOverlay>(&mSkeletonController.GetSkeleton()));
 
 	/*
 	utf8 text =

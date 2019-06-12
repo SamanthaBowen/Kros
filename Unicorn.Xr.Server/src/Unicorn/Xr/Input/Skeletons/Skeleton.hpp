@@ -47,7 +47,7 @@ namespace Unicorn::Xr::Input::Skeletons
 
 			Skeleton();
 
-			Geometry::Space GetSpace();
+			Geometry::Space GetSpace() const;
 			void SetCurrentSpace(Geometry::Space currentSpace);
 	};
 

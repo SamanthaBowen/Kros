@@ -11,20 +11,20 @@ namespace Unicorn::Xr::Input::SkeletonOverlays
 		public Entity
 	{
 		public:
-			SkeletonOverlay(Skeletons::Skeleton *skeleton);
+			SkeletonOverlay(const Skeletons::Skeleton *skeleton);
 		protected:
 			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) override;
 		private:
-			Skeletons::Skeleton *mSkeleton;
+			const Skeletons::Skeleton *mSkeleton;
 
 			boost::signals2::scoped_connection mSpaceRelationChangedConnection;
 
-			void Add(Skeletons::Arm &arm);
-			void Add(Skeletons::Bone &bone);
-			void Add(Skeletons::Finger &finger);
-			void Add(Skeletons::Hand &hand);
-			void Add(Skeletons::Site &site);
-			void Add(Skeletons::Thumb &thumb);
+			void Add(const Skeletons::Arm &arm);
+			void Add(const Skeletons::Bone &bone);
+			void Add(const Skeletons::Finger &finger);
+			void Add(const Skeletons::Hand &hand);
+			void Add(const Skeletons::Site &site);
+			void Add(const Skeletons::Thumb &thumb);
 
 			void HandleSpaceRelationChanged
 			(

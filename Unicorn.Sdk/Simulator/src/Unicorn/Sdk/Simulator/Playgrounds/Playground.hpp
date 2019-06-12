@@ -5,8 +5,7 @@
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 
 #include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
-
-#include "Unicorn/Xr/Input/Skeletons/Skeleton.hpp"
+#include "Unicorn/Sdk/Simulator/Controllers/LeapMotionV2.hpp"
 
 namespace Unicorn::Sdk::Simulator
 {
@@ -18,7 +17,7 @@ namespace Unicorn::Sdk::Simulator
 			public:
 				Playground(Xr::Geolocation::Earth *earth, Viewers::SimulatorViewer *viewer);
 			private:
-				Xr::Input::Skeletons::Skeleton mSkeleton;
+				Controllers::LeapMotionV2 mSkeletonController;
 		};
 	}
 }

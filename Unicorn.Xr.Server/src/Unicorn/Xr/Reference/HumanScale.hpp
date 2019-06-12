@@ -108,6 +108,7 @@ namespace Unicorn::Xr::Reference
 			constexpr auto cFemale50p = 71.6*cm;
 			constexpr auto cMale50p = 81.6*cm;
 			constexpr auto cMale95p = 88.2*cm;
+			constexpr auto cRoughAvg = (cFemale50p + cMale50p)/2;
 		}
 	}
 }

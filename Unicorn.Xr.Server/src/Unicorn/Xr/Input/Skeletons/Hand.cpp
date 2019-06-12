@@ -9,9 +9,13 @@ Hand::Hand(Handedness side, Joint *wrist) :
 	mSide(side),
 	Carpus(wrist)
 {
+	// TODO: Carpus Tail Site (Cmc Average?)
+
 	Skeleton::ConnectTree
 	(
 		Carpus,
+		Palm.Center,
+		Back.Center,
 		Thumb.Cmc,
 		FirstFinger.Cmc,
 		SecondFinger.Cmc,

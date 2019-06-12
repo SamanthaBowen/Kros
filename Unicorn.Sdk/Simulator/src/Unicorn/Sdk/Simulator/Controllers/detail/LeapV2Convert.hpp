@@ -16,15 +16,24 @@ namespace Unicorn::Sdk::Simulator::Controllers::detail
 		return Ogre::Matrix4((const Ogre::Real *)(a));
 	}
 
+	inline boost::units::quantity<boost::units::si::length> FromLeapToXrLength(float leap)
+	{
+		return
+			boost::units::quantity<boost::units::si::length>
+			(
+				leap * boost::units::si::milli * boost::units::si::meters
+			);
+	}
+
 	inline
 	boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3>
 	ToXrPosition(const Leap::Vector &leap)
 	{
 		return
 			{
-				boost::units::quantity<boost::units::si::length>(leap.x * boost::units::si::milli * boost::units::si::meters),
-				boost::units::quantity<boost::units::si::length>(leap.y * boost::units::si::milli * boost::units::si::meters),
-				boost::units::quantity<boost::units::si::length>(leap.z * boost::units::si::milli * boost::units::si::meters)
+				FromLeapToXrLength(leap.x),
+				FromLeapToXrLength(leap.y),
+				FromLeapToXrLength(leap.z)
 			};
 	}
 }

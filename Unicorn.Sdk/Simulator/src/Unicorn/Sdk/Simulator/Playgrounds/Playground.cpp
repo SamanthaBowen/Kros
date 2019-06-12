@@ -73,8 +73,6 @@
 #include "PoseSign.hpp"
 #include "WelcomeSign.hpp"
 
-#include "Unicorn/Xr/Input/SkeletonOverlays/SkeletonOverlay.hpp"
-
 using namespace std;
 using namespace std::placeholders;
 
@@ -105,9 +103,6 @@ using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::Mockups;
 using namespace Unicorn::Sdk::Simulator::Playgrounds;
 using namespace Unicorn::Sdk::Simulator::Viewers;
-
-using namespace Unicorn::Xr::Input::Skeletons;
-using namespace Unicorn::Xr::Input::SkeletonOverlays;
 
 namespace
 {
@@ -240,9 +235,6 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 			make_shared<TextController>(keyboard, make_shared<TestKeyboardBehavior>());
 	}
 	*/
-
-	mSkeletonController.SetOrigin(GetSpace().OffsetBy(Pose(0.0*m, 0.0*m, -0.75*m)));
-	AddChild(make_unique<SkeletonOverlay>(&mSkeletonController.GetSkeleton()));
 
 	/*
 	utf8 text =

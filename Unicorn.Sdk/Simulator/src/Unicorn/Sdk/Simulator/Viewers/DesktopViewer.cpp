@@ -23,6 +23,8 @@
 #include <Unicorn/Xr/Gestures/Grab.hpp>
 #include <Unicorn/Xr/Gestures/Push.hpp>
 
+#include <Unicorn/Xr/Input/SkeletonOverlays/SkeletonOverlay.hpp>
+
 #include <Unicorn/Xr/Reference/HumanScale.hpp>
 #include <Unicorn/Xr/Reference/HumanDummy.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
@@ -51,6 +53,8 @@ using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Input;
+using namespace Unicorn::Xr::Input::Skeletons;
+using namespace Unicorn::Xr::Input::SkeletonOverlays;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -111,6 +115,9 @@ DesktopViewer::DesktopViewer
 	Ogre::Root::getSingleton().addFrameListener(this);
 
 	InitializeOgre();
+
+	mSkeletonController.SetOrigin(GetSpace().OffsetBy(Pose(0.0*m, 0.0*m, -Human::ThumbTipReach::cRoughAvg)));
+	AddChild(make_unique<SkeletonOverlay>(&mSkeletonController.GetSkeleton()));
 }
 
 DesktopViewer::~DesktopViewer()
@@ -147,6 +154,8 @@ void DesktopViewer::Update()
 {
 	if (mArCameraSet)
 		mArCameraSet->PrepareForRendering(StereoChannel::Mono);
+
+	mSkeletonController.Update();
 
 	mWindow->update(true);
 }

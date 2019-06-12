@@ -20,6 +20,7 @@
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 #include <Unicorn/Xr/Input/TextController.hpp>
 
+#include "Unicorn/Sdk/Simulator/Controllers/LeapMotionV2.hpp"
 #include "SimulatorViewer.hpp"
 #include "ArCameraSet.hpp"
 
@@ -116,6 +117,8 @@ namespace Unicorn::Sdk::Simulator
 				// TODO: We can do this by having viewers be responsable their own a virtual keyboards.
 				std::shared_ptr<Xr::Input::TextController> mXrTextController;
 			private:
+				Controllers::LeapMotionV2 mSkeletonController;
+
 				std::shared_ptr<Xr::Widgets::TextCaret> mXrCaret;
 
 				MouseMode mXrMouseMode;

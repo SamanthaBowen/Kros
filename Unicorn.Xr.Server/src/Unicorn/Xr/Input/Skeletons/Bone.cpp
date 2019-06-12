@@ -25,6 +25,12 @@ Bone::Bone(Site *site0) :
 	mMidpointSpaceOrigin->SetCurrentSpace(mAutoMidpointSpaceOrigin->GetPermanentSpace());
 }
 
+Site *Bone::GetTailSite()
+{
+	// TODO: Rename mSite1 to mTailSite.
+	return mSite1;
+}
+
 Space Bone::GetMidpointSpace() const
 {
 	return mMidpointSpaceOrigin->GetPermanentSpace();

@@ -3,7 +3,8 @@
 
 #include "Unicorn/Xr/Handedness.hpp"
 
-#include "Site.hpp"
+#include "Bone.hpp"
+#include "HandSurface.hpp"
 #include "Thumb.hpp"
 #include "Finger.hpp"
 
@@ -17,8 +18,8 @@ namespace Unicorn::Xr::Input::Skeletons
 			Handedness mSide;
 		public:
 			Bone Carpus;
-			Site Palm;
-			Site Back;
+			HandSurface Palm;
+			HandSurface Back;
 			Thumb Thumb;
 			Finger FirstFinger;
 			Finger SecondFinger;

@@ -16,6 +16,7 @@ using namespace Unicorn::Xr::Input::SkeletonOverlays;
 SkeletonOverlay::SkeletonOverlay(const Skeleton *skeleton) :
 	mSkeleton(skeleton)
 {
+	Add(mSkeleton->LeftArm);
 	Add(mSkeleton->RightArm);
 }
 
@@ -37,8 +38,6 @@ void SkeletonOverlay::HandleSpaceRelationChanged
 	const optional<Pose> &newRelation
 )
 {
-	// NOTE: This will be broken if the parent changes.
-
 	if (newRelation)
 	{
 		SetPose(*newRelation);
@@ -53,7 +52,7 @@ void SkeletonOverlay::Add(const Arm &arm)
 	Add(arm.Shoulder);
 	Add(arm.UpperArm);
 	Add(arm.Elbow);
-	Add(arm.Forearm);
+	// TODO: Add(arm.Forearm);
 	Add(arm.Wrist);
 	Add(arm.Hand);
 }
@@ -78,7 +77,7 @@ void SkeletonOverlay::Add(const Finger &finger)
 
 void SkeletonOverlay::Add(const Hand &hand)
 {
-	Add(hand.Carpus);
+	// TODO: Add(hand.Carpus);
 	Add(hand.Palm);
 	Add(hand.Back);
 	Add(hand.Thumb);
@@ -86,6 +85,12 @@ void SkeletonOverlay::Add(const Hand &hand)
 	Add(hand.SecondFinger);
 	Add(hand.ThirdFinger);
 	Add(hand.ForthFinger);
+}
+
+void SkeletonOverlay::Add(const Skeletons::HandSurface &handSurface)
+{
+	// TODO: HandSurfaceOverlay?
+	Add(handSurface.Center);
 }
 
 void SkeletonOverlay::Add(const Site &site)

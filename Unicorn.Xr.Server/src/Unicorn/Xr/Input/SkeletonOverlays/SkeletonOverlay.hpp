@@ -23,6 +23,7 @@ namespace Unicorn::Xr::Input::SkeletonOverlays
 			void Add(const Skeletons::Bone &bone);
 			void Add(const Skeletons::Finger &finger);
 			void Add(const Skeletons::Hand &hand);
+			void Add(const Skeletons::HandSurface &handSurface);
 			void Add(const Skeletons::Site &site);
 			void Add(const Skeletons::Thumb &thumb);
 

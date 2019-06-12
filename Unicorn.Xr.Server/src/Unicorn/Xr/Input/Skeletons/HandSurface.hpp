@@ -1,0 +1,25 @@
+#ifndef Unicorn_Xr_Input_Skeletons_HandSurface_hpp
+#define Unicorn_Xr_Input_Skeletons_HandSurface_hpp
+
+#include <memory>
+#include "Unicorn/Xr/Geometry/Quantities.hpp"
+#include "Site.hpp"
+
+namespace Unicorn::Xr::Input::Skeletons
+{
+	class HandSurface
+	{
+		public:
+			Site Center;
+
+			std::shared_ptr<Aux::Input::State<const boost::qvm::vec<Geometry::Length, 2>>> GetSizeState() const;
+			void SetSizeState(std::shared_ptr<Aux::Input::State<const boost::qvm::vec<Geometry::Length, 2>>> sizeState);
+			// TODO: Curvature States?
+		private:
+			std::shared_ptr<Aux::Input::State<const boost::qvm::vec<Geometry::Length, 2>>> mSizeState;
+			// TODO: mAutoSizeState;
+			// TODO: mWidthState? mHeightState? Construct SizeState in GetSizeState?
+	};
+}
+
+#endif

@@ -17,7 +17,13 @@ using namespace Unicorn::Xr::Reference;
 
 BoneOverlay::BoneOverlay(const Bone *bone) :
 	mBone(bone),
-	mCube(unique_ptr<Cube>(new Cube(Material::Regular)))
+	mCube
+	(
+		AddChildUnowned
+		(
+			unique_ptr<Cube>(new Cube(Material::Regular))
+		)
+	)
 {
 	mBone->GetLengthState()->AddValueChangedHandler
 	(
@@ -47,8 +53,6 @@ void BoneOverlay::HandleMidpointSpaceRelationChanged
 	const optional<Pose> &newRelation
 )
 {
-	// NOTE: This will be broken if the parent changes.
-
 	if (newRelation)
 	{
 		SetPose(*newRelation);

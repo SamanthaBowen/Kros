@@ -98,8 +98,8 @@ namespace
 		const auto skeletonSpace = skeleton.GetSpace();
 		Ogre::Matrix4 basisO = ToOgre(leap.basis());
 		const quat<double> orientation =
-			//rotx_quat(-TauDiv4) *
-			inverse(ToBoostQvmNormalized(basisO.extractQuaternion()));
+			inverse(ToBoostQvmNormalized(basisO.extractQuaternion())) *
+			rotx_quat(-TauDiv4);
 
 		const auto centerPosition = ToXrPosition(leap.center());
 		// TODO: const auto length = FromLeapToXrLength(leap.length());
@@ -152,8 +152,8 @@ namespace
 		const auto skeletonSpace = skeleton.GetSpace();
 		Ogre::Matrix4 basisO = ToOgre(leap.basis());
 		const quat<double> orientation =
-			//rotx_quat(-TauDiv4) *
-			inverse(ToBoostQvmNormalized(basisO.extractQuaternion()));
+			inverse(ToBoostQvmNormalized(basisO.extractQuaternion())) *
+			rotx_quat(-TauDiv4);
 
 		const auto centerPosition = ToXrPosition(leap.center());
 		const auto elbowPosition = ToXrPosition(leap.elbowPosition());
@@ -169,13 +169,9 @@ namespace
 	{
 		auto basisL = leap.basis();
 
+		// TODO: Fix LeftHand basises all the way down the tree.
 		if (handedness == Handedness::LeftHanded)
-		{
-			basisL.xBasis = -basisL.xBasis;
-			basisL.yBasis.x = -basisL.yBasis.x;
-			basisL.zBasis.x = -basisL.zBasis.x;
-			basisL.origin.x = -basisL.origin.x;
-		}
+			basisL.xBasis *= -1.0;
 
 		Ogre::Matrix4 basisO = ToOgre(basisL);
 

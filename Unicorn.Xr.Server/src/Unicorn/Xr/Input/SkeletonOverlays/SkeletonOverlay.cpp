@@ -49,10 +49,10 @@ void SkeletonOverlay::HandleSpaceRelationChanged
 
 void SkeletonOverlay::Add(const Arm &arm)
 {
-	Add(arm.Shoulder);
-	Add(arm.UpperArm);
+	// TODO: Add(arm.Shoulder);
+	// TODO: Add(arm.UpperArm);
 	Add(arm.Elbow);
-	// TODO: Add(arm.Forearm);
+	Add(arm.Forearm);
 	Add(arm.Wrist);
 	Add(arm.Hand);
 }

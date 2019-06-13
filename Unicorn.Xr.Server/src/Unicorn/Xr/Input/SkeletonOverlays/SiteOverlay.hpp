@@ -24,7 +24,10 @@ namespace Unicorn::Xr::Input::SkeletonOverlays
 			const Skeletons::Site *mSite;
 			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
 
+			boost::signals2::scoped_connection mBendChangedConnection;
 			boost::signals2::scoped_connection mSpaceRelationChangedConnection;
+
+			void HandleBendChanged(const boost::qvm::quat<double> &oldBend, const boost::qvm::quat<double> &newBend);
 
 			void HandleSpaceRelationChanged
 			(

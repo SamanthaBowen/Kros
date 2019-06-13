@@ -3,14 +3,14 @@
 
 #include <memory>
 #include "Unicorn/Xr/Geometry/Quantities.hpp"
-#include "Site.hpp"
+#include "EndSite.hpp"
 
 namespace Unicorn::Xr::Input::Skeletons
 {
 	class HandSurface
 	{
 		public:
-			Site Center;
+			EndSite Center;
 
 			std::shared_ptr<Aux::Input::State<const boost::qvm::vec<Geometry::Length, 2>>> GetSizeState() const;
 			void SetSizeState(std::shared_ptr<Aux::Input::State<const boost::qvm::vec<Geometry::Length, 2>>> sizeState);

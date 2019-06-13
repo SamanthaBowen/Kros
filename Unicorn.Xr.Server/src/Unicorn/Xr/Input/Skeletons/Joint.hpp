@@ -14,13 +14,14 @@ namespace Unicorn::Xr::Input::Skeletons
 {
 	class Skeleton;
 
-	class Joint :
+	class Joint final :
 		public Site
 	{
 		friend Skeleton;
 
 		public:
 			Joint();
+			virtual ~Joint() override = default;
 
 			std::shared_ptr<Aux::Input::State<const boost::qvm::quat<double>>> GetBendState() const;
 			void SetBendState(std::shared_ptr<Aux::Input::State<const boost::qvm::quat<double>>> bendState);

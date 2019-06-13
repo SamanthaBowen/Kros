@@ -91,15 +91,12 @@ void LeapMotionV2::HandleDisconnected()
 
 namespace
 {
-	void Translate(Skeleton &skeleton, const Leap::Bone &leap, Bone &unicorn)
+	void Translate(Skeleton &skeleton, Handedness handedness, const Leap::Bone &leap, Bone &unicorn)
 	{
 		const double TauDiv4 = acos(0.0);
 
 		const auto skeletonSpace = skeleton.GetSpace();
-		Ogre::Matrix4 basisO = ToOgre(leap.basis());
-		const quat<double> orientation =
-			inverse(ToBoostQvmNormalized(basisO.extractQuaternion())) *
-			rotx_quat(-TauDiv4);
+		const quat<double> orientation = FromBasisToBoostQvm(leap.basis(), handedness) * rotx_quat(-TauDiv4);
 
 		const auto centerPosition = ToXrPosition(leap.center());
 		// TODO: const auto length = FromLeapToXrLength(leap.length());
@@ -111,7 +108,7 @@ namespace
 		unicorn.GetTailSite()->SetCurrentSpace(skeletonSpace.OffsetBy(Pose(nextSitePosition, orientation)));
 	}
 
-	void Translate(Skeleton &skeleton, Arm &arm, const Leap::Finger &leap, Thumb &unicorn)
+	void Translate(Skeleton &skeleton, Handedness handedness, Arm &arm, const Leap::Finger &leap, Thumb &unicorn)
 	{
 		const auto skeletonSpace = skeleton.GetSpace();
 		const auto handOrientation = arm.Wrist.GetSpace().RelativeTo(skeletonSpace)->Orientation;
@@ -125,12 +122,12 @@ namespace
 			Leap shifts all the thumb bones so that Leap's "Metacarpal" is a fake bone
 			between the Carpus and the real Metacarpal.
 		*/
-		Translate(skeleton, leap.bone(Leap::Bone::TYPE_PROXIMAL), unicorn.Metacarpal);
-		Translate(skeleton, leap.bone(Leap::Bone::TYPE_INTERMEDIATE), unicorn.ProximalPhalanx);
-		Translate(skeleton, leap.bone(Leap::Bone::TYPE_DISTAL), unicorn.DistalPhalanx);
+		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_PROXIMAL), unicorn.Metacarpal);
+		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_INTERMEDIATE), unicorn.ProximalPhalanx);
+		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_DISTAL), unicorn.DistalPhalanx);
 	}
 
-	void Translate(Skeleton &skeleton, Arm &arm, const Leap::Finger &leap, Finger &unicorn)
+	void Translate(Skeleton &skeleton, Handedness handedness, Arm &arm, const Leap::Finger &leap, Finger &unicorn)
 	{
 		const auto skeletonSpace = skeleton.GetSpace();
 		const auto handOrientation = arm.Wrist.GetSpace().RelativeTo(skeletonSpace)->Orientation;
@@ -139,20 +136,19 @@ namespace
 		const auto cmcJointPosition = ToXrPosition(leapMetacarpal.prevJoint());
 
 		unicorn.Cmc.SetCurrentSpace(skeletonSpace.OffsetBy(Pose(cmcJointPosition, handOrientation)));
-		Translate(skeleton, leapMetacarpal, unicorn.Metacarpal);
-		Translate(skeleton, leap.bone(Leap::Bone::TYPE_PROXIMAL), unicorn.ProximalPhalanx);
-		Translate(skeleton, leap.bone(Leap::Bone::TYPE_INTERMEDIATE), unicorn.IntermediatePhalanx);
-		Translate(skeleton, leap.bone(Leap::Bone::TYPE_DISTAL), unicorn.DistalPhalanx);
+		Translate(skeleton, handedness, leapMetacarpal, unicorn.Metacarpal);
+		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_PROXIMAL), unicorn.ProximalPhalanx);
+		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_INTERMEDIATE), unicorn.IntermediatePhalanx);
+		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_DISTAL), unicorn.DistalPhalanx);
 	}
 
-	void Translate(Skeleton &skeleton, const Leap::Arm &leap, Arm &unicorn)
+	void Translate(Skeleton &skeleton, Handedness handedness, const Leap::Arm &leap, Arm &unicorn)
 	{
 		const double TauDiv4 = acos(0.0);
 
 		const auto skeletonSpace = skeleton.GetSpace();
-		Ogre::Matrix4 basisO = ToOgre(leap.basis());
 		const quat<double> orientation =
-			inverse(ToBoostQvmNormalized(basisO.extractQuaternion())) *
+			FromBasisToBoostQvm(leap.basis(), handedness) *
 			rotx_quat(-TauDiv4);
 
 		const auto centerPosition = ToXrPosition(leap.center());
@@ -167,19 +163,12 @@ namespace
 
 	void Translate(Skeleton &skeleton, Handedness handedness, const Leap::Hand &leap, Arm &unicorn)
 	{
-		auto basisL = leap.basis();
-
-		// TODO: Fix LeftHand basises all the way down the tree.
-		if (handedness == Handedness::LeftHanded)
-			basisL.xBasis *= -1.0;
-
-		Ogre::Matrix4 basisO = ToOgre(basisL);
-
-		const quat<double> orientation = inverse(ToBoostQvmNormalized(basisO.extractQuaternion()));
+		const quat<double> orientation =
+			FromBasisToBoostQvm(leap.basis(), handedness);
 
 		const auto palmPosition = ToXrPosition(leap.palmPosition());
 
-		Translate(skeleton, leap.arm(), unicorn);
+		Translate(skeleton, handedness, leap.arm(), unicorn);
 		unicorn.Hand.Palm.Center.SetCurrentSpace(skeleton.GetSpace().OffsetBy(Pose(palmPosition, orientation)));
 
 		// TODO: hand.grab* ?
@@ -190,15 +179,82 @@ namespace
 		// TODO: hand.sphere*
 
 		const auto &fingers = leap.fingers();
-		Translate(skeleton, unicorn, fingers[0], unicorn.Hand.Thumb);
-		Translate(skeleton, unicorn, fingers[1], unicorn.Hand.FirstFinger);
-		Translate(skeleton, unicorn, fingers[2], unicorn.Hand.SecondFinger);
-		Translate(skeleton, unicorn, fingers[3], unicorn.Hand.ThirdFinger);
-		Translate(skeleton, unicorn, fingers[4], unicorn.Hand.ForthFinger);
+		Translate(skeleton, handedness, unicorn, fingers[0], unicorn.Hand.Thumb);
+		Translate(skeleton, handedness, unicorn, fingers[1], unicorn.Hand.FirstFinger);
+		Translate(skeleton, handedness, unicorn, fingers[2], unicorn.Hand.SecondFinger);
+		Translate(skeleton, handedness, unicorn, fingers[3], unicorn.Hand.ThirdFinger);
+		Translate(skeleton, handedness, unicorn, fingers[4], unicorn.Hand.ForthFinger);
+	}
+
+	void Clear(Joint &joint)
+	{
+		joint.SetCurrentSpace(Space());
+	}
+
+	void Clear(EndSite &endSite)
+	{
+		endSite.SetCurrentSpace(Space());
+	}
+
+	void Clear(Bone &bone)
+	{
+		bone.SetMidpointCurrentSpace(Space());
+	}
+
+	void Clear(HandSurface &handSurface)
+	{
+		Clear(handSurface.Center);
+	}
+
+	void Clear(Thumb &thumb)
+	{
+		Clear(thumb.Cmc);
+		Clear(thumb.Metacarpal);
+		Clear(thumb.Mcp);
+		Clear(thumb.ProximalPhalanx);
+		Clear(thumb.Ip);
+		Clear(thumb.DistalPhalanx);
+		Clear(thumb.Tip);
+	}
+
+	void Clear(Finger &finger)
+	{
+		Clear(finger.Cmc);
+		Clear(finger.Metacarpal);
+		Clear(finger.Mcp);
+		Clear(finger.ProximalPhalanx);
+		Clear(finger.Pip);
+		Clear(finger.IntermediatePhalanx);
+		Clear(finger.Dip);
+		Clear(finger.DistalPhalanx);
+		Clear(finger.Tip);
+	}
+
+	void Clear(Hand &hand)
+	{
+		Clear(hand.Carpus);
+		Clear(hand.Palm);
+		Clear(hand.Back);
+		Clear(hand.Thumb);
+		Clear(hand.FirstFinger);
+		Clear(hand.SecondFinger);
+		Clear(hand.ThirdFinger);
+		Clear(hand.ForthFinger);
+	}
+
+	void Clear(Arm &arm)
+	{
+		Clear(arm.Shoulder);
+		Clear(arm.Elbow);
+		Clear(arm.Forearm);
+		Clear(arm.Wrist);
+		Clear(arm.Hand);
 	}
 
 	void Translate(const Leap::Frame &leap, Skeleton &unicorn)
 	{
+		const float minConfidence = nextafter(0.0f, 1.0f);
+
 		//cout << "Hand Count: " << frame.hands().count() << endl;
 
 		float leftConfidence = 0.0;
@@ -224,10 +280,15 @@ namespace
 					Translate(unicorn, Handedness::RightHanded, hand, unicorn.RightArm);
 				}
 			}
-
-			//cout << "\t" << "Hand" << endl;
 		}
+
+		if (leftConfidence <= minConfidence)
+			Clear(unicorn.LeftArm);
+		if (rightConfidence <= minConfidence)
+			Clear(unicorn.RightArm);
 	}
+
+
 }
 
 void LeapMotionV2::Update()

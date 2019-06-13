@@ -5,9 +5,11 @@
 
 namespace Unicorn::Xr::Input::Skeletons
 {
-	class EndSite :
+	class EndSite final :
 		public Site
 	{
+		public:
+			virtual ~EndSite() override = default;
 	};
 }
 

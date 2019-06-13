@@ -3,10 +3,12 @@
 #include "SiteOverlay.hpp"
 
 #include "Unicorn/Xr/detail/Parts/Cube.hpp"
+#include "Unicorn/Xr/Input/Skeletons/Joint.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
 using namespace std;
 using namespace std::placeholders;
+using namespace boost::qvm;
 
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
@@ -24,6 +26,14 @@ SiteOverlay::SiteOverlay(const Site *site) :
 		)
 	)
 {
+	if (const Joint *joint = dynamic_cast<const Joint *>(site))
+	{
+		mBendChangedConnection =
+			joint->GetBendState()->AddValueChangedHandler
+			(
+				bind(&SiteOverlay::HandleBendChanged, this, _1, _2)
+			);
+	}
 }
 
 SiteOverlay::~SiteOverlay()
@@ -40,6 +50,12 @@ void SiteOverlay::HandleParentChanged(Entity *oldParent, Entity *newParent)
 		);
 
 	HandleSpaceRelationChanged(nullopt, mSite->GetSpace().RelativeTo(newParent->GetSpace()));
+}
+
+void SiteOverlay::HandleBendChanged(const quat<double> &oldBend, const quat<double> &newBend)
+{
+	const quat<double> halfway = slerp(identity_quat<double>(), newBend, 0.5);
+	mCube->SetOrientation(halfway);
 }
 
 void SiteOverlay::HandleSpaceRelationChanged

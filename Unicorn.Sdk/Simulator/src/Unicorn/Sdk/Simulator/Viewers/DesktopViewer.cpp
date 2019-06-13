@@ -116,7 +116,7 @@ DesktopViewer::DesktopViewer
 
 	InitializeOgre();
 
-	mSkeletonController.SetOrigin(GetSpace().OffsetBy(Pose(0.0*m, 0.0*m, -Human::ThumbTipReach::cRoughAvg)));
+	mSkeletonController.SetOrigin(GetSpace().OffsetBy(Pose(0.0*m, 0.0*m, -0.5*Human::ThumbTipReach::cRoughAvg)));
 	AddChild(make_unique<SkeletonOverlay>(&mSkeletonController.GetSkeleton()));
 }
 

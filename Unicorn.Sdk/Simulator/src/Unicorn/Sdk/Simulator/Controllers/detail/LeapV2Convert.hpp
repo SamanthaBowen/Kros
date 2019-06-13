@@ -4,6 +4,7 @@
 #include <boost/units/systems/si/prefixes.hpp>
 #include <boost/units/systems/si/length.hpp>
 #include <Leap.h>
+#include <Unicorn/Xr/Handedness.hpp>
 #include <Unicorn/Xr/detail/BoostQvmToOgre.hpp>
 
 namespace Unicorn::Sdk::Simulator::Controllers::detail
@@ -35,6 +36,16 @@ namespace Unicorn::Sdk::Simulator::Controllers::detail
 				FromLeapToXrLength(leap.y),
 				FromLeapToXrLength(leap.z)
 			};
+	}
+
+	inline boost::qvm::quat<double> FromBasisToBoostQvm(Leap::Matrix leap, Xr::Handedness handedness)
+	{
+		if (handedness == Xr::Handedness::LeftHanded)
+			leap.xBasis *= -1.0;
+
+		const Ogre::Matrix4 basisO = ToOgre(leap);
+
+		return inverse(Xr::detail::ToBoostQvmNormalized(basisO.extractQuaternion()));
 	}
 }
 

@@ -17,6 +17,7 @@ namespace Unicorn::Xr::Input::Skeletons
 
 		public:
 			Site();
+			virtual ~Site() = default;
 
 			Geometry::Space GetSpace() const;
 			void SetCurrentSpace(Geometry::Space space);

@@ -1,6 +1,7 @@
 #include "Touch.hpp"
 
 #include "Unicorn/Xr/Entity.hpp"
+#include "Unicorn/Xr/Root.hpp"
 
 using namespace std;
 
@@ -29,9 +30,9 @@ namespace
 	}
 }
 
-void Touch::InjectInto(Entity *entity)
+void Touch::InjectInto(Root *root)
 {
-	Propagate(entity);
+	Propagate(root);
 }
 
 Sphere Touch::GetSphere() const

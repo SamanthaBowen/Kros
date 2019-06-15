@@ -21,7 +21,7 @@ namespace Unicorn::Xr::Gestures
 		private:
 			std::unordered_map<Entity*, boost::signals2::scoped_connection> mPropagatedEntities;
 
-			virtual void InjectInto(Entity *entity) override;
+			virtual void InjectInto(Root *root) override;
 
 			bool Propagate(Entity *entity);
 			bool PropagateImpl(Entity *entity);
@@ -34,6 +34,8 @@ namespace Unicorn::Xr::Gestures
 		public:
 			AbsolutePointing(Viewer *viewer);
 			AbsolutePointing(Viewer *viewer, const Geometry::Ray &ray);
+
+			using Gesture::Unmake;
 
 			void SetRay(const Geometry::Ray &ray);
 	};

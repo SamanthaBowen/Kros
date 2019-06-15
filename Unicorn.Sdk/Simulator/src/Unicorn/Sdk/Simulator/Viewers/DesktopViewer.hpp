@@ -54,6 +54,11 @@ namespace Unicorn::Sdk::Simulator
 	{
 		class ArCamera;
 
+		namespace detail
+		{
+			class HandGestureController;
+		}
+
 		class DesktopViewer :
 			public SimulatorViewer,
 			private Ogre::FrameListener, private Ogre::WindowEventListener,
@@ -118,6 +123,7 @@ namespace Unicorn::Sdk::Simulator
 				std::shared_ptr<Xr::Input::TextController> mXrTextController;
 			private:
 				Controllers::LeapMotionV2 mSkeletonController;
+				std::unique_ptr<detail::HandGestureController> mHandGestures;
 
 				std::shared_ptr<Xr::Widgets::TextCaret> mXrCaret;
 

@@ -10,6 +10,7 @@
 namespace Unicorn::Xr
 {
 	class Entity;
+	class Root;
 	class Viewer;
 
 	namespace Gestures
@@ -17,7 +18,7 @@ namespace Unicorn::Xr
 		class Gesture :
 			public std::enable_shared_from_this<Gesture>
 		{
-			friend class Unicorn::Xr::Entity;
+			friend class Unicorn::Xr::Root;
 
 			public:
 				Viewer *GetViewer() const;
@@ -46,7 +47,7 @@ namespace Unicorn::Xr
 				std::unordered_set<Entity*> mTargets;
 				std::unordered_map<Entity*, boost::signals2::scoped_connection> mTargetsDestroyedConnections;
 
-				virtual void InjectInto(Entity *entity) = 0;
+				virtual void InjectInto(Root *root) = 0;
 		};
 	}
 }

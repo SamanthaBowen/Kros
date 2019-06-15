@@ -38,7 +38,7 @@ namespace Unicorn::Xr::Gestures
 			Entity *mGrabbedEntity;
 			boost::signals2::scoped_connection mGrabbedEntityDestroyedConnection;
 
-			virtual void InjectInto(Entity *entity) override;
+			virtual void InjectInto(Root *root) override;
 			bool PropagateImpl(Entity *entity);
 	};
 
@@ -49,12 +49,12 @@ namespace Unicorn::Xr::Gestures
 			AbsoluteGrab(Viewer *viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
 			AbsoluteGrab(Viewer *viewer, const Pose &pose, Geometry::Length radius);
 
+			using Gesture::Unmake;
+
 			void SetSphere(const Geometry::Sphere &sphere);
 			void SetOrientation(const boost::qvm::quat<double> &orientation);
 			void SetPose(const Pose &pose);
 			void SetRadius(Geometry::Length radius);
-
-			using Gesture::Unmake;
 	};
 }
 

@@ -4,6 +4,7 @@
 #include <OgreSceneNode.h>
 
 #include "XrSession.hpp"
+#include "Gestures/Gesture.hpp"
 
 using namespace std;
 
@@ -32,4 +33,10 @@ Root::Root() :
 const Theme &Root::GetTheme() const
 {
 	return mTheme;
+}
+
+void Root::InjectGesture(shared_ptr<Gesture> gesture)
+{
+	if (gesture->GetIsMade())
+		gesture->InjectInto(this);
 }

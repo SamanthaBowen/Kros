@@ -9,6 +9,7 @@
 #include <boost/qvm/mat_operations.hpp>
 
 #include "Unicorn/Xr/Entity.hpp"
+#include "Unicorn/Xr/Root.hpp"
 
 using namespace std;
 
@@ -41,9 +42,9 @@ namespace
 	}
 }
 
-void Push::InjectInto(Entity *entity)
+void Push::InjectInto(Root *root)
 {
-	Propagate(entity);
+	Propagate(root);
 }
 
 Box Push::GetBox() const

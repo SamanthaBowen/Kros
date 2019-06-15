@@ -33,6 +33,7 @@
 
 #include "Unicorn/Sdk/Simulator/Cursor.hpp"
 #include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
+#include "Unicorn/Sdk/Simulator/Viewers/detail/HandGestureController.hpp"
 
 using namespace std;
 
@@ -61,6 +62,7 @@ using namespace Unicorn::Xr::Widgets::Features;
 
 using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::Viewers;
+using namespace Unicorn::Sdk::Simulator::Viewers::detail;
 
 namespace
 {
@@ -118,6 +120,8 @@ DesktopViewer::DesktopViewer
 
 	mSkeletonController.SetOrigin(GetSpace().OffsetBy(Pose(0.0*m, 0.0*m, -0.5*Human::ThumbTipReach::cRoughAvg)));
 	AddChild(make_unique<SkeletonOverlay>(&mSkeletonController.GetSkeleton()));
+
+	mHandGestures = make_unique<HandGestureController>(this, &mSkeletonController.GetSkeleton());
 }
 
 DesktopViewer::~DesktopViewer()
@@ -346,6 +350,8 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 
 		if (mXrGesturePush)
 			root->InjectGesture(mXrGesturePush);
+
+		mHandGestures->InjectInto(root);
 	}
 
 	if (mArCameraSet)

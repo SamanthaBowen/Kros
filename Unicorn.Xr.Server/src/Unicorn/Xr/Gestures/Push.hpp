@@ -31,7 +31,7 @@ namespace Unicorn::Xr::Gestures
 		private:
 			std::unordered_map<Entity*, boost::signals2::scoped_connection> mPropagatedEntities;
 
-			virtual void InjectInto(Entity *entity) override;
+			virtual void InjectInto(Root *root) override;
 
 			bool Propagate(Entity *entity);
 			void Unpropagate(Entity *entity);

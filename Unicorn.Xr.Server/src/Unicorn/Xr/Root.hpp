@@ -30,9 +30,8 @@ namespace Unicorn::Xr
 			using Entity::AddChildRemovedHandler;
 			using Entity::RemoveChildRemovedHandler;
 
-			using Entity::InjectGesture;
-
 			const detail::Theme &GetTheme() const;
+			void InjectGesture(std::shared_ptr<Gestures::Gesture> gesture);
 		private:
 			detail::Theme mTheme;
 

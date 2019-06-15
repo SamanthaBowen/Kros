@@ -9,6 +9,7 @@
 #include <boost/qvm/mat_operations.hpp>
 
 #include "Unicorn/Xr/Entity.hpp"
+#include "Unicorn/Xr/Root.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -38,9 +39,9 @@ namespace
 	}
 }
 
-void Pointing::InjectInto(Entity *entity)
+void Pointing::InjectInto(Root *root)
 {
-	Propagate(entity);
+	Propagate(root);
 }
 
 Ray Pointing::GetRay() const

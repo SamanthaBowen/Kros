@@ -353,7 +353,6 @@ namespace Unicorn::Xr
 			void OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newAbsolutePose);
 			void OnFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow);
 
-			void InjectGesture(std::shared_ptr<Gestures::Gesture> gesture);
 			virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);
 			virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);
 

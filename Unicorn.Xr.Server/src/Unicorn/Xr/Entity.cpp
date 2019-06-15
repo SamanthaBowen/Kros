@@ -607,12 +607,6 @@ bool Entity::GetPushTargetable() const
 	return false;
 }
 
-void Entity::InjectGesture(shared_ptr<Gesture> gesture)
-{
-	if (gesture->GetIsMade())
-		gesture->InjectInto(this);
-}
-
 void Entity::OnTargetedByGesture(shared_ptr<Gesture> gesture)
 {
 }

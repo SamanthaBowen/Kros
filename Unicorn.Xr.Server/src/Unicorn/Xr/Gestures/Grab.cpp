@@ -2,6 +2,8 @@
 
 #include <set>
 
+#include "Unicorn/Xr/Root.hpp"
+
 using namespace std;
 using namespace boost::qvm;
 
@@ -28,11 +30,11 @@ namespace
 	}
 }
 
-void Grab::InjectInto(Entity *entity)
+void Grab::InjectInto(Root *root)
 {
 	if (!mGrabbedEntity)
 	{
-		if (!PropagateImpl(entity))
+		if (!PropagateImpl(root))
 			Unmake();
 	}
 }

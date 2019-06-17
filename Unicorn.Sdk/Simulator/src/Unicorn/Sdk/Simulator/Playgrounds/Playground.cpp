@@ -414,6 +414,11 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	superspace->AddWidget(fpsSign);
 	fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(acos(0.0)/2));
 
+	/*
+	auto testWidget = AddChild(make_shared<TestWidget>());
+	testWidget->SetPose(0.0*m, 0.25*m, -0.7*m);
+	*/
+
 	auto emailPanel = make_shared<EmailPanel>();
 	superspace->AddWidget(emailPanel);
 	emailPanel->SetPose({ 0.4*m, 0*m, -0.5*m }, roty_quat(-acos(0.0)*(0.75)));

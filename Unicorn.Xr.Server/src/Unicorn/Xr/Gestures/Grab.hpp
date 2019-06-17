@@ -21,6 +21,7 @@ namespace Unicorn::Xr::Gestures
 			boost::qvm::quat<double> GetOrientation() const;
 
 			Pose GetPose() const;
+			Geometry::Length GetRadius() const;
 
 			template <typename Func>
 			boost::signals2::connection AddPoseChangedHandler(Func &&func) { return mPoseChanged.connect(func); }
@@ -33,6 +34,7 @@ namespace Unicorn::Xr::Gestures
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
 			boost::signals2::signal<void (Geometry::Length, Geometry::Length)> mRadiusChanged;
 
+			Grab(Viewer *viewer);
 			Grab(Viewer *viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
 		private:
 			Entity *mGrabbedEntity;
@@ -46,6 +48,7 @@ namespace Unicorn::Xr::Gestures
 		public Grab
 	{
 		public:
+			AbsoluteGrab(Viewer *viewer);
 			AbsoluteGrab(Viewer *viewer, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
 			AbsoluteGrab(Viewer *viewer, const Pose &pose, Geometry::Length radius);
 

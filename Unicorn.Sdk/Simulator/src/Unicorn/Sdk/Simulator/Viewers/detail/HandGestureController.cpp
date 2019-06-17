@@ -43,15 +43,15 @@ namespace
 		return gesture;
 	}
 
-	shared_ptr<AbsoluteGrab> &Make(shared_ptr<AbsoluteGrab> &gesture, Viewer *viewer, const Sphere &sphere, const quat<double> &orientation)
+	shared_ptr<AbsoluteGrab> &Make(shared_ptr<AbsoluteGrab> &gesture, Viewer *viewer, const Pose &pose, Length radius)
 	{
 		if (gesture)
 		{
-			gesture->SetSphere(sphere);
-			gesture->SetOrientation(orientation);
+			gesture->SetPose(pose);
+			gesture->SetRadius(radius);
 		}
 		else
-			gesture = make_shared<AbsoluteGrab>(viewer, sphere, orientation);
+			gesture = make_shared<AbsoluteGrab>(viewer, pose, radius);
 
 		return gesture;
 	}
@@ -106,74 +106,226 @@ void HandGestureController::InjectInto(Xr::Root *root)
 	InjectInto(root, mSkeleton->RightArm.Hand, mRightHand);
 }
 
-void HandGestureController::InjectInto(Root *root, const Hand &hand, HandGestures &gestures)
+namespace
 {
-	// TODO: Don't crash if skeleton space is independent of root space.
-
-	const auto rootSpace = root->GetSpace();
-	const auto indexTipPos = hand.FirstFinger.Tip.GetSpace().RelativeTo(rootSpace)->Position;
-	const auto indexDipPos = hand.FirstFinger.Dip.GetSpace().RelativeTo(rootSpace)->Position;
-	const auto indexPipPos = hand.FirstFinger.Pip.GetSpace().RelativeTo(rootSpace)->Position;
-	const auto indexMcpPos = hand.FirstFinger.Mcp.GetSpace().RelativeTo(rootSpace)->Position;
-	const auto indexCmcPos = hand.FirstFinger.Cmc.GetSpace().RelativeTo(rootSpace)->Position;
-
-	const auto indexDistalDir = normalized(indexTipPos - indexDipPos);
-	const auto indexIntermediateDir = normalized(indexDipPos - indexPipPos);
-	const auto indexProximalDir = normalized(indexPipPos - indexMcpPos);
-	const auto indexMetacarpalDir = normalized(indexMcpPos - indexCmcPos);
-
-	// TODO: Protected against division by 0.
-
-	// Index finger pointing requires a mostly straight index finger.
-	if
-	(
-		(dot(indexDistalDir, indexIntermediateDir) > 0.0) and
-		(dot(indexIntermediateDir, indexProximalDir) > 0.0) and
-		(dot(indexProximalDir, indexMetacarpalDir) > 0.0)
-	)
+	vec<double, 3> NormalizedOrZero(const vec<Length, 3> &vector)
 	{
-		const auto indexOveralDir = normalized(indexTipPos - indexMcpPos);
-		const auto middleDistalDir =
-			normalized
-			(
-				hand.SecondFinger.Tip.GetSpace().RelativeTo(rootSpace)->Position -
-				hand.SecondFinger.Dip.GetSpace().RelativeTo(rootSpace)->Position
-			);
-		const auto ringDistalDir =
-			normalized
-			(
-				hand.ThirdFinger.Tip.GetSpace().RelativeTo(rootSpace)->Position -
-				hand.ThirdFinger.Dip.GetSpace().RelativeTo(rootSpace)->Position
-			);
-		const auto pinkyDistalDir =
-			normalized
-			(
-				hand.ForthFinger.Tip.GetSpace().RelativeTo(rootSpace)->Position -
-				hand.ForthFinger.Dip.GetSpace().RelativeTo(rootSpace)->Position
-			);
-
-		// Index finger pointing requires the other fingers be pointing away.
-		if
-		(
-			(dot(indexOveralDir, middleDistalDir) < 0.0) and
-			(dot(indexOveralDir, ringDistalDir) < 0.0) and
-			(dot(indexOveralDir, pinkyDistalDir) < 0.0)
-		)
-		{
-			const auto &indexPointing = Make(gestures.IndexPointing, mViewer);
-
-			indexPointing->SetRay(Ray(indexTipPos, indexOveralDir));
-			root->InjectGesture(indexPointing);
-		}
+		if (mag(vector) == Length::from_value(0.0))
+			return zero_vec<double, 3>();
+		else
+			return normalized(vector);
 	}
 
-	// TODO: Pinch, Grab
+	bool FingerPointingAway
+	(
+		const vec<double, 3> &indexOveralDir,
+		const optional<Pose> &fingerTipPose,
+		const optional<Pose> &fingerDipPose
+	)
+	{
+		// If finger not found relative to root space, allow the test to pass anyway.
+
+		if (fingerTipPose and fingerDipPose)
+		{
+			const auto fingerDistalDir =
+				NormalizedOrZero
+				(
+					fingerTipPose->Position -
+					fingerDipPose->Position
+				);
+
+			return dot(indexOveralDir, fingerDistalDir) < 0.0;
+		}
+		else
+			return true;
+	}
+}
+
+void HandGestureController::InjectInto(Root *root, const Hand &hand, HandGestures &gestures)
+{
+	InjectIndexPointingInto(root, hand, gestures.IndexPointing);
+	InjectPinchInto(root, hand, gestures.Pinch);
+	// TODO: Grab
 
 	InjectInto(root, hand.Thumb, gestures.Thumb);
 	InjectInto(root, hand.FirstFinger, gestures.IndexFinger);
 	InjectInto(root, hand.SecondFinger, gestures.MiddleFinger);
 	InjectInto(root, hand.ThirdFinger, gestures.RingFinger);
 	InjectInto(root, hand.ForthFinger, gestures.PinkyFinger);
+}
+
+void HandGestureController::InjectIndexPointingInto
+(Root *root, const Hand &hand, shared_ptr<AbsolutePointing> &gesture)
+{
+	const auto rootSpace = root->GetSpace();
+
+	const auto indexTipPose = hand.FirstFinger.Tip.GetSpace().RelativeTo(rootSpace);
+	const auto indexDipPose = hand.FirstFinger.Dip.GetSpace().RelativeTo(rootSpace);
+	const auto indexPipPose = hand.FirstFinger.Pip.GetSpace().RelativeTo(rootSpace);
+	const auto indexMcpPose = hand.FirstFinger.Mcp.GetSpace().RelativeTo(rootSpace);
+	const auto indexCmcPose = hand.FirstFinger.Cmc.GetSpace().RelativeTo(rootSpace);
+
+	if (indexTipPose and indexDipPose and indexPipPose and indexMcpPose and indexCmcPose)
+	{
+		const auto indexTipPos = indexTipPose->Position;
+		const auto indexMcpPos = indexMcpPose->Position;
+
+		const auto indexDistalDir = NormalizedOrZero(indexTipPos - indexDipPose->Position);
+		const auto indexIntermediateDir = NormalizedOrZero(indexDipPose->Position - indexPipPose->Position);
+		const auto indexProximalDir = NormalizedOrZero(indexPipPose->Position - indexMcpPos);
+		const auto indexMetacarpalDir = NormalizedOrZero(indexMcpPos - indexCmcPose->Position);
+
+		// Index finger pointing requires a mostly straight index finger.
+		if
+		(
+			(dot(indexDistalDir, indexIntermediateDir) > 0.0) and
+			(dot(indexIntermediateDir, indexProximalDir) > 0.0) and
+			(dot(indexProximalDir, indexMetacarpalDir) > 0.0)
+		)
+		{
+			const auto indexOveralDir = normalized(indexTipPos - indexMcpPos);
+
+			const auto middleTipPose = hand.SecondFinger.Tip.GetSpace().RelativeTo(rootSpace);
+			const auto middleDipPose = hand.SecondFinger.Dip.GetSpace().RelativeTo(rootSpace);
+			const auto ringTipPose = hand.ThirdFinger.Tip.GetSpace().RelativeTo(rootSpace);
+			const auto ringDipPose = hand.ThirdFinger.Dip.GetSpace().RelativeTo(rootSpace);
+			const auto pinkyTipPose = hand.ForthFinger.Tip.GetSpace().RelativeTo(rootSpace);
+			const auto pinkyDipPose = hand.ForthFinger.Dip.GetSpace().RelativeTo(rootSpace);
+
+			// Index finger pointing requires the other fingers be pointing away.
+			if
+			(
+				FingerPointingAway(indexOveralDir, middleTipPose, middleDipPose) and
+				FingerPointingAway(indexOveralDir, ringTipPose, ringDipPose) and
+				FingerPointingAway(indexOveralDir, pinkyTipPose, pinkyDipPose)
+			)
+			{
+				const auto &indexPointing = Make(gesture, mViewer);
+
+				indexPointing->SetRay(Ray(indexTipPos, indexOveralDir));
+				root->InjectGesture(indexPointing);
+			}
+			else
+				Unmake(gesture);
+		}
+		else
+			Unmake(gesture);
+	}
+	else
+		Unmake(gesture);
+}
+
+namespace
+{
+	struct FingerPinch
+	{
+		vec<Length, 3> Tip;
+		vec<Length, 3> Dip;
+		double TipWeight;
+		double DipWeight;
+
+		inline explicit operator bool() const
+		{
+			return (TipWeight > 0.125) or (DipWeight > 0.125);
+		}
+	};
+
+	FingerPinch GetFingerPinch(const Space &rootSpace, const Sphere &pinchZone, const Finger &finger)
+	{
+		FingerPinch result;
+
+		const auto tipPose = finger.Tip.GetSpace().RelativeTo(rootSpace);
+		const auto dipPose = finger.Dip.GetSpace().RelativeTo(rootSpace);
+
+		if (tipPose and dipPose)
+		{
+			result.Tip = tipPose->Position;
+			const double tipDist = mag(result.Tip - pinchZone.Center)/pinchZone.Radius;
+			result.TipWeight = max(1.0 - tipDist, 0.0);
+
+			result.Dip = dipPose->Position;
+			const double dipDist = mag(result.Dip - pinchZone.Center)/pinchZone.Radius;
+			result.DipWeight = max(1.0 - dipDist, 0.0);
+		}
+		else
+		{
+			result.Tip = zero_vec<Length, 3>();
+			result.TipWeight = 0.0;
+			result.Dip = zero_vec<Length, 3>();
+			result.DipWeight = 0.0;
+		}
+
+		return result;
+	}
+}
+
+void HandGestureController::InjectPinchInto
+(
+	Root *root, const Hand &hand, shared_ptr<AbsoluteGrab> &gesture
+)
+{
+	const auto rootSpace = root->GetSpace();
+
+	const auto thumbTipPose = hand.Thumb.Tip.GetSpace().RelativeTo(rootSpace);
+	const auto thumbDistalMidPose = hand.Thumb.DistalPhalanx.GetMidpointSpace().RelativeTo(rootSpace);
+	const auto thumbIpPose = hand.Thumb.Ip.GetSpace().RelativeTo(rootSpace);
+
+	if (thumbTipPose and thumbDistalMidPose and thumbIpPose)
+	{
+		const auto thumbIpPos = thumbIpPose->Position;
+		const auto thumbDistalDir = NormalizedOrZero(thumbTipPose->Position - thumbIpPos);
+		const auto pinchZone = Sphere(thumbDistalMidPose->Position, 3*cm);
+
+		array<FingerPinch, 4> fingerPinches;
+
+		get<0>(fingerPinches) = GetFingerPinch(rootSpace, pinchZone, hand.FirstFinger);
+		get<1>(fingerPinches) = GetFingerPinch(rootSpace, pinchZone, hand.SecondFinger);
+		get<2>(fingerPinches) = GetFingerPinch(rootSpace, pinchZone, hand.ThirdFinger);
+		get<3>(fingerPinches) = GetFingerPinch(rootSpace, pinchZone, hand.ForthFinger);
+
+		if
+		(
+			get<0>(fingerPinches) or
+			get<1>(fingerPinches) or
+			get<2>(fingerPinches) or
+			get<3>(fingerPinches)
+		)
+		{
+			vec<Length, 3> fingersAvgPos = zero_vec<Length, 3>();
+			double totalWeight = 0.0;
+
+			for (const auto &fingerPinch : fingerPinches)
+			{
+				fingersAvgPos += fingerPinch.TipWeight * fingerPinch.Tip;
+				fingersAvgPos += fingerPinch.DipWeight * fingerPinch.Dip;
+				totalWeight += fingerPinch.TipWeight + fingerPinch.DipWeight;
+			}
+
+			fingersAvgPos /= totalWeight;
+
+			/*
+				NOTE: This is supposed to project fingersAvgPos onto the distal part of the thumb.
+				Is this implemented correctly?
+			*/
+			const auto thumbPos =
+				dot(fingersAvgPos - thumbIpPos, thumbDistalDir) * thumbDistalDir + thumbIpPos;
+			const auto pinchPos = (fingersAvgPos + thumbPos)/2;
+			const auto pinchOrientation = thumbTipPose->Orientation;
+
+			const auto &pinch =
+				Make
+				(
+					gesture, mViewer,
+					Pose(pinchPos, pinchOrientation), mag(fingersAvgPos - thumbPos)
+				);
+
+			root->InjectGesture(pinch);
+		}
+		else
+			Unmake(gesture);
+	}
+	else
+		Unmake(gesture);
 }
 
 void HandGestureController::InjectInto(Root *root, const Thumb &digit, DigitGestures &gestures)

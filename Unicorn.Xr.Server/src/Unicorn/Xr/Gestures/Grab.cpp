@@ -11,6 +11,11 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
+Grab::Grab(Viewer *viewer) :
+	Grab(viewer, Sphere(), identity_quat<double>())
+{
+}
+
 Grab::Grab(Viewer *viewer, const Sphere &sphere, const quat<double> &orientation) :
 	Gesture(viewer),
 	mSphere(sphere),
@@ -57,6 +62,11 @@ quat<double> Grab::GetOrientation() const
 Pose Grab::GetPose() const
 {
 	return Pose(mSphere.Center, mOrientation);
+}
+
+Length Grab::GetRadius() const
+{
+	return mSphere.Radius;
 }
 
 namespace
@@ -108,6 +118,11 @@ bool Grab::PropagateImpl(Entity *entity)
 	}
 	else
 		return false;
+}
+
+AbsoluteGrab::AbsoluteGrab(Viewer *viewer) :
+	Grab(viewer)
+{
 }
 
 AbsoluteGrab::AbsoluteGrab(Viewer *viewer, const Sphere &sphere, const quat<double> &orientation) :

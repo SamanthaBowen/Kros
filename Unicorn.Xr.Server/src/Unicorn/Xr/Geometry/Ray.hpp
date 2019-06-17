@@ -25,9 +25,9 @@ namespace Unicorn::Xr::Geometry
 		{
 		}
 
-		Ray(boost::qvm::vec<Length, 3> &&start, boost::qvm::vec<double, 3> &&direction) :
-			Start(std::move(start)),
-			Direction(std::move(direction))
+		Ray(const boost::qvm::vec<Length, 3> &start, const boost::qvm::vec<double, 3> &direction) :
+			Start(start),
+			Direction(direction)
 		{
 		}
 

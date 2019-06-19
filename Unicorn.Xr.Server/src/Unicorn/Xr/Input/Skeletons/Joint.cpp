@@ -6,6 +6,8 @@ using namespace std;
 using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace Unicorn::Aux::Input;
+
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::Skeletons;
 
 Joint::Joint() :
@@ -36,10 +38,10 @@ void Joint::SetBone(Bone *bone)
 		);
 }
 
-void Joint::HandleBoneSpaceRelationChanged(const optional<Pose> &oldRelation, const optional<Pose> &newRelation)
+void Joint::HandleBoneSpaceRelationChanged(const SpaceRelation &oldRelation, const SpaceRelation &newRelation)
 {
-	if (newRelation)
-		mAutoBendState->SetValue(newRelation->Orientation);
+	if (const auto newOrientation = newRelation.Orientation)
+		mAutoBendState->SetValue(*newOrientation);
 	else
 		mAutoBendState->SetValue(identity_quat<double>());
 }

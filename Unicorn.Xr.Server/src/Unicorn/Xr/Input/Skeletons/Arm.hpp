@@ -11,8 +11,6 @@ namespace Unicorn::Xr::Input::Skeletons
 {
 	class Arm
 	{
-		private:
-			Handedness mSide;
 		public:
 			Joint Shoulder;
 			Bone UpperArm;

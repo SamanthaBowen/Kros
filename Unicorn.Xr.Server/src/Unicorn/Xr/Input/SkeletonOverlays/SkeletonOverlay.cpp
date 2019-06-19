@@ -29,18 +29,18 @@ void SkeletonOverlay::HandleParentChanged(Entity *oldParent, Entity *newParent)
 			bind(&SkeletonOverlay::HandleSpaceRelationChanged, this, _1, _2)
 		);
 
-	HandleSpaceRelationChanged(nullopt, mSkeleton->GetSpace().RelativeTo(newParent->GetSpace()));
+	HandleSpaceRelationChanged(SpaceRelation::GetNoRelation(), mSkeleton->GetSpace().RelativeTo(newParent->GetSpace()));
 }
 
 void SkeletonOverlay::HandleSpaceRelationChanged
 (
-	const optional<Pose> &oldRelation,
-	const optional<Pose> &newRelation
+	const SpaceRelation &oldRelation,
+	const SpaceRelation &newRelation
 )
 {
-	if (newRelation)
+	if (const auto newPose = newRelation.GetPose())
 	{
-		SetPose(*newRelation);
+		SetPose(*newPose);
 		SetSpecifiedVisible(true);
 	}
 	else

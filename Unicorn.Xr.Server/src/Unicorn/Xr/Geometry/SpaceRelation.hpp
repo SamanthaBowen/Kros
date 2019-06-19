@@ -1,0 +1,71 @@
+#ifndef Unicorn_Xr_Geometry_SpaceRelation_hpp
+#define Unicorn_Xr_Geometry_SpaceRelation_hpp
+
+#include <optional>
+#include "Unicorn/Xr/Pose.hpp"
+#include "Quantities.hpp"
+
+namespace Unicorn::Xr::Geometry
+{
+	struct SpaceRelation
+	{
+		static SpaceRelation GetIdentity();
+		static SpaceRelation GetNoRelation();
+
+		std::optional<boost::qvm::vec<Length, 3>> Position;
+		std::optional<boost::qvm::quat<double>> Orientation;
+		std::optional<boost::qvm::vec<Velocity, 3>> LinearVelocity;
+		std::optional<boost::qvm::vec<Acceleration, 3>> LinearAcceleration;
+		std::optional<boost::qvm::vec<AngularVelocity, 3>> AngularVelocity;
+		std::optional<boost::qvm::vec<AngularAcceleration, 3>> AngularAcceleration;
+
+		SpaceRelation();
+		explicit SpaceRelation(const Pose &pose);
+
+		SpaceRelation OffsetBy(const SpaceRelation &offset) const;
+		SpaceRelation OffsetBy(const Pose &offset) const;
+
+		SpaceRelation RelativeTo(const SpaceRelation &base) const;
+
+		std::optional<Pose> GetPose() const;
+	};
+
+	inline void swap(SpaceRelation &lhs, SpaceRelation &rhs)
+	{
+		swap(lhs.Position, rhs.Position);
+		swap(lhs.Orientation, rhs.Orientation);
+		swap(lhs.LinearVelocity, rhs.LinearVelocity);
+		swap(lhs.LinearAcceleration, rhs.LinearAcceleration);
+		swap(lhs.AngularVelocity, rhs.AngularVelocity);
+		swap(lhs.AngularAcceleration, rhs.AngularAcceleration);
+	}
+
+	inline SpaceRelation SpaceRelation::GetIdentity()
+	{
+		return SpaceRelation();
+	}
+
+	inline SpaceRelation SpaceRelation::GetNoRelation()
+	{
+		SpaceRelation result;
+
+		result.Position = std::nullopt;
+		result.Orientation = std::nullopt;
+		result.LinearVelocity = std::nullopt;
+		result.LinearAcceleration = std::nullopt;
+		result.AngularVelocity = std::nullopt;
+		result.AngularAcceleration = std::nullopt;
+
+		return result;
+	}
+
+	inline std::optional<Pose> SpaceRelation::GetPose() const
+	{
+		if (Position and Orientation)
+			return Pose(*Position, *Orientation);
+		else
+			return std::nullopt;
+	}
+}
+
+#endif

@@ -11,13 +11,13 @@ namespace Unicorn::Xr::Geometry
 {
 	namespace detail
 	{
-		class SpaceRelation;
+		class SpaceRelationVariable;
 	}
 
 	class SpaceOrigin :
 		public std::enable_shared_from_this<SpaceOrigin>
 	{
-		friend detail::SpaceRelation;
+		friend detail::SpaceRelationVariable;
 
 		public:
 			Space GetCurrentSpace() const;
@@ -52,7 +52,7 @@ namespace Unicorn::Xr::Geometry
 
 	inline Space SpaceOrigin::GetPermanentSpace() const
 	{
-		return Space(shared_from_this(), Pose());
+		return Space(shared_from_this(), SpaceRelation::GetIdentity());
 	}
 
 	/*

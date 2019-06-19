@@ -159,11 +159,11 @@ void HandGestureController::InjectIndexPointingInto
 {
 	const auto rootSpace = root->GetSpace();
 
-	const auto indexTipPose = hand.FirstFinger.Tip.GetSpace().RelativeTo(rootSpace);
-	const auto indexDipPose = hand.FirstFinger.Dip.GetSpace().RelativeTo(rootSpace);
-	const auto indexPipPose = hand.FirstFinger.Pip.GetSpace().RelativeTo(rootSpace);
-	const auto indexMcpPose = hand.FirstFinger.Mcp.GetSpace().RelativeTo(rootSpace);
-	const auto indexCmcPose = hand.FirstFinger.Cmc.GetSpace().RelativeTo(rootSpace);
+	const auto indexTipPose = hand.FirstFinger.Tip.GetSpace().GetRelationPose(rootSpace);
+	const auto indexDipPose = hand.FirstFinger.Dip.GetSpace().GetRelationPose(rootSpace);
+	const auto indexPipPose = hand.FirstFinger.Pip.GetSpace().GetRelationPose(rootSpace);
+	const auto indexMcpPose = hand.FirstFinger.Mcp.GetSpace().GetRelationPose(rootSpace);
+	const auto indexCmcPose = hand.FirstFinger.Cmc.GetSpace().GetRelationPose(rootSpace);
 
 	if (indexTipPose and indexDipPose and indexPipPose and indexMcpPose and indexCmcPose)
 	{
@@ -185,12 +185,12 @@ void HandGestureController::InjectIndexPointingInto
 		{
 			const auto indexOveralDir = normalized(indexTipPos - indexMcpPos);
 
-			const auto middleTipPose = hand.SecondFinger.Tip.GetSpace().RelativeTo(rootSpace);
-			const auto middleDipPose = hand.SecondFinger.Dip.GetSpace().RelativeTo(rootSpace);
-			const auto ringTipPose = hand.ThirdFinger.Tip.GetSpace().RelativeTo(rootSpace);
-			const auto ringDipPose = hand.ThirdFinger.Dip.GetSpace().RelativeTo(rootSpace);
-			const auto pinkyTipPose = hand.ForthFinger.Tip.GetSpace().RelativeTo(rootSpace);
-			const auto pinkyDipPose = hand.ForthFinger.Dip.GetSpace().RelativeTo(rootSpace);
+			const auto middleTipPose = hand.SecondFinger.Tip.GetSpace().GetRelationPose(rootSpace);
+			const auto middleDipPose = hand.SecondFinger.Dip.GetSpace().GetRelationPose(rootSpace);
+			const auto ringTipPose = hand.ThirdFinger.Tip.GetSpace().GetRelationPose(rootSpace);
+			const auto ringDipPose = hand.ThirdFinger.Dip.GetSpace().GetRelationPose(rootSpace);
+			const auto pinkyTipPose = hand.ForthFinger.Tip.GetSpace().GetRelationPose(rootSpace);
+			const auto pinkyDipPose = hand.ForthFinger.Dip.GetSpace().GetRelationPose(rootSpace);
 
 			// Index finger pointing requires the other fingers be pointing away.
 			if
@@ -234,8 +234,8 @@ namespace
 	{
 		FingerPinch result;
 
-		const auto tipPose = finger.Tip.GetSpace().RelativeTo(rootSpace);
-		const auto dipPose = finger.Dip.GetSpace().RelativeTo(rootSpace);
+		const auto tipPose = finger.Tip.GetSpace().GetRelationPose(rootSpace);
+		const auto dipPose = finger.Dip.GetSpace().GetRelationPose(rootSpace);
 
 		if (tipPose and dipPose)
 		{
@@ -266,9 +266,9 @@ void HandGestureController::InjectPinchInto
 {
 	const auto rootSpace = root->GetSpace();
 
-	const auto thumbTipPose = hand.Thumb.Tip.GetSpace().RelativeTo(rootSpace);
-	const auto thumbDistalMidPose = hand.Thumb.DistalPhalanx.GetMidpointSpace().RelativeTo(rootSpace);
-	const auto thumbIpPose = hand.Thumb.Ip.GetSpace().RelativeTo(rootSpace);
+	const auto thumbTipPose = hand.Thumb.Tip.GetSpace().GetRelationPose(rootSpace);
+	const auto thumbDistalMidPose = hand.Thumb.DistalPhalanx.GetMidpointSpace().GetRelationPose(rootSpace);
+	const auto thumbIpPose = hand.Thumb.Ip.GetSpace().GetRelationPose(rootSpace);
 
 	if (thumbTipPose and thumbDistalMidPose and thumbIpPose)
 	{
@@ -330,7 +330,7 @@ void HandGestureController::InjectPinchInto
 
 void HandGestureController::InjectInto(Root *root, const Thumb &digit, DigitGestures &gestures)
 {
-	if (const auto tipPose = digit.Tip.GetSpace().RelativeTo(root->GetSpace()))
+	if (const auto tipPose = digit.Tip.GetSpace().GetRelationPose(root->GetSpace()))
 	{
 		const auto radius = 1*cm;
 
@@ -357,7 +357,7 @@ void HandGestureController::InjectInto(Root *root, const Thumb &digit, DigitGest
 
 void HandGestureController::InjectInto(Root *root, const Finger &digit, DigitGestures &gestures)
 {
-	if (const auto tipPose = digit.Tip.GetSpace().RelativeTo(root->GetSpace()))
+	if (const auto tipPose = digit.Tip.GetSpace().GetRelationPose(root->GetSpace()))
 	{
 		const auto radius = 1*cm;
 

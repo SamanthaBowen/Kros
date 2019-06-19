@@ -12,6 +12,7 @@ using namespace boost::qvm;
 
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::Skeletons;
 using namespace Unicorn::Xr::Input::SkeletonOverlays;
 using namespace Unicorn::Xr::Reference;
@@ -49,7 +50,7 @@ void SiteOverlay::HandleParentChanged(Entity *oldParent, Entity *newParent)
 			bind(&SiteOverlay::HandleSpaceRelationChanged, this, _1, _2)
 		);
 
-	HandleSpaceRelationChanged(nullopt, mSite->GetSpace().RelativeTo(newParent->GetSpace()));
+	HandleSpaceRelationChanged(SpaceRelation::GetNoRelation(), mSite->GetSpace().RelativeTo(newParent->GetSpace()));
 }
 
 void SiteOverlay::HandleBendChanged(const quat<double> &oldBend, const quat<double> &newBend)
@@ -60,15 +61,15 @@ void SiteOverlay::HandleBendChanged(const quat<double> &oldBend, const quat<doub
 
 void SiteOverlay::HandleSpaceRelationChanged
 (
-	const optional<Pose> &oldRelation,
-	const optional<Pose> &newRelation
+	const SpaceRelation &oldRelation,
+	const SpaceRelation &newRelation
 )
 {
 	// NOTE: This will be broken if the parent changes.
 
-	if (newRelation)
+	if (const auto newPose = newRelation.GetPose())
 	{
-		SetPose(*newRelation);
+		SetPose(*newPose);
 		SetSpecifiedVisible(true);
 	}
 	else

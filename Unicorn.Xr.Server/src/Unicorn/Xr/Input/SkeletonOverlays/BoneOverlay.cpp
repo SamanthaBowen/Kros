@@ -49,13 +49,13 @@ void BoneOverlay::HandleParentChanged(Entity *oldParent, Entity *newParent)
 
 void BoneOverlay::HandleMidpointSpaceRelationChanged
 (
-	const optional<Pose> &oldRelation,
-	const optional<Pose> &newRelation
+	const SpaceRelation &oldRelation,
+	const SpaceRelation &newRelation
 )
 {
-	if (newRelation)
+	if (const auto newPose = newRelation.GetPose())
 	{
-		SetPose(*newRelation);
+		SetPose(*newPose);
 		SetSpecifiedVisible(true);
 	}
 	else

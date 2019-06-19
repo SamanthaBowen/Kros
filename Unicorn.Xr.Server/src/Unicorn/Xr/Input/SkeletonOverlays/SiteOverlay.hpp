@@ -31,8 +31,8 @@ namespace Unicorn::Xr::Input::SkeletonOverlays
 
 			void HandleSpaceRelationChanged
 			(
-				const std::optional<Pose> &oldRelation,
-				const std::optional<Pose> &newRelation
+				const Geometry::SpaceRelation &oldRelation,
+				const Geometry::SpaceRelation &newRelation
 			);
 	};
 }

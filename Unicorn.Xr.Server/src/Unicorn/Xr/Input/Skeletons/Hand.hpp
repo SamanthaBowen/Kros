@@ -14,8 +14,6 @@ namespace Unicorn::Xr::Input::Skeletons
 
 	class Hand
 	{
-		private:
-			Handedness mSide;
 		public:
 			Bone Carpus;
 			HandSurface Palm;

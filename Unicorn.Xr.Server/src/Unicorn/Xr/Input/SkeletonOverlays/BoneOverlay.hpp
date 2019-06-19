@@ -29,8 +29,8 @@ namespace Unicorn::Xr::Input::SkeletonOverlays
 
 			void HandleMidpointSpaceRelationChanged
 			(
-				const std::optional<Pose> &oldRelation,
-				const std::optional<Pose> &newRelation
+				const Geometry::SpaceRelation &oldRelation,
+				const Geometry::SpaceRelation &newRelation
 			);
 
 			void SetLength(Geometry::Length length);

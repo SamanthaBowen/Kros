@@ -3,7 +3,7 @@
 
 #include <optional>
 #include <boost/signals2/signal.hpp>
-#include "Unicorn/Xr/Pose.hpp"
+#include "SpaceRelation.hpp"
 
 namespace Unicorn::Xr::Geometry
 {
@@ -11,93 +11,101 @@ namespace Unicorn::Xr::Geometry
 
 	namespace detail
 	{
-		class SpaceRelation;
+		class SpaceRelationVariable;
 	}
 
 	class Space
 	{
 		friend SpaceOrigin;
-		friend detail::SpaceRelation;
+		friend detail::SpaceRelationVariable;
 
 		public:
 			Space();
 			Space(const Space &other);
 			Space(Space &&other);
 
-			Space(std::shared_ptr<const SpaceOrigin> origin, const Pose &offset);
+			Space(std::shared_ptr<const SpaceOrigin> origin, const SpaceRelation &relation);
 
 			Space &operator =(const Space &rhs);
 			Space &operator =(Space &&rhs);
 
+			Space OffsetBy(const SpaceRelation &relation) const;
 			Space OffsetBy(const Pose &offset) const;
-			std::optional<Pose> RelativeTo(const Space &base) const;
+
+			SpaceRelation RelativeTo(const Space &base) const;
+			std::optional<Pose> GetRelationPose(const Space &base) const;
 
 			template <typename Handler>
 			boost::signals2::connection AddRelationChangedHandler(const Space &base, Handler &&handler);
 		private:
 			std::shared_ptr<const SpaceOrigin> mOrigin;
-			Pose mOffset;
+			SpaceRelation mRelation;
 	};
 }
 
 #include "SpaceOrigin.hpp"
-#include "detail/SpaceRelation.hpp"
+#include "detail/SpaceRelationVariable.hpp"
 
 namespace Unicorn::Xr::Geometry
 {
 	inline Space::Space() :
 		mOrigin(nullptr),
-		mOffset(Pose())
+		mRelation(SpaceRelation::GetNoRelation())
 	{
 	}
 
 	inline Space::Space(const Space &other) :
 		mOrigin(other.mOrigin),
-		mOffset(other.mOffset)
+		mRelation(other.mRelation)
 	{
 	}
 
 	inline Space::Space(Space &&other) :
 		mOrigin(std::move(other.mOrigin)),
-		mOffset(Pose())
+		mRelation(other.mRelation)
 	{
 	}
 
-	inline Space::Space(std::shared_ptr<const SpaceOrigin> origin, const Pose &offset) :
+	inline Space::Space(std::shared_ptr<const SpaceOrigin> origin, const SpaceRelation &offset) :
 		mOrigin(origin),
-		mOffset(origin ? offset : Pose())
+		mRelation(origin ? offset : SpaceRelation::GetNoRelation())
 	{
 	}
 
 	inline Space &Space::operator =(const Space &rhs)
 	{
 		mOrigin = rhs.mOrigin;
-		mOffset = rhs.mOffset;
+		mRelation = rhs.mRelation;
 		return *this;
 	}
 
 	inline Space &Space::operator =(Space &&rhs)
 	{
 		swap(mOrigin, rhs.mOrigin);
-		swap(mOffset, rhs.mOffset);
+		swap(mRelation, rhs.mRelation);
 		return *this;
+	}
+
+	inline Space Space::OffsetBy(const SpaceRelation &offset) const
+	{
+		return Space(mOrigin, mRelation.OffsetBy(offset));
 	}
 
 	inline Space Space::OffsetBy(const Pose &offset) const
 	{
-		return Space(mOrigin, mOffset.OffsetBy(offset));
+		return Space(mOrigin, mRelation.OffsetBy(offset));
 	}
 
-	inline std::optional<Pose> Space::RelativeTo(const Space &base) const
+	inline SpaceRelation Space::RelativeTo(const Space &base) const
 	{
 		// Do both spaces have an origin?
 		if (mOrigin and base.mOrigin)
 		{
 			// Are they directly the same origin?
 			if (mOrigin.get() == base.mOrigin.get())
-				return mOffset.RelativeTo(base.mOffset);
+				return mRelation.RelativeTo(base.mRelation);
 			else if (mOrigin->GetIsRoot() and base.mOrigin->GetIsRoot())
-				return std::nullopt;
+				return SpaceRelation::GetNoRelation();
 			else
 			{
 				const auto originSpace =
@@ -105,23 +113,26 @@ namespace Unicorn::Xr::Geometry
 				const auto baseOriginSpace =
 					base.mOrigin->GetIsRoot() ? base.mOrigin->GetPermanentSpace() : base.mOrigin->GetCurrentSpace();
 
-				// Is there a relationship between the origins?
-				if (const auto originPose = originSpace.RelativeTo(baseOriginSpace))
-				{
-					//
-					// (BY)^-1 AX = Y^-1 B^-1 A X = Y^-1 ( (B^-1 A) X )
-					return originPose->OffsetBy(mOffset).RelativeTo(base.mOffset);
-				}
+				const auto originRelation = originSpace.RelativeTo(baseOriginSpace);
+
+				// (BY)^-1 AX = Y^-1 B^-1 A X = Y^-1 ( (B^-1 A) X )
+				return originRelation.OffsetBy(mRelation).RelativeTo(base.mRelation);
 			}
 		}
+		else
+			return SpaceRelation::GetNoRelation();
+	}
 
-		return std::nullopt;
+	inline std::optional<Pose> Space::GetRelationPose(const Space &base) const
+	{
+		return RelativeTo(base).GetPose();
 	}
 
 	template <typename Handler>
 	boost::signals2::connection Space::AddRelationChangedHandler(const Space &base, Handler &&handler)
 	{
-		auto relationUniquePtr = std::unique_ptr<detail::SpaceRelation>(new detail::SpaceRelation(*this, base));
+		auto relationUniquePtr =
+			std::unique_ptr<detail::SpaceRelationVariable>(new detail::SpaceRelationVariable(*this, base));
 		const auto relationRaw = relationUniquePtr.get();
 
 		return

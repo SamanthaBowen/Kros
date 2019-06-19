@@ -6,7 +6,6 @@ using namespace std;
 using namespace Unicorn::Xr::Input::Skeletons;
 
 Arm::Arm(Handedness side) :
-	mSide(side),
 	Hand(side, &Wrist)
 {
 	Skeleton::ConnectChain

@@ -34,7 +34,12 @@ namespace Unicorn::Xr::Input::Skeletons
 			boost::signals2::scoped_connection mBoneSpaceRelationChangedConnection;
 
 			void SetBone(Bone *bone);
-			void HandleBoneSpaceRelationChanged(const std::optional<Pose> &oldRelation, const std::optional<Pose> &newRelation);
+
+			void HandleBoneSpaceRelationChanged
+			(
+				const Geometry::SpaceRelation &oldRelation,
+				const Geometry::SpaceRelation &newRelation
+			);
 	};
 }
 

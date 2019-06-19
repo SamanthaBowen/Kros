@@ -81,11 +81,16 @@ void Bone::ConnectBranch(Site *branch)
 void Bone::UpdateAutoStates()
 {
 	const auto site0Space = mSite0->GetSpace();
-	const auto site1Offset = *(mSite1->GetSpace().RelativeTo(site0Space));
+	const auto site1Relation = mSite1->GetSpace().RelativeTo(site0Space);
 
-	auto midpointOffset = site1Offset;
-	midpointOffset.Position /= 2;
+	if (const auto site1Position = site1Relation.Position)
+	{
+		auto midpointRelation = site1Relation;
+		midpointRelation.Position = *site1Position/2;
 
-	mAutoMidpointSpaceOrigin->SetCurrentSpace(site0Space.OffsetBy(midpointOffset));
-	mAutoLengthState->SetValue(mag(site1Offset.Position));
+		mAutoMidpointSpaceOrigin->SetCurrentSpace(site0Space.OffsetBy(midpointRelation));
+		mAutoLengthState->SetValue(mag(*site1Position));
+	}
+	else
+		mAutoMidpointSpaceOrigin->SetCurrentSpace(site0Space.OffsetBy(SpaceRelation::GetNoRelation()));
 }

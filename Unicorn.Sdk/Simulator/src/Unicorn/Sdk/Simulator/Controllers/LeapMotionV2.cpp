@@ -111,7 +111,7 @@ namespace
 	void Translate(Skeleton &skeleton, Handedness handedness, Arm &arm, const Leap::Finger &leap, Thumb &unicorn)
 	{
 		const auto skeletonSpace = skeleton.GetSpace();
-		const auto handOrientation = arm.Wrist.GetSpace().RelativeTo(skeletonSpace)->Orientation;
+		const auto handOrientation = *arm.Wrist.GetSpace().RelativeTo(skeletonSpace).Orientation;
 
 		const auto &leapPsuedoMetacarpal = leap.bone(Leap::Bone::TYPE_METACARPAL);
 		const auto cmcJointPosition = ToXrPosition(leapPsuedoMetacarpal.prevJoint());
@@ -130,7 +130,7 @@ namespace
 	void Translate(Skeleton &skeleton, Handedness handedness, Arm &arm, const Leap::Finger &leap, Finger &unicorn)
 	{
 		const auto skeletonSpace = skeleton.GetSpace();
-		const auto handOrientation = arm.Wrist.GetSpace().RelativeTo(skeletonSpace)->Orientation;
+		const auto handOrientation = *arm.Wrist.GetSpace().RelativeTo(skeletonSpace).Orientation;
 
 		const auto &leapMetacarpal = leap.bone(Leap::Bone::TYPE_METACARPAL);
 		const auto cmcJointPosition = ToXrPosition(leapMetacarpal.prevJoint());

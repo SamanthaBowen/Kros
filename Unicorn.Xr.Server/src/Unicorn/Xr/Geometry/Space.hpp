@@ -24,13 +24,14 @@ namespace Unicorn::Xr::Geometry
 			Space(const Space &other);
 			Space(Space &&other);
 
-			Space(std::shared_ptr<const SpaceOrigin> origin, const SpaceRelation &relation);
+			Space(std::shared_ptr<const SpaceOrigin> origin);
+			Space(std::shared_ptr<const SpaceOrigin> origin, const Pose &pose);
+			Space(const std::shared_ptr<SpaceOrigin> &origin);
 
 			Space &operator =(const Space &rhs);
 			Space &operator =(Space &&rhs);
 
-			Space OffsetBy(const SpaceRelation &relation) const;
-			Space OffsetBy(const Pose &offset) const;
+			//Space OffsetBy(const Pose &offset) const;
 
 			SpaceRelation RelativeTo(const Space &base) const;
 			std::optional<Pose> GetRelationPose(const Space &base) const;
@@ -39,7 +40,7 @@ namespace Unicorn::Xr::Geometry
 			boost::signals2::connection AddRelationChangedHandler(const Space &base, Handler &&handler);
 		private:
 			std::shared_ptr<const SpaceOrigin> mOrigin;
-			SpaceRelation mRelation;
+			Pose mOffset;
 	};
 }
 
@@ -50,51 +51,63 @@ namespace Unicorn::Xr::Geometry
 {
 	inline Space::Space() :
 		mOrigin(nullptr),
-		mRelation(SpaceRelation::GetNoRelation())
+		mOffset(Pose())
 	{
 	}
 
 	inline Space::Space(const Space &other) :
 		mOrigin(other.mOrigin),
-		mRelation(other.mRelation)
+		mOffset(other.mOffset)
 	{
 	}
 
 	inline Space::Space(Space &&other) :
-		mOrigin(std::move(other.mOrigin)),
-		mRelation(other.mRelation)
+		mOrigin(std::exchange(other.mOrigin, nullptr)),
+		mOffset(std::exchange(other.mOffset, Pose()))
 	{
 	}
 
-	inline Space::Space(std::shared_ptr<const SpaceOrigin> origin, const SpaceRelation &offset) :
+	inline Space::Space(std::shared_ptr<const SpaceOrigin> origin) :
 		mOrigin(origin),
-		mRelation(origin ? offset : SpaceRelation::GetNoRelation())
+		mOffset(Pose())
+	{
+	}
+
+	inline Space::Space(std::shared_ptr<const SpaceOrigin> origin, const Pose &offset) :
+		mOrigin(origin),
+		mOffset(origin ? offset : Pose())
+	{
+	}
+
+	inline Space::Space(const std::shared_ptr<SpaceOrigin> &origin) :
+		mOrigin(origin),
+		mOffset(Pose())
 	{
 	}
 
 	inline Space &Space::operator =(const Space &rhs)
 	{
 		mOrigin = rhs.mOrigin;
-		mRelation = rhs.mRelation;
+		mOffset = rhs.mOffset;
 		return *this;
 	}
 
 	inline Space &Space::operator =(Space &&rhs)
 	{
 		swap(mOrigin, rhs.mOrigin);
-		swap(mRelation, rhs.mRelation);
+		swap(mOffset, rhs.mOffset);
 		return *this;
 	}
 
-	inline Space Space::OffsetBy(const SpaceRelation &offset) const
-	{
-		return Space(mOrigin, mRelation.OffsetBy(offset));
-	}
-
+	/*
 	inline Space Space::OffsetBy(const Pose &offset) const
 	{
-		return Space(mOrigin, mRelation.OffsetBy(offset));
+		if (mOrigin)
+			return Space(mOrigin, mOffset.OffsetBy(offset));
+		else
+			return *this;
 	}
+	*/
 
 	inline SpaceRelation Space::RelativeTo(const Space &base) const
 	{
@@ -103,20 +116,29 @@ namespace Unicorn::Xr::Geometry
 		{
 			// Are they directly the same origin?
 			if (mOrigin.get() == base.mOrigin.get())
-				return mRelation.RelativeTo(base.mRelation);
+				return SpaceRelation::GetStaticRelation(mOffset.RelativeTo(base.mOffset));
 			else if (mOrigin->GetIsRoot() and base.mOrigin->GetIsRoot())
 				return SpaceRelation::GetNoRelation();
 			else
 			{
 				const auto originSpace =
-					mOrigin->GetIsRoot() ? mOrigin->GetPermanentSpace() : mOrigin->GetCurrentSpace();
-				const auto baseOriginSpace =
-					base.mOrigin->GetIsRoot() ? base.mOrigin->GetPermanentSpace() : base.mOrigin->GetCurrentSpace();
+					mOrigin->GetIsRoot() ? Space(mOrigin) : Space(mOrigin->mOrigin);
+				const auto relation =
+					mOrigin->GetIsRoot() ?
+						SpaceRelation::GetStaticRelation(mOffset) :
+						mOrigin->mLastRelationReport.Value.OffsetByStatic(mOffset);
 
-				const auto originRelation = originSpace.RelativeTo(baseOriginSpace);
+				const auto baseOriginSpace =
+					base.mOrigin->GetIsRoot() ? Space(base.mOrigin) : Space(base.mOrigin->mOrigin);
+				const auto baseRelation =
+					base.mOrigin->GetIsRoot() ?
+						SpaceRelation::GetStaticRelation(base.mOffset) :
+						mOrigin->mLastRelationReport.Value.OffsetByStatic(base.mOffset);
+
+				const auto originsRelation = originSpace.RelativeTo(baseOriginSpace);
 
 				// (BY)^-1 AX = Y^-1 B^-1 A X = Y^-1 ( (B^-1 A) X )
-				return originRelation.OffsetBy(mRelation).RelativeTo(base.mRelation);
+				return originsRelation.OffsetBy(relation).RelativeTo(baseRelation);
 			}
 		}
 		else

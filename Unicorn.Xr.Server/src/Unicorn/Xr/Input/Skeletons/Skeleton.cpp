@@ -59,16 +59,16 @@ Skeleton::Skeleton() :
 	LeftArm(Handedness::LeftHanded),
 	RightArm(Handedness::RightHanded)
 {
-	LeftArm.Shoulder.SetCurrentSpace(mOrigin->GetPermanentSpace());
-	RightArm.Shoulder.SetCurrentSpace(mOrigin->GetPermanentSpace());
+	LeftArm.Shoulder.GetSpaceOrigin()->Update(mOrigin, SpaceRelation::GetIdentity());
+	RightArm.Shoulder.GetSpaceOrigin()->Update(mOrigin, SpaceRelation::GetIdentity());
 }
 
 Space Skeleton::GetSpace() const
 {
-	return mOrigin->GetPermanentSpace();
+	return mOrigin;
 }
 
-void Skeleton::SetCurrentSpace(Space currentSpace)
+shared_ptr<SpaceOrigin> Skeleton::GetSpaceOrigin()
 {
-	mOrigin->SetCurrentSpace(currentSpace);
+	return mOrigin;
 }

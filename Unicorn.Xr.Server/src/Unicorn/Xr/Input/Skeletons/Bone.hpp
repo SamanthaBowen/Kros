@@ -23,7 +23,7 @@ namespace Unicorn::Xr::Input::Skeletons
 			Site *GetTailSite();
 
 			Geometry::Space GetMidpointSpace() const;
-			void SetMidpointCurrentSpace(Geometry::Space midpointCurrentSpace);
+			std::shared_ptr<Geometry::SpaceOrigin> GetMidpointSpaceOrigin();
 			std::shared_ptr<Aux::Input::State<const Geometry::Length>> GetLengthState() const;
 			void SetLengthState(std::shared_ptr<Aux::Input::State<const Geometry::Length>> lengthState);
 		private:

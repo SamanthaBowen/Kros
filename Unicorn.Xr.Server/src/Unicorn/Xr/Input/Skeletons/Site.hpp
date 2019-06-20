@@ -20,7 +20,7 @@ namespace Unicorn::Xr::Input::Skeletons
 			virtual ~Site() = default;
 
 			Geometry::Space GetSpace() const;
-			void SetCurrentSpace(Geometry::Space space);
+			std::shared_ptr<Geometry::SpaceOrigin> GetSpaceOrigin();
 		private:
 			std::shared_ptr<Geometry::SpaceOrigin> mSpaceOrigin;
 	};

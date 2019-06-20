@@ -48,7 +48,7 @@ namespace Unicorn::Xr::Input::Skeletons
 			Skeleton();
 
 			Geometry::Space GetSpace() const;
-			void SetCurrentSpace(Geometry::Space currentSpace);
+			std::shared_ptr<Geometry::SpaceOrigin> GetSpaceOrigin();
 	};
 
 	template <typename N0, typename N1, typename N2, typename... NR>

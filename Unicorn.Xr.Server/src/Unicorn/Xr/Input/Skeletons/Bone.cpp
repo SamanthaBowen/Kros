@@ -22,7 +22,7 @@ Bone::Bone(Site *site0) :
 	mAutoLengthState(make_shared<StorageState<Length>>()),
 	mLengthState(mAutoLengthState)
 {
-	mMidpointSpaceOrigin->SetCurrentSpace(mAutoMidpointSpaceOrigin->GetPermanentSpace());
+	mMidpointSpaceOrigin->Update(mAutoMidpointSpaceOrigin, SpaceRelation::GetIdentity());
 }
 
 Site *Bone::GetTailSite()
@@ -33,12 +33,12 @@ Site *Bone::GetTailSite()
 
 Space Bone::GetMidpointSpace() const
 {
-	return mMidpointSpaceOrigin->GetPermanentSpace();
+	return mMidpointSpaceOrigin;
 }
 
-void Bone::SetMidpointCurrentSpace(Space midpointCurrentSpace)
+shared_ptr<SpaceOrigin> Bone::GetMidpointSpaceOrigin()
 {
-	mMidpointSpaceOrigin->SetCurrentSpace(midpointCurrentSpace);
+	return mMidpointSpaceOrigin;
 }
 
 shared_ptr<State<const Length>> Bone::GetLengthState() const
@@ -75,22 +75,23 @@ void Bone::ConnectBranch(Site *branch)
 	if (!mSite0)
 		throw invalid_argument("Bone needs a first site in order to connect branches.");
 
-	branch->SetCurrentSpace(mSite0->GetSpace());
+	branch->GetSpaceOrigin()->Update(mSite0->GetSpace(), SpaceRelation::GetIdentity());
 }
 
 void Bone::UpdateAutoStates()
 {
 	const auto site0Space = mSite0->GetSpace();
-	const auto site1Relation = mSite1->GetSpace().RelativeTo(site0Space);
+	const auto site1Pose = mSite1->GetSpace().RelativeTo(site0Space).GetPose();
 
-	if (const auto site1Position = site1Relation.Position)
+	if (site1Pose)
 	{
-		auto midpointRelation = site1Relation;
-		midpointRelation.Position = *site1Position/2;
+		auto midpointPose = *site1Pose;
+		midpointPose.Position = site1Pose->Position/2;
 
-		mAutoMidpointSpaceOrigin->SetCurrentSpace(site0Space.OffsetBy(midpointRelation));
-		mAutoLengthState->SetValue(mag(*site1Position));
+		// TODO: Site0 should rotate too.
+		mAutoMidpointSpaceOrigin->Update(site0Space, SpaceRelation::GetStaticRelation(midpointPose));
+		mAutoLengthState->SetValue(mag(site1Pose->Position));
 	}
 	else
-		mAutoMidpointSpaceOrigin->SetCurrentSpace(site0Space.OffsetBy(SpaceRelation::GetNoRelation()));
+		mAutoMidpointSpaceOrigin->Update(site0Space, SpaceRelation::GetNoRelation());
 }

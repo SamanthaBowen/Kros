@@ -10,6 +10,8 @@ namespace Unicorn::Xr::Geometry
 	struct SpaceRelation
 	{
 		static SpaceRelation GetIdentity();
+		static SpaceRelation GetStaticRelation(const Pose &pose);
+		static SpaceRelation GetDynamicRelation(const Pose &pose);
 		static SpaceRelation GetNoRelation();
 
 		std::optional<boost::qvm::vec<Length, 3>> Position;
@@ -20,14 +22,16 @@ namespace Unicorn::Xr::Geometry
 		std::optional<boost::qvm::vec<AngularAcceleration, 3>> AngularAcceleration;
 
 		SpaceRelation();
-		explicit SpaceRelation(const Pose &pose);
 
 		SpaceRelation OffsetBy(const SpaceRelation &offset) const;
-		SpaceRelation OffsetBy(const Pose &offset) const;
+		//SpaceRelation OffsetBy(const Pose &offset) const;
+		SpaceRelation OffsetByStatic(const Pose &offset) const;
 
 		SpaceRelation RelativeTo(const SpaceRelation &base) const;
+		SpaceRelation RelativeToStatic(const Pose &base) const;
 
 		std::optional<Pose> GetPose() const;
+		void SetPose(const Pose &pose);
 	};
 
 	inline void swap(SpaceRelation &lhs, SpaceRelation &rhs)
@@ -65,6 +69,12 @@ namespace Unicorn::Xr::Geometry
 			return Pose(*Position, *Orientation);
 		else
 			return std::nullopt;
+	}
+
+	inline void SpaceRelation::SetPose(const Pose &pose)
+	{
+		Position = pose.Position;
+		Orientation = pose.Orientation;
 	}
 }
 

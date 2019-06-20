@@ -17,10 +17,10 @@ Site::Site() :
 
 Space Site::GetSpace() const
 {
-	return mSpaceOrigin->GetPermanentSpace();
+	return mSpaceOrigin;
 }
 
-void Site::SetCurrentSpace(Space space)
+shared_ptr<SpaceOrigin> Site::GetSpaceOrigin()
 {
-	mSpaceOrigin->SetCurrentSpace(space);
+	return mSpaceOrigin;
 }

@@ -73,7 +73,7 @@ const Skeleton &LeapMotionV2::GetSkeleton() const
 
 void LeapMotionV2::SetOrigin(Space space)
 {
-	return mSkeleton.SetCurrentSpace(space);
+	return mSkeleton.GetSpaceOrigin()->Update(space, SpaceRelation::GetIdentity());
 }
 
 void LeapMotionV2::HandleConnected()
@@ -104,8 +104,14 @@ namespace
 
 		const auto nextSitePosition = ToXrPosition(leap.nextJoint());
 
-		unicorn.SetMidpointCurrentSpace(skeletonSpace.OffsetBy(Pose(centerPosition, orientation)));
-		unicorn.GetTailSite()->SetCurrentSpace(skeletonSpace.OffsetBy(Pose(nextSitePosition, orientation)));
+		const auto midpointRelation =
+			SpaceRelation::GetDynamicRelation(Pose(centerPosition, orientation));
+
+		const auto nextSiteRelation =
+			SpaceRelation::GetDynamicRelation(Pose(nextSitePosition, orientation));
+
+		unicorn.GetMidpointSpaceOrigin()->Update(skeletonSpace, midpointRelation);
+		unicorn.GetTailSite()->GetSpaceOrigin()->Update(skeletonSpace, nextSiteRelation);
 	}
 
 	void Translate(Skeleton &skeleton, Handedness handedness, Arm &arm, const Leap::Finger &leap, Thumb &unicorn)
@@ -116,7 +122,10 @@ namespace
 		const auto &leapPsuedoMetacarpal = leap.bone(Leap::Bone::TYPE_METACARPAL);
 		const auto cmcJointPosition = ToXrPosition(leapPsuedoMetacarpal.prevJoint());
 
-		unicorn.Cmc.SetCurrentSpace(skeletonSpace.OffsetBy(Pose(cmcJointPosition, handOrientation)));
+		const auto cmcRelation =
+			SpaceRelation::GetDynamicRelation(Pose(cmcJointPosition, handOrientation));
+
+		unicorn.Cmc.GetSpaceOrigin()->Update(skeletonSpace, cmcRelation);
 
 		/*
 			Leap shifts all the thumb bones so that Leap's "Metacarpal" is a fake bone
@@ -135,7 +144,10 @@ namespace
 		const auto &leapMetacarpal = leap.bone(Leap::Bone::TYPE_METACARPAL);
 		const auto cmcJointPosition = ToXrPosition(leapMetacarpal.prevJoint());
 
-		unicorn.Cmc.SetCurrentSpace(skeletonSpace.OffsetBy(Pose(cmcJointPosition, handOrientation)));
+		const auto cmcRelation =
+			SpaceRelation::GetDynamicRelation(Pose(cmcJointPosition, handOrientation));
+
+		unicorn.Cmc.GetSpaceOrigin()->Update(skeletonSpace, cmcRelation);
 		Translate(skeleton, handedness, leapMetacarpal, unicorn.Metacarpal);
 		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_PROXIMAL), unicorn.ProximalPhalanx);
 		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_INTERMEDIATE), unicorn.IntermediatePhalanx);
@@ -155,9 +167,13 @@ namespace
 		const auto elbowPosition = ToXrPosition(leap.elbowPosition());
 		const auto wristPosition = ToXrPosition(leap.wristPosition());
 
-		unicorn.Elbow.SetCurrentSpace(skeletonSpace.OffsetBy(Pose(elbowPosition, orientation)));
-		unicorn.Forearm.SetMidpointCurrentSpace(skeletonSpace.OffsetBy(Pose(centerPosition, orientation)));
-		unicorn.Wrist.SetCurrentSpace(skeletonSpace.OffsetBy(Pose(wristPosition, orientation)));
+		const auto centerRelation = SpaceRelation::GetDynamicRelation(Pose(centerPosition, orientation));
+		const auto elbowRelation = SpaceRelation::GetDynamicRelation(Pose(elbowPosition, orientation));
+		const auto wristRelation = SpaceRelation::GetDynamicRelation(Pose(wristPosition, orientation));
+
+		unicorn.Elbow.GetSpaceOrigin()->Update(skeletonSpace, elbowRelation);
+		unicorn.Forearm.GetMidpointSpaceOrigin()->Update(skeletonSpace, centerRelation);
+		unicorn.Wrist.GetSpaceOrigin()->Update(skeletonSpace, wristRelation);
 		// TODO: direction, width?
 	}
 
@@ -167,9 +183,18 @@ namespace
 			FromBasisToBoostQvm(leap.basis(), handedness);
 
 		const auto palmPosition = ToXrPosition(leap.palmPosition());
+		const auto palmVelocity = ToXrVelocity(leap.palmVelocity());
+
+		const auto palmRelation =
+			SpaceRelation::GetDynamicRelation
+			(
+				Pose(palmPosition, orientation),
+				palmVelocity
+			);
+
+		unicorn.Hand.Palm.Center.GetSpaceOrigin()->Update(skeleton.GetSpace(), palmRelation);
 
 		Translate(skeleton, handedness, leap.arm(), unicorn);
-		unicorn.Hand.Palm.Center.SetCurrentSpace(skeleton.GetSpace().OffsetBy(Pose(palmPosition, orientation)));
 
 		// TODO: hand.grab* ?
 		// TODO: hand.isValid
@@ -188,17 +213,17 @@ namespace
 
 	void Clear(Joint &joint)
 	{
-		joint.SetCurrentSpace(Space());
+		joint.GetSpaceOrigin()->UpdateNull();
 	}
 
 	void Clear(EndSite &endSite)
 	{
-		endSite.SetCurrentSpace(Space());
+		endSite.GetSpaceOrigin()->UpdateNull();
 	}
 
 	void Clear(Bone &bone)
 	{
-		bone.SetMidpointCurrentSpace(Space());
+		bone.GetMidpointSpaceOrigin()->UpdateNull();
 	}
 
 	void Clear(HandSurface &handSurface)
@@ -287,8 +312,6 @@ namespace
 		if (rightConfidence <= minConfidence)
 			Clear(unicorn.RightArm);
 	}
-
-
 }
 
 void LeapMotionV2::Update()

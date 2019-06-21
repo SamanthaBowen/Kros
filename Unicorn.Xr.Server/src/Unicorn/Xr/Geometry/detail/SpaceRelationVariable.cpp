@@ -10,13 +10,13 @@ SpaceRelationVariable::SpaceRelationVariable(Space subject, Space base) :
 	mSubject(subject),
 	mBase(base),
 	mCurrentRelation(subject.RelativeTo(base)),
-	mSubjectOriginsChangedConnection
+	mSubjectChangedConnection
 	(
-		mSubject.mOrigin->mOriginsChanged.connect(bind(&SpaceRelationVariable::UpdateRelation, this))
+		mSubject.mOrigin->mChanged.connect(bind(&SpaceRelationVariable::UpdateRelation, this))
 	),
-	mBaseOriginsChangedConnection
+	mBaseChangedConnection
 	(
-		mBase.mOrigin->mOriginsChanged.connect(bind(&SpaceRelationVariable::UpdateRelation, this))
+		mBase.mOrigin->mChanged.connect(bind(&SpaceRelationVariable::UpdateRelation, this))
 	)
 {
 }

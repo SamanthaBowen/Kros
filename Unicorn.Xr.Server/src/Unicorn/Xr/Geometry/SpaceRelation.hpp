@@ -12,6 +12,10 @@ namespace Unicorn::Xr::Geometry
 		static SpaceRelation GetIdentity();
 		static SpaceRelation GetStaticRelation(const Pose &pose);
 		static SpaceRelation GetDynamicRelation(const Pose &pose);
+		static SpaceRelation GetDynamicRelation
+		(
+			const Pose &pose, const boost::qvm::vec<Geometry::Velocity, 3> &linearVelocity
+		);
 		static SpaceRelation GetNoRelation();
 
 		std::optional<boost::qvm::vec<Length, 3>> Position;

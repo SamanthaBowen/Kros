@@ -3,6 +3,8 @@
 
 #include <boost/units/systems/si/prefixes.hpp>
 #include <boost/units/systems/si/length.hpp>
+#include <boost/units/systems/si/time.hpp>
+#include <boost/units/systems/si/velocity.hpp>
 #include <Leap.h>
 #include <Unicorn/Xr/Handedness.hpp>
 #include <Unicorn/Xr/detail/BoostQvmToOgre.hpp>
@@ -26,6 +28,15 @@ namespace Unicorn::Sdk::Simulator::Controllers::detail
 			);
 	}
 
+	inline boost::units::quantity<boost::units::si::velocity> FromLeapToXrVelocity(float leap)
+	{
+		return
+			boost::units::quantity<boost::units::si::velocity>
+			(
+				leap * boost::units::si::milli * boost::units::si::meters / boost::units::si::second
+			);
+	}
+
 	inline
 	boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3>
 	ToXrPosition(const Leap::Vector &leap)
@@ -35,6 +46,18 @@ namespace Unicorn::Sdk::Simulator::Controllers::detail
 				FromLeapToXrLength(leap.x),
 				FromLeapToXrLength(leap.y),
 				FromLeapToXrLength(leap.z)
+			};
+	}
+
+	inline
+	boost::qvm::vec<boost::units::quantity<boost::units::si::velocity>, 3>
+	ToXrVelocity(const Leap::Vector &leap)
+	{
+		return
+			{
+				FromLeapToXrVelocity(leap.x),
+				FromLeapToXrVelocity(leap.y),
+				FromLeapToXrVelocity(leap.z)
 			};
 	}
 

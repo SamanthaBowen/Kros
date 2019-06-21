@@ -14,6 +14,12 @@ namespace Unicorn::Xr::Geometry
 		class SpaceRelationVariable;
 	}
 
+	/*
+		TODO:
+		Is the error that results from not using special relativity critical?
+		If Space does need to heed special relativity, does that make this unsuited for video games?
+	*/
+
 	class Space
 	{
 		friend SpaceOrigin;
@@ -31,7 +37,7 @@ namespace Unicorn::Xr::Geometry
 			Space &operator =(const Space &rhs);
 			Space &operator =(Space &&rhs);
 
-			//Space OffsetBy(const Pose &offset) const;
+			Space OffsetBy(const Pose &offset) const;
 
 			SpaceRelation RelativeTo(const Space &base) const;
 			std::optional<Pose> GetRelationPose(const Space &base) const;
@@ -99,7 +105,6 @@ namespace Unicorn::Xr::Geometry
 		return *this;
 	}
 
-	/*
 	inline Space Space::OffsetBy(const Pose &offset) const
 	{
 		if (mOrigin)
@@ -107,7 +112,6 @@ namespace Unicorn::Xr::Geometry
 		else
 			return *this;
 	}
-	*/
 
 	inline SpaceRelation Space::RelativeTo(const Space &base) const
 	{

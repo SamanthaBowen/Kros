@@ -26,8 +26,8 @@ namespace Unicorn::Xr::Geometry
 				>
 				mRelationChanged;
 
-				boost::signals2::scoped_connection mSubjectOriginsChangedConnection;
-				boost::signals2::scoped_connection mBaseOriginsChangedConnection;
+				boost::signals2::scoped_connection mSubjectChangedConnection;
+				boost::signals2::scoped_connection mBaseChangedConnection;
 
 				SpaceRelationVariable(Space subject, Space base);
 

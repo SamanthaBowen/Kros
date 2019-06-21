@@ -31,6 +31,7 @@ namespace Unicorn::Xr::Geometry
 
 			void Update(Space origin, SpaceRelationReport relationReport);
 			void Update(Space origin, SpaceRelation relation);
+			void UpdateNull();
 
 			//template <typename Handler>
 			//boost::signals2::connection AddCurrentSpaceChangedHandler(Handler &&handler);
@@ -38,12 +39,10 @@ namespace Unicorn::Xr::Geometry
 			std::shared_ptr<const SpaceOrigin> mOrigin;
 			SpaceRelationReport mLastRelationReport;
 
-			//boost::signals2::signal<void (const Space &oldSpace, const Space &newSpace)> mCurrentSpaceChanged;
+			// HACK: This is mutable so that it can be subscribed to via const references.
+			mutable boost::signals2::signal<void ()> mChanged;
 
-			// NOTE: This is mutable so that event handlers can be added even via const reference.
-			mutable boost::signals2::signal<void ()> mOriginsChanged;
-
-			boost::signals2::scoped_connection mCurrentSpaceOriginsChangedConnection;
+			boost::signals2::scoped_connection mOriginChangedConnection;
 	};
 
 	inline SpaceOrigin::operator Space() const
@@ -59,6 +58,11 @@ namespace Unicorn::Xr::Geometry
 	inline void SpaceOrigin::Update(Space origin, SpaceRelation relation)
 	{
 		Update(origin, SpaceRelationReport(std::chrono::steady_clock::now(), relation));
+	}
+
+	inline void SpaceOrigin::UpdateNull()
+	{
+		Update(Space(), SpaceRelation::GetNoRelation());
 	}
 
 	/*

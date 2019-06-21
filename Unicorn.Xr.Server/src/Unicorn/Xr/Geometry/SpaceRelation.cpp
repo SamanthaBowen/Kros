@@ -43,6 +43,38 @@ namespace
 		return { T::from_value(0.0), T::from_value(0.0), T::from_value(0.0) };
 	}
 
+	vec<Velocity, 3> Cross(const vec<AngularVelocity, 3> &lhs, const vec<Length, 3> &rhs)
+	{
+		static_assert(is_assignable_v<Velocity, decltype(declval<AngularVelocity>() * declval<Length>())>);
+
+		const vec<double, 3> lhsRaw = { X(lhs).value(), Y(lhs).value(), Z(lhs).value() };
+		const vec<double, 3> rhsRaw = { X(rhs).value(), Y(rhs).value(), Z(rhs).value() };
+		const vec<double, 3> resultRaw = cross(lhsRaw, rhsRaw);
+
+		return
+			{
+				Velocity::from_value(X(resultRaw)),
+				Velocity::from_value(Y(resultRaw)),
+				Velocity::from_value(Z(resultRaw))
+			};
+	}
+
+	vec<Acceleration, 3> Cross(const vec<AngularAcceleration, 3> &lhs, const vec<Length, 3> &rhs)
+	{
+		static_assert(is_assignable_v<Acceleration, decltype(declval<AngularAcceleration>() * declval<Length>())>);
+
+		const vec<double, 3> lhsRaw = { X(lhs).value(), Y(lhs).value(), Z(lhs).value() };
+		const vec<double, 3> rhsRaw = { X(rhs).value(), Y(rhs).value(), Z(rhs).value() };
+		const vec<double, 3> resultRaw = cross(lhsRaw, rhsRaw);
+
+		return
+			{
+				Acceleration::from_value(X(resultRaw)),
+				Acceleration::from_value(Y(resultRaw)),
+				Acceleration::from_value(Z(resultRaw))
+			};
+	}
+
 	vec<AngularVelocity, 3> ZeroAngularVelocity3d() { return ZeroVec3<AngularVelocity>(); }
 	vec<AngularAcceleration, 3> ZeroAngularAcceleration3d() { return ZeroVec3<AngularAcceleration>(); }
 }
@@ -63,6 +95,18 @@ SpaceRelation SpaceRelation::GetDynamicRelation(const Pose &pose)
 	return result;
 }
 
+SpaceRelation SpaceRelation::GetDynamicRelation
+(
+	const Pose &pose, const vec<Velocity, 3> &linearVelocity
+)
+{
+	SpaceRelation result = GetNoRelation();
+
+	result.SetPose(pose);
+	result.LinearVelocity = linearVelocity;
+	return result;
+}
+
 SpaceRelation::SpaceRelation() :
 	Position(zero_vec<Length, 3>()),
 	Orientation(identity_quat<double>()),
@@ -72,8 +116,6 @@ SpaceRelation::SpaceRelation() :
 	AngularAcceleration(ZeroAngularAcceleration3d())
 {
 }
-
-// TODO: Some of this is almost certainly wrong. Base angulars probably don't get translated to child linears.
 
 SpaceRelation SpaceRelation::OffsetBy(const SpaceRelation &offset) const
 {
@@ -96,8 +138,8 @@ SpaceRelation SpaceRelation::OffsetBy(const SpaceRelation &offset) const
 			if (LinearVelocity and offset.LinearVelocity and offset.Position)
 			{
 				result.LinearVelocity =
-					cross(*AngularVelocity, (*Orientation * *offset.Position)) +
-					(*Orientation * *offset.LinearVelocity) +
+					Cross(*AngularVelocity, (*Orientation * *offset.Position)) +
+					vec<Velocity, 3>(*Orientation * *offset.LinearVelocity) +
 					*LinearVelocity;
 			}
 			else
@@ -119,8 +161,8 @@ SpaceRelation SpaceRelation::OffsetBy(const SpaceRelation &offset) const
 			if (LinearAcceleration and offset.LinearAcceleration and offset.Position)
 			{
 				result.LinearAcceleration =
-					cross(*AngularAcceleration, (*Orientation * *offset.Position)) +
-					(*Orientation * *offset.LinearAcceleration) +
+					Cross(*AngularAcceleration, (*Orientation * *offset.Position)) +
+					vec<Acceleration, 3>(*Orientation * *offset.LinearAcceleration) +
 					*LinearAcceleration;
 			}
 			else
@@ -176,8 +218,8 @@ SpaceRelation SpaceRelation::RelativeTo(const SpaceRelation &base) const
 					baseOrientationInverse *
 					(
 						*LinearVelocity -
-						cross(base.AngularVelocity, (*base.Orientation * result.Position)) -
-						base.LinearVelocity
+						Cross(*base.AngularVelocity, (*base.Orientation * *result.Position)) -
+						*base.LinearVelocity
 					);
 			}
 			else
@@ -202,8 +244,8 @@ SpaceRelation SpaceRelation::RelativeTo(const SpaceRelation &base) const
 					baseOrientationInverse *
 					(
 						*LinearAcceleration -
-						cross(base.AngularAcceleration, (*base.Orientation * result.Position)) -
-						base.LinearAcceleration
+						Cross(*base.AngularAcceleration, (*base.Orientation * *result.Position)) -
+						*base.LinearAcceleration
 					);
 			}
 			else

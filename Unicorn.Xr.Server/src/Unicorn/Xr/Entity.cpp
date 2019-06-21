@@ -267,16 +267,17 @@ void Entity::SetName(const utf8 &name)
 Space Entity::GetSpace() const
 {
 	if (auto spaceOrigin = mSpaceOrigin.lock())
-		return spaceOrigin->GetPermanentSpace();
+		return spaceOrigin;
 	else
 	{
+		// TODO: Don't cache Space? Allow tracking velocity?
 		spaceOrigin = make_shared<SpaceOrigin>();
 		mSpaceOrigin = spaceOrigin;
 
 		if (mParent)
-			spaceOrigin->SetCurrentSpace(mParent->GetSpace().OffsetBy(mPose));
+			spaceOrigin->Update(mParent->GetSpace(), SpaceRelation::GetStaticRelation(mPose));
 
-		return spaceOrigin->GetPermanentSpace();
+		return spaceOrigin;
 	}
 }
 
@@ -285,9 +286,9 @@ void Entity::UpdateSpace()
 	if (const auto spaceOrigin = mSpaceOrigin.lock())
 	{
 		if (mParent)
-			spaceOrigin->SetCurrentSpace(mParent->GetSpace().OffsetBy(mPose));
+			spaceOrigin->Update(mParent->GetSpace(), SpaceRelation::GetStaticRelation(mPose));
 		else
-			spaceOrigin->SetCurrentSpace(Space());
+			spaceOrigin->UpdateNull();
 	}
 }
 

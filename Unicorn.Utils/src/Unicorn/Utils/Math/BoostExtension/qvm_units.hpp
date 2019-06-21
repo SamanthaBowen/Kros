@@ -6,6 +6,7 @@
 #include <functional>
 
 #include <boost/qvm/deduce_scalar.hpp>
+#include <boost/qvm/vec_access.hpp>
 #include <boost/units/quantity.hpp>
 
 #include "units.hpp"

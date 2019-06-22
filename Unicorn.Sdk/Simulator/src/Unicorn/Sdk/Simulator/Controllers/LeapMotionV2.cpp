@@ -125,7 +125,37 @@ namespace
 		const auto cmcRelation =
 			SpaceRelation::GetDynamicRelation(Pose(cmcJointPosition, handOrientation));
 
+		if (cmcRelation.GetPose())
+			cout << "or"  << to_string(*cmcRelation.GetPose()) << endl;
+		else
+			cout << "or No Relation" << endl;
+
 		unicorn.Cmc.GetSpaceOrigin()->Update(skeletonSpace, cmcRelation);
+
+		// TODO: Update seems fine, but Space::RelativeTo seems broken.
+
+		const auto cmcRelationRecovered =
+			unicorn.Cmc.GetSpace().RelativeTo(skeletonSpace);
+
+		if (cmcRelationRecovered.GetPose())
+			cout << "r0"  << to_string(*cmcRelationRecovered.GetPose()) << endl;
+		else
+			cout << "r0 No Relation" << endl;
+
+		const auto arbitraryPose =
+			Pose
+			(
+				Length::from_value(1.0), Length::from_value(2.0), Length::from_value(3.0),
+				roty_quat(2.5) * rotx_quat(1.2)
+			);
+
+		const auto cmcRelationRecoveredRoundTrip =
+			SpaceRelation::GetStaticRelation(arbitraryPose).OffsetBy(cmcRelationRecovered).RelativeTo(SpaceRelation::GetStaticRelation(arbitraryPose));
+
+		if (cmcRelationRecoveredRoundTrip.GetPose())
+			cout << "rr " << to_string(*cmcRelationRecoveredRoundTrip.GetPose()) << endl;
+		else
+			cout << "rr No Relation" << endl;
 
 		/*
 			Leap shifts all the thumb bones so that Leap's "Metacarpal" is a fake bone

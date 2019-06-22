@@ -26,11 +26,11 @@ void SpaceOrigin::Update(Space origin, SpaceRelationReport relationReport)
 			duration_cast<duration<double>>(relationReport.Time - mLastRelationReport.Time).count()
 		);
 
-	const auto originOrigin = origin.mOrigin;
+	const auto newOrigin = origin.mOrigin;
 	relationReport.Value = SpaceRelation::GetStaticRelation(origin.mOffset).OffsetBy(relationReport.Value);
 
 	const auto oldRelation =
-		Space(originOrigin).RelativeTo(Space(*this)).OffsetBy(mLastRelationReport.Value);
+		Space(*this).RelativeTo(newOrigin);
 	auto &newRelation = relationReport.Value;
 
 	// TODO: Is this velocity and acceleration deduction correct?
@@ -78,13 +78,16 @@ void SpaceOrigin::Update(Space origin, SpaceRelationReport relationReport)
 			(*newRelation.AngularVelocity - *oldRelation.AngularVelocity)/timeDelta;
 	}
 
-	const auto oldOrigin = exchange(mOrigin, originOrigin);
+	const auto oldOrigin = exchange(mOrigin, newOrigin);
 	mLastRelationReport = relationReport;
 
-	if (mOrigin)
-		mOriginChangedConnection = mOrigin->mChanged.connect([this]() { mChanged(); });
-	else
-		mOriginChangedConnection.disconnect();
+	if (oldOrigin != mOrigin)
+	{
+		if (mOrigin)
+			mOriginChangedConnection = mOrigin->mChanged.connect([this]() { mChanged(); });
+		else
+			mOriginChangedConnection.disconnect();
+	}
 
 	mChanged();
 }

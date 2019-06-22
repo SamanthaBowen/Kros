@@ -125,6 +125,8 @@ namespace Unicorn::Xr::Geometry
 				return SpaceRelation::GetNoRelation();
 			else
 			{
+				// TODO: More efficiently find highest level common origin.
+
 				const auto originSpace =
 					mOrigin->GetIsRoot() ? Space(mOrigin) : Space(mOrigin->mOrigin);
 				const auto relation =

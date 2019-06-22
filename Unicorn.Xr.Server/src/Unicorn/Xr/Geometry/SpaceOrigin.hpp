@@ -32,9 +32,6 @@ namespace Unicorn::Xr::Geometry
 			void Update(Space origin, SpaceRelationReport relationReport);
 			void Update(Space origin, SpaceRelation relation);
 			void UpdateNull();
-
-			//template <typename Handler>
-			//boost::signals2::connection AddCurrentSpaceChangedHandler(Handler &&handler);
 		private:
 			std::shared_ptr<const SpaceOrigin> mOrigin;
 			SpaceRelationReport mLastRelationReport;
@@ -64,14 +61,6 @@ namespace Unicorn::Xr::Geometry
 	{
 		Update(Space(), SpaceRelation::GetNoRelation());
 	}
-
-	/*
-	template <typename Handler>
-	inline boost::signals2::connection SpaceOrigin::AddCurrentSpaceChangedHandler(Handler &&handler)
-	{
-		return mCurrentSpaceChanged.connect(std::forward<Handler>(handler));
-	}
-	*/
 }
 
 #endif

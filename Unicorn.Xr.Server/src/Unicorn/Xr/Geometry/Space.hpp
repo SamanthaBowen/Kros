@@ -132,14 +132,14 @@ namespace Unicorn::Xr::Geometry
 				const auto relation =
 					mOrigin->GetIsRoot() ?
 						SpaceRelation::GetStaticRelation(mOffset) :
-						mOrigin->mLastRelationReport.Value.OffsetByStatic(mOffset);
+						SpaceRelation::GetStaticRelation(mOffset).OffsetBy(mOrigin->mLastRelationReport.Value);
 
 				const auto baseOriginSpace =
 					base.mOrigin->GetIsRoot() ? Space(base.mOrigin) : Space(base.mOrigin->mOrigin);
 				const auto baseRelation =
 					base.mOrigin->GetIsRoot() ?
 						SpaceRelation::GetStaticRelation(base.mOffset) :
-						mOrigin->mLastRelationReport.Value.OffsetByStatic(base.mOffset);
+						SpaceRelation::GetStaticRelation(base.mOffset).OffsetBy(base.mOrigin->mLastRelationReport.Value);
 
 				const auto originsRelation = originSpace.RelativeTo(baseOriginSpace);
 

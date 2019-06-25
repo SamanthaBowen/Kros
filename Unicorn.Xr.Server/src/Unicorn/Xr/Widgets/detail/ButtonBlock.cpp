@@ -156,8 +156,8 @@ void ButtonBlock::HandlePushStarted(const shared_ptr<Push> &push)
 
 		auto pv = relative->GetBox().RelativeTo(GetPose()).Penetrates(GetGestureBoundingBox());
 
-		// Check if we are pushing on the front.
-		if (pv && Z(*pv) < zeroLength)
+		// Check if the push direction is forward and we are pushing on the front.
+		if (pv and (Z(relative->GetDirection()) < 0.0) and (Z(*pv) < zeroLength))
 		{
 			mPushes.emplace
 			(

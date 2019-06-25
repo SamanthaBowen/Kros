@@ -336,23 +336,18 @@ void HandGestureController::InjectInto(Root *root, const Thumb &digit, DigitGest
 
 		const auto &touch = Make(gestures.Touch, mViewer);
 		touch->SetSphere(Sphere(tipPose->Position, radius));
-
-		// TODO: Push
-		/*
-		const auto &push = Make(gestures.Push);
-		push->SetBox(Box(*tipPose, {1*cm, 1*cm, 1*cm}));
-		push->SetDirection(?);
-		*/
-
 		root->InjectGesture(touch);
+
+		const auto &push = Make(gestures.Push, mViewer);
+		push->SetBox(Box(*tipPose, {radius, radius, radius}));
+		push->SetDirection(tipPose->Orientation * vec<double, 3> { 0.0, 1.0, 0.0 });
+		root->InjectGesture(push);
 	}
 	else
 	{
 		Unmake(gestures.Touch);
 		Unmake(gestures.Push);
 	}
-
-	// TODO: Push
 }
 
 void HandGestureController::InjectInto(Root *root, const Finger &digit, DigitGestures &gestures)
@@ -363,21 +358,16 @@ void HandGestureController::InjectInto(Root *root, const Finger &digit, DigitGes
 
 		const auto &touch = Make(gestures.Touch, mViewer);
 		touch->SetSphere(Sphere(tipPose->Position, radius));
-
-		// TODO: Push
-		/*
-		const auto &push = Make(gestures.Push);
-		push->SetBox(Box(*tipPose, {1*cm, 1*cm, 1*cm}));
-		push->SetDirection(?);
-		*/
-
 		root->InjectGesture(touch);
+
+		const auto &push = Make(gestures.Push, mViewer);
+		push->SetBox(Box(*tipPose, {radius, radius, radius}));
+		push->SetDirection(tipPose->Orientation * vec<double, 3> { 0.0, 1.0, 0.0 });
+		root->InjectGesture(push);
 	}
 	else
 	{
 		Unmake(gestures.Touch);
 		Unmake(gestures.Push);
 	}
-
-	// TODO: Push
 }

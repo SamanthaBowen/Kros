@@ -59,7 +59,7 @@ vec<double, 3> RelativePush::GetDirection() const
 {
 	// TODO: Throw exception if origin is null.
 
-	return mOrigin->GetAbsoluteOrientation() * mAbsolute->GetDirection();
+	return inverse(mOrigin->GetAbsoluteOrientation()) * mAbsolute->GetDirection();
 }
 
 shared_ptr<Push> RelativePush::GetAbsolute() const

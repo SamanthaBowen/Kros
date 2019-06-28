@@ -1,0 +1,6 @@
+# Binary Output Files
+/Debug/
+/Release/
+
+# Crypto Files
+/tls/

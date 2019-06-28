@@ -61,6 +61,7 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
 using namespace Unicorn::Sdk::Simulator;
+using namespace Unicorn::Sdk::Simulator::Controllers;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 using namespace Unicorn::Sdk::Simulator::Viewers::detail;
 
@@ -118,10 +119,22 @@ DesktopViewer::DesktopViewer
 
 	InitializeOgre();
 
-	mSkeletonController.SetOrigin(GetSpace().OffsetBy(Pose(0.0*m, 0.0*m, -0.5*Human::ThumbTipReach::cRoughAvg)));
-	AddChild(make_unique<SkeletonOverlay>(&mSkeletonController.GetSkeleton()));
+	string remoteServerAddress;
+	string remotePassphrase;
 
-	mHandGestures = make_unique<HandGestureController>(this, &mSkeletonController.GetSkeleton());
+	cout << "Remote Skeleton Server Address (or \"none\" to disable Remote Skeleton): " << flush;
+	cin >> remoteServerAddress;
+
+	if (remoteServerAddress != "none")
+	{
+		cout << "Remote Skeleton Passphrase: " << flush;
+		cin >> remotePassphrase;
+
+		mSkeletonController = make_unique<RemoteSkeletonController>(remoteServerAddress, remotePassphrase);
+		mSkeletonController->SetOrigin(GetSpace().OffsetBy(Pose(0.0*m, 0.0*m, -0.5*Human::ThumbTipReach::cRoughAvg)));
+		AddChild(make_unique<SkeletonOverlay>(&mSkeletonController->GetSkeleton()));
+		mHandGestures = make_unique<HandGestureController>(this, &mSkeletonController->GetSkeleton());
+	}
 }
 
 DesktopViewer::~DesktopViewer()
@@ -159,7 +172,8 @@ void DesktopViewer::Update()
 	if (mArCameraSet)
 		mArCameraSet->PrepareForRendering(StereoChannel::Mono);
 
-	mSkeletonController.Update();
+	if (mSkeletonController)
+		mSkeletonController->Update();
 
 	mWindow->update(true);
 }
@@ -351,7 +365,8 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 		if (mXrGesturePush)
 			root->InjectGesture(mXrGesturePush);
 
-		mHandGestures->InjectInto(root);
+		if (mHandGestures)
+			mHandGestures->InjectInto(root);
 	}
 
 	if (mArCameraSet)

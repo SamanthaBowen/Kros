@@ -1,0 +1,121 @@
+#include <algorithm>
+#include <iostream>
+#include <boost/asio.hpp>
+#include <boost/asio/ssl.hpp>
+
+#include <botan/bcrypt.h>
+#include <botan/auto_rng.h>
+#include <botan/secmem.h>
+
+#include <Unicorn/Utils/Math/Pose.hpp>
+
+#include "Unicorn/InternalTools/RemoteSkeleton/Frame.hpp"
+#include "LeapMotionV2.hpp"
+#include "Stream.hpp"
+
+using namespace std;
+using namespace boost::asio;
+using namespace Botan;
+using namespace Unicorn::Utils::Math;
+using namespace Unicorn::InternalTools::RemoteSkeleton;
+
+template <typename CharT, typename Traits = char_traits<CharT>>
+using secure_basic_string = basic_string<CharT, Traits, secure_allocator<CharT>>;
+
+using secure_string = secure_basic_string<char>;
+
+template <typename Stream>
+void HandleStream(Stream &stream, const string &passwordHashed)
+{
+	LeapMotionV2 leapMotion;
+
+	if (check_bcrypt(ReadString(stream), passwordHashed))
+	{
+		cout << "Passphrase correct." << endl;
+		Write(stream, "OK");
+	}
+	else
+	{
+		cout << "PASSPHRASE INCORRECT!" << endl;
+		Write(stream, "NO");
+		return;
+	}
+
+	try
+	{
+		Frame frame;
+
+		while (ReadBool(stream))
+		{
+			leapMotion.Update(frame);
+
+			stream.write_some(const_buffer(&frame, sizeof(frame)));
+		}
+	}
+	catch (const boost::system::system_error &ex)
+	{
+		cout << ex.what() << endl;
+		return;
+	}
+}
+
+int main()
+{
+	cout << "Tangler Server C++" << endl;
+	cout << "sizeof(Frame) == " << sizeof(Frame) << endl;
+
+	string serverAddress;
+
+	cout << "Server Address: " << flush;
+	cin >> serverAddress;
+
+	cout << "Passphrase: " << flush;
+
+	string passphraseHashed;
+
+	{
+		string passphrase;
+		AutoSeeded_RNG rng;
+
+		cin >> passphrase;
+		passphraseHashed = generate_bcrypt(passphrase, rng);
+
+		fill(passphrase.begin(), passphrase.end(), '\0');
+	}
+
+	cout << "Listening..." << endl;
+
+	io_context ioctx;
+	ip::tcp::endpoint serverEndpoint(ip::make_address(serverAddress), 60740);
+	ssl::context sslctx(ssl::context::method::tls);
+
+	sslctx.set_options
+	(
+		ssl::context::default_workarounds |
+		ssl::context::no_sslv2 | ssl::context::no_sslv3 |
+		ssl::context::no_tlsv1 | ssl::context::no_tlsv1_1
+	);
+
+	sslctx.set_password_callback
+	(
+		[](size_t maxLength, ssl::context::password_purpose purpose)
+		{
+			return "NotSecure";
+		}
+	);
+
+	sslctx.use_certificate_chain_file("tls/Public.crt");
+	sslctx.use_private_key_file("tls/Private.key", ssl::context::pem);
+
+	ip::tcp::acceptor acceptor(ioctx, serverEndpoint);
+	ssl::stream<ip::tcp::socket> stream(ip::tcp::socket(ioctx), sslctx);
+	stream.set_verify_mode(ssl::verify_none);
+
+	acceptor.accept(stream.next_layer());
+	stream.next_layer().set_option(ip::tcp::no_delay(true));
+	stream.handshake(ssl::stream_base::handshake_type::server);
+
+	HandleStream(stream, passphraseHashed);
+
+	return EXIT_SUCCESS;
+}

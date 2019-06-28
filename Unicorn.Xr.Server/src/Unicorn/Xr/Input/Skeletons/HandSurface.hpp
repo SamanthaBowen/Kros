@@ -12,11 +12,11 @@ namespace Unicorn::Xr::Input::Skeletons
 		public:
 			EndSite Center;
 
-			std::shared_ptr<Aux::Input::State<const boost::qvm::vec<Geometry::Length, 2>>> GetSizeState() const;
-			void SetSizeState(std::shared_ptr<Aux::Input::State<const boost::qvm::vec<Geometry::Length, 2>>> sizeState);
+			// TODO: std::shared_ptr<Aux::Input::State<const boost::qvm::vec<Geometry::Length, 2>>> GetSizeState() const;
+			// TODO: void SetSizeState(std::shared_ptr<Aux::Input::State<const boost::qvm::vec<Geometry::Length, 2>>> sizeState);
 			// TODO: Curvature States?
 		private:
-			std::shared_ptr<Aux::Input::State<const boost::qvm::vec<Geometry::Length, 2>>> mSizeState;
+			// TODO: std::shared_ptr<Aux::Input::State<const boost::qvm::vec<Geometry::Length, 2>>> mSizeState;
 			// TODO: mAutoSizeState;
 			// TODO: mWidthState? mHeightState? Construct SizeState in GetSizeState?
 	};

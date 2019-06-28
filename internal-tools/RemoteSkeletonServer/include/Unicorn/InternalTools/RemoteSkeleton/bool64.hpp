@@ -20,7 +20,7 @@ namespace Unicorn::InternalTools::RemoteSkeleton
 			uint64_t mValue;
 	};
 
-	static_assert(std::is_standard_layout_v<bool64> and sizeof(bool64) == sizeof(uint64_t));
+	static_assert(std::is_standard_layout<bool64>::value and sizeof(bool64) == sizeof(uint64_t));
 }
 
 #endif

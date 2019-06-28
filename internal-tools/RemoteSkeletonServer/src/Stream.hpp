@@ -66,26 +66,57 @@ void Write(Stream &stream, bool value)
 	stream.write_some(boost::asio::const_buffer(&valueU8, sizeof(valueU8)));
 }
 
+#if __cplusplus >= 201703L
+	#ifndef UNICORN_USING_CPP_LEAST2017
+	#define UNICORN_USING_CPP_LEAST2017
+	#endif
+#endif
+
 template <typename Stream>
 std::string ReadString(Stream &stream)
 {
-	std::string value(ReadLeb128(stream), '\0');
-	stream.read_some(boost::asio::mutable_buffer(value.data(), value.length()));
-	
-	return value;
+	#ifdef UNICORN_USING_CPP_LEAST2017
+		std::string value(ReadLeb128(stream), '\0');
+		stream.read_some(boost::asio::mutable_buffer(value.data(), value.size()));
+
+		return value;
+	#else
+		std::vector<char> value(ReadLeb128(stream), '\0');
+		stream.read_some(boost::asio::mutable_buffer(value.data(), value.size()));
+
+		return std::string(value.begin(), value.end());
+	#endif
 }
 
+#ifdef UNICORN_USING_CPP_LEAST2017
 template <typename Stream>
 void Write(Stream &stream, std::string_view value)
 {
 	WriteLeb128(stream, value.length());
-	stream.write_some(boost::asio::const_buffer(value.data(), value.length()));
+	stream.write_some(boost::asio::const_buffer(value.data(), value.size()));
 }
+#else
+template <typename Stream>
+void Write(Stream &stream, const std::string &value)
+{
+	WriteLeb128(stream, value.length());
+	stream.write_some(boost::asio::const_buffer(value.data(), value.size()));
+}
+#endif
 
+#ifdef UNICORN_USING_CPP_LEAST2017
 template <typename Stream, size_t N>
 void Write(Stream &stream, const char (&value)[N])
 {
 	Write(stream, std::string_view(value));
 }
+#else
+template <typename Stream, size_t N>
+void Write(Stream &stream, const char (&value)[N])
+{
+	WriteLeb128(stream, N);
+	stream.write_some(boost::asio::const_buffer(value, N));
+}
+#endif
 
 #endif

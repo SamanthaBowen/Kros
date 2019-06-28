@@ -4,7 +4,6 @@
 
 using namespace std;
 using namespace boost::qvm;
-using namespace Unicorn::Utils::Math;
 using namespace Unicorn::InternalTools::RemoteSkeleton;
 
 LeapMotionV2::LeapMotionV2() :

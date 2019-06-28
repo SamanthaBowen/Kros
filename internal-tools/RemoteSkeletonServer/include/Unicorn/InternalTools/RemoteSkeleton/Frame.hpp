@@ -1,8 +1,7 @@
 #ifndef Unicorn_InternalTools_RemoteSkeleton_Frame_hpp
 #define Unicorn_InternalTools_RemoteSkeleton_Frame_hpp
 
-#include <Unicorn/Utils/Math/Pose.hpp>
-
+#include "Pose.hpp"
 #include "Arm.hpp"
 
 namespace Unicorn::InternalTools::RemoteSkeleton
@@ -15,18 +14,10 @@ namespace Unicorn::InternalTools::RemoteSkeleton
 
 	static_assert
 	(
-		std::is_standard_layout_v<Frame> and
+		std::is_standard_layout<Frame>::value and
 		sizeof(Frame) ==
 			sizeof(Arm) +
 			sizeof(Arm)
-	);
-
-	static_assert
-	(
-		std::is_standard_layout_v<Unicorn::Utils::Math::Pose> and
-		sizeof(Unicorn::Utils::Math::Pose) ==
-			3*sizeof(double) +
-			4*sizeof(double)
 	);
 }
 

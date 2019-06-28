@@ -10,6 +10,10 @@
 #define UNICORN_USING_LIBCPP false
 #endif
 
+#if __cplusplus >= 201703L
+#define UNICORN_USING_CPP_LEAST2017
+#endif
+
 // Boost
 #if UNICORN_USING_LIBCPP
 #define BOOST_NO_AUTO_PTR

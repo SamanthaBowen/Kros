@@ -7,16 +7,15 @@
 #include <botan/auto_rng.h>
 #include <botan/secmem.h>
 
-#include <Unicorn/Utils/Math/Pose.hpp>
-
+#include "Unicorn/InternalTools/RemoteSkeleton/Pose.hpp"
 #include "Unicorn/InternalTools/RemoteSkeleton/Frame.hpp"
+
 #include "LeapMotionV2.hpp"
 #include "Stream.hpp"
 
 using namespace std;
 using namespace boost::asio;
 using namespace Botan;
-using namespace Unicorn::Utils::Math;
 using namespace Unicorn::InternalTools::RemoteSkeleton;
 
 template <typename CharT, typename Traits = char_traits<CharT>>

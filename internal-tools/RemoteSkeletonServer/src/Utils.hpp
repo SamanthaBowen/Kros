@@ -2,20 +2,37 @@
 #define Unicorn_Sdk_Simulator_Controllers_detail_LeapV2Convert_hpp
 
 // TODO: Don't have two copies of this file in the Unicorn project.
+// TODO: WARNING: THIS DOES NOT USE UNITS.
+
+#if __cplusplus >= 201703L
+	#ifndef UNICORN_USING_CPP_LEAST2017
+	#define UNICORN_USING_CPP_LEAST2017
+	#endif
+#endif
 
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/mat_access.hpp>
+#include <boost/qvm/quat_access.hpp>
+#include <boost/qvm/quat_operations.hpp>
 #include <boost/units/systems/si/prefixes.hpp>
+
+#include <Leap.h>
+
+#include "Unicorn/InternalTools/RemoteSkeleton/Pose.hpp"
+
+#ifdef UNICORN_USING_CPP_LEAST2017
 #include <boost/units/systems/si/length.hpp>
 #include <boost/units/systems/si/time.hpp>
 #include <boost/units/systems/si/velocity.hpp>
-#include <Leap.h>
+#endif
 
 enum class Handedness
 {
 	LeftHanded,
 	RightHanded
 };
+
+using Length = Unicorn::InternalTools::RemoteSkeleton::Pose::Length;
 
 inline boost::qvm::mat<double, 4, 4> ToBoostQvm(const Leap::Matrix &leap)
 {
@@ -32,15 +49,20 @@ inline boost::qvm::mat<double, 4, 4> ToBoostQvm(const Leap::Matrix &leap)
 		};
 }
 
-inline boost::units::quantity<boost::units::si::length> FromLeapToXrLength(float leap)
+inline Length FromLeapToXrLength(float leap)
 {
+	#ifdef UNICORN_USING_CPP_LEAST2017
 	return
-		boost::units::quantity<boost::units::si::length>
+		Length
 		(
 			leap * boost::units::si::milli * boost::units::si::meters
 		);
+	#else
+		return leap * 1/1000.0;
+	#endif
 }
 
+#ifdef UNICORN_USING_CPP_LEAST2017
 inline boost::units::quantity<boost::units::si::velocity> FromLeapToXrVelocity(float leap)
 {
 	return
@@ -49,9 +71,10 @@ inline boost::units::quantity<boost::units::si::velocity> FromLeapToXrVelocity(f
 			leap * boost::units::si::milli * boost::units::si::meters / boost::units::si::second
 		);
 }
+#endif
 
 inline
-boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3>
+boost::qvm::vec<Length, 3>
 ToXrPosition(const Leap::Vector &leap)
 {
 	return
@@ -62,6 +85,7 @@ ToXrPosition(const Leap::Vector &leap)
 		};
 }
 
+#ifdef UNICORN_USING_CPP_LEAST2017
 inline
 boost::qvm::vec<boost::units::quantity<boost::units::si::velocity>, 3>
 ToXrVelocity(const Leap::Vector &leap)
@@ -73,6 +97,7 @@ ToXrVelocity(const Leap::Vector &leap)
 			FromLeapToXrVelocity(leap.z)
 		};
 }
+#endif
 
 /*
 	Rotation Matrix to Quaternion

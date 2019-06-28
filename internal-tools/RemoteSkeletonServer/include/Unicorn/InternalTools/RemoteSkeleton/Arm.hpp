@@ -1,17 +1,16 @@
 #ifndef Unicorn_InternalTools_RemoteSkeleton_Arm_hpp
 #define Unicorn_InternalTools_RemoteSkeleton_Arm_hpp
 
-#include <Unicorn/Utils/Math/Pose.hpp>
-
 #include "bool64.hpp"
+#include "Pose.hpp"
 #include "Hand.hpp"
 
 namespace Unicorn::InternalTools::RemoteSkeleton
 {
 	struct Arm
 	{
-		Unicorn::Utils::Math::Pose Elbow;
-		Unicorn::Utils::Math::Pose Wrist;
+		Pose Elbow;
+		Pose Wrist;
 		Hand Hand_;
 		bool64 IsValid;
 
@@ -20,10 +19,10 @@ namespace Unicorn::InternalTools::RemoteSkeleton
 
 	static_assert
 	(
-		std::is_standard_layout_v<Arm> and
+		std::is_standard_layout<Arm>::value and
 		sizeof(Arm) ==
-			sizeof(Unicorn::Utils::Math::Pose) +
-			sizeof(Unicorn::Utils::Math::Pose) +
+			sizeof(Pose) +
+			sizeof(Pose) +
 			sizeof(Hand) +
 			sizeof(uint64_t)
 	);

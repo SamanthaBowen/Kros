@@ -1,24 +1,24 @@
 #ifndef Unicorn_InternalTools_RemoteSkeleton_Finger_hpp
 #define Unicorn_InternalTools_RemoteSkeleton_Finger_hpp
 
-#include <Unicorn/Utils/Math/Pose.hpp>
+#include "Pose.hpp"
 
 namespace Unicorn::InternalTools::RemoteSkeleton
 {
 	struct Finger
 	{
-		Unicorn::Utils::Math::Pose Cmc;
-		Unicorn::Utils::Math::Pose Mcp;
-		Unicorn::Utils::Math::Pose Pip;
-		Unicorn::Utils::Math::Pose Dip;
-		Unicorn::Utils::Math::Pose Tip;
+		Pose Cmc;
+		Pose Mcp;
+		Pose Pip;
+		Pose Dip;
+		Pose Tip;
 	};
 
 	static_assert
 	(
-		std::is_standard_layout_v<Finger> and
+		std::is_standard_layout<Finger>::value and
 		sizeof(Finger) ==
-			5*sizeof(Unicorn::Utils::Math::Pose)
+			5*sizeof(Pose)
 	);
 }
 

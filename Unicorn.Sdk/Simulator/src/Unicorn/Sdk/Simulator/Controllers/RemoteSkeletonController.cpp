@@ -122,11 +122,6 @@ namespace
 		endSite.GetSpaceOrigin()->UpdateNull();
 	}
 
-	void Clear(Bone &bone)
-	{
-		bone.GetMidpointSpaceOrigin()->UpdateNull();
-	}
-
 	void Clear(HandSurface &handSurface)
 	{
 		Clear(handSurface.Center);
@@ -135,30 +130,30 @@ namespace
 	void Clear(Thumb &thumb)
 	{
 		Clear(thumb.Cmc);
-		Clear(thumb.Metacarpal);
+		//Clear(thumb.Metacarpal);
 		Clear(thumb.Mcp);
-		Clear(thumb.ProximalPhalanx);
+		//Clear(thumb.ProximalPhalanx);
 		Clear(thumb.Ip);
-		Clear(thumb.DistalPhalanx);
+		//Clear(thumb.DistalPhalanx);
 		Clear(thumb.Tip);
 	}
 
 	void Clear(Finger &finger)
 	{
 		Clear(finger.Cmc);
-		Clear(finger.Metacarpal);
+		//Clear(finger.Metacarpal);
 		Clear(finger.Mcp);
-		Clear(finger.ProximalPhalanx);
+		//Clear(finger.ProximalPhalanx);
 		Clear(finger.Pip);
-		Clear(finger.IntermediatePhalanx);
+		//Clear(finger.IntermediatePhalanx);
 		Clear(finger.Dip);
-		Clear(finger.DistalPhalanx);
+		//Clear(finger.DistalPhalanx);
 		Clear(finger.Tip);
 	}
 
 	void Clear(Hand &hand)
 	{
-		Clear(hand.Carpus);
+		//Clear(hand.Carpus);
 		Clear(hand.Palm);
 		Clear(hand.Back);
 		Clear(hand.Thumb);
@@ -172,7 +167,7 @@ namespace
 	{
 		Clear(arm.Shoulder);
 		Clear(arm.Elbow);
-		Clear(arm.Forearm);
+		//Clear(arm.Forearm);
 		Clear(arm.Wrist);
 		Clear(arm.Hand);
 	}

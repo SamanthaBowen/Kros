@@ -4,12 +4,6 @@
 // TODO: Don't have two copies of this file in the Unicorn project.
 // TODO: WARNING: THIS DOES NOT USE UNITS.
 
-#if __cplusplus >= 201703L
-	#ifndef UNICORN_USING_CPP_LEAST2017
-	#define UNICORN_USING_CPP_LEAST2017
-	#endif
-#endif
-
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/mat_access.hpp>
 #include <boost/qvm/quat_access.hpp>
@@ -20,7 +14,7 @@
 
 #include "Unicorn/InternalTools/RemoteSkeleton/Pose.hpp"
 
-#ifdef UNICORN_USING_CPP_LEAST2017
+#ifndef NO_UNICORN
 #include <boost/units/systems/si/length.hpp>
 #include <boost/units/systems/si/time.hpp>
 #include <boost/units/systems/si/velocity.hpp>
@@ -51,7 +45,7 @@ inline boost::qvm::mat<double, 4, 4> ToBoostQvm(const Leap::Matrix &leap)
 
 inline Length FromLeapToXrLength(float leap)
 {
-	#ifdef UNICORN_USING_CPP_LEAST2017
+	#ifndef NO_UNICORN
 	return
 		Length
 		(
@@ -62,7 +56,7 @@ inline Length FromLeapToXrLength(float leap)
 	#endif
 }
 
-#ifdef UNICORN_USING_CPP_LEAST2017
+#ifndef NO_UNICORN
 inline boost::units::quantity<boost::units::si::velocity> FromLeapToXrVelocity(float leap)
 {
 	return
@@ -85,7 +79,7 @@ ToXrPosition(const Leap::Vector &leap)
 		};
 }
 
-#ifdef UNICORN_USING_CPP_LEAST2017
+#ifndef NO_UNICORN
 inline
 boost::qvm::vec<boost::units::quantity<boost::units::si::velocity>, 3>
 ToXrVelocity(const Leap::Vector &leap)

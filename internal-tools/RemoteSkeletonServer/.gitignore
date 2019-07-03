@@ -1,7 +1,10 @@
 # Binary Output Files
 /Debug/
+/Debug Windows/
 /Release/
 
 # Crypto Files
 /tls/
-/Debug Windows/
+
+# External
+/external/

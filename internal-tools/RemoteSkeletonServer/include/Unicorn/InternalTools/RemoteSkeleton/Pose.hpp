@@ -1,13 +1,7 @@
 #ifndef Unicorn_InternalTools_RemoteSkeleton_Pose_hpp
 #define Unicorn_InternalTools_RemoteSkeleton_Pose_hpp
 
-#if __cplusplus >= 201703L
-	#ifndef UNICORN_USING_CPP_LEAST2017
-	#define UNICORN_USING_CPP_LEAST2017
-	#endif
-#endif
-
-#ifdef UNICORN_USING_CPP_LEAST2017
+#ifndef NO_UNICORN
 #include <Unicorn/Utils/Math/Pose.hpp>
 #else
 #include <boost/qvm/vec.hpp>
@@ -18,7 +12,7 @@
 
 namespace Unicorn::InternalTools::RemoteSkeleton
 {
-	#ifdef UNICORN_USING_CPP_LEAST2017
+	#ifndef NO_UNICORN
 	using Pose = Unicorn::Utils::Math::Pose;
 	#else
 	struct Pose

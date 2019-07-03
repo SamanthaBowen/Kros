@@ -19,3 +19,6 @@
 [submodule "external/libancillary"]
 	path = external/libancillary
 	url = https://github.com/mhaberler/libancillary.git
+[submodule "external/botan"]
+	path = external/botan
+	url = https://github.com/randombit/botan.git

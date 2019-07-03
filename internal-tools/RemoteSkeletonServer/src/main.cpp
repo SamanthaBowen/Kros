@@ -3,9 +3,11 @@
 #include <boost/asio.hpp>
 #include <boost/asio/ssl.hpp>
 
+#ifdef USE_BOTAN
 #include <botan/bcrypt.h>
 #include <botan/auto_rng.h>
 #include <botan/secmem.h>
+#endif
 
 #include "Unicorn/InternalTools/RemoteSkeleton/Pose.hpp"
 #include "Unicorn/InternalTools/RemoteSkeleton/Frame.hpp"
@@ -15,20 +17,47 @@
 
 using namespace std;
 using namespace boost::asio;
-using namespace Botan;
 using namespace Unicorn::InternalTools::RemoteSkeleton;
+
+#ifdef USE_BOTAN
+using namespace Botan;
 
 template <typename CharT, typename Traits = char_traits<CharT>>
 using secure_basic_string = basic_string<CharT, Traits, secure_allocator<CharT>>;
 
 using secure_string = secure_basic_string<char>;
 
+string Hash(const string &passphrase)
+{
+	AutoSeeded_RNG rng;
+
+	return generate_bcrypt(passphrase, rng);
+}
+
+bool CheckString(const string &passphraseAttempt, const string &passphraseHashed)
+{
+	return check_bcrypt(ReadString(stream), passwordHashed);
+}
+#else
+#warning "When Botan is not used, passphrase is definately stored in memory plaintext."
+
+const string &Hash(const string &passphrase)
+{
+	return passphrase;
+}
+
+bool CheckString(const string &passphraseAttempt, const string &passphraseHashed)
+{
+	return passphraseAttempt == passphraseHashed;
+}
+#endif
+
 template <typename Stream>
 void HandleStream(Stream &stream, const string &passwordHashed)
 {
 	LeapMotionV2 leapMotion;
 
-	if (check_bcrypt(ReadString(stream), passwordHashed))
+	if (CheckString(ReadString(stream), passwordHashed))
 	{
 		cout << "Passphrase correct." << endl;
 		Write(stream, "OK");
@@ -74,11 +103,11 @@ int main()
 
 	{
 		string passphrase;
-		AutoSeeded_RNG rng;
-
 		cin >> passphrase;
-		passphraseHashed = generate_bcrypt(passphrase, rng);
 
+		passphraseHashed = Hash(passphrase);
+
+		// Note: This still reveals length in memory.
 		fill(passphrase.begin(), passphrase.end(), '\0');
 	}
 

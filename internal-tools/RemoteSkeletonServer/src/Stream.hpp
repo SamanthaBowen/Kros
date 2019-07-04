@@ -114,8 +114,8 @@ void Write(Stream &stream, const char (&value)[N])
 template <typename Stream, size_t N>
 void Write(Stream &stream, const char (&value)[N])
 {
-	WriteLeb128(stream, N);
-	stream.write_some(boost::asio::const_buffer(value, N));
+	WriteLeb128(stream, N - 1);
+	stream.write_some(boost::asio::const_buffer(value, N - 1));
 }
 #endif
 

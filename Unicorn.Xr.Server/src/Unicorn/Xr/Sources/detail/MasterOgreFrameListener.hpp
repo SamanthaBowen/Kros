@@ -27,7 +27,10 @@ namespace Unicorn::Xr::Sources
 				std::unordered_set<Ogre::FrameListener *> mListeners;
 				std::unordered_set<Ogre::FrameListener *> mAddedListeners;
 				std::unordered_set<Ogre::FrameListener *> mRemovedListeners;
-				// TODO: Mutex lock.
+				/*
+					TODO: Mutex lock. Something like a mutex but with no cost
+					as long as no listeners are being added or removed?
+				*/
 
 				MasterOgreFrameListener();
 

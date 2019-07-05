@@ -2,6 +2,7 @@
 #define Unicorn_Utils_array_proxy_hpp
 
 #include <cstddef>
+#include <stdexcept>
 
 namespace Unicorn::Utils
 {
@@ -23,13 +24,13 @@ namespace Unicorn::Utils
 
 			constexpr operator array_view<T>() const;
 
-			// TODO: Finish
-
+			constexpr T &at(size_t index) const;
 			constexpr T &operator[](size_t index) const;
 			constexpr T &front() const;
 			constexpr T &back() const;
 			constexpr T *data() const;
 
+			// TODO: Finish
 			constexpr T *begin() const;
 			constexpr T *end() const;
 			constexpr T *cbegin() const;
@@ -79,6 +80,15 @@ namespace Unicorn::Utils
 	constexpr array_proxy<T>::operator array_view<T>() const
 	{
 		return array_view<T>(mData, mSize);
+	}
+
+	template <typename T>
+	constexpr T &array_proxy<T>::at(size_t index) const
+	{
+		if (0 <= index and index < mSize)
+			return mData[index];
+		else
+			throw std::out_of_range("Unicorn::Utils::array_proxy index out of range");
 	}
 
 	template <typename T>

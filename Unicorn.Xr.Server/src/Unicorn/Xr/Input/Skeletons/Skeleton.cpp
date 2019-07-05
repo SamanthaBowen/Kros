@@ -15,7 +15,7 @@ using namespace Unicorn::Xr::Sources;
 /*
 shared_ptr<State<const Space>> Skeleton::CreateState(const shared_ptr<SpaceOrigin> &spaceOrigin)
 {
-	// TODO: class CurrentSpaceState
+	// TODO: class CurrentSpaceState, or SpaceRelationState?
 	return
 		make_shared<SourceState<const Space>>
 		(
@@ -36,17 +36,17 @@ void Skeleton::ConnectChain(Site& node0)
 void Skeleton::ConnectChain(Joint& node0, Bone& node1)
 {
 	node0.SetBone(&node1);
-	node1.SetSite0(&node0);
+	node1.SetHead(&node0);
 }
 
 void Skeleton::ConnectChain(Bone& node0, Joint& node1)
 {
-	node0.SetSite1(&node1);
+	node0.SetTail(&node1);
 }
 
 void Skeleton::ConnectChain(Bone& node0, EndSite& node1)
 {
-	node0.SetSite1(&node1);
+	node0.SetTail(&node1);
 }
 
 void Skeleton::ConnectTree(Bone& root, Site& branch)

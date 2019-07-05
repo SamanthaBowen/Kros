@@ -20,7 +20,7 @@ namespace Unicorn::Xr::detail::Parts
 
 			const Geometry::Size &GetSize() const;
 			void SetSize(const Geometry::Size &size);
-			// TODO: ? void SetSize(double width, double height, double depth);
+			void SetSize(Geometry::Length width, Geometry::Length height, Geometry::Length depth);
 			detail::Material GetMaterial() const;
 			void SetMaterial(detail::Material material);
 		protected:
@@ -37,12 +37,10 @@ namespace Unicorn::Xr::detail::Parts
 		return mSize;
 	}
 
-	/* TODO: ?
-	inline void InsideOutCube::SetSize(double width, double height, double depth)
+	inline void InsideOutCube::SetSize(Geometry::Length width, Geometry::Length height, Geometry::Length depth)
 	{
-		SetSize(boost::qvm::vec<double, 3>{width, height, depth});
+		SetSize(boost::qvm::vec<Geometry::Length, 3>{width, height, depth});
 	}
-	*/
 
 	inline detail::Material InsideOutCube::GetMaterial() const
 	{

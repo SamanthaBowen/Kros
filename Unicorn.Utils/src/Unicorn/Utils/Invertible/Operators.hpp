@@ -135,7 +135,7 @@ namespace Unicorn::Utils
 		}
 	};
 
-	// TODO: logical_and, logical_or
+	// TODO: logical_and, logical_or; but they are not reversible in half of cases
 
 	template <typename T>
 	add(T term) -> add<T>;

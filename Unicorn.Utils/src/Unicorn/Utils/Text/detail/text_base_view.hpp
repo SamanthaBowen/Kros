@@ -1,0 +1,103 @@
+#ifndef Unicorn_Utils_Text_detail_text_base_view_hpp
+#define Unicorn_Utils_Text_detail_text_base_view_hpp
+
+#include <iostream>
+#include <utility>
+
+namespace Unicorn::Utils::Text::detail
+{
+	// TODO: Document
+	template <typename Char>
+	class text_base_view
+	{
+		protected:
+			std::basic_string_view<Char> mData;
+		public:
+			using size_type = typename std::basic_string_view<Char>::size_type;
+			using value_type = typename std::basic_string_view<Char>::value_type;
+
+			template <typename Stream>
+			friend auto operator<<(Stream &stream, const text_base_view<Char> &text)
+				-> decltype(stream << std::declval<std::basic_string_view<Char>>())
+			{
+				return stream << text.mData;
+			}
+
+			constexpr text_base_view() = default;
+			constexpr text_base_view(const text_base_view &obj) = default;
+			constexpr text_base_view(const std::basic_string_view<Char> &other);
+
+			constexpr explicit text_base_view(const value_type *data);
+			constexpr text_base_view(const value_type *data, size_type count);
+
+			operator const std::basic_string_view<Char> &() const
+			{
+				return mData;
+			}
+
+			operator std::basic_string_view<Char> &()
+			{
+				return mData;
+			}
+
+			bool operator ==(const text_base_view<Char> &rhs) const
+			{
+				return mData == rhs.mData;
+			}
+
+			bool operator !=(const text_base_view<Char> &rhs) const
+			{
+				return mData != rhs.mData;
+			}
+
+			bool operator <(const text_base_view<Char> &rhs) const
+			{
+				return mData < rhs.mData;
+			}
+
+			bool operator >(const text_base_view<Char> &rhs) const
+			{
+				return mData > rhs.mData;
+			}
+
+			bool operator <=(const text_base_view<Char> &rhs) const
+			{
+				return mData <= rhs.mData;
+			}
+
+			bool operator >=(const text_base_view<Char> &rhs) const
+			{
+				return mData >= rhs.mData;
+			}
+
+			text_base_view &operator =(const text_base_view &rhs) = default;
+			text_base_view &operator =(text_base_view &&rhs) = default;
+
+			size_t hash_code() const
+			{
+				return std::hash<std::basic_string_view<Char>>()(mData);
+			}
+
+			// TODO: Other Functions
+	};
+
+	template <typename Char>
+	inline constexpr text_base_view<Char>::text_base_view(const std::basic_string_view<Char> &other) :
+		mData(other)
+	{
+	}
+
+	template <typename Char>
+	inline constexpr text_base_view<Char>::text_base_view(const value_type *data) :
+		mData(data)
+	{
+	}
+
+	template <typename Char>
+	inline constexpr text_base_view<Char>::text_base_view(const value_type *data, size_type count) :
+		mData(data, count)
+	{
+	}
+}
+
+#endif

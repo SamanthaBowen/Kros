@@ -119,6 +119,8 @@ DesktopViewer::DesktopViewer
 
 	InitializeOgre();
 
+	//mSkeletonController = make_unique<LeapMotionV2>();
+
 	string remoteServerAddress;
 	string remotePassphrase;
 
@@ -131,6 +133,10 @@ DesktopViewer::DesktopViewer
 		cin >> remotePassphrase;
 
 		mSkeletonController = make_unique<RemoteSkeletonController>(remoteServerAddress, remotePassphrase);
+	}
+
+	if (mSkeletonController)
+	{
 		mSkeletonController->SetOrigin(GetSpace().OffsetBy(Pose(0.0*m, 0.0*m, -0.5*Human::ThumbTipReach::cRoughAvg)));
 		AddChild(make_unique<SkeletonOverlay>(&mSkeletonController->GetSkeleton()));
 		mHandGestures = make_unique<HandGestureController>(this, &mSkeletonController->GetSkeleton());

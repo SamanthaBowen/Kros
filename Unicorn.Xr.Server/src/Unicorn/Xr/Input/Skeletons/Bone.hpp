@@ -18,25 +18,25 @@ namespace Unicorn::Xr::Input::Skeletons
 
 		public:
 			Bone();
-			Bone(Site *site0);
+			Bone(Site *head);
 
-			Site *GetTailSite();
+			Site *GetTail();
 
 			Geometry::Space GetMidpointSpace() const;
 			std::shared_ptr<Geometry::SpaceOrigin> GetMidpointSpaceOrigin();
 			std::shared_ptr<Aux::Input::State<const Geometry::Length>> GetLengthState() const;
 			void SetLengthState(std::shared_ptr<Aux::Input::State<const Geometry::Length>> lengthState);
 		private:
-			Site *mSite0;
-			Site *mSite1;
+			Site *mHead;
+			Site *mTail;
 
 			std::shared_ptr<Geometry::SpaceOrigin> mAutoMidpointSpaceOrigin;
 			std::shared_ptr<Geometry::SpaceOrigin> mMidpointSpaceOrigin;
 			std::shared_ptr<Aux::Input::StorageState<Geometry::Length>> mAutoLengthState;
 			std::shared_ptr<Aux::Input::State<const Geometry::Length>> mLengthState;
 
-			void SetSite0(Site *site0);
-			void SetSite1(Site *site1);
+			void SetHead(Site *head);
+			void SetTail(Site *tail);
 			void ConnectBranch(Site *branch);
 
 			void UpdateAutoStates();

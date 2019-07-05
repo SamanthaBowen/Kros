@@ -78,7 +78,7 @@ namespace Unicorn::Utils::Text::detail
 			{
 			}
 
-			text_base(const value_type *s, size_t count) :
+			text_base(const value_type *s, size_type count) :
 				mData(s, count)
 			{
 			}

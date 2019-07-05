@@ -123,7 +123,7 @@ namespace Unicorn::Xr
 			*/
 			Entity *GetParent() const;
 
-			// TODO: Make this function private.
+			// TODO: Make this function private (or protected?).
 			/*!
 				\brief Set this entity's parent entity.
 

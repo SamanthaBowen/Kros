@@ -22,7 +22,10 @@ namespace Unicorn::Utils
 		return op;
 	}
 
-	// TODO: Logical Not
+	inline constexpr std::logical_not<void> inverse(std::logical_not<void> op)
+	{
+		return op;
+	}
 
 	template <typename Op0, typename Op1>
 	inline constexpr auto inverse(detail::mutliop_impl<Op0, Op1> op)

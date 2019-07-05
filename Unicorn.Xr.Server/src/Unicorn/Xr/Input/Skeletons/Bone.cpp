@@ -14,9 +14,9 @@ Bone::Bone() :
 {
 }
 
-Bone::Bone(Site *site0) :
-	mSite0(site0),
-	mSite1(nullptr),
+Bone::Bone(Site *head) :
+	mHead(head),
+	mTail(nullptr),
 	mAutoMidpointSpaceOrigin(make_shared<SpaceOrigin>()),
 	mMidpointSpaceOrigin(make_shared<SpaceOrigin>()),
 	mAutoLengthState(make_shared<StorageState<Length>>()),
@@ -25,10 +25,9 @@ Bone::Bone(Site *site0) :
 	mMidpointSpaceOrigin->Update(mAutoMidpointSpaceOrigin, SpaceRelation::GetIdentity());
 }
 
-Site *Bone::GetTailSite()
+Site *Bone::GetTail()
 {
-	// TODO: Rename mSite1 to mTailSite.
-	return mSite1;
+	return mTail;
 }
 
 Space Bone::GetMidpointSpace() const
@@ -51,19 +50,20 @@ void Bone::SetLengthState(shared_ptr<State<const Length>> lengthState)
 	mLengthState = lengthState;
 }
 
-void Bone::SetSite0(Site *site0)
+void Bone::SetHead(Site *head)
 {
-	mSite0 = site0;
+	mHead = head;
 }
 
-void Bone::SetSite1(Site *site1)
+void Bone::SetTail(Site *tail)
 {
-	mSite1 = site1;
-	ConnectBranch(site1);
+	mTail = tail;
+	ConnectBranch(tail);
 
-	mSite0->GetSpace().AddRelationChangedHandler
+	// TODO: Shouldn't this be Tail relative to Head, not Head releative to Tail?
+	mHead->GetSpace().AddRelationChangedHandler
 	(
-		mSite1->GetSpace(),
+		mTail->GetSpace(),
 		bind(&Bone::UpdateAutoStates, this)
 	);
 
@@ -72,26 +72,26 @@ void Bone::SetSite1(Site *site1)
 
 void Bone::ConnectBranch(Site *branch)
 {
-	if (!mSite0)
-		throw invalid_argument("Bone needs a first site in order to connect branches.");
+	if (!mHead)
+		throw invalid_argument("Bone needs a head site in order to connect branches.");
 
-	branch->GetSpaceOrigin()->Update(mSite0->GetSpace(), SpaceRelation::GetIdentity());
+	branch->GetSpaceOrigin()->Update(mHead->GetSpace(), SpaceRelation::GetIdentity());
 }
 
 void Bone::UpdateAutoStates()
 {
-	const auto site0Space = mSite0->GetSpace();
-	const auto site1Pose = mSite1->GetSpace().RelativeTo(site0Space).GetPose();
+	const auto headSpace = mHead->GetSpace();
+	const auto tailPose = mTail->GetSpace().RelativeTo(headSpace).GetPose();
 
-	if (site1Pose)
+	if (tailPose)
 	{
-		auto midpointPose = *site1Pose;
-		midpointPose.Position = site1Pose->Position/2;
+		auto midpointPose = *tailPose;
+		midpointPose.Position = tailPose->Position/2;
 
-		// TODO: Site0 should rotate too.
-		mAutoMidpointSpaceOrigin->Update(site0Space, SpaceRelation::GetStaticRelation(midpointPose));
-		mAutoLengthState->SetValue(mag(site1Pose->Position));
+		// TODO: Head should rotate too.
+		mAutoMidpointSpaceOrigin->Update(headSpace, SpaceRelation::GetStaticRelation(midpointPose));
+		mAutoLengthState->SetValue(mag(tailPose->Position));
 	}
 	else
-		mAutoMidpointSpaceOrigin->Update(site0Space, SpaceRelation::GetNoRelation());
+		mAutoMidpointSpaceOrigin->Update(headSpace, SpaceRelation::GetNoRelation());
 }

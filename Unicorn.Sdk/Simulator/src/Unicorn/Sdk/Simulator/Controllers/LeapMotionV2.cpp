@@ -111,7 +111,7 @@ namespace
 			SpaceRelation::GetDynamicRelation(Pose(nextSitePosition, orientation));
 
 		unicorn.GetMidpointSpaceOrigin()->Update(skeletonSpace, midpointRelation);
-		unicorn.GetTailSite()->GetSpaceOrigin()->Update(skeletonSpace, nextSiteRelation);
+		unicorn.GetTail()->GetSpaceOrigin()->Update(skeletonSpace, nextSiteRelation);
 	}
 
 	void Translate(Skeleton &skeleton, Handedness handedness, Arm &arm, const Leap::Finger &leap, Thumb &unicorn)

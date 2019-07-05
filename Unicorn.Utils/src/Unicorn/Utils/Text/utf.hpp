@@ -11,6 +11,7 @@
 #include <boost/optional/optional.hpp>
 
 #include "segment_type.hpp"
+#include "utf_view.hpp"
 #include "detail/text_base.hpp"
 
 // TODO: Move all text stuff from Utils::Text to just Utils.
@@ -87,6 +88,7 @@ namespace Unicorn::Utils::Text
 			utf8(const utf8 &obj) = default;
 			utf8(utf8 &&obj) = default;
 
+			utf8(const utf8_view &other);			//!< \brief Copy Construct from UTF-8 String View
 			utf8(const std::string_view &data);		//!< \brief Copy Construct from Basic char String View (assumes each char is a UTF-8 code unit)
 			utf8(const std::string &data);			//!< \brief Copy Construct from Basic char String (assumes each char is a UTF-8 code unit)
 			utf8(std::string &&data);				//!< \brief Move Construct from Basic char String (assumes each char is a UTF-8 code unit)
@@ -173,6 +175,7 @@ namespace Unicorn::Utils::Text
 			utf16(const utf16 &obj) = default;
 			utf16(utf16 &&obj) = default;
 
+			utf16(const utf16_view &other);			//!< \brief Copy Construct from UTF-16 String View
 			utf16(const std::u16string_view &data);	//!< \brief Copy Construct from Basic char16_t String View (assumes each char16_t is a UTF-16 code unit)
 			utf16(const std::u16string &data);		//!< \brief Copy Construct from Basic char16_t String (assumes each char16_t is a UTF-16 code unit)
 			utf16(std::u16string &&data);			//!< \brief Move Construct from Basic char16_t String (assumes each char16_t is a UTF-16 code unit)
@@ -258,6 +261,7 @@ namespace Unicorn::Utils::Text
 			utf32(const utf32 &obj) = default;
 			utf32(utf32 &&obj) = default;
 
+			utf32(const utf32_view &other);			//!< \brief Copy Construct from UTF-32 String View
 			utf32(const std::u32string_view &data);	//!< \brief Move Construct from Basic char32_t String View (assumes each char32_t is a UTF-32 code unit)
 			utf32(const std::u32string &data);		//!< \brief Move Construct from Basic char32_t String (assumes each char32_t is a UTF-32 code unit)
 			utf32(std::u32string &&data);			//!< \brief Move Construct from Basic char32_t String (assumes each char32_t is a UTF-32 code unit)
@@ -388,6 +392,21 @@ namespace Unicorn::Utils::Text
 	{
 		lhs.mData += rhs;
 		return lhs;
+	}
+
+	inline utf8::utf8(const utf8_view &other) :
+		text_base(other)
+	{
+	}
+
+	inline utf16::utf16(const utf16_view &other) :
+		text_base(other)
+	{
+	}
+
+	inline utf32::utf32(const utf32_view &other) :
+		text_base(other)
+	{
 	}
 
 	inline utf8::utf8(const std::string_view &data) :

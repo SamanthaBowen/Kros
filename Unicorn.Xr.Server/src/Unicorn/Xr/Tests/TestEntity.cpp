@@ -28,18 +28,16 @@ using namespace Unicorn::Xr::Tests;
 TestEntity::TestEntity(int extra) :
 	MovableEntity("Test Entity")
 {
-	// TODO: Use unique_ptr.
-	AddChild(make_shared<Cube>(Material::Test));
+	AddChild(make_unique<Cube>(Material::Test));
 
 	if (extra > 0)
 	{
-		// TODO: Use unique_ptr.
-		shared_ptr<TestEntity> next = make_shared<TestEntity>(extra - 1);
+		auto next = make_unique<TestEntity>(extra - 1);
 
 		auto &&orientation = rotx_quat<double>( acos(-1.0)*2 * (1.0/64.0) );
 
 		next->SetPose(Pose(0*m, 2*m, 0*m, orientation));
 
-		AddChild(next);
+		AddChild(move(next));
 	}
 }

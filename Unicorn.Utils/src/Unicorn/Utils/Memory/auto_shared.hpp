@@ -5,6 +5,8 @@
 #include <memory>
 #include <stdexcept>
 
+// TODO: This file and class template should be deleted at some point.
+#if 0
 namespace Unicorn::Utils
 {
 	/*!
@@ -83,7 +85,6 @@ namespace Unicorn::Utils
 			{
 			}
 
-			// TODO: Rethink memory management of Entities in the XR Server.
 			~auto_shared()
 			{
 				if (mSharedSelf)
@@ -149,5 +150,6 @@ namespace Unicorn::Utils
 		return std::static_pointer_cast<T>(obj->yield_shared_from_this());
 	}
 }
+#endif
 
 #endif

@@ -316,8 +316,7 @@ shared_ptr<KeyButton> VirtualKeyboard::CreateKey(Component<void> component, floa
 	else
 		button = make_shared<KeyButton>(component.GetInfo().Name, "?", "?", "?", widthRatio, heightRatio);
 
-	Key &key = mKeys.emplace_back(button);
-	key.mComponent = component;
+	mKeys.emplace_back(button, component);
 
 	button->AddIsPressedChangedHandler
 	(

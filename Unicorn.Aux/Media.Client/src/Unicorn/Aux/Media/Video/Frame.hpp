@@ -28,7 +28,7 @@ namespace Unicorn::Aux::Media::Video
 			virtual Message *clone() && override;
 
 			const Utils::poly_flyweight<Format> &GetFormat() const;
-			// TODO: Map from Stereoscopic (and Free Viewpoint?) Channel to Buffer (e.g. Mono Buffer, Stereo Left Buffer)
+			// TODO: Map from Stereoscopic (and Free Viewpoint?) Channel to Image (e.g. Mono Image, Stereo Left Image)
 			Image &GetImage();
 			const Image &GetImage() const;
 		private:

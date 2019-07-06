@@ -35,9 +35,6 @@ namespace Unicorn::Aux::Input
 		friend class Input::Component;
 
 		public:
-			// TODO: Should this constructor exist?
-			Component(std::nullptr_t np);
-
 			bool operator==(const Component &rhs) const;
 			bool operator!=(const Component &rhs) const;
 			size_t hash_code() const;
@@ -59,9 +56,6 @@ namespace Unicorn::Aux::Input
 		friend class Input::Path;
 
 		public:
-			// TODO: Should this constructor exist?
-			Component(std::nullptr_t np);
-
 			template <typename U>
 			explicit Component(Component<U> other);
 		private:
@@ -70,17 +64,6 @@ namespace Unicorn::Aux::Input
 
 	template <typename T>
 	using StateComponent = Component<std::shared_ptr<State<T>>>;
-
-	inline Component<void>::Component(std::nullptr_t np) :
-		Component((const detail::ComponentImpl *)(np))
-	{
-	}
-
-	template <typename T>
-	inline Component<T>::Component(std::nullptr_t np) :
-		Component((const detail::ComponentImpl *)(np))
-	{
-	}
 
 	template <typename T>
 	inline Component<T>::Component(const detail::ComponentImpl *impl) :

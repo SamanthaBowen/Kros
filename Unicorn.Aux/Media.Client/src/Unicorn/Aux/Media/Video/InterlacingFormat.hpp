@@ -11,7 +11,7 @@ namespace Unicorn::Aux::Media::Video
 		public:
 			virtual ~InterlacingFormat() = default;
 
-			// TODO: _.Fields : list(struct { Position, BufferFormat })
+			// TODO: _.Fields : list(struct { Position, ImageFormat })
 	};
 }
 

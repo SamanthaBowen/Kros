@@ -9,6 +9,7 @@
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 
+#include <Unicorn/Utils/Math/Constants.hpp>
 #include <Unicorn/Aux/Input/Components/Generic.hpp>
 
 #include <Unicorn/Xr/Root.hpp>
@@ -31,6 +32,7 @@ using namespace boost::units;
 using namespace boost::uuids;
 
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Aux::Input;
@@ -180,7 +182,7 @@ OpenvrController::OpenvrController(OpenvrViewer *viewer, uint32_t index) :
 		statusRenderModel->SetSpecifiedVisible(true);
 		mStatusLabel = statusRenderModel->AddChildUnowned(make_unique<Label>("Status Label", "N 00%"));
 		mStatusLabel->SetPosition(0*m, 0*m, 0.01*m);
-		mStatusLabel->SetOrientation(rotz_quat(2 * acos(0.0)));
+		mStatusLabel->SetOrientation(rotz_quat(2 * quarter_tau));
 	}
 }
 

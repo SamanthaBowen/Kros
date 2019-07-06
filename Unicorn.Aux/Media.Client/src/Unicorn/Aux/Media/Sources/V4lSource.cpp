@@ -71,7 +71,7 @@ namespace
 					// The device (or the driver), does not support this kind of enumerable.
 					break;
 				default:
-					throw PosixError(errorCode);
+					throw system_error(make_error_code(errc(errorCode)));
 			}
 
 			++(obj.index);
@@ -537,7 +537,7 @@ void V4lSource::InitializeControls()
 				// The device (or the driver), does not support this kind of enumerable.
 				break;
 			default:
-				throw PosixError(errorCode);
+				throw system_error(make_error_code(errc(errorCode)));
 		}
 		
 		control.id |= V4L2_CTRL_FLAG_NEXT_CTRL;
@@ -672,7 +672,7 @@ unique_ptr<runtime_enum<uint32_t>> V4lSource::CreateEnumMenuEnum(uint32_t contro
 				// The device (or the driver), does not support this kind of enumerable.
 				break;
 			default:
-				throw PosixError(errorCode);
+				throw system_error(make_error_code(errc(errorCode)));
 		}
 
 		++(menuItem.index);
@@ -826,7 +826,7 @@ bool V4lSource::GetSupportsFormat(const Video::VideoFormat &format)
 		case int(errc::invalid_argument):
 			return false;
 		default:
-			throw PosixError(errorCodeF);
+			throw system_error(make_error_code(errc(errorCodeF)));
 	}
 
 	if (const auto *formatIf = dynamic_cast<const Video::IntraframeFormat *>(&format))
@@ -919,7 +919,7 @@ bool V4lSource::TrySetFormat(const VideoFormat &format)
 		case int(errc::invalid_argument):
 			return false;
 		default:
-			throw PosixError(errorCodeF);
+			throw system_error(make_error_code(errc(errorCodeF)));
 	}
 
 	switch (errorCodeS)
@@ -929,7 +929,7 @@ bool V4lSource::TrySetFormat(const VideoFormat &format)
 		case int(errc::invalid_argument):
 			return false;
 		default:
-			throw PosixError(errorCodeS);
+			throw system_error(make_error_code(errc(errorCodeS)));
 	}
 
 	mFormat = make_unique<v4l2_format>(v4lF);
@@ -978,7 +978,7 @@ bool V4lSource::Dequeue(v4l2_buffer &buffer)
 		case int(errc::operation_would_block):
 			return false;
 		default:
-			throw PosixError(errorCode);
+			throw system_error(make_error_code(errc(errorCode)));
 	}
 }
 

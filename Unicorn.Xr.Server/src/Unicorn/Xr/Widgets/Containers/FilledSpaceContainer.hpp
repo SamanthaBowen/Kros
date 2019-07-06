@@ -12,8 +12,7 @@
 
 namespace Unicorn::Xr::Widgets::Containers
 {
-	// TODO: Rename to FilledSpaceContainer
-	class FilledSpace :
+	class FilledSpaceContainer :
 		public SpaceContainer
 	{
 		public:
@@ -23,8 +22,8 @@ namespace Unicorn::Xr::Widgets::Containers
 				Manual
 			};
 
-			FilledSpace(const Utils::Text::utf8 &name);
-			virtual ~FilledSpace();
+			FilledSpaceContainer(const Utils::Text::utf8 &name);
+			virtual ~FilledSpaceContainer();
 
 			Widget *AddWidget(Widget *widget);
 			Widget *AddWidget(Widget *widget, SizeMode sizeMode);
@@ -62,25 +61,25 @@ namespace Unicorn::Xr::Widgets::Containers
 			void UpdateWidgetSize(Widget *widget);
 	};
 
-	inline Widget *FilledSpace::AddWidget(Widget *widget)
+	inline Widget *FilledSpaceContainer::AddWidget(Widget *widget)
 	{
 		AddWidgetImpl(widget);
 		return widget;
 	}
 
-	inline Widget *FilledSpace::AddWidget(Widget *widget, SizeMode sizeMode)
+	inline Widget *FilledSpaceContainer::AddWidget(Widget *widget, SizeMode sizeMode)
 	{
 		AddWidgetImpl(widget, sizeMode);
 		return widget;
 	}
 
-	inline const std::shared_ptr<Widget> &FilledSpace::AddWidget(const std::shared_ptr<Widget> &widget)
+	inline const std::shared_ptr<Widget> &FilledSpaceContainer::AddWidget(const std::shared_ptr<Widget> &widget)
 	{
 		AddWidgetImpl(widget);
 		return widget;
 	}
 
-	inline const std::shared_ptr<Widget> &FilledSpace::AddWidget(const std::shared_ptr<Widget> &widget, SizeMode sizeMode)
+	inline const std::shared_ptr<Widget> &FilledSpaceContainer::AddWidget(const std::shared_ptr<Widget> &widget, SizeMode sizeMode)
 	{
 		AddWidgetImpl(widget, sizeMode);
 		return widget;

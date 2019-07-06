@@ -60,10 +60,9 @@ void Bone::SetTail(Site *tail)
 	mTail = tail;
 	ConnectBranch(tail);
 
-	// TODO: Shouldn't this be Tail relative to Head, not Head releative to Tail?
-	mHead->GetSpace().AddRelationChangedHandler
+	mTail->GetSpace().AddRelationChangedHandler
 	(
-		mTail->GetSpace(),
+		mHead->GetSpace(),
 		bind(&Bone::UpdateAutoStates, this)
 	);
 

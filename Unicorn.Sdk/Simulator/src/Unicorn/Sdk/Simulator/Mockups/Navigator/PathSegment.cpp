@@ -1,5 +1,6 @@
 #include "PathSegment.hpp"
 
+#include <Unicorn/Utils/Math/Constants.hpp>
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
 using namespace std;
@@ -8,6 +9,7 @@ using namespace boost::qvm;
 using namespace boost::units;
 
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
@@ -25,10 +27,7 @@ using namespace Unicorn::Sdk::Simulator::Mockups::Navigator;
 PathSegment::PathSegment(Length length) :
 	MovableEntity("Path Segment")
 {
-	// TODO: Some places in code use M_PI, which is not standard. Have Unicorn::Utils::Math::pi and ...::tau;
-	const auto tauDiv4 = acos(0.0);
-
 	mLine = AddChildUnowned(make_unique<Cube>(Material::Green, vec<Length, 3>{ 4*cm, 4*cm, length }));
 	mArrow = AddChildUnowned(make_unique<IsoscelesTriangularPrism>(Material::Green, vec<Length, 3>{ 25*cm, 50*cm, 4*cm }));
-	mArrow->SetOrientation(rotx_quat(-tauDiv4));
+	mArrow->SetOrientation(rotx_quat(-quarter_tau));
 }

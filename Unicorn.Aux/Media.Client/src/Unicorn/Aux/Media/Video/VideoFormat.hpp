@@ -39,7 +39,7 @@ namespace Unicorn::Aux::Media::Video
 		else
 		{
 			// TODO: Return null?
-			return InitialStreamFormat(); // TODO: Rename to BlankStream, or EmptyStream, or something else?
+			return InitialStreamFormat();
 		}
 	}
 

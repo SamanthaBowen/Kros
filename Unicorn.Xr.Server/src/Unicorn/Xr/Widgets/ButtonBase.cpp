@@ -38,7 +38,7 @@ ButtonBase::ButtonBase() :
 	mPlaneRight(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
 	mPlaneBottom(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
 	mPlaneBack(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
-	mFaceWidgetContainer(AddChildUnowned(make_unique<FilledSpace>("Face Widget Container"))),
+	mFaceWidgetContainer(AddChildUnowned(make_unique<FilledSpaceContainer>("Face Widget Container"))),
 	mFaceWidget(nullptr)
 {
 	double tauDiv4 = acos(0.0);

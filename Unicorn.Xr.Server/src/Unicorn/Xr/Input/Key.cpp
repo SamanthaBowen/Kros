@@ -14,9 +14,9 @@ using namespace Unicorn::Aux::Input;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Sources;
 
-Key::Key(const shared_ptr<detail::Key> &button) :
+Key::Key(const shared_ptr<detail::Key> &button, Component<void> component) :
 	mButton(button),
-	mComponent(nullptr)
+	mComponent(component)
 {
 	mButton->AddIsPressedChangedHandler(bind(&Key::HandleButtonIsPressedChanged, this, _1, _2));
 }

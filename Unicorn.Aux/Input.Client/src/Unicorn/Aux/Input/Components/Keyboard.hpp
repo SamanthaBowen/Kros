@@ -124,6 +124,14 @@ namespace Unicorn::Aux::Input::Components::Keyboard
 	extern Component<void> NumEquals;
 	extern Component<void> NumComma;
 
+	extern Component<void> Hangul;
+	extern Component<void> Hanja;
+	extern Component<void> Katakana;
+	extern Component<void> Hiragana;
+	extern Component<void> ZenkakuHankaku;
+
+	extern Component<void> SystemRequest;
+
 	extern Component<void> VolumeMute;
 	extern Component<void> VolumeUp;
 	extern Component<void> VolumeDown;

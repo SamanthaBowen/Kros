@@ -1,11 +1,13 @@
 #include "LeapMotionV2.hpp"
 
+#include <Unicorn/Utils/Math/Constants.hpp>
 #include <OgreMatrix4.h>
 #include <Leap.h>
 #include "detail/LeapV2Convert.hpp"
 
 using namespace std;
 using namespace boost::qvm;
+using namespace Unicorn::Utils::Math;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
@@ -93,10 +95,8 @@ namespace
 {
 	void Translate(Skeleton &skeleton, Handedness handedness, const Leap::Bone &leap, Bone &unicorn)
 	{
-		const double TauDiv4 = acos(0.0);
-
 		const auto skeletonSpace = skeleton.GetSpace();
-		const quat<double> orientation = FromBasisToBoostQvm(leap.basis(), handedness) * rotx_quat(-TauDiv4);
+		const quat<double> orientation = FromBasisToBoostQvm(leap.basis(), handedness) * rotx_quat(-quarter_tau);
 
 		const auto centerPosition = ToXrPosition(leap.center());
 		// TODO: const auto length = FromLeapToXrLength(leap.length());
@@ -156,12 +156,10 @@ namespace
 
 	void Translate(Skeleton &skeleton, Handedness handedness, const Leap::Arm &leap, Arm &unicorn)
 	{
-		const double TauDiv4 = acos(0.0);
-
 		const auto skeletonSpace = skeleton.GetSpace();
 		const quat<double> orientation =
 			FromBasisToBoostQvm(leap.basis(), handedness) *
-			rotx_quat(-TauDiv4);
+			rotx_quat(-quarter_tau);
 
 		const auto centerPosition = ToXrPosition(leap.center());
 		const auto elbowPosition = ToXrPosition(leap.elbowPosition());

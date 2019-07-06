@@ -19,7 +19,7 @@ namespace Unicorn::Xr::Input
 		friend class VirtualKeyboard;
 
 		public:
-			Key(const std::shared_ptr<detail::Key> &button);
+			Key(const std::shared_ptr<detail::Key> &button, Aux::Input::Component<void> component);
 
 			Aux::Input::Component<void> GetComponent() const;
 			std::shared_ptr<Aux::Input::State<const bool>> GetClickState() const;

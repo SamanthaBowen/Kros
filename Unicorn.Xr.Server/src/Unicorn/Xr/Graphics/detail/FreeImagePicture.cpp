@@ -108,7 +108,7 @@ struct FreeImagePicture::FreeImageImpl
 				static_cast<ios*>(Stream.get())
 			)
 		)
-			throw std::exception(); // TODO: Exception Message
+			throw std::exception(); // TODO: Exception Message, perhaps we can get an error code from loadFromHandle?
 	}
 
 	template <typename... Args>

@@ -5,6 +5,7 @@
 
 namespace Unicorn::Aux::Media
 {
+	// TODO: Rename to BlankStream, UninitializedStream, EmptyStream, or something else?
 	class InitialStreamFormat final :
 		public StreamFormat
 	{

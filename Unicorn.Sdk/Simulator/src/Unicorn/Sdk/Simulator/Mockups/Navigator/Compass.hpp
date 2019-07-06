@@ -19,6 +19,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 			Compass(const std::shared_ptr<Xr::Geolocation::Earth> &earth);
 			Compass(const std::shared_ptr<Xr::Geolocation::Earth> &earth, std::shared_ptr<Xr::Widgets::Widget> affixedWidget);
 
+			// TODO: Allow shared_ptr or unique_ptr, transfer ownership to Compass, and store a raw pointer?
 			Compass
 			(
 				const std::shared_ptr<Xr::Geolocation::Earth> &earth,
@@ -29,7 +30,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 			std::shared_ptr<Xr::Geolocation::Earth> mEarth;
 			Aux::Geolocation::Location mTarget;
 			mutable std::optional<Xr::Pose> mTargetPoseCache;
-			std::shared_ptr<Xr::Widgets::Widget> mAffixedEntity; // TODO: Switch to unique_ptr.
+			std::shared_ptr<Xr::Widgets::Widget> mAffixedEntity;
 
 			boost::signals2::scoped_connection mEarthMovedConnection;
 

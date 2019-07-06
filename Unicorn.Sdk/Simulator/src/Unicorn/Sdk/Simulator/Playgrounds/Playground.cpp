@@ -5,6 +5,7 @@
 #include <cmath>
 #include <string>
 
+#include <Unicorn/Utils/Math/Constants.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 #include <Unicorn/Aux/Geolocation/Measurer.hpp>
 #include <Unicorn/Aux/Geolocation/Wgs.hpp>
@@ -80,6 +81,7 @@ using namespace boost::qvm;
 using namespace boost::units;
 
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Utils::ObservableContainers;
 using namespace Unicorn::Utils::Text;
 
@@ -327,7 +329,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	auto mediaPlayerPanel = make_shared<MediaPlayer::PlayerPanel>();
 	superspace->AddWidget(mediaPlayerPanel);
-	mediaPlayerPanel->SetPose({ 0.4*m, 0.3*m, -0.5*m }, roty_quat(-acos(0.0)*(0.75)));
+	mediaPlayerPanel->SetPose({ 0.4*m, 0.3*m, -0.5*m }, roty_quat(-quarter_tau*(0.75)));
 	mediaPlayerPanel->SetValue(player);
 	*/
 
@@ -375,13 +377,13 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		poseSign = make_shared<PoseSign>();
 
 	superspace->AddWidget(poseSign);
-	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
+	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(quarter_tau*(0.75)));
 
 	/*
 	auto picture = make_shared<Graphics::detail::OpencvPicture>("data/Unicorn-Minimap-Test.png", 38.0/cm);
 	auto pictureView = superspace->AddWidget(make_shared<PictureView>(picture), FreeformSpace::SizeMode::Manual);
 	pictureView->SetUpscaleMode(PictureView::ScaleMode::Fill);
-	pictureView->SetPose({ -0.4*m, 20*cm, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
+	pictureView->SetPose({ -0.4*m, 20*cm, -0.5*m }, roty_quat(quarter_tau*(0.75)));
 	pictureView->SetSize(8*cm, 8*cm, 1*cm);
 	*/
 
@@ -391,7 +393,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		const auto minimap = yield_shared(new Navigator::Minimap(geoMeasurer));
 
 		const auto compass = superspace->AddWidget(yield_shared(new Navigator::Compass(earth, minimap)));
-		compass->SetPose({ -0.4*m, 20*cm, -0.5*m }, roty_quat(acos(0.0)*(0.75)));
+		compass->SetPose({ -0.4*m, 20*cm, -0.5*m }, roty_quat(quarter_tau*(0.75)));
 
 		// Nintendo NY (10 Rockefeller Plaza, New York, NY 10020)
 		const auto geoNyNintendo = Wgs(40.758077*degree::degrees, -73.979443*degree::degrees);
@@ -412,7 +414,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	auto fpsSign = make_shared<FpsSign>(viewer);
 	superspace->AddWidget(fpsSign);
-	fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(acos(0.0)/2));
+	fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(quarter_tau/2));
 
 	/*
 	auto testWidget = AddChild(make_shared<TestWidget>());
@@ -421,5 +423,5 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	auto emailPanel = make_shared<EmailPanel>();
 	superspace->AddWidget(emailPanel);
-	emailPanel->SetPose({ 0.4*m, 0*m, -0.5*m }, roty_quat(-acos(0.0)*(0.75)));
+	emailPanel->SetPose({ 0.4*m, 0*m, -0.5*m }, roty_quat(-quarter_tau*(0.75)));
 }

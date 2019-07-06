@@ -37,6 +37,7 @@ namespace Unicorn::Utils
 			poly_any() = delete;
 
 			// TODO: Use `clone_unique` instead of `clone`.
+			// TODO: For clonable, have free function `T *clone(T ?)` and use that.
 
 			/*!
 				\brief Copy Construtor
@@ -44,7 +45,7 @@ namespace Unicorn::Utils
 				\param other The initial value.
 			*/
 			poly_any(const poly_any<T> &other) :
-				mValue(other.mValue->clone())
+				mValue((T*)other.mValue->clone())
 			{
 			}
 

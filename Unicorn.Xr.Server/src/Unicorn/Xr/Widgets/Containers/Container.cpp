@@ -229,6 +229,7 @@ void Container::RemoveWidgetInternal(Widget *widget)
 
 		// TODO: widget may have been deleted. If so, we should not be spreading around a pointer to it.
 		// TODO: Ideally, if it's a shared_ptr, we should retrieve it and keep it alive until after this event is invoked.
+		// TODO: RemoveChild could return a keep_alive_ptr that holds a shared_ptr, unique_ptr, or nothing. Maybe?
 		mWidgetRemoved(widget);
 	}
 }

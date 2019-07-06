@@ -9,7 +9,7 @@
 
 #include "Widget.hpp"
 #include "detail/ButtonBlock.hpp"
-#include "Containers/FilledSpace.hpp"
+#include "Containers/FilledSpaceContainer.hpp"
 
 namespace Unicorn::Xr::Widgets
 {
@@ -58,7 +58,7 @@ namespace Unicorn::Xr::Widgets
 			std::unique_ptr<Xr::detail::Parts::Plane> mPlaneBottom;
 			std::unique_ptr<Xr::detail::Parts::Plane> mPlaneBack;
 
-			std::unique_ptr<Containers::FilledSpace> mFaceWidgetContainer;
+			std::unique_ptr<Containers::FilledSpaceContainer> mFaceWidgetContainer;
 			Widget *mFaceWidget;
 
 			boost::signals2::scoped_connection mBlockPoseChangedConnection;

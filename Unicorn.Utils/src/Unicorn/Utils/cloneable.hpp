@@ -5,6 +5,8 @@
 
 namespace Unicorn::Utils
 {
+	// TODO: Free function `T *clone(T ?)`.
+
 	/*!
 		\brief A base class for cloneable polymorphic types.
 

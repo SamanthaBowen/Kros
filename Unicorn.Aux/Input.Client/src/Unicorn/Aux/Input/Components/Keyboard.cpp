@@ -181,19 +181,31 @@ namespace Unicorn::Aux::Input::Components
 
 	// Number Keypad 1
 	Component Keyboard::NumComma	= ExportKeyComponent("Num ,",	{ HidUsagePage::KeyboardKeypad, 0x85 }, OIS::KC_NUMPADCOMMA);
-	// TODO: From HID: Keypad Equal Sign?
+	// Note: HID Keyboard Usage ID 0x86 seems to be a Redundant Version of Keypad =
 
-	// TODO: From HID: International, LANG
-	// TODO: Hangul (Korean script)
-	// TODO: Hanja (Korean script)
-	// TODO: Katakana (Japanese script)
-	// TODO: Hiragana (Japanese script)
-	// TODO: Zenkaku (Japanese full-width)
-	// TODO: Hankaku (Japanese half-width)
+	// TODO: From HID: International Keys
+	// TODO: From HID: International2 / Katakana/Hiragana / Kana
+	// TODO: From HID: International4 / Henkan (Japanese Conversion) / ?XFER
+	// TODO: From HID: International5 / Muhenkan (Japanese Non-Conversion) / ?NFER
+
+	// Hangul/한글 (Korean script)
+	Component Keyboard::Hangul			= ExportKeyComponent("Hangul",			{ HidUsagePage::KeyboardKeypad, 0x90 },  nullopt);
+	// Hanja/漢字 (Korean script)
+	Component Keyboard::Hanja			= ExportKeyComponent("Hanja",			{ HidUsagePage::KeyboardKeypad, 0x91 },  nullopt);
+
+	// TODO: OIS Values for Japanese Input Keys
+	// Katakana/カタカナ (Japanese script)
+	Component Keyboard::Katakana		= ExportKeyComponent("Katakana",		{ HidUsagePage::KeyboardKeypad, 0x92 },  nullopt);
+	// Hiragana/ひらがな (Japanese script)
+	Component Keyboard::Hiragana		= ExportKeyComponent("Hiragana",		{ HidUsagePage::KeyboardKeypad, 0x93 },  nullopt);
+	// Zenkaku/Hankaku (Japanese full-width/half-width)
+	Component Keyboard::ZenkakuHankaku	= ExportKeyComponent("Zenkaku/Hankaku",	{ HidUsagePage::KeyboardKeypad, 0x94 },  nullopt);
+
+	// TODO: From HID: Remaining LANG Keys
 
 	// TODO: From HID: Alernative Erase
 
-	// TODO: KeySymbolImpl gKeySystemRequest { "System Request", 0x9A, OIS::KC_SYSREQ ? };
+	Component Keyboard::SystemRequest	= ExportKeyComponent("System Request", { HidUsagePage::KeyboardKeypad, 0x9A }, nullopt);
 
 	// TODO: From HID: Cancel, Clear, Prior, Return
 	// TODO: From HID: Seperator, Out, Oper, Clear/Again, CrSel/Props, ExSel

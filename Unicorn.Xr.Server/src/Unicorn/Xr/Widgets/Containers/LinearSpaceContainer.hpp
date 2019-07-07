@@ -15,23 +15,21 @@ namespace Unicorn::Xr::Widgets::Containers
 		extern template class LinearContainer<SpaceContainer>;
 	}
 
-	// TODO: Rename to LinearSpaceContainer
-
 	/*!
 		\brief A 3D spatial container where the Widgets are arranged along a set direction.
 	*/
-	class LinearSpace :
+	class LinearSpaceContainer :
 		public detail::LinearContainer<SpaceContainer>
 	{
 		public:
-			LinearSpace
+			LinearSpaceContainer
 			(
 				const Utils::Text::utf8 &name,
 				Flow::ContentDirection direction = Flow::ContentDirection::NextLine,
 				Flow::ContentLinearPosition gravity = Flow::ContentLinearPosition::Start
 			);
 
-			LinearSpace
+			LinearSpaceContainer
 			(
 				Flow::ContentDirection direction = Flow::ContentDirection::NextLine,
 				Flow::ContentLinearPosition gravity = Flow::ContentLinearPosition::Start

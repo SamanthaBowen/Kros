@@ -13,7 +13,7 @@
 #include "Unicorn/Xr/Reference/HumanDummy.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
-#include "Unicorn/Xr/Widgets/Containers/FreeformSpace.hpp"
+#include "Unicorn/Xr/Widgets/Containers/FreeformSpaceContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/FreeformPanel.hpp"
 
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
@@ -44,25 +44,25 @@ FreeformTest::FreeformTest() :
 	constexpr auto infLength =
 		Length::from_value(numeric_limits<double>::infinity());
 
-	auto superspace = make_shared<FreeformSpace>();
+	auto superspace = make_shared<FreeformSpaceContainer>();
 	superspace->SetSize(infLength, infLength, infLength);
 	superspace->SetAllowUserArrangement(true);
 
 	AddChild(superspace);
 
-	auto space0 = superspace->AddWidget(make_shared<FreeformSpace>());
+	auto space0 = superspace->AddWidget(make_shared<FreeformSpaceContainer>());
 	space0->SetAllowUserArrangement(true);
 	space0->SetPose({ 0.0*m, 0.0*m, -0.5*m }, identity_quat<double>());
 	auto space0a = space0->AddWidget(make_shared<Label>("space0a", "Space 0"));
 	auto space0m = space0->AddWidget(make_shared<Label>("", "Manual"));
 	space0m->SetIsAutoSized(false);
 
-	auto space1 = superspace->AddWidget(make_shared<FreeformSpace>());
+	auto space1 = superspace->AddWidget(make_shared<FreeformSpaceContainer>());
 	space1->SetPose({ 0.5*m, 0.0*m, 0.0*m }, roty_quat(-acos(0.0)));
 	auto space1a = space1->AddWidget(make_shared<Label>("", "Space 1"));
 	auto space1m = space1->AddWidget(make_shared<Label>("", "Manual"));
 	space1m->SetIsAutoSized(false);
-	superspace->SetWidgetSizeMode(space1.get(), FreeformSpace::SizeMode::Manual);
+	superspace->SetWidgetSizeMode(space1.get(), FreeformSpaceContainer::SizeMode::Manual);
 	space1->SetSize(0.125*m, 0.125*m, 0.125*m);
 
 	/*

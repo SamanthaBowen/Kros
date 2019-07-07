@@ -5,7 +5,7 @@
 
 namespace Unicorn::Xr::Widgets::Containers
 {
-	// TODO: Rename to PanelContainer.
+	// TODO: Rename to PanelContainer or PlaneContainer.
 	class Panel :
 		public Container
 	{

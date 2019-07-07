@@ -3,13 +3,7 @@
 
 #include "../../GridSpace.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	class GridSpace::PrimarySliceSelector
 	{
@@ -64,19 +58,10 @@ namespace Containers
 			TertiarySliceSelector(GridSpace *gridSpace);
 	};
 }
-}
-}
-}
 
 #include "Slices.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	inline GridSpace::PrimarySliceSelector::PrimarySliceSelector(GridSpace *gridSpace) :
 		mGridSpace(gridSpace)
@@ -122,9 +107,6 @@ namespace Containers
 	{
 		return *mGridSpace;
 	}
-}
-}
-}
 }
 
 #endif

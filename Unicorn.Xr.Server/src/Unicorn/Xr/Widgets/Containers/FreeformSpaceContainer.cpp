@@ -1,4 +1,4 @@
-#include "FreeformSpace.hpp"
+#include "FreeformSpaceContainer.hpp"
 
 using namespace std;
 
@@ -7,12 +7,12 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Containers::detail;
 
-FreeformSpace::FreeformSpace() :
-	FreeformSpace("Freeform Space")
+FreeformSpaceContainer::FreeformSpaceContainer() :
+		FreeformSpaceContainer("Freeform Space Container")
 {
 }
 
-FreeformSpace::FreeformSpace(const utf8 &name) :
+FreeformSpaceContainer::FreeformSpaceContainer(const utf8 &name) :
 	FreeformContainer<SpaceContainer>(name)
 {
 }

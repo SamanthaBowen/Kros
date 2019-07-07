@@ -4,13 +4,7 @@
 #include "Panel.hpp"
 #include "detail/FreeformContainer.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	namespace detail
 	{
@@ -27,9 +21,6 @@ namespace Containers
 			FreeformPanel();
 			FreeformPanel(const Utils::Text::utf8 &name);
 	};
-}
-}
-}
 }
 
 #endif

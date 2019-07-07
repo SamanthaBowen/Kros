@@ -3,13 +3,7 @@
 
 #include "Slices.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	class GridSpace::PrimarySlice::SecondaryAisleSelector
 	{
@@ -59,19 +53,10 @@ namespace Containers
 			PrimaryAisleSelector(GridSpace *gridSpace, size_t t);
 	};
 }
-}
-}
-}
 
 #include "Aisles.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	inline GridSpace::PrimarySlice::SecondaryAisleSelector::SecondaryAisleSelector(GridSpace *gridSpace, size_t p) :
 		mGridSpace(gridSpace), mP(p)
@@ -117,9 +102,6 @@ namespace Containers
 	{
 		return TertiarySlice(mGridSpace, mT);
 	}
-}
-}
-}
 }
 
 #endif

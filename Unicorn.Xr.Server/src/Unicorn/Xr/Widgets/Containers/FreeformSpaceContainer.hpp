@@ -11,17 +11,15 @@ namespace Unicorn::Xr::Widgets::Containers
 		extern template class FreeformContainer<SpaceContainer>;
 	}
 
-	// TODO: Rename to FreeformSpaceContainer
-
 	/*!
 		\brief A 3D spatial container where the Widgets' Poses are set by the programmer (or user).
 	*/
-	class FreeformSpace :
+	class FreeformSpaceContainer :
 		public detail::FreeformContainer<SpaceContainer>
 	{
 		public:
-			FreeformSpace();
-			FreeformSpace(const Utils::Text::utf8 &name);
+			FreeformSpaceContainer();
+			FreeformSpaceContainer(const Utils::Text::utf8 &name);
 	};
 }
 

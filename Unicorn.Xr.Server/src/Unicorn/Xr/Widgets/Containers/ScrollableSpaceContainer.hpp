@@ -11,13 +11,12 @@ namespace Unicorn::Xr::Widgets::Containers
 		extern template class ScrollableContainer<SpaceContainer>;
 	}
 
-	// TODO: Rename to ScrollableSpaceContainer
-	class ScrollableSpace :
+	class ScrollableSpaceContainer :
 		public detail::ScrollableContainer<SpaceContainer>
 	{
 		public:
-			ScrollableSpace();
-			ScrollableSpace(const Utils::Text::utf8 &name);
+			ScrollableSpaceContainer();
+			ScrollableSpaceContainer(const Utils::Text::utf8 &name);
 
 			using detail::ScrollableContainer<SpaceContainer>::GetScrollPosition;
 			using detail::ScrollableContainer<SpaceContainer>::SetScrollPosition;

@@ -1,4 +1,4 @@
-#include "ScrollableSpace.hpp"
+#include "ScrollableSpaceContainer.hpp"
 
 using namespace std;
 
@@ -8,12 +8,12 @@ using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Containers::detail;
 
-ScrollableSpace::ScrollableSpace() :
-	ScrollableSpace("Scrollable Space")
+ScrollableSpaceContainer::ScrollableSpaceContainer() :
+	ScrollableSpaceContainer("Scrollable Space Container")
 {
 }
 
-ScrollableSpace::ScrollableSpace(const utf8 &name) :
+ScrollableSpaceContainer::ScrollableSpaceContainer(const utf8 &name) :
 	ScrollableContainer<SpaceContainer>(name)
 {
 }

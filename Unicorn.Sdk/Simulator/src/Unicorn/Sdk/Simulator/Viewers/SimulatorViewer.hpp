@@ -8,6 +8,8 @@
 #include <Unicorn/Xr/Viewer.hpp>
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 
+#include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
+
 namespace Unicorn::Sdk::Simulator::Viewers
 {
 	class SimulatorViewer :
@@ -29,6 +31,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			std::shared_ptr<Aux::Geolocation::Measurer> GetGeolocationMeasurer();
 		protected:
+			static std::unique_ptr<Controllers::RemoteSkeletonController> CreateSkeletonController();
+
 			using Xr::Entity::GetSceneNode;
 
 			std::shared_ptr<Aux::Geolocation::Measurer> mGeolocationMeasurer;

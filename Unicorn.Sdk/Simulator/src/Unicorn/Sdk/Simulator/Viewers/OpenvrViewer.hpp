@@ -7,6 +7,7 @@
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 #include <Unicorn/Xr/Input/TextController.hpp>
 
+#include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "SimulatorViewer.hpp"
 #include "ArCameraSet.hpp"
 #include "StereoChannel.hpp"
@@ -22,6 +23,11 @@ namespace vr
 namespace Unicorn::Sdk::Simulator::Viewers
 {
 	class ArCamera;
+
+	namespace detail
+	{
+		class HandGestureController;
+	}
 
 	namespace Openvr
 	{
@@ -59,6 +65,9 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			) override;
 		private:
 			std::unique_ptr<ArCameraSet> mArCameraSet;
+
+			std::unique_ptr<Controllers::RemoteSkeletonController> mSkeletonController;
+			std::unique_ptr<detail::HandGestureController> mHandGestures;
 
 			vr::IVRSystem *mOpenvrSystem;
 			vr::IVRCompositor *mOpenvrCompositor;

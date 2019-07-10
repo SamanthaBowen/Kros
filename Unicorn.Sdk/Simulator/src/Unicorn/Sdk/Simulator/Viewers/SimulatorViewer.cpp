@@ -11,6 +11,7 @@ using namespace Unicorn::Aux::Geolocation;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
 
+using namespace Unicorn::Sdk::Simulator::Controllers;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
 SimulatorViewer::SimulatorViewer(Earth *earth) :
@@ -33,4 +34,25 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 shared_ptr<Measurer> SimulatorViewer::GetGeolocationMeasurer()
 {
 	return mGeolocationMeasurer;
+}
+
+unique_ptr<RemoteSkeletonController> SimulatorViewer::CreateSkeletonController()
+{
+	//return make_unique<LeapMotionV2>();
+
+	string remoteServerAddress;
+	string remotePassphrase;
+
+	cout << "Remote Skeleton Server Address (or \"none\" to disable Remote Skeleton): " << flush;
+	cin >> remoteServerAddress;
+
+	if (remoteServerAddress != "none")
+	{
+		cout << "Remote Skeleton Passphrase: " << flush;
+		cin >> remotePassphrase;
+
+		return make_unique<RemoteSkeletonController>(remoteServerAddress, remotePassphrase);
+	}
+	else
+		return nullptr;
 }

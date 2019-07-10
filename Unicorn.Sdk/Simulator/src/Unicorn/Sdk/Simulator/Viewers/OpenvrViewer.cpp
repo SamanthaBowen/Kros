@@ -14,6 +14,7 @@
 
 #include <openvr.h>
 
+#include <Unicorn/Xr/Input/SkeletonOverlays/SkeletonOverlay.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
 #include <Unicorn/Xr/Widgets/TextCaret.hpp>
 
@@ -23,6 +24,7 @@
 #include "Openvr/OpenvrTrackingReference.hpp"
 
 #include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
+#include "Unicorn/Sdk/Simulator/Viewers/detail/HandGestureController.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -33,12 +35,14 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Input::SkeletonOverlays;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
 using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::Viewers;
+using namespace Unicorn::Sdk::Simulator::Viewers::detail;
 using namespace Unicorn::Sdk::Simulator::Viewers::Openvr;
 
 namespace
@@ -152,6 +156,15 @@ OpenvrViewer::OpenvrViewer
 		AddDevice(deviceIndex);
 
 	InitializeOgre();
+
+	mSkeletonController = CreateSkeletonController();
+
+	if (mSkeletonController)
+	{
+		mSkeletonController->SetOrigin(GetSpace());
+		AddChild(make_unique<SkeletonOverlay>(&mSkeletonController->GetSkeleton()));
+		mHandGestures = make_unique<HandGestureController>(this, &mSkeletonController->GetSkeleton());
+	}
 }
 
 OpenvrViewer::~OpenvrViewer()
@@ -274,6 +287,9 @@ void OpenvrViewer::Update()
 	if (mArCameraSet)
 		mArCameraSet->Update();
 
+	if (mSkeletonController)
+		mSkeletonController->Update();
+
 	//Render(StereoChannel::Mono);
 	Render(StereoChannel::Left);
 	Render(StereoChannel::Right);
@@ -323,6 +339,9 @@ void OpenvrViewer::Update()
 				break;
 		}
 	}
+
+	if (mHandGestures)
+		mHandGestures->InjectInto(GetRoot());
 }
 
 double OpenvrViewer::GetAverageFps()

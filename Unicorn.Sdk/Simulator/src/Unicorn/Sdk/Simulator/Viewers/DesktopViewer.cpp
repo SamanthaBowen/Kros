@@ -119,21 +119,7 @@ DesktopViewer::DesktopViewer
 
 	InitializeOgre();
 
-	//mSkeletonController = make_unique<LeapMotionV2>();
-
-	string remoteServerAddress;
-	string remotePassphrase;
-
-	cout << "Remote Skeleton Server Address (or \"none\" to disable Remote Skeleton): " << flush;
-	cin >> remoteServerAddress;
-
-	if (remoteServerAddress != "none")
-	{
-		cout << "Remote Skeleton Passphrase: " << flush;
-		cin >> remotePassphrase;
-
-		mSkeletonController = make_unique<RemoteSkeletonController>(remoteServerAddress, remotePassphrase);
-	}
+	mSkeletonController = CreateSkeletonController();
 
 	if (mSkeletonController)
 	{

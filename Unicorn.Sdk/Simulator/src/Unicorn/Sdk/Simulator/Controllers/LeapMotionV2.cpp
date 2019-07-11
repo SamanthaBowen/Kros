@@ -1,3 +1,5 @@
+#ifdef WITH_LEAPV2
+
 #include "LeapMotionV2.hpp"
 
 #include <Unicorn/Utils/Math/Constants.hpp>
@@ -330,3 +332,5 @@ void LeapMotionV2::Update()
 		Translate(frame, mSkeleton);
 	}
 }
+
+#endif // #ifdef WITH_LEAPV2

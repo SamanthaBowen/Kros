@@ -1,6 +1,8 @@
 #ifndef Unicorn_Sdk_Simulator_Controllers_LeapMotionV2_hpp
 #define Unicorn_Sdk_Simulator_Controllers_LeapMotionV2_hpp
 
+#ifdef WITH_LEAPV2
+
 #include <atomic>
 #include <Unicorn/Xr/Input/Skeletons/Skeleton.hpp>
 
@@ -27,5 +29,7 @@ namespace Unicorn::Sdk::Simulator::Controllers
 			void HandleDisconnected();
 	};
 }
+
+#endif // #ifdef WITH_LEAPV2
 
 #endif

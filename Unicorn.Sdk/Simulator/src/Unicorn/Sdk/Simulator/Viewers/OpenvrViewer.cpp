@@ -14,7 +14,10 @@
 
 #include <openvr.h>
 
+#include <Unicorn/Utils/Math/Constants.hpp>
+
 #include <Unicorn/Xr/Input/SkeletonOverlays/SkeletonOverlay.hpp>
+#include <Unicorn/Xr/Reference/HumanScale.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
 #include <Unicorn/Xr/Widgets/TextCaret.hpp>
 
@@ -30,6 +33,7 @@ using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
 
+using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
@@ -161,7 +165,8 @@ OpenvrViewer::OpenvrViewer
 
 	if (mSkeletonController)
 	{
-		mSkeletonController->SetOrigin(GetSpace());
+		//mSkeletonController->SetOrigin(GetSpace().OffsetBy(Pose(0*m, 0*m, 0*m, rotx_quat(quarter_tau))));
+		mSkeletonController->SetOrigin(GetSpace().OffsetBy(Pose(0.0*m, 0.0*m, -0.5*Human::ThumbTipReach::cRoughAvg)));
 		AddChild(make_unique<SkeletonOverlay>(&mSkeletonController->GetSkeleton()));
 		mHandGestures = make_unique<HandGestureController>(this, &mSkeletonController->GetSkeleton());
 	}

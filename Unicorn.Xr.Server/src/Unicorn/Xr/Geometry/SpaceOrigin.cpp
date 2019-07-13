@@ -12,10 +12,63 @@ using namespace boost::units::si;
 
 using namespace Unicorn::Xr::Geometry;
 
+shared_ptr<const SpaceOrigin> SpaceOrigin::GetCommonOrigin
+(
+	const shared_ptr<const SpaceOrigin> &left,
+	const shared_ptr<const SpaceOrigin> &right
+)
+{
+	if (left)
+		return left->GetCommonOrigin(right);
+	else
+		return nullptr;
+}
+
 SpaceOrigin::SpaceOrigin() :
 	mOrigin(nullptr),
 	mLastRelationReport(SpaceRelationReport(steady_clock::now(), SpaceRelation::GetNoRelation()))
 {
+}
+
+shared_ptr<const SpaceOrigin> SpaceOrigin::GetCommonOrigin(const shared_ptr<const SpaceOrigin> &other) const
+{
+	// TODO: Make this more efficient?
+
+	if (this == other.get())
+		return other;
+	else if (GetIsRoot() and other->GetIsRoot())
+		return nullptr;
+	else
+	{
+		vector<const SpaceOrigin *> origins;
+		vector<const SpaceOrigin *> otherOrigins;
+
+		for (auto itr = this; itr != nullptr; itr = itr->mOrigin.get())
+			origins.push_back(itr);
+
+		for (auto itr = other.get(); itr != nullptr; itr = itr->mOrigin.get())
+			otherOrigins.push_back(itr);
+
+		decltype(origins)::reverse_iterator originsItr;
+		decltype(otherOrigins)::reverse_iterator otherOriginsItr;
+		const SpaceOrigin *commonOrigin = nullptr;
+
+		// Keep setting the common origin until we encounter origins that aren't common.
+		for
+		(
+			originsItr = origins.rbegin(), otherOriginsItr = otherOrigins.rbegin();
+			(originsItr != origins.rend()) and (otherOriginsItr != otherOrigins.rend());
+			++originsItr, ++otherOriginsItr
+		)
+		{
+			if (*originsItr == *otherOriginsItr)
+				commonOrigin = *originsItr;
+			else
+				break;
+		}
+
+		return commonOrigin ? commonOrigin->shared_from_this() : nullptr;
+	}
 }
 
 void SpaceOrigin::Update(Space origin, SpaceRelationReport relationReport)
@@ -81,13 +134,5 @@ void SpaceOrigin::Update(Space origin, SpaceRelationReport relationReport)
 	const auto oldOrigin = exchange(mOrigin, newOrigin);
 	mLastRelationReport = relationReport;
 
-	if (oldOrigin != mOrigin)
-	{
-		if (mOrigin)
-			mOriginChangedConnection = mOrigin->mChanged.connect([this]() { mChanged(); });
-		else
-			mOriginChangedConnection.disconnect();
-	}
-
-	mChanged();
+	mChanged(oldOrigin != mOrigin);
 }

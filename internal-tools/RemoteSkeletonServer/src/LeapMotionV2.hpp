@@ -2,7 +2,12 @@
 #define LeapMotionV2_hpp
 
 #include <atomic>
+
+#ifdef WITH_LEAPORION
+#include <LeapC++.h>
+#else
 #include <Leap.h>
+#endif
 
 #include "Unicorn/InternalTools/RemoteSkeleton/Frame.hpp"
 

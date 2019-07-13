@@ -115,11 +115,13 @@ namespace Unicorn::Xr::Geometry
 
 	inline SpaceRelation Space::RelativeTo(const Space &base) const
 	{
+		// TODO: Use SpaceOrigin::GetCommonOrigin once it's more efficient.
+
 		// Do both spaces have an origin?
 		if (mOrigin and base.mOrigin)
 		{
 			// Are they directly the same origin?
-			if (mOrigin.get() == base.mOrigin.get())
+			if (mOrigin == base.mOrigin)
 				return SpaceRelation::GetStaticRelation(mOffset.RelativeTo(base.mOffset));
 			else if (mOrigin->GetIsRoot() and base.mOrigin->GetIsRoot())
 				return SpaceRelation::GetNoRelation();

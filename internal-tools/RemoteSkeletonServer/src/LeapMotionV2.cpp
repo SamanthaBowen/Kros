@@ -21,7 +21,7 @@ LeapMotionV2::~LeapMotionV2()
 void LeapMotionV2::onConnect(const Leap::Controller &controller)
 {
 	//mController.setPolicy(Leap::Controller::PolicyFlag::POLICY_BACKGROUND_FRAMES);
-	//mController.setPolicy(Leap::Controller::PolicyFlag::POLICY_OPTIMIZE_HMD);
+	mController.setPolicy(Leap::Controller::PolicyFlag::POLICY_OPTIMIZE_HMD);
 
 	mConnected = true;
 }

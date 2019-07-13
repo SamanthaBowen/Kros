@@ -33,13 +33,20 @@ namespace Unicorn::Xr::Geometry
 			void Update(Space origin, SpaceRelation relation);
 			void UpdateNull();
 		private:
+			static std::shared_ptr<const SpaceOrigin> GetCommonOrigin
+			(
+				const std::shared_ptr<const SpaceOrigin> &left,
+				const std::shared_ptr<const SpaceOrigin> &right
+			);
+
 			std::shared_ptr<const SpaceOrigin> mOrigin;
 			SpaceRelationReport mLastRelationReport;
 
 			// HACK: This is mutable so that it can be subscribed to via const references.
-			mutable boost::signals2::signal<void ()> mChanged;
+			// TODO: Move mChanged to non-const SpaceOriginImpl
+			mutable boost::signals2::signal<void (bool originChanged)> mChanged;
 
-			boost::signals2::scoped_connection mOriginChangedConnection;
+			std::shared_ptr<const SpaceOrigin> GetCommonOrigin(const std::shared_ptr<const SpaceOrigin> &other) const;
 	};
 
 	inline SpaceOrigin::operator Space() const

@@ -10,7 +10,11 @@
 #include <boost/qvm/quat_operations.hpp>
 #include <boost/units/systems/si/prefixes.hpp>
 
+#ifdef WITH_LEAPORION
+#include <LeapC++.h>
+#else
 #include <Leap.h>
+#endif
 
 #include "Unicorn/InternalTools/RemoteSkeleton/Pose.hpp"
 

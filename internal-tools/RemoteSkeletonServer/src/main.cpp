@@ -39,7 +39,10 @@ bool CheckString(const string &passphraseAttempt, const string &passphraseHashed
 	return check_bcrypt(ReadString(stream), passwordHashed);
 }
 #else
+
+#ifdef MVSC
 #warning "When Botan is not used, passphrase is definately stored in memory plaintext."
+#endif
 
 const string &Hash(const string &passphrase)
 {

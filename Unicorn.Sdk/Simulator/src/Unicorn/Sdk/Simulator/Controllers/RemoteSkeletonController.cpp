@@ -1,11 +1,36 @@
 #include "RemoteSkeletonController.hpp"
 
+#include <chrono>
+#include <future>
 #include <boost/asio.hpp>
 #include <boost/asio/ssl.hpp>
 #include <Unicorn/InternalTools/RemoteSkeleton/Frame.hpp>
+
+#include <iostream>
+
+namespace
+{
+	static boost::asio::io_context *gIoConext;
+	
+	template <typename BaseStream, typename Buffer>
+	auto read(boost::asio::ssl::stream<BaseStream> &stream, Buffer &&buffer)
+	{
+		//std::cout << "CUSTOM READ" << std::endl;
+		return boost::asio::async_read(stream, std::forward<Buffer>(buffer), boost::asio::use_future).get();
+	}
+	
+	template <typename BaseStream, typename Buffer>
+	auto write(boost::asio::ssl::stream<BaseStream> &stream, Buffer &&buffer)
+	{
+		//std::cout << "CUSTOM WRITE" << std::endl;
+		return boost::asio::async_write(stream, std::forward<Buffer>(buffer), boost::asio::use_future).get();
+	}
+}
+
 #include "detail/RemoteStream.hpp"
 
 using namespace std;
+using namespace std::chrono;
 using namespace boost::asio;
 using namespace boost::qvm;
 
@@ -19,20 +44,43 @@ using namespace Unicorn::Sdk::Simulator::Controllers::detail;
 
 namespace Remote = Unicorn::InternalTools::RemoteSkeleton;
 
+// Idea for running a thread for the IO Context, stopping it by stopping the IO Context and joining, and using the make_work_guard came from a Boost example.
+
 struct RemoteSkeletonController::Impl
 {
 	io_context IoContext;
+	decltype(make_work_guard(declval<io_context&>())) IoContextWorkGuard;
+	thread IoContextThread;
+	atomic_bool IoContextThreadStopping;
 	ssl::context SslContext;
 	ssl::stream<ip::tcp::socket> Stream;
+	Remote::Frame ReadFrame;
+	future<size_t> ReadResult;
 
 	Impl(ip::tcp::endpoint serverEndpoint, string_view passphrase);
 	~Impl();
 };
 
 RemoteSkeletonController::Impl::Impl(ip::tcp::endpoint serverEndpoint, string_view passphrase) :
+	IoContext(),
+	IoContextWorkGuard(make_work_guard(IoContext)),
+	IoContextThreadStopping(false),
 	SslContext(ssl::context::method::tls),
 	Stream(ip::tcp::socket(IoContext), SslContext)
 {
+	IoContextThread =
+		thread
+		(
+			[this]()
+			{
+				while (!IoContextThreadStopping)
+				{
+					boost::system::error_code ec;
+					IoContext.run(ec);
+					cout << "Stopping: " << ec << endl;
+				}
+			});
+	
 	SslContext.load_verify_file("tls/Public.crt");
 
 	Stream.next_layer().connect(serverEndpoint);
@@ -48,6 +96,10 @@ RemoteSkeletonController::Impl::Impl(ip::tcp::endpoint serverEndpoint, string_vi
 RemoteSkeletonController::Impl::~Impl()
 {
 	Write(Stream, false);
+	
+	IoContextThreadStopping = true;
+	IoContext.stop();
+	IoContextThread.join();
 }
 
 RemoteSkeletonController::RemoteSkeletonController(string_view serverAddress, string_view passphrase) :
@@ -186,12 +238,26 @@ namespace
 	}
 }
 
+#include <iostream>
+
 void RemoteSkeletonController::Update()
 {
-	Remote::Frame frame;
-
-	Write(mImpl->Stream, true);
-	mImpl->Stream.read_some(mutable_buffer(&frame, sizeof(frame)));
-
-	Translate(frame, mSkeleton);
+	if (!mImpl->ReadResult.valid())
+	{
+		Write(mImpl->Stream, true);
+		
+		mImpl->ReadResult =
+			async_read
+			(
+				mImpl->Stream, mutable_buffer(&mImpl->ReadFrame, sizeof(mImpl->ReadFrame)),
+				use_future
+			);
+	}
+	
+	if (mImpl->ReadResult.wait_for(duration<double>(1.0/60)) == future_status::ready)
+	{
+		mImpl->ReadResult.get();
+		
+		Translate(mImpl->ReadFrame, mSkeleton);
+	}
 }

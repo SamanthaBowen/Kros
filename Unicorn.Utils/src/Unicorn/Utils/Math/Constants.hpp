@@ -11,6 +11,7 @@ namespace Unicorn::Utils::Math
 
 	// TODO: Document that tau is an alternative to pi. tau = 2pi.
 	constexpr double tau = boost::math::constants::two_pi<double>();
+	constexpr double half_tau = boost::math::constants::pi<double>();
 	constexpr double quarter_tau = boost::math::constants::half_pi<double>();
 }
 

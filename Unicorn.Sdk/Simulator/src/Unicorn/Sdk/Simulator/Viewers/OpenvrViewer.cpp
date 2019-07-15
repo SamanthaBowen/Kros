@@ -165,8 +165,8 @@ OpenvrViewer::OpenvrViewer
 
 	if (mSkeletonController)
 	{
-		//mSkeletonController->SetOrigin(GetSpace().OffsetBy(Pose(0*m, 0*m, 0*m, rotx_quat(quarter_tau))));
-		mSkeletonController->SetOrigin(GetSpace().OffsetBy(Pose(0.0*m, 0.0*m, -0.5*Human::ThumbTipReach::cRoughAvg)));
+		mSkeletonController->SetOrigin(GetSpace().OffsetBy(Pose(0*m, 0*m, 0*m, rotx_quat(-quarter_tau) * roty_quat(half_tau))));
+		//mSkeletonController->SetOrigin(GetSpace().OffsetBy(Pose(0.0*m, 0.0*m, -0.5*Human::ThumbTipReach::cRoughAvg, rotx_quat(-quarter_tau) * roty_quat(half_tau))));
 		AddChild(make_unique<SkeletonOverlay>(&mSkeletonController->GetSkeleton()));
 		mHandGestures = make_unique<HandGestureController>(this, &mSkeletonController->GetSkeleton());
 	}

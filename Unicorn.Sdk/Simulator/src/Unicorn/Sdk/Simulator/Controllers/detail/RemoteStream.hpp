@@ -47,7 +47,7 @@ namespace Unicorn::Sdk::Simulator::Controllers::detail
 		}
 		while (value > 0);
 		
-		stream.write_some(boost::asio::const_buffer(data.data(), data.size()));
+		write(stream, boost::asio::const_buffer(data.data(), data.size()));
 	}
 
 	template <typename Stream>
@@ -55,7 +55,7 @@ namespace Unicorn::Sdk::Simulator::Controllers::detail
 	{
 		uint8_t value;
 
-		stream.read_some(boost::asio::mutable_buffer(&value, sizeof(value)));
+		read(stream, boost::asio::mutable_buffer(&value, sizeof(value)));
 
 		return value;
 	}
@@ -65,14 +65,14 @@ namespace Unicorn::Sdk::Simulator::Controllers::detail
 	{
 		uint8_t valueU8 = value ? 1 : 0;
 
-		stream.write_some(boost::asio::const_buffer(&valueU8, sizeof(valueU8)));
+		write(stream, boost::asio::const_buffer(&valueU8, sizeof(valueU8)));
 	}
 	
 	template <typename Stream>
 	inline std::string ReadString(Stream &stream)
 	{
 		std::string value(ReadLeb128(stream), '\0');
-		stream.read_some(boost::asio::mutable_buffer(value.data(), value.length()));
+		read(stream, boost::asio::mutable_buffer(value.data(), value.length()));
 		
 		return value;
 	}
@@ -81,7 +81,7 @@ namespace Unicorn::Sdk::Simulator::Controllers::detail
 	inline void Write(Stream &stream, std::string_view value)
 	{
 		WriteLeb128(stream, value.length());
-		stream.write_some(boost::asio::const_buffer(value.data(), value.length()));
+		write(stream, boost::asio::const_buffer(value.data(), value.length()));
 	}
 	
 	template <typename Stream, size_t N>

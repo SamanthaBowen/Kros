@@ -213,12 +213,29 @@ int main(int argc, char **argv)
 				throw logic_error("Not yet supported.");
 			else if (skeletonType == "remote")
 			{
-				// TODO: If remoteSkeletonHost and/or remoteSkeletonPassphrase are empty, use `cin >>`.
+				string remoteSkeletonHostV;
+				string remoteSkeletonPassphraseV;
+
+				if (remoteSkeletonHost)
+					remoteSkeletonHostV = *remoteSkeletonHost;
+				else
+				{
+					cout << "Remote Skeleton Host IP Address: " << flush;
+					cin >> remoteSkeletonHostV;
+				}
+
+				if (remoteSkeletonPassphrase)
+					remoteSkeletonPassphraseV = *remoteSkeletonPassphrase;
+				else
+				{
+					cout << "Remote Skeleton Passphrase: " << flush;
+					cin >> remoteSkeletonPassphraseV;
+				}
 
 				remoteSkeletonAuthority.emplace
 				(
-					*remoteSkeletonHost,
-					*remoteSkeletonPassphrase
+					utf8_view(remoteSkeletonHostV),
+					utf8_view(remoteSkeletonPassphraseV)
 				);
 			}
 

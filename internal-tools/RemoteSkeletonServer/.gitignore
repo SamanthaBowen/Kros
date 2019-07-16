@@ -1,4 +1,5 @@
-# Binary Output Files
+# Build Files
+/build/
 /Debug/
 /Debug Windows/
 /Release/

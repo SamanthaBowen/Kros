@@ -31,7 +31,10 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			std::shared_ptr<Aux::Geolocation::Measurer> GetGeolocationMeasurer();
 		protected:
-			static std::unique_ptr<Controllers::RemoteSkeletonController> CreateSkeletonController();
+			static
+			std::unique_ptr<Controllers::RemoteSkeletonController>
+			CreateSkeletonController
+			(const Controllers::RemoteSkeletonAuthority &remoteSkeletonAuthority);
 
 			using Xr::Entity::GetSceneNode;
 

@@ -5,13 +5,14 @@
 #include <string_view>
 #include <Unicorn/Xr/Input/Skeletons/Skeleton.hpp>
 
+#include "RemoteSkeletonAuthority.hpp"
+
 namespace Unicorn::Sdk::Simulator::Controllers
 {
 	class RemoteSkeletonController
 	{
 		public:
-			// TODO: Utils::utf8_view
-			RemoteSkeletonController(std::string_view serverAddress, std::string_view passphrase);
+			RemoteSkeletonController(const RemoteSkeletonAuthority &authority);
 			~RemoteSkeletonController();
 
 			const Xr::Input::Skeletons::Skeleton &GetSkeleton() const;

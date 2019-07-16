@@ -36,23 +36,8 @@ shared_ptr<Measurer> SimulatorViewer::GetGeolocationMeasurer()
 	return mGeolocationMeasurer;
 }
 
-unique_ptr<RemoteSkeletonController> SimulatorViewer::CreateSkeletonController()
+unique_ptr<RemoteSkeletonController> SimulatorViewer::CreateSkeletonController(const RemoteSkeletonAuthority &remoteSkeletonAuthority)
 {
 	//return make_unique<LeapMotionV2>();
-
-	string remoteServerAddress;
-	string remotePassphrase;
-
-	cout << "Remote Skeleton Server Address (or \"none\" to disable Remote Skeleton): " << flush;
-	cin >> remoteServerAddress;
-
-	if (remoteServerAddress != "none")
-	{
-		cout << "Remote Skeleton Passphrase: " << flush;
-		cin >> remotePassphrase;
-
-		return make_unique<RemoteSkeletonController>(remoteServerAddress, remotePassphrase);
-	}
-	else
-		return nullptr;
+	return make_unique<RemoteSkeletonController>(remoteSkeletonAuthority);
 }

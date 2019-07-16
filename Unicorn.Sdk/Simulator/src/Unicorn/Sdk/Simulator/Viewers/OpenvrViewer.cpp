@@ -109,7 +109,8 @@ OpenvrViewer::OpenvrViewer
 (
 	Ogre::RenderWindow *monoWindow,
 	Earth *earth,
-	unique_ptr<ArCameraSet> arCameraSet
+	unique_ptr<ArCameraSet> arCameraSet,
+	const optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority
 ) :
 	SimulatorViewer("Openvr Simulator Viewer", earth),
 	mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
@@ -161,7 +162,8 @@ OpenvrViewer::OpenvrViewer
 
 	InitializeOgre();
 
-	mSkeletonController = CreateSkeletonController();
+	if (remoteSkeletonAuthority)
+		mSkeletonController = CreateSkeletonController(*remoteSkeletonAuthority);
 
 	if (mSkeletonController)
 	{

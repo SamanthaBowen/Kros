@@ -100,6 +100,8 @@ namespace Unicorn::Utils::Text
 			utf8(const utf8::text_iterator &begin, const utf8::text_iterator &end);
 			utf8(utf8::text_iterator &&begin, utf8::text_iterator &&end);
 
+			operator utf8_view() const;
+
 			utf8 &operator=(const utf8 &rhs) = default;
 			utf8 &operator=(utf8 &&rhs) = default;
 
@@ -186,6 +188,8 @@ namespace Unicorn::Utils::Text
 			utf16(const utf16::text_iterator &begin, const utf16::text_iterator &end);
 			utf16(utf16::text_iterator &&begin, utf16::text_iterator &&end);
 
+			operator utf16_view() const;
+
 			utf16 &operator=(const utf16 &rhs) = default;
 			utf16 &operator=(utf16 &&rhs) = default;
 
@@ -271,6 +275,8 @@ namespace Unicorn::Utils::Text
 			utf32(const char32_t *s);
 			utf32(const utf32::text_iterator &begin, const utf32::text_iterator &end);
 			utf32(utf32::text_iterator &&begin, utf32::text_iterator &&end);
+
+			operator utf32_view() const;
 
 			utf32 &operator=(const utf32 &rhs) = default;
 			utf32 &operator=(utf32 &&rhs) = default;
@@ -407,6 +413,21 @@ namespace Unicorn::Utils::Text
 	inline utf32::utf32(const utf32_view &other) :
 		text_base(other)
 	{
+	}
+
+	inline utf8::operator utf8_view() const
+	{
+		return utf8_view(mData);
+	}
+
+	inline utf16::operator utf16_view() const
+	{
+		return utf16_view(mData);
+	}
+
+	inline utf32::operator utf32_view() const
+	{
+		return utf32_view(mData);
 	}
 
 	inline utf8::utf8(const std::string_view &data) :

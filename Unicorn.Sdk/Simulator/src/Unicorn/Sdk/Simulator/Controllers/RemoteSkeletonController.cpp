@@ -10,8 +10,6 @@
 
 namespace
 {
-	static boost::asio::io_context *gIoConext;
-	
 	template <typename BaseStream, typename Buffer>
 	auto read(boost::asio::ssl::stream<BaseStream> &stream, Buffer &&buffer)
 	{
@@ -33,6 +31,7 @@ using namespace std;
 using namespace std::chrono;
 using namespace boost::asio;
 using namespace boost::qvm;
+using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
@@ -57,11 +56,11 @@ struct RemoteSkeletonController::Impl
 	Remote::Frame ReadFrame;
 	future<size_t> ReadResult;
 
-	Impl(ip::tcp::endpoint serverEndpoint, string_view passphrase);
+	Impl(ip::tcp::endpoint serverEndpoint, utf8_view passphrase);
 	~Impl();
 };
 
-RemoteSkeletonController::Impl::Impl(ip::tcp::endpoint serverEndpoint, string_view passphrase) :
+RemoteSkeletonController::Impl::Impl(ip::tcp::endpoint serverEndpoint, utf8_view passphrase) :
 	IoContext(),
 	IoContextWorkGuard(make_work_guard(IoContext)),
 	IoContextThreadStopping(false),
@@ -102,8 +101,8 @@ RemoteSkeletonController::Impl::~Impl()
 	IoContextThread.join();
 }
 
-RemoteSkeletonController::RemoteSkeletonController(string_view serverAddress, string_view passphrase) :
-	mImpl(make_unique<Impl>(ip::tcp::endpoint(ip::make_address(serverAddress), 60740), passphrase))
+RemoteSkeletonController::RemoteSkeletonController(const RemoteSkeletonAuthority &authority) :
+	mImpl(make_unique<Impl>(ip::tcp::endpoint(ip::make_address(authority.Host), 60740), authority.Passphrase))
 {
 }
 

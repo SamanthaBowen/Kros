@@ -7,6 +7,7 @@
 #include <Unicorn/Xr/Reference/HumanScale.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
 
+#include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "Unicorn/Sdk/Simulator/Playgrounds/Playground.hpp"
 #include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
 #include "Unicorn/Sdk/Simulator/Viewers/DesktopViewer.hpp"
@@ -29,6 +30,7 @@ using namespace Unicorn::Xr::Reference;
 
 using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::detail;
+using namespace Unicorn::Sdk::Simulator::Controllers;
 using namespace Unicorn::Sdk::Simulator::Playgrounds;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
@@ -118,7 +120,10 @@ int main(int argc, char **argv)
 		("ar-right,arr", bp::value<string>(), "Path to Right AR Camera device.")
 		("ar-mono-angle", bp::value<int>()->default_value(0), "Mono AR Camera orientation (0, 90, 180, or 270).")
 		("ar-left-angle", bp::value<int>()->default_value(0), "Left AR Camera orientation (0, 90, 180, or 270).")
-		("ar-right-angle", bp::value<int>()->default_value(0), "Right AR Camera orientation (0, 90, 180, or 270).");
+		("ar-right-angle", bp::value<int>()->default_value(0), "Right AR Camera orientation (0, 90, 180, or 270).")
+		("skeleton,s", bp::value<string>()->default_value("none"), "Which skeleton controller type to use (\"none\", \"leap-v2\", or \"remote\").")
+		("rs-host,rsh", bp::value<string>(), "If using Remote Skeleton Controller, the server's IP address.")
+		("rs-passphrase,rsp", bp::value<string>(), "If using Remote Skeleton Controller, the passphrase.");
 
 	bp::variables_map argVars;
 	bp::store(bp::parse_command_line(argc, argv, argVarsDesc), argVars);
@@ -139,6 +144,9 @@ int main(int argc, char **argv)
 	int arCameraMonoAngle = argVars["ar-mono-angle"].as<int>();
 	int arCameraLeftAngle = argVars["ar-left-angle"].as<int>();
 	int arCameraRightAngle = argVars["ar-right-angle"].as<int>();
+	utf8 skeletonType = argVars["skeleton"].as<string>();
+	optional<utf8> remoteSkeletonHost = try_get_as<string>(argVars, "rs-host");
+	optional<utf8> remoteSkeletonPassphrase = try_get_as<string>(argVars, "rs-passphrase");
 
 	XrSession session;
 
@@ -150,7 +158,10 @@ int main(int argc, char **argv)
 			arCameraMonoPath { move(arCameraMonoPath) },
 			arCameraLeftPath { move(arCameraLeftPath) },
 			arCameraRightPath { move(arCameraRightPath) },
-			arCameraMonoAngle, arCameraLeftAngle, arCameraRightAngle
+			arCameraMonoAngle, arCameraLeftAngle, arCameraRightAngle,
+			skeletonType,
+			remoteSkeletonHost,
+			remoteSkeletonPassphrase
 		]
 		() -> void
 		{
@@ -194,13 +205,31 @@ int main(int argc, char **argv)
 					);
 			}
 
+			optional<RemoteSkeletonAuthority> remoteSkeletonAuthority;
+
+			if (skeletonType == "none")
+				;
+			else if (skeletonType == "leap-v2")
+				throw logic_error("Not yet supported.");
+			else if (skeletonType == "remote")
+			{
+				// TODO: If remoteSkeletonHost and/or remoteSkeletonPassphrase are empty, use `cin >>`.
+
+				remoteSkeletonAuthority.emplace
+				(
+					*remoteSkeletonHost,
+					*remoteSkeletonPassphrase
+				);
+			}
+
 			if (viewerType == "desktop")
 			{
 				auto viewerDesktop =
 					make_shared<DesktopViewer>
 					(
 						session.GetWindow(), session.GetInputManager(), earth,
-						move(arCameraSet)
+						move(arCameraSet),
+						remoteSkeletonAuthority
 					);
 				viewerDesktop->SetPosition(0*m, Human::Height::cFemale5p, 0*m);
 				viewer = viewerDesktop;
@@ -211,7 +240,8 @@ int main(int argc, char **argv)
 					make_shared<OpenvrViewer>
 					(
 						session.GetWindow(), earth,
-						move(arCameraSet)
+						move(arCameraSet),
+						remoteSkeletonAuthority
 					);
 			}
 			else if (viewerType == "tool")

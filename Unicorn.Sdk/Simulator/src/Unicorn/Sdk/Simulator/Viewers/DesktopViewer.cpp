@@ -75,7 +75,8 @@ DesktopViewer::DesktopViewer
 	Ogre::RenderWindow *window,
 	OIS::InputManager* inputManager,
 	Earth *earth,
-	unique_ptr<ArCameraSet> arCameraSet
+	unique_ptr<ArCameraSet> arCameraSet,
+	const optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority
 ) :
 	SimulatorViewer("Desktop Simulator Viewer", earth),
 	mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
@@ -119,7 +120,8 @@ DesktopViewer::DesktopViewer
 
 	InitializeOgre();
 
-	mSkeletonController = CreateSkeletonController();
+	if (remoteSkeletonAuthority)
+		mSkeletonController = CreateSkeletonController(*remoteSkeletonAuthority);
 
 	if (mSkeletonController)
 	{

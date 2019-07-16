@@ -243,7 +243,18 @@ void ButtonBlock::HandlePushBoxChanged(const shared_ptr<RelativePush> &push, con
 		const auto &pushBoxNewR = pushBoxNew.RelativeTo(poseOld);
 		const auto &gestureBoundingBox = GetGestureBoundingBox();
 
-		auto pv = pushBoxNewR.GetContactOffsetFrom(gestureBoundingBox, vec<double, 3>{ 0, 0, -1 });
+		//const auto pv = pushBoxNewR.GetContactOffsetFrom(gestureBoundingBox, vec<double, 3>{ 0, 0, -1 });
+		//const auto pvz = Z(pv);
+
+		Length pvz = Length::from_value(numeric_limits<double>::infinity());
+
+		for (const auto corner : pushBoxNewR.GetCorners())
+		{
+			const auto delta = Z(corner) - Z(gestureBoundingBox.Size)/2;
+
+			if (delta < pvz)
+				pvz = delta;
+		}
 
 		// Make sure there's still XY containment.
 		if
@@ -263,7 +274,7 @@ void ButtonBlock::HandlePushBoxChanged(const shared_ptr<RelativePush> &push, con
 		}
 		else
 		{
-			auto newZ = Z(poseOld.Position) + Z(pv);
+			auto newZ = Z(poseOld.Position) + pvz;
 
 			if (newZ > mMaxZ)
 			{

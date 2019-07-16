@@ -47,25 +47,6 @@ namespace
 			};
 	}
 
-	template <typename T>
-	inline bool IsGoodDepth(const T &depth, T &out)
-	{
-		out = depth;
-		return true;
-	}
-
-	template <typename T>
-	inline bool IsGoodDepth(const optional<T> &depth, T &out)
-	{
-		if (depth)
-		{
-			out = *depth;
-			return true;
-		}
-		else
-			return false;
-	}
-
 	template <typename Mpv, typename DepthFunc>
 	Mpv BoxGetMpv(const Box &subject, const Box &other, DepthFunc &&getDepth)
 	{
@@ -115,14 +96,12 @@ namespace
 					max1 = max(max1, val);
 				}
 
-				Length depth;
-
-				if (IsGoodDepth(getDepth(axis, min0, max0, min1, max1), depth))
+				if (optional<Length> depth = getDepth(axis, min0, max0, min1, max1))
 				{
-					if (abs(depth) < minimumDepth)
+					if (abs(*depth) < minimumDepth)
 					{
-						minimumDepth = abs(depth);
-						minimumVector = depth * axis;
+						minimumDepth = abs(*depth);
+						minimumVector = *depth * axis;
 					}
 				}
 				else

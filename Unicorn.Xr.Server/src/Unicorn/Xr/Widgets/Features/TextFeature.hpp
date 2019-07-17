@@ -5,18 +5,14 @@
 #include <unordered_set>
 #include <boost/qvm/vec.hpp>
 
-#include "detail/SourceTextIterator.hpp"
-#include "Unicorn/Utils/Text/any_text_iterator.hpp"
-#include "Unicorn/Utils/Text/is_mutable_text.hpp"
+#include <Unicorn/Utils/Text/any_text_iterator.hpp>
+#include <Unicorn/Utils/Text/is_mutable_text.hpp>
 
 #include "Feature.hpp"
 #include "TextFeatureBase.hpp"
+#include "detail/SourceTextIterator.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
+namespace Unicorn::Xr::Widgets
 {
 	class TextCaret;
 	class TextSelection;
@@ -32,27 +28,12 @@ namespace Widgets
 				bool mTextChangeWarrented;
 			public:
 				template <typename Source>
-				TextFeature(const Utils::Text::utf8 &name, Source &&source) :
-					Feature<Text>(name, source),
-					mSuggestsCaret(false),
-					mTextChangeWarrented(false)
-				{
-				}
+				TextFeature(const Utils::Text::utf8 &name, Source &&source);
 
-				virtual bool GetTouchTargetable() const override
-				{
-					return true;
-				}
+				virtual bool GetTouchTargetable() const override;
 
-				bool GetSuggestsCaret() const
-				{
-					return mSuggestsCaret;
-				}
-
-				void SetSuggestsCaret(bool suggestsCaret)
-				{
-					mSuggestsCaret = suggestsCaret;
-				}
+				bool GetSuggestsCaret() const;
+				void SetSuggestsCaret(bool suggestsCaret);
 
 				virtual void AddCaret(TextCaret *caret) override
 				{
@@ -163,25 +144,8 @@ namespace Widgets
 					return detail::SourceTextIterator<Text>::end(Feature<Text>::GetWrapperSource());
 				}
 
-				virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override
-				{
-					if (mSuggestsCaret && Feature<Text>::CanGetValue())
-					{
-						touch->GetViewer()->ConsiderCaret
-						(
-							this,
-							boost::qvm::vec<double, 3>
-							(
-								XYZ
-								(
-									Entity::GetWorldToSelfTransformationMatrix() *
-									XYZ1(touch->GetSphere().GetCenterInMeters())
-								)
-							)
-								* boost::units::si::meters
-						);
-					}
-				}
+				virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override;
+				virtual void HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch) override;
 
 				virtual void HandleValueChanged(const std::optional<Text> &oldValue, const std::optional<Text> &newValue) override
 				{
@@ -213,9 +177,61 @@ namespace Widgets
 					Feature<Text>::RemoveChild(selection);
 				}
 		};
+		
+		template <typename Text>
+		template <typename Source>
+		inline TextFeature<Text>::TextFeature(const Utils::Text::utf8 &name, Source &&source) :
+			Feature<Text>(name, source),
+			mSuggestsCaret(false),
+			mTextChangeWarrented(false)
+		{
+		}
+		
+		template <typename Text>
+		inline bool TextFeature<Text>::GetTouchTargetable() const
+		{
+			return true;
+		}
+
+		template <typename Text>
+		inline bool TextFeature<Text>::GetSuggestsCaret() const
+		{
+			return mSuggestsCaret;
+		}
+
+		template <typename Text>
+		inline void TextFeature<Text>::SetSuggestsCaret(bool suggestsCaret)
+		{
+			mSuggestsCaret = suggestsCaret;
+		}
+		
+		template <typename Text>
+		inline void TextFeature<Text>::HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch)
+		{
+			if (mSuggestsCaret && Feature<Text>::CanGetValue())
+			{
+				touch->GetViewer()->ConsiderCaret
+				(
+					this,
+					boost::qvm::vec<double, 3>
+					(
+						XYZ
+						(
+							Entity::GetWorldToSelfTransformationMatrix() *
+							XYZ1(touch->GetSphere().GetCenterInMeters())
+						)
+					)
+						* boost::units::si::meters
+				);
+			}
+		}
+		
+		template <typename Text>
+		inline void TextFeature<Text>::HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch)
+		{
+			// TODO: Touch+Drag to select.
+		}
 	}
-}
-}
 }
 
 #include "Unicorn/Xr/Widgets/TextCaret.hpp"

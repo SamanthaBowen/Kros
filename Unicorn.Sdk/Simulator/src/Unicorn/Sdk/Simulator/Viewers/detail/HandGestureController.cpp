@@ -224,6 +224,12 @@ namespace
 		double TipWeight;
 		double DipWeight;
 
+		inline FingerPinch() :
+			TipWeight(0.0),
+			DipWeight(0.0)
+		{
+		}
+		
 		inline explicit operator bool() const
 		{
 			return (TipWeight > 0.125) or (DipWeight > 0.125);
@@ -279,9 +285,9 @@ void HandGestureController::InjectPinchInto
 		array<FingerPinch, 4> fingerPinches;
 
 		get<0>(fingerPinches) = GetFingerPinch(rootSpace, pinchZone, hand.FirstFinger);
-		get<1>(fingerPinches) = GetFingerPinch(rootSpace, pinchZone, hand.SecondFinger);
-		get<2>(fingerPinches) = GetFingerPinch(rootSpace, pinchZone, hand.ThirdFinger);
-		get<3>(fingerPinches) = GetFingerPinch(rootSpace, pinchZone, hand.ForthFinger);
+		//get<1>(fingerPinches) = GetFingerPinch(rootSpace, pinchZone, hand.SecondFinger);
+		//get<2>(fingerPinches) = GetFingerPinch(rootSpace, pinchZone, hand.ThirdFinger);
+		//get<3>(fingerPinches) = GetFingerPinch(rootSpace, pinchZone, hand.ForthFinger);
 
 		if
 		(
@@ -338,10 +344,13 @@ void HandGestureController::InjectInto(Root *root, const Thumb &digit, DigitGest
 		touch->SetSphere(Sphere(tipPose->Position, radius));
 		root->InjectGesture(touch);
 
+		// This implementation of thumb pushing can cause unintended actions.
+		/*
 		const auto &push = Make(gestures.Push, mViewer);
 		push->SetBox(Box(*tipPose, {radius, radius, radius}));
 		push->SetDirection(tipPose->Orientation * vec<double, 3> { 0.0, 1.0, 0.0 });
 		root->InjectGesture(push);
+		*/
 	}
 	else
 	{

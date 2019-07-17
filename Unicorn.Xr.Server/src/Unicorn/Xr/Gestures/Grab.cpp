@@ -31,7 +31,7 @@ namespace
 		const Box &box = entity->GetGestureBoundingBox();
 		const Sphere &sphereLocal = sphere.RelativeTo(entity->GetAbsolutePose());
 
-		return box.Contains(sphereLocal);
+		return box.Intersects(sphereLocal);
 	}
 }
 

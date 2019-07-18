@@ -35,6 +35,7 @@ namespace Unicorn::Xr::Geometry
 		{
 		}
 
+		// TODO: Should this function exist?
 		boost::qvm::vec<double, 3> GetCenterInMeters() const;
 
 		Sphere RelativeTo(const Pose &pose) const;

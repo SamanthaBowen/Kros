@@ -100,7 +100,7 @@ OpenvrController::OpenvrController(OpenvrViewer *viewer, uint32_t index) :
 	mRulerEnd0(nullptr),
 	mRulerEnd1(nullptr),
 	mXrGesturePointing(make_shared<Gestures::AbsolutePointing>(viewer)),
-	mXrGestureTouch(make_shared<Gestures::AbsoluteTouch>(viewer)),
+	mXrGestureTouch(make_shared<Gestures::AbsoluteTouch>(viewer, GetSpace())),
 	mXrGesturePush(make_shared<Gestures::AbsolutePush>(viewer))
 {
 	// Add grip handler.
@@ -394,7 +394,7 @@ void OpenvrController::Update()
 	}
 
 	if (mXrGestureTouch)
-		mXrGestureTouch->SetSphere(Sphere(absPose.Position, cTouchRadius));
+		mXrGestureTouch->SetSphere(Sphere(zero_vec<Length, 3>(), cTouchRadius));
 
 	if (mXrGesturePush)
 	{

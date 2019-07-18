@@ -92,7 +92,7 @@ DesktopViewer::DesktopViewer
 	),
 	mXrGestureTouch
 	(
-		make_shared<Gestures::AbsoluteTouch>(this)
+		make_shared<Gestures::AbsoluteTouch>(this, GetSpace())
 	),
 	mXrMouseMode(MouseMode::Cursor),
 	mXrMouseZ(Reference::Human::ThumbTipReach::cFemale5p),
@@ -315,6 +315,7 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 
 	mXrCursor->SetPose(Pose(cursorPosition));
 
+	auto cursorPose = mXrCursor->GetPose();
 	auto cursorAbsPose = mXrCursor->GetAbsolutePose();
 
 	ray.Start = cursorAbsPose.Position;
@@ -323,7 +324,7 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 	mXrGesturePointing->SetRay(ray);
 
 	if (mXrGestureTouch)
-		mXrGestureTouch->SetSphere(Sphere(cursorAbsPose.Position, cTouchRadius));
+		mXrGestureTouch->SetSphere(Sphere(cursorPose.Position, cTouchRadius));
 
 	if (mXrGestureGrabPrimary)
 	{
@@ -483,7 +484,7 @@ bool DesktopViewer::keyPressed(const KeyEvent &arg)
 				else
 				{
 					mXrGestureTouch =
-						make_shared<Gestures::AbsoluteTouch>(this);
+						make_shared<Gestures::AbsoluteTouch>(this, GetSpace());
 				}
 			}
 			break;

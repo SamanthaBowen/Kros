@@ -19,10 +19,10 @@ using namespace Unicorn::Sdk::Simulator::Viewers::detail;
 
 namespace
 {
-	shared_ptr<AbsoluteTouch> &Make(shared_ptr<AbsoluteTouch> &gesture, Viewer *viewer)
+	shared_ptr<AbsoluteTouch> &Make(shared_ptr<AbsoluteTouch> &gesture, Viewer *viewer, Space space)
 	{
 		if (!gesture)
-			gesture = make_shared<AbsoluteTouch>(viewer);
+			gesture = make_shared<AbsoluteTouch>(viewer, space);
 
 		return gesture;
 	}
@@ -340,7 +340,7 @@ void HandGestureController::InjectInto(Root *root, const Thumb &digit, DigitGest
 	{
 		const auto radius = 1*cm;
 
-		const auto &touch = Make(gestures.Touch, mViewer);
+		const auto &touch = Make(gestures.Touch, mViewer, root->GetSpace());
 		touch->SetSphere(Sphere(tipPose->Position, radius));
 		root->InjectGesture(touch);
 
@@ -365,7 +365,7 @@ void HandGestureController::InjectInto(Root *root, const Finger &digit, DigitGes
 	{
 		const auto radius = 1*cm;
 
-		const auto &touch = Make(gestures.Touch, mViewer);
+		const auto &touch = Make(gestures.Touch, mViewer, root->GetSpace());
 		touch->SetSphere(Sphere(tipPose->Position, radius));
 		root->InjectGesture(touch);
 

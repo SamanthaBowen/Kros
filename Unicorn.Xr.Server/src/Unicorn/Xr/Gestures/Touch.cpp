@@ -9,24 +9,31 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
-Touch::Touch(Viewer *viewer) :
-	Gesture(viewer)
+Touch::Touch(Viewer *viewer, Space space) :
+	Gesture(viewer),
+	mSpace(space)
 {
 }
 
-Touch::Touch(Viewer *viewer, const Sphere &sphere) :
+Touch::Touch(Viewer *viewer, Space space, const Sphere &sphere) :
 	Gesture(viewer),
+	mSpace(space),
 	mSphere(sphere)
 {
 }
 
 namespace
 {
-	bool Intersects(Entity *entity, const Sphere &sphere)
+	bool Intersects(Entity *entity, const Touch &touch)
 	{
-		const Box &boxAbsolute = entity->GetAbsoluteGestureBoundingBox();
+		if (const auto sphere = touch.GetSphereRelativeTo(entity->GetRoot()->GetSpace()))
+		{
+			const Box &boxAbsolute = entity->GetAbsoluteGestureBoundingBox();
 
-		return sphere.Intersects(boxAbsolute);
+			return sphere->Intersects(boxAbsolute);
+		}
+		else
+			return false;
 	}
 }
 
@@ -35,14 +42,17 @@ void Touch::InjectInto(Root *root)
 	Propagate(root);
 }
 
-Sphere Touch::GetSphere() const
+optional<Sphere> Touch::GetSphereRelativeTo(Space space) const
 {
-	return mSphere;
+	if (const auto relationPose = space.GetRelationPose(mSpace))
+		return mSphere.RelativeTo(*relationPose);
+	else
+		return nullopt;
 }
 
 bool Touch::Propagate(Entity *entity)
 {
-	if (Intersects(entity, mSphere))
+	if (Intersects(entity, *this))
 	{
 		bool foundTarget = false;
 
@@ -102,18 +112,20 @@ void Touch::Unpropagate(Entity *entity)
 	}
 }
 
-AbsoluteTouch::AbsoluteTouch(Viewer *viewer) :
-	Touch(viewer)
+AbsoluteTouch::AbsoluteTouch(Viewer *viewer, Space space) :
+	Touch(viewer, space)
 {
 }
 
-AbsoluteTouch::AbsoluteTouch(Viewer *viewer, const Sphere &sphere) :
-	Touch(viewer, sphere)
+AbsoluteTouch::AbsoluteTouch(Viewer *viewer, Space space, const Sphere &sphere) :
+	Touch(viewer, space, sphere)
 {
 }
 
 void AbsoluteTouch::SetSphere(const Sphere &sphere)
 {
-	exchange(mSphere, sphere);
+	const auto oldSphere = exchange(mSphere, sphere);
+
 	mUpdated();
+	mSphereChanged(oldSphere, mSphere);
 }

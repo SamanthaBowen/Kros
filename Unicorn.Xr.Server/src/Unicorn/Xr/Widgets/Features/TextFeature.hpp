@@ -167,6 +167,16 @@ namespace Unicorn::Xr::Widgets
 				virtual void HandleInsert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) {}
 				virtual void HandleDelete(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) {}
 			private:
+				struct TouchInfo
+				{
+					std::shared_ptr<Widgets::TextCaret> Caret;
+					boost::signals2::scoped_connection MovedConnection;
+
+					TouchInfo(std::shared_ptr<Widgets::TextCaret> caret, boost::signals2::scoped_connection movedConnection);
+				};
+
+				std::unordered_map<std::shared_ptr<Gestures::Touch>, TouchInfo> mCaretsByTouch;
+
 				virtual void AddSelection(TextSelection *selection) override
 				{
 					Feature<Text>::AddChild(selection);
@@ -176,6 +186,8 @@ namespace Unicorn::Xr::Widgets
 				{
 					Feature<Text>::RemoveChild(selection);
 				}
+
+				void HandleTouchMoved(const std::shared_ptr<Gestures::Touch> &touch);
 		};
 		
 		template <typename Text>
@@ -206,30 +218,59 @@ namespace Unicorn::Xr::Widgets
 		}
 		
 		template <typename Text>
+		inline TextFeature<Text>::TouchInfo::TouchInfo(std::shared_ptr<Widgets::TextCaret> caret, boost::signals2::scoped_connection movedConnection) :
+			Caret(std::move(caret)),
+			MovedConnection(std::move(movedConnection))
+		{
+		}
+
+		template <typename Text>
 		inline void TextFeature<Text>::HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch)
 		{
+			using namespace std;
+
 			if (mSuggestsCaret && Feature<Text>::CanGetValue())
 			{
-				touch->GetViewer()->ConsiderCaret
-				(
-					this,
-					boost::qvm::vec<double, 3>
+				const auto caret =
+					touch->GetViewer()->ConsiderCaret
 					(
-						XYZ
+						this,
+						touch->GetSphereRelativeTo(Entity::GetSpace())->Center
+					);
+
+				if (caret)
+				{
+					mCaretsByTouch.emplace
+					(
+						piecewise_construct,
+						tuple(touch),
+						tuple
 						(
-							Entity::GetWorldToSelfTransformationMatrix() *
-							XYZ1(touch->GetSphere().GetCenterInMeters())
+							caret,
+							touch->AddSphereChangedHandler
+							(
+								Entity::GetSpace(),
+								[this, touch](const auto &, const auto &)
+								{
+									HandleTouchMoved(touch);
+								}
+							)
 						)
-					)
-						* boost::units::si::meters
-				);
+					);
+				}
 			}
 		}
 		
 		template <typename Text>
+		inline void TextFeature<Text>::HandleTouchMoved(const std::shared_ptr<Gestures::Touch> &touch)
+		{
+			// TODO: Attched Caret
+		}
+
+		template <typename Text>
 		inline void TextFeature<Text>::HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch)
 		{
-			// TODO: Touch+Drag to select.
+			mCaretsByTouch.erase(touch);
 		}
 	}
 }

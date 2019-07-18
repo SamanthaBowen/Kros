@@ -297,7 +297,7 @@ void OpenvrViewer::Update()
 	if (mSkeletonController)
 		mSkeletonController->Update();
 
-	//Render(StereoChannel::Mono);
+	Render(StereoChannel::Mono);
 	Render(StereoChannel::Left);
 	Render(StereoChannel::Right);
 	// TODO: Set ArCameraSet Invisible

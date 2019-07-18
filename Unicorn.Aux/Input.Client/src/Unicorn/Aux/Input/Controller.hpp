@@ -38,6 +38,11 @@ namespace Unicorn::Aux::Input
 					ControllerBuilder &&AddField(const StatePath<const T> &path) &&;
 				private:
 					std::unordered_map<Path<void>, std::any> mFields;
+					
+					template <typename T>
+					ControllerBuilder &AddFieldChecked(const Path<T> &path, T field) &;
+					template <typename T>
+					ControllerBuilder &&AddFieldChecked(const Path<T> &path, T field) &&;
 			};
 
 			Controller(ControllerBuilder &&builder);
@@ -79,27 +84,39 @@ namespace Unicorn::Aux::Input
 	template <typename T>
 	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddField(const Path<T> &path, T field) &
 	{
-		mFields.emplace(path, field);
-		return *this;
+		return AddFieldChecked(path, field);
 	}
 
 	template <typename T>
 	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddField(const Path<T> &path, T field) &&
 	{
-		mFields.emplace(path, field);
-		return std::move(*this);
+		return std::move(*this).AddFieldChecked(path, field);
 	}
 
 	template <typename T>
 	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddField(const StatePath<const T> &path) &
 	{
-		return AddField(path, std::make_shared<StorageState<T>>());
+		return AddFieldChecked(path, std::make_shared<StorageState<T>>());
 	}
 
 	template <typename T>
 	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddField(const StatePath<const T> &path) &&
 	{
-		return std::move(AddField(path, std::make_shared<StorageState<T>>()));
+		return std::move(AddFieldChecked(path, std::make_shared<StorageState<T>>()));
+	}
+	
+	template <typename T>
+	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddFieldChecked(const Path<T> &path, T field) &
+	{
+		mFields.emplace(path, field);
+		return *this;
+	}
+
+	template <typename T>
+	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddFieldChecked(const Path<T> &path, T field) &&
+	{
+		mFields.emplace(path, field);
+		return std::move(*this);
 	}
 }
 

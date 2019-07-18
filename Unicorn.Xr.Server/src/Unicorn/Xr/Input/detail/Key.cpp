@@ -32,6 +32,7 @@ Key::Key
 
 	mInner->SetIsAutoSized(false);
 	mInner->SetFaceWidget(mFace.get());
+	//mInner->SetMaxTravel(2*mm);
 	mInner->AddSizeSpecsChangedHandler
 	(
 		[this](auto &&o, auto &&n)

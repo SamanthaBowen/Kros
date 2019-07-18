@@ -221,7 +221,6 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	//superspace->AddWidget(welcomeSign);
 	//welcomeSign->SetPose(0.0, 0.0, -0.75);
 
-	/*
 	auto keyboard = make_shared<VirtualKeyboard>();
 	superspace->AddWidget(keyboard);
 	keyboard->SetPose(0.0*m, 0.0*m, -0.75*m);
@@ -236,7 +235,6 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		viewerOvr->mXrTextController =
 			make_shared<TextController>(keyboard, make_shared<TestKeyboardBehavior>());
 	}
-	*/
 
 	/*
 	utf8 text =

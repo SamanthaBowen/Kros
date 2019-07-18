@@ -264,7 +264,14 @@ namespace Unicorn::Xr::Widgets
 		template <typename Text>
 		inline void TextFeature<Text>::HandleTouchMoved(const std::shared_ptr<Gestures::Touch> &touch)
 		{
-			// TODO: Attched Caret
+			if (mCaretsByTouch.count(touch))
+			{
+				if (const auto caret = mCaretsByTouch.at(touch).Caret)
+				{
+					caret->StartAttachedSelection();
+					caret->MoveTo(touch->GetSphereRelativeTo(Entity::GetSpace())->Center);
+				}
+			}
 		}
 
 		template <typename Text>

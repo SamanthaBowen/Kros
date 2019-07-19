@@ -345,6 +345,7 @@ void HandGestureController::InjectInto(Root *root, const Thumb &digit, DigitGest
 		root->InjectGesture(touch);
 
 		// This implementation of thumb pushing can cause unintended actions.
+		// TODO: Allow if not making a fist.
 		/*
 		const auto &push = Make(gestures.Push, mViewer);
 		push->SetBox(Box(*tipPose, {radius, radius, radius}));
@@ -363,7 +364,7 @@ void HandGestureController::InjectInto(Root *root, const Finger &digit, DigitGes
 {
 	if (const auto tipPose = digit.Tip.GetSpace().GetRelationPose(root->GetSpace()))
 	{
-		const auto radius = 1*cm;
+		const auto radius = 1.5*cm;
 
 		const auto &touch = Make(gestures.Touch, mViewer, root->GetSpace());
 		touch->SetSphere(Sphere(tipPose->Position, radius));

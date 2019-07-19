@@ -250,9 +250,9 @@ namespace Unicorn::Xr::Flow
 		switch (Orientation)
 		{
 			case ContentOrientation::Horizontal:
-				return ContentDirection(ContentAxis::Y, PrimaryLinearDirection);
+				return ContentDirection(ContentAxis::Y, SecondaryLinearDirection);
 			case ContentOrientation::Vertical:
-				return ContentDirection(ContentAxis::X, PrimaryLinearDirection);
+				return ContentDirection(ContentAxis::X, SecondaryLinearDirection);
 			case ContentOrientation::Auto:
 				throw std::invalid_argument("The Flow must have a non-automatic Orientation to get physical Directions.");
 		}

@@ -96,13 +96,15 @@ namespace Unicorn::Aux::Input
 	template <typename T>
 	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddField(const StatePath<const T> &path) &
 	{
-		return AddFieldChecked(path, std::make_shared<StorageState<T>>());
+		return
+			AddFieldChecked(path, std::static_pointer_cast<State<const T>>(std::make_shared<StorageState<T>>()));
 	}
 
 	template <typename T>
 	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddField(const StatePath<const T> &path) &&
 	{
-		return std::move(AddFieldChecked(path, std::make_shared<StorageState<T>>()));
+		return
+			std::move(*this).AddFieldChecked(path, std::static_pointer_cast<State<const T>>(std::make_shared<StorageState<T>>()));
 	}
 	
 	template <typename T>

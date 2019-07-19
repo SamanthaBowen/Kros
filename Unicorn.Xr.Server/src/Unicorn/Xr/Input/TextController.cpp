@@ -23,7 +23,9 @@ TextController::TextController
 ) :
 	mKeyboard(keyboard),
 	mBehavior(behavior),
-	mLevel(0)
+	mLevel(0),
+	mIsCapsLocked(false),
+	mIsNumLocked(false)
 {
 	mKeyboard->AddKeyIsPressedChangedHandler(bind(&TextController::HandleKeyIsPressedChanged, this, _1, _2, _3));
 }

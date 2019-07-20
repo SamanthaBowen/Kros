@@ -97,8 +97,8 @@ namespace Unicorn::Xr
 				std::unique_ptr<TextCaret> mSecondaryCaret;
 
 				std::shared_ptr<Gestures::RelativeGrab> mGrab;
-				boost::signals2::connection mGrabUnmadeConnection;
-				boost::signals2::connection mGrabMoveConnection;
+				boost::signals2::scoped_connection mGrabUnmadeConnection;
+				boost::signals2::scoped_connection mGrabMoveConnection;
 				boost::qvm::vec<Geometry::Length, 3> mTargetPosition;
 
 				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;

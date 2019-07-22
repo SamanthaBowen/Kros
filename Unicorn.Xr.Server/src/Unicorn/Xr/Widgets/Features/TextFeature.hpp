@@ -266,11 +266,10 @@ namespace Unicorn::Xr::Widgets
 		{
 			if (mCaretsByTouch.count(touch))
 			{
-				if (const auto caret = mCaretsByTouch.at(touch).Caret)
-				{
-					caret->StartAttachedSelection();
-					caret->MoveTo(touch->GetSphereRelativeTo(Entity::GetSpace())->Center);
-				}
+				const auto caret = mCaretsByTouch.at(touch).Caret;
+				
+				caret->StartAttachedSelection();
+				caret->MoveTo(touch->GetSphereRelativeTo(Entity::GetSpace())->Center);
 			}
 		}
 

@@ -24,7 +24,7 @@ namespace Unicorn::Xr::Input
 			void InvertIsNumLocked();
 
 			std::shared_ptr<Widgets::TextCaret> GetCaret();
-			void SetCaret(const std::shared_ptr<Widgets::TextCaret> &caret);
+			void SetCaret(std::shared_ptr<Widgets::TextCaret> caret);
 		private:
 			std::shared_ptr<VirtualKeyboard> mKeyboard;
 			std::shared_ptr<KeyboardBehavior> mBehavior;

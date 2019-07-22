@@ -25,14 +25,8 @@ TextCaret::TextCaret
 	TextFeatureBase *textFeature,
 	const vec<Length, 3> &spacePosition
 ) :
-	Widget("Text Caret"),
-	mViewer(viewer),
-	mText(textFeature),
-	mTextPosition(mText->GetCaretTextPosition(spacePosition)),
-	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular)))
+	TextCaret(viewer, textFeature, textFeature->GetCaretTextPosition(spacePosition))
 {
-	mText->AddCaret(this);
-	OnTextPositionChanged();
 }
 
 TextCaret::TextCaret
@@ -51,15 +45,14 @@ TextCaret::TextCaret
 	OnTextPositionChanged();
 }
 
+TextCaret::~TextCaret()
+{
+	mText->RemoveCaret(this);
+}
+
 bool TextCaret::GetGrabTargetable() const
 {
 	return true;
-}
-
-void TextCaret::RemoveSelf()
-{
-	// TODO: Does this need to be called by the destructor?
-	mText->RemoveCaret(this);
 }
 
 Viewer *TextCaret::GetViewer() const
@@ -70,6 +63,13 @@ Viewer *TextCaret::GetViewer() const
 any_text_iterator TextCaret::GetTextPosition() const
 {
 	return mTextPosition;
+}
+
+void TextCaret::RemoveSelf()
+{
+	mText->RemoveCaret(this);
+	// TODO: Remove from Viewer, somehow.
+	throw logic_error("Internal Unicorn Error: Arbitrary caret removal not yet supported.");
 }
 
 void TextCaret::MoveTo(const boost::qvm::vec<Length, 3> &spacePosition)

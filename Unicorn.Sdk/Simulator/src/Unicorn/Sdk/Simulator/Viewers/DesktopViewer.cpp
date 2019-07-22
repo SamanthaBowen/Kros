@@ -212,8 +212,8 @@ shared_ptr<TextCaret> DesktopViewer::ConsiderCaret
 {
 	if (mXrCaret)
 	{
+		// TODO: Should this be done in the caret's destructor instead?
 		mXrCaret->StopAttachedSelection();
-		mXrCaret->RemoveSelf();
 	}
 
 	mXrCaret = make_shared<TextCaret>(this, target, relativePosition);

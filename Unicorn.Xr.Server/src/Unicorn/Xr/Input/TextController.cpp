@@ -35,9 +35,9 @@ shared_ptr<TextCaret> TextController::GetCaret()
 	return mCaret;
 }
 
-void TextController::SetCaret(const shared_ptr<TextCaret> &caret)
+void TextController::SetCaret(shared_ptr<TextCaret> caret)
 {
-	mCaret = caret;
+	mCaret = move(caret);
 }
 
 void TextController::InvertLevel(uint8_t level)

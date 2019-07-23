@@ -28,11 +28,11 @@ Key::Key
 {
 	mFace->SetLabelValues(lv0, lv1, lv2, lv3);
 
-	SetSize(2*cm * heightRatio, 2*cm * widthRatio, 0*cm);
+	SetSize(3*cm * heightRatio, 3*cm * widthRatio, 0*cm);
 
 	mInner->SetIsAutoSized(false);
 	mInner->SetFaceWidget(mFace.get());
-	mInner->SetMaxTravel(2*mm);
+	mInner->SetMaxTravel(4*mm);
 	mInner->AddSizeSpecsChangedHandler
 	(
 		[this](auto &&o, auto &&n)

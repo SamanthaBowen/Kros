@@ -56,7 +56,7 @@ namespace Unicorn::Sdk::Simulator::Viewers::detail
 
 			// TODO: Should Skeletons::Thumb and Skeletons::Finger inherit from a Skeletons::Digit?
 			void InjectInto(Xr::Root *root, const Xr::Input::Skeletons::Hand &hand, HandGestures &gestures);
-			void InjectInto(Xr::Root *root, const Xr::Input::Skeletons::Thumb &digit, DigitGestures &gestures);
+			void InjectThumbInto(Xr::Root *root, const Xr::Input::Skeletons::Hand &hand, DigitGestures &gestures);
 			void InjectInto(Xr::Root *root, const Xr::Input::Skeletons::Finger &digit, DigitGestures &gestures);\
 
 			void InjectIndexPointingInto

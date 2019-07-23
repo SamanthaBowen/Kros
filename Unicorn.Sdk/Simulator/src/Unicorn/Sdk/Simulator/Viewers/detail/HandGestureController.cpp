@@ -147,7 +147,7 @@ void HandGestureController::InjectInto(Root *root, const Hand &hand, HandGesture
 	InjectPinchInto(root, hand, gestures.Pinch);
 	// TODO: Grab
 
-	InjectInto(root, hand.Thumb, gestures.Thumb);
+	InjectThumbInto(root, hand, gestures.Thumb);
 	InjectInto(root, hand.FirstFinger, gestures.IndexFinger);
 	InjectInto(root, hand.SecondFinger, gestures.MiddleFinger);
 	InjectInto(root, hand.ThirdFinger, gestures.RingFinger);
@@ -334,24 +334,46 @@ void HandGestureController::InjectPinchInto
 		Unmake(gesture);
 }
 
-void HandGestureController::InjectInto(Root *root, const Thumb &digit, DigitGestures &gestures)
+void HandGestureController::InjectThumbInto(Root *root, const Hand &hand, DigitGestures &gestures)
 {
+	const Thumb &digit = hand.Thumb;
+
 	if (const auto tipPose = digit.Tip.GetSpace().GetRelationPose(root->GetSpace()))
 	{
-		const auto radius = 1*cm;
+		constexpr auto radius = 1*cm;
 
 		const auto &touch = Make(gestures.Touch, mViewer, root->GetSpace());
 		touch->SetSphere(Sphere(tipPose->Position, radius));
 		root->InjectGesture(touch);
 
-		// This implementation of thumb pushing can cause unintended actions.
-		// TODO: Allow if not making a fist.
-		/*
-		const auto &push = Make(gestures.Push, mViewer);
-		push->SetBox(Box(*tipPose, {radius, radius, radius}));
-		push->SetDirection(tipPose->Orientation * vec<double, 3> { 0.0, 1.0, 0.0 });
-		root->InjectGesture(push);
-		*/
+		// If the thumb is too close to a knuckle, we don't register a push gesture.
+		bool knucklePinch;
+
+		const auto thumbIndexKnuckleRelationPose = digit.Tip.GetSpace().GetRelationPose(hand.FirstFinger.Pip.GetSpace());
+		const auto thumbMiddleKnuckleRelationPose = digit.Tip.GetSpace().GetRelationPose(hand.SecondFinger.Pip.GetSpace());
+		const auto thumbRingKnuckleRelationPose = digit.Tip.GetSpace().GetRelationPose(hand.ThirdFinger.Pip.GetSpace());
+
+		if (thumbIndexKnuckleRelationPose and thumbMiddleKnuckleRelationPose and thumbRingKnuckleRelationPose)
+		{
+			constexpr auto threshold = 1*cm;
+
+			knucklePinch =
+				(mag(thumbIndexKnuckleRelationPose->Position) <= threshold) or
+				(mag(thumbMiddleKnuckleRelationPose->Position) <= threshold) or
+				(mag(thumbRingKnuckleRelationPose->Position) <= threshold);
+		}
+		else
+			knucklePinch = true;
+
+		if (!knucklePinch)
+		{
+			const auto &push = Make(gestures.Push, mViewer);
+			push->SetBox(Box(*tipPose, {radius, radius, radius}));
+			push->SetDirection(tipPose->Orientation * vec<double, 3> { 0.0, 1.0, 0.0 });
+			root->InjectGesture(push);
+		}
+		else
+			Unmake(gestures.Push);
 	}
 	else
 	{

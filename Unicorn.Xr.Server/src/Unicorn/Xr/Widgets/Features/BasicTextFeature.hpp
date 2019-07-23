@@ -10,9 +10,7 @@
 
 #include "Feature.hpp"
 
-namespace Unicorn
-{
-namespace Xr
+namespace Unicorn::Xr
 {
 	namespace detail
 	{
@@ -92,7 +90,6 @@ namespace Xr
 			};
 		}
 	}
-}
 }
 
 #endif

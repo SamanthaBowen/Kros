@@ -9,6 +9,7 @@
 
 namespace Unicorn::Xr::Sources
 {
+	// TODO: If this violates the conditions of a normal source, perhaps it shouldn't inherit Source?
 	template <typename T>
 	class WrapperSource :
 		public Source<T>

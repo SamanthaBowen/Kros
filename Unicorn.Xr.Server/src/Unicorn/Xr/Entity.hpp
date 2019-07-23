@@ -64,6 +64,12 @@ namespace Unicorn::Xr
 		class HumanDummy;
 	}
 
+	namespace Sources
+	{
+		template <typename T>
+		class ThemeDefaultSource;
+	}
+
 	namespace Widgets
 	{
 		// TODO: Don't require friending ScrollableContainer to let it clip.
@@ -89,6 +95,9 @@ namespace Unicorn::Xr
 		friend Xr::XrSession;
 
 		friend Gestures::Gesture;
+
+		template <typename T>
+		friend class Sources::ThemeDefaultSource;
 
 		friend detail::Parts::Proxy;
 		friend Reference::HumanDummy;

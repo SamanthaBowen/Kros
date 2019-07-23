@@ -1,17 +1,28 @@
 #include "HoldButton.hpp"
 
+#include "Unicorn/Xr/Sources/ThemeDefaultSource.hpp"
+
 using namespace std;
-
 using namespace boost::qvm;
-
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
+
+shared_ptr<Source<Length>> HoldButton::CreateDefaultMaxTravelSource()
+{
+	return
+		make_shared<ThemeDefaultSource<Length>>
+		(
+			this,
+			&Theme::GetButtonMaxTravel
+		);
+}
 
 HoldButton::HoldButton() :
 	HoldButton("Unnamed Hold Button")
@@ -30,9 +41,22 @@ HoldButton::HoldButton(const utf8 &name) :
 {
 }
 
+// TODO: Make this a ThemeDefaultSource
+
 HoldButton::HoldButton(const utf8 &name, const shared_ptr<Source<bool>> &source) :
-	WrapperFeature(name, source)
+	WrapperFeature(name, source),
+	mMaxTravelSource(CreateDefaultMaxTravelSource())
 {
+	mMaxTravelChangedConnection =
+		mMaxTravelSource.AddValueChangedHandler
+		(
+			[this](const auto, const auto newMaxTravel)
+			{
+				mInnerWidget->SetMaxTravel(*newMaxTravel);
+			}
+		);
+	mInnerWidget->SetMaxTravel(mMaxTravelSource.GetValue());
+
 	SetValue(false);
 
 	mPressedConnection =
@@ -71,7 +95,27 @@ void HoldButton::SetFaceWidget(shared_ptr<Widget> faceWidget)
 	mInnerWidget->SetFaceWidget(move(faceWidget));
 }
 
-void HoldButton::HandleThemeChanged()
+shared_ptr<Source<Length>> HoldButton::GetMaxTravelSource() const
 {
-	mInnerWidget->SetMaxTravel(GetTheme()->GetButtonMaxTravel());
+	return mMaxTravelSource.GetInnerSource();
+}
+
+void HoldButton::SetMaxTravelSource(shared_ptr<Source<Length>> source)
+{
+	mMaxTravelSource.SetInnerSource(move(source));
+}
+
+void HoldButton::ResetMaxTravelSource()
+{
+	SetMaxTravelSource(CreateDefaultMaxTravelSource());
+}
+
+Length HoldButton::GetMaxTravel() const
+{
+	return mMaxTravelSource.GetValue();
+}
+
+void HoldButton::SetMaxTravel(Length maxTravel)
+{
+	mMaxTravelSource.SetValue(maxTravel);
 }

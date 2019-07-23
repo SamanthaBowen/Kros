@@ -4,7 +4,7 @@
 #include <functional>
 
 #include "WrapperFeature.hpp"
-#include "Unicorn/Xr/Sources/StorageSource.hpp"
+#include "Unicorn/Xr/Sources/WrapperSource.hpp"
 #include "Unicorn/Xr/Widgets/ButtonBase.hpp"
 
 namespace Unicorn::Xr::Widgets::Features
@@ -29,24 +29,20 @@ namespace Unicorn::Xr::Widgets::Features
 			void SetFaceWidget(Widget *faceWidget);
 			void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
 			
+			std::shared_ptr<Sources::Source<Geometry::Length>> GetMaxTravelSource() const;
+			void SetMaxTravelSource(std::shared_ptr<Sources::Source<Geometry::Length>> source);
+			void ResetMaxTravelSource();
 			Geometry::Length GetMaxTravel() const;
 			void SetMaxTravel(Geometry::Length maxTravel);
 		private:
+			std::shared_ptr<Sources::Source<Geometry::Length>> CreateDefaultMaxTravelSource();
+
 			boost::signals2::scoped_connection mPressedConnection;
 			boost::signals2::scoped_connection mReleasedConnection;
 
-			virtual void HandleThemeChanged() override;
+			Sources::WrapperSource<Geometry::Length> mMaxTravelSource;
+			boost::signals2::scoped_connection mMaxTravelChangedConnection;
 	};
-	
-	inline Geometry::Length HoldButton::GetMaxTravel() const
-	{
-		return mInnerWidget->GetMaxTravel();
-	}
-	
-	inline void HoldButton::SetMaxTravel(Geometry::Length maxTravel)
-	{
-		mInnerWidget->SetMaxTravel(maxTravel);
-	}
 }
 
 #endif

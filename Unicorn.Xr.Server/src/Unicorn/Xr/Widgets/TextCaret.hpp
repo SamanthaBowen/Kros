@@ -59,16 +59,18 @@ namespace Unicorn::Xr
 					Features::TextFeatureBase *textFeature,
 					Utils::Text::any_text_iterator textPosition
 				);
+				
+				virtual ~TextCaret();
 
 				virtual bool GetGrabTargetable() const override;
-
-				void RemoveSelf();
 
 				Viewer *GetViewer() const;
 				Utils::Text::any_text_iterator GetTextPosition() const;
 
 				template <typename Func>
 				boost::signals2::connection AddTextPositionChangedHandler(Func &&func) { return mTextPositionChanged.connect(func); }
+				
+				void RemoveSelf();
 
 				void MoveTo(const boost::qvm::vec<Geometry::Length, 3> &spacePosition);
 				void MoveTo(const Utils::Text::any_text_iterator &textPosition);

@@ -26,8 +26,10 @@ namespace Unicorn::Xr::Widgets
 			bool GetIsHighlighted() const;
 			void SetIsHighlighted(bool isHighlighted);
 
-			Geometry::Length GetMaxTravel() const;
-			void SetMaxTravel(Geometry::Length maxTravel);
+			Geometry::Length GetCurrentMaxTravel() const;
+			void SetCurrentMaxTravel(Geometry::Length currentMaxTravel);
+			Geometry::Length GetMaxMaxTravel() const;
+			void SetMaxMaxTravel(Geometry::Length maxMaxTravel);
 
 			template <typename Func>
 			boost::signals2::connection AddTravelRatioChangedHandler(Func &&func) { return mTravelRatioChanged.connect(func); }
@@ -49,7 +51,8 @@ namespace Unicorn::Xr::Widgets
 			boost::signals2::signal<void ()> mPressed;
 			boost::signals2::signal<void ()> mReleased;
 
-			Geometry::Length mMaxTravel;
+			Geometry::Length mCurrentMaxTravel;
+			Geometry::Length mMaxMaxTravel;
 
 			std::unique_ptr<detail::ButtonBlock> mBlock;
 			std::unique_ptr<Xr::detail::Parts::Plane> mPlaneTop;

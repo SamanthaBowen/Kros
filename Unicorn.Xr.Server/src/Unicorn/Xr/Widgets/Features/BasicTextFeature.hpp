@@ -54,6 +54,7 @@ namespace Unicorn::Xr
 
 					std::shared_ptr<Sources::Source<Geometry::Length>> GetCharacterHeightSource();
 					void SetCharacterHeightSource(const std::shared_ptr<Sources::Source<Geometry::Length>> &source);
+					void ResetCharacterHeightSource();
 					Geometry::Length GetCharacterHeight() const;
 					void SetCharacterHeight(Geometry::Length characterHeight);
 
@@ -70,6 +71,8 @@ namespace Unicorn::Xr
 					// TODO: Add public TextColorSource and protected IsMultiline so this function can be private.
 					Utils::locked_ptr<Xr::detail::MovableText> GetOgreText();
 				private:
+					std::shared_ptr<Sources::Source<Geometry::Length>> CreateDefaultCharacterHeightSource();
+
 					Ogre::SceneNode *mOgreInner;
 					std::unique_ptr<Xr::detail::MovableText> mOgreText;
 

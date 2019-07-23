@@ -31,7 +31,8 @@ using namespace Unicorn::Xr::Widgets::Containers;
 ButtonBase::ButtonBase() :
 	Widget("Button Base"),
 	mIsPressed(false),
-	mMaxTravel(GetTheme()->GetButtonMaxTravel()),
+	mCurrentMaxTravel(GetTheme()->GetButtonMaxTravel()),
+	mMaxMaxTravel(GetTheme()->GetButtonMaxTravel()),
 	mBlock(AddChildUnowned(make_unique<ButtonBlock>())),
 	mPlaneTop(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
 	mPlaneLeft(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
@@ -117,15 +118,32 @@ void ButtonBase::SetIsHighlighted(bool isHighlighted)
 	mBlock->SetHighlighted(isHighlighted);
 }
 
-Length ButtonBase::GetMaxTravel() const
+Length ButtonBase::GetCurrentMaxTravel() const
 {
-	return mMaxTravel;
+	return mCurrentMaxTravel;
 }
 
-void ButtonBase::SetMaxTravel(Length maxTravel)
+void ButtonBase::SetCurrentMaxTravel(Length currentMaxTravel)
 {
-	mMaxTravel = maxTravel;
-	mBlock->SetMaxZ(mBlock->GetMinZ() + mMaxTravel);
+	// TODO: Constrain with mMaxMaxTravel.
+	mCurrentMaxTravel = currentMaxTravel;
+	mBlock->SetMaxZ(mBlock->GetMinZ() + mCurrentMaxTravel);
+}
+
+Length ButtonBase::GetMaxMaxTravel() const
+{
+	return mMaxMaxTravel;
+}
+
+void ButtonBase::SetMaxMaxTravel(Length maxMaxTravel)
+{
+	mMaxMaxTravel = maxMaxTravel;
+
+	if (mMaxMaxTravel < mCurrentMaxTravel)
+		SetCurrentMaxTravel(mMaxMaxTravel);
+
+	UpdateParts(true);
+	UpdateSizeSpecs();
 }
 
 void ButtonBase::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
@@ -209,7 +227,7 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	const vec<Length, 3> blockSize = { X(slotSize) - innerMargin2, Y(slotSize) - innerMargin2, theme.GetButtonBlockDepth() };
 	const auto &slotSizeHalf = slotSize/2;
 
-	const auto blockAndSlotDepth = Z(blockSize) + theme.GetButtonMaxTravel();
+	const auto blockAndSlotDepth = Z(blockSize) + mMaxMaxTravel;
 	//auto blockAndSlotZ = ContentAlignment::GetZ(mZAlignment) * (Z(size) - blockAndSlotDepth)/2;
 
 	auto slotZ = /*blockAndSlotZ*/ - blockAndSlotDepth/2 + Z(slotSizeHalf);
@@ -245,8 +263,8 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	if (cancelPush)
 	{
 		// Reenable Block
-		mBlock->SetMinZ(blockZ - mMaxTravel);
-		mBlock->SetMaxZ(blockZ);
+		mBlock->SetMinZ(blockZ - mMaxMaxTravel);
+		mBlock->SetMaxZ(blockZ + (mCurrentMaxTravel - mMaxMaxTravel));
 	}
 }
 
@@ -256,7 +274,7 @@ void ButtonBase::UpdateSizeSpecs()
 		numeric_limits<double>::infinity() * si::meters;
 
 	auto &&theme = GetTheme();
-	auto preferredDepth = theme->GetButtonBlockDepth() + theme->GetButtonMaxTravel();
+	auto preferredDepth = theme->GetButtonBlockDepth() + mMaxMaxTravel;
 	const auto preferredThickness = theme->GetButtonMinimumThickness();
 	const auto buttonSlotPadding = theme->GetButtonSlotInnerMargin();
 

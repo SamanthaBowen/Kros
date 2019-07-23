@@ -38,6 +38,8 @@ namespace Xr
 					Widget *GetFaceWidget() const;
 					void SetFaceWidget(Widget *faceWidget);
 					void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
+
+					// TODO: MaxTravelSource
 				private:
 					boost::signals2::scoped_connection mPressedConnection;
 					boost::signals2::scoped_connection mReleasedConnection;

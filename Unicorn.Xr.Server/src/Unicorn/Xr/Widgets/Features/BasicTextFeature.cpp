@@ -10,7 +10,7 @@
 #include "detail/SourceTextIterator.hpp"
 #include "Unicorn/Xr/detail/Theme.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
-#include "Unicorn/Xr/Sources/PropertySource.hpp"
+#include "Unicorn/Xr/Sources/ThemeDefaultSource.hpp"
 
 using namespace std;
 
@@ -29,6 +29,16 @@ using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Widgets::Features::detail;
+
+shared_ptr<Source<Length>> BasicTextFeature::CreateDefaultCharacterHeightSource()
+{
+	return
+		make_shared<ThemeDefaultSource<Length>>
+		(
+			this,
+			&Theme::GetTextHeight
+		);
+}
 
 BasicTextFeature::BasicTextFeature(const utf8 &name) :
 	BasicTextFeature(name, u8"Unicorn XR ÿΔא")
@@ -60,28 +70,7 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 			}
 		)
 	),
-	mCharacterHeightSource
-	(
-		// TODO: ThemeDefaultUserOverridableSource
-		make_shared<PropertySource<Length>>
-		(
-			[this]() { return GetTheme()->GetTextHeight(); },
-			nullptr,
-			[this](auto &&handler)
-			{
-				return
-					AddThemeChangedHandler
-					(
-						[this, handler]
-						()// TODO: (auto &&oldTheme, auto &&newTheme)
-						{
-							// TODO: h(oldTheme->GetTextHeight(), newTheme->GetTextHeight());
-							handler(GetTheme()->GetTextHeight(), GetTheme()->GetTextHeight());
-						}
-					);
-			}
-		)
-	),
+	mCharacterHeightSource(CreateDefaultCharacterHeightSource()),
 	mTextFlowSource(ContentFlow::LtrTtb),
 	mOverflowModeSource(OverflowMode::Scale)
 {
@@ -229,6 +218,11 @@ shared_ptr<Source<Length>> BasicTextFeature::GetCharacterHeightSource()
 void BasicTextFeature::SetCharacterHeightSource(const shared_ptr<Source<Length>> &source)
 {
 	mCharacterHeightSource.SetInnerSource(source);
+}
+
+void BasicTextFeature::ResetCharacterHeightSource()
+{
+	SetCharacterHeightSource(CreateDefaultCharacterHeightSource());
 }
 
 Length BasicTextFeature::GetCharacterHeight() const

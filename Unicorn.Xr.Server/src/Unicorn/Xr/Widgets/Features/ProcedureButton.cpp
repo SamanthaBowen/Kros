@@ -75,5 +75,6 @@ void ProcedureButton::SetFaceWidget(shared_ptr<Widget> faceWidget)
 
 void ProcedureButton::HandleThemeChanged()
 {
-	mInnerWidget->SetMaxTravel(GetTheme()->GetButtonMaxTravel());
+	mInnerWidget->SetCurrentMaxTravel(GetTheme()->GetButtonMaxTravel());
+	mInnerWidget->SetMaxMaxTravel(GetTheme()->GetButtonMaxTravel());
 }

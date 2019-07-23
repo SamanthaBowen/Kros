@@ -41,8 +41,6 @@ HoldButton::HoldButton(const utf8 &name) :
 {
 }
 
-// TODO: Make this a ThemeDefaultSource
-
 HoldButton::HoldButton(const utf8 &name, const shared_ptr<Source<bool>> &source) :
 	WrapperFeature(name, source),
 	mMaxTravelSource(CreateDefaultMaxTravelSource())
@@ -52,10 +50,12 @@ HoldButton::HoldButton(const utf8 &name, const shared_ptr<Source<bool>> &source)
 		(
 			[this](const auto, const auto newMaxTravel)
 			{
-				mInnerWidget->SetMaxTravel(*newMaxTravel);
+				mInnerWidget->SetCurrentMaxTravel(*newMaxTravel);
+				mInnerWidget->SetMaxMaxTravel(*newMaxTravel);
 			}
 		);
-	mInnerWidget->SetMaxTravel(mMaxTravelSource.GetValue());
+	mInnerWidget->SetCurrentMaxTravel(mMaxTravelSource.GetValue());
+	mInnerWidget->SetMaxMaxTravel(mMaxTravelSource.GetValue());
 
 	SetValue(false);
 

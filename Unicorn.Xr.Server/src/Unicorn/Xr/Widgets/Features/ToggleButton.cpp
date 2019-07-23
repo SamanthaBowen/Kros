@@ -81,15 +81,17 @@ void ToggleButton::HandleThemeChanged()
 {
 	auto theme = GetTheme();
 
+	mInnerWidget->SetMaxMaxTravel(theme->GetButtonMaxTravel());
+
 	if (auto valueOpt = TryGetValue())
 	{
 		if (*valueOpt)
-			mInnerWidget->SetMaxTravel(theme->GetButtonToggledMaxTravel());
+			mInnerWidget->SetCurrentMaxTravel(theme->GetButtonToggledMaxTravel());
 		else
-			mInnerWidget->SetMaxTravel(theme->GetButtonMaxTravel());
+			mInnerWidget->SetCurrentMaxTravel(theme->GetButtonMaxTravel());
 	}
 	else
-		mInnerWidget->SetMaxTravel((theme->GetButtonMaxTravel() + theme->GetButtonToggledMaxTravel())/2);
+		mInnerWidget->SetCurrentMaxTravel((theme->GetButtonMaxTravel() + theme->GetButtonToggledMaxTravel())/2);
 }
 
 void ToggleButton::HandleValueChanged(const optional<bool> &oldValue, const optional<bool> &newValue)
@@ -103,14 +105,14 @@ void ToggleButton::HandleValueChanged(const optional<bool> &oldValue, const opti
 			// Toggled
 
 			mInnerWidget->SetIsHighlighted(true);
-			mInnerWidget->SetMaxTravel(theme->GetButtonToggledMaxTravel());
+			mInnerWidget->SetCurrentMaxTravel(theme->GetButtonToggledMaxTravel());
 		}
 		else
 		{
 			// Untoggled
 
 			mInnerWidget->SetIsHighlighted(false);
-			mInnerWidget->SetMaxTravel(theme->GetButtonMaxTravel());
+			mInnerWidget->SetCurrentMaxTravel(theme->GetButtonMaxTravel());
 		}
 	}
 	else
@@ -118,6 +120,6 @@ void ToggleButton::HandleValueChanged(const optional<bool> &oldValue, const opti
 		// Noread
 
 		mInnerWidget->SetIsHighlighted(false);
-		mInnerWidget->SetMaxTravel((theme->GetButtonMaxTravel() + theme->GetButtonToggledMaxTravel())/2);
+		mInnerWidget->SetCurrentMaxTravel((theme->GetButtonMaxTravel() + theme->GetButtonToggledMaxTravel())/2);
 	}
 }

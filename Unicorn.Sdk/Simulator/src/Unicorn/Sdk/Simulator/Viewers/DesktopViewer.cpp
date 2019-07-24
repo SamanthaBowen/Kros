@@ -67,7 +67,7 @@ using namespace Unicorn::Sdk::Simulator::Viewers::detail;
 
 namespace
 {
-	constexpr auto cTouchRadius = 0.0*m;
+	constexpr auto cTouchRadius = 0.0*cm;
 }
 
 DesktopViewer::DesktopViewer
@@ -322,7 +322,7 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 	ray.Direction = cursorAbsPose.Orientation * ray.Direction;
 
 	mXrGesturePointing->SetRay(ray);
-
+	
 	if (mXrGestureTouch)
 		mXrGestureTouch->SetSphere(Sphere(cursorPose.Position, cTouchRadius));
 

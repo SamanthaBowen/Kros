@@ -186,31 +186,8 @@ void Container::AddWidgetInternal(Widget *widget)
 
 void Container::AddWidgetInternal(const shared_ptr<Widget> &widget)
 {
-	if (!mWidgetInfos.count(widget.get()))
-	{
-		auto compartmentUp = CreateCompartment(widget.get());
-		auto compartment = compartmentUp.get();
-
-		mWidgetInfos.emplace
-		(
-			piecewise_construct,
-			forward_as_tuple(widget.get()),
-			forward_as_tuple
-			(
-				move(compartmentUp),
-				compartment->AddPoseChangedHandler(bind(&Container::OnCompartmentMoved, this, widget.get(), _1, _2)),
-				compartment->AddSizeChangedHandler(bind(&Container::OnCompartmentResized, this, widget.get(), _1, _2)),
-				compartment->AddGrabbedChangedHandler(bind(&Container::OnCompartmentGrabbedChanged, this, widget.get(), _1)),
-				compartment->AddSizeSpecsChangedHandler(bind(&Container::OnCompartmentSizeSpecsChanged, this, widget.get(), _1, _2)),
-				compartment->AddInnerIsAutoSizedChangedHandler(bind(&Container::OnCompartmentIsAutoSizedChanged, this, widget.get(), _1, _2))
-			)
-		);
-
-		AddChild(compartment);
-		AddChild(widget);
-		UpdateCompartment(widget.get(), compartment);
-		mWidgetAdded(widget.get());
-	}
+	AddWidgetInternal(widget.get());
+	AddChild(widget);
 }
 
 void Container::RemoveWidgetInternal(Widget *widget)

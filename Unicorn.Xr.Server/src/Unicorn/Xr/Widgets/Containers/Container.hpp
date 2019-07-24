@@ -105,8 +105,10 @@ namespace Unicorn::Xr::Widgets::Containers
 			);
 
 			void AddWidgetInternal(Widget *widget);
-			void AddWidgetInternal(const std::shared_ptr<Widget> &widget);
 			void RemoveWidgetInternal(Widget *widget);
+
+			// TODO: Document that these overloads simply call the raw version and then the smart variant of AddChild.
+			void AddWidgetInternal(const std::shared_ptr<Widget> &widget);
 			void RemoveWidgetInternal(const std::shared_ptr<Widget> &widget);
 
 			void SetWidgetProgrammerMovable(Widget *widget, bool programmerMovable);

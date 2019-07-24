@@ -233,6 +233,7 @@ void Entity::AddChildImpl(shared_ptr<Entity> child)
 
 void Entity::AddChildImpl(unique_ptr<Entity> &&child)
 {
+	// TODO: Have a mChildrenUniqueOwned?
 	AddChildImpl(shared_ptr<Entity>(child.release()));
 }
 

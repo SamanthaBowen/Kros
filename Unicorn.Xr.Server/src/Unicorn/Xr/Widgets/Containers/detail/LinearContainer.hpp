@@ -50,73 +50,38 @@ namespace Unicorn::Xr::Widgets
 
 				virtual ~LinearContainer();
 
-				template <typename W>
-				W *AddWidget(W *widget);
-				template <typename W>
-				W *AddWidget(W *widget, size_t index);
-				template <typename W>
-				W *AddWidget(W *widget, const Flow::ContentAlignment &alignment);
-				template <typename W>
-				W *AddWidget(W *widget, size_t index, const Flow::ContentAlignment &alignment);
-				template <typename W>
-				W *AddWidget(W *widget, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
-				template <typename W>
-				W *AddWidget(W *widget, AlongSizeMode alongSizeMode);
-				template <typename W>
-				W *AddWidget(W *widget, AcrossSizeMode acrossSizeMode);
+				// TODO: Split into Inline version and void-returning Impl Versions.
 
-				template <typename W>
-				W *AddWidget
+				Widget *AddWidget(Widget *widget);
+				Widget *AddWidget(Widget *widget, size_t index);
+				Widget *AddWidget(Widget *widget, const Flow::ContentAlignment &alignment);
+				Widget *AddWidget(Widget *widget, size_t index, const Flow::ContentAlignment &alignment);
+				Widget *AddWidget(Widget *widget, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
+				Widget *AddWidget(Widget *widget, AlongSizeMode alongSizeMode);
+				Widget *AddWidget(Widget *widget, AcrossSizeMode acrossSizeMode);
+
+				Widget *AddWidget
 				(
-					W *widget,
+					Widget *widget,
 					const Flow::ContentAlignment &alignment,
 					AlongSizeMode alongSizeMode,
 					AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
 				);
 
-				template <typename W>
-				W *AddWidget
+				Widget *AddWidget
 				(
-					W *widget,
+					Widget *widget,
 					size_t index,
 					const Flow::ContentAlignment &alignment,
 					AlongSizeMode alongSizeMode,
 					AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
 				);
 
-				template <typename W>
-				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget);
-				template <typename W>
-				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, size_t index);
-				template <typename W>
-				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, const Flow::ContentAlignment &alignment);
-				template <typename W>
-				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, size_t index, const Flow::ContentAlignment &alignment);
-				template <typename W>
-				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
-				template <typename W>
-				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, AlongSizeMode alongSizeMode);
-				template <typename W>
-				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, AcrossSizeMode acrossSizeMode);
+				template <typename W, typename... Args>
+				std::shared_ptr<W> AddWidget(const std::shared_ptr<W> &widget, Args&&... args);
 
-				template <typename W>
-				const std::shared_ptr<W> &AddWidget
-				(
-						const std::shared_ptr<W> &widget,
-					const Flow::ContentAlignment &alignment,
-					AlongSizeMode alongSizeMode,
-					AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
-				);
-
-				template <typename W>
-				const std::shared_ptr<W> &AddWidget
-				(
-					const std::shared_ptr<W> &widget,
-					size_t index,
-					const Flow::ContentAlignment &alignment,
-					AlongSizeMode alongSizeMode,
-					AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
-				);
+				template <typename W, typename... Args>
+				void AddWidget(std::unique_ptr<W> &&widget, Args&&... args);
 
 				template <typename W, typename... Args>
 				std::unique_ptr<W> &&AddWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args);
@@ -171,40 +136,25 @@ namespace Unicorn::Xr::Widgets
 				Flow::ContentDirection mDirection;
 				Flow::ContentLinearPosition mGravity;
 
-				template <typename WPtr>
-				void AddWidgetImpl(WPtr widget);
-				template <typename WPtr>
-				void AddWidgetImpl(WPtr widget, size_t index);
-				template <typename WPtr>
-				void AddWidgetImpl(WPtr widget, const Flow::ContentAlignment &alignment);
-				template <typename WPtr>
-				void AddWidgetImpl(WPtr widget, size_t index, const Flow::ContentAlignment &alignment);
+				void AddWidgetImpl(Widget *widget, const Flow::ContentAlignment &alignment);
+				void AddWidgetImpl(Widget *widget, size_t index, const Flow::ContentAlignment &alignment);
+				void AddWidgetImpl(Widget *widget, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
 
-				template <typename WPtr>
 				void AddWidgetImpl
 				(
-					WPtr widget,
-					AlongSizeMode alongSizeMode,
-					AcrossSizeMode acrossSizeMode
-				);
-
-				template <typename WPtr>
-				void AddWidgetImpl
-				(
-					WPtr widget,
+					Widget *widget,
 					const Flow::ContentAlignment &alignment,
 					AlongSizeMode alongSizeMode,
-					AcrossSizeMode acrossSizeMode
+					AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
 				);
 
-				template <typename WPtr>
 				void AddWidgetImpl
 				(
-					WPtr widget,
+					Widget *widget,
 					size_t index,
 					const Flow::ContentAlignment &alignment,
 					AlongSizeMode alongSizeMode,
-					AcrossSizeMode acrossSizeMode
+					AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
 				);
 
 				virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs) override;
@@ -223,55 +173,42 @@ namespace Unicorn::Xr::Widgets
 		};
 
 		template <typename BaseContainer>
-		template <typename W>
-		inline W *LinearContainer<BaseContainer>::AddWidget(W *widget)
+		inline Widget *LinearContainer<BaseContainer>::AddWidget(Widget *widget)
 		{
-			AddWidgetImpl<Widget*>(widget);
+			return AddWidget(widget, Flow::ContentAlignment::Center);
+		}
+
+		template <typename BaseContainer>
+		inline Widget *LinearContainer<BaseContainer>::AddWidget(Widget *widget, size_t index)
+		{
+			return AddWidget(widget, index, Flow::ContentAlignment::Center);
+		}
+
+		template <typename BaseContainer>
+		inline Widget *LinearContainer<BaseContainer>::AddWidget(Widget *widget, const Flow::ContentAlignment &alignment)
+		{
+			AddWidgetImpl(widget, alignment);
 			return widget;
 		}
 
 		template <typename BaseContainer>
-		template <typename W>
-		inline W *LinearContainer<BaseContainer>::AddWidget(W *widget, size_t index)
+		inline Widget *LinearContainer<BaseContainer>::AddWidget(Widget *widget, size_t index, const Flow::ContentAlignment &alignment)
 		{
-			AddWidgetImpl<Widget*>(widget, index);
+			AddWidgetImpl(widget, index, alignment);
 			return widget;
 		}
 
 		template <typename BaseContainer>
-		template <typename W>
-		inline W *LinearContainer<BaseContainer>::AddWidget(W *widget, const Flow::ContentAlignment &alignment)
+		Widget *LinearContainer<BaseContainer>::AddWidget(Widget *widget, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode)
 		{
-			AddWidgetImpl<Widget*>(widget, alignment);
+			AddWidgetImpl(widget, alongSizeMode, acrossSizeMode);
 			return widget;
 		}
 
 		template <typename BaseContainer>
-		template <typename W>
-		inline W *LinearContainer<BaseContainer>::AddWidget(W *widget, size_t index, const Flow::ContentAlignment &alignment)
-		{
-			AddWidgetImpl<Widget*>(widget, index, alignment);
-			return widget;
-		}
-
-		template <typename BaseContainer>
-		template <typename W>
-		inline W *LinearContainer<BaseContainer>::AddWidget
+		inline Widget *LinearContainer<BaseContainer>::AddWidget
 		(
-			W *widget,
-			AlongSizeMode alongSizeMode,
-			AcrossSizeMode acrossSizeMode
-		)
-		{
-			AddWidgetImpl<Widget*>(widget, alongSizeMode, acrossSizeMode);
-			return widget;
-		}
-
-		template <typename BaseContainer>
-		template <typename W>
-		inline W *LinearContainer<BaseContainer>::AddWidget
-		(
-			W *widget,
+			Widget *widget,
 			AlongSizeMode alongSizeMode
 		)
 		{
@@ -279,10 +216,9 @@ namespace Unicorn::Xr::Widgets
 		}
 
 		template <typename BaseContainer>
-		template <typename W>
-		inline W *LinearContainer<BaseContainer>::AddWidget
+		inline Widget *LinearContainer<BaseContainer>::AddWidget
 		(
-			W *widget,
+			Widget *widget,
 			AcrossSizeMode acrossSizeMode
 		)
 		{
@@ -290,136 +226,54 @@ namespace Unicorn::Xr::Widgets
 		}
 
 		template <typename BaseContainer>
-		template <typename W>
-		inline W *LinearContainer<BaseContainer>::AddWidget
+		inline Widget *LinearContainer<BaseContainer>::AddWidget
 		(
-			W *widget,
+			Widget *widget,
 			const Flow::ContentAlignment &alignment,
 			AlongSizeMode alongSizeMode,
 			AcrossSizeMode acrossSizeMode
 		)
 		{
-			AddWidgetImpl<Widget*>(widget, alignment, alongSizeMode, acrossSizeMode);
+			AddWidgetImpl(widget, alignment, alongSizeMode, acrossSizeMode);
 			return widget;
 		}
 
 		template <typename BaseContainer>
-		template <typename W>
-		inline W *LinearContainer<BaseContainer>::AddWidget
+		inline Widget *LinearContainer<BaseContainer>::AddWidget
 		(
-			W *widget,
+			Widget *widget,
 			size_t index,
 			const Flow::ContentAlignment &alignment,
 			AlongSizeMode alongSizeMode,
 			AcrossSizeMode acrossSizeMode
 		)
 		{
-			AddWidgetImpl<Widget*>(widget, index, alignment, alongSizeMode, acrossSizeMode);
-			return widget;
-		}
-
-		template <typename BaseContainer>
-		template <typename W>
-		inline const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget)
-		{
-			AddWidgetImpl<const std::shared_ptr<Widget> &>(widget);
-			return widget;
-		}
-
-		template <typename BaseContainer>
-		template <typename W>
-		inline const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, size_t index)
-		{
-			AddWidgetImpl<const std::shared_ptr<Widget> &>(widget, index);
-			return widget;
-		}
-
-		template <typename BaseContainer>
-		template <typename W>
-		inline const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, const Flow::ContentAlignment &alignment)
-		{
-			AddWidgetImpl<const std::shared_ptr<Widget> &>(widget, alignment);
-			return widget;
-		}
-
-		template <typename BaseContainer>
-		template <typename W>
-		inline const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, size_t index, const Flow::ContentAlignment &alignment)
-		{
-			AddWidgetImpl<const std::shared_ptr<Widget> &>(widget, index, alignment);
-			return widget;
-		}
-
-		template <typename BaseContainer>
-		template <typename W>
-		inline const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget
-		(
-			const std::shared_ptr<W> &widget,
-			AlongSizeMode alongSizeMode,
-			AcrossSizeMode acrossSizeMode
-		)
-		{
-			AddWidgetImpl<const std::shared_ptr<Widget> &>(widget, alongSizeMode, acrossSizeMode);
-			return widget;
-		}
-
-		template <typename BaseContainer>
-		template <typename W>
-		inline const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget
-		(
-			const std::shared_ptr<W> &widget,
-			AlongSizeMode alongSizeMode
-		)
-		{
-			return AddWidget(widget, alongSizeMode, AcrossSizeMode::Max);
-		}
-
-		template <typename BaseContainer>
-		template <typename W>
-		inline const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget
-		(
-			const std::shared_ptr<W> &widget,
-			AcrossSizeMode acrossSizeMode
-		)
-		{
-			return AddWidget(widget, AlongSizeMode::Preferred, acrossSizeMode);
-		}
-
-		template <typename BaseContainer>
-		template <typename W>
-		inline const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget
-		(
-			const std::shared_ptr<W> &widget,
-			const Flow::ContentAlignment &alignment,
-			AlongSizeMode alongSizeMode,
-			AcrossSizeMode acrossSizeMode
-		)
-		{
-			AddWidgetImpl<const std::shared_ptr<Widget> &>(widget, alignment, alongSizeMode, acrossSizeMode);
-			return widget;
-		}
-
-		template <typename BaseContainer>
-		template <typename W>
-		const std::shared_ptr<W> &LinearContainer<BaseContainer>::AddWidget
-		(
-			const std::shared_ptr<W> &widget,
-			size_t index,
-			const Flow::ContentAlignment &alignment,
-			AlongSizeMode alongSizeMode,
-			AcrossSizeMode acrossSizeMode
-		)
-		{
-			AddWidgetImpl<const std::shared_ptr<Widget> &>(widget, index, alignment, alongSizeMode, acrossSizeMode);
+			AddWidgetImpl(widget, index, alignment, alongSizeMode, acrossSizeMode);
 			return widget;
 		}
 
 		template <typename BaseContainer>
 		template <typename W, typename... Args>
-		std::unique_ptr<W> &&LinearContainer<BaseContainer>::AddWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args)
+		inline std::shared_ptr<W> LinearContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, Args&&... args)
 		{
 			AddWidget(widget.get(), std::forward<Args>(args)...);
-			return std::forward<std::unique_ptr<W>>(widget);
+			return BaseContainer::AddChild(widget);
+		}
+
+		template <typename BaseContainer>
+		template <typename W, typename... Args>
+		inline void LinearContainer<BaseContainer>::AddWidget(std::unique_ptr<W> &&widget, Args&&... args)
+		{
+			AddWidget(widget.get(), std::forward<Args>(args)...);
+			BaseContainer::AddChild(std::move(widget));
+		}
+
+		template <typename BaseContainer>
+		template <typename W, typename... Args>
+		inline std::unique_ptr<W> &&LinearContainer<BaseContainer>::AddWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args)
+		{
+			AddWidget(widget.get(), std::forward<Args>(args)...);
+			return BaseContainer::AddChildUnowned(std::move(widget));
 		}
 	}
 }

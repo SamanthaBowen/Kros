@@ -54,49 +54,16 @@ LinearContainer<BaseContainer>::~LinearContainer()
 {
 }
 
-namespace
-{
-	template <typename T>
-	inline T *get_raw(T *ptr)
-	{
-		return ptr;
-	}
-
-	template <typename T>
-	inline T *get_raw(const shared_ptr<T> &ptr)
-	{
-		return ptr.get();
-	}
-}
-
 template <typename BaseContainer>
-template <typename WPtr>
-void LinearContainer<BaseContainer>::AddWidgetImpl(WPtr widget)
-{
-	AddWidgetImpl(widget, mWidgetsIndexed.size(), ContentAlignment::Center);
-}
-
-template <typename BaseContainer>
-template <typename WPtr>
-void LinearContainer<BaseContainer>::AddWidgetImpl(WPtr widget, size_t index)
-{
-	AddWidgetImpl(widget, index, ContentAlignment::Center);
-}
-
-template <typename BaseContainer>
-template <typename WPtr>
-void LinearContainer<BaseContainer>::AddWidgetImpl(WPtr widget, const ContentAlignment &alignment)
+void LinearContainer<BaseContainer>::AddWidgetImpl(Widget *widget, const ContentAlignment &alignment)
 {
 	AddWidgetImpl(widget, mWidgetsIndexed.size(), alignment);
 }
 
 template <typename BaseContainer>
-template <typename WPtr>
 void LinearContainer<BaseContainer>::AddWidgetImpl
 (
-	WPtr widget,
-	size_t index,
-	const ContentAlignment &alignment
+	Widget *widget, size_t index, const ContentAlignment &alignment
 )
 {
 	bool widgetIsAutoSized = widget->GetIsAutoSized();
@@ -112,10 +79,9 @@ void LinearContainer<BaseContainer>::AddWidgetImpl
 }
 
 template <typename BaseContainer>
-template <typename WPtr>
 void LinearContainer<BaseContainer>::AddWidgetImpl
 (
-	WPtr widget,
+	Widget *widget,
 	AlongSizeMode alongSizeMode,
 	AcrossSizeMode acrossSizeMode
 )
@@ -124,10 +90,9 @@ void LinearContainer<BaseContainer>::AddWidgetImpl
 }
 
 template <typename BaseContainer>
-template <typename WPtr>
 void LinearContainer<BaseContainer>::AddWidgetImpl
 (
-	WPtr widget,
+	Widget *widget,
 	const ContentAlignment &alignment,
 	AlongSizeMode alongSizeMode,
 	AcrossSizeMode acrossSizeMode
@@ -137,10 +102,9 @@ void LinearContainer<BaseContainer>::AddWidgetImpl
 }
 
 template <typename BaseContainer>
-template <typename WPtr>
 void LinearContainer<BaseContainer>::AddWidgetImpl
 (
-	WPtr widget,
+	Widget *widget,
 	size_t index,
 	const ContentAlignment &alignment,
 	AlongSizeMode alongSizeMode,
@@ -160,7 +124,7 @@ void LinearContainer<BaseContainer>::AddWidgetImpl
 	mWidgetInfos.emplace
 	(
 		piecewise_construct,
-		forward_as_tuple(get_raw(widget)),
+		forward_as_tuple(widget),
 		forward_as_tuple
 		(
 			index,
@@ -170,15 +134,15 @@ void LinearContainer<BaseContainer>::AddWidgetImpl
 		)
 	);
 
-	auto fixStart = mWidgetsIndexed.insert(mWidgetsIndexed.begin() + index, get_raw(widget)) + 1;
+	auto fixStart = mWidgetsIndexed.insert(mWidgetsIndexed.begin() + index, widget) + 1;
 
 	for (auto fixItr = fixStart; fixItr != mWidgetsIndexed.end(); ++fixItr)
 		++mWidgetInfos.at(*fixItr).Index;
 
 	BaseContainer::AddWidgetInternal(widget);
 
-	UpdateWidgetRules(get_raw(widget));
-	UpdateWidgetSize(get_raw(widget));
+	UpdateWidgetRules(widget);
+	UpdateWidgetSize(widget);
 	UpdateSizeSpecs();
 	UpdateAlongMaximizedWidgets();
 	UpdatePlacement();
@@ -967,34 +931,5 @@ void LinearContainer<BaseContainer>::UpdateWidgetSize(Widget *widget)
 namespace Unicorn::Xr::Widgets::Containers::detail
 {
 	template class LinearContainer<Panel>;
-	template void LinearContainer<Panel>::AddWidgetImpl<Widget*>(Widget*);
-	template void LinearContainer<Panel>::AddWidgetImpl<Widget*>(Widget*, size_t);
-	template void LinearContainer<Panel>::AddWidgetImpl<Widget*>(Widget*, const Flow::ContentAlignment &);
-	template void LinearContainer<Panel>::AddWidgetImpl<Widget*>(Widget*, size_t, const Flow::ContentAlignment &);
-	template void LinearContainer<Panel>::AddWidgetImpl<Widget*>(Widget*, AlongSizeMode, AcrossSizeMode);
-	template void LinearContainer<Panel>::AddWidgetImpl<Widget*>(Widget*, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
-	template void LinearContainer<Panel>::AddWidgetImpl<Widget*>(Widget*, size_t, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
-	template void LinearContainer<Panel>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &);
-	template void LinearContainer<Panel>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t);
-	template void LinearContainer<Panel>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, const Flow::ContentAlignment &);
-	template void LinearContainer<Panel>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t, const Flow::ContentAlignment &);
-	template void LinearContainer<Panel>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, AlongSizeMode, AcrossSizeMode);
-	template void LinearContainer<Panel>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
-	template void LinearContainer<Panel>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
-
 	template class LinearContainer<SpaceContainer>;
-	template void LinearContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*);
-	template void LinearContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*, size_t);
-	template void LinearContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*, const Flow::ContentAlignment &);
-	template void LinearContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*, size_t, const Flow::ContentAlignment &);
-	template void LinearContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*, AlongSizeMode, AcrossSizeMode);
-	template void LinearContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
-	template void LinearContainer<SpaceContainer>::AddWidgetImpl<Widget*>(Widget*, size_t, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
-	template void LinearContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &);
-	template void LinearContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t);
-	template void LinearContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, const Flow::ContentAlignment &);
-	template void LinearContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t, const Flow::ContentAlignment &);
-	template void LinearContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, AlongSizeMode, AcrossSizeMode);
-	template void LinearContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
-	template void LinearContainer<SpaceContainer>::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t, const Flow::ContentAlignment &, AlongSizeMode, AcrossSizeMode);
 }

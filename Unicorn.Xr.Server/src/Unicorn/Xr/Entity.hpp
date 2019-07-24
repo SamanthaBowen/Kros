@@ -231,6 +231,14 @@ namespace Unicorn::Xr
 				return child;
 			}
 
+			/*!
+				\brief Add a child to this entity.
+
+				This overload accepts a shared pointer. You may call this overload to share ownership, even if the
+				child has already been added.
+
+				\param child A shared pointer to the enity to add.
+			*/
 			template <typename E>
 			const std::shared_ptr<E> &AddChild(const std::shared_ptr<E> &child)
 			{
@@ -238,6 +246,14 @@ namespace Unicorn::Xr
 				return child;
 			}
 
+			/*!
+				\brief Add a child to this entity.
+
+				This overload accepts a unique pointer. You may call this overload to pass ownership, even if the
+				child has already been added.
+
+				\param child A unique pointer to the enity to add.
+			*/
 			void AddChild(std::unique_ptr<Entity> &&child);
 
 			template <typename T>

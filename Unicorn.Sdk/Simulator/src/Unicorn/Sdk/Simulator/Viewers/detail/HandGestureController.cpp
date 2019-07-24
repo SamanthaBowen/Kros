@@ -10,6 +10,8 @@ using namespace std;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Input::Skeletons;
@@ -396,10 +398,17 @@ void HandGestureController::InjectInto(Root *root, const Finger &digit, DigitGes
 		push->SetBox(Box(*tipPose, {radius, radius, radius}));
 		push->SetDirection(tipPose->Orientation * vec<double, 3> { 0.0, 1.0, 0.0 });
 		root->InjectGesture(push);
+
+		if (!gestures.PushDebug)
+			gestures.PushDebug = root->AddChildUnowned(make_unique<Cube>(Material::Green, vec<Length, 3>{ radius, radius, radius }));
+
+		gestures.PushDebug->SetPose(*tipPose);
 	}
 	else
 	{
 		Unmake(gestures.Touch);
 		Unmake(gestures.Push);
+
+		gestures.PushDebug = nullptr;
 	}
 }

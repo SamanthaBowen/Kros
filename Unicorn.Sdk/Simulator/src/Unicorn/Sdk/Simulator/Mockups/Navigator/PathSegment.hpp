@@ -3,8 +3,8 @@
 
 #include <Unicorn/Xr/MovableEntity.hpp>
 
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
-#include "Unicorn/Xr/detail/Parts/IsoscelesTriangularPrism.hpp"
+#include <Unicorn/Xr/detail/Parts/Cube.hpp>
+#include <Unicorn/Xr/detail/Parts/IsoscelesTriangularPrism.hpp>
 
 namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 {

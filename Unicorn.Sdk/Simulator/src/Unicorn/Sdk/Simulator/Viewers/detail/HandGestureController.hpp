@@ -1,6 +1,7 @@
 #ifndef Unicorn_Sdk_Simulator_Viewers_detail_HandGestureController_hpp
 #define Unicorn_Sdk_Simulator_Viewers_detail_HandGestureController_hpp
 
+#include <Unicorn/Xr/detail/Parts/Cube.hpp>
 #include <Unicorn/Xr/Root.hpp>
 #include <Unicorn/Xr/Input/Skeletons/Skeleton.hpp>
 
@@ -30,6 +31,7 @@ namespace Unicorn::Sdk::Simulator::Viewers::detail
 			{
 				std::shared_ptr<Xr::Gestures::AbsoluteTouch> Touch;
 				std::shared_ptr<Xr::Gestures::AbsolutePush> Push;
+				std::unique_ptr<Xr::detail::Parts::Cube> PushDebug;
 
 				~DigitGestures();
 			};

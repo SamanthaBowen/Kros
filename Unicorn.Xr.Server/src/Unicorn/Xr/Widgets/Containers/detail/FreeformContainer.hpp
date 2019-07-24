@@ -30,23 +30,18 @@ namespace Unicorn::Xr::Widgets
 				FreeformContainer(const Utils::Text::utf8 &name);
 				virtual ~FreeformContainer();
 
-				template <typename W>
-				W *AddWidget(W *widget, bool keepBox = false);
+				Widget *AddWidget(Widget *widget, bool keepBox = false);
+				Widget *AddWidget(Widget *widget, SizeMode sizeMode);
+				Widget *AddWidget(Widget *widget, const Geometry::Box &box);
 
-				template <typename W>
-				W *AddWidget(W *widget, SizeMode sizeMode);
+				template <typename W, typename... Args>
+				std::shared_ptr<W> AddWidget(const std::shared_ptr<W> &widget, Args&&... args);
 
-				template <typename W>
-				W *AddWidget(W *widget, const Geometry::Box &box);
+				template <typename W, typename... Args>
+				void AddWidget(std::unique_ptr<W> &&widget, Args&&... args);
 
-				template <typename W>
-				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, bool keepBox = false);
-
-				template <typename W>
-				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, SizeMode sizeMode);
-
-				template <typename W>
-				const std::shared_ptr<W> &AddWidget(const std::shared_ptr<W> &widget, const Geometry::Box &box);
+				template <typename W, typename... Args>
+				std::unique_ptr<W> &&AddWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args);
 
 				virtual void RemoveWidget(Widget *widget) override;
 				using BaseContainer::RemoveWidget;
@@ -65,14 +60,9 @@ namespace Unicorn::Xr::Widgets
 
 				std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
 
-				template <typename WPtr>
-				void AddWidgetImpl(WPtr widget, SizeMode sizeMode);
-
-				template <typename WPtr>
-				void AddWidgetImpl(WPtr widget, bool keepBox);
-
-				template <typename WPtr>
-				void AddWidgetImpl(WPtr widget, const Geometry::Box &box);
+				void AddWidgetImpl(Widget *widget, SizeMode sizeMode);
+				void AddWidgetImpl(Widget *widget, bool keepBox);
+				void AddWidgetImpl(Widget *widget, const Geometry::Box &box);
 
 				virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs) override;
 				virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
@@ -92,51 +82,48 @@ namespace Unicorn::Xr::Widgets
 		}
 
 		template <typename BaseContainer>
-		template <typename W>
-		inline W *FreeformContainer<BaseContainer>::AddWidget(W *widget, SizeMode sizeMode)
+		inline Widget *FreeformContainer<BaseContainer>::AddWidget(Widget *widget, SizeMode sizeMode)
 		{
-			AddWidgetImpl<Widget*>(widget, sizeMode);
+			AddWidgetImpl(widget, sizeMode);
 			return widget;
 		}
 
 		template <typename BaseContainer>
-		template <typename W>
-		inline W *FreeformContainer<BaseContainer>::AddWidget(W *widget, bool keepBox)
+		inline Widget *FreeformContainer<BaseContainer>::AddWidget(Widget *widget, bool keepBox)
 		{
-			AddWidgetImpl<Widget*>(widget, keepBox);
+			AddWidgetImpl(widget, keepBox);
 			return widget;
 		}
 
 		template <typename BaseContainer>
-		template <typename W>
-		inline W *FreeformContainer<BaseContainer>::AddWidget(W *widget, const Geometry::Box &box)
+		inline Widget *FreeformContainer<BaseContainer>::AddWidget(Widget *widget, const Geometry::Box &box)
 		{
-			AddWidgetImpl<Widget*>(widget, box);
+			AddWidgetImpl(widget, box);
 			return widget;
 		}
 
 		template <typename BaseContainer>
-		template <typename W>
-		inline const std::shared_ptr<W> &FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, SizeMode sizeMode)
+		template <typename W, typename... Args>
+		inline std::shared_ptr<W> FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, Args&&... args)
 		{
-			AddWidgetImpl<const std::shared_ptr<Widget> &>(widget, sizeMode);
-			return widget;
+			AddWidget(widget.get(), std::forward<Args>(args)...);
+			return BaseContainer::AddChild(widget);
 		}
 
 		template <typename BaseContainer>
-		template <typename W>
-		inline const std::shared_ptr<W> &FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, bool keepBox)
+		template <typename W, typename... Args>
+		inline void FreeformContainer<BaseContainer>::AddWidget(std::unique_ptr<W> &&widget, Args&&... args)
 		{
-			AddWidgetImpl<const std::shared_ptr<Widget> &>(widget, keepBox);
-			return widget;
+			AddWidget(widget.get(), std::forward<Args>(args)...);
+			BaseContainer::AddChild(std::move(widget));
 		}
 
 		template <typename BaseContainer>
-		template <typename W>
-		inline const std::shared_ptr<W> &FreeformContainer<BaseContainer>::AddWidget(const std::shared_ptr<W> &widget, const Geometry::Box &box)
+		template <typename W, typename... Args>
+		inline std::unique_ptr<W> &&FreeformContainer<BaseContainer>::AddWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args)
 		{
-			AddWidgetImpl<const std::shared_ptr<Widget> &>(widget, box);
-			return widget;
+			AddWidget(widget.get(), std::forward<Args>(args)...);
+			return BaseContainer::AddChildUnowned(std::move(widget));
 		}
 	}
 }

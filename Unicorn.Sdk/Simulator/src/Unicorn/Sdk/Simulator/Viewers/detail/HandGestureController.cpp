@@ -342,7 +342,8 @@ void HandGestureController::InjectThumbInto(Root *root, const Hand &hand, DigitG
 
 	if (const auto tipPose = digit.Tip.GetSpace().GetRelationPose(root->GetSpace()))
 	{
-		constexpr auto radius = 1*cm;
+		constexpr auto diameter = 1.5*cm;
+		constexpr auto radius = diameter/2;
 
 		const auto &touch = Make(gestures.Touch, mViewer, root->GetSpace());
 		touch->SetSphere(Sphere(tipPose->Position, radius));
@@ -351,18 +352,26 @@ void HandGestureController::InjectThumbInto(Root *root, const Hand &hand, DigitG
 		// If the thumb is too close to a knuckle, we don't register a push gesture.
 		bool knucklePinch;
 
-		const auto thumbIndexKnuckleRelationPose = digit.Tip.GetSpace().GetRelationPose(hand.FirstFinger.Pip.GetSpace());
-		const auto thumbMiddleKnuckleRelationPose = digit.Tip.GetSpace().GetRelationPose(hand.SecondFinger.Pip.GetSpace());
-		const auto thumbRingKnuckleRelationPose = digit.Tip.GetSpace().GetRelationPose(hand.ThirdFinger.Pip.GetSpace());
+		const auto thumbIndexPipRelationPose = digit.Tip.GetSpace().GetRelationPose(hand.FirstFinger.Pip.GetSpace());
+		const auto thumbMiddlePipRelationPose = digit.Tip.GetSpace().GetRelationPose(hand.SecondFinger.Pip.GetSpace());
+		const auto thumbRingPipRelationPose = digit.Tip.GetSpace().GetRelationPose(hand.ThirdFinger.Pip.GetSpace());
+		const auto thumbIndexDipRelationPose = digit.Tip.GetSpace().GetRelationPose(hand.FirstFinger.Dip.GetSpace());
+		const auto thumbMiddleDipRelationPose = digit.Tip.GetSpace().GetRelationPose(hand.SecondFinger.Dip.GetSpace());
 
-		if (thumbIndexKnuckleRelationPose and thumbMiddleKnuckleRelationPose and thumbRingKnuckleRelationPose)
+		if
+		(
+			thumbIndexPipRelationPose and thumbMiddlePipRelationPose and thumbRingPipRelationPose and
+			thumbIndexDipRelationPose and thumbMiddleDipRelationPose
+		)
 		{
-			constexpr auto threshold = 1*cm;
+			constexpr auto threshold = 3*cm;
 
 			knucklePinch =
-				(mag(thumbIndexKnuckleRelationPose->Position) <= threshold) or
-				(mag(thumbMiddleKnuckleRelationPose->Position) <= threshold) or
-				(mag(thumbRingKnuckleRelationPose->Position) <= threshold);
+				(mag(thumbIndexPipRelationPose->Position) <= threshold) or
+				(mag(thumbMiddlePipRelationPose->Position) <= threshold) or
+				(mag(thumbRingPipRelationPose->Position) <= threshold) or
+				(mag(thumbIndexDipRelationPose->Position) <= threshold) or
+				(mag(thumbMiddleDipRelationPose->Position) <= threshold);
 		}
 		else
 			knucklePinch = true;
@@ -370,17 +379,26 @@ void HandGestureController::InjectThumbInto(Root *root, const Hand &hand, DigitG
 		if (!knucklePinch)
 		{
 			const auto &push = Make(gestures.Push, mViewer);
-			push->SetBox(Box(*tipPose, {radius, radius, radius}));
+			push->SetBox(Box(*tipPose, {diameter, diameter, diameter}));
 			push->SetDirection(tipPose->Orientation * vec<double, 3> { 0.0, 1.0, 0.0 });
 			root->InjectGesture(push);
+			
+			if (!gestures.DebugCube)
+				gestures.DebugCube = root->AddChildUnowned(make_unique<Cube>(Material::Green, vec<Length, 3>{ diameter, diameter, diameter }));
+
+			gestures.DebugCube->SetPose(*tipPose);
 		}
 		else
+		{
 			Unmake(gestures.Push);
+			gestures.DebugCube = nullptr;
+		}
 	}
 	else
 	{
 		Unmake(gestures.Touch);
 		Unmake(gestures.Push);
+		gestures.DebugCube = nullptr;
 	}
 }
 
@@ -388,27 +406,32 @@ void HandGestureController::InjectInto(Root *root, const Finger &digit, DigitGes
 {
 	if (const auto tipPose = digit.Tip.GetSpace().GetRelationPose(root->GetSpace()))
 	{
-		const auto radius = 1.5*cm;
+		/*
+			TODO: Ideally, begining touches should require a lot of precision and maintaining a touch should be relaxed?
+			This should be implemented Widget-side.
+		*/
+		constexpr auto diameter = 1.5*cm;
+		constexpr auto radius = diameter/2;
 
 		const auto &touch = Make(gestures.Touch, mViewer, root->GetSpace());
 		touch->SetSphere(Sphere(tipPose->Position, radius));
 		root->InjectGesture(touch);
 
 		const auto &push = Make(gestures.Push, mViewer);
-		push->SetBox(Box(*tipPose, {radius, radius, radius}));
+		push->SetBox(Box(*tipPose, {diameter, diameter, diameter}));
 		push->SetDirection(tipPose->Orientation * vec<double, 3> { 0.0, 1.0, 0.0 });
 		root->InjectGesture(push);
 
-		if (!gestures.PushDebug)
-			gestures.PushDebug = root->AddChildUnowned(make_unique<Cube>(Material::Green, vec<Length, 3>{ radius, radius, radius }));
+		if (!gestures.DebugCube)
+			gestures.DebugCube = root->AddChildUnowned(make_unique<Cube>(Material::Green, vec<Length, 3>{ diameter, diameter, diameter }));
 
-		gestures.PushDebug->SetPose(*tipPose);
+		gestures.DebugCube->SetPose(*tipPose);
 	}
 	else
 	{
 		Unmake(gestures.Touch);
 		Unmake(gestures.Push);
 
-		gestures.PushDebug = nullptr;
+		gestures.DebugCube = nullptr;
 	}
 }

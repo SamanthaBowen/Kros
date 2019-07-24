@@ -31,7 +31,7 @@ namespace Unicorn::Sdk::Simulator::Viewers::detail
 			{
 				std::shared_ptr<Xr::Gestures::AbsoluteTouch> Touch;
 				std::shared_ptr<Xr::Gestures::AbsolutePush> Push;
-				std::unique_ptr<Xr::detail::Parts::Cube> PushDebug;
+				std::unique_ptr<Xr::detail::Parts::Cube> DebugCube;
 
 				~DigitGestures();
 			};

@@ -11,7 +11,7 @@ namespace Unicorn::Xr::Input
 
 	namespace detail
 	{
-		class Key;
+		class KeyButton;
 	}
 
 	class Key
@@ -19,7 +19,7 @@ namespace Unicorn::Xr::Input
 		friend class VirtualKeyboard;
 
 		public:
-			Key(const std::shared_ptr<detail::Key> &button, Aux::Input::Component<void> component);
+			Key(const std::shared_ptr<detail::KeyButton> &button, Aux::Input::Component<void> component);
 
 			Aux::Input::Component<void> GetComponent() const;
 			std::shared_ptr<Aux::Input::State<const bool>> GetClickState() const;
@@ -31,7 +31,7 @@ namespace Unicorn::Xr::Input
 				return mIsPressedChanged.connect(std::forward<H>(handler));
 			}
 		private:
-			std::shared_ptr<detail::Key> mButton;
+			std::shared_ptr<detail::KeyButton> mButton;
 			boost::signals2::signal<void (bool oldIsPressed, bool newIsPressed)> mIsPressedChanged;
 
 			Aux::Input::Component<void> mComponent;

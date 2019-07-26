@@ -170,9 +170,13 @@ namespace Unicorn::Xr::Widgets
 				struct TouchInfo
 				{
 					std::shared_ptr<Widgets::TextCaret> Caret;
-					boost::signals2::scoped_connection MovedConnection;
+					boost::signals2::scoped_connection TouchMovedConnection;
 
-					TouchInfo(std::shared_ptr<Widgets::TextCaret> caret, boost::signals2::scoped_connection movedConnection);
+					TouchInfo
+					(
+						std::shared_ptr<Widgets::TextCaret> caret,
+						boost::signals2::scoped_connection touchMovedConnection
+					);
 				};
 
 				std::unordered_map<std::shared_ptr<Gestures::Touch>, TouchInfo> mCaretsByTouch;
@@ -218,9 +222,13 @@ namespace Unicorn::Xr::Widgets
 		}
 		
 		template <typename Text>
-		inline TextFeature<Text>::TouchInfo::TouchInfo(std::shared_ptr<Widgets::TextCaret> caret, boost::signals2::scoped_connection movedConnection) :
+		inline TextFeature<Text>::TouchInfo::TouchInfo
+		(
+			std::shared_ptr<Widgets::TextCaret> caret,
+			boost::signals2::scoped_connection touchMovedConnection
+		) :
 			Caret(std::move(caret)),
-			MovedConnection(std::move(movedConnection))
+			TouchMovedConnection(std::move(touchMovedConnection))
 		{
 		}
 

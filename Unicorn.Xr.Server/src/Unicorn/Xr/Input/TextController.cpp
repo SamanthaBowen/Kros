@@ -3,6 +3,8 @@
 #include "TextController.hpp"
 
 #include <functional>
+#include <Unicorn/Aux/Input/Access.hpp>
+#include <Unicorn/Aux/Input/Components/Generic.hpp>
 
 using namespace std;
 using namespace std::placeholders;
@@ -11,6 +13,7 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Aux::Input;
+using namespace Unicorn::Aux::Input::Components;
 
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Input;
@@ -18,7 +21,7 @@ using namespace Unicorn::Xr::Widgets;
 
 TextController::TextController
 (
-	const shared_ptr<VirtualKeyboard> &keyboard,
+	const shared_ptr<Controller> &keyboard,
 	const shared_ptr<KeyboardBehavior> &behavior
 ) :
 	mKeyboard(keyboard),
@@ -27,7 +30,12 @@ TextController::TextController
 	mIsCapsLocked(false),
 	mIsNumLocked(false)
 {
-	mKeyboard->AddKeyIsPressedChangedHandler(bind(&TextController::HandleKeyIsPressedChanged, this, _1, _2, _3));
+	for (const auto &key : mBehavior->GetKeys())
+	{
+		auto state = Access(*keyboard, key.first / Generic::Click);
+
+		state->AddValueChangedHandler(bind(&TextController::HandleKeyIsPressedChanged, this, key.first, _1, _2));
+	}
 }
 
 shared_ptr<TextCaret> TextController::GetCaret()

@@ -19,29 +19,15 @@ GridPanel::GridPanel(const utf8 &name) :
 {
 }
 
-void GridPanel::AddWidget(const shared_ptr<Widget> &widget, const Placement &placement, ContentAlignment alignment)
+void GridPanel::AddWidgetImpl(Widget *widget, const Placement &placement, ContentAlignment alignment)
 {
-	GridContainer::AddWidget
+	GridContainer::AddWidgetImpl
 	(
 		widget,
 		GridContainer::Placement
 		{
 			{ placement.Index[0], placement.Index[1], 0 },
 			{ placement.Span[0], placement.Span[1], 1 }
-		},
-		alignment
-	);
-}
-
-void GridPanel::AddWidget(const shared_ptr<Widget> &widget, const array<size_t, 2> &index, const array<size_t, 2> &span, ContentAlignment alignment)
-{
-	GridContainer::AddWidget
-	(
-		widget,
-		GridContainer::Placement
-		{
-			{ index[0], index[1], 0 },
-			{ span[0], span[1], 1 }
 		},
 		alignment
 	);
@@ -88,12 +74,15 @@ GridPanel::Cell::operator Widget*()
 
 Widget *GridPanel::Cell::operator =(Widget *rhs)
 {
-	mGridPanel->GridContainer::AddWidget(rhs, { {mP, mS, 0}, {1, 1, 1} }, ContentAlignment::Center);
-	return rhs;
+	return mGridPanel->AddWidget(rhs, GridPanel::Placement{ {mP, mS}, {1, 1} });
 }
 
 const shared_ptr<Widget> &GridPanel::Cell::operator =(const shared_ptr<Widget> &rhs)
 {
-	mGridPanel->GridContainer::AddWidget(rhs, { {mP, mS, 0}, {1, 1, 1} }, ContentAlignment::Center);
-	return rhs;
+	return mGridPanel->AddWidget(rhs, GridPanel::Placement{ {mP, mS}, {1, 1} });
+}
+
+void GridPanel::Cell::Set(unique_ptr<Widget> &&rhs)
+{
+	mGridPanel->AddWidget(move(rhs), GridPanel::Placement{ {mP, mS}, {1, 1} });
 }

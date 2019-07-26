@@ -19,6 +19,7 @@ const any &Controller::Access(const Path<void> &path) const
 	throw out_of_range("Controller does not have a component at that path.");
 }
 
+/*
 any &Controller::Access(const Path<void> &path)
 {
 	for (Path<void> p = path; !p.empty(); p = p.parent_path())
@@ -29,3 +30,4 @@ any &Controller::Access(const Path<void> &path)
 
 	throw out_of_range("Controller does not have a component at that path.");
 }
+*/

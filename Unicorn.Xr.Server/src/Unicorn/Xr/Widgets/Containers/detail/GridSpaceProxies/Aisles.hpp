@@ -18,11 +18,16 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			Widget *operator =(Widget *rhs);
 			const std::shared_ptr<Widget> &operator =(const std::shared_ptr<Widget> &rhs);
+
+			template <typename W>
+			void operator =(std::unique_ptr<W> &&rhs);
 		private:
 			GridSpace *mGridSpace;
 			size_t mP, mS, mT;
 
 			Cell(GridSpace *gridSpace, size_t p, size_t s, size_t t);
+
+			void Set(std::unique_ptr<Widget> &&rhs);
 	};
 
 	class GridSpace::PrimaryAisle
@@ -116,6 +121,12 @@ namespace Unicorn::Xr::Widgets::Containers
 	inline Widget *GridSpace::Cell::operator ->()
 	{
 		return static_cast<Widget*>(*this);
+	}
+
+	template <typename W>
+	inline void GridSpace::Cell::operator =(std::unique_ptr<W> &&rhs)
+	{
+		Set(std::move(rhs));
 	}
 }
 

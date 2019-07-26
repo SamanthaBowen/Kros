@@ -47,10 +47,12 @@ namespace Unicorn::Aux::Input
 
 			Controller(ControllerBuilder &&builder);
 
+			/*
 			std::any &Access(const Path<void> &path);
 
 			template <typename T>
 			T &Access(const Path<T> &path);
+			*/
 		private:
 			std::unordered_map<Path<void>, std::any> mFields;
 	};
@@ -61,11 +63,13 @@ namespace Unicorn::Aux::Input
 		return std::any_cast<const T &>(Access(Path<void>(path)));
 	}
 
+	/*
 	template <typename T>
 	inline T &Controller::Access(const Path<T> &path)
 	{
 		return std::any_cast<T &>(Access(Path<void>(path)));
 	}
+	*/
 
 	template <typename T>
 	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddField(const Path<void> &path, T field) &

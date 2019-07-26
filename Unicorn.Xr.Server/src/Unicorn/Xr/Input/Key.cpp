@@ -5,7 +5,7 @@
 #include <functional>
 
 #include "SourceState.hpp"
-#include "detail/Key.hpp"
+#include "detail/KeyButton.hpp"
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
 
 using namespace std;
@@ -14,7 +14,7 @@ using namespace Unicorn::Aux::Input;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Sources;
 
-Key::Key(const shared_ptr<detail::Key> &button, Component<void> component) :
+Key::Key(const shared_ptr<detail::KeyButton> &button, Component<void> component) :
 	mButton(button),
 	mComponent(component)
 {

@@ -95,7 +95,7 @@ Widget *GridContainer<BaseContainer>::GetWidget(const array<size_t, 3> &index)
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::AddWidget(Widget *widget, const Placement &placement, ContentAlignment alignment)
+void GridContainer<BaseContainer>::AddWidgetImpl(Widget *widget, const Placement &placement, ContentAlignment alignment)
 {
 	if ((placement.Span[0] <= 0) || (placement.Span[1] <= 0) || (placement.Span[2] <= 0))
 		throw logic_error("Widget placement in Grid must have non-zero span.");
@@ -120,36 +120,6 @@ void GridContainer<BaseContainer>::AddWidget(Widget *widget, const Placement &pl
 	}
 
 	SetWidgetPlacement(widget, placement, false);
-
-	UpdateSlices();
-}
-
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::AddWidget(const shared_ptr<Widget> &widget, const Placement &placement, ContentAlignment alignment)
-{
-	if ((placement.Span[0] <= 0) || (placement.Span[1] <= 0) || (placement.Span[2] <= 0))
-		throw logic_error("Widget placement in Grid must have non-zero span.");
-
-	// We do the basic adding to the container before grid specialized stuff.
-	// This is important because grid's own event handlers can cause an exception.
-
-	if (widget)
-	{
-		BaseContainer::AddWidgetInternal(widget);
-		UpdateWidgetRules(widget.get());
-	}
-
-	if (widget)
-	{
-		mInfosByWidget.emplace
-		(
-			piecewise_construct,
-			forward_as_tuple(widget.get()),
-			forward_as_tuple(Placement{{0, 0, 0}, {0, 0, 0}}, alignment)
-		);
-	}
-
-	SetWidgetPlacement(widget.get(), placement, false);
 
 	UpdateSlices();
 }

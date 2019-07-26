@@ -1,4 +1,4 @@
-#include "Key.hpp"
+#include "KeyButton.hpp"
 
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
@@ -14,7 +14,7 @@ using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
-Key::Key
+KeyButton::KeyButton
 (
 	optional<utf8> lv0,
 	optional<utf8> lv1,
@@ -43,7 +43,7 @@ Key::Key
 	);
 }
 
-void Key::HandleSizeChanged(const Size &oldSize, const Size &newSize)
+void KeyButton::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	mInner->SetSize(newSize);
 }

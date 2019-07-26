@@ -19,14 +19,12 @@ GridSpace::GridSpace(const utf8 &name) :
 {
 }
 
-void GridSpace::AddWidget(const shared_ptr<Widget> &widget, const Placement &placement, ContentAlignment alignment)
+void GridSpace::AddWidgetImpl(Widget *widget, const Placement &placement, ContentAlignment alignment)
 {
-	GridContainer::AddWidget(widget, GridContainer::Placement{placement.Index, placement.Span}, alignment);
-}
-
-void GridSpace::AddWidget(const shared_ptr<Widget> &widget, const array<size_t, 3> &index, const array<size_t, 3> &span, ContentAlignment alignment)
-{
-	GridContainer::AddWidget(widget, GridContainer::Placement{index, span}, alignment);
+	GridContainer::AddWidgetImpl
+	(
+		widget, GridContainer::Placement{placement.Index, placement.Span}, alignment
+	);
 }
 
 void GridSpace::PrimarySliceSelector::InsertPrimarySlice(size_t p)
@@ -152,12 +150,15 @@ GridSpace::Cell::operator Widget*()
 
 Widget *GridSpace::Cell::operator =(Widget *rhs)
 {
-	mGridSpace->GridContainer::AddWidget(rhs, { {mP, mS, mT}, {1, 1, 1} }, ContentAlignment::Center);
-	return rhs;
+	return mGridSpace->AddWidget(rhs, GridSpace::Placement{ {mP, mS, mT}, {1, 1, 1} });
 }
 
 const shared_ptr<Widget> &GridSpace::Cell::operator =(const shared_ptr<Widget> &rhs)
 {
-	mGridSpace->GridContainer::AddWidget(rhs, { {mP, mS, mT}, {1, 1, 1} }, ContentAlignment::Center);
-	return rhs;
+	return mGridSpace->AddWidget(rhs, GridSpace::Placement{ {mP, mS, mT}, {1, 1, 1} });
+}
+
+void GridSpace::Cell::Set(unique_ptr<Widget> &&rhs)
+{
+	mGridSpace->AddWidget(move(rhs), GridSpace::Placement{ {mP, mS, mT}, {1, 1, 1} });
 }

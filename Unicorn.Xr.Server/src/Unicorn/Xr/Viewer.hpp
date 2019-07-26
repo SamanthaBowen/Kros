@@ -12,12 +12,18 @@ namespace Unicorn::Xr
 		namespace Features
 		{
 			class TextFeatureBase;
+
+			template <typename Text>
+			class TextFeature;
 		}
 	}
 
 	class Viewer :
 		public Entity
 	{
+		template <typename Text>
+		friend class Widgets::Features::TextFeature;
+
 		public:
 			Viewer();
 			Viewer(const Utils::Text::utf8 &name);
@@ -26,7 +32,7 @@ namespace Unicorn::Xr
 
 			virtual void Update() = 0;
 			void LookAt(const boost::qvm::vec<Geometry::Length, 3> &absoluteTarget);
-
+		protected:
 			virtual std::shared_ptr<Widgets::TextCaret> ConsiderCaret
 			(
 				Widgets::Features::TextFeatureBase *target,

@@ -8,12 +8,12 @@
 
 namespace Unicorn::Xr::Input::detail
 {
-	class Key;
+	class KeyButton;
 
 	class KeyFace :
 		public Widgets::Widget
 	{
-		friend class detail::Key;
+		friend class detail::KeyButton;
 
 		public:
 			virtual ~KeyFace() = default;

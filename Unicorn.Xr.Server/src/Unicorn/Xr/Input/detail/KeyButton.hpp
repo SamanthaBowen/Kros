@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Input_detail_Key
-#define Unicorn_Xr_Input_detail_Key
+#ifndef Unicorn_Xr_Input_detail_KeyButton
+#define Unicorn_Xr_Input_detail_KeyButton
 
 #include "KeyFace.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
@@ -7,11 +7,11 @@
 
 namespace Unicorn::Xr::Input::detail
 {
-	class Key :
+	class KeyButton :
 		public Widgets::Widget
 	{
 		public:
-			Key
+			KeyButton
 			(
 				std::optional<Utils::Text::utf8> lv0 = std::nullopt,
 				std::optional<Utils::Text::utf8> lv1 = std::nullopt,
@@ -22,6 +22,7 @@ namespace Unicorn::Xr::Input::detail
 			);
 
 			bool GetIsPressed() const;
+			std::shared_ptr<Sources::Source<bool>> GetIsPressedSource();
 
 			template <typename H>
 			boost::signals2::connection AddIsPressedChangedHandler(H &&handler)
@@ -47,9 +48,14 @@ namespace Unicorn::Xr::Input::detail
 			) override;
 	};
 
-	inline bool Key::GetIsPressed() const
+	inline bool KeyButton::GetIsPressed() const
 	{
 		return mInner->GetValue();
+	}
+
+	inline std::shared_ptr<Sources::Source<bool>> KeyButton::GetIsPressedSource()
+	{
+		return mInner->GetSource();
 	}
 }
 

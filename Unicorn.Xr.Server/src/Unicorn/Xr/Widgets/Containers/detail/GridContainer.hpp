@@ -61,8 +61,9 @@ namespace Unicorn::Xr::Widgets
 				};
 
 				Widget *GetWidget(const std::array<size_t, 3> &index);
-				void AddWidget(Widget *widget, const Placement &placement, Flow::ContentAlignment alignment);
-				void AddWidget(const std::shared_ptr<Widget> &widget, const Placement &placement, Flow::ContentAlignment alignment);
+
+				void AddWidgetImpl(Widget *widget, const Placement &placement, Flow::ContentAlignment alignment);
+
 				void InsertGap(Axis axis, ssize_t i);
 				void InsertGap(Axis axis0, size_t i0, Axis a1, ssize_t i1);
 				void InsertGap(Axis axis0, size_t i0, Axis a1, size_t i1, Axis axis2, ssize_t i2);

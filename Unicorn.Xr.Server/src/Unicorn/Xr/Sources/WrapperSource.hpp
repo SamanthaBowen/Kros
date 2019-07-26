@@ -87,6 +87,7 @@ namespace Unicorn::Xr::Sources
 				return mInnerSource;
 			}
 
+			// TODO: Overload that accepts shared_ptr<const Source<T>> and wraps accordingly?
 			void SetInnerSource(const std::shared_ptr<Source<T>> &inner)
 			{
 				auto oldSource = std::exchange(mInnerSource, inner);

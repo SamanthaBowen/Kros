@@ -7,6 +7,7 @@
 
 #include "ComponentInfo.hpp"
 #include "State.hpp"
+#include "Signal.hpp"
 
 namespace Unicorn::Aux::Input
 {
@@ -64,6 +65,14 @@ namespace Unicorn::Aux::Input
 
 	template <typename T>
 	using StateComponent = Component<std::shared_ptr<State<T>>>;
+
+	template <typename T>
+	using InSignalComponent = Component<std::shared_ptr<InSignal<T>>>;
+
+	inline std::string to_string(Component<void> obj)
+	{
+		return obj.GetId().ReverseDomainName;
+	}
 
 	template <typename T>
 	inline Component<T>::Component(const detail::ComponentImpl *impl) :

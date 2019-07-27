@@ -25,6 +25,8 @@ namespace Unicorn::Xr::Input
 		public:
 			VirtualKeyboard();
 		private:
+			static Controller::ControllerBuilder CreateKeyboardBuilder();
+
 			std::unordered_map<Aux::Input::Component<void>, std::array<std::optional<Utils::Text::utf8>, 4>> mKeyLabels;
 
 			void SetupKeyLabels();

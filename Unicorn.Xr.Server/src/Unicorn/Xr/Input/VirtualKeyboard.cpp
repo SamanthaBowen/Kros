@@ -4,6 +4,7 @@
 
 #include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
 
+#include "SourceState.hpp"
 #include "detail/KeyButton.hpp"
 
 using namespace std;
@@ -20,64 +21,28 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
 
+Controller::ControllerBuilder VirtualKeyboard::CreateKeyboardBuilder()
+{
+	auto keyboardBuilder = Controller::ControllerBuilder();
+
+	for (const auto key : GetDefaultKeys())
+	{
+		keyboardBuilder.AddField
+		(
+			key / Generic::Click,
+			make_shared<SourceState<bool>>
+			(
+				make_shared<Sources::WrapperSource<bool>>(make_shared<Sources::StorageSource<bool>>(false))
+			)
+		);
+	}
+
+	return keyboardBuilder;
+}
+
 VirtualKeyboard::VirtualKeyboard() :
 	WrapperWidget("Unnamed Virtual Keyboard", ContentDirection::Next),
-	SimpleKeyboard
-	(
-		SimpleKeyboard::KeyboardBuilder().AddKeys
-		(
-			Keyboard::A, Keyboard::B, Keyboard::C, Keyboard::D,
-			Keyboard::E, Keyboard::F, Keyboard::G, Keyboard::H,
-			Keyboard::I, Keyboard::J, Keyboard::K, Keyboard::L,
-			Keyboard::M, Keyboard::N, Keyboard::O, Keyboard::P,
-			Keyboard::Q, Keyboard::R, Keyboard::S, Keyboard::T,
-			Keyboard::U, Keyboard::V, Keyboard::W, Keyboard::X,
-			Keyboard::Y, Keyboard::Z,
-
-			Keyboard::_0, Keyboard::_1, Keyboard::_2, Keyboard::_3,
-			Keyboard::_4, Keyboard::_5, Keyboard::_6, Keyboard::_7,
-			Keyboard::_8, Keyboard::_9,
-
-			Keyboard::Enter, Keyboard::Escape,
-			Keyboard::Backspace, Keyboard::Tab,
-
-			Keyboard::Space, Keyboard::Minus, Keyboard::Equals,
-			Keyboard::LeftBracket, Keyboard::RightBracket, Keyboard::Backslash,
-			Keyboard::Semicolon, Keyboard::Apostrophe, Keyboard::GraveAccent,
-			Keyboard::Comma, Keyboard::Period, Keyboard::ForwardSlash,
-
-			Keyboard::CapsLock,
-			Keyboard::F1, Keyboard::F2, Keyboard::F3, Keyboard::F4,
-			Keyboard::F5, Keyboard::F6, Keyboard::F7, Keyboard::F8,
-			Keyboard::F9, Keyboard::F10, Keyboard::F11, Keyboard::F12,
-
-			Keyboard::PrintScreen, Keyboard::ScrollLock, Keyboard::PauseBreak,
-
-			Keyboard::Insert, Keyboard::Home, Keyboard::PageUp,
-			Keyboard::Delete, Keyboard::End, Keyboard::PageDown,
-
-			Keyboard::ArrowRight, Keyboard::ArrowLeft,
-			Keyboard::ArrowDown, Keyboard::ArrowUp,
-
-			Keyboard::NumLock, Keyboard::NumForwardSlash,
-			Keyboard::NumAstrisk, Keyboard::NumMinus,
-			Keyboard::Num7, Keyboard::Num8, Keyboard::Num9,
-			Keyboard::Num4, Keyboard::Num5, Keyboard::Num6,
-			Keyboard::Num1, Keyboard::Num2, Keyboard::Num3,
-			Keyboard::Num0,
-			Keyboard::NumPlus, Keyboard::NumEnter, Keyboard::NumDot,
-
-			//CreateKeyLabel(Keyboard::VolumeMute, "\U0001F507", "VM");
-			//CreateKeyLabel(Keyboard::VolumeUp, "\U0001F509", "VU");
-			//CreateKeyLabel(Keyboard::VolumeDown, "\U0001F50A", "VD");
-
-			Keyboard::LeftControl, Keyboard::LeftShift,
-			Keyboard::LeftAlt, Keyboard::LeftOs,
-			Keyboard::RightControl, Keyboard::RightShift,
-			Keyboard::RightAlt, Keyboard::RightOs,
-			Keyboard::Menu
-		)
-	)
+	SimpleKeyboard(CreateKeyboardBuilder())
 {
 	SetupKeyLabels();
 	SetupKeys();
@@ -368,7 +333,8 @@ unique_ptr<KeyButton> VirtualKeyboard::CreateKey(Component<void> component, floa
 	else
 		button = make_unique<KeyButton>(component.GetInfo().Name, "?", "?", "?", widthRatio, heightRatio);
 
-	GetKeySources(component).Click->SetInnerSource(button->GetIsPressedSource());
+	const auto source = Access<shared_ptr<SourceState<bool>>>(component / Generic::Click)->GetInnerSource();
+	static_pointer_cast<Sources::WrapperSource<bool>>(source)->SetInnerSource(button->GetIsPressedSource());
 
 	return button;
 }

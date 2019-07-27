@@ -24,6 +24,8 @@ namespace Unicorn::Xr::Input
 			virtual T GetValue() const override final;
 			virtual boost::signals2::connection AddValueChangedHandler(ValueChangedHandler &&handler) override final;
 			virtual void SetValue(const T &value) override final;
+
+			const std::shared_ptr<Sources::Source<T>> &GetInnerSource();
 		private:
 			std::shared_ptr<Sources::Source<T>> mSource;
 	};
@@ -78,13 +80,19 @@ namespace Unicorn::Xr::Input
 	template <typename T>
 	inline boost::signals2::connection SourceState<T>::AddValueChangedHandler(ValueChangedHandler &&handler)
 	{
-		return mSource->AddValueChangedHandler(std::move(handler));
+		return mSource->AddValueChangedHandler([handler { std::move(handler) }](auto &&o, auto &&n) { handler(*o, *n); });
 	}
 
 	template <typename T>
 	inline boost::signals2::connection SourceState<const T>::AddValueChangedHandler(ValueChangedHandler &&handler)
 	{
 		return mSource->AddValueChangedHandler([handler { std::move(handler) }](auto &&o, auto &&n) { handler(*o, *n); });
+	}
+
+	template <typename T>
+	inline const std::shared_ptr<Sources::Source<T>> &SourceState<T>::GetInnerSource()
+	{
+		return mSource;
 	}
 }
 

@@ -1,0 +1,32 @@
+#ifndef Unicorn_Xr_Input_OisKeyboard
+#define Unicorn_Xr_Input_OisKeyboard
+
+#include <unordered_map>
+#include <OISKeyboard.h>
+
+#include "SimpleKeyboard.hpp"
+
+namespace Unicorn::Xr::Input
+{
+	class OisKeyboard :
+		public SimpleKeyboard,
+		private OIS::KeyListener
+	{
+		public:
+			OisKeyboard();
+			~OisKeyboard();
+
+			void Update();
+		private:
+			static Controller::ControllerBuilder CreateKeyboardBuilder();
+
+			OIS::Keyboard *mOis;
+			std::unordered_map<OIS::KeyCode, Aux::Input::StorageState<bool>*> mSourcesByOis;
+
+			virtual bool keyPressed(const OIS::KeyEvent &arg) override;
+			virtual bool keyReleased(const OIS::KeyEvent &arg) override;
+			virtual bool keyRepeated(const OIS::KeyEvent &arg) override;
+	};
+}
+
+#endif

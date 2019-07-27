@@ -125,6 +125,31 @@ namespace Unicorn::Aux::Input
 	template <typename T>
 	using StatePath = Path<std::shared_ptr<State<T>>>;
 
+	template <typename T>
+	using InSignalPath = Path<std::shared_ptr<InSignal<T>>>;
+
+	template <typename T>
+	inline std::string to_string(const Path<T> &obj)
+	{
+		if (obj.empty())
+			return "(empty)";
+
+		std::string result;
+		bool first = true;
+
+		for (const auto component : obj)
+		{
+			if (first)
+				first = false;
+			else
+				result += "/";
+
+			result += component.GetId().ReverseDomainName;
+		}
+
+		return result;
+	}
+
 	template <typename L, typename R>
 	inline Path<R> operator /(const Path<L> &lhs, const Component<R> &rhs)
 	{

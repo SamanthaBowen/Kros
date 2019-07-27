@@ -1,6 +1,7 @@
 #include "SimpleKeyboard.hpp"
 
 #include <Unicorn/Aux/Input/Components/Generic.hpp>
+#include <Unicorn/Aux/Input/Components/Keyboard.hpp>
 
 #include "SourceState.hpp"
 
@@ -10,23 +11,66 @@ using namespace Unicorn::Aux::Input::Components;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Sources;
 
-SimpleKeyboard::KeySources::KeySources() :
-	Click(make_shared<WrapperSource<bool>>(make_shared<StorageSource<const bool>>(false)))
+unordered_set<Component<void>> SimpleKeyboard::GetDefaultKeys()
 {
+	return
+		{
+			Keyboard::A, Keyboard::B, Keyboard::C, Keyboard::D,
+			Keyboard::E, Keyboard::F, Keyboard::G, Keyboard::H,
+			Keyboard::I, Keyboard::J, Keyboard::K, Keyboard::L,
+			Keyboard::M, Keyboard::N, Keyboard::O, Keyboard::P,
+			Keyboard::Q, Keyboard::R, Keyboard::S, Keyboard::T,
+			Keyboard::U, Keyboard::V, Keyboard::W, Keyboard::X,
+			Keyboard::Y, Keyboard::Z,
+
+			Keyboard::_0, Keyboard::_1, Keyboard::_2, Keyboard::_3,
+			Keyboard::_4, Keyboard::_5, Keyboard::_6, Keyboard::_7,
+			Keyboard::_8, Keyboard::_9,
+
+			Keyboard::Enter, Keyboard::Escape,
+			Keyboard::Backspace, Keyboard::Tab,
+
+			Keyboard::Space, Keyboard::Minus, Keyboard::Equals,
+			Keyboard::LeftBracket, Keyboard::RightBracket, Keyboard::Backslash,
+			Keyboard::Semicolon, Keyboard::Apostrophe, Keyboard::GraveAccent,
+			Keyboard::Comma, Keyboard::Period, Keyboard::ForwardSlash,
+
+			Keyboard::CapsLock,
+			Keyboard::F1, Keyboard::F2, Keyboard::F3, Keyboard::F4,
+			Keyboard::F5, Keyboard::F6, Keyboard::F7, Keyboard::F8,
+			Keyboard::F9, Keyboard::F10, Keyboard::F11, Keyboard::F12,
+
+			Keyboard::PrintScreen, Keyboard::ScrollLock, Keyboard::PauseBreak,
+
+			Keyboard::Insert, Keyboard::Home, Keyboard::PageUp,
+			Keyboard::Delete, Keyboard::End, Keyboard::PageDown,
+
+			Keyboard::ArrowRight, Keyboard::ArrowLeft,
+			Keyboard::ArrowDown, Keyboard::ArrowUp,
+
+			Keyboard::NumLock, Keyboard::NumForwardSlash,
+			Keyboard::NumAstrisk, Keyboard::NumMinus,
+			Keyboard::Num7, Keyboard::Num8, Keyboard::Num9,
+			Keyboard::Num4, Keyboard::Num5, Keyboard::Num6,
+			Keyboard::Num1, Keyboard::Num2, Keyboard::Num3,
+			Keyboard::Num0,
+			Keyboard::NumPlus, Keyboard::NumEnter, Keyboard::NumDot,
+
+			//Keyboard::VolumeMute, Keyboard::VolumeUp,
+			//Keyboard::VolumeDown,
+
+			Keyboard::LeftControl, Keyboard::LeftShift,
+			Keyboard::LeftAlt, Keyboard::LeftOs,
+			Keyboard::RightControl, Keyboard::RightShift,
+			Keyboard::RightAlt, Keyboard::RightOs,
+			Keyboard::Menu
+		};
 }
 
-void SimpleKeyboard::KeyboardBuilder::AddKeyImpl(Component<void> key)
+SimpleKeyboard::SimpleKeyboard(ControllerBuilder &&builder) :
+	Controller(move(builder))
 {
-	const auto result = mKeys.emplace(piecewise_construct, tuple(key), tuple());
-
-	if (result.second)
-		mControllerBuilder.AddField(key / Generic::Click, make_shared<SourceState<const bool>>(result.first->second.Click));
-}
-
-SimpleKeyboard::SimpleKeyboard(KeyboardBuilder &&builder) :
-	Controller(move(builder.mControllerBuilder)),
-	mKeys(move(builder.mKeys))
-{
+	/*
 	for (auto &key : mKeys)
 	{
 		const auto keyComponent = key.first;
@@ -39,9 +83,5 @@ SimpleKeyboard::SimpleKeyboard(KeyboardBuilder &&builder) :
 			}
 		);
 	}
-}
-
-SimpleKeyboard::KeySources &SimpleKeyboard::GetKeySources(Component<void> key)
-{
-	return mKeys.at(key);
+	*/
 }

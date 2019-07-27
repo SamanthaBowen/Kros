@@ -6,6 +6,7 @@
 
 #include "Path.hpp"
 #include "StorageState.hpp"
+#include "SimpleSignal.hpp"
 
 namespace Unicorn::Aux::Input
 {
@@ -23,39 +24,74 @@ namespace Unicorn::Aux::Input
 
 				public:
 					template <typename T>
-					ControllerBuilder &AddField(const Path<void> &path, T field) &;
+					ControllerBuilder &AddFieldUnchecked(const Path<void> &path, T field) &;
 					template <typename T>
-					ControllerBuilder &&AddField(const Path<void> &path, T field) &&;
+					ControllerBuilder &&AddFieldUnchecked(const Path<void> &path, T field) &&;
+
+					template <typename P, typename F>
+					ControllerBuilder &AddField(const Path<P> &path, F field) &;
+					template <typename P, typename F>
+					ControllerBuilder &&AddField(const Path<P> &path, F field) &&;
 
 					template <typename T>
-					ControllerBuilder &AddField(const Path<T> &path, T field) &;
+					ControllerBuilder &AddField(const StatePath<const T> &path, T defaultValue = T()) &;
 					template <typename T>
-					ControllerBuilder &&AddField(const Path<T> &path, T field) &&;
+					ControllerBuilder &&AddField(const StatePath<const T> &path, T defaultValue = T()) &&;
 
 					template <typename T>
-					ControllerBuilder &AddField(const StatePath<const T> &path) &;
+					ControllerBuilder &AddField(const InSignalPath<T> &path) &;
 					template <typename T>
-					ControllerBuilder &&AddField(const StatePath<const T> &path) &&;
+					ControllerBuilder &&AddField(const InSignalPath<T> &path) &&;
 				private:
 					std::unordered_map<Path<void>, std::any> mFields;
-					
-					template <typename T>
-					ControllerBuilder &AddFieldChecked(const Path<T> &path, T field) &;
-					template <typename T>
-					ControllerBuilder &&AddFieldChecked(const Path<T> &path, T field) &&;
 			};
 
 			Controller(ControllerBuilder &&builder);
 
-			/*
-			std::any &Access(const Path<void> &path);
-
-			template <typename T>
-			T &Access(const Path<T> &path);
-			*/
+			template <typename T, typename P>
+			T Access(const Path<P> &path);
 		private:
 			std::unordered_map<Path<void>, std::any> mFields;
 	};
+
+	namespace detail
+	{
+		template <typename T>
+		inline T implicit_cast(T obj)
+		{
+			return obj;
+		}
+
+		template <typename T>
+		struct AccessCaster
+		{
+			constexpr AccessCaster() = default;
+
+			template <typename U>
+			constexpr T operator()(U &&obj)
+			{
+				return T(std::forward<U>(obj));
+			}
+		};
+
+		template <typename T>
+		struct AccessCaster<std::shared_ptr<T>>
+		{
+			constexpr AccessCaster() = default;
+
+			template <typename U>
+			constexpr std::shared_ptr<T> operator()(const std::shared_ptr<U> &obj)
+			{
+				return std::dynamic_pointer_cast<T>(obj);
+			}
+
+			template <typename U>
+			constexpr std::shared_ptr<T> operator()(std::shared_ptr<U> &&obj)
+			{
+				return std::dynamic_pointer_cast<T>(std::move(obj));
+			}
+		};
+	}
 
 	template <typename T>
 	inline const T &Controller::Access(const Path<T> &path) const
@@ -63,66 +99,77 @@ namespace Unicorn::Aux::Input
 		return std::any_cast<const T &>(Access(Path<void>(path)));
 	}
 
-	/*
-	template <typename T>
-	inline T &Controller::Access(const Path<T> &path)
+	template <typename T, typename P>
+	inline T Controller::Access(const Path<P> &path)
 	{
-		return std::any_cast<T &>(Access(Path<void>(path)));
+		return detail::AccessCaster<T>()(Access(path));
+		//return T(Access(path));
 	}
-	*/
 
 	template <typename T>
-	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddField(const Path<void> &path, T field) &
+	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddFieldUnchecked(const Path<void> &path, T field) &
 	{
+		// TODO: Can this call AddFieldImpl(const Path<void> &, std::any field)?
 		mFields.emplace(path, field);
 		return *this;
 	}
 
 	template <typename T>
-	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddField(const Path<void> &path, T field) &&
+	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddFieldUnchecked(const Path<void> &path, T field) &&
 	{
+		// TODO: Can this call AddFieldImpl(const Path<void> &, std::any field)?
 		mFields.emplace(path, field);
 		return std::move(*this);
 	}
 
-	template <typename T>
-	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddField(const Path<T> &path, T field) &
+	template <typename P, typename F>
+	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddField
+	(
+		const Path<P> &path, F field
+	) &
 	{
-		return AddFieldChecked(path, field);
-	}
-
-	template <typename T>
-	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddField(const Path<T> &path, T field) &&
-	{
-		return std::move(*this).AddFieldChecked(path, field);
-	}
-
-	template <typename T>
-	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddField(const StatePath<const T> &path) &
-	{
-		return
-			AddFieldChecked(path, std::static_pointer_cast<State<const T>>(std::make_shared<StorageState<T>>()));
-	}
-
-	template <typename T>
-	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddField(const StatePath<const T> &path) &&
-	{
-		return
-			std::move(*this).AddFieldChecked(path, std::static_pointer_cast<State<const T>>(std::make_shared<StorageState<T>>()));
-	}
-	
-	template <typename T>
-	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddFieldChecked(const Path<T> &path, T field) &
-	{
-		mFields.emplace(path, field);
+		// TODO: Can this call AddFieldUnchecked?
+		mFields.emplace(path, detail::implicit_cast<P>(field));
 		return *this;
 	}
 
-	template <typename T>
-	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddFieldChecked(const Path<T> &path, T field) &&
+	template <typename P, typename F>
+	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddField
+	(
+		const Path<P> &path, F field
+	) &&
 	{
-		mFields.emplace(path, field);
+		// TODO: Can this call AddFieldUnchecked?
+		mFields.emplace(path, detail::implicit_cast<P>(field));
 		return std::move(*this);
+	}
+
+	template <typename T>
+	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddField(const StatePath<const T> &path, T defaultValue) &
+	{
+		return
+			AddField(path, std::static_pointer_cast<State<const T>>(std::make_shared<StorageState<T>>(defaultValue)));
+	}
+
+	template <typename T>
+	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddField(const StatePath<const T> &path, T defaultValue) &&
+	{
+		return
+			std::move(*this).AddField(path, std::static_pointer_cast<State<const T>>(std::make_shared<StorageState<T>>(defaultValue)));
+	}
+
+	template <typename T>
+	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddField(const InSignalPath<T> &path) &
+	{
+		return
+			AddField(path, std::static_pointer_cast<InSignalPath<T>>(std::make_shared<SimpleSignal<T>>()));
+	}
+
+	template <typename T>
+	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddField(const InSignalPath<T> &path) &&
+	{
+		return
+			std::move(*this).AddField(path, std::static_pointer_cast<InSignalPath<T>>(std::make_shared<SimpleSignal<T>>()));
 	}
 }
 

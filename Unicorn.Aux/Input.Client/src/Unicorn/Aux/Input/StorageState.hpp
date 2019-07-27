@@ -16,6 +16,8 @@ namespace Unicorn::Aux::Input
 			using typename State<const T>::ValueChangedEvent;
 			using typename State<const T>::ValueChangedHandler;
 
+			StorageState() = default;
+			StorageState(T initialValue);
 			virtual ~StorageState() = default;
 
 			virtual T GetValue() const override final;
@@ -42,6 +44,12 @@ namespace Unicorn::Aux::Input
 		private:
 			const T mValue;
 	};
+
+	template <typename T>
+	inline StorageState<T>::StorageState(T initialValue) :
+		mValue(initialValue)
+	{
+	}
 
 	template <typename T>
 	inline StorageState<const T>::StorageState(T value) :

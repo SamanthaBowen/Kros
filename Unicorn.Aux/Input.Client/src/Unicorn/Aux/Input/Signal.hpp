@@ -15,7 +15,17 @@ namespace Unicorn::Aux::Input
 		public:
 			virtual ~InSignal() = default;
 
-			virtual boost::signals2::connection AddSignaledHandler(std::function<void (const T &value)> handler) const = 0;
+			virtual boost::signals2::connection AddSignaledHandler(std::function<void (const T &value)> handler) = 0;
+	};
+
+	template <>
+	class InSignal<void> :
+		public virtual Source
+	{
+		public:
+			virtual ~InSignal() = default;
+
+			virtual boost::signals2::connection AddSignaledHandler(std::function<void ()> handler) = 0;
 	};
 
 	template <typename T>
@@ -26,6 +36,16 @@ namespace Unicorn::Aux::Input
 			virtual ~OutSignal() = default;
 
 			virtual void Signal(const T &value) = 0;
+	};
+
+	template <>
+	class OutSignal<void> :
+		public virtual Source
+	{
+		public:
+			virtual ~OutSignal() = default;
+
+			virtual void Signal() = 0;
 	};
 }
 

@@ -20,8 +20,14 @@ namespace Unicorn::Xr::Input
 		private:
 			static Controller::ControllerBuilder CreateKeyboardBuilder();
 
+			struct Key
+			{
+				Aux::Input::StorageState<bool> *Click;
+				Aux::Input::SimpleSignal<void> *Repeat;
+			};
+
 			OIS::Keyboard *mOis;
-			std::unordered_map<OIS::KeyCode, Aux::Input::StorageState<bool>*> mSourcesByOis;
+			std::unordered_map<OIS::KeyCode, Key> mKeysByOis;
 
 			virtual bool keyPressed(const OIS::KeyEvent &arg) override;
 			virtual bool keyReleased(const OIS::KeyEvent &arg) override;

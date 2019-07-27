@@ -15,21 +15,44 @@ namespace Unicorn::Aux::Input
 			virtual ~SimpleSignal() = default;
 
 			virtual void Signal(const T &value) override;
-			virtual boost::signals2::connection AddSignaledHandler(std::function<void (const T &value)> handler) const override;
+			virtual boost::signals2::connection AddSignaledHandler(std::function<void (const T &value)> handler) override;
 		private:
 			boost::signals2::signal<void (const T &value)> mSignaled;
 	};
 
+	template <>
+	class SimpleSignal<void> :
+		public InSignal<void>, public OutSignal<void>
+	{
+		public:
+			virtual ~SimpleSignal() = default;
+
+			virtual void Signal() override;
+			virtual boost::signals2::connection AddSignaledHandler(std::function<void ()> handler) override;
+		private:
+			boost::signals2::signal<void ()> mSignaled;
+	};
+
 	template <typename T>
-	void SimpleSignal<T>::Signal(const T &value)
+	inline void SimpleSignal<T>::Signal(const T &value)
 	{
 		mSignaled(value);
 	}
 
-	template <typename T>
-	boost::signals2::connection SimpleSignal<T>::AddSignaledHandler(std::function<void (const T &value)> handler) const
+	inline void SimpleSignal<void>::Signal()
 	{
-		return mSignaled.connect(handler);
+		mSignaled();
+	}
+
+	template <typename T>
+	inline boost::signals2::connection SimpleSignal<T>::AddSignaledHandler(std::function<void (const T &value)> handler)
+	{
+		return mSignaled.connect(std::move(handler));
+	}
+
+	inline boost::signals2::connection SimpleSignal<void>::AddSignaledHandler(std::function<void ()> handler)
+	{
+		return mSignaled.connect(std::move(handler));
 	}
 }
 

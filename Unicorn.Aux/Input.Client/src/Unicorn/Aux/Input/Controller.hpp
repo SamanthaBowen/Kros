@@ -162,14 +162,14 @@ namespace Unicorn::Aux::Input
 	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddField(const InSignalPath<T> &path) &
 	{
 		return
-			AddField(path, std::static_pointer_cast<InSignalPath<T>>(std::make_shared<SimpleSignal<T>>()));
+			AddField(path, std::static_pointer_cast<InSignal<T>>(std::make_shared<SimpleSignal<T>>()));
 	}
 
 	template <typename T>
 	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddField(const InSignalPath<T> &path) &&
 	{
 		return
-			std::move(*this).AddField(path, std::static_pointer_cast<InSignalPath<T>>(std::make_shared<SimpleSignal<T>>()));
+			std::move(*this).AddField(path, std::static_pointer_cast<InSignal<T>>(std::make_shared<SimpleSignal<T>>()));
 	}
 }
 

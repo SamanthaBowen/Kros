@@ -24,6 +24,7 @@ namespace Unicorn::Xr::Input
 			{
 				Aux::Input::StorageState<bool> *Click;
 				Aux::Input::SimpleSignal<void> *Repeat;
+				Aux::Input::StorageState<char32_t> *Text;
 			};
 
 			OIS::Keyboard *mOis;

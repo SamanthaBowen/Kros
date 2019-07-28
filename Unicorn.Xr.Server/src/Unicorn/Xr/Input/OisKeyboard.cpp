@@ -44,6 +44,7 @@ OisKeyboard::OisKeyboard() :
 			Key keySources;
 			keySources.Click = Access<std::shared_ptr<StorageState<bool>>>(key / Generic::Click).get();
 			keySources.Repeat = Access<std::shared_ptr<SimpleSignal<void>>>(key / Ois::Keyboard::Repeat).get();
+			keySources.Text = Access<std::shared_ptr<StorageState<char32_t>>>(key / Ois::Keyboard::Text).get();
 
 			mKeysByOis.emplace(*oisKey, keySources);
 		}
@@ -66,6 +67,7 @@ void OisKeyboard::Update()
 
 bool OisKeyboard::keyPressed(const OIS::KeyEvent &arg)
 {
+	mKeysByOis.at(arg.key).Text->SetValue(char32_t(arg.text));
 	mKeysByOis.at(arg.key).Click->SetValue(true);
 
 	return true;
@@ -80,6 +82,7 @@ bool OisKeyboard::keyReleased(const OIS::KeyEvent &arg)
 
 bool OisKeyboard::keyRepeated(const OIS::KeyEvent &arg)
 {
+	mKeysByOis.at(arg.key).Text->SetValue(char32_t(arg.text));
 	mKeysByOis.at(arg.key).Repeat->Signal();
 
 	return true;

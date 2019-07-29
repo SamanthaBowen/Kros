@@ -16,6 +16,12 @@ namespace Unicorn::Xr::Input
 			OisKeyboard();
 			~OisKeyboard();
 
+			template <typename H>
+			boost::signals2::connection AddKeyClickChangedHandler(H &&handler);
+
+			template <typename H>
+			boost::signals2::connection AddKeyRepeatedHandler(H &&handler);
+
 			void Update();
 		private:
 			static Controller::ControllerBuilder CreateKeyboardBuilder();
@@ -25,15 +31,38 @@ namespace Unicorn::Xr::Input
 				Aux::Input::StorageState<bool> *Click;
 				Aux::Input::SimpleSignal<void> *Repeat;
 				Aux::Input::StorageState<char32_t> *Text;
+
+				boost::signals2::scoped_connection ClickChangedConnection;
+				boost::signals2::scoped_connection RepeatedConnection;
 			};
 
 			OIS::Keyboard *mOis;
 			std::unordered_map<OIS::KeyCode, Key> mKeysByOis;
 
+			boost::signals2::signal
+			<
+				void (Aux::Input::Component<void> key, bool oldValue, bool newValue)
+			>
+			mKeyClickChanged;
+
+			boost::signals2::signal<void (Aux::Input::Component<void> key)> mKeyRepeated;
+
 			virtual bool keyPressed(const OIS::KeyEvent &arg) override;
 			virtual bool keyReleased(const OIS::KeyEvent &arg) override;
 			virtual bool keyRepeated(const OIS::KeyEvent &arg) override;
 	};
+
+	template <typename H>
+	boost::signals2::connection OisKeyboard::AddKeyClickChangedHandler(H &&handler)
+	{
+		return mKeyClickChanged.connect(std::forward<H>(handler));
+	}
+
+	template <typename H>
+	boost::signals2::connection OisKeyboard::AddKeyRepeatedHandler(H &&handler)
+	{
+		return mKeyRepeated.connect(std::forward<H>(handler));
+	}
 }
 
 #endif

@@ -104,6 +104,7 @@ namespace Unicorn::Aux::Input::Components::Keyboard
 	extern Component<void> ArrowDown;
 	extern Component<void> ArrowUp;
 
+	// TODO: Split off into Numpad namespace?
 	extern Component<void> NumLock;
 	extern Component<void> NumForwardSlash;
 	extern Component<void> NumAstrisk;

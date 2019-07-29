@@ -16,5 +16,5 @@ const any &Controller::Access(const Path<void> &path) const
 			return mFields.at(p);
 	}
 
-	throw out_of_range("Controller does not have a component at that path.");
+	throw out_of_range("Controller does not have a component at path \"" + to_string(path) + "\".");
 }

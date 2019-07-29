@@ -1,3 +1,5 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include "DesktopViewer.hpp"
 
 #include <boost/algorithm/clamp.hpp>
@@ -11,6 +13,8 @@
 #include <OgreViewport.h>
 
 #include <Unicorn/Aux/Geolocation/Measurers/FixedMeasurer.hpp>
+#include <Unicorn/Aux/Input/Components/Generic.hpp>
+#include <Unicorn/Aux/Input/Components/Keyboard.hpp>
 
 #include <Unicorn/Xr/Root.hpp>
 #include <Unicorn/Xr/XrSession.hpp>
@@ -23,6 +27,7 @@
 #include <Unicorn/Xr/Gestures/Grab.hpp>
 #include <Unicorn/Xr/Gestures/Push.hpp>
 
+#include <Unicorn/Xr/Input/Components/Ois.hpp>
 #include <Unicorn/Xr/Input/SkeletonOverlays/SkeletonOverlay.hpp>
 
 #include <Unicorn/Xr/Reference/HumanScale.hpp>
@@ -36,17 +41,18 @@
 #include "Unicorn/Sdk/Simulator/Viewers/detail/HandGestureController.hpp"
 
 using namespace std;
+using namespace std::placeholders;
 
 using namespace boost::algorithm;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace OIS;
-
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Aux::Clipboards;
 using namespace Unicorn::Aux::Geolocation;
+using namespace Unicorn::Aux::Input;
+using namespace Unicorn::Aux::Input::Components;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
@@ -54,6 +60,7 @@ using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Input;
+using namespace Unicorn::Xr::Input::Components;
 using namespace Unicorn::Xr::Input::Skeletons;
 using namespace Unicorn::Xr::Input::SkeletonOverlays;
 using namespace Unicorn::Xr::Reference;
@@ -99,10 +106,20 @@ DesktopViewer::DesktopViewer
 	mTopSpeed(0.5 * si::meters_per_second)
 	//mTopSpeed(10 * si::meters_per_second)
 {
-	mKeyboard = static_cast<OIS::Keyboard*>(mInputManager->createInputObject(OIS::OISKeyboard, true));
-	mKeyboard->setGrab(false);
-	mKeyboard->capture();
-	mKeyboard->setEventCallback(this);
+	mKeyboard = make_unique<OisKeyboard>();
+
+	mKeyboard->AddKeyClickChangedHandler
+	(
+		[this](const auto key, const auto oldValue, const auto newValue)
+		{
+			if (newValue)
+				keyPressed(key);
+			else
+				keyReleased(key);
+		}
+	);
+
+	mKeyboard->AddKeyRepeatedHandler(bind(&DesktopViewer::keyRepeated, this, _1));
 
 	mMouse = static_cast<OIS::Mouse*>(mInputManager->createInputObject(OIS::OISMouse, true));
 	mMouse->setGrab(false);
@@ -251,22 +268,26 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 {
 	const auto timeDelta = evt.timeSinceLastFrame * si::seconds;
 
-	mKeyboard->capture();
+	mKeyboard->Update();
 	mMouse->capture();
 
 	vec<double, 3> positionDeltaDir = { 0, 0, 0 };
 
-	if (mKeyboard->isKeyDown(KC_NUMPAD4))
+	if (mKeyboard->Access(Keyboard::Num4 / Generic::Click)->GetValue())
 		X(positionDeltaDir) -= 1;
-	if (mKeyboard->isKeyDown(KC_NUMPAD6))
+	if (mKeyboard->Access(Keyboard::Num6 / Generic::Click)->GetValue())
 		X(positionDeltaDir) += 1;
-	if (mKeyboard->isKeyDown(KC_NUMPAD8))
+	if (mKeyboard->Access(Keyboard::Num8 / Generic::Click)->GetValue())
 		Z(positionDeltaDir) -= 1;
-	if (mKeyboard->isKeyDown(KC_NUMPAD5) || mKeyboard->isKeyDown(KC_NUMPAD2))
+	if
+	(
+		mKeyboard->Access(Keyboard::Num5 / Generic::Click)->GetValue() or
+		mKeyboard->Access(Keyboard::Num2 / Generic::Click)->GetValue()
+	)
 		Z(positionDeltaDir) += 1;
-	if (mKeyboard->isKeyDown(KC_NUMPAD1))
+	if (mKeyboard->Access(Keyboard::Num1 / Generic::Click)->GetValue())
 		Y(positionDeltaDir) -= 1;
-	if (mKeyboard->isKeyDown(KC_NUMPAD9))
+	if (mKeyboard->Access(Keyboard::Num9 / Generic::Click)->GetValue())
 		Y(positionDeltaDir) += 1;
 
 	if (mag_sqr(positionDeltaDir) != 0)
@@ -398,7 +419,7 @@ void DesktopViewer::windowClosed(Ogre::RenderWindow* rw)
 		if (mInputManager)
 		{
 			mInputManager->destroyInputObject(mMouse);
-			mInputManager->destroyInputObject(mKeyboard);
+			mKeyboard = nullptr;
 
 			OIS::InputManager::destroyInputSystem(mInputManager);
 			mInputManager = nullptr;
@@ -406,212 +427,229 @@ void DesktopViewer::windowClosed(Ogre::RenderWindow* rw)
 	}
 }
 
-bool DesktopViewer::keyPressed(const KeyEvent &arg)
+bool DesktopViewer::keyPressed(Component<void> key)
 {
-	switch (arg.key)
+	const bool ctrlModifier =
+		mKeyboard->Access(Keyboard::LeftControl / Generic::Click)->GetValue() or
+		mKeyboard->Access(Keyboard::RightControl / Generic::Click)->GetValue();
+
+	if (key == Keyboard::Escape)
 	{
-		case KeyCode::KC_ESCAPE:
-			XrSession::GetInstance().InvokeStop();
-			break;
-		case KeyCode::KC_DECIMAL:
-			SetMouseMode(MouseMode::Freelook);
-			break;
-		case KeyCode::KC_ADD:
-			SetOrientation(identity_quat<double>());
-			break;
-		case KeyCode::KC_C:
-			if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
+		XrSession::GetInstance().InvokeStop();
+	}
+	else if (key == Keyboard::NumDot)
+	{
+		SetMouseMode(MouseMode::Freelook);
+	}
+	else if (key == Keyboard::NumPlus)
+	{
+		SetOrientation(identity_quat<double>());
+	}
+	else if (key == Keyboard::C)
+	{
+		if (ctrlModifier)
+		{
+			if (mXrCaret)
 			{
-				if (mXrCaret)
+				if (auto selection = mXrCaret->GetAttachedSelection())
+					mClipboard.MakeClip(selection->GetSelected());
+			}
+		}
+	}
+	else if (key == Keyboard::X)
+	{
+		if (ctrlModifier)
+		{
+			if (mXrCaret)
+			{
+				if (auto selection = mXrCaret->GetAttachedSelection())
 				{
-					if (auto selection = mXrCaret->GetAttachedSelection())
-						mClipboard.MakeClip(selection->GetSelected());
+					mClipboard.MakeClip(selection->GetSelected());
+					selection->DeleteSelected();
+					mXrCaret->StopAttachedSelection();
 				}
 			}
-			break;
-		case KeyCode::KC_X:
-			if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
+		}
+	}
+	else if (key == Keyboard::P)
+	{
+		if (ctrlModifier)
+		{
+			if (mXrDummy->GetParent())
+				mXrDummy->SetParent(nullptr);
+			else
 			{
-				if (mXrCaret)
-				{
-					if (auto selection = mXrCaret->GetAttachedSelection())
-					{
-						mClipboard.MakeClip(selection->GetSelected());
-						selection->DeleteSelected();
-						mXrCaret->StopAttachedSelection();
-					}
-				}
-			}
-			break;
-		case KeyCode::KC_P:
-			if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
-			{
-				if (mXrDummy->GetParent())
-					mXrDummy->SetParent(nullptr);
-				else
-				{
-					mXrDummy->SetParent(GetRoot());
-					mXrDummy->SetPose
+				mXrDummy->SetParent(GetRoot());
+				mXrDummy->SetPose
+				(
+					vec<double, 3>
 					(
-						vec<double, 3>
+						XYZ
 						(
-							XYZ
-							(
-								GetSelfToWorldTransformationMatrix() *
-								vec<double, 4>
-								{
-									0,
-									-(
-										Human::Height::cMean -
-										Human::Head::Length::cRoughAvg -
-										2*cm
-									)/2 / si::meters,
-									Human::Head::Length::cRoughAvg / si::meters,
-									1
-								}
-							)
-						) * si::meters,
-						GetAbsoluteOrientation()
-					);
-				}
+							GetSelfToWorldTransformationMatrix() *
+							vec<double, 4>
+							{
+								0,
+								-(
+									Human::Height::cMean -
+									Human::Head::Length::cRoughAvg -
+									2*cm
+								)/2 / si::meters,
+								Human::Head::Length::cRoughAvg / si::meters,
+								1
+							}
+						)
+					) * si::meters,
+					GetAbsoluteOrientation()
+				);
 			}
-			break;
-		case KeyCode::KC_T:
-			if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
+		}
+	}
+	else if (key == Keyboard::T)
+	{
+		if (ctrlModifier)
+		{
+			if (mXrGestureTouch)
+				mXrGestureTouch = nullptr;
+			else
 			{
-				if (mXrGestureTouch)
-					mXrGestureTouch = nullptr;
-				else
-				{
-					mXrGestureTouch =
-						make_shared<Gestures::AbsoluteTouch>(this, GetSpace());
-				}
+				mXrGestureTouch =
+					make_shared<Gestures::AbsoluteTouch>(this, GetSpace());
 			}
-			break;
-		default:
-			break;
+		}
 	}
 
-	HandleCaretActionKey(arg);
+	HandleCaretActionKey(key);
 
 	return true;
 }
 
-bool DesktopViewer::keyReleased(const KeyEvent &arg)
+bool DesktopViewer::keyReleased(Component<void> key)
 {
-	if (arg.key == KeyCode::KC_DECIMAL)
+	if (key == Keyboard::NumDot)
 		SetMouseMode(MouseMode::Cursor);
 
 	return true;
 }
 
-bool DesktopViewer::keyRepeated(const KeyEvent &arg)
+bool DesktopViewer::keyRepeated(Component<void> key)
 {
-	HandleCaretActionKey(arg);
+	HandleCaretActionKey(key);
 	return true;
 }
 
-void DesktopViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
+void DesktopViewer::HandleCaretActionKey(Component<void> key)
 {
+	const bool ctrlModifier =
+		mKeyboard->Access(Keyboard::LeftControl / Generic::Click)->GetValue() or
+		mKeyboard->Access(Keyboard::RightControl / Generic::Click)->GetValue();
+
 	if (mXrCaret)
 	{
-		switch (arg.key)
+		if (key == Keyboard::A)
 		{
-			case KeyCode::KC_A:
-				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
-				{
-					if (mXrCaret)
-					{
-						mXrCaret->StopAttachedSelection();
-						mXrCaret->Move(ContentDirection::PreviousLine, Input::TextUnit::Document);
-						mXrCaret->StartAttachedSelection();
-						mXrCaret->Move(ContentDirection::NextLine, Input::TextUnit::Document);
-					}
-				}
-				break;
-			case KeyCode::KC_LEFT:
-				HandleCaretSelectKey();
-				mXrCaret->Move(ContentDirection::Left);
-				break;
-			case KeyCode::KC_RIGHT:
-				HandleCaretSelectKey();
-				mXrCaret->Move(ContentDirection::Right);
-				break;
-			case KeyCode::KC_UP:
-				HandleCaretSelectKey();
-				mXrCaret->Move(ContentDirection::Up);
-				break;
-			case KeyCode::KC_DOWN:
-				HandleCaretSelectKey();
-				mXrCaret->Move(ContentDirection::Down);
-				break;
-			case KeyCode::KC_HOME:
-				HandleCaretSelectKey();
-				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
-					mXrCaret->Move(ContentDirection::PreviousLine, TextUnit::Document);
-				else
-					mXrCaret->Move(ContentDirection::Previous, TextUnit::Document);
-				break;
-			case KeyCode::KC_END:
-				HandleCaretSelectKey();
-				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
-					mXrCaret->Move(ContentDirection::NextLine, TextUnit::Document);
-				else
-					mXrCaret->Move(ContentDirection::Next, TextUnit::Document);
-				break;
-			case KeyCode::KC_PGUP:
-				HandleCaretSelectKey();
+			if (ctrlModifier)
+			{
+				mXrCaret->StopAttachedSelection();
+				mXrCaret->Move(ContentDirection::PreviousLine, Input::TextUnit::Document);
+				mXrCaret->StartAttachedSelection();
+				mXrCaret->Move(ContentDirection::NextLine, Input::TextUnit::Document);
+			}
+		}
+		else if (key == Keyboard::ArrowLeft)
+		{
+			HandleCaretSelectKey();
+			mXrCaret->Move(ContentDirection::Left);
+		}
+		else if (key == Keyboard::ArrowRight)
+		{
+			HandleCaretSelectKey();
+			mXrCaret->Move(ContentDirection::Right);
+		}
+		else if (key == Keyboard::ArrowUp)
+		{
+			HandleCaretSelectKey();
+			mXrCaret->Move(ContentDirection::Up);
+		}
+		else if (key == Keyboard::ArrowDown)
+		{
+			HandleCaretSelectKey();
+			mXrCaret->Move(ContentDirection::Down);
+		}
+		else if (key == Keyboard::Home)
+		{
+			HandleCaretSelectKey();
+			if (ctrlModifier)
 				mXrCaret->Move(ContentDirection::PreviousLine, TextUnit::Document);
-				break;
-			case KeyCode::KC_PGDOWN:
-				HandleCaretSelectKey();
+			else
+				mXrCaret->Move(ContentDirection::Previous, TextUnit::Document);
+		}
+		else if (key == Keyboard::End)
+		{
+			HandleCaretSelectKey();
+			if (ctrlModifier)
 				mXrCaret->Move(ContentDirection::NextLine, TextUnit::Document);
-				break;
-			case KeyCode::KC_NUMPAD0:
-			case KeyCode::KC_NUMPAD1:
-			case KeyCode::KC_NUMPAD2:
-			case KeyCode::KC_NUMPAD3:
-			case KeyCode::KC_NUMPAD4:
-			case KeyCode::KC_NUMPAD5:
-			case KeyCode::KC_NUMPAD6:
-			case KeyCode::KC_NUMPAD7:
-			case KeyCode::KC_NUMPAD8:
-			case KeyCode::KC_NUMPAD9:
-			case KeyCode::KC_DECIMAL:
-			case KeyCode::KC_ADD:
-				return;
-			case KeyCode::KC_V:
-				if (mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
+			else
+				mXrCaret->Move(ContentDirection::Next, TextUnit::Document);
+		}
+		else if (key == Keyboard::PageUp)
+		{
+			HandleCaretSelectKey();
+			mXrCaret->Move(ContentDirection::PreviousLine, TextUnit::Document);
+		}
+		else if (key == Keyboard::PageDown)
+		{
+			HandleCaretSelectKey();
+			mXrCaret->Move(ContentDirection::NextLine, TextUnit::Document);
+		}
+		else if
+		(
+			key == Keyboard::Num0 or
+			key == Keyboard::Num1 or
+			key == Keyboard::Num2 or
+			key == Keyboard::Num3 or
+			key == Keyboard::Num4 or
+			key == Keyboard::Num5 or
+			key == Keyboard::Num6 or
+			key == Keyboard::Num7 or
+			key == Keyboard::Num8 or
+			key == Keyboard::Num9 or
+			key == Keyboard::NumDot or
+			key == Keyboard::NumPlus
+		)
+			return;
+		else if (key == Keyboard::V)
+		{
+			if (ctrlModifier)
+			{
+				if (auto clip = mClipboard.GetPrimaryClip())
 				{
-					if (auto clip = mClipboard.GetPrimaryClip())
+					if (auto value = clip->GetValue())
 					{
-						if (auto value = clip->GetValue())
+						if (auto selection = mXrCaret->GetAttachedSelection())
 						{
-							if (auto selection = mXrCaret->GetAttachedSelection())
-							{
-								selection->DeleteSelected();
-								mXrCaret->StopAttachedSelection();
-							}
-
-							mXrCaret->Insert(*value);
+							selection->DeleteSelected();
+							mXrCaret->StopAttachedSelection();
 						}
-					}
 
-					return;
+						mXrCaret->Insert(*value);
+					}
 				}
-				break;
-			default:
-				break;
+
+				return;
+			}
 		}
 
-		if (arg.text != 0 && !mKeyboard->isModifierDown(Keyboard::Modifier::Ctrl))
+		const char32_t text = mKeyboard->Access(key / Ois::Keyboard::Text)->GetValue();
+
+		if (text != 0 and !ctrlModifier)
 		{
 			if
 			(
-				arg.text != '\x1B'					// Escape
+				text != '\x1B'					// Escape
 			)
 			{
-				if (arg.text == '\b')				// Backspace
+				if (text == '\b')				// Backspace
 				{
 					if (auto selection = mXrCaret->GetAttachedSelection())
 					{
@@ -621,7 +659,7 @@ void DesktopViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
 					else
 						mXrCaret->Delete(ContentDirection::Previous);
 				}
-				else if (arg.text == '\x7F')		// Delete
+				else if (text == '\x7F')		// Delete
 				{
 					if (auto selection = mXrCaret->GetAttachedSelection())
 					{
@@ -631,7 +669,7 @@ void DesktopViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
 					else
 						mXrCaret->Delete(ContentDirection::Next);
 				}
-				else if (arg.text == '\r')			// Carrage Return
+				else if (text == '\r')			// Carrage Return
 				{
 					if (auto selection = mXrCaret->GetAttachedSelection())
 					{
@@ -649,7 +687,7 @@ void DesktopViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
 						mXrCaret->StopAttachedSelection();
 					}
 
-					mXrCaret->Insert(utf32({arg.text}));
+					mXrCaret->Insert(utf32({text}));
 				}
 			}
 		}
@@ -658,13 +696,16 @@ void DesktopViewer::HandleCaretActionKey(const OIS::KeyEvent &arg)
 
 void DesktopViewer::HandleCaretSelectKey()
 {
-	if (mKeyboard->isKeyDown(KeyCode::KC_LSHIFT))
+	const bool leftShift =
+		mKeyboard->Access(Keyboard::LeftShift / Generic::Click)->GetValue();
+
+	if (leftShift)
 		mXrCaret->StartAttachedSelection();
 	else
 		mXrCaret->StopAttachedSelection();
 }
 
-bool DesktopViewer::mouseMoved(const MouseEvent &arg)
+bool DesktopViewer::mouseMoved(const OIS::MouseEvent &arg)
 {
 	auto &&mouseZ = arg.state.Z.rel;
 
@@ -674,7 +715,7 @@ bool DesktopViewer::mouseMoved(const MouseEvent &arg)
 	return true;
 }
 
-bool DesktopViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
+bool DesktopViewer::mousePressed(const OIS::MouseEvent &arg, OIS::MouseButtonID id)
 {
 	switch (id)
 	{
@@ -732,7 +773,7 @@ bool DesktopViewer::mousePressed(const MouseEvent &arg, OIS::MouseButtonID id)
 	return true;
 }
 
-bool DesktopViewer::mouseReleased(const MouseEvent &arg, OIS::MouseButtonID id)
+bool DesktopViewer::mouseReleased(const OIS::MouseEvent &arg, OIS::MouseButtonID id)
 {
 	if (id == OIS::MB_Left)
 	{

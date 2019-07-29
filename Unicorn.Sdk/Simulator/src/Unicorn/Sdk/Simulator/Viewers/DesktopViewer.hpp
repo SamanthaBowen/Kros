@@ -12,12 +12,12 @@
 
 #include <OISEvents.h>
 #include <OISInputManager.h>
-#include <OISKeyboard.h>
 #include <OISMouse.h>
 
 #include <Unicorn/Aux/Clipboards/Clipboard.hpp>
 
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
+#include <Unicorn/Xr/Input/OisKeyboard.hpp>
 #include <Unicorn/Xr/Input/TextController.hpp>
 
 #include "Unicorn/Sdk/Simulator/Controllers/LeapMotionV2.hpp"
@@ -63,7 +63,7 @@ namespace Unicorn::Sdk::Simulator
 		class DesktopViewer :
 			public SimulatorViewer,
 			private Ogre::FrameListener, private Ogre::WindowEventListener,
-			private OIS::KeyListener, private OIS::MouseListener
+			private OIS::MouseListener
 		{
 			public:
 				DesktopViewer
@@ -107,7 +107,7 @@ namespace Unicorn::Sdk::Simulator
 				std::unique_ptr<Ogre::Viewport> mViewportMono;
 
 				OIS::InputManager* mInputManager;
-				OIS::Keyboard* mKeyboard;
+				std::unique_ptr<Xr::Input::OisKeyboard> mKeyboard;
 				OIS::Mouse* mMouse;
 
 				std::unique_ptr<Cursor> mXrCursor;
@@ -151,10 +151,10 @@ namespace Unicorn::Sdk::Simulator
 				virtual void windowClosed(Ogre::RenderWindow* rw) override;
 				//virtual void windowFocusChange(Ogre::RenderWindow* rw) override;
 
-				virtual bool keyPressed(const OIS::KeyEvent &arg) override;
-				virtual bool keyReleased(const OIS::KeyEvent &arg) override;
-				virtual bool keyRepeated(const OIS::KeyEvent &arg) override;
-				void HandleCaretActionKey(const OIS::KeyEvent &arg);
+				bool keyPressed(Aux::Input::Component<void> key);
+				bool keyReleased(Aux::Input::Component<void> key);
+				bool keyRepeated(Aux::Input::Component<void> key);
+				void HandleCaretActionKey(Aux::Input::Component<void> key);
 				void HandleCaretSelectKey();
 
 				virtual bool mouseMoved(const OIS::MouseEvent &arg) override;

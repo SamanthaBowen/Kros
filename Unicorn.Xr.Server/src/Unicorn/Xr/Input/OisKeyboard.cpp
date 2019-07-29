@@ -25,6 +25,7 @@ Controller::ControllerBuilder OisKeyboard::CreateKeyboardBuilder()
 	{
 		keyboardBuilder.AddField(key / Generic::Click, false);
 		keyboardBuilder.AddField(key / Ois::Keyboard::Repeat);
+		keyboardBuilder.AddField(key / Ois::Keyboard::Text, U'\0');
 	}
 
 	return keyboardBuilder;
@@ -37,16 +38,25 @@ OisKeyboard::OisKeyboard() :
 	mOis = static_cast<OIS::Keyboard*>(oisInputManager->createInputObject(OIS::OISKeyboard, true));
 	mOis->setGrab(false);
 
-	for (const auto key : GetDefaultKeys())
+	for (const auto keyComponent : GetDefaultKeys())
 	{
-		if (const auto oisKey = key.GetInfo().OisKeyCode)
+		if (const auto oisKey = keyComponent.GetInfo().OisKeyCode)
 		{
-			Key keySources;
-			keySources.Click = Access<std::shared_ptr<StorageState<bool>>>(key / Generic::Click).get();
-			keySources.Repeat = Access<std::shared_ptr<SimpleSignal<void>>>(key / Ois::Keyboard::Repeat).get();
-			keySources.Text = Access<std::shared_ptr<StorageState<char32_t>>>(key / Ois::Keyboard::Text).get();
+			Key key;
+			key.Click = Access<std::shared_ptr<StorageState<bool>>>(keyComponent / Generic::Click).get();
+			key.Repeat = Access<std::shared_ptr<SimpleSignal<void>>>(keyComponent / Ois::Keyboard::Repeat).get();
+			key.Text = Access<std::shared_ptr<StorageState<char32_t>>>(keyComponent / Ois::Keyboard::Text).get();
 
-			mKeysByOis.emplace(*oisKey, keySources);
+			key.ClickChangedConnection =
+				key.Click->AddValueChangedHandler
+				(
+					[this, keyComponent](const auto &o, const auto &n) { mKeyClickChanged(keyComponent, o, n); }
+				);
+
+			key.RepeatedConnection =
+				key.Repeat->AddSignaledHandler([this, keyComponent]() { mKeyRepeated(keyComponent); });
+
+			mKeysByOis.emplace(*oisKey, std::move(key));
 		}
 	}
 

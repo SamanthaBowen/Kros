@@ -19,8 +19,8 @@ Bone::Bone(Site *head) :
 	mTail(nullptr),
 	mAutoMidpointSpaceOrigin(make_shared<SpaceOrigin>()),
 	mMidpointSpaceOrigin(make_shared<SpaceOrigin>()),
-	mAutoLengthState(make_shared<StorageState<Length>>()),
-	mLengthState(mAutoLengthState)
+	mAutoLengthVariable(make_shared<StorageVariable<Length>>()),
+	mLengthVariable(mAutoLengthVariable)
 {
 	mMidpointSpaceOrigin->Update(mAutoMidpointSpaceOrigin, SpaceRelation::GetIdentity());
 }
@@ -40,14 +40,14 @@ shared_ptr<SpaceOrigin> Bone::GetMidpointSpaceOrigin()
 	return mMidpointSpaceOrigin;
 }
 
-shared_ptr<State<const Length>> Bone::GetLengthState() const
+shared_ptr<Variable<const Length>> Bone::GetLengthVariable() const
 {
-	return mLengthState;
+	return mLengthVariable;
 }
 
-void Bone::SetLengthState(shared_ptr<State<const Length>> lengthState)
+void Bone::SetLengthVariable(shared_ptr<Variable<const Length>> lengthVariable)
 {
-	mLengthState = lengthState;
+	mLengthVariable = lengthVariable;
 }
 
 void Bone::SetHead(Site *head)
@@ -63,10 +63,10 @@ void Bone::SetTail(Site *tail)
 	mTail->GetSpace().AddRelationChangedHandler
 	(
 		mHead->GetSpace(),
-		bind(&Bone::UpdateAutoStates, this)
+		bind(&Bone::UpdateAutoVariables, this)
 	);
 
-	UpdateAutoStates();
+	UpdateAutoVariables();
 }
 
 void Bone::ConnectBranch(Site *branch)
@@ -77,7 +77,7 @@ void Bone::ConnectBranch(Site *branch)
 	branch->GetSpaceOrigin()->Update(mHead->GetSpace(), SpaceRelation::GetIdentity());
 }
 
-void Bone::UpdateAutoStates()
+void Bone::UpdateAutoVariables()
 {
 	const auto headSpace = mHead->GetSpace();
 	const auto tailPose = mTail->GetSpace().RelativeTo(headSpace).GetPose();
@@ -89,7 +89,7 @@ void Bone::UpdateAutoStates()
 
 		// TODO: Head should rotate too.
 		mAutoMidpointSpaceOrigin->Update(headSpace, SpaceRelation::GetStaticRelation(midpointPose));
-		mAutoLengthState->SetValue(mag(tailPose->Position));
+		mAutoLengthVariable->SetValue(mag(tailPose->Position));
 	}
 	else
 		mAutoMidpointSpaceOrigin->Update(headSpace, SpaceRelation::GetNoRelation());

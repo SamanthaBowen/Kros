@@ -30,7 +30,7 @@ SiteOverlay::SiteOverlay(const Site *site) :
 	if (const Joint *joint = dynamic_cast<const Joint *>(site))
 	{
 		mBendChangedConnection =
-			joint->GetBendState()->AddValueChangedHandler
+			joint->GetBendVariable()->AddValueChangedHandler
 			(
 				bind(&SiteOverlay::HandleBendChanged, this, _1, _2)
 			);

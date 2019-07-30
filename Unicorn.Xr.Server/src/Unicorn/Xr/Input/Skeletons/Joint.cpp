@@ -12,19 +12,19 @@ using namespace Unicorn::Xr::Input::Skeletons;
 
 Joint::Joint() :
 	mBone(nullptr),
-	mAutoBendState(make_shared<StorageState<quat<double>>>()),
-	mBendState(mAutoBendState)
+	mAutoBendVariable(make_shared<StorageVariable<quat<double>>>()),
+	mBendVariable(mAutoBendVariable)
 {
 }
 
-shared_ptr<State<const quat<double>>> Joint::GetBendState() const
+shared_ptr<Variable<const quat<double>>> Joint::GetBendVariable() const
 {
-	return mBendState;
+	return mBendVariable;
 }
 
-void Joint::SetBendState(shared_ptr<State<const quat<double>>> bendState)
+void Joint::SetBendVariable(shared_ptr<Variable<const quat<double>>> bendVariable)
 {
-	mBendState = bendState;
+	mBendVariable = bendVariable;
 }
 
 void Joint::SetBone(Bone *bone)
@@ -41,7 +41,7 @@ void Joint::SetBone(Bone *bone)
 void Joint::HandleBoneSpaceRelationChanged(const SpaceRelation &oldRelation, const SpaceRelation &newRelation)
 {
 	if (const auto newOrientation = newRelation.Orientation)
-		mAutoBendState->SetValue(*newOrientation);
+		mAutoBendVariable->SetValue(*newOrientation);
 	else
-		mAutoBendState->SetValue(identity_quat<double>());
+		mAutoBendVariable->SetValue(identity_quat<double>());
 }

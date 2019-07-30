@@ -32,14 +32,14 @@ namespace
 	}
 
 	template <typename T>
-	StateComponent<T> ExportOisStateComponent(utf8 name)
+	VariableComponent<T> ExportOisVariableComponent(utf8 name)
 	{
-		return ExportOisComponent<shared_ptr<State<T>>>(name);
+		return ExportOisComponent<shared_ptr<Variable<T>>>(name);
 	}
 }
 
 namespace Unicorn::Xr::Input::Components
 {
 	InSignalComponent<void> Ois::Keyboard::Repeat =			ExportOisInSignalComponent<void>("Keyboard.Repeat");
-	StateComponent<const char32_t> Ois::Keyboard::Text =	ExportOisStateComponent<const char32_t>("Keyboard.Text");
+	VariableComponent<const char32_t> Ois::Keyboard::Text =	ExportOisVariableComponent<const char32_t>("Keyboard.Text");
 }

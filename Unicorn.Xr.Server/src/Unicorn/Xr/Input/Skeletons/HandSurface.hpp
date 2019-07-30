@@ -2,6 +2,8 @@
 #define Unicorn_Xr_Input_Skeletons_HandSurface_hpp
 
 #include <memory>
+#include <Unicorn/Aux/Input/Variable.hpp>
+
 #include "Unicorn/Xr/Geometry/Quantities.hpp"
 #include "EndSite.hpp"
 

@@ -25,12 +25,12 @@ BoneOverlay::BoneOverlay(const Bone *bone) :
 		)
 	)
 {
-	mBone->GetLengthState()->AddValueChangedHandler
+	mBone->GetLengthVariable()->AddValueChangedHandler
 	(
 		bind(&BoneOverlay::SetLength, this, _2)
 	);
 
-	SetLength(mBone->GetLengthState()->GetValue());
+	SetLength(mBone->GetLengthVariable()->GetValue());
 }
 
 BoneOverlay::~BoneOverlay()

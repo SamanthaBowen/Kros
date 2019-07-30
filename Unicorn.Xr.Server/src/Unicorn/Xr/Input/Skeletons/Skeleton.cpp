@@ -1,7 +1,6 @@
 #include "Skeleton.hpp"
 
 #include "Unicorn/Xr/Handedness.hpp"
-#include "Unicorn/Xr/Input/SourceState.hpp"
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
 
 using namespace std;
@@ -11,23 +10,6 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::Skeletons;
 using namespace Unicorn::Xr::Sources;
-
-/*
-shared_ptr<State<const Space>> Skeleton::CreateState(const shared_ptr<SpaceOrigin> &spaceOrigin)
-{
-	// TODO: class CurrentSpaceState, or SpaceRelationState?
-	return
-		make_shared<SourceState<const Space>>
-		(
-			make_shared<PropertySource<Space>>
-			(
-				[spaceOrigin]() { return spaceOrigin->GetCurrentSpace(); },
-				nullptr,
-				[spaceOrigin](auto &&handler) { return spaceOrigin->AddCurrentSpaceChangedHandler(handler); }
-			)
-		);
-}
-*/
 
 void Skeleton::ConnectChain(Site& node0)
 {

@@ -51,13 +51,13 @@ using namespace Unicorn::Sdk::Simulator::Viewers::Openvr;
 
 namespace
 {
-	StatePath<const bool> gMenuClickPath = Components::Generic::Menu / Components::Generic::Click;
-	StatePath<const optional<vec<double, 2>>> gTouchpadTouchTrackPath = Components::Generic::Trackpad / Components::Generic::TouchTrack;
-	StatePath<const bool> gTouchpadClickPath = Components::Generic::Trackpad / Components::Generic::Click;
-	StatePath<const double> gTriggerPressPath = Components::Generic::Trigger / Components::Generic::Press;
-	StatePath<const bool> gGripClickPath = Components::Generic::Grip / Components::Generic::Click;
+	VariablePath<const bool> gMenuClickPath = Components::Generic::Menu / Components::Generic::Click;
+	VariablePath<const optional<vec<double, 2>>> gTouchpadTouchTrackPath = Components::Generic::Trackpad / Components::Generic::TouchTrack;
+	VariablePath<const bool> gTouchpadClickPath = Components::Generic::Trackpad / Components::Generic::Click;
+	VariablePath<const double> gTriggerPressPath = Components::Generic::Trigger / Components::Generic::Press;
+	VariablePath<const bool> gGripClickPath = Components::Generic::Grip / Components::Generic::Click;
 
-	const StatePath<const bool> &GetButtonClickPath(vr::EVRButtonId button)
+	const VariablePath<const bool> &GetButtonClickPath(vr::EVRButtonId button)
 	{
 		switch (button)
 		{
@@ -77,9 +77,9 @@ namespace
 	}
 
 	template <typename T>
-	shared_ptr<StorageState<T>> CastState(const shared_ptr<State<const T>> &state)
+	shared_ptr<StorageVariable<T>> CastVariable(const shared_ptr<Variable<const T>> &variable)
 	{
-		return static_pointer_cast<StorageState<T>>(state);
+		return static_pointer_cast<StorageVariable<T>>(variable);
 	}
 }
 
@@ -377,9 +377,9 @@ void OpenvrController::Update()
 	if (mViewer->mOpenvrSystem->GetControllerState(mIndex, &state, sizeof(state)))
 	{
 		if (state.ulButtonTouched & vr::ButtonMaskFromId(vr::EVRButtonId(vr::EVRButtonId::k_EButton_Axis0)))
-			CastState(Access(gTouchpadTouchTrackPath))->SetValue(vec<double, 2>({ state.rAxis[0].x, state.rAxis[0].y }));
+			CastVariable(Access(gTouchpadTouchTrackPath))->SetValue(vec<double, 2>({ state.rAxis[0].x, state.rAxis[0].y }));
 
-		CastState(Access(gTriggerPressPath))->SetValue({state.rAxis[1].x});
+		CastVariable(Access(gTriggerPressPath))->SetValue({state.rAxis[1].x});
 	}
 
 	auto absPose = GetAbsolutePose();
@@ -449,10 +449,10 @@ void OpenvrController::HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_C
 			switch (vr::EVREventType(eventType))
 			{
 				case vr::VREvent_ButtonPress:
-					CastState(Access(GetButtonClickPath(button)))->SetValue(true);
+					CastVariable(Access(GetButtonClickPath(button)))->SetValue(true);
 					break;
 				case vr::VREvent_ButtonUnpress:
-					CastState(Access(GetButtonClickPath(button)))->SetValue(false);
+					CastVariable(Access(GetButtonClickPath(button)))->SetValue(false);
 					break;
 				case vr::VREvent_ButtonTouch:
 				case vr::VREvent_ButtonUntouch:
@@ -466,16 +466,16 @@ void OpenvrController::HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_C
 			switch (vr::EVREventType(eventType))
 			{
 				case vr::VREvent_ButtonPress:
-					CastState(Access(gTouchpadClickPath))->SetValue(true);
+					CastVariable(Access(gTouchpadClickPath))->SetValue(true);
 					break;
 				case vr::VREvent_ButtonUnpress:
-					CastState(Access(gTouchpadClickPath))->SetValue(false);
+					CastVariable(Access(gTouchpadClickPath))->SetValue(false);
 					break;
 				case vr::VREvent_ButtonTouch:
-					CastState(Access(gTouchpadTouchTrackPath))->SetValue(vec<double, 2>({ state.rAxis[0].x, state.rAxis[0].y }));
+					CastVariable(Access(gTouchpadTouchTrackPath))->SetValue(vec<double, 2>({ state.rAxis[0].x, state.rAxis[0].y }));
 					break;
 				case vr::VREvent_ButtonUntouch:
-					CastState(Access(gTouchpadTouchTrackPath))->SetValue(nullopt);
+					CastVariable(Access(gTouchpadTouchTrackPath))->SetValue(nullopt);
 					break;
 				default:
 					break;

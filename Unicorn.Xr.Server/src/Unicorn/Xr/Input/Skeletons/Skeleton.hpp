@@ -1,7 +1,8 @@
 #ifndef Unicorn_Xr_Input_Skeletons_Skeleton_hpp
 #define Unicorn_Xr_Input_Skeletons_Skeleton_hpp
 
-#include <Unicorn/Aux/Input/State.hpp>
+#include <Unicorn/Aux/Input/Variable.hpp>
+
 #include "Unicorn/Xr/Geometry/Space.hpp"
 #include "Unicorn/Xr/Geometry/SpaceOrigin.hpp"
 #include "Arm.hpp"
@@ -40,7 +41,7 @@ namespace Unicorn::Xr::Input::Skeletons
 
 			std::shared_ptr<Geometry::SpaceOrigin> mOrigin;
 		public:
-			//static std::shared_ptr<Aux::Input::State<const Geometry::Space>> CreateState(const std::shared_ptr<Geometry::SpaceOrigin> &spaceOrigin);
+			//static std::shared_ptr<Aux::Input::Variable<const Geometry::Space>> CreateVariable(const std::shared_ptr<Geometry::SpaceOrigin> &spaceOrigin)?;
 
 			Arm LeftArm;
 			Arm RightArm;

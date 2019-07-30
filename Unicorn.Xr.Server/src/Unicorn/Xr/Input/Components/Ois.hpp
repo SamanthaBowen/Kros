@@ -8,7 +8,7 @@ namespace Unicorn::Xr::Input::Components::Ois
 	namespace Keyboard
 	{
 		extern Aux::Input::InSignalComponent<void> Repeat;
-		extern Aux::Input::StateComponent<const char32_t> Text;
+		extern Aux::Input::VariableComponent<const char32_t> Text;
 	}
 }
 

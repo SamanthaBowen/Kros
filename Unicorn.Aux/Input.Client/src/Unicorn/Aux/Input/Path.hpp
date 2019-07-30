@@ -123,7 +123,7 @@ namespace Unicorn::Aux::Input
 	};
 
 	template <typename T>
-	using StatePath = Path<std::shared_ptr<State<T>>>;
+	using VariablePath = Path<std::shared_ptr<Variable<T>>>;
 
 	template <typename T>
 	using InSignalPath = Path<std::shared_ptr<InSignal<T>>>;

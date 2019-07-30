@@ -2,7 +2,6 @@
 #define Unicorn_Xr_Input_Skeletons_Site_hpp
 
 #include <memory>
-#include <Unicorn/Aux/Input/State.hpp>
 #include "Unicorn/Xr/Geometry/SpaceOrigin.hpp"
 
 namespace Unicorn::Xr::Input::Skeletons

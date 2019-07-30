@@ -11,9 +11,15 @@ namespace Unicorn::Utils::Text
 	class utf16_view;
 	class utf32_view;
 
+	class utf8;
+
+	utf8 operator +(const utf8 &lhs, utf8_view rhs);
+
 	class utf8_view :
 		public detail::text_base_view<char>
 	{
+		friend utf8 operator +(const utf8 &lhs, utf8_view rhs);
+
 		public:
 			constexpr utf8_view() = default;
 			constexpr utf8_view(const utf8_view &obj) = default;

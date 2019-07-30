@@ -4,8 +4,8 @@
 #include <memory>
 #include <boost/qvm/quat.hpp>
 #include <boost/signals2/connection.hpp>
-#include <Unicorn/Aux/Input/State.hpp>
-#include <Unicorn/Aux/Input/StorageState.hpp>
+#include <Unicorn/Aux/Input/Variable.hpp>
+#include <Unicorn/Aux/Input/StorageVariable.hpp>
 
 #include "Site.hpp"
 #include "Bone.hpp"
@@ -23,13 +23,13 @@ namespace Unicorn::Xr::Input::Skeletons
 			Joint();
 			virtual ~Joint() override = default;
 
-			std::shared_ptr<Aux::Input::State<const boost::qvm::quat<double>>> GetBendState() const;
-			void SetBendState(std::shared_ptr<Aux::Input::State<const boost::qvm::quat<double>>> bendState);
+			std::shared_ptr<Aux::Input::Variable<const boost::qvm::quat<double>>> GetBendVariable() const;
+			void SetBendVariable(std::shared_ptr<Aux::Input::Variable<const boost::qvm::quat<double>>> bendVariable);
 		private:
 			Bone *mBone;
 
-			std::shared_ptr<Aux::Input::StorageState<boost::qvm::quat<double>>> mAutoBendState;
-			std::shared_ptr<Aux::Input::State<const boost::qvm::quat<double>>> mBendState;
+			std::shared_ptr<Aux::Input::StorageVariable<boost::qvm::quat<double>>> mAutoBendVariable;
+			std::shared_ptr<Aux::Input::Variable<const boost::qvm::quat<double>>> mBendVariable;
 
 			boost::signals2::scoped_connection mBoneSpaceRelationChangedConnection;
 

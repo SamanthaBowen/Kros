@@ -28,9 +28,9 @@ namespace Unicorn::Xr::Input
 
 			struct Key
 			{
-				Aux::Input::StorageState<bool> *Click;
+				Aux::Input::StorageVariable<bool> *Click;
 				Aux::Input::SimpleSignal<void> *Repeat;
-				Aux::Input::StorageState<char32_t> *Text;
+				Aux::Input::StorageVariable<char32_t> *Text;
 
 				boost::signals2::scoped_connection ClickChangedConnection;
 				boost::signals2::scoped_connection RepeatedConnection;

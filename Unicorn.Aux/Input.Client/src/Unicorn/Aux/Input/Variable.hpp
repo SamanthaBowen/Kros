@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Input_State_hpp
-#define Unicorn_Aux_Input_State_hpp
+#ifndef Unicorn_Aux_Input_Variable_hpp
+#define Unicorn_Aux_Input_Variable_hpp
 
 #include <boost/signals2/signal.hpp>
 
@@ -8,28 +8,28 @@
 namespace Unicorn::Aux::Input
 {
 	template <typename T>
-	class State;
+	class Variable;
 
 	template <typename T>
-	class State<const T> :
+	class Variable<const T> :
 		public Source
 	{
 		public:
 			using ValueChangedEvent = typename boost::signals2::signal<void (const T &oldValue, const T &newValue)>;
 			using ValueChangedHandler = typename ValueChangedEvent::slot_type;
 
-			virtual ~State() = default;
+			virtual ~Variable() = default;
 
 			virtual T GetValue() const = 0;
 			virtual boost::signals2::connection AddValueChangedHandler(ValueChangedHandler &&handler) = 0;
 	};
 
 	template <typename T>
-	class State :
-		public State<const T>
+	class Variable :
+		public Variable<const T>
 	{
 		public:
-			virtual ~State() = default;
+			virtual ~Variable() = default;
 
 			virtual void SetValue(const T &value) = 0;
 	};

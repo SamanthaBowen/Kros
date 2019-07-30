@@ -6,7 +6,7 @@
 #include <Unicorn/Utils/Id.hpp>
 
 #include "ComponentInfo.hpp"
-#include "State.hpp"
+#include "Variable.hpp"
 #include "Signal.hpp"
 
 namespace Unicorn::Aux::Input
@@ -64,7 +64,7 @@ namespace Unicorn::Aux::Input
 	};
 
 	template <typename T>
-	using StateComponent = Component<std::shared_ptr<State<T>>>;
+	using VariableComponent = Component<std::shared_ptr<Variable<T>>>;
 
 	template <typename T>
 	using InSignalComponent = Component<std::shared_ptr<InSignal<T>>>;

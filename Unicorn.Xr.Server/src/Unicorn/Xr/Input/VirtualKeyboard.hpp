@@ -5,7 +5,6 @@
 #include <list>
 #include <Unicorn/Aux/Input/Component.hpp>
 
-#include "Key.hpp"
 #include "SimpleKeyboard.hpp"
 
 #include "Unicorn/Xr/Widgets/WrapperWidget.hpp"

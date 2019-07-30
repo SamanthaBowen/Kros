@@ -1,8 +1,10 @@
 #ifndef Unicorn_Aux_Input_Session_hpp
 #define Unicorn_Aux_Input_Session_hpp
 
+#include <memory>
 #include <unordered_map>
 
+#include "ActionSet.hpp"
 #include "Component.hpp"
 
 namespace Unicorn::Aux::Input
@@ -12,15 +14,20 @@ namespace Unicorn::Aux::Input
 		public:
 			static Session &GetInstance();
 
+			ActionSet GetActionSet(const Utils::Id &id) const;
+			ActionSet ExportActionSet(Utils::Id &&id, ActionSetInfo &&info);
+
 			template <typename T = void>
 			Component<T> GetComponent(const Utils::Id &id) const;
 
 			template <typename T>
 			Component<T> ExportComponent(Utils::Id &&id, ComponentInfo &&info);
 		private:
-			std::unordered_map<Utils::Id, detail::ComponentImpl> mComponents;
+			std::unordered_map<Utils::Id, std::unique_ptr<detail::ActionSetImpl>> mActionSets;
+			std::unordered_map<Utils::Id, std::unique_ptr<detail::ComponentImpl>> mComponents;
 
 			Session();
+			~Session();
 
 			Component<void> GetComponentImpl(const Utils::Id &id) const;
 			Component<void> ExportComponentImpl(Utils::Id &&id, std::type_index type, ComponentInfo &&info);

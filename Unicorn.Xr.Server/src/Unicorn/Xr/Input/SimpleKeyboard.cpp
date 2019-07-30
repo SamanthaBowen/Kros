@@ -3,8 +3,6 @@
 #include <Unicorn/Aux/Input/Components/Generic.hpp>
 #include <Unicorn/Aux/Input/Components/Keyboard.hpp>
 
-#include "SourceState.hpp"
-
 using namespace std;
 using namespace Unicorn::Aux::Input;
 using namespace Unicorn::Aux::Input::Components;

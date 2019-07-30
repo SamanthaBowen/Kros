@@ -30,9 +30,9 @@ namespace
 	}
 
 	template <typename T>
-	StateComponent<T> ExportGenericStateComponent(utf8 name)
+	VariableComponent<T> ExportGenericVariableComponent(utf8 name)
 	{
-		return ExportGenericComponent<shared_ptr<State<T>>>(name);
+		return ExportGenericComponent<shared_ptr<Variable<T>>>(name);
 	}
 }
 
@@ -44,8 +44,8 @@ namespace Unicorn::Aux::Input::Components
 	Component Generic::Menu = ExportGenericComponent<void>("MenuButton");
 	Component Generic::Grip = ExportGenericComponent<void>("Grip");
 
-	StateComponent<const bool> Generic::Touch = ExportGenericStateComponent<const bool>("Touch");
-	StateComponent<const optional<vec2>> Generic::TouchTrack = ExportGenericStateComponent<const optional<vec2>>("TouchTrack");
-	StateComponent<const double> Generic::Press = ExportGenericStateComponent<const double>("Press");
-	StateComponent<const bool> Generic::Click = ExportGenericStateComponent<const bool>("Click");
+	VariableComponent<const bool> Generic::Touch = ExportGenericVariableComponent<const bool>("Touch");
+	VariableComponent<const optional<vec2>> Generic::TouchTrack = ExportGenericVariableComponent<const optional<vec2>>("TouchTrack");
+	VariableComponent<const double> Generic::Press = ExportGenericVariableComponent<const double>("Press");
+	VariableComponent<const bool> Generic::Click = ExportGenericVariableComponent<const bool>("Click");
 }

@@ -8,7 +8,7 @@
 
 namespace Unicorn::Aux::Input::Components::Generic
 {
-	// State Signals
+	// Variable Signals
 	// TODO: template<template<?> Template, auto or placeholder Argument> Utils::template_apply.
 	// TODO: extern InSignalComponent<StateTraits_ElementType_v<_1>> ValueChanged;
 
@@ -19,11 +19,11 @@ namespace Unicorn::Aux::Input::Components::Generic
 	extern Component<void> Menu;
 	extern Component<void> Grip;
 
-	// Device Part States
-	extern StateComponent<const bool> Touch;
-	extern StateComponent<const std::optional<boost::qvm::vec<double, 2>>> TouchTrack;
-	extern StateComponent<const double> Press;
-	extern StateComponent<const bool> Click;
+	// Device Part Variable
+	extern VariableComponent<const bool> Touch;
+	extern VariableComponent<const std::optional<boost::qvm::vec<double, 2>>> TouchTrack;
+	extern VariableComponent<const double> Press;
+	extern VariableComponent<const bool> Click;
 }
 
 #endif

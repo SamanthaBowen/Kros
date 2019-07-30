@@ -4,7 +4,7 @@
 
 #include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
 
-#include "SourceState.hpp"
+#include "SourceVariable.hpp"
 #include "detail/KeyButton.hpp"
 
 using namespace std;
@@ -30,7 +30,7 @@ Controller::ControllerBuilder VirtualKeyboard::CreateKeyboardBuilder()
 		keyboardBuilder.AddField
 		(
 			key / Generic::Click,
-			make_shared<SourceState<bool>>
+			make_shared<SourceVariable<bool>>
 			(
 				make_shared<Sources::WrapperSource<bool>>(make_shared<Sources::StorageSource<bool>>(false))
 			)
@@ -333,7 +333,7 @@ unique_ptr<KeyButton> VirtualKeyboard::CreateKey(Component<void> component, floa
 	else
 		button = make_unique<KeyButton>(component.GetInfo().Name, "?", "?", "?", widthRatio, heightRatio);
 
-	const auto source = Access<shared_ptr<SourceState<bool>>>(component / Generic::Click)->GetInnerSource();
+	const auto source = Access<shared_ptr<SourceVariable<bool>>>(component / Generic::Click)->GetInnerSource();
 	static_pointer_cast<Sources::WrapperSource<bool>>(source)->SetInnerSource(button->GetIsPressedSource());
 
 	return button;

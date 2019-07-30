@@ -2,8 +2,8 @@
 #define Unicorn_Xr_Input_Skeletons_Bone_hpp
 
 #include <memory>
-#include <Unicorn/Aux/Input/State.hpp>
-#include <Unicorn/Aux/Input/StorageState.hpp>
+#include <Unicorn/Aux/Input/Variable.hpp>
+#include <Unicorn/Aux/Input/StorageVariable.hpp>
 #include "Unicorn/Xr/Geometry/SpaceOrigin.hpp"
 #include "Unicorn/Xr/Geometry/Quantities.hpp"
 #include "Site.hpp"
@@ -24,22 +24,22 @@ namespace Unicorn::Xr::Input::Skeletons
 
 			Geometry::Space GetMidpointSpace() const;
 			std::shared_ptr<Geometry::SpaceOrigin> GetMidpointSpaceOrigin();
-			std::shared_ptr<Aux::Input::State<const Geometry::Length>> GetLengthState() const;
-			void SetLengthState(std::shared_ptr<Aux::Input::State<const Geometry::Length>> lengthState);
+			std::shared_ptr<Aux::Input::Variable<const Geometry::Length>> GetLengthVariable() const;
+			void SetLengthVariable(std::shared_ptr<Aux::Input::Variable<const Geometry::Length>> lengthVariable);
 		private:
 			Site *mHead;
 			Site *mTail;
 
 			std::shared_ptr<Geometry::SpaceOrigin> mAutoMidpointSpaceOrigin;
 			std::shared_ptr<Geometry::SpaceOrigin> mMidpointSpaceOrigin;
-			std::shared_ptr<Aux::Input::StorageState<Geometry::Length>> mAutoLengthState;
-			std::shared_ptr<Aux::Input::State<const Geometry::Length>> mLengthState;
+			std::shared_ptr<Aux::Input::StorageVariable<Geometry::Length>> mAutoLengthVariable;
+			std::shared_ptr<Aux::Input::Variable<const Geometry::Length>> mLengthVariable;
 
 			void SetHead(Site *head);
 			void SetTail(Site *tail);
 			void ConnectBranch(Site *branch);
 
-			void UpdateAutoStates();
+			void UpdateAutoVariables();
 	};
 }
 

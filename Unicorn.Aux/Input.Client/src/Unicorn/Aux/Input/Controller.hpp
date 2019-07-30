@@ -5,7 +5,7 @@
 #include <unordered_map>
 
 #include "Path.hpp"
-#include "StorageState.hpp"
+#include "StorageVariable.hpp"
 #include "SimpleSignal.hpp"
 
 namespace Unicorn::Aux::Input
@@ -34,9 +34,9 @@ namespace Unicorn::Aux::Input
 					ControllerBuilder &&AddField(const Path<P> &path, F field) &&;
 
 					template <typename T>
-					ControllerBuilder &AddField(const StatePath<const T> &path, T defaultValue = T()) &;
+					ControllerBuilder &AddField(const VariablePath<const T> &path, T defaultValue = T()) &;
 					template <typename T>
-					ControllerBuilder &&AddField(const StatePath<const T> &path, T defaultValue = T()) &&;
+					ControllerBuilder &&AddField(const VariablePath<const T> &path, T defaultValue = T()) &&;
 
 					template <typename T>
 					ControllerBuilder &AddField(const InSignalPath<T> &path) &;
@@ -145,17 +145,17 @@ namespace Unicorn::Aux::Input
 	}
 
 	template <typename T>
-	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddField(const StatePath<const T> &path, T defaultValue) &
+	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddField(const VariablePath<const T> &path, T defaultValue) &
 	{
 		return
-			AddField(path, std::static_pointer_cast<State<const T>>(std::make_shared<StorageState<T>>(defaultValue)));
+			AddField(path, std::static_pointer_cast<Variable<const T>>(std::make_shared<StorageVariable<T>>(defaultValue)));
 	}
 
 	template <typename T>
-	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddField(const StatePath<const T> &path, T defaultValue) &&
+	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddField(const VariablePath<const T> &path, T defaultValue) &&
 	{
 		return
-			std::move(*this).AddField(path, std::static_pointer_cast<State<const T>>(std::make_shared<StorageState<T>>(defaultValue)));
+			std::move(*this).AddField(path, std::static_pointer_cast<Variable<const T>>(std::make_shared<StorageVariable<T>>(defaultValue)));
 	}
 
 	template <typename T>

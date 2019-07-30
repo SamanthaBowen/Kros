@@ -1,25 +1,25 @@
-#ifndef Unicorn_Xr_Input_SourceState_hpp
-#define Unicorn_Xr_Input_SourceState_hpp
+#ifndef Unicorn_Xr_Input_SourceVariable_hpp
+#define Unicorn_Xr_Input_SourceVariable_hpp
 
-#include <Unicorn/Aux/Input/State.hpp>
+#include <Unicorn/Aux/Input/Variable.hpp>
 
 #include "Unicorn/Xr/Sources/Source.hpp"
 
 namespace Unicorn::Xr::Input
 {
 	template <typename T>
-	class SourceState;
+	class SourceVariable;
 
 	template <typename T>
-	class SourceState final :
-		public Aux::Input::State<T>
+	class SourceVariable final :
+		public Aux::Input::Variable<T>
 	{
 		public:
 			using ValueChangedEvent = typename boost::signals2::signal<void (const T &oldValue, const T &newValue)>;
 			using ValueChangedHandler = typename ValueChangedEvent::slot_type;
 
-			SourceState(std::shared_ptr<Sources::Source<T>> source);
-			virtual ~SourceState() = default;
+			SourceVariable(std::shared_ptr<Sources::Source<T>> source);
+			virtual ~SourceVariable() = default;
 
 			virtual T GetValue() const override final;
 			virtual boost::signals2::connection AddValueChangedHandler(ValueChangedHandler &&handler) override final;
@@ -31,15 +31,15 @@ namespace Unicorn::Xr::Input
 	};
 
 	template <typename T>
-	class SourceState<const T> final :
-		public Aux::Input::State<const T>
+	class SourceVariable<const T> final :
+		public Aux::Input::Variable<const T>
 	{
 		public:
 			using ValueChangedEvent = typename boost::signals2::signal<void (const T &oldValue, const T &newValue)>;
 			using ValueChangedHandler = typename ValueChangedEvent::slot_type;
 
-			SourceState(std::shared_ptr<Sources::Source<T>> source);
-			virtual ~SourceState() = default;
+			SourceVariable(std::shared_ptr<Sources::Source<T>> source);
+			virtual ~SourceVariable() = default;
 
 			virtual T GetValue() const override final;
 			virtual boost::signals2::connection AddValueChangedHandler(ValueChangedHandler &&handler) override final;
@@ -48,49 +48,49 @@ namespace Unicorn::Xr::Input
 	};
 
 	template <typename T>
-	inline SourceState<T>::SourceState(std::shared_ptr<Sources::Source<T>> source) :
+	inline SourceVariable<T>::SourceVariable(std::shared_ptr<Sources::Source<T>> source) :
 		mSource(std::move(source))
 	{
 	}
 
 	template <typename T>
-	inline SourceState<const T>::SourceState(std::shared_ptr<Sources::Source<T>> source) :
+	inline SourceVariable<const T>::SourceVariable(std::shared_ptr<Sources::Source<T>> source) :
 		mSource(std::move(source))
 	{
 	}
 
 	template <typename T>
-	inline T SourceState<T>::GetValue() const
+	inline T SourceVariable<T>::GetValue() const
 	{
 		return mSource->GetValue();
 	}
 
 	template <typename T>
-	inline T SourceState<const T>::GetValue() const
+	inline T SourceVariable<const T>::GetValue() const
 	{
 		return mSource->GetValue();
 	}
 
 	template <typename T>
-	inline void SourceState<T>::SetValue(const T &value)
+	inline void SourceVariable<T>::SetValue(const T &value)
 	{
 		mSource->SetValue(value);
 	}
 
 	template <typename T>
-	inline boost::signals2::connection SourceState<T>::AddValueChangedHandler(ValueChangedHandler &&handler)
+	inline boost::signals2::connection SourceVariable<T>::AddValueChangedHandler(ValueChangedHandler &&handler)
 	{
 		return mSource->AddValueChangedHandler([handler { std::move(handler) }](auto &&o, auto &&n) { handler(*o, *n); });
 	}
 
 	template <typename T>
-	inline boost::signals2::connection SourceState<const T>::AddValueChangedHandler(ValueChangedHandler &&handler)
+	inline boost::signals2::connection SourceVariable<const T>::AddValueChangedHandler(ValueChangedHandler &&handler)
 	{
 		return mSource->AddValueChangedHandler([handler { std::move(handler) }](auto &&o, auto &&n) { handler(*o, *n); });
 	}
 
 	template <typename T>
-	inline const std::shared_ptr<Sources::Source<T>> &SourceState<T>::GetInnerSource()
+	inline const std::shared_ptr<Sources::Source<T>> &SourceVariable<T>::GetInnerSource()
 	{
 		return mSource;
 	}

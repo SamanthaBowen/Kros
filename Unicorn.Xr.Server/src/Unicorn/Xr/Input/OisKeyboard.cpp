@@ -43,9 +43,9 @@ OisKeyboard::OisKeyboard() :
 		if (const auto oisKey = keyComponent.GetInfo().OisKeyCode)
 		{
 			Key key;
-			key.Click = Access<std::shared_ptr<StorageState<bool>>>(keyComponent / Generic::Click).get();
+			key.Click = Access<std::shared_ptr<StorageVariable<bool>>>(keyComponent / Generic::Click).get();
 			key.Repeat = Access<std::shared_ptr<SimpleSignal<void>>>(keyComponent / Ois::Keyboard::Repeat).get();
-			key.Text = Access<std::shared_ptr<StorageState<char32_t>>>(keyComponent / Ois::Keyboard::Text).get();
+			key.Text = Access<std::shared_ptr<StorageVariable<char32_t>>>(keyComponent / Ois::Keyboard::Text).get();
 
 			key.ClickChangedConnection =
 				key.Click->AddValueChangedHandler

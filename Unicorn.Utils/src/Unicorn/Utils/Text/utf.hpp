@@ -32,7 +32,7 @@ namespace Unicorn::Utils::Text
 	class utf8 :
 		public detail::text_base<char>
 	{
-		friend utf8 operator +(const utf8 &lhs, const utf8 &rhs);
+		friend utf8 operator +(const utf8 &lhs, utf8_view rhs);
 		friend utf8 operator +(const utf8 &lhs, const char *rhs);
 		friend utf8 operator +(const utf8 &lhs, char rhs);
 		friend utf8 operator +(const char *lhs, const utf8 &rhs);
@@ -289,9 +289,10 @@ namespace Unicorn::Utils::Text
 			text_iterator erase(const text_iterator &first, const text_iterator &last);
 	};
 
-	inline utf8 operator +(const utf8 &lhs, const utf8 &rhs)
+	inline utf8 operator +(const utf8 &lhs, utf8_view rhs)
 	{
-		return utf8(lhs.mData + rhs.mData);
+		// TODO: Make this more efficent?
+		return utf8(lhs.mData + std::string(rhs.mData));
 	}
 
 	inline utf8 operator +(const utf8 &lhs, const char *rhs)

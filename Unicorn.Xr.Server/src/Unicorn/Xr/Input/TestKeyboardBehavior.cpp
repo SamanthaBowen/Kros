@@ -24,7 +24,7 @@ TestKeyboardBehavior::TestKeyboardBehavior()
 	AddNumberOrSymbolKey(Keyboard::_0, "0", ")", "∅");
 	AddNumberOrSymbolKey(Keyboard::Minus, "-", "_");
 	AddNumberOrSymbolKey(Keyboard::Equals, "=", "+", "≈", "±");
-	AddEraseKey(Keyboard::Backspace, "Backspace", "\u232B", ContentDirection::Previous);
+	AddEraseKey(Keyboard::Backspace, "Backspace", "\u232B", ContentDirection::Previous); // '\b'
 
 	AddSpecialInsertKey(Keyboard::Tab, "Tab", "\u21B9", "\t");
 	AddLetterKey(Keyboard::Q, "q", "Q");
@@ -68,16 +68,16 @@ TestKeyboardBehavior::TestKeyboardBehavior()
 	AddNumberOrSymbolKey(Keyboard::ForwardSlash, "/", "?", "÷", "¿");
 	AddLevelModifierKey(Keyboard::RightShift, "Shift", "\u21E7", 1);
 
-	// TODO: Left Control
+	AddControlKey(Keyboard::LeftControl);
 	// TODO: Left OS, Left Alt
 	AddNumberOrSymbolKey(Keyboard::Space, " ");
 	AddLevelModifierKey(Keyboard::RightAlt, "AltGr", "\u2387\u2325", 2);
-	// TODO: Right Control
+	AddControlKey(Keyboard::RightControl);
 
 	// TODO: Insert/Overwrite Mode
 	AddCaretNavigationKey(Keyboard::Home, "Home", "\u21E4", ContentDirection::Previous, TextUnit::Document);
 	AddCaretNavigationKey(Keyboard::PageUp, "PgUp", "\u21F1", ContentDirection::PreviousLine, TextUnit::Document);
-	AddEraseKey(Keyboard::Delete, "Delete", "\u2326", ContentDirection::Next);
+	AddEraseKey(Keyboard::Delete, "Delete", "\u2326", ContentDirection::Next); // '\x7F'
 	AddCaretNavigationKey(Keyboard::End, "End", "\u21E5", ContentDirection::Next, TextUnit::Document);
 	AddCaretNavigationKey(Keyboard::PageDown, "PgDn", "\u21F2", ContentDirection::NextLine, TextUnit::Document);
 
@@ -91,7 +91,7 @@ TestKeyboardBehavior::TestKeyboardBehavior()
 	AddNumberOrSymbolKey(Keyboard::NumAstrisk, "*", "×", "∙");
 	AddNumberOrSymbolKey(Keyboard::NumMinus, "-");
 	AddNumberOrSymbolKey(Keyboard::NumPlus, "+");
-	AddSpecialInsertKey(Keyboard::NumEnter, "Enter", nullopt, "\n");
+	AddSpecialInsertKey(Keyboard::NumEnter, "Enter", nullopt, "\n"); // '\r'
 
 	AddNumCaretNavigationKey(Keyboard::Num7, "7", "Home", ContentDirection::Previous, TextUnit::Document);
 	AddNumCaretNavigationKey(Keyboard::Num8, "8", "\u2191", ContentDirection::Up, TextUnit::Character);

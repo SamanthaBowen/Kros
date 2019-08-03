@@ -1,8 +1,11 @@
 #include "KeyboardBehavior.hpp"
 
+#include <Unicorn/Aux/Input/Components/Keyboard.hpp>
+
 using namespace std;
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Input;
+using namespace Unicorn::Aux::Input::Components;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Input;
 
@@ -251,8 +254,7 @@ void KeyboardBehavior::AddNumCaretNavigationKey
 void KeyboardBehavior::AddNumEraseKey
 (
 	Component<void> component,
-	utf8 value,
-	utf8 opName,
+	utf8 value, utf8 opName,
 	ContentDirection direction
 )
 {
@@ -269,5 +271,157 @@ void KeyboardBehavior::AddNumEraseKey
 			make_tuple(in_place_type<KeyLevelInsertBehavior>, value, value),
 			make_tuple(in_place_type<KeyLevelEraseBehavior>, opName, direction, TextUnit::Character)
 		)
+	);
+}
+
+void KeyboardBehavior::AddCustomModifierKey
+(
+	Component<void> component,
+	utf8 englishName, optional<utf8> symbolName,
+	unordered_map<Component<void>, KeyBehavior> keys
+)
+{
+	utf8 name = symbolName ? (englishName + '\n' + *symbolName) : englishName;
+
+	mKeys.emplace
+	(
+		piecewise_construct,
+		make_tuple(component),
+		make_tuple
+		(
+			false,
+			false,
+			make_tuple(in_place_type<KeyLevelCustomModifierBehavior>, name, keys),
+			make_tuple(in_place_type<KeyLevelCustomModifierBehavior>, name, keys),
+			make_tuple(in_place_type<KeyLevelCustomModifierBehavior>, name, keys),
+			make_tuple(in_place_type<KeyLevelCustomModifierBehavior>, name, keys)
+		)
+	);
+}
+
+namespace
+{
+	void SelectAll(BasicTextInputMethod::Context &context)
+	{
+		// TODO: any_text_iterator(segment_type::document, -+1)
+
+		const auto &caret = context.GetCaret();
+
+		context.CaretStopSelection();
+		context.CaretMove(caret->GetOffsetTextPosition(ContentDirection::PreviousLine, TextUnit::Document));
+		context.CaretStartSelection();
+		context.CaretMove(caret->GetOffsetTextPosition(ContentDirection::NextLine, TextUnit::Document));
+	}
+
+	void Copy(BasicTextInputMethod::Context &context)
+	{
+		const auto &caret = context.GetCaret();
+
+		if (const auto selection = caret->GetAttachedSelection())
+			context.GetClipboard().MakeClip(selection->GetSelected());
+	}
+
+	void Cut(BasicTextInputMethod::Context &context)
+	{
+		const auto &caret = context.GetCaret();
+
+		if (const auto selection = caret->GetAttachedSelection())
+		{
+			context.GetClipboard().MakeClip(selection->GetSelected());
+			context.CaretErase(selection->GetOppositeCaret(caret.get())->GetTextPosition());
+			context.CaretStopSelection();
+		}
+	}
+
+	void Paste(BasicTextInputMethod::Context &context)
+	{
+		const auto &caret = context.GetCaret();
+
+		if (auto clip = context.GetClipboard().GetPrimaryClip())
+		{
+			if (auto value = clip->GetValue())
+			{
+				if (auto selection = caret->GetAttachedSelection())
+				{
+					context.CaretErase(selection->GetOppositeCaret(caret.get())->GetTextPosition());
+					context.CaretStopSelection();
+				}
+
+				context.CaretInsert(*value);
+			}
+		}
+	}
+}
+
+void KeyboardBehavior::AddControlKey(Component<void> component)
+{
+	KeyLevelNullBehavior nop("");
+	KeyLevelCustomBehavior selectAll("Select All", &SelectAll);
+	KeyLevelCustomBehavior copy("Copy", &Copy);
+	KeyLevelCustomBehavior cut("Cut", &Cut);
+	KeyLevelCustomBehavior paste("Paste", &Paste);
+
+	// TODO: This is also where Undo and Redo would be. As proper EditInputMethod Actions.
+
+	AddCustomModifierKey
+	(
+		component,
+		"Ctrl", "\u2388",
+		{
+			{
+				Keyboard::A,
+				KeyBehavior
+				(
+					false, false,
+					selectAll, nop, nop, nop
+				)
+			},
+			{
+				Keyboard::C,
+				KeyBehavior
+				(
+					false, false,
+					copy, nop, nop, nop
+				)
+			},
+			{
+				Keyboard::V,
+				KeyBehavior
+				(
+					false, false,
+					paste, nop, nop, nop
+				)
+			},
+			{
+				Keyboard::X,
+				KeyBehavior
+				(
+					false, false,
+					cut, nop, nop, nop
+				)
+			},
+			{
+				Keyboard::Home,
+				KeyBehavior
+				(
+					false, false,
+					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc Begin", ContentDirection::PreviousLine, TextUnit::Document, false),
+					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc Begin", ContentDirection::PreviousLine, TextUnit::Document, true),
+					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc Begin", ContentDirection::PreviousLine, TextUnit::Document, false),
+					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc Begin", ContentDirection::PreviousLine, TextUnit::Document, true)
+				)
+			},
+			{
+				Keyboard::End,
+				KeyBehavior
+				(
+					false, false,
+					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc End", ContentDirection::NextLine, TextUnit::Document, false),
+					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc End", ContentDirection::NextLine, TextUnit::Document, true),
+					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc End", ContentDirection::NextLine, TextUnit::Document, false),
+					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc End", ContentDirection::NextLine, TextUnit::Document, true)
+				)
+			}
+		}
 	);
 }

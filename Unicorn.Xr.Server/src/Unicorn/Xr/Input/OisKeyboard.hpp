@@ -2,6 +2,8 @@
 #define Unicorn_Xr_Input_OisKeyboard
 
 #include <unordered_map>
+
+#include <OgreFrameListener.h>
 #include <OISKeyboard.h>
 
 #include "SimpleKeyboard.hpp"
@@ -10,6 +12,7 @@ namespace Unicorn::Xr::Input
 {
 	class OisKeyboard :
 		public SimpleKeyboard,
+		private Ogre::FrameListener,
 		private OIS::KeyListener
 	{
 		public:
@@ -21,8 +24,6 @@ namespace Unicorn::Xr::Input
 
 			template <typename H>
 			boost::signals2::connection AddKeyRepeatedHandler(H &&handler);
-
-			void Update();
 		private:
 			static Controller::ControllerBuilder CreateKeyboardBuilder();
 
@@ -47,9 +48,13 @@ namespace Unicorn::Xr::Input
 
 			boost::signals2::signal<void (Aux::Input::Component<void> key)> mKeyRepeated;
 
+			virtual bool frameStarted(const Ogre::FrameEvent& evt) override;
+
 			virtual bool keyPressed(const OIS::KeyEvent &arg) override;
 			virtual bool keyReleased(const OIS::KeyEvent &arg) override;
 			virtual bool keyRepeated(const OIS::KeyEvent &arg) override;
+
+			void Update();
 	};
 
 	template <typename H>

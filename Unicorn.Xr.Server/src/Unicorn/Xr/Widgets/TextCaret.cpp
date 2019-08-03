@@ -47,6 +47,7 @@ TextCaret::TextCaret
 
 TextCaret::~TextCaret()
 {
+	StopAttachedSelection();
 	mText->RemoveCaret(this);
 }
 
@@ -63,6 +64,11 @@ Viewer *TextCaret::GetViewer() const
 any_text_iterator TextCaret::GetTextPosition() const
 {
 	return mTextPosition;
+}
+
+any_text_iterator TextCaret::GetOffsetTextPosition(ContentDirection direction, TextUnit unit) const
+{
+	return mText->GetOffsetTextPosition(mTextPosition, direction, unit);
 }
 
 void TextCaret::RemoveSelf()
@@ -85,7 +91,7 @@ void TextCaret::MoveTo(const Utils::Text::any_text_iterator &textPosition)
 
 void TextCaret::Move(ContentDirection direction, TextUnit unit)
 {
-	mText->MoveCaret(this, direction, unit);
+	MoveTo(GetOffsetTextPosition(direction, unit));
 }
 
 void TextCaret::Offset(segment_type segmentType, ssize_t amount)
@@ -100,56 +106,14 @@ void TextCaret::Align(segment_type segmentType)
 	OnTextPositionChanged();
 }
 
-void TextCaret::Delete(ContentDirection direction, TextUnit unit)
+void TextCaret::Erase(const any_text_iterator &textPosition)
 {
-	auto otherPosition = mTextPosition;
+	mText->Delete(min(mTextPosition, textPosition), max(mTextPosition, textPosition));
+}
 
-	switch (direction.Axis)
-	{
-		case ContentAxis::LogicalPrimary:
-			switch (unit)
-			{
-				case TextUnit::Character:
-					otherPosition.offset(segment_type::Character, char(direction.LinearDirection));
-					break;
-				case TextUnit::Page:
-					throw logic_error("Not yet implemented. Sorry!");
-					break;
-				case TextUnit::Document:
-					switch (direction.LinearDirection)
-					{
-						case ContentLinearDirection::Decreasing:
-							otherPosition.align(segment_type::Line);
-							break;
-						case ContentLinearDirection::Increasing:
-							otherPosition.align(segment_type::Line).offset
-							(
-								segment_type::Character,
-								mTextPosition.get_line().length(segment_type::Character)
-							);
-							break;
-						case ContentLinearDirection::Auto:
-							throw invalid_argument("Auto Linear Direction makes no sense for text deletion.");
-							break;
-					}
-					break;
-			}
-			break;
-		case ContentAxis::LogicalSecondary:
-			throw logic_error("Caret-based line deletion not yet implemented. Sorry!");
-		case ContentAxis::X:
-		case ContentAxis::Y:
-			{
-				const auto flow = mText->GetTextDirectionAt(mTextPosition);
-				Delete(direction.GetLogicalDirection(flow), unit);
-			}
-			break;
-		case ContentAxis::LogicalTertiary:
-		case ContentAxis::Z:
-			throw invalid_argument("Can not move Text Caret or delete Text along the Z axis.");
-	}
-
-	mText->Delete(min(mTextPosition, otherPosition), max(mTextPosition, otherPosition));
+void TextCaret::Erase(ContentDirection direction, TextUnit unit)
+{
+	Erase(GetOffsetTextPosition(direction, unit));
 }
 
 void TextCaret::Insert(const any_text &text)
@@ -157,7 +121,12 @@ void TextCaret::Insert(const any_text &text)
 	mText->Insert(mTextPosition, text);
 }
 
-TextSelection *TextCaret::GetAttachedSelection() const
+TextSelection *TextCaret::GetAttachedSelection()
+{
+	return mSelection.get();
+}
+
+const TextSelection *TextCaret::GetAttachedSelection() const
 {
 	return mSelection.get();
 }
@@ -259,7 +228,7 @@ void TextCaret::UpdateSelectedAll()
 	{
 		size_t pos0 = selection->mCaret0->mTextPosition.get_codeunit_index();
 		size_t pos1 = selection->mCaret1->mTextPosition.get_codeunit_index();
-		size_t length = mText->End().get_codeunit_index();
+		size_t length = mText->GetEndTextPosition().get_codeunit_index();
 
 		if (pos0 == 0 && pos1 == length)
 			selection->mSelectedAll = true;

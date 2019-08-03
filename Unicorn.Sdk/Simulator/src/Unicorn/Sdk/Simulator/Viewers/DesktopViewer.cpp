@@ -106,8 +106,6 @@ DesktopViewer::DesktopViewer
 	mTopSpeed(0.5 * si::meters_per_second)
 	//mTopSpeed(10 * si::meters_per_second)
 {
-	mKeyboard = make_unique<OisKeyboard>();
-
 	mKeyboard->AddKeyClickChangedHandler
 	(
 		[this](const auto key, const auto oldValue, const auto newValue)
@@ -221,26 +219,6 @@ DesktopViewer::Duration DesktopViewer::GetArLatency()
 		return Duration::from_value(numeric_limits<double>::infinity());
 }
 
-shared_ptr<TextCaret> DesktopViewer::ConsiderCaret
-(
-	TextFeatureBase *target,
-	const vec<Length, 3> &relativePosition
-)
-{
-	if (mXrCaret)
-	{
-		// TODO: Should this be done in the caret's destructor instead?
-		mXrCaret->StopAttachedSelection();
-	}
-
-	mXrCaret = make_shared<TextCaret>(this, target, relativePosition);
-
-	if (mXrTextController)
-		mXrTextController->SetCaret(mXrCaret);
-
-	return mXrCaret;
-}
-
 shared_ptr<TextCaret> DesktopViewer::GetCaret()
 {
 	return mXrCaret;
@@ -268,7 +246,6 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 {
 	const auto timeDelta = evt.timeSinceLastFrame * si::seconds;
 
-	mKeyboard->Update();
 	mMouse->capture();
 
 	vec<double, 3> positionDeltaDir = { 0, 0, 0 };
@@ -434,43 +411,11 @@ bool DesktopViewer::keyPressed(Component<void> key)
 		mKeyboard->Access(Keyboard::RightControl / Generic::Click)->GetValue();
 
 	if (key == Keyboard::Escape)
-	{
 		XrSession::GetInstance().InvokeStop();
-	}
 	else if (key == Keyboard::NumDot)
-	{
 		SetMouseMode(MouseMode::Freelook);
-	}
 	else if (key == Keyboard::NumPlus)
-	{
 		SetOrientation(identity_quat<double>());
-	}
-	else if (key == Keyboard::C)
-	{
-		if (ctrlModifier)
-		{
-			if (mXrCaret)
-			{
-				if (auto selection = mXrCaret->GetAttachedSelection())
-					mClipboard.MakeClip(selection->GetSelected());
-			}
-		}
-	}
-	else if (key == Keyboard::X)
-	{
-		if (ctrlModifier)
-		{
-			if (mXrCaret)
-			{
-				if (auto selection = mXrCaret->GetAttachedSelection())
-				{
-					mClipboard.MakeClip(selection->GetSelected());
-					selection->DeleteSelected();
-					mXrCaret->StopAttachedSelection();
-				}
-			}
-		}
-	}
 	else if (key == Keyboard::P)
 	{
 		if (ctrlModifier)
@@ -519,8 +464,6 @@ bool DesktopViewer::keyPressed(Component<void> key)
 		}
 	}
 
-	HandleCaretActionKey(key);
-
 	return true;
 }
 
@@ -534,175 +477,7 @@ bool DesktopViewer::keyReleased(Component<void> key)
 
 bool DesktopViewer::keyRepeated(Component<void> key)
 {
-	HandleCaretActionKey(key);
 	return true;
-}
-
-void DesktopViewer::HandleCaretActionKey(Component<void> key)
-{
-	const bool ctrlModifier =
-		mKeyboard->Access(Keyboard::LeftControl / Generic::Click)->GetValue() or
-		mKeyboard->Access(Keyboard::RightControl / Generic::Click)->GetValue();
-
-	if (mXrCaret)
-	{
-		if (key == Keyboard::A)
-		{
-			if (ctrlModifier)
-			{
-				mXrCaret->StopAttachedSelection();
-				mXrCaret->Move(ContentDirection::PreviousLine, Input::TextUnit::Document);
-				mXrCaret->StartAttachedSelection();
-				mXrCaret->Move(ContentDirection::NextLine, Input::TextUnit::Document);
-			}
-		}
-		else if (key == Keyboard::ArrowLeft)
-		{
-			HandleCaretSelectKey();
-			mXrCaret->Move(ContentDirection::Left);
-		}
-		else if (key == Keyboard::ArrowRight)
-		{
-			HandleCaretSelectKey();
-			mXrCaret->Move(ContentDirection::Right);
-		}
-		else if (key == Keyboard::ArrowUp)
-		{
-			HandleCaretSelectKey();
-			mXrCaret->Move(ContentDirection::Up);
-		}
-		else if (key == Keyboard::ArrowDown)
-		{
-			HandleCaretSelectKey();
-			mXrCaret->Move(ContentDirection::Down);
-		}
-		else if (key == Keyboard::Home)
-		{
-			HandleCaretSelectKey();
-			if (ctrlModifier)
-				mXrCaret->Move(ContentDirection::PreviousLine, TextUnit::Document);
-			else
-				mXrCaret->Move(ContentDirection::Previous, TextUnit::Document);
-		}
-		else if (key == Keyboard::End)
-		{
-			HandleCaretSelectKey();
-			if (ctrlModifier)
-				mXrCaret->Move(ContentDirection::NextLine, TextUnit::Document);
-			else
-				mXrCaret->Move(ContentDirection::Next, TextUnit::Document);
-		}
-		else if (key == Keyboard::PageUp)
-		{
-			HandleCaretSelectKey();
-			mXrCaret->Move(ContentDirection::PreviousLine, TextUnit::Document);
-		}
-		else if (key == Keyboard::PageDown)
-		{
-			HandleCaretSelectKey();
-			mXrCaret->Move(ContentDirection::NextLine, TextUnit::Document);
-		}
-		else if
-		(
-			key == Keyboard::Num0 or
-			key == Keyboard::Num1 or
-			key == Keyboard::Num2 or
-			key == Keyboard::Num3 or
-			key == Keyboard::Num4 or
-			key == Keyboard::Num5 or
-			key == Keyboard::Num6 or
-			key == Keyboard::Num7 or
-			key == Keyboard::Num8 or
-			key == Keyboard::Num9 or
-			key == Keyboard::NumDot or
-			key == Keyboard::NumPlus
-		)
-			return;
-		else if (key == Keyboard::V)
-		{
-			if (ctrlModifier)
-			{
-				if (auto clip = mClipboard.GetPrimaryClip())
-				{
-					if (auto value = clip->GetValue())
-					{
-						if (auto selection = mXrCaret->GetAttachedSelection())
-						{
-							selection->DeleteSelected();
-							mXrCaret->StopAttachedSelection();
-						}
-
-						mXrCaret->Insert(*value);
-					}
-				}
-
-				return;
-			}
-		}
-
-		const char32_t text = mKeyboard->Access(key / Ois::Keyboard::Text)->GetValue();
-
-		if (text != 0 and !ctrlModifier)
-		{
-			if
-			(
-				text != '\x1B'					// Escape
-			)
-			{
-				if (text == '\b')				// Backspace
-				{
-					if (auto selection = mXrCaret->GetAttachedSelection())
-					{
-						selection->DeleteSelected();
-						mXrCaret->StopAttachedSelection();
-					}
-					else
-						mXrCaret->Delete(ContentDirection::Previous);
-				}
-				else if (text == '\x7F')		// Delete
-				{
-					if (auto selection = mXrCaret->GetAttachedSelection())
-					{
-						selection->DeleteSelected();
-						mXrCaret->StopAttachedSelection();
-					}
-					else
-						mXrCaret->Delete(ContentDirection::Next);
-				}
-				else if (text == '\r')			// Carrage Return
-				{
-					if (auto selection = mXrCaret->GetAttachedSelection())
-					{
-						selection->DeleteSelected();
-						mXrCaret->StopAttachedSelection();
-					}
-
-					mXrCaret->Insert(u8"\n");
-				}
-				else								// Regular Text
-				{
-					if (auto selection = mXrCaret->GetAttachedSelection())
-					{
-						selection->DeleteSelected();
-						mXrCaret->StopAttachedSelection();
-					}
-
-					mXrCaret->Insert(utf32({text}));
-				}
-			}
-		}
-	}
-}
-
-void DesktopViewer::HandleCaretSelectKey()
-{
-	const bool leftShift =
-		mKeyboard->Access(Keyboard::LeftShift / Generic::Click)->GetValue();
-
-	if (leftShift)
-		mXrCaret->StartAttachedSelection();
-	else
-		mXrCaret->StopAttachedSelection();
 }
 
 bool DesktopViewer::mouseMoved(const OIS::MouseEvent &arg)

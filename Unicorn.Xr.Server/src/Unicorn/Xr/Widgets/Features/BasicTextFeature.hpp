@@ -46,6 +46,13 @@ namespace Unicorn::Xr
 
 					virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<Geometry::Length, 3> &spacePosition) override;
 					virtual boost::qvm::vec<Geometry::Length, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const override;
+
+					virtual Utils::Text::any_text_iterator GetOffsetTextPosition
+					(
+						const Utils::Text::any_text_iterator &textPosition,
+						Flow::ContentDirection direction, Input::TextUnit unit
+					) override;
+
 					virtual Geometry::Length GetFontSize(const Utils::Text::any_text_iterator &textPosition) const override;
 					virtual Flow::ContentFlow GetTextDirectionAt(const Utils::Text::any_text_iterator &textPosition) const override;
 
@@ -65,7 +72,6 @@ namespace Unicorn::Xr
 					OverflowMode GetOverflowMode() const;
 					void SetOverflowMode(OverflowMode overflowMode);
 				protected:
-					virtual void MoveCaret(TextCaret *caret, Flow::ContentDirection direction, Input::TextUnit unit) override;
 					virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 
 					// TODO: Add public TextColorSource and protected IsMultiline so this function can be private.

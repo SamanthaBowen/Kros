@@ -2,7 +2,10 @@
 #define Unicorn_Aux_Input_Controller_hpp
 
 #include <any>
+#include <optional>
 #include <unordered_map>
+
+#include <Unicorn/Utils/Casts.hpp>
 
 #include "Path.hpp"
 #include "StorageVariable.hpp"
@@ -13,7 +16,11 @@ namespace Unicorn::Aux::Input
 	class Controller
 	{
 		public:
+			std::optional<std::reference_wrapper<const std::any>> TryAccess(const Path<void> &path) const;
 			const std::any &Access(const Path<void> &path) const;
+
+			template <typename T>
+			std::optional<std::reference_wrapper<const T>> TryAccess(const Path<T> &path) const;
 
 			template <typename T>
 			const T &Access(const Path<T> &path) const;
@@ -54,43 +61,13 @@ namespace Unicorn::Aux::Input
 			std::unordered_map<Path<void>, std::any> mFields;
 	};
 
-	namespace detail
+	template <typename T>
+	inline std::optional<std::reference_wrapper<const T>> Controller::TryAccess(const Path<T> &path) const
 	{
-		template <typename T>
-		inline T implicit_cast(T obj)
-		{
-			return obj;
-		}
-
-		template <typename T>
-		struct AccessCaster
-		{
-			constexpr AccessCaster() = default;
-
-			template <typename U>
-			constexpr T operator()(U &&obj)
-			{
-				return T(std::forward<U>(obj));
-			}
-		};
-
-		template <typename T>
-		struct AccessCaster<std::shared_ptr<T>>
-		{
-			constexpr AccessCaster() = default;
-
-			template <typename U>
-			constexpr std::shared_ptr<T> operator()(const std::shared_ptr<U> &obj)
-			{
-				return std::dynamic_pointer_cast<T>(obj);
-			}
-
-			template <typename U>
-			constexpr std::shared_ptr<T> operator()(std::shared_ptr<U> &&obj)
-			{
-				return std::dynamic_pointer_cast<T>(std::move(obj));
-			}
-		};
+		if (const auto result = TryAccess(Path<void>(path)))
+			return std::any_cast<const T &>(*result);
+		else
+			return std::nullopt;
 	}
 
 	template <typename T>
@@ -102,7 +79,7 @@ namespace Unicorn::Aux::Input
 	template <typename T, typename P>
 	inline T Controller::Access(const Path<P> &path)
 	{
-		return detail::AccessCaster<T>()(Access(path));
+		return Utils::smart_explicit_cast<T>(Access(path));
 		//return T(Access(path));
 	}
 
@@ -129,7 +106,7 @@ namespace Unicorn::Aux::Input
 	) &
 	{
 		// TODO: Can this call AddFieldUnchecked?
-		mFields.emplace(path, detail::implicit_cast<P>(field));
+		mFields.emplace(path, Utils::implicit_cast<P>(field));
 		return *this;
 	}
 
@@ -140,7 +117,7 @@ namespace Unicorn::Aux::Input
 	) &&
 	{
 		// TODO: Can this call AddFieldUnchecked?
-		mFields.emplace(path, detail::implicit_cast<P>(field));
+		mFields.emplace(path, Utils::implicit_cast<P>(field));
 		return std::move(*this);
 	}
 

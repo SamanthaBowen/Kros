@@ -383,26 +383,6 @@ OpenvrViewer::Duration OpenvrViewer::GetArLatency()
 		return Duration::from_value(numeric_limits<double>::infinity());
 }
 
-shared_ptr<TextCaret> OpenvrViewer::ConsiderCaret
-(
-	TextFeatureBase *target,
-	const vec<Length, 3> &relativePosition
-)
-{
-	if (mXrCaret)
-	{
-		// TODO: Should this be done in the caret's destructor instead?
-		mXrCaret->StopAttachedSelection();
-	}
-
-	mXrCaret = make_shared<TextCaret>(this, target, relativePosition);
-
-	if (mXrTextController)
-		mXrTextController->SetCaret(mXrCaret);
-
-	return mXrCaret;
-}
-
 void OpenvrViewer::AddDevice(uint32_t index)
 {
 	if (!mTrackedEntities[index])

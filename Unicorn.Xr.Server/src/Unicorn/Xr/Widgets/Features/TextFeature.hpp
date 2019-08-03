@@ -32,6 +32,18 @@ namespace Unicorn::Xr::Widgets
 
 				virtual bool GetTouchTargetable() const override;
 
+				virtual Utils::Text::any_text_iterator GetBeginTextPosition() override
+				{
+					return detail::SourceTextIterator<Text>::begin(Feature<Text>::GetWrapperSource());
+				}
+
+				virtual Utils::Text::any_text_iterator GetEndTextPosition() override
+				{
+					// TODO: text_iterator should have a offset(segment_type::Document, +-1).
+
+					return detail::SourceTextIterator<Text>::end(Feature<Text>::GetWrapperSource());
+				}
+
 				bool GetSuggestsCaret() const;
 				void SetSuggestsCaret(bool suggestsCaret);
 
@@ -130,18 +142,6 @@ namespace Unicorn::Xr::Widgets
 					return
 						Utils::Text::is_mutable_text_v<const Text> ||
 						Feature<Text>::GetSource()->CanSetValue();
-				}
-
-				virtual Utils::Text::any_text_iterator Begin() override
-				{
-					return detail::SourceTextIterator<Text>::begin(Feature<Text>::GetWrapperSource());
-				}
-
-				virtual Utils::Text::any_text_iterator End() override
-				{
-					// TODO: text_iterator should have a offset(segment_type::Document, +-1).
-
-					return detail::SourceTextIterator<Text>::end(Feature<Text>::GetWrapperSource());
 				}
 
 				virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override;

@@ -7,6 +7,7 @@
 
 #include "segment_type.hpp"
 #include "utf.hpp"
+#include "utf_view.hpp"
 
 namespace Unicorn::Utils::Text
 {
@@ -36,6 +37,8 @@ namespace Unicorn::Utils::Text
 
 			any_text(const any_text &other) = default;
 			any_text(any_text &&other) = default;
+
+			any_text(utf8_view str);
 
 			template <typename String>
 			any_text(const String &str) :
@@ -162,6 +165,12 @@ namespace Unicorn::Utils::Text
 	inline std::unique_ptr<detail::te_any_text_impl<Text>> detail::MakeImplementation(Args &&... args)
 	{
 		return std::make_unique<detail::te_any_text_impl<Text>>(std::forward<Args>(args)...);
+	}
+
+	// TODO: Have utf8_view::iterator so type-erasure can work so we don't have to create a utf8 object.
+	inline any_text::any_text(utf8_view str) :
+		any_text(utf8(str))
+	{
 	}
 
 	inline any_text::operator utf8() const

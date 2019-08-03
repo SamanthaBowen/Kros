@@ -36,7 +36,11 @@ TextLineField::TextLineField(const utf8 &name, const shared_ptr<Source<utf8>> &s
 	GetOgreText()->SetMultiline(false);
 }
 
-void TextLineField::MoveCaret(TextCaret *caret, ContentDirection direction, TextUnit unit)
+any_text_iterator TextLineField::GetOffsetTextPosition
+(
+	const any_text_iterator &textPosition,
+	ContentDirection direction, TextUnit unit
+)
 {
 	switch (direction.Axis)
 	{
@@ -52,11 +56,9 @@ void TextLineField::MoveCaret(TextCaret *caret, ContentDirection direction, Text
 					switch (direction.LinearDirection)
 					{
 						case ContentLinearDirection::Decreasing:
-							caret->MoveTo(Begin());
-							return;
+							return GetBeginTextPosition();
 						case ContentLinearDirection::Increasing:
-							caret->MoveTo(End());
-							return;
+							return GetEndTextPosition();
 						case ContentLinearDirection::Auto:
 							break;
 					}
@@ -70,11 +72,9 @@ void TextLineField::MoveCaret(TextCaret *caret, ContentDirection direction, Text
 					switch (direction.LinearDirection)
 					{
 						case ContentLinearDirection::Decreasing:
-							caret->MoveTo(Begin());
-							return;
+							return GetBeginTextPosition();
 						case ContentLinearDirection::Increasing:
-							caret->MoveTo(End());
-							return;
+							return GetEndTextPosition();
 						case ContentLinearDirection::Auto:
 							break;
 					}
@@ -88,9 +88,8 @@ void TextLineField::MoveCaret(TextCaret *caret, ContentDirection direction, Text
 		case ContentAxis::X:
 		case ContentAxis::Y:
 			{
-				const auto flow = GetTextDirectionAt(caret->GetTextPosition());
-				MoveCaret(caret, direction.GetLogicalDirection(flow), unit);
-				return;
+				const auto flow = GetTextDirectionAt(textPosition);
+				return GetOffsetTextPosition(textPosition, direction.GetLogicalDirection(flow), unit);
 			}
 			break;
 		case ContentAxis::LogicalTertiary:
@@ -98,7 +97,7 @@ void TextLineField::MoveCaret(TextCaret *caret, ContentDirection direction, Text
 			break;
 	}
 
-	TextField::MoveCaret(caret, direction, unit);
+	return TextField::GetOffsetTextPosition(textPosition, direction, unit);
 }
 
 void TextLineField::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)

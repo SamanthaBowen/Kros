@@ -67,6 +67,12 @@ namespace Unicorn::Xr
 				Viewer *GetViewer() const;
 				Utils::Text::any_text_iterator GetTextPosition() const;
 
+				Utils::Text::any_text_iterator GetOffsetTextPosition
+				(
+					Flow::ContentDirection direction,
+					Input::TextUnit unit = Input::TextUnit::Character
+				) const;
+
 				template <typename Func>
 				boost::signals2::connection AddTextPositionChangedHandler(Func &&func) { return mTextPositionChanged.connect(func); }
 				
@@ -77,10 +83,12 @@ namespace Unicorn::Xr
 				void Move(Flow::ContentDirection direction, Input::TextUnit unit = Input::TextUnit::Character);
 				void Offset(Utils::Text::segment_type segmentType, ssize_t amount);
 				void Align(Utils::Text::segment_type segmentType);
-				void Delete(Flow::ContentDirection direction, Input::TextUnit unit = Input::TextUnit::Character);
+				void Erase(const Utils::Text::any_text_iterator &textPosition);
+				void Erase(Flow::ContentDirection direction, Input::TextUnit unit = Input::TextUnit::Character);
 				void Insert(const Utils::Text::any_text &text);
 
-				TextSelection *GetAttachedSelection() const;
+				TextSelection *GetAttachedSelection();
+				const TextSelection *GetAttachedSelection() const;
 				void StartAttachedSelection();
 				void StopAttachedSelection();
 			protected:

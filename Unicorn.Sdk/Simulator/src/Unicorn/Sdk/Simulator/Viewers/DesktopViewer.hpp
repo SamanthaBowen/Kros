@@ -18,7 +18,6 @@
 
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 #include <Unicorn/Xr/Input/OisKeyboard.hpp>
-#include <Unicorn/Xr/Input/TextController.hpp>
 
 #include "Unicorn/Sdk/Simulator/Controllers/LeapMotionV2.hpp"
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
@@ -86,12 +85,6 @@ namespace Unicorn::Sdk::Simulator
 				virtual double GetArActualFps() override;
 				virtual Duration GetArLatency() override;
 
-				virtual std::shared_ptr<Xr::Widgets::TextCaret> ConsiderCaret
-				(
-					Xr::Widgets::Features::TextFeatureBase *target,
-					const boost::qvm::vec<Xr::Geometry::Length, 3> &relativePosition
-				) override;
-
 				std::shared_ptr<Xr::Widgets::TextCaret> GetCaret();
 			private:
 				enum class MouseMode
@@ -107,7 +100,6 @@ namespace Unicorn::Sdk::Simulator
 				std::unique_ptr<Ogre::Viewport> mViewportMono;
 
 				OIS::InputManager* mInputManager;
-				std::unique_ptr<Xr::Input::OisKeyboard> mKeyboard;
 				OIS::Mouse* mMouse;
 
 				std::unique_ptr<Cursor> mXrCursor;
@@ -120,10 +112,6 @@ namespace Unicorn::Sdk::Simulator
 				std::shared_ptr<Xr::Gestures::AbsoluteGrab> mXrGestureGrabSecondary;
 				std::shared_ptr<Xr::Gestures::AbsolutePush> mXrGesturePush;
 
-			public: // TODO: Make private.
-				// TODO: We can do this by having viewers be responsable their own a virtual keyboards.
-				std::shared_ptr<Xr::Input::TextController> mXrTextController;
-			private:
 				//std::unique_ptr<Controllers::LeapMotionV2> mSkeletonController;
 				std::unique_ptr<Controllers::RemoteSkeletonController> mSkeletonController;
 				std::unique_ptr<detail::HandGestureController> mHandGestures;
@@ -135,8 +123,6 @@ namespace Unicorn::Sdk::Simulator
 				Xr::Geometry::Length mXrMouseZ;
 
 				boost::units::quantity<boost::units::si::velocity> mTopSpeed;
-
-				Aux::Clipboards::Clipboard mClipboard;
 
 				void InitializeOgre();
 
@@ -154,7 +140,6 @@ namespace Unicorn::Sdk::Simulator
 				bool keyPressed(Aux::Input::Component<void> key);
 				bool keyReleased(Aux::Input::Component<void> key);
 				bool keyRepeated(Aux::Input::Component<void> key);
-				void HandleCaretActionKey(Aux::Input::Component<void> key);
 				void HandleCaretSelectKey();
 
 				virtual bool mouseMoved(const OIS::MouseEvent &arg) override;

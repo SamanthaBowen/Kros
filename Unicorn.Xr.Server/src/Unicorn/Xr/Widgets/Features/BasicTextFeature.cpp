@@ -189,6 +189,99 @@ vec<Length, 3> BasicTextFeature::GetCaretSpacePosition(const any_text_iterator &
 	return result;
 }
 
+any_text_iterator BasicTextFeature::GetOffsetTextPosition
+(
+	const any_text_iterator &textPosition,
+	ContentDirection direction, TextUnit unit
+)
+{
+	auto offsetTextPosition = textPosition;
+
+	switch (direction.Axis)
+	{
+		case ContentAxis::LogicalPrimary:
+			switch (unit)
+			{
+				case TextUnit::Character:
+					offsetTextPosition.offset(segment_type::Character, char(direction.LinearDirection));
+					break;
+				case TextUnit::Page:
+					throw logic_error("Internal Unicorn Error: Not yet implemented. Sorry!");
+					break;
+				case TextUnit::Document:
+					switch (direction.LinearDirection)
+					{
+						case ContentLinearDirection::Decreasing:
+							offsetTextPosition.align(segment_type::Line);
+							break;
+						case ContentLinearDirection::Increasing:
+							offsetTextPosition.align(segment_type::Line).offset
+							(
+								segment_type::Character,
+								offsetTextPosition.get_line().length(segment_type::Character)
+							);
+							break;
+						case ContentLinearDirection::Auto:
+							throw invalid_argument("Auto Linear Direction makes no sense for text position offsets.");
+							break;
+					}
+					break;
+			}
+			break;
+		case ContentAxis::LogicalSecondary:
+			switch (unit)
+			{
+				case TextUnit::Character:
+					{
+						auto lineIndex = offsetTextPosition.get_line_index();
+
+						if (lineIndex == 0 && direction.LinearDirection == ContentLinearDirection::Decreasing)
+							offsetTextPosition = GetBeginTextPosition();
+						else
+						{
+							auto linechar = offsetTextPosition.get_linechar_index();
+							offsetTextPosition
+								.align(segment_type::Line)
+								.offset(segment_type::Line, char(direction.LinearDirection));
+
+							auto lineLength = offsetTextPosition.get_line().length(segment_type::Character);
+							offsetTextPosition.offset(segment_type::Character, min(linechar, lineLength));
+						}
+					}
+					break;
+				case TextUnit::Page:
+					throw logic_error("Not yet implemented. Sorry!");
+				case TextUnit::Document:
+					switch (direction.LinearDirection)
+					{
+						case ContentLinearDirection::Decreasing:
+							offsetTextPosition = GetBeginTextPosition();
+							break;
+						case ContentLinearDirection::Increasing:
+							offsetTextPosition = GetEndTextPosition();
+							break;
+						case ContentLinearDirection::Auto:
+							throw invalid_argument("Auto Linear Direction makes no sense for Caret movement.");
+							break;
+					}
+					break;
+			}
+			break;
+		case ContentAxis::X:
+		case ContentAxis::Y:
+			{
+				const auto flow = GetTextDirectionAt(offsetTextPosition);
+				return GetOffsetTextPosition(textPosition, direction.GetLogicalDirection(flow), unit);
+			}
+			break;
+		case ContentAxis::LogicalTertiary:
+		case ContentAxis::Z:
+			throw invalid_argument("Can not offset text position along the Z axis.");
+	}
+
+	return offsetTextPosition;
+}
+
 Length BasicTextFeature::GetFontSize(const any_text_iterator &textPosition) const
 {
 	// TODO: Record scale so we don't have to get a locked pointer to Ogre object.
@@ -259,96 +352,6 @@ BasicTextFeature::OverflowMode BasicTextFeature::GetOverflowMode() const
 void BasicTextFeature::SetOverflowMode(OverflowMode overflowMode)
 {
 	mOverflowModeSource.SetValue(overflowMode);
-}
-
-void BasicTextFeature::MoveCaret(TextCaret *caret, ContentDirection direction, TextUnit unit)
-{
-	auto textPosition = caret->GetTextPosition();
-
-	switch (direction.Axis)
-	{
-		case ContentAxis::LogicalPrimary:
-			switch (unit)
-			{
-				case TextUnit::Character:
-					textPosition.offset(segment_type::Character, char(direction.LinearDirection));
-					break;
-				case TextUnit::Page:
-					throw logic_error("Not yet implemented. Sorry!");
-					break;
-				case TextUnit::Document:
-					switch (direction.LinearDirection)
-					{
-						case ContentLinearDirection::Decreasing:
-							textPosition.align(segment_type::Line);
-							break;
-						case ContentLinearDirection::Increasing:
-							textPosition.align(segment_type::Line).offset
-							(
-								segment_type::Character,
-								textPosition.get_line().length(segment_type::Character)
-							);
-							break;
-						case ContentLinearDirection::Auto:
-							throw invalid_argument("Auto Linear Direction makes no sense for Caret movement.");
-							break;
-					}
-					break;
-			}
-			break;
-		case ContentAxis::LogicalSecondary:
-			switch (unit)
-			{
-				case TextUnit::Character:
-					{
-						auto lineIndex = textPosition.get_line_index();
-
-						if (lineIndex == 0 && direction.LinearDirection == ContentLinearDirection::Decreasing)
-							textPosition = Begin();
-						else
-						{
-							auto linechar = textPosition.get_linechar_index();
-							textPosition
-								.align(segment_type::Line)
-								.offset(segment_type::Line, char(direction.LinearDirection));
-
-							auto lineLength = textPosition.get_line().length(segment_type::Character);
-							textPosition.offset(segment_type::Character, min(linechar, lineLength));
-						}
-					}
-					break;
-				case TextUnit::Page:
-					throw logic_error("Not yet implemented. Sorry!");
-				case TextUnit::Document:
-					switch (direction.LinearDirection)
-					{
-						case ContentLinearDirection::Decreasing:
-							textPosition = Begin();
-							break;
-						case ContentLinearDirection::Increasing:
-							textPosition = End();
-							break;
-						case ContentLinearDirection::Auto:
-							throw invalid_argument("Auto Linear Direction makes no sense for Caret movement.");
-							break;
-					}
-					break;
-			}
-			break;
-		case ContentAxis::X:
-		case ContentAxis::Y:
-			{
-				const auto flow = GetTextDirectionAt(textPosition);
-				MoveCaret(caret, direction.GetLogicalDirection(flow), unit);
-				return;
-			}
-			break;
-		case ContentAxis::LogicalTertiary:
-		case ContentAxis::Z:
-			throw invalid_argument("Can not move Text Caret along the Z axis.");
-	}
-
-	caret->MoveTo(textPosition);
 }
 
 void BasicTextFeature::HandleValueChanged(const optional<utf8> &oldValue, const optional<utf8> &newValue)

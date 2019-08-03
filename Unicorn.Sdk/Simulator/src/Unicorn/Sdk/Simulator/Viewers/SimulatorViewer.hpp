@@ -1,14 +1,19 @@
 #ifndef Unicorn_Sdk_Simulator_SimulatorViewer_hpp
 #define Unicorn_Sdk_Simulator_SimulatorViewer_hpp
 
+#include <unordered_set>
+
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/time.hpp>
 
 #include <Unicorn/Aux/Geolocation/Measurer.hpp>
+#include <Unicorn/Aux/Input/InputMethod.hpp>
 #include <Unicorn/Xr/Viewer.hpp>
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
+
+#include <Unicorn/Xr/Input/OisKeyboard.hpp>
 
 namespace Unicorn::Sdk::Simulator::Viewers
 {
@@ -29,6 +34,12 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			virtual double GetArActualFps() = 0;
 			virtual Duration GetArLatency() = 0;
 
+			virtual std::shared_ptr<Xr::Widgets::TextCaret> ConsiderCaret
+			(
+				Xr::Widgets::Features::TextFeatureBase *target,
+				const boost::qvm::vec<Xr::Geometry::Length, 3> &relativePosition
+			) override;
+
 			std::shared_ptr<Aux::Geolocation::Measurer> GetGeolocationMeasurer();
 		protected:
 			static
@@ -39,6 +50,12 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			using Xr::Entity::GetSceneNode;
 
 			std::shared_ptr<Aux::Geolocation::Measurer> mGeolocationMeasurer;
+			std::shared_ptr<Xr::Input::OisKeyboard> mKeyboard;
+			std::shared_ptr<Aux::Input::InputMethod> mTextInputMethod;
+		private:
+			std::unordered_set<Xr::Widgets::TextCaret *> mPrimaryCarets;
+
+			Aux::Input::OutSignal<std::shared_ptr<const Xr::Widgets::TextCaret>> *mPrimaryCaretCreated;
 	};
 }
 

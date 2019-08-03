@@ -37,14 +37,18 @@ namespace Unicorn::Utils
 		);
 
 		public:
+			// TODO: Accept variants of any configuration.
+			constexpr poly_variant(const poly_variant &other);
+			constexpr poly_variant(poly_variant &&other);
+
 			template <typename T, typename... Args>
 			constexpr poly_variant(std::in_place_type_t<T> tag, Args&&... args);
 
-			template <typename T>
-			constexpr poly_variant(const std::enable_if_t<(std::is_same_v<T, Ts> or ...), T> &rhs);
+			template <typename T, typename Enabled = std::enable_if_t<(std::is_same_v<T, Ts> or ...)>>
+			constexpr poly_variant(const T &rhs);
 
-			template <typename T>
-			constexpr poly_variant(std::enable_if_t<(std::is_same_v<T, Ts> or ...), T> &&rhs);
+			template <typename T, typename Enabled = std::enable_if_t<(std::is_same_v<T, Ts> or ...)>>
+			constexpr poly_variant(T &&rhs);
 
 			~poly_variant();
 
@@ -56,6 +60,12 @@ namespace Unicorn::Utils
 			const Base *operator ->() const;
 		private:
 			std::aligned_storage_t<std::max({ sizeof(Ts)... }), std::max({ alignof(Ts)... })> mStorage;
+
+			template <typename OtherT>
+			constexpr bool try_initialize(const poly_variant &other);
+
+			template <typename OtherT>
+			constexpr bool try_initialize(poly_variant &&other);
 	};
 
 	template <typename T, typename Base, typename... Ts>
@@ -68,6 +78,58 @@ namespace Unicorn::Utils
 	constexpr T *get_if(poly_variant<Base, Ts...> *variant)
 	{
 		return dynamic_cast<T*>(&(Base&)(*variant));
+	}
+
+	template <typename T, typename Base, typename... Ts>
+	constexpr const T &get(const poly_variant<Base, Ts...> &variant)
+	{
+		return dynamic_cast<T&>((Base&)(variant));
+	}
+
+	template <typename T, typename Base, typename... Ts>
+	constexpr const T *get_if(const poly_variant<Base, Ts...> *variant)
+	{
+		return dynamic_cast<T*>(&(Base&)(*variant));
+	}
+
+	template <typename Base, typename... Ts>
+	constexpr poly_variant<Base, Ts...>::poly_variant(const poly_variant &other)
+	{
+		if (!(try_initialize<Ts>(other) or ...))
+			throw std::logic_error("Other poly_variant is not one of the chosen types.");
+	}
+
+	template <typename Base, typename... Ts>
+	constexpr poly_variant<Base, Ts...>::poly_variant(poly_variant &&other)
+	{
+		if (!(try_initialize<Ts>(std::move(other)) or ...))
+			throw std::logic_error("Other poly_variant is not one of the chosen types.");
+	}
+
+	template <typename Base, typename... Ts>
+	template <typename OtherT>
+	constexpr bool poly_variant<Base, Ts...>::try_initialize(const poly_variant &other)
+	{
+		if (const OtherT *otherObj = get_if<OtherT>(&other))
+		{
+			new (&mStorage) OtherT(*otherObj);
+			return true;
+		}
+		else
+			return false;
+	}
+
+	template <typename Base, typename... Ts>
+	template <typename OtherT>
+	constexpr bool poly_variant<Base, Ts...>::try_initialize(poly_variant &&other)
+	{
+		if (OtherT *otherObj = get_if<OtherT>(&other))
+		{
+			new (&mStorage) OtherT(std::move(*otherObj));
+			return true;
+		}
+		else
+			return false;
 	}
 
 	template <typename Base, typename... Ts>
@@ -84,15 +146,15 @@ namespace Unicorn::Utils
 	}
 
 	template <typename Base, typename... Ts>
-	template <typename T>
-	constexpr poly_variant<Base, Ts...>::poly_variant(const std::enable_if_t<(std::is_same_v<T, Ts> or ...), T> &rhs)
+	template <typename T, typename Enabled>
+	constexpr poly_variant<Base, Ts...>::poly_variant(const T &rhs)
 	{
 		new (&mStorage) T(rhs);
 	}
 
 	template <typename Base, typename... Ts>
-	template <typename T>
-	constexpr poly_variant<Base, Ts...>::poly_variant(std::enable_if_t<(std::is_same_v<T, Ts> or ...), T> &&rhs)
+	template <typename T, typename Enabled>
+	constexpr poly_variant<Base, Ts...>::poly_variant(T &&rhs)
 	{
 		new (&mStorage) T(std::move(rhs));
 	}
@@ -100,19 +162,19 @@ namespace Unicorn::Utils
 	template <typename Base, typename... Ts>
 	poly_variant<Base, Ts...>::~poly_variant()
 	{
-		(*this)->~Base();
+		reinterpret_cast<Base*>(&mStorage)->~Base();
 	}
 
 	template <typename Base, typename... Ts>
 	poly_variant<Base, Ts...>::operator Base &()
 	{
-		return *(*this);
+		return *reinterpret_cast<Base*>(&mStorage);
 	}
 
 	template <typename Base, typename... Ts>
 	poly_variant<Base, Ts...>::operator const Base &() const
 	{
-		return *(*this);
+		return *reinterpret_cast<const Base*>(&mStorage);
 	}
 
 	template <typename Base, typename... Ts>

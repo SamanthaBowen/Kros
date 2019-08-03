@@ -5,13 +5,7 @@
 
 #include "Unicorn/Xr/detail/Parts/InsideOutCube.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Features
+namespace Unicorn::Xr::Widgets::Features
 {
 	/*!
 		\brief A text box that binds to text that can write to the text if permitted.
@@ -35,9 +29,6 @@ namespace Features
 		private:
 			std::unique_ptr<Xr::detail::Parts::InsideOutCube> mPaper;
 	};
-}
-}
-}
 }
 
 #endif

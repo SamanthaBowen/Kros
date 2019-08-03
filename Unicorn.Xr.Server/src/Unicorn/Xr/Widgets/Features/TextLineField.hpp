@@ -3,13 +3,7 @@
 
 #include "TextField.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Features
+namespace Unicorn::Xr::Widgets::Features
 {
 	/*!
 		\brief A text box that binds to line of text that can write to the text if permitted.
@@ -31,15 +25,16 @@ namespace Features
 				TextLineField(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(source))
 			{
 			}
-		protected:
-			virtual void MoveCaret(TextCaret *caret, Flow::ContentDirection direction, Input::TextUnit unit) override;
 
+			virtual Utils::Text::any_text_iterator GetOffsetTextPosition
+			(
+				const Utils::Text::any_text_iterator &textPosition,
+				Flow::ContentDirection direction, Input::TextUnit unit
+			) override;
+		protected:
 			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
 			virtual void HandlePreferredSizeChanged(const Geometry::Size &oldPreferredSize, const Geometry::Size &newPreferredSize) override;
 	};
-}
-}
-}
 }
 
 #endif

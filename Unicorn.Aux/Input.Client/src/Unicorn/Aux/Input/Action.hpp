@@ -32,6 +32,9 @@ namespace Unicorn::Aux::Input
 	{
 		friend detail::ActionSetImpl;
 
+		template <typename U>
+		friend class Input::Action;
+
 		public:
 			bool operator==(const Action &rhs) const;
 			bool operator!=(const Action &rhs) const;
@@ -61,6 +64,9 @@ namespace Unicorn::Aux::Input
 
 	template <typename T>
 	using VariableAction = Action<std::shared_ptr<Variable<T>>>;
+
+	template <typename T>
+	using OutSignalAction = Action<std::shared_ptr<OutSignal<T>>>;
 
 	template <typename T>
 	using InSignalAction = Action<std::shared_ptr<InSignal<T>>>;

@@ -33,8 +33,16 @@ namespace Widgets
 			public:
 				virtual ~TextFeatureBase() = default;
 
+				virtual Utils::Text::any_text_iterator GetBeginTextPosition() = 0;
+				virtual Utils::Text::any_text_iterator GetEndTextPosition() = 0;
 				virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<Geometry::Length, 3> &spacePosition) = 0;
 				virtual boost::qvm::vec<Geometry::Length, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const = 0;
+
+				virtual Utils::Text::any_text_iterator GetOffsetTextPosition
+				(
+					const Utils::Text::any_text_iterator &textPosition,
+					Flow::ContentDirection direction, Input::TextUnit unit
+				) = 0;
 
 				// TODO: Document that this is horizontal text height and vertical text width.
 				virtual Geometry::Length GetFontSize(const Utils::Text::any_text_iterator &textPosition) const = 0;
@@ -47,8 +55,6 @@ namespace Widgets
 			protected:
 				void UpdateCarets();
 				void FixCaretsFromValueChange(size_t oldCharLength, size_t newCharLength);
-
-				virtual void MoveCaret(TextCaret *caret, Flow::ContentDirection direction, Input::TextUnit unit) = 0;
 			private:
 				std::unordered_set<TextCaret*> mCarets;
 
@@ -56,9 +62,6 @@ namespace Widgets
 				virtual void RemoveCaret(TextCaret *caret) = 0;
 				virtual void AddSelection(TextSelection *selection) = 0;
 				virtual void RemoveSelection(TextSelection *selection) = 0;
-
-				virtual Utils::Text::any_text_iterator Begin() = 0;
-				virtual Utils::Text::any_text_iterator End() = 0;
 		};
 	}
 }

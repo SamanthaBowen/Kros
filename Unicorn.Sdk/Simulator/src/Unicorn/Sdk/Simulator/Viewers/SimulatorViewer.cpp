@@ -1,15 +1,26 @@
 #include "SimulatorViewer.hpp"
 
 #include <Unicorn/Aux/Geolocation/Measurers/FixedMeasurer.hpp>
+
 #include <Unicorn/Xr/Geolocation/EarthView.hpp>
 #include <Unicorn/Xr/Geolocation/TrackedEntityMeasurer.hpp>
 
+#include <Unicorn/Xr/Input/BasicTextInputMethod.hpp>
+#include <Unicorn/Xr/Input/OisKeyboard.hpp>
+#include <Unicorn/Xr/Input/TestKeyboardBehavior.hpp>
+#include <Unicorn/Xr/Input/Actions/Text.hpp>
+
 using namespace std;
+using namespace boost::qvm;
 using namespace boost::units;
 using namespace Unicorn::Aux::Geolocation;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
+using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Input;
+using namespace Unicorn::Xr::Widgets;
+using namespace Unicorn::Xr::Widgets::Features;
 
 using namespace Unicorn::Sdk::Simulator::Controllers;
 using namespace Unicorn::Sdk::Simulator::Viewers;
@@ -29,6 +40,99 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 	mGeolocationMeasurer = make_shared<TrackedEntityMeasurer>(fixedOrigin, this);
 
 	AddChild(make_shared<EarthView>(earth, mGeolocationMeasurer));
+
+	mKeyboard = make_shared<OisKeyboard>();
+
+	mTextInputMethod =
+		make_shared<BasicTextInputMethod>
+		(
+			mKeyboard,
+			make_shared<TestKeyboardBehavior>()
+		);
+
+	mPrimaryCaretCreated = mTextInputMethod->Access(Actions::Text::PrimaryCaretCreated).get();
+
+	mTextInputMethod->Access(Actions::Text::Caret::Remove)->AddSignaledHandler
+	(
+		[](const auto &caret)
+		{
+			// TODO: caret->RemoveSelf(); ?
+		}
+	);
+
+	mTextInputMethod->Access(Actions::Text::Caret::Move)->AddSignaledHandler
+	(
+		[this](const auto &caretMove)
+		{
+			auto *caret = const_cast<TextCaret*>(caretMove.Caret.get());
+
+			if (mPrimaryCarets.count(caret))
+				caret->MoveTo(caretMove.Value);
+		}
+	);
+
+	mTextInputMethod->Access(Actions::Text::Caret::Insert)->AddSignaledHandler
+	(
+		[this](const auto &caretInsert)
+		{
+			auto *caret = const_cast<TextCaret*>(caretInsert.Caret.get());
+
+			if (mPrimaryCarets.count(caret))
+				caret->Insert(caretInsert.Value);
+		}
+	);
+
+	mTextInputMethod->Access(Actions::Text::Caret::Erase)->AddSignaledHandler
+	(
+		[this](const auto &caretErase)
+		{
+			auto *caret = const_cast<TextCaret*>(caretErase.Caret.get());
+
+			if (mPrimaryCarets.count(caret))
+				caret->Erase(caretErase.Value);
+		}
+	);
+
+	mTextInputMethod->Access(Actions::Text::Caret::StartSelection)->AddSignaledHandler
+	(
+		[this](const auto &caretStartSelection)
+		{
+			auto *caret = const_cast<TextCaret*>(caretStartSelection.Caret.get());
+
+			if (mPrimaryCarets.count(caret))
+				caret->StartAttachedSelection();
+		}
+	);
+
+	mTextInputMethod->Access(Actions::Text::Caret::StopSelection)->AddSignaledHandler
+	(
+		[this](const auto &caretStopSelection)
+		{
+			auto *caret = const_cast<TextCaret*>(caretStopSelection.Caret.get());
+
+			if (mPrimaryCarets.count(caret))
+				caret->StopAttachedSelection();
+		}
+	);
+}
+
+shared_ptr<TextCaret> SimulatorViewer::ConsiderCaret
+(
+	TextFeatureBase *target,
+	const vec<Length, 3> &relativePosition
+)
+{
+	auto caret = make_shared<TextCaret>(this, target, relativePosition);
+	const auto caretRaw = caret.get();
+
+	mPrimaryCarets.insert(caretRaw);
+
+	caretRaw->AddDestroyedHandler([this, caretRaw]() { mPrimaryCarets.erase(caretRaw); });
+
+	if (mPrimaryCaretCreated)
+		mPrimaryCaretCreated->Signal(caret);
+
+	return caret;
 }
 
 shared_ptr<Measurer> SimulatorViewer::GetGeolocationMeasurer()

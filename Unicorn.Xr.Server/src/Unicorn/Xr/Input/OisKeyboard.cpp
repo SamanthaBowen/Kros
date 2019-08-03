@@ -2,6 +2,7 @@
 
 #include <Unicorn/Aux/Input/Components/Generic.hpp>
 #include <Unicorn/Aux/Input/Components/Keyboard.hpp>
+#include <OgreRoot.h>
 #include <OISInputManager.h>
 
 #include "Unicorn/Xr/XrSession.hpp"
@@ -60,12 +61,15 @@ OisKeyboard::OisKeyboard() :
 		}
 	}
 
-	mOis->capture();
 	mOis->setEventCallback(this);
+	mOis->capture();
+	Ogre::Root::getSingleton().addFrameListener(this);
 }
 
 OisKeyboard::~OisKeyboard()
 {
+	Ogre::Root::getSingleton().removeFrameListener(this);
+
 	const auto oisInputManager = XrSession::GetInstance().GetInputManager();
 	oisInputManager->destroyInputObject(mOis);
 }
@@ -73,6 +77,13 @@ OisKeyboard::~OisKeyboard()
 void OisKeyboard::Update()
 {
 	mOis->capture();
+}
+
+bool OisKeyboard::frameStarted(const Ogre::FrameEvent& evt)
+{
+	Update();
+
+	return true;
 }
 
 bool OisKeyboard::keyPressed(const OIS::KeyEvent &arg)

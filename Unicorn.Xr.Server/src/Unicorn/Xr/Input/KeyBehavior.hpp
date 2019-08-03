@@ -9,6 +9,16 @@ namespace Unicorn::Xr::Input
 	class KeyBehavior
 	{
 		public:
+			template <typename T0, typename T1, typename T2, typename T3>
+			KeyBehavior
+			(
+				bool capsLockShifts, bool isNumPadKey,
+				T0 &&level0,
+				T1 &&level1,
+				T2 &&level2,
+				T3 &&level3
+			);
+
 			template <typename... T0, typename... T1, typename... T2, typename... T3>
 			KeyBehavior
 			(
@@ -62,6 +72,24 @@ namespace Unicorn::Xr::Input
 				std::index_sequence<I3...> is3
 			);
 	};
+
+	template<typename T0, typename T1, typename T2, typename T3>
+	inline KeyBehavior::KeyBehavior
+	(
+		bool capsLockShifts, bool isNumPadKey,
+		T0 &&level0,
+		T1 &&level1,
+		T2 &&level2,
+		T3 &&level3
+	) :
+		mCapsLockShifts(capsLockShifts),
+		mIsNumPadKey(isNumPadKey),
+		mLevel0(std::forward<T0>(level0)),
+		mLevel1(std::forward<T1>(level1)),
+		mLevel2(std::forward<T2>(level2)),
+		mLevel3(std::forward<T3>(level3))
+	{
+	}
 
 	template <typename... T0, typename... T1, typename... T2, typename... T3>
 	KeyBehavior::KeyBehavior

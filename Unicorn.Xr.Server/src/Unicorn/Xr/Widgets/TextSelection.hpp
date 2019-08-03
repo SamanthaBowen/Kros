@@ -33,6 +33,7 @@ namespace Unicorn::Xr::Widgets
 			void DeleteSelected();
 			std::array<TextCaret*, 2> GetAttachedCarets();
 			TextCaret *GetOppositeCaret(TextCaret *other);
+			const TextCaret *GetOppositeCaret(const TextCaret *other) const;
 		private:
 			boost::signals2::scoped_connection mCaret0Moved;
 			boost::signals2::scoped_connection mCaret1Moved;

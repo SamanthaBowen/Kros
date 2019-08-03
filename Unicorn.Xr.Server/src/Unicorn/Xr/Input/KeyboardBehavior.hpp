@@ -101,6 +101,16 @@ namespace Unicorn::Xr::Input
 				Utils::Text::utf8 opName,
 				Flow::ContentDirection direction
 			);
+
+			void AddCustomModifierKey
+			(
+				Aux::Input::Component<void> component,
+				Utils::Text::utf8 englishName,
+				std::optional<Utils::Text::utf8> symbolName,
+				std::unordered_map<Aux::Input::Component<void>, KeyBehavior> keys
+			);
+
+			void AddControlKey(Aux::Input::Component<void> component);
 		private:
 			std::unordered_map<Aux::Input::Component<void>, KeyBehavior> mKeys;
 	};

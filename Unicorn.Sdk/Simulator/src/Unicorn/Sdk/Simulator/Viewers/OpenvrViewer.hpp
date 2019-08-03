@@ -5,7 +5,6 @@
 #include <vector>
 
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
-#include <Unicorn/Xr/Input/TextController.hpp>
 
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "SimulatorViewer.hpp"
@@ -58,12 +57,6 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			virtual double GetArPossibleFps() override;
 			virtual double GetArActualFps() override;
 			virtual Duration GetArLatency() override;
-
-			virtual std::shared_ptr<Xr::Widgets::TextCaret> ConsiderCaret
-			(
-				Xr::Widgets::Features::TextFeatureBase *target,
-				const boost::qvm::vec<Xr::Geometry::Length, 3> &relativePosition
-			) override;
 		private:
 			std::unique_ptr<ArCameraSet> mArCameraSet;
 
@@ -88,11 +81,6 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			Ogre::Viewport *mViewportRight;
 
 			std::vector<std::unique_ptr<Openvr::OpenvrTrackedEntity>> mTrackedEntities;
-
-			public: // TODO: Make private.
-				std::shared_ptr<Xr::Input::TextController> mXrTextController;
-			private:
-				std::shared_ptr<Xr::Widgets::TextCaret> mXrCaret;
 
 			void InitializeOgre();
 

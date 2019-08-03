@@ -8,7 +8,7 @@ Controller::Controller(ControllerBuilder &&builder) :
 {
 }
 
-const any &Controller::Access(const Path<void> &path) const
+optional<reference_wrapper<const any>> Controller::TryAccess(const Path<void> &path) const
 {
 	for (Path<void> p = path; !p.empty(); p = p.parent_path())
 	{
@@ -16,5 +16,13 @@ const any &Controller::Access(const Path<void> &path) const
 			return mFields.at(p);
 	}
 
-	throw out_of_range("Controller does not have a component at path \"" + to_string(path) + "\".");
+	return nullopt;
+}
+
+const any &Controller::Access(const Path<void> &path) const
+{
+	if (const auto result = TryAccess(path))
+		return *result;
+	else
+		throw out_of_range("Controller does not have a field at path \"" + to_string(path) + "\".");
 }

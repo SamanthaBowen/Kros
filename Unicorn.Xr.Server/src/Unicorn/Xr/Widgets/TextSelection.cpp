@@ -139,6 +139,14 @@ TextCaret *TextSelection::GetOppositeCaret(TextCaret *other)
 		return mCaret0;
 }
 
+const TextCaret *TextSelection::GetOppositeCaret(const TextCaret *other) const
+{
+	if (mCaret0 == other)
+		return mCaret1;
+	else
+		return mCaret0;
+}
+
 // HACK: Having 2 copies of Update Span just for each Caret is gross. Merge them somehow.
 
 void TextSelection::UpdateSpan0(TextSelectionSpan *span, ssize_t newLineDifference)

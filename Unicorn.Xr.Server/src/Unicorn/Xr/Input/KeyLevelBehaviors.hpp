@@ -9,21 +9,23 @@
 
 #include "Unicorn/Xr/Flow/ContentDirection.hpp"
 #include "Unicorn/Xr/Widgets/TextCaret.hpp"
+#include "BasicTextInputMethod.hpp"
 
 namespace Unicorn::Xr::Input
 {
-	class TextController;
 	class KeyBehavior;
 
 	class KeyLevelBehavior
 	{
-		friend class Input::TextController;
+		friend class Input::BasicTextInputMethod;
 
 		public:
 			KeyLevelBehavior(Utils::Text::utf8 label, bool maybeClearsLevel, bool alwaysShowsLabel = false);
 			virtual ~KeyLevelBehavior() = default;
 
-			virtual void Execute(TextController &textController) const = 0;
+			virtual void Execute(BasicTextInputMethod::Context &context) const = 0;
+		protected:
+			// TODO: Forward Actions?
 		private:
 			Utils::Text::utf8 mLabel;
 			bool mMaybeClearsLevel;
@@ -36,7 +38,7 @@ namespace Unicorn::Xr::Input
 		public:
 			KeyLevelNullBehavior(Utils::Text::utf8 label);
 
-			virtual void Execute(TextController &textController) const override;
+			virtual void Execute(BasicTextInputMethod::Context &context) const override;
 	};
 
 	class KeyLevelInsertBehavior :
@@ -46,7 +48,7 @@ namespace Unicorn::Xr::Input
 			KeyLevelInsertBehavior(Utils::Text::utf8 value);
 			KeyLevelInsertBehavior(Utils::Text::utf8 label, Utils::Text::utf8 value);
 
-			virtual void Execute(TextController &textController) const override;
+			virtual void Execute(BasicTextInputMethod::Context &context) const override;
 		private:
 			Utils::Text::utf8 mValue;
 	};
@@ -57,7 +59,7 @@ namespace Unicorn::Xr::Input
 		public:
 			KeyLevelEraseBehavior(Utils::Text::utf8 label, Flow::ContentDirection direction, TextUnit unit);
 
-			virtual void Execute(TextController &textController) const override;
+			virtual void Execute(BasicTextInputMethod::Context &context) const override;
 		private:
 			Flow::ContentDirection mDirection;
 			TextUnit mUnit;
@@ -75,7 +77,7 @@ namespace Unicorn::Xr::Input
 				bool selects
 			);
 
-			virtual void Execute(TextController &textController) const override;
+			virtual void Execute(BasicTextInputMethod::Context &context) const override;
 		private:
 			Flow::ContentDirection mDirection;
 			TextUnit mUnit;
@@ -94,7 +96,7 @@ namespace Unicorn::Xr::Input
 
 			KeyLevelLevelLockBehavior(Utils::Text::utf8 label, LockType lockType);
 
-			virtual void Execute(TextController &textController) const override;
+			virtual void Execute(BasicTextInputMethod::Context &context) const override;
 		private:
 			LockType mLockType;
 	};
@@ -105,7 +107,7 @@ namespace Unicorn::Xr::Input
 		public:
 			KeyLevelLevelModifierBehavior(Utils::Text::utf8 label, uint8_t level);
 
-			virtual void Execute(TextController &textController) const override;
+			virtual void Execute(BasicTextInputMethod::Context &context) const override;
 		private:
 			uint8_t mLevel;
 	};
@@ -113,6 +115,12 @@ namespace Unicorn::Xr::Input
 	class KeyLevelCustomModifierBehavior :
 		public KeyLevelBehavior
 	{
+		friend class Input::BasicTextInputMethod;
+
+		public:
+			KeyLevelCustomModifierBehavior(Utils::Text::utf8 label, std::unordered_map<Aux::Input::Component<void>, KeyBehavior> keys);
+
+			virtual void Execute(BasicTextInputMethod::Context &context) const override;
 		private:
 			std::unordered_map<Aux::Input::Component<void>, KeyBehavior> mKeys;
 	};
@@ -120,6 +128,24 @@ namespace Unicorn::Xr::Input
 	class KeyLevelInsertModeToggleBehavior :
 		public KeyLevelBehavior
 	{
+		// TODO:
+	};
+
+	class KeyLevelCustomBehavior :
+		public KeyLevelBehavior
+	{
+		friend class Input::BasicTextInputMethod;
+
+		public:
+			KeyLevelCustomBehavior
+			(
+				Utils::Text::utf8 label,
+				std::function<void(BasicTextInputMethod::Context &context)> function
+			);
+
+			virtual void Execute(BasicTextInputMethod::Context &context) const override;
+		private:
+			std::function<void(BasicTextInputMethod::Context &context)> mFunction;
 	};
 
 	using KeyLevelBehaviorVariant =
@@ -133,7 +159,8 @@ namespace Unicorn::Xr::Input
 			KeyLevelLevelLockBehavior,
 			KeyLevelLevelModifierBehavior,
 			KeyLevelCustomModifierBehavior,
-			KeyLevelInsertModeToggleBehavior
+			// TODO: KeyLevelInsertModeToggleBehavior,
+			KeyLevelCustomBehavior
 		>;
 }
 

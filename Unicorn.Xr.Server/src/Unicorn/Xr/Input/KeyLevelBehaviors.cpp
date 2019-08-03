@@ -1,8 +1,9 @@
 #include "KeyLevelBehaviors.hpp"
 
-#include "TextController.hpp"
+#include "BasicTextInputMethod.hpp"
 
 using namespace std;
+using namespace Unicorn::Aux::Input;
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Input;
@@ -19,7 +20,7 @@ KeyLevelNullBehavior::KeyLevelNullBehavior(utf8 label) :
 {
 }
 
-void KeyLevelNullBehavior::Execute(TextController &textController) const
+void KeyLevelNullBehavior::Execute(BasicTextInputMethod::Context &context) const
 {
 }
 
@@ -34,17 +35,17 @@ KeyLevelInsertBehavior::KeyLevelInsertBehavior(utf8 label, utf8 value) :
 {
 }
 
-void KeyLevelInsertBehavior::Execute(TextController &textController) const
+void KeyLevelInsertBehavior::Execute(BasicTextInputMethod::Context &context) const
 {
-	auto caret = textController.GetCaret();
+	auto caret = context.GetCaret();
 
 	if (auto selection = caret->GetAttachedSelection())
 	{
-		selection->DeleteSelected();
-		caret->StopAttachedSelection();
+		context.CaretErase(selection->GetOppositeCaret(caret.get())->GetTextPosition());
+		context.CaretStopSelection();
 	}
 
-	caret->Insert(mValue);
+	context.CaretInsert(mValue);
 }
 
 KeyLevelEraseBehavior::KeyLevelEraseBehavior(utf8 label, ContentDirection direction, TextUnit unit) :
@@ -54,17 +55,17 @@ KeyLevelEraseBehavior::KeyLevelEraseBehavior(utf8 label, ContentDirection direct
 {
 }
 
-void KeyLevelEraseBehavior::Execute(TextController &textController) const
+void KeyLevelEraseBehavior::Execute(BasicTextInputMethod::Context &context) const
 {
-	auto caret = textController.GetCaret();
+	auto caret = context.GetCaret();
 
 	if (auto selection = caret->GetAttachedSelection())
 	{
-		selection->DeleteSelected();
-		caret->StopAttachedSelection();
+		context.CaretErase(selection->GetOppositeCaret(caret.get())->GetTextPosition());
+		context.CaretStopSelection();
 	}
 	else
-		caret->Delete(mDirection, mUnit);
+		context.CaretErase(caret->GetOffsetTextPosition(mDirection, mUnit));
 }
 
 KeyLevelMoveBehavior::KeyLevelMoveBehavior
@@ -81,16 +82,16 @@ KeyLevelMoveBehavior::KeyLevelMoveBehavior
 {
 }
 
-void KeyLevelMoveBehavior::Execute(TextController &textController) const
+void KeyLevelMoveBehavior::Execute(BasicTextInputMethod::Context &context) const
 {
-	auto caret = textController.GetCaret();
+	auto caret = context.GetCaret();
 
 	if (mSelects)
-		caret->StartAttachedSelection();
+		context.CaretStartSelection();
 	else
-		caret->StopAttachedSelection();
+		context.CaretStopSelection();
 
-	caret->Move(mDirection, mUnit);
+	context.CaretMove(caret->GetOffsetTextPosition(mDirection, mUnit));
 }
 
 KeyLevelLevelLockBehavior::KeyLevelLevelLockBehavior(utf8 label, LockType lockType) :
@@ -99,15 +100,15 @@ KeyLevelLevelLockBehavior::KeyLevelLevelLockBehavior(utf8 label, LockType lockTy
 {
 }
 
-void KeyLevelLevelLockBehavior::Execute(TextController &textController) const
+void KeyLevelLevelLockBehavior::Execute(BasicTextInputMethod::Context &context) const
 {
 	switch (mLockType)
 	{
 		case LockType::Caps:
-			textController.InvertIsCapsLocked();
+			context.InvertIsCapsLocked();
 			break;
 		case LockType::Num:
-			textController.InvertIsNumLocked();
+			context.InvertIsNumLocked();
 			break;
 	}
 }
@@ -118,7 +119,36 @@ KeyLevelLevelModifierBehavior::KeyLevelLevelModifierBehavior(utf8 label, uint8_t
 {
 }
 
-void KeyLevelLevelModifierBehavior::Execute(TextController &textController) const
+void KeyLevelLevelModifierBehavior::Execute(BasicTextInputMethod::Context &context) const
 {
-	textController.InvertLevel(mLevel);
+	context.InvertLevel(mLevel);
+}
+
+KeyLevelCustomModifierBehavior::KeyLevelCustomModifierBehavior
+(
+	utf8 label,
+	unordered_map<Component<void>, KeyBehavior> keys
+) :
+	KeyLevelBehavior(move(label), true, true),
+	mKeys(move(keys))
+{
+}
+
+void KeyLevelCustomModifierBehavior::Execute(BasicTextInputMethod::Context &context) const
+{
+	context.SetCustomModifier(this);
+}
+
+KeyLevelCustomBehavior::KeyLevelCustomBehavior
+(
+	utf8 label, function<void(BasicTextInputMethod::Context &context)> function
+) :
+	KeyLevelBehavior(move(label), true, true),
+	mFunction(move(function))
+{
+}
+
+void KeyLevelCustomBehavior::Execute(BasicTextInputMethod::Context &context) const
+{
+	mFunction(context);
 }

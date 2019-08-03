@@ -129,7 +129,7 @@ KeyLevelCustomModifierBehavior::KeyLevelCustomModifierBehavior
 	utf8 label,
 	unordered_map<Component<void>, KeyBehavior> keys
 ) :
-	KeyLevelBehavior(move(label), true, true),
+	KeyLevelBehavior(move(label), false, true),
 	mKeys(move(keys))
 {
 }

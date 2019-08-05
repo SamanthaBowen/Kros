@@ -225,19 +225,13 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	superspace->AddWidget(keyboard);
 	keyboard->SetPose(0.0*m, 0.0*m, -0.75*m);
 
-	// TODO: Reincorporate virtual keyboard.
-	/*
-	if (auto viewerS = dynamic_cast<DesktopViewer*>(viewer))
+	if (auto viewerS = dynamic_cast<SimulatorViewer*>(viewer))
 	{
-		viewerS->mXrTextController =
-			make_shared<TextController>(keyboard, make_shared<TestKeyboardBehavior>());
+		viewerS->AddTextInputMethod
+		(
+			make_shared<BasicTextInputMethod>(keyboard, make_shared<TestKeyboardBehavior>())
+		);
 	}
-	else if (auto viewerOvr = dynamic_cast<OpenvrViewer*>(viewer))
-	{
-		viewerOvr->mXrTextController =
-			make_shared<TextController>(keyboard, make_shared<TestKeyboardBehavior>());
-	}
-	*/
 
 	/*
 	utf8 text =

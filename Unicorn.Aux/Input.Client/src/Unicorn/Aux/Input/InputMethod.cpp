@@ -1,6 +1,7 @@
 #include "InputMethod.hpp"
 
 using namespace std;
+using namespace boost::adaptors;
 using namespace Unicorn::Aux::Input;
 
 InputMethod::InputMethod(InputMethodBuilder &&builder) :
@@ -22,4 +23,9 @@ const any &InputMethod::Access(Action<void> action) const
 		return *result;
 	else
 		throw out_of_range("Input Method does not have a field for action \"" + to_string(action) + "\".");
+}
+
+InputMethod::FieldKeys InputMethod::GetActions() const
+{
+	return mFields | map_keys;
 }

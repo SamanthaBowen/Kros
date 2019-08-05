@@ -8,6 +8,8 @@
 
 #include <Unicorn/Aux/Geolocation/Measurer.hpp>
 #include <Unicorn/Aux/Input/InputMethod.hpp>
+#include <Unicorn/Aux/Input/MultiInputMethod.hpp>
+
 #include <Unicorn/Xr/Viewer.hpp>
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 
@@ -41,6 +43,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			) override;
 
 			std::shared_ptr<Aux::Geolocation::Measurer> GetGeolocationMeasurer();
+
+			void AddTextInputMethod(std::shared_ptr<Aux::Input::InputMethod> inputMethod);
 		protected:
 			static
 			std::unique_ptr<Controllers::RemoteSkeletonController>
@@ -51,7 +55,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			std::shared_ptr<Aux::Geolocation::Measurer> mGeolocationMeasurer;
 			std::shared_ptr<Xr::Input::OisKeyboard> mKeyboard;
-			std::shared_ptr<Aux::Input::InputMethod> mTextInputMethod;
+			std::shared_ptr<Aux::Input::MultiInputMethod> mTextInputMethod;
 		private:
 			std::unordered_set<Xr::Widgets::TextCaret *> mPrimaryCarets;
 

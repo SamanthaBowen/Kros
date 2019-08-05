@@ -5,6 +5,8 @@
 #include <optional>
 #include <unordered_map>
 
+#include <boost/range/adaptor/map.hpp>
+
 #include <Unicorn/Utils/Casts.hpp>
 
 #include "Action.hpp"
@@ -15,6 +17,9 @@ namespace Unicorn::Aux::Input
 	class InputMethod
 	{
 		public:
+			using FieldKeys =
+				decltype(std::declval<std::unordered_map<Action<void>, std::any>>() | boost::adaptors::map_keys);
+
 			std::optional<std::reference_wrapper<const std::any>> TryAccess(Action<void> action) const;
 			const std::any &Access(Action<void> action) const;
 
@@ -23,12 +28,16 @@ namespace Unicorn::Aux::Input
 
 			template <typename T>
 			const T &Access(Action<T> action) const;
+
+			FieldKeys GetActions() const;
 		protected:
 			class InputMethodBuilder
 			{
 				friend InputMethod;
 
 				public:
+					// TODO: AddFields(ActionSet);
+
 					template <typename T>
 					InputMethodBuilder &AddFieldUnchecked(Action<void> path, T field) &;
 					template <typename T>

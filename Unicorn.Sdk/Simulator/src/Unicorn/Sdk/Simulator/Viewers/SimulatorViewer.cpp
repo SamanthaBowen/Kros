@@ -4,7 +4,6 @@
 
 #include <Unicorn/Xr/Geolocation/EarthView.hpp>
 #include <Unicorn/Xr/Geolocation/TrackedEntityMeasurer.hpp>
-
 #include <Unicorn/Xr/Input/BasicTextInputMethod.hpp>
 #include <Unicorn/Xr/Input/OisKeyboard.hpp>
 #include <Unicorn/Xr/Input/TestKeyboardBehavior.hpp>
@@ -14,6 +13,7 @@ using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
 using namespace Unicorn::Aux::Geolocation;
+using namespace Unicorn::Aux::Input;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
@@ -31,7 +31,20 @@ SimulatorViewer::SimulatorViewer(Earth *earth) :
 }
 
 SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
-	Viewer(name)
+	Viewer(name),
+	mTextInputMethod
+	(
+		make_shared<MultiInputMethod>
+		(
+			Actions::Text::PrimaryCaretCreated,
+			Actions::Text::Caret::Remove,
+			Actions::Text::Caret::Move,
+			Actions::Text::Caret::Insert,
+			Actions::Text::Caret::Erase,
+			Actions::Text::Caret::StartSelection,
+			Actions::Text::Caret::StopSelection
+		)
+	)
 {
 	// Nintendo NY (10 Rockefeller Plaza, New York, NY 10020)
 	const auto geoNyNintendo = Wgs(40.758077*degree::degrees, -73.979443*degree::degrees);
@@ -43,12 +56,14 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 
 	mKeyboard = make_shared<OisKeyboard>();
 
-	mTextInputMethod =
+	AddTextInputMethod
+	(
 		make_shared<BasicTextInputMethod>
 		(
 			mKeyboard,
 			make_shared<TestKeyboardBehavior>()
-		);
+		)
+	);
 
 	mPrimaryCaretCreated = mTextInputMethod->Access(Actions::Text::PrimaryCaretCreated).get();
 
@@ -138,6 +153,11 @@ shared_ptr<TextCaret> SimulatorViewer::ConsiderCaret
 shared_ptr<Measurer> SimulatorViewer::GetGeolocationMeasurer()
 {
 	return mGeolocationMeasurer;
+}
+
+void SimulatorViewer::AddTextInputMethod(shared_ptr<InputMethod> inputMethod)
+{
+	mTextInputMethod->AddInputMethod(move(inputMethod));
 }
 
 unique_ptr<RemoteSkeletonController> SimulatorViewer::CreateSkeletonController(const RemoteSkeletonAuthority &remoteSkeletonAuthority)

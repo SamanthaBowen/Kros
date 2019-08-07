@@ -94,51 +94,6 @@ void KeyLevelMoveBehavior::Execute(BasicTextInputMethod::Context &context) const
 	context.CaretMove(caret->GetOffsetTextPosition(mDirection, mUnit));
 }
 
-KeyLevelLevelLockBehavior::KeyLevelLevelLockBehavior(utf8 label, LockType lockType) :
-	KeyLevelBehavior(label, false),
-	mLockType(lockType)
-{
-}
-
-void KeyLevelLevelLockBehavior::Execute(BasicTextInputMethod::Context &context) const
-{
-	switch (mLockType)
-	{
-		case LockType::Caps:
-			context.InvertIsCapsLocked();
-			break;
-		case LockType::Num:
-			context.InvertIsNumLocked();
-			break;
-	}
-}
-
-KeyLevelLevelModifierBehavior::KeyLevelLevelModifierBehavior(utf8 label, uint8_t level) :
-	KeyLevelBehavior(label, false),
-	mLevel(level)
-{
-}
-
-void KeyLevelLevelModifierBehavior::Execute(BasicTextInputMethod::Context &context) const
-{
-	context.InvertLevel(mLevel);
-}
-
-KeyLevelCustomModifierBehavior::KeyLevelCustomModifierBehavior
-(
-	utf8 label,
-	unordered_map<Component<void>, KeyBehavior> keys
-) :
-	KeyLevelBehavior(move(label), false, true),
-	mKeys(move(keys))
-{
-}
-
-void KeyLevelCustomModifierBehavior::Execute(BasicTextInputMethod::Context &context) const
-{
-	context.SetCustomModifier(this);
-}
-
 KeyLevelCustomBehavior::KeyLevelCustomBehavior
 (
 	utf8 label, function<void(BasicTextInputMethod::Context &context)> function

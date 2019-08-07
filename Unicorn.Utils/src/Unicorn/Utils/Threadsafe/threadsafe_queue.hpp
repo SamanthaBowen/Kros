@@ -51,30 +51,11 @@ namespace Unicorn::Utils::Threadsafe
 					{
 					}
 
-					bool empty() const
-					{
-						return mInternal->empty();
-					}
-
-					size_t size() const
-					{
-						return mInternal->size();
-					}
-
-					const value_type &front() const
-					{
-						return mInternal->front();
-					}
-
-					const value_type &back() const
-					{
-						return mInternal->back();
-					}
-
-					size_type count(const value_type &value) const
-					{
-						return mInternal->count(value);
-					}
+					bool empty() const;
+					size_type size() const;
+					const value_type &front() const;
+					const value_type &back() const;
+					size_type count(const value_type &value) const;
 			};
 
 			class mutable_view
@@ -97,40 +78,15 @@ namespace Unicorn::Utils::Threadsafe
 					{
 					}
 
-					bool empty() const
-					{
-						return mInternal->empty();
-					}
+					void swap(std::queue<T, Container> &other);
 
-					void clear()
-					{
-						mInternal->clear();
-					}
-
-					size_t size() const
-					{
-						return mInternal->size();
-					}
-
-					const value_type &front() const
-					{
-						return mInternal->front();
-					}
-
-					const value_type &back() const
-					{
-						return mInternal->back();
-					}
-
-					value_type &front()
-					{
-						return mInternal->front();
-					}
-
-					value_type &back()
-					{
-						return mInternal->back();
-					}
+					bool empty() const;
+					void clear();
+					size_t size() const;
+					const value_type &front() const;
+					const value_type &back() const;
+					value_type &front();
+					value_type &back();
 
 					size_type count(const value_type &value) const
 					{
@@ -166,15 +122,10 @@ namespace Unicorn::Utils::Threadsafe
 					}
 			};
 
-			const_view make_const_view() const
-			{
-				return const_view(*this);
-			}
+			void swap(std::queue<T, Container> &other);
 
-			mutable_view make_mutable_view()
-			{
-				return mutable_view(*this);
-			}
+			const_view make_const_view() const;
+			mutable_view make_mutable_view();
 
 			bool empty() const
 			{
@@ -239,6 +190,118 @@ namespace Unicorn::Utils::Threadsafe
 				}
 			}
 	};
+
+	template <typename T, typename Container>
+	inline bool threadsafe_queue<T, Container>::const_view::empty() const
+	{
+		return mInternal->empty();
+	}
+
+	template <typename T, typename Container>
+	inline
+	typename threadsafe_queue<T, Container>::size_type
+	threadsafe_queue<T, Container>::const_view::size() const
+	{
+		return mInternal->size();
+	}
+
+	template <typename T, typename Container>
+	inline
+	const typename threadsafe_queue<T, Container>::value_type &
+	threadsafe_queue<T, Container>::const_view::front() const
+	{
+		return mInternal->front();
+	}
+
+	template <typename T, typename Container>
+	inline
+	const typename threadsafe_queue<T, Container>::value_type &
+	threadsafe_queue<T, Container>::const_view::back() const
+	{
+		return mInternal->back();
+	}
+
+	template <typename T, typename Container>
+	inline
+	typename threadsafe_queue<T, Container>::size_type
+	threadsafe_queue<T, Container>::const_view::count(const value_type &value) const
+	{
+		return mInternal->count(value);
+	}
+
+	template <typename T, typename Container>
+	inline void threadsafe_queue<T, Container>::mutable_view::swap(std::queue<T, Container> &other)
+	{
+		return mInternal->swap(other);
+	}
+
+	template <typename T, typename Container>
+	inline bool threadsafe_queue<T, Container>::mutable_view::empty() const
+	{
+		return mInternal->empty();
+	}
+
+	template <typename T, typename Container>
+	inline void threadsafe_queue<T, Container>::mutable_view::clear()
+	{
+		mInternal->clear();
+	}
+
+	template <typename T, typename Container>
+	inline size_t threadsafe_queue<T, Container>::mutable_view::size() const
+	{
+		return mInternal->size();
+	}
+
+	template <typename T, typename Container>
+	inline
+	const typename threadsafe_queue<T, Container>::value_type &
+	threadsafe_queue<T, Container>::mutable_view::front() const
+	{
+		return mInternal->front();
+	}
+
+	template <typename T, typename Container>
+	inline
+	const typename threadsafe_queue<T, Container>::value_type &
+	threadsafe_queue<T, Container>::mutable_view::back() const
+	{
+		return mInternal->back();
+	}
+
+	template <typename T, typename Container>
+	inline
+	typename threadsafe_queue<T, Container>::value_type &
+	threadsafe_queue<T, Container>::mutable_view::front()
+	{
+		return mInternal->front();
+	}
+
+	template <typename T, typename Container>
+	inline
+	typename threadsafe_queue<T, Container>::value_type &
+	threadsafe_queue<T, Container>::mutable_view::back()
+	{
+		return mInternal->back();
+	}
+
+	template <typename T, typename Container>
+	inline void threadsafe_queue<T, Container>::swap(std::queue<T, Container> &other)
+	{
+		make_mutable_view().swap(other);
+	}
+
+	template <typename T, typename Container>
+	inline typename threadsafe_queue<T, Container>::const_view threadsafe_queue<T, Container>::make_const_view() const
+	{
+		return const_view(*this);
+	}
+
+	template <typename T, typename Container>
+	inline typename threadsafe_queue<T, Container>::mutable_view threadsafe_queue<T, Container>::make_mutable_view()
+	{
+		return mutable_view(*this);
+	}
 }
 
 #endif

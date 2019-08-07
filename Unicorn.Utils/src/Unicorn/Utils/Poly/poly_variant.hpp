@@ -13,6 +13,7 @@ namespace Unicorn::Utils
 	}
 
 	// TODO: Maybe allow empty variants under the correct circumstances (e.g. std::monostate_t as a variant option).
+	// TODO: Deduce common base?
 
 	/*!
 		\brief Similar to `std::variant`, but where all options must inherit from a common base.

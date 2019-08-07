@@ -6,10 +6,14 @@
 #include <Unicorn/Aux/Input/Access.hpp>
 #include <Unicorn/Aux/Input/Components/Generic.hpp>
 
+#include "Unicorn/Xr/XrSession.hpp"
+
 #include "KeyboardBehavior.hpp"
 #include "Actions/Text.hpp"
 
 using namespace std;
+using namespace std::chrono;
+using namespace std::chrono_literals;
 using namespace std::placeholders;
 
 using namespace Unicorn::Utils;
@@ -53,13 +57,76 @@ void BasicTextInputMethod::Context::CaretErase(any_text_iterator textPosition)
 void BasicTextInputMethod::Context::CaretStartSelection() { mOwner->CaretStartSelection(); }
 void BasicTextInputMethod::Context::CaretStopSelection() { mOwner->CaretStopSelection(); }
 
-void BasicTextInputMethod::Context::InvertLevel(uint8_t level) { mOwner->InvertLevel(level); }
+uint8_t BasicTextInputMethod::Context::GetLevel() const { return mOwner->GetLevel(); }
+
+void BasicTextInputMethod::Context::AddLevelSet(uint8_t level)
+{
+	auto &countByLevelShiftSticky = mOwner->mCountByLevelShiftSticky;
+	auto &countByLevelShift = mOwner->mCountByLevelShift;
+
+	for (uint8_t levelShift = 0; (level >> levelShift) != 0; ++levelShift)
+	{
+		if (level & (1 << levelShift))
+		{
+			if (countByLevelShift.size() <= levelShift)
+			{
+				countByLevelShift.resize(levelShift + 1, 0);
+				countByLevelShiftSticky.resize(levelShift + 1, 0);
+			}
+
+			++countByLevelShiftSticky[levelShift];
+			if (countByLevelShift[levelShift]++ == 0)
+				mOwner->InvertLevel(1 << levelShift);
+		}
+	}
+}
+
+void BasicTextInputMethod::Context::RemoveLevelSet(uint8_t level)
+{
+	const auto &countByLevelShiftSticky = mOwner->mCountByLevelShiftSticky;
+	auto &countByLevelShift = mOwner->mCountByLevelShift;
+
+	for (uint8_t levelShift = 0; (level >> levelShift) != 0; ++levelShift)
+	{
+		if (level & (1 << levelShift))
+		{
+			if (--countByLevelShift[levelShift] == 0)
+			{
+				if (!countByLevelShiftSticky[levelShift])
+					mOwner->InvertLevel(1 << levelShift);
+			}
+		}
+	}
+}
+
+void BasicTextInputMethod::Context::ResetModifiers()
+{
+	auto &countByLevelShiftSticky = mOwner->mCountByLevelShiftSticky;
+	const auto &countByLevelShift = mOwner->mCountByLevelShift;
+	auto &level = mOwner->mLevel;
+
+	fill(countByLevelShiftSticky.begin(), countByLevelShiftSticky.end(), 0);
+
+	level = 0;
+
+	for (uint8_t levelShift = 0; levelShift < countByLevelShift.size(); ++levelShift)
+	{
+		if (countByLevelShift[levelShift])
+			level = level | (1 << levelShift);
+	}
+
+	SetCustomModifier(nullptr);
+}
+
+bool BasicTextInputMethod::Context::GetIsCapsLocked() const { return mOwner->GetIsCapsLocked(); }
 void BasicTextInputMethod::Context::InvertIsCapsLocked() { mOwner->InvertIsCapsLocked(); }
+
+bool BasicTextInputMethod::Context::GetIsNumLocked() const { return mOwner->GetIsNumLocked(); }
 void BasicTextInputMethod::Context::InvertIsNumLocked() { mOwner->InvertIsNumLocked(); }
 
-void BasicTextInputMethod::Context::SetCustomModifier(const KeyLevelCustomModifierBehavior *modifier)
+void BasicTextInputMethod::Context::SetCustomModifier(const CustomModifierKeyBehavior *modifier)
 {
-	mOwner->mCustomModifer = modifier;
+	mOwner->mCustomModifier = modifier;
 }
 
 BasicTextInputMethod::BasicTextInputMethod
@@ -80,7 +147,7 @@ BasicTextInputMethod::BasicTextInputMethod
 	),
 	mKeyboard(move(keyboard)),
 	mBehavior(move(behavior)),
-	mCustomModifer(nullptr),
+	mCustomModifier(nullptr),
 	mLevel(0),
 	mIsCapsLocked(false),
 	mIsNumLocked(false)
@@ -89,7 +156,7 @@ BasicTextInputMethod::BasicTextInputMethod
 	{
 		auto state = mKeyboard->Access(key.first / Generic::Click);
 
-		state->AddValueChangedHandler(bind(&BasicTextInputMethod::HandleKeyIsPressedChanged, this, key.first, _1, _2));
+		state->AddValueChangedHandler(bind(&BasicTextInputMethod::HandleKeyIsClickedChanged, this, key.first, _1, _2));
 	}
 
 	mCaretMove =
@@ -110,6 +177,42 @@ BasicTextInputMethod::BasicTextInputMethod
 	mPrimaryCaretCreatedConnection =
 		Access<shared_ptr<SimpleSignal<shared_ptr<const TextCaret>>>>(Actions::Text::PrimaryCaretCreated)->
 		AddSignaledHandler([this](const auto &caret) { SetCaret(caret); });
+
+	mHoldDelay = 500ms;
+	mRepeatPeriod = 100ms;
+
+	mUiTickHandler = bind(&BasicTextInputMethod::HandleUiTick, this);
+	XrSession::GetInstance().BeginInvokeOnUiThread(mUiTickHandler);
+}
+
+uint8_t BasicTextInputMethod::GetLevel() const
+{
+	return mLevel;
+}
+
+void BasicTextInputMethod::InvertLevel(uint8_t level)
+{
+	mLevel = mLevel xor level;
+}
+
+bool BasicTextInputMethod::GetIsCapsLocked() const
+{
+	return mIsCapsLocked;
+}
+
+void BasicTextInputMethod::InvertIsCapsLocked()
+{
+	mIsCapsLocked = !mIsCapsLocked;
+}
+
+bool BasicTextInputMethod::GetIsNumLocked() const
+{
+	return mIsNumLocked;
+}
+
+void BasicTextInputMethod::InvertIsNumLocked()
+{
+	mIsNumLocked = !mIsNumLocked;
 }
 
 shared_ptr<const TextCaret> BasicTextInputMethod::GetCaret()
@@ -152,62 +255,61 @@ void BasicTextInputMethod::CaretStopSelection()
 		mCaretStopSelection->Signal({ mCaret });
 }
 
-void BasicTextInputMethod::InvertLevel(uint8_t level)
+namespace
 {
-	mLevel = mLevel xor level;
+	const KeyBehavior *GetKeyBehavior
+	(
+		const KeyboardBehavior &keyboard, Component<void> key,
+		const CustomModifierKeyBehavior *customModifier
+	)
+	{
+		if (keyboard.GetKeys().count(key))
+		{
+			const auto &original = keyboard[key];
+
+			if (original.GetIsModifier())
+				return &original;
+			else if (customModifier and customModifier->GetKeys().count(key))
+				return &(customModifier->GetKeys().at(key));
+			else
+				return &original;
+		}
+		else if (customModifier and customModifier->GetKeys().count(key))
+			return &(customModifier->GetKeys().at(key));
+		else
+			return nullptr;
+	}
 }
 
-void BasicTextInputMethod::InvertIsCapsLocked()
-{
-	mIsCapsLocked = !mIsCapsLocked;
-}
-
-void BasicTextInputMethod::InvertIsNumLocked()
-{
-	mIsNumLocked = !mIsNumLocked;
-}
-
-void BasicTextInputMethod::HandleKeyIsPressedChanged(Component<void> key, bool oldIsPressed, bool newIsPressed)
+void BasicTextInputMethod::HandleKeyIsClickedChanged
+(
+	Component<void> key, bool oldIsClicked, bool newIsClicked
+)
 {
 	// TODO: How to handle repeats?
 
 	if (mCaret)
 	{
-		if (!oldIsPressed and newIsPressed)
+		if (oldIsClicked != newIsClicked)
 		{
-			if
-			(
-				mCustomModifer ?
-					mCustomModifer->mKeys.count(key) :
-					mBehavior->GetKeys().count(key)
-			)
+			if (const auto keyBehavior = GetKeyBehavior(*mBehavior, key, mCustomModifier))
 			{
-				const auto &keyBehavior =
-					mCustomModifer ? mCustomModifer->mKeys.at(key) : (*mBehavior)[key];
-
-				auto level = mLevel;
-
-				if (mIsCapsLocked and keyBehavior.GetCapsLockShifts())
-					level = level xor 1;
-				if (mIsNumLocked and keyBehavior.GetIsNumPadKey())
-					level = level | 2;
-
-				const auto &keyLevelBehavior = keyBehavior[level];
-
 				Context context(this);
 
-				keyLevelBehavior.Execute(context);
-
-				if (keyLevelBehavior.mMaybeClearsLevel)
-				{
-					mLevel = 0;
-					mCustomModifer = nullptr;
-				}
+				if (!oldIsClicked and newIsClicked)
+					keyBehavior->HandleClicked(context);
+				else if (oldIsClicked and !newIsClicked)
+					keyBehavior->HandleUnclicked(context);
 			}
 			else
 				cout << "Keyboard Behavior does not support " << key.GetInfo().Name << " key." << endl;
 		}
-
-		// TODO: Shift, AltGr, and Custom Release?
 	}
+}
+
+void BasicTextInputMethod::HandleUiTick()
+{
+	// TODO: Key Repeat
+
+	XrSession::GetInstance().BeginInvokeOnUiThread(mUiTickHandler);
 }

@@ -2,15 +2,32 @@
 #define Unicorn_Xr_Input_KeyBehavior
 
 #include <tuple>
+
 #include "KeyLevelBehaviors.hpp"
+#include "BasicTextInputMethod.hpp"
 
 namespace Unicorn::Xr::Input
 {
 	class KeyBehavior
 	{
 		public:
+			virtual ~KeyBehavior() = default;
+
+			bool GetIsModifier() const;
+			virtual void HandleClicked(BasicTextInputMethod::Context &context) const = 0;
+			virtual void HandleUnclicked(BasicTextInputMethod::Context &context) const = 0;
+		protected:
+			KeyBehavior(bool isModifier);
+		private:
+			bool mIsModifier;
+	};
+
+	class NormalKeyBehavior :
+		public KeyBehavior
+	{
+		public:
 			template <typename T0, typename T1, typename T2, typename T3>
-			KeyBehavior
+			NormalKeyBehavior
 			(
 				bool capsLockShifts, bool isNumPadKey,
 				T0 &&level0,
@@ -20,7 +37,7 @@ namespace Unicorn::Xr::Input
 			);
 
 			template <typename... T0, typename... T1, typename... T2, typename... T3>
-			KeyBehavior
+			NormalKeyBehavior
 			(
 				bool capsLockShifts,
 				bool isNumPadKey,
@@ -29,6 +46,9 @@ namespace Unicorn::Xr::Input
 				std::tuple<T2...> level2Args,
 				std::tuple<T3...> level3Args
 			);
+
+			virtual void HandleClicked(BasicTextInputMethod::Context &context) const override;
+			virtual void HandleUnclicked(BasicTextInputMethod::Context &context) const override;
 
 			constexpr bool GetCapsLockShifts() const;
 			constexpr bool GetIsNumPadKey() const;
@@ -58,7 +78,7 @@ namespace Unicorn::Xr::Input
 				size_t... I2,
 				size_t... I3
 			>
-			KeyBehavior
+			NormalKeyBehavior
 			(
 				bool capsLockShifts,
 				bool isNumPadKey,
@@ -73,8 +93,91 @@ namespace Unicorn::Xr::Input
 			);
 	};
 
+	class LevelModifierKeyBehavior :
+		public KeyBehavior
+	{
+		public:
+			LevelModifierKeyBehavior(Utils::Text::utf8 name, uint8_t level);
+
+			virtual void HandleClicked(BasicTextInputMethod::Context &context) const override;
+			virtual void HandleUnclicked(BasicTextInputMethod::Context &context) const override;
+		private:
+			Utils::Text::utf8 mName;
+			uint8_t mLevel;
+	};
+
+	class LevelLockKeyBehavior :
+		public KeyBehavior
+	{
+		public:
+			enum class LockType
+			{
+				Caps,
+				Num
+			};
+
+			LevelLockKeyBehavior(Utils::Text::utf8 name, LockType lockType);
+
+			virtual void HandleClicked(BasicTextInputMethod::Context &context) const override;
+			virtual void HandleUnclicked(BasicTextInputMethod::Context &context) const override;
+		private:
+			Utils::Text::utf8 mName;
+			LockType mLockType;
+	};
+
+	// TODO: Switch to SpecialModifier and have command sequences be stored in KeyboardBehavior.
+	class CustomModifierKeyBehavior :
+		public KeyBehavior
+	{
+		friend class Input::BasicTextInputMethod;
+
+		public:
+			CustomModifierKeyBehavior(Utils::Text::utf8 name, std::unordered_map<Aux::Input::Component<void>, NormalKeyBehavior> keys);
+
+			virtual void HandleClicked(BasicTextInputMethod::Context &context) const override;
+			virtual void HandleUnclicked(BasicTextInputMethod::Context &context) const override;
+
+			const std::unordered_map<Aux::Input::Component<void>, NormalKeyBehavior> &GetKeys() const;
+		private:
+			Utils::Text::utf8 mName;
+			std::unordered_map<Aux::Input::Component<void>, NormalKeyBehavior> mKeys;
+	};
+
+	class NullKeyBehavior :
+		public KeyBehavior
+	{
+		friend class Input::BasicTextInputMethod;
+
+		public:
+			NullKeyBehavior();
+
+			virtual void HandleClicked(BasicTextInputMethod::Context &context) const override;
+			virtual void HandleUnclicked(BasicTextInputMethod::Context &context) const override;
+	};
+
+	using KeyBehaviorVariant =
+		Utils::poly_variant
+		<
+			KeyBehavior,
+			NormalKeyBehavior,
+			LevelModifierKeyBehavior,
+			LevelLockKeyBehavior,
+			CustomModifierKeyBehavior,
+			NullKeyBehavior
+		>;
+
+	inline KeyBehavior::KeyBehavior(bool isModifier) :
+		mIsModifier(isModifier)
+	{
+	}
+
+	inline bool KeyBehavior::GetIsModifier() const
+	{
+		return mIsModifier;
+	}
+
 	template<typename T0, typename T1, typename T2, typename T3>
-	inline KeyBehavior::KeyBehavior
+	inline NormalKeyBehavior::NormalKeyBehavior
 	(
 		bool capsLockShifts, bool isNumPadKey,
 		T0 &&level0,
@@ -82,6 +185,7 @@ namespace Unicorn::Xr::Input
 		T2 &&level2,
 		T3 &&level3
 	) :
+		KeyBehavior(false),
 		mCapsLockShifts(capsLockShifts),
 		mIsNumPadKey(isNumPadKey),
 		mLevel0(std::forward<T0>(level0)),
@@ -92,7 +196,7 @@ namespace Unicorn::Xr::Input
 	}
 
 	template <typename... T0, typename... T1, typename... T2, typename... T3>
-	KeyBehavior::KeyBehavior
+	inline NormalKeyBehavior::NormalKeyBehavior
 	(
 		bool capsLockShifts,
 		bool isNumPadKey,
@@ -101,7 +205,7 @@ namespace Unicorn::Xr::Input
 		std::tuple<T2...> level2Args,
 		std::tuple<T3...> level3Args
 	) :
-		KeyBehavior
+		NormalKeyBehavior
 		(
 			capsLockShifts,
 			isNumPadKey,
@@ -128,7 +232,7 @@ namespace Unicorn::Xr::Input
 		size_t... I2,
 		size_t... I3
 	>
-	KeyBehavior::KeyBehavior
+	inline NormalKeyBehavior::NormalKeyBehavior
 	(
 		bool capsLockShifts,
 		bool isNumPadKey,
@@ -141,6 +245,7 @@ namespace Unicorn::Xr::Input
 		std::index_sequence<I2...> is2,
 		std::index_sequence<I3...> is3
 	) :
+		KeyBehavior(false),
 		mCapsLockShifts(capsLockShifts),
 		mIsNumPadKey(isNumPadKey),
 		mLevel0(std::get<I0>(level0Args)...),
@@ -150,37 +255,37 @@ namespace Unicorn::Xr::Input
 	{
 	}
 
-	constexpr bool KeyBehavior::GetCapsLockShifts() const
+	inline constexpr bool NormalKeyBehavior::GetCapsLockShifts() const
 	{
 		return mCapsLockShifts;
 	}
 
-	constexpr bool KeyBehavior::GetIsNumPadKey() const
+	inline constexpr bool NormalKeyBehavior::GetIsNumPadKey() const
 	{
 		return mIsNumPadKey;
 	}
 
-	constexpr const KeyLevelBehavior &KeyBehavior::GetLevel0() const
+	inline constexpr const KeyLevelBehavior &NormalKeyBehavior::GetLevel0() const
 	{
 		return *mLevel0;
 	}
 
-	constexpr const KeyLevelBehavior &KeyBehavior::GetLevel1() const
+	inline constexpr const KeyLevelBehavior &NormalKeyBehavior::GetLevel1() const
 	{
 		return *mLevel1;
 	}
 
-	constexpr const KeyLevelBehavior &KeyBehavior::GetLevel2() const
+	inline constexpr const KeyLevelBehavior &NormalKeyBehavior::GetLevel2() const
 	{
 		return *mLevel2;
 	}
 
-	constexpr const KeyLevelBehavior &KeyBehavior::GetLevel3() const
+	inline constexpr const KeyLevelBehavior &NormalKeyBehavior::GetLevel3() const
 	{
 		return *mLevel3;
 	}
 
-	constexpr const KeyLevelBehavior &KeyBehavior::operator[](uint8_t level) const
+	inline constexpr const KeyLevelBehavior &NormalKeyBehavior::operator[](uint8_t level) const
 	{
 		switch (level)
 		{
@@ -195,6 +300,13 @@ namespace Unicorn::Xr::Input
 		}
 
 		throw std::logic_error("Invalid Key Level");
+	}
+
+	inline
+	const std::unordered_map<Aux::Input::Component<void>, NormalKeyBehavior> &
+	CustomModifierKeyBehavior::GetKeys() const
+	{
+		return mKeys;
 	}
 }
 

@@ -6,7 +6,7 @@
 
 #include <Unicorn/Aux/Input/Component.hpp>
 
-#include "KeyBehavior.hpp"
+#include "KeyBehaviors.hpp"
 #include "KeyLevelBehaviors.hpp"
 
 namespace Unicorn::Xr::Input
@@ -16,7 +16,7 @@ namespace Unicorn::Xr::Input
 		public:
 			KeyboardBehavior();
 
-			const std::unordered_map<Aux::Input::Component<void>, KeyBehavior> &GetKeys() const;
+			const std::unordered_map<Aux::Input::Component<void>, KeyBehaviorVariant> &GetKeys() const;
 
 			const KeyBehavior &operator[](Aux::Input::Component<void> component) const;
 		protected:
@@ -59,7 +59,7 @@ namespace Unicorn::Xr::Input
 				Aux::Input::Component<void> component,
 				Utils::Text::utf8 englishName,
 				std::optional<Utils::Text::utf8> symbolName,
-				KeyLevelLevelLockBehavior::LockType lockType
+				LevelLockKeyBehavior::LockType lockType
 			);
 
 			void AddLevelModifierKey
@@ -107,15 +107,15 @@ namespace Unicorn::Xr::Input
 				Aux::Input::Component<void> component,
 				Utils::Text::utf8 englishName,
 				std::optional<Utils::Text::utf8> symbolName,
-				std::unordered_map<Aux::Input::Component<void>, KeyBehavior> keys
+				std::unordered_map<Aux::Input::Component<void>, NormalKeyBehavior> keys
 			);
 
 			void AddControlKey(Aux::Input::Component<void> component);
 		private:
-			std::unordered_map<Aux::Input::Component<void>, KeyBehavior> mKeys;
+			std::unordered_map<Aux::Input::Component<void>, KeyBehaviorVariant> mKeys;
 	};
 
-	inline const std::unordered_map<Aux::Input::Component<void>, KeyBehavior> &KeyboardBehavior::GetKeys() const
+	inline const std::unordered_map<Aux::Input::Component<void>, KeyBehaviorVariant> &KeyboardBehavior::GetKeys() const
 	{
 		return mKeys;
 	}

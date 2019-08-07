@@ -41,7 +41,7 @@ TestKeyboardBehavior::TestKeyboardBehavior()
 	AddNumberOrSymbolKey(Keyboard::RightBracket, "]", "}");
 	AddNumberOrSymbolKey(Keyboard::Backslash, "\\", "|", "∨", "∪");
 
-	AddLevelLockKey(Keyboard::CapsLock, "Caps Lock", "\u21EA", KeyLevelLevelLockBehavior::LockType::Caps);
+	AddLevelLockKey(Keyboard::CapsLock, "Caps Lock", "\u21EA", LevelLockKeyBehavior::LockType::Caps);
 	AddLetterKey(Keyboard::A, "a", "A", "α", "∀");
 	AddLetterKey(Keyboard::S, "s", "S", "σ", "∑");
 	AddLetterKey(Keyboard::D, "d", "D", "δ", "Δ");
@@ -86,7 +86,7 @@ TestKeyboardBehavior::TestKeyboardBehavior()
 	AddCaretNavigationKey(Keyboard::ArrowDown, "\u2193", nullopt, ContentDirection::Down, TextUnit::Character);
 	AddCaretNavigationKey(Keyboard::ArrowRight, "\u2192", nullopt, ContentDirection::Right, TextUnit::Character);
 
-	AddLevelLockKey(Keyboard::NumLock, "Num Lock", "\u21ED", KeyLevelLevelLockBehavior::LockType::Num);
+	AddLevelLockKey(Keyboard::NumLock, "Num Lock", "\u21ED", LevelLockKeyBehavior::LockType::Num);
 	AddNumberOrSymbolKey(Keyboard::NumForwardSlash, "/", "÷");
 	AddNumberOrSymbolKey(Keyboard::NumAstrisk, "*", "×", "∙");
 	AddNumberOrSymbolKey(Keyboard::NumMinus, "-");

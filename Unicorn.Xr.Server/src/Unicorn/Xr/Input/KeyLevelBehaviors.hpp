@@ -13,11 +13,11 @@
 
 namespace Unicorn::Xr::Input
 {
-	class KeyBehavior;
+	class NormalKeyBehavior;
 
 	class KeyLevelBehavior
 	{
-		friend class Input::BasicTextInputMethod;
+		friend class Input::NormalKeyBehavior;
 
 		public:
 			KeyLevelBehavior(Utils::Text::utf8 label, bool maybeClearsLevel, bool alwaysShowsLabel = false);
@@ -84,47 +84,6 @@ namespace Unicorn::Xr::Input
 			bool mSelects;
 	};
 
-	class KeyLevelLevelLockBehavior :
-		public KeyLevelBehavior
-	{
-		public:
-			enum class LockType
-			{
-				Caps,
-				Num
-			};
-
-			KeyLevelLevelLockBehavior(Utils::Text::utf8 label, LockType lockType);
-
-			virtual void Execute(BasicTextInputMethod::Context &context) const override;
-		private:
-			LockType mLockType;
-	};
-
-	class KeyLevelLevelModifierBehavior :
-		public KeyLevelBehavior
-	{
-		public:
-			KeyLevelLevelModifierBehavior(Utils::Text::utf8 label, uint8_t level);
-
-			virtual void Execute(BasicTextInputMethod::Context &context) const override;
-		private:
-			uint8_t mLevel;
-	};
-
-	class KeyLevelCustomModifierBehavior :
-		public KeyLevelBehavior
-	{
-		friend class Input::BasicTextInputMethod;
-
-		public:
-			KeyLevelCustomModifierBehavior(Utils::Text::utf8 label, std::unordered_map<Aux::Input::Component<void>, KeyBehavior> keys);
-
-			virtual void Execute(BasicTextInputMethod::Context &context) const override;
-		private:
-			std::unordered_map<Aux::Input::Component<void>, KeyBehavior> mKeys;
-	};
-
 	class KeyLevelInsertModeToggleBehavior :
 		public KeyLevelBehavior
 	{
@@ -156,14 +115,11 @@ namespace Unicorn::Xr::Input
 			KeyLevelInsertBehavior,
 			KeyLevelEraseBehavior,
 			KeyLevelMoveBehavior,
-			KeyLevelLevelLockBehavior,
-			KeyLevelLevelModifierBehavior,
-			KeyLevelCustomModifierBehavior,
 			// TODO: KeyLevelInsertModeToggleBehavior,
 			KeyLevelCustomBehavior
 		>;
 }
 
-#include "KeyBehavior.hpp"
+#include "KeyBehaviors.hpp"
 
 #endif

@@ -28,6 +28,7 @@ void KeyboardBehavior::AddLetterKey
 		make_tuple(component),
 		make_tuple
 		(
+			in_place_type<NormalKeyBehavior>,
 			true,
 			false,
 			make_tuple(in_place_type<KeyLevelInsertBehavior>, lowercase),
@@ -53,6 +54,7 @@ void KeyboardBehavior::AddNumberOrSymbolKey
 		make_tuple(component),
 		make_tuple
 		(
+			in_place_type<NormalKeyBehavior>,
 			false,
 			false,
 			make_tuple(in_place_type<KeyLevelInsertBehavior>, level0),
@@ -89,6 +91,7 @@ void KeyboardBehavior::AddSpecialInsertKey
 		make_tuple(component),
 		make_tuple
 		(
+			in_place_type<NormalKeyBehavior>,
 			false,
 			false,
 			make_tuple(in_place_type<KeyLevelInsertBehavior>, name, value),
@@ -115,6 +118,7 @@ void KeyboardBehavior::AddEraseKey
 		make_tuple(component),
 		make_tuple
 		(
+			in_place_type<NormalKeyBehavior>,
 			false,
 			false,
 			make_tuple(in_place_type<KeyLevelEraseBehavior>, name, direction, TextUnit::Character),
@@ -130,7 +134,7 @@ void KeyboardBehavior::AddLevelLockKey
 	Component<void> component,
 	utf8 englishName,
 	optional<utf8> symbolName,
-	KeyLevelLevelLockBehavior::LockType lockType
+	LevelLockKeyBehavior::LockType lockType
 )
 {
 	utf8 name = symbolName ? (englishName + '\n' + *symbolName) : englishName;
@@ -141,12 +145,8 @@ void KeyboardBehavior::AddLevelLockKey
 		make_tuple(component),
 		make_tuple
 		(
-			false,
-			false,
-			make_tuple(in_place_type<KeyLevelLevelLockBehavior>, name, lockType),
-			make_tuple(in_place_type<KeyLevelLevelLockBehavior>, name, lockType),
-			make_tuple(in_place_type<KeyLevelLevelLockBehavior>, name, lockType),
-			make_tuple(in_place_type<KeyLevelLevelLockBehavior>, name, lockType)
+			in_place_type<LevelLockKeyBehavior>,
+			name, lockType
 		)
 	);
 }
@@ -167,12 +167,8 @@ void KeyboardBehavior::AddLevelModifierKey
 		make_tuple(component),
 		make_tuple
 		(
-			false,
-			false,
-			make_tuple(in_place_type<KeyLevelLevelModifierBehavior>, name, level),
-			make_tuple(in_place_type<KeyLevelLevelModifierBehavior>, name, level),
-			make_tuple(in_place_type<KeyLevelLevelModifierBehavior>, name, level),
-			make_tuple(in_place_type<KeyLevelLevelModifierBehavior>, name, level)
+			in_place_type<LevelModifierKeyBehavior>,
+			name, level
 		)
 	);
 }
@@ -194,6 +190,7 @@ void KeyboardBehavior::AddCaretNavigationKey
 		make_tuple(component),
 		make_tuple
 		(
+			in_place_type<NormalKeyBehavior>,
 			false,
 			false,
 			make_tuple(in_place_type<KeyLevelMoveBehavior>, name, flow, unit, false),
@@ -216,6 +213,7 @@ void KeyboardBehavior::AddNumNullKey
 		make_tuple(component),
 		make_tuple
 		(
+			in_place_type<NormalKeyBehavior>,
 			false,
 			true,
 			make_tuple(in_place_type<KeyLevelNullBehavior>, ""),
@@ -241,6 +239,7 @@ void KeyboardBehavior::AddNumCaretNavigationKey
 		make_tuple(component),
 		make_tuple
 		(
+			in_place_type<NormalKeyBehavior>,
 			false,
 			true,
 			make_tuple(in_place_type<KeyLevelMoveBehavior>, opName, direction, unit, false),
@@ -264,6 +263,7 @@ void KeyboardBehavior::AddNumEraseKey
 		make_tuple(component),
 		make_tuple
 		(
+			in_place_type<NormalKeyBehavior>,
 			false,
 			true,
 			make_tuple(in_place_type<KeyLevelEraseBehavior>, opName, direction, TextUnit::Character),
@@ -278,7 +278,7 @@ void KeyboardBehavior::AddCustomModifierKey
 (
 	Component<void> component,
 	utf8 englishName, optional<utf8> symbolName,
-	unordered_map<Component<void>, KeyBehavior> keys
+	unordered_map<Component<void>, NormalKeyBehavior> keys
 )
 {
 	utf8 name = symbolName ? (englishName + '\n' + *symbolName) : englishName;
@@ -289,12 +289,8 @@ void KeyboardBehavior::AddCustomModifierKey
 		make_tuple(component),
 		make_tuple
 		(
-			false,
-			false,
-			make_tuple(in_place_type<KeyLevelCustomModifierBehavior>, name, keys),
-			make_tuple(in_place_type<KeyLevelCustomModifierBehavior>, name, keys),
-			make_tuple(in_place_type<KeyLevelCustomModifierBehavior>, name, keys),
-			make_tuple(in_place_type<KeyLevelCustomModifierBehavior>, name, keys)
+			in_place_type<CustomModifierKeyBehavior>,
+			name, keys
 		)
 	);
 }
@@ -370,7 +366,7 @@ void KeyboardBehavior::AddControlKey(Component<void> component)
 		{
 			{
 				Keyboard::A,
-				KeyBehavior
+				NormalKeyBehavior
 				(
 					false, false,
 					selectAll, nop, nop, nop
@@ -378,7 +374,7 @@ void KeyboardBehavior::AddControlKey(Component<void> component)
 			},
 			{
 				Keyboard::C,
-				KeyBehavior
+				NormalKeyBehavior
 				(
 					false, false,
 					copy, nop, nop, nop
@@ -386,7 +382,7 @@ void KeyboardBehavior::AddControlKey(Component<void> component)
 			},
 			{
 				Keyboard::V,
-				KeyBehavior
+				NormalKeyBehavior
 				(
 					false, false,
 					paste, nop, nop, nop
@@ -394,7 +390,7 @@ void KeyboardBehavior::AddControlKey(Component<void> component)
 			},
 			{
 				Keyboard::X,
-				KeyBehavior
+				NormalKeyBehavior
 				(
 					false, false,
 					cut, nop, nop, nop
@@ -402,7 +398,7 @@ void KeyboardBehavior::AddControlKey(Component<void> component)
 			},
 			{
 				Keyboard::Home,
-				KeyBehavior
+				NormalKeyBehavior
 				(
 					false, false,
 					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc Begin", ContentDirection::PreviousLine, TextUnit::Document, false),
@@ -413,7 +409,7 @@ void KeyboardBehavior::AddControlKey(Component<void> component)
 			},
 			{
 				Keyboard::End,
-				KeyBehavior
+				NormalKeyBehavior
 				(
 					false, false,
 					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc End", ContentDirection::NextLine, TextUnit::Document, false),

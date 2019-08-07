@@ -191,11 +191,18 @@ bool XrSession::RunUi()
 
 	while (!mShutdown)
 	{
-		auto uiInvokes = mUiInvokes.make_mutable_view();
-		std::function<void()> uiInvoke;
+		{
+			queue<std::function<void()>> uiInvokes;
+			mUiInvokes.swap(uiInvokes);
 
-		while (uiInvokes.pop(uiInvoke))
-			uiInvoke();
+			while (!uiInvokes.empty())
+			{
+				std::function<void()> uiInvoke = move(uiInvokes.front());
+				uiInvokes.pop();
+
+				uiInvoke();
+			}
+		}
 
 		// TODO: Remove dependency on Ogre::WindowEventUtilities?
 		Ogre::WindowEventUtilities::messagePump();

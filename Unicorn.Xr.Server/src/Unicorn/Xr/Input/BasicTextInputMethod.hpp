@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Input_BasicTextInputMethod
 
 #include <bitset>
+#include <chrono>
 
 #include <Unicorn/Aux/Clipboards/Clipboard.hpp>
 #include <Unicorn/Aux/Input/Controller.hpp>
@@ -13,7 +14,7 @@
 namespace Unicorn::Xr::Input
 {
 	class KeyboardBehavior;
-	class KeyLevelCustomModifierBehavior;
+	class CustomModifierKeyBehavior;
 
 	class BasicTextInputMethod :
 		public Aux::Input::InputMethod
@@ -36,10 +37,16 @@ namespace Unicorn::Xr::Input
 					void CaretStartSelection();
 					void CaretStopSelection();
 
-					void InvertLevel(uint8_t level);
+					uint8_t GetLevel() const;
+					void AddLevelSet(uint8_t level);
+					void RemoveLevelSet(uint8_t level);
+					void ResetModifiers();
+
+					bool GetIsCapsLocked() const;
 					void InvertIsCapsLocked();
+					bool GetIsNumLocked() const;
 					void InvertIsNumLocked();
-					void SetCustomModifier(const KeyLevelCustomModifierBehavior *modifier);
+					void SetCustomModifier(const CustomModifierKeyBehavior *modifier);
 				private:
 					BasicTextInputMethod *mOwner;
 
@@ -51,6 +58,10 @@ namespace Unicorn::Xr::Input
 				std::shared_ptr<Aux::Input::Controller> keyboard,
 				std::shared_ptr<const KeyboardBehavior> behavior
 			);
+
+			uint8_t GetLevel() const;
+			bool GetIsCapsLocked() const;
+			bool GetIsNumLocked() const;
 		private:
 			std::shared_ptr<const Widgets::TextCaret> GetCaret();
 			void SetCaret(std::shared_ptr<const Widgets::TextCaret> caret);
@@ -60,7 +71,9 @@ namespace Unicorn::Xr::Input
 
 			Aux::Clipboards::Clipboard mClipboard;
 
-			const KeyLevelCustomModifierBehavior *mCustomModifer;
+			const CustomModifierKeyBehavior *mCustomModifier;
+			std::vector<uint8_t> mCountByLevelShift;
+			std::vector<uint8_t> mCountByLevelShiftSticky;
 			uint8_t mLevel;
 			bool mIsCapsLocked;
 			bool mIsNumLocked;
@@ -74,6 +87,10 @@ namespace Unicorn::Xr::Input
 			Aux::Input::OutSignal<CaretOperation<void>> *mCaretStopSelection;
 			boost::signals2::scoped_connection mPrimaryCaretCreatedConnection;
 
+			std::function<void ()> mUiTickHandler;
+			std::chrono::steady_clock::duration mHoldDelay;
+			std::chrono::steady_clock::duration mRepeatPeriod;
+
 			void CaretMove(Utils::Text::any_text_iterator textPosition);
 			void CaretInsert(Utils::Text::utf8_view obj);
 			void CaretErase(Utils::Text::any_text_iterator textPosition);
@@ -84,7 +101,8 @@ namespace Unicorn::Xr::Input
 			void InvertIsCapsLocked();
 			void InvertIsNumLocked();
 
-			void HandleKeyIsPressedChanged(Aux::Input::Component<void> key, bool oldIsPressed, bool newIsPressed);
+			void HandleKeyIsClickedChanged(Aux::Input::Component<void> key, bool oldIsPressed, bool newIsPressed);
+			void HandleUiTick();
 	};
 }
 

@@ -119,8 +119,8 @@ namespace Unicorn::Xr::Geometry
 		auto boxHalfSize = Size/2.0;
 
 		return
-			detail::BoxSphereIntersectionCheck<0>(boxHalfSize, sphereAdapted) &&
-			detail::BoxSphereIntersectionCheck<1>(boxHalfSize, sphereAdapted) &&
+			detail::BoxSphereIntersectionCheck<0>(boxHalfSize, sphereAdapted) and
+			detail::BoxSphereIntersectionCheck<1>(boxHalfSize, sphereAdapted) and
 			detail::BoxSphereIntersectionCheck<2>(boxHalfSize, sphereAdapted);
 	}
 }

@@ -145,7 +145,6 @@ namespace Unicorn::Xr::Widgets
 				}
 
 				virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override;
-				virtual void HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch) override;
 
 				virtual void HandleValueChanged(const std::optional<Text> &oldValue, const std::optional<Text> &newValue) override
 				{
@@ -171,11 +170,13 @@ namespace Unicorn::Xr::Widgets
 				{
 					std::shared_ptr<Widgets::TextCaret> Caret;
 					boost::signals2::scoped_connection TouchMovedConnection;
+					boost::signals2::scoped_connection TouchUnmadeConnection;
 
 					TouchInfo
 					(
 						std::shared_ptr<Widgets::TextCaret> caret,
-						boost::signals2::scoped_connection touchMovedConnection
+						boost::signals2::scoped_connection touchMovedConnection,
+						boost::signals2::scoped_connection touchUnmadeConnection
 					);
 				};
 
@@ -192,6 +193,7 @@ namespace Unicorn::Xr::Widgets
 				}
 
 				void HandleTouchMoved(const std::shared_ptr<Gestures::Touch> &touch);
+				void HandleTouchUnmade(const std::shared_ptr<Gestures::Touch> &touch);
 		};
 		
 		template <typename Text>
@@ -225,10 +227,12 @@ namespace Unicorn::Xr::Widgets
 		inline TextFeature<Text>::TouchInfo::TouchInfo
 		(
 			std::shared_ptr<Widgets::TextCaret> caret,
-			boost::signals2::scoped_connection touchMovedConnection
+			boost::signals2::scoped_connection touchMovedConnection,
+			boost::signals2::scoped_connection touchUnmadeConnection
 		) :
 			Caret(std::move(caret)),
-			TouchMovedConnection(std::move(touchMovedConnection))
+			TouchMovedConnection(std::move(touchMovedConnection)),
+			TouchUnmadeConnection(std::move(touchUnmadeConnection))
 		{
 		}
 
@@ -258,10 +262,19 @@ namespace Unicorn::Xr::Widgets
 							touch->AddSphereChangedHandler
 							(
 								Entity::GetSpace(),
-								[this, touch](const auto &, const auto &)
-								{
-									HandleTouchMoved(touch);
-								}
+								std::bind
+								(
+									&TextFeature<Text>::HandleTouchMoved,
+									this, touch
+								)
+							),
+							touch->AddUnmadeHandler
+							(
+								std::bind
+								(
+									&TextFeature<Text>::HandleTouchUnmade,
+									this, touch
+								)
 							)
 						)
 					);
@@ -274,18 +287,42 @@ namespace Unicorn::Xr::Widgets
 		{
 			if (mCaretsByTouch.count(touch))
 			{
-				const auto caret = mCaretsByTouch.at(touch).Caret;
+				auto sphere = touch->GetSphereRelativeTo(Feature<Text>::GetSpace());
 				
-				caret->StartAttachedSelection();
-				caret->MoveTo(touch->GetSphereRelativeTo(Entity::GetSpace())->Center);
+				if (sphere)
+				{
+					// HACK: This is a hardcoded tolerance.
+					sphere->Radius += 0.01 * boost::units::si::meter;
+
+					if (Feature<Text>::GetGestureBoundingBox().Intersects(*sphere))
+					{
+						const auto caret = mCaretsByTouch.at(touch).Caret;
+
+						caret->StartAttachedSelection();
+						caret->MoveTo(sphere->Center);
+					}
+					else
+						mCaretsByTouch.erase(touch);
+				}
+				else
+					mCaretsByTouch.erase(touch);
 			}
 		}
 
+		template <typename Text>
+		inline void TextFeature<Text>::HandleTouchUnmade(const std::shared_ptr<Gestures::Touch> &touch)
+		{
+			mCaretsByTouch.erase(touch);
+		}
+
+		// HACK: TextFeature uses it's own custom tolerance and decides on its own when the touch "ends" with respect to the feature.
+		/*
 		template <typename Text>
 		inline void TextFeature<Text>::HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch)
 		{
 			mCaretsByTouch.erase(touch);
 		}
+		*/
 	}
 }
 

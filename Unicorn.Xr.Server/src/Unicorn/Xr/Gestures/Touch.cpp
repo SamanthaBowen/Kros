@@ -26,11 +26,12 @@ namespace
 {
 	bool Intersects(Entity *entity, const Touch &touch)
 	{
-		if (const auto sphere = touch.GetSphereRelativeTo(entity->GetRoot()->GetSpace()))
+		if (const auto sphere = touch.GetSphereRelativeTo(entity->GetSpace()))
 		{
-			const Box &boxAbsolute = entity->GetAbsoluteGestureBoundingBox();
+			const Box &box = entity->GetGestureBoundingBox();
 
-			return sphere->Intersects(boxAbsolute);
+			//return sphere->Intersects(box);
+			return box.Intersects(*sphere);
 		}
 		else
 			return false;
@@ -80,8 +81,6 @@ bool Touch::Propagate(Entity *entity)
 					(
 						[this, entity]()
 						{
-							cerr << "Touched Entity Destroyed: " << hex << uintptr_t(entity) << endl;
-							cerr << "Touch With Destroyed Entity: " << hex << uintptr_t(this) << endl;
 							mPropagatedEntities.erase(entity);
 						}
 					)

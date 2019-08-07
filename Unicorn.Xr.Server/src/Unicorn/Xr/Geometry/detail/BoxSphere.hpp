@@ -12,7 +12,7 @@ namespace Unicorn::Xr::Geometry::detail
 		const auto sphCenter = boost::qvm::A<I>(sphere.Center);
 
 		return
-			(-boost::qvm::A<I>(boxHalfSize) <= sphCenter - sphere.Radius) &&
+			(-boost::qvm::A<I>(boxHalfSize) <= sphCenter - sphere.Radius) and
 			(sphCenter + sphere.Radius <= boost::qvm::A<I>(boxHalfSize));
 	}
 
@@ -22,14 +22,8 @@ namespace Unicorn::Xr::Geometry::detail
 		const auto sphCenter = boost::qvm::A<I>(sphere.Center);
 
 		return
-			(
-				(-boost::qvm::A<I>(boxHalfSize) <= sphCenter - sphere.Radius) &&
-				(sphCenter - sphere.Radius <= boost::qvm::A<I>(boxHalfSize))
-			) ||
-			(
-				(-boost::qvm::A<I>(boxHalfSize) <= sphCenter + sphere.Radius) &&
-				(sphCenter + sphere.Radius <= boost::qvm::A<I>(boxHalfSize))
-			);
+			(-boost::qvm::A<I>(boxHalfSize) <= sphCenter + sphere.Radius) and
+			(sphCenter - sphere.Radius <= boost::qvm::A<I>(boxHalfSize));
 	}
 }
 

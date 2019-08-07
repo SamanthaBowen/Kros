@@ -19,14 +19,15 @@ void NormalKeyBehavior::HandleClicked(BasicTextInputMethod::Context &context) co
 	keyLevelBehavior.Execute(context);
 
 	if (keyLevelBehavior.mMaybeClearsLevel)
-	{
-		context.ResetModifiers();
-	}
+		context.UnstickyModifiers();
+
+	if (mRepeats)
+		context.SetKeyHold(this);
 }
 
 void NormalKeyBehavior::HandleUnclicked(BasicTextInputMethod::Context &context) const
 {
-	// TODO: Unset Repeat
+	context.SetKeyHold(nullptr);
 }
 
 LevelModifierKeyBehavior::LevelModifierKeyBehavior(utf8 name, uint8_t level) :
@@ -82,12 +83,13 @@ CustomModifierKeyBehavior::CustomModifierKeyBehavior
 
 void CustomModifierKeyBehavior::HandleClicked(BasicTextInputMethod::Context &context) const
 {
+	context.SetKeyHold(nullptr);
 	context.SetCustomModifier(this);
 }
 
 void CustomModifierKeyBehavior::HandleUnclicked(BasicTextInputMethod::Context &context) const
 {
-	// TODO: ?
+	// TODO: Remove Set Custom Modifier
 }
 
 NullKeyBehavior::NullKeyBehavior() :

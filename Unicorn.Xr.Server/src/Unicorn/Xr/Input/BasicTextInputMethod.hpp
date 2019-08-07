@@ -14,6 +14,7 @@
 namespace Unicorn::Xr::Input
 {
 	class KeyboardBehavior;
+	class NormalKeyBehavior;
 	class CustomModifierKeyBehavior;
 
 	class BasicTextInputMethod :
@@ -40,7 +41,9 @@ namespace Unicorn::Xr::Input
 					uint8_t GetLevel() const;
 					void AddLevelSet(uint8_t level);
 					void RemoveLevelSet(uint8_t level);
-					void ResetModifiers();
+					void UnstickyModifiers();
+
+					void SetKeyHold(const NormalKeyBehavior *behavior);
 
 					bool GetIsCapsLocked() const;
 					void InvertIsCapsLocked();
@@ -78,6 +81,10 @@ namespace Unicorn::Xr::Input
 			bool mIsCapsLocked;
 			bool mIsNumLocked;
 
+			const NormalKeyBehavior *mKeyHoldBehavior;
+			std::chrono::steady_clock::time_point mKeyHoldStart;
+			std::chrono::steady_clock::time_point mKeyHoldNextRepeat;
+
 			std::shared_ptr<const Widgets::TextCaret> mCaret;
 
 			Aux::Input::OutSignal<CaretOperation<Utils::Text::any_text_iterator>> *mCaretMove;
@@ -88,8 +95,8 @@ namespace Unicorn::Xr::Input
 			boost::signals2::scoped_connection mPrimaryCaretCreatedConnection;
 
 			std::function<void ()> mUiTickHandler;
-			std::chrono::steady_clock::duration mHoldDelay;
-			std::chrono::steady_clock::duration mRepeatPeriod;
+			std::chrono::steady_clock::duration mKeyHoldDelay;
+			std::chrono::steady_clock::duration mKeyHoldRepeatPeriod;
 
 			void CaretMove(Utils::Text::any_text_iterator textPosition);
 			void CaretInsert(Utils::Text::utf8_view obj);

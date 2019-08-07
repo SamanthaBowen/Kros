@@ -62,6 +62,7 @@ namespace Unicorn::Xr::Input
 		private:
 			bool mCapsLockShifts;
 			bool mIsNumPadKey;
+			bool mRepeats;
 			KeyLevelBehaviorVariant mLevel0;
 			KeyLevelBehaviorVariant mLevel1;
 			KeyLevelBehaviorVariant mLevel2;
@@ -188,6 +189,7 @@ namespace Unicorn::Xr::Input
 		KeyBehavior(false),
 		mCapsLockShifts(capsLockShifts),
 		mIsNumPadKey(isNumPadKey),
+		mRepeats(true),
 		mLevel0(std::forward<T0>(level0)),
 		mLevel1(std::forward<T1>(level1)),
 		mLevel2(std::forward<T2>(level2)),
@@ -248,6 +250,7 @@ namespace Unicorn::Xr::Input
 		KeyBehavior(false),
 		mCapsLockShifts(capsLockShifts),
 		mIsNumPadKey(isNumPadKey),
+		mRepeats(true),
 		mLevel0(std::get<I0>(level0Args)...),
 		mLevel1(std::get<I1>(level1Args)...),
 		mLevel2(std::get<I2>(level2Args)...),

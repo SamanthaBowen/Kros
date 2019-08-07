@@ -99,7 +99,7 @@ void BasicTextInputMethod::Context::RemoveLevelSet(uint8_t level)
 	}
 }
 
-void BasicTextInputMethod::Context::ResetModifiers()
+void BasicTextInputMethod::Context::UnstickyModifiers()
 {
 	auto &countByLevelShiftSticky = mOwner->mCountByLevelShiftSticky;
 	const auto &countByLevelShift = mOwner->mCountByLevelShift;
@@ -116,6 +116,14 @@ void BasicTextInputMethod::Context::ResetModifiers()
 	}
 
 	SetCustomModifier(nullptr);
+}
+
+void BasicTextInputMethod::Context::SetKeyHold(const NormalKeyBehavior *behavior)
+{
+	mOwner->mKeyHoldBehavior = behavior;
+
+	if (mOwner->mKeyHoldBehavior)
+		mOwner->mKeyHoldNextRepeat = steady_clock::now() + mOwner->mKeyHoldDelay;
 }
 
 bool BasicTextInputMethod::Context::GetIsCapsLocked() const { return mOwner->GetIsCapsLocked(); }
@@ -150,7 +158,8 @@ BasicTextInputMethod::BasicTextInputMethod
 	mCustomModifier(nullptr),
 	mLevel(0),
 	mIsCapsLocked(false),
-	mIsNumLocked(false)
+	mIsNumLocked(false),
+	mKeyHoldBehavior(nullptr)
 {
 	for (const auto &key : mBehavior->GetKeys())
 	{
@@ -178,8 +187,8 @@ BasicTextInputMethod::BasicTextInputMethod
 		Access<shared_ptr<SimpleSignal<shared_ptr<const TextCaret>>>>(Actions::Text::PrimaryCaretCreated)->
 		AddSignaledHandler([this](const auto &caret) { SetCaret(caret); });
 
-	mHoldDelay = 500ms;
-	mRepeatPeriod = 100ms;
+	mKeyHoldDelay = 500ms;
+	mKeyHoldRepeatPeriod = 100ms;
 
 	mUiTickHandler = bind(&BasicTextInputMethod::HandleUiTick, this);
 	XrSession::GetInstance().BeginInvokeOnUiThread(mUiTickHandler);
@@ -309,7 +318,22 @@ void BasicTextInputMethod::HandleKeyIsClickedChanged
 
 void BasicTextInputMethod::HandleUiTick()
 {
-	// TODO: Key Repeat
+	if (mKeyHoldBehavior)
+	{
+		const auto now = steady_clock::now();
+		Context context(this);
+
+		/*
+			We don't want to be repeating faster than the actual framerate,
+			so we will only repeat at most once per frame.
+		*/
+
+		if (mKeyHoldNextRepeat <= now)
+		{
+			mKeyHoldBehavior->HandleClicked(context);
+			mKeyHoldNextRepeat = now + mKeyHoldRepeatPeriod;
+		}
+	}
 
 	XrSession::GetInstance().BeginInvokeOnUiThread(mUiTickHandler);
 }

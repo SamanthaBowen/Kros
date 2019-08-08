@@ -292,7 +292,9 @@ namespace Unicorn::Xr::Widgets
 				if (sphere)
 				{
 					// HACK: This is a hardcoded tolerance.
-					sphere->Radius += 0.01 * boost::units::si::meter;
+					// Nah, nevermind. Now that sphere-box intersect check is fixed, no additional tolerance needed.
+					// In fact, attempting to add one made it worse since the interect check was wrong.
+					//sphere->Radius += 0.01 * boost::units::si::meter;
 
 					if (Feature<Text>::GetGestureBoundingBox().Intersects(*sphere))
 					{

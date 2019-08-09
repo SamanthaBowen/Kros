@@ -28,7 +28,7 @@ KeyButton::KeyButton
 {
 	mFace->SetLabelValues(lv0, lv1, lv2, lv3);
 
-	SetSize(3*cm * heightRatio, 3*cm * widthRatio, 0*cm);
+	SetSize(2*cm * heightRatio, 2*cm * widthRatio, 0*cm);
 
 	mInner->SetIsAutoSized(false);
 	mInner->SetFaceWidget(mFace.get());

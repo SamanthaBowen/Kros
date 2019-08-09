@@ -80,6 +80,8 @@ void KeyFace::UpdateLabelValue(unique_ptr<Label> &label, optional<utf8> value)
 			label->SetCharacterHeightSource(make_shared<StorageSource<Length>>(0.75*cm));
 		}
 		label->SetValue(*value);
+		// TODO: Make this larger than the default 1.5cm.
+		label->SetCharacterHeight(1*cm);
 	}
 	else if (label)
 		RemoveChild(exchange(label, nullptr));

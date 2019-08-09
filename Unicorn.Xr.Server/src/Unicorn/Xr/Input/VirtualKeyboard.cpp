@@ -16,6 +16,7 @@ using namespace Unicorn::Aux::Input::Components;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Input::detail;
 using namespace Unicorn::Xr::Reference;
@@ -173,11 +174,18 @@ void VirtualKeyboard::SetupKeyLabels()
 
 void VirtualKeyboard::SetupKeys()
 {
+	constexpr const auto gap = 0.5*cm;
+	constexpr const auto gapHalf = gap/2;
+	constexpr const double gapRatio = gap/(2*cm);
+
 	// TODO: Use unique_ptr instead.
 
 	auto secAlpha = mInnerWidget->AddWidget(make_shared<LinearPanel>(ContentDirection::NextLine));
 
+	// Function Key Row
+	/*
 	auto rowF = secAlpha->AddWidget(make_shared<LinearPanel>(ContentDirection::Next));
+	rowF->SetDefaultPadding({ gapHalf, gapHalf, gapHalf });
 	rowF->AddWidget(CreateKey(Keyboard::Escape));
 	rowF->AddWidget(CreateKey(Keyboard::F1));
 	rowF->AddWidget(CreateKey(Keyboard::F2));
@@ -191,8 +199,10 @@ void VirtualKeyboard::SetupKeys()
 	rowF->AddWidget(CreateKey(Keyboard::F10));
 	rowF->AddWidget(CreateKey(Keyboard::F11));
 	rowF->AddWidget(CreateKey(Keyboard::F12));
+	*/
 
 	auto rowN = secAlpha->AddWidget(make_shared<LinearPanel>(ContentDirection::Next));
+	rowN->SetDefaultPadding({ gapHalf, gapHalf, gapHalf });
 	rowN->AddWidget(CreateKey(Keyboard::GraveAccent));
 	rowN->AddWidget(CreateKey(Keyboard::_1));
 	rowN->AddWidget(CreateKey(Keyboard::_2));
@@ -209,6 +219,7 @@ void VirtualKeyboard::SetupKeys()
 	rowN->AddWidget(CreateKey(Keyboard::Backspace, 1.5));
 
 	auto rowTqp = secAlpha->AddWidget(make_shared<LinearPanel>(ContentDirection::Next));
+	rowTqp->SetDefaultPadding({ gapHalf, gapHalf, gapHalf });
 	rowTqp->AddWidget(CreateKey(Keyboard::Tab, 1.25));
 	rowTqp->AddWidget(CreateKey(Keyboard::Q));
 	rowTqp->AddWidget(CreateKey(Keyboard::W));
@@ -225,7 +236,8 @@ void VirtualKeyboard::SetupKeys()
 	rowTqp->AddWidget(CreateKey(Keyboard::Backslash, 1.25));
 
 	auto rowCal = secAlpha->AddWidget(make_shared<LinearPanel>(ContentDirection::Next));
-	rowCal->AddWidget(CreateKey(Keyboard::CapsLock, 1.5));
+	rowCal->SetDefaultPadding({ gapHalf, gapHalf, gapHalf });
+	rowCal->AddWidget(CreateKey(Keyboard::CapsLock, 1.5 + gapRatio/2));
 	rowCal->AddWidget(CreateKey(Keyboard::A));
 	rowCal->AddWidget(CreateKey(Keyboard::S));
 	rowCal->AddWidget(CreateKey(Keyboard::D));
@@ -237,10 +249,11 @@ void VirtualKeyboard::SetupKeys()
 	rowCal->AddWidget(CreateKey(Keyboard::L));
 	rowCal->AddWidget(CreateKey(Keyboard::Semicolon));
 	rowCal->AddWidget(CreateKey(Keyboard::Apostrophe));
-	rowCal->AddWidget(CreateKey(Keyboard::Enter, 2));
+	rowCal->AddWidget(CreateKey(Keyboard::Enter, 2 + gapRatio/2));
 
 	auto rowSzm = secAlpha->AddWidget(make_shared<LinearPanel>(ContentDirection::Next));
-	rowSzm->AddWidget(CreateKey(Keyboard::LeftShift, 1.75));
+	rowSzm->SetDefaultPadding({ gapHalf, gapHalf, gapHalf });
+	rowSzm->AddWidget(CreateKey(Keyboard::LeftShift, 1.75 + gapRatio));
 	rowSzm->AddWidget(CreateKey(Keyboard::Z));
 	rowSzm->AddWidget(CreateKey(Keyboard::X));
 	rowSzm->AddWidget(CreateKey(Keyboard::C));
@@ -251,27 +264,33 @@ void VirtualKeyboard::SetupKeys()
 	rowSzm->AddWidget(CreateKey(Keyboard::Comma));
 	rowSzm->AddWidget(CreateKey(Keyboard::Period));
 	rowSzm->AddWidget(CreateKey(Keyboard::ForwardSlash));
-	rowSzm->AddWidget(CreateKey(Keyboard::RightShift, 2.75));
+	rowSzm->AddWidget(CreateKey(Keyboard::RightShift, 2.75 + gapRatio));
 
 	auto rowCtrl = secAlpha->AddWidget(make_shared<LinearPanel>(ContentDirection::Next));
-	rowCtrl->AddWidget(CreateKey(Keyboard::LeftControl, 1.25));
-	rowCtrl->AddWidget(CreateKey(Keyboard::LeftOs, 1.25));
+	rowCtrl->SetDefaultPadding({ gapHalf, gapHalf, gapHalf });
+	rowCtrl->AddWidget(CreateKey(Keyboard::LeftControl, 1.25 + 4*gapRatio));
+	//rowCtrl->AddWidget(CreateKey(Keyboard::LeftOs, 1.25));
 	rowCtrl->AddWidget(CreateKey(Keyboard::LeftAlt, 1.25));
-	rowCtrl->AddWidget(CreateKey(Keyboard::Space, 5.75));
-	rowCtrl->AddWidget(CreateKey(Keyboard::RightAlt, 1.25));
-	rowCtrl->AddWidget(CreateKey(Keyboard::RightOs, 1.25));
-	rowCtrl->AddWidget(CreateKey(Keyboard::Menu, 1.25));
-	rowCtrl->AddWidget(CreateKey(Keyboard::RightControl, 1.25));
+	rowCtrl->AddWidget(CreateKey(Keyboard::Space, 5.75 + 7*gapRatio));
+	rowCtrl->AddWidget(CreateKey(Keyboard::RightAlt, 1.25 + 9*gapRatio));
+	//rowCtrl->AddWidget(CreateKey(Keyboard::RightOs, 1.25));
+	//rowCtrl->AddWidget(CreateKey(Keyboard::Menu, 1.25));
+	rowCtrl->AddWidget(CreateKey(Keyboard::RightControl, 1.25 + 4*gapRatio));
 
 	auto secEdit = mInnerWidget->AddWidget(make_shared<LinearPanel>("Edit Section", ContentDirection::NextLine));
 
+	// System Key Row
+	/*
 	auto rowSys = secEdit->AddWidget(make_shared<LinearPanel>("System Row", ContentDirection::Next));
+	rowSys->SetDefaultPadding({ gapHalf, gapHalf, gapHalf });
 	rowSys->AddWidget(CreateKey(Keyboard::PrintScreen));
 	//rowSys->AddWidget(CreateKey(Keyboard::SystemRequest, "SysRq"));
 	rowSys->AddWidget(CreateKey(Keyboard::ScrollLock));
 	rowSys->AddWidget(CreateKey(Keyboard::PauseBreak));
+	*/
 
 	auto gridEdit = secEdit->AddWidget(make_shared<GridPanel>("Edit Grid"));
+	gridEdit->SetDefaultPadding({ gapHalf, gapHalf, gapHalf });
 	gridEdit->GetCells()[0][0] = CreateKey(Keyboard::Insert);
 	gridEdit->GetCells()[1][0] = CreateKey(Keyboard::Home);
 	gridEdit->GetCells()[2][0] = CreateKey(Keyboard::PageUp);
@@ -292,7 +311,7 @@ void VirtualKeyboard::SetupKeys()
 	//rowMedia->AddWidget(CreateKey(Keyboard::MediaNext, "\u23ED"));
 
 	auto gridNum = secNum->AddWidget(make_shared<GridPanel>("Numpad Grid"));
-	gridNum->SetDefaultPadding({ 1*cm, 1*cm, 1*cm });
+	gridNum->SetDefaultPadding({ gapHalf, gapHalf, gapHalf });
 	gridNum->GetCells()[0][0] = CreateKey(Keyboard::NumLock);
 	gridNum->GetCells()[1][0] = CreateKey(Keyboard::NumForwardSlash);
 	gridNum->GetCells()[2][0] = CreateKey(Keyboard::NumAstrisk);

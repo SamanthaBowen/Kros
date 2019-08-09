@@ -10,6 +10,8 @@
 #include "Unicorn/Xr/Gestures/Grab.hpp"
 #include "Unicorn/Xr/Gestures/RelativeGrab.hpp"
 
+#include "Unicorn/Xr/Sources/WrapperSource.hpp"
+
 #include "Widget.hpp"
 #include "Fencing/Fence.hpp"
 
@@ -17,6 +19,7 @@ namespace Unicorn::Xr::Widgets
 {
 	namespace Containers
 	{
+		class Container;
 		class Panel;
 		class SpaceContainer;
 		class FreeformSpace;
@@ -64,7 +67,7 @@ namespace Unicorn::Xr::Widgets
 			void RemoveGrabbedChangedHandler(Func &&func) { mGrabbedChanged.disconnect(func); }
 
 			boost::qvm::vec<Geometry::Length, 3> GetPadding() const;
-			boost::qvm::vec<Geometry::Length, 3> GetPaddingSizeDelta() const;
+			boost::qvm::vec<Geometry::Length, 3> GetSizeDelta() const;
 		protected:
 			virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override;
 			virtual void HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch) override;
@@ -76,12 +79,18 @@ namespace Unicorn::Xr::Widgets
 				std::shared_ptr<Gestures::RelativeGrab> Relative;
 				boost::signals2::scoped_connection PoseChangedConnection;
 
-				GrabInfo(const std::shared_ptr<Gestures::RelativeGrab> &relative, boost::signals2::connection &&poseChangedConnection) :
-					Relative(relative),
-					PoseChangedConnection(std::move(poseChangedConnection))
-				{
-				}
+				GrabInfo
+				(
+					const std::shared_ptr<Gestures::RelativeGrab> &relative,
+					boost::signals2::connection &&poseChangedConnection
+				);
 			};
+
+			std::shared_ptr<Sources::Source<boost::qvm::vec<Geometry::Length, 3>>>
+			CreateDefaultPaddingSource
+			(
+				Containers::Container *container
+			);
 
 			Widget *mInner;
 			boost::signals2::signal<void (bool oldIsAutoSized, bool newIsAutoSized)> mInnerIsAutoSizedChanged;
@@ -97,10 +106,16 @@ namespace Unicorn::Xr::Widgets
 			bool mAllowUserMovement;
 			boost::qvm::vec<bool, 3> mUserResizableDimensions;
 
+			Sources::WrapperSource<boost::qvm::vec<Geometry::Length, 3>> mPaddingSource;
+
 			boost::signals2::signal<void (bool grabbed)> mGrabbedChanged;
 			std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;
 
-			Compartment(Widget *inner, std::unique_ptr<Fencing::Fence> &&fence);
+			Compartment
+			(
+				Widget *inner, std::unique_ptr<Fencing::Fence> &&fence,
+				Containers::Container *container
+			);
 
 			void HandleGrabStartedImpl(const std::shared_ptr<Gestures::Grab> &grab);
 			void HandleGrabEndedImpl(const std::shared_ptr<Gestures::Grab> &grab);

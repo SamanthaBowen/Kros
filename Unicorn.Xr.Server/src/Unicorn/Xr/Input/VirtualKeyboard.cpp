@@ -2,6 +2,7 @@
 
 #include <Unicorn/Aux/Input/Components/Keyboard.hpp>
 
+#include "Unicorn/Xr/Reference/Metric.hpp"
 #include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
 
 #include "SourceVariable.hpp"
@@ -17,6 +18,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Input::detail;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -290,6 +292,7 @@ void VirtualKeyboard::SetupKeys()
 	//rowMedia->AddWidget(CreateKey(Keyboard::MediaNext, "\u23ED"));
 
 	auto gridNum = secNum->AddWidget(make_shared<GridPanel>("Numpad Grid"));
+	gridNum->SetDefaultPadding({ 1*cm, 1*cm, 1*cm });
 	gridNum->GetCells()[0][0] = CreateKey(Keyboard::NumLock);
 	gridNum->GetCells()[1][0] = CreateKey(Keyboard::NumForwardSlash);
 	gridNum->GetCells()[2][0] = CreateKey(Keyboard::NumAstrisk);

@@ -222,9 +222,9 @@ void BookContainer::HandleFlowChanged(const ContentFlow &oldFlow, const ContentF
 	UpdatePhysicalDirection();
 }
 
-unique_ptr<Compartment> BookContainer::CreateCompartment(Widget *widget) const
+unique_ptr<Compartment> BookContainer::CreateCompartment(Widget *widget)
 {
-	return unique_ptr<Compartment>(new Compartment(widget, make_unique<SquareFence>()));
+	return unique_ptr<Compartment>(new Compartment(widget, make_unique<SquareFence>(), this));
 }
 
 void BookContainer::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)

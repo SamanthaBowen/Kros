@@ -6,13 +6,7 @@
 
 #include "../Widget.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Fencing
+namespace Unicorn::Xr::Widgets::Fencing
 {
 	class FencePiece :
 		public Widget
@@ -21,9 +15,6 @@ namespace Fencing
 			FencePiece();
 			FencePiece(const Utils::Text::utf8 &name);
 	};
-}
-}
-}
 }
 
 #endif

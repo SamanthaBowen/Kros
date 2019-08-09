@@ -2,6 +2,8 @@
 
 #include "Container.hpp"
 
+#include "Unicorn/Xr/Sources/ThemeDefaultSource.hpp"
+
 using namespace std;
 using namespace std::placeholders;
 
@@ -13,6 +15,7 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 
@@ -38,9 +41,25 @@ Container::WidgetInfo::WidgetInfo
 {
 }
 
+shared_ptr<Source<vec<Length, 3>>> Container::CreateDefaultDefaultPaddingSource()
+{
+	return
+		make_shared<ThemeDefaultSource<vec<Length, 3>>>
+		(
+			this,
+			[](auto &theme)
+			{
+				const auto padding = theme.GetPadding();
+
+				return vec<Length, 3> { padding, padding, padding };
+			}
+		);
+}
+
 Container::Container(const utf8 &name) :
 	Widget(name),
-	mAllowUserArrangement(false)
+	mAllowUserArrangement(false),
+	mDefaultPaddingSource(make_shared<WrapperSource<vec<Length, 3>>>(CreateDefaultDefaultPaddingSource()))
 {
 }
 
@@ -81,6 +100,16 @@ void Container::SetAllowUserArrangement(bool allowUserArrangement)
 		UpdateCompartment(pair.first, pair.second.Compartment.get());
 }
 
+vec<Length, 3> Container::GetDefaultPadding() const
+{
+	return mDefaultPaddingSource->GetValue();
+}
+
+void Container::SetDefaultPadding(const vec<Length, 3> &defaultPadding)
+{
+	mDefaultPaddingSource->SetValue(defaultPadding);
+}
+
 Compartment *Container::GetCompartment(Widget *widget)
 {
 	return mWidgetInfos.at(widget).Compartment.get();
@@ -97,28 +126,28 @@ vec<Length, 3> Container::GetArrangementSize(Widget *widget) const
 {
 	const auto &compartment = mWidgetInfos.at(widget).Compartment;
 
-	return widget->GetSize() + compartment->GetPaddingSizeDelta();
+	return widget->GetSize() + compartment->GetSizeDelta();
 }
 
 vec<Length, 3> Container::GetMinimumArrangementSize(Widget *widget) const
 {
 	const auto &compartment = mWidgetInfos.at(widget).Compartment;
 
-	return widget->GetMinimumSize() + compartment->GetPaddingSizeDelta();
+	return widget->GetMinimumSize() + compartment->GetSizeDelta();
 }
 
 vec<Length, 3> Container::GetPreferredArrangementSize(Widget *widget) const
 {
 	const auto &compartment = mWidgetInfos.at(widget).Compartment;
 
-	return widget->GetPreferredSize() + compartment->GetPaddingSizeDelta();
+	return widget->GetPreferredSize() + compartment->GetSizeDelta();
 }
 
 vec<Length, 3> Container::GetMaximumArrangementSize(Widget *widget) const
 {
 	const auto &compartment = mWidgetInfos.at(widget).Compartment;
 
-	return widget->GetMaximumSize() + compartment->GetPaddingSizeDelta();
+	return widget->GetMaximumSize() + compartment->GetSizeDelta();
 }
 
 void Container::SetArrangementBox(Widget *widget, const Box &box)
@@ -140,19 +169,19 @@ void Container::SetArrangementPose(Widget *widget, const Pose &pose)
 
 void Container::SetArrangementSize(Widget *widget, const vec<Length, 3> &size)
 {
-	widget->SetSizeInternal(size - GetCompartment(widget)->GetPaddingSizeDelta());
+	widget->SetSizeInternal(size - GetCompartment(widget)->GetSizeDelta());
 }
 
 void Container::SetArrangementSize(Widget *widget, optional<Length> width, optional<Length> height, optional<Length> depth)
 {
-	const auto padding = GetCompartment(widget)->GetPaddingSizeDelta();
+	const auto sizeDelta = GetCompartment(widget)->GetSizeDelta();
 	auto oldSize = widget->GetSize();
 
-	auto widthVal = width ? *width - X(padding) : X(oldSize);
-	auto heightVal = height ? *height - Y(padding) : Y(oldSize);
-	auto depthVal = depth ? *depth - Z(padding) : Z(oldSize);
+	auto widthVal = width ? *width - X(sizeDelta) : X(oldSize);
+	auto heightVal = height ? *height - Y(sizeDelta) : Y(oldSize);
+	auto depthVal = depth ? *depth - Z(sizeDelta) : Z(oldSize);
 
-	widget->SetSizeInternal({widthVal, heightVal, depthVal});
+	widget->SetSizeInternal({ widthVal, heightVal, depthVal });
 }
 
 void Container::AddWidgetInternal(Widget *widget)

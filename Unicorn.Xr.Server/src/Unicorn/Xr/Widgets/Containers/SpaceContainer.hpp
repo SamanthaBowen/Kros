@@ -14,7 +14,7 @@ namespace Unicorn::Xr::Widgets::Containers
 		protected:
 			void Constrict(Geometry::Box &box) const;
 		private:
-			virtual std::unique_ptr<Compartment> CreateCompartment(Widget *widget) const override;
+			virtual std::unique_ptr<Compartment> CreateCompartment(Widget *widget) override;
 	};
 
 	inline void SpaceContainer::Constrict(Geometry::Box &box) const

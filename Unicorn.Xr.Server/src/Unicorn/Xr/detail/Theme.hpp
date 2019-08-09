@@ -49,6 +49,7 @@ namespace Unicorn::Xr
 				Ogre::MaterialPtr GetFontMaterial() const;
 
 				Geometry::Length GetPadding() const;
+				Geometry::Length GetFencePadding() const;
 
 				Geometry::Length GetFenceCornerThickness() const;
 				Geometry::Length GetFenceEdgeThickness() const;

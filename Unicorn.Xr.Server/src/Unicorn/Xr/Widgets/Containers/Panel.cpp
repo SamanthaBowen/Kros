@@ -16,7 +16,7 @@ Panel::Panel(const utf8 &name) :
 {
 }
 
-unique_ptr<Compartment> Panel::CreateCompartment(Widget *widget) const
+unique_ptr<Compartment> Panel::CreateCompartment(Widget *widget)
 {
-	return unique_ptr<Compartment>(new Compartment(widget, make_unique<SquareFence>()));
+	return unique_ptr<Compartment>(new Compartment(widget, make_unique<SquareFence>(), this));
 }

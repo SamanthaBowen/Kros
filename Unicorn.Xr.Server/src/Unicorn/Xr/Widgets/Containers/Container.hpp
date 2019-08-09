@@ -6,158 +6,174 @@
 
 #include <boost/range/adaptor/map.hpp>
 
+#include "Unicorn/Xr/Sources/WrapperSource.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 #include "Unicorn/Xr/Widgets/Compartment.hpp"
 
-namespace Unicorn::Xr::Widgets::Containers
+namespace Unicorn::Xr::Widgets
 {
-	/*!
-		\brief Base class of Widget containers with public access.
-	*/
-	class Container :
-		public Widget
+	class Compartment;
+
+	namespace Containers
 	{
-		friend class Widgets::Widget;
+		/*!
+			\brief Base class of Widget containers with public access.
+		*/
+		class Container :
+			public Widget
+		{
+			friend class Widgets::Widget;
+			friend class Widgets::Compartment;
 
-		private:
-			struct WidgetInfo
-			{
-				std::unique_ptr<Compartment> Compartment;
-				bool ProgrammerMovable;
-				boost::qvm::vec<bool, 3> ProgrammerResizableDimensions;
-				bool UserMovable;
-				boost::qvm::vec<bool, 3> UserResizableDimensions;
-				boost::signals2::scoped_connection CompartmentPoseChangedConnection;
-				boost::signals2::scoped_connection CompartmentSizeChangedConnection;
-				boost::signals2::scoped_connection CompartmentGrabbedChangedConnection;
-				boost::signals2::scoped_connection CompartmentSizeSpecsChangedConnection;
-				boost::signals2::scoped_connection IsAutoSizedChangedConnection;
+			private:
+				struct WidgetInfo
+				{
+					std::unique_ptr<Compartment> Compartment;
+					bool ProgrammerMovable;
+					boost::qvm::vec<bool, 3> ProgrammerResizableDimensions;
+					bool UserMovable;
+					boost::qvm::vec<bool, 3> UserResizableDimensions;
+					boost::signals2::scoped_connection CompartmentPoseChangedConnection;
+					boost::signals2::scoped_connection CompartmentSizeChangedConnection;
+					boost::signals2::scoped_connection CompartmentGrabbedChangedConnection;
+					boost::signals2::scoped_connection CompartmentSizeSpecsChangedConnection;
+					boost::signals2::scoped_connection IsAutoSizedChangedConnection;
 
-				WidgetInfo
+					WidgetInfo
+					(
+						std::unique_ptr<class Compartment> &&compartment,
+						boost::signals2::scoped_connection compartmentPoseChangedConnection,
+						boost::signals2::scoped_connection compartmentSizeChangedConnection,
+						boost::signals2::scoped_connection compartmentGrabbedChangedConnection,
+						boost::signals2::scoped_connection compartmentSizeSpecsChangedConnection,
+						boost::signals2::scoped_connection isAutoSizedChangedConnection
+					);
+				};
+			public:
+				Container(const Utils::Text::utf8 &name);
+				virtual ~Container();
+
+				/*!
+					\brief Gets the set of Widgets added to this Container through Container methods.
+
+					Gets the set of Widgets added to this Container through Container methods. This set is always a subset of
+					the Entity.Children, and usually a proper subset since some children serve as visual decoration not to be
+					accessible from this set.
+
+					\return Whether the user can rearrange the layout of the Widgets.
+				*/
+				auto GetWidgets() -> decltype(std::declval<std::unordered_map<Widget*, WidgetInfo>>() | boost::adaptors::map_keys);
+				bool ContainsWidget(Widget *widget);
+				virtual void RemoveWidget(Widget *widget) = 0;
+				void RemoveWidget(const std::shared_ptr<Widget> &widget);
+
+				/*!
+					\brief Get whether the user can rearrange the layout of the Widgets.
+
+					\return Whether the user can rearrange the layout of the Widgets.
+				*/
+				bool GetAllowUserArrangement() const;
+
+				/*!
+					\brief Sets whether the user can rearrange the layout of the Widgets.
+
+					Sets whether the user can rearrange the layout of the Widgets, within the constraints of this container
+					type.
+				*/
+				void SetAllowUserArrangement(bool allowUserArrangement);
+
+				boost::qvm::vec<Geometry::Length, 3> GetDefaultPadding() const;
+				void SetDefaultPadding(const boost::qvm::vec<Geometry::Length, 3> &defaultPadding);
+				// TODO: Get Set Reset DefaultPaddingSource
+
+				boost::qvm::vec<Geometry::Length, 3> GetArrangementSize(Widget *widget) const;
+			protected:
+				//virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
+				//virtual void HandleThemeChanged() override;
+
+				Compartment *GetCompartment(Widget *widget);
+				Geometry::Box GetArrangementBox(Widget *widget) const;
+				boost::qvm::vec<Geometry::Length, 3> GetMinimumArrangementSize(Widget *widget) const;
+				boost::qvm::vec<Geometry::Length, 3> GetPreferredArrangementSize(Widget *widget) const;
+				boost::qvm::vec<Geometry::Length, 3> GetMaximumArrangementSize(Widget *widget) const;
+
+				void SetArrangementBox(Widget *widget, const Geometry::Box &box);
+
+				void SetArrangementBox
 				(
-					std::unique_ptr<class Compartment> &&compartment,
-					boost::signals2::scoped_connection compartmentPoseChangedConnection,
-					boost::signals2::scoped_connection compartmentSizeChangedConnection,
-					boost::signals2::scoped_connection compartmentGrabbedChangedConnection,
-					boost::signals2::scoped_connection compartmentSizeSpecsChangedConnection,
-					boost::signals2::scoped_connection isAutoSizedChangedConnection
+					Widget *widget,
+					const boost::qvm::vec<Geometry::Length, 3> &position, const boost::qvm::vec<Geometry::Length, 3> &size
 				);
-			};
-		public:
-			Container(const Utils::Text::utf8 &name);
-			virtual ~Container();
 
-			/*!
-				\brief Gets the set of Widgets added to this Container through Container methods.
+				void SetArrangementPose(Widget *widget, const Pose &pose);
+				void SetArrangementSize(Widget *widget, const boost::qvm::vec<Geometry::Length, 3> &size);
 
-				Gets the set of Widgets added to this Container through Container methods. This set is always a subset of
-				the Entity.Children, and usually a proper subset since some children serve as visual decoration not to be
-				accessible from this set.
+				void SetArrangementSize
+				(
+					Widget *widget,
+					std::optional<Geometry::Length> width, std::optional<Geometry::Length> height, std::optional<Geometry::Length> depth
+				);
 
-				\return Whether the user can rearrange the layout of the Widgets.
-			*/
-			auto GetWidgets() -> decltype(std::declval<std::unordered_map<Widget*, WidgetInfo>>() | boost::adaptors::map_keys);
-			bool ContainsWidget(Widget *widget);
-			virtual void RemoveWidget(Widget *widget) = 0;
-			void RemoveWidget(const std::shared_ptr<Widget> &widget);
+				void AddWidgetInternal(Widget *widget);
+				void RemoveWidgetInternal(Widget *widget);
 
-			/*!
-				\brief Get whether the user can rearrange the layout of the Widgets.
+				// TODO: Document that these overloads simply call the raw version and then the smart variant of AddChild.
+				void AddWidgetInternal(const std::shared_ptr<Widget> &widget);
+				void RemoveWidgetInternal(const std::shared_ptr<Widget> &widget);
 
-				\return Whether the user can rearrange the layout of the Widgets.
-			*/
-			bool GetAllowUserArrangement() const;
+				void SetWidgetProgrammerMovable(Widget *widget, bool programmerMovable);
+				void SetWidgetProgrammerResizableDimensions(Widget *widget, const boost::qvm::vec<bool, 3> &programmerResiszableDimensions);
+				void SetWidgetProgrammerResizableDimensions(Widget *widget, bool x, bool y, bool z);
+				void SetWidgetUserMovable(Widget *widget, bool userMovable);
+				void SetWidgetUserResizableDimensions(Widget *widget, const boost::qvm::vec<bool, 3> &userResiszableDimensions);
+				void SetWidgetUserResizableDimensions(Widget *widget, bool x, bool y, bool z);
+			private:
+				std::shared_ptr<Sources::Source<boost::qvm::vec<Geometry::Length, 3>>> CreateDefaultDefaultPaddingSource();
 
-			/*!
-				\brief Sets whether the user can rearrange the layout of the Widgets.
+				std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
+				bool mAllowUserArrangement;
 
-				Sets whether the user can rearrange the layout of the Widgets, within the constraints of this container
-				type.
-			*/
-			void SetAllowUserArrangement(bool allowUserArrangement);
+				std::shared_ptr<Sources::WrapperSource<boost::qvm::vec<Geometry::Length, 3>>>
+				mDefaultPaddingSource;
 
-			boost::qvm::vec<Geometry::Length, 3> GetArrangementSize(Widget *widget) const;
-		protected:
-			//virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
-			//virtual void HandleThemeChanged() override;
+				boost::signals2::signal<void (Widget *)> mWidgetAdded;
+				boost::signals2::signal<void (Widget *)> mWidgetRemoved;
 
-			Compartment *GetCompartment(Widget *widget);
-			Geometry::Box GetArrangementBox(Widget *widget) const;
-			boost::qvm::vec<Geometry::Length, 3> GetMinimumArrangementSize(Widget *widget) const;
-			boost::qvm::vec<Geometry::Length, 3> GetPreferredArrangementSize(Widget *widget) const;
-			boost::qvm::vec<Geometry::Length, 3> GetMaximumArrangementSize(Widget *widget) const;
+				bool GetWidgetProgrammerMovable(Widget *widget) const;
+				boost::qvm::vec<bool, 3> GetWidgetProgrammerResizableDimensions(Widget *widget) const;
+				bool GetWidgetUserMovable(Widget *widget) const;
+				boost::qvm::vec<bool, 3> GetWidgetUserResizableDimensions(Widget *widget) const;
 
-			void SetArrangementBox(Widget *widget, const Geometry::Box &box);
+				virtual std::unique_ptr<Compartment> CreateCompartment(Widget *widget) = 0;
+				void UpdateCompartment(Widget *widget, Compartment *compartment);
 
-			void SetArrangementBox
-			(
-				Widget *widget,
-				const boost::qvm::vec<Geometry::Length, 3> &position, const boost::qvm::vec<Geometry::Length, 3> &size
-			);
+				virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangmentSizeSpecs) {}
+				virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) {}
+				virtual void HandleWidgetMovedOrResized(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) {}
+				virtual void HandleWidgetGrabbed(Widget *widget) {}
+				virtual void HandleWidgetReleased(Widget *widget) {}
 
-			void SetArrangementPose(Widget *widget, const Pose &pose);
-			void SetArrangementSize(Widget *widget, const boost::qvm::vec<Geometry::Length, 3> &size);
+				void OnCompartmentMoved(Widget *widget, const Pose &oldPose, const Pose &newPose);
+				void OnCompartmentResized(Widget *widget, const Geometry::Size &oldSize, const Geometry::Size &newSize);
+				void OnCompartmentSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs);
+				void OnCompartmentIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized);
+				void OnCompartmentGrabbedChanged(Widget *widget, bool grabbed);
+		};
 
-			void SetArrangementSize
-			(
-				Widget *widget,
-				std::optional<Geometry::Length> width, std::optional<Geometry::Length> height, std::optional<Geometry::Length> depth
-			);
+		inline void Container::RemoveWidget(const std::shared_ptr<Widget> &widget)
+		{
+			RemoveWidget(widget.get());
+		}
 
-			void AddWidgetInternal(Widget *widget);
-			void RemoveWidgetInternal(Widget *widget);
+		inline void Container::SetWidgetProgrammerResizableDimensions(Widget *widget, bool x, bool y, bool z)
+		{
+			SetWidgetProgrammerResizableDimensions(widget, {x, y, z});
+		}
 
-			// TODO: Document that these overloads simply call the raw version and then the smart variant of AddChild.
-			void AddWidgetInternal(const std::shared_ptr<Widget> &widget);
-			void RemoveWidgetInternal(const std::shared_ptr<Widget> &widget);
-
-			void SetWidgetProgrammerMovable(Widget *widget, bool programmerMovable);
-			void SetWidgetProgrammerResizableDimensions(Widget *widget, const boost::qvm::vec<bool, 3> &programmerResiszableDimensions);
-			void SetWidgetProgrammerResizableDimensions(Widget *widget, bool x, bool y, bool z);
-			void SetWidgetUserMovable(Widget *widget, bool userMovable);
-			void SetWidgetUserResizableDimensions(Widget *widget, const boost::qvm::vec<bool, 3> &userResiszableDimensions);
-			void SetWidgetUserResizableDimensions(Widget *widget, bool x, bool y, bool z);
-		private:
-			std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
-			bool mAllowUserArrangement;
-
-			boost::signals2::signal<void (Widget *)> mWidgetAdded;
-			boost::signals2::signal<void (Widget *)> mWidgetRemoved;
-
-			bool GetWidgetProgrammerMovable(Widget *widget) const;
-			boost::qvm::vec<bool, 3> GetWidgetProgrammerResizableDimensions(Widget *widget) const;
-			bool GetWidgetUserMovable(Widget *widget) const;
-			boost::qvm::vec<bool, 3> GetWidgetUserResizableDimensions(Widget *widget) const;
-
-			virtual std::unique_ptr<Compartment> CreateCompartment(Widget *widget) const = 0;
-			void UpdateCompartment(Widget *widget, Compartment *compartment);
-
-			virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangmentSizeSpecs) {}
-			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) {}
-			virtual void HandleWidgetMovedOrResized(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) {}
-			virtual void HandleWidgetGrabbed(Widget *widget) {}
-			virtual void HandleWidgetReleased(Widget *widget) {}
-
-			void OnCompartmentMoved(Widget *widget, const Pose &oldPose, const Pose &newPose);
-			void OnCompartmentResized(Widget *widget, const Geometry::Size &oldSize, const Geometry::Size &newSize);
-			void OnCompartmentSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs);
-			void OnCompartmentIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized);
-			void OnCompartmentGrabbedChanged(Widget *widget, bool grabbed);
-	};
-
-	inline void Container::RemoveWidget(const std::shared_ptr<Widget> &widget)
-	{
-		RemoveWidget(widget.get());
-	}
-
-	inline void Container::SetWidgetProgrammerResizableDimensions(Widget *widget, bool x, bool y, bool z)
-	{
-		SetWidgetProgrammerResizableDimensions(widget, {x, y, z});
-	}
-
-	inline void Container::SetWidgetUserResizableDimensions(Widget *widget, bool x, bool y, bool z)
-	{
-		SetWidgetUserResizableDimensions(widget, {x, y, z});
+		inline void Container::SetWidgetUserResizableDimensions(Widget *widget, bool x, bool y, bool z)
+		{
+			SetWidgetUserResizableDimensions(widget, {x, y, z});
+		}
 	}
 }
 

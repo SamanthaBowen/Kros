@@ -106,7 +106,8 @@ namespace Unicorn::Xr::Sources
 	inline bool ThemeDefaultSource<T>::TrySetValue(const T &value)
 	{
 		mThemeChangedConnection.disconnect();
-		return mInner.TrySetValue(value);
+		mInner.SetValue(value);
+		return true;
 	}
 }
 

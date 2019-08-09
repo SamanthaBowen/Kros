@@ -1061,6 +1061,11 @@ MaterialPtr Theme::GetFontMaterial() const
 
 Length Theme::GetPadding() const
 {
+	return 0*cm;
+}
+
+Length Theme::GetFencePadding() const
+{
 	return 1*cm;
 }
 

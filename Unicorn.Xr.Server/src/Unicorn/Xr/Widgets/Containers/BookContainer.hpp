@@ -97,7 +97,7 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			Flow::ContentDirection mDirection;
 
-			virtual std::unique_ptr<Compartment> CreateCompartment(Widget *widget) const override;
+			virtual std::unique_ptr<Compartment> CreateCompartment(Widget *widget) override;
 
 			template <typename WPtr>
 			void AddWidgetImpl(WPtr widget);

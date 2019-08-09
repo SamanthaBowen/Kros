@@ -5,13 +5,7 @@
 
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Fencing
+namespace Unicorn::Xr::Widgets::Fencing
 {
 	class Fence :
 		public Widget
@@ -26,14 +20,13 @@ namespace Fencing
 		protected:
 			boost::signals2::signal<void(std::shared_ptr<Gestures::Grab> grab, bool grabbed)> mPieceGrabChanged;
 
-			Fence(const Utils::Text::utf8 &name) :
-				Widget(name)
-			{
-			}
+			Fence(Utils::Text::utf8 name);
 	};
-}
-}
-}
+
+	inline Fence::Fence(Utils::Text::utf8 name) :
+		Widget(name)
+	{
+	}
 }
 
 #endif

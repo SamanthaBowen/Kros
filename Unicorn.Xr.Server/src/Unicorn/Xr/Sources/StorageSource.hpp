@@ -40,7 +40,7 @@ namespace Unicorn::Xr::Sources
 
 				virtual const std::optional<typename std::remove_const<T>::type> TryGetValue() const override
 				{
-					return mValue;
+					return std::optional<typename std::remove_const<T>::type>(mValue);
 				}
 
 				virtual bool CanSetValue() const override

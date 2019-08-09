@@ -15,7 +15,7 @@ SpaceContainer::SpaceContainer(const utf8 &name) :
 {
 }
 
-unique_ptr<Compartment> SpaceContainer::CreateCompartment(Widget *widget) const
+unique_ptr<Compartment> SpaceContainer::CreateCompartment(Widget *widget)
 {
-	return unique_ptr<Compartment>(new Compartment(widget, make_unique<CubeFence>()));
+	return unique_ptr<Compartment>(new Compartment(widget, make_unique<CubeFence>(), this));
 }

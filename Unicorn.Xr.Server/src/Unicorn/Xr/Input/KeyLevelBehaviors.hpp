@@ -20,15 +20,22 @@ namespace Unicorn::Xr::Input
 		friend class Input::NormalKeyBehavior;
 
 		public:
-			KeyLevelBehavior(Utils::Text::utf8 label, bool maybeClearsLevel, bool alwaysShowsLabel = false);
+			KeyLevelBehavior
+			(
+				Utils::Text::utf8 regularLabel,
+				Utils::Text::utf8 symbolLabel,
+				bool unstickiesLevel,
+				bool alwaysShowsLabel = false
+			);
 			virtual ~KeyLevelBehavior() = default;
 
 			virtual void Execute(BasicTextInputMethod::Context &context) const = 0;
 		protected:
 			// TODO: Forward Actions?
 		private:
-			Utils::Text::utf8 mLabel;
-			bool mMaybeClearsLevel;
+			Utils::Text::utf8 mLabelRegular;
+			Utils::Text::utf8 mLabelSymbol;
+			bool mUnstickiesLevel;
 			bool mAlwaysShowsLabel;
 	};
 
@@ -36,7 +43,7 @@ namespace Unicorn::Xr::Input
 		public KeyLevelBehavior
 	{
 		public:
-			KeyLevelNullBehavior(Utils::Text::utf8 label);
+			KeyLevelNullBehavior(Utils::Text::utf8 regularLabel, Utils::Text::utf8 symbolLabel);
 
 			virtual void Execute(BasicTextInputMethod::Context &context) const override;
 	};
@@ -46,7 +53,11 @@ namespace Unicorn::Xr::Input
 	{
 		public:
 			KeyLevelInsertBehavior(Utils::Text::utf8 value);
-			KeyLevelInsertBehavior(Utils::Text::utf8 label, Utils::Text::utf8 value);
+			KeyLevelInsertBehavior
+			(
+				Utils::Text::utf8 regularLabel, Utils::Text::utf8 symbolLabel,
+				Utils::Text::utf8 value
+			);
 
 			virtual void Execute(BasicTextInputMethod::Context &context) const override;
 		private:
@@ -57,7 +68,11 @@ namespace Unicorn::Xr::Input
 		public KeyLevelBehavior
 	{
 		public:
-			KeyLevelEraseBehavior(Utils::Text::utf8 label, Flow::ContentDirection direction, TextUnit unit);
+			KeyLevelEraseBehavior
+			(
+				Utils::Text::utf8 regularLabel, Utils::Text::utf8 symbolLabel,
+				Flow::ContentDirection direction, TextUnit unit
+			);
 
 			virtual void Execute(BasicTextInputMethod::Context &context) const override;
 		private:
@@ -71,7 +86,7 @@ namespace Unicorn::Xr::Input
 		public:
 			KeyLevelMoveBehavior
 			(
-				Utils::Text::utf8 label,
+				Utils::Text::utf8 regularLabel, Utils::Text::utf8 symbolLabel,
 				Flow::ContentDirection direction,
 				TextUnit unit,
 				bool selects
@@ -98,7 +113,7 @@ namespace Unicorn::Xr::Input
 		public:
 			KeyLevelCustomBehavior
 			(
-				Utils::Text::utf8 label,
+				Utils::Text::utf8 regularLabel, Utils::Text::utf8 symbolLabel,
 				std::function<void(BasicTextInputMethod::Context &context)> function
 			);
 

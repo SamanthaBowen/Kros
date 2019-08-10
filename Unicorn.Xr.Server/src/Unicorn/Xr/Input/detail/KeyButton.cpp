@@ -11,6 +11,7 @@ using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::detail;
 using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -24,9 +25,14 @@ KeyButton::KeyButton
 	double widthRatio
 ) :
 	mFace(unique_ptr<KeyFace>(new KeyFace())),
-	mInner(AddChildUnowned(make_unique<HoldButton>()))
+	mInner(AddChildUnowned(make_unique<HoldButton>())),
+	mTextLevel0(move(lv0)),
+	mTextLevel1(move(lv1)),
+	mTextLevel2(move(lv2)),
+	mTextLevel3(move(lv3)),
+	mTextOverrideSource(make_shared<StorageSource<optional<utf8>>>(nullopt))
 {
-	mFace->SetLabelValues(lv0, lv1, lv2, lv3);
+	mFace->SetLabelValues(mTextLevel0, mTextLevel1, mTextLevel2, mTextLevel3);
 
 	SetSize(2*cm * heightRatio, 2*cm * widthRatio, 0*cm);
 
@@ -41,6 +47,28 @@ KeyButton::KeyButton
 			SetMaximumSize(n.Maximum);
 		}
 	);
+
+	mTextOverrideChangedConnection =
+		mTextOverrideSource->AddValueChangedHandler
+		(
+			[this](const auto &oldOpt, const auto &newOpt)
+			{
+				if (newOpt and newOpt->has_value())
+					mFace->SetLabelValues(move(**newOpt), nullopt, nullopt, nullopt);
+				else
+					mFace->SetLabelValues(mTextLevel0, mTextLevel1, mTextLevel2, mTextLevel3);
+			}
+		);
+}
+
+shared_ptr<Source<optional<utf8>>> KeyButton::GetOverrideLabelSource()
+{
+	return mTextOverrideSource;
+}
+
+void KeyButton::SetOverrideLabel(optional<utf8> overrideLabel)
+{
+	mTextOverrideSource->SetValue(move(overrideLabel));
 }
 
 void KeyButton::HandleSizeChanged(const Size &oldSize, const Size &newSize)

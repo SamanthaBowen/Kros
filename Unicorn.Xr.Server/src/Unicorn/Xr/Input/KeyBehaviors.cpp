@@ -5,6 +5,18 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Input;
 using namespace Unicorn::Xr::Input;
 
+utf8_view NormalKeyBehavior::GetLabel(BasicTextInputMethod::Context &context) const
+{
+	auto level = context.GetLevel();
+
+	if (context.GetIsCapsLocked() and GetCapsLockShifts())
+		level = level xor 1;
+	if (context.GetIsNumLocked() and GetIsNumPadKey())
+		level = level | 2;
+
+	return (*this)[level].mLabelRegular;
+}
+
 void NormalKeyBehavior::HandleClicked(BasicTextInputMethod::Context &context) const
 {
 	auto level = context.GetLevel();
@@ -18,7 +30,7 @@ void NormalKeyBehavior::HandleClicked(BasicTextInputMethod::Context &context) co
 
 	keyLevelBehavior.Execute(context);
 
-	if (keyLevelBehavior.mMaybeClearsLevel)
+	if (keyLevelBehavior.mUnstickiesLevel)
 		context.UnstickyModifiers();
 
 	if (mRepeats)
@@ -30,11 +42,17 @@ void NormalKeyBehavior::HandleUnclicked(BasicTextInputMethod::Context &context) 
 	context.SetKeyHold(nullptr);
 }
 
-LevelModifierKeyBehavior::LevelModifierKeyBehavior(utf8 name, uint8_t level) :
+LevelModifierKeyBehavior::LevelModifierKeyBehavior(utf8 name, utf8 symbol, uint8_t level) :
 	KeyBehavior(true),
 	mName(move(name)),
+	mSymbol(move(symbol)),
 	mLevel(level)
 {
+}
+
+utf8_view LevelModifierKeyBehavior::GetLabel(BasicTextInputMethod::Context &context) const
+{
+	return mName;
 }
 
 void LevelModifierKeyBehavior::HandleClicked(BasicTextInputMethod::Context &context) const
@@ -47,11 +65,17 @@ void LevelModifierKeyBehavior::HandleUnclicked(BasicTextInputMethod::Context &co
 	context.RemoveLevelSet(mLevel);
 }
 
-LevelLockKeyBehavior::LevelLockKeyBehavior(utf8 name, LockType lockType) :
+LevelLockKeyBehavior::LevelLockKeyBehavior(utf8 name, utf8 symbol, LockType lockType) :
 	KeyBehavior(true),
 	mName(move(name)),
+	mSymbol(move(symbol)),
 	mLockType(lockType)
 {
+}
+
+utf8_view LevelLockKeyBehavior::GetLabel(BasicTextInputMethod::Context &context) const
+{
+	return mName;
 }
 
 void LevelLockKeyBehavior::HandleClicked(BasicTextInputMethod::Context &context) const
@@ -73,12 +97,19 @@ void LevelLockKeyBehavior::HandleUnclicked(BasicTextInputMethod::Context &contex
 
 CustomModifierKeyBehavior::CustomModifierKeyBehavior
 (
-	utf8 name, unordered_map<Component<void>, NormalKeyBehavior> keys
+	utf8 name, utf8 symbol,
+	unordered_map<Component<void>, NormalKeyBehavior> keys
 ) :
 	KeyBehavior(true),
 	mName(move(name)),
+	mSymbol(move(symbol)),
 	mKeys(move(keys))
 {
+}
+
+utf8_view CustomModifierKeyBehavior::GetLabel(BasicTextInputMethod::Context &context) const
+{
+	return mName;
 }
 
 void CustomModifierKeyBehavior::HandleClicked(BasicTextInputMethod::Context &context) const
@@ -95,6 +126,11 @@ void CustomModifierKeyBehavior::HandleUnclicked(BasicTextInputMethod::Context &c
 NullKeyBehavior::NullKeyBehavior() :
 	KeyBehavior(false)
 {
+}
+
+utf8_view NullKeyBehavior::GetLabel(BasicTextInputMethod::Context &context) const
+{
+	return "";
 }
 
 void NullKeyBehavior::HandleClicked(BasicTextInputMethod::Context &context) const

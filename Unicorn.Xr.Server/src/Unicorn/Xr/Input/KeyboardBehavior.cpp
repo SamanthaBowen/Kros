@@ -83,7 +83,7 @@ void KeyboardBehavior::AddSpecialInsertKey
 	utf8 value
 )
 {
-	utf8 name = symbolName ? (englishName + '\n' + *symbolName) : englishName;
+	utf8 symbol = symbolName ? move(*symbolName) : englishName;
 
 	mKeys.emplace
 	(
@@ -94,10 +94,10 @@ void KeyboardBehavior::AddSpecialInsertKey
 			in_place_type<NormalKeyBehavior>,
 			false,
 			false,
-			make_tuple(in_place_type<KeyLevelInsertBehavior>, name, value),
-			make_tuple(in_place_type<KeyLevelInsertBehavior>, name, value),
-			make_tuple(in_place_type<KeyLevelInsertBehavior>, name, value),
-			make_tuple(in_place_type<KeyLevelInsertBehavior>, name, value)
+			make_tuple(in_place_type<KeyLevelInsertBehavior>, englishName, symbol, value),
+			make_tuple(in_place_type<KeyLevelInsertBehavior>, englishName, symbol, value),
+			make_tuple(in_place_type<KeyLevelInsertBehavior>, englishName, symbol, value),
+			make_tuple(in_place_type<KeyLevelInsertBehavior>, englishName, symbol, value)
 		)
 	);
 }
@@ -110,7 +110,7 @@ void KeyboardBehavior::AddEraseKey
 	ContentDirection direction
 )
 {
-	utf8 name = symbolName ? (englishName + '\n' + *symbolName) : englishName;
+	utf8 symbol = symbolName ? move(*symbolName) : englishName;
 
 	mKeys.emplace
 	(
@@ -121,10 +121,10 @@ void KeyboardBehavior::AddEraseKey
 			in_place_type<NormalKeyBehavior>,
 			false,
 			false,
-			make_tuple(in_place_type<KeyLevelEraseBehavior>, name, direction, TextUnit::Character),
-			make_tuple(in_place_type<KeyLevelEraseBehavior>, name, direction, TextUnit::Character),
-			make_tuple(in_place_type<KeyLevelEraseBehavior>, name, direction, TextUnit::Character),
-			make_tuple(in_place_type<KeyLevelEraseBehavior>, name, direction, TextUnit::Character)
+			make_tuple(in_place_type<KeyLevelEraseBehavior>, englishName, symbol, direction, TextUnit::Character),
+			make_tuple(in_place_type<KeyLevelEraseBehavior>, englishName, symbol, direction, TextUnit::Character),
+			make_tuple(in_place_type<KeyLevelEraseBehavior>, englishName, symbol, direction, TextUnit::Character),
+			make_tuple(in_place_type<KeyLevelEraseBehavior>, englishName, symbol, direction, TextUnit::Character)
 		)
 	);
 }
@@ -137,7 +137,7 @@ void KeyboardBehavior::AddLevelLockKey
 	LevelLockKeyBehavior::LockType lockType
 )
 {
-	utf8 name = symbolName ? (englishName + '\n' + *symbolName) : englishName;
+	utf8 symbol = symbolName ? move(*symbolName) : englishName;
 
 	mKeys.emplace
 	(
@@ -146,7 +146,7 @@ void KeyboardBehavior::AddLevelLockKey
 		make_tuple
 		(
 			in_place_type<LevelLockKeyBehavior>,
-			name, lockType
+			englishName, symbol, lockType
 		)
 	);
 }
@@ -159,7 +159,7 @@ void KeyboardBehavior::AddLevelModifierKey
 	uint8_t level
 )
 {
-	utf8 name = symbolName ? (englishName + '\n' + *symbolName) : englishName;
+	utf8 symbol = symbolName ? move(*symbolName) : englishName;
 
 	mKeys.emplace
 	(
@@ -168,7 +168,7 @@ void KeyboardBehavior::AddLevelModifierKey
 		make_tuple
 		(
 			in_place_type<LevelModifierKeyBehavior>,
-			name, level
+			englishName, symbol, level
 		)
 	);
 }
@@ -182,7 +182,7 @@ void KeyboardBehavior::AddCaretNavigationKey
 	TextUnit unit
 )
 {
-	utf8 name = symbolName ? (englishName + '\n' + *symbolName) : englishName;
+	utf8 symbol = symbolName ? move(*symbolName) : englishName;
 
 	mKeys.emplace
 	(
@@ -193,10 +193,10 @@ void KeyboardBehavior::AddCaretNavigationKey
 			in_place_type<NormalKeyBehavior>,
 			false,
 			false,
-			make_tuple(in_place_type<KeyLevelMoveBehavior>, name, flow, unit, false),
-			make_tuple(in_place_type<KeyLevelMoveBehavior>, name, flow, unit, true),
-			make_tuple(in_place_type<KeyLevelMoveBehavior>, name, flow, unit, false),
-			make_tuple(in_place_type<KeyLevelMoveBehavior>, name, flow, unit, true)
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, englishName, symbol, flow, unit, false),
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, englishName, symbol, flow, unit, true),
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, englishName, symbol, flow, unit, false),
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, englishName, symbol, flow, unit, true)
 		)
 	);
 }
@@ -216,10 +216,10 @@ void KeyboardBehavior::AddNumNullKey
 			in_place_type<NormalKeyBehavior>,
 			false,
 			true,
-			make_tuple(in_place_type<KeyLevelNullBehavior>, ""),
-			make_tuple(in_place_type<KeyLevelNullBehavior>, ""),
-			make_tuple(in_place_type<KeyLevelInsertBehavior>, value, value),
-			make_tuple(in_place_type<KeyLevelNullBehavior>, "")
+			make_tuple(in_place_type<KeyLevelNullBehavior>, "", ""),
+			make_tuple(in_place_type<KeyLevelNullBehavior>, "", ""),
+			make_tuple(in_place_type<KeyLevelInsertBehavior>, value),
+			make_tuple(in_place_type<KeyLevelNullBehavior>, "", "")
 		)
 	);
 }
@@ -242,10 +242,10 @@ void KeyboardBehavior::AddNumCaretNavigationKey
 			in_place_type<NormalKeyBehavior>,
 			false,
 			true,
-			make_tuple(in_place_type<KeyLevelMoveBehavior>, opName, direction, unit, false),
-			make_tuple(in_place_type<KeyLevelMoveBehavior>, opName, direction, unit, true),
-			make_tuple(in_place_type<KeyLevelInsertBehavior>, value, value),
-			make_tuple(in_place_type<KeyLevelMoveBehavior>, opName, direction, unit, false)
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, opName, opName, direction, unit, false),
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, opName, opName, direction, unit, true),
+			make_tuple(in_place_type<KeyLevelInsertBehavior>, value),
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, opName, opName, direction, unit, false)
 		)
 	);
 }
@@ -266,10 +266,10 @@ void KeyboardBehavior::AddNumEraseKey
 			in_place_type<NormalKeyBehavior>,
 			false,
 			true,
-			make_tuple(in_place_type<KeyLevelEraseBehavior>, opName, direction, TextUnit::Character),
-			make_tuple(in_place_type<KeyLevelEraseBehavior>, opName, direction, TextUnit::Character),
-			make_tuple(in_place_type<KeyLevelInsertBehavior>, value, value),
-			make_tuple(in_place_type<KeyLevelEraseBehavior>, opName, direction, TextUnit::Character)
+			make_tuple(in_place_type<KeyLevelEraseBehavior>, opName, opName, direction, TextUnit::Character),
+			make_tuple(in_place_type<KeyLevelEraseBehavior>, opName, opName, direction, TextUnit::Character),
+			make_tuple(in_place_type<KeyLevelInsertBehavior>, value),
+			make_tuple(in_place_type<KeyLevelEraseBehavior>, opName, opName, direction, TextUnit::Character)
 		)
 	);
 }
@@ -281,7 +281,7 @@ void KeyboardBehavior::AddCustomModifierKey
 	unordered_map<Component<void>, NormalKeyBehavior> keys
 )
 {
-	utf8 name = symbolName ? (englishName + '\n' + *symbolName) : englishName;
+	utf8 symbol = symbolName ? move(*symbolName) : englishName;
 
 	mKeys.emplace
 	(
@@ -290,7 +290,7 @@ void KeyboardBehavior::AddCustomModifierKey
 		make_tuple
 		(
 			in_place_type<CustomModifierKeyBehavior>,
-			name, keys
+			englishName, symbol, keys
 		)
 	);
 }
@@ -351,11 +351,15 @@ namespace
 
 void KeyboardBehavior::AddControlKey(Component<void> component)
 {
-	KeyLevelNullBehavior nop("");
-	KeyLevelCustomBehavior selectAll("Select All", &SelectAll);
-	KeyLevelCustomBehavior copy("Copy", &Copy);
-	KeyLevelCustomBehavior cut("Cut", &Cut);
-	KeyLevelCustomBehavior paste("Paste", &Paste);
+	KeyLevelNullBehavior nop("", "");
+	KeyLevelCustomBehavior selectAll("Select All", "\u21F1\u21F2", &SelectAll);
+	KeyLevelCustomBehavior copy("Copy", "\u2398", &Copy);
+	KeyLevelCustomBehavior cut("Cut", "\u2702", &Cut);
+	KeyLevelCustomBehavior paste("Paste", "\u1F4CB", &Paste);
+	KeyLevelMoveBehavior docBegin("Doc Begin", "\u21F1", ContentDirection::PreviousLine, TextUnit::Document, false);
+	KeyLevelMoveBehavior docBeginSelecting("Doc Begin", "\u21F1", ContentDirection::PreviousLine, TextUnit::Document, true);
+	KeyLevelMoveBehavior docEnd("Doc End", "\u21F2", ContentDirection::NextLine, TextUnit::Document, false);
+	KeyLevelMoveBehavior docEndSelecting("Doc End", "\u21F2", ContentDirection::NextLine, TextUnit::Document, true);
 
 	// TODO: This is also where Undo and Redo would be. As proper EditInputMethod Actions.
 
@@ -401,10 +405,7 @@ void KeyboardBehavior::AddControlKey(Component<void> component)
 				NormalKeyBehavior
 				(
 					false, false,
-					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc Begin", ContentDirection::PreviousLine, TextUnit::Document, false),
-					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc Begin", ContentDirection::PreviousLine, TextUnit::Document, true),
-					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc Begin", ContentDirection::PreviousLine, TextUnit::Document, false),
-					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc Begin", ContentDirection::PreviousLine, TextUnit::Document, true)
+					docBegin, docBeginSelecting, docBegin, docBeginSelecting
 				)
 			},
 			{
@@ -412,10 +413,7 @@ void KeyboardBehavior::AddControlKey(Component<void> component)
 				NormalKeyBehavior
 				(
 					false, false,
-					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc End", ContentDirection::NextLine, TextUnit::Document, false),
-					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc End", ContentDirection::NextLine, TextUnit::Document, true),
-					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc End", ContentDirection::NextLine, TextUnit::Document, false),
-					make_tuple(in_place_type<KeyLevelMoveBehavior>, "Doc End", ContentDirection::NextLine, TextUnit::Document, true)
+					docEnd, docEndSelecting, docEnd, docEndSelecting
 				)
 			}
 		}

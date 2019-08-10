@@ -27,18 +27,14 @@ namespace Unicorn::Utils::Text::detail
 			constexpr text_base_view(const text_base_view &obj) = default;
 			constexpr text_base_view(const std::basic_string_view<Char> &other);
 
+			template <size_t N>
+			constexpr text_base_view(const Char (&data)[N]);
+
 			constexpr explicit text_base_view(const value_type *data);
 			constexpr text_base_view(const value_type *data, size_type count);
 
-			operator const std::basic_string_view<Char> &() const
-			{
-				return mData;
-			}
-
-			operator std::basic_string_view<Char> &()
-			{
-				return mData;
-			}
+			constexpr operator const std::basic_string_view<Char> &() const;
+			constexpr operator std::basic_string_view<Char> &();
 
 			bool operator ==(const text_base_view<Char> &rhs) const
 			{
@@ -88,6 +84,13 @@ namespace Unicorn::Utils::Text::detail
 	}
 
 	template <typename Char>
+	template <size_t N>
+	inline constexpr text_base_view<Char>::text_base_view(const Char (&data)[N]) :
+		mData((const Char *)(data), N - 1)
+	{
+	}
+
+	template <typename Char>
 	inline constexpr text_base_view<Char>::text_base_view(const value_type *data) :
 		mData(data)
 	{
@@ -97,6 +100,18 @@ namespace Unicorn::Utils::Text::detail
 	inline constexpr text_base_view<Char>::text_base_view(const value_type *data, size_type count) :
 		mData(data, count)
 	{
+	}
+
+	template <typename Char>
+	inline constexpr text_base_view<Char>::operator const std::basic_string_view<Char> &() const
+	{
+		return mData;
+	}
+
+	template <typename Char>
+	inline constexpr text_base_view<Char>::operator std::basic_string_view<Char> &()
+	{
+		return mData;
 	}
 }
 

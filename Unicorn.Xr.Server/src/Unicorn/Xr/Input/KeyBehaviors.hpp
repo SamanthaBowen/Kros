@@ -13,6 +13,8 @@ namespace Unicorn::Xr::Input
 		public:
 			virtual ~KeyBehavior() = default;
 
+			virtual Utils::Text::utf8_view GetLabel(BasicTextInputMethod::Context &context) const = 0;
+
 			bool GetIsModifier() const;
 			virtual void HandleClicked(BasicTextInputMethod::Context &context) const = 0;
 			virtual void HandleUnclicked(BasicTextInputMethod::Context &context) const = 0;
@@ -46,6 +48,8 @@ namespace Unicorn::Xr::Input
 				std::tuple<T2...> level2Args,
 				std::tuple<T3...> level3Args
 			);
+
+			virtual Utils::Text::utf8_view GetLabel(BasicTextInputMethod::Context &context) const override;
 
 			virtual void HandleClicked(BasicTextInputMethod::Context &context) const override;
 			virtual void HandleUnclicked(BasicTextInputMethod::Context &context) const override;
@@ -98,12 +102,15 @@ namespace Unicorn::Xr::Input
 		public KeyBehavior
 	{
 		public:
-			LevelModifierKeyBehavior(Utils::Text::utf8 name, uint8_t level);
+			LevelModifierKeyBehavior(Utils::Text::utf8 name, Utils::Text::utf8 symbol, uint8_t level);
+
+			virtual Utils::Text::utf8_view GetLabel(BasicTextInputMethod::Context &context) const override;
 
 			virtual void HandleClicked(BasicTextInputMethod::Context &context) const override;
 			virtual void HandleUnclicked(BasicTextInputMethod::Context &context) const override;
 		private:
 			Utils::Text::utf8 mName;
+			Utils::Text::utf8 mSymbol;
 			uint8_t mLevel;
 	};
 
@@ -117,12 +124,15 @@ namespace Unicorn::Xr::Input
 				Num
 			};
 
-			LevelLockKeyBehavior(Utils::Text::utf8 name, LockType lockType);
+			LevelLockKeyBehavior(Utils::Text::utf8 name, Utils::Text::utf8 symbol, LockType lockType);
+
+			virtual Utils::Text::utf8_view GetLabel(BasicTextInputMethod::Context &context) const override;
 
 			virtual void HandleClicked(BasicTextInputMethod::Context &context) const override;
 			virtual void HandleUnclicked(BasicTextInputMethod::Context &context) const override;
 		private:
 			Utils::Text::utf8 mName;
+			Utils::Text::utf8 mSymbol;
 			LockType mLockType;
 	};
 
@@ -133,7 +143,13 @@ namespace Unicorn::Xr::Input
 		friend class Input::BasicTextInputMethod;
 
 		public:
-			CustomModifierKeyBehavior(Utils::Text::utf8 name, std::unordered_map<Aux::Input::Component<void>, NormalKeyBehavior> keys);
+			CustomModifierKeyBehavior
+			(
+				Utils::Text::utf8 name, Utils::Text::utf8 symbol,
+				std::unordered_map<Aux::Input::Component<void>, NormalKeyBehavior> keys
+			);
+
+			virtual Utils::Text::utf8_view GetLabel(BasicTextInputMethod::Context &context) const override;
 
 			virtual void HandleClicked(BasicTextInputMethod::Context &context) const override;
 			virtual void HandleUnclicked(BasicTextInputMethod::Context &context) const override;
@@ -141,6 +157,7 @@ namespace Unicorn::Xr::Input
 			const std::unordered_map<Aux::Input::Component<void>, NormalKeyBehavior> &GetKeys() const;
 		private:
 			Utils::Text::utf8 mName;
+			Utils::Text::utf8 mSymbol;
 			std::unordered_map<Aux::Input::Component<void>, NormalKeyBehavior> mKeys;
 	};
 
@@ -151,6 +168,8 @@ namespace Unicorn::Xr::Input
 
 		public:
 			NullKeyBehavior();
+
+			virtual Utils::Text::utf8_view GetLabel(BasicTextInputMethod::Context &context) const override;
 
 			virtual void HandleClicked(BasicTextInputMethod::Context &context) const override;
 			virtual void HandleUnclicked(BasicTextInputMethod::Context &context) const override;

@@ -2,6 +2,8 @@
 #define Unicorn_Xr_Input_detail_KeyButton
 
 #include "KeyFace.hpp"
+
+#include "Unicorn/Xr/Sources/StorageSource.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 #include "Unicorn/Xr/Widgets/Features/HoldButton.hpp"
 
@@ -37,9 +39,20 @@ namespace Unicorn::Xr::Input::detail
 						}
 					);
 			}
+
+			std::shared_ptr<Sources::Source<std::optional<Utils::Text::utf8>>> GetOverrideLabelSource();
+			void SetOverrideLabel(std::optional<Utils::Text::utf8> overrideLabel);
 		private:
 			std::unique_ptr<KeyFace> mFace;
 			std::unique_ptr<Widgets::Features::HoldButton> mInner;
+
+			std::optional<Utils::Text::utf8> mTextLevel0;
+			std::optional<Utils::Text::utf8> mTextLevel1;
+			std::optional<Utils::Text::utf8> mTextLevel2;
+			std::optional<Utils::Text::utf8> mTextLevel3;
+
+			std::shared_ptr<Sources::StorageSource<std::optional<Utils::Text::utf8>>> mTextOverrideSource;
+			boost::signals2::scoped_connection mTextOverrideChangedConnection;
 
 			virtual void HandleSizeChanged
 			(

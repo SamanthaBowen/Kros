@@ -10,6 +10,7 @@
 
 #include "KeyboardBehavior.hpp"
 #include "Actions/Text.hpp"
+#include "Components/Virtual.hpp"
 
 using namespace std;
 using namespace std::chrono;
@@ -25,6 +26,7 @@ using namespace Unicorn::Aux::Input::Components;
 
 using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Input;
+using namespace Unicorn::Xr::Input::Components;
 using namespace Unicorn::Xr::Widgets;
 
 BasicTextInputMethod::Context::Context(BasicTextInputMethod *owner) :
@@ -309,6 +311,14 @@ void BasicTextInputMethod::HandleKeyIsClickedChanged
 					keyBehavior->HandleClicked(context);
 				else if (oldIsClicked and !newIsClicked)
 					keyBehavior->HandleUnclicked(context);
+
+				for (const auto &key : mBehavior->GetKeys())
+				{
+					auto label = mKeyboard->TryAccess(key.first / Virtual::Keyboard::Label);
+
+					if (label)
+						(*label)->SetValue(keyBehavior->GetLabel(context));
+				}
 			}
 			else
 				cout << "Keyboard Behavior does not support " << key.GetInfo().Name << " key." << endl;

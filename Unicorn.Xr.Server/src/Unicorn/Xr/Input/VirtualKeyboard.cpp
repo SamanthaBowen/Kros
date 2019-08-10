@@ -7,6 +7,7 @@
 
 #include "SourceVariable.hpp"
 #include "detail/KeyButton.hpp"
+#include "Components/Virtual.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -19,6 +20,7 @@ using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Input::detail;
+using namespace Unicorn::Xr::Input::Components;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
@@ -35,7 +37,22 @@ Controller::ControllerBuilder VirtualKeyboard::CreateKeyboardBuilder()
 			key / Generic::Click,
 			make_shared<SourceVariable<bool>>
 			(
-				make_shared<Sources::WrapperSource<bool>>(make_shared<Sources::StorageSource<bool>>(false))
+				make_shared<Sources::WrapperSource<bool>>
+				(
+					make_shared<Sources::StorageSource<bool>>(false)
+				)
+			)
+		);
+
+		keyboardBuilder.AddField
+		(
+			key / Virtual::Keyboard::Label,
+			make_shared<SourceVariable<optional<utf8>>>
+			(
+				make_shared<Sources::WrapperSource<optional<utf8>>>
+				(
+					make_shared<Sources::StorageSource<optional<utf8>>>(nullopt)
+				)
 			)
 		);
 	}
@@ -129,10 +146,10 @@ void VirtualKeyboard::SetupKeyLabels()
 
 	CreateKeyLabel(Keyboard::Insert, "Insert");
 	CreateKeyLabel(Keyboard::Home, "\u21E4", "Home");
-	CreateKeyLabel(Keyboard::PageUp, "\u21F1", "PgUp");
+	CreateKeyLabel(Keyboard::PageUp, "\u2912", "PgUp");
 	CreateKeyLabel(Keyboard::Delete, "\u2326", "Delete");
 	CreateKeyLabel(Keyboard::End, "\u21E5", "End");
-	CreateKeyLabel(Keyboard::PageDown, "\u21F2", "PgDn");
+	CreateKeyLabel(Keyboard::PageDown, "\u2913", "PgDn");
 
 	CreateKeyLabel(Keyboard::ArrowRight, "\u2192");
 	CreateKeyLabel(Keyboard::ArrowLeft, "\u2190");
@@ -355,8 +372,13 @@ unique_ptr<KeyButton> VirtualKeyboard::CreateKey(Component<void> component, floa
 	else
 		button = make_unique<KeyButton>(component.GetInfo().Name, "?", "?", "?", widthRatio, heightRatio);
 
-	const auto source = Access<shared_ptr<SourceVariable<bool>>>(component / Generic::Click)->GetInnerSource();
-	static_pointer_cast<Sources::WrapperSource<bool>>(source)->SetInnerSource(button->GetIsPressedSource());
+	const auto clickSource =
+		Access<shared_ptr<SourceVariable<bool>>>(component / Generic::Click)->GetInnerSource();
+	static_pointer_cast<Sources::WrapperSource<bool>>(clickSource)->SetInnerSource(button->GetIsPressedSource());
+
+	const auto labelSource =
+		Access<shared_ptr<SourceVariable<optional<utf8>>>>(component / Virtual::Keyboard::Label)->GetInnerSource();
+	static_pointer_cast<Sources::WrapperSource<optional<utf8>>>(labelSource)->SetInnerSource(button->GetOverrideLabelSource());
 
 	return button;
 }

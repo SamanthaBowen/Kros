@@ -1,0 +1,39 @@
+#include "Virtual.hpp"
+
+#include <boost/uuid/nil_generator.hpp>
+#include <Unicorn/Aux/Input/Session.hpp>
+
+using namespace std;
+using namespace boost::uuids;
+using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Text;
+using namespace Unicorn::Aux::Input;
+
+namespace
+{
+	template <typename T>
+	Component<T> ExportVirtualComponent(utf8 name)
+	{
+		ComponentInfo info;
+		info.Name = name;
+
+		return
+			Session::GetInstance().ExportComponent<T>
+			(
+				Id(nil_uuid(), "0.Unicorn.Xr.Input.Virtual" + name),
+				move(info)
+			);
+	}
+
+	template <typename T>
+	VariableComponent<T> ExportVirtualVariableComponent(utf8 name)
+	{
+		return ExportVirtualComponent<shared_ptr<Variable<T>>>(name);
+	}
+}
+
+namespace Unicorn::Xr::Input::Components
+{
+	VariableComponent<optional<utf8>> Virtual::Keyboard::Label =
+		ExportVirtualVariableComponent<optional<utf8>>("Keyboard.Label");
+}

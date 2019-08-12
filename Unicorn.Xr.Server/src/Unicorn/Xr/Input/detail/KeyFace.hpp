@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Input_detail_KeyFace
 
 #include <optional>
+#include <boost/signals2/connection.hpp>
 
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
@@ -22,6 +23,11 @@ namespace Unicorn::Xr::Input::detail
 			std::unique_ptr<Widgets::Features::Label> mLabel1;
 			std::unique_ptr<Widgets::Features::Label> mLabel2;
 			std::unique_ptr<Widgets::Features::Label> mLabel3;
+
+			boost::signals2::scoped_connection mLabel0SizeChangedConnection;
+			boost::signals2::scoped_connection mLabel1SizeChangedConnection;
+			boost::signals2::scoped_connection mLabel2SizeChangedConnection;
+			boost::signals2::scoped_connection mLabel3SizeChangedConnection;
 
 			KeyFace();
 
@@ -44,6 +50,7 @@ namespace Unicorn::Xr::Input::detail
 			void UpdateLabelValue
 			(
 				std::unique_ptr<Widgets::Features::Label> &label,
+				boost::signals2::scoped_connection &labelSizeChangedConnection,
 				std::optional<Utils::Text::utf8> value
 			);
 

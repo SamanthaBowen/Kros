@@ -14,7 +14,7 @@ utf8_view NormalKeyBehavior::GetLabel(BasicTextInputMethod::Context &context) co
 	if (context.GetIsNumLocked() and GetIsNumPadKey())
 		level = level | 2;
 
-	return (*this)[level].mLabelRegular;
+	return (*this)[level].mLabelSymbol;
 }
 
 void NormalKeyBehavior::HandleClicked(BasicTextInputMethod::Context &context) const
@@ -52,7 +52,7 @@ LevelModifierKeyBehavior::LevelModifierKeyBehavior(utf8 name, utf8 symbol, uint8
 
 utf8_view LevelModifierKeyBehavior::GetLabel(BasicTextInputMethod::Context &context) const
 {
-	return mName;
+	return mSymbol;
 }
 
 void LevelModifierKeyBehavior::HandleClicked(BasicTextInputMethod::Context &context) const
@@ -75,7 +75,7 @@ LevelLockKeyBehavior::LevelLockKeyBehavior(utf8 name, utf8 symbol, LockType lock
 
 utf8_view LevelLockKeyBehavior::GetLabel(BasicTextInputMethod::Context &context) const
 {
-	return mName;
+	return mSymbol;
 }
 
 void LevelLockKeyBehavior::HandleClicked(BasicTextInputMethod::Context &context) const
@@ -109,7 +109,7 @@ CustomModifierKeyBehavior::CustomModifierKeyBehavior
 
 utf8_view CustomModifierKeyBehavior::GetLabel(BasicTextInputMethod::Context &context) const
 {
-	return mName;
+	return mSymbol;
 }
 
 void CustomModifierKeyBehavior::HandleClicked(BasicTextInputMethod::Context &context) const

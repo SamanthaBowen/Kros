@@ -336,15 +336,15 @@ void VirtualKeyboard::SetupKeys()
 	gridNum->GetCells()[0][1] = CreateKey(Keyboard::Num7);
 	gridNum->GetCells()[1][1] = CreateKey(Keyboard::Num8);
 	gridNum->GetCells()[2][1] = CreateKey(Keyboard::Num9);
-	gridNum->AddWidget(CreateKey(Keyboard::NumPlus, 1, 2), GridPanel::Placement({3, 1}, {1, 2}));
+	gridNum->AddWidget(CreateKey(Keyboard::NumPlus, 1, 2 + gapRatio), GridPanel::Placement({3, 1}, {1, 2}));
 	gridNum->GetCells()[0][2] = CreateKey(Keyboard::Num4);
 	gridNum->GetCells()[1][2] = CreateKey(Keyboard::Num5);
 	gridNum->GetCells()[2][2] = CreateKey(Keyboard::Num6);
 	gridNum->GetCells()[0][3] = CreateKey(Keyboard::Num1);
 	gridNum->GetCells()[1][3] = CreateKey(Keyboard::Num2);
 	gridNum->GetCells()[2][3] = CreateKey(Keyboard::Num3);
-	gridNum->AddWidget(CreateKey(Keyboard::NumEnter, 1, 2), GridPanel::Placement({3, 3}, {1, 2}));
-	gridNum->AddWidget(CreateKey(Keyboard::Num0, 2, 1), GridPanel::Placement({0, 4}, {2, 1}));
+	gridNum->AddWidget(CreateKey(Keyboard::NumEnter, 1, 2 + gapRatio), GridPanel::Placement({3, 3}, {1, 2}));
+	gridNum->AddWidget(CreateKey(Keyboard::Num0, 2 + gapRatio, 1), GridPanel::Placement({0, 4}, {2, 1}));
 	gridNum->GetCells()[2][4] = CreateKey(Keyboard::NumDot);
 }
 

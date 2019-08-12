@@ -13,6 +13,25 @@ KeyboardBehavior::KeyboardBehavior()
 {
 }
 
+void KeyboardBehavior::AddNullKey(Component<void> component)
+{
+	mKeys.emplace
+	(
+		piecewise_construct,
+		make_tuple(component),
+		make_tuple
+		(
+			in_place_type<NormalKeyBehavior>,
+			false,
+			true,
+			make_tuple(in_place_type<KeyLevelNullBehavior>, "", ""),
+			make_tuple(in_place_type<KeyLevelNullBehavior>, "", ""),
+			make_tuple(in_place_type<KeyLevelNullBehavior>, "", ""),
+			make_tuple(in_place_type<KeyLevelNullBehavior>, "", "")
+		)
+	);
+}
+
 void KeyboardBehavior::AddLetterKey
 (
 	Component<void> component,
@@ -228,7 +247,7 @@ void KeyboardBehavior::AddNumCaretNavigationKey
 (
 	Component<void> component,
 	utf8 value,
-	utf8 opName,
+	utf8 opEnglishName, utf8 opSymbol,
 	ContentDirection direction,
 	TextUnit unit
 )
@@ -242,10 +261,10 @@ void KeyboardBehavior::AddNumCaretNavigationKey
 			in_place_type<NormalKeyBehavior>,
 			false,
 			true,
-			make_tuple(in_place_type<KeyLevelMoveBehavior>, opName, opName, direction, unit, false),
-			make_tuple(in_place_type<KeyLevelMoveBehavior>, opName, opName, direction, unit, true),
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, opEnglishName, opSymbol, direction, unit, false),
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, opEnglishName, opSymbol, direction, unit, true),
 			make_tuple(in_place_type<KeyLevelInsertBehavior>, value),
-			make_tuple(in_place_type<KeyLevelMoveBehavior>, opName, opName, direction, unit, false)
+			make_tuple(in_place_type<KeyLevelMoveBehavior>, opEnglishName, opSymbol, direction, unit, false)
 		)
 	);
 }
@@ -253,7 +272,8 @@ void KeyboardBehavior::AddNumCaretNavigationKey
 void KeyboardBehavior::AddNumEraseKey
 (
 	Component<void> component,
-	utf8 value, utf8 opName,
+	utf8 value,
+	utf8 opEnglishName, utf8 opSymbol,
 	ContentDirection direction
 )
 {
@@ -266,10 +286,10 @@ void KeyboardBehavior::AddNumEraseKey
 			in_place_type<NormalKeyBehavior>,
 			false,
 			true,
-			make_tuple(in_place_type<KeyLevelEraseBehavior>, opName, opName, direction, TextUnit::Character),
-			make_tuple(in_place_type<KeyLevelEraseBehavior>, opName, opName, direction, TextUnit::Character),
+			make_tuple(in_place_type<KeyLevelEraseBehavior>, opEnglishName, opSymbol, direction, TextUnit::Character),
+			make_tuple(in_place_type<KeyLevelEraseBehavior>, opEnglishName, opSymbol, direction, TextUnit::Character),
 			make_tuple(in_place_type<KeyLevelInsertBehavior>, value),
-			make_tuple(in_place_type<KeyLevelEraseBehavior>, opName, opName, direction, TextUnit::Character)
+			make_tuple(in_place_type<KeyLevelEraseBehavior>, opEnglishName, opSymbol, direction, TextUnit::Character)
 		)
 	);
 }
@@ -355,7 +375,7 @@ void KeyboardBehavior::AddControlKey(Component<void> component)
 	KeyLevelCustomBehavior selectAll("Select All", "\u21F1\u21F2", &SelectAll);
 	KeyLevelCustomBehavior copy("Copy", "\u2398", &Copy);
 	KeyLevelCustomBehavior cut("Cut", "\u2702", &Cut);
-	KeyLevelCustomBehavior paste("Paste", "\u1F4CB", &Paste);
+	KeyLevelCustomBehavior paste("Paste", "✓", &Paste);
 	KeyLevelMoveBehavior docBegin("Doc Begin", "\u21F1", ContentDirection::PreviousLine, TextUnit::Document, false);
 	KeyLevelMoveBehavior docBeginSelecting("Doc Begin", "\u21F1", ContentDirection::PreviousLine, TextUnit::Document, true);
 	KeyLevelMoveBehavior docEnd("Doc End", "\u21F2", ContentDirection::NextLine, TextUnit::Document, false);

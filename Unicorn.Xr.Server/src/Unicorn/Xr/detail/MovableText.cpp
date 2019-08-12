@@ -155,6 +155,15 @@ void MovableText::SetCharacterHeight(Real characterHeight)
 {
 	mCharacterHeight = characterHeight;
 	mNeedsUpdate = true;
+
+	// HACK: This fixes a bug with text being out of alignment when character height changes, but this may be excessive.
+	if (mFont)
+	{
+		UpdateTextInfo();
+
+		if (!mRenderOp.vertexData)
+			WriteLogicial(mTextUtf32);
+	}
 }
 
 void MovableText::SetLineHeightRatio(Real lineHeightRatio)

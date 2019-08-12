@@ -20,6 +20,8 @@ namespace Unicorn::Xr::Input
 
 			const KeyBehavior &operator[](Aux::Input::Component<void> component) const;
 		protected:
+			void AddNullKey(Aux::Input::Component<void> component);
+
 			void AddLetterKey
 			(
 				Aux::Input::Component<void> component,
@@ -89,7 +91,7 @@ namespace Unicorn::Xr::Input
 			(
 				Aux::Input::Component<void> component,
 				Utils::Text::utf8 value,
-				Utils::Text::utf8 opName,
+				Utils::Text::utf8 opEnglishName, Utils::Text::utf8 opSymbol,
 				Flow::ContentDirection direction,
 				TextUnit unit
 			);
@@ -98,7 +100,7 @@ namespace Unicorn::Xr::Input
 			(
 				Aux::Input::Component<void> component,
 				Utils::Text::utf8 value,
-				Utils::Text::utf8 opName,
+				Utils::Text::utf8 opEnglishName, Utils::Text::utf8 opSymbol,
 				Flow::ContentDirection direction
 			);
 

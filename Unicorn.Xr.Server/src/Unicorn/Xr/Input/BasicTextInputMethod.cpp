@@ -234,6 +234,11 @@ shared_ptr<const TextCaret> BasicTextInputMethod::GetCaret()
 void BasicTextInputMethod::SetCaret(shared_ptr<const TextCaret> caret)
 {
 	mCaret = move(caret);
+
+	if (mCaret)
+		UpdateKeyLabels();
+	else
+		ResetKeyLabels();
 }
 
 void BasicTextInputMethod::CaretMove(any_text_iterator textPosition)
@@ -307,6 +312,19 @@ void BasicTextInputMethod::UpdateKeyLabels()
 			else
 				(*label).get()->SetValue("");
 		}
+	}
+}
+
+void BasicTextInputMethod::ResetKeyLabels()
+{
+	Context context(this);
+
+	for (const auto &key : mBehavior->GetKeys())
+	{
+		auto label = mKeyboard->TryAccess(key.first / Virtual::Keyboard::Label);
+
+		if (label)
+			(*label).get()->SetValue(nullopt);
 	}
 }
 

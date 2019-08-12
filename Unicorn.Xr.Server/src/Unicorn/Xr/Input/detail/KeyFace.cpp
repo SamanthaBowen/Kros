@@ -1,5 +1,7 @@
 #include "KeyFace.hpp"
 
+#include <boost/signals2/shared_connection_block.hpp>
+
 #include "Unicorn/Xr/Reference/Metric.hpp"
 #include "Unicorn/Xr/Sources/StorageSource.hpp"
 
@@ -21,6 +23,17 @@ KeyFace::KeyFace() :
 {
 }
 
+namespace
+{
+	optional<utf8> GetValue(const unique_ptr<Label> &label)
+	{
+		if (label)
+			return label->GetValue();
+		else
+			return nullopt;
+	}
+}
+
 void KeyFace::SetLabelValues
 (
 	optional<utf8> lv0,
@@ -29,10 +42,24 @@ void KeyFace::SetLabelValues
 	optional<utf8> lv3
 )
 {
-	UpdateLabelValue(mLabel0, move(lv0));
-	UpdateLabelValue(mLabel1, move(lv1));
-	UpdateLabelValue(mLabel2, move(lv2));
-	UpdateLabelValue(mLabel3, move(lv3));
+	UpdateLabelValue(mLabel0, mLabel0SizeChangedConnection, move(lv0));
+	UpdateLabelValue(mLabel1, mLabel1SizeChangedConnection, move(lv1));
+	UpdateLabelValue(mLabel2, mLabel2SizeChangedConnection, move(lv2));
+	UpdateLabelValue(mLabel3, mLabel3SizeChangedConnection, move(lv3));
+
+	UpdateLabelArrangement();
+
+	/*
+	boost::signals2::shared_connection_block block0(mLabel0SizeChangedConnection);
+	boost::signals2::shared_connection_block block1(mLabel1SizeChangedConnection);
+	boost::signals2::shared_connection_block block2(mLabel2SizeChangedConnection);
+	boost::signals2::shared_connection_block block3(mLabel3SizeChangedConnection);
+
+	if (mLabel0) mLabel0->SetValue(mLabel0->GetValue());
+	if (mLabel1) mLabel1->SetValue(mLabel1->GetValue());
+	if (mLabel2) mLabel2->SetValue(mLabel2->GetValue());
+	if (mLabel3) mLabel3->SetValue(mLabel3->GetValue());
+	*/
 
 	UpdateLabelArrangement();
 }
@@ -69,30 +96,46 @@ namespace
 	}
 }
 
-void KeyFace::UpdateLabelValue(unique_ptr<Label> &label, optional<utf8> value)
+void KeyFace::UpdateLabelValue
+(
+	unique_ptr<Label> &label,
+	boost::signals2::scoped_connection &labelSizeChangedConnection,
+	optional<utf8> value
+)
 {
 	if (value)
 	{
 		if (!label)
 		{
 			label = AddChildUnowned(make_unique<Label>("Label"));
-			label->AddSizeChangedHandler([this](auto &&o, auto &&n) { UpdateLabelArrangement(); });
-			label->SetCharacterHeightSource(make_shared<StorageSource<Length>>(0.75*cm));
+			label->SetCharacterHeight(0.75*cm);
+			labelSizeChangedConnection = label->AddSizeChangedHandler([this](auto &&o, auto &&n) { UpdateLabelArrangement(); });
 		}
+
+		boost::signals2::shared_connection_block block(labelSizeChangedConnection);
+
 		label->SetValue(*value);
-		// TODO: Make this larger than the default 1.5cm.
-		label->SetCharacterHeight(1*cm);
 	}
 	else if (label)
+	{
 		RemoveChild(exchange(label, nullptr));
+		labelSizeChangedConnection.disconnect();
+	}
 }
 
 void KeyFace::UpdateLabelArrangement()
 {
+	boost::signals2::shared_connection_block block0(mLabel0SizeChangedConnection);
+	boost::signals2::shared_connection_block block1(mLabel1SizeChangedConnection);
+	boost::signals2::shared_connection_block block2(mLabel2SizeChangedConnection);
+	boost::signals2::shared_connection_block block3(mLabel3SizeChangedConnection);
+
 	if (mLabel0)
 	{
 		if (mLabel1)
 		{
+			mLabel0->SetCharacterHeight(0.75*cm);
+
 			const auto sizeHalf = 0.5*GetSize();
 			const auto flow = GetFlow();
 			const auto secDir = flow.GetSecondaryPhysicalDirection().GetUnitVec();
@@ -135,6 +178,7 @@ void KeyFace::UpdateLabelArrangement()
 			// | 0 |
 			// |   |
 
+			mLabel0->SetCharacterHeight(1.75*cm);
 			mLabel0->SetPose(Pose(0*m, 0*m, 0*m));
 		}
 	}

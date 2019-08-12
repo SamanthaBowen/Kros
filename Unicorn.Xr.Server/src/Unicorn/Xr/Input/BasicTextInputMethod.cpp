@@ -292,6 +292,24 @@ namespace
 	}
 }
 
+void BasicTextInputMethod::UpdateKeyLabels()
+{
+	Context context(this);
+
+	for (const auto &key : mBehavior->GetKeys())
+	{
+		auto label = mKeyboard->TryAccess(key.first / Virtual::Keyboard::Label);
+
+		if (label)
+		{
+			if (const auto keyBehavior = GetKeyBehavior(*mBehavior, key.first, mCustomModifier))
+				(*label).get()->SetValue(keyBehavior->GetLabel(context));
+			else
+				(*label).get()->SetValue("");
+		}
+	}
+}
+
 void BasicTextInputMethod::HandleKeyIsClickedChanged
 (
 	Component<void> key, bool oldIsClicked, bool newIsClicked
@@ -312,13 +330,7 @@ void BasicTextInputMethod::HandleKeyIsClickedChanged
 				else if (oldIsClicked and !newIsClicked)
 					keyBehavior->HandleUnclicked(context);
 
-				for (const auto &key : mBehavior->GetKeys())
-				{
-					auto label = mKeyboard->TryAccess(key.first / Virtual::Keyboard::Label);
-
-					if (label)
-						(*label)->SetValue(keyBehavior->GetLabel(context));
-				}
+				UpdateKeyLabels();
 			}
 			else
 				cout << "Keyboard Behavior does not support " << key.GetInfo().Name << " key." << endl;

@@ -65,12 +65,23 @@ namespace Unicorn::Xr::Input
 			uint8_t GetLevel() const;
 			bool GetIsCapsLocked() const;
 			bool GetIsNumLocked() const;
+
+			bool GetLevelsSticky() const;
+			void SetLevelsSticky(bool levelsSticky);
+
+			std::chrono::steady_clock::duration GetKeyHoldDelay() const;
+			void SetKeyHoldDelay(std::chrono::steady_clock::duration keyHoldDelay);
+			// TODO: Get and Set KeyHoldRepeatFrequency
 		private:
 			std::shared_ptr<const Widgets::TextCaret> GetCaret();
 			void SetCaret(std::shared_ptr<const Widgets::TextCaret> caret);
 
 			std::shared_ptr<Aux::Input::Controller> mKeyboard;
 			std::shared_ptr<const KeyboardBehavior> mBehavior;
+
+			bool mLevelsSticky;
+			std::chrono::steady_clock::duration mKeyHoldDelay;
+			std::chrono::steady_clock::duration mKeyHoldRepeatPeriod;
 
 			Aux::Clipboards::Clipboard mClipboard;
 
@@ -95,8 +106,6 @@ namespace Unicorn::Xr::Input
 			boost::signals2::scoped_connection mPrimaryCaretCreatedConnection;
 
 			std::function<void ()> mUiTickHandler;
-			std::chrono::steady_clock::duration mKeyHoldDelay;
-			std::chrono::steady_clock::duration mKeyHoldRepeatPeriod;
 
 			void CaretMove(Utils::Text::any_text_iterator textPosition);
 			void CaretInsert(Utils::Text::utf8_view obj);
@@ -107,6 +116,7 @@ namespace Unicorn::Xr::Input
 			void InvertLevel(uint8_t level);
 			void InvertIsCapsLocked();
 			void InvertIsNumLocked();
+			void UnstickyModifiers();
 
 			void UpdateKeyboardOutputs();
 			void ResetKeyboardOutputs();

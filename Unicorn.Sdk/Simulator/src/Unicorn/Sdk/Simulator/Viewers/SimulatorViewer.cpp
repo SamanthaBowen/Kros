@@ -56,14 +56,18 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 
 	mKeyboard = make_shared<OisKeyboard>();
 
-	AddTextInputMethod
-	(
-		make_shared<BasicTextInputMethod>
-		(
-			mKeyboard,
-			make_shared<TestKeyboardBehavior>()
-		)
-	);
+	{
+		auto physicalKeyboardInputMethod =
+			make_shared<BasicTextInputMethod>
+			(
+				mKeyboard,
+				make_shared<TestKeyboardBehavior>()
+			);
+
+		physicalKeyboardInputMethod->SetLevelsSticky(false);
+
+		AddTextInputMethod(move(physicalKeyboardInputMethod));
+	}
 
 	mPrimaryCaretCreated = mTextInputMethod->Access(Actions::Text::PrimaryCaretCreated).get();
 

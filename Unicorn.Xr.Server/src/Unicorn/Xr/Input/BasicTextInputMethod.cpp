@@ -76,7 +76,9 @@ void BasicTextInputMethod::Context::AddLevelSet(uint8_t level)
 				countByLevelShiftSticky.resize(levelShift + 1, 0);
 			}
 
-			++countByLevelShiftSticky[levelShift];
+			if (mOwner->mLevelsSticky)
+				++countByLevelShiftSticky[levelShift];
+
 			if (countByLevelShift[levelShift]++ == 0)
 				mOwner->InvertLevel(1 << levelShift);
 		}
@@ -103,21 +105,7 @@ void BasicTextInputMethod::Context::RemoveLevelSet(uint8_t level)
 
 void BasicTextInputMethod::Context::UnstickyModifiers()
 {
-	auto &countByLevelShiftSticky = mOwner->mCountByLevelShiftSticky;
-	const auto &countByLevelShift = mOwner->mCountByLevelShift;
-	auto &level = mOwner->mLevel;
-
-	fill(countByLevelShiftSticky.begin(), countByLevelShiftSticky.end(), 0);
-
-	level = 0;
-
-	for (uint8_t levelShift = 0; levelShift < countByLevelShift.size(); ++levelShift)
-	{
-		if (countByLevelShift[levelShift])
-			level = level | (1 << levelShift);
-	}
-
-	SetCustomModifier(nullptr);
+	mOwner->UnstickyModifiers();
 }
 
 void BasicTextInputMethod::Context::SetKeyHold(const NormalKeyBehavior *behavior)
@@ -163,6 +151,10 @@ BasicTextInputMethod::BasicTextInputMethod
 	mIsNumLocked(false),
 	mKeyHoldBehavior(nullptr)
 {
+	mLevelsSticky = true;
+	mKeyHoldDelay = 500ms;
+	mKeyHoldRepeatPeriod = 100ms;
+
 	for (const auto &key : mBehavior->GetKeys())
 	{
 		auto state = mKeyboard->Access(key.first / Generic::Click);
@@ -189,11 +181,31 @@ BasicTextInputMethod::BasicTextInputMethod
 		Access<shared_ptr<SimpleSignal<shared_ptr<const TextCaret>>>>(Actions::Text::PrimaryCaretCreated)->
 		AddSignaledHandler([this](const auto &caret) { SetCaret(caret); });
 
-	mKeyHoldDelay = 500ms;
-	mKeyHoldRepeatPeriod = 100ms;
-
 	mUiTickHandler = bind(&BasicTextInputMethod::HandleUiTick, this);
 	XrSession::GetInstance().BeginInvokeOnUiThread(mUiTickHandler);
+}
+
+bool BasicTextInputMethod::GetLevelsSticky() const
+{
+	return mLevelsSticky;
+}
+
+void BasicTextInputMethod::SetLevelsSticky(bool levelsSticky)
+{
+	mLevelsSticky = levelsSticky;
+
+	if (!mLevelsSticky)
+		UnstickyModifiers();
+}
+
+steady_clock::duration BasicTextInputMethod::GetKeyHoldDelay() const
+{
+	return mKeyHoldDelay;
+}
+
+void BasicTextInputMethod::SetKeyHoldDelay(steady_clock::duration keyHoldDelay)
+{
+	mKeyHoldDelay = keyHoldDelay;
 }
 
 uint8_t BasicTextInputMethod::GetLevel() const
@@ -224,6 +236,21 @@ bool BasicTextInputMethod::GetIsNumLocked() const
 void BasicTextInputMethod::InvertIsNumLocked()
 {
 	mIsNumLocked = !mIsNumLocked;
+}
+
+void BasicTextInputMethod::UnstickyModifiers()
+{
+	fill(mCountByLevelShiftSticky.begin(), mCountByLevelShiftSticky.end(), 0);
+
+	mLevel = 0;
+
+	for (uint8_t levelShift = 0; levelShift < mCountByLevelShift.size(); ++levelShift)
+	{
+		if (mCountByLevelShift[levelShift])
+			mLevel = mLevel | (1 << levelShift);
+	}
+
+	mCustomModifier = nullptr;
 }
 
 shared_ptr<const TextCaret> BasicTextInputMethod::GetCaret()

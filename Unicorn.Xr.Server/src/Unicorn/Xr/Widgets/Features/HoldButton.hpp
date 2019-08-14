@@ -14,14 +14,8 @@ namespace Unicorn::Xr::Widgets::Features
 	{
 		public:
 			HoldButton();
-			HoldButton(const Utils::Text::utf8 &name);
-			HoldButton(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<bool>> &source);
-
-			template <typename U>
-			HoldButton(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<U>> &source) :
-				HoldButton(name, std::make_shared<Sources::AdapterSource<bool>>(source))
-			{
-			}
+			HoldButton(Utils::Text::utf8 name);
+			HoldButton(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<bool>> source);
 
 			virtual ~HoldButton() = default;
 

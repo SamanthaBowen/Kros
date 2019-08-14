@@ -29,20 +29,13 @@ HoldButton::HoldButton() :
 {
 }
 
-HoldButton::HoldButton(const utf8 &name) :
-	HoldButton
-	(
-		name,
-		static_pointer_cast<Source<bool>>
-		(
-			make_shared<StorageSource<bool>>(false)
-		)
-	)
+HoldButton::HoldButton(utf8 name) :
+	HoldButton(move(name), make_shared<StorageSource<bool>>(false))
 {
 }
 
-HoldButton::HoldButton(const utf8 &name, const shared_ptr<Source<bool>> &source) :
-	WrapperFeature(name, source),
+HoldButton::HoldButton(utf8 name, shared_ptr<Source<bool>> source) :
+	WrapperFeature(move(name), move(source)),
 	mMaxTravelSource(CreateDefaultMaxTravelSource())
 {
 	mMaxTravelChangedConnection =
@@ -54,8 +47,8 @@ HoldButton::HoldButton(const utf8 &name, const shared_ptr<Source<bool>> &source)
 				mInnerWidget->SetMaxMaxTravel(*newMaxTravel);
 			}
 		);
-	mInnerWidget->SetCurrentMaxTravel(mMaxTravelSource.GetValue());
 	mInnerWidget->SetMaxMaxTravel(mMaxTravelSource.GetValue());
+	mInnerWidget->SetCurrentMaxTravel(mMaxTravelSource.GetValue());
 
 	SetValue(false);
 

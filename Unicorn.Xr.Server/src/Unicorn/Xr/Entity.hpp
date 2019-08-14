@@ -115,6 +115,7 @@ namespace Unicorn::Xr
 		public:
 			Entity();
 			Entity(const Utils::Text::utf8 &name);
+			Entity(Utils::Text::utf8 &&name);
 
 			virtual ~Entity();
 

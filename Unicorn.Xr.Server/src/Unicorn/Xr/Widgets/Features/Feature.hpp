@@ -15,13 +15,7 @@
 
 #include "FeatureBase.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Features
+namespace Unicorn::Xr::Widgets::Features
 {
 	/*!
 		\brief A base class of Widgets that are bound to data or a function via a Source.
@@ -40,66 +34,9 @@ namespace Features
 			boost::signals2::scoped_connection mSourceChangedConnection;
 			boost::signals2::scoped_connection mValueChangedConnection;
 		public:
-			Feature(const Utils::Text::utf8 &name) :
-				Feature(name, std::make_shared<Sources::StorageSource<T>>())
-			{
-			}
-
-			Feature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<T>> &source) :
-				FeatureBase(name),
-				mWrapperSource(source)
-			{
-				mSourceChangedConnection =
-					mWrapperSource.AddInnerSourceChangedHandler
-					(
-						[this](auto &&o, auto &&n)
-						{
-							// Invalidate the Undo&Redo History.
-							if (mUndoRedoHistory)
-								mUndoRedoHistory->Clear();
-						}
-					);
-
-				mValueChangedConnection =
-					mWrapperSource.AddValueChangedHandler
-					(
-						[this](auto &&o, auto &&n)
-						{
-							HandleValueChanged(o, n);
-						}
-					);
-			}
-
-			template <typename S>
-			Feature(const Utils::Text::utf8 &name, const std::shared_ptr<S> &source) :
-				FeatureBase(name),
-				mWrapperSource(source)
-			{
-				mSourceChangedConnection =
-					mWrapperSource.AddInnerSourceChangedHandler
-					(
-						[this](auto &&o, auto &&n)
-						{
-							// Invalidate the Undo&Redo History.
-							if (mUndoRedoHistory)
-								mUndoRedoHistory->Clear();
-						}
-					);
-
-				mValueChangedConnection =
-					mWrapperSource.AddValueChangedHandler
-					(
-						[this](auto &&o, auto &&n)
-						{
-							HandleValueChanged(o, n);
-						}
-					);
-			}
-
-			Feature(const Utils::Text::utf8 &name, const T &value) :
-				Feature(name, std::make_shared<Sources::StorageSource<T>>(value))
-			{
-			}
+			Feature(Utils::Text::utf8 name);
+			Feature(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<T>> source);
+			Feature(Utils::Text::utf8 name, const T &value);
 
 			virtual ~Feature() = default;
 
@@ -166,6 +103,44 @@ namespace Features
 	};
 
 	template <typename T>
+	inline Feature<T>::Feature(Utils::Text::utf8 name) :
+		Feature(std::move(name), std::make_shared<Sources::StorageSource<T>>())
+	{
+	}
+
+	template <typename T>
+	inline Feature<T>::Feature(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<T>> source) :
+		FeatureBase(std::move(name)),
+		mWrapperSource(std::move(source))
+	{
+		mSourceChangedConnection =
+			mWrapperSource.AddInnerSourceChangedHandler
+			(
+				[this](auto &&o, auto &&n)
+				{
+					// Invalidate the Undo&Redo History.
+					if (mUndoRedoHistory)
+						mUndoRedoHistory->Clear();
+				}
+			);
+
+		mValueChangedConnection =
+			mWrapperSource.AddValueChangedHandler
+			(
+				[this](auto &&o, auto &&n)
+				{
+					HandleValueChanged(o, n);
+				}
+			);
+	}
+
+	template <typename T>
+	inline Feature<T>::Feature(Utils::Text::utf8 name, const T &value) :
+		Feature(std::move(name), std::make_shared<Sources::StorageSource<T>>(value))
+	{
+	}
+
+	template <typename T>
 	bool Feature<T>::CanGetValue() const
 	{
 		return mWrapperSource.CanGetValue();
@@ -196,9 +171,6 @@ namespace Features
 
 		mWrapperSource.SetValue(value);
 	}
-}
-}
-}
 }
 
 #endif

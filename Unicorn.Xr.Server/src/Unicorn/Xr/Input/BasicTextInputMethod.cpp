@@ -236,9 +236,9 @@ void BasicTextInputMethod::SetCaret(shared_ptr<const TextCaret> caret)
 	mCaret = move(caret);
 
 	if (mCaret)
-		UpdateKeyLabels();
+		UpdateKeyboardOutputs();
 	else
-		ResetKeyLabels();
+		ResetKeyboardOutputs();
 }
 
 void BasicTextInputMethod::CaretMove(any_text_iterator textPosition)
@@ -297,7 +297,7 @@ namespace
 	}
 }
 
-void BasicTextInputMethod::UpdateKeyLabels()
+void BasicTextInputMethod::UpdateKeyboardOutputs()
 {
 	Context context(this);
 
@@ -313,9 +313,19 @@ void BasicTextInputMethod::UpdateKeyLabels()
 				(*label).get()->SetValue("");
 		}
 	}
+
+	// TODO: Aux.Input TryAccess should return nullable shared_ptrs for shared_ptr typed components?
+	if (auto level = mKeyboard->TryAccess(Virtual::Keyboard::Level))
+		(*level).get()->SetValue(GetLevel());
+
+	if (auto numLocked = mKeyboard->TryAccess(Virtual::Keyboard::NumLocked))
+		(*numLocked).get()->SetValue(GetIsNumLocked());
+
+	if (auto capsLocked = mKeyboard->TryAccess(Virtual::Keyboard::CapsLocked))
+		(*capsLocked).get()->SetValue(GetIsCapsLocked());
 }
 
-void BasicTextInputMethod::ResetKeyLabels()
+void BasicTextInputMethod::ResetKeyboardOutputs()
 {
 	Context context(this);
 
@@ -326,6 +336,15 @@ void BasicTextInputMethod::ResetKeyLabels()
 		if (label)
 			(*label).get()->SetValue(nullopt);
 	}
+
+	if (auto level = mKeyboard->TryAccess(Virtual::Keyboard::Level))
+		(*level).get()->SetValue(0);
+
+	if (auto numLocked = mKeyboard->TryAccess(Virtual::Keyboard::NumLocked))
+		(*numLocked).get()->SetValue(false);
+
+	if (auto capsLocked = mKeyboard->TryAccess(Virtual::Keyboard::CapsLocked))
+		(*capsLocked).get()->SetValue(false);
 }
 
 void BasicTextInputMethod::HandleKeyIsClickedChanged
@@ -348,7 +367,7 @@ void BasicTextInputMethod::HandleKeyIsClickedChanged
 				else if (oldIsClicked and !newIsClicked)
 					keyBehavior->HandleUnclicked(context);
 
-				UpdateKeyLabels();
+				UpdateKeyboardOutputs();
 			}
 			else
 				cout << "Keyboard Behavior does not support " << key.GetInfo().Name << " key." << endl;

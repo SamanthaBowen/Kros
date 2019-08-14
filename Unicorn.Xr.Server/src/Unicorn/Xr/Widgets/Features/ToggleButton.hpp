@@ -7,49 +7,49 @@
 #include "Unicorn/Xr/Sources/StorageSource.hpp"
 #include "Unicorn/Xr/Widgets/ButtonBase.hpp"
 
-namespace Unicorn
+namespace Unicorn::Xr::Widgets::Features
 {
-namespace Xr
-{
-	namespace Widgets
+	/*!
+		\brief A button that toggles a binded boolean when pressed.
+	*/
+	class ToggleButton :
+		public WrapperFeature<bool, ButtonBase>
 	{
-		namespace Features
-		{
-			/*!
-				\brief A button that toggles a binded boolean when pressed.
-			*/
-			class ToggleButton :
-				public WrapperFeature<bool, ButtonBase>
-			{
-				public:
-					ToggleButton();
-					ToggleButton(const Utils::Text::utf8 &name);
-					ToggleButton(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<bool>> &source);
-					ToggleButton(const Utils::Text::utf8 &name, bool value);
+		public:
+			ToggleButton();
+			ToggleButton(Utils::Text::utf8 name);
+			ToggleButton(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<bool>> source);
+			ToggleButton(Utils::Text::utf8 name, bool value);
 
-					template <typename U>
-					ToggleButton(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<U>> &source) :
-						ToggleButton(name, std::make_shared<Sources::AdapterSource<bool>>(source))
-					{
-					}
+			virtual ~ToggleButton() = default;
 
-					virtual ~ToggleButton() = default;
+			Widget *GetFaceWidget() const;
+			void SetFaceWidget(Widget *faceWidget);
+			void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
 
-					Widget *GetFaceWidget() const;
-					void SetFaceWidget(Widget *faceWidget);
-					void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
+			// TODO: GetSource, SetSource, and ResetSource UntoggledMaxTravel and ToggledMaxTravel
+			Geometry::Length GetUntoggledMaxTravel() const;
+			void SetUntoggledMaxTravel(Geometry::Length untoggledMaxTravel);
+			Geometry::Length GetToggledMaxTravel() const;
+			void SetToggledMaxTravel(Geometry::Length toggledMaxTravel);
+		private:
+			std::shared_ptr<Sources::Source<Geometry::Length>>
+			CreateDefaultUntoggledMaxTravelSource();
 
-					// TODO: UntoggledMaxTravel and ToggledMaxTravel
-				private:
-					boost::signals2::scoped_connection mPressedConnection;
-					boost::signals2::scoped_connection mReleasedConnection;
+			std::shared_ptr<Sources::Source<Geometry::Length>>
+			CreateDefaultToggledMaxTravelSource();
 
-					virtual void HandleThemeChanged() override;
-					virtual void HandleValueChanged(const std::optional<bool> &oldValue, const std::optional<bool> &newValue) override;
-			};
-		}
-	}
-}
+			boost::signals2::scoped_connection mPressedConnection;
+			boost::signals2::scoped_connection mReleasedConnection;
+
+			Sources::WrapperSource<Geometry::Length> mUntoggledMaxTravelSource;
+			Sources::WrapperSource<Geometry::Length> mToggledMaxTravelSource;
+
+			virtual void HandleValueChanged(const std::optional<bool> &oldValue, const std::optional<bool> &newValue) override;
+
+			Geometry::Length GetMaxMaxTravel() const;
+			void UpdateMaxTravel();
+	};
 }
 
 #endif

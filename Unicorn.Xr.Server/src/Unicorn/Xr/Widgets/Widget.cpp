@@ -39,7 +39,12 @@ namespace
 }
 
 Widget::Widget(const utf8 &name) :
-	Entity(name),
+	Widget(utf8(name))
+{
+}
+
+Widget::Widget(utf8 &&name) :
+	Entity(move(name)),
 	mSize({0, 0, 0}),
 	mSizeMinimum({ 0.0*m, 0.0*m, 0.0*m }),
 	mSizePreferred({ 0.04*m, 0.04*m, 0.04*m }),

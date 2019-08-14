@@ -25,7 +25,7 @@ KeyButton::KeyButton
 	double widthRatio
 ) :
 	mFace(unique_ptr<KeyFace>(new KeyFace())),
-	mInner(AddChildUnowned(make_unique<HoldButton>())),
+	mInner(AddChildUnowned(make_unique<ToggleableHoldButton>())),
 	mTextLevel0(move(lv0)),
 	mTextLevel1(move(lv1)),
 	mTextLevel2(move(lv2)),
@@ -38,7 +38,8 @@ KeyButton::KeyButton
 
 	mInner->SetIsAutoSized(false);
 	mInner->SetFaceWidget(mFace.get());
-	mInner->SetMaxTravel(4*mm);
+	mInner->SetUntoggledMaxTravel(4*mm);
+	mInner->SetToggledMaxTravel(3*mm); // TODO: Change this back to 4*mm.
 	mInner->AddSizeSpecsChangedHandler
 	(
 		[this](auto &&o, auto &&n)
@@ -59,6 +60,16 @@ KeyButton::KeyButton
 					mFace->SetLabelValues(mTextLevel0, mTextLevel1, mTextLevel2, mTextLevel3);
 			}
 		);
+}
+
+shared_ptr<Source<bool>> KeyButton::GetIsToggledSource()
+{
+	return mInner->GetIsToggledSource();
+}
+
+void KeyButton::SetIsToggledSource(shared_ptr<Sources::Source<bool>> source)
+{
+	mInner->SetIsToggledSource(move(source));
 }
 
 shared_ptr<Source<optional<utf8>>> KeyButton::GetOverrideLabelSource()

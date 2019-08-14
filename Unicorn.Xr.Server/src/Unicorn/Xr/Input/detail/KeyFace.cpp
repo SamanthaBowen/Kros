@@ -23,17 +23,6 @@ KeyFace::KeyFace() :
 {
 }
 
-namespace
-{
-	optional<utf8> GetValue(const unique_ptr<Label> &label)
-	{
-		if (label)
-			return label->GetValue();
-		else
-			return nullopt;
-	}
-}
-
 void KeyFace::SetLabelValues
 (
 	optional<utf8> lv0,

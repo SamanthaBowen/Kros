@@ -26,6 +26,121 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
 
+namespace
+{
+	template <typename T>
+	class MultiSourceOutVariable :
+		public Variable<T>
+	{
+		public:
+			using typename Variable<T>::ValueChangedHandler;
+
+			MultiSourceOutVariable(const T &initialValue);
+			virtual ~MultiSourceOutVariable() = default;
+
+			virtual T GetValue() const override;
+			virtual boost::signals2::connection AddValueChangedHandler(ValueChangedHandler &&handler) override;
+			virtual void SetValue(const T &value) override;
+
+			void AddOther(std::shared_ptr<Sources::Source<T>> other);
+		private:
+			T mValue;
+			boost::signals2::signal<void (const T &oldValue, const T &newValue)> mValueChanged;
+			std::vector<std::shared_ptr<Sources::Source<T>>> mOthers;
+	};
+
+	class LevelVariable :
+		public Variable<uint8_t>
+	{
+		private:
+			uint8_t mValue;
+			boost::signals2::signal<void (const uint8_t &oldValue, const uint8_t &newValue)> mValueChanged;
+			std::vector<std::vector<std::shared_ptr<Sources::Source<bool>>>> mOthersByLevelShift;
+		public:
+			using typename Variable<uint8_t>::ValueChangedHandler;
+
+			LevelVariable(uint8_t initialValue) :
+				mValue(initialValue)
+			{
+			}
+
+			virtual ~LevelVariable() = default;
+
+			virtual uint8_t GetValue() const override
+			{
+				return mValue;
+			}
+
+			virtual boost::signals2::connection AddValueChangedHandler(ValueChangedHandler &&handler) override
+			{
+				return mValueChanged.connect(std::move(handler));
+			}
+
+			virtual void SetValue(const uint8_t &value) override
+			{
+				mValue = value;
+
+				for (uint8_t levelShift = 0; levelShift < mOthersByLevelShift.size(); ++levelShift)
+				{
+					const bool hasLevelShift = mValue & (1 << levelShift);
+
+					for (const auto &source : mOthersByLevelShift[levelShift])
+						source->SetValue(hasLevelShift);
+				}
+			}
+
+			void AddOther(uint8_t levelShift, shared_ptr<Sources::Source<bool>> other)
+			{
+				const auto otherRaw = other.get();
+
+				if (mOthersByLevelShift.size() <= levelShift)
+					mOthersByLevelShift.resize(levelShift + 1);
+
+				mOthersByLevelShift[levelShift].push_back(move(other));
+
+				otherRaw->SetValue(mValue & (1 << levelShift));
+			}
+	};
+
+	template <typename T>
+	inline MultiSourceOutVariable<T>::MultiSourceOutVariable(const T &initialValue) :
+		mValue(initialValue)
+	{
+	}
+
+	template <typename T>
+	inline T MultiSourceOutVariable<T>::GetValue() const
+	{
+		return mValue;
+	}
+
+	template <typename T>
+	inline boost::signals2::connection MultiSourceOutVariable<T>::AddValueChangedHandler(ValueChangedHandler &&handler)
+	{
+		return mValueChanged.connect(std::move(handler));
+	}
+
+	template <typename T>
+	inline void MultiSourceOutVariable<T>::SetValue(const T &value)
+	{
+		const auto oldValue = exchange(mValue, value);
+
+		for (const auto &other : mOthers)
+			other->SetValue(mValue);
+
+		mValueChanged(oldValue, mValue);
+	}
+
+	template <typename T>
+	inline void MultiSourceOutVariable<T>::AddOther(shared_ptr<Sources::Source<T>> other)
+	{
+		const auto otherRaw = other.get();
+
+		mOthers.push_back(move(other));
+		otherRaw->SetValue(mValue);
+	}
+}
+
 Controller::ControllerBuilder VirtualKeyboard::CreateKeyboardBuilder()
 {
 	auto keyboardBuilder = Controller::ControllerBuilder();
@@ -56,6 +171,24 @@ Controller::ControllerBuilder VirtualKeyboard::CreateKeyboardBuilder()
 			)
 		);
 	}
+
+	keyboardBuilder.AddField
+	(
+		Virtual::Keyboard::Level,
+		make_shared<LevelVariable>(0)
+	);
+
+	keyboardBuilder.AddField
+	(
+		Virtual::Keyboard::NumLocked,
+		make_shared<MultiSourceOutVariable<bool>>(false)
+	);
+
+	keyboardBuilder.AddField
+	(
+		Virtual::Keyboard::CapsLocked,
+		make_shared<MultiSourceOutVariable<bool>>(false)
+	);
 
 	return keyboardBuilder;
 }
@@ -379,6 +512,15 @@ unique_ptr<KeyButton> VirtualKeyboard::CreateKey(Component<void> component, floa
 	const auto labelSource =
 		Access<shared_ptr<SourceVariable<optional<utf8>>>>(component / Virtual::Keyboard::Label)->GetInnerSource();
 	static_pointer_cast<Sources::WrapperSource<optional<utf8>>>(labelSource)->SetInnerSource(button->GetOverrideLabelSource());
+
+	if ((component == Keyboard::LeftShift) or (component == Keyboard::RightShift))
+		Access<shared_ptr<LevelVariable>>(Virtual::Keyboard::Level)->AddOther(0, button->GetIsToggledSource());
+	else if (component == Keyboard::RightAlt)
+		Access<shared_ptr<LevelVariable>>(Virtual::Keyboard::Level)->AddOther(1, button->GetIsToggledSource());
+	else if (component == Keyboard::NumLock)
+		Access<shared_ptr<MultiSourceOutVariable<bool>>>(Virtual::Keyboard::NumLocked)->AddOther(button->GetIsToggledSource());
+	else if (component == Keyboard::CapsLock)
+		Access<shared_ptr<MultiSourceOutVariable<bool>>>(Virtual::Keyboard::CapsLocked)->AddOther(button->GetIsToggledSource());
 
 	return button;
 }

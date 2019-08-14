@@ -36,4 +36,14 @@ namespace Unicorn::Xr::Input::Components
 {
 	VariableComponent<optional<utf8>> Virtual::Keyboard::Label =
 		ExportVirtualVariableComponent<optional<utf8>>("Keyboard.Label");
+
+	VariableComponent<uint8_t> Virtual::Keyboard::Level =
+		ExportVirtualVariableComponent<uint8_t>("Keyboard.Level");
+
+	VariableComponent<bool> Virtual::Keyboard::NumLocked =
+		ExportVirtualVariableComponent<bool>("Keyboard.NumLocked");
+
+	VariableComponent<bool> Virtual::Keyboard::CapsLocked =
+		ExportVirtualVariableComponent<bool>("Keyboard.CapsLocked");
+
 }

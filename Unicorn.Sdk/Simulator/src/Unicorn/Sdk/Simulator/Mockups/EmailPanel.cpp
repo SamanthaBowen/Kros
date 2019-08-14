@@ -32,16 +32,22 @@ EmailPanel::EmailPanel() :
 	SetAllowUserArrangement(false);
 	SetGravity(ContentLinearPosition::Start);
 
-	auto toL = make_shared<Label>("To Label", "To");
-	toL->SetAlignment(ContentAlignment::TextStart);
-	AddWidget(toL, ContentAlignment::TextStart);
+	{
+		auto toL = make_unique<Label>("To Label", "To");
+		toL->SetAlignment(ContentAlignment::TextStart);
+		AddWidget(move(toL), ContentAlignment::TextStart);
+	}
 
-	auto toF = make_shared<TextLineField>("To Field", "dev@example.com");
-	AddWidget(toF);
+	{
+		auto toF = make_unique<TextLineField>("To Field", "dev@example.com");
+		AddWidget(move(toF));
+	}
 
-	auto ccL = make_shared<Label>("Cc Label", "Cc");
-	ccL->SetAlignment(ContentAlignment::TextStart);
-	AddWidget(ccL, ContentAlignment::TextStart);
+	{
+		auto ccL = make_unique<Label>("Cc Label", "Cc");
+		ccL->SetAlignment(ContentAlignment::TextStart);
+		AddWidget(move(ccL), ContentAlignment::TextStart);
+	}
 
 	auto ccF = make_shared<TextLineField>("Cc Field", "");
 	AddWidget(ccF);

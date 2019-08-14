@@ -24,6 +24,14 @@ namespace Unicorn::Aux::Input
 
 			template <typename T>
 			const T &Access(const Path<T> &path) const;
+
+			// To avoid the std::any overloads getting used.
+
+			template <typename T>
+			std::optional<std::reference_wrapper<const T>> TryAccess(Component<T> path) const;
+
+			template <typename T>
+			const T &Access(Component<T> path) const;
 		protected:
 			class ControllerBuilder
 			{
@@ -49,6 +57,12 @@ namespace Unicorn::Aux::Input
 					ControllerBuilder &AddField(const InSignalPath<T> &path) &;
 					template <typename T>
 					ControllerBuilder &&AddField(const InSignalPath<T> &path) &&;
+
+					// To allow Component<T> to be used as a path.
+					template <typename P, typename... Args>
+					ControllerBuilder &AddField(Component<P> path, Args &&... args) &;
+					template <typename P, typename... Args>
+					ControllerBuilder &&AddField(Component<P> path, Args &&... args) &&;
 				private:
 					std::unordered_map<Path<void>, std::any> mFields;
 			};
@@ -57,6 +71,9 @@ namespace Unicorn::Aux::Input
 
 			template <typename T, typename P>
 			T Access(const Path<P> &path);
+
+			template <typename T, typename P>
+			T Access(Component<P> path);
 		private:
 			std::unordered_map<Path<void>, std::any> mFields;
 	};
@@ -76,11 +93,29 @@ namespace Unicorn::Aux::Input
 		return std::any_cast<const T &>(Access(Path<void>(path)));
 	}
 
+	template <typename T>
+	inline std::optional<std::reference_wrapper<const T>> Controller::TryAccess(Component<T> path) const
+	{
+		return TryAccess<T>(Path<T>(path));
+	}
+
+	template <typename T>
+	inline const T &Controller::Access(Component<T> path) const
+	{
+		return Access<T>(Path<T>(path));
+	}
+
 	template <typename T, typename P>
 	inline T Controller::Access(const Path<P> &path)
 	{
 		return Utils::smart_explicit_cast<T>(Access(path));
 		//return T(Access(path));
+	}
+
+	template <typename T, typename P>
+	inline T Controller::Access(Component<P> path)
+	{
+		return Access<T>(Path<P>(path));
 	}
 
 	template <typename T>
@@ -147,6 +182,18 @@ namespace Unicorn::Aux::Input
 	{
 		return
 			std::move(*this).AddField(path, std::static_pointer_cast<InSignal<T>>(std::make_shared<SimpleSignal<T>>()));
+	}
+
+	template <typename P, typename... Args>
+	Controller::ControllerBuilder &Controller::ControllerBuilder::AddField(Component<P> path, Args &&... args) &
+	{
+		return AddField(Path<P>(path), std::forward<Args>(args)...);
+	}
+
+	template <typename P, typename... Args>
+	Controller::ControllerBuilder &&Controller::ControllerBuilder::AddField(Component<P> path, Args &&... args) &&
+	{
+		return std::move(*this).AddField(Path<P>(path), std::forward<Args>(args)...);
 	}
 }
 

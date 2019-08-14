@@ -13,10 +13,10 @@ namespace Unicorn::Xr::Widgets::Features
 		public Feature<T>
 	{
 		public:
-			WrapperFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<T>> &source, std::unique_ptr<W> &&innerWidget);
+			WrapperFeature(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<T>> source, std::unique_ptr<W> &&innerWidget);
 
 			template <typename... Args>
-			WrapperFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<T>> &source, Args... innerWidgetArgs);
+			WrapperFeature(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<T>> source, Args... innerWidgetArgs);
 
 			virtual ~WrapperFeature() = default;
 		protected:
@@ -26,8 +26,8 @@ namespace Unicorn::Xr::Widgets::Features
 	};
 
 	template <typename T, typename W>
-	WrapperFeature<T, W>::WrapperFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<T>> &source, std::unique_ptr<W> &&innerWidget) :
-		Feature<T>(name, source),
+	WrapperFeature<T, W>::WrapperFeature(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<T>> source, std::unique_ptr<W> &&innerWidget) :
+		Feature<T>(std::move(name), std::move(source)),
 		mInnerWidget(Feature<T>::AddChildUnowned(std::move(innerWidget)))
 	{
 		Feature<T>::SetSizeSpecs(mInnerWidget->GetSizeSpecs());
@@ -36,8 +36,11 @@ namespace Unicorn::Xr::Widgets::Features
 
 	template <typename T, typename W>
 	template <typename... Args>
-	WrapperFeature<T, W>::WrapperFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<T>> &source, Args... innerWidgetArgs) :
-		WrapperFeature(name, source, std::make_unique<W>(std::forward<Args>(innerWidgetArgs)...))
+	WrapperFeature<T, W>::WrapperFeature(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<T>> source, Args... innerWidgetArgs) :
+		WrapperFeature
+		(
+			std::move(name), std::move(source), std::make_unique<W>(std::forward<Args>(innerWidgetArgs)...)
+		)
 	{
 	}
 

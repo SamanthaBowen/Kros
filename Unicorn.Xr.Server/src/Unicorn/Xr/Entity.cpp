@@ -41,8 +41,13 @@ namespace
 }
 
 Entity::Entity(const utf8 &name) :
+	Entity(utf8(name))
+{
+}
+
+Entity::Entity(utf8 &&name) :
 	mParent(nullptr),
-	mName(name),
+	mName(move(name)),
 	mVisibleSpecified(true),
 	mVisibleGlobal(true),
 	mIsClipped(false),

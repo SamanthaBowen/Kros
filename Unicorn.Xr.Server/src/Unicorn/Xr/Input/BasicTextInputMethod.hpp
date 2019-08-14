@@ -108,8 +108,8 @@ namespace Unicorn::Xr::Input
 			void InvertIsCapsLocked();
 			void InvertIsNumLocked();
 
-			void UpdateKeyLabels();
-			void ResetKeyLabels();
+			void UpdateKeyboardOutputs();
+			void ResetKeyboardOutputs();
 
 			void HandleKeyIsClickedChanged(Aux::Input::Component<void> key, bool oldIsPressed, bool newIsPressed);
 			void HandleUiTick();

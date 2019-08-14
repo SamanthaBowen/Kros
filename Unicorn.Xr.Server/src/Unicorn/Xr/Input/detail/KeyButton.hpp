@@ -5,7 +5,7 @@
 
 #include "Unicorn/Xr/Sources/StorageSource.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
-#include "Unicorn/Xr/Widgets/Features/HoldButton.hpp"
+#include "Unicorn/Xr/Widgets/Features/ToggleableHoldButton.hpp"
 
 namespace Unicorn::Xr::Input::detail
 {
@@ -40,11 +40,14 @@ namespace Unicorn::Xr::Input::detail
 					);
 			}
 
+			std::shared_ptr<Sources::Source<bool>> GetIsToggledSource();
+			void SetIsToggledSource(std::shared_ptr<Sources::Source<bool>> source);
+
 			std::shared_ptr<Sources::Source<std::optional<Utils::Text::utf8>>> GetOverrideLabelSource();
 			void SetOverrideLabel(std::optional<Utils::Text::utf8> overrideLabel);
 		private:
 			std::unique_ptr<KeyFace> mFace;
-			std::unique_ptr<Widgets::Features::HoldButton> mInner;
+			std::unique_ptr<Widgets::Features::ToggleableHoldButton> mInner;
 
 			std::optional<Utils::Text::utf8> mTextLevel0;
 			std::optional<Utils::Text::utf8> mTextLevel1;

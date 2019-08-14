@@ -1,5 +1,7 @@
 #include "ToggleButton.hpp"
 
+#include "Unicorn/Xr/Sources/ThemeDefaultSource.hpp"
+
 using namespace std;
 using namespace boost::qvm;
 
@@ -8,9 +10,30 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
+
+shared_ptr<Source<Length>> ToggleButton::CreateDefaultUntoggledMaxTravelSource()
+{
+	return
+		make_shared<ThemeDefaultSource<Length>>
+		(
+			this,
+			&Theme::GetButtonMaxTravel
+		);
+}
+
+shared_ptr<Source<Length>> ToggleButton::CreateDefaultToggledMaxTravelSource()
+{
+	return
+		make_shared<ThemeDefaultSource<Length>>
+		(
+			this,
+			&Theme::GetButtonToggledMaxTravel
+		);
+}
 
 // TODO: Disable block-move when read-only.
 // TODO: Give obvious indication of being block-move disabled when read-only.
@@ -22,13 +45,15 @@ ToggleButton::ToggleButton() :
 {
 }
 
-ToggleButton::ToggleButton(const utf8 &name) :
-	ToggleButton(name, false)
+ToggleButton::ToggleButton(utf8 name) :
+	ToggleButton(move(name), false)
 {
 }
 
-ToggleButton::ToggleButton(const utf8 &name, const shared_ptr<Source<bool>> &source) :
-	WrapperFeature(name, source)
+ToggleButton::ToggleButton(utf8 name, shared_ptr<Source<bool>> source) :
+	WrapperFeature(move(name), move(source)),
+	mUntoggledMaxTravelSource(CreateDefaultUntoggledMaxTravelSource()),
+	mToggledMaxTravelSource(CreateDefaultToggledMaxTravelSource())
 {
 	mPressedConnection =
 		mInnerWidget->AddPressedHandler
@@ -38,6 +63,27 @@ ToggleButton::ToggleButton(const utf8 &name, const shared_ptr<Source<bool>> &sou
 				SetValue(!GetValue());
 			}
 		);
+
+	mUntoggledMaxTravelSource.AddValueChangedHandler
+	(
+		[this](auto o, auto n)
+		{
+			mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
+			UpdateMaxTravel();
+		}
+	);
+
+	mToggledMaxTravelSource.AddValueChangedHandler
+	(
+		[this](auto o, auto n)
+		{
+			mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
+			UpdateMaxTravel();
+		}
+	);
+
+	mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
+	UpdateMaxTravel();
 
 	if (auto valueOpt = TryGetValue())
 	{
@@ -50,10 +96,10 @@ ToggleButton::ToggleButton(const utf8 &name, const shared_ptr<Source<bool>> &sou
 		mInnerWidget->SetIsHighlighted(false);
 }
 
-ToggleButton::ToggleButton(const utf8 &name, bool value) :
+ToggleButton::ToggleButton(utf8 name, bool value) :
 	ToggleButton
 	(
-		name,
+		move(name),
 		static_pointer_cast<Source<bool>>
 		(
 			make_shared<StorageSource<bool>>(value)
@@ -77,27 +123,33 @@ void ToggleButton::SetFaceWidget(shared_ptr<Widget> faceWidget)
 	mInnerWidget->SetFaceWidget(move(faceWidget));
 }
 
-void ToggleButton::HandleThemeChanged()
+Length ToggleButton::GetUntoggledMaxTravel() const
 {
-	auto theme = GetTheme();
+	return mUntoggledMaxTravelSource.GetValue();
+}
 
-	mInnerWidget->SetMaxMaxTravel(theme->GetButtonMaxTravel());
+void ToggleButton::SetUntoggledMaxTravel(Length untoggledMaxTravel)
+{
+	mUntoggledMaxTravelSource.SetValue(untoggledMaxTravel);
+}
 
-	if (auto valueOpt = TryGetValue())
-	{
-		if (*valueOpt)
-			mInnerWidget->SetCurrentMaxTravel(theme->GetButtonToggledMaxTravel());
-		else
-			mInnerWidget->SetCurrentMaxTravel(theme->GetButtonMaxTravel());
-	}
-	else
-		mInnerWidget->SetCurrentMaxTravel((theme->GetButtonMaxTravel() + theme->GetButtonToggledMaxTravel())/2);
+Length ToggleButton::GetToggledMaxTravel() const
+{
+	return mToggledMaxTravelSource.GetValue();
+}
+
+void ToggleButton::SetToggledMaxTravel(Length toggledMaxTravel)
+{
+	mToggledMaxTravelSource.SetValue(toggledMaxTravel);
+}
+
+Length ToggleButton::GetMaxMaxTravel() const
+{
+	return max(GetUntoggledMaxTravel(), GetToggledMaxTravel());
 }
 
 void ToggleButton::HandleValueChanged(const optional<bool> &oldValue, const optional<bool> &newValue)
 {
-	auto theme = GetTheme();
-
 	if (auto valueOpt = TryGetValue())
 	{
 		if (*valueOpt)
@@ -105,14 +157,14 @@ void ToggleButton::HandleValueChanged(const optional<bool> &oldValue, const opti
 			// Toggled
 
 			mInnerWidget->SetIsHighlighted(true);
-			mInnerWidget->SetCurrentMaxTravel(theme->GetButtonToggledMaxTravel());
+			mInnerWidget->SetCurrentMaxTravel(GetToggledMaxTravel());
 		}
 		else
 		{
 			// Untoggled
 
 			mInnerWidget->SetIsHighlighted(false);
-			mInnerWidget->SetCurrentMaxTravel(theme->GetButtonMaxTravel());
+			mInnerWidget->SetCurrentMaxTravel(GetUntoggledMaxTravel());
 		}
 	}
 	else
@@ -120,6 +172,28 @@ void ToggleButton::HandleValueChanged(const optional<bool> &oldValue, const opti
 		// Noread
 
 		mInnerWidget->SetIsHighlighted(false);
-		mInnerWidget->SetCurrentMaxTravel((theme->GetButtonMaxTravel() + theme->GetButtonToggledMaxTravel())/2);
+		mInnerWidget->SetCurrentMaxTravel((GetUntoggledMaxTravel() + GetToggledMaxTravel())/2);
+	}
+}
+
+void ToggleButton::UpdateMaxTravel()
+{
+	if (auto valueOpt = TryGetValue())
+	{
+		if (*valueOpt)
+		{
+			// Toggled
+			mInnerWidget->SetCurrentMaxTravel(GetToggledMaxTravel());
+		}
+		else
+		{
+			// Untoggled
+			mInnerWidget->SetCurrentMaxTravel(GetUntoggledMaxTravel());
+		}
+	}
+	else
+	{
+		// Noread
+		mInnerWidget->SetCurrentMaxTravel((GetUntoggledMaxTravel() + GetToggledMaxTravel())/2);
 	}
 }

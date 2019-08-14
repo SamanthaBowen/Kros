@@ -44,6 +44,7 @@ namespace Unicorn::Xr
 			public:
 				Widget();
 				Widget(const Utils::Text::utf8 &name);
+				Widget(Utils::Text::utf8 &&name);
 
 				virtual ~Widget();
 

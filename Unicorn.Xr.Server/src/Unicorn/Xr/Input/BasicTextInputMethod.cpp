@@ -152,7 +152,7 @@ BasicTextInputMethod::BasicTextInputMethod
 	mKeyHoldBehavior(nullptr)
 {
 	mLevelsSticky = true;
-	mKeyHoldDelay = 500ms;
+	mKeyHoldDelay = 1000ms;
 	mKeyHoldRepeatPeriod = 100ms;
 
 	for (const auto &key : mBehavior->GetKeys())

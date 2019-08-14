@@ -263,6 +263,7 @@ void OpenvrViewer::Update()
 	const auto viewLeft = mirror * ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Left)).inverse() * viewMono;
 	const auto viewRight = mirror * ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Right)).inverse() * viewMono;
 	mCameraMono->setCustomViewMatrix(true, viewMono);
+	//mCameraMono->setCustomViewMatrix(true, viewRight);
 	mCameraLeft->setCustomViewMatrix(true, viewLeft);
 	mCameraRight->setCustomViewMatrix(true, viewRight);
 
@@ -288,6 +289,8 @@ void OpenvrViewer::Update()
 			)
 		);
 	//mCameraMono->setCustomProjectionMatrix(true, projectionMono);
+	//mCameraMono->setCustomProjectionMatrix(true, projectionRight);
+	mCameraMono->setFOVy(Ogre::Degree(90));
 	mCameraLeft->setCustomProjectionMatrix(true, projectionLeft);
 	mCameraRight->setCustomProjectionMatrix(true, projectionRight);
 

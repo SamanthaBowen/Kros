@@ -1116,7 +1116,7 @@ Length Theme::GetButtonToggledMaxTravel() const
 
 Length Theme::GetTextHeight() const
 {
-	return 1.5*cm;
+	return 1.75*cm;
 }
 
 Length Theme::GetCaretThickness() const

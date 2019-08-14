@@ -10,6 +10,7 @@
 #include <Unicorn/Xr/Input/Actions/Text.hpp>
 
 using namespace std;
+using namespace std::chrono_literals;
 using namespace boost::qvm;
 using namespace boost::units;
 using namespace Unicorn::Aux::Geolocation;
@@ -65,6 +66,7 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 			);
 
 		physicalKeyboardInputMethod->SetLevelsSticky(false);
+		physicalKeyboardInputMethod->SetKeyHoldDelay(500ms);
 
 		AddTextInputMethod(move(physicalKeyboardInputMethod));
 	}

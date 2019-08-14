@@ -342,7 +342,7 @@ void HandGestureController::InjectThumbInto(Root *root, const Hand &hand, DigitG
 
 	if (const auto tipPose = digit.Tip.GetSpace().GetRelationPose(root->GetSpace()))
 	{
-		constexpr auto diameter = 1.5*cm;
+		constexpr auto diameter = 1*cm;
 		constexpr auto radius = diameter/2;
 
 		const auto &touch = Make(gestures.Touch, mViewer, root->GetSpace());
@@ -383,10 +383,12 @@ void HandGestureController::InjectThumbInto(Root *root, const Hand &hand, DigitG
 			push->SetDirection(tipPose->Orientation * vec<double, 3> { 0.0, 1.0, 0.0 });
 			root->InjectGesture(push);
 			
+			/*
 			if (!gestures.DebugCube)
 				gestures.DebugCube = root->AddChildUnowned(make_unique<Cube>(Material::Green, vec<Length, 3>{ diameter, diameter, diameter }));
 
 			gestures.DebugCube->SetPose(*tipPose);
+			*/
 		}
 		else
 		{
@@ -410,7 +412,7 @@ void HandGestureController::InjectInto(Root *root, const Finger &digit, DigitGes
 			TODO: Ideally, begining touches should require a lot of precision and maintaining a touch should be relaxed?
 			This should be implemented Widget-side.
 		*/
-		constexpr auto diameter = 1.5*cm;
+		constexpr auto diameter = 1*cm;
 		constexpr auto radius = diameter/2;
 
 		const auto &touch = Make(gestures.Touch, mViewer, root->GetSpace());
@@ -422,10 +424,12 @@ void HandGestureController::InjectInto(Root *root, const Finger &digit, DigitGes
 		push->SetDirection(tipPose->Orientation * vec<double, 3> { 0.0, 1.0, 0.0 });
 		root->InjectGesture(push);
 
+		/*
 		if (!gestures.DebugCube)
 			gestures.DebugCube = root->AddChildUnowned(make_unique<Cube>(Material::Green, vec<Length, 3>{ diameter, diameter, diameter }));
 
 		gestures.DebugCube->SetPose(*tipPose);
+		*/
 	}
 	else
 	{

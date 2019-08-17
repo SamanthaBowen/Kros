@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "Unicorn/Xr/detail/Parts/Plane.hpp"
-#include "Unicorn/Xr/Flow/ContentDirection.hpp"
+#include "Unicorn/Xr/Layout/Direction.hpp"
 #include "Unicorn/Xr/Sources/Source.hpp"
 #include "Unicorn/Xr/Sources/WrapperSource.hpp"
 
@@ -30,14 +30,14 @@ namespace Unicorn::Xr::Widgets
 		friend class Features::ScalarSlider;
 
 		public:
-			SliderBase(Flow::ContentDirection direction);
-			SliderBase(const Utils::Text::utf8 &name, Flow::ContentDirection direction);
+			SliderBase(Layout::Direction direction);
+			SliderBase(const Utils::Text::utf8 &name, Layout::Direction direction);
 
 			SliderBase
 			(
 				const std::shared_ptr<Sources::Source<double>> &minimumSource,
 				const std::shared_ptr<Sources::Source<double>> &maximumSource,
-				Flow::ContentDirection direction
+				Layout::Direction direction
 			);
 
 			SliderBase
@@ -45,15 +45,15 @@ namespace Unicorn::Xr::Widgets
 				const Utils::Text::utf8 &name,
 				const std::shared_ptr<Sources::Source<double>> &minimumSource,
 				const std::shared_ptr<Sources::Source<double>> &maximumSource,
-				Flow::ContentDirection direction
+				Layout::Direction direction
 			);
 
 			virtual ~SliderBase() = default;
 
-			Flow::ContentDirection GetDirection() const;
-			void SetDirection(const Flow::ContentDirection &direction);
-			std::shared_ptr<Sources::Source<Flow::ContentDirection>> GetDirectionSource() const;
-			void SetDirectionSource(const std::shared_ptr<Sources::Source<Flow::ContentDirection>> &directionSource);
+			Layout::Direction GetDirection() const;
+			void SetDirection(const Layout::Direction &direction);
+			std::shared_ptr<Sources::Source<Layout::Direction>> GetDirectionSource() const;
+			void SetDirectionSource(const std::shared_ptr<Sources::Source<Layout::Direction>> &directionSource);
 
 			double GetMinimum() const;
 			void SetMinimum(double minimum);
@@ -123,7 +123,7 @@ namespace Unicorn::Xr::Widgets
 			double SnapValueToNearestTick(double value);
 			std::pair<double, double> SnapValueToNearestTick(std::pair<double, double> value);
 		private:
-			Sources::WrapperSource<Flow::ContentDirection> mDirectionSource;
+			Sources::WrapperSource<Layout::Direction> mDirectionSource;
 			Sources::WrapperSource<double> mMinimumSource;
 			Sources::WrapperSource<double> mMaximumSource;
 			Sources::WrapperSource<bool> mSnapsToTicksSource;
@@ -153,7 +153,7 @@ namespace Unicorn::Xr::Widgets
 			double GetMaximumNocrash() const;
 
 			// Physical Properties Changed
-			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
+			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleThemeChanged() override;
 
@@ -223,13 +223,13 @@ namespace Unicorn::Xr::Widgets
 	template <typename V, typename E>
 	E SliderBase::Pa(const V &vec) const
 	{
-		switch (mDirectionSource.GetValue().GetPhysicalDirection(GetFlow()).Axis)
+		switch (mDirectionSource.GetValue().GetPhysicalDirection(GetLayoutFlow()).Axis)
 		{
-			case Flow::ContentAxis::X:
+			case Layout::Axis::X:
 				return boost::qvm::X(vec);
-			case Flow::ContentAxis::Y:
+			case Layout::Axis::Y:
 				return boost::qvm::Y(vec);
-			case Flow::ContentAxis::Z:
+			case Layout::Axis::Z:
 				return boost::qvm::Z(vec);
 			default:
 				throw std::logic_error("Internal Unicorn Error: Given non-physical axis.");
@@ -239,13 +239,13 @@ namespace Unicorn::Xr::Widgets
 	template <typename V, typename E>
 	E &SliderBase::Pa(V &vec) const
 	{
-		switch (mDirectionSource.GetValue().GetPhysicalDirection(GetFlow()).Axis)
+		switch (mDirectionSource.GetValue().GetPhysicalDirection(GetLayoutFlow()).Axis)
 		{
-			case Flow::ContentAxis::X:
+			case Layout::Axis::X:
 				return boost::qvm::X(vec);
-			case Flow::ContentAxis::Y:
+			case Layout::Axis::Y:
 				return boost::qvm::Y(vec);
-			case Flow::ContentAxis::Z:
+			case Layout::Axis::Z:
 				return boost::qvm::Z(vec);
 			default:
 				throw std::logic_error("Internal Unicorn Error: Given non-physical axis.");
@@ -255,46 +255,46 @@ namespace Unicorn::Xr::Widgets
 	template <typename V, typename E>
 	E SliderBase::Pd(const V &vec) const
 	{
-		const auto physicalDirection = mDirectionSource.GetValue().GetPhysicalDirection(GetFlow());
+		const auto physicalDirection = mDirectionSource.GetValue().GetPhysicalDirection(GetLayoutFlow());
 
 		switch (physicalDirection.Axis)
 		{
-			case Flow::ContentAxis::X:
+			case Layout::Axis::X:
 				switch (physicalDirection.LinearDirection)
 				{
-					case Flow::ContentLinearDirection::Decreasing:
+					case Layout::LinearDirection::Decreasing:
 						return -boost::qvm::X(vec);
-					case Flow::ContentLinearDirection::Increasing:
+					case Layout::LinearDirection::Increasing:
 						return boost::qvm::X(vec);
-					case Flow::ContentLinearDirection::Auto:
+					case Layout::LinearDirection::Auto:
 						throw std::invalid_argument("Argument must be a Physical Content Direction");
 				}
 				break;
-			case Flow::ContentAxis::Y:
+			case Layout::Axis::Y:
 				switch (physicalDirection.LinearDirection)
 				{
-					case Flow::ContentLinearDirection::Decreasing:
+					case Layout::LinearDirection::Decreasing:
 						return -boost::qvm::Y(vec);
-					case Flow::ContentLinearDirection::Increasing:
+					case Layout::LinearDirection::Increasing:
 						return boost::qvm::Y(vec);
-					case Flow::ContentLinearDirection::Auto:
+					case Layout::LinearDirection::Auto:
 						throw std::invalid_argument("Argument must be a Physical Content Direction");
 				}
 				break;
-			case Flow::ContentAxis::Z:
+			case Layout::Axis::Z:
 				switch (physicalDirection.LinearDirection)
 				{
-					case Flow::ContentLinearDirection::Decreasing:
+					case Layout::LinearDirection::Decreasing:
 						return -boost::qvm::Z(vec);
-					case Flow::ContentLinearDirection::Increasing:
+					case Layout::LinearDirection::Increasing:
 						return boost::qvm::Z(vec);
-					case Flow::ContentLinearDirection::Auto:
+					case Layout::LinearDirection::Auto:
 						throw std::invalid_argument("Argument must be a Physical Content Direction");
 				}
 				break;
-			case Flow::ContentAxis::LogicalPrimary:
-			case Flow::ContentAxis::LogicalSecondary:
-			case Flow::ContentAxis::LogicalTertiary:
+			case Layout::Axis::LogicalPrimary:
+			case Layout::Axis::LogicalSecondary:
+			case Layout::Axis::LogicalTertiary:
 				throw std::invalid_argument("Argument must be a Physical Content Direction");
 		}
 

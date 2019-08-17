@@ -11,9 +11,9 @@ using namespace boost::qvm;
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
@@ -22,12 +22,12 @@ using namespace Unicorn::Xr::Widgets::detail;
 
 // TODO: Overhaul Passing Grabs from one Widget to another.
 
-SliderBase::SliderBase(ContentDirection direction) :
+SliderBase::SliderBase(Layout::Direction direction) :
 	SliderBase("Slider Base", direction)
 {
 }
 
-SliderBase::SliderBase(const utf8 &name, ContentDirection direction) :
+SliderBase::SliderBase(const utf8 &name, Layout::Direction direction) :
 	SliderBase
 	(
 		name,
@@ -42,7 +42,7 @@ SliderBase::SliderBase
 (
 	const shared_ptr<Source<double>> &minimumSource,
 	const shared_ptr<Source<double>> &maximumSource,
-	ContentDirection direction
+	Layout::Direction direction
 ) :
 	SliderBase("Slider Base", minimumSource, maximumSource, direction)
 {
@@ -53,7 +53,7 @@ SliderBase::SliderBase
 	const utf8 &name,
 	const shared_ptr<Source<double>> &minimumSource,
 	const shared_ptr<Source<double>> &maximumSource,
-	ContentDirection direction
+	Layout::Direction direction
 ) :
 	Widget(name),
 	mDirectionSource(direction),
@@ -83,22 +83,22 @@ SliderBase::SliderBase
 	UpdateTrack();
 }
 
-ContentDirection SliderBase::GetDirection() const
+Layout::Direction SliderBase::GetDirection() const
 {
 	return mDirectionSource.GetValue();
 }
 
-void SliderBase::SetDirection(const ContentDirection &direction)
+void SliderBase::SetDirection(const Layout::Direction &direction)
 {
 	mDirectionSource.SetValue(direction);
 }
 
-shared_ptr<Source<ContentDirection>> SliderBase::GetDirectionSource() const
+shared_ptr<Source<Layout::Direction>> SliderBase::GetDirectionSource() const
 {
 	return mDirectionSource.GetInnerSource();
 }
 
-void SliderBase::SetDirectionSource(const shared_ptr<Source<ContentDirection>> &directionSource)
+void SliderBase::SetDirectionSource(const shared_ptr<Source<Layout::Direction>> &directionSource)
 {
 	mDirectionSource.SetInnerSource(directionSource);
 }
@@ -190,7 +190,7 @@ SliderEndHandle *SliderBase::CreateEndHandle
 
 	mEndHandles.push_back(move(handleUptr));
 
-	handle->SetFlowAxis(GetDirection().GetPhysicalDirection(GetFlow()).Axis);
+	handle->SetAxis(GetDirection().GetPhysicalDirection(GetLayoutFlow()).Axis);
 	handle->AddPoseChangedHandler(bind(&SliderBase::HandleEndHandleMoved, this, handle, _1, _2));
 	handle->mWrapperSource.AddValueChangedHandler(bind(&SliderBase::HandleEndHandleValueChanged, this, handle, _1, _2));
 	handle->mGrabDetached.connect(bind(&SliderBase::HandleEndHandleReleased, this, handle));
@@ -209,7 +209,7 @@ SliderMidHandle *SliderBase::CreateMidHandle
 
 	mMidHandles.push_back(move(handleUptr));
 
-	handle->SetFlowAxis(GetDirection().GetPhysicalDirection(GetFlow()).Axis);
+	handle->SetAxis(GetDirection().GetPhysicalDirection(GetLayoutFlow()).Axis);
 	handle->AddPoseChangedHandler(bind(&SliderBase::HandleMidHandleMoved, this, handle, _1, _2));
 	handle->mWrapperSource.AddValueChangedHandler(bind(&SliderBase::HandleMidHandleValueChanged, this, handle, _1, _2));
 	handle->mGrabDetached.connect(bind(&SliderBase::HandleMidHandleReleased, this, handle));
@@ -278,7 +278,7 @@ pair<double, double> SliderBase::SnapValueToNearestTick(pair<double, double> val
 	return { SnapValueToNearestTick(value.first), SnapValueToNearestTick(value.second) };
 }
 
-void SliderBase::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
+void SliderBase::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
 {
 	UpdateDirection();
 }
@@ -422,39 +422,39 @@ void SliderBase::UpdateSizeSpecs()
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
 	auto &&theme = GetTheme();
-	const auto &flow = GetFlow();
+	const auto &flow = GetLayoutFlow();
 	auto height = theme->GetSliderHandleHeight();
 	auto depth = theme->GetSliderHandleDepth();
-	ContentAxis axis = GetDirection().GetPhysicalDirection(GetFlow()).Axis;
+	Layout::Axis axis = GetDirection().GetPhysicalDirection(GetLayoutFlow()).Axis;
 
 	SizeSpecs sizeSpecs;
 
 	switch (axis)
 	{
-		case ContentAxis::X:
+		case Layout::Axis::X:
 			sizeSpecs.Minimum = { zeroLength, height, depth };
 			sizeSpecs.Maximum = { infLength, height, depth };
 			sizeSpecs.Preferred = { 4 * height, height, depth };
 			break;
-		case ContentAxis::Y:
+		case Layout::Axis::Y:
 			sizeSpecs.Minimum = { height, zeroLength, depth };
 			sizeSpecs.Maximum = { height, infLength, depth };
 			sizeSpecs.Preferred = { height, 4 * height, depth };
 			break;
-		case ContentAxis::Z:
+		case Layout::Axis::Z:
 			switch (flow.Orientation)
 			{
-				case ContentOrientation::Horizontal:
+				case Layout::Orientation::Horizontal:
 					sizeSpecs.Minimum = { depth, height, zeroLength };
 					sizeSpecs.Maximum = { depth, height, infLength };
 					sizeSpecs.Preferred = { depth, height, 4 * height };
 					break;
-				case ContentOrientation::Vertical:
+				case Layout::Orientation::Vertical:
 					sizeSpecs.Minimum = { height, depth, zeroLength };
 					sizeSpecs.Maximum = { height, depth, infLength };
 					sizeSpecs.Preferred = { height, depth, 4 * height };
 					break;
-				case ContentOrientation::Auto:
+				case Layout::Orientation::Auto:
 					throw logic_error("Internal Unicorn Error: Calculated Flow has Auto Orientation");
 			}
 			break;
@@ -467,7 +467,7 @@ void SliderBase::UpdateSizeSpecs()
 
 void SliderBase::UpdateTrack()
 {
-	ContentAxis axis = GetDirection().GetPhysicalDirection(GetFlow()).Axis;
+	Layout::Axis axis = GetDirection().GetPhysicalDirection(GetLayoutFlow()).Axis;
 
 	for (auto &&segment : mTrackSegments)
 		RemoveChild(segment);
@@ -497,23 +497,23 @@ void SliderBase::UpdateTrack()
 
 void SliderBase::UpdateDirection()
 {
-	ContentAxis axis = GetDirection().GetPhysicalDirection(GetFlow()).Axis;
+	Layout::Axis axis = GetDirection().GetPhysicalDirection(GetLayoutFlow()).Axis;
 
 	for (const auto &handle : mEndHandles)
-		handle->SetFlowAxis(axis);
+		handle->SetAxis(axis);
 
 	for (const auto &handle : mMidHandles)
-		handle->SetFlowAxis(axis);
+		handle->SetAxis(axis);
 
 	for (const auto &segment : mTrackSegments)
-		segment->SetFlowAxis(axis);
+		segment->SetAxis(axis);
 
-	mTrackTickStart->SetFlowAxis(axis);
+	mTrackTickStart->SetAxis(axis);
 
 	for (const auto &tick : mTrackTicksExtra)
-		tick.second->SetFlowAxis(axis);
+		tick.second->SetAxis(axis);
 
-	mTrackTickEnd->SetFlowAxis(axis);
+	mTrackTickEnd->SetAxis(axis);
 
 	UpdateSizeSpecs();
 	UpdateThicknesses();
@@ -523,36 +523,36 @@ void SliderBase::UpdateDirection()
 void SliderBase::UpdateThicknesses()
 {
 	auto &&theme = GetTheme();
-	const auto &flow = GetFlow();
+	const auto &flow = GetLayoutFlow();
 	auto thickness = theme->GetSliderTrackThickness();
 
 	mTrackStart->SetSize({thickness, thickness});
 	mTrackEnd->SetSize({thickness, thickness});
 
-	// TODO: This should be based on ContentDirection, not ContentAxis?
+	// TODO: This should be based on Layout::Direction, not Layout::Axis?
 
-	ContentAxis axis = GetDirection().GetPhysicalDirection(flow).Axis;
+	Layout::Axis axis = GetDirection().GetPhysicalDirection(flow).Axis;
 	const double tauDiv4 = acos(0.0);
 
 	switch (axis)
 	{
-		case ContentAxis::X:
+		case Layout::Axis::X:
 			mTrackStart->SetOrientation(roty_quat(tauDiv4));
 			mTrackEnd->SetOrientation(roty_quat(-tauDiv4));
 			break;
-		case ContentAxis::Y:
+		case Layout::Axis::Y:
 			mTrackStart->SetOrientation(rotx_quat(tauDiv4));
 			mTrackEnd->SetOrientation(rotx_quat(-tauDiv4));
 			break;
-		case ContentAxis::Z:
+		case Layout::Axis::Z:
 			mTrackStart->SetOrientation(identity_quat<double>());
 
 			switch(flow.Orientation)
 			{
-				case ContentOrientation::Horizontal:
+				case Layout::Orientation::Horizontal:
 					mTrackEnd->SetOrientation(roty_quat(2*tauDiv4));
 					break;
-				case ContentOrientation::Vertical:
+				case Layout::Orientation::Vertical:
 					mTrackEnd->SetOrientation(rotx_quat(2*tauDiv4));
 					break;
 				default:
@@ -584,7 +584,7 @@ void SliderBase::UpdateTrackArrangement()
 	// TODO: Optimize
 
 	auto theme = GetTheme();
-	const auto &flow = GetFlow();
+	const auto &flow = GetLayoutFlow();
 
 	auto handleLogicalSize =
 		vec<Length, 3>
@@ -599,7 +599,7 @@ void SliderBase::UpdateTrackArrangement()
 	double minVal = GetMinimumNocrash();
 	double maxVal = GetMaximumNocrash();
 
-	const auto dir = GetDirection().GetUnitVec(GetFlow());
+	const auto dir = GetDirection().GetUnitVec(GetLayoutFlow());
 	const auto spanHalf = (GetSize() - handlePhysicalSize)/2;
 	const auto tickWidth = GetTheme()->GetSliderTrackTickThickness();
 
@@ -683,5 +683,5 @@ void SliderBase::UpdateHandleArrangement(SliderMidHandle *handle)
 
 vec<double, 3> SliderBase::GetPrimaryAxis() const
 {
-	return mDirectionSource.GetValue().GetPositiveUnitVec(GetFlow());
+	return mDirectionSource.GetValue().GetPositiveUnitVec(GetLayoutFlow());
 }

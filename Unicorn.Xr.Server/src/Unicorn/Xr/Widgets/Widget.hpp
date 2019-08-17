@@ -126,8 +126,8 @@ namespace Unicorn::Xr
 				template <typename Func>
 				void RemoveIsAutoSizedChangedHandler(Func &&func) { mIsAutoSizedChanged.disconnect(func); }
 
-				virtual std::optional<Flow::ContentFlow> GetSpecifiedFlow() const override;
-				void SetFlow(std::optional<Flow::ContentFlow> flow);
+				virtual std::optional<Layout::Flow> GetSpecifiedLayoutFlow() const override;
+				void SetSpecifiedLayoutFlow(std::optional<Layout::Flow> flow);
 
 				template <typename Func>
 				boost::signals2::connection AddTargetedByGestureHandler(Func &&func) { return mTargetedByGesture.connect(func); }
@@ -200,7 +200,7 @@ namespace Unicorn::Xr
 				boost::signals2::signal<void (bool, bool)> mIsAutoSizedChanged;
 				bool mIsAutoSized;
 
-				std::optional<Flow::ContentFlow> mFlowSpecified;
+				std::optional<Layout::Flow> mLayoutFlowSpecified;
 
 				boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mTargetedByGesture;
 				boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mUntargetedByGesture;
@@ -211,7 +211,7 @@ namespace Unicorn::Xr
 
 				std::unique_ptr<detail::Parts::WireCube> mDebugSizeBox;
 
-				using Entity::OnSpecifiedFlowChange;
+				using Entity::OnSpecifiedLayoutFlowChange;
 				using Entity::SetGestureBoundingBox;
 
 				void SetPoseInternal(const Pose &pose);

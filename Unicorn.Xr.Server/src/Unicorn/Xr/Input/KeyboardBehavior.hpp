@@ -53,7 +53,7 @@ namespace Unicorn::Xr::Input
 				Aux::Input::Component<void> component,
 				Utils::Text::utf8 englishName,
 				std::optional<Utils::Text::utf8> symbolName,
-				Flow::ContentDirection direction
+				Layout::Direction direction
 			);
 
 			void AddLevelLockKey
@@ -77,7 +77,7 @@ namespace Unicorn::Xr::Input
 				Aux::Input::Component<void> component,
 				Utils::Text::utf8 englishName,
 				std::optional<Utils::Text::utf8> symbolName,
-				Flow::ContentDirection direction,
+				Layout::Direction direction,
 				TextUnit unit
 			);
 
@@ -92,7 +92,7 @@ namespace Unicorn::Xr::Input
 				Aux::Input::Component<void> component,
 				Utils::Text::utf8 value,
 				Utils::Text::utf8 opEnglishName, Utils::Text::utf8 opSymbol,
-				Flow::ContentDirection direction,
+				Layout::Direction direction,
 				TextUnit unit
 			);
 
@@ -101,7 +101,7 @@ namespace Unicorn::Xr::Input
 				Aux::Input::Component<void> component,
 				Utils::Text::utf8 value,
 				Utils::Text::utf8 opEnglishName, Utils::Text::utf8 opSymbol,
-				Flow::ContentDirection direction
+				Layout::Direction direction
 			);
 
 			void AddCustomModifierKey

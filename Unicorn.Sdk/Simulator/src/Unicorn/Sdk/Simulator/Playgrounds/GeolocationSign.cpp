@@ -2,18 +2,14 @@
 
 #include <string>
 
-#include "Unicorn/Xr/Flow/ContentAlignment.hpp"
 #include "Unicorn/Xr/Sources/AdapterSource.hpp"
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
 
 using namespace std;
-
 using namespace Unicorn::Utils::Text;
-
 using namespace Unicorn::Aux::Geolocation;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;

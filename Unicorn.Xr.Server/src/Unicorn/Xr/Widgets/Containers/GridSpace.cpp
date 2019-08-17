@@ -4,7 +4,7 @@ using namespace std;
 
 using namespace Unicorn::Utils::Text;
 
-using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Containers::detail;
@@ -19,7 +19,7 @@ GridSpace::GridSpace(const utf8 &name) :
 {
 }
 
-void GridSpace::AddWidgetImpl(Widget *widget, const Placement &placement, ContentAlignment alignment)
+void GridSpace::AddWidgetImpl(Widget *widget, const Placement &placement, Layout::Alignment alignment)
 {
 	GridContainer::AddWidgetImpl
 	(
@@ -65,7 +65,7 @@ void GridSpace::PrimarySlice::InsertSecondaryAisle(size_t t, const vector<shared
 
 	size_t widgetsCount = widgets.size();
 	for (size_t s = 0; s < widgetsCount; ++s)
-		mGridSpace->AddWidget(widgets[s], {mP, s, t}, ContentAlignment::Center);
+		mGridSpace->AddWidget(widgets[s], {mP, s, t}, Layout::Alignment::Center);
 }
 
 void GridSpace::PrimarySlice::InsertTertiaryAisle(size_t s, const vector<shared_ptr<Widget>> &widgets)
@@ -74,7 +74,7 @@ void GridSpace::PrimarySlice::InsertTertiaryAisle(size_t s, const vector<shared_
 
 	size_t widgetsCount = widgets.size();
 	for (size_t t = 0; t < widgetsCount; ++t)
-		mGridSpace->AddWidget(widgets[t], {mP, s, t}, ContentAlignment::Center);
+		mGridSpace->AddWidget(widgets[t], {mP, s, t}, Layout::Alignment::Center);
 }
 
 void GridSpace::PrimarySlice::RemoveSecondaryAisle(size_t t)
@@ -93,7 +93,7 @@ void GridSpace::SecondarySlice::InsertPrimaryAisle(size_t t, const vector<shared
 
 	size_t widgetsCount = widgets.size();
 	for (size_t p = 0; p < widgetsCount; ++p)
-		mGridSpace->AddWidget(widgets[p], {p, mS, t}, ContentAlignment::Center);
+		mGridSpace->AddWidget(widgets[p], {p, mS, t}, Layout::Alignment::Center);
 }
 
 void GridSpace::SecondarySlice::InsertTertiaryAisle(size_t p, const vector<shared_ptr<Widget>> &widgets)
@@ -102,7 +102,7 @@ void GridSpace::SecondarySlice::InsertTertiaryAisle(size_t p, const vector<share
 
 	size_t widgetsCount = widgets.size();
 	for (size_t t = 0; t < widgetsCount; ++t)
-		mGridSpace->AddWidget(widgets[t], {p, mS, t}, ContentAlignment::Center);
+		mGridSpace->AddWidget(widgets[t], {p, mS, t}, Layout::Alignment::Center);
 }
 
 void GridSpace::SecondarySlice::RemovePrimaryAisle(size_t t)
@@ -121,7 +121,7 @@ void GridSpace::TertiarySlice::InsertPrimaryAisle(size_t s, const vector<shared_
 
 	size_t widgetsCount = widgets.size();
 	for (size_t p = 0; p < widgetsCount; ++p)
-		mGridSpace->AddWidget(widgets[p], {p, s, mT}, ContentAlignment::Center);
+		mGridSpace->AddWidget(widgets[p], {p, s, mT}, Layout::Alignment::Center);
 }
 
 void GridSpace::TertiarySlice::InsertSecondaryAisle(size_t p, const vector<shared_ptr<Widget>> &widgets)
@@ -130,7 +130,7 @@ void GridSpace::TertiarySlice::InsertSecondaryAisle(size_t p, const vector<share
 
 	size_t widgetsCount = widgets.size();
 	for (size_t s = 0; s < widgetsCount; ++s)
-		mGridSpace->AddWidget(widgets[s], {p, s, mT}, ContentAlignment::Center);
+		mGridSpace->AddWidget(widgets[s], {p, s, mT}, Layout::Alignment::Center);
 }
 
 void GridSpace::TertiarySlice::RemovePrimaryAisle(size_t s)

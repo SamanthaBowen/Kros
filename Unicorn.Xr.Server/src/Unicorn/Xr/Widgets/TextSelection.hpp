@@ -4,10 +4,8 @@
 #include <memory>
 #include <deque>
 #include <boost/signals2/connection.hpp>
-
 #include <Unicorn/Utils/Text/any_text.hpp>
 
-#include "Unicorn/Xr/Flow/ContentDirection.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 
 namespace Unicorn::Xr::Widgets

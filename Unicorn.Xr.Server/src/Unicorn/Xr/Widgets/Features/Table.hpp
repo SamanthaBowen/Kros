@@ -114,7 +114,7 @@ namespace Unicorn::Xr::Widgets::Features
 			template <typename URemoved, typename UAdded>
 			void Replace(const URemoved &removed, const UAdded &added, bool iteratorsInvalided);
 
-			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
+			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleValueChanged(const std::optional<Collection> &oldValue, const std::optional<Collection> &newValue) override;
 
@@ -175,7 +175,7 @@ namespace Unicorn::Xr::Widgets::Features
 				std::make_unique<Containers::LinearPanel>
 				(
 					"Header and Entries",
-					Flow::ContentDirection::NextLine
+					Layout::Direction::NextLine
 				)
 			)
 		),
@@ -186,7 +186,7 @@ namespace Unicorn::Xr::Widgets::Features
 				std::make_unique<Containers::LinearPanel>
 				(
 					"Entries",
-					Flow::ContentDirection::NextLine
+					Layout::Direction::NextLine
 				),
 				Containers::LinearPanel::AlongSizeMode::Max
 			)
@@ -198,7 +198,7 @@ namespace Unicorn::Xr::Widgets::Features
 				std::make_unique<Containers::LinearPanel>
 				(
 					"Attributes",
-					Flow::ContentDirection::Next
+					Layout::Direction::Next
 				)
 			)
 		),
@@ -386,7 +386,7 @@ namespace Unicorn::Xr::Widgets::Features
 	template <typename Collection>
 	void Table<Collection>::UpdateEntryCell(TableEntry<Iterator> *entry, TableAttribute<Iterator> *attribute)
 	{
-		const auto flow = Feature<Collection>::GetFlow();
+		const auto flow = Feature<Collection>::GetLayoutFlow();
 		const auto attributeRelativePosition =
 			flow.Pd(attribute->GetPose().Position) * flow.GetPrimaryPhysicalDirection().GetUnitVec();
 		const auto entryThickness =
@@ -410,7 +410,7 @@ namespace Unicorn::Xr::Widgets::Features
 	template <typename Collection>
 	void Table<Collection>::UpdateHeaderCell(TableAttribute<Iterator> *attribute)
 	{
-		const auto flow = Feature<Collection>::GetFlow();
+		const auto flow = Feature<Collection>::GetLayoutFlow();
 		const auto attributeRelativePosition =
 			flow.Pd(attribute->GetPose().Position) * flow.GetPrimaryPhysicalDirection().GetUnitVec();
 		const auto attributeThickness =
@@ -556,7 +556,7 @@ namespace Unicorn::Xr::Widgets::Features
 	}
 
 	template <typename Collection>
-	void Table<Collection>::HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow)
+	void Table<Collection>::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
 	{
 		// TODO: Update stuff?
 	}
@@ -641,7 +641,7 @@ namespace Unicorn::Xr::Widgets::Features
 		constexpr auto infLength =
 			Geometry::Length::from_value(std::numeric_limits<double>::infinity());
 
-		const auto &flow = Feature<Collection>::GetFlow();
+		const auto &flow = Feature<Collection>::GetLayoutFlow();
 
 		boost::qvm::vec<Geometry::Length, 3> minimumSize = boost::qvm::zero_vec<Geometry::Length, 3>();
 		boost::qvm::vec<Geometry::Length, 3> preferredSize = boost::qvm::zero_vec<Geometry::Length, 3>();
@@ -669,7 +669,7 @@ namespace Unicorn::Xr::Widgets::Features
 		constexpr auto infLength =
 			Geometry::Length::from_value(std::numeric_limits<double>::infinity());
 
-		const auto &flow = Feature<Collection>::GetFlow();
+		const auto &flow = Feature<Collection>::GetLayoutFlow();
 
 		boost::qvm::vec<Geometry::Length, 3> minimumSize = boost::qvm::zero_vec<Geometry::Length, 3>();
 		boost::qvm::vec<Geometry::Length, 3> preferredSize = boost::qvm::zero_vec<Geometry::Length, 3>();

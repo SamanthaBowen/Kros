@@ -7,8 +7,6 @@
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
-#include "Unicorn/Xr/Flow/ContentDirection.hpp"
-
 #include "Unicorn/Xr/Reference/HumanScale.hpp"
 #include "Unicorn/Xr/Reference/HumanDummy.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
@@ -29,7 +27,6 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;

@@ -16,14 +16,13 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Containers::detail;
 
 template <typename BaseContainer>
-inline GridContainer<BaseContainer>::WidgetInfo::WidgetInfo(const struct Placement &placement, const ContentAlignment &alignment) :
+inline GridContainer<BaseContainer>::WidgetInfo::WidgetInfo(const struct Placement &placement, const Layout::Alignment &alignment) :
 	Placement(placement),
 	Alignment(alignment)
 {
@@ -60,7 +59,7 @@ void inline GridContainer<BaseContainer>::SliceInfo::UpdateThickness
 template <typename BaseContainer>
 GridContainer<BaseContainer>::GridContainer(const utf8 &name) :
 	BaseContainer(name),
-	mGravity(ContentAlignment::Center),
+	mGravity(Layout::Alignment::Center),
 	mAlteringSlices(false),
 	mAlteringExistingSlices(false),
 	mAlteringPlacement(false)
@@ -73,13 +72,13 @@ GridContainer<BaseContainer>::~GridContainer()
 }
 
 template <typename BaseContainer>
-ContentAlignment GridContainer<BaseContainer>::GetGravity() const
+Layout::Alignment GridContainer<BaseContainer>::GetGravity() const
 {
 	return mGravity;
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::SetGravity(ContentAlignment gravity)
+void GridContainer<BaseContainer>::SetGravity(Layout::Alignment gravity)
 {
 	mGravity = gravity;
 	UpdatePlacement();
@@ -95,7 +94,7 @@ Widget *GridContainer<BaseContainer>::GetWidget(const array<size_t, 3> &index)
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::AddWidgetImpl(Widget *widget, const Placement &placement, ContentAlignment alignment)
+void GridContainer<BaseContainer>::AddWidgetImpl(Widget *widget, const Placement &placement, Layout::Alignment alignment)
 {
 	if ((placement.Span[0] <= 0) || (placement.Span[1] <= 0) || (placement.Span[2] <= 0))
 		throw logic_error("Widget placement in Grid must have non-zero span.");
@@ -703,7 +702,7 @@ void GridContainer<BaseContainer>::UpdateExistingSlices()
 	mAlteringExistingSlices = true;
 	finally f([this](){ mAlteringExistingSlices = false; });
 
-	const auto flow = BaseContainer::GetFlow();
+	const auto flow = BaseContainer::GetLayoutFlow();
 	const auto dirPs = flow.GetPrimaryPhysicalDirection().GetPositiveUnitVec();
 	const auto dirSs = flow.GetSecondaryPhysicalDirection().GetPositiveUnitVec();
 	const auto dirTs = flow.GetTertiaryPhysicalDirection().GetPositiveUnitVec();
@@ -835,7 +834,7 @@ void GridContainer<BaseContainer>::UpdatePlacement()
 	mAlteringPlacement = true;
 	finally f([this](){ mAlteringPlacement = false; });
 
-	const auto flow = BaseContainer::GetFlow();
+	const auto flow = BaseContainer::GetLayoutFlow();
 	const auto dirP = flow.GetPrimaryPhysicalDirection().GetUnitVec();
 	const auto dirS = flow.GetSecondaryPhysicalDirection().GetUnitVec();
 	const auto dirT = flow.GetTertiaryPhysicalDirection().GetUnitVec();
@@ -927,7 +926,7 @@ void GridContainer<BaseContainer>::HandleSizeChanged(const Size &oldSize, const 
 }
 
 template <typename BaseContainer>
-void GridContainer<BaseContainer>::HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow)
+void GridContainer<BaseContainer>::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
 {
 	UpdateExistingSlices();
 }

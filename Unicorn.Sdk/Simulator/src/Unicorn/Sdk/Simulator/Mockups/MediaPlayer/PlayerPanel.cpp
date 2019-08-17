@@ -2,8 +2,6 @@
 
 #include "PlaylistTable.hpp"
 
-#include "Unicorn/Xr/Flow/ContentDirection.hpp"
-
 #include "Unicorn/Xr/Sources/AdapterSource.hpp"
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
 #include "Unicorn/Xr/Sources/SubpropertySource.hpp"
@@ -23,7 +21,6 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
@@ -82,7 +79,7 @@ PlayerPanel::PlayerPanel() :
 	mPanel(AddChildUnowned(make_unique<LinearPanel>()))
 {
 	mPanel->SetAllowUserArrangement(false);
-	mPanel->SetGravity(ContentLinearPosition::Center);
+	mPanel->SetGravity(Layout::LinearAlignment::Center);
 
 	mPanel->AddMinimumSizeChangedHandler([this](auto &&o, auto &&n) { SetMinimumSize(n); });
 	mPanel->AddPreferredSizeChangedHandler([this](auto &&o, auto &&n) { SetPreferredSize(n); });
@@ -113,7 +110,7 @@ PlayerPanel::PlayerPanel() :
 			[artistS, titleS]()
 			{
 				auto currentTrackPanel =
-					make_shared<LinearPanel>(ContentDirection::NextLine);
+					make_shared<LinearPanel>(Layout::Direction::NextLine);
 
 				auto artistF = make_shared<Label>("Artist Field", artistS);
 				currentTrackPanel->AddWidget(artistF);
@@ -150,27 +147,27 @@ PlayerPanel::PlayerPanel() :
 
 	auto seekC = make_shared<LinearPanel>("Seeking Panel");
 	seekC->SetAllowUserArrangement(false);
-	seekC->SetDirection(ContentDirection::Next);
+	seekC->SetDirection(Layout::Direction::Next);
 	mPanel->AddWidget(seekC);
 
 	auto timeS = MakeSubpropertySource(playerS, &Player::GetCurrentTrackTime, &Player::SetCurrentTrackTime, &Player::AddCurrentTrackTimeChangedHandler);
 	auto timeF = make_shared<Label>("Time Field", AdaptToString(timeS));
-	seekC->AddWidget(timeF, ContentAlignment::CenterStart);
+	seekC->AddWidget(timeF, Layout::Alignment::CenterStart);
 
 	auto timeSliderF = make_shared<ScalarSlider>("Seekbar");
 	timeSliderF->SetMinimum(0.0);
 	timeSliderF->SetMaximumSource(lengthS);
 	timeSliderF->SetSource(timeS);
-	timeSliderF->SetDirection(ContentDirection::Next);
-	seekC->AddWidget(timeSliderF, ContentAlignment::Center, LinearPanel::AlongSizeMode::Max);
+	timeSliderF->SetDirection(Layout::Direction::Next);
+	seekC->AddWidget(timeSliderF, Layout::Alignment::Center, LinearPanel::AlongSizeMode::Max);
 
 	auto lengthF = make_shared<Label>("Length Field", AdaptToString(lengthS));
-	seekC->AddWidget(lengthF, ContentAlignment::CenterEnd);
+	seekC->AddWidget(lengthF, Layout::Alignment::CenterEnd);
 
 	auto controlsC = make_shared<LinearPanel>("Controls Panel");
 	controlsC->SetAllowUserArrangement(false);
-	controlsC->SetDirection(ContentDirection::Next);
-	controlsC->SetGravity(ContentLinearPosition::Start);
+	controlsC->SetDirection(Layout::Direction::Next);
+	controlsC->SetGravity(Layout::LinearAlignment::Start);
 	mPanel->AddWidget(controlsC);
 
 	auto playingS = MakeSubpropertySource(playerS, &Player::GetIsPlaying, &Player::SetIsPlaying, &Player::AddIsPlayingChangedHandler);

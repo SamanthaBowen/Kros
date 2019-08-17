@@ -4,13 +4,7 @@
 #include "Panel.hpp"
 #include "detail/ScrollableContainer.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Containers
+namespace Unicorn::Xr::Widgets::Containers
 {
 	namespace detail
 	{
@@ -42,9 +36,6 @@ namespace Containers
 					);
 			}
 	};
-}
-}
-}
 }
 
 #endif

@@ -9,10 +9,8 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Unicorn/Xr/SizeSpecs.hpp"
-#include "Unicorn/Xr/Flow/ContentAlignment.hpp"
-#include "Unicorn/Xr/Flow/ContentDirection.hpp"
-#include "Unicorn/Xr/Flow/ContentLinearPosition.hpp"
 #include "Unicorn/Xr/Geometry/Box.hpp"
+#include "Unicorn/Xr/Layout/Alignment.hpp"
 
 namespace Unicorn::Xr::Widgets
 {
@@ -41,17 +39,17 @@ namespace Unicorn::Xr::Widgets
 				GridContainer(const Utils::Text::utf8 &name);
 				virtual ~GridContainer();
 
-				Flow::ContentAlignment GetGravity() const;
-				void SetGravity(Flow::ContentAlignment gravity);
+				Layout::Alignment GetGravity() const;
+				void SetGravity(Layout::Alignment gravity);
 
 				virtual void RemoveWidget(Widget *widget) override;
 				using BaseContainer::RemoveWidget;
 			protected:
 				enum class Axis
 				{
-					Primary		= char(Flow::ContentAxis::LogicalPrimary),
-					Secondary	= char(Flow::ContentAxis::LogicalSecondary),
-					Tertiary	= char(Flow::ContentAxis::LogicalTertiary),
+					Primary		= char(Layout::Axis::LogicalPrimary),
+					Secondary	= char(Layout::Axis::LogicalSecondary),
+					Tertiary	= char(Layout::Axis::LogicalTertiary),
 				};
 
 				struct Placement
@@ -62,7 +60,7 @@ namespace Unicorn::Xr::Widgets
 
 				Widget *GetWidget(const std::array<size_t, 3> &index);
 
-				void AddWidgetImpl(Widget *widget, const Placement &placement, Flow::ContentAlignment alignment);
+				void AddWidgetImpl(Widget *widget, const Placement &placement, Layout::Alignment alignment);
 
 				void InsertGap(Axis axis, ssize_t i);
 				void InsertGap(Axis axis0, size_t i0, Axis a1, ssize_t i1);
@@ -72,14 +70,14 @@ namespace Unicorn::Xr::Widgets
 				void RemoveCell(Axis sliceAxis, size_t sliceI, Axis aisleAxis, size_t aisleI, Axis cellAxis, size_t cellI);
 
 				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
-				virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
+				virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
 			private:
 				struct WidgetInfo
 				{
 					Placement Placement;
-					Flow::ContentAlignment Alignment;
+					Layout::Alignment Alignment;
 
-					explicit WidgetInfo(const struct Placement &placement, const Flow::ContentAlignment &alignment);
+					explicit WidgetInfo(const struct Placement &placement, const Layout::Alignment &alignment);
 				};
 
 				struct SliceInfo
@@ -113,7 +111,7 @@ namespace Unicorn::Xr::Widgets
 				std::vector<SliceInfo> mSlicesSecondary;
 				std::vector<SliceInfo> mSlicesTertiary;
 
-				Flow::ContentAlignment mGravity;
+				Layout::Alignment mGravity;
 
 				// HACK: To prevent reentrance in UpdateSlices, UpdateExistingSlices, and UpdatePlacement.
 				bool mAlteringSlices;

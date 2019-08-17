@@ -19,9 +19,9 @@ using namespace boost::signals2;
 
 using namespace Unicorn::Utils::Text;
 
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Reference;
@@ -274,16 +274,16 @@ void Widget::SetIsAutoSized(bool isAutoSized)
 	}
 }
 
-optional<ContentFlow> Widget::GetSpecifiedFlow() const
+optional<Layout::Flow> Widget::GetSpecifiedLayoutFlow() const
 {
-	return mFlowSpecified;
+	return mLayoutFlowSpecified;
 }
 
-void Widget::SetFlow(optional<ContentFlow> flow)
+void Widget::SetSpecifiedLayoutFlow(optional<Layout::Flow> layoutFlow)
 {
-	auto oldFlow = exchange(mFlowSpecified, flow);
+	auto oldFlow = exchange(mLayoutFlowSpecified, layoutFlow);
 
-	OnSpecifiedFlowChange(oldFlow, flow);
+	OnSpecifiedLayoutFlowChange(oldFlow, layoutFlow);
 }
 
 bool Widget::GetIsBeingTouched() const

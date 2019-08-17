@@ -7,12 +7,11 @@ using namespace boost::qvm;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets::detail;
 
-SliderTrackSegment::SliderTrackSegment(Flow::ContentAxis axis) :
+SliderTrackSegment::SliderTrackSegment(Layout::Axis axis) :
 	Widget("Slider Track Segment"),
 	mAxis(axis),
 	mLength(0),
@@ -29,12 +28,12 @@ bool SliderTrackSegment::GetPokeTargetable() const
 }
 */
 
-ContentAxis SliderTrackSegment::GetFlowAxis() const
+Layout::Axis SliderTrackSegment::GetAxis() const
 {
 	return mAxis;
 }
 
-void SliderTrackSegment::SetFlowAxis(ContentAxis axis)
+void SliderTrackSegment::SetAxis(Layout::Axis axis)
 {
 	mAxis = axis;
 	UpdateParts();
@@ -51,7 +50,7 @@ void SliderTrackSegment::SetLength(Geometry::Length length)
 	UpdateParts();
 }
 
-void SliderTrackSegment::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
+void SliderTrackSegment::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
 {
 	// Z-Axis Segments Depend on Flow
 	UpdateParts();
@@ -84,7 +83,7 @@ void SliderTrackSegment::UpdateParts()
 
 	switch (mAxis)
 	{
-		case ContentAxis::X:
+		case Layout::Axis::X:
 			mBack->SetSize(mLength, thickness);
 			mBack->SetPose({ zeroLength, zeroLength, -thickness/2 }, identity_quat<double>());
 			mEdge0->SetSize(mLength, thickness);
@@ -94,7 +93,7 @@ void SliderTrackSegment::UpdateParts()
 
 			SetSize(mLength, thickness, thickness);
 			break;
-		case ContentAxis::Y:
+		case Layout::Axis::Y:
 			mBack->SetSize(thickness, mLength);
 			mBack->SetPose({ zeroLength, zeroLength, -thickness/2 }, identity_quat<double>());
 			mEdge0->SetSize(thickness, mLength);
@@ -104,14 +103,14 @@ void SliderTrackSegment::UpdateParts()
 
 			SetSize(thickness, mLength, thickness);
 			break;
-		case ContentAxis::Z:
+		case Layout::Axis::Z:
 		{
-			const auto &flow = GetFlow();
+			const auto &flow = GetLayoutFlow();
 			const int8_t pld = int8_t(flow.PrimaryLinearDirection);
 
 			switch (flow.Orientation)
 			{
-				case ContentOrientation::Horizontal:
+				case Layout::Orientation::Horizontal:
 					mBack->SetSize(mLength, thickness);
 					mBack->SetPose({ -pld*thickness/2, zeroLength, zeroLength }, roty_quat(pld*tauDiv4));
 					mEdge0->SetSize(mLength, thickness);
@@ -119,7 +118,7 @@ void SliderTrackSegment::UpdateParts()
 					mEdge1->SetSize(mLength, thickness);
 					mEdge1->SetPose({ zeroLength, -thickness/2, zeroLength }, BoostQvmMul(roty_quat(pld*tauDiv4), rotx_quat(-tauDiv4)));
 					break;
-				case ContentOrientation::Vertical:
+				case Layout::Orientation::Vertical:
 					mBack->SetSize({thickness, mLength});
 					mBack->SetPose({ zeroLength, -pld*thickness/2, zeroLength }, rotx_quat(pld*tauDiv4));
 					mEdge0->SetSize({thickness, mLength});
@@ -127,7 +126,7 @@ void SliderTrackSegment::UpdateParts()
 					mEdge1->SetSize({thickness, mLength});
 					mEdge1->SetPose({ thickness/2, zeroLength, zeroLength }, BoostQvmMul(rotx_quat(pld*tauDiv4), roty_quat(-tauDiv4)));
 					break;
-				case ContentOrientation::Auto:
+				case Layout::Orientation::Auto:
 					throw logic_error("Internal Unicorn Error: Calculated flow should not have auto orientation.");
 			}
 

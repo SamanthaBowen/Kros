@@ -22,7 +22,6 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Reference;
@@ -60,18 +59,18 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 	mOgreText(make_unique<MovableText>()),
 	mAlignmentSource
 	(
-		ContentAlignment
+		Layout::Alignment
 		(
-			ContentAlignmentMode::HorizontalLogical,
+			Layout::AlignmentMode::HorizontalLogical,
 			{
-				ContentLinearPosition::Center,
-				ContentLinearPosition::Center,
-				ContentLinearPosition::Center
+				Layout::LinearAlignment::Center,
+				Layout::LinearAlignment::Center,
+				Layout::LinearAlignment::Center
 			}
 		)
 	),
 	mCharacterHeightSource(CreateDefaultCharacterHeightSource()),
-	mTextFlowSource(ContentFlow::LtrTtb),
+	mTextFlowSource(Layout::Flow::LtrTtb),
 	mOverflowModeSource(OverflowMode::Scale)
 {
 	InitializeOgre();
@@ -192,14 +191,14 @@ vec<Length, 3> BasicTextFeature::GetCaretSpacePosition(const any_text_iterator &
 any_text_iterator BasicTextFeature::GetOffsetTextPosition
 (
 	const any_text_iterator &textPosition,
-	ContentDirection direction, TextUnit unit
+	Layout::Direction direction, TextUnit unit
 )
 {
 	auto offsetTextPosition = textPosition;
 
 	switch (direction.Axis)
 	{
-		case ContentAxis::LogicalPrimary:
+		case Layout::Axis::LogicalPrimary:
 			switch (unit)
 			{
 				case TextUnit::Character:
@@ -211,31 +210,31 @@ any_text_iterator BasicTextFeature::GetOffsetTextPosition
 				case TextUnit::Document:
 					switch (direction.LinearDirection)
 					{
-						case ContentLinearDirection::Decreasing:
+						case Layout::LinearDirection::Decreasing:
 							offsetTextPosition.align(segment_type::Line);
 							break;
-						case ContentLinearDirection::Increasing:
+						case Layout::LinearDirection::Increasing:
 							offsetTextPosition.align(segment_type::Line).offset
 							(
 								segment_type::Character,
 								offsetTextPosition.get_line().length(segment_type::Character)
 							);
 							break;
-						case ContentLinearDirection::Auto:
+						case Layout::LinearDirection::Auto:
 							throw invalid_argument("Auto Linear Direction makes no sense for text position offsets.");
 							break;
 					}
 					break;
 			}
 			break;
-		case ContentAxis::LogicalSecondary:
+		case Layout::Axis::LogicalSecondary:
 			switch (unit)
 			{
 				case TextUnit::Character:
 					{
 						auto lineIndex = offsetTextPosition.get_line_index();
 
-						if (lineIndex == 0 && direction.LinearDirection == ContentLinearDirection::Decreasing)
+						if (lineIndex == 0 && direction.LinearDirection == Layout::LinearDirection::Decreasing)
 							offsetTextPosition = GetBeginTextPosition();
 						else
 						{
@@ -254,28 +253,28 @@ any_text_iterator BasicTextFeature::GetOffsetTextPosition
 				case TextUnit::Document:
 					switch (direction.LinearDirection)
 					{
-						case ContentLinearDirection::Decreasing:
+						case Layout::LinearDirection::Decreasing:
 							offsetTextPosition = GetBeginTextPosition();
 							break;
-						case ContentLinearDirection::Increasing:
+						case Layout::LinearDirection::Increasing:
 							offsetTextPosition = GetEndTextPosition();
 							break;
-						case ContentLinearDirection::Auto:
+						case Layout::LinearDirection::Auto:
 							throw invalid_argument("Auto Linear Direction makes no sense for Caret movement.");
 							break;
 					}
 					break;
 			}
 			break;
-		case ContentAxis::X:
-		case ContentAxis::Y:
+		case Layout::Axis::X:
+		case Layout::Axis::Y:
 			{
 				const auto flow = GetTextDirectionAt(offsetTextPosition);
 				return GetOffsetTextPosition(textPosition, direction.GetLogicalDirection(flow), unit);
 			}
 			break;
-		case ContentAxis::LogicalTertiary:
-		case ContentAxis::Z:
+		case Layout::Axis::LogicalTertiary:
+		case Layout::Axis::Z:
 			throw invalid_argument("Can not offset text position along the Z axis.");
 	}
 
@@ -288,17 +287,17 @@ Length BasicTextFeature::GetFontSize(const any_text_iterator &textPosition) cons
 	return GetCharacterHeight() * GetOgreInnerSceneNode()->getScale().y;
 }
 
-ContentFlow BasicTextFeature::GetTextDirectionAt(const any_text_iterator &textPosition) const
+Layout::Flow BasicTextFeature::GetTextDirectionAt(const any_text_iterator &textPosition) const
 {
-	return ContentFlow::LtrTtb;
+	return Layout::Flow::LtrTtb;
 }
 
-ContentAlignment BasicTextFeature::GetAlignment() const
+Layout::Alignment BasicTextFeature::GetAlignment() const
 {
 	return mAlignmentSource.GetValue();
 }
 
-void BasicTextFeature::SetAlignment(const ContentAlignment &alignment)
+void BasicTextFeature::SetAlignment(const Layout::Alignment &alignment)
 {
 	mAlignmentSource.SetValue(alignment);
 }
@@ -328,18 +327,18 @@ void BasicTextFeature::SetCharacterHeight(Length characterHeight)
 	mCharacterHeightSource.SetValue(characterHeight);
 }
 
-ContentFlow BasicTextFeature::GetSpecifiedTextFlow() const
+Layout::Flow BasicTextFeature::GetSpecifiedTextFlow() const
 {
 	return mTextFlowSource.GetValue();
 }
 
-ContentFlow BasicTextFeature::GetTextFlow() const
+Layout::Flow BasicTextFeature::GetTextFlow() const
 {
 	// TODO: Calcuate.
 	return GetSpecifiedTextFlow();
 }
 
-void BasicTextFeature::SetTextFlow(const ContentFlow &textFlow)
+void BasicTextFeature::SetTextFlow(const Layout::Flow &textFlow)
 {
 	mTextFlowSource.SetValue(textFlow);
 }

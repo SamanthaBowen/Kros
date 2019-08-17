@@ -13,7 +13,6 @@
 #include "XrSession.hpp"
 #include "detail/ClipNode.hpp"
 #include "detail/Theme.hpp"
-#include "Flow/ContentFlow.hpp"
 #include "Gestures/Gesture.hpp"
 
 using namespace std;
@@ -25,7 +24,6 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
@@ -457,7 +455,7 @@ void Entity::UpdateVisibile()
 
 namespace
 {
-	inline ContentFlow Calcuate(const Entity &entity, optional<ContentFlow> flow)
+	inline Layout::Flow Calcuate(const Entity &entity, optional<Layout::Flow> flow)
 	{
 		// TODO: Use Culture and don't just assume LtrTtb.
 
@@ -465,63 +463,66 @@ namespace
 		{
 			auto flowC = *flow;
 
-			if (flowC.Orientation == ContentOrientation::Auto)
-				flowC.Orientation = ContentOrientation::Horizontal;
+			if (flowC.Orientation == Layout::Orientation::Auto)
+				flowC.Orientation = Layout::Orientation::Horizontal;
 
 			switch (flowC.Orientation)
 			{
-				case ContentOrientation::Horizontal:
-					if (flowC.PrimaryLinearDirection == ContentLinearDirection::Auto)
-						flowC.PrimaryLinearDirection = ContentLinearDirection::Increasing;
-					if (flowC.SecondaryLinearDirection == ContentLinearDirection::Auto)
-						flowC.SecondaryLinearDirection = ContentLinearDirection::Decreasing;
+				case Layout::Orientation::Horizontal:
+					if (flowC.PrimaryLinearDirection == Layout::LinearDirection::Auto)
+						flowC.PrimaryLinearDirection = Layout::LinearDirection::Increasing;
+					if (flowC.SecondaryLinearDirection == Layout::LinearDirection::Auto)
+						flowC.SecondaryLinearDirection = Layout::LinearDirection::Decreasing;
 					break;
-				case ContentOrientation::Vertical:
-					if (flowC.PrimaryLinearDirection == ContentLinearDirection::Auto)
-						flowC.PrimaryLinearDirection = ContentLinearDirection::Decreasing;
-					if (flowC.SecondaryLinearDirection == ContentLinearDirection::Auto)
-						flowC.SecondaryLinearDirection = ContentLinearDirection::Increasing;
+				case Layout::Orientation::Vertical:
+					if (flowC.PrimaryLinearDirection == Layout::LinearDirection::Auto)
+						flowC.PrimaryLinearDirection = Layout::LinearDirection::Decreasing;
+					if (flowC.SecondaryLinearDirection == Layout::LinearDirection::Auto)
+						flowC.SecondaryLinearDirection = Layout::LinearDirection::Increasing;
 					break;
-				case ContentOrientation::Auto:
+				case Layout::Orientation::Auto:
 					break;
 			}
 
 			return flowC;
 		}
 		else if (auto parent = entity.GetParent())
-			return parent->GetFlow();
+			return parent->GetLayoutFlow();
 		else
-			return ContentFlow::LtrTtb;
+			return Layout::Flow::LtrTtb;
 	}
 }
 
-ContentFlow Entity::GetFlow() const
+Layout::Flow Entity::GetLayoutFlow() const
 {
-	return Calcuate(*this, GetSpecifiedFlow());
+	return Calcuate(*this, GetSpecifiedLayoutFlow());
 }
 
-optional<Flow::ContentFlow> Entity::GetSpecifiedFlow() const
+optional<Layout::Flow> Entity::GetSpecifiedLayoutFlow() const
 {
 	return nullopt;
 }
 
-void Entity::OnSpecifiedFlowChange(const optional<ContentFlow> &oldFlow, const optional<ContentFlow> &newFlow)
+void Entity::OnSpecifiedLayoutFlowChange
+(
+	const optional<Layout::Flow> &oldLayoutFlow, const optional<Layout::Flow> &newLayoutFlow
+)
 {
-	OnFlowChanged(Calcuate(*this, oldFlow), Calcuate(*this, newFlow));
+	OnLayoutFlowChanged(Calcuate(*this, oldLayoutFlow), Calcuate(*this, newLayoutFlow));
 }
 
-void Entity::OnFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
+void Entity::OnLayoutFlowChanged(const Layout::Flow &oldLayoutFlow, const Layout::Flow &newLayoutFlow)
 {
 	for (auto &&child : mChildren)
 	{
-		auto childFlow = child->GetSpecifiedFlow();
+		auto childFlow = child->GetSpecifiedLayoutFlow();
 
 		if (!childFlow)
-			child->OnFlowChanged(oldFlow, newFlow);
+			child->OnLayoutFlowChanged(oldLayoutFlow, newLayoutFlow);
 	}
 
-	HandleFlowChanged(oldFlow, newFlow);
-	mFlowChanged(oldFlow, newFlow);
+	HandleLayoutFlowChanged(oldLayoutFlow, newLayoutFlow);
+	mLayoutFlowChanged(oldLayoutFlow, newLayoutFlow);
 }
 
 bool Entity::GetIsClipped() const

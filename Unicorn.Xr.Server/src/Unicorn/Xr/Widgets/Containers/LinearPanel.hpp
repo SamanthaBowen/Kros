@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "Panel.hpp"
-#include "Unicorn/Xr/Flow/ContentLinearPosition.hpp"
+#include "Unicorn/Xr/Layout/LinearAlignment.hpp"
 #include "detail/LinearContainer.hpp"
 
 namespace Unicorn::Xr::Widgets::Containers
@@ -25,14 +25,14 @@ namespace Unicorn::Xr::Widgets::Containers
 			LinearPanel
 			(
 				const Utils::Text::utf8 &name,
-				Flow::ContentDirection direction = Flow::ContentDirection::NextLine,
-				Flow::ContentLinearPosition gravity = Flow::ContentLinearPosition::Start
+				Layout::Direction direction = Layout::Direction::NextLine,
+				Layout::LinearAlignment gravity = Layout::LinearAlignment::Start
 			);
 
 			LinearPanel
 			(
-				Flow::ContentDirection direction = Flow::ContentDirection::NextLine,
-				Flow::ContentLinearPosition gravity = Flow::ContentLinearPosition::Start
+				Layout::Direction direction = Layout::Direction::NextLine,
+				Layout::LinearAlignment gravity = Layout::LinearAlignment::Start
 			);
 	};
 }

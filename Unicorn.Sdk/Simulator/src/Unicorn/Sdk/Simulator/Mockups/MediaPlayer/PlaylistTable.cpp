@@ -4,7 +4,6 @@
 
 #include <functional>
 
-#include "Unicorn/Xr/Flow/ContentDirection.hpp"
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
 #include "Unicorn/Xr/Sources/SubpropertySource.hpp"
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
@@ -23,7 +22,6 @@ using namespace Unicorn::Utils::ObservableContainers;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;

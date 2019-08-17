@@ -8,7 +8,6 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -35,7 +34,7 @@ TextField::TextField(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	SetSuggestsCaret(true);
 
 	GetOgreText()->SetColour(Ogre::ColourValue::Black);
-	SetAlignment(ContentAlignment::TextStart);
+	SetAlignment(Layout::Alignment::TextStart);
 }
 
 void TextField::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize)

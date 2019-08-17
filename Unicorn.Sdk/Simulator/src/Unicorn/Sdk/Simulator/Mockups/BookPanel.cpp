@@ -1,6 +1,5 @@
 #include "BookPanel.hpp"
 
-#include "Unicorn/Xr/Flow/ContentDirection.hpp"
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
 #include "Unicorn/Xr/Reference/Papers.hpp"
 #include "Unicorn/Xr/Widgets/Containers/BookContainer.hpp"
@@ -14,7 +13,6 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Reference;
@@ -102,7 +100,7 @@ BookPanel::BookPanel() :
 			}
 		);
 
-	auto scrollBar = make_shared<RangeSlider>("Scroll Bar", scrollS, ContentDirection::Next);
+	auto scrollBar = make_shared<RangeSlider>("Scroll Bar", scrollS, Layout::Direction::Next);
 	scrollBar->SetMinimum(0);
 	scrollBar->SetMaximum(size(bookContainer->GetWidgets()));
 	AddWidget(scrollBar);

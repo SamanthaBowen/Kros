@@ -10,7 +10,6 @@ using namespace boost::qvm;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::detail;
 using namespace Unicorn::Xr::Reference;
@@ -66,7 +65,7 @@ void KeyFace::HandleThemeChanged()
 	SetSizeSpecs(sizeSpecs);
 }
 
-void KeyFace::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
+void KeyFace::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
 {
 	UpdateLabelArrangement();
 }
@@ -126,7 +125,7 @@ void KeyFace::UpdateLabelArrangement()
 			mLabel0->SetCharacterHeight(0.75*cm);
 
 			const auto sizeHalf = 0.5*GetSize();
-			const auto flow = GetFlow();
+			const auto flow = GetLayoutFlow();
 			const auto secDir = flow.GetSecondaryPhysicalDirection().GetUnitVec();
 			const auto priDir = flow.GetPrimaryPhysicalDirection().GetUnitVec();
 			const auto off0 = sizeHalf - 0.5*mLabel0->GetSize();

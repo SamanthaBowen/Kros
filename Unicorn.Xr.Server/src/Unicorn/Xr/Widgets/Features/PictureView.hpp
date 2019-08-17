@@ -2,8 +2,8 @@
 #define Unicorn_Xr_Widgets_Features_PictureView_hpp
 
 #include "Unicorn/Xr/detail/Parts/Proxy.hpp"
-#include "Unicorn/Xr/Flow/ContentAlignment.hpp"
 #include "Unicorn/Xr/Graphics/Picture.hpp"
+#include "Unicorn/Xr/Layout/Alignment.hpp"
 
 #include "Feature.hpp"
 
@@ -13,13 +13,7 @@ namespace Ogre
 	class TextureUnitState;
 }
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Features
+namespace Unicorn::Xr::Widgets::Features
 {
 	class PictureView :
 		public Feature<std::shared_ptr<const Graphics::Picture>>
@@ -51,8 +45,8 @@ namespace Features
 
 			virtual ~PictureView();
 
-			Flow::ContentAlignment GetAlignment() const;
-			void SetAlignment(const Flow::ContentAlignment &alignment);
+			Layout::Alignment GetAlignment() const;
+			void SetAlignment(const Layout::Alignment &alignment);
 
 			ScaleMode GetDownscaleMode() const;
 			void SetDownscaleMode(ScaleMode downscaleMode);
@@ -72,7 +66,7 @@ namespace Features
 			Ogre::TextureUnitState *mOgreTus;
 
 			// TODO: mBackgroundPictureSource;
-			Sources::WrapperSource<Flow::ContentAlignment> mAlignmentSource;
+			Sources::WrapperSource<Layout::Alignment> mAlignmentSource;
 			Sources::WrapperSource<ScaleMode> mDownscaleModeSource;
 			Sources::WrapperSource<ScaleMode> mUpscaleModeSource;
 			Sources::WrapperSource<Density> mPixelDensitySource;
@@ -91,9 +85,6 @@ namespace Features
 			void UpdateRasterization();
 			void UpdateAlignmentAndScaleMode();
 	};
-}
-}
-}
 }
 
 #endif

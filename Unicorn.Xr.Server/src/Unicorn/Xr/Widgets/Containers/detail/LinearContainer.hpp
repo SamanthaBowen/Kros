@@ -9,10 +9,10 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Unicorn/Xr/SizeSpecs.hpp"
-#include "Unicorn/Xr/Flow/ContentAlignment.hpp"
-#include "Unicorn/Xr/Flow/ContentDirection.hpp"
-#include "Unicorn/Xr/Flow/ContentLinearPosition.hpp"
 #include "Unicorn/Xr/Geometry/Box.hpp"
+#include "Unicorn/Xr/Layout/Alignment.hpp"
+#include "Unicorn/Xr/Layout/Direction.hpp"
+#include "Unicorn/Xr/Layout/LinearAlignment.hpp"
 
 namespace Unicorn::Xr::Widgets
 {
@@ -44,8 +44,8 @@ namespace Unicorn::Xr::Widgets
 				LinearContainer
 				(
 					const Utils::Text::utf8 &name,
-					Flow::ContentDirection direction = Flow::ContentDirection::NextLine,
-					Flow::ContentLinearPosition gravity = Flow::ContentLinearPosition::Start
+					Layout::Direction direction = Layout::Direction::NextLine,
+					Layout::LinearAlignment gravity = Layout::LinearAlignment::Start
 				);
 
 				virtual ~LinearContainer();
@@ -54,8 +54,8 @@ namespace Unicorn::Xr::Widgets
 
 				Widget *AddWidget(Widget *widget);
 				Widget *AddWidget(Widget *widget, size_t index);
-				Widget *AddWidget(Widget *widget, const Flow::ContentAlignment &alignment);
-				Widget *AddWidget(Widget *widget, size_t index, const Flow::ContentAlignment &alignment);
+				Widget *AddWidget(Widget *widget, const Layout::Alignment &alignment);
+				Widget *AddWidget(Widget *widget, size_t index, const Layout::Alignment &alignment);
 				Widget *AddWidget(Widget *widget, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
 				Widget *AddWidget(Widget *widget, AlongSizeMode alongSizeMode);
 				Widget *AddWidget(Widget *widget, AcrossSizeMode acrossSizeMode);
@@ -63,7 +63,7 @@ namespace Unicorn::Xr::Widgets
 				Widget *AddWidget
 				(
 					Widget *widget,
-					const Flow::ContentAlignment &alignment,
+					const Layout::Alignment &alignment,
 					AlongSizeMode alongSizeMode,
 					AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
 				);
@@ -72,7 +72,7 @@ namespace Unicorn::Xr::Widgets
 				(
 					Widget *widget,
 					size_t index,
-					const Flow::ContentAlignment &alignment,
+					const Layout::Alignment &alignment,
 					AlongSizeMode alongSizeMode,
 					AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
 				);
@@ -95,7 +95,7 @@ namespace Unicorn::Xr::Widgets
 				size_t GetIndexOfWidget(Widget *widget) const;
 				void SetIndexOfWidget(Widget *widget, size_t index);
 
-				void SetWidgetAlignment(Widget *widget, const Flow::ContentAlignment &alignment);
+				void SetWidgetAlignment(Widget *widget, const Layout::Alignment &alignment);
 
 				AlongSizeMode GetWidgetAlongSizeMode(Widget *widget) const;
 				void SetWidgetAlongSizeMode(Widget *widget, AlongSizeMode alongSizeMode);
@@ -103,18 +103,18 @@ namespace Unicorn::Xr::Widgets
 				AcrossSizeMode GetWidgetAcrossSizeMode(Widget *widget) const;
 				void SetWidgetAcrossSizeMode(Widget *widget, AcrossSizeMode acrossSizeMode);
 
-				Flow::ContentDirection GetDirection() const;
-				void SetDirection(Flow::ContentDirection direction);
-				Flow::ContentLinearPosition GetGravity() const;
-				void SetGravity(Flow::ContentLinearPosition gravity);
+				Layout::Direction GetDirection() const;
+				void SetDirection(Layout::Direction direction);
+				Layout::LinearAlignment GetGravity() const;
+				void SetGravity(Layout::LinearAlignment gravity);
 			protected:
 				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
-				virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
+				virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
 			private:
 				struct WidgetInfo
 				{
 					size_t Index;
-					Flow::ContentAlignment Alignment;
+					Layout::Alignment Alignment;
 					AlongSizeMode AlongSizeMode;
 					AcrossSizeMode AcrossSizeMode;
 					boost::qvm::vec<Geometry::Length, 3> ReleasedSize;
@@ -122,7 +122,7 @@ namespace Unicorn::Xr::Widgets
 					explicit WidgetInfo
 					(
 						size_t index,
-						const Flow::ContentAlignment &alignment,
+						const Layout::Alignment &alignment,
 						enum AlongSizeMode alongSizeMode,
 						enum AcrossSizeMode acrossSizeMode
 					);
@@ -133,17 +133,17 @@ namespace Unicorn::Xr::Widgets
 				// No container is good for arbitrary inserts, so might as well get blazing fast traversal.
 				std::vector<Widget*> mWidgetsIndexed;
 
-				Flow::ContentDirection mDirection;
-				Flow::ContentLinearPosition mGravity;
+				Layout::Direction mDirection;
+				Layout::LinearAlignment mGravity;
 
-				void AddWidgetImpl(Widget *widget, const Flow::ContentAlignment &alignment);
-				void AddWidgetImpl(Widget *widget, size_t index, const Flow::ContentAlignment &alignment);
+				void AddWidgetImpl(Widget *widget, const Layout::Alignment &alignment);
+				void AddWidgetImpl(Widget *widget, size_t index, const Layout::Alignment &alignment);
 				void AddWidgetImpl(Widget *widget, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
 
 				void AddWidgetImpl
 				(
 					Widget *widget,
-					const Flow::ContentAlignment &alignment,
+					const Layout::Alignment &alignment,
 					AlongSizeMode alongSizeMode,
 					AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
 				);
@@ -152,7 +152,7 @@ namespace Unicorn::Xr::Widgets
 				(
 					Widget *widget,
 					size_t index,
-					const Flow::ContentAlignment &alignment,
+					const Layout::Alignment &alignment,
 					AlongSizeMode alongSizeMode,
 					AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
 				);
@@ -175,24 +175,24 @@ namespace Unicorn::Xr::Widgets
 		template <typename BaseContainer>
 		inline Widget *LinearContainer<BaseContainer>::AddWidget(Widget *widget)
 		{
-			return AddWidget(widget, Flow::ContentAlignment::Center);
+			return AddWidget(widget, Layout::Alignment::Center);
 		}
 
 		template <typename BaseContainer>
 		inline Widget *LinearContainer<BaseContainer>::AddWidget(Widget *widget, size_t index)
 		{
-			return AddWidget(widget, index, Flow::ContentAlignment::Center);
+			return AddWidget(widget, index, Layout::Alignment::Center);
 		}
 
 		template <typename BaseContainer>
-		inline Widget *LinearContainer<BaseContainer>::AddWidget(Widget *widget, const Flow::ContentAlignment &alignment)
+		inline Widget *LinearContainer<BaseContainer>::AddWidget(Widget *widget, const Layout::Alignment &alignment)
 		{
 			AddWidgetImpl(widget, alignment);
 			return widget;
 		}
 
 		template <typename BaseContainer>
-		inline Widget *LinearContainer<BaseContainer>::AddWidget(Widget *widget, size_t index, const Flow::ContentAlignment &alignment)
+		inline Widget *LinearContainer<BaseContainer>::AddWidget(Widget *widget, size_t index, const Layout::Alignment &alignment)
 		{
 			AddWidgetImpl(widget, index, alignment);
 			return widget;
@@ -229,7 +229,7 @@ namespace Unicorn::Xr::Widgets
 		inline Widget *LinearContainer<BaseContainer>::AddWidget
 		(
 			Widget *widget,
-			const Flow::ContentAlignment &alignment,
+			const Layout::Alignment &alignment,
 			AlongSizeMode alongSizeMode,
 			AcrossSizeMode acrossSizeMode
 		)
@@ -243,7 +243,7 @@ namespace Unicorn::Xr::Widgets
 		(
 			Widget *widget,
 			size_t index,
-			const Flow::ContentAlignment &alignment,
+			const Layout::Alignment &alignment,
 			AlongSizeMode alongSizeMode,
 			AcrossSizeMode acrossSizeMode
 		)

@@ -29,10 +29,10 @@ namespace Unicorn::Xr::Widgets::Features
 			virtual Utils::Text::any_text_iterator GetOffsetTextPosition
 			(
 				const Utils::Text::any_text_iterator &textPosition,
-				Flow::ContentDirection direction, Input::TextUnit unit
+				Layout::Direction direction, Input::TextUnit unit
 			) override;
 		protected:
-			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
+			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
 			virtual void HandlePreferredSizeChanged(const Geometry::Size &oldPreferredSize, const Geometry::Size &newPreferredSize) override;
 	};
 }

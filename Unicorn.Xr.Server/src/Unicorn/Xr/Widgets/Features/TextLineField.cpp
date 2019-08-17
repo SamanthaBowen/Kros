@@ -8,7 +8,6 @@ using namespace boost::qvm;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Sources;
@@ -39,12 +38,12 @@ TextLineField::TextLineField(const utf8 &name, const shared_ptr<Source<utf8>> &s
 any_text_iterator TextLineField::GetOffsetTextPosition
 (
 	const any_text_iterator &textPosition,
-	ContentDirection direction, TextUnit unit
+	Layout::Direction direction, TextUnit unit
 )
 {
 	switch (direction.Axis)
 	{
-		case ContentAxis::LogicalPrimary:
+		case Layout::Axis::LogicalPrimary:
 			switch (unit)
 			{
 				case TextUnit::Character:
@@ -55,27 +54,27 @@ any_text_iterator TextLineField::GetOffsetTextPosition
 				case TextUnit::Document:
 					switch (direction.LinearDirection)
 					{
-						case ContentLinearDirection::Decreasing:
+						case Layout::LinearDirection::Decreasing:
 							return GetBeginTextPosition();
-						case ContentLinearDirection::Increasing:
+						case Layout::LinearDirection::Increasing:
 							return GetEndTextPosition();
-						case ContentLinearDirection::Auto:
+						case Layout::LinearDirection::Auto:
 							break;
 					}
 					break;
 			}
 			break;
-		case ContentAxis::LogicalSecondary:
+		case Layout::Axis::LogicalSecondary:
 			switch (unit)
 			{
 				case TextUnit::Character:
 					switch (direction.LinearDirection)
 					{
-						case ContentLinearDirection::Decreasing:
+						case Layout::LinearDirection::Decreasing:
 							return GetBeginTextPosition();
-						case ContentLinearDirection::Increasing:
+						case Layout::LinearDirection::Increasing:
 							return GetEndTextPosition();
-						case ContentLinearDirection::Auto:
+						case Layout::LinearDirection::Auto:
 							break;
 					}
 					break;
@@ -85,34 +84,34 @@ any_text_iterator TextLineField::GetOffsetTextPosition
 					break;
 			}
 			break;
-		case ContentAxis::X:
-		case ContentAxis::Y:
+		case Layout::Axis::X:
+		case Layout::Axis::Y:
 			{
 				const auto flow = GetTextDirectionAt(textPosition);
 				return GetOffsetTextPosition(textPosition, direction.GetLogicalDirection(flow), unit);
 			}
 			break;
-		case ContentAxis::LogicalTertiary:
-		case ContentAxis::Z:
+		case Layout::Axis::LogicalTertiary:
+		case Layout::Axis::Z:
 			break;
 	}
 
 	return TextField::GetOffsetTextPosition(textPosition, direction, unit);
 }
 
-void TextLineField::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
+void TextLineField::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
-	switch (GetFlow().Orientation)
+	switch (GetLayoutFlow().Orientation)
 	{
-		case ContentOrientation::Horizontal:
+		case Layout::Orientation::Horizontal:
 			SetMaximumSize(infLength, Y(GetPreferredSize()), Z(GetMaximumSize()));
 			break;
-		case ContentOrientation::Vertical:
+		case Layout::Orientation::Vertical:
 			SetMaximumSize(X(GetPreferredSize()), infLength, Z(GetMaximumSize()));
 			break;
-		case ContentOrientation::Auto:
+		case Layout::Orientation::Auto:
 			// TODO: Assert fail.
 			break;
 	}
@@ -122,15 +121,15 @@ void TextLineField::HandlePreferredSizeChanged(const Size &oldPreferredSize, con
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
-	switch (GetFlow().Orientation)
+	switch (GetLayoutFlow().Orientation)
 	{
-		case ContentOrientation::Horizontal:
+		case Layout::Orientation::Horizontal:
 			SetMaximumSize(infLength, Y(GetPreferredSize()), Z(GetMaximumSize()));
 			break;
-		case ContentOrientation::Vertical:
+		case Layout::Orientation::Vertical:
 			SetMaximumSize(X(GetPreferredSize()), infLength, Z(GetMaximumSize()));
 			break;
-		case ContentOrientation::Auto:
+		case Layout::Orientation::Auto:
 			// TODO: Assert fail.
 			break;
 	}

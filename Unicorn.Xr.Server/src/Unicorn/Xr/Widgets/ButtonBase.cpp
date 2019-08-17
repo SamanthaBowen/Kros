@@ -21,7 +21,6 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets;
@@ -146,7 +145,7 @@ void ButtonBase::SetMaxMaxTravel(Length maxMaxTravel)
 	UpdateSizeSpecs();
 }
 
-void ButtonBase::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
+void ButtonBase::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
 {
 	UpdateSizeSpecs();
 }
@@ -228,7 +227,7 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	const auto &slotSizeHalf = slotSize/2;
 
 	const auto blockAndSlotDepth = Z(blockSize) + mMaxMaxTravel;
-	//auto blockAndSlotZ = ContentAlignment::GetZ(mZAlignment) * (Z(size) - blockAndSlotDepth)/2;
+	//auto blockAndSlotZ = Layout::Alignment::GetZ(mZAlignment) * (Z(size) - blockAndSlotDepth)/2;
 
 	auto slotZ = /*blockAndSlotZ*/ - blockAndSlotDepth/2 + Z(slotSizeHalf);
 

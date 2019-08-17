@@ -13,9 +13,9 @@ using namespace std::placeholders;
 using namespace boost::algorithm;
 using namespace boost::qvm;
 
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Reference;
@@ -25,7 +25,7 @@ using namespace Unicorn::Xr::Widgets::detail;
 SliderHandle::SliderHandle(shared_ptr<Source<pair<double, double>>> boundsSource) :
 	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular))),
 	mIsEnabled(true),
-	mAxis(ContentAxis::X),
+	mAxis(Layout::Axis::X),
 	mMinPa(),
 	mMaxPa(),
 	mGrabMoveExcess(0.0*m),
@@ -53,12 +53,12 @@ void SliderHandle::SetIsEnabled(bool isEnabled)
 	mIsEnabled = isEnabled;
 }
 
-ContentAxis SliderHandle::GetFlowAxis() const
+Layout::Axis SliderHandle::GetAxis() const
 {
 	return mAxis;
 }
 
-void SliderHandle::SetFlowAxis(ContentAxis axis)
+void SliderHandle::SetAxis(Layout::Axis axis)
 {
 	mAxis = axis;
 	UpdateParts();

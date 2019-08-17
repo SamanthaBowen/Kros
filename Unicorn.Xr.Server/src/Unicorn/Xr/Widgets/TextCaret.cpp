@@ -12,7 +12,6 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Input;
@@ -66,7 +65,7 @@ any_text_iterator TextCaret::GetTextPosition() const
 	return mTextPosition;
 }
 
-any_text_iterator TextCaret::GetOffsetTextPosition(ContentDirection direction, TextUnit unit) const
+any_text_iterator TextCaret::GetOffsetTextPosition(Layout::Direction direction, TextUnit unit) const
 {
 	return mText->GetOffsetTextPosition(mTextPosition, direction, unit);
 }
@@ -89,7 +88,7 @@ void TextCaret::MoveTo(const Utils::Text::any_text_iterator &textPosition)
 	OnTextPositionChanged();
 }
 
-void TextCaret::Move(ContentDirection direction, TextUnit unit)
+void TextCaret::Move(Layout::Direction direction, TextUnit unit)
 {
 	MoveTo(GetOffsetTextPosition(direction, unit));
 }
@@ -111,7 +110,7 @@ void TextCaret::Erase(const any_text_iterator &textPosition)
 	mText->Delete(min(mTextPosition, textPosition), max(mTextPosition, textPosition));
 }
 
-void TextCaret::Erase(ContentDirection direction, TextUnit unit)
+void TextCaret::Erase(Layout::Direction direction, TextUnit unit)
 {
 	Erase(GetOffsetTextPosition(direction, unit));
 }
@@ -251,7 +250,7 @@ void TextCaret::UpdateSize()
 {
 	const auto theme = GetTheme();
 
-	if (mText->GetTextDirectionAt(mTextPosition).Orientation == ContentOrientation::Vertical)
+	if (mText->GetTextDirectionAt(mTextPosition).Orientation == Layout::Orientation::Vertical)
 		SetSize(mText->GetFontSize(mTextPosition), theme->GetCaretThickness(), theme->GetCaretDepth());
 	else
 		SetSize(theme->GetCaretThickness(), mText->GetFontSize(mTextPosition), theme->GetCaretDepth());

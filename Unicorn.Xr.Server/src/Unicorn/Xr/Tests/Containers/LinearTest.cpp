@@ -7,8 +7,6 @@
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
-#include "Unicorn/Xr/Flow/ContentDirection.hpp"
-
 #include "Unicorn/Xr/Reference/HumanScale.hpp"
 #include "Unicorn/Xr/Reference/HumanDummy.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
@@ -30,7 +28,6 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
@@ -59,13 +56,13 @@ LinearTest::LinearTest() :
 	space0->SetIsAutoSized(false);
 	space0->SetSize(0.25*m, 0.25*m, 0.25*m);
 
-	auto space1 = superspace->AddWidget(make_shared<LinearSpaceContainer>(ContentDirection::Next));
+	auto space1 = superspace->AddWidget(make_shared<LinearSpaceContainer>(Layout::Direction::Next));
 	space1->SetPose({ 0.5*m, 0.0*m, 0.0*m }, roty_quat(-acos(0.0)));
 	space1->AddWidget(make_shared<Label>("", "0"));
 	space1->AddWidget(make_shared<Label>("", "Space 1"));
 	space1->AddWidget(make_shared<Label>("", "2"));
 
-	auto panel0 = superspace->AddWidget(make_shared<LinearSpaceContainer>(ContentDirection::Next));
+	auto panel0 = superspace->AddWidget(make_shared<LinearSpaceContainer>(Layout::Direction::Next));
 	panel0->SetAllowUserArrangement(true);
 	panel0->SetPose({ -0.5*m, 0.0*m, 0.0*m }, roty_quat(acos(0.0)));
 	panel0->AddWidget(make_shared<Label>("", "Panel 0"));

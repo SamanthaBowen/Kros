@@ -4,7 +4,7 @@
 #include "Container.hpp"
 #include "Panel.hpp"
 
-#include "Unicorn/Xr/Flow/ContentDirection.hpp"
+#include "Unicorn/Xr/Layout/Direction.hpp"
 
 namespace Unicorn::Xr::Widgets::Containers
 {
@@ -21,13 +21,13 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			BookContainer
 			(
-				Flow::ContentDirection direction = Flow::ContentDirection::Next
+				Layout::Direction direction = Layout::Direction::Next
 			);
 
 			BookContainer
 			(
 				const Utils::Text::utf8 &name,
-				Flow::ContentDirection direction = Flow::ContentDirection::Next
+				Layout::Direction direction = Layout::Direction::Next
 			);
 
 			Widget *AddWidget(Widget *widget);
@@ -56,8 +56,8 @@ namespace Unicorn::Xr::Widgets::Containers
 			size_t GetTopPagesCount() const;
 			void SetTopPagesCount(size_t count);
 
-			Flow::ContentDirection GetDirection() const;
-			void SetDirection(Flow::ContentDirection direction);
+			Layout::Direction GetDirection() const;
+			void SetDirection(Layout::Direction direction);
 
 			template <typename H>
 			boost::signals2::connection AddTopPagesRangeChangedHandler(H &&handler)
@@ -65,7 +65,7 @@ namespace Unicorn::Xr::Widgets::Containers
 				return mTopPagesRangeChanged.connect(std::forward<H>(handler));
 			}
 		protected:
-			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
+			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 		private:
 			struct WidgetInfo
@@ -95,7 +95,7 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			std::pair<ssize_t, ssize_t> mTopPagesRange;
 
-			Flow::ContentDirection mDirection;
+			Layout::Direction mDirection;
 
 			virtual std::unique_ptr<Compartment> CreateCompartment(Widget *widget) override;
 

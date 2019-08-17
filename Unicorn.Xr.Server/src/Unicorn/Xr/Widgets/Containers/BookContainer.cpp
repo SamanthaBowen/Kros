@@ -14,7 +14,6 @@ using namespace boost::units;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
@@ -30,7 +29,7 @@ BookContainer::WidgetInfo::WidgetInfo
 {
 }
 
-BookContainer::BookContainer(ContentDirection direction) :
+BookContainer::BookContainer(Layout::Direction direction) :
 	BookContainer("Unnamed Book Container", direction)
 {
 }
@@ -38,7 +37,7 @@ BookContainer::BookContainer(ContentDirection direction) :
 BookContainer::BookContainer
 (
 	const utf8 &name,
-	ContentDirection direction
+	Layout::Direction direction
 ) :
 	Container(name),
 	mTopPagesRange(0, 2),
@@ -195,12 +194,12 @@ void BookContainer::SetTopPagesCount(size_t count)
 	SetTopPagesRange(mTopPagesRange.first, mTopPagesRange.first + count);
 }
 
-ContentDirection BookContainer::GetDirection() const
+Layout::Direction BookContainer::GetDirection() const
 {
 	return mDirection;
 }
 
-void BookContainer::SetDirection(ContentDirection direction)
+void BookContainer::SetDirection(Layout::Direction direction)
 {
 	mDirection = direction;
 	UpdatePhysicalDirection();
@@ -217,7 +216,7 @@ void BookContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 	}
 }
 
-void BookContainer::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
+void BookContainer::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
 {
 	UpdatePhysicalDirection();
 }
@@ -258,32 +257,11 @@ void BookContainer::HandleWidgetReleased(Widget *widget)
 	UpdatePlacement();
 }
 
-namespace
-{
-	constexpr ContentAxis Compliment(ContentAxis axis)
-	{
-		switch (axis)
-		{
-			case ContentAxis::LogicalPrimary:
-				return ContentAxis::LogicalSecondary;
-			case ContentAxis::LogicalSecondary:
-				return ContentAxis::LogicalPrimary;
-			case ContentAxis::X:
-				return ContentAxis::Y;
-			case ContentAxis::Y:
-				return ContentAxis::X;
-			case ContentAxis::LogicalTertiary:
-			case ContentAxis::Z:
-				throw invalid_argument("The Logical Tertiary axis and Z axis has no compliment.");
-		}
-	}
-}
-
 size_t BookContainer::GetIndexFromPosition(const vec<Length, 3> &position) const
 {
-	const ContentFlow &flow = GetFlow();
-	const ContentDirection alongDir = GetDirection().GetPhysicalDirection(flow);
-	const ContentDirection depthDir = flow.GetTertiaryPhysicalDirection();
+	const Layout::Flow &flow = GetLayoutFlow();
+	const Layout::Direction alongDir = GetDirection().GetPhysicalDirection(flow);
+	const Layout::Direction depthDir = flow.GetTertiaryPhysicalDirection();
 
 	const auto containerDepth = depthDir.GetAxisAlignedComponentOf(GetSize());
 	Length pageAlongSize = 0 * si::meters;
@@ -335,9 +313,9 @@ size_t BookContainer::GetIndexFromPosition(const vec<Length, 3> &position) const
 
 void BookContainer::UpdatePlacement()
 {
-	const ContentFlow &flow = GetFlow();
-	const ContentDirection alongDir = GetDirection().GetPhysicalDirection(flow);
-	const ContentDirection depthDir = flow.GetTertiaryPhysicalDirection();
+	const Layout::Flow &flow = GetLayoutFlow();
+	const Layout::Direction alongDir = GetDirection().GetPhysicalDirection(flow);
+	const Layout::Direction depthDir = flow.GetTertiaryPhysicalDirection();
 
 	const auto containerDepth = depthDir.GetAxisAlignedComponentOf(GetSize());
 	Length pageAlongSize = 0;
@@ -407,10 +385,10 @@ void BookContainer::UpdateSizeSpecs()
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
-	const auto &flow = GetFlow();
-	const ContentDirection alongDir = GetDirection().GetPhysicalDirection(flow);
-	const ContentDirection acrossDir = flow.GetPhysicalDirection(Compliment(GetDirection().Axis));
-	const ContentDirection depthDir = flow.GetTertiaryPhysicalDirection();
+	const auto &flow = GetLayoutFlow();
+	const Layout::Direction alongDir = GetDirection().GetPhysicalDirection(flow);
+	const Layout::Direction acrossDir = flow.GetPhysicalDirection(Layout::GetComplimentaryAxis(GetDirection().Axis));
+	const Layout::Direction depthDir = flow.GetTertiaryPhysicalDirection();
 
 	auto pageAlongSize = Length::from_value(0);
 	auto pageAcrossSize = Length::from_value(0);
@@ -458,10 +436,10 @@ void BookContainer::UpdateWidgetSize(Widget *widget)
 {
 	const auto &widgetInfo = mWidgetInfos.at(widget);
 
-	const ContentFlow &flow = GetFlow();
-	const ContentDirection alongDir = GetDirection().GetPhysicalDirection(flow);
-	const ContentDirection acrossDir = flow.GetPhysicalDirection(Compliment(GetDirection().Axis));
-	const ContentDirection depthDir = flow.GetTertiaryPhysicalDirection();
+	const Layout::Flow &flow = GetLayoutFlow();
+	const Layout::Direction alongDir = GetDirection().GetPhysicalDirection(flow);
+	const Layout::Direction acrossDir = flow.GetPhysicalDirection(Layout::GetComplimentaryAxis(GetDirection().Axis));
+	const Layout::Direction depthDir = flow.GetTertiaryPhysicalDirection();
 
 	auto maxPageAlongSize = Length::from_value(0);
 	auto maxPageAcrossSize = Length::from_value(0);

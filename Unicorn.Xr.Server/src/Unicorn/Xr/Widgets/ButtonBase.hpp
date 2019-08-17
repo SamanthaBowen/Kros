@@ -5,7 +5,7 @@
 #include <unordered_map>
 
 #include "Unicorn/Xr/detail/Parts/Plane.hpp"
-#include "Unicorn/Xr/Flow/ContentAlignment.hpp"
+#include "Unicorn/Xr/Layout/Alignment.hpp"
 
 #include "Widget.hpp"
 #include "detail/ButtonBlock.hpp"
@@ -40,7 +40,7 @@ namespace Unicorn::Xr::Widgets
 			template <typename Func>
 			boost::signals2::connection AddReleasedHandler(Func &&func) { return mReleased.connect(func); }
 		protected:
-			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
+			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
 			virtual void HandleTravelRatioChanged(double oldTravelRatio, double newTravelRatio);
 			virtual void HandlePressed();
 			virtual void HandleReleased();

@@ -14,7 +14,6 @@ using namespace boost::units;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
@@ -24,7 +23,7 @@ template <typename BaseContainer>
 LinearContainer<BaseContainer>::WidgetInfo::WidgetInfo
 (
 	size_t index,
-	const ContentAlignment &alignment,
+	const Layout::Alignment &alignment,
 	enum AlongSizeMode alongSizeMode,
 	enum AcrossSizeMode acrossSizeMode
 ) :
@@ -40,8 +39,8 @@ template <typename BaseContainer>
 LinearContainer<BaseContainer>::LinearContainer
 (
 	const utf8 &name,
-	ContentDirection direction,
-	ContentLinearPosition gravity
+	Layout::Direction direction,
+	Layout::LinearAlignment gravity
 ) :
 	BaseContainer(name),
 	mDirection(direction),
@@ -55,7 +54,7 @@ LinearContainer<BaseContainer>::~LinearContainer()
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::AddWidgetImpl(Widget *widget, const ContentAlignment &alignment)
+void LinearContainer<BaseContainer>::AddWidgetImpl(Widget *widget, const Layout::Alignment &alignment)
 {
 	AddWidgetImpl(widget, mWidgetsIndexed.size(), alignment);
 }
@@ -63,7 +62,7 @@ void LinearContainer<BaseContainer>::AddWidgetImpl(Widget *widget, const Content
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::AddWidgetImpl
 (
-	Widget *widget, size_t index, const ContentAlignment &alignment
+	Widget *widget, size_t index, const Layout::Alignment &alignment
 )
 {
 	bool widgetIsAutoSized = widget->GetIsAutoSized();
@@ -86,14 +85,14 @@ void LinearContainer<BaseContainer>::AddWidgetImpl
 	AcrossSizeMode acrossSizeMode
 )
 {
-	AddWidgetImpl(widget, mWidgetsIndexed.size(), ContentAlignment::Center, alongSizeMode, acrossSizeMode);
+	AddWidgetImpl(widget, mWidgetsIndexed.size(), Layout::Alignment::Center, alongSizeMode, acrossSizeMode);
 }
 
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::AddWidgetImpl
 (
 	Widget *widget,
-	const ContentAlignment &alignment,
+	const Layout::Alignment &alignment,
 	AlongSizeMode alongSizeMode,
 	AcrossSizeMode acrossSizeMode
 )
@@ -106,7 +105,7 @@ void LinearContainer<BaseContainer>::AddWidgetImpl
 (
 	Widget *widget,
 	size_t index,
-	const ContentAlignment &alignment,
+	const Layout::Alignment &alignment,
 	AlongSizeMode alongSizeMode,
 	AcrossSizeMode acrossSizeMode
 )
@@ -200,7 +199,7 @@ void LinearContainer<BaseContainer>::SetIndexOfWidget(Widget *widget, size_t ind
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::SetWidgetAlignment(Widget *widget, const ContentAlignment &alignment)
+void LinearContainer<BaseContainer>::SetWidgetAlignment(Widget *widget, const Layout::Alignment &alignment)
 {
 	mWidgetInfos.at(widget).Alignment = alignment;
 	UpdatePlacement();
@@ -243,26 +242,26 @@ void LinearContainer<BaseContainer>::SetWidgetAcrossSizeMode(Widget *widget, Acr
 }
 
 template <typename BaseContainer>
-ContentDirection LinearContainer<BaseContainer>::GetDirection() const
+Layout::Direction LinearContainer<BaseContainer>::GetDirection() const
 {
 	return mDirection;
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::SetDirection(ContentDirection direction)
+void LinearContainer<BaseContainer>::SetDirection(Layout::Direction direction)
 {
 	mDirection = direction;
 	UpdatePhysicalDirection();
 }
 
 template <typename BaseContainer>
-Flow::ContentLinearPosition LinearContainer<BaseContainer>::GetGravity() const
+Layout::LinearAlignment LinearContainer<BaseContainer>::GetGravity() const
 {
 	return mGravity;
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::SetGravity(Flow::ContentLinearPosition gravity)
+void LinearContainer<BaseContainer>::SetGravity(Layout::LinearAlignment gravity)
 {
 	mGravity = gravity;
 	UpdatePlacement();
@@ -282,7 +281,7 @@ void LinearContainer<BaseContainer>::HandleSizeChanged(const Size &oldSize, cons
 }
 
 template <typename BaseContainer>
-void LinearContainer<BaseContainer>::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
+void LinearContainer<BaseContainer>::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
 {
 	UpdatePhysicalDirection();
 }
@@ -376,7 +375,7 @@ namespace
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::HandleWidgetReleased(Widget *widget)
 {
-	auto dir = GetDirection().GetUnitVec(BaseContainer::GetFlow());
+	auto dir = GetDirection().GetUnitVec(BaseContainer::GetLayoutFlow());
 	multimap<Length, Widget*> widgetsByL;
 
 	// Generate widget list ordered by Direction position.
@@ -409,7 +408,7 @@ void LinearContainer<BaseContainer>::UpdatePlacement()
 
 	// TODO: Same code for isAnyWidgetGrabbed and NOT isAnyWidgetGrabbed.
 
-	const auto dir = GetDirection().GetUnitVec(BaseContainer::GetFlow());
+	const auto dir = GetDirection().GetUnitVec(BaseContainer::GetLayoutFlow());
 	multimap<Length, Widget*> widgetsByL;
 	bool isAnyWidgetGrabbed = false;
 
@@ -477,7 +476,7 @@ void LinearContainer<BaseContainer>::UpdatePlacement()
 			// Apply position offset if current widget is NOT grabbed.
 			if (!BaseContainer::GetCompartment(widget)->GetGrabbed())
 			{
-				vec<double, 3> alignment = mWidgetInfos.at(widget).Alignment.GetXYZ(BaseContainer::GetFlow());
+				vec<double, 3> alignment = mWidgetInfos.at(widget).Alignment.GetXYZ(BaseContainer::GetLayoutFlow());
 				alignment = cwise_product(alignment, vec<double, 3>{1 - abs(X(dir)), 1 - abs(Y(dir)), 1 - abs(Z(dir))});
 
 				const auto xyzAligned = xyz + cwise_product(alignment, containerSizeHalf - widgetArSizeHalf);
@@ -503,7 +502,7 @@ void LinearContainer<BaseContainer>::UpdatePlacement()
 
 			xyz += cwise_product(dir, widgetArSizeHalf);
 
-			vec<double, 3> alignment = mWidgetInfos.at(widget).Alignment.GetXYZ(BaseContainer::GetFlow());
+			vec<double, 3> alignment = mWidgetInfos.at(widget).Alignment.GetXYZ(BaseContainer::GetLayoutFlow());
 			alignment = cwise_product(alignment, vec<double, 3>{1 - abs(X(dir)), 1 - abs(Y(dir)), 1 - abs(Z(dir))});
 
 			const auto xyzAligned = xyz + cwise_product(alignment, containerSizeHalf - widgetArSizeHalf);
@@ -535,8 +534,8 @@ void LinearContainer<BaseContainer>::UpdateWidgetReleasedSize(Widget *widget, co
 
 	if (widgetSize != widgetInfo.ReleasedSize)
 	{
-		const auto &flow = BaseContainer::GetFlow();
-		const ContentDirection physicalDirection = GetDirection().GetPhysicalDirection(flow);
+		const auto &flow = BaseContainer::GetLayoutFlow();
+		const Layout::Direction physicalDirection = GetDirection().GetPhysicalDirection(flow);
 		const vec<double, 3> alongVec = physicalDirection.GetPositiveUnitVec(flow);
 		const auto acrossVec = vec<double, 3>{ 1, 1, 1 } - alongVec;
 
@@ -561,7 +560,7 @@ void LinearContainer<BaseContainer>::UpdateWidgetReleasedSize(Widget *widget, co
 template <typename BaseContainer>
 void LinearContainer<BaseContainer>::UpdateAlongMaximizedWidgets()
 {
-	const auto physicalDirection = GetDirection().GetPhysicalDirection(BaseContainer::GetFlow());
+	const auto physicalDirection = GetDirection().GetPhysicalDirection(BaseContainer::GetLayoutFlow());
 
 	auto freeSpace = physicalDirection.GetAxisAlignedComponentOf(BaseContainer::GetSize());
 	vector<Widget*> autoMaximizedWidgets;
@@ -759,8 +758,8 @@ void LinearContainer<BaseContainer>::UpdateSizeSpecs()
 {
 	constexpr double inf = numeric_limits<double>::infinity();
 
-	const auto &flow = BaseContainer::GetFlow();
-	const ContentDirection physicalDirection = GetDirection().GetPhysicalDirection(flow);
+	const auto &flow = BaseContainer::GetLayoutFlow();
+	const Layout::Direction physicalDirection = GetDirection().GetPhysicalDirection(flow);
 	const auto alongVec = physicalDirection.GetPositiveUnitVec(flow);
 	const auto acrossVec = vec<double, 3>{ 1, 1, 1 } - alongVec;
 
@@ -804,7 +803,7 @@ void LinearContainer<BaseContainer>::UpdateSizeSpecs()
 		// Accumulate size specs.
 		switch (physicalDirection.Axis)
 		{
-			case ContentAxis::X:
+			case Layout::Axis::X:
 				X(sizeSpecs.Minimum) += X(widgetMinPrfSize);
 				Y(sizeSpecs.Minimum) = max(Y(sizeSpecs.Minimum), Y(widgetMinPrfSize));
 				Z(sizeSpecs.Minimum) = max(Z(sizeSpecs.Minimum), Z(widgetMinPrfSize));
@@ -812,7 +811,7 @@ void LinearContainer<BaseContainer>::UpdateSizeSpecs()
 				Y(sizeSpecs.Preferred) = max(Y(sizeSpecs.Preferred), Y(widgetMinPrfSize));
 				Z(sizeSpecs.Preferred) = max(Z(sizeSpecs.Preferred), Z(widgetMinPrfSize));
 				break;
-			case ContentAxis::Y:
+			case Layout::Axis::Y:
 				X(sizeSpecs.Minimum) = max(X(sizeSpecs.Minimum), X(widgetMinPrfSize));
 				Y(sizeSpecs.Minimum) += Y(widgetMinPrfSize);
 				Z(sizeSpecs.Minimum) = max(Z(sizeSpecs.Minimum), Z(widgetMinPrfSize));
@@ -820,7 +819,7 @@ void LinearContainer<BaseContainer>::UpdateSizeSpecs()
 				Y(sizeSpecs.Preferred) += Y(widgetMinPrfSize);
 				Z(sizeSpecs.Preferred) = max(Z(sizeSpecs.Preferred), Z(widgetMinPrfSize));
 				break;
-			case ContentAxis::Z:
+			case Layout::Axis::Z:
 				X(sizeSpecs.Minimum) = max(X(sizeSpecs.Minimum), X(widgetMinPrfSize));
 				Y(sizeSpecs.Minimum) = max(Y(sizeSpecs.Minimum), Y(widgetMinPrfSize));
 				Z(sizeSpecs.Minimum) += Z(widgetMinPrfSize);
@@ -828,9 +827,9 @@ void LinearContainer<BaseContainer>::UpdateSizeSpecs()
 				Y(sizeSpecs.Preferred) = max(Y(sizeSpecs.Preferred), Y(widgetMinPrfSize));
 				Z(sizeSpecs.Preferred) += Z(widgetMinPrfSize);
 				break;
-			case ContentAxis::LogicalPrimary:
-			case ContentAxis::LogicalSecondary:
-			case ContentAxis::LogicalTertiary:
+			case Layout::Axis::LogicalPrimary:
+			case Layout::Axis::LogicalSecondary:
+			case Layout::Axis::LogicalTertiary:
 				// TODO: Assert Fail
 				break;
 		}
@@ -848,7 +847,7 @@ void LinearContainer<BaseContainer>::UpdateWidgetRules(Widget *widget)
 	BaseContainer::SetWidgetUserMovable(widget, true);
 
 	vec<bool, 3> resizableDimensions { false, false, false };
-	const auto alongMask = GetDirection().GetPositiveMaskVec(BaseContainer::GetFlow());
+	const auto alongMask = GetDirection().GetPositiveMaskVec(BaseContainer::GetLayoutFlow());
 	const auto acrossMask = cwise_not(alongMask);
 
 	switch (widgetInfo.AcrossSizeMode)
@@ -883,7 +882,7 @@ void LinearContainer<BaseContainer>::UpdateWidgetSize(Widget *widget)
 
 	vec<Length, 3> widgetSize { 0 * si::meters, 0 * si::meters, 0 * si::meters };
 
-	const auto &flow = BaseContainer::GetFlow();
+	const auto &flow = BaseContainer::GetLayoutFlow();
 	const auto alongPhysDir = GetDirection().GetPhysicalDirection(flow);
 	const auto alongFactor = alongPhysDir.GetPositiveUnitVec(flow);
 	const auto acrossFactor = vec<double, 3>{ 1, 1, 1 } - alongFactor;

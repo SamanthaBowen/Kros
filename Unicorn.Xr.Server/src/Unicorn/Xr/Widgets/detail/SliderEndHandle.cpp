@@ -7,7 +7,7 @@ using namespace std::placeholders;
 
 using namespace boost::qvm;
 
-using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets::detail;
@@ -40,7 +40,7 @@ void SliderEndHandle::SetValue(double value)
 	mWrapperSource.SetValue(value);
 }
 
-void SliderEndHandle::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
+void SliderEndHandle::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
 {
 	// Z-Axis Handles Depend on Flow
 	UpdateParts();
@@ -54,29 +54,29 @@ void SliderEndHandle::HandleThemeChanged()
 void SliderEndHandle::UpdateParts()
 {
 	auto &&theme = GetTheme();
-	const auto &flow = GetFlow();
+	const auto &flow = GetLayoutFlow();
 	auto thickness = theme->GetSliderHandleThickness();
 	auto height = theme->GetSliderHandleHeight();
 	auto depth = theme->GetSliderHandleDepth();
 
-	switch (GetFlowAxis())
+	switch (GetAxis())
 	{
-		case ContentAxis::X:
+		case Layout::Axis::X:
 			SetSize({thickness, height, depth});
 			break;
-		case ContentAxis::Y:
+		case Layout::Axis::Y:
 			SetSize({height, thickness, depth});
 			break;
-		case ContentAxis::Z:
+		case Layout::Axis::Z:
 			switch (flow.Orientation)
 			{
-				case ContentOrientation::Horizontal:
+				case Layout::Orientation::Horizontal:
 					SetSize({depth, height, thickness});
 					break;
-				case ContentOrientation::Vertical:
+				case Layout::Orientation::Vertical:
 					SetSize({height, depth, thickness});
 					break;
-				case ContentOrientation::Auto:
+				case Layout::Orientation::Auto:
 					throw logic_error("Internal Unicorn Error: Calculated flow should not have auto orientation.");
 			}
 			break;

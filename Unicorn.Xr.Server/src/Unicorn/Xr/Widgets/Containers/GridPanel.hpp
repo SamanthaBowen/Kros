@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "Panel.hpp"
-#include "Unicorn/Xr/Flow/ContentLinearPosition.hpp"
+#include "Unicorn/Xr/Layout/Alignment.hpp"
 #include "detail/GridContainer.hpp"
 
 namespace Unicorn::Xr::Widgets::Containers
@@ -60,7 +60,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			(
 				W *widget,
 				const Placement &placement,
-				Flow::ContentAlignment alignment = Flow::ContentAlignment::Center
+				Layout::Alignment alignment = Layout::Alignment::Center
 			);
 
 			template <typename W>
@@ -68,7 +68,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			(
 				W *widget,
 				const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
-				Flow::ContentAlignment alignment = Flow::ContentAlignment::Center
+				Layout::Alignment alignment = Layout::Alignment::Center
 			);
 
 			template <typename W>
@@ -76,7 +76,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			(
 				const std::shared_ptr<W> &widget,
 				const Placement &placement,
-				Flow::ContentAlignment alignment = Flow::ContentAlignment::Center
+				Layout::Alignment alignment = Layout::Alignment::Center
 			);
 
 			template <typename W>
@@ -84,7 +84,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			(
 				const std::shared_ptr<W> &widget,
 				const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
-				Flow::ContentAlignment alignment = Flow::ContentAlignment::Center
+				Layout::Alignment alignment = Layout::Alignment::Center
 			);
 
 			template <typename W>
@@ -92,7 +92,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			(
 				std::unique_ptr<W> &&widget,
 				const Placement &placement,
-				Flow::ContentAlignment alignment = Flow::ContentAlignment::Center
+				Layout::Alignment alignment = Layout::Alignment::Center
 			);
 
 			template <typename W>
@@ -100,19 +100,19 @@ namespace Unicorn::Xr::Widgets::Containers
 			(
 				std::unique_ptr<W> &&widget,
 				const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
-				Flow::ContentAlignment alignment = Flow::ContentAlignment::Center
+				Layout::Alignment alignment = Layout::Alignment::Center
 			);
 		private:
 			void AddWidgetImpl
 			(
 				Widget *widget,
 				const Placement &placement,
-				Flow::ContentAlignment alignment
+				Layout::Alignment alignment
 			);
 	};
 
 	template <typename W>
-	W *GridPanel::AddWidget(W *widget, const Placement &placement, Flow::ContentAlignment alignment)
+	W *GridPanel::AddWidget(W *widget, const Placement &placement, Layout::Alignment alignment)
 	{
 		AddWidgetImpl(widget, placement, alignment);
 		return widget;
@@ -123,7 +123,7 @@ namespace Unicorn::Xr::Widgets::Containers
 	(
 		W *widget,
 		const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
-		Flow::ContentAlignment alignment
+		Layout::Alignment alignment
 	)
 	{
 		AddWidgetImpl(widget, Placement(index, span), alignment);
@@ -134,7 +134,7 @@ namespace Unicorn::Xr::Widgets::Containers
 	const std::shared_ptr<W> &GridPanel::AddWidget
 	(
 		const std::shared_ptr<W> &widget,
-		const Placement &placement, Flow::ContentAlignment alignment
+		const Placement &placement, Layout::Alignment alignment
 	)
 	{
 		AddWidgetImpl(widget.get(), placement, alignment);
@@ -146,7 +146,7 @@ namespace Unicorn::Xr::Widgets::Containers
 	(
 		const std::shared_ptr<W> &widget,
 		const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
-		Flow::ContentAlignment alignment
+		Layout::Alignment alignment
 	)
 	{
 		AddWidgetImpl(widget.get(), Placement(index, span), alignment);
@@ -156,7 +156,7 @@ namespace Unicorn::Xr::Widgets::Containers
 	template <typename W>
 	void GridPanel::AddWidget
 	(
-		std::unique_ptr<W> &&widget, const Placement &placement, Flow::ContentAlignment alignment
+		std::unique_ptr<W> &&widget, const Placement &placement, Layout::Alignment alignment
 	)
 	{
 		AddWidgetImpl(widget.get(), placement, alignment);
@@ -168,7 +168,7 @@ namespace Unicorn::Xr::Widgets::Containers
 	(
 		std::unique_ptr<W> &&widget,
 		const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
-		Flow::ContentAlignment alignment
+		Layout::Alignment alignment
 	)
 	{
 		AddWidgetImpl(widget.get(), Placement(index, span), alignment);

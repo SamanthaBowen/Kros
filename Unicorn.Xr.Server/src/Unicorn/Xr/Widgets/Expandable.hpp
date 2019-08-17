@@ -5,11 +5,7 @@
 #include "Containers/LinearPanel.hpp"
 #include "Features/ToggleButton.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
+namespace Unicorn::Xr::Widgets
 {
 	/*!
 		\brief A widget that shows a small preview widget, but can be expanded.
@@ -42,8 +38,6 @@ namespace Widgets
 
 			void HandleExpandedChanged(bool oldValue, bool newValue);
 	};
-}
-}
 }
 
 #endif

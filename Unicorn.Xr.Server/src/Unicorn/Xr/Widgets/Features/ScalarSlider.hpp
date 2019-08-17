@@ -7,13 +7,7 @@
 #include "Unicorn/Xr/Widgets/SliderBase.hpp"
 #include "WrapperFeature.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Features
+namespace Unicorn::Xr::Widgets::Features
 {
 	/*!
 		\brief A slider bar that binds to a single number value, given a minimum and a maximum.
@@ -30,13 +24,13 @@ namespace Features
 			(
 				const Utils::Text::utf8 &name,
 				const std::shared_ptr<Sources::Source<double>> &source,
-				Flow::ContentDirection direction
+				Layout::Direction direction
 			);
 
-			Flow::ContentDirection GetDirection() const;
-			void SetDirection(const Flow::ContentDirection &direction);
-			std::shared_ptr<Sources::Source<Flow::ContentDirection>> GetDirectionSource() const;
-			void SetDirectionSource(const std::shared_ptr<Sources::Source<Flow::ContentDirection>> &directionSource);
+			Layout::Direction GetDirection() const;
+			void SetDirection(const Layout::Direction &direction);
+			std::shared_ptr<Sources::Source<Layout::Direction>> GetDirectionSource() const;
+			void SetDirectionSource(const std::shared_ptr<Sources::Source<Layout::Direction>> &directionSource);
 
 			double GetMinimum() const;
 			void SetMinimum(double minimum);
@@ -68,35 +62,6 @@ namespace Features
 			// TODO: void HandleTickPoked(const std::shared_ptr<Widgets::detail::SliderTrackTick> &tick, const std::shared_ptr<Gestures::Poke> &poke);
 			// TODO: void HandleSegmentPoked(const std::shared_ptr<Widgets::detail::SliderTrackSegment> &segment, const std::shared_ptr<Gestures::Poke> &poke);
 	};
-
-	template <typename V, typename E>
-	E ScalarSlider::Pa(const V &vec) const
-	{
-		switch (GetDirection().GetOrientation(GetFlow()))
-		{
-			case Flow::ContentOrientation::Horizontal:
-			case Flow::ContentOrientation::Auto:
-				return boost::qvm::X(vec);
-			case Flow::ContentOrientation::Vertical:
-				return boost::qvm::Y(vec);
-		}
-	}
-
-	template <typename V, typename E>
-	E &ScalarSlider::Pa(V &vec) const
-	{
-		switch (GetDirection().GetOrientation(GetFlow()))
-		{
-			case Flow::ContentOrientation::Horizontal:
-			case Flow::ContentOrientation::Auto:
-				return boost::qvm::X(vec);
-			case Flow::ContentOrientation::Vertical:
-				return boost::qvm::Y(vec);
-		}
-	}
-}
-}
-}
 }
 
 #endif

@@ -1,11 +1,8 @@
 #include "WelcomeSign.hpp"
 
-#include "Unicorn/Xr/Flow/ContentAlignment.hpp"
-
 using namespace std;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Tests;
@@ -35,5 +32,5 @@ WelcomeSign::WelcomeSign() :
 		u8"                                     Current Location"
 	)
 {
-	SetAlignment(ContentAlignment::TextStart);
+	SetAlignment(Layout::Alignment::TextStart);
 }

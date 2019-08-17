@@ -7,7 +7,7 @@ using namespace std::placeholders;
 
 using namespace boost::qvm;
 
-using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
@@ -63,15 +63,15 @@ void SliderMidHandle::UpdateParts()
 	auto &&theme = GetTheme();
 	const auto thickness = theme->GetSliderTrackFillingThickness();
 
-	switch (GetFlowAxis())
+	switch (GetAxis())
 	{
-		case ContentAxis::X:
+		case Layout::Axis::X:
 			SetSize(mLength, thickness, thickness);
 			break;
-		case ContentAxis::Y:
+		case Layout::Axis::Y:
 			SetSize(thickness, mLength, thickness);
 			break;
-		case ContentAxis::Z:
+		case Layout::Axis::Z:
 			SetSize(thickness, thickness, mLength);
 			break;
 		default:

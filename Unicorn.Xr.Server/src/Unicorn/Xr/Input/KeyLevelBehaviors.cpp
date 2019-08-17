@@ -5,7 +5,7 @@
 using namespace std;
 using namespace Unicorn::Aux::Input;
 using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Input;
 
 KeyLevelBehavior::KeyLevelBehavior
@@ -55,7 +55,7 @@ void KeyLevelInsertBehavior::Execute(BasicTextInputMethod::Context &context) con
 
 KeyLevelEraseBehavior::KeyLevelEraseBehavior
 (
-	utf8 regularLabel, utf8 symbolLabel, ContentDirection direction, TextUnit unit
+	utf8 regularLabel, utf8 symbolLabel, Layout::Direction direction, TextUnit unit
 ) :
 	KeyLevelBehavior(move(regularLabel), move(symbolLabel), true),
 	mDirection(direction),
@@ -79,7 +79,7 @@ void KeyLevelEraseBehavior::Execute(BasicTextInputMethod::Context &context) cons
 KeyLevelMoveBehavior::KeyLevelMoveBehavior
 (
 	utf8 regularLabel, utf8 symbolLabel,
-	ContentDirection direction,
+	Layout::Direction direction,
 	TextUnit unit,
 	bool selects
 ) :

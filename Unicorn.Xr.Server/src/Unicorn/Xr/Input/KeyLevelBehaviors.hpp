@@ -7,7 +7,7 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 #include <Unicorn/Aux/Input/Component.hpp>
 
-#include "Unicorn/Xr/Flow/ContentDirection.hpp"
+#include "Unicorn/Xr/Layout/Direction.hpp"
 #include "Unicorn/Xr/Widgets/TextCaret.hpp"
 #include "BasicTextInputMethod.hpp"
 
@@ -71,12 +71,12 @@ namespace Unicorn::Xr::Input
 			KeyLevelEraseBehavior
 			(
 				Utils::Text::utf8 regularLabel, Utils::Text::utf8 symbolLabel,
-				Flow::ContentDirection direction, TextUnit unit
+				Layout::Direction direction, TextUnit unit
 			);
 
 			virtual void Execute(BasicTextInputMethod::Context &context) const override;
 		private:
-			Flow::ContentDirection mDirection;
+			Layout::Direction mDirection;
 			TextUnit mUnit;
 	};
 
@@ -87,14 +87,14 @@ namespace Unicorn::Xr::Input
 			KeyLevelMoveBehavior
 			(
 				Utils::Text::utf8 regularLabel, Utils::Text::utf8 symbolLabel,
-				Flow::ContentDirection direction,
+				Layout::Direction direction,
 				TextUnit unit,
 				bool selects
 			);
 
 			virtual void Execute(BasicTextInputMethod::Context &context) const override;
 		private:
-			Flow::ContentDirection mDirection;
+			Layout::Direction mDirection;
 			TextUnit mUnit;
 			bool mSelects;
 	};

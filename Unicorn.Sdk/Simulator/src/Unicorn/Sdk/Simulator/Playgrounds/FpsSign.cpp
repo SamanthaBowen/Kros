@@ -2,7 +2,6 @@
 
 #include <string>
 
-#include "Unicorn/Xr/Flow/ContentAlignment.hpp"
 #include "Unicorn/Xr/Sources/FramePolledPropertySource.hpp"
 
 using namespace std;
@@ -11,7 +10,6 @@ using namespace boost::units;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -43,5 +41,5 @@ FpsSign::FpsSign(SimulatorViewer *viewer) :
 	);
 
 	//SetSize(0.25, 0.25, 0.05);
-	SetAlignment(ContentAlignment::TextStart);
+	SetAlignment(Layout::Alignment::TextStart);
 }

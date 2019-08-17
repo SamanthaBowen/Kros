@@ -4,7 +4,7 @@ using namespace std;
 
 using namespace Unicorn::Utils::Text;
 
-using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Containers::detail;
@@ -19,7 +19,7 @@ GridPanel::GridPanel(const utf8 &name) :
 {
 }
 
-void GridPanel::AddWidgetImpl(Widget *widget, const Placement &placement, ContentAlignment alignment)
+void GridPanel::AddWidgetImpl(Widget *widget, const Placement &placement, Layout::Alignment alignment)
 {
 	GridContainer::AddWidgetImpl
 	(
@@ -41,7 +41,7 @@ GridPanel::PrimaryAisle GridPanel::SecondaryAisleSelector::InsertPrimaryAisle(si
 
 	size_t widgetsCount = widgets.size();
 	for (size_t p = 0; p < widgetsCount; ++p)
-		mGridPanel->AddWidget(widgets[p], {p, s}, ContentAlignment::Center);
+		mGridPanel->AddWidget(widgets[p], {p, s}, Layout::Alignment::Center);
 
 	return PrimaryAisle(mGridPanel, s);
 }
@@ -52,7 +52,7 @@ GridPanel::SecondaryAisle GridPanel::SecondaryAisleSelector::InsertSecondaryAisl
 
 	size_t widgetsCount = widgets.size();
 	for (size_t s = 0; s < widgetsCount; ++s)
-		mGridPanel->AddWidget(widgets[s], {p, s}, ContentAlignment::Center);
+		mGridPanel->AddWidget(widgets[s], {p, s}, Layout::Alignment::Center);
 
 	return SecondaryAisle(mGridPanel, p);
 }

@@ -15,7 +15,6 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
@@ -40,7 +39,7 @@ namespace
 {
 	struct Xdim
 	{
-		static constexpr ContentDirection Direction = ContentDirection::Right;
+		static constexpr Layout::Direction Direction = Layout::Direction::Right;
 		//static constexpr const char *Name = "X";
 
 		template <typename V> static auto &A(V &&v) { return X(v); }
@@ -49,7 +48,7 @@ namespace
 
 	struct Ydim
 	{
-		static constexpr ContentDirection Direction = ContentDirection::Up;
+		static constexpr Layout::Direction Direction = Layout::Direction::Up;
 		//static constexpr const char *Name = "Y";
 
 		template <typename V> static auto &A(V &&v) { return Y(v); }
@@ -58,7 +57,7 @@ namespace
 
 	struct Zdim
 	{
-		static constexpr ContentDirection Direction = ContentDirection::Front;
+		static constexpr Layout::Direction Direction = Layout::Direction::Front;
 		//static constexpr const char *Name = "Z";
 
 		template <typename V> static auto &A(V &&v) { return Z(v); }
@@ -478,7 +477,7 @@ vec<Length, 3> ScrollableContainer<BaseContainer>::GetScrollContentSize() const
 }
 
 template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::HandleFlowChanged(const ContentFlow &oldFlow, const ContentFlow &newFlow)
+void ScrollableContainer<BaseContainer>::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
 {
 	UpdateScrollWindowAndScrollBars();
 }
@@ -638,22 +637,22 @@ bool ScrollableContainer<BaseContainer>::GetIsScrollBarVisible(ScrollBarVisibili
 template <typename BaseContainer>
 void ScrollableContainer<BaseContainer>::UpdateScrollWindowAndScrollBars()
 {
-	const auto flow = BaseContainer::GetFlow();
+	const auto flow = BaseContainer::GetLayoutFlow();
 	bool hasX;
 	bool hasY;
 	const bool hasZ = GetIsScrollBarVisible<Zdim>(mScrollBarTVisibility);
 
 	switch (flow.Orientation)
 	{
-		case ContentOrientation::Horizontal:
+		case Layout::Orientation::Horizontal:
 			hasX = GetIsScrollBarVisible<Xdim>(mScrollBarPVisibility);
 			hasY = GetIsScrollBarVisible<Ydim>(mScrollBarSVisibility);
 			break;
-		case ContentOrientation::Vertical:
+		case Layout::Orientation::Vertical:
 			hasX = GetIsScrollBarVisible<Xdim>(mScrollBarSVisibility);
 			hasY = GetIsScrollBarVisible<Ydim>(mScrollBarPVisibility);
 			break;
-		case ContentOrientation::Auto:
+		case Layout::Orientation::Auto:
 			throw logic_error("Internal Unicorn Error: Calculated Flow with Auto Orientation");
 	}
 

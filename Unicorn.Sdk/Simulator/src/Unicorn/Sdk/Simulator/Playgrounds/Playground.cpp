@@ -10,8 +10,6 @@
 #include <Unicorn/Aux/Geolocation/Measurer.hpp>
 #include <Unicorn/Aux/Geolocation/Wgs.hpp>
 
-#include <Unicorn/Xr/Flow/ContentDirection.hpp>
-
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 
 #include <Unicorn/Xr/Graphics/detail/OpencvPicture.hpp>
@@ -88,7 +86,6 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Geolocation;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
@@ -293,7 +290,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	scrollableContainer->SetSize(20*cm, 15*cm, 0.1*m);
 	*/
 
-	//auto textStack = make_shared<LinearSpaceContainer>(ContentDirection::Back);
+	//auto textStack = make_shared<LinearSpaceContainer>(Layout::Direction::Back);
 	/*
 	textStack->AddWidget(make_shared<Label>("l0", text));
 	textStack->AddWidget(make_shared<Label>("l1", text));

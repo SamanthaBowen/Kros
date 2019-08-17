@@ -2,15 +2,11 @@
 #define Unicorn_Xr_Widgets_detail_SliderHandle_hpp
 
 #include "Unicorn/Xr/detail/Parts/Cube.hpp"
-#include "Unicorn/Xr/Flow/ContentOrientation.hpp"
 #include "Unicorn/Xr/Gestures/Grab.hpp"
+#include "Unicorn/Xr/Layout/Orientation.hpp"
 #include "Unicorn/Xr/Widgets/Features/Feature.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
+namespace Unicorn::Xr::Widgets
 {
 	class SliderBase;
 
@@ -38,8 +34,8 @@ namespace Widgets
 				void SetIsEnabled(bool isEnabled);
 			protected:
 				// TODO: Event for PhysicalOrientation changing.
-				Flow::ContentAxis GetFlowAxis() const;
-				void SetFlowAxis(Flow::ContentAxis Axis);
+				Layout::Axis GetAxis() const;
+				void SetAxis(Layout::Axis Axis);
 
 				// Primary aligned (not directed)
 				void SetMinPa(Geometry::Length minPa);
@@ -50,7 +46,7 @@ namespace Widgets
 				std::unique_ptr<Xr::detail::Parts::Cube> mCube;
 
 				bool mIsEnabled;
-				Flow::ContentAxis mAxis;
+				Layout::Axis mAxis;
 				Geometry::Length mMinPa;
 				Geometry::Length mMaxPa;
 
@@ -86,11 +82,11 @@ namespace Widgets
 		{
 			switch (mAxis)
 			{
-				case Flow::ContentAxis::X:
+				case Layout::Axis::X:
 					return boost::qvm::X(vec);
-				case Flow::ContentAxis::Y:
+				case Layout::Axis::Y:
 					return boost::qvm::Y(vec);
-				case Flow::ContentAxis::Z:
+				case Layout::Axis::Z:
 					return boost::qvm::Z(vec);
 				default:
 					throw std::logic_error("Internal Unicorn Error: Given non-physical axis.");
@@ -102,19 +98,17 @@ namespace Widgets
 		{
 			switch (mAxis)
 			{
-				case Flow::ContentAxis::X:
+				case Layout::Axis::X:
 					return boost::qvm::X(vec);
-				case Flow::ContentAxis::Y:
+				case Layout::Axis::Y:
 					return boost::qvm::Y(vec);
-				case Flow::ContentAxis::Z:
+				case Layout::Axis::Z:
 					return boost::qvm::Z(vec);
 				default:
 					throw std::logic_error("Internal Unicorn Error: Given non-physical axis.");
 			}
 		}
 	}
-}
-}
 }
 
 #endif

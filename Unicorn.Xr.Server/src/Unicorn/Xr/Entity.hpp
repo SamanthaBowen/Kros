@@ -14,7 +14,7 @@
 
 #include "Pose.hpp"
 #include "detail/Theme.hpp"
-#include "Flow/ContentFlow.hpp"
+#include "Layout/Flow.hpp"
 #include "Geometry/Box.hpp"
 #include "Geometry/SpaceOrigin.hpp"
 
@@ -203,13 +203,13 @@ namespace Unicorn::Xr
 			bool GetSpecifiedVisible() const;
 			void SetSpecifiedVisible(bool visible);
 
-			Flow::ContentFlow GetFlow() const;
-			virtual std::optional<Flow::ContentFlow> GetSpecifiedFlow() const;
+			Layout::Flow GetLayoutFlow() const;
+			virtual std::optional<Layout::Flow> GetSpecifiedLayoutFlow() const;
 
 			template <typename Func>
-			boost::signals2::connection AddFlowChangedHandler(Func &&func) { return mFlowChanged.connect(func); }
+			boost::signals2::connection AddLayoutFlowChangedHandler(Func &&func) { return mLayoutFlowChanged.connect(func); }
 			template <typename Func>
-			void RemoveFlowChangedHandler(Func &&func) { mFlowChanged.disconnect(func); }
+			void RemoveLayoutFlowChangedHandler(Func &&func) { mLayoutFlowChanged.disconnect(func); }
 
 			Geometry::Box GetGestureBoundingBox() const;
 
@@ -306,8 +306,17 @@ namespace Unicorn::Xr
 			void OnParentChanged(Entity *oldParent, Entity *newParent);
 			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) {}
 
-			void OnSpecifiedFlowChange(const std::optional<Flow::ContentFlow> &oldFlow, const std::optional<Flow::ContentFlow> &newFlow);
-			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) {}
+			void OnSpecifiedLayoutFlowChange
+			(
+				const std::optional<Layout::Flow> &oldLayoutFlow,
+				const std::optional<Layout::Flow> &newLayoutFlow
+			);
+
+			virtual void HandleLayoutFlowChanged
+			(
+				const Layout::Flow &oldLayoutFlow, const Layout::Flow &newLayoutFlow
+			)
+			{}
 
 			void SetGestureBoundingBox(const Geometry::Box &box);
 
@@ -331,7 +340,7 @@ namespace Unicorn::Xr
 			// Distinguish between Specified Visible and (Calculated) Visible.
 			boost::signals2::signal<void (bool, bool)> mVisibleChanged;
 
-			boost::signals2::signal<void (const Flow::ContentFlow &, const Flow::ContentFlow &)> mFlowChanged;
+			boost::signals2::signal<void (const Layout::Flow &, const Layout::Flow &)> mLayoutFlowChanged;
 			boost::signals2::signal<void (bool, bool)> mIsClippedChanged;
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxGestureChanged;
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxClipChanged;
@@ -377,7 +386,7 @@ namespace Unicorn::Xr
 			void UpdateSpace();
 
 			void OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newAbsolutePose);
-			void OnFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow);
+			void OnLayoutFlowChanged(const Layout::Flow &oldLayoutFlow, const Layout::Flow &newLayoutFlow);
 
 			virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);
 			virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);

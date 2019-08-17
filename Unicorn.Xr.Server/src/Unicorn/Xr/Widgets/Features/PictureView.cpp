@@ -27,7 +27,6 @@ using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Graphics;
 using namespace Unicorn::Xr::Reference;
@@ -68,13 +67,13 @@ PictureView::PictureView(const utf8 &name, const shared_ptr<Source<PicturePtr>> 
 	mOgreTus(nullptr),
 	mAlignmentSource
 	(
-		ContentAlignment
+		Layout::Alignment
 		(
-			ContentAlignmentMode::AutoLogical,
+			Layout::AlignmentMode::AutoLogical,
 			{{
-				ContentLinearPosition::Center,
-				ContentLinearPosition::Center,
-				ContentLinearPosition::Center
+				Layout::LinearAlignment::Center,
+				Layout::LinearAlignment::Center,
+				Layout::LinearAlignment::Center
 			}}
 		)
 	),
@@ -123,12 +122,12 @@ PictureView::~PictureView()
 	ClearOgre();
 }
 
-ContentAlignment PictureView::GetAlignment() const
+Layout::Alignment PictureView::GetAlignment() const
 {
 	return mAlignmentSource.GetValue();
 }
 
-void PictureView::SetAlignment(const ContentAlignment &alignment)
+void PictureView::SetAlignment(const Layout::Alignment &alignment)
 {
 	mAlignmentSource.SetValue(alignment);
 }
@@ -350,7 +349,7 @@ void PictureView::UpdateAlignmentAndScaleMode()
 		);
 
 		auto canvasSize = vec<double, 2>(XY(mCanvas->GetScale())) * si::meters;
-		auto alignmentHalf = GetAlignment().GetXYZ(GetFlow())/2;
+		auto alignmentHalf = GetAlignment().GetXYZ(GetLayoutFlow())/2;
 
 		// Crop
 		if (mOgreTus)

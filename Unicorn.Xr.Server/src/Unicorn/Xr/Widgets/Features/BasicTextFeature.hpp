@@ -5,8 +5,8 @@
 
 #include "TextFeature.hpp"
 #include "Unicorn/Xr/detail/MovableText.hpp"
-#include "Unicorn/Xr/Flow/ContentAlignment.hpp"
-#include "Unicorn/Xr/Flow/ContentDirection.hpp"
+#include "Unicorn/Xr/Layout/Alignment.hpp"
+#include "Unicorn/Xr/Layout/Direction.hpp"
 
 #include "Feature.hpp"
 
@@ -50,14 +50,14 @@ namespace Unicorn::Xr
 					virtual Utils::Text::any_text_iterator GetOffsetTextPosition
 					(
 						const Utils::Text::any_text_iterator &textPosition,
-						Flow::ContentDirection direction, Input::TextUnit unit
+						Layout::Direction direction, Input::TextUnit unit
 					) override;
 
 					virtual Geometry::Length GetFontSize(const Utils::Text::any_text_iterator &textPosition) const override;
-					virtual Flow::ContentFlow GetTextDirectionAt(const Utils::Text::any_text_iterator &textPosition) const override;
+					virtual Layout::Flow GetTextDirectionAt(const Utils::Text::any_text_iterator &textPosition) const override;
 
-					Flow::ContentAlignment GetAlignment() const;
-					void SetAlignment(const Flow::ContentAlignment &alignment);
+					Layout::Alignment GetAlignment() const;
+					void SetAlignment(const Layout::Alignment &alignment);
 
 					std::shared_ptr<Sources::Source<Geometry::Length>> GetCharacterHeightSource();
 					void SetCharacterHeightSource(const std::shared_ptr<Sources::Source<Geometry::Length>> &source);
@@ -65,9 +65,9 @@ namespace Unicorn::Xr
 					Geometry::Length GetCharacterHeight() const;
 					void SetCharacterHeight(Geometry::Length characterHeight);
 
-					Flow::ContentFlow GetSpecifiedTextFlow() const;
-					Flow::ContentFlow GetTextFlow() const;
-					void SetTextFlow(const Flow::ContentFlow &textFlow);
+					Layout::Flow GetSpecifiedTextFlow() const;
+					Layout::Flow GetTextFlow() const;
+					void SetTextFlow(const Layout::Flow &textFlow);
 
 					OverflowMode GetOverflowMode() const;
 					void SetOverflowMode(OverflowMode overflowMode);
@@ -82,9 +82,9 @@ namespace Unicorn::Xr
 					Ogre::SceneNode *mOgreInner;
 					std::unique_ptr<Xr::detail::MovableText> mOgreText;
 
-					Sources::WrapperSource<Flow::ContentAlignment> mAlignmentSource;
+					Sources::WrapperSource<Layout::Alignment> mAlignmentSource;
 					Sources::WrapperSource<Geometry::Length> mCharacterHeightSource;
-					Sources::WrapperSource<Flow::ContentFlow> mTextFlowSource;
+					Sources::WrapperSource<Layout::Flow> mTextFlowSource;
 					Sources::WrapperSource<OverflowMode> mOverflowModeSource;
 
 					void InitializeOgre();

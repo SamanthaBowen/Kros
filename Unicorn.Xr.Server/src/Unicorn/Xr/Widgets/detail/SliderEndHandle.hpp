@@ -3,13 +3,7 @@
 
 #include "SliderHandle.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace detail
+namespace Unicorn::Xr::Widgets::detail
 {
 	class SliderEndHandle :
 		public SliderHandle
@@ -30,14 +24,11 @@ namespace detail
 			double GetValueNocrash();
 			void SetValue(double value);
 
-			virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
+			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
 			virtual void HandleThemeChanged() override;
 
 			virtual void UpdateParts() override;
 	};
-}
-}
-}
 }
 
 #endif

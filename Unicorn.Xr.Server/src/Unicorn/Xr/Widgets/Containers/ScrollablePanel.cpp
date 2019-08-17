@@ -5,7 +5,6 @@ using namespace boost::qvm;
 
 using namespace Unicorn::Utils::Text;
 
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Containers::detail;

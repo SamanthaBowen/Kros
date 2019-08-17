@@ -6,7 +6,7 @@ using namespace std;
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Input;
 using namespace Unicorn::Aux::Input::Components;
-using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Input;
 
 KeyboardBehavior::KeyboardBehavior()
@@ -126,7 +126,7 @@ void KeyboardBehavior::AddEraseKey
 	Component<void> component,
 	utf8 englishName,
 	optional<utf8> symbolName,
-	ContentDirection direction
+	Layout::Direction direction
 )
 {
 	utf8 symbol = symbolName ? move(*symbolName) : englishName;
@@ -197,7 +197,7 @@ void KeyboardBehavior::AddCaretNavigationKey
 	Component<void> component,
 	Utils::Text::utf8 englishName,
 	std::optional<Utils::Text::utf8> symbolName,
-	ContentDirection flow,
+	Layout::Direction flow,
 	TextUnit unit
 )
 {
@@ -248,7 +248,7 @@ void KeyboardBehavior::AddNumCaretNavigationKey
 	Component<void> component,
 	utf8 value,
 	utf8 opEnglishName, utf8 opSymbol,
-	ContentDirection direction,
+	Layout::Direction direction,
 	TextUnit unit
 )
 {
@@ -274,7 +274,7 @@ void KeyboardBehavior::AddNumEraseKey
 	Component<void> component,
 	utf8 value,
 	utf8 opEnglishName, utf8 opSymbol,
-	ContentDirection direction
+	Layout::Direction direction
 )
 {
 	mKeys.emplace
@@ -324,9 +324,9 @@ namespace
 		const auto &caret = context.GetCaret();
 
 		context.CaretStopSelection();
-		context.CaretMove(caret->GetOffsetTextPosition(ContentDirection::PreviousLine, TextUnit::Document));
+		context.CaretMove(caret->GetOffsetTextPosition(Layout::Direction::PreviousLine, TextUnit::Document));
 		context.CaretStartSelection();
-		context.CaretMove(caret->GetOffsetTextPosition(ContentDirection::NextLine, TextUnit::Document));
+		context.CaretMove(caret->GetOffsetTextPosition(Layout::Direction::NextLine, TextUnit::Document));
 	}
 
 	void Copy(BasicTextInputMethod::Context &context)
@@ -376,10 +376,10 @@ void KeyboardBehavior::AddControlKey(Component<void> component)
 	KeyLevelCustomBehavior copy("Copy", "\u2398", &Copy);
 	KeyLevelCustomBehavior cut("Cut", "\u2702", &Cut);
 	KeyLevelCustomBehavior paste("Paste", "✓", &Paste);
-	KeyLevelMoveBehavior docBegin("Doc Begin", "\u21F1", ContentDirection::PreviousLine, TextUnit::Document, false);
-	KeyLevelMoveBehavior docBeginSelecting("Doc Begin", "\u21F1", ContentDirection::PreviousLine, TextUnit::Document, true);
-	KeyLevelMoveBehavior docEnd("Doc End", "\u21F2", ContentDirection::NextLine, TextUnit::Document, false);
-	KeyLevelMoveBehavior docEndSelecting("Doc End", "\u21F2", ContentDirection::NextLine, TextUnit::Document, true);
+	KeyLevelMoveBehavior docBegin("Doc Begin", "\u21F1", Layout::Direction::PreviousLine, TextUnit::Document, false);
+	KeyLevelMoveBehavior docBeginSelecting("Doc Begin", "\u21F1", Layout::Direction::PreviousLine, TextUnit::Document, true);
+	KeyLevelMoveBehavior docEnd("Doc End", "\u21F2", Layout::Direction::NextLine, TextUnit::Document, false);
+	KeyLevelMoveBehavior docEndSelecting("Doc End", "\u21F2", Layout::Direction::NextLine, TextUnit::Document, true);
 
 	// TODO: This is also where Undo and Redo would be. As proper EditInputMethod Actions.
 

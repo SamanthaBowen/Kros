@@ -1,7 +1,5 @@
 #include "EmailPanel.hpp"
 
-#include "Unicorn/Xr/Flow/ContentDirection.hpp"
-
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
 
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
@@ -16,7 +14,6 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
@@ -30,12 +27,12 @@ EmailPanel::EmailPanel() :
 	LinearPanel("Email Panel")
 {
 	SetAllowUserArrangement(false);
-	SetGravity(ContentLinearPosition::Start);
+	SetGravity(Layout::LinearAlignment::Start);
 
 	{
 		auto toL = make_unique<Label>("To Label", "To");
-		toL->SetAlignment(ContentAlignment::TextStart);
-		AddWidget(move(toL), ContentAlignment::TextStart);
+		toL->SetAlignment(Layout::Alignment::TextStart);
+		AddWidget(move(toL), Layout::Alignment::TextStart);
 	}
 
 	{
@@ -45,37 +42,37 @@ EmailPanel::EmailPanel() :
 
 	{
 		auto ccL = make_unique<Label>("Cc Label", "Cc");
-		ccL->SetAlignment(ContentAlignment::TextStart);
-		AddWidget(move(ccL), ContentAlignment::TextStart);
+		ccL->SetAlignment(Layout::Alignment::TextStart);
+		AddWidget(move(ccL), Layout::Alignment::TextStart);
 	}
 
 	auto ccF = make_shared<TextLineField>("Cc Field", "");
 	AddWidget(ccF);
 
 	auto bccL = make_shared<Label>("Bcc Label", "Bcc");
-	bccL->SetAlignment(ContentAlignment::TextStart);
-	AddWidget(bccL, ContentAlignment::TextStart);
+	bccL->SetAlignment(Layout::Alignment::TextStart);
+	AddWidget(bccL, Layout::Alignment::TextStart);
 
 	auto bccF = make_shared<TextLineField>("Bcc Field", "");
 	AddWidget(bccF);
 
 	auto fromL = make_shared<Label>("From Label", "From");
-	fromL->SetAlignment(ContentAlignment::TextStart);
-	AddWidget(fromL, ContentAlignment::TextStart);
+	fromL->SetAlignment(Layout::Alignment::TextStart);
+	AddWidget(fromL, Layout::Alignment::TextStart);
 
 	auto fromF = make_shared<TextLineField>("From Field", "");
 	AddWidget(fromF);
 
 	auto subjectL = make_shared<Label>("Subject Label", "Subject");
-	subjectL->SetAlignment(ContentAlignment::TextStart);
-	AddWidget(subjectL, ContentAlignment::TextStart);
+	subjectL->SetAlignment(Layout::Alignment::TextStart);
+	AddWidget(subjectL, Layout::Alignment::TextStart);
 
 	auto subjectF = make_shared<TextLineField>("Subject Field", "Unicorn Media Published!");
 	AddWidget(subjectF);
 
 	auto contentL = make_shared<Label>("Content Label", "Content");
-	contentL->SetAlignment(ContentAlignment::TextStart);
-	AddWidget(contentL, ContentAlignment::TextStart);
+	contentL->SetAlignment(Layout::Alignment::TextStart);
+	AddWidget(contentL, Layout::Alignment::TextStart);
 
 	auto contentF = make_shared<TextField>("Content Field", "");
 	AddWidget(contentF, LinearPanel::AlongSizeMode::Max);

@@ -2,14 +2,10 @@
 #define Unicorn_Xr_Widgets_detail_SliderTrackTick_hpp
 
 #include "Unicorn/Xr/detail/Parts/Plane.hpp"
-#include "Unicorn/Xr/Flow/ContentOrientation.hpp"
+#include "Unicorn/Xr/Layout/Axis.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
+namespace Unicorn::Xr::Widgets
 {
 	class SliderBase;
 
@@ -28,19 +24,19 @@ namespace Widgets
 
 			public:
 				SliderTrackTick();
-				explicit SliderTrackTick(Flow::ContentAxis axis);
+				explicit SliderTrackTick(Layout::Axis axis);
 
 				// TODO: virtual bool GetPokeTargetable() const override;
 
-				Flow::ContentAxis GetFlowAxis() const;
-				void SetFlowAxis(Flow::ContentAxis axis);
+				Layout::Axis GetAxis() const;
+				void SetAxis(Layout::Axis axis);
 
 				Geometry::Length GetWidth() const;
 				void SetWidth(Geometry::Length width);
 			private:
 				// TODO: boost::signals2::signal<void (const std::shared_ptr<Gestures::Poke> &poke)> mPokeStarted;
 
-				Flow::ContentAxis mAxis;
+				Layout::Axis mAxis;
 				Geometry::Length mWidth;
 				std::unique_ptr<Xr::detail::Parts::Plane> mTop;
 				std::unique_ptr<Xr::detail::Parts::Plane> mTopLeft;
@@ -50,14 +46,12 @@ namespace Widgets
 				std::unique_ptr<Xr::detail::Parts::Plane> mBottomRight;
 				std::unique_ptr<Xr::detail::Parts::Plane> mBottom;
 
-				virtual void HandleFlowChanged(const Flow::ContentFlow &oldFlow, const Flow::ContentFlow &newFlow) override;
+				virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
 
 				// TODO: virtual void HandlePokeStarted(const std::shared_ptr<Gestures::Poke> &poke) override;
 				void UpdateParts();
 		};
 	}
-}
-}
 }
 
 #endif

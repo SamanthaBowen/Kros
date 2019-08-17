@@ -18,7 +18,7 @@ using namespace boost::qvm;
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
-using namespace Unicorn::Xr::Flow;
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets::detail;
@@ -39,7 +39,7 @@ ScalarSlider::ScalarSlider(const utf8 &name) :
 }
 
 ScalarSlider::ScalarSlider(const utf8 &name, const shared_ptr<Source<double>> &source) :
-	ScalarSlider(name, source, ContentDirection::Next)
+	ScalarSlider(name, source, Layout::Direction::Next)
 {
 }
 
@@ -54,7 +54,7 @@ ScalarSlider::ScalarSlider
 (
 	const utf8 &name,
 	const shared_ptr<Source<double>> &source,
-	ContentDirection direction
+	Layout::Direction direction
 ) :
 	WrapperFeature(name, source, direction),
 	mHandle
@@ -118,22 +118,22 @@ ScalarSlider::ScalarSlider
 	*/
 }
 
-ContentDirection ScalarSlider::GetDirection() const
+Layout::Direction ScalarSlider::GetDirection() const
 {
 	return mInnerWidget->GetDirection();
 }
 
-void ScalarSlider::SetDirection(const ContentDirection &direction)
+void ScalarSlider::SetDirection(const Layout::Direction &direction)
 {
 	mInnerWidget->SetDirection(direction);
 }
 
-shared_ptr<Source<ContentDirection>> ScalarSlider::GetDirectionSource() const
+shared_ptr<Source<Layout::Direction>> ScalarSlider::GetDirectionSource() const
 {
 	return mInnerWidget->GetDirectionSource();
 }
 
-void ScalarSlider::SetDirectionSource(const shared_ptr<Source<ContentDirection>> &directionSource)
+void ScalarSlider::SetDirectionSource(const shared_ptr<Source<Layout::Direction>> &directionSource)
 {
 	mInnerWidget->SetDirectionSource(directionSource);
 }
@@ -212,3 +212,29 @@ void ScalarSlider::HandleSegmentPoked(const shared_ptr<SliderTrackSegment> &segm
 	mHandle->SetPosition(position);
 }
 */
+
+template <typename V, typename E>
+E ScalarSlider::Pa(const V &vec) const
+{
+	switch (GetDirection().GetOrientation(GetLayoutFlow()))
+	{
+		case Layout::Orientation::Horizontal:
+		case Layout::Orientation::Auto:
+			return boost::qvm::X(vec);
+		case Layout::Orientation::Vertical:
+			return boost::qvm::Y(vec);
+	}
+}
+
+template <typename V, typename E>
+E &ScalarSlider::Pa(V &vec) const
+{
+	switch (GetDirection().GetOrientation(GetLayoutFlow()))
+	{
+		case Layout::Orientation::Horizontal:
+		case Layout::Orientation::Auto:
+			return boost::qvm::X(vec);
+		case Layout::Orientation::Vertical:
+			return boost::qvm::Y(vec);
+	}
+}

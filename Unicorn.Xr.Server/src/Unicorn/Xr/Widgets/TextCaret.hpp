@@ -10,8 +10,8 @@
 #include <Unicorn/Utils/Text/any_text_iterator.hpp>
 
 #include "Unicorn/Xr/detail/Parts/Cube.hpp"
-#include "Unicorn/Xr/Flow/ContentDirection.hpp"
 #include "Unicorn/Xr/Input/TextUnit.hpp"
+#include "Unicorn/Xr/Layout/Direction.hpp"
 
 #include "Widget.hpp"
 
@@ -69,7 +69,7 @@ namespace Unicorn::Xr
 
 				Utils::Text::any_text_iterator GetOffsetTextPosition
 				(
-					Flow::ContentDirection direction,
+					Layout::Direction direction,
 					Input::TextUnit unit = Input::TextUnit::Character
 				) const;
 
@@ -80,11 +80,11 @@ namespace Unicorn::Xr
 
 				void MoveTo(const boost::qvm::vec<Geometry::Length, 3> &spacePosition);
 				void MoveTo(const Utils::Text::any_text_iterator &textPosition);
-				void Move(Flow::ContentDirection direction, Input::TextUnit unit = Input::TextUnit::Character);
+				void Move(Layout::Direction direction, Input::TextUnit unit = Input::TextUnit::Character);
 				void Offset(Utils::Text::segment_type segmentType, ssize_t amount);
 				void Align(Utils::Text::segment_type segmentType);
 				void Erase(const Utils::Text::any_text_iterator &textPosition);
-				void Erase(Flow::ContentDirection direction, Input::TextUnit unit = Input::TextUnit::Character);
+				void Erase(Layout::Direction direction, Input::TextUnit unit = Input::TextUnit::Character);
 				void Insert(const Utils::Text::any_text &text);
 
 				TextSelection *GetAttachedSelection();

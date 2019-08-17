@@ -7,7 +7,6 @@
 using namespace std;
 using namespace Unicorn::Utils::Text;
 
-using namespace Unicorn::Xr::Flow;
 using namespace Unicorn::Xr::Widgets;
 
 TextSelection::TextSelection(TextCaret *caret0, TextCaret *caret1) :
@@ -233,7 +232,7 @@ void TextSelection::SetSpan(TextSelectionSpan *span, const any_text_iterator &it
 
 	switch (text->GetTextDirectionAt(iter0).Orientation)
 	{
-		case ContentOrientation::Vertical:
+		case Layout::Orientation::Vertical:
 			span->SetSize
 			(
 				text->GetFontSize(iter0),

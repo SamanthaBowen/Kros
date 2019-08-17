@@ -5,8 +5,6 @@
 
 #include "BasicTextFeature.hpp"
 #include "Unicorn/Xr/detail/MovableText.hpp"
-#include "Unicorn/Xr/Flow/ContentAlignment.hpp"
-#include "Unicorn/Xr/Flow/ContentDirection.hpp"
 
 #include "Feature.hpp"
 

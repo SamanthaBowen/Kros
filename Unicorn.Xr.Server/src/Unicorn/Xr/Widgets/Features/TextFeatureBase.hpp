@@ -9,13 +9,9 @@
 #include <Unicorn/Utils/Text/any_text_iterator.hpp>
 
 #include "Feature.hpp"
-#include "Unicorn/Xr/Flow/ContentFlow.hpp"
+#include "Unicorn/Xr/Layout/Flow.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
+namespace Unicorn::Xr::Widgets
 {
 	class TextCaret;
 	class TextSelection;
@@ -41,13 +37,13 @@ namespace Widgets
 				virtual Utils::Text::any_text_iterator GetOffsetTextPosition
 				(
 					const Utils::Text::any_text_iterator &textPosition,
-					Flow::ContentDirection direction, Input::TextUnit unit
+					Layout::Direction direction, Input::TextUnit unit
 				) = 0;
 
 				// TODO: Document that this is horizontal text height and vertical text width.
 				virtual Geometry::Length GetFontSize(const Utils::Text::any_text_iterator &textPosition) const = 0;
 
-				virtual Flow::ContentFlow GetTextDirectionAt(const Utils::Text::any_text_iterator &textPosition) const = 0;
+				virtual Layout::Flow GetTextDirectionAt(const Utils::Text::any_text_iterator &textPosition) const = 0;
 
 				virtual Utils::Text::any_text Substring(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) const = 0;
 				virtual void Insert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) = 0;
@@ -64,8 +60,6 @@ namespace Widgets
 				virtual void RemoveSelection(TextSelection *selection) = 0;
 		};
 	}
-}
-}
 }
 
 #endif

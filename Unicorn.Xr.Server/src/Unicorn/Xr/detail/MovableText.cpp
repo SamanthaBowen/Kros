@@ -24,8 +24,7 @@ MovableText::MovableText() :
 	mMultiline(true),
 	mLineCount(0),
 	mMaxWidth(0),
-	mMaxHeight(0),
-	mNonspacesCount()
+	mMaxHeight(0)
 {
 	mMaterial.reset();
 }
@@ -148,10 +147,10 @@ void MovableText::SetFontAndMaterial(const FontPtr &font, const MaterialPtr &mat
 
 	mNeedsUpdate = true;
 
-	UpdateTextInfo();
+	UpdateShapedText();
 
 	if (!mRenderOp.vertexData)
-		WriteLogicial(mText);
+		Draw();
 }
 
 void MovableText::SetCharacterHeight(Real characterHeight)
@@ -164,10 +163,10 @@ void MovableText::SetCharacterHeight(Real characterHeight)
 	// HACK: This fixes a bug with text being out of alignment when character height changes, but this may be excessive.
 	if (mFont)
 	{
-		UpdateTextInfo();
+		UpdateShapedText();
 
 		if (!mRenderOp.vertexData)
-			WriteLogicial(mText);
+			Draw();
 	}
 }
 
@@ -209,10 +208,10 @@ void MovableText::SetText(const std::u32string &textUtf32)
 
 	if (mFont)
 	{
-		UpdateTextInfo();
+		UpdateShapedText();
 
 		if (!mRenderOp.vertexData)
-			WriteLogicial(mText);
+			Draw();
 	}
 }
 
@@ -223,17 +222,17 @@ void MovableText::SetText(std::u32string &&textUtf32)
 
 	if (mFont)
 	{
-		UpdateTextInfo();
+		UpdateShapedText();
 
 		if (!mRenderOp.vertexData)
-			WriteLogicial(mText);
+			Draw();
 	}
 }
 
 void MovableText::getRenderOperation(Ogre::RenderOperation& op)
 {
 	if (mNeedsUpdate)
-		WriteLogicial(mText);
+		Draw();
 
 	return SimpleRenderable::getRenderOperation(op);
 }
@@ -256,115 +255,67 @@ Ogre::Real MovableText::getBoundingRadius() const
 	return Ogre::Vector3(x, y, z).length();
 }
 
-void MovableText::WriteLogicial(const u32string &text)
-{
-	// TODO: Support RTL stuff.
-	WriteLtrVisual(text);
-}
-
-namespace
-{
-	bool isspace(char32_t ucp)
-	{
-		switch (ucp)
-		{
-			case U' ':
-			case U'\t':
-			case U'\n':
-			case U'\r':
-				return true;
-			default:
-				return false;
-		}
-	}
-}
-
-// TODO: We should not need this function.
-void MovableText::UpdateTextInfo()
-{
-	// TODO: Support RTL stuff.
-	const u32string &text = mText;
-
-	mLineCount = 1;
-	mMaxWidth = 0;
-	mNonspacesCount = 0;
-
-	Ogre::Real currentWidth = 0;
-
-	if (mMultiline)
-	{
-		for (auto ucp : text)
-		{
-			if (!isspace(ucp))
-				++mNonspacesCount;
-
-			if (ucp == U'\n')
-			{
-				mMaxWidth = max(mMaxWidth, currentWidth);
-				currentWidth = 0;
-				++mLineCount;
-			}
-			else
-				currentWidth += mGlyphSet.GetGlyphByCodepoint(ucp).Size.x;
-		}
-	}
-	else
-	{
-		for (auto ucp : text)
-		{
-			if (!isspace(ucp) || (ucp == U'\n'))
-				++mNonspacesCount;
-
-			currentWidth += mGlyphSet.GetGlyphByCodepoint(ucp).Size.x;
-		}
-	}
-
-	mMaxWidth = max(mMaxWidth, currentWidth);
-
-	Ogre::Real lineHeight = mCharacterHeight * mLineHeightRatio;
-	mMaxHeight = mCharacterHeight + (mLineCount - 1)*lineHeight;
-}
-
 void MovableText::UpdateShapedText()
 {
 	mShapedTextLines.clear();
 
 	if (mMultiline)
 	{
-		auto textPosition = mText.begin();
+		const auto textEnd = mText.end();
 
-		for (size_t line = 0; line < mLineCount; ++line)
+		mLineCount = textEnd.get_line_index() + 1;
+
+		for (auto lineStart = mText.begin(); lineStart < textEnd; lineStart.offset(segment_type::Line))
 		{
-			const auto lineStart = textPosition;
-			textPosition.offset(segment_type::Line);
+			auto lineEnd = lineStart;
+			lineEnd.offset(segment_type::Line);
+			auto &shapedLine = mShapedTextLines.emplace_back(lineStart, lineEnd);
 
-			auto &shapedLine = mShapedTextLines.emplace_back(lineStart, textPosition);
-
-			for (auto cpPosition = lineStart; cpPosition < textPosition; cpPosition.offset(segment_type::CodePoint))
+			for (auto cpPosition = lineStart; cpPosition < lineEnd; cpPosition.offset(segment_type::CodePoint))
 			{
-				const auto &glyph = mGlyphSet.GetGlyphByCodepoint(cpPosition.get_codepoint());
+				// Don't append a glyph for new line codepoints when in multiline mode.
+				if (cpPosition.get_codepoint() != U'\n')
+				{
+					const auto &glyph = mGlyphSet.GetGlyphByCodepoint(cpPosition.get_codepoint());
 
-				shapedLine.AppendGlyph
-				(
-					cpPosition,
-					glyph,
-					{ 0.0, 0.0 },
-					{ glyph.Size.x, 0.0 }
-				);
+					shapedLine.AppendGlyph
+					(
+						cpPosition,
+						glyph,
+						{ 0.0, 0.0 },
+						{ glyph.Size.x, 0.0 }
+					);
+				}
 			}
 		}
 	}
 	else
 	{
-		const auto begin = mText.begin();
-		const auto end = mText.end();
-		auto &shapedLine = mShapedTextLines.emplace_back(begin, end);
+		mLineCount = 1;
+		ShapeTextLine(mShapedTextLines.emplace_back(mText.begin(), mText.end()));
+	}
 
-		for (auto cpPosition = begin; cpPosition < end; cpPosition.offset(segment_type::CodePoint))
+	mMaxWidth = 0;
+
+	for (const auto shapedLine : mShapedTextLines)
+		mMaxWidth = max(mMaxWidth, shapedLine.GetRectangle().width());
+
+	Ogre::Real lineHeight = mCharacterHeight * mLineHeightRatio;
+	mMaxHeight = mCharacterHeight + (mLineCount - 1)*lineHeight;
+}
+
+void MovableText::ShapeTextLine(detail::Text::ShapedTextRun &shapedTextLine)
+{
+	const auto &textRange = shapedTextLine.GetTextRange();
+
+	for (auto cpPosition = textRange.first; cpPosition < textRange.second; cpPosition.offset(segment_type::CodePoint))
+	{
+		// Don't append a glyph for new line codepoints when in multiline mode.
+		if (!((cpPosition.get_codepoint() == U'\n') and mMultiline))
 		{
 			const auto &glyph = mGlyphSet.GetGlyphByCodepoint(cpPosition.get_codepoint());
 
-			shapedLine.AppendGlyph
+			shapedTextLine.AppendGlyph
 			(
 				cpPosition,
 				glyph,
@@ -375,10 +326,8 @@ void MovableText::UpdateShapedText()
 	}
 }
 
-void MovableText::WriteLtrVisual(const u32string &text)
+void MovableText::Draw()
 {
-	UpdateShapedText();
-
 	if (mRenderOp.vertexData)
 	{
 		delete mRenderOp.vertexData;
@@ -407,10 +356,15 @@ void MovableText::WriteLtrVisual(const u32string &text)
 
 	setBoundingBox(AxisAlignedBox(Vector3(left, top - mMaxHeight, 0), Vector3(left + mMaxWidth, top, 0)));
 
-	if (mNonspacesCount > 0)
+	size_t visibleGlyphCount = 0;
+
+	for (const auto &shapedLine : mShapedTextLines)
+		visibleGlyphCount += shapedLine.GetVisibleGlyphCount();
+
+	if (visibleGlyphCount > 0)
 	{
 		// TODO: Count visible glyphs.
-		mRenderOp.vertexData->vertexCount = mNonspacesCount * (mDoubleSided ? 12 : 6);
+		mRenderOp.vertexData->vertexCount = visibleGlyphCount * (mDoubleSided ? 12 : 6);
 
 		HardwareVertexBufferSharedPtr buffer =
 			HardwareBufferManager::getSingleton().createVertexBuffer
@@ -424,48 +378,17 @@ void MovableText::WriteLtrVisual(const u32string &text)
 		void *buf = static_cast<void*>(buffer->lock(HardwareBuffer::HBL_DISCARD));
 
 		Ogre::Real lineHeight = mCharacterHeight * mLineHeightRatio;
-
-		size_t lineStart = 0;
 		Ogre::Real lineTop = top;
 
-		if (mMultiline)
+		for (size_t lineIndex = 0; lineIndex < mShapedTextLines.size(); ++lineIndex)
 		{
-			for (size_t lineIndex = 0; lineIndex < mLineCount; ++lineIndex)
-			{
-				const auto &shapedLine = mShapedTextLines[lineIndex];
-				Ogre::Real lineWidth = shapedLine.GetRectangle().width();
-				size_t lineLength = 0;
-
-				for (size_t i = lineStart; i < text.length(); ++i)
-				{
-					auto ucp = text[i];
-
-					if (ucp == U'\n')
-						break;
-					else
-					{
-						lineWidth += mGlyphSet.GetGlyphByCodepoint(ucp).Size.x;
-						++lineLength;
-					}
-				}
-
-				Ogre::Vector3 lineLeft = Vector3((-0.5 - mAlignment.x/2) * lineWidth, lineTop, 0);
-
-				DrawShapedText(shapedLine, buf, lineLeft);
-
-				// Add length and length of '\n'.
-				lineStart += lineLength + 1;
-				lineTop -= lineHeight;
-			}
-		}
-		else
-		{
-			const auto &shapedLine = mShapedTextLines.at(0);
+			const auto &shapedLine = mShapedTextLines[lineIndex];
 			Ogre::Real lineWidth = shapedLine.GetRectangle().width();
-
 			Ogre::Vector3 lineLeft = Vector3((-0.5 - mAlignment.x/2) * lineWidth, lineTop, 0);
 
 			DrawShapedText(shapedLine, buf, lineLeft);
+
+			lineTop -= lineHeight;
 		}
 
 		buffer->unlock();
@@ -489,7 +412,7 @@ void MovableText::DrawShapedText(const ShapedTextRun &shapedText, void *&buf, Ve
 	{
 		const auto position = glyphPlacement.GetPosition();
 		const auto offset = glyphPlacement.GetOffset();
-		const Vector3 glyphLeft = Vector3(position.x + offset.x, position.y + offset.y, 0.0);
+		const Vector3 glyphLeft = left + Vector3(position.x + offset.x, position.y + offset.y, 0.0);
 
 		const auto glyph = glyphPlacement.GetGlyph();
 

@@ -14,9 +14,27 @@ ShapedTextRun::ShapedTextRun(utf32::text_iterator begin, utf32::text_iterator en
 {
 }
 
+const pair<utf32::text_iterator, utf32::text_iterator> &ShapedTextRun::GetTextRange() const
+{
+	return mText;
+}
+
 const vector<GlyphPlacement> &ShapedTextRun::GetGlyphs() const
 {
 	return mGlyphs;
+}
+
+size_t ShapedTextRun::GetVisibleGlyphCount() const
+{
+	size_t visibleGlyphCount = 0;
+
+	for (const auto &glyph : mGlyphs)
+	{
+		if (glyph.GetGlyph().GetIsVisible())
+			++visibleGlyphCount;
+	}
+
+	return visibleGlyphCount;
 }
 
 size_t ShapedTextRun::GetCharacterGlyphIndex(const utf32::text_iterator &textPosition) const

@@ -61,14 +61,11 @@ namespace Unicorn::Xr::detail
 			size_t mLineCount;
 			Ogre::Real mMaxWidth;
 			Ogre::Real mMaxHeight;
-			size_t mNonspacesCount;
-
-			void UpdateTextInfo();
 
 			void UpdateShapedText();
+			void ShapeTextLine(detail::Text::ShapedTextRun &shapedTextLine);
 
-			void WriteLogicial(const std::u32string &text);
-			void WriteLtrVisual(const std::u32string &text);
+			void Draw();
 			void DrawShapedText(const detail::Text::ShapedTextRun &shapedText, void *&buf, Ogre::Vector3 left);
 	};
 }

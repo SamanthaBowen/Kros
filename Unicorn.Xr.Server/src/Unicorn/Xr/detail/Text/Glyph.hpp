@@ -7,6 +7,23 @@
 
 namespace Unicorn::Xr::detail::Text
 {
+	namespace detail
+	{
+		inline bool isspace(char32_t ucp)
+		{
+			switch (ucp)
+			{
+				case U' ':
+				case U'\t':
+				case U'\n':
+				case U'\r':
+					return true;
+				default:
+					return false;
+			}
+		}
+	}
+
 	struct Glyph
 	{
 		uint32_t Index;
@@ -18,7 +35,7 @@ namespace Unicorn::Xr::detail::Text
 
 	inline bool Glyph::GetIsVisible() const
 	{
-		return !isspace(char32_t(Index)) or (char32_t(Index) == U'\n');
+		return !detail::isspace(char32_t(Index)) or (char32_t(Index) == U'\n');
 	}
 }
 

@@ -34,7 +34,7 @@ FpsSign::FpsSign(SimulatorViewer *viewer) :
 					"            FPS: " + std::to_string(viewer->GetAverageFps()) + "\n"
 					"AR Possible FPS: " + std::to_string(viewer->GetArPossibleFps()) + "\n"
 					"  AR Actual FPS: " + std::to_string(viewer->GetArActualFps()) + "\n"
-					"    AR Latency : " + std::to_string(viewer->GetArLatency()/si::seconds) + " s";
+					"     AR Latency: " + std::to_string(viewer->GetArLatency()/si::seconds) + " s";
 			},
 			nullptr
 		)

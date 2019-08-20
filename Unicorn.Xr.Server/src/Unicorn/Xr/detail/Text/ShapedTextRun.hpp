@@ -19,7 +19,9 @@ namespace Unicorn::Xr::detail::Text
 		public:
 			ShapedTextRun(Utils::Text::utf32::text_iterator begin, Utils::Text::utf32::text_iterator end);
 
+			const std::pair<Utils::Text::utf32::text_iterator, Utils::Text::utf32::text_iterator> &GetTextRange() const;
 			const std::vector<GlyphPlacement> &GetGlyphs() const;
+			size_t GetVisibleGlyphCount() const;
 			Ogre::Vector2 GetCaretPosition(const Utils::Text::utf32::text_iterator &textPosition) const;
 			Ogre::RealRect GetRectangle() const;
 

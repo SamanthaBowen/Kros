@@ -54,8 +54,8 @@ namespace Unicorn::Utils::Text
 					size_t hash_code() const;
 
 					char32_t get_codepoint() const;
-					utf8 get_character() const;
-					utf8 get_line() const;
+					utf8_view get_character() const;
+					utf8_view get_line() const;
 
 					text_iterator &offset(segment_type type, ssize_t amount);
 					text_iterator &align(segment_type type);
@@ -143,8 +143,8 @@ namespace Unicorn::Utils::Text
 					size_t hash_code() const;
 
 					char32_t get_codepoint() const;
-					utf16 get_character() const;
-					utf16 get_line() const;
+					utf16_view get_character() const;
+					utf16_view get_line() const;
 
 					text_iterator &offset(segment_type type, ssize_t amount);
 					text_iterator &align(segment_type type);
@@ -223,6 +223,8 @@ namespace Unicorn::Utils::Text
 				friend class utf32;
 
 				public:
+					text_iterator();
+
 					bool operator ==(const text_iterator &rhs) const;
 					bool operator !=(const text_iterator &rhs) const;
 					bool operator <(const text_iterator &rhs) const;
@@ -230,11 +232,14 @@ namespace Unicorn::Utils::Text
 
 					size_t hash_code() const;
 
+					// TODO: text_distance type? utf*_view.get_count(segment_type)?
+					size_t get_distance(const text_iterator &rhs, segment_type type) const;
+					bool is_aligned(segment_type type) const;
 					char32_t get_codepoint() const;
-					utf32 get_character() const;
-					utf32 get_line() const;
+					utf32_view get_character() const;
+					utf32_view get_line() const;
 
-					text_iterator &offset(segment_type type, ssize_t amount);
+					text_iterator &offset(segment_type type, ssize_t amount = 1);
 					text_iterator &align(segment_type type);
 
 					size_t get_codeunit_index() const;
@@ -288,6 +293,12 @@ namespace Unicorn::Utils::Text
 			text_iterator insert(const text_iterator &itr, const utf32 &text);
 			text_iterator erase(const text_iterator &first, const text_iterator &last);
 	};
+
+	inline utf32::text_iterator::text_iterator() :
+		mStr(nullptr),
+		mCodeUnitIndex()
+	{
+	}
 
 	inline utf8 operator +(const utf8 &lhs, utf8_view rhs)
 	{

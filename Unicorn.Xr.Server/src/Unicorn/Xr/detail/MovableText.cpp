@@ -7,11 +7,13 @@
 #include <OgreRoot.h>
 #include <OgreTechnique.h>
 
+#include "Text/GlyphPlacement.hpp"
+
 using namespace std;
-
 using namespace Ogre;
-
+using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Text;
 
 MovableText::MovableText() :
 	mNeedsUpdate(false),
@@ -46,12 +48,12 @@ Ogre::Vector3 MovableText::GetCaretPosition(size_t line, size_t lineChar, const 
 	Ogre::Real leftOffset = 0;
 
 	for (size_t i = 0; i < lineChar; ++i)
-		leftOffset += GetCharacterWidthImpl(lineText[i]);
+		leftOffset += mGlyphSet.GetGlyphByCodepoint(lineText[i]).Size.x;
 
 	Ogre::Real lineWidth = leftOffset;
 
 	for (size_t i = lineChar; i < lineText.size(); ++i)
-		lineWidth += GetCharacterWidthImpl(lineText[i]);
+		lineWidth += mGlyphSet.GetGlyphByCodepoint(lineText[i]).Size.x;
 
 	Ogre::Real top = (0.5 - mAlignment.y/2) * mMaxHeight;
 	Ogre::Real left = (-0.5 - mAlignment.x/2) * lineWidth;
@@ -81,26 +83,26 @@ pair<size_t, size_t> MovableText::GetCaretLineAndLineChar(const Ogre::Vector3 &p
 
 		if (mMultiline)
 		{
-			for (size_t i = lineStart; i < mTextUtf32.length(); ++i)
+			for (size_t i = lineStart; i < mText.length(segment_type::CodeUnit); ++i)
 			{
-				const auto ucp = mTextUtf32[i];
+				const auto ucp = mText[i];
 
 				if (ucp == U'\n')
 					break;
 				else
 				{
-					lineWidth += GetCharacterWidthImpl(ucp);
+					lineWidth += mGlyphSet.GetGlyphByCodepoint(ucp).Size.x;
 					++lineLength;
 				}
 			}
 		}
 		else
 		{
-			for (size_t i = lineStart; i < mTextUtf32.length(); ++i)
+			for (size_t i = lineStart; i < mText.length(segment_type::CodeUnit); ++i)
 			{
-				const auto ucp = mTextUtf32[i];
+				const auto ucp = mText[i];
 
-				lineWidth += GetCharacterWidthImpl(ucp);
+				lineWidth += mGlyphSet.GetGlyphByCodepoint(ucp).Size.x;
 				++lineLength;
 			}
 		}
@@ -108,13 +110,13 @@ pair<size_t, size_t> MovableText::GetCaretLineAndLineChar(const Ogre::Vector3 &p
 		if (lineTop - mCharacterHeight - (mCharacterHeight * (mLineHeightRatio - 1))/2 < position.y || line == mLineCount - 1)
 		{
 			Ogre::Vector3 lineLeft = Vector3((-0.5 - mAlignment.x/2) * lineWidth, lineTop, 0);
-			const auto lineText = u32string_view(mTextUtf32.data() + lineStart, lineLength);
+			const auto lineText = u32string_view(mText.data() + lineStart, lineLength);
 
 			for (size_t lineChar = 0; lineChar < lineText.size(); ++lineChar)
 			{
 				const auto current = lineText[lineChar];
 
-				Ogre::Real charWidth = GetCharacterWidthImpl(current);
+				Ogre::Real charWidth = mGlyphSet.GetGlyphByCodepoint(current).Size.x;
 
 				if (position.x < lineLeft.x + charWidth/2)
 					return make_pair(line, lineChar);
@@ -141,6 +143,7 @@ bool MovableText::GetMutliline() const
 void MovableText::SetFontAndMaterial(const FontPtr &font, const MaterialPtr &material)
 {
 	mFont = font;
+	mGlyphSet.SetFont(mFont);
 	mMaterial = material;
 
 	mNeedsUpdate = true;
@@ -148,12 +151,14 @@ void MovableText::SetFontAndMaterial(const FontPtr &font, const MaterialPtr &mat
 	UpdateTextInfo();
 
 	if (!mRenderOp.vertexData)
-		WriteLogicial(mTextUtf32);
+		WriteLogicial(mText);
 }
 
 void MovableText::SetCharacterHeight(Real characterHeight)
 {
 	mCharacterHeight = characterHeight;
+	mGlyphSet.SetCharacterHeight(characterHeight);
+
 	mNeedsUpdate = true;
 
 	// HACK: This fixes a bug with text being out of alignment when character height changes, but this may be excessive.
@@ -162,7 +167,7 @@ void MovableText::SetCharacterHeight(Real characterHeight)
 		UpdateTextInfo();
 
 		if (!mRenderOp.vertexData)
-			WriteLogicial(mTextUtf32);
+			WriteLogicial(mText);
 	}
 }
 
@@ -199,7 +204,7 @@ void MovableText::SetMultiline(bool multiline)
 
 void MovableText::SetText(const std::u32string &textUtf32)
 {
-	mTextUtf32 = textUtf32;
+	mText = textUtf32;
 	mNeedsUpdate = true;
 
 	if (mFont)
@@ -207,13 +212,13 @@ void MovableText::SetText(const std::u32string &textUtf32)
 		UpdateTextInfo();
 
 		if (!mRenderOp.vertexData)
-			WriteLogicial(mTextUtf32);
+			WriteLogicial(mText);
 	}
 }
 
 void MovableText::SetText(std::u32string &&textUtf32)
 {
-	mTextUtf32 = std::move(textUtf32);
+	mText = move(textUtf32);
 	mNeedsUpdate = true;
 
 	if (mFont)
@@ -221,14 +226,14 @@ void MovableText::SetText(std::u32string &&textUtf32)
 		UpdateTextInfo();
 
 		if (!mRenderOp.vertexData)
-			WriteLogicial(mTextUtf32);
+			WriteLogicial(mText);
 	}
 }
 
 void MovableText::getRenderOperation(Ogre::RenderOperation& op)
 {
 	if (mNeedsUpdate)
-		WriteLogicial(mTextUtf32);
+		WriteLogicial(mText);
 
 	return SimpleRenderable::getRenderOperation(op);
 }
@@ -249,27 +254,6 @@ Ogre::Real MovableText::getBoundingRadius() const
 	Ogre::Real z = max(abs(mn.z), abs(mx.z));
 
 	return Ogre::Vector3(x, y, z).length();
-}
-
-Ogre::Real MovableText::GetCharacterWidth(char32_t ucp) const
-{
-	if (mFont)
-		return GetCharacterWidthImpl(ucp);
-	else
-		return 0;
-}
-
-Ogre::Real MovableText::GetCharacterWidthImpl(char32_t ucp) const
-{
-	switch (ucp)
-	{
-		case U' ':
-			return mFont->getGlyphAspectRatio(U'_') * mCharacterHeight;
-			break;
-		default:
-			return mFont->getGlyphAspectRatio(ucp) * mCharacterHeight;
-			break;
-	}
 }
 
 void MovableText::WriteLogicial(const u32string &text)
@@ -295,10 +279,11 @@ namespace
 	}
 }
 
+// TODO: We should not need this function.
 void MovableText::UpdateTextInfo()
 {
 	// TODO: Support RTL stuff.
-	const auto &text = mTextUtf32;
+	const u32string &text = mText;
 
 	mLineCount = 1;
 	mMaxWidth = 0;
@@ -320,7 +305,7 @@ void MovableText::UpdateTextInfo()
 				++mLineCount;
 			}
 			else
-				currentWidth += GetCharacterWidthImpl(ucp);
+				currentWidth += mGlyphSet.GetGlyphByCodepoint(ucp).Size.x;
 		}
 	}
 	else
@@ -330,7 +315,7 @@ void MovableText::UpdateTextInfo()
 			if (!isspace(ucp) || (ucp == U'\n'))
 				++mNonspacesCount;
 
-			currentWidth += GetCharacterWidthImpl(ucp);
+			currentWidth += mGlyphSet.GetGlyphByCodepoint(ucp).Size.x;
 		}
 	}
 
@@ -340,8 +325,60 @@ void MovableText::UpdateTextInfo()
 	mMaxHeight = mCharacterHeight + (mLineCount - 1)*lineHeight;
 }
 
+void MovableText::UpdateShapedText()
+{
+	mShapedTextLines.clear();
+
+	if (mMultiline)
+	{
+		auto textPosition = mText.begin();
+
+		for (size_t line = 0; line < mLineCount; ++line)
+		{
+			const auto lineStart = textPosition;
+			textPosition.offset(segment_type::Line);
+
+			auto &shapedLine = mShapedTextLines.emplace_back(lineStart, textPosition);
+
+			for (auto cpPosition = lineStart; cpPosition < textPosition; cpPosition.offset(segment_type::CodePoint))
+			{
+				const auto &glyph = mGlyphSet.GetGlyphByCodepoint(cpPosition.get_codepoint());
+
+				shapedLine.AppendGlyph
+				(
+					cpPosition,
+					glyph,
+					{ 0.0, 0.0 },
+					{ glyph.Size.x, 0.0 }
+				);
+			}
+		}
+	}
+	else
+	{
+		const auto begin = mText.begin();
+		const auto end = mText.end();
+		auto &shapedLine = mShapedTextLines.emplace_back(begin, end);
+
+		for (auto cpPosition = begin; cpPosition < end; cpPosition.offset(segment_type::CodePoint))
+		{
+			const auto &glyph = mGlyphSet.GetGlyphByCodepoint(cpPosition.get_codepoint());
+
+			shapedLine.AppendGlyph
+			(
+				cpPosition,
+				glyph,
+				{ 0.0, 0.0 },
+				{ glyph.Size.x, 0.0 }
+			);
+		}
+	}
+}
+
 void MovableText::WriteLtrVisual(const u32string &text)
 {
+	UpdateShapedText();
+
 	if (mRenderOp.vertexData)
 	{
 		delete mRenderOp.vertexData;
@@ -372,6 +409,7 @@ void MovableText::WriteLtrVisual(const u32string &text)
 
 	if (mNonspacesCount > 0)
 	{
+		// TODO: Count visible glyphs.
 		mRenderOp.vertexData->vertexCount = mNonspacesCount * (mDoubleSided ? 12 : 6);
 
 		HardwareVertexBufferSharedPtr buffer =
@@ -392,9 +430,10 @@ void MovableText::WriteLtrVisual(const u32string &text)
 
 		if (mMultiline)
 		{
-			for (size_t line = 0; line < mLineCount; ++line)
+			for (size_t lineIndex = 0; lineIndex < mLineCount; ++lineIndex)
 			{
-				Ogre::Real lineWidth = 0;
+				const auto &shapedLine = mShapedTextLines[lineIndex];
+				Ogre::Real lineWidth = shapedLine.GetRectangle().width();
 				size_t lineLength = 0;
 
 				for (size_t i = lineStart; i < text.length(); ++i)
@@ -405,14 +444,14 @@ void MovableText::WriteLtrVisual(const u32string &text)
 						break;
 					else
 					{
-						lineWidth += GetCharacterWidthImpl(ucp);
+						lineWidth += mGlyphSet.GetGlyphByCodepoint(ucp).Size.x;
 						++lineLength;
 					}
 				}
 
 				Ogre::Vector3 lineLeft = Vector3((-0.5 - mAlignment.x/2) * lineWidth, lineTop, 0);
 
-				WriteLtrVisualLine(u32string_view(text.data() + lineStart, lineLength), buf, lineLeft);
+				DrawShapedText(shapedLine, buf, lineLeft);
 
 				// Add length and length of '\n'.
 				lineStart += lineLength + 1;
@@ -421,14 +460,12 @@ void MovableText::WriteLtrVisual(const u32string &text)
 		}
 		else
 		{
-			Ogre::Real lineWidth = 0;
-
-			for (size_t i = lineStart; i < text.length(); ++i)
-				lineWidth += GetCharacterWidthImpl(text[i]);
+			const auto &shapedLine = mShapedTextLines.at(0);
+			Ogre::Real lineWidth = shapedLine.GetRectangle().width();
 
 			Ogre::Vector3 lineLeft = Vector3((-0.5 - mAlignment.x/2) * lineWidth, lineTop, 0);
 
-			WriteLtrVisualLine(u32string_view(text.data()), buf, lineLeft);
+			DrawShapedText(shapedLine, buf, lineLeft);
 		}
 
 		buffer->unlock();
@@ -446,24 +483,28 @@ namespace
 	}
 }
 
-void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vector3 left)
+void MovableText::DrawShapedText(const ShapedTextRun &shapedText, void *&buf, Vector3 left)
 {
-	for (auto ucp : text)
+	for (const auto &glyphPlacement : shapedText.GetGlyphs())
 	{
-		Ogre::Real charWidth = GetCharacterWidthImpl(ucp);
+		const auto position = glyphPlacement.GetPosition();
+		const auto offset = glyphPlacement.GetOffset();
+		const Vector3 glyphLeft = Vector3(position.x + offset.x, position.y + offset.y, 0.0);
 
-		if (!isspace(ucp) || ucp == U'\n')
+		const auto glyph = glyphPlacement.GetGlyph();
+
+		if (glyph.GetIsVisible())
 		{
-			auto uvr = mFont->getGlyphTexCoords(ucp);
+			auto uvr =  glyph.TextureCoordinates;
 			const auto &u0 = uvr.left;
 			const auto &u1 = uvr.right;
 			const auto &v0 = uvr.top;
 			const auto &v1 = uvr.bottom;
 
 			// Left Top Triangle, Left Top Corner
-			*Ve<float>(buf)++ = left.x;
-			*Ve<float>(buf)++ = left.y;
-			*Ve<float>(buf)++ = left.z;
+			*Ve<float>(buf)++ = glyphLeft.x;
+			*Ve<float>(buf)++ = glyphLeft.y;
+			*Ve<float>(buf)++ = glyphLeft.z;
 			*Ve<float>(buf)++ = u0;
 			*Ve<float>(buf)++ = v0;
 			*Ve<float>(buf)++ = mColour.r;
@@ -472,9 +513,9 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 			*Ve<float>(buf)++ = mColour.a;
 
 			// Left Top Triangle, Left Bottom Corner
-			*Ve<float>(buf)++ = left.x;
-			*Ve<float>(buf)++ = left.y - mCharacterHeight;
-			*Ve<float>(buf)++ = left.z;
+			*Ve<float>(buf)++ = glyphLeft.x;
+			*Ve<float>(buf)++ = glyphLeft.y - glyph.Size.y;
+			*Ve<float>(buf)++ = glyphLeft.z;
 			*Ve<float>(buf)++ = u0;
 			*Ve<float>(buf)++ = v1;
 			*Ve<float>(buf)++ = mColour.r;
@@ -483,9 +524,9 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 			*Ve<float>(buf)++ = mColour.a;
 
 			// Left Top Triangle, Right Top Corner
-			*Ve<float>(buf)++ = left.x + charWidth;
-			*Ve<float>(buf)++ = left.y;
-			*Ve<float>(buf)++ = left.z;
+			*Ve<float>(buf)++ = glyphLeft.x + glyph.Size.x;
+			*Ve<float>(buf)++ = glyphLeft.y;
+			*Ve<float>(buf)++ = glyphLeft.z;
 			*Ve<float>(buf)++ = u1;
 			*Ve<float>(buf)++ = v0;
 			*Ve<float>(buf)++ = mColour.r;
@@ -494,9 +535,9 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 			*Ve<float>(buf)++ = mColour.a;
 
 			// Right Bottom Triangle, Left Bottom Corner
-			*Ve<float>(buf)++ = left.x;
-			*Ve<float>(buf)++ = left.y - mCharacterHeight;
-			*Ve<float>(buf)++ = left.z;
+			*Ve<float>(buf)++ = glyphLeft.x;
+			*Ve<float>(buf)++ = glyphLeft.y - glyph.Size.y;
+			*Ve<float>(buf)++ = glyphLeft.z;
 			*Ve<float>(buf)++ = u0;
 			*Ve<float>(buf)++ = v1;
 			*Ve<float>(buf)++ = mColour.r;
@@ -505,9 +546,9 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 			*Ve<float>(buf)++ = mColour.a;
 
 			// Right Bottom Triangle, Right Bottom Corner
-			*Ve<float>(buf)++ = left.x + charWidth;
-			*Ve<float>(buf)++ = left.y - mCharacterHeight;
-			*Ve<float>(buf)++ = left.z;
+			*Ve<float>(buf)++ = glyphLeft.x + glyph.Size.x;
+			*Ve<float>(buf)++ = glyphLeft.y - glyph.Size.y;
+			*Ve<float>(buf)++ = glyphLeft.z;
 			*Ve<float>(buf)++ = u1;
 			*Ve<float>(buf)++ = v1;
 			*Ve<float>(buf)++ = mColour.r;
@@ -516,9 +557,9 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 			*Ve<float>(buf)++ = mColour.a;
 
 			// Right Bottom Triangle, Right Top Corner
-			*Ve<float>(buf)++ = left.x + charWidth;
-			*Ve<float>(buf)++ = left.y;
-			*Ve<float>(buf)++ = left.z;
+			*Ve<float>(buf)++ = glyphLeft.x + glyph.Size.x;
+			*Ve<float>(buf)++ = glyphLeft.y;
+			*Ve<float>(buf)++ = glyphLeft.z;
 			*Ve<float>(buf)++ = u1;
 			*Ve<float>(buf)++ = v0;
 			*Ve<float>(buf)++ = mColour.r;
@@ -529,9 +570,9 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 			if (mDoubleSided)
 			{
 				// Left Top Triangle, Left Top Corner
-				*Ve<float>(buf)++ = left.x;
-				*Ve<float>(buf)++ = left.y;
-				*Ve<float>(buf)++ = left.z;
+				*Ve<float>(buf)++ = glyphLeft.x;
+				*Ve<float>(buf)++ = glyphLeft.y;
+				*Ve<float>(buf)++ = glyphLeft.z;
 				*Ve<float>(buf)++ = u0;
 				*Ve<float>(buf)++ = v0;
 				*Ve<float>(buf)++ = mColour.r;
@@ -540,9 +581,9 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 				*Ve<float>(buf)++ = mColour.a;
 
 				// Left Top Triangle, Right Top Corner
-				*Ve<float>(buf)++ = left.x + charWidth;
-				*Ve<float>(buf)++ = left.y;
-				*Ve<float>(buf)++ = left.z;
+				*Ve<float>(buf)++ = glyphLeft.x + glyph.Size.x;
+				*Ve<float>(buf)++ = glyphLeft.y;
+				*Ve<float>(buf)++ = glyphLeft.z;
 				*Ve<float>(buf)++ = u1;
 				*Ve<float>(buf)++ = v0;
 				*Ve<float>(buf)++ = mColour.r;
@@ -551,9 +592,9 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 				*Ve<float>(buf)++ = mColour.a;
 
 				// Left Top Triangle, Left Bottom Corner
-				*Ve<float>(buf)++ = left.x;
-				*Ve<float>(buf)++ = left.y - mCharacterHeight;
-				*Ve<float>(buf)++ = left.z;
+				*Ve<float>(buf)++ = glyphLeft.x;
+				*Ve<float>(buf)++ = glyphLeft.y - glyph.Size.y;
+				*Ve<float>(buf)++ = glyphLeft.z;
 				*Ve<float>(buf)++ = u0;
 				*Ve<float>(buf)++ = v1;
 				*Ve<float>(buf)++ = mColour.r;
@@ -562,9 +603,9 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 				*Ve<float>(buf)++ = mColour.a;
 
 				// Right Bottom Triangle, Left Bottom Corner
-				*Ve<float>(buf)++ = left.x;
-				*Ve<float>(buf)++ = left.y - mCharacterHeight;
-				*Ve<float>(buf)++ = left.z;
+				*Ve<float>(buf)++ = glyphLeft.x;
+				*Ve<float>(buf)++ = glyphLeft.y - glyph.Size.y;
+				*Ve<float>(buf)++ = glyphLeft.z;
 				*Ve<float>(buf)++ = u0;
 				*Ve<float>(buf)++ = v1;
 				*Ve<float>(buf)++ = mColour.r;
@@ -573,9 +614,9 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 				*Ve<float>(buf)++ = mColour.a;
 
 				// Right Bottom Triangle, Right Top Corner
-				*Ve<float>(buf)++ = left.x + charWidth;
-				*Ve<float>(buf)++ = left.y;
-				*Ve<float>(buf)++ = left.z;
+				*Ve<float>(buf)++ = glyphLeft.x + glyph.Size.x;
+				*Ve<float>(buf)++ = glyphLeft.y;
+				*Ve<float>(buf)++ = glyphLeft.z;
 				*Ve<float>(buf)++ = u1;
 				*Ve<float>(buf)++ = v0;
 				*Ve<float>(buf)++ = mColour.r;
@@ -584,9 +625,9 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 				*Ve<float>(buf)++ = mColour.a;
 
 				// Right Bottom Triangle, Right Bottom Corner
-				*Ve<float>(buf)++ = left.x + charWidth;
-				*Ve<float>(buf)++ = left.y - mCharacterHeight;
-				*Ve<float>(buf)++ = left.z;
+				*Ve<float>(buf)++ = glyphLeft.x + glyph.Size.x;
+				*Ve<float>(buf)++ = glyphLeft.y - glyph.Size.y;
+				*Ve<float>(buf)++ = glyphLeft.z;
 				*Ve<float>(buf)++ = u1;
 				*Ve<float>(buf)++ = v1;
 				*Ve<float>(buf)++ = mColour.r;
@@ -595,7 +636,5 @@ void MovableText::WriteLtrVisualLine(const u32string_view &text, void *&buf, Vec
 				*Ve<float>(buf)++ = mColour.a;
 			}
 		}
-
-		left.x += charWidth;
 	}
 }

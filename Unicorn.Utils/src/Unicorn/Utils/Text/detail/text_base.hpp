@@ -26,42 +26,17 @@ namespace Unicorn::Utils::Text::detail
 				return stream << text.mData;
 			}
 
-			text_base()
-			{
-			}
+			text_base();
+			text_base(const text_base &obj);
+			text_base(text_base &&obj);
 
-			text_base(const text_base &obj) :
-				mData(obj.mData)
-			{
-			}
+			template <size_t N>
+			text_base(const value_type (&data)[N]);
 
-			text_base(text_base &&obj) :
-				mData(std::move(obj.mData))
-			{
-			}
-
-			template <size_type N>
-			text_base(const value_type (&data)[N]) :
-				mData(data)
-			{
-			}
-
-			template <size_type N>
-			text_base(const value_type *data) :
-				mData(data)
-			{
-			}
-
-			text_base(std::initializer_list<value_type> l) :
-				mData(l)
-			{
-			}
+			text_base(std::initializer_list<value_type> l);
 
 			template <typename Itr>
-			text_base(Itr first, Itr last) :
-				mData(first, last)
-			{
-			}
+			text_base(Itr first, Itr last);
 
 			text_base(const std::basic_string_view<Char> &data) :
 				mData(data)
@@ -131,6 +106,8 @@ namespace Unicorn::Utils::Text::detail
 			text_base &operator =(const text_base &rhs) = default;
 			text_base &operator =(text_base &&rhs) = default;
 
+			const Char &operator[](size_type index) const;
+
 			size_t hash_code() const
 			{
 				return std::hash<std::basic_string<Char>>()(mData);
@@ -146,11 +123,59 @@ namespace Unicorn::Utils::Text::detail
 				mData.reserve(newCapacity);
 			}
 
+			decltype(auto) data() const
+			{
+				return mData.data();
+			}
+
 			decltype(auto) c_str() const
 			{
 				return mData.c_str();
 			}
 	};
+
+	template <typename Char>
+	inline text_base<Char>::text_base()
+	{
+	}
+
+	template <typename Char>
+	inline text_base<Char>::text_base(const text_base &obj) :
+		mData(obj.mData)
+	{
+	}
+
+	template <typename Char>
+	inline text_base<Char>::text_base(text_base &&obj) :
+		mData(std::move(obj.mData))
+	{
+	}
+
+	template <typename Char>
+	template <size_t N>
+	inline text_base<Char>::text_base(const value_type (&data)[N]) :
+		mData(data, N - 1)
+	{
+	}
+
+	template <typename Char>
+	inline text_base<Char>::text_base(std::initializer_list<value_type> l) :
+		mData(l)
+	{
+	}
+
+	template <typename Char>
+	template <typename Itr>
+	inline text_base<Char>::text_base(Itr first, Itr last) :
+		mData(first, last)
+	{
+	}
+
+	template <typename Char>
+	inline const Char &text_base<Char>::operator[](size_type index) const
+	{
+		return mData[index];
+	}
 }
 
 #endif

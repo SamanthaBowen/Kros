@@ -10,6 +10,11 @@
 #include <OgreSimpleRenderable.h>
 #include <OgreRenderOperation.h>
 
+#include <Unicorn/Utils/Text/utf.hpp>
+
+#include "Text/GlyphSet.hpp"
+#include "Text/ShapedTextRun.hpp"
+
 namespace Unicorn::Xr::detail
 {
 	class MovableText :
@@ -35,8 +40,6 @@ namespace Unicorn::Xr::detail
 			void SetMultiline(bool multiline);
 			void SetText(const std::u32string &textUtf32);
 			void SetText(std::u32string &&textUtf32);
-
-			Ogre::Real GetCharacterWidth(char32_t ucp) const;
 		protected:
 			virtual void getRenderOperation(Ogre::RenderOperation& op) override;
 			virtual Ogre::Real getSquaredViewDepth(const Ogre::Camera *cam) const override;
@@ -45,13 +48,15 @@ namespace Unicorn::Xr::detail
 			bool mNeedsUpdate;
 
 			Ogre::FontPtr mFont;
+			detail::Text::GlyphSet mGlyphSet;
 			Ogre::Real mCharacterHeight;
 			Ogre::Real mLineHeightRatio;
 			Ogre::Vector2 mAlignment;
 			Ogre::ColourValue mColour;
 			bool mDoubleSided;
 			bool mMultiline;
-			std::u32string mTextUtf32;
+			Utils::Text::utf32 mText;
+			std::vector<detail::Text::ShapedTextRun> mShapedTextLines;
 
 			size_t mLineCount;
 			Ogre::Real mMaxWidth;
@@ -59,10 +64,12 @@ namespace Unicorn::Xr::detail
 			size_t mNonspacesCount;
 
 			void UpdateTextInfo();
-			Ogre::Real GetCharacterWidthImpl(char32_t ucp) const;
+
+			void UpdateShapedText();
+
 			void WriteLogicial(const std::u32string &text);
 			void WriteLtrVisual(const std::u32string &text);
-			void WriteLtrVisualLine(const std::u32string_view &text, void *&buf, Ogre::Vector3 left);
+			void DrawShapedText(const detail::Text::ShapedTextRun &shapedText, void *&buf, Ogre::Vector3 left);
 	};
 }
 

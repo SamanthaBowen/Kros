@@ -431,7 +431,9 @@ void BasicTextFeature::UpdateOverflow()
 		SetMinimumSize(zeroLength, zeroLength, caretDepth);
 		SetPreferredSize
 		(
-			max(mOgreText->GetCharacterWidth(' ')/2, mOgreText->GetMaxWidth()) * si::meters,
+			// TODO: GlyphFont aware to do X(mFont->GetGlyphByCodepoint(U' ').Size)
+			// TODO: max(mOgreText->GetCharacterWidth(' ')/2, mOgreText->GetMaxWidth()) * si::meters,
+			max(mCharacterHeightSource.GetValue()/2, mOgreText->GetMaxWidth() * si::meters),
 			mOgreText->GetMaxHeight() * si::meters,
 			caretDepth
 		);

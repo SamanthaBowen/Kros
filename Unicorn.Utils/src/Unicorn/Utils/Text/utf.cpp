@@ -88,7 +88,7 @@ char32_t utf8::text_iterator::get_codepoint() const
 	return utf_traits<char>::decode(itr, mStr->end());
 }
 
-utf8 utf8::text_iterator::get_character() const
+utf8_view utf8::text_iterator::get_character() const
 {
 	// ICU
 	auto icuIter = CreateCharBreakIterator(*this, text_iterator(mStr, mStr->length()));
@@ -103,10 +103,10 @@ utf8 utf8::text_iterator::get_character() const
 		charEnd.offset(segment_type::CodePoint, 1);
 	}
 
-	return utf8(*this, charEnd);
+	return utf8_view(mStr->data() + mCodeUnitIndex, charEnd.mCodeUnitIndex - mCodeUnitIndex);
 }
 
-utf8 utf8::text_iterator::get_line() const
+utf8_view utf8::text_iterator::get_line() const
 {
 	auto end = text_iterator(mStr, mStr->size());
 
@@ -143,7 +143,7 @@ utf8 utf8::text_iterator::get_line() const
 			lineEndItr.offset(segment_type::CodePoint, 1);
 	}
 
-	return utf8(mStr->substr(mCodeUnitIndex, lineEndItr.mCodeUnitIndex - mCodeUnitIndex));
+	return utf8_view(mStr->data() + mCodeUnitIndex, lineEndItr.mCodeUnitIndex - mCodeUnitIndex);
 }
 
 utf8::text_iterator &utf8::text_iterator::offset(segment_type type, ssize_t amount)
@@ -544,7 +544,7 @@ char32_t utf16::text_iterator::get_codepoint() const
 	return utf_traits<char16_t>::decode(itr, mStr->end());
 }
 
-utf16 utf16::text_iterator::get_character() const
+utf16_view utf16::text_iterator::get_character() const
 {
 	// ICU
 	auto icuIter = CreateCharBreakIterator(*this, text_iterator(mStr, mStr->length()));
@@ -559,10 +559,10 @@ utf16 utf16::text_iterator::get_character() const
 		charEnd.offset(segment_type::CodePoint, 1);
 	}
 
-	return utf16(*this, charEnd);
+	return utf16_view(mStr->data() + mCodeUnitIndex, charEnd.mCodeUnitIndex - mCodeUnitIndex);
 }
 
-utf16 utf16::text_iterator::get_line() const
+utf16_view utf16::text_iterator::get_line() const
 {
 	auto end = text_iterator(mStr, mStr->size());
 
@@ -599,7 +599,7 @@ utf16 utf16::text_iterator::get_line() const
 			lineEndItr.offset(segment_type::CodePoint, 1);
 	}
 
-	return utf16(mStr->substr(mCodeUnitIndex, lineEndItr.mCodeUnitIndex - mCodeUnitIndex));
+	return utf16_view(mStr->data() + mCodeUnitIndex, lineEndItr.mCodeUnitIndex - mCodeUnitIndex);
 }
 
 utf16::text_iterator &utf16::text_iterator::offset(segment_type type, ssize_t amount)
@@ -998,7 +998,7 @@ char32_t utf32::text_iterator::get_codepoint() const
 	return (*mStr)[mCodeUnitIndex];
 }
 
-utf32 utf32::text_iterator::get_character() const
+utf32_view utf32::text_iterator::get_character() const
 {
 	// ICU
 	auto icuIter = CreateCharBreakIterator(*this, text_iterator(mStr, mStr->length()));
@@ -1013,10 +1013,10 @@ utf32 utf32::text_iterator::get_character() const
 		charEnd.offset(segment_type::CodePoint, 1);
 	}
 
-	return utf32(*this, charEnd);
+	return utf32_view(mStr->data() + mCodeUnitIndex, charEnd.mCodeUnitIndex - mCodeUnitIndex);
 }
 
-utf32 utf32::text_iterator::get_line() const
+utf32_view utf32::text_iterator::get_line() const
 {
 	auto end = text_iterator(mStr, mStr->size());
 
@@ -1054,7 +1054,7 @@ utf32 utf32::text_iterator::get_line() const
 			lineEndItr.offset(segment_type::CodePoint, 1);
 	}
 
-	return utf32(mStr->substr(mCodeUnitIndex, lineEndItr.mCodeUnitIndex - mCodeUnitIndex));
+	return utf32_view(mStr->data() + mCodeUnitIndex, lineEndItr.mCodeUnitIndex - mCodeUnitIndex);
 }
 
 utf32::text_iterator &utf32::text_iterator::offset(segment_type type, ssize_t amount)
@@ -1163,6 +1163,14 @@ utf32::text_iterator &utf32::text_iterator::offset(segment_type type, ssize_t am
 	return *this;
 }
 
+bool utf32::text_iterator::is_aligned(segment_type type) const
+{
+	auto aligned = *this;
+	aligned.align(type);
+
+	return *this == aligned;
+}
+
 utf32::text_iterator &utf32::text_iterator::align(segment_type type)
 {
 	switch (type)
@@ -1188,6 +1196,22 @@ utf32::text_iterator &utf32::text_iterator::align(segment_type type)
 	}
 
 	return *this;
+}
+
+size_t utf32::text_iterator::get_distance(const text_iterator &rhs, segment_type type) const
+{
+	switch (type)
+	{
+		case segment_type::CodeUnit:
+		case segment_type::CodePoint:
+			return mCodeUnitIndex - rhs.mCodeUnitIndex;
+		case segment_type::Character:
+			// TODO: Optimize
+			return get_character_index() - rhs.get_character_index();
+		case segment_type::Line:
+			// TODO: Optimize
+			return get_line_index() - rhs.get_line_index();
+	}
 }
 
 size_t utf32::text_iterator::get_codeunit_index() const

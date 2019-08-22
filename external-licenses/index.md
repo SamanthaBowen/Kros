@@ -10,8 +10,13 @@ The license text of these pieces of software are included for compliance and cou
 	* [GPL v2](Freeimage-Gpl2.txt)
 	* [GPL v3](Freeimage-Gpl3.txt)
 	* **[FreeImage License](Freeimage-Fi.txt)**
+* FreeType <<https://www.freetype.org/license.html>> (GPL v2 or FreeType License)
+	* Unicorn is not yet publicly released. For current purposes, FreeType is utilized under the **FreeType License**. When Unicorn becomes fully open source, FreeType will probably remain utilized under the FreeType License.
+	* [GPL v2](https://git.savannah.gnu.org/cgit/freetype/freetype2.git/tree/docs/GPLv2.TXT)
+	* **[FreeType License](https://git.savannah.gnu.org/cgit/freetype/freetype2.git/tree/docs/FTL.TXT)**
 * ETHZ ASL's geodetic_utils <<https://github.com/ethz-asl/geodetic_utils>> ([New BSD License](GeodeticUtils.txt))
 * glslang <<https://www.khronos.org/opengles/sdk/tools/Reference-Compiler>> ([New BSD License](Glslang.md))
+* HarfBuzz <<https://harfbuzz.github.io>> (["Old" MIT License](https://github.com/harfbuzz/harfbuzz/blob/master/COPYING))
 * ICU <<http://site.icu-project.org/>> ([mostly Unicode License](Icu.txt))
 * Little CMS 2 <<https://opensource.org/licenses/MIT>> ([MIT License](Lcms2.txt))
 * libancillary <<https://www.normalesup.org/~george/comp/libancillary/>> ([New BSD License](Libancillary.txt))

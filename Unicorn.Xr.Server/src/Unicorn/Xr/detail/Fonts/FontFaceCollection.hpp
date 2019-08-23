@@ -1,9 +1,12 @@
 #ifndef Unicorn_Xr_detail_Fonts_FontFaceCollection_hpp
 #define Unicorn_Xr_detail_Fonts_FontFaceCollection_hpp
 
+#include <filesystem>
 #include <memory>
+#include <optional>
 #include <vector>
-#include <harfbuzz/hb.h>
+
+#include <Unicorn/Aux/Fonts/FontFaceDescription.hpp>
 
 namespace Unicorn::Xr::detail::Fonts
 {
@@ -17,23 +20,21 @@ namespace Unicorn::Xr::detail::Fonts
 			FontFaceCollection(const FontFaceCollection &other) = default;
 			FontFaceCollection(FontFaceCollection &&other) = default;
 
+			FontFaceCollection(std::vector<uint8_t> data);
+			FontFaceCollection(const std::filesystem::path &filePath);
+
 			~FontFaceCollection();
 
-			size_t GetFacesCount();
+			size_t GetFacesCount() const;
+			FontFace GetFace(size_t index) const;
+			std::optional<FontFace> TryGetFace(const Aux::Fonts::FontFaceDescription &description) const;
 		private:
-			struct Impl
-			{
-				std::vector<uint8_t> Data;
-				hb_blob_t *Harfbuzz;
-
-				Impl(std::vector<uint8_t> data);
-				~Impl();
-			};
+			struct Impl;
 
 			std::shared_ptr<const Impl> mImpl;
-
-			FontFaceCollection(std::vector<uint8_t> data);
 	};
 }
+
+#include "FontFace.hpp"
 
 #endif

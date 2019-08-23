@@ -1,6 +1,10 @@
 #include "FontFace.hpp"
+#include "FontFaceImpl.hpp"
+
+#include "FontFaceCollectionImpl.hpp"
 
 using namespace std;
+using namespace boost::qvm;
 using namespace Unicorn::Aux::Fonts;
 using namespace Unicorn::Xr::detail::Fonts;
 
@@ -82,7 +86,12 @@ size_t FontFace::GetGlyphCount() const
 	return mImpl->Freetype->num_glyphs;
 }
 
-size_t FontFace::GetGlyphIndexByCodepoint(char32_t codepoint)
+size_t FontFace::GetGlyphIndexByCodepoint(char32_t codepoint) const
 {
 	return FT_Get_Char_Index(mImpl->Freetype, codepoint);
+}
+
+FontRasterization FontFace::Rasterize(Length size, vec<Density, 2> pixelDensity) const
+{
+	return FontRasterization(*this, size, pixelDensity);
 }

@@ -8,11 +8,13 @@
 #include <OgreTechnique.h>
 
 #include "Text/GlyphPlacement.hpp"
+#include "Fonts/FontFaceCollection.hpp"
 
 using namespace std;
 using namespace Ogre;
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Fonts;
 using namespace Unicorn::Xr::detail::Text;
 
 MovableText::MovableText() :

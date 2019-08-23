@@ -2,16 +2,20 @@
 #define Unicorn_Xr_detail_Fonts_Glyph_hpp
 
 #include <cstdint>
-#include <OgreCommon.h>
-#include <OgreVector2.h>
+
+#include <boost/qvm/vec.hpp>
+#include <boost/units/quantity.hpp>
+#include <boost/units/systems/si/length.hpp>
+
+#include "Rectangle.hpp"
 
 namespace Unicorn::Xr::detail::Fonts
 {
 	struct Glyph
 	{
 		uint32_t Index;
-		Ogre::FloatRect TextureCoordinates;
-		Ogre::Vector2 Size;
+		boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 2> Size;
+		Rectangle<double> TextureCoordinates;
 
 		bool GetIsVisible() const;
 	};

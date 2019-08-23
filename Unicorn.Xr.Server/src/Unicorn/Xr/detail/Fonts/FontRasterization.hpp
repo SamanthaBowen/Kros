@@ -7,28 +7,14 @@
 
 #include "FontFace.hpp"
 #include "Glyph.hpp"
+#include "Rectangle.hpp"
 
 namespace Unicorn::Xr::detail::Fonts
 {
-	template <typename T>
-	struct Rectangle
-	{
-		T Left;
-		T Bottom;
-		T Right;
-		T Top;
-
-		const boost::qvm::vec<T, 2> GetSize() const;
-	};
-
-	template <typename T>
-	const boost::qvm::vec<T, 2> Rectangle<T>::GetSize() const
-	{
-		return { Right - Left, Top - Bottom };
-	}
-
 	class FontRasterization
 	{
+		friend FontFace;
+
 		public:
 			using Length = boost::units::quantity<boost::units::si::length>;
 			using Density = decltype(1.0 / std::declval<Length>());

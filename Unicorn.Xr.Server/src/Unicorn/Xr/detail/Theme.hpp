@@ -1,12 +1,14 @@
 #ifndef Unicorn_Xr_detail_Theme_hpp
 #define Unicorn_Xr_detail_Theme_hpp
 
+#include <optional>
 #include <OgreFont.h>
 #include <OgrePrerequisites.h>
 
 #include "Unicorn/Xr/Geometry/Quantities.hpp"
 
 #include "Material.hpp"
+#include "Fonts/FontRasterization.hpp"
 
 namespace Unicorn::Xr
 {
@@ -45,6 +47,7 @@ namespace Unicorn::Xr
 
 				static Theme &GetFallbackTheme();
 
+				std::optional<Fonts::FontRasterization> GetFontRasterization();
 				Ogre::FontPtr GetFont() const;
 				Ogre::MaterialPtr GetFontMaterial() const;
 
@@ -79,6 +82,7 @@ namespace Unicorn::Xr
 			private:
 				static Theme *const gThemeFallback;
 
+				std::optional<Fonts::FontRasterization> mFontRasterization;
 				Ogre::FontPtr mFont;
 				Ogre::MaterialPtr mFontMaterial;
 

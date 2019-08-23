@@ -17,6 +17,8 @@
 #include <OgreTechnique.h>
 #include <OgrePass.h>
 
+#include "FontFaceImpl.hpp"
+
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
@@ -142,8 +144,10 @@ void FontRasterization::InitializeOgre()
 			throw logic_error("Internal Unicorn Error: Not yet able to handle FreeType errors when loading glyphs.");
 
 		const auto &glyphSlot = ftFace->glyph;
-		const auto ySkip = glyphMaxBoundingBox.Top - glyphSlot->bitmap_top;
-		const auto xSkip = -(glyphMaxBoundingBox.Left - glyphSlot->bitmap_left);
+		//const auto ySkip = glyphMaxBoundingBox.Top - glyphSlot->bitmap_top;
+		//const auto xSkip = -(glyphMaxBoundingBox.Left - glyphSlot->bitmap_left);
+		const size_t ySkip = 0;
+		const size_t xSkip = 0;
 
 		uint8_t *textureScanline = currentGlyphData + ySkip * X(glyphMaxSize);
 		uint8_t *bitmapScanline = glyphSlot->bitmap.buffer;
@@ -223,7 +227,29 @@ Rectangle<size_t> FontRasterization::GetMaxGlyphBoundingBoxInPixels() const
 
 Glyph FontRasterization::GetGlyph(uint32_t glyphIndex) const
 {
-	// TODO: LoadGlyph
+	const auto &faceFreetype = GetFace().mImpl->Freetype;
+
+	if (const auto error = FT_Load_Glyph(faceFreetype, glyphIndex, FT_LOAD_NO_SCALE))
+		throw exception();
+
+	const auto &glyphSlot = faceFreetype->glyph;
+	const auto unitsPerEm = faceFreetype->units_per_EM;
+	const auto glyphCount = GetFace().GetGlyphCount();
+	const auto maxBoundingBoxSize = GetMaxGlyphBoundingBox().GetSize();
+
+	Glyph glyph;
+	glyph.Index = glyphIndex;
+	X(glyph.Size) = (double(glyphSlot->metrics.width) / unitsPerEm) * mImpl->Size;
+	Y(glyph.Size) = (double(glyphSlot->metrics.height) / unitsPerEm) * mImpl->Size;
+	glyph.TextureCoordinates.Top = double(glyphIndex - 1)/glyphCount;
+	glyph.TextureCoordinates.Left = 0.0;
+
+	glyph.TextureCoordinates.Bottom =
+		glyph.TextureCoordinates.Top - (Y(glyph.Size)/Y(maxBoundingBoxSize))/glyphCount;
+
+	glyph.TextureCoordinates.Right = X(glyph.Size)/X(maxBoundingBoxSize);
+
+	return glyph;
 }
 
 Glyph FontRasterization::GetGlyphByCodepoint(char32_t codepoint) const

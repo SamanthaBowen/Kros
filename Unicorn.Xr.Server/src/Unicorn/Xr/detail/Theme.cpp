@@ -15,6 +15,8 @@
 
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
+#include "Fonts/FontFaceCollection.hpp"
+
 using namespace std;
 using namespace Ogre;
 
@@ -1030,7 +1032,22 @@ Theme::Theme(SceneManager *sceneManager)
 {
 	CreateResourceGroup();
 
-	// TODO: Font Rasterization
+	const auto fontFaceCollection = FontFaceCollection("/usr/share/fonts/TTF/DejaVuSansMono.ttf");
+
+	for (size_t i = 0; i < fontFaceCollection.GetFacesCount(); ++i)
+	{
+		cout << to_string(fontFaceCollection.GetFace(i).GetFontDescription()) << endl;
+	}
+
+	// TODO: Uncomment when it's time to switch from OGRE font system.
+	/*
+	const auto fontFace = fontFaceCollection.TryGetFace({ "DejaVu Sans Mono", "Book" });
+
+	if (fontFace)
+		mFontRasterization = fontFace->Rasterize(GetTextHeight(), 38.0/cm); // 38/cm is roughly 98/in
+	else
+		throw exception();
+	*/
 
 	mFont = GenerateFont();
 	mFontMaterial = GenerateFontMaterial(mFont);
@@ -1053,10 +1070,13 @@ Theme::Theme(SceneManager *sceneManager)
 	mMeshWireCube = GenerateWireCubeMesh(mMaterialTest);
 }
 
-optional<FontRasterization> Theme::GetFontRasterization()
+// TODO: Uncomment when it's time to switch from OGRE font system.
+/*
+optional<FontRasterization> Theme::GetFontRasterization() const
 {
 	return mFontRasterization;
 }
+*/
 
 FontPtr Theme::GetFont() const
 {

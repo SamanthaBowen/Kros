@@ -47,7 +47,7 @@ namespace Unicorn::Xr
 
 				static Theme &GetFallbackTheme();
 
-				std::optional<Fonts::FontRasterization> GetFontRasterization();
+				// TODO: std::optional<Fonts::FontRasterization> GetFontRasterization() const;
 				Ogre::FontPtr GetFont() const;
 				Ogre::MaterialPtr GetFontMaterial() const;
 
@@ -82,7 +82,7 @@ namespace Unicorn::Xr
 			private:
 				static Theme *const gThemeFallback;
 
-				std::optional<Fonts::FontRasterization> mFontRasterization;
+				// TODO: std::optional<Fonts::FontRasterization> mFontRasterization;
 				Ogre::FontPtr mFont;
 				Ogre::MaterialPtr mFontMaterial;
 

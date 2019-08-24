@@ -101,6 +101,22 @@ FontRasterization::FontRasterization(FontFace face, Length size, vec<Density, 2>
 	InitializeOgre();
 }
 
+namespace
+{
+	void ThrowFreetypeError(FT_Error error)
+	{
+		switch (error)
+		{
+			case FT_Err_Ok:
+				return;
+			case FT_Err_Invalid_Argument:
+				throw invalid_argument("FreeType");
+			default:
+				throw logic_error("Internal Unicorn Error: Unknown FreeType error.");
+		}
+	}
+}
+
 void FontRasterization::InitializeOgre()
 {
 	const auto glyphCount = GetFace().GetGlyphCount();
@@ -108,6 +124,9 @@ void FontRasterization::InitializeOgre()
 	const auto glyphMaxSize = glyphMaxBoundingBox.GetSize();
 
 	// TODO: Allow color emojis.
+
+	// TODO: This is broken because texture that are too large don't seem to work at all.
+	throw logic_error("Internal Unicorn Error: FontRasterization is not yet ready.");
 
 	auto texture =
 		Ogre::TextureManager::getSingleton().createManual
@@ -119,6 +138,7 @@ void FontRasterization::InitializeOgre()
 			X(glyphMaxSize), glyphCount * Y(glyphMaxSize),
 			0, // TODO: Ogre::MIP_DEFAULT,
 			Ogre::PF_BYTE_A,
+			//Ogre::PF_FLOAT32_RGBA,
 			Ogre::TU_STATIC_WRITE_ONLY
 		);
 
@@ -129,6 +149,7 @@ void FontRasterization::InitializeOgre()
 	if (!pixelBox.isConsecutive())
 		throw logic_error("Pixel box not consecutive.");
 
+	// TODO: Cast to pointer to pointer to Rgba struct when using RGBA.
 	uint8_t *currentGlyphData = static_cast<uint8_t*>(pixelBox.data);
 	const auto &ftFace = mImpl->Face.mImpl->Freetype;
 	FT_Activate_Size(mImpl->FreetypeSize);
@@ -136,12 +157,11 @@ void FontRasterization::InitializeOgre()
 	for (size_t g = 0; g < glyphCount; ++g)
 	{
 		for (size_t i = 0; i < X(glyphMaxSize)*Y(glyphMaxSize); ++i)
-			currentGlyphData[i] = 0;
+		{
+			// TODO: Fill with 100% transparency.
+		}
 
-		const auto error = FT_Load_Glyph(ftFace, g + 1, FT_LOAD_RENDER);
-
-		if (error)
-			throw logic_error("Internal Unicorn Error: Not yet able to handle FreeType errors when loading glyphs.");
+		ThrowFreetypeError(FT_Load_Glyph(ftFace, g, FT_LOAD_RENDER));
 
 		const auto &glyphSlot = ftFace->glyph;
 		//const auto ySkip = glyphMaxBoundingBox.Top - glyphSlot->bitmap_top;
@@ -154,7 +174,11 @@ void FontRasterization::InitializeOgre()
 
 		for (size_t row = 0; row < glyphSlot->bitmap.rows; ++row)
 		{
-			copy_n(bitmapScanline, glyphSlot->bitmap.width, textureScanline + xSkip);
+			for (size_t x = xSkip; x != glyphSlot->bitmap.width; ++x)
+			{
+				// TODO: Copy from Bitmap to Texture
+			}
+
 			textureScanline += X(glyphMaxSize);
 			bitmapScanline += glyphSlot->bitmap.pitch;
 		}
@@ -241,6 +265,9 @@ Glyph FontRasterization::GetGlyph(uint32_t glyphIndex) const
 	glyph.Index = glyphIndex;
 	X(glyph.Size) = (double(glyphSlot->metrics.width) / unitsPerEm) * mImpl->Size;
 	Y(glyph.Size) = (double(glyphSlot->metrics.height) / unitsPerEm) * mImpl->Size;
+	X(glyph.HorizontalOffset) = -(double(glyphSlot->metrics.horiBearingX) / unitsPerEm) * mImpl->Size;
+	Y(glyph.HorizontalOffset) = (double(glyphSlot->metrics.horiBearingY) / unitsPerEm) * mImpl->Size;
+	// TODO: Support Vertical by checking FreeType font for Supports Vertical flags.
 	glyph.TextureCoordinates.Top = double(glyphIndex - 1)/glyphCount;
 	glyph.TextureCoordinates.Left = 0.0;
 
@@ -255,4 +282,9 @@ Glyph FontRasterization::GetGlyph(uint32_t glyphIndex) const
 Glyph FontRasterization::GetGlyphByCodepoint(char32_t codepoint) const
 {
 	return GetGlyph(GetFace().GetGlyphIndexByCodepoint(codepoint));
+}
+
+const shared_ptr<Ogre::Material> &FontRasterization::GetMaterial() const
+{
+	return mImpl->OgreMaterial;
 }

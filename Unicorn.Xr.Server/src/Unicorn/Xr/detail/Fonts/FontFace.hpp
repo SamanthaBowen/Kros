@@ -35,6 +35,7 @@ namespace Unicorn::Xr::detail::Fonts
 			size_t GetGlyphIndexByCodepoint(char32_t codepoint) const;
 
 			FontRasterization Rasterize(Length size, boost::qvm::vec<Density, 2> pixelDensity) const;
+			FontRasterization Rasterize(Length size, Density pixelDensity) const;
 		private:
 			struct Impl;
 
@@ -45,5 +46,13 @@ namespace Unicorn::Xr::detail::Fonts
 }
 
 #include "FontRasterization.hpp"
+
+namespace Unicorn::Xr::detail::Fonts
+{
+	inline FontRasterization FontFace::Rasterize(Length size, Density pixelDensity) const
+	{
+		return Rasterize(size, { pixelDensity, pixelDensity });
+	}
+}
 
 #endif

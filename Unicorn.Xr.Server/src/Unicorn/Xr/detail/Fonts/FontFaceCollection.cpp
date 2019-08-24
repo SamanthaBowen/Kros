@@ -37,6 +37,8 @@ namespace
 {
 	vector<uint8_t> DataFromFile(const filesystem::path &filePath)
 	{
+		// TODO: Should throw an exception if file failed to open.
+
 		ifstream in(filePath, ifstream::binary);
 
 		return vector<uint8_t>(istreambuf_iterator<char>(in), istreambuf_iterator<char>());

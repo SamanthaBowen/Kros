@@ -13,7 +13,6 @@
 #include "Unicorn/Xr/Sources/WrapperSource.hpp"
 
 #include "Widget.hpp"
-#include "Fencing/Fence.hpp"
 
 namespace Unicorn::Xr::Widgets
 {
@@ -25,6 +24,11 @@ namespace Unicorn::Xr::Widgets
 		class FreeformSpace;
 		class LinearSpace;
 		class BookContainer;
+	}
+
+	namespace Fencing
+	{
+		class Fence;
 	}
 
 	class Compartment :
@@ -100,7 +104,6 @@ namespace Unicorn::Xr::Widgets
 			boost::signals2::scoped_connection mInnerIsAutoSizedChangedConnection;
 
 			std::unique_ptr<Fencing::Fence> mFence;
-			boost::signals2::scoped_connection mFencePieceGrabChangedConnection;
 			Pose mPoseOriginalLayout;
 
 			bool mAllowUserMovement;
@@ -138,5 +141,7 @@ namespace Unicorn::Xr::Widgets
 		SetUserResizableDimensions(boost::qvm::vec<bool, 3>{x, y, z});
 	}
 }
+
+#include "Fencing/Fence.hpp"
 
 #endif

@@ -3,13 +3,7 @@
 
 #include "FencePiece.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Fencing
+namespace Unicorn::Xr::Widgets::Fencing
 {
 	class GrabbableFencePiece :
 		public FencePiece
@@ -20,16 +14,13 @@ namespace Fencing
 			virtual bool GetGrabTargetable() const override;
 
 			template <typename Func>
-			boost::signals2::connection AddGrabChangedHandler(Func &&func) { return mGrabChangedHandler.connect(func); }
+			boost::signals2::connection AddGrabChangedHandler(Func &&func) { return mGrabChanged.connect(func); }
 		protected:
 			virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
 			virtual void HandleGrabEnded(const std::shared_ptr<Gestures::Grab> &grab) override;
 		private:
-			boost::signals2::signal<void(std::shared_ptr<Gestures::Grab>, bool grabbed)> mGrabChangedHandler;
+			boost::signals2::signal<void(std::shared_ptr<Gestures::Grab>, bool grabbed)> mGrabChanged;
 	};
-}
-}
-}
 }
 
 #endif

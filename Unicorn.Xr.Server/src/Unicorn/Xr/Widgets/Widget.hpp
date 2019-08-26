@@ -165,6 +165,7 @@ namespace Unicorn::Xr
 
 				virtual void HandlePointingStarted();
 				virtual void HandlePointingEnded();
+				virtual void HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched) {}
 				virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch);
 				virtual void HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch);
 				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab);

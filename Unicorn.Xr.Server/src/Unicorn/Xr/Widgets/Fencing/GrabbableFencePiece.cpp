@@ -20,10 +20,10 @@ bool GrabbableFencePiece::GetGrabTargetable() const
 
 void GrabbableFencePiece::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
-	mGrabChangedHandler(grab, true);
+	mGrabChanged(grab, true);
 }
 
 void GrabbableFencePiece::HandleGrabEnded(const shared_ptr<Grab> &grab)
 {
-	mGrabChangedHandler(grab, false);
+	mGrabChanged(grab, false);
 }

@@ -8,13 +8,7 @@
 #include "../Widget.hpp"
 #include "GrabbableFencePiece.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Fencing
+namespace Unicorn::Xr::Widgets::Fencing
 {
 	class Corner;
 	class Face;
@@ -51,9 +45,6 @@ namespace Fencing
 
 			void UpdateHighlighted();
 	};
-}
-}
-}
 }
 
 #include "Corner.hpp"

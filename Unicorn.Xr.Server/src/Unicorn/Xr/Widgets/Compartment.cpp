@@ -63,17 +63,24 @@ Compartment::Compartment(Widget *inner, unique_ptr<Fence> &&fence, Container *co
 		}
 	);
 
-	mFencePieceGrabChangedConnection =
-		mFence->AddPieceGrabChangedHandler
-		(
-			[this](auto &&g, auto &&b)
-			{
-				if (b)
-					HandleGrabStartedImpl(g);
-				else
-					HandleGrabEndedImpl(g);
-			}
-		);
+	mFence->AddPieceGrabChangedHandler
+	(
+		[this](auto &&g, auto &&b)
+		{
+			if (b)
+				HandleGrabStartedImpl(g);
+			else
+				HandleGrabEndedImpl(g);
+		}
+	);
+
+	mFence->AddFenceIsBeingTouchedChangedHandler
+	(
+		[this](auto o, auto n)
+		{
+			mFence->SetIsHighlighted(n);
+		}
+	);
 }
 
 bool Compartment::GetTouchTargetable() const
@@ -158,17 +165,18 @@ void Compartment::HandleThemeChanged()
 
 void Compartment::HandleTouchStarted(const shared_ptr<Touch> &touch)
 {
-	mFence->SetHighlighted(GetIsBeingTouched());
+	//mFence->SetHighlighted(GetIsBeingTouched());
 }
 
 void Compartment::HandleTouchEnded(const shared_ptr<Touch> &touch)
 {
-	mFence->SetHighlighted(GetIsBeingTouched());
+	//mFence->SetHighlighted(GetIsBeingTouched());
 }
 
 void Compartment::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
-	HandleGrabStartedImpl(grab);
+	// We're disabling grabbing by any means other than the fencing.
+	//HandleGrabStartedImpl(grab);
 }
 
 void Compartment::HandleGrabEnded(const shared_ptr<Grab> &grab)
@@ -213,9 +221,7 @@ void Compartment::HandleGrabStartedImpl(const shared_ptr<Grab> &grab)
 
 void Compartment::HandleGrabEndedImpl(const shared_ptr<Grab> &grab)
 {
-	mGrabs.erase(grab);
-
-	if (mGrabs.size() <= 0)
+	if (mGrabs.erase(grab) and (mGrabs.size() <= 0))
 		mGrabbedChanged(false);
 }
 

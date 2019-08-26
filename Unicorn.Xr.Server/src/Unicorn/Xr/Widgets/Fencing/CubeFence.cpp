@@ -11,93 +11,62 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-template <typename P, typename S>
-inline void AddGrabChangedHandler(P &&piece, S &&signal)
-{
-	piece->AddGrabChangedHandler([&signal](auto &&g, auto &&b) { signal(g, b); });
-}
-
 CubeFence::CubeFence() :
 	Fence("Cube Fence"),
-	mCornerX0Y0Z0(AddChildUnowned(make_unique<Corner>())),
-	mCornerX0Y0Z1(AddChildUnowned(make_unique<Corner>())),
-	mCornerX0Y1Z0(AddChildUnowned(make_unique<Corner>())),
-	mCornerX0Y1Z1(AddChildUnowned(make_unique<Corner>())),
-	mCornerX1Y0Z0(AddChildUnowned(make_unique<Corner>())),
-	mCornerX1Y0Z1(AddChildUnowned(make_unique<Corner>())),
-	mCornerX1Y1Z0(AddChildUnowned(make_unique<Corner>())),
-	mCornerX1Y1Z1(AddChildUnowned(make_unique<Corner>())),
-	mEdgeX0b00(AddChildUnowned(make_unique<Edge>())),
-	mEdgeX0b01(AddChildUnowned(make_unique<Edge>())),
-	mEdgeX0b10(AddChildUnowned(make_unique<Edge>())),
-	mEdgeX0b11(AddChildUnowned(make_unique<Edge>())),
-	mEdgeY0b00(AddChildUnowned(make_unique<Edge>())),
-	mEdgeY0b01(AddChildUnowned(make_unique<Edge>())),
-	mEdgeY0b10(AddChildUnowned(make_unique<Edge>())),
-	mEdgeY0b11(AddChildUnowned(make_unique<Edge>())),
-	mEdgeZ0b00(AddChildUnowned(make_unique<Edge>())),
-	mEdgeZ0b01(AddChildUnowned(make_unique<Edge>())),
-	mEdgeZ0b10(AddChildUnowned(make_unique<Edge>())),
-	mEdgeZ0b11(AddChildUnowned(make_unique<Edge>())),
-	mFaceX0(AddChildUnowned(make_unique<Face>())),
-	mFaceX1(AddChildUnowned(make_unique<Face>())),
-	mFaceY0(AddChildUnowned(make_unique<Face>())),
-	mFaceY1(AddChildUnowned(make_unique<Face>())),
-	mFaceZ0(AddChildUnowned(make_unique<Face>())),
-	mFaceZ1(AddChildUnowned(make_unique<Face>()))
+	mCornerX0Y0Z0(AddCornerUnowned()),
+	mCornerX0Y0Z1(AddCornerUnowned()),
+	mCornerX0Y1Z0(AddCornerUnowned()),
+	mCornerX0Y1Z1(AddCornerUnowned()),
+	mCornerX1Y0Z0(AddCornerUnowned()),
+	mCornerX1Y0Z1(AddCornerUnowned()),
+	mCornerX1Y1Z0(AddCornerUnowned()),
+	mCornerX1Y1Z1(AddCornerUnowned()),
+	mEdgeX0b00(AddEdgeUnowned()),
+	mEdgeX0b01(AddEdgeUnowned()),
+	mEdgeX0b10(AddEdgeUnowned()),
+	mEdgeX0b11(AddEdgeUnowned()),
+	mEdgeY0b00(AddEdgeUnowned()),
+	mEdgeY0b01(AddEdgeUnowned()),
+	mEdgeY0b10(AddEdgeUnowned()),
+	mEdgeY0b11(AddEdgeUnowned()),
+	mEdgeZ0b00(AddEdgeUnowned()),
+	mEdgeZ0b01(AddEdgeUnowned()),
+	mEdgeZ0b10(AddEdgeUnowned()),
+	mEdgeZ0b11(AddEdgeUnowned()),
+	mFaceX0(AddFaceUnowned()),
+	mFaceX1(AddFaceUnowned()),
+	mFaceY0(AddFaceUnowned()),
+	mFaceY1(AddFaceUnowned()),
+	mFaceZ0(AddFaceUnowned()),
+	mFaceZ1(AddFaceUnowned())
 {
-	AddGrabChangedHandler(mCornerX0Y0Z0, mPieceGrabChanged);
-	AddGrabChangedHandler(mCornerX0Y0Z1, mPieceGrabChanged);
-	AddGrabChangedHandler(mCornerX0Y1Z0, mPieceGrabChanged);
-	AddGrabChangedHandler(mCornerX0Y1Z1, mPieceGrabChanged);
-	AddGrabChangedHandler(mCornerX1Y0Z0, mPieceGrabChanged);
-	AddGrabChangedHandler(mCornerX1Y0Z1, mPieceGrabChanged);
-	AddGrabChangedHandler(mCornerX1Y1Z0, mPieceGrabChanged);
-	AddGrabChangedHandler(mCornerX1Y1Z1, mPieceGrabChanged);
-
-	AddGrabChangedHandler(mEdgeX0b00, mPieceGrabChanged);
-	AddGrabChangedHandler(mEdgeX0b01, mPieceGrabChanged);
-	AddGrabChangedHandler(mEdgeX0b10, mPieceGrabChanged);
-	AddGrabChangedHandler(mEdgeX0b11, mPieceGrabChanged);
-
-	AddGrabChangedHandler(mEdgeY0b00, mPieceGrabChanged);
-	AddGrabChangedHandler(mEdgeY0b01, mPieceGrabChanged);
-	AddGrabChangedHandler(mEdgeY0b10, mPieceGrabChanged);
-	AddGrabChangedHandler(mEdgeY0b11, mPieceGrabChanged);
-
-	AddGrabChangedHandler(mEdgeZ0b00, mPieceGrabChanged);
-	AddGrabChangedHandler(mEdgeZ0b01, mPieceGrabChanged);
-	AddGrabChangedHandler(mEdgeZ0b10, mPieceGrabChanged);
-	AddGrabChangedHandler(mEdgeZ0b11, mPieceGrabChanged);
-
-	// TODO: Faces
 }
 
-void CubeFence::SetHighlighted(bool highlighted)
+void CubeFence::SetIsHighlighted(bool isHighlighted)
 {
-	mCornerX0Y0Z0->SetHighlighted(highlighted);
-	mCornerX0Y0Z1->SetHighlighted(highlighted);
-	mCornerX0Y1Z0->SetHighlighted(highlighted);
-	mCornerX0Y1Z1->SetHighlighted(highlighted);
-	mCornerX1Y0Z0->SetHighlighted(highlighted);
-	mCornerX1Y0Z1->SetHighlighted(highlighted);
-	mCornerX1Y1Z0->SetHighlighted(highlighted);
-	mCornerX1Y1Z1->SetHighlighted(highlighted);
+	mCornerX0Y0Z0->SetHighlighted(isHighlighted);
+	mCornerX0Y0Z1->SetHighlighted(isHighlighted);
+	mCornerX0Y1Z0->SetHighlighted(isHighlighted);
+	mCornerX0Y1Z1->SetHighlighted(isHighlighted);
+	mCornerX1Y0Z0->SetHighlighted(isHighlighted);
+	mCornerX1Y0Z1->SetHighlighted(isHighlighted);
+	mCornerX1Y1Z0->SetHighlighted(isHighlighted);
+	mCornerX1Y1Z1->SetHighlighted(isHighlighted);
 
-	mEdgeX0b00->SetHighlighted(highlighted);
-	mEdgeX0b01->SetHighlighted(highlighted);
-	mEdgeX0b10->SetHighlighted(highlighted);
-	mEdgeX0b11->SetHighlighted(highlighted);
+	mEdgeX0b00->SetHighlighted(isHighlighted);
+	mEdgeX0b01->SetHighlighted(isHighlighted);
+	mEdgeX0b10->SetHighlighted(isHighlighted);
+	mEdgeX0b11->SetHighlighted(isHighlighted);
 
-	mEdgeY0b00->SetHighlighted(highlighted);
-	mEdgeY0b01->SetHighlighted(highlighted);
-	mEdgeY0b10->SetHighlighted(highlighted);
-	mEdgeY0b11->SetHighlighted(highlighted);
+	mEdgeY0b00->SetHighlighted(isHighlighted);
+	mEdgeY0b01->SetHighlighted(isHighlighted);
+	mEdgeY0b10->SetHighlighted(isHighlighted);
+	mEdgeY0b11->SetHighlighted(isHighlighted);
 
-	mEdgeZ0b00->SetHighlighted(highlighted);
-	mEdgeZ0b01->SetHighlighted(highlighted);
-	mEdgeZ0b10->SetHighlighted(highlighted);
-	mEdgeZ0b11->SetHighlighted(highlighted);
+	mEdgeZ0b00->SetHighlighted(isHighlighted);
+	mEdgeZ0b01->SetHighlighted(isHighlighted);
+	mEdgeZ0b10->SetHighlighted(isHighlighted);
+	mEdgeZ0b11->SetHighlighted(isHighlighted);
 }
 
 optional<vec<bool, 3>> CubeFence::GetCornerInfo(Entity *corner) const

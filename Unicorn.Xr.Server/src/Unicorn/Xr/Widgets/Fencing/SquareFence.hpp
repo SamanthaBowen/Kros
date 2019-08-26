@@ -17,7 +17,7 @@ namespace Unicorn::Xr::Widgets::Fencing
 		public:
 			SquareFence();
 
-			virtual void SetHighlighted(bool highlighted) override final;
+			virtual void SetIsHighlighted(bool isHighlighted) override final;
 			virtual std::optional<boost::qvm::vec<bool, 3>> GetCornerInfo(Entity *corner) const override final;
 		private:
 			std::unique_ptr<Corner>

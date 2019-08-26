@@ -312,7 +312,9 @@ void Widget::OnTargetedByGesture(shared_ptr<Gesture> gesture)
 		}
 		else if (const auto &touch = dynamic_pointer_cast<Touch>(gesture))
 		{
-			++mTouchCount;
+			if (++mTouchCount == 1)
+				HandleIsBeingTouchedChanged(false, true);
+
 			HandleTouchStarted(touch);
 		}
 		else if (const auto &grab = dynamic_pointer_cast<Grab>(gesture))
@@ -336,7 +338,8 @@ void Widget::OnUntargetedByGesture(shared_ptr<Gesture> gesture)
 		}
 		else if (const auto &touch = dynamic_pointer_cast<Touch>(gesture))
 		{
-			--mTouchCount;
+			if (--mTouchCount == 0)
+				HandleIsBeingTouchedChanged(true, false);
 
 			HandleTouchEnded(touch);
 		}

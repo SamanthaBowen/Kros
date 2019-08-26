@@ -11,49 +11,32 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-template <typename P, typename S>
-inline void AddGrabChangedHandler(P &&piece, S &&signal)
-{
-	piece->AddGrabChangedHandler([&signal](auto &&g, auto &&b) { signal(g, b); });
-}
-
 SquareFence::SquareFence() :
 	Fence("Square Fence"),
-	mCornerX0Y0(AddChildUnowned(make_unique<Corner>())),
-	mCornerX0Y1(AddChildUnowned(make_unique<Corner>())),
-	mCornerX1Y0(AddChildUnowned(make_unique<Corner>())),
-	mCornerX1Y1(AddChildUnowned(make_unique<Corner>())),
-	mEdgeX0(AddChildUnowned(make_unique<Edge>())),
-	mEdgeX1(AddChildUnowned(make_unique<Edge>())),
-	mEdgeY0(AddChildUnowned(make_unique<Edge>())),
-	mEdgeY1(AddChildUnowned(make_unique<Edge>())),
-	mFaceFront(AddChildUnowned(make_unique<Face>())),
-	mFaceBack(AddChildUnowned(make_unique<Face>()))
+	mCornerX0Y0(AddCornerUnowned()),
+	mCornerX0Y1(AddCornerUnowned()),
+	mCornerX1Y0(AddCornerUnowned()),
+	mCornerX1Y1(AddCornerUnowned()),
+	mEdgeX0(AddEdgeUnowned()),
+	mEdgeX1(AddEdgeUnowned()),
+	mEdgeY0(AddEdgeUnowned()),
+	mEdgeY1(AddEdgeUnowned()),
+	mFaceFront(AddFaceUnowned()),
+	mFaceBack(AddFaceUnowned())
 {
-	AddGrabChangedHandler(mCornerX0Y0, mPieceGrabChanged);
-	AddGrabChangedHandler(mCornerX0Y1, mPieceGrabChanged);
-	AddGrabChangedHandler(mCornerX1Y0, mPieceGrabChanged);
-	AddGrabChangedHandler(mCornerX1Y1, mPieceGrabChanged);
-
-	AddGrabChangedHandler(mEdgeX0, mPieceGrabChanged);
-	AddGrabChangedHandler(mEdgeX1, mPieceGrabChanged);
-	AddGrabChangedHandler(mEdgeY0, mPieceGrabChanged);
-	AddGrabChangedHandler(mEdgeY1, mPieceGrabChanged);
-
-	// TODO: Faces
 }
 
-void SquareFence::SetHighlighted(bool highlighted)
+void SquareFence::SetIsHighlighted(bool isHighlighted)
 {
-	mCornerX0Y0->SetHighlighted(highlighted);
-	mCornerX0Y1->SetHighlighted(highlighted);
-	mCornerX1Y0->SetHighlighted(highlighted);
-	mCornerX1Y1->SetHighlighted(highlighted);
+	mCornerX0Y0->SetHighlighted(isHighlighted);
+	mCornerX0Y1->SetHighlighted(isHighlighted);
+	mCornerX1Y0->SetHighlighted(isHighlighted);
+	mCornerX1Y1->SetHighlighted(isHighlighted);
 
-	mEdgeX0->SetHighlighted(highlighted);
-	mEdgeX1->SetHighlighted(highlighted);
-	mEdgeY0->SetHighlighted(highlighted);
-	mEdgeY1->SetHighlighted(highlighted);
+	mEdgeX0->SetHighlighted(isHighlighted);
+	mEdgeX1->SetHighlighted(isHighlighted);
+	mEdgeY0->SetHighlighted(isHighlighted);
+	mEdgeY1->SetHighlighted(isHighlighted);
 }
 
 optional<vec<bool, 3>> SquareFence::GetCornerInfo(Entity *corner) const

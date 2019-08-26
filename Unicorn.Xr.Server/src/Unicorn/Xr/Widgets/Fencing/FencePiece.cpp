@@ -16,3 +16,8 @@ FencePiece::FencePiece(const utf8 &name) :
 	Widget(name)
 {
 }
+
+void FencePiece::HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched)
+{
+	return mIsTouchedChanged(oldIsTouched, newIsTouched);
+}

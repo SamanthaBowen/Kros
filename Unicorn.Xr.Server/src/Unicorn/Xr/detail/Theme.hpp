@@ -8,7 +8,7 @@
 #include "Unicorn/Xr/Geometry/Quantities.hpp"
 
 #include "Material.hpp"
-#include "Fonts/FontRasterization.hpp"
+// TODO: #include "Fonts/FontRasterization.hpp"
 
 namespace Unicorn::Xr
 {

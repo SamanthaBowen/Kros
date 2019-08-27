@@ -13,7 +13,7 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
 Face::Face() :
-	FencePiece("Fence Face"),
+	GrabbableFencePiece("Fence Face"),
 	mPlane(AddChildUnowned(make_unique<Plane>(Material::Inert, false)))
 {
 }

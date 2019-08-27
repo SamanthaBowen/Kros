@@ -304,7 +304,6 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	*/
 	//scrollableContainer->SetWidget(make_shared<Label>("l", text));
 
-	/*
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
 	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();
 
@@ -323,7 +322,6 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	superspace->AddWidget(mediaPlayerPanel);
 	mediaPlayerPanel->SetPose({ 0.4*m, 0.3*m, -0.5*m }, roty_quat(-quarter_tau*(0.75)));
 	mediaPlayerPanel->SetValue(player);
-	*/
 
 	/*
 	auto pictureView =

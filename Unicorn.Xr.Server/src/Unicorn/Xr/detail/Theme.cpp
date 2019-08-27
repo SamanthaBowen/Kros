@@ -56,8 +56,8 @@ namespace
 		auto font = Ogre::FontManager::getSingleton().create("DefaultFont", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
 
 		font->setType(Ogre::FontType::FT_TRUETYPE);
-		//font->setSource("Unifont.ttf");
-		font->setSource("DejaVuSansMono.ttf");
+		font->setSource("Unifont.ttf");
+		//font->setSource("DejaVuSansMono.ttf");
 		font->setTrueTypeSize(96);
 		font->addCodePointRange(make_pair(0x0000, 0x28FF));
 		//font->addCodePointRange(make_pair(0x1F5B0, 0x1F5B1));

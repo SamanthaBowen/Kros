@@ -5,6 +5,9 @@ add_library("Unicorn.Xr.Server" SHARED ${UnicornXrSrv_Src})
 
 set_target_properties("Unicorn.Xr.Server" PROPERTIES PREFIX "")
 
+find_package(Freetype REQUIRED)
+include_directories(${FREETYPE_INCLUDE_DIRS})
+
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Xr.Server/src")
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Utils/src")
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Core.Standalone/src")

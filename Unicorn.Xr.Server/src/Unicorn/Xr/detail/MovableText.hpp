@@ -12,7 +12,6 @@
 
 #include <Unicorn/Utils/Text/utf.hpp>
 
-#include "Fonts/FontRasterization.hpp"
 #include "Text/GlyphSet.hpp"
 #include "Text/ShapedTextRun.hpp"
 
@@ -50,7 +49,6 @@ namespace Unicorn::Xr::detail
 
 			Ogre::FontPtr mFont;
 			detail::Text::GlyphSet mGlyphSet;
-			std::optional<Fonts::FontRasterization> mFontRasterization;
 
 			Ogre::Real mCharacterHeight;
 			Ogre::Real mLineHeightRatio;

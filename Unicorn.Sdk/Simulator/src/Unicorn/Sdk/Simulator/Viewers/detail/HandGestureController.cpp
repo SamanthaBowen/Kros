@@ -146,7 +146,7 @@ namespace
 void HandGestureController::InjectInto(Root *root, const Hand &hand, HandGestures &gestures)
 {
 	InjectIndexPointingInto(root, hand, gestures.IndexPointing);
-	InjectPinchInto(root, hand, gestures.Pinch);
+	InjectPinchInto(root, hand, gestures.Pinch, gestures);
 	// TODO: Grab
 
 	InjectThumbInto(root, hand, gestures.Thumb);
@@ -269,16 +269,17 @@ namespace
 
 void HandGestureController::InjectPinchInto
 (
-	Root *root, const Hand &hand, shared_ptr<AbsoluteGrab> &gesture
+	Root *root, const Hand &hand, shared_ptr<AbsoluteGrab> &gesture, HandGestures &gestures
 )
 {
 	const auto rootSpace = root->GetSpace();
 
+	const auto thumbMcpPose = hand.Thumb.Mcp.GetSpace().GetRelationPose(rootSpace);
 	const auto thumbTipPose = hand.Thumb.Tip.GetSpace().GetRelationPose(rootSpace);
 	const auto thumbDistalMidPose = hand.Thumb.DistalPhalanx.GetMidpointSpace().GetRelationPose(rootSpace);
 	const auto thumbIpPose = hand.Thumb.Ip.GetSpace().GetRelationPose(rootSpace);
 
-	if (thumbTipPose and thumbDistalMidPose and thumbIpPose)
+	if (thumbMcpPose and thumbTipPose and thumbDistalMidPose and thumbIpPose)
 	{
 		const auto thumbIpPos = thumbIpPose->Position;
 		const auto thumbDistalDir = NormalizedOrZero(thumbTipPose->Position - thumbIpPos);
@@ -318,22 +319,36 @@ void HandGestureController::InjectPinchInto
 			const auto thumbPos =
 				dot(fingersAvgPos - thumbIpPos, thumbDistalDir) * thumbDistalDir + thumbIpPos;
 			const auto pinchPos = (fingersAvgPos + thumbPos)/2;
-			const auto pinchOrientation = thumbTipPose->Orientation;
+			//const auto pinchPose = Pose(pinchPos, thumbTipPose->Orientation);
+			const auto pinchPose = Pose(pinchPos, thumbMcpPose->Orientation);
+			const auto pinchDiameter = mag(fingersAvgPos - thumbPos);
 
 			const auto &pinch =
 				Make
 				(
 					gesture, mViewer,
-					Pose(pinchPos, pinchOrientation), mag(fingersAvgPos - thumbPos)
+					pinchPose, pinchDiameter/2
 				);
 
 			root->InjectGesture(pinch);
+			
+			if (!gestures.DebugCube)
+				gestures.DebugCube = root->AddChildUnowned(make_unique<Cube>(Material::Green, vec<Length, 3>{ pinchDiameter, pinchDiameter, pinchDiameter }));
+
+			gestures.DebugCube->SetPose(pinchPose);
+			gestures.DebugCube->SetSize(pinchDiameter, pinchDiameter, pinchDiameter);
 		}
 		else
+		{
 			Unmake(gesture);
+			gestures.DebugCube = nullptr;
+		}
 	}
 	else
+	{
 		Unmake(gesture);
+		gestures.DebugCube = nullptr;
+	}
 }
 
 void HandGestureController::InjectThumbInto(Root *root, const Hand &hand, DigitGestures &gestures)

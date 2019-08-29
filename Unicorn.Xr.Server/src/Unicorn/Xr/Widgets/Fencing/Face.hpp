@@ -6,7 +6,7 @@
 #include "Unicorn/Xr/detail/Parts/Plane.hpp"
 
 #include "../Widget.hpp"
-#include "FencePiece.hpp"
+#include "GrabbableFencePiece.hpp"
 
 namespace Unicorn::Xr::Widgets::Fencing
 {
@@ -14,7 +14,7 @@ namespace Unicorn::Xr::Widgets::Fencing
 	class Edge;
 
 	class Face :
-		public FencePiece
+		public GrabbableFencePiece
 	{
 		public:
 			Face();

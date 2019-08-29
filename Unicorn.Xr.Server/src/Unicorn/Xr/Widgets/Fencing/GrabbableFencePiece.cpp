@@ -8,8 +8,8 @@ using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Fencing;
 
-GrabbableFencePiece::GrabbableFencePiece(const utf8 &name) :
-	FencePiece(name)
+GrabbableFencePiece::GrabbableFencePiece(utf8 name) :
+	FencePiece(move(name))
 {
 }
 

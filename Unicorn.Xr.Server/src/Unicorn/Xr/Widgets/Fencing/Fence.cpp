@@ -57,8 +57,8 @@ unique_ptr<Edge> Fence::AddEdgeUnowned()
 unique_ptr<Face> Fence::AddFaceUnowned()
 {
 	auto piece = AddChildUnowned(make_unique<Face>());
-	//piece->AddGrabChangedHandler([this](auto &&g, auto &&b) { mPieceGrabChanged(g, b); });
-	//piece->AddIsBeingTouchedChangedHandler(bind(&Fence::HandlePieceIsTouchedChanged, this, _1, _2));
+	piece->AddGrabChangedHandler([this](auto &&g, auto &&b) { mPieceGrabChanged(g, b); });
+	piece->AddIsBeingTouchedChangedHandler(bind(&Fence::HandlePieceIsTouchedChanged, this, _1, _2));
 
 	return piece;
 }

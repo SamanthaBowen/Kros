@@ -9,7 +9,7 @@ namespace Unicorn::Xr::Widgets::Fencing
 		public FencePiece
 	{
 		public:
-			GrabbableFencePiece(const Utils::Text::utf8 &name);
+			GrabbableFencePiece(Utils::Text::utf8 name);
 
 			virtual bool GetGrabTargetable() const override;
 

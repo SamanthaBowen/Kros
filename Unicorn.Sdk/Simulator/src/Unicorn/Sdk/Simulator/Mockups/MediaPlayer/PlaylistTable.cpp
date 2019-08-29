@@ -63,6 +63,7 @@ PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource
 	mPlayerSource.AddValueChangedHandler(bind(&PlaylistTable::HandlePlayerChanged, this, _1, _2));
 
 	// TODO: Fix crash caused by clicking > attribute button when it's already toggled true.
+	/*
 	AddAttribute
 	(
 		"\u23F5",
@@ -133,6 +134,7 @@ PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource
 			return move(button);
 		}
 	);
+	*/
 	AddAttribute
 	(
 		"Title",

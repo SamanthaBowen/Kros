@@ -78,7 +78,7 @@ namespace
 			return a->GetGestureBoundingBox().GetVolume() < b->GetGestureBoundingBox().GetVolume();
 			//return std::less<Volume>()(a->GetGestureBoundingBox().GetVolume(), b->GetGestureBoundingBox().GetVolume());
 		}
-};
+	};
 }
 
 bool Grab::PropagateImpl(Entity *entity)

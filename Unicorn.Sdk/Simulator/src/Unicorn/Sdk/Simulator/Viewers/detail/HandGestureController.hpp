@@ -47,6 +47,8 @@ namespace Unicorn::Sdk::Simulator::Viewers::detail
 				std::shared_ptr<Xr::Gestures::AbsolutePointing> IndexPointing;
 				std::shared_ptr<Xr::Gestures::AbsoluteGrab> Pinch;
 				std::shared_ptr<Xr::Gestures::AbsoluteGrab> Grab;
+				
+				std::unique_ptr<Xr::detail::Parts::Cube> DebugCube;
 
 				~HandGestures();
 			};
@@ -72,7 +74,8 @@ namespace Unicorn::Sdk::Simulator::Viewers::detail
 			(
 				Xr::Root *root,
 				const Xr::Input::Skeletons::Hand &hand,
-				std::shared_ptr<Xr::Gestures::AbsoluteGrab> &gesture
+				std::shared_ptr<Xr::Gestures::AbsoluteGrab> &gesture,
+				HandGestures &gestures
 			);
 	};
 }

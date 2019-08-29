@@ -8,7 +8,7 @@
 #include "SimpleKeyboard.hpp"
 
 #include "Unicorn/Xr/Widgets/WrapperWidget.hpp"
-#include "Unicorn/Xr/Widgets/Containers/LinearPanel.hpp"
+#include "Unicorn/Xr/Widgets/Containers/LinearContainer.hpp"
 
 namespace Unicorn::Xr::Input
 {
@@ -18,7 +18,7 @@ namespace Unicorn::Xr::Input
 	}
 
 	class VirtualKeyboard :
-		public Widgets::WrapperWidget<Widgets::Containers::LinearPanel>,
+		public Widgets::WrapperWidget<Widgets::Containers::LinearContainer>,
 		public SimpleKeyboard
 	{
 		public:

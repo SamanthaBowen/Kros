@@ -24,7 +24,7 @@ using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Sdk::Simulator::Mockups;
 
 EmailPanel::EmailPanel() :
-	LinearPanel("Email Panel")
+	LinearContainer("Email Panel")
 {
 	SetAllowUserArrangement(false);
 	SetGravity(Layout::LinearAlignment::Start);
@@ -75,7 +75,7 @@ EmailPanel::EmailPanel() :
 	AddWidget(contentL, Layout::Alignment::TextStart);
 
 	auto contentF = make_shared<TextField>("Content Field", "");
-	AddWidget(contentF, LinearPanel::AlongSizeMode::Max);
+	AddWidget(contentF, LinearContainer::AlongSizeMode::Max);
 
 	auto sendL = make_shared<Label>("Send Label", "Send");
 	auto sendButton = make_shared<ProcedureButton>("Send Button", [](){});

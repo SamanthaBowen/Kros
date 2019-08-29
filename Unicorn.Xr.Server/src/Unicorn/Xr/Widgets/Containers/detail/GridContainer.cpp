@@ -3,10 +3,6 @@
 #include <stdexcept>
 #include <Unicorn/Utils/finally.hpp>
 
-#include "Unicorn/Xr/Widgets/Compartment.hpp"
-#include "Unicorn/Xr/Widgets/Containers/Panel.hpp"
-#include "Unicorn/Xr/Widgets/Containers/SpaceContainer.hpp"
-
 using namespace std;
 
 using namespace boost::qvm;
@@ -21,15 +17,13 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Containers::detail;
 
-template <typename BaseContainer>
-inline GridContainer<BaseContainer>::WidgetInfo::WidgetInfo(const struct Placement &placement, const Layout::Alignment &alignment) :
+inline GridContainer::WidgetInfo::WidgetInfo(const struct Placement &placement, const Layout::Alignment &alignment) :
 	Placement(placement),
 	Alignment(alignment)
 {
 }
 
-template <typename BaseContainer>
-inline GridContainer<BaseContainer>::SliceInfo::SliceInfo() :
+inline GridContainer::SliceInfo::SliceInfo() :
 	Expand(false),
 	Thickness(Length::from_value(0)),
 	ThicknessMin(Length::from_value(0)),
@@ -37,16 +31,14 @@ inline GridContainer<BaseContainer>::SliceInfo::SliceInfo() :
 {
 }
 
-template <typename BaseContainer>
-void inline GridContainer<BaseContainer>::SliceInfo::ClearThickness()
+inline void GridContainer::SliceInfo::ClearThickness()
 {
 	Thickness = Length::from_value(0);
 	ThicknessMin = Length::from_value(0);
 	ThicknessPreferred = Length::from_value(0);
 }
 
-template <typename BaseContainer>
-void inline GridContainer<BaseContainer>::SliceInfo::UpdateThickness
+inline void GridContainer::SliceInfo::UpdateThickness
 (
 	Length thickness, Length thicknessMin, Length thicknessPreferred, size_t span
 )
@@ -56,9 +48,8 @@ void inline GridContainer<BaseContainer>::SliceInfo::UpdateThickness
 	ThicknessPreferred = max(ThicknessPreferred, thicknessPreferred/span);
 }
 
-template <typename BaseContainer>
-GridContainer<BaseContainer>::GridContainer(const utf8 &name) :
-	BaseContainer(name),
+GridContainer::GridContainer(utf8 name) :
+	Container(move(name)),
 	mGravity(Layout::Alignment::Center),
 	mAlteringSlices(false),
 	mAlteringExistingSlices(false),
@@ -66,26 +57,22 @@ GridContainer<BaseContainer>::GridContainer(const utf8 &name) :
 {
 }
 
-template <typename BaseContainer>
-GridContainer<BaseContainer>::~GridContainer()
+GridContainer::~GridContainer()
 {
 }
 
-template <typename BaseContainer>
-Layout::Alignment GridContainer<BaseContainer>::GetGravity() const
+Layout::Alignment GridContainer::GetGravity() const
 {
 	return mGravity;
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::SetGravity(Layout::Alignment gravity)
+void GridContainer::SetGravity(Layout::Alignment gravity)
 {
 	mGravity = gravity;
 	UpdatePlacement();
 }
 
-template <typename BaseContainer>
-Widget *GridContainer<BaseContainer>::GetWidget(const array<size_t, 3> &index)
+Widget *GridContainer::GetWidget(const array<size_t, 3> &index)
 {
 	if (mWidgetsIndexed.count(index) > 0)
 		return mWidgetsIndexed.at(index);
@@ -93,8 +80,7 @@ Widget *GridContainer<BaseContainer>::GetWidget(const array<size_t, 3> &index)
 		return nullptr;
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::AddWidgetImpl(Widget *widget, const Placement &placement, Layout::Alignment alignment)
+void GridContainer::AddWidgetImpl(Widget *widget, const Placement &placement, Layout::Alignment alignment)
 {
 	if ((placement.Span[0] <= 0) || (placement.Span[1] <= 0) || (placement.Span[2] <= 0))
 		throw logic_error("Widget placement in Grid must have non-zero span.");
@@ -104,7 +90,7 @@ void GridContainer<BaseContainer>::AddWidgetImpl(Widget *widget, const Placement
 
 	if (widget)
 	{
-		BaseContainer::AddWidgetInternal(widget);
+		AddWidgetInternal(widget);
 		UpdateWidgetRules(widget);
 	}
 
@@ -123,14 +109,12 @@ void GridContainer<BaseContainer>::AddWidgetImpl(Widget *widget, const Placement
 	UpdateSlices();
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::RemoveWidget(Widget *widget)
+void GridContainer::RemoveWidget(Widget *widget)
 {
 	RemoveWidgetImpl(widget, true);
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::SetWidgetPlacement(Widget *widget, const Placement &placement, bool updateLayout)
+void GridContainer::SetWidgetPlacement(Widget *widget, const Placement &placement, bool updateLayout)
 {
 	if ((placement.Span[0] <= 0) || (placement.Span[1] <= 0) || (placement.Span[2] <= 0))
 		throw logic_error("Widget placement in Grid must have non-zero span.");
@@ -184,8 +168,7 @@ void GridContainer<BaseContainer>::SetWidgetPlacement(Widget *widget, const Plac
 	}
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::InsertGap(Axis axis, ssize_t i)
+void GridContainer::InsertGap(Axis axis, ssize_t i)
 {
 	// This function should work on empty grid without skipping, but let's skip anyway.
 	if (mInfosByWidget.size() <= 0)
@@ -239,8 +222,7 @@ void GridContainer<BaseContainer>::InsertGap(Axis axis, ssize_t i)
 	UpdateSlices();
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::InsertGap(Axis axis0, size_t i0, Axis axis1, ssize_t i1)
+void GridContainer::InsertGap(Axis axis0, size_t i0, Axis axis1, ssize_t i1)
 {
 	if (axis0 == axis1)
 		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
@@ -314,8 +296,7 @@ void GridContainer<BaseContainer>::InsertGap(Axis axis0, size_t i0, Axis axis1, 
 	UpdateSlices();
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::InsertGap(Axis axis0, size_t i0, Axis axis1, size_t i1, Axis axis2, ssize_t i2)
+void GridContainer::InsertGap(Axis axis0, size_t i0, Axis axis1, size_t i1, Axis axis2, ssize_t i2)
 {
 	if (axis0 == axis1)
 		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
@@ -392,8 +373,7 @@ void GridContainer<BaseContainer>::InsertGap(Axis axis0, size_t i0, Axis axis1, 
 	UpdateSlices();
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::RemoveSlice(Axis axis, size_t i)
+void GridContainer::RemoveSlice(Axis axis, size_t i)
 {
 	// This function should work on empty grid without skipping, but let's skip anyway.
 	if (mInfosByWidget.size() <= 0)
@@ -455,8 +435,7 @@ void GridContainer<BaseContainer>::RemoveSlice(Axis axis, size_t i)
 	UpdateSlices();
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::RemoveAisle(Axis sliceAxis, size_t sliceI, Axis aisleAxis, size_t aisleI)
+void GridContainer::RemoveAisle(Axis sliceAxis, size_t sliceI, Axis aisleAxis, size_t aisleI)
 {
 	if (sliceAxis == aisleAxis)
 		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
@@ -538,8 +517,7 @@ void GridContainer<BaseContainer>::RemoveAisle(Axis sliceAxis, size_t sliceI, Ax
 	UpdateSlices();
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::RemoveCell(Axis sliceAxis, size_t sliceI, Axis aisleAxis, size_t aisleI, Axis cellAxis, size_t cellI)
+void GridContainer::RemoveCell(Axis sliceAxis, size_t sliceI, Axis aisleAxis, size_t aisleI, Axis cellAxis, size_t cellI)
 {
 	if (sliceAxis == aisleAxis)
 		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
@@ -624,8 +602,7 @@ void GridContainer<BaseContainer>::RemoveCell(Axis sliceAxis, size_t sliceI, Axi
 	UpdateSlices();
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::RemoveWidgetImpl(Widget *widget, bool updateLayout)
+void GridContainer::RemoveWidgetImpl(Widget *widget, bool updateLayout)
 {
 	if (mInfosByWidget.count(widget))
 	{
@@ -648,15 +625,14 @@ void GridContainer<BaseContainer>::RemoveWidgetImpl(Widget *widget, bool updateL
 		}
 
 		mInfosByWidget.erase(widget);
-		BaseContainer::RemoveWidgetInternal(widget);
+		RemoveWidgetInternal(widget);
 
 		if (updateLayout)
 			UpdateSlices();
 	}
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::UpdateSlices()
+void GridContainer::UpdateSlices()
 {
 	if (mAlteringSlices)
 		return;
@@ -693,8 +669,7 @@ namespace
 	}
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::UpdateExistingSlices()
+void GridContainer::UpdateExistingSlices()
 {
 	if (mAlteringExistingSlices)
 		return;
@@ -702,7 +677,7 @@ void GridContainer<BaseContainer>::UpdateExistingSlices()
 	mAlteringExistingSlices = true;
 	finally f([this](){ mAlteringExistingSlices = false; });
 
-	const auto flow = BaseContainer::GetLayoutFlow();
+	const auto flow = GetLayoutFlow();
 	const auto dirPs = flow.GetPrimaryPhysicalDirection().GetPositiveUnitVec();
 	const auto dirSs = flow.GetSecondaryPhysicalDirection().GetPositiveUnitVec();
 	const auto dirTs = flow.GetTertiaryPhysicalDirection().GetPositiveUnitVec();
@@ -736,16 +711,16 @@ void GridContainer<BaseContainer>::UpdateExistingSlices()
 					// TODO: Replace this code.
 					/*
 					if (X(dirPs) && Y(dirSs) && Z(dirTs))
-						BaseContainer::SetAutoSizing(widget, {!sliceP.Expand, !sliceS.Expand, !sliceT.Expand});
+						SetAutoSizing(widget, {!sliceP.Expand, !sliceS.Expand, !sliceT.Expand});
 					else if (Y(dirPs) && X(dirSs) && Z(dirTs))
-						BaseContainer::SetAutoSizing(widget, {!sliceS.Expand, !sliceP.Expand, !sliceT.Expand});
+						SetAutoSizing(widget, {!sliceS.Expand, !sliceP.Expand, !sliceT.Expand});
 					else
 						throw logic_error("Internal Unicorn Error: Non-Z Tertiary Flows not supported by Grid containers.");
 					*/
 
-					const auto widgetSize = BaseContainer::GetArrangementSize(widget);
-					const auto widgetSizeMin = BaseContainer::GetMinimumArrangementSize(widget);
-					//const auto widgetSizePrf = BaseContainer::GetPreferredArrangementSize(widget);
+					const auto widgetSize = GetArrangementSize(widget);
+					const auto widgetSizeMin = GetMinimumArrangementSize(widget);
+					//const auto widgetSizePrf = GetPreferredArrangementSize(widget);
 					const auto &span = mInfosByWidget.at(widget).Placement.Span;
 
 					// Avoid multi-counting by dividing by span.
@@ -799,7 +774,7 @@ void GridContainer<BaseContainer>::UpdateExistingSlices()
 		// TODO: Z(sizeMaxLogical) += slice.ThicknessMax;
 	}
 
-	const auto size = BaseContainer::GetSize();
+	const auto size = GetSize();
 	const auto excessDividedLogical =
 		cwise_product(size - gridSizeLogical, vec<double, 3>{ 1.0/expandingPSlices, 1.0/expandingSSlices, 1.0/expandingTSlices });
 
@@ -819,14 +794,13 @@ void GridContainer<BaseContainer>::UpdateExistingSlices()
 			slice.Thickness += Z(excessDividedLogical);
 	}
 
-	BaseContainer::SetMinimumSize(dirPs*X(sizeMinLogical) + dirSs*Y(sizeMinLogical) + dirTs*Z(sizeMinLogical));
-	BaseContainer::SetPreferredSize(dirPs*X(sizePrfLogical) + dirSs*Y(sizePrfLogical) + dirTs*Z(sizePrfLogical));
+	SetMinimumSize(dirPs*X(sizeMinLogical) + dirSs*Y(sizeMinLogical) + dirTs*Z(sizeMinLogical));
+	SetPreferredSize(dirPs*X(sizePrfLogical) + dirSs*Y(sizePrfLogical) + dirTs*Z(sizePrfLogical));
 
 	UpdatePlacement();
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::UpdatePlacement()
+void GridContainer::UpdatePlacement()
 {
 	if (mAlteringPlacement)
 		return;
@@ -834,7 +808,7 @@ void GridContainer<BaseContainer>::UpdatePlacement()
 	mAlteringPlacement = true;
 	finally f([this](){ mAlteringPlacement = false; });
 
-	const auto flow = BaseContainer::GetLayoutFlow();
+	const auto flow = GetLayoutFlow();
 	const auto dirP = flow.GetPrimaryPhysicalDirection().GetUnitVec();
 	const auto dirS = flow.GetSecondaryPhysicalDirection().GetUnitVec();
 	const auto dirT = flow.GetTertiaryPhysicalDirection().GetUnitVec();
@@ -843,7 +817,7 @@ void GridContainer<BaseContainer>::UpdatePlacement()
 	const auto dirTs = flow.GetTertiaryPhysicalDirection().GetPositiveUnitVec();
 
 	const auto gravityXyz = GetGravity().GetXYZ(flow);
-	const auto size = BaseContainer::GetSize();
+	const auto size = GetSize();
 
 	vec<Length, 3> gridSizeLogical = zero_vec<Length, 3>();
 
@@ -906,39 +880,35 @@ void GridContainer<BaseContainer>::UpdatePlacement()
 		widgetOffset += gridOffset;
 
 		// TODO: Respect widget's IsAutoSized.
-		//BaseContainer::SetArrangementSize(widget, cellSize);
+		//SetArrangementSize(widget, cellSize);
 		UpdateWidgetSize(widget);
 
 		const auto cellAlignmentXyz = mInfosByWidget.at(widget).Alignment.GetXYZ(flow);
 		widgetOffset += cwise_product(cellSize - widget->GetSize(), cellAlignmentXyz)/2;
 
-		BaseContainer::SetArrangementPose(widget, Pose(widgetOffset));
+		SetArrangementPose(widget, Pose(widgetOffset));
 	}
 
 	mAlteringPlacement = false;
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::HandleSizeChanged(const Size &oldSize, const Size &newSize)
+void GridContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	if (oldSize != newSize)
 		UpdatePlacement();
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
+void GridContainer::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
 {
 	UpdateExistingSlices();
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
+void GridContainer::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
 {
 	UpdateWidgetSize(widget);
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
+void GridContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
 {
 	// TODO: if (!newIsAutoSized)
 	// TODO:	SetWidgetSizeMode(widget, SizeMode::Manual);
@@ -946,12 +916,11 @@ void GridContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(Widget *widget
 	UpdateWidgetSize(widget);
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::HandleWidgetMovedOrResized(Widget *widget, const Box &oldBox, const Box &newBox)
+void GridContainer::HandleWidgetMovedOrResized(Widget *widget, const Box &oldBox, const Box &newBox)
 {
 	if (oldBox.Pose != newBox.Pose)
 	{
-		if (BaseContainer::GetCompartment(widget)->GetGrabbed())
+		if (GetCompartment(widget)->GetGrabbed())
 			UpdatePlacement();
 	}
 
@@ -959,32 +928,23 @@ void GridContainer<BaseContainer>::HandleWidgetMovedOrResized(Widget *widget, co
 		UpdateExistingSlices();
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::HandleWidgetReleased(Widget *widget)
+void GridContainer::HandleWidgetReleased(Widget *widget)
 {
 	UpdatePlacement();
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::UpdateWidgetRules(Widget *widget)
+void GridContainer::UpdateWidgetRules(Widget *widget)
 {
-	BaseContainer::SetWidgetProgrammerMovable(widget, false);
-	BaseContainer::SetWidgetUserMovable(widget, false);
-	BaseContainer::SetWidgetProgrammerResizableDimensions(widget, false, false, false);
-	BaseContainer::SetWidgetUserResizableDimensions(widget, false, false, false);
+	SetWidgetProgrammerMovable(widget, false);
+	SetWidgetUserMovable(widget, false);
+	SetWidgetProgrammerResizableDimensions(widget, false, false, false);
+	SetWidgetUserResizableDimensions(widget, false, false, false);
 }
 
-template <typename BaseContainer>
-void GridContainer<BaseContainer>::UpdateWidgetSize(Widget *widget)
+void GridContainer::UpdateWidgetSize(Widget *widget)
 {
 	// TODO: Use GridContainer's Size Mode.
 
 	if (widget->GetIsAutoSized())
-		BaseContainer::SetArrangementSize(widget, BaseContainer::GetPreferredArrangementSize(widget));
-}
-
-namespace Unicorn::Xr::Widgets::Containers::detail
-{
-	template class GridContainer<Panel>;
-	template class GridContainer<SpaceContainer>;
+		SetArrangementSize(widget, GetPreferredArrangementSize(widget));
 }

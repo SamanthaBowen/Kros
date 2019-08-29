@@ -19,11 +19,8 @@ namespace Unicorn::Xr::Widgets
 	namespace Containers
 	{
 		class Container;
-		class Panel;
-		class SpaceContainer;
 		class FreeformSpace;
 		class LinearSpace;
-		class BookContainer;
 	}
 
 	namespace Fencing
@@ -34,11 +31,7 @@ namespace Unicorn::Xr::Widgets
 	class Compartment :
 		public Widget
 	{
-		friend class Containers::Panel;
-		friend class Containers::SpaceContainer;
-
-		// TODO: Allow any container to construct the Compartment?
-		friend class Containers::BookContainer;
+		friend class Containers::Container;
 
 		public:
 			virtual bool GetTouchTargetable() const override;

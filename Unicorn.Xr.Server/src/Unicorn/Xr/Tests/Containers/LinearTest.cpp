@@ -11,9 +11,8 @@
 #include "Unicorn/Xr/Reference/HumanDummy.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
-#include "Unicorn/Xr/Widgets/Containers/FreeformSpaceContainer.hpp"
-#include "Unicorn/Xr/Widgets/Containers/LinearSpaceContainer.hpp"
-#include "Unicorn/Xr/Widgets/Containers/LinearPanel.hpp"
+#include "Unicorn/Xr/Widgets/Containers/FreeformContainer.hpp"
+#include "Unicorn/Xr/Widgets/Containers/LinearContainer.hpp"
 
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextField.hpp"
@@ -41,35 +40,35 @@ LinearTest::LinearTest() :
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
-	auto superspace = make_shared<FreeformSpaceContainer>();
+	auto superspace = make_shared<FreeformContainer>();
 	superspace->SetSize({ infLength, infLength, infLength });
 	superspace->SetAllowUserArrangement(true);
 
 	AddChild(superspace);
 
-	auto space0 = superspace->AddWidget(make_shared<LinearSpaceContainer>());
+	auto space0 = superspace->AddWidget(make_shared<LinearContainer>());
 	space0->SetAllowUserArrangement(true);
 	space0->SetPose({ 0.0*m, 0.0*m, -0.5*m }, identity_quat<double>());
-	space0->AddWidget(make_shared<Label>("", "Space 0"), LinearSpaceContainer::AlongSizeMode::MaximizedManual);
-	space0->AddWidget(make_shared<Label>("", "1"), LinearSpaceContainer::AlongSizeMode::Preferred);
-	space0->AddWidget(make_shared<Label>("", "2"), LinearSpaceContainer::AlongSizeMode::MaximizedManual);
+	space0->AddWidget(make_shared<Label>("", "Space 0"), LinearContainer::AlongSizeMode::MaximizedManual);
+	space0->AddWidget(make_shared<Label>("", "1"), LinearContainer::AlongSizeMode::Preferred);
+	space0->AddWidget(make_shared<Label>("", "2"), LinearContainer::AlongSizeMode::MaximizedManual);
 	space0->SetIsAutoSized(false);
 	space0->SetSize(0.25*m, 0.25*m, 0.25*m);
 
-	auto space1 = superspace->AddWidget(make_shared<LinearSpaceContainer>(Layout::Direction::Next));
+	auto space1 = superspace->AddWidget(make_shared<LinearContainer>(Layout::Direction::Next));
 	space1->SetPose({ 0.5*m, 0.0*m, 0.0*m }, roty_quat(-acos(0.0)));
 	space1->AddWidget(make_shared<Label>("", "0"));
 	space1->AddWidget(make_shared<Label>("", "Space 1"));
 	space1->AddWidget(make_shared<Label>("", "2"));
 
-	auto panel0 = superspace->AddWidget(make_shared<LinearSpaceContainer>(Layout::Direction::Next));
+	auto panel0 = superspace->AddWidget(make_shared<LinearContainer>(Layout::Direction::Next));
 	panel0->SetAllowUserArrangement(true);
 	panel0->SetPose({ -0.5*m, 0.0*m, 0.0*m }, roty_quat(acos(0.0)));
 	panel0->AddWidget(make_shared<Label>("", "Panel 0"));
 	panel0->AddWidget(make_shared<Label>("", "1"));
 	panel0->AddWidget(make_shared<Label>("", "2"));
 
-	auto panel1 = superspace->AddWidget(make_shared<LinearSpaceContainer>());
+	auto panel1 = superspace->AddWidget(make_shared<LinearContainer>());
 	panel1->SetPose({ 0.0*m, 0.0*m, 0.5*m }, roty_quat(2*acos(0.0)));
 	panel1->AddWidget(make_shared<Label>("", "0"));
 	panel1->AddWidget(make_shared<Label>("", "Panel 1"));

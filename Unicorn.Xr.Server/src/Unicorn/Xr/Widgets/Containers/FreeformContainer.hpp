@@ -1,0 +1,131 @@
+#ifndef Unicorn_Xr_Widgets_Containers_FreeformContainer_hpp
+#define Unicorn_Xr_Widgets_Containers_FreeformContainer_hpp
+
+#include <memory>
+#include <unordered_map>
+#include <boost/qvm/vec.hpp>
+#include <Unicorn/Utils/Text/utf.hpp>
+
+#include "Unicorn/Xr/SizeSpecs.hpp"
+#include "Unicorn/Xr/Geometry/Box.hpp"
+
+#include "Container.hpp"
+
+namespace Unicorn::Xr::Widgets::Containers
+{
+	class FreeformContainer :
+		public Container
+	{
+		public:
+			enum class SizeMode
+			{
+				Preferred,
+				Manual
+			};
+
+			FreeformContainer();
+			FreeformContainer(Utils::Text::utf8 name);
+			virtual ~FreeformContainer();
+
+			Widget *AddWidget(Widget *widget, bool keepBox = false);
+			Widget *AddWidget(Widget *widget, SizeMode sizeMode);
+			Widget *AddWidget(Widget *widget, const Geometry::Box &box);
+
+			template <typename W, typename... Args>
+			std::shared_ptr<W> AddWidget(const std::shared_ptr<W> &widget, Args&&... args);
+
+			template <typename W, typename... Args>
+			void AddWidget(std::unique_ptr<W> &&widget, Args&&... args);
+
+			template <typename W, typename... Args>
+			std::unique_ptr<W> &&AddWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args);
+
+			virtual void RemoveWidget(Widget *widget) override;
+			using Container::RemoveWidget;
+
+			SizeMode GetWidgetSizeMode(Widget *widget) const;
+			void SetWidgetSizeMode(Widget *widget, SizeMode sizeMode);
+
+			boost::qvm::vec<bool, 3> GetArrangeableDimensions() const;
+			void SetArrangeableDimensions(boost::qvm::vec<bool, 3> arrangeableDimensions);
+			void SetArrangeableDimensions(bool x, bool y, bool z);
+		protected:
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
+		private:
+			struct WidgetInfo
+			{
+				SizeMode SizeMode;
+
+				explicit WidgetInfo(enum SizeMode sizeMode);
+			};
+
+			std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
+			boost::qvm::vec<bool, 3> mArrangeableDimensions;
+
+			void AddWidgetImpl(Widget *widget, SizeMode sizeMode);
+			void AddWidgetImpl(Widget *widget, bool keepBox);
+			void AddWidgetImpl(Widget *widget, const Geometry::Box &box);
+
+			virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs) override;
+			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
+			virtual void HandleWidgetMovedOrResized(Widget *widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
+			virtual void HandleWidgetReleased(Widget *widget) override;
+
+			void ConstrainWidget(Widget *widget);
+			void ConstrictDimensions(Geometry::Box &box) const;
+			void UpdateSizeSpecs();
+			void UpdateWidgetRules(Widget *widget);
+			void UpdateWidgetSize(Widget *widget);
+	};
+
+	inline FreeformContainer::WidgetInfo::WidgetInfo(enum SizeMode sizeMode) :
+		SizeMode(sizeMode)
+	{
+	}
+
+	inline void FreeformContainer::SetArrangeableDimensions(bool x, bool y, bool z)
+	{
+		SetArrangeableDimensions({ x, y, z });
+	}
+
+	inline Widget *FreeformContainer::AddWidget(Widget *widget, SizeMode sizeMode)
+	{
+		AddWidgetImpl(widget, sizeMode);
+		return widget;
+	}
+
+	inline Widget *FreeformContainer::AddWidget(Widget *widget, bool keepBox)
+	{
+		AddWidgetImpl(widget, keepBox);
+		return widget;
+	}
+
+	inline Widget *FreeformContainer::AddWidget(Widget *widget, const Geometry::Box &box)
+	{
+		AddWidgetImpl(widget, box);
+		return widget;
+	}
+
+	template <typename W, typename... Args>
+	inline std::shared_ptr<W> FreeformContainer::AddWidget(const std::shared_ptr<W> &widget, Args&&... args)
+	{
+		AddWidget(widget.get(), std::forward<Args>(args)...);
+		return AddChild(widget);
+	}
+
+	template <typename W, typename... Args>
+	inline void FreeformContainer::AddWidget(std::unique_ptr<W> &&widget, Args&&... args)
+	{
+		AddWidget(widget.get(), std::forward<Args>(args)...);
+		AddChild(std::move(widget));
+	}
+
+	template <typename W, typename... Args>
+	inline std::unique_ptr<W> &&FreeformContainer::AddWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args)
+	{
+		AddWidget(widget.get(), std::forward<Args>(args)...);
+		return AddChildUnowned(std::move(widget));
+	}
+}
+
+#endif

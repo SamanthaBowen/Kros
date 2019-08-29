@@ -15,13 +15,13 @@ using namespace Unicorn::Xr::Widgets::Features;
 
 Expandable::Expandable
 (
-	const utf8 &name,
+	utf8 name,
 	function<Expandable::WidgetFactory> previewFactory,
 	function<Expandable::WidgetFactory> expandedFactory
 ) :
-	Widget(name),
+	Widget(move(name)),
 	mExpandedSource(false),
-	mPanel(AddChildUnowned(make_unique<LinearPanel>())),
+	mPanel(AddChildUnowned(make_unique<LinearContainer>())),
 	mExpandButton
 	(
 		// TODO: Use unique_ptr.

@@ -2,10 +2,6 @@
 
 #include <stdexcept>
 
-#include "Unicorn/Xr/Widgets/Compartment.hpp"
-#include "Unicorn/Xr/Widgets/Containers/Panel.hpp"
-#include "Unicorn/Xr/Widgets/Fencing/SquareFence.hpp"
-
 using namespace std;
 
 using namespace boost::qvm;
@@ -17,7 +13,6 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Fencing;
 
 BookContainer::WidgetInfo::WidgetInfo
 (
@@ -36,10 +31,10 @@ BookContainer::BookContainer(Layout::Direction direction) :
 
 BookContainer::BookContainer
 (
-	const utf8 &name,
+	utf8 name,
 	Layout::Direction direction
 ) :
-	Container(name),
+	Container(move(name)),
 	mTopPagesRange(0, 2),
 	mDirection(direction)
 {
@@ -219,11 +214,6 @@ void BookContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 void BookContainer::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
 {
 	UpdatePhysicalDirection();
-}
-
-unique_ptr<Compartment> BookContainer::CreateCompartment(Widget *widget)
-{
-	return unique_ptr<Compartment>(new Compartment(widget, make_unique<SquareFence>(), this));
 }
 
 void BookContainer::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)

@@ -3,6 +3,7 @@
 #include "Container.hpp"
 
 #include "Unicorn/Xr/Sources/ThemeDefaultSource.hpp"
+#include "Unicorn/Xr/Widgets/Fencing/CubeFence.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -18,6 +19,7 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
+using namespace Unicorn::Xr::Widgets::Fencing;
 
 Container::WidgetInfo::WidgetInfo
 (
@@ -56,8 +58,8 @@ shared_ptr<Source<vec<Length, 3>>> Container::CreateDefaultDefaultPaddingSource(
 		);
 }
 
-Container::Container(const utf8 &name) :
-	Widget(name),
+Container::Container(utf8 name) :
+	Widget(move(name)),
 	mAllowUserArrangement(false),
 	mDefaultPaddingSource(make_shared<WrapperSource<vec<Length, 3>>>(CreateDefaultDefaultPaddingSource()))
 {
@@ -291,6 +293,12 @@ void Container::SetWidgetUserResizableDimensions(Widget *widget, const vec<bool,
 
 	if (mAllowUserArrangement)
 		widgetInfo.Compartment->SetUserResizableDimensions(widgetInfo.UserResizableDimensions);
+}
+
+unique_ptr<Compartment> Container::CreateCompartment(Widget *widget)
+{
+	// TODO: Unify CubeFence and SquareFence.
+	return unique_ptr<Compartment>(new Compartment(widget, make_unique<CubeFence>(), this));
 }
 
 void Container::UpdateCompartment(Widget *widget, Compartment *compartment)

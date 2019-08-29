@@ -1,10 +1,9 @@
-#ifndef Unicorn_Xr_Widgets_Containers_GridSpaceContainer_hpp
-#define Unicorn_Xr_Widgets_Containers_GridSpaceContainer_hpp
+#ifndef Unicorn_Xr_Widgets_Containers_Grid2dContainer_hpp
+#define Unicorn_Xr_Widgets_Containers_Grid2dContainer_hpp
 
 #include <unordered_map>
 #include <vector>
 
-#include "SpaceContainer.hpp"
 #include "Unicorn/Xr/Layout/Alignment.hpp"
 #include "detail/GridContainer.hpp"
 
@@ -12,55 +11,48 @@ namespace Unicorn::Xr::Widgets::Containers
 {
 	namespace detail
 	{
-		extern template class GridContainer<SpaceContainer>;
+		class GridContainer;
 	}
 
-	// TODO: Rename to GridSpaceContainer
-
 	/*!
-		\brief A 3D spatial container where the Widgets are arranged in a grid.
+		\brief A roughly-flat planar container where the Widgets are arranged in a grid.
 	*/
-	class GridSpace :
-		public detail::GridContainer<SpaceContainer>
+	class Grid2dContainer :
+		public detail::GridContainer
 	{
 		public:
 			struct Placement
 			{
-				std::array<size_t, 3> Index;
-				std::array<size_t, 3> Span;
+				std::array<size_t, 2> Index;
+				std::array<size_t, 2> Span;
 
-				constexpr inline Placement(const std::array<size_t, 3> &index, const std::array<size_t, 3> &span) :
+				constexpr inline Placement(const std::array<size_t, 2> &index, const std::array<size_t, 2> &span) :
 					Index(index),
 					Span(span)
 				{
 				}
 
-				constexpr inline Placement(const std::array<size_t, 3> &index) :
-					Placement(index, {1, 1, 1})
+				constexpr inline Placement(const std::array<size_t, 2> &index) :
+					Placement(index, {1, 1})
 				{
 				}
 
-				constexpr inline Placement(size_t indexPrimary, size_t indexSecondary, size_t indexTertiary) :
-					Placement({indexPrimary, indexSecondary, indexTertiary}, {1, 1, 1})
+				constexpr inline Placement(size_t indexPrimary, size_t indexSecondary) :
+					Placement({indexPrimary, indexSecondary}, {1, 1})
 				{
 				}
 			};
 
-			class PrimarySliceSelector;
-			class SecondarySliceSelector;
-			class TertiarySliceSelector;
-			class PrimarySlice;
-			class SecondarySlice;
-			class TertiarySlice;
+			class SecondaryAisleSelector;
+			class PrimaryAisleSelector;
 			class PrimaryAisle;
 			class SecondaryAisle;
-			class TertiaryAisle;
 			class Cell;
 
-			GridSpace();
-			GridSpace(const Utils::Text::utf8 &name);
+			Grid2dContainer();
+			Grid2dContainer(Utils::Text::utf8 name);
 
-			PrimarySliceSelector GetCells();
+			SecondaryAisleSelector GetCells();
 
 			template <typename W>
 			W *AddWidget
@@ -74,7 +66,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			W *AddWidget
 			(
 				W *widget,
-				const std::array<size_t, 3> &index, const std::array<size_t, 3> &span,
+				const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
 				Layout::Alignment alignment = Layout::Alignment::Center
 			);
 
@@ -90,7 +82,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			const std::shared_ptr<W> &AddWidget
 			(
 				const std::shared_ptr<W> &widget,
-				const std::array<size_t, 3> &index, const std::array<size_t, 3> &span,
+				const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
 				Layout::Alignment alignment = Layout::Alignment::Center
 			);
 
@@ -106,7 +98,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			void AddWidget
 			(
 				std::unique_ptr<W> &&widget,
-				const std::array<size_t, 3> &index, const std::array<size_t, 3> &span,
+				const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
 				Layout::Alignment alignment = Layout::Alignment::Center
 			);
 		private:
@@ -119,22 +111,17 @@ namespace Unicorn::Xr::Widgets::Containers
 	};
 
 	template <typename W>
-	inline W *GridSpace::AddWidget
-	(
-		W *widget,
-		const Placement &placement,
-		Layout::Alignment alignment
-	)
+	W *Grid2dContainer::AddWidget(W *widget, const Placement &placement, Layout::Alignment alignment)
 	{
 		AddWidgetImpl(widget, placement, alignment);
 		return widget;
 	}
 
 	template <typename W>
-	inline W *GridSpace::AddWidget
+	W *Grid2dContainer::AddWidget
 	(
 		W *widget,
-		const std::array<size_t, 3> &index, const std::array<size_t, 3> &span,
+		const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
 		Layout::Alignment alignment
 	)
 	{
@@ -143,7 +130,7 @@ namespace Unicorn::Xr::Widgets::Containers
 	}
 
 	template <typename W>
-	const std::shared_ptr<W> &GridSpace::AddWidget
+	const std::shared_ptr<W> &Grid2dContainer::AddWidget
 	(
 		const std::shared_ptr<W> &widget,
 		const Placement &placement, Layout::Alignment alignment
@@ -154,10 +141,10 @@ namespace Unicorn::Xr::Widgets::Containers
 	}
 
 	template <typename W>
-	const std::shared_ptr<W> &GridSpace::AddWidget
+	const std::shared_ptr<W> &Grid2dContainer::AddWidget
 	(
 		const std::shared_ptr<W> &widget,
-		const std::array<size_t, 3> &index, const std::array<size_t, 3> &span,
+		const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
 		Layout::Alignment alignment
 	)
 	{
@@ -166,7 +153,7 @@ namespace Unicorn::Xr::Widgets::Containers
 	}
 
 	template <typename W>
-	void GridSpace::AddWidget
+	void Grid2dContainer::AddWidget
 	(
 		std::unique_ptr<W> &&widget, const Placement &placement, Layout::Alignment alignment
 	)
@@ -176,10 +163,10 @@ namespace Unicorn::Xr::Widgets::Containers
 	}
 
 	template <typename W>
-	void GridSpace::AddWidget
+	void Grid2dContainer::AddWidget
 	(
 		std::unique_ptr<W> &&widget,
-		const std::array<size_t, 3> &index, const std::array<size_t, 3> &span,
+		const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
 		Layout::Alignment alignment
 	)
 	{
@@ -188,14 +175,14 @@ namespace Unicorn::Xr::Widgets::Containers
 	}
 }
 
-#include "detail/GridSpaceProxies/SliceSelectors.hpp"
-#include "detail/GridSpaceProxies/Slices.hpp"
+#include "detail/Grid2dProxies/AisleSelectors.hpp"
+#include "detail/Grid2dProxies/Aisles.hpp"
 
 namespace Unicorn::Xr::Widgets::Containers
 {
-	inline GridSpace::PrimarySliceSelector GridSpace::GetCells()
+	inline Grid2dContainer::SecondaryAisleSelector Grid2dContainer::GetCells()
 	{
-		return PrimarySliceSelector(this);
+		return SecondaryAisleSelector(this);
 	}
 }
 

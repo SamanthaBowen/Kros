@@ -11,8 +11,7 @@
 #include "Unicorn/Xr/Reference/HumanDummy.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
-#include "Unicorn/Xr/Widgets/Containers/FreeformSpaceContainer.hpp"
-#include "Unicorn/Xr/Widgets/Containers/FreeformPanel.hpp"
+#include "Unicorn/Xr/Widgets/Containers/FreeformContainer.hpp"
 
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextField.hpp"
@@ -41,44 +40,44 @@ FreeformTest::FreeformTest() :
 	constexpr auto infLength =
 		Length::from_value(numeric_limits<double>::infinity());
 
-	auto superspace = make_shared<FreeformSpaceContainer>();
+	auto superspace = make_shared<FreeformContainer>();
 	superspace->SetSize(infLength, infLength, infLength);
 	superspace->SetAllowUserArrangement(true);
 
 	AddChild(superspace);
 
-	auto space0 = superspace->AddWidget(make_shared<FreeformSpaceContainer>());
+	auto space0 = superspace->AddWidget(make_shared<FreeformContainer>());
 	space0->SetAllowUserArrangement(true);
 	space0->SetPose({ 0.0*m, 0.0*m, -0.5*m }, identity_quat<double>());
 	auto space0a = space0->AddWidget(make_shared<Label>("space0a", "Space 0"));
 	auto space0m = space0->AddWidget(make_shared<Label>("", "Manual"));
 	space0m->SetIsAutoSized(false);
 
-	auto space1 = superspace->AddWidget(make_shared<FreeformSpaceContainer>());
+	auto space1 = superspace->AddWidget(make_shared<FreeformContainer>());
 	space1->SetPose({ 0.5*m, 0.0*m, 0.0*m }, roty_quat(-acos(0.0)));
 	auto space1a = space1->AddWidget(make_shared<Label>("", "Space 1"));
 	auto space1m = space1->AddWidget(make_shared<Label>("", "Manual"));
 	space1m->SetIsAutoSized(false);
-	superspace->SetWidgetSizeMode(space1.get(), FreeformSpaceContainer::SizeMode::Manual);
+	superspace->SetWidgetSizeMode(space1.get(), FreeformContainer::SizeMode::Manual);
 	space1->SetSize(0.125*m, 0.125*m, 0.125*m);
 
-	/*
-	auto panel0 = yield_shared(new FreeformPanel());
+	auto panel0 = make_shared<FreeformContainer>();
+	panel0->SetArrangeableDimensions(true, true, false);
 	superspace->AddWidget(panel0);
-	panel0->SetPose({-0.5, 0.0, 0.0}, roty_quat(acos(0.0)));
-	auto panel0a = yield_shared(new Label("", "Panel 0"));
-	auto panel0m = yield_shared(new Label("", "Manual"));
+	panel0->SetPose({ -0.5*m, 0.0*m, 0.0*m }, roty_quat(acos(0.0)));
+	auto panel0a = make_shared<Label>("", "Panel 0");
+	auto panel0m = make_shared<Label>("", "Manual");
 	panel0m->SetIsAutoSized(false);
 	panel0->AddWidget(panel0a);
 	panel0->AddWidget(panel0m);
 
-	auto panel1 = yield_shared(new FreeformPanel());
+	auto panel1 = make_shared<FreeformContainer>();
+	panel1->SetArrangeableDimensions(true, true, false);
 	superspace->AddWidget(panel1);
-	panel1->SetPose({0.0, 0.0, 0.5}, roty_quat(2*acos(0.0)));
-	auto panel1a = yield_shared(new Label("", "Panel 1"));
-	auto panel1m = yield_shared(new Label("", "Manual"));
+	panel1->SetPose({ 0.0*m, 0.0*m, 0.5*m }, roty_quat(2*acos(0.0)));
+	auto panel1a = make_shared<Label>("", "Panel 1");
+	auto panel1m = make_shared<Label>("", "Manual");
 	panel1m->SetIsAutoSized(false);
 	panel1->AddWidget(panel1a);
 	panel1->AddWidget(panel1m);
-	*/
 }

@@ -2,9 +2,6 @@
 
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
 
-#include "Unicorn/Xr/Widgets/Compartment.hpp"
-#include "Unicorn/Xr/Widgets/Containers/Panel.hpp"
-#include "Unicorn/Xr/Widgets/Containers/SpaceContainer.hpp"
 
 using namespace std;
 
@@ -20,17 +17,14 @@ using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Containers::detail;
 using namespace Unicorn::Xr::Widgets::Features;
 
-template <typename BaseContainer>
-inline ScrollableContainer<BaseContainer>::WidgetInfo::WidgetInfo(enum SizeMode sizeMode) :
+inline ScrollableContainer::WidgetInfo::WidgetInfo(enum SizeMode sizeMode) :
 	SizeMode(sizeMode)
 {
 }
 
-template <typename BaseContainer>
-inline ScrollableContainer<BaseContainer>::WidgetInfo::WidgetInfo() :
+inline ScrollableContainer::WidgetInfo::WidgetInfo() :
 	WidgetInfo(SizeMode::Preferred)
 {
 }
@@ -91,9 +85,8 @@ namespace
 	}
 }
 
-template <typename BaseContainer>
 template <typename Dim>
-shared_ptr<Source<pair<double, double>>> ScrollableContainer<BaseContainer>::CreateScrollValueSource()
+shared_ptr<Source<pair<double, double>>> ScrollableContainer::CreateScrollValueSource()
 {
 	return
 		make_shared<PropertySource<pair<double, double>>>
@@ -131,9 +124,8 @@ shared_ptr<Source<pair<double, double>>> ScrollableContainer<BaseContainer>::Cre
 		);
 }
 
-template <typename BaseContainer>
 template <typename Dim>
-shared_ptr<Source<double>> ScrollableContainer<BaseContainer>::CreateScrollBoundSource(double factor)
+shared_ptr<Source<double>> ScrollableContainer::CreateScrollBoundSource(double factor)
 {
 	return
 		make_shared<PropertySource<double>>
@@ -163,9 +155,8 @@ shared_ptr<Source<double>> ScrollableContainer<BaseContainer>::CreateScrollBound
 		);
 }
 
-template <typename BaseContainer>
 template <typename Dim>
-unique_ptr<RangeSlider> ScrollableContainer<BaseContainer>::CreateScrollBar()
+unique_ptr<RangeSlider> ScrollableContainer::CreateScrollBar()
 {
 	auto scrollBar =
 		make_unique<RangeSlider>
@@ -176,7 +167,7 @@ unique_ptr<RangeSlider> ScrollableContainer<BaseContainer>::CreateScrollBar()
 			Dim::Direction
 		);
 
-	BaseContainer::AddChild(scrollBar.get());
+	AddChild(scrollBar.get());
 
 	scrollBar->AddSizeSpecsChangedHandler
 	(
@@ -189,17 +180,17 @@ unique_ptr<RangeSlider> ScrollableContainer<BaseContainer>::CreateScrollBar()
 	return scrollBar;
 }
 
-template <typename BaseContainer>
-ScrollableContainer<BaseContainer>::ScrollableContainer(const utf8 &name) :
-	BaseContainer(name),
+ScrollableContainer::ScrollableContainer(utf8 name) :
+	Container(move(name)),
 	mWidget(nullptr),
+	mScrollableDimensions({ true, true, true }),
 	mScrollPosition({ 0, 0, 0 }),
 	mScrollWindowOffset({ 0, 0, 0 }),
 	mScrollWindowSize({ 0, 0, 0 }),
 	mScrollBarX(CreateScrollBar<Xdim>()),
 	mScrollBarY(CreateScrollBar<Ydim>()),
 	mScrollBarZ(CreateScrollBar<Zdim>()),
-	mScrollWindowBox(BaseContainer::AddChildUnowned(make_unique<Parts::InsideOutCube>(Material::Inert))),
+	mScrollWindowBox(AddChildUnowned(make_unique<Parts::InsideOutCube>(Material::Inert))),
 	mScrollBarPVisibility(ScrollBarVisibility::Auto),
 	mScrollBarSVisibility(ScrollBarVisibility::Auto),
 	mScrollBarTVisibility(ScrollBarVisibility::Auto)
@@ -207,15 +198,13 @@ ScrollableContainer<BaseContainer>::ScrollableContainer(const utf8 &name) :
 	UpdateScrollWindowAndScrollBars();
 }
 
-template <typename BaseContainer>
-bool ScrollableContainer<BaseContainer>::GetGrabTargetable() const
+bool ScrollableContainer::GetGrabTargetable() const
 {
 	// TODO: ScrollableContainer should only snatch grab if the grab started within the Scroll Window.
 	return true;
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::SetWidgetImpl(Widget *widget)
+void ScrollableContainer::SetWidgetImpl(Widget *widget)
 {
 	if (widget->GetIsAutoSized())
 		SetWidgetImpl(widget, SizeMode::Preferred);
@@ -223,8 +212,7 @@ void ScrollableContainer<BaseContainer>::SetWidgetImpl(Widget *widget)
 		SetWidgetImpl(widget, SizeMode::Manual);
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::SetWidgetImpl(const shared_ptr<Widget> &widget)
+void ScrollableContainer::SetWidgetImpl(const shared_ptr<Widget> &widget)
 {
 	if (widget->GetIsAutoSized())
 		SetWidgetImpl(widget, SizeMode::Preferred);
@@ -232,8 +220,7 @@ void ScrollableContainer<BaseContainer>::SetWidgetImpl(const shared_ptr<Widget> 
 		SetWidgetImpl(widget, SizeMode::Manual);
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::SetWidgetImpl(Widget *widget, SizeMode mode)
+void ScrollableContainer::SetWidgetImpl(Widget *widget, SizeMode mode)
 {
 	constexpr auto zeroLength = Length::from_value(0);
 
@@ -245,9 +232,9 @@ void ScrollableContainer<BaseContainer>::SetWidgetImpl(Widget *widget, SizeMode 
 	if (mWidget)
 	{
 		mWidget->SetIsClipped(false);
-		oldScrollContentSize = BaseContainer::GetArrangementSize(mWidget);
+		oldScrollContentSize = GetArrangementSize(mWidget);
 		SetScrollPosition({zeroLength, zeroLength, zeroLength});
-		BaseContainer::RemoveWidgetInternal(mWidget);
+		RemoveWidgetInternal(mWidget);
 	}
 
 	mWidget = widget;
@@ -255,9 +242,9 @@ void ScrollableContainer<BaseContainer>::SetWidgetImpl(Widget *widget, SizeMode 
 
 	if (mWidget)
 	{
-		BaseContainer::AddWidgetInternal(widget);
+		AddWidgetInternal(widget);
 		SetScrollPosition({zeroLength, zeroLength, zeroLength});
-		mScrollContentSizeChanged(oldScrollContentSize, BaseContainer::GetArrangementSize(mWidget));
+		mScrollContentSizeChanged(oldScrollContentSize, GetArrangementSize(mWidget));
 
 		mWidget->SetClipBoundingBox(Box(Pose(), GetScrollWindowSize()));
 		mWidget->SetIsClipped(true);
@@ -270,8 +257,7 @@ void ScrollableContainer<BaseContainer>::SetWidgetImpl(Widget *widget, SizeMode 
 	UpdateSizeSpecs();
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::SetWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode mode)
+void ScrollableContainer::SetWidgetImpl(const shared_ptr<Widget> &widget, SizeMode mode)
 {
 	constexpr auto zeroLength = Length::from_value(0);
 
@@ -283,9 +269,9 @@ void ScrollableContainer<BaseContainer>::SetWidgetImpl(const std::shared_ptr<Wid
 	if (mWidget)
 	{
 		mWidget->SetIsClipped(false);
-		oldScrollContentSize = BaseContainer::GetArrangementSize(mWidget);
+		oldScrollContentSize = GetArrangementSize(mWidget);
 		SetScrollPosition({zeroLength, zeroLength, zeroLength});
-		BaseContainer::RemoveWidgetInternal(mWidget);
+		RemoveWidgetInternal(mWidget);
 	}
 
 	mWidget = widget.get();
@@ -293,9 +279,9 @@ void ScrollableContainer<BaseContainer>::SetWidgetImpl(const std::shared_ptr<Wid
 
 	if (mWidget)
 	{
-		BaseContainer::AddWidgetInternal(widget);
+		AddWidgetInternal(widget);
 		SetScrollPosition({zeroLength, zeroLength, zeroLength});
-		mScrollContentSizeChanged(oldScrollContentSize, BaseContainer::GetArrangementSize(mWidget));
+		mScrollContentSizeChanged(oldScrollContentSize, GetArrangementSize(mWidget));
 
 		mWidget->SetClipBoundingBox(Box(Pose(), GetScrollWindowSize()));
 		mWidget->SetIsClipped(true);
@@ -308,39 +294,25 @@ void ScrollableContainer<BaseContainer>::SetWidgetImpl(const std::shared_ptr<Wid
 	UpdateSizeSpecs();
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::RemoveWidget(Widget *widget)
+void ScrollableContainer::RemoveWidget(Widget *widget)
 {
 	if (mWidget == widget)
 		SetWidgetImpl(nullptr);
 }
 
-template <typename BaseContainer>
-typename ScrollableContainer<BaseContainer>::SizeMode ScrollableContainer<BaseContainer>::GetWidgetSizeMode() const
+ScrollableContainer::SizeMode ScrollableContainer::GetWidgetSizeMode() const
 {
 	return mWidgetInfo.SizeMode;
 }
 
 namespace
 {
-	bool is_defined(ScrollableContainer<Panel>::SizeMode obj)
+	bool is_defined(ScrollableContainer::SizeMode obj)
 	{
 		switch (obj)
 		{
-			case ScrollableContainer<Panel>::SizeMode::Preferred:
-			case ScrollableContainer<Panel>::SizeMode::Manual:
-				return true;
-		}
-
-		return false;
-	}
-
-	bool is_defined(ScrollableContainer<SpaceContainer>::SizeMode obj)
-	{
-		switch (obj)
-		{
-			case ScrollableContainer<SpaceContainer>::SizeMode::Preferred:
-			case ScrollableContainer<SpaceContainer>::SizeMode::Manual:
+			case ScrollableContainer::SizeMode::Preferred:
+			case ScrollableContainer::SizeMode::Manual:
 				return true;
 		}
 
@@ -348,8 +320,7 @@ namespace
 	}
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::SetWidgetSizeMode(SizeMode sizeMode)
+void ScrollableContainer::SetWidgetSizeMode(SizeMode sizeMode)
 {
 	if (!mWidget)
 		throw logic_error("Can not set size mode when there is no Widget.");
@@ -364,50 +335,52 @@ void ScrollableContainer<BaseContainer>::SetWidgetSizeMode(SizeMode sizeMode)
 	UpdateWidgetSize();
 }
 
-template <typename BaseContainer>
-typename ScrollableContainer<BaseContainer>::ScrollBarVisibility
-ScrollableContainer<BaseContainer>::GetPrimaryScrollBarVisibility() const
+vec<bool, 3> ScrollableContainer::GetScrollableDimensions() const
+{
+	return mScrollableDimensions;
+}
+
+void ScrollableContainer::SetScrollableDimensions(vec<bool, 3> scrollableDimensions)
+{
+	mScrollableDimensions = scrollableDimensions;
+	// TODO: Update internal scroll bar visibilities.
+	UpdateSizeSpecs();
+}
+
+ScrollableContainer::ScrollBarVisibility ScrollableContainer::GetPrimaryScrollBarVisibility() const
 {
 	return mScrollBarPVisibility;
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::SetPrimaryScrollBarVisibility(ScrollBarVisibility visibility)
+void ScrollableContainer::SetPrimaryScrollBarVisibility(ScrollBarVisibility visibility)
 {
 	mScrollBarPVisibility = visibility;
 	UpdateScrollWindowAndScrollBars();
 }
 
-template <typename BaseContainer>
-typename ScrollableContainer<BaseContainer>::ScrollBarVisibility
-ScrollableContainer<BaseContainer>::GetSecondaryScrollBarVisibility() const
+ScrollableContainer::ScrollBarVisibility ScrollableContainer::GetSecondaryScrollBarVisibility() const
 {
 	return mScrollBarSVisibility;
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::SetSecondaryScrollBarVisibility(ScrollBarVisibility visibility)
+void ScrollableContainer::SetSecondaryScrollBarVisibility(ScrollBarVisibility visibility)
 {
 	mScrollBarSVisibility = visibility;
 	UpdateScrollWindowAndScrollBars();
 }
 
-template <typename BaseContainer>
-typename ScrollableContainer<BaseContainer>::ScrollBarVisibility
-ScrollableContainer<BaseContainer>::GetTertiaryScrollBarVisibility() const
+ScrollableContainer::ScrollBarVisibility ScrollableContainer::GetTertiaryScrollBarVisibility() const
 {
 	return mScrollBarTVisibility;
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::SetTertiaryScrollBarVisibility(ScrollBarVisibility visibility)
+void ScrollableContainer::SetTertiaryScrollBarVisibility(ScrollBarVisibility visibility)
 {
 	mScrollBarTVisibility = visibility;
 	UpdateScrollWindowAndScrollBars();
 }
 
-template <typename BaseContainer>
-vec<Length, 3> ScrollableContainer<BaseContainer>::GetScrollPosition() const
+vec<Length, 3> ScrollableContainer::GetScrollPosition() const
 {
 	return mScrollPosition;
 }
@@ -437,8 +410,7 @@ namespace
 	}
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::SetScrollPosition(const vec<Length, 3> &scrollPosition)
+void ScrollableContainer::SetScrollPosition(const vec<Length, 3> &scrollPosition)
 {
 	const auto scrollWindowSize = GetScrollWindowSize();
 
@@ -461,48 +433,41 @@ void ScrollableContainer<BaseContainer>::SetScrollPosition(const vec<Length, 3> 
 	}
 }
 
-template <typename BaseContainer>
-vec<Length, 3> ScrollableContainer<BaseContainer>::GetScrollWindowSize() const
+vec<Length, 3> ScrollableContainer::GetScrollWindowSize() const
 {
 	return mScrollWindowSize;
 }
 
-template <typename BaseContainer>
-vec<Length, 3> ScrollableContainer<BaseContainer>::GetScrollContentSize() const
+vec<Length, 3> ScrollableContainer::GetScrollContentSize() const
 {
 	if (mWidget)
-		return BaseContainer::GetArrangementSize(mWidget);
+		return GetArrangementSize(mWidget);
 	else
 		return zero_vec<Length, 3>();
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
+void ScrollableContainer::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
 {
 	UpdateScrollWindowAndScrollBars();
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::HandleSizeChanged(const Size &oldSize, const Size &newSize)
+void ScrollableContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	UpdateScrollWindowAndScrollBars();
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
+void ScrollableContainer::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
 {
 	UpdateWidgetSize();
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
+void ScrollableContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
 {
 	if (!newIsAutoSized)
 		SetWidgetSizeMode(SizeMode::Manual);
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::HandleWidgetMovedOrResized(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
+void ScrollableContainer::HandleWidgetMovedOrResized(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
 {
 	if (oldArragementBox.Pose != newArrangementBox.Pose)
 	{
@@ -519,14 +484,12 @@ void ScrollableContainer<BaseContainer>::HandleWidgetMovedOrResized(Widget *widg
 	}
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::HandleWidgetReleased(Widget *widget)
+void ScrollableContainer::HandleWidgetReleased(Widget *widget)
 {
 	// TODO: Widget should be immovable and non-resizable?
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::HandleGrabStarted(const shared_ptr<Grab> &grab)
+void ScrollableContainer::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
 	const auto &relativeGrab = make_shared<RelativeGrab>(grab, this);
 
@@ -548,26 +511,20 @@ void ScrollableContainer<BaseContainer>::HandleGrabStarted(const shared_ptr<Grab
 	);
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::HandleGrabEnded(const shared_ptr<Grab> &grab)
+void ScrollableContainer::HandleGrabEnded(const shared_ptr<Grab> &grab)
 {
 	mGrabs.erase(grab);
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, const Pose &newPose)
+void ScrollableContainer::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, const Pose &newPose)
 {
 	const auto delta = (newPose.Position - oldPose.Position) / mGrabs.size();
 
 	SetScrollPosition(GetScrollPosition() - delta);
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::UpdateSizeSpecs()
+void ScrollableContainer::UpdateSizeSpecs()
 {
-	// HACK:
-	constexpr bool isPanel = is_same_v<BaseContainer, Panel>;
-
 	constexpr auto zeroLength = Length::from_value(0);
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
@@ -584,44 +541,50 @@ void ScrollableContainer<BaseContainer>::UpdateSizeSpecs()
 		{
 			case SizeMode::Preferred:
 			{
-				const auto &widgetPrfSize = BaseContainer::GetPreferredArrangementSize(mWidget);
+				const auto &widgetPrfSize = GetPreferredArrangementSize(mWidget);
 
 				X(sizeSpecs.Preferred) = X(widgetPrfSize);
 				Y(sizeSpecs.Preferred) = Y(widgetPrfSize);
 				Z(sizeSpecs.Preferred) = Z(widgetPrfSize);
 
-				if (isPanel)
+				if (!X(mScrollableDimensions))
+					X(sizeSpecs.Minimum) = X(widgetPrfSize);
+				if (!Y(mScrollableDimensions))
+					Y(sizeSpecs.Minimum) = Y(widgetPrfSize);
+				if (!Z(mScrollableDimensions))
 					Z(sizeSpecs.Minimum) = Z(widgetPrfSize);
 			}
 				break;
 			case SizeMode::Manual:
 			{
-				const auto &widgetSize = BaseContainer::GetArrangementSize(mWidget);
+				const auto &widgetSize = GetArrangementSize(mWidget);
 
 				X(sizeSpecs.Preferred) = X(widgetSize);
 				Y(sizeSpecs.Preferred) = Y(widgetSize);
 				Z(sizeSpecs.Preferred) = Z(widgetSize);
 
-				if (isPanel)
+				if (!X(mScrollableDimensions))
+					X(sizeSpecs.Minimum) = X(widgetSize);
+				if (!Y(mScrollableDimensions))
+					Y(sizeSpecs.Minimum) = Y(widgetSize);
+				if (!Z(mScrollableDimensions))
 					Z(sizeSpecs.Minimum) = Z(widgetSize);
 			}
 				break;
 		}
 	}
 
-	BaseContainer::SetSizeSpecs(sizeSpecs);
+	SetSizeSpecs(sizeSpecs);
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::UpdateWidgetPose()
+void ScrollableContainer::UpdateWidgetPose()
 {
 	if (mWidget)
-		BaseContainer::SetArrangementPose(mWidget, Pose(-mScrollPosition + mScrollWindowOffset));
+		SetArrangementPose(mWidget, Pose(-mScrollPosition + mScrollWindowOffset));
 }
 
-template <typename BaseContainer>
 template <typename Dim>
-bool ScrollableContainer<BaseContainer>::GetIsScrollBarVisible(ScrollBarVisibility visibility)
+bool ScrollableContainer::GetIsScrollBarVisible(ScrollBarVisibility visibility)
 {
 	switch (visibility)
 	{
@@ -634,10 +597,9 @@ bool ScrollableContainer<BaseContainer>::GetIsScrollBarVisible(ScrollBarVisibili
 	}
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::UpdateScrollWindowAndScrollBars()
+void ScrollableContainer::UpdateScrollWindowAndScrollBars()
 {
-	const auto flow = BaseContainer::GetLayoutFlow();
+	const auto flow = GetLayoutFlow();
 	bool hasX;
 	bool hasY;
 	const bool hasZ = GetIsScrollBarVisible<Zdim>(mScrollBarTVisibility);
@@ -657,21 +619,21 @@ void ScrollableContainer<BaseContainer>::UpdateScrollWindowAndScrollBars()
 	}
 
 	if (hasX)
-		BaseContainer::AddChildUnowned(mScrollBarX);
+		AddChildUnowned(mScrollBarX);
 	else
-		BaseContainer::RemoveChild(mScrollBarX);
+		RemoveChild(mScrollBarX);
 
 	if (hasY)
-		BaseContainer::AddChildUnowned(mScrollBarY);
+		AddChildUnowned(mScrollBarY);
 	else
-		BaseContainer::RemoveChild(mScrollBarY);
+		RemoveChild(mScrollBarY);
 
 	if (hasZ)
-		BaseContainer::AddChildUnowned(mScrollBarZ);
+		AddChildUnowned(mScrollBarZ);
 	else
-		BaseContainer::RemoveChild(mScrollBarZ);
+		RemoveChild(mScrollBarZ);
 
-	const auto size = BaseContainer::GetSize();
+	const auto size = GetSize();
 	const auto horLinearDir = flow.GetHorizontalDirection();
 	const auto verLinearDir = flow.GetVerticalDirection();
 
@@ -804,22 +766,21 @@ void ScrollableContainer<BaseContainer>::UpdateScrollWindowAndScrollBars()
 	mScrollWindowBox->SetSize(GetScrollWindowSize());
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::UpdateWidgetRules()
+void ScrollableContainer::UpdateWidgetRules()
 {
 	if (mWidget)
 	{
-		BaseContainer::SetWidgetProgrammerMovable(mWidget, false);
-		BaseContainer::SetWidgetUserMovable(mWidget, false);
-		BaseContainer::SetWidgetUserResizableDimensions(mWidget, false, false, false);
+		SetWidgetProgrammerMovable(mWidget, false);
+		SetWidgetUserMovable(mWidget, false);
+		SetWidgetUserResizableDimensions(mWidget, false, false, false);
 
 		switch (GetWidgetSizeMode())
 		{
 			case SizeMode::Preferred:
-				BaseContainer::SetWidgetProgrammerResizableDimensions(mWidget, false, false, false);
+				SetWidgetProgrammerResizableDimensions(mWidget, false, false, false);
 				return;
 			case SizeMode::Manual:
-				BaseContainer::SetWidgetProgrammerResizableDimensions(mWidget, true, true, true);
+				SetWidgetProgrammerResizableDimensions(mWidget, true, true, true);
 				return;
 		}
 
@@ -827,15 +788,14 @@ void ScrollableContainer<BaseContainer>::UpdateWidgetRules()
 	}
 }
 
-template <typename BaseContainer>
-void ScrollableContainer<BaseContainer>::UpdateWidgetSize()
+void ScrollableContainer::UpdateWidgetSize()
 {
 	if (mWidget)
 	{
 		switch (GetWidgetSizeMode())
 		{
 			case SizeMode::Preferred:
-				BaseContainer::SetArrangementSize(mWidget, BaseContainer::GetPreferredArrangementSize(mWidget));
+				SetArrangementSize(mWidget, GetPreferredArrangementSize(mWidget));
 				return;
 			case SizeMode::Manual:
 				return;
@@ -843,10 +803,4 @@ void ScrollableContainer<BaseContainer>::UpdateWidgetSize()
 
 		throw invalid_argument("Internal Unicorn Error: Invalid enum value.");
 	}
-}
-
-namespace Unicorn::Xr::Widgets::Containers::detail
-{
-	template class ScrollableContainer<Panel>;
-	template class ScrollableContainer<SpaceContainer>;
 }

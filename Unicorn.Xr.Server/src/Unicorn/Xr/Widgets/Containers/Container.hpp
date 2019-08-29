@@ -50,7 +50,7 @@ namespace Unicorn::Xr::Widgets
 					);
 				};
 			public:
-				Container(const Utils::Text::utf8 &name);
+				Container(Utils::Text::utf8 name);
 				virtual ~Container();
 
 				/*!
@@ -144,7 +144,7 @@ namespace Unicorn::Xr::Widgets
 				bool GetWidgetUserMovable(Widget *widget) const;
 				boost::qvm::vec<bool, 3> GetWidgetUserResizableDimensions(Widget *widget) const;
 
-				virtual std::unique_ptr<Compartment> CreateCompartment(Widget *widget) = 0;
+				std::unique_ptr<Compartment> CreateCompartment(Widget *widget);
 				void UpdateCompartment(Widget *widget, Compartment *compartment);
 
 				virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangmentSizeSpecs) {}

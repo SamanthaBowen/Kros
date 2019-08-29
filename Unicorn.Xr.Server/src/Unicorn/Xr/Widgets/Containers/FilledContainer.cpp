@@ -1,4 +1,4 @@
-#include "FilledSpaceContainer.hpp"
+#include "FilledContainer.hpp"
 
 #include "Unicorn/Xr/Widgets/Compartment.hpp"
 
@@ -12,29 +12,21 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 
-inline FilledSpaceContainer::WidgetInfo::WidgetInfo(enum SizeMode sizeMode) :
+inline FilledContainer::WidgetInfo::WidgetInfo(enum SizeMode sizeMode) :
 	SizeMode(sizeMode)
 {
 }
 
-FilledSpaceContainer::FilledSpaceContainer(const utf8 &name) :
-	SpaceContainer(name)
+FilledContainer::FilledContainer(utf8 name) :
+	Container(move(name))
 {
 }
 
-FilledSpaceContainer::~FilledSpaceContainer()
+FilledContainer::~FilledContainer()
 {
 }
 
-void FilledSpaceContainer::AddWidgetImpl(Widget *widget)
-{
-	if (widget->GetIsAutoSized())
-		AddWidgetImpl(widget, SizeMode::Maximized);
-	else
-		AddWidgetImpl(widget, SizeMode::Manual);
-}
-
-void FilledSpaceContainer::AddWidgetImpl(const shared_ptr<Widget> &widget)
+void FilledContainer::AddWidgetImpl(Widget *widget)
 {
 	if (widget->GetIsAutoSized())
 		AddWidgetImpl(widget, SizeMode::Maximized);
@@ -42,7 +34,15 @@ void FilledSpaceContainer::AddWidgetImpl(const shared_ptr<Widget> &widget)
 		AddWidgetImpl(widget, SizeMode::Manual);
 }
 
-void FilledSpaceContainer::AddWidgetImpl(Widget *widget, SizeMode mode)
+void FilledContainer::AddWidgetImpl(const shared_ptr<Widget> &widget)
+{
+	if (widget->GetIsAutoSized())
+		AddWidgetImpl(widget, SizeMode::Maximized);
+	else
+		AddWidgetImpl(widget, SizeMode::Manual);
+}
+
+void FilledContainer::AddWidgetImpl(Widget *widget, SizeMode mode)
 {
 	if (!widget->GetIsAutoSized() and (mode != SizeMode::Manual))
 		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
@@ -57,7 +57,7 @@ void FilledSpaceContainer::AddWidgetImpl(Widget *widget, SizeMode mode)
 	UpdateSizeSpecs();
 }
 
-void FilledSpaceContainer::AddWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode mode)
+void FilledContainer::AddWidgetImpl(const shared_ptr<Widget> &widget, SizeMode mode)
 {
 	if (!widget->GetIsAutoSized() and (mode != SizeMode::Manual))
 		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
@@ -72,7 +72,7 @@ void FilledSpaceContainer::AddWidgetImpl(const std::shared_ptr<Widget> &widget, 
 	UpdateSizeSpecs();
 }
 
-void FilledSpaceContainer::RemoveWidget(Widget *widget)
+void FilledContainer::RemoveWidget(Widget *widget)
 {
 	RemoveWidgetInternal(widget);
 	mWidgetInfos.erase(widget);
@@ -80,19 +80,19 @@ void FilledSpaceContainer::RemoveWidget(Widget *widget)
 	UpdateSizeSpecs();
 }
 
-FilledSpaceContainer::SizeMode FilledSpaceContainer::GetWidgetSizeMode(Widget *widget) const
+FilledContainer::SizeMode FilledContainer::GetWidgetSizeMode(Widget *widget) const
 {
 	return mWidgetInfos.at(widget).SizeMode;
 }
 
 namespace
 {
-	bool is_defined(FilledSpaceContainer::SizeMode obj)
+	bool is_defined(FilledContainer::SizeMode obj)
 	{
 		switch (obj)
 		{
-			case FilledSpaceContainer::SizeMode::Maximized:
-			case FilledSpaceContainer::SizeMode::Manual:
+			case FilledContainer::SizeMode::Maximized:
+			case FilledContainer::SizeMode::Manual:
 				return true;
 		}
 
@@ -100,7 +100,7 @@ namespace
 	}
 }
 
-void FilledSpaceContainer::SetWidgetSizeMode(Widget *widget, SizeMode sizeMode)
+void FilledContainer::SetWidgetSizeMode(Widget *widget, SizeMode sizeMode)
 {
 	if (sizeMode != SizeMode::Manual && widget->GetIsAutoSized())
 		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
@@ -112,34 +112,34 @@ void FilledSpaceContainer::SetWidgetSizeMode(Widget *widget, SizeMode sizeMode)
 	UpdateWidgetSize(widget);
 }
 
-void FilledSpaceContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
+void FilledContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	for (auto &&widgetInfoPair : mWidgetInfos)
 		UpdateWidgetSize(widgetInfoPair.first);
 }
 
-void FilledSpaceContainer::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
+void FilledContainer::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
 {
 	UpdateWidgetSize(widget);
 }
 
-void FilledSpaceContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
+void FilledContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
 {
 	if (!newIsAutoSized)
 		SetWidgetSizeMode(widget, SizeMode::Manual);
 }
 
-void FilledSpaceContainer::HandleWidgetMovedOrResized(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
+void FilledContainer::HandleWidgetMovedOrResized(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
 {
 	UpdateSizeSpecs();
 }
 
-void FilledSpaceContainer::HandleWidgetReleased(Widget *widget)
+void FilledContainer::HandleWidgetReleased(Widget *widget)
 {
 	// Widget should be immovable and non-resizable.
 }
 
-void FilledSpaceContainer::UpdateSizeSpecs()
+void FilledContainer::UpdateSizeSpecs()
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
@@ -187,7 +187,7 @@ void FilledSpaceContainer::UpdateSizeSpecs()
 	SetSizeSpecs(sizeSpecs);
 }
 
-void FilledSpaceContainer::UpdateWidgetRules(Widget *widget)
+void FilledContainer::UpdateWidgetRules(Widget *widget)
 {
 	SetWidgetProgrammerMovable(widget, false);
 	SetWidgetUserMovable(widget, false);
@@ -206,7 +206,7 @@ void FilledSpaceContainer::UpdateWidgetRules(Widget *widget)
 	throw invalid_argument("Internal Unicorn Error: Invalid enum value.");
 }
 
-void FilledSpaceContainer::UpdateWidgetSize(Widget *widget)
+void FilledContainer::UpdateWidgetSize(Widget *widget)
 {
 	switch (GetWidgetSizeMode(widget))
 	{

@@ -73,9 +73,8 @@ namespace Unicorn::Xr
 	namespace Widgets
 	{
 		// TODO: Don't require friending ScrollableContainer to let it clip.
-		namespace Containers::detail
+		namespace Containers
 		{
-			template <typename BaseContainer>
 			class ScrollableContainer;
 		}
 
@@ -109,8 +108,7 @@ namespace Unicorn::Xr
 		friend Unicorn::Sdk::Simulator::Viewers::CalibrationTool;
 		friend Unicorn::Sdk::Simulator::Viewers::Openvr::OpenvrRenderModel;
 
-		template <typename BaseContainer>
-		friend class Widgets::Containers::detail::ScrollableContainer;
+		friend Widgets::Containers::ScrollableContainer;
 
 		public:
 			Entity();

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Widgets_Containers_FilledSpaceContainer_hpp
-#define Unicorn_Xr_Widgets_Containers_FilledSpaceContainer_hpp
+#ifndef Unicorn_Xr_Widgets_Containers_FilledContainer_hpp
+#define Unicorn_Xr_Widgets_Containers_FilledContainer_hpp
 
 #include <memory>
 #include <unordered_map>
@@ -8,12 +8,12 @@
 
 #include "Unicorn/Xr/SizeSpecs.hpp"
 #include "Unicorn/Xr/Geometry/Box.hpp"
-#include "SpaceContainer.hpp"
+#include "Container.hpp"
 
 namespace Unicorn::Xr::Widgets::Containers
 {
-	class FilledSpaceContainer :
-		public SpaceContainer
+	class FilledContainer :
+		public Container
 	{
 		public:
 			enum class SizeMode
@@ -22,8 +22,8 @@ namespace Unicorn::Xr::Widgets::Containers
 				Manual
 			};
 
-			FilledSpaceContainer(const Utils::Text::utf8 &name);
-			virtual ~FilledSpaceContainer();
+			FilledContainer(Utils::Text::utf8 name);
+			virtual ~FilledContainer();
 
 			Widget *AddWidget(Widget *widget);
 			Widget *AddWidget(Widget *widget, SizeMode sizeMode);
@@ -61,25 +61,25 @@ namespace Unicorn::Xr::Widgets::Containers
 			void UpdateWidgetSize(Widget *widget);
 	};
 
-	inline Widget *FilledSpaceContainer::AddWidget(Widget *widget)
+	inline Widget *FilledContainer::AddWidget(Widget *widget)
 	{
 		AddWidgetImpl(widget);
 		return widget;
 	}
 
-	inline Widget *FilledSpaceContainer::AddWidget(Widget *widget, SizeMode sizeMode)
+	inline Widget *FilledContainer::AddWidget(Widget *widget, SizeMode sizeMode)
 	{
 		AddWidgetImpl(widget, sizeMode);
 		return widget;
 	}
 
-	inline const std::shared_ptr<Widget> &FilledSpaceContainer::AddWidget(const std::shared_ptr<Widget> &widget)
+	inline const std::shared_ptr<Widget> &FilledContainer::AddWidget(const std::shared_ptr<Widget> &widget)
 	{
 		AddWidgetImpl(widget);
 		return widget;
 	}
 
-	inline const std::shared_ptr<Widget> &FilledSpaceContainer::AddWidget(const std::shared_ptr<Widget> &widget, SizeMode sizeMode)
+	inline const std::shared_ptr<Widget> &FilledContainer::AddWidget(const std::shared_ptr<Widget> &widget, SizeMode sizeMode)
 	{
 		AddWidgetImpl(widget, sizeMode);
 		return widget;

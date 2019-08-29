@@ -3,9 +3,6 @@
 #include <boost/algorithm/clamp.hpp>
 
 #include "Unicorn/Xr/Reference/Metric.hpp"
-#include "Unicorn/Xr/Widgets/Compartment.hpp"
-#include "Unicorn/Xr/Widgets/Containers/Panel.hpp"
-#include "Unicorn/Xr/Widgets/Containers/SpaceContainer.hpp"
 
 using namespace std;
 
@@ -19,27 +16,29 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Containers::detail;
 
-template <typename BaseContainer>
-FreeformContainer<BaseContainer>::FreeformContainer(const utf8 &name) :
-	BaseContainer(name)
+FreeformContainer::FreeformContainer() :
+	FreeformContainer("Freeform Container")
 {
 }
 
-template <typename BaseContainer>
-FreeformContainer<BaseContainer>::~FreeformContainer()
+FreeformContainer::FreeformContainer(utf8 name) :
+	Container(move(name)),
+	mArrangeableDimensions({ true, true, true })
 {
 }
 
-template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, bool keepBox)
+FreeformContainer::~FreeformContainer()
+{
+}
+
+void FreeformContainer::AddWidgetImpl(Widget *widget, bool keepBox)
 {
 	constexpr auto zeroLen = Length::from_value(0);
 
 	if (!keepBox)
 	{
-		auto current = BaseContainer::GetWidgets();
+		auto current = GetWidgets();
 
 		auto minX = zeroLen, maxX = zeroLen;
 		auto minY = zeroLen, maxY = zeroLen;
@@ -49,7 +48,7 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, bool keepBo
 		for (auto &&someWidget : current)
 		{
 			auto &&somePosition = someWidget->GetPose().Position;
-			auto &&someSizeHalf = BaseContainer::GetArrangementSize(someWidget)/2;
+			auto &&someSizeHalf = GetArrangementSize(someWidget)/2;
 
 			minX = min(minX, X(somePosition) - X(someSizeHalf));
 			maxX = max(maxX, X(somePosition) + X(someSizeHalf));
@@ -69,11 +68,11 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, bool keepBo
 		else
 			mWidgetInfos.emplace(widget, WidgetInfo(SizeMode::Manual));
 
-		BaseContainer::AddWidgetInternal(widget);
+		AddWidgetInternal(widget);
 
 		// Maybe we could use UpdateWidgetSize instead... maybe.
 		if (widgetIsAutoSized)
-			BaseContainer::SetArrangementSize(widget, BaseContainer::GetPreferredArrangementSize(widget));
+			SetArrangementSize(widget, GetPreferredArrangementSize(widget));
 
 		UpdateWidgetRules(widget);
 
@@ -86,7 +85,7 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, bool keepBo
 		const auto deltaZ = maxZ - minZ;
 
 		Pose suggestedPose;
-		const auto &addedSize = BaseContainer::GetArrangementSize(widget);
+		const auto &addedSize = GetArrangementSize(widget);
 
 		if (deltaX <= deltaY && deltaX <= deltaZ)
 		{
@@ -117,12 +116,12 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, bool keepBo
 		}
 
 		auto box = Box(suggestedPose, addedSize);
-		BaseContainer::Constrict(box);
-		BaseContainer::SetArrangementPose(widget, box.Pose);
+		ConstrictDimensions(box);
+		SetArrangementPose(widget, box.Pose);
 	}
 	else
 	{
-		BaseContainer::AddWidgetInternal(widget);
+		AddWidgetInternal(widget);
 		mWidgetInfos.emplace(widget, WidgetInfo(SizeMode::Manual));
 		UpdateWidgetRules(widget);
 	}
@@ -130,8 +129,7 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, bool keepBo
 	UpdateSizeSpecs();
 }
 
-template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, SizeMode sizeMode)
+void FreeformContainer::AddWidgetImpl(Widget *widget, SizeMode sizeMode)
 {
 	// TODO: Exception if Size Mode is not manual but widget is not Auto Sized.
 
@@ -146,52 +144,37 @@ void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, SizeMode si
 	}
 }
 
-template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::AddWidgetImpl(Widget *widget, const Box &box)
+void FreeformContainer::AddWidgetImpl(Widget *widget, const Box &box)
 {
-	BaseContainer::AddWidgetInternal(widget);
+	AddWidgetInternal(widget);
 	mWidgetInfos.emplace(widget, WidgetInfo(SizeMode::Manual));
 
 	Box box2 = box;
-	BaseContainer::Constrict(box2);
-	BaseContainer::SetArrangementBox(widget, box2);
+	ConstrictDimensions(box2);
+	SetArrangementBox(widget, box2);
 	UpdateSizeSpecs();
 }
 
-template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::RemoveWidget(Widget *widget)
+void FreeformContainer::RemoveWidget(Widget *widget)
 {
 	mWidgetInfos.erase(widget);
-	BaseContainer::RemoveWidgetInternal(widget);
+	RemoveWidgetInternal(widget);
 	UpdateSizeSpecs();
 }
 
-template <typename BaseContainer>
-typename FreeformContainer<BaseContainer>::SizeMode FreeformContainer<BaseContainer>::GetWidgetSizeMode(Widget *widget) const
+FreeformContainer::SizeMode FreeformContainer::GetWidgetSizeMode(Widget *widget) const
 {
 	return mWidgetInfos.at(widget).SizeMode;
 }
 
 namespace
 {
-	bool is_defined(typename FreeformContainer<Panel>::SizeMode obj)
+	bool is_defined(typename FreeformContainer::SizeMode obj)
 	{
 		switch (obj)
 		{
-			case FreeformContainer<Panel>::SizeMode::Manual:
-			case FreeformContainer<Panel>::SizeMode::Preferred:
-				return true;
-		}
-
-		return false;
-	}
-
-	bool is_defined(typename FreeformContainer<SpaceContainer>::SizeMode obj)
-	{
-		switch (obj)
-		{
-			case FreeformContainer<SpaceContainer>::SizeMode::Manual:
-			case FreeformContainer<SpaceContainer>::SizeMode::Preferred:
+			case FreeformContainer::SizeMode::Manual:
+			case FreeformContainer::SizeMode::Preferred:
 				return true;
 		}
 
@@ -199,8 +182,7 @@ namespace
 	}
 }
 
-template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::SetWidgetSizeMode(Widget *widget, SizeMode sizeMode)
+void FreeformContainer::SetWidgetSizeMode(Widget *widget, SizeMode sizeMode)
 {
 	if (sizeMode != SizeMode::Manual && widget->GetIsAutoSized())
 		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
@@ -213,50 +195,44 @@ void FreeformContainer<BaseContainer>::SetWidgetSizeMode(Widget *widget, SizeMod
 	UpdateWidgetSize(widget);
 }
 
-template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::HandleSizeChanged(const Size &oldSize, const Size &newSize)
+void FreeformContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	for (auto &&widgetInfoPair : mWidgetInfos)
 		ConstrainWidget(widgetInfoPair.first);
 }
 
-template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
+void FreeformContainer::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
 {
 	UpdateWidgetSize(widget);
 }
 
-template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
+void FreeformContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
 {
 	if (!newIsAutoSized)
 		SetWidgetSizeMode(widget, SizeMode::Manual);
 }
 
-template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::HandleWidgetMovedOrResized(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
+void FreeformContainer::HandleWidgetMovedOrResized(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
 {
-	if (!BaseContainer::GetCompartment(widget)->GetGrabbed())
+	if (!GetCompartment(widget)->GetGrabbed())
 	{
 		ConstrainWidget(widget);
 		UpdateSizeSpecs();
 	}
 }
 
-template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::HandleWidgetReleased(Widget *widget)
+void FreeformContainer::HandleWidgetReleased(Widget *widget)
 {
 	ConstrainWidget(widget);
 	UpdateSizeSpecs();
 }
 
-template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::ConstrainWidget(Widget *widget)
+void FreeformContainer::ConstrainWidget(Widget *widget)
 {
 	constexpr auto zeroLength = Length::from_value(0);
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
-	const auto containerSize = BaseContainer::GetSize();
+	const auto containerSize = GetSize();
 	const auto containerHalfSize = containerSize/2;
 
 	const auto minX = -X(containerHalfSize);
@@ -268,8 +244,8 @@ void FreeformContainer<BaseContainer>::ConstrainWidget(Widget *widget)
 
 	const auto &containerBox = Box(Pose(), containerSize);
 
-	auto box = BaseContainer::GetArrangementBox(widget);
-	BaseContainer::Constrict(box);
+	auto box = GetArrangementBox(widget);
+	ConstrictDimensions(box);
 
 	bool arrange = false;
 	auto minXOff = infLength;
@@ -323,12 +299,36 @@ void FreeformContainer<BaseContainer>::ConstrainWidget(Widget *widget)
 		Y(box.Pose.Position) = clamp(Y(box.Pose.Position) - minYOff - maxYOff, minY, maxY);
 		Z(box.Pose.Position) = clamp(Z(box.Pose.Position) - minZOff - maxZOff, minZ, maxZ);
 
-		BaseContainer::SetArrangementPose(widget, box.Pose);
+		SetArrangementPose(widget, box.Pose);
 	}
 }
 
-template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::UpdateSizeSpecs()
+void FreeformContainer::ConstrictDimensions(Geometry::Box &box) const
+{
+	const auto size = GetSize();
+
+	if (!Y(mArrangeableDimensions) or !Z(mArrangeableDimensions))
+		X(box.Pose.Orientation) = 0;
+	if (!Z(mArrangeableDimensions) or !X(mArrangeableDimensions))
+		Y(box.Pose.Orientation) = 0;
+	if (!X(mArrangeableDimensions) or !Y(mArrangeableDimensions))
+		Z(box.Pose.Orientation) = 0;
+
+	if (mag(box.Pose.Orientation) == 0)
+		box.Pose.Orientation = boost::qvm::identity_quat<double>();
+	else
+		normalize(box.Pose.Orientation);
+
+	// TODO: Allow setting Gravity, don't just always assume LeftDownBack.
+	if (!X(mArrangeableDimensions))
+		X(box.Pose.Position) = -X(size)/2 + X(box.Size)/2;
+	if (!Y(mArrangeableDimensions))
+		Y(box.Pose.Position) = -Y(size)/2 + Y(box.Size)/2;
+	if (!Z(mArrangeableDimensions))
+		Z(box.Pose.Position) = -Z(size)/2 + Z(box.Size)/2;
+}
+
+void FreeformContainer::UpdateSizeSpecs()
 {
 	constexpr auto zeroLength = Length::from_value(0);
 
@@ -338,7 +338,7 @@ void FreeformContainer<BaseContainer>::UpdateSizeSpecs()
 	// MaxSize = (inf, inf, inf)
 	// ...?
 
-	const auto &current = BaseContainer::GetWidgets();
+	const auto &current = GetWidgets();
 
 	auto minX = zeroLength, maxX = zeroLength, sizeX = zeroLength;
 	auto minY = zeroLength, maxY = zeroLength, sizeY = zeroLength;
@@ -347,7 +347,7 @@ void FreeformContainer<BaseContainer>::UpdateSizeSpecs()
 	for (auto &&someWidget : current)
 	{
 		auto &&somePosition = someWidget->GetPose().Position;
-		auto &&someSize = BaseContainer::GetArrangementSize(someWidget);
+		auto &&someSize = GetArrangementSize(someWidget);
 		auto &&someSizeHalf = someSize/2;
 
 		minX = min(minX, X(somePosition) - X(someSizeHalf));
@@ -363,9 +363,9 @@ void FreeformContainer<BaseContainer>::UpdateSizeSpecs()
 		sizeZ = max(sizeZ, Z(someSize));
 	}
 
-	BaseContainer::SetMinimumSize(sizeX, sizeY, sizeZ);
+	SetMinimumSize(sizeX, sizeY, sizeZ);
 
-	BaseContainer::SetPreferredSize
+	SetPreferredSize
 	(
 		max(abs(minX), abs(maxX)),
 		max(abs(minY), abs(maxY)),
@@ -373,34 +373,32 @@ void FreeformContainer<BaseContainer>::UpdateSizeSpecs()
 	);
 }
 
-template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::UpdateWidgetRules(Widget *widget)
+void FreeformContainer::UpdateWidgetRules(Widget *widget)
 {
-	BaseContainer::SetWidgetProgrammerMovable(widget, true);
-	BaseContainer::SetWidgetUserMovable(widget, true);
+	SetWidgetProgrammerMovable(widget, true);
+	SetWidgetUserMovable(widget, true);
 
 	switch (GetWidgetSizeMode(widget))
 	{
 		case SizeMode::Preferred:
-			BaseContainer::SetWidgetProgrammerResizableDimensions(widget, false, false, false);
-			BaseContainer::SetWidgetUserResizableDimensions(widget, false, false, false);
+			SetWidgetProgrammerResizableDimensions(widget, false, false, false);
+			SetWidgetUserResizableDimensions(widget, false, false, false);
 			return;
 		case SizeMode::Manual:
-			BaseContainer::SetWidgetProgrammerResizableDimensions(widget, true, true, true);
-			BaseContainer::SetWidgetUserResizableDimensions(widget, true, true, true);
+			SetWidgetProgrammerResizableDimensions(widget, true, true, true);
+			SetWidgetUserResizableDimensions(widget, true, true, true);
 			return;
 	}
 
 	throw invalid_argument("Internal Unicorn Error: Invalid enum value.");
 }
 
-template <typename BaseContainer>
-void FreeformContainer<BaseContainer>::UpdateWidgetSize(Widget *widget)
+void FreeformContainer::UpdateWidgetSize(Widget *widget)
 {
 	switch (GetWidgetSizeMode(widget))
 	{
 		case SizeMode::Preferred:
-			BaseContainer::SetArrangementSize(widget, BaseContainer::GetPreferredArrangementSize(widget));
+			SetArrangementSize(widget, GetPreferredArrangementSize(widget));
 			ConstrainWidget(widget);
 			return;
 		case SizeMode::Manual:
@@ -410,8 +408,15 @@ void FreeformContainer<BaseContainer>::UpdateWidgetSize(Widget *widget)
 	throw invalid_argument("Internal Unicorn Error: Invalid enum value.");
 }
 
-namespace Unicorn::Xr::Widgets::Containers::detail
+vec<bool, 3> FreeformContainer::GetArrangeableDimensions() const
 {
-	template class FreeformContainer<Panel>;
-	template class FreeformContainer<SpaceContainer>;
+	return mArrangeableDimensions;
+}
+
+void FreeformContainer::SetArrangeableDimensions(vec<bool, 3> arrangeableDimensions)
+{
+	mArrangeableDimensions = arrangeableDimensions;
+
+	for (auto widget : GetWidgets())
+		ConstrainWidget(widget);
 }

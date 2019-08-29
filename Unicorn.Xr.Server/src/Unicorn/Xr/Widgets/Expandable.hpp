@@ -2,7 +2,7 @@
 #define Unicorn_Xr_Widgets_Features_Expandable_hpp
 
 #include "Widget.hpp"
-#include "Containers/LinearPanel.hpp"
+#include "Containers/LinearContainer.hpp"
 #include "Features/ToggleButton.hpp"
 
 namespace Unicorn::Xr::Widgets
@@ -19,7 +19,7 @@ namespace Unicorn::Xr::Widgets
 
 			Expandable
 			(
-				const Utils::Text::utf8 &name,
+				Utils::Text::utf8 name,
 				std::function<WidgetFactory> previewFactory,
 				std::function<WidgetFactory> expandedFactory
 			);
@@ -30,7 +30,7 @@ namespace Unicorn::Xr::Widgets
 		private:
 			Sources::WrapperSource<bool> mExpandedSource;
 
-			std::unique_ptr<Containers::LinearPanel> mPanel;
+			std::unique_ptr<Containers::LinearContainer> mPanel;
 			std::shared_ptr<Features::ToggleButton> mExpandButton;
 			std::shared_ptr<Widget> mExpanded;
 			std::function<WidgetFactory> mPreviewFactory;

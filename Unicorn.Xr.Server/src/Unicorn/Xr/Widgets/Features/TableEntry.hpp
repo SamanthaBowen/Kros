@@ -5,8 +5,6 @@
 
 #include "Feature.hpp"
 
-#include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
-
 namespace Unicorn::Xr::Widgets::Features
 {
 	template <typename Collection>

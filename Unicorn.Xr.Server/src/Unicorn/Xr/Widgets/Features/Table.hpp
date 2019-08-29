@@ -10,8 +10,7 @@
 #include "detail/TableHeader.hpp"
 #include "detail/ObservableContainerTraits.hpp"
 
-#include "Unicorn/Xr/Widgets/Containers/LinearPanel.hpp"
-#include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
+#include "Unicorn/Xr/Widgets/Containers/LinearContainer.hpp"
 
 namespace Unicorn::Xr::Widgets::Features
 {
@@ -87,9 +86,9 @@ namespace Unicorn::Xr::Widgets::Features
 					}
 			};
 
-			std::unique_ptr<Containers::LinearPanel> mPrimaryPanel;
-			std::unique_ptr<Containers::LinearPanel> mEntriesPanel;
-			std::unique_ptr<Containers::LinearPanel> mAttributesPanel;
+			std::unique_ptr<Containers::LinearContainer> mPrimaryPanel;
+			std::unique_ptr<Containers::LinearContainer> mEntriesPanel;
+			std::unique_ptr<Containers::LinearContainer> mAttributesPanel;
 			// TODO: std::unique_ptr<Containers::FreeformSpace> mCellSpace;
 
 			std::unique_ptr<detail::TableHeader<Iterator>> mHeader;
@@ -172,7 +171,7 @@ namespace Unicorn::Xr::Widgets::Features
 		(
 			Feature<Collection>::AddChildUnowned
 			(
-				std::make_unique<Containers::LinearPanel>
+				std::make_unique<Containers::LinearContainer>
 				(
 					"Header and Entries",
 					Layout::Direction::NextLine
@@ -183,19 +182,19 @@ namespace Unicorn::Xr::Widgets::Features
 		(
 			mPrimaryPanel->AddWidgetUnowned
 			(
-				std::make_unique<Containers::LinearPanel>
+				std::make_unique<Containers::LinearContainer>
 				(
 					"Entries",
 					Layout::Direction::NextLine
 				),
-				Containers::LinearPanel::AlongSizeMode::Max
+				Containers::LinearContainer::AlongSizeMode::Max
 			)
 		),
 		mAttributesPanel
 		(
 			Feature<Collection>::AddChildUnowned
 			(
-				std::make_unique<Containers::LinearPanel>
+				std::make_unique<Containers::LinearContainer>
 				(
 					"Attributes",
 					Layout::Direction::Next

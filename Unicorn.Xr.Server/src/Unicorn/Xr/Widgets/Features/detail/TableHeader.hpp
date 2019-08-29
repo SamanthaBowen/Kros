@@ -4,7 +4,6 @@
 #include <Unicorn/Utils/deref.hpp>
 
 #include "Unicorn/Xr/Widgets/Widget.hpp"
-#include "Unicorn/Xr/Widgets/Containers/GridPanel.hpp"
 
 namespace Unicorn::Xr::Widgets::Features
 {

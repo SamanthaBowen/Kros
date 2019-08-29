@@ -60,7 +60,7 @@ namespace
 }
 
 BookPanel::BookPanel() :
-	LinearPanel("Book Panel")
+	LinearContainer("Book Panel")
 {
 	SetAllowUserArrangement(false);
 

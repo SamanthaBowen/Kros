@@ -76,7 +76,7 @@ namespace
 
 PlayerPanel::PlayerPanel() :
 	Feature("Player Panel"),
-	mPanel(AddChildUnowned(make_unique<LinearPanel>()))
+	mPanel(AddChildUnowned(make_unique<LinearContainer>()))
 {
 	mPanel->SetAllowUserArrangement(false);
 	mPanel->SetGravity(Layout::LinearAlignment::Center);
@@ -110,7 +110,7 @@ PlayerPanel::PlayerPanel() :
 			[artistS, titleS]()
 			{
 				auto currentTrackPanel =
-					make_shared<LinearPanel>(Layout::Direction::NextLine);
+					make_shared<LinearContainer>(Layout::Direction::NextLine);
 
 				auto artistF = make_shared<Label>("Artist Field", artistS);
 				currentTrackPanel->AddWidget(artistF);
@@ -145,7 +145,7 @@ PlayerPanel::PlayerPanel() :
 			[playlistS](auto &&trackItr) { return IsTrackIteratorValid(playlistS, trackItr); }
 		);
 
-	auto seekC = make_shared<LinearPanel>("Seeking Panel");
+	auto seekC = make_shared<LinearContainer>("Seeking Panel");
 	seekC->SetAllowUserArrangement(false);
 	seekC->SetDirection(Layout::Direction::Next);
 	mPanel->AddWidget(seekC);
@@ -159,12 +159,12 @@ PlayerPanel::PlayerPanel() :
 	timeSliderF->SetMaximumSource(lengthS);
 	timeSliderF->SetSource(timeS);
 	timeSliderF->SetDirection(Layout::Direction::Next);
-	seekC->AddWidget(timeSliderF, Layout::Alignment::Center, LinearPanel::AlongSizeMode::Max);
+	seekC->AddWidget(timeSliderF, Layout::Alignment::Center, LinearContainer::AlongSizeMode::Max);
 
 	auto lengthF = make_shared<Label>("Length Field", AdaptToString(lengthS));
 	seekC->AddWidget(lengthF, Layout::Alignment::CenterEnd);
 
-	auto controlsC = make_shared<LinearPanel>("Controls Panel");
+	auto controlsC = make_shared<LinearContainer>("Controls Panel");
 	controlsC->SetAllowUserArrangement(false);
 	controlsC->SetDirection(Layout::Direction::Next);
 	controlsC->SetGravity(Layout::LinearAlignment::Start);

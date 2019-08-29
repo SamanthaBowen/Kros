@@ -1,10 +1,9 @@
-#ifndef Unicorn_Xr_Widgets_Containers_GridPanel_hpp
-#define Unicorn_Xr_Widgets_Containers_GridPanel_hpp
+#ifndef Unicorn_Xr_Widgets_Containers_Grid3dContainer_hpp
+#define Unicorn_Xr_Widgets_Containers_Grid3dContainer_hpp
 
 #include <unordered_map>
 #include <vector>
 
-#include "Panel.hpp"
 #include "Unicorn/Xr/Layout/Alignment.hpp"
 #include "detail/GridContainer.hpp"
 
@@ -12,48 +11,53 @@ namespace Unicorn::Xr::Widgets::Containers
 {
 	namespace detail
 	{
-		extern template class GridContainer<Panel>;
+		class GridContainer;
 	}
 
 	/*!
-		\brief A roughly-flat planar container where the Widgets are arranged in a grid.
+		\brief A 3D spatial container where the Widgets are arranged in a grid.
 	*/
-	class GridPanel :
-		public detail::GridContainer<Panel>
+	class Grid3dContainer :
+		public detail::GridContainer
 	{
 		public:
 			struct Placement
 			{
-				std::array<size_t, 2> Index;
-				std::array<size_t, 2> Span;
+				std::array<size_t, 3> Index;
+				std::array<size_t, 3> Span;
 
-				constexpr inline Placement(const std::array<size_t, 2> &index, const std::array<size_t, 2> &span) :
+				constexpr inline Placement(const std::array<size_t, 3> &index, const std::array<size_t, 3> &span) :
 					Index(index),
 					Span(span)
 				{
 				}
 
-				constexpr inline Placement(const std::array<size_t, 2> &index) :
-					Placement(index, {1, 1})
+				constexpr inline Placement(const std::array<size_t, 3> &index) :
+					Placement(index, {1, 1, 1})
 				{
 				}
 
-				constexpr inline Placement(size_t indexPrimary, size_t indexSecondary) :
-					Placement({indexPrimary, indexSecondary}, {1, 1})
+				constexpr inline Placement(size_t indexPrimary, size_t indexSecondary, size_t indexTertiary) :
+					Placement({indexPrimary, indexSecondary, indexTertiary}, {1, 1, 1})
 				{
 				}
 			};
 
-			class SecondaryAisleSelector;
-			class PrimaryAisleSelector;
+			class PrimarySliceSelector;
+			class SecondarySliceSelector;
+			class TertiarySliceSelector;
+			class PrimarySlice;
+			class SecondarySlice;
+			class TertiarySlice;
 			class PrimaryAisle;
 			class SecondaryAisle;
+			class TertiaryAisle;
 			class Cell;
 
-			GridPanel();
-			GridPanel(const Utils::Text::utf8 &name);
+			Grid3dContainer();
+			Grid3dContainer(Utils::Text::utf8 name);
 
-			SecondaryAisleSelector GetCells();
+			PrimarySliceSelector GetCells();
 
 			template <typename W>
 			W *AddWidget
@@ -67,7 +71,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			W *AddWidget
 			(
 				W *widget,
-				const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
+				const std::array<size_t, 3> &index, const std::array<size_t, 3> &span,
 				Layout::Alignment alignment = Layout::Alignment::Center
 			);
 
@@ -83,7 +87,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			const std::shared_ptr<W> &AddWidget
 			(
 				const std::shared_ptr<W> &widget,
-				const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
+				const std::array<size_t, 3> &index, const std::array<size_t, 3> &span,
 				Layout::Alignment alignment = Layout::Alignment::Center
 			);
 
@@ -99,7 +103,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			void AddWidget
 			(
 				std::unique_ptr<W> &&widget,
-				const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
+				const std::array<size_t, 3> &index, const std::array<size_t, 3> &span,
 				Layout::Alignment alignment = Layout::Alignment::Center
 			);
 		private:
@@ -112,17 +116,22 @@ namespace Unicorn::Xr::Widgets::Containers
 	};
 
 	template <typename W>
-	W *GridPanel::AddWidget(W *widget, const Placement &placement, Layout::Alignment alignment)
+	inline W *Grid3dContainer::AddWidget
+	(
+		W *widget,
+		const Placement &placement,
+		Layout::Alignment alignment
+	)
 	{
 		AddWidgetImpl(widget, placement, alignment);
 		return widget;
 	}
 
 	template <typename W>
-	W *GridPanel::AddWidget
+	inline W *Grid3dContainer::AddWidget
 	(
 		W *widget,
-		const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
+		const std::array<size_t, 3> &index, const std::array<size_t, 3> &span,
 		Layout::Alignment alignment
 	)
 	{
@@ -131,7 +140,7 @@ namespace Unicorn::Xr::Widgets::Containers
 	}
 
 	template <typename W>
-	const std::shared_ptr<W> &GridPanel::AddWidget
+	const std::shared_ptr<W> &Grid3dContainer::AddWidget
 	(
 		const std::shared_ptr<W> &widget,
 		const Placement &placement, Layout::Alignment alignment
@@ -142,10 +151,10 @@ namespace Unicorn::Xr::Widgets::Containers
 	}
 
 	template <typename W>
-	const std::shared_ptr<W> &GridPanel::AddWidget
+	const std::shared_ptr<W> &Grid3dContainer::AddWidget
 	(
 		const std::shared_ptr<W> &widget,
-		const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
+		const std::array<size_t, 3> &index, const std::array<size_t, 3> &span,
 		Layout::Alignment alignment
 	)
 	{
@@ -154,7 +163,7 @@ namespace Unicorn::Xr::Widgets::Containers
 	}
 
 	template <typename W>
-	void GridPanel::AddWidget
+	void Grid3dContainer::AddWidget
 	(
 		std::unique_ptr<W> &&widget, const Placement &placement, Layout::Alignment alignment
 	)
@@ -164,10 +173,10 @@ namespace Unicorn::Xr::Widgets::Containers
 	}
 
 	template <typename W>
-	void GridPanel::AddWidget
+	void Grid3dContainer::AddWidget
 	(
 		std::unique_ptr<W> &&widget,
-		const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
+		const std::array<size_t, 3> &index, const std::array<size_t, 3> &span,
 		Layout::Alignment alignment
 	)
 	{
@@ -176,14 +185,14 @@ namespace Unicorn::Xr::Widgets::Containers
 	}
 }
 
-#include "detail/GridPanelProxies/AisleSelectors.hpp"
-#include "detail/GridPanelProxies/Aisles.hpp"
+#include "detail/Grid3dProxies/SliceSelectors.hpp"
+#include "detail/Grid3dProxies/Slices.hpp"
 
 namespace Unicorn::Xr::Widgets::Containers
 {
-	inline GridPanel::SecondaryAisleSelector GridPanel::GetCells()
+	inline Grid3dContainer::PrimarySliceSelector Grid3dContainer::GetCells()
 	{
-		return SecondaryAisleSelector(this);
+		return PrimarySliceSelector(this);
 	}
 }
 

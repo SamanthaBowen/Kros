@@ -2,7 +2,6 @@
 #define Unicorn_Xr_Widgets_Containers_BookContainer_hpp
 
 #include "Container.hpp"
-#include "Panel.hpp"
 
 #include "Unicorn/Xr/Layout/Direction.hpp"
 
@@ -21,12 +20,12 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			BookContainer
 			(
+				Utils::Text::utf8 name,
 				Layout::Direction direction = Layout::Direction::Next
 			);
 
 			BookContainer
 			(
-				const Utils::Text::utf8 &name,
 				Layout::Direction direction = Layout::Direction::Next
 			);
 
@@ -96,8 +95,6 @@ namespace Unicorn::Xr::Widgets::Containers
 			std::pair<ssize_t, ssize_t> mTopPagesRange;
 
 			Layout::Direction mDirection;
-
-			virtual std::unique_ptr<Compartment> CreateCompartment(Widget *widget) override;
 
 			template <typename WPtr>
 			void AddWidgetImpl(WPtr widget);

@@ -31,15 +31,11 @@
 #include <Unicorn/Xr/Widgets/TextCaret.hpp>
 #include <Unicorn/Xr/Widgets/TestWidget.hpp>
 
-#include <Unicorn/Xr/Widgets/Containers/FreeformSpaceContainer.hpp>
-#include <Unicorn/Xr/Widgets/Containers/LinearSpaceContainer.hpp>
-#include <Unicorn/Xr/Widgets/Containers/GridSpace.hpp>
-#include <Unicorn/Xr/Widgets/Containers/FreeformPanel.hpp>
-#include <Unicorn/Xr/Widgets/Containers/LinearPanel.hpp>
-#include <Unicorn/Xr/Widgets/Containers/GridPanel.hpp>
+#include <Unicorn/Xr/Widgets/Containers/FreeformContainer.hpp>
+#include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
+#include <Unicorn/Xr/Widgets/Containers/Grid3dContainer.hpp>
 #include <Unicorn/Xr/Widgets/Containers/BookContainer.hpp>
-#include <Unicorn/Xr/Widgets/Containers/ScrollableSpaceContainer.hpp>
-#include <Unicorn/Xr/Widgets/Containers/ScrollablePanel.hpp>
+#include <Unicorn/Xr/Widgets/Containers/ScrollableContainer.hpp>
 
 #include <Unicorn/Xr/Widgets/Features/Label.hpp>
 #include <Unicorn/Xr/Widgets/Features/PictureView.hpp>
@@ -208,7 +204,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	AddChild(testEntity);
 	*/
 
-	auto superspace = make_shared<FreeformSpaceContainer>();
+	auto superspace = make_shared<FreeformContainer>();
 	superspace->SetSize(inf*m, inf*m, inf*m);
 	superspace->SetAllowUserArrangement(true);
 
@@ -282,15 +278,15 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		"that are actually important.         ";
 
 	/*
-	auto scrollableContainer = make_shared<ScrollableSpaceContainer>();
-	scrollableContainer->SetSecondaryScrollBarVisibility(ScrollableSpaceContainer::ScrollBarVisibility::Always);
-	//scrollableContainer->SetTertiaryScrollBarVisibility(ScrollableSpaceContainer::ScrollBarVisibility::Never);
-	superspace->AddWidget(scrollableContainer, FreeformSpaceContainer::SizeMode::Manual);
+	auto scrollableContainer = make_shared<ScrollableContainer>();
+	scrollableContainer->SetSecondaryScrollBarVisibility(ScrollableContainer::ScrollBarVisibility::Always);
+	//scrollableContainer->SetTertiaryScrollBarVisibility(ScrollableContainer::ScrollBarVisibility::Never);
+	superspace->AddWidget(scrollableContainer, FreeformContainer::SizeMode::Manual);
 	scrollableContainer->SetPose(Pose(0.0*m, 0.0*m, -0.75*m));
 	scrollableContainer->SetSize(20*cm, 15*cm, 0.1*m);
 	*/
 
-	//auto textStack = make_shared<LinearSpaceContainer>(Layout::Direction::Back);
+	//auto textStack = make_shared<LinearContainer>(Layout::Direction::Back);
 	/*
 	textStack->AddWidget(make_shared<Label>("l0", text));
 	textStack->AddWidget(make_shared<Label>("l1", text));
@@ -304,7 +300,6 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	*/
 	//scrollableContainer->SetWidget(make_shared<Label>("l", text));
 
-	/*
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
 	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();
 
@@ -323,7 +318,6 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	superspace->AddWidget(mediaPlayerPanel);
 	mediaPlayerPanel->SetPose({ 0.4*m, 0.3*m, -0.5*m }, roty_quat(-quarter_tau*(0.75)));
 	mediaPlayerPanel->SetValue(player);
-	*/
 
 	/*
 	auto pictureView =
@@ -373,7 +367,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	/*
 	auto picture = make_shared<Graphics::detail::OpencvPicture>("data/Unicorn-Minimap-Test.png", 38.0/cm);
-	auto pictureView = superspace->AddWidget(make_shared<PictureView>(picture), FreeformSpaceContainer::SizeMode::Manual);
+	auto pictureView = superspace->AddWidget(make_shared<PictureView>(picture), FreeformContainer::SizeMode::Manual);
 	pictureView->SetUpscaleMode(PictureView::ScaleMode::Fill);
 	pictureView->SetPose({ -0.4*m, 20*cm, -0.5*m }, roty_quat(quarter_tau*(0.75)));
 	pictureView->SetSize(8*cm, 8*cm, 1*cm);

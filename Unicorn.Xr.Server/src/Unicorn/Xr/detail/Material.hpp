@@ -7,8 +7,8 @@ namespace Unicorn::Xr::detail
 	{
 		Regular,
 		Highlighted,
+		Translucent,
 		Danger,
-		Inert,
 		Paper,
 		Green,
 		Blue,

@@ -102,7 +102,7 @@ namespace Unicorn::Xr
 				Viewer *mViewer;
 				Features::TextFeatureBase *mText;
 				Utils::Text::any_text_iterator mTextPosition;
-				std::unique_ptr<detail::Parts::Cube> mCube;
+				std::unique_ptr<Xr::detail::Parts::Cube> mCube;
 				std::unique_ptr<TextSelection> mSelection;
 				std::unique_ptr<TextCaret> mSecondaryCaret;
 

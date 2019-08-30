@@ -20,7 +20,7 @@ namespace Unicorn::Xr::Widgets
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleThemeChanged() override;
 		private:
-			std::unique_ptr<detail::Parts::Cube> mCube;
+			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
 
 			RulerEnd *mOpposite;
 

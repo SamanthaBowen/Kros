@@ -60,8 +60,8 @@ SliderBase::SliderBase
 	mMinimumSource(minimumSource),
 	mMaximumSource(maximumSource),
 	mSnapsToTicksSource(make_shared<StorageSource<bool>>(false)),
-	mTrackStart(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
-	mTrackEnd(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mTrackStart(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
+	mTrackEnd(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
 	mTrackTickStart(AddChildUnowned(make_unique<SliderTrackTick>())),
 	mTrackTickEnd(AddChildUnowned(make_unique<SliderTrackTick>()))
 {

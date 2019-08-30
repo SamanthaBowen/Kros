@@ -25,16 +25,21 @@ using namespace Unicorn::Xr::detail::Fonts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
 
-static const double cRegluarAlpha = 0.75;
-static const double cBackgroundAlpha = 0.25;
-static const double cPaperAlpha = 0.875;
+//static const double cRegluarAlpha = 0.75;
+static const double cRegluarAlpha = 1.0;
+static const double cTranslucentAlpha = 0.25;
+//static const double cPaperAlpha = 0.875;
+static const double cPaperAlpha = 1.0;
 
-static const ColourValue cColorShade2 = ColourValue(0.75, 0.75, 1, cRegluarAlpha);
-static const ColourValue cColorShade1 = ColourValue(0.50, 0.50, 1, cRegluarAlpha);
-static const ColourValue cColorShade0 = ColourValue(0.00, 0.00, 1, cRegluarAlpha);
+namespace
+{
+	ColourValue GetRegularColor(int shade, double alpha)
+	{
+		const double brightenup = 1.0 - pow(0.5, shade);
 
-static const ColourValue cBackgroundColorShade1 = ColourValue(0.50, 0.50, 1, cBackgroundAlpha);
-static const ColourValue cBackgroundColorShade0 = ColourValue(0.00, 0.00, 1, cBackgroundAlpha);
+		return ColourValue(brightenup, brightenup, 1.0, alpha);
+	}
+}
 
 static const ColourValue cPaperColorShade = ColourValue(1, 1, 1, cPaperAlpha);
 
@@ -175,30 +180,39 @@ namespace
 		);
 	}
 
-	MaterialPtr GenerateRegularMaterial()
+	MaterialPtr GenerateRegularMaterial(string_view name, int shadeOffset, double alpha)
 	{
-		const auto &&sqrt2 = sqrt(2.0);
-		auto &&shade0h = (2 - sqrt2)/2 * cColorShade1 + sqrt2/2 * cColorShade0;
-		auto &&shade1h = sqrt2/2 * cColorShade1 + (2 - sqrt2)/2 * cColorShade0;
+		const auto sqrt2 = sqrt(2.0);
+		
+		const auto shade0 = GetRegularColor(0 + shadeOffset, alpha);
+		const auto shade1 = GetRegularColor(1 + shadeOffset, alpha);
+		const auto shade0h = (2 - sqrt2)/2 * shade1 + sqrt2/2 * shade0;
+		const auto shade1h = sqrt2/2 * shade1 + (2 - sqrt2)/2 * shade0;
+
+		string textureName = "Unicorn_Xr_Tex_";
+		textureName += name;
 
 		GenerateCubeTexture
 		(
-			"Unicorn_Xr_Tex_Regular",
+			textureName,
 			array<ColourValue, 8>
 			{
-				cColorShade0,
+				shade0,
 				shade0h,
 				shade0h,
 				shade1h,
 				shade0h,
 				shade1h,
 				shade1h,
-				cColorShade1
+				shade1
 			}
 		);
 
+		string materialName = "Unicorn_Xr_Mat_";
+		materialName += name;
+		
 		MaterialManager &matMan = MaterialManager::getSingleton();
-		MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Regular", Theme::ResourceGroupName);
+		MaterialPtr mat = matMan.create(move(materialName), Theme::ResourceGroupName);
 
 		Technique *t0 = mat->getTechnique(0);
 		Pass *p0 = t0->getPass(0);
@@ -206,86 +220,14 @@ namespace
 		p0->setVertexProgram("Ads_v");
 		p0->setFragmentProgram("Ads_f");
 
-		//p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
-		//p0->setDepthWriteEnabled(false);
+		// TODO: Threshold
+		if (alpha < 0.9375)
+		{
+			p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
+			p0->setDepthWriteEnabled(false);
+		}
 
-		//p0->setDiffuse(cColorShade2);
-
-		auto texState = p0->createTextureUnitState("Unicorn_Xr_Tex_Regular");
-		texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
-
-		return mat;
-	}
-
-	MaterialPtr GenerateHighlightedMaterial()
-	{
-		GenerateCubeTexture
-		(
-			"Unicorn_Xr_Tex_Highlighted",
-			array<ColourValue, 8>
-			{
-				cColorShade2,
-				cColorShade2,
-				cColorShade2,
-				cColorShade2,
-				cColorShade2,
-				cColorShade2,
-				cColorShade2,
-				cColorShade2
-			}
-		);
-
-		MaterialManager &matMan = MaterialManager::getSingleton();
-		MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Highlighted", Theme::ResourceGroupName);
-
-		Technique *t0 = mat->getTechnique(0);
-		Pass *p0 = t0->getPass(0);
-
-		p0->setVertexProgram("Ads_v");
-		p0->setFragmentProgram("Ads_f");
-
-		//p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
-		//p0->setDepthWriteEnabled(false);
-
-		auto texState = p0->createTextureUnitState("Unicorn_Xr_Tex_Highlighted");
-		texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
-
-		return mat;
-	}
-
-	MaterialPtr GenerateBackgroundMaterial()
-	{
-		auto &&shadeMid = 0.5 * cBackgroundColorShade1 + 0.5 * cBackgroundColorShade0;
-
-		GenerateCubeTexture
-		(
-			"Unicorn_Xr_Tex_Background",
-			array<ColourValue, 8>
-			{
-				cBackgroundColorShade0,
-				shadeMid,
-				shadeMid,
-				cBackgroundColorShade1,
-				cBackgroundColorShade0,
-				shadeMid,
-				shadeMid,
-				cBackgroundColorShade1
-			}
-		);
-
-		MaterialManager &matMan = MaterialManager::getSingleton();
-		MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Background", Theme::ResourceGroupName);
-
-		Technique *t0 = mat->getTechnique(0);
-		Pass *p0 = t0->getPass(0);
-
-		p0->setVertexProgram("Ads_v");
-		p0->setFragmentProgram("Ads_f");
-
-		p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
-		p0->setDepthWriteEnabled(false);
-
-		auto texState = p0->createTextureUnitState("Unicorn_Xr_Tex_Background");
+		auto texState = p0->createTextureUnitState(textureName);
 		texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
 
 		return mat;
@@ -1052,9 +994,9 @@ Theme::Theme(SceneManager *sceneManager)
 	mFont = GenerateFont();
 	mFontMaterial = GenerateFontMaterial(mFont);
 
-	mMaterialRegular = GenerateRegularMaterial();
-	mMaterialHighlighted = GenerateHighlightedMaterial();
-	mMaterialBackground = GenerateBackgroundMaterial();
+	mMaterialRegular = GenerateRegularMaterial("Regular", 0, cRegluarAlpha);
+	mMaterialHighlighted = GenerateRegularMaterial("Highlighted", 2, cRegluarAlpha);
+	mMaterialTranslucent = GenerateRegularMaterial("Translucent", 0, cTranslucentAlpha);
 	mMaterialPaper = GeneratePaperMaterial();
 	mMaterialTest = GenerateTestMaterial();
 	mMaterialDanger = GenerateDangerMaterial();
@@ -1063,8 +1005,8 @@ Theme::Theme(SceneManager *sceneManager)
 
 	mMeshCube = GenerateCubeMesh(mMaterialRegular);
 	mMeshIsoscelesTriangularPrism = GenerateIsoscelesTriangularPrismMesh(mMaterialRegular);
-	mMeshPlane = GeneratePlaneMesh(mMaterialBackground);
-	mMeshPlaneOneSided = GenerateOneSidedPlaneMesh(mMaterialBackground);
+	mMeshPlane = GeneratePlaneMesh(mMaterialRegular);
+	mMeshPlaneOneSided = GenerateOneSidedPlaneMesh(mMaterialRegular);
 	mMeshInsideOutCube = GenerateInsideOutCubeMesh(mMaterialRegular);
 	mMeshPlaneCanvas = GeneratePlaneCanvasMesh(mMaterialTest);
 	mMeshWireCube = GenerateWireCubeMesh(mMaterialTest);
@@ -1201,10 +1143,10 @@ const Ogre::MaterialPtr &Theme::GetMaterial(detail::Material material) const
 			return mMaterialRegular;
 		case detail::Material::Highlighted:
 			return mMaterialHighlighted;
+		case detail::Material::Translucent:
+			return mMaterialTranslucent;
 		case detail::Material::Danger:
 			return mMaterialDanger;
-		case detail::Material::Inert:
-			return mMaterialBackground;
 		case detail::Material::Paper:
 			return mMaterialPaper;
 		case detail::Material::Green:

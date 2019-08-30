@@ -11,6 +11,8 @@
 #include "Unicorn/Xr/detail/Theme.hpp"
 #include "Unicorn/Xr/Sources/WrapperDefaultSource.hpp"
 
+#include "detail/Framing/Frame.hpp"
+
 using namespace std;
 using namespace std::placeholders;
 
@@ -23,8 +25,8 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
+using namespace Unicorn::Xr::Widgets::detail::Framing;
 using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Fencing;
 
 Compartment::GrabInfo::GrabInfo(const shared_ptr<RelativeGrab> &relative, boost::signals2::connection &&poseChangedConnection) :
 	Relative(relative),
@@ -37,10 +39,10 @@ shared_ptr<Source<vec<Length, 3>>> Compartment::CreateDefaultPaddingSource(Conta
 	return make_shared<WrapperDefaultSource<vec<Length, 3>>>(container->mDefaultPaddingSource);
 }
 
-Compartment::Compartment(Widget *inner, unique_ptr<Fence> &&fence, Container *container) :
+Compartment::Compartment(Container *container, Widget *inner) :
 	Widget("Compartment"),
 	mInner(inner),
-	mFence(AddChildUnowned(move(fence))),
+	mFrame(AddChildUnowned(make_unique<Frame>())),
 	mAllowUserMovement(false),
 	mUserResizableDimensions({ false, false, false }),
 	mPaddingSource(CreateDefaultPaddingSource(container))
@@ -63,7 +65,7 @@ Compartment::Compartment(Widget *inner, unique_ptr<Fence> &&fence, Container *co
 		}
 	);
 
-	mFence->AddPieceGrabChangedHandler
+	mFrame->AddPieceGrabChangedHandler
 	(
 		[this](auto &&g, auto &&b)
 		{
@@ -74,13 +76,17 @@ Compartment::Compartment(Widget *inner, unique_ptr<Fence> &&fence, Container *co
 		}
 	);
 
-	mFence->AddFenceIsBeingTouchedChangedHandler
+	mFrame->AddFenceIsBeingTouchedChangedHandler
 	(
 		[this](auto o, auto n)
 		{
-			mFence->SetIsHighlighted(n);
+			mFrame->SetIsHighlighted(n);
 		}
 	);
+}
+
+Compartment::~Compartment()
+{
 }
 
 bool Compartment::GetTouchTargetable() const
@@ -104,12 +110,12 @@ Widget *Compartment::GetInnerWidget() const
 
 bool Compartment::GetFenceVisible() const
 {
-	return mFence->GetSpecifiedVisible();
+	return mFrame->GetSpecifiedVisible();
 }
 
 void Compartment::SetFenceVisible(bool fenceVisible)
 {
-	mFence->SetSpecifiedVisible(fenceVisible);
+	mFrame->SetSpecifiedVisible(fenceVisible);
 
 	SetSize(mInner->GetSize() + GetSizeDelta());
 	// TODO: Why does this not update size specs?
@@ -147,7 +153,7 @@ vec<Length, 3> Compartment::GetPadding() const
 
 vec<Length, 3> Compartment::GetSizeDelta() const
 {
-	if (mFence->GetSpecifiedVisible())
+	if (mFrame->GetSpecifiedVisible())
 	{
 		const auto fencePadding = GetTheme()->GetFencePadding();
 
@@ -165,12 +171,12 @@ void Compartment::HandleThemeChanged()
 
 void Compartment::HandleTouchStarted(const shared_ptr<Touch> &touch)
 {
-	//mFence->SetHighlighted(GetIsBeingTouched());
+	//mFrame->SetHighlighted(GetIsBeingTouched());
 }
 
 void Compartment::HandleTouchEnded(const shared_ptr<Touch> &touch)
 {
-	//mFence->SetHighlighted(GetIsBeingTouched());
+	//mFrame->SetHighlighted(GetIsBeingTouched());
 }
 
 void Compartment::HandleGrabStarted(const shared_ptr<Grab> &grab)
@@ -227,7 +233,7 @@ void Compartment::HandleGrabEndedImpl(const shared_ptr<Grab> &grab)
 
 void Compartment::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
-	mFence->SetSize(newSize);
+	mFrame->SetSize(newSize);
 }
 
 void Compartment::HandleInnerPoseChanged(const Pose &newInnerPose)
@@ -288,8 +294,8 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 			(X(mUserResizableDimensions) or Y(mUserResizableDimensions) or Z(mUserResizableDimensions))
 		)
 		{
-			const auto &gci0 = mFence->GetCornerInfo(grab->GetTarget());
-			const auto &gci1 = mFence->GetCornerInfo(otherGrab->GetTarget());
+			const auto &gci0 = mFrame->GetCornerInfo(grab->GetTarget());
+			const auto &gci1 = mFrame->GetCornerInfo(otherGrab->GetTarget());
 
 			if (gci0 && gci1)
 			{

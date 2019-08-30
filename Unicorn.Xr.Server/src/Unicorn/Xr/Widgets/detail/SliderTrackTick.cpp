@@ -20,13 +20,13 @@ SliderTrackTick::SliderTrackTick(Layout::Axis axis) :
 	Widget("Slider Track Tick"),
 	mAxis(axis),
 	mWidth(Length::from_value(0)),
-	mTop(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
-	mTopLeft(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
-	mTopRight(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
-	mBack(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
-	mBottomLeft(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
-	mBottomRight(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
-	mBottom(AddChildUnowned(make_unique<Plane>(Material::Inert, true)))
+	mTop(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
+	mTopLeft(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
+	mTopRight(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
+	mBack(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
+	mBottomLeft(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
+	mBottomRight(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
+	mBottom(AddChildUnowned(make_unique<Plane>(Material::Translucent, true)))
 {
 }
 

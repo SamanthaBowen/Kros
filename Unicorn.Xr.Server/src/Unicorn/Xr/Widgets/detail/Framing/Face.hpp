@@ -1,29 +1,35 @@
-#ifndef Unicorn_Xr_Widgets_Fencing_Face_hpp
-#define Unicorn_Xr_Widgets_Fencing_Face_hpp
+#ifndef Unicorn_Xr_Widgets_detail_Framing_Face_hpp
+#define Unicorn_Xr_Widgets_detail_Framing_Face_hpp
 
 #include <memory>
 
 #include "Unicorn/Xr/detail/Parts/Plane.hpp"
 
-#include "../Widget.hpp"
-#include "GrabbableFencePiece.hpp"
+#include "FramePiece.hpp"
 
-namespace Unicorn::Xr::Widgets::Fencing
+namespace Unicorn::Xr::Widgets::detail::Framing
 {
 	class Corner;
 	class Edge;
 
 	class Face :
-		public GrabbableFencePiece
+		public FramePiece
 	{
 		public:
 			Face();
 
+			virtual void SetMode(Mode mode) override;
+			void SetIsHighlighted(bool isHighlighted);
+
 			boost::qvm::vec<Geometry::Length, 2> GetWidthAndHeight() const;
 			void SetWidthAndHeight(const boost::qvm::vec<Geometry::Length, 2> &widthAndHeight);
 			void SetWidthAndHeight(Geometry::Length width, Geometry::Length height);
+		protected:
+			virtual void HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched) override;
 		private:
-			std::unique_ptr<detail::Parts::Plane> mPlane;
+			Mode mMode;
+			bool mIsHighlightedSpecified;
+			std::unique_ptr<Xr::detail::Parts::Plane> mPlane;
 
 			/*
 			std::weak_ptr<Corner> mCornerX0Y0;
@@ -39,6 +45,9 @@ namespace Unicorn::Xr::Widgets::Fencing
 
 			virtual void HandleThemeChanged() override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
+
+			void UpdateModel();
+			void UpdateHighlighted();
 	};
 
 	inline void Face::SetWidthAndHeight(Geometry::Length width, Geometry::Length height)

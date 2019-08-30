@@ -1,0 +1,39 @@
+#include "FramePiece.hpp"
+
+using namespace std;
+
+using namespace Unicorn::Utils::Text;
+
+using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Widgets;
+using namespace Unicorn::Xr::Widgets::detail::Framing;
+
+FramePiece::FramePiece(utf8 name) :
+	Widget(move(name))
+{
+}
+
+bool FramePiece::GetTouchTargetable() const
+{
+	return true;
+}
+
+bool FramePiece::GetGrabTargetable() const
+{
+	return true;
+}
+
+void FramePiece::HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched)
+{
+	return mIsTouchedChanged(oldIsTouched, newIsTouched);
+}
+
+void FramePiece::HandleGrabStarted(const shared_ptr<Grab> &grab)
+{
+	mGrabChanged(grab, true);
+}
+
+void FramePiece::HandleGrabEnded(const shared_ptr<Grab> &grab)
+{
+	mGrabChanged(grab, false);
+}

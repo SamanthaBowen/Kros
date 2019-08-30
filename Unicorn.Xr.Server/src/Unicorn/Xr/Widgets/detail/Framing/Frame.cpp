@@ -1,18 +1,22 @@
-#include "Unicorn/Xr/Widgets/Fencing/CubeFence.hpp"
+#include "Frame.hpp"
 
 #include <cmath>
 #include <boost/qvm/vec_access.hpp>
 #include "Unicorn/Xr/detail/Theme.hpp"
+
+#include "Corner.hpp"
+#include "Edge.hpp"
+#include "Face.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Fencing;
+using namespace Unicorn::Xr::Widgets::detail::Framing;
 
-CubeFence::CubeFence() :
-	Fence("Cube Fence"),
+Frame::Frame() :
+	Widget("Frame"),
 	mCornerX0Y0Z0(AddCornerUnowned()),
 	mCornerX0Y0Z1(AddCornerUnowned()),
 	mCornerX0Y1Z0(AddCornerUnowned()),
@@ -38,38 +42,45 @@ CubeFence::CubeFence() :
 	mFaceY0(AddFaceUnowned()),
 	mFaceY1(AddFaceUnowned()),
 	mFaceZ0(AddFaceUnowned()),
-	mFaceZ1(AddFaceUnowned())
+	mFaceZ1(AddFaceUnowned()),
+	mFenceTouchCount(0)
 {
+	mFaceX0->SetMode(FramePiece::Mode::Wisp);
+	mFaceX1->SetMode(FramePiece::Mode::Wisp);
+	mFaceY0->SetMode(FramePiece::Mode::Wisp);
+	mFaceY1->SetMode(FramePiece::Mode::Wisp);
+	mFaceZ0->SetMode(FramePiece::Mode::Solid);
+	mFaceZ1->SetMode(FramePiece::Mode::Wisp);
 }
 
-void CubeFence::SetIsHighlighted(bool isHighlighted)
+void Frame::SetIsHighlighted(bool isHighlighted)
 {
-	mCornerX0Y0Z0->SetHighlighted(isHighlighted);
-	mCornerX0Y0Z1->SetHighlighted(isHighlighted);
-	mCornerX0Y1Z0->SetHighlighted(isHighlighted);
-	mCornerX0Y1Z1->SetHighlighted(isHighlighted);
-	mCornerX1Y0Z0->SetHighlighted(isHighlighted);
-	mCornerX1Y0Z1->SetHighlighted(isHighlighted);
-	mCornerX1Y1Z0->SetHighlighted(isHighlighted);
-	mCornerX1Y1Z1->SetHighlighted(isHighlighted);
+	mCornerX0Y0Z0->SetIsHighlighted(isHighlighted);
+	mCornerX0Y0Z1->SetIsHighlighted(isHighlighted);
+	mCornerX0Y1Z0->SetIsHighlighted(isHighlighted);
+	mCornerX0Y1Z1->SetIsHighlighted(isHighlighted);
+	mCornerX1Y0Z0->SetIsHighlighted(isHighlighted);
+	mCornerX1Y0Z1->SetIsHighlighted(isHighlighted);
+	mCornerX1Y1Z0->SetIsHighlighted(isHighlighted);
+	mCornerX1Y1Z1->SetIsHighlighted(isHighlighted);
 
-	mEdgeX0b00->SetHighlighted(isHighlighted);
-	mEdgeX0b01->SetHighlighted(isHighlighted);
-	mEdgeX0b10->SetHighlighted(isHighlighted);
-	mEdgeX0b11->SetHighlighted(isHighlighted);
+	mEdgeX0b00->SetIsHighlighted(isHighlighted);
+	mEdgeX0b01->SetIsHighlighted(isHighlighted);
+	mEdgeX0b10->SetIsHighlighted(isHighlighted);
+	mEdgeX0b11->SetIsHighlighted(isHighlighted);
 
-	mEdgeY0b00->SetHighlighted(isHighlighted);
-	mEdgeY0b01->SetHighlighted(isHighlighted);
-	mEdgeY0b10->SetHighlighted(isHighlighted);
-	mEdgeY0b11->SetHighlighted(isHighlighted);
+	mEdgeY0b00->SetIsHighlighted(isHighlighted);
+	mEdgeY0b01->SetIsHighlighted(isHighlighted);
+	mEdgeY0b10->SetIsHighlighted(isHighlighted);
+	mEdgeY0b11->SetIsHighlighted(isHighlighted);
 
-	mEdgeZ0b00->SetHighlighted(isHighlighted);
-	mEdgeZ0b01->SetHighlighted(isHighlighted);
-	mEdgeZ0b10->SetHighlighted(isHighlighted);
-	mEdgeZ0b11->SetHighlighted(isHighlighted);
+	mEdgeZ0b00->SetIsHighlighted(isHighlighted);
+	mEdgeZ0b01->SetIsHighlighted(isHighlighted);
+	mEdgeZ0b10->SetIsHighlighted(isHighlighted);
+	mEdgeZ0b11->SetIsHighlighted(isHighlighted);
 }
 
-optional<vec<bool, 3>> CubeFence::GetCornerInfo(Entity *corner) const
+optional<vec<bool, 3>> Frame::GetCornerInfo(Entity *corner) const
 {
 	if (corner == mCornerX0Y0Z0.get())
 		return vec<bool, 3>{ 0, 0, 0 };
@@ -91,17 +102,36 @@ optional<vec<bool, 3>> CubeFence::GetCornerInfo(Entity *corner) const
 	return nullopt;
 }
 
-void CubeFence::HandleThemeChanged()
+bool Frame::GetFenceIsBeingTouched()
+{
+	return mFenceTouchCount;
+}
+
+void Frame::HandleThemeChanged()
 {
 	UpdateFence();
 }
 
-void CubeFence::HandleSizeChanged(const Size &oldSize, const Size &newSize)
+void Frame::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	UpdateFence();
 }
 
-void CubeFence::UpdateFence()
+void Frame::HandlePieceIsTouchedChanged(bool oldPieceIsTouched, bool newPieceIsTouched)
+{
+	if (!oldPieceIsTouched and newPieceIsTouched)
+	{
+		if (++mFenceTouchCount == 1)
+			mFenceIsTouchedChanged(false, true);
+	}
+	else if (oldPieceIsTouched and !newPieceIsTouched)
+	{
+		if (--mFenceTouchCount == 0)
+			mFenceIsTouchedChanged(true, false);
+	}
+}
+
+void Frame::UpdateFence()
 {
 	auto &&theme = GetTheme();
 	const auto size = GetSize();
@@ -187,4 +217,31 @@ void CubeFence::UpdateFence()
 	mFaceZ0->SetWidthAndHeight(faceWidth, faceHeight);
 	mFaceZ1->SetPose(Pose(0, 0, edgeZ, roty_quat(tauDiv4 * 2.0)));
 	mFaceZ1->SetWidthAndHeight(faceWidth, faceHeight);
+}
+
+unique_ptr<Corner> Frame::AddCornerUnowned()
+{
+	auto piece = AddChildUnowned(make_unique<Corner>());
+	piece->AddGrabChangedHandler([this](auto &&g, auto &&b) { mPieceGrabChanged(g, b); });
+	piece->AddIsBeingTouchedChangedHandler(bind(&Frame::HandlePieceIsTouchedChanged, this, _1, _2));
+
+	return piece;
+}
+
+unique_ptr<Edge> Frame::AddEdgeUnowned()
+{
+	auto piece = AddChildUnowned(make_unique<Edge>());
+	piece->AddGrabChangedHandler([this](auto &&g, auto &&b) { mPieceGrabChanged(g, b); });
+	piece->AddIsBeingTouchedChangedHandler(bind(&Frame::HandlePieceIsTouchedChanged, this, _1, _2));
+
+	return piece;
+}
+
+unique_ptr<Face> Frame::AddFaceUnowned()
+{
+	auto piece = AddChildUnowned(make_unique<Face>());
+	piece->AddGrabChangedHandler([this](auto &&g, auto &&b) { mPieceGrabChanged(g, b); });
+	piece->AddIsBeingTouchedChangedHandler(bind(&Frame::HandlePieceIsTouchedChanged, this, _1, _2));
+
+	return piece;
 }

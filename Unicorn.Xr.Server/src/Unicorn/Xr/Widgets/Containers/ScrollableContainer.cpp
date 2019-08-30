@@ -190,7 +190,7 @@ ScrollableContainer::ScrollableContainer(utf8 name) :
 	mScrollBarX(CreateScrollBar<Xdim>()),
 	mScrollBarY(CreateScrollBar<Ydim>()),
 	mScrollBarZ(CreateScrollBar<Zdim>()),
-	mScrollWindowBox(AddChildUnowned(make_unique<Parts::InsideOutCube>(Material::Inert))),
+	mScrollWindowBox(AddChildUnowned(make_unique<Parts::InsideOutCube>(Material::Translucent))),
 	mScrollBarPVisibility(ScrollBarVisibility::Auto),
 	mScrollBarSVisibility(ScrollBarVisibility::Auto),
 	mScrollBarTVisibility(ScrollBarVisibility::Auto)

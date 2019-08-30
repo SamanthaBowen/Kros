@@ -15,9 +15,9 @@ SliderTrackSegment::SliderTrackSegment(Layout::Axis axis) :
 	Widget("Slider Track Segment"),
 	mAxis(axis),
 	mLength(0),
-	mBack(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
-	mEdge0(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
-	mEdge1(AddChildUnowned(make_unique<Plane>(Material::Inert, true)))
+	mBack(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
+	mEdge0(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
+	mEdge1(AddChildUnowned(make_unique<Plane>(Material::Translucent, true)))
 {
 }
 

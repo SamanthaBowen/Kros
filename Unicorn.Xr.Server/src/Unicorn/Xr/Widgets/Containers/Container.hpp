@@ -8,7 +8,6 @@
 
 #include "Unicorn/Xr/Sources/WrapperSource.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
-#include "Unicorn/Xr/Widgets/Compartment.hpp"
 
 namespace Unicorn::Xr::Widgets
 {
@@ -176,5 +175,7 @@ namespace Unicorn::Xr::Widgets
 		}
 	}
 }
+
+#include "Unicorn/Xr/Widgets/Compartment.hpp"
 
 #endif

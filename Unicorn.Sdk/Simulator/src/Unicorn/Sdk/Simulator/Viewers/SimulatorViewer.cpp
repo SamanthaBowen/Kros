@@ -26,6 +26,18 @@ using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Sdk::Simulator::Controllers;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
+struct SimulatorViewer::PrimaryCaretInfo
+{
+	TextCaret *Caret;
+	boost::signals2::scoped_connection DestroyedConnection;
+
+	inline PrimaryCaretInfo(TextCaret *caret, boost::signals2::scoped_connection destroyedConnection) :
+		Caret(caret),
+		DestroyedConnection(move(destroyedConnection))
+	{
+	}
+};
+
 SimulatorViewer::SimulatorViewer(Earth *earth) :
 	SimulatorViewer("Simulator Viewer", earth)
 {
@@ -45,7 +57,8 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 			Actions::Text::Caret::StartSelection,
 			Actions::Text::Caret::StopSelection
 		)
-	)
+	),
+	mPrimaryCaretInfos()
 {
 	// Nintendo NY (10 Rockefeller Plaza, New York, NY 10020)
 	const auto geoNyNintendo = Wgs(40.758077*degree::degrees, -73.979443*degree::degrees);
@@ -87,7 +100,7 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 		{
 			auto *caret = const_cast<TextCaret*>(caretMove.Caret.get());
 
-			if (mPrimaryCarets.count(caret))
+			if (mPrimaryCaretInfos.count(caret))
 				caret->MoveTo(caretMove.Value);
 		}
 	);
@@ -98,7 +111,7 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 		{
 			auto *caret = const_cast<TextCaret*>(caretInsert.Caret.get());
 
-			if (mPrimaryCarets.count(caret))
+			if (mPrimaryCaretInfos.count(caret))
 				caret->Insert(caretInsert.Value);
 		}
 	);
@@ -109,7 +122,7 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 		{
 			auto *caret = const_cast<TextCaret*>(caretErase.Caret.get());
 
-			if (mPrimaryCarets.count(caret))
+			if (mPrimaryCaretInfos.count(caret))
 				caret->Erase(caretErase.Value);
 		}
 	);
@@ -120,7 +133,7 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 		{
 			auto *caret = const_cast<TextCaret*>(caretStartSelection.Caret.get());
 
-			if (mPrimaryCarets.count(caret))
+			if (mPrimaryCaretInfos.count(caret))
 				caret->StartAttachedSelection();
 		}
 	);
@@ -131,10 +144,14 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 		{
 			auto *caret = const_cast<TextCaret*>(caretStopSelection.Caret.get());
 
-			if (mPrimaryCarets.count(caret))
+			if (mPrimaryCaretInfos.count(caret))
 				caret->StopAttachedSelection();
 		}
 	);
+}
+
+SimulatorViewer::~SimulatorViewer()
+{
 }
 
 shared_ptr<TextCaret> SimulatorViewer::ConsiderCaret
@@ -146,9 +163,16 @@ shared_ptr<TextCaret> SimulatorViewer::ConsiderCaret
 	auto caret = make_shared<TextCaret>(this, target, relativePosition);
 	const auto caretRaw = caret.get();
 
-	mPrimaryCarets.insert(caretRaw);
-
-	caretRaw->AddDestroyedHandler([this, caretRaw]() { mPrimaryCarets.erase(caretRaw); });
+	mPrimaryCaretInfos.emplace
+	(
+		piecewise_construct,
+		make_tuple(caretRaw),
+		make_tuple
+		(
+			caretRaw,
+			caretRaw->AddDestroyedHandler([this, caretRaw]() { mPrimaryCaretInfos.erase(caretRaw); })
+		)
+	);
 
 	if (mPrimaryCaretCreated)
 		mPrimaryCaretCreated->Signal(caret);

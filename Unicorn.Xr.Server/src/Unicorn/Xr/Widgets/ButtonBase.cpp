@@ -33,11 +33,11 @@ ButtonBase::ButtonBase() :
 	mCurrentMaxTravel(GetTheme()->GetButtonMaxTravel()),
 	mMaxMaxTravel(GetTheme()->GetButtonMaxTravel()),
 	mBlock(AddChildUnowned(make_unique<ButtonBlock>())),
-	mPlaneTop(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
-	mPlaneLeft(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
-	mPlaneRight(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
-	mPlaneBottom(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
-	mPlaneBack(AddChildUnowned(make_unique<Plane>(Material::Inert, true))),
+	mPlaneTop(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
+	mPlaneLeft(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
+	mPlaneRight(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
+	mPlaneBottom(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
+	mPlaneBack(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
 	mFaceWidgetContainer(AddChildUnowned(make_unique<FilledContainer>("Face Widget Container"))),
 	mFaceWidget(nullptr)
 {

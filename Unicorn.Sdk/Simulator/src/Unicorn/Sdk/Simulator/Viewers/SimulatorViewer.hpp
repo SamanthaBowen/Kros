@@ -1,7 +1,7 @@
 #ifndef Unicorn_Sdk_Simulator_SimulatorViewer_hpp
 #define Unicorn_Sdk_Simulator_SimulatorViewer_hpp
 
-#include <unordered_set>
+#include <unordered_map>
 
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/time.hpp>
@@ -28,7 +28,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			SimulatorViewer(Xr::Geolocation::Earth *earth);
 			SimulatorViewer(const Utils::Text::utf8 &name, Xr::Geolocation::Earth *earth);
 
-			virtual ~SimulatorViewer() = default;
+			virtual ~SimulatorViewer();
 
 			// TODO: Use boost::units::quantity
 			virtual double GetAverageFps() = 0;
@@ -57,7 +57,9 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::shared_ptr<Xr::Input::OisKeyboard> mKeyboard;
 			std::shared_ptr<Aux::Input::MultiInputMethod> mTextInputMethod;
 		private:
-			std::unordered_set<Xr::Widgets::TextCaret *> mPrimaryCarets;
+			struct PrimaryCaretInfo;
+
+			std::unordered_map<Xr::Widgets::TextCaret *, PrimaryCaretInfo> mPrimaryCaretInfos;
 
 			Aux::Input::OutSignal<std::shared_ptr<const Xr::Widgets::TextCaret>> *mPrimaryCaretCreated;
 	};

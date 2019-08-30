@@ -3,7 +3,6 @@
 #include "Container.hpp"
 
 #include "Unicorn/Xr/Sources/ThemeDefaultSource.hpp"
-#include "Unicorn/Xr/Widgets/Fencing/CubeFence.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -18,8 +17,8 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
+using namespace Unicorn::Xr::Widgets::detail::Framing;
 using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Fencing;
 
 Container::WidgetInfo::WidgetInfo
 (
@@ -297,8 +296,7 @@ void Container::SetWidgetUserResizableDimensions(Widget *widget, const vec<bool,
 
 unique_ptr<Compartment> Container::CreateCompartment(Widget *widget)
 {
-	// TODO: Unify CubeFence and SquareFence.
-	return unique_ptr<Compartment>(new Compartment(widget, make_unique<CubeFence>(), this));
+	return unique_ptr<Compartment>(new Compartment(this, widget));
 }
 
 void Container::UpdateCompartment(Widget *widget, Compartment *compartment)

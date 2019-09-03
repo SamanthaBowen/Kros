@@ -3,6 +3,7 @@
 #include "Unicorn/Xr/detail/Theme.hpp"
 
 using namespace std;
+using namespace boost::qvm;
 
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
@@ -10,8 +11,9 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets::detail::Framing;
 
-Corner::Corner() :
+Corner::Corner(vec<bool, 3> position) :
 	FramePiece("Frame Corner"),
+	mPosition(position),
 	mMode(Mode::Solid),
 	mIsHighlightedSpecified(false),
 	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular)))

@@ -5,6 +5,7 @@
 
 #include "Unicorn/Xr/detail/Parts/Plane.hpp"
 
+#include "Axis.hpp"
 #include "FramePiece.hpp"
 
 namespace Unicorn::Xr::Widgets::detail::Framing
@@ -16,7 +17,7 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 		public FramePiece
 	{
 		public:
-			Face();
+			Face(Axis axis, bool position);
 
 			virtual void SetMode(Mode mode) override;
 			void SetIsHighlighted(bool isHighlighted);
@@ -27,6 +28,13 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 		protected:
 			virtual void HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched) override;
 		private:
+			struct
+			{
+				Axis Axis;
+				bool Position;
+			}
+			mPosition;
+			
 			Mode mMode;
 			bool mIsHighlightedSpecified;
 			std::unique_ptr<Xr::detail::Parts::Plane> mPlane;

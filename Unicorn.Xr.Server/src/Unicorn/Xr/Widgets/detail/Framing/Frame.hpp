@@ -1,23 +1,26 @@
-#include "Unicorn/Xr/Widgets/Widget.hpp"
-
 #ifndef Unicorn_Xr_Widgets_detail_Framing_Frame_hpp
 #define Unicorn_Xr_Widgets_detail_Framing_Frame_hpp
 
 #include <optional>
 
+#include "Axis.hpp"
 #include "FramePiece.hpp"
 #include "Corner.hpp"
 #include "Edge.hpp"
 #include "Face.hpp"
 
+#include "Unicorn/Xr/Entity.hpp"
+
 namespace Unicorn::Xr::Widgets::detail::Framing
 {
 	class Frame :
-		public Widget
+		public Entity
 	{
 		public:
 			Frame();
 
+			void SetInnerSize(boost::qvm::vec<Geometry::Length, 3> innerSize);
+            
 			void SetIsHighlighted(bool isHighlighted);
 			std::optional<boost::qvm::vec<bool, 3>> GetCornerInfo(Entity *corner) const;
 
@@ -29,14 +32,16 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 			template <typename Func>
 			boost::signals2::connection AddFenceIsBeingTouchedChangedHandler(Func &&func) { return mFenceIsTouchedChanged.connect(func); }
 		private:
+			boost::qvm::vec<Geometry::Length, 3> mInnerSize;
+            
 			std::unique_ptr<Corner>
 				mCornerX0Y0Z0, mCornerX0Y0Z1, mCornerX0Y1Z0, mCornerX0Y1Z1,
 				mCornerX1Y0Z0, mCornerX1Y0Z1, mCornerX1Y1Z0, mCornerX1Y1Z1;
 
 			std::unique_ptr<Edge>
-				mEdgeX0b00, mEdgeX0b01, mEdgeX0b10, mEdgeX0b11,
-				mEdgeY0b00, mEdgeY0b01, mEdgeY0b10, mEdgeY0b11,
-				mEdgeZ0b00, mEdgeZ0b01, mEdgeZ0b10, mEdgeZ0b11;
+				mEdgeXaY0Z0, mEdgeXaY0Z1, mEdgeXaY1Z0, mEdgeXaY1Z1,
+				mEdgeYaZ0X0, mEdgeYaZ0X1, mEdgeYaZ1X0, mEdgeYaZ1X1,
+				mEdgeZaX0Y0, mEdgeZaX0Y1, mEdgeZaX1Y0, mEdgeZaX1Y1;
 
 			std::unique_ptr<Face>
 				mFaceX0, mFaceX1,
@@ -48,14 +53,13 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 			size_t mFenceTouchCount;
 
 			virtual void HandleThemeChanged() override;
-			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			void HandlePieceIsTouchedChanged(bool oldPieceIsTouched, bool newPieceIsTouched);
 
 			void UpdateFence();
 
-			std::unique_ptr<Corner> AddCornerUnowned();
-			std::unique_ptr<Edge> AddEdgeUnowned();
-			std::unique_ptr<Face> AddFaceUnowned();
+			std::unique_ptr<Corner> AddCornerUnowned(boost::qvm::vec<bool, 3> position);
+			std::unique_ptr<Edge> AddEdgeUnowned(Axis axis, boost::qvm::vec<bool, 2> position);
+			std::unique_ptr<Face> AddFaceUnowned(Axis axis, bool position);
 	};
 }
 

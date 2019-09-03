@@ -233,7 +233,7 @@ void Compartment::HandleGrabEndedImpl(const shared_ptr<Grab> &grab)
 
 void Compartment::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
-	mFrame->SetSize(newSize);
+	mFrame->SetInnerSize(newSize - GetSizeDelta());
 }
 
 void Compartment::HandleInnerPoseChanged(const Pose &newInnerPose)

@@ -1,8 +1,9 @@
 #ifndef Unicorn_Aux_Clipboards_Clip_hpp
 #define Unicorn_Aux_Clipboards_Clip_hpp
 
-#include <boost/date_time/posix_time/ptime.hpp>
-#include <boost/optional/optional.hpp>
+#include <chrono>
+#include <optional>
+
 #include <Unicorn/Utils/Text/any_text.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
@@ -19,16 +20,16 @@ namespace Unicorn::Aux::Clipboards
 
 		public:
 			// TODO: constexpr std::shared_ptr<Core::Domain> GetOrigin() const;
-			boost::posix_time::ptime GetTimeCreated() const;	//!< \return The date and time the Clip was created.
-			boost::optional<Utils::Text::utf8> GetValue();		//!< \return The object that was copied or stored.
+			std::chrono::steady_clock::time_point GetTimeCreated() const;	//!< \return The date and time the Clip was created.
+			std::optional<Utils::Text::utf8> GetValue();		//!< \return The object that was copied or stored.
 		private:
-			boost::posix_time::ptime mTimeCreated;
+			std::chrono::steady_clock::time_point mTimeCreated;
 			Utils::Text::utf8 mValue;
 
 			Clip(const Utils::Text::any_text &obj);
 	};
 
-	inline boost::posix_time::ptime Clip::GetTimeCreated() const
+	inline std::chrono::steady_clock::time_point Clip::GetTimeCreated() const
 	{
 		return mTimeCreated;
 	}

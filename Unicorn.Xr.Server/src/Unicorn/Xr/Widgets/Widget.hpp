@@ -210,7 +210,7 @@ namespace Unicorn::Xr
 				int mPointingCount;
 				int mTouchCount;
 
-				std::unique_ptr<detail::Parts::WireCube> mDebugSizeBox;
+				std::unique_ptr<Xr::detail::Parts::WireCube> mDebugSizeBox;
 
 				using Entity::OnSpecifiedLayoutFlowChange;
 				using Entity::SetGestureBoundingBox;

@@ -12,8 +12,9 @@ using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets::detail::Framing;
 
-Face::Face() :
+Face::Face(Axis axis, bool position) :
 	FramePiece("Frame Face"),
+	mPosition({ axis, position }),
 	mMode(Mode::Solid),
 	mIsHighlightedSpecified(false),
 	mPlane(AddChildUnowned(make_unique<Plane>(Material::Regular, false)))
@@ -69,10 +70,16 @@ void Face::UpdateModel()
 	{
 		case Mode::Invisible:
 			SetSpecifiedVisible(false);
+            mPlane->SetIsDoubleSided(false);
 			SetSize(X(widghtAndHeight), Y(widghtAndHeight), zeroLength);
 			break;
 		case Mode::Solid:
+            mPlane->SetIsDoubleSided(true);
+            SetSize(X(widghtAndHeight), Y(widghtAndHeight), thickness);
+			SetSpecifiedVisible(true);
+            break;
 		case Mode::Wisp:
+            mPlane->SetIsDoubleSided(false);
 			SetSize(X(widghtAndHeight), Y(widghtAndHeight), thickness);
 			SetSpecifiedVisible(true);
 			break;

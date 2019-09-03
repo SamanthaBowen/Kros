@@ -1,20 +1,18 @@
 #include "Clip.hpp"
 
-#include <boost/date_time/posix_time/posix_time_types.hpp>
-
-using namespace boost;
-using namespace boost::posix_time;
+using namespace std;
+using namespace std::chrono;
 
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Clipboards;
 
 Clip::Clip(const any_text &obj)
 {
-	mTimeCreated = microsec_clock::universal_time();
+	mTimeCreated = steady_clock::now();
 	mValue = obj;
 }
 
-boost::optional<utf8> Clip::GetValue()
+optional<utf8> Clip::GetValue()
 {
 	return mValue;
 }

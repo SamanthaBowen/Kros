@@ -16,13 +16,14 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 		public FramePiece
 	{
 		public:
-			Corner();
+			Corner(boost::qvm::vec<bool, 3> position);
 
 			virtual void SetMode(Mode mode) override;
 			void SetIsHighlighted(bool isHighlighted);
 		protected:
 			virtual void HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched) override;
 		private:
+			boost::qvm::vec<bool, 3> mPosition;
 			Mode mMode;
 			bool mIsHighlightedSpecified;
 			std::unique_ptr<Xr::detail::Parts::Cube> mCube;

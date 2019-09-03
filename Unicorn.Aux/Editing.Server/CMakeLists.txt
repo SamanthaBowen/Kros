@@ -7,5 +7,6 @@ set_target_properties("Unicorn.Aux.Clipboards.Server" PROPERTIES PREFIX "")
 
 target_include_directories("Unicorn.Aux.Clipboards.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Clipboards.Server/src")
 target_include_directories("Unicorn.Aux.Clipboards.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Utils/src")
+target_include_directories("Unicorn.Aux.Clipboards.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/boost")
 
 target_link_libraries("Unicorn.Aux.Clipboards.Server" "Unicorn.Utils")

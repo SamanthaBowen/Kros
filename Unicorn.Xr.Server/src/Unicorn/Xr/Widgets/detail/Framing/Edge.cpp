@@ -4,6 +4,7 @@
 #include "Unicorn/Xr/detail/Theme.hpp"
 
 using namespace std;
+using namespace boost::qvm;
 
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
@@ -11,8 +12,9 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Widgets::detail::Framing;
 
-Edge::Edge() :
+Edge::Edge(Axis axis, vec<bool, 2> position) :
 	FramePiece("Frame Edge"),
+	mPosition({ axis, position }),
 	mMode(Mode::Solid),
 	mIsHighlightedSpecified(false),
 	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular)))

@@ -7,5 +7,6 @@ set_target_properties("Unicorn.Aux.Editing.Server" PROPERTIES PREFIX "")
 
 target_include_directories("Unicorn.Aux.Editing.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Editing.Server/src")
 target_include_directories("Unicorn.Aux.Editing.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Utils/src")
+target_include_directories("Unicorn.Aux.Editing.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/boost")
 
 target_link_libraries("Unicorn.Aux.Editing.Server" "Unicorn.Utils")

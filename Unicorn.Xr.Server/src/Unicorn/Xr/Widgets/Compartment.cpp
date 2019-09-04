@@ -65,6 +65,16 @@ Compartment::Compartment(Container *container, Widget *inner) :
 		}
 	);
 
+	// TODO: Support off-center Size Delta
+	mFrame->AddSizeDeltaChangedHandler
+	(
+		[this](const auto)
+		{
+			UpdateSize();
+			UpdateSizeSpecs();
+		}
+	);
+	
 	mFrame->AddPieceGrabChangedHandler
 	(
 		[this](auto &&g, auto &&b)
@@ -80,7 +90,7 @@ Compartment::Compartment(Container *container, Widget *inner) :
 	(
 		[this](auto o, auto n)
 		{
-			mFrame->SetIsHighlighted(n);
+			//mFrame->SetIsHighlighted(n);
 		}
 	);
 }
@@ -117,8 +127,8 @@ void Compartment::SetFenceVisible(bool fenceVisible)
 {
 	mFrame->SetSpecifiedVisible(fenceVisible);
 
-	SetSize(mInner->GetSize() + GetSizeDelta());
-	// TODO: Why does this not update size specs?
+	UpdateSize();
+	UpdateSizeSpecs();
 }
 
 bool Compartment::GetAllowUserMovement() const
@@ -154,11 +164,7 @@ vec<Length, 3> Compartment::GetPadding() const
 vec<Length, 3> Compartment::GetSizeDelta() const
 {
 	if (mFrame->GetSpecifiedVisible())
-	{
-		const auto fencePadding = GetTheme()->GetFencePadding();
-
-		return 2 * (GetPadding() + vec<Length, 3>{ fencePadding, fencePadding, fencePadding });
-	}
+		return (2 * GetPadding()) + mFrame->GetSizeDelta();
 	else
 		return 2 * GetPadding();
 }

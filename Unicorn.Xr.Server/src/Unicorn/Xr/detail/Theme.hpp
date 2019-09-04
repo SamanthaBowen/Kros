@@ -52,11 +52,14 @@ namespace Unicorn::Xr
 				Ogre::MaterialPtr GetFontMaterial() const;
 
 				Geometry::Length GetPadding() const;
-				Geometry::Length GetFencePadding() const;
-
-				Geometry::Length GetFenceCornerThickness() const;
-				Geometry::Length GetFenceEdgeThickness() const;
-				Geometry::Length GetFenceFaceThickness() const;
+				
+				Geometry::Length GetFrameThickness() const;
+				Geometry::Length GetFrameCornerOuterThickness() const;
+				Geometry::Length GetFrameCornerInnerThickness() const;
+				Geometry::Length GetFrameEdgeOuterThickness() const;
+				Geometry::Length GetFrameEdgeInnerThickness() const;
+				Geometry::Length GetFrameFaceOuterThickness() const;
+				Geometry::Length GetFrameFaceInnerThickness() const;
 
 				Geometry::Length GetButtonMinimumThickness() const;
 				Geometry::Length GetButtonBlockDepth() const;

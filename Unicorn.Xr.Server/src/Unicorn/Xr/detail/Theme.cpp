@@ -1035,24 +1035,39 @@ Length Theme::GetPadding() const
 	return 0*cm;
 }
 
-Length Theme::GetFencePadding() const
-{
-	return 1*cm;
-}
-
-Length Theme::GetFenceCornerThickness() const
-{
-	return 1*cm;
-}
-
-Length Theme::GetFenceEdgeThickness() const
+Length Theme::GetFrameThickness() const
 {
 	return 0.5*cm;
 }
 
-Length Theme::GetFenceFaceThickness() const
+Length Theme::GetFrameCornerOuterThickness() const
+{
+	return 0.5*cm;
+}
+
+Length Theme::GetFrameCornerInnerThickness() const
+{
+	return 0*cm;
+}
+
+Length Theme::GetFrameEdgeOuterThickness() const
 {
 	return 0.25*cm;
+}
+
+Length Theme::GetFrameEdgeInnerThickness() const
+{
+	return 0*cm;
+}
+
+Length Theme::GetFrameFaceOuterThickness() const
+{
+	return 0.125*cm;
+}
+
+Length Theme::GetFrameFaceInnerThickness() const
+{
+	return 0.125*cm;
 }
 
 Length Theme::GetButtonMinimumThickness() const

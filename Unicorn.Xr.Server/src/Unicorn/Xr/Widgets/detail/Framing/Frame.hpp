@@ -20,7 +20,12 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 			Frame();
 
 			void SetInnerSize(boost::qvm::vec<Geometry::Length, 3> innerSize);
+			boost::qvm::vec<Geometry::Length, 3> GetSizeDelta();
             
+			template <typename F>
+			boost::signals2::connection AddSizeDeltaChangedHandler(F &&func)
+			{ return mSizeDeltaChanged.connect(std::forward<F>(func)); }
+			
 			void SetIsHighlighted(bool isHighlighted);
 			std::optional<boost::qvm::vec<bool, 3>> GetCornerInfo(Entity *corner) const;
 
@@ -33,6 +38,16 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 			boost::signals2::connection AddFenceIsBeingTouchedChangedHandler(Func &&func) { return mFenceIsTouchedChanged.connect(func); }
 		private:
 			boost::qvm::vec<Geometry::Length, 3> mInnerSize;
+			
+			boost::signals2::signal
+			<
+				void
+				(
+					//const boost::qvm::vec<Geometry::Length, 3> &oldSizeDelta,
+					const boost::qvm::vec<Geometry::Length, 3> & newSizeDelta
+				)
+			>
+			mSizeDeltaChanged;
             
 			std::unique_ptr<Corner>
 				mCornerX0Y0Z0, mCornerX0Y0Z1, mCornerX0Y1Z0, mCornerX0Y1Z1,

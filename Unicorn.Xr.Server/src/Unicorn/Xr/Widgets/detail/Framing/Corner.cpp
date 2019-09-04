@@ -39,7 +39,9 @@ void Corner::HandleThemeChanged()
 
 void Corner::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
-	mCube->SetSize(newSize);
+	const auto totalThickness = GetTheme()->GetFrameCornerOuterThickness() + GetTheme()->GetFrameCornerInnerThickness();
+	
+	mCube->SetSize(totalThickness, totalThickness, totalThickness);
 }
 
 void Corner::HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched)
@@ -51,7 +53,9 @@ void Corner::HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched)
 void Corner::UpdateModel()
 {
 	constexpr auto zeroLength = Length::from_value(0);
-	const auto width = GetTheme()->GetFenceCornerThickness();
+	const auto outerThickness = GetTheme()->GetFrameCornerOuterThickness();
+	const auto innerThickness = GetTheme()->GetFrameCornerInnerThickness();
+	const auto width = max(2 * outerThickness, 2 * innerThickness);
 
 	switch (mMode)
 	{
@@ -62,11 +66,25 @@ void Corner::UpdateModel()
 		case Mode::Solid:
 		case Mode::Wisp:
 			SetSize(width, width, width);
+			UpdateCubePosition();
 			SetSpecifiedVisible(true);
 			break;
 	}
 
 	UpdateHighlighted();
+}
+
+void Corner::UpdateCubePosition()
+{
+	const auto offsetScalar = (GetTheme()->GetFrameCornerOuterThickness() - GetTheme()->GetFrameCornerInnerThickness())/2;
+	
+	vec<Length, 3> offset;
+	
+	X(offset) = X(mPosition) ? offsetScalar : -offsetScalar;
+	Y(offset) = Y(mPosition) ? offsetScalar : -offsetScalar;
+	Z(offset) = Z(mPosition) ? offsetScalar : -offsetScalar;
+	
+	mCube->SetPosition(offset);
 }
 
 void Corner::UpdateHighlighted()

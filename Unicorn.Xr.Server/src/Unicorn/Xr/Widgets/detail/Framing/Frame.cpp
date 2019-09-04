@@ -59,6 +59,13 @@ void Frame::SetInnerSize(vec<Length, 3> innerSize)
 	UpdateFence();
 }
 
+vec<Length, 3> Frame::GetSizeDelta()
+{
+	const auto thickness = GetTheme()->GetFrameThickness();
+
+	return 2 * vec<Length, 3>{ thickness, thickness, thickness };
+}
+
 void Frame::SetIsHighlighted(bool isHighlighted)
 {
 	mCornerX0Y0Z0->SetIsHighlighted(isHighlighted);
@@ -116,6 +123,7 @@ bool Frame::GetFenceIsBeingTouched()
 void Frame::HandleThemeChanged()
 {
 	UpdateFence();
+	mSizeDeltaChanged(GetSizeDelta());
 }
 
 void Frame::HandlePieceIsTouchedChanged(bool oldPieceIsTouched, bool newPieceIsTouched)
@@ -136,9 +144,7 @@ void Frame::UpdateFence()
 {
 	auto &&theme = GetTheme();
 	const auto innerSize = mInnerSize;
-	const auto cornerThickness = theme->GetFenceCornerThickness();
-	const auto cornerThicknessHalf = cornerThickness/2;
-
+	
 	const auto innerWidth = X(innerSize);
 	const auto innerHeight = Y(innerSize);
 	const auto innerDepth = Z(innerSize);
@@ -156,15 +162,13 @@ void Frame::UpdateFence()
 	mCornerX1Y1Z0->SetPose(Pose(cornerX, cornerY, -cornerZ));
 	mCornerX1Y1Z1->SetPose(Pose(cornerX, cornerY, cornerZ));
 
-	const auto edgeThickness = theme->GetFenceEdgeThickness();
-	const auto edgeThicknessHalf = edgeThickness/2;
-
 	const auto edgeX = innerWidth/2;
 	const auto edgeY = innerHeight/2;
 	const auto edgeZ = innerDepth/2;
-	const auto edgeWidth = innerWidth - cornerThickness;
-	const auto edgeHeight = innerHeight - cornerThickness;
-	const auto edgeDepth = innerDepth - cornerThickness;
+	const auto cornerInnerThickness = theme->GetFrameCornerInnerThickness();
+	const auto edgeWidth = innerWidth - cornerInnerThickness;
+	const auto edgeHeight = innerHeight - cornerInnerThickness;
+	const auto edgeDepth = innerDepth - cornerInnerThickness;
 
 	const double tauDiv4 = acos(-1.0)/2;
 	auto &&rotx = rotx_quat(tauDiv4);
@@ -203,9 +207,10 @@ void Frame::UpdateFence()
 	const auto faceX = innerWidth/2;
 	const auto faceY = innerHeight/2;
 	const auto faceZ = innerDepth/2;
-	const auto faceWidth = innerWidth - edgeThickness;
-	const auto faceHeight = innerHeight - edgeThickness;
-	const auto faceDepth = innerDepth - edgeThickness;
+	const auto edgeInnerThickness = theme->GetFrameEdgeInnerThickness();
+	const auto faceWidth = innerWidth - edgeInnerThickness;
+	const auto faceHeight = innerHeight - edgeInnerThickness;
+	const auto faceDepth = innerDepth - edgeInnerThickness;
 
 	mFaceX0->SetPose(Pose(-faceX, 0, 0, roty));
 	mFaceX0->SetWidthAndHeight(faceDepth, faceHeight);

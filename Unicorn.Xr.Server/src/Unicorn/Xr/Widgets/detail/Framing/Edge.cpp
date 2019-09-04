@@ -51,7 +51,9 @@ void Edge::HandleThemeChanged()
 
 void Edge::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
-	mCube->SetSize(newSize);
+	const auto totalThickness = GetTheme()->GetFrameEdgeOuterThickness() + GetTheme()->GetFrameEdgeInnerThickness();
+	
+	mCube->SetSize(X(newSize), totalThickness, totalThickness);
 }
 
 void Edge::HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched)
@@ -64,7 +66,9 @@ void Edge::UpdateModel()
 {
 	constexpr auto zeroLength = Length::from_value(0);
 	const auto length = GetLength();
-	const auto thickness = GetTheme()->GetFenceEdgeThickness();
+	const auto outerThickness = GetTheme()->GetFrameCornerOuterThickness();
+	const auto innerThickness = GetTheme()->GetFrameCornerInnerThickness();
+	const auto thickness = max(2 * outerThickness, 2 * innerThickness);
 
 	switch (mMode)
 	{
@@ -75,11 +79,39 @@ void Edge::UpdateModel()
 		case Mode::Solid:
 		case Mode::Wisp:
 			SetSize(length, thickness, thickness);
+			UpdatePartPosition();
 			SetSpecifiedVisible(true);
 			break;
 	}
 
 	UpdateHighlighted();
+}
+
+void Edge::UpdatePartPosition()
+{
+	const auto offsetScalar = (GetTheme()->GetFrameEdgeOuterThickness() - GetTheme()->GetFrameEdgeInnerThickness())/2;
+	
+	vec<Length, 3> offset;
+	
+	X(offset) = Length::from_value(0.0);
+	
+	switch (mPosition.Axis)
+	{
+		case Axis::X:
+			Y(offset) = X(mPosition.Position) ? offsetScalar : -offsetScalar;
+			Z(offset) = Y(mPosition.Position) ? offsetScalar : -offsetScalar;
+			break;
+		case Axis::Y:
+			Y(offset) = Y(mPosition.Position) ? -offsetScalar : offsetScalar;
+			Z(offset) = X(mPosition.Position) ? offsetScalar : -offsetScalar;
+			break;
+		case Axis::Z:
+			Y(offset) = Y(mPosition.Position) ? offsetScalar : -offsetScalar;
+			Z(offset) = X(mPosition.Position) ? offsetScalar : -offsetScalar;
+			break;
+	}
+	
+	mCube->SetPosition(offset);
 }
 
 void Edge::UpdateHighlighted()

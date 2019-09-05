@@ -57,10 +57,26 @@ shared_ptr<Source<vec<Length, 3>>> Container::CreateDefaultDefaultPaddingSource(
 		);
 }
 
+shared_ptr<Source<vec<Length, 3>>> Container::CreateDefaultDefaultMarginSource()
+{
+	return
+		make_shared<ThemeDefaultSource<vec<Length, 3>>>
+		(
+			this,
+			[](auto &theme)
+			{
+				const auto margin = theme.GetMargin();
+
+				return vec<Length, 3> { margin, margin, margin };
+			}
+		);
+}
+
 Container::Container(utf8 name) :
 	Widget(move(name)),
 	mAllowUserArrangement(false),
-	mDefaultPaddingSource(make_shared<WrapperSource<vec<Length, 3>>>(CreateDefaultDefaultPaddingSource()))
+	mDefaultPaddingSource(make_shared<WrapperSource<vec<Length, 3>>>(CreateDefaultDefaultPaddingSource())),
+	mDefaultMarginSource(make_shared<WrapperSource<vec<Length, 3>>>(CreateDefaultDefaultMarginSource()))
 {
 }
 

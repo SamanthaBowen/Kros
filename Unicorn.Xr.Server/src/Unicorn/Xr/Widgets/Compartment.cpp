@@ -39,13 +39,19 @@ shared_ptr<Source<vec<Length, 3>>> Compartment::CreateDefaultPaddingSource(Conta
 	return make_shared<WrapperDefaultSource<vec<Length, 3>>>(container->mDefaultPaddingSource);
 }
 
+shared_ptr<Source<vec<Length, 3>>> Compartment::CreateDefaultMarginSource(Container *container)
+{
+	return make_shared<WrapperDefaultSource<vec<Length, 3>>>(container->mDefaultMarginSource);
+}
+
 Compartment::Compartment(Container *container, Widget *inner) :
 	Widget("Compartment"),
 	mInner(inner),
 	mFrame(AddChildUnowned(make_unique<Frame>())),
 	mAllowUserMovement(false),
 	mUserResizableDimensions({ false, false, false }),
-	mPaddingSource(CreateDefaultPaddingSource(container))
+	mPaddingSource(CreateDefaultPaddingSource(container)),
+	mMarginSource(CreateDefaultMarginSource(container))
 {
 	mInnerPoseChangedConnection = mInner->AddPoseChangedHandler(bind(&Compartment::HandleInnerPoseChanged, this, _2));
 	mInnerSizeChangedConnection = mInner->AddSizeChangedHandler(bind(&Compartment::HandleInnerSizeChanged, this));
@@ -57,6 +63,15 @@ Compartment::Compartment(Container *container, Widget *inner) :
 	UpdateSizeSpecs();
 
 	mPaddingSource.AddValueChangedHandler
+	(
+		[this](const auto, const auto)
+		{
+			UpdateSize();
+			UpdateSizeSpecs();
+		}
+	);
+	
+	mMarginSource.AddValueChangedHandler
 	(
 		[this](const auto, const auto)
 		{
@@ -161,12 +176,17 @@ vec<Length, 3> Compartment::GetPadding() const
 	return mPaddingSource.GetValue();
 }
 
+vec<Length, 3> Compartment::GetMargin() const
+{
+	return mMarginSource.GetValue();
+}
+
 vec<Length, 3> Compartment::GetSizeDelta() const
 {
 	if (mFrame->GetSpecifiedVisible())
-		return (2 * GetPadding()) + mFrame->GetSizeDelta();
+		return (2 * GetPadding()) + mFrame->GetSizeDelta() + (2 * GetMargin());
 	else
-		return 2 * GetPadding();
+		return 2 * GetPadding() + (2 * GetMargin());
 }
 
 void Compartment::HandleThemeChanged()
@@ -239,7 +259,7 @@ void Compartment::HandleGrabEndedImpl(const shared_ptr<Grab> &grab)
 
 void Compartment::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
-	mFrame->SetInnerSize(newSize - GetSizeDelta());
+	mFrame->SetInnerSize(newSize - GetSizeDelta() + GetMargin());
 }
 
 void Compartment::HandleInnerPoseChanged(const Pose &newInnerPose)

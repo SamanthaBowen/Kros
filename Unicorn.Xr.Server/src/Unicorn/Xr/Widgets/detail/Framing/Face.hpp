@@ -38,7 +38,6 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 			
 			Mode mMode;
 			bool mIsHighlightedSpecified;
-			std::unique_ptr<Xr::detail::Parts::Plane> mInnerWisp;
 			std::unique_ptr<Xr::detail::Parts::InsideOutCube> mInner;
 			std::unique_ptr<Xr::detail::Parts::Cube> mOuter;
 

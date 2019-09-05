@@ -18,8 +18,7 @@ Face::Face(Axis axis, bool position) :
 	mMode(Mode::Solid),
 	mIsHighlightedSpecified(false),
 	//mPlane(AddChildUnowned(make_unique<Plane>(Material::Regular, false)))
-	mInnerWisp(AddChildUnowned(make_unique<Plane>(Material::Translucent, false))),
-	mInner(AddChildUnowned(make_unique<InsideOutCube>(Material::Regular))),
+	mInner(AddChildUnowned(make_unique<InsideOutCube>(Material::Regular, false))),
 	mOuter(AddChildUnowned(make_unique<Cube>(Material::Regular, false)))
 {
 }
@@ -77,16 +76,14 @@ void Face::UpdateModel()
 			UpdateParts();
 			mInner->SetSpecifiedVisible(true);
 			mOuter->SetSpecifiedVisible(true);
-			mInnerWisp->SetSpecifiedVisible(false);
 			SetSpecifiedVisible(true);
             break;
 		case Mode::Wisp:
             //mPlane->SetIsDoubleSided(false);
 			SetSize(X(widghtAndHeight), Y(widghtAndHeight), thickness);
 			UpdateParts();
-			mInner->SetSpecifiedVisible(false);
+			mInner->SetSpecifiedVisible(true);
 			mOuter->SetSpecifiedVisible(false);
-			mInnerWisp->SetSpecifiedVisible(true);
 			SetSpecifiedVisible(true);
 			break;
 	}
@@ -116,13 +113,11 @@ void Face::UpdateParts()
 	
 	mInner->SetSize(X(size), Y(size), innerThickness);
 	mOuter->SetSize(X(size), Y(size), outerThickness);
-	mInnerWisp->SetSize(XY(size));
 	
 	const auto zeroLength = Length::from_value(0);
 	
 	mInner->SetPosition(zeroLength, zeroLength, innerThickness/2);
 	mOuter->SetPosition(zeroLength, zeroLength, -outerThickness/2);
-	mInnerWisp->SetPosition(zeroLength, zeroLength, zeroLength);
 }
 
 void Face::UpdateHighlighted()

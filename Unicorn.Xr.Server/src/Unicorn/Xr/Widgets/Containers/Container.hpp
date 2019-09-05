@@ -128,12 +128,16 @@ namespace Unicorn::Xr::Widgets
 				void SetWidgetUserResizableDimensions(Widget *widget, bool x, bool y, bool z);
 			private:
 				std::shared_ptr<Sources::Source<boost::qvm::vec<Geometry::Length, 3>>> CreateDefaultDefaultPaddingSource();
+				
+				std::shared_ptr<Sources::Source<boost::qvm::vec<Geometry::Length, 3>>> CreateDefaultDefaultMarginSource();
 
 				std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
 				bool mAllowUserArrangement;
 
 				std::shared_ptr<Sources::WrapperSource<boost::qvm::vec<Geometry::Length, 3>>>
 				mDefaultPaddingSource;
+				std::shared_ptr<Sources::WrapperSource<boost::qvm::vec<Geometry::Length, 3>>>
+				mDefaultMarginSource;
 
 				boost::signals2::signal<void (Widget *)> mWidgetAdded;
 				boost::signals2::signal<void (Widget *)> mWidgetRemoved;

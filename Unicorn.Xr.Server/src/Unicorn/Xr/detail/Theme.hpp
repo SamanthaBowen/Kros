@@ -52,6 +52,7 @@ namespace Unicorn::Xr
 				Ogre::MaterialPtr GetFontMaterial() const;
 
 				Geometry::Length GetPadding() const;
+				Geometry::Length GetMargin() const;
 				
 				Geometry::Length GetFrameThickness() const;
 				Geometry::Length GetFrameCornerOuterThickness() const;
@@ -106,6 +107,7 @@ namespace Unicorn::Xr
 				Ogre::MeshPtr mMeshPlane;
 				Ogre::MeshPtr mMeshPlaneOneSided;
 				Ogre::MeshPtr mMeshInsideOutCube;
+				Ogre::MeshPtr mMeshInsideOutCubeFrontless;
 				Ogre::MeshPtr mMeshPlaneCanvas;
 				Ogre::MeshPtr mMeshWireCube;
 
@@ -123,6 +125,7 @@ namespace Unicorn::Xr
 				const Ogre::MeshPtr &GetPlaneMesh() const;
 				const Ogre::MeshPtr &GetOneSidedPlaneMesh() const;
 				const Ogre::MeshPtr &GetInsideOutCubeMesh() const;
+				const Ogre::MeshPtr &GetFrontlessInsideOutCubeMesh() const;
 				const Ogre::MeshPtr &GetWireCubeMesh() const;
 		};
 	}

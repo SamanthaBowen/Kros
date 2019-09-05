@@ -66,6 +66,7 @@ namespace Unicorn::Xr::Widgets
 			void RemoveGrabbedChangedHandler(Func &&func) { mGrabbedChanged.disconnect(func); }
 
 			boost::qvm::vec<Geometry::Length, 3> GetPadding() const;
+			boost::qvm::vec<Geometry::Length, 3> GetMargin() const;
 			boost::qvm::vec<Geometry::Length, 3> GetSizeDelta() const;
 		protected:
 			virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override;
@@ -90,6 +91,12 @@ namespace Unicorn::Xr::Widgets
 			(
 				Containers::Container *container
 			);
+			
+			std::shared_ptr<Sources::Source<boost::qvm::vec<Geometry::Length, 3>>>
+			CreateDefaultMarginSource
+			(
+				Containers::Container *container
+			);
 
 			Widget *mInner;
 			boost::signals2::signal<void (bool oldIsAutoSized, bool newIsAutoSized)> mInnerIsAutoSizedChanged;
@@ -105,6 +112,7 @@ namespace Unicorn::Xr::Widgets
 			boost::qvm::vec<bool, 3> mUserResizableDimensions;
 
 			Sources::WrapperSource<boost::qvm::vec<Geometry::Length, 3>> mPaddingSource;
+			Sources::WrapperSource<boost::qvm::vec<Geometry::Length, 3>> mMarginSource;
 
 			boost::signals2::signal<void (bool grabbed)> mGrabbedChanged;
 			std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;

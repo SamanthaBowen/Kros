@@ -26,14 +26,15 @@ InsideOutCube::InsideOutCube() :
 {
 }
 
-InsideOutCube::InsideOutCube(Material material) :
-	InsideOutCube(material, { 1.0*m, 1.0*m, 1.0*m })
+InsideOutCube::InsideOutCube(Material material, bool hasFront) :
+	InsideOutCube(material, { 1.0*m, 1.0*m, 1.0*m }, hasFront)
 {
 }
 
-InsideOutCube::InsideOutCube(Material material, const vec<Length, 3> &size) :
+InsideOutCube::InsideOutCube(Material material, const vec<Length, 3> &size, bool hasFront) :
 	MovableEntity("Inside Out Cube"),
 	mSize(size),
+	mHasFront(hasFront),
 	mMaterial(material),
 	mProxy(AddChildUnowned(make_unique<Proxy>()))
 {
@@ -46,6 +47,21 @@ void InsideOutCube::SetSize(const vec<Length, 3> &size)
 	mProxy->SetScale(mSize / si::meters);
 }
 
+bool InsideOutCube::GetHasFront() const
+{
+	return mHasFront;
+}
+
+void InsideOutCube::SetHasFront(bool hasFront)
+{
+	mHasFront = hasFront;
+	
+	if (mHasFront)
+		mProxy->SetMesh(GetTheme()->GetInsideOutCubeMesh());
+	else
+		mProxy->SetMesh(GetTheme()->GetFrontlessInsideOutCubeMesh());
+}
+
 void InsideOutCube::SetMaterial(Material material)
 {
 	mMaterial = material;
@@ -56,6 +72,10 @@ void InsideOutCube::HandleThemeChanged()
 {
 	auto theme = GetTheme();
 
-	mProxy->SetMesh(theme->GetInsideOutCubeMesh());
+	if (mHasFront)
+		mProxy->SetMesh(theme->GetInsideOutCubeMesh());
+	else
+		mProxy->SetMesh(theme->GetFrontlessInsideOutCubeMesh());
+	
 	mProxy->SetMaterial(theme->GetMaterial(mMaterial));
 }

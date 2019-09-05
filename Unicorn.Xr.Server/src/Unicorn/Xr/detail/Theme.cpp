@@ -35,9 +35,12 @@ namespace
 {
 	ColourValue GetRegularColor(int shade, double alpha)
 	{
+		shade += 3;
+		
 		const double brightenup = 1.0 - pow(0.5, shade);
 
-		return ColourValue(brightenup, brightenup, 1.0, alpha);
+		//return ColourValue(brightenup, brightenup, 1.0, alpha);
+		return ColourValue(brightenup, brightenup, brightenup, alpha);
 	}
 }
 
@@ -61,8 +64,9 @@ namespace
 		auto font = Ogre::FontManager::getSingleton().create("DefaultFont", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
 
 		font->setType(Ogre::FontType::FT_TRUETYPE);
-		font->setSource("Unifont.ttf");
+		//font->setSource("Unifont.ttf");
 		//font->setSource("DejaVuSansMono.ttf");
+		font->setSource("NotoSans-Regular.ttf");
 		font->setTrueTypeSize(96);
 		font->addCodePointRange(make_pair(0x0000, 0x28FF));
 		//font->addCodePointRange(make_pair(0x1F5B0, 0x1F5B1));
@@ -598,9 +602,9 @@ namespace
 		return mo->convertToMesh("Unicorn_Xr_IsoscelesTriangularPrism");
 	}
 
-	MeshPtr GenerateInsideOutCubeMesh(MaterialPtr mat)
+	MeshPtr GenerateInsideOutCubeMesh(string name, bool hasFront, MaterialPtr mat)
 	{
-		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Cube_InsideOut"));
+		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_" + name));
 
 		mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
 		{
@@ -683,23 +687,26 @@ namespace
 			mo->quad(16, 17, 18, 19);
 
 			// Z+ Face
-			mo->position(-r, -r, r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(GetUv(CubeFace::Z1, false, false));
-			mo->position(-r, r, r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(GetUv(CubeFace::Z1, false, true));
-			mo->position(r, r, r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(GetUv(CubeFace::Z1, true, true));
-			mo->position(r, -r, r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(GetUv(CubeFace::Z1, true, false));
-			mo->quad(20, 21, 22, 23);
+			if (hasFront)
+			{
+				mo->position(-r, -r, r);
+				mo->normal(0, 0, 1);
+				mo->textureCoord(GetUv(CubeFace::Z1, false, false));
+				mo->position(-r, r, r);
+				mo->normal(0, 0, 1);
+				mo->textureCoord(GetUv(CubeFace::Z1, false, true));
+				mo->position(r, r, r);
+				mo->normal(0, 0, 1);
+				mo->textureCoord(GetUv(CubeFace::Z1, true, true));
+				mo->position(r, -r, r);
+				mo->normal(0, 0, 1);
+				mo->textureCoord(GetUv(CubeFace::Z1, true, false));
+				mo->quad(20, 21, 22, 23);
+			}
 		}
 		mo->end();
 
-		return mo->convertToMesh("Unicorn_Xr_Cube_InsideOut");
+		return mo->convertToMesh("Unicorn_Xr_" + name);
 	}
 
 	MeshPtr GenerateWireCubeMesh(MaterialPtr mat)
@@ -1007,11 +1014,12 @@ Theme::Theme(SceneManager *sceneManager)
 	mMaterialBlue = GenerateSolidColorMaterial("Blue", ColourValue(0.0, 0.0, 1.0, 1.0));
 
 	mMeshCube = GenerateCubeMesh("Cube", true, mMaterialRegular);
-	mMeshCubeFrontless = GenerateCubeMesh("CubeFrontless", false, mMaterialRegular);
+	mMeshCubeFrontless = GenerateCubeMesh("Cube_Frontless", false, mMaterialRegular);
 	mMeshIsoscelesTriangularPrism = GenerateIsoscelesTriangularPrismMesh(mMaterialRegular);
 	mMeshPlane = GeneratePlaneMesh(mMaterialRegular);
 	mMeshPlaneOneSided = GenerateOneSidedPlaneMesh(mMaterialRegular);
-	mMeshInsideOutCube = GenerateInsideOutCubeMesh(mMaterialRegular);
+	mMeshInsideOutCube = GenerateInsideOutCubeMesh("Cube_InsideOut", true, mMaterialRegular);
+	mMeshInsideOutCubeFrontless = GenerateInsideOutCubeMesh("Cube_InsideOut_Frontless", false, mMaterialRegular);
 	mMeshPlaneCanvas = GeneratePlaneCanvasMesh(mMaterialTest);
 	mMeshWireCube = GenerateWireCubeMesh(mMaterialTest);
 }
@@ -1037,6 +1045,11 @@ MaterialPtr Theme::GetFontMaterial() const
 Length Theme::GetPadding() const
 {
 	return 0*cm;
+}
+
+Length Theme::GetMargin() const
+{
+	return 0.0625*cm;
 }
 
 Length Theme::GetFrameThickness() const
@@ -1071,12 +1084,13 @@ Length Theme::GetFrameFaceOuterThickness() const
 
 Length Theme::GetFrameFaceInnerThickness() const
 {
-	return 0.125*cm;
+	//return 0.125*cm;
+	return 1.0*cm;
 }
 
 Length Theme::GetFrameWispOuterThickness() const
 {
-	return 0.125*cm;
+	return (1/32.0)*cm;
 }
 
 Length Theme::GetFrameWispInnerThickness() const
@@ -1220,6 +1234,11 @@ const MeshPtr &Theme::GetOneSidedPlaneMesh() const
 const MeshPtr &Theme::GetInsideOutCubeMesh() const
 {
 	return mMeshInsideOutCube;
+}
+
+const MeshPtr &Theme::GetFrontlessInsideOutCubeMesh() const
+{
+	return mMeshInsideOutCubeFrontless;
 }
 
 const MeshPtr &Theme::GetPlaneCanvasMesh() const

@@ -81,7 +81,11 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 	UpdateOverflow();
 
 	mOgreText->SetCharacterHeight(GetCharacterHeight() / si::meters);
-	mOgreText->SetColour(Ogre::ColourValue::White);
+	
+	// TODO: Theme Based Text Color
+	//mOgreText->SetColour(Ogre::ColourValue::White);
+	mOgreText->SetColour(Ogre::ColourValue(0.25, 0.25, 0.25, 1.0));
+	
 	mOgreText->SetLineHeightRatio(1);
 	mOgreText->SetText(optional<utf32>(TryGetValue()).value_or(U"<unreadable source>"));
 

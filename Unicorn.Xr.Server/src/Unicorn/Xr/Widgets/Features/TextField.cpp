@@ -34,7 +34,7 @@ TextField::TextField(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	SetSuggestsCaret(true);
 
 	GetOgreText()->SetColour(Ogre::ColourValue::Black);
-	SetAlignment(Layout::Alignment::TextStart);
+	SetAlignment(Layout::Alignment::TextStartCenter);
 }
 
 void TextField::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize)

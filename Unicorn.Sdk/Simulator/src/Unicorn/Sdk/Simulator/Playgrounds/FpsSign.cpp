@@ -41,5 +41,5 @@ FpsSign::FpsSign(SimulatorViewer *viewer) :
 	);
 
 	//SetSize(0.25, 0.25, 0.05);
-	SetAlignment(Layout::Alignment::TextStart);
+	SetAlignment(Layout::Alignment::TextStartCenter);
 }

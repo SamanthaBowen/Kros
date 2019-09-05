@@ -31,8 +31,8 @@ EmailPanel::EmailPanel() :
 
 	{
 		auto toL = make_unique<Label>("To Label", "To");
-		toL->SetAlignment(Layout::Alignment::TextStart);
-		AddWidget(move(toL), Layout::Alignment::TextStart);
+		toL->SetAlignment(Layout::Alignment::TextStartCenter);
+		AddWidget(move(toL), Layout::Alignment::TextStartBack);
 	}
 
 	{
@@ -42,37 +42,37 @@ EmailPanel::EmailPanel() :
 
 	{
 		auto ccL = make_unique<Label>("Cc Label", "Cc");
-		ccL->SetAlignment(Layout::Alignment::TextStart);
-		AddWidget(move(ccL), Layout::Alignment::TextStart);
+		ccL->SetAlignment(Layout::Alignment::TextStartCenter);
+		AddWidget(move(ccL), Layout::Alignment::TextStartBack);
 	}
 
 	auto ccF = make_shared<TextLineField>("Cc Field", "");
 	AddWidget(ccF);
 
 	auto bccL = make_shared<Label>("Bcc Label", "Bcc");
-	bccL->SetAlignment(Layout::Alignment::TextStart);
-	AddWidget(bccL, Layout::Alignment::TextStart);
+	bccL->SetAlignment(Layout::Alignment::TextStartCenter);
+	AddWidget(bccL, Layout::Alignment::TextStartBack);
 
 	auto bccF = make_shared<TextLineField>("Bcc Field", "");
 	AddWidget(bccF);
 
 	auto fromL = make_shared<Label>("From Label", "From");
-	fromL->SetAlignment(Layout::Alignment::TextStart);
-	AddWidget(fromL, Layout::Alignment::TextStart);
+	fromL->SetAlignment(Layout::Alignment::TextStartCenter);
+	AddWidget(fromL, Layout::Alignment::TextStartBack);
 
 	auto fromF = make_shared<TextLineField>("From Field", "");
 	AddWidget(fromF);
 
 	auto subjectL = make_shared<Label>("Subject Label", "Subject");
-	subjectL->SetAlignment(Layout::Alignment::TextStart);
-	AddWidget(subjectL, Layout::Alignment::TextStart);
+	subjectL->SetAlignment(Layout::Alignment::TextStartCenter);
+	AddWidget(subjectL, Layout::Alignment::TextStartBack);
 
 	auto subjectF = make_shared<TextLineField>("Subject Field", "Unicorn Media Published!");
 	AddWidget(subjectF);
 
 	auto contentL = make_shared<Label>("Content Label", "Content");
-	contentL->SetAlignment(Layout::Alignment::TextStart);
-	AddWidget(contentL, Layout::Alignment::TextStart);
+	contentL->SetAlignment(Layout::Alignment::TextStartCenter);
+	AddWidget(contentL, Layout::Alignment::TextStartBack);
 
 	auto contentF = make_shared<TextField>("Content Field", "");
 	AddWidget(contentF, LinearContainer::AlongSizeMode::Max);

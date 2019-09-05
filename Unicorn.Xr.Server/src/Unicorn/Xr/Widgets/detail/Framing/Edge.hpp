@@ -47,10 +47,9 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 			*/
 
 			virtual void HandleThemeChanged() override;
-			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 
 			void UpdateModel();
-			void UpdatePartPosition();
+			void UpdateParts();
 			void UpdateHighlighted();
 	};
 }

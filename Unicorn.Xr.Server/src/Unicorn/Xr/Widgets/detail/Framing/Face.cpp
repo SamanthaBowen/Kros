@@ -18,8 +18,9 @@ Face::Face(Axis axis, bool position) :
 	mMode(Mode::Solid),
 	mIsHighlightedSpecified(false),
 	//mPlane(AddChildUnowned(make_unique<Plane>(Material::Regular, false)))
+	mInnerWisp(AddChildUnowned(make_unique<Plane>(Material::Translucent, false))),
 	mInner(AddChildUnowned(make_unique<InsideOutCube>(Material::Regular))),
-	mOuter(AddChildUnowned(make_unique<Cube>(Material::Regular)))
+	mOuter(AddChildUnowned(make_unique<Cube>(Material::Regular, false)))
 {
 }
 
@@ -43,21 +44,12 @@ vec<Length, 2> Face::GetWidthAndHeight() const
 void Face::SetWidthAndHeight(const vec<Length, 2> &widthAndHeight)
 {
 	SetSize({X(widthAndHeight), Y(widthAndHeight), Z(GetSize())});
+	UpdateParts();
 }
 
 void Face::HandleThemeChanged()
 {
 	UpdateModel();
-}
-
-void Face::HandleSizeChanged(const Size &oldSize, const Size &newSize)
-{
-	const auto innerThickness = GetTheme()->GetFrameFaceInnerThickness();
-	const auto outerThickness = GetTheme()->GetFrameFaceInnerThickness();
-	
-	//mPlane->SetSize(XY(newSize));
-	mInner->SetSize(X(newSize), Y(newSize), innerThickness);
-	mOuter->SetSize(X(newSize), Y(newSize), outerThickness);
 }
 
 void Face::HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched)
@@ -82,15 +74,19 @@ void Face::UpdateModel()
 		case Mode::Solid:
             //mPlane->SetIsDoubleSided(true);
             SetSize(X(widghtAndHeight), Y(widghtAndHeight), thickness);
-			UpdatePartsPositions();
+			UpdateParts();
+			mInner->SetSpecifiedVisible(true);
 			mOuter->SetSpecifiedVisible(true);
+			mInnerWisp->SetSpecifiedVisible(false);
 			SetSpecifiedVisible(true);
             break;
 		case Mode::Wisp:
             //mPlane->SetIsDoubleSided(false);
 			SetSize(X(widghtAndHeight), Y(widghtAndHeight), thickness);
-			UpdatePartsPositions();
+			UpdateParts();
+			mInner->SetSpecifiedVisible(false);
 			mOuter->SetSpecifiedVisible(false);
+			mInnerWisp->SetSpecifiedVisible(true);
 			SetSpecifiedVisible(true);
 			break;
 	}
@@ -98,14 +94,35 @@ void Face::UpdateModel()
 	UpdateHighlighted();
 }
 
-void Face::UpdatePartsPositions()
+void Face::UpdateParts()
 {
+	Length innerThickness;
+	Length outerThickness;
+	
+	switch (mMode)
+	{
+		case Mode::Wisp:
+		default:
+			innerThickness = GetTheme()->GetFrameWispInnerThickness();
+			outerThickness = GetTheme()->GetFrameWispOuterThickness();
+			break;
+		case Mode::Solid:
+			innerThickness = GetTheme()->GetFrameFaceInnerThickness();
+			outerThickness = GetTheme()->GetFrameFaceOuterThickness();
+			break;
+	}
+	
+	const auto size = GetSize();
+	
+	mInner->SetSize(X(size), Y(size), innerThickness);
+	mOuter->SetSize(X(size), Y(size), outerThickness);
+	mInnerWisp->SetSize(XY(size));
+	
 	const auto zeroLength = Length::from_value(0);
-	const auto innerThickness = GetTheme()->GetFrameFaceInnerThickness();
-	const auto outerThickness = GetTheme()->GetFrameFaceInnerThickness();
 	
 	mInner->SetPosition(zeroLength, zeroLength, innerThickness/2);
 	mOuter->SetPosition(zeroLength, zeroLength, -outerThickness/2);
+	mInnerWisp->SetPosition(zeroLength, zeroLength, zeroLength);
 }
 
 void Face::UpdateHighlighted()

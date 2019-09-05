@@ -59,7 +59,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			(
 				W *widget,
 				const Placement &placement,
-				Layout::Alignment alignment = Layout::Alignment::Center
+				Layout::Alignment alignment = Layout::Alignment::CenterBack
 			);
 
 			template <typename W>
@@ -67,7 +67,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			(
 				W *widget,
 				const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
-				Layout::Alignment alignment = Layout::Alignment::Center
+				Layout::Alignment alignment = Layout::Alignment::CenterBack
 			);
 
 			template <typename W>
@@ -75,7 +75,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			(
 				const std::shared_ptr<W> &widget,
 				const Placement &placement,
-				Layout::Alignment alignment = Layout::Alignment::Center
+				Layout::Alignment alignment = Layout::Alignment::CenterBack
 			);
 
 			template <typename W>
@@ -83,7 +83,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			(
 				const std::shared_ptr<W> &widget,
 				const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
-				Layout::Alignment alignment = Layout::Alignment::Center
+				Layout::Alignment alignment = Layout::Alignment::CenterBack
 			);
 
 			template <typename W>
@@ -91,7 +91,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			(
 				std::unique_ptr<W> &&widget,
 				const Placement &placement,
-				Layout::Alignment alignment = Layout::Alignment::Center
+				Layout::Alignment alignment = Layout::Alignment::CenterBack
 			);
 
 			template <typename W>
@@ -99,7 +99,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			(
 				std::unique_ptr<W> &&widget,
 				const std::array<size_t, 2> &index, const std::array<size_t, 2> &span,
-				Layout::Alignment alignment = Layout::Alignment::Center
+				Layout::Alignment alignment = Layout::Alignment::CenterBack
 			);
 		private:
 			void AddWidgetImpl

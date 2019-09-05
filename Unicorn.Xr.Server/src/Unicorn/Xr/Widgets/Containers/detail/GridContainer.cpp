@@ -50,7 +50,7 @@ inline void GridContainer::SliceInfo::UpdateThickness
 
 GridContainer::GridContainer(utf8 name) :
 	Container(move(name)),
-	mGravity(Layout::Alignment::Center),
+	mGravity(Layout::Alignment::CenterCenter),
 	mAlteringSlices(false),
 	mAlteringExistingSlices(false),
 	mAlteringPlacement(false)

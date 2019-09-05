@@ -152,17 +152,17 @@ PlayerPanel::PlayerPanel() :
 
 	auto timeS = MakeSubpropertySource(playerS, &Player::GetCurrentTrackTime, &Player::SetCurrentTrackTime, &Player::AddCurrentTrackTimeChangedHandler);
 	auto timeF = make_shared<Label>("Time Field", AdaptToString(timeS));
-	seekC->AddWidget(timeF, Layout::Alignment::CenterStart);
+	seekC->AddWidget(timeF, Layout::Alignment::CenterStartBack);
 
 	auto timeSliderF = make_shared<ScalarSlider>("Seekbar");
 	timeSliderF->SetMinimum(0.0);
 	timeSliderF->SetMaximumSource(lengthS);
 	timeSliderF->SetSource(timeS);
 	timeSliderF->SetDirection(Layout::Direction::Next);
-	seekC->AddWidget(timeSliderF, Layout::Alignment::Center, LinearContainer::AlongSizeMode::Max);
+	seekC->AddWidget(timeSliderF, Layout::Alignment::CenterBack, LinearContainer::AlongSizeMode::Max);
 
 	auto lengthF = make_shared<Label>("Length Field", AdaptToString(lengthS));
-	seekC->AddWidget(lengthF, Layout::Alignment::CenterEnd);
+	seekC->AddWidget(lengthF, Layout::Alignment::CenterEndBack);
 
 	auto controlsC = make_shared<LinearContainer>("Controls Panel");
 	controlsC->SetAllowUserArrangement(false);

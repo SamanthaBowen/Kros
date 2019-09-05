@@ -60,6 +60,8 @@ namespace Unicorn::Xr
 				Geometry::Length GetFrameEdgeInnerThickness() const;
 				Geometry::Length GetFrameFaceOuterThickness() const;
 				Geometry::Length GetFrameFaceInnerThickness() const;
+				Geometry::Length GetFrameWispOuterThickness() const;
+				Geometry::Length GetFrameWispInnerThickness() const;
 
 				Geometry::Length GetButtonMinimumThickness() const;
 				Geometry::Length GetButtonBlockDepth() const;
@@ -99,6 +101,7 @@ namespace Unicorn::Xr
 				Ogre::MaterialPtr mMaterialBlue;
 
 				Ogre::MeshPtr mMeshCube;
+				Ogre::MeshPtr mMeshCubeFrontless;
 				Ogre::MeshPtr mMeshIsoscelesTriangularPrism;
 				Ogre::MeshPtr mMeshPlane;
 				Ogre::MeshPtr mMeshPlaneOneSided;
@@ -115,6 +118,7 @@ namespace Unicorn::Xr
 				const Ogre::MaterialPtr &GetTestMaterial() const;
 
 				const Ogre::MeshPtr &GetCubeMesh() const;
+				const Ogre::MeshPtr &GetFrontlessCubeMesh() const;
 				const Ogre::MeshPtr &GetIsoscelesTriangularPrismMesh() const;
 				const Ogre::MeshPtr &GetPlaneMesh() const;
 				const Ogre::MeshPtr &GetOneSidedPlaneMesh() const;

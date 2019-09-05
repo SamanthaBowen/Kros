@@ -41,7 +41,7 @@ Grid2dContainer::PrimaryAisle Grid2dContainer::SecondaryAisleSelector::InsertPri
 
 	size_t widgetsCount = widgets.size();
 	for (size_t p = 0; p < widgetsCount; ++p)
-		mGridContainer->AddWidget(widgets[p], {p, s}, Layout::Alignment::Center);
+		mGridContainer->AddWidget(widgets[p], {p, s});
 
 	return PrimaryAisle(mGridContainer, s);
 }
@@ -52,7 +52,7 @@ Grid2dContainer::SecondaryAisle Grid2dContainer::SecondaryAisleSelector::InsertS
 
 	size_t widgetsCount = widgets.size();
 	for (size_t s = 0; s < widgetsCount; ++s)
-		mGridContainer->AddWidget(widgets[s], {p, s}, Layout::Alignment::Center);
+		mGridContainer->AddWidget(widgets[s], {p, s});
 
 	return SecondaryAisle(mGridContainer, p);
 }

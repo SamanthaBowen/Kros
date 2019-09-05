@@ -37,13 +37,6 @@ void Corner::HandleThemeChanged()
 	UpdateModel();
 }
 
-void Corner::HandleSizeChanged(const Size &oldSize, const Size &newSize)
-{
-	const auto totalThickness = GetTheme()->GetFrameCornerOuterThickness() + GetTheme()->GetFrameCornerInnerThickness();
-	
-	mCube->SetSize(totalThickness, totalThickness, totalThickness);
-}
-
 void Corner::HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched)
 {
 	FramePiece::HandleIsBeingTouchedChanged(oldIsTouched, newIsTouched);
@@ -53,9 +46,7 @@ void Corner::HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched)
 void Corner::UpdateModel()
 {
 	constexpr auto zeroLength = Length::from_value(0);
-	const auto outerThickness = GetTheme()->GetFrameCornerOuterThickness();
-	const auto innerThickness = GetTheme()->GetFrameCornerInnerThickness();
-	const auto width = max(2 * outerThickness, 2 * innerThickness);
+	
 
 	switch (mMode)
 	{
@@ -64,19 +55,54 @@ void Corner::UpdateModel()
 			SetSize(zeroLength, zeroLength, zeroLength);
 			break;
 		case Mode::Solid:
-		case Mode::Wisp:
+		{
+			const auto outerThickness = GetTheme()->GetFrameCornerOuterThickness();
+			const auto innerThickness = GetTheme()->GetFrameCornerInnerThickness();
+			const auto width = max(2 * outerThickness, 2 * innerThickness);
+			
 			SetSize(width, width, width);
-			UpdateCubePosition();
+			UpdateParts();
 			SetSpecifiedVisible(true);
+		}
+			break;
+		case Mode::Wisp:
+		{
+			const auto outerThickness = GetTheme()->GetFrameWispOuterThickness();
+			const auto innerThickness = GetTheme()->GetFrameWispInnerThickness();
+			const auto width = max(2 * outerThickness, 2 * innerThickness);
+			
+			SetSize(width, width, width);
+			UpdateParts();
+			SetSpecifiedVisible(true);
+		}
 			break;
 	}
 
 	UpdateHighlighted();
 }
 
-void Corner::UpdateCubePosition()
+void Corner::UpdateParts()
 {
-	const auto offsetScalar = (GetTheme()->GetFrameCornerOuterThickness() - GetTheme()->GetFrameCornerInnerThickness())/2;
+	Length outerThickness;
+	Length innerThickness;
+	
+	switch (mMode)
+	{
+		case Mode::Wisp:
+		default:
+			outerThickness = GetTheme()->GetFrameWispOuterThickness();
+			innerThickness = GetTheme()->GetFrameWispInnerThickness();
+			break;
+		case Mode::Solid:
+			outerThickness = GetTheme()->GetFrameCornerOuterThickness();
+			innerThickness = GetTheme()->GetFrameCornerInnerThickness();
+			break;
+	}
+	
+	const auto totalThickness = outerThickness + innerThickness;
+	mCube->SetSize(totalThickness, totalThickness, totalThickness);
+	
+	const auto offsetScalar = (outerThickness - innerThickness)/2;
 	
 	vec<Length, 3> offset;
 	

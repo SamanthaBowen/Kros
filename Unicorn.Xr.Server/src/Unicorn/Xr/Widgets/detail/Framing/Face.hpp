@@ -38,6 +38,7 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 			
 			Mode mMode;
 			bool mIsHighlightedSpecified;
+			std::unique_ptr<Xr::detail::Parts::Plane> mInnerWisp;
 			std::unique_ptr<Xr::detail::Parts::InsideOutCube> mInner;
 			std::unique_ptr<Xr::detail::Parts::Cube> mOuter;
 
@@ -54,10 +55,9 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 			*/
 
 			virtual void HandleThemeChanged() override;
-			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 
 			void UpdateModel();
-			void UpdatePartsPositions();
+			void UpdateParts();
 			void UpdateHighlighted();
 	};
 

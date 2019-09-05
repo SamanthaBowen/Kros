@@ -226,10 +226,7 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	const vec<Length, 3> blockSize = { X(slotSize) - innerMargin2, Y(slotSize) - innerMargin2, theme.GetButtonBlockDepth() };
 	const auto &slotSizeHalf = slotSize/2;
 
-	const auto blockAndSlotDepth = Z(blockSize) + mMaxMaxTravel;
-	//auto blockAndSlotZ = Layout::Alignment::GetZ(mZAlignment) * (Z(size) - blockAndSlotDepth)/2;
-
-	auto slotZ = /*blockAndSlotZ*/ - blockAndSlotDepth/2 + Z(slotSizeHalf);
+	auto slotZ = -Z(size)/2 + Z(slotSizeHalf);
 
 	mPlaneTop->SetPosition(0, Y(slotSizeHalf), slotZ);
 	mPlaneTop->SetSize(XZ(slotSize));
@@ -246,7 +243,7 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	mPlaneBack->SetPosition(0, 0, slotZ - Z(slotSizeHalf));
 	mPlaneBack->SetSize(XY(slotSize));
 
-	auto blockZ = /*blockAndSlotZ +*/ blockAndSlotDepth/2 - Z(blockSize)/2;
+	auto blockZ = slotZ - Z(slotSizeHalf) + Z(blockSize)/2 + mMaxMaxTravel;
 
 	// HACK: Temporarily make block unusable while we mutate it's position and size.
 	if (cancelPush)

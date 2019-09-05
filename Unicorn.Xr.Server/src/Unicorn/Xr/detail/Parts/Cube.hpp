@@ -15,17 +15,20 @@ namespace Unicorn::Xr::detail::Parts
 	{
 		public:
 			Cube();
-			explicit Cube(Material material);
-			explicit Cube(Material material, const Geometry::Size &size);
+			explicit Cube(Material material, bool hasFront = true);
+			explicit Cube(Material material, const Geometry::Size &size, bool hasFront = true);
 
 			const Geometry::Size &GetSize() const;
 			void SetSize(const Geometry::Size &size);
 			void SetSize(Geometry::Length width, Geometry::Length height, Geometry::Length depth);
+			bool GetHasFront() const;
+			void SetHasFront(bool hasFront);
 			void SetMaterial(detail::Material material);
 		protected:
 			virtual void HandleThemeChanged() override;
 		private:
 			Geometry::Size mSize;
+			bool mHasFront;
 			Material mMaterial;
 
 			std::unique_ptr<Proxy> mProxy;

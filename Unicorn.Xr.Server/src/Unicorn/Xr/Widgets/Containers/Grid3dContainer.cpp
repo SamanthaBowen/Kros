@@ -65,7 +65,7 @@ void Grid3dContainer::PrimarySlice::InsertSecondaryAisle(size_t t, const vector<
 
 	size_t widgetsCount = widgets.size();
 	for (size_t s = 0; s < widgetsCount; ++s)
-		mGridContainer->AddWidget(widgets[s], {mP, s, t}, Layout::Alignment::Center);
+		mGridContainer->AddWidget(widgets[s], {mP, s, t});
 }
 
 void Grid3dContainer::PrimarySlice::InsertTertiaryAisle(size_t s, const vector<shared_ptr<Widget>> &widgets)
@@ -74,7 +74,7 @@ void Grid3dContainer::PrimarySlice::InsertTertiaryAisle(size_t s, const vector<s
 
 	size_t widgetsCount = widgets.size();
 	for (size_t t = 0; t < widgetsCount; ++t)
-		mGridContainer->AddWidget(widgets[t], {mP, s, t}, Layout::Alignment::Center);
+		mGridContainer->AddWidget(widgets[t], {mP, s, t});
 }
 
 void Grid3dContainer::PrimarySlice::RemoveSecondaryAisle(size_t t)
@@ -93,7 +93,7 @@ void Grid3dContainer::SecondarySlice::InsertPrimaryAisle(size_t t, const vector<
 
 	size_t widgetsCount = widgets.size();
 	for (size_t p = 0; p < widgetsCount; ++p)
-		mGridContainer->AddWidget(widgets[p], {p, mS, t}, Layout::Alignment::Center);
+		mGridContainer->AddWidget(widgets[p], {p, mS, t});
 }
 
 void Grid3dContainer::SecondarySlice::InsertTertiaryAisle(size_t p, const vector<shared_ptr<Widget>> &widgets)
@@ -102,7 +102,7 @@ void Grid3dContainer::SecondarySlice::InsertTertiaryAisle(size_t p, const vector
 
 	size_t widgetsCount = widgets.size();
 	for (size_t t = 0; t < widgetsCount; ++t)
-		mGridContainer->AddWidget(widgets[t], {p, mS, t}, Layout::Alignment::Center);
+		mGridContainer->AddWidget(widgets[t], {p, mS, t});
 }
 
 void Grid3dContainer::SecondarySlice::RemovePrimaryAisle(size_t t)
@@ -121,7 +121,7 @@ void Grid3dContainer::TertiarySlice::InsertPrimaryAisle(size_t s, const vector<s
 
 	size_t widgetsCount = widgets.size();
 	for (size_t p = 0; p < widgetsCount; ++p)
-		mGridContainer->AddWidget(widgets[p], {p, s, mT}, Layout::Alignment::Center);
+		mGridContainer->AddWidget(widgets[p], {p, s, mT});
 }
 
 void Grid3dContainer::TertiarySlice::InsertSecondaryAisle(size_t p, const vector<shared_ptr<Widget>> &widgets)
@@ -130,7 +130,7 @@ void Grid3dContainer::TertiarySlice::InsertSecondaryAisle(size_t p, const vector
 
 	size_t widgetsCount = widgets.size();
 	for (size_t s = 0; s < widgetsCount; ++s)
-		mGridContainer->AddWidget(widgets[s], {p, s, mT}, Layout::Alignment::Center);
+		mGridContainer->AddWidget(widgets[s], {p, s, mT});
 }
 
 void Grid3dContainer::TertiarySlice::RemovePrimaryAisle(size_t s)

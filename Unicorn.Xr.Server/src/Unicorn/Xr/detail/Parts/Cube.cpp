@@ -25,14 +25,15 @@ Cube::Cube() :
 {
 }
 
-Cube::Cube(Material material) :
-	Cube(material, { 1.0*m, 1.0*m, 1.0*m })
+Cube::Cube(Material material, bool hasFront) :
+	Cube(material, { 1.0*m, 1.0*m, 1.0*m }, hasFront)
 {
 }
 
-Cube::Cube(Material material, const vec<Length, 3> &size) :
+Cube::Cube(Material material, const vec<Length, 3> &size, bool hasFront) :
 	MovableEntity("Cube"),
 	mSize(size),
+	mHasFront(hasFront),
 	mMaterial(material),
 	mProxy(AddChildUnowned(make_unique<Proxy>()))
 {
@@ -45,6 +46,21 @@ void Cube::SetSize(const vec<Length, 3> &size)
 	mProxy->SetScale(mSize / si::meters);
 }
 
+bool Cube::GetHasFront() const
+{
+	return mHasFront;
+}
+
+void Cube::SetHasFront(bool hasFront)
+{
+	mHasFront = hasFront;
+	
+	if (mHasFront)
+		mProxy->SetMesh(GetTheme()->GetCubeMesh());
+	else
+		mProxy->SetMesh(GetTheme()->GetFrontlessCubeMesh());
+}
+
 void Cube::SetMaterial(Material material)
 {
 	mMaterial = material;
@@ -55,6 +71,10 @@ void Cube::HandleThemeChanged()
 {
 	auto theme = GetTheme();
 
-	mProxy->SetMesh(theme->GetCubeMesh());
+	if (mHasFront)
+		mProxy->SetMesh(theme->GetCubeMesh());
+	else
+		mProxy->SetMesh(theme->GetFrontlessCubeMesh());
+	
 	mProxy->SetMaterial(theme->GetMaterial(mMaterial));
 }

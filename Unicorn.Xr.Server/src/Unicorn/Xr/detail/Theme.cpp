@@ -403,9 +403,9 @@ namespace
 		}
 	}
 
-	MeshPtr GenerateCubeMesh(MaterialPtr mat)
+	MeshPtr GenerateCubeMesh(string name, bool hasFront, MaterialPtr mat)
 	{
-		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Cube"));
+		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_" + name));
 
 		mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
 		{
@@ -488,23 +488,26 @@ namespace
 			mo->quad(19, 18, 17, 16);
 
 			// Z+ Face
-			mo->position(-r, -r, r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(GetUv(CubeFace::Z1, false, false));
-			mo->position(-r, r, r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(GetUv(CubeFace::Z1, false, true));
-			mo->position(r, r, r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(GetUv(CubeFace::Z1, true, true));
-			mo->position(r, -r, r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(GetUv(CubeFace::Z1, true, false));
-			mo->quad(23, 22, 21, 20);
+			if (hasFront)
+			{
+				mo->position(-r, -r, r);
+				mo->normal(0, 0, 1);
+				mo->textureCoord(GetUv(CubeFace::Z1, false, false));
+				mo->position(-r, r, r);
+				mo->normal(0, 0, 1);
+				mo->textureCoord(GetUv(CubeFace::Z1, false, true));
+				mo->position(r, r, r);
+				mo->normal(0, 0, 1);
+				mo->textureCoord(GetUv(CubeFace::Z1, true, true));
+				mo->position(r, -r, r);
+				mo->normal(0, 0, 1);
+				mo->textureCoord(GetUv(CubeFace::Z1, true, false));
+				mo->quad(23, 22, 21, 20);
+			}
 		}
 		mo->end();
 
-		return mo->convertToMesh("Unicorn_Xr_Cube");
+		return mo->convertToMesh("Unicorn_Xr_" + name);
 	}
 
 	MeshPtr GenerateIsoscelesTriangularPrismMesh(MaterialPtr mat)
@@ -1003,7 +1006,8 @@ Theme::Theme(SceneManager *sceneManager)
 	mMaterialGreen = GenerateSolidColorMaterial("Green", ColourValue(0.0, 1.0, 0.0, 1.0));
 	mMaterialBlue = GenerateSolidColorMaterial("Blue", ColourValue(0.0, 0.0, 1.0, 1.0));
 
-	mMeshCube = GenerateCubeMesh(mMaterialRegular);
+	mMeshCube = GenerateCubeMesh("Cube", true, mMaterialRegular);
+	mMeshCubeFrontless = GenerateCubeMesh("CubeFrontless", false, mMaterialRegular);
 	mMeshIsoscelesTriangularPrism = GenerateIsoscelesTriangularPrismMesh(mMaterialRegular);
 	mMeshPlane = GeneratePlaneMesh(mMaterialRegular);
 	mMeshPlaneOneSided = GenerateOneSidedPlaneMesh(mMaterialRegular);
@@ -1068,6 +1072,16 @@ Length Theme::GetFrameFaceOuterThickness() const
 Length Theme::GetFrameFaceInnerThickness() const
 {
 	return 0.125*cm;
+}
+
+Length Theme::GetFrameWispOuterThickness() const
+{
+	return 0.125*cm;
+}
+
+Length Theme::GetFrameWispInnerThickness() const
+{
+	return 0.0*cm;
 }
 
 Length Theme::GetButtonMinimumThickness() const
@@ -1181,6 +1195,11 @@ const Ogre::MaterialPtr &Theme::GetTestMaterial() const
 const MeshPtr &Theme::GetCubeMesh() const
 {
 	return mMeshCube;
+}
+
+const MeshPtr &Theme::GetFrontlessCubeMesh() const
+{
+	return mMeshCubeFrontless;
 }
 
 const MeshPtr &Theme::GetIsoscelesTriangularPrismMesh() const

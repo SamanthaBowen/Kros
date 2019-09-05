@@ -176,12 +176,12 @@ namespace Unicorn::Xr::Widgets::Containers
 
 	inline Widget *LinearContainer::AddWidget(Widget *widget)
 	{
-		return AddWidget(widget, Layout::Alignment::Center);
+		return AddWidget(widget, Layout::Alignment::CenterBack);
 	}
 
 	inline Widget *LinearContainer::AddWidget(Widget *widget, size_t index)
 	{
-		return AddWidget(widget, index, Layout::Alignment::Center);
+		return AddWidget(widget, index, Layout::Alignment::CenterBack);
 	}
 
 	inline Widget *LinearContainer::AddWidget(Widget *widget, const Layout::Alignment &alignment)

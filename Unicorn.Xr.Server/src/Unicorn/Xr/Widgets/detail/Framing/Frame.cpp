@@ -45,6 +45,28 @@ Frame::Frame() :
 	mFaceZ1(AddFaceUnowned(Axis::Z, true)),
 	mFenceTouchCount(0)
 {
+	mCornerX0Y0Z0->SetMode(FramePiece::Mode::Wisp);
+	mCornerX0Y0Z1->SetMode(FramePiece::Mode::Wisp);
+	mCornerX0Y1Z0->SetMode(FramePiece::Mode::Wisp);
+	mCornerX0Y1Z1->SetMode(FramePiece::Mode::Wisp);
+	mCornerX1Y0Z0->SetMode(FramePiece::Mode::Wisp);
+	mCornerX1Y0Z1->SetMode(FramePiece::Mode::Wisp);
+	mCornerX1Y1Z0->SetMode(FramePiece::Mode::Wisp);
+	mCornerX1Y1Z1->SetMode(FramePiece::Mode::Wisp);
+	
+	mEdgeXaY0Z0->SetMode(FramePiece::Mode::Wisp);
+	mEdgeXaY0Z1->SetMode(FramePiece::Mode::Wisp);
+	mEdgeXaY1Z0->SetMode(FramePiece::Mode::Wisp);
+	mEdgeXaY1Z1->SetMode(FramePiece::Mode::Wisp);
+	mEdgeYaZ0X0->SetMode(FramePiece::Mode::Wisp);
+	mEdgeYaZ0X1->SetMode(FramePiece::Mode::Wisp);
+	mEdgeYaZ1X0->SetMode(FramePiece::Mode::Wisp);
+	mEdgeYaZ1X1->SetMode(FramePiece::Mode::Wisp);
+	mEdgeZaX0Y0->SetMode(FramePiece::Mode::Wisp);
+	mEdgeZaX0Y1->SetMode(FramePiece::Mode::Wisp);
+	mEdgeZaX1Y0->SetMode(FramePiece::Mode::Wisp);
+	mEdgeZaX1Y1->SetMode(FramePiece::Mode::Wisp);
+	
 	mFaceX0->SetMode(FramePiece::Mode::Wisp);
 	mFaceX1->SetMode(FramePiece::Mode::Wisp);
 	mFaceY0->SetMode(FramePiece::Mode::Wisp);

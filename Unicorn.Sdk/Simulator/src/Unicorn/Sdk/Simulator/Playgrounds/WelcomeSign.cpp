@@ -32,5 +32,5 @@ WelcomeSign::WelcomeSign() :
 		u8"                                     Current Location"
 	)
 {
-	SetAlignment(Layout::Alignment::TextStart);
+	SetAlignment(Layout::Alignment::TextStartCenter);
 }

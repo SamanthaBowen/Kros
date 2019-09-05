@@ -42,18 +42,12 @@ void Edge::SetLength(Length length)
 {
 	const auto &size = GetSize();
 	SetSize(length, Y(size), Z(size));
+	UpdateParts();
 }
 
 void Edge::HandleThemeChanged()
 {
 	UpdateModel();
-}
-
-void Edge::HandleSizeChanged(const Size &oldSize, const Size &newSize)
-{
-	const auto totalThickness = GetTheme()->GetFrameEdgeOuterThickness() + GetTheme()->GetFrameEdgeInnerThickness();
-	
-	mCube->SetSize(X(newSize), totalThickness, totalThickness);
 }
 
 void Edge::HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched)
@@ -66,9 +60,6 @@ void Edge::UpdateModel()
 {
 	constexpr auto zeroLength = Length::from_value(0);
 	const auto length = GetLength();
-	const auto outerThickness = GetTheme()->GetFrameCornerOuterThickness();
-	const auto innerThickness = GetTheme()->GetFrameCornerInnerThickness();
-	const auto thickness = max(2 * outerThickness, 2 * innerThickness);
 
 	switch (mMode)
 	{
@@ -77,19 +68,54 @@ void Edge::UpdateModel()
 			SetSize(length, zeroLength, zeroLength);
 			break;
 		case Mode::Solid:
-		case Mode::Wisp:
+		{
+			const auto outerThickness = GetTheme()->GetFrameCornerOuterThickness();
+			const auto innerThickness = GetTheme()->GetFrameCornerInnerThickness();
+			const auto thickness = max(2 * outerThickness, 2 * innerThickness);
+			
 			SetSize(length, thickness, thickness);
-			UpdatePartPosition();
+			UpdateParts();
 			SetSpecifiedVisible(true);
+		}
+			break;
+		case Mode::Wisp:
+		{
+			const auto outerThickness = GetTheme()->GetFrameWispOuterThickness();
+			const auto innerThickness = GetTheme()->GetFrameWispInnerThickness();
+			const auto thickness = max(2 * outerThickness, 2 * innerThickness);
+			
+			SetSize(length, thickness, thickness);
+			UpdateParts();
+			SetSpecifiedVisible(true);
+		}
 			break;
 	}
 
 	UpdateHighlighted();
 }
 
-void Edge::UpdatePartPosition()
+void Edge::UpdateParts()
 {
-	const auto offsetScalar = (GetTheme()->GetFrameEdgeOuterThickness() - GetTheme()->GetFrameEdgeInnerThickness())/2;
+	Length outerThickness;
+	Length innerThickness;
+	
+	switch (mMode)
+	{
+		case Mode::Wisp:
+		default:
+			outerThickness = GetTheme()->GetFrameWispOuterThickness();
+			innerThickness = GetTheme()->GetFrameWispInnerThickness();
+			break;
+		case Mode::Solid:
+			outerThickness = GetTheme()->GetFrameCornerOuterThickness();
+			innerThickness = GetTheme()->GetFrameCornerInnerThickness();
+			break;
+	}
+	
+	const auto totalThickness = outerThickness + innerThickness;
+	mCube->SetSize(GetLength(), totalThickness, totalThickness);
+	
+	const auto offsetScalar = (outerThickness - innerThickness)/2;
 	
 	vec<Length, 3> offset;
 	

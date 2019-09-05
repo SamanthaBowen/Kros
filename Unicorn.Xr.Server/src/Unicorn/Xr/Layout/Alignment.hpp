@@ -24,12 +24,14 @@ namespace Unicorn::Xr::Layout
 	class Alignment
 	{
 		public:
-			static const Alignment TextStart;
-			static const Alignment TextEnd;
-			static const Alignment Center;
-			static const Alignment CenterStart;
-			static const Alignment CenterEnd;
+			static const Alignment TextStartCenter;
+			static const Alignment TextStartBack;
+			static const Alignment TextEndCenter;
+			static const Alignment TextEndBack;
+			static const Alignment CenterCenter;
 			static const Alignment CenterBack;
+			static const Alignment CenterStartBack;
+			static const Alignment CenterEndBack;
 
 			/*!
 				\brief Get physical/visual Z alignment factor given a LinearPosition and an AlignmentMode.

@@ -1100,17 +1100,17 @@ Length Theme::GetFrameWispInnerThickness() const
 
 Length Theme::GetButtonMinimumThickness() const
 {
-	return 5*cm;
+	return 3*cm;
 }
 
 Length Theme::GetButtonBlockDepth() const
 {
-	return 2.5*cm;
+	return 0.75 * GetButtonSlotDepth();
 }
 
 Length Theme::GetButtonSlotDepth() const
 {
-	return GetButtonBlockDepth();
+	return 2.5*cm;
 }
 
 Length Theme::GetButtonSlotInnerMargin() const

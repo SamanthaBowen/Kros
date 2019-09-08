@@ -1,6 +1,8 @@
 # Build Files
 /ninja
 /Ninja
+/Ninja-Debug
+/Ninja-Release
 /vscode
 /Debug
 /Release

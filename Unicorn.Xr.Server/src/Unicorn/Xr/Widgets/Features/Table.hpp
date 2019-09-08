@@ -85,6 +85,20 @@ namespace Unicorn::Xr::Widgets::Features
 						return mItr;
 					}
 			};
+			
+			struct AttributeInfo
+			{
+				std::unique_ptr<TableAttribute<Iterator>> Attribute;
+				boost::signals2::scoped_connection PoseChangedConnection;
+				boost::signals2::scoped_connection SizeChangedConnection;
+				
+				AttributeInfo
+				(
+					std::unique_ptr<TableAttribute<Iterator>> attribute,
+					boost::signals2::scoped_connection poseChangedConnection,
+					boost::signals2::scoped_connection sizeChangedConnection
+				);
+			};
 
 			std::unique_ptr<Containers::LinearContainer> mPrimaryPanel;
 			std::unique_ptr<Containers::LinearContainer> mEntriesPanel;
@@ -93,7 +107,7 @@ namespace Unicorn::Xr::Widgets::Features
 
 			std::unique_ptr<detail::TableHeader<Iterator>> mHeader;
 			std::vector<std::unique_ptr<TableEntry<Iterator>>> mEntries;
-			std::vector<std::unique_ptr<TableAttribute<Iterator>>> mAttributes;
+			std::vector<AttributeInfo> mAttributes;
 			Sources::WrapperSource<bool> mHeaderVisibleSource;
 
 			std::function<boost::signals2::scoped_connection(CollectionDerefed &)> mAddCollectionChangedHandler;
@@ -126,6 +140,19 @@ namespace Unicorn::Xr::Widgets::Features
 			void UpdateSizeSpecs();
 	};
 
+	template <typename Collection>
+	Table<Collection>::AttributeInfo::AttributeInfo
+	(
+		std::unique_ptr<TableAttribute<Iterator>> attribute,
+		boost::signals2::scoped_connection poseChangedConnection,
+		boost::signals2::scoped_connection sizeChangedConnection
+	) :
+		Attribute(std::move(attribute)),
+		PoseChangedConnection(std::move(poseChangedConnection)),
+		SizeChangedConnection(std::move(sizeChangedConnection))
+	{
+	}
+	
 	template <typename Collection>
 	Table<Collection>::Table() :
 		Table("Unnamed Table")
@@ -235,25 +262,28 @@ namespace Unicorn::Xr::Widgets::Features
 
 		const auto index = mAttributes.size();
 		attribute->mIndex = index;
-		mAttributes.emplace_back(move(attributeUPtr));
+		
+		mAttributes.emplace_back
+		(
+			move(attributeUPtr),
+			// TODO: Should be Arrangement Pose and Size, not regular Pose and Size
+			attribute->AddPoseChangedHandler
+			(
+				[this, attribute](auto &&o, auto &&n)
+				{
+					HandleAttributePoseChanged(attribute, o, n);
+				}
+			),
+			attribute->AddSizeChangedHandler
+			(
+				[this, attribute](auto &&o, auto &&n)
+				{
+					HandleAttributeArrangementSizeChanged(attribute, o, n);
+				}
+			)
+		);
+		
 		mAttributesPanel->AddWidget(attribute, index);
-
-		attribute->AddPoseChangedHandler
-		(
-			[this, attribute](auto &&o, auto &&n)
-			{
-				HandleAttributePoseChanged(attribute, o, n);
-			}
-		);
-
-		// TODO: Should be Arrangement Size, not Size.
-		attribute->AddSizeChangedHandler
-		(
-			[this, attribute](auto &&o, auto &&n)
-			{
-				HandleAttributeArrangementSizeChanged(attribute, o, n);
-			}
-		);
 
 		mHeader->AddCell(attribute, attribute->mHeader.get());
 
@@ -364,7 +394,7 @@ namespace Unicorn::Xr::Widgets::Features
 		);
 
 		for (auto &&attribute : mAttributes)
-			CreateEntryCell(entry, attribute.get());
+			CreateEntryCell(entry, attribute.Attribute.get());
 
 		UpdateEntrySizeSpecs(entry);
 
@@ -485,7 +515,7 @@ namespace Unicorn::Xr::Widgets::Features
 		}
 
 		for (auto &&attribute : mAttributes)
-			UpdateAttributeSizeSpecs(attribute.get());
+			UpdateAttributeSizeSpecs(attribute.Attribute.get());
 	}
 	template <typename Collection>
 	template <typename Removed, typename Added>

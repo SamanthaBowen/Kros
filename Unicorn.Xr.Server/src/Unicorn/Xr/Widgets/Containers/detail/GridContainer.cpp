@@ -903,7 +903,19 @@ void GridContainer::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const L
 	UpdateExistingSlices();
 }
 
-void GridContainer::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
+void GridContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldBox, const Box &newBox)
+{
+	if (oldBox.Pose != newBox.Pose)
+	{
+		if (GetCompartment(widget)->GetGrabbed())
+			UpdatePlacement();
+	}
+
+	if (oldBox.Size != newBox.Size)
+		UpdateExistingSlices();
+}
+
+void GridContainer::HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
 {
 	UpdateWidgetSize(widget);
 }
@@ -914,18 +926,6 @@ void GridContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAut
 	// TODO:	SetWidgetSizeMode(widget, SizeMode::Manual);
 
 	UpdateWidgetSize(widget);
-}
-
-void GridContainer::HandleWidgetMovedOrResized(Widget *widget, const Box &oldBox, const Box &newBox)
-{
-	if (oldBox.Pose != newBox.Pose)
-	{
-		if (GetCompartment(widget)->GetGrabbed())
-			UpdatePlacement();
-	}
-
-	if (oldBox.Size != newBox.Size)
-		UpdateExistingSlices();
 }
 
 void GridContainer::HandleWidgetReleased(Widget *widget)

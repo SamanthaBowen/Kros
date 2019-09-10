@@ -6,6 +6,7 @@
 #include <OgrePrerequisites.h>
 
 #include "Unicorn/Xr/Geometry/Quantities.hpp"
+#include "Unicorn/Xr/Layout/BoxThicknessSpec.hpp"
 
 #include "Material.hpp"
 // TODO: #include "Fonts/FontRasterization.hpp"
@@ -51,8 +52,8 @@ namespace Unicorn::Xr
 				Ogre::FontPtr GetFont() const;
 				Ogre::MaterialPtr GetFontMaterial() const;
 
-				Geometry::Length GetPadding() const;
-				Geometry::Length GetMargin() const;
+				Layout::BoxThicknessSpec GetPadding() const;	// !< Spacing between Widget border and frame border.
+				Layout::BoxThicknessSpec GetMargin() const;		// !< Spacing between frame border and arrangment border.
 				
 				Geometry::Length GetFrameThickness() const;
 				Geometry::Length GetFrameCornerOuterThickness() const;
@@ -67,7 +68,7 @@ namespace Unicorn::Xr
 				Geometry::Length GetButtonMinimumThickness() const;
 				Geometry::Length GetButtonBlockDepth() const;
 				Geometry::Length GetButtonSlotDepth() const;
-				Geometry::Length GetButtonSlotInnerMargin() const;
+				Geometry::Length GetButtonSlotInnerPadding() const;
 				Geometry::Length GetButtonMaxTravel() const;
 				Geometry::Length GetButtonToggledMaxTravel() const;
 

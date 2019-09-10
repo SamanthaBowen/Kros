@@ -103,9 +103,10 @@ namespace Unicorn::Xr::Widgets::Containers
 			template <typename WPtr>
 			void AddWidgetImpl(WPtr widget, size_t index, SizeMode sizeMode);
 
-			virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs) override;
+			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
+			virtual void HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs) override;
 			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
-			virtual void HandleWidgetMovedOrResized(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
+			
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
 			size_t GetIndexFromPosition(const boost::qvm::vec<Geometry::Length, 3> &position) const;

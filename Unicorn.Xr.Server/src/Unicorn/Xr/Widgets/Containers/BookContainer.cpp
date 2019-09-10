@@ -216,7 +216,16 @@ void BookContainer::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const L
 	UpdatePhysicalDirection();
 }
 
-void BookContainer::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
+void BookContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldBox, const Box &newBox)
+{
+	if (oldBox.Pose != newBox.Pose)
+		UpdatePlacement();
+
+	if (oldBox.Size != newBox.Size)
+		UpdateSizeSpecs();
+}
+
+void BookContainer::HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
 {
 	UpdateWidgetSize(widget);
 	UpdateSizeSpecs();
@@ -226,15 +235,6 @@ void BookContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAut
 {
 	if (oldIsAutoSized && !newIsAutoSized)
 		SetWidgetSizeMode(widget, SizeMode::Manual);
-}
-
-void BookContainer::HandleWidgetMovedOrResized(Widget *widget, const Box &oldBox, const Box &newBox)
-{
-	if (oldBox.Pose != newBox.Pose)
-		UpdatePlacement();
-
-	if (oldBox.Size != newBox.Size)
-		UpdateSizeSpecs();
 }
 
 void BookContainer::HandleWidgetReleased(Widget *widget)

@@ -118,7 +118,12 @@ void FilledContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize
 		UpdateWidgetSize(widgetInfoPair.first);
 }
 
-void FilledContainer::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
+void FilledContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
+{
+	UpdateSizeSpecs();
+}
+
+void FilledContainer::HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
 {
 	UpdateWidgetSize(widget);
 }
@@ -127,11 +132,6 @@ void FilledContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsA
 {
 	if (!newIsAutoSized)
 		SetWidgetSizeMode(widget, SizeMode::Manual);
-}
-
-void FilledContainer::HandleWidgetMovedOrResized(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
-{
-	UpdateSizeSpecs();
 }
 
 void FilledContainer::HandleWidgetReleased(Widget *widget)

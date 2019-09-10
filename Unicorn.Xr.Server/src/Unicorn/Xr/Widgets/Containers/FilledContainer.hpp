@@ -51,9 +51,10 @@ namespace Unicorn::Xr::Widgets::Containers
 			void AddWidgetImpl(const std::shared_ptr<Widget> &widget);
 			void AddWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
 
-			virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs) override;
+			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
+			virtual void HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs) override;
 			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
-			virtual void HandleWidgetMovedOrResized(Widget *widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
+			
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
 			void UpdateSizeSpecs();

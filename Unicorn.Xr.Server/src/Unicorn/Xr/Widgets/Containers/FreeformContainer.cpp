@@ -70,10 +70,6 @@ void FreeformContainer::AddWidgetImpl(Widget *widget, bool keepBox)
 
 		AddWidgetInternal(widget);
 
-		// Maybe we could use UpdateWidgetSize instead... maybe.
-		if (widgetIsAutoSized)
-			SetArrangementSize(widget, GetPreferredArrangementSize(widget));
-
 		UpdateWidgetRules(widget);
 
 		const auto midX = (minX + maxX)/2;
@@ -85,11 +81,12 @@ void FreeformContainer::AddWidgetImpl(Widget *widget, bool keepBox)
 		const auto deltaZ = maxZ - minZ;
 
 		Pose suggestedPose;
-		const auto &addedSize = GetArrangementSize(widget);
+		const auto suggestedSize =
+			GetArrangementSize(widget, widgetIsAutoSized ? widget->GetPreferredSize() : widget->GetSize());
 
 		if (deltaX <= deltaY && deltaX <= deltaZ)
 		{
-			const auto cellWidthDiv2 = X(addedSize)/2;
+			const auto cellWidthDiv2 = X(suggestedSize)/2;
 
 			if (midX < 0*m)
 				suggestedPose = Pose(maxX + cellWidthDiv2, midY, midZ);
@@ -98,7 +95,7 @@ void FreeformContainer::AddWidgetImpl(Widget *widget, bool keepBox)
 		}
 		else if (deltaY <= deltaX && deltaY <= deltaZ)
 		{
-			const auto cellHeightDiv2 = Y(addedSize)/2;
+			const auto cellHeightDiv2 = Y(suggestedSize)/2;
 
 			if (midY < 0*m)
 				suggestedPose = Pose(midX, maxY + cellHeightDiv2, midZ);
@@ -107,7 +104,7 @@ void FreeformContainer::AddWidgetImpl(Widget *widget, bool keepBox)
 		}
 		else
 		{
-			const auto cellDepthDiv2 = Z(addedSize)/2;
+			const auto cellDepthDiv2 = Z(suggestedSize)/2;
 
 			if (midZ < 0*m)
 				suggestedPose = Pose(midX, midY, maxZ + cellDepthDiv2);
@@ -115,9 +112,9 @@ void FreeformContainer::AddWidgetImpl(Widget *widget, bool keepBox)
 				suggestedPose = Pose(midX, midY, minZ - cellDepthDiv2);
 		}
 
-		auto box = Box(suggestedPose, addedSize);
+		auto box = Box(suggestedPose, suggestedSize);
 		ConstrictDimensions(box);
-		SetArrangementPose(widget, box.Pose);
+		SetArrangementBox(widget, box);
 	}
 	else
 	{
@@ -201,7 +198,16 @@ void FreeformContainer::HandleSizeChanged(const Size &oldSize, const Size &newSi
 		ConstrainWidget(widgetInfoPair.first);
 }
 
-void FreeformContainer::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
+void FreeformContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
+{
+	if (!GetCompartment(widget)->GetGrabbed())
+	{
+		ConstrainWidget(widget);
+		UpdateSizeSpecs();
+	}
+}
+
+void FreeformContainer::HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
 {
 	UpdateWidgetSize(widget);
 }
@@ -210,15 +216,6 @@ void FreeformContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldI
 {
 	if (!newIsAutoSized)
 		SetWidgetSizeMode(widget, SizeMode::Manual);
-}
-
-void FreeformContainer::HandleWidgetMovedOrResized(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
-{
-	if (!GetCompartment(widget)->GetGrabbed())
-	{
-		ConstrainWidget(widget);
-		UpdateSizeSpecs();
-	}
 }
 
 void FreeformContainer::HandleWidgetReleased(Widget *widget)

@@ -114,9 +114,10 @@ namespace Unicorn::Xr::Widgets::Containers::detail
 			bool mAlteringExistingSlices;
 			bool mAlteringPlacement;
 
-			virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs) override;
+			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
+			virtual void HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs) override;
 			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
-			virtual void HandleWidgetMovedOrResized(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
+			
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
 			void SetWidgetPlacement(Widget *widget, const Placement &placement, bool updateLayout = true);

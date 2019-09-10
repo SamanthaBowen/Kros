@@ -266,24 +266,7 @@ void LinearContainer::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const
 	UpdatePhysicalDirection();
 }
 
-void LinearContainer::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
-{
-	UpdateSizeSpecs();
-
-	UpdateWidgetSize(widget);
-	UpdateAlongMaximizedWidgets();
-}
-
-void LinearContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
-{
-	if (oldIsAutoSized && !newIsAutoSized)
-	{
-		SetWidgetAlongSizeMode(widget, AlongSizeMode::Manual);
-		SetWidgetAcrossSizeMode(widget, AcrossSizeMode::Manual);
-	}
-}
-
-void LinearContainer::HandleWidgetMovedOrResized(Widget *widget, const Box &oldBox, const Box &newBox)
+void LinearContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldBox, const Box &newBox)
 {
 	if (GetCompartment(widget)->GetGrabbed())
 	{
@@ -311,6 +294,23 @@ void LinearContainer::HandleWidgetMovedOrResized(Widget *widget, const Box &oldB
 		UpdatePlacement();
 	}
 	*/
+}
+
+void LinearContainer::HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
+{
+	UpdateSizeSpecs();
+
+	UpdateWidgetSize(widget);
+	UpdateAlongMaximizedWidgets();
+}
+
+void LinearContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
+{
+	if (oldIsAutoSized && !newIsAutoSized)
+	{
+		SetWidgetAlongSizeMode(widget, AlongSizeMode::Manual);
+		SetWidgetAcrossSizeMode(widget, AcrossSizeMode::Manual);
+	}
 }
 
 namespace

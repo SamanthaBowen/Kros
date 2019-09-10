@@ -66,9 +66,10 @@ namespace Unicorn::Xr::Widgets::Containers
 			void AddWidgetImpl(Widget *widget, bool keepBox);
 			void AddWidgetImpl(Widget *widget, const Geometry::Box &box);
 
-			virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs) override;
+			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
+			virtual void HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs) override;
 			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
-			virtual void HandleWidgetMovedOrResized(Widget *widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
+			
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
 			void ConstrainWidget(Widget *widget);

@@ -23,6 +23,7 @@ using namespace Ogre;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Fonts;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Layout;
 using namespace Unicorn::Xr::Reference;
 
 //static const double cRegluarAlpha = 0.75;
@@ -1042,14 +1043,14 @@ MaterialPtr Theme::GetFontMaterial() const
 	return mFontMaterial;
 }
 
-Length Theme::GetPadding() const
+BoxThicknessSpec Theme::GetPadding() const
 {
-	return 0*cm;
+	return BoxThicknessSpec(0*cm);
 }
 
-Length Theme::GetMargin() const
+BoxThicknessSpec Theme::GetMargin() const
 {
-	return 0.0625*cm;
+	return BoxThicknessSpec(0.0625*cm);
 }
 
 Length Theme::GetFrameThickness() const
@@ -1113,7 +1114,7 @@ Length Theme::GetButtonSlotDepth() const
 	return 2.5*cm;
 }
 
-Length Theme::GetButtonSlotInnerMargin() const
+Length Theme::GetButtonSlotInnerPadding() const
 {
 	return 0.125*cm;
 }

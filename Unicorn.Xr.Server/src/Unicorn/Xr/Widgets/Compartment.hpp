@@ -67,7 +67,7 @@ namespace Unicorn::Xr::Widgets
 
 			boost::qvm::vec<Geometry::Length, 3> GetPadding() const;
 			boost::qvm::vec<Geometry::Length, 3> GetMargin() const;
-			boost::qvm::vec<Geometry::Length, 3> GetSizeDelta() const;
+			
 		protected:
 			virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override;
 			virtual void HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch) override;
@@ -119,6 +119,8 @@ namespace Unicorn::Xr::Widgets
 
 			Compartment(Containers::Container *container, Widget *inner);
 
+			boost::qvm::vec<Geometry::Length, 3> GetSizeDelta() const;
+			
 			void HandleGrabStartedImpl(const std::shared_ptr<Gestures::Grab> &grab);
 			void HandleGrabEndedImpl(const std::shared_ptr<Gestures::Grab> &grab);
 

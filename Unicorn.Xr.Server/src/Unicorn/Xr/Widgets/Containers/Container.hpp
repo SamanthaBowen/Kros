@@ -81,9 +81,13 @@ namespace Unicorn::Xr::Widgets
 				*/
 				void SetAllowUserArrangement(bool allowUserArrangement);
 
-				boost::qvm::vec<Geometry::Length, 3> GetDefaultPadding() const;
-				void SetDefaultPadding(const boost::qvm::vec<Geometry::Length, 3> &defaultPadding);
+				Layout::BoxThicknessSpec GetDefaultPadding() const;
+				void SetDefaultPadding(const Layout::BoxThicknessSpec &defaultPadding);
 				// TODO: Get Set Reset DefaultPaddingSource
+				
+				Layout::BoxThicknessSpec GetDefaultMargin() const;
+				void SetDefaultMargin(const Layout::BoxThicknessSpec &defaultMargin);
+				// TODO: Get Set Reset DefaultMarginSource
 
 				boost::qvm::vec<Geometry::Length, 3> GetArrangementSize(Widget *widget) const;
 			protected:
@@ -92,6 +96,8 @@ namespace Unicorn::Xr::Widgets
 
 				Compartment *GetCompartment(Widget *widget);
 				Geometry::Box GetArrangementBox(Widget *widget) const;
+				boost::qvm::vec<Geometry::Length, 3> GetArrangementSize(Widget *widget, const boost::qvm::vec<Geometry::Length, 3> &hypotheticalSize) const;
+				
 				boost::qvm::vec<Geometry::Length, 3> GetMinimumArrangementSize(Widget *widget) const;
 				boost::qvm::vec<Geometry::Length, 3> GetPreferredArrangementSize(Widget *widget) const;
 				boost::qvm::vec<Geometry::Length, 3> GetMaximumArrangementSize(Widget *widget) const;
@@ -107,11 +113,13 @@ namespace Unicorn::Xr::Widgets
 				void SetArrangementPose(Widget *widget, const Pose &pose);
 				void SetArrangementSize(Widget *widget, const boost::qvm::vec<Geometry::Length, 3> &size);
 
+				/*
 				void SetArrangementSize
 				(
 					Widget *widget,
 					std::optional<Geometry::Length> width, std::optional<Geometry::Length> height, std::optional<Geometry::Length> depth
 				);
+				*/
 
 				void AddWidgetInternal(Widget *widget);
 				void RemoveWidgetInternal(Widget *widget);
@@ -127,16 +135,16 @@ namespace Unicorn::Xr::Widgets
 				void SetWidgetUserResizableDimensions(Widget *widget, const boost::qvm::vec<bool, 3> &userResiszableDimensions);
 				void SetWidgetUserResizableDimensions(Widget *widget, bool x, bool y, bool z);
 			private:
-				std::shared_ptr<Sources::Source<boost::qvm::vec<Geometry::Length, 3>>> CreateDefaultDefaultPaddingSource();
+				std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>> CreateDefaultDefaultPaddingSource();
 				
-				std::shared_ptr<Sources::Source<boost::qvm::vec<Geometry::Length, 3>>> CreateDefaultDefaultMarginSource();
+				std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>> CreateDefaultDefaultMarginSource();
 
 				std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
 				bool mAllowUserArrangement;
 
-				std::shared_ptr<Sources::WrapperSource<boost::qvm::vec<Geometry::Length, 3>>>
+				std::shared_ptr<Sources::WrapperSource<Layout::BoxThicknessSpec>>
 				mDefaultPaddingSource;
-				std::shared_ptr<Sources::WrapperSource<boost::qvm::vec<Geometry::Length, 3>>>
+				std::shared_ptr<Sources::WrapperSource<Layout::BoxThicknessSpec>>
 				mDefaultMarginSource;
 
 				boost::signals2::signal<void (Widget *)> mWidgetAdded;
@@ -150,9 +158,10 @@ namespace Unicorn::Xr::Widgets
 				std::unique_ptr<Compartment> CreateCompartment(Widget *widget);
 				void UpdateCompartment(Widget *widget, Compartment *compartment);
 
-				virtual void HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangmentSizeSpecs) {}
+				virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) {}
+				virtual void HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangmentSizeSpecs) {}
 				virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) {}
-				virtual void HandleWidgetMovedOrResized(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) {}
+				
 				virtual void HandleWidgetGrabbed(Widget *widget) {}
 				virtual void HandleWidgetReleased(Widget *widget) {}
 

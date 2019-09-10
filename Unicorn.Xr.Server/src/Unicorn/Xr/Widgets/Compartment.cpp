@@ -186,7 +186,7 @@ vec<Length, 3> Compartment::GetSizeDelta() const
 	if (mFrame->GetSpecifiedVisible())
 		return (2 * GetPadding()) + mFrame->GetSizeDelta() + (2 * GetMargin());
 	else
-		return 2 * GetPadding() + (2 * GetMargin());
+		return (2 * GetPadding()) + (2 * GetMargin());
 }
 
 void Compartment::HandleThemeChanged()
@@ -259,7 +259,7 @@ void Compartment::HandleGrabEndedImpl(const shared_ptr<Grab> &grab)
 
 void Compartment::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
-	mFrame->SetInnerSize(newSize - GetSizeDelta() + GetMargin());
+	mFrame->SetInnerSize(newSize - GetSizeDelta() + GetPadding());
 }
 
 void Compartment::HandleInnerPoseChanged(const Pose &newInnerPose)

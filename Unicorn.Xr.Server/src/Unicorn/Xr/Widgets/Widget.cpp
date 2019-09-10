@@ -85,7 +85,7 @@ void Widget::SetPose(const Pose &pose)
 {
 	if (auto container = GetContainer())
 	{
-		auto movable = container->GetWidgetProgrammerMovable(this);
+		const auto movable = container->GetWidgetProgrammerMovable(this);
 
 		if (!movable)
 			throw logic_error("Widget's Container does not allow moving of Widget.");

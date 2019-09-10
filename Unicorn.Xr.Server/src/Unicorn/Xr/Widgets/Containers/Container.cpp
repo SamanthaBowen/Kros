@@ -42,32 +42,28 @@ Container::WidgetInfo::WidgetInfo
 {
 }
 
-shared_ptr<Source<vec<Length, 3>>> Container::CreateDefaultDefaultPaddingSource()
+shared_ptr<Source<Layout::BoxThicknessSpec>> Container::CreateDefaultDefaultPaddingSource()
 {
 	return
-		make_shared<ThemeDefaultSource<vec<Length, 3>>>
+		make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>
 		(
 			this,
 			[](auto &theme)
 			{
-				const auto padding = theme.GetPadding();
-
-				return vec<Length, 3> { padding, padding, padding };
+				return theme.GetPadding();
 			}
 		);
 }
 
-shared_ptr<Source<vec<Length, 3>>> Container::CreateDefaultDefaultMarginSource()
+shared_ptr<Source<Layout::BoxThicknessSpec>> Container::CreateDefaultDefaultMarginSource()
 {
 	return
-		make_shared<ThemeDefaultSource<vec<Length, 3>>>
+		make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>
 		(
 			this,
 			[](auto &theme)
 			{
-				const auto margin = theme.GetMargin();
-
-				return vec<Length, 3> { margin, margin, margin };
+				return theme.GetMargin();
 			}
 		);
 }
@@ -75,8 +71,8 @@ shared_ptr<Source<vec<Length, 3>>> Container::CreateDefaultDefaultMarginSource()
 Container::Container(utf8 name) :
 	Widget(move(name)),
 	mAllowUserArrangement(false),
-	mDefaultPaddingSource(make_shared<WrapperSource<vec<Length, 3>>>(CreateDefaultDefaultPaddingSource())),
-	mDefaultMarginSource(make_shared<WrapperSource<vec<Length, 3>>>(CreateDefaultDefaultMarginSource()))
+	mDefaultPaddingSource(make_shared<WrapperSource<Layout::BoxThicknessSpec>>(CreateDefaultDefaultPaddingSource())),
+	mDefaultMarginSource(make_shared<WrapperSource<Layout::BoxThicknessSpec>>(CreateDefaultDefaultMarginSource()))
 {
 }
 
@@ -127,6 +123,16 @@ void Container::SetDefaultPadding(const vec<Length, 3> &defaultPadding)
 	mDefaultPaddingSource->SetValue(defaultPadding);
 }
 
+vec<Length, 3> Container::GetDefaultMargin() const
+{
+	return mDefaultMarginSource->GetValue();
+}
+
+void Container::SetDefaultMargin(const vec<Length, 3> &defaultMargin)
+{
+	mDefaultMarginSource->SetValue(defaultMargin);
+}
+
 Compartment *Container::GetCompartment(Widget *widget)
 {
 	return mWidgetInfos.at(widget).Compartment.get();
@@ -136,47 +142,43 @@ Box Container::GetArrangementBox(Widget *widget) const
 {
 	const auto &compartment = mWidgetInfos.at(widget).Compartment;
 
-	return Box(widget->GetPose(), compartment->GetSize());
+	return Box(compartment->GetPose(), compartment->GetSize());
 }
 
 vec<Length, 3> Container::GetArrangementSize(Widget *widget) const
 {
-	const auto &compartment = mWidgetInfos.at(widget).Compartment;
+	return mWidgetInfos.at(widget).Compartment->GetSize();
+}
 
-	return widget->GetSize() + compartment->GetSizeDelta();
+vec<Length, 3> Container::GetArrangementSize(Widget *widget, const vec<Geometry::Length, 3> &hypotheticalSize) const
+{
+	return hypotheticalSize + mWidgetInfos.at(widget).Compartment->GetSizeDelta();
 }
 
 vec<Length, 3> Container::GetMinimumArrangementSize(Widget *widget) const
 {
-	const auto &compartment = mWidgetInfos.at(widget).Compartment;
-
-	return widget->GetMinimumSize() + compartment->GetSizeDelta();
+	return mWidgetInfos.at(widget).Compartment->GetMinimumSize();
 }
 
 vec<Length, 3> Container::GetPreferredArrangementSize(Widget *widget) const
 {
-	const auto &compartment = mWidgetInfos.at(widget).Compartment;
-
-	return widget->GetPreferredSize() + compartment->GetSizeDelta();
+	return mWidgetInfos.at(widget).Compartment->GetPreferredSize();
 }
 
 vec<Length, 3> Container::GetMaximumArrangementSize(Widget *widget) const
 {
-	const auto &compartment = mWidgetInfos.at(widget).Compartment;
-
-	return widget->GetMaximumSize() + compartment->GetSizeDelta();
+	return mWidgetInfos.at(widget).Compartment->GetMaximumSize();
 }
 
 void Container::SetArrangementBox(Widget *widget, const Box &box)
 {
-	widget->SetPose(box.Pose);
+	SetArrangementPose(widget, box.Pose);
 	SetArrangementSize(widget, box.Size);
 }
 
 void Container::SetArrangementBox(Widget *widget, const vec<Length, 3> &position, const vec<Length, 3> &size)
 {
-	widget->SetPose(Pose(position));
-	SetArrangementSize(widget, size);
+	SetArrangementBox(widget, Box(Pose(position), size));
 }
 
 void Container::SetArrangementPose(Widget *widget, const Pose &pose)
@@ -189,6 +191,7 @@ void Container::SetArrangementSize(Widget *widget, const vec<Length, 3> &size)
 	widget->SetSizeInternal(size - GetCompartment(widget)->GetSizeDelta());
 }
 
+/*
 void Container::SetArrangementSize(Widget *widget, optional<Length> width, optional<Length> height, optional<Length> depth)
 {
 	const auto sizeDelta = GetCompartment(widget)->GetSizeDelta();
@@ -200,6 +203,7 @@ void Container::SetArrangementSize(Widget *widget, optional<Length> width, optio
 
 	widget->SetSizeInternal({ widthVal, heightVal, depthVal });
 }
+*/
 
 void Container::AddWidgetInternal(Widget *widget)
 {
@@ -341,7 +345,7 @@ void Container::OnCompartmentMoved(Widget *widget, const Pose &oldPose, const Po
 		Box oldBox(oldPose, size);
 		Box newBox(newPose, size);
 
-		HandleWidgetMovedOrResized(widget, oldBox, newBox);
+		HandleArrangementBoxChanged(widget, oldBox, newBox);
 	}
 }
 
@@ -349,18 +353,18 @@ void Container::OnCompartmentResized(Widget *widget, const Size &oldSize, const 
 {
 	if (oldSize != newSize)
 	{
-		const auto pose = widget->GetPose();
+		const auto pose = GetCompartment(widget)->GetPose();
 		Box oldBox(pose, oldSize);
 		Box newBox(pose, newSize);
 
-		HandleWidgetMovedOrResized(widget, oldBox, newBox);
+		HandleArrangementBoxChanged(widget, oldBox, newBox);
 	}
 }
 
 void Container::OnCompartmentSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
 {
 	if (oldSizeSpecs != newSizeSpecs)
-		HandleWidgetSizeSpecsChanged(widget, oldSizeSpecs, newSizeSpecs);
+		HandleArrangementSizeSpecsChanged(widget, oldSizeSpecs, newSizeSpecs);
 }
 
 void Container::OnCompartmentIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)

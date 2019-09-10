@@ -219,11 +219,11 @@ void ButtonBase::UpdateParts(bool cancelPush)
 		mBlock->CancelAllGestures();
 
 	auto &&theme = *GetTheme();
-	const auto innerMargin2 = 2 * theme.GetButtonSlotInnerMargin();
+	const auto innerPadding2 = 2 * theme.GetButtonSlotInnerPadding();
 
 	const auto &size = GetSize();
 	const vec<Length, 3> slotSize = { X(size), Y(size), theme.GetButtonSlotDepth() };
-	const vec<Length, 3> blockSize = { X(slotSize) - innerMargin2, Y(slotSize) - innerMargin2, theme.GetButtonBlockDepth() };
+	const vec<Length, 3> blockSize = { X(slotSize) - innerPadding2, Y(slotSize) - innerPadding2, theme.GetButtonBlockDepth() };
 	const auto &slotSizeHalf = slotSize/2;
 
 	auto slotZ = -Z(size)/2 + Z(slotSizeHalf);
@@ -272,7 +272,7 @@ void ButtonBase::UpdateSizeSpecs()
 	auto &&theme = GetTheme();
 	auto preferredDepth = theme->GetButtonBlockDepth() + mMaxMaxTravel;
 	const auto preferredThickness = theme->GetButtonMinimumThickness();
-	const auto buttonSlotPadding = theme->GetButtonSlotInnerMargin();
+	const auto buttonSlotPadding = theme->GetButtonSlotInnerPadding();
 
 	SizeSpecs sizeSpecs;
 

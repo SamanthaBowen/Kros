@@ -456,18 +456,7 @@ void ScrollableContainer::HandleSizeChanged(const Size &oldSize, const Size &new
 	UpdateScrollWindowAndScrollBars();
 }
 
-void ScrollableContainer::HandleWidgetSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
-{
-	UpdateWidgetSize();
-}
-
-void ScrollableContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
-{
-	if (!newIsAutoSized)
-		SetWidgetSizeMode(SizeMode::Manual);
-}
-
-void ScrollableContainer::HandleWidgetMovedOrResized(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
+void ScrollableContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
 {
 	if (oldArragementBox.Pose != newArrangementBox.Pose)
 	{
@@ -482,6 +471,17 @@ void ScrollableContainer::HandleWidgetMovedOrResized(Widget *widget, const Box &
 		UpdateSizeSpecs();
 		UpdateScrollWindowAndScrollBars();
 	}
+}
+
+void ScrollableContainer::HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
+{
+	UpdateWidgetSize();
+}
+
+void ScrollableContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
+{
+	if (!newIsAutoSized)
+		SetWidgetSizeMode(SizeMode::Manual);
 }
 
 void ScrollableContainer::HandleWidgetReleased(Widget *widget)

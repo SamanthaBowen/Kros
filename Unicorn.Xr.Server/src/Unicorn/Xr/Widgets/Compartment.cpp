@@ -34,14 +34,19 @@ Compartment::GrabInfo::GrabInfo(const shared_ptr<RelativeGrab> &relative, boost:
 {
 }
 
-shared_ptr<Source<vec<Length, 3>>> Compartment::CreateDefaultPaddingSource(Container *container)
+shared_ptr<Source<Layout::BoxThicknessSpec>> Compartment::CreateDefaultPaddingSource(Container *container)
 {
-	return make_shared<WrapperDefaultSource<vec<Length, 3>>>(container->mDefaultPaddingSource);
+	return make_shared<WrapperDefaultSource<Layout::BoxThicknessSpec>>(container->mDefaultPaddingSource);
 }
 
-shared_ptr<Source<vec<Length, 3>>> Compartment::CreateDefaultMarginSource(Container *container)
+shared_ptr<Source<Layout::BoxThicknessSpec>> Compartment::CreateDefaultMarginSource(Container *container)
 {
-	return make_shared<WrapperDefaultSource<vec<Length, 3>>>(container->mDefaultMarginSource);
+	return make_shared<WrapperDefaultSource<Layout::BoxThicknessSpec>>(container->mDefaultMarginSource);
+}
+
+shared_ptr<Source<Layout::BoxThicknessSpec>> Compartment::CreateDefaultFramePaddingSource(Container *container)
+{
+	return make_shared<WrapperDefaultSource<Layout::BoxThicknessSpec>>(container->mDefaultFramePaddingSource);
 }
 
 Compartment::Compartment(Container *container, Widget *inner) :
@@ -51,36 +56,34 @@ Compartment::Compartment(Container *container, Widget *inner) :
 	mAllowUserMovement(false),
 	mUserResizableDimensions({ false, false, false }),
 	mPaddingSource(CreateDefaultPaddingSource(container)),
-	mMarginSource(CreateDefaultMarginSource(container))
+	mMarginSource(CreateDefaultMarginSource(container)),
+	mFramePaddingSource(CreateDefaultFramePaddingSource(container))
 {
+	SetFrameVisible(false);
+	
 	mInnerPoseChangedConnection = mInner->AddPoseChangedHandler(bind(&Compartment::HandleInnerPoseChanged, this, _2));
 	mInnerSizeChangedConnection = mInner->AddSizeChangedHandler(bind(&Compartment::HandleInnerSizeChanged, this));
 	mInnerSizeSpecsChangedConnection = mInner->AddSizeSpecsChangedHandler(bind(&Compartment::HandleInnerSizeSpecsChanged, this, _1, _2));
 	mInnerIsAutoSizedChangedConnection = mInner->AddIsAutoSizedChangedHandler(bind(&Compartment::HandleInnerIsAutoSizedChanged, this, _1, _2));
 
 	HandleInnerPoseChanged(mInner->GetPose());
-	UpdateSize();
-	UpdateSizeSpecs();
+	UpdateMarginAndPadding();
 
 	mPaddingSource.AddValueChangedHandler
 	(
-		[this](const auto, const auto)
-		{
-			UpdateSize();
-			UpdateSizeSpecs();
-		}
+		[this](const auto, const auto) { UpdateMarginAndPadding(); }
 	);
 	
 	mMarginSource.AddValueChangedHandler
 	(
-		[this](const auto, const auto)
-		{
-			UpdateSize();
-			UpdateSizeSpecs();
-		}
+		[this](const auto, const auto) { UpdateMarginAndPadding(); }
+	);
+	
+	mFramePaddingSource.AddValueChangedHandler
+	(
+		[this](const auto, const auto) { UpdateMarginAndPadding(); }
 	);
 
-	// TODO: Support off-center Size Delta
 	mFrame->AddSizeDeltaChangedHandler
 	(
 		[this](const auto)
@@ -133,17 +136,16 @@ Widget *Compartment::GetInnerWidget() const
 	return mInner;
 }
 
-bool Compartment::GetFenceVisible() const
+bool Compartment::GetFrameVisible() const
 {
 	return mFrame->GetSpecifiedVisible();
 }
 
-void Compartment::SetFenceVisible(bool fenceVisible)
+void Compartment::SetFrameVisible(bool frameVisible)
 {
-	mFrame->SetSpecifiedVisible(fenceVisible);
-
-	UpdateSize();
-	UpdateSizeSpecs();
+	mFrame->SetSpecifiedVisible(frameVisible);
+	
+	UpdateMarginAndPadding();
 }
 
 bool Compartment::GetAllowUserMovement() const
@@ -171,22 +173,47 @@ bool Compartment::GetGrabbed() const
 	return mGrabs.size() > 0;
 }
 
-vec<Length, 3> Compartment::GetPadding() const
+Layout::BoxThicknessSpec Compartment::GetPadding() const
 {
 	return mPaddingSource.GetValue();
 }
 
-vec<Length, 3> Compartment::GetMargin() const
+Layout::BoxThicknessSpec Compartment::GetMargin() const
 {
 	return mMarginSource.GetValue();
 }
 
+Layout::BoxThicknessSpec Compartment::GetFramePadding() const
+{
+	return mFramePaddingSource.GetValue();
+}
+
+vec<Length, 3> Compartment::GetInnerPositionDelta() const
+{
+	const auto flow = GetLayoutFlow();
+	
+	vec<Length, 3> centerDelta =
+		GetPadding().Calculate(flow).GetCenterDelta() +
+		GetMargin().Calculate(flow).GetCenterDelta();
+	
+	if (GetFrameVisible())
+		centerDelta += GetFramePadding().Calculate(flow).GetCenterDelta();
+	
+	return GetOrientation() * centerDelta/2;
+}
+
 vec<Length, 3> Compartment::GetSizeDelta() const
 {
-	if (mFrame->GetSpecifiedVisible())
-		return (2 * GetPadding()) + mFrame->GetSizeDelta() + (2 * GetMargin());
-	else
-		return (2 * GetPadding()) + (2 * GetMargin());
+	const auto flow = GetLayoutFlow();
+	
+	vec<Length, 3> sizeDelta =
+		GetPadding().Calculate(flow).GetSizeDelta() +
+		GetMargin().Calculate(flow).GetSizeDelta();
+	
+	if (GetFrameVisible())
+		sizeDelta += GetFramePadding().Calculate(flow).GetSizeDelta() + mFrame->GetSizeDelta();
+	
+	return sizeDelta;
 }
 
 void Compartment::HandleThemeChanged()
@@ -259,12 +286,22 @@ void Compartment::HandleGrabEndedImpl(const shared_ptr<Grab> &grab)
 
 void Compartment::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
-	mFrame->SetInnerSize(newSize - GetSizeDelta() + GetPadding());
+	vec<Length, 3> totalPaddingSizeDelta = GetPadding().Calculate(GetLayoutFlow()).GetSizeDelta();
+	
+	if (GetFrameVisible())
+		totalPaddingSizeDelta += GetFramePadding().Calculate(GetLayoutFlow()).GetSizeDelta();
+	
+	mFrame->SetInnerSize(mInner->GetSize() + totalPaddingSizeDelta);
+}
+
+void Compartment::HandleLayoutFlowChanged(const Layout::Flow &oldLayoutFlow, const Layout::Flow &newLayoutFlow)
+{
+	UpdateMarginAndPadding();
 }
 
 void Compartment::HandleInnerPoseChanged(const Pose &newInnerPose)
 {
-	SetPose(newInnerPose);
+	SetPose(newInnerPose.Position - GetInnerPositionDelta(), newInnerPose.Orientation);
 }
 
 void Compartment::HandleInnerSizeChanged()
@@ -531,4 +568,14 @@ void Compartment::UpdateSize()
 void Compartment::UpdateSizeSpecs()
 {
 	SetSizeSpecs(mInner->GetSizeSpecs() + GetSizeDelta());
+}
+
+void Compartment::UpdateMarginAndPadding()
+{
+	const auto innerOldPose = mInner->GetPose();
+	
+	mInner->SetPoseInternal(Pose(innerOldPose.Position + GetInnerPositionDelta(), innerOldPose.Orientation));
+	
+	UpdateSize();
+	UpdateSizeSpecs();
 }

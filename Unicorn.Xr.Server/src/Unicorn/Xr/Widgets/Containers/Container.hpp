@@ -136,8 +136,8 @@ namespace Unicorn::Xr::Widgets
 				void SetWidgetUserResizableDimensions(Widget *widget, bool x, bool y, bool z);
 			private:
 				std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>> CreateDefaultDefaultPaddingSource();
-				
 				std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>> CreateDefaultDefaultMarginSource();
+				std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>> CreateDefaultDefaultFramePaddingSource();
 
 				std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
 				bool mAllowUserArrangement;
@@ -146,6 +146,8 @@ namespace Unicorn::Xr::Widgets
 				mDefaultPaddingSource;
 				std::shared_ptr<Sources::WrapperSource<Layout::BoxThicknessSpec>>
 				mDefaultMarginSource;
+				std::shared_ptr<Sources::WrapperSource<Layout::BoxThicknessSpec>>
+				mDefaultFramePaddingSource;
 
 				boost::signals2::signal<void (Widget *)> mWidgetAdded;
 				boost::signals2::signal<void (Widget *)> mWidgetRemoved;

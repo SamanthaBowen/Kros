@@ -1053,6 +1053,17 @@ BoxThicknessSpec Theme::GetMargin() const
 	return BoxThicknessSpec(0.0625*cm);
 }
 
+BoxThicknessSpec Theme::GetFramePadding() const
+{
+	
+	BoxThicknessSpec padding(AxisMode::Logical);
+	
+	padding.PrimaryPrevious = 2*cm;
+	return padding;
+	
+	//return 0*cm;
+}
+
 Length Theme::GetFrameThickness() const
 {
 	return 0.5*cm;

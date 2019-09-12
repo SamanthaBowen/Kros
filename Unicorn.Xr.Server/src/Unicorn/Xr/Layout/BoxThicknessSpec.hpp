@@ -28,8 +28,8 @@ namespace Unicorn::Xr::Layout
 		
 		BoxThicknessSpec(const Geometry::BoxThickness& boxThickness);
 		
-		constexpr explicit BoxThicknessSpec();
-		constexpr explicit BoxThicknessSpec(Geometry::Length thickness);
+		constexpr BoxThicknessSpec();
+		constexpr BoxThicknessSpec(Geometry::Length thickness);
 		constexpr explicit BoxThicknessSpec(enum AxisMode axisMode);
 		constexpr explicit BoxThicknessSpec(enum AxisMode axisMode, Geometry::Length thickness);
 

@@ -33,9 +33,9 @@ KeyButton::KeyButton
 {
 	mFace->SetLabelValues(mTextLevel0, mTextLevel1, mTextLevel2, mTextLevel3);
 
-	SetSize(2*cm * heightRatio, 2*cm * widthRatio, 0*cm);
+	SetPreferredSize(2*cm * heightRatio, 2*cm * widthRatio, 0*cm);
 
-	mInner->SetIsAutoSized(false);
+	//mInner->SetIsAutoSized(false);
 	mInner->SetFaceWidget(mFace.get());
 	mInner->SetUntoggledMaxTravel(4*mm);
 	mInner->SetToggledMaxTravel(3*mm); // TODO: Change this back to 4*mm.

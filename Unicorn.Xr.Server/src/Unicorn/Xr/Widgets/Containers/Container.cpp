@@ -48,10 +48,7 @@ shared_ptr<Source<Layout::BoxThicknessSpec>> Container::CreateDefaultDefaultPadd
 		make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>
 		(
 			this,
-			[](auto &theme)
-			{
-				return theme.GetPadding();
-			}
+			[](auto &theme) { return theme.GetPadding(); }
 		);
 }
 
@@ -61,18 +58,35 @@ shared_ptr<Source<Layout::BoxThicknessSpec>> Container::CreateDefaultDefaultMarg
 		make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>
 		(
 			this,
-			[](auto &theme)
-			{
-				return theme.GetMargin();
-			}
+			[](auto &theme) { return theme.GetMargin(); }
+		);
+}
+
+shared_ptr<Source<Layout::BoxThicknessSpec>> Container::CreateDefaultDefaultFramePaddingSource()
+{
+	return
+		make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>
+		(
+			this,
+			[](auto &theme) { return theme.GetFramePadding(); }
 		);
 }
 
 Container::Container(utf8 name) :
 	Widget(move(name)),
 	mAllowUserArrangement(false),
-	mDefaultPaddingSource(make_shared<WrapperSource<Layout::BoxThicknessSpec>>(CreateDefaultDefaultPaddingSource())),
-	mDefaultMarginSource(make_shared<WrapperSource<Layout::BoxThicknessSpec>>(CreateDefaultDefaultMarginSource()))
+	mDefaultPaddingSource
+	(
+		make_shared<WrapperSource<Layout::BoxThicknessSpec>>(CreateDefaultDefaultPaddingSource())
+	),
+	mDefaultMarginSource
+	(
+		make_shared<WrapperSource<Layout::BoxThicknessSpec>>(CreateDefaultDefaultMarginSource())
+	),
+	mDefaultFramePaddingSource
+	(
+		make_shared<WrapperSource<Layout::BoxThicknessSpec>>(CreateDefaultDefaultFramePaddingSource())
+	)
 {
 }
 
@@ -113,22 +127,22 @@ void Container::SetAllowUserArrangement(bool allowUserArrangement)
 		UpdateCompartment(pair.first, pair.second.Compartment.get());
 }
 
-vec<Length, 3> Container::GetDefaultPadding() const
+Layout::BoxThicknessSpec Container::GetDefaultPadding() const
 {
 	return mDefaultPaddingSource->GetValue();
 }
 
-void Container::SetDefaultPadding(const vec<Length, 3> &defaultPadding)
+void Container::SetDefaultPadding(const Layout::BoxThicknessSpec &defaultPadding)
 {
 	mDefaultPaddingSource->SetValue(defaultPadding);
 }
 
-vec<Length, 3> Container::GetDefaultMargin() const
+Layout::BoxThicknessSpec Container::GetDefaultMargin() const
 {
 	return mDefaultMarginSource->GetValue();
 }
 
-void Container::SetDefaultMargin(const vec<Length, 3> &defaultMargin)
+void Container::SetDefaultMargin(const Layout::BoxThicknessSpec &defaultMargin)
 {
 	mDefaultMarginSource->SetValue(defaultMargin);
 }
@@ -325,13 +339,13 @@ void Container::UpdateCompartment(Widget *widget, Compartment *compartment)
 	{
 		auto &widgetInfo = mWidgetInfos.at(widget);
 
-		compartment->SetFenceVisible(true);
+		compartment->SetFrameVisible(true);
 		compartment->SetAllowUserMovement(widgetInfo.UserMovable);
 		compartment->SetUserResizableDimensions(widgetInfo.UserResizableDimensions);
 	}
 	else
 	{
-		compartment->SetFenceVisible(false);
+		compartment->SetFrameVisible(false);
 		compartment->SetAllowUserMovement(false);
 		compartment->SetUserResizableDimensions(false, false, false);
 	}

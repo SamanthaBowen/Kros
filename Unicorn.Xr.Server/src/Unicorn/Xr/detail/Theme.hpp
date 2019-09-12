@@ -54,6 +54,7 @@ namespace Unicorn::Xr
 
 				Layout::BoxThicknessSpec GetPadding() const;	// !< Spacing between Widget border and frame border.
 				Layout::BoxThicknessSpec GetMargin() const;		// !< Spacing between frame border and arrangment border.
+				Layout::BoxThicknessSpec GetFramePadding() const;	// !< Spacing between Widget border and frame border only when the frame is visible.
 				
 				Geometry::Length GetFrameThickness() const;
 				Geometry::Length GetFrameCornerOuterThickness() const;

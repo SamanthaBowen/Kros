@@ -263,6 +263,9 @@ namespace Unicorn::Xr::Widgets::Features
 		const auto index = mAttributes.size();
 		attribute->mIndex = index;
 		
+		mAttributesPanel->AddWidget(attribute, index);
+		mHeader->AddCell(attribute, attribute->mHeader.get());
+		
 		mAttributes.emplace_back
 		(
 			move(attributeUPtr),
@@ -283,10 +286,6 @@ namespace Unicorn::Xr::Widgets::Features
 			)
 		);
 		
-		mAttributesPanel->AddWidget(attribute, index);
-
-		mHeader->AddCell(attribute, attribute->mHeader.get());
-
 		for (auto &&entry : mEntries)
 			CreateEntryCell(entry.get(), attribute);
 

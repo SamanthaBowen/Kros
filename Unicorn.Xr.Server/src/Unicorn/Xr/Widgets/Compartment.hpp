@@ -9,7 +9,7 @@
 
 #include "Unicorn/Xr/Gestures/Grab.hpp"
 #include "Unicorn/Xr/Gestures/RelativeGrab.hpp"
-
+#include "Unicorn/Xr/Layout/BoxThicknessSpec.hpp"
 #include "Unicorn/Xr/Sources/WrapperSource.hpp"
 
 #include "Widget.hpp"
@@ -41,8 +41,8 @@ namespace Unicorn::Xr::Widgets
 
 			Widget *GetInnerWidget() const;
 
-			bool GetFenceVisible() const;
-			void SetFenceVisible(bool fenceVisible);
+			bool GetFrameVisible() const;
+			void SetFrameVisible(bool frameVisible);
 
 			void SetFenceHighlighted(bool highlighted);
 
@@ -65,9 +65,9 @@ namespace Unicorn::Xr::Widgets
 			template <typename Func>
 			void RemoveGrabbedChangedHandler(Func &&func) { mGrabbedChanged.disconnect(func); }
 
-			boost::qvm::vec<Geometry::Length, 3> GetPadding() const;
-			boost::qvm::vec<Geometry::Length, 3> GetMargin() const;
-			
+			Layout::BoxThicknessSpec GetPadding() const;
+			Layout::BoxThicknessSpec GetMargin() const;
+			Layout::BoxThicknessSpec GetFramePadding() const;
 		protected:
 			virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override;
 			virtual void HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch) override;
@@ -86,14 +86,20 @@ namespace Unicorn::Xr::Widgets
 				);
 			};
 
-			std::shared_ptr<Sources::Source<boost::qvm::vec<Geometry::Length, 3>>>
+			std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>>
 			CreateDefaultPaddingSource
 			(
 				Containers::Container *container
 			);
 			
-			std::shared_ptr<Sources::Source<boost::qvm::vec<Geometry::Length, 3>>>
+			std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>>
 			CreateDefaultMarginSource
+			(
+				Containers::Container *container
+			);
+			
+			std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>>
+			CreateDefaultFramePaddingSource
 			(
 				Containers::Container *container
 			);
@@ -111,14 +117,16 @@ namespace Unicorn::Xr::Widgets
 			bool mAllowUserMovement;
 			boost::qvm::vec<bool, 3> mUserResizableDimensions;
 
-			Sources::WrapperSource<boost::qvm::vec<Geometry::Length, 3>> mPaddingSource;
-			Sources::WrapperSource<boost::qvm::vec<Geometry::Length, 3>> mMarginSource;
+			Sources::WrapperSource<Layout::BoxThicknessSpec> mPaddingSource;
+			Sources::WrapperSource<Layout::BoxThicknessSpec> mMarginSource;
+			Sources::WrapperSource<Layout::BoxThicknessSpec> mFramePaddingSource;
 
 			boost::signals2::signal<void (bool grabbed)> mGrabbedChanged;
 			std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;
 
 			Compartment(Containers::Container *container, Widget *inner);
 
+			boost::qvm::vec<Geometry::Length, 3> GetInnerPositionDelta() const;
 			boost::qvm::vec<Geometry::Length, 3> GetSizeDelta() const;
 			
 			void HandleGrabStartedImpl(const std::shared_ptr<Gestures::Grab> &grab);
@@ -126,6 +134,7 @@ namespace Unicorn::Xr::Widgets
 
 			virtual void HandleThemeChanged() override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
+			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldLayoutFlow, const Layout::Flow &newLayoutFlow) override;
 
 			void HandleInnerPoseChanged(const Pose &newInnerPose);
 			void HandleInnerSizeChanged();
@@ -133,6 +142,7 @@ namespace Unicorn::Xr::Widgets
 			void HandleInnerIsAutoSizedChanged(bool oldIsAutoSized, bool newIsAutoSized);
 			void HandleGrabMove(std::shared_ptr<Gestures::Grab> grab, const Pose &oldPose, const Pose &newPose);
 
+			void UpdateMarginAndPadding();
 			void UpdateSize();
 			void UpdateSizeSpecs();
 	};

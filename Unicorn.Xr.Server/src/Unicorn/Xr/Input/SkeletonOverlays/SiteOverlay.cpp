@@ -23,7 +23,7 @@ SiteOverlay::SiteOverlay(const Site *site) :
 	(
 		AddChildUnowned
 		(
-			unique_ptr<Cube>(new Cube(Material::Regular, { 1*cm, 1*cm, 1*cm }))
+			unique_ptr<Cube>(new Cube(Material::Accent, { 1*cm, 1*cm, 1*cm }))
 		)
 	)
 {

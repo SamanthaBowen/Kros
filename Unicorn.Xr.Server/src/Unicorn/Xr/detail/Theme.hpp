@@ -97,6 +97,9 @@ namespace Unicorn::Xr
 				Ogre::MaterialPtr mMaterialRegular;
 				Ogre::MaterialPtr mMaterialHighlighted;
 				Ogre::MaterialPtr mMaterialTranslucent;
+				Ogre::MaterialPtr mMaterialAccent;
+				Ogre::MaterialPtr mMaterialAccentHighlighted;
+				Ogre::MaterialPtr mMaterialAccentTranslucent;
 				Ogre::MaterialPtr mMaterialPaper;
 				Ogre::MaterialPtr mMaterialTest;
 				Ogre::MaterialPtr mMaterialDanger;

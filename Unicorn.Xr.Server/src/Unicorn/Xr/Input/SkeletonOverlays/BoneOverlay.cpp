@@ -21,7 +21,7 @@ BoneOverlay::BoneOverlay(const Bone *bone) :
 	(
 		AddChildUnowned
 		(
-			unique_ptr<Cube>(new Cube(Material::Regular))
+			unique_ptr<Cube>(new Cube(Material::Accent))
 		)
 	)
 {

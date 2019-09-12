@@ -38,7 +38,7 @@ TextCaret::TextCaret
 	mViewer(viewer),
 	mText(textFeature),
 	mTextPosition(textPosition),
-	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular)))
+	mCube(AddChildUnowned(make_unique<Cube>(Material::AccentTranslucent)))
 {
 	mText->AddCaret(this);
 	OnTextPositionChanged();

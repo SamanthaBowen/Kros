@@ -23,7 +23,7 @@ using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets::detail;
 
 SliderHandle::SliderHandle(shared_ptr<Source<pair<double, double>>> boundsSource) :
-	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular))),
+	mCube(AddChildUnowned(make_unique<Cube>(Material::Accent))),
 	mIsEnabled(true),
 	mAxis(Layout::Axis::X),
 	mMinPa(),
@@ -106,7 +106,7 @@ void SliderHandle::AttachGrab(const shared_ptr<Grab> &grab)
 		mGrabMoveConnection =
 			mGrab->AddPoseChangedHandler(bind(&SliderHandle::OnGrabMoved, this, _1, _2));
 
-		mCube->SetMaterial(Material::Highlighted);
+		mCube->SetMaterial(Material::AccentHighlighted);
 	}
 }
 
@@ -115,7 +115,7 @@ void SliderHandle::DetachGrab()
 	mGrabUnmadeConnection.disconnect();
 	mGrabMoveConnection.disconnect();
 	mGrab = nullptr;
-	mCube->SetMaterial(Material::Regular);
+	mCube->SetMaterial(Material::Accent);
 	mGrabMoveExcess = 0;
 
 	mGrabDetached();

@@ -13,12 +13,12 @@ using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 
 TextSelectionSpan::TextSelectionSpan() :
-	mPlaneX0(AddChildUnowned(make_unique<Plane>(Material::Translucent, false))),
-	mPlaneX1(AddChildUnowned(make_unique<Plane>(Material::Translucent, false))),
-	mPlaneY0(AddChildUnowned(make_unique<Plane>(Material::Translucent, false))),
-	mPlaneY1(AddChildUnowned(make_unique<Plane>(Material::Translucent, false))),
-	mPlaneZ0(AddChildUnowned(make_unique<Plane>(Material::Translucent, false))),
-	mPlaneZ1(AddChildUnowned(make_unique<Plane>(Material::Translucent, false)))
+	mPlaneX0(AddChildUnowned(make_unique<Plane>(Material::AccentTranslucent, false))),
+	mPlaneX1(AddChildUnowned(make_unique<Plane>(Material::AccentTranslucent, false))),
+	mPlaneY0(AddChildUnowned(make_unique<Plane>(Material::AccentTranslucent, false))),
+	mPlaneY1(AddChildUnowned(make_unique<Plane>(Material::AccentTranslucent, false))),
+	mPlaneZ0(AddChildUnowned(make_unique<Plane>(Material::AccentTranslucent, false))),
+	mPlaneZ1(AddChildUnowned(make_unique<Plane>(Material::AccentTranslucent, false)))
 {
 	double tauDiv4 = acos(0.0);
 

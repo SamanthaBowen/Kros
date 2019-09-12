@@ -43,6 +43,13 @@ namespace
 		//return ColourValue(brightenup, brightenup, 1.0, alpha);
 		return ColourValue(brightenup, brightenup, brightenup, alpha);
 	}
+	
+	ColourValue GetAccentColor(int shade, double alpha)
+	{
+		const double brightenup = 1.0 - pow(0.5, shade);
+
+		return ColourValue(brightenup, brightenup, 1.0, alpha);
+	}
 }
 
 static const ColourValue cPaperColorShade = ColourValue(1, 1, 1, cPaperAlpha);
@@ -185,12 +192,12 @@ namespace
 		);
 	}
 
-	MaterialPtr GenerateRegularMaterial(string_view name, int shadeOffset, double alpha)
+	MaterialPtr GenerateRegularMaterial(string_view name, ColourValue (*getColor)(int, double), int shadeOffset, double alpha)
 	{
 		const auto sqrt2 = sqrt(2.0);
 		
-		const auto shade0 = GetRegularColor(0 + shadeOffset, alpha);
-		const auto shade1 = GetRegularColor(1 + shadeOffset, alpha);
+		const auto shade0 = getColor(0 + shadeOffset, alpha);
+		const auto shade1 = getColor(1 + shadeOffset, alpha);
 		const auto shade0h = (2 - sqrt2)/2 * shade1 + sqrt2/2 * shade0;
 		const auto shade1h = sqrt2/2 * shade1 + (2 - sqrt2)/2 * shade0;
 
@@ -1005,9 +1012,12 @@ Theme::Theme(SceneManager *sceneManager)
 	mFont = GenerateFont();
 	mFontMaterial = GenerateFontMaterial(mFont);
 
-	mMaterialRegular = GenerateRegularMaterial("Regular", 0, cRegluarAlpha);
-	mMaterialHighlighted = GenerateRegularMaterial("Highlighted", 2, cRegluarAlpha);
-	mMaterialTranslucent = GenerateRegularMaterial("Translucent", 0, cTranslucentAlpha);
+	mMaterialRegular = GenerateRegularMaterial("Regular", GetRegularColor, 0, cRegluarAlpha);
+	mMaterialHighlighted = GenerateRegularMaterial("Highlighted", GetRegularColor, 2, cRegluarAlpha);
+	mMaterialTranslucent = GenerateRegularMaterial("Translucent", GetRegularColor, 0, cTranslucentAlpha);
+	mMaterialAccent = GenerateRegularMaterial("Accent", GetAccentColor, 0, cRegluarAlpha);
+	mMaterialAccentHighlighted = GenerateRegularMaterial("Accent_Highlighted", GetAccentColor, 2, cRegluarAlpha);
+	mMaterialAccentTranslucent = GenerateRegularMaterial("Accent_Translucent", GetAccentColor, 0, cTranslucentAlpha);
 	mMaterialPaper = GeneratePaperMaterial();
 	mMaterialTest = GenerateTestMaterial();
 	mMaterialDanger = GenerateDangerMaterial();
@@ -1055,13 +1065,13 @@ BoxThicknessSpec Theme::GetMargin() const
 
 BoxThicknessSpec Theme::GetFramePadding() const
 {
-	
 	BoxThicknessSpec padding(AxisMode::Logical);
 	
 	padding.PrimaryPrevious = 2*cm;
+	padding.PrimaryNext = 2*cm;
+	padding.SecondaryPrevious = 2*cm;
+	padding.SecondaryNext = 2*cm;
 	return padding;
-	
-	//return 0*cm;
 }
 
 Length Theme::GetFrameThickness() const
@@ -1200,6 +1210,12 @@ const Ogre::MaterialPtr &Theme::GetMaterial(detail::Material material) const
 			return mMaterialHighlighted;
 		case detail::Material::Translucent:
 			return mMaterialTranslucent;
+		case detail::Material::Accent:
+			return mMaterialAccent;
+		case detail::Material::AccentHighlighted:
+			return mMaterialAccentHighlighted;
+		case detail::Material::AccentTranslucent:
+			return mMaterialAccentTranslucent;
 		case detail::Material::Danger:
 			return mMaterialDanger;
 		case detail::Material::Paper:

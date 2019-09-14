@@ -2,7 +2,6 @@
 
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
 
-
 using namespace std;
 
 using namespace boost::qvm;
@@ -180,6 +179,7 @@ unique_ptr<RangeSlider> ScrollableContainer::CreateScrollBar()
 	return scrollBar;
 }
 
+// TODO: Should inner Frame padding be 0. Does it even makes sense to have visible frames for ScrollableContainers?
 ScrollableContainer::ScrollableContainer(utf8 name) :
 	Container(move(name)),
 	mWidget(nullptr),

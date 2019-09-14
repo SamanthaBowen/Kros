@@ -17,6 +17,7 @@ inline FilledContainer::WidgetInfo::WidgetInfo(enum SizeMode sizeMode) :
 {
 }
 
+// TODO: Should inner Frame padding be 0. Does it even makes sense to have visible frames for FilledContainers?
 FilledContainer::FilledContainer(utf8 name) :
 	Container(move(name))
 {

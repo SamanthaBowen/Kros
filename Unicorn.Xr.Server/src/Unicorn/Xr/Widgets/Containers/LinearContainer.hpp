@@ -18,6 +18,11 @@
 
 namespace Unicorn::Xr::Widgets::Containers
 {
+	namespace detail
+	{
+		class DefaultFramePaddingSource;
+	}
+	
 	class LinearContainer :
 		public Container
 	{
@@ -107,6 +112,10 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			Layout::Direction GetDirection() const;
 			void SetDirection(Layout::Direction direction);
+			
+			template <typename Func>
+			boost::signals2::connection AddDirectionChangedHandler(Func &&func) { return mDirectionChanged.connect(func); }
+			
 			Layout::LinearAlignment GetGravity() const;
 			void SetGravity(Layout::LinearAlignment gravity);
 		protected:
@@ -129,6 +138,8 @@ namespace Unicorn::Xr::Widgets::Containers
 					enum AcrossSizeMode acrossSizeMode
 				);
 			};
+			
+			std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>> CreateDefaultDefaultFramePaddingSource();
 
 			std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
 
@@ -136,6 +147,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			std::vector<Widget*> mWidgetsIndexed;
 
 			Layout::Direction mDirection;
+			boost::signals2::signal<void (Layout::Direction, Layout::Direction)> mDirectionChanged;
 			Layout::LinearAlignment mGravity;
 
 			void AddWidgetImpl(Widget *widget, const Layout::Alignment &alignment);

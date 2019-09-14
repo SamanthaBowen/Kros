@@ -2,6 +2,8 @@
 
 #include <stdexcept>
 
+#include "Unicorn/Xr/Sources/ThemeDefaultSource.hpp"
+
 using namespace std;
 
 using namespace boost::qvm;
@@ -10,7 +12,9 @@ using namespace boost::units;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 
@@ -38,6 +42,7 @@ BookContainer::BookContainer
 	mTopPagesRange(0, 2),
 	mDirection(direction)
 {
+	mDefaultFramePaddingSource->SetInnerSource(make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>(this, &Theme::GetFreeformContainerFramePadding));
 }
 
 namespace

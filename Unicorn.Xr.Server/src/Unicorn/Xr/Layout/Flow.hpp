@@ -68,6 +68,7 @@ namespace Unicorn::Xr::Layout
 			constexpr LinearDirection GetHorizontalDirection() const;
 			constexpr LinearDirection GetVerticalDirection() const;
 
+			Axis GetPhysicalAxis(Axis axis) const;
 			Direction GetPhysicalDirection(Axis axis) const;
 			Direction GetPrimaryPhysicalDirection() const;
 			Direction GetSecondaryPhysicalDirection() const;
@@ -219,6 +220,11 @@ namespace Unicorn::Xr::Layout
 	inline Direction Flow::GetTertiaryPhysicalDirection()
 	{
 		return Direction(Axis::Z, TertiaryLinearDirection);
+	}
+
+	inline Axis Flow::GetPhysicalAxis(Axis axis) const
+	{
+		return GetPhysicalDirection(axis).Axis;
 	}
 
 	inline Direction Flow::GetPhysicalDirection(Axis axis) const

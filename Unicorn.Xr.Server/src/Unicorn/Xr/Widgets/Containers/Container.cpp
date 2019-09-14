@@ -2,6 +2,7 @@
 
 #include "Container.hpp"
 
+#include "Unicorn/Xr/Sources/StorageSource.hpp"
 #include "Unicorn/Xr/Sources/ThemeDefaultSource.hpp"
 
 using namespace std;
@@ -14,6 +15,7 @@ using namespace boost::signals2;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
@@ -45,31 +47,13 @@ Container::WidgetInfo::WidgetInfo
 shared_ptr<Source<Layout::BoxThicknessSpec>> Container::CreateDefaultDefaultPaddingSource()
 {
 	return
-		make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>
-		(
-			this,
-			[](auto &theme) { return theme.GetPadding(); }
-		);
+		make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>(this, &Theme::GetPadding);
 }
 
 shared_ptr<Source<Layout::BoxThicknessSpec>> Container::CreateDefaultDefaultMarginSource()
 {
 	return
-		make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>
-		(
-			this,
-			[](auto &theme) { return theme.GetMargin(); }
-		);
-}
-
-shared_ptr<Source<Layout::BoxThicknessSpec>> Container::CreateDefaultDefaultFramePaddingSource()
-{
-	return
-		make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>
-		(
-			this,
-			[](auto &theme) { return theme.GetFramePadding(); }
-		);
+		make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>(this, &Theme::GetMargin);
 }
 
 Container::Container(utf8 name) :
@@ -85,7 +69,10 @@ Container::Container(utf8 name) :
 	),
 	mDefaultFramePaddingSource
 	(
-		make_shared<WrapperSource<Layout::BoxThicknessSpec>>(CreateDefaultDefaultFramePaddingSource())
+		make_shared<WrapperSource<Layout::BoxThicknessSpec>>
+		(
+			make_shared<StorageSource<const Layout::BoxThicknessSpec>>(Length::from_value(0))
+		)
 	)
 {
 }

@@ -52,7 +52,7 @@ namespace Unicorn::Xr
 			class Proxy;
 		}
 	}
-
+	
 	namespace Gestures
 	{
 		class Gesture;
@@ -76,6 +76,11 @@ namespace Unicorn::Xr
 		namespace Containers
 		{
 			class ScrollableContainer;
+			
+			namespace detail
+			{
+				class DefaultFramePaddingSource;
+			}
 		}
 
 		// TODO: Yeah, idk what to do to isolate OGRE from BasicTextFeature.
@@ -109,6 +114,7 @@ namespace Unicorn::Xr
 		friend Unicorn::Sdk::Simulator::Viewers::Openvr::OpenvrRenderModel;
 
 		friend Widgets::Containers::ScrollableContainer;
+		friend Widgets::Containers::detail::DefaultFramePaddingSource;
 
 		public:
 			Entity();

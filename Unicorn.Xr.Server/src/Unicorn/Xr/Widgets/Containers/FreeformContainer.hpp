@@ -58,6 +58,8 @@ namespace Unicorn::Xr::Widgets::Containers
 
 				explicit WidgetInfo(enum SizeMode sizeMode);
 			};
+			
+			std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>> CreateDefaultDefaultFramePaddingSource();
 
 			std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
 			boost::qvm::vec<bool, 3> mArrangeableDimensions;

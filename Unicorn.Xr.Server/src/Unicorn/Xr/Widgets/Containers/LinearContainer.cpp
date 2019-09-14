@@ -2,6 +2,9 @@
 
 #include <stdexcept>
 
+#include "Unicorn/Xr/Sources/Source.hpp"
+#include "Unicorn/Xr/Sources/DefaultedSource.hpp"
+
 using namespace std;
 
 using namespace boost::qvm;
@@ -11,8 +14,101 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
+using namespace Unicorn::Xr::Widgets::Containers::detail;
+
+namespace
+{
+	template <typename T>
+	class ReadonlySource :
+		public Source<T>
+	{
+		public:
+			virtual bool CanSetValue() const override final				{ return false; }
+			virtual void SetValue(const T &value) override final		{ throw logic_error("Read-only Source"); }
+			virtual bool TrySetValue(const T &value) override final		{ return false; }
+	};
+}
+
+namespace Unicorn::Xr::Widgets::Containers::detail
+{
+	class DefaultFramePaddingSource :
+		public ReadonlySource<Layout::BoxThicknessSpec>
+	{
+		public:
+			DefaultFramePaddingSource() = delete;
+			DefaultFramePaddingSource(const DefaultFramePaddingSource &other) = delete;
+			DefaultFramePaddingSource(DefaultFramePaddingSource &&other) = delete;
+			
+			DefaultFramePaddingSource(LinearContainer *linearContainer);
+			
+			virtual bool CanGetValue() const override;
+			virtual const Layout::BoxThicknessSpec GetValue() const override;
+			virtual const optional<Layout::BoxThicknessSpec> TryGetValue() const override;
+			virtual boost::signals2::connection AddValueChangedHandler(const typename Source<Layout::BoxThicknessSpec>::ValueChangedHandler &handler) override;
+		private:
+			LinearContainer *mContainer;
+			boost::signals2::signal<void (const optional<Layout::BoxThicknessSpec> &oldValueOpt, const optional<Layout::BoxThicknessSpec> &newValueOpt)> mValueChanged;
+			boost::signals2::scoped_connection mContainerDestroyedConnection;
+			boost::signals2::scoped_connection mThemeChangedConnection;
+			boost::signals2::scoped_connection mLayoutFlowChangedConnection;
+			boost::signals2::scoped_connection mDirectionChangedConnection;
+	};
+	
+	DefaultFramePaddingSource::DefaultFramePaddingSource(LinearContainer *linearContainer) :
+		mContainer(linearContainer)
+	{
+		mContainerDestroyedConnection =
+			mContainer->AddDestroyedHandler
+			(
+				[this]()
+				{
+					mContainer = nullptr;
+					// TODO: Previous Value
+					mValueChanged(nullopt, nullopt);
+				}
+			);
+		
+		mThemeChangedConnection = mContainer->AddThemeChangedHandler([this]() { mValueChanged(nullopt, TryGetValue()); });
+		mLayoutFlowChangedConnection = mContainer->AddLayoutFlowChangedHandler([this](const auto, const auto) { mValueChanged(nullopt, TryGetValue()); });
+		mDirectionChangedConnection = mContainer->AddDirectionChangedHandler([this](const auto, const auto) { mValueChanged(nullopt, TryGetValue()); });
+	}
+	
+	bool DefaultFramePaddingSource::CanGetValue() const
+	{
+		return (mContainer != nullptr);
+	}
+	
+	const Layout::BoxThicknessSpec DefaultFramePaddingSource::GetValue() const
+	{
+		const auto flow = mContainer->GetLayoutFlow();
+		const auto direction = mContainer->GetDirection();
+		
+		switch (flow.GetPhysicalAxis(direction.Axis))
+		{
+			case Layout::Axis::Y:
+			default:
+				return mContainer->GetTheme()->GetVerticalLinearContainerFramePadding();
+			case Layout::Axis::X:
+				return mContainer->GetTheme()->GetHorizontalLinearContainerFramePadding();
+		}
+	}
+	
+	const optional<Layout::BoxThicknessSpec> DefaultFramePaddingSource::TryGetValue() const
+	{
+		if (mContainer)
+			return GetValue();
+		else
+			return nullopt;
+	}
+	
+	boost::signals2::connection DefaultFramePaddingSource::AddValueChangedHandler(const typename Source<Layout::BoxThicknessSpec>::ValueChangedHandler &handler)
+	{
+		return mValueChanged.connect(handler);
+	}
+}
 
 LinearContainer::WidgetInfo::WidgetInfo
 (
@@ -29,6 +125,11 @@ LinearContainer::WidgetInfo::WidgetInfo
 {
 }
 
+shared_ptr<Source<Layout::BoxThicknessSpec>> LinearContainer::CreateDefaultDefaultFramePaddingSource()
+{
+	return make_shared<DefaultedSource<Layout::BoxThicknessSpec>>(make_shared<DefaultFramePaddingSource>(this));
+}
+
 LinearContainer::LinearContainer
 (
 	utf8 name,
@@ -39,6 +140,7 @@ LinearContainer::LinearContainer
 	mDirection(direction),
 	mGravity(gravity)
 {
+	mDefaultFramePaddingSource->SetInnerSource(CreateDefaultDefaultFramePaddingSource());
 }
 
 LinearContainer::LinearContainer
@@ -234,8 +336,9 @@ Layout::Direction LinearContainer::GetDirection() const
 
 void LinearContainer::SetDirection(Layout::Direction direction)
 {
-	mDirection = direction;
+	const auto oldDirection = exchange(mDirection, direction);
 	UpdatePhysicalDirection();
+	mDirectionChanged(oldDirection, direction);
 }
 
 Layout::LinearAlignment LinearContainer::GetGravity() const

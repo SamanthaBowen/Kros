@@ -49,7 +49,6 @@ namespace Unicorn::Xr::Widgets
 					);
 				};
 			public:
-				Container(Utils::Text::utf8 name);
 				virtual ~Container();
 
 				/*!
@@ -88,9 +87,13 @@ namespace Unicorn::Xr::Widgets
 				Layout::BoxThicknessSpec GetDefaultMargin() const;
 				void SetDefaultMargin(const Layout::BoxThicknessSpec &defaultMargin);
 				// TODO: Get Set Reset DefaultMarginSource
+				
+				// TODO: Get, Set, virtual=0 Reset DefaultFramePadding
 
 				boost::qvm::vec<Geometry::Length, 3> GetArrangementSize(Widget *widget) const;
 			protected:
+				Container(Utils::Text::utf8 name);
+				
 				//virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 				//virtual void HandleThemeChanged() override;
 
@@ -137,7 +140,6 @@ namespace Unicorn::Xr::Widgets
 			private:
 				std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>> CreateDefaultDefaultPaddingSource();
 				std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>> CreateDefaultDefaultMarginSource();
-				std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>> CreateDefaultDefaultFramePaddingSource();
 
 				std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
 				bool mAllowUserArrangement;
@@ -146,8 +148,12 @@ namespace Unicorn::Xr::Widgets
 				mDefaultPaddingSource;
 				std::shared_ptr<Sources::WrapperSource<Layout::BoxThicknessSpec>>
 				mDefaultMarginSource;
+			
+			// TODO: Change back to private.
+			protected:
 				std::shared_ptr<Sources::WrapperSource<Layout::BoxThicknessSpec>>
 				mDefaultFramePaddingSource;
+			private:
 
 				boost::signals2::signal<void (Widget *)> mWidgetAdded;
 				boost::signals2::signal<void (Widget *)> mWidgetRemoved;

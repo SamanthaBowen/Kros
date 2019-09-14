@@ -48,6 +48,7 @@ namespace Unicorn::Xr::Sources
 	template <typename ThemeDefaultValueGetter>
 	inline ThemeDefaultSource<T>::ThemeDefaultSource(Entity *entity, ThemeDefaultValueGetter &&themeGetDefaultValue)
 	{
+		// TODO: Is this even necessary? By the time the entity is destroyed, won't the signals be destroyed as well?
 		mEntityDestroyedConnection =
 			entity->AddDestroyedHandler
 			(

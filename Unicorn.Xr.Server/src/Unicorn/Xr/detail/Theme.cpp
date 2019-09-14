@@ -1063,7 +1063,7 @@ BoxThicknessSpec Theme::GetMargin() const
 	return BoxThicknessSpec(0.0625*cm);
 }
 
-BoxThicknessSpec Theme::GetFramePadding() const
+BoxThicknessSpec Theme::GetFreeformContainerFramePadding() const
 {
 	BoxThicknessSpec padding(AxisMode::Logical);
 	
@@ -1071,6 +1071,24 @@ BoxThicknessSpec Theme::GetFramePadding() const
 	padding.PrimaryNext = 2*cm;
 	padding.SecondaryPrevious = 2*cm;
 	padding.SecondaryNext = 2*cm;
+	return padding;
+}
+
+BoxThicknessSpec Theme::GetHorizontalLinearContainerFramePadding() const
+{
+	// TODO: Semi-logical with known Horizontal and Vertical axises?
+	BoxThicknessSpec padding(AxisMode::Physical);
+	
+	padding.SecondaryNext = 2*cm;
+	return padding;
+}
+
+BoxThicknessSpec Theme::GetVerticalLinearContainerFramePadding() const
+{
+	// TODO: Semi-logical with known Horizontal and Vertical axises?
+	BoxThicknessSpec padding(AxisMode::Physical);
+	
+	padding.PrimaryPrevious = 2*cm;
 	return padding;
 }
 

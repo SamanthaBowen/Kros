@@ -3,6 +3,8 @@
 #include <stdexcept>
 #include <Unicorn/Utils/finally.hpp>
 
+#include "Unicorn/Xr/Sources/ThemeDefaultSource.hpp"
+
 using namespace std;
 
 using namespace boost::qvm;
@@ -12,7 +14,9 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Containers::detail;
@@ -55,6 +59,7 @@ GridContainer::GridContainer(utf8 name) :
 	mAlteringExistingSlices(false),
 	mAlteringPlacement(false)
 {
+	mDefaultFramePaddingSource->SetInnerSource(make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>(this, &Theme::GetVerticalLinearContainerFramePadding));
 }
 
 GridContainer::~GridContainer()

@@ -126,6 +126,9 @@ namespace Unicorn::Xr::Widgets::Features
 
 			template <typename URemoved, typename UAdded>
 			void Replace(const URemoved &removed, const UAdded &added, bool iteratorsInvalided);
+			
+			Geometry::BoxThickness GetEntriesTotalSpacing() const;
+			boost::qvm::vec<Geometry::Length, 3> GetEntriesPositionDelta() const;
 
 			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
@@ -135,8 +138,9 @@ namespace Unicorn::Xr::Widgets::Features
 			void HandleAttributeArrangementSizeChanged(TableAttribute<Iterator> *attribute, const Geometry::Size &oldSize, const Geometry::Size &newSize);
 			void HandleHeaderVisibleChanged(const std::optional<bool> &oldValue, const std::optional<bool> &newValue);
 
-			void UpdateEntrySizeSpecs(TableEntry<Iterator> *entry);
+			void UpdatePanelArrangement();
 			void UpdateAttributeSizeSpecs(TableAttribute<Iterator> *attribute);
+			void UpdateEntriesSizeSpecs();
 			void UpdateSizeSpecs();
 	};
 
@@ -228,7 +232,14 @@ namespace Unicorn::Xr::Widgets::Features
 				)
 			)
 		),
-		mHeader(mPrimaryPanel->AddWidgetUnowned(std::unique_ptr<detail::TableHeader<Iterator>>(new detail::TableHeader<Iterator>()), 0)),
+		mHeader
+		(
+			mPrimaryPanel->AddWidgetUnowned
+			(
+				std::unique_ptr<detail::TableHeader<Iterator>>(new detail::TableHeader<Iterator>()),
+				0
+			)
+		),
 		mHeaderVisibleSource(true)
 	{
 		SetAddCollectionChangedHandler(std::forward<AddCollectionChangedHandler>(addCollectionChangedHandler));
@@ -236,10 +247,23 @@ namespace Unicorn::Xr::Widgets::Features
 		mPrimaryPanelSizeSpecsChangedConnection = mPrimaryPanel->AddSizeSpecsChangedHandler([this](auto &&o, auto &&n) { UpdateSizeSpecs(); });
 
 		mEntriesPanel->SetAllowUserArrangement(true);
+		mEntriesPanel->AddDefaultMarginChangedHandler([this](auto o, auto n){ UpdatePanelArrangement(); });
+		mEntriesPanel->AddDefaultPaddingChangedHandler([this](auto o, auto n){ UpdatePanelArrangement(); });
+		mEntriesPanel->AddDefaultFramePaddingChangedHandler([this](auto o, auto n){ UpdatePanelArrangement(); });
 
 		mAttributesPanelSizeSpecsChangedConnection = mAttributesPanel->AddSizeSpecsChangedHandler([this](auto &&o, auto &&n) { UpdateSizeSpecs(); });
 		mAttributesPanel->SetAllowUserArrangement(true);
 
+		mHeader->mCellSizeSpecsChanged.connect
+		(
+			[this](auto &&attribute)
+			{
+				UpdateAttributeSizeSpecs(attribute);
+			}
+		);
+		
+		mHeaderVisibleSource.AddValueChangedHandler([this](auto o, auto n) { HandleHeaderVisibleChanged(o, n); });
+		
 		auto valueOpt = Feature<Collection>::TryGetValue();
 
 		if (valueOpt && Utils::is_notnull(*valueOpt))
@@ -264,7 +288,9 @@ namespace Unicorn::Xr::Widgets::Features
 		attribute->mIndex = index;
 		
 		mAttributesPanel->AddWidget(attribute, index);
-		mHeader->AddCell(attribute, attribute->mHeader.get());
+		
+		const auto headerCell = attribute->mHeader.get();
+		mHeader->AddCell(attribute, headerCell);
 		
 		mAttributes.emplace_back
 		(
@@ -387,15 +413,12 @@ namespace Unicorn::Xr::Widgets::Features
 		(
 			[this, entry](auto &&attribute)
 			{
-				UpdateEntrySizeSpecs(entry);
 				UpdateAttributeSizeSpecs(attribute);
 			}
 		);
 
 		for (auto &&attribute : mAttributes)
 			CreateEntryCell(entry, attribute.Attribute.get());
-
-		UpdateEntrySizeSpecs(entry);
 
 		return entry;
 	}
@@ -415,8 +438,9 @@ namespace Unicorn::Xr::Widgets::Features
 	void Table<Collection>::UpdateEntryCell(TableEntry<Iterator> *entry, TableAttribute<Iterator> *attribute)
 	{
 		const auto flow = Feature<Collection>::GetLayoutFlow();
+		
 		const auto attributeRelativePosition =
-			flow.Pd(attribute->GetPose().Position) * flow.GetPrimaryPhysicalDirection().GetUnitVec();
+			flow.Ps(mAttributesPanel->GetPosition()) + flow.Pd(attribute->GetPosition());
 		const auto entryThickness =
 			flow.Ss(entry->GetSize());
 		const auto attributeThickness =
@@ -424,9 +448,11 @@ namespace Unicorn::Xr::Widgets::Features
 
 		if (entry->mCellInfos.count(attribute))
 		{
-			const auto &cell = entry->mCellInfos.at(attribute).Widget;
-
-			cell->SetPosition(attributeRelativePosition);
+			const auto &cell = entry->mCellInfos.at(attribute).Cell;
+			
+			boost::qvm::vec<Geometry::Length, 3> cellPosition = boost::qvm::zero_vec<Geometry::Length, 3>();
+			flow.Ps(cellPosition) = attributeRelativePosition - flow.Ps(mEntriesPanel->GetPosition()) - flow.Ps(entry->GetPosition());
+			cell->SetPosition(cellPosition);
 
 			auto cellSize = cell->GetPreferredSize();
 			flow.Ps(cellSize) = attributeThickness;
@@ -439,16 +465,19 @@ namespace Unicorn::Xr::Widgets::Features
 	void Table<Collection>::UpdateHeaderCell(TableAttribute<Iterator> *attribute)
 	{
 		const auto flow = Feature<Collection>::GetLayoutFlow();
+		
 		const auto attributeRelativePosition =
-			flow.Pd(attribute->GetPose().Position) * flow.GetPrimaryPhysicalDirection().GetUnitVec();
+			flow.Ps(mAttributesPanel->GetPosition()) + flow.Pd(attribute->GetPosition());
 		const auto attributeThickness =
 			flow.Ps(mAttributesPanel->GetArrangementSize(attribute));
 
-		if (mHeader->mCells.count(attribute))
+		if (mHeader->mCellInfos.count(attribute))
 		{
-			const auto &cell = mHeader->mCells[attribute];
+			const auto cell = mHeader->mCellInfos.at(attribute).Cell;
 
-			cell->SetPosition(attributeRelativePosition);
+			boost::qvm::vec<Geometry::Length, 3> cellPosition = boost::qvm::zero_vec<Geometry::Length, 3>();
+			flow.Ps(cellPosition) = attributeRelativePosition - flow.Ps(mHeader->GetPosition());
+			cell->SetPosition(cellPosition);
 
 			auto cellSize = cell->GetPreferredSize();
 			flow.Ps(cellSize) = attributeThickness;
@@ -587,22 +616,14 @@ namespace Unicorn::Xr::Widgets::Features
 	void Table<Collection>::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
 	{
 		// TODO: Update stuff?
+		
+		UpdatePanelArrangement();
 	}
 
 	template <typename Collection>
 	void Table<Collection>::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize)
 	{
-		const auto attributesPanelDepth = Z(mAttributesPanel->GetPreferredSize());
-
-		boost::qvm::vec<Geometry::Length, 3> primaryPanelSize = XYZ(newSize);
-		Z(primaryPanelSize) -= attributesPanelDepth/2;
-		mPrimaryPanel->SetSize(primaryPanelSize);
-		mPrimaryPanel->SetPose(Pose(0, 0, (Z(newSize) - Z(mPrimaryPanel->GetSize()))/2));
-
-		boost::qvm::vec<Geometry::Length, 3> attributesPanelSize = XYZ(newSize);
-		Z(attributesPanelSize) = attributesPanelDepth;
-		mAttributesPanel->SetSize(attributesPanelSize);
-		mAttributesPanel->SetPose(Pose(0, 0, (-Z(newSize) + attributesPanelDepth)/2));
+		UpdatePanelArrangement();
 	}
 
 	template <typename Collection>
@@ -655,42 +676,57 @@ namespace Unicorn::Xr::Widgets::Features
 		{
 			if (*newValue)
 			{
-				if (!mPrimaryPanel->ContainsWidget(mHeader))
-					mPrimaryPanel->AddWidget(mHeader, 0, false);
+				if (!mPrimaryPanel->ContainsWidget(mHeader.get()))
+					mPrimaryPanel->AddWidget(mHeader.get(), 0);
 			}
 			else if (!*newValue)
-				mPrimaryPanel->RemoveWidget(mHeader);
+				mPrimaryPanel->RemoveWidget(mHeader.get());
+			
+			for (const auto &attribute : mAttributes)
+				UpdateAttributeSizeSpecs(attribute.Attribute.get());
 		}
+	}
+	
+	template <typename Collection>
+	Geometry::BoxThickness Table<Collection>::GetEntriesTotalSpacing() const
+	{
+		const auto flow = Widget::GetLayoutFlow();
+		
+		return mEntriesPanel->GetAllowUserArrangement() ?
+			(mEntriesPanel->GetDefaultMargin().Calculate(flow) + mEntriesPanel->GetDefaultPadding().Calculate(flow) + mEntriesPanel->GetDefaultFramePadding().Calculate(flow)) :
+			(mEntriesPanel->GetDefaultMargin().Calculate(flow) + mEntriesPanel->GetDefaultPadding().Calculate(flow));
+	}
+	
+	template <typename Collection>
+	boost::qvm::vec<Geometry::Length, 3> Table<Collection>::GetEntriesPositionDelta() const
+	{
+		return GetEntriesTotalSpacing().GetCenterDelta();
 	}
 
 	template <typename Collection>
-	void Table<Collection>::UpdateEntrySizeSpecs(TableEntry<Iterator> *entry)
+	void Table<Collection>::UpdatePanelArrangement()
 	{
-		constexpr auto infLength =
-			Geometry::Length::from_value(std::numeric_limits<double>::infinity());
-
-		const auto &flow = Feature<Collection>::GetLayoutFlow();
-
-		boost::qvm::vec<Geometry::Length, 3> minimumSize = boost::qvm::zero_vec<Geometry::Length, 3>();
-		boost::qvm::vec<Geometry::Length, 3> preferredSize = boost::qvm::zero_vec<Geometry::Length, 3>();
-
-		for (auto &&cellInfoAttributePair : entry->mCellInfos)
-		{
-			const auto &cell = cellInfoAttributePair.second.Widget;
-			const auto &cellMinimumSize = cell->GetMinimumSize();
-			const auto &cellPreferredSize = cell->GetPreferredSize();
-
-			flow.Ps(minimumSize) += flow.Ps(cellMinimumSize);
-			flow.Ps(preferredSize) += flow.Ps(preferredSize);
-			flow.Ss(minimumSize) = std::max(flow.Ss(minimumSize), flow.Ss(cellMinimumSize));
-			flow.Ss(preferredSize) = std::max(flow.Ss(preferredSize), flow.Ss(cellPreferredSize));
-			flow.Ts(minimumSize) = std::max(flow.Ts(minimumSize), flow.Ts(cellMinimumSize));
-			flow.Ts(preferredSize) = std::max(flow.Ts(preferredSize), flow.Ts(cellPreferredSize));
-		}
-
-		entry->SetSizeSpecs(SizeSpecs(minimumSize, preferredSize, { infLength, infLength, infLength }));
+		const auto size = Widget::GetSize();
+		
+		boost::qvm::vec<Geometry::Length, 3> attributesPanelSize = mAttributesPanel->GetPreferredSize();
+		const auto attributesPanelDepth = Z(attributesPanelSize);
+		
+		boost::qvm::vec<Geometry::Length, 3> attributesPanelPositionOffset;
+		XY(attributesPanelPositionOffset) = XY(GetEntriesPositionDelta())/2;
+		Z(attributesPanelPositionOffset) = (-Z(size) + attributesPanelDepth)/2;
+		
+		// TODO: If the Attributes Container has different margin and padding from Entries Container (which it does, this will probably be wrong.
+		XY(attributesPanelSize) -= XY(attributesPanelPositionOffset);
+		
+		boost::qvm::vec<Geometry::Length, 3> primaryPanelSize = size;
+		Z(primaryPanelSize) -= attributesPanelDepth/2;
+		mPrimaryPanel->SetSize(primaryPanelSize);
+		mPrimaryPanel->SetPose(Pose(0, 0, (Z(size) - Z(mPrimaryPanel->GetSize()))/2));
+		
+		mAttributesPanel->SetSize(attributesPanelSize);
+		mAttributesPanel->SetPose(attributesPanelPositionOffset);
 	}
-
+	
 	template <typename Collection>
 	void Table<Collection>::UpdateAttributeSizeSpecs(TableAttribute<Iterator> *attribute)
 	{
@@ -702,9 +738,9 @@ namespace Unicorn::Xr::Widgets::Features
 		boost::qvm::vec<Geometry::Length, 3> minimumSize = boost::qvm::zero_vec<Geometry::Length, 3>();
 		boost::qvm::vec<Geometry::Length, 3> preferredSize = boost::qvm::zero_vec<Geometry::Length, 3>();
 
-		for (auto &&entry : mEntries)
+		if (mPrimaryPanel->ContainsWidget(mHeader.get()))
 		{
-			const auto &cell = entry->mCellInfos.at(attribute).Widget;
+			const auto &cell = mHeader->mCellInfos.at(attribute).Cell;
 			const auto &cellMinimumSize = cell->GetMinimumSize();
 			const auto &cellPreferredSize = cell->GetPreferredSize();
 
@@ -712,6 +748,22 @@ namespace Unicorn::Xr::Widgets::Features
 			flow.Ps(preferredSize) = std::max(flow.Ps(preferredSize), flow.Ps(cellPreferredSize));
 			flow.Ss(minimumSize) += flow.Ss(cellMinimumSize);
 			flow.Ss(preferredSize) += flow.Ss(cellPreferredSize);
+			flow.Ts(minimumSize) = std::max(flow.Ts(minimumSize), flow.Ts(cellMinimumSize));
+			flow.Ts(preferredSize) = std::max(flow.Ts(preferredSize), flow.Ts(cellPreferredSize));
+		}
+		
+		for (auto &&entry : mEntries)
+		{
+			const auto &cell = entry->mCellInfos.at(attribute).Cell;
+			const auto &cellMinimumSize = cell->GetMinimumSize();
+			const auto &cellPreferredSize = cell->GetPreferredSize();
+
+			flow.Ps(minimumSize) = std::max(flow.Ps(minimumSize), flow.Ps(cellMinimumSize));
+			flow.Ps(preferredSize) = std::max(flow.Ps(preferredSize), flow.Ps(cellPreferredSize));
+			flow.Ss(minimumSize) += flow.Ss(cellMinimumSize);
+			flow.Ss(preferredSize) += flow.Ss(cellPreferredSize);
+			flow.Ts(minimumSize) = std::max(flow.Ts(minimumSize), flow.Ts(cellMinimumSize));
+			flow.Ts(preferredSize) = std::max(flow.Ts(preferredSize), flow.Ts(cellPreferredSize));
 		}
 
 		attribute->SetSizeSpecs(SizeSpecs(minimumSize, preferredSize, { infLength, infLength, infLength }));
@@ -720,14 +772,16 @@ namespace Unicorn::Xr::Widgets::Features
 	template <typename Collection>
 	void Table<Collection>::UpdateSizeSpecs()
 	{
+		const auto entriesSizeDelta = GetEntriesTotalSpacing().GetSizeDelta();
+		
 		SizeSpecs sizeSpecs;
 
 		{
 			const auto primaryMinimumSize = mPrimaryPanel->GetMinimumSize();
 			const auto attributesMinimumSize = mAttributesPanel->GetMinimumSize();
 			Geometry::Size minimumSize;
-			X(minimumSize) = std::max(X(primaryMinimumSize), X(attributesMinimumSize));
-			Y(minimumSize) = std::max(Y(primaryMinimumSize), Y(attributesMinimumSize));
+			X(minimumSize) = std::max(X(primaryMinimumSize), X(attributesMinimumSize) + X(entriesSizeDelta));
+			Y(minimumSize) = std::max(Y(primaryMinimumSize), Y(attributesMinimumSize) + Y(entriesSizeDelta));
 			Z(minimumSize) =
 				std::max
 				(
@@ -742,8 +796,8 @@ namespace Unicorn::Xr::Widgets::Features
 			const auto primaryPreferredSize = mPrimaryPanel->GetPreferredSize();
 			const auto attributesPreferredSize = mAttributesPanel->GetPreferredSize();
 			Geometry::Size preferredSize;
-			X(preferredSize) = std::max(X(primaryPreferredSize), X(attributesPreferredSize));
-			Y(preferredSize) = std::max(Y(primaryPreferredSize), Y(attributesPreferredSize));
+			X(preferredSize) = std::max(X(primaryPreferredSize), X(attributesPreferredSize) + X(entriesSizeDelta));
+			Y(preferredSize) = std::max(Y(primaryPreferredSize), Y(attributesPreferredSize) + Y(entriesSizeDelta));
 			Z(preferredSize) =
 				std::max
 				(

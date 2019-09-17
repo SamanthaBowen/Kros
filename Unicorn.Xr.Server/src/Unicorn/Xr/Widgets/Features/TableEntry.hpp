@@ -31,12 +31,12 @@ namespace Unicorn::Xr::Widgets::Features
 
 			struct CellInfo
 			{
-				std::unique_ptr<Widget> Widget;
+				std::unique_ptr<Widget> Cell;
 				boost::signals2::scoped_connection SizeSpecsChangedConnection;
 
 				CellInfo
 				(
-					std::unique_ptr<class Widget> &&widget,
+					std::unique_ptr<Widget> &&cell,
 					boost::signals2::scoped_connection sizeSpecsChangedConnection
 				);
 			};
@@ -53,16 +53,16 @@ namespace Unicorn::Xr::Widgets::Features
 			void AddCell(TableAttribute<Iterator> *attribute, std::unique_ptr<Widget> &&cell);
 			void RemoveCell(TableAttribute<Iterator> *attribute);
 
-			void SetSizeSpecs(const SizeSpecs &sizeSpecs);
+			void HandleCellSizeSpecsChanged(TableAttribute<Iterator> *attribute);
 	};
 
 	template <typename Iterator>
 	inline TableEntry<Iterator>::CellInfo::CellInfo
 	(
-		std::unique_ptr<class Widget> &&widget,
+		std::unique_ptr<Widget> &&cell,
 		boost::signals2::scoped_connection sizeSpecsChangedConnection
 	) :
-		Widget(std::move(widget)),
+		Cell(std::move(cell)),
 		SizeSpecsChangedConnection(std::move(sizeSpecsChangedConnection))
 	{
 	}
@@ -104,17 +104,14 @@ namespace Unicorn::Xr::Widgets::Features
 				std::move(cell),
 				cellRaw->AddSizeSpecsChangedHandler
 				(
-					[this, attribute](auto &&, auto &&)
-					{
-						mCellSizeSpecsChanged(attribute);
-					}
+					[this, attribute](auto &&, auto &&) { HandleCellSizeSpecsChanged(attribute); }
 				)
 			)
 		);
 	}
 
 	template <typename Iterator>
-	void TableEntry<Iterator>::RemoveCell(TableAttribute<Iterator> *attribute)
+	inline void TableEntry<Iterator>::RemoveCell(TableAttribute<Iterator> *attribute)
 	{
 		if (mCellInfos.count(attribute))
 		{
@@ -126,9 +123,33 @@ namespace Unicorn::Xr::Widgets::Features
 	}
 
 	template <typename Iterator>
-	void TableEntry<Iterator>::SetSizeSpecs(const SizeSpecs &sizeSpecs)
+	inline void TableEntry<Iterator>::HandleCellSizeSpecsChanged(TableAttribute<Iterator> *attribute)
 	{
-		Widget::SetSizeSpecs(sizeSpecs);
+		constexpr auto infLength =
+			Geometry::Length::from_value(std::numeric_limits<double>::infinity());
+
+		const auto &flow = Widget::GetLayoutFlow();
+
+		boost::qvm::vec<Geometry::Length, 3> minimumSize = boost::qvm::zero_vec<Geometry::Length, 3>();
+		boost::qvm::vec<Geometry::Length, 3> preferredSize = boost::qvm::zero_vec<Geometry::Length, 3>();
+		
+		for (const auto &attrCellInfoPair : mCellInfos)
+		{
+			const auto &cell = attrCellInfoPair.second.Cell;
+			const auto &cellMinimumSize = cell->GetMinimumSize();
+			const auto &cellPreferredSize = cell->GetPreferredSize();
+			
+			flow.Ps(minimumSize) += flow.Ps(cellMinimumSize);
+			flow.Ps(preferredSize) += flow.Ps(preferredSize);
+			flow.Ss(minimumSize) = std::max(flow.Ss(minimumSize), flow.Ss(cellMinimumSize));
+			flow.Ss(preferredSize) = std::max(flow.Ss(preferredSize), flow.Ss(cellPreferredSize));
+			flow.Ts(minimumSize) = std::max(flow.Ts(minimumSize), flow.Ts(cellMinimumSize));
+			flow.Ts(preferredSize) = std::max(flow.Ts(preferredSize), flow.Ts(cellPreferredSize));
+		}
+		
+		Widget::SetSizeSpecs(SizeSpecs(minimumSize, preferredSize, { infLength, infLength, infLength }));
+		
+		mCellSizeSpecsChanged(attribute);
 	}
 }
 

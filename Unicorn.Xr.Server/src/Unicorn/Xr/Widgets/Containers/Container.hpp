@@ -80,15 +80,29 @@ namespace Unicorn::Xr::Widgets
 				*/
 				void SetAllowUserArrangement(bool allowUserArrangement);
 
-				Layout::BoxThicknessSpec GetDefaultPadding() const;
-				void SetDefaultPadding(const Layout::BoxThicknessSpec &defaultPadding);
-				// TODO: Get Set Reset DefaultPaddingSource
-				
 				Layout::BoxThicknessSpec GetDefaultMargin() const;
 				void SetDefaultMargin(const Layout::BoxThicknessSpec &defaultMargin);
+				
+				template <typename Handler>
+				boost::signals2::connection AddDefaultMarginChangedHandler(Handler &&handler);
+				
 				// TODO: Get Set Reset DefaultMarginSource
 				
-				// TODO: Get, Set, virtual=0 Reset DefaultFramePadding
+				Layout::BoxThicknessSpec GetDefaultPadding() const;
+				void SetDefaultPadding(const Layout::BoxThicknessSpec &defaultPadding);
+				
+				template <typename Handler>
+				boost::signals2::connection AddDefaultPaddingChangedHandler(Handler &&handler);
+				
+				// TODO: Get Set Reset DefaultPaddingSource
+				
+				Layout::BoxThicknessSpec GetDefaultFramePadding() const;
+				// TODO: SetDefaultFramePadding
+				
+				template <typename Handler>
+				boost::signals2::connection AddDefaultFramePaddingChangedHandler(Handler &&handler);
+				
+				// TODO: Get, Set, virtual=0 Reset DefaultFramePaddingSource
 
 				boost::qvm::vec<Geometry::Length, 3> GetArrangementSize(Widget *widget) const;
 			protected:
@@ -179,7 +193,25 @@ namespace Unicorn::Xr::Widgets
 				void OnCompartmentIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized);
 				void OnCompartmentGrabbedChanged(Widget *widget, bool grabbed);
 		};
-
+		
+		template <typename Handler>
+		inline boost::signals2::connection Container::AddDefaultMarginChangedHandler(Handler &&handler)
+		{
+			return mDefaultMarginSource->AddValueChangedHandler(std::forward<Handler>(handler));
+		}
+		
+		template <typename Handler>
+		inline boost::signals2::connection Container::AddDefaultPaddingChangedHandler(Handler &&handler)
+		{
+			return mDefaultPaddingSource->AddValueChangedHandler(std::forward<Handler>(handler));
+		}
+		
+		template <typename Handler>
+		inline boost::signals2::connection Container::AddDefaultFramePaddingChangedHandler(Handler &&handler)
+		{
+			return mDefaultFramePaddingSource->AddValueChangedHandler(std::forward<Handler>(handler));
+		}
+		
 		inline void Container::RemoveWidget(const std::shared_ptr<Widget> &widget)
 		{
 			RemoveWidget(widget.get());

@@ -199,7 +199,7 @@ vec<Length, 3> Compartment::GetInnerPositionDelta() const
 	if (GetFrameVisible())
 		centerDelta += GetFramePadding().Calculate(flow).GetCenterDelta();
 	
-	return GetOrientation() * centerDelta/2;
+	return GetOrientation() * centerDelta;
 }
 
 vec<Length, 3> Compartment::GetSizeDelta() const
@@ -572,9 +572,9 @@ void Compartment::UpdateSizeSpecs()
 
 void Compartment::UpdateMarginAndPadding()
 {
-	const auto innerOldPose = mInner->GetPose();
+	const auto pose = GetPose();
 	
-	mInner->SetPoseInternal(Pose(innerOldPose.Position + GetInnerPositionDelta(), innerOldPose.Orientation));
+	mInner->SetPoseInternal(Pose(pose.Position + GetInnerPositionDelta(), pose.Orientation));
 	
 	UpdateSize();
 	UpdateSizeSpecs();

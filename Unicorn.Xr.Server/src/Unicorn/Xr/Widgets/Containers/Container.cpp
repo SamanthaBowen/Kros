@@ -114,6 +114,16 @@ void Container::SetAllowUserArrangement(bool allowUserArrangement)
 		UpdateCompartment(pair.first, pair.second.Compartment.get());
 }
 
+Layout::BoxThicknessSpec Container::GetDefaultMargin() const
+{
+	return mDefaultMarginSource->GetValue();
+}
+
+void Container::SetDefaultMargin(const Layout::BoxThicknessSpec &defaultMargin)
+{
+	mDefaultMarginSource->SetValue(defaultMargin);
+}
+
 Layout::BoxThicknessSpec Container::GetDefaultPadding() const
 {
 	return mDefaultPaddingSource->GetValue();
@@ -124,14 +134,9 @@ void Container::SetDefaultPadding(const Layout::BoxThicknessSpec &defaultPadding
 	mDefaultPaddingSource->SetValue(defaultPadding);
 }
 
-Layout::BoxThicknessSpec Container::GetDefaultMargin() const
+Layout::BoxThicknessSpec Container::GetDefaultFramePadding() const
 {
-	return mDefaultMarginSource->GetValue();
-}
-
-void Container::SetDefaultMargin(const Layout::BoxThicknessSpec &defaultMargin)
-{
-	mDefaultMarginSource->SetValue(defaultMargin);
+	return mDefaultFramePaddingSource->GetValue();
 }
 
 Compartment *Container::GetCompartment(Widget *widget)
@@ -184,7 +189,7 @@ void Container::SetArrangementBox(Widget *widget, const vec<Length, 3> &position
 
 void Container::SetArrangementPose(Widget *widget, const Pose &pose)
 {
-	widget->SetPoseInternal(pose);
+	widget->SetPoseInternal(Pose(pose.Position + GetCompartment(widget)->GetInnerPositionDelta(), pose.Orientation));
 }
 
 void Container::SetArrangementSize(Widget *widget, const vec<Length, 3> &size)

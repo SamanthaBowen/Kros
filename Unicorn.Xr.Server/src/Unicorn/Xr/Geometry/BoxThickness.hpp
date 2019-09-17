@@ -16,6 +16,8 @@ namespace Unicorn::Xr::Geometry
 		BoxThickness();
 		explicit BoxThickness(const boost::qvm::vec<std::pair<Length, Length>, 3> &values);
 		
+		BoxThickness operator +(const BoxThickness &rhs) const;
+		
 		boost::qvm::vec<Length, 3> GetCenterDelta() const;
 		boost::qvm::vec<Length, 3> GetSizeDelta() const;
 	};
@@ -36,6 +38,20 @@ namespace Unicorn::Xr::Geometry
 	inline BoxThickness::BoxThickness(const boost::qvm::vec<std::pair<Length, Length>, 3> &values) :
 		Values(values)
 	{
+	}
+	
+	inline BoxThickness BoxThickness::operator +(const BoxThickness &rhs) const
+	{
+		return
+			BoxThickness
+			(
+				boost::qvm::vec<std::pair<Length, Length>, 3>
+				{
+					std::pair<Length, Length> { X(Values).first + X(rhs.Values).first, X(Values).second + X(rhs.Values).second },
+					std::pair<Length, Length> { Y(Values).first + Y(rhs.Values).first, Y(Values).second + Y(rhs.Values).second },
+					std::pair<Length, Length> { Z(Values).first + Z(rhs.Values).first, Z(Values).second + Z(rhs.Values).second }
+				}
+			);
 	}
 	
 	inline boost::qvm::vec<Length, 3> BoxThickness::GetCenterDelta() const

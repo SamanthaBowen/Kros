@@ -382,7 +382,7 @@ void Widget::HandlePushEnded(const shared_ptr<Push> &push)
 {
 }
 
-void Widget::SetDebugSizeBoxVisible(bool debugSizeBoxVisible)
+void Widget::SetIsDebugSizeBoxVisible(bool debugSizeBoxVisible)
 {
 	if (debugSizeBoxVisible)
 	{

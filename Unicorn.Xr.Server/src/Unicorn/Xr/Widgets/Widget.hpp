@@ -139,7 +139,7 @@ namespace Unicorn::Xr
 				template <typename Func>
 				void RemoveUntargetedByGestureHandler(Func &&func) { mUntargetedByGesture.disconnect(func); }
 
-				void SetDebugSizeBoxVisible(bool debugSizeBoxVisible);
+				void SetIsDebugSizeBoxVisible(bool debugSizeBoxVisible);
 			protected:
 				void SetSizeSpecs(const SizeSpecs &sizeSpecs);
 				void SetMinimumSize(const boost::qvm::vec<Geometry::Length, 3> &minimumSize);

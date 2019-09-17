@@ -519,7 +519,7 @@ namespace
 		}
 		mo->end();
 
-		return mo->convertToMesh("Unicorn_Xr_" + name);
+		return mo->convertToMesh("Unicorn_Xr_" + name, Theme::ResourceGroupName);
 	}
 
 	MeshPtr GenerateIsoscelesTriangularPrismMesh(MaterialPtr mat)
@@ -607,7 +607,7 @@ namespace
 		}
 		mo->end();
 
-		return mo->convertToMesh("Unicorn_Xr_IsoscelesTriangularPrism");
+		return mo->convertToMesh("Unicorn_Xr_IsoscelesTriangularPrism", Theme::ResourceGroupName);
 	}
 
 	MeshPtr GenerateInsideOutCubeMesh(string name, bool hasFront, MaterialPtr mat)
@@ -714,7 +714,7 @@ namespace
 		}
 		mo->end();
 
-		return mo->convertToMesh("Unicorn_Xr_" + name);
+		return mo->convertToMesh("Unicorn_Xr_" + name, Theme::ResourceGroupName);
 	}
 
 	MeshPtr GenerateWireCubeMesh(MaterialPtr mat)
@@ -860,7 +860,7 @@ namespace
 		}
 		mo->end();
 
-		return mo->convertToMesh("Unicorn_Xr_WireCube");
+		return mo->convertToMesh("Unicorn_Xr_WireCube", Theme::ResourceGroupName);
 	}
 
 	MeshPtr GeneratePlaneMesh(MaterialPtr mat)
@@ -899,7 +899,7 @@ namespace
 		}
 		mo->end();
 
-		return mo->convertToMesh("Unicorn_Xr_Plane");
+		return mo->convertToMesh("Unicorn_Xr_Plane", Theme::ResourceGroupName);
 	}
 
 	MeshPtr GenerateOneSidedPlaneMesh(MaterialPtr mat)
@@ -934,7 +934,7 @@ namespace
 		}
 		mo->end();
 
-		return mo->convertToMesh("Unicorn_Xr_PlaneOneSided");
+		return mo->convertToMesh("Unicorn_Xr_PlaneOneSided", Theme::ResourceGroupName);
 	}
 
 	MeshPtr GeneratePlaneCanvasMesh(MaterialPtr mat)
@@ -973,7 +973,7 @@ namespace
 		}
 		mo->end();
 
-		return mo->convertToMesh("Unicorn_Xr_PlaneCanvas");
+		return mo->convertToMesh("Unicorn_Xr_PlaneCanvas", Theme::ResourceGroupName);
 	}
 }
 

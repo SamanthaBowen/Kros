@@ -25,8 +25,6 @@ bool FramePiece::GetGrabTargetable() const
 
 void FramePiece::HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched)
 {
-	SetIsDebugSizeBoxVisible(newIsTouched);
-	
 	return mIsTouchedChanged(oldIsTouched, newIsTouched);
 }
 

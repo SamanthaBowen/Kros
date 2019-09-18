@@ -150,6 +150,7 @@ namespace Unicorn::Xr
 				void SetPreferredSize(Geometry::Length preferredWidth, Geometry::Length preferredHeight, Geometry::Length preferredDepth);
 
 				bool GetIsBeingTouched() const;
+				bool GetIsBeingGrabbed() const;
 				void SetGestureBoundingBox(const Geometry::Box &gestureBoundingBox);
 				void SetGestureBoundingBox(const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size);
 
@@ -168,6 +169,7 @@ namespace Unicorn::Xr
 				virtual void HandlePointingStarted();
 				virtual void HandlePointingEnded();
 				virtual void HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched) {}
+				virtual void HandleIsBeingGrabbedChanged(bool oldIsTouched, bool newIsTouched) {}
 				virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch);
 				virtual void HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch);
 				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab);
@@ -211,6 +213,7 @@ namespace Unicorn::Xr
 				std::unordered_set<std::shared_ptr<const Gestures::Gesture>> mTargetingGestures;
 				int mPointingCount;
 				int mTouchCount;
+				int mGrabCount;
 
 				std::unique_ptr<Xr::detail::Parts::WireCube> mDebugSizeBox;
 

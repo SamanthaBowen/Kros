@@ -51,7 +51,8 @@ Widget::Widget(utf8 &&name) :
 	mSizeMaximum({ inf*m, inf*m, inf*m }),
 	mIsAutoSized(true),
 	mPointingCount(0),
-	mTouchCount(0)
+	mTouchCount(0),
+	mGrabCount(0)
 {
 	Entity::SetGestureBoundingBox(Box(Pose(), mSize));
 
@@ -291,6 +292,11 @@ bool Widget::GetIsBeingTouched() const
 	return mTouchCount > 0;
 }
 
+bool Widget::GetIsBeingGrabbed() const
+{
+	return mGrabCount > 0;
+}
+
 void Widget::SetGestureBoundingBox(const Box &gestureBoundingBox)
 {
 	if (!Box(Pose(), mSize).Contains(gestureBoundingBox))
@@ -326,7 +332,12 @@ void Widget::OnTargetedByGesture(shared_ptr<Gesture> gesture)
 			HandleTouchStarted(touch);
 		}
 		else if (const auto &grab = dynamic_pointer_cast<Grab>(gesture))
+		{
+			if (++mGrabCount == 1)
+				HandleIsBeingGrabbedChanged(false, true);
+			
 			HandleGrabStarted(grab);
+		}
 		else if (const auto &push = dynamic_pointer_cast<Push>(gesture))
 			HandlePushStarted(push);
 	}
@@ -352,7 +363,12 @@ void Widget::OnUntargetedByGesture(shared_ptr<Gesture> gesture)
 			HandleTouchEnded(touch);
 		}
 		else if (const auto &grab = dynamic_pointer_cast<Grab>(gesture))
+		{
+			if (--mGrabCount == 0)
+				HandleIsBeingGrabbedChanged(true, false);
+			
 			HandleGrabEnded(grab);
+		}
 		else if (const auto &push = dynamic_pointer_cast<Push>(gesture))
 			HandlePushEnded(push);
 	}

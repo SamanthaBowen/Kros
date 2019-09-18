@@ -58,9 +58,8 @@ void Face::HandleThemeChanged()
 	UpdateModel();
 }
 
-void Face::HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched)
+void Face::HandleIsBeingGrabbedChanged(bool oldIsGrabbed, bool newIsGrabbed)
 {
-	FramePiece::HandleIsBeingTouchedChanged(oldIsTouched, newIsTouched);
 	UpdateHighlighted();
 }
 
@@ -135,7 +134,7 @@ void Face::UpdateParts()
 
 void Face::UpdateHighlighted()
 {
-	if (mIsHighlightedSpecified or (mMode == Mode::Solid and GetIsBeingTouched()))
+	if (mIsHighlightedSpecified or (mMode == Mode::Solid and GetIsBeingGrabbed()))
 	{
 		//mPlane->SetMaterial(Material::Highlighted);
 		mInner->SetMaterial(Material::Highlighted);

@@ -28,7 +28,7 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 			void SetWidthAndHeight(const boost::qvm::vec<Geometry::Length, 2> &widthAndHeight);
 			void SetWidthAndHeight(Geometry::Length width, Geometry::Length height);
 		protected:
-			virtual void HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched) override;
+			virtual void HandleIsBeingGrabbedChanged(bool oldIsGrabbed, bool newIsGrabbed) override;
 		private:
 			struct
 			{

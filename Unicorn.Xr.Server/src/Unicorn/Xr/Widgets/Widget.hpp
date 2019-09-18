@@ -150,6 +150,8 @@ namespace Unicorn::Xr
 				void SetPreferredSize(Geometry::Length preferredWidth, Geometry::Length preferredHeight, Geometry::Length preferredDepth);
 
 				bool GetIsBeingTouched() const;
+				void SetGestureBoundingBox(const Geometry::Box &gestureBoundingBox);
+				void SetGestureBoundingBox(const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size);
 
 				virtual void HandleSizeChanged
 				(
@@ -312,6 +314,15 @@ namespace Unicorn::Xr
 		inline void Widget::SetPreferredSize(Geometry::Length preferredWidth, Geometry::Length preferredHeight, Geometry::Length preferredDepth)
 		{
 			SetPreferredSize({ preferredWidth, preferredHeight, preferredDepth });
+		}
+		
+		inline void Widget::SetGestureBoundingBox
+		(
+			const Pose &pose,
+			const boost::qvm::vec<Geometry::Length, 3> &size
+		)
+		{
+			SetGestureBoundingBox(Geometry::Box(pose, size));
 		}
 	}
 }

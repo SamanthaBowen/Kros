@@ -53,7 +53,7 @@ Widget::Widget(utf8 &&name) :
 	mPointingCount(0),
 	mTouchCount(0)
 {
-	SetGestureBoundingBox(Box(Pose(), mSize));
+	Entity::SetGestureBoundingBox(Box(Pose(), mSize));
 
 	mParentChangedConnection =
 		AddParentChangedHandler
@@ -161,7 +161,7 @@ void Widget::SetSizeInternal(const vec<Length, 3> &size)
 	Y(mSize) = clamp(Y(mSize), Y(mSizeMinimum), Y(mSizeMaximum));
 	Z(mSize) = clamp(Z(mSize), Z(mSizeMinimum), Z(mSizeMaximum));
 
-	SetGestureBoundingBox(Box(Pose(), mSize));
+	Entity::SetGestureBoundingBox(Box(Pose(), mSize));
 
 	if (mDebugSizeBox)
 		mDebugSizeBox->SetSize(mSize);
@@ -289,6 +289,14 @@ void Widget::SetSpecifiedLayoutFlow(optional<Layout::Flow> layoutFlow)
 bool Widget::GetIsBeingTouched() const
 {
 	return mTouchCount > 0;
+}
+
+void Widget::SetGestureBoundingBox(const Box &gestureBoundingBox)
+{
+	if (!Box(Pose(), mSize).Contains(gestureBoundingBox))
+		throw invalid_argument("Custom Gesture Bounding Box must not exceed Widget size box.");
+	
+	Entity::SetGestureBoundingBox(gestureBoundingBox);
 }
 
 void Widget::UpdateAutoSize()

@@ -19,6 +19,7 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 		public:
 			Edge(Axis axis, boost::qvm::vec<bool, 2> position);
 
+			virtual Mode GetMode() const override;
 			virtual void SetMode(Mode mode) override;
 			void SetIsHighlighted(bool isHighlighted);
 

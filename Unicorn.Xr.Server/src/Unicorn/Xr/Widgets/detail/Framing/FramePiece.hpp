@@ -18,6 +18,7 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 
 			FramePiece(Utils::Text::utf8 name);
 
+			virtual Mode GetMode() const = 0;
 			virtual void SetMode(Mode mode) = 0;
 
 			virtual bool GetTouchTargetable() const override;

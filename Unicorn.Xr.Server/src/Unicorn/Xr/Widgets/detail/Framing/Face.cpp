@@ -23,6 +23,11 @@ Face::Face(Axis axis, bool position) :
 {
 }
 
+FramePiece::Mode Face::GetMode() const
+{
+	return mMode;
+}
+
 void Face::SetMode(Mode mode)
 {
 	mMode = mode;
@@ -42,7 +47,9 @@ vec<Length, 2> Face::GetWidthAndHeight() const
 
 void Face::SetWidthAndHeight(const vec<Length, 2> &widthAndHeight)
 {
-	SetSize({X(widthAndHeight), Y(widthAndHeight), Z(GetSize())});
+	const auto thickness = max(2 * GetTheme()->GetFrameFaceInnerThickness(), 2 * GetTheme()->GetFrameFaceOuterThickness());
+	
+	SetSize(X(widthAndHeight), Y(widthAndHeight), thickness);
 	UpdateParts();
 }
 
@@ -93,6 +100,8 @@ void Face::UpdateModel()
 
 void Face::UpdateParts()
 {
+	constexpr auto zeroLength = Length::from_value(0);
+	
 	Length innerThickness;
 	Length outerThickness;
 	
@@ -114,10 +123,14 @@ void Face::UpdateParts()
 	mInner->SetSize(X(size), Y(size), innerThickness);
 	mOuter->SetSize(X(size), Y(size), outerThickness);
 	
-	const auto zeroLength = Length::from_value(0);
-	
 	mInner->SetPosition(zeroLength, zeroLength, innerThickness/2);
 	mOuter->SetPosition(zeroLength, zeroLength, -outerThickness/2);
+	
+	SetGestureBoundingBox
+	(
+		Pose(zeroLength, zeroLength, (innerThickness - outerThickness)/2),
+		{ X(size), Y(size), innerThickness + outerThickness }
+	);
 }
 
 void Face::UpdateHighlighted()

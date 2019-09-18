@@ -20,6 +20,7 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 		public:
 			Face(Axis axis, bool position);
 
+			virtual Mode GetMode() const override;
 			virtual void SetMode(Mode mode) override;
 			void SetIsHighlighted(bool isHighlighted);
 

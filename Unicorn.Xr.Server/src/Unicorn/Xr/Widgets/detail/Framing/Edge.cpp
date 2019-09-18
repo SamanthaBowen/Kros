@@ -21,6 +21,11 @@ Edge::Edge(Axis axis, vec<bool, 2> position) :
 {
 }
 
+FramePiece::Mode Edge::GetMode() const
+{
+	return mMode;
+}
+
 void Edge::SetMode(Mode mode)
 {
 	mMode = mode;

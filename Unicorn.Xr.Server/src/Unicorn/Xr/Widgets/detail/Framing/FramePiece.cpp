@@ -15,16 +15,18 @@ FramePiece::FramePiece(utf8 name) :
 
 bool FramePiece::GetTouchTargetable() const
 {
-	return true;
+	return GetMode() != Mode::Invisible;
 }
 
 bool FramePiece::GetGrabTargetable() const
 {
-	return true;
+	return GetMode() == Mode::Solid;
 }
 
 void FramePiece::HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched)
 {
+	SetIsDebugSizeBoxVisible(newIsTouched);
+	
 	return mIsTouchedChanged(oldIsTouched, newIsTouched);
 }
 

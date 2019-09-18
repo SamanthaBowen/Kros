@@ -18,6 +18,7 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 		public:
 			Corner(boost::qvm::vec<bool, 3> position);
 
+			virtual Mode GetMode() const override;
 			virtual void SetMode(Mode mode) override;
 			void SetIsHighlighted(bool isHighlighted);
 		protected:

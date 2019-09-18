@@ -20,6 +20,11 @@ Corner::Corner(vec<bool, 3> position) :
 {
 }
 
+FramePiece::Mode Corner::GetMode() const
+{
+	return mMode;
+}
+
 void Corner::SetMode(Mode mode)
 {
 	mMode = mode;

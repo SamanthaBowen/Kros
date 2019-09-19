@@ -24,7 +24,11 @@ namespace Unicorn::Xr::Widgets
 			friend Features::ScalarSlider;
 
 			public:
-				SliderHandle(std::shared_ptr<Sources::Source<std::pair<double, double>>> boundsSource);
+				SliderHandle
+				(
+					std::shared_ptr<Sources::Source<std::pair<double, double>>> boundsSource,
+					Xr::detail::Material baseMaterial
+				);
 
 				virtual bool GetGrabTargetable() const override;
 
@@ -43,8 +47,9 @@ namespace Unicorn::Xr::Widgets
 			private:
 				boost::signals2::signal<void ()> mGrabDetached;
 
+				Xr::detail::Material mMaterialBase;
 				std::unique_ptr<Xr::detail::Parts::Cube> mCube;
-
+				
 				bool mIsEnabled;
 				Layout::Axis mAxis;
 				Geometry::Length mMinPa;

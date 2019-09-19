@@ -34,21 +34,21 @@ static const double cPaperAlpha = 1.0;
 
 namespace
 {
-	ColourValue GetRegularColor(int shade, double alpha)
-	{
-		shade += 3;
-		
-		const double brightenup = 1.0 - pow(0.5, shade);
-
-		//return ColourValue(brightenup, brightenup, 1.0, alpha);
-		return ColourValue(brightenup, brightenup, brightenup, alpha);
-	}
+	ColourValue cColorRegular = ColourValue(0.9, 0.9, 0.9);
+	ColourValue cColorAccent = ColourValue(0.25, 0.25, 1.0);
 	
-	ColourValue GetAccentColor(int shade, double alpha)
+	ColourValue GetShade(ColourValue base, int shade, double alpha)
 	{
-		const double brightenup = 1.0 - pow(0.5, shade);
-
-		return ColourValue(brightenup, brightenup, 1.0, alpha);
+		constexpr double shadeDelta = 0.125;
+		
+		return
+			ColourValue
+			(
+				clamp(base.r + shadeDelta * (shade - 0.5), 0.0, 1.0),
+				clamp(base.g + shadeDelta * (shade - 0.5), 0.0, 1.0),
+				clamp(base.b + shadeDelta * (shade - 0.5), 0.0, 1.0),
+				alpha
+			);
 	}
 }
 
@@ -192,12 +192,12 @@ namespace
 		);
 	}
 
-	MaterialPtr GenerateRegularMaterial(string_view name, ColourValue (*getColor)(int, double), int shadeOffset, double alpha)
+	MaterialPtr GenerateRegularMaterial(string_view name, ColourValue baseColor, int shadeOffset, double alpha)
 	{
 		const auto sqrt2 = sqrt(2.0);
 		
-		const auto shade0 = getColor(0 + shadeOffset, alpha);
-		const auto shade1 = getColor(1 + shadeOffset, alpha);
+		const auto shade0 = GetShade(baseColor, 0 + shadeOffset, alpha);
+		const auto shade1 = GetShade(baseColor, 1 + shadeOffset, alpha);
 		const auto shade0h = (2 - sqrt2)/2 * shade1 + sqrt2/2 * shade0;
 		const auto shade1h = sqrt2/2 * shade1 + (2 - sqrt2)/2 * shade0;
 
@@ -1012,12 +1012,12 @@ Theme::Theme(SceneManager *sceneManager)
 	mFont = GenerateFont();
 	mFontMaterial = GenerateFontMaterial(mFont);
 
-	mMaterialRegular = GenerateRegularMaterial("Regular", GetRegularColor, 0, cRegluarAlpha);
-	mMaterialHighlighted = GenerateRegularMaterial("Highlighted", GetRegularColor, 2, cRegluarAlpha);
-	mMaterialTranslucent = GenerateRegularMaterial("Translucent", GetRegularColor, 0, cTranslucentAlpha);
-	mMaterialAccent = GenerateRegularMaterial("Accent", GetAccentColor, 0, cRegluarAlpha);
-	mMaterialAccentHighlighted = GenerateRegularMaterial("Accent_Highlighted", GetAccentColor, 2, cRegluarAlpha);
-	mMaterialAccentTranslucent = GenerateRegularMaterial("Accent_Translucent", GetAccentColor, 0, cTranslucentAlpha);
+	mMaterialRegular = GenerateRegularMaterial("Regular", cColorRegular, 0, cRegluarAlpha);
+	mMaterialHighlighted = GenerateRegularMaterial("Highlighted", cColorRegular, 2, cRegluarAlpha);
+	mMaterialTranslucent = GenerateRegularMaterial("Translucent", cColorRegular, 0, cTranslucentAlpha);
+	mMaterialAccent = GenerateRegularMaterial("Accent", cColorAccent, 0, cRegluarAlpha);
+	mMaterialAccentHighlighted = GenerateRegularMaterial("Accent_Highlighted", cColorAccent, 2, cRegluarAlpha);
+	mMaterialAccentTranslucent = GenerateRegularMaterial("Accent_Translucent", cColorAccent, 0, cTranslucentAlpha);
 	mMaterialPaper = GeneratePaperMaterial();
 	mMaterialTest = GenerateTestMaterial();
 	mMaterialDanger = GenerateDangerMaterial();

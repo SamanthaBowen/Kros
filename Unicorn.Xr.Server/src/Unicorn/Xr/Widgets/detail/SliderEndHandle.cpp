@@ -8,6 +8,7 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets::detail;
@@ -17,7 +18,7 @@ SliderEndHandle::SliderEndHandle
 	shared_ptr<Source<double>> valueSource,
 	shared_ptr<Sources::Source<pair<double, double>>> boundsSource
 ) :
-	SliderHandle(move(boundsSource)),
+	SliderHandle(move(boundsSource), Material::Regular),
 	mWrapperSource(move(valueSource))
 {
 }

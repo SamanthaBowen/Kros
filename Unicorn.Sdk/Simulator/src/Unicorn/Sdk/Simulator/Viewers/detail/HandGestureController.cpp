@@ -283,7 +283,7 @@ void HandGestureController::InjectPinchInto
 	{
 		const auto thumbIpPos = thumbIpPose->Position;
 		const auto thumbDistalDir = NormalizedOrZero(thumbTipPose->Position - thumbIpPos);
-		const auto pinchZone = Sphere(thumbDistalMidPose->Position, 3*cm);
+		const auto pinchZone = Sphere(thumbDistalMidPose->Position, 2.75*cm);
 
 		array<FingerPinch, 4> fingerPinches;
 

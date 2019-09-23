@@ -24,6 +24,7 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
@@ -564,6 +565,12 @@ void Entity::SetGestureBoundingBox(const Box &box)
 
 	InvalidateAbsoluteGestureBoundingBoxCache();
 
+	if (mDebugGestureBox)
+	{
+		mDebugGestureBox->SetPose(mBoundingBoxGesture.Pose);
+		mDebugGestureBox->SetSize(mBoundingBoxGesture.Size);
+	}
+
 	mBoundingBoxGestureChanged(oldBox, mBoundingBoxGesture);
 }
 
@@ -613,6 +620,29 @@ bool Entity::GetGrabTargetable() const
 bool Entity::GetPushTargetable() const
 {
 	return false;
+}
+
+void Entity::SetIsDebugGestureBoxVisible(bool isDebugGestureBoxVisible)
+{
+	if (isDebugGestureBoxVisible)
+	{
+		if (!mDebugGestureBox)
+		{
+			mDebugGestureBox = make_unique<WireCube>(Material::Danger);
+			mDebugGestureBox->SetPose(mBoundingBoxGesture.Pose);
+			mDebugGestureBox->SetSize(mBoundingBoxGesture.Size);
+
+			AddChildUnowned(mDebugGestureBox);
+		}
+	}
+	else
+	{
+		if (mDebugGestureBox)
+		{
+			RemoveChild(mDebugGestureBox);
+			mDebugGestureBox = nullptr;
+		}
+	}
 }
 
 void Entity::OnTargetedByGesture(shared_ptr<Gesture> gesture)

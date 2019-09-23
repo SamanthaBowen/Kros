@@ -189,7 +189,7 @@ void Widget::SetSizeSpecs(const SizeSpecs &sizeSpecs)
 	vec<Length, 3> oldSizePreferred = exchange(mSizePreferred, sizeSpecs.Preferred);
 
 	//if (mDebugSizeBox)
-	//	mDebugSizeBox->SetScale(mSizePreferred);
+	//	mDebugSizeBox->SetSize(mSizePreferred);
 
 	// Update size.
 	if (mIsAutoSized && !GetContainer())
@@ -249,7 +249,7 @@ void Widget::SetPreferredSize(const vec<Length, 3> &preferredSize)
 	const auto oldSizePreferred = exchange(mSizePreferred, preferredSize);
 
 	//if (mDebugSizeBox)
-	//	mDebugSizeBox->SetScale(mSizePreferred);
+	//	mDebugSizeBox->SetSize(mSizePreferred);
 
 	UpdateAutoSize();
 

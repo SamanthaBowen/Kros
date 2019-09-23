@@ -50,6 +50,7 @@ namespace Unicorn::Xr
 		namespace Parts
 		{
 			class Proxy;
+			class WireCube;
 		}
 	}
 	
@@ -228,6 +229,8 @@ namespace Unicorn::Xr
 			virtual bool GetTouchTargetable() const;
 			virtual bool GetGrabTargetable() const;
 			virtual bool GetPushTargetable() const;
+			
+			void SetIsDebugGestureBoxVisible(bool isDebugGestureBoxVisible);
 		protected:
 			template <typename E>
 			E *AddChild(E *child)
@@ -379,6 +382,8 @@ namespace Unicorn::Xr
 			boost::signals2::signal<void ()> mThemeChanged;
 
 			Ogre::SceneNode *mSceneNode;
+
+			std::unique_ptr<Xr::detail::Parts::WireCube> mDebugGestureBox;
 
 			const Root *GetRoot() const;
 

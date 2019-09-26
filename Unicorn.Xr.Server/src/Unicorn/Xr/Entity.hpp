@@ -25,15 +25,21 @@ namespace Ogre
 }
 
 // TODO: Isolate from Ogre... somehow.
-namespace Unicorn::Sdk::Simulator::Viewers
+namespace Unicorn::Sdk::Simulator
 {
-	class ArCamera;
-	class SimulatorViewer;
-	class CalibrationTool;
-
-	namespace Openvr
+	// Use Xr::Light Entity instead of having Simulator use Ogre's Light.
+	class Cursor;
+	
+	namespace Viewers
 	{
-		class OpenvrRenderModel;
+		class ArCamera;
+		class SimulatorViewer;
+		class CalibrationTool;
+
+		namespace Openvr
+		{
+			class OpenvrRenderModel;
+		}
 	}
 }
 
@@ -109,6 +115,7 @@ namespace Unicorn::Xr
 		friend Widgets::Features::BasicTextFeature;
 
 		// TODO: Unfriend
+		friend Unicorn::Sdk::Simulator::Cursor;
 		friend Unicorn::Sdk::Simulator::Viewers::ArCamera;
 		friend Unicorn::Sdk::Simulator::Viewers::SimulatorViewer;
 		friend Unicorn::Sdk::Simulator::Viewers::CalibrationTool;

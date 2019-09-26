@@ -194,6 +194,8 @@ namespace
 
 	MaterialPtr GenerateRegularMaterial(string_view name, ColourValue baseColor, int shadeOffset, double alpha)
 	{
+		baseColor = ColourValue::Black;
+		
 		const auto sqrt2 = sqrt(2.0);
 		
 		const auto shade0 = GetShade(baseColor, 0 + shadeOffset, alpha);
@@ -227,20 +229,27 @@ namespace
 		MaterialPtr mat = matMan.create(move(materialName), Theme::ResourceGroupName);
 
 		Technique *t0 = mat->getTechnique(0);
+		
 		Pass *p0 = t0->getPass(0);
-
 		p0->setVertexProgram("Ads_v");
 		p0->setFragmentProgram("Ads_f");
-
 		// TODO: Threshold
 		if (alpha < 0.9375)
 		{
 			p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
 			p0->setDepthWriteEnabled(false);
 		}
-
 		auto texState = p0->createTextureUnitState(textureName);
 		texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+		
+		Pass *p1 = t0->createPass();
+		p1->setIteratePerLight(true);
+		p1->setSceneBlending(Ogre::SBT_ADD);
+		p1->setDiffuse(ColourValue(1.0, 1.0, 1.0));
+		p1->setSpecular(ColourValue(1.0, 1.0, 1.0));
+		p1->setShininess(64.0);
+		p1->setVertexProgram("Phong_v");
+		p1->setFragmentProgram("Phong_f");
 
 		return mat;
 	}
@@ -621,76 +630,76 @@ namespace
 
 			// X- Face
 			mo->position(-r, -r, -r);
-			mo->normal(-1, 0, 0);
+			mo->normal(1, 0, 0);
 			mo->textureCoord(GetUv(CubeFace::X0, false, false));
 			mo->position(-r, r, -r);
-			mo->normal(-1, 0, 0);
+			mo->normal(1, 0, 0);
 			mo->textureCoord(GetUv(CubeFace::X0, false, true));
 			mo->position(-r, r, r);
-			mo->normal(-1, 0, 0);
+			mo->normal(1, 0, 0);
 			mo->textureCoord(GetUv(CubeFace::X0, true, true));
 			mo->position(-r, -r, r);
-			mo->normal(-1, 0, 0);
+			mo->normal(1, 0, 0);
 			mo->textureCoord(GetUv(CubeFace::X0, true, false));
 			mo->quad(0, 1, 2, 3);
 
 			// X+ Face
 			mo->position(r, -r, r);
-			mo->normal(1, 0, 0);
+			mo->normal(-1, 0, 0);
 			mo->textureCoord(GetUv(CubeFace::X1, false, false));
 			mo->position(r, r, r);
-			mo->normal(1, 0, 0);
+			mo->normal(-1, 0, 0);
 			mo->textureCoord(GetUv(CubeFace::X1, false, true));
 			mo->position(r, r, -r);
-			mo->normal(1, 0, 0);
+			mo->normal(-1, 0, 0);
 			mo->textureCoord(GetUv(CubeFace::X1, true, true));
 			mo->position(r, -r, -r);
-			mo->normal(1, 0, 0);
+			mo->normal(-1, 0, 0);
 			mo->textureCoord(GetUv(CubeFace::X1, true, false));
 			mo->quad(4, 5, 6, 7);
 
 			// Y- Face
 			mo->position(-r, -r, -r);
-			mo->normal(0, -1, 0);
+			mo->normal(0, 1, 0);
 			mo->textureCoord(GetUv(CubeFace::Y0, false, false));
 			mo->position(-r, -r, r);
-			mo->normal(0, -1, 0);
+			mo->normal(0, 1, 0);
 			mo->textureCoord(GetUv(CubeFace::Y0, false, true));
 			mo->position(r, -r, r);
-			mo->normal(0, -1, 0);
+			mo->normal(0, 1, 0);
 			mo->textureCoord(GetUv(CubeFace::Y0, true, true));
 			mo->position(r, -r, -r);
-			mo->normal(0, -1, 0);
+			mo->normal(0, 1, 0);
 			mo->textureCoord(GetUv(CubeFace::Y0, true, false));
 			mo->quad(8, 9, 10, 11);
 
 			// Y+ Face
 			mo->position(-r, r, r);
-			mo->normal(0, 1, 0);
+			mo->normal(0, -1, 0);
 			mo->textureCoord(GetUv(CubeFace::Y1, false, false));
 			mo->position(-r, r, -r);
-			mo->normal(0, 1, 0);
+			mo->normal(0, -1, 0);
 			mo->textureCoord(GetUv(CubeFace::Y1, false, true));
 			mo->position(r, r, -r);
-			mo->normal(0, 1, 0);
+			mo->normal(0, -1, 0);
 			mo->textureCoord(GetUv(CubeFace::Y1, true, true));
 			mo->position(r, r, r);
-			mo->normal(0, 1, 0);
+			mo->normal(0, -1, 0);
 			mo->textureCoord(GetUv(CubeFace::Y1, true, false));
 			mo->quad(12, 13, 14, 15);
 
 			// Z- Face
 			mo->position(r, -r, -r);
-			mo->normal(0, 0, -1);
+			mo->normal(0, 0, 1);
 			mo->textureCoord(GetUv(CubeFace::Z0, false, false));
 			mo->position(r, r, -r);
-			mo->normal(0, 0, -1);
+			mo->normal(0, 0, 1);
 			mo->textureCoord(GetUv(CubeFace::Z0, false, true));
 			mo->position(-r, r, -r);
-			mo->normal(0, 0, -1);
+			mo->normal(0, 0, 1);
 			mo->textureCoord(GetUv(CubeFace::Z0, true, true));
 			mo->position(-r, -r, -r);
-			mo->normal(0, 0, -1);
+			mo->normal(0, 0, 1);
 			mo->textureCoord(GetUv(CubeFace::Z0, true, false));
 			mo->quad(16, 17, 18, 19);
 
@@ -698,16 +707,16 @@ namespace
 			if (hasFront)
 			{
 				mo->position(-r, -r, r);
-				mo->normal(0, 0, 1);
+				mo->normal(0, 0, -1);
 				mo->textureCoord(GetUv(CubeFace::Z1, false, false));
 				mo->position(-r, r, r);
-				mo->normal(0, 0, 1);
+				mo->normal(0, 0, -1);
 				mo->textureCoord(GetUv(CubeFace::Z1, false, true));
 				mo->position(r, r, r);
-				mo->normal(0, 0, 1);
+				mo->normal(0, 0, -1);
 				mo->textureCoord(GetUv(CubeFace::Z1, true, true));
 				mo->position(r, -r, r);
-				mo->normal(0, 0, 1);
+				mo->normal(0, 0, -1);
 				mo->textureCoord(GetUv(CubeFace::Z1, true, false));
 				mo->quad(20, 21, 22, 23);
 			}
@@ -865,6 +874,8 @@ namespace
 
 	MeshPtr GeneratePlaneMesh(MaterialPtr mat)
 	{
+		// TODO: Separate vertexes for front and back so that normals can be correctly set.
+		
 		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Plane"));
 		mo->setDynamic(false);
 
@@ -914,18 +925,22 @@ namespace
 
 			// Right Upper Front = 0
 			mo->position(r, r, 0);
+			mo->normal(0, 0, 1);
 			mo->textureCoord(GetUv(CubeFace::Z0, true, true));
 
 			// Right Lower Front = 1
 			mo->position(r, -r, 0);
+			mo->normal(0, 0, 1);
 			mo->textureCoord(GetUv(CubeFace::Z0, true, false));
 
 			// Left Upper Front = 2
 			mo->position(-r, r, 0);
+			mo->normal(0, 0, 1);
 			mo->textureCoord(GetUv(CubeFace::Z0, false, true));
 
 			// Left Lower Front = 3
 			mo->position(-r, -r, 0);
+			mo->normal(0, 0, 1);
 			mo->textureCoord(GetUv(CubeFace::Z0, false, false));
 
 			// Front

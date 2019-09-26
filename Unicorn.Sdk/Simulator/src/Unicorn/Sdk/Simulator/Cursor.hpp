@@ -3,6 +3,11 @@
 
 #include <Unicorn/Xr/MovableEntity.hpp>
 
+namespace Ogre
+{
+	class Light;
+}
+
 namespace Unicorn::Xr::detail::Parts
 {
 	class Cube;
@@ -29,7 +34,9 @@ namespace Unicorn::Sdk::Simulator
 		private:
 			Mode mMode;
 			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
+			Ogre::Light *mLight;
 
+			void InitializeOgre();
 			void UpdateMode();
 	};
 }

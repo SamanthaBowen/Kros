@@ -169,11 +169,13 @@ bool XrSession::SetupXr()
 
 	mSceneManager->setAmbientLight(Ogre::ColourValue(0.75, 0.75, 0.75));
 
+	/*
 	Ogre::SceneNode *lightNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
 	Ogre::Light* light = mSceneManager->createLight("MainLight");
 	light->setType(Ogre::Light::LightTypes::LT_POINT);
 	lightNode->attachObject(light);
 	lightNode->setPosition(0, 0, 0);
+	*/
 
 	// mSceneManager->createEntity("ogrehead.mesh");
 

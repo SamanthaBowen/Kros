@@ -1,5 +1,9 @@
 #include "Cursor.hpp"
 
+#include <OgreLight.h>
+#include <OgreSceneManager.h>
+#include <OgreSceneNode.h>
+
 #include <Unicorn/Xr/detail/Parts/Cube.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
 
@@ -19,6 +23,21 @@ Cursor::Cursor() :
 	mMode(Mode::Normal),
 	mCube(AddChildUnowned(make_unique<Cube>(Material::Test, vec<Length, 3>{ 0.01*m, 0.01*m, 0.01*m })))
 {
+	InitializeOgre();
+}
+
+void Cursor::InitializeOgre()
+{
+	const auto sceneNode = GetSceneNode();
+	
+	mLight = sceneNode->getCreator()->createLight();
+	
+	mLight->setType(Ogre::Light::LT_POINT);
+	mLight->setAttenuation(8.0, 1.0, 0.0, 1.0);
+	mLight->setDiffuseColour(1.0, 1.0, 1.0);
+	mLight->setSpecularColour(1.0, 1.0, 1.0);
+	
+	sceneNode->attachObject(mLight);
 }
 
 Cursor::Mode Cursor::GetMode() const

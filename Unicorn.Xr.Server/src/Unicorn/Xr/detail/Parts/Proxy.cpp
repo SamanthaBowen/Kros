@@ -54,7 +54,7 @@ void Proxy::InitializeOgre()
 			mOgreEntity->setMaterial(defaultMaterial);
 
 		mOgreInner->attachObject(mOgreEntity);
-		mOgreEntity->setVisible(GetVisible());
+		mOgreEntity->setVisible(GetEffectiveVisible());
 	}
 }
 
@@ -97,7 +97,7 @@ void Proxy::SetMesh(const shared_ptr<Ogre::Mesh> &mesh)
 				mOgreEntity->setMaterial(defaultMaterial);
 
 			mOgreInner->attachObject(mOgreEntity);
-			mOgreEntity->setVisible(GetVisible());
+			mOgreEntity->setVisible(GetEffectiveVisible());
 		}
 
 		UpdateClipBoxes();

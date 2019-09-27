@@ -1,0 +1,43 @@
+vertex_program PrePhong_Clip_v_glsl glsl
+{
+	source Clip.vert.glsl
+}
+
+fragment_program PrePhong_Clip_f_glsl glsl
+{
+	source Clip.frag.glsl
+}
+
+vertex_program PrePhong_v unified
+{
+	delegate PrePhong_v_glsl
+}
+
+vertex_program PrePhong_v_glsl glsl
+{
+	source PrePhong.vert.glsl
+	attach PrePhong_Clip_v_glsl
+	
+	default_params
+	{
+		param_named_auto wvp			worldviewproj_matrix
+	}
+}
+
+fragment_program PrePhong_f unified
+{
+	delegate PrePhong_f_glsl
+}
+
+fragment_program PrePhong_f_glsl glsl
+{
+	source PrePhong.frag.glsl
+	attach PrePhong_Clip_f_glsl
+	
+	default_params
+	{
+		param_named_auto surfaceEmissive	surface_emissive_colour
+		param_named_auto surfaceAmbient		surface_ambient_colour
+		param_named_auto lightAmbient		ambient_light_colour
+	}
+}

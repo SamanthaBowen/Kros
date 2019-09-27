@@ -14,3 +14,8 @@ MovableEntity::MovableEntity(const utf8 &name) :
 	Entity(name)
 {
 }
+
+MovableEntity::MovableEntity(utf8 &&name) :
+	Entity(move(name))
+{
+}

@@ -2,11 +2,7 @@
 #define Unicorn_Sdk_Simulator_Cursor_hpp
 
 #include <Unicorn/Xr/MovableEntity.hpp>
-
-namespace Ogre
-{
-	class Light;
-}
+#include <Unicorn/Xr/Light.hpp>
 
 namespace Unicorn::Xr::detail::Parts
 {
@@ -34,9 +30,8 @@ namespace Unicorn::Sdk::Simulator
 		private:
 			Mode mMode;
 			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
-			Ogre::Light *mLight;
+			std::unique_ptr<Xr::Light> mLight;
 
-			void InitializeOgre();
 			void UpdateMode();
 	};
 }

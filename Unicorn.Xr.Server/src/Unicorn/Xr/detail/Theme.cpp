@@ -37,6 +37,8 @@ namespace
 	ColourValue cColorRegular = ColourValue(0.9, 0.9, 0.9);
 	ColourValue cColorAccent = ColourValue(0.25, 0.25, 1.0);
 	
+	ColourValue cHighlightEmissive = ColourValue(0.25, 0.25, 0.25);
+	
 	ColourValue GetShade(ColourValue base, int shade, double alpha)
 	{
 		constexpr double shadeDelta = 0.125;
@@ -49,6 +51,11 @@ namespace
 				clamp(base.b + shadeDelta * (shade - 0.5), 0.0, 1.0),
 				alpha
 			);
+	}
+	
+	ColourValue GetShade(ColourValue base, double alpha)
+	{
+		return ColourValue(base.r, base.g, base.b, alpha);
 	}
 }
 
@@ -192,36 +199,8 @@ namespace
 		);
 	}
 
-	MaterialPtr GenerateRegularMaterial(string_view name, ColourValue baseColor, int shadeOffset, double alpha)
+	MaterialPtr GenerateRegularMaterial(string_view name, ColourValue baseColor, ColourValue emissive = ColourValue(0.0, 0.0, 0.0, 0.0))
 	{
-		baseColor = ColourValue::Black;
-		
-		const auto sqrt2 = sqrt(2.0);
-		
-		const auto shade0 = GetShade(baseColor, 0 + shadeOffset, alpha);
-		const auto shade1 = GetShade(baseColor, 1 + shadeOffset, alpha);
-		const auto shade0h = (2 - sqrt2)/2 * shade1 + sqrt2/2 * shade0;
-		const auto shade1h = sqrt2/2 * shade1 + (2 - sqrt2)/2 * shade0;
-
-		string textureName = "Unicorn_Xr_Tex_";
-		textureName += name;
-
-		GenerateCubeTexture
-		(
-			textureName,
-			array<ColourValue, 8>
-			{
-				shade0,
-				shade0h,
-				shade0h,
-				shade1h,
-				shade0h,
-				shade1h,
-				shade1h,
-				shade1
-			}
-		);
-
 		string materialName = "Unicorn_Xr_Mat_";
 		materialName += name;
 		
@@ -231,21 +210,22 @@ namespace
 		Technique *t0 = mat->getTechnique(0);
 		
 		Pass *p0 = t0->getPass(0);
-		p0->setVertexProgram("Ads_v");
-		p0->setFragmentProgram("Ads_f");
+		p0->setAmbient(baseColor);
+		p0->setEmissive(emissive);
+		p0->setVertexProgram("PrePhong_v");
+		p0->setFragmentProgram("PrePhong_f");
+		
 		// TODO: Threshold
-		if (alpha < 0.9375)
+		if (baseColor.a + emissive.a < 0.9375)
 		{
 			p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
 			p0->setDepthWriteEnabled(false);
 		}
-		auto texState = p0->createTextureUnitState(textureName);
-		texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
 		
 		Pass *p1 = t0->createPass();
 		p1->setIteratePerLight(true);
 		p1->setSceneBlending(Ogre::SBT_ADD);
-		p1->setDiffuse(ColourValue(1.0, 1.0, 1.0));
+		p1->setDiffuse(baseColor/2);
 		p1->setSpecular(ColourValue(1.0, 1.0, 1.0));
 		p1->setShininess(64.0);
 		p1->setVertexProgram("Phong_v");
@@ -256,36 +236,18 @@ namespace
 
 	MaterialPtr GeneratePaperMaterial()
 	{
-		GenerateCubeTexture
-		(
-			"Unicorn_Xr_Tex_Paper",
-			array<ColourValue, 8>
-			{
-				cPaperColorShade,
-				cPaperColorShade,
-				cPaperColorShade,
-				cPaperColorShade,
-				cPaperColorShade,
-				cPaperColorShade,
-				cPaperColorShade,
-				cPaperColorShade
-			}
-		);
-
 		MaterialManager &matMan = MaterialManager::getSingleton();
 		MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Paper", Theme::ResourceGroupName);
 
 		Technique *t0 = mat->getTechnique(0);
 		Pass *p0 = t0->getPass(0);
 
-		p0->setVertexProgram("Ads_v");
-		p0->setFragmentProgram("Ads_f");
+		p0->setEmissive(cPaperColorShade);
+		p0->setVertexProgram("PrePhong_v");
+		p0->setFragmentProgram("PrePhong_f");
 
 		//p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
 		//p0->setDepthWriteEnabled(false);
-
-		auto texState = p0->createTextureUnitState("Unicorn_Xr_Tex_Paper");
-		texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
 
 		return mat;
 	}
@@ -874,8 +836,6 @@ namespace
 
 	MeshPtr GeneratePlaneMesh(MaterialPtr mat)
 	{
-		// TODO: Separate vertexes for front and back so that normals can be correctly set.
-		
 		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Plane"));
 		mo->setDynamic(false);
 
@@ -884,29 +844,35 @@ namespace
 			const float width = 1;
 			const float r = width / 2;
 
-			// Right Upper Front = 0
-			mo->position(r, r, 0);
-			mo->textureCoord(GetUv(CubeFace::Z0, true, true));
-
-			// Right Lower Front = 1
+			// Front
+			mo->position(-r, -r, 0);
+			mo->normal(0, 0, 1);
+			mo->textureCoord(GetUv(CubeFace::Z0, false, false));
 			mo->position(r, -r, 0);
+			mo->normal(0, 0, 1);
 			mo->textureCoord(GetUv(CubeFace::Z0, true, false));
-
-			// Left Upper Front = 2
+			mo->position(r, r, 0);
+			mo->normal(0, 0, 1);
+			mo->textureCoord(GetUv(CubeFace::Z0, true, true));
+			mo->normal(0, 0, 1);
 			mo->position(-r, r, 0);
 			mo->textureCoord(GetUv(CubeFace::Z0, false, true));
-
-			// Left Lower Front = 3
-			mo->position(-r, -r, 0);
-			mo->textureCoord(GetUv(CubeFace::Z0, false, false));
-
-			// Front
-			mo->triangle(2, 1, 0);
-			mo->triangle(3, 1, 2);
-
+			mo->quad(0, 1, 2, 3);
+			
 			// Back
-			mo->triangle(0, 1, 2);
-			mo->triangle(2, 1, 3);
+			mo->position(-r, -r, 0);
+			mo->normal(0, 0, -1);
+			mo->textureCoord(GetUv(CubeFace::Z0, false, false));
+			mo->position(r, -r, 0);
+			mo->normal(0, 0, -1);
+			mo->textureCoord(GetUv(CubeFace::Z0, true, false));
+			mo->position(r, r, 0);
+			mo->normal(0, 0, -1);
+			mo->textureCoord(GetUv(CubeFace::Z0, true, true));
+			mo->normal(0, 0, -1);
+			mo->position(-r, r, 0);
+			mo->textureCoord(GetUv(CubeFace::Z0, false, true));
+			mo->quad(7, 6, 5, 4);
 		}
 		mo->end();
 
@@ -1027,12 +993,12 @@ Theme::Theme(SceneManager *sceneManager)
 	mFont = GenerateFont();
 	mFontMaterial = GenerateFontMaterial(mFont);
 
-	mMaterialRegular = GenerateRegularMaterial("Regular", cColorRegular, 0, cRegluarAlpha);
-	mMaterialHighlighted = GenerateRegularMaterial("Highlighted", cColorRegular, 2, cRegluarAlpha);
-	mMaterialTranslucent = GenerateRegularMaterial("Translucent", cColorRegular, 0, cTranslucentAlpha);
-	mMaterialAccent = GenerateRegularMaterial("Accent", cColorAccent, 0, cRegluarAlpha);
-	mMaterialAccentHighlighted = GenerateRegularMaterial("Accent_Highlighted", cColorAccent, 2, cRegluarAlpha);
-	mMaterialAccentTranslucent = GenerateRegularMaterial("Accent_Translucent", cColorAccent, 0, cTranslucentAlpha);
+	mMaterialRegular = GenerateRegularMaterial("Regular", GetShade(cColorRegular, cRegluarAlpha));
+	mMaterialHighlighted = GenerateRegularMaterial("Highlighted", GetShade(cColorRegular, cRegluarAlpha), cHighlightEmissive);
+	mMaterialTranslucent = GenerateRegularMaterial("Translucent", GetShade(cColorRegular, cTranslucentAlpha));
+	mMaterialAccent = GenerateRegularMaterial("Accent", GetShade(cColorAccent, cRegluarAlpha)/2, GetShade(cColorAccent, cRegluarAlpha)/2);
+	mMaterialAccentHighlighted = GenerateRegularMaterial("Accent_Highlighted", GetShade(cColorAccent, cRegluarAlpha)/2, GetShade(cColorAccent, cRegluarAlpha)/2 + cHighlightEmissive);
+	mMaterialAccentTranslucent = GenerateRegularMaterial("Accent_Translucent", GetShade(cColorAccent, cTranslucentAlpha)/2, GetShade(cColorAccent, cTranslucentAlpha)/2);
 	mMaterialPaper = GeneratePaperMaterial();
 	mMaterialTest = GenerateTestMaterial();
 	mMaterialDanger = GenerateDangerMaterial();
@@ -1109,7 +1075,7 @@ BoxThicknessSpec Theme::GetVerticalLinearContainerFramePadding() const
 
 Length Theme::GetFrameThickness() const
 {
-	return 0.5*cm;
+	return 1.0*cm;
 }
 
 Length Theme::GetFrameCornerOuterThickness() const
@@ -1135,13 +1101,14 @@ Length Theme::GetFrameEdgeInnerThickness() const
 Length Theme::GetFrameFaceOuterThickness() const
 {
 	//return 0.125*cm;
-	return 0.5*cm;
+	return 1.0*cm;
 }
 
 Length Theme::GetFrameFaceInnerThickness() const
 {
 	//return 0.125*cm;
-	return 1.0*cm;
+	//return 1.0*cm;
+	return 0.0*cm;
 }
 
 Length Theme::GetFrameWispOuterThickness() const

@@ -19,7 +19,8 @@ Face::Face(Axis axis, bool position) :
 	mIsHighlightedSpecified(false),
 	//mPlane(AddChildUnowned(make_unique<Plane>(Material::Regular, false)))
 	mInner(AddChildUnowned(make_unique<InsideOutCube>(Material::Regular, false))),
-	mOuter(AddChildUnowned(make_unique<Cube>(Material::Regular, false)))
+	//mOuter(AddChildUnowned(make_unique<Cube>(Material::Regular, false)))
+	mOuter(AddChildUnowned(make_unique<Cube>(Material::Regular, true)))
 {
 }
 
@@ -80,7 +81,8 @@ void Face::UpdateModel()
             //mPlane->SetIsDoubleSided(true);
             SetSize(X(widghtAndHeight), Y(widghtAndHeight), thickness);
 			UpdateParts();
-			mInner->SetSpecifiedVisible(true);
+			//mInner->SetSpecifiedVisible(true);
+			mInner->SetSpecifiedVisible(false);
 			mOuter->SetSpecifiedVisible(true);
 			SetSpecifiedVisible(true);
             break;
@@ -88,7 +90,8 @@ void Face::UpdateModel()
             //mPlane->SetIsDoubleSided(false);
 			SetSize(X(widghtAndHeight), Y(widghtAndHeight), thickness);
 			UpdateParts();
-			mInner->SetSpecifiedVisible(true);
+			//mInner->SetSpecifiedVisible(true);
+			mInner->SetSpecifiedVisible(false);
 			mOuter->SetSpecifiedVisible(false);
 			SetSpecifiedVisible(true);
 			break;

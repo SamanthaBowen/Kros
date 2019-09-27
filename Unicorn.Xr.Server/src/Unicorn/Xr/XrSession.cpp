@@ -167,7 +167,7 @@ bool XrSession::SetupXr()
 	mXrRoot = make_unique<Xr::Root>();
 	mEarth = unique_ptr<Xr::Geolocation::Earth>(new Xr::Geolocation::Earth());
 
-	mSceneManager->setAmbientLight(Ogre::ColourValue(0.75, 0.75, 0.75));
+	mSceneManager->setAmbientLight(Ogre::ColourValue(0.5, 0.5, 0.5));
 
 	/*
 	Ogre::SceneNode *lightNode = mSceneManager->getRootSceneNode()->createChildSceneNode();

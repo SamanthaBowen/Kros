@@ -416,8 +416,9 @@ mat<double, 4, 4> Entity::GetWorldToSelfTransformationMatrix() const
 		return mPose.GetParentToSelfTransformationMatrix();
 }
 
-bool Entity::GetVisible() const
+bool Entity::GetEffectiveVisible() const
 {
+	// TODO: mVisibleGlobal should be false if Entity is Rootless.
 	return mVisibleGlobal;
 }
 
@@ -433,16 +434,18 @@ void Entity::SetSpecifiedVisible(bool visible)
 		bool old = exchange(mVisibleSpecified, visible);
 
 		UpdateVisibile();
-		mVisibleChanged(old, mVisibleSpecified);
+		mVisibleSpecifiedChanged(old, mVisibleSpecified);
 	}
 }
 
 void Entity::UpdateVisibile()
 {
+	bool oldVisibleEffective;
+	
 	if (auto &&parentSp = GetParent())
-		mVisibleGlobal = parentSp->mVisibleGlobal && mVisibleSpecified;
+		oldVisibleEffective = exchange(mVisibleGlobal, parentSp->mVisibleGlobal && mVisibleSpecified);
 	else
-		mVisibleGlobal = mVisibleSpecified;
+		oldVisibleEffective = exchange(mVisibleGlobal, mVisibleSpecified);
 
 	{
 		const auto sceneNode = GetSceneNode();
@@ -452,6 +455,8 @@ void Entity::UpdateVisibile()
 		for (auto &&child : mChildren)
 			child->UpdateVisibile();
 	}
+	
+	mVisibleEffectiveChanged(oldVisibleEffective, mVisibleGlobal);
 }
 
 namespace

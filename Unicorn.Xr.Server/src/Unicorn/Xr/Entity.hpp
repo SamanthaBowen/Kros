@@ -25,27 +25,22 @@ namespace Ogre
 }
 
 // TODO: Isolate from Ogre... somehow.
-namespace Unicorn::Sdk::Simulator
+namespace Unicorn::Sdk::Simulator::Viewers
 {
-	// Use Xr::Light Entity instead of having Simulator use Ogre's Light.
-	class Cursor;
-	
-	namespace Viewers
-	{
-		class ArCamera;
-		class SimulatorViewer;
-		class CalibrationTool;
+	class ArCamera;
+	class SimulatorViewer;
+	class CalibrationTool;
 
-		namespace Openvr
-		{
-			class OpenvrRenderModel;
-		}
+	namespace Openvr
+	{
+		class OpenvrRenderModel;
 	}
 }
 
 namespace Unicorn::Xr
 {
 	class Root;
+	class Light;
 	class XrSession;
 
 	namespace detail
@@ -103,6 +98,7 @@ namespace Unicorn::Xr
 	class Entity
 	{
 		friend Xr::Root;
+		friend Xr::Light;
 		friend Xr::XrSession;
 
 		friend Gestures::Gesture;
@@ -115,7 +111,6 @@ namespace Unicorn::Xr
 		friend Widgets::Features::BasicTextFeature;
 
 		// TODO: Unfriend
-		friend Unicorn::Sdk::Simulator::Cursor;
 		friend Unicorn::Sdk::Simulator::Viewers::ArCamera;
 		friend Unicorn::Sdk::Simulator::Viewers::SimulatorViewer;
 		friend Unicorn::Sdk::Simulator::Viewers::CalibrationTool;
@@ -211,7 +206,8 @@ namespace Unicorn::Xr
 			boost::qvm::mat<double, 4, 4> GetSelfToWorldTransformationMatrix() const;
 			boost::qvm::mat<double, 4, 4> GetWorldToSelfTransformationMatrix() const;
 
-			bool GetVisible() const;
+			// TODO: Rename to Get/Set*IsVisible.
+			bool GetEffectiveVisible() const;
 			bool GetSpecifiedVisible() const;
 			void SetSpecifiedVisible(bool visible);
 
@@ -351,8 +347,8 @@ namespace Unicorn::Xr
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
 			boost::signals2::signal<void (const Pose &, const Pose &)> mAbsolutePoseChanged;
 
-			// Distinguish between Specified Visible and (Calculated) Visible.
-			boost::signals2::signal<void (bool, bool)> mVisibleChanged;
+			boost::signals2::signal<void (bool, bool)> mVisibleSpecifiedChanged;
+			boost::signals2::signal<void (bool, bool)> mVisibleEffectiveChanged;
 
 			boost::signals2::signal<void (const Layout::Flow &, const Layout::Flow &)> mLayoutFlowChanged;
 			boost::signals2::signal<void (bool, bool)> mIsClippedChanged;

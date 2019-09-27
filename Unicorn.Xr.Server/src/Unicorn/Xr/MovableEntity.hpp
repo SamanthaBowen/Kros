@@ -14,6 +14,7 @@ namespace Unicorn::Xr
 		public:
 			MovableEntity();
 			MovableEntity(const Utils::Text::utf8 &name);
+			MovableEntity(Utils::Text::utf8 &&name);
 
 			virtual ~MovableEntity() = default;
 

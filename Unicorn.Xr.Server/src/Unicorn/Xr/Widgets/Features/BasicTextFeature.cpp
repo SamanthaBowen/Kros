@@ -70,15 +70,10 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 		)
 	),
 	mCharacterHeightSource(CreateDefaultCharacterHeightSource()),
-	mTextFlowSource(Layout::Flow::LtrTtb),
+	mTextFlowSpecifiedSource(Layout::Flow::LtrTtb), // TODO: Set to Automatic Horizontal instead of LtrTtb.
 	mOverflowModeSource(OverflowMode::Scale)
 {
 	InitializeOgre();
-
-	UpdateAlignmentAll();
-
-	// TODO: Should this be here?
-	UpdateOverflow();
 
 	mOgreText->SetCharacterHeight(GetCharacterHeight() / si::meters);
 	
@@ -106,12 +101,11 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 		}
 	);
 
-	mTextFlowSource.AddValueChangedHandler
+	mTextFlowSpecifiedSource.AddValueChangedHandler
 	(
 		[this](auto &&o, auto &&n)
 		{
-			// TODO: Set Direction in MovableText.
-			UpdateAlignmentAll();
+			OnSpecifiedTextFlowChanged(o.value(), n.value());
 		}
 	);
 
@@ -122,6 +116,11 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 			UpdateOverflow();
 		}
 	);
+	
+	UpdateAlignmentAll();
+
+	// TODO: Should this be here?
+	UpdateOverflow();
 }
 
 void BasicTextFeature::InitializeOgre()
@@ -333,18 +332,18 @@ void BasicTextFeature::SetCharacterHeight(Length characterHeight)
 
 Layout::Flow BasicTextFeature::GetSpecifiedTextFlow() const
 {
-	return mTextFlowSource.GetValue();
+	return mTextFlowSpecifiedSource.GetValue();
 }
 
-Layout::Flow BasicTextFeature::GetTextFlow() const
+Layout::Flow BasicTextFeature::GetEffectiveTextFlow() const
 {
 	// TODO: Calcuate.
 	return GetSpecifiedTextFlow();
 }
 
-void BasicTextFeature::SetTextFlow(const Layout::Flow &textFlow)
+void BasicTextFeature::SetSpecifiedTextFlow(const Layout::Flow &textFlow)
 {
-	mTextFlowSource.SetValue(textFlow);
+	mTextFlowSpecifiedSource.SetValue(textFlow);
 }
 
 BasicTextFeature::OverflowMode BasicTextFeature::GetOverflowMode() const
@@ -374,6 +373,13 @@ void BasicTextFeature::HandleSizeChanged(const Size &oldSize, const Size &newSiz
 	}
 }
 
+void BasicTextFeature::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
+{
+	const auto specifiedTextFlow = GetSpecifiedTextFlow();
+	
+	OnEffectiveTextFlowChanged(specifiedTextFlow.GetEffectiveFlow(oldFlow), specifiedTextFlow.GetEffectiveFlow(newFlow));
+}
+
 void BasicTextFeature::HandleThemeChanged()
 {
 	auto theme = GetTheme();
@@ -393,7 +399,7 @@ void BasicTextFeature::UpdateAlignmentAll()
 	// TODO: Use GetOgreText()?
 	const auto ogreInner = GetOgreInnerSceneNode();
 
-	const auto v = mAlignmentSource.GetValue().GetXYZ(mTextFlowSource.GetValue());
+	const auto v = mAlignmentSource.GetValue().GetXYZ(GetEffectiveTextFlow());
 
 	mOgreText->SetAlignment(Ogre::Vector2(X(v), Y(v)));
 
@@ -409,7 +415,7 @@ void BasicTextFeature::UpdateAlignmentAll()
 
 void BasicTextFeature::UpdateAlignmentExternalOnly()
 {
-	const auto v = mAlignmentSource.GetValue().GetXYZ(mTextFlowSource.GetValue());
+	const auto v = mAlignmentSource.GetValue().GetXYZ(GetEffectiveTextFlow());
 
 	const vec<double, 3> innerPosition =
 		{
@@ -437,7 +443,11 @@ void BasicTextFeature::UpdateOverflow()
 		(
 			// TODO: GlyphFont aware to do X(mFont->GetGlyphByCodepoint(U' ').Size)
 			// TODO: max(mOgreText->GetCharacterWidth(' ')/2, mOgreText->GetMaxWidth()) * si::meters,
-			max(mCharacterHeightSource.GetValue()/2, mOgreText->GetMaxWidth() * si::meters),
+			max
+			(
+				mCharacterHeightSource.GetValue()/2,
+				mOgreText->GetMaxWidth() * si::meters
+			),
 			mOgreText->GetMaxHeight() * si::meters,
 			caretDepth
 		);
@@ -464,4 +474,17 @@ locked_ptr<Ogre::SceneNode> BasicTextFeature::GetOgreInnerSceneNode() const
 locked_ptr<MovableText> BasicTextFeature::GetOgreText()
 {
 	return locked_ptr(GetSceneNode(), mOgreText.get());
+}
+
+void BasicTextFeature::OnSpecifiedTextFlowChanged(const Layout::Flow &oldTextFlow, const Layout::Flow &newTextFlow)
+{
+	OnEffectiveTextFlowChanged(oldTextFlow.GetEffectiveFlow(GetLayoutFlow()), newTextFlow.GetEffectiveFlow(GetLayoutFlow()));
+}
+
+void BasicTextFeature::OnEffectiveTextFlowChanged(const Layout::Flow &oldTextFlow, const Layout::Flow &newTextFlow)
+{
+	// TODO: Set Direction in MovableText.
+	UpdateAlignmentAll();
+	
+	HandleEffectiveTextFlowChanged(oldTextFlow, newTextFlow);
 }

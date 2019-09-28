@@ -461,47 +461,30 @@ void Entity::UpdateVisibile()
 
 namespace
 {
-	inline Layout::Flow Calcuate(const Entity &entity, optional<Layout::Flow> flow)
+	Layout::Flow GetEffectiveLayoutFlow(const Entity *entity, const std::optional<Layout::Flow> &specifiedFlow)
 	{
 		// TODO: Use Culture and don't just assume LtrTtb.
-
-		if (flow)
+	
+		if (specifiedFlow)
 		{
-			auto flowC = *flow;
-
-			if (flowC.Orientation == Layout::Orientation::Auto)
-				flowC.Orientation = Layout::Orientation::Horizontal;
-
-			switch (flowC.Orientation)
-			{
-				case Layout::Orientation::Horizontal:
-					if (flowC.PrimaryLinearDirection == Layout::LinearDirection::Auto)
-						flowC.PrimaryLinearDirection = Layout::LinearDirection::Increasing;
-					if (flowC.SecondaryLinearDirection == Layout::LinearDirection::Auto)
-						flowC.SecondaryLinearDirection = Layout::LinearDirection::Decreasing;
-					break;
-				case Layout::Orientation::Vertical:
-					if (flowC.PrimaryLinearDirection == Layout::LinearDirection::Auto)
-						flowC.PrimaryLinearDirection = Layout::LinearDirection::Decreasing;
-					if (flowC.SecondaryLinearDirection == Layout::LinearDirection::Auto)
-						flowC.SecondaryLinearDirection = Layout::LinearDirection::Increasing;
-					break;
-				case Layout::Orientation::Auto:
-					break;
-			}
-
-			return flowC;
+			if (const auto parent = entity->GetParent())
+				return specifiedFlow->GetEffectiveFlow(parent->GetLayoutFlow());
+			else
+				return specifiedFlow->GetEffectiveFlow(Layout::Flow::LtrTtb);
 		}
-		else if (auto parent = entity.GetParent())
-			return parent->GetLayoutFlow();
 		else
-			return Layout::Flow::LtrTtb;
+		{
+			if (const auto parent = entity->GetParent())
+				return parent->GetLayoutFlow();
+			else
+				return Layout::Flow::LtrTtb;
+		}
 	}
 }
 
 Layout::Flow Entity::GetLayoutFlow() const
 {
-	return Calcuate(*this, GetSpecifiedLayoutFlow());
+	return GetEffectiveLayoutFlow(this, GetSpecifiedLayoutFlow());
 }
 
 optional<Layout::Flow> Entity::GetSpecifiedLayoutFlow() const
@@ -514,7 +497,7 @@ void Entity::OnSpecifiedLayoutFlowChange
 	const optional<Layout::Flow> &oldLayoutFlow, const optional<Layout::Flow> &newLayoutFlow
 )
 {
-	OnLayoutFlowChanged(Calcuate(*this, oldLayoutFlow), Calcuate(*this, newLayoutFlow));
+	OnLayoutFlowChanged(GetEffectiveLayoutFlow(this, oldLayoutFlow), GetEffectiveLayoutFlow(this, newLayoutFlow));
 }
 
 void Entity::OnLayoutFlowChanged(const Layout::Flow &oldLayoutFlow, const Layout::Flow &newLayoutFlow)

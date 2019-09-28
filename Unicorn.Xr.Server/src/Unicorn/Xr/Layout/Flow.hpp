@@ -9,6 +9,8 @@ namespace Unicorn::Xr::Layout
 {
 	class Direction;
 
+	// TODO: Split into FlowSpec and flow.
+	
 	//! \brief The directions along which content (such as text) is layed out.
 	class Flow
 	{
@@ -72,6 +74,8 @@ namespace Unicorn::Xr::Layout
 			Direction GetPhysicalDirection(Axis axis) const;
 			Direction GetPrimaryPhysicalDirection() const;
 			Direction GetSecondaryPhysicalDirection() const;
+			
+			Flow GetEffectiveFlow(const Flow &parentFlow) const;
 
 			template <typename T>
 			boost::qvm::vec<T, 3> FromPhysicalToLogicalSizeVec(const boost::qvm::vec<T, 3> &physical) const;
@@ -270,6 +274,64 @@ namespace Unicorn::Xr::Layout
 			case Orientation::Auto:
 				throw std::invalid_argument("The Flow must have a non-automatic Orientation to get physical Directions.");
 		}
+	}
+
+	inline Flow Flow::GetEffectiveFlow(const Flow &parentFlow) const
+	{
+		// TODO: Use Culture and don't just assume LtrTtb.
+
+		Flow effectiveFlow = *this;
+		
+		if (effectiveFlow.Orientation == Layout::Orientation::Auto)
+			effectiveFlow.Orientation = parentFlow.Orientation;
+		
+		// TODO: Support children having different Orientation from parent but have some Auto settings.
+		
+		switch (effectiveFlow.Orientation)
+		{
+			case Layout::Orientation::Horizontal:
+			{
+				if (effectiveFlow.PrimaryLinearDirection == Layout::LinearDirection::Auto)
+				{
+					if (effectiveFlow.Orientation == parentFlow.Orientation)
+						effectiveFlow.PrimaryLinearDirection = parentFlow.PrimaryLinearDirection;
+					else
+						throw std::logic_error("Internal Unicorn Error: Having different Layout Flow Orientation for children not yet supported.");
+				}
+				
+				if (effectiveFlow.SecondaryLinearDirection == Layout::LinearDirection::Auto)
+				{
+					if (effectiveFlow.Orientation == parentFlow.Orientation)
+						effectiveFlow.SecondaryLinearDirection = parentFlow.SecondaryLinearDirection;
+					else
+						throw std::logic_error("Internal Unicorn Error: Having different Layout Flow Orientation for children not yet supported.");
+				}
+			}
+				break;
+			case Layout::Orientation::Vertical:
+			{
+				if (effectiveFlow.PrimaryLinearDirection == Layout::LinearDirection::Auto)
+				{
+					if (effectiveFlow.Orientation == parentFlow.Orientation)
+						effectiveFlow.PrimaryLinearDirection = parentFlow.PrimaryLinearDirection;
+					else
+						throw std::logic_error("Internal Unicorn Error: Having different Layout Flow Orientation for children not yet supported.");
+				}
+				
+				if (effectiveFlow.SecondaryLinearDirection == Layout::LinearDirection::Auto)
+				{
+					if (effectiveFlow.Orientation == parentFlow.Orientation)
+						effectiveFlow.SecondaryLinearDirection = parentFlow.SecondaryLinearDirection;
+					else
+						throw std::logic_error("Internal Unicorn Error: Having different Layout Flow Orientation for children not yet supported.");
+				}
+			}
+				break;
+			case Layout::Orientation::Auto:
+				throw std::invalid_argument("Parent Layout Flow must be fully specified.");
+		}
+		
+		return effectiveFlow;
 	}
 
 	template <typename T>

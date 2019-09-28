@@ -32,6 +32,10 @@ TextLineField::TextLineField(const utf8 &name, const utf8 &value) :
 TextLineField::TextLineField(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	TextField(name, source)
 {
+	// TODO: Update visibility based on Text Flow Orientation.
+	mBracket10->SetSpecifiedVisible(false);
+	mBracket11->SetSpecifiedVisible(false);
+	
 	GetOgreText()->SetMultiline(false);
 }
 

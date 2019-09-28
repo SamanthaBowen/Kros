@@ -211,7 +211,9 @@ namespace Unicorn::Xr
 			bool GetSpecifiedVisible() const;
 			void SetSpecifiedVisible(bool visible);
 
+			// TODO: Rename to GetEffectiveLayoutFlow
 			Layout::Flow GetLayoutFlow() const;
+			
 			virtual std::optional<Layout::Flow> GetSpecifiedLayoutFlow() const;
 
 			template <typename Func>
@@ -322,6 +324,7 @@ namespace Unicorn::Xr
 				const std::optional<Layout::Flow> &newLayoutFlow
 			);
 
+			// TODO: Rename to HandleEffectiveLayoutFlowChanged
 			virtual void HandleLayoutFlowChanged
 			(
 				const Layout::Flow &oldLayoutFlow, const Layout::Flow &newLayoutFlow

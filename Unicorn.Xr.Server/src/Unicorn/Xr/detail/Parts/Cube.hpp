@@ -17,10 +17,15 @@ namespace Unicorn::Xr::detail::Parts
 			Cube();
 			explicit Cube(Material material, bool hasFront = true);
 			explicit Cube(Material material, const Geometry::Size &size, bool hasFront = true);
+			explicit Cube(Material material, Geometry::Length width, Geometry::Length height, Geometry::Length depth);
 
 			const Geometry::Size &GetSize() const;
 			void SetSize(const Geometry::Size &size);
 			void SetSize(Geometry::Length width, Geometry::Length height, Geometry::Length depth);
+			void SetWidth(Geometry::Length width);
+			void SetHeight(Geometry::Length height);
+			void SetDepth(Geometry::Length depth);
+			
 			bool GetHasFront() const;
 			void SetHasFront(bool hasFront);
 			void SetMaterial(detail::Material material);
@@ -34,6 +39,11 @@ namespace Unicorn::Xr::detail::Parts
 			std::unique_ptr<Proxy> mProxy;
 	};
 
+	inline Cube::Cube(Material material, Geometry::Length width, Geometry::Length height, Geometry::Length depth) :
+		Cube(material, { width, height, depth })
+	{
+	}
+	
 	inline const Geometry::Size &Cube::GetSize() const
 	{
 		return mSize;
@@ -42,6 +52,27 @@ namespace Unicorn::Xr::detail::Parts
 	inline void Cube::SetSize(Geometry::Length width, Geometry::Length height, Geometry::Length depth)
 	{
 		SetSize(boost::qvm::vec<Geometry::Length, 3>{width, height, depth});
+	}
+	
+	inline void Cube::SetWidth(Geometry::Length width)
+	{
+		const auto size = GetSize();
+		
+		SetSize(width, Y(size), Z(size));
+	}
+	
+	inline void Cube::SetHeight(Geometry::Length height)
+	{
+		const auto size = GetSize();
+		
+		SetSize(X(size), height, Z(size));
+	}
+	
+	inline void Cube::SetDepth(Geometry::Length depth)
+	{
+		const auto size = GetSize();
+		
+		SetSize(X(size), Y(size), depth);
 	}
 }
 

@@ -3,6 +3,7 @@
 
 #include "BasicTextFeature.hpp"
 
+#include "Unicorn/Xr/detail/Parts/Bracket.hpp"
 #include "Unicorn/Xr/detail/Parts/InsideOutCube.hpp"
 
 namespace Unicorn::Xr::Widgets::Features
@@ -25,9 +26,18 @@ namespace Unicorn::Xr::Widgets::Features
 			{
 			}
 		protected:
+			std::unique_ptr<Xr::detail::Parts::Bracket> mBracket00;
+			std::unique_ptr<Xr::detail::Parts::Bracket> mBracket01;
+			std::unique_ptr<Xr::detail::Parts::Bracket> mBracket10;
+			std::unique_ptr<Xr::detail::Parts::Bracket> mBracket11;
+			
+			virtual void HandleThemeChanged() override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
+			virtual void HandleEffectiveTextFlowChanged(const Layout::Flow &oldTextFlow, const Layout::Flow &newTextFlow) override;
 		private:
 			std::unique_ptr<Xr::detail::Parts::InsideOutCube> mPaper;
+			
+			void UpdateBrackets();
 	};
 }
 

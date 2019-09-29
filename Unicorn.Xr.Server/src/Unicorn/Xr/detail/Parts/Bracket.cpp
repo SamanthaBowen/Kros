@@ -32,8 +32,13 @@ Bracket::Bracket(Material material) :
 
 Bracket::Bracket(Material material, Length width, Length height, Length thickness, Length depth) :
 	MovableEntity("Bracket"),
-	mCubeX(AddChildUnowned(make_unique<Cube>(material, width, thickness, depth))),
-	mCubeY(AddChildUnowned(make_unique<Cube>(material, thickness, height, depth)))
+	mWidth(width),
+	mHeight(height),
+	mThickness(thickness),
+	mDepth(depth),
+	mCube0(AddChildUnowned(make_unique<Cube>(material, mThickness, mThickness, mDepth))),
+	mCubeX(AddChildUnowned(make_unique<Cube>(material, mWidth - mThickness, mThickness, mDepth))),
+	mCubeY(AddChildUnowned(make_unique<Cube>(material, mThickness, mHeight - mThickness, mDepth)))
 {
 }
 
@@ -43,33 +48,52 @@ Bracket::~Bracket()
 
 void Bracket::SetWidth(Length width)
 {
-	mCubeX->SetWidth(width);
-	mCubeY->SetPosition(-width/2 + X(mCubeY->GetSize())/2, zeroLength, zeroLength);
+	mWidth = width;
+	
+	mCube0->SetPosition(-mWidth/2 + mThickness/2, -mHeight/2 + mThickness/2, zeroLength);
+	
+	mCubeX->SetPosition(mThickness/2, -mHeight/2 + mThickness/2, zeroLength);
+	mCubeX->SetWidth(mWidth - mThickness);
+	
+	mCubeY->SetPosition(-mWidth/2 + mThickness/2, mThickness/2, zeroLength);
 }
 
 void Bracket::SetHeight(Length height)
 {
-	mCubeY->SetHeight(height);
-	mCubeX->SetPosition(zeroLength, -height/2 + Y(mCubeX->GetSize())/2, zeroLength);
+	mHeight = height;
+	
+	mCube0->SetPosition(-mWidth/2 + mThickness/2, -mHeight/2 + mThickness/2, zeroLength);
+	
+	mCubeX->SetPosition(mThickness/2, -mHeight/2 + mThickness/2, zeroLength);
+	
+	mCubeY->SetPosition(-mWidth/2 + mThickness/2, mThickness/2, zeroLength);
+	mCubeY->SetHeight(mHeight - mThickness);
 }
 
 void Bracket::SetThickness(Length thickness)
 {
-	mCubeX->SetHeight(thickness);
-	mCubeY->SetWidth(thickness);
+	mThickness = thickness;
 	
-	mCubeY->SetPosition(-X(mCubeX->GetSize())/2 + thickness/2, zeroLength, zeroLength);
-	mCubeX->SetPosition(zeroLength, -Y(mCubeY->GetSize())/2 + thickness/2, zeroLength);
+	mCube0->SetWidth(mThickness);
+	mCube0->SetHeight(mThickness);
+	
+	mCubeX->SetHeight(mThickness);
+	mCubeY->SetWidth(mThickness);
+	
+	mCubeX->SetPosition(mThickness/2, -mHeight/2 + mThickness/2, zeroLength);
+	mCubeY->SetPosition(-mWidth/2 + mThickness/2, mThickness/2, zeroLength);
 }
 
 void Bracket::SetDepth(Length depth)
 {
+	mCube0->SetDepth(depth);
 	mCubeX->SetDepth(depth);
 	mCubeY->SetDepth(depth);
 }
 
 void Bracket::SetMaterial(Material material)
 {
+	mCube0->SetMaterial(material);
 	mCubeX->SetMaterial(material);
 	mCubeY->SetMaterial(material);
 }

@@ -320,6 +320,8 @@ namespace
 
 	MaterialPtr GenerateSolidColorMaterial(string name, ColourValue color)
 	{
+		// TODO: Solid Color Material using single Pass.
+		
 		GenerateCubeTexture
 		(
 			"Unicorn_Xr_Tex_" + name,

@@ -26,6 +26,12 @@ namespace Unicorn::Xr::detail::Parts
 			
 			void SetMaterial(detail::Material material);
 		private:
+			Length mWidth;
+			Length mHeight;
+			Length mThickness;
+			Length mDepth;
+			
+			std::unique_ptr<Cube> mCube0;
 			std::unique_ptr<Cube> mCubeX;
 			std::unique_ptr<Cube> mCubeY;
 	};

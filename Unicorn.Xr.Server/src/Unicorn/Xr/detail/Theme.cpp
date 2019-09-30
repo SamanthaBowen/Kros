@@ -1043,17 +1043,26 @@ BoxThicknessSpec Theme::GetPadding() const
 
 BoxThicknessSpec Theme::GetMargin() const
 {
-	return BoxThicknessSpec(0.0625*cm);
+	// TODO: Only have non-Z margin?
+	//return BoxThicknessSpec(0.0625*cm);
+	
+	BoxThicknessSpec margin(AxisMode::Physical);
+	margin.PrimaryPrevious =	0.0625*cm;
+	margin.PrimaryNext =		0.0625*cm;
+	margin.SecondaryPrevious =	0.0625*cm;
+	margin.SecondaryNext =		0.0625*cm;
+	return margin;
 }
 
 BoxThicknessSpec Theme::GetFreeformContainerFramePadding() const
 {
 	BoxThicknessSpec padding(AxisMode::Logical);
 	
-	padding.PrimaryPrevious = 2*cm;
-	padding.PrimaryNext = 2*cm;
-	padding.SecondaryPrevious = 2*cm;
-	padding.SecondaryNext = 2*cm;
+	padding.PrimaryPrevious =	2*cm;
+	padding.PrimaryNext =		2*cm;
+	padding.SecondaryPrevious =	2*cm;
+	padding.SecondaryNext =		2*cm;
+	padding.Back =				0.0625*cm;
 	return padding;
 }
 
@@ -1062,7 +1071,8 @@ BoxThicknessSpec Theme::GetHorizontalLinearContainerFramePadding() const
 	// TODO: Semi-logical with known Horizontal and Vertical axises?
 	BoxThicknessSpec padding(AxisMode::Physical);
 	
-	padding.SecondaryNext = 2*cm;
+	padding.SecondaryNext =		2*cm;
+	padding.Back =				0.0625*cm;
 	return padding;
 }
 
@@ -1071,7 +1081,8 @@ BoxThicknessSpec Theme::GetVerticalLinearContainerFramePadding() const
 	// TODO: Semi-logical with known Horizontal and Vertical axises?
 	BoxThicknessSpec padding(AxisMode::Physical);
 	
-	padding.PrimaryPrevious = 2*cm;
+	padding.PrimaryPrevious =	2*cm;
+	padding.Back =				0.0625*cm;
 	return padding;
 }
 

@@ -127,8 +127,8 @@ void FreeformContainer::AddWidgetImpl(Widget *widget, bool keepBox)
 	}
 	else
 	{
-		AddWidgetInternal(widget);
 		mWidgetInfos.emplace(widget, WidgetInfo(SizeMode::Manual));
+		AddWidgetInternal(widget);
 		UpdateWidgetRules(widget);
 	}
 
@@ -152,8 +152,8 @@ void FreeformContainer::AddWidgetImpl(Widget *widget, SizeMode sizeMode)
 
 void FreeformContainer::AddWidgetImpl(Widget *widget, const Box &box)
 {
-	AddWidgetInternal(widget);
 	mWidgetInfos.emplace(widget, WidgetInfo(SizeMode::Manual));
+	AddWidgetInternal(widget);
 
 	Box box2 = box;
 	ConstrictDimensions(box2);

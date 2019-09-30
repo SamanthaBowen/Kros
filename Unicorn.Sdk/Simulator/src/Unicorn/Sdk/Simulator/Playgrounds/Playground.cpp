@@ -214,6 +214,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	//superspace->AddWidget(welcomeSign);
 	//welcomeSign->SetPose(0.0, 0.0, -0.75);
 
+	/*
 	auto keyboard = make_shared<VirtualKeyboard>();
 	superspace->AddWidget(keyboard);
 	keyboard->SetPose(0.0*m, 0.0*m, -0.75*m);
@@ -225,6 +226,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 			make_shared<BasicTextInputMethod>(keyboard, make_shared<TestKeyboardBehavior>())
 		);
 	}
+	*/
 
 	/*
 	utf8 text =
@@ -277,14 +279,13 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		"it when you should be doing thing    " "\n"
 		"that are actually important.         ";
 
-	/*
 	auto scrollableContainer = make_shared<ScrollableContainer>();
 	scrollableContainer->SetSecondaryScrollBarVisibility(ScrollableContainer::ScrollBarVisibility::Always);
 	//scrollableContainer->SetTertiaryScrollBarVisibility(ScrollableContainer::ScrollBarVisibility::Never);
 	superspace->AddWidget(scrollableContainer, FreeformContainer::SizeMode::Manual);
 	scrollableContainer->SetPose(Pose(0.0*m, 0.0*m, -0.75*m));
-	scrollableContainer->SetSize(20*cm, 15*cm, 0.1*m);
-	*/
+	scrollableContainer->SetSize(20*cm, 15*cm, 4*cm);
+	// TODO: When resizable along the Z-axis, have Frame piece to resize along Z become visible.
 
 	//auto textStack = make_shared<LinearContainer>(Layout::Direction::Back);
 	/*
@@ -298,7 +299,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	textStack->AddWidget(make_shared<Label>("l7", text));
 	scrollableContainer->SetWidget(textStack);
 	*/
-	//scrollableContainer->SetWidget(make_shared<Label>("l", text));
+	scrollableContainer->SetWidget(make_unique<Label>("l", text));
 
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
 	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();

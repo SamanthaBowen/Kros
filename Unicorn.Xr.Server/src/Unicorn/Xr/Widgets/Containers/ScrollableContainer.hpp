@@ -49,6 +49,7 @@ namespace Unicorn::Xr
 					Always
 				};
 
+				ScrollableContainer();
 				ScrollableContainer(Utils::Text::utf8 name);
 				virtual ~ScrollableContainer() = default;
 
@@ -59,10 +60,11 @@ namespace Unicorn::Xr
 				template <typename W>
 				W *SetWidget(W *widget, SizeMode sizeMode);
 
-				template <typename W>
-				const std::shared_ptr<W> &SetWidget(const std::shared_ptr<W> &widget);
-				template <typename W>
-				const std::shared_ptr<W> &SetWidget(const std::shared_ptr<W> &widget, SizeMode sizeMode);
+				template <typename W, typename... Args>
+				const std::shared_ptr<W> &SetWidget(const std::shared_ptr<W> &widget, Args&&... args);
+
+				template <typename W, typename... Args>
+				void SetWidget(std::unique_ptr<W> &&widget, Args&&... args);
 
 				virtual void RemoveWidget(Widget *widget) override;
 				using Container::RemoveWidget;
@@ -174,8 +176,6 @@ namespace Unicorn::Xr
 
 				void SetWidgetImpl(Widget *widget);
 				void SetWidgetImpl(Widget *widget, SizeMode sizeMode);
-				void SetWidgetImpl(const std::shared_ptr<Widget> &widget);
-				void SetWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
 
 				virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
 				
@@ -199,32 +199,33 @@ namespace Unicorn::Xr
 		};
 
 		template <typename W>
-		W *ScrollableContainer::SetWidget(W *widget)
+		inline W *ScrollableContainer::SetWidget(W *widget)
 		{
 			SetWidgetImpl(widget);
 			return widget;
 		}
 
 		template <typename W>
-		W *ScrollableContainer::SetWidget(W *widget, SizeMode sizeMode)
+		inline W *ScrollableContainer::SetWidget(W *widget, SizeMode sizeMode)
 		{
 			SetWidgetImpl(widget, sizeMode);
 			return widget;
 		}
 
-		template <typename W>
-		const std::shared_ptr<W> &ScrollableContainer::SetWidget(const std::shared_ptr<W> &widget)
+		template <typename W, typename... Args>
+		inline const std::shared_ptr<W> &ScrollableContainer::SetWidget(const std::shared_ptr<W> &widget, Args&&... args)
 		{
-			SetWidgetImpl(widget);
-			return widget;
+			SetWidgetImpl(widget.get(), std::forward<Args>(args)...);
+			return AddChild(widget);
 		}
 
-		template <typename W>
-		const std::shared_ptr<W> &ScrollableContainer::SetWidget(const std::shared_ptr<W> &widget, SizeMode sizeMode)
+		template <typename W, typename... Args>
+		inline void ScrollableContainer::SetWidget(std::unique_ptr<W> &&widget, Args&&... args)
 		{
-			SetWidgetImpl(widget, sizeMode);
-			return widget;
+			SetWidgetImpl(widget.get(), std::forward<Args>(args)...);
+			AddChild(std::move(widget));
 		}
+
 	}
 }
 

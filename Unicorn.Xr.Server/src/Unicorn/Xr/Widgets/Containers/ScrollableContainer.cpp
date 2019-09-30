@@ -179,6 +179,11 @@ unique_ptr<RangeSlider> ScrollableContainer::CreateScrollBar()
 	return scrollBar;
 }
 
+ScrollableContainer::ScrollableContainer() :
+	ScrollableContainer("Scrollable Container")
+{
+}
+
 // TODO: Should inner Frame padding be 0. Does it even makes sense to have visible frames for ScrollableContainers?
 ScrollableContainer::ScrollableContainer(utf8 name) :
 	Container(move(name)),
@@ -212,14 +217,6 @@ void ScrollableContainer::SetWidgetImpl(Widget *widget)
 		SetWidgetImpl(widget, SizeMode::Manual);
 }
 
-void ScrollableContainer::SetWidgetImpl(const shared_ptr<Widget> &widget)
-{
-	if (widget->GetIsAutoSized())
-		SetWidgetImpl(widget, SizeMode::Preferred);
-	else
-		SetWidgetImpl(widget, SizeMode::Manual);
-}
-
 void ScrollableContainer::SetWidgetImpl(Widget *widget, SizeMode mode)
 {
 	constexpr auto zeroLength = Length::from_value(0);
@@ -238,43 +235,6 @@ void ScrollableContainer::SetWidgetImpl(Widget *widget, SizeMode mode)
 	}
 
 	mWidget = widget;
-	mWidgetInfo = WidgetInfo(mode);
-
-	if (mWidget)
-	{
-		AddWidgetInternal(widget);
-		SetScrollPosition({zeroLength, zeroLength, zeroLength});
-		mScrollContentSizeChanged(oldScrollContentSize, GetArrangementSize(mWidget));
-
-		mWidget->SetClipBoundingBox(Box(Pose(), GetScrollWindowSize()));
-		mWidget->SetIsClipped(true);
-	}
-	else
-		mScrollContentSizeChanged(oldScrollContentSize, {zeroLength, zeroLength, zeroLength});
-
-	UpdateWidgetRules();
-	UpdateWidgetSize();
-	UpdateSizeSpecs();
-}
-
-void ScrollableContainer::SetWidgetImpl(const shared_ptr<Widget> &widget, SizeMode mode)
-{
-	constexpr auto zeroLength = Length::from_value(0);
-
-	if (!widget->GetIsAutoSized() and (mode != SizeMode::Manual))
-		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
-
-	vec<Length, 3> oldScrollContentSize = zero_vec<Length, 3>();
-
-	if (mWidget)
-	{
-		mWidget->SetIsClipped(false);
-		oldScrollContentSize = GetArrangementSize(mWidget);
-		SetScrollPosition({zeroLength, zeroLength, zeroLength});
-		RemoveWidgetInternal(mWidget);
-	}
-
-	mWidget = widget.get();
 	mWidgetInfo = WidgetInfo(mode);
 
 	if (mWidget)
@@ -677,7 +637,7 @@ void ScrollableContainer::UpdateScrollWindowAndScrollBars()
 		(
 			-int8_t(horLinearDir) * gapX/2,
 			int8_t(verLinearDir) * Y(offset),
-			Z(offset)
+			-Z(offset)
 		);
 	}
 
@@ -699,7 +659,7 @@ void ScrollableContainer::UpdateScrollWindowAndScrollBars()
 		(
 			int8_t(horLinearDir) * X(offset),
 			-int8_t(verLinearDir) * gapY/2,
-			Z(offset)
+			-Z(offset)
 		);
 	}
 

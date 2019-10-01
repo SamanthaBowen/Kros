@@ -70,7 +70,6 @@ namespace Unicorn::Xr
 				*/
 				Layout::BoxThicknessSpec GetVerticalLinearContainerFramePadding() const;
 				
-				Geometry::Length GetFrameThickness() const;
 				Geometry::Length GetFrameCornerOuterThickness() const;
 				Geometry::Length GetFrameCornerInnerThickness() const;
 				Geometry::Length GetFrameEdgeOuterThickness() const;

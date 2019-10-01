@@ -320,6 +320,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	mediaPlayerPanel->SetPose({ 0.4*m, 0.3*m, -0.5*m }, roty_quat(-quarter_tau*(0.75)));
 	mediaPlayerPanel->SetValue(player);
 
+	// TODO: Test PictureView since shaders will probably be broken. PictureView material should not be lit and not receive shadows. It's probably okay if it *casts* shadows.
 	/*
 	auto pictureView =
 		yield_shared

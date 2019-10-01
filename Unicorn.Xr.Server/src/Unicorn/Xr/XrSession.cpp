@@ -20,6 +20,7 @@
 #include <OgreHighLevelGpuProgram.h>
 #include <OgreUnifiedHighLevelGpuProgram.h>
 #include <GLSL/OgreGLSLShaderCommon.h>
+#include <OgreMaterialManager.h>
 #include <OgreRenderWindow.h>
 #include <OgreRoot.h>
 #include <OgreSceneManager.h>
@@ -124,11 +125,22 @@ bool XrSession::SetupOgreAndOis()
 	//mOgreRoot->initialise(false);
 	//mWindow = mOgreRoot->getRenderSystem()->_createRenderWindow("Unicorn XR Server Simulator", 800, 600, false);
 
-	mSceneManager = mOgreRoot->createSceneManager(Ogre::ST_GENERIC);
-
+	mSceneManager = mOgreRoot->createSceneManager();
+	
 	Ogre::TextureManager::getSingleton().setDefaultNumMipmaps(5);
 	Ogre::ResourceGroupManager::getSingleton().initialiseAllResourceGroups();
 	mFontManager = make_unique<Ogre::FontManager>();
+
+	/*
+	auto &materialManager = Ogre::MaterialManager::getSingleton();
+	const auto shadowCasterMaterial = materialManager.getByName("Ogre/shadow/depth/caster");
+	
+	if (!shadowCasterMaterial)
+		throw logic_error("Internal Unicorn Error: Shadow Caster Material not Found");
+	
+	mSceneManager->setShadowTextureCasterMaterial(shadowCasterMaterial);
+	mSceneManager->setShadowTechnique(Ogre::SHADOWTYPE_TEXTURE_ADDITIVE);
+	*/
 
 	size_t windowHnd;
 	mWindow->getCustomAttribute("WINDOW", &windowHnd);
@@ -470,7 +482,7 @@ void XrSession::notifyRenderSingleObject
 
 	bool isClipPlanesMaxCountFresh = true;
 
-	// TODO: Should start with 1, since array types with length 0 might be illegal.
+	// TODO: Should start with 1, since array types with length 0 seem to be illegal in GLSL.
 	uint32_t clipPlanesMaxCount = 9;
 
 	/*
@@ -613,6 +625,10 @@ void XrSession::notifyRenderSingleObject
 		}
 
 		auto vertexProgramArgs = pass->getVertexProgramParameters();
+
+		if (!vertexProgramArgs->_findNamedConstantDefinition("clipPlanes", false))
+			return;
+
 		vertexProgramArgs->setNamedConstant("clipPlanesCount", clipPlanesCount);
 
 		/*
@@ -625,7 +641,7 @@ void XrSession::notifyRenderSingleObject
 			My judgment as a non-lawyer is that the following usage of the two does not violate any copyright
 			that may apply to the forum posts at the given web address.
 		*/
-		auto clipPlanesDefinition = vertexProgramArgs->_findNamedConstantDefinition("clipPlanes", false);
+		auto clipPlanesDefinition = vertexProgramArgs->_findNamedConstantDefinition("clipPlanes", true);
 		const auto clipPlanesDefSize = clipPlanesDefinition->elementSize * clipPlanesDefinition->arraySize;
 
 		if (clipPlanesDefSize != clipPlanesData.size())

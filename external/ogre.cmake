@@ -5,6 +5,8 @@ get_filename_component(UNICORN_CMAKE_TOOLCHAIN_FILE "${CMAKE_TOOLCHAIN_FILE}" AB
 ExternalProject_Add(
 	"Project_ogre"
 	
+	DEPENDS Project_FreeImage
+	
 	# Download
 	GIT_SUBMODULES ogre
 	
@@ -19,6 +21,9 @@ ExternalProject_Add(
 	CMAKE_CACHE_ARGS "-DOGRE_BUILD_RENDERSYSTEM_GLES2:BOOL=ON"
 	CMAKE_CACHE_ARGS "-DOGRE_CONFIG_DOUBLE:BOOL=ON"
 	CMAKE_CACHE_ARGS "-DOGRE_ENABLE_PRECOMPILED_HEADERS:BOOL=OFF"
+	#CMAKE_CACHE_ARGS "-DFreeImage_INCLUDE_DIR:PATH=${PROJECT_SOURCE_DIR}/external/FreeImage/Dist"
+	#CMAKE_CACHE_ARGS "-DFreeImage_LIBRARY_DBG:FILEPATH=${PROJECT_SOURCE_DIR}/external/FreeImage/Dist/libfreeimage.a"
+	#CMAKE_CACHE_ARGS "-DFreeImage_LIBRARY_REL:FILEPATH=${PROJECT_SOURCE_DIR}/external/FreeImage/Dist/libfreeimage.a"
 	
 	# Build
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/ogre/build"

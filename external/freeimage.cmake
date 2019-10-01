@@ -16,7 +16,9 @@ ExternalProject_Add(
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/FreeImage"
 	BUILD_COMMAND "${CMAKE_SOURCE_DIR}/build/utils/Build-FreeImage.bsh"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/FreeImage/Dist/libfreeimage-3.18.0.so"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/FreeImage/Dist/libfreeimage.a"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/FreeImage/Dist/libfreeimageplus-3.18.0.so"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/FreeImage/Dist/libfreeimageplus.a"
 	
 	# Install
 	INSTALL_DIR "${CMAKE_SOURCE_DIR}/external/FreeImage"

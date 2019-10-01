@@ -83,9 +83,21 @@ void Frame::SetInnerSize(vec<Length, 3> innerSize)
 
 vec<Length, 3> Frame::GetSizeDelta()
 {
-	const auto thickness = GetTheme()->GetFrameThickness();
+	// TODO: Update based on Wisp mode.
+	
+	const auto theme = GetTheme();
 
-	return 2 * vec<Length, 3>{ thickness, thickness, thickness };
+	const auto outerThickness =
+		max
+		(
+			{
+				theme->GetFrameCornerOuterThickness(),
+				theme->GetFrameEdgeOuterThickness(),
+				theme->GetFrameFaceOuterThickness()
+			}
+		);
+
+	return 2 * vec<Length, 3>{ outerThickness, outerThickness, outerThickness };
 }
 
 void Frame::SetIsHighlighted(bool isHighlighted)

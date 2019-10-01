@@ -102,6 +102,7 @@ namespace
 		if (auto tus = p0->getTextureUnitState(0))
 			tus->setTextureFiltering(Ogre::TFO_NONE);
 
+		p0->setIlluminationStage(Ogre::IS_AMBIENT);
 		p0->setVertexProgram("Text_v");
 		p0->setFragmentProgram("Text_f");
 
@@ -210,6 +211,7 @@ namespace
 		Technique *t0 = mat->getTechnique(0);
 		
 		Pass *p0 = t0->getPass(0);
+		p0->setIlluminationStage(Ogre::IS_AMBIENT);
 		p0->setAmbient(baseColor);
 		p0->setEmissive(emissive);
 		p0->setVertexProgram("PrePhong_v");
@@ -223,6 +225,7 @@ namespace
 		}
 		
 		Pass *p1 = t0->createPass();
+		p1->setIlluminationStage(Ogre::IS_PER_LIGHT);
 		p1->setIteratePerLight(true);
 		p1->setSceneBlending(Ogre::SBT_ADD);
 		p1->setDiffuse(baseColor/2);
@@ -242,6 +245,7 @@ namespace
 		Technique *t0 = mat->getTechnique(0);
 		Pass *p0 = t0->getPass(0);
 
+		p0->setIlluminationStage(Ogre::IS_AMBIENT);
 		p0->setEmissive(cPaperColorShade);
 		p0->setVertexProgram("PrePhong_v");
 		p0->setFragmentProgram("PrePhong_f");
@@ -276,6 +280,7 @@ namespace
 		Technique *t0 = mat->getTechnique(0);
 		Pass *p0 = t0->getPass(0);
 
+		p0->setIlluminationStage(Ogre::IS_AMBIENT);
 		p0->setVertexProgram("Ads_v");
 		p0->setFragmentProgram("Ads_f");
 
@@ -309,6 +314,7 @@ namespace
 		Technique *t0 = mat->getTechnique(0);
 		Pass *p0 = t0->getPass(0);
 
+		p0->setIlluminationStage(Ogre::IS_AMBIENT);
 		p0->setVertexProgram("Ads_v");
 		p0->setFragmentProgram("Ads_f");
 
@@ -338,6 +344,7 @@ namespace
 		Technique *t0 = mat->getTechnique(0);
 		Pass *p0 = t0->getPass(0);
 
+		p0->setIlluminationStage(Ogre::IS_AMBIENT);
 		p0->setVertexProgram("Ads_v");
 		p0->setFragmentProgram("Ads_f");
 
@@ -1084,11 +1091,6 @@ BoxThicknessSpec Theme::GetVerticalLinearContainerFramePadding() const
 	padding.PrimaryPrevious =	2*cm;
 	padding.Back =				0.0625*cm;
 	return padding;
-}
-
-Length Theme::GetFrameThickness() const
-{
-	return 1.0*cm;
 }
 
 Length Theme::GetFrameCornerOuterThickness() const

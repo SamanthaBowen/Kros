@@ -132,7 +132,7 @@ void FreeformContainer::AddWidgetImpl(Widget *widget, bool keepBox)
 		UpdateWidgetRules(widget);
 	}
 
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 void FreeformContainer::AddWidgetImpl(Widget *widget, SizeMode sizeMode)
@@ -158,14 +158,14 @@ void FreeformContainer::AddWidgetImpl(Widget *widget, const Box &box)
 	Box box2 = box;
 	ConstrictDimensions(box2);
 	SetArrangementBox(widget, box2);
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 void FreeformContainer::RemoveWidget(Widget *widget)
 {
 	mWidgetInfos.erase(widget);
 	RemoveWidgetInternal(widget);
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 FreeformContainer::SizeMode FreeformContainer::GetWidgetSizeMode(Widget *widget) const
@@ -212,11 +212,11 @@ void FreeformContainer::HandleArrangementBoxChanged(Widget *widget, const Box &o
 	if (!GetCompartment(widget)->GetGrabbed())
 	{
 		ConstrainWidget(widget);
-		UpdateSizeSpecs();
+		UpdateSizeConstraints();
 	}
 }
 
-void FreeformContainer::HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
+void FreeformContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangementSizeConstraints)
 {
 	UpdateWidgetSize(widget);
 }
@@ -230,7 +230,7 @@ void FreeformContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldI
 void FreeformContainer::HandleWidgetReleased(Widget *widget)
 {
 	ConstrainWidget(widget);
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 void FreeformContainer::ConstrainWidget(Widget *widget)
@@ -334,7 +334,7 @@ void FreeformContainer::ConstrictDimensions(Geometry::Box &box) const
 		Z(box.Pose.Position) = -Z(size)/2 + Z(box.Size)/2;
 }
 
-void FreeformContainer::UpdateSizeSpecs()
+void FreeformContainer::UpdateSizeConstraints()
 {
 	constexpr auto zeroLength = Length::from_value(0);
 

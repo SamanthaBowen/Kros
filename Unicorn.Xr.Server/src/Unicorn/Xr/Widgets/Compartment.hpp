@@ -108,7 +108,7 @@ namespace Unicorn::Xr::Widgets
 			boost::signals2::signal<void (bool oldIsAutoSized, bool newIsAutoSized)> mInnerIsAutoSizedChanged;
 			boost::signals2::scoped_connection mInnerPoseChangedConnection;
 			boost::signals2::scoped_connection mInnerSizeChangedConnection;
-			boost::signals2::scoped_connection mInnerSizeSpecsChangedConnection;
+			boost::signals2::scoped_connection mInnerSizeConstraintsChangedConnection;
 			boost::signals2::scoped_connection mInnerIsAutoSizedChangedConnection;
 
 			std::unique_ptr<detail::Framing::Frame> mFrame;
@@ -138,13 +138,13 @@ namespace Unicorn::Xr::Widgets
 
 			void HandleInnerPoseChanged(const Pose &newInnerPose);
 			void HandleInnerSizeChanged();
-			void HandleInnerSizeSpecsChanged(const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs);
+			void HandleInnerSizeConstraintsChanged(const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints);
 			void HandleInnerIsAutoSizedChanged(bool oldIsAutoSized, bool newIsAutoSized);
 			void HandleGrabMove(std::shared_ptr<Gestures::Grab> grab, const Pose &oldPose, const Pose &newPose);
 
 			void UpdateMarginAndPadding();
 			void UpdateSize();
-			void UpdateSizeSpecs();
+			void UpdateSizeConstraints();
 	};
 
 	inline void Compartment::SetUserResizableDimensions(bool x, bool y, bool z)

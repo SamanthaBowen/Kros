@@ -290,7 +290,7 @@ void SliderBase::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 
 void SliderBase::HandleThemeChanged()
 {
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 	UpdateThicknesses();
 	UpdateTrackArrangement();
 }
@@ -416,7 +416,7 @@ void SliderBase::HandleSegmentPoked(SliderTrackSegment *segment, const shared_pt
 }
 */
 
-void SliderBase::UpdateSizeSpecs()
+void SliderBase::UpdateSizeConstraints()
 {
 	constexpr auto zeroLength = Length::from_value(0);
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
@@ -427,32 +427,32 @@ void SliderBase::UpdateSizeSpecs()
 	auto depth = theme->GetSliderHandleDepth();
 	Layout::Axis axis = GetDirection().GetPhysicalDirection(GetLayoutFlow()).Axis;
 
-	SizeSpecs sizeSpecs;
+	SizeConstraints sizeConstraints;
 
 	switch (axis)
 	{
 		case Layout::Axis::X:
-			sizeSpecs.Minimum = { zeroLength, height, depth };
-			sizeSpecs.Maximum = { infLength, height, depth };
-			sizeSpecs.Preferred = { 4 * height, height, depth };
+			sizeConstraints.Minimum = { zeroLength, height, depth };
+			sizeConstraints.Maximum = { infLength, height, depth };
+			sizeConstraints.Preferred = { 4 * height, height, depth };
 			break;
 		case Layout::Axis::Y:
-			sizeSpecs.Minimum = { height, zeroLength, depth };
-			sizeSpecs.Maximum = { height, infLength, depth };
-			sizeSpecs.Preferred = { height, 4 * height, depth };
+			sizeConstraints.Minimum = { height, zeroLength, depth };
+			sizeConstraints.Maximum = { height, infLength, depth };
+			sizeConstraints.Preferred = { height, 4 * height, depth };
 			break;
 		case Layout::Axis::Z:
 			switch (flow.Orientation)
 			{
 				case Layout::Orientation::Horizontal:
-					sizeSpecs.Minimum = { depth, height, zeroLength };
-					sizeSpecs.Maximum = { depth, height, infLength };
-					sizeSpecs.Preferred = { depth, height, 4 * height };
+					sizeConstraints.Minimum = { depth, height, zeroLength };
+					sizeConstraints.Maximum = { depth, height, infLength };
+					sizeConstraints.Preferred = { depth, height, 4 * height };
 					break;
 				case Layout::Orientation::Vertical:
-					sizeSpecs.Minimum = { height, depth, zeroLength };
-					sizeSpecs.Maximum = { height, depth, infLength };
-					sizeSpecs.Preferred = { height, depth, 4 * height };
+					sizeConstraints.Minimum = { height, depth, zeroLength };
+					sizeConstraints.Maximum = { height, depth, infLength };
+					sizeConstraints.Preferred = { height, depth, 4 * height };
 					break;
 				case Layout::Orientation::Auto:
 					throw logic_error("Internal Unicorn Error: Calculated Flow has Auto Orientation");
@@ -462,7 +462,7 @@ void SliderBase::UpdateSizeSpecs()
 			throw logic_error("Internal Unicorn Error: Not Physical Axis");
 	}
 
-	SetSizeSpecs(sizeSpecs);
+	SetSizeConstraints(sizeConstraints);
 }
 
 void SliderBase::UpdateTrack()
@@ -515,7 +515,7 @@ void SliderBase::UpdateDirection()
 
 	mTrackTickEnd->SetAxis(axis);
 
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 	UpdateThicknesses();
 	UpdateTrackArrangement();
 }

@@ -46,9 +46,12 @@ Widget::Widget(const utf8 &name) :
 Widget::Widget(utf8 &&name) :
 	Entity(move(name)),
 	mSize({0, 0, 0}),
-	mSizeMinimum({ 0.0*m, 0.0*m, 0.0*m }),
-	mSizePreferred({ 0.04*m, 0.04*m, 0.04*m }),
-	mSizeMaximum({ inf*m, inf*m, inf*m }),
+	mSizeConstraints
+	(
+		{ 0*cm, 0*cm, 0*cm },
+		{ 4*cm, 4*cm, 4*cm },
+		{ inf*m, inf*m, inf*m }
+	),
 	mIsAutoSized(true),
 	mPointingCount(0),
 	mTouchCount(0),
@@ -157,10 +160,13 @@ void Widget::SetSize(optional<Length> width, optional<Length> height, optional<L
 void Widget::SetSizeInternal(const vec<Length, 3> &size)
 {
 	const auto oldSize = exchange(mSize, size);
-
-	X(mSize) = clamp(X(mSize), X(mSizeMinimum), X(mSizeMaximum));
-	Y(mSize) = clamp(Y(mSize), Y(mSizeMinimum), Y(mSizeMaximum));
-	Z(mSize) = clamp(Z(mSize), Z(mSizeMinimum), Z(mSizeMaximum));
+	
+	const auto &sizeMinimum = mSizeConstraints.Minimum;
+	const auto &sizeMaximum = mSizeConstraints.Maximum;
+	
+	X(mSize) = clamp(X(mSize), X(sizeMinimum), X(sizeMaximum));
+	Y(mSize) = clamp(Y(mSize), Y(sizeMinimum), Y(sizeMaximum));
+	Z(mSize) = clamp(Z(mSize), Z(sizeMinimum), Z(sizeMaximum));
 
 	Entity::SetGestureBoundingBox(Box(Pose(), mSize));
 
@@ -182,84 +188,82 @@ namespace
 	}
 }
 
-void Widget::SetSizeSpecs(const SizeSpecs &sizeSpecs)
+void Widget::SetSizeConstraints(const SizeConstraints &sizeConstraints)
 {
-	vec<Length, 3> oldSizeMinimum = exchange(mSizeMinimum, sizeSpecs.Minimum);
-	vec<Length, 3> oldSizeMaximum = exchange(mSizeMaximum, sizeSpecs.Maximum);
-	vec<Length, 3> oldSizePreferred = exchange(mSizePreferred, sizeSpecs.Preferred);
-
+	SizeConstraints oldSizeConstraints = exchange(mSizeConstraints, sizeConstraints);
+	
 	//if (mDebugSizeBox)
-	//	mDebugSizeBox->SetSize(mSizePreferred);
+	//	mDebugSizeBox->SetSize(GetPreferredSize());
 
 	// Update size.
 	if (mIsAutoSized && !GetContainer())
-		SetSizeInternal(mSizePreferred);
-	else if (!IsClamped(mSize, mSizeMinimum, mSizeMaximum))
+		SetSizeInternal(GetPreferredSize());
+	else if (!IsClamped(mSize, GetMinimumSize(), GetMaximumSize()))
 		SetSizeInternal(GetSize());
 
-	HandlePreferredSizeChanged(oldSizePreferred, mSizePreferred);
+	HandlePreferredSizeChanged(oldSizeConstraints.Preferred, GetPreferredSize());
 
-	mSizeMinimumChanged(oldSizeMinimum, mSizeMinimum);
-	mSizeMaximumChanged(oldSizeMaximum, mSizeMaximum);
-	mSizePreferredChanged(oldSizePreferred, mSizePreferred);
+	mSizeMinimumChanged(oldSizeConstraints.Minimum, GetMinimumSize());
+	mSizeMaximumChanged(oldSizeConstraints.Maximum, GetMaximumSize());
+	mSizePreferredChanged(oldSizeConstraints.Preferred, GetPreferredSize());
 
-	mSizeSpecsChanged
+	mSizeConstraintsChanged
 	(
-		SizeSpecs(oldSizeMinimum, oldSizePreferred, oldSizeMaximum),
-		GetSizeSpecs()
+		oldSizeConstraints,
+		mSizeConstraints
 	);
 }
 
 void Widget::SetMinimumSize(const vec<Length, 3> &minimumSize)
 {
-	const auto oldSizeMinimum = exchange(mSizeMinimum, minimumSize);
+	const auto oldSizeMinimum = exchange(mSizeConstraints.Minimum, minimumSize);
 
 	// Update size.
-	if (!IsClamped(mSize, mSizeMinimum, mSizeMaximum))
+	if (!IsClamped(mSize, GetMinimumSize(), GetMaximumSize()))
 		SetSizeInternal(GetSize());
 
-	mSizeMinimumChanged(oldSizeMinimum, mSizeMinimum);
+	mSizeMinimumChanged(oldSizeMinimum, GetMinimumSize());
 
-	mSizeSpecsChanged
+	mSizeConstraintsChanged
 	(
-		SizeSpecs(oldSizeMinimum, mSizePreferred, mSizeMaximum),
-		GetSizeSpecs()
+		SizeConstraints(oldSizeMinimum, GetPreferredSize(), GetMaximumSize()),
+		mSizeConstraints
 	);
 }
 
 void Widget::SetMaximumSize(const vec<Length, 3> &maximumSize)
 {
-	const auto oldSizeMaximum = exchange(mSizeMaximum, maximumSize);
+	const auto oldSizeMaximum = exchange(mSizeConstraints.Maximum, maximumSize);
 
 	// Update size.
-	if (!IsClamped(mSize, mSizeMinimum, mSizeMaximum))
+	if (!IsClamped(mSize, GetMinimumSize(), GetMaximumSize()))
 		SetSizeInternal(GetSize());
 
-	mSizeMaximumChanged(oldSizeMaximum, mSizeMaximum);
+	mSizeMaximumChanged(oldSizeMaximum, GetMaximumSize());
 
-	mSizeSpecsChanged
+	mSizeConstraintsChanged
 	(
-		SizeSpecs(mSizeMinimum, mSizePreferred, oldSizeMaximum),
-		GetSizeSpecs()
+		SizeConstraints(GetMinimumSize(), GetPreferredSize(), oldSizeMaximum),
+		mSizeConstraints
 	);
 }
 
 void Widget::SetPreferredSize(const vec<Length, 3> &preferredSize)
 {
-	const auto oldSizePreferred = exchange(mSizePreferred, preferredSize);
+	const auto oldSizePreferred = exchange(mSizeConstraints.Preferred, preferredSize);
 
 	//if (mDebugSizeBox)
-	//	mDebugSizeBox->SetSize(mSizePreferred);
+	//	mDebugSizeBox->SetSize(GetPreferredSize());
 
 	UpdateAutoSize();
 
-	HandlePreferredSizeChanged(oldSizePreferred, mSizePreferred);
-	mSizePreferredChanged(oldSizePreferred, mSizePreferred);
+	HandlePreferredSizeChanged(oldSizePreferred, GetPreferredSize());
+	mSizePreferredChanged(oldSizePreferred, GetPreferredSize());
 
-	mSizeSpecsChanged
+	mSizeConstraintsChanged
 	(
-		SizeSpecs(mSizeMinimum, oldSizePreferred, mSizeMaximum),
-		GetSizeSpecs()
+		SizeConstraints(GetMinimumSize(), oldSizePreferred, GetMaximumSize()),
+		mSizeConstraints
 	);
 }
 
@@ -309,7 +313,7 @@ void Widget::UpdateAutoSize()
 {
 	// Only directly set size if AutoSized and widget is not a container item.
 	if (mIsAutoSized && !GetContainer())
-		SetSizeInternal(mSizePreferred);
+		SetSizeInternal(GetPreferredSize());
 }
 
 void Widget::OnTargetedByGesture(shared_ptr<Gesture> gesture)

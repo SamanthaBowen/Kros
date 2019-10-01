@@ -108,7 +108,7 @@ void BookContainer::AddWidgetImpl(WPtr widget, size_t index, SizeMode sizeMode)
 
 	UpdateWidgetRules(get_raw(widget));
 	UpdateWidgetSize(get_raw(widget));
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 	UpdatePlacement();
 }
 
@@ -125,7 +125,7 @@ void BookContainer::RemoveWidget(Widget *widget)
 		mWidgetInfos.erase(widget);
 		RemoveWidgetInternal(widget);
 
-		UpdateSizeSpecs();
+		UpdateSizeConstraints();
 		UpdatePlacement();
 	}
 }
@@ -167,7 +167,7 @@ void BookContainer::SetTopPagesRange(ssize_t begin, ssize_t end)
 	auto oldValue = exchange(mTopPagesRange, pair<ssize_t, ssize_t> { begin, end });
 
 	if ((oldValue.second - oldValue.first) != count)
-		UpdateSizeSpecs();
+		UpdateSizeConstraints();
 
 	UpdatePlacement();
 
@@ -227,13 +227,13 @@ void BookContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldBo
 		UpdatePlacement();
 
 	if (oldBox.Size != newBox.Size)
-		UpdateSizeSpecs();
+		UpdateSizeConstraints();
 }
 
-void BookContainer::HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
+void BookContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)
 {
 	UpdateWidgetSize(widget);
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 void BookContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
@@ -372,11 +372,11 @@ void BookContainer::UpdatePhysicalDirection()
 	for (auto &&widgetInfoPair : mWidgetInfos)
 		UpdateWidgetSize(widgetInfoPair.first);
 
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 	UpdatePlacement();
 }
 
-void BookContainer::UpdateSizeSpecs()
+void BookContainer::UpdateSizeConstraints()
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
@@ -399,21 +399,21 @@ void BookContainer::UpdateSizeSpecs()
 		pageDepth = max(pageDepth, depthDir.GetAxisAlignedComponentOf(widgetSize));
 	}
 
-	SizeSpecs sizeSpecs;
+	SizeConstraints sizeConstraints;
 
-	sizeSpecs.Minimum =
+	sizeConstraints.Minimum =
 		alongDir.GetPositiveUnitVec() * max<size_t>(2, GetTopPagesCount()) * pageAlongSize +
 		acrossDir.GetPositiveUnitVec() * pageAcrossSize +
 		depthDir.GetPositiveUnitVec() * 2 * pageDepth;
 
-	sizeSpecs.Preferred =
+	sizeConstraints.Preferred =
 		alongDir.GetPositiveUnitVec() * max<size_t>(2, GetTopPagesCount()) * pageAlongSize +
 		acrossDir.GetPositiveUnitVec() * pageAcrossSize +
 		depthDir.GetPositiveUnitVec() * mWidgetsIndexed.size() * pageDepth;
 
-	sizeSpecs.Maximum = { infLength, infLength, infLength };
+	sizeConstraints.Maximum = { infLength, infLength, infLength };
 
-	SetSizeSpecs(sizeSpecs);
+	SetSizeConstraints(sizeConstraints);
 }
 
 void BookContainer::UpdateWidgetRules(Widget *widget)

@@ -9,7 +9,7 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/signals2/signal.hpp>
 
-#include "Unicorn/Xr/SizeSpecs.hpp"
+#include "Unicorn/Xr/SizeConstraints.hpp"
 #include "Unicorn/Xr/Entity.hpp"
 #include "Unicorn/Xr/detail/Parts/WireCube.hpp"
 
@@ -75,7 +75,7 @@ namespace Unicorn::Xr
 				template <typename Func>
 				void RemoveSizeChangedHandler(Func &&func) { mSizeChanged.disconnect(func); }
 
-				SizeSpecs GetSizeSpecs() const;								//!< \return This widgets's minimum, preferred, and maximum sizes.
+				const SizeConstraints &GetSizeConstraints() const;							//!< \return This widgets's minimum, preferred, and maximum sizes.
 				const boost::qvm::vec<Geometry::Length, 3> &GetMinimumSize() const;	//!< \return This widgets's minimum size.
 				const boost::qvm::vec<Geometry::Length, 3> &GetMaximumSize() const;	//!< \return This widgets's maximum size.
 
@@ -102,9 +102,9 @@ namespace Unicorn::Xr
 				void SetIsAutoSized(bool isAutoSized);
 
 				template <typename Func>
-				boost::signals2::connection AddSizeSpecsChangedHandler(Func &&func) { return mSizeSpecsChanged.connect(func); }
+				boost::signals2::connection AddSizeConstraintsChangedHandler(Func &&func) { return mSizeConstraintsChanged.connect(func); }
 				template <typename Func>
-				void RemoveSizeSpecsChangedHandler(Func &&func) { mSizeSpecsChanged.disconnect(func); }
+				void RemoveSizeConstraintsChangedHandler(Func &&func) { mSizeConstraintsChanged.disconnect(func); }
 
 				template <typename Func>
 				boost::signals2::connection AddMinimumSizeChangedHandler(Func &&func) { return mSizeMinimumChanged.connect(func); }
@@ -141,7 +141,7 @@ namespace Unicorn::Xr
 
 				void SetIsDebugSizeBoxVisible(bool debugSizeBoxVisible);
 			protected:
-				void SetSizeSpecs(const SizeSpecs &sizeSpecs);
+				void SetSizeConstraints(const SizeConstraints &sizeConstraints);
 				void SetMinimumSize(const boost::qvm::vec<Geometry::Length, 3> &minimumSize);
 				void SetMinimumSize(Geometry::Length minimumWidth, Geometry::Length minimumHeight, Geometry::Length minimumDepth);
 				void SetMaximumSize(const boost::qvm::vec<Geometry::Length, 3> &maximumSize);
@@ -160,6 +160,7 @@ namespace Unicorn::Xr
 					const boost::qvm::vec<Geometry::Length, 3> &newSize
 				) {}
 
+				// HACK: Seems to only be overriden by TextLineField, for hacky reasons.
 				virtual void HandlePreferredSizeChanged
 				(
 					const boost::qvm::vec<Geometry::Length, 3> &oldPreferredSize,
@@ -194,13 +195,11 @@ namespace Unicorn::Xr
 				boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)> mSizeChanged;
 				boost::qvm::vec<Geometry::Length, 3> mSize;
 
-				boost::signals2::signal<void (const SizeSpecs &, const SizeSpecs &)> mSizeSpecsChanged;
+				boost::signals2::signal<void (const SizeConstraints &, const SizeConstraints &)> mSizeConstraintsChanged;
 				boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)> mSizeMinimumChanged;
 				boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)> mSizePreferredChanged;
 				boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)> mSizeMaximumChanged;
-				boost::qvm::vec<Geometry::Length, 3> mSizeMinimum;
-				boost::qvm::vec<Geometry::Length, 3> mSizePreferred;
-				boost::qvm::vec<Geometry::Length, 3> mSizeMaximum;
+				SizeConstraints mSizeConstraints;
 
 				boost::signals2::signal<void (bool, bool)> mIsAutoSizedChanged;
 				bool mIsAutoSized;
@@ -273,30 +272,24 @@ namespace Unicorn::Xr
 			SetSize(boost::qvm::vec<Geometry::Length, 3>{ width, height, depth });
 		}
 
-		inline SizeSpecs Widget::GetSizeSpecs() const
+		inline const SizeConstraints &Widget::GetSizeConstraints() const
 		{
-			return
-				SizeSpecs
-				(
-					mSizeMinimum,
-					mSizePreferred,
-					mSizeMaximum
-				);
+			return mSizeConstraints;
 		}
 
 		inline const boost::qvm::vec<Geometry::Length, 3> &Widget::GetMinimumSize() const
 		{
-			return mSizeMinimum;
+			return GetSizeConstraints().Minimum;
 		}
 
 		inline const boost::qvm::vec<Geometry::Length, 3> &Widget::GetMaximumSize() const
 		{
-			return mSizeMaximum;
+			return GetSizeConstraints().Maximum;
 		}
 
 		inline const boost::qvm::vec<Geometry::Length, 3> &Widget::GetPreferredSize() const
 		{
-			return mSizePreferred;
+			return GetSizeConstraints().Preferred;
 		}
 
 		inline bool Widget::GetIsAutoSized() const

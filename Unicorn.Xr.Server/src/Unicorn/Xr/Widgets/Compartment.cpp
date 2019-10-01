@@ -63,7 +63,7 @@ Compartment::Compartment(Container *container, Widget *inner) :
 	
 	mInnerPoseChangedConnection = mInner->AddPoseChangedHandler(bind(&Compartment::HandleInnerPoseChanged, this, _2));
 	mInnerSizeChangedConnection = mInner->AddSizeChangedHandler(bind(&Compartment::HandleInnerSizeChanged, this));
-	mInnerSizeSpecsChangedConnection = mInner->AddSizeSpecsChangedHandler(bind(&Compartment::HandleInnerSizeSpecsChanged, this, _1, _2));
+	mInnerSizeConstraintsChangedConnection = mInner->AddSizeConstraintsChangedHandler(bind(&Compartment::HandleInnerSizeConstraintsChanged, this, _1, _2));
 	mInnerIsAutoSizedChangedConnection = mInner->AddIsAutoSizedChangedHandler(bind(&Compartment::HandleInnerIsAutoSizedChanged, this, _1, _2));
 
 	HandleInnerPoseChanged(mInner->GetPose());
@@ -89,7 +89,7 @@ Compartment::Compartment(Container *container, Widget *inner) :
 		[this](const auto)
 		{
 			UpdateSize();
-			UpdateSizeSpecs();
+			UpdateSizeConstraints();
 		}
 	);
 	
@@ -219,7 +219,7 @@ vec<Length, 3> Compartment::GetSizeDelta() const
 void Compartment::HandleThemeChanged()
 {
 	UpdateSize();
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 void Compartment::HandleTouchStarted(const shared_ptr<Touch> &touch)
@@ -309,9 +309,9 @@ void Compartment::HandleInnerSizeChanged()
 	UpdateSize();
 }
 
-void Compartment::HandleInnerSizeSpecsChanged(const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
+void Compartment::HandleInnerSizeConstraintsChanged(const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)
 {
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 void Compartment::HandleInnerIsAutoSizedChanged(bool oldIsAutoSized, bool newIsAutoSized)
@@ -565,9 +565,9 @@ void Compartment::UpdateSize()
 	SetSize(mInner->GetSize() + GetSizeDelta());
 }
 
-void Compartment::UpdateSizeSpecs()
+void Compartment::UpdateSizeConstraints()
 {
-	SetSizeSpecs(mInner->GetSizeSpecs() + GetSizeDelta());
+	SetSizeConstraints(mInner->GetSizeConstraints() + GetSizeDelta());
 }
 
 void Compartment::UpdateMarginAndPadding()
@@ -577,5 +577,5 @@ void Compartment::UpdateMarginAndPadding()
 	mInner->SetPoseInternal(Pose(pose.Position + GetInnerPositionDelta(), pose.Orientation));
 	
 	UpdateSize();
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }

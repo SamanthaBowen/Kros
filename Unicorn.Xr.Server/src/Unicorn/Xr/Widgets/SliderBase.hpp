@@ -200,7 +200,7 @@ namespace Unicorn::Xr::Widgets
 			// TODO: void HandleTickPoked(detail::SliderTrackTick *tick, const std::shared_ptr<Gestures::Poke> &poke);
 			// TODO: void HandleSegmentPoked(detail::SliderTrackSegment *segment, const std::shared_ptr<Gestures::Poke> &poke);
 
-			void UpdateSizeSpecs();
+			void UpdateSizeConstraints();
 
 			void UpdateTrack();
 			void UpdateDirection();

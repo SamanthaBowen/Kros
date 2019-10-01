@@ -8,7 +8,6 @@
 #include <boost/qvm/vec.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
-#include "Unicorn/Xr/SizeSpecs.hpp"
 #include "Unicorn/Xr/Geometry/Box.hpp"
 #include "Unicorn/Xr/Layout/Alignment.hpp"
 #include "Unicorn/Xr/Layout/Direction.hpp"
@@ -172,7 +171,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			);
 
 			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
-			virtual void HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs) override;
+			virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints) override;
 			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
 			
 			virtual void HandleWidgetReleased(Widget *widget) override;
@@ -182,7 +181,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			void UpdatePhysicalDirection();
 			void UpdateWidgetReleasedSize(Widget *widget, const Geometry::Size &widgetSize);
 			void UpdateAlongMaximizedWidgets();
-			void UpdateSizeSpecs();
+			void UpdateSizeConstraints();
 			void UpdateWidgetRules(Widget *widget);
 			void UpdateWidgetSize(Widget *widget);
 	};

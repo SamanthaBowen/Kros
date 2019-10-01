@@ -26,16 +26,16 @@ namespace Unicorn::Xr::Widgets::Features
 				struct CellInfo
 				{
 					Widget *Cell;
-					boost::signals2::scoped_connection SizeSpecsChangedConnection;
+					boost::signals2::scoped_connection SizeConstraintsChangedConnection;
 
 					CellInfo
 					(
 						Widget *cell,
-						boost::signals2::scoped_connection sizeSpecsChangedConnection
+						boost::signals2::scoped_connection sizeConstraintsChangedConnection
 					);
 				};
 				
-				boost::signals2::signal<void(TableAttribute<Iterator> *)> mCellSizeSpecsChanged;
+				boost::signals2::signal<void(TableAttribute<Iterator> *)> mCellSizeConstraintsChanged;
 				std::unordered_map<const TableAttribute<Iterator> *, CellInfo> mCellInfos;
 
 				TableHeader() = default;
@@ -43,13 +43,13 @@ namespace Unicorn::Xr::Widgets::Features
 				void AddCell(TableAttribute<Iterator> *attribute, Widget *cell);
 				void RemoveCell(const TableAttribute<Iterator> *attribute);
 				
-				void HandleCellSizeSpecsChanged(TableAttribute<Iterator> *attribute);
+				void HandleCellSizeConstraintsChanged(TableAttribute<Iterator> *attribute);
 		};
 
 		template <typename Iterator>
-		inline TableHeader<Iterator>::CellInfo::CellInfo(Widget *cell, boost::signals2::scoped_connection sizeSpecsChangedConnection) :
+		inline TableHeader<Iterator>::CellInfo::CellInfo(Widget *cell, boost::signals2::scoped_connection sizeConstraintsChangedConnection) :
 			Cell(cell),
-			SizeSpecsChangedConnection(std::move(sizeSpecsChangedConnection))
+			SizeConstraintsChangedConnection(std::move(sizeConstraintsChangedConnection))
 		{
 		}
 		
@@ -64,9 +64,9 @@ namespace Unicorn::Xr::Widgets::Features
 				std::make_tuple
 				(
 					cell,
-					cell->AddSizeSpecsChangedHandler
+					cell->AddSizeConstraintsChangedHandler
 					(
-						[this, attribute](auto &&o, auto &&n){ HandleCellSizeSpecsChanged(attribute); }
+						[this, attribute](auto &&o, auto &&n){ HandleCellSizeConstraintsChanged(attribute); }
 					)
 				)
 			);
@@ -85,7 +85,7 @@ namespace Unicorn::Xr::Widgets::Features
 		}
 
 		template <typename Iterator>
-		inline void TableHeader<Iterator>::HandleCellSizeSpecsChanged(TableAttribute<Iterator> *attribute)
+		inline void TableHeader<Iterator>::HandleCellSizeConstraintsChanged(TableAttribute<Iterator> *attribute)
 		{
 			constexpr auto infLength =
 				Geometry::Length::from_value(std::numeric_limits<double>::infinity());
@@ -109,9 +109,9 @@ namespace Unicorn::Xr::Widgets::Features
 				flow.Ts(preferredSize) = std::max(flow.Ts(preferredSize), flow.Ts(cellPreferredSize));
 			}
 			
-			Widget::SetSizeSpecs(SizeSpecs(minimumSize, preferredSize, { infLength, infLength, infLength }));
+			Widget::SetSizeConstraints(SizeConstraints(minimumSize, preferredSize, { infLength, infLength, infLength }));
 			
-			mCellSizeSpecsChanged(attribute);
+			mCellSizeConstraintsChanged(attribute);
 		}
 	}
 }

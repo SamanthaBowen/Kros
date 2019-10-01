@@ -27,8 +27,8 @@ namespace Unicorn::Xr::Widgets
 		Widget(name),
 		mInnerWidget(Widget::AddChild(innerWidget))
 	{
-		Widget::SetSizeSpecs(mInnerWidget->GetSizeSpecs());
-		mInnerWidget->AddSizeSpecsChangedHandler([this](auto &&o, auto &&n) { Widget::SetSizeSpecs(n); });
+		Widget::SetSizeConstraints(mInnerWidget->GetSizeConstraints());
+		mInnerWidget->AddSizeConstraintsChangedHandler([this](auto &&o, auto &&n) { Widget::SetSizeConstraints(n); });
 	}
 
 	template <typename W>

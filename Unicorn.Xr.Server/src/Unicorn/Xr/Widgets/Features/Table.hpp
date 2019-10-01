@@ -113,8 +113,8 @@ namespace Unicorn::Xr::Widgets::Features
 			std::function<boost::signals2::scoped_connection(CollectionDerefed &)> mAddCollectionChangedHandler;
 			boost::signals2::scoped_connection mCollectionChangedConnection;
 
-			boost::signals2::scoped_connection mPrimaryPanelSizeSpecsChangedConnection;
-			boost::signals2::scoped_connection mAttributesPanelSizeSpecsChangedConnection;
+			boost::signals2::scoped_connection mPrimaryPanelSizeConstraintsChangedConnection;
+			boost::signals2::scoped_connection mAttributesPanelSizeConstraintsChangedConnection;
 
 			TableEntry<Iterator> *CreateEntry(size_t index, size_t duplicateIndex, const Iterator &itr);
 			Widget *CreateEntryCell(TableEntry<Iterator> *entry, TableAttribute<Iterator> *attribute);
@@ -139,9 +139,9 @@ namespace Unicorn::Xr::Widgets::Features
 			void HandleHeaderVisibleChanged(const std::optional<bool> &oldValue, const std::optional<bool> &newValue);
 
 			void UpdatePanelArrangement();
-			void UpdateAttributeSizeSpecs(TableAttribute<Iterator> *attribute);
-			void UpdateEntriesSizeSpecs();
-			void UpdateSizeSpecs();
+			void UpdateAttributeSizeConstraints(TableAttribute<Iterator> *attribute);
+			void UpdateEntriesSizeConstraints();
+			void UpdateSizeConstraints();
 	};
 
 	template <typename Collection>
@@ -244,21 +244,21 @@ namespace Unicorn::Xr::Widgets::Features
 	{
 		SetAddCollectionChangedHandler(std::forward<AddCollectionChangedHandler>(addCollectionChangedHandler));
 
-		mPrimaryPanelSizeSpecsChangedConnection = mPrimaryPanel->AddSizeSpecsChangedHandler([this](auto &&o, auto &&n) { UpdateSizeSpecs(); });
+		mPrimaryPanelSizeConstraintsChangedConnection = mPrimaryPanel->AddSizeConstraintsChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
 
 		mEntriesPanel->SetAllowUserArrangement(true);
 		mEntriesPanel->AddDefaultMarginChangedHandler([this](auto o, auto n){ UpdatePanelArrangement(); });
 		mEntriesPanel->AddDefaultPaddingChangedHandler([this](auto o, auto n){ UpdatePanelArrangement(); });
 		mEntriesPanel->AddDefaultFramePaddingChangedHandler([this](auto o, auto n){ UpdatePanelArrangement(); });
 
-		mAttributesPanelSizeSpecsChangedConnection = mAttributesPanel->AddSizeSpecsChangedHandler([this](auto &&o, auto &&n) { UpdateSizeSpecs(); });
+		mAttributesPanelSizeConstraintsChangedConnection = mAttributesPanel->AddSizeConstraintsChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
 		mAttributesPanel->SetAllowUserArrangement(true);
 
-		mHeader->mCellSizeSpecsChanged.connect
+		mHeader->mCellSizeConstraintsChanged.connect
 		(
 			[this](auto &&attribute)
 			{
-				UpdateAttributeSizeSpecs(attribute);
+				UpdateAttributeSizeConstraints(attribute);
 			}
 		);
 		
@@ -315,7 +315,7 @@ namespace Unicorn::Xr::Widgets::Features
 		for (auto &&entry : mEntries)
 			CreateEntryCell(entry.get(), attribute);
 
-		UpdateAttributeSizeSpecs(attribute);
+		UpdateAttributeSizeConstraints(attribute);
 
 		return attribute;
 	}
@@ -409,11 +409,11 @@ namespace Unicorn::Xr::Widgets::Features
 		mEntries.insert(mEntries.begin() + index, move(entryUPtr));
 		mEntriesPanel->AddWidget(entry, index);
 
-		entry->mCellSizeSpecsChanged.connect
+		entry->mCellSizeConstraintsChanged.connect
 		(
 			[this, entry](auto &&attribute)
 			{
-				UpdateAttributeSizeSpecs(attribute);
+				UpdateAttributeSizeConstraints(attribute);
 			}
 		);
 
@@ -543,7 +543,7 @@ namespace Unicorn::Xr::Widgets::Features
 		}
 
 		for (auto &&attribute : mAttributes)
-			UpdateAttributeSizeSpecs(attribute.Attribute.get());
+			UpdateAttributeSizeConstraints(attribute.Attribute.get());
 	}
 	template <typename Collection>
 	template <typename Removed, typename Added>
@@ -609,7 +609,7 @@ namespace Unicorn::Xr::Widgets::Features
 		}
 
 		for (auto &&attribute : mAttributes)
-			UpdateAttributeSizeSpecs(attribute);
+			UpdateAttributeSizeConstraints(attribute);
 	}
 
 	template <typename Collection>
@@ -683,7 +683,7 @@ namespace Unicorn::Xr::Widgets::Features
 				mPrimaryPanel->RemoveWidget(mHeader.get());
 			
 			for (const auto &attribute : mAttributes)
-				UpdateAttributeSizeSpecs(attribute.Attribute.get());
+				UpdateAttributeSizeConstraints(attribute.Attribute.get());
 		}
 	}
 	
@@ -728,7 +728,7 @@ namespace Unicorn::Xr::Widgets::Features
 	}
 	
 	template <typename Collection>
-	void Table<Collection>::UpdateAttributeSizeSpecs(TableAttribute<Iterator> *attribute)
+	void Table<Collection>::UpdateAttributeSizeConstraints(TableAttribute<Iterator> *attribute)
 	{
 		constexpr auto infLength =
 			Geometry::Length::from_value(std::numeric_limits<double>::infinity());
@@ -766,15 +766,15 @@ namespace Unicorn::Xr::Widgets::Features
 			flow.Ts(preferredSize) = std::max(flow.Ts(preferredSize), flow.Ts(cellPreferredSize));
 		}
 
-		attribute->SetSizeSpecs(SizeSpecs(minimumSize, preferredSize, { infLength, infLength, infLength }));
+		attribute->SetSizeConstraints(SizeConstraints(minimumSize, preferredSize, { infLength, infLength, infLength }));
 	}
 
 	template <typename Collection>
-	void Table<Collection>::UpdateSizeSpecs()
+	void Table<Collection>::UpdateSizeConstraints()
 	{
 		const auto entriesSizeDelta = GetEntriesTotalSpacing().GetSizeDelta();
 		
-		SizeSpecs sizeSpecs;
+		SizeConstraints sizeConstraints;
 
 		{
 			const auto primaryMinimumSize = mPrimaryPanel->GetMinimumSize();
@@ -789,7 +789,7 @@ namespace Unicorn::Xr::Widgets::Features
 					Z(attributesMinimumSize)
 				);
 
-			sizeSpecs.Minimum = minimumSize;
+			sizeConstraints.Minimum = minimumSize;
 		}
 
 		{
@@ -805,14 +805,14 @@ namespace Unicorn::Xr::Widgets::Features
 					Z(attributesPreferredSize)
 				);
 
-			sizeSpecs.Preferred = preferredSize;
+			sizeConstraints.Preferred = preferredSize;
 		}
 
 		constexpr auto infLength =
 			Geometry::Length::from_value(std::numeric_limits<double>::infinity());
-		sizeSpecs.Maximum = { infLength, infLength, infLength };
+		sizeConstraints.Maximum = { infLength, infLength, infLength };
 
-		Feature<Collection>::SetSizeSpecs(sizeSpecs);
+		Feature<Collection>::SetSizeConstraints(sizeConstraints);
 	}
 }
 

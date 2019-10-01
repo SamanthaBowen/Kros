@@ -920,7 +920,7 @@ void GridContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldBo
 		UpdateExistingSlices();
 }
 
-void GridContainer::HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
+void GridContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangementSizeConstraints)
 {
 	UpdateWidgetSize(widget);
 }

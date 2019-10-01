@@ -65,7 +65,7 @@ namespace Unicorn::Xr::Widgets
 			Widget *mFaceWidget;
 
 			boost::signals2::scoped_connection mBlockPoseChangedConnection;
-			boost::signals2::scoped_connection mFaceWidgetSizeSpecsChangedConnection;
+			boost::signals2::scoped_connection mFaceWidgetSizeConstraintsChangedConnection;
 			boost::signals2::scoped_connection mFaceWidgetSizeChangedConnection;
 
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
@@ -74,7 +74,7 @@ namespace Unicorn::Xr::Widgets
 			void UpdateFaceWidgetPose();
 			void UpdateFaceWidgetSize();
 			void UpdateParts(bool cancelPush);
-			void UpdateSizeSpecs();
+			void UpdateSizeConstraints();
 	};
 
 	inline Widget *ButtonBase::GetFaceWidget() const

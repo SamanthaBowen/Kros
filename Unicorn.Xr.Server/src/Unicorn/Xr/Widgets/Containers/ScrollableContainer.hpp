@@ -10,7 +10,6 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Unicorn/Xr/detail/Parts/InsideOutCube.hpp"
-#include "Unicorn/Xr/SizeSpecs.hpp"
 
 #include "Unicorn/Xr/Geometry/Box.hpp"
 #include "Unicorn/Xr/Gestures/Grab.hpp"
@@ -179,10 +178,10 @@ namespace Unicorn::Xr
 
 				virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
 				
-				virtual void HandleArrangementSizeSpecsChanged
+				virtual void HandleArrangementSizeConstraintsChanged
 				(
 					Widget *widget,
-					const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs
+					const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints
 				) override;
 
 				virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
@@ -191,7 +190,7 @@ namespace Unicorn::Xr
 
 				void HandleGrabMove(std::shared_ptr<Gestures::Grab> grab, const Pose &oldPose, const Pose &newPose);
 
-				void UpdateSizeSpecs();
+				void UpdateSizeConstraints();
 				void UpdateWidgetPose();
 				void UpdateScrollWindowAndScrollBars();
 				void UpdateWidgetRules();

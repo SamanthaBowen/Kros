@@ -28,7 +28,7 @@ Container::WidgetInfo::WidgetInfo
 	scoped_connection compartmentPoseChangedConnection,
 	scoped_connection compartmentSizeChangedConnection,
 	scoped_connection compartmentGrabbedChangedConnection,
-	scoped_connection compartmentSizeSpecsChangedConnection,
+	scoped_connection compartmentSizeConstraintsChangedConnection,
 	scoped_connection isAutoSizedChangedConnection
 ) :
 	Compartment(move(compartment)),
@@ -39,7 +39,7 @@ Container::WidgetInfo::WidgetInfo
 	CompartmentPoseChangedConnection(move(compartmentPoseChangedConnection)),
 	CompartmentSizeChangedConnection(move(compartmentSizeChangedConnection)),
 	CompartmentGrabbedChangedConnection(move(compartmentGrabbedChangedConnection)),
-	CompartmentSizeSpecsChangedConnection(move(compartmentSizeSpecsChangedConnection)),
+	CompartmentSizeConstraintsChangedConnection(move(compartmentSizeConstraintsChangedConnection)),
 	IsAutoSizedChangedConnection(move(isAutoSizedChangedConnection))
 {
 }
@@ -228,7 +228,7 @@ void Container::AddWidgetInternal(Widget *widget)
 				compartment->AddPoseChangedHandler(bind(&Container::OnCompartmentMoved, this, widget, _1, _2)),
 				compartment->AddSizeChangedHandler(bind(&Container::OnCompartmentResized, this, widget, _1, _2)),
 				compartment->AddGrabbedChangedHandler(bind(&Container::OnCompartmentGrabbedChanged, this, widget, _1)),
-				compartment->AddSizeSpecsChangedHandler(bind(&Container::OnCompartmentSizeSpecsChanged, this, widget, _1, _2)),
+				compartment->AddSizeConstraintsChangedHandler(bind(&Container::OnCompartmentSizeConstraintsChanged, this, widget, _1, _2)),
 				compartment->AddInnerIsAutoSizedChangedHandler(bind(&Container::OnCompartmentIsAutoSizedChanged, this, widget, _1, _2))
 			)
 		);
@@ -367,10 +367,10 @@ void Container::OnCompartmentResized(Widget *widget, const Size &oldSize, const 
 	}
 }
 
-void Container::OnCompartmentSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
+void Container::OnCompartmentSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)
 {
-	if (oldSizeSpecs != newSizeSpecs)
-		HandleArrangementSizeSpecsChanged(widget, oldSizeSpecs, newSizeSpecs);
+	if (oldSizeConstraints != newSizeConstraints)
+		HandleArrangementSizeConstraintsChanged(widget, oldSizeConstraints, newSizeConstraints);
 }
 
 void Container::OnCompartmentIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)

@@ -50,13 +50,13 @@ ButtonBase::ButtonBase() :
 
 	mBlockPoseChangedConnection = mBlock->AddPoseChangedHandler(bind(&ButtonBase::HandleBlockPoseChanged, this, _1, _2));
 
-	mFaceWidgetSizeSpecsChangedConnection =
-		mFaceWidgetContainer->AddSizeSpecsChangedHandler
+	mFaceWidgetSizeConstraintsChangedConnection =
+		mFaceWidgetContainer->AddSizeConstraintsChangedHandler
 		(
 			[this](auto &&o, auto &&n)
 			{
 				UpdateFaceWidgetSize();
-				UpdateSizeSpecs();
+				UpdateSizeConstraints();
 			}
 		);
 
@@ -86,7 +86,7 @@ void ButtonBase::SetFaceWidget(Widget *faceWidget)
 
 	UpdateFaceWidgetPose();
 	UpdateFaceWidgetSize();
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 void ButtonBase::SetFaceWidget(shared_ptr<Widget> faceWidget)
@@ -104,7 +104,7 @@ void ButtonBase::SetFaceWidget(shared_ptr<Widget> faceWidget)
 
 	UpdateFaceWidgetPose();
 	UpdateFaceWidgetSize();
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 bool ButtonBase::GetIsHighlighted() const
@@ -142,12 +142,12 @@ void ButtonBase::SetMaxMaxTravel(Length maxMaxTravel)
 		SetCurrentMaxTravel(mMaxMaxTravel);
 
 	UpdateParts(true);
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 void ButtonBase::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
 {
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 void ButtonBase::HandleTravelRatioChanged(double oldTravelRatio, double newTravelRatio)
@@ -170,7 +170,7 @@ void ButtonBase::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 void ButtonBase::HandleThemeChanged()
 {
 	UpdateParts(true);
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 void ButtonBase::HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose)
@@ -264,7 +264,7 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	}
 }
 
-void ButtonBase::UpdateSizeSpecs()
+void ButtonBase::UpdateSizeConstraints()
 {
 	const auto infLength =
 		numeric_limits<double>::infinity() * si::meters;
@@ -274,7 +274,7 @@ void ButtonBase::UpdateSizeSpecs()
 	const auto preferredThickness = theme->GetButtonMinimumThickness();
 	const auto buttonSlotPadding = theme->GetButtonSlotInnerPadding();
 
-	SizeSpecs sizeSpecs;
+	SizeConstraints sizeConstraints;
 
 	// TODO: Remove if check and else block.
 	if (mFaceWidget)
@@ -284,14 +284,14 @@ void ButtonBase::UpdateSizeSpecs()
 
 		preferredDepth += Z(faceWidgetContainerPrfSize);
 
-		sizeSpecs.Minimum =
+		sizeConstraints.Minimum =
 			{
 				X(faceWidgetContainerMinSize) + buttonSlotPadding,
 				Y(faceWidgetContainerMinSize) + buttonSlotPadding,
 				preferredDepth
 			};
-		sizeSpecs.Maximum = { infLength, infLength, preferredDepth };
-		sizeSpecs.Preferred =
+		sizeConstraints.Maximum = { infLength, infLength, preferredDepth };
+		sizeConstraints.Preferred =
 			{
 				max(X(faceWidgetContainerPrfSize) + buttonSlotPadding, preferredThickness),
 				max(Y(faceWidgetContainerPrfSize) + buttonSlotPadding, preferredThickness),
@@ -300,10 +300,10 @@ void ButtonBase::UpdateSizeSpecs()
 	}
 	else
 	{
-		sizeSpecs.Minimum = { buttonSlotPadding, buttonSlotPadding, preferredDepth };
-		sizeSpecs.Maximum = { infLength, infLength, preferredDepth };
+		sizeConstraints.Minimum = { buttonSlotPadding, buttonSlotPadding, preferredDepth };
+		sizeConstraints.Maximum = { infLength, infLength, preferredDepth };
 
-		sizeSpecs.Preferred =
+		sizeConstraints.Preferred =
 			{
 				preferredThickness,
 				preferredThickness,
@@ -311,5 +311,5 @@ void ButtonBase::UpdateSizeSpecs()
 			};
 	}
 
-	SetSizeSpecs(sizeSpecs);
+	SetSizeConstraints(sizeConstraints);
 }

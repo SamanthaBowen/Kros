@@ -104,7 +104,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			void AddWidgetImpl(WPtr widget, size_t index, SizeMode sizeMode);
 
 			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
-			virtual void HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs) override;
+			virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints) override;
 			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
 			
 			virtual void HandleWidgetReleased(Widget *widget) override;
@@ -113,7 +113,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			void UpdatePlacement();
 
 			void UpdatePhysicalDirection();
-			void UpdateSizeSpecs();
+			void UpdateSizeConstraints();
 			void UpdateWidgetRules(Widget *widget);
 			void UpdateWidgetSize(Widget *widget);
 	};

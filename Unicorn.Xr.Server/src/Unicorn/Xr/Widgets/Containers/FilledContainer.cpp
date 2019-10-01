@@ -55,7 +55,7 @@ void FilledContainer::AddWidgetImpl(Widget *widget, SizeMode mode)
 
 	UpdateWidgetRules(widget);
 	UpdateWidgetSize(widget);
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 void FilledContainer::AddWidgetImpl(const shared_ptr<Widget> &widget, SizeMode mode)
@@ -70,7 +70,7 @@ void FilledContainer::AddWidgetImpl(const shared_ptr<Widget> &widget, SizeMode m
 
 	UpdateWidgetRules(widget.get());
 	UpdateWidgetSize(widget.get());
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 void FilledContainer::RemoveWidget(Widget *widget)
@@ -78,7 +78,7 @@ void FilledContainer::RemoveWidget(Widget *widget)
 	RemoveWidgetInternal(widget);
 	mWidgetInfos.erase(widget);
 
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 FilledContainer::SizeMode FilledContainer::GetWidgetSizeMode(Widget *widget) const
@@ -121,10 +121,10 @@ void FilledContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize
 
 void FilledContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
 {
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
-void FilledContainer::HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs)
+void FilledContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangementSizeConstraints)
 {
 	UpdateWidgetSize(widget);
 }
@@ -140,14 +140,14 @@ void FilledContainer::HandleWidgetReleased(Widget *widget)
 	// Widget should be immovable and non-resizable.
 }
 
-void FilledContainer::UpdateSizeSpecs()
+void FilledContainer::UpdateSizeConstraints()
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
-	SizeSpecs sizeSpecs;
+	SizeConstraints sizeConstraints;
 	const auto &widgets = GetWidgets();
 
-	sizeSpecs.Maximum = { infLength, infLength, infLength };
+	sizeConstraints.Maximum = { infLength, infLength, infLength };
 
 	for (auto &&widget : widgets)
 	{
@@ -160,32 +160,32 @@ void FilledContainer::UpdateSizeSpecs()
 				const auto &widgetMinSize = GetMinimumArrangementSize(widget);
 				const auto &widgetPrfSize = GetPreferredArrangementSize(widget);
 
-				X(sizeSpecs.Minimum) = max(X(sizeSpecs.Minimum), X(widgetMinSize));
-				Y(sizeSpecs.Minimum) = max(Y(sizeSpecs.Minimum), Y(widgetMinSize));
-				Z(sizeSpecs.Minimum) = max(Z(sizeSpecs.Minimum), Z(widgetMinSize));
+				X(sizeConstraints.Minimum) = max(X(sizeConstraints.Minimum), X(widgetMinSize));
+				Y(sizeConstraints.Minimum) = max(Y(sizeConstraints.Minimum), Y(widgetMinSize));
+				Z(sizeConstraints.Minimum) = max(Z(sizeConstraints.Minimum), Z(widgetMinSize));
 
-				X(sizeSpecs.Preferred) = max(X(sizeSpecs.Preferred), X(widgetPrfSize));
-				Y(sizeSpecs.Preferred) = max(Y(sizeSpecs.Preferred), Y(widgetPrfSize));
-				Z(sizeSpecs.Preferred) = max(Z(sizeSpecs.Preferred), Z(widgetPrfSize));
+				X(sizeConstraints.Preferred) = max(X(sizeConstraints.Preferred), X(widgetPrfSize));
+				Y(sizeConstraints.Preferred) = max(Y(sizeConstraints.Preferred), Y(widgetPrfSize));
+				Z(sizeConstraints.Preferred) = max(Z(sizeConstraints.Preferred), Z(widgetPrfSize));
 			}
 				break;
 			case SizeMode::Manual:
 			{
 				const auto &widgetSize = GetArrangementSize(widget);
 
-				X(sizeSpecs.Minimum) = max(X(sizeSpecs.Minimum), X(widgetSize));
-				Y(sizeSpecs.Minimum) = max(Y(sizeSpecs.Minimum), Y(widgetSize));
-				Z(sizeSpecs.Minimum) = max(Z(sizeSpecs.Minimum), Z(widgetSize));
+				X(sizeConstraints.Minimum) = max(X(sizeConstraints.Minimum), X(widgetSize));
+				Y(sizeConstraints.Minimum) = max(Y(sizeConstraints.Minimum), Y(widgetSize));
+				Z(sizeConstraints.Minimum) = max(Z(sizeConstraints.Minimum), Z(widgetSize));
 
-				X(sizeSpecs.Preferred) = max(X(sizeSpecs.Preferred), X(widgetSize));
-				Y(sizeSpecs.Preferred) = max(Y(sizeSpecs.Preferred), Y(widgetSize));
-				Z(sizeSpecs.Preferred) = max(Z(sizeSpecs.Preferred), Z(widgetSize));
+				X(sizeConstraints.Preferred) = max(X(sizeConstraints.Preferred), X(widgetSize));
+				Y(sizeConstraints.Preferred) = max(Y(sizeConstraints.Preferred), Y(widgetSize));
+				Z(sizeConstraints.Preferred) = max(Z(sizeConstraints.Preferred), Z(widgetSize));
 			}
 				break;
 		}
 	}
 
-	SetSizeSpecs(sizeSpecs);
+	SetSizeConstraints(sizeConstraints);
 }
 
 void FilledContainer::UpdateWidgetRules(Widget *widget)

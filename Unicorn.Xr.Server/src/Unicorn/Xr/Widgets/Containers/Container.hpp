@@ -35,7 +35,7 @@ namespace Unicorn::Xr::Widgets
 					boost::signals2::scoped_connection CompartmentPoseChangedConnection;
 					boost::signals2::scoped_connection CompartmentSizeChangedConnection;
 					boost::signals2::scoped_connection CompartmentGrabbedChangedConnection;
-					boost::signals2::scoped_connection CompartmentSizeSpecsChangedConnection;
+					boost::signals2::scoped_connection CompartmentSizeConstraintsChangedConnection;
 					boost::signals2::scoped_connection IsAutoSizedChangedConnection;
 
 					WidgetInfo
@@ -44,7 +44,7 @@ namespace Unicorn::Xr::Widgets
 						boost::signals2::scoped_connection compartmentPoseChangedConnection,
 						boost::signals2::scoped_connection compartmentSizeChangedConnection,
 						boost::signals2::scoped_connection compartmentGrabbedChangedConnection,
-						boost::signals2::scoped_connection compartmentSizeSpecsChangedConnection,
+						boost::signals2::scoped_connection compartmentSizeConstraintsChangedConnection,
 						boost::signals2::scoped_connection isAutoSizedChangedConnection
 					);
 				};
@@ -181,7 +181,7 @@ namespace Unicorn::Xr::Widgets
 				void UpdateCompartment(Widget *widget, Compartment *compartment);
 
 				virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) {}
-				virtual void HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangmentSizeSpecs) {}
+				virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangmentSizeConstraints) {}
 				virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) {}
 				
 				virtual void HandleWidgetGrabbed(Widget *widget) {}
@@ -189,7 +189,7 @@ namespace Unicorn::Xr::Widgets
 
 				void OnCompartmentMoved(Widget *widget, const Pose &oldPose, const Pose &newPose);
 				void OnCompartmentResized(Widget *widget, const Geometry::Size &oldSize, const Geometry::Size &newSize);
-				void OnCompartmentSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs);
+				void OnCompartmentSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints);
 				void OnCompartmentIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized);
 				void OnCompartmentGrabbedChanged(Widget *widget, bool grabbed);
 		};

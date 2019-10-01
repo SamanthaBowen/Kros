@@ -33,6 +33,8 @@ namespace Unicorn::Xr::Widgets::Features
 			) override;
 		protected:
 			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
+			
+			// HACK: Overriding this this a hack. TextLineField is subsitute TextField's UpdateSizeSpecs function with its own.
 			virtual void HandlePreferredSizeChanged(const Geometry::Size &oldPreferredSize, const Geometry::Size &newPreferredSize) override;
 	};
 }

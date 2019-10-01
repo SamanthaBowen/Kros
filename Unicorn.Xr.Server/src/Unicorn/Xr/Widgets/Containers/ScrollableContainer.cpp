@@ -168,7 +168,7 @@ unique_ptr<RangeSlider> ScrollableContainer::CreateScrollBar()
 
 	AddChild(scrollBar.get());
 
-	scrollBar->AddSizeSpecsChangedHandler
+	scrollBar->AddSizeConstraintsChangedHandler
 	(
 		[this](auto &&o, auto &&n)
 		{
@@ -251,7 +251,7 @@ void ScrollableContainer::SetWidgetImpl(Widget *widget, SizeMode mode)
 
 	UpdateWidgetRules();
 	UpdateWidgetSize();
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 void ScrollableContainer::RemoveWidget(Widget *widget)
@@ -304,7 +304,7 @@ void ScrollableContainer::SetScrollableDimensions(vec<bool, 3> scrollableDimensi
 {
 	mScrollableDimensions = scrollableDimensions;
 	// TODO: Update internal scroll bar visibilities.
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 }
 
 ScrollableContainer::ScrollBarVisibility ScrollableContainer::GetPrimaryScrollBarVisibility() const
@@ -428,12 +428,12 @@ void ScrollableContainer::HandleArrangementBoxChanged(Widget *widget, const Box 
 	if (oldArragementBox.Size != newArrangementBox.Size)
 	{
 		mScrollContentSizeChanged(oldArragementBox.Size, newArrangementBox.Size);
-		UpdateSizeSpecs();
+		UpdateSizeConstraints();
 		UpdateScrollWindowAndScrollBars();
 	}
 }
 
-void ScrollableContainer::HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
+void ScrollableContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)
 {
 	UpdateWidgetSize();
 }
@@ -483,15 +483,15 @@ void ScrollableContainer::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldP
 	SetScrollPosition(GetScrollPosition() - delta);
 }
 
-void ScrollableContainer::UpdateSizeSpecs()
+void ScrollableContainer::UpdateSizeConstraints()
 {
 	constexpr auto zeroLength = Length::from_value(0);
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
-	SizeSpecs sizeSpecs;
+	SizeConstraints sizeConstraints;
 
-	sizeSpecs.Minimum = { zeroLength, zeroLength, zeroLength };
-	sizeSpecs.Maximum = { infLength, infLength, infLength };
+	sizeConstraints.Minimum = { zeroLength, zeroLength, zeroLength };
+	sizeConstraints.Maximum = { infLength, infLength, infLength };
 
 	if (mWidget)
 	{
@@ -503,38 +503,38 @@ void ScrollableContainer::UpdateSizeSpecs()
 			{
 				const auto &widgetPrfSize = GetPreferredArrangementSize(mWidget);
 
-				X(sizeSpecs.Preferred) = X(widgetPrfSize);
-				Y(sizeSpecs.Preferred) = Y(widgetPrfSize);
-				Z(sizeSpecs.Preferred) = Z(widgetPrfSize);
+				X(sizeConstraints.Preferred) = X(widgetPrfSize);
+				Y(sizeConstraints.Preferred) = Y(widgetPrfSize);
+				Z(sizeConstraints.Preferred) = Z(widgetPrfSize);
 
 				if (!X(mScrollableDimensions))
-					X(sizeSpecs.Minimum) = X(widgetPrfSize);
+					X(sizeConstraints.Minimum) = X(widgetPrfSize);
 				if (!Y(mScrollableDimensions))
-					Y(sizeSpecs.Minimum) = Y(widgetPrfSize);
+					Y(sizeConstraints.Minimum) = Y(widgetPrfSize);
 				if (!Z(mScrollableDimensions))
-					Z(sizeSpecs.Minimum) = Z(widgetPrfSize);
+					Z(sizeConstraints.Minimum) = Z(widgetPrfSize);
 			}
 				break;
 			case SizeMode::Manual:
 			{
 				const auto &widgetSize = GetArrangementSize(mWidget);
 
-				X(sizeSpecs.Preferred) = X(widgetSize);
-				Y(sizeSpecs.Preferred) = Y(widgetSize);
-				Z(sizeSpecs.Preferred) = Z(widgetSize);
+				X(sizeConstraints.Preferred) = X(widgetSize);
+				Y(sizeConstraints.Preferred) = Y(widgetSize);
+				Z(sizeConstraints.Preferred) = Z(widgetSize);
 
 				if (!X(mScrollableDimensions))
-					X(sizeSpecs.Minimum) = X(widgetSize);
+					X(sizeConstraints.Minimum) = X(widgetSize);
 				if (!Y(mScrollableDimensions))
-					Y(sizeSpecs.Minimum) = Y(widgetSize);
+					Y(sizeConstraints.Minimum) = Y(widgetSize);
 				if (!Z(mScrollableDimensions))
-					Z(sizeSpecs.Minimum) = Z(widgetSize);
+					Z(sizeConstraints.Minimum) = Z(widgetSize);
 			}
 				break;
 		}
 	}
 
-	SetSizeSpecs(sizeSpecs);
+	SetSizeConstraints(sizeConstraints);
 }
 
 void ScrollableContainer::UpdateWidgetPose()

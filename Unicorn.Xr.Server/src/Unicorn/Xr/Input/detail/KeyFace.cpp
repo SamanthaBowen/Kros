@@ -57,12 +57,12 @@ void KeyFace::HandleThemeChanged()
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 	const auto &theme = GetTheme();
 
-	SizeSpecs sizeSpecs;
-	sizeSpecs.Minimum = { 0*m, 0*m, theme->GetCaretDepth() };
-	sizeSpecs.Preferred = { 0*m, 0*m, theme->GetCaretDepth() };
-	sizeSpecs.Maximum = { infLength, infLength, theme->GetCaretDepth() };
+	SizeConstraints sizeConstraints;
+	sizeConstraints.Minimum = { 0*m, 0*m, theme->GetCaretDepth() };
+	sizeConstraints.Preferred = { 0*m, 0*m, theme->GetCaretDepth() };
+	sizeConstraints.Maximum = { infLength, infLength, theme->GetCaretDepth() };
 
-	SetSizeSpecs(sizeSpecs);
+	SetSizeConstraints(sizeConstraints);
 }
 
 void KeyFace::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)

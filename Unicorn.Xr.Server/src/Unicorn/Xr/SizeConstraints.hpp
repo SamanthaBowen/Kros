@@ -1,0 +1,109 @@
+#ifndef Unicorn_Xr_SizeConstraints_hpp
+#define Unicorn_Xr_SizeConstraints_hpp
+
+#include <boost/qvm/vec.hpp>
+#include <boost/qvm/vec_operations.hpp>
+
+#include "Geometry/Quantities.hpp"
+
+namespace Unicorn::Xr
+{
+	/*!
+		\brief Represents minimum, preferred, and maximum sizes.
+	*/
+	struct SizeConstraints
+	{
+		public:
+			SizeConstraints() :
+				SizeConstraints
+				(
+					boost::qvm::zero_vec<Geometry::Length, 3>(),
+					boost::qvm::zero_vec<Geometry::Length, 3>(),
+					boost::qvm::zero_vec<Geometry::Length, 3>()
+				)
+			{
+			}
+
+			explicit SizeConstraints
+			(
+				const boost::qvm::vec<Geometry::Length, 3> &minimum,
+				const boost::qvm::vec<Geometry::Length, 3> &preferred,
+				const boost::qvm::vec<Geometry::Length, 3> &maximum
+			) :
+				Minimum(minimum),
+				Preferred(preferred),
+				Maximum(maximum)
+			{
+			}
+
+			boost::qvm::vec<Geometry::Length, 3> Minimum;
+			boost::qvm::vec<Geometry::Length, 3> Preferred;
+			boost::qvm::vec<Geometry::Length, 3> Maximum;
+			
+			bool operator==(const SizeConstraints &rhs) const;
+			bool operator!=(const SizeConstraints &rhs) const;
+			SizeConstraints operator+(const boost::qvm::vec<Geometry::Length, 3> &rhs) const;
+			SizeConstraints operator-(const boost::qvm::vec<Geometry::Length, 3> &rhs) const;
+			
+			SizeConstraints &operator+=(const boost::qvm::vec<Geometry::Length, 3> &rhs);
+			SizeConstraints &operator-=(const boost::qvm::vec<Geometry::Length, 3> &rhs);
+	};
+
+	inline bool SizeConstraints::operator==(const SizeConstraints &rhs) const
+	{
+		return
+			(Minimum == rhs.Minimum) and
+			(Preferred == rhs.Preferred) and
+			(Maximum == rhs.Maximum);
+	}
+
+	inline bool SizeConstraints::operator!=(const SizeConstraints &rhs) const
+	{
+		return
+			(Minimum != rhs.Minimum) or
+			(Preferred != rhs.Preferred) or
+			(Maximum != rhs.Maximum);
+	}
+
+	inline SizeConstraints SizeConstraints::operator+(const boost::qvm::vec<Geometry::Length, 3> &rhs) const
+	{
+		return
+			SizeConstraints
+			(
+				Minimum + rhs,
+				Preferred + rhs,
+				Maximum + rhs
+			);
+	}
+
+	inline SizeConstraints SizeConstraints::operator-(const boost::qvm::vec<Geometry::Length, 3> &rhs) const
+	{
+		return
+			SizeConstraints
+			(
+				Minimum - rhs,
+				Preferred - rhs,
+				Maximum - rhs
+			);
+	}
+	
+	inline SizeConstraints &SizeConstraints::operator+=(const boost::qvm::vec<Geometry::Length, 3> &rhs)
+	{
+		Minimum += rhs;
+		Preferred += rhs;
+		Maximum += rhs;
+		
+		return *this;
+	}
+	
+	inline SizeConstraints &SizeConstraints::operator-=(const boost::qvm::vec<Geometry::Length, 3> &rhs)
+	{
+		Minimum -= rhs;
+		Preferred -= rhs;
+		Maximum -= rhs;
+		
+		return *this;
+	}
+}
+
+#endif

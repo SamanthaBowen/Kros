@@ -240,7 +240,7 @@ void LinearContainer::AddWidgetImpl
 
 	UpdateWidgetRules(widget);
 	UpdateWidgetSize(widget);
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 	UpdateAlongMaximizedWidgets();
 	UpdatePlacement();
 }
@@ -258,7 +258,7 @@ void LinearContainer::RemoveWidget(Widget *widget)
 		mWidgetInfos.erase(widget);
 		RemoveWidgetInternal(widget);
 
-		UpdateSizeSpecs();
+		UpdateSizeConstraints();
 		UpdateAlongMaximizedWidgets();
 		UpdatePlacement();
 	}
@@ -399,9 +399,9 @@ void LinearContainer::HandleArrangementBoxChanged(Widget *widget, const Box &old
 	*/
 }
 
-void LinearContainer::HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs)
+void LinearContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)
 {
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 
 	UpdateWidgetSize(widget);
 	UpdateAlongMaximizedWidgets();
@@ -598,7 +598,7 @@ void LinearContainer::UpdatePhysicalDirection()
 	for (auto &&widgetInfoPair : mWidgetInfos)
 		UpdateWidgetSize(widgetInfoPair.first);
 
-	UpdateSizeSpecs();
+	UpdateSizeConstraints();
 	UpdateAlongMaximizedWidgets();
 	UpdatePlacement();
 }
@@ -622,7 +622,7 @@ void LinearContainer::UpdateWidgetReleasedSize(Widget *widget, const Size &widge
 			((cwise_product(alongVec, widgetSizeDelta) != zero_vec<Length, 3>()) and (widgetInfo.AlongSizeMode != AlongSizeMode::Max)) and
 			((cwise_product(acrossVec, widgetSizeDelta) != zero_vec<Length, 3>()) and (widgetInfo.AcrossSizeMode != AcrossSizeMode::Max))
 		)
-			UpdateSizeSpecs();
+			UpdateSizeConstraints();
 
 		if (cwise_product(alongVec, widgetSizeDelta) != zero_vec<Length, 3>())
 		{
@@ -827,7 +827,7 @@ void LinearContainer::UpdateAlongMaximizedWidgets()
 	}
 }
 
-void LinearContainer::UpdateSizeSpecs()
+void LinearContainer::UpdateSizeConstraints()
 {
 	constexpr double inf = numeric_limits<double>::infinity();
 
@@ -836,10 +836,10 @@ void LinearContainer::UpdateSizeSpecs()
 	const auto alongVec = physicalDirection.GetPositiveUnitVec(flow);
 	const auto acrossVec = vec<double, 3>{ 1, 1, 1 } - alongVec;
 
-	SizeSpecs sizeSpecs;
-	sizeSpecs.Minimum = vec<double, 3>{ 0, 0, 0 } * si::meters;
-	sizeSpecs.Preferred = vec<double, 3>{ 0, 0, 0 } * si::meters;
-	sizeSpecs.Maximum = vec<double, 3>{ inf, inf, inf } * si::meters;
+	SizeConstraints sizeConstraints;
+	sizeConstraints.Minimum = vec<double, 3>{ 0, 0, 0 } * si::meters;
+	sizeConstraints.Preferred = vec<double, 3>{ 0, 0, 0 } * si::meters;
+	sizeConstraints.Maximum = vec<double, 3>{ inf, inf, inf } * si::meters;
 
 	for (auto &&widgetInfoPair : mWidgetInfos)
 	{
@@ -877,28 +877,28 @@ void LinearContainer::UpdateSizeSpecs()
 		switch (physicalDirection.Axis)
 		{
 			case Layout::Axis::X:
-				X(sizeSpecs.Minimum) += X(widgetMinPrfSize);
-				Y(sizeSpecs.Minimum) = max(Y(sizeSpecs.Minimum), Y(widgetMinPrfSize));
-				Z(sizeSpecs.Minimum) = max(Z(sizeSpecs.Minimum), Z(widgetMinPrfSize));
-				X(sizeSpecs.Preferred) += X(widgetMinPrfSize);
-				Y(sizeSpecs.Preferred) = max(Y(sizeSpecs.Preferred), Y(widgetMinPrfSize));
-				Z(sizeSpecs.Preferred) = max(Z(sizeSpecs.Preferred), Z(widgetMinPrfSize));
+				X(sizeConstraints.Minimum) += X(widgetMinPrfSize);
+				Y(sizeConstraints.Minimum) = max(Y(sizeConstraints.Minimum), Y(widgetMinPrfSize));
+				Z(sizeConstraints.Minimum) = max(Z(sizeConstraints.Minimum), Z(widgetMinPrfSize));
+				X(sizeConstraints.Preferred) += X(widgetMinPrfSize);
+				Y(sizeConstraints.Preferred) = max(Y(sizeConstraints.Preferred), Y(widgetMinPrfSize));
+				Z(sizeConstraints.Preferred) = max(Z(sizeConstraints.Preferred), Z(widgetMinPrfSize));
 				break;
 			case Layout::Axis::Y:
-				X(sizeSpecs.Minimum) = max(X(sizeSpecs.Minimum), X(widgetMinPrfSize));
-				Y(sizeSpecs.Minimum) += Y(widgetMinPrfSize);
-				Z(sizeSpecs.Minimum) = max(Z(sizeSpecs.Minimum), Z(widgetMinPrfSize));
-				X(sizeSpecs.Preferred) = max(X(sizeSpecs.Preferred), X(widgetMinPrfSize));
-				Y(sizeSpecs.Preferred) += Y(widgetMinPrfSize);
-				Z(sizeSpecs.Preferred) = max(Z(sizeSpecs.Preferred), Z(widgetMinPrfSize));
+				X(sizeConstraints.Minimum) = max(X(sizeConstraints.Minimum), X(widgetMinPrfSize));
+				Y(sizeConstraints.Minimum) += Y(widgetMinPrfSize);
+				Z(sizeConstraints.Minimum) = max(Z(sizeConstraints.Minimum), Z(widgetMinPrfSize));
+				X(sizeConstraints.Preferred) = max(X(sizeConstraints.Preferred), X(widgetMinPrfSize));
+				Y(sizeConstraints.Preferred) += Y(widgetMinPrfSize);
+				Z(sizeConstraints.Preferred) = max(Z(sizeConstraints.Preferred), Z(widgetMinPrfSize));
 				break;
 			case Layout::Axis::Z:
-				X(sizeSpecs.Minimum) = max(X(sizeSpecs.Minimum), X(widgetMinPrfSize));
-				Y(sizeSpecs.Minimum) = max(Y(sizeSpecs.Minimum), Y(widgetMinPrfSize));
-				Z(sizeSpecs.Minimum) += Z(widgetMinPrfSize);
-				X(sizeSpecs.Preferred) = max(X(sizeSpecs.Preferred), X(widgetMinPrfSize));
-				Y(sizeSpecs.Preferred) = max(Y(sizeSpecs.Preferred), Y(widgetMinPrfSize));
-				Z(sizeSpecs.Preferred) += Z(widgetMinPrfSize);
+				X(sizeConstraints.Minimum) = max(X(sizeConstraints.Minimum), X(widgetMinPrfSize));
+				Y(sizeConstraints.Minimum) = max(Y(sizeConstraints.Minimum), Y(widgetMinPrfSize));
+				Z(sizeConstraints.Minimum) += Z(widgetMinPrfSize);
+				X(sizeConstraints.Preferred) = max(X(sizeConstraints.Preferred), X(widgetMinPrfSize));
+				Y(sizeConstraints.Preferred) = max(Y(sizeConstraints.Preferred), Y(widgetMinPrfSize));
+				Z(sizeConstraints.Preferred) += Z(widgetMinPrfSize);
 				break;
 			case Layout::Axis::LogicalPrimary:
 			case Layout::Axis::LogicalSecondary:
@@ -908,7 +908,7 @@ void LinearContainer::UpdateSizeSpecs()
 		}
 	}
 
-	SetSizeSpecs(sizeSpecs);
+	SetSizeConstraints(sizeConstraints);
 }
 
 void LinearContainer::UpdateWidgetRules(Widget *widget)

@@ -8,7 +8,6 @@
 #include <Unicorn/Utils/Hash/hasher.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
-#include "Unicorn/Xr/SizeSpecs.hpp"
 #include "Unicorn/Xr/Geometry/Box.hpp"
 #include "Unicorn/Xr/Layout/Alignment.hpp"
 
@@ -115,7 +114,7 @@ namespace Unicorn::Xr::Widgets::Containers::detail
 			bool mAlteringPlacement;
 
 			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
-			virtual void HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldSizeSpecs, const SizeSpecs &newSizeSpecs) override;
+			virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints) override;
 			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
 			
 			virtual void HandleWidgetReleased(Widget *widget) override;

@@ -6,7 +6,6 @@
 #include <boost/qvm/vec.hpp>
 #include <Unicorn/Utils/Text/utf.hpp>
 
-#include "Unicorn/Xr/SizeSpecs.hpp"
 #include "Unicorn/Xr/Geometry/Box.hpp"
 
 #include "Container.hpp"
@@ -69,14 +68,14 @@ namespace Unicorn::Xr::Widgets::Containers
 			void AddWidgetImpl(Widget *widget, const Geometry::Box &box);
 
 			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
-			virtual void HandleArrangementSizeSpecsChanged(Widget *widget, const SizeSpecs &oldArrangementSizeSpecs, const SizeSpecs &newArrangementSizeSpecs) override;
+			virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangementSizeConstraints) override;
 			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
 			
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
 			void ConstrainWidget(Widget *widget);
 			void ConstrictDimensions(Geometry::Box &box) const;
-			void UpdateSizeSpecs();
+			void UpdateSizeConstraints();
 			void UpdateWidgetRules(Widget *widget);
 			void UpdateWidgetSize(Widget *widget);
 	};

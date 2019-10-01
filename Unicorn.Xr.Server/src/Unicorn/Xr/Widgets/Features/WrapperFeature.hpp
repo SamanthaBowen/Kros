@@ -30,8 +30,8 @@ namespace Unicorn::Xr::Widgets::Features
 		Feature<T>(std::move(name), std::move(source)),
 		mInnerWidget(Feature<T>::AddChildUnowned(std::move(innerWidget)))
 	{
-		Feature<T>::SetSizeSpecs(mInnerWidget->GetSizeSpecs());
-		mInnerWidget->AddSizeSpecsChangedHandler([this](auto &&o, auto &&n) { Feature<T>::SetSizeSpecs(n); });
+		Feature<T>::SetSizeConstraints(mInnerWidget->GetSizeConstraints());
+		mInnerWidget->AddSizeConstraintsChangedHandler([this](auto &&o, auto &&n) { Feature<T>::SetSizeConstraints(n); });
 	}
 
 	template <typename T, typename W>

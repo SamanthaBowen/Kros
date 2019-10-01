@@ -35,7 +35,7 @@ namespace Unicorn::Xr::Widgets::Features
 
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 
-			void SetSizeSpecs(const SizeSpecs &sizeSpecs);
+			void SetSizeConstraints(const SizeConstraints &sizeConstraints);
 	};
 
 	template <typename Iterator>
@@ -71,9 +71,9 @@ namespace Unicorn::Xr::Widgets::Features
 	}
 
 	template <typename Iterator>
-	void TableAttribute<Iterator>::SetSizeSpecs(const SizeSpecs &sizeSpecs)
+	void TableAttribute<Iterator>::SetSizeConstraints(const SizeConstraints &sizeConstraints)
 	{
-		Widget::SetSizeSpecs(sizeSpecs);
+		Widget::SetSizeConstraints(sizeConstraints);
 	}
 }
 

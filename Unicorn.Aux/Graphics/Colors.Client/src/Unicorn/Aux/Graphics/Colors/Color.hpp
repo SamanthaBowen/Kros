@@ -4,6 +4,8 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 
+#include <Unicorn/Utils/Hash/hash.hpp>
+
 namespace Unicorn::Aux::Graphics::Colors
 {
 	struct Colora;
@@ -23,18 +25,8 @@ namespace Unicorn::Aux::Graphics::Colors
 		float Green;
 		float Blue;
 
-		constexpr Color() :
-			Red(0), Green(0), Blue(0)
-		{
-		}
-
-		constexpr Color(float red, float green, float blue) :
-			Red(red),
-			Green(green),
-			Blue(blue)
-		{
-		}
-
+		constexpr Color();
+		constexpr Color(float red, float green, float blue);
 		constexpr explicit Color(const Colora &color);
 
 		inline Color(const boost::qvm::vec<float, 3> &obj) :
@@ -44,10 +36,12 @@ namespace Unicorn::Aux::Graphics::Colors
 		{
 		}
 
-		inline explicit operator boost::qvm::vec<float, 3>() const
-		{
-			return {Red, Green, Blue};
-		}
+		explicit operator boost::qvm::vec<float, 3>() const;
+		
+		constexpr bool operator ==(const Color &rhs) const;
+		constexpr bool operator !=(const Color &rhs) const;
+		
+		size_t hash_code() const;
 	};
 
 	struct Colora
@@ -70,19 +64,108 @@ namespace Unicorn::Aux::Graphics::Colors
 		{
 		}
 
-		constexpr Colora(const Color &color, float alpha) :
-			Red(color.Red),
-			Green(color.Green),
-			Blue(color.Blue),
-			Alpha(alpha)
-		{
-		}
+		constexpr Colora(const Color &color, float alpha);
+		
+		constexpr bool operator ==(const Colora &rhs) const;
+		constexpr bool operator !=(const Colora &rhs) const;
+		
+		size_t hash_code() const;
 	};
 
-	constexpr Color::Color(const Colora &color) :
+	inline constexpr Color::Color() :
+		Red(0), Green(0), Blue(0)
+	{
+	}
+
+	inline constexpr Color::Color(float red, float green, float blue) :
+		Red(red),
+		Green(green),
+		Blue(blue)
+	{
+	}
+
+	inline constexpr Color::Color(const Colora &color) :
 		Red(color.Red), Green(color.Green), Blue(color.Blue)
 	{
 	}
+	
+	inline Color::operator boost::qvm::vec<float, 3>() const
+	{
+		return { Red, Green, Blue };
+	}
+		
+	inline constexpr bool Color::operator ==(const Color &rhs) const
+	{
+		return
+			(Red == rhs.Red) and
+			(Green == rhs.Green) and
+			(Blue == rhs.Blue);
+	}
+	
+	inline constexpr bool Color::operator !=(const Color &rhs) const
+	{
+		return
+			(Red != rhs.Red) or
+			(Green != rhs.Green) or
+			(Blue != rhs.Blue);
+	}
+	
+	inline size_t Color::hash_code() const
+	{
+		return Utils::combined_hash(Red, Green, Blue);
+	}
+	
+	inline constexpr Colora::Colora(const Color &color, float alpha) :
+		Red(color.Red),
+		Green(color.Green),
+		Blue(color.Blue),
+		Alpha(alpha)
+	{
+	}
+	
+	inline constexpr bool Colora::operator ==(const Colora &rhs) const
+	{
+		return
+			(Red == rhs.Red) and
+			(Green == rhs.Green) and
+			(Blue == rhs.Blue) and
+			(Alpha == rhs.Alpha);
+	}
+	
+	inline constexpr bool Colora::operator !=(const Colora &rhs) const
+	{
+		return
+			(Red != rhs.Red) or
+			(Green != rhs.Green) or
+			(Blue != rhs.Blue) or
+			(Alpha != rhs.Alpha);
+	}
+	
+	inline size_t Colora::hash_code() const
+	{
+		return Utils::combined_hash(Red, Green, Blue, Alpha);
+	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Unicorn::Aux::Graphics::Colors::Color>
+	{
+		inline size_t operator ()(const Unicorn::Aux::Graphics::Colors::Color &obj)
+		{
+			return obj.hash_code();
+		}
+	};
+	
+	template <>
+	struct hash<Unicorn::Aux::Graphics::Colors::Colora>
+	{
+		inline size_t operator ()(const Unicorn::Aux::Graphics::Colors::Colora &obj)
+		{
+			return obj.hash_code();
+		}
+	};
 }
 
 #endif

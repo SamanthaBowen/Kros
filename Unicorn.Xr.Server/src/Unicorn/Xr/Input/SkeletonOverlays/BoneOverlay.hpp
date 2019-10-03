@@ -20,6 +20,7 @@ namespace Unicorn::Xr::Input::SkeletonOverlays
 			virtual ~BoneOverlay();
 		protected:
 			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) override;
+			virtual void HandleThemeChanged() override;
 		private:
 			const Skeletons::Bone *mBone;
 			std::unique_ptr<Xr::detail::Parts::Cube> mCube;

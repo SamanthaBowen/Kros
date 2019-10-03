@@ -28,6 +28,8 @@ namespace Unicorn::Xr::Styling
 				double specularShininess
 			);
 			
+			virtual ~PhongMaterial() = default;
+			
 			constexpr bool operator ==(const PhongMaterial &rhs) const;
 			constexpr bool operator !=(const PhongMaterial &rhs) const;
 			

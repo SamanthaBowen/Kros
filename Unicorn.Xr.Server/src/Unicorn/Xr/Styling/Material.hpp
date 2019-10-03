@@ -13,8 +13,8 @@ namespace Unicorn::Xr::Styling
 {
 	class Material
 	{
-		protected:
-			~Material() = default;
+		public:
+			virtual ~Material() = default;
 		private:
 			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() = 0;
 	};

@@ -4,9 +4,11 @@
 #include <optional>
 #include <OgreFont.h>
 #include <OgrePrerequisites.h>
+#include <Unicorn/Utils/Poly/poly_any.hpp>
 
 #include "Unicorn/Xr/Geometry/Quantities.hpp"
 #include "Unicorn/Xr/Layout/BoxThicknessSpec.hpp"
+#include "Unicorn/Xr/Styling/Material.hpp"
 
 #include "Material.hpp"
 // TODO: #include "Fonts/FontRasterization.hpp"
@@ -98,6 +100,8 @@ namespace Unicorn::Xr
 				Geometry::Length GetSliderTrackTickHeight() const;
 				Geometry::Length GetSliderTrackFillingThickness() const;
 
+				Utils::poly_any<Styling::Material> GetMaterial(detail::Material material) const;
+
 				// HACK: This has been made public so Sdk.Simulator.Viewers.Camera can use it.
 				const Ogre::MeshPtr &GetPlaneCanvasMesh() const;
 			private:
@@ -134,8 +138,8 @@ namespace Unicorn::Xr
 				// TODO: Don't take in the SceneManager as a parameter.
 				Theme(Ogre::SceneManager *sceneManager);
 
-				const Ogre::MaterialPtr &GetMaterial(detail::Material material) const;
-				const Ogre::MaterialPtr &GetTestMaterial() const;
+				const Ogre::MaterialPtr &GetOgreMaterial(detail::Material material) const;
+				const Ogre::MaterialPtr &GetTestOgreMaterial() const;
 
 				const Ogre::MeshPtr &GetCubeMesh() const;
 				const Ogre::MeshPtr &GetFrontlessCubeMesh() const;

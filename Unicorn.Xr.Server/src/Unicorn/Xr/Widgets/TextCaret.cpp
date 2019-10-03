@@ -38,7 +38,7 @@ TextCaret::TextCaret
 	mViewer(viewer),
 	mText(textFeature),
 	mTextPosition(textPosition),
-	mCube(AddChildUnowned(make_unique<Cube>(Material::AccentTranslucent)))
+	mCube(AddChildUnowned(make_unique<Cube>()))
 {
 	mText->AddCaret(this);
 	OnTextPositionChanged();
@@ -162,6 +162,8 @@ void TextCaret::StopAttachedSelection()
 void TextCaret::HandleThemeChanged()
 {
 	UpdateSize();
+	
+	mCube->SetMaterial(GetTheme()->GetMaterial(Material::AccentTranslucent));
 }
 
 void TextCaret::HandleSizeChanged(const Size &oldSize, const Size &newSize)

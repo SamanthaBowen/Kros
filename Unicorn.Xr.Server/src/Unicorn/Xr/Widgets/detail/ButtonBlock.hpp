@@ -36,6 +36,8 @@ namespace Unicorn::Xr
 				void SetMaxZ(Geometry::Length maxZ);
 
 				void CancelAllGestures();
+			protected:
+				virtual void HandleThemeChanged() override;
 			private:
 				struct GrabInfo
 				{

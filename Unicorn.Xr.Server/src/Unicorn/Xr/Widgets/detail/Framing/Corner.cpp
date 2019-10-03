@@ -16,7 +16,7 @@ Corner::Corner(vec<bool, 3> position) :
 	mPosition(position),
 	mMode(Mode::Solid),
 	mIsHighlightedSpecified(false),
-	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular)))
+	mCube(AddChildUnowned(make_unique<Cube>()))
 {
 }
 
@@ -34,7 +34,7 @@ void Corner::SetMode(Mode mode)
 void Corner::SetIsHighlighted(bool isHighlighted)
 {
 	mIsHighlightedSpecified = isHighlighted;
-	UpdateHighlighted();
+	UpdateMaterial();
 }
 
 void Corner::HandleThemeChanged()
@@ -45,7 +45,7 @@ void Corner::HandleThemeChanged()
 void Corner::HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched)
 {
 	FramePiece::HandleIsBeingTouchedChanged(oldIsTouched, newIsTouched);
-	UpdateHighlighted();
+	UpdateMaterial();
 }
 
 void Corner::UpdateModel()
@@ -83,7 +83,7 @@ void Corner::UpdateModel()
 			break;
 	}
 
-	UpdateHighlighted();
+	UpdateMaterial();
 }
 
 void Corner::UpdateParts()
@@ -118,10 +118,10 @@ void Corner::UpdateParts()
 	mCube->SetPosition(offset);
 }
 
-void Corner::UpdateHighlighted()
+void Corner::UpdateMaterial()
 {
 	if (mIsHighlightedSpecified or (mMode == Mode::Solid and GetIsBeingTouched()))
-		mCube->SetMaterial(Material::Highlighted);
+		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Highlighted));
 	else
-		mCube->SetMaterial(Material::Regular);
+		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Regular));
 }

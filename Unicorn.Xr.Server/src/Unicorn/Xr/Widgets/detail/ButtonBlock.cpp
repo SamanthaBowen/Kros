@@ -50,7 +50,7 @@ ButtonBlock::ButtonBlock() :
 	Widget("Button Block"),
 	mMinZ(),
 	mMaxZ(),
-	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular))),
+	mCube(AddChildUnowned(make_unique<Cube>())),
 	mIsHighlighted(false)
 {
 }
@@ -75,9 +75,9 @@ void ButtonBlock::SetHighlighted(bool highlighted)
 	mIsHighlighted = highlighted;
 
 	if (mIsHighlighted)
-		mCube->SetMaterial(Material::Highlighted);
+		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Highlighted));
 	else
-		mCube->SetMaterial(Material::Regular);
+		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Regular));
 }
 
 Length ButtonBlock::GetMinZ() const
@@ -107,6 +107,14 @@ void ButtonBlock::CancelAllGestures()
 {
 	mGrabs.clear();
 	mPushes.clear();
+}
+
+void ButtonBlock::HandleThemeChanged()
+{
+	if (mIsHighlighted)
+		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Highlighted));
+	else
+		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Regular));
 }
 
 void ButtonBlock::HandleSizeChanged(const Size &oldSize, const Size &newSize)

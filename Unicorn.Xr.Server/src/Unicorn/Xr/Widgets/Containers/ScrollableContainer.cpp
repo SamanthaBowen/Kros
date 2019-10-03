@@ -195,7 +195,7 @@ ScrollableContainer::ScrollableContainer(utf8 name) :
 	mScrollBarX(CreateScrollBar<Xdim>()),
 	mScrollBarY(CreateScrollBar<Ydim>()),
 	mScrollBarZ(CreateScrollBar<Zdim>()),
-	mScrollWindowBox(AddChildUnowned(make_unique<Parts::InsideOutCube>(Material::Translucent))),
+	mScrollWindowBox(AddChildUnowned(make_unique<Parts::InsideOutCube>())),
 	mScrollBarPVisibility(ScrollBarVisibility::Auto),
 	mScrollBarSVisibility(ScrollBarVisibility::Auto),
 	mScrollBarTVisibility(ScrollBarVisibility::Auto)
@@ -404,6 +404,11 @@ vec<Length, 3> ScrollableContainer::GetScrollContentSize() const
 		return GetArrangementSize(mWidget);
 	else
 		return zero_vec<Length, 3>();
+}
+
+void ScrollableContainer::HandleThemeChanged()
+{
+	mScrollWindowBox->SetMaterial(GetTheme()->GetMaterial(Material::Translucent));
 }
 
 void ScrollableContainer::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)

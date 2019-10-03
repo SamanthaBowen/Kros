@@ -17,7 +17,7 @@ Edge::Edge(Axis axis, vec<bool, 2> position) :
 	mPosition({ axis, position }),
 	mMode(Mode::Solid),
 	mIsHighlightedSpecified(false),
-	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular)))
+	mCube(AddChildUnowned(make_unique<Cube>()))
 {
 }
 
@@ -58,7 +58,7 @@ void Edge::HandleThemeChanged()
 void Edge::HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched)
 {
 	FramePiece::HandleIsBeingTouchedChanged(oldIsTouched, newIsTouched);
-	UpdateHighlighted();
+	UpdateMaterial();
 }
 
 void Edge::UpdateModel()
@@ -96,7 +96,7 @@ void Edge::UpdateModel()
 			break;
 	}
 
-	UpdateHighlighted();
+	UpdateMaterial();
 }
 
 void Edge::UpdateParts()
@@ -145,10 +145,10 @@ void Edge::UpdateParts()
 	mCube->SetPosition(offset);
 }
 
-void Edge::UpdateHighlighted()
+void Edge::UpdateMaterial()
 {
 	if (mIsHighlightedSpecified or (mMode == Mode::Solid and GetIsBeingTouched()))
-		mCube->SetMaterial(Material::Highlighted);
+		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Highlighted));
 	else
-		mCube->SetMaterial(Material::Regular);
+		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Regular));
 }

@@ -13,12 +13,12 @@ using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 
 TextSelectionSpan::TextSelectionSpan() :
-	mPlaneX0(AddChildUnowned(make_unique<Plane>(Material::AccentTranslucent, false))),
-	mPlaneX1(AddChildUnowned(make_unique<Plane>(Material::AccentTranslucent, false))),
-	mPlaneY0(AddChildUnowned(make_unique<Plane>(Material::AccentTranslucent, false))),
-	mPlaneY1(AddChildUnowned(make_unique<Plane>(Material::AccentTranslucent, false))),
-	mPlaneZ0(AddChildUnowned(make_unique<Plane>(Material::AccentTranslucent, false))),
-	mPlaneZ1(AddChildUnowned(make_unique<Plane>(Material::AccentTranslucent, false)))
+	mPlaneX0(AddChildUnowned(make_unique<Plane>(false))),
+	mPlaneX1(AddChildUnowned(make_unique<Plane>(false))),
+	mPlaneY0(AddChildUnowned(make_unique<Plane>(false))),
+	mPlaneY1(AddChildUnowned(make_unique<Plane>(false))),
+	mPlaneZ0(AddChildUnowned(make_unique<Plane>(false))),
+	mPlaneZ1(AddChildUnowned(make_unique<Plane>(false)))
 {
 	double tauDiv4 = acos(0.0);
 
@@ -30,6 +30,18 @@ TextSelectionSpan::TextSelectionSpan() :
 	mPlaneZ1->SetOrientation(roty_quat(2*tauDiv4));
 
 	SetSize(0.1*m, 0.1*m, 0.1*m);
+}
+
+void TextSelectionSpan::HandleThemeChanged()
+{
+	const auto material = GetTheme()->GetMaterial(Material::AccentTranslucent);
+	
+	mPlaneX0->SetMaterial(material);
+	mPlaneX1->SetMaterial(material);
+	mPlaneY0->SetMaterial(material);
+	mPlaneY1->SetMaterial(material);
+	mPlaneZ0->SetMaterial(material);
+	mPlaneZ1->SetMaterial(material);
 }
 
 void TextSelectionSpan::HandleSizeChanged(const Size &oldSize, const Size &newSize)

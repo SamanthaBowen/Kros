@@ -92,6 +92,8 @@ namespace Unicorn::Xr
 
 				boost::qvm::vec<bool, 3> GetScrollableDimensions() const;
 				void SetScrollableDimensions(boost::qvm::vec<bool, 3> resizableDimensions);
+			protected:
+				virtual void HandleThemeChanged() override;
 			private:
 				struct WidgetInfo
 				{

@@ -17,13 +17,7 @@ using namespace Unicorn::Xr::Reference;
 
 BoneOverlay::BoneOverlay(const Bone *bone) :
 	mBone(bone),
-	mCube
-	(
-		AddChildUnowned
-		(
-			unique_ptr<Cube>(new Cube(Material::Accent))
-		)
-	)
+	mCube(AddChildUnowned(make_unique<Cube>()))
 {
 	mBone->GetLengthVariable()->AddValueChangedHandler
 	(
@@ -45,6 +39,11 @@ void BoneOverlay::HandleParentChanged(Entity *oldParent, Entity *newParent)
 			newParent->GetSpace(),
 			bind(&BoneOverlay::HandleMidpointSpaceRelationChanged, this, _1, _2)
 		);
+}
+
+void BoneOverlay::HandleThemeChanged()
+{
+	mCube->SetMaterial(GetTheme()->GetMaterial(Material::Accent));
 }
 
 void BoneOverlay::HandleMidpointSpaceRelationChanged

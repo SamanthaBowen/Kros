@@ -1,9 +1,12 @@
 #ifndef Unicorn_Xr_Widgets_detail_SliderHandle_hpp
 #define Unicorn_Xr_Widgets_detail_SliderHandle_hpp
 
+#include <Unicorn/Utils/Poly/poly_any.hpp>
+
 #include "Unicorn/Xr/detail/Parts/Cube.hpp"
 #include "Unicorn/Xr/Gestures/Grab.hpp"
 #include "Unicorn/Xr/Layout/Orientation.hpp"
+#include "Unicorn/Xr/Styling/Material.hpp"
 #include "Unicorn/Xr/Widgets/Features/Feature.hpp"
 
 namespace Unicorn::Xr::Widgets
@@ -26,8 +29,7 @@ namespace Unicorn::Xr::Widgets
 			public:
 				SliderHandle
 				(
-					std::shared_ptr<Sources::Source<std::pair<double, double>>> boundsSource,
-					Xr::detail::Material baseMaterial
+					std::shared_ptr<Sources::Source<std::pair<double, double>>> boundsSource
 				);
 
 				virtual bool GetGrabTargetable() const override;
@@ -44,11 +46,16 @@ namespace Unicorn::Xr::Widgets
 				// Primary aligned (not directed)
 				void SetMinPa(Geometry::Length minPa);
 				void SetMaxPa(Geometry::Length maxPa);
+				
+				void SetMaterials(const Styling::Material &materialBase, const Styling::Material &materialHighlighted);
 			private:
 				boost::signals2::signal<void ()> mGrabDetached;
 
-				Xr::detail::Material mMaterialBase;
 				std::unique_ptr<Xr::detail::Parts::Cube> mCube;
+				Utils::poly_any<Styling::Material> mMaterialBase;
+				Utils::poly_any<Styling::Material> mMaterialHighlighted;
+				
+				bool mIsHighlighted;
 				
 				bool mIsEnabled;
 				Layout::Axis mAxis;

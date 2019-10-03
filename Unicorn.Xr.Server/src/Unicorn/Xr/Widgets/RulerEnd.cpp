@@ -13,7 +13,7 @@ using namespace Unicorn::Xr::Widgets;
 
 RulerEnd::RulerEnd() :
 	Widget("Ruler End"),
-	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular))),
+	mCube(AddChildUnowned(make_unique<Cube>())),
 	mOpposite()
 {
 	SetSize(0.01*m, 0.01*m, 0.01*m);
@@ -32,4 +32,6 @@ void RulerEnd::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 void RulerEnd::HandleThemeChanged()
 {
 	// TODO: Side based on Theme
+	
+	mCube->SetMaterial(GetTheme()->GetMaterial(Material::Accent));
 }

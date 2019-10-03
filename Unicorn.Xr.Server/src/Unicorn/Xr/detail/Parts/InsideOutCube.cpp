@@ -20,22 +20,17 @@ using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Styling;
 
-InsideOutCube::InsideOutCube() :
-	InsideOutCube(Material::Test, { 1.0*m, 1.0*m, 1.0*m })
+InsideOutCube::InsideOutCube(bool hasFront) :
+	InsideOutCube({ 1.0*m, 1.0*m, 1.0*m }, hasFront)
 {
 }
 
-InsideOutCube::InsideOutCube(Material material, bool hasFront) :
-	InsideOutCube(material, { 1.0*m, 1.0*m, 1.0*m }, hasFront)
-{
-}
-
-InsideOutCube::InsideOutCube(Material material, const vec<Length, 3> &size, bool hasFront) :
+InsideOutCube::InsideOutCube(const vec<Length, 3> &size, bool hasFront) :
 	MovableEntity("Inside Out Cube"),
 	mSize(size),
 	mHasFront(hasFront),
-	mMaterial(material),
 	mProxy(AddChildUnowned(make_unique<Proxy>()))
 {
 	mProxy->SetScale(mSize / si::meters);
@@ -62,10 +57,10 @@ void InsideOutCube::SetHasFront(bool hasFront)
 		mProxy->SetMesh(GetTheme()->GetFrontlessInsideOutCubeMesh());
 }
 
-void InsideOutCube::SetMaterial(Material material)
+void InsideOutCube::SetMaterial(const Material &material)
 {
 	mMaterial = material;
-	mProxy->SetMaterial(GetTheme()->GetMaterial(mMaterial));
+	mProxy->SetMaterial(mMaterial);
 }
 
 void InsideOutCube::HandleThemeChanged()
@@ -77,5 +72,5 @@ void InsideOutCube::HandleThemeChanged()
 	else
 		mProxy->SetMesh(theme->GetFrontlessInsideOutCubeMesh());
 	
-	mProxy->SetMaterial(theme->GetMaterial(mMaterial));
+	mProxy->SetMaterial(mMaterial);
 }

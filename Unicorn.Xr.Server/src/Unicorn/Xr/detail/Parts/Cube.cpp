@@ -19,22 +19,17 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Styling;
 
-Cube::Cube() :
-	Cube(Material::Test, { 1.0*m, 1.0*m, 1.0*m })
+Cube::Cube(bool hasFront) :
+	Cube({ 1.0*m, 1.0*m, 1.0*m }, hasFront)
 {
 }
 
-Cube::Cube(Material material, bool hasFront) :
-	Cube(material, { 1.0*m, 1.0*m, 1.0*m }, hasFront)
-{
-}
-
-Cube::Cube(Material material, const vec<Length, 3> &size, bool hasFront) :
+Cube::Cube(const vec<Length, 3> &size, bool hasFront) :
 	MovableEntity("Cube"),
 	mSize(size),
 	mHasFront(hasFront),
-	mMaterial(material),
 	mProxy(AddChildUnowned(make_unique<Proxy>()))
 {
 	mProxy->SetScale(mSize / si::meters);
@@ -61,10 +56,10 @@ void Cube::SetHasFront(bool hasFront)
 		mProxy->SetMesh(GetTheme()->GetFrontlessCubeMesh());
 }
 
-void Cube::SetMaterial(Material material)
+void Cube::SetMaterial(const Material &material)
 {
 	mMaterial = material;
-	mProxy->SetMaterial(GetTheme()->GetMaterial(mMaterial));
+	mProxy->SetMaterial(mMaterial);
 }
 
 void Cube::HandleThemeChanged()
@@ -75,6 +70,4 @@ void Cube::HandleThemeChanged()
 		mProxy->SetMesh(theme->GetCubeMesh());
 	else
 		mProxy->SetMesh(theme->GetFrontlessCubeMesh());
-	
-	mProxy->SetMaterial(theme->GetMaterial(mMaterial));
 }

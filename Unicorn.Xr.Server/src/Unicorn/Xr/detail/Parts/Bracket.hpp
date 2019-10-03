@@ -14,8 +14,7 @@ namespace Unicorn::Xr::detail::Parts
 			using Length = Geometry::Length;
 			
 			Bracket();
-			explicit Bracket(Material material);
-			explicit Bracket(Material material, Length width, Length height, Length thickness, Length depth);
+			explicit Bracket(Length width, Length height, Length thickness, Length depth);
 			
 			~Bracket();
 
@@ -24,7 +23,7 @@ namespace Unicorn::Xr::detail::Parts
 			void SetThickness(Length thickness);
 			void SetDepth(Length depth);
 			
-			void SetMaterial(detail::Material material);
+			void SetMaterial(const Styling::Material &material);
 		private:
 			Length mWidth;
 			Length mHeight;

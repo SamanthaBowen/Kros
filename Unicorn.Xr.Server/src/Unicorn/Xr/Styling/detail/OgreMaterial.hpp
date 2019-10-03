@@ -12,7 +12,7 @@ namespace Unicorn::Xr::Styling::detail
 	{
 		public:
 			OgreMaterial(std::shared_ptr<Ogre::Material> internal);
-			~OgreMaterial();
+			virtual ~OgreMaterial();
 		private:
 			std::shared_ptr<Ogre::Material> mInternal;
 			

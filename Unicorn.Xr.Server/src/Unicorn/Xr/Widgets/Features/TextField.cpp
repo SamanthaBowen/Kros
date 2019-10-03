@@ -33,11 +33,11 @@ TextField::TextField(const utf8 &name, const utf8 &value) :
 
 TextField::TextField(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	BasicTextFeature(name, source),
-	mBracket00(AddChildUnowned(make_unique<Bracket>(Material::Regular))),
-	mBracket01(AddChildUnowned(make_unique<Bracket>(Material::Regular))),
-	mBracket10(AddChildUnowned(make_unique<Bracket>(Material::Regular))),
-	mBracket11(AddChildUnowned(make_unique<Bracket>(Material::Regular))),
-	mPaper(AddChildUnowned(make_unique<InsideOutCube>(Material::Paper)))
+	mBracket00(AddChildUnowned(make_unique<Bracket>())),
+	mBracket01(AddChildUnowned(make_unique<Bracket>())),
+	mBracket10(AddChildUnowned(make_unique<Bracket>())),
+	mBracket11(AddChildUnowned(make_unique<Bracket>())),
+	mPaper(AddChildUnowned(make_unique<InsideOutCube>()))
 {
 	mBracket01->SetOrientation(rotz_quat(1*quarter_tau));
 	mBracket11->SetOrientation(rotz_quat(2*quarter_tau));
@@ -53,6 +53,16 @@ void TextField::HandleThemeChanged()
 {
 	BasicTextFeature::HandleThemeChanged();
 	UpdateBrackets();
+	
+	const auto theme = GetTheme();
+	
+	const auto bracketMaterial = theme->GetMaterial(Material::Regular);
+	mBracket00->SetMaterial(bracketMaterial);
+	mBracket01->SetMaterial(bracketMaterial);
+	mBracket10->SetMaterial(bracketMaterial);
+	mBracket11->SetMaterial(bracketMaterial);
+	
+	mPaper->SetMaterial(theme->GetMaterial(Material::Paper));
 }
 
 void TextField::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize)

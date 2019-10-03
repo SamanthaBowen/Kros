@@ -58,7 +58,7 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 
 			void UpdateModel();
 			void UpdateParts();
-			void UpdateHighlighted();
+			void UpdateMaterial();
 	};
 
 	inline void Face::SetWidthAndHeight(Geometry::Length width, Geometry::Length height)

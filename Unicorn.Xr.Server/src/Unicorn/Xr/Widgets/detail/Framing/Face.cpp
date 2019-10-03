@@ -17,10 +17,10 @@ Face::Face(Axis axis, bool position) :
 	mPosition({ axis, position }),
 	mMode(Mode::Solid),
 	mIsHighlightedSpecified(false),
-	//mPlane(AddChildUnowned(make_unique<Plane>(Material::Regular, false)))
-	mInner(AddChildUnowned(make_unique<InsideOutCube>(Material::Regular, false))),
-	//mOuter(AddChildUnowned(make_unique<Cube>(Material::Regular, false)))
-	mOuter(AddChildUnowned(make_unique<Cube>(Material::Regular, true)))
+	//mPlane(AddChildUnowned(make_unique<Plane>(false)))
+	mInner(AddChildUnowned(make_unique<InsideOutCube>(false))),
+	//mOuter(AddChildUnowned(make_unique<Cube>(false)))
+	mOuter(AddChildUnowned(make_unique<Cube>(true)))
 {
 }
 
@@ -38,7 +38,7 @@ void Face::SetMode(Mode mode)
 void Face::SetIsHighlighted(bool isHighlighted)
 {
 	mIsHighlightedSpecified = isHighlighted;
-	UpdateHighlighted();
+	UpdateMaterial();
 }
 
 vec<Length, 2> Face::GetWidthAndHeight() const
@@ -61,7 +61,7 @@ void Face::HandleThemeChanged()
 
 void Face::HandleIsBeingGrabbedChanged(bool oldIsGrabbed, bool newIsGrabbed)
 {
-	UpdateHighlighted();
+	UpdateMaterial();
 }
 
 void Face::UpdateModel()
@@ -97,7 +97,7 @@ void Face::UpdateModel()
 			break;
 	}
 
-	UpdateHighlighted();
+	UpdateMaterial();
 }
 
 void Face::UpdateParts()
@@ -135,23 +135,29 @@ void Face::UpdateParts()
 	);
 }
 
-void Face::UpdateHighlighted()
+void Face::UpdateMaterial()
 {
 	if (mIsHighlightedSpecified or (mMode == Mode::Solid and GetIsBeingGrabbed()))
 	{
-		//mPlane->SetMaterial(Material::Highlighted);
-		mInner->SetMaterial(Material::Highlighted);
-		mOuter->SetMaterial(Material::Highlighted);
+		const auto material = GetTheme()->GetMaterial(Material::Highlighted);
+		
+		//mPlane->SetMaterial(material);
+		mInner->SetMaterial(material);
+		mOuter->SetMaterial(material);
 	}
 	else if (mMode == Mode::Solid)
 	{
-		//mPlane->SetMaterial(Material::Regular);
-		mInner->SetMaterial(Material::Regular);
-		mOuter->SetMaterial(Material::Regular);
+		const auto material = GetTheme()->GetMaterial(Material::Regular);
+		
+		//mPlane->SetMaterial(material);
+		mInner->SetMaterial(material);
+		mOuter->SetMaterial(material);
 	}
 	else
 	{
-		//mPlane->SetMaterial(Material::Translucent);
-		mInner->SetMaterial(Material::Translucent);
+		const auto material = GetTheme()->GetMaterial(Material::Translucent);
+		
+		//mPlane->SetMaterial(material);
+		mInner->SetMaterial(material);
 	}
 }

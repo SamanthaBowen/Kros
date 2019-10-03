@@ -14,6 +14,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Styling;
 
 namespace
 {
@@ -21,24 +22,19 @@ namespace
 }
 
 Bracket::Bracket() :
-	Bracket(Material::Test)
+	Bracket(1.0*cm, 1.0*cm, 1.0*cm, 1.0*cm)
 {
 }
 
-Bracket::Bracket(Material material) :
-	Bracket(material, 1.0*cm, 1.0*cm, 1.0*cm, 1.0*cm)
-{
-}
-
-Bracket::Bracket(Material material, Length width, Length height, Length thickness, Length depth) :
+Bracket::Bracket(Length width, Length height, Length thickness, Length depth) :
 	MovableEntity("Bracket"),
 	mWidth(width),
 	mHeight(height),
 	mThickness(thickness),
 	mDepth(depth),
-	mCube0(AddChildUnowned(make_unique<Cube>(material, mThickness, mThickness, mDepth))),
-	mCubeX(AddChildUnowned(make_unique<Cube>(material, mWidth - mThickness, mThickness, mDepth))),
-	mCubeY(AddChildUnowned(make_unique<Cube>(material, mThickness, mHeight - mThickness, mDepth)))
+	mCube0(AddChildUnowned(make_unique<Cube>(mThickness, mThickness, mDepth))),
+	mCubeX(AddChildUnowned(make_unique<Cube>(mWidth - mThickness, mThickness, mDepth))),
+	mCubeY(AddChildUnowned(make_unique<Cube>(mThickness, mHeight - mThickness, mDepth)))
 {
 }
 
@@ -91,7 +87,7 @@ void Bracket::SetDepth(Length depth)
 	mCubeY->SetDepth(depth);
 }
 
-void Bracket::SetMaterial(Material material)
+void Bracket::SetMaterial(const Styling::Material &material)
 {
 	mCube0->SetMaterial(material);
 	mCubeX->SetMaterial(material);

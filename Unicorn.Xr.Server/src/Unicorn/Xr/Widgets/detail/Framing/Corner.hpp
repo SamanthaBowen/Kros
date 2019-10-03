@@ -43,7 +43,7 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 
 			void UpdateModel();
 			void UpdateParts();
-			void UpdateHighlighted();
+			void UpdateMaterial();
 	};
 }
 

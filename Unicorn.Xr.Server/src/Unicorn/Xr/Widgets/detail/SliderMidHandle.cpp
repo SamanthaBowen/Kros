@@ -19,7 +19,7 @@ SliderMidHandle::SliderMidHandle
 	shared_ptr<Source<pair<double, double>>> valueSource,
 	shared_ptr<Source<pair<double, double>>> boundsSource
 ) :
-	SliderHandle(move(boundsSource), Material::Accent),
+	SliderHandle(move(boundsSource)),
 	mWrapperSource(move(valueSource)),
 	mLength(0)
 {
@@ -57,6 +57,8 @@ void SliderMidHandle::SetLength(Length length)
 void SliderMidHandle::HandleThemeChanged()
 {
 	UpdateParts();
+	
+	SetMaterial(GetTheme()->GetMaterial(Material::Accent));
 }
 
 void SliderMidHandle::UpdateParts()

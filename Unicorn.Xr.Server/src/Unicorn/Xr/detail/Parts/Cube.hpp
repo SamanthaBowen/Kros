@@ -4,7 +4,7 @@
 #include <boost/qvm/vec.hpp>
 
 #include "Unicorn/Xr/MovableEntity.hpp"
-#include "Unicorn/Xr/detail/Material.hpp"
+#include "Unicorn/Xr/Styling/Material.hpp"
 
 #include "Proxy.hpp"
 
@@ -14,10 +14,14 @@ namespace Unicorn::Xr::detail::Parts
 		public MovableEntity
 	{
 		public:
-			Cube();
-			explicit Cube(Material material, bool hasFront = true);
-			explicit Cube(Material material, const Geometry::Size &size, bool hasFront = true);
-			explicit Cube(Material material, Geometry::Length width, Geometry::Length height, Geometry::Length depth);
+			explicit Cube(bool hasFront = true);
+			explicit Cube(const Geometry::Size &size, bool hasFront = true);
+			
+			explicit Cube
+			(
+				Geometry::Length width, Geometry::Length height, Geometry::Length depth,
+				bool hasFront = true
+			);
 
 			const Geometry::Size &GetSize() const;
 			void SetSize(const Geometry::Size &size);
@@ -28,19 +32,19 @@ namespace Unicorn::Xr::detail::Parts
 			
 			bool GetHasFront() const;
 			void SetHasFront(bool hasFront);
-			void SetMaterial(detail::Material material);
+			
+			void SetMaterial(const Styling::Material &material);
 		protected:
 			virtual void HandleThemeChanged() override;
 		private:
 			Geometry::Size mSize;
 			bool mHasFront;
-			Material mMaterial;
 
 			std::unique_ptr<Proxy> mProxy;
 	};
 
-	inline Cube::Cube(Material material, Geometry::Length width, Geometry::Length height, Geometry::Length depth) :
-		Cube(material, { width, height, depth })
+	inline Cube::Cube(Geometry::Length width, Geometry::Length height, Geometry::Length depth, bool hasFront) :
+		Cube({ width, height, depth }, hasFront)
 	{
 	}
 	

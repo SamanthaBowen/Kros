@@ -19,13 +19,7 @@ using namespace Unicorn::Xr::Reference;
 
 SiteOverlay::SiteOverlay(const Site *site) :
 	mSite(site),
-	mCube
-	(
-		AddChildUnowned
-		(
-			unique_ptr<Cube>(new Cube(Material::Accent, { 1*cm, 1*cm, 1*cm }))
-		)
-	)
+	mCube(AddChildUnowned(make_unique<Cube>(1*cm, 1*cm, 1*cm)))
 {
 	if (const Joint *joint = dynamic_cast<const Joint *>(site))
 	{
@@ -51,6 +45,11 @@ void SiteOverlay::HandleParentChanged(Entity *oldParent, Entity *newParent)
 		);
 
 	HandleSpaceRelationChanged(SpaceRelation::GetNoRelation(), mSite->GetSpace().RelativeTo(newParent->GetSpace()));
+}
+
+void SiteOverlay::HandleThemeChanged()
+{
+	mCube->SetMaterial(GetTheme()->GetMaterial(Material::Accent));
 }
 
 void SiteOverlay::HandleBendChanged(const quat<double> &oldBend, const quat<double> &newBend)

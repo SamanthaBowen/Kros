@@ -14,6 +14,8 @@
 #include <OgrePass.h>
 
 #include "Unicorn/Xr/Reference/Metric.hpp"
+#include "Unicorn/Xr/Styling/Material.hpp"
+#include "Unicorn/Xr/Styling/detail/OgreMaterial.hpp"
 
 #include "Fonts/FontFaceCollection.hpp"
 
@@ -1216,7 +1218,20 @@ Length Theme::GetSliderTrackFillingThickness() const
 	return 0.75*cm;
 }
 
-const Ogre::MaterialPtr &Theme::GetMaterial(detail::Material material) const
+const poly_any<Styling::Material> &Theme::GetMaterial(detail::Material material) const
+{
+	switch (material)
+	{
+		default:
+			return
+				poly_any<Styling::Material>
+				(
+					make_unique<Styling::detail::OgreMaterial>(GetOgreMaterial(material))
+				);
+	}
+}
+
+const Ogre::MaterialPtr &Theme::GetOgreMaterial(detail::Material material) const
 {
 	switch (material)
 	{
@@ -1245,7 +1260,7 @@ const Ogre::MaterialPtr &Theme::GetMaterial(detail::Material material) const
 	}
 }
 
-const Ogre::MaterialPtr &Theme::GetTestMaterial() const
+const Ogre::MaterialPtr &Theme::GetTestOgreMaterial() const
 {
 	return mMaterialTest;
 }

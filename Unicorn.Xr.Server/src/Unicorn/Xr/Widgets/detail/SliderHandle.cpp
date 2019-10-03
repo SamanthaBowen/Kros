@@ -20,11 +20,12 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::detail;
 
-SliderHandle::SliderHandle(shared_ptr<Source<pair<double, double>>> boundsSource, Material baseMaterial) :
-	mMaterialBase(baseMaterial),
-	mCube(AddChildUnowned(make_unique<Cube>(mMaterialBase))),
+SliderHandle::SliderHandle(shared_ptr<Source<pair<double, double>>> boundsSource) :
+	mCube(AddChildUnowned(make_unique<Cube>())),
+	mIsHighlighted(false),
 	mIsEnabled(true),
 	mAxis(Layout::Axis::X),
 	mMinPa(),
@@ -85,6 +86,17 @@ void SliderHandle::SetMaxPa(Length maxPa)
 	mMaxPa = maxPa;
 }
 
+void SliderHandle::SetMaterial(const Styling::Material &materialBase, const Styling::Material &materialHighlighted)
+{
+	mMaterialBase = materialBase;
+	mMaterialHighlighted = materialHighlighted;
+	
+	if (mIsHighlighted)
+		mCube->SetMaterial(mMaterialBase);
+	else
+		mCube->SetMaterial(mMaterialHighlighted);
+}
+
 void SliderHandle::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	mCube->SetSize(newSize);
@@ -107,16 +119,8 @@ void SliderHandle::AttachGrab(const shared_ptr<Grab> &grab)
 		mGrabMoveConnection =
 			mGrab->AddPoseChangedHandler(bind(&SliderHandle::OnGrabMoved, this, _1, _2));
 
-		switch (mMaterialBase)
-		{
-			case Material::Regular:
-			default:
-				mCube->SetMaterial(Material::Highlighted);
-				break;
-			case Material::Accent:
-				mCube->SetMaterial(Material::AccentHighlighted);
-				break;
-		}
+		mIsHighlighted = true;
+		mCube->SetMaterial(mMaterialHighlighted);
 	}
 }
 
@@ -125,6 +129,7 @@ void SliderHandle::DetachGrab()
 	mGrabUnmadeConnection.disconnect();
 	mGrabMoveConnection.disconnect();
 	mGrab = nullptr;
+	mIsHighlighted = false;
 	mCube->SetMaterial(mMaterialBase);
 	mGrabMoveExcess = 0;
 

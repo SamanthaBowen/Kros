@@ -26,7 +26,7 @@ unique_ptr<RulerEdge> RulerEdge::CreateRuler()
 
 RulerEdge::RulerEdge(unique_ptr<RulerEnd> &&end0, unique_ptr<RulerEnd> &&end1) :
 	Widget("Ruler Edge"),
-	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular))),
+	mCube(AddChildUnowned(make_unique<Cube>())),
 	mEnd0(move(end0)),
 	mEnd1(move(end1))
 {
@@ -64,6 +64,8 @@ void RulerEdge::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 void RulerEdge::HandleThemeChanged()
 {
 	// TODO: Set Ruler Edge Size based on Theme
+	
+	mCube->SetMaterial(GetTheme()->GetMaterial(Material::Accent));
 }
 
 void RulerEdge::Update()

@@ -124,7 +124,7 @@ void Proxy::HandleThemeChanged()
 	auto theme = GetTheme();
 
 	const auto defaultMesh = theme->GetCubeMesh();
-	const auto defaultMaterial = theme->GetTestMaterial();
+	const auto defaultMaterial = theme->GetTestOgreMaterial();
 
 	if (!mMesh)
 		SetMesh(mMesh);

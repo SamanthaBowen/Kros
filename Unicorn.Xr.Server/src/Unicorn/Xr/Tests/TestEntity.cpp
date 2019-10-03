@@ -28,7 +28,7 @@ using namespace Unicorn::Xr::Tests;
 TestEntity::TestEntity(int extra) :
 	MovableEntity("Test Entity")
 {
-	AddChild(make_unique<Cube>(Material::Test));
+	mCube = AddChildUnowned(make_unique<Cube>());
 
 	if (extra > 0)
 	{
@@ -40,4 +40,13 @@ TestEntity::TestEntity(int extra) :
 
 		AddChild(move(next));
 	}
+}
+
+TestEntity::~TestEntity()
+{
+}
+
+void TestEntity::HandleThemeChanged()
+{
+	mCube->SetMaterial(GetTheme()->GetMaterial(Material::Test));
 }

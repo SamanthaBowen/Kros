@@ -18,7 +18,7 @@ SliderEndHandle::SliderEndHandle
 	shared_ptr<Source<double>> valueSource,
 	shared_ptr<Sources::Source<pair<double, double>>> boundsSource
 ) :
-	SliderHandle(move(boundsSource), Material::Regular),
+	SliderHandle(move(boundsSource)),
 	mWrapperSource(move(valueSource))
 {
 }
@@ -50,6 +50,8 @@ void SliderEndHandle::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const
 void SliderEndHandle::HandleThemeChanged()
 {
 	UpdateParts();
+	
+	SetMaterial(GetTheme()->GetMaterial(Material::Regular));
 }
 
 void SliderEndHandle::UpdateParts()

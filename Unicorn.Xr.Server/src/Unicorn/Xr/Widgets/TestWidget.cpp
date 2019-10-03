@@ -19,10 +19,19 @@ using namespace Unicorn::Xr::Widgets;
 
 TestWidget::TestWidget() :
 	Widget("Test Widget"),
-	mCube(AddChildUnowned(make_unique<Cube>(Material::Regular)))
+	mCube(AddChildUnowned(make_unique<Cube>())),
+	mIsHighlighted(false)
 {
 	AddSizeChangedHandler([this](auto &&, auto &&newSize){ mCube->SetSize(newSize); });
 	SetSize(0.1*m, 0.1*m, 0.1*m);
+}
+
+void TestWidget::HandleThemeChanged()
+{
+	if (mIsHighlighted)
+		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Highlighted));
+	else
+		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Regular));
 }
 
 bool TestWidget::GetPointingTargetable() const
@@ -37,20 +46,24 @@ bool TestWidget::GetGrabTargetable() const
 
 void TestWidget::HandlePointingStarted()
 {
-	mCube->SetMaterial(Material::Highlighted);
+	mIsHighlighted = true;
+	mCube->SetMaterial(GetTheme()->GetMaterial(Material::Highlighted));
 }
 
 void TestWidget::HandlePointingEnded()
 {
-	mCube->SetMaterial(Material::Regular);
+	mIsHighlighted = false;
+	mCube->SetMaterial(GetTheme()->GetMaterial(Material::Regular));
 }
 
 void TestWidget::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
+	// mHighlighted = true;
 	//mCube->SetMaterial(Material::Highlighted);
 }
 
 void TestWidget::HandleGrabEnded(const shared_ptr<Grab> &grab)
 {
+	// mHighlighed = false;
 	//mCube->SetMaterial(Material::Regular);
 }

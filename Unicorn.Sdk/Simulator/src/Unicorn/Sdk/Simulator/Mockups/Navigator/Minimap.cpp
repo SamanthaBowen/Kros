@@ -40,7 +40,7 @@ Minimap::Minimap(const shared_ptr<Measurer> &measurer, bool centeredOnYou) :
 	mCenteredOnYou(centeredOnYou),
 	mMapOrigin(Wgs(40.758077*degree::degrees, -73.979443*degree::degrees)) // Nintendo NY (10 Rockefeller Plaza, New York, NY 10020)
 {
-	mYou = AddChildUnowned(make_unique<IsoscelesTriangularPrism>(Material::Blue, vec<Length, 3>{ 0.5*cm, 1*cm, 0.5*cm }));
+	mYou = AddChildUnowned(make_unique<IsoscelesTriangularPrism>(vec<Length, 3>{ 0.5*cm, 1*cm, 0.5*cm }));
 	mMap = AddChildUnowned(make_unique<Map>());
 
 	// 38/cm is a metric approximation of 96/in.
@@ -82,6 +82,11 @@ void Minimap::AddPath(const Location &start, const Location &end)
 	const Length x = (startLonDegs + deltaLonDegs/2 - mMapOrigin.GetLongitudeInDegrees()) * scalePerDegree;
 	const Length y = (startLatDegs + deltaLatDegs/2 - mMapOrigin.GetLatitudeInDegrees()) * scalePerDegree;
 	segment->SetPosition(x, y, 0*m);
+}
+
+void Minimap::HandleThemeChanged()
+{
+	mYou->SetMaterial(GetTheme()->GetMaterial(Material::Blue));
 }
 
 void Minimap::HandleStatusChanged(const Status &newStatus)

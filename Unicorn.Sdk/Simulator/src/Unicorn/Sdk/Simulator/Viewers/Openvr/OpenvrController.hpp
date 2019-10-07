@@ -56,6 +56,8 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 			Xr::Widgets::Features::Label *GetDebugLabel();
 		protected:
 			OpenvrController(OpenvrViewer *viewer, uint32_t index);
+			
+			virtual void HandleThemeChanged() override;
 		private:
 			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
 			std::unique_ptr<Xr::Widgets::Features::Label> mDebugLabel;

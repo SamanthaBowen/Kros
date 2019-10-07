@@ -33,11 +33,11 @@ ButtonBase::ButtonBase() :
 	mCurrentMaxTravel(GetTheme()->GetButtonMaxTravel()),
 	mMaxMaxTravel(GetTheme()->GetButtonMaxTravel()),
 	mBlock(AddChildUnowned(make_unique<ButtonBlock>())),
-	mPlaneTop(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
-	mPlaneLeft(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
-	mPlaneRight(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
-	mPlaneBottom(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
-	mPlaneBack(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
+	mPlaneTop(AddChildUnowned(make_unique<Plane>(true))),
+	mPlaneLeft(AddChildUnowned(make_unique<Plane>(true))),
+	mPlaneRight(AddChildUnowned(make_unique<Plane>(true))),
+	mPlaneBottom(AddChildUnowned(make_unique<Plane>(true))),
+	mPlaneBack(AddChildUnowned(make_unique<Plane>(true))),
 	mFaceWidgetContainer(AddChildUnowned(make_unique<FilledContainer>("Face Widget Container"))),
 	mFaceWidget(nullptr)
 {
@@ -171,6 +171,14 @@ void ButtonBase::HandleThemeChanged()
 {
 	UpdateParts(true);
 	UpdateSizeConstraints();
+	
+	const auto slotMaterial = GetTheme()->GetMaterial(Material::Translucent);
+	
+	mPlaneTop->SetMaterial(slotMaterial);
+	mPlaneLeft->SetMaterial(slotMaterial);
+	mPlaneRight->SetMaterial(slotMaterial);
+	mPlaneBottom->SetMaterial(slotMaterial);
+	mPlaneBack->SetMaterial(slotMaterial);
 }
 
 void ButtonBase::HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose)

@@ -20,13 +20,13 @@ SliderTrackTick::SliderTrackTick(Layout::Axis axis) :
 	Widget("Slider Track Tick"),
 	mAxis(axis),
 	mWidth(Length::from_value(0)),
-	mTop(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
-	mTopLeft(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
-	mTopRight(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
-	mBack(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
-	mBottomLeft(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
-	mBottomRight(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
-	mBottom(AddChildUnowned(make_unique<Plane>(Material::Translucent, true)))
+	mTop(AddChildUnowned(make_unique<Plane>(true))),
+	mTopLeft(AddChildUnowned(make_unique<Plane>(true))),
+	mTopRight(AddChildUnowned(make_unique<Plane>(true))),
+	mBack(AddChildUnowned(make_unique<Plane>(true))),
+	mBottomLeft(AddChildUnowned(make_unique<Plane>(true))),
+	mBottomRight(AddChildUnowned(make_unique<Plane>(true))),
+	mBottom(AddChildUnowned(make_unique<Plane>(true)))
 {
 }
 
@@ -57,6 +57,19 @@ void SliderTrackTick::SetWidth(Length width)
 {
 	mWidth = width;
 	UpdateParts();
+}
+
+void SliderTrackTick::HandleThemeChanged()
+{
+	const auto translucentMaterial = GetTheme()->GetMaterial(Material::Translucent);
+	
+	mTop->SetMaterial(translucentMaterial);
+	mTopLeft->SetMaterial(translucentMaterial);
+	mTopRight->SetMaterial(translucentMaterial);
+	mBack->SetMaterial(translucentMaterial);
+	mBottomLeft->SetMaterial(translucentMaterial);
+	mBottomRight->SetMaterial(translucentMaterial);
+	mBottom->SetMaterial(translucentMaterial);
 }
 
 void SliderTrackTick::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)

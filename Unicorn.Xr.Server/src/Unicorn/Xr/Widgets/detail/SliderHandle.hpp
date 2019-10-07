@@ -52,8 +52,10 @@ namespace Unicorn::Xr::Widgets
 				boost::signals2::signal<void ()> mGrabDetached;
 
 				std::unique_ptr<Xr::detail::Parts::Cube> mCube;
-				Utils::poly_any<Styling::Material> mMaterialBase;
-				Utils::poly_any<Styling::Material> mMaterialHighlighted;
+				
+				// TODO: Optional or have poly_any be nullable?
+				std::optional<Utils::poly_any<Styling::Material>> mMaterialBase;
+				std::optional<Utils::poly_any<Styling::Material>> mMaterialHighlighted;
 				
 				bool mIsHighlighted;
 				

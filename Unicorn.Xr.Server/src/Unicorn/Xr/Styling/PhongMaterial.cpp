@@ -60,7 +60,7 @@ namespace
 	}
 }
 
-shared_ptr<Ogre::Material> PhongMaterial::GetOgreMaterial()
+shared_ptr<Ogre::Material> PhongMaterial::GetOgreMaterial() const
 {
 	if (gMaterials.count(*this))
 		return gMaterials.at(*this);

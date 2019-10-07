@@ -12,6 +12,8 @@ namespace Unicorn::Xr::Styling
 		public Material
 	{
 		public:
+			constexpr PhongMaterial(const PhongMaterial &other) = default;
+			
 			constexpr PhongMaterial
 			(
 				Aux::Graphics::Colors::Colora emissiveColor,
@@ -33,6 +35,9 @@ namespace Unicorn::Xr::Styling
 			constexpr bool operator ==(const PhongMaterial &rhs) const;
 			constexpr bool operator !=(const PhongMaterial &rhs) const;
 			
+			virtual Material *clone() const& override;
+			virtual Material *clone() && override;
+			
 			size_t hash_code() const;
 			
 			constexpr Aux::Graphics::Colors::Colora GetEmissiveColor() const;
@@ -47,7 +52,7 @@ namespace Unicorn::Xr::Styling
 			Aux::Graphics::Colors::Colora mSpecularColor;
 			double mSpecularShininess;
 			
-			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() override;
+			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const override;
 	};
 	
 	inline constexpr PhongMaterial::PhongMaterial
@@ -101,6 +106,16 @@ namespace Unicorn::Xr::Styling
 			(mDiffuseColor != rhs.mDiffuseColor) or
 			(mSpecularColor != rhs.mSpecularColor) or
 			(mSpecularShininess != rhs.mSpecularShininess);
+	}
+	
+	inline Material *PhongMaterial::clone() const&
+	{
+		return new PhongMaterial(*this);
+	}
+	
+	inline Material *PhongMaterial::clone() &&
+	{
+		return new PhongMaterial(std::move(*this));
 	}
 	
 	inline size_t PhongMaterial::hash_code() const

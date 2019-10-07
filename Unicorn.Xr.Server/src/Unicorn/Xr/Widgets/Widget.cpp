@@ -67,6 +67,16 @@ Widget::Widget(utf8 &&name) :
 				UpdateAutoSize();
 			}
 		);
+	
+	mThemeChangedConnection =
+		AddThemeChangedHandler
+		(
+			[this]()
+			{
+				if (mDebugSizeBox)
+					mDebugSizeBox->SetMaterial(GetTheme()->GetMaterial(Material::Green));
+			}
+		);
 }
 
 Widget::~Widget()
@@ -416,7 +426,8 @@ void Widget::SetIsDebugSizeBoxVisible(bool debugSizeBoxVisible)
 	{
 		if (!mDebugSizeBox)
 		{
-			mDebugSizeBox = make_unique<WireCube>(Material::Green);
+			mDebugSizeBox = make_unique<WireCube>();
+			mDebugSizeBox->SetMaterial(GetTheme()->GetMaterial(Material::Green));
 			mDebugSizeBox->SetSize(mSize);
 
 			AddChildUnowned(mDebugSizeBox);

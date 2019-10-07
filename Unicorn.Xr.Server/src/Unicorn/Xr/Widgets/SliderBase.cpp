@@ -60,8 +60,8 @@ SliderBase::SliderBase
 	mMinimumSource(minimumSource),
 	mMaximumSource(maximumSource),
 	mSnapsToTicksSource(make_shared<StorageSource<bool>>(false)),
-	mTrackStart(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
-	mTrackEnd(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
+	mTrackStart(AddChildUnowned(make_unique<Plane>(true))),
+	mTrackEnd(AddChildUnowned(make_unique<Plane>(true))),
 	mTrackTickStart(AddChildUnowned(make_unique<SliderTrackTick>())),
 	mTrackTickEnd(AddChildUnowned(make_unique<SliderTrackTick>()))
 {
@@ -293,6 +293,11 @@ void SliderBase::HandleThemeChanged()
 	UpdateSizeConstraints();
 	UpdateThicknesses();
 	UpdateTrackArrangement();
+	
+	const auto translucentMaterial = GetTheme()->GetMaterial(Material::Translucent);
+	
+	mTrackStart->SetMaterial(translucentMaterial);
+	mTrackEnd->SetMaterial(translucentMaterial);
 }
 
 void SliderBase::HandleEndHandleValueChanged(SliderEndHandle *handle, optional<double> oldValue, optional<double> newValue)

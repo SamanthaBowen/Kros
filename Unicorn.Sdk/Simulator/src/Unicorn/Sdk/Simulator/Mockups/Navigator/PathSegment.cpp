@@ -24,9 +24,17 @@ using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Sdk::Simulator::Mockups::Navigator;
 
 PathSegment::PathSegment(Length length) :
-	MovableEntity("Path Segment")
+	MovableEntity("Path Segment"),
+	mLine(AddChildUnowned(make_unique<Cube>(vec<Length, 3>{ 4*cm, 4*cm, length }))),
+	mArrow(AddChildUnowned(make_unique<IsoscelesTriangularPrism>(vec<Length, 3>{ 25*cm, 50*cm, 4*cm })))
 {
-	mLine = AddChildUnowned(make_unique<Cube>(Material::Green, vec<Length, 3>{ 4*cm, 4*cm, length }));
-	mArrow = AddChildUnowned(make_unique<IsoscelesTriangularPrism>(Material::Green, vec<Length, 3>{ 25*cm, 50*cm, 4*cm }));
 	mArrow->SetOrientation(rotx_quat(-quarter_tau));
+}
+
+void PathSegment::HandleThemeChanged()
+{
+	const auto material = GetTheme()->GetMaterial(Material::Green);
+	
+	mLine->SetMaterial(material);
+	mArrow->SetMaterial(material);
 }

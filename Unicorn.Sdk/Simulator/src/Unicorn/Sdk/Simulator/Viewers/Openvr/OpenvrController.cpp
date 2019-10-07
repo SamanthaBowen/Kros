@@ -94,7 +94,7 @@ OpenvrController::OpenvrController(OpenvrViewer *viewer, uint32_t index) :
 			.AddField(gTriggerPressPath)
 			.AddField(gGripClickPath)
 	),
-	mCube(AddChildUnowned(make_unique<Cube>(Xr::detail::Material::Danger, vec<Length, 3>{ 1*cm, 1*cm, 1*cm }))),
+	mCube(AddChildUnowned(make_unique<Cube>(vec<Length, 3>{ 1*cm, 1*cm, 1*cm }))),
 	mDebugLabel(AddChildUnowned(make_unique<Label>("Debug Label", ""))),
 	mStatusLabel(nullptr),
 	mRulerEnd0(nullptr),
@@ -489,4 +489,9 @@ void OpenvrController::HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_C
 		default:
 			break;
 	}
+}
+
+void OpenvrController::HandleThemeChanged()
+{
+	mCube->SetMaterial(GetTheme()->GetMaterial(Xr::detail::Material::Danger));
 }

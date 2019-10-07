@@ -17,7 +17,7 @@ using namespace Unicorn::Sdk::Simulator;
 Cursor::Cursor() :
 	MovableEntity("Cursor"),
 	mMode(Mode::Normal),
-	mCube(AddChildUnowned(make_unique<Cube>(Material::Test, vec<Length, 3>{ 0.01*m, 0.01*m, 0.01*m }))),
+	mCube(AddChildUnowned(make_unique<Cube>(vec<Length, 3>{ 0.01*m, 0.01*m, 0.01*m }))),
 	mLight(AddChildUnowned(make_unique<Light>()))
 {
 	/*
@@ -39,24 +39,24 @@ void Cursor::SetMode(Cursor::Mode mode)
 {
 	mMode = mode;
 
-	UpdateMode();
+	UpdateMaterial();
 }
 
 void Cursor::HandleThemeChanged()
 {
-	UpdateMode();
+	UpdateMaterial();
 }
 
-void Cursor::UpdateMode()
+void Cursor::UpdateMaterial()
 {
 	switch (mMode)
 	{
 		case Mode::Normal:
 		default:
-			mCube->SetMaterial(Material::Test);
+			mCube->SetMaterial(GetTheme()->GetMaterial(Material::Test));
 			break;
 		case Mode::Push:
-			mCube->SetMaterial(Material::Danger);
+			mCube->SetMaterial(GetTheme()->GetMaterial(Material::Danger));
 			break;
 	}
 }

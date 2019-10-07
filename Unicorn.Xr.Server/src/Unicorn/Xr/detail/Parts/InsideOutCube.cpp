@@ -16,7 +16,6 @@ using namespace boost::units;
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
@@ -57,10 +56,9 @@ void InsideOutCube::SetHasFront(bool hasFront)
 		mProxy->SetMesh(GetTheme()->GetFrontlessInsideOutCubeMesh());
 }
 
-void InsideOutCube::SetMaterial(const Material &material)
+void InsideOutCube::SetMaterial(const Styling::Material &material)
 {
-	mMaterial = material;
-	mProxy->SetMaterial(mMaterial);
+	mProxy->SetMaterial(material.GetOgreMaterial());
 }
 
 void InsideOutCube::HandleThemeChanged()
@@ -71,6 +69,4 @@ void InsideOutCube::HandleThemeChanged()
 		mProxy->SetMesh(theme->GetInsideOutCubeMesh());
 	else
 		mProxy->SetMesh(theme->GetFrontlessInsideOutCubeMesh());
-	
-	mProxy->SetMaterial(mMaterial);
 }

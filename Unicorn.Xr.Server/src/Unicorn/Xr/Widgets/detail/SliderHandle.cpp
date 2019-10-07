@@ -86,15 +86,15 @@ void SliderHandle::SetMaxPa(Length maxPa)
 	mMaxPa = maxPa;
 }
 
-void SliderHandle::SetMaterial(const Styling::Material &materialBase, const Styling::Material &materialHighlighted)
+void SliderHandle::SetMaterials(const Styling::Material &materialBase, const Styling::Material &materialHighlighted)
 {
 	mMaterialBase = materialBase;
 	mMaterialHighlighted = materialHighlighted;
 	
 	if (mIsHighlighted)
-		mCube->SetMaterial(mMaterialBase);
+		mCube->SetMaterial(*mMaterialBase);
 	else
-		mCube->SetMaterial(mMaterialHighlighted);
+		mCube->SetMaterial(*mMaterialHighlighted);
 }
 
 void SliderHandle::HandleSizeChanged(const Size &oldSize, const Size &newSize)
@@ -120,7 +120,9 @@ void SliderHandle::AttachGrab(const shared_ptr<Grab> &grab)
 			mGrab->AddPoseChangedHandler(bind(&SliderHandle::OnGrabMoved, this, _1, _2));
 
 		mIsHighlighted = true;
-		mCube->SetMaterial(mMaterialHighlighted);
+		
+		if (mMaterialHighlighted)
+			mCube->SetMaterial(*mMaterialHighlighted);
 	}
 }
 
@@ -130,7 +132,10 @@ void SliderHandle::DetachGrab()
 	mGrabMoveConnection.disconnect();
 	mGrab = nullptr;
 	mIsHighlighted = false;
-	mCube->SetMaterial(mMaterialBase);
+	
+	if (mMaterialBase)
+		mCube->SetMaterial(*mMaterialBase);
+	
 	mGrabMoveExcess = 0;
 
 	mGrabDetached();

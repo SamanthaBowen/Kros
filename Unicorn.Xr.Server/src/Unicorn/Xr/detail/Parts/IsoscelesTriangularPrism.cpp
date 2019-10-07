@@ -19,21 +19,16 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Styling;
 
 IsoscelesTriangularPrism::IsoscelesTriangularPrism() :
-	IsoscelesTriangularPrism(Material::Test, { 1.0*m, 1.0*m, 1.0*m })
+	IsoscelesTriangularPrism({ 1.0*m, 1.0*m, 1.0*m })
 {
 }
 
-IsoscelesTriangularPrism::IsoscelesTriangularPrism(Material material) :
-	IsoscelesTriangularPrism(material, { 1.0*m, 1.0*m, 1.0*m })
-{
-}
-
-IsoscelesTriangularPrism::IsoscelesTriangularPrism(Material material, const vec<Length, 3> &size) :
+IsoscelesTriangularPrism::IsoscelesTriangularPrism(const vec<Length, 3> &size) :
 	MovableEntity("Isosceles Triangular Prism"),
 	mSize(size),
-	mMaterial(material),
 	mProxy(AddChildUnowned(make_unique<Proxy>()))
 {
 	mProxy->SetScale(mSize / si::meters);
@@ -60,16 +55,12 @@ void IsoscelesTriangularPrism::SetThickness(Length thickness)
 	SetSize({ X(mSize), Y(mSize), thickness });
 }
 
-void IsoscelesTriangularPrism::SetMaterial(Material material)
+void IsoscelesTriangularPrism::SetMaterial(const Styling::Material &material)
 {
-	mMaterial = material;
-	mProxy->SetMaterial(GetTheme()->GetMaterial(mMaterial));
+	mProxy->SetMaterial(material.GetOgreMaterial());
 }
 
 void IsoscelesTriangularPrism::HandleThemeChanged()
 {
-	auto theme = GetTheme();
-
-	mProxy->SetMesh(theme->GetIsoscelesTriangularPrismMesh());
-	mProxy->SetMaterial(theme->GetMaterial(mMaterial));
+	mProxy->SetMesh(GetTheme()->GetIsoscelesTriangularPrismMesh());
 }

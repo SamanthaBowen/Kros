@@ -21,7 +21,9 @@
 
 using namespace std;
 using namespace Ogre;
+using namespace Unicorn::Utils;
 
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Fonts;
 using namespace Unicorn::Xr::Geometry;
@@ -1218,7 +1220,7 @@ Length Theme::GetSliderTrackFillingThickness() const
 	return 0.75*cm;
 }
 
-const poly_any<Styling::Material> &Theme::GetMaterial(detail::Material material) const
+poly_any<Styling::Material> Theme::GetMaterial(detail::Material material) const
 {
 	switch (material)
 	{

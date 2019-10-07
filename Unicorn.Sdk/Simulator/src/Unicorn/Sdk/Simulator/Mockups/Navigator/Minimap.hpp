@@ -16,6 +16,8 @@ namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 			Minimap(const std::shared_ptr<Aux::Geolocation::Measurer> &measurer, bool centeredOnYou = true);
 
 			void AddPath(const Aux::Geolocation::Location &start, const Aux::Geolocation::Location &end);
+		protected:
+			virtual void HandleThemeChanged() override;
 		private:
 			class Map :
 				public Xr::MovableEntity

@@ -32,6 +32,8 @@ namespace Unicorn::Xr::Widgets
 
 				Geometry::Length GetLength() const;
 				void SetLength(Geometry::Length length);
+			protected:
+				virtual void HandleThemeChanged() override;
 			private:
 				// TODO: boost::signals2::signal<void (const std::shared_ptr<Gestures::Poke> &grab)> mPokeStarted;
 

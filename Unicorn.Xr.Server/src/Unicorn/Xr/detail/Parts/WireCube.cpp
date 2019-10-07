@@ -16,20 +16,19 @@ using namespace boost::units;
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Styling;
 
-WireCube::WireCube(Material material) :
-	WireCube(material, { 1.0*m, 1.0*m, 1.0*m })
+WireCube::WireCube() :
+	WireCube({ 1.0*m, 1.0*m, 1.0*m })
 {
 }
 
-WireCube::WireCube(Material material, const Size &size) :
+WireCube::WireCube(const Size &size) :
 	MovableEntity("Wire Cube"),
 	mSize(size),
-	mMaterial(material),
 	mProxy(AddChildUnowned(make_unique<Proxy>()))
 {
 	mProxy->SetScale(mSize / si::meters);
@@ -41,16 +40,12 @@ void WireCube::SetSize(const Size &size)
 	mProxy->SetScale(mSize / si::meters);
 }
 
-void WireCube::SetMaterial(Material material)
+void WireCube::SetMaterial(const Styling::Material &material)
 {
-	mMaterial = material;
-	mProxy->SetMaterial(GetTheme()->GetMaterial(mMaterial));
+	mProxy->SetMaterial(material.GetOgreMaterial());
 }
 
 void WireCube::HandleThemeChanged()
 {
-	auto theme = GetTheme();
-
-	mProxy->SetMesh(theme->GetWireCubeMesh());
-	mProxy->SetMaterial(theme->GetMaterial(mMaterial));
+	mProxy->SetMesh(GetTheme()->GetWireCubeMesh());
 }

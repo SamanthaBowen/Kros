@@ -13,6 +13,8 @@ namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 	{
 		public:
 			PathSegment(Xr::Geometry::Length length);
+		protected:
+			virtual void HandleThemeChanged() override;
 		private:
 			std::unique_ptr<Xr::detail::Parts::Cube> mLine;
 			std::unique_ptr<Xr::detail::Parts::IsoscelesTriangularPrism> mArrow;

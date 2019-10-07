@@ -13,7 +13,7 @@ OgreMaterial::~OgreMaterial()
 {
 }
 
-shared_ptr<Ogre::Material> OgreMaterial::GetOgreMaterial()
+shared_ptr<Ogre::Material> OgreMaterial::GetOgreMaterial() const
 {
 	return mInternal;
 }

@@ -51,7 +51,11 @@ void SliderEndHandle::HandleThemeChanged()
 {
 	UpdateParts();
 	
-	SetMaterial(GetTheme()->GetMaterial(Material::Regular));
+	SetMaterials
+	(
+		GetTheme()->GetMaterial(Material::Regular),
+		GetTheme()->GetMaterial(Material::Highlighted)
+	);
 }
 
 void SliderEndHandle::UpdateParts()

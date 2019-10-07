@@ -36,7 +36,7 @@ void Proxy::InitializeOgre()
 	auto theme = GetTheme();
 
 	const auto defaultMesh = theme->GetCubeMesh();
-	const auto defaultMaterial = theme->GetTestMaterial();
+	const auto defaultMaterial = theme->GetTestOgreMaterial();
 
 	mOgreInner = sceneNode->createChildSceneNode();
 	mOgreInner->setScale(X(mScale), Y(mScale), Z(mScale));
@@ -71,7 +71,7 @@ void Proxy::SetMesh(const shared_ptr<Ogre::Mesh> &mesh)
 
 	auto theme = GetTheme();
 	const auto defaultMesh = theme->GetCubeMesh();
-	const auto defaultMaterial = theme->GetTestMaterial();
+	const auto defaultMaterial = theme->GetTestOgreMaterial();
 
 	{
 		// TODO: static Entity::GetOgreSceneManager()
@@ -106,15 +106,13 @@ void Proxy::SetMesh(const shared_ptr<Ogre::Mesh> &mesh)
 
 void Proxy::SetMaterial(const shared_ptr<Ogre::Material> &material)
 {
-	const auto defaultMaterial = GetTheme()->GetTestMaterial();
-
 	mMaterial = material;
 
 	if (auto ogreEntity = GetOgreEntity())
 	{
 		if (mMaterial)
 			ogreEntity->setMaterial(material);
-		else if (defaultMaterial)
+		else if (const auto defaultMaterial = GetTheme()->GetTestOgreMaterial())
 			ogreEntity->setMaterial(defaultMaterial);
 	}
 }

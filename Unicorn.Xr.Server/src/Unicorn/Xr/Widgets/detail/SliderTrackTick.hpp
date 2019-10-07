@@ -33,6 +33,8 @@ namespace Unicorn::Xr::Widgets
 
 				Geometry::Length GetWidth() const;
 				void SetWidth(Geometry::Length width);
+			protected:
+				virtual void HandleThemeChanged() override;
 			private:
 				// TODO: boost::signals2::signal<void (const std::shared_ptr<Gestures::Poke> &poke)> mPokeStarted;
 

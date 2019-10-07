@@ -58,7 +58,11 @@ void SliderMidHandle::HandleThemeChanged()
 {
 	UpdateParts();
 	
-	SetMaterial(GetTheme()->GetMaterial(Material::Accent));
+	SetMaterials
+	(
+		GetTheme()->GetMaterial(Material::Accent),
+		GetTheme()->GetMaterial(Material::AccentHighlighted)
+	);
 }
 
 void SliderMidHandle::UpdateParts()

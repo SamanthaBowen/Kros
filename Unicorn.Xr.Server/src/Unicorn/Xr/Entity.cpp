@@ -616,9 +616,10 @@ void Entity::SetIsDebugGestureBoxVisible(bool isDebugGestureBoxVisible)
 	{
 		if (!mDebugGestureBox)
 		{
-			mDebugGestureBox = make_unique<WireCube>(Material::Danger);
+			mDebugGestureBox = make_unique<WireCube>();
 			mDebugGestureBox->SetPose(mBoundingBoxGesture.Pose);
 			mDebugGestureBox->SetSize(mBoundingBoxGesture.Size);
+			mDebugGestureBox->SetMaterial(GetTheme()->GetMaterial(Material::Danger));
 
 			AddChildUnowned(mDebugGestureBox);
 		}
@@ -651,6 +652,9 @@ const Theme *Entity::GetTheme() const
 
 void Entity::OnThemeChanged()
 {
+	if (mDebugGestureBox)
+		mDebugGestureBox->SetMaterial(GetTheme()->GetMaterial(Material::Danger));
+	
 	HandleThemeChanged();
 	mThemeChanged();
 }

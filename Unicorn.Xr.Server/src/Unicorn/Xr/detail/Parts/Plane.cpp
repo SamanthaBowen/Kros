@@ -16,21 +16,20 @@ using namespace boost::units;
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Styling;
 
-Plane::Plane(Material material, bool isDoubleSided) :
-	Plane(material, { 1*m, 1*m }, isDoubleSided)
+Plane::Plane(bool isDoubleSided) :
+	Plane({ 1*m, 1*m }, isDoubleSided)
 {
 }
 
-Plane::Plane(Material material, boost::qvm::vec<Length, 2> size, bool isDoubleSided) :
+Plane::Plane(boost::qvm::vec<Length, 2> size, bool isDoubleSided) :
 	MovableEntity("Plane"),
 	mSize(size),
 	mIsDoubleSided(isDoubleSided),
-	mMaterial(material),
 	mProxy(AddChildUnowned(make_unique<Proxy>()))
 {
 	mProxy->SetScale(X(mSize) / si::meters, Y(mSize) / si::meters, 1.0);
@@ -54,10 +53,9 @@ void Plane::SetIsDoubleSided(bool isDoubleSided)
 		mProxy->SetMesh(theme->GetOneSidedPlaneMesh());
 }
 
-void Plane::SetMaterial(Material material)
+void Plane::SetMaterial(const Styling::Material &material)
 {
-	mMaterial = material;
-	mProxy->SetMaterial(GetTheme()->GetMaterial(mMaterial));
+	mProxy->SetMaterial(material.GetOgreMaterial());
 }
 
 void Plane::HandleThemeChanged()
@@ -68,6 +66,4 @@ void Plane::HandleThemeChanged()
 		mProxy->SetMesh(theme->GetPlaneMesh());
 	else
 		mProxy->SetMesh(theme->GetOneSidedPlaneMesh());
-
-	mProxy->SetMaterial(theme->GetMaterial(mMaterial));
 }

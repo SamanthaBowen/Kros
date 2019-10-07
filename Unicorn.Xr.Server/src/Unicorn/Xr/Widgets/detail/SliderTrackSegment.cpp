@@ -15,9 +15,9 @@ SliderTrackSegment::SliderTrackSegment(Layout::Axis axis) :
 	Widget("Slider Track Segment"),
 	mAxis(axis),
 	mLength(0),
-	mBack(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
-	mEdge0(AddChildUnowned(make_unique<Plane>(Material::Translucent, true))),
-	mEdge1(AddChildUnowned(make_unique<Plane>(Material::Translucent, true)))
+	mBack(AddChildUnowned(make_unique<Plane>(true))),
+	mEdge0(AddChildUnowned(make_unique<Plane>(true))),
+	mEdge1(AddChildUnowned(make_unique<Plane>(true)))
 {
 }
 
@@ -48,6 +48,15 @@ void SliderTrackSegment::SetLength(Geometry::Length length)
 {
 	mLength = length;
 	UpdateParts();
+}
+
+void SliderTrackSegment::HandleThemeChanged()
+{
+	const auto translucentMaterial = GetTheme()->GetMaterial(Material::Translucent);
+	
+	mBack->SetMaterial(translucentMaterial);
+	mEdge0->SetMaterial(translucentMaterial);
+	mEdge1->SetMaterial(translucentMaterial);
 }
 
 void SliderTrackSegment::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)

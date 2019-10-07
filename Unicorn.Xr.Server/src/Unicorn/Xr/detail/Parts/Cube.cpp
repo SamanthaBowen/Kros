@@ -56,10 +56,9 @@ void Cube::SetHasFront(bool hasFront)
 		mProxy->SetMesh(GetTheme()->GetFrontlessCubeMesh());
 }
 
-void Cube::SetMaterial(const Material &material)
+void Cube::SetMaterial(const Styling::Material &material)
 {
-	mMaterial = material;
-	mProxy->SetMaterial(mMaterial);
+	mProxy->SetMaterial(material.GetOgreMaterial());
 }
 
 void Cube::HandleThemeChanged()

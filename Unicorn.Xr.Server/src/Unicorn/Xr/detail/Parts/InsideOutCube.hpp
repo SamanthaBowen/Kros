@@ -4,7 +4,7 @@
 #include <boost/qvm/vec.hpp>
 
 #include "Unicorn/Xr/MovableEntity.hpp"
-#include "Unicorn/Xr/detail/Material.hpp"
+#include "Unicorn/Xr/Styling/Material.hpp"
 
 #include "Proxy.hpp"
 

@@ -4,7 +4,7 @@
 #include <boost/qvm/vec.hpp>
 
 #include "Unicorn/Xr/MovableEntity.hpp"
-#include "Unicorn/Xr/detail/Material.hpp"
+#include "Unicorn/Xr/Styling/Material.hpp"
 
 #include "Proxy.hpp"
 
@@ -14,8 +14,8 @@ namespace Unicorn::Xr::detail::Parts
 		public MovableEntity
 	{
 		public:
-			explicit Plane(detail::Material material, bool isDoubleSided);
-			explicit Plane(detail::Material material, boost::qvm::vec<Geometry::Length, 2> size, bool isDoubleSided);
+			explicit Plane(bool isDoubleSided);
+			explicit Plane(boost::qvm::vec<Geometry::Length, 2> size, bool isDoubleSided);
 
 			const boost::qvm::vec<Geometry::Length, 2> &GetSize() const;
 			void SetSize(const boost::qvm::vec<Geometry::Length, 2> &size);
@@ -24,14 +24,12 @@ namespace Unicorn::Xr::detail::Parts
 			bool GetIsDoubleSided() const;
 			void SetIsDoubleSided(bool isDoubleSided);
 
-			void SetMaterial(detail::Material material);
+			void SetMaterial(const Styling::Material &material);
 		protected:
 			virtual void HandleThemeChanged() override;
 		private:
 			boost::qvm::vec<Geometry::Length, 2> mSize;
 			bool mIsDoubleSided;
-
-			detail::Material mMaterial;
 
 			std::unique_ptr<Proxy> mProxy;
 	};

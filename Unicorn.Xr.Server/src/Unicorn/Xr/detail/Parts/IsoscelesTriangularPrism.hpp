@@ -4,7 +4,7 @@
 #include <boost/qvm/vec.hpp>
 
 #include "Unicorn/Xr/MovableEntity.hpp"
-#include "Unicorn/Xr/detail/Material.hpp"
+#include "Unicorn/Xr/Styling/Material.hpp"
 
 #include "Proxy.hpp"
 
@@ -15,20 +15,18 @@ namespace Unicorn::Xr::detail::Parts
 	{
 		public:
 			IsoscelesTriangularPrism();
-			explicit IsoscelesTriangularPrism(Material material);
-			explicit IsoscelesTriangularPrism(Material material, const Geometry::Size &size);
+			explicit IsoscelesTriangularPrism(const Geometry::Size &size);
 
 			const Geometry::Size &GetSize() const;
 			void SetSize(const Geometry::Size &size);
 			void SetHeight(Geometry::Length height);
 			void SetWidth(Geometry::Length width);
 			void SetThickness(Geometry::Length thickness);
-			void SetMaterial(detail::Material material);
+			void SetMaterial(const Styling::Material &material);
 		protected:
 			virtual void HandleThemeChanged() override;
 		private:
 			Geometry::Size mSize;
-			Material mMaterial;
 
 			std::unique_ptr<Proxy> mProxy;
 	};

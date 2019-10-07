@@ -32,7 +32,7 @@ namespace Unicorn::Sdk::Simulator
 			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
 			std::unique_ptr<Xr::Light> mLight;
 
-			void UpdateMode();
+			void UpdateMaterial();
 	};
 }
 

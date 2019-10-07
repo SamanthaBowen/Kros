@@ -35,7 +35,7 @@ void Edge::SetMode(Mode mode)
 void Edge::SetIsHighlighted(bool isHighlighted)
 {
 	mIsHighlightedSpecified = isHighlighted;
-	UpdateHighlighted();
+	UpdateMaterial();
 }
 
 Length Edge::GetLength() const

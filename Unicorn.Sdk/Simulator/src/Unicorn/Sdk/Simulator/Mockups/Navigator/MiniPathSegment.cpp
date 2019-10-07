@@ -22,9 +22,17 @@ using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Sdk::Simulator::Mockups::Navigator;
 
 MiniPathSegment::MiniPathSegment(Length length) :
-	MovableEntity("Mini Path Segment")
+	MovableEntity("Mini Path Segment"),
+	mLine(AddChildUnowned(make_unique<Cube>(vec<Length, 3>{ 0.25*cm, length, 0.25*cm }))),
+	mArrow(AddChildUnowned(make_unique<IsoscelesTriangularPrism>(vec<Length, 3>{ 0.5*cm, 1*cm, 0.25*cm })))
 {
-	mLine = AddChildUnowned(make_unique<Cube>(Material::Green, vec<Length, 3>{ 0.25*cm, length, 0.25*cm }));
-	mArrow = AddChildUnowned(make_unique<IsoscelesTriangularPrism>(Material::Green, vec<Length, 3>{ 0.5*cm, 1*cm, 0.25*cm }));
 	//mArrow->SetOrientation(rotx_quat(-tauDiv4));
+}
+
+void MiniPathSegment::HandleThemeChanged()
+{
+	const auto theme = GetTheme();
+	
+	mLine->SetMaterial(theme->GetMaterial(Material::Green));
+	mArrow->SetMaterial(theme->GetMaterial(Material::Green));
 }

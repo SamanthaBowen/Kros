@@ -18,6 +18,8 @@
 #include "Geometry/Box.hpp"
 #include "Geometry/SpaceOrigin.hpp"
 
+#include "Styling/StyleSpec.hpp"
+
 namespace Ogre
 {
 	class SceneManager;

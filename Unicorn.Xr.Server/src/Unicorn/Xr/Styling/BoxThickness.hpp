@@ -1,0 +1,80 @@
+#ifndef Unicorn_Xr_Styling_BoxThickness_hpp
+#define Unicorn_Xr_Styling_BoxThickness_hpp
+
+#include <utility>
+#include <boost/qvm/vec.hpp>
+#include <boost/qvm/vec_access.hpp>
+
+#include "Unicorn/Xr/Geometry/Quantities.hpp"
+
+namespace Unicorn::Xr::Styling
+{
+	struct BoxThickness
+	{
+		using Length = Geometry::Length;
+		
+		boost::qvm::vec<std::pair<Length, Length>, 3> Values;
+
+		BoxThickness();
+		explicit BoxThickness(const boost::qvm::vec<std::pair<Length, Length>, 3> &values);
+		
+		BoxThickness operator +(const BoxThickness &rhs) const;
+		
+		boost::qvm::vec<Length, 3> GetCenterDelta() const;
+		boost::qvm::vec<Length, 3> GetSizeDelta() const;
+	};
+	
+	inline BoxThickness::BoxThickness() :
+		BoxThickness
+		(
+			boost::qvm::vec<std::pair<Length, Length>, 3>
+			{
+				std::pair<Length, Length> { Length::from_value(0), Length::from_value(0) },
+				std::pair<Length, Length> { Length::from_value(0), Length::from_value(0) },
+				std::pair<Length, Length> { Length::from_value(0), Length::from_value(0) }
+			}
+		)
+	{
+	}
+	
+	inline BoxThickness::BoxThickness(const boost::qvm::vec<std::pair<Length, Length>, 3> &values) :
+		Values(values)
+	{
+	}
+	
+	inline BoxThickness BoxThickness::operator +(const BoxThickness &rhs) const
+	{
+		return
+			BoxThickness
+			(
+				boost::qvm::vec<std::pair<Length, Length>, 3>
+				{
+					std::pair<Length, Length> { X(Values).first + X(rhs.Values).first, X(Values).second + X(rhs.Values).second },
+					std::pair<Length, Length> { Y(Values).first + Y(rhs.Values).first, Y(Values).second + Y(rhs.Values).second },
+					std::pair<Length, Length> { Z(Values).first + Z(rhs.Values).first, Z(Values).second + Z(rhs.Values).second }
+				}
+			);
+	}
+	
+	inline boost::qvm::vec<BoxThickness::Length, 3> BoxThickness::GetCenterDelta() const
+	{
+		return
+			{
+				X(Values).first - X(Values).second,
+				Y(Values).first - Y(Values).second,
+				Z(Values).first - Z(Values).second
+			};
+	}
+	
+	inline boost::qvm::vec<BoxThickness::Length, 3> BoxThickness::GetSizeDelta() const
+	{
+		return
+			{
+				X(Values).first + X(Values).second,
+				Y(Values).first + Y(Values).second,
+				Z(Values).first + Z(Values).second
+			};
+	}
+}
+
+#endif

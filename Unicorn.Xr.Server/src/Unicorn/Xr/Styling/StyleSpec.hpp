@@ -2,6 +2,12 @@
 #define Unicorn_Xr_Styling_StyleSpec_hpp
 
 #include "Style.hpp"
+#include "Stylesheet.hpp"
+
+namespace Unicorn::Xr::Widgets
+{
+	class Widget;
+}
 
 namespace Unicorn::Xr::Styling
 {
@@ -11,17 +17,17 @@ namespace Unicorn::Xr::Styling
 			StyleSpec(const StyleBlock &block);
 			~StyleSpec() = default;
 			
-			explicit operator StyleSpec() const;
-			
 			/* TODO: 
+			explicit operator Style() const;
+			
 			bool operator ==(const StyleSpec &rhs) const;
 			bool operator !=(const StyleSpec &rhs) const;
 			*/
 			
 			bool GetIsFullySpecified() const;
-			Style Calculate(const Style &parentStyle);
+			Style Compute(Widgets::Widget *widget);
 		private:
-			std::unique_ptr<StyleBlock> mBlock;
+			std::unique_ptr<StyleBlock> mBlock;		// Never null.
 	};
 	
 	inline StyleSpec::StyleSpec(const StyleBlock &block) :
@@ -29,12 +35,12 @@ namespace Unicorn::Xr::Styling
 	{
 	}
 	
-	inline StyleSpec::operator StyleSpec() const
+	/* TODO: 
+	inline StyleSpec::operator Style() const
 	{
-		return Style { BoxingStyle(mBlock->Boxing), FlowStyle(mBlock->Flows) };
+		return Compute(nullptr);
 	}
 	
-	/* TODO: 
 	inline bool StyleSpec::operator ==(const StyleSpec &rhs) const
 	{
 		if (mBlock == nullptr)
@@ -53,22 +59,7 @@ namespace Unicorn::Xr::Styling
 	
 	inline bool StyleSpec::GetIsFullySpecified() const
 	{
-		return (mBlock ? mBlock->GetIsFullySpecified() : false);
-	}
-	
-	inline Style StyleSpec::Calculate(const Style &parentStyle)
-	{
-		if (mBlock)
-		{
-			return
-				Style
-				{
-					mBlock->Boxing.Calculate(parentStyle.Boxing),
-					mBlock->Flows.Calculate(parentStyle.Flows)
-				}
-		}
-		else
-			return parentStyle;
+		return mBlock->GetIsFullySpecified();
 	}
 }
 

@@ -8,14 +8,14 @@ namespace Unicorn::Xr::Styling
 {
 	struct Style
 	{
-		BoxingStyle Boxing;
 		FlowStyle Flows;
+		BoxingStyle Boxing;
 	};
 	
 	struct StyleBlock
 	{
-		BoxingStyleSpec Boxing;
 		FlowStyleSpec Flows;
+		BoxingStyleSpec Boxing;
 		
 		/* TODO: 
 		bool operator ==(const StyleBlock &rhs) const;
@@ -23,30 +23,54 @@ namespace Unicorn::Xr::Styling
 		*/
 		
 		bool GetIsFullySpecified() const;
+		StyleBlock Cascade(const StyleBlock &upper);
+		Style Compute(std::optional<std::reference_wrapper<const Style>> parent);
 	};
 	
 	inline bool StyleBlock::GetIsFullySpecified() const
 	{
 		return
-			Boxing.GetIsFullySpecified() and
-			Flows.GetIsFullySpecified();
+			Flows.GetIsFullySpecified() and
+			Boxing.GetIsFullySpecified();
 	}
 	
 	/* TODO: 
 	inline bool StyleBlock::operator ==(const StyleBlock &rhs) const
 	{
 		return
-			(Boxing == rhs.Boxing) and
-			(Flows == rhs.Flows);
+			(Flows == rhs.Flows) and
+			(Boxing == rhs.Boxing);
 	}
 	
 	inline bool StyleBlock::operator !=(const StyleBlock &rhs) const
 	{
 		return
-			(Boxing != rhs.Boxing) or
-			(Flows != rhs.Flows);
+			(Flows != rhs.Flows) or
+			(Boxing != rhs.Boxing);
 	}
 	*/
+	
+	inline StyleBlock StyleBlock::Cascade(const StyleBlock &upper)
+	{
+		return
+			StyleBlock
+			{
+				Flows.Cascade(upper.Flows),
+				Boxing.Cascade(upper.Boxing)
+			};
+	}
+	
+	inline Style StyleBlock::Compute(std::optional<std::reference_wrapper<const Style>> parent)
+	{
+		const auto flowStyle = Flows.Compute(parent ? parent->get().Flows : std::optional<FlowStyle>(std::nullopt));
+		
+		return
+			Style
+			{
+				flowStyle,
+				Boxing.Compute(flowStyle.GetPreferredFlow(), parent ? parent->get().Boxing : std::optional<BoxingStyle>(std::nullopt))
+			};
+	}
 }
 
 #endif

@@ -1,0 +1,111 @@
+#ifndef Unicorn_Xr_Styling_LogicalBoxThickness_hpp
+#define Unicorn_Xr_Styling_LogicalBoxThickness_hpp
+
+#include "BoxThickness.hpp"
+#include "Flow.hpp"
+
+namespace Unicorn::Xr::Styling
+{
+	struct LogicalBoxThickness
+	{
+		Geometry::Length PrimaryPrevious;
+		Geometry::Length PrimaryNext;
+		Geometry::Length SecondaryPrevious;
+		Geometry::Length SecondaryNext;
+		Geometry::Length Back;
+		Geometry::Length Front;
+
+		// TODO: Document that some of these constructors are very similar to CSS shorthand properties.
+		
+		constexpr explicit LogicalBoxThickness
+		(
+			Geometry::Length primaryPrevious,
+			Geometry::Length primaryNext,
+			Geometry::Length secondaryPrevious,
+			Geometry::Length secondaryNext,
+			Geometry::Length back,
+			Geometry::Length front
+		);
+		
+		constexpr bool operator ==(const LogicalBoxThickness &rhs) const;
+		constexpr bool operator !=(const LogicalBoxThickness &rhs) const;
+		
+		BoxThickness Compute(const Flow &flow) const;
+	};
+	
+	inline constexpr LogicalBoxThickness::LogicalBoxThickness
+	(
+		Geometry::Length primaryPrevious,
+		Geometry::Length primaryNext,
+		Geometry::Length secondaryPrevious,
+		Geometry::Length secondaryNext,
+		Geometry::Length back,
+		Geometry::Length front
+	) :
+		PrimaryPrevious(primaryPrevious),
+		PrimaryNext(primaryNext),
+		SecondaryPrevious(secondaryPrevious),
+		SecondaryNext(secondaryNext),
+		Back(back),
+		Front(front)
+	{
+	}
+	
+	inline constexpr bool LogicalBoxThickness::operator ==(const LogicalBoxThickness &rhs) const
+	{
+		return
+			(PrimaryPrevious == rhs.PrimaryPrevious) and
+			(PrimaryPrevious == rhs.PrimaryNext) and
+			(PrimaryPrevious == rhs.SecondaryPrevious) and
+			(PrimaryPrevious == rhs.SecondaryNext) and
+			(PrimaryPrevious == rhs.Back) and
+			(PrimaryPrevious == rhs.Front);
+	}
+	
+	inline constexpr bool LogicalBoxThickness::operator !=(const LogicalBoxThickness &rhs) const
+	{
+		return
+			(PrimaryPrevious != rhs.PrimaryPrevious) or
+			(PrimaryPrevious != rhs.PrimaryNext) or
+			(PrimaryPrevious != rhs.SecondaryPrevious) or
+			(PrimaryPrevious != rhs.SecondaryNext) or
+			(PrimaryPrevious != rhs.Back) or
+			(PrimaryPrevious != rhs.Front);
+	}
+	
+	inline BoxThickness LogicalBoxThickness::Compute(const Flow &flow) const
+	{
+		BoxThickness result;
+		
+		switch (flow.PrimaryLinearDirection)
+		{
+			case LinearDirection::Backward:
+				flow.GetPrimaryAxis()(result.Values).first = PrimaryNext;
+				flow.GetPrimaryAxis()(result.Values).second = PrimaryPrevious;
+				break;
+			case LinearDirection::Forward:
+				flow.GetPrimaryAxis()(result.Values).first = SecondaryPrevious;
+				flow.GetPrimaryAxis()(result.Values).second = SecondaryNext;
+				break;
+		}
+		
+		switch (flow.SecondaryLinearDirection)
+		{
+			case LinearDirection::Backward:
+				flow.GetSecondaryAxis()(result.Values).first = SecondaryNext;
+				flow.GetSecondaryAxis()(result.Values).second = SecondaryPrevious;
+				break;
+			case LinearDirection::Forward:
+				flow.GetSecondaryAxis()(result.Values).first = SecondaryPrevious;
+				flow.GetSecondaryAxis()(result.Values).second = SecondaryNext;
+				break;
+		}
+		
+		Z(result.Values).first = Back;
+		Z(result.Values).second = Front;
+		
+		return result;
+	}
+}
+
+#endif

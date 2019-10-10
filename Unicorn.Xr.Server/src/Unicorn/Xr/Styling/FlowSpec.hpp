@@ -8,16 +8,20 @@ namespace Unicorn::Xr::Styling
 	struct HorizontalFlowSpec
 	{
 		public:
-			static const		HorizontalFlowSpec AutoHorizontal;
-			static constexpr	HorizontalFlow LtrTtb	= HorizontalFlow::LtrTtb;
-			static constexpr	HorizontalFlow LtrBtt	= HorizontalFlow::LtrBtt;
-			static constexpr	HorizontalFlow RtlTtb	= HorizontalFlow::RtlTtb;
+			static const		HorizontalFlowSpec	UnspecifiedHorizontal;
+			static constexpr	HorizontalFlow		LtrTtb	= HorizontalFlow::LtrTtb;
+			static constexpr	HorizontalFlow		LtrBtt	= HorizontalFlow::LtrBtt;
+			static constexpr	HorizontalFlow		RtlTtb	= HorizontalFlow::RtlTtb;
 			
 			static constexpr Orientation Orientation = Orientation::Horizontal;
 			
 			constexpr HorizontalFlowSpec(HorizontalFlow other);
 			
+			constexpr explicit operator HorizontalFlow() const;
+			
 			constexpr bool GetIsFullySpecified() const;
+			constexpr HorizontalFlowSpec Cascade(HorizontalFlowSpec upper) const;
+			constexpr HorizontalFlow Compute(std::optional<HorizontalFlow> parent) const;
 		private:
 			std::optional<HorizontalFlow> mFlow;
 			
@@ -27,15 +31,19 @@ namespace Unicorn::Xr::Styling
 	struct VerticalFlowSpec
 	{
 		public:
-			static const		VerticalFlowSpec AutoVertical;
-			static constexpr	VerticalFlow TtbLtf	= VerticalFlow::TtbLtf;
-			static constexpr	VerticalFlow TtbRtl	= VerticalFlow::TtbRtl;
+			static const		VerticalFlowSpec	UnspecifiedVertical;
+			static constexpr	VerticalFlow		TtbLtf	= VerticalFlow::TtbLtf;
+			static constexpr	VerticalFlow		TtbRtl	= VerticalFlow::TtbRtl;
 			
 			static constexpr Orientation Orientation = Orientation::Vertical;
 			
 			constexpr VerticalFlowSpec(VerticalFlow other);
 			
+			constexpr explicit operator VerticalFlow() const;
+			
 			constexpr bool GetIsFullySpecified() const;
+			constexpr VerticalFlowSpec Cascade(VerticalFlowSpec upper) const;
+			constexpr VerticalFlow Compute(std::optional<VerticalFlow> parent) const;
 		private:
 			std::optional<VerticalFlow> mFlow;
 			
@@ -47,11 +55,16 @@ namespace Unicorn::Xr::Styling
 	{
 	}
 	
-	inline constexpr const HorizontalFlowSpec HorizontalFlowSpec::AutoHorizontal(std::nullopt);
+	inline constexpr const HorizontalFlowSpec HorizontalFlowSpec::UnspecifiedHorizontal(std::nullopt);
 	
 	inline constexpr HorizontalFlowSpec::HorizontalFlowSpec(HorizontalFlow other) :
 		mFlow(other)
 	{
+	}
+	
+	inline constexpr HorizontalFlowSpec::operator HorizontalFlow() const
+	{
+		return mFlow.value();
 	}
 	
 	inline constexpr bool HorizontalFlowSpec::GetIsFullySpecified() const
@@ -59,16 +72,37 @@ namespace Unicorn::Xr::Styling
 		return mFlow.has_value();
 	}
 	
+	inline constexpr HorizontalFlowSpec HorizontalFlowSpec::Cascade(HorizontalFlowSpec upper) const
+	{
+		if (mFlow)
+			return *mFlow;
+		else
+			return upper;
+	}
+	
+	inline constexpr HorizontalFlow HorizontalFlowSpec::Compute(std::optional<HorizontalFlow> parent) const
+	{
+		if (mFlow)
+			return *mFlow;
+		else
+			return parent.value();
+	}
+	
 	inline constexpr VerticalFlowSpec::VerticalFlowSpec(std::nullopt_t value) :
 		mFlow(value)
 	{
 	}
 	
-	inline constexpr const VerticalFlowSpec VerticalFlowSpec::AutoVertical(std::nullopt);
+	inline constexpr const VerticalFlowSpec VerticalFlowSpec::UnspecifiedVertical(std::nullopt);
 	
 	inline constexpr VerticalFlowSpec::VerticalFlowSpec(VerticalFlow other) :
 		mFlow(other)
 	{
+	}
+	
+	inline constexpr VerticalFlowSpec::operator VerticalFlow() const
+	{
+		return mFlow.value();
 	}
 	
 	inline constexpr bool VerticalFlowSpec::GetIsFullySpecified() const
@@ -76,17 +110,33 @@ namespace Unicorn::Xr::Styling
 		return mFlow.has_value();
 	}
 	
+	inline constexpr VerticalFlowSpec VerticalFlowSpec::Cascade(VerticalFlowSpec upper) const
+	{
+		if (mFlow)
+			return *mFlow;
+		else
+			return upper;
+	}
+	
+	inline constexpr VerticalFlow VerticalFlowSpec::Compute(std::optional<VerticalFlow> parent) const
+	{
+		if (mFlow)
+			return *mFlow;
+		else
+			return parent.value();
+	}
+	
 	struct FlowSpec
 	{
 		public:
-			static const	 	FlowSpec			Auto;
-			static constexpr	HorizontalFlowSpec	AutoHorizontal	= HorizontalFlowSpec::AutoHorizontal;
-			static constexpr	HorizontalFlow		LtrTtb			= HorizontalFlow::LtrTtb;
-			static constexpr	HorizontalFlow		LtrBtt			= HorizontalFlow::LtrBtt;
-			static constexpr	HorizontalFlow		RtlTtb			= HorizontalFlow::RtlTtb;
-			static constexpr	VerticalFlowSpec	AutoVertical	= VerticalFlowSpec::AutoVertical;
-			static constexpr	VerticalFlow		TtbLtf			= VerticalFlow::TtbLtf;
-			static constexpr	VerticalFlow		TtbRtl			= VerticalFlow::TtbRtl;
+			static const	 	FlowSpec			Unspecified;
+			static constexpr	HorizontalFlowSpec	UnspecifiedHorizontal	= HorizontalFlowSpec::UnspecifiedHorizontal;
+			static constexpr	HorizontalFlow		LtrTtb					= HorizontalFlow::LtrTtb;
+			static constexpr	HorizontalFlow		LtrBtt					= HorizontalFlow::LtrBtt;
+			static constexpr	HorizontalFlow		RtlTtb					= HorizontalFlow::RtlTtb;
+			static constexpr	VerticalFlowSpec	UnspecifiedVertical		= VerticalFlowSpec::UnspecifiedVertical;
+			static constexpr	VerticalFlow		TtbLtf					= VerticalFlow::TtbLtf;
+			static constexpr	VerticalFlow		TtbRtl					= VerticalFlow::TtbRtl;
 			
 			constexpr FlowSpec(HorizontalFlowSpec other);
 			constexpr FlowSpec(VerticalFlowSpec other);
@@ -109,7 +159,7 @@ namespace Unicorn::Xr::Styling
 	{
 	}
 	
-	inline constexpr const FlowSpec FlowSpec::Auto = FlowSpec(std::monostate());
+	inline constexpr const FlowSpec FlowSpec::Unspecified = FlowSpec(std::monostate());
 	
 	inline constexpr FlowSpec::FlowSpec(HorizontalFlowSpec other) :
 		mFlow(other)

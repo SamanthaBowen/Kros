@@ -14,7 +14,7 @@ namespace Unicorn::Xr::Styling
 	class OrientationSpec
 	{
 		public:
-			static const OrientationSpec Auto;
+			static const OrientationSpec Unspecified;
 			static constexpr Orientation Horizontal	= Orientation::Horizontal;
 			static constexpr Orientation Vertical	= Orientation::Vertical;
 			
@@ -26,18 +26,20 @@ namespace Unicorn::Xr::Styling
 			constexpr bool operator !=(const OrientationSpec &rhs) const;
 			
 			constexpr bool GetIsFullySpecified() const;
+			constexpr OrientationSpec Cascade(OrientationSpec upper) const;
+			constexpr Orientation Compute(std::optional<Orientation> parent) const;
 		private:
 			enum class Value :
 				int8_t
 			{
-				Auto		= -1,
+				Unspecified	= -1,
 				Horizontal	= (int8_t)Orientation::Horizontal,
 				Vertical	= (int8_t)Orientation::Vertical,
 			};
 			
-			constexpr OrientationSpec(Value value);
-			
 			Value mValue;
+			
+			constexpr OrientationSpec(Value value);
 	};
 	
 	inline constexpr OrientationSpec::OrientationSpec(Value value) :
@@ -45,7 +47,7 @@ namespace Unicorn::Xr::Styling
 	{
 	}
 	
-	inline constexpr const OrientationSpec OrientationSpec::Auto = OrientationSpec(OrientationSpec::Value::Auto);
+	inline constexpr const OrientationSpec OrientationSpec::Unspecified = OrientationSpec(OrientationSpec::Value::Unspecified);
 	
 	inline constexpr OrientationSpec::OrientationSpec(Orientation orientation) :
 		mValue(Value(orientation))
@@ -69,7 +71,31 @@ namespace Unicorn::Xr::Styling
 	
 	inline constexpr bool OrientationSpec::GetIsFullySpecified() const
 	{
-		return *this != Auto;
+		return *this != Unspecified;
+	}
+	
+	inline constexpr OrientationSpec OrientationSpec::Cascade(OrientationSpec upper) const
+	{
+		switch (mValue)
+		{
+			case Value::Unspecified:
+				return upper;
+			default:
+				return *this;
+		}
+	}
+	
+	inline constexpr Orientation OrientationSpec::Compute(std::optional<Orientation> parent) const
+	{
+		switch (mValue)
+		{
+			case Value::Unspecified:
+				return parent.value();
+			case Value::Horizontal:
+				return Orientation::Horizontal;
+			case Value::Vertical:
+				return Orientation::Vertical;
+		}
 	}
 }
 

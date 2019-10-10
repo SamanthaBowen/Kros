@@ -23,13 +23,16 @@ namespace Unicorn::Xr::Styling
 		MaterialSpec FrameMaterial;
 		// TODO: other Frame stuff
 		
+		explicit operator BoxingStyle() const;
+		
 		/* TODO: 
 		bool operator ==(const BoxingStyleSpec &rhs) const;
 		bool operator !=(const BoxingStyleSpec &rhs) const;
 		*/
 		
 		bool GetIsFullySpecified() const;
-		BoxingStyle Calculate(const Flow &flow, const Style &parent) const;
+		BoxingStyleSpec Cascade(const BoxingStyleSpec &upper) const;
+		BoxingStyle Compute(const Flow &flow, std::optional<std::reference_wrapper<const BoxingStyle>> parent) const;
 	};
 	
 	/* TODO: 
@@ -55,14 +58,25 @@ namespace Unicorn::Xr::Styling
 		return FrameMaterial.GetIsFullySpecified();
 	}
 	
-	inline BoxingStyle BoxingStyleSpec::Calculate(const Flow &flow, const BoxingStyle &parent) const
+	inline BoxingStyleSpec BoxingStyleSpec::Cascade(const BoxingStyleSpec &upper) const
+	{
+		return
+			BoxingStyleSpec
+			{
+				Margin.Cascade(upper.Margin),
+				Padding.Cascade(upper.Padding),
+				FrameMaterial.Cascade(upper.FrameMaterial)
+			};
+	}
+	
+	inline BoxingStyle BoxingStyleSpec::Compute(const Flow &flow, std::optional<std::reference_wrapper<const BoxingStyle>> parent) const
 	{
 		return
 			BoxingStyle
 			{
-				Margin.Calculate(flow, parent.Margin),
-				Padding.Calculate(flow, parent.Parent),
-				FrameMaterial.Calculate(flow, parent.FrameMaterial)
+				Margin.Compute(flow, parent ? parent->get().Margin : std::optional<BoxThickness>(std::nullopt)),
+				Padding.Compute(flow, parent ? parent->get().Padding : std::optional<BoxThickness>(std::nullopt)),
+				FrameMaterial.Compute(parent ? parent->get().FrameMaterial : std::optional<Utils::poly_any<Material>>(std::nullopt))
 			};
 	}
 }

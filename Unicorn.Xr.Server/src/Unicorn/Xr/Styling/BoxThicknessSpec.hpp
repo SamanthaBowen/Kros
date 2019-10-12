@@ -1,6 +1,8 @@
 #ifndef Unicorn_Xr_Styling_BoxThicknessSpec_hpp
 #define Unicorn_Xr_Styling_BoxThicknessSpec_hpp
 
+#include <variant>
+
 #include "BoxThickness.hpp"
 #include "LogicalBoxThickness.hpp"
 #include "Flow.hpp"
@@ -24,9 +26,13 @@ namespace Unicorn::Xr::Styling
 			constexpr BoxThicknessSpec(const BoxThickness& other);
 			constexpr BoxThicknessSpec(const LogicalBoxThickness& other);
 
+			explicit operator BoxThickness() const;
+			
 			bool operator ==(const BoxThicknessSpec &rhs) const;
 			bool operator !=(const BoxThicknessSpec &rhs) const;
 
+			bool GetIsFullySpecified() const;
+			
 			BoxThicknessSpec Cascade(const BoxThicknessSpec &upper) const;
 			BoxThickness Compute(const Flow &flow, std::optional<std::reference_wrapper<const BoxThickness>> parent) const;
 		private:
@@ -58,6 +64,11 @@ namespace Unicorn::Xr::Styling
 	{
 	}
 	
+	inline BoxThicknessSpec::operator BoxThickness() const
+	{
+		return std::get<BoxThickness>(mValue);
+	}
+	
 	inline bool BoxThicknessSpec::operator ==(const BoxThicknessSpec &rhs) const
 	{
 		return mValue == rhs.mValue;
@@ -66,6 +77,11 @@ namespace Unicorn::Xr::Styling
 	inline bool BoxThicknessSpec::operator !=(const BoxThicknessSpec &rhs) const
 	{
 		return mValue != rhs.mValue;
+	}
+	
+	inline bool BoxThicknessSpec::GetIsFullySpecified() const
+	{
+		return std::holds_alternative<BoxThickness>(mValue);
 	}
 	
 	inline BoxThicknessSpec BoxThicknessSpec::Cascade(const BoxThicknessSpec &upper) const

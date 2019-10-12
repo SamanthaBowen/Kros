@@ -12,6 +12,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Styling;
 
 Root::Root() :
 	Entity("Root"),
@@ -30,6 +31,23 @@ Root::Root() :
 	);
 }
 
+shared_ptr<Stylesheet> Root::GetSpecifiedStylesheet() const
+{
+	return mStylesheetSpecified;
+}
+
+void Root::SetSpecifiedStylesheet(shared_ptr<Stylesheet> stylesheet)
+{
+	const auto oldStylesheet = exchange(mStylesheetSpecified, move(stylesheet));
+	
+	OnStylesheetChanged(oldStylesheet, mStylesheetSpecified);
+}
+
+Style Root::GetEffectiveStyle() const
+{
+	return Style(mStylesheetSpecified->GetUniversalBlock());
+}
+
 const Theme &Root::GetTheme() const
 {
 	return mTheme;
@@ -39,4 +57,9 @@ void Root::InjectGesture(shared_ptr<Gesture> gesture)
 {
 	if (gesture->GetIsMade())
 		gesture->InjectInto(this);
+}
+
+void Root::OnStylesheetChanged(const shared_ptr<Stylesheet> &oldStylesheet, const shared_ptr<Stylesheet> &newStylesheet)
+{
+	// TODO: Invoke events.
 }

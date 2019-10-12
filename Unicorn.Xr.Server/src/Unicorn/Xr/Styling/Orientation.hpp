@@ -18,6 +18,7 @@ namespace Unicorn::Xr::Styling
 			static constexpr Orientation Horizontal	= Orientation::Horizontal;
 			static constexpr Orientation Vertical	= Orientation::Vertical;
 			
+			constexpr OrientationSpec();
 			constexpr OrientationSpec(Orientation orientation);
 			
 			constexpr explicit operator Orientation() const;
@@ -41,6 +42,11 @@ namespace Unicorn::Xr::Styling
 			
 			constexpr OrientationSpec(Value value);
 	};
+	
+	inline constexpr OrientationSpec::OrientationSpec() :
+		OrientationSpec(Value::Unspecified)
+	{
+	}
 	
 	inline constexpr OrientationSpec::OrientationSpec(Value value) :
 		mValue(value)

@@ -20,11 +20,11 @@ using namespace boost::signals2;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 
@@ -74,7 +74,7 @@ Widget::Widget(utf8 &&name) :
 			[this]()
 			{
 				if (mDebugSizeBox)
-					mDebugSizeBox->SetMaterial(GetTheme()->GetMaterial(Material::Green));
+					mDebugSizeBox->SetMaterial(GetTheme()->GetMaterial(Xr::detail::Material::Green));
 			}
 		);
 }
@@ -319,6 +319,61 @@ void Widget::SetGestureBoundingBox(const Box &gestureBoundingBox)
 	Entity::SetGestureBoundingBox(gestureBoundingBox);
 }
 
+shared_ptr<Stylesheet> Widget::GetSpecifiedStylesheet() const
+{
+	return mStylesheetSpecified;
+}
+
+void Widget::SetSpecifiedStylesheet(shared_ptr<Stylesheet> stylesheet)
+{
+	CacheEffectiveStyleTree();
+	
+	const auto oldStylesheet = exchange(mStylesheetSpecified, move(stylesheet));
+	
+	OnEffectiveStyleChanged();
+	
+	OnStylesheetChanged(oldStylesheet, mStylesheetSpecified);
+}
+
+void Widget::OnStylesheetChanged(const shared_ptr<Stylesheet> &oldStylesheet, const shared_ptr<Stylesheet> &newStylesheet)
+{
+	// TODO: Invoke events.
+}
+
+Style Widget::GetEffectiveStyle() const
+{
+	if (const auto style = mStyleSpecified.TryCompute(this))
+		return *style;
+	else
+		return Style();
+}
+
+void Widget::CacheEffectiveStyle()
+{
+	// TODO: A more robust way of handle the event.
+	if (mStyleEffectiveOldCache)
+		throw logic_error("Internal Unicorn Error: Unicorn.Xr's fragile implementation of the EffectiveStyleChanged event doesn't support Style changes occuring during a EffectiveStyleChanged event.");
+	
+	mStyleEffectiveOldCache = make_unique<Style>(GetEffectiveStyle());
+}
+
+void Widget::OnEffectiveStyleChanged()
+{
+	// TODO: A more robust way of handle the event.
+	if (!mStyleEffectiveOldCache)
+		throw logic_error("Internal Unicorn Error: Unicorn.Xr's fragile implementation of the EffectiveStyleChanged event doesn't support Style changes occuring during a EffectiveStyleChanged event.");
+	
+	const auto oldStylePtr = exchange(mStyleEffectiveOldCache, nullptr);
+	
+	const Styling::Style &oldStyle = *oldStylePtr;
+	const Styling::Style &newStyle = GetEffectiveStyle();
+	
+	HandleEffectiveStyleChanged(oldStyle, newStyle);
+	mStyleEffectiveChanged(oldStyle, newStyle);
+	
+	Entity::OnEffectiveStyleChanged();
+}
+
 void Widget::UpdateAutoSize()
 {
 	// Only directly set size if AutoSized and widget is not a container item.
@@ -427,7 +482,7 @@ void Widget::SetIsDebugSizeBoxVisible(bool debugSizeBoxVisible)
 		if (!mDebugSizeBox)
 		{
 			mDebugSizeBox = make_unique<WireCube>();
-			mDebugSizeBox->SetMaterial(GetTheme()->GetMaterial(Material::Green));
+			mDebugSizeBox->SetMaterial(GetTheme()->GetMaterial(Xr::detail::Material::Green));
 			mDebugSizeBox->SetSize(mSize);
 
 			AddChildUnowned(mDebugSizeBox);

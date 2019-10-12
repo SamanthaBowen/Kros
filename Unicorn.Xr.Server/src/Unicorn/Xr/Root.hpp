@@ -30,12 +30,19 @@ namespace Unicorn::Xr
 			using Entity::AddChildRemovedHandler;
 			using Entity::RemoveChildRemovedHandler;
 
+			virtual std::shared_ptr<Styling::Stylesheet> GetSpecifiedStylesheet() const override final;
+			void SetSpecifiedStylesheet(std::shared_ptr<Styling::Stylesheet> stylesheet);
+			virtual Styling::Style GetEffectiveStyle() const override final;
+			
 			const detail::Theme &GetTheme() const;
 			void InjectGesture(std::shared_ptr<Gestures::Gesture> gesture);
 		private:
+			std::shared_ptr<Styling::Stylesheet> mStylesheetSpecified;
 			detail::Theme mTheme;
 
 			using Entity::SetParent;
+			
+			void OnStylesheetChanged(const std::shared_ptr<Styling::Stylesheet> &oldStylesheet, const std::shared_ptr<Styling::Stylesheet> &newStylesheet);
 	};
 }
 

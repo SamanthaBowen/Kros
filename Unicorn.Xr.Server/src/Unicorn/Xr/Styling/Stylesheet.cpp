@@ -6,43 +6,87 @@ using namespace std;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 
-StyleSelector StyleSelector::GetUniversal()
+unordered_map<type_index, bool (*)(const Widget *)> StyleSelector::sIsFunctions;
+
+StyleSelector::StyleSelector(type_index type) :
+	mType(type)
 {
-	return StyleSelector();
+}
+
+bool StyleSelector::Selects(const Widget *widget) const
+{
+	if (mType)
+	{
+		if (!sIsFunctions.at(*mType)(widget))
+			return false;
+	}
+	
+	return true;
+}
+
+void Stylesheet::Builder::AddBlockImpl(StyleSelector selector, const StyleBlock &block)
+{
+	if (mBlocksBySelector.count(selector))
+		mBlocksBySelector.at(selector) = block.Cascade(mBlocksBySelector.at(selector));
+	else
+		mBlocksBySelector.emplace(selector, block);
+}
+
+Stylesheet::Stylesheet() :
+	Stylesheet
+	(
+		Builder()
+			.AddBlock
+			(
+				StyleSelector::GetUniversalSelector(),
+				StyleBlock
+				{
+					/*
+					FlowStyleSpec
+					{
+						Orientation::Horizontal,
+						HorizontalFlow::LtrTtb,
+						VerticalFlow::TtbLtr
+					},
+					BoxingStyleSpec
+					{
+						BoxThickness { 0.0625*cm, 0.0625*cm, 0.0625*cm, 0.0625*cm, 0*cm, 0*cm },	// Margin
+						BoxThickness { 0*cm },														// Padding
+						// TODO: FrameMaterial
+					}
+					*/
+				}
+			)
+	)
+{
+}
+
+Stylesheet::Stylesheet(Builder &&builder) :
+	mBlocksBySelector(move(builder.mBlocksBySelector))
+{
+	if (!mBlocksBySelector.count(StyleSelector::GetUniversalSelector()))
+		throw logic_error("Non universal block, despite the fact they shouldn't exist yet.");
 }
 
 bool Stylesheet::GetIsFullySpecified() const
 {
-	return mUniversal.GetIsFullySpecified();
+	return GetUniversalBlock().GetIsFullySpecified();
 }
 
-StyleBlock Stylesheet::Cascade(const Widgets::Widget *widget) const
+StyleBlock Stylesheet::GetUniversalBlock() const
 {
-	if (const auto parent = widget->GetParent())
-		return CascadeImpl(widget, parent).Cascade(parent->GetEffectiveStyle());
-	else
-		return CascadeImpl(widget, nullptr);
+	return mBlocksBySelector.at(StyleSelector::GetUniversalSelector());
 }
 
-StyleBlock Stylesheet::CascadeImpl(const Widget *widget, const Widget *cascadeIterator)
+StyleBlock Stylesheet::GetCascadedBlock(const Widget *widget) const
 {
-	shared_ptr<const Stylesheet> previousStylesheet;
+	StyleBlock styleBlock;
 	
-	while (cascadeIterator != nullptr)
+	for (const auto &blockBySelector : mBlocksBySelector)
 	{
-		if (previousStylesheet = cascadeIterator->GetSpecifiedStylesheet())
-		{
-			if (previousStylesheet.get() != this)
-				break;
-		}
-		
-		cascadeIterator = cascadeIterator->GetParent();
+		if (blockBySelector.first.Selects(widget))
+			styleBlock = styleBlock.Cascade(blockBySelector.second);
 	}
 	
-	StyleBlock block = mUniversal;
-	
-	if (previousStylesheet)
-		block = block.Cascade(cascadeIterator->CascadeImpl(widget, cascadeIterator->GetParent()));
-	
-	return block;
+	return styleBlock;
 }

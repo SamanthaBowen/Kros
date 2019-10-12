@@ -7,7 +7,7 @@
 
 namespace Unicorn::Xr::Styling::detail
 {
-	class OgreMaterial :
+	class OgreMaterial final :
 		public Material
 	{
 		public:
@@ -18,13 +18,34 @@ namespace Unicorn::Xr::Styling::detail
 			
 			virtual ~OgreMaterial();
 			
-			virtual Material *clone() const& override;
-			virtual Material *clone() && override;
+			virtual bool equals(const Material &rhs) const override final;
+			virtual bool not_equals(const Material &rhs) const override final;
+			
+			virtual Material *clone() const& override final;
+			virtual Material *clone() && override final;
+			
+			virtual size_t hash_code() const override final;
 		private:
 			std::shared_ptr<Ogre::Material> mInternal;
 			
 			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const override;
 	};
+	
+	inline bool OgreMaterial::equals(const Material &rhs) const
+	{
+		if (const auto rhsOgre = dynamic_cast<const OgreMaterial *>(&rhs))
+			return mInternal == rhsOgre->mInternal;
+		else
+			return false;
+	}
+	
+	inline bool OgreMaterial::not_equals(const Material &rhs) const
+	{
+		if (const auto rhsOgre = dynamic_cast<const OgreMaterial *>(&rhs))
+			return mInternal != rhsOgre->mInternal;
+		else
+			return true;
+	}
 	
 	inline Material *OgreMaterial::clone() const&
 	{
@@ -34,6 +55,11 @@ namespace Unicorn::Xr::Styling::detail
 	inline Material *OgreMaterial::clone() &&
 	{
 		return new OgreMaterial(std::move(*this));
+	}
+	
+	inline size_t OgreMaterial::hash_code() const
+	{
+		return std::hash<std::shared_ptr<Ogre::Material>>()(mInternal);
 	}
 }
 

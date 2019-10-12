@@ -17,15 +17,34 @@ namespace Unicorn::Xr::Styling
 		FlowStyleSpec Flows;
 		BoxingStyleSpec Boxing;
 		
+		explicit operator Style() const;
+		
 		/* TODO: 
 		bool operator ==(const StyleBlock &rhs) const;
 		bool operator !=(const StyleBlock &rhs) const;
 		*/
 		
+		bool GetIsDefault() const;
 		bool GetIsFullySpecified() const;
-		StyleBlock Cascade(const StyleBlock &upper);
+		StyleBlock Cascade(const StyleBlock &upper) const;
 		Style Compute(std::optional<std::reference_wrapper<const Style>> parent);
 	};
+	
+	inline StyleBlock::operator Style() const
+	{
+		return
+			Style
+			{
+				FlowStyle(Flows), BoxingStyle(Boxing)
+			};
+	}
+	
+	inline bool StyleBlock::GetIsDefault() const
+	{
+		return
+			Flows.GetIsDefault() and
+			Boxing.GetIsDefault();
+	}
 	
 	inline bool StyleBlock::GetIsFullySpecified() const
 	{
@@ -50,7 +69,7 @@ namespace Unicorn::Xr::Styling
 	}
 	*/
 	
-	inline StyleBlock StyleBlock::Cascade(const StyleBlock &upper)
+	inline StyleBlock StyleBlock::Cascade(const StyleBlock &upper) const
 	{
 		return
 			StyleBlock

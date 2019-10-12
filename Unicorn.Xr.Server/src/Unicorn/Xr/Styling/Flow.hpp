@@ -19,11 +19,14 @@ namespace Unicorn::Xr::Styling
 		LinearDirection SecondaryLinearDirection;
 		
 		constexpr HorizontalFlow(LinearDirection primaryLinearDirection, LinearDirection secondaryLinearDirection);
+		
+		constexpr bool operator ==(HorizontalFlow rhs) const;
+		constexpr bool operator !=(HorizontalFlow rhs) const;
 	};
 	
 	struct VerticalFlow
 	{
-		static const VerticalFlow TtbLtf;
+		static const VerticalFlow TtbLtr;
 		static const VerticalFlow TtbRtl;
 		
 		static constexpr Orientation Orientation = Orientation::Vertical;
@@ -32,6 +35,9 @@ namespace Unicorn::Xr::Styling
 		LinearDirection SecondaryLinearDirection;
 		
 		constexpr VerticalFlow(LinearDirection primaryLinearDirection, LinearDirection secondaryLinearDirection);
+		
+		constexpr bool operator ==(VerticalFlow rhs) const;
+		constexpr bool operator !=(VerticalFlow rhs) const;
 	};
 	
 	inline constexpr HorizontalFlow::HorizontalFlow(LinearDirection primaryLinearDirection, LinearDirection secondaryLinearDirection) :
@@ -50,15 +56,43 @@ namespace Unicorn::Xr::Styling
 	inline constexpr const HorizontalFlow HorizontalFlow::LtrBtt(LinearDirection::Forward, LinearDirection::Forward);
 	inline constexpr const HorizontalFlow HorizontalFlow::RtlTtb(LinearDirection::Backward, LinearDirection::Backward);
 	
-	inline constexpr const VerticalFlow VerticalFlow::TtbLtf(LinearDirection::Backward, LinearDirection::Forward);
+	inline constexpr const VerticalFlow VerticalFlow::TtbLtr(LinearDirection::Backward, LinearDirection::Forward);
 	inline constexpr const VerticalFlow VerticalFlow::TtbRtl(LinearDirection::Backward, LinearDirection::Backward);
+	
+	inline constexpr bool HorizontalFlow::operator ==(HorizontalFlow rhs) const
+	{
+		return
+			(PrimaryLinearDirection == rhs.PrimaryLinearDirection) and
+			(SecondaryLinearDirection == rhs.SecondaryLinearDirection);
+	}
+	
+	inline constexpr bool HorizontalFlow::operator !=(HorizontalFlow rhs) const
+	{
+		return
+			(PrimaryLinearDirection != rhs.PrimaryLinearDirection) or
+			(SecondaryLinearDirection != rhs.SecondaryLinearDirection);
+	}
+	
+	inline constexpr bool VerticalFlow::operator ==(VerticalFlow rhs) const
+	{
+		return
+			(PrimaryLinearDirection == rhs.PrimaryLinearDirection) and
+			(SecondaryLinearDirection == rhs.SecondaryLinearDirection);
+	}
+	
+	inline constexpr bool VerticalFlow::operator !=(VerticalFlow rhs) const
+	{
+		return
+			(PrimaryLinearDirection != rhs.PrimaryLinearDirection) or
+			(SecondaryLinearDirection != rhs.SecondaryLinearDirection);
+	}
 	
 	struct Flow
 	{
 		static constexpr HorizontalFlow LtrTtb	= HorizontalFlow::LtrTtb;
 		static constexpr HorizontalFlow LtrBtt	= HorizontalFlow::LtrBtt;
 		static constexpr HorizontalFlow RtlTtb	= HorizontalFlow::RtlTtb;
-		static constexpr VerticalFlow TtbLtf	= VerticalFlow::TtbLtf;
+		static constexpr VerticalFlow TtbLtr	= VerticalFlow::TtbLtr;
 		static constexpr VerticalFlow TtbRtl	= VerticalFlow::TtbRtl;
 		
 		Orientation Orientation;

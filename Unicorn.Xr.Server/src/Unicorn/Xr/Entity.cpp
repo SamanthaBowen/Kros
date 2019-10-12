@@ -27,6 +27,7 @@ using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Styling;
 
 Entity::Entity() :
 	Entity("Unnamed Entity")
@@ -459,6 +460,37 @@ void Entity::UpdateVisibile()
 	mVisibleEffectiveChanged(oldVisibleEffective, mVisibleGlobal);
 }
 
+shared_ptr<Stylesheet> Entity::GetSpecifiedStylesheet() const
+{
+	return nullptr;
+}
+
+Style Entity::GetEffectiveStyle() const
+{
+	if (const auto parent = GetParent())
+		return parent->GetEffectiveStyle();
+	else
+		return Style();
+}
+
+void Entity::CacheEffectiveStyle()
+{
+}
+
+void Entity::CacheEffectiveStyleTree()
+{
+	CacheEffectiveStyle();
+	
+	for (const auto child : mChildren)
+		child->CacheEffectiveStyleTree();
+}
+
+void Entity::OnEffectiveStyleChanged()
+{
+	for (const auto child : mChildren)
+		child->OnEffectiveStyleChanged();
+}
+
 namespace
 {
 	Layout::Flow GetEffectiveLayoutFlow(const Entity *entity, const std::optional<Layout::Flow> &specifiedFlow)
@@ -619,7 +651,7 @@ void Entity::SetIsDebugGestureBoxVisible(bool isDebugGestureBoxVisible)
 			mDebugGestureBox = make_unique<WireCube>();
 			mDebugGestureBox->SetPose(mBoundingBoxGesture.Pose);
 			mDebugGestureBox->SetSize(mBoundingBoxGesture.Size);
-			mDebugGestureBox->SetMaterial(GetTheme()->GetMaterial(Material::Danger));
+			mDebugGestureBox->SetMaterial(GetTheme()->GetMaterial(detail::Material::Danger));
 
 			AddChildUnowned(mDebugGestureBox);
 		}
@@ -653,7 +685,7 @@ const Theme *Entity::GetTheme() const
 void Entity::OnThemeChanged()
 {
 	if (mDebugGestureBox)
-		mDebugGestureBox->SetMaterial(GetTheme()->GetMaterial(Material::Danger));
+		mDebugGestureBox->SetMaterial(GetTheme()->GetMaterial(detail::Material::Danger));
 	
 	HandleThemeChanged();
 	mThemeChanged();

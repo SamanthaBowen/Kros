@@ -46,12 +46,18 @@ namespace Unicorn::Xr::Styling
 	
 	inline bool BoxThickness::operator ==(const BoxThickness &rhs) const
 	{
-		return Values == rhs.Values;
+		return
+			(X(Values) == X(rhs.Values)) and
+			(Y(Values) == Y(rhs.Values)) and
+			(Z(Values) == Z(rhs.Values));
 	}
 	
 	inline bool BoxThickness::operator !=(const BoxThickness &rhs) const
 	{
-		return Values != rhs.Values;
+		return
+			(X(Values) != X(rhs.Values)) or
+			(Y(Values) != Y(rhs.Values)) or
+			(Z(Values) != Z(rhs.Values));
 	}
 	
 	inline BoxThickness BoxThickness::operator +(const BoxThickness &rhs) const

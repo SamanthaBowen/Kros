@@ -1,8 +1,11 @@
 #ifndef Unicorn_Xr_Styling_BoxingStyle_hpp
 #define Unicorn_Xr_Styling_BoxingStyle_hpp
 
+#include <optional>
+
 #include "BoxThicknessSpec.hpp"
 #include "MaterialSpec.hpp"
+#include "PhongMaterial.hpp"
 
 namespace Unicorn::Xr::Styling
 {
@@ -14,6 +17,9 @@ namespace Unicorn::Xr::Styling
 		BoxThickness Padding;
 		Utils::poly_any<Material> FrameMaterial;
 		// TODO: other Frame stuff
+		
+		BoxingStyle();
+		BoxingStyle(const BoxThickness &margin, const BoxThickness &padding, Utils::poly_any<Material> frameMaterial);
 	};
 	
 	struct BoxingStyleSpec
@@ -30,10 +36,32 @@ namespace Unicorn::Xr::Styling
 		bool operator !=(const BoxingStyleSpec &rhs) const;
 		*/
 		
+		bool GetIsDefault() const;
 		bool GetIsFullySpecified() const;
 		BoxingStyleSpec Cascade(const BoxingStyleSpec &upper) const;
 		BoxingStyle Compute(const Flow &flow, std::optional<std::reference_wrapper<const BoxingStyle>> parent) const;
 	};
+	
+	inline BoxingStyle::BoxingStyle() :
+		FrameMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
+	{
+	}
+	
+	inline BoxingStyle::BoxingStyle(const BoxThickness &margin, const BoxThickness &padding, Utils::poly_any<Material> frameMaterial) :
+		Margin(margin),
+		Padding(padding),
+		FrameMaterial(std::move(frameMaterial))
+	{
+	}
+	
+	inline BoxingStyleSpec::operator BoxingStyle() const
+	{
+		return
+			BoxingStyle
+			{
+				BoxThickness(Margin), BoxThickness(Padding), (const Material &)(FrameMaterial)
+			};
+	}
 	
 	/* TODO: 
 	inline bool BoxingStyleSpec::operator ==(const BoxingStyleSpec &rhs) const
@@ -53,9 +81,20 @@ namespace Unicorn::Xr::Styling
 	}
 	*/
 	
+	inline bool BoxingStyleSpec::GetIsDefault() const
+	{
+		return
+			(Margin == BoxThicknessSpec::Unspecified) and
+			(Padding == BoxThicknessSpec::Unspecified) and
+			(FrameMaterial == MaterialSpec::Unspecified);
+	}
+	
 	inline bool BoxingStyleSpec::GetIsFullySpecified() const
 	{
-		return FrameMaterial.GetIsFullySpecified();
+		return
+			(Margin.GetIsFullySpecified()) and
+			(Padding.GetIsFullySpecified()) and
+			(FrameMaterial.GetIsFullySpecified());
 	}
 	
 	inline BoxingStyleSpec BoxingStyleSpec::Cascade(const BoxingStyleSpec &upper) const

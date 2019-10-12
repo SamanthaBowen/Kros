@@ -11,6 +11,9 @@ namespace Unicorn::Xr::Styling
 		HorizontalFlow PreferredHorizontalFlow;
 		VerticalFlow PreferredVerticalFlow;
 		
+		constexpr FlowStyle();
+		constexpr FlowStyle(Orientation preferredOrientation, HorizontalFlow preferredHorizontalFlow, VerticalFlow preferredVerticalFlow);
+		
 		constexpr Flow GetPreferredFlow() const;
 	};
 
@@ -20,19 +23,34 @@ namespace Unicorn::Xr::Styling
 		HorizontalFlowSpec PreferredHorizontalFlow;
 		VerticalFlowSpec PreferredVerticalFlow;
 		
-		constexpr explicit operator FlowStyle();
+		constexpr explicit operator FlowStyle() const;
 		
 		/* TODO: 
 		bool operator ==(const BoxingStyleSpec &rhs) const;
 		bool operator !=(const BoxingStyleSpec &rhs) const;
 		*/
 		
+		bool GetIsDefault() const;
 		bool GetIsFullySpecified() const;
 		FlowStyleSpec Cascade(const FlowStyleSpec &upper) const;
 		FlowStyle Compute(std::optional<std::reference_wrapper<const FlowStyle>> parent) const;
 	};
 
-	constexpr Flow FlowStyle::GetPreferredFlow() const
+	inline constexpr FlowStyle::FlowStyle() :
+		PreferredOrientation(Orientation::Horizontal),
+		PreferredHorizontalFlow(HorizontalFlow::LtrTtb),
+		PreferredVerticalFlow(VerticalFlow::TtbLtr)
+	{
+	}
+	
+	inline constexpr FlowStyle::FlowStyle(Orientation preferredOrientation, HorizontalFlow preferredHorizontalFlow, VerticalFlow preferredVerticalFlow) :
+		PreferredOrientation(preferredOrientation),
+		PreferredHorizontalFlow(preferredHorizontalFlow),
+		PreferredVerticalFlow(preferredVerticalFlow)
+	{
+	}
+	
+	inline constexpr Flow FlowStyle::GetPreferredFlow() const
 	{
 		switch (PreferredOrientation)
 		{
@@ -43,7 +61,7 @@ namespace Unicorn::Xr::Styling
 		}
 	}
 
-	inline constexpr FlowStyleSpec::operator FlowStyle()
+	inline constexpr FlowStyleSpec::operator FlowStyle() const
 	{
 		return
 			FlowStyle
@@ -71,6 +89,14 @@ namespace Unicorn::Xr::Styling
 			(PreferredVerticalFlow != rhs.PreferredVerticalFlow);
 	}
 	*/
+	
+	inline bool FlowStyleSpec::GetIsDefault() const
+	{
+		return
+			(PreferredOrientation == OrientationSpec::Unspecified) and
+			(PreferredHorizontalFlow == HorizontalFlowSpec::UnspecifiedHorizontal) and
+			(PreferredVerticalFlow == VerticalFlowSpec::UnspecifiedVertical);
+	}
 	
 	inline bool FlowStyleSpec::GetIsFullySpecified() const
 	{

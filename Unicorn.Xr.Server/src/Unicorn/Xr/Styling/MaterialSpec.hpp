@@ -1,6 +1,8 @@
 #ifndef Unicorn_Xr_Styling_MaterialSpec_hpp
 #define Unicorn_Xr_Styling_MaterialSpec_hpp
 
+#include <Unicorn/Utils/Poly/poly_any.hpp>
+
 #include "Material.hpp"
 
 namespace Unicorn::Xr::Styling
@@ -17,9 +19,13 @@ namespace Unicorn::Xr::Styling
 			
 			constexpr MaterialSpec();
 			MaterialSpec(const Material &other);
+			MaterialSpec(const Utils::poly_any<Material> &other);
 			constexpr MaterialSpec(MaterialSpecOption other);
 			
 			explicit operator const Material &() const;
+			
+			bool operator ==(const MaterialSpec &rhs) const;
+			bool operator !=(const MaterialSpec &rhs) const;
 			
 			constexpr bool GetIsFullySpecified() const;
 			MaterialSpec Cascade(const MaterialSpec &upper) const;
@@ -41,6 +47,11 @@ namespace Unicorn::Xr::Styling
 	{
 	}
 	
+	inline MaterialSpec::MaterialSpec(const Utils::poly_any<Material> &other) :
+		mMaterial(other)
+	{
+	}
+	
 	inline constexpr MaterialSpec::MaterialSpec(MaterialSpecOption other) :
 		mMaterial(std::nullopt) // NOTE: This assumes other is always "Unspecified".
 	{
@@ -49,6 +60,16 @@ namespace Unicorn::Xr::Styling
 	inline MaterialSpec::operator const Material &() const
 	{
 		return mMaterial.value();
+	}
+	
+	inline bool MaterialSpec::operator ==(const MaterialSpec &rhs) const
+	{
+		return mMaterial == rhs.mMaterial;
+	}
+	
+	inline bool MaterialSpec::operator !=(const MaterialSpec &rhs) const
+	{
+		return mMaterial != rhs.mMaterial;
 	}
 	
 	inline constexpr bool MaterialSpec::GetIsFullySpecified() const

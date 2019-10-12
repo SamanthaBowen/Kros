@@ -8,7 +8,7 @@
 
 namespace Unicorn::Xr::Styling
 {
-	class PhongMaterial :
+	class PhongMaterial final :
 		public Material
 	{
 		public:
@@ -35,10 +35,13 @@ namespace Unicorn::Xr::Styling
 			constexpr bool operator ==(const PhongMaterial &rhs) const;
 			constexpr bool operator !=(const PhongMaterial &rhs) const;
 			
-			virtual Material *clone() const& override;
-			virtual Material *clone() && override;
+			virtual bool equals(const Material &rhs) const override final;
+			virtual bool not_equals(const Material &rhs) const override final;
 			
-			size_t hash_code() const;
+			virtual Material *clone() const& override final;
+			virtual Material *clone() && override final;
+			
+			virtual size_t hash_code() const override final;
 			
 			constexpr Aux::Graphics::Colors::Colora GetEmissiveColor() const;
 			constexpr Aux::Graphics::Colors::Colora GetAmbientColor() const;
@@ -106,6 +109,22 @@ namespace Unicorn::Xr::Styling
 			(mDiffuseColor != rhs.mDiffuseColor) or
 			(mSpecularColor != rhs.mSpecularColor) or
 			(mSpecularShininess != rhs.mSpecularShininess);
+	}
+	
+	inline bool PhongMaterial::equals(const Material &rhs) const
+	{
+		if (const auto rhsPhong = dynamic_cast<const PhongMaterial *>(&rhs))
+			return *this == *rhsPhong;
+		else
+			return false;
+	}
+	
+	inline bool PhongMaterial::not_equals(const Material &rhs) const
+	{
+		if (const auto rhsPhong = dynamic_cast<const PhongMaterial *>(&rhs))
+			return *this != *rhsPhong;
+		else
+			return true;
 	}
 	
 	inline Material *PhongMaterial::clone() const&

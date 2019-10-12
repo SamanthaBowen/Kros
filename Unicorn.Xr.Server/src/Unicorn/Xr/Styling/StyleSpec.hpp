@@ -14,6 +14,7 @@ namespace Unicorn::Xr::Styling
 	class StyleSpec
 	{
 		public:
+			StyleSpec();
 			StyleSpec(const StyleBlock &block);
 			~StyleSpec() = default;
 			
@@ -24,21 +25,18 @@ namespace Unicorn::Xr::Styling
 			bool operator !=(const StyleSpec &rhs) const;
 			*/
 			
+			StyleBlock GetBlock() const;
+			
 			bool GetIsFullySpecified() const;
-			Style Compute(Widgets::Widget *widget);
+			std::optional<Style> TryCompute(const Widgets::Widget *widget) const;
 		private:
-			std::unique_ptr<StyleBlock> mBlock;		// Never null.
+			std::unique_ptr<StyleBlock> mBlock;		// NOTE: Only Null when equivilant to default Block.
 	};
-	
-	inline StyleSpec::StyleSpec(const StyleBlock &block) :
-		mBlock(std::make_unique<StyleBlock>(block))
-	{
-	}
 	
 	/* TODO: 
 	inline StyleSpec::operator Style() const
 	{
-		return Compute(nullptr);
+		return TryCompute(nullptr).value();
 	}
 	
 	inline bool StyleSpec::operator ==(const StyleSpec &rhs) const
@@ -59,7 +57,7 @@ namespace Unicorn::Xr::Styling
 	
 	inline bool StyleSpec::GetIsFullySpecified() const
 	{
-		return mBlock->GetIsFullySpecified();
+		return mBlock ? mBlock->GetIsFullySpecified() : false;
 	}
 }
 

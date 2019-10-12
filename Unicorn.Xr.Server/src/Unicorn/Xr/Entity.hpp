@@ -18,7 +18,8 @@
 #include "Geometry/Box.hpp"
 #include "Geometry/SpaceOrigin.hpp"
 
-#include "Styling/StyleSpec.hpp"
+#include "Styling/Style.hpp"
+#include "Styling/Stylesheet.hpp"
 
 namespace Ogre
 {
@@ -73,9 +74,16 @@ namespace Unicorn::Xr
 		template <typename T>
 		class ThemeDefaultSource;
 	}
+	
+	namespace Styling
+	{
+		class StyleSpec;
+	}
 
 	namespace Widgets
 	{
+		class Widget;
+		
 		// TODO: Don't require friending ScrollableContainer to let it clip.
 		namespace Containers
 		{
@@ -99,17 +107,19 @@ namespace Unicorn::Xr
 	*/
 	class Entity
 	{
-		friend Xr::Root;
-		friend Xr::Light;
-		friend Xr::XrSession;
+		friend Root;
+		friend Light;
+		friend XrSession;
 
 		friend Gestures::Gesture;
+		friend Styling::StyleSpec;
 
 		template <typename T>
 		friend class Sources::ThemeDefaultSource;
 
 		friend detail::Parts::Proxy;
 		friend Reference::HumanDummy;
+		friend Widgets::Widget;
 		friend Widgets::Features::BasicTextFeature;
 
 		// TODO: Unfriend
@@ -212,6 +222,8 @@ namespace Unicorn::Xr
 			bool GetEffectiveVisible() const;
 			bool GetSpecifiedVisible() const;
 			void SetSpecifiedVisible(bool visible);
+
+			virtual std::shared_ptr<Styling::Stylesheet> GetSpecifiedStylesheet() const;
 
 			// TODO: Rename to GetEffectiveLayoutFlow
 			Layout::Flow GetLayoutFlow() const;
@@ -335,6 +347,8 @@ namespace Unicorn::Xr
 
 			void SetGestureBoundingBox(const Geometry::Box &box);
 
+			virtual Styling::Style GetEffectiveStyle() const;
+			
 			const detail::Theme *GetTheme() const;
 			virtual void HandleThemeChanged() {}
 
@@ -402,8 +416,13 @@ namespace Unicorn::Xr
 
 			void UpdateSpace();
 
+			virtual void CacheEffectiveStyle();
+			void CacheEffectiveStyleTree();
+
 			void OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newAbsolutePose);
 			void OnLayoutFlowChanged(const Layout::Flow &oldLayoutFlow, const Layout::Flow &newLayoutFlow);
+
+			virtual void OnEffectiveStyleChanged();
 
 			virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);
 			virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);
@@ -418,7 +437,6 @@ namespace Unicorn::Xr
 			void SetClipBoundingBox(const Geometry::Box &box);
 			void UpdateClipBoxes();
 		private:
-
 			void InvalidateAbsolutePoseCache();
 			const Pose &UpdateAbsolutePoseCache(const Pose &absolutePose);
 			void InvalidateAbsoluteGestureBoundingBoxCache();

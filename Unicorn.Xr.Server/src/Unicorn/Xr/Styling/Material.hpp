@@ -3,6 +3,7 @@
 
 #include <memory>
 #include <Unicorn/Utils/cloneable.hpp>
+#include <Unicorn/Utils/equatable.hpp>
 #include <Unicorn/Aux/Graphics/Colors/Color.hpp>
 
 namespace Ogre
@@ -22,13 +23,14 @@ namespace Unicorn::Xr::detail::Parts
 namespace Unicorn::Xr::Styling
 {
 	class Material :
+		public Utils::equatable<Material>,
 		public Utils::cloneable<Material>
 	{
-		friend detail::Parts::Cube;
-		friend detail::Parts::InsideOutCube;
-		friend detail::Parts::IsoscelesTriangularPrism;
-		friend detail::Parts::Plane;
-		friend detail::Parts::WireCube;
+		friend Xr::detail::Parts::Cube;
+		friend Xr::detail::Parts::InsideOutCube;
+		friend Xr::detail::Parts::IsoscelesTriangularPrism;
+		friend Xr::detail::Parts::Plane;
+		friend Xr::detail::Parts::WireCube;
 		
 		public:
 			virtual ~Material() = default;

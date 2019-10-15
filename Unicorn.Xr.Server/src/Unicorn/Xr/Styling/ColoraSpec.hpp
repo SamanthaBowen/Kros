@@ -1,0 +1,194 @@
+#ifndef Unicorn_Xr_Styling_ColoraSpec_hpp
+#define Unicorn_Xr_Styling_ColoraSpec_hpp
+
+#include <variant>
+#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
+
+namespace Unicorn::Xr::Styling
+{
+	class ColorStyle;
+	
+	enum class ColoraSpecOption
+	{
+		Unspecified,
+	};
+	
+	enum class ColoraSpecReference
+	{
+		Inherit,
+		Foreground,
+		Background,
+	};
+	
+	class ColoraSpecReferenceComputation
+	{
+		public:
+			static constexpr ColoraSpecReference Inherit = ColoraSpecReference::Inherit;
+			static constexpr ColoraSpecReference Foreground = ColoraSpecReference::Foreground;
+			static constexpr ColoraSpecReference Background = ColoraSpecReference::Background;
+			
+			constexpr ColoraSpecReferenceComputation(ColoraSpecReference reference);
+			explicit constexpr ColoraSpecReferenceComputation(ColoraSpecReference reference, double multiplier);
+			explicit constexpr ColoraSpecReferenceComputation(ColoraSpecReference reference, double colorMultiplier, double alphaMultipler);
+			
+			constexpr bool operator ==(const ColoraSpecReferenceComputation &rhs) const;
+			constexpr bool operator !=(const ColoraSpecReferenceComputation &rhs) const;
+			
+			Aux::Graphics::Colors::Colora Compute
+			(
+				std::optional<std::reference_wrapper<const ColorStyle>> colorStyle,
+				std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>> parent
+			) const;
+		private:
+			ColoraSpecReference mReference;
+			double mColorMultiplier;
+			double mAlphaMultiplier;
+	};
+	
+	class ColoraSpec
+	{
+		public:
+			static constexpr ColoraSpecOption Unspecified = ColoraSpecOption::Unspecified;
+			static constexpr ColoraSpecReference Inherit = ColoraSpecReference::Inherit;
+			static constexpr ColoraSpecReference Foreground = ColoraSpecReference::Foreground;
+			static constexpr ColoraSpecReference Background = ColoraSpecReference::Background;
+			
+			constexpr ColoraSpec();
+			constexpr ColoraSpec(ColoraSpecOption other);
+			constexpr ColoraSpec(ColoraSpecReference other);
+			constexpr ColoraSpec(ColoraSpecReferenceComputation other);
+			constexpr ColoraSpec(Aux::Graphics::Colors::Colora other);
+
+			constexpr explicit operator Aux::Graphics::Colors::Colora() const;
+			
+			constexpr bool operator ==(const ColoraSpec &rhs) const;
+			constexpr bool operator !=(const ColoraSpec &rhs) const;
+
+			constexpr bool GetIsFullySpecified() const;
+			
+			ColoraSpec Cascade(const ColoraSpec &upper) const;
+			
+			Aux::Graphics::Colors::Colora Compute
+			(
+				std::optional<std::reference_wrapper<const ColorStyle>> colorStyle,
+				std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>> parent
+			) const;
+		private:
+			std::variant
+			<
+				ColoraSpecOption,
+				ColoraSpecReferenceComputation,
+				Aux::Graphics::Colors::Colora
+			> mValue;
+	};
+	
+	inline constexpr ColoraSpecReferenceComputation::ColoraSpecReferenceComputation(ColoraSpecReference reference) :
+		ColoraSpecReferenceComputation(reference, 1.0)
+	{
+	}
+	
+	inline constexpr ColoraSpecReferenceComputation::ColoraSpecReferenceComputation(ColoraSpecReference reference, double multiplier) :
+		ColoraSpecReferenceComputation(reference, multiplier, multiplier)
+	{
+	}
+	
+	inline constexpr ColoraSpecReferenceComputation::ColoraSpecReferenceComputation(ColoraSpecReference reference, double colorMultiplier, double alphaMultipler) :
+		mReference(reference),
+		mColorMultiplier(colorMultiplier),
+		mAlphaMultiplier(alphaMultipler)
+	{
+	}
+	
+	inline constexpr bool ColoraSpecReferenceComputation::operator ==(const ColoraSpecReferenceComputation &rhs) const
+	{
+		return
+			(mReference == rhs.mReference) and
+			(mColorMultiplier == rhs.mColorMultiplier) and
+			(mAlphaMultiplier == rhs.mAlphaMultiplier);
+	}
+	
+	inline constexpr bool ColoraSpecReferenceComputation::operator !=(const ColoraSpecReferenceComputation &rhs) const
+	{
+		return
+			(mReference != rhs.mReference) or
+			(mColorMultiplier != rhs.mColorMultiplier) or
+			(mAlphaMultiplier != rhs.mAlphaMultiplier);
+	}
+	
+	inline constexpr ColoraSpec::ColoraSpec() :
+		ColoraSpec(ColoraSpecOption::Unspecified)
+	{
+	}
+	
+	inline constexpr ColoraSpec::ColoraSpec(ColoraSpecOption other) :
+		mValue(other)
+	{
+	}
+	
+	inline constexpr ColoraSpec::ColoraSpec(ColoraSpecReference other) :
+		ColoraSpec(ColoraSpecReferenceComputation(other))
+	{
+	}
+	
+	inline constexpr ColoraSpec::ColoraSpec(ColoraSpecReferenceComputation other) :
+		mValue(other)
+	{
+	}
+	
+	inline constexpr ColoraSpec::ColoraSpec(Aux::Graphics::Colors::Colora other) :
+		mValue(other)
+	{
+	}
+	
+	inline constexpr ColoraSpec::operator Aux::Graphics::Colors::Colora() const
+	{
+		return std::get<Aux::Graphics::Colors::Colora>(mValue);
+	}
+	
+	inline constexpr bool ColoraSpec::operator ==(const ColoraSpec &rhs) const
+	{
+		return mValue == rhs.mValue;
+	}
+	
+	inline constexpr bool ColoraSpec::operator !=(const ColoraSpec &rhs) const
+	{
+		return mValue != rhs.mValue;
+	}
+	
+	inline constexpr bool ColoraSpec::GetIsFullySpecified() const
+	{
+		return std::holds_alternative<Aux::Graphics::Colors::Colora>(mValue);
+	}
+	
+	inline ColoraSpec ColoraSpec::Cascade(const ColoraSpec &upper) const
+	{
+		if (*this == Unspecified)
+			return upper;
+		else
+			return *this;
+	}
+	
+	inline Aux::Graphics::Colors::Colora ColoraSpec::Compute
+	(
+		std::optional<std::reference_wrapper<const ColorStyle>> colorStyle,
+		std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>> parent
+	) const
+	{
+		if (const auto option = std::get_if<ColoraSpecOption>(&mValue))
+		{
+			switch (*option)
+			{
+				case ColoraSpecOption::Unspecified:
+					return parent.value();
+			}
+		}
+		else if (const auto referenceComputation = std::get_if<ColoraSpecReferenceComputation>(&mValue))
+			return referenceComputation->Compute(colorStyle, parent);
+		else if (const auto colora = std::get_if<Aux::Graphics::Colors::Colora>(&mValue))
+			return *colora;
+		else
+			throw std::bad_variant_access();
+	}
+}
+
+#endif

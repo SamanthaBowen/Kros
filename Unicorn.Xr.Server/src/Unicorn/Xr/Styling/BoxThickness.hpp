@@ -16,7 +16,10 @@ namespace Unicorn::Xr::Styling
 		boost::qvm::vec<std::pair<Length, Length>, 3> Values;
 
 		BoxThickness();
-		explicit BoxThickness(const boost::qvm::vec<std::pair<Length, Length>, 3> &values);
+		BoxThickness(const boost::qvm::vec<std::pair<Length, Length>, 3> &values);
+		BoxThickness(Length value);
+		BoxThickness(std::pair<Length, Length> xValues, std::pair<Length, Length> yValues, std::pair<Length, Length> zValues);
+		BoxThickness(Length xNegative, Length xPositive, Length yNegative, Length yPosition, Length zNegative, Length zPosition);
 		
 		bool operator ==(const BoxThickness &rhs) const;
 		bool operator !=(const BoxThickness &rhs) const;
@@ -41,6 +44,26 @@ namespace Unicorn::Xr::Styling
 	
 	inline BoxThickness::BoxThickness(const boost::qvm::vec<std::pair<Length, Length>, 3> &values) :
 		Values(values)
+	{
+	}
+	
+	inline BoxThickness::BoxThickness(Length value) :
+		BoxThickness(value, value, value, value, value, value)
+	{
+	}
+	
+	inline BoxThickness::BoxThickness(std::pair<Length, Length> xValues, std::pair<Length, Length> yValues, std::pair<Length, Length> zValues) :
+		BoxThickness(boost::qvm::vec<std::pair<Length, Length>, 3> { xValues, yValues, zValues })
+	{
+	}
+	
+	inline BoxThickness::BoxThickness(Length xNegative, Length xPositive, Length yNegative, Length yPosition, Length zNegative, Length zPosition) :
+		BoxThickness
+		(
+			std::pair<Length, Length> { xNegative, xPositive },
+			std::pair<Length, Length> { yNegative, yPosition },
+			std::pair<Length, Length> { zNegative, zPosition }
+		)
 	{
 	}
 	

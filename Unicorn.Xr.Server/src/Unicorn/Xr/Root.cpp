@@ -16,6 +16,7 @@ using namespace Unicorn::Xr::Styling;
 
 Root::Root() :
 	Entity("Root"),
+	mStylesheetSpecified(Stylesheet::CreateDefaultStylesheet()),
 	// TODO: Can we get away with bypassing the lock for Theme?
 	mTheme(XrSession::GetInstance().GetOgreSceneManager().get())
 {

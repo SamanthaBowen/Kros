@@ -16,7 +16,7 @@ namespace Unicorn::Utils
 
 	template <typename T, class ItemHasher = Utils::hasher<std::remove_cv_t< std::remove_reference_t<decltype(*std::declval<T>().begin())> >>>
 	std::size_t collection_hash(T &&arg);
-
+	
 	// partial specialization for objects that are C++ Standard hashable
 	template <typename T>
 	struct hasher<T, std::enable_if_t<is_std_hashable_v<T>>>

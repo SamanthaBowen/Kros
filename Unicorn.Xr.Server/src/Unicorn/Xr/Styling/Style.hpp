@@ -1,19 +1,22 @@
 #ifndef Unicorn_Xr_Styling_Style_hpp
 #define Unicorn_Xr_Styling_Style_hpp
 
-#include "BoxingStyle.hpp"
+#include "ColorStyle.hpp"
 #include "FlowStyle.hpp"
+#include "BoxingStyle.hpp"
 
 namespace Unicorn::Xr::Styling
 {
 	struct Style
 	{
+		ColorStyle Colors;
 		FlowStyle Flows;
 		BoxingStyle Boxing;
 	};
 	
 	struct StyleBlock
 	{
+		ColorStyleSpec Colors;
 		FlowStyleSpec Flows;
 		BoxingStyleSpec Boxing;
 		
@@ -35,13 +38,14 @@ namespace Unicorn::Xr::Styling
 		return
 			Style
 			{
-				FlowStyle(Flows), BoxingStyle(Boxing)
+				ColorStyle(Colors), FlowStyle(Flows), BoxingStyle(Boxing)
 			};
 	}
 	
 	inline bool StyleBlock::GetIsDefault() const
 	{
 		return
+			Colors.GetIsDefault() and
 			Flows.GetIsDefault() and
 			Boxing.GetIsDefault();
 	}
@@ -49,6 +53,7 @@ namespace Unicorn::Xr::Styling
 	inline bool StyleBlock::GetIsFullySpecified() const
 	{
 		return
+			Colors.GetIsFullySpecified() and
 			Flows.GetIsFullySpecified() and
 			Boxing.GetIsFullySpecified();
 	}
@@ -57,6 +62,7 @@ namespace Unicorn::Xr::Styling
 	inline bool StyleBlock::operator ==(const StyleBlock &rhs) const
 	{
 		return
+			(Colors == rhs.Colors) and
 			(Flows == rhs.Flows) and
 			(Boxing == rhs.Boxing);
 	}
@@ -64,6 +70,7 @@ namespace Unicorn::Xr::Styling
 	inline bool StyleBlock::operator !=(const StyleBlock &rhs) const
 	{
 		return
+			(Colors != rhs.Colors) or
 			(Flows != rhs.Flows) or
 			(Boxing != rhs.Boxing);
 	}
@@ -74,6 +81,7 @@ namespace Unicorn::Xr::Styling
 		return
 			StyleBlock
 			{
+				Colors.Cascade(upper.Colors),
 				Flows.Cascade(upper.Flows),
 				Boxing.Cascade(upper.Boxing)
 			};
@@ -81,13 +89,15 @@ namespace Unicorn::Xr::Styling
 	
 	inline Style StyleBlock::Compute(std::optional<std::reference_wrapper<const Style>> parent)
 	{
-		const auto flowStyle = Flows.Compute(parent ? parent->get().Flows : std::optional<FlowStyle>(std::nullopt));
+		const auto colorStyle = Colors.Compute(parent ? parent->get().Colors : std::optional<const ColorStyle>(std::nullopt));
+		const auto flowStyle = Flows.Compute(parent ? parent->get().Flows : std::optional<const FlowStyle>(std::nullopt));
 		
 		return
 			Style
 			{
+				colorStyle,
 				flowStyle,
-				Boxing.Compute(flowStyle.GetPreferredFlow(), parent ? parent->get().Boxing : std::optional<BoxingStyle>(std::nullopt))
+				Boxing.Compute(colorStyle, flowStyle.GetPreferredFlow(), parent ? parent->get().Boxing : std::optional<const BoxingStyle>(std::nullopt))
 			};
 	}
 }

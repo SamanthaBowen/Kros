@@ -46,12 +46,5 @@ optional<Style> StyleSpec::TryCompute(const Widget *widget) const
 	if (!block.GetIsFullySpecified() and !parentStyle.has_value())
 		return nullopt;
 	
-	const auto flowStyle = block.Flows.Compute(parentStyle ? parentStyle->Flows : optional<reference_wrapper<const FlowStyle>>(nullopt));
-	
-	return
-		Style
-		{
-			flowStyle,
-			block.Boxing.Compute(flowStyle.GetPreferredFlow(), parentStyle ? parentStyle->Boxing : optional<reference_wrapper<const BoxingStyle>>(nullopt))
-		};
+	return block.Compute(parentStyle ? *parentStyle : optional<reference_wrapper<const Style>>(nullopt));
 }

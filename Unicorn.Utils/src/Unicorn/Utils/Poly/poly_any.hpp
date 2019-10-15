@@ -111,6 +111,9 @@ namespace Unicorn::Utils
 				mValue(std::move(other.mValue))
 			{
 			}
+			
+			template <typename U, typename... Args>
+			poly_any(std::in_place_type_t<U>, Args &&... args);
 
 			//! Implicit Cast
 			operator const T &() const&
@@ -332,6 +335,13 @@ namespace Unicorn::Utils
 	T *any_cast(poly_any<Base> *obj) noexcept
 	{
 		return dynamic_cast<T *>(obj->mValue.get());
+	}
+
+	template <typename T>
+	template <typename U, typename... Args>
+	inline poly_any<T>::poly_any(std::in_place_type_t<U>, Args &&... args) :
+		mValue(std::make_unique<U>(std::forward<Args>(args)...))
+	{
 	}
 }
 

@@ -9,6 +9,7 @@
 
 namespace Unicorn::Xr::Styling
 {
+	class ColorStyle;
 	class Flow;
 	
 	struct BoxingStyle
@@ -39,7 +40,7 @@ namespace Unicorn::Xr::Styling
 		bool GetIsDefault() const;
 		bool GetIsFullySpecified() const;
 		BoxingStyleSpec Cascade(const BoxingStyleSpec &upper) const;
-		BoxingStyle Compute(const Flow &flow, std::optional<std::reference_wrapper<const BoxingStyle>> parent) const;
+		BoxingStyle Compute(const ColorStyle &colors, const Flow &flow, std::optional<std::reference_wrapper<const BoxingStyle>> parent) const;
 	};
 	
 	inline BoxingStyle::BoxingStyle() :
@@ -108,14 +109,14 @@ namespace Unicorn::Xr::Styling
 			};
 	}
 	
-	inline BoxingStyle BoxingStyleSpec::Compute(const Flow &flow, std::optional<std::reference_wrapper<const BoxingStyle>> parent) const
+	inline BoxingStyle BoxingStyleSpec::Compute(const ColorStyle &colors, const Flow &flow, std::optional<std::reference_wrapper<const BoxingStyle>> parent) const
 	{
 		return
 			BoxingStyle
 			{
 				Margin.Compute(flow, parent ? parent->get().Margin : std::optional<BoxThickness>(std::nullopt)),
 				Padding.Compute(flow, parent ? parent->get().Padding : std::optional<BoxThickness>(std::nullopt)),
-				FrameMaterial.Compute(parent ? parent->get().FrameMaterial : std::optional<Utils::poly_any<Material>>(std::nullopt))
+				FrameMaterial.Compute(colors, parent ? (const Material &)(parent->get().FrameMaterial) : std::optional<std::reference_wrapper<const Material>>(std::nullopt))
 			};
 	}
 }

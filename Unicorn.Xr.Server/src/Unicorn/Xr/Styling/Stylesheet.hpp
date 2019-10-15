@@ -6,6 +6,8 @@
 #include <unordered_set>
 #include <unordered_map>
 
+#include <Unicorn/Utils/Pointers/value_ptr.hpp>
+
 #include "Style.hpp"
 
 namespace Unicorn::Xr::Widgets
@@ -28,15 +30,23 @@ namespace Unicorn::Xr::Styling
 			bool operator ==(const StyleSelector &rhs) const;
 			bool operator !=(const StyleSelector &rhs) const;
 			
+			// TODO: Replace with operator <=>
+			int compare(const StyleSelector &rhs) const;
+			
 			bool operator <(const StyleSelector &rhs) const;
+			
+			StyleSelector operator &(const StyleSelector &rhs) const&;
+			StyleSelector operator &(StyleSelector &&rhs) &&;
 			
 			size_t hash_code() const;
 			
+			StyleSelector GetAsContainerSelector() const;
 			bool Selects(const Widgets::Widget *widget) const;
 		private:
 			static std::unordered_map<std::type_index, bool (*)(const Widgets::Widget *)> sIsFunctions;
 			
-			std::optional<std::type_index> mType;
+			Utils::value_ptr<StyleSelector> mContainerSelector;
+			std::unordered_set<std::type_index> mTypes;
 			
 			StyleSelector(std::type_index type);
 	};
@@ -59,27 +69,65 @@ namespace Unicorn::Xr::Styling
 	
 	inline bool StyleSelector::operator ==(const StyleSelector &rhs) const
 	{
-		return (mType == rhs.mType);
+		return
+			(mContainerSelector == rhs.mContainerSelector) and
+			std::equal(mTypes.begin(), mTypes.end(), rhs.mTypes.begin(), rhs.mTypes.end());
 	}
 	
 	inline bool StyleSelector::operator !=(const StyleSelector &rhs) const
 	{
-		return (mType != rhs.mType);
+		return !(*this == rhs);
+	}
+	
+	inline int StyleSelector::compare(const StyleSelector &rhs) const
+	{
+		int typesOrdering;
+		
+		// TODO: Use mTypes.size() <=> rhs.mTypes.size()
+		if (mTypes.size() == rhs.mTypes.size())
+		{
+			if (std::lexicographical_compare(mTypes.begin(), mTypes.end(), rhs.mTypes.begin(), rhs.mTypes.end()))
+				typesOrdering = -1;
+			else if (std::lexicographical_compare(rhs.mTypes.begin(), rhs.mTypes.end(), mTypes.begin(), mTypes.end()))
+				typesOrdering = 1;
+			else
+				typesOrdering = 0;
+		}
+		else if (mTypes.size() < rhs.mTypes.size())
+			typesOrdering = -1;
+		else
+			typesOrdering = 1;
+		
+		if (typesOrdering != 0)
+			return typesOrdering;
+		else
+		{
+			const auto containerSelectorOrdering = 
+				mContainerSelector ?
+					(rhs.mContainerSelector ? mContainerSelector->compare(*rhs.mContainerSelector) : 1) :
+					(rhs.mContainerSelector ? -1 : 0);
+			
+			return containerSelectorOrdering;
+		}
 	}
 	
 	inline bool StyleSelector::operator <(const StyleSelector &rhs) const
 	{
-		if (!mType.has_value())
-			return rhs.mType.has_value();
-		else if (!rhs.mType.has_value())
-			return false;
-		else
-			return *mType < *rhs.mType;
+		return compare(rhs) < 0;
 	}
 	
 	inline size_t StyleSelector::hash_code() const
 	{
-		return Utils::combined_hash(mType);
+		return Utils::combined_hash(mContainerSelector, Utils::wrap_collection_to_hash(mTypes));
+	}
+	
+	inline StyleSelector StyleSelector::GetAsContainerSelector() const
+	{
+		StyleSelector result;
+		
+		result.mContainerSelector = *this;
+		
+		return result;
 	}
 }
 
@@ -115,7 +163,8 @@ namespace Unicorn::Xr::Styling
 					void AddBlockImpl(StyleSelector selector, const StyleBlock &block);
 			};
 			
-			Stylesheet();
+			static std::shared_ptr<Stylesheet> CreateDefaultStylesheet();
+			
 			Stylesheet(Builder &&builder);
 			
 			bool GetIsFullySpecified() const;

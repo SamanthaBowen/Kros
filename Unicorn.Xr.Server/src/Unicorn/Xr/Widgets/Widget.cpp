@@ -374,6 +374,43 @@ void Widget::OnEffectiveStyleChanged()
 	Entity::OnEffectiveStyleChanged();
 }
 
+StylePsuedoTagSwitch Widget::CreateStylePsuedoTagSwitch(StylePsuedoTag tag)
+{
+	if (find(mStylePsuedoTagsReserved.begin(), mStylePsuedoTagsReserved.end(), tag) != mStylePsuedoTagsReserved.end())
+		throw logic_error("Only one Switch per Entity-StylePsuedoTag pair allowed.");
+	
+	return StylePsuedoTagSwitch(this, tag);
+}
+
+bool Widget::GetStylePsuedoTagSet(Styling::StylePsuedoTag tag)
+{
+	return find(mStylePsuedoTagsActive.begin(), mStylePsuedoTagsActive.end(), tag) != mStylePsuedoTagsActive.end();
+}
+
+void Widget::SetStylePsuedoTagSet(Styling::StylePsuedoTag tag, bool on)
+{
+	const auto end = mStylePsuedoTagsActive.end();
+	const auto iter = find(mStylePsuedoTagsActive.begin(), end, tag);
+	
+	if (on)
+	{
+		if (iter == end)
+			mStylePsuedoTagsActive.push_back(tag);
+	}
+	else
+	{
+		if (iter != end)
+			mStylePsuedoTagsActive.erase(iter);
+	}
+	
+	OnEffectiveStyleChanged();
+}
+
+void Widget::ReleaseStylePsuedoTagSwitch(StylePsuedoTag tag)
+{
+	mStylePsuedoTagsReserved.erase(find(mStylePsuedoTagsReserved.begin(), mStylePsuedoTagsReserved.end(), tag));
+}
+
 void Widget::UpdateAutoSize()
 {
 	// Only directly set size if AutoSized and widget is not a container item.

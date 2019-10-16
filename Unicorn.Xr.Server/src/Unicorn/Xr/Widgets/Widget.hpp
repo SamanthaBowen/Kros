@@ -13,6 +13,7 @@
 #include "Unicorn/Xr/Entity.hpp"
 #include "Unicorn/Xr/detail/Parts/WireCube.hpp"
 #include "Unicorn/Xr/Styling/StyleSpec.hpp"
+#include "Unicorn/Xr/Styling/StylePsuedoTag.hpp"
 
 namespace Unicorn::Xr
 {
@@ -39,8 +40,9 @@ namespace Unicorn::Xr
 		class Widget :
 			public Entity
 		{
-			friend class Compartment;
-			friend class Containers::Container;
+			friend Compartment;
+			friend Containers::Container;
+			friend Styling::StylePsuedoTagSwitch;
 
 			public:
 				Widget();
@@ -154,6 +156,8 @@ namespace Unicorn::Xr
 				void SetPreferredSize(const boost::qvm::vec<Geometry::Length, 3> &preferredSize);
 				void SetPreferredSize(Geometry::Length preferredWidth, Geometry::Length preferredHeight, Geometry::Length preferredDepth);
 
+				Styling::StylePsuedoTagSwitch CreateStylePsuedoTagSwitch(Styling::StylePsuedoTag tag);
+
 				bool GetIsBeingTouched() const;
 				bool GetIsBeingGrabbed() const;
 				void SetGestureBoundingBox(const Geometry::Box &gestureBoundingBox);
@@ -215,6 +219,8 @@ namespace Unicorn::Xr
 				std::shared_ptr<Styling::Stylesheet> mStylesheetSpecified;
 				Styling::StyleSpec mStyleSpecified;
 				std::unique_ptr<Styling::Style> mStyleEffectiveOldCache;
+				std::vector<Styling::StylePsuedoTag> mStylePsuedoTagsReserved;
+				std::vector<Styling::StylePsuedoTag> mStylePsuedoTagsActive;
 
 				std::optional<Layout::Flow> mLayoutFlowSpecified;
 				
@@ -239,6 +245,9 @@ namespace Unicorn::Xr
 				void UpdateAutoSize();
 				
 				virtual void CacheEffectiveStyle() override final;
+				bool GetStylePsuedoTagSet(Styling::StylePsuedoTag tag);
+				void SetStylePsuedoTagSet(Styling::StylePsuedoTag tag, bool on);
+				void ReleaseStylePsuedoTagSwitch(Styling::StylePsuedoTag tag);
 
 				void OnStylesheetChanged(const std::shared_ptr<Styling::Stylesheet> &oldStylesheet, const std::shared_ptr<Styling::Stylesheet> &newStylesheet);
 				virtual void OnEffectiveStyleChanged() override final;

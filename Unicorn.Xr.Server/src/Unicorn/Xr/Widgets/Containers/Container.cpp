@@ -331,13 +331,11 @@ void Container::UpdateCompartment(Widget *widget, Compartment *compartment)
 	{
 		auto &widgetInfo = mWidgetInfos.at(widget);
 
-		compartment->SetFrameVisible(true);
 		compartment->SetAllowUserMovement(widgetInfo.UserMovable);
 		compartment->SetUserResizableDimensions(widgetInfo.UserResizableDimensions);
 	}
 	else
 	{
-		compartment->SetFrameVisible(false);
 		compartment->SetAllowUserMovement(false);
 		compartment->SetUserResizableDimensions(false, false, false);
 	}

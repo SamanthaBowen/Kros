@@ -59,7 +59,7 @@ Compartment::Compartment(Container *container, Widget *inner) :
 	mMarginSource(CreateDefaultMarginSource(container)),
 	mFramePaddingSource(CreateDefaultFramePaddingSource(container))
 {
-	SetFrameVisible(false);
+	SetAllowUserMovement(false);
 	
 	mInnerPoseChangedConnection = mInner->AddPoseChangedHandler(bind(&Compartment::HandleInnerPoseChanged, this, _2));
 	mInnerSizeChangedConnection = mInner->AddSizeChangedHandler(bind(&Compartment::HandleInnerSizeChanged, this));
@@ -136,18 +136,6 @@ Widget *Compartment::GetInnerWidget() const
 	return mInner;
 }
 
-bool Compartment::GetFrameVisible() const
-{
-	return mFrame->GetSpecifiedVisible();
-}
-
-void Compartment::SetFrameVisible(bool frameVisible)
-{
-	mFrame->SetSpecifiedVisible(frameVisible);
-	
-	UpdateMarginAndPadding();
-}
-
 bool Compartment::GetAllowUserMovement() const
 {
 	return mAllowUserMovement;
@@ -156,6 +144,9 @@ bool Compartment::GetAllowUserMovement() const
 void Compartment::SetAllowUserMovement(bool allowUserMovement)
 {
 	mAllowUserMovement = allowUserMovement;
+	
+	mFrame->SetSpecifiedVisible(mAllowUserMovement);
+	UpdateMarginAndPadding();
 }
 
 boost::qvm::vec<bool, 3> Compartment::GetUserResizableDimensions() const
@@ -196,7 +187,7 @@ vec<Length, 3> Compartment::GetInnerPositionDelta() const
 		GetPadding().Calculate(flow).GetCenterDelta() +
 		GetMargin().Calculate(flow).GetCenterDelta();
 	
-	if (GetFrameVisible())
+	if (mFrame->GetSpecifiedVisible())
 		centerDelta += GetFramePadding().Calculate(flow).GetCenterDelta();
 	
 	return GetOrientation() * centerDelta;
@@ -210,7 +201,7 @@ vec<Length, 3> Compartment::GetSizeDelta() const
 		GetPadding().Calculate(flow).GetSizeDelta() +
 		GetMargin().Calculate(flow).GetSizeDelta();
 	
-	if (GetFrameVisible())
+	if (mFrame->GetSpecifiedVisible())
 		sizeDelta += GetFramePadding().Calculate(flow).GetSizeDelta() + mFrame->GetSizeDelta();
 	
 	return sizeDelta;
@@ -288,7 +279,7 @@ void Compartment::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	vec<Length, 3> totalPaddingSizeDelta = GetPadding().Calculate(GetLayoutFlow()).GetSizeDelta();
 	
-	if (GetFrameVisible())
+	if (mFrame->GetSpecifiedVisible())
 		totalPaddingSizeDelta += GetFramePadding().Calculate(GetLayoutFlow()).GetSizeDelta();
 	
 	mFrame->SetInnerSize(mInner->GetSize() + totalPaddingSizeDelta);

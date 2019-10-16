@@ -41,13 +41,7 @@ namespace Unicorn::Xr::Widgets
 
 			Widget *GetInnerWidget() const;
 
-			bool GetFrameVisible() const;
-			void SetFrameVisible(bool frameVisible);
-
 			void SetFenceHighlighted(bool highlighted);
-
-			bool GetAllowUserMovement() const;
-			void SetAllowUserMovement(bool allowUserMovement);
 
 			boost::qvm::vec<bool, 3> GetUserResizableDimensions() const;
 			void SetUserResizableDimensions(const boost::qvm::vec<bool, 3> &userResizableDimensions);
@@ -128,6 +122,9 @@ namespace Unicorn::Xr::Widgets
 
 			boost::qvm::vec<Geometry::Length, 3> GetInnerPositionDelta() const;
 			boost::qvm::vec<Geometry::Length, 3> GetSizeDelta() const;
+			
+			bool GetAllowUserMovement() const;
+			void SetAllowUserMovement(bool allowUserMovement);
 			
 			void HandleGrabStartedImpl(const std::shared_ptr<Gestures::Grab> &grab);
 			void HandleGrabEndedImpl(const std::shared_ptr<Gestures::Grab> &grab);

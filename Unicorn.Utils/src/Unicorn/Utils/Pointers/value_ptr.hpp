@@ -73,7 +73,7 @@ namespace Unicorn::Utils
 	
 	template <typename T>
 	inline value_ptr<T>::value_ptr(const value_ptr<T> &other) :
-		value_ptr(*other)
+		mPtr(other ? std::make_unique<T>(*other) : std::unique_ptr<T>(nullptr))
 	{
 	}
 	
@@ -113,7 +113,10 @@ namespace Unicorn::Utils
 	template <typename T>
 	inline value_ptr<T> &value_ptr<T>::operator =(const value_ptr<T> &rhs)
 	{
-		return (*this = *rhs);
+		if (rhs)
+			return (*this = *rhs);
+		else
+			return (*this = nullptr);
 	}
 	
 	template <typename T>

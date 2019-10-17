@@ -32,6 +32,7 @@ namespace Unicorn::Xr::Widgets
 					boost::qvm::vec<bool, 3> ProgrammerResizableDimensions;
 					bool UserMovable;
 					boost::qvm::vec<bool, 3> UserResizableDimensions;
+					Styling::StylePsuedoTagSwitch<1> StyleUserArrangeableSwitch;
 					boost::signals2::scoped_connection CompartmentPoseChangedConnection;
 					boost::signals2::scoped_connection CompartmentSizeChangedConnection;
 					boost::signals2::scoped_connection CompartmentGrabbedChangedConnection;

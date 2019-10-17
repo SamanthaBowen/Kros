@@ -5,6 +5,7 @@
 #include <utility>
 
 #include <boost/algorithm/clamp.hpp>
+#include <boost/dynamic_bitset.hpp>
 
 #include "Unicorn/Xr/Gestures/Pointing.hpp"
 #include "Unicorn/Xr/Gestures/Touch.hpp"
@@ -13,10 +14,12 @@
 
 using namespace std;
 
+using boost::dynamic_bitset;
 using boost::algorithm::clamp;
 using namespace boost::qvm;
 using namespace boost::signals2;
 
+using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
@@ -374,25 +377,17 @@ void Widget::OnEffectiveStyleChanged()
 	Entity::OnEffectiveStyleChanged();
 }
 
-StylePsuedoTagSwitch Widget::CreateStylePsuedoTagSwitch(StylePsuedoTag tag)
-{
-	if (find(mStylePsuedoTagsReserved.begin(), mStylePsuedoTagsReserved.end(), tag) != mStylePsuedoTagsReserved.end())
-		throw logic_error("Only one Switch per Entity-StylePsuedoTag pair allowed.");
-	
-	return StylePsuedoTagSwitch(this, tag);
-}
-
-bool Widget::GetStylePsuedoTagSet(Styling::StylePsuedoTag tag)
+bool Widget::GetHasStylePsuedoTag(Styling::StylePsuedoTag tag) const
 {
 	return find(mStylePsuedoTagsActive.begin(), mStylePsuedoTagsActive.end(), tag) != mStylePsuedoTagsActive.end();
 }
 
-void Widget::SetStylePsuedoTagSet(Styling::StylePsuedoTag tag, bool on)
+void Widget::SetHasStylePsuedoTag(Styling::StylePsuedoTag tag, bool hasTag)
 {
 	const auto end = mStylePsuedoTagsActive.end();
 	const auto iter = find(mStylePsuedoTagsActive.begin(), end, tag);
 	
-	if (on)
+	if (hasTag)
 	{
 		if (iter == end)
 			mStylePsuedoTagsActive.push_back(tag);
@@ -404,6 +399,37 @@ void Widget::SetStylePsuedoTagSet(Styling::StylePsuedoTag tag, bool on)
 	}
 	
 	OnEffectiveStyleChanged();
+}
+
+void Widget::SetHasStylePsuedoTags(array_view<const StylePsuedoTag> tags, unsigned long flags)
+{
+	const auto end = mStylePsuedoTagsActive.end();
+	dynamic_bitset<unsigned long> flagsBitset(tags.size(), flags);
+	
+	for (size_t i = 0; i < tags.size(); ++i)
+	{
+		const auto &tag = tags[i];
+		const auto iter = find(mStylePsuedoTagsActive.begin(), end, tag);
+		
+		if (flagsBitset.test(i))
+		{
+			if (iter == end)
+				mStylePsuedoTagsActive.push_back(tag);
+		}
+		else
+		{
+			if (iter != end)
+				mStylePsuedoTagsActive.erase(iter);
+		}
+	}
+}
+
+void Widget::GrabStylePsuedoTagSwitch(StylePsuedoTag tag)
+{
+	if (find(mStylePsuedoTagsReserved.begin(), mStylePsuedoTagsReserved.end(), tag) != mStylePsuedoTagsReserved.end())
+		throw logic_error("Only one Switch per Entity-StylePsuedoTag pair allowed.");
+	
+	mStylePsuedoTagsReserved.push_back(tag);
 }
 
 void Widget::ReleaseStylePsuedoTagSwitch(StylePsuedoTag tag)

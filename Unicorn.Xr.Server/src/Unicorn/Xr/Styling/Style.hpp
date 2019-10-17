@@ -20,6 +20,10 @@ namespace Unicorn::Xr::Styling
 		FlowStyleSpec Flows;
 		BoxingStyleSpec Boxing;
 		
+		StyleBlock();
+		StyleBlock(ColorStyleSpec colors, FlowStyleSpec flows, BoxingStyleSpec boxing);
+		StyleBlock(BoxingStyleSpec boxing);
+		
 		explicit operator Style() const;
 		
 		/* TODO: 
@@ -32,6 +36,23 @@ namespace Unicorn::Xr::Styling
 		StyleBlock Cascade(const StyleBlock &upper) const;
 		Style Compute(std::optional<std::reference_wrapper<const Style>> parent);
 	};
+	
+	inline StyleBlock::StyleBlock()
+	{
+	}
+	
+	inline StyleBlock::StyleBlock(ColorStyleSpec colors, FlowStyleSpec flows, BoxingStyleSpec boxing) :
+		Colors(colors),
+		Flows(flows),
+		Boxing(boxing)
+	{
+	}
+	
+	inline StyleBlock::StyleBlock(BoxingStyleSpec boxing) :
+		Boxing(boxing)
+	{
+		
+	}
 	
 	inline StyleBlock::operator Style() const
 	{

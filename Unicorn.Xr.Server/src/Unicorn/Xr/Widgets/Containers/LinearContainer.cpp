@@ -15,6 +15,7 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Containers::detail;
@@ -138,9 +139,19 @@ LinearContainer::LinearContainer
 ) :
 	Container(move(name)),
 	mDirection(direction),
-	mGravity(gravity)
+	mGravity(gravity),
+	mStyleDirectionSwitch
+	(
+		CreateStylePsuedoTagSwitch
+		(
+			StylePsuedoTag::DirectionHorizontal,
+			StylePsuedoTag::DirectionVertical
+		)
+	)
 {
 	mDefaultFramePaddingSource->SetInnerSource(CreateDefaultDefaultFramePaddingSource());
+	
+	UpdatePhysicalDirection();
 }
 
 LinearContainer::LinearContainer
@@ -339,6 +350,11 @@ void LinearContainer::SetDirection(Layout::Direction direction)
 	const auto oldDirection = exchange(mDirection, direction);
 	UpdatePhysicalDirection();
 	mDirectionChanged(oldDirection, direction);
+}
+
+Layout::Direction LinearContainer::GetEffectiveDirection() const
+{
+	return mDirection.GetPhysicalDirection(GetLayoutFlow());
 }
 
 Layout::LinearAlignment LinearContainer::GetGravity() const
@@ -595,6 +611,17 @@ void LinearContainer::UpdatePlacement()
 
 void LinearContainer::UpdatePhysicalDirection()
 {
+	// TODO: Bulk Set Flags
+	switch (GetEffectiveDirection().Axis)
+	{
+		case Layout::Axis::X:
+			mStyleDirectionSwitch.Set(0b01);
+			break;
+		case Layout::Axis::Y:
+			mStyleDirectionSwitch.Set(0b10);
+			break;
+	}
+	
 	for (auto &&widgetInfoPair : mWidgetInfos)
 		UpdateWidgetSize(widgetInfoPair.first);
 

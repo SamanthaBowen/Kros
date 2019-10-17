@@ -18,6 +18,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::detail::Framing;
 using namespace Unicorn::Xr::Widgets::Containers;
@@ -36,6 +37,7 @@ Container::WidgetInfo::WidgetInfo
 	ProgrammerResizableDimensions({false, false, false}),
 	UserMovable(false),
 	UserResizableDimensions({false, false, false}),
+	StyleUserArrangeableSwitch(Compartment->GetInnerWidget()->CreateStylePsuedoTagSwitch(StylePsuedoTag::UserArrangeable)),
 	CompartmentPoseChangedConnection(move(compartmentPoseChangedConnection)),
 	CompartmentSizeChangedConnection(move(compartmentSizeChangedConnection)),
 	CompartmentGrabbedChangedConnection(move(compartmentGrabbedChangedConnection)),
@@ -327,15 +329,17 @@ unique_ptr<Compartment> Container::CreateCompartment(Widget *widget)
 
 void Container::UpdateCompartment(Widget *widget, Compartment *compartment)
 {
+	auto &widgetInfo = mWidgetInfos.at(widget);
+	
 	if (mAllowUserArrangement)
 	{
-		auto &widgetInfo = mWidgetInfos.at(widget);
-
+		widgetInfo.StyleUserArrangeableSwitch.Set(true);
 		compartment->SetAllowUserMovement(widgetInfo.UserMovable);
 		compartment->SetUserResizableDimensions(widgetInfo.UserResizableDimensions);
 	}
 	else
 	{
+		widgetInfo.StyleUserArrangeableSwitch.Set(false);
 		compartment->SetAllowUserMovement(false);
 		compartment->SetUserResizableDimensions(false, false, false);
 	}

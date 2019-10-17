@@ -17,7 +17,7 @@ namespace Unicorn::Xr::Styling
 
 		// TODO: Document that some of these constructors are very similar to CSS shorthand properties.
 		
-		constexpr explicit LogicalBoxThickness
+		constexpr LogicalBoxThickness
 		(
 			Geometry::Length primaryPrevious,
 			Geometry::Length primaryNext,
@@ -25,6 +25,13 @@ namespace Unicorn::Xr::Styling
 			Geometry::Length secondaryNext,
 			Geometry::Length back,
 			Geometry::Length front
+		);
+		
+		constexpr LogicalBoxThickness
+		(
+			std::pair<Geometry::Length, Geometry::Length> primary,
+			std::pair<Geometry::Length, Geometry::Length> secondary,
+			std::pair<Geometry::Length, Geometry::Length> tertiary
 		);
 		
 		constexpr bool operator ==(const LogicalBoxThickness &rhs) const;
@@ -48,6 +55,21 @@ namespace Unicorn::Xr::Styling
 		SecondaryNext(secondaryNext),
 		Back(back),
 		Front(front)
+	{
+	}
+	
+	inline constexpr LogicalBoxThickness::LogicalBoxThickness
+	(
+		std::pair<Geometry::Length, Geometry::Length> primary,
+		std::pair<Geometry::Length, Geometry::Length> secondary,
+		std::pair<Geometry::Length, Geometry::Length> tertiary
+	) :
+		PrimaryPrevious(primary.first),
+		PrimaryNext(primary.second),
+		SecondaryPrevious(secondary.first),
+		SecondaryNext(secondary.second),
+		Back(tertiary.first),
+		Front(tertiary.second)
 	{
 	}
 	

@@ -3,13 +3,25 @@
 #include "Unicorn/Xr/Reference/Metric.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 
+#include "Unicorn/Xr/Widgets/Containers/FreeformContainer.hpp"
+#include "Unicorn/Xr/Widgets/Containers/LinearContainer.hpp"
+#include "Unicorn/Xr/Widgets/Containers/Grid2dContainer.hpp"
+#include "Unicorn/Xr/Widgets/Containers/Grid3dContainer.hpp"
+
 using namespace std;
 using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 
+using namespace Unicorn::Xr::Widgets::Containers;
+
 unordered_map<type_index, bool (*)(const Widget *)> StyleSelector::sIsFunctions;
+
+StyleSelector::StyleSelector(StylePsuedoTag tag) :
+	mPsuedoTags({ tag })
+{
+}
 
 StyleSelector::StyleSelector(type_index type) :
 	mTypes({ type })
@@ -20,9 +32,11 @@ StyleSelector StyleSelector::operator &(const StyleSelector &rhs) const&
 {
 	StyleSelector result;
 	
-	result.mContainerSelector = mContainerSelector ? (rhs.mContainerSelector ? (*mContainerSelector & *rhs.mContainerSelector) : mContainerSelector) : rhs.mContainerSelector;
+	result.mPsuedoTags.insert(mPsuedoTags.begin(), mPsuedoTags.end());
+	result.mPsuedoTags.insert(rhs.mPsuedoTags.begin(), rhs.mPsuedoTags.end());
 	result.mTypes.insert(mTypes.begin(), mTypes.end());
 	result.mTypes.insert(rhs.mTypes.begin(), rhs.mTypes.end());
+	result.mContainerSelector = mContainerSelector ? (rhs.mContainerSelector ? (*mContainerSelector & *rhs.mContainerSelector) : mContainerSelector) : rhs.mContainerSelector;
 	
 	return result;
 }
@@ -30,6 +44,14 @@ StyleSelector StyleSelector::operator &(const StyleSelector &rhs) const&
 StyleSelector StyleSelector::operator &(StyleSelector &&rhs) &&
 {
 	StyleSelector result;
+	
+	result.mPsuedoTags = move(mPsuedoTags);
+	result.mPsuedoTags.insert(rhs.mPsuedoTags.begin(), rhs.mPsuedoTags.end());
+	rhs.mPsuedoTags.clear();
+	
+	result.mTypes = move(mTypes);
+	result.mTypes.insert(rhs.mTypes.begin(), rhs.mTypes.end());
+	rhs.mTypes.clear();
 	
 	if (mContainerSelector and rhs.mContainerSelector)
 	{
@@ -42,23 +64,22 @@ StyleSelector StyleSelector::operator &(StyleSelector &&rhs) &&
 	else if (rhs.mContainerSelector)
 		result.mContainerSelector = move(rhs.mContainerSelector);
 	
-	result.mTypes = move(mTypes);
-	result.mTypes.insert(rhs.mTypes.begin(), rhs.mTypes.end());
-	rhs.mTypes.clear();
-	
 	return result;
 }
 
 bool StyleSelector::Selects(const Widget *widget) const
 {
-	if (mContainerSelector and !mContainerSelector->Selects(widget))
-		return false;
+	for (const auto tag : mPsuedoTags)
+		widget->GetHasStylePsuedoTag(tag);
 	
 	for (const auto type : mTypes)
 	{
 		if (!sIsFunctions.at(type)(widget))
 			return false;
 	}
+	
+	if (mContainerSelector and !mContainerSelector->Selects(widget))
+		return false;
 	
 	return true;
 }
@@ -96,8 +117,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						BoxingStyleSpec
 						{
 							BoxThickness { { 0.0625*cm, 0.0625*cm }, { 0.0625*cm, 0.0625*cm }, { 0*cm, 0*cm } },	// Margin
-							BoxThickness { 0*cm },														// Padding
-							PhongMaterialSpec															// Frame Material
+							BoxThickness { 0*cm },																	// Padding
+							PhongMaterialSpec																		// Frame Material
 							(
 								Colora(0, 0, 0, 1),														// Emmissive Color
 								ColoraSpecReferenceComputation(ColoraSpecReference::Background, 1.0),	// Ambient Color
@@ -105,6 +126,72 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 								Colora(1, 1, 1, 1),														// Specular Color
 								64.0																	// Specular Shininess
 							)
+						}
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<FreeformContainer>().GetAsContainerSelector() & StylePsuedoTag::UserArrangeable,
+					StyleBlock
+					{
+						BoxingStyleSpec
+						{
+							BoxThicknessSpec::Unspecified,													// Margin
+							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
+							MaterialSpec::Unspecified														// Frame Material
+						}
+					}
+				)
+				.AddBlock
+				(
+					(StyleSelector::GetTypeSelector<LinearContainer>() & StylePsuedoTag::DirectionHorizontal).GetAsContainerSelector() & StylePsuedoTag::UserArrangeable,
+					StyleBlock
+					{
+						BoxingStyleSpec
+						{
+							BoxThicknessSpec::Unspecified,													// Margin
+							LogicalBoxThickness { { 2*cm, 0*cm }, { 0*cm, 0*cm }, { 0.0625*cm, 0*cm } },	// Padding
+							MaterialSpec::Unspecified														// Frame Material
+						}
+					}
+				)
+				.AddBlock
+				(
+					(StyleSelector::GetTypeSelector<LinearContainer>() & StylePsuedoTag::DirectionVertical).GetAsContainerSelector() & StylePsuedoTag::UserArrangeable,
+					StyleBlock
+					{
+						BoxingStyleSpec
+						{
+							BoxThicknessSpec::Unspecified,													// Margin
+							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
+							MaterialSpec::Unspecified														// Frame Material
+						}
+					}
+				)
+				// TODO: Selector |
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<Grid2dContainer>().GetAsContainerSelector() & StylePsuedoTag::UserArrangeable,
+					StyleBlock
+					{
+						BoxingStyleSpec
+						{
+							BoxThicknessSpec::Unspecified,													// Margin
+							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
+							MaterialSpec::Unspecified														// Frame Material
+						}
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<Grid3dContainer>().GetAsContainerSelector() & StylePsuedoTag::UserArrangeable,
+					StyleBlock
+					{
+						BoxingStyleSpec
+						{
+							BoxThicknessSpec::Unspecified,													// Margin
+							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
+							MaterialSpec::Unspecified														// Frame Material
 						}
 					}
 				)

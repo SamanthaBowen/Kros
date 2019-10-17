@@ -9,6 +9,7 @@
 #include <Unicorn/Utils/Pointers/value_ptr.hpp>
 
 #include "Style.hpp"
+#include "StylePsuedoTag.hpp"
 
 namespace Unicorn::Xr::Widgets
 {
@@ -21,11 +22,13 @@ namespace Unicorn::Xr::Styling
 	{
 		public:
 			static StyleSelector GetUniversalSelector();
+			static StyleSelector GetPsuedoTagSelector(StylePsuedoTag tag);
 			
 			template <typename T>
 			static StyleSelector GetTypeSelector();
 			
 			StyleSelector() = default;
+			StyleSelector(StylePsuedoTag type);
 			
 			bool operator ==(const StyleSelector &rhs) const;
 			bool operator !=(const StyleSelector &rhs) const;
@@ -45,8 +48,9 @@ namespace Unicorn::Xr::Styling
 		private:
 			static std::unordered_map<std::type_index, bool (*)(const Widgets::Widget *)> sIsFunctions;
 			
-			Utils::value_ptr<StyleSelector> mContainerSelector;
+			std::unordered_set<StylePsuedoTag> mPsuedoTags;
 			std::unordered_set<std::type_index> mTypes;
+			Utils::value_ptr<StyleSelector> mContainerSelector;
 			
 			StyleSelector(std::type_index type);
 	};
@@ -56,13 +60,18 @@ namespace Unicorn::Xr::Styling
 		return StyleSelector();
 	}
 	
+	inline StyleSelector StyleSelector::GetPsuedoTagSelector(StylePsuedoTag tag)
+	{
+		return StyleSelector(tag);
+	}
+	
 	template <typename T>
 	inline StyleSelector StyleSelector::GetTypeSelector()
 	{
 		std::type_index type = typeid(T);
 		
 		if (sIsFunctions.count(type) <= 0)
-			sIsFunctions.emplace(type, [](const Widgets::Widget *w) { return dynamic_cast<const T *>(w); });
+			sIsFunctions.emplace(type, [](const Widgets::Widget *w) -> bool { return dynamic_cast<const T *>(w); });
 		
 		return StyleSelector(type);
 	}
@@ -70,8 +79,9 @@ namespace Unicorn::Xr::Styling
 	inline bool StyleSelector::operator ==(const StyleSelector &rhs) const
 	{
 		return
-			(mContainerSelector == rhs.mContainerSelector) and
-			std::equal(mTypes.begin(), mTypes.end(), rhs.mTypes.begin(), rhs.mTypes.end());
+			std::equal(mPsuedoTags.begin(), mPsuedoTags.end(), rhs.mPsuedoTags.begin(), rhs.mPsuedoTags.end()) and
+			std::equal(mTypes.begin(), mTypes.end(), rhs.mTypes.begin(), rhs.mTypes.end()) and
+			(mContainerSelector == rhs.mContainerSelector);
 	}
 	
 	inline bool StyleSelector::operator !=(const StyleSelector &rhs) const
@@ -81,34 +91,39 @@ namespace Unicorn::Xr::Styling
 	
 	inline int StyleSelector::compare(const StyleSelector &rhs) const
 	{
-		int typesOrdering;
+		// Psuedo Tags have the highest specificity.
+		// TODO: Use mPsuedoTags.size() <=> rhs.mPsuedoTags.size()
+		if (mPsuedoTags.size() < rhs.mPsuedoTags.size())
+			return -1;
+		else if (mPsuedoTags.size() > rhs.mPsuedoTags.size())
+			return 1;
+		else
+		{
+			if (std::lexicographical_compare(mPsuedoTags.begin(), mPsuedoTags.end(), rhs.mPsuedoTags.begin(), rhs.mPsuedoTags.end()))
+				return -1;
+			else if (std::lexicographical_compare(rhs.mPsuedoTags.begin(), rhs.mPsuedoTags.end(), mPsuedoTags.begin(), mPsuedoTags.end()))
+				return 1;
+		}
 		
+		// Types have the second highest specificity.
 		// TODO: Use mTypes.size() <=> rhs.mTypes.size()
-		if (mTypes.size() == rhs.mTypes.size())
+		if (mTypes.size() < rhs.mTypes.size())
+			return -1;
+		else if (mTypes.size() > rhs.mTypes.size())
+			return 1;
+		else
 		{
 			if (std::lexicographical_compare(mTypes.begin(), mTypes.end(), rhs.mTypes.begin(), rhs.mTypes.end()))
-				typesOrdering = -1;
+				return -1;
 			else if (std::lexicographical_compare(rhs.mTypes.begin(), rhs.mTypes.end(), mTypes.begin(), mTypes.end()))
-				typesOrdering = 1;
-			else
-				typesOrdering = 0;
+				return 1;
 		}
-		else if (mTypes.size() < rhs.mTypes.size())
-			typesOrdering = -1;
-		else
-			typesOrdering = 1;
 		
-		if (typesOrdering != 0)
-			return typesOrdering;
-		else
-		{
-			const auto containerSelectorOrdering = 
-				mContainerSelector ?
-					(rhs.mContainerSelector ? mContainerSelector->compare(*rhs.mContainerSelector) : 1) :
-					(rhs.mContainerSelector ? -1 : 0);
-			
-			return containerSelectorOrdering;
-		}
+		// Container Selectors have the lowest specificity.
+		return
+			mContainerSelector ?
+				(rhs.mContainerSelector ? mContainerSelector->compare(*rhs.mContainerSelector) : 1) :
+				(rhs.mContainerSelector ? -1 : 0);
 	}
 	
 	inline bool StyleSelector::operator <(const StyleSelector &rhs) const
@@ -118,7 +133,7 @@ namespace Unicorn::Xr::Styling
 	
 	inline size_t StyleSelector::hash_code() const
 	{
-		return Utils::combined_hash(mContainerSelector, Utils::wrap_collection_to_hash(mTypes));
+		return Utils::combined_hash(Utils::wrap_collection_to_hash(mPsuedoTags), Utils::wrap_collection_to_hash(mTypes), mContainerSelector);
 	}
 	
 	inline StyleSelector StyleSelector::GetAsContainerSelector() const

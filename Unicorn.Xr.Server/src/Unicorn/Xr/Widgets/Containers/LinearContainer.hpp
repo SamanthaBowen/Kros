@@ -111,6 +111,7 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			Layout::Direction GetDirection() const;
 			void SetDirection(Layout::Direction direction);
+			Layout::Direction GetEffectiveDirection() const;
 			
 			template <typename Func>
 			boost::signals2::connection AddDirectionChangedHandler(Func &&func) { return mDirectionChanged.connect(func); }
@@ -148,6 +149,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			Layout::Direction mDirection;
 			boost::signals2::signal<void (Layout::Direction, Layout::Direction)> mDirectionChanged;
 			Layout::LinearAlignment mGravity;
+			Styling::StylePsuedoTagSwitch<2> mStyleDirectionSwitch;
 
 			void AddWidgetImpl(Widget *widget, const Layout::Alignment &alignment);
 			void AddWidgetImpl(Widget *widget, size_t index, const Layout::Alignment &alignment);

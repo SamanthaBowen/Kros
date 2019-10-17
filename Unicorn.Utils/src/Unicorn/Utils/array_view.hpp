@@ -1,6 +1,8 @@
 #ifndef Unicorn_Utils_array_view_hpp
 #define Unicorn_Utils_array_view_hpp
 
+#include <array>
+
 #include "array_proxy.hpp"
 
 namespace Unicorn::Utils
@@ -17,9 +19,12 @@ namespace Unicorn::Utils
 		public:
 			constexpr array_view(const T *data, size_t size);
 			constexpr array_view(const T (&data)[], size_t size);
-
+			
 			template <size_t L>
 			constexpr array_view(const T (&data)[L]);
+
+			template <size_t L>
+			constexpr array_view(const std::array<T, L> &data);
 
 			template <typename U>
 			constexpr array_view(const array_proxy<U> &obj);
@@ -41,6 +46,13 @@ namespace Unicorn::Utils
 	template <size_t L>
 	constexpr array_view<T>::array_view(const T (&data)[L]) :
 		array_proxy<const T>(data)
+	{
+	}
+
+	template <typename T>
+	template <size_t L>
+	constexpr array_view<T>::array_view(const std::array<T, L> &data) :
+		array_proxy<const T>(data.data(), data.size())
 	{
 	}
 

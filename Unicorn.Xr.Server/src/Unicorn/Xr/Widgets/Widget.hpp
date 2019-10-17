@@ -9,6 +9,8 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/signals2/signal.hpp>
 
+#include <Unicorn/Utils/array_view.hpp>
+
 #include "Unicorn/Xr/SizeConstraints.hpp"
 #include "Unicorn/Xr/Entity.hpp"
 #include "Unicorn/Xr/detail/Parts/WireCube.hpp"
@@ -42,7 +44,8 @@ namespace Unicorn::Xr
 		{
 			friend Compartment;
 			friend Containers::Container;
-			friend Styling::StylePsuedoTagSwitch;
+			
+			friend Styling::detail::StylePsuedoTagSwitchBase;
 
 			public:
 				Widget();
@@ -107,6 +110,7 @@ namespace Unicorn::Xr
 				virtual std::shared_ptr<Styling::Stylesheet> GetSpecifiedStylesheet() const override final;
 				void SetSpecifiedStylesheet(std::shared_ptr<Styling::Stylesheet> stylesheet);
 				virtual Styling::Style GetEffectiveStyle() const override final;
+				bool GetHasStylePsuedoTag(Styling::StylePsuedoTag tag) const;
 
 				template <typename Func>
 				boost::signals2::connection AddSizeConstraintsChangedHandler(Func &&func) { return mSizeConstraintsChanged.connect(func); }
@@ -156,7 +160,8 @@ namespace Unicorn::Xr
 				void SetPreferredSize(const boost::qvm::vec<Geometry::Length, 3> &preferredSize);
 				void SetPreferredSize(Geometry::Length preferredWidth, Geometry::Length preferredHeight, Geometry::Length preferredDepth);
 
-				Styling::StylePsuedoTagSwitch CreateStylePsuedoTagSwitch(Styling::StylePsuedoTag tag);
+				template <typename... Tags>
+				Styling::StylePsuedoTagSwitch<sizeof...(Tags)> CreateStylePsuedoTagSwitch(Tags &&... tags);
 
 				bool GetIsBeingTouched() const;
 				bool GetIsBeingGrabbed() const;
@@ -245,9 +250,16 @@ namespace Unicorn::Xr
 				void UpdateAutoSize();
 				
 				virtual void CacheEffectiveStyle() override final;
-				bool GetStylePsuedoTagSet(Styling::StylePsuedoTag tag);
-				void SetStylePsuedoTagSet(Styling::StylePsuedoTag tag, bool on);
+				void SetHasStylePsuedoTag(Styling::StylePsuedoTag tag, bool hasTag);
+				void GrabStylePsuedoTagSwitch(Styling::StylePsuedoTag tag);
 				void ReleaseStylePsuedoTagSwitch(Styling::StylePsuedoTag tag);
+				
+				void GrabStylePsuedoTagSwitches();
+				
+				template <typename Arg0, typename... ArgsR>
+				void GrabStylePsuedoTagSwitches(Arg0 && arg0, ArgsR &&... argsR);
+				
+				void SetHasStylePsuedoTags(Utils::array_view<const Styling::StylePsuedoTag> tags, unsigned long flags);
 
 				void OnStylesheetChanged(const std::shared_ptr<Styling::Stylesheet> &oldStylesheet, const std::shared_ptr<Styling::Stylesheet> &newStylesheet);
 				virtual void OnEffectiveStyleChanged() override final;
@@ -338,6 +350,26 @@ namespace Unicorn::Xr
 		inline void Widget::SetPreferredSize(Geometry::Length preferredWidth, Geometry::Length preferredHeight, Geometry::Length preferredDepth)
 		{
 			SetPreferredSize({ preferredWidth, preferredHeight, preferredDepth });
+		}
+		
+		template <typename... Tags>
+		inline Styling::StylePsuedoTagSwitch<sizeof...(Tags)> Widget::CreateStylePsuedoTagSwitch(Tags &&... tags)
+		{
+			GrabStylePsuedoTagSwitches(tags...);
+			
+			return Styling::StylePsuedoTagSwitch<sizeof...(Tags)>(this, std::forward<Tags>(tags)...);
+		}
+		
+		
+		inline void Widget::GrabStylePsuedoTagSwitches()
+		{
+		}
+		
+		template <typename Arg0, typename... ArgsR>
+		inline void Widget::GrabStylePsuedoTagSwitches(Arg0 && arg0, ArgsR &&... argsR)
+		{
+			GrabStylePsuedoTagSwitch(std::forward<Arg0>(arg0));
+			GrabStylePsuedoTagSwitches(std::forward<ArgsR>(argsR)...);
 		}
 		
 		inline void Widget::SetGestureBoundingBox

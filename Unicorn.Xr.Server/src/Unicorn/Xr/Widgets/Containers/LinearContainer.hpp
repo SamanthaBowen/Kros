@@ -13,6 +13,8 @@
 #include "Unicorn/Xr/Layout/Direction.hpp"
 #include "Unicorn/Xr/Layout/LinearAlignment.hpp"
 
+#include "Unicorn/Xr/Styling/DirectionSpec.hpp"
+
 #include "Container.hpp"
 
 namespace Unicorn::Xr::Widgets::Containers
@@ -109,18 +111,15 @@ namespace Unicorn::Xr::Widgets::Containers
 			AcrossSizeMode GetWidgetAcrossSizeMode(Widget *widget) const;
 			void SetWidgetAcrossSizeMode(Widget *widget, AcrossSizeMode acrossSizeMode);
 
-			Layout::Direction GetDirection() const;
-			void SetDirection(Layout::Direction direction);
-			Layout::Direction GetEffectiveDirection() const;
-			
-			template <typename Func>
-			boost::signals2::connection AddDirectionChangedHandler(Func &&func) { return mDirectionChanged.connect(func); }
+			Styling::DirectionSpec GetSpecifiedDirection() const;
+			void SetSpecifiedDirection(Styling::DirectionSpec direction);
+			Styling::Direction GetEffectiveDirection() const;
 			
 			Layout::LinearAlignment GetGravity() const;
 			void SetGravity(Layout::LinearAlignment gravity);
 		protected:
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
-			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
 			struct WidgetInfo
 			{
@@ -146,8 +145,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			// No container is good for arbitrary inserts, so might as well get blazing fast traversal.
 			std::vector<Widget*> mWidgetsIndexed;
 
-			Layout::Direction mDirection;
-			boost::signals2::signal<void (Layout::Direction, Layout::Direction)> mDirectionChanged;
+			Styling::DirectionSpec mDirectionSpecified;
 			Layout::LinearAlignment mGravity;
 			Styling::StylePsuedoTagSwitch<2> mStyleDirectionSwitch;
 
@@ -180,7 +178,7 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			void UpdatePlacement();
 
-			void UpdatePhysicalDirection();
+			void UpdateEffectiveDirection();
 			void UpdateWidgetReleasedSize(Widget *widget, const Geometry::Size &widgetSize);
 			void UpdateAlongMaximizedWidgets();
 			void UpdateSizeConstraints();

@@ -5,6 +5,8 @@
 #include "LinearDirection.hpp"
 #include "Orientation.hpp"
 
+#include "Unicorn/Xr/Styling/Flow.hpp"
+
 namespace Unicorn::Xr::Layout
 {
 	class Direction;
@@ -61,6 +63,8 @@ namespace Unicorn::Xr::Layout
 			LinearDirection PrimaryLinearDirection;		//!< The direction that a line of content is placed.
 			LinearDirection SecondaryLinearDirection;	//!< The direction that lines of content is placed.
 
+			Flow(const Styling::Flow &stylingFlow);
+			
 			constexpr Flow
 			(
 				Layout::Orientation orientation,
@@ -96,6 +100,39 @@ namespace Unicorn::Xr::Layout
 			auto Ss(V &&v) const -> decltype(X(std::forward<V>(v)));
 	};
 
+	inline Flow::Flow(const Styling::Flow &stylingFlow)
+	{
+		switch (stylingFlow.Orientation)
+		{
+			case Styling::Orientation::Horizontal:
+				Orientation = Layout::Orientation::Horizontal;
+				break;
+			case Styling::Orientation::Vertical:
+				Orientation = Layout::Orientation::Vertical;
+				break;
+		}
+		
+		switch (stylingFlow.PrimaryLinearDirection)
+		{
+			case Styling::LinearDirection::Negative:
+				PrimaryLinearDirection = Layout::LinearDirection::Decreasing;
+				break;
+			case Styling::LinearDirection::Positive:
+				PrimaryLinearDirection = Layout::LinearDirection::Increasing;
+				break;
+		}
+		
+		switch (stylingFlow.SecondaryLinearDirection)
+		{
+			case Styling::LinearDirection::Negative:
+				SecondaryLinearDirection = Layout::LinearDirection::Decreasing;
+				break;
+			case Styling::LinearDirection::Positive:
+				SecondaryLinearDirection = Layout::LinearDirection::Increasing;
+				break;
+		}
+	}
+	
 	inline constexpr Flow::Flow
 	(
 		Layout::Orientation orientation,

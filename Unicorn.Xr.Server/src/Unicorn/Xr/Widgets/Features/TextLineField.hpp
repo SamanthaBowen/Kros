@@ -32,7 +32,7 @@ namespace Unicorn::Xr::Widgets::Features
 				Layout::Direction direction, Input::TextUnit unit
 			) override;
 		protected:
-			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 			
 			// HACK: Overriding this this a hack. TextLineField is subsitute TextField's UpdateSizeSpecs function with its own.
 			virtual void HandlePreferredSizeChanged(const Geometry::Size &oldPreferredSize, const Geometry::Size &newPreferredSize) override;

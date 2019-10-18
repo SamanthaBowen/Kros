@@ -23,6 +23,7 @@ using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::detail;
 using namespace Unicorn::Xr::Widgets::Containers;
@@ -145,7 +146,7 @@ void ButtonBase::SetMaxMaxTravel(Length maxMaxTravel)
 	UpdateSizeConstraints();
 }
 
-void ButtonBase::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
+void ButtonBase::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateSizeConstraints();
 }
@@ -172,7 +173,7 @@ void ButtonBase::HandleThemeChanged()
 	UpdateParts(true);
 	UpdateSizeConstraints();
 	
-	const auto slotMaterial = GetTheme()->GetMaterial(Material::Translucent);
+	const auto slotMaterial = GetTheme()->GetMaterial(Xr::detail::Material::Translucent);
 	
 	mPlaneTop->SetMaterial(slotMaterial);
 	mPlaneLeft->SetMaterial(slotMaterial);

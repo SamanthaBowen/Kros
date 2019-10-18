@@ -40,7 +40,7 @@ namespace Unicorn::Xr::Widgets
 			template <typename Func>
 			boost::signals2::connection AddReleasedHandler(Func &&func) { return mReleased.connect(func); }
 		protected:
-			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 			virtual void HandleTravelRatioChanged(double oldTravelRatio, double newTravelRatio);
 			virtual void HandlePressed();
 			virtual void HandleReleased();

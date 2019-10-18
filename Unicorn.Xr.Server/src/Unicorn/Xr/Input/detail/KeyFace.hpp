@@ -40,7 +40,7 @@ namespace Unicorn::Xr::Input::detail
 			);
 
 			virtual void HandleThemeChanged() override;
-			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 
 			virtual void HandleSizeChanged
 			(

@@ -3,7 +3,7 @@
 
 #include "Container.hpp"
 
-#include "Unicorn/Xr/Layout/Direction.hpp"
+#include "Unicorn/Xr/Styling/DirectionSpec.hpp"
 
 namespace Unicorn::Xr::Widgets::Containers
 {
@@ -21,12 +21,12 @@ namespace Unicorn::Xr::Widgets::Containers
 			BookContainer
 			(
 				Utils::Text::utf8 name,
-				Layout::Direction direction = Layout::Direction::Next
+				Styling::DirectionSpec direction = Styling::DirectionSpec::Next
 			);
 
 			BookContainer
 			(
-				Layout::Direction direction = Layout::Direction::Next
+				Styling::DirectionSpec direction = Styling::DirectionSpec::Next
 			);
 
 			Widget *AddWidget(Widget *widget);
@@ -55,8 +55,10 @@ namespace Unicorn::Xr::Widgets::Containers
 			size_t GetTopPagesCount() const;
 			void SetTopPagesCount(size_t count);
 
-			Layout::Direction GetDirection() const;
-			void SetDirection(Layout::Direction direction);
+			Styling::DirectionSpec GetSpecifiedDirection() const;
+			void SetSpecifiedDirection(Styling::DirectionSpec direction);
+			
+			Styling::Direction GetEffectiveDirection() const;
 
 			template <typename H>
 			boost::signals2::connection AddTopPagesRangeChangedHandler(H &&handler)
@@ -64,7 +66,7 @@ namespace Unicorn::Xr::Widgets::Containers
 				return mTopPagesRangeChanged.connect(std::forward<H>(handler));
 			}
 		protected:
-			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 		private:
 			struct WidgetInfo
@@ -94,7 +96,7 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			std::pair<ssize_t, ssize_t> mTopPagesRange;
 
-			Layout::Direction mDirection;
+			Styling::DirectionSpec mDirectionSpecified;
 
 			template <typename WPtr>
 			void AddWidgetImpl(WPtr widget);
@@ -112,7 +114,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			size_t GetIndexFromPosition(const boost::qvm::vec<Geometry::Length, 3> &position) const;
 			void UpdatePlacement();
 
-			void UpdatePhysicalDirection();
+			void UpdateEffectiveDirection();
 			void UpdateSizeConstraints();
 			void UpdateWidgetRules(Widget *widget);
 			void UpdateWidgetSize(Widget *widget);

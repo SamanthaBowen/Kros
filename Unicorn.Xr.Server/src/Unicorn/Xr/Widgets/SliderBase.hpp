@@ -153,7 +153,7 @@ namespace Unicorn::Xr::Widgets
 			double GetMaximumNocrash() const;
 
 			// Physical Properties Changed
-			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleThemeChanged() override;
 

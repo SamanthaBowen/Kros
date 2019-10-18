@@ -26,6 +26,7 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Widgets::Features::detail;
 
@@ -330,20 +331,19 @@ void BasicTextFeature::SetCharacterHeight(Length characterHeight)
 	mCharacterHeightSource.SetValue(characterHeight);
 }
 
-Layout::Flow BasicTextFeature::GetSpecifiedTextFlow() const
+FlowSpec BasicTextFeature::GetSpecifiedTextFlow() const
 {
 	return mTextFlowSpecifiedSource.GetValue();
 }
 
-Layout::Flow BasicTextFeature::GetEffectiveTextFlow() const
-{
-	// TODO: Calcuate.
-	return GetSpecifiedTextFlow();
-}
-
-void BasicTextFeature::SetSpecifiedTextFlow(const Layout::Flow &textFlow)
+void BasicTextFeature::SetSpecifiedTextFlow(const FlowSpec &textFlow)
 {
 	mTextFlowSpecifiedSource.SetValue(textFlow);
+}
+
+Flow BasicTextFeature::GetEffectiveTextFlow() const
+{
+	return GetSpecifiedTextFlow().Compute(GetEffectiveStyle().Flows);
 }
 
 BasicTextFeature::OverflowMode BasicTextFeature::GetOverflowMode() const
@@ -373,11 +373,11 @@ void BasicTextFeature::HandleSizeChanged(const Size &oldSize, const Size &newSiz
 	}
 }
 
-void BasicTextFeature::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
+void BasicTextFeature::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	const auto specifiedTextFlow = GetSpecifiedTextFlow();
 	
-	OnEffectiveTextFlowChanged(specifiedTextFlow.GetEffectiveFlow(oldFlow), specifiedTextFlow.GetEffectiveFlow(newFlow));
+	OnEffectiveTextFlowChanged(specifiedTextFlow.Compute(oldStyle.Flows), specifiedTextFlow.Compute(newStyle.Flows));
 }
 
 void BasicTextFeature::HandleThemeChanged()
@@ -476,12 +476,14 @@ locked_ptr<MovableText> BasicTextFeature::GetOgreText()
 	return locked_ptr(GetSceneNode(), mOgreText.get());
 }
 
-void BasicTextFeature::OnSpecifiedTextFlowChanged(const Layout::Flow &oldTextFlow, const Layout::Flow &newTextFlow)
+void BasicTextFeature::OnSpecifiedTextFlowChanged(const FlowSpec &oldTextFlow, const FlowSpec &newTextFlow)
 {
-	OnEffectiveTextFlowChanged(oldTextFlow.GetEffectiveFlow(GetLayoutFlow()), newTextFlow.GetEffectiveFlow(GetLayoutFlow()));
+	const auto &flows = GetEffectiveStyle().Flows;
+	
+	OnEffectiveTextFlowChanged(oldTextFlow.Compute(flows), newTextFlow.Compute(flows));
 }
 
-void BasicTextFeature::OnEffectiveTextFlowChanged(const Layout::Flow &oldTextFlow, const Layout::Flow &newTextFlow)
+void BasicTextFeature::OnEffectiveTextFlowChanged(const Flow &oldTextFlow, const Flow &newTextFlow)
 {
 	// TODO: Set Direction in MovableText.
 	UpdateAlignmentAll();

@@ -131,7 +131,7 @@ namespace Unicorn::Xr::Widgets
 
 			virtual void HandleThemeChanged() override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
-			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldLayoutFlow, const Layout::Flow &newLayoutFlow) override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 
 			void HandleInnerPoseChanged(const Pose &newInnerPose);
 			void HandleInnerSizeChanged();

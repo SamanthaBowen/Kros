@@ -9,6 +9,7 @@ using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::detail;
 
 SliderTrackSegment::SliderTrackSegment(Layout::Axis axis) :
@@ -59,7 +60,7 @@ void SliderTrackSegment::HandleThemeChanged()
 	mEdge1->SetMaterial(translucentMaterial);
 }
 
-void SliderTrackSegment::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
+void SliderTrackSegment::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	// Z-Axis Segments Depend on Flow
 	UpdateParts();

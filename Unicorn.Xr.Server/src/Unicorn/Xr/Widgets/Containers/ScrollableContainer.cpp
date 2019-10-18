@@ -14,6 +14,7 @@ using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -408,10 +409,10 @@ vec<Length, 3> ScrollableContainer::GetScrollContentSize() const
 
 void ScrollableContainer::HandleThemeChanged()
 {
-	mScrollWindowBox->SetMaterial(GetTheme()->GetMaterial(Material::Translucent));
+	mScrollWindowBox->SetMaterial(GetTheme()->GetMaterial(Xr::detail::Material::Translucent));
 }
 
-void ScrollableContainer::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
+void ScrollableContainer::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateScrollWindowAndScrollBars();
 }
@@ -564,23 +565,21 @@ bool ScrollableContainer::GetIsScrollBarVisible(ScrollBarVisibility visibility)
 
 void ScrollableContainer::UpdateScrollWindowAndScrollBars()
 {
-	const auto flow = GetLayoutFlow();
+	const auto flow = GetEffectiveFlow();
 	bool hasX;
 	bool hasY;
 	const bool hasZ = GetIsScrollBarVisible<Zdim>(mScrollBarTVisibility);
 
 	switch (flow.Orientation)
 	{
-		case Layout::Orientation::Horizontal:
+		case Orientation::Horizontal:
 			hasX = GetIsScrollBarVisible<Xdim>(mScrollBarPVisibility);
 			hasY = GetIsScrollBarVisible<Ydim>(mScrollBarSVisibility);
 			break;
-		case Layout::Orientation::Vertical:
+		case Orientation::Vertical:
 			hasX = GetIsScrollBarVisible<Xdim>(mScrollBarSVisibility);
 			hasY = GetIsScrollBarVisible<Ydim>(mScrollBarPVisibility);
 			break;
-		case Layout::Orientation::Auto:
-			throw logic_error("Internal Unicorn Error: Calculated Flow with Auto Orientation");
 	}
 
 	if (hasX)
@@ -599,8 +598,8 @@ void ScrollableContainer::UpdateScrollWindowAndScrollBars()
 		RemoveChild(mScrollBarZ);
 
 	const auto size = GetSize();
-	const auto horLinearDir = flow.GetHorizontalDirection();
-	const auto verLinearDir = flow.GetVerticalDirection();
+	const auto horLinearDir = flow.GetHorizontalLinearDirection();
+	const auto verLinearDir = flow.GetVerticalLinearDirection();
 
 	if (hasX)
 		mScrollBarX->SetSize(mScrollBarX->GetPreferredSize());

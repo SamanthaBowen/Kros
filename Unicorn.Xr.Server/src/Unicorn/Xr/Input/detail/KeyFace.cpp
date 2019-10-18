@@ -14,6 +14,7 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::detail;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -65,7 +66,7 @@ void KeyFace::HandleThemeChanged()
 	SetSizeConstraints(sizeConstraints);
 }
 
-void KeyFace::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
+void KeyFace::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateLabelArrangement();
 }
@@ -125,9 +126,13 @@ void KeyFace::UpdateLabelArrangement()
 			mLabel0->SetCharacterHeight(0.75*cm);
 
 			const auto sizeHalf = 0.5*GetSize();
-			const auto flow = GetLayoutFlow();
-			const auto secDir = flow.GetSecondaryPhysicalDirection().GetUnitVec();
-			const auto priDir = flow.GetPrimaryPhysicalDirection().GetUnitVec();
+			
+			const auto flow = GetEffectiveFlow();
+			const auto priDir = flow.GetPrimaryDirection();
+			const auto priDirVec = priDir.GetUnitVec();
+			const auto secDir = flow.GetSecondaryDirection();
+			const auto secDirVec = secDir.GetUnitVec();
+			
 			const auto off0 = sizeHalf - 0.5*mLabel0->GetSize();
 			const auto off1 = sizeHalf - 0.5*mLabel1->GetSize();
 
@@ -139,15 +144,15 @@ void KeyFace::UpdateLabelArrangement()
 
 				const auto off2 = sizeHalf - 0.5*mLabel2->GetSize();
 
-				mLabel0->SetPose(Pose((-flow.Pd(off0) * priDir) + (-flow.Sd(off0) * secDir)));
-				mLabel1->SetPose(Pose((-flow.Pd(off1) * priDir) + (flow.Sd(off1) * secDir)));
-				mLabel2->SetPose(Pose((flow.Pd(off2) * priDir) + (-flow.Sd(off2) * secDir)));
+				mLabel0->SetPose(Pose((-priDir.dot(off0) * priDirVec) + (-secDir.dot(off0) * secDirVec)));
+				mLabel1->SetPose(Pose((-priDir.dot(off1) * priDirVec) + (secDir.dot(off1) * secDirVec)));
+				mLabel2->SetPose(Pose((priDir.dot(off2) * priDirVec) + (-secDir.dot(off2) * secDirVec)));
 
 				if(mLabel3)
 				{
 					const auto off3 = sizeHalf - 0.5*mLabel3->GetSize();
 
-					mLabel3->SetPose(Pose((flow.Pd(off3) * priDir) + (flow.Sd(off3) * secDir)));
+					mLabel3->SetPose(Pose((priDir.dot(off3) * priDirVec) + (secDir.dot(off3) * secDirVec)));
 				}
 			}
 			else
@@ -156,8 +161,8 @@ void KeyFace::UpdateLabelArrangement()
 				// |   |
 				// | 0 |
 
-				mLabel0->SetPose(Pose(-flow.Sd(off0) * secDir));
-				mLabel1->SetPose(Pose(flow.Sd(off1) * secDir));
+				mLabel0->SetPose(Pose(-secDir.dot(off0) * secDirVec));
+				mLabel1->SetPose(Pose(secDir.dot(off1) * secDirVec));
 			}
 		}
 		else

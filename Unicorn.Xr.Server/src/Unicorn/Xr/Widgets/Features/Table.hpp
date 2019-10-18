@@ -130,7 +130,7 @@ namespace Unicorn::Xr::Widgets::Features
 			Geometry::BoxThickness GetEntriesTotalSpacing() const;
 			boost::qvm::vec<Geometry::Length, 3> GetEntriesPositionDelta() const;
 
-			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleValueChanged(const std::optional<Collection> &oldValue, const std::optional<Collection> &newValue) override;
 
@@ -613,7 +613,7 @@ namespace Unicorn::Xr::Widgets::Features
 	}
 
 	template <typename Collection>
-	void Table<Collection>::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
+	void Table<Collection>::HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle)
 	{
 		// TODO: Update stuff?
 		

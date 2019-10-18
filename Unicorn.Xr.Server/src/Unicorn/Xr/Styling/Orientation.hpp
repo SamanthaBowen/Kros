@@ -1,6 +1,8 @@
 #ifndef Unicorn_Xr_Styling_Orientation_hpp
 #define Unicorn_Xr_Styling_Orientation_hpp
 
+#include <optional>
+
 namespace Unicorn::Xr::Styling
 {
 	//! \brief The orientation along which content flow occurs.
@@ -53,7 +55,7 @@ namespace Unicorn::Xr::Styling
 	{
 	}
 	
-	inline constexpr const OrientationSpec OrientationSpec::Unspecified = OrientationSpec(OrientationSpec::Value::Unspecified);
+	inline constexpr const OrientationSpec OrientationSpec::Unspecified;
 	
 	inline constexpr OrientationSpec::OrientationSpec(Orientation orientation) :
 		mValue(Value(orientation))

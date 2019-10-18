@@ -491,61 +491,6 @@ void Entity::OnEffectiveStyleChanged()
 		child->OnEffectiveStyleChanged();
 }
 
-namespace
-{
-	Layout::Flow GetEffectiveLayoutFlow(const Entity *entity, const std::optional<Layout::Flow> &specifiedFlow)
-	{
-		// TODO: Use Culture and don't just assume LtrTtb.
-	
-		if (specifiedFlow)
-		{
-			if (const auto parent = entity->GetParent())
-				return specifiedFlow->GetEffectiveFlow(parent->GetLayoutFlow());
-			else
-				return specifiedFlow->GetEffectiveFlow(Layout::Flow::LtrTtb);
-		}
-		else
-		{
-			if (const auto parent = entity->GetParent())
-				return parent->GetLayoutFlow();
-			else
-				return Layout::Flow::LtrTtb;
-		}
-	}
-}
-
-Layout::Flow Entity::GetLayoutFlow() const
-{
-	return GetEffectiveLayoutFlow(this, GetSpecifiedLayoutFlow());
-}
-
-optional<Layout::Flow> Entity::GetSpecifiedLayoutFlow() const
-{
-	return nullopt;
-}
-
-void Entity::OnSpecifiedLayoutFlowChange
-(
-	const optional<Layout::Flow> &oldLayoutFlow, const optional<Layout::Flow> &newLayoutFlow
-)
-{
-	OnLayoutFlowChanged(GetEffectiveLayoutFlow(this, oldLayoutFlow), GetEffectiveLayoutFlow(this, newLayoutFlow));
-}
-
-void Entity::OnLayoutFlowChanged(const Layout::Flow &oldLayoutFlow, const Layout::Flow &newLayoutFlow)
-{
-	for (auto &&child : mChildren)
-	{
-		auto childFlow = child->GetSpecifiedLayoutFlow();
-
-		if (!childFlow)
-			child->OnLayoutFlowChanged(oldLayoutFlow, newLayoutFlow);
-	}
-
-	HandleLayoutFlowChanged(oldLayoutFlow, newLayoutFlow);
-	mLayoutFlowChanged(oldLayoutFlow, newLayoutFlow);
-}
-
 bool Entity::GetIsClipped() const
 {
 	return mIsClipped;

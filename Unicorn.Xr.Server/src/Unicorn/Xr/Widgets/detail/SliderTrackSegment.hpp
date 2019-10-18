@@ -43,7 +43,7 @@ namespace Unicorn::Xr::Widgets
 				std::unique_ptr<Xr::detail::Parts::Plane> mEdge0;
 				std::unique_ptr<Xr::detail::Parts::Plane> mEdge1;
 
-				virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
+				virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 
 				// TODO: virtual void HandlePokeStarted(const std::shared_ptr<Gestures::Poke> &poke) override;
 				void UpdateParts();

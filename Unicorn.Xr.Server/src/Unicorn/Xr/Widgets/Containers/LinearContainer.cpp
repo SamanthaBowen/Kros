@@ -54,7 +54,7 @@ namespace Unicorn::Xr::Widgets::Containers::detail
 			boost::signals2::signal<void (const optional<Layout::BoxThicknessSpec> &oldValueOpt, const optional<Layout::BoxThicknessSpec> &newValueOpt)> mValueChanged;
 			boost::signals2::scoped_connection mContainerDestroyedConnection;
 			boost::signals2::scoped_connection mThemeChangedConnection;
-			boost::signals2::scoped_connection mLayoutFlowChangedConnection;
+			boost::signals2::scoped_connection mStyleEffectiveChangedConnection;
 			boost::signals2::scoped_connection mDirectionChangedConnection;
 	};
 	
@@ -73,7 +73,7 @@ namespace Unicorn::Xr::Widgets::Containers::detail
 			);
 		
 		mThemeChangedConnection = mContainer->AddThemeChangedHandler([this]() { mValueChanged(nullopt, TryGetValue()); });
-		mLayoutFlowChangedConnection = mContainer->AddLayoutFlowChangedHandler([this](const auto, const auto) { mValueChanged(nullopt, TryGetValue()); });
+		mStyleEffectiveChangedConnection = mContainer->AddEffectiveStyleChangedHandler([this](const auto, const auto) { mValueChanged(nullopt, TryGetValue()); });
 		mDirectionChangedConnection = mContainer->AddDirectionChangedHandler([this](const auto, const auto) { mValueChanged(nullopt, TryGetValue()); });
 	}
 	
@@ -84,16 +84,14 @@ namespace Unicorn::Xr::Widgets::Containers::detail
 	
 	const Layout::BoxThicknessSpec DefaultFramePaddingSource::GetValue() const
 	{
-		const auto flow = mContainer->GetLayoutFlow();
-		const auto direction = mContainer->GetDirection();
-		
-		switch (flow.GetPhysicalAxis(direction.Axis))
+		switch (mContainer->GetEffectiveDirection().Axis)
 		{
-			case Layout::Axis::Y:
-			default:
-				return mContainer->GetTheme()->GetVerticalLinearContainerFramePadding();
-			case Layout::Axis::X:
+			case Axis::X:
 				return mContainer->GetTheme()->GetHorizontalLinearContainerFramePadding();
+			case Axis::Y:
+				return mContainer->GetTheme()->GetVerticalLinearContainerFramePadding();
+			default:
+				throw std::logic_error("Invalid Axis Value");
 		}
 	}
 	
@@ -340,21 +338,21 @@ void LinearContainer::SetWidgetAcrossSizeMode(Widget *widget, AcrossSizeMode acr
 	UpdateAlongMaximizedWidgets();
 }
 
-Layout::Direction LinearContainer::GetDirection() const
+DirectionSpec LinearContainer::GetSpecifiedDirection() const
 {
-	return mDirection;
+	return mDirectionSpecified;
 }
 
-void LinearContainer::SetDirection(Layout::Direction direction)
+void LinearContainer::SetSpecifiedDirection(DirectionSpec direction)
 {
-	const auto oldDirection = exchange(mDirection, direction);
-	UpdatePhysicalDirection();
-	mDirectionChanged(oldDirection, direction);
+	const auto oldDirection = exchange(mDirectionSpecified, direction);
+	UpdateEffectiveDirection();
+	// TODO: mDirectionSpecifiedChanged(oldDirection, direction);
 }
 
 Layout::Direction LinearContainer::GetEffectiveDirection() const
 {
-	return mDirection.GetPhysicalDirection(GetLayoutFlow());
+	return mDirectionSpecified.Compute(GetEffectiveFlow());
 }
 
 Layout::LinearAlignment LinearContainer::GetGravity() const
@@ -380,7 +378,7 @@ void LinearContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize
 	}
 }
 
-void LinearContainer::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
+void LinearContainer::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdatePhysicalDirection();
 }
@@ -502,7 +500,7 @@ void LinearContainer::UpdatePlacement()
 
 	// TODO: Same code for isAnyWidgetGrabbed and NOT isAnyWidgetGrabbed.
 
-	const auto dir = GetDirection().GetUnitVec(GetLayoutFlow());
+	const auto dir = GetEffectiveDirection().GetUnitVec();
 	multimap<Length, Widget*> widgetsByL;
 	bool isAnyWidgetGrabbed = false;
 
@@ -570,7 +568,7 @@ void LinearContainer::UpdatePlacement()
 			// Apply position offset if current widget is NOT grabbed.
 			if (!GetCompartment(widget)->GetGrabbed())
 			{
-				vec<double, 3> alignment = mWidgetInfos.at(widget).Alignment.GetXYZ(GetLayoutFlow());
+				vec<double, 3> alignment = mWidgetInfos.at(widget).Alignment.GetXYZ(GetEffectiveFlow());
 				alignment = cwise_product(alignment, vec<double, 3>{1 - abs(X(dir)), 1 - abs(Y(dir)), 1 - abs(Z(dir))});
 
 				const auto xyzAligned = xyz + cwise_product(alignment, containerSizeHalf - widgetArSizeHalf);

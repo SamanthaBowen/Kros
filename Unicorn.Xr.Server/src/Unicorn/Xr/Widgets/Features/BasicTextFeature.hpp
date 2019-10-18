@@ -7,6 +7,7 @@
 #include "Unicorn/Xr/detail/MovableText.hpp"
 #include "Unicorn/Xr/Layout/Alignment.hpp"
 #include "Unicorn/Xr/Layout/Direction.hpp"
+#include "Unicorn/Xr/Styling/FlowSpec.hpp"
 
 #include "Feature.hpp"
 
@@ -65,18 +66,18 @@ namespace Unicorn::Xr
 					Geometry::Length GetCharacterHeight() const;
 					void SetCharacterHeight(Geometry::Length characterHeight);
 
-					Layout::Flow GetSpecifiedTextFlow() const;
-					Layout::Flow GetEffectiveTextFlow() const;
-					void SetSpecifiedTextFlow(const Layout::Flow &textFlow);
+					Styling::FlowSpec GetSpecifiedTextFlow() const;
+					void SetSpecifiedTextFlow(const Styling::FlowSpec &textFlow);
+					Styling::Flow GetEffectiveTextFlow() const;
 
 					OverflowMode GetOverflowMode() const;
 					void SetOverflowMode(OverflowMode overflowMode);
 				protected:
-					virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
+					virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 					virtual void HandleThemeChanged() override;
 					virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 					
-					virtual void HandleEffectiveTextFlowChanged(const Layout::Flow &oldTextFlow, const Layout::Flow &newTextFlow) {}
+					virtual void HandleEffectiveTextFlowChanged(const Styling::Flow &oldTextFlow, const Styling::Flow &newTextFlow) {}
 
 					// TODO: Add public TextColorSource and protected IsMultiline so this function can be private.
 					Utils::locked_ptr<Xr::detail::MovableText> GetOgreText();
@@ -88,7 +89,7 @@ namespace Unicorn::Xr
 
 					Sources::WrapperSource<Layout::Alignment> mAlignmentSource;
 					Sources::WrapperSource<Geometry::Length> mCharacterHeightSource;
-					Sources::WrapperSource<Layout::Flow> mTextFlowSpecifiedSource;
+					Sources::WrapperSource<Styling::FlowSpec> mTextFlowSpecifiedSource;
 					Sources::WrapperSource<OverflowMode> mOverflowModeSource;
 
 					void InitializeOgre();
@@ -100,8 +101,8 @@ namespace Unicorn::Xr
 					void UpdateAlignmentExternalOnly();
 					void UpdateOverflow();
 					
-					void OnSpecifiedTextFlowChanged(const Layout::Flow &oldTextFlow, const Layout::Flow &newTextFlow);
-					void OnEffectiveTextFlowChanged(const Layout::Flow &oldTextFlow, const Layout::Flow &newTextFlow);
+					void OnSpecifiedTextFlowChanged(const Styling::FlowSpec &oldTextFlow, const Styling::FlowSpec &newTextFlow);
+					void OnEffectiveTextFlowChanged(const Styling::Flow &oldTextFlow, const Styling::Flow &newTextFlow);
 			};
 		}
 	}

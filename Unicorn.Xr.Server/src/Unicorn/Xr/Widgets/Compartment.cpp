@@ -24,6 +24,7 @@ using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::detail::Framing;
 using namespace Unicorn::Xr::Widgets::Containers;
@@ -181,7 +182,7 @@ Layout::BoxThicknessSpec Compartment::GetFramePadding() const
 
 vec<Length, 3> Compartment::GetInnerPositionDelta() const
 {
-	const auto flow = GetLayoutFlow();
+	const auto flow = GetEffectiveFlow();
 	
 	vec<Length, 3> centerDelta =
 		GetPadding().Calculate(flow).GetCenterDelta() +
@@ -195,7 +196,7 @@ vec<Length, 3> Compartment::GetInnerPositionDelta() const
 
 vec<Length, 3> Compartment::GetSizeDelta() const
 {
-	const auto flow = GetLayoutFlow();
+	const auto flow = GetEffectiveFlow();
 	
 	vec<Length, 3> sizeDelta =
 		GetPadding().Calculate(flow).GetSizeDelta() +
@@ -277,15 +278,15 @@ void Compartment::HandleGrabEndedImpl(const shared_ptr<Grab> &grab)
 
 void Compartment::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
-	vec<Length, 3> totalPaddingSizeDelta = GetPadding().Calculate(GetLayoutFlow()).GetSizeDelta();
+	vec<Length, 3> totalPaddingSizeDelta = GetPadding().Calculate(GetEffectiveFlow()).GetSizeDelta();
 	
 	if (mFrame->GetSpecifiedVisible())
-		totalPaddingSizeDelta += GetFramePadding().Calculate(GetLayoutFlow()).GetSizeDelta();
+		totalPaddingSizeDelta += GetFramePadding().Calculate(GetEffectiveFlow()).GetSizeDelta();
 	
 	mFrame->SetInnerSize(mInner->GetSize() + totalPaddingSizeDelta);
 }
 
-void Compartment::HandleLayoutFlowChanged(const Layout::Flow &oldLayoutFlow, const Layout::Flow &newLayoutFlow)
+void Compartment::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateMarginAndPadding();
 }

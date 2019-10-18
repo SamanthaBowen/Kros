@@ -17,6 +17,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Containers::detail;
@@ -682,10 +683,11 @@ void GridContainer::UpdateExistingSlices()
 	mAlteringExistingSlices = true;
 	finally f([this](){ mAlteringExistingSlices = false; });
 
-	const auto flow = GetLayoutFlow();
-	const auto dirPs = flow.GetPrimaryPhysicalDirection().GetPositiveUnitVec();
-	const auto dirSs = flow.GetSecondaryPhysicalDirection().GetPositiveUnitVec();
-	const auto dirTs = flow.GetTertiaryPhysicalDirection().GetPositiveUnitVec();
+	const auto flow = GetEffectiveFlow();
+	const auto dirPs = flow.GetPrimaryAxis().GetPositiveUnitVec();
+	const auto dirSs = flow.GetSecondaryAxis().GetPositiveUnitVec();
+	const auto dirTs = flow.GetTertiaryAxis().GetPositiveUnitVec();
+	
 	const auto pCount = mSlicesPrimary.size();
 	const auto sCount = mSlicesSecondary.size();
 	const auto tCount = mSlicesTertiary.size();
@@ -813,13 +815,13 @@ void GridContainer::UpdatePlacement()
 	mAlteringPlacement = true;
 	finally f([this](){ mAlteringPlacement = false; });
 
-	const auto flow = GetLayoutFlow();
-	const auto dirP = flow.GetPrimaryPhysicalDirection().GetUnitVec();
-	const auto dirS = flow.GetSecondaryPhysicalDirection().GetUnitVec();
-	const auto dirT = flow.GetTertiaryPhysicalDirection().GetUnitVec();
-	const auto dirPs = flow.GetPrimaryPhysicalDirection().GetPositiveUnitVec();
-	const auto dirSs = flow.GetSecondaryPhysicalDirection().GetPositiveUnitVec();
-	const auto dirTs = flow.GetTertiaryPhysicalDirection().GetPositiveUnitVec();
+	const auto flow = GetEffectiveFlow();
+	const auto dirP = flow.GetPrimaryDirection().GetUnitVec();
+	const auto dirS = flow.GetSecondaryDirection().GetUnitVec();
+	const auto dirT = flow.GetTertiaryDirection().GetUnitVec();
+	const auto dirPs = flow.GetPrimaryAxis().GetPositiveUnitVec();
+	const auto dirSs = flow.GetSecondaryAxis().GetPositiveUnitVec();
+	const auto dirTs = flow.GetTertiaryAxis().GetPositiveUnitVec();
 
 	const auto gravityXyz = GetGravity().GetXYZ(flow);
 	const auto size = GetSize();
@@ -903,7 +905,7 @@ void GridContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 		UpdatePlacement();
 }
 
-void GridContainer::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
+void GridContainer::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateExistingSlices();
 }

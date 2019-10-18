@@ -2,9 +2,12 @@
 #define Unicorn_Xr_Styling_FlowSpec_hpp
 
 #include "Flow.hpp"
+#include "FlowStyle.hpp"
 
 namespace Unicorn::Xr::Styling
 {
+	class FlowStyle;
+	
 	struct HorizontalFlowSpec
 	{
 		public:
@@ -180,6 +183,8 @@ namespace Unicorn::Xr::Styling
 			constexpr FlowSpec(VerticalFlowSpec other);
 			
 			constexpr bool GetIsFullySpecified() const;
+			
+			constexpr Flow Compute(const FlowStyle &flows) const;
 		private:
 			std::variant
 			<
@@ -214,6 +219,18 @@ namespace Unicorn::Xr::Styling
 		return
 			std::holds_alternative<HorizontalFlowSpec>(mFlow) or
 			std::holds_alternative<VerticalFlowSpec>(mFlow);
+	}
+	
+	constexpr Flow FlowSpec::Compute(const FlowStyle &flows) const
+	{
+		if (std::holds_alternative<std::monostate>(mFlow))
+			return flows.GetPreferredFlow();
+		else if (const auto horizontalFlow = std::get_if<HorizontalFlowSpec>(&mFlow))
+			return horizontalFlow->Compute(flows.PreferredHorizontalFlow);
+		else if (const auto verticalFlow = std::get_if<VerticalFlowSpec>(&mFlow))
+			return verticalFlow->Compute(flows.PreferredVerticalFlow);
+		else
+			throw std::bad_variant_access();
 	}
 }
 

@@ -111,6 +111,8 @@ namespace Unicorn::Xr
 				void SetSpecifiedStylesheet(std::shared_ptr<Styling::Stylesheet> stylesheet);
 				virtual Styling::Style GetEffectiveStyle() const override final;
 				bool GetHasStylePsuedoTag(Styling::StylePsuedoTag tag) const;
+				
+				const Styling::Flow &GetEffectiveFlow() const;
 
 				template <typename Func>
 				boost::signals2::connection AddSizeConstraintsChangedHandler(Func &&func) { return mSizeConstraintsChanged.connect(func); }
@@ -137,9 +139,10 @@ namespace Unicorn::Xr
 				template <typename Func>
 				void RemoveIsAutoSizedChangedHandler(Func &&func) { mIsAutoSizedChanged.disconnect(func); }
 
-				virtual std::optional<Layout::Flow> GetSpecifiedLayoutFlow() const override;
-				void SetSpecifiedLayoutFlow(std::optional<Layout::Flow> flow);
-
+				template <typename Handler>
+				boost::signals2::connection AddEffectiveStyleChangedHandler(Handler &&handler)
+				{ mStyleEffectiveChanged.connect(std::forward<Handler>(handler)); }
+				
 				template <typename Func>
 				boost::signals2::connection AddTargetedByGestureHandler(Func &&func) { return mTargetedByGesture.connect(func); }
 				template <typename Func>
@@ -221,15 +224,15 @@ namespace Unicorn::Xr
 				boost::signals2::signal<void (bool, bool)> mIsAutoSizedChanged;
 				bool mIsAutoSized;
 
+				boost::signals2::signal<void (const Styling::Style &, const Styling::Style &)> mStyleEffectiveChanged;
+				
 				std::shared_ptr<Styling::Stylesheet> mStylesheetSpecified;
 				Styling::StyleSpec mStyleSpecified;
 				std::unique_ptr<Styling::Style> mStyleEffectiveOldCache;
 				std::vector<Styling::StylePsuedoTag> mStylePsuedoTagsReserved;
 				std::vector<Styling::StylePsuedoTag> mStylePsuedoTagsActive;
 
-				std::optional<Layout::Flow> mLayoutFlowSpecified;
-				
-				boost::signals2::signal<void (const Styling::Style &, const Styling::Style &)> mStyleEffectiveChanged;
+				Styling::Flow mStyleEffectiveFlow;
 
 				boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mTargetedByGesture;
 				boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mUntargetedByGesture;
@@ -241,7 +244,6 @@ namespace Unicorn::Xr
 
 				std::unique_ptr<Xr::detail::Parts::WireCube> mDebugSizeBox;
 
-				using Entity::OnSpecifiedLayoutFlowChange;
 				using Entity::SetGestureBoundingBox;
 
 				void SetPoseInternal(const Pose &pose);

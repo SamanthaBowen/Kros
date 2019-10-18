@@ -17,6 +17,7 @@ using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::detail;
 
@@ -278,7 +279,7 @@ pair<double, double> SliderBase::SnapValueToNearestTick(pair<double, double> val
 	return { SnapValueToNearestTick(value.first), SnapValueToNearestTick(value.second) };
 }
 
-void SliderBase::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
+void SliderBase::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateDirection();
 }

@@ -33,7 +33,7 @@ namespace Unicorn::Xr::Widgets::Features
 			
 			virtual void HandleThemeChanged() override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
-			virtual void HandleEffectiveTextFlowChanged(const Layout::Flow &oldTextFlow, const Layout::Flow &newTextFlow) override;
+			virtual void HandleEffectiveTextFlowChanged(const Styling::Flow &oldTextFlow, const Styling::Flow &newTextFlow) override;
 		private:
 			std::unique_ptr<Xr::detail::Parts::InsideOutCube> mPaper;
 			

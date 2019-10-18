@@ -169,7 +169,7 @@ namespace Unicorn::Xr
 				template <typename Dim>
 				bool GetIsScrollBarVisible(ScrollBarVisibility visibility);
 
-				virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
+				virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 
 				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;

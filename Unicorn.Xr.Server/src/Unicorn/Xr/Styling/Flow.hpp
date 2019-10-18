@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Styling_Flow_hpp
 
 #include "Axis.hpp"
+#include "Direction.hpp"
 #include "LinearDirection.hpp"
 #include "Orientation.hpp"
 
@@ -22,6 +23,9 @@ namespace Unicorn::Xr::Styling
 		
 		constexpr bool operator ==(HorizontalFlow rhs) const;
 		constexpr bool operator !=(HorizontalFlow rhs) const;
+		
+		constexpr Direction GetPrimaryDirection() const;
+		constexpr Direction GetSecondaryDirection() const;
 	};
 	
 	struct VerticalFlow
@@ -38,6 +42,9 @@ namespace Unicorn::Xr::Styling
 		
 		constexpr bool operator ==(VerticalFlow rhs) const;
 		constexpr bool operator !=(VerticalFlow rhs) const;
+		
+		constexpr Direction GetPrimaryDirection() const;
+		constexpr Direction GetSecondaryDirection() const;
 	};
 	
 	inline constexpr HorizontalFlow::HorizontalFlow(LinearDirection primaryLinearDirection, LinearDirection secondaryLinearDirection) :
@@ -52,12 +59,12 @@ namespace Unicorn::Xr::Styling
 	{
 	}
 	
-	inline constexpr const HorizontalFlow HorizontalFlow::LtrTtb(LinearDirection::Forward, LinearDirection::Backward);
-	inline constexpr const HorizontalFlow HorizontalFlow::LtrBtt(LinearDirection::Forward, LinearDirection::Forward);
-	inline constexpr const HorizontalFlow HorizontalFlow::RtlTtb(LinearDirection::Backward, LinearDirection::Backward);
+	inline constexpr const HorizontalFlow HorizontalFlow::LtrTtb(LinearDirection::Positive, LinearDirection::Negative);
+	inline constexpr const HorizontalFlow HorizontalFlow::LtrBtt(LinearDirection::Positive, LinearDirection::Positive);
+	inline constexpr const HorizontalFlow HorizontalFlow::RtlTtb(LinearDirection::Negative, LinearDirection::Negative);
 	
-	inline constexpr const VerticalFlow VerticalFlow::TtbLtr(LinearDirection::Backward, LinearDirection::Forward);
-	inline constexpr const VerticalFlow VerticalFlow::TtbRtl(LinearDirection::Backward, LinearDirection::Backward);
+	inline constexpr const VerticalFlow VerticalFlow::TtbLtr(LinearDirection::Negative, LinearDirection::Positive);
+	inline constexpr const VerticalFlow VerticalFlow::TtbRtl(LinearDirection::Negative, LinearDirection::Negative);
 	
 	inline constexpr bool HorizontalFlow::operator ==(HorizontalFlow rhs) const
 	{
@@ -87,13 +94,17 @@ namespace Unicorn::Xr::Styling
 			(SecondaryLinearDirection != rhs.SecondaryLinearDirection);
 	}
 	
+	//! \brief The directions along which content (such as text) is layed out.
 	struct Flow
 	{
-		static constexpr HorizontalFlow LtrTtb	= HorizontalFlow::LtrTtb;
-		static constexpr HorizontalFlow LtrBtt	= HorizontalFlow::LtrBtt;
-		static constexpr HorizontalFlow RtlTtb	= HorizontalFlow::RtlTtb;
-		static constexpr VerticalFlow TtbLtr	= VerticalFlow::TtbLtr;
-		static constexpr VerticalFlow TtbRtl	= VerticalFlow::TtbRtl;
+		static constexpr HorizontalFlow	LtrTtb	= HorizontalFlow::LtrTtb;
+		static constexpr HorizontalFlow	LtrBtt	= HorizontalFlow::LtrBtt;
+		static constexpr HorizontalFlow	RtlTtb	= HorizontalFlow::RtlTtb;
+		static constexpr VerticalFlow	TtbLtr	= VerticalFlow::TtbLtr;
+		static constexpr VerticalFlow	TtbRtl	= VerticalFlow::TtbRtl;
+		
+		static constexpr Axis GetTertiaryAxis();
+		static constexpr Direction GetTertiaryDirection();
 		
 		Orientation Orientation;
 		LinearDirection PrimaryLinearDirection;
@@ -106,7 +117,27 @@ namespace Unicorn::Xr::Styling
 		
 		constexpr Axis GetPrimaryAxis() const;
 		constexpr Axis GetSecondaryAxis() const;
+		
+		constexpr LinearDirection GetHorizontalLinearDirection() const;
+		constexpr LinearDirection GetVerticalLinearDirection() const;
+		
+		constexpr Direction GetPrimaryDirection() const;
+		constexpr Direction GetSecondaryDirection() const;
+		
+		constexpr Direction GetDirection(Axis axis) const;
+		constexpr Direction GetHorizontalDirection() const;
+		constexpr Direction GetVerticalDirection() const;
 	};
+	
+	inline constexpr Axis Flow::GetTertiaryAxis()
+	{
+		return Axis::Z;
+	}
+	
+	inline constexpr Direction Flow::GetTertiaryDirection()
+	{
+		return Direction::Back;
+	}
 	
 	inline constexpr Flow::Flow(HorizontalFlow other) :
 		Flow(Orientation::Horizontal, other.PrimaryLinearDirection, other.SecondaryLinearDirection)
@@ -123,6 +154,26 @@ namespace Unicorn::Xr::Styling
 		PrimaryLinearDirection(primaryLinearDirection),
 		SecondaryLinearDirection(secondaryLinearDirection)
 	{
+	}
+	
+	inline constexpr Direction HorizontalFlow::GetPrimaryDirection() const
+	{
+		return Direction { Axis::X, PrimaryLinearDirection };
+	}
+	
+	inline constexpr Direction HorizontalFlow::GetSecondaryDirection() const
+	{
+		return Direction { Axis::Y, SecondaryLinearDirection };
+	}
+	
+	inline constexpr Direction VerticalFlow::GetPrimaryDirection() const
+	{
+		return Direction { Axis::Y, PrimaryLinearDirection };
+	}
+	
+	inline constexpr Direction VerticalFlow::GetSecondaryDirection() const
+	{
+		return Direction { Axis::X, SecondaryLinearDirection };
 	}
 	
 	inline constexpr Axis Flow::GetPrimaryAxis() const
@@ -144,6 +195,75 @@ namespace Unicorn::Xr::Styling
 				return Axis::Y;
 			case Orientation::Vertical:
 				return Axis::X;
+		}
+	}
+	
+	inline constexpr Direction Flow::GetPrimaryDirection() const
+	{
+		return Direction { GetPrimaryAxis(), PrimaryLinearDirection };
+	}
+	
+	inline constexpr Direction Flow::GetSecondaryDirection() const
+	{
+		return Direction { GetSecondaryAxis(), SecondaryLinearDirection };
+	}
+	
+	inline constexpr LinearDirection Flow::GetHorizontalLinearDirection() const
+	{
+		switch (Orientation)
+		{
+			case Orientation::Horizontal:
+				return PrimaryLinearDirection;
+			case Orientation::Vertical:
+				return SecondaryLinearDirection;
+		}
+	}
+	
+	inline constexpr LinearDirection Flow::GetVerticalLinearDirection() const
+	{
+		switch (Orientation)
+		{
+			case Orientation::Horizontal:
+				return SecondaryLinearDirection;
+			case Orientation::Vertical:
+				return PrimaryLinearDirection;
+		}
+	}
+	
+	inline constexpr Direction Flow::GetDirection(Axis axis) const
+	{
+		switch (axis)
+		{
+			case Axis::X:
+				return GetHorizontalDirection();
+			case Axis::Y:
+				return GetVerticalDirection();
+			case Axis::Z:
+				return Direction::Back;
+			default:
+				throw std::logic_error("Invalid Axis Value");
+		}
+	}
+	
+	inline constexpr Direction Flow::GetHorizontalDirection() const
+	{
+		switch (Orientation)
+		{
+			case Orientation::Horizontal:
+				return GetPrimaryDirection();
+			case Orientation::Vertical:
+				return GetSecondaryDirection();
+		}
+	}
+	
+	inline constexpr Direction Flow::GetVerticalDirection() const
+	{
+		switch (Orientation)
+		{
+			case Orientation::Horizontal:
+				return GetSecondaryDirection();
+			case Orientation::Vertical:
+				return GetPrimaryDirection();
 		}
 	}
 }

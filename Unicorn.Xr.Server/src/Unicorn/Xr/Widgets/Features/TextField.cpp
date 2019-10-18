@@ -13,6 +13,7 @@ using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -73,7 +74,7 @@ void TextField::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry:
 	UpdateBrackets();
 }
 
-void TextField::HandleEffectiveTextFlowChanged(const Layout::Flow &oldTextFlow, const Layout::Flow &newTextFlow)
+void TextField::HandleEffectiveTextFlowChanged(const Flow &oldTextFlow, const Flow &newTextFlow)
 {
 	UpdateBrackets();
 }

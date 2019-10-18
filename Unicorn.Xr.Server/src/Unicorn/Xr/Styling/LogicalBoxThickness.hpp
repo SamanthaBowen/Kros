@@ -101,11 +101,11 @@ namespace Unicorn::Xr::Styling
 		
 		switch (flow.PrimaryLinearDirection)
 		{
-			case LinearDirection::Backward:
+			case LinearDirection::Negative:
 				flow.GetPrimaryAxis()(result.Values).first = PrimaryNext;
 				flow.GetPrimaryAxis()(result.Values).second = PrimaryPrevious;
 				break;
-			case LinearDirection::Forward:
+			case LinearDirection::Positive:
 				flow.GetPrimaryAxis()(result.Values).first = SecondaryPrevious;
 				flow.GetPrimaryAxis()(result.Values).second = SecondaryNext;
 				break;
@@ -113,11 +113,11 @@ namespace Unicorn::Xr::Styling
 		
 		switch (flow.SecondaryLinearDirection)
 		{
-			case LinearDirection::Backward:
+			case LinearDirection::Negative:
 				flow.GetSecondaryAxis()(result.Values).first = SecondaryNext;
 				flow.GetSecondaryAxis()(result.Values).second = SecondaryPrevious;
 				break;
-			case LinearDirection::Forward:
+			case LinearDirection::Positive:
 				flow.GetSecondaryAxis()(result.Values).first = SecondaryPrevious;
 				flow.GetSecondaryAxis()(result.Values).second = SecondaryNext;
 				break;

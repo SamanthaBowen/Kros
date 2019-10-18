@@ -11,6 +11,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::detail;
 
 SliderEndHandle::SliderEndHandle
@@ -41,7 +42,7 @@ void SliderEndHandle::SetValue(double value)
 	mWrapperSource.SetValue(value);
 }
 
-void SliderEndHandle::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
+void SliderEndHandle::HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle)
 {
 	// Z-Axis Handles Depend on Flow
 	UpdateParts();
@@ -61,20 +62,20 @@ void SliderEndHandle::HandleThemeChanged()
 void SliderEndHandle::UpdateParts()
 {
 	auto &&theme = GetTheme();
-	const auto &flow = GetLayoutFlow();
+	const auto &flow = GetEffectiveFlow();
 	auto thickness = theme->GetSliderHandleThickness();
 	auto height = theme->GetSliderHandleHeight();
 	auto depth = theme->GetSliderHandleDepth();
 
 	switch (GetAxis())
 	{
-		case Layout::Axis::X:
+		case Axis::X:
 			SetSize({thickness, height, depth});
 			break;
-		case Layout::Axis::Y:
+		case Axis::Y:
 			SetSize({height, thickness, depth});
 			break;
-		case Layout::Axis::Z:
+		case Axis::Z:
 			switch (flow.Orientation)
 			{
 				case Layout::Orientation::Horizontal:
@@ -83,11 +84,9 @@ void SliderEndHandle::UpdateParts()
 				case Layout::Orientation::Vertical:
 					SetSize({height, depth, thickness});
 					break;
-				case Layout::Orientation::Auto:
-					throw logic_error("Internal Unicorn Error: Calculated flow should not have auto orientation.");
 			}
 			break;
 		default:
-			throw logic_error("Internal Unicorn Error: Given non-physical axis.");
+			throw logic_error("Internal Unicorn Error: Given invalid axis.");
 	}
 }

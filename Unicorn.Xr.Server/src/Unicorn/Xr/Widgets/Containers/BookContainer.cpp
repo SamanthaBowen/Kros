@@ -15,6 +15,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 
@@ -28,7 +29,7 @@ BookContainer::WidgetInfo::WidgetInfo
 {
 }
 
-BookContainer::BookContainer(Layout::Direction direction) :
+BookContainer::BookContainer(DirectionSpec direction) :
 	BookContainer("Unnamed Book Container", direction)
 {
 }
@@ -36,11 +37,11 @@ BookContainer::BookContainer(Layout::Direction direction) :
 BookContainer::BookContainer
 (
 	utf8 name,
-	Layout::Direction direction
+	DirectionSpec direction
 ) :
 	Container(move(name)),
 	mTopPagesRange(0, 2),
-	mDirection(direction)
+	mDirectionSpecified(direction)
 {
 	mDefaultFramePaddingSource->SetInnerSource(make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>(this, &Theme::GetFreeformContainerFramePadding));
 }
@@ -194,15 +195,20 @@ void BookContainer::SetTopPagesCount(size_t count)
 	SetTopPagesRange(mTopPagesRange.first, mTopPagesRange.first + count);
 }
 
-Layout::Direction BookContainer::GetDirection() const
+DirectionSpec BookContainer::GetSpecifiedDirection() const
 {
-	return mDirection;
+	return mDirectionSpecified;
 }
 
-void BookContainer::SetDirection(Layout::Direction direction)
+void BookContainer::SetSpecifiedDirection(DirectionSpec direction)
 {
-	mDirection = direction;
-	UpdatePhysicalDirection();
+	mDirectionSpecified = direction;
+	UpdateEffectiveDirection();
+}
+
+Direction BookContainer::GetEffectiveDirection() const
+{
+	return mDirectionSpecified.Compute(GetEffectiveFlow());
 }
 
 void BookContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
@@ -216,9 +222,9 @@ void BookContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 	}
 }
 
-void BookContainer::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
+void BookContainer::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
-	UpdatePhysicalDirection();
+	UpdateEffectiveDirection();
 }
 
 void BookContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldBox, const Box &newBox)
@@ -254,9 +260,8 @@ void BookContainer::HandleWidgetReleased(Widget *widget)
 
 size_t BookContainer::GetIndexFromPosition(const vec<Length, 3> &position) const
 {
-	const Layout::Flow &flow = GetLayoutFlow();
-	const Layout::Direction alongDir = GetDirection().GetPhysicalDirection(flow);
-	const Layout::Direction depthDir = flow.GetTertiaryPhysicalDirection();
+	const auto alongDir = GetEffectiveDirection();
+	const auto depthDir = Direction::Back;
 
 	const auto containerDepth = depthDir.GetAxisAlignedComponentOf(GetSize());
 	Length pageAlongSize = 0 * si::meters;
@@ -267,8 +272,8 @@ size_t BookContainer::GetIndexFromPosition(const vec<Length, 3> &position) const
 		const auto &widget = widgetInfoPair.first;
 		const auto &widgetSize = GetArrangementSize(widget);
 
-		pageAlongSize = max(pageAlongSize, alongDir.GetAxisAlignedComponentOf(widgetSize));
-		pageDepth = max(pageDepth, depthDir.GetAxisAlignedComponentOf(widgetSize));
+		pageAlongSize = max(pageAlongSize, alongDir.Axis(widgetSize));
+		pageDepth = max(pageDepth, depthDir.Axis(widgetSize));
 	}
 
 	const auto stackPageDepth = min(pageDepth, (containerDepth - pageDepth)/mWidgetsIndexed.size());
@@ -276,8 +281,8 @@ size_t BookContainer::GetIndexFromPosition(const vec<Length, 3> &position) const
 	const auto topPagesBeginIndex = GetFirstTopPageIndex();
 	const auto topPagesEndIndex = topPagesBeginIndex + topPagesCount;
 
-	const auto along = alongDir.GetDirectedComponentOf(position);
-	const auto depth = depthDir.GetDirectedComponentOf(position);
+	const auto along = alongDir.dot(position);
+	const auto depth = depthDir.dot(position);
 
 	if (depth < (-containerDepth/2.0 + pageDepth))
 	{
@@ -308,11 +313,10 @@ size_t BookContainer::GetIndexFromPosition(const vec<Length, 3> &position) const
 
 void BookContainer::UpdatePlacement()
 {
-	const Layout::Flow &flow = GetLayoutFlow();
-	const Layout::Direction alongDir = GetDirection().GetPhysicalDirection(flow);
-	const Layout::Direction depthDir = flow.GetTertiaryPhysicalDirection();
+	const auto alongDir = GetEffectiveDirection();
+	const auto depthDir = Direction::Back;
 
-	const auto containerDepth = depthDir.GetAxisAlignedComponentOf(GetSize());
+	const auto containerDepth = depthDir.Axis(GetSize());
 	Length pageAlongSize = 0;
 	Length pageDepth = 0;
 
@@ -321,8 +325,8 @@ void BookContainer::UpdatePlacement()
 		const auto &widget = widgetInfoPair.first;
 		const auto &widgetSize = GetArrangementSize(widget);
 
-		pageAlongSize = max(pageAlongSize, alongDir.GetAxisAlignedComponentOf(widgetSize));
-		pageDepth = max(pageDepth, depthDir.GetAxisAlignedComponentOf(widgetSize));
+		pageAlongSize = max(pageAlongSize, alongDir.Axis(widgetSize));
+		pageDepth = max(pageDepth, depthDir.Axis(widgetSize));
 	}
 
 	const auto stackPageDepth = min(pageDepth, (containerDepth - pageDepth)/mWidgetsIndexed.size());
@@ -367,7 +371,7 @@ void BookContainer::UpdatePlacement()
 	}
 }
 
-void BookContainer::UpdatePhysicalDirection()
+void BookContainer::UpdateEffectiveDirection()
 {
 	for (auto &&widgetInfoPair : mWidgetInfos)
 		UpdateWidgetSize(widgetInfoPair.first);
@@ -380,10 +384,11 @@ void BookContainer::UpdateSizeConstraints()
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
-	const auto &flow = GetLayoutFlow();
-	const Layout::Direction alongDir = GetDirection().GetPhysicalDirection(flow);
-	const Layout::Direction acrossDir = flow.GetPhysicalDirection(Layout::GetComplimentaryAxis(GetDirection().Axis));
-	const Layout::Direction depthDir = flow.GetTertiaryPhysicalDirection();
+	const auto &flow = GetEffectiveFlow();
+	
+	const auto alongAxis = GetEffectiveDirection().Axis;
+	const auto acrossAxis = alongAxis.GetComplimentaryAxis();
+	const auto depthAxis = flow.GetTertiaryPhysicalAxis();
 
 	auto pageAlongSize = Length::from_value(0);
 	auto pageAcrossSize = Length::from_value(0);
@@ -394,22 +399,22 @@ void BookContainer::UpdateSizeConstraints()
 		const auto &widget = widgetInfoPair.first;
 		const auto &widgetSize = GetArrangementSize(widget);
 
-		pageAlongSize = max(pageAlongSize, alongDir.GetAxisAlignedComponentOf(widgetSize));
-		pageAcrossSize = max(pageAcrossSize, acrossDir.GetAxisAlignedComponentOf(widgetSize));
-		pageDepth = max(pageDepth, depthDir.GetAxisAlignedComponentOf(widgetSize));
+		pageAlongSize = max(pageAlongSize, alongAxis(widgetSize));
+		pageAcrossSize = max(pageAcrossSize, acrossAxis(widgetSize));
+		pageDepth = max(pageDepth, depthAxis(widgetSize));
 	}
 
 	SizeConstraints sizeConstraints;
 
 	sizeConstraints.Minimum =
-		alongDir.GetPositiveUnitVec() * max<size_t>(2, GetTopPagesCount()) * pageAlongSize +
-		acrossDir.GetPositiveUnitVec() * pageAcrossSize +
-		depthDir.GetPositiveUnitVec() * 2 * pageDepth;
+		alongAxis.GetPositiveUnitVec() * max<size_t>(2, GetTopPagesCount()) * pageAlongSize +
+		acrossAxis.GetPositiveUnitVec() * pageAcrossSize +
+		depthAxis.GetPositiveUnitVec() * 2 * pageDepth;
 
 	sizeConstraints.Preferred =
-		alongDir.GetPositiveUnitVec() * max<size_t>(2, GetTopPagesCount()) * pageAlongSize +
-		acrossDir.GetPositiveUnitVec() * pageAcrossSize +
-		depthDir.GetPositiveUnitVec() * mWidgetsIndexed.size() * pageDepth;
+		alongAxis.GetPositiveUnitVec() * max<size_t>(2, GetTopPagesCount()) * pageAlongSize +
+		acrossAxis.GetPositiveUnitVec() * pageAcrossSize +
+		depthAxis.GetPositiveUnitVec() * mWidgetsIndexed.size() * pageDepth;
 
 	sizeConstraints.Maximum = { infLength, infLength, infLength };
 
@@ -431,10 +436,9 @@ void BookContainer::UpdateWidgetSize(Widget *widget)
 {
 	const auto &widgetInfo = mWidgetInfos.at(widget);
 
-	const Layout::Flow &flow = GetLayoutFlow();
-	const Layout::Direction alongDir = GetDirection().GetPhysicalDirection(flow);
-	const Layout::Direction acrossDir = flow.GetPhysicalDirection(Layout::GetComplimentaryAxis(GetDirection().Axis));
-	const Layout::Direction depthDir = flow.GetTertiaryPhysicalDirection();
+	const auto alongAxis = GetEffectiveDirection().Axis;
+	const auto acrossAxis = alongAxis.GetComplimentaryAxis();
+	const auto depthAxis = Axis::Z;
 
 	auto maxPageAlongSize = Length::from_value(0);
 	auto maxPageAcrossSize = Length::from_value(0);
@@ -445,15 +449,15 @@ void BookContainer::UpdateWidgetSize(Widget *widget)
 		const auto &otherWidget = widgetInfoPair.first;
 		const auto &otherWidgetPrfSize = GetPreferredArrangementSize(otherWidget);
 
-		maxPageAlongSize = max(maxPageAlongSize, alongDir.GetAxisAlignedComponentOf(otherWidgetPrfSize));
-		maxPageAcrossSize = max(maxPageAcrossSize, acrossDir.GetAxisAlignedComponentOf(otherWidgetPrfSize));
-		maxPageDepth = max(maxPageDepth, depthDir.GetAxisAlignedComponentOf(otherWidgetPrfSize));
+		maxPageAlongSize = max(maxPageAlongSize, alongAxis(otherWidgetPrfSize));
+		maxPageAcrossSize = max(maxPageAcrossSize, acrossAxis(otherWidgetPrfSize));
+		maxPageDepth = max(maxPageDepth, depthAxis(otherWidgetPrfSize));
 	}
 
 	const auto maxPageSize =
-		maxPageAlongSize * alongDir.GetPositiveUnitVec() +
-		maxPageAcrossSize * acrossDir.GetPositiveUnitVec() +
-		maxPageDepth * depthDir.GetPositiveUnitVec();
+		maxPageAlongSize * alongAxis.GetPositiveUnitVec() +
+		maxPageAcrossSize * acrossAxis.GetPositiveUnitVec() +
+		maxPageDepth * depthAxis.GetPositiveUnitVec();
 
 	switch (widgetInfo.SizeMode)
 	{

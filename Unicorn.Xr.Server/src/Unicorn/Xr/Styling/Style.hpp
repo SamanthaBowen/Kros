@@ -2,7 +2,7 @@
 #define Unicorn_Xr_Styling_Style_hpp
 
 #include "ColorStyle.hpp"
-#include "FlowStyle.hpp"
+#include "FlowStyleSpec.hpp"
 #include "BoxingStyle.hpp"
 
 namespace Unicorn::Xr::Styling

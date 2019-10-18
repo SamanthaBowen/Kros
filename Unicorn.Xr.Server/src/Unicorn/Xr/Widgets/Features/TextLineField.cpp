@@ -11,6 +11,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -103,20 +104,17 @@ any_text_iterator TextLineField::GetOffsetTextPosition
 	return TextField::GetOffsetTextPosition(textPosition, direction, unit);
 }
 
-void TextLineField::HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow)
+void TextLineField::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
-	switch (GetLayoutFlow().Orientation)
+	switch (GetEffectiveFlow().Orientation)
 	{
-		case Layout::Orientation::Horizontal:
+		case Orientation::Horizontal:
 			SetMaximumSize(infLength, Y(GetPreferredSize()), Z(GetMaximumSize()));
 			break;
-		case Layout::Orientation::Vertical:
+		case Orientation::Vertical:
 			SetMaximumSize(X(GetPreferredSize()), infLength, Z(GetMaximumSize()));
-			break;
-		case Layout::Orientation::Auto:
-			// TODO: Assert fail.
 			break;
 	}
 }
@@ -125,16 +123,13 @@ void TextLineField::HandlePreferredSizeChanged(const Size &oldPreferredSize, con
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
-	switch (GetLayoutFlow().Orientation)
+	switch (GetEffectiveFlow().Orientation)
 	{
-		case Layout::Orientation::Horizontal:
+		case Orientation::Horizontal:
 			SetMaximumSize(infLength, Y(GetPreferredSize()), Z(GetMaximumSize()));
 			break;
-		case Layout::Orientation::Vertical:
+		case Orientation::Vertical:
 			SetMaximumSize(X(GetPreferredSize()), infLength, Z(GetMaximumSize()));
-			break;
-		case Layout::Orientation::Auto:
-			// TODO: Assert fail.
 			break;
 	}
 }

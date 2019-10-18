@@ -24,7 +24,7 @@ namespace Unicorn::Xr::Widgets::detail
 			double GetValueNocrash();
 			void SetValue(double value);
 
-			virtual void HandleLayoutFlowChanged(const Layout::Flow &oldFlow, const Layout::Flow &newFlow) override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 			virtual void HandleThemeChanged() override;
 
 			virtual void UpdateParts() override;

@@ -14,7 +14,6 @@
 
 #include "Pose.hpp"
 #include "detail/Theme.hpp"
-#include "Layout/Flow.hpp"
 #include "Geometry/Box.hpp"
 #include "Geometry/SpaceOrigin.hpp"
 
@@ -225,16 +224,6 @@ namespace Unicorn::Xr
 
 			virtual std::shared_ptr<Styling::Stylesheet> GetSpecifiedStylesheet() const;
 
-			// TODO: Rename to GetEffectiveLayoutFlow
-			Layout::Flow GetLayoutFlow() const;
-			
-			virtual std::optional<Layout::Flow> GetSpecifiedLayoutFlow() const;
-
-			template <typename Func>
-			boost::signals2::connection AddLayoutFlowChangedHandler(Func &&func) { return mLayoutFlowChanged.connect(func); }
-			template <typename Func>
-			void RemoveLayoutFlowChangedHandler(Func &&func) { mLayoutFlowChanged.disconnect(func); }
-
 			Geometry::Box GetGestureBoundingBox() const;
 
 			template <typename Func>
@@ -332,19 +321,6 @@ namespace Unicorn::Xr
 			void OnParentChanged(Entity *oldParent, Entity *newParent);
 			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) {}
 
-			void OnSpecifiedLayoutFlowChange
-			(
-				const std::optional<Layout::Flow> &oldLayoutFlow,
-				const std::optional<Layout::Flow> &newLayoutFlow
-			);
-
-			// TODO: Rename to HandleEffectiveLayoutFlowChanged
-			virtual void HandleLayoutFlowChanged
-			(
-				const Layout::Flow &oldLayoutFlow, const Layout::Flow &newLayoutFlow
-			)
-			{}
-
 			void SetGestureBoundingBox(const Geometry::Box &box);
 
 			virtual Styling::Style GetEffectiveStyle() const;
@@ -369,7 +345,6 @@ namespace Unicorn::Xr
 			boost::signals2::signal<void (bool, bool)> mVisibleSpecifiedChanged;
 			boost::signals2::signal<void (bool, bool)> mVisibleEffectiveChanged;
 
-			boost::signals2::signal<void (const Layout::Flow &, const Layout::Flow &)> mLayoutFlowChanged;
 			boost::signals2::signal<void (bool, bool)> mIsClippedChanged;
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxGestureChanged;
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxClipChanged;
@@ -420,7 +395,6 @@ namespace Unicorn::Xr
 			void CacheEffectiveStyleTree();
 
 			void OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newAbsolutePose);
-			void OnLayoutFlowChanged(const Layout::Flow &oldLayoutFlow, const Layout::Flow &newLayoutFlow);
 
 			virtual void OnEffectiveStyleChanged();
 

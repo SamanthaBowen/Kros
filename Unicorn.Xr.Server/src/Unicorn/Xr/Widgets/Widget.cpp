@@ -60,6 +60,8 @@ Widget::Widget(utf8 &&name) :
 	mTouchCount(0),
 	mGrabCount(0)
 {
+	mStyleEffectiveFlow = GetEffectiveStyle().Flows.GetPreferredFlow();
+	
 	Entity::SetGestureBoundingBox(Box(Pose(), mSize));
 
 	mParentChangedConnection =
@@ -371,6 +373,8 @@ void Widget::OnEffectiveStyleChanged()
 	const Styling::Style &oldStyle = *oldStylePtr;
 	const Styling::Style &newStyle = GetEffectiveStyle();
 	
+	mStyleEffectiveFlow = newStyle.Flows.GetPreferredFlow();
+	
 	HandleEffectiveStyleChanged(oldStyle, newStyle);
 	mStyleEffectiveChanged(oldStyle, newStyle);
 	
@@ -435,6 +439,11 @@ void Widget::GrabStylePsuedoTagSwitch(StylePsuedoTag tag)
 void Widget::ReleaseStylePsuedoTagSwitch(StylePsuedoTag tag)
 {
 	mStylePsuedoTagsReserved.erase(find(mStylePsuedoTagsReserved.begin(), mStylePsuedoTagsReserved.end(), tag));
+}
+
+const Flow &Widget::GetEffectiveFlow() const
+{
+	return mStyleEffectiveFlow;
 }
 
 void Widget::UpdateAutoSize()

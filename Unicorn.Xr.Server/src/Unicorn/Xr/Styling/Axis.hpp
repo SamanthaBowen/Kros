@@ -1,6 +1,8 @@
 #ifndef Unicorn_Xr_Styling_Axis_hpp
 #define Unicorn_Xr_Styling_Axis_hpp
 
+#include <boost/qvm/vec.hpp>
+
 namespace Unicorn::Xr::Styling
 {
 	namespace detail
@@ -36,12 +38,15 @@ namespace Unicorn::Xr::Styling
 			static const Axis Z;
 			
 			template <typename T>
-			auto operator ()(T &&obj)
+			auto operator ()(T &&obj) const
 			{
 				return detail::A(mValue, std::forward<T>(obj));
 			}
 			
-			constexpr explicit operator uint8_t() const;
+			constexpr operator uint8_t() const;
+			
+			constexpr Axis GetComplimentaryAxis() const;
+			boost::qvm::vec<double, 3> GetPositiveUnitVec() const;
 		private:
 			detail::AxisValue mValue;
 			
@@ -60,6 +65,36 @@ namespace Unicorn::Xr::Styling
 	inline constexpr Axis::operator uint8_t() const
 	{
 		return uint8_t(mValue);
+	}
+	
+	inline constexpr Axis Axis::GetComplimentaryAxis() const
+	{
+		switch (*this)
+		{
+			case X:
+				return Y;
+			case Y:
+				return X;
+			case Z:
+				throw std::invalid_argument("Z does not have a complimentary axis.");
+			default:
+				throw std::logic_error("Invalid Axis Value");
+		}
+	}
+	
+	inline boost::qvm::vec<double, 3> Axis::GetPositiveUnitVec() const
+	{
+		switch (*this)
+		{
+			case X:
+				return boost::qvm::vec<double, 3> { 1, 0, 0 };
+			case Y:
+				return boost::qvm::vec<double, 3> { 0, 1, 0 };
+			case Z:
+				return boost::qvm::vec<double, 3> { 0, 0, 1 };
+			default:
+				throw std::logic_error("Invalid Axis Value");
+		}
 	}
 }
 

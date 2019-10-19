@@ -349,7 +349,7 @@ void PictureView::UpdateAlignmentAndScaleMode()
 		);
 
 		auto canvasSize = vec<double, 2>(XY(mCanvas->GetScale())) * si::meters;
-		auto alignmentHalf = GetAlignment().GetXYZ(GetLayoutFlow())/2;
+		auto alignmentHalf = GetAlignment().GetXYZ(GetEffectiveFlow())/2;
 
 		// Crop
 		if (mOgreTus)

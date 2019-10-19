@@ -54,8 +54,8 @@ void SliderEndHandle::HandleThemeChanged()
 	
 	SetMaterials
 	(
-		GetTheme()->GetMaterial(Material::Regular),
-		GetTheme()->GetMaterial(Material::Highlighted)
+		GetTheme()->GetMaterial(Xr::detail::Material::Regular),
+		GetTheme()->GetMaterial(Xr::detail::Material::Highlighted)
 	);
 }
 
@@ -78,10 +78,10 @@ void SliderEndHandle::UpdateParts()
 		case Axis::Z:
 			switch (flow.Orientation)
 			{
-				case Layout::Orientation::Horizontal:
+				case Orientation::Horizontal:
 					SetSize({depth, height, thickness});
 					break;
-				case Layout::Orientation::Vertical:
+				case Orientation::Vertical:
 					SetSize({height, depth, thickness});
 					break;
 			}

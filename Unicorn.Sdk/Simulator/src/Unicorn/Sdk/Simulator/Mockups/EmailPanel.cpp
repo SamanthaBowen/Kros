@@ -17,6 +17,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -27,7 +28,7 @@ EmailPanel::EmailPanel() :
 	LinearContainer("Email Panel")
 {
 	SetAllowUserArrangement(false);
-	SetGravity(Layout::LinearAlignment::Start);
+	SetSpecifiedGravity(LinearGravitySpec::Start);
 
 	{
 		auto toL = make_unique<Label>("To Label", "To");

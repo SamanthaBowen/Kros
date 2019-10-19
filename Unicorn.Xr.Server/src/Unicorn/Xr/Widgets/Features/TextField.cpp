@@ -57,13 +57,13 @@ void TextField::HandleThemeChanged()
 	
 	const auto theme = GetTheme();
 	
-	const auto bracketMaterial = theme->GetMaterial(Material::Regular);
+	const auto bracketMaterial = theme->GetMaterial(Xr::detail::Material::Regular);
 	mBracket00->SetMaterial(bracketMaterial);
 	mBracket01->SetMaterial(bracketMaterial);
 	mBracket10->SetMaterial(bracketMaterial);
 	mBracket11->SetMaterial(bracketMaterial);
 	
-	mPaper->SetMaterial(theme->GetMaterial(Material::Paper));
+	mPaper->SetMaterial(theme->GetMaterial(Xr::detail::Material::Paper));
 }
 
 void TextField::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize)

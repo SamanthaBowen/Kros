@@ -69,8 +69,13 @@ StyleSelector StyleSelector::operator &(StyleSelector &&rhs) &&
 
 bool StyleSelector::Selects(const Widget *widget) const
 {
-	for (const auto tag : mPsuedoTags)
-		widget->GetHasStylePsuedoTag(tag);
+	if (widget)
+	{
+		for (const auto tag : mPsuedoTags)
+			widget->GetHasStylePsuedoTag(tag);
+	}
+	else if (mPsuedoTags.size() > 0)
+		return false;
 	
 	for (const auto type : mTypes)
 	{

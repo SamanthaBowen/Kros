@@ -34,7 +34,7 @@ namespace Unicorn::Xr::Styling
 		bool GetIsDefault() const;
 		bool GetIsFullySpecified() const;
 		StyleBlock Cascade(const StyleBlock &upper) const;
-		Style Compute(std::optional<std::reference_wrapper<const Style>> parent);
+		Style Compute(std::optional<std::reference_wrapper<const Style>> parent) const;
 	};
 	
 	inline StyleBlock::StyleBlock()
@@ -51,16 +51,11 @@ namespace Unicorn::Xr::Styling
 	inline StyleBlock::StyleBlock(BoxingStyleSpec boxing) :
 		Boxing(boxing)
 	{
-		
 	}
 	
 	inline StyleBlock::operator Style() const
 	{
-		return
-			Style
-			{
-				ColorStyle(Colors), FlowStyle(Flows), BoxingStyle(Boxing)
-			};
+		return Compute(std::nullopt);
 	}
 	
 	inline bool StyleBlock::GetIsDefault() const
@@ -105,20 +100,6 @@ namespace Unicorn::Xr::Styling
 				Colors.Cascade(upper.Colors),
 				Flows.Cascade(upper.Flows),
 				Boxing.Cascade(upper.Boxing)
-			};
-	}
-	
-	inline Style StyleBlock::Compute(std::optional<std::reference_wrapper<const Style>> parent)
-	{
-		const auto colorStyle = Colors.Compute(parent ? parent->get().Colors : std::optional<const ColorStyle>(std::nullopt));
-		const auto flowStyle = Flows.Compute(parent ? parent->get().Flows : std::optional<const FlowStyle>(std::nullopt));
-		
-		return
-			Style
-			{
-				colorStyle,
-				flowStyle,
-				Boxing.Compute(colorStyle, flowStyle.GetPreferredFlow(), parent ? parent->get().Boxing : std::optional<const BoxingStyle>(std::nullopt))
 			};
 	}
 }

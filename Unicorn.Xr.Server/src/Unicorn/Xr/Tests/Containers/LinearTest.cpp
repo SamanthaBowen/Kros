@@ -29,6 +29,7 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -55,13 +56,13 @@ LinearTest::LinearTest() :
 	space0->SetIsAutoSized(false);
 	space0->SetSize(0.25*m, 0.25*m, 0.25*m);
 
-	auto space1 = superspace->AddWidget(make_shared<LinearContainer>(Layout::Direction::Next));
+	auto space1 = superspace->AddWidget(make_shared<LinearContainer>(DirectionSpec::Next));
 	space1->SetPose({ 0.5*m, 0.0*m, 0.0*m }, roty_quat(-acos(0.0)));
 	space1->AddWidget(make_shared<Label>("", "0"));
 	space1->AddWidget(make_shared<Label>("", "Space 1"));
 	space1->AddWidget(make_shared<Label>("", "2"));
 
-	auto panel0 = superspace->AddWidget(make_shared<LinearContainer>(Layout::Direction::Next));
+	auto panel0 = superspace->AddWidget(make_shared<LinearContainer>(DirectionSpec::Next));
 	panel0->SetAllowUserArrangement(true);
 	panel0->SetPose({ -0.5*m, 0.0*m, 0.0*m }, roty_quat(acos(0.0)));
 	panel0->AddWidget(make_shared<Label>("", "Panel 0"));

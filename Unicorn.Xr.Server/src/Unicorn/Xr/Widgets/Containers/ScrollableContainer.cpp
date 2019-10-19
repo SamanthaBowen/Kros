@@ -33,7 +33,7 @@ namespace
 {
 	struct Xdim
 	{
-		static constexpr Layout::Direction Direction = Layout::Direction::Right;
+		static constexpr Direction Direction = Direction::Right;
 		//static constexpr const char *Name = "X";
 
 		template <typename V> static auto &A(V &&v) { return X(v); }
@@ -42,7 +42,7 @@ namespace
 
 	struct Ydim
 	{
-		static constexpr Layout::Direction Direction = Layout::Direction::Up;
+		static constexpr Direction Direction = Direction::Up;
 		//static constexpr const char *Name = "Y";
 
 		template <typename V> static auto &A(V &&v) { return Y(v); }
@@ -51,7 +51,7 @@ namespace
 
 	struct Zdim
 	{
-		static constexpr Layout::Direction Direction = Layout::Direction::Front;
+		static constexpr Direction Direction = Direction::Front;
 		//static constexpr const char *Name = "Z";
 
 		template <typename V> static auto &A(V &&v) { return Z(v); }

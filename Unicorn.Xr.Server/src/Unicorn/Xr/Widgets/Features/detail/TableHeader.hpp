@@ -90,7 +90,10 @@ namespace Unicorn::Xr::Widgets::Features
 			constexpr auto infLength =
 				Geometry::Length::from_value(std::numeric_limits<double>::infinity());
 
-			const auto &flow = Widget::GetLayoutFlow();
+			const auto &flow = Widget::GetEffectiveFlow();
+			const auto axisP = flow.GetPrimaryAxis();
+			const auto axisS = flow.GetSecondaryAxis();
+			const auto axisT = flow.GetTertiaryAxis();
 
 			boost::qvm::vec<Geometry::Length, 3> minimumSize = boost::qvm::zero_vec<Geometry::Length, 3>();
 			boost::qvm::vec<Geometry::Length, 3> preferredSize = boost::qvm::zero_vec<Geometry::Length, 3>();
@@ -101,12 +104,12 @@ namespace Unicorn::Xr::Widgets::Features
 				const auto &cellMinimumSize = cell->GetMinimumSize();
 				const auto &cellPreferredSize = cell->GetPreferredSize();
 				
-				flow.Ps(minimumSize) += flow.Ps(cellMinimumSize);
-				flow.Ps(preferredSize) += flow.Ps(preferredSize);
-				flow.Ss(minimumSize) = std::max(flow.Ss(minimumSize), flow.Ss(cellMinimumSize));
-				flow.Ss(preferredSize) = std::max(flow.Ss(preferredSize), flow.Ss(cellPreferredSize));
-				flow.Ts(minimumSize) = std::max(flow.Ts(minimumSize), flow.Ts(cellMinimumSize));
-				flow.Ts(preferredSize) = std::max(flow.Ts(preferredSize), flow.Ts(cellPreferredSize));
+				axisP(minimumSize) += axisP(cellMinimumSize);
+				axisP(preferredSize) += axisP(preferredSize);
+				axisS(minimumSize) = std::max(axisS(minimumSize), axisS(cellMinimumSize));
+				axisS(preferredSize) = std::max(axisS(preferredSize), axisS(cellPreferredSize));
+				axisT(minimumSize) = std::max(axisT(minimumSize), axisT(cellMinimumSize));
+				axisT(preferredSize) = std::max(axisT(preferredSize), axisT(cellPreferredSize));
 			}
 			
 			Widget::SetSizeConstraints(SizeConstraints(minimumSize, preferredSize, { infLength, infLength, infLength }));

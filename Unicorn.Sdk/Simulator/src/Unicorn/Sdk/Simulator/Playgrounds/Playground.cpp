@@ -89,6 +89,7 @@ using namespace Unicorn::Xr::Graphics;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -98,6 +99,8 @@ using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::Mockups;
 using namespace Unicorn::Sdk::Simulator::Playgrounds;
 using namespace Unicorn::Sdk::Simulator::Viewers;
+
+using GeoOrientation = Unicorn::Aux::Geolocation::Orientation;
 
 namespace
 {
@@ -113,9 +116,9 @@ namespace
 
 	void AddStraightPathLandmarkSegment(Earth *earth, Location start, Location end)
 	{
-		const auto startStatus = Status(start, Orientation());
+		const auto startStatus = Status(start, GeoOrientation());
 
-		auto delta = Pose(Status(end, Orientation())).RelativeTo(Pose(startStatus));
+		auto delta = Pose(Status(end, GeoOrientation())).RelativeTo(Pose(startStatus));
 		const auto deltaMag = mag(delta.Position);
 
 		if (deltaMag > 2*m)
@@ -142,9 +145,9 @@ namespace
 
 	void AddStraightPath(Earth *earth, const shared_ptr<Navigator::Minimap> &minimap, Location start, Location end)
 	{
-		const auto startStatus = Status(start, Orientation());
+		const auto startStatus = Status(start, GeoOrientation());
 
-		auto delta = Pose(Status(end, Orientation())).RelativeTo(Pose(startStatus));
+		auto delta = Pose(Status(end, GeoOrientation())).RelativeTo(Pose(startStatus));
 		const auto deltaMag = mag(delta.Position);
 
 		if (deltaMag > 16*m)
@@ -170,15 +173,15 @@ namespace
 		const double headingStartToMid =
 			GetHeadingAngle
 			(
-				Pose(Status(mid, Orientation())).RelativeTo(Pose(Status(start, Orientation()))).Position
+				Pose(Status(mid, GeoOrientation())).RelativeTo(Pose(Status(start, GeoOrientation()))).Position
 			);
 		const double headingMidToEnd =
 			GetHeadingAngle
 			(
-				Pose(Status(end, Orientation())).RelativeTo(Pose(Status(mid, Orientation()))).Position
+				Pose(Status(end, GeoOrientation())).RelativeTo(Pose(Status(mid, GeoOrientation()))).Position
 			);
 
-		const auto midStatus = Status(mid, Orientation());
+		const auto midStatus = Status(mid, GeoOrientation());
 
 		const auto offset =
 			Pose
@@ -287,7 +290,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	scrollableContainer->SetSize(20*cm, 15*cm, 4*cm);
 	// TODO: When resizable along the Z-axis, have Frame piece to resize along Z become visible.
 
-	//auto textStack = make_shared<LinearContainer>(Layout::Direction::Back);
+	//auto textStack = make_shared<LinearContainer>(DirectionSpec::Back);
 	/*
 	textStack->AddWidget(make_shared<Label>("l0", text));
 	textStack->AddWidget(make_shared<Label>("l1", text));

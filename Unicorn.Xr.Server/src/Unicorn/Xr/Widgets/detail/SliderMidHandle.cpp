@@ -12,6 +12,7 @@ using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::detail;
 
 SliderMidHandle::SliderMidHandle
@@ -60,8 +61,8 @@ void SliderMidHandle::HandleThemeChanged()
 	
 	SetMaterials
 	(
-		GetTheme()->GetMaterial(Material::Accent),
-		GetTheme()->GetMaterial(Material::AccentHighlighted)
+		GetTheme()->GetMaterial(Xr::detail::Material::Accent),
+		GetTheme()->GetMaterial(Xr::detail::Material::AccentHighlighted)
 	);
 }
 
@@ -72,13 +73,13 @@ void SliderMidHandle::UpdateParts()
 
 	switch (GetAxis())
 	{
-		case Layout::Axis::X:
+		case Axis::X:
 			SetSize(mLength, thickness, thickness);
 			break;
-		case Layout::Axis::Y:
+		case Axis::Y:
 			SetSize(thickness, mLength, thickness);
 			break;
-		case Layout::Axis::Z:
+		case Axis::Z:
 			SetSize(thickness, thickness, mLength);
 			break;
 		default:

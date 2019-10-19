@@ -24,13 +24,16 @@ namespace Unicorn::Xr::Widgets::Features
 			(
 				const Utils::Text::utf8 &name,
 				const std::shared_ptr<Sources::Source<double>> &source,
-				Layout::Direction direction
+				Styling::DirectionSpec direction
 			);
 
-			Layout::Direction GetDirection() const;
-			void SetDirection(const Layout::Direction &direction);
+			Styling::DirectionSpec GetSpecifiedDirection() const;
+			void SetSpecifiedDirection(Styling::DirectionSpec direction);
+			Styling::Direction GetEffectiveDirection() const;
+			/* TODO: 
 			std::shared_ptr<Sources::Source<Layout::Direction>> GetDirectionSource() const;
 			void SetDirectionSource(const std::shared_ptr<Sources::Source<Layout::Direction>> &directionSource);
+			*/
 
 			double GetMinimum() const;
 			void SetMinimum(double minimum);

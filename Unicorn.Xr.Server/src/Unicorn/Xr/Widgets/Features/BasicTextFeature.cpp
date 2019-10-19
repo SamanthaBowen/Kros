@@ -71,7 +71,7 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 		)
 	),
 	mCharacterHeightSource(CreateDefaultCharacterHeightSource()),
-	mTextFlowSpecifiedSource(Layout::Flow::LtrTtb), // TODO: Set to Automatic Horizontal instead of LtrTtb.
+	mTextFlowSpecifiedSource(FlowSpec::UnspecifiedHorizontal),
 	mOverflowModeSource(OverflowMode::Scale)
 {
 	InitializeOgre();

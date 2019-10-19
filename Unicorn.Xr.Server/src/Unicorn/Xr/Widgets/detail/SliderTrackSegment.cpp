@@ -12,7 +12,7 @@ using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::detail;
 
-SliderTrackSegment::SliderTrackSegment(Layout::Axis axis) :
+SliderTrackSegment::SliderTrackSegment(Axis axis) :
 	Widget("Slider Track Segment"),
 	mAxis(axis),
 	mLength(0),
@@ -29,12 +29,12 @@ bool SliderTrackSegment::GetPokeTargetable() const
 }
 */
 
-Layout::Axis SliderTrackSegment::GetAxis() const
+Axis SliderTrackSegment::GetAxis() const
 {
 	return mAxis;
 }
 
-void SliderTrackSegment::SetAxis(Layout::Axis axis)
+void SliderTrackSegment::SetAxis(Axis axis)
 {
 	mAxis = axis;
 	UpdateParts();
@@ -53,7 +53,7 @@ void SliderTrackSegment::SetLength(Geometry::Length length)
 
 void SliderTrackSegment::HandleThemeChanged()
 {
-	const auto translucentMaterial = GetTheme()->GetMaterial(Material::Translucent);
+	const auto translucentMaterial = GetTheme()->GetMaterial(Xr::detail::Material::Translucent);
 	
 	mBack->SetMaterial(translucentMaterial);
 	mEdge0->SetMaterial(translucentMaterial);
@@ -93,7 +93,7 @@ void SliderTrackSegment::UpdateParts()
 
 	switch (mAxis)
 	{
-		case Layout::Axis::X:
+		case Axis::X:
 			mBack->SetSize(mLength, thickness);
 			mBack->SetPose({ zeroLength, zeroLength, -thickness/2 }, identity_quat<double>());
 			mEdge0->SetSize(mLength, thickness);
@@ -103,7 +103,7 @@ void SliderTrackSegment::UpdateParts()
 
 			SetSize(mLength, thickness, thickness);
 			break;
-		case Layout::Axis::Y:
+		case Axis::Y:
 			mBack->SetSize(thickness, mLength);
 			mBack->SetPose({ zeroLength, zeroLength, -thickness/2 }, identity_quat<double>());
 			mEdge0->SetSize(thickness, mLength);
@@ -113,14 +113,14 @@ void SliderTrackSegment::UpdateParts()
 
 			SetSize(thickness, mLength, thickness);
 			break;
-		case Layout::Axis::Z:
+		case Axis::Z:
 		{
-			const auto &flow = GetLayoutFlow();
+			const auto &flow = GetEffectiveFlow();
 			const int8_t pld = int8_t(flow.PrimaryLinearDirection);
 
 			switch (flow.Orientation)
 			{
-				case Layout::Orientation::Horizontal:
+				case Orientation::Horizontal:
 					mBack->SetSize(mLength, thickness);
 					mBack->SetPose({ -pld*thickness/2, zeroLength, zeroLength }, roty_quat(pld*tauDiv4));
 					mEdge0->SetSize(mLength, thickness);
@@ -128,7 +128,7 @@ void SliderTrackSegment::UpdateParts()
 					mEdge1->SetSize(mLength, thickness);
 					mEdge1->SetPose({ zeroLength, -thickness/2, zeroLength }, BoostQvmMul(roty_quat(pld*tauDiv4), rotx_quat(-tauDiv4)));
 					break;
-				case Layout::Orientation::Vertical:
+				case Orientation::Vertical:
 					mBack->SetSize({thickness, mLength});
 					mBack->SetPose({ zeroLength, -pld*thickness/2, zeroLength }, rotx_quat(pld*tauDiv4));
 					mEdge0->SetSize({thickness, mLength});
@@ -136,14 +136,10 @@ void SliderTrackSegment::UpdateParts()
 					mEdge1->SetSize({thickness, mLength});
 					mEdge1->SetPose({ thickness/2, zeroLength, zeroLength }, BoostQvmMul(rotx_quat(pld*tauDiv4), roty_quat(-tauDiv4)));
 					break;
-				case Layout::Orientation::Auto:
-					throw logic_error("Internal Unicorn Error: Calculated flow should not have auto orientation.");
 			}
 
 			SetSize(thickness, thickness, mLength);
 		}
 			break;
-		default:
-			throw logic_error("Internal Unicorn Error: Given non-physical axis.");
 	}
 }

@@ -263,7 +263,7 @@ size_t BookContainer::GetIndexFromPosition(const vec<Length, 3> &position) const
 	const auto alongDir = GetEffectiveDirection();
 	const auto depthDir = Direction::Back;
 
-	const auto containerDepth = depthDir.GetAxisAlignedComponentOf(GetSize());
+	const auto containerDepth = depthDir.Axis(GetSize());
 	Length pageAlongSize = 0 * si::meters;
 	Length pageDepth = 0 * si::meters;
 
@@ -388,7 +388,7 @@ void BookContainer::UpdateSizeConstraints()
 	
 	const auto alongAxis = GetEffectiveDirection().Axis;
 	const auto acrossAxis = alongAxis.GetComplimentaryAxis();
-	const auto depthAxis = flow.GetTertiaryPhysicalAxis();
+	const auto depthAxis = Axis::Z;
 
 	auto pageAlongSize = Length::from_value(0);
 	auto pageAcrossSize = Length::from_value(0);

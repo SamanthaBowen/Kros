@@ -2,7 +2,7 @@
 #define Unicorn_Xr_Widgets_detail_SliderTrackTick_hpp
 
 #include "Unicorn/Xr/detail/Parts/Plane.hpp"
-#include "Unicorn/Xr/Layout/Axis.hpp"
+#include "Unicorn/Xr/Styling/Axis.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 
 namespace Unicorn::Xr::Widgets
@@ -24,12 +24,12 @@ namespace Unicorn::Xr::Widgets
 
 			public:
 				SliderTrackTick();
-				explicit SliderTrackTick(Layout::Axis axis);
+				explicit SliderTrackTick(Styling::Axis axis);
 
 				// TODO: virtual bool GetPokeTargetable() const override;
 
-				Layout::Axis GetAxis() const;
-				void SetAxis(Layout::Axis axis);
+				Styling::Axis GetAxis() const;
+				void SetAxis(Styling::Axis axis);
 
 				Geometry::Length GetWidth() const;
 				void SetWidth(Geometry::Length width);
@@ -38,7 +38,7 @@ namespace Unicorn::Xr::Widgets
 			private:
 				// TODO: boost::signals2::signal<void (const std::shared_ptr<Gestures::Poke> &poke)> mPokeStarted;
 
-				Layout::Axis mAxis;
+				Styling::Axis mAxis;
 				Geometry::Length mWidth;
 				std::unique_ptr<Xr::detail::Parts::Plane> mTop;
 				std::unique_ptr<Xr::detail::Parts::Plane> mTopLeft;

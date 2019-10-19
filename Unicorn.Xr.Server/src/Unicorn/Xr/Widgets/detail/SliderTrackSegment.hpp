@@ -2,7 +2,7 @@
 #define Unicorn_Xr_Widgets_detail_SliderTrackSegment_hpp
 
 #include "Unicorn/Xr/detail/Parts/Plane.hpp"
-#include "Unicorn/Xr/Layout/Axis.hpp"
+#include "Unicorn/Xr/Styling/Axis.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 
 namespace Unicorn::Xr::Widgets
@@ -23,12 +23,12 @@ namespace Unicorn::Xr::Widgets
 			friend Features::SliderBar;
 
 			public:
-				SliderTrackSegment(Layout::Axis axis);
+				SliderTrackSegment(Styling::Axis axis);
 
 				// TODO: virtual bool GetPokeTargetable() const override;
 
-				Layout::Axis GetAxis() const;
-				void SetAxis(Layout::Axis axis);
+				Styling::Axis GetAxis() const;
+				void SetAxis(Styling::Axis axis);
 
 				Geometry::Length GetLength() const;
 				void SetLength(Geometry::Length length);
@@ -37,7 +37,7 @@ namespace Unicorn::Xr::Widgets
 			private:
 				// TODO: boost::signals2::signal<void (const std::shared_ptr<Gestures::Poke> &grab)> mPokeStarted;
 
-				Layout::Axis mAxis;
+				Styling::Axis mAxis;
 				Geometry::Length mLength;
 				std::unique_ptr<Xr::detail::Parts::Plane> mBack;
 				std::unique_ptr<Xr::detail::Parts::Plane> mEdge0;

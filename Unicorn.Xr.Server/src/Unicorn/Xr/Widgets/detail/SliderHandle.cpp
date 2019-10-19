@@ -27,7 +27,7 @@ SliderHandle::SliderHandle(shared_ptr<Source<pair<double, double>>> boundsSource
 	mCube(AddChildUnowned(make_unique<Cube>())),
 	mIsHighlighted(false),
 	mIsEnabled(true),
-	mAxis(Layout::Axis::X),
+	mAxis(Axis::X),
 	mMinPa(),
 	mMaxPa(),
 	mGrabMoveExcess(0.0*m),
@@ -55,12 +55,12 @@ void SliderHandle::SetIsEnabled(bool isEnabled)
 	mIsEnabled = isEnabled;
 }
 
-Layout::Axis SliderHandle::GetAxis() const
+Axis SliderHandle::GetAxis() const
 {
 	return mAxis;
 }
 
-void SliderHandle::SetAxis(Layout::Axis axis)
+void SliderHandle::SetAxis(Axis axis)
 {
 	mAxis = axis;
 	UpdateParts();
@@ -143,8 +143,12 @@ void SliderHandle::DetachGrab()
 
 void SliderHandle::OnGrabMoved(const Pose &oldPose, const Pose &newPose)
 {
+	// TODO: For all Slider stuff involved, rename Pa to AlongPosition or something.
+	
+	const auto alongAxis = GetAxis();
+	
 	auto newGrabPosition = newPose.Position;
-	auto deltaPa = Pa(newGrabPosition - oldPose.Position);
+	auto deltaPa = alongAxis(newGrabPosition - oldPose.Position);
 
 	if (mGrabMoveExcess < 0*m)
 	{
@@ -174,17 +178,17 @@ void SliderHandle::OnGrabMoved(const Pose &oldPose, const Pose &newPose)
 	}
 
 	auto position = GetPosition();
-	Pa(position) = Pa(position) + deltaPa;
+	alongAxis(position) = alongAxis(position) + deltaPa;
 
-	if (Pa(position) < mMinPa)
+	if (alongAxis(position) < mMinPa)
 	{
-		mGrabMoveExcess = Pa(position) - mMinPa;
-		Pa(position) = mMinPa;
+		mGrabMoveExcess = alongAxis(position) - mMinPa;
+		alongAxis(position) = mMinPa;
 	}
-	else if (mMaxPa < Pa(position))
+	else if (mMaxPa < alongAxis(position))
 	{
-		mGrabMoveExcess = Pa(position) - mMaxPa;
-		Pa(position) = mMaxPa;
+		mGrabMoveExcess = alongAxis(position) - mMaxPa;
+		alongAxis(position) = mMaxPa;
 	}
 
 	SetPosition(position);
@@ -193,7 +197,7 @@ void SliderHandle::OnGrabMoved(const Pose &oldPose, const Pose &newPose)
 	// Check if the grab has slipped off the handle.
 	/*
 	newGrabPosition -= position;
-	Pa(newGrabPosition) = 0;
+	alongAxis(newGrabPosition) = 0;
 	if (!GetGestureBoundingBox().Contains(newGrabPosition))
 		DetachGrab();
 	*/

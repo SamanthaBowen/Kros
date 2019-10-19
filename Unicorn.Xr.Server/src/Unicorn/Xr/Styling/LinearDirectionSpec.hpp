@@ -3,7 +3,7 @@
 
 #include <variant>
 
-#include "Direction.hpp"
+#include "LinearDirection.hpp"
 
 namespace Unicorn::Xr::Styling
 {
@@ -21,7 +21,7 @@ namespace Unicorn::Xr::Styling
 			
 			constexpr explicit operator LinearDirection() const;
 			
-			constexpr LinearDirection Compute(Direction baseDirection) const;
+			constexpr LinearDirection Compute(LinearDirection baseDirection) const;
 		private:
 			enum class Value :
 				int8_t
@@ -67,7 +67,7 @@ namespace Unicorn::Xr::Styling
 		return LinearDirection(mValue);
 	}
 	
-	inline constexpr LinearDirection LinearDirectionSpec::Compute(Direction baseDirection) const
+	inline constexpr LinearDirection LinearDirectionSpec::Compute(LinearDirection baseDirection) const
 	{
 		switch (mValue)
 		{
@@ -76,10 +76,10 @@ namespace Unicorn::Xr::Styling
 			case Value::Positive:
 				return Positive;
 			case Value::Backward:
-				return (LinearDirection)(-int8_t(baseDirection.LinearDirection));
+				return (LinearDirection)(-int8_t(baseDirection));
 			case Value::Forward:
 			case Value::Unspecified:
-				return baseDirection.LinearDirection;
+				return baseDirection;
 		}
 	}
 }

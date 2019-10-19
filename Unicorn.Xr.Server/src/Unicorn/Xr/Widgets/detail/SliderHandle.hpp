@@ -5,7 +5,7 @@
 
 #include "Unicorn/Xr/detail/Parts/Cube.hpp"
 #include "Unicorn/Xr/Gestures/Grab.hpp"
-#include "Unicorn/Xr/Layout/Orientation.hpp"
+#include "Unicorn/Xr/Styling/Axis.hpp"
 #include "Unicorn/Xr/Styling/Material.hpp"
 #include "Unicorn/Xr/Widgets/Features/Feature.hpp"
 
@@ -40,8 +40,8 @@ namespace Unicorn::Xr::Widgets
 				void SetIsEnabled(bool isEnabled);
 			protected:
 				// TODO: Event for PhysicalOrientation changing.
-				Layout::Axis GetAxis() const;
-				void SetAxis(Layout::Axis Axis);
+				Styling::Axis GetAxis() const;
+				void SetAxis(Styling::Axis Axis);
 
 				// Primary aligned (not directed)
 				void SetMinPa(Geometry::Length minPa);
@@ -60,7 +60,7 @@ namespace Unicorn::Xr::Widgets
 				bool mIsHighlighted;
 				
 				bool mIsEnabled;
-				Layout::Axis mAxis;
+				Styling::Axis mAxis;
 				Geometry::Length mMinPa;
 				Geometry::Length mMaxPa;
 
@@ -70,13 +70,6 @@ namespace Unicorn::Xr::Widgets
 				Geometry::Length mGrabMoveExcess;
 
 				Sources::WrapperSource<std::pair<double, double>> mBoundsSource;
-
-				// Primary aligned (not directed)
-				template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
-				E Pa(const V &vec) const;
-
-				template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
-				E &Pa(V &vec) const;
 
 				double GetMinimumNocrash() const;
 				double GetMaximumNocrash() const;
@@ -90,38 +83,6 @@ namespace Unicorn::Xr::Widgets
 
 				virtual void UpdateParts() = 0;
 		};
-
-		template <typename V, typename E>
-		E SliderHandle::Pa(const V &vec) const
-		{
-			switch (mAxis)
-			{
-				case Layout::Axis::X:
-					return boost::qvm::X(vec);
-				case Layout::Axis::Y:
-					return boost::qvm::Y(vec);
-				case Layout::Axis::Z:
-					return boost::qvm::Z(vec);
-				default:
-					throw std::logic_error("Internal Unicorn Error: Given non-physical axis.");
-			}
-		}
-
-		template <typename V, typename E>
-		E &SliderHandle::Pa(V &vec) const
-		{
-			switch (mAxis)
-			{
-				case Layout::Axis::X:
-					return boost::qvm::X(vec);
-				case Layout::Axis::Y:
-					return boost::qvm::Y(vec);
-				case Layout::Axis::Z:
-					return boost::qvm::Z(vec);
-				default:
-					throw std::logic_error("Internal Unicorn Error: Given non-physical axis.");
-			}
-		}
 	}
 }
 

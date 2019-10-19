@@ -56,6 +56,7 @@ Widget::Widget(utf8 &&name) :
 		{ inf*m, inf*m, inf*m }
 	),
 	mIsAutoSized(true),
+	mStyleEffectiveFlow(Flow::LtrTtb),
 	mPointingCount(0),
 	mTouchCount(0),
 	mGrabCount(0)
@@ -292,18 +293,6 @@ void Widget::SetIsAutoSized(bool isAutoSized)
 
 		mIsAutoSizedChanged(oldIsAutoSized, isAutoSized);
 	}
-}
-
-optional<Layout::Flow> Widget::GetSpecifiedLayoutFlow() const
-{
-	return mLayoutFlowSpecified;
-}
-
-void Widget::SetSpecifiedLayoutFlow(optional<Layout::Flow> layoutFlow)
-{
-	auto oldFlow = exchange(mLayoutFlowSpecified, layoutFlow);
-
-	OnSpecifiedLayoutFlowChange(oldFlow, layoutFlow);
 }
 
 bool Widget::GetIsBeingTouched() const

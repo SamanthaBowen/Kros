@@ -1,6 +1,9 @@
 #ifndef Unicorn_Xr_Styling_Flow_hpp
 #define Unicorn_Xr_Styling_Flow_hpp
 
+#include <boost/qvm/vec.hpp>
+#include <boost/qvm/swizzle.hpp>
+
 #include "Axis.hpp"
 #include "Direction.hpp"
 #include "LinearDirection.hpp"
@@ -104,7 +107,12 @@ namespace Unicorn::Xr::Styling
 		static constexpr VerticalFlow	TtbRtl	= VerticalFlow::TtbRtl;
 		
 		static constexpr Axis GetTertiaryAxis();
+		static constexpr LinearDirection GetTertiaryLinearDirection();
 		static constexpr Direction GetTertiaryDirection();
+		
+		// TODO: Depth or Depthical?
+		static constexpr LinearDirection GetDepthLinearDirection();
+		static constexpr Direction GetDepthDirection();
 		
 		Orientation Orientation;
 		LinearDirection PrimaryLinearDirection;
@@ -127,6 +135,9 @@ namespace Unicorn::Xr::Styling
 		constexpr Direction GetDirection(Axis axis) const;
 		constexpr Direction GetHorizontalDirection() const;
 		constexpr Direction GetVerticalDirection() const;
+		
+		template <typename T>
+		boost::qvm::vec<T, 3> FromLogicalToPhysicalSizeVec(boost::qvm::vec<T, 3> sizeVec) const;
 	};
 	
 	inline constexpr Axis Flow::GetTertiaryAxis()
@@ -134,7 +145,22 @@ namespace Unicorn::Xr::Styling
 		return Axis::Z;
 	}
 	
+	inline constexpr LinearDirection Flow::GetTertiaryLinearDirection()
+	{
+		return GetDepthLinearDirection();
+	}
+	
 	inline constexpr Direction Flow::GetTertiaryDirection()
+	{
+		return GetDepthDirection();
+	}
+	
+	inline constexpr LinearDirection Flow::GetDepthLinearDirection()
+	{
+		return GetDepthDirection().LinearDirection;
+	}
+	
+	inline constexpr Direction Flow::GetDepthDirection()
 	{
 		return Direction::Back;
 	}
@@ -264,6 +290,18 @@ namespace Unicorn::Xr::Styling
 				return GetSecondaryDirection();
 			case Orientation::Vertical:
 				return GetPrimaryDirection();
+		}
+	}
+	
+	template <typename T>
+	inline boost::qvm::vec<T, 3> Flow::FromLogicalToPhysicalSizeVec(boost::qvm::vec<T, 3> sizeVec) const
+	{
+		switch (Orientation)
+		{
+			case Orientation::Horizontal:
+				return sizeVec;
+			case Orientation::Vertical:
+				return YXZ(sizeVec);
 		}
 	}
 }

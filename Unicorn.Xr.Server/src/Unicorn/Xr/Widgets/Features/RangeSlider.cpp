@@ -22,6 +22,7 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::detail;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -45,7 +46,7 @@ RangeSlider::RangeSlider(const shared_ptr<Source<pair<double, double>>> &source)
 }
 
 RangeSlider::RangeSlider(const utf8 &name, const shared_ptr<Source<pair<double, double>>> &source) :
-	RangeSlider(name, source, Layout::Direction::Next)
+	RangeSlider(name, source, DirectionSpec::Next)
 {
 }
 
@@ -53,7 +54,7 @@ RangeSlider::RangeSlider
 (
 	const utf8 &name,
 	const shared_ptr<Source<std::pair<double, double>>> &source,
-	Layout::Direction direction
+	DirectionSpec direction
 ) :
 	RangeSlider
 	(
@@ -70,7 +71,7 @@ RangeSlider::RangeSlider
 	const shared_ptr<Source<pair<double, double>>> &source,
 	const shared_ptr<Source<double>> &minimumSource,
 	const shared_ptr<Source<double>> &maximumSource,
-	Layout::Direction direction
+	DirectionSpec direction
 ) :
 	RangeSlider("Unnamed Range Slider", source, minimumSource, maximumSource, direction)
 {
@@ -89,7 +90,7 @@ RangeSlider::RangeSlider
 	const shared_ptr<Source<pair<double, double>>> &source,
 	const shared_ptr<Source<double>> &minimumSource,
 	const shared_ptr<Source<double>> &maximumSource,
-	Layout::Direction direction
+	DirectionSpec direction
 ) :
 	WrapperFeature(name, source, minimumSource, maximumSource, direction),
 	mHandleLower
@@ -183,16 +184,22 @@ RangeSlider::RangeSlider
 	*/
 }
 
-Layout::Direction RangeSlider::GetDirection() const
+DirectionSpec RangeSlider::GetSpecifiedDirection() const
 {
-	return mInnerWidget->GetDirection();
+	return mInnerWidget->GetSpecifiedDirection();
 }
 
-void RangeSlider::SetDirection(const Layout::Direction &direction)
+void RangeSlider::SetSpecifiedDirection(DirectionSpec direction)
 {
-	mInnerWidget->SetDirection(direction);
+	mInnerWidget->SetSpecifiedDirection(direction);
 }
 
+Direction RangeSlider::GetEffectiveDirection() const
+{
+	return mInnerWidget->GetEffectiveDirection();
+}
+
+/* TODO: 
 shared_ptr<Source<Layout::Direction>> RangeSlider::GetDirectionSource() const
 {
 	return mInnerWidget->GetDirectionSource();
@@ -202,6 +209,7 @@ void RangeSlider::SetDirectionSource(const shared_ptr<Source<Layout::Direction>>
 {
 	mInnerWidget->SetDirectionSource(directionSource);
 }
+*/
 
 double RangeSlider::GetMinimum() const
 {
@@ -285,25 +293,11 @@ void RangeSlider::HandleSegmentPoked(const shared_ptr<SliderTrackSegment> &segme
 template <typename V, typename E>
 E RangeSlider::Pa(const V &vec) const
 {
-	switch (GetDirection().GetOrientation(GetLayoutFlow()))
-	{
-		case Layout::Orientation::Horizontal:
-		case Layout::Orientation::Auto:
-			return boost::qvm::X(vec);
-		case Layout::Orientation::Vertical:
-			return boost::qvm::Y(vec);
-	}
+	return GetEffectiveDirection().Axis(vec);
 }
 
 template <typename V, typename E>
 E &RangeSlider::Pa(V &vec) const
 {
-	switch (GetDirection().GetOrientation(GetLayoutFlow()))
-	{
-		case Layout::Orientation::Horizontal:
-		case Layout::Orientation::Auto:
-			return boost::qvm::X(vec);
-		case Layout::Orientation::Vertical:
-			return boost::qvm::Y(vec);
-	}
+	return GetEffectiveDirection().Axis(vec);
 }

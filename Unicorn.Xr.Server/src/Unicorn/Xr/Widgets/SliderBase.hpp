@@ -5,9 +5,9 @@
 #include <vector>
 
 #include "Unicorn/Xr/detail/Parts/Plane.hpp"
-#include "Unicorn/Xr/Layout/Direction.hpp"
 #include "Unicorn/Xr/Sources/Source.hpp"
 #include "Unicorn/Xr/Sources/WrapperSource.hpp"
+#include "Unicorn/Xr/Styling/DirectionSpec.hpp"
 
 #include "Widget.hpp"
 #include "detail/SliderEndHandle.hpp"
@@ -30,14 +30,14 @@ namespace Unicorn::Xr::Widgets
 		friend class Features::ScalarSlider;
 
 		public:
-			SliderBase(Layout::Direction direction);
-			SliderBase(const Utils::Text::utf8 &name, Layout::Direction direction);
+			SliderBase(Styling::DirectionSpec direction);
+			SliderBase(const Utils::Text::utf8 &name, Styling::DirectionSpec direction);
 
 			SliderBase
 			(
 				const std::shared_ptr<Sources::Source<double>> &minimumSource,
 				const std::shared_ptr<Sources::Source<double>> &maximumSource,
-				Layout::Direction direction
+				Styling::DirectionSpec direction
 			);
 
 			SliderBase
@@ -45,15 +45,19 @@ namespace Unicorn::Xr::Widgets
 				const Utils::Text::utf8 &name,
 				const std::shared_ptr<Sources::Source<double>> &minimumSource,
 				const std::shared_ptr<Sources::Source<double>> &maximumSource,
-				Layout::Direction direction
+				Styling::DirectionSpec direction
 			);
 
 			virtual ~SliderBase() = default;
 
-			Layout::Direction GetDirection() const;
-			void SetDirection(const Layout::Direction &direction);
+			Styling::DirectionSpec GetSpecifiedDirection() const;
+			void SetSpecifiedDirection(Styling::DirectionSpec direction);
+			Styling::Direction GetEffectiveDirection() const;
+			
+			/* TODO:
 			std::shared_ptr<Sources::Source<Layout::Direction>> GetDirectionSource() const;
 			void SetDirectionSource(const std::shared_ptr<Sources::Source<Layout::Direction>> &directionSource);
+			*/
 
 			double GetMinimum() const;
 			void SetMinimum(double minimum);
@@ -123,7 +127,7 @@ namespace Unicorn::Xr::Widgets
 			double SnapValueToNearestTick(double value);
 			std::pair<double, double> SnapValueToNearestTick(std::pair<double, double> value);
 		private:
-			Sources::WrapperSource<Layout::Direction> mDirectionSource;
+			Sources::WrapperSource<Styling::DirectionSpec> mDirectionSpecifiedSource;
 			Sources::WrapperSource<double> mMinimumSource;
 			Sources::WrapperSource<double> mMaximumSource;
 			Sources::WrapperSource<bool> mSnapsToTicksSource;
@@ -137,17 +141,7 @@ namespace Unicorn::Xr::Widgets
 			std::unique_ptr<detail::SliderTrackTick> mTrackTickEnd;
 			std::map<double, std::unique_ptr<detail::SliderTrackTick>> mTrackTicksExtra;
 
-			boost::qvm::vec<double, 3> GetPrimaryAxis() const;
-
-			// Primary aligned, not directed
-			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
-			E Pa(const V &vec) const;
-			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
-			E &Pa(V &vec) const;
-
-			// Primary directed, not just aligned
-			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>
-			E Pd(const V &vec) const;
+			boost::qvm::vec<double, 3> GetAlongAxisVec() const;
 
 			double GetMinimumNocrash() const;
 			double GetMaximumNocrash() const;
@@ -203,7 +197,7 @@ namespace Unicorn::Xr::Widgets
 			void UpdateSizeConstraints();
 
 			void UpdateTrack();
-			void UpdateDirection();
+			void UpdateEffectiveDirection();
 			void UpdateThicknesses();
 			void UpdateTrackArrangement();
 			void UpdateHandleArrangement(detail::SliderEndHandle *handle);
@@ -218,87 +212,6 @@ namespace Unicorn::Xr::Widgets
 	inline Sources::WrapperSource<double> *SliderBase::GetMaximumWrapperSource()
 	{
 		return &mMaximumSource;
-	}
-
-	template <typename V, typename E>
-	E SliderBase::Pa(const V &vec) const
-	{
-		switch (mDirectionSource.GetValue().GetPhysicalDirection(GetLayoutFlow()).Axis)
-		{
-			case Layout::Axis::X:
-				return boost::qvm::X(vec);
-			case Layout::Axis::Y:
-				return boost::qvm::Y(vec);
-			case Layout::Axis::Z:
-				return boost::qvm::Z(vec);
-			default:
-				throw std::logic_error("Internal Unicorn Error: Given non-physical axis.");
-		}
-	}
-
-	template <typename V, typename E>
-	E &SliderBase::Pa(V &vec) const
-	{
-		switch (mDirectionSource.GetValue().GetPhysicalDirection(GetLayoutFlow()).Axis)
-		{
-			case Layout::Axis::X:
-				return boost::qvm::X(vec);
-			case Layout::Axis::Y:
-				return boost::qvm::Y(vec);
-			case Layout::Axis::Z:
-				return boost::qvm::Z(vec);
-			default:
-				throw std::logic_error("Internal Unicorn Error: Given non-physical axis.");
-		}
-	}
-
-	template <typename V, typename E>
-	E SliderBase::Pd(const V &vec) const
-	{
-		const auto physicalDirection = mDirectionSource.GetValue().GetPhysicalDirection(GetLayoutFlow());
-
-		switch (physicalDirection.Axis)
-		{
-			case Layout::Axis::X:
-				switch (physicalDirection.LinearDirection)
-				{
-					case Layout::LinearDirection::Decreasing:
-						return -boost::qvm::X(vec);
-					case Layout::LinearDirection::Increasing:
-						return boost::qvm::X(vec);
-					case Layout::LinearDirection::Auto:
-						throw std::invalid_argument("Argument must be a Physical Content Direction");
-				}
-				break;
-			case Layout::Axis::Y:
-				switch (physicalDirection.LinearDirection)
-				{
-					case Layout::LinearDirection::Decreasing:
-						return -boost::qvm::Y(vec);
-					case Layout::LinearDirection::Increasing:
-						return boost::qvm::Y(vec);
-					case Layout::LinearDirection::Auto:
-						throw std::invalid_argument("Argument must be a Physical Content Direction");
-				}
-				break;
-			case Layout::Axis::Z:
-				switch (physicalDirection.LinearDirection)
-				{
-					case Layout::LinearDirection::Decreasing:
-						return -boost::qvm::Z(vec);
-					case Layout::LinearDirection::Increasing:
-						return boost::qvm::Z(vec);
-					case Layout::LinearDirection::Auto:
-						throw std::invalid_argument("Argument must be a Physical Content Direction");
-				}
-				break;
-			case Layout::Axis::LogicalPrimary:
-			case Layout::Axis::LogicalSecondary:
-			case Layout::Axis::LogicalTertiary:
-				throw std::invalid_argument("Argument must be a Physical Content Direction");
-		}
-
-		throw std::invalid_argument("Invalid enum value");
 	}
 }
 

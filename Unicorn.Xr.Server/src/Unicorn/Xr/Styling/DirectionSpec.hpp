@@ -62,14 +62,15 @@ namespace Unicorn::Xr::Styling
 		switch (axis)
 		{
 			case Axis::X:
-				return Direction { axis, LinearDirection.Compute(flow.GetHorizontalDirection()) };
+				return Direction { axis, LinearDirection.Compute(flow.GetHorizontalLinearDirection()) };
 			case Axis::Y:
-				return Direction { axis, LinearDirection.Compute(flow.GetVerticalDirection()) };
+				return Direction { axis, LinearDirection.Compute(flow.GetVerticalLinearDirection()) };
 			case Axis::Z:
-				// TODO: Flow Tertiary?
-				return Direction { axis, LinearDirection.Compute(Direction::Front) };
+				return Direction { axis, LinearDirection.Compute(flow.GetDepthLinearDirection()) };
 			default:
 				throw std::logic_error("Invalid Axis Value");
 		}
 	}
 }
+
+#endif

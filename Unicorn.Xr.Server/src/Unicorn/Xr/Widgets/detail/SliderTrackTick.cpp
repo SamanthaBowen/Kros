@@ -13,11 +13,11 @@ using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::detail;
 
 SliderTrackTick::SliderTrackTick() :
-	SliderTrackTick(Layout::Axis::X)
+	SliderTrackTick(Axis::X)
 {
 }
 
-SliderTrackTick::SliderTrackTick(Layout::Axis axis) :
+SliderTrackTick::SliderTrackTick(Axis axis) :
 	Widget("Slider Track Tick"),
 	mAxis(axis),
 	mWidth(Length::from_value(0)),
@@ -38,12 +38,12 @@ bool SliderTrackTick::GetPokeTargetable() const
 }
 */
 
-Layout::Axis SliderTrackTick::GetAxis() const
+Axis SliderTrackTick::GetAxis() const
 {
 	return mAxis;
 }
 
-void SliderTrackTick::SetAxis(Layout::Axis axis)
+void SliderTrackTick::SetAxis(Axis axis)
 {
 	mAxis = axis;
 	UpdateParts();
@@ -62,7 +62,7 @@ void SliderTrackTick::SetWidth(Length width)
 
 void SliderTrackTick::HandleThemeChanged()
 {
-	const auto translucentMaterial = GetTheme()->GetMaterial(Material::Translucent);
+	const auto translucentMaterial = GetTheme()->GetMaterial(Xr::detail::Material::Translucent);
 	
 	mTop->SetMaterial(translucentMaterial);
 	mTopLeft->SetMaterial(translucentMaterial);
@@ -108,7 +108,7 @@ void SliderTrackTick::UpdateParts()
 
 	switch (mAxis)
 	{
-		case Layout::Axis::X:
+		case Axis::X:
 			mTop->SetSize(mWidth, thickness);
 			mTop->SetPose({ zeroLength, height/2, zeroLength }, rotx_quat(tauDiv4));
 			mTopLeft->SetSize(thickness, sidePieceHeight);
@@ -128,7 +128,7 @@ void SliderTrackTick::UpdateParts()
 
 			SetSize(mWidth, height, thickness);
 			break;
-		case Layout::Axis::Y:
+		case Axis::Y:
 			mTop->SetSize(thickness, mWidth);
 			mTop->SetPose({-height/2, zeroLength, zeroLength}, roty_quat(tauDiv4));
 			mTopLeft->SetSize(sidePieceHeight, thickness);
@@ -148,14 +148,14 @@ void SliderTrackTick::UpdateParts()
 
 			SetSize(height, mWidth, thickness);
 			break;
-		case Layout::Axis::Z:
+		case Axis::Z:
 		{
-			const auto &flow = GetLayoutFlow();
+			const auto &flow = GetEffectiveFlow();
 			const int8_t pld = int8_t(flow.PrimaryLinearDirection);
 
 			switch (flow.Orientation)
 			{
-				case Layout::Orientation::Horizontal:
+				case Orientation::Horizontal:
 				{
 					mTop->SetSize(mWidth, thickness);
 					mTop->SetPose({zeroLength, height/2, zeroLength}, BoostQvmMul(roty_quat(pld*tauDiv4), rotx_quat(tauDiv4)));
@@ -177,7 +177,7 @@ void SliderTrackTick::UpdateParts()
 					SetSize(thickness, height, mWidth);
 				}
 					break;
-				case Layout::Orientation::Vertical:
+				case Orientation::Vertical:
 				{
 					mTop->SetSize(thickness, mWidth);
 					mTop->SetPose({ -height/2, zeroLength, zeroLength}, BoostQvmMul(rotx_quat(pld*tauDiv4), roty_quat(tauDiv4)));
@@ -199,12 +199,8 @@ void SliderTrackTick::UpdateParts()
 					SetSize(height, thickness, mWidth);
 				}
 					break;
-				case Layout::Orientation::Auto:
-					throw logic_error("Internal Unicorn Error: Calculated flow should not have auto orientation.");
 			}
 		}
 			break;
-		default:
-			throw logic_error("Internal Unicorn Error: Given non-physical axis.");
 	}
 }

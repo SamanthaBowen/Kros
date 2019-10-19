@@ -17,6 +17,7 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -100,8 +101,8 @@ BookPanel::BookPanel() :
 			}
 		);
 
-	auto scrollBar = make_shared<RangeSlider>("Scroll Bar", scrollS, Layout::Direction::Next);
+	auto scrollBar = make_unique<RangeSlider>("Scroll Bar", scrollS, DirectionSpec::Next);
 	scrollBar->SetMinimum(0);
 	scrollBar->SetMaximum(size(bookContainer->GetWidgets()));
-	AddWidget(scrollBar);
+	AddWidget(move(scrollBar));
 }

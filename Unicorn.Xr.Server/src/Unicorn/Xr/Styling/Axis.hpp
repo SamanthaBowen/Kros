@@ -47,6 +47,7 @@ namespace Unicorn::Xr::Styling
 			
 			constexpr Axis GetComplimentaryAxis() const;
 			boost::qvm::vec<double, 3> GetPositiveUnitVec() const;
+			boost::qvm::vec<bool, 3> GetMaskVec() const;
 		private:
 			detail::AxisValue mValue;
 			
@@ -92,6 +93,21 @@ namespace Unicorn::Xr::Styling
 				return boost::qvm::vec<double, 3> { 0, 1, 0 };
 			case Z:
 				return boost::qvm::vec<double, 3> { 0, 0, 1 };
+			default:
+				throw std::logic_error("Invalid Axis Value");
+		}
+	}
+	
+	inline boost::qvm::vec<bool, 3> Axis::GetMaskVec() const
+	{
+		switch (*this)
+		{
+			case Axis::X:
+				return {true, false, false};
+			case Axis::Y:
+				return {false, true, false};
+			case Axis::Z:
+				return {false, false, true};
 			default:
 				throw std::logic_error("Invalid Axis Value");
 		}

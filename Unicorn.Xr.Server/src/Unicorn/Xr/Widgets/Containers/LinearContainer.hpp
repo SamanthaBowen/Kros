@@ -10,10 +10,10 @@
 
 #include "Unicorn/Xr/Geometry/Box.hpp"
 #include "Unicorn/Xr/Layout/Alignment.hpp"
-#include "Unicorn/Xr/Layout/Direction.hpp"
 #include "Unicorn/Xr/Layout/LinearAlignment.hpp"
 
 #include "Unicorn/Xr/Styling/DirectionSpec.hpp"
+#include "Unicorn/Xr/Styling/Gravity.hpp"
 
 #include "Container.hpp"
 
@@ -46,14 +46,14 @@ namespace Unicorn::Xr::Widgets::Containers
 			LinearContainer
 			(
 				Utils::Text::utf8 name,
-				Layout::Direction direction = Layout::Direction::NextLine,
-				Layout::LinearAlignment gravity = Layout::LinearAlignment::Start
+				Styling::DirectionSpec direction = Styling::DirectionSpec::NextLine,
+				Styling::LinearGravitySpec gravity = Styling::LinearGravitySpec::Start
 			);
 
 			LinearContainer
 			(
-				Layout::Direction direction = Layout::Direction::NextLine,
-				Layout::LinearAlignment gravity = Layout::LinearAlignment::Start
+				Styling::DirectionSpec direction = Styling::DirectionSpec::NextLine,
+				Styling::LinearGravitySpec gravity = Styling::LinearGravitySpec::Start
 			);
 
 			virtual ~LinearContainer();
@@ -115,8 +115,12 @@ namespace Unicorn::Xr::Widgets::Containers
 			void SetSpecifiedDirection(Styling::DirectionSpec direction);
 			Styling::Direction GetEffectiveDirection() const;
 			
-			Layout::LinearAlignment GetGravity() const;
-			void SetGravity(Layout::LinearAlignment gravity);
+			template <typename Handler>
+			boost::signals2::connection AddEffectiveDirectionChangedHandler(Handler &&handler) { return mDirectionEffectiveChanged.connect(std::forward<Handler>(handler)); }
+			
+			Styling::LinearGravitySpec GetSpecifiedGravity() const;
+			void SetSpecifiedGravity(Styling::LinearGravitySpec gravity);
+			Styling::LinearGravity GetEffectiveGravity() const;
 		protected:
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
@@ -145,8 +149,10 @@ namespace Unicorn::Xr::Widgets::Containers
 			// No container is good for arbitrary inserts, so might as well get blazing fast traversal.
 			std::vector<Widget*> mWidgetsIndexed;
 
+			boost::signals2::signal<void (Styling::Direction oldDirection, Styling::Direction newDirection)> mDirectionEffectiveChanged;
+			
 			Styling::DirectionSpec mDirectionSpecified;
-			Layout::LinearAlignment mGravity;
+			Styling::LinearGravitySpec mGravitySpecified;
 			Styling::StylePsuedoTagSwitch<2> mStyleDirectionSwitch;
 
 			void AddWidgetImpl(Widget *widget, const Layout::Alignment &alignment);
@@ -178,6 +184,7 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			void UpdatePlacement();
 
+			void OnEffectiveDirectionChanged(Styling::Direction oldDirection, Styling::Direction newDirection);
 			void UpdateEffectiveDirection();
 			void UpdateWidgetReleasedSize(Widget *widget, const Geometry::Size &widgetSize);
 			void UpdateAlongMaximizedWidgets();

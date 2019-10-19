@@ -205,7 +205,7 @@ namespace Unicorn::Xr::Widgets::Features
 				std::make_unique<Containers::LinearContainer>
 				(
 					"Header and Entries",
-					Layout::Direction::NextLine
+					Styling::DirectionSpec::NextLine
 				)
 			)
 		),
@@ -216,7 +216,7 @@ namespace Unicorn::Xr::Widgets::Features
 				std::make_unique<Containers::LinearContainer>
 				(
 					"Entries",
-					Layout::Direction::NextLine
+					Styling::DirectionSpec::NextLine
 				),
 				Containers::LinearContainer::AlongSizeMode::Max
 			)
@@ -228,7 +228,7 @@ namespace Unicorn::Xr::Widgets::Features
 				std::make_unique<Containers::LinearContainer>
 				(
 					"Attributes",
-					Layout::Direction::Next
+					Styling::DirectionSpec::Next
 				)
 			)
 		),
@@ -437,26 +437,29 @@ namespace Unicorn::Xr::Widgets::Features
 	template <typename Collection>
 	void Table<Collection>::UpdateEntryCell(TableEntry<Iterator> *entry, TableAttribute<Iterator> *attribute)
 	{
-		const auto flow = Feature<Collection>::GetLayoutFlow();
+		const auto &flow = Feature<Collection>::GetEffectiveFlow();
+		const auto dirP = flow.GetPrimaryDirection();
+		const auto axisP = dirP.Axis;
+		const auto axisS = flow.GetSecondaryAxis();
 		
 		const auto attributeRelativePosition =
-			flow.Ps(mAttributesPanel->GetPosition()) + flow.Pd(attribute->GetPosition());
+			axisP(mAttributesPanel->GetPosition()) + dirP.dot(attribute->GetPosition());
 		const auto entryThickness =
-			flow.Ss(entry->GetSize());
+			axisS(entry->GetSize());
 		const auto attributeThickness =
-			flow.Ps(attribute->GetSize());
+			axisP(attribute->GetSize());
 
 		if (entry->mCellInfos.count(attribute))
 		{
 			const auto &cell = entry->mCellInfos.at(attribute).Cell;
 			
 			boost::qvm::vec<Geometry::Length, 3> cellPosition = boost::qvm::zero_vec<Geometry::Length, 3>();
-			flow.Ps(cellPosition) = attributeRelativePosition - flow.Ps(mEntriesPanel->GetPosition()) - flow.Ps(entry->GetPosition());
+			axisP(cellPosition) = attributeRelativePosition - axisP(mEntriesPanel->GetPosition()) - axisP(entry->GetPosition());
 			cell->SetPosition(cellPosition);
 
 			auto cellSize = cell->GetPreferredSize();
-			flow.Ps(cellSize) = attributeThickness;
-			flow.Ss(cellSize) = entryThickness;
+			axisP(cellSize) = attributeThickness;
+			axisS(cellSize) = entryThickness;
 			cell->SetSize(cellSize);
 		}
 	}
@@ -464,24 +467,27 @@ namespace Unicorn::Xr::Widgets::Features
 	template <typename Collection>
 	void Table<Collection>::UpdateHeaderCell(TableAttribute<Iterator> *attribute)
 	{
-		const auto flow = Feature<Collection>::GetLayoutFlow();
+		const auto &flow = Feature<Collection>::GetEffectiveFlow();
+		const auto dirP = flow.GetPrimaryDirection();
+		const auto axisP = dirP.Axis;
+		const auto axisS = flow.GetSecondaryAxis();
 		
 		const auto attributeRelativePosition =
-			flow.Ps(mAttributesPanel->GetPosition()) + flow.Pd(attribute->GetPosition());
+			axisP(mAttributesPanel->GetPosition()) + dirP.dot(attribute->GetPosition());
 		const auto attributeThickness =
-			flow.Ps(mAttributesPanel->GetArrangementSize(attribute));
+			axisP(mAttributesPanel->GetArrangementSize(attribute));
 
 		if (mHeader->mCellInfos.count(attribute))
 		{
 			const auto cell = mHeader->mCellInfos.at(attribute).Cell;
 
 			boost::qvm::vec<Geometry::Length, 3> cellPosition = boost::qvm::zero_vec<Geometry::Length, 3>();
-			flow.Ps(cellPosition) = attributeRelativePosition - flow.Ps(mHeader->GetPosition());
+			axisP(cellPosition) = attributeRelativePosition - axisP(mHeader->GetPosition());
 			cell->SetPosition(cellPosition);
 
 			auto cellSize = cell->GetPreferredSize();
-			flow.Ps(cellSize) = attributeThickness;
-			flow.Ss(cellSize) = flow.Ss(mHeader->GetSize());
+			axisP(cellSize) = attributeThickness;
+			axisS(cellSize) = axisS(mHeader->GetSize());
 			cell->SetSize(cellSize);
 		}
 	}
@@ -690,7 +696,7 @@ namespace Unicorn::Xr::Widgets::Features
 	template <typename Collection>
 	Geometry::BoxThickness Table<Collection>::GetEntriesTotalSpacing() const
 	{
-		const auto flow = Widget::GetLayoutFlow();
+		const auto flow = Widget::GetEffectiveFlow();
 		
 		return mEntriesPanel->GetAllowUserArrangement() ?
 			(mEntriesPanel->GetDefaultMargin().Calculate(flow) + mEntriesPanel->GetDefaultPadding().Calculate(flow) + mEntriesPanel->GetDefaultFramePadding().Calculate(flow)) :
@@ -733,7 +739,10 @@ namespace Unicorn::Xr::Widgets::Features
 		constexpr auto infLength =
 			Geometry::Length::from_value(std::numeric_limits<double>::infinity());
 
-		const auto &flow = Feature<Collection>::GetLayoutFlow();
+		const auto &flow = Feature<Collection>::GetEffectiveFlow();
+		const auto axisP = flow.GetPrimaryAxis();
+		const auto axisS = flow.GetSecondaryAxis();
+		const auto axisT = flow.GetTertiaryAxis();
 
 		boost::qvm::vec<Geometry::Length, 3> minimumSize = boost::qvm::zero_vec<Geometry::Length, 3>();
 		boost::qvm::vec<Geometry::Length, 3> preferredSize = boost::qvm::zero_vec<Geometry::Length, 3>();
@@ -744,12 +753,12 @@ namespace Unicorn::Xr::Widgets::Features
 			const auto &cellMinimumSize = cell->GetMinimumSize();
 			const auto &cellPreferredSize = cell->GetPreferredSize();
 
-			flow.Ps(minimumSize) = std::max(flow.Ps(minimumSize), flow.Ps(cellMinimumSize));
-			flow.Ps(preferredSize) = std::max(flow.Ps(preferredSize), flow.Ps(cellPreferredSize));
-			flow.Ss(minimumSize) += flow.Ss(cellMinimumSize);
-			flow.Ss(preferredSize) += flow.Ss(cellPreferredSize);
-			flow.Ts(minimumSize) = std::max(flow.Ts(minimumSize), flow.Ts(cellMinimumSize));
-			flow.Ts(preferredSize) = std::max(flow.Ts(preferredSize), flow.Ts(cellPreferredSize));
+			axisP(minimumSize) = std::max(axisP(minimumSize), axisP(cellMinimumSize));
+			axisP(preferredSize) = std::max(axisP(preferredSize), axisP(cellPreferredSize));
+			axisS(minimumSize) += axisS(cellMinimumSize);
+			axisS(preferredSize) += axisS(cellPreferredSize);
+			axisT(minimumSize) = std::max(axisT(minimumSize), axisT(cellMinimumSize));
+			axisT(preferredSize) = std::max(axisT(preferredSize), axisT(cellPreferredSize));
 		}
 		
 		for (auto &&entry : mEntries)
@@ -758,12 +767,12 @@ namespace Unicorn::Xr::Widgets::Features
 			const auto &cellMinimumSize = cell->GetMinimumSize();
 			const auto &cellPreferredSize = cell->GetPreferredSize();
 
-			flow.Ps(minimumSize) = std::max(flow.Ps(minimumSize), flow.Ps(cellMinimumSize));
-			flow.Ps(preferredSize) = std::max(flow.Ps(preferredSize), flow.Ps(cellPreferredSize));
-			flow.Ss(minimumSize) += flow.Ss(cellMinimumSize);
-			flow.Ss(preferredSize) += flow.Ss(cellPreferredSize);
-			flow.Ts(minimumSize) = std::max(flow.Ts(minimumSize), flow.Ts(cellMinimumSize));
-			flow.Ts(preferredSize) = std::max(flow.Ts(preferredSize), flow.Ts(cellPreferredSize));
+			axisP(minimumSize) = std::max(axisP(minimumSize), axisP(cellMinimumSize));
+			axisP(preferredSize) = std::max(axisP(preferredSize), axisP(cellPreferredSize));
+			axisS(minimumSize) += axisS(cellMinimumSize);
+			axisS(preferredSize) += axisS(cellPreferredSize);
+			axisT(minimumSize) = std::max(axisT(minimumSize), axisT(cellMinimumSize));
+			axisT(preferredSize) = std::max(axisT(preferredSize), axisT(cellPreferredSize));
 		}
 
 		attribute->SetSizeConstraints(SizeConstraints(minimumSize, preferredSize, { infLength, infLength, infLength }));

@@ -190,9 +190,9 @@ void SliderHandle::OnGrabMoved(const Pose &oldPose, const Pose &newPose)
 		mGrabMoveExcess = alongAxis(position) - mMaxPa;
 		alongAxis(position) = mMaxPa;
 	}
-
+	
 	SetPosition(position);
-
+	
 	// TODO: Decide if grabs should "slip".
 	// Check if the grab has slipped off the handle.
 	/*

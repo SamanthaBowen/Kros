@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Styling_Axis_hpp
 
 #include <boost/qvm/vec.hpp>
+#include <boost/qvm/vec_access.hpp>
 
 namespace Unicorn::Xr::Styling
 {
@@ -16,7 +17,7 @@ namespace Unicorn::Xr::Styling
 		};
 		
 		template <typename T>
-		auto A(AxisValue axis, T &&obj)
+		auto A(AxisValue axis, T &&obj) -> decltype(X(std::forward<T>(obj)))
 		{
 			switch (axis)
 			{
@@ -38,7 +39,7 @@ namespace Unicorn::Xr::Styling
 			static const Axis Z;
 			
 			template <typename T>
-			auto operator ()(T &&obj) const
+			auto operator ()(T &&obj) const -> decltype(detail::A(std::declval<detail::AxisValue>(), std::forward<T>(obj)))
 			{
 				return detail::A(mValue, std::forward<T>(obj));
 			}

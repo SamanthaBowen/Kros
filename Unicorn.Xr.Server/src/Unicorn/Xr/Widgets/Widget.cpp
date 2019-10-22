@@ -398,66 +398,71 @@ void Widget::OnEffectiveStyleChanged()
 	Entity::OnEffectiveStyleChanged();
 }
 
-bool Widget::GetHasStylePsuedoTag(Styling::StylePsuedoTag tag) const
+bool Widget::GetHasStyleTag(Styling::StyleTag tag) const
 {
-	return find(mStylePsuedoTagsActive.begin(), mStylePsuedoTagsActive.end(), tag) != mStylePsuedoTagsActive.end();
+	return (mStyleSpecified.GetTags().count(tag) > 0);
 }
 
-void Widget::SetHasStylePsuedoTag(Styling::StylePsuedoTag tag, bool hasTag)
+bool Widget::GetHasStylePseudoTag(Styling::StylePseudoTag tag) const
+{
+	return find(mStylePseudoTagsActive.begin(), mStylePseudoTagsActive.end(), tag) != mStylePseudoTagsActive.end();
+}
+
+void Widget::SetHasStylePseudoTag(Styling::StylePseudoTag tag, bool hasTag)
 {
 	CacheEffectiveStyleTree();
 	
-	const auto end = mStylePsuedoTagsActive.end();
-	const auto iter = find(mStylePsuedoTagsActive.begin(), end, tag);
+	const auto end = mStylePseudoTagsActive.end();
+	const auto iter = find(mStylePseudoTagsActive.begin(), end, tag);
 	
 	if (hasTag)
 	{
 		if (iter == end)
-			mStylePsuedoTagsActive.push_back(tag);
+			mStylePseudoTagsActive.push_back(tag);
 	}
 	else
 	{
 		if (iter != end)
-			mStylePsuedoTagsActive.erase(iter);
+			mStylePseudoTagsActive.erase(iter);
 	}
 	
 	OnEffectiveStyleChanged();
 }
 
-void Widget::SetHasStylePsuedoTags(array_view<const StylePsuedoTag> tags, unsigned long flags)
+void Widget::SetHasStylePseudoTags(array_view<const StylePseudoTag> tags, unsigned long flags)
 {
 	dynamic_bitset<unsigned long> flagsBitset(tags.size(), flags);
 	
 	for (size_t i = 0; i < tags.size(); ++i)
 	{
-		const auto end = mStylePsuedoTagsActive.end();
+		const auto end = mStylePseudoTagsActive.end();
 		const auto &tag = tags[i];
-		const auto iter = find(mStylePsuedoTagsActive.begin(), end, tag);
+		const auto iter = find(mStylePseudoTagsActive.begin(), end, tag);
 		
 		if (flagsBitset.test(i))
 		{
 			if (iter == end)
-				mStylePsuedoTagsActive.push_back(tag);
+				mStylePseudoTagsActive.push_back(tag);
 		}
 		else
 		{
 			if (iter != end)
-				mStylePsuedoTagsActive.erase(iter);
+				mStylePseudoTagsActive.erase(iter);
 		}
 	}
 }
 
-void Widget::GrabStylePsuedoTagSwitch(StylePsuedoTag tag)
+void Widget::GrabStylePseudoTagSwitch(StylePseudoTag tag)
 {
-	if (find(mStylePsuedoTagsReserved.begin(), mStylePsuedoTagsReserved.end(), tag) != mStylePsuedoTagsReserved.end())
-		throw logic_error("Only one Switch per Entity-StylePsuedoTag pair allowed.");
+	if (find(mStylePseudoTagsReserved.begin(), mStylePseudoTagsReserved.end(), tag) != mStylePseudoTagsReserved.end())
+		throw logic_error("Only one Switch per Entity-StylePseudoTag pair allowed.");
 	
-	mStylePsuedoTagsReserved.push_back(tag);
+	mStylePseudoTagsReserved.push_back(tag);
 }
 
-void Widget::ReleaseStylePsuedoTagSwitch(StylePsuedoTag tag)
+void Widget::ReleaseStylePseudoTagSwitch(StylePseudoTag tag)
 {
-	mStylePsuedoTagsReserved.erase(find(mStylePsuedoTagsReserved.begin(), mStylePsuedoTagsReserved.end(), tag));
+	mStylePseudoTagsReserved.erase(find(mStylePseudoTagsReserved.begin(), mStylePseudoTagsReserved.end(), tag));
 }
 
 const Flow &Widget::GetEffectiveFlow() const

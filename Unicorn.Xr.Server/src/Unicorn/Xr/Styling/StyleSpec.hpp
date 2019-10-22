@@ -4,6 +4,7 @@
 #include <Unicorn/Utils/Pointers/value_ptr.hpp>
 
 #include "Style.hpp"
+#include "StyleTag.hpp"
 #include "Stylesheet.hpp"
 
 namespace Unicorn::Xr::Widgets
@@ -28,11 +29,13 @@ namespace Unicorn::Xr::Styling
 			*/
 			
 			StyleBlock GetBlock() const;
+			const std::unordered_set<StyleTag> &GetTags() const;
 			
 			bool GetIsFullySpecified() const;
 			std::optional<Style> TryCompute(const Widgets::Widget *widget) const;
 		private:
 			Utils::value_ptr<StyleBlock> mBlock;	// NOTE: Only Null when equivilant to default Block.
+			std::unordered_set<StyleTag> mTags;
 	};
 	
 	/* TODO: 
@@ -43,14 +46,23 @@ namespace Unicorn::Xr::Styling
 	
 	inline bool StyleSpec::operator ==(const StyleSpec &rhs) const
 	{
-		return mBlock == rhs.mBlock;
+		return
+			(mBlock == rhs.mBlock) and
+			std::equal(mTags.begin(), mTags.end(), rhs.mTags.begin(), rhs.mTags.end());
 	}
 	
 	inline bool StyleSpec::operator !=(const StyleSpec &rhs) const
 	{
-		return mBlock != rhs.mBlock;
+		return
+			(mBlock != rhs.mBlock) and
+			!std::equal(mTags.begin(), mTags.end(), rhs.mTags.begin(), rhs.mTags.end());
 	}
 	*/
+	
+	inline const std::unordered_set<StyleTag> &StyleSpec::GetTags() const
+	{
+		return mTags;
+	}
 	
 	inline bool StyleSpec::GetIsFullySpecified() const
 	{

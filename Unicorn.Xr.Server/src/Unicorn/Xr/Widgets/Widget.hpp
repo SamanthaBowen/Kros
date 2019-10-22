@@ -15,7 +15,7 @@
 #include "Unicorn/Xr/Entity.hpp"
 #include "Unicorn/Xr/detail/Parts/WireCube.hpp"
 #include "Unicorn/Xr/Styling/StyleSpec.hpp"
-#include "Unicorn/Xr/Styling/StylePsuedoTag.hpp"
+#include "Unicorn/Xr/Styling/StylePseudoTag.hpp"
 
 namespace Unicorn::Xr
 {
@@ -45,7 +45,7 @@ namespace Unicorn::Xr
 			friend Compartment;
 			friend Containers::Container;
 			
-			friend Styling::detail::StylePsuedoTagSwitchBase;
+			friend Styling::detail::StylePseudoTagSwitchBase;
 
 			public:
 				Widget();
@@ -113,7 +113,8 @@ namespace Unicorn::Xr
 				const Styling::StyleSpec &GetSpecifiedStyle() const;
 				void SetSpecifiedStyle(Styling::StyleSpec style);
 				virtual Styling::Style GetEffectiveStyle() const override final;
-				bool GetHasStylePsuedoTag(Styling::StylePsuedoTag tag) const;
+				bool GetHasStyleTag(Styling::StyleTag tag) const;
+				bool GetHasStylePseudoTag(Styling::StylePseudoTag tag) const;
 				
 				const Styling::Flow &GetEffectiveFlow() const;
 
@@ -167,7 +168,7 @@ namespace Unicorn::Xr
 				void SetPreferredSize(Geometry::Length preferredWidth, Geometry::Length preferredHeight, Geometry::Length preferredDepth);
 
 				template <typename... Tags>
-				Styling::StylePsuedoTagSwitch<sizeof...(Tags)> CreateStylePsuedoTagSwitch(Tags &&... tags);
+				Styling::StylePseudoTagSwitch<sizeof...(Tags)> CreateStylePseudoTagSwitch(Tags &&... tags);
 
 				bool GetIsBeingTouched() const;
 				bool GetIsBeingGrabbed() const;
@@ -232,8 +233,8 @@ namespace Unicorn::Xr
 				std::shared_ptr<Styling::Stylesheet> mStylesheetSpecified;
 				Styling::StyleSpec mStyleSpecified;
 				std::unique_ptr<Styling::Style> mStyleEffectiveOldCache;
-				std::vector<Styling::StylePsuedoTag> mStylePsuedoTagsReserved;
-				std::vector<Styling::StylePsuedoTag> mStylePsuedoTagsActive;
+				std::vector<Styling::StylePseudoTag> mStylePseudoTagsReserved;
+				std::vector<Styling::StylePseudoTag> mStylePseudoTagsActive;
 
 				Styling::Flow mStyleEffectiveFlow;
 
@@ -255,16 +256,16 @@ namespace Unicorn::Xr
 				void UpdateAutoSize();
 				
 				virtual void CacheEffectiveStyle() override final;
-				void SetHasStylePsuedoTag(Styling::StylePsuedoTag tag, bool hasTag);
-				void GrabStylePsuedoTagSwitch(Styling::StylePsuedoTag tag);
-				void ReleaseStylePsuedoTagSwitch(Styling::StylePsuedoTag tag);
+				void SetHasStylePseudoTag(Styling::StylePseudoTag tag, bool hasTag);
+				void GrabStylePseudoTagSwitch(Styling::StylePseudoTag tag);
+				void ReleaseStylePseudoTagSwitch(Styling::StylePseudoTag tag);
 				
-				void GrabStylePsuedoTagSwitches();
+				void GrabStylePseudoTagSwitches();
 				
 				template <typename Arg0, typename... ArgsR>
-				void GrabStylePsuedoTagSwitches(Arg0 && arg0, ArgsR &&... argsR);
+				void GrabStylePseudoTagSwitches(Arg0 && arg0, ArgsR &&... argsR);
 				
-				void SetHasStylePsuedoTags(Utils::array_view<const Styling::StylePsuedoTag> tags, unsigned long flags);
+				void SetHasStylePseudoTags(Utils::array_view<const Styling::StylePseudoTag> tags, unsigned long flags);
 
 				void OnStylesheetChanged(const std::shared_ptr<Styling::Stylesheet> &oldStylesheet, const std::shared_ptr<Styling::Stylesheet> &newStylesheet);
 				virtual void OnEffectiveStyleChanged() override final;
@@ -358,23 +359,23 @@ namespace Unicorn::Xr
 		}
 		
 		template <typename... Tags>
-		inline Styling::StylePsuedoTagSwitch<sizeof...(Tags)> Widget::CreateStylePsuedoTagSwitch(Tags &&... tags)
+		inline Styling::StylePseudoTagSwitch<sizeof...(Tags)> Widget::CreateStylePseudoTagSwitch(Tags &&... tags)
 		{
-			GrabStylePsuedoTagSwitches(tags...);
+			GrabStylePseudoTagSwitches(tags...);
 			
-			return Styling::StylePsuedoTagSwitch<sizeof...(Tags)>(this, std::forward<Tags>(tags)...);
+			return Styling::StylePseudoTagSwitch<sizeof...(Tags)>(this, std::forward<Tags>(tags)...);
 		}
 		
 		
-		inline void Widget::GrabStylePsuedoTagSwitches()
+		inline void Widget::GrabStylePseudoTagSwitches()
 		{
 		}
 		
 		template <typename Arg0, typename... ArgsR>
-		inline void Widget::GrabStylePsuedoTagSwitches(Arg0 && arg0, ArgsR &&... argsR)
+		inline void Widget::GrabStylePseudoTagSwitches(Arg0 && arg0, ArgsR &&... argsR)
 		{
-			GrabStylePsuedoTagSwitch(std::forward<Arg0>(arg0));
-			GrabStylePsuedoTagSwitches(std::forward<ArgsR>(argsR)...);
+			GrabStylePseudoTagSwitch(std::forward<Arg0>(arg0));
+			GrabStylePseudoTagSwitches(std::forward<ArgsR>(argsR)...);
 		}
 		
 		inline void Widget::SetGestureBoundingBox

@@ -153,7 +153,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			
 			Styling::DirectionSpec mDirectionSpecified;
 			Styling::LinearGravitySpec mGravitySpecified;
-			Styling::StylePsuedoTagSwitch<2> mStyleDirectionSwitch;
+			Styling::StylePseudoTagSwitch<2> mStyleDirectionSwitch;
 
 			void AddWidgetImpl(Widget *widget, const Layout::Alignment &alignment);
 			void AddWidgetImpl(Widget *widget, size_t index, const Layout::Alignment &alignment);

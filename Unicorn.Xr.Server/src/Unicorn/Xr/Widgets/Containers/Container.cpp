@@ -37,7 +37,7 @@ Container::WidgetInfo::WidgetInfo
 	ProgrammerResizableDimensions({false, false, false}),
 	UserMovable(false),
 	UserResizableDimensions({false, false, false}),
-	StyleUserArrangeableSwitch(Compartment->GetInnerWidget()->CreateStylePsuedoTagSwitch(StylePsuedoTag::UserArrangeable)),
+	StyleUserArrangeableSwitch(Compartment->GetInnerWidget()->CreateStylePseudoTagSwitch(StylePseudoTag::UserArrangeable)),
 	CompartmentPoseChangedConnection(move(compartmentPoseChangedConnection)),
 	CompartmentSizeChangedConnection(move(compartmentSizeChangedConnection)),
 	CompartmentGrabbedChangedConnection(move(compartmentGrabbedChangedConnection)),

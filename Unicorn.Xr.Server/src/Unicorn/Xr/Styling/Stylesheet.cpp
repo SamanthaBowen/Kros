@@ -19,8 +19,8 @@ using namespace Unicorn::Xr::Widgets::Containers;
 
 unordered_map<type_index, bool (*)(const Widget *)> StyleSelector::sIsFunctions;
 
-StyleSelector::StyleSelector(StylePsuedoTag tag) :
-	mPsuedoTags({ tag })
+StyleSelector::StyleSelector(StylePseudoTag tag) :
+	mPseudoTags({ tag })
 {
 }
 
@@ -29,14 +29,37 @@ StyleSelector::StyleSelector(type_index type) :
 {
 }
 
+namespace
+{
+	template <typename T>
+	unordered_set<T> Merge(const unordered_set<T> &lhs, const unordered_set<T> &rhs)
+	{
+		unordered_set<T> result = lhs;
+		
+		result.insert(rhs.begin(), rhs.end());
+		return result;
+	}
+	
+	template <typename T>
+	unordered_set<T> Merge(unordered_set<T> &&lhs, unordered_set<T> &&rhs)
+	{
+		unordered_set<T> result = move(lhs);
+		
+		result.insert(rhs.begin(), rhs.end());
+		rhs.clear();
+		
+		return result;
+	}
+}
+
 StyleSelector StyleSelector::operator &(const StyleSelector &rhs) const&
 {
 	StyleSelector result;
 	
-	result.mPsuedoTags.insert(mPsuedoTags.begin(), mPsuedoTags.end());
-	result.mPsuedoTags.insert(rhs.mPsuedoTags.begin(), rhs.mPsuedoTags.end());
-	result.mTypes.insert(mTypes.begin(), mTypes.end());
-	result.mTypes.insert(rhs.mTypes.begin(), rhs.mTypes.end());
+	result.mTags = Merge(mTags, rhs.mTags);
+	result.mPseudoTags = Merge(mPseudoTags, rhs.mPseudoTags);
+	result.mTypes = Merge(mTypes, rhs.mTypes);
+	
 	result.mContainerSelector = mContainerSelector ? (rhs.mContainerSelector ? (*mContainerSelector & *rhs.mContainerSelector) : mContainerSelector) : rhs.mContainerSelector;
 	
 	return result;
@@ -46,13 +69,9 @@ StyleSelector StyleSelector::operator &(StyleSelector &&rhs) &&
 {
 	StyleSelector result;
 	
-	result.mPsuedoTags = move(mPsuedoTags);
-	result.mPsuedoTags.insert(rhs.mPsuedoTags.begin(), rhs.mPsuedoTags.end());
-	rhs.mPsuedoTags.clear();
-	
-	result.mTypes = move(mTypes);
-	result.mTypes.insert(rhs.mTypes.begin(), rhs.mTypes.end());
-	rhs.mTypes.clear();
+	result.mTags = Merge(move(mTags), move(rhs.mTags));
+	result.mPseudoTags = Merge(move(mPseudoTags), move(rhs.mPseudoTags));
+	result.mTypes = Merge(move(mTypes), move(rhs.mTypes));
 	
 	if (mContainerSelector and rhs.mContainerSelector)
 	{
@@ -68,51 +87,39 @@ StyleSelector StyleSelector::operator &(StyleSelector &&rhs) &&
 	return result;
 }
 
-#include <iostream>
-
 bool StyleSelector::Selects(const Widget *widget) const
 {
-	/*
-	if (widget)
-		cout << "Widget \"" << widget->GetName() << "\"" << endl;
-	else
-		cout << "Widget null" << endl;
-	*/
-	
 	if (widget)
 	{
-		// TODO: Fix spelling pseudo from "psuedo" to "pseudo"... everywhere.
-		for (const auto tag : mPsuedoTags)
+		for (const auto tag : mTags)
 		{
-			if (!widget->GetHasStylePsuedoTag(tag))
-			{
-				//cout << "\t" "failed psuedo tag " << std::underlying_type_t<StylePsuedoTag>(tag) << endl;
+			if (!widget->GetHasStyleTag(tag))
 				return false;
-			}
+		}
+		
+		for (const auto tag : mPseudoTags)
+		{
+			if (!widget->GetHasStylePseudoTag(tag))
+				return false;
 		}
 	}
-	else if (mPsuedoTags.size() > 0)
-	{
-		//cout << "\t" "failed psuedo tags" << endl;
+	else if (!mTags.empty() or !mPseudoTags.empty())
 		return false;
-	}
 	
 	for (const auto type : mTypes)
 	{
 		if (!sIsFunctions.at(type)(widget))
-		{
-			//cout << "\t" "failed type " << type.name() << endl;
 			return false;
-		}
 	}
 	
-	if (mContainerSelector and !mContainerSelector->Selects(widget->GetContainer()))
+	if (widget)
 	{
-		//cout << "\t" "failed container" << endl;
-		return false;
+		if (mContainerSelector and !mContainerSelector->Selects(widget->GetContainer()))
+			return false;
 	}
+	else if (mContainerSelector)
+		return false;
 	
-	//cout << "\t" "selected!" << endl;
 	return true;
 }
 
@@ -147,7 +154,10 @@ string StyleSelector::to_string() const
 	else if (mTypes.size() == 1)
 		builder << mTypes.begin()->name(); // TODO: ABI parse
 	
-	for (const auto &tag : mPsuedoTags)
+	for (const auto &tag : mTags)
+		builder << "." << Styling::to_string(tag);
+	
+	for (const auto &tag : mPseudoTags)
 		builder << ":" << Styling::to_string(tag);
 	
 	return builder.str();
@@ -200,7 +210,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				)
 				.AddBlock
 				(
-					StyleSelector::GetTypeSelector<FreeformContainer>().GetAsContainerSelector() & StylePsuedoTag::UserArrangeable,
+					StyleSelector::GetTypeSelector<FreeformContainer>().GetAsContainerSelector() & StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
 						BoxingStyleSpec
@@ -214,7 +224,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				// TODO: Selector |
 				.AddBlock
 				(
-					StyleSelector::GetTypeSelector<FreeformContainer>().GetAsContainerSelector() & StylePsuedoTag::UserArrangeable,
+					StyleSelector::GetTypeSelector<FreeformContainer>().GetAsContainerSelector() & StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
 						BoxingStyleSpec
@@ -228,7 +238,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				.AddBlock
 				(
 					StyleSelector::GetTypeSelector<BookContainer>().GetAsContainerSelector() &
-					StylePsuedoTag::UserArrangeable,
+					StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
 						BoxingStyleSpec
@@ -241,7 +251,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				)
 				.AddBlock
 				(
-					(StyleSelector::GetTypeSelector<LinearContainer>() & StylePsuedoTag::DirectionVertical).GetAsContainerSelector() & StylePsuedoTag::UserArrangeable,
+					(StyleSelector::GetTypeSelector<LinearContainer>() & StylePseudoTag::DirectionVertical).GetAsContainerSelector() & StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
 						BoxingStyleSpec
@@ -255,7 +265,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				// TODO: Selector |
 				.AddBlock
 				(
-					StyleSelector::GetTypeSelector<Grid2dContainer>().GetAsContainerSelector() & StylePsuedoTag::UserArrangeable,
+					StyleSelector::GetTypeSelector<Grid2dContainer>().GetAsContainerSelector() & StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
 						BoxingStyleSpec
@@ -268,7 +278,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				)
 				.AddBlock
 				(
-					StyleSelector::GetTypeSelector<Grid3dContainer>().GetAsContainerSelector() & StylePsuedoTag::UserArrangeable,
+					StyleSelector::GetTypeSelector<Grid3dContainer>().GetAsContainerSelector() & StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
 						BoxingStyleSpec

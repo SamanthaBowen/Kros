@@ -46,10 +46,10 @@ LinearContainer::LinearContainer
 	mGravitySpecified(gravity),
 	mStyleDirectionSwitch
 	(
-		CreateStylePsuedoTagSwitch
+		CreateStylePseudoTagSwitch
 		(
-			StylePsuedoTag::DirectionHorizontal,
-			StylePsuedoTag::DirectionVertical
+			StylePseudoTag::DirectionHorizontal,
+			StylePseudoTag::DirectionVertical
 		)
 	)
 {

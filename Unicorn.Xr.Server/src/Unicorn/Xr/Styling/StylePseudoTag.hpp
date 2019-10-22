@@ -1,0 +1,126 @@
+#ifndef Unicorn_Xr_Styling_StylePseudoTag_hpp
+#define Unicorn_Xr_Styling_StylePseudoTag_hpp
+
+#include <bitset>
+#include <Unicorn/Utils/array_view.hpp>
+
+namespace Unicorn::Xr::Widgets
+{
+	class Widget;
+}
+
+namespace Unicorn::Xr::Styling
+{
+	enum class StylePseudoTag
+	{
+		// General
+		UserArrangeable,
+		
+		// Widgets with Direction
+		DirectionHorizontal,
+		DirectionVertical,
+	};
+	
+	inline std::string to_string(StylePseudoTag tag)
+	{
+		switch (tag)
+		{
+			case StylePseudoTag::UserArrangeable:
+				return "userarrangeable";
+			case StylePseudoTag::DirectionHorizontal:
+				return "direction-horizontal";
+			case StylePseudoTag::DirectionVertical:
+				return "direction-vertical";
+		}
+	}
+	
+	template <size_t N = 1>
+	class StylePseudoTagSwitch;
+	
+	namespace detail
+	{
+		class StylePseudoTagSwitchBase
+		{
+			template <size_t N>
+			friend class Styling::StylePseudoTagSwitch;
+			
+			private:
+				Widgets::Widget *mWidget;
+				
+				StylePseudoTagSwitchBase(Widgets::Widget *widget);
+				
+				unsigned long GetHasStylePseudoTags(Utils::array_view<Styling::StylePseudoTag> tags) const;
+				void SetHasStylePseudoTags(Utils::array_view<Styling::StylePseudoTag> tags, unsigned long flags);
+				void ReleaseStylePseudoTagSwitches(Utils::array_view<Styling::StylePseudoTag> tags);
+		};
+	}
+	
+	template <size_t N>
+	class StylePseudoTagSwitch :
+		private detail::StylePseudoTagSwitchBase
+	{
+		friend Widgets::Widget;
+		
+		public:
+			StylePseudoTagSwitch() = delete;
+			StylePseudoTagSwitch(const StylePseudoTagSwitch &) = delete;
+			~StylePseudoTagSwitch();
+			
+			std::bitset<N> Get() const;
+			void Set(std::bitset<N> flags);
+		private:
+			Widgets::Widget *mWidget;
+			std::array<StylePseudoTag, N> mTags;
+			
+			template <typename... Tags>
+			StylePseudoTagSwitch(Widgets::Widget *widget, Tags &&... tags);
+	};
+	
+	template <>
+	class StylePseudoTagSwitch<1> :
+		private detail::StylePseudoTagSwitchBase
+	{
+		friend Widgets::Widget;
+		
+		public:
+			StylePseudoTagSwitch() = delete;
+			StylePseudoTagSwitch(const StylePseudoTagSwitch &) = delete;
+			~StylePseudoTagSwitch();
+			
+			bool Get() const;
+			void Set(bool flag);
+		private:
+			Widgets::Widget *mWidget;
+			StylePseudoTag mTag;
+			
+			StylePseudoTagSwitch(Widgets::Widget *widget, StylePseudoTag tag);
+	};
+	
+	template <size_t N>
+	template <typename... Tags>
+	inline StylePseudoTagSwitch<N>::StylePseudoTagSwitch(Widgets::Widget *widget, Tags &&... tags) :
+		StylePseudoTagSwitchBase(widget),
+		mTags({ std::forward<Tags>(tags)... })
+	{
+	}
+	
+	template <size_t N>
+	StylePseudoTagSwitch<N>::~StylePseudoTagSwitch()
+	{
+		ReleaseStylePseudoTagSwitches(mTags);
+	}
+	
+	template <size_t N>
+	std::bitset<N> StylePseudoTagSwitch<N>::Get() const
+	{
+		return GetHasStylePseudoTags(mTags);
+	}
+	
+	template <size_t N>
+	void StylePseudoTagSwitch<N>::Set(std::bitset<N> flags)
+	{
+		SetHasStylePseudoTags(mTags, flags.to_ulong());
+	}
+}
+
+#endif

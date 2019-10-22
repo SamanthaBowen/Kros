@@ -9,7 +9,8 @@
 #include <Unicorn/Utils/Pointers/value_ptr.hpp>
 
 #include "Style.hpp"
-#include "StylePsuedoTag.hpp"
+#include "StyleTag.hpp"
+#include "StylePseudoTag.hpp"
 
 namespace Unicorn::Xr::Widgets
 {
@@ -22,13 +23,15 @@ namespace Unicorn::Xr::Styling
 	{
 		public:
 			static StyleSelector GetUniversalSelector();
-			static StyleSelector GetPsuedoTagSelector(StylePsuedoTag tag);
+			static StyleSelector GetTagSelector(StyleTag tag);
+			static StyleSelector GetPseudoTagSelector(StylePseudoTag tag);
 			
 			template <typename T>
 			static StyleSelector GetTypeSelector();
 			
 			StyleSelector() = default;
-			StyleSelector(StylePsuedoTag type);
+			StyleSelector(StyleTag type);
+			StyleSelector(StylePseudoTag type);
 			
 			bool operator ==(const StyleSelector &rhs) const;
 			bool operator !=(const StyleSelector &rhs) const;
@@ -49,7 +52,8 @@ namespace Unicorn::Xr::Styling
 		private:
 			static std::unordered_map<std::type_index, bool (*)(const Widgets::Widget *)> sIsFunctions;
 			
-			std::unordered_set<StylePsuedoTag> mPsuedoTags;
+			std::unordered_set<StyleTag> mTags;
+			std::unordered_set<StylePseudoTag> mPseudoTags;
 			std::unordered_set<std::type_index> mTypes;
 			Utils::value_ptr<StyleSelector> mContainerSelector;
 			
@@ -61,7 +65,12 @@ namespace Unicorn::Xr::Styling
 		return StyleSelector();
 	}
 	
-	inline StyleSelector StyleSelector::GetPsuedoTagSelector(StylePsuedoTag tag)
+	inline StyleSelector StyleSelector::GetTagSelector(StyleTag tag)
+	{
+		return StyleSelector(tag);
+	}
+	
+	inline StyleSelector StyleSelector::GetPseudoTagSelector(StylePseudoTag tag)
 	{
 		return StyleSelector(tag);
 	}
@@ -80,7 +89,8 @@ namespace Unicorn::Xr::Styling
 	inline bool StyleSelector::operator ==(const StyleSelector &rhs) const
 	{
 		return
-			std::equal(mPsuedoTags.begin(), mPsuedoTags.end(), rhs.mPsuedoTags.begin(), rhs.mPsuedoTags.end()) and
+			std::equal(mTags.begin(), mTags.end(), rhs.mTags.begin(), rhs.mTags.end()) and
+			std::equal(mPseudoTags.begin(), mPseudoTags.end(), rhs.mPseudoTags.begin(), rhs.mPseudoTags.end()) and
 			std::equal(mTypes.begin(), mTypes.end(), rhs.mTypes.begin(), rhs.mTypes.end()) and
 			(mContainerSelector == rhs.mContainerSelector);
 	}
@@ -92,21 +102,34 @@ namespace Unicorn::Xr::Styling
 	
 	inline int StyleSelector::compare(const StyleSelector &rhs) const
 	{
-		// Psuedo Tags have the highest specificity.
-		// TODO: Use mPsuedoTags.size() <=> rhs.mPsuedoTags.size()
-		if (mPsuedoTags.size() < rhs.mPsuedoTags.size())
+		// Tags have the 1st highest specificty
+		if (mTags.size() < rhs.mTags.size())
 			return -1;
-		else if (mPsuedoTags.size() > rhs.mPsuedoTags.size())
+		else if (mTags.size() > rhs.mTags.size())
 			return 1;
 		else
 		{
-			if (std::lexicographical_compare(mPsuedoTags.begin(), mPsuedoTags.end(), rhs.mPsuedoTags.begin(), rhs.mPsuedoTags.end()))
+			if (std::lexicographical_compare(mTags.begin(), mTags.end(), rhs.mTags.begin(), rhs.mTags.end()))
 				return -1;
-			else if (std::lexicographical_compare(rhs.mPsuedoTags.begin(), rhs.mPsuedoTags.end(), mPsuedoTags.begin(), mPsuedoTags.end()))
+			else if (std::lexicographical_compare(rhs.mTags.begin(), rhs.mTags.end(), mTags.begin(), mTags.end()))
 				return 1;
 		}
 		
-		// Types have the second highest specificity.
+		// Pseudo Tags have the 2nd highest specificity.
+		// TODO: Use mPseudoTags.size() <=> rhs.mPseudoTags.size()
+		if (mPseudoTags.size() < rhs.mPseudoTags.size())
+			return -1;
+		else if (mPseudoTags.size() > rhs.mPseudoTags.size())
+			return 1;
+		else
+		{
+			if (std::lexicographical_compare(mPseudoTags.begin(), mPseudoTags.end(), rhs.mPseudoTags.begin(), rhs.mPseudoTags.end()))
+				return -1;
+			else if (std::lexicographical_compare(rhs.mPseudoTags.begin(), rhs.mPseudoTags.end(), mPseudoTags.begin(), mPseudoTags.end()))
+				return 1;
+		}
+		
+		// Types have the 3rd highest specificity.
 		// TODO: Use mTypes.size() <=> rhs.mTypes.size()
 		if (mTypes.size() < rhs.mTypes.size())
 			return -1;
@@ -134,7 +157,14 @@ namespace Unicorn::Xr::Styling
 	
 	inline size_t StyleSelector::hash_code() const
 	{
-		return Utils::combined_hash(Utils::wrap_collection_to_hash(mPsuedoTags), Utils::wrap_collection_to_hash(mTypes), mContainerSelector);
+		return
+			Utils::combined_hash
+			(
+				Utils::wrap_collection_to_hash(mTags),
+				Utils::wrap_collection_to_hash(mPseudoTags),
+				Utils::wrap_collection_to_hash(mTypes),
+				mContainerSelector
+			);
 	}
 	
 	inline StyleSelector StyleSelector::GetAsContainerSelector() const

@@ -21,6 +21,19 @@ namespace Unicorn::Xr::Styling
 		DirectionVertical,
 	};
 	
+	inline std::string to_string(StylePsuedoTag tag)
+	{
+		switch (tag)
+		{
+			case StylePsuedoTag::UserArrangeable:
+				return "userarrangeable";
+			case StylePsuedoTag::DirectionHorizontal:
+				return "direction-horizontal";
+			case StylePsuedoTag::DirectionVertical:
+				return "direction-vertical";
+		}
+	}
+	
 	template <size_t N = 1>
 	class StylePsuedoTagSwitch;
 	

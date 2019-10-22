@@ -135,6 +135,8 @@ const Root *Entity::GetRoot() const
 
 void Entity::SetParent(Entity *newParent)
 {
+	CacheEffectiveStyleTree();
+	
 	const auto oldAbsolutePose = GetAbsolutePose();
 	const auto oldParent = exchange(mParent, newParent);
 
@@ -201,6 +203,9 @@ void Entity::SetParent(Entity *newParent)
 
 	// TODO: Part of this function might have code redundant with the visibility calculation code earlier in this function.
 	UpdateVisibile();
+
+	// TODO: Public events related to UpdateSpace are triggered before EffectiveStyle is updated. This might cause a bug.
+	OnEffectiveStyleChanged();
 
 	OnParentChanged(oldParent, newParent);
 	OnAbsolutePoseChanged(oldAbsolutePose, GetAbsolutePose());

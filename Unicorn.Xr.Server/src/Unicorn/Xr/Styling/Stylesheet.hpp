@@ -42,6 +42,7 @@ namespace Unicorn::Xr::Styling
 			StyleSelector operator &(StyleSelector &&rhs) &&;
 			
 			size_t hash_code() const;
+			std::string to_string() const;
 			
 			StyleSelector GetAsContainerSelector() const;
 			bool Selects(const Widgets::Widget *widget) const;

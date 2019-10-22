@@ -60,7 +60,6 @@ GridContainer::GridContainer(utf8 name) :
 	mAlteringExistingSlices(false),
 	mAlteringPlacement(false)
 {
-	mDefaultFramePaddingSource->SetInnerSource(make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>(this, &Theme::GetVerticalLinearContainerFramePadding));
 }
 
 GridContainer::~GridContainer()

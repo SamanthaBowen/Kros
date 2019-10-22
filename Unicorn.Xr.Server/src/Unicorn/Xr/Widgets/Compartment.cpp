@@ -35,33 +35,16 @@ Compartment::GrabInfo::GrabInfo(const shared_ptr<RelativeGrab> &relative, boost:
 {
 }
 
-shared_ptr<Source<Layout::BoxThicknessSpec>> Compartment::CreateDefaultPaddingSource(Container *container)
-{
-	return make_shared<WrapperDefaultSource<Layout::BoxThicknessSpec>>(container->mDefaultPaddingSource);
-}
-
-shared_ptr<Source<Layout::BoxThicknessSpec>> Compartment::CreateDefaultMarginSource(Container *container)
-{
-	return make_shared<WrapperDefaultSource<Layout::BoxThicknessSpec>>(container->mDefaultMarginSource);
-}
-
-shared_ptr<Source<Layout::BoxThicknessSpec>> Compartment::CreateDefaultFramePaddingSource(Container *container)
-{
-	return make_shared<WrapperDefaultSource<Layout::BoxThicknessSpec>>(container->mDefaultFramePaddingSource);
-}
-
 Compartment::Compartment(Container *container, Widget *inner) :
 	Widget("Compartment"),
 	mInner(inner),
 	mFrame(AddChildUnowned(make_unique<Frame>())),
 	mAllowUserMovement(false),
-	mUserResizableDimensions({ false, false, false }),
-	mPaddingSource(CreateDefaultPaddingSource(container)),
-	mMarginSource(CreateDefaultMarginSource(container)),
-	mFramePaddingSource(CreateDefaultFramePaddingSource(container))
+	mUserResizableDimensions({ false, false, false })
 {
 	SetAllowUserMovement(false);
 	
+	mInnerStyleEffectiveChangedConnection = mInner->AddEffectiveStyleChangedHandler(bind(&Compartment::HandleInnerEffectiveStyleChanged, this, _1, _2));
 	mInnerPoseChangedConnection = mInner->AddPoseChangedHandler(bind(&Compartment::HandleInnerPoseChanged, this, _2));
 	mInnerSizeChangedConnection = mInner->AddSizeChangedHandler(bind(&Compartment::HandleInnerSizeChanged, this));
 	mInnerSizeConstraintsChangedConnection = mInner->AddSizeConstraintsChangedHandler(bind(&Compartment::HandleInnerSizeConstraintsChanged, this, _1, _2));
@@ -69,21 +52,6 @@ Compartment::Compartment(Container *container, Widget *inner) :
 
 	HandleInnerPoseChanged(mInner->GetPose());
 	UpdateMarginAndPadding();
-
-	mPaddingSource.AddValueChangedHandler
-	(
-		[this](const auto, const auto) { UpdateMarginAndPadding(); }
-	);
-	
-	mMarginSource.AddValueChangedHandler
-	(
-		[this](const auto, const auto) { UpdateMarginAndPadding(); }
-	);
-	
-	mFramePaddingSource.AddValueChangedHandler
-	(
-		[this](const auto, const auto) { UpdateMarginAndPadding(); }
-	);
 
 	mFrame->AddSizeDeltaChangedHandler
 	(
@@ -137,6 +105,11 @@ Widget *Compartment::GetInnerWidget() const
 	return mInner;
 }
 
+void Compartment::SetFrameIsVisible(bool frameIsVisible)
+{
+	mFrame->SetSpecifiedVisible(mAllowUserMovement);
+}
+
 bool Compartment::GetAllowUserMovement() const
 {
 	return mAllowUserMovement;
@@ -146,8 +119,8 @@ void Compartment::SetAllowUserMovement(bool allowUserMovement)
 {
 	mAllowUserMovement = allowUserMovement;
 	
-	mFrame->SetSpecifiedVisible(mAllowUserMovement);
-	UpdateMarginAndPadding();
+	// TODO: Move to HandleInnerEffectiveStyleChanged
+	SetFrameIsVisible(mAllowUserMovement);
 }
 
 boost::qvm::vec<bool, 3> Compartment::GetUserResizableDimensions() const
@@ -165,47 +138,14 @@ bool Compartment::GetGrabbed() const
 	return mGrabs.size() > 0;
 }
 
-Layout::BoxThicknessSpec Compartment::GetPadding() const
-{
-	return mPaddingSource.GetValue();
-}
-
-Layout::BoxThicknessSpec Compartment::GetMargin() const
-{
-	return mMarginSource.GetValue();
-}
-
-Layout::BoxThicknessSpec Compartment::GetFramePadding() const
-{
-	return mFramePaddingSource.GetValue();
-}
-
 vec<Length, 3> Compartment::GetInnerPositionDelta() const
 {
-	const auto flow = GetEffectiveFlow();
-	
-	vec<Length, 3> centerDelta =
-		GetPadding().Calculate(flow).GetCenterDelta() +
-		GetMargin().Calculate(flow).GetCenterDelta();
-	
-	if (mFrame->GetSpecifiedVisible())
-		centerDelta += GetFramePadding().Calculate(flow).GetCenterDelta();
-	
-	return GetOrientation() * centerDelta;
+	return mInnerPositionDelta;
 }
 
 vec<Length, 3> Compartment::GetSizeDelta() const
 {
-	const auto flow = GetEffectiveFlow();
-	
-	vec<Length, 3> sizeDelta =
-		GetPadding().Calculate(flow).GetSizeDelta() +
-		GetMargin().Calculate(flow).GetSizeDelta();
-	
-	if (mFrame->GetSpecifiedVisible())
-		sizeDelta += GetFramePadding().Calculate(flow).GetSizeDelta() + mFrame->GetSizeDelta();
-	
-	return sizeDelta;
+	return mSizeDelta;
 }
 
 void Compartment::HandleThemeChanged()
@@ -278,16 +218,17 @@ void Compartment::HandleGrabEndedImpl(const shared_ptr<Grab> &grab)
 
 void Compartment::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
-	vec<Length, 3> totalPaddingSizeDelta = GetPadding().Calculate(GetEffectiveFlow()).GetSizeDelta();
-	
-	if (mFrame->GetSpecifiedVisible())
-		totalPaddingSizeDelta += GetFramePadding().Calculate(GetEffectiveFlow()).GetSizeDelta();
-	
-	mFrame->SetInnerSize(mInner->GetSize() + totalPaddingSizeDelta);
+	mFrame->SetInnerSize(mInner->GetSize() + mPaddingSizeDelta);
 }
 
 void Compartment::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
+	UpdateMarginAndPadding();
+}
+
+void Compartment::HandleInnerEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
+{
+	// TODO: SetFrameIsVisible();
 	UpdateMarginAndPadding();
 }
 
@@ -564,6 +505,24 @@ void Compartment::UpdateSizeConstraints()
 
 void Compartment::UpdateMarginAndPadding()
 {
+	{
+		const auto &innerStyle = mInner->GetEffectiveStyle();
+		const auto &boxingStyle = innerStyle.Boxing;
+		
+		mInnerPositionDelta =
+			GetOrientation() *
+			(
+				boxingStyle.Padding.GetCenterDelta() +
+				boxingStyle.Margin.GetCenterDelta()
+			);
+		
+		mPaddingSizeDelta = boxingStyle.Padding.GetSizeDelta();
+		mSizeDelta = mPaddingSizeDelta + boxingStyle.Margin.GetSizeDelta();
+		
+		if (mFrame->GetSpecifiedVisible())
+			mSizeDelta += mFrame->GetSizeDelta();
+	}
+	
 	const auto pose = GetPose();
 	
 	mInner->SetPoseInternal(Pose(pose.Position + GetInnerPositionDelta(), pose.Orientation));

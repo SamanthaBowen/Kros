@@ -58,10 +58,6 @@ namespace Unicorn::Xr::Widgets
 			boost::signals2::connection AddGrabbedChangedHandler(Func &&func) { return mGrabbedChanged.connect(func); }
 			template <typename Func>
 			void RemoveGrabbedChangedHandler(Func &&func) { mGrabbedChanged.disconnect(func); }
-
-			Layout::BoxThicknessSpec GetPadding() const;
-			Layout::BoxThicknessSpec GetMargin() const;
-			Layout::BoxThicknessSpec GetFramePadding() const;
 		protected:
 			virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override;
 			virtual void HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch) override;
@@ -80,26 +76,9 @@ namespace Unicorn::Xr::Widgets
 				);
 			};
 
-			std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>>
-			CreateDefaultPaddingSource
-			(
-				Containers::Container *container
-			);
-			
-			std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>>
-			CreateDefaultMarginSource
-			(
-				Containers::Container *container
-			);
-			
-			std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>>
-			CreateDefaultFramePaddingSource
-			(
-				Containers::Container *container
-			);
-
 			Widget *mInner;
 			boost::signals2::signal<void (bool oldIsAutoSized, bool newIsAutoSized)> mInnerIsAutoSizedChanged;
+			boost::signals2::scoped_connection mInnerStyleEffectiveChangedConnection;
 			boost::signals2::scoped_connection mInnerPoseChangedConnection;
 			boost::signals2::scoped_connection mInnerSizeChangedConnection;
 			boost::signals2::scoped_connection mInnerSizeConstraintsChangedConnection;
@@ -111,17 +90,19 @@ namespace Unicorn::Xr::Widgets
 			bool mAllowUserMovement;
 			boost::qvm::vec<bool, 3> mUserResizableDimensions;
 
-			Sources::WrapperSource<Layout::BoxThicknessSpec> mPaddingSource;
-			Sources::WrapperSource<Layout::BoxThicknessSpec> mMarginSource;
-			Sources::WrapperSource<Layout::BoxThicknessSpec> mFramePaddingSource;
-
 			boost::signals2::signal<void (bool grabbed)> mGrabbedChanged;
 			std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;
+
+			boost::qvm::vec<Geometry::Length, 3> mInnerPositionDelta;
+			boost::qvm::vec<Geometry::Length, 3> mPaddingSizeDelta;
+			boost::qvm::vec<Geometry::Length, 3> mSizeDelta;
 
 			Compartment(Containers::Container *container, Widget *inner);
 
 			boost::qvm::vec<Geometry::Length, 3> GetInnerPositionDelta() const;
 			boost::qvm::vec<Geometry::Length, 3> GetSizeDelta() const;
+
+			void SetFrameIsVisible(bool frameIsVisible);
 			
 			bool GetAllowUserMovement() const;
 			void SetAllowUserMovement(bool allowUserMovement);
@@ -133,6 +114,7 @@ namespace Unicorn::Xr::Widgets
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 
+			void HandleInnerEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle);
 			void HandleInnerPoseChanged(const Pose &newInnerPose);
 			void HandleInnerSizeChanged();
 			void HandleInnerSizeConstraintsChanged(const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints);

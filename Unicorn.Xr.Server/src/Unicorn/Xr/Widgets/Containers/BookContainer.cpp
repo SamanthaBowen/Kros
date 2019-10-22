@@ -43,7 +43,6 @@ BookContainer::BookContainer
 	mTopPagesRange(0, 2),
 	mDirectionSpecified(direction)
 {
-	mDefaultFramePaddingSource->SetInnerSource(make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>(this, &Theme::GetFreeformContainerFramePadding));
 }
 
 namespace

@@ -7,6 +7,7 @@
 #include "Unicorn/Xr/Widgets/Containers/LinearContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Grid2dContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Grid3dContainer.hpp"
+#include "Unicorn/Xr/Widgets/Containers/BookContainer.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::Colors;
@@ -67,26 +68,89 @@ StyleSelector StyleSelector::operator &(StyleSelector &&rhs) &&
 	return result;
 }
 
+#include <iostream>
+
 bool StyleSelector::Selects(const Widget *widget) const
 {
+	/*
+	if (widget)
+		cout << "Widget \"" << widget->GetName() << "\"" << endl;
+	else
+		cout << "Widget null" << endl;
+	*/
+	
 	if (widget)
 	{
+		// TODO: Fix spelling pseudo from "psuedo" to "pseudo"... everywhere.
 		for (const auto tag : mPsuedoTags)
-			widget->GetHasStylePsuedoTag(tag);
+		{
+			if (!widget->GetHasStylePsuedoTag(tag))
+			{
+				//cout << "\t" "failed psuedo tag " << std::underlying_type_t<StylePsuedoTag>(tag) << endl;
+				return false;
+			}
+		}
 	}
 	else if (mPsuedoTags.size() > 0)
+	{
+		//cout << "\t" "failed psuedo tags" << endl;
 		return false;
+	}
 	
 	for (const auto type : mTypes)
 	{
 		if (!sIsFunctions.at(type)(widget))
+		{
+			//cout << "\t" "failed type " << type.name() << endl;
 			return false;
+		}
 	}
 	
-	if (mContainerSelector and !mContainerSelector->Selects(widget))
+	if (mContainerSelector and !mContainerSelector->Selects(widget->GetContainer()))
+	{
+		//cout << "\t" "failed container" << endl;
 		return false;
+	}
 	
+	//cout << "\t" "selected!" << endl;
 	return true;
+}
+
+string StyleSelector::to_string() const
+{
+	if (*this == GetUniversalSelector())
+		return "*";
+	
+	stringstream builder;
+	
+	if (mContainerSelector)
+		builder << mContainerSelector->to_string() << " > ";
+	
+	if (mTypes.size() > 1)
+	{
+		builder << "(";
+		
+		bool firstType = true;
+		
+		for (const auto &type : mTypes)
+		{
+			if (firstType)
+				firstType = false;
+			else
+				builder << ", ";
+			
+			builder << type.name(); // TODO: ABI parse
+		}
+		
+		builder << ")";
+	}
+	else if (mTypes.size() == 1)
+		builder << mTypes.begin()->name(); // TODO: ABI parse
+	
+	for (const auto &tag : mPsuedoTags)
+		builder << ":" << Styling::to_string(tag);
+	
+	return builder.str();
 }
 
 void Stylesheet::Builder::AddBlockImpl(StyleSelector selector, const StyleBlock &block)
@@ -147,15 +211,30 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						}
 					}
 				)
+				// TODO: Selector |
 				.AddBlock
 				(
-					(StyleSelector::GetTypeSelector<LinearContainer>() & StylePsuedoTag::DirectionHorizontal).GetAsContainerSelector() & StylePsuedoTag::UserArrangeable,
+					StyleSelector::GetTypeSelector<FreeformContainer>().GetAsContainerSelector() & StylePsuedoTag::UserArrangeable,
 					StyleBlock
 					{
 						BoxingStyleSpec
 						{
 							BoxThicknessSpec::Unspecified,													// Margin
-							LogicalBoxThickness { { 2*cm, 0*cm }, { 0*cm, 0*cm }, { 0.0625*cm, 0*cm } },	// Padding
+							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
+							MaterialSpec::Unspecified														// Frame Material
+						}
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<BookContainer>().GetAsContainerSelector() &
+					StylePsuedoTag::UserArrangeable,
+					StyleBlock
+					{
+						BoxingStyleSpec
+						{
+							BoxThicknessSpec::Unspecified,													// Margin
+							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
 							MaterialSpec::Unspecified														// Frame Material
 						}
 					}
@@ -225,7 +304,7 @@ StyleBlock Stylesheet::GetCascadedBlock(const Widget *widget) const
 	for (const auto &blockBySelector : mBlocksBySelector)
 	{
 		if (blockBySelector.first.Selects(widget))
-			styleBlock = styleBlock.Cascade(blockBySelector.second);
+			styleBlock = blockBySelector.second.Cascade(styleBlock);
 	}
 	
 	return styleBlock;

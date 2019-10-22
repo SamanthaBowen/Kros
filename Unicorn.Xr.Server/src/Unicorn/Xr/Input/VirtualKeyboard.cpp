@@ -322,13 +322,17 @@ void VirtualKeyboard::SetupKeyLabels()
 	CreateKeyLabel(Keyboard::Menu, "\u2263", "Menu");
 }
 
-void VirtualKeyboard::SetupKeys()
+namespace
 {
 	constexpr const auto gap = 0.5*cm;
 	constexpr const auto gapHalf = gap/2;
 	constexpr const double gapRatio = gap/(2*cm);
+}
 
+void VirtualKeyboard::SetupKeys()
+{
 	// TODO: Use unique_ptr instead.
+	// TODO: Remove commented out SetDefaultPadding calls.
 
 	auto secAlpha = mInnerWidget->AddWidget(make_shared<LinearContainer>(DirectionSpec::NextLine));
 
@@ -352,7 +356,7 @@ void VirtualKeyboard::SetupKeys()
 	*/
 
 	auto rowN = secAlpha->AddWidget(make_shared<LinearContainer>(DirectionSpec::Next));
-	rowN->SetDefaultPadding(gapHalf);
+	//rowN->SetDefaultPadding(gapHalf);
 	rowN->AddWidget(CreateKey(Keyboard::GraveAccent));
 	rowN->AddWidget(CreateKey(Keyboard::_1));
 	rowN->AddWidget(CreateKey(Keyboard::_2));
@@ -369,7 +373,7 @@ void VirtualKeyboard::SetupKeys()
 	rowN->AddWidget(CreateKey(Keyboard::Backspace, 1.5));
 
 	auto rowTqp = secAlpha->AddWidget(make_shared<LinearContainer>(DirectionSpec::Next));
-	rowTqp->SetDefaultPadding(gapHalf);
+	//rowTqp->SetDefaultPadding(gapHalf);
 	rowTqp->AddWidget(CreateKey(Keyboard::Tab, 1.25));
 	rowTqp->AddWidget(CreateKey(Keyboard::Q));
 	rowTqp->AddWidget(CreateKey(Keyboard::W));
@@ -386,7 +390,7 @@ void VirtualKeyboard::SetupKeys()
 	rowTqp->AddWidget(CreateKey(Keyboard::Backslash, 1.25));
 
 	auto rowCal = secAlpha->AddWidget(make_shared<LinearContainer>(DirectionSpec::Next));
-	rowCal->SetDefaultPadding(gapHalf);
+	//rowCal->SetDefaultPadding(gapHalf);
 	rowCal->AddWidget(CreateKey(Keyboard::CapsLock, 1.5 + gapRatio/2));
 	rowCal->AddWidget(CreateKey(Keyboard::A));
 	rowCal->AddWidget(CreateKey(Keyboard::S));
@@ -402,7 +406,7 @@ void VirtualKeyboard::SetupKeys()
 	rowCal->AddWidget(CreateKey(Keyboard::Enter, 2 + gapRatio/2));
 
 	auto rowSzm = secAlpha->AddWidget(make_shared<LinearContainer>(DirectionSpec::Next));
-	rowSzm->SetDefaultPadding(gapHalf);
+	//rowSzm->SetDefaultPadding(gapHalf);
 	rowSzm->AddWidget(CreateKey(Keyboard::LeftShift, 1.75 + gapRatio));
 	rowSzm->AddWidget(CreateKey(Keyboard::Z));
 	rowSzm->AddWidget(CreateKey(Keyboard::X));
@@ -417,7 +421,7 @@ void VirtualKeyboard::SetupKeys()
 	rowSzm->AddWidget(CreateKey(Keyboard::RightShift, 2.75 + gapRatio));
 
 	auto rowCtrl = secAlpha->AddWidget(make_shared<LinearContainer>(DirectionSpec::Next));
-	rowCtrl->SetDefaultPadding(gapHalf);
+	//rowCtrl->SetDefaultPadding(gapHalf);
 	rowCtrl->AddWidget(CreateKey(Keyboard::LeftControl, 1.25 + 4*gapRatio));
 	//rowCtrl->AddWidget(CreateKey(Keyboard::LeftOs, 1.25));
 	rowCtrl->AddWidget(CreateKey(Keyboard::LeftAlt, 1.25));
@@ -440,7 +444,7 @@ void VirtualKeyboard::SetupKeys()
 	*/
 
 	auto gridEdit = secEdit->AddWidget(make_shared<Grid2dContainer>("Edit Grid"));
-	gridEdit->SetDefaultPadding(gapHalf);
+	//gridEdit->SetDefaultPadding(gapHalf);
 	gridEdit->GetCells()[0][0] = CreateKey(Keyboard::Insert);
 	gridEdit->GetCells()[1][0] = CreateKey(Keyboard::Home);
 	gridEdit->GetCells()[2][0] = CreateKey(Keyboard::PageUp);
@@ -461,7 +465,7 @@ void VirtualKeyboard::SetupKeys()
 	//rowMedia->AddWidget(CreateKey(Keyboard::MediaNext, "\u23ED"));
 
 	auto gridNum = secNum->AddWidget(make_shared<Grid2dContainer>("Numpad Grid"));
-	gridNum->SetDefaultPadding(gapHalf);
+	//gridNum->SetDefaultPadding(gapHalf);
 	gridNum->GetCells()[0][0] = CreateKey(Keyboard::NumLock);
 	gridNum->GetCells()[1][0] = CreateKey(Keyboard::NumForwardSlash);
 	gridNum->GetCells()[2][0] = CreateKey(Keyboard::NumAstrisk);
@@ -522,5 +526,18 @@ unique_ptr<KeyButton> VirtualKeyboard::CreateKey(Component<void> component, floa
 	else if (component == Keyboard::CapsLock)
 		Access<shared_ptr<MultiSourceOutVariable<bool>>>(Virtual::Keyboard::CapsLocked)->AddOther(button->GetIsToggledSource());
 
+	button->SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			BoxingStyleSpec
+			{
+				BoxThicknessSpec::Unspecified,													// Margin
+				LogicalBoxThickness { { gapHalf, gapHalf }, { gapHalf, gapHalf }, { 0.0625*cm, 0*cm } },	// Padding
+				MaterialSpec::Unspecified														// Frame Material
+			}
+		}	
+	);
+	
 	return button;
 }

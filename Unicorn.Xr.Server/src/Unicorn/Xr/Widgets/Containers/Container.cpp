@@ -46,36 +46,9 @@ Container::WidgetInfo::WidgetInfo
 {
 }
 
-shared_ptr<Source<Layout::BoxThicknessSpec>> Container::CreateDefaultDefaultPaddingSource()
-{
-	return
-		make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>(this, &Theme::GetPadding);
-}
-
-shared_ptr<Source<Layout::BoxThicknessSpec>> Container::CreateDefaultDefaultMarginSource()
-{
-	return
-		make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>(this, &Theme::GetMargin);
-}
-
 Container::Container(utf8 name) :
 	Widget(move(name)),
-	mAllowUserArrangement(false),
-	mDefaultPaddingSource
-	(
-		make_shared<WrapperSource<Layout::BoxThicknessSpec>>(CreateDefaultDefaultPaddingSource())
-	),
-	mDefaultMarginSource
-	(
-		make_shared<WrapperSource<Layout::BoxThicknessSpec>>(CreateDefaultDefaultMarginSource())
-	),
-	mDefaultFramePaddingSource
-	(
-		make_shared<WrapperSource<Layout::BoxThicknessSpec>>
-		(
-			make_shared<StorageSource<const Layout::BoxThicknessSpec>>(Length::from_value(0))
-		)
-	)
+	mAllowUserArrangement(false)
 {
 }
 
@@ -114,31 +87,6 @@ void Container::SetAllowUserArrangement(bool allowUserArrangement)
 
 	for (auto &&pair : mWidgetInfos)
 		UpdateCompartment(pair.first, pair.second.Compartment.get());
-}
-
-Layout::BoxThicknessSpec Container::GetDefaultMargin() const
-{
-	return mDefaultMarginSource->GetValue();
-}
-
-void Container::SetDefaultMargin(const Layout::BoxThicknessSpec &defaultMargin)
-{
-	mDefaultMarginSource->SetValue(defaultMargin);
-}
-
-Layout::BoxThicknessSpec Container::GetDefaultPadding() const
-{
-	return mDefaultPaddingSource->GetValue();
-}
-
-void Container::SetDefaultPadding(const Layout::BoxThicknessSpec &defaultPadding)
-{
-	mDefaultPaddingSource->SetValue(defaultPadding);
-}
-
-Layout::BoxThicknessSpec Container::GetDefaultFramePadding() const
-{
-	return mDefaultFramePaddingSource->GetValue();
 }
 
 Compartment *Container::GetCompartment(Widget *widget)

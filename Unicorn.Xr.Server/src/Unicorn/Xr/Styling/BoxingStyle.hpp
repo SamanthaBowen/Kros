@@ -14,7 +14,11 @@ namespace Unicorn::Xr::Styling
 	
 	struct BoxingStyle
 	{
+		/*!
+			\brief The spacing between Widget border and frame border.
+		*/
 		BoxThickness Margin;
+		
 		BoxThickness Padding;
 		Utils::poly_any<Material> FrameMaterial;
 		// TODO: other Frame stuff

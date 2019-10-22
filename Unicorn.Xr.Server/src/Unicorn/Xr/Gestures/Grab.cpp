@@ -81,6 +81,8 @@ namespace
 	};
 }
 
+#include <iostream>
+
 bool Grab::PropagateImpl(Entity *entity)
 {
 	if (Contains(entity, mSphere))

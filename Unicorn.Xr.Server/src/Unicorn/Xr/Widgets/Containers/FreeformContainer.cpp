@@ -20,11 +20,6 @@ using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 
-shared_ptr<Source<Layout::BoxThicknessSpec>> FreeformContainer::CreateDefaultDefaultFramePaddingSource()
-{
-	return make_shared<ThemeDefaultSource<Layout::BoxThicknessSpec>>(this, &Theme::GetFreeformContainerFramePadding);
-}
-
 FreeformContainer::FreeformContainer() :
 	FreeformContainer("Freeform Container")
 {
@@ -34,7 +29,6 @@ FreeformContainer::FreeformContainer(utf8 name) :
 	Container(move(name)),
 	mArrangeableDimensions({ true, true, true })
 {
-	mDefaultFramePaddingSource->SetInnerSource(CreateDefaultDefaultFramePaddingSource());
 }
 
 FreeformContainer::~FreeformContainer()

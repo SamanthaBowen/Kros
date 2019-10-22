@@ -3,6 +3,7 @@
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 
 using namespace std;
+using namespace Unicorn::Utils;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 
@@ -12,7 +13,7 @@ StyleSpec::StyleSpec() :
 }
 
 StyleSpec::StyleSpec(const StyleBlock &block) :
-	mBlock(!block.GetIsDefault() ? std::make_unique<StyleBlock>(block) : nullptr)
+	mBlock(!block.GetIsDefault() ? value_ptr(block) : nullptr)
 {
 }
 

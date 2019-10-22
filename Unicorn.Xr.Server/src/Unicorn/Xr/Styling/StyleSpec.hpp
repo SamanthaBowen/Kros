@@ -1,6 +1,8 @@
 #ifndef Unicorn_Xr_Styling_StyleSpec_hpp
 #define Unicorn_Xr_Styling_StyleSpec_hpp
 
+#include <Unicorn/Utils/Pointers/value_ptr.hpp>
+
 #include "Style.hpp"
 #include "Stylesheet.hpp"
 
@@ -30,7 +32,7 @@ namespace Unicorn::Xr::Styling
 			bool GetIsFullySpecified() const;
 			std::optional<Style> TryCompute(const Widgets::Widget *widget) const;
 		private:
-			std::unique_ptr<StyleBlock> mBlock;		// NOTE: Only Null when equivilant to default Block.
+			Utils::value_ptr<StyleBlock> mBlock;	// NOTE: Only Null when equivilant to default Block.
 	};
 	
 	/* TODO: 
@@ -41,17 +43,12 @@ namespace Unicorn::Xr::Styling
 	
 	inline bool StyleSpec::operator ==(const StyleSpec &rhs) const
 	{
-		if (mBlock == nullptr)
-			return (rhs.mBlock == nullptr);
-		else if (rhs.mBlock == nullptr)
-			return false;
-		else
-			return *mBlock == *rhs.mBlock;
+		return mBlock == rhs.mBlock;
 	}
 	
 	inline bool StyleSpec::operator !=(const StyleSpec &rhs) const
 	{
-		return !(*this == rhs);
+		return mBlock != rhs.mBlock;
 	}
 	*/
 	

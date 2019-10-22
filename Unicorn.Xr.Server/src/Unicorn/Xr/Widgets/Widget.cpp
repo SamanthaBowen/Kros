@@ -95,7 +95,17 @@ Container *Widget::GetContainer()
 {
 	const auto container = dynamic_cast<Container*>(GetParent());
 
-	if (container && container->mWidgetInfos.count(this))
+	if (container and container->mWidgetInfos.count(this))
+		return container;
+	else
+		return nullptr;
+}
+
+const Container *Widget::GetContainer() const
+{
+	const auto container = dynamic_cast<const Container*>(GetParent());
+
+	if (container and container->mWidgetInfos.count(const_cast<Widget *>(this)))
 		return container;
 	else
 		return nullptr;
@@ -334,6 +344,20 @@ void Widget::OnStylesheetChanged(const shared_ptr<Stylesheet> &oldStylesheet, co
 	// TODO: Invoke events.
 }
 
+const Styling::StyleSpec &Widget::GetSpecifiedStyle() const
+{
+	return mStyleSpecified;
+}
+
+void Widget::SetSpecifiedStyle(Styling::StyleSpec style)
+{
+	CacheEffectiveStyleTree();
+	
+	mStyleSpecified = move(style);
+	
+	OnEffectiveStyleChanged();
+}
+
 Style Widget::GetEffectiveStyle() const
 {
 	if (const auto style = mStyleSpecified.TryCompute(this))
@@ -345,8 +369,10 @@ Style Widget::GetEffectiveStyle() const
 void Widget::CacheEffectiveStyle()
 {
 	// TODO: A more robust way of handle the event.
+	/*
 	if (mStyleEffectiveOldCache)
 		throw logic_error("Internal Unicorn Error: Unicorn.Xr's fragile implementation of the EffectiveStyleChanged event doesn't support Style changes occuring during a EffectiveStyleChanged event.");
+	*/
 	
 	mStyleEffectiveOldCache = make_unique<Style>(GetEffectiveStyle());
 }
@@ -354,8 +380,10 @@ void Widget::CacheEffectiveStyle()
 void Widget::OnEffectiveStyleChanged()
 {
 	// TODO: A more robust way of handle the event.
+	/*
 	if (!mStyleEffectiveOldCache)
 		throw logic_error("Internal Unicorn Error: Unicorn.Xr's fragile implementation of the EffectiveStyleChanged event doesn't support Style changes occuring during a EffectiveStyleChanged event.");
+	*/
 	
 	const auto oldStylePtr = exchange(mStyleEffectiveOldCache, nullptr);
 	
@@ -377,6 +405,8 @@ bool Widget::GetHasStylePsuedoTag(Styling::StylePsuedoTag tag) const
 
 void Widget::SetHasStylePsuedoTag(Styling::StylePsuedoTag tag, bool hasTag)
 {
+	CacheEffectiveStyleTree();
+	
 	const auto end = mStylePsuedoTagsActive.end();
 	const auto iter = find(mStylePsuedoTagsActive.begin(), end, tag);
 	
@@ -396,11 +426,11 @@ void Widget::SetHasStylePsuedoTag(Styling::StylePsuedoTag tag, bool hasTag)
 
 void Widget::SetHasStylePsuedoTags(array_view<const StylePsuedoTag> tags, unsigned long flags)
 {
-	const auto end = mStylePsuedoTagsActive.end();
 	dynamic_bitset<unsigned long> flagsBitset(tags.size(), flags);
 	
 	for (size_t i = 0; i < tags.size(); ++i)
 	{
+		const auto end = mStylePsuedoTagsActive.end();
 		const auto &tag = tags[i];
 		const auto iter = find(mStylePsuedoTagsActive.begin(), end, tag);
 		

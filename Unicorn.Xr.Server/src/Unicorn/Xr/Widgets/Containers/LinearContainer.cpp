@@ -20,93 +20,6 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Containers::detail;
 
-namespace
-{
-	template <typename T>
-	class ReadonlySource :
-		public Source<T>
-	{
-		public:
-			virtual bool CanSetValue() const override final				{ return false; }
-			virtual void SetValue(const T &value) override final		{ throw logic_error("Read-only Source"); }
-			virtual bool TrySetValue(const T &value) override final		{ return false; }
-	};
-}
-
-namespace Unicorn::Xr::Widgets::Containers::detail
-{
-	class DefaultFramePaddingSource :
-		public ReadonlySource<Layout::BoxThicknessSpec>
-	{
-		public:
-			DefaultFramePaddingSource() = delete;
-			DefaultFramePaddingSource(const DefaultFramePaddingSource &other) = delete;
-			DefaultFramePaddingSource(DefaultFramePaddingSource &&other) = delete;
-			
-			DefaultFramePaddingSource(LinearContainer *linearContainer);
-			
-			virtual bool CanGetValue() const override;
-			virtual const Layout::BoxThicknessSpec GetValue() const override;
-			virtual const optional<Layout::BoxThicknessSpec> TryGetValue() const override;
-			virtual boost::signals2::connection AddValueChangedHandler(const typename Source<Layout::BoxThicknessSpec>::ValueChangedHandler &handler) override;
-		private:
-			LinearContainer *mContainer;
-			boost::signals2::signal<void (const optional<Layout::BoxThicknessSpec> &oldValueOpt, const optional<Layout::BoxThicknessSpec> &newValueOpt)> mValueChanged;
-			boost::signals2::scoped_connection mContainerDestroyedConnection;
-			boost::signals2::scoped_connection mThemeChangedConnection;
-			boost::signals2::scoped_connection mDirectionEffectiveChangedConnection;
-	};
-	
-	DefaultFramePaddingSource::DefaultFramePaddingSource(LinearContainer *linearContainer) :
-		mContainer(linearContainer)
-	{
-		mContainerDestroyedConnection =
-			mContainer->AddDestroyedHandler
-			(
-				[this]()
-				{
-					mContainer = nullptr;
-					// TODO: Previous Value
-					mValueChanged(nullopt, nullopt);
-				}
-			);
-		
-		mThemeChangedConnection = mContainer->AddThemeChangedHandler([this]() { mValueChanged(nullopt, TryGetValue()); });
-		mDirectionEffectiveChangedConnection = mContainer->AddEffectiveDirectionChangedHandler([this](const auto, const auto) { mValueChanged(nullopt, TryGetValue()); });
-	}
-	
-	bool DefaultFramePaddingSource::CanGetValue() const
-	{
-		return (mContainer != nullptr);
-	}
-	
-	const Layout::BoxThicknessSpec DefaultFramePaddingSource::GetValue() const
-	{
-		switch (mContainer->GetEffectiveDirection().Axis)
-		{
-			case Axis::X:
-				return mContainer->GetTheme()->GetHorizontalLinearContainerFramePadding();
-			case Axis::Y:
-				return mContainer->GetTheme()->GetVerticalLinearContainerFramePadding();
-			default:
-				throw std::logic_error("Invalid Axis Value");
-		}
-	}
-	
-	const optional<Layout::BoxThicknessSpec> DefaultFramePaddingSource::TryGetValue() const
-	{
-		if (mContainer)
-			return GetValue();
-		else
-			return nullopt;
-	}
-	
-	boost::signals2::connection DefaultFramePaddingSource::AddValueChangedHandler(const typename Source<Layout::BoxThicknessSpec>::ValueChangedHandler &handler)
-	{
-		return mValueChanged.connect(handler);
-	}
-}
-
 LinearContainer::WidgetInfo::WidgetInfo
 (
 	size_t index,
@@ -120,11 +33,6 @@ LinearContainer::WidgetInfo::WidgetInfo
 	AcrossSizeMode(acrossSizeMode),
 	ReleasedSize(zero_vec<Length, 3>())
 {
-}
-
-shared_ptr<Source<Layout::BoxThicknessSpec>> LinearContainer::CreateDefaultDefaultFramePaddingSource()
-{
-	return make_shared<DefaultedSource<Layout::BoxThicknessSpec>>(make_shared<DefaultFramePaddingSource>(this));
 }
 
 LinearContainer::LinearContainer
@@ -145,8 +53,6 @@ LinearContainer::LinearContainer
 		)
 	)
 {
-	mDefaultFramePaddingSource->SetInnerSource(CreateDefaultDefaultFramePaddingSource());
-	
 	UpdateEffectiveDirection();
 }
 

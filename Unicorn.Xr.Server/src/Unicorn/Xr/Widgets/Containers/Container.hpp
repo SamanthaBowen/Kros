@@ -81,30 +81,6 @@ namespace Unicorn::Xr::Widgets
 				*/
 				void SetAllowUserArrangement(bool allowUserArrangement);
 
-				Layout::BoxThicknessSpec GetDefaultMargin() const;
-				void SetDefaultMargin(const Layout::BoxThicknessSpec &defaultMargin);
-				
-				template <typename Handler>
-				boost::signals2::connection AddDefaultMarginChangedHandler(Handler &&handler);
-				
-				// TODO: Get Set Reset DefaultMarginSource
-				
-				Layout::BoxThicknessSpec GetDefaultPadding() const;
-				void SetDefaultPadding(const Layout::BoxThicknessSpec &defaultPadding);
-				
-				template <typename Handler>
-				boost::signals2::connection AddDefaultPaddingChangedHandler(Handler &&handler);
-				
-				// TODO: Get Set Reset DefaultPaddingSource
-				
-				Layout::BoxThicknessSpec GetDefaultFramePadding() const;
-				// TODO: SetDefaultFramePadding
-				
-				template <typename Handler>
-				boost::signals2::connection AddDefaultFramePaddingChangedHandler(Handler &&handler);
-				
-				// TODO: Get, Set, virtual=0 Reset DefaultFramePaddingSource
-
 				boost::qvm::vec<Geometry::Length, 3> GetArrangementSize(Widget *widget) const;
 			protected:
 				Container(Utils::Text::utf8 name);
@@ -159,17 +135,6 @@ namespace Unicorn::Xr::Widgets
 				std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
 				bool mAllowUserArrangement;
 
-				std::shared_ptr<Sources::WrapperSource<Layout::BoxThicknessSpec>>
-				mDefaultPaddingSource;
-				std::shared_ptr<Sources::WrapperSource<Layout::BoxThicknessSpec>>
-				mDefaultMarginSource;
-			
-			// TODO: Change back to private.
-			protected:
-				std::shared_ptr<Sources::WrapperSource<Layout::BoxThicknessSpec>>
-				mDefaultFramePaddingSource;
-			private:
-
 				boost::signals2::signal<void (Widget *)> mWidgetAdded;
 				boost::signals2::signal<void (Widget *)> mWidgetRemoved;
 
@@ -194,24 +159,6 @@ namespace Unicorn::Xr::Widgets
 				void OnCompartmentIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized);
 				void OnCompartmentGrabbedChanged(Widget *widget, bool grabbed);
 		};
-		
-		template <typename Handler>
-		inline boost::signals2::connection Container::AddDefaultMarginChangedHandler(Handler &&handler)
-		{
-			return mDefaultMarginSource->AddValueChangedHandler(std::forward<Handler>(handler));
-		}
-		
-		template <typename Handler>
-		inline boost::signals2::connection Container::AddDefaultPaddingChangedHandler(Handler &&handler)
-		{
-			return mDefaultPaddingSource->AddValueChangedHandler(std::forward<Handler>(handler));
-		}
-		
-		template <typename Handler>
-		inline boost::signals2::connection Container::AddDefaultFramePaddingChangedHandler(Handler &&handler)
-		{
-			return mDefaultFramePaddingSource->AddValueChangedHandler(std::forward<Handler>(handler));
-		}
 		
 		inline void Container::RemoveWidget(const std::shared_ptr<Widget> &widget)
 		{

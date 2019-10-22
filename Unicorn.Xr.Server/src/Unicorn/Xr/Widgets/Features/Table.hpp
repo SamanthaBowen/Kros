@@ -247,9 +247,12 @@ namespace Unicorn::Xr::Widgets::Features
 		mPrimaryPanelSizeConstraintsChangedConnection = mPrimaryPanel->AddSizeConstraintsChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
 
 		mEntriesPanel->SetAllowUserArrangement(true);
+		
+		/* TODO: Replace with handling for inner positions changing?
 		mEntriesPanel->AddDefaultMarginChangedHandler([this](auto o, auto n){ UpdatePanelArrangement(); });
 		mEntriesPanel->AddDefaultPaddingChangedHandler([this](auto o, auto n){ UpdatePanelArrangement(); });
 		mEntriesPanel->AddDefaultFramePaddingChangedHandler([this](auto o, auto n){ UpdatePanelArrangement(); });
+		*/
 
 		mAttributesPanelSizeConstraintsChangedConnection = mAttributesPanel->AddSizeConstraintsChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
 		mAttributesPanel->SetAllowUserArrangement(true);
@@ -696,11 +699,15 @@ namespace Unicorn::Xr::Widgets::Features
 	template <typename Collection>
 	Geometry::BoxThickness Table<Collection>::GetEntriesTotalSpacing() const
 	{
-		const auto flow = Widget::GetEffectiveFlow();
+		// TODO: This function is probably slow and wrong.
+		// TODO: The entire way Table compensates for container padding is probably wrong.
 		
-		return mEntriesPanel->GetAllowUserArrangement() ?
-			(mEntriesPanel->GetDefaultMargin().Calculate(flow) + mEntriesPanel->GetDefaultPadding().Calculate(flow) + mEntriesPanel->GetDefaultFramePadding().Calculate(flow)) :
-			(mEntriesPanel->GetDefaultMargin().Calculate(flow) + mEntriesPanel->GetDefaultPadding().Calculate(flow));
+		Geometry::BoxThickness result = Geometry::BoxThickness(Geometry::Length::from_value(0));
+		
+		for (const auto &widget : mEntriesPanel->GetWidgets())
+			result += widget->GetEffectiveStyle().Boxing.Padding;
+		
+		return result;
 	}
 	
 	template <typename Collection>

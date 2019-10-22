@@ -55,6 +55,7 @@ namespace Unicorn::Xr
 				virtual ~Widget();
 
 				Containers::Container *GetContainer();
+				const Containers::Container *GetContainer() const;
 
 				void SetPose(const Pose &pose);
 				void SetPose(const boost::qvm::vec<Geometry::Length, 3> position);
@@ -109,6 +110,8 @@ namespace Unicorn::Xr
 
 				virtual std::shared_ptr<Styling::Stylesheet> GetSpecifiedStylesheet() const override final;
 				void SetSpecifiedStylesheet(std::shared_ptr<Styling::Stylesheet> stylesheet);
+				const Styling::StyleSpec &GetSpecifiedStyle() const;
+				void SetSpecifiedStyle(Styling::StyleSpec style);
 				virtual Styling::Style GetEffectiveStyle() const override final;
 				bool GetHasStylePsuedoTag(Styling::StylePsuedoTag tag) const;
 				
@@ -141,7 +144,7 @@ namespace Unicorn::Xr
 
 				template <typename Handler>
 				boost::signals2::connection AddEffectiveStyleChangedHandler(Handler &&handler)
-				{ mStyleEffectiveChanged.connect(std::forward<Handler>(handler)); }
+				{ return mStyleEffectiveChanged.connect(std::forward<Handler>(handler)); }
 				
 				template <typename Func>
 				boost::signals2::connection AddTargetedByGestureHandler(Func &&func) { return mTargetedByGesture.connect(func); }

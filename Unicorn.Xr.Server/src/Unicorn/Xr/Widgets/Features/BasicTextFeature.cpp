@@ -30,16 +30,6 @@ using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Widgets::Features::detail;
 
-shared_ptr<Source<Length>> BasicTextFeature::CreateDefaultCharacterHeightSource()
-{
-	return
-		make_shared<ThemeDefaultSource<Length>>
-		(
-			this,
-			&Theme::GetTextHeight
-		);
-}
-
 BasicTextFeature::BasicTextFeature(const utf8 &name) :
 	BasicTextFeature(name, u8"Unicorn XR ÿΔא")
 {
@@ -70,13 +60,12 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 			}
 		)
 	),
-	mCharacterHeightSource(CreateDefaultCharacterHeightSource()),
 	mTextFlowSpecifiedSource(FlowSpec::UnspecifiedHorizontal),
 	mOverflowModeSource(OverflowMode::Scale)
 {
 	InitializeOgre();
 
-	mOgreText->SetCharacterHeight(GetCharacterHeight() / si::meters);
+	mOgreText->SetCharacterHeight(GetEffectiveStyle().Texts.FontSize / si::meters);
 	
 	// TODO: Theme Based Text Color
 	//mOgreText->SetColour(Ogre::ColourValue::White);
@@ -90,15 +79,6 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 		[this](auto &&o, auto &&n)
 		{
 			UpdateAlignmentAll();
-		}
-	);
-
-	mCharacterHeightSource.AddValueChangedHandler
-	(
-		[this](auto &&o, auto &&n)
-		{
-			mOgreText->SetCharacterHeight(*n / si::meters);
-			UpdateOverflow();
 		}
 	);
 
@@ -287,8 +267,10 @@ any_text_iterator BasicTextFeature::GetOffsetTextPosition
 
 Length BasicTextFeature::GetFontSize(const any_text_iterator &textPosition) const
 {
+	const auto &textStyle = GetEffectiveStyle().Texts;
+	
 	// TODO: Record scale so we don't have to get a locked pointer to Ogre object.
-	return GetCharacterHeight() * GetOgreInnerSceneNode()->getScale().y;
+	return textStyle.FontSize * GetOgreInnerSceneNode()->getScale().y;
 }
 
 Layout::Flow BasicTextFeature::GetTextDirectionAt(const any_text_iterator &textPosition) const
@@ -304,31 +286,6 @@ Layout::Alignment BasicTextFeature::GetAlignment() const
 void BasicTextFeature::SetAlignment(const Layout::Alignment &alignment)
 {
 	mAlignmentSource.SetValue(alignment);
-}
-
-shared_ptr<Source<Length>> BasicTextFeature::GetCharacterHeightSource()
-{
-	return mCharacterHeightSource.GetInnerSource();
-}
-
-void BasicTextFeature::SetCharacterHeightSource(const shared_ptr<Source<Length>> &source)
-{
-	mCharacterHeightSource.SetInnerSource(source);
-}
-
-void BasicTextFeature::ResetCharacterHeightSource()
-{
-	SetCharacterHeightSource(CreateDefaultCharacterHeightSource());
-}
-
-Length BasicTextFeature::GetCharacterHeight() const
-{
-	return mCharacterHeightSource.GetValue();
-}
-
-void BasicTextFeature::SetCharacterHeight(Length characterHeight)
-{
-	mCharacterHeightSource.SetValue(characterHeight);
 }
 
 FlowSpec BasicTextFeature::GetSpecifiedTextFlow() const
@@ -378,6 +335,11 @@ void BasicTextFeature::HandleEffectiveStyleChanged(const Style &oldStyle, const 
 	const auto specifiedTextFlow = GetSpecifiedTextFlow();
 	
 	OnEffectiveTextFlowChanged(specifiedTextFlow.Compute(oldStyle.Flows), specifiedTextFlow.Compute(newStyle.Flows));
+	
+	const auto &textStyle = newStyle.Texts;
+	
+	mOgreText->SetCharacterHeight(textStyle.FontSize / si::meters);
+	UpdateOverflow();
 }
 
 void BasicTextFeature::HandleThemeChanged()
@@ -437,6 +399,8 @@ void BasicTextFeature::UpdateOverflow()
 		constexpr auto zeroLength = Length::from_value(0);
 		constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 		const auto caretDepth = GetTheme()->GetCaretDepth();
+		
+		const auto &textStyle = GetEffectiveStyle().Texts;
 
 		SetMinimumSize(zeroLength, zeroLength, caretDepth);
 		SetPreferredSize
@@ -445,7 +409,7 @@ void BasicTextFeature::UpdateOverflow()
 			// TODO: max(mOgreText->GetCharacterWidth(' ')/2, mOgreText->GetMaxWidth()) * si::meters,
 			max
 			(
-				mCharacterHeightSource.GetValue()/2,
+				textStyle.FontSize/2,
 				mOgreText->GetMaxWidth() * si::meters
 			),
 			mOgreText->GetMaxHeight() * si::meters,

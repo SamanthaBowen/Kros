@@ -50,6 +50,12 @@ TextField::TextField(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	SetAlignment(Layout::Alignment::TextStartCenter);
 }
 
+void TextField::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
+{
+	BasicTextFeature::HandleEffectiveStyleChanged(oldStyle, newStyle);
+	UpdateBrackets();
+}
+
 void TextField::HandleThemeChanged()
 {
 	BasicTextFeature::HandleThemeChanged();
@@ -81,11 +87,13 @@ void TextField::HandleEffectiveTextFlowChanged(const Flow &oldTextFlow, const Fl
 
 void TextField::UpdateBrackets()
 {
+	const auto &textStyle = GetEffectiveStyle().Texts;
+	
 	constexpr auto zeroLength = Length::from_value(0);
 	
 	const auto theme = GetTheme();
 	
-	const auto width = 0.25 * theme->GetTextHeight();
+	const auto width = 0.25 * textStyle.FontSize;
 	const auto thickness = width/3;
 	const auto depth = theme->GetCaretDepth()/3;
 	

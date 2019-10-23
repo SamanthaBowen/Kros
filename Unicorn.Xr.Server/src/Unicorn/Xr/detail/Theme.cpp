@@ -1120,11 +1120,6 @@ Length Theme::GetButtonToggledMaxTravel() const
 	return 0.375 * GetButtonSlotDepth();
 }
 
-Length Theme::GetTextHeight() const
-{
-	return 1.75*cm;
-}
-
 Length Theme::GetCaretThickness() const
 {
 	return 0.5*cm;

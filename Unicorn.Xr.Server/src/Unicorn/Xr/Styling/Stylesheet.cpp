@@ -205,6 +205,10 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 								Colora(1, 1, 1, 1),														// Specular Color
 								64.0																	// Specular Shininess
 							)
+						},
+						TextStyleSpec
+						{
+							1.75*cm	// Font Size
 						}
 					}
 				)

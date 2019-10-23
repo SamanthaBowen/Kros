@@ -97,7 +97,7 @@ void KeyFace::UpdateLabelValue
 		if (!label)
 		{
 			label = AddChildUnowned(make_unique<Label>("Label"));
-			label->SetCharacterHeight(0.75*cm);
+			label->SetSpecifiedStyle(StyleBlock { TextStyleSpec { /* FontSize= */ 0.75*cm } });
 			labelSizeChangedConnection = label->AddSizeChangedHandler([this](auto &&o, auto &&n) { UpdateLabelArrangement(); });
 		}
 
@@ -123,7 +123,7 @@ void KeyFace::UpdateLabelArrangement()
 	{
 		if (mLabel1)
 		{
-			mLabel0->SetCharacterHeight(0.75*cm);
+			mLabel0->SetSpecifiedStyle(StyleBlock { TextStyleSpec { /* FontSize= */ 0.75*cm } });
 
 			const auto sizeHalf = 0.5*GetSize();
 			
@@ -171,7 +171,7 @@ void KeyFace::UpdateLabelArrangement()
 			// | 0 |
 			// |   |
 
-			mLabel0->SetCharacterHeight(1.75*cm);
+			mLabel0->SetSpecifiedStyle(StyleBlock { TextStyleSpec { /* FontSize= */ 1.75*cm } });
 			mLabel0->SetPose(Pose(0*m, 0*m, 0*m));
 		}
 	}

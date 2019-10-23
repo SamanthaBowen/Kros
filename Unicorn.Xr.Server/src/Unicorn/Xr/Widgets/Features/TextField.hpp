@@ -31,6 +31,7 @@ namespace Unicorn::Xr::Widgets::Features
 			std::unique_ptr<Xr::detail::Parts::Bracket> mBracket10;
 			std::unique_ptr<Xr::detail::Parts::Bracket> mBracket11;
 			
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 			virtual void HandleThemeChanged() override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleEffectiveTextFlowChanged(const Styling::Flow &oldTextFlow, const Styling::Flow &newTextFlow) override;

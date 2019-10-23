@@ -54,6 +54,7 @@ namespace Unicorn::Xr
 				Ogre::FontPtr GetFont() const;
 				Ogre::MaterialPtr GetFontMaterial() const;
 				
+				// TODO: BoxingStyle. frame-corner-000-visible, frame-edge-x00-outerthickness, frame-face-x0-innerthickness, etc
 				Geometry::Length GetFrameCornerOuterThickness() const;
 				Geometry::Length GetFrameCornerInnerThickness() const;
 				Geometry::Length GetFrameEdgeOuterThickness() const;
@@ -70,10 +71,11 @@ namespace Unicorn::Xr
 				Geometry::Length GetButtonMaxTravel() const;
 				Geometry::Length GetButtonToggledMaxTravel() const;
 
-				Geometry::Length GetTextHeight() const;
+				// TODO: TextStyle. caret-thickness, caret-depth
 				Geometry::Length GetCaretThickness() const;
 				Geometry::Length GetCaretDepth() const;
 
+				// TODO: SliderStyle. endhandle-size, midhandle-size, track-thickness, tracktick-size,
 				Geometry::Length GetSliderHandleThickness() const;
 				Geometry::Length GetSliderHandleHeight() const;
 				Geometry::Length GetSliderHandleDepth() const;

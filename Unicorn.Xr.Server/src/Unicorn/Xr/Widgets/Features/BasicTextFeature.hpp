@@ -60,12 +60,6 @@ namespace Unicorn::Xr
 					Layout::Alignment GetAlignment() const;
 					void SetAlignment(const Layout::Alignment &alignment);
 
-					std::shared_ptr<Sources::Source<Geometry::Length>> GetCharacterHeightSource();
-					void SetCharacterHeightSource(const std::shared_ptr<Sources::Source<Geometry::Length>> &source);
-					void ResetCharacterHeightSource();
-					Geometry::Length GetCharacterHeight() const;
-					void SetCharacterHeight(Geometry::Length characterHeight);
-
 					Styling::FlowSpec GetSpecifiedTextFlow() const;
 					void SetSpecifiedTextFlow(const Styling::FlowSpec &textFlow);
 					Styling::Flow GetEffectiveTextFlow() const;
@@ -88,7 +82,6 @@ namespace Unicorn::Xr
 					std::unique_ptr<Xr::detail::MovableText> mOgreText;
 
 					Sources::WrapperSource<Layout::Alignment> mAlignmentSource;
-					Sources::WrapperSource<Geometry::Length> mCharacterHeightSource;
 					Sources::WrapperSource<Styling::FlowSpec> mTextFlowSpecifiedSource;
 					Sources::WrapperSource<OverflowMode> mOverflowModeSource;
 

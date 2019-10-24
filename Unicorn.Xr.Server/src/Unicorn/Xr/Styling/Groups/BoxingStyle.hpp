@@ -1,15 +1,16 @@
-#ifndef Unicorn_Xr_Styling_BoxingStyle_hpp
-#define Unicorn_Xr_Styling_BoxingStyle_hpp
+#ifndef Unicorn_Xr_Styling_Groups_BoxingStyle_hpp
+#define Unicorn_Xr_Styling_Groups_BoxingStyle_hpp
 
 #include <optional>
 
-#include "BoxThicknessSpec.hpp"
-#include "MaterialSpec.hpp"
-#include "PhongMaterial.hpp"
+#include "../BoxThicknessSpec.hpp"
+#include "../MaterialSpec.hpp"
+#include "../PhongMaterial.hpp"
 
 namespace Unicorn::Xr::Styling
 {
 	class ColorStyle;
+	class ModelStyle;
 	class Flow;
 	
 	struct BoxingStyle
@@ -44,7 +45,14 @@ namespace Unicorn::Xr::Styling
 		bool GetIsDefault() const;
 		bool GetIsFullySpecified() const;
 		BoxingStyleSpec Cascade(const BoxingStyleSpec &upper) const;
-		BoxingStyle Compute(const ColorStyle &colors, const Flow &flow, std::optional<std::reference_wrapper<const BoxingStyle>> parent) const;
+		
+		BoxingStyle Compute
+		(
+			const ColorStyle &colors,
+			const ModelStyle &model,
+			const Flow &flow,
+			std::optional<std::reference_wrapper<const BoxingStyle>> parent
+		) const;
 	};
 	
 	inline BoxingStyle::BoxingStyle() :
@@ -113,14 +121,20 @@ namespace Unicorn::Xr::Styling
 			};
 	}
 	
-	inline BoxingStyle BoxingStyleSpec::Compute(const ColorStyle &colors, const Flow &flow, std::optional<std::reference_wrapper<const BoxingStyle>> parent) const
+	inline BoxingStyle BoxingStyleSpec::Compute
+	(
+		const ColorStyle &colors,
+		const ModelStyle &model,
+		const Flow &flow,
+		std::optional<std::reference_wrapper<const BoxingStyle>> parent
+	) const
 	{
 		return
 			BoxingStyle
 			{
 				Margin.Compute(flow, parent ? parent->get().Margin : std::optional<BoxThickness>(std::nullopt)),
 				Padding.Compute(flow, parent ? parent->get().Padding : std::optional<BoxThickness>(std::nullopt)),
-				FrameMaterial.Compute(colors, parent ? (const Material &)(parent->get().FrameMaterial) : std::optional<std::reference_wrapper<const Material>>(std::nullopt))
+				FrameMaterial.Compute(colors, model, parent ? (const Material &)(parent->get().FrameMaterial) : std::optional<std::reference_wrapper<const Material>>(std::nullopt))
 			};
 	}
 }

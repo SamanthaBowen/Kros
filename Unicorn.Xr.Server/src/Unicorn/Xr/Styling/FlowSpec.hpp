@@ -2,7 +2,7 @@
 #define Unicorn_Xr_Styling_FlowSpec_hpp
 
 #include "Flow.hpp"
-#include "FlowStyle.hpp"
+#include "Groups/FlowStyle.hpp"
 
 namespace Unicorn::Xr::Styling
 {

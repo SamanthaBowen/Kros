@@ -1,7 +1,7 @@
-#ifndef Unicorn_Xr_Styling_FlowStyle_hpp
-#define Unicorn_Xr_Styling_FlowStyle_hpp
+#ifndef Unicorn_Xr_Styling_Groups_FlowStyle_hpp
+#define Unicorn_Xr_Styling_Groups_FlowStyle_hpp
 
-#include "Flow.hpp"
+#include "../Flow.hpp"
 
 namespace Unicorn::Xr::Styling
 {

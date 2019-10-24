@@ -46,7 +46,6 @@ TextField::TextField(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
 	
 	SetSuggestsCaret(true);
 
-	GetOgreText()->SetColour(Ogre::ColourValue::Black);
 	SetAlignment(Layout::Alignment::TextStartCenter);
 }
 

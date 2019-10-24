@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Styling_TextStyle_hpp
-#define Unicorn_Xr_Styling_TextStyle_hpp
+#ifndef Unicorn_Xr_Styling_Groups_TextStyle_hpp
+#define Unicorn_Xr_Styling_Groups_TextStyle_hpp
 
 #include <variant>
 

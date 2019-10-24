@@ -12,9 +12,8 @@
 #include <Unicorn/Utils/array_view.hpp>
 
 #include "Unicorn/Xr/SizeConstraints.hpp"
-#include "Unicorn/Xr/Entity.hpp"
+#include "Unicorn/Xr/StylableEntity.hpp"
 #include "Unicorn/Xr/detail/Parts/WireCube.hpp"
-#include "Unicorn/Xr/Styling/StyleSpec.hpp"
 #include "Unicorn/Xr/Styling/StylePseudoTag.hpp"
 
 namespace Unicorn::Xr
@@ -40,7 +39,7 @@ namespace Unicorn::Xr
 			\brief Base class of user control Entities that can react to user gestures and input.
 		*/
 		class Widget :
-			public Entity
+			public StylableEntity
 		{
 			friend Compartment;
 			friend Containers::Container;
@@ -110,10 +109,6 @@ namespace Unicorn::Xr
 
 				virtual std::shared_ptr<Styling::Stylesheet> GetSpecifiedStylesheet() const override final;
 				void SetSpecifiedStylesheet(std::shared_ptr<Styling::Stylesheet> stylesheet);
-				const Styling::StyleSpec &GetSpecifiedStyle() const;
-				void SetSpecifiedStyle(Styling::StyleSpec style);
-				virtual Styling::Style GetEffectiveStyle() const override final;
-				bool GetHasStyleTag(Styling::StyleTag tag) const;
 				bool GetHasStylePseudoTag(Styling::StylePseudoTag tag) const;
 				
 				const Styling::Flow &GetEffectiveFlow() const;
@@ -143,10 +138,6 @@ namespace Unicorn::Xr
 				template <typename Func>
 				void RemoveIsAutoSizedChangedHandler(Func &&func) { mIsAutoSizedChanged.disconnect(func); }
 
-				template <typename Handler>
-				boost::signals2::connection AddEffectiveStyleChangedHandler(Handler &&handler)
-				{ return mStyleEffectiveChanged.connect(std::forward<Handler>(handler)); }
-				
 				template <typename Func>
 				boost::signals2::connection AddTargetedByGestureHandler(Func &&func) { return mTargetedByGesture.connect(func); }
 				template <typename Func>
@@ -188,8 +179,6 @@ namespace Unicorn::Xr
 					const boost::qvm::vec<Geometry::Length, 3> &newPreferredSize
 				) {}
 				
-				virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) {}
-				
 				virtual void HandlePointingStarted();
 				virtual void HandlePointingEnded();
 				virtual void HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched) {}
@@ -214,6 +203,7 @@ namespace Unicorn::Xr
 				);
 
 				boost::signals2::scoped_connection mParentChangedConnection;
+				boost::signals2::scoped_connection mStyleEffectiveChangedConnection;
 				boost::signals2::scoped_connection mThemeChangedConnection;
 
 				boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)> mSizeChanged;
@@ -228,11 +218,7 @@ namespace Unicorn::Xr
 				boost::signals2::signal<void (bool, bool)> mIsAutoSizedChanged;
 				bool mIsAutoSized;
 
-				boost::signals2::signal<void (const Styling::Style &, const Styling::Style &)> mStyleEffectiveChanged;
-				
 				std::shared_ptr<Styling::Stylesheet> mStylesheetSpecified;
-				Styling::StyleSpec mStyleSpecified;
-				std::unique_ptr<Styling::Style> mStyleEffectiveOldCache;
 				std::vector<Styling::StylePseudoTag> mStylePseudoTagsReserved;
 				std::vector<Styling::StylePseudoTag> mStylePseudoTagsActive;
 
@@ -254,8 +240,7 @@ namespace Unicorn::Xr
 				void SetSizeInternal(const Geometry::Size &size);
 
 				void UpdateAutoSize();
-				
-				virtual void CacheEffectiveStyle() override final;
+
 				void SetHasStylePseudoTag(Styling::StylePseudoTag tag, bool hasTag);
 				void GrabStylePseudoTagSwitch(Styling::StylePseudoTag tag);
 				void ReleaseStylePseudoTagSwitch(Styling::StylePseudoTag tag);
@@ -268,7 +253,6 @@ namespace Unicorn::Xr
 				void SetHasStylePseudoTags(Utils::array_view<const Styling::StylePseudoTag> tags, unsigned long flags);
 
 				void OnStylesheetChanged(const std::shared_ptr<Styling::Stylesheet> &oldStylesheet, const std::shared_ptr<Styling::Stylesheet> &newStylesheet);
-				virtual void OnEffectiveStyleChanged() override final;
 
 				virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture) override final;
 				virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture) override final;

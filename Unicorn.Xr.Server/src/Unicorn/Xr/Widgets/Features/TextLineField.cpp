@@ -106,6 +106,8 @@ any_text_iterator TextLineField::GetOffsetTextPosition
 
 void TextLineField::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
+	TextField::HandleEffectiveStyleChanged(oldStyle, newStyle);
+	
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
 	switch (GetEffectiveFlow().Orientation)

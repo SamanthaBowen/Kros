@@ -47,7 +47,7 @@ Widget::Widget(const utf8 &name) :
 }
 
 Widget::Widget(utf8 &&name) :
-	Entity(move(name)),
+	StylableEntity(move(name)),
 	mSize({0, 0, 0}),
 	mSizeConstraints
 	(
@@ -71,6 +71,15 @@ Widget::Widget(utf8 &&name) :
 			[this](auto &&o, auto &&n)
 			{
 				UpdateAutoSize();
+			}
+		);
+	
+	mStyleEffectiveChangedConnection =
+		AddEffectiveStyleChangedHandler
+		(
+			[this](const auto &o, const auto &n)
+			{
+				mStyleEffectiveFlow = n.Flows.GetPreferredFlow();
 			}
 		);
 	
@@ -342,65 +351,6 @@ void Widget::SetSpecifiedStylesheet(shared_ptr<Stylesheet> stylesheet)
 void Widget::OnStylesheetChanged(const shared_ptr<Stylesheet> &oldStylesheet, const shared_ptr<Stylesheet> &newStylesheet)
 {
 	// TODO: Invoke events.
-}
-
-const Styling::StyleSpec &Widget::GetSpecifiedStyle() const
-{
-	return mStyleSpecified;
-}
-
-void Widget::SetSpecifiedStyle(Styling::StyleSpec style)
-{
-	CacheEffectiveStyleTree();
-	
-	mStyleSpecified = move(style);
-	
-	OnEffectiveStyleChanged();
-}
-
-Style Widget::GetEffectiveStyle() const
-{
-	if (const auto style = mStyleSpecified.TryCompute(this))
-		return *style;
-	else
-		return Style();
-}
-
-void Widget::CacheEffectiveStyle()
-{
-	// TODO: A more robust way of handle the event.
-	/*
-	if (mStyleEffectiveOldCache)
-		throw logic_error("Internal Unicorn Error: Unicorn.Xr's fragile implementation of the EffectiveStyleChanged event doesn't support Style changes occuring during a EffectiveStyleChanged event.");
-	*/
-	
-	mStyleEffectiveOldCache = make_unique<Style>(GetEffectiveStyle());
-}
-
-void Widget::OnEffectiveStyleChanged()
-{
-	// TODO: A more robust way of handle the event.
-	/*
-	if (!mStyleEffectiveOldCache)
-		throw logic_error("Internal Unicorn Error: Unicorn.Xr's fragile implementation of the EffectiveStyleChanged event doesn't support Style changes occuring during a EffectiveStyleChanged event.");
-	*/
-	
-	const auto oldStylePtr = exchange(mStyleEffectiveOldCache, nullptr);
-	
-	const Styling::Style &oldStyle = *oldStylePtr;
-	const Styling::Style &newStyle = GetEffectiveStyle();
-	
-	mStyleEffectiveFlow = newStyle.Flows.GetPreferredFlow();
-	
-	HandleEffectiveStyleChanged(oldStyle, newStyle);
-	mStyleEffectiveChanged(oldStyle, newStyle);
-	
-	Entity::OnEffectiveStyleChanged();
-}
-
-bool Widget::GetHasStyleTag(Styling::StyleTag tag) const
-{
-	return (mStyleSpecified.GetTags().count(tag) > 0);
 }
 
 bool Widget::GetHasStylePseudoTag(Styling::StylePseudoTag tag) const

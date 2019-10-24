@@ -73,7 +73,7 @@ namespace Unicorn::Xr
 					
 					virtual void HandleEffectiveTextFlowChanged(const Styling::Flow &oldTextFlow, const Styling::Flow &newTextFlow) {}
 
-					// TODO: Add public TextColorSource and protected IsMultiline so this function can be private.
+					// TODO: Add protected IsMultiline so this function can be private.
 					Utils::locked_ptr<Xr::detail::MovableText> GetOgreText();
 				private:
 					std::shared_ptr<Sources::Source<Geometry::Length>> CreateDefaultCharacterHeightSource();

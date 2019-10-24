@@ -4,8 +4,8 @@
 
 using namespace std;
 using namespace Unicorn::Utils;
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
 
 StyleSpec::StyleSpec() :
 	mBlock(nullptr)
@@ -25,22 +25,22 @@ StyleBlock StyleSpec::GetBlock() const
 		return StyleBlock();
 }
 
-optional<Style> StyleSpec::TryCompute(const Widget *widget) const
+optional<Style> StyleSpec::TryCompute(const StylableEntity *entity) const
 {
 	auto block = GetBlock();
 	
 	// Cascade Stylesheets
-	for (const Entity *stylesheetProvider = widget; stylesheetProvider != nullptr; stylesheetProvider = stylesheetProvider->GetParent())
+	for (const Entity *stylesheetProvider = entity; stylesheetProvider != nullptr; stylesheetProvider = stylesheetProvider->GetParent())
 	{
 		if (const auto &stylesheet = stylesheetProvider->GetSpecifiedStylesheet())
-			block = block.Cascade(stylesheet->GetCascadedBlock(widget));
+			block = block.Cascade(stylesheet->GetCascadedBlock(entity));
 	}
 	
 	// Parent Style for Inheritance
 	optional<Style> parentStyle;
-	if (widget)
+	if (entity)
 	{
-		if (const auto parent = widget->GetParent())
+		if (const auto parent = entity->GetParent())
 			parentStyle = parent->GetEffectiveStyle();
 	}
 	

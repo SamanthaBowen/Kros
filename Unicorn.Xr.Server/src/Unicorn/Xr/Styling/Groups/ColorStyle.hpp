@@ -1,21 +1,21 @@
-#ifndef Unicorn_Xr_Styling_ColorStyle_hpp
-#define Unicorn_Xr_Styling_ColorStyle_hpp
+#ifndef Unicorn_Xr_Styling_Groups_ColorStyle_hpp
+#define Unicorn_Xr_Styling_Groups_ColorStyle_hpp
 
 #include <Unicorn/Aux/Graphics/Colors/Color.hpp>
 
-#include "ColoraSpec.hpp"
+#include "../ColoraSpec.hpp"
 
 namespace Unicorn::Xr::Styling
 {
 	struct ColorStyle
 	{
-		Aux::Graphics::Colors::Colora ForegroundColor;
+		Aux::Graphics::Colors::Colora Color;	//!< The foreground color.
 		Aux::Graphics::Colors::Colora BackgroundColor;
 	};
 
 	struct ColorStyleSpec
 	{
-		ColoraSpec ForegroundColor;
+		ColoraSpec Color;
 		ColoraSpec BackgroundColor;
 		
 		constexpr explicit operator ColorStyle() const;
@@ -36,7 +36,7 @@ namespace Unicorn::Xr::Styling
 		return
 			ColorStyle
 			{
-				Aux::Graphics::Colors::Colora(ForegroundColor),
+				Aux::Graphics::Colors::Colora(Color),
 				Aux::Graphics::Colors::Colora(BackgroundColor)
 			};
 	}
@@ -44,14 +44,14 @@ namespace Unicorn::Xr::Styling
 	inline constexpr bool ColorStyleSpec::GetIsDefault() const
 	{
 		return
-			(ForegroundColor == ColoraSpec::Unspecified) and
+			(Color == ColoraSpec::Unspecified) and
 			(BackgroundColor == ColoraSpec::Unspecified);
 	}
 	
 	inline constexpr bool ColorStyleSpec::GetIsFullySpecified() const
 	{
 		return
-			ForegroundColor.GetIsFullySpecified() and
+			Color.GetIsFullySpecified() and
 			BackgroundColor.GetIsFullySpecified();
 	}
 	
@@ -60,7 +60,7 @@ namespace Unicorn::Xr::Styling
 		return
 			ColorStyleSpec
 			{
-				ForegroundColor.Cascade(upper.ForegroundColor),
+				Color.Cascade(upper.Color),
 				BackgroundColor.Cascade(upper.BackgroundColor)
 			};
 	}
@@ -70,7 +70,7 @@ namespace Unicorn::Xr::Styling
 		return
 			ColorStyle
 			{
-				ForegroundColor.Compute(std::nullopt, parent ? parent->get().ForegroundColor : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt)),
+				Color.Compute(std::nullopt, parent ? parent->get().Color : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt)),
 				BackgroundColor.Compute(std::nullopt, parent ? parent->get().BackgroundColor : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt))
 			};
 	}

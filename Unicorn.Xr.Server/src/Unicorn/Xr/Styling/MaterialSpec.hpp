@@ -3,16 +3,21 @@
 
 #include <Unicorn/Utils/Poly/poly_any.hpp>
 
-#include "ColorStyle.hpp"
 #include "Material.hpp"
+#include "SolidColorMaterialSpec.hpp"
 #include "PhongMaterialSpec.hpp"
+#include "Groups/ColorStyle.hpp"
 
 namespace Unicorn::Xr::Styling
 {
+	class ModelStyle;
+	
 	enum MaterialSpecOption
 	{
 		Unspecified,
 		Inherit,
+		Foreground,
+		Background,
 	};
 	
 	struct MaterialSpec
@@ -20,9 +25,12 @@ namespace Unicorn::Xr::Styling
 		public:
 			static constexpr MaterialSpecOption Unspecified = MaterialSpecOption::Unspecified;
 			static constexpr MaterialSpecOption Inherit = MaterialSpecOption::Inherit;
+			static constexpr MaterialSpecOption Foreground = MaterialSpecOption::Foreground;
+			static constexpr MaterialSpecOption Background = MaterialSpecOption::Background;
 			
 			constexpr MaterialSpec();
 			constexpr MaterialSpec(MaterialSpecOption other);
+			constexpr MaterialSpec(const SolidColorMaterialSpec &other);
 			constexpr MaterialSpec(const PhongMaterialSpec &other);
 			MaterialSpec(const Material &other);
 			MaterialSpec(const Utils::poly_any<Material> &other);
@@ -37,12 +45,14 @@ namespace Unicorn::Xr::Styling
 			Utils::poly_any<Material> Compute
 			(
 				const ColorStyle &colorStyle,
+				std::optional<std::reference_wrapper<const ModelStyle>> modelStyle,
 				std::optional<std::reference_wrapper<const Material>> parent
 			) const;
 		private:
 			std::variant
 			<
 				MaterialSpecOption,
+				SolidColorMaterialSpec,
 				PhongMaterialSpec,
 				Utils::poly_any<Material>
 			>
@@ -57,6 +67,15 @@ namespace Unicorn::Xr::Styling
 	inline constexpr MaterialSpec::MaterialSpec(MaterialSpecOption other) :
 		mValue(other)
 	{
+	}
+	
+	inline constexpr MaterialSpec::MaterialSpec(const SolidColorMaterialSpec &other) :
+		mValue(Unspecified)
+	{
+		if (other.GetIsFullySpecified())
+			mValue.emplace<Utils::poly_any<Material>>(std::in_place_type<SolidColorMaterial>, other);
+		else
+			mValue = other;
 	}
 	
 	inline constexpr MaterialSpec::MaterialSpec(const PhongMaterialSpec &other) :
@@ -97,6 +116,8 @@ namespace Unicorn::Xr::Styling
 	{
 		if (std::get_if<Utils::poly_any<Material>>(&mValue))
 			return true;
+		else if (const auto solidColorMaterialSpec = std::get_if<SolidColorMaterialSpec>(&mValue))
+			return solidColorMaterialSpec->GetIsFullySpecified();
 		else if (const auto phongMaterialSpec = std::get_if<PhongMaterialSpec>(&mValue))
 			return phongMaterialSpec->GetIsFullySpecified();
 		else
@@ -111,28 +132,7 @@ namespace Unicorn::Xr::Styling
 			return *this;
 	}
 	
-	inline Utils::poly_any<Material> MaterialSpec::Compute
-	(
-		const ColorStyle &colorStyle,
-		std::optional<std::reference_wrapper<const Material>> parent
-	) const
-	{
-		if (const auto option = std::get_if<MaterialSpecOption>(&mValue))
-		{
-			switch (*option)
-			{
-				case Unspecified:
-				case Inherit:
-					return parent.value().get();
-			}
-		}
-		else if (const auto phongMaterialSpec = std::get_if<PhongMaterialSpec>(&mValue))
-			return phongMaterialSpec->Compute(colorStyle);
-		else if (const auto material = std::get_if<Utils::poly_any<Material>>(&mValue))
-			return *material;
-		else
-			throw std::bad_variant_access();
-	}
+	
 }
 
 #endif

@@ -8,16 +8,19 @@
 #include "Unicorn/Xr/Widgets/Containers/Grid2dContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Grid3dContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/BookContainer.hpp"
+#include "Unicorn/Xr/Widgets/Features/TextField.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::Colors;
+
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
-
 using namespace Unicorn::Xr::Widgets::Containers;
+using namespace Unicorn::Xr::Widgets::Features;
 
-unordered_map<type_index, bool (*)(const Widget *)> StyleSelector::sIsFunctions;
+unordered_map<type_index, bool (*)(const StylableEntity *)> StyleSelector::sIsFunctions;
 
 StyleSelector::StyleSelector(StylePseudoTag tag) :
 	mPseudoTags({ tag })
@@ -87,32 +90,37 @@ StyleSelector StyleSelector::operator &(StyleSelector &&rhs) &&
 	return result;
 }
 
-bool StyleSelector::Selects(const Widget *widget) const
+bool StyleSelector::Selects(const StylableEntity *entity) const
 {
-	if (widget)
+	if (entity)
 	{
 		for (const auto tag : mTags)
 		{
-			if (!widget->GetHasStyleTag(tag))
+			if (!entity->GetHasStyleTag(tag))
 				return false;
 		}
-		
+	}
+	else if (!mTags.empty())
+		return false;
+	
+	if (const auto widget = dynamic_cast<const Widget *>(entity))
+	{
 		for (const auto tag : mPseudoTags)
 		{
 			if (!widget->GetHasStylePseudoTag(tag))
 				return false;
 		}
 	}
-	else if (!mTags.empty() or !mPseudoTags.empty())
+	else if (!mPseudoTags.empty())
 		return false;
 	
 	for (const auto type : mTypes)
 	{
-		if (!sIsFunctions.at(type)(widget))
+		if (!sIsFunctions.at(type)(entity))
 			return false;
 	}
 	
-	if (widget)
+	if (const auto widget = dynamic_cast<const Widget *>(entity))
 	{
 		if (mContainerSelector and !mContainerSelector->Selects(widget->GetContainer()))
 			return false;
@@ -171,6 +179,22 @@ void Stylesheet::Builder::AddBlockImpl(StyleSelector selector, const StyleBlock 
 		mBlocksBySelector.emplace(selector, block);
 }
 
+namespace
+{
+	constexpr auto BackgroundPhongMaterial =
+		PhongMaterialSpec
+		(
+			Colora(0, 0, 0, 1),														// Emmissive Color
+			ColoraSpecReferenceComputation(ColoraSpecReference::Background, 1.0),	// Ambient Color
+			ColoraSpecReferenceComputation(ColoraSpecReference::Background, 0.5),	// Diffuse Color
+			Colora(1, 1, 1, 1),														// Specular Color
+			64.0																	// Specular Shininess
+		);
+	
+	constexpr auto BackgroundSolidMaterial =
+		SolidColorMaterialSpec(ColoraSpecReference::Background);
+}
+
 shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 {
 	return
@@ -184,8 +208,13 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						ColorStyleSpec
 						{
-							Colora(0.25, 0.25, 0.25, 1.0),	// Foreground
-							Colora(0.9, 0.9, 0.9, 1.0)		// Background
+							Colora(0.25,	0.25,	0.25,	1.0),	// Foreground
+							Colora(0.9,		0.9,	0.9,	1.0)	// Background
+						},
+						ModelStyleSpec
+						{
+							BackgroundPhongMaterial,	// Foreground Material
+							BackgroundPhongMaterial	// Background Material
 						},
 						FlowStyleSpec
 						{
@@ -197,14 +226,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BoxThickness { { 0.0625*cm, 0.0625*cm }, { 0.0625*cm, 0.0625*cm }, { 0*cm, 0*cm } },	// Margin
 							BoxThickness { 0*cm },																	// Padding
-							PhongMaterialSpec																		// Frame Material
-							(
-								Colora(0, 0, 0, 1),														// Emmissive Color
-								ColoraSpecReferenceComputation(ColoraSpecReference::Background, 1.0),	// Ambient Color
-								ColoraSpecReferenceComputation(ColoraSpecReference::Background, 0.5),	// Diffuse Color
-								Colora(1, 1, 1, 1),														// Specular Color
-								64.0																	// Specular Shininess
-							)
+							BackgroundPhongMaterial																	// Frame Material
 						},
 						TextStyleSpec
 						{
@@ -293,6 +315,23 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						}
 					}
 				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<TextField>(),
+					StyleBlock
+					{
+						ColorStyleSpec
+						{
+							Colora(0.0, 0.0, 0.0, 1.0),	// Foreground
+							Colora(1.0, 1.0, 1.0, 1.0)	// Background
+						},
+						ModelStyleSpec
+						{
+							MaterialSpec::Unspecified,	// Foreground Material
+							BackgroundSolidMaterial		// Background Material
+						}
+					}
+				)
 		);
 }
 
@@ -311,13 +350,13 @@ StyleBlock Stylesheet::GetUniversalBlock() const
 	return GetCascadedBlock(nullptr);
 }
 
-StyleBlock Stylesheet::GetCascadedBlock(const Widget *widget) const
+StyleBlock Stylesheet::GetCascadedBlock(const StylableEntity *entity) const
 {
 	StyleBlock styleBlock;
 	
 	for (const auto &blockBySelector : mBlocksBySelector)
 	{
-		if (blockBySelector.first.Selects(widget))
+		if (blockBySelector.first.Selects(entity))
 			styleBlock = blockBySelector.second.Cascade(styleBlock);
 	}
 	

@@ -43,6 +43,7 @@ namespace Unicorn::Xr
 {
 	class Root;
 	class Light;
+	class StylableEntity;
 	class XrSession;
 
 	namespace detail
@@ -108,6 +109,7 @@ namespace Unicorn::Xr
 	{
 		friend Root;
 		friend Light;
+		friend StylableEntity;
 		friend XrSession;
 
 		friend Gestures::Gesture;
@@ -115,7 +117,7 @@ namespace Unicorn::Xr
 
 		template <typename T>
 		friend class Sources::ThemeDefaultSource;
-
+		
 		friend detail::Parts::Proxy;
 		friend Reference::HumanDummy;
 		friend Widgets::Widget;

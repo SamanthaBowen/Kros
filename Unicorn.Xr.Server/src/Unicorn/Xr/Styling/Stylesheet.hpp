@@ -12,9 +12,9 @@
 #include "StyleTag.hpp"
 #include "StylePseudoTag.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Unicorn::Xr
 {
-	class Widget;
+	class StylableEntity;
 }
 
 namespace Unicorn::Xr::Styling
@@ -48,9 +48,9 @@ namespace Unicorn::Xr::Styling
 			std::string to_string() const;
 			
 			StyleSelector GetAsContainerSelector() const;
-			bool Selects(const Widgets::Widget *widget) const;
+			bool Selects(const StylableEntity *entity) const;
 		private:
-			static std::unordered_map<std::type_index, bool (*)(const Widgets::Widget *)> sIsFunctions;
+			static std::unordered_map<std::type_index, bool (*)(const StylableEntity *)> sIsFunctions;
 			
 			std::unordered_set<StyleTag> mTags;
 			std::unordered_set<StylePseudoTag> mPseudoTags;
@@ -81,7 +81,7 @@ namespace Unicorn::Xr::Styling
 		std::type_index type = typeid(T);
 		
 		if (sIsFunctions.count(type) <= 0)
-			sIsFunctions.emplace(type, [](const Widgets::Widget *w) -> bool { return dynamic_cast<const T *>(w); });
+			sIsFunctions.emplace(type, [](const StylableEntity *e) -> bool { return dynamic_cast<const T *>(e); });
 		
 		return StyleSelector(type);
 	}
@@ -215,7 +215,7 @@ namespace Unicorn::Xr::Styling
 			
 			bool GetIsFullySpecified() const;
 			StyleBlock GetUniversalBlock() const;
-			StyleBlock GetCascadedBlock(const Widgets::Widget *widget) const;
+			StyleBlock GetCascadedBlock(const StylableEntity *entity) const;
 		private:
 			std::map<StyleSelector, StyleBlock> mBlocksBySelector;
 	};

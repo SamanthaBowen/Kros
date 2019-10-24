@@ -1,16 +1,18 @@
 #ifndef Unicorn_Xr_Styling_Style_hpp
 #define Unicorn_Xr_Styling_Style_hpp
 
-#include "ColorStyle.hpp"
-#include "FlowStyleSpec.hpp"
-#include "BoxingStyle.hpp"
-#include "TextStyle.hpp"
+#include "Groups/ColorStyle.hpp"
+#include "Groups/ModelStyle.hpp"
+#include "Groups/FlowStyleSpec.hpp"
+#include "Groups/BoxingStyle.hpp"
+#include "Groups/TextStyle.hpp"
 
 namespace Unicorn::Xr::Styling
 {
 	struct Style
 	{
 		ColorStyle Colors;
+		ModelStyle Model;
 		FlowStyle Flows;
 		BoxingStyle Boxing;
 		TextStyle Texts;
@@ -19,17 +21,26 @@ namespace Unicorn::Xr::Styling
 	struct StyleBlock
 	{
 		ColorStyleSpec Colors;
+		ModelStyleSpec Model;
 		FlowStyleSpec Flows;
 		BoxingStyleSpec Boxing;
 		TextStyleSpec Texts;
 		
 		StyleBlock();
+		StyleBlock(const ColorStyleSpec &colors);
 		StyleBlock(const BoxingStyleSpec &boxing);
 		StyleBlock(const TextStyleSpec &texts);
 		
 		StyleBlock
 		(
 			const ColorStyleSpec &colors,
+			const ModelStyleSpec &model
+		);
+		
+		StyleBlock
+		(
+			const ColorStyleSpec &colors,
+			const ModelStyleSpec &model,
 			const FlowStyleSpec &flows,
 			const BoxingStyleSpec &boxing,
 			const TextStyleSpec &texts
@@ -52,6 +63,11 @@ namespace Unicorn::Xr::Styling
 	{
 	}
 	
+	inline StyleBlock::StyleBlock(const ColorStyleSpec &colors) :
+		Colors(colors)
+	{
+	}
+	
 	inline StyleBlock::StyleBlock(const BoxingStyleSpec &boxing) :
 		Boxing(boxing)
 	{
@@ -65,11 +81,23 @@ namespace Unicorn::Xr::Styling
 	inline StyleBlock::StyleBlock
 	(
 		const ColorStyleSpec &colors,
+		const ModelStyleSpec &model
+	) :
+		Colors(colors),
+		Model(model)
+	{
+	}
+	
+	inline StyleBlock::StyleBlock
+	(
+		const ColorStyleSpec &colors,
+		const ModelStyleSpec &model,
 		const FlowStyleSpec &flows,
 		const BoxingStyleSpec &boxing,
 		const TextStyleSpec &texts
 	) :
 		Colors(colors),
+		Model(model),
 		Flows(flows),
 		Boxing(boxing),
 		Texts(texts)
@@ -85,6 +113,7 @@ namespace Unicorn::Xr::Styling
 	{
 		return
 			Colors.GetIsDefault() and
+			Model.GetIsDefault() and
 			Flows.GetIsDefault() and
 			Boxing.GetIsDefault() and
 			Texts.GetIsDefault();
@@ -94,6 +123,7 @@ namespace Unicorn::Xr::Styling
 	{
 		return
 			Colors.GetIsFullySpecified() and
+			Model.GetIsFullySpecified() and
 			Flows.GetIsFullySpecified() and
 			Boxing.GetIsFullySpecified() and
 			Texts.GetIsFullySpecified();
@@ -104,6 +134,7 @@ namespace Unicorn::Xr::Styling
 	{
 		return
 			(Colors == rhs.Colors) and
+			(Model == rhs.Model) and
 			(Flows == rhs.Flows) and
 			(Boxing == rhs.Boxing) and
 			(Texts == rhs.Texts);
@@ -121,6 +152,7 @@ namespace Unicorn::Xr::Styling
 			StyleBlock
 			{
 				Colors.Cascade(upper.Colors),
+				Model.Cascade(upper.Model),
 				Flows.Cascade(upper.Flows),
 				Boxing.Cascade(upper.Boxing),
 				Texts.Cascade(upper.Texts)

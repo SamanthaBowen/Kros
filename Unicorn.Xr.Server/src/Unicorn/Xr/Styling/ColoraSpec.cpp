@@ -1,6 +1,6 @@
 #include "ColoraSpec.hpp"
 
-#include "ColorStyle.hpp"
+#include "Groups/ColorStyle.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::Colors;
@@ -21,7 +21,7 @@ Colora ColoraSpecReferenceComputation::Compute
 			break;
 		case Foreground:
 			if (colorStyle)
-				colora = colorStyle.value().get().ForegroundColor;
+				colora = colorStyle.value().get().Color;
 			else
 				throw logic_error("Foreground Color can not be referenced before ColorStyle is fully defined.");
 			break;

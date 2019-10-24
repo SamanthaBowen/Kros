@@ -29,7 +29,13 @@ Colora ColoraSpecReferenceComputation::Compute
 			if (colorStyle)
 				colora = colorStyle.value().get().BackgroundColor;
 			else
-				throw logic_error("Foreground Color can not be referenced before ColorStyle is fully defined.");
+				throw logic_error("Background Color can not be referenced before ColorStyle is fully defined.");
+			break;
+		case Accent:
+			if (colorStyle)
+				colora = colorStyle.value().get().AccentColor;
+			else
+				throw logic_error("Accent Color can not be referenced before ColorStyle is fully defined.");
 			break;
 	}
 	

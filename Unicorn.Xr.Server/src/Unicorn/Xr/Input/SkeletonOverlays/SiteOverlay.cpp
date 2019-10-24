@@ -16,8 +16,10 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::Skeletons;
 using namespace Unicorn::Xr::Input::SkeletonOverlays;
 using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Styling;
 
 SiteOverlay::SiteOverlay(const Site *site) :
+	StylableEntity("Skeleton Site"),
 	mSite(site),
 	mCube(AddChildUnowned(make_unique<Cube>(1*cm, 1*cm, 1*cm)))
 {
@@ -47,9 +49,10 @@ void SiteOverlay::HandleParentChanged(Entity *oldParent, Entity *newParent)
 	HandleSpaceRelationChanged(SpaceRelation::GetNoRelation(), mSite->GetSpace().RelativeTo(newParent->GetSpace()));
 }
 
-void SiteOverlay::HandleThemeChanged()
+void SiteOverlay::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
-	mCube->SetMaterial(GetTheme()->GetMaterial(Material::Accent));
+	// TODO: Use Style Material instead and use Type Selector?
+	mCube->SetMaterial(newStyle.Model.AccentMaterial);
 }
 
 void SiteOverlay::HandleBendChanged(const quat<double> &oldBend, const quat<double> &newBend)

@@ -5,6 +5,7 @@
 #include <Unicorn/Xr/Gestures/Grab.hpp>
 #include <Unicorn/Xr/Gestures/Push.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
+#include <Unicorn/Xr/Styling/SolidColorMaterial.hpp>
 
 using namespace std;
 using namespace boost::qvm;
@@ -16,6 +17,8 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Input::Skeletons;
 using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Styling;
 
 using namespace Unicorn::Sdk::Simulator::Viewers::detail;
 
@@ -335,7 +338,7 @@ void HandGestureController::InjectPinchInto
 			if (!gestures.DebugCube)
 				gestures.DebugCube = root->AddChildUnowned(make_unique<Cube>(vec<Length, 3>{ pinchDiameter, pinchDiameter, pinchDiameter }));
 
-			gestures.DebugCube->SetMaterial(root->GetTheme().GetMaterial(Material::Green));
+			gestures.DebugCube->SetMaterial(SolidColorMaterial(0.0, 1.0, 0.0));
 			gestures.DebugCube->SetPose(pinchPose);
 			gestures.DebugCube->SetSize(pinchDiameter, pinchDiameter, pinchDiameter);
 		}

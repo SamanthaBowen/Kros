@@ -21,7 +21,7 @@ namespace Unicorn::Xr::Widgets
 			std::pair<RulerEnd*, RulerEnd*> GetEnds();
 		protected:
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
-			virtual void HandleThemeChanged() override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
 			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
 

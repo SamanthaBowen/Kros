@@ -204,7 +204,6 @@ namespace Unicorn::Xr
 
 				boost::signals2::scoped_connection mParentChangedConnection;
 				boost::signals2::scoped_connection mStyleEffectiveChangedConnection;
-				boost::signals2::scoped_connection mThemeChangedConnection;
 
 				boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)> mSizeChanged;
 				boost::qvm::vec<Geometry::Length, 3> mSize;

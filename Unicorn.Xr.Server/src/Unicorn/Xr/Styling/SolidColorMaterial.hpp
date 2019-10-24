@@ -15,6 +15,8 @@ namespace Unicorn::Xr::Styling
 			constexpr SolidColorMaterial(const SolidColorMaterial &other) = default;
 			
 			constexpr SolidColorMaterial(Aux::Graphics::Colors::Colora color);
+			constexpr SolidColorMaterial(Aux::Graphics::Colors::Color color);
+			constexpr SolidColorMaterial(float red, float green, float blue);
 			
 			virtual ~SolidColorMaterial() = default;
 			
@@ -38,6 +40,16 @@ namespace Unicorn::Xr::Styling
 	
 	inline constexpr SolidColorMaterial::SolidColorMaterial(Aux::Graphics::Colors::Colora color) :
 		mColor(color)
+	{
+	}
+	
+	inline constexpr SolidColorMaterial::SolidColorMaterial(Aux::Graphics::Colors::Color color) :
+		mColor(color, 1.0)
+	{
+	}
+	
+	inline constexpr SolidColorMaterial::SolidColorMaterial(float red, float green, float blue) :
+		SolidColorMaterial(Aux::Graphics::Colors::Color(red, green, blue))
 	{
 	}
 	

@@ -193,6 +193,16 @@ namespace
 	
 	constexpr auto BackgroundSolidMaterial =
 		SolidColorMaterialSpec(ColoraSpecReference::Background);
+	
+	constexpr auto AccentPhongMaterial =
+		PhongMaterialSpec
+		(
+			ColoraSpecReferenceComputation(ColoraSpecReference::Accent, 0.5),	// Emmissive Color
+			ColoraSpecReferenceComputation(ColoraSpecReference::Accent, 1.0),	// Ambient Color
+			ColoraSpecReferenceComputation(ColoraSpecReference::Accent, 0.5),	// Diffuse Color
+			Colora(1, 1, 1, 1),														// Specular Color
+			64.0																	// Specular Shininess
+		);
 }
 
 shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
@@ -209,12 +219,14 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						ColorStyleSpec
 						{
 							Colora(0.25,	0.25,	0.25,	1.0),	// Foreground
-							Colora(0.9,		0.9,	0.9,	1.0)	// Background
+							Colora(0.9,		0.9,	0.9,	1.0),	// Background
+							Colora(0.25,	0.25,	1.0,	1.0)	// Accent
 						},
 						ModelStyleSpec
 						{
 							BackgroundPhongMaterial,	// Foreground Material
-							BackgroundPhongMaterial	// Background Material
+							BackgroundPhongMaterial,	// Background Material
+							AccentPhongMaterial			// Accent Material
 						},
 						FlowStyleSpec
 						{

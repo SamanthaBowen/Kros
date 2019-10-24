@@ -18,6 +18,7 @@ namespace Unicorn::Xr::Styling
 		Inherit,
 		Foreground,
 		Background,
+		Accent,
 	};
 	
 	class ColoraSpecReferenceComputation
@@ -26,6 +27,7 @@ namespace Unicorn::Xr::Styling
 			static constexpr ColoraSpecReference Inherit = ColoraSpecReference::Inherit;
 			static constexpr ColoraSpecReference Foreground = ColoraSpecReference::Foreground;
 			static constexpr ColoraSpecReference Background = ColoraSpecReference::Background;
+			static constexpr ColoraSpecReference Accent = ColoraSpecReference::Accent;
 			
 			constexpr ColoraSpecReferenceComputation(ColoraSpecReference reference);
 			explicit constexpr ColoraSpecReferenceComputation(ColoraSpecReference reference, double multiplier);
@@ -52,6 +54,7 @@ namespace Unicorn::Xr::Styling
 			static constexpr ColoraSpecReference Inherit = ColoraSpecReference::Inherit;
 			static constexpr ColoraSpecReference Foreground = ColoraSpecReference::Foreground;
 			static constexpr ColoraSpecReference Background = ColoraSpecReference::Background;
+			static constexpr ColoraSpecReference Accent = ColoraSpecReference::Accent;
 			
 			constexpr ColoraSpec();
 			constexpr ColoraSpec(ColoraSpecOption other);

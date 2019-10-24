@@ -8,14 +8,10 @@ namespace Unicorn::Xr::detail
 		Regular,
 		Highlighted,
 		Translucent,
-		Accent,
 		AccentHighlighted,
 		AccentTranslucent,
 		Danger,
-		Paper,
-		Green,
-		Blue,
-		Test,
+		//Test,
 	};
 }
 

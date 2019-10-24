@@ -1,7 +1,7 @@
 #ifndef Unicorn_Xr_Input_SkeletonOverlays_BoneOverlay_hpp
 #define Unicorn_Xr_Input_SkeletonOverlays_BoneOverlay_hpp
 
-#include "Unicorn/Xr/Entity.hpp"
+#include "Unicorn/Xr/StylableEntity.hpp"
 #include "Unicorn/Xr/detail/Parts/Cube.hpp"
 #include "Unicorn/Xr/Input/Skeletons/Bone.hpp"
 
@@ -13,14 +13,14 @@ namespace Unicorn::Xr::detail::Parts
 namespace Unicorn::Xr::Input::SkeletonOverlays
 {
 	class BoneOverlay :
-		public Entity
+		public StylableEntity
 	{
 		public:
 			BoneOverlay(const Skeletons::Bone *bone);
 			virtual ~BoneOverlay();
 		protected:
 			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) override;
-			virtual void HandleThemeChanged() override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
 			const Skeletons::Bone *mBone;
 			std::unique_ptr<Xr::detail::Parts::Cube> mCube;

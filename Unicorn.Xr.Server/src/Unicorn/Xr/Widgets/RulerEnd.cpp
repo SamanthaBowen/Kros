@@ -10,6 +10,7 @@ using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
+using namespace Unicorn::Xr::Styling;
 
 RulerEnd::RulerEnd() :
 	Widget("Ruler End"),
@@ -29,9 +30,9 @@ void RulerEnd::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 	mCube->SetSize(newSize);
 }
 
-void RulerEnd::HandleThemeChanged()
+void RulerEnd::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	// TODO: Side based on Theme
 	
-	mCube->SetMaterial(GetTheme()->GetMaterial(Material::Accent));
+	mCube->SetMaterial(newStyle.Model.AccentMaterial);
 }

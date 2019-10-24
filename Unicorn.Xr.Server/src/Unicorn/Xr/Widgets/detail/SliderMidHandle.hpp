@@ -30,7 +30,7 @@ namespace Unicorn::Xr::Widgets::detail
 			Geometry::Length GetLength();
 			void SetLength(Geometry::Length length);
 
-			virtual void HandleThemeChanged() override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 
 			virtual void UpdateParts() override;
 	};

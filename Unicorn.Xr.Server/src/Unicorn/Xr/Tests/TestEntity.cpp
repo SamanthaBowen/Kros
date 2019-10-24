@@ -48,5 +48,5 @@ TestEntity::~TestEntity()
 
 void TestEntity::HandleThemeChanged()
 {
-	mCube->SetMaterial(GetTheme()->GetMaterial(Material::Test));
+	mCube->SetMaterial(GetTheme()->GetTestMaterial());
 }

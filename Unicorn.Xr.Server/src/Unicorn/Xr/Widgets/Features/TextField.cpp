@@ -53,6 +53,8 @@ void TextField::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &
 {
 	BasicTextFeature::HandleEffectiveStyleChanged(oldStyle, newStyle);
 	UpdateBrackets();
+	
+	mPaper->SetMaterial(newStyle.Model.BackgroundMaterial);
 }
 
 void TextField::HandleThemeChanged()
@@ -62,13 +64,12 @@ void TextField::HandleThemeChanged()
 	
 	const auto theme = GetTheme();
 	
+	// TODO: Styling Pseudo-Elements
 	const auto bracketMaterial = theme->GetMaterial(Xr::detail::Material::Regular);
 	mBracket00->SetMaterial(bracketMaterial);
 	mBracket01->SetMaterial(bracketMaterial);
 	mBracket10->SetMaterial(bracketMaterial);
 	mBracket11->SetMaterial(bracketMaterial);
-	
-	mPaper->SetMaterial(theme->GetMaterial(Xr::detail::Material::Paper));
 }
 
 void TextField::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize)

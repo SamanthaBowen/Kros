@@ -13,8 +13,6 @@ namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 	{
 		public:
 			TurnArrow();
-		protected:
-			virtual void HandleThemeChanged();
 		private:
 			std::unique_ptr<Xr::detail::Parts::IsoscelesTriangularPrism> mHead;
 			std::unique_ptr<Xr::detail::Parts::Cube> mTail;

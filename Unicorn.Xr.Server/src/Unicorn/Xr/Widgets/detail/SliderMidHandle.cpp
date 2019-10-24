@@ -14,6 +14,7 @@ using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::detail;
+using namespace Unicorn::Xr::Styling;
 
 SliderMidHandle::SliderMidHandle
 (
@@ -55,13 +56,14 @@ void SliderMidHandle::SetLength(Length length)
 	UpdateParts();
 }
 
-void SliderMidHandle::HandleThemeChanged()
+void SliderMidHandle::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateParts();
 	
+	// TODO: Highlight on Grabbed Pseudotag
 	SetMaterials
 	(
-		GetTheme()->GetMaterial(Xr::detail::Material::Accent),
+		newStyle.Model.AccentMaterial,
 		GetTheme()->GetMaterial(Xr::detail::Material::AccentHighlighted)
 	);
 }

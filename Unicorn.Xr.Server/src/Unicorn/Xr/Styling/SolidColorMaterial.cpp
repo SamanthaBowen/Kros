@@ -22,7 +22,7 @@ namespace
 	
 	shared_ptr<Ogre::Material> GenerateMaterial(const SolidColorMaterial &solidColorMaterial)
 	{
-		string materialName = "Unicorn_Xr_Mat_Phong_";
+		string materialName = "Unicorn_Xr_Mat_SolidColor_";
 		materialName += to_string(gMaterials.size());
 		
 		auto mat = Ogre::MaterialManager::getSingleton().create(move(materialName), Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);

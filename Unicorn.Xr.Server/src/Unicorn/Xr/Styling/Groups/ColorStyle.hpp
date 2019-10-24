@@ -9,14 +9,16 @@ namespace Unicorn::Xr::Styling
 {
 	struct ColorStyle
 	{
-		Aux::Graphics::Colors::Colora Color;	//!< The foreground color.
+		Aux::Graphics::Colors::Colora Color;			//!< The foreground color.
 		Aux::Graphics::Colors::Colora BackgroundColor;
+		Aux::Graphics::Colors::Colora AccentColor;
 	};
 
 	struct ColorStyleSpec
 	{
 		ColoraSpec Color;
 		ColoraSpec BackgroundColor;
+		ColoraSpec AccentColor;
 		
 		constexpr explicit operator ColorStyle() const;
 		
@@ -37,7 +39,8 @@ namespace Unicorn::Xr::Styling
 			ColorStyle
 			{
 				Aux::Graphics::Colors::Colora(Color),
-				Aux::Graphics::Colors::Colora(BackgroundColor)
+				Aux::Graphics::Colors::Colora(BackgroundColor),
+				Aux::Graphics::Colors::Colora(AccentColor)
 			};
 	}
 	
@@ -45,14 +48,16 @@ namespace Unicorn::Xr::Styling
 	{
 		return
 			(Color == ColoraSpec::Unspecified) and
-			(BackgroundColor == ColoraSpec::Unspecified);
+			(BackgroundColor == ColoraSpec::Unspecified) and
+			(AccentColor == ColoraSpec::Unspecified);
 	}
 	
 	inline constexpr bool ColorStyleSpec::GetIsFullySpecified() const
 	{
 		return
 			Color.GetIsFullySpecified() and
-			BackgroundColor.GetIsFullySpecified();
+			BackgroundColor.GetIsFullySpecified() and
+			AccentColor.GetIsFullySpecified();
 	}
 	
 	inline constexpr ColorStyleSpec ColorStyleSpec::Cascade(const ColorStyleSpec &upper) const
@@ -61,7 +66,8 @@ namespace Unicorn::Xr::Styling
 			ColorStyleSpec
 			{
 				Color.Cascade(upper.Color),
-				BackgroundColor.Cascade(upper.BackgroundColor)
+				BackgroundColor.Cascade(upper.BackgroundColor),
+				AccentColor.Cascade(upper.AccentColor)
 			};
 	}
 	
@@ -71,7 +77,8 @@ namespace Unicorn::Xr::Styling
 			ColorStyle
 			{
 				Color.Compute(std::nullopt, parent ? parent->get().Color : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt)),
-				BackgroundColor.Compute(std::nullopt, parent ? parent->get().BackgroundColor : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt))
+				BackgroundColor.Compute(std::nullopt, parent ? parent->get().BackgroundColor : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt)),
+				AccentColor.Compute(std::nullopt, parent ? parent->get().AccentColor : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt))
 			};
 	}
 }

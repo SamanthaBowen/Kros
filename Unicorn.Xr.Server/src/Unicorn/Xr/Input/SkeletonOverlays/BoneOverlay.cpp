@@ -14,8 +14,10 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::Skeletons;
 using namespace Unicorn::Xr::Input::SkeletonOverlays;
 using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Styling;
 
 BoneOverlay::BoneOverlay(const Bone *bone) :
+	StylableEntity("Skeleton Bone"),
 	mBone(bone),
 	mCube(AddChildUnowned(make_unique<Cube>()))
 {
@@ -41,9 +43,10 @@ void BoneOverlay::HandleParentChanged(Entity *oldParent, Entity *newParent)
 		);
 }
 
-void BoneOverlay::HandleThemeChanged()
+void BoneOverlay::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
-	mCube->SetMaterial(GetTheme()->GetMaterial(Material::Accent));
+	// TODO: Use Style Material instead and use Type Selector?
+	mCube->SetMaterial(newStyle.Model.AccentMaterial);
 }
 
 void BoneOverlay::HandleMidpointSpaceRelationChanged

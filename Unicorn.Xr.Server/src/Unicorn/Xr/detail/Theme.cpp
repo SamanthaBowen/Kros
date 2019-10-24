@@ -33,8 +33,6 @@ using namespace Unicorn::Xr::Reference;
 //static const double cRegluarAlpha = 0.75;
 static const double cRegluarAlpha = 1.0;
 static const double cTranslucentAlpha = 0.25;
-//static const double cPaperAlpha = 0.875;
-static const double cPaperAlpha = 1.0;
 
 namespace
 {
@@ -62,8 +60,6 @@ namespace
 		return ColourValue(base.r, base.g, base.b, alpha);
 	}
 }
-
-static const ColourValue cPaperColorShade = ColourValue(1, 1, 1, cPaperAlpha);
 
 const string Theme::ResourceGroupName = "Unicorn Xr";
 
@@ -237,25 +233,6 @@ namespace
 		p1->setShininess(64.0);
 		p1->setVertexProgram("Phong_v");
 		p1->setFragmentProgram("Phong_f");
-
-		return mat;
-	}
-
-	MaterialPtr GeneratePaperMaterial()
-	{
-		MaterialManager &matMan = MaterialManager::getSingleton();
-		MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Paper", Theme::ResourceGroupName);
-
-		Technique *t0 = mat->getTechnique(0);
-		Pass *p0 = t0->getPass(0);
-
-		p0->setIlluminationStage(Ogre::IS_AMBIENT);
-		p0->setEmissive(cPaperColorShade);
-		p0->setVertexProgram("PrePhong_v");
-		p0->setFragmentProgram("PrePhong_f");
-
-		//p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
-		//p0->setDepthWriteEnabled(false);
 
 		return mat;
 	}
@@ -1009,14 +986,11 @@ Theme::Theme(SceneManager *sceneManager)
 	mMaterialRegular = GenerateRegularMaterial("Regular", GetShade(cColorRegular, cRegluarAlpha));
 	mMaterialHighlighted = GenerateRegularMaterial("Highlighted", GetShade(cColorRegular, cRegluarAlpha), cHighlightEmissive);
 	mMaterialTranslucent = GenerateRegularMaterial("Translucent", GetShade(cColorRegular, cTranslucentAlpha));
-	mMaterialAccent = GenerateRegularMaterial("Accent", GetShade(cColorAccent, cRegluarAlpha)/2, GetShade(cColorAccent, cRegluarAlpha)/2);
+	//mMaterialAccent = GenerateRegularMaterial("Accent", GetShade(cColorAccent, cRegluarAlpha)/2, GetShade(cColorAccent, cRegluarAlpha)/2);
 	mMaterialAccentHighlighted = GenerateRegularMaterial("Accent_Highlighted", GetShade(cColorAccent, cRegluarAlpha)/2, GetShade(cColorAccent, cRegluarAlpha)/2 + cHighlightEmissive);
 	mMaterialAccentTranslucent = GenerateRegularMaterial("Accent_Translucent", GetShade(cColorAccent, cTranslucentAlpha)/2, GetShade(cColorAccent, cTranslucentAlpha)/2);
-	mMaterialPaper = GeneratePaperMaterial();
 	mMaterialTest = GenerateTestMaterial();
 	mMaterialDanger = GenerateDangerMaterial();
-	mMaterialGreen = GenerateSolidColorMaterial("Green", ColourValue(0.0, 1.0, 0.0, 1.0));
-	mMaterialBlue = GenerateSolidColorMaterial("Blue", ColourValue(0.0, 0.0, 1.0, 1.0));
 
 	mMeshCube = GenerateCubeMesh("Cube", true, mMaterialRegular);
 	mMeshCubeFrontless = GenerateCubeMesh("Cube_Frontless", false, mMaterialRegular);
@@ -1165,6 +1139,11 @@ Length Theme::GetSliderTrackFillingThickness() const
 	return 0.75*cm;
 }
 
+poly_any<Styling::Material> Theme::GetTestMaterial() const
+{
+	return poly_any<Styling::Material>(make_unique<Styling::detail::OgreMaterial>(mMaterialTest));
+}
+
 poly_any<Styling::Material> Theme::GetMaterial(detail::Material material) const
 {
 	switch (material)
@@ -1188,22 +1167,12 @@ const Ogre::MaterialPtr &Theme::GetOgreMaterial(detail::Material material) const
 			return mMaterialHighlighted;
 		case detail::Material::Translucent:
 			return mMaterialTranslucent;
-		case detail::Material::Accent:
-			return mMaterialAccent;
 		case detail::Material::AccentHighlighted:
 			return mMaterialAccentHighlighted;
 		case detail::Material::AccentTranslucent:
 			return mMaterialAccentTranslucent;
 		case detail::Material::Danger:
 			return mMaterialDanger;
-		case detail::Material::Paper:
-			return mMaterialPaper;
-		case detail::Material::Green:
-			return mMaterialGreen;
-		case detail::Material::Blue:
-			return mMaterialBlue;
-		case detail::Material::Test:
-			return mMaterialTest;
 	}
 }
 

@@ -80,16 +80,8 @@ Widget::Widget(utf8 &&name) :
 			[this](const auto &o, const auto &n)
 			{
 				mStyleEffectiveFlow = n.Flows.GetPreferredFlow();
-			}
-		);
-	
-	mThemeChangedConnection =
-		AddThemeChangedHandler
-		(
-			[this]()
-			{
-				if (mDebugSizeBox)
-					mDebugSizeBox->SetMaterial(GetTheme()->GetMaterial(Xr::detail::Material::Green));
+				
+				// TODO: Update Debug Size Box with debug-sizebox-material property
 			}
 		);
 }
@@ -528,7 +520,8 @@ void Widget::SetIsDebugSizeBoxVisible(bool debugSizeBoxVisible)
 		if (!mDebugSizeBox)
 		{
 			mDebugSizeBox = make_unique<WireCube>();
-			mDebugSizeBox->SetMaterial(GetTheme()->GetMaterial(Xr::detail::Material::Green));
+			// TODO: Styling debug-sizebox-material property
+			mDebugSizeBox->SetMaterial(SolidColorMaterial(0.0, 1.0, 0.0));
 			mDebugSizeBox->SetSize(mSize);
 
 			AddChildUnowned(mDebugSizeBox);

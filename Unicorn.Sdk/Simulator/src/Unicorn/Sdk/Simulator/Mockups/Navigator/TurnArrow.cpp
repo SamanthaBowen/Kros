@@ -1,6 +1,7 @@
 #include "TurnArrow.hpp"
 
-#include "Unicorn/Xr/Reference/Metric.hpp"
+#include <Unicorn/Xr/Reference/Metric.hpp>
+#include <Unicorn/Xr/Styling/SolidColorMaterial.hpp>
 
 using namespace std;
 
@@ -18,6 +19,7 @@ using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
+using namespace Unicorn::Xr::Styling;
 
 using namespace Unicorn::Sdk::Simulator::Mockups::Navigator;
 
@@ -28,12 +30,7 @@ TurnArrow::TurnArrow() :
 {
 	mHead->SetPosition(0*cm, 12.5*cm, 0*cm);
 	mTail->SetPosition(0*cm, -12.5*cm, 0*cm);
-}
-
-void TurnArrow::HandleThemeChanged()
-{
-	const auto theme = GetTheme();
 	
-	mHead->SetMaterial(theme->GetMaterial(Material::Green));
-	mTail->SetMaterial(theme->GetMaterial(Material::Green));
+	mHead->SetMaterial(SolidColorMaterial(0.0, 1.0, 0.0));
+	mTail->SetMaterial(SolidColorMaterial(0.0, 1.0, 0.0));
 }

@@ -13,15 +13,17 @@ namespace Unicorn::Xr::Styling
 	{
 		Utils::poly_any<class Material> Material;
 		Utils::poly_any<class Material> BackgroundMaterial;
+		Utils::poly_any<class Material> AccentMaterial;
 		
 		ModelStyle();
-		ModelStyle(Utils::poly_any<class Material> material, Utils::poly_any<class Material> backgroundMaterial);
+		ModelStyle(Utils::poly_any<class Material> material, Utils::poly_any<class Material> backgroundMaterial, Utils::poly_any<class Material> accentMaterial);
 	};
 	
 	struct ModelStyleSpec
 	{
 		MaterialSpec Material;
 		MaterialSpec BackgroundMaterial;
+		MaterialSpec AccentMaterial;
 		
 		explicit operator ModelStyle() const;
 		
@@ -38,13 +40,20 @@ namespace Unicorn::Xr::Styling
 	
 	inline ModelStyle::ModelStyle() :
 		Material(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 })),
-		BackgroundMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
+		BackgroundMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 })),
+		AccentMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
 	{
 	}
 	
-	inline ModelStyle::ModelStyle(Utils::poly_any<class Material> material, Utils::poly_any<class Material> backgroundMaterial) :
+	inline ModelStyle::ModelStyle
+	(
+		Utils::poly_any<class Material> material,
+		Utils::poly_any<class Material> backgroundMaterial,
+		Utils::poly_any<class Material> accentMaterial
+	) :
 		Material(std::move(material)),
-		BackgroundMaterial(std::move(backgroundMaterial))
+		BackgroundMaterial(std::move(backgroundMaterial)),
+		AccentMaterial(std::move(accentMaterial))
 	{
 	}
 	
@@ -54,7 +63,8 @@ namespace Unicorn::Xr::Styling
 			ModelStyle
 			{
 				(const class Material &)(Material),
-				(const class Material &)(BackgroundMaterial)
+				(const class Material &)(BackgroundMaterial),
+				(const class Material &)(AccentMaterial)
 			};
 	}
 	
@@ -63,14 +73,16 @@ namespace Unicorn::Xr::Styling
 	{
 		return
 			(Material == rhs.Material) and
-			(BackgroundMaterial == rhs.BackgroundMaterial);
+			(BackgroundMaterial == rhs.BackgroundMaterial) and
+			(AccentMaterial == rhs.AccentMaterial);
 	}
 	
 	inline bool ModelStyleSpec::operator !=(const ModelStyleSpec &rhs) const
 	{
 		return
 			(Material != rhs.Material) or
-			(BackgroundMaterial != rhs.BackgroundMaterial);
+			(BackgroundMaterial != rhs.BackgroundMaterial) or
+			(AccentMaterial != rhs.AccentMaterial);
 	}
 	*/
 	
@@ -78,14 +90,16 @@ namespace Unicorn::Xr::Styling
 	{
 		return
 			(Material == MaterialSpec::Unspecified) and
-			(BackgroundMaterial == MaterialSpec::Unspecified);
+			(BackgroundMaterial == MaterialSpec::Unspecified) and
+			(AccentMaterial == MaterialSpec::Unspecified);
 	}
 	
 	inline bool ModelStyleSpec::GetIsFullySpecified() const
 	{
 		return
 			Material.GetIsFullySpecified() and
-			BackgroundMaterial.GetIsFullySpecified();
+			BackgroundMaterial.GetIsFullySpecified() and
+			AccentMaterial.GetIsFullySpecified();
 	}
 	
 	inline ModelStyleSpec ModelStyleSpec::Cascade(const ModelStyleSpec &upper) const
@@ -94,7 +108,8 @@ namespace Unicorn::Xr::Styling
 			ModelStyleSpec
 			{
 				Material.Cascade(upper.Material),
-				BackgroundMaterial.Cascade(upper.BackgroundMaterial)
+				BackgroundMaterial.Cascade(upper.BackgroundMaterial),
+				AccentMaterial.Cascade(upper.AccentMaterial)
 			};
 	}
 	
@@ -114,6 +129,12 @@ namespace Unicorn::Xr::Styling
 					colors,
 					std::nullopt,
 					parent ? (const class Material &)(parent->get().BackgroundMaterial) : std::optional<std::reference_wrapper<const class Material>>(std::nullopt)
+				),
+				AccentMaterial.Compute
+				(
+					colors,
+					std::nullopt,
+					parent ? (const class Material &)(parent->get().AccentMaterial) : std::optional<std::reference_wrapper<const class Material>>(std::nullopt)
 				)
 			};
 	}

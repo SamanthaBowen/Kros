@@ -7,6 +7,7 @@
 #include <Unicorn/Xr/Graphics/detail/FreeImagePicture.hpp>
 #include <Unicorn/Xr/Graphics/detail/OpencvPicture.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
+#include <Unicorn/Xr/Styling/SolidColorMaterial.hpp>
 
 #include "MiniPathSegment.hpp"
 
@@ -20,6 +21,7 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Aux::Geolocation;
+using namespace Unicorn::Aux::Graphics::Colors;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
@@ -31,6 +33,7 @@ using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
+using namespace Unicorn::Xr::Styling;
 
 using namespace Unicorn::Sdk::Simulator::Mockups::Navigator;
 
@@ -58,6 +61,8 @@ Minimap::Minimap(const shared_ptr<Measurer> &measurer, bool centeredOnYou) :
 		(
 			bind(&Minimap::HandleStatusChanged, this, _2)
 		);
+	
+	mYou->SetMaterial(SolidColorMaterial(0.0, 0.0, 1.0));
 }
 
 namespace
@@ -82,11 +87,6 @@ void Minimap::AddPath(const Location &start, const Location &end)
 	const Length x = (startLonDegs + deltaLonDegs/2 - mMapOrigin.GetLongitudeInDegrees()) * scalePerDegree;
 	const Length y = (startLatDegs + deltaLatDegs/2 - mMapOrigin.GetLatitudeInDegrees()) * scalePerDegree;
 	segment->SetPosition(x, y, 0*m);
-}
-
-void Minimap::HandleThemeChanged()
-{
-	mYou->SetMaterial(GetTheme()->GetMaterial(Material::Blue));
 }
 
 void Minimap::HandleStatusChanged(const Status &newStatus)

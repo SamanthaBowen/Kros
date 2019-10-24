@@ -13,6 +13,7 @@
 #include "XrSession.hpp"
 #include "detail/ClipNode.hpp"
 #include "detail/Theme.hpp"
+#include "Styling/SolidColorMaterial.hpp"
 #include "Gestures/Gesture.hpp"
 
 using namespace std;
@@ -21,6 +22,7 @@ using namespace boost::qvm;
 
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
+using namespace Unicorn::Aux::Graphics::Colors;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
@@ -601,7 +603,9 @@ void Entity::SetIsDebugGestureBoxVisible(bool isDebugGestureBoxVisible)
 			mDebugGestureBox = make_unique<WireCube>();
 			mDebugGestureBox->SetPose(mBoundingBoxGesture.Pose);
 			mDebugGestureBox->SetSize(mBoundingBoxGesture.Size);
-			mDebugGestureBox->SetMaterial(GetTheme()->GetMaterial(detail::Material::Danger));
+			
+			// TODO: Style debug-gesturebox-material?
+			mDebugGestureBox->SetMaterial(SolidColorMaterial(Color(1.0, 0.0, 0.0)));
 
 			AddChildUnowned(mDebugGestureBox);
 		}
@@ -634,9 +638,6 @@ const Theme *Entity::GetTheme() const
 
 void Entity::OnThemeChanged()
 {
-	if (mDebugGestureBox)
-		mDebugGestureBox->SetMaterial(GetTheme()->GetMaterial(detail::Material::Danger));
-	
 	HandleThemeChanged();
 	mThemeChanged();
 }

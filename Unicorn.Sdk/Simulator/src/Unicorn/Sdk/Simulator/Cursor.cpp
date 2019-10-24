@@ -53,7 +53,7 @@ void Cursor::UpdateMaterial()
 	{
 		case Mode::Normal:
 		default:
-			mCube->SetMaterial(GetTheme()->GetMaterial(Material::Test));
+			mCube->SetMaterial(GetTheme()->GetTestMaterial());
 			break;
 		case Mode::Push:
 			mCube->SetMaterial(GetTheme()->GetMaterial(Material::Danger));

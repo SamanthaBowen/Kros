@@ -63,7 +63,8 @@ StyleSelector StyleSelector::operator &(const StyleSelector &rhs) const&
 	result.mPseudoTags = Merge(mPseudoTags, rhs.mPseudoTags);
 	result.mTypes = Merge(mTypes, rhs.mTypes);
 	
-	result.mContainerSelector = mContainerSelector ? (rhs.mContainerSelector ? (*mContainerSelector & *rhs.mContainerSelector) : mContainerSelector) : rhs.mContainerSelector;
+	result.mDirectParentSelector = mDirectParentSelector ? (rhs.mDirectParentSelector ? (*mDirectParentSelector & *rhs.mDirectParentSelector) : mDirectParentSelector) : rhs.mDirectParentSelector;
+	result.mIndirectParentSelector = mIndirectParentSelector ? (rhs.mIndirectParentSelector ? (*mIndirectParentSelector & *rhs.mIndirectParentSelector) : mIndirectParentSelector) : rhs.mIndirectParentSelector;
 	
 	return result;
 }
@@ -76,16 +77,27 @@ StyleSelector StyleSelector::operator &(StyleSelector &&rhs) &&
 	result.mPseudoTags = Merge(move(mPseudoTags), move(rhs.mPseudoTags));
 	result.mTypes = Merge(move(mTypes), move(rhs.mTypes));
 	
-	if (mContainerSelector and rhs.mContainerSelector)
+	if (mDirectParentSelector and rhs.mDirectParentSelector)
 	{
-		result.mContainerSelector = *move(mContainerSelector) & *move(rhs.mContainerSelector);
-		mContainerSelector = nullptr;
-		rhs.mContainerSelector = nullptr;
+		result.mDirectParentSelector = *move(mDirectParentSelector) & *move(rhs.mDirectParentSelector);
+		mDirectParentSelector = nullptr;
+		rhs.mDirectParentSelector = nullptr;
 	}
-	else if (mContainerSelector)
-		result.mContainerSelector = move(mContainerSelector);
-	else if (rhs.mContainerSelector)
-		result.mContainerSelector = move(rhs.mContainerSelector);
+	else if (mDirectParentSelector)
+		result.mDirectParentSelector = move(mDirectParentSelector);
+	else if (rhs.mDirectParentSelector)
+		result.mDirectParentSelector = move(rhs.mDirectParentSelector);
+	
+	if (mIndirectParentSelector and rhs.mIndirectParentSelector)
+	{
+		result.mIndirectParentSelector = *move(mIndirectParentSelector) & *move(rhs.mIndirectParentSelector);
+		mIndirectParentSelector = nullptr;
+		rhs.mIndirectParentSelector = nullptr;
+	}
+	else if (mIndirectParentSelector)
+		result.mIndirectParentSelector = move(mIndirectParentSelector);
+	else if (rhs.mIndirectParentSelector)
+		result.mIndirectParentSelector = move(rhs.mIndirectParentSelector);
 	
 	return result;
 }
@@ -120,13 +132,36 @@ bool StyleSelector::Selects(const StylableEntity *entity) const
 			return false;
 	}
 	
-	if (const auto widget = dynamic_cast<const Widget *>(entity))
+	if (mDirectParentSelector)
 	{
-		if (mContainerSelector and !mContainerSelector->Selects(widget->GetContainer()))
+		if (const auto parent = dynamic_cast<const StylableEntity *>(entity->GetParent()))
+		{
+			if (!mDirectParentSelector->Selects(parent))
+				return false;
+		}
+		else
 			return false;
 	}
-	else if (mContainerSelector)
-		return false;
+	
+	if (mIndirectParentSelector)
+	{
+		bool foundSelectedIndirectParent = false;
+		
+		for (auto indirectParent = entity->GetParent(); indirectParent != nullptr; indirectParent = indirectParent->GetParent())
+		{
+			if (const auto indirectParentStylable = dynamic_cast<const StylableEntity *>(indirectParent))
+			{
+				if (mIndirectParentSelector->Selects(indirectParentStylable))
+				{
+					foundSelectedIndirectParent = true;
+					break;
+				}
+			}
+		}
+		
+		if (!foundSelectedIndirectParent)
+			return false;
+	}
 	
 	return true;
 }
@@ -138,8 +173,13 @@ string StyleSelector::to_string() const
 	
 	stringstream builder;
 	
-	if (mContainerSelector)
-		builder << mContainerSelector->to_string() << " > ";
+	// TODO: This will be wrong if there is both an IndirectParentSelector and a DirectParentSelector
+	
+	if (mIndirectParentSelector)
+		builder << mIndirectParentSelector->to_string() << " ";
+	
+	if (mDirectParentSelector)
+		builder << mDirectParentSelector->to_string() << " > ";
 	
 	if (mTypes.size() > 1)
 	{
@@ -169,6 +209,10 @@ string StyleSelector::to_string() const
 		builder << ":" << Styling::to_string(tag);
 	
 	return builder.str();
+}
+
+Stylesheet::Builder::Builder()
+{
 }
 
 void Stylesheet::Builder::AddBlockImpl(StyleSelector selector, const StyleBlock &block)
@@ -248,7 +292,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				)
 				.AddBlock
 				(
-					StyleSelector::GetTypeSelector<FreeformContainer>().GetAsContainerSelector() & StylePseudoTag::UserArrangeable,
+					StyleSelector::GetTypeSelector<FreeformContainer>().GetAsDirectParentSelector() & StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
 						BoxingStyleSpec
@@ -262,7 +306,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				// TODO: Selector |
 				.AddBlock
 				(
-					StyleSelector::GetTypeSelector<FreeformContainer>().GetAsContainerSelector() & StylePseudoTag::UserArrangeable,
+					StyleSelector::GetTypeSelector<FreeformContainer>().GetAsDirectParentSelector() & StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
 						BoxingStyleSpec
@@ -275,7 +319,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				)
 				.AddBlock
 				(
-					StyleSelector::GetTypeSelector<BookContainer>().GetAsContainerSelector() &
+					StyleSelector::GetTypeSelector<BookContainer>().GetAsDirectParentSelector() &
 					StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
@@ -289,7 +333,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				)
 				.AddBlock
 				(
-					(StyleSelector::GetTypeSelector<LinearContainer>() & StylePseudoTag::DirectionVertical).GetAsContainerSelector() & StylePseudoTag::UserArrangeable,
+					(StyleSelector::GetTypeSelector<LinearContainer>() & StylePseudoTag::DirectionVertical).GetAsDirectParentSelector() & StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
 						BoxingStyleSpec
@@ -303,7 +347,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				// TODO: Selector |
 				.AddBlock
 				(
-					StyleSelector::GetTypeSelector<Grid2dContainer>().GetAsContainerSelector() & StylePseudoTag::UserArrangeable,
+					StyleSelector::GetTypeSelector<Grid2dContainer>().GetAsDirectParentSelector() & StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
 						BoxingStyleSpec
@@ -316,7 +360,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				)
 				.AddBlock
 				(
-					StyleSelector::GetTypeSelector<Grid3dContainer>().GetAsContainerSelector() & StylePseudoTag::UserArrangeable,
+					StyleSelector::GetTypeSelector<Grid3dContainer>().GetAsDirectParentSelector() & StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
 						BoxingStyleSpec

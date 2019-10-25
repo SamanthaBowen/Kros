@@ -47,7 +47,8 @@ namespace Unicorn::Xr::Styling
 			size_t hash_code() const;
 			std::string to_string() const;
 			
-			StyleSelector GetAsContainerSelector() const;
+			StyleSelector GetAsDirectParentSelector() const;
+			StyleSelector GetAsIndirectParentSelector() const;
 			bool Selects(const StylableEntity *entity) const;
 		private:
 			static std::unordered_map<std::type_index, bool (*)(const StylableEntity *)> sIsFunctions;
@@ -55,7 +56,9 @@ namespace Unicorn::Xr::Styling
 			std::unordered_set<StyleTag> mTags;
 			std::unordered_set<StylePseudoTag> mPseudoTags;
 			std::unordered_set<std::type_index> mTypes;
-			Utils::value_ptr<StyleSelector> mContainerSelector;
+			
+			Utils::value_ptr<StyleSelector> mDirectParentSelector;
+			Utils::value_ptr<StyleSelector> mIndirectParentSelector;
 			
 			StyleSelector(std::type_index type);
 	};
@@ -92,7 +95,8 @@ namespace Unicorn::Xr::Styling
 			std::equal(mTags.begin(), mTags.end(), rhs.mTags.begin(), rhs.mTags.end()) and
 			std::equal(mPseudoTags.begin(), mPseudoTags.end(), rhs.mPseudoTags.begin(), rhs.mPseudoTags.end()) and
 			std::equal(mTypes.begin(), mTypes.end(), rhs.mTypes.begin(), rhs.mTypes.end()) and
-			(mContainerSelector == rhs.mContainerSelector);
+			(mDirectParentSelector == rhs.mDirectParentSelector) and
+			(mIndirectParentSelector == rhs.mIndirectParentSelector);
 	}
 	
 	inline bool StyleSelector::operator !=(const StyleSelector &rhs) const
@@ -143,11 +147,19 @@ namespace Unicorn::Xr::Styling
 				return 1;
 		}
 		
-		// Container Selectors have the lowest specificity.
+		// Parent Selectors have the lowest specificity.
+		const int directParentSelectorOrder =
+			mDirectParentSelector ?
+				(rhs.mDirectParentSelector ? mDirectParentSelector->compare(*rhs.mDirectParentSelector) : 1) :
+				(rhs.mDirectParentSelector ? -1 : 0);
+		
+		if (directParentSelectorOrder != 0)
+			return directParentSelectorOrder;
+		
 		return
-			mContainerSelector ?
-				(rhs.mContainerSelector ? mContainerSelector->compare(*rhs.mContainerSelector) : 1) :
-				(rhs.mContainerSelector ? -1 : 0);
+			mIndirectParentSelector ?
+				(rhs.mIndirectParentSelector ? mIndirectParentSelector->compare(*rhs.mIndirectParentSelector) : 1) :
+				(rhs.mIndirectParentSelector ? -1 : 0);
 	}
 	
 	inline bool StyleSelector::operator <(const StyleSelector &rhs) const
@@ -163,15 +175,23 @@ namespace Unicorn::Xr::Styling
 				Utils::wrap_collection_to_hash(mTags),
 				Utils::wrap_collection_to_hash(mPseudoTags),
 				Utils::wrap_collection_to_hash(mTypes),
-				mContainerSelector
+				mDirectParentSelector,
+				mIndirectParentSelector
 			);
 	}
 	
-	inline StyleSelector StyleSelector::GetAsContainerSelector() const
+	inline StyleSelector StyleSelector::GetAsDirectParentSelector() const
 	{
 		StyleSelector result;
+		result.mDirectParentSelector = *this;
 		
-		result.mContainerSelector = *this;
+		return result;
+	}
+	
+	inline StyleSelector StyleSelector::GetAsIndirectParentSelector() const
+	{
+		StyleSelector result;
+		result.mIndirectParentSelector = *this;
 		
 		return result;
 	}
@@ -191,6 +211,8 @@ namespace std
 
 namespace Unicorn::Xr::Styling
 {
+	// TODO: Stylesheet Priority
+	
 	class Stylesheet
 	{
 		public:
@@ -199,7 +221,7 @@ namespace Unicorn::Xr::Styling
 				friend Stylesheet;
 				
 				public:
-					Builder() = default;
+					Builder();
 					
 					Builder &AddBlock(StyleSelector selector, const StyleBlock &block) &;
 					Builder &&AddBlock(StyleSelector selector, const StyleBlock &block) &&;

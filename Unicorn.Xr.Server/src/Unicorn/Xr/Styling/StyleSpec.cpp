@@ -12,7 +12,18 @@ StyleSpec::StyleSpec() :
 {
 }
 
+StyleSpec::StyleSpec(StyleTag tag) :
+	mTags({ tag })
+{
+}
+
 StyleSpec::StyleSpec(const StyleBlock &block) :
+	mBlock(!block.GetIsDefault() ? value_ptr(block) : nullptr)
+{
+}
+
+StyleSpec::StyleSpec(initializer_list<StyleTag> tags, const StyleBlock &block) :
+	mTags(tags),
 	mBlock(!block.GetIsDefault() ? value_ptr(block) : nullptr)
 {
 }

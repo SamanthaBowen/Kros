@@ -22,6 +22,11 @@ using namespace Unicorn::Xr::Widgets::Features;
 
 unordered_map<type_index, bool (*)(const StylableEntity *)> StyleSelector::sIsFunctions;
 
+StyleSelector::StyleSelector(StyleTag tag) :
+	mTags({ tag })
+{
+}
+
 StyleSelector::StyleSelector(StylePseudoTag tag) :
 	mPseudoTags({ tag })
 {
@@ -134,6 +139,9 @@ bool StyleSelector::Selects(const StylableEntity *entity) const
 	
 	if (mDirectParentSelector)
 	{
+		if (!entity)
+			return false;
+		
 		if (const auto parent = dynamic_cast<const StylableEntity *>(entity->GetParent()))
 		{
 			if (!mDirectParentSelector->Selects(parent))
@@ -145,6 +153,9 @@ bool StyleSelector::Selects(const StylableEntity *entity) const
 	
 	if (mIndirectParentSelector)
 	{
+		if (!entity)
+			return false;
+		
 		bool foundSelectedIndirectParent = false;
 		
 		for (auto indirectParent = entity->GetParent(); indirectParent != nullptr; indirectParent = indirectParent->GetParent())
@@ -225,6 +236,30 @@ void Stylesheet::Builder::AddBlockImpl(StyleSelector selector, const StyleBlock 
 
 namespace
 {
+	constexpr Colora Multiply(Colora color, float multiplier)
+	{
+		return
+			Colora
+			{
+				color.Red * multiplier,
+				color.Green * multiplier,
+				color.Blue * multiplier,
+				color.Alpha * multiplier
+			};
+	}
+	
+	constexpr auto BackgroundColor =	Colora { 0.9,	0.9,	0.9,	1.0 };
+	
+	constexpr auto FramePhongMaterial =
+		PhongMaterialSpec
+		(
+			Colora(0, 0, 0, 1),				// Emmissive Color
+			Multiply(BackgroundColor, 1.0),	// Ambient Color
+			Multiply(BackgroundColor, 0.5),	// Diffuse Color
+			Colora(1, 1, 1, 1),				// Specular Color
+			64.0							// Specular Shininess
+		);
+	
 	constexpr auto BackgroundPhongMaterial =
 		PhongMaterialSpec
 		(
@@ -244,8 +279,8 @@ namespace
 			ColoraSpecReferenceComputation(ColoraSpecReference::Accent, 0.5),	// Emmissive Color
 			ColoraSpecReferenceComputation(ColoraSpecReference::Accent, 1.0),	// Ambient Color
 			ColoraSpecReferenceComputation(ColoraSpecReference::Accent, 0.5),	// Diffuse Color
-			Colora(1, 1, 1, 1),														// Specular Color
-			64.0																	// Specular Shininess
+			Colora(1, 1, 1, 1),													// Specular Color
+			64.0																// Specular Shininess
 		);
 }
 
@@ -263,7 +298,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						ColorStyleSpec
 						{
 							Colora(0.25,	0.25,	0.25,	1.0),	// Foreground
-							Colora(0.9,		0.9,	0.9,	1.0),	// Background
+							BackgroundColor,						// Background
 							Colora(0.25,	0.25,	1.0,	1.0)	// Accent
 						},
 						ModelStyleSpec
@@ -282,7 +317,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BoxThickness { { 0.0625*cm, 0.0625*cm }, { 0.0625*cm, 0.0625*cm }, { 0*cm, 0*cm } },	// Margin
 							BoxThickness { 0*cm },																	// Padding
-							BackgroundPhongMaterial																	// Frame Material
+							MaterialSpec::Background																// Frame Material
 						},
 						TextStyleSpec
 						{
@@ -299,7 +334,6 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BoxThicknessSpec::Unspecified,													// Margin
 							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
-							MaterialSpec::Unspecified														// Frame Material
 						}
 					}
 				)
@@ -313,7 +347,6 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BoxThicknessSpec::Unspecified,													// Margin
 							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
-							MaterialSpec::Unspecified														// Frame Material
 						}
 					}
 				)
@@ -327,7 +360,6 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BoxThicknessSpec::Unspecified,													// Margin
 							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
-							MaterialSpec::Unspecified														// Frame Material
 						}
 					}
 				)
@@ -340,7 +372,6 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BoxThicknessSpec::Unspecified,													// Margin
 							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
-							MaterialSpec::Unspecified														// Frame Material
 						}
 					}
 				)
@@ -354,7 +385,6 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BoxThicknessSpec::Unspecified,													// Margin
 							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
-							MaterialSpec::Unspecified														// Frame Material
 						}
 					}
 				)
@@ -367,7 +397,6 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BoxThicknessSpec::Unspecified,													// Margin
 							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
-							MaterialSpec::Unspecified														// Frame Material
 						}
 					}
 				)
@@ -385,6 +414,31 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							MaterialSpec::Unspecified,	// Foreground Material
 							BackgroundSolidMaterial		// Background Material
+						}
+					}
+				)
+				// TODO: operator |
+				.AddBlock
+				(
+					StyleTag::Accent,
+					StyleBlock
+					{
+						ColorStyleSpec
+						{
+							Colora(1.0, 1.0, 1.0, 1.0),	// Foreground
+							ColoraSpecReference::Accent	// Background
+						}
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTagSelector(StyleTag::Accent).GetAsIndirectParentSelector(),
+					StyleBlock
+					{
+						ColorStyleSpec
+						{
+							Colora(1.0, 1.0, 1.0, 1.0),	// Foreground
+							ColoraSpecReference::Accent	// Background
 						}
 					}
 				)

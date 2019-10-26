@@ -23,10 +23,10 @@ namespace Unicorn::Xr::Styling
 	struct MaterialSpec
 	{
 		public:
-			static constexpr MaterialSpecOption Unspecified = MaterialSpecOption::Unspecified;
-			static constexpr MaterialSpecOption Inherit = MaterialSpecOption::Inherit;
-			static constexpr MaterialSpecOption Foreground = MaterialSpecOption::Foreground;
-			static constexpr MaterialSpecOption Background = MaterialSpecOption::Background;
+			static constexpr MaterialSpecOption Unspecified	= MaterialSpecOption::Unspecified;
+			static constexpr MaterialSpecOption Inherit		= MaterialSpecOption::Inherit;
+			static constexpr MaterialSpecOption Foreground	= MaterialSpecOption::Foreground;
+			static constexpr MaterialSpecOption Background	= MaterialSpecOption::Background;
 			
 			constexpr MaterialSpec();
 			constexpr MaterialSpec(MaterialSpecOption other);

@@ -35,6 +35,12 @@ namespace Unicorn::Xr::Styling
 		MaterialSpec FrameMaterial;
 		// TODO: other Frame stuff
 		
+		BoxingStyleSpec() = default;
+		BoxingStyleSpec(BoxThicknessSpec margin, BoxThicknessSpec padding);
+		BoxingStyleSpec(BoxThicknessSpec margin, BoxThicknessSpec padding, MaterialSpec frameMaterial);
+		BoxingStyleSpec(const BoxingStyle &other);
+		BoxingStyleSpec(BoxingStyle &&other);
+		
 		explicit operator BoxingStyle() const;
 		
 		/* TODO: 
@@ -64,6 +70,33 @@ namespace Unicorn::Xr::Styling
 		Margin(margin),
 		Padding(padding),
 		FrameMaterial(std::move(frameMaterial))
+	{
+	}
+	
+	inline BoxingStyleSpec::BoxingStyleSpec(BoxThicknessSpec margin, BoxThicknessSpec padding) :
+		Margin(margin),
+		Padding(padding)
+	{
+	}
+	
+	inline BoxingStyleSpec::BoxingStyleSpec(BoxThicknessSpec margin, BoxThicknessSpec padding, MaterialSpec frameMaterial) :
+		Margin(margin),
+		Padding(padding),
+		FrameMaterial(frameMaterial)
+	{
+	}
+	
+	inline BoxingStyleSpec::BoxingStyleSpec(const BoxingStyle &other) :
+		Margin(other.Margin),
+		Padding(other.Padding),
+		FrameMaterial(other.FrameMaterial)
+	{
+	}
+	
+	inline BoxingStyleSpec::BoxingStyleSpec(BoxingStyle &&other) :
+		Margin(std::move(other.Margin)),
+		Padding(std::move(other.Padding)),
+		FrameMaterial(std::move(other.FrameMaterial))
 	{
 	}
 	

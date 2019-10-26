@@ -275,6 +275,14 @@ namespace Unicorn::Xr
 			void AddChild(std::unique_ptr<Entity> &&child);
 
 			template <typename T>
+			T *AddChildOwned(std::unique_ptr<T> &&child)
+			{
+				T *childRaw = child.get();
+				AddChildImpl(std::move(child));
+				return childRaw;
+			}
+
+			template <typename T>
 			const std::unique_ptr<T> &AddChildUnowned(const std::unique_ptr<T> &child)
 			{
 				AddChildImpl(child.get());

@@ -74,6 +74,8 @@ void ButtonBlock::SetHighlighted(bool highlighted)
 {
 	mIsHighlighted = highlighted;
 
+	// TODO: Use Styling material with Pseudotags
+
 	if (mIsHighlighted)
 		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Highlighted));
 	else

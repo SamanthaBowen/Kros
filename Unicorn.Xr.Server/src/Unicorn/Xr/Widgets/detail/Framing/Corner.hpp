@@ -39,7 +39,7 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 			std::weak_ptr<Face> mFaceZX;
 			*/
 
-			virtual void HandleThemeChanged() override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 
 			void UpdateModel();
 			void UpdateParts();

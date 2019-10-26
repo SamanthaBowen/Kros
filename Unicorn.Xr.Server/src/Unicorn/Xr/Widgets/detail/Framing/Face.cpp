@@ -7,9 +7,9 @@
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::detail::Framing;
 
 Face::Face(Axis axis, bool position) :
@@ -54,7 +54,7 @@ void Face::SetWidthAndHeight(const vec<Length, 2> &widthAndHeight)
 	UpdateParts();
 }
 
-void Face::HandleThemeChanged()
+void Face::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateModel();
 }
@@ -137,9 +137,13 @@ void Face::UpdateParts()
 
 void Face::UpdateMaterial()
 {
+	const auto &style = GetEffectiveStyle();
+	
+	// TODO: Use Pseudotags instead.
+	
 	if (mIsHighlightedSpecified or (mMode == Mode::Solid and GetIsBeingGrabbed()))
 	{
-		const auto material = GetTheme()->GetMaterial(Material::Highlighted);
+		const auto material = GetTheme()->GetMaterial(Xr::detail::Material::Highlighted);
 		
 		//mPlane->SetMaterial(material);
 		mInner->SetMaterial(material);
@@ -147,7 +151,7 @@ void Face::UpdateMaterial()
 	}
 	else if (mMode == Mode::Solid)
 	{
-		const auto material = GetTheme()->GetMaterial(Material::Regular);
+		const auto material = style.Boxing.FrameMaterial;
 		
 		//mPlane->SetMaterial(material);
 		mInner->SetMaterial(material);
@@ -155,7 +159,7 @@ void Face::UpdateMaterial()
 	}
 	else
 	{
-		const auto material = GetTheme()->GetMaterial(Material::Translucent);
+		const auto material = GetTheme()->GetMaterial(Xr::detail::Material::Translucent);
 		
 		//mPlane->SetMaterial(material);
 		mInner->SetMaterial(material);

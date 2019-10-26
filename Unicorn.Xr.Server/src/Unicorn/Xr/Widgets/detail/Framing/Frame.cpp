@@ -100,6 +100,40 @@ vec<Length, 3> Frame::GetSizeDelta()
 	return 2 * vec<Length, 3>{ outerThickness, outerThickness, outerThickness };
 }
 
+void Frame::SetSpecifiedStyle(const Styling::StyleSpec &style)
+{
+	mCornerX0Y0Z0->SetSpecifiedStyle(style);
+	mCornerX0Y0Z1->SetSpecifiedStyle(style);
+	mCornerX0Y1Z0->SetSpecifiedStyle(style);
+	mCornerX0Y1Z1->SetSpecifiedStyle(style);
+	mCornerX1Y0Z0->SetSpecifiedStyle(style);
+	mCornerX1Y0Z1->SetSpecifiedStyle(style);
+	mCornerX1Y1Z0->SetSpecifiedStyle(style);
+	mCornerX1Y1Z1->SetSpecifiedStyle(style);
+
+	mEdgeXaY0Z0->SetSpecifiedStyle(style);
+	mEdgeXaY0Z1->SetSpecifiedStyle(style);
+	mEdgeXaY1Z0->SetSpecifiedStyle(style);
+	mEdgeXaY1Z1->SetSpecifiedStyle(style);
+
+	mEdgeYaZ0X0->SetSpecifiedStyle(style);
+	mEdgeYaZ0X1->SetSpecifiedStyle(style);
+	mEdgeYaZ1X0->SetSpecifiedStyle(style);
+	mEdgeYaZ1X1->SetSpecifiedStyle(style);
+
+	mEdgeZaX0Y0->SetSpecifiedStyle(style);
+	mEdgeZaX0Y1->SetSpecifiedStyle(style);
+	mEdgeZaX1Y0->SetSpecifiedStyle(style);
+	mEdgeZaX1Y1->SetSpecifiedStyle(style);
+	
+	mFaceX0->SetSpecifiedStyle(style);
+	mFaceX1->SetSpecifiedStyle(style);
+	mFaceY0->SetSpecifiedStyle(style);
+	mFaceY1->SetSpecifiedStyle(style);
+	mFaceZ0->SetSpecifiedStyle(style);
+	mFaceZ1->SetSpecifiedStyle(style);
+}
+
 void Frame::SetIsHighlighted(bool isHighlighted)
 {
 	mCornerX0Y0Z0->SetIsHighlighted(isHighlighted);

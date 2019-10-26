@@ -18,7 +18,9 @@ namespace Unicorn::Xr::Styling
 	{
 		public:
 			StyleSpec();
+			StyleSpec(StyleTag tag);
 			StyleSpec(const StyleBlock &block);
+			StyleSpec(std::initializer_list<StyleTag> tags, const StyleBlock &block);
 			~StyleSpec() = default;
 			
 			/* TODO: 

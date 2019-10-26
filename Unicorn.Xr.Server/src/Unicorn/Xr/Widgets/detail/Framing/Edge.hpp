@@ -47,7 +47,7 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 			Face *mFaceY1;
 			*/
 
-			virtual void HandleThemeChanged() override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 
 			void UpdateModel();
 			void UpdateParts();

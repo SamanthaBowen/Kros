@@ -20,7 +20,6 @@ using namespace boost::qvm;
 using namespace boost::units;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
@@ -36,7 +35,8 @@ Compartment::GrabInfo::GrabInfo(const shared_ptr<RelativeGrab> &relative, boost:
 }
 
 Compartment::Compartment(Container *container, Widget *inner) :
-	Widget("Compartment"),
+	//Widget("Compartment for \"" + inner->GetName() << "\""),	// TODO: This is a compile error, but importantly it crashes Clang. Report bug to LLVM Project.
+	Widget("Compartment for \"" + inner->GetName() + "\""),
 	mInner(inner),
 	mFrame(AddChildUnowned(make_unique<Frame>())),
 	mAllowUserMovement(false),
@@ -52,6 +52,7 @@ Compartment::Compartment(Container *container, Widget *inner) :
 
 	HandleInnerPoseChanged(mInner->GetPose());
 	UpdateMarginAndPadding();
+	SetSpecifiedStyle(StyleBlock { inner->GetEffectiveStyle().Boxing });
 
 	mFrame->AddSizeDeltaChangedHandler
 	(
@@ -230,6 +231,8 @@ void Compartment::HandleInnerEffectiveStyleChanged(const Style &oldStyle, const 
 {
 	// TODO: SetFrameIsVisible();
 	UpdateMarginAndPadding();
+	
+	mFrame->SetSpecifiedStyle(StyleBlock { newStyle.Boxing });
 }
 
 void Compartment::HandleInnerPoseChanged(const Pose &newInnerPose)

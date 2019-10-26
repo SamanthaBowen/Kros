@@ -28,6 +28,7 @@
 
 #include <Unicorn/Xr/Widgets/ButtonBase.hpp>
 #include <Unicorn/Xr/Widgets/Expandable.hpp>
+#include <Unicorn/Xr/Widgets/Section.hpp>
 #include <Unicorn/Xr/Widgets/TextCaret.hpp>
 #include <Unicorn/Xr/Widgets/TestWidget.hpp>
 
@@ -193,6 +194,48 @@ namespace
 			);
 
 		earth->AddLandmark(make_shared<Navigator::TurnArrow>(), midStatus.OffsetBy(offset));
+	}
+	
+	shared_ptr<Widget> MakeSharedWindow(utf8 title, unique_ptr<Widget> inner)
+	{
+		auto result = make_shared<LinearContainer>(DirectionSpec::NextLine);
+		result->SetSpecifiedStyle
+		(
+			StyleBlock
+			{
+				BoxingStyleSpec { BoxThicknessSpec::Unspecified, Styling::BoxThickness(0*cm) }
+			}
+		);
+		
+		{
+			auto titleSection = make_unique<Section>(unique_ptr<Widget>(make_unique<Label>("l", title)));
+			titleSection->SetSpecifiedStyle
+			(
+				StyleSpec
+				{
+					{ StyleTag::Accent },
+					StyleBlock { TextStyleSpec { 4*cm } }
+				}
+			);
+			
+			result->AddWidget(move(titleSection), LinearContainer::AcrossSizeMode::Max);
+		}
+		
+		inner->SetSpecifiedStyle
+		(
+			StyleBlock
+			{
+				BoxingStyleSpec
+				{
+					BoxThicknessSpec::Unspecified,													// Margin
+					LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
+				}
+			}
+		);
+		
+		result->AddWidget(move(inner));
+		
+		return result;
 	}
 }
 
@@ -412,7 +455,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	testWidget->SetPose(0.0*m, 0.25*m, -0.7*m);
 	*/
 
-	auto emailPanel = make_shared<EmailPanel>();
+	auto emailPanel = MakeSharedWindow("Email Draft", make_unique<EmailPanel>());
 	superspace->AddWidget(emailPanel);
 	emailPanel->SetPose({ 0.4*m, 0*m, -0.5*m }, roty_quat(-quarter_tau*(0.75)));
 }

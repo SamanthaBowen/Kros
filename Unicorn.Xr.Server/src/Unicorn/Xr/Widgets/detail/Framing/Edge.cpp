@@ -6,10 +6,10 @@
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::detail::Framing;
 
 Edge::Edge(Axis axis, vec<bool, 2> position) :
@@ -50,7 +50,7 @@ void Edge::SetLength(Length length)
 	UpdateParts();
 }
 
-void Edge::HandleThemeChanged()
+void Edge::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateModel();
 }
@@ -147,8 +147,12 @@ void Edge::UpdateParts()
 
 void Edge::UpdateMaterial()
 {
+	const auto &style = GetEffectiveStyle();
+	
+	// TODO: Use Pseudotags instead.
+	
 	if (mIsHighlightedSpecified or (mMode == Mode::Solid and GetIsBeingTouched()))
-		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Highlighted));
+		mCube->SetMaterial(GetTheme()->GetMaterial(Xr::detail::Material::Highlighted));
 	else
-		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Regular));
+		mCube->SetMaterial(style.Boxing.FrameMaterial);
 }

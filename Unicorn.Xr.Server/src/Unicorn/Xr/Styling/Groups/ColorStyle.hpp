@@ -76,9 +76,9 @@ namespace Unicorn::Xr::Styling
 		return
 			ColorStyle
 			{
-				Color.Compute(std::nullopt, parent ? parent->get().Color : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt)),
-				BackgroundColor.Compute(std::nullopt, parent ? parent->get().BackgroundColor : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt)),
-				AccentColor.Compute(std::nullopt, parent ? parent->get().AccentColor : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt))
+				Color.Compute(parent, parent ? parent->get().Color : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt)),
+				BackgroundColor.Compute(parent, parent ? parent->get().BackgroundColor : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt)),
+				AccentColor.Compute(parent, parent ? parent->get().AccentColor : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt))
 			};
 	}
 }

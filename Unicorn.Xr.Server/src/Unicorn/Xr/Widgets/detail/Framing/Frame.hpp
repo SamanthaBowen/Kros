@@ -26,6 +26,8 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 			boost::signals2::connection AddSizeDeltaChangedHandler(F &&func)
 			{ return mSizeDeltaChanged.connect(std::forward<F>(func)); }
 			
+			void SetSpecifiedStyle(const Styling::StyleSpec &style);
+			
 			void SetIsHighlighted(bool isHighlighted);
 			std::optional<boost::qvm::vec<bool, 3>> GetCornerInfo(Entity *corner) const;
 

@@ -5,10 +5,10 @@
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::detail::Framing;
 
 Corner::Corner(vec<bool, 3> position) :
@@ -37,7 +37,7 @@ void Corner::SetIsHighlighted(bool isHighlighted)
 	UpdateMaterial();
 }
 
-void Corner::HandleThemeChanged()
+void Corner::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateModel();
 }
@@ -120,8 +120,12 @@ void Corner::UpdateParts()
 
 void Corner::UpdateMaterial()
 {
+	const auto &style = GetEffectiveStyle();
+	
+	// TODO: Use Pseudotags instead.
+	
 	if (mIsHighlightedSpecified or (mMode == Mode::Solid and GetIsBeingTouched()))
-		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Highlighted));
+		mCube->SetMaterial(GetTheme()->GetMaterial(Xr::detail::Material::Highlighted));
 	else
-		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Regular));
+		mCube->SetMaterial(style.Boxing.FrameMaterial);
 }

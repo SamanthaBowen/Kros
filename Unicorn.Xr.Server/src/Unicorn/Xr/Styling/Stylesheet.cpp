@@ -286,6 +286,8 @@ namespace
 
 shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 {
+	constexpr auto tinyLen = (1/64.0)*cm;
+	
 	return
 		make_shared<Stylesheet>
 		(
@@ -315,9 +317,9 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						},
 						BoxingStyleSpec
 						{
-							BoxThickness { { 0.0625*cm, 0.0625*cm }, { 0.0625*cm, 0.0625*cm }, { 0*cm, 0*cm } },	// Margin
-							BoxThickness { 0*cm },																	// Padding
-							MaterialSpec::Background																// Frame Material
+							BoxThickness { { tinyLen, tinyLen }, { tinyLen, tinyLen }, { tinyLen, 0*cm } },	// Margin
+							BoxThickness { 0*cm },															// Padding
+							MaterialSpec::Background														// Frame Material
 						},
 						TextStyleSpec
 						{
@@ -332,8 +334,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						BoxingStyleSpec
 						{
-							BoxThicknessSpec::Unspecified,													// Margin
-							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
+							BoxThicknessSpec::Unspecified,												// Margin
+							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
 						}
 					}
 				)
@@ -345,8 +347,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						BoxingStyleSpec
 						{
-							BoxThicknessSpec::Unspecified,													// Margin
-							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
+							BoxThicknessSpec::Unspecified,												// Margin
+							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
 						}
 					}
 				)
@@ -358,8 +360,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						BoxingStyleSpec
 						{
-							BoxThicknessSpec::Unspecified,													// Margin
-							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
+							BoxThicknessSpec::Unspecified,												// Margin
+							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
 						}
 					}
 				)
@@ -370,8 +372,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						BoxingStyleSpec
 						{
-							BoxThicknessSpec::Unspecified,													// Margin
-							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
+							BoxThicknessSpec::Unspecified,												// Margin
+							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
 						}
 					}
 				)
@@ -383,8 +385,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						BoxingStyleSpec
 						{
-							BoxThicknessSpec::Unspecified,													// Margin
-							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
+							BoxThicknessSpec::Unspecified,												// Margin
+							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
 						}
 					}
 				)
@@ -395,8 +397,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						BoxingStyleSpec
 						{
-							BoxThicknessSpec::Unspecified,													// Margin
-							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
+							BoxThicknessSpec::Unspecified,												// Margin
+							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
 						}
 					}
 				)

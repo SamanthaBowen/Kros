@@ -21,6 +21,7 @@ namespace Unicorn::Xr::Widgets::Containers
 				Manual
 			};
 
+			FilledContainer();
 			FilledContainer(Utils::Text::utf8 name);
 			virtual ~FilledContainer();
 

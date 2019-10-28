@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Widgets_Section_hpp
 
 #include "Widget.hpp"
+#include "Containers/FilledContainer.hpp"
 
 namespace Unicorn::Xr::detail::Parts
 {
@@ -24,8 +25,9 @@ namespace Unicorn::Xr::Widgets
 			virtual ~Section();
 		protected:
 			Widget *mInnerWidget;
+			std::unique_ptr<Containers::FilledContainer> mContainer;
 			std::unique_ptr<Xr::detail::Parts::Plane> mBack;
-			boost::signals2::scoped_connection mInnerWidgetSizeConstraintsChangedConnection;
+			boost::signals2::scoped_connection mContainerSizeConstraintsChangedConnection;
 
 			virtual void HandleSizeChanged(const boost::qvm::vec<Geometry::Length, 3> &oldSize, const boost::qvm::vec<Geometry::Length, 3> &newSize) override;
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;

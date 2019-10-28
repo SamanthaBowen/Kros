@@ -77,22 +77,22 @@ namespace Unicorn::Xr::Styling
 	{
 		return
 			(PrimaryPrevious == rhs.PrimaryPrevious) and
-			(PrimaryPrevious == rhs.PrimaryNext) and
-			(PrimaryPrevious == rhs.SecondaryPrevious) and
-			(PrimaryPrevious == rhs.SecondaryNext) and
-			(PrimaryPrevious == rhs.Back) and
-			(PrimaryPrevious == rhs.Front);
+			(PrimaryNext == rhs.PrimaryNext) and
+			(SecondaryPrevious == rhs.SecondaryPrevious) and
+			(SecondaryNext == rhs.SecondaryNext) and
+			(Back == rhs.Back) and
+			(Front == rhs.Front);
 	}
 	
 	inline constexpr bool LogicalBoxThickness::operator !=(const LogicalBoxThickness &rhs) const
 	{
 		return
 			(PrimaryPrevious != rhs.PrimaryPrevious) or
-			(PrimaryPrevious != rhs.PrimaryNext) or
-			(PrimaryPrevious != rhs.SecondaryPrevious) or
-			(PrimaryPrevious != rhs.SecondaryNext) or
-			(PrimaryPrevious != rhs.Back) or
-			(PrimaryPrevious != rhs.Front);
+			(PrimaryNext != rhs.PrimaryNext) or
+			(SecondaryPrevious != rhs.SecondaryPrevious) or
+			(SecondaryNext != rhs.SecondaryNext) or
+			(Back != rhs.Back) or
+			(Front != rhs.Front);
 	}
 	
 	inline BoxThickness LogicalBoxThickness::Compute(const Flow &flow) const
@@ -106,8 +106,8 @@ namespace Unicorn::Xr::Styling
 				flow.GetPrimaryAxis()(result.Values).second = PrimaryPrevious;
 				break;
 			case LinearDirection::Positive:
-				flow.GetPrimaryAxis()(result.Values).first = SecondaryPrevious;
-				flow.GetPrimaryAxis()(result.Values).second = SecondaryNext;
+				flow.GetPrimaryAxis()(result.Values).first = PrimaryPrevious;
+				flow.GetPrimaryAxis()(result.Values).second = PrimaryNext;
 				break;
 		}
 		

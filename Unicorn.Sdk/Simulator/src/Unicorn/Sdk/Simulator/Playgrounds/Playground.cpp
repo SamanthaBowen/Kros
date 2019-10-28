@@ -208,7 +208,20 @@ namespace
 		);
 		
 		{
-			auto titleSection = make_unique<Section>(unique_ptr<Widget>(make_unique<Label>("l", title)));
+			auto titleLabel = make_unique<Label>("Window Title Label", title);
+			titleLabel->SetSpecifiedStyle
+			(
+				StyleBlock
+				{
+					BoxingStyleSpec
+					{
+						BoxThicknessSpec::Unspecified,											// Margin
+						LogicalBoxThickness { { 2*cm, 2*cm }, { 1*cm, 1*cm }, { 0*cm, 0*cm } },	// Padding
+					}
+				}
+			);
+			
+			auto titleSection = make_unique<Section>("Window Title Section", unique_ptr<Widget>(move(titleLabel)));
 			titleSection->SetSpecifiedStyle
 			(
 				StyleSpec
@@ -228,7 +241,7 @@ namespace
 				BoxingStyleSpec
 				{
 					BoxThicknessSpec::Unspecified,													// Margin
-					LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { 0.0625*cm, 0*cm } },	// Padding
+					LogicalBoxThickness { { 2*cm, 2*cm }, { 0*cm, 2*cm }, { (1/64.0)*cm, 0*cm } },	// Padding
 				}
 			}
 		);

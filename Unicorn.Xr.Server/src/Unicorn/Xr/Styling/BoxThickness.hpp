@@ -101,9 +101,9 @@ namespace Unicorn::Xr::Styling
 	{
 		return
 			{
-				X(Values).first - X(Values).second,
-				Y(Values).first - Y(Values).second,
-				Z(Values).first - Z(Values).second
+				(X(Values).first - X(Values).second)/2,
+				(Y(Values).first - Y(Values).second)/2,
+				(Z(Values).first - Z(Values).second)/2
 			};
 	}
 	

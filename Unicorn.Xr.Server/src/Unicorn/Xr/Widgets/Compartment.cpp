@@ -108,7 +108,8 @@ Widget *Compartment::GetInnerWidget() const
 
 void Compartment::SetFrameIsVisible(bool frameIsVisible)
 {
-	mFrame->SetSpecifiedVisible(mAllowUserMovement);
+	mFrame->SetSpecifiedVisible(frameIsVisible);
+	UpdateMarginAndPadding();
 }
 
 bool Compartment::GetAllowUserMovement() const

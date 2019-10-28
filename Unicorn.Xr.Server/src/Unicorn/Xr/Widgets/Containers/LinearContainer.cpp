@@ -894,7 +894,10 @@ void LinearContainer::UpdateWidgetSize(Widget *widget)
 
 	const auto alongAxis = GetEffectiveDirection().Axis;
 	const auto alongFactor = alongAxis.GetPositiveUnitVec();
-	const auto acrossFactor = vec<double, 3>{ 1, 1, 1 } - alongFactor;
+	
+	// HACK: Z/Tertiary should have a separate AcrossSizeMode field, until then, we hardcode it as same as preferred.
+	//const auto acrossFactor = vec<double, 3>{ 1, 1, 1 } - alongFactor;
+	const auto acrossFactor = vec<double, 3>{ 1, 1, 0 } - XY0(alongFactor);
 
 	switch (widgetInfo.AcrossSizeMode)
 	{
@@ -909,6 +912,10 @@ void LinearContainer::UpdateWidgetSize(Widget *widget)
 			widgetSize += cwise_product(acrossFactor, GetArrangementSize(widget));
 			break;
 	}
+	
+	// HACK: Z/Tertiary should have a separate AcrossSizeMode field, until then, we hardcode it as same as preferred.
+	if (alongAxis != Axis::Z)
+		widgetSize += _00Z(GetPreferredArrangementSize(widget));
 
 	switch (widgetInfo.AlongSizeMode)
 	{

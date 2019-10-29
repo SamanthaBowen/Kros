@@ -15,6 +15,8 @@ Style StyleBlock::Compute(optional<reference_wrapper<const Style>> parent) const
 			colorStyle,
 			modelStyle,
 			flowStyle,
-			Boxing.Compute(colorStyle, modelStyle, flowStyle.GetPreferredFlow(), parent ? parent->get().Boxing : optional<const BoxingStyle>(nullopt))
+			Boxing.Compute(colorStyle, modelStyle, flowStyle.GetPreferredFlow(), parent ? parent->get().Boxing : optional<const BoxingStyle>(nullopt)),
+			Texts.Compute(parent ? parent->get().Texts : optional<const TextStyle>(nullopt)),
+			Buttons.Compute(colorStyle, parent ? parent->get().Buttons : optional<const ButtonStyle>(nullopt))
 		};
 }

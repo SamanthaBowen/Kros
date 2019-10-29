@@ -196,7 +196,7 @@ namespace Unicorn::Xr::Styling
 		return
 			TextStyle
 			{
-				FontSize.Compute(std::optional<Geometry::Length>(std::nullopt))
+				FontSize.Compute(parent ? parent->get().FontSize : std::optional<Geometry::Length>(std::nullopt))
 			};
 	}
 }

@@ -374,10 +374,11 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	player->SetPlaylist(playlist);
 
-	auto mediaPlayerPanel = make_shared<MediaPlayer::PlayerPanel>();
-	superspace->AddWidget(mediaPlayerPanel);
-	mediaPlayerPanel->SetPose({ 0.4*m, 0.3*m, -0.5*m }, roty_quat(-quarter_tau*(0.75)));
+	auto mediaPlayerPanel = make_unique<MediaPlayer::PlayerPanel>();
 	mediaPlayerPanel->SetValue(player);
+	auto mediaPlayerWindow = MakeSharedWindow("Multimedia Player", move(mediaPlayerPanel));
+	superspace->AddWidget(mediaPlayerWindow);
+	mediaPlayerWindow->SetPose({ 0.4*m, 0.3*m, -0.5*m }, roty_quat(-quarter_tau*(0.75)));
 
 	// TODO: Test PictureView since shaders will probably be broken. PictureView material should not be lit and not receive shadows. It's probably okay if it *casts* shadows.
 	/*

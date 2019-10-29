@@ -16,6 +16,9 @@ namespace Unicorn::Xr::Styling
 		// General
 		UserArrangeable,
 		
+		// Gestures
+		Grabbed,
+		
 		// Widgets with Direction
 		DirectionHorizontal,
 		DirectionVertical,
@@ -27,6 +30,10 @@ namespace Unicorn::Xr::Styling
 		{
 			case StylePseudoTag::UserArrangeable:
 				return "userarrangeable";
+			
+			case StylePseudoTag::Grabbed:
+				return "grabbed";
+			
 			case StylePseudoTag::DirectionHorizontal:
 				return "direction-horizontal";
 			case StylePseudoTag::DirectionVertical:

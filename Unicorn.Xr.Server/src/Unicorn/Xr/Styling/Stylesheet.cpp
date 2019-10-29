@@ -248,7 +248,9 @@ namespace
 			};
 	}
 	
-	constexpr auto BackgroundColor =	Colora { 0.9,	0.9,	0.9,	1.0 };
+	constexpr double TranslucentAlpha = 0.25;
+	constexpr auto BackgroundTranslucentColorRef =	ColoraSpecReferenceComputation(ColoraSpecReference::Background, 1.0, TranslucentAlpha);
+	constexpr auto BackgroundColor =		Colora { 0.9,	0.9,	0.9,	1.0 };
 	
 	constexpr auto FramePhongMaterial =
 		PhongMaterialSpec
@@ -268,6 +270,16 @@ namespace
 			ColoraSpecReferenceComputation(ColoraSpecReference::Background, 0.5),	// Diffuse Color
 			Colora(1, 1, 1, 1),														// Specular Color
 			64.0																	// Specular Shininess
+		);
+	
+	constexpr auto BackgroundTranslucentPhongMaterial =
+		PhongMaterialSpec
+		(
+			Colora(0, 0, 0, TranslucentAlpha),									// Emmissive Color
+			ColoraSpecReferenceComputation(BackgroundTranslucentColorRef, 1.0),	// Ambient Color
+			ColoraSpecReferenceComputation(BackgroundTranslucentColorRef, 0.5),	// Diffuse Color
+			Colora(1, 1, 1, 0.0),												// Specular Color
+			64.0																// Specular Shininess
 		);
 	
 	constexpr auto BackgroundSolidMaterial =
@@ -324,6 +336,10 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						TextStyleSpec
 						{
 							1.75*cm	// Font Size
+						},
+						ButtonStyleSpec
+						{
+							BackgroundTranslucentPhongMaterial	// Slot Material
 						}
 					}
 				)

@@ -6,6 +6,7 @@
 #include "Groups/FlowStyleSpec.hpp"
 #include "Groups/BoxingStyle.hpp"
 #include "Groups/TextStyle.hpp"
+#include "Groups/ButtonStyle.hpp"
 
 namespace Unicorn::Xr::Styling
 {
@@ -16,7 +17,16 @@ namespace Unicorn::Xr::Styling
 		FlowStyle Flows;
 		BoxingStyle Boxing;
 		TextStyle Texts;
+		ButtonStyle Buttons;
+		
+		Style() = default;
+		Style(const ColorStyle &colors, const ModelStyle &model, const FlowStyle &flows, const BoxingStyle &boxing, const TextStyle &texts, const ButtonStyle &buttons);
 	};
+	
+	inline Style::Style(const ColorStyle &colors, const ModelStyle &model, const FlowStyle &flows, const BoxingStyle &boxing, const TextStyle &texts, const ButtonStyle &buttons) :
+		Colors(colors), Model(model), Flows(flows), Boxing(boxing), Texts(texts), Buttons(buttons)
+	{
+	}
 	
 	struct StyleBlock
 	{
@@ -25,6 +35,7 @@ namespace Unicorn::Xr::Styling
 		FlowStyleSpec Flows;
 		BoxingStyleSpec Boxing;
 		TextStyleSpec Texts;
+		ButtonStyleSpec Buttons;
 		
 		StyleBlock();
 		StyleBlock(const ColorStyleSpec &colors);
@@ -43,7 +54,8 @@ namespace Unicorn::Xr::Styling
 			const ModelStyleSpec &model,
 			const FlowStyleSpec &flows,
 			const BoxingStyleSpec &boxing,
-			const TextStyleSpec &texts
+			const TextStyleSpec &texts,
+			const ButtonStyleSpec &buttons
 		);
 		
 		explicit operator Style() const;
@@ -94,13 +106,15 @@ namespace Unicorn::Xr::Styling
 		const ModelStyleSpec &model,
 		const FlowStyleSpec &flows,
 		const BoxingStyleSpec &boxing,
-		const TextStyleSpec &texts
+		const TextStyleSpec &texts,
+		const ButtonStyleSpec &buttons
 	) :
 		Colors(colors),
 		Model(model),
 		Flows(flows),
 		Boxing(boxing),
-		Texts(texts)
+		Texts(texts),
+		Buttons(buttons)
 	{
 	}
 	
@@ -116,7 +130,8 @@ namespace Unicorn::Xr::Styling
 			Model.GetIsDefault() and
 			Flows.GetIsDefault() and
 			Boxing.GetIsDefault() and
-			Texts.GetIsDefault();
+			Texts.GetIsDefault() and
+			Buttons.GetIsDefault();
 	}
 	
 	inline bool StyleBlock::GetIsFullySpecified() const
@@ -126,7 +141,8 @@ namespace Unicorn::Xr::Styling
 			Model.GetIsFullySpecified() and
 			Flows.GetIsFullySpecified() and
 			Boxing.GetIsFullySpecified() and
-			Texts.GetIsFullySpecified();
+			Texts.GetIsFullySpecified() and
+			Buttons.GetIsDefault();
 	}
 	
 	/* TODO: 
@@ -137,7 +153,8 @@ namespace Unicorn::Xr::Styling
 			(Model == rhs.Model) and
 			(Flows == rhs.Flows) and
 			(Boxing == rhs.Boxing) and
-			(Texts == rhs.Texts);
+			(Texts == rhs.Texts) and
+			(Buttons == rhs.Buttons);
 	}
 	
 	inline bool StyleBlock::operator !=(const StyleBlock &rhs) const
@@ -155,7 +172,8 @@ namespace Unicorn::Xr::Styling
 				Model.Cascade(upper.Model),
 				Flows.Cascade(upper.Flows),
 				Boxing.Cascade(upper.Boxing),
-				Texts.Cascade(upper.Texts)
+				Texts.Cascade(upper.Texts),
+				Buttons.Cascade(upper.Buttons)
 			};
 	}
 }

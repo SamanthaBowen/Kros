@@ -19,7 +19,6 @@ using namespace boost::units;
 using namespace Unicorn::Utils;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
@@ -149,6 +148,14 @@ void ButtonBase::SetMaxMaxTravel(Length maxMaxTravel)
 void ButtonBase::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateSizeConstraints();
+	
+	const auto slotMaterial = newStyle.Buttons.SlotMaterial;
+	
+	mPlaneTop->SetMaterial(slotMaterial);
+	mPlaneLeft->SetMaterial(slotMaterial);
+	mPlaneRight->SetMaterial(slotMaterial);
+	mPlaneBottom->SetMaterial(slotMaterial);
+	mPlaneBack->SetMaterial(slotMaterial);
 }
 
 void ButtonBase::HandleTravelRatioChanged(double oldTravelRatio, double newTravelRatio)
@@ -172,14 +179,6 @@ void ButtonBase::HandleThemeChanged()
 {
 	UpdateParts(true);
 	UpdateSizeConstraints();
-	
-	const auto slotMaterial = GetTheme()->GetMaterial(Xr::detail::Material::Translucent);
-	
-	mPlaneTop->SetMaterial(slotMaterial);
-	mPlaneLeft->SetMaterial(slotMaterial);
-	mPlaneRight->SetMaterial(slotMaterial);
-	mPlaneBottom->SetMaterial(slotMaterial);
-	mPlaneBack->SetMaterial(slotMaterial);
 }
 
 void ButtonBase::HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose)

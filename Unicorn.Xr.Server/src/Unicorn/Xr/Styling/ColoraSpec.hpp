@@ -31,7 +31,10 @@ namespace Unicorn::Xr::Styling
 			
 			constexpr ColoraSpecReferenceComputation(ColoraSpecReference reference);
 			explicit constexpr ColoraSpecReferenceComputation(ColoraSpecReference reference, double multiplier);
-			explicit constexpr ColoraSpecReferenceComputation(ColoraSpecReference reference, double colorMultiplier, double alphaMultipler);
+			explicit constexpr ColoraSpecReferenceComputation(ColoraSpecReference reference, double colorMultiplier, double alphaMultiplier);
+			
+			explicit constexpr ColoraSpecReferenceComputation(ColoraSpecReferenceComputation base, double multiplier);
+			explicit constexpr ColoraSpecReferenceComputation(ColoraSpecReferenceComputation base, double colorMultiplier, double alphaMultiplier);
 			
 			constexpr bool operator ==(const ColoraSpecReferenceComputation &rhs) const;
 			constexpr bool operator !=(const ColoraSpecReferenceComputation &rhs) const;
@@ -95,10 +98,25 @@ namespace Unicorn::Xr::Styling
 	{
 	}
 	
-	inline constexpr ColoraSpecReferenceComputation::ColoraSpecReferenceComputation(ColoraSpecReference reference, double colorMultiplier, double alphaMultipler) :
+	inline constexpr ColoraSpecReferenceComputation::ColoraSpecReferenceComputation(ColoraSpecReference reference, double colorMultiplier, double alphaMultiplier) :
 		mReference(reference),
 		mColorMultiplier(colorMultiplier),
-		mAlphaMultiplier(alphaMultipler)
+		mAlphaMultiplier(alphaMultiplier)
+	{
+	}
+	
+	inline constexpr ColoraSpecReferenceComputation::ColoraSpecReferenceComputation(ColoraSpecReferenceComputation base, double multiplier) :
+		ColoraSpecReferenceComputation(base, multiplier, multiplier)
+	{
+	}
+	
+	inline constexpr ColoraSpecReferenceComputation::ColoraSpecReferenceComputation(ColoraSpecReferenceComputation base, double colorMultiplier, double alphaMultiplier) :
+		ColoraSpecReferenceComputation
+		(
+			base.mReference,
+			base.mColorMultiplier * colorMultiplier,
+			base.mAlphaMultiplier * alphaMultiplier
+		)
 	{
 	}
 	

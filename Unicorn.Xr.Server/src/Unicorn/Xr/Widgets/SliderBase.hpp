@@ -10,8 +10,8 @@
 #include "Unicorn/Xr/Styling/DirectionSpec.hpp"
 
 #include "Widget.hpp"
-#include "detail/SliderEndHandle.hpp"
-#include "detail/SliderMidHandle.hpp"
+#include "SliderHandle.hpp"
+#include "SliderFilling.hpp"
 #include "detail/SliderTrackSegment.hpp"
 #include "detail/SliderTrackTick.hpp"
 
@@ -26,8 +26,8 @@ namespace Unicorn::Xr::Widgets
 	class SliderBase :
 		public Widget
 	{
-		friend class Features::RangeSlider;
-		friend class Features::ScalarSlider;
+		friend Features::RangeSlider;
+		friend Features::ScalarSlider;
 
 		public:
 			SliderBase(Styling::DirectionSpec direction);
@@ -74,12 +74,12 @@ namespace Unicorn::Xr::Widgets
 			std::shared_ptr<Sources::Source<bool>> GetSnapsToTicksSource() const;
 			void SetSnapsToTicksSource(const std::shared_ptr<Sources::Source<bool>> &snapsToTicksSource);
 
-			detail::SliderEndHandle *CreateEndHandle
+			SliderHandle *CreateHandle
 			(
 				std::shared_ptr<Sources::Source<double>> valueSource,
 				std::shared_ptr<Sources::Source<std::pair<double, double>>> boundsSource
 			);
-			detail::SliderMidHandle *CreateMidHandle
+			SliderFilling *CreateFilling
 			(
 				std::shared_ptr<Sources::Source<std::pair<double, double>>> valueSource,
 				std::shared_ptr<Sources::Source<std::pair<double, double>>> boundsSource
@@ -132,8 +132,8 @@ namespace Unicorn::Xr::Widgets
 			Sources::WrapperSource<double> mMaximumSource;
 			Sources::WrapperSource<bool> mSnapsToTicksSource;
 
-			std::vector<std::unique_ptr<detail::SliderEndHandle>> mEndHandles;
-			std::vector<std::unique_ptr<detail::SliderMidHandle>> mMidHandles;
+			std::vector<std::unique_ptr<SliderHandle>> mHandles;
+			std::vector<std::unique_ptr<SliderFilling>> mFillings;
 			std::unique_ptr<Xr::detail::Parts::Plane> mTrackStart;
 			std::unique_ptr<Xr::detail::Parts::Plane> mTrackEnd;
 			std::vector<std::unique_ptr<detail::SliderTrackSegment>> mTrackSegments;
@@ -152,25 +152,25 @@ namespace Unicorn::Xr::Widgets
 			virtual void HandleThemeChanged() override;
 
 			// Values Changed
-			void HandleEndHandleValueChanged
+			void HandleHandleValueChanged
 			(
-				detail::SliderEndHandle *handle,
+				SliderHandle *handle,
 				std::optional<double> oldValue, std::optional<double> newValue
 			);
-			void HandleMidHandleValueChanged
+			void HandleFillingValueChanged
 			(
-				detail::SliderMidHandle *handle,
+				SliderFilling *filling,
 				std::optional<std::pair<double, double>> oldValue, std::optional<std::pair<double, double>> newValue
 			);
-			void HandleEndHandleBoundsChanged
+			void HandleHandleBoundsChanged
 			(
-				detail::SliderEndHandle *handle,
+				SliderHandle *handle,
 				std::optional<std::pair<double, double>> oldValue,
 				std::optional<std::pair<double, double>> newValue
 			);
-			void HandleMidHandleBoundsChanged
+			void HandleFillingBoundsChanged
 			(
-				detail::SliderMidHandle *handle,
+				SliderFilling *filling,
 				std::optional<std::pair<double, double>> oldValue,
 				std::optional<std::pair<double, double>> newValue
 			);
@@ -178,19 +178,19 @@ namespace Unicorn::Xr::Widgets
 			void HandleSnapsToTicksChanged();
 
 			// Parts Events
-			void HandleEndHandleMoved
+			void HandleHandleMoved
 			(
-				detail::SliderEndHandle *handle,
+				SliderHandle *handle,
 				const Pose &oldPose, const Pose &newPose
 			);
-			void HandleEndHandleReleased(detail::SliderEndHandle *handle);
-			void HandleMidHandleMoved
+			void HandleHandleReleased(SliderHandle *handle);
+			void HandleFillingMoved
 			(
-				detail::SliderMidHandle *handle,
+				SliderFilling *filling,
 				const Pose &oldPose, const Pose &newPose
 			);
-			// TODO: HandleHandleResized for SliderMidHandle
-			void HandleMidHandleReleased(detail::SliderMidHandle *handle);
+			// TODO: HandleFillingResized for SliderFiling
+			void HandleFillingReleased(SliderFilling *filling);
 			// TODO: void HandleTickPoked(detail::SliderTrackTick *tick, const std::shared_ptr<Gestures::Poke> &poke);
 			// TODO: void HandleSegmentPoked(detail::SliderTrackSegment *segment, const std::shared_ptr<Gestures::Poke> &poke);
 
@@ -200,8 +200,8 @@ namespace Unicorn::Xr::Widgets
 			void UpdateEffectiveDirection();
 			void UpdateThicknesses();
 			void UpdateTrackArrangement();
-			void UpdateHandleArrangement(detail::SliderEndHandle *handle);
-			void UpdateHandleArrangement(detail::SliderMidHandle *handle);
+			void UpdateHandleArrangement(SliderHandle *handle);
+			void UpdateFillingArrangement(SliderFilling *filling);
 	};
 
 	inline Sources::WrapperSource<double> *SliderBase::GetMinimumWrapperSource()

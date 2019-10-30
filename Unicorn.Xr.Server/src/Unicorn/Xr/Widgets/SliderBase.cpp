@@ -12,7 +12,6 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
@@ -187,42 +186,42 @@ void SliderBase::SetSnapsToTicksSource(const std::shared_ptr<Source<bool>> &snap
 	mSnapsToTicksSource.SetInnerSource(snapsToTicksSource);
 }
 
-SliderEndHandle *SliderBase::CreateEndHandle
+SliderHandle *SliderBase::CreateHandle
 (
 	shared_ptr<Source<double>> valueSource,
 	shared_ptr<Source<pair<double, double>>> boundsSource
 )
 {
-	auto handleUptr = AddChildUnowned(make_unique<SliderEndHandle>(move(valueSource), move(boundsSource)));
-	const auto handle = handleUptr.get();
+	auto controlUptr = AddChildUnowned(unique_ptr<SliderHandle>(new SliderHandle(move(valueSource), move(boundsSource))));
+	const auto control = controlUptr.get();
 
-	mEndHandles.push_back(move(handleUptr));
+	mHandles.push_back(move(controlUptr));
 
-	handle->SetAxis(GetEffectiveDirection().Axis);
-	handle->AddPoseChangedHandler(bind(&SliderBase::HandleEndHandleMoved, this, handle, _1, _2));
-	handle->mWrapperSource.AddValueChangedHandler(bind(&SliderBase::HandleEndHandleValueChanged, this, handle, _1, _2));
-	handle->mGrabDetached.connect(bind(&SliderBase::HandleEndHandleReleased, this, handle));
+	control->SetAxis(GetEffectiveDirection().Axis);
+	control->AddPoseChangedHandler(bind(&SliderBase::HandleHandleMoved, this, control, _1, _2));
+	control->mWrapperSource.AddValueChangedHandler(bind(&SliderBase::HandleHandleValueChanged, this, control, _1, _2));
+	control->mGrabDetached.connect(bind(&SliderBase::HandleHandleReleased, this, control));
 
-	return handle;
+	return control;
 }
 
-SliderMidHandle *SliderBase::CreateMidHandle
+SliderFilling *SliderBase::CreateFilling
 (
 	shared_ptr<Source<pair<double, double>>> valueSource,
 	shared_ptr<Source<pair<double, double>>> boundsSource
 )
 {
-	auto handleUptr = AddChildUnowned(make_unique<SliderMidHandle>(move(valueSource), move(boundsSource)));
-	const auto handle = handleUptr.get();
+	auto controlUptr = AddChildUnowned(unique_ptr<SliderFilling>(new SliderFilling(move(valueSource), move(boundsSource))));
+	const auto control = controlUptr.get();
 
-	mMidHandles.push_back(move(handleUptr));
+	mFillings.push_back(move(controlUptr));
 
-	handle->SetAxis(GetEffectiveDirection().Axis);
-	handle->AddPoseChangedHandler(bind(&SliderBase::HandleMidHandleMoved, this, handle, _1, _2));
-	handle->mWrapperSource.AddValueChangedHandler(bind(&SliderBase::HandleMidHandleValueChanged, this, handle, _1, _2));
-	handle->mGrabDetached.connect(bind(&SliderBase::HandleMidHandleReleased, this, handle));
+	control->SetAxis(GetEffectiveDirection().Axis);
+	control->AddPoseChangedHandler(bind(&SliderBase::HandleFillingMoved, this, control, _1, _2));
+	control->mWrapperSource.AddValueChangedHandler(bind(&SliderBase::HandleFillingValueChanged, this, control, _1, _2));
+	control->mGrabDetached.connect(bind(&SliderBase::HandleFillingReleased, this, control));
 
-	return handle;
+	return control;
 }
 
 Length SliderBase::MapValueToPa(double value) const
@@ -310,14 +309,24 @@ void SliderBase::HandleThemeChanged()
 	mTrackEnd->SetMaterial(translucentMaterial);
 }
 
-void SliderBase::HandleEndHandleValueChanged(SliderEndHandle *handle, optional<double> oldValue, optional<double> newValue)
+void SliderBase::HandleHandleValueChanged(SliderHandle *handle, optional<double> oldValue, optional<double> newValue)
 {
 	UpdateHandleArrangement(handle);
 }
 
-void SliderBase::HandleMidHandleValueChanged
+void SliderBase::HandleFillingValueChanged
 (
-	SliderMidHandle *handle,
+	SliderFilling *filling,
+	optional<pair<double, double>> oldValue,
+	optional<pair<double, double>> newValue
+)
+{
+	UpdateFillingArrangement(filling);
+}
+
+void SliderBase::HandleHandleBoundsChanged
+(
+	SliderHandle *handle,
 	optional<pair<double, double>> oldValue,
 	optional<pair<double, double>> newValue
 )
@@ -325,24 +334,14 @@ void SliderBase::HandleMidHandleValueChanged
 	UpdateHandleArrangement(handle);
 }
 
-void SliderBase::HandleEndHandleBoundsChanged
+void SliderBase::HandleFillingBoundsChanged
 (
-	SliderEndHandle *handle,
+	SliderFilling *filling,
 	optional<pair<double, double>> oldValue,
 	optional<pair<double, double>> newValue
 )
 {
-	UpdateHandleArrangement(handle);
-}
-
-void SliderBase::HandleMidHandleBoundsChanged
-(
-	SliderMidHandle *handle,
-	optional<pair<double, double>> oldValue,
-	optional<pair<double, double>> newValue
-)
-{
-	UpdateHandleArrangement(handle);
+	UpdateFillingArrangement(filling);
 }
 
 void SliderBase::HandleMinOrMaxChanged()
@@ -356,15 +355,15 @@ void SliderBase::HandleSnapsToTicksChanged()
 
 	if (GetSnapsToTicks())
 	{
-		for (const auto &handle : mEndHandles)
-			handle->SetValue(SnapValueToNearestTick(handle->GetValue()));
+		for (const auto &control : mHandles)
+			control->SetValue(SnapValueToNearestTick(control->GetValue()));
 
-		for (const auto &handle : mMidHandles)
-			handle->SetValue(SnapValueToNearestTick(handle->GetValue()));
+		for (const auto &control : mFillings)
+			control->SetValue(SnapValueToNearestTick(control->GetValue()));
 	}
 }
 
-void SliderBase::HandleEndHandleMoved(SliderEndHandle *handle, const Pose &oldPose, const Pose &newPose)
+void SliderBase::HandleHandleMoved(SliderHandle *handle, const Pose &oldPose, const Pose &newPose)
 {
 	const auto alongAxis = GetEffectiveDirection().Axis;
 	
@@ -381,7 +380,7 @@ void SliderBase::HandleEndHandleMoved(SliderEndHandle *handle, const Pose &oldPo
 	}
 }
 
-void SliderBase::HandleEndHandleReleased(SliderEndHandle *handle)
+void SliderBase::HandleHandleReleased(SliderHandle *handle)
 {
 	if (GetSnapsToTicks())
 	{
@@ -391,35 +390,35 @@ void SliderBase::HandleEndHandleReleased(SliderEndHandle *handle)
 	}
 }
 
-void SliderBase::HandleMidHandleMoved(SliderMidHandle *handle, const Pose &oldPose, const Pose &newPose)
+void SliderBase::HandleFillingMoved(SliderFilling *filling, const Pose &oldPose, const Pose &newPose)
 {
 	const auto alongAxis = GetEffectiveDirection().Axis;
 	
-	if (handle->GetIsGrabbed() && (oldPose != newPose))
+	if (filling->GetIsGrabbed() && (oldPose != newPose))
 	{
 		auto minPa = alongAxis(mTrackTickStart->GetPosition());
 		auto rangePa = alongAxis(mTrackTickEnd->GetPosition()) - minPa;
 		const double minVal = GetMinimum();
 		const double maxVal = GetMaximum();
 
-		const double lowerRatio = (alongAxis(handle->GetPosition() - handle->GetSize()/2) - minPa)/rangePa;
-		const double upperRatio = (alongAxis(handle->GetPosition() + handle->GetSize()/2) - minPa)/rangePa;
+		const double lowerRatio = (alongAxis(filling->GetPosition() - filling->GetSize()/2) - minPa)/rangePa;
+		const double upperRatio = (alongAxis(filling->GetPosition() + filling->GetSize()/2) - minPa)/rangePa;
 
 		double lowerValue = lowerRatio * (maxVal - minVal) + minVal;
 		double upperValue = upperRatio * (maxVal - minVal) + minVal;
 
 		// TODO: Should SnapValueToNearestTick snap regardless of SnapsToTicks's current value?
-		handle->SetValue(SnapValueToNearestTick({lowerValue, upperValue}));
+		filling->SetValue(SnapValueToNearestTick({lowerValue, upperValue}));
 	}
 }
 
-void SliderBase::HandleMidHandleReleased(SliderMidHandle *handle)
+void SliderBase::HandleFillingReleased(SliderFilling *filling)
 {
 	if (GetSnapsToTicks())
 	{
-		handle->SetValue(SnapValueToNearestTick(handle->GetValue()));
+		filling->SetValue(SnapValueToNearestTick(filling->GetValue()));
 
-		UpdateHandleArrangement(handle);
+		UpdateFillingArrangement(filling);
 	}
 }
 
@@ -514,11 +513,11 @@ void SliderBase::UpdateEffectiveDirection()
 {
 	const auto alongAxis = GetEffectiveDirection().Axis;
 
-	for (const auto &handle : mEndHandles)
-		handle->SetAxis(alongAxis);
+	for (const auto &control : mHandles)
+		control->SetAxis(alongAxis);
 
-	for (const auto &handle : mMidHandles)
-		handle->SetAxis(alongAxis);
+	for (const auto &control : mFillings)
+		control->SetAxis(alongAxis);
 
 	for (const auto &segment : mTrackSegments)
 		segment->SetAxis(alongAxis);
@@ -627,7 +626,7 @@ void SliderBase::UpdateTrackArrangement()
 	mTrackTickEnd->SetWidth(tickWidth);
 	mTrackTickEnd->SetPosition(mTrackEnd->GetPosition() - cwise_product(alongVec, mTrackTickEnd->GetSize()/2));
 
-	for (const auto &handle : mEndHandles)
+	for (const auto &handle : mHandles)
 	{
 		handle->SetMinPa(min(alongAxis(mTrackTickStart->GetPosition()), alongAxis(mTrackTickEnd->GetPosition())));
 		handle->SetMaxPa(max(alongAxis(mTrackTickStart->GetPosition()), alongAxis(mTrackTickEnd->GetPosition())));
@@ -655,14 +654,14 @@ void SliderBase::UpdateTrackArrangement()
 	mTrackSegments[segIndex]->SetLength(length);
 	mTrackSegments[segIndex]->SetPosition(segStart + length/2 * alongVec);
 
-	for (const auto &handle : mEndHandles)
-		UpdateHandleArrangement(handle.get());
+	for (const auto &control : mHandles)
+		UpdateHandleArrangement(control.get());
 
-	for (const auto &handle : mMidHandles)
-		UpdateHandleArrangement(handle.get());
+	for (const auto &control : mFillings)
+		UpdateFillingArrangement(control.get());
 }
 
-void SliderBase::UpdateHandleArrangement(SliderEndHandle *handle)
+void SliderBase::UpdateHandleArrangement(SliderHandle *handle)
 {
 	if (!handle->GetIsGrabbed())
 		handle->SetPosition(MapValueToPa(handle->GetValueNocrash()) * GetAlongAxisVec());
@@ -671,30 +670,30 @@ void SliderBase::UpdateHandleArrangement(SliderEndHandle *handle)
 	handle->SetMaxPa(MapValueToPa(handle->GetMaximumNocrash()));
 }
 
-void SliderBase::UpdateHandleArrangement(SliderMidHandle *handle)
+void SliderBase::UpdateFillingArrangement(SliderFilling *filling)
 {
 	const auto alongAxis = GetEffectiveDirection().Axis;
 	
-	const auto handleSizeHalf = handle->GetSize()/2;
+	const auto fillingSizeHalf = filling->GetSize()/2;
 
-	if (!handle->GetIsGrabbed())
+	if (!filling->GetIsGrabbed())
 	{
-		const auto value = handle->GetValueNocrash();
+		const auto value = filling->GetValueNocrash();
 
 		const auto lowerPa = MapValueToPa(value.first);
 		const auto upperPa = MapValueToPa(value.second);
 
 		const auto midPa = (lowerPa + upperPa)/2;
 
-		handle->SetPosition(midPa * GetAlongAxisVec());
-		handle->SetLength(abs(upperPa - lowerPa));
+		filling->SetPosition(midPa * GetAlongAxisVec());
+		filling->SetLength(abs(upperPa - lowerPa));
 	}
 
-	const auto minValPa = MapValueToPa(handle->GetMinimumNocrash());
-	const auto maxValPa = MapValueToPa(handle->GetMaximumNocrash());
+	const auto minValPa = MapValueToPa(filling->GetMinimumNocrash());
+	const auto maxValPa = MapValueToPa(filling->GetMaximumNocrash());
 
-	handle->SetMinPa(min(minValPa, maxValPa) + alongAxis(handleSizeHalf));
-	handle->SetMaxPa(max(minValPa, maxValPa) - alongAxis(handleSizeHalf));
+	filling->SetMinPa(min(minValPa, maxValPa) + alongAxis(fillingSizeHalf));
+	filling->SetMaxPa(max(minValPa, maxValPa) - alongAxis(fillingSizeHalf));
 }
 
 vec<double, 3> SliderBase::GetAlongAxisVec() const

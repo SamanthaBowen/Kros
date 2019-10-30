@@ -1,6 +1,6 @@
 #define BOOST_BIND_NO_PLACEHOLDERS
 
-#include "SliderEndHandle.hpp"
+#include "SliderHandle.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -8,28 +8,28 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Styling;
+using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::detail;
 
-SliderEndHandle::SliderEndHandle
+SliderHandle::SliderHandle
 (
 	shared_ptr<Source<double>> valueSource,
 	shared_ptr<Sources::Source<pair<double, double>>> boundsSource
 ) :
-	SliderHandle(move(boundsSource)),
+	SliderControl(move(boundsSource)),
 	mWrapperSource(move(valueSource))
 {
 }
 
-double SliderEndHandle::GetValue()
+double SliderHandle::GetValue()
 {
 	return mWrapperSource.GetValue();
 }
 
-double SliderEndHandle::GetValueNocrash()
+double SliderHandle::GetValueNocrash()
 {
 	if (auto value = mWrapperSource.TryGetValue())
 		return *value;
@@ -37,29 +37,28 @@ double SliderEndHandle::GetValueNocrash()
 		return 0;
 }
 
-void SliderEndHandle::SetValue(double value)
+void SliderHandle::SetValue(double value)
 {
 	mWrapperSource.SetValue(value);
 }
 
-void SliderEndHandle::HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle)
+#include <iostream>
+
+void SliderHandle::HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle)
 {
 	// Z-Axis Handles Depend on Flow
 	UpdateParts();
+	
+	cout << "CHANGED" << endl;
+	SetMaterial(newStyle.Model.Material);
 }
 
-void SliderEndHandle::HandleThemeChanged()
+void SliderHandle::HandleThemeChanged()
 {
 	UpdateParts();
-	
-	SetMaterials
-	(
-		GetTheme()->GetMaterial(Xr::detail::Material::Regular),
-		GetTheme()->GetMaterial(Xr::detail::Material::Highlighted)
-	);
 }
 
-void SliderEndHandle::UpdateParts()
+void SliderHandle::UpdateParts()
 {
 	auto &&theme = GetTheme();
 	const auto &flow = GetEffectiveFlow();

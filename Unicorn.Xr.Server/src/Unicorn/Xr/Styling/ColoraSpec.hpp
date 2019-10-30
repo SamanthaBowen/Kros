@@ -39,6 +39,8 @@ namespace Unicorn::Xr::Styling
 			constexpr bool operator ==(const ColoraSpecReferenceComputation &rhs) const;
 			constexpr bool operator !=(const ColoraSpecReferenceComputation &rhs) const;
 			
+			constexpr ColoraSpecReferenceComputation Blend(Aux::Graphics::Colors::Colora over) const;
+			
 			Aux::Graphics::Colors::Colora Compute
 			(
 				std::optional<std::reference_wrapper<const ColorStyle>> colorStyle,
@@ -48,6 +50,7 @@ namespace Unicorn::Xr::Styling
 			ColoraSpecReference mReference;
 			double mColorMultiplier;
 			double mAlphaMultiplier;
+			Aux::Graphics::Colors::Colora mBlendOver;
 	};
 	
 	class ColoraSpec
@@ -101,7 +104,8 @@ namespace Unicorn::Xr::Styling
 	inline constexpr ColoraSpecReferenceComputation::ColoraSpecReferenceComputation(ColoraSpecReference reference, double colorMultiplier, double alphaMultiplier) :
 		mReference(reference),
 		mColorMultiplier(colorMultiplier),
-		mAlphaMultiplier(alphaMultiplier)
+		mAlphaMultiplier(alphaMultiplier),
+		mBlendOver(0.0, 0.0, 0.0, 0.0)
 	{
 	}
 	
@@ -134,6 +138,14 @@ namespace Unicorn::Xr::Styling
 			(mReference != rhs.mReference) or
 			(mColorMultiplier != rhs.mColorMultiplier) or
 			(mAlphaMultiplier != rhs.mAlphaMultiplier);
+	}
+	
+	inline constexpr ColoraSpecReferenceComputation ColoraSpecReferenceComputation::Blend(Aux::Graphics::Colors::Colora over) const
+	{
+		ColoraSpecReferenceComputation result = *this;
+		
+		result.mBlendOver = result.mBlendOver.Blend(over);
+		return result;
 	}
 	
 	inline constexpr ColoraSpec::ColoraSpec() :

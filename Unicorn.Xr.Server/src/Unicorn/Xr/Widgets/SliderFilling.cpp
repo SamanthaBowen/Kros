@@ -1,6 +1,6 @@
 #define BOOST_BIND_NO_PLACEHOLDERS
 
-#include "SliderMidHandle.hpp"
+#include "SliderFilling.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -8,31 +8,31 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Styling;
+using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::detail;
 using namespace Unicorn::Xr::Styling;
 
-SliderMidHandle::SliderMidHandle
+SliderFilling::SliderFilling
 (
 	shared_ptr<Source<pair<double, double>>> valueSource,
 	shared_ptr<Source<pair<double, double>>> boundsSource
 ) :
-	SliderHandle(move(boundsSource)),
+	SliderControl(move(boundsSource)),
 	mWrapperSource(move(valueSource)),
 	mLength(0)
 {
 }
 
-pair<double, double> SliderMidHandle::GetValue()
+pair<double, double> SliderFilling::GetValue()
 {
 	return mWrapperSource.GetValue();
 }
 
-pair<double, double> SliderMidHandle::GetValueNocrash()
+pair<double, double> SliderFilling::GetValueNocrash()
 {
 	if (auto value = mWrapperSource.TryGetValue())
 		return *value;
@@ -40,35 +40,30 @@ pair<double, double> SliderMidHandle::GetValueNocrash()
 		return {0, 0};
 }
 
-void SliderMidHandle::SetValue(pair<double, double> value)
+void SliderFilling::SetValue(pair<double, double> value)
 {
 	mWrapperSource.SetValue(value);
 }
 
-Length SliderMidHandle::GetLength()
+Length SliderFilling::GetLength()
 {
 	return mLength;
 }
 
-void SliderMidHandle::SetLength(Length length)
+void SliderFilling::SetLength(Length length)
 {
 	mLength = length;
 	UpdateParts();
 }
 
-void SliderMidHandle::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
+void SliderFilling::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateParts();
 	
-	// TODO: Highlight on Grabbed Pseudotag
-	SetMaterials
-	(
-		newStyle.Model.AccentMaterial,
-		GetTheme()->GetMaterial(Xr::detail::Material::AccentHighlighted)
-	);
+	SetMaterial(newStyle.Model.AccentMaterial);
 }
 
-void SliderMidHandle::UpdateParts()
+void SliderFilling::UpdateParts()
 {
 	auto &&theme = GetTheme();
 	const auto thickness = theme->GetSliderTrackFillingThickness();

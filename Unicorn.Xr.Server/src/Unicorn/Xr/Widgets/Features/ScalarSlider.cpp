@@ -4,8 +4,8 @@
 
 #include <limits>
 
-#include "../detail/SliderEndHandle.hpp"
-#include "../detail/SliderMidHandle.hpp"
+#include "../SliderHandle.hpp"
+#include "../SliderFilling.hpp"
 #include "../detail/SliderTrackSegment.hpp"
 #include "../detail/SliderTrackTick.hpp"
 
@@ -22,6 +22,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Styling;
+using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::detail;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -60,7 +61,7 @@ ScalarSlider::ScalarSlider
 	WrapperFeature(name, source, direction),
 	mHandle
 	(
-		mInnerWidget->CreateEndHandle
+		mInnerWidget->CreateHandle
 		(
 			shared_ptr<Source<double>>
 			(
@@ -84,7 +85,7 @@ ScalarSlider::ScalarSlider
 	),
 	mFilling
 	(
-		mInnerWidget->CreateMidHandle
+		mInnerWidget->CreateFilling
 		(
 			make_shared<TieSource<pair<double, double>>>
 			(

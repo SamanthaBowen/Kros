@@ -53,8 +53,8 @@ namespace Unicorn::Xr::Widgets::Features
 			boost::signals2::connection mInnerTickGrabbedConnection;
 			boost::signals2::connection mInnerSegmentGrabbedConnection;
 
-			Widgets::detail::SliderEndHandle *mHandle;
-			Widgets::detail::SliderMidHandle *mFilling;
+			SliderHandle *mHandle;
+			SliderFilling *mFilling;
 
 			// Primary aligned, not directed
 			template <typename V, typename E = typename boost::qvm::vec_traits<V>::scalar_type>

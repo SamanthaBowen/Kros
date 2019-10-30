@@ -3,6 +3,8 @@
 #include "Unicorn/Xr/Reference/Metric.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 
+#include "Unicorn/Xr/Widgets/SliderHandle.hpp"
+#include "Unicorn/Xr/Widgets/SliderFilling.hpp"
 #include "Unicorn/Xr/Widgets/Containers/FreeformContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/LinearContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Grid2dContainer.hpp"
@@ -248,6 +250,19 @@ namespace
 			};
 	}
 	
+	constexpr ColoraSpecReferenceComputation Multiply(ColoraSpecReferenceComputation color, float multiplier)
+	{
+		return
+			ColoraSpecReferenceComputation(color, multiplier);
+	}
+	
+	constexpr ColoraSpecReferenceComputation Blend(ColoraSpecReferenceComputation color, Colora over)
+	{
+		return color.Blend(over);
+	}
+	
+	constexpr auto HighlightColor =			Colora { 1, 1, 1, 0.25 };
+	
 	constexpr double TranslucentAlpha = 0.25;
 	constexpr auto BackgroundTranslucentColorRef =	ColoraSpecReferenceComputation(ColoraSpecReference::Background, 1.0, TranslucentAlpha);
 	constexpr auto BackgroundColor =		Colora { 0.9,	0.9,	0.9,	1.0 };
@@ -265,21 +280,31 @@ namespace
 	constexpr auto BackgroundPhongMaterial =
 		PhongMaterialSpec
 		(
-			Colora(0, 0, 0, 1),														// Emmissive Color
-			ColoraSpecReferenceComputation(ColoraSpecReference::Background, 1.0),	// Ambient Color
-			ColoraSpecReferenceComputation(ColoraSpecReference::Background, 0.5),	// Diffuse Color
-			Colora(1, 1, 1, 1),														// Specular Color
-			64.0																	// Specular Shininess
+			Colora(0, 0, 0, 1),								// Emmissive Color
+			Multiply(ColoraSpecReference::Background, 1.0),	// Ambient Color
+			Multiply(ColoraSpecReference::Background, 0.5),	// Diffuse Color
+			Colora(1, 1, 1, 1),								// Specular Color
+			64.0											// Specular Shininess
+		);
+	
+	constexpr auto HighlightedBackgroundPhongMaterial =
+		PhongMaterialSpec
+		(
+			Colora(0, 0, 0, 1).Blend(HighlightColor),		// Emmissive Color
+			Multiply(ColoraSpecReference::Background, 1.0),	// Ambient Color
+			Multiply(ColoraSpecReference::Background, 0.5),	// Diffuse Color
+			Colora(1, 1, 1, 1),								// Specular Color
+			64.0											// Specular Shininess
 		);
 	
 	constexpr auto BackgroundTranslucentPhongMaterial =
 		PhongMaterialSpec
 		(
-			Colora(0, 0, 0, TranslucentAlpha),									// Emmissive Color
-			ColoraSpecReferenceComputation(BackgroundTranslucentColorRef, 1.0),	// Ambient Color
-			ColoraSpecReferenceComputation(BackgroundTranslucentColorRef, 0.5),	// Diffuse Color
-			Colora(1, 1, 1, 0.0),												// Specular Color
-			64.0																// Specular Shininess
+			Colora(0, 0, 0, TranslucentAlpha),				// Emmissive Color
+			Multiply(BackgroundTranslucentColorRef, 1.0),	// Ambient Color
+			Multiply(BackgroundTranslucentColorRef, 0.5),	// Diffuse Color
+			Colora(1, 1, 1, 0.0),							// Specular Color
+			64.0											// Specular Shininess
 		);
 	
 	constexpr auto BackgroundSolidMaterial =
@@ -288,9 +313,19 @@ namespace
 	constexpr auto AccentPhongMaterial =
 		PhongMaterialSpec
 		(
-			ColoraSpecReferenceComputation(ColoraSpecReference::Accent, 0.5),	// Emmissive Color
-			ColoraSpecReferenceComputation(ColoraSpecReference::Accent, 1.0),	// Ambient Color
-			ColoraSpecReferenceComputation(ColoraSpecReference::Accent, 0.5),	// Diffuse Color
+			Multiply(ColoraSpecReference::Accent, 0.5),	// Emmissive Color
+			Multiply(ColoraSpecReference::Accent, 1.0),	// Ambient Color
+			Multiply(ColoraSpecReference::Accent, 0.5),	// Diffuse Color
+			Colora(1, 1, 1, 1),													// Specular Color
+			64.0																// Specular Shininess
+		);
+	
+	constexpr auto HighlightedAccentPhongMaterial =
+		PhongMaterialSpec
+		(
+			Multiply(ColoraSpecReference::Accent, 0.5).Blend(HighlightColor),	// Emmissive Color
+			Multiply(ColoraSpecReference::Accent, 1.0),							// Ambient Color
+			Multiply(ColoraSpecReference::Accent, 0.5),							// Diffuse Color
 			Colora(1, 1, 1, 1),													// Specular Color
 			64.0																// Specular Shininess
 		);
@@ -432,6 +467,45 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							MaterialSpec::Unspecified,	// Foreground Material
 							BackgroundSolidMaterial		// Background Material
+						}
+					}
+				)
+				// TODO: operator |
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<SliderHandle>() & StylePseudoTag::Grabbed,
+					StyleBlock
+					{
+						ColorStyleSpec
+						{
+							ColoraSpec::Unspecified,						// Foreground
+							Blend(ColoraSpec::Background, HighlightColor),	// Background
+							Blend(ColoraSpec::Accent, HighlightColor)		// Accent
+						},
+						ModelStyleSpec
+						{
+							HighlightedBackgroundPhongMaterial,	// Foreground Material
+							HighlightedBackgroundPhongMaterial,	// Background Material
+							HighlightedAccentPhongMaterial		// Accent Material
+						}
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<SliderFilling>() & StylePseudoTag::Grabbed,
+					StyleBlock
+					{
+						ColorStyleSpec
+						{
+							ColoraSpec::Unspecified,						// Foreground
+							Blend(ColoraSpec::Background, HighlightColor),	// Background
+							Blend(ColoraSpec::Accent, HighlightColor)		// Accent
+						},
+						ModelStyleSpec
+						{
+							HighlightedBackgroundPhongMaterial,	// Foreground Material
+							HighlightedBackgroundPhongMaterial,	// Background Material
+							HighlightedAccentPhongMaterial		// Accent Material
 						}
 					}
 				)

@@ -44,5 +44,5 @@ Colora ColoraSpecReferenceComputation::Compute
 	colora.Blue *= mColorMultiplier;
 	colora.Alpha *= mAlphaMultiplier;
 	
-	return colora;
+	return colora.Blend(mBlendOver);
 }

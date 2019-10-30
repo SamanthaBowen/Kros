@@ -373,6 +373,8 @@ void Widget::SetHasStylePseudoTag(Styling::StylePseudoTag tag, bool hasTag)
 
 void Widget::SetHasStylePseudoTags(array_view<const StylePseudoTag> tags, unsigned long flags)
 {
+	CacheEffectiveStyleTree();
+	
 	dynamic_bitset<unsigned long> flagsBitset(tags.size(), flags);
 	
 	for (size_t i = 0; i < tags.size(); ++i)
@@ -392,6 +394,8 @@ void Widget::SetHasStylePseudoTags(array_view<const StylePseudoTag> tags, unsign
 				mStylePseudoTagsActive.erase(iter);
 		}
 	}
+	
+	OnEffectiveStyleChanged();
 }
 
 void Widget::GrabStylePseudoTagSwitch(StylePseudoTag tag)

@@ -1,6 +1,6 @@
 #define BOOST_BIND_NO_PLACEHOLDERS
 
-#include "SliderHandle.hpp"
+#include "SliderControl.hpp"
 
 #include <boost/algorithm/clamp.hpp>
 
@@ -23,9 +23,9 @@ using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::detail;
 
-SliderHandle::SliderHandle(shared_ptr<Source<pair<double, double>>> boundsSource) :
+SliderControl::SliderControl(shared_ptr<Source<pair<double, double>>> boundsSource) :
 	mCube(AddChildUnowned(make_unique<Cube>())),
-	mIsHighlighted(false),
+	mStyleGrabbedSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Grabbed)),
 	mIsEnabled(true),
 	mAxis(Axis::X),
 	mMinPa(),
@@ -35,113 +35,108 @@ SliderHandle::SliderHandle(shared_ptr<Source<pair<double, double>>> boundsSource
 {
 }
 
-bool SliderHandle::GetGrabTargetable() const
+bool SliderControl::GetGrabTargetable() const
 {
 	return mIsEnabled;
 }
 
-bool SliderHandle::GetIsGrabbed() const
+bool SliderControl::GetIsGrabbed() const
 {
 	return bool(mGrab);
 }
 
-bool SliderHandle::GetIsEnabled() const
+bool SliderControl::GetIsEnabled() const
 {
 	return mIsEnabled;
 }
 
-void SliderHandle::SetIsEnabled(bool isEnabled)
+void SliderControl::SetIsEnabled(bool isEnabled)
 {
 	mIsEnabled = isEnabled;
 }
 
-Axis SliderHandle::GetAxis() const
+Axis SliderControl::GetAxis() const
 {
 	return mAxis;
 }
 
-void SliderHandle::SetAxis(Axis axis)
+void SliderControl::SetAxis(Axis axis)
 {
 	mAxis = axis;
 	UpdateParts();
 }
 
-double SliderHandle::GetMinimumNocrash() const
+double SliderControl::GetMinimumNocrash() const
 {
 	return mBoundsSource.TryGetValue().value_or(pair<double, double> {0, 0}).first;
 }
 
-double SliderHandle::GetMaximumNocrash() const
+double SliderControl::GetMaximumNocrash() const
 {
 	return mBoundsSource.TryGetValue().value_or(pair<double, double> {0, 0}).second;
 }
 
-void SliderHandle::SetMinPa(Length minPa)
+void SliderControl::SetMinPa(Length minPa)
 {
 	mMinPa = minPa;
 }
 
-void SliderHandle::SetMaxPa(Length maxPa)
+void SliderControl::SetMaxPa(Length maxPa)
 {
 	mMaxPa = maxPa;
 }
 
-void SliderHandle::SetMaterials(const Styling::Material &materialBase, const Styling::Material &materialHighlighted)
+void SliderControl::SetMaterial(const Styling::Material &material)
 {
-	mMaterialBase = materialBase;
-	mMaterialHighlighted = materialHighlighted;
-	
-	if (mIsHighlighted)
-		mCube->SetMaterial(*mMaterialBase);
-	else
-		mCube->SetMaterial(*mMaterialHighlighted);
+	mCube->SetMaterial(material);
 }
 
-void SliderHandle::HandleSizeChanged(const Size &oldSize, const Size &newSize)
+void SliderControl::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	mCube->SetSize(newSize);
 }
 
-void SliderHandle::HandleGrabStarted(const shared_ptr<Grab> &grab)
+void SliderControl::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
 	AttachGrab(grab);
 }
 
-void SliderHandle::AttachGrab(const shared_ptr<Grab> &grab)
+#include <iostream>
+
+void SliderControl::AttachGrab(const shared_ptr<Grab> &grab)
 {
 	if (!mGrab)
 	{
 		mGrab = make_shared<RelativeGrab>(grab, GetParent());
 
 		mGrabUnmadeConnection =
-			mGrab->GetAbsolute()->AddUnmadeHandler(bind(&SliderHandle::DetachGrab, this));
+			mGrab->GetAbsolute()->AddUnmadeHandler(bind(&SliderControl::DetachGrab, this));
 
 		mGrabMoveConnection =
-			mGrab->AddPoseChangedHandler(bind(&SliderHandle::OnGrabMoved, this, _1, _2));
+			mGrab->AddPoseChangedHandler(bind(&SliderControl::OnGrabMoved, this, _1, _2));
 
-		mIsHighlighted = true;
-		
-		if (mMaterialHighlighted)
-			mCube->SetMaterial(*mMaterialHighlighted);
+		cout << "Attach" << endl;
+		// TODO: This is probably incorrect if there are two grabs and one of the grabs releases.
+		mStyleGrabbedSwitch.Set(true);
 	}
 }
 
-void SliderHandle::DetachGrab()
+void SliderControl::DetachGrab()
 {
 	mGrabUnmadeConnection.disconnect();
 	mGrabMoveConnection.disconnect();
 	mGrab = nullptr;
-	mIsHighlighted = false;
 	
-	if (mMaterialBase)
-		mCube->SetMaterial(*mMaterialBase);
+	cout << "Unattach" << endl;
+	// TODO: This is probably incorrect if there are two grabs and one of the grabs releases.
+	mStyleGrabbedSwitch.Set(false);
 	
 	mGrabMoveExcess = 0;
 
 	mGrabDetached();
 }
 
-void SliderHandle::OnGrabMoved(const Pose &oldPose, const Pose &newPose)
+void SliderControl::OnGrabMoved(const Pose &oldPose, const Pose &newPose)
 {
 	// TODO: For all Slider stuff involved, rename Pa to AlongPosition or something.
 	

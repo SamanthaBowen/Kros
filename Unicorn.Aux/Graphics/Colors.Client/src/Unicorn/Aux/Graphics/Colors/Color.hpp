@@ -70,6 +70,8 @@ namespace Unicorn::Aux::Graphics::Colors
 		constexpr bool operator !=(const Colora &rhs) const;
 		
 		size_t hash_code() const;
+		
+		constexpr Colora Blend(Colora over) const;
 	};
 
 	inline constexpr Color::Color() :
@@ -144,6 +146,19 @@ namespace Unicorn::Aux::Graphics::Colors
 	inline size_t Colora::hash_code() const
 	{
 		return Utils::combined_hash(Red, Green, Blue, Alpha);
+	}
+	
+	inline constexpr Colora Colora::Blend(Colora over) const
+	{
+		Colora out;
+		
+		// https://en.wikipedia.org/wiki/Alpha_compositing#Alpha_blending
+		out.Alpha = over.Alpha + (1.0 - over.Alpha) * Alpha;
+		out.Red = (over.Alpha * over.Red + (1.0 - over.Alpha) * Alpha * Red)/out.Alpha;
+		out.Green = (over.Alpha * over.Green + (1.0 - over.Alpha) * Alpha * Green)/out.Alpha;
+		out.Blue = (over.Alpha * over.Blue + (1.0 - over.Alpha) * Alpha * Blue)/out.Alpha;
+		
+		return out;
 	}
 }
 

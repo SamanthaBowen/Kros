@@ -42,14 +42,11 @@ void SliderHandle::SetValue(double value)
 	mWrapperSource.SetValue(value);
 }
 
-#include <iostream>
-
 void SliderHandle::HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle)
 {
 	// Z-Axis Handles Depend on Flow
 	UpdateParts();
 	
-	cout << "CHANGED" << endl;
 	SetMaterial(newStyle.Model.Material);
 }
 

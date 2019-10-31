@@ -101,8 +101,6 @@ void SliderControl::HandleGrabStarted(const shared_ptr<Grab> &grab)
 	AttachGrab(grab);
 }
 
-#include <iostream>
-
 void SliderControl::AttachGrab(const shared_ptr<Grab> &grab)
 {
 	if (!mGrab)
@@ -115,7 +113,6 @@ void SliderControl::AttachGrab(const shared_ptr<Grab> &grab)
 		mGrabMoveConnection =
 			mGrab->AddPoseChangedHandler(bind(&SliderControl::OnGrabMoved, this, _1, _2));
 
-		cout << "Attach" << endl;
 		// TODO: This is probably incorrect if there are two grabs and one of the grabs releases.
 		mStyleGrabbedSwitch.Set(true);
 	}
@@ -127,7 +124,6 @@ void SliderControl::DetachGrab()
 	mGrabMoveConnection.disconnect();
 	mGrab = nullptr;
 	
-	cout << "Unattach" << endl;
 	// TODO: This is probably incorrect if there are two grabs and one of the grabs releases.
 	mStyleGrabbedSwitch.Set(false);
 	

@@ -93,6 +93,7 @@ namespace Unicorn::Xr
 					void UpdateAlignmentAll();
 					void UpdateAlignmentExternalOnly();
 					void UpdateOverflow();
+					void UpdateSizeConstraints();
 					
 					void OnSpecifiedTextFlowChanged(const Styling::FlowSpec &oldTextFlow, const Styling::FlowSpec &newTextFlow);
 					void OnEffectiveTextFlowChanged(const Styling::Flow &oldTextFlow, const Styling::Flow &newTextFlow);

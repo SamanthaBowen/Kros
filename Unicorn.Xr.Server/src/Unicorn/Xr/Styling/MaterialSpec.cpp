@@ -6,6 +6,24 @@ using namespace std;
 using namespace Unicorn::Utils;
 using namespace Unicorn::Xr::Styling;
 
+bool MaterialSpec::GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model) const
+{
+	if (const auto option = std::get_if<MaterialSpecOption>(&mValue))
+	{
+		switch (*option)
+		{
+			case MaterialSpecOption::Unspecified:
+			case MaterialSpecOption::Inherit:
+				return false;
+			case MaterialSpecOption::Foreground:
+			case MaterialSpecOption::Background:
+				return model.GetIsFullySpecified(colors);
+		}
+	}
+	else
+		return GetIsFullySpecified(colors);
+}
+
 poly_any<Material> MaterialSpec::Compute
 (
 	const ColorStyle &colorStyle,

@@ -15,7 +15,7 @@ using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Styling;
 
 Root::Root() :
-	Entity("Root"),
+	StylableEntity("Root"),
 	mStylesheetSpecified(Stylesheet::CreateDefaultStylesheet()),
 	// TODO: Can we get away with bypassing the lock for Theme?
 	mTheme(XrSession::GetInstance().GetOgreSceneManager().get())
@@ -44,10 +44,12 @@ void Root::SetSpecifiedStylesheet(shared_ptr<Stylesheet> stylesheet)
 	OnStylesheetChanged(oldStylesheet, mStylesheetSpecified);
 }
 
+/*
 Style Root::GetEffectiveStyle() const
 {
-	return Style(mStylesheetSpecified->GetUniversalBlock());
+	return Style(mStylesheetSpecified->GetRootCascadedBlock());
 }
+*/
 
 const Theme &Root::GetTheme() const
 {

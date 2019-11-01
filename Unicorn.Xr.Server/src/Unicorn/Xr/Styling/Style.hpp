@@ -52,6 +52,12 @@ namespace Unicorn::Xr::Styling
 		StyleBlock
 		(
 			const ColorStyleSpec &colors,
+			const BoxingStyleSpec &boxing
+		);
+		
+		StyleBlock
+		(
+			const ColorStyleSpec &colors,
 			const ModelStyleSpec &model,
 			const FlowStyleSpec &flows,
 			const BoxingStyleSpec &boxing,
@@ -109,6 +115,16 @@ namespace Unicorn::Xr::Styling
 	inline StyleBlock::StyleBlock
 	(
 		const ColorStyleSpec &colors,
+		const BoxingStyleSpec &boxing
+	) :
+		Colors(colors),
+		Boxing(boxing)
+	{
+	}
+	
+	inline StyleBlock::StyleBlock
+	(
+		const ColorStyleSpec &colors,
 		const ModelStyleSpec &model,
 		const FlowStyleSpec &flows,
 		const BoxingStyleSpec &boxing,
@@ -144,11 +160,11 @@ namespace Unicorn::Xr::Styling
 	{
 		return
 			Colors.GetIsFullySpecified() and
-			Model.GetIsFullySpecified() and
+			Model.GetIsFullySpecified(Colors) and
 			Flows.GetIsFullySpecified() and
-			Boxing.GetIsFullySpecified() and
+			Boxing.GetIsFullySpecified(Colors, Model, Flows) and
 			Texts.GetIsFullySpecified() and
-			Buttons.GetIsDefault();
+			Buttons.GetIsFullySpecified(Colors, Model);
 	}
 	
 	/* TODO: 

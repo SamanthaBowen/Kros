@@ -11,6 +11,7 @@
 namespace Unicorn::Xr::Styling
 {
 	class ModelStyle;
+	class ModelStyleSpec;
 	
 	enum MaterialSpecOption
 	{
@@ -41,6 +42,8 @@ namespace Unicorn::Xr::Styling
 			bool operator !=(const MaterialSpec &rhs) const;
 			
 			constexpr bool GetIsFullySpecified() const;
+			constexpr bool GetIsFullySpecified(const ColorStyleSpec &colors) const;
+			bool GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model) const;
 			MaterialSpec Cascade(const MaterialSpec &upper) const;
 			Utils::poly_any<Material> Compute
 			(
@@ -124,6 +127,20 @@ namespace Unicorn::Xr::Styling
 			return false;
 	}
 	
+	inline constexpr bool MaterialSpec::GetIsFullySpecified(const ColorStyleSpec &colors) const
+	{
+		// HACK: It should be smarter about this, but let's just assume that it's fully specified if the Color Style is fully specified.
+		
+		if (std::get_if<Utils::poly_any<Material>>(&mValue))
+			return true;
+		else if (const auto solidColorMaterialSpec = std::get_if<SolidColorMaterialSpec>(&mValue))
+			return solidColorMaterialSpec->GetIsFullySpecified() or colors.GetIsFullySpecified();
+		else if (const auto phongMaterialSpec = std::get_if<PhongMaterialSpec>(&mValue))
+			return phongMaterialSpec->GetIsFullySpecified() or colors.GetIsFullySpecified();
+		else
+			return false;
+	}
+	
 	inline MaterialSpec MaterialSpec::Cascade(const MaterialSpec &upper) const
 	{
 		if (*this == Unspecified)
@@ -131,8 +148,6 @@ namespace Unicorn::Xr::Styling
 		else
 			return *this;
 	}
-	
-	
 }
 
 #endif

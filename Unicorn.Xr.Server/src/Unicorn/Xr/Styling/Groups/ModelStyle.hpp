@@ -39,6 +39,7 @@ namespace Unicorn::Xr::Styling
 		
 		bool GetIsDefault() const;
 		bool GetIsFullySpecified() const;
+		bool GetIsFullySpecified(const ColorStyleSpec &colors) const;
 		ModelStyleSpec Cascade(const ModelStyleSpec &upper) const;
 		ModelStyle Compute(const ColorStyle &colors, std::optional<std::reference_wrapper<const ModelStyle>> parent) const;
 	};
@@ -129,6 +130,14 @@ namespace Unicorn::Xr::Styling
 			Material.GetIsFullySpecified() and
 			BackgroundMaterial.GetIsFullySpecified() and
 			AccentMaterial.GetIsFullySpecified();
+	}
+	
+	inline bool ModelStyleSpec::GetIsFullySpecified(const ColorStyleSpec &colors) const
+	{
+		return
+			Material.GetIsFullySpecified(colors) and
+			BackgroundMaterial.GetIsFullySpecified(colors) and
+			AccentMaterial.GetIsFullySpecified(colors);
 	}
 	
 	inline ModelStyleSpec ModelStyleSpec::Cascade(const ModelStyleSpec &upper) const

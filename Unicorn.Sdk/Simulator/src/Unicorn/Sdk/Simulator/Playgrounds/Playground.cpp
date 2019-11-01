@@ -9,6 +9,8 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 #include <Unicorn/Aux/Geolocation/Measurer.hpp>
 #include <Unicorn/Aux/Geolocation/Wgs.hpp>
+#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
+#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
 
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 
@@ -81,6 +83,7 @@ using namespace Unicorn::Utils::ObservableContainers;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Aux::Geolocation;
+using namespace Unicorn::Aux::Graphics::Colors;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
@@ -196,13 +199,36 @@ namespace
 		earth->AddLandmark(make_shared<Navigator::TurnArrow>(), midStatus.OffsetBy(offset));
 	}
 	
-	shared_ptr<Widget> MakeSharedWindow(utf8 title, unique_ptr<Widget> inner)
+	constexpr Color FromRgb(Rgb<float> relative)
+	{
+		return
+			{
+				relative.R,
+				relative.G,
+				relative.B
+			};
+	}
+	
+	constexpr auto DogerBlue		= FromRgb(Rgb<uint8_t>(0x1E, 0x90, 0xFF));
+	constexpr auto MediumSeaGreen	= FromRgb(Rgb<uint8_t>(0x3C, 0xB3, 0x71));
+	constexpr auto Tomato			= FromRgb(Rgb<uint8_t>(0xFF, 0x63, 0x47));
+	constexpr auto WebOrange		= FromRgb(Rgb<uint8_t>(0xFF, 0xA5, 0x00));
+	constexpr auto WebViolet		= FromRgb(Rgb<uint8_t>(0xEE, 0x82, 0xEE));
+	constexpr auto Grey				= FromRgb(Rgb<uint8_t>(0x80, 0x80, 0x80));
+	
+	shared_ptr<Widget> MakeSharedWindow(utf8 title, Color accent, unique_ptr<Widget> inner)
 	{
 		auto result = make_shared<LinearContainer>(DirectionSpec::NextLine);
 		result->SetSpecifiedStyle
 		(
 			StyleBlock
 			{
+				ColorStyleSpec
+				{
+					ColoraSpec::Unspecified,	// Foreground
+					ColoraSpec::Unspecified,	// Background
+					Colora(accent)				// Accent
+				},
 				BoxingStyleSpec { BoxThicknessSpec::Unspecified, Styling::BoxThickness(0*cm) }
 			}
 		);
@@ -241,7 +267,7 @@ namespace
 				BoxingStyleSpec
 				{
 					BoxThicknessSpec::Unspecified,													// Margin
-					LogicalBoxThickness { { 2*cm, 2*cm }, { 0*cm, 2*cm }, { (1/64.0)*cm, 0*cm } },	// Padding
+					LogicalBoxThickness { { 2*cm, 2*cm }, { 0*cm, 2*cm }, { (1/32.0)*cm, 0*cm } },	// Padding
 				}
 			}
 		);
@@ -357,7 +383,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		*/
 		scrollableContainer->SetWidget(make_unique<Label>("l", text));
 		
-		auto scrollableContainerWindow = MakeSharedWindow("Scrollable Container Test", move(scrollableContainer));
+		auto scrollableContainerWindow = MakeSharedWindow("Scrollable Container Test", DogerBlue, move(scrollableContainer));
 		
 		superspace->AddWidget(scrollableContainerWindow, FreeformContainer::SizeMode::Manual);
 		scrollableContainerWindow->SetPose(Pose(0.0*m, 0.0*m, -0.75*m));
@@ -381,7 +407,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	auto mediaPlayerPanel = make_unique<MediaPlayer::PlayerPanel>();
 	mediaPlayerPanel->SetValue(player);
-	auto mediaPlayerWindow = MakeSharedWindow("Multimedia Player", move(mediaPlayerPanel));
+	auto mediaPlayerWindow = MakeSharedWindow("Multimedia Player", WebOrange, move(mediaPlayerPanel));
 	superspace->AddWidget(mediaPlayerWindow);
 	mediaPlayerWindow->SetPose({ 0.4*m, 0.3*m, -0.5*m }, roty_quat(-quarter_tau*(0.75)));
 
@@ -425,9 +451,9 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	shared_ptr<Widget> poseSign;
 
 	if (geoMeasurer)
-		poseSign = MakeSharedWindow("Geolocation", make_unique<GeolocationSign>(geoMeasurer));
+		poseSign = MakeSharedWindow("Geolocation", MediumSeaGreen, make_unique<GeolocationSign>(geoMeasurer));
 	else
-		poseSign = MakeSharedWindow("Space Pose", make_unique<PoseSign>());
+		poseSign = MakeSharedWindow("Space Pose", MediumSeaGreen, make_unique<PoseSign>());
 
 	superspace->AddWidget(poseSign);
 	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(quarter_tau*(0.75)));
@@ -465,7 +491,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	}
 	*/
 
-	auto fpsSign = MakeSharedWindow("XR Performance", make_unique<FpsSign>(viewer));
+	auto fpsSign = MakeSharedWindow("XR Performance", Grey, make_unique<FpsSign>(viewer));
 	superspace->AddWidget(fpsSign);
 	fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(quarter_tau/2));
 
@@ -474,7 +500,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	testWidget->SetPose(0.0*m, 0.25*m, -0.7*m);
 	*/
 
-	auto emailPanel = MakeSharedWindow("Email Draft", make_unique<EmailPanel>());
+	auto emailPanel = MakeSharedWindow("Email Draft", Tomato, make_unique<EmailPanel>());
 	superspace->AddWidget(emailPanel);
 	emailPanel->SetPose({ 0.4*m, 0*m, -0.5*m }, roty_quat(-quarter_tau*(0.75)));
 }

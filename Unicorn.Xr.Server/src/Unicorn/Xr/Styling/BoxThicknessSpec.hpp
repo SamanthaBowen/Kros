@@ -7,6 +7,8 @@
 #include "LogicalBoxThickness.hpp"
 #include "Flow.hpp"
 
+#include "Groups/FlowStyleSpec.hpp"
+
 namespace Unicorn::Xr::Styling
 {
 	enum class BoxThicknessSpecOption
@@ -32,6 +34,7 @@ namespace Unicorn::Xr::Styling
 			bool operator !=(const BoxThicknessSpec &rhs) const;
 
 			bool GetIsFullySpecified() const;
+			bool GetIsFullySpecified(const FlowStyleSpec &flows) const;
 			
 			BoxThicknessSpec Cascade(const BoxThicknessSpec &upper) const;
 			BoxThickness Compute(const Flow &flow, std::optional<std::reference_wrapper<const BoxThickness>> parent) const;
@@ -82,6 +85,16 @@ namespace Unicorn::Xr::Styling
 	inline bool BoxThicknessSpec::GetIsFullySpecified() const
 	{
 		return std::holds_alternative<BoxThickness>(mValue);
+	}
+	
+	inline bool BoxThicknessSpec::GetIsFullySpecified(const FlowStyleSpec &flows) const
+	{
+		if (std::holds_alternative<BoxThickness>(mValue))
+			return true;
+		else if (std::holds_alternative<LogicalBoxThickness>(mValue))
+			return flows.GetIsFullySpecified();
+		else
+			return false;
 	}
 	
 	inline BoxThicknessSpec BoxThicknessSpec::Cascade(const BoxThicknessSpec &upper) const

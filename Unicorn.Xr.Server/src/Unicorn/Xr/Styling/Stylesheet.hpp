@@ -237,6 +237,7 @@ namespace Unicorn::Xr::Styling
 			
 			bool GetIsFullySpecified() const;
 			StyleBlock GetUniversalBlock() const;
+			StyleBlock GetRootCascadedBlock() const;
 			StyleBlock GetCascadedBlock(const StylableEntity *entity) const;
 		private:
 			std::map<StyleSelector, StyleBlock> mBlocksBySelector;

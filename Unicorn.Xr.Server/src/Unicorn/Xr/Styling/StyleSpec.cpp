@@ -55,7 +55,7 @@ optional<Style> StyleSpec::TryCompute(const StylableEntity *entity) const
 			parentStyle = parent->GetEffectiveStyle();
 	}
 	
-	if (!block.GetIsFullySpecified() and !parentStyle.has_value())
+	if (!parentStyle.has_value() and !block.GetIsFullySpecified())
 		return nullopt;
 	
 	return block.Compute(parentStyle ? *parentStyle : optional<reference_wrapper<const Style>>(nullopt));

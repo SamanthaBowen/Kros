@@ -81,5 +81,6 @@ EmailPanel::EmailPanel() :
 	auto sendL = make_shared<Label>("Send Label", "Send");
 	auto sendButton = make_shared<ProcedureButton>("Send Button", [](){});
 	sendButton->SetFaceWidget(sendL);
+	sendButton->SetSpecifiedStyle(StyleTag::Accent);
 	AddWidget(sendButton);
 }

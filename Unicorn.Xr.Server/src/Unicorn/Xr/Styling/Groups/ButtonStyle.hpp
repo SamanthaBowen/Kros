@@ -30,6 +30,7 @@ namespace Unicorn::Xr::Styling
 		
 		bool GetIsDefault() const;
 		bool GetIsFullySpecified() const;
+		bool GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model) const;
 		ButtonStyleSpec Cascade(const ButtonStyleSpec &upper) const;
 		ButtonStyle Compute(const ColorStyle &colors, std::optional<std::reference_wrapper<const ButtonStyle>> parent) const;
 	};
@@ -80,6 +81,12 @@ namespace Unicorn::Xr::Styling
 	{
 		return
 			SlotMaterial.GetIsFullySpecified();
+	}
+	
+	inline bool ButtonStyleSpec::GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model) const
+	{
+		return
+			SlotMaterial.GetIsFullySpecified(colors, model);
 	}
 	
 	inline ButtonStyleSpec ButtonStyleSpec::Cascade(const ButtonStyleSpec &upper) const

@@ -188,6 +188,7 @@ PlayerPanel::PlayerPanel() :
 
 	auto playPauseButton = make_shared<ToggleButton>("Play/Pause Button", playingS);
 	playPauseButton->SetFaceWidget(playPauseL);
+	playPauseButton->SetSpecifiedStyle(StyleTag::Accent);
 	controlsC->AddWidget(playPauseButton);
 
 	auto stopL = make_shared<Label>("Stop Label", "\u23F9");

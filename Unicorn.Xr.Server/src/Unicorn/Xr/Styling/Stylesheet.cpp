@@ -3,9 +3,9 @@
 #include <Unicorn/Aux/Graphics/Colors/IccProfile.hpp>
 #include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
 
+#include "Unicorn/Xr/Root.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
-
 #include "Unicorn/Xr/Widgets/SliderHandle.hpp"
 #include "Unicorn/Xr/Widgets/SliderFilling.hpp"
 #include "Unicorn/Xr/Widgets/Containers/FreeformContainer.hpp"
@@ -359,7 +359,7 @@ namespace
 
 shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 {
-	constexpr auto tinyLen = (1/64.0)*cm;
+	constexpr auto tinyLen = (1/32.0)*cm;
 	
 	return
 		make_shared<Stylesheet>
@@ -374,7 +374,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							Colora(0.25,	0.25,	0.25,	1.0),	// Foreground
 							BackgroundColor,						// Background
-							Colora(FromRgb(MediumSeaGreen))				// Accent
+							ColoraSpec::Unspecified					// Accent
 						},
 						ModelStyleSpec
 						{
@@ -402,6 +402,19 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BackgroundTranslucentPhongMaterial	// Slot Material
 						}
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<Root>(),
+					StyleBlock
+					{
+						ColorStyleSpec
+						{
+							ColoraSpec::Unspecified,	// Foreground
+							ColoraSpec::Unspecified,	// Background
+							Colora(FromRgb(DogerBlue))	// Accent
+						},
 					}
 				)
 				.AddBlock
@@ -633,6 +646,11 @@ bool Stylesheet::GetIsFullySpecified() const
 StyleBlock Stylesheet::GetUniversalBlock() const
 {
 	return GetCascadedBlock(nullptr);
+}
+
+StyleBlock Stylesheet::GetRootCascadedBlock() const
+{
+	return mBlocksBySelector.at(StyleSelector::GetTypeSelector<Root>()).Cascade(GetUniversalBlock());
 }
 
 StyleBlock Stylesheet::GetCascadedBlock(const StylableEntity *entity) const

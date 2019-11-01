@@ -100,6 +100,7 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf
 	UpdateAlignmentAll();
 
 	// TODO: Should this be here?
+	UpdateSizeConstraints();
 	UpdateOverflow();
 }
 
@@ -317,6 +318,7 @@ void BasicTextFeature::HandleValueChanged(const optional<utf8> &oldValue, const 
 	TextFeature::HandleValueChanged(oldValue, newValue);
 
 	GetOgreText()->SetText(newValue ? utf32(*newValue) : U"<unreadable source>");
+	UpdateSizeConstraints();
 	UpdateOverflow();
 }
 
@@ -339,6 +341,7 @@ void BasicTextFeature::HandleEffectiveStyleChanged(const Style &oldStyle, const 
 	
 	const auto &textStyle = newStyle.Texts;
 	mOgreText->SetCharacterHeight(textStyle.FontSize / si::meters);
+	UpdateSizeConstraints();
 	UpdateOverflow();
 }
 
@@ -351,6 +354,7 @@ void BasicTextFeature::HandleThemeChanged()
 		if (auto fontMaterial = theme->GetFontMaterial())
 		{
 			GetOgreText()->SetFontAndMaterial(font, fontMaterial);
+			UpdateSizeConstraints();
 			UpdateOverflow();
 		}
 	}
@@ -396,27 +400,6 @@ void BasicTextFeature::UpdateOverflow()
 		// TODO: Use GetOgreText()?
 		const auto ogreInner = GetOgreInnerSceneNode();
 
-		constexpr auto zeroLength = Length::from_value(0);
-		constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
-		const auto caretDepth = GetTheme()->GetCaretDepth();
-		
-		const auto &textStyle = GetEffectiveStyle().Texts;
-
-		SetMinimumSize(zeroLength, zeroLength, caretDepth);
-		SetPreferredSize
-		(
-			// TODO: GlyphFont aware to do X(mFont->GetGlyphByCodepoint(U' ').Size)
-			// TODO: max(mOgreText->GetCharacterWidth(' ')/2, mOgreText->GetMaxWidth()) * si::meters,
-			max
-			(
-				textStyle.FontSize/2,
-				mOgreText->GetMaxWidth() * si::meters
-			),
-			mOgreText->GetMaxHeight() * si::meters,
-			caretDepth
-		);
-		SetMaximumSize(infLength, infLength, caretDepth);
-
 		auto size = GetSize();
 
 		ogreInner->setScale
@@ -428,6 +411,36 @@ void BasicTextFeature::UpdateOverflow()
 
 		UpdateCarets();
 	}
+}
+
+void BasicTextFeature::UpdateSizeConstraints()
+{
+	constexpr auto zeroLength = Length::from_value(0);
+	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
+	const auto caretDepth = GetTheme()->GetCaretDepth();
+	
+	const auto &textStyle = GetEffectiveStyle().Texts;
+	
+	SizeConstraints sizeConstraints;
+	
+	sizeConstraints.Minimum = { zeroLength, zeroLength, caretDepth };
+	
+	sizeConstraints.Preferred =
+		{
+			// TODO: GlyphFont aware to do X(mFont->GetGlyphByCodepoint(U' ').Size)
+			// TODO: max(mOgreText->GetCharacterWidth(' ')/2, mOgreText->GetMaxWidth()) * si::meters,
+			max
+			(
+				textStyle.FontSize/2,
+				mOgreText->GetMaxWidth() * si::meters
+			),
+			mOgreText->GetMaxHeight() * si::meters,
+			caretDepth
+		};
+	
+	sizeConstraints.Maximum = { infLength, infLength, caretDepth };
+	
+	SetSizeConstraints(sizeConstraints);
 }
 
 locked_ptr<Ogre::SceneNode> BasicTextFeature::GetOgreInnerSceneNode() const

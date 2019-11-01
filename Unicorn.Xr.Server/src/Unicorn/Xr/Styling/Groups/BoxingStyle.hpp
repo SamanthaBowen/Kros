@@ -12,6 +12,7 @@ namespace Unicorn::Xr::Styling
 	class ColorStyle;
 	class ModelStyle;
 	class Flow;
+	class FlowStyleSpec;
 	
 	struct BoxingStyle
 	{
@@ -50,6 +51,7 @@ namespace Unicorn::Xr::Styling
 		
 		bool GetIsDefault() const;
 		bool GetIsFullySpecified() const;
+		bool GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model, const FlowStyleSpec &flows) const;
 		BoxingStyleSpec Cascade(const BoxingStyleSpec &upper) const;
 		
 		BoxingStyle Compute
@@ -138,9 +140,17 @@ namespace Unicorn::Xr::Styling
 	inline bool BoxingStyleSpec::GetIsFullySpecified() const
 	{
 		return
-			(Margin.GetIsFullySpecified()) and
-			(Padding.GetIsFullySpecified()) and
-			(FrameMaterial.GetIsFullySpecified());
+			Margin.GetIsFullySpecified() and
+			Padding.GetIsFullySpecified() and
+			FrameMaterial.GetIsFullySpecified();
+	}
+	
+	inline bool BoxingStyleSpec::GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model, const FlowStyleSpec &flows) const
+	{
+		return
+			Margin.GetIsFullySpecified(flows) and
+			Padding.GetIsFullySpecified(flows) and
+			FrameMaterial.GetIsFullySpecified(colors, model);
 	}
 	
 	inline BoxingStyleSpec BoxingStyleSpec::Cascade(const BoxingStyleSpec &upper) const

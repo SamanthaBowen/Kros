@@ -1,7 +1,7 @@
 #ifndef Unicorn_Xr_Root_hpp
 #define Unicorn_Xr_Root_hpp
 
-#include "Entity.hpp"
+#include "StylableEntity.hpp"
 #include "detail/Theme.hpp"
 
 namespace Ogre
@@ -15,7 +15,7 @@ namespace Unicorn::Xr
 		\brief A root Entity of which all entities are children of.
 	*/
 	class Root :
-		public Entity
+		public StylableEntity
 	{
 		public:
 			Root();
@@ -32,7 +32,7 @@ namespace Unicorn::Xr
 
 			virtual std::shared_ptr<Styling::Stylesheet> GetSpecifiedStylesheet() const override final;
 			void SetSpecifiedStylesheet(std::shared_ptr<Styling::Stylesheet> stylesheet);
-			virtual Styling::Style GetEffectiveStyle() const override final;
+			//virtual Styling::Style GetEffectiveStyle() const override final;
 			
 			const detail::Theme &GetTheme() const;
 			void InjectGesture(std::shared_ptr<Gestures::Gesture> gesture);

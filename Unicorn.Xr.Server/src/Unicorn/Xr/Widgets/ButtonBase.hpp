@@ -6,6 +6,7 @@
 
 #include "Unicorn/Xr/detail/Parts/Plane.hpp"
 #include "Unicorn/Xr/Layout/Alignment.hpp"
+#include "Unicorn/Xr/Styling/StylePseudoTag.hpp"
 
 #include "Widget.hpp"
 #include "detail/ButtonBlock.hpp"
@@ -22,9 +23,6 @@ namespace Unicorn::Xr::Widgets
 			Widget *GetFaceWidget() const;
 			void SetFaceWidget(Widget *faceWidget);
 			void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
-
-			bool GetIsHighlighted() const;
-			void SetIsHighlighted(bool isHighlighted);
 
 			Geometry::Length GetCurrentMaxTravel() const;
 			void SetCurrentMaxTravel(Geometry::Length currentMaxTravel);

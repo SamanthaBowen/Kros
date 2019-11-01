@@ -73,13 +73,10 @@ namespace Unicorn::Aux::Graphics::Colors
 			Utils::Text::utf8 GetEnglishName() const;
 
 			template <typename Dst>
-			IccConverter<ConvertedColor<Dst>, Dst> GetConverterFromColor(RenderingIntent renderingIntent) const;
+			IccConverter<ConvertedColor<Dst>, Dst> GetConverterFromColor(RenderingIntent renderingIntent = RenderingIntent::RelativeColorimetric) const;
 
 			template <typename Src, typename Dst = ConvertedColor<Src>>
-			IccConverter<Src, Dst> GetConverterToColor(RenderingIntent renderingIntent) const;
-
-			template <typename Src, typename Dst = ConvertedColor<Src>>
-			IccConverter<Src, Dst> GetConverterToColor() const;
+			IccConverter<Src, Dst> GetConverterToColor(RenderingIntent renderingIntent = RenderingIntent::RelativeColorimetric) const;
 		private:
 			static IccProfile sProfileXYZ;
 
@@ -112,20 +109,6 @@ namespace Unicorn::Aux::Graphics::Colors
 				(
 					*this, sProfileXYZ,
 					renderingIntent
-				)
-			);
-	}
-
-	template <typename Src, typename Dst>
-	IccConverter<Src, Dst> IccProfile::GetConverterToColor() const
-	{
-		return
-			IccConverter<Src, Dst>
-			(
-				IccTransform<Src, ConvertedXYZ<Dst>>
-				(
-					*this, sProfileXYZ,
-					RenderingIntent::RelativeColorimetric
 				)
 			);
 	}

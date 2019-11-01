@@ -40,7 +40,11 @@ namespace Xr
 					void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
 
 					// TODO: MaxTravelSource
+				protected:
+					virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 				private:
+					Styling::StylePseudoTagSwitch<1> mStylePressedSwitch;
+
 					boost::signals2::scoped_connection mPressedConnection;
 					boost::signals2::scoped_connection mReleasedConnection;
 

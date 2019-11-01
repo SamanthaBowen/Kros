@@ -10,6 +10,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -35,6 +36,7 @@ HoldButton::HoldButton(utf8 name) :
 
 HoldButton::HoldButton(utf8 name, shared_ptr<Source<bool>> source) :
 	WrapperFeature(move(name), move(source)),
+	mStylePressedSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Pressed)),
 	mMaxTravelSource(CreateDefaultMaxTravelSource())
 {
 	mMaxTravelChangedConnection =
@@ -56,7 +58,7 @@ HoldButton::HoldButton(utf8 name, shared_ptr<Source<bool>> source) :
 		(
 			[this]()
 			{
-				mInnerWidget->SetIsHighlighted(true);
+				mStylePressedSwitch.Set(true);
 				SetValue(true);
 			}
 		);
@@ -66,7 +68,7 @@ HoldButton::HoldButton(utf8 name, shared_ptr<Source<bool>> source) :
 		(
 			[this]()
 			{
-				mInnerWidget->SetIsHighlighted(false);
+				mStylePressedSwitch.Set(false);
 				SetValue(false);
 			}
 		);
@@ -110,4 +112,9 @@ Length HoldButton::GetMaxTravel() const
 void HoldButton::SetMaxTravel(Length maxTravel)
 {
 	mMaxTravelSource.SetValue(maxTravel);
+}
+
+void HoldButton::HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle)
+{
+	mInnerWidget->SetSpecifiedStyle(StyleBlock { ColorStyleSpec(newStyle.Colors), ModelStyleSpec(newStyle.Model) });
 }

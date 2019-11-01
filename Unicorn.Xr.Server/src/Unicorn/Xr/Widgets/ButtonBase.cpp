@@ -107,16 +107,6 @@ void ButtonBase::SetFaceWidget(shared_ptr<Widget> faceWidget)
 	UpdateSizeConstraints();
 }
 
-bool ButtonBase::GetIsHighlighted() const
-{
-	return mBlock->GetHighlighted();
-}
-
-void ButtonBase::SetIsHighlighted(bool isHighlighted)
-{
-	mBlock->SetHighlighted(isHighlighted);
-}
-
 Length ButtonBase::GetCurrentMaxTravel() const
 {
 	return mCurrentMaxTravel;
@@ -147,6 +137,19 @@ void ButtonBase::SetMaxMaxTravel(Length maxMaxTravel)
 
 void ButtonBase::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
+	mBlock->SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			ModelStyleSpec
+			{
+				MaterialSpec::Unspecified,			// Material
+				newStyle.Model.BackgroundMaterial,	// Background Material
+				MaterialSpec::Unspecified			// Accent Material
+			}
+		}
+	);
+	
 	UpdateSizeConstraints();
 	
 	const auto slotMaterial = newStyle.Buttons.SlotMaterial;

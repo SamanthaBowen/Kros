@@ -65,23 +65,6 @@ bool ButtonBlock::GetPushTargetable() const
 	return true;
 }
 
-bool ButtonBlock::GetHighlighted() const
-{
-	return mIsHighlighted;
-}
-
-void ButtonBlock::SetHighlighted(bool highlighted)
-{
-	mIsHighlighted = highlighted;
-
-	// TODO: Use Styling material with Pseudotags
-
-	if (mIsHighlighted)
-		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Highlighted));
-	else
-		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Regular));
-}
-
 Length ButtonBlock::GetMinZ() const
 {
 	return mMinZ;
@@ -111,12 +94,9 @@ void ButtonBlock::CancelAllGestures()
 	mPushes.clear();
 }
 
-void ButtonBlock::HandleThemeChanged()
+void ButtonBlock::HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle)
 {
-	if (mIsHighlighted)
-		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Highlighted));
-	else
-		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Regular));
+	mCube->SetMaterial(newStyle.Model.BackgroundMaterial);
 }
 
 void ButtonBlock::HandleSizeChanged(const Size &oldSize, const Size &newSize)

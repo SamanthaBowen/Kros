@@ -26,9 +26,6 @@ namespace Unicorn::Xr
 				virtual bool GetGrabTargetable() const override;
 				virtual bool GetPushTargetable() const override;
 
-				bool GetHighlighted() const;
-				void SetHighlighted(bool highlighted);
-
 				Geometry::Length GetMinZ() const;
 				void SetMinZ(Geometry::Length minZ);
 
@@ -37,7 +34,7 @@ namespace Unicorn::Xr
 
 				void CancelAllGestures();
 			protected:
-				virtual void HandleThemeChanged() override;
+				virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 			private:
 				struct GrabInfo
 				{

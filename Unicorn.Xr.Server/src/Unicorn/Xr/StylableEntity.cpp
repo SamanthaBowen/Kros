@@ -42,6 +42,19 @@ bool StylableEntity::GetHasStyleTag(Styling::StyleTag tag) const
 	return (mStyleSpecified.GetTags().count(tag) > 0);
 }
 
+namespace
+{
+	// HACK: Handling Effective Style changes is super broken and this is a way to prevent crashes in certain cases.
+	template <typename T>
+	unique_ptr<T> pointer_or_default_value(StylableEntity *entity, unique_ptr<T> &&ptr)
+	{
+		if (ptr)
+			return forward<unique_ptr<T>>(ptr);
+		else
+			return make_unique<T>(entity->GetEffectiveStyle());
+	}
+}
+
 void StylableEntity::OnEffectiveStyleChanged()
 {
 	// TODO: A more robust way of handle the event.
@@ -50,7 +63,7 @@ void StylableEntity::OnEffectiveStyleChanged()
 		throw logic_error("Internal Unicorn Error: Unicorn.Xr's fragile implementation of the EffectiveStyleChanged event doesn't support Style changes occuring during a EffectiveStyleChanged event.");
 	*/
 	
-	const auto oldStylePtr = exchange(mStyleEffectiveOldCache, nullptr);
+	const auto oldStylePtr = pointer_or_default_value(this, exchange(mStyleEffectiveOldCache, nullptr));
 	
 	const Styling::Style &oldStyle = *oldStylePtr;
 	const Styling::Style &newStyle = GetEffectiveStyle();

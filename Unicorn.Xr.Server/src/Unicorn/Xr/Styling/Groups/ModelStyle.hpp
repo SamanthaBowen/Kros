@@ -25,6 +25,11 @@ namespace Unicorn::Xr::Styling
 		MaterialSpec BackgroundMaterial;
 		MaterialSpec AccentMaterial;
 		
+		ModelStyleSpec();
+		ModelStyleSpec(const MaterialSpec &material, const MaterialSpec &backgroundMaterial);
+		ModelStyleSpec(const MaterialSpec &material, const MaterialSpec &backgroundMaterial, const MaterialSpec &accentMaterial);
+		ModelStyleSpec(const ModelStyle &other);
+		
 		explicit operator ModelStyle() const;
 		
 		/* TODO: 
@@ -66,6 +71,30 @@ namespace Unicorn::Xr::Styling
 				(const class Material &)(BackgroundMaterial),
 				(const class Material &)(AccentMaterial)
 			};
+	}
+	
+	inline ModelStyleSpec::ModelStyleSpec()
+	{
+	}
+	
+	inline ModelStyleSpec::ModelStyleSpec(const MaterialSpec &material, const MaterialSpec &backgroundMaterial) :
+		Material(material),
+		BackgroundMaterial(backgroundMaterial)
+	{
+	}
+	
+	inline ModelStyleSpec::ModelStyleSpec(const MaterialSpec &material, const MaterialSpec &backgroundMaterial, const MaterialSpec &accentMaterial) :
+		Material(material),
+		BackgroundMaterial(backgroundMaterial),
+		AccentMaterial(accentMaterial)
+	{
+	}
+	
+	inline ModelStyleSpec::ModelStyleSpec(const ModelStyle &other) :
+		Material(other.Material),
+		BackgroundMaterial(other.BackgroundMaterial),
+		AccentMaterial(other.AccentMaterial)
+	{
 	}
 	
 	/* TODO: 

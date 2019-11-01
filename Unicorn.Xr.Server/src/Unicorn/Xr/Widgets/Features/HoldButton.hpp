@@ -28,8 +28,12 @@ namespace Unicorn::Xr::Widgets::Features
 			void ResetMaxTravelSource();
 			Geometry::Length GetMaxTravel() const;
 			void SetMaxTravel(Geometry::Length maxTravel);
+		protected:
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
 			std::shared_ptr<Sources::Source<Geometry::Length>> CreateDefaultMaxTravelSource();
+
+			Styling::StylePseudoTagSwitch<1> mStylePressedSwitch;
 
 			boost::signals2::scoped_connection mPressedConnection;
 			boost::signals2::scoped_connection mReleasedConnection;

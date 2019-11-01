@@ -246,7 +246,7 @@ namespace
 			}
 		);
 		
-		result->AddWidget(move(inner));
+		result->AddWidget(move(inner), LinearContainer::AlongSizeMode::Max);
 		
 		return result;
 	}
@@ -338,27 +338,32 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		"it when you should be doing thing    " "\n"
 		"that are actually important.         ";
 
-	auto scrollableContainer = make_shared<ScrollableContainer>();
-	scrollableContainer->SetSecondaryScrollBarVisibility(ScrollableContainer::ScrollBarVisibility::Always);
-	//scrollableContainer->SetTertiaryScrollBarVisibility(ScrollableContainer::ScrollBarVisibility::Never);
-	superspace->AddWidget(scrollableContainer, FreeformContainer::SizeMode::Manual);
-	scrollableContainer->SetPose(Pose(0.0*m, 0.0*m, -0.75*m));
-	scrollableContainer->SetSize(20*cm, 15*cm, 4*cm);
-	// TODO: When resizable along the Z-axis, have Frame piece to resize along Z become visible.
-
-	//auto textStack = make_shared<LinearContainer>(DirectionSpec::Back);
-	/*
-	textStack->AddWidget(make_shared<Label>("l0", text));
-	textStack->AddWidget(make_shared<Label>("l1", text));
-	textStack->AddWidget(make_shared<Label>("l2", text));
-	textStack->AddWidget(make_shared<Label>("l3", text));
-	textStack->AddWidget(make_shared<Label>("l4", text));
-	textStack->AddWidget(make_shared<Label>("l5", text));
-	textStack->AddWidget(make_shared<Label>("l6", text));
-	textStack->AddWidget(make_shared<Label>("l7", text));
-	scrollableContainer->SetWidget(textStack);
-	*/
-	scrollableContainer->SetWidget(make_unique<Label>("l", text));
+	{
+		auto scrollableContainer = make_unique<ScrollableContainer>();
+		scrollableContainer->SetSecondaryScrollBarVisibility(ScrollableContainer::ScrollBarVisibility::Always);
+		//scrollableContainer->SetTertiaryScrollBarVisibility(ScrollableContainer::ScrollBarVisibility::Never);
+		
+		//auto textStack = make_shared<LinearContainer>(DirectionSpec::Back);
+		/*
+		textStack->AddWidget(make_shared<Label>("l0", text));
+		textStack->AddWidget(make_shared<Label>("l1", text));
+		textStack->AddWidget(make_shared<Label>("l2", text));
+		textStack->AddWidget(make_shared<Label>("l3", text));
+		textStack->AddWidget(make_shared<Label>("l4", text));
+		textStack->AddWidget(make_shared<Label>("l5", text));
+		textStack->AddWidget(make_shared<Label>("l6", text));
+		textStack->AddWidget(make_shared<Label>("l7", text));
+		scrollableContainer->SetWidget(textStack);
+		*/
+		scrollableContainer->SetWidget(make_unique<Label>("l", text));
+		
+		auto scrollableContainerWindow = MakeSharedWindow("Scrollable Container Test", move(scrollableContainer));
+		
+		superspace->AddWidget(scrollableContainerWindow, FreeformContainer::SizeMode::Manual);
+		scrollableContainerWindow->SetPose(Pose(0.0*m, 0.0*m, -0.75*m));
+		scrollableContainerWindow->SetSize(20*cm, 15*cm, 4*cm);
+		// TODO: When resizable along the Z-axis, have Frame piece to resize along Z become visible.
+	}
 
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
 	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();
@@ -420,9 +425,9 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	shared_ptr<Widget> poseSign;
 
 	if (geoMeasurer)
-		poseSign = make_shared<GeolocationSign>(geoMeasurer);
+		poseSign = MakeSharedWindow("Geolocation", make_unique<GeolocationSign>(geoMeasurer));
 	else
-		poseSign = make_shared<PoseSign>();
+		poseSign = MakeSharedWindow("Space Pose", make_unique<PoseSign>());
 
 	superspace->AddWidget(poseSign);
 	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(quarter_tau*(0.75)));
@@ -460,7 +465,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	}
 	*/
 
-	auto fpsSign = make_shared<FpsSign>(viewer);
+	auto fpsSign = MakeSharedWindow("XR Performance", make_unique<FpsSign>(viewer));
 	superspace->AddWidget(fpsSign);
 	fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(quarter_tau/2));
 

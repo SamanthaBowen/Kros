@@ -22,6 +22,11 @@ namespace Unicorn::Xr::Styling
 		// Widgets with Direction
 		DirectionHorizontal,
 		DirectionVertical,
+		
+		// Buttons
+		Pressed,
+		Untoggled,
+		Toggled,
 	};
 	
 	inline std::string to_string(StylePseudoTag tag)
@@ -38,6 +43,13 @@ namespace Unicorn::Xr::Styling
 				return "direction-horizontal";
 			case StylePseudoTag::DirectionVertical:
 				return "direction-vertical";
+			
+			case StylePseudoTag::Pressed:
+				return "pressed";
+			case StylePseudoTag::Untoggled:
+				return "untoggled";
+			case StylePseudoTag::Toggled:
+				return "toggled";
 		}
 	}
 	

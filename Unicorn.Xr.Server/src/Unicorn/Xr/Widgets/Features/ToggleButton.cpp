@@ -11,6 +11,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -51,6 +52,8 @@ ToggleButton::ToggleButton(utf8 name) :
 
 ToggleButton::ToggleButton(utf8 name, shared_ptr<Source<bool>> source) :
 	WrapperFeature(move(name), move(source)),
+	mStylePressedSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Pressed)),
+	mStyleToggledSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Untoggled, StylePseudoTag::Toggled)),
 	mUntoggledMaxTravelSource(CreateDefaultUntoggledMaxTravelSource()),
 	mToggledMaxTravelSource(CreateDefaultToggledMaxTravelSource())
 {
@@ -59,7 +62,17 @@ ToggleButton::ToggleButton(utf8 name, shared_ptr<Source<bool>> source) :
 		(
 			[this]()
 			{
+				mStylePressedSwitch.Set(true);
 				SetValue(!GetValue());
+			}
+		);
+
+	mReleasedConnection =
+		mInnerWidget->AddReleasedHandler
+		(
+			[this]()
+			{
+				mStylePressedSwitch.Set(false);
 			}
 		);
 
@@ -84,15 +97,7 @@ ToggleButton::ToggleButton(utf8 name, shared_ptr<Source<bool>> source) :
 	mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
 	UpdateMaxTravel();
 
-	if (auto valueOpt = TryGetValue())
-	{
-		if (*valueOpt)
-			mInnerWidget->SetIsHighlighted(true);
-		else
-			mInnerWidget->SetIsHighlighted(false);
-	}
-	else
-		mInnerWidget->SetIsHighlighted(false);
+	mStylePressedSwitch.Set(TryGetValue().value_or(false));
 }
 
 ToggleButton::ToggleButton(utf8 name, bool value) :
@@ -155,14 +160,14 @@ void ToggleButton::HandleValueChanged(const optional<bool> &oldValue, const opti
 		{
 			// Toggled
 
-			mInnerWidget->SetIsHighlighted(true);
+			mStyleToggledSwitch.Set(0b10);
 			mInnerWidget->SetCurrentMaxTravel(GetToggledMaxTravel());
 		}
 		else
 		{
 			// Untoggled
 
-			mInnerWidget->SetIsHighlighted(false);
+			mStyleToggledSwitch.Set(0b01);
 			mInnerWidget->SetCurrentMaxTravel(GetUntoggledMaxTravel());
 		}
 	}
@@ -170,7 +175,7 @@ void ToggleButton::HandleValueChanged(const optional<bool> &oldValue, const opti
 	{
 		// Noread
 
-		mInnerWidget->SetIsHighlighted(false);
+		mStyleToggledSwitch.Set(0b01);
 		mInnerWidget->SetCurrentMaxTravel((GetUntoggledMaxTravel() + GetToggledMaxTravel())/2);
 	}
 }
@@ -195,4 +200,9 @@ void ToggleButton::UpdateMaxTravel()
 		// Noread
 		mInnerWidget->SetCurrentMaxTravel((GetUntoggledMaxTravel() + GetToggledMaxTravel())/2);
 	}
+}
+
+void ToggleButton::HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle)
+{
+	mInnerWidget->SetSpecifiedStyle(StyleBlock { ColorStyleSpec(newStyle.Colors), ModelStyleSpec(newStyle.Model) });
 }

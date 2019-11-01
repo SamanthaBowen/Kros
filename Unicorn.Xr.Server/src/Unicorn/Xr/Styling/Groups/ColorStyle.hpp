@@ -20,6 +20,11 @@ namespace Unicorn::Xr::Styling
 		ColoraSpec BackgroundColor;
 		ColoraSpec AccentColor;
 		
+		constexpr ColorStyleSpec();
+		constexpr ColorStyleSpec(const ColoraSpec &color, const ColoraSpec &backgroundColor);
+		constexpr ColorStyleSpec(const ColoraSpec &color, const ColoraSpec &backgroundColor, const ColoraSpec &accentColor);
+		constexpr ColorStyleSpec(const ColorStyle &other);
+		
 		constexpr explicit operator ColorStyle() const;
 		
 		/* TODO: 
@@ -32,6 +37,30 @@ namespace Unicorn::Xr::Styling
 		constexpr ColorStyleSpec Cascade(const ColorStyleSpec &upper) const;
 		ColorStyle Compute(std::optional<std::reference_wrapper<const ColorStyle>> parent) const;
 	};
+	
+	inline constexpr ColorStyleSpec::ColorStyleSpec()
+	{
+	}
+	
+	inline constexpr ColorStyleSpec::ColorStyleSpec(const ColoraSpec &color, const ColoraSpec &backgroundColor) :
+		Color(color),
+		BackgroundColor(backgroundColor)
+	{
+	}
+	
+	inline constexpr ColorStyleSpec::ColorStyleSpec(const ColoraSpec &color, const ColoraSpec &backgroundColor, const ColoraSpec &accentColor) :
+		Color(color),
+		BackgroundColor(backgroundColor),
+		AccentColor(accentColor)
+	{
+	}
+	
+	inline constexpr ColorStyleSpec::ColorStyleSpec(const ColorStyle &other) :
+		Color(other.Color),
+		BackgroundColor(other.BackgroundColor),
+		AccentColor(other.AccentColor)
+	{
+	}
 	
 	inline constexpr ColorStyleSpec::operator ColorStyle() const
 	{

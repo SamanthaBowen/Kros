@@ -1,5 +1,8 @@
 #include "Stylesheet.hpp"
 
+#include <Unicorn/Aux/Graphics/Colors/IccProfile.hpp>
+#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
+
 #include "Unicorn/Xr/Reference/Metric.hpp"
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 
@@ -271,8 +274,8 @@ namespace
 		PhongMaterialSpec
 		(
 			Colora(0, 0, 0, 1),				// Emmissive Color
-			Multiply(BackgroundColor, 1.0),	// Ambient Color
-			Multiply(BackgroundColor, 0.5),	// Diffuse Color
+			Multiply(BackgroundColor, 0.75),	// Ambient Color
+			Multiply(BackgroundColor, 0.25),	// Diffuse Color
 			Colora(1, 1, 1, 1),				// Specular Color
 			64.0							// Specular Shininess
 		);
@@ -281,8 +284,8 @@ namespace
 		PhongMaterialSpec
 		(
 			Colora(0, 0, 0, 1),								// Emmissive Color
-			Multiply(ColoraSpecReference::Background, 1.0),	// Ambient Color
-			Multiply(ColoraSpecReference::Background, 0.5),	// Diffuse Color
+			Multiply(ColoraSpecReference::Background, 0.75),	// Ambient Color
+			Multiply(ColoraSpecReference::Background, 0.25),	// Diffuse Color
 			Colora(1, 1, 1, 1),								// Specular Color
 			64.0											// Specular Shininess
 		);
@@ -291,8 +294,8 @@ namespace
 		PhongMaterialSpec
 		(
 			Colora(0, 0, 0, 1).Blend(HighlightColor),		// Emmissive Color
-			Multiply(ColoraSpecReference::Background, 1.0),	// Ambient Color
-			Multiply(ColoraSpecReference::Background, 0.5),	// Diffuse Color
+			Multiply(ColoraSpecReference::Background, 0.75),	// Ambient Color
+			Multiply(ColoraSpecReference::Background, 0.25),	// Diffuse Color
 			Colora(1, 1, 1, 1),								// Specular Color
 			64.0											// Specular Shininess
 		);
@@ -301,8 +304,8 @@ namespace
 		PhongMaterialSpec
 		(
 			Colora(0, 0, 0, TranslucentAlpha),				// Emmissive Color
-			Multiply(BackgroundTranslucentColorRef, 1.0),	// Ambient Color
-			Multiply(BackgroundTranslucentColorRef, 0.5),	// Diffuse Color
+			Multiply(BackgroundTranslucentColorRef, 0.75),	// Ambient Color
+			Multiply(BackgroundTranslucentColorRef, 0.25),	// Diffuse Color
 			Colora(1, 1, 1, 0.0),							// Specular Color
 			64.0											// Specular Shininess
 		);
@@ -313,22 +316,42 @@ namespace
 	constexpr auto AccentPhongMaterial =
 		PhongMaterialSpec
 		(
-			Multiply(ColoraSpecReference::Accent, 0.5),	// Emmissive Color
-			Multiply(ColoraSpecReference::Accent, 1.0),	// Ambient Color
-			Multiply(ColoraSpecReference::Accent, 0.5),	// Diffuse Color
-			Colora(1, 1, 1, 1),													// Specular Color
-			64.0																// Specular Shininess
+			Colora(0, 0, 0, TranslucentAlpha),			// Emmissive Color
+			Multiply(ColoraSpecReference::Accent, 0.75),	// Ambient Color
+			Multiply(ColoraSpecReference::Accent, 0.25),	// Diffuse Color
+			Colora(1, 1, 1, 1),							// Specular Color
+			64.0										// Specular Shininess
 		);
 	
 	constexpr auto HighlightedAccentPhongMaterial =
 		PhongMaterialSpec
 		(
-			Multiply(ColoraSpecReference::Accent, 0.5).Blend(HighlightColor),	// Emmissive Color
-			Multiply(ColoraSpecReference::Accent, 1.0),							// Ambient Color
-			Multiply(ColoraSpecReference::Accent, 0.5),							// Diffuse Color
-			Colora(1, 1, 1, 1),													// Specular Color
-			64.0																// Specular Shininess
+			Colora(0, 0, 0, TranslucentAlpha).Blend(HighlightColor),	// Emmissive Color
+			Multiply(ColoraSpecReference::Accent, 0.75),					// Ambient Color
+			Multiply(ColoraSpecReference::Accent, 0.25),					// Diffuse Color
+			Colora(1, 1, 1, 1),											// Specular Color
+			64.0														// Specular Shininess
 		);
+	
+	constexpr auto DogerBlue		= Rgb<uint8_t>(0x1E, 0x90, 0xFF);
+	constexpr auto MediumSeaGreen	= Rgb<uint8_t>(0x3C, 0xB3, 0x71);
+	constexpr auto Tomato			= Rgb<uint8_t>(0xFF, 0x63, 0x47);
+	
+	template <typename T>
+	Color FromSrgb(T relative)
+	{
+		return IccProfile::GetSrgbProfile()->GetConverterToColor<T>()(relative);
+	}
+	
+	Color FromRgb(Rgb<float> relative)
+	{
+		return
+			{
+				relative.R,
+				relative.G,
+				relative.B
+			};
+	}
 }
 
 shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
@@ -348,7 +371,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							Colora(0.25,	0.25,	0.25,	1.0),	// Foreground
 							BackgroundColor,						// Background
-							Colora(0.25,	0.25,	1.0,	1.0)	// Accent
+							Colora(FromRgb(Tomato))				// Accent
 						},
 						ModelStyleSpec
 						{
@@ -471,6 +494,63 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					}
 				)
 				// TODO: operator |
+				.AddBlock
+				(
+					StylePseudoTag::Pressed,
+					StyleBlock
+					{
+						ColorStyleSpec
+						{
+							ColoraSpec::Unspecified,						// Foreground
+							Blend(ColoraSpec::Background, HighlightColor),	// Background
+							Blend(ColoraSpec::Accent, HighlightColor)		// Accent
+						},
+						ModelStyleSpec
+						{
+							HighlightedBackgroundPhongMaterial,				// Foreground Material
+							HighlightedBackgroundPhongMaterial,				// Background Material
+							HighlightedAccentPhongMaterial					// Accent Material
+						}
+					}
+				)
+				.AddBlock
+				(
+					StylePseudoTag::Toggled,
+					StyleBlock
+					{
+						ColorStyleSpec
+						{
+							ColoraSpec::Unspecified,						// Foreground
+							Blend(ColoraSpec::Background, HighlightColor),	// Background
+							Blend(ColoraSpec::Accent, HighlightColor)		// Accent
+						},
+						ModelStyleSpec
+						{
+							HighlightedBackgroundPhongMaterial,	// Foreground Material
+							HighlightedBackgroundPhongMaterial,	// Background Material
+							HighlightedAccentPhongMaterial		// Accent Material
+						}
+					}
+				)
+				.AddBlock
+				(
+					StylePseudoTag::Untoggled,
+					StyleBlock
+					{
+						ColorStyleSpec
+						{
+							ColoraSpec::Unspecified,	// Foreground
+							ColoraSpec::Background,		// Background
+							ColoraSpec::Accent			// Accent
+						},
+						ModelStyleSpec
+						{
+							BackgroundPhongMaterial,	// Foreground Material
+							BackgroundPhongMaterial,	// Background Material
+							AccentPhongMaterial			// Accent Material
+						}
+					}
+				)
 				.AddBlock
 				(
 					StyleSelector::GetTypeSelector<SliderHandle>() & StylePseudoTag::Grabbed,

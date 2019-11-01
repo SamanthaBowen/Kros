@@ -508,9 +508,10 @@ void ScrollableContainer::UpdateSizeConstraints()
 			case SizeMode::Preferred:
 			{
 				const auto &widgetPrfSize = GetPreferredArrangementSize(mWidget);
+				const auto widgetPrfSizeMinXY = min(X(widgetPrfSize), Y(widgetPrfSize));
 
-				X(sizeConstraints.Preferred) = X(widgetPrfSize);
-				Y(sizeConstraints.Preferred) = Y(widgetPrfSize);
+				X(sizeConstraints.Preferred) = widgetPrfSizeMinXY;
+				Y(sizeConstraints.Preferred) = widgetPrfSizeMinXY;
 				Z(sizeConstraints.Preferred) = Z(widgetPrfSize);
 
 				if (!X(mScrollableDimensions))

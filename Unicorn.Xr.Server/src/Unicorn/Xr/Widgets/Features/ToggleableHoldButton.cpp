@@ -11,6 +11,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -46,6 +47,8 @@ ToggleableHoldButton::ToggleableHoldButton(utf8 name) :
 
 ToggleableHoldButton::ToggleableHoldButton(utf8 name, shared_ptr<Source<bool>> source) :
 	WrapperFeature(move(name), move(source)),
+	mStylePressedSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Pressed)),
+	mStyleToggledSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Untoggled, StylePseudoTag::Toggled)),
 	mIsToggledSource(make_shared<StorageSource<bool>>(false)),
 	mUntoggledMaxTravelSource(CreateDefaultUntoggledMaxTravelSource()),
 	mToggledMaxTravelSource(CreateDefaultToggledMaxTravelSource())
@@ -57,7 +60,7 @@ ToggleableHoldButton::ToggleableHoldButton(utf8 name, shared_ptr<Source<bool>> s
 		(
 			[this]()
 			{
-				mInnerWidget->SetIsHighlighted(true);
+				mStylePressedSwitch.Set(true);
 				SetValue(true);
 			}
 		);
@@ -67,7 +70,7 @@ ToggleableHoldButton::ToggleableHoldButton(utf8 name, shared_ptr<Source<bool>> s
 		(
 			[this]()
 			{
-				mInnerWidget->SetIsHighlighted(TryGetIsToggled().value_or(false));
+				mStylePressedSwitch.Set(false);
 				SetValue(false);
 			}
 		);
@@ -173,14 +176,14 @@ void ToggleableHoldButton::HandleIsToggledChanged(optional<bool> oldValue, optio
 	{
 		// Toggled
 
-		mInnerWidget->SetIsHighlighted(true);
+		mStyleToggledSwitch.Set(0b10);
 		mInnerWidget->SetCurrentMaxTravel(GetToggledMaxTravel());
 	}
 	else
 	{
 		// Untoggled or Noread
 
-		mInnerWidget->SetIsHighlighted(TryGetValue().value_or(false));
+		mStyleToggledSwitch.Set(0b01);
 		mInnerWidget->SetCurrentMaxTravel(GetUntoggledMaxTravel());
 	}
 }

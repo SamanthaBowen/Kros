@@ -9,6 +9,7 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -23,14 +24,15 @@ ProcedureButton::ProcedureButton(const utf8 &name) :
 }
 
 ProcedureButton::ProcedureButton(const utf8 &name, const shared_ptr<Source<function<void ()>>> &source) :
-	WrapperFeature(name, source)
+	WrapperFeature(name, source),
+	mStylePressedSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Pressed))
 {
 	mPressedConnection =
 		mInnerWidget->AddPressedHandler
 		(
 			[this]()
 			{
-				mInnerWidget->SetIsHighlighted(true);
+				mStylePressedSwitch.Set(true);
 				GetValue()();
 			}
 		);
@@ -40,7 +42,7 @@ ProcedureButton::ProcedureButton(const utf8 &name, const shared_ptr<Source<funct
 		(
 			[this]()
 			{
-				mInnerWidget->SetIsHighlighted(false);
+				mStylePressedSwitch.Set(false);
 			}
 		);
 }
@@ -70,6 +72,11 @@ void ProcedureButton::SetFaceWidget(Widget *faceWidget)
 void ProcedureButton::SetFaceWidget(shared_ptr<Widget> faceWidget)
 {
 	mInnerWidget->SetFaceWidget(move(faceWidget));
+}
+
+void ProcedureButton::HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle)
+{
+	mInnerWidget->SetSpecifiedStyle(StyleBlock { ColorStyleSpec(newStyle.Colors), ModelStyleSpec(newStyle.Model) });
 }
 
 void ProcedureButton::HandleThemeChanged()

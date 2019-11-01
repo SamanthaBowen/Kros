@@ -39,6 +39,7 @@ namespace Unicorn::Xr::Styling
 		
 		StyleBlock();
 		StyleBlock(const ColorStyleSpec &colors);
+		StyleBlock(const ModelStyleSpec &model);
 		StyleBlock(const BoxingStyleSpec &boxing);
 		StyleBlock(const TextStyleSpec &texts);
 		
@@ -77,6 +78,11 @@ namespace Unicorn::Xr::Styling
 	
 	inline StyleBlock::StyleBlock(const ColorStyleSpec &colors) :
 		Colors(colors)
+	{
+	}
+	
+	inline StyleBlock::StyleBlock(const ModelStyleSpec &model) :
+		Model(model)
 	{
 	}
 	

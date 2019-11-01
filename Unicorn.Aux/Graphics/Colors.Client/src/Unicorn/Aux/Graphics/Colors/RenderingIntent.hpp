@@ -1,13 +1,7 @@
 #ifndef Unicorn_Aux_Graphics_Colors_RenderingIntent_hpp
 #define Unicorn_Aux_Graphics_Colors_RenderingIntent_hpp
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Graphics
-{
-namespace Colors
+namespace Unicorn::Aux::Graphics::Colors
 {
 	enum class RenderingIntent
 	{
@@ -16,9 +10,6 @@ namespace Colors
 		Perceptual,
 		Saturation,
 	};
-}
-}
-}
 }
 
 #endif

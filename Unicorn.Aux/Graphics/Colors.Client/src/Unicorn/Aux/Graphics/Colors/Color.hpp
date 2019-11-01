@@ -64,6 +64,9 @@ namespace Unicorn::Aux::Graphics::Colors
 		{
 		}
 
+		// TODO: Should be implicit?
+		explicit constexpr Colora(const Color &color);
+		
 		constexpr Colora(const Color &color, float alpha);
 		
 		constexpr bool operator ==(const Colora &rhs) const;
@@ -115,6 +118,11 @@ namespace Unicorn::Aux::Graphics::Colors
 	inline size_t Color::hash_code() const
 	{
 		return Utils::combined_hash(Red, Green, Blue);
+	}
+	
+	inline constexpr Colora::Colora(const Color &color) :
+		Colora(color, 1.0)
+	{
 	}
 	
 	inline constexpr Colora::Colora(const Color &color, float alpha) :

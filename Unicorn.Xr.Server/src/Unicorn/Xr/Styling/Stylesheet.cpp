@@ -14,6 +14,7 @@
 #include "Unicorn/Xr/Widgets/Containers/Grid3dContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/BookContainer.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextField.hpp"
+#include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::Colors;
@@ -336,6 +337,8 @@ namespace
 	constexpr auto DogerBlue		= Rgb<uint8_t>(0x1E, 0x90, 0xFF);
 	constexpr auto MediumSeaGreen	= Rgb<uint8_t>(0x3C, 0xB3, 0x71);
 	constexpr auto Tomato			= Rgb<uint8_t>(0xFF, 0x63, 0x47);
+	constexpr auto WebOrange		= Rgb<uint8_t>(0xFF, 0xA5, 0x00);
+	constexpr auto WebViolet		= Rgb<uint8_t>(0xEE, 0x82, 0xEE);
 	
 	template <typename T>
 	Color FromSrgb(T relative)
@@ -371,7 +374,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							Colora(0.25,	0.25,	0.25,	1.0),	// Foreground
 							BackgroundColor,						// Background
-							Colora(FromRgb(Tomato))				// Accent
+							Colora(FromRgb(MediumSeaGreen))				// Accent
 						},
 						ModelStyleSpec
 						{
@@ -534,7 +537,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				)
 				.AddBlock
 				(
-					StylePseudoTag::Untoggled,
+					StyleSelector::GetTypeSelector<ToggleButton>() & StylePseudoTag::Untoggled,
 					StyleBlock
 					{
 						ColorStyleSpec

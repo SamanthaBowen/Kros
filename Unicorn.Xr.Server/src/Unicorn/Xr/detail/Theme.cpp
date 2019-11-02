@@ -1071,12 +1071,13 @@ Length Theme::GetButtonMinimumThickness() const
 
 Length Theme::GetButtonBlockDepth() const
 {
-	return 0.5 * GetButtonSlotDepth();
+	return 0.75 * GetButtonSlotDepth();
 }
 
 Length Theme::GetButtonSlotDepth() const
 {
-	return 2.5*cm;
+	//return 2.5*cm;
+	return 1.0*cm;
 }
 
 Length Theme::GetButtonSlotInnerPadding() const

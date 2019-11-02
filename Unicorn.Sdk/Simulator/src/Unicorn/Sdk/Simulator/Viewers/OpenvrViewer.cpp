@@ -16,6 +16,7 @@
 
 #include <Unicorn/Utils/Math/Constants.hpp>
 
+#include <Unicorn/Xr/Light.hpp>
 #include <Unicorn/Xr/Input/SkeletonOverlays/SkeletonOverlay.hpp>
 #include <Unicorn/Xr/Reference/HumanScale.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
@@ -123,6 +124,8 @@ OpenvrViewer::OpenvrViewer
 	mViewportRight(nullptr),
 	mTrackedEntities(vr::k_unMaxTrackedDeviceCount)
 {
+	AddChild(make_unique<Light>());
+	
 	vr::HmdError openvrError = vr::HmdError::VRInitError_None;
 	mOpenvrSystem = vr::VR_Init(&openvrError, vr::VRApplication_Scene);
 

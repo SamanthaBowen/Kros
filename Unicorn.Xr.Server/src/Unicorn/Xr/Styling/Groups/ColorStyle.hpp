@@ -21,6 +21,7 @@ namespace Unicorn::Xr::Styling
 		ColoraSpec AccentColor;
 		
 		constexpr ColorStyleSpec();
+		constexpr ColorStyleSpec(const ColoraSpec &color);
 		constexpr ColorStyleSpec(const ColoraSpec &color, const ColoraSpec &backgroundColor);
 		constexpr ColorStyleSpec(const ColoraSpec &color, const ColoraSpec &backgroundColor, const ColoraSpec &accentColor);
 		constexpr ColorStyleSpec(const ColorStyle &other);
@@ -39,6 +40,11 @@ namespace Unicorn::Xr::Styling
 	};
 	
 	inline constexpr ColorStyleSpec::ColorStyleSpec()
+	{
+	}
+	
+	inline constexpr ColorStyleSpec::ColorStyleSpec(const ColoraSpec &color) :
+		Color(color)
 	{
 	}
 	

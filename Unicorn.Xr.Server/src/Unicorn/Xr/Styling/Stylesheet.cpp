@@ -13,6 +13,7 @@
 #include "Unicorn/Xr/Widgets/Containers/Grid2dContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Grid3dContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/BookContainer.hpp"
+#include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextField.hpp"
 #include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
 
@@ -242,6 +243,31 @@ void Stylesheet::Builder::AddBlockImpl(StyleSelector selector, const StyleBlock 
 
 namespace
 {
+	constexpr auto DogerBlue		= Rgb<uint8_t>(0x1E, 0x90, 0xFF);
+	constexpr auto MediumSeaGreen	= Rgb<uint8_t>(0x3C, 0xB3, 0x71);
+	constexpr auto Tomato			= Rgb<uint8_t>(0xFF, 0x63, 0x47);
+	constexpr auto WebOrange		= Rgb<uint8_t>(0xFF, 0xA5, 0x00);
+	constexpr auto WebViolet		= Rgb<uint8_t>(0xEE, 0x82, 0xEE);
+	constexpr auto LightGray		= Rgb<uint8_t>(0xD3, 0xD3, 0xD3);
+	constexpr auto WhiteSmoke		= Rgb<uint8_t>(0xF5, 0xF5, 0xF5);
+	constexpr auto JetBlack			= Rgb<uint8_t>(0x34, 0x34, 0x34);
+	
+	template <typename T>
+	Color FromSrgb(T relative)
+	{
+		return IccProfile::GetSrgbProfile()->GetConverterToColor<T>()(relative);
+	}
+	
+	constexpr Color FromRgb(Rgb<float> relative)
+	{
+		return
+			{
+				relative.R,
+				relative.G,
+				relative.B
+			};
+	}
+	
 	constexpr Colora Multiply(Colora color, float multiplier)
 	{
 		return
@@ -269,36 +295,56 @@ namespace
 	
 	constexpr double TranslucentAlpha = 0.25;
 	constexpr auto BackgroundTranslucentColorRef =	ColoraSpecReferenceComputation(ColoraSpecReference::Background, 1.0, TranslucentAlpha);
-	constexpr auto BackgroundColor =		Colora { 0.9,	0.9,	0.9,	1.0 };
+	constexpr auto BackgroundColor =		Colora { FromRgb(LightGray),	1.0 };
 	
 	constexpr auto FramePhongMaterial =
 		PhongMaterialSpec
 		(
-			Colora(0, 0, 0, 1),				// Emmissive Color
+			Colora(0, 0, 0, 1),					// Emmissive Color
 			Multiply(BackgroundColor, 0.75),	// Ambient Color
 			Multiply(BackgroundColor, 0.25),	// Diffuse Color
-			Colora(1, 1, 1, 1),				// Specular Color
-			64.0							// Specular Shininess
+			Colora(1, 1, 1, 1),					// Specular Color
+			64.0								// Specular Shininess
 		);
 	
 	constexpr auto BackgroundPhongMaterial =
 		PhongMaterialSpec
 		(
-			Colora(0, 0, 0, 1),								// Emmissive Color
+			Colora(0, 0, 0, 1),									// Emmissive Color
 			Multiply(ColoraSpecReference::Background, 0.75),	// Ambient Color
 			Multiply(ColoraSpecReference::Background, 0.25),	// Diffuse Color
-			Colora(1, 1, 1, 1),								// Specular Color
-			64.0											// Specular Shininess
+			Colora(1, 1, 1, 1),									// Specular Color
+			64.0												// Specular Shininess
+		);
+	
+	constexpr auto ForegroundPhongMaterial =
+		PhongMaterialSpec
+		(
+			Colora(0, 0, 0, 1),									// Emmissive Color
+			Multiply(ColoraSpecReference::Foreground, 0.75),	// Ambient Color
+			Multiply(ColoraSpecReference::Foreground, 0.25),	// Diffuse Color
+			Colora(1, 1, 1, 1),									// Specular Color
+			64.0												// Specular Shininess
+		);
+	
+	constexpr auto HighlightedForegroundPhongMaterial =
+		PhongMaterialSpec
+		(
+			Colora(0, 0, 0, 1).Blend(HighlightColor),			// Emmissive Color
+			Multiply(ColoraSpecReference::Foreground, 0.75),	// Ambient Color
+			Multiply(ColoraSpecReference::Foreground, 0.25),	// Diffuse Color
+			Colora(1, 1, 1, 1),									// Specular Color
+			64.0												// Specular Shininess
 		);
 	
 	constexpr auto HighlightedBackgroundPhongMaterial =
 		PhongMaterialSpec
 		(
-			Colora(0, 0, 0, 1).Blend(HighlightColor),		// Emmissive Color
+			Colora(0, 0, 0, 1).Blend(HighlightColor),			// Emmissive Color
 			Multiply(ColoraSpecReference::Background, 0.75),	// Ambient Color
 			Multiply(ColoraSpecReference::Background, 0.25),	// Diffuse Color
-			Colora(1, 1, 1, 1),								// Specular Color
-			64.0											// Specular Shininess
+			Colora(1, 1, 1, 1),									// Specular Color
+			64.0												// Specular Shininess
 		);
 	
 	constexpr auto BackgroundTranslucentPhongMaterial =
@@ -317,44 +363,22 @@ namespace
 	constexpr auto AccentPhongMaterial =
 		PhongMaterialSpec
 		(
-			Colora(0, 0, 0, TranslucentAlpha),			// Emmissive Color
+			Colora(0, 0, 0, TranslucentAlpha),				// Emmissive Color
 			Multiply(ColoraSpecReference::Accent, 0.75),	// Ambient Color
 			Multiply(ColoraSpecReference::Accent, 0.25),	// Diffuse Color
-			Colora(1, 1, 1, 1),							// Specular Color
-			64.0										// Specular Shininess
+			Colora(1, 1, 1, 1),								// Specular Color
+			64.0											// Specular Shininess
 		);
 	
 	constexpr auto HighlightedAccentPhongMaterial =
 		PhongMaterialSpec
 		(
 			Colora(0, 0, 0, TranslucentAlpha).Blend(HighlightColor),	// Emmissive Color
-			Multiply(ColoraSpecReference::Accent, 0.75),					// Ambient Color
-			Multiply(ColoraSpecReference::Accent, 0.25),					// Diffuse Color
+			Multiply(ColoraSpecReference::Accent, 0.75),				// Ambient Color
+			Multiply(ColoraSpecReference::Accent, 0.25),				// Diffuse Color
 			Colora(1, 1, 1, 1),											// Specular Color
 			64.0														// Specular Shininess
 		);
-	
-	constexpr auto DogerBlue		= Rgb<uint8_t>(0x1E, 0x90, 0xFF);
-	constexpr auto MediumSeaGreen	= Rgb<uint8_t>(0x3C, 0xB3, 0x71);
-	constexpr auto Tomato			= Rgb<uint8_t>(0xFF, 0x63, 0x47);
-	constexpr auto WebOrange		= Rgb<uint8_t>(0xFF, 0xA5, 0x00);
-	constexpr auto WebViolet		= Rgb<uint8_t>(0xEE, 0x82, 0xEE);
-	
-	template <typename T>
-	Color FromSrgb(T relative)
-	{
-		return IccProfile::GetSrgbProfile()->GetConverterToColor<T>()(relative);
-	}
-	
-	Color FromRgb(Rgb<float> relative)
-	{
-		return
-			{
-				relative.R,
-				relative.G,
-				relative.B
-			};
-	}
 }
 
 shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
@@ -372,13 +396,13 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						ColorStyleSpec
 						{
-							Colora(0.25,	0.25,	0.25,	1.0),	// Foreground
-							BackgroundColor,						// Background
-							ColoraSpec::Unspecified					// Accent
+							Colora(FromRgb(WhiteSmoke)),	// Foreground Color
+							BackgroundColor,				// Background Color
+							ColoraSpec::Unspecified			// Accent Color
 						},
 						ModelStyleSpec
 						{
-							BackgroundPhongMaterial,	// Foreground Material
+							ForegroundPhongMaterial,	// Foreground Material
 							BackgroundPhongMaterial,	// Background Material
 							AccentPhongMaterial			// Accent Material
 						},
@@ -494,6 +518,17 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				)
 				.AddBlock
 				(
+					StyleSelector::GetTypeSelector<Label>(),
+					StyleBlock
+					{
+						ColorStyleSpec
+						{
+							Colora(FromRgb(JetBlack)),	// Foreground
+						}
+					}
+				)
+				.AddBlock
+				(
 					StyleSelector::GetTypeSelector<TextField>(),
 					StyleBlock
 					{
@@ -517,13 +552,13 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						ColorStyleSpec
 						{
-							ColoraSpec::Unspecified,						// Foreground
-							Blend(ColoraSpec::Background, HighlightColor),	// Background
-							Blend(ColoraSpec::Accent, HighlightColor)		// Accent
+							Blend(ColoraSpec::Foreground, HighlightColor),	// Foreground Color
+							Blend(ColoraSpec::Background, HighlightColor),	// Background Color
+							Blend(ColoraSpec::Accent, HighlightColor)		// Accent Color
 						},
 						ModelStyleSpec
 						{
-							HighlightedBackgroundPhongMaterial,				// Foreground Material
+							HighlightedForegroundPhongMaterial,				// Foreground Material
 							HighlightedBackgroundPhongMaterial,				// Background Material
 							HighlightedAccentPhongMaterial					// Accent Material
 						}
@@ -536,13 +571,13 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						ColorStyleSpec
 						{
-							ColoraSpec::Unspecified,						// Foreground
-							Blend(ColoraSpec::Background, HighlightColor),	// Background
-							Blend(ColoraSpec::Accent, HighlightColor)		// Accent
+							Blend(ColoraSpec::Foreground, HighlightColor),	// Foreground Color
+							Blend(ColoraSpec::Background, HighlightColor),	// Background Color
+							Blend(ColoraSpec::Accent, HighlightColor)		// Accent Color
 						},
 						ModelStyleSpec
 						{
-							HighlightedBackgroundPhongMaterial,	// Foreground Material
+							HighlightedForegroundPhongMaterial,	// Foreground Material
 							HighlightedBackgroundPhongMaterial,	// Background Material
 							HighlightedAccentPhongMaterial		// Accent Material
 						}
@@ -555,13 +590,13 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						ColorStyleSpec
 						{
-							ColoraSpec::Unspecified,	// Foreground
-							ColoraSpec::Background,		// Background
-							ColoraSpec::Accent			// Accent
+							ColoraSpec::Foreground,	// Foreground Color
+							ColoraSpec::Background,	// Background Color
+							ColoraSpec::Accent		// Accent Color
 						},
 						ModelStyleSpec
 						{
-							BackgroundPhongMaterial,	// Foreground Material
+							ForegroundPhongMaterial,	// Foreground Material
 							BackgroundPhongMaterial,	// Background Material
 							AccentPhongMaterial			// Accent Material
 						}
@@ -574,13 +609,13 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						ColorStyleSpec
 						{
-							ColoraSpec::Unspecified,						// Foreground
-							Blend(ColoraSpec::Background, HighlightColor),	// Background
-							Blend(ColoraSpec::Accent, HighlightColor)		// Accent
+							ColoraSpec::Unspecified,						// Foreground Color
+							Blend(ColoraSpec::Background, HighlightColor),	// Background Color
+							Blend(ColoraSpec::Accent, HighlightColor)		// Accent Color
 						},
 						ModelStyleSpec
 						{
-							HighlightedBackgroundPhongMaterial,	// Foreground Material
+							HighlightedForegroundPhongMaterial,	// Foreground Material
 							HighlightedBackgroundPhongMaterial,	// Background Material
 							HighlightedAccentPhongMaterial		// Accent Material
 						}
@@ -593,13 +628,13 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						ColorStyleSpec
 						{
-							ColoraSpec::Unspecified,						// Foreground
-							Blend(ColoraSpec::Background, HighlightColor),	// Background
-							Blend(ColoraSpec::Accent, HighlightColor)		// Accent
+							ColoraSpec::Unspecified,						// Foreground Color
+							Blend(ColoraSpec::Background, HighlightColor),	// Background Color
+							Blend(ColoraSpec::Accent, HighlightColor)		// Accent Color
 						},
 						ModelStyleSpec
 						{
-							HighlightedBackgroundPhongMaterial,	// Foreground Material
+							HighlightedForegroundPhongMaterial,	// Foreground Material
 							HighlightedBackgroundPhongMaterial,	// Background Material
 							HighlightedAccentPhongMaterial		// Accent Material
 						}
@@ -613,20 +648,42 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						ColorStyleSpec
 						{
-							Colora(1.0, 1.0, 1.0, 1.0),	// Foreground
-							ColoraSpecReference::Accent	// Background
+							ColoraSpecReference::Accent,	// Foreground Color
+							ColoraSpecReference::Accent		// Background Color
 						}
 					}
 				)
 				.AddBlock
 				(
-					StyleSelector::GetTagSelector(StyleTag::Accent).GetAsIndirectParentSelector(),
+					StyleSelector(StyleTag::Accent).GetAsIndirectParentSelector(),
 					StyleBlock
 					{
 						ColorStyleSpec
 						{
-							Colora(1.0, 1.0, 1.0, 1.0),	// Foreground
-							ColoraSpecReference::Accent	// Background
+							ColoraSpecReference::Accent,	// Foreground Color
+							ColoraSpecReference::Accent		// Background Color
+						}
+					}
+				)
+				.AddBlock
+				(
+					StyleTag::Accent & StyleSelector::GetTypeSelector<Label>(),
+					StyleBlock
+					{
+						ColorStyleSpec
+						{
+							Colora(1.0, 1.0, 1.0, 1.0),	// Foreground Color
+						}
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector(StyleTag::Accent).GetAsIndirectParentSelector() & StyleSelector::GetTypeSelector<Label>(),
+					StyleBlock
+					{
+						ColorStyleSpec
+						{
+							Colora(1.0, 1.0, 1.0, 1.0),	// Foreground Color
 						}
 					}
 				)

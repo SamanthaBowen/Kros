@@ -63,6 +63,16 @@ namespace Unicorn::Xr::Styling
 			StyleSelector(std::type_index type);
 	};
 	
+	inline StyleSelector operator &(StyleTag lhs, const StyleSelector &rhs)
+	{
+		return StyleSelector(lhs) & rhs;
+	}
+	
+	inline StyleSelector operator &(StyleTag lhs, StyleSelector &&rhs)
+	{
+		return StyleSelector(lhs) & std::move(rhs);
+	}
+	
 	inline StyleSelector StyleSelector::GetUniversalSelector()
 	{
 		return StyleSelector();

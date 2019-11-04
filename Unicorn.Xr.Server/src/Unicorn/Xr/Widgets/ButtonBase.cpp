@@ -141,12 +141,7 @@ void ButtonBase::HandleEffectiveStyleChanged(const Style &oldStyle, const Style 
 	(
 		StyleBlock
 		{
-			ModelStyleSpec
-			{
-				MaterialSpec::Unspecified,			// Material
-				newStyle.Model.BackgroundMaterial,	// Background Material
-				MaterialSpec::Unspecified			// Accent Material
-			}
+			newStyle.Model
 		}
 	);
 	

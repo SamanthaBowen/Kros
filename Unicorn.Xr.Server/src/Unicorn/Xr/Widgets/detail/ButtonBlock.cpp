@@ -96,7 +96,7 @@ void ButtonBlock::CancelAllGestures()
 
 void ButtonBlock::HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle)
 {
-	mCube->SetMaterial(newStyle.Model.BackgroundMaterial);
+	mCube->SetMaterial(newStyle.Model.Material);
 }
 
 void ButtonBlock::HandleSizeChanged(const Size &oldSize, const Size &newSize)

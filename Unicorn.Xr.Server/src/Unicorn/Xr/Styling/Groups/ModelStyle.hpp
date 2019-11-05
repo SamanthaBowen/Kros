@@ -26,6 +26,7 @@ namespace Unicorn::Xr::Styling
 		MaterialSpec AccentMaterial;
 		
 		ModelStyleSpec();
+		ModelStyleSpec(const MaterialSpec &material);
 		ModelStyleSpec(const MaterialSpec &material, const MaterialSpec &backgroundMaterial);
 		ModelStyleSpec(const MaterialSpec &material, const MaterialSpec &backgroundMaterial, const MaterialSpec &accentMaterial);
 		ModelStyleSpec(const ModelStyle &other);
@@ -75,6 +76,11 @@ namespace Unicorn::Xr::Styling
 	}
 	
 	inline ModelStyleSpec::ModelStyleSpec()
+	{
+	}
+	
+	inline ModelStyleSpec::ModelStyleSpec(const MaterialSpec &material) :
+		Material(material)
 	{
 	}
 	
@@ -159,19 +165,19 @@ namespace Unicorn::Xr::Styling
 				Material.Compute
 				(
 					colors,
-					std::nullopt,
+					parent,
 					parent ? (const class Material &)(parent->get().Material) : std::optional<std::reference_wrapper<const class Material>>(std::nullopt)
 				),
 				BackgroundMaterial.Compute
 				(
 					colors,
-					std::nullopt,
+					parent,
 					parent ? (const class Material &)(parent->get().BackgroundMaterial) : std::optional<std::reference_wrapper<const class Material>>(std::nullopt)
 				),
 				AccentMaterial.Compute
 				(
 					colors,
-					std::nullopt,
+					parent,
 					parent ? (const class Material &)(parent->get().AccentMaterial) : std::optional<std::reference_wrapper<const class Material>>(std::nullopt)
 				)
 			};

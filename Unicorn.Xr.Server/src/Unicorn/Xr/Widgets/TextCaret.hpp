@@ -92,6 +92,7 @@ namespace Unicorn::Xr
 				void StartAttachedSelection();
 				void StopAttachedSelection();
 			protected:
+				virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 				virtual void HandleThemeChanged() override;
 			private:
 				boost::signals2::signal

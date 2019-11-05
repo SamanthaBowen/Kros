@@ -986,9 +986,6 @@ Theme::Theme(SceneManager *sceneManager)
 	mMaterialRegular = GenerateRegularMaterial("Regular", GetShade(cColorRegular, cRegluarAlpha));
 	mMaterialHighlighted = GenerateRegularMaterial("Highlighted", GetShade(cColorRegular, cRegluarAlpha), cHighlightEmissive);
 	mMaterialTranslucent = GenerateRegularMaterial("Translucent", GetShade(cColorRegular, cTranslucentAlpha));
-	//mMaterialAccent = GenerateRegularMaterial("Accent", GetShade(cColorAccent, cRegluarAlpha)/2, GetShade(cColorAccent, cRegluarAlpha)/2);
-	mMaterialAccentHighlighted = GenerateRegularMaterial("Accent_Highlighted", GetShade(cColorAccent, cRegluarAlpha)/2, GetShade(cColorAccent, cRegluarAlpha)/2 + cHighlightEmissive);
-	mMaterialAccentTranslucent = GenerateRegularMaterial("Accent_Translucent", GetShade(cColorAccent, cTranslucentAlpha)/2, GetShade(cColorAccent, cTranslucentAlpha)/2);
 	mMaterialTest = GenerateTestMaterial();
 	mMaterialDanger = GenerateDangerMaterial();
 
@@ -1168,10 +1165,6 @@ const Ogre::MaterialPtr &Theme::GetOgreMaterial(detail::Material material) const
 			return mMaterialHighlighted;
 		case detail::Material::Translucent:
 			return mMaterialTranslucent;
-		case detail::Material::AccentHighlighted:
-			return mMaterialAccentHighlighted;
-		case detail::Material::AccentTranslucent:
-			return mMaterialAccentTranslucent;
 		case detail::Material::Danger:
 			return mMaterialDanger;
 	}

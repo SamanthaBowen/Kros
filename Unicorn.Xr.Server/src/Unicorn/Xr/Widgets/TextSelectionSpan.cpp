@@ -10,6 +10,7 @@ using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 
 TextSelectionSpan::TextSelectionSpan() :
@@ -32,9 +33,9 @@ TextSelectionSpan::TextSelectionSpan() :
 	SetSize(0.1*m, 0.1*m, 0.1*m);
 }
 
-void TextSelectionSpan::HandleThemeChanged()
+void TextSelectionSpan::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
-	const auto material = GetTheme()->GetMaterial(Material::AccentTranslucent);
+	const auto &material = newStyle.Model.Material;
 	
 	mPlaneX0->SetMaterial(material);
 	mPlaneX1->SetMaterial(material);

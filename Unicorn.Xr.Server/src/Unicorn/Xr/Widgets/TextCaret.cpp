@@ -15,6 +15,7 @@ using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Input;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -159,11 +160,14 @@ void TextCaret::StopAttachedSelection()
 	}
 }
 
+void TextCaret::HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle)
+{
+	mCube->SetMaterial(newStyle.Model.Material);
+}
+
 void TextCaret::HandleThemeChanged()
 {
 	UpdateSize();
-	
-	mCube->SetMaterial(GetTheme()->GetMaterial(Material::AccentTranslucent));
 }
 
 void TextCaret::HandleSizeChanged(const Size &oldSize, const Size &newSize)

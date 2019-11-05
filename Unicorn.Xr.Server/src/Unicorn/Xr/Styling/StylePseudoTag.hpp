@@ -13,7 +13,7 @@ namespace Unicorn::Xr::Styling
 {
 	enum class StylePseudoTag
 	{
-		// General
+		// Containment
 		UserArrangeable,
 		
 		// Gestures

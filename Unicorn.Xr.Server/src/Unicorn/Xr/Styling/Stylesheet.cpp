@@ -8,11 +8,14 @@
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 #include "Unicorn/Xr/Widgets/SliderHandle.hpp"
 #include "Unicorn/Xr/Widgets/SliderFilling.hpp"
+#include "Unicorn/Xr/Widgets/TextCaret.hpp"
+#include "Unicorn/Xr/Widgets/TextSelectionSpan.hpp"
 #include "Unicorn/Xr/Widgets/Containers/FreeformContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/LinearContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Grid2dContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Grid3dContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/BookContainer.hpp"
+#include "Unicorn/Xr/Widgets/Containers/ScrollableContainer.hpp"
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextField.hpp"
 #include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
@@ -286,6 +289,12 @@ namespace
 			ColoraSpecReferenceComputation(color, multiplier);
 	}
 	
+	constexpr ColoraSpecReferenceComputation Multiply(ColoraSpecReferenceComputation color, float colorMultiplier, float alphaMultiplier)
+	{
+		return
+			ColoraSpecReferenceComputation(color, colorMultiplier, alphaMultiplier);
+	}
+	
 	constexpr ColoraSpecReferenceComputation Blend(ColoraSpecReferenceComputation color, Colora over)
 	{
 		return color.Blend(over);
@@ -295,6 +304,7 @@ namespace
 	
 	constexpr double TranslucentAlpha = 0.25;
 	constexpr auto BackgroundTranslucentColorRef =	ColoraSpecReferenceComputation(ColoraSpecReference::Background, 1.0, TranslucentAlpha);
+	constexpr auto AccentTranslucentColorRef =		ColoraSpecReferenceComputation(ColoraSpecReference::Accent, 1.0, TranslucentAlpha);
 	constexpr auto BackgroundColor =		Colora { FromRgb(LightGray),	1.0 };
 	
 	constexpr auto FramePhongMaterial =
@@ -360,6 +370,9 @@ namespace
 	constexpr auto BackgroundSolidMaterial =
 		SolidColorMaterialSpec(ColoraSpecReference::Background);
 	
+	constexpr auto AccentTranslucentSolidMaterial =
+		SolidColorMaterialSpec(AccentTranslucentColorRef);
+	
 	constexpr auto AccentPhongMaterial =
 		PhongMaterialSpec
 		(
@@ -396,9 +409,9 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						ColorStyleSpec
 						{
-							Colora(FromRgb(WhiteSmoke)),	// Foreground Color
-							BackgroundColor,				// Background Color
-							ColoraSpec::Unspecified			// Accent Color
+							ColoraSpec::Unspecified,	// Foreground Color
+							ColoraSpec::Unspecified,	// Background Color
+							ColoraSpec::Unspecified		// Accent Color
 						},
 						ModelStyleSpec
 						{
@@ -435,10 +448,11 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						ColorStyleSpec
 						{
-							ColoraSpec::Unspecified,	// Foreground
-							ColoraSpec::Unspecified,	// Background
-							Colora(FromRgb(DogerBlue))	// Accent
+							Colora(FromRgb(WhiteSmoke)),	// Foreground Color
+							BackgroundColor,				// Background Color
+							Colora(FromRgb(DogerBlue))		// Accent Color
 						},
+						
 					}
 				)
 				.AddBlock
@@ -450,6 +464,18 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BoxThicknessSpec::Unspecified,												// Margin
 							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
+						}
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<ScrollableContainer>().GetAsDirectParentSelector(), // TODO: ScrollableContainer with User Scrolling should be considered "User Arrangeable".
+					StyleBlock
+					{
+						BoxingStyleSpec
+						{
+							BoxThicknessSpec::Unspecified,												// Margin
+							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 0*cm }, { tinyLen, 2*cm } },	// Padding
 						}
 					}
 				)
@@ -542,6 +568,22 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 							MaterialSpec::Unspecified,	// Foreground Material
 							BackgroundSolidMaterial		// Background Material
 						}
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<TextCaret>(),
+					ModelStyleSpec
+					{
+						AccentTranslucentSolidMaterial,	// Foreground Material
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<TextSelectionSpan>(),
+					ModelStyleSpec
+					{
+						AccentTranslucentSolidMaterial,	// Foreground Material
 					}
 				)
 				// TODO: operator |
@@ -640,7 +682,6 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						}
 					}
 				)
-				// TODO: operator |
 				.AddBlock
 				(
 					StyleTag::Accent,
@@ -653,18 +694,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						}
 					}
 				)
-				.AddBlock
-				(
-					StyleSelector(StyleTag::Accent).GetAsIndirectParentSelector(),
-					StyleBlock
-					{
-						ColorStyleSpec
-						{
-							ColoraSpecReference::Accent,	// Foreground Color
-							ColoraSpecReference::Accent		// Background Color
-						}
-					}
-				)
+				// TODO: operator |
 				.AddBlock
 				(
 					StyleTag::Accent & StyleSelector::GetTypeSelector<Label>(),

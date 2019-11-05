@@ -13,7 +13,7 @@ namespace Unicorn::Xr::Widgets
 		public:
 			TextSelectionSpan();
 		protected:
-			virtual void HandleThemeChanged() override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 		private:
 			std::unique_ptr<Xr::detail::Parts::Plane>

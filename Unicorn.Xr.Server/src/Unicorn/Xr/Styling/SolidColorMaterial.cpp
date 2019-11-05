@@ -34,6 +34,7 @@ namespace
 		auto pass0 = technique0->getPass(0);
 		pass0->setIlluminationStage(Ogre::IS_AMBIENT);
 		pass0->setEmissive(emissive);
+		pass0->setAmbient(Ogre::ColourValue(0, 0, 0, 0));
 		pass0->setVertexProgram("PrePhong_v");
 		pass0->setFragmentProgram("PrePhong_f");
 		

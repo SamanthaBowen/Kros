@@ -7,6 +7,7 @@
 #include <Unicorn/Xr/Reference/HumanScale.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
 
+#include "Unicorn/Sdk/Simulator/VirtualRoom.hpp"
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "Unicorn/Sdk/Simulator/Playgrounds/Playground.hpp"
 #include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
@@ -281,6 +282,8 @@ int main(int argc, char **argv)
 
 			if (const auto viewerSimulation = dynamic_pointer_cast<SimulatorViewer>(viewer))
 			{
+				root->AddChild(make_unique<VirtualRoom>(root->GetTheme()));
+				
 				auto playground = make_shared<Playground>(earth, viewerSimulation.get());
 				playground->SetPosition(0, Human::Height::cFemale5p, 0);
 				root->AddChild(playground);

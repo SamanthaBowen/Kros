@@ -11,13 +11,18 @@ namespace Ogre
 	class Material;
 }
 
-namespace Unicorn::Xr::detail::Parts
+namespace Unicorn::Xr
 {
-	class Cube;
-	class InsideOutCube;
-	class IsoscelesTriangularPrism;
-	class Plane;
-	class WireCube;
+	class XrSession;
+	
+	namespace detail::Parts
+	{
+		class Cube;
+		class InsideOutCube;
+		class IsoscelesTriangularPrism;
+		class Plane;
+		class WireCube;
+	}
 }
 
 namespace Unicorn::Xr::Styling
@@ -26,6 +31,7 @@ namespace Unicorn::Xr::Styling
 		public Utils::equatable<Material>,
 		public Utils::cloneable<Material>
 	{
+		friend Xr::XrSession;
 		friend Xr::detail::Parts::Cube;
 		friend Xr::detail::Parts::InsideOutCube;
 		friend Xr::detail::Parts::IsoscelesTriangularPrism;

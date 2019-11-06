@@ -239,21 +239,22 @@ namespace
 
 	MaterialPtr GenerateTestMaterial()
 	{
-		GenerateCubeTexture
-		(
-			"Unicorn_Xr_Tex_Test",
-			array<ColourValue, 8>
-			{
-				ColourValue(0.0, 0.0, 0.0, 1.0),
-				ColourValue(1.0, 0.0, 0.0, 1.0),
-				ColourValue(0.0, 1.0, 0.0, 1.0),
-				ColourValue(1.0, 1.0, 0.0, 1.0),
-				ColourValue(0.0, 0.0, 1.0, 1.0),
-				ColourValue(1.0, 0.0, 1.0, 1.0),
-				ColourValue(0.0, 1.0, 1.0, 1.0),
-				ColourValue(1.0, 1.0, 1.0, 1.0),
-			}
-		);
+		auto texture =
+			GenerateCubeTexture
+			(
+				"Unicorn_Xr_Tex_Test",
+				array<ColourValue, 8>
+				{
+					ColourValue(0.0, 0.0, 0.0, 1.0),
+					ColourValue(1.0, 0.0, 0.0, 1.0),
+					ColourValue(0.0, 1.0, 0.0, 1.0),
+					ColourValue(1.0, 1.0, 0.0, 1.0),
+					ColourValue(0.0, 0.0, 1.0, 1.0),
+					ColourValue(1.0, 0.0, 1.0, 1.0),
+					ColourValue(0.0, 1.0, 1.0, 1.0),
+					ColourValue(1.0, 1.0, 1.0, 1.0),
+				}
+			);
 
 		MaterialManager &matMan = MaterialManager::getSingleton();
 		MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Test", Theme::ResourceGroupName);
@@ -265,7 +266,7 @@ namespace
 		p0->setVertexProgram("Ads_v");
 		p0->setFragmentProgram("Ads_f");
 
-		auto texUnitState0 = p0->createTextureUnitState("Unicorn_Xr_Tex_Test");
+		auto texUnitState0 = p0->createTextureUnitState(texture->getName());
 		texUnitState0->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
 
 		return mat;

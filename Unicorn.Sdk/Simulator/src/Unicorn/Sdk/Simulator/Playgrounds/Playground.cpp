@@ -299,10 +299,9 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	//superspace->AddWidget(welcomeSign);
 	//welcomeSign->SetPose(0.0, 0.0, -0.75);
 
-	/*
 	auto keyboard = make_shared<VirtualKeyboard>();
 	superspace->AddWidget(keyboard);
-	keyboard->SetPose(0.0*m, 0.0*m, -0.75*m);
+	keyboard->SetPose(Pose(0.0*m, -0.25*m, -0.75*m, rotx_quat(-(1/8.0)*tau)));
 
 	if (auto viewerS = dynamic_cast<SimulatorViewer*>(viewer))
 	{
@@ -311,7 +310,6 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 			make_shared<BasicTextInputMethod>(keyboard, make_shared<TestKeyboardBehavior>())
 		);
 	}
-	*/
 
 	/*
 	utf8 text =
@@ -333,8 +331,47 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		"FEDCBA9876543210";
 	*/
 
+	/*
 	utf8 text =
 		"  # Interesting Unimportant Text #   " "\n"
+		"" "\n"
+		"    This text is very unimportant but" "\n"
+		"interesting. It's so interesting, in " "\n"
+		"fact, that you should pretend that   " "\n"
+		"it's very important. So important,   " "\n"
+		"that you would take the time to read " "\n"
+		"it when you should be doing thing    " "\n"
+		"that are actually important.         " "\n"
+		"    I briefly considered using a     " "\n"
+		"Lorem Ipsum generator. But actual    " "\n"
+		"English text gives a better idea of  " "\n"
+		"how things will be displayed, but I  " "\n"
+		"think you've got the idea at this    " "\n"
+		"point.                               " "\n"
+		"" "\n"
+		"    \"In publishing and graphic       " "\n"
+		"design, lorem ipsum is a placeholder " "\n"
+		"text used to demonstrate the visual  " "\n"
+		"form of a document without relying on" "\n"
+		"meaningful content (also called      " "\n"
+		"greeking).\" - Wikipedia              " "\n"
+		"    This text is very unimportant but" "\n"
+		"interesting. It's so interesting, in " "\n"
+		"fact, that you should pretend that   " "\n"
+		"it's very important. So important,   " "\n"
+		"that you would take the time to read " "\n"
+		"it when you should be doing thing    " "\n"
+		"that are actually important.         ";
+	*/
+
+	utf8 text =
+		"# Welcome to Unicorn SDK Simulator #" "\n"
+		"" "\n"
+		"    ## Credits ##" "\n"
+		"    " "\n"
+		"     * Background Image: ESO/S. Brunier" "\n"
+		"" "\n"
+		"# Interesting Unimportant Text #" "\n"
 		"" "\n"
 		"    This text is very unimportant but" "\n"
 		"interesting. It's so interesting, in " "\n"
@@ -381,7 +418,15 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		textStack->AddWidget(make_shared<Label>("l7", text));
 		scrollableContainer->SetWidget(textStack);
 		*/
-		scrollableContainer->SetWidget(make_unique<Label>("l", text));
+		
+		{
+			auto label = make_unique<Label>("l", move(text));
+			label->SetAlignment(Xr::Layout::Alignment::TextStartCenter);
+			
+			scrollableContainer->SetWidget(move(label));
+			// TODO: Why doesn't setting scroll position work?
+			//scrollableContainer->SetScrollPosition(-scrollableContainer->GetWidget()->GetSize()/2);
+		}
 		
 		auto scrollableContainerWindow = MakeSharedWindow("Scrollable Container Test", DogerBlue, move(scrollableContainer));
 		

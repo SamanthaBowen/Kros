@@ -54,6 +54,8 @@ namespace Unicorn::Xr
 
 				virtual bool GetGrabTargetable() const override;
 
+				Widget *GetWidget();
+
 				template <typename W>
 				W *SetWidget(W *widget);
 				template <typename W>
@@ -198,6 +200,11 @@ namespace Unicorn::Xr
 				void UpdateWidgetRules();
 				void UpdateWidgetSize();
 		};
+
+		inline Widget *ScrollableContainer::GetWidget()
+		{
+			return mWidget;
+		}
 
 		template <typename W>
 		inline W *ScrollableContainer::SetWidget(W *widget)

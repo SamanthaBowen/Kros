@@ -23,12 +23,13 @@ VirtualRoom::VirtualRoom(const Theme &theme) :
 {
 	{
 		auto fakeSky = make_unique<InsideOutCube>();
-		fakeSky->SetSize(1028*m, 1028*m, 1028*m);
-		fakeSky->SetMaterial(theme.GetTestMaterial());
+		fakeSky->SetSize(2048*m, 2048*m, 2048*m);
+		fakeSky->SetOrientation(rotx_quat(tau/4));
+		fakeSky->SetMaterial(theme.GetSkyMaterial());
 		AddChild(move(fakeSky));
 		
 		auto floor = make_unique<Plane>(false);
-		floor->SetSize(1028*m, 1028*m);
+		floor->SetSize(512*m, 512*m);
 		floor->SetOrientation(rotx_quat(-tau/4));
 		floor->SetMaterial(theme.GetTestMaterial());
 		AddChild(move(floor));

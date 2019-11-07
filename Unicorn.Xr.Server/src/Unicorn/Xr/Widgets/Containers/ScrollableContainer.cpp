@@ -711,8 +711,14 @@ void ScrollableContainer::UpdateScrollWindowAndScrollBars()
 	if (mWidget)
 		mWidget->SetClipBoundingBox(Box(Pose(mScrollPosition), GetScrollWindowSize()));
 
-	const auto newScrollPosition =
-		ClampScrollPosition(GetScrollPosition(), GetScrollWindowSize(), GetScrollContentSize());
+	// HACK: This hack makes sure the credit for the sky texture in Simulator is always visible on startup. Ideally there's would be some proper alignment like anchoring going on.
+
+	/*const auto newScrollPosition =
+		ClampScrollPosition(GetScrollPosition(), GetScrollWindowSize(), GetScrollContentSize());*/
+	auto newScrollPosition = GetScrollContentSize()/2;
+	X(newScrollPosition) = -X(newScrollPosition);
+	Y(newScrollPosition) = Y(newScrollPosition);
+	newScrollPosition = ClampScrollPosition(newScrollPosition, GetScrollWindowSize(), GetScrollContentSize());
 
 	const auto oldScrollPosition = exchange(mScrollPosition, newScrollPosition);
 

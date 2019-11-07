@@ -266,7 +266,35 @@ namespace
 		p0->setVertexProgram("Ads_v");
 		p0->setFragmentProgram("Ads_f");
 
-		auto texUnitState0 = p0->createTextureUnitState(texture->getName());
+		auto texUnitState0 = p0->createTextureUnitState();
+		texUnitState0->setTexture(texture);
+		texUnitState0->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+
+		return mat;
+	}
+
+	MaterialPtr GenerateSkyMaterial()
+	{
+		auto texture =
+			TextureManager::getSingleton().load
+			(
+				"Eso-SBrunier-MilkyWay.png",
+				Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
+				Ogre::TextureType::TEX_TYPE_2D, 1
+			);
+
+		MaterialManager &matMan = MaterialManager::getSingleton();
+		MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Sky", Theme::ResourceGroupName);
+
+		Technique *t0 = mat->getTechnique(0);
+		Pass *p0 = t0->getPass(0);
+
+		p0->setIlluminationStage(Ogre::IS_AMBIENT);
+		p0->setVertexProgram("Ads_v");
+		p0->setFragmentProgram("Ads_f");
+
+		auto texUnitState0 = p0->createTextureUnitState();
+		texUnitState0->setTexture(texture);
 		texUnitState0->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
 
 		return mat;
@@ -348,9 +376,12 @@ namespace
 
 	Vector2 GetUv(CubeFace face, bool x, bool y)
 	{
+		// HACK: This is a super hacky way to make the sky material look good on our cubes.
+		constexpr int facePixelCount = 1500;
+		
 		Ogre::Real third = 1.0/3.0;
-		Ogre::Real pixHalfWidth = third/4;
-		Ogre::Real pixHalfHeight = 1.0/8.0;
+		Ogre::Real pixHalfWidth = (third/facePixelCount)/2.0;
+		Ogre::Real pixHalfHeight = (0.5/facePixelCount)/2.0;
 
 		Ogre::Real left = pixHalfWidth;
 		Ogre::Real right = third - pixHalfWidth;
@@ -372,8 +403,6 @@ namespace
 				return Vector2(third + (x ? right : left), 0.5 + (y ? top : bottom));
 			case CubeFace::Z1:
 				return Vector2(2 * third + (x ? right : left), 0.5 + (y ? top : bottom));
-			default:
-				return Vector2(6, 4);
 		}
 	}
 
@@ -990,6 +1019,8 @@ Theme::Theme(SceneManager *sceneManager)
 	mMaterialTest = GenerateTestMaterial();
 	mMaterialDanger = GenerateDangerMaterial();
 
+	mMaterialSky = GenerateSkyMaterial();
+
 	mMeshCube = GenerateCubeMesh("Cube", true, mMaterialRegular);
 	mMeshCubeFrontless = GenerateCubeMesh("Cube_Frontless", false, mMaterialRegular);
 	mMeshIsoscelesTriangularPrism = GenerateIsoscelesTriangularPrismMesh(mMaterialRegular);
@@ -1141,6 +1172,11 @@ Length Theme::GetSliderTrackFillingThickness() const
 poly_any<Styling::Material> Theme::GetTestMaterial() const
 {
 	return poly_any<Styling::Material>(make_unique<Styling::detail::OgreMaterial>(mMaterialTest));
+}
+
+poly_any<Styling::Material> Theme::GetSkyMaterial() const
+{
+	return poly_any<Styling::Material>(make_unique<Styling::detail::OgreMaterial>(mMaterialSky));
 }
 
 poly_any<Styling::Material> Theme::GetMaterial(detail::Material material) const

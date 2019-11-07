@@ -367,9 +367,9 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	utf8 text =
 		"# Welcome to Unicorn SDK Simulator #" "\n"
 		"" "\n"
-		"    ## Credits ##" "\n"
-		"    " "\n"
-		"     * Background Image: ESO/S. Brunier" "\n"
+		"## Credits ##" "\n"
+		"" "\n"
+		"Background Image: ESO/S. Brunier" "\n"
 		"" "\n"
 		"# Interesting Unimportant Text #" "\n"
 		"" "\n"
@@ -424,8 +424,6 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 			label->SetAlignment(Xr::Layout::Alignment::TextStartCenter);
 			
 			scrollableContainer->SetWidget(move(label));
-			// TODO: Why doesn't setting scroll position work?
-			//scrollableContainer->SetScrollPosition(-scrollableContainer->GetWidget()->GetSize()/2);
 		}
 		
 		auto scrollableContainerWindow = MakeSharedWindow("Scrollable Container Test", DogerBlue, move(scrollableContainer));

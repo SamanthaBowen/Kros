@@ -85,6 +85,7 @@ namespace Unicorn::Xr
 				Geometry::Length GetSliderTrackFillingThickness() const;
 
 				Utils::poly_any<Styling::Material> GetTestMaterial() const;
+				Utils::poly_any<Styling::Material> GetSkyMaterial() const;
 				Utils::poly_any<Styling::Material> GetMaterial(detail::Material material) const;
 
 				// HACK: This has been made public so Sdk.Simulator.Viewers.Camera can use it.
@@ -101,6 +102,8 @@ namespace Unicorn::Xr
 				Ogre::MaterialPtr mMaterialTranslucent;
 				Ogre::MaterialPtr mMaterialTest;
 				Ogre::MaterialPtr mMaterialDanger;
+
+				Ogre::MaterialPtr mMaterialSky;
 
 				Ogre::MeshPtr mMeshCube;
 				Ogre::MeshPtr mMeshCubeFrontless;

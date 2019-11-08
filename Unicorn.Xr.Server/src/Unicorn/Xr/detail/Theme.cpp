@@ -299,6 +299,77 @@ namespace
 
 		return mat;
 	}
+	
+	MaterialPtr GenerateFloorMaterial()
+	{
+		auto textureEmissive =
+			TextureManager::getSingleton().load
+			(
+				"Floor-Emissive.png", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
+			);
+		auto textureAmbient =
+			TextureManager::getSingleton().load
+			(
+				"Floor-Ambient.png", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
+			);
+		auto textureNormal =
+			TextureManager::getSingleton().load
+			(
+				"Floor-Normal.png", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
+			);
+		auto textureDiffuseAndSpecular =
+			TextureManager::getSingleton().load
+			(
+				"Floor-DiffuseAndSpecularColor.png", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
+			);
+
+		MaterialManager &matMan = MaterialManager::getSingleton();
+		MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Floor", Theme::ResourceGroupName);
+
+		Technique *t0 = mat->getTechnique(0);
+		Pass *prephong = t0->getPass(0);
+
+		prephong->setIlluminationStage(Ogre::IS_AMBIENT);
+		prephong->setVertexProgram("PrephongTex_v");
+		prephong->setFragmentProgram("PrephongTex_f");
+
+		const auto textureTransform = Ogre::Affine3::getScale(512.0 + 1.0, -(512.0 + 1.0), 1.0);
+
+		auto emissiveTus = prephong->createTextureUnitState();
+		emissiveTus->setTexture(textureEmissive);
+		emissiveTus->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+		emissiveTus->setTextureTransform(textureTransform);
+		
+		auto ambientTus = prephong->createTextureUnitState();
+		ambientTus->setTexture(textureAmbient);
+		ambientTus->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+		ambientTus->setTextureTransform(textureTransform);
+
+		Pass *phong = t0->createPass();
+		phong->setIlluminationStage(Ogre::IS_PER_LIGHT);
+		phong->setIteratePerLight(true);
+		phong->setSceneBlending(Ogre::SBT_ADD);
+		phong->setVertexProgram("PhongTex_v");
+		phong->setFragmentProgram("PhongTex_f");
+		phong->setShininess(1.0);
+
+		auto normalTus = phong->createTextureUnitState();
+		normalTus->setTexture(textureNormal);
+		normalTus->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+		normalTus->setTextureTransform(textureTransform);
+
+		auto diffuseTus = phong->createTextureUnitState();
+		diffuseTus->setTexture(textureAmbient);
+		diffuseTus->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+		diffuseTus->setTextureTransform(textureTransform);
+
+		auto specularTus = phong->createTextureUnitState();
+		specularTus->setTexture(textureEmissive);
+		specularTus->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+		specularTus->setTextureTransform(textureTransform);
+
+		return mat;
+	}
 
 	MaterialPtr GenerateDangerMaterial()
 	{
@@ -867,31 +938,39 @@ namespace
 			// Front
 			mo->position(-r, -r, 0);
 			mo->normal(0, 0, 1);
-			mo->textureCoord(GetUv(CubeFace::Z0, false, false));
+			mo->textureCoord(0, 0);
+			//mo->textureCoord(GetUv(CubeFace::Z0, false, false));
 			mo->position(r, -r, 0);
 			mo->normal(0, 0, 1);
-			mo->textureCoord(GetUv(CubeFace::Z0, true, false));
+			mo->textureCoord(1, 0);
+			//mo->textureCoord(GetUv(CubeFace::Z0, true, false));
 			mo->position(r, r, 0);
 			mo->normal(0, 0, 1);
-			mo->textureCoord(GetUv(CubeFace::Z0, true, true));
+			mo->textureCoord(1, 1);
+			//mo->textureCoord(GetUv(CubeFace::Z0, true, true));
 			mo->normal(0, 0, 1);
 			mo->position(-r, r, 0);
-			mo->textureCoord(GetUv(CubeFace::Z0, false, true));
+			mo->textureCoord(0, 1);
+			//mo->textureCoord(GetUv(CubeFace::Z0, false, true));
 			mo->quad(0, 1, 2, 3);
 			
 			// Back
 			mo->position(-r, -r, 0);
 			mo->normal(0, 0, -1);
-			mo->textureCoord(GetUv(CubeFace::Z0, false, false));
+			mo->textureCoord(0, 0);
+			//mo->textureCoord(GetUv(CubeFace::Z0, false, false));
 			mo->position(r, -r, 0);
 			mo->normal(0, 0, -1);
-			mo->textureCoord(GetUv(CubeFace::Z0, true, false));
+			mo->textureCoord(1, 0);
+			//mo->textureCoord(GetUv(CubeFace::Z0, true, false));
 			mo->position(r, r, 0);
 			mo->normal(0, 0, -1);
-			mo->textureCoord(GetUv(CubeFace::Z0, true, true));
+			mo->textureCoord(1, 1);
+			//mo->textureCoord(GetUv(CubeFace::Z0, true, true));
 			mo->normal(0, 0, -1);
 			mo->position(-r, r, 0);
-			mo->textureCoord(GetUv(CubeFace::Z0, false, true));
+			mo->textureCoord(0, 1);
+			//mo->textureCoord(GetUv(CubeFace::Z0, false, true));
 			mo->quad(7, 6, 5, 4);
 		}
 		mo->end();
@@ -912,22 +991,26 @@ namespace
 			// Right Upper Front = 0
 			mo->position(r, r, 0);
 			mo->normal(0, 0, 1);
-			mo->textureCoord(GetUv(CubeFace::Z0, true, true));
+			mo->textureCoord(1, 1);
+			//mo->textureCoord(GetUv(CubeFace::Z0, true, true));
 
 			// Right Lower Front = 1
 			mo->position(r, -r, 0);
 			mo->normal(0, 0, 1);
-			mo->textureCoord(GetUv(CubeFace::Z0, true, false));
+			mo->textureCoord(1, 0);
+			//mo->textureCoord(GetUv(CubeFace::Z0, true, false));
 
 			// Left Upper Front = 2
 			mo->position(-r, r, 0);
 			mo->normal(0, 0, 1);
-			mo->textureCoord(GetUv(CubeFace::Z0, false, true));
+			mo->textureCoord(0, 1);
+			//mo->textureCoord(GetUv(CubeFace::Z0, false, true));
 
 			// Left Lower Front = 3
 			mo->position(-r, -r, 0);
 			mo->normal(0, 0, 1);
-			mo->textureCoord(GetUv(CubeFace::Z0, false, false));
+			mo->textureCoord(0, 0);
+			//mo->textureCoord(GetUv(CubeFace::Z0, false, false));
 
 			// Front
 			mo->triangle(2, 1, 0);
@@ -1020,6 +1103,7 @@ Theme::Theme(SceneManager *sceneManager)
 	mMaterialDanger = GenerateDangerMaterial();
 
 	mMaterialSky = GenerateSkyMaterial();
+	mMaterialFloor = GenerateFloorMaterial();
 
 	mMeshCube = GenerateCubeMesh("Cube", true, mMaterialRegular);
 	mMeshCubeFrontless = GenerateCubeMesh("Cube_Frontless", false, mMaterialRegular);
@@ -1177,6 +1261,11 @@ poly_any<Styling::Material> Theme::GetTestMaterial() const
 poly_any<Styling::Material> Theme::GetSkyMaterial() const
 {
 	return poly_any<Styling::Material>(make_unique<Styling::detail::OgreMaterial>(mMaterialSky));
+}
+
+poly_any<Styling::Material> Theme::GetFloorMaterial() const
+{
+	return poly_any<Styling::Material>(make_unique<Styling::detail::OgreMaterial>(mMaterialFloor));
 }
 
 poly_any<Styling::Material> Theme::GetMaterial(detail::Material material) const

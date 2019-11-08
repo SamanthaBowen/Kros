@@ -9,10 +9,20 @@ out vec4 color;
 // From Clip Shader
 bool GetIsClipped();
 
+vec4 Blend(vec4 under, vec4 over)
+{
+	float alpha = over.a + (1.0 - over.a) * under.a;
+	vec3 rgb = ((over.a * over.rgb) + ((1.0 - over.a) * under.a * under.rgb))/alpha;
+	
+	return vec4(rgb, alpha);
+}
+
 void main()
 {
 	if (GetIsClipped())
 		discard;
 	
-	color = surfaceEmissive + lightAmbient * surfaceAmbient;
+	// TODO: Use blending and fix style colors to compensate.
+	//color = Blend(lightAmbient * surfaceAmbient, surfaceEmissive);
+	color = lightAmbient * surfaceAmbient + surfaceEmissive;
 }

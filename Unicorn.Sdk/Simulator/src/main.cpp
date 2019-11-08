@@ -116,6 +116,7 @@ int main(int argc, char **argv)
 	argVarsDesc.add_options()
 		("help,?", "Print Help Message")
 		("viewer,v", bp::value<string>()->default_value("desktop"), "Which viewer type to use (\"desktop\", \"openvr\", or \"tool\").")
+		("room,r", "Have a virtual room.")
 		("ar-mono,arm", bp::value<string>(), "Path to Mono AR Camera device.")
 		("ar-left,arl", bp::value<string>(), "Path to Left AR Camera device.")
 		("ar-right,arr", bp::value<string>(), "Path to Right AR Camera device.")
@@ -139,6 +140,7 @@ int main(int argc, char **argv)
 	cout << "Dear Princess Celestia," << endl;
 
 	utf8 viewerType = argVars["viewer"].as<string>();
+	bool hasVirtualRoom = argVars.count("room");
 	optional<utf8> arCameraMonoPath = try_get_as<string>(argVars, "ar-mono");
 	optional<utf8> arCameraLeftPath = try_get_as<string>(argVars, "ar-left");
 	optional<utf8> arCameraRightPath = try_get_as<string>(argVars, "ar-right");
@@ -156,6 +158,7 @@ int main(int argc, char **argv)
 		[
 			&session,
 			viewerType { move(viewerType) },
+			hasVirtualRoom,
 			arCameraMonoPath { move(arCameraMonoPath) },
 			arCameraLeftPath { move(arCameraLeftPath) },
 			arCameraRightPath { move(arCameraRightPath) },
@@ -282,7 +285,8 @@ int main(int argc, char **argv)
 
 			if (const auto viewerSimulation = dynamic_pointer_cast<SimulatorViewer>(viewer))
 			{
-				root->AddChild(make_unique<VirtualRoom>(root->GetTheme()));
+				if (hasVirtualRoom)
+					root->AddChild(make_unique<VirtualRoom>(root->GetTheme()));
 				
 				auto playground = make_shared<Playground>(earth, viewerSimulation.get());
 				playground->SetPosition(0, Human::Height::cFemale5p, 0);

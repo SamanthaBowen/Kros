@@ -1,0 +1,45 @@
+vertex_program PrephongTex_Clip_v_glsl glsl
+{
+	source Clip.vert.glsl
+}
+
+fragment_program PrephongTex_Clip_f_glsl glsl
+{
+	source Clip.frag.glsl
+}
+
+vertex_program PrephongTex_v unified
+{
+	delegate PrephongTex_v_glsl
+}
+
+vertex_program PrephongTex_v_glsl glsl
+{
+	source PrephongTex.vert.glsl
+	attach PrephongTex_Clip_v_glsl
+	
+	default_params
+	{
+		param_named_auto wvp			worldviewproj_matrix
+		param_named_auto texEmissiveMat	texture_matrix 0
+		param_named_auto texAmbientMat	texture_matrix 1
+	}
+}
+
+fragment_program PrephongTex_f unified
+{
+	delegate PrephongTex_f_glsl
+}
+
+fragment_program PrephongTex_f_glsl glsl
+{
+	source PrephongTex.frag.glsl
+	attach PrephongTex_Clip_f_glsl
+	
+	default_params
+	{
+		param_named texEmissive	int 0
+		param_named texAmbient	int 1
+		param_named_auto lightAmbient		ambient_light_colour
+	}
+}

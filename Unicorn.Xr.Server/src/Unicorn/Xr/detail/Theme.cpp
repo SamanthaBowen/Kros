@@ -295,7 +295,7 @@ namespace
 
 		auto texUnitState0 = p0->createTextureUnitState();
 		texUnitState0->setTexture(texture);
-		texUnitState0->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+		texUnitState0->setTextureFiltering(TextureFilterOptions::TFO_ANISOTROPIC);
 
 		return mat;
 	}
@@ -337,12 +337,12 @@ namespace
 
 		auto emissiveTus = prephong->createTextureUnitState();
 		emissiveTus->setTexture(textureEmissive);
-		emissiveTus->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+		emissiveTus->setTextureFiltering(TextureFilterOptions::TFO_ANISOTROPIC);
 		emissiveTus->setTextureTransform(textureTransform);
 		
 		auto ambientTus = prephong->createTextureUnitState();
 		ambientTus->setTexture(textureAmbient);
-		ambientTus->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+		ambientTus->setTextureFiltering(TextureFilterOptions::TFO_ANISOTROPIC);
 		ambientTus->setTextureTransform(textureTransform);
 
 		Pass *phong = t0->createPass();
@@ -355,17 +355,17 @@ namespace
 
 		auto normalTus = phong->createTextureUnitState();
 		normalTus->setTexture(textureNormal);
-		normalTus->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+		normalTus->setTextureFiltering(TextureFilterOptions::TFO_ANISOTROPIC);
 		normalTus->setTextureTransform(textureTransform);
 
 		auto diffuseTus = phong->createTextureUnitState();
 		diffuseTus->setTexture(textureAmbient);
-		diffuseTus->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+		diffuseTus->setTextureFiltering(TextureFilterOptions::TFO_ANISOTROPIC);
 		diffuseTus->setTextureTransform(textureTransform);
 
 		auto specularTus = phong->createTextureUnitState();
 		specularTus->setTexture(textureEmissive);
-		specularTus->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
+		specularTus->setTextureFiltering(TextureFilterOptions::TFO_ANISOTROPIC);
 		specularTus->setTextureTransform(textureTransform);
 
 		return mat;

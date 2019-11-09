@@ -184,16 +184,26 @@ void Widget::SetSize(optional<Length> width, optional<Length> height, optional<L
 	);
 }
 
+namespace
+{
+	inline vec<Length, 3> Clamp(const vec<Length, 3> &size, const vec<Length, 3> &minSize, const vec<Length, 3> &maxSize)
+	{
+		vec<Length, 3> clamped;
+		
+		X(clamped) = clamp(X(size), X(minSize), X(maxSize));
+		Y(clamped) = clamp(Y(size), Y(minSize), Y(maxSize));
+		Z(clamped) = clamp(Z(size), Z(minSize), Z(maxSize));
+		
+		return clamped;
+	}
+}
+
 void Widget::SetSizeInternal(const vec<Length, 3> &size)
 {
-	const auto oldSize = exchange(mSize, size);
-	
 	const auto &sizeMinimum = mSizeConstraints.Minimum;
 	const auto &sizeMaximum = mSizeConstraints.Maximum;
 	
-	X(mSize) = clamp(X(mSize), X(sizeMinimum), X(sizeMaximum));
-	Y(mSize) = clamp(Y(mSize), Y(sizeMinimum), Y(sizeMaximum));
-	Z(mSize) = clamp(Z(mSize), Z(sizeMinimum), Z(sizeMaximum));
+	const auto oldSize = exchange(mSize, Clamp(size, sizeMinimum, sizeMaximum));
 
 	Entity::SetGestureBoundingBox(Box(Pose(), mSize));
 
@@ -217,7 +227,11 @@ namespace
 
 void Widget::SetSizeConstraints(const SizeConstraints &sizeConstraints)
 {
-	SizeConstraints oldSizeConstraints = exchange(mSizeConstraints, sizeConstraints);
+	SizeConstraints newSizeConstraints = sizeConstraints;
+	
+	newSizeConstraints.Preferred = Clamp(newSizeConstraints.Preferred, newSizeConstraints.Minimum, newSizeConstraints.Maximum);
+	
+	SizeConstraints oldSizeConstraints = exchange(mSizeConstraints, newSizeConstraints);
 	
 	//if (mDebugSizeBox)
 	//	mDebugSizeBox->SetSize(GetPreferredSize());

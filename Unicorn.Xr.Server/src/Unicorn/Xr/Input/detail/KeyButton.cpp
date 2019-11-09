@@ -23,6 +23,7 @@ KeyButton::KeyButton
 	double heightRatio,
 	double widthRatio
 ) :
+	Widget(lv0 ? ("\"" + *lv0 + "\"" " Key Button") : "Unknown Key Button"),
 	mFace(unique_ptr<KeyFace>(new KeyFace())),
 	mInner(AddChildUnowned(make_unique<ToggleableHoldButton>())),
 	mTextLevel0(move(lv0)),

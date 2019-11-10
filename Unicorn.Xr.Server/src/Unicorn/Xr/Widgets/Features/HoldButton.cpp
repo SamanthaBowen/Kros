@@ -72,6 +72,8 @@ HoldButton::HoldButton(utf8 name, shared_ptr<Source<bool>> source) :
 				SetValue(false);
 			}
 		);
+	
+	mStylePressedSwitch.Set(false);
 }
 
 Widget *HoldButton::GetFaceWidget() const
@@ -114,7 +116,7 @@ void HoldButton::SetMaxTravel(Length maxTravel)
 	mMaxTravelSource.SetValue(maxTravel);
 }
 
-void HoldButton::HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle)
+void HoldButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	mInnerWidget->SetSpecifiedStyle(StyleBlock { ColorStyleSpec(newStyle.Colors), ModelStyleSpec(newStyle.Model) });
 }

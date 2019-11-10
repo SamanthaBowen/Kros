@@ -34,6 +34,8 @@ namespace Unicorn::Xr::Widgets::Features
 			void SetUntoggledMaxTravel(Geometry::Length untoggledMaxTravel);
 			Geometry::Length GetToggledMaxTravel() const;
 			void SetToggledMaxTravel(Geometry::Length toggledMaxTravel);
+		protected:
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
 			std::shared_ptr<Sources::Source<Geometry::Length>>
 			CreateDefaultUntoggledMaxTravelSource();

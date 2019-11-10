@@ -97,7 +97,8 @@ ToggleButton::ToggleButton(utf8 name, shared_ptr<Source<bool>> source) :
 	mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
 	UpdateMaxTravel();
 
-	mStylePressedSwitch.Set(TryGetValue().value_or(false));
+	mStylePressedSwitch.Set(false);
+	mStyleToggledSwitch.Set(TryGetValue().value_or(false) ? 0b10 : 0b01);
 }
 
 ToggleButton::ToggleButton(utf8 name, bool value) :
@@ -202,7 +203,7 @@ void ToggleButton::UpdateMaxTravel()
 	}
 }
 
-void ToggleButton::HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle)
+void ToggleButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	mInnerWidget->SetSpecifiedStyle(StyleBlock { ColorStyleSpec(newStyle.Colors), ModelStyleSpec(newStyle.Model) });
 }

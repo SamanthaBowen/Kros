@@ -103,6 +103,9 @@ ToggleableHoldButton::ToggleableHoldButton(utf8 name, shared_ptr<Source<bool>> s
 
 	mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
 	UpdateMaxTravel();
+	
+	mStylePressedSwitch.Set(false);
+	mStyleToggledSwitch.Set(TryGetIsToggled().value_or(false) ? 0b10 : 0b01);
 }
 
 Widget *ToggleableHoldButton::GetFaceWidget() const
@@ -200,4 +203,9 @@ void ToggleableHoldButton::UpdateMaxTravel()
 		// Untoggled or Noread
 		mInnerWidget->SetCurrentMaxTravel(GetUntoggledMaxTravel());
 	}
+}
+
+void ToggleableHoldButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
+{
+	mInnerWidget->SetSpecifiedStyle(StyleBlock { ColorStyleSpec(newStyle.Colors), ModelStyleSpec(newStyle.Model) });
 }

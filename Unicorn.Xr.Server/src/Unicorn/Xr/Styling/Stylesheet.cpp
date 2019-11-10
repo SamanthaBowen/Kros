@@ -632,9 +632,9 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						ColorStyleSpec
 						{
-							ColoraSpec::Foreground,	// Foreground Color
-							ColoraSpec::Background,	// Background Color
-							ColoraSpec::Accent		// Accent Color
+							ColoraSpec::Foreground,		// Foreground Color
+							ColoraSpec::Background,		// Background Color
+							ColoraSpec::Accent			// Accent Color
 						},
 						ModelStyleSpec
 						{

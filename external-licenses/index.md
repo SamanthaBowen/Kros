@@ -20,6 +20,9 @@ The license text of these pieces of software are included for compliance and cou
 * ICU <<http://site.icu-project.org/>> ([mostly Unicode License](Icu.txt))
 * Little CMS 2 <<https://opensource.org/licenses/MIT>> ([MIT License](Lcms2.txt))
 * libancillary <<https://www.normalesup.org/~george/comp/libancillary/>> ([New BSD License](Libancillary.txt))
+* Noto Fonts <<https://www.google.com/get/noto/>> ([SIL Open Font License](NotoFonts.txt))
+	* Unicorn includes a merging of Noto Sans, Noto Sans Math, and Noto Sans Symbols2. Noto Fonts' license seems to allow this merging and allow bundling the merged version with Unicorn and does not appear to specify "Noto" as a "Reserved Font Name" or as part of a "Reserved Font Name".
+	* The license does require that any modification be distributed under the same license. As such, Unicorn's merged version is under the same SIL Open Font License.
 * OGRE <<http://www.ogre3d.org>> ([MIT License](Ogre.txt))
 * OIS (modified for Unicorn) <<https://github.com/wgois/OIS>> ([zlib/libpng License](Ois.md))
 * OpenCV <<https://opencv.org/>> ([New BSD License](Opencv.txt))

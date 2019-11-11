@@ -47,6 +47,7 @@ namespace
 	utf8 GetPlayButtonText(bool isPlaying)
 	{
 		return isPlaying ? "\u23F8"s : "\u23F5"s;
+		//return isPlaying ? "\u23F8"s : "\u25B6"s;
 	}
 
 	shared_ptr<AdapterSource<utf8>> AdaptToString(shared_ptr<Source<double>> source)

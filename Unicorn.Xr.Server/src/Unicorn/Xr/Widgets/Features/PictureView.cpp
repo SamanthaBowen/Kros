@@ -204,7 +204,7 @@ void PictureView::UpdatePicture()
 		pictureSize = { 2*cm, 2*cm }; // TODO: Use theme.
 
 	SetMinimumSize(0.0*m, 0.0*m, 0.0*m);
-	SetPreferredSize(X(pictureSize), Y(pictureSize), 2*cm); // TODO: Use theme.
+	SetPreferredSize(X(pictureSize), Y(pictureSize), GetTheme()->GetCaretDepth());
 	SetMaximumSize(inf*m, inf*m, inf*m);
 
 	UpdateRasterization();

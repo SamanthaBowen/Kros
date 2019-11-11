@@ -81,7 +81,7 @@ namespace
 		font->setType(Ogre::FontType::FT_TRUETYPE);
 		//font->setSource("Unifont.ttf");
 		//font->setSource("DejaVuSansMono.ttf");
-		font->setSource("NotoSans-Regular.ttf");
+		font->setSource("NotoSansCustomMerge-Regular.ttf");
 		font->setTrueTypeSize(96);
 		font->addCodePointRange(make_pair(0x0000, 0x28FF));
 		//font->addCodePointRange(make_pair(0x1F5B0, 0x1F5B1));
@@ -1076,15 +1076,14 @@ Theme::Theme(SceneManager *sceneManager)
 {
 	CreateResourceGroup();
 
+	// TODO: Uncomment when it's time to switch from OGRE font system.
+	/*
+	
 	const auto fontFaceCollection = FontFaceCollection("/usr/share/fonts/TTF/DejaVuSansMono.ttf");
 
 	for (size_t i = 0; i < fontFaceCollection.GetFacesCount(); ++i)
-	{
 		cout << to_string(fontFaceCollection.GetFace(i).GetFontDescription()) << endl;
-	}
-
-	// TODO: Uncomment when it's time to switch from OGRE font system.
-	/*
+	
 	const auto fontFace = fontFaceCollection.TryGetFace({ "DejaVu Sans Mono", "Book" });
 
 	if (fontFace)

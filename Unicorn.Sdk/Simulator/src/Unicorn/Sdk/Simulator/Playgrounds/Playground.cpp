@@ -14,6 +14,7 @@
 
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 
+#include <Unicorn/Xr/Graphics/detail/FreeImagePicture.hpp>
 #include <Unicorn/Xr/Graphics/detail/OpencvPicture.hpp>
 
 #include <Unicorn/Xr/Input/VirtualKeyboard.hpp>
@@ -90,6 +91,7 @@ using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Graphics;
+using namespace Unicorn::Xr::Graphics::detail;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
@@ -454,35 +456,29 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	superspace->AddWidget(mediaPlayerWindow);
 	mediaPlayerWindow->SetPose({ 0.4*m, 0.3*m, -0.5*m }, roty_quat(-quarter_tau*(0.75)));
 
-	// TODO: Test PictureView since shaders will probably be broken. PictureView material should not be lit and not receive shadows. It's probably okay if it *casts* shadows.
 	/*
 	auto pictureView =
-		yield_shared
+		make_shared<PictureView>
 		(
-			new PictureView
-			(
-				"Picture",
-				"/home/sam/Unicorn/Test-ImageView.png"
-			)
+			"Picture",
+			make_shared<FreeImagePicture>("/home/sam/Projects/unicorn/Unicorn.Sdk/Simulator/data/textures/Floor-Normal.png")
 		);
 	superspace->AddWidget(pictureView);
-	pictureView->SetPose(0.0, 0.0, -1.0);
-	pictureView->SetSize(0.10, 0.10, 0.10);
+	pictureView->SetPose(0.0*m, 0.0*m, -1.0*m);
+	//pictureView->SetSize(10*cm, 10*cm, 10*cm);
 	*/
+	
 
 	/*auto expandable =
-		yield_shared
+		make_shared<Expandable<utf8>>
 		(
-			new Expandable<utf8>
-			(
-				"Expandable",
-				[](auto &&s) { return yield_shared(new Label("l", s)); },
-				[](auto &&s) { return yield_shared(new TextField("t", s)); }
-			)
+			"Expandable",
+			[](auto &&s) { return make_unique<Label>("l", s); },
+			[](auto &&s) { return make_unique<TextField>("t", s); }
 		);
 	superspace->AddWidget(expandable);
-	expandable->SetPose(0.0, 0.0, -1.0);
-	expandable->SetSize(0.40, 0.40, 0.10);*/
+	expandable->SetPose(0.0*m, 0.0*m, -1.0*m);
+	expandable->SetSize(40*cm, 40*cm, 10*cm);*/
 
 	shared_ptr<Measurer> geoMeasurer = nullptr;
 

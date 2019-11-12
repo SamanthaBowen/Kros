@@ -2,6 +2,8 @@
 
 #include "PlaylistTable.hpp"
 
+#include "Unicorn/Xr/Reference/Metric.hpp"
+
 #include "Unicorn/Xr/Sources/AdapterSource.hpp"
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
 #include "Unicorn/Xr/Sources/SubpropertySource.hpp"
@@ -23,6 +25,7 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
@@ -152,6 +155,16 @@ PlayerPanel::PlayerPanel() :
 	auto seekC = make_shared<LinearContainer>("Seeking Panel");
 	seekC->SetAllowUserArrangement(false);
 	seekC->SetSpecifiedDirection(DirectionSpec::Next);
+	seekC->SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			BoxingStyleSpec
+			(
+				Styling::BoxThickness({ 0*cm, 0*cm }, { 0.5*cm, 0.5*cm }, { 0*cm, 0*cm }), BoxThicknessSpec::Unspecified
+			)
+		}
+	);
 	mPanel->AddWidget(seekC);
 
 	auto timeS = MakeSubpropertySource(playerS, &Player::GetCurrentTrackTime, &Player::SetCurrentTrackTime, &Player::AddCurrentTrackTimeChangedHandler);

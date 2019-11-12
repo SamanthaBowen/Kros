@@ -68,14 +68,14 @@ EmailPanel::EmailPanel() :
 	subjectL->SetAlignment(Layout::Alignment::TextStartCenter);
 	AddWidget(subjectL, Layout::Alignment::TextStartBack);
 
-	auto subjectF = make_shared<TextLineField>("Subject Field", "Unicorn Media Published!");
+	auto subjectF = make_shared<TextLineField>("Subject Field", "Unicorn Demo Video");
 	AddWidget(subjectF);
 
 	auto contentL = make_shared<Label>("Content Label", "Content");
 	contentL->SetAlignment(Layout::Alignment::TextStartCenter);
 	AddWidget(contentL, Layout::Alignment::TextStartBack);
 
-	auto contentF = make_shared<TextField>("Content Field", "");
+	auto contentF = make_shared<TextField>("Content Field", "Hello viewers");
 	AddWidget(contentF, LinearContainer::AlongSizeMode::Max);
 
 	auto sendL = make_shared<Label>("Send Label", "Send");

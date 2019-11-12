@@ -335,12 +335,14 @@ void HandGestureController::InjectPinchInto
 
 			root->InjectGesture(pinch);
 			
+			/*
 			if (!gestures.DebugCube)
 				gestures.DebugCube = root->AddChildUnowned(make_unique<Cube>(vec<Length, 3>{ pinchDiameter, pinchDiameter, pinchDiameter }));
 
 			gestures.DebugCube->SetMaterial(SolidColorMaterial(0.0, 1.0, 0.0));
 			gestures.DebugCube->SetPose(pinchPose);
 			gestures.DebugCube->SetSize(pinchDiameter, pinchDiameter, pinchDiameter);
+			*/
 		}
 		else
 		{

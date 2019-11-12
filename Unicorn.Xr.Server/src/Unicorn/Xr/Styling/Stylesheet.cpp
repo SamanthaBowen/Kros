@@ -437,7 +437,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						},
 						ButtonStyleSpec
 						{
-							BackgroundTranslucentPhongMaterial	// Slot Material
+							//BackgroundTranslucentPhongMaterial	// Slot Material
+							HighlightedBackgroundPhongMaterial		// Slot Material
 						}
 					}
 				)

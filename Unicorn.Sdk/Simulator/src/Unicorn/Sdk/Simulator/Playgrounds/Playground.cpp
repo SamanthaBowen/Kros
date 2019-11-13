@@ -463,11 +463,10 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 			"Picture",
 			make_shared<FreeImagePicture>("/home/sam/Projects/unicorn/Unicorn.Sdk/Simulator/data/textures/Floor-Normal.png")
 		);
+	//pictureView->SetSize(10*cm, 10*cm, 10*cm);
 	superspace->AddWidget(pictureView);
 	pictureView->SetPose(0.0*m, 0.0*m, -1.0*m);
-	//pictureView->SetSize(10*cm, 10*cm, 10*cm);
 	*/
-	
 
 	/*auto expandable =
 		make_shared<Expandable<utf8>>

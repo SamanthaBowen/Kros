@@ -81,9 +81,13 @@ namespace
 		font->setType(Ogre::FontType::FT_TRUETYPE);
 		//font->setSource("Unifont.ttf");
 		//font->setSource("DejaVuSansMono.ttf");
+		//font->setSource("NotoSans-Regular.ttf");
 		font->setSource("NotoSansCustomMerge-Regular.ttf");
 		font->setTrueTypeSize(96);
-		font->addCodePointRange(make_pair(0x0000, 0x28FF));
+		//font->addCodePointRange(make_pair(0x0000, 0x28FF));
+		font->addCodePointRange(make_pair(0x0000, 0x00FF));
+		font->addCodePointRange(make_pair(0x2100, 0x21FF));
+		font->addCodePointRange(make_pair(0x2300, 0x23FF));
 		//font->addCodePointRange(make_pair(0x1F5B0, 0x1F5B1));
 
 		font->load();
@@ -1156,7 +1160,8 @@ Length Theme::GetFrameEdgeInnerThickness() const
 Length Theme::GetFrameFaceOuterThickness() const
 {
 	//return 0.125*cm;
-	return 1.0*cm;
+	//return 1.0*cm;
+	return 1.5*cm;
 }
 
 Length Theme::GetFrameFaceInnerThickness() const

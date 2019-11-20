@@ -13,6 +13,7 @@
 #include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
 #include "Unicorn/Sdk/Simulator/Viewers/DesktopViewer.hpp"
 #include "Unicorn/Sdk/Simulator/Viewers/OpenvrViewer.hpp"
+#include "Unicorn/Sdk/Simulator/Viewers/OpenxrViewer.hpp"
 #include "Unicorn/Sdk/Simulator/Viewers/CalibrationTool.hpp"
 
 using namespace std;
@@ -115,7 +116,7 @@ int main(int argc, char **argv)
 
 	argVarsDesc.add_options()
 		("help,?", "Print Help Message")
-		("viewer,v", bp::value<string>()->default_value("desktop"), "Which viewer type to use (\"desktop\", \"openvr\", or \"tool\").")
+		("viewer,v", bp::value<string>()->default_value("desktop"), "Which viewer type to use (\"desktop\", \"openxr\", \"openvr\", or \"tool\").")
 		("room,r", "Have a virtual room.")
 		("ar-mono,arm", bp::value<string>(), "Path to Mono AR Camera device.")
 		("ar-left,arl", bp::value<string>(), "Path to Left AR Camera device.")
@@ -254,6 +255,14 @@ int main(int argc, char **argv)
 					);
 				viewerDesktop->SetPosition(0*m, Human::Height::cFemale5p, 0*m);
 				viewer = viewerDesktop;
+			}
+			else if (viewerType == "openxr")
+			{
+				viewer =
+					make_shared<OpenxrViewer>
+					(
+						session.GetWindow(), earth
+					);
 			}
 			else if (viewerType == "openvr")
 			{

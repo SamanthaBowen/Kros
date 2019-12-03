@@ -6,7 +6,7 @@
 #include <Unicorn/Aux/Input/Access.hpp>
 #include <Unicorn/Aux/Input/Components/Generic.hpp>
 
-#include "Unicorn/Xr/XrSession.hpp"
+#include "Unicorn/Xr/XrUiSession.hpp"
 
 #include "KeyboardBehavior.hpp"
 #include "Actions/Text.hpp"
@@ -181,7 +181,7 @@ BasicTextInputMethod::BasicTextInputMethod
 		AddSignaledHandler([this](const auto &caret) { SetCaret(caret); });
 
 	mUiTickHandler = bind(&BasicTextInputMethod::HandleUiTick, this);
-	XrSession::GetInstance().BeginInvokeOnUiThread(mUiTickHandler);
+	XrUiSession::GetInstance().BeginInvokeOnUiThread(mUiTickHandler);
 }
 
 bool BasicTextInputMethod::GetLevelsSticky() const
@@ -420,5 +420,5 @@ void BasicTextInputMethod::HandleUiTick()
 		}
 	}
 
-	XrSession::GetInstance().BeginInvokeOnUiThread(mUiTickHandler);
+	XrUiSession::GetInstance().BeginInvokeOnUiThread(mUiTickHandler);
 }

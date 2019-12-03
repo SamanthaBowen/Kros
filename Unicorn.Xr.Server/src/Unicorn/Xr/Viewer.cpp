@@ -3,7 +3,7 @@
 #include <cmath>
 #include <boost/qvm/quat_operations.hpp>
 
-#include "XrSession.hpp"
+#include "XrUiSession.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -22,12 +22,12 @@ Viewer::Viewer() :
 Viewer::Viewer(const utf8 &name) :
 	Entity(name)
 {
-	XrSession::GetInstance().mViewers.push_back(this);
+	XrUiSession::GetInstance().mViewers.push_back(this);
 }
 
 Viewer::~Viewer()
 {
-	auto &viewers = XrSession::GetInstance().mViewers;
+	auto &viewers = XrUiSession::GetInstance().mViewers;
 
 	for (auto itr = viewers.begin(); itr != viewers.end(); ++itr)
 	{

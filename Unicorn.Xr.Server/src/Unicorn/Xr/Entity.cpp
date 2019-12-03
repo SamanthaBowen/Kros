@@ -10,7 +10,7 @@
 #include <OgreSceneNode.h>
 
 #include "Root.hpp"
-#include "XrSession.hpp"
+#include "XrUiSession.hpp"
 #include "detail/ClipNode.hpp"
 #include "detail/Theme.hpp"
 #include "Styling/SolidColorMaterial.hpp"
@@ -64,7 +64,7 @@ Entity::Entity(utf8 &&name) :
 		zeroLength, zeroLength, zeroLength
 	),
 	mClipNode(nullptr),
-	mSceneNode(XrSession::GetInstance().GetOgreSceneManager()->createSceneNode())
+	mSceneNode(XrUiSession::GetInstance().GetOgreSceneManager()->createSceneNode())
 {
 	// TODO: Is this needed?
 	{
@@ -645,13 +645,13 @@ void Entity::OnThemeChanged()
 locked_ptr<Ogre::SceneNode> Entity::GetSceneNode()
 {
 	// TODO: Should we be using a GetOgreMutex function?
-	return locked_ptr(mSceneNode, XrSession::GetInstance().mOgreMutex);
+	return locked_ptr(mSceneNode, XrUiSession::GetInstance().mOgreMutex);
 }
 
 locked_ptr<const Ogre::SceneNode> Entity::GetSceneNode() const
 {
 	// TODO: Should we be using a GetOgreMutex function?
-	return locked_ptr((const Ogre::SceneNode *)(mSceneNode), XrSession::GetInstance().mOgreMutex);
+	return locked_ptr((const Ogre::SceneNode *)(mSceneNode), XrUiSession::GetInstance().mOgreMutex);
 }
 
 namespace

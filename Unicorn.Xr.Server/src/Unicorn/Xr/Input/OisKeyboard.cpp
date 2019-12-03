@@ -5,7 +5,7 @@
 #include <OgreRoot.h>
 #include <OISInputManager.h>
 
-#include "Unicorn/Xr/XrSession.hpp"
+#include "Unicorn/Xr/XrUiSession.hpp"
 #include "Unicorn/Xr/Input/Components/Ois.hpp"
 
 using namespace std;
@@ -35,7 +35,7 @@ Controller::ControllerBuilder OisKeyboard::CreateKeyboardBuilder()
 OisKeyboard::OisKeyboard() :
 	SimpleKeyboard(CreateKeyboardBuilder())
 {
-	const auto oisInputManager = XrSession::GetInstance().GetInputManager();
+	const auto oisInputManager = XrUiSession::GetInstance().GetInputManager();
 	mOis = static_cast<OIS::Keyboard*>(oisInputManager->createInputObject(OIS::OISKeyboard, true));
 	mOis->setGrab(false);
 
@@ -70,7 +70,7 @@ OisKeyboard::~OisKeyboard()
 {
 	Ogre::Root::getSingleton().removeFrameListener(this);
 
-	const auto oisInputManager = XrSession::GetInstance().GetInputManager();
+	const auto oisInputManager = XrUiSession::GetInstance().GetInputManager();
 	oisInputManager->destroyInputObject(mOis);
 }
 

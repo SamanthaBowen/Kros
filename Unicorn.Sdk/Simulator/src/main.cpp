@@ -3,7 +3,7 @@
 
 #include <boost/program_options.hpp>
 
-#include <Unicorn/Xr/XrSession.hpp>
+#include <Unicorn/Xr/XrUiSession.hpp>
 #include <Unicorn/Xr/Reference/HumanScale.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
 
@@ -152,7 +152,7 @@ int main(int argc, char **argv)
 	optional<utf8> remoteSkeletonHost = try_get_as<string>(argVars, "rs-host");
 	optional<utf8> remoteSkeletonPassphrase = try_get_as<string>(argVars, "rs-passphrase");
 
-	XrSession session;
+	XrUiSession session;
 
 	session.InvokeOnUiThread
 	(

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_XrSession_hpp
-#define Unicorn_Xr_XrSession_hpp
+#ifndef Unicorn_Xr_XrUiSession_hpp
+#define Unicorn_Xr_XrUiSession_hpp
 
 #include <atomic>
 #include <future>
@@ -51,7 +51,7 @@ namespace Unicorn::Xr
 	/*!
 		\brief A Unicorn Session where an XR interface is provided.
 	*/
-	class XrSession :
+	class XrUiSession :
 		private Ogre::FrameListener, private Ogre::RenderObjectListener
 	{
 		friend Xr::Entity;
@@ -59,10 +59,10 @@ namespace Unicorn::Xr
 		friend Xr::Viewer;
 
 		public:
-			static XrSession &GetInstance();
+			static XrUiSession &GetInstance();
 
-			XrSession();
-			~XrSession();
+			XrUiSession();
+			~XrUiSession();
 
 			void WaitForStop();
 
@@ -82,11 +82,11 @@ namespace Unicorn::Xr
 			Root *GetRoot();
 			Xr::Geolocation::Earth *GetEarth();
 
-			// TODO: Move Window and InputManager from XrSession to Sdk Simulator.
+			// TODO: Move Window and InputManager from XrUiSession to Sdk Simulator.
 			Ogre::RenderWindow *GetWindow();
 			OIS::InputManager *GetInputManager();
 		private:
-			static XrSession *sInstance;
+			static XrUiSession *sInstance;
 
 			std::thread mThreadUi;
 			Utils::Threadsafe::threadsafe_queue<std::function<void()>> mUiInvokes;
@@ -135,7 +135,7 @@ namespace Unicorn::Xr
 	};
 
 	template <typename Func, typename... Args>
-	inline std::future<std::invoke_result_t<Func, Args...>> XrSession::BeginInvokeOnUiThread(Func &&func, Args&&... args)
+	inline std::future<std::invoke_result_t<Func, Args...>> XrUiSession::BeginInvokeOnUiThread(Func &&func, Args&&... args)
 	{
 		// We have to make a sharedable promise since std::functions are copyable and promises are not.
 		auto promisePtr =
@@ -173,27 +173,27 @@ namespace Unicorn::Xr
 	}
 
 	template <typename Func, typename... Args>
-	inline std::invoke_result_t<Func, Args...> XrSession::InvokeOnUiThread(Func &&func, Args&&... args)
+	inline std::invoke_result_t<Func, Args...> XrUiSession::InvokeOnUiThread(Func &&func, Args&&... args)
 	{
 		return BeginInvokeOnUiThread(std::forward<Func>(func), std::forward<Args>(args)...).get();
 	}
 
-	inline Root *XrSession::GetRoot()
+	inline Root *XrUiSession::GetRoot()
 	{
 		return mXrRoot.get();
 	}
 
-	inline Xr::Geolocation::Earth *XrSession::GetEarth()
+	inline Xr::Geolocation::Earth *XrUiSession::GetEarth()
 	{
 		return mEarth.get();
 	}
 
-	inline Ogre::RenderWindow *XrSession::GetWindow()
+	inline Ogre::RenderWindow *XrUiSession::GetWindow()
 	{
 		return mWindow;
 	}
 
-	inline OIS::InputManager *XrSession::GetInputManager()
+	inline OIS::InputManager *XrUiSession::GetInputManager()
 	{
 		return mInputManager;
 	}

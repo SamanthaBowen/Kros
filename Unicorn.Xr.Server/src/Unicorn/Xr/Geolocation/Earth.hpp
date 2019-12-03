@@ -8,7 +8,7 @@
 
 namespace Unicorn::Xr
 {
-	class XrSession;
+	class XrUiSession;
 
 	namespace Geolocation
 	{
@@ -17,7 +17,7 @@ namespace Unicorn::Xr
 		class Earth :
 			public Entity
 		{
-			friend Xr::XrSession;
+			friend Xr::XrUiSession;
 			friend Xr::Geolocation::EarthView;
 
 			public:

@@ -1,4 +1,4 @@
-#include "XrSession.hpp"
+#include "XrUiSession.hpp"
 
 #include <algorithm>
 
@@ -54,14 +54,14 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Reference;
 
-XrSession *XrSession::sInstance;
+XrUiSession *XrUiSession::sInstance;
 
-XrSession &XrSession::GetInstance()
+XrUiSession &XrUiSession::GetInstance()
 {
 	return *sInstance;
 }
 
-XrSession::XrSession() :
+XrUiSession::XrUiSession() :
 	mShutdown(false)
 {
 	if (sInstance)
@@ -69,10 +69,10 @@ XrSession::XrSession() :
 	else
 		sInstance = this;
 
-	mThreadUi = thread(&XrSession::RunUi, this);
+	mThreadUi = thread(&XrUiSession::RunUi, this);
 }
 
-XrSession::~XrSession()
+XrUiSession::~XrUiSession()
 {
 	Stop();
 
@@ -86,7 +86,7 @@ XrSession::~XrSession()
 	sInstance = nullptr;
 }
 
-bool XrSession::SetupOgreAndOis()
+bool XrUiSession::SetupOgreAndOis()
 {
 	mConfigGeneral = "config/ogre.cfg";
 	mConfigResources = "data/resources.cfg";
@@ -152,7 +152,7 @@ bool XrSession::SetupOgreAndOis()
 	return true;
 }
 
-bool XrSession::SetupOpencv()
+bool XrUiSession::SetupOpencv()
 {
 	/*
 		It was suggested in an OpenCV sample to
@@ -174,7 +174,7 @@ bool XrSession::SetupOpencv()
 	return true;
 }
 
-bool XrSession::SetupXr()
+bool XrUiSession::SetupXr()
 {
 	mXrRoot = make_unique<Xr::Root>();
 	mEarth = unique_ptr<Xr::Geolocation::Earth>(new Xr::Geolocation::Earth());
@@ -194,7 +194,7 @@ bool XrSession::SetupXr()
 	return true;
 }
 
-bool XrSession::RunUi()
+bool XrUiSession::RunUi()
 {
 	if (!SetupOgreAndOis())
 		throw runtime_error("Failed to setup Ogre or OIS.");
@@ -239,7 +239,7 @@ bool XrSession::RunUi()
 
 // TODO: RunOgre functions are not used because multithreading is broken. Make multithreading work.
 
-void XrSession::RunOgre(std::promise<bool> &&promise)
+void XrUiSession::RunOgre(std::promise<bool> &&promise)
 {
 	std::promise<bool> p = move(promise);
 
@@ -253,7 +253,7 @@ void XrSession::RunOgre(std::promise<bool> &&promise)
 	}
 }
 
-bool XrSession::RunOgre()
+bool XrUiSession::RunOgre()
 {
 	while (!mShutdown)
 	{
@@ -275,39 +275,39 @@ bool XrSession::RunOgre()
 	return true;
 }
 
-void XrSession::WaitForStop()
+void XrUiSession::WaitForStop()
 {
 	if (mThreadUi.joinable())
 		mThreadUi.join();
 }
 
-void XrSession::Stop()
+void XrUiSession::Stop()
 {
 	InvokeStop();
 	WaitForStop();
 }
 
-void XrSession::InvokeStop()
+void XrUiSession::InvokeStop()
 {
 	mShutdown = true;
 }
 
-void XrSession::InvokeOnUiThreadImpl(function<void()> func)
+void XrUiSession::InvokeOnUiThreadImpl(function<void()> func)
 {
 	mUiInvokes.push(move(func));
 }
 
-locked_ptr<Ogre::SceneManager> XrSession::GetOgreSceneManager()
+locked_ptr<Ogre::SceneManager> XrUiSession::GetOgreSceneManager()
 {
 	return locked_ptr(mSceneManager, mOgreMutex);
 }
 
-bool XrSession::frameStarted(const Ogre::FrameEvent& evt)
+bool XrUiSession::frameStarted(const Ogre::FrameEvent& evt)
 {
 	return true;
 }
 
-bool XrSession::frameRenderingQueued(const Ogre::FrameEvent& evt)
+bool XrUiSession::frameRenderingQueued(const Ogre::FrameEvent& evt)
 {
 	return !mShutdown;
 }
@@ -463,7 +463,7 @@ namespace
 	}
 }
 
-void XrSession::notifyRenderSingleObject
+void XrUiSession::notifyRenderSingleObject
 (
 	Ogre::Renderable *renderable,
 	const Ogre::Pass *pass,

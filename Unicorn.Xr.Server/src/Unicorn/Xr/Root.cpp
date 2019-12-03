@@ -3,7 +3,7 @@
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 
-#include "XrSession.hpp"
+#include "XrUiSession.hpp"
 #include "Gestures/Gesture.hpp"
 
 using namespace std;
@@ -18,9 +18,9 @@ Root::Root() :
 	StylableEntity("Root"),
 	mStylesheetSpecified(Stylesheet::CreateDefaultStylesheet()),
 	// TODO: Can we get away with bypassing the lock for Theme?
-	mTheme(XrSession::GetInstance().GetOgreSceneManager().get())
+	mTheme(XrUiSession::GetInstance().GetOgreSceneManager().get())
 {
-	XrSession::GetInstance().GetOgreSceneManager()->getRootSceneNode()->addChild(mSceneNode);
+	XrUiSession::GetInstance().GetOgreSceneManager()->getRootSceneNode()->addChild(mSceneNode);
 
 	AddParentChangedHandler
 	(

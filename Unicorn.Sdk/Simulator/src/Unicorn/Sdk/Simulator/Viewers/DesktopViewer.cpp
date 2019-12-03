@@ -17,7 +17,7 @@
 #include <Unicorn/Aux/Input/Components/Keyboard.hpp>
 
 #include <Unicorn/Xr/Root.hpp>
-#include <Unicorn/Xr/XrSession.hpp>
+#include <Unicorn/Xr/XrUiSession.hpp>
 
 #include <Unicorn/Xr/Geolocation/EarthView.hpp>
 #include <Unicorn/Xr/Geolocation/TrackedEntityMeasurer.hpp>
@@ -410,7 +410,7 @@ bool DesktopViewer::keyPressed(Component<void> key)
 		mKeyboard->Access(Keyboard::RightControl / Generic::Click)->GetValue();
 
 	if (key == Keyboard::Escape)
-		XrSession::GetInstance().InvokeStop();
+		XrUiSession::GetInstance().InvokeStop();
 	else if (key == Keyboard::NumDot)
 		SetMouseMode(MouseMode::Freelook);
 	else if (key == Keyboard::NumPlus)

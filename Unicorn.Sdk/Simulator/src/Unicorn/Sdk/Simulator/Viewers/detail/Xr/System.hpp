@@ -1,0 +1,112 @@
+#ifndef Xr_System_hpp
+#define Xr_System_hpp
+
+#include <vector>
+#include <openxr/openxr.h>
+
+#include "Result.hpp"
+#include "ViewConfigurationType.hpp"
+#include "detail/Enumerator.hpp"
+
+namespace Xr
+{
+	class Instance;
+	class ViewConfiguration;
+	
+	class SystemId
+	{
+		public:
+			constexpr SystemId(std::nullptr_t np);
+			constexpr SystemId(XrSystemId internal);
+			
+			constexpr operator XrSystemId() const;
+		private:
+			XrSystemId mInternal;
+	};
+	
+	inline constexpr SystemId::SystemId(std::nullptr_t np) :
+		mInternal(XR_NULL_SYSTEM_ID)
+	{
+	}
+	
+	inline constexpr SystemId::SystemId(XrSystemId internal) :
+		mInternal(internal)
+	{
+	}
+	
+	inline constexpr SystemId::operator XrSystemId() const
+	{
+		return mInternal;
+	}
+	
+	class System
+	{
+		friend Instance;
+		friend ViewConfiguration;
+		
+		public:
+			constexpr System(std::nullptr_t np);
+			
+			constexpr SystemId GetId() const;
+			ViewConfiguration GetViewConfiguration(ViewConfigurationType type);
+			std::vector<ViewConfigurationType> GetViewConfigurationTypes(Result &result);
+			std::vector<ViewConfigurationType> GetViewConfigurationTypes();
+		private:
+			XrInstance mInstance;
+			SystemId mId;
+			
+			constexpr System(XrInstance instance, SystemId id);
+			
+			constexpr XrInstance GetInstance() const;
+	};
+}
+
+#include "ViewConfiguration.hpp"
+
+namespace Xr
+{
+	inline constexpr System::System(std::nullptr_t np) :
+		mInstance(XR_NULL_SYSTEM_ID),
+		mId(np)
+	{
+	}
+	
+	inline constexpr System::System(XrInstance instance, SystemId id) :
+		mInstance(instance),
+		mId(id)
+	{
+	}
+	
+	inline constexpr XrInstance System::GetInstance() const
+	{
+		return mInstance;
+	}
+	
+	inline constexpr SystemId System::GetId() const
+	{
+		return mId;
+	}
+	
+	inline ViewConfiguration System::GetViewConfiguration(ViewConfigurationType type)
+	{
+		return ViewConfiguration(*this, type);
+	}
+	
+	inline std::vector<ViewConfigurationType> System::GetViewConfigurationTypes(Result &result)
+	{
+		return detail::Enumerate<ViewConfigurationType, XrViewConfigurationType, xrEnumerateViewConfigurations>(result, mInstance, mId);
+	}
+	
+	inline std::vector<ViewConfigurationType> System::GetViewConfigurationTypes()
+	{
+		Result result;
+		auto viewConfigurations = GetViewConfigurationTypes(result);
+		
+		if (!result.GetIsSuccess())
+			throw std::system_error(make_error_code(result));
+		
+		return viewConfigurations;
+	}
+}
+
+#endif

@@ -30,6 +30,11 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			virtual double GetArActualFps() override;
 			virtual Duration GetArLatency() override;
 		private:
+			struct Impl;
+			
+			std::unique_ptr<Impl> mImpl;
+			
+			void InitializeOpenxr(Ogre::RenderWindow *monoWindow);
 			void InitializeOgre();
 	};
 }

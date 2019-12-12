@@ -10,6 +10,13 @@
 #include "ActionsSyncInfo.hpp"
 #include "Space.hpp"
 #include "Swapchain.hpp"
+#include "FrameState.hpp"
+#include "FrameWaitInfo.hpp"
+#include "FrameBeginInfo.hpp"
+#include "FrameEndInfo.hpp"
+#include "ViewLocateInfo.hpp"
+#include "View.hpp"
+#include "ViewState.hpp"
 
 namespace Xr
 {
@@ -69,6 +76,18 @@ namespace Xr
 			void SyncActions(const ActionsSyncInfo &info, Result &result);
 			void SyncActions(const ActionsSyncInfo &info);
 			void SyncActions(std::initializer_list<ActionSubset> actionSubsets);
+			
+			FrameState WaitFrame(const FrameWaitInfo &info, Result &result);
+			FrameState WaitFrame();
+			
+			void BeginFrame(const FrameBeginInfo &info, Result &result);
+			void BeginFrame();
+			
+			void EndFrame(const FrameEndInfo &info, Result &result);
+			void EndFrame(Time displayTime, EnvironmentBlendMode environmentBlendMode);
+			
+			std::vector<View> LocateViews(const ViewLocateInfo &info, ViewState &state, Result &result);
+			std::vector<View> LocateViews(ViewConfigurationType viewConfigurationType, Time displayTime, XrSpace space);
 		private:
 			XrSession mInternal;
 			
@@ -260,6 +279,90 @@ namespace Xr
 	inline void Session::SyncActions(std::initializer_list<ActionSubset> actionSubsets)
 	{
 		SyncActions(ActionsSyncInfo(actionSubsets));
+	}
+	
+	inline FrameState Session::WaitFrame(const FrameWaitInfo &info, Result &result)
+	{
+		FrameState state;
+		result = xrWaitFrame(mInternal, &(const XrFrameWaitInfo &)(info), &(XrFrameState &)(state));
+		
+		return state;
+	}
+	
+	inline FrameState Session::WaitFrame()
+	{
+		Result result;
+		auto state = WaitFrame(FrameWaitInfo(), result);
+		
+		if (!result.GetIsSuccess())
+			throw std::system_error(make_error_code(result));
+		
+		return state;
+	}
+	
+	inline void Session::BeginFrame(const FrameBeginInfo &info, Result &result)
+	{
+		result = xrBeginFrame(mInternal, &(const XrFrameBeginInfo &)(info));
+	}
+	
+	inline void Session::BeginFrame()
+	{
+		Result result;
+		BeginFrame(FrameBeginInfo(), result);
+		
+		if (!result.GetIsSuccess())
+			throw std::system_error(make_error_code(result));
+	}
+	
+	inline void Session::EndFrame(const FrameEndInfo &info, Result &result)
+	{
+		result = xrEndFrame(mInternal, &(const XrFrameEndInfo &)(info));
+	}
+	
+	inline void Session::EndFrame(Time displayTime, EnvironmentBlendMode environmentBlendMode)
+	{
+		Result result;
+		EndFrame(FrameEndInfo(displayTime, environmentBlendMode), result);
+		
+		if (!result.GetIsSuccess())
+			throw std::system_error(make_error_code(result));
+	}
+	
+	inline std::vector<View> Session::LocateViews(const ViewLocateInfo &info, ViewState &state, Result &result)
+	{
+		auto views =
+			detail::Enumerate<View, XrView, xrLocateViews>
+			(
+				result,
+				mInternal,
+				&(const XrViewLocateInfo &)(info),
+				&(XrViewState &)(state)
+			);
+		
+		const auto viewStateFlags = state.GetFlags();
+		
+		for (auto &view : views)
+		{
+			if (viewStateFlags & XR_VIEW_STATE_ORIENTATION_VALID_BIT)
+				view.InvalidateOrientation();
+			
+			if (viewStateFlags & XR_VIEW_STATE_POSITION_VALID_BIT)
+				view.InvalidatePosition();
+		}
+		
+		return views;
+	}
+	
+	inline std::vector<View> Session::LocateViews(ViewConfigurationType viewConfigurationType, Time displayTime, XrSpace space)
+	{
+		Result result;
+		ViewState state;
+		auto views = LocateViews(ViewLocateInfo(viewConfigurationType, displayTime, space), state, result);
+		
+		if (!result.GetIsSuccess())
+			throw std::system_error(make_error_code(result));
+		
+		return views;
 	}
 }
 

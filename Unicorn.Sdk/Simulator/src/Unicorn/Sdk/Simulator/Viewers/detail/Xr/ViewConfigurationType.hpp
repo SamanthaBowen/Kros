@@ -5,8 +5,6 @@
 
 namespace Xr
 {
-	class System;
-	
 	class ViewConfigurationType
 	{
 		public:

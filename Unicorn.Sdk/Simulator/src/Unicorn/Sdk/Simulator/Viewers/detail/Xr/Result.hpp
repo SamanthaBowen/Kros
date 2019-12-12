@@ -44,7 +44,7 @@ namespace Xr
 	
 	inline constexpr bool Result::GetIsSuccess() const
 	{
-		return (mInternal >= 0);
+		return XR_SUCCEEDED(mInternal);
 	}
 	
 	inline constexpr bool Result::GetIsNonTimeoutSuccess() const

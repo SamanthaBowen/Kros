@@ -14,8 +14,8 @@ namespace Xr
 			
 			constexpr operator XrSwapchainImageOpenGLKHR &();
 			constexpr operator const XrSwapchainImageOpenGLKHR &() const;
-			constexpr operator XrSwapchainImageBaseHeader &();
-			constexpr operator const XrSwapchainImageBaseHeader &() const;
+			operator XrSwapchainImageBaseHeader &();
+			operator const XrSwapchainImageBaseHeader &() const;
 			
 			constexpr void *GetNext() const;
 			constexpr void SetNext(void *next);
@@ -26,59 +26,59 @@ namespace Xr
 			XrSwapchainImageOpenGLKHR mInternal;
 	};
 	
-	constexpr OpenglImage::OpenglImage() :
+	inline constexpr OpenglImage::OpenglImage() :
 		mInternal({ XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_KHR })
 	{
 		SetNext(nullptr);
 	}
 	
-	constexpr OpenglImage::OpenglImage(const XrSwapchainImageOpenGLKHR &internal) :
+	inline constexpr OpenglImage::OpenglImage(const XrSwapchainImageOpenGLKHR &internal) :
 		mInternal(internal)
 	{
 	}
 	
-	constexpr explicit OpenglImage::OpenglImage(uint32_t texture) :
+	inline constexpr OpenglImage::OpenglImage(uint32_t texture) :
 		OpenglImage()
 	{
 		SetTexture(texture);
 	}
 	
-	constexpr OpenglImage::operator XrSwapchainImageOpenGLKHR &()
+	inline constexpr OpenglImage::operator XrSwapchainImageOpenGLKHR &()
 	{
 		return mInternal;
 	}
 	
-	constexpr OpenglImage::operator const XrSwapchainImageOpenGLKHR &() const
+	inline constexpr OpenglImage::operator const XrSwapchainImageOpenGLKHR &() const
 	{
 		return mInternal;
 	}
 	
-	constexpr OpenglImage::operator XrSwapchainImageBaseHeader &()
+	inline OpenglImage::operator XrSwapchainImageBaseHeader &()
 	{
-		return mInternal;
+		return (XrSwapchainImageBaseHeader &)(mInternal);
 	}
 	
-	constexpr OpenglImage::operator const XrSwapchainImageBaseHeader &() const
+	inline OpenglImage::operator const XrSwapchainImageBaseHeader &() const
 	{
-		return mInternal;
+		return (const XrSwapchainImageBaseHeader &)(mInternal);
 	}
 	
-	constexpr void *OpenglImage::GetNext() const
+	inline constexpr void *OpenglImage::GetNext() const
 	{
 		return mInternal.next;
 	}
 	
-	constexpr void OpenglImage::SetNext(void *next)
+	inline constexpr void OpenglImage::SetNext(void *next)
 	{
 		mInternal.next = next;
 	}
 	
-	constexpr uint32_t OpenglImage::GetTexture() const
+	inline constexpr uint32_t OpenglImage::GetTexture() const
 	{
 		return mInternal.image;
 	}
 	
-	constexpr void OpenglImage::SetTexture(uint32_t texture)
+	inline constexpr void OpenglImage::SetTexture(uint32_t texture)
 	{
 		mInternal.image = texture;
 	}

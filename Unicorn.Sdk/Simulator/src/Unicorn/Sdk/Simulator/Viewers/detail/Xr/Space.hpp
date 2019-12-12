@@ -22,6 +22,10 @@ namespace Xr
 			
 			operator XrSpace();
 			
+			Space &operator =(const Space &rhs) = delete;
+			Space &operator =(Space &&rhs);
+			constexpr Space &operator =(std::nullptr_t np);
+			
 			Unicorn::Xr::Geometry::SpaceRelation Locate(XrSpace base, Time time, void *next, Result &result);
 			Unicorn::Xr::Geometry::SpaceRelation Locate(XrSpace base, Time time, Result &result);
 			Unicorn::Xr::Geometry::SpaceRelation Locate(XrSpace base, Time time);
@@ -64,6 +68,18 @@ namespace Xr
 	inline Space::operator XrSpace()
 	{
 		return GetInternal();
+	}
+	
+	inline Space &Space::operator =(Space &&rhs)
+	{
+		std::swap(mInternal, rhs.mInternal);
+		return *this;
+	}
+	
+	inline constexpr Space &Space::operator =(std::nullptr_t np)
+	{
+		mInternal = np;
+		return *this;
 	}
 	
 	inline Unicorn::Xr::Geometry::SpaceRelation Space::Locate(XrSpace base, Time time, void *next, Result &result)

@@ -5,13 +5,19 @@
 
 #include <Unicorn/Xr/Light.hpp>
 
-#define XR_USE_GRAPHICS_API_OPENGL
-#define XR_USE_PLATFORM_XLIB
+#include <GL/glcorearb.h>
 #include <GL/glx.h>
 #include <X11/Xlib.h>
+#define XR_USE_GRAPHICS_API_OPENGL
+#define XR_USE_PLATFORM_XLIB
 #include <openxr/openxr_platform.h>
 
+#include <OgreTextureManager.h>
+#include <OgreGLTextureCommon.h>
+#include <OgreGL3PlusTexture.h>
+
 #include "detail/Xr/Instance.hpp"
+#include "detail/Xr/OpenglImage.hpp"
 #include "detail/Xr/Events/SessionStateChangedEvent.hpp"
 
 using namespace std;
@@ -26,12 +32,31 @@ using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
+namespace
+{
+	struct View
+	{
+		Oxr::Swapchain Swapchain;
+		shared_ptr<Ogre::GL3PlusTexture> RenderTarget;
+		vector<Oxr::OpenglImage> Images;
+		
+		inline View(Oxr::Swapchain swapchain, shared_ptr<Ogre::GL3PlusTexture> renderTarget) :
+			Swapchain(move(swapchain)),
+			RenderTarget(move(renderTarget))
+		{
+		}
+	};
+}
+
 struct OpenxrViewer::Impl
 {
 	Oxr::Instance Instance;
+	Oxr::ViewConfigurationType ViewConfigurationType;
 	Oxr::Session Session;
 	Oxr::SessionState SessionState;
-	vector<Oxr::Swapchain> ViewSwapchains;
+	Oxr::Space ViewSpace;
+	vector<View> Views;
+	Oxr::EnvironmentBlendMode EnvironmentBlendMode;
 	
 	inline Impl() :
 		SessionState(XR_SESSION_STATE_UNKNOWN)
@@ -84,7 +109,7 @@ namespace
 		GLXFBConfig *glxFbConfigs = glXChooseFBConfig(xDisplay, XScreenNumberOfScreen(xWindowAttrs.screen), glxAttrs, &glxChosenFbConfigCount);
 		
 		if (glxChosenFbConfigCount != 1)
-			throw std::logic_error("Internal Unicorn Error: Either GLX is not cooperating, or Unicorn screwed up.");
+			throw logic_error("Internal Unicorn Error: Either GLX is not cooperating, or Unicorn screwed up.");
 		
 		GLXFBConfig glxFbConfig = glxFbConfigs[0];
 		
@@ -99,6 +124,49 @@ namespace
 				glxWindow,
 				glxContext
 			};
+	}
+	
+	shared_ptr<Ogre::GL3PlusTexture> InitializeRenderTarget(const Oxr::Swapchain &swapchain, const Oxr::SwapchainCreateInfo &swapchainInfo)
+	{
+		const auto width = swapchainInfo.GetWidth();
+		const auto height = swapchainInfo.GetHeight();
+		
+		if (swapchainInfo.GetSampleCount() != 1)
+			throw logic_error("Internal Unicorn Error: Confusion over sample count vs texture depth?");
+		const auto depth = swapchainInfo.GetSampleCount();
+		
+		const auto numMipmaps = swapchainInfo.GetMipCount();
+		const auto formatOxr = Oxr::OpenglImageFormat(swapchainInfo.GetFormat());
+		Ogre::PixelFormat formatOgre;
+		
+		switch (formatOxr)
+		{
+			case Oxr::OpenglImageFormat::Rgba8:
+				formatOgre = Ogre::PixelFormat::PF_R8G8B8A8;
+				break;
+			default:
+				throw logic_error("Internal Unicorn Error: Unicorn does not support pixel format used by OpenXR.");
+				break;
+		}
+		
+		Ogre::TexturePtr ogreTexture =
+			Ogre::TextureManager::getSingleton()
+				.createManual
+				(
+					"OpenxrView" + to_string(uint64_t((XrSwapchain)(swapchain))),
+					Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
+					Ogre::TEX_TYPE_2D,
+					width, height, depth, numMipmaps,
+					formatOgre,
+					Ogre::TU_RENDERTARGET
+				);
+
+		if (auto ogreGlTexture = dynamic_pointer_cast<Ogre::GL3PlusTexture>(ogreTexture))
+			return ogreGlTexture;
+		else
+			throw logic_error("Ogre not using OpenGL 3+!");
+
+		// TODO: else if GL compatibility.
 	}
 }
 
@@ -125,7 +193,11 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	sessionCreateInfo.SetNext(&graphicsBinding);
 	mImpl->Session = mImpl->Instance.CreateSession(sessionCreateInfo);
 	
-	// TODO: Handle Reference Spaces, Create Action Spaces, Attach Action Sets
+	// TODO: Enumerate Reference Spaces
+	
+	mImpl->ViewSpace = mImpl->Session.GetSpace(Oxr::ReferenceSpaceFrame::View);
+	
+	// TODO: Create Action Spaces, Attach Action Sets
 	
 	const auto swapchainFormats = mImpl->Session.GetSwapchainFormats();
 	optional<int64_t> swapchainFormat;
@@ -146,17 +218,42 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 		}
 	}
 	
-	const auto views = system.GetViewConfiguration(Oxr::ViewConfigurationType::PrimaryStereo).GetViews();
-	mImpl->ViewSwapchains.reserve(views.size());
+	mImpl->ViewConfigurationType = Oxr::ViewConfigurationType::PrimaryStereo;
+	auto viewConfig = system.GetViewConfiguration(mImpl->ViewConfigurationType);
+	
+	const auto views = viewConfig.GetViews();
+	mImpl->Views.reserve(views.size());
 	for (const auto view : views)
 	{
 		Oxr::SwapchainCreateInfo swapchainCreateInfo(swapchainFormat.value(), view);
-		mImpl->ViewSwapchains.push_back(mImpl->Session.CreateSwapchain(swapchainCreateInfo));
 		
-		// TODO: Enumerate Swapchain Images
+		auto swapchain = mImpl->Session.CreateSwapchain(swapchainCreateInfo);
+		auto renderTarget = InitializeRenderTarget(swapchain, swapchainCreateInfo);
+		
+		auto &implView = mImpl->Views.emplace_back(move(swapchain), move(renderTarget));
+		
+		implView.Images = implView.Swapchain.GetImages<Oxr::OpenglImage>();
 	}
 	
-	mImpl->Session.Begin(Oxr::ViewConfigurationType::PrimaryStereo);
+	optional<Oxr::EnvironmentBlendMode> environmentBlendMode;
+	for (const auto ebm : viewConfig.GetEnvironmentBlendModes())
+	{
+		switch (ebm)
+		{
+			case Oxr::EnvironmentBlendMode::AlphaBlend:
+				environmentBlendMode = ebm;
+				break;
+			case Oxr::EnvironmentBlendMode::Opaque:
+				if (environmentBlendMode != Oxr::EnvironmentBlendMode::AlphaBlend)
+					environmentBlendMode = ebm;
+				break;
+			case Oxr::EnvironmentBlendMode::Additive:
+				break;
+		}
+	}
+	mImpl->EnvironmentBlendMode = environmentBlendMode.value();
+	
+	mImpl->Session.Begin(viewConfig.GetType());
 	
 	cout << "Tests Okay." << endl;
 }
@@ -167,7 +264,9 @@ void OpenxrViewer::InitializeOgre()
 
 void OpenxrViewer::Update()
 {
-	while (auto event = mImpl->Instance.PollEvent())
+	auto &instance = mImpl->Instance;
+	
+	while (auto event = instance.PollEvent())
 	{
 		switch (event->GetType())
 		{
@@ -180,7 +279,7 @@ void OpenxrViewer::Update()
 			default:
 			{
 				char eventTypeString[XR_MAX_STRUCTURE_NAME_SIZE];
-				xrStructureTypeToString(mImpl->Instance, event->GetType(), eventTypeString);
+				xrStructureTypeToString(instance, event->GetType(), eventTypeString);
 				
 				cout << "Event Type: " << string(eventTypeString) << endl;
 			}
@@ -197,16 +296,40 @@ void OpenxrViewer::Update()
 	
 	if (mImpl->SessionState.GetIsSynchronized())
 	{
-		// TODO: Wait and Begin Frame
+		Oxr::FrameState frameState = mImpl->Session.WaitFrame();
+		mImpl->Session.BeginFrame();
 		
-		if (mImpl->SessionState.GetIsVisible())
+		const auto predictedDisplayTime = frameState.GetPredictedDisplayTime();
+		
+		if (mImpl->SessionState.GetIsVisible() and frameState.GetShouldRender())
 		{
-			// TODO: Acquire and Wait Swapchain Image, Locate Views, Locate Space
+			vector<uint32_t> imageIndexes;
+			
+			for (auto &view : mImpl->Views)
+				imageIndexes.push_back(view.Swapchain.AcquireImageIndex());
+			
+			for (auto &view : mImpl->Views)
+			{
+				while (!view.Swapchain.WaitImage(frameState.GetPredictedDisplayPeriod()))
+					;
+			}
+			
+			const auto viewsLocated =
+				mImpl->Session.LocateViews
+				(
+					mImpl->ViewConfigurationType,
+					predictedDisplayTime,
+					mImpl->ViewSpace
+				);
+			
+			// TODO: Locate Space
 			// TODO: Graphics Work
-			// TODO: Release Swapchain Image
+			
+			for (auto &view : mImpl->Views)
+				view.Swapchain.ReleaseImage();
 		}
 		
-		// TODO: End Frame
+		mImpl->Session.EndFrame(predictedDisplayTime, mImpl->EnvironmentBlendMode);
 	}
 }
 

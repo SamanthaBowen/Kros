@@ -8,6 +8,7 @@
 #include "ViewConfigurationType.hpp"
 #include "ViewConfigurationProperties.hpp"
 #include "ViewConfigurationView.hpp"
+#include "EnvironmentBlendMode.hpp"
 
 namespace Xr
 {
@@ -23,6 +24,9 @@ namespace Xr
 			ViewConfigurationProperties GetProperties();
 			std::vector<ViewConfigurationView> GetViews(Result &result);
 			std::vector<ViewConfigurationView> GetViews();
+			
+			std::vector<EnvironmentBlendMode> GetEnvironmentBlendModes(Result &result);
+			std::vector<EnvironmentBlendMode> GetEnvironmentBlendModes();
 		private:
 			System mSystem;
 			ViewConfigurationType mType;
@@ -79,6 +83,22 @@ namespace Xr
 			throw std::system_error(make_error_code(result));
 		
 		return views;
+	}
+	
+	inline std::vector<EnvironmentBlendMode> ViewConfiguration::GetEnvironmentBlendModes(Result &result)
+	{
+		return detail::Enumerate<EnvironmentBlendMode, XrEnvironmentBlendMode, xrEnumerateEnvironmentBlendModes>(result, mSystem.GetInstance(), mSystem.GetId(), mType);
+	}
+	
+	inline std::vector<EnvironmentBlendMode> ViewConfiguration::GetEnvironmentBlendModes()
+	{
+		Result result;
+		auto environmentBlendMode = GetEnvironmentBlendModes(result);
+		
+		if (!result.GetIsSuccess())
+			throw std::system_error(make_error_code(result));
+		
+		return environmentBlendMode;
 	}
 }
 

@@ -52,6 +52,8 @@ namespace Xr
 			boost::qvm::vec<uint32_t, 2> GetSize() const;
 			void SetSize(boost::qvm::vec<uint32_t, 2> size);
 			void SetSize(uint32_t width, uint32_t height);
+			uint32_t GetWidth() const;
+			uint32_t GetHeight() const;
 			
 			constexpr uint32_t GetFaceCount() const;
 			constexpr void SetFaceCount(uint32_t faceCount);
@@ -156,6 +158,16 @@ namespace Xr
 	inline void SwapchainCreateInfo::SetSize(uint32_t width, uint32_t height)
 	{
 		SetSize({ width, height });
+	}
+	
+	inline uint32_t SwapchainCreateInfo::GetWidth() const
+	{
+		return mInternal.width;
+	}
+	
+	inline uint32_t SwapchainCreateInfo::GetHeight() const
+	{
+		return mInternal.height;
 	}
 	
 	inline constexpr uint32_t SwapchainCreateInfo::GetFaceCount() const

@@ -3,10 +3,79 @@
 
 #include <openxr/openxr.h>
 #include "SwapchainCreateInfo.hpp"
+#include "SwapchainImageWaitInfo.hpp"
 
 namespace Xr
 {
 	class Session;
+	
+	class SwapchainImageAcquireInfo
+	{
+		public:
+			constexpr SwapchainImageAcquireInfo();
+			
+			constexpr operator const XrSwapchainImageAcquireInfo &() const;
+			
+			constexpr const void *GetNext() const;
+			constexpr void SetNext(const void *next);
+		private:
+			XrSwapchainImageAcquireInfo mInternal;
+	};
+	
+	inline constexpr SwapchainImageAcquireInfo::SwapchainImageAcquireInfo() :
+		mInternal({ XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO })
+	{
+		SetNext(nullptr);
+	}
+	
+	inline constexpr SwapchainImageAcquireInfo::operator const XrSwapchainImageAcquireInfo &() const
+	{
+		return mInternal;
+	}
+	
+	inline constexpr const void *SwapchainImageAcquireInfo::GetNext() const
+	{
+		return mInternal.next;
+	}
+	
+	inline constexpr void SwapchainImageAcquireInfo::SetNext(const void *next)
+	{
+		mInternal.next = next;
+	}
+	
+	class SwapchainImageReleaseInfo
+	{
+		public:
+			constexpr SwapchainImageReleaseInfo();
+			
+			constexpr operator const XrSwapchainImageReleaseInfo &() const;
+			
+			constexpr const void *GetNext() const;
+			constexpr void SetNext(const void *next);
+		private:
+			XrSwapchainImageReleaseInfo mInternal;
+	};
+	
+	inline constexpr SwapchainImageReleaseInfo::SwapchainImageReleaseInfo() :
+		mInternal({ XR_TYPE_SWAPCHAIN_IMAGE_RELEASE_INFO })
+	{
+		SetNext(nullptr);
+	}
+	
+	inline constexpr SwapchainImageReleaseInfo::operator const XrSwapchainImageReleaseInfo &() const
+	{
+		return mInternal;
+	}
+	
+	inline constexpr const void *SwapchainImageReleaseInfo::GetNext() const
+	{
+		return mInternal.next;
+	}
+	
+	inline constexpr void SwapchainImageReleaseInfo::SetNext(const void *next)
+	{
+		mInternal.next = next;
+	}
 	
 	class Swapchain
 	{
@@ -22,13 +91,22 @@ namespace Xr
 			
 			~Swapchain();
 			
-			operator XrSwapchain();
+			operator XrSwapchain() const;
 			
 			template <typename Image>
 			std::vector<Image> GetImages(Result &result);
 			
 			template <typename Image>
 			std::vector<Image> GetImages();
+			
+			uint32_t AcquireImageIndex(const SwapchainImageAcquireInfo &info, Result &result);
+			uint32_t AcquireImageIndex();
+			
+			void WaitImage(const SwapchainImageWaitInfo &info, Result &result);
+			bool WaitImage(Duration timeout);
+			
+			void ReleaseImage(const SwapchainImageReleaseInfo &info, Result &result);
+			void ReleaseImage();
 		private:
 			XrSwapchain mInternal;
 			
@@ -66,13 +144,13 @@ namespace Xr
 			xrDestroySwapchain(mInternal);
 	}
 	
-	inline Swapchain::operator XrSwapchain()
+	inline Swapchain::operator XrSwapchain() const
 	{
 		return mInternal;
 	}
 	
 	template <typename Image>
-	std::vector<Image> Swapchain::GetImages(Result &result)
+	inline std::vector<Image> Swapchain::GetImages(Result &result)
 	{
 		uint32_t count;
 		
@@ -99,7 +177,7 @@ namespace Xr
 	}
 	
 	template <typename Image>
-	std::vector<Image> Swapchain::GetImages()
+	inline std::vector<Image> Swapchain::GetImages()
 	{
 		Result result;
 		auto images = GetImages<Image>();
@@ -108,6 +186,54 @@ namespace Xr
 			throw std::system_error(make_error_code(result));
 		
 		return images;
+	}
+	
+	inline uint32_t Swapchain::AcquireImageIndex(const SwapchainImageAcquireInfo &info, Result &result)
+	{
+		uint32_t index;
+		result = xrAcquireSwapchainImage(mInternal, &(const XrSwapchainImageAcquireInfo &)(info), &index);
+		return index;
+	}
+	
+	inline uint32_t Swapchain::AcquireImageIndex()
+	{
+		Result result;
+		auto index = AcquireImageIndex(SwapchainImageAcquireInfo(), result);
+		
+		if (!result.GetIsSuccess())
+			throw std::system_error(make_error_code(result));
+		
+		return index;
+	}
+	
+	inline void Swapchain::WaitImage(const SwapchainImageWaitInfo &info, Result &result)
+	{
+		result = xrWaitSwapchainImage(mInternal, &(const XrSwapchainImageWaitInfo &)(info));
+	}
+	
+	inline bool Swapchain::WaitImage(Duration timeout)
+	{
+		Result result;
+		WaitImage(SwapchainImageWaitInfo(timeout), result);
+		
+		if (!result.GetIsSuccess())
+			throw std::system_error(make_error_code(result));
+		else
+			return result.GetIsNonTimeoutSuccess();
+	}
+	
+	inline void Swapchain::ReleaseImage(const SwapchainImageReleaseInfo &info, Result &result)
+	{
+		result = xrReleaseSwapchainImage(mInternal, &(const XrSwapchainImageReleaseInfo &)(info));
+	}
+	
+	inline void Swapchain::ReleaseImage()
+	{
+		Result result;
+		ReleaseImage(SwapchainImageReleaseInfo(), result);
+		
+		if (!result.GetIsSuccess())
+			throw std::system_error(make_error_code(result));
 	}
 }
 

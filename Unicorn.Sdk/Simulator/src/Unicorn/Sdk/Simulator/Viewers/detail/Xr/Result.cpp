@@ -28,6 +28,9 @@ namespace
 					case XR_ERROR_VALIDATION_FAILURE:
 						return "XR_ERROR_VALIDATION_FAILURE";
 					// TODO: ...
+					case XR_ERROR_API_LAYER_NOT_PRESENT:
+						return "XR_ERROR_API_LAYER_NOT_PRESENT";
+					// TODO: ...
 				}
 				
 				if (condition > 0)

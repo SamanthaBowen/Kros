@@ -12,10 +12,16 @@
 #define XR_USE_PLATFORM_XLIB
 #include <openxr/openxr_platform.h>
 
+#include <OgreCamera.h>
+#include <OgreSceneManager.h>
+#include <OgreSceneNode.h>
 #include <OgreTextureManager.h>
+#include <OgreViewport.h>
 #include <OgreGLTextureCommon.h>
 #include <OgreGL3PlusTexture.h>
 
+#include "detail/OgreConvert.hpp"
+#include "detail/Xr/ApiLayer.hpp"
 #include "detail/Xr/Instance.hpp"
 #include "detail/Xr/OpenglImage.hpp"
 #include "detail/Xr/Events/SessionStateChangedEvent.hpp"
@@ -31,21 +37,94 @@ using namespace Unicorn::Xr::Geolocation;
 
 using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::Viewers;
+using namespace Unicorn::Sdk::Simulator::Viewers::detail;
 
 namespace
 {
-	struct View
+	class View
 	{
-		Oxr::Swapchain Swapchain;
-		shared_ptr<Ogre::GL3PlusTexture> RenderTarget;
-		vector<Oxr::OpenglImage> Images;
-		
-		inline View(Oxr::Swapchain swapchain, shared_ptr<Ogre::GL3PlusTexture> renderTarget) :
-			Swapchain(move(swapchain)),
-			RenderTarget(move(renderTarget))
-		{
-		}
+		public:
+			Oxr::Swapchain Swapchain;
+			shared_ptr<Ogre::GL3PlusTexture> Texture;
+			Ogre::RenderTarget *RenderTarget;
+			Ogre::Camera *Camera;
+			Ogre::Viewport *Viewport;
+			vector<Oxr::OpenglImage> Images;
+			
+			View(Oxr::Swapchain swapchain, const Oxr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode);
+		private:
+			inline uint64_t GetId()
+			{
+				return uint64_t((XrSwapchain)(Swapchain));
+			}
 	};
+	
+	constexpr Ogre::Real NearClipDistance = 1.0/1024;
+	
+	inline View::View(Oxr::Swapchain swapchainMoved, const Oxr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode) :
+		Swapchain(move(swapchainMoved))
+	{
+		// Setup Ogre Render Texture
+		{
+			const auto width = swapchainInfo.GetWidth();
+			const auto height = swapchainInfo.GetHeight();
+			
+			if (swapchainInfo.GetSampleCount() != 1)
+				throw logic_error("Internal Unicorn Error: Confusion over sample count vs texture depth?");
+			const auto depth = swapchainInfo.GetSampleCount();
+			
+			const auto numMipmaps = swapchainInfo.GetMipCount();
+			const auto formatOxr = Oxr::OpenglImageFormat(swapchainInfo.GetFormat());
+			Ogre::PixelFormat formatOgre;
+			
+			switch (formatOxr)
+			{
+				case Oxr::OpenglImageFormat::Rgba8:
+					formatOgre = Ogre::PixelFormat::PF_R8G8B8A8;
+					break;
+				default:
+					throw logic_error("Internal Unicorn Error: Unicorn does not support pixel format used by OpenXR.");
+					break;
+			}
+			
+			Ogre::TexturePtr ogreTexture =
+				Ogre::TextureManager::getSingleton()
+					.createManual
+					(
+						"OpenxrView" + to_string(GetId()),
+						Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
+						Ogre::TEX_TYPE_2D,
+						width, height, depth, numMipmaps,
+						formatOgre,
+						Ogre::TU_RENDERTARGET
+					);
+
+			if (auto ogreGlTexture = dynamic_pointer_cast<Ogre::GL3PlusTexture>(ogreTexture))
+				Texture = move(ogreGlTexture);
+			else
+				throw logic_error("Ogre not using OpenGL 3+!");
+			// TODO: else if GL compatibility.
+		}
+		
+		RenderTarget = Texture->getBuffer()->getRenderTarget();
+		
+		// Setup Ogre Camera and Viewport
+		{
+			Camera = cameraNode->getCreator()->createCamera("Camera"s + to_string(GetId()));
+			cameraNode->attachObject(Camera);
+
+			RenderTarget->removeAllViewports();
+
+			Viewport = RenderTarget->addViewport(Camera);
+			Viewport->setClearEveryFrame(true);
+			Viewport->setBackgroundColour(Ogre::ColourValue::Black);
+			Viewport->setOverlaysEnabled(false);
+
+			Camera->setProjectionType(Ogre::ProjectionType::PT_PERSPECTIVE);
+			Camera->setNearClipDistance(NearClipDistance);
+			Camera->setAspectRatio(Ogre::Real(Viewport->getActualWidth()) / Ogre::Real(Viewport->getActualHeight()));
+		}
+	}
 }
 
 struct OpenxrViewer::Impl
@@ -125,53 +204,15 @@ namespace
 				glxContext
 			};
 	}
-	
-	shared_ptr<Ogre::GL3PlusTexture> InitializeRenderTarget(const Oxr::Swapchain &swapchain, const Oxr::SwapchainCreateInfo &swapchainInfo)
-	{
-		const auto width = swapchainInfo.GetWidth();
-		const auto height = swapchainInfo.GetHeight();
-		
-		if (swapchainInfo.GetSampleCount() != 1)
-			throw logic_error("Internal Unicorn Error: Confusion over sample count vs texture depth?");
-		const auto depth = swapchainInfo.GetSampleCount();
-		
-		const auto numMipmaps = swapchainInfo.GetMipCount();
-		const auto formatOxr = Oxr::OpenglImageFormat(swapchainInfo.GetFormat());
-		Ogre::PixelFormat formatOgre;
-		
-		switch (formatOxr)
-		{
-			case Oxr::OpenglImageFormat::Rgba8:
-				formatOgre = Ogre::PixelFormat::PF_R8G8B8A8;
-				break;
-			default:
-				throw logic_error("Internal Unicorn Error: Unicorn does not support pixel format used by OpenXR.");
-				break;
-		}
-		
-		Ogre::TexturePtr ogreTexture =
-			Ogre::TextureManager::getSingleton()
-				.createManual
-				(
-					"OpenxrView" + to_string(uint64_t((XrSwapchain)(swapchain))),
-					Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-					Ogre::TEX_TYPE_2D,
-					width, height, depth, numMipmaps,
-					formatOgre,
-					Ogre::TU_RENDERTARGET
-				);
-
-		if (auto ogreGlTexture = dynamic_pointer_cast<Ogre::GL3PlusTexture>(ogreTexture))
-			return ogreGlTexture;
-		else
-			throw logic_error("Ogre not using OpenGL 3+!");
-
-		// TODO: else if GL compatibility.
-	}
 }
 
 void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 {
+	auto layers = Oxr::GetApiLayers();
+	
+	for (const auto &layer : layers)
+		cout << "API Layer: \"" << layer.GetName() << "\"" << endl;
+	
 	Oxr::InstanceCreateInfo instanceCreateInfo;
 	instanceCreateInfo.SetApplicationName("Unicorn SDK Simulator");
 	instanceCreateInfo.SetApplicationVersion(1);
@@ -221,6 +262,10 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	mImpl->ViewConfigurationType = Oxr::ViewConfigurationType::PrimaryStereo;
 	auto viewConfig = system.GetViewConfiguration(mImpl->ViewConfigurationType);
 	
+	auto sceneNode = GetSceneNode();
+	auto cameraNode = sceneNode->createChildSceneNode();
+	cameraNode->lookAt(Ogre::Vector3(0, 0, -256), Ogre::Node::TransformSpace::TS_PARENT);
+	
 	const auto views = viewConfig.GetViews();
 	mImpl->Views.reserve(views.size());
 	for (const auto view : views)
@@ -228,9 +273,7 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 		Oxr::SwapchainCreateInfo swapchainCreateInfo(swapchainFormat.value(), view);
 		
 		auto swapchain = mImpl->Session.CreateSwapchain(swapchainCreateInfo);
-		auto renderTarget = InitializeRenderTarget(swapchain, swapchainCreateInfo);
-		
-		auto &implView = mImpl->Views.emplace_back(move(swapchain), move(renderTarget));
+		auto &implView = mImpl->Views.emplace_back(move(swapchain), swapchainCreateInfo, cameraNode);
 		
 		implView.Images = implView.Swapchain.GetImages<Oxr::OpenglImage>();
 	}
@@ -260,6 +303,40 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 
 void OpenxrViewer::InitializeOgre()
 {
+}
+
+namespace
+{
+	bool PrepareCamera(Ogre::Camera *camera, const Oxr::View &view)
+	{
+		if (const auto poseOpt = view.GetPose())
+		{
+			// View
+			
+			const auto pose = Unicorn::Xr::Pose(*poseOpt);
+			
+			camera->setPosition(ToOgre(pose.Position));
+			camera->setOrientation(ToOgre(pose.Orientation));
+			
+			// Projection
+			
+			// Formula for perspective extents for symmetric FOV can be found at https://solarianprogrammer.com/2013/05/22/opengl-101-matrices-projection-view-model/.
+			
+			const auto fov = view.GetFov();
+			
+			camera->setFrustumExtents
+			(
+				NearClipDistance * tan(fov.GetLeft()),
+				NearClipDistance * tan(fov.GetRight()),
+				NearClipDistance * tan(fov.GetUp()),
+				NearClipDistance * tan(fov.GetDown())
+			);
+			
+			return true;
+		}
+		else
+			return false;
+	}
 }
 
 void OpenxrViewer::Update()
@@ -303,12 +380,13 @@ void OpenxrViewer::Update()
 		
 		if (mImpl->SessionState.GetIsVisible() and frameState.GetShouldRender())
 		{
+			auto &views = mImpl->Views;
 			vector<uint32_t> imageIndexes;
 			
-			for (auto &view : mImpl->Views)
+			for (auto &view : views)
 				imageIndexes.push_back(view.Swapchain.AcquireImageIndex());
 			
-			for (auto &view : mImpl->Views)
+			for (auto &view : views)
 			{
 				while (!view.Swapchain.WaitImage(frameState.GetPredictedDisplayPeriod()))
 					;
@@ -322,10 +400,39 @@ void OpenxrViewer::Update()
 					mImpl->ViewSpace
 				);
 			
-			// TODO: Locate Space
-			// TODO: Graphics Work
+			// TODO: Locate Space and Set OpenxrViewer's Pose
 			
-			for (auto &view : mImpl->Views)
+			// TODO: if (mArCameraSet) mArCameraSet->Update();
+			
+			// TODO: if (mSkeletonController) mSkeletonController->Update();
+			
+			for (size_t v = 0; v < views.size(); ++v)
+			{
+				auto &view = views[v];
+				
+				if (PrepareCamera(view.Camera, viewsLocated[v]))
+				{
+					// TODO: if (mArCameraSet) mArCameraSet->PrepareForRendering(stereoChannel);
+					
+					view.RenderTarget->update(true);
+					
+					const auto &texture = view.Texture;
+					
+					for (decltype(texture->getNumMipmaps()) i = 0; i < texture->getNumMipmaps(); ++i)
+					{
+						glCopyImageSubData
+						(
+							texture->getGLID(), texture->getGL3PlusTextureTarget(), i,
+							0, 0, 0,
+							view.Images[imageIndexes[v]].GetTexture(), texture->getGL3PlusTextureTarget(), i,
+							0, 0, 0,
+							texture->getWidth(), texture->getHeight(), texture->getDepth()
+						);
+					}
+				}
+			}
+			
+			for (auto &view : views)
 				view.Swapchain.ReleaseImage();
 		}
 		
@@ -335,28 +442,32 @@ void OpenxrViewer::Update()
 
 double OpenxrViewer::GetAverageFps()
 {
-	// TODO
+	// Lock Ogre
+	const auto sceneNode = GetSceneNode();
 
-	return 0;
+	return mImpl->Views.at(0).RenderTarget->getStatistics().avgFPS;
 }
 
 double OpenxrViewer::GetArPossibleFps()
 {
-	// TODO:
-	
-	return 0;
+	// TODO: if (mArCameraSet)
+	//	return mArCameraSet->GetPossibleFramerate()/si::hertz;
+	//else
+		return 0.0;
 }
 
 double OpenxrViewer::GetArActualFps()
 {
-	// TODO:
-	
-	return 0;
+	// TODO: if (mArCameraSet)
+	//	return mArCameraSet->GetActualFramerate()/si::hertz;
+	//else
+		return 0.0;
 }
 
 OpenxrViewer::Duration OpenxrViewer::GetArLatency()
 {
-	// TODO: 
-	
-	return Duration::from_value(numeric_limits<double>::infinity());
+	// TODO: if (mArCameraSet)
+	//	return mArCameraSet->GetLatency();
+	//else
+		return Duration::from_value(numeric_limits<double>::infinity());
 }

@@ -20,7 +20,7 @@ namespace Xr
 			Space(const Space &other);
 			Space(Space &&other);
 			
-			operator XrSpace();
+			operator XrSpace() const;
 			
 			Space &operator =(const Space &rhs) = delete;
 			Space &operator =(Space &&rhs);
@@ -34,7 +34,7 @@ namespace Xr
 			
 			explicit Space(XrSpace internal);
 			
-			XrSpace GetInternal();
+			XrSpace GetInternal() const;
 	};
 	
 	inline constexpr Space::Space() :
@@ -65,7 +65,7 @@ namespace Xr
 			mInternal = std::make_shared<XrSpace>(internal);
 	}
 	
-	inline Space::operator XrSpace()
+	inline Space::operator XrSpace() const
 	{
 		return GetInternal();
 	}
@@ -158,7 +158,7 @@ namespace Xr
 		return relation;
 	}
 	
-	XrSpace Space::GetInternal()
+	XrSpace Space::GetInternal() const
 	{
 		return mInternal ? *mInternal : XR_NULL_HANDLE;
 	}

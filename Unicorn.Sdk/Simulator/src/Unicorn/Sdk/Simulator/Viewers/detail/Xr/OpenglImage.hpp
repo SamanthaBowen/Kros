@@ -8,6 +8,9 @@ namespace Xr
 	class OpenglImage
 	{
 		public:
+			using Internal = XrSwapchainImageOpenGLKHR;
+			static constexpr auto StructureType = XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_KHR;
+			
 			constexpr OpenglImage();
 			constexpr OpenglImage(const XrSwapchainImageOpenGLKHR &internal);
 			constexpr explicit OpenglImage(uint32_t texture);
@@ -23,11 +26,11 @@ namespace Xr
 			constexpr uint32_t GetTexture() const;
 			constexpr void SetTexture(uint32_t texture);
 		private:
-			XrSwapchainImageOpenGLKHR mInternal;
+			Internal mInternal;
 	};
 	
 	inline constexpr OpenglImage::OpenglImage() :
-		mInternal({ XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_KHR })
+		mInternal({ StructureType })
 	{
 		SetNext(nullptr);
 	}

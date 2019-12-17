@@ -84,7 +84,7 @@ namespace Xr
 			void BeginFrame();
 			
 			void EndFrame(const FrameEndInfo &info, Result &result);
-			void EndFrame(Time displayTime, EnvironmentBlendMode environmentBlendMode);
+			void EndFrame(Time displayTime, EnvironmentBlendMode environmentBlendMode, std::vector<std::unique_ptr<CompositionLayer>> layers);
 			
 			std::vector<View> LocateViews(const ViewLocateInfo &info, ViewState &state, Result &result);
 			std::vector<View> LocateViews(ViewConfigurationType viewConfigurationType, Time displayTime, XrSpace space);
@@ -316,13 +316,15 @@ namespace Xr
 	
 	inline void Session::EndFrame(const FrameEndInfo &info, Result &result)
 	{
-		result = xrEndFrame(mInternal, &(const XrFrameEndInfo &)(info));
+		auto infoXr = (const XrFrameEndInfo &)(info);
+		
+		result = xrEndFrame(mInternal, &infoXr);
 	}
 	
-	inline void Session::EndFrame(Time displayTime, EnvironmentBlendMode environmentBlendMode)
+	inline void Session::EndFrame(Time displayTime, EnvironmentBlendMode environmentBlendMode, std::vector<std::unique_ptr<CompositionLayer>> layers)
 	{
 		Result result;
-		EndFrame(FrameEndInfo(displayTime, environmentBlendMode), result);
+		EndFrame(FrameEndInfo(displayTime, environmentBlendMode, std::move(layers)), result);
 		
 		if (!result.GetIsSuccess())
 			throw std::system_error(make_error_code(result));

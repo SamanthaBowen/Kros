@@ -301,6 +301,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	//superspace->AddWidget(welcomeSign);
 	//welcomeSign->SetPose(0.0, 0.0, -0.75);
 
+	/*
 	auto keyboard = make_shared<VirtualKeyboard>();
 	superspace->AddWidget(keyboard);
 	keyboard->SetPose(Pose(0.0*m, -0.25*m, -0.75*m, rotx_quat(-(1/8.0)*tau)));
@@ -312,6 +313,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 			make_shared<BasicTextInputMethod>(keyboard, make_shared<TestKeyboardBehavior>())
 		);
 	}
+	*/
 
 	/*
 	utf8 text =
@@ -437,6 +439,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		// TODO: When resizable along the Z-axis, have Frame piece to resize along Z become visible.
 	}
 
+	/*
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
 	shared_ptr<MediaPlayer::Playlist> playlist = make_shared<MediaPlayer::Playlist>();
 
@@ -456,6 +459,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	auto mediaPlayerWindow = MakeSharedWindow("Multimedia Player", WebOrange, move(mediaPlayerPanel));
 	superspace->AddWidget(mediaPlayerWindow);
 	mediaPlayerWindow->SetPose({ 0.4*m, 0.3*m, -0.5*m }, roty_quat(-quarter_tau*(0.75)));
+	*/
 
 	/*
 	auto pictureView =
@@ -480,6 +484,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	expandable->SetPose(0.0*m, 0.0*m, -1.0*m);
 	expandable->SetSize(40*cm, 40*cm, 10*cm);*/
 
+	/*
 	shared_ptr<Measurer> geoMeasurer = nullptr;
 
 	if (auto viewerS = dynamic_cast<OpenvrViewer*>(viewer))
@@ -496,6 +501,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	superspace->AddWidget(poseSign);
 	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(quarter_tau*(0.75)));
+	*/
 
 	/*
 	auto picture = make_shared<Graphics::detail::OpencvPicture>("data/Unicorn-Minimap-Test.png", 38.0/cm);
@@ -539,7 +545,9 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	testWidget->SetPose(0.0*m, 0.25*m, -0.7*m);
 	*/
 
+	/*
 	auto emailPanel = MakeSharedWindow("Email Draft", Tomato, make_unique<EmailPanel>());
 	superspace->AddWidget(emailPanel);
 	emailPanel->SetPose({ 0.4*m, 0*m, -0.5*m }, roty_quat(-quarter_tau*(0.75)));
+	*/
 }

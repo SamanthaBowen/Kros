@@ -33,7 +33,8 @@ namespace Xr
 		mInternal.activeActionSets = mActiveActionSets.data();
 	}
 	
-	inline ActionsSyncInfo::ActionsSyncInfo(std::initializer_list<ActionSubset> actionSubsets)
+	inline ActionsSyncInfo::ActionsSyncInfo(std::initializer_list<ActionSubset> actionSubsets) :
+		mInternal({ XR_TYPE_ACTIONS_SYNC_INFO })
 	{
 		SetNext(nullptr);
 		AddActionSubsets(actionSubsets);

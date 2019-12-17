@@ -6,8 +6,12 @@
 
 namespace Xr
 {
+	class Instance;
+	
 	class Event
 	{
+		friend Instance;
+		
 		public:
 			constexpr Event();
 			Event(const XrEventDataBuffer &internal);
@@ -26,6 +30,11 @@ namespace Xr
 	{
 	}
 	
+	inline Event::operator const XrEventDataBuffer &() const
+	{
+		return GetInternal();
+	}
+	
 	inline constexpr XrStructureType Event::GetType() const
 	{
 		if (mInternal)
@@ -39,7 +48,7 @@ namespace Xr
 		if (!mInternal)
 		{
 			mInternal = std::make_unique<XrEventDataBuffer>();
-			*mInternal = { XR_TYPE_EVENT_DATA_BUFFER };
+			*mInternal = { XR_TYPE_EVENT_DATA_BUFFER, nullptr };
 		}
 		
 		return *mInternal;

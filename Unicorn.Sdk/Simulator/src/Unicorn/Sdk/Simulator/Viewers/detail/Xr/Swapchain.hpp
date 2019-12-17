@@ -153,7 +153,6 @@ namespace Xr
 	inline std::vector<Image> Swapchain::GetImages(Result &result)
 	{
 		uint32_t count;
-		
 		Result result0 = xrEnumerateSwapchainImages(mInternal, 0, &count, nullptr);
 		
 		if (!result0.GetIsSuccess())
@@ -162,9 +161,8 @@ namespace Xr
 			return std::vector<Image>();
 		}
 		
-		std::vector<Image> images(count);
-		
-		Result result1 = xrEnumerateSwapchainImages(mInternal, images.size(), &count, images.data());
+		std::vector<typename Image::Internal> items(count, { Image::StructureType });
+		Result result1 = xrEnumerateSwapchainImages(mInternal, items.size(), &count, (XrSwapchainImageBaseHeader *)(items.data()));
 		
 		if (!result1.GetIsSuccess())
 		{
@@ -173,14 +171,14 @@ namespace Xr
 		}
 		
 		result = result1;
-		return images;
+		return std::vector<Image>(items.begin(), items.end());
 	}
 	
 	template <typename Image>
 	inline std::vector<Image> Swapchain::GetImages()
 	{
 		Result result;
-		auto images = GetImages<Image>();
+		auto images = GetImages<Image>(result);
 		
 		if (!result.GetIsSuccess())
 			throw std::system_error(make_error_code(result));

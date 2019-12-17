@@ -1,8 +1,10 @@
 #ifndef Xr_FrameEndInfo_hpp
 #define Xr_FrameEndInfo_hpp
 
+#include <memory>
 #include <openxr/openxr.h>
 
+#include "CompositionLayer.hpp"
 #include "Time.hpp"
 
 namespace Xr
@@ -10,7 +12,8 @@ namespace Xr
 	class FrameEndInfo
 	{
 		public:
-			constexpr FrameEndInfo(Time displayTime, EnvironmentBlendMode environmentBlendMode);
+			FrameEndInfo(Time displayTime, EnvironmentBlendMode environmentBlendMode);
+			FrameEndInfo(Time displayTime, EnvironmentBlendMode environmentBlendMode, std::vector<std::unique_ptr<CompositionLayer>> layers);
 			
 			constexpr operator const XrFrameEndInfo &() const;
 			
@@ -23,19 +26,36 @@ namespace Xr
 			constexpr EnvironmentBlendMode GetEnvironmentBlendMode() const;
 			constexpr void SetEnvironmentBlendMode(EnvironmentBlendMode environmentBlendMode);
 			
-			// TODO: Layers
+			void AddLayer(std::unique_ptr<CompositionLayer> layer);
 		private:
 			XrFrameEndInfo mInternal;
+			std::vector<std::unique_ptr<CompositionLayer>> mLayers;
+			std::vector<const XrCompositionLayerBaseHeader *> mLayerPtrs;
 	};
 	
-	inline constexpr FrameEndInfo::FrameEndInfo(Time displayTime, EnvironmentBlendMode environmentBlendMode) :
+	inline FrameEndInfo::FrameEndInfo(Time displayTime, EnvironmentBlendMode environmentBlendMode) :
 		mInternal({ XR_TYPE_FRAME_END_INFO })
 	{
 		SetNext(nullptr);
 		SetDisplayTime(displayTime);
 		SetEnvironmentBlendMode(environmentBlendMode);
-		mInternal.layerCount = 0;
-		mInternal.layers = nullptr;
+		mInternal.layerCount = mLayerPtrs.size();
+		mInternal.layers = mLayerPtrs.data();
+	}
+	
+	inline FrameEndInfo::FrameEndInfo(Time displayTime, EnvironmentBlendMode environmentBlendMode, std::vector<std::unique_ptr<CompositionLayer>> layers) :
+		mInternal({ XR_TYPE_FRAME_END_INFO }),
+		mLayers(std::move(layers))
+	{
+		SetNext(nullptr);
+		SetDisplayTime(displayTime);
+		SetEnvironmentBlendMode(environmentBlendMode);
+		
+		for (const auto &layer : mLayers)
+			mLayerPtrs.push_back(&(const XrCompositionLayerBaseHeader &)(*layer));
+		
+		mInternal.layerCount = mLayerPtrs.size();
+		mInternal.layers = mLayerPtrs.data();
 	}
 	
 	inline constexpr FrameEndInfo::operator const XrFrameEndInfo &() const
@@ -71,6 +91,16 @@ namespace Xr
 	inline constexpr void FrameEndInfo::SetEnvironmentBlendMode(EnvironmentBlendMode environmentBlendMode)
 	{
 		mInternal.environmentBlendMode = environmentBlendMode;
+	}
+	
+	inline void FrameEndInfo::AddLayer(std::unique_ptr<CompositionLayer> layer)
+	{
+		const XrCompositionLayerBaseHeader *layerPtr = &(const XrCompositionLayerBaseHeader &)(*layer);
+		mLayers.push_back(std::move(layer));
+		mLayerPtrs.push_back(layerPtr);
+		
+		mInternal.layerCount = mLayerPtrs.size();
+		mInternal.layers = mLayerPtrs.data();
 	}
 }
 

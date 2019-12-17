@@ -24,6 +24,7 @@
 #include "detail/Xr/ApiLayer.hpp"
 #include "detail/Xr/Instance.hpp"
 #include "detail/Xr/OpenglImage.hpp"
+#include "detail/Xr/CompositionLayers/ProjectionCompositionLayer.hpp"
 #include "detail/Xr/Events/SessionStateChangedEvent.hpp"
 
 using namespace std;
@@ -45,6 +46,7 @@ namespace
 	{
 		public:
 			Oxr::Swapchain Swapchain;
+			vec<uint32_t, 2> ImageSize;
 			shared_ptr<Ogre::GL3PlusTexture> Texture;
 			Ogre::RenderTarget *RenderTarget;
 			Ogre::Camera *Camera;
@@ -66,8 +68,10 @@ namespace
 	{
 		// Setup Ogre Render Texture
 		{
-			const auto width = swapchainInfo.GetWidth();
-			const auto height = swapchainInfo.GetHeight();
+			ImageSize = swapchainInfo.GetSize();
+			
+			const auto width = X(ImageSize);
+			const auto height = Y(ImageSize);
 			
 			if (swapchainInfo.GetSampleCount() != 1)
 				throw logic_error("Internal Unicorn Error: Confusion over sample count vs texture depth?");
@@ -117,7 +121,7 @@ namespace
 
 			Viewport = RenderTarget->addViewport(Camera);
 			Viewport->setClearEveryFrame(true);
-			Viewport->setBackgroundColour(Ogre::ColourValue::Black);
+			Viewport->setBackgroundColour(Ogre::ColourValue::White);
 			Viewport->setOverlaysEnabled(false);
 
 			Camera->setProjectionType(Ogre::ProjectionType::PT_PERSPECTIVE);
@@ -134,6 +138,7 @@ struct OpenxrViewer::Impl
 	Oxr::Session Session;
 	Oxr::SessionState SessionState;
 	Oxr::Space ViewSpace;
+	std::optional<Oxr::Space> StageSpace;
 	vector<View> Views;
 	Oxr::EnvironmentBlendMode EnvironmentBlendMode;
 	
@@ -171,8 +176,8 @@ namespace
 		GLXContext glxContext;
 		
 		ogreWindow->getCustomAttribute("WINDOW", &glxWindow);
-		//ogreWindow->getCustomAttribute("DISPLAY" <or> "XDISPLAY", &xDisplay);
-		ogreWindow->getCustomAttribute("XDISPLAY", &xDisplay);
+		//ogreWindow->getCustomAttribute("XDISPLAY", &xDisplay);
+		ogreWindow->getCustomAttribute("DISPLAY", &xDisplay);
 		ogreWindow->getCustomAttribute("GLXCONTEXT", &glxContext);
 		
 		XWindowAttributes xWindowAttrs;
@@ -234,9 +239,18 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	sessionCreateInfo.SetNext(&graphicsBinding);
 	mImpl->Session = mImpl->Instance.CreateSession(sessionCreateInfo);
 	
-	// TODO: Enumerate Reference Spaces
-	
-	mImpl->ViewSpace = mImpl->Session.GetSpace(Oxr::ReferenceSpaceFrame::View);
+	for (const auto spaceFrame : mImpl->Session.GetReferenceSpaceFrames())
+	{
+		switch (spaceFrame)
+		{
+			case Oxr::ReferenceSpaceFrame::View:
+				mImpl->ViewSpace = mImpl->Session.GetSpace(Oxr::ReferenceSpaceFrame::View);
+				break;
+			case Oxr::ReferenceSpaceFrame::Stage:
+				mImpl->StageSpace = mImpl->Session.GetSpace(Oxr::ReferenceSpaceFrame::Stage);
+				break;
+		}
+	}
 	
 	// TODO: Create Action Spaces, Attach Action Sets
 	
@@ -297,8 +311,6 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	mImpl->EnvironmentBlendMode = environmentBlendMode.value();
 	
 	mImpl->Session.Begin(viewConfig.GetType());
-	
-	cout << "Tests Okay." << endl;
 }
 
 void OpenxrViewer::InitializeOgre()
@@ -353,6 +365,10 @@ void OpenxrViewer::Update()
 				
 				mImpl->SessionState = eventSsc.GetState();
 			}
+				break;
+			case XR_TYPE_EVENT_DATA_BUFFER:
+				cout << "Event Type: XR_TYPE_EVENT_DATA_BUFFER ? why?" << endl;
+				break;
 			default:
 			{
 				char eventTypeString[XR_MAX_STRUCTURE_NAME_SIZE];
@@ -360,13 +376,14 @@ void OpenxrViewer::Update()
 				
 				cout << "Event Type: " << string(eventTypeString) << endl;
 			}
+				break;
 		}
 	}
 	
 	if (mImpl->SessionState.GetIsFocused())
 	{
 		// TODO: Use Action Subsets
-		mImpl->Session.SyncActions({});
+		//mImpl->Session.SyncActions({});
 		
 		// TODO: Get Action States, Locate Space, Haptic Feedback, Request Exit Session
 	}
@@ -400,7 +417,13 @@ void OpenxrViewer::Update()
 					mImpl->ViewSpace
 				);
 			
-			// TODO: Locate Space and Set OpenxrViewer's Pose
+			if (const auto &stageSpace = mImpl->StageSpace)
+			{
+				const auto viewerPose = mImpl->ViewSpace.Locate(*stageSpace, predictedDisplayTime).GetPose();
+				
+				if (viewerPose)
+					SetPose(*viewerPose);
+			}
 			
 			// TODO: if (mArCameraSet) mArCameraSet->Update();
 			
@@ -434,9 +457,26 @@ void OpenxrViewer::Update()
 			
 			for (auto &view : views)
 				view.Swapchain.ReleaseImage();
+			
+			{
+				const auto layerVrFlags = XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT; // TODO: Other flags?
+				auto layerVr = make_unique<Oxr::ProjectionCompositionLayer>(layerVrFlags, mImpl->ViewSpace);
+				
+				for (size_t v = 0; v < viewsLocated.size(); ++v)
+				{
+					const auto subimage = Oxr::SwapchainSubimage(views[v].Swapchain, views[v].ImageSize);
+					
+					layerVr->AddView(viewsLocated[v], subimage);
+				}
+				
+				vector<unique_ptr<Oxr::CompositionLayer>> layers;
+				layers.push_back(move(layerVr));
+				
+				mImpl->Session.EndFrame(predictedDisplayTime, mImpl->EnvironmentBlendMode, std::move(layers));
+			}
 		}
-		
-		mImpl->Session.EndFrame(predictedDisplayTime, mImpl->EnvironmentBlendMode);
+		else
+			mImpl->Session.EndFrame(predictedDisplayTime, mImpl->EnvironmentBlendMode, vector<unique_ptr<Oxr::CompositionLayer>>());
 	}
 }
 

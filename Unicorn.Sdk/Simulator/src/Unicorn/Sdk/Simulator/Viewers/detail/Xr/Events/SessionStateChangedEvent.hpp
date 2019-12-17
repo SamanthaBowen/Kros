@@ -28,7 +28,7 @@ namespace Xr
 	inline SessionStateChangedEvent::SessionStateChangedEvent(Event &&other) :
 		Event(std::move(other))
 	{
-		if (other.GetType() != XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED)
+		if (GetType() != XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED)
 			throw std::bad_cast();
 	}
 	

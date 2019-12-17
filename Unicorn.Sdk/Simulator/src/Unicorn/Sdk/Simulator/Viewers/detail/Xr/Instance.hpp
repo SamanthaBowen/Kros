@@ -81,7 +81,7 @@ namespace Xr
 	{
 		Result result = xrCreateInstance(&(const XrInstanceCreateInfo &)createInfo, &mInternal);
 		
-		if (result != XR_SUCCESS)
+		if (!result.GetIsSuccess())
 			throw std::system_error(make_error_code(result));
 	}
 	
@@ -120,7 +120,7 @@ namespace Xr
 		Result result;
 		InstanceProperties properties = GetProperties(result);
 		
-		if (result != XR_SUCCESS)
+		if (!result.GetIsSuccess())
 			throw std::system_error(make_error_code(result));
 		
 		return properties;
@@ -180,7 +180,7 @@ namespace Xr
 	{
 		std::optional<Event> event = std::make_optional<Event>();
 		
-		Result r = xrPollEvent(mInternal, &(XrEventDataBuffer &)(*event));
+		Result r = xrPollEvent(mInternal, &(event->GetInternal()));
 		
 		result = r;
 		
@@ -195,7 +195,7 @@ namespace Xr
 		Result result;
 		auto event = PollEvent(result);
 		
-		if (result != XR_SUCCESS)
+		if (!result.GetIsSuccess())
 			throw std::system_error(make_error_code(result));
 		
 		return event;

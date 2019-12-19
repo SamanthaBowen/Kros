@@ -3,6 +3,8 @@
 #include <openxr/openxr.h>
 #include <OgreRenderWindow.h>
 
+#include <boost/units/systems/angle/degrees.hpp>
+
 #include <Unicorn/Xr/Light.hpp>
 
 #include <GL/glcorearb.h>
@@ -54,7 +56,11 @@ namespace
 			Ogre::Viewport *Viewport;
 			vector<Oxr::OpenglImage> Images;
 			
-			View(Oxr::Swapchain swapchain, const Oxr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode);
+			View
+			(
+				Oxr::Swapchain swapchain, const Oxr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode,
+				Ogre::RenderWindow *ogreWindow
+			);
 		private:
 			inline uint64_t GetId()
 			{
@@ -64,7 +70,11 @@ namespace
 	
 	constexpr Ogre::Real NearClipDistance = 1.0/1024;
 	
-	inline View::View(Oxr::Swapchain swapchainMoved, const Oxr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode) :
+	inline View::View
+	(
+		Oxr::Swapchain swapchainMoved, const Oxr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode,
+		Ogre::RenderWindow *ogreWindow
+	) :
 		Swapchain(move(swapchainMoved))
 	{
 		// Setup Ogre Render Texture
@@ -112,6 +122,7 @@ namespace
 		}
 		
 		RenderTarget = Texture->getBuffer()->getRenderTarget();
+		//RenderTarget = ogreWindow;
 		RenderTarget->setAutoUpdated(false);
 		RenderTarget->removeAllViewports();
 		
@@ -124,7 +135,7 @@ namespace
 
 			Viewport = RenderTarget->addViewport(Camera);
 			Viewport->setClearEveryFrame(true);
-			Viewport->setBackgroundColour(Ogre::ColourValue::White);
+			Viewport->setBackgroundColour(Ogre::ColourValue::Black);
 			Viewport->setOverlaysEnabled(false);
 
 			Camera->setProjectionType(Ogre::ProjectionType::PT_PERSPECTIVE);
@@ -290,7 +301,7 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 		Oxr::SwapchainCreateInfo swapchainCreateInfo(swapchainFormat.value(), view);
 		
 		auto swapchain = mImpl->Session.CreateSwapchain(swapchainCreateInfo);
-		auto &implView = mImpl->Views.emplace_back(move(swapchain), swapchainCreateInfo, cameraNode);
+		auto &implView = mImpl->Views.emplace_back(move(swapchain), swapchainCreateInfo, cameraNode, monoWindow);
 		
 		implView.Images = implView.Swapchain.GetImages<Oxr::OpenglImage>();
 	}
@@ -324,6 +335,21 @@ namespace
 {
 	bool PrepareCamera(Ogre::Camera *camera, const Oxr::View &view)
 	{
+		// Projection
+		
+		// Formula for perspective extents for symmetric FOV can be found at https://solarianprogrammer.com/2013/05/22/opengl-101-matrices-projection-view-model/.
+		
+		const auto fov = view.GetFov();
+		
+		// Flip up and down so that Ogre renders correctly. Similar fix to the one in OpenvrViewer.
+		camera->setFrustumExtents
+		(
+			NearClipDistance * tan(fov.GetLeft()),
+			NearClipDistance * tan(fov.GetRight()),
+			NearClipDistance * tan(fov.GetUp()),
+			NearClipDistance * tan(fov.GetDown())
+		);
+		
 		if (const auto poseOpt = view.GetPose())
 		{
 			// View
@@ -333,24 +359,20 @@ namespace
 			camera->setPosition(ToOgre(pose.Position));
 			camera->setOrientation(ToOgre(pose.Orientation));
 			
-			// Projection
-			
-			// Formula for perspective extents for symmetric FOV can be found at https://solarianprogrammer.com/2013/05/22/opengl-101-matrices-projection-view-model/.
-			
-			const auto fov = view.GetFov();
-			
-			camera->setFrustumExtents
-			(
-				NearClipDistance * tan(fov.GetLeft()),
-				NearClipDistance * tan(fov.GetRight()),
-				NearClipDistance * tan(fov.GetUp()),
-				NearClipDistance * tan(fov.GetDown())
-			);
+			cout << "\tPose = " << to_string(pose) << endl;
 			
 			return true;
 		}
 		else
-			return false;
+		{
+			const auto pose = Unicorn::Xr::Pose();
+			
+			camera->setPosition(ToOgre(pose.Position));
+			camera->setOrientation(ToOgre(pose.Orientation));
+			
+			//return false;
+			return true;
+		}
 	}
 }
 

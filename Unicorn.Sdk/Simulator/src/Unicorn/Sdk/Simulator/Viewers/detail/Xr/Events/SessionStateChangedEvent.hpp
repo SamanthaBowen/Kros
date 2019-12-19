@@ -17,6 +17,8 @@ namespace Xr
 			
 			explicit SessionStateChangedEvent(Event &&other);
 			
+			operator const XrEventDataSessionStateChanged &() const;
+			
 			// TODO: Session Reference?
 			SessionState GetState() const;
 			Time GetTime() const;
@@ -30,6 +32,11 @@ namespace Xr
 	{
 		if (GetType() != XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED)
 			throw std::bad_cast();
+	}
+	
+	inline SessionStateChangedEvent::operator const XrEventDataSessionStateChanged &() const
+	{
+		return GetInternal();
 	}
 	
 	inline XrEventDataSessionStateChanged &SessionStateChangedEvent::GetInternal()

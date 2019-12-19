@@ -2,6 +2,8 @@
 #define Xr_Swapchain_hpp
 
 #include <openxr/openxr.h>
+
+#include "Result.hpp"
 #include "SwapchainCreateInfo.hpp"
 #include "SwapchainImageWaitInfo.hpp"
 
@@ -87,11 +89,12 @@ namespace Xr
 			constexpr Swapchain();
 			Swapchain(Swapchain &&other);
 			constexpr Swapchain(std::nullptr_t np);
-			constexpr explicit Swapchain(XrSwapchain internal);
 			
 			~Swapchain();
 			
 			operator XrSwapchain() const;
+			
+			Swapchain &operator =(Swapchain &&rhs);
 			
 			template <typename Image>
 			std::vector<Image> GetImages(Result &result);
@@ -100,17 +103,19 @@ namespace Xr
 			std::vector<Image> GetImages();
 			
 			uint32_t AcquireImageIndex(const SwapchainImageAcquireInfo &info, Result &result);
+			uint32_t AcquireImageIndex(Result &result);
 			uint32_t AcquireImageIndex();
 			
 			void WaitImage(const SwapchainImageWaitInfo &info, Result &result);
 			bool WaitImage(Duration timeout);
 			
 			void ReleaseImage(const SwapchainImageReleaseInfo &info, Result &result);
+			void ReleaseImage(Result &result);
 			void ReleaseImage();
 		private:
 			XrSwapchain mInternal;
 			
-			Swapchain(XrSession session, const SwapchainCreateInfo &createInfo, Result &result);
+			constexpr explicit Swapchain(XrSwapchain internal);
 	};
 	
 	inline constexpr Swapchain::Swapchain() :
@@ -133,11 +138,6 @@ namespace Xr
 	{
 	}
 	
-	inline Swapchain::Swapchain(XrSession session, const SwapchainCreateInfo &createInfo, Result &result)
-	{
-		result = xrCreateSwapchain(session, &(const XrSwapchainCreateInfo &)createInfo, &mInternal);
-	}
-	
 	inline Swapchain::~Swapchain()
 	{
 		if (mInternal)
@@ -147,6 +147,12 @@ namespace Xr
 	inline Swapchain::operator XrSwapchain() const
 	{
 		return mInternal;
+	}
+	
+	inline Swapchain &Swapchain::operator =(Swapchain &&rhs)
+	{
+		std::swap(mInternal, rhs.mInternal);
+		return *this;
 	}
 	
 	template <typename Image>
@@ -193,6 +199,11 @@ namespace Xr
 		return index;
 	}
 	
+	inline uint32_t Swapchain::AcquireImageIndex(Result &result)
+	{
+		return AcquireImageIndex(SwapchainImageAcquireInfo(), result);
+	}
+	
 	inline uint32_t Swapchain::AcquireImageIndex()
 	{
 		Result result;
@@ -223,6 +234,11 @@ namespace Xr
 	inline void Swapchain::ReleaseImage(const SwapchainImageReleaseInfo &info, Result &result)
 	{
 		result = xrReleaseSwapchainImage(mInternal, &(const XrSwapchainImageReleaseInfo &)(info));
+	}
+	
+	inline void Swapchain::ReleaseImage(Result &result)
+	{
+		ReleaseImage(SwapchainImageReleaseInfo(), result);
 	}
 	
 	inline void Swapchain::ReleaseImage()

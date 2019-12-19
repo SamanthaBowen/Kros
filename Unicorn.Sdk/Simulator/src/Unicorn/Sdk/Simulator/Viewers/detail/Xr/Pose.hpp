@@ -9,6 +9,8 @@ namespace Xr
 	class Pose
 	{
 		public:
+			static const Pose Identity;
+			
 			Pose(const Unicorn::Xr::Pose &other);
 			constexpr Pose(const XrPosef &other);
 			
@@ -34,6 +36,8 @@ namespace Xr
 		mInternal(other)
 	{
 	}
+	
+	inline constexpr const Pose Pose::Identity(XrPosef { { 0, 0, 0, 1}, { 0, 0, 0 } });
 	
 	inline Pose::operator Unicorn::Xr::Pose() const
 	{

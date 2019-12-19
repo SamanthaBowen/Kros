@@ -17,8 +17,10 @@ namespace Xr
 			Event(const XrEventDataBuffer &internal);
 			
 			operator const XrEventDataBuffer &() const;
+			operator const XrEventDataBaseHeader &() const;
 			
 			constexpr XrStructureType GetType() const;
+			constexpr const void *GetNext() const;
 		protected:
 			XrEventDataBuffer &GetInternal();
 			const XrEventDataBuffer &GetInternal() const;
@@ -35,12 +37,25 @@ namespace Xr
 		return GetInternal();
 	}
 	
+	inline Event::operator const XrEventDataBaseHeader &() const
+	{
+		return *reinterpret_cast<const XrEventDataBaseHeader *>(&GetInternal());
+	}
+	
 	inline constexpr XrStructureType Event::GetType() const
 	{
 		if (mInternal)
 			return mInternal->type;
 		else
 			return XR_TYPE_EVENT_DATA_BUFFER;
+	}
+	
+	inline constexpr const void *Event::GetNext() const
+	{
+		if (mInternal)
+			return mInternal->next;
+		else
+			return nullptr;
 	}
 	
 	inline XrEventDataBuffer &Event::GetInternal()

@@ -1,8 +1,11 @@
 #ifndef Xr_SwapchainCreateInfo_hpp
 #define Xr_SwapchainCreateInfo_hpp
 
-#include <openxr/openxr.h>
 #include <boost/qvm/vec.hpp>
+#include <boost/qvm/vec_access.hpp>
+#include <openxr/openxr.h>
+
+#include "ViewConfigurationView.hpp"
 
 namespace Xr
 {
@@ -24,6 +27,11 @@ namespace Xr
 		Sampled					= XR_SWAPCHAIN_USAGE_SAMPLED_BIT,
 		MutableFormat			= XR_SWAPCHAIN_USAGE_MUTABLE_FORMAT_BIT,
 	};
+	
+	inline constexpr SwapchainUsageFlags operator |(SwapchainUsageFlags lhs, SwapchainUsageFlags rhs)
+	{
+		return SwapchainUsageFlags(XrSwapchainUsageFlags(lhs) | XrSwapchainUsageFlags(rhs));
+	}
 	
 	class SwapchainCreateInfo
 	{

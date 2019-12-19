@@ -37,6 +37,9 @@ namespace Xr
 			InstanceProperties GetProperties();
 			InstanceProperties GetProperties(Result &result);
 			
+			SystemId GetSystemId(const SystemRequest &request);
+			SystemId GetSystemId(const SystemRequest &request, Result &result);
+			SystemId GetSystemId(FormFactor formFactor);
 			System GetSystem(SystemId id);
 			System GetSystem(const SystemRequest &request);
 			System GetSystem(const SystemRequest &request, Result &result);
@@ -126,6 +129,30 @@ namespace Xr
 		return properties;
 	}
 	
+	inline SystemId Instance::GetSystemId(const SystemRequest &request, Result &result)
+	{
+		XrSystemId systemId;
+		result = xrGetSystem(mInternal, &(const XrSystemGetInfo &)request, &systemId);
+		
+		return systemId;
+	}
+	
+	inline SystemId Instance::GetSystemId(const SystemRequest &request)
+	{
+		Result result;
+		SystemId systemId = GetSystemId(request, result);
+		
+		if (result != XR_SUCCESS)
+			throw std::system_error(make_error_code(result));
+		
+		return systemId;
+	}
+	
+	inline SystemId Instance::GetSystemId(FormFactor formFactor)
+	{
+		return GetSystemId(SystemRequest(formFactor));
+	}
+	
 	inline System Instance::GetSystem(SystemId id)
 	{
 		return System(*this, id);
@@ -133,26 +160,17 @@ namespace Xr
 	
 	inline System Instance::GetSystem(const SystemRequest &request, Result &result)
 	{
-		XrSystemId systemId;
-		result = xrGetSystem(mInternal, &(const XrSystemGetInfo &)request, &systemId);
-		
-		return GetSystem(systemId);
+		return GetSystem(GetSystemId(request, result));
 	}
 	
 	inline System Instance::GetSystem(const SystemRequest &request)
 	{
-		Result result;
-		System system = GetSystem(request, result);
-		
-		if (result != XR_SUCCESS)
-			throw std::system_error(make_error_code(result));
-		
-		return system;
+		return GetSystem(GetSystemId(request));
 	}
 	
 	inline System Instance::GetSystem(FormFactor formFactor)
 	{
-		return GetSystem(SystemRequest(formFactor));
+		return GetSystem(GetSystemId(formFactor));
 	}
 	
 	inline Session Instance::CreateSession(const SessionCreateInfo &createInfo)

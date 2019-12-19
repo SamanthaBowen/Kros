@@ -20,6 +20,9 @@ namespace Xr
 			constexpr SystemId(XrSystemId internal);
 			
 			constexpr operator XrSystemId() const;
+			
+			constexpr bool operator ==(SystemId rhs) const;
+			constexpr bool operator !=(SystemId rhs) const;
 		private:
 			XrSystemId mInternal;
 	};
@@ -37,6 +40,16 @@ namespace Xr
 	inline constexpr SystemId::operator XrSystemId() const
 	{
 		return mInternal;
+	}
+	
+	inline constexpr bool SystemId::operator ==(SystemId rhs) const
+	{
+		return mInternal == rhs.mInternal;
+	}
+	
+	inline constexpr bool SystemId::operator !=(SystemId rhs) const
+	{
+		return mInternal != rhs.mInternal;
 	}
 	
 	class System

@@ -158,7 +158,7 @@ namespace Xr
 		return relation;
 	}
 	
-	XrSpace Space::GetInternal() const
+	inline XrSpace Space::GetInternal() const
 	{
 		return mInternal ? *mInternal : XR_NULL_HANDLE;
 	}

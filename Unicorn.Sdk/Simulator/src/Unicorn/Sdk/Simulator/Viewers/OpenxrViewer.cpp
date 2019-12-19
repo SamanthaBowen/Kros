@@ -25,6 +25,7 @@
 #include "detail/Xr/Instance.hpp"
 #include "detail/Xr/OpenglImage.hpp"
 #include "detail/Xr/CompositionLayers/ProjectionCompositionLayer.hpp"
+#include "detail/Xr/Events/EventsLostEvent.hpp"
 #include "detail/Xr/Events/SessionStateChangedEvent.hpp"
 
 using namespace std;
@@ -111,6 +112,8 @@ namespace
 		}
 		
 		RenderTarget = Texture->getBuffer()->getRenderTarget();
+		RenderTarget->setAutoUpdated(false);
+		RenderTarget->removeAllViewports();
 		
 		// Setup Ogre Camera and Viewport
 		{
@@ -297,9 +300,9 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	{
 		switch (ebm)
 		{
-			case Oxr::EnvironmentBlendMode::AlphaBlend:
-				environmentBlendMode = ebm;
-				break;
+			//case Oxr::EnvironmentBlendMode::AlphaBlend:
+			//	environmentBlendMode = ebm;
+			//	break;
 			case Oxr::EnvironmentBlendMode::Opaque:
 				if (environmentBlendMode != Oxr::EnvironmentBlendMode::AlphaBlend)
 					environmentBlendMode = ebm;
@@ -364,6 +367,13 @@ void OpenxrViewer::Update()
 				const Oxr::SessionStateChangedEvent eventSsc(move(*event));
 				
 				mImpl->SessionState = eventSsc.GetState();
+			}
+				break;
+			case XR_TYPE_EVENT_DATA_EVENTS_LOST:
+			{
+				const Oxr::EventsLostEvent eventEl(move(*event));
+				
+				// TODO:
 			}
 				break;
 			case XR_TYPE_EVENT_DATA_BUFFER:

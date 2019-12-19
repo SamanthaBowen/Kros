@@ -2,6 +2,11 @@
 #define Xr_View_hpp
 
 #include <optional>
+#include <boost/qvm/quat.hpp>
+#include <boost/qvm/quat_operations.hpp>
+#include <boost/qvm/vec.hpp>
+#include <boost/units/quantity.hpp>
+#include <boost/units/systems/si/length.hpp>
 #include <openxr/openxr.h>
 
 #include "Fov.hpp"
@@ -93,7 +98,7 @@ namespace Xr
 		if (mIsPositionValid)
 		{
 			return
-				boost::qvm::vec<Unicorn::Xr::Geometry::Length, 3>
+				boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3>
 				{
 					mInternal.pose.position.x * boost::units::si::meters,
 					mInternal.pose.position.y * boost::units::si::meters,

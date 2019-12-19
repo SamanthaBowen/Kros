@@ -1,6 +1,7 @@
 #ifndef Xr_Session_hpp
 #define Xr_Session_hpp
 
+#include <boost/units/systems/si/length.hpp>
 #include <openxr/openxr.h>
 #include <GL/glcorearb.h>
 
@@ -14,9 +15,11 @@
 #include "FrameWaitInfo.hpp"
 #include "FrameBeginInfo.hpp"
 #include "FrameEndInfo.hpp"
+#include "Pose.hpp"
 #include "ViewLocateInfo.hpp"
 #include "View.hpp"
 #include "ViewState.hpp"
+#include "ReferenceSpaceCreateInfo.hpp"
 
 namespace Xr
 {
@@ -45,16 +48,16 @@ namespace Xr
 			
 			~Session();
 			
-			operator XrSession();
+			constexpr operator XrSession() const;
 			
 			Session &operator =(Session &&rhs);
 			
 			std::vector<ReferenceSpaceFrame> GetReferenceSpaceFrames(Result &result);
 			std::vector<ReferenceSpaceFrame> GetReferenceSpaceFrames();
 			
-			Space GetSpace(ReferenceSpaceFrame origin, const Unicorn::Xr::Pose &offset, const void *next, Result &result);
-			Space GetSpace(ReferenceSpaceFrame origin, const Unicorn::Xr::Pose &offset, const void *next);
-			Space GetSpace(ReferenceSpaceFrame origin, const Unicorn::Xr::Pose &offset);
+			Space GetSpace(const ReferenceSpaceCreateInfo &info, Result &result);
+			Space GetSpace(const ReferenceSpaceCreateInfo &info);
+			Space GetSpace(ReferenceSpaceFrame origin, const Pose &offset);
 			Space GetSpace(ReferenceSpaceFrame origin);
 			
 			std::vector<int64_t> GetSwapchainFormats(Result &result);
@@ -78,9 +81,13 @@ namespace Xr
 			void SyncActions(std::initializer_list<ActionSubset> actionSubsets);
 			
 			FrameState WaitFrame(const FrameWaitInfo &info, Result &result);
+			FrameState WaitFrame(Result &result);
+			FrameState WaitFrame(const FrameWaitInfo &info);
 			FrameState WaitFrame();
 			
 			void BeginFrame(const FrameBeginInfo &info, Result &result);
+			void BeginFrame(Result &result);
+			void BeginFrame(const FrameBeginInfo &info);
 			void BeginFrame();
 			
 			void EndFrame(const FrameEndInfo &info, Result &result);
@@ -125,7 +132,7 @@ namespace Xr
 			xrDestroySession(mInternal);
 	}
 	
-	inline Session::operator XrSession()
+	inline constexpr Session::operator XrSession() const
 	{
 		return mInternal;
 	}
@@ -152,29 +159,18 @@ namespace Xr
 		return referenceSpaceFrames;
 	}
 	
-	inline Space Session::GetSpace(ReferenceSpaceFrame origin, const Unicorn::Xr::Pose &offset, const void *next, Result &result)
+	inline Space Session::GetSpace(const ReferenceSpaceCreateInfo &info, Result &result)
 	{
-		XrReferenceSpaceCreateInfo createInfo { XR_TYPE_REFERENCE_SPACE_CREATE_INFO, next, origin };
-		
-		createInfo.poseInReferenceSpace.position.x = X(offset.Position) / boost::units::si::meters;
-		createInfo.poseInReferenceSpace.position.y = Y(offset.Position) / boost::units::si::meters;
-		createInfo.poseInReferenceSpace.position.z = Z(offset.Position) / boost::units::si::meters;
-		
-		createInfo.poseInReferenceSpace.orientation.w = S(offset.Orientation);
-		createInfo.poseInReferenceSpace.orientation.x = X(offset.Orientation);
-		createInfo.poseInReferenceSpace.orientation.y = Y(offset.Orientation);
-		createInfo.poseInReferenceSpace.orientation.z = Z(offset.Orientation);
-		
 		XrSpace space;
-		result = xrCreateReferenceSpace(mInternal, &createInfo, &space);
+		result = xrCreateReferenceSpace(mInternal, &(const XrReferenceSpaceCreateInfo &)(info), &space);
 		
 		return Space(space);
 	}
 	
-	inline Space Session::GetSpace(ReferenceSpaceFrame origin, const Unicorn::Xr::Pose &offset, const void *next)
+	inline Space Session::GetSpace(const ReferenceSpaceCreateInfo &info)
 	{
 		Result result;
-		auto space = GetSpace(origin, offset, next, result);
+		auto space = GetSpace(info, result);
 		
 		if (!result.GetIsSuccess())
 			throw std::system_error(make_error_code(result));
@@ -182,14 +178,14 @@ namespace Xr
 		return space;
 	}
 	
-	inline Space Session::GetSpace(ReferenceSpaceFrame origin, const Unicorn::Xr::Pose &offset)
+	inline Space Session::GetSpace(ReferenceSpaceFrame origin, const Pose &offset)
 	{
-		return GetSpace(origin, offset, nullptr);
+		return GetSpace(ReferenceSpaceCreateInfo(origin, offset));
 	}
 	
 	inline Space Session::GetSpace(ReferenceSpaceFrame origin)
 	{
-		return GetSpace(origin, Unicorn::Xr::Pose());
+		return GetSpace(origin, Pose::Identity);
 	}
 	
 	inline std::vector<int64_t> Session::GetSwapchainFormats(Result &result)
@@ -210,7 +206,10 @@ namespace Xr
 	
 	inline Swapchain Session::CreateSwapchain(const SwapchainCreateInfo &createInfo, Result &result)
 	{
-		return Swapchain(*this, createInfo, result);
+		XrSwapchain swapchain;
+		result = xrCreateSwapchain(mInternal, &(const XrSwapchainCreateInfo &)createInfo, &swapchain);
+		
+		return Swapchain(swapchain);
 	}
 	
 	inline Swapchain Session::CreateSwapchain(const SwapchainCreateInfo &createInfo)
@@ -289,10 +288,15 @@ namespace Xr
 		return state;
 	}
 	
-	inline FrameState Session::WaitFrame()
+	inline FrameState Session::WaitFrame(Result &result)
+	{
+		return WaitFrame(FrameWaitInfo(), result);
+	}
+	
+	inline FrameState Session::WaitFrame(const FrameWaitInfo &info)
 	{
 		Result result;
-		auto state = WaitFrame(FrameWaitInfo(), result);
+		auto state = WaitFrame(info, result);
 		
 		if (!result.GetIsSuccess())
 			throw std::system_error(make_error_code(result));
@@ -300,18 +304,33 @@ namespace Xr
 		return state;
 	}
 	
+	inline FrameState Session::WaitFrame()
+	{
+		return WaitFrame(FrameWaitInfo());
+	}
+	
 	inline void Session::BeginFrame(const FrameBeginInfo &info, Result &result)
 	{
 		result = xrBeginFrame(mInternal, &(const XrFrameBeginInfo &)(info));
 	}
 	
-	inline void Session::BeginFrame()
+	inline void Session::BeginFrame(Result &result)
+	{
+		BeginFrame(FrameBeginInfo(), result);
+	}
+	
+	inline void Session::BeginFrame(const FrameBeginInfo &info)
 	{
 		Result result;
-		BeginFrame(FrameBeginInfo(), result);
+		BeginFrame(info, result);
 		
 		if (!result.GetIsSuccess())
 			throw std::system_error(make_error_code(result));
+	}
+	
+	inline void Session::BeginFrame()
+	{
+		BeginFrame(FrameBeginInfo());
 	}
 	
 	inline void Session::EndFrame(const FrameEndInfo &info, Result &result)

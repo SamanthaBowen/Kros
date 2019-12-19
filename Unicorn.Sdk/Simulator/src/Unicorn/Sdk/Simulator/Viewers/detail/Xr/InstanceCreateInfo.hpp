@@ -37,6 +37,9 @@ namespace Xr
 			
 			void AddEnabledApiLayer(std::string_view apiLayer);
 			void AddEnabledExtension(std::string_view extension);
+			
+			template <typename Itr>
+			void AddEnabledExtensions(Itr &&extensionsBegin, Itr &&extensionsEnd);
 		private:
 			XrInstanceCreateInfo mInternal;
 			std::vector<const char *> mEnabledApiLayers;
@@ -168,6 +171,13 @@ namespace Xr
 		mEnabledExtensions.push_back(str);
 		mInternal.enabledExtensionCount = mEnabledExtensions.size();
 		mInternal.enabledExtensionNames = mEnabledExtensions.data();
+	}
+	
+	template <typename Itr>
+	inline void InstanceCreateInfo::AddEnabledExtensions(Itr &&extensionsBegin, Itr &&extensionsEnd)
+	{
+		for (Itr itr = extensionsBegin; itr != extensionsEnd; ++itr)
+			AddEnabledExtension(*itr);
 	}
 }
 

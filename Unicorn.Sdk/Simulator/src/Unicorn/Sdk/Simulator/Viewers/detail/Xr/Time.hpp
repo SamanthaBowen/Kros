@@ -2,6 +2,7 @@
 #define Xr_Time_hpp
 
 #include <chrono>
+#include <ctime>
 #include <openxr/openxr.h>
 #include <openxr/openxr_platform.h>
 

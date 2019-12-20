@@ -141,6 +141,7 @@ namespace
 			Camera->setProjectionType(Ogre::ProjectionType::PT_PERSPECTIVE);
 			Camera->setNearClipDistance(NearClipDistance);
 			Camera->setAspectRatio(Ogre::Real(Viewport->getActualWidth()) / Ogre::Real(Viewport->getActualHeight()));
+			//Camera->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
 		}
 	}
 }
@@ -341,7 +342,7 @@ namespace
 		
 		const auto fov = view.GetFov();
 		
-		// Flip up and down so that Ogre renders correctly. Similar fix to the one in OpenvrViewer.
+		// TODO: Flip up and down so that Ogre renders correctly, similar fix to the one in OpenvrViewer?
 		camera->setFrustumExtents
 		(
 			NearClipDistance * tan(fov.GetLeft()),

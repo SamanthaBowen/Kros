@@ -27,6 +27,8 @@ namespace
 					// TODO: ...
 					case XR_ERROR_VALIDATION_FAILURE:
 						return "XR_ERROR_VALIDATION_FAILURE";
+					case XR_ERROR_RUNTIME_FAILURE:
+						return "XR_ERROR_RUNTIME_FAILURE";
 					// TODO: ...
 					case XR_ERROR_HANDLE_INVALID:
 						return "XR_ERROR_HANDLE_INVALID";

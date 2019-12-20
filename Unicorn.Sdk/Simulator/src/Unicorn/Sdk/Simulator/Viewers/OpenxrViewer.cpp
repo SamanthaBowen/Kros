@@ -137,10 +137,11 @@ namespace
 			Viewport->setClearEveryFrame(true);
 			Viewport->setBackgroundColour(Ogre::ColourValue::Black);
 			Viewport->setOverlaysEnabled(false);
-
+			
 			Camera->setProjectionType(Ogre::ProjectionType::PT_PERSPECTIVE);
 			Camera->setNearClipDistance(NearClipDistance);
 			Camera->setAspectRatio(Ogre::Real(Viewport->getActualWidth()) / Ogre::Real(Viewport->getActualHeight()));
+			Camera->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
 		}
 	}
 }
@@ -333,7 +334,7 @@ void OpenxrViewer::InitializeOgre()
 
 namespace
 {
-	bool PrepareCamera(Ogre::Camera *camera, const Oxr::View &view)
+	bool PrepareCamera(Ogre::Camera *camera, const Unicorn::Xr::Pose &viewerPose, const Oxr::View &view)
 	{
 		// Projection
 		
@@ -350,14 +351,17 @@ namespace
 			NearClipDistance * tan(fov.GetDown())
 		);
 		
+		const auto mirror = Ogre::Affine3::getScale(1, -1, 1);
+		
 		if (const auto poseOpt = view.GetPose())
 		{
 			// View
 			
 			const auto pose = Unicorn::Xr::Pose(*poseOpt);
 			
-			camera->setPosition(ToOgre(pose.Position));
-			camera->setOrientation(ToOgre(pose.Orientation));
+			//camera->setPosition(ToOgre(pose.Position));
+			//camera->setOrientation(ToOgre(pose.Orientation));
+			camera->setCustomViewMatrix(true, mirror * ToOgreAffine(viewerPose.OffsetBy(pose)).inverse());
 			
 			cout << "\tPose = " << to_string(pose) << endl;
 			
@@ -365,10 +369,11 @@ namespace
 		}
 		else
 		{
-			const auto pose = Unicorn::Xr::Pose();
+			//const auto pose = Unicorn::Xr::Pose();
 			
-			camera->setPosition(ToOgre(pose.Position));
-			camera->setOrientation(ToOgre(pose.Orientation));
+			//camera->setPosition(ToOgre(pose.Position));
+			//camera->setOrientation(ToOgre(pose.Orientation));
+			camera->setCustomViewMatrix(true, mirror * ToOgreAffine(viewerPose).inverse());
 			
 			//return false;
 			return true;
@@ -465,7 +470,7 @@ void OpenxrViewer::Update()
 			{
 				auto &view = views[v];
 				
-				if (PrepareCamera(view.Camera, viewsLocated[v]))
+				if (PrepareCamera(view.Camera, GetPose(), viewsLocated[v]))
 				{
 					// TODO: if (mArCameraSet) mArCameraSet->PrepareForRendering(stereoChannel);
 					

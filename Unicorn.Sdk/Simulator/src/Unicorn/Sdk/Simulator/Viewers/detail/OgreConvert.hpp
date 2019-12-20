@@ -21,6 +21,11 @@ namespace Unicorn::Sdk::Simulator::Viewers::detail
 		return { S(q), X(q), Y(q), Z(q) };
 	}
 	
+	inline Ogre::Affine3 ToOgreAffine(const Xr::Pose &pose)
+	{
+		return Ogre::Affine3(ToOgre(pose.Position), ToOgre(pose.Orientation));
+	}
+	
 	inline Xr::Pose ToXrPose(const Ogre::Vector3 &position, const Ogre::Quaternion &orientation)
 	{
 		auto pose =

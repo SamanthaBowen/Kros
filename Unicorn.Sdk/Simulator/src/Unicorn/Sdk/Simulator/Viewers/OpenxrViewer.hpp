@@ -3,6 +3,8 @@
 
 #include "SimulatorViewer.hpp"
 
+#include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
+
 namespace vr
 {
 	class IVRSystem;
@@ -13,6 +15,11 @@ namespace vr
 
 namespace Unicorn::Sdk::Simulator::Viewers
 {
+	namespace detail
+	{
+		class HandGestureController;
+	}
+	
 	class OpenxrViewer :
 		public SimulatorViewer
 	{
@@ -20,7 +27,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			OpenxrViewer
 			(
 				Ogre::RenderWindow *monoWindow,
-				Xr::Geolocation::Earth *earth
+				Xr::Geolocation::Earth *earth,
+				const std::optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority = std::nullopt
 			);
 			virtual ~OpenxrViewer() override;
 
@@ -31,6 +39,9 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			virtual Duration GetArLatency() override;
 		private:
 			struct Impl;
+			
+			std::unique_ptr<Controllers::RemoteSkeletonController> mSkeletonController;
+			std::unique_ptr<detail::HandGestureController> mHandGestures;
 			
 			std::unique_ptr<Impl> mImpl;
 			

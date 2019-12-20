@@ -261,7 +261,9 @@ int main(int argc, char **argv)
 				viewer =
 					make_shared<OpenxrViewer>
 					(
-						session.GetWindow(), earth
+						session.GetWindow(), earth,
+						// TODO: move(arCameraSet),
+						remoteSkeletonAuthority
 					);
 			}
 			else if (viewerType == "openvr")

@@ -3,9 +3,10 @@
 #include <openxr/openxr.h>
 #include <OgreRenderWindow.h>
 
-#include <boost/units/systems/angle/degrees.hpp>
+#include <Unicorn/Utils/Math/Constants.hpp>
 
 #include <Unicorn/Xr/Light.hpp>
+#include <Unicorn/Xr/Input/SkeletonOverlays/SkeletonOverlay.hpp>
 
 #include <GL/glcorearb.h>
 #include <GL/glx.h>
@@ -22,6 +23,7 @@
 #include <OgreGLTextureCommon.h>
 #include <OgreGL3PlusTexture.h>
 
+#include "detail/HandGestureController.hpp"
 #include "detail/OgreConvert.hpp"
 #include "detail/Xr/ApiLayer.hpp"
 #include "detail/Xr/Instance.hpp"
@@ -36,8 +38,11 @@ using namespace boost::units;
 
 namespace Oxr = ::Xr;
 
+using namespace Unicorn::Utils::Math;
+
 using Unicorn::Xr::Light;
 using namespace Unicorn::Xr::Geolocation;
+using namespace Unicorn::Xr::Input::SkeletonOverlays;
 
 using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::Viewers;
@@ -166,7 +171,8 @@ struct OpenxrViewer::Impl
 OpenxrViewer::OpenxrViewer
 (
 	Ogre::RenderWindow *monoWindow,
-	Earth *earth
+	Earth *earth,
+	const optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority
 ) :
 	SimulatorViewer("OpenXR Simulator Viewer", earth),
 	mImpl(make_unique<Impl>())
@@ -175,6 +181,19 @@ OpenxrViewer::OpenxrViewer
 	
 	InitializeOpenxr(monoWindow);
 	InitializeOgre();
+	
+	if (remoteSkeletonAuthority)
+		mSkeletonController = CreateSkeletonController(*remoteSkeletonAuthority);
+
+	if (mSkeletonController)
+	{
+		constexpr auto zeroLength = Pose::Length::from_value(0);
+		
+		mSkeletonController->SetOrigin(GetSpace().OffsetBy(Pose(zeroLength, zeroLength, zeroLength, rotx_quat(-quarter_tau) * roty_quat(half_tau))));
+		//mSkeletonController->SetOrigin(GetSpace().OffsetBy(Pose(0.0*m, 0.0*m, -0.5*Human::ThumbTipReach::cRoughAvg, rotx_quat(-quarter_tau) * roty_quat(half_tau))));
+		AddChild(make_unique<SkeletonOverlay>(&mSkeletonController->GetSkeleton()));
+		mHandGestures = make_unique<HandGestureController>(this, &mSkeletonController->GetSkeleton());
+	}
 }
 
 OpenxrViewer::~OpenxrViewer()
@@ -464,7 +483,8 @@ void OpenxrViewer::Update()
 			
 			// TODO: if (mArCameraSet) mArCameraSet->Update();
 			
-			// TODO: if (mSkeletonController) mSkeletonController->Update();
+			if (mSkeletonController)
+				mSkeletonController->Update();
 			
 			for (size_t v = 0; v < views.size(); ++v)
 			{

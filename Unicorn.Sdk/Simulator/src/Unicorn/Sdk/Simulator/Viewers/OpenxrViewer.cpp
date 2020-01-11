@@ -535,6 +535,9 @@ void OpenxrViewer::Update()
 		else
 			mImpl->Session.EndFrame(predictedDisplayTime, mImpl->EnvironmentBlendMode, vector<unique_ptr<Oxr::CompositionLayer>>());
 	}
+	
+	if (mHandGestures)
+		mHandGestures->InjectInto(GetRoot());
 }
 
 double OpenxrViewer::GetAverageFps()

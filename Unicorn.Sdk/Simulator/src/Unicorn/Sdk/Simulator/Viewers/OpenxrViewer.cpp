@@ -436,6 +436,12 @@ void OpenxrViewer::Update()
 		}
 	}
 	
+	if (mImpl->SessionState == Oxr::SessionState::Stopping)
+		mImpl->Session.End();
+	
+	if (!mImpl->SessionState.GetIsRunning())
+		return;
+	
 	if (mImpl->SessionState.GetIsFocused())
 	{
 		// TODO: Use Action Subsets

@@ -8,10 +8,13 @@ namespace Xr
 	class SessionState
 	{
 		public:
+			static constexpr XrSessionState Stopping = XR_SESSION_STATE_STOPPING;
+			
 			constexpr SessionState(XrSessionState other);
 			
 			constexpr operator XrSessionState() const;
 			
+			constexpr bool GetIsRunning() const;
 			constexpr bool GetIsSynchronized() const;
 			constexpr bool GetIsVisible() const;
 			constexpr bool GetIsFocused() const;
@@ -27,6 +30,28 @@ namespace Xr
 	inline constexpr SessionState::operator XrSessionState() const
 	{
 		return mInternal;
+	}
+	
+	inline constexpr bool SessionState::GetIsRunning() const
+	{
+		switch (mInternal)
+		{
+			case XR_SESSION_STATE_UNKNOWN:
+				return false;
+			case XR_SESSION_STATE_IDLE:
+			case XR_SESSION_STATE_READY:
+				return false;
+			case XR_SESSION_STATE_SYNCHRONIZED:
+			case XR_SESSION_STATE_VISIBLE:
+			case XR_SESSION_STATE_FOCUSED:
+				return true;
+			case XR_SESSION_STATE_STOPPING:
+			case XR_SESSION_STATE_LOSS_PENDING:
+			case XR_SESSION_STATE_EXITING:
+				return false;
+			case XR_SESSION_STATE_MAX_ENUM:
+				return false;
+		}
 	}
 	
 	inline constexpr bool SessionState::GetIsSynchronized() const

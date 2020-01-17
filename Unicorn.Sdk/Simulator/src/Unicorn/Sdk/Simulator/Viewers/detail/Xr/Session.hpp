@@ -76,6 +76,9 @@ namespace Xr
 			void End(Result &result);
 			void End();
 			
+			void RequestExit(Result &result);
+			void RequestExit();
+			
 			void SyncActions(const ActionsSyncInfo &info, Result &result);
 			void SyncActions(const ActionsSyncInfo &info);
 			void SyncActions(std::initializer_list<ActionSubset> actionSubsets);
@@ -256,6 +259,20 @@ namespace Xr
 	{
 		Result result;
 		End(result);
+		
+		if (!result.GetIsSuccess())
+			throw std::system_error(make_error_code(result));
+	}
+	
+	inline void Session::RequestExit(Result &result)
+	{
+		result = xrRequestExitSession(mInternal);
+	}
+	
+	inline void Session::RequestExit()
+	{
+		Result result;
+		RequestExit(result);
 		
 		if (!result.GetIsSuccess())
 			throw std::system_error(make_error_code(result));

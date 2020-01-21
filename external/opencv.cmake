@@ -13,6 +13,7 @@ ExternalProject_Add(
 	CMAKE_GENERATOR ${CMAKE_GENERATOR}
 	CMAKE_ARGS "-DCMAKE_TOOLCHAIN_FILE=${UNICORN_CMAKE_TOOLCHAIN_FILE}"
 	CMAKE_ARGS "-DCMAKE_INSTALL_PREFIX=${CMAKE_SOURCE_DIR}/external/opencv/install"
+	CMAKE_ARGS "-DCMAKE_EXE_LINKER_FLAGS=-lcblas"
 	CMAKE_CACHE_ARGS "-DBUILD_EXAMPLES:BOOL=ON"
 	CMAKE_CACHE_ARGS "-DWITH_OPENGL:BOOL=ON"
 	CMAKE_CACHE_ARGS "-DWITH_VULKAN:BOOL=ON"
@@ -23,6 +24,7 @@ ExternalProject_Add(
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_core.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_calib3d.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_flann.so"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_highgui.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_imgcodecs.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_imgproc.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_videoio.so"
@@ -43,6 +45,10 @@ set_property(TARGET opencv_calib3d PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_
 add_library(opencv_flann SHARED IMPORTED)
 add_dependencies(opencv_flann Project_opencv)
 set_property(TARGET opencv_flann PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_flann.so")
+
+add_library(opencv_highgui SHARED IMPORTED)
+add_dependencies(opencv_highgui Project_opencv)
+set_property(TARGET opencv_highgui PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_highgui.so")
 
 add_library(opencv_imgcodecs SHARED IMPORTED)
 add_dependencies(opencv_imgcodecs Project_opencv)

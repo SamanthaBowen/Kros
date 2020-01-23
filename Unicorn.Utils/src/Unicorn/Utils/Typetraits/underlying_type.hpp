@@ -3,7 +3,7 @@
 
 #include <type_traits>
 
-namespace Unicorn::Utils::Typetraits
+namespace Unicorn::Utils
 {
 	/*!
 		\brief Similar to std::underlying_type, but gives back T if T is not an enum.

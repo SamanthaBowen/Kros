@@ -1,0 +1,124 @@
+#ifndef Unicorn_Utils_Pointers_fake_ptr_hpp
+#define Unicorn_Utils_Pointers_fake_ptr_hpp
+
+#include <memory>
+
+namespace Unicorn::Utils
+{
+	template <typename T>
+	class fake_ptr
+	{
+		public:
+			using value_type = T;
+
+			fake_ptr(const fake_ptr<T> &other);
+			fake_ptr(fake_ptr<T> &&other);
+
+			explicit fake_ptr(const T &value);
+			explicit fake_ptr(T &&value);
+
+			explicit operator bool() const noexcept;
+
+			fake_ptr &operator =(const fake_ptr<T> &rhs);
+			fake_ptr &operator =(fake_ptr<T> &&rhs);
+
+			bool operator==(const fake_ptr<T> &rhs) const;
+			bool operator!=(const fake_ptr<T> &rhs) const;
+
+			const T &operator *() const&;
+			T &operator *() &;
+			T &&operator *() &&;
+			const T *operator ->() const;
+			T *operator ->();
+		private:
+			T mValue;
+	};
+
+	template <typename T>
+	inline fake_ptr<T>::fake_ptr(const fake_ptr<T> &other) :
+		mValue(other.mValue)
+	{
+	}
+
+	template <typename T>
+	inline fake_ptr<T>::fake_ptr(fake_ptr<T> &&other) :
+		mValue(std::move(other.mValue))
+	{
+	}
+
+	template <typename T>
+	inline fake_ptr<T>::fake_ptr(const T &other) :
+		mValue(other)
+	{
+	}
+
+	template <typename T>
+	inline fake_ptr<T>::fake_ptr(T &&other) :
+		mValue(std::move(other))
+	{
+	}
+
+	template <typename T>
+	inline fake_ptr<T>::operator bool() const noexcept
+	{
+		return true;
+	}
+
+	template <typename T>
+	inline fake_ptr<T> &fake_ptr<T>::operator =(const fake_ptr<T> &rhs)
+	{
+		mValue = rhs.mValue;
+		return *this;
+	}
+
+	template <typename T>
+	inline fake_ptr<T> &fake_ptr<T>::operator =(fake_ptr<T> &&rhs)
+	{
+		mValue = std::move(rhs.mValue);
+		return *this;
+	}
+
+	template <typename T>
+	inline bool fake_ptr<T>::operator ==(const fake_ptr &rhs) const
+	{
+		return mValue == rhs.mValue;
+	}
+
+	template <typename T>
+	inline bool fake_ptr<T>::operator !=(const fake_ptr &rhs) const
+	{
+		return mValue != rhs.mValue;
+	}
+
+	template <typename T>
+	inline const T &fake_ptr<T>::operator *() const&
+	{
+		return mValue;
+	}
+
+	template <typename T>
+	inline T &fake_ptr<T>::operator *() &
+	{
+		return mValue;
+	}
+
+	template <typename T>
+	inline T &&fake_ptr<T>::operator *() &&
+	{
+		return std::move(mValue);
+	}
+
+	template <typename T>
+	inline const T *fake_ptr<T>::operator ->() const
+	{
+		return &mValue;
+	}
+
+	template <typename T>
+	inline T *fake_ptr<T>::operator ->()
+	{
+		return &mValue;
+	}
+}
+
+#endif

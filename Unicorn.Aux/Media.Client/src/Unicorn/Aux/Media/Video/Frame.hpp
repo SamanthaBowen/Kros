@@ -28,12 +28,13 @@ namespace Unicorn::Aux::Media::Video
 			virtual Message *clone() && override;
 
 			const Utils::poly_flyweight<Format> &GetFormat() const;
-			// TODO: Map from Stereoscopic (and Free Viewpoint?) Channel to Image (e.g. Mono Image, Stereo Left Image)
-			Image &GetImage();
-			const Image &GetImage() const;
+			Image &GetImage(StereoChannel channel);
+			const Image &GetImage(StereoChannel channel) const;
+
+			const Image &GetMonoCenterImage() const;
 		private:
 			Utils::poly_flyweight<Format> mFormat;
-			Image mImage;
+			std::vector<Image> mImages;
 
 			virtual Utils::poly_flyweight<MessageFormat> GetFormatImpl() const override final;
 	};
@@ -57,15 +58,10 @@ namespace Unicorn::Aux::Media::Video
 	{
 		return GetFormat();
 	}
-
-	inline Image &Frame::GetImage()
+	
+	inline const Image &Frame::GetMonoCenterImage() const
 	{
-		return mImage;
-	}
-
-	inline const Image &Frame::GetImage() const
-	{
-		return mImage;
+		return GetImage(StereoChannel::Center);
 	}
 }
 

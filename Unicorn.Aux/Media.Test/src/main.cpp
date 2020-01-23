@@ -101,7 +101,7 @@ int main()
 		else if (const auto frame = dynamic_cast<const Video::Frame *>(&*message))
 		{
 			const auto resolution = frame->GetFormat().get().GetImageFormat().GetResolution();
-			const auto &plane = frame->GetImage().GetPlane(0);
+			const auto &plane = frame->GetMonoCenterImage().GetPlane(0);
 			Mat mat(Y(resolution), X(resolution), CV_8UC3);
 
 			const auto planeData = (const uint8_t *)(plane.Buffer.data());

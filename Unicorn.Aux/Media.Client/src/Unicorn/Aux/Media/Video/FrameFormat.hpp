@@ -8,6 +8,7 @@
 
 #include "Unicorn/Aux/Media/MessageFormat.hpp"
 #include "ImageFormat.hpp"
+#include "StereoFormat.hpp"
 
 namespace Unicorn::Aux::Media::Video
 {
@@ -30,14 +31,17 @@ namespace Unicorn::Aux::Media::Video
 				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
 			);
 
+			FrameFormat(StereoFormat stereoFormat, const ImageFormat &imageFormat);
 			FrameFormat(const ImageFormat &imageFormat);
 
 			virtual bool equals(const MessageFormat &other) const override;
 			virtual size_t hash_code() const override;
 			virtual MessageFormat *clone() const& override;
 
+			StereoFormat GetStereoFormat() const;
 			const ImageFormat &GetImageFormat() const;
 		private:
+			StereoFormat mStereoFormat;
 			boost::flyweight<ImageFormat> mImageFormat;
 	};
 }
@@ -46,15 +50,25 @@ namespace Unicorn::Aux::Media::Video
 
 namespace Unicorn::Aux::Media::Video
 {
-	inline FrameFormat::FrameFormat(const ImageFormat &imageFormat) :
+	inline FrameFormat::FrameFormat(StereoFormat stereoFormat, const ImageFormat &imageFormat) :
+		mStereoFormat(stereoFormat),
 		mImageFormat(imageFormat)
+	{
+	}
+	
+	inline FrameFormat::FrameFormat(const ImageFormat &imageFormat) :
+		FrameFormat(StereoFormat::Mono, imageFormat)
 	{
 	}
 
 	inline bool FrameFormat::equals(const MessageFormat &other) const
 	{
 		if (const auto otherF = dynamic_cast<const FrameFormat *>(&other))
-			return mImageFormat == otherF->mImageFormat;
+		{
+			return
+				mStereoFormat == otherF->mStereoFormat and
+				mImageFormat == otherF->mImageFormat;
+		}
 		else
 			return false;
 	}
@@ -65,6 +79,7 @@ namespace Unicorn::Aux::Media::Video
 			Utils::combined_hash
 			(
 				std::type_index(typeid(FrameFormat)),
+				mStereoFormat,
 				mImageFormat
 			);
 	}
@@ -72,6 +87,11 @@ namespace Unicorn::Aux::Media::Video
 	inline MessageFormat *FrameFormat::clone() const&
 	{
 		return new FrameFormat(*this);
+	}
+
+	inline StereoFormat FrameFormat::GetStereoFormat() const
+	{
+		return mStereoFormat;
 	}
 
 	inline const ImageFormat &FrameFormat::GetImageFormat() const

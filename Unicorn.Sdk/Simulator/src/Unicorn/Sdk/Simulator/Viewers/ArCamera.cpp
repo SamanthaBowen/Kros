@@ -365,7 +365,7 @@ bool ArCamera::Grab()
 
 		if (auto frame = dynamic_cast<Frame *>(&*message))
 		{
-			const auto &plane = frame->GetImage().GetPlane(0);
+			const auto &plane = frame->GetMonoCenterImage().GetPlane(0);
 
 			if (frame->GetFormat().get().GetImageFormat().GetResolution() != mFrameRawSize)
 				throw runtime_error("Frame resolution does not match expectation.");

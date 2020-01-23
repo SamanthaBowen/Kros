@@ -24,7 +24,8 @@ poly_flyweight<StreamFormat> OpencvCodec::GetConvertedFormat(const poly_flyweigh
 
 poly_flyweight<Frame::Format> OpencvCodec::GetConvertedFormat(const poly_flyweight<Frame::Format> &inputFormat) const
 {
-	const auto &inputImageFormat = inputFormat.get().GetImageFormat();
+	const auto &inputFrameFormat = inputFormat.get();
+	const auto &inputImageFormat = inputFrameFormat.GetImageFormat();
 
 	if
 	(
@@ -33,11 +34,15 @@ poly_flyweight<Frame::Format> OpencvCodec::GetConvertedFormat(const poly_flyweig
 	)
 	{
 		return
-			Video::Frame::Format::GetRgbFormat
+			Video::Frame::Format
 			(
-				RgbImageEncoding::B8G8R8,
-				inputImageFormat.GetResolution(),
-				inputImageFormat.GetColorspace()
+				inputFrameFormat.GetStereoFormat(),
+				Video::ImageFormat::GetRgbFormat
+				(
+					RgbImageEncoding::B8G8R8,
+					inputImageFormat.GetResolution(),
+					inputImageFormat.GetColorspace()
+				)
 			);
 	}
 	else
@@ -46,13 +51,16 @@ poly_flyweight<Frame::Format> OpencvCodec::GetConvertedFormat(const poly_flyweig
 
 void OpencvCodec::ConvertImpl(const Frame &in, Frame &out)
 {
-	const auto &inPlane = in.GetImage().GetPlane(0);
-	const auto outResolution = out.GetFormat().get().GetImageFormat().GetResolution();
-	const size_t outDataSize = 3 * X(outResolution)*Y(outResolution);
-	auto &outPlaneBuffer = out.GetImage().GetPlane(0).Buffer;
+	for (const auto stereoChannel : in.GetFormat().get().GetStereoFormat().GetChannels())
+	{
+		const auto &inPlane = in.GetImage(stereoChannel).GetPlane(0);
+		const auto outResolution = out.GetFormat().get().GetImageFormat().GetResolution();
+		const size_t outDataSize = 3 * X(outResolution)*Y(outResolution);
+		auto &outPlaneBuffer = out.GetImage(stereoChannel).GetPlane(0).Buffer;
 
-	outPlaneBuffer = mBufferPool.Allocate(outDataSize);
+		outPlaneBuffer = mBufferPool.Allocate(outDataSize);
 
-	Mat mat(Y(outResolution), X(outResolution), CV_8UC3, (uint8_t *)(outPlaneBuffer.data()), Mat::AUTO_STEP);
-	imdecode(_InputArray((const uint8_t *)(inPlane.Buffer.data()), inPlane.Buffer.size()), ImreadModes::IMREAD_COLOR, &mat);
+		Mat mat(Y(outResolution), X(outResolution), CV_8UC3, (uint8_t *)(outPlaneBuffer.data()), Mat::AUTO_STEP);
+		imdecode(_InputArray((const uint8_t *)(inPlane.Buffer.data()), inPlane.Buffer.size()), ImreadModes::IMREAD_COLOR, &mat);
+	}
 }

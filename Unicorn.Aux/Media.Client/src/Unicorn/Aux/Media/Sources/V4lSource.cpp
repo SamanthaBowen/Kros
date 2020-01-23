@@ -1114,7 +1114,7 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream, promise<void> o
 
 			Frame frame(frameFormat);
 
-			auto &planeBuffer = frame.GetImage().GetPlane(0).Buffer;
+			auto &planeBuffer = frame.GetImage(StereoChannel::Center).GetPlane(0).Buffer;
 			planeBuffer = planeBufferPool.Allocate(bufferV4l.bytesused);
 			copy(memory.Data, memory.Data + bufferV4l.bytesused, planeBuffer.data());
 

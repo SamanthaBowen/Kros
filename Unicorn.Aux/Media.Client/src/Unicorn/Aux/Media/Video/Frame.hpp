@@ -6,6 +6,7 @@
 
 #include "Unicorn/Aux/Media/Message.hpp"
 #include "Image.hpp"
+#include "Subimage.hpp"
 #include "FrameFormat.hpp"
 
 namespace Unicorn::Aux::Media::Video
@@ -28,10 +29,14 @@ namespace Unicorn::Aux::Media::Video
 			virtual Message *clone() && override;
 
 			const Utils::poly_flyweight<Format> &GetFormat() const;
-			Image &GetImage(StereoChannel channel);
-			const Image &GetImage(StereoChannel channel) const;
+			
+			Utils::array_proxy<Image> GetImages();
+			Utils::array_view<Image> GetImages() const;
+			Image &GetImage(size_t index);
+			const Image &GetImage(size_t index) const;
 
-			const Image &GetMonoCenterImage() const;
+			Subimage GetSubimage(StereoChannel channel);
+			ConstSubimage GetSubimage(StereoChannel channel) const;
 		private:
 			Utils::poly_flyweight<Format> mFormat;
 			std::vector<Image> mImages;
@@ -59,9 +64,24 @@ namespace Unicorn::Aux::Media::Video
 		return GetFormat();
 	}
 	
-	inline const Image &Frame::GetMonoCenterImage() const
+	inline Utils::array_proxy<Image> Frame::GetImages()
 	{
-		return GetImage(StereoChannel::Center);
+		return Utils::array_proxy<Image>(mImages.data(), mImages.size());
+	}
+
+	inline Utils::array_view<Image> Frame::GetImages() const
+	{
+		return Utils::array_view<Image>(mImages.data(), mImages.size());
+	}
+
+	inline Image &Frame::GetImage(size_t index)
+	{
+		return mImages.at(index);
+	}
+
+	inline const Image &Frame::GetImage(size_t index) const
+	{
+		return mImages.at(index);
 	}
 }
 

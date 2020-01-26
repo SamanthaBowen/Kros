@@ -49,14 +49,16 @@ poly_flyweight<Frame::Format> OpencvCodec::GetConvertedFormat(const poly_flyweig
 		throw invalid_argument("Input message format not supported by this codec.");
 }
 
-void OpencvCodec::ConvertImpl(const Frame &in, Frame &out)
+void OpencvCodec::ConvertImpl(Frame &&in, Frame &out)
 {
-	for (const auto stereoChannel : in.GetFormat().get().GetStereoFormat().GetChannels())
+	const auto imageCount = in.GetImages().size();
+
+	for (size_t imageIndex = 0; imageIndex < imageCount; ++imageIndex)
 	{
-		const auto &inPlane = in.GetImage(stereoChannel).GetPlane(0);
+		const auto &inPlane = in.GetImage(imageIndex).GetPlane(0);
 		const auto outResolution = out.GetFormat().get().GetImageFormat().GetResolution();
 		const size_t outDataSize = 3 * X(outResolution)*Y(outResolution);
-		auto &outPlaneBuffer = out.GetImage(stereoChannel).GetPlane(0).Buffer;
+		auto &outPlaneBuffer = out.GetImage(imageIndex).GetPlane(0).Buffer;
 
 		outPlaneBuffer = mBufferPool.Allocate(outDataSize);
 

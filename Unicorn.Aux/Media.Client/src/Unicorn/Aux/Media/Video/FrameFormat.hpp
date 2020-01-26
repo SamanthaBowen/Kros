@@ -57,7 +57,7 @@ namespace Unicorn::Aux::Media::Video
 	}
 	
 	inline FrameFormat::FrameFormat(const ImageFormat &imageFormat) :
-		FrameFormat(StereoFormat::Mono, imageFormat)
+		FrameFormat(StereoFormat::GetMonoFormat(imageFormat.GetResolution()), imageFormat)
 	{
 	}
 

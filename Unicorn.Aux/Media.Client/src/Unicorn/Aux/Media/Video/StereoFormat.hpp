@@ -1,52 +1,76 @@
 #ifndef Unicorn_Aux_Media_Video_StereoFormat_hpp
 #define Unicorn_Aux_Media_Video_StereoFormat_hpp
 
+#include <map>
 #include <Unicorn/Utils/enum_set.hpp>
+#include <Unicorn/Utils/Hash/hash.hpp>
 
 #include "StereoChannel.hpp"
+#include "StereoEncoding.hpp"
+#include "ImageStereoFormat.hpp"
 
 namespace Unicorn::Aux::Media::Video
 {
 	class StereoFormat
 	{
 		public:
-			static const StereoFormat Mono;
-			static const StereoFormat Stereo;
+			static StereoFormat GetMonoFormat(const boost::qvm::vec<uint32_t, 2> &resolution);
+			static StereoFormat GetStereoMultiimageFormat(const boost::qvm::vec<uint32_t, 2> &perEyeResolution);
 
-			StereoFormat(Utils::enum_set<StereoChannel> channels);
+			StereoFormat(std::vector<ImageStereoFormat> imageFormats);
+			StereoFormat(const boost::qvm::vec<uint32_t, 2> &imageResolution, StereoEncoding encoding);
 
-			constexpr bool operator ==(const StereoFormat &rhs) const;
-			constexpr bool operator !=(const StereoFormat &rhs) const;
-			constexpr size_t hash_code() const;
+			bool operator ==(const StereoFormat &rhs) const;
+			bool operator !=(const StereoFormat &rhs) const;
+			size_t hash_code() const;
 
-			constexpr const Utils::enum_set<StereoChannel> &GetChannels() const;
+			constexpr size_t GetImageCount() const;
+			Utils::enum_set<StereoChannel> GetChannels() const;
+			constexpr size_t GetImageIndex(StereoChannel channel) const;
+			constexpr const ImageSlice &GetImageSlice(StereoChannel channel) const;
 		private:
-			Utils::enum_set<StereoChannel> mChannels;
+			std::vector<ImageStereoFormat> mImageFormats;
+			std::map<StereoChannel, size_t> mImageIndexByChannel;
 	};
 
-	inline StereoFormat::StereoFormat(Utils::enum_set<StereoChannel> channels) :
-		mChannels(channels)
+	inline bool StereoFormat::operator ==(const StereoFormat &rhs) const
 	{
+		return std::equal(mImageFormats.begin(), mImageFormats.end(), rhs.mImageFormats.begin(), rhs.mImageFormats.end());
 	}
 
-	inline constexpr bool StereoFormat::operator ==(const StereoFormat &rhs) const
+	inline bool StereoFormat::operator !=(const StereoFormat &rhs) const
 	{
-		return mChannels == rhs.mChannels;
+		return !std::equal(mImageFormats.begin(), mImageFormats.end(), rhs.mImageFormats.begin(), rhs.mImageFormats.end());
 	}
 
-	inline constexpr bool StereoFormat::operator !=(const StereoFormat &rhs) const
+	inline size_t StereoFormat::hash_code() const
 	{
-		return mChannels != rhs.mChannels;
+		return Utils::collection_hash(mImageFormats);
 	}
 
-	inline constexpr size_t StereoFormat::hash_code() const
+	inline constexpr size_t StereoFormat::GetImageCount() const
 	{
-		return mChannels.hash_code();
+		return mImageFormats.size();
 	}
 
-	inline constexpr const Utils::enum_set<StereoChannel> &StereoFormat::GetChannels() const
+	inline Utils::enum_set<StereoChannel> StereoFormat::GetChannels() const
 	{
-		return mChannels;
+		Utils::enum_set<StereoChannel> channels;
+
+		for (auto channelImageIndexPair : mImageIndexByChannel)
+			channels.insert(channelImageIndexPair.first);
+
+		return channels;
+	}
+	
+	inline constexpr size_t StereoFormat::GetImageIndex(StereoChannel channel) const
+	{
+		return mImageIndexByChannel.at(channel);
+	}
+
+	inline constexpr const ImageSlice &StereoFormat::GetImageSlice(StereoChannel channel) const
+	{
+		return mImageFormats.at(GetImageIndex(channel)).GetSlice(channel);
 	}
 }
 
@@ -55,7 +79,7 @@ namespace std
 	template <>
 	struct hash<Unicorn::Aux::Media::Video::StereoFormat>
 	{
-		constexpr size_t operator ()(const Unicorn::Aux::Media::Video::StereoFormat & obj)
+		inline size_t operator ()(const Unicorn::Aux::Media::Video::StereoFormat & obj)
 		{
 			return obj.hash_code();
 		}

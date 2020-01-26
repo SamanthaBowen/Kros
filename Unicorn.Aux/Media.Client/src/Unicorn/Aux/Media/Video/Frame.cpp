@@ -17,16 +17,16 @@ Frame::Frame(const poly_flyweight<Format> &format) :
 		mImages.emplace_back(imageFormat);
 }
 
-Image &Frame::GetImage(StereoChannel channel)
+Subimage Frame::GetSubimage(StereoChannel channel)
 {
-	const auto &stereoChannels = mFormat.get().GetStereoFormat().GetChannels();
-
-	return mImages.at(distance(stereoChannels.begin(), stereoChannels.find(channel)));
+	const auto &stereoFormat = mFormat.get().GetStereoFormat();
+	
+	return MakeSubimage(mImages[stereoFormat.GetImageIndex(channel)], stereoFormat.GetImageSlice(channel));
 }
 
-const Image &Frame::GetImage(StereoChannel channel) const
+ConstSubimage Frame::GetSubimage(StereoChannel channel) const
 {
-	const auto &stereoChannels = mFormat.get().GetStereoFormat().GetChannels();
-
-	return mImages.at(distance(stereoChannels.begin(), stereoChannels.find(channel)));
+	const auto &stereoFormat = mFormat.get().GetStereoFormat();
+	
+	return MakeSubimage(mImages[stereoFormat.GetImageIndex(channel)], stereoFormat.GetImageSlice(channel));
 }

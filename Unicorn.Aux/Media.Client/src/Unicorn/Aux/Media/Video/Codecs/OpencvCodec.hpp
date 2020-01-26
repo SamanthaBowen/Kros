@@ -26,7 +26,7 @@ namespace Unicorn::Aux::Media::Video::Codecs
 				const Utils::poly_flyweight<Frame::Format> &inputFormat
 			) const override final;
 		protected:
-			virtual void ConvertImpl(const Frame &in, Frame &out) override final;
+			virtual void ConvertImpl(Frame &&in, Frame &out) override final;
 		private:
 			BufferPool mBufferPool;
 	};

@@ -481,6 +481,7 @@ void OpenxrViewer::Update()
 			
 			if (const auto &stageSpace = mImpl->StageSpace)
 			{
+				// TODO: Locate relative to Viewer, not Stage.
 				const auto viewerPose = mImpl->ViewSpace.Locate(*stageSpace, predictedDisplayTime).GetPose();
 				
 				if (viewerPose)

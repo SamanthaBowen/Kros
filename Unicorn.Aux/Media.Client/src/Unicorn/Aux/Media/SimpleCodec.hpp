@@ -29,7 +29,7 @@ namespace Unicorn::Aux::Media
 				const Utils::poly_flyweight<typename TInputMessage::Format> &inputFormat
 			) const = 0;
 		protected:
-			virtual void ConvertImpl(const TInputMessage &in, TOutputMessage &out) = 0;
+			virtual void ConvertImpl(TInputMessage &&in, TOutputMessage &out) = 0;
 		private:
 			std::atomic_bool mContinueStreaming;
 			std::thread mThread;
@@ -76,13 +76,13 @@ namespace Unicorn::Aux::Media
 	template <typename TInputMessage, typename TOutputMessage>
 	void SimpleCodec<TInputMessage, TOutputMessage>::Consume(Utils::poly_any<Message> in, OutStream &output)
 	{
-		if (const auto inConvertable = dynamic_cast<const TInputMessage *>(&*in))
+		if (auto inConvertable = dynamic_cast<TInputMessage *>(&*in))
 		{
 			TOutputMessage out(GetConvertedFormat(inConvertable->GetFormat()));
 
 			out.SetMediaTimestampInfo(inConvertable->GetMediaTimestampInfo());
 			out.SetTargetOutputTimestamp(inConvertable->GetTargetOutputTimestamp());
-			ConvertImpl(*inConvertable, out);
+			ConvertImpl(std::move(*inConvertable), out);
 
 			output.Write(std::move(out));
 		}

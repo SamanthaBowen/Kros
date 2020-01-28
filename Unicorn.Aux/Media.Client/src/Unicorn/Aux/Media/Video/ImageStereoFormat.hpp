@@ -5,9 +5,9 @@
 #include <vector>
 #include <boost/qvm/vec.hpp>
 #include <Unicorn/Utils/enum_set.hpp>
+#include <Unicorn/Utils/Slicing/slice.hpp>
 
 #include "StereoChannel.hpp"
-#include "ImageSlice.hpp"
 #include "ImageStereoEncoding.hpp"
 
 namespace Unicorn::Aux::Media::Video
@@ -18,7 +18,7 @@ namespace Unicorn::Aux::Media::Video
 			static ImageStereoFormat GetMonoFormat(const boost::qvm::vec<uint32_t, 2> &resolution);
 			static ImageStereoFormat GetSingleChannelFormat(StereoChannel channel, const boost::qvm::vec<uint32_t, 2> &resolution);
 
-			ImageStereoFormat(const std::map<StereoChannel, ImageSlice> &slicesByChannel);
+			ImageStereoFormat(const std::map<StereoChannel, Utils::slice> &pixelSlicesByChannel);
 			ImageStereoFormat(const boost::qvm::vec<uint32_t, 2> &imageResolution, ImageStereoEncoding encoding);
 
 			constexpr bool operator ==(const ImageStereoFormat &rhs) const;
@@ -26,12 +26,12 @@ namespace Unicorn::Aux::Media::Video
 			size_t hash_code() const;
 			
 			const Utils::enum_set<StereoChannel> &GetChannels() const;
-			const ImageSlice &GetSlice(StereoChannel channel) const;
+			const Utils::slice &GetPixelSlice(StereoChannel channel) const;
 		private:
 			Utils::enum_set<StereoChannel> mChannels;
-			std::vector<ImageSlice> mSlices;
+			std::vector<Utils::slice> mSlices;
 			
-			void AddSlice(StereoChannel channel, const ImageSlice &slice);
+			void AddSlice(StereoChannel channel, const Utils::slice &slice);
 	};
 
 	inline ImageStereoFormat ImageStereoFormat::GetMonoFormat(const boost::qvm::vec<uint32_t, 2> &resolution)
@@ -68,7 +68,7 @@ namespace Unicorn::Aux::Media::Video
 		return mChannels;
 	}
 
-	inline const ImageSlice &ImageStereoFormat::GetSlice(StereoChannel channel) const
+	inline const Utils::slice &ImageStereoFormat::GetPixelSlice(StereoChannel channel) const
 	{
 		const auto index = std::distance(mChannels.begin(), mChannels.find(channel));
 

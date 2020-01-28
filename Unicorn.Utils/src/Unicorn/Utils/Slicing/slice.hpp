@@ -1,0 +1,189 @@
+#ifndef Unicorn_Utils_Slicing_slice_hpp
+#define Unicorn_Utils_Slicing_slice_hpp
+
+#include <limits>
+
+#include "Unicorn/Utils/array_proxy.hpp"
+#include "Unicorn/Utils/Hash/hash.hpp"
+
+namespace Unicorn::Utils
+{
+	template <typename T>
+	class sliced_array_proxy;
+
+	class slice
+	{
+		public:
+			constexpr slice(size_t begin);
+			constexpr slice(size_t begin, size_t end);
+			constexpr slice(size_t begin, size_t end, size_t stride);
+			constexpr slice(size_t begin, size_t end, size_t stride, size_t segment);
+
+			size_t hash_code() const;
+
+			template <typename T>
+			constexpr sliced_array_proxy<T> operator()(array_proxy<T> a) const;
+
+			constexpr bool operator ==(const slice &rhs) const;
+			constexpr bool operator !=(const slice &rhs) const;
+			constexpr slice operator *(size_t rhs) const;
+
+			constexpr size_t begin() const;
+			constexpr size_t end() const;
+			constexpr size_t stride() const;
+			constexpr size_t segment() const;
+			constexpr bool is_contiguous() const;
+
+			template <typename T>
+			constexpr size_t begin(T *ptr) const;
+
+			template <typename T>
+			constexpr size_t end(T *ptr) const;
+		private:
+			static constexpr size_t UnboundEnd = std::numeric_limits<size_t>::max();
+
+			size_t mBegin;
+			size_t mEnd;
+			size_t mStride;
+			size_t mSegment;
+	};
+
+	inline constexpr slice::slice(size_t begin) :
+		slice(begin, std::numeric_limits<size_t>::max())
+	{
+	}
+	
+	inline constexpr slice::slice(size_t begin, size_t end) :
+		slice(begin, end, 0)
+	{
+	}
+	
+	inline constexpr slice::slice(size_t begin, size_t end, size_t stride) :
+		slice(begin, end, stride, 1)
+	{
+	}
+
+	inline constexpr slice::slice(size_t begin, size_t end, size_t stride, size_t segment) :
+		mBegin(begin),
+		mEnd(end),
+		mStride(stride),
+		mSegment(segment)
+	{
+		if (mSegment == 0)
+			throw std::invalid_argument("Segment must not be 0.");
+
+		// If the end is not unbounded, then we can make some simplifications to the parameters.
+		if (mEnd != std::numeric_limits<size_t>::max())
+		{
+			// If the end of a slice lands in a stride gap, we can move the end to the end of the last segment.
+			if ((0 < mEnd) and (mEnd % (mSegment + mStride) == 0))
+				mEnd -= mStride;
+			else if (mSegment < mEnd % (mSegment + mStride))
+				mEnd = (mEnd / (mSegment + mStride))*(mSegment + mStride) + mSegment;
+
+			// If the end occurs before the first stride gap, then stride might as well be 0.
+			if (mEnd - mBegin <= mSegment)
+				mStride = 0;
+		}
+
+		// If there is no stride (i.e. it's contiguous), then it might as well be one segment per item.
+		if (mStride == 0)
+			mSegment = 1;
+	}
+
+	inline size_t slice::hash_code() const
+	{
+		return combined_hash(mBegin, mEnd, mStride, mSegment);
+	}
+
+	inline constexpr bool slice::operator ==(const slice &rhs) const
+	{
+		return
+			(mBegin == rhs.mBegin) and
+			(mEnd == rhs.mEnd) and
+			(mStride == rhs.mStride) and
+			(mSegment == rhs.mSegment);
+	}
+
+	inline constexpr bool slice::operator !=(const slice &rhs) const
+	{
+		return
+			(mBegin != rhs.mBegin) or
+			(mEnd != rhs.mEnd) or
+			(mStride != rhs.mStride) or
+			(mSegment != rhs.mSegment);
+	}
+
+	inline constexpr slice slice::operator *(size_t rhs) const
+	{
+		if (mEnd == UnboundEnd)
+			return slice(mBegin * rhs, UnboundEnd, mStride * rhs, mSegment * rhs);
+		else
+			return slice(mBegin * rhs, mEnd * rhs, mStride * rhs, mSegment * rhs);
+	}
+
+	inline constexpr size_t slice::begin() const
+	{
+		return mBegin;
+	}
+
+	template <typename T>
+	inline constexpr size_t slice::begin(T *ptr) const
+	{
+		return ptr + mBegin;
+	}
+
+	inline constexpr size_t slice::end() const
+	{
+		return mEnd;
+	}
+
+	template <typename T>
+	inline constexpr size_t slice::end(T *ptr) const
+	{
+		if (mEnd == UnboundEnd)
+			return (T *)(UnboundEnd);
+		else
+			return ptr + mEnd;
+	}
+
+	inline constexpr size_t slice::stride() const
+	{
+		return mStride;
+	}
+
+	inline constexpr size_t slice::segment() const
+	{
+		return mSegment;
+	}
+
+	inline constexpr bool slice::is_contiguous() const
+	{
+		return mStride == 0;
+	}
+}
+
+#include "sliced_array_proxy.hpp"
+
+namespace Unicorn::Utils
+{
+	template <typename T>
+	inline constexpr sliced_array_proxy<T> slice::operator()(array_proxy<T> a) const
+	{
+		return sliced_array_proxy<T>(a);
+	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Unicorn::Utils::slice>
+	{
+		constexpr size_t operator()(const Unicorn::Utils::slice &obj)
+		{
+			return obj.hash_code();
+		}
+	};
+}
+
+#endif

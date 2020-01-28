@@ -27,7 +27,7 @@ namespace Unicorn::Aux::Media::Video
 			constexpr size_t GetImageCount() const;
 			Utils::enum_set<StereoChannel> GetChannels() const;
 			constexpr size_t GetImageIndex(StereoChannel channel) const;
-			constexpr const ImageSlice &GetImageSlice(StereoChannel channel) const;
+			constexpr const Utils::slice &GetImagePixelSlice(StereoChannel channel) const;
 		private:
 			std::vector<ImageStereoFormat> mImageFormats;
 			std::map<StereoChannel, size_t> mImageIndexByChannel;
@@ -68,9 +68,9 @@ namespace Unicorn::Aux::Media::Video
 		return mImageIndexByChannel.at(channel);
 	}
 
-	inline constexpr const ImageSlice &StereoFormat::GetImageSlice(StereoChannel channel) const
+	inline constexpr const Utils::slice &StereoFormat::GetImagePixelSlice(StereoChannel channel) const
 	{
-		return mImageFormats.at(GetImageIndex(channel)).GetSlice(channel);
+		return mImageFormats.at(GetImageIndex(channel)).GetPixelSlice(channel);
 	}
 }
 

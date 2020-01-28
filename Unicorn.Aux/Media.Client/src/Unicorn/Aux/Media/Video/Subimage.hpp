@@ -1,8 +1,9 @@
 #ifndef Unicorn_Aux_Media_Video_Subimage_hpp
 #define Unicorn_Aux_Media_Video_Subimage_hpp
 
+#include <Unicorn/Utils/Slicing/slice.hpp>
+
 #include "Image.hpp"
-#include "ImageSlice.hpp"
 
 namespace Unicorn::Aux::Media::Video
 {
@@ -11,41 +12,41 @@ namespace Unicorn::Aux::Media::Video
 	class Subimage
 	{
 		public:
-			constexpr Subimage(Image &wholeImage, const ImageSlice &slice);
+			constexpr Subimage(Image &wholeImage, const Utils::slice &pixelsSlice);
 			
 			constexpr Image &GetWholeImage() const;
-			constexpr const ImageSlice &GetSlice() const;
+			constexpr const Utils::slice &GetPixelsSlice() const;
 		private:
 			Image *mImageWhole;
-			ImageSlice mSlice;
+			Utils::slice mSlice;
 	};
 
 	class ConstSubimage
 	{
 		public:
 			constexpr ConstSubimage(const Subimage &other);
-			constexpr ConstSubimage(const Image &wholeImage, const ImageSlice &slice);
+			constexpr ConstSubimage(const Image &wholeImage, const Utils::slice &pixelsSlice);
 
 			constexpr const Image &GetWholeImage() const;
-			constexpr const ImageSlice &GetSlice() const;
+			constexpr const Utils::slice &GetPixelsSlice() const;
 		private:
 			const Image *mImageWhole;
-			ImageSlice mSlice;
+			Utils::slice mSlice;
 	};
 	
-	inline constexpr Subimage MakeSubimage(Image &wholeImage, const ImageSlice &slice)
+	inline constexpr Subimage MakeSubimage(Image &wholeImage, const Utils::slice &pixelsSlice)
 	{
-		return Subimage(wholeImage, slice);
+		return Subimage(wholeImage, pixelsSlice);
 	}
 
-	inline constexpr ConstSubimage MakeSubimage(const Image &wholeImage, const ImageSlice &slice)
+	inline constexpr ConstSubimage MakeSubimage(const Image &wholeImage, const Utils::slice &pixelsSlice)
 	{
-		return ConstSubimage(wholeImage, slice);
+		return ConstSubimage(wholeImage, pixelsSlice);
 	}
 
-	inline constexpr Subimage::Subimage(Image &wholeImage, const ImageSlice &slice) :
+	inline constexpr Subimage::Subimage(Image &wholeImage, const Utils::slice &pixelsSlice) :
 		mImageWhole(&wholeImage),
-		mSlice(slice)
+		mSlice(pixelsSlice)
 	{
 	}
 
@@ -54,19 +55,19 @@ namespace Unicorn::Aux::Media::Video
 		return *mImageWhole;
 	}
 
-	inline constexpr const ImageSlice &Subimage::GetSlice() const
+	inline constexpr const Utils::slice &Subimage::GetPixelsSlice() const
 	{
 		return mSlice;
 	}
 
-	inline constexpr ConstSubimage::ConstSubimage(const Image &wholeImage, const ImageSlice &slice) :
+	inline constexpr ConstSubimage::ConstSubimage(const Image &wholeImage, const Utils::slice &pixelsSlice) :
 		mImageWhole(&wholeImage),
-		mSlice(slice)
+		mSlice(pixelsSlice)
 	{
 	}
 
 	inline constexpr ConstSubimage::ConstSubimage(const Subimage &other) :
-		ConstSubimage(other.GetWholeImage(), other.GetSlice())
+		ConstSubimage(other.GetWholeImage(), other.GetPixelsSlice())
 	{
 	}
 
@@ -75,7 +76,7 @@ namespace Unicorn::Aux::Media::Video
 		return *mImageWhole;
 	}
 
-	inline constexpr const ImageSlice &ConstSubimage::GetSlice() const
+	inline constexpr const Utils::slice &ConstSubimage::GetPixelsSlice() const
 	{
 		return mSlice;
 	}

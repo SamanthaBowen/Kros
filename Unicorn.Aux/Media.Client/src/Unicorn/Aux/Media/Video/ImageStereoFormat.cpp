@@ -15,38 +15,38 @@ ImageStereoFormat ImageStereoFormat::GetSingleChannelFormat(StereoChannel channe
 		ImageStereoFormat
 		(
 			{
-				{ channel, ImageSlice(0, X(resolution) * Y(resolution)) }
+				{ channel, slice(0, X(resolution) * Y(resolution)) }
 			}
 		);
 }
 
-ImageStereoFormat::ImageStereoFormat(const std::map<StereoChannel, ImageSlice> &slicesByChannel)
+ImageStereoFormat::ImageStereoFormat(const std::map<StereoChannel, slice> &pixelSlicesByChannel)
 {
-	for (const auto channelSlicePair : slicesByChannel)
+	for (const auto channelSlicePair : pixelSlicesByChannel)
 		AddSlice(channelSlicePair.first, channelSlicePair.second);
 }
 
-ImageStereoFormat::ImageStereoFormat(const boost::qvm::vec<uint32_t, 2> &imageResolution, ImageStereoEncoding encoding)
+ImageStereoFormat::ImageStereoFormat(const vec<uint32_t, 2> &imageResolution, ImageStereoEncoding encoding)
 {
 	switch (encoding)
 	{
 		case ImageStereoEncoding::WholeCenter:
-			AddSlice(StereoChannel::Center, ImageSlice(0, X(imageResolution)*Y(imageResolution)));
+			AddSlice(StereoChannel::Center, slice(0, X(imageResolution)*Y(imageResolution)));
 			break;
 		case ImageStereoEncoding::WholeLeft:
-			AddSlice(StereoChannel::Left, ImageSlice(0, X(imageResolution)*Y(imageResolution)));
+			AddSlice(StereoChannel::Left, slice(0, X(imageResolution)*Y(imageResolution)));
 			break;
 		case ImageStereoEncoding::WholeRight:
-			AddSlice(StereoChannel::Right, ImageSlice(0, X(imageResolution)*Y(imageResolution)));
+			AddSlice(StereoChannel::Right, slice(0, X(imageResolution)*Y(imageResolution)));
 			break;
 		case ImageStereoEncoding::SideBySideLeftRight:
-			AddSlice(StereoChannel::Left, ImageSlice::GetBox(0, 0, X(imageResolution)/2, Y(imageResolution), X(imageResolution)));
-			AddSlice(StereoChannel::Right, ImageSlice::GetBox(X(imageResolution)/2, 0, X(imageResolution)/2, Y(imageResolution), X(imageResolution)));
+			AddSlice(StereoChannel::Left, slice(0, X(imageResolution)*Y(imageResolution), X(imageResolution)/2, X(imageResolution)/2));
+			AddSlice(StereoChannel::Right, slice(X(imageResolution)/2, X(imageResolution)*Y(imageResolution), X(imageResolution)/2, X(imageResolution)/2));
 			break;
 	}
 }
 
-void ImageStereoFormat::AddSlice(StereoChannel channel, const ImageSlice &slice)
+void ImageStereoFormat::AddSlice(StereoChannel channel, const slice &slice)
 {
 	mChannels.insert(channel);
 	mSlices.push_back(slice);

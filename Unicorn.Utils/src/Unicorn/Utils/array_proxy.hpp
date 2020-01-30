@@ -1,16 +1,54 @@
 #ifndef Unicorn_Utils_array_proxy_hpp
 #define Unicorn_Utils_array_proxy_hpp
 
+#include <array>
 #include <cstddef>
 #include <stdexcept>
 
 namespace Unicorn::Utils
 {
 	template <typename T>
-	class array_view;
+	class array_proxy;
 
 	template <typename T>
-	class array_proxy
+	using array_view = array_proxy<const T>;
+
+	namespace detail
+	{
+		template <typename T>
+		class array_proxy_impl
+		{
+			template <typename U>
+			friend class Utils::array_proxy;
+
+			public:
+				constexpr T &at(size_t index) const;
+				constexpr T &operator[](size_t index) const;
+				constexpr T &front() const;
+				constexpr T &back() const;
+				constexpr T *data() const;
+
+				constexpr T *begin() const;
+				constexpr T *end() const;
+				constexpr T *cbegin() const;
+				constexpr T *cend() const;
+				// TODO: rbegin, rend, crbegin, crend
+
+				constexpr bool empty() const;
+				constexpr size_t size() const;
+
+				// TODO: fill
+			private:
+				T *mData;
+				const size_t mSize;
+
+				constexpr array_proxy_impl(T *data, size_t size);
+		};
+	}
+
+	template <typename T>
+	class array_proxy :
+		public detail::array_proxy_impl<T>
 	{
 		public:
 			constexpr array_proxy(T *data, size_t size);
@@ -19,71 +57,42 @@ namespace Unicorn::Utils
 			template <size_t L>
 			constexpr array_proxy(T (&data)[L]);
 
+			template <size_t L>
+			constexpr array_proxy(std::array<T, L> &data);
+
 			template <typename U>
 			constexpr array_proxy(const array_proxy<U> &obj);
 
 			constexpr operator array_view<T>() const;
-
-			constexpr T &at(size_t index) const;
-			constexpr T &operator[](size_t index) const;
-			constexpr T &front() const;
-			constexpr T &back() const;
-			constexpr T *data() const;
-
-			// TODO: Finish
-			constexpr T *begin() const;
-			constexpr T *end() const;
-			constexpr T *cbegin() const;
-			constexpr T *cend() const;
-			constexpr size_t size() const;
-		private:
-			T *mData;
-			const size_t mSize;
 	};
-}
 
-#include "array_view.hpp"
-
-namespace Unicorn::Utils
-{
 	template <typename T>
-	constexpr array_proxy<T>::array_proxy(T *data, size_t size) :
+	class array_proxy<const T> :
+		public detail::array_proxy_impl<const T>
+	{
+		public:
+			constexpr array_proxy(const T *data, size_t size);
+			constexpr array_proxy(const T (&data)[], size_t size);
+			
+			template <size_t L>
+			constexpr array_proxy(const T (&data)[L]);
+
+			template <size_t L>
+			constexpr array_proxy(const std::array<T, L> &data);
+
+			template <typename U>
+			constexpr array_proxy(const array_proxy<U> &obj);
+	};
+
+	template <typename T>
+	constexpr detail::array_proxy_impl<T>::array_proxy_impl(T *data, size_t size) :
 		mData(data),
 		mSize(size)
 	{
 	}
 
 	template <typename T>
-	constexpr array_proxy<T>::array_proxy(T (&data)[], size_t size) :
-		mData(&data[0]),
-		mSize(size)
-	{
-	}
-
-	template <typename T>
-	template <size_t L>
-	constexpr array_proxy<T>::array_proxy(T (&data)[L]) :
-		mData(&data[0]),
-		mSize(L)
-	{
-	}
-
-	template <typename T>
-	template <typename U>
-	constexpr array_proxy<T>::array_proxy(const array_proxy<U> &obj) :
-		mData(obj.mData),
-		mSize(obj.mSize)
-	{
-	}
-
-	template <typename T>
-	constexpr array_proxy<T>::operator array_view<T>() const
-	{
-		return array_view<T>(mData, mSize);
-	}
-
-	template <typename T>
-	constexpr T &array_proxy<T>::at(size_t index) const
+	constexpr T &detail::array_proxy_impl<T>::at(size_t index) const
 	{
 		if (0 <= index and index < mSize)
 			return mData[index];
@@ -92,57 +101,137 @@ namespace Unicorn::Utils
 	}
 
 	template <typename T>
-	constexpr T &array_proxy<T>::operator[](size_t index) const
+	constexpr T &detail::array_proxy_impl<T>::operator[](size_t index) const
 	{
 		return mData[index];
 	}
 
 	template <typename T>
-	constexpr T &array_proxy<T>::front() const
+	constexpr T &detail::array_proxy_impl<T>::front() const
 	{
 		return mData[0];
 	}
 
 	template <typename T>
-	constexpr T &array_proxy<T>::back() const
+	constexpr T &detail::array_proxy_impl<T>::back() const
 	{
 		return mData[mSize - 1];
 	}
 
 	template <typename T>
-	constexpr T *array_proxy<T>::data() const
+	constexpr T *detail::array_proxy_impl<T>::data() const
 	{
 		return mData;
 	}
 
 	template <typename T>
-	constexpr T *array_proxy<T>::begin() const
+	constexpr T *detail::array_proxy_impl<T>::begin() const
 	{
 		return mData;
 	}
 
 	template <typename T>
-	constexpr T *array_proxy<T>::end() const
+	constexpr T *detail::array_proxy_impl<T>::end() const
 	{
 		return mData + mSize;
 	}
 
 	template <typename T>
-	constexpr T *array_proxy<T>::cbegin() const
+	constexpr T *detail::array_proxy_impl<T>::cbegin() const
 	{
 		return begin();
 	}
 
 	template <typename T>
-	constexpr T *array_proxy<T>::cend() const
+	constexpr T *detail::array_proxy_impl<T>::cend() const
 	{
 		return end();
 	}
 
 	template <typename T>
-	constexpr size_t array_proxy<T>::size() const
+	constexpr bool detail::array_proxy_impl<T>::empty() const
+	{
+		return mSize == 0;
+	}
+
+	template <typename T>
+	constexpr size_t detail::array_proxy_impl<T>::size() const
 	{
 		return mSize;
+	}
+
+	template <typename T>
+	constexpr array_proxy<T>::array_proxy(T *data, size_t size) :
+		detail::array_proxy_impl<T>(data, size)
+	{
+	}
+
+	template <typename T>
+	constexpr array_proxy<const T>::array_proxy(const T *data, size_t size) :
+		detail::array_proxy_impl<const T>(data, size)
+	{
+	}
+
+	template <typename T>
+	constexpr array_proxy<T>::array_proxy(T (&data)[], size_t size) :
+		detail::array_proxy_impl<T>(&data[0], size)
+	{
+	}
+
+	template <typename T>
+	constexpr array_proxy<const T>::array_proxy(const T (&data)[], size_t size) :
+		detail::array_proxy_impl<const T>(&data[0], size)
+	{
+	}
+
+	template <typename T>
+	template <size_t L>
+	constexpr array_proxy<T>::array_proxy(T (&data)[L]) :
+		detail::array_proxy_impl<T>(&data[0], L)
+	{
+	}
+
+	template <typename T>
+	template <size_t L>
+	constexpr array_proxy<const T>::array_proxy(const T (&data)[L]) :
+		detail::array_proxy_impl<const T>(&data[0], L)
+	{
+	}
+
+	template <typename T>
+	template <size_t L>
+	constexpr array_proxy<T>::array_proxy(std::array<T, L> &data) :
+		detail::array_proxy_impl<T>(data.data(), L)
+	{
+	}
+
+	template <typename T>
+	template <size_t L>
+	constexpr array_proxy<const T>::array_proxy(const std::array<T, L> &data) :
+		detail::array_proxy_impl<const T>(data.data(), L)
+	{
+	}
+
+	template <typename T>
+	template <typename U>
+	constexpr array_proxy<T>::array_proxy(const array_proxy<U> &obj) :
+		detail::array_proxy_impl<T>(obj.data(), obj.size())
+	{
+		static_assert(sizeof(U) == sizeof(T));
+	}
+
+	template <typename T>
+	template <typename U>
+	constexpr array_proxy<const T>::array_proxy(const array_proxy<U> &obj) :
+		detail::array_proxy_impl<const T>(obj.data(), obj.size())
+	{
+		static_assert(sizeof(U) == sizeof(T));
+	}
+
+	template <typename T>
+	constexpr array_proxy<T>::operator array_view<T>() const
+	{
+		return array_view<T>(detail::array_proxy_impl<T>::data(), detail::array_proxy_impl<T>::size());
 	}
 }
 

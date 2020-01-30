@@ -35,10 +35,10 @@ namespace Unicorn::Utils
 			constexpr bool is_contiguous() const;
 
 			template <typename T>
-			constexpr size_t begin(T *ptr) const;
+			constexpr T *begin(T *ptr) const;
 
 			template <typename T>
-			constexpr size_t end(T *ptr) const;
+			constexpr T *end(T *ptr) const;
 		private:
 			static constexpr size_t UnboundEnd = std::numeric_limits<size_t>::max();
 
@@ -128,7 +128,7 @@ namespace Unicorn::Utils
 	}
 
 	template <typename T>
-	inline constexpr size_t slice::begin(T *ptr) const
+	inline constexpr T *slice::begin(T *ptr) const
 	{
 		return ptr + mBegin;
 	}
@@ -139,7 +139,7 @@ namespace Unicorn::Utils
 	}
 
 	template <typename T>
-	inline constexpr size_t slice::end(T *ptr) const
+	inline constexpr T *slice::end(T *ptr) const
 	{
 		if (mEnd == UnboundEnd)
 			return (T *)(UnboundEnd);
@@ -170,7 +170,7 @@ namespace Unicorn::Utils
 	template <typename T>
 	inline constexpr sliced_array_proxy<T> slice::operator()(array_proxy<T> a) const
 	{
-		return sliced_array_proxy<T>(a);
+		return sliced_array_proxy<T>(a, *this);
 	}
 }
 

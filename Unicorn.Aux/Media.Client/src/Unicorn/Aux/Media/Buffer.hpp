@@ -34,6 +34,9 @@ namespace Unicorn::Aux::Media
 			size_t size() const;
 			std::byte *data();
 			const std::byte *data() const;
+
+			Utils::array_proxy<std::byte> ToArrayProxy();
+			Utils::array_view<std::byte> ToArrayProxy() const;
 		private:
 			std::shared_ptr<detail::BufferPoolImpl> mPool;
 			std::unique_ptr<std::byte[]> mData;
@@ -98,6 +101,16 @@ namespace Unicorn::Aux::Media
 	inline const std::byte *Buffer::data() const
 	{
 		return mData.get();
+	}
+
+	inline Utils::array_proxy<std::byte> Buffer::ToArrayProxy()
+	{
+		return Utils::array_proxy<std::byte>(*this);
+	}
+
+	inline Utils::array_view<std::byte> Buffer::ToArrayProxy() const
+	{
+		return Utils::array_view<std::byte>(*this);
 	}
 }
 

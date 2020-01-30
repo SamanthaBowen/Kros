@@ -15,7 +15,8 @@ ImageFormat ImageFormat::GetFormat
 {
 	// TODO: Use C++20 designated initializers once they are available.
 	PlaneFormat plane;
-	plane.RowDataSize = X(resolution) * PixelImageEncodingInfo(encoding).GetPixelDataSize();
+	plane.PixelDataSize = PixelImageEncodingInfo(encoding).GetPixelDataSize();
+	plane.RowDataSize = X(resolution) * *plane.PixelDataSize;
 	plane.DataSize = Y(resolution) * *plane.RowDataSize;
 
 	return

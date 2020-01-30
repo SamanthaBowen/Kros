@@ -22,6 +22,7 @@ namespace Unicorn::Aux::Media::Video
 		public:
 			struct PlaneFormat
 			{
+				std::optional<size_t> PixelDataSize;
 				std::optional<size_t> RowDataSize;
 				std::optional<size_t> DataSize;
 

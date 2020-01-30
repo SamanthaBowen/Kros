@@ -13,13 +13,13 @@ namespace Unicorn::Utils
 			class const_iterator;
 			class iterator;
 
+			constexpr sliced_array_proxy(array_proxy<T> array, const slice &slice);
+
 			constexpr iterator begin();
 			constexpr iterator end();
 		private:
 			array_proxy<T> mArray;
 			slice mSlice;
-
-			constexpr sliced_array_proxy(array_proxy<T> array, const slice &slice);
 	};
 
 	template <typename T, typename OutIter>
@@ -44,6 +44,9 @@ namespace Unicorn::Utils
 		friend sliced_array_proxy;
 
 		public:
+			constexpr bool operator ==(const iterator &rhs) const;
+			constexpr bool operator !=(const iterator &rhs) const;
+
 			constexpr T &operator *() const;
 			constexpr iterator &operator ++();
 			constexpr iterator &operator +=(size_t i);
@@ -72,6 +75,9 @@ namespace Unicorn::Utils
 		public:
 			constexpr const_iterator(const iterator &other);
 
+			constexpr bool operator ==(const const_iterator &rhs) const;
+			constexpr bool operator !=(const const_iterator &rhs) const;
+
 			constexpr const T &operator *() const;
 			constexpr const_iterator &operator ++();
 			constexpr const_iterator &operator +=(size_t i);
@@ -94,6 +100,26 @@ namespace Unicorn::Utils
 	}
 
 	template <typename T>
+	constexpr bool sliced_array_proxy<T>::iterator::operator ==(const iterator &rhs) const
+	{
+		return
+			mPtr == rhs.mPtr and
+			mStride == rhs.mStride and
+			mSegmentLeft == rhs.mSegmentLeft and
+			mSegment == rhs.mSegment;
+	}
+
+	template <typename T>
+	constexpr bool sliced_array_proxy<T>::iterator::operator !=(const iterator &rhs) const
+	{
+		return
+			mPtr != rhs.mPtr or
+			mStride != rhs.mStride or
+			mSegmentLeft != rhs.mSegmentLeft or
+			mSegment != rhs.mSegment;
+	}
+
+	template <typename T>
 	inline constexpr T &sliced_array_proxy<T>::iterator::operator *() const
 	{
 		return *mPtr;
@@ -109,6 +135,8 @@ namespace Unicorn::Utils
 			mPtr += mStride;
 			mSegmentLeft = mSegment;
 		}
+
+		return *this;
 	}
 
 	template <typename T>
@@ -151,6 +179,26 @@ namespace Unicorn::Utils
 		mSegmentLeft(segment),
 		mSegment(segment)
 	{
+	}
+
+	template <typename T>
+	constexpr bool sliced_array_proxy<T>::const_iterator::operator ==(const const_iterator &rhs) const
+	{
+		return
+			mPtr == rhs.mPtr and
+			mStride == rhs.mStride and
+			mSegmentLeft == rhs.mSegmentLeft and
+			mSegment == rhs.mSegment;
+	}
+
+	template <typename T>
+	constexpr bool sliced_array_proxy<T>::const_iterator::operator !=(const const_iterator &rhs) const
+	{
+		return
+			mPtr != rhs.mPtr or
+			mStride != rhs.mStride or
+			mSegmentLeft != rhs.mSegmentLeft or
+			mSegment != rhs.mSegment;
 	}
 
 	template <typename T>

@@ -18,7 +18,6 @@ namespace Unicorn::Aux::Media::Video
 			static ImageStereoFormat GetMonoFormat(const boost::qvm::vec<uint32_t, 2> &resolution);
 			static ImageStereoFormat GetSingleChannelFormat(StereoChannel channel, const boost::qvm::vec<uint32_t, 2> &resolution);
 
-			ImageStereoFormat(const std::map<StereoChannel, Utils::slice> &pixelSlicesByChannel);
 			ImageStereoFormat(const boost::qvm::vec<uint32_t, 2> &imageResolution, ImageStereoEncoding encoding);
 
 			constexpr bool operator ==(const ImageStereoFormat &rhs) const;
@@ -27,11 +26,13 @@ namespace Unicorn::Aux::Media::Video
 			
 			const Utils::enum_set<StereoChannel> &GetChannels() const;
 			const Utils::slice &GetPixelSlice(StereoChannel channel) const;
+			boost::qvm::vec<size_t, 2> GetResolution(StereoChannel channel) const;
 		private:
 			Utils::enum_set<StereoChannel> mChannels;
 			std::vector<Utils::slice> mSlices;
+			std::vector<boost::qvm::vec<size_t, 2>> mResolutions;
 			
-			void AddSlice(StereoChannel channel, const Utils::slice &slice);
+			void AddChannel(StereoChannel channel, const Utils::slice &slice, const boost::qvm::vec<size_t, 2> &resolution);
 	};
 
 	inline ImageStereoFormat ImageStereoFormat::GetMonoFormat(const boost::qvm::vec<uint32_t, 2> &resolution)
@@ -73,6 +74,13 @@ namespace Unicorn::Aux::Media::Video
 		const auto index = std::distance(mChannels.begin(), mChannels.find(channel));
 
 		return mSlices.at(index);
+	}
+
+	inline boost::qvm::vec<size_t, 2> ImageStereoFormat::GetResolution(StereoChannel channel) const
+	{
+		const auto index = std::distance(mChannels.begin(), mChannels.find(channel));
+
+		return mResolutions.at(index);
 	}
 }
 

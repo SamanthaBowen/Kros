@@ -4,7 +4,6 @@
 #include <atomic>
 #include <thread>
 
-#include "Unicorn/Aux/Media/BufferPool.hpp"
 #include "Unicorn/Aux/Media/SimpleCodec.hpp"
 #include "Unicorn/Aux/Media/Video/Frame.hpp"
 #include "Unicorn/Aux/Media/Video/StereoEncoding.hpp"

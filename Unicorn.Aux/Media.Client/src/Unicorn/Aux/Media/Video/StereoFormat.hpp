@@ -28,9 +28,11 @@ namespace Unicorn::Aux::Media::Video
 			Utils::enum_set<StereoChannel> GetChannels() const;
 			constexpr size_t GetImageIndex(StereoChannel channel) const;
 			constexpr const Utils::slice &GetImagePixelSlice(StereoChannel channel) const;
+			boost::qvm::vec<size_t, 2> GetResolution(StereoChannel channel) const;
 		private:
 			std::vector<ImageStereoFormat> mImageFormats;
 			std::map<StereoChannel, size_t> mImageIndexByChannel;
+			std::map<StereoChannel, boost::qvm::vec<size_t, 2>> mResolutionsByChannel;
 	};
 
 	inline bool StereoFormat::operator ==(const StereoFormat &rhs) const
@@ -72,6 +74,16 @@ namespace Unicorn::Aux::Media::Video
 	{
 		return mImageFormats.at(GetImageIndex(channel)).GetPixelSlice(channel);
 	}
+
+	inline boost::qvm::vec<size_t, 2> StereoFormat::GetResolution(StereoChannel channel) const
+	{
+		return mImageFormats.at(GetImageIndex(channel)).GetResolution(channel);
+	}
+
+	inline size_t hash_value(const StereoFormat &obj)
+	{
+		return obj.hash_code();
+	}
 }
 
 namespace std
@@ -79,7 +91,7 @@ namespace std
 	template <>
 	struct hash<Unicorn::Aux::Media::Video::StereoFormat>
 	{
-		inline size_t operator ()(const Unicorn::Aux::Media::Video::StereoFormat & obj)
+		inline size_t operator ()(const Unicorn::Aux::Media::Video::StereoFormat & obj) const
 		{
 			return obj.hash_code();
 		}

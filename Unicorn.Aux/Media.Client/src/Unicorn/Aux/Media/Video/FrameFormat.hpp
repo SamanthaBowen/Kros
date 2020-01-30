@@ -18,9 +18,9 @@ namespace Unicorn::Aux::Media::Video
 		public detail::MessageFormat_<Frame>
 	{
 		public:
-			static FrameFormat GetRgbFormat
+			static FrameFormat GetFormat
 			(
-				RgbImageEncoding encoding,
+				PixelImageEncoding encoding,
 				boost::qvm::vec<uint32_t, 2> resolution,
 				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
 			);
@@ -31,17 +31,20 @@ namespace Unicorn::Aux::Media::Video
 				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
 			);
 
-			FrameFormat(StereoFormat stereoFormat, const ImageFormat &imageFormat);
+			FrameFormat(boost::flyweight<StereoFormat> &&stereoFormat, const ImageFormat &imageFormat);
+			FrameFormat(const StereoFormat &stereoFormat, const ImageFormat &imageFormat);
 			FrameFormat(const ImageFormat &imageFormat);
 
 			virtual bool equals(const MessageFormat &other) const override;
 			virtual size_t hash_code() const override;
 			virtual MessageFormat *clone() const& override;
 
-			StereoFormat GetStereoFormat() const;
+			const StereoFormat &GetStereoFormat() const;
 			const ImageFormat &GetImageFormat() const;
+
+			Utils::enum_set<StereoChannel> GetStereoChannels() const;
 		private:
-			StereoFormat mStereoFormat;
+			boost::flyweight<StereoFormat> mStereoFormat;
 			boost::flyweight<ImageFormat> mImageFormat;
 	};
 }
@@ -50,12 +53,18 @@ namespace Unicorn::Aux::Media::Video
 
 namespace Unicorn::Aux::Media::Video
 {
-	inline FrameFormat::FrameFormat(StereoFormat stereoFormat, const ImageFormat &imageFormat) :
+	inline FrameFormat::FrameFormat(boost::flyweight<StereoFormat> &&stereoFormat, const ImageFormat &imageFormat) :
+		mStereoFormat(std::move(stereoFormat)),
+		mImageFormat(imageFormat)
+	{
+	}
+
+	inline FrameFormat::FrameFormat(const StereoFormat &stereoFormat, const ImageFormat &imageFormat) :
 		mStereoFormat(stereoFormat),
 		mImageFormat(imageFormat)
 	{
 	}
-	
+
 	inline FrameFormat::FrameFormat(const ImageFormat &imageFormat) :
 		FrameFormat(StereoFormat::GetMonoFormat(imageFormat.GetResolution()), imageFormat)
 	{
@@ -89,7 +98,7 @@ namespace Unicorn::Aux::Media::Video
 		return new FrameFormat(*this);
 	}
 
-	inline StereoFormat FrameFormat::GetStereoFormat() const
+	inline const StereoFormat &FrameFormat::GetStereoFormat() const
 	{
 		return mStereoFormat;
 	}
@@ -97,6 +106,11 @@ namespace Unicorn::Aux::Media::Video
 	inline const ImageFormat &FrameFormat::GetImageFormat() const
 	{
 		return mImageFormat;
+	}
+
+	inline Utils::enum_set<StereoChannel> FrameFormat::GetStereoChannels() const
+	{
+		return GetStereoFormat().GetChannels();
 	}
 
 	inline size_t hash_value(const FrameFormat &obj)

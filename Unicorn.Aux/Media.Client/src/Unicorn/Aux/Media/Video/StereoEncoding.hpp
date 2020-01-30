@@ -13,6 +13,9 @@ namespace Unicorn::Aux::Media::Video
 	class StereoEncoding
 	{
 		public:
+			static StereoEncoding GetMonoEncoding();
+			static StereoEncoding GetSingleChannelEncoding(StereoChannel channel);
+
 			StereoEncoding(ImageStereoEncoding imageEncoding);
 			StereoEncoding(std::vector<ImageStereoEncoding> imageEncodings);
 
@@ -22,9 +25,28 @@ namespace Unicorn::Aux::Media::Video
 			
 			constexpr size_t GetImageCount() const;
 			constexpr const std::vector<ImageStereoEncoding> &GetImageEncodings() const;
+			constexpr const ImageStereoEncoding &GetImageEncoding(size_t index) const;
 		private:
 			std::vector<ImageStereoEncoding> mImageEncodings;
 	};
+
+	inline StereoEncoding StereoEncoding::GetMonoEncoding()
+	{
+		return StereoEncoding(ImageStereoEncoding::WholeCenter);
+	}
+
+	inline StereoEncoding StereoEncoding::GetSingleChannelEncoding(StereoChannel channel)
+	{
+		switch (channel)
+		{
+			case StereoChannel::Center:
+				return StereoEncoding(ImageStereoEncoding::WholeCenter);
+			case StereoChannel::Left:
+				return StereoEncoding(ImageStereoEncoding::WholeLeft);
+			case StereoChannel::Right:
+				return StereoEncoding(ImageStereoEncoding::WholeRight);
+		}
+	}
 
 	inline StereoEncoding::StereoEncoding(ImageStereoEncoding imageEncoding) :
 		mImageEncodings({ imageEncoding })
@@ -55,10 +77,15 @@ namespace Unicorn::Aux::Media::Video
 	{
 		return mImageEncodings.size();
 	}
-	
+
 	inline constexpr const std::vector<ImageStereoEncoding> &StereoEncoding::GetImageEncodings() const
 	{
 		return mImageEncodings;
+	}
+
+	constexpr const ImageStereoEncoding &StereoEncoding::GetImageEncoding(size_t index) const
+	{
+		return mImageEncodings[index];
 	}
 }
 

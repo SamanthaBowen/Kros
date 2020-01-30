@@ -20,13 +20,13 @@ Frame::Frame(const poly_flyweight<Format> &format) :
 Subimage Frame::GetSubimage(StereoChannel channel)
 {
 	const auto &stereoFormat = mFormat.get().GetStereoFormat();
-	
+
 	return MakeSubimage(mImages[stereoFormat.GetImageIndex(channel)], stereoFormat.GetImagePixelSlice(channel));
 }
 
 ConstSubimage Frame::GetSubimage(StereoChannel channel) const
 {
 	const auto &stereoFormat = mFormat.get().GetStereoFormat();
-	
+
 	return MakeSubimage(mImages[stereoFormat.GetImageIndex(channel)], stereoFormat.GetImagePixelSlice(channel));
 }

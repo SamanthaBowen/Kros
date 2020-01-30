@@ -6,28 +6,17 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Aux::Media::Video;
 
-namespace
-{
-	size_t GetPixelDataSize(RgbImageEncoding encoding)
-	{
-		switch (encoding)
-		{
-			case RgbImageEncoding::B8G8R8:
-				return 3;
-		}
-	}
-}
-
-ImageFormat ImageFormat::GetRgbFormat
+ImageFormat ImageFormat::GetFormat
 (
-	RgbImageEncoding encoding,
+	PixelImageEncoding encoding,
 	vec<uint32_t, 2> resolution,
 	const shared_ptr<const IccProfile> &colorspace
 )
 {
 	// TODO: Use C++20 designated initializers once they are available.
 	PlaneFormat plane;
-	plane.RowDataSize = X(resolution) * GetPixelDataSize(encoding);
+	plane.RowDataSize = X(resolution) * PixelImageEncodingInfo(encoding).GetPixelDataSize();
+	plane.DataSize = Y(resolution) * *plane.RowDataSize;
 
 	return
 		ImageFormat
@@ -48,6 +37,7 @@ ImageFormat ImageFormat::GetMjpegFormat
 	// TODO: Use C++20 designated initializers once they are available.
 	PlaneFormat plane;
 	plane.RowDataSize = nullopt;
+	plane.DataSize = nullopt;
 
 	return
 		ImageFormat

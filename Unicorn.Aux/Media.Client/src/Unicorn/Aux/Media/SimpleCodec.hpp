@@ -99,7 +99,7 @@ namespace Unicorn::Aux::Media
 		else if (const auto eos = dynamic_cast<const Control::EndOfStream *>(&*in))
 			output.Write(*eos);
 		else
-			throw std::logic_error("Message type not supported by Simple Codecs.");;
+			throw std::logic_error("Message type not supported by Simple Codecs.");
 	}
 }
 

@@ -23,14 +23,15 @@ namespace Unicorn::Aux::Media::Video
 			struct PlaneFormat
 			{
 				std::optional<size_t> RowDataSize;
+				std::optional<size_t> DataSize;
 
 				bool operator ==(const PlaneFormat &rhs) const;
 				size_t hash_code() const;
 			};
 
-			static ImageFormat GetRgbFormat
+			static ImageFormat GetFormat
 			(
-				RgbImageEncoding encoding,
+				PixelImageEncoding encoding,
 				boost::qvm::vec<uint32_t, 2> resolution,
 				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
 			);
@@ -54,9 +55,12 @@ namespace Unicorn::Aux::Media::Video
 			size_t hash_code() const;
 
 			const boost::qvm::vec<uint32_t, 2> &GetResolution() const;
+			size_t GetPixelCount() const;
 			ImageEncoding GetEncoding() const;
 			const std::shared_ptr<const Graphics::Colors::IccProfile> &GetColorspace() const;
+			const size_t GetPlanesCount() const;
 			const std::vector<PlaneFormat> &GetPlanes() const;
+			const PlaneFormat &GetPlane(size_t index) const;
 		private:
 			boost::qvm::vec<uint32_t, 2> mResolution;
 			ImageEncoding mEncoding;
@@ -117,6 +121,11 @@ namespace Unicorn::Aux::Media::Video
 		return mResolution;
 	}
 
+	inline size_t ImageFormat::GetPixelCount() const
+	{
+		return X(mResolution)*Y(mResolution);
+	}
+
 	inline ImageEncoding ImageFormat::GetEncoding() const
 	{
 		return mEncoding;
@@ -127,9 +136,19 @@ namespace Unicorn::Aux::Media::Video
 		return mColorspace;
 	}
 
+	inline const size_t ImageFormat::GetPlanesCount() const
+	{
+		return mPlanes.size();
+	}
+
 	inline const std::vector<ImageFormat::PlaneFormat> &ImageFormat::GetPlanes() const
 	{
 		return mPlanes;
+	}
+	
+	inline const ImageFormat::PlaneFormat &ImageFormat::GetPlane(size_t index) const
+	{
+		return mPlanes.at(index);
 	}
 
 	inline size_t hash_value(const ImageFormat &obj)
@@ -152,7 +171,7 @@ namespace std
 	template <>
 	struct hash<Unicorn::Aux::Media::Video::ImageFormat>
 	{
-		size_t operator()(const Unicorn::Aux::Media::Video::ImageFormat &obj) const
+		inline size_t operator()(const Unicorn::Aux::Media::Video::ImageFormat &obj) const
 		{
 			return obj.hash_code();
 		}

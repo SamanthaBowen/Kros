@@ -6,14 +6,14 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Aux::Media::Video;
 
-FrameFormat FrameFormat::GetRgbFormat
+FrameFormat FrameFormat::GetFormat
 (
-	RgbImageEncoding encoding,
+	PixelImageEncoding encoding,
 	vec<uint32_t, 2> resolution,
 	const shared_ptr<const IccProfile> &colorspace
 )
 {
-	return FrameFormat(ImageFormat::GetRgbFormat(encoding, resolution, colorspace));
+	return FrameFormat(ImageFormat::GetFormat(encoding, resolution, colorspace));
 }
 
 FrameFormat FrameFormat::GetMjpegFormat

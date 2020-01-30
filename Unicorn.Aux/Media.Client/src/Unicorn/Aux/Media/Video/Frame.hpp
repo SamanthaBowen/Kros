@@ -35,6 +35,7 @@ namespace Unicorn::Aux::Media::Video
 			Image &GetImage(size_t index);
 			const Image &GetImage(size_t index) const;
 
+			Utils::enum_set<StereoChannel> GetStereoChannels() const;
 			Subimage GetSubimage(StereoChannel channel);
 			ConstSubimage GetSubimage(StereoChannel channel) const;
 		private:
@@ -82,6 +83,11 @@ namespace Unicorn::Aux::Media::Video
 	inline const Image &Frame::GetImage(size_t index) const
 	{
 		return mImages.at(index);
+	}
+	
+	inline Utils::enum_set<StereoChannel> Frame::GetStereoChannels() const
+	{
+		return mFormat.get().GetStereoChannels();
 	}
 }
 

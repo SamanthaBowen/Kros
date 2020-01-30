@@ -31,7 +31,7 @@ poly_flyweight<Frame::Format> StereoLabeler::GetConvertedFormat(const poly_flywe
 	if (inputFrameFormat.GetStereoFormat().GetImageCount() == mEncoding.GetImageCount())
 		return Video::Frame::Format(StereoFormat(inputImageFormat.GetResolution(), mEncoding), inputImageFormat);
 	else
-		throw invalid_argument("Input message format not supported by this codec.");
+		throw invalid_argument("Input frame format not supported by this codec.");
 }
 
 void StereoLabeler::ConvertImpl(Frame &&in, Frame &out)

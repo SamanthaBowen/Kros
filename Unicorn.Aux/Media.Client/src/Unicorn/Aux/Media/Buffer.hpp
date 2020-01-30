@@ -2,6 +2,7 @@
 #define Unicorn_Aux_Media_Buffer_hpp
 
 #include <memory>
+#include <Unicorn/Utils/array_proxy.hpp>
 
 namespace Unicorn::Aux::Media
 {
@@ -21,6 +22,9 @@ namespace Unicorn::Aux::Media
 			Buffer(size_t size);
 
 			~Buffer();
+
+			operator Utils::array_proxy<std::byte>();
+			operator Utils::array_view<std::byte>() const;
 
 			Buffer &operator =(const Buffer &other);
 			Buffer &operator =(Buffer &&other);
@@ -69,6 +73,16 @@ namespace Unicorn::Aux::Media
 		std::swap(mSize, other.mSize);
 
 		return *this;
+	}
+
+	inline Buffer::operator Utils::array_proxy<std::byte>()
+	{
+		return Utils::array_proxy<std::byte>(data(), size());
+	}
+
+	inline Buffer::operator Utils::array_view<std::byte>() const
+	{
+		return Utils::array_view<std::byte>(data(), size());
 	}
 
 	inline size_t Buffer::size() const

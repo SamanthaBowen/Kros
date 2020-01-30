@@ -37,16 +37,16 @@ poly_flyweight<Frame::Format> OpencvCodec::GetConvertedFormat(const poly_flyweig
 			Video::Frame::Format
 			(
 				inputFrameFormat.GetStereoFormat(),
-				Video::ImageFormat::GetRgbFormat
+				Video::ImageFormat::GetFormat
 				(
-					RgbImageEncoding::B8G8R8,
+					PixelImageEncoding::B8G8R8,
 					inputImageFormat.GetResolution(),
 					inputImageFormat.GetColorspace()
 				)
 			);
 	}
 	else
-		throw invalid_argument("Input message format not supported by this codec.");
+		throw invalid_argument("Input frame format not supported by this codec.");
 }
 
 void OpencvCodec::ConvertImpl(Frame &&in, Frame &out)

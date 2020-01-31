@@ -9,7 +9,7 @@
 #include "Unicorn/Aux/Media/Video/Frame.hpp"
 #include "Unicorn/Aux/Media/Video/StereoEncoding.hpp"
 
-namespace Unicorn::Aux::Media::Video::Filters
+namespace Unicorn::Aux::Media::Video::Codecs
 {
 	class StereoCodec final :
 		public SimpleCodec<Frame, Frame>

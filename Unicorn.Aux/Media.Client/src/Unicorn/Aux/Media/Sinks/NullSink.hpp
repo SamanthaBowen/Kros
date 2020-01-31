@@ -5,11 +5,11 @@
 
 namespace Unicorn::Aux::Media::Sinks
 {
-	class NullSink :
-		public Node
+	class NullSink final :
+		public Sink
 	{
 		private:
-			virtual void HandleOpenWrite(std::unique_ptr<InStream> stream) = 0;
+			virtual void HandleOpenWrite(std::unique_ptr<InStream> stream) override final;
 	};
 
 	inline void NullSink::HandleOpenWrite(std::unique_ptr<InStream> stream)

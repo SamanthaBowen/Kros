@@ -9,7 +9,7 @@ using namespace Unicorn::Utils;
 
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Aux::Media::Video;
-using namespace Unicorn::Aux::Media::Video::Filters;
+using namespace Unicorn::Aux::Media::Video::Codecs;
 
 StereoCodec::StereoCodec(StereoEncoding encoding) :
 	mEncoding(encoding)

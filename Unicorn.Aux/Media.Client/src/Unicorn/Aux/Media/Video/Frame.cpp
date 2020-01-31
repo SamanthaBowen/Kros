@@ -8,12 +8,12 @@ using namespace Unicorn::Aux::Media::Video;
 Frame::Frame(const poly_flyweight<Format> &format) :
 	mFormat(format)
 {
-	const auto &stereoChannels = mFormat.get().GetStereoFormat().GetChannels();
-	mImages.reserve(stereoChannels.size());
+	const auto imagesCount = mFormat.get().GetStereoFormat().GetImageCount();
+	mImages.reserve(imagesCount);
 
 	const auto &imageFormat = format.get().GetImageFormat();
 
-	for (const auto channel : stereoChannels)
+	for (size_t i = 0; i < imagesCount; ++i)
 		mImages.emplace_back(imageFormat);
 }
 

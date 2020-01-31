@@ -32,7 +32,6 @@ namespace Unicorn::Aux::Media::Video
 		private:
 			std::vector<ImageStereoFormat> mImageFormats;
 			std::map<StereoChannel, size_t> mImageIndexByChannel;
-			std::map<StereoChannel, boost::qvm::vec<size_t, 2>> mResolutionsByChannel;
 	};
 
 	inline bool StereoFormat::operator ==(const StereoFormat &rhs) const

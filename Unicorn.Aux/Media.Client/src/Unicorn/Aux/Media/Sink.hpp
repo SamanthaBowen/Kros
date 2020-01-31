@@ -12,6 +12,8 @@ namespace Unicorn::Aux::Media
 	{
 		public:
 			SinkPin *GetPin();
+			
+			void Connect(SourcePin &source);
 		protected:
 			Sink();
 		private:
@@ -23,6 +25,11 @@ namespace Unicorn::Aux::Media
 	inline SinkPin *Sink::GetPin()
 	{
 		return mPin.get();
+	}
+
+	inline void Sink::Connect(SourcePin &source)
+	{
+		GetPin()->Connect(source);
 	}
 }
 

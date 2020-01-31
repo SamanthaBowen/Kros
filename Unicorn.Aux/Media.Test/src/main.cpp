@@ -7,12 +7,16 @@
 
 #include "Unicorn/Aux/Media/Filters/Gauge.hpp"
 #include "Unicorn/Aux/Media/Filters/Queue.hpp"
+#include "Unicorn/Aux/Media/Sinks/NullSink.hpp"
 #include "Unicorn/Aux/Media/Sources/V4lSource.hpp"
 #include "Unicorn/Aux/Media/Control/EndOfStream.hpp"
 #include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
 #include "Unicorn/Aux/Media/Video/Frame.hpp"
 #include "Unicorn/Aux/Media/Video/FrameFormat.hpp"
 #include "Unicorn/Aux/Media/Video/Codecs/OpencvCodec.hpp"
+#include "Unicorn/Aux/Media/Video/Codecs/StereoCodec.hpp"
+#include "Unicorn/Aux/Media/Video/Filters/StereoLabeler.hpp"
+#include "Unicorn/Aux/Media/Video/Nodes/StereoSplitter.hpp"
 
 using namespace std;
 using namespace std::chrono;
@@ -23,6 +27,7 @@ using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Aux::Media::Control;
 using namespace Unicorn::Aux::Media::Filters;
+using namespace Unicorn::Aux::Media::Sinks;
 using namespace Unicorn::Aux::Media::Sources;
 
 namespace
@@ -52,8 +57,17 @@ int main()
 	const string windowName = "Unicorn Aux Media Test";
 
 	V4lSource source("/dev/video0");
-	Video::Codecs::OpencvCodec codec;
+	const auto queue0 = make_shared<Queue>(4);
+	Video::Filters::StereoLabeler stereoLabler(Video::ImageStereoEncoding::SideBySideLeftRight);
+	Video::Codecs::OpencvCodec ocvCodec;
+	Video::Codecs::StereoCodec stereoCodec
+	(
+		Video::StereoEncoding { Video::ImageStereoEncoding::WholeLeft, Video::ImageStereoEncoding::WholeRight }
+	);
 	Gauge gauage;
+	const auto queue1 = make_shared<Queue>(4);
+	Video::Nodes::StereoSplitter splitter(Video::StereoChannelSet::Stereo);
+	NullSink nullSink;
 
 	if
 	(
@@ -70,7 +84,7 @@ int main()
 	const auto sourceStreamFormat = dynamic_cast<const Video::IntraframeFormat &>(source.GetFormat().get());
 	const auto sourceFrameFormat = sourceStreamFormat.GetFrameFormat();
 	const auto sourceFramerate = sourceStreamFormat.GetNominalFramerate();
-	const auto opencvFrameFormat = codec.GetConvertedFormat(sourceFrameFormat);
+	const auto opencvFrameFormat = ocvCodec.GetConvertedFormat(sourceFrameFormat);
 
 	if (sourceFramerate)
 	{
@@ -85,7 +99,17 @@ int main()
 	namedWindow(windowName);
 	startWindowThread();
 
-	const auto stream = make_shared<Queue>(4)->Open(gauage.Connect(codec.Connect(make_shared<Queue>(4)->Connect(source))));
+	auto stereoSourcePin =
+		queue1->Connect
+		(
+			gauage.Connect
+			(
+				stereoCodec.Connect(ocvCodec.Connect(stereoLabler.Connect(queue0->Connect(source))))
+			)
+		);
+	const auto &splitSources = splitter.Connect(stereoSourcePin);
+	const auto stream = splitSources.at(Video::StereoChannel::Left)->Open();
+	nullSink.Connect(*splitSources.at(Video::StereoChannel::Right));
 
 	size_t frameCount = 0;
 

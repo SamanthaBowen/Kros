@@ -17,6 +17,7 @@ namespace Unicorn::Aux::Media::Video
 			static StereoEncoding GetSingleChannelEncoding(StereoChannel channel);
 
 			StereoEncoding(ImageStereoEncoding imageEncoding);
+			StereoEncoding(std::initializer_list<ImageStereoEncoding> imageEncodings);
 			StereoEncoding(std::vector<ImageStereoEncoding> imageEncodings);
 
 			bool operator ==(const StereoEncoding &rhs) const;
@@ -52,7 +53,12 @@ namespace Unicorn::Aux::Media::Video
 		mImageEncodings({ imageEncoding })
 	{
 	}
-	
+
+	inline StereoEncoding::StereoEncoding(std::initializer_list<ImageStereoEncoding> imageEncodings) :
+		mImageEncodings(imageEncodings)
+	{
+	}
+
 	inline StereoEncoding::StereoEncoding(std::vector<ImageStereoEncoding> imageEncodings) :
 		mImageEncodings(std::move(imageEncodings))
 	{

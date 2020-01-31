@@ -1,6 +1,8 @@
 #ifndef Unicorn_Aux_Media_Video_StereoChannel_hpp
 #define Unicorn_Aux_Media_Video_StereoChannel_hpp
 
+#include <cstdint>
+#include <Unicorn/Utils/enum_set.hpp>
 #include <Unicorn/Utils/Typetraits/enum_traits.hpp>
 
 namespace Unicorn::Aux::Media::Video
@@ -26,6 +28,15 @@ namespace Unicorn::Utils
 			static constexpr Unicorn::Aux::Media::Video::StereoChannel lowest()	{ return Unicorn::Aux::Media::Video::StereoChannel::Center; }
 			static constexpr Unicorn::Aux::Media::Video::StereoChannel max()	{ return Unicorn::Aux::Media::Video::StereoChannel::Right; }
 	};
+}
+
+namespace Unicorn::Aux::Media::Video
+{
+	namespace StereoChannelSet
+	{
+		extern Utils::enum_set<StereoChannel> Mono;
+		extern Utils::enum_set<StereoChannel> Stereo;
+	}
 }
 
 #endif

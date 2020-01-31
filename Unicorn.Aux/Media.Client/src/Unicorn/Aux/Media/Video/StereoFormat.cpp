@@ -1,5 +1,7 @@
 #include "StereoFormat.hpp"
 
+#include <boost/qvm/vec_access.hpp>
+
 using namespace std;
 using namespace boost::qvm;
 
@@ -49,12 +51,11 @@ StereoFormat::StereoFormat(vector<ImageStereoFormat> imageFormats) :
 
 StereoFormat::StereoFormat(const vec<uint32_t, 2> &imageResolution, StereoEncoding encoding)
 {
-	for (const auto &imageEncoding : encoding.GetImageEncodings())
-		mImageFormats.emplace_back(imageResolution, imageEncoding);
-	
-	for (size_t i = 0; i < mImageFormats.size(); ++i)
+	const auto &imageEncodings = encoding.GetImageEncodings();
+
+	for (size_t i = 0; i < imageEncodings.size(); ++i)
 	{
-		const auto &imageFormat = mImageFormats[i];
+		const auto &imageFormat = mImageFormats.emplace_back(imageResolution, imageEncodings[i]);
 
 		for (const auto channel : imageFormat.GetChannels())
 		{

@@ -201,7 +201,15 @@ namespace Unicorn::Utils
 	template <typename T>
 	inline constexpr typename enum_set<T>::const_iterator enum_set<T>::cbegin() const
 	{
-		return const_iterator(&mFlags, 0);
+		size_t i = 0;
+
+		for (i = 0; i < mFlags.size(); ++i)
+		{
+			if (mFlags[i])
+				break;
+		}
+
+		return const_iterator(&mFlags, i);
 	}
 
 	template <typename T>

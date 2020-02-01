@@ -49,6 +49,8 @@ namespace Unicorn::Aux::Media::Video
 	class PixelImageEncodingInfo
 	{
 		public:
+			static constexpr std::optional<PixelImageEncodingInfo> TryGet(ImageEncoding encoding);
+
 			constexpr PixelImageEncodingInfo(PixelImageEncoding encoding);
 
 			constexpr operator PixelImageEncoding() const;
@@ -74,6 +76,22 @@ namespace Unicorn::Aux::Media::Video
 			ImageEncoding mEncoding;
 			std::optional<size_t> mPixelSize;
 	};
+
+	inline constexpr std::optional<PixelImageEncodingInfo> PixelImageEncodingInfo::TryGet(ImageEncoding encoding)
+	{
+		switch (encoding)
+		{
+			case ImageEncoding::B8G8R8:
+				return PixelImageEncodingInfo(PixelImageEncoding(encoding));
+				break;
+			case ImageEncoding::UYVY:
+			case ImageEncoding::YUYV:
+			case ImageEncoding::Jpeg:
+			case ImageEncoding::Mjpeg:
+				return std::nullopt;
+				break;
+		}
+	}
 
 	inline constexpr PixelImageEncodingInfo::PixelImageEncodingInfo(PixelImageEncoding encoding) :
 		mEncoding(encoding),

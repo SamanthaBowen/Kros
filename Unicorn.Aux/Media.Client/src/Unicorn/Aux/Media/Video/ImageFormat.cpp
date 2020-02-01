@@ -8,22 +8,28 @@ using namespace Unicorn::Aux::Media::Video;
 
 ImageFormat ImageFormat::GetFormat
 (
-	PixelImageEncoding encoding,
+	ImageEncoding encoding,
 	vec<uint32_t, 2> resolution,
 	const shared_ptr<const IccProfile> &colorspace
 )
 {
+	// TODO: Get plane count from encoding info.
+
 	// TODO: Use C++20 designated initializers once they are available.
 	PlaneFormat plane;
-	plane.PixelDataSize = PixelImageEncodingInfo(encoding).GetPixelDataSize();
-	plane.RowDataSize = X(resolution) * *plane.PixelDataSize;
-	plane.DataSize = Y(resolution) * *plane.RowDataSize;
+	plane.PixelDataSize = ImageEncodingInfo(encoding).GetPixelDataSize();
+	
+	if (plane.PixelDataSize)
+		plane.RowDataSize = X(resolution) * *plane.PixelDataSize;
+	
+	if (plane.RowDataSize)
+		plane.DataSize = Y(resolution) * *plane.RowDataSize;
 
 	return
 		ImageFormat
 		(
 			resolution,
-			ImageEncoding(encoding),
+			encoding,
 			colorspace,
 			{ plane }
 		);
@@ -35,17 +41,5 @@ ImageFormat ImageFormat::GetMjpegFormat
 	const shared_ptr<const IccProfile> &colorspace
 )
 {
-	// TODO: Use C++20 designated initializers once they are available.
-	PlaneFormat plane;
-	plane.RowDataSize = nullopt;
-	plane.DataSize = nullopt;
-
-	return
-		ImageFormat
-		(
-			resolution,
-			ImageEncoding::Mjpeg,
-			colorspace,
-			{ plane }
-		);
+	return GetFormat(ImageEncoding::Mjpeg, resolution, colorspace);
 }

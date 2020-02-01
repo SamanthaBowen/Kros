@@ -56,7 +56,7 @@ int main()
 {
 	const string windowName = "Unicorn Aux Media Test";
 
-	V4lSource source("/dev/video0");
+	V4lSource source("/dev/video2");
 	const auto queue0 = make_shared<Queue>(4);
 	Video::Filters::StereoLabeler stereoLabler(Video::ImageStereoEncoding::SideBySideLeftRight);
 	Video::Codecs::OpencvCodec ocvCodec;
@@ -74,6 +74,7 @@ int main()
 		!TrySetFormats
 		(
 			source,
+			Video::IntraframeFormat(Video::FrameFormat::GetMjpegFormat({ 2560, 720 }, IccProfile::GetSrgbProfile()), Fps(60)),
 			Video::IntraframeFormat(Video::FrameFormat::GetMjpegFormat({ 1280, 720 }, IccProfile::GetSrgbProfile()), Fps(60)),
 			Video::IntraframeFormat(Video::FrameFormat::GetMjpegFormat({ 1280, 720 }, IccProfile::GetSrgbProfile()), Fps(30)),
 			Video::IntraframeFormat(Video::FrameFormat::GetMjpegFormat({ 1280, 720 }, IccProfile::GetSrgbProfile()))
@@ -107,9 +108,10 @@ int main()
 				stereoCodec.Connect(ocvCodec.Connect(stereoLabler.Connect(queue0->Connect(source))))
 			)
 		);
-	const auto &splitSources = splitter.Connect(stereoSourcePin);
-	const auto stream = splitSources.at(Video::StereoChannel::Left)->Open();
-	nullSink.Connect(*splitSources.at(Video::StereoChannel::Right));
+	const auto stream = stereoSourcePin.Open();
+	//const auto &splitSources = splitter.Connect(stereoSourcePin);
+	//const auto stream = splitSources.at(Video::StereoChannel::Left)->Open();
+	//nullSink.Connect(*splitSources.at(Video::StereoChannel::Right));
 
 	size_t frameCount = 0;
 

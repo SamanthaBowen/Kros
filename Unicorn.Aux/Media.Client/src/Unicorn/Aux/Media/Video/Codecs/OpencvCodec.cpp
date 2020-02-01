@@ -39,7 +39,7 @@ poly_flyweight<Frame::Format> OpencvCodec::GetConvertedFormat(const poly_flyweig
 				inputFrameFormat.GetStereoFormat(),
 				Video::ImageFormat::GetFormat
 				(
-					PixelImageEncoding::B8G8R8,
+					ImageEncoding::B8G8R8,
 					inputImageFormat.GetResolution(),
 					inputImageFormat.GetColorspace()
 				)

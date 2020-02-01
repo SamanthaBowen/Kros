@@ -8,7 +8,7 @@ using namespace Unicorn::Aux::Media::Video;
 
 FrameFormat FrameFormat::GetFormat
 (
-	PixelImageEncoding encoding,
+	ImageEncoding encoding,
 	vec<uint32_t, 2> resolution,
 	const shared_ptr<const IccProfile> &colorspace
 )

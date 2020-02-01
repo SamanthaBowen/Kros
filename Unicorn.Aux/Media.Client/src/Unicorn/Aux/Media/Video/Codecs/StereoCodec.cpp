@@ -29,9 +29,11 @@ poly_flyweight<Frame::Format> StereoCodec::GetConvertedFormat(const poly_flyweig
 	const auto &inputFrameFormat = inputFormat.get();
 	const auto &inputStereoFormat = inputFrameFormat.GetStereoFormat();
 	const auto &inputImageFormat = inputFrameFormat.GetImageFormat();
-	const auto inputImageEncodingInfo = ImageEncodingInfo(inputImageFormat.GetEncoding());
+	const auto &inputImageEncoding = inputImageFormat.GetEncoding();
 
-	if (const auto pixelSizeOpt = inputImageEncodingInfo.GetPixelDataSize())
+	vec<size_t, 2> outputImageResolution = { 0, 0 };
+
+	if (const auto inputImageEncodingInfo = PixelImageEncodingInfo::TryGet(inputImageEncoding))
 	{
 		std::vector<ImageStereoFormat> imageFormats;
 		imageFormats.reserve(mEncoding.GetImageCount());
@@ -43,13 +45,34 @@ poly_flyweight<Frame::Format> StereoCodec::GetConvertedFormat(const poly_flyweig
 			switch (imageEncoding)
 			{
 				case ImageStereoEncoding::WholeCenter:
-					imageFormats.emplace_back(inputStereoFormat.GetResolution(StereoChannel::Center), imageEncoding);
+				{
+					const auto resolution = inputStereoFormat.GetResolution(StereoChannel::Center);
+
+					X(outputImageResolution) = max(X(outputImageResolution), X(resolution));
+					Y(outputImageResolution) = max(Y(outputImageResolution), Y(resolution));
+
+					imageFormats.emplace_back(resolution, imageEncoding);
+				}
 					break;
 				case ImageStereoEncoding::WholeLeft:
-					imageFormats.emplace_back(inputStereoFormat.GetResolution(StereoChannel::Left), imageEncoding);
+				{
+					const auto resolution = inputStereoFormat.GetResolution(StereoChannel::Left);
+
+					X(outputImageResolution) = max(X(outputImageResolution), X(resolution));
+					Y(outputImageResolution) = max(Y(outputImageResolution), Y(resolution));
+
+					imageFormats.emplace_back(resolution, imageEncoding);
+				}
 					break;
 				case ImageStereoEncoding::WholeRight:
-					imageFormats.emplace_back(inputStereoFormat.GetResolution(StereoChannel::Right), imageEncoding);
+				{
+					const auto resolution = inputStereoFormat.GetResolution(StereoChannel::Right);
+
+					X(outputImageResolution) = max(X(outputImageResolution), X(resolution));
+					Y(outputImageResolution) = max(Y(outputImageResolution), Y(resolution));
+
+					imageFormats.emplace_back(resolution, imageEncoding);
+				}
 					break;
 				case ImageStereoEncoding::SideBySideLeftRight:
 				{
@@ -57,6 +80,9 @@ poly_flyweight<Frame::Format> StereoCodec::GetConvertedFormat(const poly_flyweig
 
 					if (leftResolution != inputStereoFormat.GetResolution(StereoChannel::Right))
 						throw invalid_argument("Input stereo format not supported by this codec.");
+
+					X(outputImageResolution) = max(X(outputImageResolution), X(leftResolution));
+					Y(outputImageResolution) = max(Y(outputImageResolution), Y(leftResolution));
 
 					imageFormats.emplace_back
 					(
@@ -68,7 +94,17 @@ poly_flyweight<Frame::Format> StereoCodec::GetConvertedFormat(const poly_flyweig
 			}
 		}
 
-		return Video::Frame::Format(StereoFormat(std::move(imageFormats)), inputImageFormat);
+		return
+			Video::Frame::Format
+			(
+				StereoFormat(std::move(imageFormats)),
+				ImageFormat::GetFormat
+				(
+					inputImageEncodingInfo.value(),
+					outputImageResolution,
+					inputImageFormat.GetColorspace()
+				)
+			);
 	}
 	else
 		throw invalid_argument("Input frame format not supported by this codec.");
@@ -101,10 +137,15 @@ void StereoCodec::ConvertImpl(Frame &&in, Frame &out)
 
 		for (size_t p = 0; p < outImageFormat.GetPlanesCount(); ++p)
 		{
-			const auto dataSlice = inSubimage.GetPixelsSlice() * outImageFormat.GetPlane(p).PixelDataSize.value();
+			const auto pixelDataSize = outImageFormat.GetPlane(p).PixelDataSize.value();
+			
+			const auto inDataSlice =
+				inSubimage.GetPixelsSlice() * pixelDataSize;
+			const auto outDataSlice =
+				outSubimage.GetPixelsSlice() * pixelDataSize;
 
-			auto inPlaneBufferSliced = dataSlice(inImage.GetPlane(p).Buffer.ToArrayProxy());
-			auto outPlaneBufferSliced = dataSlice(outImage.GetPlane(p).Buffer.ToArrayProxy());
+			auto inPlaneBufferSliced = inDataSlice(inImage.GetPlane(p).Buffer.ToArrayProxy());
+			auto outPlaneBufferSliced = outDataSlice(outImage.GetPlane(p).Buffer.ToArrayProxy());
 
 			copy(inPlaneBufferSliced.begin(), inPlaneBufferSliced.end(), outPlaneBufferSliced.begin());
 		}

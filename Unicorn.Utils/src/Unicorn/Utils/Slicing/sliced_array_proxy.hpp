@@ -56,7 +56,7 @@ namespace Unicorn::Utils
 			size_t mSegmentLeft;
 			size_t mSegment;
 
-			constexpr iterator(T *ptr, size_t stride, size_t segment);
+			constexpr iterator(T *ptr, size_t stride, size_t segmentLeft, size_t segment);
 	};
 	
 	template <typename T>
@@ -87,14 +87,23 @@ namespace Unicorn::Utils
 			size_t mSegmentLeft;
 			size_t mSegment;
 
-			constexpr const_iterator(const T *ptr, size_t stride, size_t segment);
+			constexpr const_iterator(const T *ptr, size_t stride, size_t segmentLeft, size_t segment);
 	};
 
 	template <typename T>
-	inline constexpr sliced_array_proxy<T>::iterator::iterator(T *ptr, size_t stride, size_t segment) :
+	inline constexpr sliced_array_proxy<T>::iterator::iterator(T *ptr, size_t stride, size_t segmentLeft, size_t segment) :
 		mPtr(ptr),
 		mStride(stride),
-		mSegmentLeft(segment),
+		mSegmentLeft(segmentLeft),
+		mSegment(segment)
+	{
+	}
+
+	template <typename T>
+	inline constexpr sliced_array_proxy<T>::const_iterator::const_iterator(const T *ptr, size_t stride, size_t segmentLeft, size_t segment) :
+		mPtr(ptr),
+		mStride(stride),
+		mSegmentLeft(segmentLeft),
 		mSegment(segment)
 	{
 	}
@@ -173,15 +182,6 @@ namespace Unicorn::Utils
 	}
 
 	template <typename T>
-	inline constexpr sliced_array_proxy<T>::const_iterator::const_iterator(const T *ptr, size_t stride, size_t segment) :
-		mPtr(ptr),
-		mStride(stride),
-		mSegmentLeft(segment),
-		mSegment(segment)
-	{
-	}
-
-	template <typename T>
 	constexpr bool sliced_array_proxy<T>::const_iterator::operator ==(const const_iterator &rhs) const
 	{
 		return
@@ -231,13 +231,25 @@ namespace Unicorn::Utils
 	template <typename T>
 	inline constexpr typename sliced_array_proxy<T>::iterator sliced_array_proxy<T>::begin()
 	{
-		return iterator(mSlice.begin(mArray.data()), mSlice.stride(), mSlice.segment());
+		return iterator(mSlice.begin(mArray.data()), mSlice.stride(), mSlice.segment(), mSlice.segment());
 	}
 
 	template <typename T>
 	inline constexpr typename sliced_array_proxy<T>::iterator sliced_array_proxy<T>::end()
 	{
-		return iterator(std::min(mArray.end(), mSlice.end(mArray.data())), mSlice.stride(), mSlice.segment());
+		const auto stride = mSlice.stride();
+		const auto segment = mSlice.segment();
+		auto distance = std::min<size_t>(mArray.end() - mSlice.begin(mArray.data()), mSlice.end() - mSlice.begin());
+
+		ssize_t segmentLeft = (ssize_t)segment - (distance % segment + stride);
+
+		if (segmentLeft <= 0)
+		{
+			distance += stride - segmentLeft;
+			segmentLeft = segment;
+		}
+
+		return iterator(mArray.data() + distance, stride, segmentLeft, segment);
 	}
 
 	template <typename T, typename OutIter>

@@ -40,31 +40,13 @@ namespace Unicorn::Aux::Media::Video
 		Mjpeg	= GetFourccCode("MJPG"),	//!< \brief Motion JPEG
 	};
 
-	enum class PixelImageEncoding :
-		uint32_t
-	{
-		B8G8R8	= uint32_t(ImageEncoding::B8G8R8),
-	};
+	class PixelImageEncodingInfo;
 
-	class PixelImageEncodingInfo
-	{
-		public:
-			static constexpr std::optional<PixelImageEncodingInfo> TryGet(ImageEncoding encoding);
-
-			constexpr PixelImageEncodingInfo(PixelImageEncoding encoding);
-
-			constexpr operator PixelImageEncoding() const;
-			constexpr operator ImageEncoding() const;
-
-			constexpr size_t GetPixelDataSize() const;
-		private:
-			PixelImageEncoding mEncoding;
-			size_t mPixelSize;
-	};
-
+	/*
 	class ImageEncodingInfo
 	{
 		public:
+			ImageEncodingInfo(const MacropixelImageEncodingInfo &other);
 			constexpr ImageEncodingInfo(const PixelImageEncodingInfo &other);
 			constexpr ImageEncodingInfo(ImageEncoding encoding);
 
@@ -76,48 +58,19 @@ namespace Unicorn::Aux::Media::Video
 			ImageEncoding mEncoding;
 			std::optional<size_t> mPixelSize;
 	};
+	*/
+}
 
-	inline constexpr std::optional<PixelImageEncodingInfo> PixelImageEncodingInfo::TryGet(ImageEncoding encoding)
-	{
-		switch (encoding)
-		{
-			case ImageEncoding::B8G8R8:
-				return PixelImageEncodingInfo(PixelImageEncoding(encoding));
-				break;
-			case ImageEncoding::UYVY:
-			case ImageEncoding::YUYV:
-			case ImageEncoding::Jpeg:
-			case ImageEncoding::Mjpeg:
-				return std::nullopt;
-				break;
-		}
-	}
+#include "MacropixelImageEncoding.hpp"
+#include "PixelImageEncoding.hpp"
 
-	inline constexpr PixelImageEncodingInfo::PixelImageEncodingInfo(PixelImageEncoding encoding) :
-		mEncoding(encoding),
-		mPixelSize(0)	// HACK: So compiler doesn't complain about uninitialized member in constexpr constructor.
+namespace Unicorn::Aux::Media::Video
+{
+	/*
+	inline ImageEncodingInfo::ImageEncodingInfo(const MacropixelImageEncodingInfo &other) :
+		mEncoding(ImageEncoding(other)),
+		mPixelSize(other.GetIsMacropixelPixel() ? make_optional(other.GetMacropixelDataSize()) : std::nullopt)
 	{
-		switch (mEncoding)
-		{
-			case PixelImageEncoding::B8G8R8:
-				mPixelSize = 3;
-				break;
-		}
-	}
-
-	inline constexpr PixelImageEncodingInfo::operator PixelImageEncoding() const
-	{
-		return mEncoding;
-	}
-
-	inline constexpr PixelImageEncodingInfo::operator ImageEncoding() const
-	{
-		return ImageEncoding(mEncoding);
-	}
-
-	inline constexpr size_t PixelImageEncodingInfo::GetPixelDataSize() const
-	{
-		return mPixelSize;
 	}
 
 	inline constexpr ImageEncodingInfo::ImageEncodingInfo(const PixelImageEncodingInfo &other) :
@@ -129,18 +82,10 @@ namespace Unicorn::Aux::Media::Video
 	inline constexpr ImageEncodingInfo::ImageEncodingInfo(ImageEncoding encoding) :
 		mEncoding(encoding)
 	{
-		switch (mEncoding)
-		{
-			case ImageEncoding::B8G8R8:
-				mPixelSize = PixelImageEncodingInfo((PixelImageEncoding)(mEncoding)).GetPixelDataSize();
-				break;
-			case ImageEncoding::UYVY:
-			case ImageEncoding::YUYV:
-			case ImageEncoding::Jpeg:
-			case ImageEncoding::Mjpeg:
-				mPixelSize = std::nullopt;
-				break;
-		}
+		if (const auto &pixelInfo = PixelImageEncodingInfo::TryGet(encoding))
+			mPixelSize = pixelInfo.GetPixelDataSize();
+		else
+			mPixelSize = std::nullopt;
 	}
 
 	inline constexpr ImageEncodingInfo::operator ImageEncoding() const
@@ -152,6 +97,7 @@ namespace Unicorn::Aux::Media::Video
 	{
 		return mPixelSize;
 	}
+	*/
 }
 
 #endif

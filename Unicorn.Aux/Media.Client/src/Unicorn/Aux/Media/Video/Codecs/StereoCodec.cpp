@@ -116,7 +116,6 @@ void StereoCodec::ConvertImpl(Frame &&in, Frame &out)
 	const auto &outputFormat = out.GetFormat().get();
 	const auto outputChannels = outputFormat.GetStereoChannels();
 	const auto outImageFormat = outputFormat.GetImageFormat();
-	const auto pixelDataSize = ImageEncodingInfo(outImageFormat.GetEncoding()).GetPixelDataSize().value();
 
 	for (auto &image : out.GetImages())
 	{

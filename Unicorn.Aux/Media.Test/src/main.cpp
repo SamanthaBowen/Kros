@@ -74,10 +74,10 @@ int main()
 		!TrySetFormats
 		(
 			source,
-			Video::IntraframeFormat(Video::FrameFormat::GetMjpegFormat({ 2560, 720 }, IccProfile::GetSrgbProfile()), Fps(60)),
-			Video::IntraframeFormat(Video::FrameFormat::GetMjpegFormat({ 1280, 720 }, IccProfile::GetSrgbProfile()), Fps(60)),
-			Video::IntraframeFormat(Video::FrameFormat::GetMjpegFormat({ 1280, 720 }, IccProfile::GetSrgbProfile()), Fps(30)),
-			Video::IntraframeFormat(Video::FrameFormat::GetMjpegFormat({ 1280, 720 }, IccProfile::GetSrgbProfile()))
+			Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { 2560, 720 }, IccProfile::GetSrgbProfile()), Fps(60))
+			//Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { 1280, 720 }, IccProfile::GetSrgbProfile()), Fps(60)),
+			//Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { 1280, 720 }, IccProfile::GetSrgbProfile()), Fps(30)),
+			//Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { 1280, 720 }, IccProfile::GetSrgbProfile()))
 		)
 	)
 		throw invalid_argument("Frame Format not supported.");

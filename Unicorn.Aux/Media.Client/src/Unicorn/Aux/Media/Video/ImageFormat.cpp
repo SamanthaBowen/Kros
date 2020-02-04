@@ -17,13 +17,24 @@ ImageFormat ImageFormat::GetFormat
 
 	// TODO: Use C++20 designated initializers once they are available.
 	PlaneFormat plane;
-	plane.PixelDataSize = ImageEncodingInfo(encoding).GetPixelDataSize();
-	
-	if (plane.PixelDataSize)
-		plane.RowDataSize = X(resolution) * *plane.PixelDataSize;
-	
-	if (plane.RowDataSize)
-		plane.DataSize = Y(resolution) * *plane.RowDataSize;
+
+	if (const auto &encodingInfo = MacropixelImageEncodingInfo::TryGet(encoding))
+	{
+		const auto macropixelSize = encodingInfo->GetMacropixelDataSize();
+		const auto &macropixelRes = encodingInfo->GetMacropixelResolution();
+
+		plane.MacropixelDataSize = macropixelSize;
+		plane.MacropixelResolution = macropixelRes;
+
+		if (encodingInfo->GetIsMacropixelPixel())
+			plane.PixelDataSize = macropixelSize;
+
+		if ((X(resolution) % X(macropixelRes) == 0) and (Y(macropixelRes) == 1))
+		{
+			plane.RowDataSize = (X(resolution) / X(macropixelRes)) * macropixelSize;
+			plane.DataSize = Y(resolution) * *plane.RowDataSize;
+		}
+	}
 
 	return
 		ImageFormat

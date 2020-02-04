@@ -22,5 +22,5 @@ FrameFormat FrameFormat::GetMjpegFormat
 	const shared_ptr<const IccProfile> &colorspace
 )
 {
-	return FrameFormat(ImageFormat::GetMjpegFormat(resolution, colorspace));
+	return GetFormat(ImageEncoding::Mjpeg, resolution, colorspace);
 }

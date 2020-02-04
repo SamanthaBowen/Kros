@@ -29,6 +29,9 @@ namespace Unicorn::Aux::Media::Video::Codecs
 			virtual void ConvertImpl(Frame &&in, Frame &out) override final;
 		private:
 			BufferPool mBufferPool;
+
+			void Convert(Image &&in, Image &out, int ocvConversionCode);
+			void ConvertMjpeg(Image &&in, Image &out);
 	};
 }
 

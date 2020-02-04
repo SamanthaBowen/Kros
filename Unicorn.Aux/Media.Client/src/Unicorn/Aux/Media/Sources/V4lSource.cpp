@@ -1053,7 +1053,7 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream, promise<void> o
 			bufferV4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 			bufferV4l.memory = V4L2_MEMORY_MMAP;
 
-			V4lIoctl(mFd, VIDIOC_QUERYBUF, &bufferV4l);
+			check(V4lIoctl(mFd, VIDIOC_QUERYBUF, &bufferV4l));
 
 			const size_t memSize = bufferV4l.length;
 			void *const memData =
@@ -1089,6 +1089,7 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream, promise<void> o
 	catch (...)
 	{
 		openedPromise.set_exception_at_thread_exit(current_exception());
+		throw;
 	}
 
 	openedPromise.set_value();
@@ -1118,8 +1119,14 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream, promise<void> o
 			planeBuffer = planeBufferPool.Allocate(bufferV4l.bytesused);
 			copy(memory.Data, memory.Data + bufferV4l.bytesused, planeBuffer.data());
 
-			if (bufferV4l.field != V4L2_FIELD_NONE)
-				throw logic_error("Interlaced Formats not yet supported.");
+			switch (bufferV4l.field)
+			{
+				case V4L2_FIELD_ANY:	// HACK: Driver's should never return this, but just in case they do.
+				case V4L2_FIELD_NONE:
+					break;
+				default:
+					throw logic_error("Interlaced Formats not yet supported.");
+			}
 
 			if (bufferV4l.flags & V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC)
 			{

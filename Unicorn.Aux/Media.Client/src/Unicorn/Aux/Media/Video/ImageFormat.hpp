@@ -22,9 +22,12 @@ namespace Unicorn::Aux::Media::Video
 		public:
 			struct PlaneFormat
 			{
-				std::optional<size_t> PixelDataSize;
+				std::optional<size_t> MacropixelDataSize;
+				std::optional<boost::qvm::vec<size_t, 2>> MacropixelResolution;
 				std::optional<size_t> RowDataSize;
 				std::optional<size_t> DataSize;
+
+				std::optional<size_t> PixelDataSize;
 
 				bool operator ==(const PlaneFormat &rhs) const;
 				size_t hash_code() const;

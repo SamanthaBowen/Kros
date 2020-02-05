@@ -15,6 +15,7 @@
 #include "Unicorn/Aux/Media/Video/FrameFormat.hpp"
 #include "Unicorn/Aux/Media/Video/Codecs/OpencvCodec.hpp"
 #include "Unicorn/Aux/Media/Video/Codecs/StereoCodec.hpp"
+#include "Unicorn/Aux/Media/Video/Codecs/UnicornCodec.hpp"
 #include "Unicorn/Aux/Media/Video/Filters/StereoLabeler.hpp"
 #include "Unicorn/Aux/Media/Video/Nodes/StereoSplitter.hpp"
 
@@ -74,10 +75,10 @@ int main()
 		!TrySetFormats
 		(
 			source,
-			Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { 2560, 720 }, IccProfile::GetSrgbProfile()), Fps(60))
-			//Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { 1280, 720 }, IccProfile::GetSrgbProfile()), Fps(60)),
-			//Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { 1280, 720 }, IccProfile::GetSrgbProfile()), Fps(30)),
-			//Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { 1280, 720 }, IccProfile::GetSrgbProfile()))
+			Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { 2560, 720 }, IccProfile::GetSrgbProfile()), Fps(60)),
+			Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { 1280, 720 }, IccProfile::GetSrgbProfile()), Fps(60)),
+			Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { 1280, 720 }, IccProfile::GetSrgbProfile()), Fps(30)),
+			Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { 1280, 720 }, IccProfile::GetSrgbProfile()))
 		)
 	)
 		throw invalid_argument("Frame Format not supported.");
@@ -108,10 +109,10 @@ int main()
 				stereoCodec.Connect(ocvCodec.Connect(stereoLabler.Connect(queue0->Connect(source))))
 			)
 		);
-	const auto stream = stereoSourcePin.Open();
-	//const auto &splitSources = splitter.Connect(stereoSourcePin);
-	//const auto stream = splitSources.at(Video::StereoChannel::Left)->Open();
-	//nullSink.Connect(*splitSources.at(Video::StereoChannel::Right));
+	//const auto stream = stereoSourcePin.Open();
+	const auto &splitSources = splitter.Connect(stereoSourcePin);
+	const auto stream = splitSources.at(Video::StereoChannel::Left)->Open();
+	nullSink.Connect(*splitSources.at(Video::StereoChannel::Right));
 
 	size_t frameCount = 0;
 

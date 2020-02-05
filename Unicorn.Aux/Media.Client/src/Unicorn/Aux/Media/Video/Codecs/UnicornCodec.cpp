@@ -1,0 +1,132 @@
+#include "UnicornCodec.hpp"
+
+#include <algorithm>
+
+#include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
+
+using namespace std;
+
+using namespace Unicorn::Utils;
+
+using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Unicorn::Aux::Media;
+using namespace Unicorn::Aux::Media::Video;
+using namespace Unicorn::Aux::Media::Video::Codecs;
+
+poly_flyweight<StreamFormat> UnicornCodec::GetConvertedFormat(const poly_flyweight<StreamFormat> &inputFormat) const
+{
+	if (const auto inputFormatIf = dynamic_cast<const Video::IntraframeFormat *>(&(inputFormat.get())))
+		return Video::IntraframeFormat(GetConvertedFormat(inputFormatIf->GetFrameFormat()));
+	else
+		throw invalid_argument("Input stream format not supported by this codec.");
+}
+
+poly_flyweight<Frame::Format> UnicornCodec::GetConvertedFormat(const poly_flyweight<Frame::Format> &inputFormat) const
+{
+	const auto &inputFrameFormat = inputFormat.get();
+	const auto &inputImageFormat = inputFrameFormat.GetImageFormat();
+	const auto inputImageEncoding = inputImageFormat.GetEncoding();
+
+	if
+	(
+		(
+			inputImageEncoding == Video::ImageEncoding::UYVY or
+			inputImageEncoding == Video::ImageEncoding::YUYV
+		) and
+		(inputImageFormat.GetPlanes().size() == 1)
+	)
+	{
+		return
+			Video::Frame::Format
+			(
+				inputFrameFormat.GetStereoFormat(),
+				Video::ImageFormat::GetFormat
+				(
+					ImageEncoding::B8G8R8,
+					inputImageFormat.GetResolution(),
+					inputImageFormat.GetColorspace()
+				)
+			);
+	}
+	else
+		throw invalid_argument("Input frame format not supported by this codec.");
+}
+
+void UnicornCodec::ConvertImpl(Frame &&in, Frame &out)
+{
+	const auto imageCount = in.GetImages().size();
+
+	for (size_t imageIndex = 0; imageIndex < imageCount; ++imageIndex)
+	{
+		auto &inImage = in.GetImage(imageIndex);
+		auto &outImage = out.GetImage(imageIndex);
+		const auto inImageEncoding = inImage.GetFormat().GetEncoding();
+		
+		switch (inImageEncoding)
+		{
+			case ImageEncoding::UYVY:
+			case ImageEncoding::YUYV:
+				ConvertYuv422(move(inImage), outImage, MacropixelImageEncoding(inImageEncoding));
+				break;
+			default:
+				throw invalid_argument("Input image encoding not supported by this codec.");
+		}
+	}
+}
+
+namespace
+{
+	Bgr<uint8_t> ToBgr(uint8_t y, int8_t u, int8_t v)
+	{
+		// TODO: Do actual calculations.
+		return Bgr<uint8_t>(y, y, y);
+	}
+}
+
+void UnicornCodec::ConvertYuv422(Image &&in, Image &out, MacropixelImageEncoding inEncoding)
+{
+	// NOTE: This only converts correctly to encodings with 3 bytes per pixel.
+
+	const auto &inPlane = in.GetPlane(0);
+	const auto inResolution = in.GetFormat().GetResolution();
+	const auto outResolution = out.GetFormat().GetResolution();
+	const size_t outDataSize = 3 * X(outResolution)*Y(outResolution);
+
+	const auto &inPlaneBuffer = inPlane.Buffer;
+
+	auto &outPlaneBuffer = out.GetPlane(0).Buffer;
+	outPlaneBuffer = mBufferPool.Allocate(outDataSize);
+
+	size_t y0Offset;
+	size_t y1Offset;
+	size_t uOffset;
+	size_t vOffset;
+
+	switch (inEncoding)
+	{
+		case MacropixelImageEncoding::UYVY:
+			uOffset = 0;
+			y0Offset = 1;
+			vOffset = 2;
+			y0Offset = 3;
+			break;
+		case MacropixelImageEncoding::YUYV:
+		default:
+			y0Offset = 0;
+			uOffset = 1;
+			y1Offset = 2;
+			vOffset = 3;
+			break;
+	}
+
+	for (size_t macropixelIndex = 0; macropixelIndex < X(outResolution)*Y(outResolution)/2; ++macropixelIndex)
+	{
+		uint8_t y0 = uint8_t(inPlaneBuffer[(macropixelIndex * 4) + y0Offset]);
+		uint8_t y1 = uint8_t(inPlaneBuffer[(macropixelIndex * 4) + y1Offset]);
+		int8_t u = int8_t(inPlaneBuffer[(macropixelIndex * 4) + uOffset]);
+		int8_t v = int8_t(inPlaneBuffer[(macropixelIndex * 4) + vOffset]);
+
+		*(Bgr<uint8_t> *)(&outPlaneBuffer[(macropixelIndex * 6) + 0]) = ToBgr(y0, u, v);
+		*(Bgr<uint8_t> *)(&outPlaneBuffer[(macropixelIndex * 6) + 3]) = ToBgr(y1, u, v);
+	}
+}

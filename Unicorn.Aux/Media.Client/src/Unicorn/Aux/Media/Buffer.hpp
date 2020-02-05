@@ -29,6 +29,9 @@ namespace Unicorn::Aux::Media
 			Buffer &operator =(const Buffer &other);
 			Buffer &operator =(Buffer &&other);
 
+			std::byte &operator[](size_t i);
+			const std::byte &operator[](size_t i) const;
+
 			void reset(size_t size = 0);
 
 			size_t size() const;
@@ -76,6 +79,16 @@ namespace Unicorn::Aux::Media
 		std::swap(mSize, other.mSize);
 
 		return *this;
+	}
+
+	inline std::byte &Buffer::operator[](size_t i)
+	{
+		return *(data() + i);
+	}
+
+	inline const std::byte &Buffer::operator[](size_t i) const
+	{
+		return *(data() + i);
 	}
 
 	inline Buffer::operator Utils::array_proxy<std::byte>()

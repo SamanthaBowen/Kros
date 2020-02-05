@@ -1113,6 +1113,15 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream, promise<void> o
 			auto &memory = memories[bufferIndex];
 			bufferV4l = dequedBufferV4l;
 
+			// if field is V4L2_FIELD_ANY (which is an invalid driver result) and the buffer is empty, then we don't have a real frame
+			if ((bufferV4l.field == V4L2_FIELD_ANY) and (bufferV4l.bytesused == 0))
+			{
+				// requeue buffer
+				Queue(buffers[bufferIndex]);
+
+				continue;
+			}
+
 			Frame frame(frameFormat);
 
 			auto &planeBuffer = frame.GetImage(0).GetPlane(0).Buffer;
@@ -1121,7 +1130,6 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream, promise<void> o
 
 			switch (bufferV4l.field)
 			{
-				case V4L2_FIELD_ANY:	// HACK: Driver's should never return this, but just in case they do.
 				case V4L2_FIELD_NONE:
 					break;
 				default:

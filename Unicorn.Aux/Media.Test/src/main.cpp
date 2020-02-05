@@ -109,10 +109,14 @@ int main()
 				stereoCodec.Connect(ocvCodec.Connect(stereoLabler.Connect(queue0->Connect(source))))
 			)
 		);
-	//const auto stream = stereoSourcePin.Open();
 	const auto &splitSources = splitter.Connect(stereoSourcePin);
+
 	const auto stream = splitSources.at(Video::StereoChannel::Left)->Open();
 	nullSink.Connect(*splitSources.at(Video::StereoChannel::Right));
+	/*
+	nullSink.Connect(*splitSources.at(Video::StereoChannel::Left));
+	const auto stream = splitSources.at(Video::StereoChannel::Right)->Open();
+	*/
 
 	size_t frameCount = 0;
 

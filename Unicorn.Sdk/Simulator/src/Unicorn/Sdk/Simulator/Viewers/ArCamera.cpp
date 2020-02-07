@@ -18,6 +18,7 @@
 #include <Unicorn/Aux/Graphics/Colors/Bgr.hpp>
 
 #include <Unicorn/Aux/Media/Control/EndOfStream.hpp>
+#include <Unicorn/Aux/Media/Control/FormatChange.hpp>
 #include <Unicorn/Aux/Media/Video/Frame.hpp>
 #include <Unicorn/Aux/Media/Video/IntraframeFormat.hpp>
 
@@ -43,7 +44,6 @@ using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Aux::Media::Control;
 using namespace Unicorn::Aux::Media::Video;
-using namespace Unicorn::Aux::Media::Sources;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Parts;
@@ -54,82 +54,10 @@ using namespace Unicorn::Sdk::Simulator::Viewers;
 // Some Code from https://wiki.ogre3d.org/Creating+dynamic+textures, which is placed in the Public Domain.
 // https://wiki.ogre3d.org/Public+Domain+Unlicense
 
-namespace
-{
-	/*
-	void SetVideoMode(cv::VideoCapture &video, uint32_t colorEncoding, uint32_t width, uint32_t height, double fps)
-	{
-		video.set(cv::CAP_PROP_FRAME_WIDTH, width);
-		video.set(cv::CAP_PROP_FRAME_HEIGHT, height);
-		video.set(cv::CAP_PROP_FPS, fps);
-		video.set(cv::CAP_PROP_FOURCC, colorEncoding);
-
-		const auto actualWidth = video.get(cv::CAP_PROP_FRAME_WIDTH);
-		const auto actualHeight = video.get(cv::CAP_PROP_FRAME_HEIGHT);
-		//const auto actualFps = video.get(cv::CAP_PROP_FPS);
-		const auto actualColorEncoding = video.get(cv::CAP_PROP_FOURCC);
-
-		if
-		(
-			(actualWidth != width) or
-			(actualHeight != height) or
-			//(actualFps != fps) // Don't check FPS, since it might vary.
-			(actualColorEncoding != colorEncoding)
-		)
-		{
-			throw
-				runtime_error
-				(
-					std::to_string(width) + "x" + std::to_string(height) + " @" + std::to_string(fps) +
-					" with the specified color encoding" + " is not available.");
-		}
-	}
-	*/
-
-	bool TrySetFormats(V4lSource &source)
-	{
-		return false;
-	}
-
-	template <typename T0, typename... TR>
-	bool TrySetFormats(V4lSource &source, const T0& format0, const TR&... formatsR)
-	{
-		if (source.TrySetFormat(format0))
-			return true;
-		else
-			return TrySetFormats(source, formatsR...);
-	}
-
-	IntraframeFormat VideoMjpegFormat(uint32_t width, uint32_t height)
-	{
-		return
-			IntraframeFormat
-			(
-				FrameFormat::GetMjpegFormat({ width, height }, IccProfile::GetSrgbProfile())
-			);
-	}
-
-	IntraframeFormat VideoMjpegFormat(uint32_t width, uint32_t height, int32_t fps)
-	{
-		return
-			IntraframeFormat
-			(
-				FrameFormat::GetMjpegFormat({ width, height }, IccProfile::GetSrgbProfile()),
-				IntraframeFormat::Frequency::from_value(fps)
-			);
-	}
-}
-
 ArCamera::ArCamera(ArCameraSet *cameraSet, const CameraInfo &info) :
-	ArCamera(cameraSet, info.mDevicePath, info)
-{
-}
-
-ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraInfo &info) :
 	mCameraSet(cameraSet),
 	mInfo(make_unique<CameraInfo>(info)),
-	//mVideo(make_unique<cv::VideoCapture>(cameraPath, cv::CAP_V4L2)),
-	mVideoSource(path(string(cameraPath))),
+	mVideoSource(mInfo->GetRawSource()),
 	mMaterialPass0(nullptr),
 	mTextureColorState(nullptr),
 	mTextureDepthState(nullptr),
@@ -139,29 +67,6 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 	mUndistortMap2(cv::USAGE_ALLOCATE_DEVICE_MEMORY),
 	mFramerateActualInHz(0)
 {
-	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1920, 1080, 60);
-	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::UYVY), 1280, 720, 60);
-	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 60);
-	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::MJPG), 1280, 720, 30);
-	//SetVideoMode(*mVideo, uint32_t(ColorEncoding::YUYV), 612, 460, 30);
-
-	if
-	(
-		!TrySetFormats
-		(
-			mVideoSource,
-			VideoMjpegFormat(1920, 1080, 60),
-			VideoMjpegFormat(1280, 720, 60),
-			//VideoMjpegFormat(1920, 1080, 30),
-			VideoMjpegFormat(1280, 720, 30)
-			//VideoMjpegFormat(1920, 1080),
-			//VideoMjpegFormat(1280, 720),
-			//VideoMjpegFormat(612, 460)
-		)
-	)
-		throw runtime_error("Could not use any supported video format.");
-
-	//mColorEncoding = ColorEncoding(mVideo->get(cv::CAP_PROP_FOURCC));
 	mColorEncoding = ImageEncoding::B8G8R8;
 
 	switch (mColorEncoding)
@@ -177,17 +82,18 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 			//mFrameBgrDistorted = mFrameRaw;
 			break;
 	}
+}
 
-	/*
-	mFrameRawSize =
-		{
-			size_t(mVideo->get(cv::CAP_PROP_FRAME_WIDTH)),
-			size_t(mVideo->get(cv::CAP_PROP_FRAME_HEIGHT))
-		};
-	*/
+ArCamera::Duration ArCamera::GetLatency() const
+{
+	return mVideoPostFilterGauge.GetVideoLatency() - mVideoPreFilterGauge.GetVideoLatency();
+}
 
-	// TODO: RasterVideoFormat so we don't have to keep casting.
-	mFrameRawSize = dynamic_cast<const IntraframeFormat &>(mVideoSource.GetFormat().get()).GetFrameFormat().GetImageFormat().GetResolution();
+void ArCamera::HandleFormatChange(const StreamFormat &format)
+{
+	const auto &formatIf = dynamic_cast<const IntraframeFormat &>(format);
+
+	mFrameRawSize = formatIf.GetFrameFormat().GetImageFormat().GetResolution();
 
 	if ((uint8_t(mInfo->GetOrientation()) % 2) == 0)
 		mFrameSize = mFrameRawSize;
@@ -242,11 +148,6 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const utf8 &cameraPath, const CameraI
 	mTextureDepth.GetOpencvUMat() = cv::Scalar(0);
 
 	UpdateUndistortRectifyMap();
-}
-
-ArCamera::Duration ArCamera::GetLatency() const
-{
-	return mVideoPostFilterGauge.GetVideoLatency() - mVideoPreFilterGauge.GetVideoLatency();
 }
 
 void ArCamera::SetupOverlay()
@@ -363,7 +264,9 @@ bool ArCamera::Grab()
 	{
 		auto message = mVideoInput->Read();
 
-		if (auto frame = dynamic_cast<Frame *>(&*message))
+		if (auto formatChange = dynamic_cast<FormatChange *>(&*message))
+			HandleFormatChange(formatChange->GetStreamFormat());
+		else if (auto frame = dynamic_cast<Frame *>(&*message))
 		{
 			const auto &plane = frame->GetImage(0).GetPlane(0);
 

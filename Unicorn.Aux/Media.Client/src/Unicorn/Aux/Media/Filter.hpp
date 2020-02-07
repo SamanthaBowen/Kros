@@ -11,11 +11,12 @@ namespace Unicorn::Aux::Media
 		public Node
 	{
 		public:
-			SinkPin *GetSinkPin();
-			SourcePin *GetSourcePin();
+			std::shared_ptr<SinkPin> GetSinkPin();
+			std::shared_ptr<SourcePin> GetSourcePin();
 
 			SourcePin &Connect(Source &source);
 			SourcePin &Connect(SourcePin &source);
+			std::shared_ptr<SourcePin> Connect(const std::shared_ptr<SourcePin> &source);
 			std::unique_ptr<InStream> Open(Source &source);
 			std::unique_ptr<InStream> Open(SourcePin &source);
 		protected:
@@ -33,14 +34,16 @@ namespace Unicorn::Aux::Media
 			virtual void HandleOpen(std::unique_ptr<InStream> input, std::unique_ptr<OutStream> output) = 0;
 	};
 
-	inline SinkPin *Filter::GetSinkPin()
+	inline std::shared_ptr<SinkPin> Filter::GetSinkPin()
 	{
-		return mSink.get();
+		// shared_ptr aliasing constructor
+		return std::shared_ptr<SinkPin>(weak_from_this().lock(), mSink.get());
 	}
 
-	inline SourcePin *Filter::GetSourcePin()
+	inline std::shared_ptr<SourcePin> Filter::GetSourcePin()
 	{
-		return mSource.get();
+		// shared_ptr aliasing constructor
+		return std::shared_ptr<SourcePin>(weak_from_this().lock(), mSource.get());
 	}
 
 	inline SourcePin &Filter::Connect(Source &source)
@@ -52,6 +55,11 @@ namespace Unicorn::Aux::Media
 	{
 		mSink->Connect(source);
 		return *mSource;
+	}
+
+	inline std::shared_ptr<SourcePin> Filter::Connect(const std::shared_ptr<SourcePin> &source)
+	{
+		return std::shared_ptr<SourcePin>(weak_from_this().lock(), &Connect(*source));
 	}
 
 	inline std::unique_ptr<InStream> Filter::Open(Source &source)

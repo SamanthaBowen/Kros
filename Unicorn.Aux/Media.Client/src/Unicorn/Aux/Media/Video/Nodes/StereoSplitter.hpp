@@ -19,11 +19,12 @@ namespace Unicorn::Aux::Media::Video::Nodes
 		public:
 			StereoSplitter(Utils::enum_set<StereoChannel> channels, bool outputsMono = true);
 
-			SinkPin *GetSinkPin();
-			SourcePin *GetSourcePin(StereoChannel channel);
+			std::shared_ptr<SinkPin> GetSinkPin();
+			std::shared_ptr<SourcePin> GetSourcePin(StereoChannel channel);
 
 			const std::map<StereoChannel, std::unique_ptr<SourcePin>> &Connect(Source &source);
 			const std::map<StereoChannel, std::unique_ptr<SourcePin>> &Connect(SourcePin &source);
+			std::map<StereoChannel, std::shared_ptr<SourcePin>> Connect(const std::shared_ptr<SourcePin> &source);
 			std::map<StereoChannel, std::unique_ptr<InStream>> Open(Source &source);
 			std::map<StereoChannel, std::unique_ptr<InStream>> Open(SourcePin &source);
 		private:
@@ -46,19 +47,34 @@ namespace Unicorn::Aux::Media::Video::Nodes
 			void Consume(Utils::poly_any<Message> in, const std::map<StereoChannel, std::shared_ptr<OutStream>> &outputs);
 	};
 
-	inline SinkPin *StereoSplitter::GetSinkPin()
+	inline std::shared_ptr<SinkPin> StereoSplitter::GetSinkPin()
 	{
-		return mSink.get();
+		// shared_ptr aliasing constructor
+		return std::shared_ptr<SinkPin>(weak_from_this().lock(), mSink.get());
 	}
 
-	inline SourcePin *StereoSplitter::GetSourcePin(StereoChannel channel)
+	inline std::shared_ptr<SourcePin> StereoSplitter::GetSourcePin(StereoChannel channel)
 	{
-		return mSources[channel].get();
+		// shared_ptr aliasing constructor
+		return std::shared_ptr<SourcePin>(weak_from_this().lock(), mSources[channel].get());
 	}
 
 	inline const std::map<StereoChannel, std::unique_ptr<SourcePin>> &StereoSplitter::Connect(Source &source)
 	{
 		return Connect(*source.GetPin());
+	}
+
+	inline std::map<StereoChannel, std::shared_ptr<SourcePin>> StereoSplitter::Connect(const std::shared_ptr<SourcePin> &source)
+	{
+		std::map<StereoChannel, std::shared_ptr<SourcePin>> sourcesSp;
+
+		const auto &sourcesUp = Connect(*source);
+		const auto thisSp = weak_from_this().lock();
+
+		for (const auto &sourceUpByChannel : sourcesUp)
+			sourcesSp.emplace(sourceUpByChannel.first, std::shared_ptr<SourcePin>(thisSp, sourceUpByChannel.second.get()));
+
+		return sourcesSp;
 	}
 
 	inline std::map<StereoChannel, std::unique_ptr<InStream>> StereoSplitter::Open(Source &source)

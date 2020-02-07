@@ -121,6 +121,7 @@ int main(int argc, char **argv)
 		("ar-mono,arm", bp::value<string>(), "Path to Mono AR Camera device.")
 		("ar-left,arl", bp::value<string>(), "Path to Left AR Camera device.")
 		("ar-right,arr", bp::value<string>(), "Path to Right AR Camera device.")
+		// TODO: ("ar-stereo,ars", bp::value<string>(), "Path to Stereo (side-by-side) AR Camera device.")
 		("ar-mono-angle", bp::value<int>()->default_value(0), "Mono AR Camera orientation (0, 90, 180, or 270).")
 		("ar-left-angle", bp::value<int>()->default_value(0), "Left AR Camera orientation (0, 90, 180, or 270).")
 		("ar-right-angle", bp::value<int>()->default_value(0), "Right AR Camera orientation (0, 90, 180, or 270).")
@@ -145,6 +146,7 @@ int main(int argc, char **argv)
 	optional<utf8> arCameraMonoPath = try_get_as<string>(argVars, "ar-mono");
 	optional<utf8> arCameraLeftPath = try_get_as<string>(argVars, "ar-left");
 	optional<utf8> arCameraRightPath = try_get_as<string>(argVars, "ar-right");
+	// TODO: optional<utf8> arCameraStereoPath = try_get_as<string>(argVars, "ar-stereo");
 	int arCameraMonoAngle = argVars["ar-mono-angle"].as<int>();
 	int arCameraLeftAngle = argVars["ar-left-angle"].as<int>();
 	int arCameraRightAngle = argVars["ar-right-angle"].as<int>();

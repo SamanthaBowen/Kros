@@ -57,7 +57,7 @@ int main()
 {
 	const string windowName = "Unicorn Aux Media Test";
 
-	V4lSource source("/dev/video2");
+	V4lSource source("/dev/video0");
 	const auto queue0 = make_shared<Queue>(4);
 	Video::Filters::StereoLabeler stereoLabler(Video::ImageStereoEncoding::SideBySideLeftRight);
 	Video::Codecs::OpencvCodec ocvCodec;

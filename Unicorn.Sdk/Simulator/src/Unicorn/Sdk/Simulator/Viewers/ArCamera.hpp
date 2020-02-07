@@ -11,7 +11,6 @@
 
 #include <Unicorn/Aux/Media/Video/ImageEncoding.hpp>
 #include <Unicorn/Aux/Media/Filters/Gauge.hpp>
-#include <Unicorn/Aux/Media/Sources/V4lSource.hpp>
 
 #include <Unicorn/Xr/MovableEntity.hpp>
 
@@ -70,8 +69,7 @@ namespace Unicorn::Sdk::Simulator
 				ArCameraSet *mCameraSet;
 				std::unique_ptr<CameraInfo> mInfo;
 				// TODO: Use ICC Profile
-				//std::unique_ptr<cv::VideoCapture> mVideo;
-				Aux::Media::Sources::V4lSource mVideoSource;
+				std::shared_ptr<Aux::Media::SourcePin> mVideoSource;
 				Aux::Media::Filters::Gauge mVideoPreFilterGauge;
 				Aux::Media::Filters::Gauge mVideoPostFilterGauge;
 				std::unique_ptr<Aux::Media::InStream> mVideoInput;
@@ -115,12 +113,7 @@ namespace Unicorn::Sdk::Simulator
 					const CameraInfo &info
 				);
 
-				ArCamera
-				(
-					ArCameraSet *cameraSet,
-					const Utils::Text::utf8 &cameraPath,
-					const CameraInfo &info
-				);
+				void HandleFormatChange(const Aux::Media::StreamFormat &format);
 
 				void SetupOverlay();
 				void UpdateOverlay();

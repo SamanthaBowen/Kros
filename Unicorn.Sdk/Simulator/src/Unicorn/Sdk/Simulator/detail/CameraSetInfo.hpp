@@ -39,6 +39,35 @@ namespace Unicorn::Sdk::Simulator::detail
 		return mPose;
 	}
 
+	/* TODO:
+	class CameraSetProfile
+	{
+		public:
+			CameraSetProfile
+			(
+				std::unique_ptr<Utils::Math::Pose> &&monoPlacement,
+				std::unique_ptr<Utils::Math::Pose> &&leftPlacement,
+				std::unique_ptr<Utils::Math::Pose> &&rightPlacement
+			);
+
+			CameraSetProfile(const std::filesystem::path &file);
+
+			const std::optional<Utils::Math::Pose> &GetMonoPlacement() const;
+			const std::optional<Utils::Math::Pose> &GetLeftPlacement() const;
+			const std::optional<Utils::Math::Pose> &GetRightPlacement() const;
+
+			const cv::Vec3d &GetCvStereoTranslation() const;
+			const cv::Matx33d &GetCvStereoRotation() const;
+		private:
+			std::optional<Utils::Math::Pose> mMono;
+			std::optional<Utils::Math::Pose> mLeft;
+			std::optional<Utils::Math::Pose> mRight;
+
+			cv::Vec3d mStereoTranslation;
+			cv::Matx33d mStereoRotation;
+	};
+	*/
+
 	class CameraSetInfo
 	{
 		public:

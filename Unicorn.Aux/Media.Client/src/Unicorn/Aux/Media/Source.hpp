@@ -11,10 +11,11 @@ namespace Unicorn::Aux::Media
 		public Node
 	{
 		public:
-			SourcePin *GetPin();
+			std::shared_ptr<SourcePin> GetPin();
 
 			std::unique_ptr<InStream> Open();
 			void Connect(SinkPin &sink);
+			void Connect(const std::shared_ptr<SinkPin> &sink);
 		protected:
 			Source();
 		private:
@@ -23,9 +24,10 @@ namespace Unicorn::Aux::Media
 			virtual void HandleOpenRead(std::unique_ptr<OutStream> stream) = 0;
 	};
 
-	inline SourcePin *Source::GetPin()
+	inline std::shared_ptr<SourcePin> Source::GetPin()
 	{
-		return mPin.get();
+		// aliasing shared pointer constructor
+		return std::shared_ptr<SourcePin>(weak_from_this().lock(), mPin.get());
 	}
 
 	inline std::unique_ptr<InStream> Source::Open()
@@ -36,6 +38,11 @@ namespace Unicorn::Aux::Media
 	inline void Source::Connect(SinkPin &sink)
 	{
 		return GetPin()->Connect(sink);
+	}
+
+	inline void Source::Connect(const std::shared_ptr<SinkPin> &sink)
+	{
+		return Connect(*sink);
 	}
 }
 

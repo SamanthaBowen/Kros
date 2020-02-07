@@ -11,9 +11,10 @@ namespace Unicorn::Aux::Media
 		public Node
 	{
 		public:
-			SinkPin *GetPin();
+			std::shared_ptr<SinkPin> GetPin();
 			
 			void Connect(SourcePin &source);
+			void Connect(const std::shared_ptr<SourcePin> &source);
 		protected:
 			Sink();
 		private:
@@ -22,14 +23,20 @@ namespace Unicorn::Aux::Media
 			virtual void HandleOpenWrite(std::unique_ptr<InStream> stream) = 0;
 	};
 
-	inline SinkPin *Sink::GetPin()
+	inline std::shared_ptr<SinkPin> Sink::GetPin()
 	{
-		return mPin.get();
+		// aliasing shared pointer constructor
+		return std::shared_ptr<SinkPin>(weak_from_this().lock(), mPin.get());
 	}
 
 	inline void Sink::Connect(SourcePin &source)
 	{
 		GetPin()->Connect(source);
+	}
+	
+	inline void Sink::Connect(const std::shared_ptr<SourcePin> &source)
+	{
+		return Connect(*source);
 	}
 }
 

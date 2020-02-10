@@ -53,6 +53,7 @@ using namespace Unicorn::Aux::Clipboards;
 using namespace Unicorn::Aux::Geolocation;
 using namespace Unicorn::Aux::Input;
 using namespace Unicorn::Aux::Input::Components;
+using namespace Unicorn::Aux::Media::Video;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
@@ -178,7 +179,7 @@ void DesktopViewer::InitializeOgre()
 void DesktopViewer::Update()
 {
 	if (mArCameraSet)
-		mArCameraSet->PrepareForRendering(StereoChannel::Mono);
+		mArCameraSet->PrepareForRendering(StereoChannel::Center);
 
 	if (mSkeletonController)
 		mSkeletonController->Update();

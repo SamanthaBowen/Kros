@@ -10,10 +10,11 @@
 #include <boost/units/systems/si/frequency.hpp>
 #include <boost/units/systems/si/time.hpp>
 
+#include <Unicorn/Aux/Media/Video/StereoChannel.hpp>
+
 #include <Unicorn/Xr/MovableEntity.hpp>
 
 #include "ArCamera.hpp"
-#include "StereoChannel.hpp"
 
 #include "Unicorn/Sdk/Simulator/detail/CameraSetInfo.hpp"
 
@@ -42,7 +43,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			void SetCalibrationHandler(std::function<bool(ArCamera &camera, cv::UMat &in, cv::UMat &out)> &&handler);
 
 			void Update();
-			void PrepareForRendering(StereoChannel channel);
+			void PrepareForRendering(Aux::Media::Video::StereoChannel channel);
 		private:
 			std::unique_ptr<detail::CameraSetInfo> mInfo;
 

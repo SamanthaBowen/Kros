@@ -7,10 +7,20 @@
 
 #include "../Message.hpp"
 
+namespace Unicorn::Aux::Media
+{
+	class Node;
+	class SinkPin;
+	class SourcePin;
+}
+
 namespace Unicorn::Aux::Media::detail
 {
 	class Pipe
 	{
+		friend SinkPin;
+		friend SourcePin;
+
 		public:
 			Pipe() = default;
 
@@ -19,6 +29,9 @@ namespace Unicorn::Aux::Media::detail
 
 			void Write(Utils::poly_any<Message> message);
 		private:
+			std::shared_ptr<Node> mOwnedSource;
+			std::shared_ptr<Node> mOwnedSink;
+
 			std::mutex mMutex;
 			std::condition_variable mReadMonitor;
 			std::condition_variable mWriteMonitor;

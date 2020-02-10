@@ -15,24 +15,24 @@ SourcePin::SourcePin(Node *node, function<void (unique_ptr<OutStream>)> openHand
 
 unique_ptr<InStream> SourcePin::CreateInput(shared_ptr<Pipe> pipe)
 {
-	auto input = unique_ptr<InStream>(new InStream(move(pipe)));
-	input->mOwnedSource = mNode->weak_from_this().lock();
+	pipe->mOwnedSource = mNode->weak_from_this().lock();
 
-	return input;
+	return unique_ptr<InStream>(new InStream(move(pipe)));
 }
 
 unique_ptr<InStream> SourcePin::Open()
 {
 	auto pipe = make_shared<Pipe>();
+	pipe->mOwnedSource = mNode->weak_from_this().lock();
 
 	mOpenHandler(unique_ptr<OutStream>(new OutStream(pipe)));
 	return CreateInput(move(pipe));
 }
 
-void SourcePin::Connect(SinkPin &sink)
+void SourcePin::Connect(const shared_ptr<SinkPin> &sink)
 {
 	auto pipe = make_shared<Pipe>();
 
-	mOpenHandler(sink.CreateOutput(pipe));
-	sink.mOpenHandler(CreateInput(move(pipe)));
+	mOpenHandler(sink->CreateOutput(pipe));
+	sink->mOpenHandler(CreateInput(move(pipe)));
 }

@@ -24,13 +24,20 @@ StereoSplitter::StereoSplitter(enum_set<StereoChannel> channels, bool outputsMon
 		mSources.emplace(channel, CreateSourcePin(bind(&StereoSplitter::HandleOpenRead, this, channel, _1)));
 }
 
-const map<StereoChannel, unique_ptr<SourcePin>> &StereoSplitter::Connect(SourcePin &source)
+std::map<StereoChannel, std::shared_ptr<SourcePin>> StereoSplitter::Connect(const std::shared_ptr<SourcePin> &source)
 {
+	std::map<StereoChannel, std::shared_ptr<SourcePin>> sourcesSp;
+	const auto thisSp = weak_from_this().lock();
+
 	mSink->Connect(source);
-	return mSources;
+
+	for (const auto &sourceUpByChannel : mSources)
+		sourcesSp.emplace(sourceUpByChannel.first, std::shared_ptr<SourcePin>(thisSp, sourceUpByChannel.second.get()));
+
+	return sourcesSp;
 }
 
-map<StereoChannel, unique_ptr<InStream>> StereoSplitter::Open(SourcePin &source)
+map<StereoChannel, unique_ptr<InStream>> StereoSplitter::Open(const std::shared_ptr<SourcePin> &source)
 {
 	map<StereoChannel, unique_ptr<InStream>> inputs;
 

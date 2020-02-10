@@ -14,7 +14,6 @@ namespace Unicorn::Aux::Media
 			std::shared_ptr<SourcePin> GetPin();
 
 			std::unique_ptr<InStream> Open();
-			void Connect(SinkPin &sink);
 			void Connect(const std::shared_ptr<SinkPin> &sink);
 		protected:
 			Source();
@@ -35,14 +34,9 @@ namespace Unicorn::Aux::Media
 		return GetPin()->Open();
 	}
 
-	inline void Source::Connect(SinkPin &sink)
-	{
-		return GetPin()->Connect(sink);
-	}
-
 	inline void Source::Connect(const std::shared_ptr<SinkPin> &sink)
 	{
-		return Connect(*sink);
+		return GetPin()->Connect(sink);
 	}
 }
 

@@ -4,12 +4,12 @@
 #include <atomic>
 #include <vector>
 
+#include <Unicorn/Aux/Media/Video/StereoChannel.hpp>
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "SimulatorViewer.hpp"
 #include "ArCameraSet.hpp"
-#include "StereoChannel.hpp"
 
 namespace vr
 {
@@ -87,7 +87,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			void AddDevice(uint32_t index);
 			void HandleOpenvrEvent(const vr::VREvent_t &event);
 
-			void Render(StereoChannel stereoChannel);
+			void Render(Aux::Media::Video::StereoChannel stereoChannel);
 	};
 }
 

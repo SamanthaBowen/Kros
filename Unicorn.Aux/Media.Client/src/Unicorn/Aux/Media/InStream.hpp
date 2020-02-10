@@ -8,7 +8,6 @@
 
 namespace Unicorn::Aux::Media
 {
-	class Node;
 	class SinkPin;
 	class SourcePin;
 
@@ -27,7 +26,6 @@ namespace Unicorn::Aux::Media
 			void SetConsumerForAll(std::function<void (Utils::poly_any<Message>)> consumerForAll);
 		private:
 			std::shared_ptr<detail::Pipe> mPipe;
-			std::shared_ptr<Node> mOwnedSource;
 
 			InStream(const std::shared_ptr<detail::Pipe> &pipe);
 			InStream(std::shared_ptr<detail::Pipe> &&pipe);

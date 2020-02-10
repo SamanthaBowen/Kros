@@ -36,20 +36,6 @@ namespace Unicorn::Sdk::Simulator
 				CameraProfile &&profile
 			);
 
-			CameraInfo
-			(
-				const Utils::Text::utf8 &devicePath,
-				CameraOrientation orientation,
-				CameraProfile &&profile
-			);
-
-			CameraInfo
-			(
-				const Utils::Text::utf8 &devicePath,
-				CameraOrientation orientation,
-				const std::filesystem::path &profilePath
-			);
-
 			const std::shared_ptr<Aux::Media::SourcePin> &GetRawSource() const;
 
 			const CameraProfile &GetProfile() const;

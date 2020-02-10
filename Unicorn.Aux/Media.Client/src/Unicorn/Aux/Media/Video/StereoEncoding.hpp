@@ -15,6 +15,7 @@ namespace Unicorn::Aux::Media::Video
 		public:
 			static StereoEncoding GetMonoEncoding();
 			static StereoEncoding GetSingleChannelEncoding(StereoChannel channel);
+			static StereoEncoding GetSeparateImageEncoding(Utils::enum_set<StereoChannel> channels);
 
 			StereoEncoding(ImageStereoEncoding imageEncoding);
 			StereoEncoding(std::initializer_list<ImageStereoEncoding> imageEncodings);
@@ -47,6 +48,29 @@ namespace Unicorn::Aux::Media::Video
 			case StereoChannel::Right:
 				return StereoEncoding(ImageStereoEncoding::WholeRight);
 		}
+	}
+
+	inline StereoEncoding StereoEncoding::GetSeparateImageEncoding(Utils::enum_set<StereoChannel> channels)
+	{
+		std::vector<ImageStereoEncoding> imageEncodings;
+
+		for (auto channel : channels)
+		{
+			switch (channel)
+			{
+				case StereoChannel::Center:
+					imageEncodings.push_back(ImageStereoEncoding::WholeCenter);
+					break;
+				case StereoChannel::Left:
+					imageEncodings.push_back(ImageStereoEncoding::WholeLeft);
+					break;
+				case StereoChannel::Right:
+					imageEncodings.push_back(ImageStereoEncoding::WholeRight);
+					break;
+			}
+		}
+
+		return StereoEncoding(std::move(imageEncodings));
 	}
 
 	inline StereoEncoding::StereoEncoding(ImageStereoEncoding imageEncoding) :

@@ -75,6 +75,8 @@ namespace Unicorn::Sdk::Simulator
 				std::unique_ptr<Aux::Media::InStream> mVideoInput;
 				Aux::Media::Video::ImageEncoding mColorEncoding;
 
+				std::atomic_bool mWasFrameSizeChanged;
+
 				// TODO: Optionally share raw and distorted to save space.
 				//std::shared_ptr<cv::UMat> mFrameRaw;
 				std::unique_ptr<cv::UMat> mFrameBgrDistorted;
@@ -114,6 +116,8 @@ namespace Unicorn::Sdk::Simulator
 				);
 
 				void HandleFormatChange(const Aux::Media::StreamFormat &format);
+
+				void UpdateTexturesIfNeeded();
 
 				void SetupOverlay();
 				void UpdateOverlay();

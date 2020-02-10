@@ -18,6 +18,8 @@ using namespace std::placeholders;
 
 using namespace boost::qvm;
 
+using namespace Unicorn::Aux::Media::Video;
+
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Widgets;
@@ -171,7 +173,7 @@ void CalibrationTool::Update()
 
 	if (mViewportMono)
 	{
-		mArCameraSet->PrepareForRendering(StereoChannel::Mono);
+		mArCameraSet->PrepareForRendering(StereoChannel::Center);
 		mViewportMono->update();
 	}
 

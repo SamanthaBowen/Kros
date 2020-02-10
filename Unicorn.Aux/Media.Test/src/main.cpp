@@ -112,7 +112,7 @@ int main()
 	const auto &splitSources = splitter.Connect(stereoSourcePin);
 
 	const auto stream = splitSources.at(Video::StereoChannel::Left)->Open();
-	nullSink.Connect(*splitSources.at(Video::StereoChannel::Right));
+	nullSink.Connect(splitSources.at(Video::StereoChannel::Right));
 	/*
 	nullSink.Connect(*splitSources.at(Video::StereoChannel::Left));
 	const auto stream = splitSources.at(Video::StereoChannel::Right)->Open();

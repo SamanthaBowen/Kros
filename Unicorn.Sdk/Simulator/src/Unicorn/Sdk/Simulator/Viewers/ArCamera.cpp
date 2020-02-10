@@ -58,6 +58,7 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const CameraInfo &info) :
 	mCameraSet(cameraSet),
 	mInfo(make_unique<CameraInfo>(info)),
 	mVideoSource(mInfo->GetRawSource()),
+	mWasFrameSizeChanged(false),
 	mMaterialPass0(nullptr),
 	mTextureColorState(nullptr),
 	mTextureDepthState(nullptr),
@@ -91,6 +92,9 @@ ArCamera::Duration ArCamera::GetLatency() const
 
 void ArCamera::HandleFormatChange(const StreamFormat &format)
 {
+	if (mTextureColor)
+		throw std::logic_error("Additional format changes in AR video stream not supported by Unicorn.");
+
 	const auto &formatIf = dynamic_cast<const IntraframeFormat &>(format);
 
 	mFrameRawSize = formatIf.GetFrameFormat().GetImageFormat().GetResolution();
@@ -106,48 +110,7 @@ void ArCamera::HandleFormatChange(const StreamFormat &format)
 			};
 	}
 
-	//mFrameRaw(make_shared<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	//mFrameBgrDistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	//mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	//mFrameGray(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	//mFrameMarked(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	//mDisparityRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-	//mDisparity(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-
-	// Note that Opencv puts rows before cols in the constructor.
-	mFrameBgrDistorted = make_unique<cv::UMat>(Y(mFrameRawSize), X(mFrameRawSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
-	mFrameBgrUndistorted = make_unique<cv::UMat>(Y(mFrameSize), X(mFrameSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
-	mFrameGray = make_unique<cv::UMat>(Y(mFrameSize), X(mFrameSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
-	mFrameMarked = make_unique<cv::UMat>(Y(mFrameSize), X(mFrameSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
-
-	mTextureColor =
-		Ogre::TextureManager::getSingleton().createManual
-		(
-			"Unicorn_Sdk_Simulator_" + std::to_string(uint64_t(&mTextureColor)),
-			Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-			Ogre::TEX_TYPE_2D,
-			X(mFrameSize), Y(mFrameSize),
-			0,
-			Ogre::PF_BYTE_BGR,
-			Ogre::TextureUsage::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE
-		);
-
-	mTextureDepth =
-		Ogre::TextureManager::getSingleton().createManual
-		(
-			"Unicorn_Sdk_Simulator_" + std::to_string(uint64_t(&mTextureDepth)),
-			Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-			Ogre::TEX_TYPE_2D,
-			X(mFrameSize), Y(mFrameSize),
-			0,
-			Ogre::PF_FLOAT32_R,
-			Ogre::TextureUsage::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE
-		);
-
-	mTextureColor.GetOpencvUMat() = cv::Vec3i(255, 255, 255);
-	mTextureDepth.GetOpencvUMat() = cv::Scalar(0);
-
-	UpdateUndistortRectifyMap();
+	mWasFrameSizeChanged = true;
 }
 
 void ArCamera::SetupOverlay()
@@ -268,6 +231,9 @@ bool ArCamera::Grab()
 			HandleFormatChange(formatChange->GetStreamFormat());
 		else if (auto frame = dynamic_cast<Frame *>(&*message))
 		{
+			while (mWasFrameSizeChanged)
+				;
+
 			const auto &plane = frame->GetImage(0).GetPlane(0);
 
 			if (frame->GetFormat().get().GetImageFormat().GetResolution() != mFrameRawSize)
@@ -359,23 +325,77 @@ namespace
 	}
 }
 
+void ArCamera::UpdateTexturesIfNeeded()
+{
+	if (mWasFrameSizeChanged)
+	{
+		//mFrameRaw(make_shared<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+		//mFrameBgrDistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+		//mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+		//mFrameGray(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+		//mFrameMarked(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+		//mDisparityRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+		//mDisparity(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+
+		// Note that Opencv puts rows before cols in the constructor.
+		mFrameBgrDistorted = make_unique<cv::UMat>(Y(mFrameRawSize), X(mFrameRawSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
+		mFrameBgrUndistorted = make_unique<cv::UMat>(Y(mFrameSize), X(mFrameSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
+		mFrameGray = make_unique<cv::UMat>(Y(mFrameSize), X(mFrameSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
+		mFrameMarked = make_unique<cv::UMat>(Y(mFrameSize), X(mFrameSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
+
+		mTextureColor =
+			Ogre::TextureManager::getSingleton().createManual
+			(
+				"Unicorn_Sdk_Simulator_" + std::to_string(uint64_t(&mTextureColor)),
+				Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
+				Ogre::TEX_TYPE_2D,
+				X(mFrameSize), Y(mFrameSize),
+				0,
+				Ogre::PF_BYTE_BGR,
+				Ogre::TextureUsage::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE
+			);
+
+		mTextureDepth =
+			Ogre::TextureManager::getSingleton().createManual
+			(
+				"Unicorn_Sdk_Simulator_" + std::to_string(uint64_t(&mTextureDepth)),
+				Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
+				Ogre::TEX_TYPE_2D,
+				X(mFrameSize), Y(mFrameSize),
+				0,
+				Ogre::PF_FLOAT32_R,
+				Ogre::TextureUsage::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE
+			);
+
+		mTextureColor.GetOpencvUMat() = cv::Vec3i(255, 255, 255);
+		mTextureDepth.GetOpencvUMat() = cv::Scalar(0);
+
+		UpdateUndistortRectifyMap();
+
+		mWasFrameSizeChanged = false;
+	}
+}
+
 void ArCamera::Update()
 {
-	auto &colorOcvMat = mTextureColor.GetOpencvUMat();
+	if (mTextureColor)
+	{
+		auto &colorOcvMat = mTextureColor.GetOpencvUMat();
 
-	if (mCameraSet->HandleCalibration(*this, *mFrameBgrUndistorted, *mFrameMarked))
-		mFrameMarked->copyTo(colorOcvMat);
-	else
-		mFrameBgrUndistorted->copyTo(colorOcvMat);
+		if (mCameraSet->HandleCalibration(*this, *mFrameBgrUndistorted, *mFrameMarked))
+			mFrameMarked->copyTo(colorOcvMat);
+		else
+			mFrameBgrUndistorted->copyTo(colorOcvMat);
 
-	//auto &depthOcvMat = mTextureDepth.GetOpencvUMat();
-	//mDisparity->copyTo(depthOcvMat);
+		//auto &depthOcvMat = mTextureDepth.GetOpencvUMat();
+		//mDisparity->copyTo(depthOcvMat);
 
-	mTextureColor.CopyOpencvToOgre();
-	mTextureDepth.CopyOpencvToOgre();
+		mTextureColor.CopyOpencvToOgre();
+		mTextureDepth.CopyOpencvToOgre();
 
-	if (!mOverlay)
-		SetupOverlay();
+		if (!mOverlay)
+			SetupOverlay();
+	}
 }
 
 void ArCamera::PrepareForRendering(bool overlayVisible)

@@ -8,7 +8,6 @@
 #include <opencv2/calib3d.hpp>
 
 #include <Unicorn/Aux/Media/Filters/Queue.hpp>
-#include <Unicorn/Aux/Media/Video/Codecs/OpencvCodec.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
 
 using namespace std;
@@ -19,7 +18,7 @@ using namespace boost::qvm;
 using namespace boost::units;
 
 using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Video::Codecs;
+using namespace Unicorn::Aux::Media::Video;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
@@ -132,11 +131,11 @@ void ArCameraSet::OpenCameraStream(const unique_ptr<ArCamera> &camera)
 		camera->mVideoInput =
 			camera->mVideoPostFilterGauge.Connect
 			(
-				make_shared<OpencvCodec>()->Connect
+				make_shared<Filters::Queue>(4, Filters::QueueFilledBehavior::DropOldest)->Connect
 				(
-					make_shared<Filters::Queue>(4, Filters::QueueFilledBehavior::DropOldest)->Connect
+					camera->mVideoPreFilterGauge.Connect
 					(
-						camera->mVideoPreFilterGauge.Connect(camera->mVideoSource)
+						camera->mVideoSource
 					)
 				)
 			)->Open();
@@ -271,7 +270,14 @@ void ArCameraSet::HandleFrameRetrievalThread()
 void ArCameraSet::Update()
 {
 	//GrabAndRetrieveFrame();
-	
+
+	if (mMono)
+		mMono->UpdateTexturesIfNeeded();
+	if (mLeft)
+		mLeft->UpdateTexturesIfNeeded();
+	if (mRight)
+		mRight->UpdateTexturesIfNeeded();
+
 	if (mFrameReady)
 	{
 		//auto lock = unique_lock(mRetrievedFrameMutex);
@@ -305,7 +311,7 @@ void ArCameraSet::PrepareForRendering(StereoChannel channel)
 {
 	switch (channel)
 	{
-		case StereoChannel::Mono:
+		case StereoChannel::Center:
 		{
 			if (PrepareCameraForRendering(mMono, true))
 				PrepareCameraForRendering(mRight, false);

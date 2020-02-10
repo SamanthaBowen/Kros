@@ -14,11 +14,11 @@ namespace Unicorn::Aux::Media
 			std::shared_ptr<SinkPin> GetSinkPin();
 			std::shared_ptr<SourcePin> GetSourcePin();
 
-			SourcePin &Connect(Source &source);
-			SourcePin &Connect(SourcePin &source);
+			std::shared_ptr<SourcePin> Connect(Source &source);
+			std::shared_ptr<SourcePin> Connect(const std::shared_ptr<Source> &source);
 			std::shared_ptr<SourcePin> Connect(const std::shared_ptr<SourcePin> &source);
 			std::unique_ptr<InStream> Open(Source &source);
-			std::unique_ptr<InStream> Open(SourcePin &source);
+			std::unique_ptr<InStream> Open(const std::shared_ptr<SourcePin> &source);
 		protected:
 			Filter();
 		private:
@@ -46,28 +46,28 @@ namespace Unicorn::Aux::Media
 		return std::shared_ptr<SourcePin>(weak_from_this().lock(), mSource.get());
 	}
 
-	inline SourcePin &Filter::Connect(Source &source)
+	inline std::shared_ptr<SourcePin> Filter::Connect(Source &source)
 	{
-		return Connect(*source.GetPin());
+		return Connect(source.GetPin());
 	}
 
-	inline SourcePin &Filter::Connect(SourcePin &source)
+	inline std::shared_ptr<SourcePin> Filter::Connect(const std::shared_ptr<Source> &source)
 	{
-		mSink->Connect(source);
-		return *mSource;
+		return Connect(source->GetPin());
 	}
 
 	inline std::shared_ptr<SourcePin> Filter::Connect(const std::shared_ptr<SourcePin> &source)
 	{
-		return std::shared_ptr<SourcePin>(weak_from_this().lock(), &Connect(*source));
+		mSink->Connect(source);
+		return std::shared_ptr<SourcePin>(weak_from_this().lock(), mSource.get());
 	}
 
 	inline std::unique_ptr<InStream> Filter::Open(Source &source)
 	{
-		return Open(*source.GetPin());
+		return Open(source.GetPin());
 	}
 
-	inline std::unique_ptr<InStream> Filter::Open(SourcePin &source)
+	inline std::unique_ptr<InStream> Filter::Open(const std::shared_ptr<SourcePin> &source)
 	{
 		mSink->Connect(source);
 		return mSource->Open();

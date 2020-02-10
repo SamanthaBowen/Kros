@@ -3,6 +3,14 @@
 
 #include <boost/program_options.hpp>
 
+#include <Unicorn/Aux/Graphics/Colors/IccProfile.hpp>
+#include <Unicorn/Aux/Media/Video/IntraframeFormat.hpp>
+#include <Unicorn/Aux/Media/Video/Codecs/OpencvCodec.hpp>
+#include <Unicorn/Aux/Media/Video/Codecs/StereoCodec.hpp>
+#include <Unicorn/Aux/Media/Video/Filters/StereoLabeler.hpp>
+#include <Unicorn/Aux/Media/Video/Nodes/StereoSplitter.hpp>
+#include <Unicorn/Aux/Media/Sources/V4lSource.hpp>
+
 #include <Unicorn/Xr/XrUiSession.hpp>
 #include <Unicorn/Xr/Reference/HumanScale.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
@@ -26,6 +34,14 @@ namespace bp = boost::program_options;
 
 using namespace Unicorn::Utils::Text;
 
+using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Unicorn::Aux::Media;
+using namespace Unicorn::Aux::Media::Sources;
+using namespace Unicorn::Aux::Media::Video;
+using namespace Unicorn::Aux::Media::Video::Codecs;
+using namespace Unicorn::Aux::Media::Video::Filters;
+using namespace Unicorn::Aux::Media::Video::Nodes;
+
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
@@ -38,6 +54,78 @@ using namespace Unicorn::Sdk::Simulator::Viewers;
 
 namespace
 {
+	bool TrySetFormats(V4lSource &source)
+	{
+		return false;
+	}
+
+	template <typename T0, typename... TR>
+	bool TrySetFormats(V4lSource &source, const T0& format0, const TR&... formatsR)
+	{
+		if (source.TrySetFormat(format0))
+			return true;
+		else
+			return TrySetFormats(source, formatsR...);
+	}
+
+	IntraframeFormat GetVideoFormat(ImageEncoding encoding, uint32_t width, uint32_t height)
+	{
+		return
+			IntraframeFormat
+			(
+				FrameFormat::GetFormat(encoding, { width, height }, IccProfile::GetSrgbProfile())
+			);
+	}
+
+	IntraframeFormat GetVideoFormat(ImageEncoding encoding, uint32_t width, uint32_t height, int32_t fps)
+	{
+		return
+			IntraframeFormat
+			(
+				FrameFormat::GetFormat(encoding, { width, height }, IccProfile::GetSrgbProfile()),
+				IntraframeFormat::Frequency::from_value(fps)
+			);
+	}
+
+	shared_ptr<SourcePin> CreateSourcePin(const path &devicePath)
+	{
+		const auto videoSourceV4l = make_shared<V4lSource>(path(string(devicePath)));
+
+		if
+		(
+			!TrySetFormats
+			(
+				*videoSourceV4l,
+				GetVideoFormat(ImageEncoding::YUYV, 2560, 720, 60),
+				GetVideoFormat(ImageEncoding::Mjpeg, 1920, 1080, 60),
+				GetVideoFormat(ImageEncoding::YUYV, 1920, 1080, 60),	
+				GetVideoFormat(ImageEncoding::UYVY, 1920, 1080, 60),
+				GetVideoFormat(ImageEncoding::Mjpeg, 1280, 720, 60),
+				//GetVideoFormat(ImageEncoding::Mjpeg, 1920, 1080, 30),
+				GetVideoFormat(ImageEncoding::Mjpeg, 1280, 720, 30)
+				//GetVideoFormat(ImageEncoding::Mjpeg, 1920, 1080),
+				//GetVideoFormat(ImageEncoding::Mjpeg, 1280, 720),
+				//GetVideoFormat(ImageEncoding::Mjpeg, 612, 460)
+			)
+		)
+			throw runtime_error("Could not use any supported video format.");
+
+		// TODO: Set control after media stream started.
+
+		auto autoExposureControl = videoSourceV4l->GetAutoExposureControl();
+		auto exposureControl = videoSourceV4l->GetExposureControl();
+		auto gainControl = videoSourceV4l->GetGainControl();
+
+		if (autoExposureControl and exposureControl and gainControl)
+		{
+			autoExposureControl->SetValue(false);
+			exposureControl->SetValue((1/60.0) * si::seconds);
+			gainControl->SetValue(1);
+		}
+
+		return make_shared<OpencvCodec>()->Connect(videoSourceV4l);
+	}
+
 	template <typename T>
 	optional<T> try_get_as(const bp::variables_map &varMap, const string &name)
 	{
@@ -45,37 +133,6 @@ namespace
 			return varMap[name].as<T>();
 		else
 			return nullopt;
-	}
-
-	unique_ptr<CameraInfo> MakeCameraInfo(const optional<utf8> &devicePath, int angle, const optional<string_view> &profilePath)
-	{
-		if (devicePath)
-		{
-			CameraOrientation orientation;
-
-			switch (angle)
-			{
-				case 0:
-					orientation = CameraOrientation::Identity;
-					break;
-				case 90:
-					orientation = CameraOrientation::_90DegreesCc;
-					break;
-				case 180:
-					orientation = CameraOrientation::_180DegreesCc;
-					break;
-				case 270:
-					orientation = CameraOrientation::_270DegreesCc;
-					break;
-				default:
-					throw invalid_argument("Angle must be 0, 90, 180, or 270.");
-					break;
-			}
-
-			return make_unique<CameraInfo>(*devicePath, orientation, profilePath ? path(*profilePath) : CameraProfile());
-		}
-		else
-			return nullptr;
 	}
 
 	unique_ptr<CameraSetInfo> MakeCameraSetInfo
@@ -108,6 +165,75 @@ namespace
 				);
 		}
 	}
+
+	unique_ptr<CameraInfo> MakeCameraInfo(const optional<utf8> &devicePath, int angle, const optional<string_view> &profilePath)
+	{
+		if (devicePath)
+		{
+			CameraOrientation orientation;
+
+			switch (angle)
+			{
+				case 0:
+					orientation = CameraOrientation::Identity;
+					break;
+				case 90:
+					orientation = CameraOrientation::_90DegreesCc;
+					break;
+				case 180:
+					orientation = CameraOrientation::_180DegreesCc;
+					break;
+				case 270:
+					orientation = CameraOrientation::_270DegreesCc;
+					break;
+				default:
+					throw invalid_argument("Angle must be 0, 90, 180, or 270.");
+					break;
+			}
+
+			return make_unique<CameraInfo>(CreateSourcePin(path(string(*devicePath))), orientation, profilePath ? CameraProfile(path(*profilePath)) : CameraProfile());
+		}
+		else
+			return nullptr;
+	}
+
+	unique_ptr<CameraSetInfo> MakeStereoCameraSetInfo
+	(
+		const utf8 &stereoDevicePath,
+		const optional<string_view> &leftProfilePath,
+		const optional<string_view> &rightProfilePath,
+		bool useSetCalibrationFile
+	)
+	{
+		auto sourcePins =
+			make_shared<StereoSplitter>(StereoChannelSet::Stereo)->Connect
+			(
+				make_shared<StereoCodec>(StereoEncoding::GetSeparateImageEncoding(StereoChannelSet::Stereo))->Connect
+				(
+					make_shared<StereoLabeler>(ImageStereoEncoding::SideBySideLeftRight)->Connect
+					(
+						CreateSourcePin(path(string(stereoDevicePath)))
+					)
+				)
+			);
+
+		return
+			MakeCameraSetInfo
+			(
+				nullptr,
+				make_unique<CameraInfo>
+				(
+					sourcePins.at(StereoChannel::Left), CameraOrientation::Identity,
+					leftProfilePath ? CameraProfile(path(*leftProfilePath)) : CameraProfile()
+				),
+				make_unique<CameraInfo>
+				(
+					sourcePins.at(StereoChannel::Right), CameraOrientation::Identity,
+					rightProfilePath ? CameraProfile(path(*rightProfilePath)) : CameraProfile()
+				),
+				useSetCalibrationFile
+			);
+	}
 }
 
 int main(int argc, char **argv)
@@ -118,6 +244,7 @@ int main(int argc, char **argv)
 		("help,?", "Print Help Message")
 		("viewer,v", bp::value<string>()->default_value("desktop"), "Which viewer type to use (\"desktop\", \"openxr\", \"openvr\", or \"tool\").")
 		("room,r", "Have a virtual room.")
+		("ar-defaultprofiles,adp", "Use default camera and camera set profiles for AR Cameras.")
 		("ar-mono,arm", bp::value<string>(), "Path to Mono AR Camera device.")
 		("ar-left,arl", bp::value<string>(), "Path to Left AR Camera device.")
 		("ar-right,arr", bp::value<string>(), "Path to Right AR Camera device.")
@@ -154,6 +281,9 @@ int main(int argc, char **argv)
 	optional<utf8> remoteSkeletonHost = try_get_as<string>(argVars, "rs-host");
 	optional<utf8> remoteSkeletonPassphrase = try_get_as<string>(argVars, "rs-passphrase");
 
+	const auto isTool = (viewerType == "tool");
+	bool arUseDefaultProfiles = argVars.count("ar-defaultprofiles") or (isTool and !(arCameraLeftPath and arCameraRightPath));
+
 	XrUiSession session;
 
 	session.InvokeOnUiThread
@@ -168,13 +298,13 @@ int main(int argc, char **argv)
 			arCameraMonoAngle, arCameraLeftAngle, arCameraRightAngle,
 			skeletonType,
 			remoteSkeletonHost,
-			remoteSkeletonPassphrase
+			remoteSkeletonPassphrase,
+			arUseDefaultProfiles
 		]
 		() -> void
 		{
 			const auto &root = session.GetRoot();
 			const auto &earth = session.GetEarth();
-			const auto isTool = (viewerType == "tool");
 
 			shared_ptr<Viewer> viewer;
 
@@ -183,7 +313,7 @@ int main(int argc, char **argv)
 			unique_ptr<CameraInfo> arLeftInfo;
 			unique_ptr<CameraInfo> arRightInfo;
 
-			if (isTool and !(arCameraLeftPath and arCameraRightPath))
+			if (arUseDefaultProfiles)
 			{
 				arMonoInfo = MakeCameraInfo(arCameraMonoPath, arCameraMonoAngle, nullopt);
 				arLeftInfo = MakeCameraInfo(arCameraLeftPath, arCameraLeftAngle, nullopt);
@@ -207,7 +337,7 @@ int main(int argc, char **argv)
 							move(arMonoInfo),
 							move(arLeftInfo),
 							move(arRightInfo),
-							!isTool
+							!arUseDefaultProfiles
 						)
 					);
 			}

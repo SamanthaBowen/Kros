@@ -22,11 +22,10 @@ namespace Unicorn::Aux::Media::Video::Nodes
 			std::shared_ptr<SinkPin> GetSinkPin();
 			std::shared_ptr<SourcePin> GetSourcePin(StereoChannel channel);
 
-			const std::map<StereoChannel, std::unique_ptr<SourcePin>> &Connect(Source &source);
-			const std::map<StereoChannel, std::unique_ptr<SourcePin>> &Connect(SourcePin &source);
+			std::map<StereoChannel, std::shared_ptr<SourcePin>> Connect(Source &source);
 			std::map<StereoChannel, std::shared_ptr<SourcePin>> Connect(const std::shared_ptr<SourcePin> &source);
 			std::map<StereoChannel, std::unique_ptr<InStream>> Open(Source &source);
-			std::map<StereoChannel, std::unique_ptr<InStream>> Open(SourcePin &source);
+			std::map<StereoChannel, std::unique_ptr<InStream>> Open(const std::shared_ptr<SourcePin> &source);
 		private:
 			std::unique_ptr<SinkPin> mSink;
 			std::map<StereoChannel, std::unique_ptr<SourcePin>> mSources;
@@ -59,27 +58,14 @@ namespace Unicorn::Aux::Media::Video::Nodes
 		return std::shared_ptr<SourcePin>(weak_from_this().lock(), mSources[channel].get());
 	}
 
-	inline const std::map<StereoChannel, std::unique_ptr<SourcePin>> &StereoSplitter::Connect(Source &source)
+	inline std::map<StereoChannel, std::shared_ptr<SourcePin>> StereoSplitter::Connect(Source &source)
 	{
-		return Connect(*source.GetPin());
-	}
-
-	inline std::map<StereoChannel, std::shared_ptr<SourcePin>> StereoSplitter::Connect(const std::shared_ptr<SourcePin> &source)
-	{
-		std::map<StereoChannel, std::shared_ptr<SourcePin>> sourcesSp;
-
-		const auto &sourcesUp = Connect(*source);
-		const auto thisSp = weak_from_this().lock();
-
-		for (const auto &sourceUpByChannel : sourcesUp)
-			sourcesSp.emplace(sourceUpByChannel.first, std::shared_ptr<SourcePin>(thisSp, sourceUpByChannel.second.get()));
-
-		return sourcesSp;
+		return Connect(source.GetPin());
 	}
 
 	inline std::map<StereoChannel, std::unique_ptr<InStream>> StereoSplitter::Open(Source &source)
 	{
-		return Open(*source.GetPin());
+		return Open(source.GetPin());
 	}
 }
 

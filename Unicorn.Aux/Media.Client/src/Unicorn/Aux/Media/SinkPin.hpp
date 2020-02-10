@@ -24,7 +24,7 @@ namespace Unicorn::Aux::Media
 
 		public:
 			std::unique_ptr<OutStream> Open();
-			void Connect(SourcePin &source);
+			void Connect(const std::shared_ptr<SourcePin> &source);
 		private:
 			Node *mNode;
 			std::function<void (std::unique_ptr<InStream>)> mOpenHandler;

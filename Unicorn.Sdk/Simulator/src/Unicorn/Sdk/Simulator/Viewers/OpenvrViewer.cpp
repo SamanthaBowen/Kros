@@ -37,6 +37,8 @@ using namespace boost::units;
 using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Utils::Text;
 
+using namespace Unicorn::Aux::Media::Video;
+
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Geometry;
@@ -208,7 +210,7 @@ void OpenvrViewer::Render(StereoChannel stereoChannel)
 
 	switch (stereoChannel)
 	{
-		case StereoChannel::Mono:
+		case StereoChannel::Center:
 			mRenderTargetMono->update(true);
 			break;
 		case StereoChannel::Left:
@@ -303,7 +305,7 @@ void OpenvrViewer::Update()
 	if (mSkeletonController)
 		mSkeletonController->Update();
 
-	Render(StereoChannel::Mono);
+	Render(StereoChannel::Center);
 	Render(StereoChannel::Left);
 	Render(StereoChannel::Right);
 	// TODO: Set ArCameraSet Invisible

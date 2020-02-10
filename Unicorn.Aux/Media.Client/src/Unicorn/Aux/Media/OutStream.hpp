@@ -7,7 +7,6 @@
 
 namespace Unicorn::Aux::Media
 {
-	class Node;
 	class SinkPin;
 	class SourcePin;
 
@@ -25,7 +24,6 @@ namespace Unicorn::Aux::Media
 			void Write(Utils::poly_any<Message> message);
 		private:
 			std::shared_ptr<detail::Pipe> mPipe;
-			std::shared_ptr<Node> mOwnedSink;
 
 			OutStream(const std::shared_ptr<detail::Pipe> &pipe);
 			OutStream(std::shared_ptr<detail::Pipe> &&pipe);

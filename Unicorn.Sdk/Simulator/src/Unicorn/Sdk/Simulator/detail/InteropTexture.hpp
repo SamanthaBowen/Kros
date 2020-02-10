@@ -28,6 +28,8 @@ namespace Unicorn::Sdk::Simulator::detail
 
 			~InteropTexture();
 
+			explicit operator bool() const;
+
 			InteropTexture &operator =(InteropTexture &&rhs);
 
 			const std::shared_ptr<Ogre::Texture> &GetOgreTexture() const;
@@ -40,6 +42,11 @@ namespace Unicorn::Sdk::Simulator::detail
 			std::unique_ptr<cv::ogl::Buffer> mOglBuffer;
 			std::unique_ptr<cv::UMat> mOcvMat;
 	};
+
+	inline InteropTexture::operator bool() const
+	{
+		return bool(mOgreTexture);
+	}
 
 	inline const std::shared_ptr<Ogre::Texture> &InteropTexture::GetOgreTexture() const
 	{

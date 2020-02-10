@@ -248,7 +248,7 @@ int main(int argc, char **argv)
 		("ar-mono,arm", bp::value<string>(), "Path to Mono AR Camera device.")
 		("ar-left,arl", bp::value<string>(), "Path to Left AR Camera device.")
 		("ar-right,arr", bp::value<string>(), "Path to Right AR Camera device.")
-		// TODO: ("ar-stereo,ars", bp::value<string>(), "Path to Stereo (side-by-side) AR Camera device.")
+		("ar-stereo,ars", bp::value<string>(), "Path to Stereo (side-by-side) AR Camera device.")
 		("ar-mono-angle", bp::value<int>()->default_value(0), "Mono AR Camera orientation (0, 90, 180, or 270).")
 		("ar-left-angle", bp::value<int>()->default_value(0), "Left AR Camera orientation (0, 90, 180, or 270).")
 		("ar-right-angle", bp::value<int>()->default_value(0), "Right AR Camera orientation (0, 90, 180, or 270).")
@@ -273,7 +273,7 @@ int main(int argc, char **argv)
 	optional<utf8> arCameraMonoPath = try_get_as<string>(argVars, "ar-mono");
 	optional<utf8> arCameraLeftPath = try_get_as<string>(argVars, "ar-left");
 	optional<utf8> arCameraRightPath = try_get_as<string>(argVars, "ar-right");
-	// TODO: optional<utf8> arCameraStereoPath = try_get_as<string>(argVars, "ar-stereo");
+	optional<utf8> arCameraStereoPath = try_get_as<string>(argVars, "ar-stereo");
 	int arCameraMonoAngle = argVars["ar-mono-angle"].as<int>();
 	int arCameraLeftAngle = argVars["ar-left-angle"].as<int>();
 	int arCameraRightAngle = argVars["ar-right-angle"].as<int>();
@@ -284,18 +284,53 @@ int main(int argc, char **argv)
 	const auto isTool = (viewerType == "tool");
 	bool arUseDefaultProfiles = argVars.count("ar-defaultprofiles") or (isTool and !(arCameraLeftPath and arCameraRightPath));
 
+	unique_ptr<CameraSetInfo> arCameraSetInfo;
+	
+	if (arCameraStereoPath)
+		arCameraSetInfo = MakeStereoCameraSetInfo(*arCameraStereoPath, "ArCamera-Left.xml", "ArCamera-Right.xml", !arUseDefaultProfiles);
+	else
+	{
+		unique_ptr<CameraInfo> arMonoInfo;
+		unique_ptr<CameraInfo> arLeftInfo;
+		unique_ptr<CameraInfo> arRightInfo;
+
+		if (arUseDefaultProfiles)
+		{
+			arMonoInfo = MakeCameraInfo(arCameraMonoPath, arCameraMonoAngle, nullopt);
+			arLeftInfo = MakeCameraInfo(arCameraLeftPath, arCameraLeftAngle, nullopt);
+			arRightInfo = MakeCameraInfo(arCameraRightPath, arCameraRightAngle, nullopt);
+		}
+		else
+		{
+			arMonoInfo = MakeCameraInfo(arCameraMonoPath, arCameraMonoAngle, "ArCamera-Mono.xml");
+			arLeftInfo = MakeCameraInfo(arCameraLeftPath, arCameraLeftAngle, "ArCamera-Left.xml");
+			arRightInfo = MakeCameraInfo(arCameraRightPath, arCameraRightAngle, "ArCamera-Right.xml");
+		}
+
+		// Only bother reading a config file and creating a camera set if there are any cameras.
+		if (arMonoInfo or arLeftInfo or arRightInfo)
+		{
+			arCameraSetInfo =
+				MakeCameraSetInfo
+				(
+					move(arMonoInfo),
+					move(arLeftInfo),
+					move(arRightInfo),
+					!arUseDefaultProfiles
+				);
+		}
+	}
+
 	XrUiSession session;
 
+	// TODO: Utils should have a `move_only_function`.
 	session.InvokeOnUiThread
 	(
 		[
 			&session,
 			viewerType { move(viewerType) },
 			hasVirtualRoom,
-			arCameraMonoPath { move(arCameraMonoPath) },
-			arCameraLeftPath { move(arCameraLeftPath) },
-			arCameraRightPath { move(arCameraRightPath) },
-			arCameraMonoAngle, arCameraLeftAngle, arCameraRightAngle,
+			arCameraSetInfo { shared_ptr<CameraSetInfo>(move(arCameraSetInfo)) },
 			skeletonType,
 			remoteSkeletonHost,
 			remoteSkeletonPassphrase,
@@ -308,39 +343,10 @@ int main(int argc, char **argv)
 
 			shared_ptr<Viewer> viewer;
 
-			unique_ptr<ArCameraSet> arCameraSet = nullptr;
-			unique_ptr<CameraInfo> arMonoInfo;
-			unique_ptr<CameraInfo> arLeftInfo;
-			unique_ptr<CameraInfo> arRightInfo;
+			unique_ptr<ArCameraSet> arCameraSet;
 
-			if (arUseDefaultProfiles)
-			{
-				arMonoInfo = MakeCameraInfo(arCameraMonoPath, arCameraMonoAngle, nullopt);
-				arLeftInfo = MakeCameraInfo(arCameraLeftPath, arCameraLeftAngle, nullopt);
-				arRightInfo = MakeCameraInfo(arCameraRightPath, arCameraRightAngle, nullopt);
-			}
-			else
-			{
-				arMonoInfo = MakeCameraInfo(arCameraMonoPath, arCameraMonoAngle, "ArCamera-Mono.xml");
-				arLeftInfo = MakeCameraInfo(arCameraLeftPath, arCameraLeftAngle, "ArCamera-Left.xml");
-				arRightInfo = MakeCameraInfo(arCameraRightPath, arCameraRightAngle, "ArCamera-Right.xml");
-			}
-
-			// Only bother reading a config file and creating a camera set if there are any cameras.
-			if (arMonoInfo or arLeftInfo or arRightInfo)
-			{
-				arCameraSet =
-					make_unique<ArCameraSet>
-					(
-						MakeCameraSetInfo
-						(
-							move(arMonoInfo),
-							move(arLeftInfo),
-							move(arRightInfo),
-							!arUseDefaultProfiles
-						)
-					);
-			}
+			if (arCameraSetInfo)
+				arCameraSet = make_unique<ArCameraSet>(make_unique<CameraSetInfo>(*arCameraSetInfo));
 
 			optional<RemoteSkeletonAuthority> remoteSkeletonAuthority;
 

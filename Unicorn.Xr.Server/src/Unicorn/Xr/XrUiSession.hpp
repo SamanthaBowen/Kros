@@ -13,6 +13,7 @@
 #include <OgreFrameListener.h>
 #include <OgreRenderObjectListener.h>
 
+#include <Unicorn/Utils/move_only_function.hpp>
 #include <Unicorn/Utils/locked_ptr.hpp>
 #include <Unicorn/Utils/Threadsafe/threadsafe_queue.hpp>
 
@@ -89,7 +90,7 @@ namespace Unicorn::Xr
 			static XrUiSession *sInstance;
 
 			std::thread mThreadUi;
-			Utils::Threadsafe::threadsafe_queue<std::function<void()>> mUiInvokes;
+			Utils::Threadsafe::threadsafe_queue<Utils::move_only_function<void()>> mUiInvokes;
 
 			std::recursive_mutex mOgreMutex;
 			std::unique_ptr<Ogre::Root> mOgreRoot;
@@ -109,7 +110,7 @@ namespace Unicorn::Xr
 			std::thread mThreadOgre;
 			std::atomic_bool mShutdown;
 
-			void InvokeOnUiThreadImpl(std::function<void()> func);
+			void InvokeOnUiThreadImpl(Utils::move_only_function<void()> func);
 
 			bool SetupOgreAndOis();
 			bool SetupOpencv();

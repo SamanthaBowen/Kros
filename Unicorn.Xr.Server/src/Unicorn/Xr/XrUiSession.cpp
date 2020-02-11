@@ -206,12 +206,12 @@ bool XrUiSession::RunUi()
 	while (!mShutdown)
 	{
 		{
-			queue<std::function<void()>> uiInvokes;
+			queue<move_only_function<void()>> uiInvokes;
 			mUiInvokes.swap(uiInvokes);
 
 			while (!uiInvokes.empty())
 			{
-				std::function<void()> uiInvoke = move(uiInvokes.front());
+				auto uiInvoke = move(uiInvokes.front());
 				uiInvokes.pop();
 
 				uiInvoke();
@@ -292,7 +292,7 @@ void XrUiSession::InvokeStop()
 	mShutdown = true;
 }
 
-void XrUiSession::InvokeOnUiThreadImpl(function<void()> func)
+void XrUiSession::InvokeOnUiThreadImpl(move_only_function<void()> func)
 {
 	mUiInvokes.push(move(func));
 }

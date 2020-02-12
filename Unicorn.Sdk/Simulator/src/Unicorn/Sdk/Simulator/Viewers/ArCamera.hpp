@@ -75,6 +75,7 @@ namespace Unicorn::Sdk::Simulator
 				std::unique_ptr<Aux::Media::InStream> mVideoInput;
 				Aux::Media::Video::ImageEncoding mColorEncoding;
 
+				std::atomic_bool mIsFrameSizeValid;
 				std::atomic_bool mWasFrameSizeChanged;
 
 				// TODO: Optionally share raw and distorted to save space.
@@ -93,13 +94,13 @@ namespace Unicorn::Sdk::Simulator
 				Ogre::Pass *mMaterialPass0;
 
 				Ogre::TextureUnitState *mTextureColorState;
-				detail::InteropTexture mTextureColor;
+				Simulator::detail::InteropTexture mTextureColor;
 
 				Ogre::TextureUnitState *mTextureDepthState;
-				detail::InteropTexture mTextureDepth;
+				Simulator::detail::InteropTexture mTextureDepth;
 
 				//std::shared_ptr<Xr::detail::Parts::Proxy> mProxy;
-				detail::ArOverlay *mOverlay;
+				Simulator::detail::ArOverlay *mOverlay;
 
 				cv::Matx33d mRectifyMatrix;
 
@@ -117,7 +118,7 @@ namespace Unicorn::Sdk::Simulator
 
 				void HandleFormatChange(const Aux::Media::StreamFormat &format);
 
-				void UpdateTexturesIfNeeded();
+				void UpdateFrameSize();
 
 				void SetupOverlay();
 				void UpdateOverlay();

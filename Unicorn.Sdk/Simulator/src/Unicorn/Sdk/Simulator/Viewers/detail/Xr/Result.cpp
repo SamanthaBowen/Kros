@@ -32,6 +32,8 @@ namespace
 					// TODO: ...
 					case XR_ERROR_HANDLE_INVALID:
 						return "XR_ERROR_HANDLE_INVALID";
+					case XR_ERROR_INSTANCE_LOST:
+						return "XR_ERROR_INSTANCE_LOST";
 					// TODO: ...
 					case XR_ERROR_SWAPCHAIN_FORMAT_UNSUPPORTED:
 						return "XR_ERROR_SWAPCHAIN_FORMAT_UNSUPPORTED";

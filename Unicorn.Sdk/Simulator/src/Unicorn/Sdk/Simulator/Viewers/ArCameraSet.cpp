@@ -36,45 +36,6 @@ ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 	mFramerateActualInHz(0),
 	mIsDestructing(false)
 {
-	if (mLeft && mRight && (mLeft->mFrameSize == mRight->mFrameSize))
-	{
-		const auto &leftInfo = mLeft->mInfo;
-		auto leftM = leftInfo->GenerateCvCameraMatrix(mLeft->mFrameSize);
-		auto leftDist = leftInfo->GenerateCvDistortionCoefficents(CameraProfile::CvDistortCoefSequence::K2P2K6S4Tau2);
-
-		const auto &rightInfo = mRight->mInfo;
-		auto rightM = rightInfo->GenerateCvCameraMatrix(mRight->mFrameSize);
-		auto rightDist = rightInfo->GenerateCvDistortionCoefficents(CameraProfile::CvDistortCoefSequence::K2P2K6S4Tau2);
-
-		cv::Matx33d leftR, rightR;
-		cv::Matx34d leftP, rightP;
-		cv::Matx44d q;
-		const auto stereoTranslation = mInfo->GetCvStereoTranslation();
-
-		// Apparently, "norm" in this context does not mean normalized.
-		if (norm(stereoTranslation) != 0)
-		{
-			cv::stereoRectify
-			(
-				leftM, leftDist,
-				rightM, rightDist,
-				cv::Size2i(X(mLeft->mFrameSize), Y(mLeft->mFrameSize)),
-				mInfo->GetCvStereoRotation(), stereoTranslation,
-				leftR, rightR,
-				leftP, rightP,
-				q
-			);
-		}
-		else
-		{
-			leftR = cv::Matx33d::eye();
-			rightR = cv::Matx33d::eye();
-		}
-
-		mLeft->SetRectifyMatrix(leftR);
-		mRight->SetRectifyMatrix(rightR);
-	}
-
 	/*
 	if (mLeft and mRight)
 	{
@@ -177,6 +138,54 @@ ArCameraSet::Duration ArCameraSet::GetLatency() const
 	return latency;
 }
 
+void ArCameraSet::UpdateStereoRectify()
+{
+	if
+	(
+		mLeft and mRight and
+		mLeft->mIsFrameSizeValid and
+		mRight->mIsFrameSizeValid and
+		(mLeft->mFrameSize == mRight->mFrameSize)
+	)
+	{
+		const auto &leftInfo = mLeft->mInfo;
+		auto leftM = leftInfo->GenerateCvCameraMatrix(mLeft->mFrameSize);
+		auto leftDist = leftInfo->GenerateCvDistortionCoefficents(CameraProfile::CvDistortCoefSequence::K2P2K6S4Tau2);
+
+		const auto &rightInfo = mRight->mInfo;
+		auto rightM = rightInfo->GenerateCvCameraMatrix(mRight->mFrameSize);
+		auto rightDist = rightInfo->GenerateCvDistortionCoefficents(CameraProfile::CvDistortCoefSequence::K2P2K6S4Tau2);
+
+		cv::Matx33d leftR, rightR;
+		cv::Matx34d leftP, rightP;
+		cv::Matx44d q;
+		const auto stereoTranslation = mInfo->GetCvStereoTranslation();
+
+		// Apparently, "norm" in this context does not mean normalized.
+		if (norm(stereoTranslation) != 0)
+		{
+			cv::stereoRectify
+			(
+				leftM, leftDist,
+				rightM, rightDist,
+				cv::Size2i(X(mLeft->mFrameSize), Y(mLeft->mFrameSize)),
+				mInfo->GetCvStereoRotation(), stereoTranslation,
+				leftR, rightR,
+				leftP, rightP,
+				q
+			);
+		}
+		else
+		{
+			leftR = cv::Matx33d::eye();
+			rightR = cv::Matx33d::eye();
+		}
+
+		mLeft->SetRectifyMatrix(leftR);
+		mRight->SetRectifyMatrix(rightR);
+	}
+}
+
 void ArCameraSet::SetCalibrationHandler(function<bool(ArCamera &camera, cv::UMat &in, cv::UMat &out)> &&handler)
 {
 	mCalibrationHandler = move(handler);
@@ -271,12 +280,25 @@ void ArCameraSet::Update()
 {
 	//GrabAndRetrieveFrame();
 
-	if (mMono)
-		mMono->UpdateTexturesIfNeeded();
-	if (mLeft)
-		mLeft->UpdateTexturesIfNeeded();
-	if (mRight)
-		mRight->UpdateTexturesIfNeeded();
+	bool stereoRectifyUpdateNeeded = false;
+
+	if (mMono and mMono->mWasFrameSizeChanged)
+		mMono->UpdateFrameSize();
+
+	if (mLeft and mLeft->mWasFrameSizeChanged)
+	{
+		mLeft->UpdateFrameSize();
+		stereoRectifyUpdateNeeded = true;
+	}
+
+	if (mRight and mRight->mWasFrameSizeChanged)
+	{
+		mRight->UpdateFrameSize();
+		stereoRectifyUpdateNeeded = true;
+	}
+
+	if (stereoRectifyUpdateNeeded)
+		UpdateStereoRectify();
 
 	if (mFrameReady)
 	{
@@ -307,40 +329,49 @@ namespace
 	}
 }
 
-void ArCameraSet::PrepareForRendering(StereoChannel channel)
+void ArCameraSet::PrepareForRendering(optional<StereoChannel> channel)
 {
-	switch (channel)
+	if (channel)
 	{
-		case StereoChannel::Center:
+		switch (*channel)
 		{
-			if (PrepareCameraForRendering(mMono, true))
+			case StereoChannel::Center:
+			{
+				if (PrepareCameraForRendering(mMono, true))
+					PrepareCameraForRendering(mRight, false);
+				else
+					PrepareCameraForRendering(mRight, true);
+
+				PrepareCameraForRendering(mLeft, false);
+			}
+				break;
+			case StereoChannel::Left:
+			{
+				if (PrepareCameraForRendering(mLeft, true))
+					PrepareCameraForRendering(mMono, false);
+				else
+					PrepareCameraForRendering(mMono, true);
+
 				PrepareCameraForRendering(mRight, false);
-			else
-				PrepareCameraForRendering(mRight, true);
+			}
+				break;
+			case StereoChannel::Right:
+			{
+				if (PrepareCameraForRendering(mRight, true))
+					PrepareCameraForRendering(mMono, false);
+				else
+					PrepareCameraForRendering(mRight, true);
 
-			PrepareCameraForRendering(mLeft, false);
+				PrepareCameraForRendering(mLeft, false);
+			}
+				break;
 		}
-			break;
-		case StereoChannel::Left:
-		{
-			if (PrepareCameraForRendering(mLeft, true))
-				PrepareCameraForRendering(mMono, false);
-			else
-				PrepareCameraForRendering(mMono, true);
-
-			PrepareCameraForRendering(mRight, false);
-		}
-			break;
-		case StereoChannel::Right:
-		{
-			if (PrepareCameraForRendering(mRight, true))
-				PrepareCameraForRendering(mMono, false);
-			else
-				PrepareCameraForRendering(mRight, true);
-
-			PrepareCameraForRendering(mLeft, false);
-		}
-			break;
+	}
+	else
+	{
+		PrepareCameraForRendering(mMono, false);
+		PrepareCameraForRendering(mLeft, false);
+		PrepareCameraForRendering(mRight, false);
 	}
 }
 

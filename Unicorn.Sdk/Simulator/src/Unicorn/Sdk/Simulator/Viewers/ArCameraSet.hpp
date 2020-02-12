@@ -15,7 +15,6 @@
 #include <Unicorn/Xr/MovableEntity.hpp>
 
 #include "ArCamera.hpp"
-
 #include "Unicorn/Sdk/Simulator/detail/CameraSetInfo.hpp"
 
 namespace Unicorn::Sdk::Simulator::Viewers
@@ -29,7 +28,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			using Duration = boost::units::quantity<boost::units::si::time>;
 			using Frequency = boost::units::quantity<boost::units::si::frequency>;
 
-			ArCameraSet(std::unique_ptr<detail::CameraSetInfo> &&info);
+			ArCameraSet(std::unique_ptr<Simulator::detail::CameraSetInfo> &&info);
 			~ArCameraSet();
 
 			ArCamera *GetMonoCamera() const;
@@ -43,9 +42,9 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			void SetCalibrationHandler(std::function<bool(ArCamera &camera, cv::UMat &in, cv::UMat &out)> &&handler);
 
 			void Update();
-			void PrepareForRendering(Aux::Media::Video::StereoChannel channel);
+			void PrepareForRendering(std::optional<Aux::Media::Video::StereoChannel> channel);
 		private:
-			std::unique_ptr<detail::CameraSetInfo> mInfo;
+			std::unique_ptr<Simulator::detail::CameraSetInfo> mInfo;
 
 			std::unique_ptr<ArCamera> mMono;
 			std::unique_ptr<ArCamera> mLeft;
@@ -61,7 +60,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			std::function<bool(ArCamera &camera, cv::UMat &in, cv::UMat &out)> mCalibrationHandler;
 
-			std::unique_ptr<ArCamera> CreateCameraUnowned(const std::optional<detail::CameraPlacement> &cameraPlacement);
+			void UpdateStereoRectify();
+			std::unique_ptr<ArCamera> CreateCameraUnowned(const std::optional<Simulator::detail::CameraPlacement> &cameraPlacement);
 			void OpenCameraStream(const std::unique_ptr<ArCamera> &camera);
 			void GrabAndRetrieveFrame();
 			void HandleFrameRetrievalThread();

@@ -23,6 +23,7 @@
 #include <OgreGLTextureCommon.h>
 #include <OgreGL3PlusTexture.h>
 
+#include "ArCameraSet.hpp"
 #include "detail/HandGestureController.hpp"
 #include "detail/OgreConvert.hpp"
 #include "detail/Xr/ApiLayer.hpp"
@@ -39,6 +40,7 @@ using namespace boost::units;
 namespace Oxr = ::Xr;
 
 using namespace Unicorn::Utils::Math;
+using namespace Unicorn::Aux::Media;
 
 using Unicorn::Xr::Light;
 using namespace Unicorn::Xr::Geolocation;
@@ -60,11 +62,14 @@ namespace
 			Ogre::Camera *Camera;
 			Ogre::Viewport *Viewport;
 			vector<Oxr::OpenglImage> Images;
+			optional<Video::StereoChannel> StereoChannel;
 			
 			View
 			(
-				Oxr::Swapchain swapchain, const Oxr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode,
-				Ogre::RenderWindow *ogreWindow
+				Oxr::Swapchain swapchain,
+				const Oxr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode,
+				Ogre::RenderWindow *ogreWindow,
+				optional<Video::StereoChannel> stereoChannel
 			);
 		private:
 			inline uint64_t GetId()
@@ -78,9 +83,11 @@ namespace
 	inline View::View
 	(
 		Oxr::Swapchain swapchainMoved, const Oxr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode,
-		Ogre::RenderWindow *ogreWindow
+		Ogre::RenderWindow *ogreWindow,
+		optional<Video::StereoChannel> stereoChannel
 	) :
-		Swapchain(move(swapchainMoved))
+		Swapchain(move(swapchainMoved)),
+		StereoChannel(stereoChannel)
 	{
 		// Setup Ogre Render Texture
 		{
@@ -172,9 +179,11 @@ OpenxrViewer::OpenxrViewer
 (
 	Ogre::RenderWindow *monoWindow,
 	Earth *earth,
+	unique_ptr<ArCameraSet> arCameraSet,
 	const optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority
 ) :
 	SimulatorViewer("OpenXR Simulator Viewer", earth),
+	mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mImpl(make_unique<Impl>())
 {
 	AddChild(make_unique<Light>());
@@ -309,19 +318,41 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	
 	mImpl->ViewConfigurationType = Oxr::ViewConfigurationType::PrimaryStereo;
 	auto viewConfig = system.GetViewConfiguration(mImpl->ViewConfigurationType);
-	
+
+	vector<Video::StereoChannel> viewChannels;
+
+	switch (viewConfig.GetType())
+	{
+		case Oxr::ViewConfigurationType::PrimaryMono:
+			viewChannels.emplace_back(Video::StereoChannel::Center);
+			break;
+		case Oxr::ViewConfigurationType::PrimaryStereo:
+			viewChannels.emplace_back(Video::StereoChannel::Left);
+			viewChannels.emplace_back(Video::StereoChannel::Right);
+			break;
+		// TODO: PrimaryQuadVarjo
+	}
+
 	auto sceneNode = GetSceneNode();
 	auto cameraNode = sceneNode->createChildSceneNode();
 	cameraNode->lookAt(Ogre::Vector3(0, 0, -256), Ogre::Node::TransformSpace::TS_PARENT);
-	
+
 	const auto views = viewConfig.GetViews();
 	mImpl->Views.reserve(views.size());
-	for (const auto view : views)
+	for (size_t i = 0; i < views.size(); ++i)
 	{
+		const auto &view = views[i];
+		optional<Video::StereoChannel> stereoChannel = nullopt;
+
+		if (i < viewChannels.size())
+			stereoChannel = viewChannels[i];
+
 		Oxr::SwapchainCreateInfo swapchainCreateInfo(swapchainFormat.value(), view);
 		
 		auto swapchain = mImpl->Session.CreateSwapchain(swapchainCreateInfo);
-		auto &implView = mImpl->Views.emplace_back(move(swapchain), swapchainCreateInfo, cameraNode, monoWindow);
+		
+		auto &implView =
+			mImpl->Views.emplace_back(move(swapchain), swapchainCreateInfo, cameraNode, monoWindow, stereoChannel);
 		
 		implView.Images = implView.Swapchain.GetImages<Oxr::OpenglImage>();
 	}
@@ -488,7 +519,8 @@ void OpenxrViewer::Update()
 					SetPose(*viewerPose);
 			}
 			
-			// TODO: if (mArCameraSet) mArCameraSet->Update();
+			if (mArCameraSet)
+				mArCameraSet->Update();
 			
 			if (mSkeletonController)
 				mSkeletonController->Update();
@@ -557,24 +589,24 @@ double OpenxrViewer::GetAverageFps()
 
 double OpenxrViewer::GetArPossibleFps()
 {
-	// TODO: if (mArCameraSet)
-	//	return mArCameraSet->GetPossibleFramerate()/si::hertz;
-	//else
+	if (mArCameraSet)
+		return mArCameraSet->GetPossibleFramerate()/si::hertz;
+	else
 		return 0.0;
 }
 
 double OpenxrViewer::GetArActualFps()
 {
-	// TODO: if (mArCameraSet)
-	//	return mArCameraSet->GetActualFramerate()/si::hertz;
-	//else
+	if (mArCameraSet)
+		return mArCameraSet->GetActualFramerate()/si::hertz;
+	else
 		return 0.0;
 }
 
 OpenxrViewer::Duration OpenxrViewer::GetArLatency()
 {
-	// TODO: if (mArCameraSet)
-	//	return mArCameraSet->GetLatency();
-	//else
+	if (mArCameraSet)
+		return mArCameraSet->GetLatency();
+	else
 		return Duration::from_value(numeric_limits<double>::infinity());
 }

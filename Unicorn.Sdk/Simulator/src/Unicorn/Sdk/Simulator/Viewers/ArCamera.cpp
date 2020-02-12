@@ -58,6 +58,7 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const CameraInfo &info) :
 	mCameraSet(cameraSet),
 	mInfo(make_unique<CameraInfo>(info)),
 	mVideoSource(mInfo->GetRawSource()),
+	mIsFrameSizeValid(false),
 	mWasFrameSizeChanged(false),
 	mMaterialPass0(nullptr),
 	mTextureColorState(nullptr),
@@ -110,6 +111,7 @@ void ArCamera::HandleFormatChange(const StreamFormat &format)
 			};
 	}
 
+	mIsFrameSizeValid = true;
 	mWasFrameSizeChanged = true;
 }
 
@@ -325,55 +327,52 @@ namespace
 	}
 }
 
-void ArCamera::UpdateTexturesIfNeeded()
+void ArCamera::UpdateFrameSize()
 {
-	if (mWasFrameSizeChanged)
-	{
-		//mFrameRaw(make_shared<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-		//mFrameBgrDistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-		//mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-		//mFrameGray(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-		//mFrameMarked(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-		//mDisparityRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
-		//mDisparity(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	//mFrameRaw(make_shared<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	//mFrameBgrDistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	//mFrameBgrUndistorted(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	//mFrameGray(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	//mFrameMarked(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	//mDisparityRaw(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
+	//mDisparity(make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY)),
 
-		// Note that Opencv puts rows before cols in the constructor.
-		mFrameBgrDistorted = make_unique<cv::UMat>(Y(mFrameRawSize), X(mFrameRawSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
-		mFrameBgrUndistorted = make_unique<cv::UMat>(Y(mFrameSize), X(mFrameSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
-		mFrameGray = make_unique<cv::UMat>(Y(mFrameSize), X(mFrameSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
-		mFrameMarked = make_unique<cv::UMat>(Y(mFrameSize), X(mFrameSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
+	// Note that Opencv puts rows before cols in the constructor.
+	mFrameBgrDistorted = make_unique<cv::UMat>(Y(mFrameRawSize), X(mFrameRawSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
+	mFrameBgrUndistorted = make_unique<cv::UMat>(Y(mFrameSize), X(mFrameSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
+	mFrameGray = make_unique<cv::UMat>(Y(mFrameSize), X(mFrameSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
+	mFrameMarked = make_unique<cv::UMat>(Y(mFrameSize), X(mFrameSize), CV_8UC3, cv::USAGE_ALLOCATE_DEVICE_MEMORY);
 
-		mTextureColor =
-			Ogre::TextureManager::getSingleton().createManual
-			(
-				"Unicorn_Sdk_Simulator_" + std::to_string(uint64_t(&mTextureColor)),
-				Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-				Ogre::TEX_TYPE_2D,
-				X(mFrameSize), Y(mFrameSize),
-				0,
-				Ogre::PF_BYTE_BGR,
-				Ogre::TextureUsage::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE
-			);
+	mTextureColor =
+		Ogre::TextureManager::getSingleton().createManual
+		(
+			"Unicorn_Sdk_Simulator_" + std::to_string(uint64_t(&mTextureColor)),
+			Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
+			Ogre::TEX_TYPE_2D,
+			X(mFrameSize), Y(mFrameSize),
+			0,
+			Ogre::PF_BYTE_BGR,
+			Ogre::TextureUsage::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE
+		);
 
-		mTextureDepth =
-			Ogre::TextureManager::getSingleton().createManual
-			(
-				"Unicorn_Sdk_Simulator_" + std::to_string(uint64_t(&mTextureDepth)),
-				Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-				Ogre::TEX_TYPE_2D,
-				X(mFrameSize), Y(mFrameSize),
-				0,
-				Ogre::PF_FLOAT32_R,
-				Ogre::TextureUsage::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE
-			);
+	mTextureDepth =
+		Ogre::TextureManager::getSingleton().createManual
+		(
+			"Unicorn_Sdk_Simulator_" + std::to_string(uint64_t(&mTextureDepth)),
+			Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
+			Ogre::TEX_TYPE_2D,
+			X(mFrameSize), Y(mFrameSize),
+			0,
+			Ogre::PF_FLOAT32_R,
+			Ogre::TextureUsage::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE
+		);
 
-		mTextureColor.GetOpencvUMat() = cv::Vec3i(255, 255, 255);
-		mTextureDepth.GetOpencvUMat() = cv::Scalar(0);
+	mTextureColor.GetOpencvUMat() = cv::Vec3i(255, 255, 255);
+	mTextureDepth.GetOpencvUMat() = cv::Scalar(0);
 
-		UpdateUndistortRectifyMap();
+	UpdateUndistortRectifyMap();
 
-		mWasFrameSizeChanged = false;
-	}
+	mWasFrameSizeChanged = false;
 }
 
 void ArCamera::Update()
@@ -414,5 +413,7 @@ void ArCamera::SetProfile(CameraProfile &&profile)
 void ArCamera::SetRectifyMatrix(const cv::Matx33d &rectifyMatrix)
 {
 	mRectifyMatrix = rectifyMatrix;
-	UpdateUndistortRectifyMap();
+
+	if (mIsFrameSizeValid)
+		UpdateUndistortRectifyMap();
 }

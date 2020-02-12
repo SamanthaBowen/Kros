@@ -9,6 +9,7 @@
 #include <Unicorn/Aux/Media/Video/Codecs/StereoCodec.hpp>
 #include <Unicorn/Aux/Media/Video/Filters/StereoLabeler.hpp>
 #include <Unicorn/Aux/Media/Video/Nodes/StereoSplitter.hpp>
+#include <Unicorn/Aux/Media/Sinks/NullSink.hpp>
 #include <Unicorn/Aux/Media/Sources/V4lSource.hpp>
 
 #include <Unicorn/Xr/XrUiSession.hpp>
@@ -36,6 +37,7 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Aux::Media;
+using namespace Unicorn::Aux::Media::Sinks;
 using namespace Unicorn::Aux::Media::Sources;
 using namespace Unicorn::Aux::Media::Video;
 using namespace Unicorn::Aux::Media::Video::Codecs;
@@ -217,6 +219,10 @@ namespace
 				)
 			);
 
+		const auto nullSink = make_shared<NullSink>();
+		nullSink->Connect(sourcePins.at(StereoChannel::Right));
+		//nullSink->Connect(sourcePins.at(StereoChannel::Left));
+
 		return
 			MakeCameraSetInfo
 			(
@@ -225,12 +231,14 @@ namespace
 				(
 					sourcePins.at(StereoChannel::Left), CameraOrientation::Identity,
 					leftProfilePath ? CameraProfile(path(*leftProfilePath)) : CameraProfile()
-				),
+				),/*
 				make_unique<CameraInfo>
 				(
 					sourcePins.at(StereoChannel::Right), CameraOrientation::Identity,
 					rightProfilePath ? CameraProfile(path(*rightProfilePath)) : CameraProfile()
-				),
+				),*/
+				//nullptr,
+				nullptr,
 				useSetCalibrationFile
 			);
 	}
@@ -287,7 +295,12 @@ int main(int argc, char **argv)
 	unique_ptr<CameraSetInfo> arCameraSetInfo;
 	
 	if (arCameraStereoPath)
-		arCameraSetInfo = MakeStereoCameraSetInfo(*arCameraStereoPath, "ArCamera-Left.xml", "ArCamera-Right.xml", !arUseDefaultProfiles);
+	{
+		if (arUseDefaultProfiles)
+			arCameraSetInfo = MakeStereoCameraSetInfo(*arCameraStereoPath, nullopt, nullopt, !arUseDefaultProfiles);
+		else
+			arCameraSetInfo = MakeStereoCameraSetInfo(*arCameraStereoPath, "ArCamera-Left.xml", "ArCamera-Right.xml", !arUseDefaultProfiles);
+	}
 	else
 	{
 		unique_ptr<CameraInfo> arMonoInfo;
@@ -400,7 +413,7 @@ int main(int argc, char **argv)
 					make_shared<OpenxrViewer>
 					(
 						session.GetWindow(), earth,
-						// TODO: move(arCameraSet),
+						move(arCameraSet),
 						remoteSkeletonAuthority
 					);
 			}

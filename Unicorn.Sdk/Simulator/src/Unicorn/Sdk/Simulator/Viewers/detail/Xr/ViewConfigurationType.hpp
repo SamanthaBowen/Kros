@@ -10,6 +10,7 @@ namespace Xr
 		public:
 			static constexpr auto PrimaryMono = XR_VIEW_CONFIGURATION_TYPE_PRIMARY_MONO;
 			static constexpr auto PrimaryStereo = XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO;
+			// TODO: PrimaryQuadVarjo
 			
 			ViewConfigurationType() = default;
 			constexpr ViewConfigurationType(XrViewConfigurationType internal);

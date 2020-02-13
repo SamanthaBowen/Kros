@@ -531,12 +531,13 @@ void OpenxrViewer::Update()
 				
 				if (PrepareCamera(view.Camera, GetPose(), viewsLocated[v]))
 				{
-					// TODO: if (mArCameraSet) mArCameraSet->PrepareForRendering(stereoChannel);
-					
+					if (mArCameraSet)
+						mArCameraSet->PrepareForRendering(view.StereoChannel);
+
 					view.RenderTarget->update(true);
-					
+
 					const auto &texture = view.Texture;
-					
+
 					for (decltype(texture->getNumMipmaps()) i = 0; i < texture->getNumMipmaps(); ++i)
 					{
 						glCopyImageSubData

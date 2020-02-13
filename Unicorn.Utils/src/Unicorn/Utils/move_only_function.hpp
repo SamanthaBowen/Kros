@@ -52,7 +52,12 @@ namespace Unicorn::Utils
 
 			template <typename F>
 			move_only_function(F &&func);
-			
+
+			explicit operator bool() const noexcept;
+
+			move_only_function &operator =(std::nullptr_t rhs);
+			move_only_function &operator =(move_only_function &&rhs);
+
 			R operator ()(Args... args);
 		private:
 			std::unique_ptr<detail::move_only_function_impl<R, Args...>> mFunction;
@@ -82,10 +87,30 @@ namespace Unicorn::Utils
 	}
 
 	template <typename R, typename... Args>
+	move_only_function<R (Args...)>::operator bool() const noexcept
+	{
+		return mFunction != nullptr;
+	}
+
+	template <typename R, typename... Args>
+	move_only_function<R (Args...)> &move_only_function<R (Args...)>::operator =(std::nullptr_t rhs)
+	{
+		mFunction = rhs;
+		return *this;
+	}
+
+	template <typename R, typename... Args>
+	move_only_function<R (Args...)> &move_only_function<R (Args...)>::operator =(move_only_function &&rhs)
+	{
+		std::swap(mFunction, rhs.mFunction);
+		return *this;
+	}
+
+	template <typename R, typename... Args>
 	R move_only_function<R (Args...)>::operator ()(Args... args)
 	{
 		if (mFunction)
-			return std::invoke(*mFunction, std::invoke<Args>(args)...);
+			return std::invoke(*mFunction, std::forward<Args>(args)...);
 		else
 			throw std::bad_function_call();
 	}

@@ -4,6 +4,7 @@
 #include <optional>
 #include <condition_variable>
 #include <mutex>
+#include <Unicorn/Utils/move_only_function.hpp>
 
 #include "../Message.hpp"
 
@@ -25,7 +26,7 @@ namespace Unicorn::Aux::Media::detail
 			Pipe() = default;
 
 			Utils::poly_any<Message> Read();
-			void SetConsumerForAll(std::function<void (Utils::poly_any<Message>)> &&consumerForAll);
+			void SetConsumerForAll(Utils::move_only_function<void (Utils::poly_any<Message>)> &&consumerForAll);
 
 			void Write(Utils::poly_any<Message> message);
 		private:
@@ -37,7 +38,7 @@ namespace Unicorn::Aux::Media::detail
 			std::condition_variable mWriteMonitor;
 			std::optional<Utils::poly_any<Message>> mObject;
 
-			std::function<void (Utils::poly_any<Message>)> mConsumerForAll;
+			Utils::move_only_function<void (Utils::poly_any<Message>)> mConsumerForAll;
 
 			void ConsumeFromWrite(Utils::poly_any<Message> &&message);
 	};

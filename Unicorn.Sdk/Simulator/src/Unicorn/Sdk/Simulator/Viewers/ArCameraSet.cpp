@@ -360,7 +360,7 @@ void ArCameraSet::PrepareForRendering(optional<StereoChannel> channel)
 				if (PrepareCameraForRendering(mRight, true))
 					PrepareCameraForRendering(mMono, false);
 				else
-					PrepareCameraForRendering(mRight, true);
+					PrepareCameraForRendering(mMono, true);
 
 				PrepareCameraForRendering(mLeft, false);
 			}

@@ -56,7 +56,7 @@ void Pipe::ConsumeFromWrite(poly_any<Message> &&message)
 	mConsumerForAll(move(message));
 }
 
-void Pipe::SetConsumerForAll(function<void (poly_any<Message>)> &&consumerForAll)
+void Pipe::SetConsumerForAll(move_only_function<void (poly_any<Message>)> &&consumerForAll)
 {
 	{
 		auto lock = unique_lock(mMutex);

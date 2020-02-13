@@ -51,84 +51,62 @@ namespace
 	{
 		return Video::IntraframeFormat::Frequency::from_value(fps);
 	}
-}
 
-int main()
-{
-	const string windowName = "Unicorn Aux Media Test";
-
-	V4lSource source("/dev/video0");
-	const auto queue0 = make_shared<Queue>(4);
-	Video::Filters::StereoLabeler stereoLabler(Video::ImageStereoEncoding::SideBySideLeftRight);
-	Video::Codecs::OpencvCodec ocvCodec;
-	Video::Codecs::StereoCodec stereoCodec
-	(
-		Video::StereoEncoding { Video::ImageStereoEncoding::WholeLeft, Video::ImageStereoEncoding::WholeRight }
-	);
-	Gauge gauage;
-	const auto queue1 = make_shared<Queue>(4);
-	Video::Nodes::StereoSplitter splitter(Video::StereoChannelSet::Stereo);
-	NullSink nullSink;
-
-	if
-	(
-		!TrySetFormats
-		(
-			source,
-			Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { 2560, 720 }, IccProfile::GetSrgbProfile()), Fps(60)),
-			Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { 1280, 720 }, IccProfile::GetSrgbProfile()), Fps(60)),
-			Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { 1280, 720 }, IccProfile::GetSrgbProfile()), Fps(30)),
-			Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { 1280, 720 }, IccProfile::GetSrgbProfile()))
-		)
-	)
-		throw invalid_argument("Frame Format not supported.");
-
-	const auto sourceStreamFormat = dynamic_cast<const Video::IntraframeFormat &>(source.GetFormat().get());
-	const auto sourceFrameFormat = sourceStreamFormat.GetFrameFormat();
-	const auto sourceFramerate = sourceStreamFormat.GetNominalFramerate();
-	const auto opencvFrameFormat = ocvCodec.GetConvertedFormat(sourceFrameFormat);
-
-	if (sourceFramerate)
+	bool TrySetSupportedFormats(V4lSource &source, uint32_t width, uint32_t height, optional<Video::IntraframeFormat::Frequency> framerate)
 	{
-		if (sourceFramerate->value().denominator() == 1)
-			cout << sourceFramerate->value().numerator()  << " FPS" << endl;
+		if (framerate)
+		{
+			return
+				TrySetFormats
+				(
+					source,
+					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { width, height }, IccProfile::GetSrgbProfile()), *framerate),
+					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::UYVY, { width, height }, IccProfile::GetSrgbProfile()), *framerate),
+					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::Mjpeg, { width, height }, IccProfile::GetSrgbProfile()), *framerate)
+				);
+		}
 		else
-			cout << sourceFramerate->value().numerator() << "/" << sourceFramerate->value().denominator() << " FPS" << endl;
+		{
+			return
+				TrySetFormats
+				(
+					source,
+					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { width, height }, IccProfile::GetSrgbProfile())),
+					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::UYVY, { width, height }, IccProfile::GetSrgbProfile())),
+					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::Mjpeg, { width, height }, IccProfile::GetSrgbProfile()))
+				);
+		}
 	}
-	else
-		cout << "No Nominal Framerate" << endl;
 
-	namedWindow(windowName);
-	startWindowThread();
+	bool TrySetSupportedFormats(V4lSource &source, optional<Video::IntraframeFormat::Frequency> framerate)
+	{
+		return
+			TrySetSupportedFormats(source, 2560, 720, *framerate) or
+			TrySetSupportedFormats(source, 1920, 1080, *framerate) or
+			TrySetSupportedFormats(source, 1280, 720, *framerate) or
+			TrySetSupportedFormats(source, 612, 460, *framerate);
+	}
 
-	auto stereoSourcePin =
-		queue1->Connect
-		(
-			gauage.Connect
-			(
-				stereoCodec.Connect(ocvCodec.Connect(stereoLabler.Connect(queue0->Connect(source))))
-			)
-		);
-	const auto &splitSources = splitter.Connect(stereoSourcePin);
+	bool TrySetSupportedFormats(V4lSource &source)
+	{
+		return
+			TrySetSupportedFormats(source, Fps(60)) or
+			TrySetSupportedFormats(source, Fps(30)) or
+			TrySetSupportedFormats(source, nullopt);
+	}
 
-	const auto stream = splitSources.at(Video::StereoChannel::Left)->Open();
-	nullSink.Connect(splitSources.at(Video::StereoChannel::Right));
-	/*
-	nullSink.Connect(splitSources.at(Video::StereoChannel::Left));
-	const auto stream = splitSources.at(Video::StereoChannel::Right)->Open();
-	*/
+	void SetSupportedFormat(V4lSource &source)
+	{
+		if (!TrySetSupportedFormats(source))
+			throw invalid_argument("Frame Format not supported.");
+	}
 
-	size_t frameCount = 0;
-
-	bool streaming = true;
-	do
+	bool ProcessMessage(string windowName, const unique_ptr<InStream> &stream)
 	{
 		const auto message = stream->Read();
 
 		if (const auto eos = dynamic_cast<const EndOfStream *>(&*message))
-		{
-			streaming = false;
-		}
+			return false;
 		else if (const auto frame = dynamic_cast<const Video::Frame *>(&*message))
 		{
 			const auto resolution = frame->GetFormat().get().GetImageFormat().GetResolution();
@@ -141,14 +119,81 @@ int main()
 			imshow(windowName, mat);
 			waitKey(1);
 
-			++frameCount;
+			//++frameCount;
 
+			/*
 			if ((frameCount % 30) == 0)
 			{
 				cout << "Framerate: " << gauage.GetVideoFrameRate()/si::hertz << " fps" << endl;
 				cout << "Latency:   " << duration_cast<duration<double>>(frame->GetLatency()).count() << " s" << endl;
 			}
+			*/
 		}
+
+		return true;
 	}
-	while (streaming);
+}
+
+int main()
+{
+	const auto source = make_shared<V4lSource>("/dev/video0");
+	const auto queue0 = make_shared<Queue>(4);
+	const auto stereoLabler = make_shared<Video::Filters::StereoLabeler>(Video::ImageStereoEncoding::SideBySideLeftRight);
+	const auto ocvCodec = make_shared<Video::Codecs::OpencvCodec>();
+	const auto stereoCodec =
+		make_shared<Video::Codecs::StereoCodec>
+		(
+			Video::StereoEncoding { Video::ImageStereoEncoding::WholeLeft, Video::ImageStereoEncoding::WholeRight }
+		);
+	const auto gauage = make_shared<Gauge>();
+	const auto queue1 = make_shared<Queue>(4);
+	const auto splitter = make_shared<Video::Nodes::StereoSplitter>(Video::StereoChannelSet::Stereo);
+	//NullSink nullSink;
+
+	SetSupportedFormat(*source);
+
+	const auto sourceStreamFormat = dynamic_cast<const Video::IntraframeFormat &>(source->GetFormat().get());
+	const auto sourceFrameFormat = sourceStreamFormat.GetFrameFormat();
+	const auto sourceFramerate = sourceStreamFormat.GetNominalFramerate();
+	const auto opencvFrameFormat = ocvCodec->GetConvertedFormat(sourceFrameFormat);
+
+	if (sourceFramerate)
+	{
+		if (sourceFramerate->value().denominator() == 1)
+			cout << sourceFramerate->value().numerator()  << " FPS" << endl;
+		else
+			cout << sourceFramerate->value().numerator() << "/" << sourceFramerate->value().denominator() << " FPS" << endl;
+	}
+	else
+		cout << "No Nominal Framerate" << endl;
+
+	auto stereoSourcePin =
+		queue1->Connect
+		(
+			gauage->Connect
+			(
+				stereoCodec->Connect(ocvCodec->Connect(stereoLabler->Connect(queue0->Connect(source))))
+			)
+		);
+	const auto &splitSources = splitter->Connect(stereoSourcePin);
+
+	auto leftStream = splitSources.at(Video::StereoChannel::Left)->Open();
+	auto rightStream = splitSources.at(Video::StereoChannel::Right)->Open();
+	//nullSink.Connect(splitSources.at(Video::StereoChannel::Left));
+	//nullSink.Connect(splitSources.at(Video::StereoChannel::Right));
+
+	const string leftWindowName = "Unicorn Aux Media Test: Left";
+	const string rightWindowName = "Unicorn Aux Media Test: Right";
+	namedWindow(leftWindowName);
+	namedWindow(rightWindowName);
+	startWindowThread();
+
+	//size_t frameCount = 0;
+	bool streaming = true;
+
+	while (streaming)
+	{
+		streaming &= ProcessMessage(leftWindowName, leftStream);
+		streaming &= ProcessMessage(rightWindowName, rightStream);
+	}
 }

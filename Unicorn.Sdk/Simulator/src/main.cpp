@@ -4,14 +4,14 @@
 #include <boost/program_options.hpp>
 
 #include <Unicorn/Aux/Graphics/Colors/IccProfile.hpp>
+#include <Unicorn/Aux/Media/Nodes/Tee.hpp>
+#include <Unicorn/Aux/Media/Sinks/NullSink.hpp>
+#include <Unicorn/Aux/Media/Sources/V4lSource.hpp>
 #include <Unicorn/Aux/Media/Video/IntraframeFormat.hpp>
 #include <Unicorn/Aux/Media/Video/Codecs/OpencvCodec.hpp>
 #include <Unicorn/Aux/Media/Video/Codecs/StereoCodec.hpp>
 #include <Unicorn/Aux/Media/Video/Filters/StereoLabeler.hpp>
 #include <Unicorn/Aux/Media/Video/Nodes/StereoSplitter.hpp>
-#include <Unicorn/Aux/Media/Sinks/NullSink.hpp>
-#include <Unicorn/Aux/Media/Sources/V4lSource.hpp>
-
 #include <Unicorn/Xr/XrUiSession.hpp>
 #include <Unicorn/Xr/Reference/HumanScale.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
@@ -37,6 +37,7 @@ using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Aux::Media;
+using namespace Unicorn::Aux::Media::Nodes;
 using namespace Unicorn::Aux::Media::Sinks;
 using namespace Unicorn::Aux::Media::Sources;
 using namespace Unicorn::Aux::Media::Video;
@@ -70,46 +71,59 @@ namespace
 			return TrySetFormats(source, formatsR...);
 	}
 
-	IntraframeFormat GetVideoFormat(ImageEncoding encoding, uint32_t width, uint32_t height)
+	constexpr Video::IntraframeFormat::Frequency Fps(int32_t fps)
 	{
-		return
-			IntraframeFormat
-			(
-				FrameFormat::GetFormat(encoding, { width, height }, IccProfile::GetSrgbProfile())
-			);
+		return Video::IntraframeFormat::Frequency::from_value(fps);
 	}
 
-	IntraframeFormat GetVideoFormat(ImageEncoding encoding, uint32_t width, uint32_t height, int32_t fps)
+	bool TrySetSupportedFormats(V4lSource &source, uint32_t width, uint32_t height, optional<Video::IntraframeFormat::Frequency> framerate)
+	{
+		if (framerate)
+		{
+			return
+				TrySetFormats
+				(
+					source,
+					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { width, height }, IccProfile::GetSrgbProfile()), *framerate),
+					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::UYVY, { width, height }, IccProfile::GetSrgbProfile()), *framerate),
+					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::Mjpeg, { width, height }, IccProfile::GetSrgbProfile()), *framerate)
+				);
+		}
+		else
+		{
+			return
+				TrySetFormats
+				(
+					source,
+					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { width, height }, IccProfile::GetSrgbProfile())),
+					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::UYVY, { width, height }, IccProfile::GetSrgbProfile())),
+					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::Mjpeg, { width, height }, IccProfile::GetSrgbProfile()))
+				);
+		}
+	}
+
+	bool TrySetSupportedFormats(V4lSource &source, optional<Video::IntraframeFormat::Frequency> framerate)
 	{
 		return
-			IntraframeFormat
-			(
-				FrameFormat::GetFormat(encoding, { width, height }, IccProfile::GetSrgbProfile()),
-				IntraframeFormat::Frequency::from_value(fps)
-			);
+			TrySetSupportedFormats(source, 2560, 720, *framerate) or
+			TrySetSupportedFormats(source, 1920, 1080, *framerate) or
+			TrySetSupportedFormats(source, 1280, 720, *framerate) or
+			TrySetSupportedFormats(source, 612, 460, *framerate);
+	}
+
+	bool TrySetSupportedFormats(V4lSource &source)
+	{
+		return
+			TrySetSupportedFormats(source, Fps(60)) or
+			TrySetSupportedFormats(source, Fps(30)) or
+			TrySetSupportedFormats(source, nullopt);
 	}
 
 	shared_ptr<SourcePin> CreateSourcePin(const path &devicePath)
 	{
 		const auto videoSourceV4l = make_shared<V4lSource>(path(string(devicePath)));
 
-		if
-		(
-			!TrySetFormats
-			(
-				*videoSourceV4l,
-				GetVideoFormat(ImageEncoding::YUYV, 2560, 720, 60),
-				GetVideoFormat(ImageEncoding::Mjpeg, 1920, 1080, 60),
-				GetVideoFormat(ImageEncoding::YUYV, 1920, 1080, 60),	
-				GetVideoFormat(ImageEncoding::UYVY, 1920, 1080, 60),
-				GetVideoFormat(ImageEncoding::Mjpeg, 1280, 720, 60),
-				//GetVideoFormat(ImageEncoding::Mjpeg, 1920, 1080, 30),
-				GetVideoFormat(ImageEncoding::Mjpeg, 1280, 720, 30)
-				//GetVideoFormat(ImageEncoding::Mjpeg, 1920, 1080),
-				//GetVideoFormat(ImageEncoding::Mjpeg, 1280, 720),
-				//GetVideoFormat(ImageEncoding::Mjpeg, 612, 460)
-			)
-		)
+		if (!TrySetSupportedFormats(*videoSourceV4l))
 			throw runtime_error("Could not use any supported video format.");
 
 		// TODO: Set control after media stream started.
@@ -219,9 +233,14 @@ namespace
 				)
 			);
 
-		const auto nullSink = make_shared<NullSink>();
-		nullSink->Connect(sourcePins.at(StereoChannel::Right));
-		//nullSink->Connect(sourcePins.at(StereoChannel::Left));
+		const auto &leftSourcePin = sourcePins.at(StereoChannel::Left);
+		const auto &rightSourcePin = sourcePins.at(StereoChannel::Right);
+		//const auto tee = make_shared<Tee>(2);
+		//const auto &teeSources = tee->Connect(rightSourcePin);
+
+		//const auto nullSink = make_shared<NullSink>();
+		//nullSink->Connect(leftSourcePin);
+		//nullSink->Connect(rightSourcePin);
 
 		return
 			MakeCameraSetInfo
@@ -229,16 +248,18 @@ namespace
 				nullptr,
 				make_unique<CameraInfo>
 				(
-					sourcePins.at(StereoChannel::Left), CameraOrientation::Identity,
+					leftSourcePin,
+					CameraOrientation::Identity,
 					leftProfilePath ? CameraProfile(path(*leftProfilePath)) : CameraProfile()
-				),/*
+				),
 				make_unique<CameraInfo>
 				(
-					sourcePins.at(StereoChannel::Right), CameraOrientation::Identity,
+					rightSourcePin,
+					CameraOrientation::Identity,
 					rightProfilePath ? CameraProfile(path(*rightProfilePath)) : CameraProfile()
-				),*/
+				),
 				//nullptr,
-				nullptr,
+				//nullptr,
 				useSetCalibrationFile
 			);
 	}
@@ -343,7 +364,7 @@ int main(int argc, char **argv)
 			&session,
 			viewerType { move(viewerType) },
 			hasVirtualRoom,
-			arCameraSetInfo { shared_ptr<CameraSetInfo>(move(arCameraSetInfo)) },
+			arCameraSetInfo { move(arCameraSetInfo) },
 			skeletonType,
 			remoteSkeletonHost,
 			remoteSkeletonPassphrase,

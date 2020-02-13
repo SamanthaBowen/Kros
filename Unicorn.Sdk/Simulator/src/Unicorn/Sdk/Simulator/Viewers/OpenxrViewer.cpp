@@ -413,8 +413,6 @@ namespace
 			//camera->setOrientation(ToOgre(pose.Orientation));
 			camera->setCustomViewMatrix(true, mirror * ToOgreAffine(viewerPose.OffsetBy(pose)).inverse());
 			
-			cout << "\tPose = " << to_string(pose) << endl;
-			
 			return true;
 		}
 		else

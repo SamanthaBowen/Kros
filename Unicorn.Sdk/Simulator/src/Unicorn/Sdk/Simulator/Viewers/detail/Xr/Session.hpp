@@ -381,10 +381,10 @@ namespace Xr
 		
 		for (auto &view : views)
 		{
-			if (viewStateFlags & XR_VIEW_STATE_ORIENTATION_VALID_BIT)
+			if (!(viewStateFlags & XR_VIEW_STATE_ORIENTATION_VALID_BIT))
 				view.InvalidateOrientation();
 			
-			if (viewStateFlags & XR_VIEW_STATE_POSITION_VALID_BIT)
+			if (!(viewStateFlags & XR_VIEW_STATE_POSITION_VALID_BIT))
 				view.InvalidatePosition();
 		}
 		

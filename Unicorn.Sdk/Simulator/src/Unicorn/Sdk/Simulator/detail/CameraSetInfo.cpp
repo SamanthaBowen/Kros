@@ -149,7 +149,8 @@ CameraSetInfo CameraSetInfo::CreateFromZedConfig(const path &configPath, shared_
 	const auto tz = configReader.GetReal("STEREO", "TZ", 0.0) * mm;
 
 	const vec<Pose::Length, 3> position { tx, ty, tz };
-	const auto stereoTranslation =  cv::Vec3d { tx.value(), ty.value(), tz.value() };
+	//const auto stereoTranslation =  cv::Vec3d { tx.value(), ty.value(), tz.value() };
+	const auto stereoTranslation =  cv::Vec3d { 0, 0, 0 };
 
 	/*
 		Stereolab's ZED Opencv example uses Rodrigues rotation formula on these values, so
@@ -163,7 +164,8 @@ CameraSetInfo CameraSetInfo::CreateFromZedConfig(const path &configPath, shared_
 			configReader.GetReal("STEREO", "RZ_HD", 0.0)
 		};
 	cv::Matx33d stereoRotation;
-	cv::Rodrigues(array<double, 3> { X(r), Y(r), Z(r) }, stereoRotation);
+	stereoRotation = cv::Matx33d::eye();
+	//cv::Rodrigues(array<double, 3> { X(r), Y(r), Z(r) }, stereoRotation);
 	const auto rAngle = mag(r);
 
 	quat<double> orientation;
@@ -175,7 +177,7 @@ CameraSetInfo CameraSetInfo::CreateFromZedConfig(const path &configPath, shared_
 
 	const Pose rightOffset { position, orientation };
 	const auto rightFocalLength = ( rfx + rfy )/2;
-	
+
 	// TODO: The direct conversion of the focal length/sensor size ratio to length makes no sense.
 	const auto poses = SplitPose(rightOffset, Pose::Length::from_value(rightFocalLength));
 

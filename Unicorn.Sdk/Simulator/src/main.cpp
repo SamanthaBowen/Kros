@@ -242,26 +242,34 @@ namespace
 		//nullSink->Connect(leftSourcePin);
 		//nullSink->Connect(rightSourcePin);
 
-		return
-			MakeCameraSetInfo
-			(
-				nullptr,
-				make_unique<CameraInfo>
+		if (useSetCalibrationFile)
+		{
+			return
+				make_unique<CameraSetInfo>(CameraSetInfo::CreateFromZedConfig("Ar-Zed.conf", leftSourcePin, rightSourcePin));
+		}
+		else
+		{
+			return
+				MakeCameraSetInfo
 				(
-					leftSourcePin,
-					CameraOrientation::Identity,
-					leftProfilePath ? CameraProfile(path(*leftProfilePath)) : CameraProfile()
-				),
-				make_unique<CameraInfo>
-				(
-					rightSourcePin,
-					CameraOrientation::Identity,
-					rightProfilePath ? CameraProfile(path(*rightProfilePath)) : CameraProfile()
-				),
-				//nullptr,
-				//nullptr,
-				useSetCalibrationFile
-			);
+					nullptr,
+					make_unique<CameraInfo>
+					(
+						leftSourcePin,
+						CameraOrientation::Identity,
+						leftProfilePath ? CameraProfile(path(*leftProfilePath)) : CameraProfile()
+					),
+					make_unique<CameraInfo>
+					(
+						rightSourcePin,
+						CameraOrientation::Identity,
+						rightProfilePath ? CameraProfile(path(*rightProfilePath)) : CameraProfile()
+					),
+					//nullptr,
+					//nullptr,
+					useSetCalibrationFile
+				);
+		}
 	}
 }
 

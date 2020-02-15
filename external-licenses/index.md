@@ -18,6 +18,7 @@ The license text of these pieces of software are included for compliance and cou
 * glslang <<https://www.khronos.org/opengles/sdk/tools/Reference-Compiler>> ([New BSD License](Glslang.md))
 * HarfBuzz <<https://harfbuzz.github.io>> (["Old" MIT License](https://github.com/harfbuzz/harfbuzz/blob/master/COPYING))
 * ICU <<http://site.icu-project.org/>> ([mostly Unicode License](Icu.txt))
+* inih <<https://github.com/jtilly/inih>> ([New BSD License](Inih.txt))
 * Little CMS 2 <<https://opensource.org/licenses/MIT>> ([MIT License](Lcms2.txt))
 * libancillary <<https://www.normalesup.org/~george/comp/libancillary/>> ([New BSD License](Libancillary.txt))
 * Noto Fonts <<https://www.google.com/get/noto/>> ([SIL Open Font License](NotoFonts.txt))

@@ -71,6 +71,8 @@ namespace Unicorn::Sdk::Simulator::detail
 	class CameraSetInfo
 	{
 		public:
+			static CameraSetInfo CreateFromZedConfig(const std::filesystem::path &configPath, std::shared_ptr<Aux::Media::SourcePin> leftRawSource, std::shared_ptr<Aux::Media::SourcePin> rightRawSource);
+			
 			CameraSetInfo
 			(
 				std::unique_ptr<CameraPlacement> &&monoPlacement,
@@ -99,6 +101,15 @@ namespace Unicorn::Sdk::Simulator::detail
 
 			cv::Vec3d mStereoTranslation;
 			cv::Matx33d mStereoRotation;
+
+			CameraSetInfo
+			(
+				std::unique_ptr<CameraPlacement> &&monoPlacement,
+				std::unique_ptr<CameraPlacement> &&leftPlacement,
+				std::unique_ptr<CameraPlacement> &&rightPlacement,
+				cv::Vec3d stereoTranslation,
+				cv::Matx33d stereoRotation
+			);
 	};
 
 	inline const std::optional<CameraPlacement> &CameraSetInfo::GetMonoPlacement() const

@@ -22,3 +22,6 @@
 [submodule "external/botan"]
 	path = external/botan
 	url = https://github.com/randombit/botan.git
+[submodule "external/inih"]
+	path = external/inih
+	url = https://github.com/jtilly/inih.git

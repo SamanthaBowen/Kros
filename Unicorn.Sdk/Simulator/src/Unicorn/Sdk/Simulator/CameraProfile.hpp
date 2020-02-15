@@ -54,6 +54,14 @@ namespace Unicorn::Sdk::Simulator
 				const cv::Mat &distCoeffs
 			);
 
+			CameraProfile
+			(
+				boost::qvm::vec<double, 2> focalLengths,
+				boost::qvm::vec<double, 2> principalOffset,
+				std::vector<double> radialDistortionCoefs,
+				boost::qvm::vec<double, 2> tangentalDistortion
+			);
+
 			void Save
 			(
 				cv::FileStorage &calibrationFile,

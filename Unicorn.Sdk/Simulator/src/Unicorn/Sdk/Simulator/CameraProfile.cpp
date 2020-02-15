@@ -38,6 +38,29 @@ CameraProfile::CameraProfile()
 	Y(mFov) = 2*atan(0.5/Y(mFocalLengths)) * si::radians;
 }
 
+CameraProfile::CameraProfile
+(
+	vec<double, 2> focalLengths,
+	vec<double, 2> principalOffset,
+	vector<double> radialDistortionCoefs,
+	vec<double, 2> tangentalDistortion
+) :
+	mFocalLengths(focalLengths),
+	mPrincipalOffset(principalOffset),
+	mRadialDistortionCoefs(move(radialDistortionCoefs)),
+	mTangentalDistortionCoefs(tangentalDistortion)
+{
+	if (mRadialDistortionCoefs.size() < 6)
+		mRadialDistortionCoefs.resize(6, 0.0);
+
+	mThinPrismDistortionCoefs.resize(2, vec<double, 2> { 0.0, 0.0 });
+	X(mTiltDistortionCoefs)			= 0.0;
+	Y(mTiltDistortionCoefs)			= 0.0;
+
+	X(mFov) = 2*atan(0.5/X(mFocalLengths)) * si::radians;
+	Y(mFov) = 2*atan(0.5/Y(mFocalLengths)) * si::radians;
+}
+
 CameraProfile::CameraProfile(const path &calibrationFilePath) :
 	CameraProfile(cv::FileStorage(calibrationFilePath.string(), cv::FileStorage::READ))
 {

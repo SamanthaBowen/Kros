@@ -1,7 +1,7 @@
 # Unicorn Copyright
 
 Unicorn  
-Copyright © 2019, Sam Bowen, All Rights Reserved
+Copyright © 2020, Sam Bowen, All Rights Reserved
 
 To clarify, currently, Unicorn is NOT open source and is fully copyrighted by Sam Bowen.
 

@@ -35,6 +35,8 @@ target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR
 target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/modules/imgproc/include")
 target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/modules/videoio/include")
 
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/inih")
+
 target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/openvr/headers")
 
 target_link_libraries("Unicorn.Sdk.Simulator" "Unicorn.Xr.Server")

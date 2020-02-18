@@ -7,7 +7,7 @@
 #include <boost/qvm/quat_operations.hpp>
 #include <boost/units/systems/angle/degrees.hpp>
 
-#include "detail/EulerAngle.hpp"
+#include <Unicorn/Utils/Math/euler_angle.hpp>
 
 namespace Unicorn::Aux::Geolocation
 {
@@ -25,7 +25,9 @@ namespace Unicorn::Aux::Geolocation
 
 			const boost::qvm::quat<double> &GetQuaternion() const;
 
+			// TODO: Document forward=0°, right=90°, range=[0°, 360°)
 			Angle GetHeading() const;
+
 			Angle GetPitch() const;
 			Angle GetRoll() const;
 
@@ -38,9 +40,9 @@ namespace Unicorn::Aux::Geolocation
 			double GetRollInRadians() const;
 		private:
 			boost::qvm::quat<double> mQuat;
-			mutable std::optional<detail::EulerAngle> mEuler;
+			mutable std::optional<Utils::Math::euler_angle> mEuler;
 
-			const detail::EulerAngle &GetEuler() const;
+			const Utils::Math::euler_angle &GetEuler() const;
 	};
 
 	inline Orientation::Orientation() :

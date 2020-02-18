@@ -31,9 +31,9 @@ namespace Unicorn::Aux::Geolocation
 
 			// TODO: Document that this is yaw/heading, pitch, and roll (in that order).
 			boost::qvm::mat<double, 3, 3> mVarianceInRadiansSq;
-			mutable std::optional<detail::EulerAngle> mMeanEuler;
+			mutable std::optional<Utils::Math::euler_angle> mMeanEuler;
 
-			const detail::EulerAngle &GetMeanEuler() const;
+			const Utils::Math::euler_angle &GetMeanEuler() const;
 	};
 
 	inline ApproximateOrientation::ApproximateOrientation(const Orientation &exactValue) :

@@ -1,4 +1,4 @@
-#include "EulerAngle.hpp"
+#include "euler_angle.hpp"
 
 #include <boost/qvm/quat_access.hpp>
 #include <boost/qvm/quat_operations.hpp>
@@ -8,29 +8,14 @@ using namespace std;
 using namespace boost::qvm;
 using namespace boost::units::si;
 
-using namespace Unicorn::Aux::Geolocation::detail;
-
-namespace
-{
-	constexpr double pi = M_PI;
-
-	double AdjustHeading(double heading)
-	{
-		if (heading == 0.0)
-			heading = 0.0;
-		else if (heading < 0.0)
-			heading += 2*pi;
-
-		return heading;
-	}
-}
+using namespace Unicorn::Utils::Math;
 
 /*
 	Uses mathematical ideas from
 	https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles
 */
 
-EulerAngle::EulerAngle(const quat<double> &q)
+euler_angle::euler_angle(const quat<double> &q)
 {
 	const auto s = S(q);
 	const auto x = X(q);
@@ -67,17 +52,14 @@ EulerAngle::EulerAngle(const quat<double> &q)
 
 	// This negation is a hack to get the value to fit human expectation.
 	Yaw =
-		AdjustHeading
+		-atan2
 		(
-			-atan2
-			(
-				2*(s*y + z*x),
-				1 - 2*(x*x + y*y)
-			)
+			2*(s*y + z*x),
+			1 - 2*(x*x + y*y)
 		) * radians;
 }
 
-EulerAngle::operator quat<double>() const
+euler_angle::operator quat<double>() const
 {
 	return
 		quat<double>(roty_quat(-double(Yaw / radians))) *

@@ -8,13 +8,13 @@ using namespace boost::qvm;
 using namespace boost::units;
 using namespace boost::units::si;
 
+using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Aux::Geolocation;
-using namespace Unicorn::Aux::Geolocation::detail;
 
-const EulerAngle &ApproximateOrientation::GetMeanEuler() const
+const euler_angle &ApproximateOrientation::GetMeanEuler() const
 {
 	if (!mMeanEuler)
-		mMeanEuler = EulerAngle(mMean);
+		mMeanEuler = euler_angle(mMean);
 
 	return *mMeanEuler;
 }

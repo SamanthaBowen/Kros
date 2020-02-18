@@ -12,11 +12,10 @@
 #include <Unicorn/Aux/Graphics/Colors/Color.hpp>
 #include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
 
+#include <Unicorn/Xr/SpatialAnchor.hpp>
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
-
 #include <Unicorn/Xr/Graphics/detail/FreeImagePicture.hpp>
 #include <Unicorn/Xr/Graphics/detail/OpencvPicture.hpp>
-
 #include <Unicorn/Xr/Input/VirtualKeyboard.hpp>
 #include <Unicorn/Xr/Input/TestKeyboardBehavior.hpp>
 
@@ -297,6 +296,20 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	AddChild(superspace);
 
+	{
+		auto space = GetSpace();
+		auto viewerSpace = viewer->GetSpace();
+		auto anchor = make_unique<SpatialAnchor>(viewerSpace, viewerSpace, space, viewerSpace);
+
+		{
+			auto anchoredTest = make_unique<TestEntity>();
+			anchoredTest->SetPose(0*m, 0*m, -2*m);
+			anchor->SetInnerEntity(move(anchoredTest));
+		}
+
+		AddChild(move(anchor));
+	}
+
 	//auto welcomeSign = yield_shared(new WelcomeSign());
 	//superspace->AddWidget(welcomeSign);
 	//welcomeSign->SetPose(0.0, 0.0, -0.75);
@@ -484,7 +497,6 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	expandable->SetPose(0.0*m, 0.0*m, -1.0*m);
 	expandable->SetSize(40*cm, 40*cm, 10*cm);*/
 
-	/*
 	shared_ptr<Measurer> geoMeasurer = nullptr;
 
 	if (auto viewerS = dynamic_cast<OpenvrViewer*>(viewer))
@@ -501,7 +513,6 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	superspace->AddWidget(poseSign);
 	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(quarter_tau*(0.75)));
-	*/
 
 	/*
 	auto picture = make_shared<Graphics::detail::OpencvPicture>("data/Unicorn-Minimap-Test.png", 38.0/cm);

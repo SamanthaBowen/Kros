@@ -34,6 +34,9 @@ namespace Unicorn::Xr::Geometry
 			Space(std::shared_ptr<const SpaceOrigin> origin, const Pose &pose);
 			Space(const std::shared_ptr<SpaceOrigin> &origin);
 
+			bool operator ==(const Space &rhs) const;
+			bool operator !=(const Space &rhs) const;
+
 			Space &operator =(const Space &rhs);
 			Space &operator =(Space &&rhs);
 
@@ -89,6 +92,20 @@ namespace Unicorn::Xr::Geometry
 		mOrigin(origin),
 		mOffset(Pose())
 	{
+	}
+
+	inline bool Space::operator ==(const Space &rhs) const
+	{
+		return
+			(mOrigin == rhs.mOrigin) and
+			(mOffset == rhs.mOffset);
+	}
+
+	inline bool Space::operator !=(const Space &rhs) const
+	{
+		return
+			(mOrigin != rhs.mOrigin) or
+			(mOffset != rhs.mOffset);
 	}
 
 	inline Space &Space::operator =(const Space &rhs)

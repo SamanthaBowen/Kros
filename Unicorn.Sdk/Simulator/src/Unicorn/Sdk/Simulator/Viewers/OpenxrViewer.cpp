@@ -7,6 +7,7 @@
 
 #include <Unicorn/Xr/Light.hpp>
 #include <Unicorn/Xr/Input/SkeletonOverlays/SkeletonOverlay.hpp>
+#include <Unicorn/Xr/Reference/Metric.hpp>
 
 #include <GL/glcorearb.h>
 #include <GL/glx.h>
@@ -45,6 +46,7 @@ using namespace Unicorn::Aux::Media;
 using Unicorn::Xr::Light;
 using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Input::SkeletonOverlays;
+using namespace Unicorn::Xr::Reference;
 
 using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::Viewers;
@@ -196,9 +198,20 @@ OpenxrViewer::OpenxrViewer
 
 	if (mSkeletonController)
 	{
-		constexpr auto zeroLength = Pose::Length::from_value(0);
-		
-		mSkeletonController->SetOrigin(GetSpace().OffsetBy(Pose(zeroLength, zeroLength, zeroLength, rotx_quat(-quarter_tau) * roty_quat(half_tau))));
+		//constexpr auto zeroLength = Pose::Length::from_value(0);
+
+		mSkeletonController->SetOrigin
+		(
+			GetSpace().OffsetBy
+			(
+				Pose
+				(
+					0*cm, -12*cm, 0*cm, // HACK: Visually line up hand with real life hands in Zed+Leap setup.
+					rotx_quat(-quarter_tau) * roty_quat(half_tau)
+				)
+			)
+		);
+		//mSkeletonController->SetOrigin(GetSpace().OffsetBy(Pose(zeroLength, zeroLength, zeroLength, rotx_quat(-quarter_tau) * roty_quat(half_tau))));
 		//mSkeletonController->SetOrigin(GetSpace().OffsetBy(Pose(0.0*m, 0.0*m, -0.5*Human::ThumbTipReach::cRoughAvg, rotx_quat(-quarter_tau) * roty_quat(half_tau))));
 		AddChild(make_unique<SkeletonOverlay>(&mSkeletonController->GetSkeleton()));
 		mHandGestures = make_unique<HandGestureController>(this, &mSkeletonController->GetSkeleton());

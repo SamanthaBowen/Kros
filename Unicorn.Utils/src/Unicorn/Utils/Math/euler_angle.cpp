@@ -22,27 +22,8 @@ euler_angle::euler_angle(const quat<double> &q)
 	const auto y = Y(q);
 	const auto z = Z(q);
 
-	/*
-	Yaw = asin(2*(s*y - z*x)) * radians;
-
-	Pitch =
-		atan2
-		(
-			2*(s*x + y*z),
-			1 - 2*(x*x + y*y)
-		) * radians;
-
 	Roll =
 		atan2
-		(
-			2*(s*z + x*y),
-			1 - 2*(y*y + z*z)
-		) * radians;
-	*/
-
-	// This negation is a hack to get the value to fit human expectation.
-	Roll =
-		-atan2
 		(
 			2*(s*z + x*y),
 			1 - 2*(z*z + x*x)
@@ -50,9 +31,8 @@ euler_angle::euler_angle(const quat<double> &q)
 
 	Pitch = asin(2*(s*x - y*z)) * radians;
 
-	// This negation is a hack to get the value to fit human expectation.
 	Yaw =
-		-atan2
+		atan2
 		(
 			2*(s*y + z*x),
 			1 - 2*(x*x + y*y)
@@ -62,7 +42,7 @@ euler_angle::euler_angle(const quat<double> &q)
 euler_angle::operator quat<double>() const
 {
 	return
-		quat<double>(roty_quat(-double(Yaw / radians))) *
+		quat<double>(roty_quat(double(Yaw / radians))) *
 		quat<double>(rotx_quat(double(Pitch / radians))) *
-		quat<double>(rotz_quat(-double(Roll / radians)));
+		quat<double>(rotz_quat(double(Roll / radians)));
 }

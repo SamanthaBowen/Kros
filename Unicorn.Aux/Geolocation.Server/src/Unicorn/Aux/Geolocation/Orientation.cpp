@@ -46,7 +46,7 @@ const euler_angle &Orientation::GetEuler() const
 
 quantity<degree::plane_angle> Orientation::GetHeading() const
 {
-	return quantity<degree::plane_angle>(AdjustHeading(GetEuler().Yaw));
+	return quantity<degree::plane_angle>(AdjustHeading(-GetEuler().Yaw));
 }
 
 quantity<degree::plane_angle> Orientation::GetPitch() const
@@ -56,5 +56,5 @@ quantity<degree::plane_angle> Orientation::GetPitch() const
 
 quantity<degree::plane_angle> Orientation::GetRoll() const
 {
-	return quantity<degree::plane_angle>(GetEuler().Roll);
+	return quantity<degree::plane_angle>(-GetEuler().Roll);
 }

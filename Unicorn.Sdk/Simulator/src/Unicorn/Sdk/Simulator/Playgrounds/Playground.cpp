@@ -58,6 +58,9 @@
 #include "Unicorn/Sdk/Simulator/Mockups/BookPanel.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/EmailPanel.hpp"
 
+#include "Unicorn/Sdk/Simulator/Mockups/Carousel/CarouselHandle.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/Carousel/CarouselTrack.hpp"
+
 #include "Unicorn/Sdk/Simulator/Mockups/MediaPlayer/PlaylistTable.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/MediaPlayer/PlayerPanel.hpp"
 
@@ -102,6 +105,7 @@ using namespace Unicorn::Xr::Tests;
 
 using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::Mockups;
+using namespace Unicorn::Sdk::Simulator::Mockups::Carousel;
 using namespace Unicorn::Sdk::Simulator::Playgrounds;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
@@ -277,6 +281,13 @@ namespace
 		
 		return result;
 	}
+
+	unique_ptr<SpatialAnchor> CreateAnchoredCarouselTrack(AxisPlane axisPlane, Space positionAnchor, Space orientationAnchor)
+	{
+		auto anchor = make_unique<SpatialAnchor>(positionAnchor, orientationAnchor, orientationAnchor, orientationAnchor);
+		anchor->SetInnerEntity(make_unique<CarouselTrack>(axisPlane, Human::ThumbTipReach::cRoughAvg, 8));
+		return anchor;
+	}
 }
 
 Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
@@ -296,17 +307,18 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	AddChild(superspace);
 
+	auto viewerSpace = viewer->GetSpace();
+	auto space = GetSpace();
+	AddChild(CreateAnchoredCarouselTrack(AxisPlane::XZ, viewerSpace, space));
+	AddChild(CreateAnchoredCarouselTrack(AxisPlane::YZ, viewerSpace, space));
+	AddChild(CreateAnchoredCarouselTrack(AxisPlane::XZ, viewerSpace, viewerSpace));
+	AddChild(CreateAnchoredCarouselTrack(AxisPlane::YZ, viewerSpace, viewerSpace));
+
 	{
-		auto space = GetSpace();
-		auto viewerSpace = viewer->GetSpace();
-		auto anchor = make_unique<SpatialAnchor>(viewerSpace, viewerSpace, space, viewerSpace);
+		const auto arc = quantity<si::plane_angle>::from_value(tau/16);
 
-		{
-			auto anchoredTest = make_unique<TestEntity>();
-			anchoredTest->SetPose(0*m, 0*m, -2*m);
-			anchor->SetInnerEntity(move(anchoredTest));
-		}
-
+		auto anchor = make_unique<SpatialAnchor>(viewerSpace, space, space, space);
+		anchor->SetInnerEntity(make_unique<CarouselHandle>(Human::ThumbTipReach::cRoughAvg, arc, 2));
 		AddChild(move(anchor));
 	}
 

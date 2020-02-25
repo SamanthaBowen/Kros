@@ -324,12 +324,6 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 	if (mXrGestureTouch)
 		mXrGestureTouch->SetSphere(Sphere(cursorPose.Position, cTouchRadius));
 
-	if (mXrGestureGrabPrimary)
-	{
-		mXrGestureGrabPrimary->SetPose(cursorAbsPose);
-		mXrGestureGrabPrimary->SetRadius(0);
-	}
-
 	if (mXrGesturePush)
 	{
 		vec<double, 3> delta =
@@ -499,7 +493,7 @@ bool DesktopViewer::mousePressed(const OIS::MouseEvent &arg, OIS::MouseButtonID 
 				make_shared<AbsoluteGrab>
 				(
 					this,
-					mXrCursor->GetAbsolutePose(), 0*m
+					mXrCursor->GetSpace(), 0*m
 				);
 			break;
 		case OIS::MB_Right:
@@ -517,7 +511,7 @@ bool DesktopViewer::mousePressed(const OIS::MouseEvent &arg, OIS::MouseButtonID 
 					make_shared<AbsoluteGrab>
 					(
 						this,
-						mXrCursorSecondaryGrab->GetAbsolutePose(), 0*m
+						mXrCursorSecondaryGrab->GetSpace(), 0*m
 					);
 			}
 			break;

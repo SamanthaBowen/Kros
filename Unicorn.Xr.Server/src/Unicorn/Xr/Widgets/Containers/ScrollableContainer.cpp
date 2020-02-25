@@ -457,7 +457,7 @@ void ScrollableContainer::HandleWidgetReleased(Widget *widget)
 
 void ScrollableContainer::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
-	const auto &relativeGrab = make_shared<RelativeGrab>(grab, this);
+	const auto &relativeGrab = make_shared<RelativeGrab>(grab, GetSpace());
 
 	mGrabs.emplace
 	(
@@ -470,7 +470,8 @@ void ScrollableContainer::HandleGrabStarted(const shared_ptr<Grab> &grab)
 			(
 				[this, grab](auto &&o, auto &&n)
 				{
-					HandleGrabMove(grab, o, n);
+					// HACK: If there is no spatial relation, use default pose.
+					HandleGrabMove(grab, o.value_or(Pose()), n.value_or(Pose()));
 				}
 			)
 		)

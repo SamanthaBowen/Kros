@@ -106,7 +106,7 @@ void ButtonBlock::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 
 void ButtonBlock::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
-	shared_ptr<RelativeGrab> relative = make_shared<RelativeGrab>(grab, GetParent());
+	shared_ptr<RelativeGrab> relative = make_shared<RelativeGrab>(grab, GetParent()->GetSpace());
 
 	mGrabs.emplace
 	(
@@ -182,11 +182,19 @@ void ButtonBlock::HandlePushEnded(const shared_ptr<Push> &push)
 {
 }
 
-void ButtonBlock::HandleGrabMoved(const shared_ptr<Gestures::RelativeGrab> &grab, const Pose &grabPoseOld, const Pose &grabPoseNew)
+void ButtonBlock::HandleGrabMoved
+(
+	const shared_ptr<Gestures::RelativeGrab> &grab,
+	const optional<Pose> &grabPoseOld, const optional<Pose> &grabPoseNew
+)
 {
 	bool activeGrab = true;
-	const auto grabZNew = Z(grabPoseNew.Position);
-	auto zOld = Z(grabPoseOld.Position);
+
+	// HACK: If there is no spatial relation, use default pose.
+	const auto grabZNew = Z(grabPoseNew.value_or(Pose()).Position);
+	
+	// HACK: If there was previously no spatial relation, use default pose.
+	auto zOld = Z(grabPoseOld.value_or(Pose()).Position);
 	auto zNew = grabZNew;
 
 	for (auto &&grabCannidatePair : mGrabs)
@@ -195,7 +203,8 @@ void ButtonBlock::HandleGrabMoved(const shared_ptr<Gestures::RelativeGrab> &grab
 
 		if (cannidate != grab)
 		{
-			const auto cannidateZ = Z(cannidate->GetPose().Position);
+			// HACK: If there is no spatial relation, use default pose.
+			const auto cannidateZ = Z(cannidate->GetPose().value_or(Pose()).Position);
 
 			// Prioritize grabs farthest away from triggering button.
 
@@ -212,7 +221,7 @@ void ButtonBlock::HandleGrabMoved(const shared_ptr<Gestures::RelativeGrab> &grab
 
 	const auto travel = mGrabs.at(grab->GetAbsolute()).Travel + zNew - zOld;
 
-	if (!activeGrab && (grabZNew < mMinZ || mMaxZ < grabZNew))
+	if (!activeGrab and (grabZNew < mMinZ or mMaxZ < grabZNew))
 		mGrabs.erase(grab->GetAbsolute());
 	else
 		mGrabs.at(grab->GetAbsolute()).Travel = travel;

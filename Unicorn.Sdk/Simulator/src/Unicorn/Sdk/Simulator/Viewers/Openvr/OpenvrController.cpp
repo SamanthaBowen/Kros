@@ -116,7 +116,7 @@ OpenvrController::OpenvrController(OpenvrViewer *viewer, uint32_t index) :
 					mXrGestureGrab = make_shared<AbsoluteGrab>
 					(
 						mViewer,
-						GetAbsolutePose(), 0*m
+						GetSpace(), 0*m
 					);
 				}
 			}
@@ -402,12 +402,6 @@ void OpenvrController::Update()
 
 		mXrGesturePush->SetPose(absPose);
 		mXrGesturePush->SetDirection(normalized(delta + absPose.Orientation * vec<Length, 3>{ 0, 0, -2*m }));
-	}
-
-	if (mXrGestureGrab)
-	{
-		mXrGestureGrab->SetPose(absPose);
-		mXrGestureGrab->SetRadius(0);
 	}
 
 	// HACK: This is a hack. Use events instead.

@@ -12,7 +12,9 @@ using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Sdk::Simulator::Mockups::Carousel;
 
 namespace
@@ -49,6 +51,8 @@ CarouselHandle::CarouselHandle(Length radius, quantity<plane_angle> arc, size_t 
 	const auto segmentAngle = arc.value()/segmentCount;
 	double nextAngle = -arc.value()/2;
 
+	const vec<Length, 3> centeringOffset = { Length::from_value(0), Length::from_value(0), radius };
+
 	vec<Length, 3> previousPosXZ = { -sin(nextAngle) * radius, Length::from_value(0), -cos(nextAngle) * radius };
 	vec<Length, 3> previousPosYZ = { Length::from_value(0), sin(nextAngle) * radius, -cos(nextAngle) * radius };
 
@@ -64,7 +68,7 @@ CarouselHandle::CarouselHandle(Length radius, quantity<plane_angle> arc, size_t 
 			const auto displacement = nextPosXZ - previousPosXZ;
 			const auto len = mag(displacement);
 			auto segment = make_unique<Cube>(vec<Length, 3> { len, 2*cm, 2*cm });
-			segment->SetPose(midPos, GetQuatTowards(displacement));
+			segment->SetPose(midPos + centeringOffset, GetQuatTowards(displacement));
 
 			mSegmentsXZ.push_back(AddChildUnowned(move(segment)));
 		}
@@ -74,7 +78,7 @@ CarouselHandle::CarouselHandle(Length radius, quantity<plane_angle> arc, size_t 
 			const auto displacement = nextPosYZ - previousPosYZ;
 			const auto len = mag(displacement);
 			auto segment = make_unique<Cube>(vec<Length, 3> { len, 2*cm, 2*cm });
-			segment->SetPose(midPos, GetQuatTowards(displacement));
+			segment->SetPose(midPos + centeringOffset, GetQuatTowards(displacement));
 
 			mSegmentsYZ.push_back(AddChildUnowned(move(segment)));
 		}
@@ -86,5 +90,33 @@ CarouselHandle::CarouselHandle(Length radius, quantity<plane_angle> arc, size_t 
 }
 
 CarouselHandle::~CarouselHandle()
+{
+}
+
+bool CarouselHandle::GetGrabTargetable() const
+{
+	return true;
+}
+
+void CarouselHandle::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
+{
+	for (const auto &segment : mSegmentsXZ)
+		segment->SetMaterial(newStyle.Model.Material);
+
+	for (const auto &segment : mSegmentsYZ)
+		segment->SetMaterial(newStyle.Model.Material);
+}
+
+void CarouselHandle::HandleGrabStarted(const shared_ptr<Grab> &grab)
+{
+	// TODO: mGrabMovedConnection =
+}
+
+void CarouselHandle::HandleGrabEnded(const shared_ptr<Grab> &grab)
+{
+	// TODO: mGrabMovedConnection.reset();
+}
+
+void CarouselHandle::HandleGrabMoved(const shared_ptr<Grab> &grab, const Pose &offset)
 {
 }

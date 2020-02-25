@@ -1,47 +1,37 @@
 #include "RelativeGrab.hpp"
 
+#include "Grab.hpp"
+
 using namespace std;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
-RelativeGrab::RelativeGrab(const shared_ptr<Grab> &absolute, Entity *origin) :
+RelativeGrab::RelativeGrab(const shared_ptr<Grab> &absolute, Space base) :
 	mAbsolute(absolute),
-	mOrigin(origin),
-	mPoseOriginal(mAbsolute->GetPose().RelativeTo(mOrigin->GetAbsolutePose()))
+	mBase(move(base))
 {
-	mAbsolutePoseChangedConnection =
-		mAbsolute->AddPoseChangedHandler
+	mSpaceRelationChangedConnection =
+		base.AddRelationChangedHandler
+		(
+			mAbsolute->mSpace,
+			[this](const auto &oldRelation, const auto &newRelation)
+			{
+				Update();
+			}
+		);
+
+	mAbsoluteInfoChangedConnection =
+		mAbsolute->mInfoChanged.connect
 		(
 			[this](auto &&o, auto &&n)
 			{
-				const Pose &originAbsPose = mOrigin->GetAbsolutePose();
-
-				mUpdated();
-				mPoseChanged(o.RelativeTo(originAbsPose), n.RelativeTo(originAbsPose));
+				Update();
 			}
 		);
 
-	mOriginDestroyed =
-		mOrigin->AddDestroyedHandler
-		(
-			[this]()
-			{
-				mOrigin = nullptr;
-			}
-		);
-
-	mOriginAbsolutePoseChangedConnection =
-		mOrigin->AddAbsolutePoseChangedHandler
-		(
-			[this](auto &&oldOrigin, auto &&newOrigin)
-			{
-				const Pose &abs = mAbsolute->GetPose();
-
-				mUpdated();
-				mPoseChanged(abs.RelativeTo(oldOrigin), abs.RelativeTo(newOrigin));
-			}
-		);
+	mCurrentInfo = mAbsolute->GetInfoRelativeTo(mBase);
 }
 
 Entity *RelativeGrab::GetTarget() const
@@ -49,19 +39,22 @@ Entity *RelativeGrab::GetTarget() const
 	return mAbsolute->GetTarget();
 }
 
-Pose RelativeGrab::GetPose() const
+optional<Pose> RelativeGrab::GetPose() const
 {
-	// TODO: Throw exception if origin is null.
-
-	return mAbsolute->GetPose().RelativeTo(mOrigin->GetAbsolutePose());
-}
-
-Pose RelativeGrab::GetOriginalPose() const
-{
-	return mPoseOriginal;
+	if (mCurrentInfo)
+		return mCurrentInfo->GetPose();
+	else
+		return nullopt;
 }
 
 shared_ptr<Grab> RelativeGrab::GetAbsolute() const
 {
 	return mAbsolute;
+}
+
+void RelativeGrab::Update()
+{
+	const auto oldInfo = exchange(mCurrentInfo, mAbsolute->GetInfoRelativeTo(mBase));
+
+	mInfoChanged(oldInfo, mCurrentInfo);
 }

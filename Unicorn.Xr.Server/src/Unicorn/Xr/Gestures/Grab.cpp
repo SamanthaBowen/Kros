@@ -11,27 +11,31 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
-Grab::Grab(Viewer *viewer) :
-	Grab(viewer, Sphere(), identity_quat<double>())
+Grab::Grab(Viewer *viewer, Space space) :
+	Grab(viewer, space, Sphere(), identity_quat<double>())
 {
 }
 
-Grab::Grab(Viewer *viewer, const Sphere &sphere, const quat<double> &orientation) :
+Grab::Grab(Viewer *viewer, Space space, const Sphere &sphere, const quat<double> &orientation) :
 	Gesture(viewer),
-	mSphere(sphere),
-	mOrientation(orientation),
+	mSpace(space),
+	mInfo(sphere, orientation),
 	mGrabbedEntity(nullptr)
 {
 }
 
 namespace
 {
-	bool Contains(Entity *entity, const Sphere &sphere)
+	bool Contains(Entity *entity, const Grab &grab)
 	{
-		const Box &box = entity->GetGestureBoundingBox();
-		const Sphere &sphereLocal = sphere.RelativeTo(entity->GetAbsolutePose());
+		if (const auto sphere = grab.GetSphereRelativeTo(entity->GetSpace()))
+		{
+			const Box &box = entity->GetGestureBoundingBox();
 
-		return box.Intersects(sphereLocal);
+			return box.Intersects(*sphere);
+		}
+		else
+			return false;
 	}
 }
 
@@ -49,24 +53,20 @@ Entity *Grab::GetTarget() const
 	return mGrabbedEntity;
 }
 
-Sphere Grab::GetSphere() const
+optional<GrabInfo> Grab::GetInfoRelativeTo(Space space) const
 {
-	return mSphere;
+	if (const auto relationPose = space.GetRelationPose(mSpace))
+		return mInfo.RelativeTo(*relationPose);
+	else
+		return nullopt;
 }
 
-quat<double> Grab::GetOrientation() const
+optional<Sphere> Grab::GetSphereRelativeTo(Space space) const
 {
-	return mOrientation;
-}
-
-Pose Grab::GetPose() const
-{
-	return Pose(mSphere.Center, mOrientation);
-}
-
-Length Grab::GetRadius() const
-{
-	return mSphere.Radius;
+	if (const auto relationPose = space.GetRelationPose(mSpace))
+		return mInfo.GetSphere().RelativeTo(*relationPose);
+	else
+		return nullopt;
 }
 
 namespace
@@ -85,7 +85,7 @@ namespace
 
 bool Grab::PropagateImpl(Entity *entity)
 {
-	if (Contains(entity, mSphere))
+	if (Contains(entity, *this))
 	{
 		// Maybe not a hack. It makes since to prioritize small ones.
 		// HACK: This was to get around Compartments not getting grabbed when they should be.
@@ -122,54 +122,50 @@ bool Grab::PropagateImpl(Entity *entity)
 		return false;
 }
 
-AbsoluteGrab::AbsoluteGrab(Viewer *viewer) :
-	Grab(viewer)
+AbsoluteGrab::AbsoluteGrab(Viewer *viewer, Space space) :
+	Grab(viewer, space)
 {
 }
 
-AbsoluteGrab::AbsoluteGrab(Viewer *viewer, const Sphere &sphere, const quat<double> &orientation) :
-	Grab(viewer, sphere, orientation)
+AbsoluteGrab::AbsoluteGrab(Viewer *viewer, Space space, const Sphere &sphere, const quat<double> &orientation) :
+	Grab(viewer, space, sphere, orientation)
 {
 }
 
-AbsoluteGrab::AbsoluteGrab(Viewer *viewer, const Pose &pose, Length radius) :
-	AbsoluteGrab(viewer, Sphere(pose.Position, radius), pose.Orientation)
+AbsoluteGrab::AbsoluteGrab(Viewer *viewer, Space space, const Pose &pose, Length radius) :
+	AbsoluteGrab(viewer, space, Sphere(pose.Position, radius), pose.Orientation)
 {
+}
+
+AbsoluteGrab::AbsoluteGrab(Viewer *viewer, Space space, Length radius) :
+	AbsoluteGrab(viewer, space, Pose(), radius)
+{
+}
+
+void AbsoluteGrab::SetInfo(const GrabInfo &info)
+{
+	const auto &oldInfo = exchange(mInfo, info);
+
+	mUpdated();
+	mInfoChanged(oldInfo, mInfo);
 }
 
 void AbsoluteGrab::SetSphere(const Sphere &sphere)
 {
-	const auto &oldSphere = exchange(mSphere, sphere);
-
-	mUpdated();
-	mPoseChanged(Pose(oldSphere.Center, mOrientation), GetPose());
-	mRadiusChanged(oldSphere.Radius, mSphere.Radius);
-	mSphereChanged(oldSphere, mSphere);
+	SetInfo(GrabInfo(sphere, mInfo.GetOrientation()));
 }
 
 void AbsoluteGrab::SetOrientation(const quat<double> &orientation)
 {
-	const auto &oldOrientation = exchange(mOrientation, orientation);
-
-	mUpdated();
-	mPoseChanged(Pose(mSphere.Center, oldOrientation), GetPose());
+	SetInfo(GrabInfo(mInfo.GetSphere(), orientation));
 }
 
 void AbsoluteGrab::SetPose(const Pose &pose)
 {
-	const auto oldSphereCenter = exchange(mSphere.Center, pose.Position);
-	const auto oldOrientation = exchange(mOrientation, pose.Orientation);
-
-	mUpdated();
-	mPoseChanged(Pose(oldSphereCenter, oldOrientation), GetPose());
-	mSphereChanged(Sphere(oldSphereCenter, mSphere.Radius), mSphere);
+	SetInfo(GrabInfo(pose, mInfo.GetRadius()));
 }
 
 void AbsoluteGrab::SetRadius(Length radius)
 {
-	const auto &oldSphereRadius = exchange(mSphere.Radius, radius);
-
-	mUpdated();
-	mRadiusChanged(oldSphereRadius, mSphere.Radius);
-	mSphereChanged(Sphere(mSphere.Center, oldSphereRadius), mSphere);
+	SetInfo(GrabInfo(mInfo.GetPose(), radius));
 }

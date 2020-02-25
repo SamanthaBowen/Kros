@@ -189,7 +189,7 @@ void Compartment::HandleGrabStartedImpl(const shared_ptr<Grab> &grab)
 		firstGrab = true;
 	}
 
-	const auto &relativeGrab = make_shared<RelativeGrab>(grab, GetParent());
+	const auto &relativeGrab = make_shared<RelativeGrab>(grab, GetParent()->GetSpace());
 
 	mGrabs.emplace
 	(
@@ -202,7 +202,8 @@ void Compartment::HandleGrabStartedImpl(const shared_ptr<Grab> &grab)
 			(
 				[this, grab](auto &&o, auto &&n)
 				{
-					HandleGrabMove(grab, o, n);
+					// HACK: If there is no spatial relation, use default pose.
+					HandleGrabMove(grab, o.value_or(Pose()), n.value_or(Pose()));
 				}
 			)
 		)
@@ -286,7 +287,8 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 			}
 		}
 
-		const Pose &other = mGrabs.at(otherGrab).Relative->GetPose();
+		// HACK: If there is no spatial relation, just use default pose.
+		const Pose &other = mGrabs.at(otherGrab).Relative->GetPose().value_or(Pose());
 
 		if
 		(

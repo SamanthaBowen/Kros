@@ -196,7 +196,7 @@ void TextCaret::HandleGrabStarted(const shared_ptr<Grab> &grab)
 void TextCaret::AttachGrab(const std::shared_ptr<Gestures::Grab> &grab)
 {
 	mTargetPosition = GetPosition();
-	mGrab = make_shared<RelativeGrab>(grab, GetParent());
+	mGrab = make_shared<RelativeGrab>(grab, GetParent()->GetSpace());
 
 	mGrabUnmadeConnection =
 		mGrab->GetAbsolute()->AddUnmadeHandler
@@ -214,7 +214,8 @@ void TextCaret::AttachGrab(const std::shared_ptr<Gestures::Grab> &grab)
 		(
 			[this](auto &&o, auto &&n)
 			{
-				OnGrabMoved(o, n);
+				// HACK: If there is no spatial relation, use default pose.
+				OnGrabMoved(o.value_or(Pose()), n.value_or(Pose()));
 			}
 		);
 }

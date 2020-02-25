@@ -316,9 +316,14 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	{
 		const auto arc = quantity<si::plane_angle>::from_value(tau/16);
-
 		auto anchor = make_unique<SpatialAnchor>(viewerSpace, space, space, space);
-		anchor->SetInnerEntity(make_unique<CarouselHandle>(Human::ThumbTipReach::cRoughAvg, arc, 2));
+
+		{
+			auto handle = make_unique<CarouselHandle>(Human::ThumbTipReach::cRoughAvg, arc, 2);
+			handle->SetPose(Length::from_value(0), Length::from_value(0), -Human::ThumbTipReach::cRoughAvg);
+			anchor->SetInnerEntity(move(handle));
+		}
+
 		AddChild(move(anchor));
 	}
 

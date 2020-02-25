@@ -48,7 +48,7 @@ namespace
 		return gesture;
 	}
 
-	shared_ptr<AbsoluteGrab> &Make(shared_ptr<AbsoluteGrab> &gesture, Viewer *viewer, const Pose &pose, Length radius)
+	shared_ptr<AbsoluteGrab> &Make(shared_ptr<AbsoluteGrab> &gesture, Viewer *viewer, Space space, const Pose &pose, Length radius)
 	{
 		if (gesture)
 		{
@@ -56,7 +56,7 @@ namespace
 			gesture->SetRadius(radius);
 		}
 		else
-			gesture = make_shared<AbsoluteGrab>(viewer, pose, radius);
+			gesture = make_shared<AbsoluteGrab>(viewer, space, pose, radius);
 
 		return gesture;
 	}
@@ -329,7 +329,7 @@ void HandGestureController::InjectPinchInto
 			const auto &pinch =
 				Make
 				(
-					gesture, mViewer,
+					gesture, mViewer, root->GetSpace(),
 					pinchPose, pinchDiameter/2
 				);
 

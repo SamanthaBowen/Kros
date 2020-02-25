@@ -75,7 +75,7 @@ namespace Unicorn::Xr::Widgets
 				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
 				void AttachGrab(const std::shared_ptr<Gestures::Grab> &grab);
 				void DetachGrab();
-				void OnGrabMoved(const Pose &oldPose, const Pose &newPose);
+				void OnGrabMoved(const std::optional<Pose> &oldPose, const std::optional<Pose> &newPose);
 
 				virtual void UpdateParts() = 0;
 		};

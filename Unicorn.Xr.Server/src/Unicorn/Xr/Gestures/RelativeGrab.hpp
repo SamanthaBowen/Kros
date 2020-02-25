@@ -8,37 +8,85 @@
 #include "Unicorn/Xr/Pose.hpp"
 #include "Unicorn/Xr/Geometry/Sphere.hpp"
 
+#include "GrabInfo.hpp"
+
 namespace Unicorn::Xr::Gestures
 {
 	class Grab;
 
-	class RelativeGrab
+	class RelativeGrab :
+		public std::enable_shared_from_this<RelativeGrab>
 	{
 		public:
-			RelativeGrab(const std::shared_ptr<Grab> &absolute, Entity *origin);
+			RelativeGrab(const std::shared_ptr<Grab> &absolute, Geometry::Space base);
 
 			Entity *GetTarget() const;
-			Pose GetPose() const;
-			Pose GetOriginalPose() const;
+			std::optional<Pose> GetPose() const;
 
 			std::shared_ptr<Grab> GetAbsolute() const;
 
 			template <typename Func>
-			boost::signals2::connection AddPoseChangedHandler(Func &&func) { return mPoseChanged.connect(func); }
+			boost::signals2::connection AddInfoChangedHandler(Func &&func);
+
 			template <typename Func>
-			void RemovePoseChangedHandler(Func &&func) { mPoseChanged.disconnect(func); }
+			boost::signals2::connection AddPoseChangedHandler(Func &&func);
 		private:
+			boost::signals2::signal
+			<
+				void
+				(
+					const std::optional<GrabInfo> &,
+					const std::optional<GrabInfo> &
+				)
+			>
+			mInfoChanged;
+
 			std::shared_ptr<Grab> mAbsolute;
-			Entity *mOrigin;
-			Pose mPoseOriginal;
+			Geometry::Space mBase;
+			std::optional<GrabInfo> mCurrentInfo;
 
-			boost::signals2::scoped_connection mAbsolutePoseChangedConnection;
-			boost::signals2::scoped_connection mOriginDestroyed;
-			boost::signals2::scoped_connection mOriginAbsolutePoseChangedConnection;
+			boost::signals2::scoped_connection mSpaceRelationChangedConnection;
+			boost::signals2::scoped_connection mAbsoluteInfoChangedConnection;
 
-			boost::signals2::signal<void ()> mUpdated;
-			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
+			void Update();
 	};
+
+	template <typename Handler>
+	boost::signals2::connection RelativeGrab::AddInfoChangedHandler(Handler &&handler)
+	{
+		return
+			mInfoChanged.connect
+			(
+				[thisSp { shared_from_this() }, handler { std::forward<Handler>(handler) }]
+				(const auto &os, const auto &ns)
+				{
+					handler(os, ns);
+				}
+			);
+	}
+	
+	template <typename Handler>
+	boost::signals2::connection RelativeGrab::AddPoseChangedHandler(Handler &&handler)
+	{
+		return
+			AddInfoChangedHandler
+			(
+				[handler { std::forward<Handler>(handler) }]
+				(const auto &oi, const auto &ni)
+				{
+					std::optional<Pose> op;
+					std::optional<Pose> np;
+
+					if (oi)
+						op = oi->GetPose();
+					if (ni)
+						np = ni->GetPose();
+
+					if (op != np)
+						handler(op, np);
+				}
+			);
+	}
 }
 
 #include "Grab.hpp"

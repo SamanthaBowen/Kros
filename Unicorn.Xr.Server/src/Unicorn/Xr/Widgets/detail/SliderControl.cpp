@@ -105,7 +105,7 @@ void SliderControl::AttachGrab(const shared_ptr<Grab> &grab)
 {
 	if (!mGrab)
 	{
-		mGrab = make_shared<RelativeGrab>(grab, GetParent());
+		mGrab = make_shared<RelativeGrab>(grab, GetParent()->GetSpace());
 
 		mGrabUnmadeConnection =
 			mGrab->GetAbsolute()->AddUnmadeHandler(bind(&SliderControl::DetachGrab, this));
@@ -132,14 +132,17 @@ void SliderControl::DetachGrab()
 	mGrabDetached();
 }
 
-void SliderControl::OnGrabMoved(const Pose &oldPose, const Pose &newPose)
+void SliderControl::OnGrabMoved(const optional<Pose> &oldPose, const optional<Pose> &newPose)
 {
 	// TODO: For all Slider stuff involved, rename Pa to AlongPosition or something.
 	
 	const auto alongAxis = GetAxis();
 	
-	auto newGrabPosition = newPose.Position;
-	auto deltaPa = alongAxis(newGrabPosition - oldPose.Position);
+	// HACK: If there is no spatial relation, use default pose.
+	const auto oldGrabPosition = oldPose.value_or(Pose()).Position;
+	auto newGrabPosition = newPose.value_or(Pose()).Position;
+	
+	auto deltaPa = alongAxis(newGrabPosition - oldGrabPosition);
 
 	if (mGrabMoveExcess < 0*m)
 	{

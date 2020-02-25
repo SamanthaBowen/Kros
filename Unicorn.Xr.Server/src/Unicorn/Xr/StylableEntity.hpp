@@ -34,10 +34,10 @@ namespace Unicorn::Xr
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) {}
 		private:
 			boost::signals2::signal<void (const Styling::Style &, const Styling::Style &)> mStyleEffectiveChanged;
-			
+
 			Styling::StyleSpec mStyleSpecified;
 			std::unique_ptr<Styling::Style> mStyleEffectiveOldCache;
-			
+
 			virtual void OnEffectiveStyleChanged() override final;
 			virtual void CacheEffectiveStyle() override final;
 	};

@@ -76,7 +76,7 @@ namespace Unicorn::Xr
 				virtual void HandlePushStarted(const std::shared_ptr<Gestures::Push> &grab) override;
 				virtual void HandlePushEnded(const std::shared_ptr<Gestures::Push> &grab) override;
 
-				void HandleGrabMoved(const std::shared_ptr<Gestures::RelativeGrab> &grab, const Pose &grabPoseOld, const Pose &grabPoseNew);
+				void HandleGrabMoved(const std::shared_ptr<Gestures::RelativeGrab> &grab, const std::optional<Pose> &grabPoseOld, const std::optional<Pose> &grabPoseNew);
 
 				void HandlePushBoxChanged
 				(

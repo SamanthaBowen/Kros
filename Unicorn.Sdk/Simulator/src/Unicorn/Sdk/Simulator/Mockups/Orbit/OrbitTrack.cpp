@@ -1,4 +1,4 @@
-#include "CarouselTrack.hpp"
+#include "OrbitTrack.hpp"
 
 #include <Unicorn/Utils/Math/Constants.hpp>
 #include <Unicorn/Xr/detail/Parts/Cube.hpp>
@@ -12,7 +12,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Sdk::Simulator::Mockups::Carousel;
+using namespace Unicorn::Sdk::Simulator::Mockups::Orbit;
 
 namespace
 {
@@ -43,7 +43,7 @@ namespace
 	}
 }
 
-CarouselTrack::CarouselTrack(AxisPlane axisPlane, Length radius, size_t segmentCount) :
+OrbitTrack::OrbitTrack(AxisPlane axisPlane, Length radius, size_t segmentCount) :
 	mPlane(axisPlane),
 	mRadius(radius)
 {
@@ -83,6 +83,6 @@ CarouselTrack::CarouselTrack(AxisPlane axisPlane, Length radius, size_t segmentC
 	}
 }
 
-CarouselTrack::~CarouselTrack()
+OrbitTrack::~OrbitTrack()
 {
 }

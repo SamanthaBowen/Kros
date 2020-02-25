@@ -1,5 +1,5 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_Carousel_CarouselTrack_hpp
-#define Unicorn_Sdk_Simulator_Mockups_Carousel_CarouselTrack_hpp
+#ifndef Unicorn_Sdk_Simulator_Mockups_Orbit_OrbitTrack_hpp
+#define Unicorn_Sdk_Simulator_Mockups_Orbit_OrbitTrack_hpp
 
 #include <vector>
 
@@ -10,7 +10,7 @@ namespace Unicorn::Xr::detail::Parts
 	class Cube;
 }
 
-namespace Unicorn::Sdk::Simulator::Mockups::Carousel
+namespace Unicorn::Sdk::Simulator::Mockups::Orbit
 {
 	enum class AxisPlane
 	{
@@ -18,12 +18,12 @@ namespace Unicorn::Sdk::Simulator::Mockups::Carousel
 		YZ,
 	};
 	
-	class CarouselTrack :
+	class OrbitTrack :
 		public Xr::Entity
 	{
 		public:
-			CarouselTrack(AxisPlane axisPlane, Xr::Geometry::Length radius, size_t segmentCount);
-			virtual ~CarouselTrack();
+			OrbitTrack(AxisPlane axisPlane, Xr::Geometry::Length radius, size_t segmentCount);
+			virtual ~OrbitTrack();
 		private:
 			AxisPlane mPlane;
 			Xr::Geometry::Length mRadius;

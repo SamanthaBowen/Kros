@@ -58,8 +58,8 @@
 #include "Unicorn/Sdk/Simulator/Mockups/BookPanel.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/EmailPanel.hpp"
 
-#include "Unicorn/Sdk/Simulator/Mockups/Carousel/CarouselHandle.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/Carousel/CarouselTrack.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/Orbit/OrbitHandle.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/Orbit/OrbitTrack.hpp"
 
 #include "Unicorn/Sdk/Simulator/Mockups/MediaPlayer/PlaylistTable.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/MediaPlayer/PlayerPanel.hpp"
@@ -105,7 +105,7 @@ using namespace Unicorn::Xr::Tests;
 
 using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Mockups::Carousel;
+using namespace Unicorn::Sdk::Simulator::Mockups::Orbit;
 using namespace Unicorn::Sdk::Simulator::Playgrounds;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
@@ -282,10 +282,10 @@ namespace
 		return result;
 	}
 
-	unique_ptr<SpatialAnchor> CreateAnchoredCarouselTrack(AxisPlane axisPlane, Space positionAnchor, Space orientationAnchor)
+	unique_ptr<SpatialAnchor> CreateAnchoredOrbitTrack(AxisPlane axisPlane, Space positionAnchor, Space orientationAnchor)
 	{
 		auto anchor = make_unique<SpatialAnchor>(positionAnchor, orientationAnchor, orientationAnchor, orientationAnchor);
-		anchor->SetInnerEntity(make_unique<CarouselTrack>(axisPlane, Human::ThumbTipReach::cRoughAvg, 8));
+		anchor->SetInnerEntity(make_unique<OrbitTrack>(axisPlane, Human::ThumbTipReach::cRoughAvg, 8));
 		return anchor;
 	}
 }
@@ -309,17 +309,17 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	auto viewerSpace = viewer->GetSpace();
 	auto space = GetSpace();
-	AddChild(CreateAnchoredCarouselTrack(AxisPlane::XZ, viewerSpace, space));
-	AddChild(CreateAnchoredCarouselTrack(AxisPlane::YZ, viewerSpace, space));
-	AddChild(CreateAnchoredCarouselTrack(AxisPlane::XZ, viewerSpace, viewerSpace));
-	AddChild(CreateAnchoredCarouselTrack(AxisPlane::YZ, viewerSpace, viewerSpace));
+	AddChild(CreateAnchoredOrbitTrack(AxisPlane::XZ, viewerSpace, space));
+	AddChild(CreateAnchoredOrbitTrack(AxisPlane::YZ, viewerSpace, space));
+	AddChild(CreateAnchoredOrbitTrack(AxisPlane::XZ, viewerSpace, viewerSpace));
+	AddChild(CreateAnchoredOrbitTrack(AxisPlane::YZ, viewerSpace, viewerSpace));
 
 	{
 		const auto arc = quantity<si::plane_angle>::from_value(tau/16);
 		auto anchor = make_unique<SpatialAnchor>(viewerSpace, space, space, space);
 
 		{
-			auto handle = make_unique<CarouselHandle>(Human::ThumbTipReach::cRoughAvg, arc, 2);
+			auto handle = make_unique<OrbitHandle>(Human::ThumbTipReach::cRoughAvg, arc, 2);
 			handle->SetPose(Length::from_value(0), Length::from_value(0), -Human::ThumbTipReach::cRoughAvg);
 			anchor->SetInnerEntity(move(handle));
 		}

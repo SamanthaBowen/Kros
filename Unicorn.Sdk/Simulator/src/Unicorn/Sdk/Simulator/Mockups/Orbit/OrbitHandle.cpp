@@ -1,4 +1,4 @@
-#include "CarouselHandle.hpp"
+#include "OrbitHandle.hpp"
 
 #include <Unicorn/Utils/Math/Constants.hpp>
 #include <Unicorn/Xr/detail/Parts/Cube.hpp>
@@ -15,7 +15,7 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Sdk::Simulator::Mockups::Carousel;
+using namespace Unicorn::Sdk::Simulator::Mockups::Orbit;
 
 namespace
 {
@@ -46,7 +46,7 @@ namespace
 	}
 }
 
-CarouselHandle::CarouselHandle(Length radius, quantity<plane_angle> arc, size_t segmentCount)
+OrbitHandle::OrbitHandle(Length radius, quantity<plane_angle> arc, size_t segmentCount)
 {
 	const auto segmentAngle = arc.value()/segmentCount;
 	double nextAngle = -arc.value()/2;
@@ -89,16 +89,16 @@ CarouselHandle::CarouselHandle(Length radius, quantity<plane_angle> arc, size_t 
 	}
 }
 
-CarouselHandle::~CarouselHandle()
+OrbitHandle::~OrbitHandle()
 {
 }
 
-bool CarouselHandle::GetGrabTargetable() const
+bool OrbitHandle::GetGrabTargetable() const
 {
 	return true;
 }
 
-void CarouselHandle::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
+void OrbitHandle::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	for (const auto &segment : mSegmentsXZ)
 		segment->SetMaterial(newStyle.Model.Material);
@@ -107,16 +107,16 @@ void CarouselHandle::HandleEffectiveStyleChanged(const Style &oldStyle, const St
 		segment->SetMaterial(newStyle.Model.Material);
 }
 
-void CarouselHandle::HandleGrabStarted(const shared_ptr<Grab> &grab)
+void OrbitHandle::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
 	// TODO: mGrabMovedConnection =
 }
 
-void CarouselHandle::HandleGrabEnded(const shared_ptr<Grab> &grab)
+void OrbitHandle::HandleGrabEnded(const shared_ptr<Grab> &grab)
 {
 	// TODO: mGrabMovedConnection.reset();
 }
 
-void CarouselHandle::HandleGrabMoved(const shared_ptr<Grab> &grab, const Pose &offset)
+void OrbitHandle::HandleGrabMoved(const shared_ptr<Grab> &grab, const Pose &offset)
 {
 }

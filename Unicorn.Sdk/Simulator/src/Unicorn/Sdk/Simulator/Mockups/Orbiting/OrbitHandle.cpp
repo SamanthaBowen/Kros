@@ -4,6 +4,8 @@
 #include <Unicorn/Xr/detail/Parts/Cube.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
 
+#include "Orbit.hpp"
+
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
@@ -15,7 +17,7 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Sdk::Simulator::Mockups::Orbit;
+using namespace Unicorn::Sdk::Simulator::Mockups::Orbiting;
 
 namespace
 {
@@ -46,10 +48,31 @@ namespace
 	}
 }
 
-OrbitHandle::OrbitHandle(Length radius, quantity<plane_angle> arc, size_t segmentCount)
+OrbitHandle::OrbitHandle(Orbit *orbit, Length radius, quantity<plane_angle> arc, size_t segmentCount) :
+	mOrbit(orbit),
+	mArc(arc)
 {
-	const auto segmentAngle = arc.value()/segmentCount;
-	double nextAngle = -arc.value()/2;
+	mSegmentsXZ.reserve(segmentCount);
+	mSegmentsYZ.reserve(segmentCount);
+
+	for (size_t i = 0; i < segmentCount; ++i)
+	{
+		mSegmentsXZ.push_back(AddChildUnowned(make_unique<Cube>()));
+		mSegmentsYZ.push_back(AddChildUnowned(make_unique<Cube>()));
+	}
+
+	SetRadius(radius);
+}
+
+OrbitHandle::~OrbitHandle()
+{
+}
+
+void OrbitHandle::SetRadius(Length radius)
+{
+	const auto segmentCount = mSegmentsXZ.size();
+	const auto segmentAngle = mArc.value()/segmentCount;
+	double nextAngle = -mArc.value()/2;
 
 	const vec<Length, 3> centeringOffset = { Length::from_value(0), Length::from_value(0), radius };
 
@@ -67,30 +90,24 @@ OrbitHandle::OrbitHandle(Length radius, quantity<plane_angle> arc, size_t segmen
 			const vec<Length, 3> midPos = (previousPosXZ + nextPosXZ) / 2;
 			const auto displacement = nextPosXZ - previousPosXZ;
 			const auto len = mag(displacement);
-			auto segment = make_unique<Cube>(vec<Length, 3> { len, 2*cm, 2*cm });
-			segment->SetPose(midPos + centeringOffset, GetQuatTowards(displacement));
-
-			mSegmentsXZ.push_back(AddChildUnowned(move(segment)));
+			mSegmentsXZ[i]->SetSize(len, 2*cm, 2*cm);
+			mSegmentsXZ[i]->SetPose(midPos + centeringOffset, GetQuatTowards(displacement));
 		}
 
 		{
 			const vec<Length, 3> midPos = (previousPosYZ + nextPosYZ) / 2;
 			const auto displacement = nextPosYZ - previousPosYZ;
 			const auto len = mag(displacement);
-			auto segment = make_unique<Cube>(vec<Length, 3> { len, 2*cm, 2*cm });
-			segment->SetPose(midPos + centeringOffset, GetQuatTowards(displacement));
-
-			mSegmentsYZ.push_back(AddChildUnowned(move(segment)));
+			mSegmentsYZ[i]->SetSize(len, 2*cm, 2*cm);
+			mSegmentsYZ[i]->SetPose(midPos + centeringOffset, GetQuatTowards(displacement));
 		}
 
 		previousPosXZ = nextPosXZ;
 		previousPosYZ = nextPosYZ;
 		nextAngle += segmentAngle;
 	}
-}
 
-OrbitHandle::~OrbitHandle()
-{
+	SetSize(mArc.value() * radius, mArc.value() * radius, 2*cm);
 }
 
 bool OrbitHandle::GetGrabTargetable() const
@@ -109,14 +126,52 @@ void OrbitHandle::HandleEffectiveStyleChanged(const Style &oldStyle, const Style
 
 void OrbitHandle::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
-	// TODO: mGrabMovedConnection =
+	const auto parentSpace = GetParent()->GetSpace();
+
+	mGrabInitialOrientation = GetOrientation();
+	
+	if (const auto grabPose = grab->GetPoseRelativeTo(parentSpace))
+		mGrabInitialGrabOrientation = grabPose->Orientation;
+	else
+		mGrabInitialGrabOrientation = nullopt;
+
+	mGrabMovedConnection =
+		grab->AddPoseChangedHandler
+		(
+			parentSpace,
+			bind(&OrbitHandle::HandleGrabMoved, this, grab, _2)
+		);
 }
 
 void OrbitHandle::HandleGrabEnded(const shared_ptr<Grab> &grab)
 {
-	// TODO: mGrabMovedConnection.reset();
+	mGrabMovedConnection.disconnect();
 }
 
-void OrbitHandle::HandleGrabMoved(const shared_ptr<Grab> &grab, const Pose &offset)
+void OrbitHandle::HandleGrabMoved(const shared_ptr<Grab> &grab, const optional<Pose> &newPose)
 {
+	vec<Length, 3> position;
+
+	if (newPose)
+		position = newPose->Position;
+	else
+		position = zero_vec<Length, 3>();
+
+	quat<double> orientation;
+
+	if (newPose)
+	{
+		if (mGrabInitialGrabOrientation)
+			orientation = (inverse(*mGrabInitialGrabOrientation) * newPose->Orientation) * mGrabInitialOrientation;
+		else
+		{
+			mGrabInitialGrabOrientation = newPose->Orientation;
+			orientation = mGrabInitialOrientation;
+		}
+	}
+	else
+		orientation = mGrabInitialOrientation;
+
+	SetPose(position, orientation);
+	mOrbit->SetRadius(mag(position));
 }

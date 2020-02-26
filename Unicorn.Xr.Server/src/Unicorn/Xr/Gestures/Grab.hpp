@@ -24,9 +24,13 @@ namespace Unicorn::Xr::Gestures
 			Entity *GetTarget() const;
 			std::optional<GrabInfo> GetInfoRelativeTo(Geometry::Space space) const;
 			std::optional<Geometry::Sphere> GetSphereRelativeTo(Geometry::Space space) const;
+			std::optional<Pose> GetPoseRelativeTo(Geometry::Space space) const;
 
 			template <typename Func>
 			boost::signals2::connection AddInfoChangedHandler(const Geometry::Space &base, Func &&func);
+
+			template <typename Func>
+			boost::signals2::connection AddPoseChangedHandler(const Geometry::Space &base, Func &&func);
 		protected:
 			Geometry::Space mSpace;
 			GrabInfo mInfo;
@@ -60,6 +64,50 @@ namespace Unicorn::Xr::Gestures
 			void SetPose(const Pose &pose);
 			void SetRadius(Geometry::Length radius);
 	};
+}
+
+#include "RelativeGrab.hpp"
+
+namespace Unicorn::Xr::Gestures
+{
+	template <typename Handler>
+	boost::signals2::connection Grab::AddInfoChangedHandler
+	(
+		const Geometry::Space &base, Handler &&handler
+	)
+	{
+		return
+			std::make_shared<Gestures::RelativeGrab>
+			(
+				std::static_pointer_cast<Grab>(shared_from_this()),
+				base
+			)
+				->AddInfoChangedHandler(std::forward<Handler>(handler));
+	}
+
+	template <typename Handler>
+	inline boost::signals2::connection Grab::AddPoseChangedHandler(const Geometry::Space &base, Handler &&handler)
+	{
+		return
+			AddInfoChangedHandler
+			(
+				base,
+				[handler { std::forward<Handler>(handler) }]
+				(const auto &oi, const auto &ni)
+				{
+					std::optional<Pose> op;
+					std::optional<Pose> np;
+
+					if (oi)
+						op = oi->GetPose();
+					if (ni)
+						np = ni->GetPose();
+
+					if (op != np)
+						handler(op, np);
+				}
+			);
+	}
 }
 
 #endif

@@ -13,6 +13,7 @@ namespace Unicorn::Xr
 	{
 		public:
 			SpatialAnchor(Geometry::Space position, Geometry::Space pitch, Geometry::Space yaw, Geometry::Space roll);
+			SpatialAnchor(Geometry::Space position, Geometry::Space orientation);
 
 			virtual ~SpatialAnchor() = default;
 

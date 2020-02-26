@@ -69,6 +69,14 @@ optional<Sphere> Grab::GetSphereRelativeTo(Space space) const
 		return nullopt;
 }
 
+optional<Pose> Grab::GetPoseRelativeTo(Space space) const
+{
+	if (const auto relationPose = space.GetRelationPose(mSpace))
+		return mInfo.GetPose().RelativeTo(*relationPose);
+	else
+		return nullopt;
+}
+
 namespace
 {
 	struct EntityVolumeComparer

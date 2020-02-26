@@ -12,7 +12,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Sdk::Simulator::Mockups::Orbit;
+using namespace Unicorn::Sdk::Simulator::Mockups::Orbiting;
 
 namespace
 {
@@ -44,15 +44,28 @@ namespace
 }
 
 OrbitTrack::OrbitTrack(AxisPlane axisPlane, Length radius, size_t segmentCount) :
-	mPlane(axisPlane),
-	mRadius(radius)
+	mPlane(axisPlane)
 {
 	mSegments.reserve(segmentCount);
 
-	vec<Length, 3> previousPos = { 0, 0, -radius };
+	for (size_t i = 0; i < segmentCount; ++i)
+		mSegments.push_back(AddChildUnowned(make_unique<Cube>()));
+
+	SetRadius(radius);
+}
+
+OrbitTrack::~OrbitTrack()
+{
+}
+
+void OrbitTrack::SetRadius(Length radius)
+{
+	const auto segmentCount = mSegments.size();
 
 	const auto segmentAngle = tau/segmentCount;
 	double nextAngle = segmentAngle;
+
+	vec<Length, 3> previousPos = { 0, 0, -radius };
 
 	for (size_t i = 0; i < segmentCount; ++i)
 	{
@@ -68,21 +81,13 @@ OrbitTrack::OrbitTrack(AxisPlane axisPlane, Length radius, size_t segmentCount) 
 				break;
 		}
 
-		{
-			const vec<Length, 3> midPos = (previousPos + nextPos) / 2;
-			const auto displacement = nextPos - previousPos;
-			const auto len = mag(displacement);
-			auto segment = make_unique<Cube>(vec<Length, 3> { len, 0.125*cm, 0.125*cm });
-			segment->SetPose(midPos, GetQuatTowards(displacement));
-			
-			mSegments.push_back(AddChildUnowned(move(segment)));
-		}
+		const vec<Length, 3> midPos = (previousPos + nextPos) / 2;
+		const auto displacement = nextPos - previousPos;
+		const auto len = mag(displacement);
+		mSegments[i]->SetSize(len, 0.125*cm, 0.125*cm);
+		mSegments[i]->SetPose(midPos, GetQuatTowards(displacement));
 
 		previousPos = nextPos;
 		nextAngle += segmentAngle;
 	}
-}
-
-OrbitTrack::~OrbitTrack()
-{
 }

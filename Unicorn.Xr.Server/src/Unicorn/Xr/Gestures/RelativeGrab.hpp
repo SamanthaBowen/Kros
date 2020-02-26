@@ -52,7 +52,7 @@ namespace Unicorn::Xr::Gestures
 	};
 
 	template <typename Handler>
-	boost::signals2::connection RelativeGrab::AddInfoChangedHandler(Handler &&handler)
+	inline boost::signals2::connection RelativeGrab::AddInfoChangedHandler(Handler &&handler)
 	{
 		return
 			mInfoChanged.connect
@@ -64,9 +64,9 @@ namespace Unicorn::Xr::Gestures
 				}
 			);
 	}
-	
+
 	template <typename Handler>
-	boost::signals2::connection RelativeGrab::AddPoseChangedHandler(Handler &&handler)
+	inline boost::signals2::connection RelativeGrab::AddPoseChangedHandler(Handler &&handler)
 	{
 		return
 			AddInfoChangedHandler

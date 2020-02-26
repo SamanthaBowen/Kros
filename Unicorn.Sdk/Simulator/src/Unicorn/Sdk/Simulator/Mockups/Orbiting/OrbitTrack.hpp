@@ -1,5 +1,5 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_Orbit_OrbitTrack_hpp
-#define Unicorn_Sdk_Simulator_Mockups_Orbit_OrbitTrack_hpp
+#ifndef Unicorn_Sdk_Simulator_Mockups_Orbiting_OrbitTrack_hpp
+#define Unicorn_Sdk_Simulator_Mockups_Orbiting_OrbitTrack_hpp
 
 #include <vector>
 
@@ -10,7 +10,7 @@ namespace Unicorn::Xr::detail::Parts
 	class Cube;
 }
 
-namespace Unicorn::Sdk::Simulator::Mockups::Orbit
+namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 {
 	enum class AxisPlane
 	{
@@ -24,9 +24,10 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbit
 		public:
 			OrbitTrack(AxisPlane axisPlane, Xr::Geometry::Length radius, size_t segmentCount);
 			virtual ~OrbitTrack();
+
+			void SetRadius(Xr::Geometry::Length radius);
 		private:
 			AxisPlane mPlane;
-			Xr::Geometry::Length mRadius;
 
 			std::vector<std::unique_ptr<Xr::detail::Parts::Cube>> mSegments;
 	};

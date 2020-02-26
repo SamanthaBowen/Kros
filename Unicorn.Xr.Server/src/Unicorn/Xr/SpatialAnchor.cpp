@@ -16,6 +16,11 @@ SpatialAnchor::SpatialAnchor(Space position, Space pitch, Space yaw, Space roll)
 {
 }
 
+SpatialAnchor::SpatialAnchor(Space position, Space orientation) :
+	SpatialAnchor(position, orientation, orientation, orientation)
+{
+}
+
 void SpatialAnchor::SetInnerEntity(unique_ptr<Entity> innerEntity)
 {
 	if (mInnerEntity)

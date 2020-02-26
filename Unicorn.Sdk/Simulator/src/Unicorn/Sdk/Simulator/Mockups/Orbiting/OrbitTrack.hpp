@@ -12,19 +12,24 @@ namespace Unicorn::Xr::detail::Parts
 
 namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 {
+	class OrbitHandle;
+
 	enum class AxisPlane
 	{
 		XZ,
 		YZ,
 	};
-	
+
 	class OrbitTrack :
 		public Xr::Entity
 	{
+		friend OrbitHandle;
+
 		public:
 			OrbitTrack(AxisPlane axisPlane, Xr::Geometry::Length radius, size_t segmentCount);
 			virtual ~OrbitTrack();
 
+			Xr::Geometry::Length GetThickness() const;
 			void SetRadius(Xr::Geometry::Length radius);
 		private:
 			AxisPlane mPlane;

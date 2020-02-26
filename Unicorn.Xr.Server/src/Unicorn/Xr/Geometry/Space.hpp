@@ -44,6 +44,7 @@ namespace Unicorn::Xr::Geometry
 
 			SpaceRelation RelativeTo(const Space &base) const;
 			std::optional<Pose> GetRelationPose(const Space &base) const;
+			std::optional<boost::qvm::quat<double>> GetRelationOrientation(const Space &base) const;
 
 			template <typename Handler>
 			boost::signals2::connection AddRelationChangedHandler(const Space &base, Handler &&handler);
@@ -173,6 +174,11 @@ namespace Unicorn::Xr::Geometry
 	inline std::optional<Pose> Space::GetRelationPose(const Space &base) const
 	{
 		return RelativeTo(base).GetPose();
+	}
+
+	inline std::optional<boost::qvm::quat<double>> Space::GetRelationOrientation(const Space &base) const
+	{
+		return RelativeTo(base).Orientation;
 	}
 
 	template <typename Handler>

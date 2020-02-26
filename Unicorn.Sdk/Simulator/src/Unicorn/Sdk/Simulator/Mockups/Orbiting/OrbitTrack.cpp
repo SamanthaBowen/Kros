@@ -58,6 +58,11 @@ OrbitTrack::~OrbitTrack()
 {
 }
 
+Length OrbitTrack::GetThickness() const
+{
+	return 0.125*cm;
+}
+
 void OrbitTrack::SetRadius(Length radius)
 {
 	const auto segmentCount = mSegments.size();
@@ -66,6 +71,8 @@ void OrbitTrack::SetRadius(Length radius)
 	double nextAngle = segmentAngle;
 
 	vec<Length, 3> previousPos = { 0, 0, -radius };
+
+	const auto thickness = GetThickness();
 
 	for (size_t i = 0; i < segmentCount; ++i)
 	{
@@ -84,7 +91,7 @@ void OrbitTrack::SetRadius(Length radius)
 		const vec<Length, 3> midPos = (previousPos + nextPos) / 2;
 		const auto displacement = nextPos - previousPos;
 		const auto len = mag(displacement);
-		mSegments[i]->SetSize(len, 0.125*cm, 0.125*cm);
+		mSegments[i]->SetSize(len, thickness, thickness);
 		mSegments[i]->SetPose(midPos, GetQuatTowards(displacement));
 
 		previousPos = nextPos;

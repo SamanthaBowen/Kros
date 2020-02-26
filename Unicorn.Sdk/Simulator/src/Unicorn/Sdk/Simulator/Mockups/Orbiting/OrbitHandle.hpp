@@ -13,6 +13,7 @@ namespace Unicorn::Xr::detail::Parts
 namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 {
 	class Orbit;
+	class OrbitTrack;
 
 	class OrbitHandle :
 		public Xr::Widgets::Widget
@@ -21,6 +22,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 			OrbitHandle(Orbit *orbit, Xr::Geometry::Length radius, boost::units::quantity<boost::units::si::plane_angle> arc, size_t segmentCount);
 			virtual ~OrbitHandle();
 
+			Xr::Geometry::Length GetThickness() const;
 			void SetRadius(Xr::Geometry::Length radius);
 		private:
 			Orbit *mOrbit;
@@ -39,6 +41,9 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 			virtual void HandleGrabStarted(const std::shared_ptr<Xr::Gestures::Grab> &grab) override final;
 			virtual void HandleGrabEnded(const std::shared_ptr<Xr::Gestures::Grab> &grab) override final;
 			void HandleGrabMoved(const std::shared_ptr<Xr::Gestures::Grab> &grab, const std::optional<Xr::Pose> &newPose);
+
+			void UpdateOrientation();
+			void SnapToTrack(OrbitTrack *track);
 	};
 }
 

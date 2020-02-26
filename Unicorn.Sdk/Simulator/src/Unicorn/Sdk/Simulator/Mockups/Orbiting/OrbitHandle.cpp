@@ -5,6 +5,7 @@
 #include <Unicorn/Xr/Reference/Metric.hpp>
 
 #include "Orbit.hpp"
+#include "OrbitTrack.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -68,6 +69,11 @@ OrbitHandle::~OrbitHandle()
 {
 }
 
+Length OrbitHandle::GetThickness() const
+{
+	return 2*cm;
+}
+
 void OrbitHandle::SetRadius(Length radius)
 {
 	const auto segmentCount = mSegmentsXZ.size();
@@ -81,6 +87,8 @@ void OrbitHandle::SetRadius(Length radius)
 
 	nextAngle += segmentAngle;
 
+	const auto thickness = GetThickness();
+
 	for (size_t i = 0; i < segmentCount; ++i)
 	{
 		vec<Length, 3> nextPosXZ = { -sin(nextAngle) * radius, Length::from_value(0), -cos(nextAngle) * radius };
@@ -90,7 +98,7 @@ void OrbitHandle::SetRadius(Length radius)
 			const vec<Length, 3> midPos = (previousPosXZ + nextPosXZ) / 2;
 			const auto displacement = nextPosXZ - previousPosXZ;
 			const auto len = mag(displacement);
-			mSegmentsXZ[i]->SetSize(len, 2*cm, 2*cm);
+			mSegmentsXZ[i]->SetSize(len, thickness, thickness);
 			mSegmentsXZ[i]->SetPose(midPos + centeringOffset, GetQuatTowards(displacement));
 		}
 
@@ -98,7 +106,7 @@ void OrbitHandle::SetRadius(Length radius)
 			const vec<Length, 3> midPos = (previousPosYZ + nextPosYZ) / 2;
 			const auto displacement = nextPosYZ - previousPosYZ;
 			const auto len = mag(displacement);
-			mSegmentsYZ[i]->SetSize(len, 2*cm, 2*cm);
+			mSegmentsYZ[i]->SetSize(len, thickness, thickness);
 			mSegmentsYZ[i]->SetPose(midPos + centeringOffset, GetQuatTowards(displacement));
 		}
 
@@ -107,7 +115,58 @@ void OrbitHandle::SetRadius(Length radius)
 		nextAngle += segmentAngle;
 	}
 
-	SetSize(mArc.value() * radius, mArc.value() * radius, 2*cm);
+	SetSize(mArc.value() * radius, mArc.value() * radius, thickness);
+}
+
+void OrbitHandle::UpdateOrientation()
+{
+	const auto position = GetPosition();
+	const auto orientation = GetOrientation();
+	const vec<double, 3> orbitDirection = position/mag(position);
+	const auto currentDirection = orientation * vec<double, 3> { 0, 0, -1 };
+
+	const auto adjustmentAxis = cross(orbitDirection, currentDirection);
+	const auto adjustmentAngle = acos(dot(orbitDirection, currentDirection));
+	const auto adjustmentQuat = rot_quat(adjustmentAxis, adjustmentAngle);
+
+	if (mag(adjustmentQuat) != 0)
+		SetOrientation(inverse(normalized(adjustmentQuat)) * orientation);
+}
+
+void OrbitHandle::SnapToTrack(OrbitTrack *track)
+{
+	vec<double, 3> normal;
+
+	switch (track->mPlane)
+	{
+		case AxisPlane::XZ:
+			normal = { 0, 1, 0 };
+			break;
+		case AxisPlane::YZ:
+			normal = { 1, 0, 0 };
+			break;
+	}
+
+	normal = track->GetSpace().GetRelationOrientation(GetParent()->GetSpace()).value() * normal;
+
+	const auto position = GetPosition();
+	const auto distance = dot(normal, position);
+
+	if (abs(distance) < GetThickness() + track->GetThickness())
+	{
+		SetPosition(position - distance*normal);
+
+		const auto orientation = GetOrientation();
+		vec<double, 3> up = { 0, 1, 0 };
+		up = orientation * up;
+
+		const auto orientationAdjustmentAxis = cross(normal, up);
+		const auto orientationAdjustmentAngle = acos(dot(normal, up));
+		const auto orientationAdjustmentQuat = rot_quat(orientationAdjustmentAxis, orientationAdjustmentAngle);
+
+		if (mag(orientationAdjustmentQuat) != 0)
+			SetOrientation(inverse(orientationAdjustmentQuat) * orientation);
+	}
 }
 
 bool OrbitHandle::GetGrabTargetable() const
@@ -146,6 +205,11 @@ void OrbitHandle::HandleGrabStarted(const shared_ptr<Grab> &grab)
 void OrbitHandle::HandleGrabEnded(const shared_ptr<Grab> &grab)
 {
 	mGrabMovedConnection.disconnect();
+
+	SnapToTrack(mOrbit->mTrackWorldXz);
+	SnapToTrack(mOrbit->mTrackWorldYz);
+	SnapToTrack(mOrbit->mTrackViewerXz);
+	SnapToTrack(mOrbit->mTrackViewerYz);
 }
 
 void OrbitHandle::HandleGrabMoved(const shared_ptr<Grab> &grab, const optional<Pose> &newPose)
@@ -174,4 +238,6 @@ void OrbitHandle::HandleGrabMoved(const shared_ptr<Grab> &grab, const optional<P
 
 	SetPose(position, orientation);
 	mOrbit->SetRadius(mag(position));
+
+	UpdateOrientation();
 }

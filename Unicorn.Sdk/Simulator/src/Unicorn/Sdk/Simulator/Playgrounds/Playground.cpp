@@ -305,7 +305,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	{
 		auto orbitAnchor = make_unique<SpatialAnchor>(viewerSpace, space);
 
-		orbitAnchor->SetInnerEntity(make_unique<Orbit>(space, viewerSpace, Human::ThumbTipReach::cRoughAvg));
+		orbitAnchor->SetInnerEntity(make_unique<Orbit>(space, viewerSpace, Human::ThumbTipReach::cRoughAvg/2));
 		AddChild(move(orbitAnchor));
 	}
 

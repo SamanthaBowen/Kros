@@ -26,11 +26,9 @@ namespace
 
 Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
 	mHandleAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), worldSpace))),
-	mHandle(AnchorEntity(make_unique<OrbitHandle>(this, radius, quantity<si::plane_angle>::from_value(tau/16), 2), mHandleAnchor)),
+	mHandle(AnchorEntity(make_unique<OrbitHandle>(this, radius, (tau/16)*radius, 2), mHandleAnchor)),
 	mTrackWorldXzAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), worldSpace))),
 	mTrackWorldXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, 8), mTrackWorldXzAnchor)),
-	mTrackWorldYzAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), worldSpace))),
-	mTrackWorldYz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::YZ, radius, 8), mTrackWorldYzAnchor)),
 	mTrackViewerXzAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), viewerSpace))),
 	mTrackViewerXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, 8), mTrackViewerXzAnchor)),
 	mTrackViewerYzAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), viewerSpace))),
@@ -47,7 +45,6 @@ void Orbit::SetRadius(Length radius)
 {
 	mHandle->SetRadius(radius);
 	mTrackWorldXz->SetRadius(radius);
-	mTrackWorldYz->SetRadius(radius);
 	mTrackViewerXz->SetRadius(radius);
 	mTrackViewerYz->SetRadius(radius);
 }

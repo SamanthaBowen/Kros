@@ -24,8 +24,6 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 			OrbitHandle *mHandle;
 			std::unique_ptr<Xr::SpatialAnchor> mTrackWorldXzAnchor;
 			OrbitTrack *mTrackWorldXz;
-			std::unique_ptr<Xr::SpatialAnchor> mTrackWorldYzAnchor;
-			OrbitTrack *mTrackWorldYz;
 			std::unique_ptr<Xr::SpatialAnchor> mTrackViewerXzAnchor;
 			OrbitTrack *mTrackViewerXz;
 			std::unique_ptr<Xr::SpatialAnchor> mTrackViewerYzAnchor;

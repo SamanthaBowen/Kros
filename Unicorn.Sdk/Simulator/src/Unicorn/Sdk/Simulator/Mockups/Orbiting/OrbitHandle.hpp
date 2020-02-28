@@ -19,7 +19,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 		public Xr::Widgets::Widget
 	{
 		public:
-			OrbitHandle(Orbit *orbit, Xr::Geometry::Length radius, boost::units::quantity<boost::units::si::plane_angle> arc, size_t segmentCount);
+			OrbitHandle(Orbit *orbit, Xr::Geometry::Length radius, boost::units::quantity<boost::units::si::length> arcLength, size_t segmentCount);
 			virtual ~OrbitHandle();
 
 			Xr::Geometry::Length GetThickness() const;
@@ -27,10 +27,11 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 		private:
 			Orbit *mOrbit;
 
-			boost::units::quantity<boost::units::si::plane_angle> mArc;
+			boost::units::quantity<boost::units::si::length> mArcLength;
 
 			std::vector<std::unique_ptr<Xr::detail::Parts::Cube>> mSegmentsXZ;
 			std::vector<std::unique_ptr<Xr::detail::Parts::Cube>> mSegmentsYZ;
+			std::unique_ptr<Xr::detail::Parts::Cube> mTopCube;
 
 			boost::signals2::scoped_connection mGrabMovedConnection;
 			boost::qvm::quat<double> mGrabInitialOrientation;
@@ -43,6 +44,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 			void HandleGrabMoved(const std::shared_ptr<Xr::Gestures::Grab> &grab, const std::optional<Xr::Pose> &newPose);
 
 			void UpdateOrientation();
+			bool GetIntersectsTrack(OrbitTrack *track);
 			void SnapToTrack(OrbitTrack *track);
 	};
 }

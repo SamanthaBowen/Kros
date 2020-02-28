@@ -49,9 +49,9 @@ namespace
 	}
 }
 
-OrbitHandle::OrbitHandle(Orbit *orbit, Length radius, quantity<plane_angle> arc, size_t segmentCount) :
+OrbitHandle::OrbitHandle(Orbit *orbit, Length radius, quantity<length> arcLength, size_t segmentCount) :
 	mOrbit(orbit),
-	mArc(arc)
+	mArcLength(arcLength)
 {
 	mSegmentsXZ.reserve(segmentCount);
 	mSegmentsYZ.reserve(segmentCount);
@@ -61,6 +61,9 @@ OrbitHandle::OrbitHandle(Orbit *orbit, Length radius, quantity<plane_angle> arc,
 		mSegmentsXZ.push_back(AddChildUnowned(make_unique<Cube>()));
 		mSegmentsYZ.push_back(AddChildUnowned(make_unique<Cube>()));
 	}
+
+	mTopCube = AddChildUnowned(make_unique<Cube>());
+	mTopCube->SetSize(2*cm, 2*cm, 2*cm);
 
 	SetRadius(radius);
 }
@@ -77,8 +80,9 @@ Length OrbitHandle::GetThickness() const
 void OrbitHandle::SetRadius(Length radius)
 {
 	const auto segmentCount = mSegmentsXZ.size();
-	const auto segmentAngle = mArc.value()/segmentCount;
-	double nextAngle = -mArc.value()/2;
+	const auto arc = mArcLength / radius;
+	const auto segmentAngle = arc.value()/segmentCount;
+	double nextAngle = -arc.value()/2;
 
 	const vec<Length, 3> centeringOffset = { Length::from_value(0), Length::from_value(0), radius };
 
@@ -115,7 +119,8 @@ void OrbitHandle::SetRadius(Length radius)
 		nextAngle += segmentAngle;
 	}
 
-	SetSize(mArc.value() * radius, mArc.value() * radius, thickness);
+	SetSize(mArcLength, mArcLength, thickness);
+	mTopCube->SetPose(0*cm, mArcLength/2, 0*cm);
 }
 
 void OrbitHandle::UpdateOrientation()
@@ -131,6 +136,28 @@ void OrbitHandle::UpdateOrientation()
 
 	if (mag(adjustmentQuat) != 0)
 		SetOrientation(inverse(normalized(adjustmentQuat)) * orientation);
+}
+
+bool OrbitHandle::GetIntersectsTrack(OrbitTrack *track)
+{
+	vec<double, 3> normal;
+
+	switch (track->mPlane)
+	{
+		case AxisPlane::XZ:
+			normal = { 0, 1, 0 };
+			break;
+		case AxisPlane::YZ:
+			normal = { 1, 0, 0 };
+			break;
+	}
+
+	normal = track->GetSpace().GetRelationOrientation(GetParent()->GetSpace()).value() * normal;
+
+	const auto position = GetPosition();
+	const auto distance = dot(normal, position);
+
+	return abs(distance) < GetThickness() + track->GetThickness();
 }
 
 void OrbitHandle::SnapToTrack(OrbitTrack *track)
@@ -152,21 +179,18 @@ void OrbitHandle::SnapToTrack(OrbitTrack *track)
 	const auto position = GetPosition();
 	const auto distance = dot(normal, position);
 
-	if (abs(distance) < GetThickness() + track->GetThickness())
-	{
-		SetPosition(position - distance*normal);
+	SetPosition(position - distance*normal);
 
-		const auto orientation = GetOrientation();
-		vec<double, 3> up = { 0, 1, 0 };
-		up = orientation * up;
+	const auto orientation = GetOrientation();
+	vec<double, 3> up = { 0, 1, 0 };
+	up = orientation * up;
 
-		const auto orientationAdjustmentAxis = cross(normal, up);
-		const auto orientationAdjustmentAngle = acos(dot(normal, up));
-		const auto orientationAdjustmentQuat = rot_quat(orientationAdjustmentAxis, orientationAdjustmentAngle);
+	const auto orientationAdjustmentAxis = cross(normal, up);
+	const auto orientationAdjustmentAngle = acos(dot(normal, up));
+	const auto orientationAdjustmentQuat = rot_quat(orientationAdjustmentAxis, orientationAdjustmentAngle);
 
-		if (mag(orientationAdjustmentQuat) != 0)
-			SetOrientation(inverse(orientationAdjustmentQuat) * orientation);
-	}
+	if (mag(orientationAdjustmentQuat) != 0)
+		SetOrientation(inverse(orientationAdjustmentQuat) * orientation);
 }
 
 bool OrbitHandle::GetGrabTargetable() const
@@ -206,10 +230,16 @@ void OrbitHandle::HandleGrabEnded(const shared_ptr<Grab> &grab)
 {
 	mGrabMovedConnection.disconnect();
 
-	SnapToTrack(mOrbit->mTrackWorldXz);
-	SnapToTrack(mOrbit->mTrackWorldYz);
-	SnapToTrack(mOrbit->mTrackViewerXz);
-	SnapToTrack(mOrbit->mTrackViewerYz);
+	bool snapToWorldXz = GetIntersectsTrack(mOrbit->mTrackWorldXz);
+	bool snapToViewerXz = GetIntersectsTrack(mOrbit->mTrackViewerXz);
+	bool snapToViewerYz = GetIntersectsTrack(mOrbit->mTrackViewerYz);
+
+	if (snapToViewerXz)
+		SnapToTrack(mOrbit->mTrackViewerXz);
+	if (snapToViewerYz)
+		SnapToTrack(mOrbit->mTrackViewerYz);
+	if (snapToWorldXz)
+		SnapToTrack(mOrbit->mTrackWorldXz);
 }
 
 void OrbitHandle::HandleGrabMoved(const shared_ptr<Grab> &grab, const optional<Pose> &newPose)

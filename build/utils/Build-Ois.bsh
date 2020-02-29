@@ -1,4 +1,0 @@
-#!/bin/bash
-
-make
-ln -s -f libOIS-1.4.0.so src/.libs/libOIS.so

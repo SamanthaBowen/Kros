@@ -12,6 +12,8 @@
 #include <OgreSceneNode.h>
 #include <OgreViewport.h>
 
+#include <Unicorn/Utils/Math/Constants.hpp>
+
 #include <Unicorn/Aux/Geolocation/Measurers/FixedMeasurer.hpp>
 #include <Unicorn/Aux/Input/Components/Generic.hpp>
 #include <Unicorn/Aux/Input/Components/Keyboard.hpp>
@@ -47,6 +49,7 @@ using namespace boost::algorithm;
 using namespace boost::qvm;
 using namespace boost::units;
 
+using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Aux::Clipboards;
@@ -103,8 +106,9 @@ DesktopViewer::DesktopViewer
 	),
 	mXrMouseMode(MouseMode::Cursor),
 	mXrMouseZ(Reference::Human::ThumbTipReach::cFemale5p),
-	mTopSpeed(0.5 * si::meters_per_second)
-	//mTopSpeed(10 * si::meters_per_second)
+	mTopSpeed(0.5 * si::meters_per_second),
+	//mTopSpeed(10 * si::meters_per_second),
+	mTopTwistSpeed(tau * si::radians_per_second)
 {
 	mKeyboard->AddKeyClickChangedHandler
 	(
@@ -296,6 +300,15 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 		orientationDelta = inverse(oldPose.Orientation) * roty_quat(dYaw) * oldPose.Orientation * rotx_quat(dPitch);
 	}
 
+	// TODO: Have Mouse use Unicorn Input system.
+	double twist = 0;
+	if (mouseState.buttonDown(OIS::MouseButtonID::MB_Button3))
+		twist += 1;
+	if (mouseState.buttonDown(OIS::MouseButtonID::MB_Button4))
+		twist -= 1;
+
+	mXrCursor->SetOrientation(rotz_quat((timeDelta * mTopTwistSpeed * twist).value()) * mXrCursor->GetOrientation());
+
 	Ogre::Ray oRay = mCameraMono->getCameraToViewportRay(double(X(mXrMouseXYi))  / mouseState.width, double(Y(mXrMouseXYi))  / mouseState.height);
 
 	Unicorn::Xr::Geometry::Ray ray;
@@ -311,7 +324,7 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 
 	cursorPosition *= double(-mXrMouseZ/Z(cursorPosition));
 
-	mXrCursor->SetPose(Pose(cursorPosition));
+	mXrCursor->SetPosition(cursorPosition);
 
 	auto cursorPose = mXrCursor->GetPose();
 	auto cursorAbsPose = mXrCursor->GetAbsolutePose();

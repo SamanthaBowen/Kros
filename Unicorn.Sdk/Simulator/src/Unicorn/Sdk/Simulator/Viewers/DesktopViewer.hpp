@@ -123,6 +123,7 @@ namespace Unicorn::Sdk::Simulator
 				Xr::Geometry::Length mXrMouseZ;
 
 				boost::units::quantity<boost::units::si::velocity> mTopSpeed;
+				boost::units::quantity<boost::units::si::angular_velocity> mTopTwistSpeed;
 
 				void InitializeOgre();
 

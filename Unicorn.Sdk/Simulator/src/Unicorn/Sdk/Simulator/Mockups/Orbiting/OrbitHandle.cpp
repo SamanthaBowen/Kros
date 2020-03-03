@@ -130,12 +130,12 @@ void OrbitHandle::UpdateOrientation()
 	const vec<double, 3> orbitDirection = position/mag(position);
 	const auto currentDirection = orientation * vec<double, 3> { 0, 0, -1 };
 
-	const auto adjustmentAxis = cross(orbitDirection, currentDirection);
+	const auto adjustmentAxis = cross(currentDirection, orbitDirection);
 	const auto adjustmentAngle = acos(dot(orbitDirection, currentDirection));
 	const auto adjustmentQuat = rot_quat(adjustmentAxis, adjustmentAngle);
 
 	if (mag(adjustmentQuat) != 0)
-		SetOrientation(inverse(normalized(adjustmentQuat)) * orientation);
+		SetOrientation(normalized(adjustmentQuat * orientation));
 }
 
 bool OrbitHandle::GetIntersectsTrack(OrbitTrack *track)
@@ -184,12 +184,12 @@ void OrbitHandle::SnapToTrack(OrbitTrack *track)
 	const auto orientation = GetOrientation();
 	const auto handleNormal = orientation * normal;
 
-	const auto orientationAdjustmentAxis = cross(trackNormal, handleNormal);
+	const auto orientationAdjustmentAxis = cross(handleNormal, trackNormal);
 	const auto orientationAdjustmentAngle = acos(dot(trackNormal, handleNormal));
 	const auto orientationAdjustmentQuat = rot_quat(orientationAdjustmentAxis, orientationAdjustmentAngle);
 
 	if (mag(orientationAdjustmentQuat) != 0)
-		SetOrientation(inverse(orientationAdjustmentQuat) * orientation);
+		SetOrientation(normalized(orientationAdjustmentQuat * orientation));
 }
 
 bool OrbitHandle::GetGrabTargetable() const
@@ -255,7 +255,7 @@ void OrbitHandle::HandleGrabMoved(const shared_ptr<Grab> &grab, const optional<P
 	if (newPose)
 	{
 		if (mGrabInitialGrabOrientation)
-			orientation = (inverse(*mGrabInitialGrabOrientation) * newPose->Orientation) * mGrabInitialOrientation;
+			orientation = (newPose->Orientation * inverse(*mGrabInitialGrabOrientation)) * mGrabInitialOrientation;
 		else
 		{
 			mGrabInitialGrabOrientation = newPose->Orientation;

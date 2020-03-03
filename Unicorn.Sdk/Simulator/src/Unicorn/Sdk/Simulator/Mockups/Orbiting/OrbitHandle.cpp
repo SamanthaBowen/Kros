@@ -174,19 +174,18 @@ void OrbitHandle::SnapToTrack(OrbitTrack *track)
 			break;
 	}
 
-	normal = track->GetSpace().GetRelationOrientation(GetParent()->GetSpace()).value() * normal;
+	const auto trackNormal = track->GetSpace().GetRelationOrientation(GetParent()->GetSpace()).value() * normal;
 
 	const auto position = GetPosition();
-	const auto distance = dot(normal, position);
+	const auto distance = dot(trackNormal, position);
 
-	SetPosition(position - distance*normal);
+	SetPosition(position - distance*trackNormal);
 
 	const auto orientation = GetOrientation();
-	vec<double, 3> up = { 0, 1, 0 };
-	up = orientation * up;
+	const auto handleNormal = orientation * normal;
 
-	const auto orientationAdjustmentAxis = cross(normal, up);
-	const auto orientationAdjustmentAngle = acos(dot(normal, up));
+	const auto orientationAdjustmentAxis = cross(trackNormal, handleNormal);
+	const auto orientationAdjustmentAngle = acos(dot(trackNormal, handleNormal));
 	const auto orientationAdjustmentQuat = rot_quat(orientationAdjustmentAxis, orientationAdjustmentAngle);
 
 	if (mag(orientationAdjustmentQuat) != 0)

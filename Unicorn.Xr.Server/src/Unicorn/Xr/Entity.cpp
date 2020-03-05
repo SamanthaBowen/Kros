@@ -309,6 +309,18 @@ void Entity::SetPose(const Pose &pose)
 {
 	// TODO: Consider only triggering event if newPose != oldPose.
 
+	if
+	(
+		isnan(X(pose.Position).value()) or
+		isnan(Y(pose.Position).value()) or
+		isnan(Z(pose.Position).value()) or
+		isnan(S(pose.Orientation)) or
+		isnan(X(pose.Orientation)) or
+		isnan(Y(pose.Orientation)) or
+		isnan(Z(pose.Orientation))
+	)
+		throw invalid_argument("Pose can not have a nonnumber (i.e. NaN) component.");
+
 	Pose oldPose = exchange(mPose, pose);
 	const Pose &newPose = mPose;
 	const auto newPositionInMeters = newPose.GetPositionInMeters();

@@ -27,12 +27,14 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 
 		public:
 			OrbitTrack(AxisPlane axisPlane, Xr::Geometry::Length radius, size_t segmentCount);
+			OrbitTrack(AxisPlane axisPlane, Xr::Geometry::Length radius, Xr::Geometry::Length offset, size_t segmentCount);
 			virtual ~OrbitTrack();
 
 			Xr::Geometry::Length GetThickness() const;
 			void SetRadius(Xr::Geometry::Length radius);
 		private:
 			AxisPlane mPlane;
+			Xr::Geometry::Length mOffset;
 
 			std::vector<std::unique_ptr<Xr::detail::Parts::Cube>> mSegments;
 	};

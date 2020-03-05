@@ -47,6 +47,19 @@ namespace
 	{
 		return GetQuatTowards(vec<double, 3>(direction / si::meters));
 	}
+
+	vec<Length, 3> GetTrackOffset(AxisPlane plane, Length offset, Length radius)
+	{
+		const auto angle = asin(offset/radius);
+
+		switch (plane)
+		{
+			case AxisPlane::XZ:
+				return { 0, sin(angle)*radius, (1 - cos(angle))*radius };
+			case AxisPlane::YZ:
+				return { sin(angle)*radius, 0, (1 - cos(angle))*radius };
+		}
+	}
 }
 
 OrbitHandle::OrbitHandle(Orbit *orbit, Length radius, quantity<length> arcLength, size_t segmentCount) :
@@ -79,6 +92,8 @@ Length OrbitHandle::GetThickness() const
 
 void OrbitHandle::SetRadius(Length radius)
 {
+	mRadius = radius;
+
 	const auto segmentCount = mSegmentsXZ.size();
 	const auto arc = mArcLength / radius;
 	const auto segmentAngle = arc.value()/segmentCount;
@@ -127,15 +142,20 @@ void OrbitHandle::UpdateOrientation()
 {
 	const auto position = GetPosition();
 	const auto orientation = GetOrientation();
-	const vec<double, 3> orbitDirection = position/mag(position);
-	const auto currentDirection = orientation * vec<double, 3> { 0, 0, -1 };
-
+	const vec<double, 3> orbitDirection = normalized(position);
+	const auto currentDirection = normalized(orientation * vec<double, 3> { 0, 0, -1 });
 	const auto adjustmentAxis = cross(currentDirection, orbitDirection);
-	const auto adjustmentAngle = acos(dot(orbitDirection, currentDirection));
-	const auto adjustmentQuat = rot_quat(adjustmentAxis, adjustmentAngle);
 
-	if (mag(adjustmentQuat) != 0)
-		SetOrientation(normalized(adjustmentQuat * orientation));
+	if (mag_sqr(adjustmentAxis) != 0)
+	{
+		const auto dotResult = dot(currentDirection, orbitDirection);
+		// Clamp to prevent acos from return a not-a-number (NaN).
+		const auto adjustmentAngle = acos(clamp(dotResult, -1.0, 1.0));
+		const auto adjustmentQuat = rot_quat(adjustmentAxis, adjustmentAngle);
+
+		if (mag_sqr(adjustmentQuat) != 0)
+			SetOrientation(normalized(adjustmentQuat * orientation));
+	}
 }
 
 bool OrbitHandle::GetIntersectsTrack(OrbitTrack *track)
@@ -152,10 +172,10 @@ bool OrbitHandle::GetIntersectsTrack(OrbitTrack *track)
 			break;
 	}
 
-	normal = track->GetSpace().GetRelationOrientation(GetParent()->GetSpace()).value() * normal;
+	const auto trackNormal = track->GetSpace().GetRelationOrientation(GetParent()->GetSpace()).value() * normal;
 
 	const auto position = GetPosition();
-	const auto distance = dot(normal, position);
+	const auto distance = dot(trackNormal, position) - track->mOffset;
 
 	return abs(distance) < GetThickness() + track->GetThickness();
 }
@@ -174,22 +194,39 @@ void OrbitHandle::SnapToTrack(OrbitTrack *track)
 			break;
 	}
 
-	const auto trackNormal = track->GetSpace().GetRelationOrientation(GetParent()->GetSpace()).value() * normal;
+	const auto trackOrientation = track->GetSpace().GetRelationOrientation(GetParent()->GetSpace()).value();
+	const auto trackNormal = trackOrientation * normal;
 
-	const auto position = GetPosition();
-	const auto distance = dot(trackNormal, position);
+	const auto oldPosition = GetPosition();
+	const auto distance = dot(trackNormal, oldPosition) - track->mOffset;
+	const auto trackOffset = trackOrientation * GetTrackOffset(track->mPlane, track->mOffset, mRadius);
 
-	SetPosition(position - distance*trackNormal);
+	vec<Length, 3> newPosition = oldPosition - dot(trackNormal, oldPosition)*trackNormal;
+	newPosition = normalized(newPosition) * mRadius;
+	newPosition += trackOffset;
+
+	SetPosition(newPosition);
+	UpdateOrientation();
 
 	const auto orientation = GetOrientation();
 	const auto handleNormal = orientation * normal;
+	const vec<double, 3> direction = normalized(newPosition);
+	const auto directionTrackNormalCross = cross(direction, trackNormal);
+	if (mag_sqr(directionTrackNormalCross) != 0)
+	{
+		const auto trackOffsetNormal = normalized(cross(directionTrackNormalCross, direction));
+		const vec<double, 3> orientationAdjustmentAxis = cross(handleNormal, trackOffsetNormal);
+		if (mag_sqr(orientationAdjustmentAxis) != 0)
+		{
+			const auto dotResult = dot(handleNormal, trackOffsetNormal);
+			// Clamp to prevent acos from return a not-a-number (NaN).
+			const auto orientationAdjustmentAngle = acos(clamp(dotResult, -1.0, 1.0));
+			const auto orientationAdjustmentQuat = rot_quat(orientationAdjustmentAxis, orientationAdjustmentAngle);
 
-	const auto orientationAdjustmentAxis = cross(handleNormal, trackNormal);
-	const auto orientationAdjustmentAngle = acos(dot(trackNormal, handleNormal));
-	const auto orientationAdjustmentQuat = rot_quat(orientationAdjustmentAxis, orientationAdjustmentAngle);
-
-	if (mag(orientationAdjustmentQuat) != 0)
-		SetOrientation(normalized(orientationAdjustmentQuat * orientation));
+			if (mag_sqr(orientationAdjustmentQuat) != 0)
+				SetOrientation(normalized(orientationAdjustmentQuat * orientation));
+		}
+	}
 }
 
 bool OrbitHandle::GetGrabTargetable() const
@@ -223,6 +260,8 @@ void OrbitHandle::HandleGrabStarted(const shared_ptr<Grab> &grab)
 			parentSpace,
 			bind(&OrbitHandle::HandleGrabMoved, this, grab, _2)
 		);
+
+	mOrbit->AddHandleGrab();
 }
 
 void OrbitHandle::HandleGrabEnded(const shared_ptr<Grab> &grab)
@@ -239,6 +278,8 @@ void OrbitHandle::HandleGrabEnded(const shared_ptr<Grab> &grab)
 		SnapToTrack(mOrbit->mTrackViewerYz);
 	if (snapToWorldXz)
 		SnapToTrack(mOrbit->mTrackWorldXz);
+
+	mOrbit->RemoveHandleGrab();
 }
 
 void OrbitHandle::HandleGrabMoved(const shared_ptr<Grab> &grab, const optional<Pose> &newPose)

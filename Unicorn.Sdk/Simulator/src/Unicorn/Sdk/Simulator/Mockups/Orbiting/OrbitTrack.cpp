@@ -44,7 +44,13 @@ namespace
 }
 
 OrbitTrack::OrbitTrack(AxisPlane axisPlane, Length radius, size_t segmentCount) :
-	mPlane(axisPlane)
+	OrbitTrack(axisPlane, radius, Length::from_value(0), segmentCount)
+{
+}
+
+OrbitTrack::OrbitTrack(AxisPlane axisPlane, Length radius, Length offset, size_t segmentCount) :
+	mPlane(axisPlane),
+	mOffset(offset)
 {
 	mSegments.reserve(segmentCount);
 
@@ -65,12 +71,26 @@ Length OrbitTrack::GetThickness() const
 
 void OrbitTrack::SetRadius(Length radius)
 {
+	vec<Length, 3> offset;
+	
+	switch (mPlane)
+	{
+		case AxisPlane::XZ:
+			offset = { Length::from_value(0), mOffset, Length::from_value(0) };
+			break;
+		case AxisPlane::YZ:
+			offset = { mOffset, Length::from_value(0), Length::from_value(0) };
+			break;
+	}
+
+	const auto offsetRadius = radius * cos(asin(mOffset/radius));
+
 	const auto segmentCount = mSegments.size();
 
 	const auto segmentAngle = tau/segmentCount;
 	double nextAngle = segmentAngle;
 
-	vec<Length, 3> previousPos = { 0, 0, -radius };
+	vec<Length, 3> previousPos = { 0, 0, -offsetRadius };
 
 	const auto thickness = GetThickness();
 
@@ -81,10 +101,10 @@ void OrbitTrack::SetRadius(Length radius)
 		switch (mPlane)
 		{
 			case AxisPlane::XZ:
-				nextPos = { -sin(nextAngle) * radius, Length::from_value(0), -cos(nextAngle) * radius };
+				nextPos = { -sin(nextAngle) * offsetRadius, Length::from_value(0), -cos(nextAngle) * offsetRadius };
 				break;
 			case AxisPlane::YZ:
-				nextPos = { Length::from_value(0), sin(nextAngle) * radius, -cos(nextAngle) * radius };
+				nextPos = { Length::from_value(0), sin(nextAngle) * offsetRadius, -cos(nextAngle) * offsetRadius };
 				break;
 		}
 
@@ -92,7 +112,7 @@ void OrbitTrack::SetRadius(Length radius)
 		const auto displacement = nextPos - previousPos;
 		const auto len = mag(displacement);
 		mSegments[i]->SetSize(len, thickness, thickness);
-		mSegments[i]->SetPose(midPos, GetQuatTowards(displacement));
+		mSegments[i]->SetPose(midPos + offset, GetQuatTowards(displacement));
 
 		previousPos = nextPos;
 		nextAngle += segmentAngle;

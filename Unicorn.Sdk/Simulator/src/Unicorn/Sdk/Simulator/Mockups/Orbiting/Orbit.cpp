@@ -1,6 +1,7 @@
 #include "Orbit.hpp"
 
 #include <Unicorn/Utils/Math/Constants.hpp>
+#include <Unicorn/Xr/Reference/Metric.hpp>
 
 #include "OrbitHandle.hpp"
 #include "OrbitTrack.hpp"
@@ -10,6 +11,7 @@ using namespace boost::units;
 using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Sdk::Simulator::Mockups::Orbiting;
 
 namespace
@@ -25,16 +27,25 @@ namespace
 }
 
 Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
-	mHandleAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), worldSpace))),
-	mHandle(AnchorEntity(make_unique<OrbitHandle>(this, radius, (tau/16)*radius, 2), mHandleAnchor)),
+	mHandleGrabCount(0),
 	mTrackWorldXzAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), worldSpace))),
-	mTrackWorldXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, 8), mTrackWorldXzAnchor)),
+	mTrackWorldXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, -10*cm, 16), mTrackWorldXzAnchor)),
+	//mTrackWorldXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, 8), mTrackWorldXzAnchor)),
 	mTrackViewerXzAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), viewerSpace))),
-	mTrackViewerXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, 8), mTrackViewerXzAnchor)),
+	mTrackViewerXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, -10*cm, 16), mTrackViewerXzAnchor)),
+	//mTrackViewerXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, 8), mTrackViewerXzAnchor)),
 	mTrackViewerYzAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), viewerSpace))),
-	mTrackViewerYz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::YZ, radius, 8), mTrackViewerYzAnchor))
+	mTrackViewerYz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::YZ, radius, 8), mTrackViewerYzAnchor)),
+	mHandleAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), worldSpace))),
+	mHandle(AnchorEntity(make_unique<OrbitHandle>(this, radius, (tau/16)*radius, 2), mHandleAnchor))
 {
 	mHandle->SetPose(Length::from_value(0), Length::from_value(0), -radius);
+	//mHandle->SnapToTrack(mTrackWorldXz);
+	//mHandle->SnapToTrack(mTrackViewerYz);
+	
+	//mTrackWorldXz->SetSpecifiedVisible(false);
+	//mTrackViewerXz->SetSpecifiedVisible(false);
+	//mTrackViewerYz->SetSpecifiedVisible(false);
 }
 
 Orbit::~Orbit()
@@ -47,4 +58,24 @@ void Orbit::SetRadius(Length radius)
 	mTrackWorldXz->SetRadius(radius);
 	mTrackViewerXz->SetRadius(radius);
 	mTrackViewerYz->SetRadius(radius);
+}
+
+void Orbit::AddHandleGrab()
+{
+	if (++mHandleGrabCount > 0)
+	{
+		//mTrackWorldXz->SetSpecifiedVisible(true);
+		//mTrackViewerXz->SetSpecifiedVisible(true);
+		//mTrackViewerYz->SetSpecifiedVisible(true);
+	}
+}
+
+void Orbit::RemoveHandleGrab()
+{
+	if (--mHandleGrabCount <= 0)
+	{
+		//mTrackWorldXz->SetSpecifiedVisible(false);
+		//mTrackViewerXz->SetSpecifiedVisible(false);
+		//mTrackViewerYz->SetSpecifiedVisible(false);
+	}
 }

@@ -20,16 +20,20 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 		private:
 			Xr::Geometry::Length mRadius;
 
-			std::unique_ptr<Xr::SpatialAnchor> mHandleAnchor;
-			OrbitHandle *mHandle;
+			uint16_t mHandleGrabCount;
+
 			std::unique_ptr<Xr::SpatialAnchor> mTrackWorldXzAnchor;
 			OrbitTrack *mTrackWorldXz;
 			std::unique_ptr<Xr::SpatialAnchor> mTrackViewerXzAnchor;
 			OrbitTrack *mTrackViewerXz;
 			std::unique_ptr<Xr::SpatialAnchor> mTrackViewerYzAnchor;
 			OrbitTrack *mTrackViewerYz;
+			std::unique_ptr<Xr::SpatialAnchor> mHandleAnchor;
+			OrbitHandle *mHandle;
 
 			void SetRadius(Xr::Geometry::Length radius);
+			void AddHandleGrab();
+			void RemoveHandleGrab();
 	};
 }
 

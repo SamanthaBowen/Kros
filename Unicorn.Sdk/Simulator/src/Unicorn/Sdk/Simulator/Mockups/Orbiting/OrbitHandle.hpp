@@ -18,6 +18,8 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 	class OrbitHandle :
 		public Xr::Widgets::Widget
 	{
+		friend Orbit;
+
 		public:
 			OrbitHandle(Orbit *orbit, Xr::Geometry::Length radius, boost::units::quantity<boost::units::si::length> arcLength, size_t segmentCount);
 			virtual ~OrbitHandle();
@@ -27,6 +29,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 		private:
 			Orbit *mOrbit;
 
+			Xr::Geometry::Length mRadius;
 			boost::units::quantity<boost::units::si::length> mArcLength;
 
 			std::vector<std::unique_ptr<Xr::detail::Parts::Cube>> mSegmentsXZ;

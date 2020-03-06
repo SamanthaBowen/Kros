@@ -87,7 +87,7 @@ OrbitHandle::~OrbitHandle()
 
 Length OrbitHandle::GetThickness() const
 {
-	return 2*cm;
+	return 1*cm;
 }
 
 void OrbitHandle::SetRadius(Length radius)

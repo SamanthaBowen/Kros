@@ -37,15 +37,15 @@ Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
 	mTrackViewerYzAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), viewerSpace))),
 	mTrackViewerYz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::YZ, radius, 8), mTrackViewerYzAnchor)),
 	mHandleAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), worldSpace))),
-	mHandle(AnchorEntity(make_unique<OrbitHandle>(this, radius, (tau/16)*radius, 2), mHandleAnchor))
+	mHandle(AnchorEntity(make_unique<OrbitHandle>(this, radius, (tau/32)*radius, 2), mHandleAnchor))
 {
 	mHandle->SetPose(Length::from_value(0), Length::from_value(0), -radius);
-	//mHandle->SnapToTrack(mTrackWorldXz);
-	//mHandle->SnapToTrack(mTrackViewerYz);
+	mHandle->SnapToTrack(mTrackWorldXz);
+	mHandle->SnapToTrack(mTrackViewerYz);
 	
-	//mTrackWorldXz->SetSpecifiedVisible(false);
-	//mTrackViewerXz->SetSpecifiedVisible(false);
-	//mTrackViewerYz->SetSpecifiedVisible(false);
+	mTrackWorldXz->SetSpecifiedVisible(false);
+	mTrackViewerXz->SetSpecifiedVisible(false);
+	mTrackViewerYz->SetSpecifiedVisible(false);
 }
 
 Orbit::~Orbit()
@@ -64,9 +64,9 @@ void Orbit::AddHandleGrab()
 {
 	if (++mHandleGrabCount > 0)
 	{
-		//mTrackWorldXz->SetSpecifiedVisible(true);
-		//mTrackViewerXz->SetSpecifiedVisible(true);
-		//mTrackViewerYz->SetSpecifiedVisible(true);
+		mTrackWorldXz->SetSpecifiedVisible(true);
+		mTrackViewerXz->SetSpecifiedVisible(true);
+		mTrackViewerYz->SetSpecifiedVisible(true);
 	}
 }
 
@@ -74,8 +74,8 @@ void Orbit::RemoveHandleGrab()
 {
 	if (--mHandleGrabCount <= 0)
 	{
-		//mTrackWorldXz->SetSpecifiedVisible(false);
-		//mTrackViewerXz->SetSpecifiedVisible(false);
-		//mTrackViewerYz->SetSpecifiedVisible(false);
+		mTrackWorldXz->SetSpecifiedVisible(false);
+		mTrackViewerXz->SetSpecifiedVisible(false);
+		mTrackViewerYz->SetSpecifiedVisible(false);
 	}
 }

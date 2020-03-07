@@ -301,13 +301,21 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	auto viewerSpace = viewer->GetSpace();
 	auto space = GetSpace();
+	Orbit *orbit;
 
 	{
 		auto orbitAnchor = make_unique<SpatialAnchor>(viewerSpace, space);
+		auto orbitUp = make_unique<Orbit>(space, viewerSpace, Human::ThumbTipReach::cRoughAvg/2);
 
-		orbitAnchor->SetInnerEntity(make_unique<Orbit>(space, viewerSpace, Human::ThumbTipReach::cRoughAvg/2));
+		orbit = orbitUp.get();
+		orbitAnchor->SetInnerEntity(move(orbitUp));
 		AddChild(move(orbitAnchor));
 	}
+
+	auto station = make_shared<FreeformContainer>();
+	station->SetSize(inf*m, inf*m, inf*m);
+	station->SetAllowUserArrangement(true);
+	orbit->SetMountedEntity(station);
 
 	//auto welcomeSign = yield_shared(new WelcomeSign());
 	//superspace->AddWidget(welcomeSign);
@@ -445,8 +453,12 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		
 		auto scrollableContainerWindow = MakeSharedWindow("Scrollable Container Test", DogerBlue, move(scrollableContainer));
 		
-		superspace->AddWidget(scrollableContainerWindow, FreeformContainer::SizeMode::Manual);
-		scrollableContainerWindow->SetPose(Pose(0.0*m, 0.0*m, -0.75*m));
+		//superspace->AddWidget(scrollableContainerWindow, FreeformContainer::SizeMode::Manual);
+		//scrollableContainerWindow->SetPose(Pose(0.0*m, 0.0*m, -0.75*m));
+
+		station->AddWidget(scrollableContainerWindow, FreeformContainer::SizeMode::Manual);
+		scrollableContainerWindow->SetPose(Pose(0.0*m, 0.0*m, 0.0*m));
+
 		scrollableContainerWindow->SetSize(20*cm, 15*cm, 4*cm);
 		// TODO: When resizable along the Z-axis, have Frame piece to resize along Z become visible.
 	}
@@ -510,8 +522,10 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	else
 		poseSign = MakeSharedWindow("Space Pose", MediumSeaGreen, make_unique<PoseSign>());
 
-	superspace->AddWidget(poseSign);
-	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(quarter_tau*(0.75)));
+	//superspace->AddWidget(poseSign);
+	//poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(quarter_tau*(0.75)));
+	station->AddWidget(poseSign);
+	poseSign->SetPose({ -0.4*m, 0*m, 0.25*m }, roty_quat(quarter_tau*(0.75)));
 
 	/*
 	auto picture = make_shared<Graphics::detail::OpencvPicture>("data/Unicorn-Minimap-Test.png", 38.0/cm);
@@ -547,8 +561,10 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	*/
 
 	auto fpsSign = MakeSharedWindow("XR Performance", Grey, make_unique<FpsSign>(viewer));
-	superspace->AddWidget(fpsSign);
-	fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(quarter_tau/2));
+	//superspace->AddWidget(fpsSign);
+	//fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(quarter_tau/2));
+	station->AddWidget(fpsSign);
+	fpsSign->SetPose({ 0.0*m, 0.25*m, 0.05*m }, rotx_quat(quarter_tau/2));
 
 	/*
 	auto testWidget = AddChild(make_shared<TestWidget>());

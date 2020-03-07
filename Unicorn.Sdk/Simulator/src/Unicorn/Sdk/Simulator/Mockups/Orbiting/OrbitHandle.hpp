@@ -14,6 +14,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 {
 	class Orbit;
 	class OrbitTrack;
+	class OrbitMount;
 
 	class OrbitHandle :
 		public Xr::Widgets::Widget
@@ -21,7 +22,11 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 		friend Orbit;
 
 		public:
-			OrbitHandle(Orbit *orbit, Xr::Geometry::Length radius, boost::units::quantity<boost::units::si::length> arcLength, size_t segmentCount);
+			OrbitHandle
+			(
+				Orbit *orbit, Xr::Geometry::Length radius, Xr::Geometry::Length arcLength, size_t segmentCount,
+				boost::qvm::vec<Xr::Geometry::Length, 2> mountOffset
+			);
 			virtual ~OrbitHandle();
 
 			Xr::Geometry::Length GetThickness() const;
@@ -30,11 +35,14 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 			Orbit *mOrbit;
 
 			Xr::Geometry::Length mRadius;
-			boost::units::quantity<boost::units::si::length> mArcLength;
+			Xr::Geometry::Length mArcLength;
+			boost::qvm::vec<Xr::Geometry::Length, 2> mMountOffset;
 
 			std::vector<std::unique_ptr<Xr::detail::Parts::Cube>> mSegmentsXZ;
 			std::vector<std::unique_ptr<Xr::detail::Parts::Cube>> mSegmentsYZ;
-			std::unique_ptr<Xr::detail::Parts::Cube> mTopCube;
+			//std::unique_ptr<Xr::detail::Parts::Cube> mTopCube;
+
+			std::unique_ptr<OrbitMount> mMount;
 
 			boost::signals2::scoped_connection mGrabMovedConnection;
 			boost::qvm::quat<double> mGrabInitialOrientation;

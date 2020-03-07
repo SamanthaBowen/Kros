@@ -4,9 +4,11 @@
 #include <Unicorn/Xr/Reference/Metric.hpp>
 
 #include "OrbitHandle.hpp"
+#include "OrbitMount.hpp"
 #include "OrbitTrack.hpp"
 
 using namespace std;
+using namespace boost::qvm;
 using namespace boost::units;
 using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Xr;
@@ -27,17 +29,30 @@ namespace
 }
 
 Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
+	Entity("Orbit"),
 	mHandleGrabCount(0),
 	mTrackWorldXzAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), worldSpace))),
-	mTrackWorldXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, -10*cm, 16), mTrackWorldXzAnchor)),
+	mTrackWorldXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, -20*cm, 16), mTrackWorldXzAnchor)),
 	//mTrackWorldXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, 8), mTrackWorldXzAnchor)),
 	mTrackViewerXzAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), viewerSpace))),
-	mTrackViewerXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, -10*cm, 16), mTrackViewerXzAnchor)),
+	mTrackViewerXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, -20*cm, 16), mTrackViewerXzAnchor)),
 	//mTrackViewerXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, 8), mTrackViewerXzAnchor)),
 	mTrackViewerYzAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), viewerSpace))),
 	mTrackViewerYz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::YZ, radius, 8), mTrackViewerYzAnchor)),
 	mHandleAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), worldSpace))),
-	mHandle(AnchorEntity(make_unique<OrbitHandle>(this, radius, (tau/32)*radius, 2), mHandleAnchor))
+	mHandle
+	(
+		AnchorEntity
+		(
+			make_unique<OrbitHandle>
+			(
+				this, radius, (tau/32)*radius, 2,
+				vec<Length, 2> { 0, 20*cm }
+			),
+			mHandleAnchor
+		)
+	),
+	mMount(mHandle->mMount.get())
 {
 	mHandle->SetPose(Length::from_value(0), Length::from_value(0), -radius);
 	mHandle->SnapToTrack(mTrackWorldXz);
@@ -50,6 +65,16 @@ Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
 
 Orbit::~Orbit()
 {
+}
+
+void Orbit::SetMountedEntity(Entity *entity)
+{
+	mMount->SetInnerEntity(entity);
+}
+
+void Orbit::SetMountedEntity(shared_ptr<Entity> entity)
+{
+	mMount->SetInnerEntity(move(entity));
 }
 
 void Orbit::SetRadius(Length radius)

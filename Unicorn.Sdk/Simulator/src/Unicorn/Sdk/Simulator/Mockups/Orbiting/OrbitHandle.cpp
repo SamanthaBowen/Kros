@@ -5,6 +5,7 @@
 #include <Unicorn/Xr/Reference/Metric.hpp>
 
 #include "Orbit.hpp"
+#include "OrbitMount.hpp"
 #include "OrbitTrack.hpp"
 
 using namespace std;
@@ -62,9 +63,16 @@ namespace
 	}
 }
 
-OrbitHandle::OrbitHandle(Orbit *orbit, Length radius, quantity<length> arcLength, size_t segmentCount) :
+OrbitHandle::OrbitHandle
+(
+	Orbit *orbit, Length radius, Length arcLength, size_t segmentCount,
+	vec<Length, 2> mountOffset
+) :
+	Widget("Orbit Handle"),
 	mOrbit(orbit),
-	mArcLength(arcLength)
+	mArcLength(arcLength),
+	mMountOffset(mountOffset),
+	mMount(AddChildUnowned(make_unique<OrbitMount>()))
 {
 	mSegmentsXZ.reserve(segmentCount);
 	mSegmentsYZ.reserve(segmentCount);
@@ -75,8 +83,12 @@ OrbitHandle::OrbitHandle(Orbit *orbit, Length radius, quantity<length> arcLength
 		mSegmentsYZ.push_back(AddChildUnowned(make_unique<Cube>()));
 	}
 
-	mTopCube = AddChildUnowned(make_unique<Cube>());
+	/*
+	mTopCube = make_unique<Cube>();
+	mTopCube->SetPose(Pose());
 	mTopCube->SetSize(2*cm, 2*cm, 2*cm);
+	mMount->SetInnerEntity(mTopCube.get());
+	*/
 
 	SetRadius(radius);
 }
@@ -135,7 +147,27 @@ void OrbitHandle::SetRadius(Length radius)
 	}
 
 	SetSize(mArcLength, mArcLength, thickness);
-	mTopCube->SetPose(0*cm, mArcLength/2, 0*cm);
+
+	vec<Length, 3> mountPosition;
+	XY(mountPosition) = mMountOffset;
+	Z(mountPosition) =
+		-sqrt
+		(
+			mRadius*mRadius -
+			(X(mMountOffset)*X(mMountOffset) + Y(mMountOffset)*Y(mMountOffset))
+		);
+	
+	const auto mountDirection = normalized(mountPosition);
+	const auto mountOrientationAxis = cross(vec<double, 3> { 0, 0, -1 }, mountDirection);
+	const auto mountOrientationDot = dot(vec<double, 3> { 0, 0, -1 }, mountDirection);
+	const auto mountOrientationAngle = acos(clamp(mountOrientationDot, -1.0, 1.0));
+
+	Z(mountPosition) += mRadius;
+
+	if (mag_sqr(mountOrientationAxis) != 0)
+		mMount->SetPose(mountPosition, rot_quat(mountOrientationAxis, mountOrientationAngle));
+	else
+		mMount->SetPose(mountPosition);
 }
 
 void OrbitHandle::UpdateOrientation()

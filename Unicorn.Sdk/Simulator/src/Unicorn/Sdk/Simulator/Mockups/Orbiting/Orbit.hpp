@@ -8,6 +8,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 {
 	class OrbitHandle;
 	class OrbitTrack;
+	class OrbitMount;
 
 	class Orbit :
 		public Xr::Entity
@@ -17,6 +18,9 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 		public:
 			Orbit(Xr::Geometry::Space worldSpace, Xr::Geometry::Space viewerSpace, Xr::Geometry::Length radius);
 			virtual ~Orbit();
+
+			void SetMountedEntity(Entity *entity);
+			void SetMountedEntity(std::shared_ptr<Entity> entity);
 		private:
 			Xr::Geometry::Length mRadius;
 
@@ -30,6 +34,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 			OrbitTrack *mTrackViewerYz;
 			std::unique_ptr<Xr::SpatialAnchor> mHandleAnchor;
 			OrbitHandle *mHandle;
+			OrbitMount *mMount;
 
 			void SetRadius(Xr::Geometry::Length radius);
 			void AddHandleGrab();

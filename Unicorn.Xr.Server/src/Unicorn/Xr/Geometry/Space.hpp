@@ -48,6 +48,9 @@ namespace Unicorn::Xr::Geometry
 
 			template <typename Handler>
 			boost::signals2::connection AddRelationChangedHandler(const Space &base, Handler &&handler);
+
+			template <typename Handler>
+			boost::signals2::connection AddRelativePoseChangedHandler(const Space &base, Handler &&handler);
 		private:
 			std::shared_ptr<const SpaceOrigin> mOrigin;
 			Pose mOffset;
@@ -182,7 +185,7 @@ namespace Unicorn::Xr::Geometry
 	}
 
 	template <typename Handler>
-	boost::signals2::connection Space::AddRelationChangedHandler(const Space &base, Handler &&handler)
+	inline boost::signals2::connection Space::AddRelationChangedHandler(const Space &base, Handler &&handler)
 	{
 		auto relationUniquePtr =
 			std::unique_ptr<detail::SpaceRelationVariable>(new detail::SpaceRelationVariable(*this, base));
@@ -196,6 +199,20 @@ namespace Unicorn::Xr::Geometry
 					std::move(relationUniquePtr),
 					std::move(handler)
 				)
+			);
+	}
+
+	template <typename Handler>
+	inline boost::signals2::connection Space::AddRelativePoseChangedHandler(const Space &base, Handler &&handler)
+	{
+		return
+			AddRelationChangedHandler
+			(
+				base,
+				[handler { std::move(handler) }] (const SpaceRelation &oldRelation, const SpaceRelation &newRelation)
+				{
+					return handler(oldRelation.GetPose(), newRelation.GetPose());
+				}
 			);
 	}
 }

@@ -20,12 +20,15 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 		public Xr::Widgets::Widget
 	{
 		friend Orbit;
+		friend OrbitMount;
 
 		public:
 			OrbitHandle
 			(
-				Orbit *orbit, Xr::Geometry::Length radius, Xr::Geometry::Length arcLength, size_t segmentCount,
-				boost::qvm::vec<Xr::Geometry::Length, 2> mountOffset
+				Orbit *orbit,
+				Xr::Geometry::Length minimumRadius, Xr::Geometry::Length maximumRadius,
+				Xr::Geometry::Length radius, Xr::Geometry::Length arcLength,
+				size_t segmentCount
 			);
 			virtual ~OrbitHandle();
 
@@ -34,13 +37,13 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 		private:
 			Orbit *mOrbit;
 
+			Xr::Geometry::Length mRadiusMin;
+			Xr::Geometry::Length mRadiusMax;
 			Xr::Geometry::Length mRadius;
 			Xr::Geometry::Length mArcLength;
-			boost::qvm::vec<Xr::Geometry::Length, 2> mMountOffset;
 
 			std::vector<std::unique_ptr<Xr::detail::Parts::Cube>> mSegmentsXZ;
 			std::vector<std::unique_ptr<Xr::detail::Parts::Cube>> mSegmentsYZ;
-			//std::unique_ptr<Xr::detail::Parts::Cube> mTopCube;
 
 			std::unique_ptr<OrbitMount> mMount;
 

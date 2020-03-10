@@ -8,21 +8,30 @@
 namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 {
 	class Orbit;
+	class OrbitHandle;
 
 	class OrbitMount :
 		public Xr::MovableEntity
 	{
 		friend Orbit;
+		friend OrbitHandle;
 
 		public:
-			OrbitMount();
+			OrbitMount(OrbitHandle *handle, boost::qvm::vec<Xr::Geometry::Length, 2> offset);
 			virtual ~OrbitMount();
 
 			void SetInnerEntity(Entity *innerEntity);
 			void SetInnerEntity(std::shared_ptr<Entity> innerEntity);
 			void SetInnerEntity(std::unique_ptr<Entity> innerEntity);
 		private:
+			OrbitHandle *mHandle;
+			boost::qvm::vec<Xr::Geometry::Length, 2> mOffset;
+			boost::signals2::scoped_connection mHandlePoseInParentChangedConnection;
+
 			Entity *mInner;
+
+			virtual void HandleParentChanged(Xr::Entity *oldParent, Xr::Entity *newParent) override final;
+			void UpdatePose();
 	};
 
 	inline void OrbitMount::SetInnerEntity(Entity *innerEntity)

@@ -34,7 +34,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 			OrbitTrack *mTrackViewerYz;
 			std::unique_ptr<Xr::SpatialAnchor> mHandleAnchor;
 			OrbitHandle *mHandle;
-			OrbitMount *mMount;
+			std::unique_ptr<OrbitMount> mMount;
 
 			void SetRadius(Xr::Geometry::Length radius);
 			void AddHandleGrab();

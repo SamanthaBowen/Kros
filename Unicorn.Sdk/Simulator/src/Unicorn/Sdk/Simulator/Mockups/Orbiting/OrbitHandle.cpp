@@ -65,14 +65,15 @@ namespace
 
 OrbitHandle::OrbitHandle
 (
-	Orbit *orbit, Length radius, Length arcLength, size_t segmentCount,
-	vec<Length, 2> mountOffset
+	Orbit *orbit,
+	Length minimumRadius, Length maximumRadius,
+	Length radius, Length arcLength, size_t segmentCount
 ) :
 	Widget("Orbit Handle"),
 	mOrbit(orbit),
-	mArcLength(arcLength),
-	mMountOffset(mountOffset),
-	mMount(AddChildUnowned(make_unique<OrbitMount>()))
+	mRadiusMin(minimumRadius),
+	mRadiusMax(maximumRadius),
+	mArcLength(arcLength)
 {
 	mSegmentsXZ.reserve(segmentCount);
 	mSegmentsYZ.reserve(segmentCount);
@@ -82,13 +83,6 @@ OrbitHandle::OrbitHandle
 		mSegmentsXZ.push_back(AddChildUnowned(make_unique<Cube>()));
 		mSegmentsYZ.push_back(AddChildUnowned(make_unique<Cube>()));
 	}
-
-	/*
-	mTopCube = make_unique<Cube>();
-	mTopCube->SetPose(Pose());
-	mTopCube->SetSize(2*cm, 2*cm, 2*cm);
-	mMount->SetInnerEntity(mTopCube.get());
-	*/
 
 	SetRadius(radius);
 }
@@ -147,27 +141,6 @@ void OrbitHandle::SetRadius(Length radius)
 	}
 
 	SetSize(mArcLength, mArcLength, thickness);
-
-	vec<Length, 3> mountPosition;
-	XY(mountPosition) = mMountOffset;
-	Z(mountPosition) =
-		-sqrt
-		(
-			mRadius*mRadius -
-			(X(mMountOffset)*X(mMountOffset) + Y(mMountOffset)*Y(mMountOffset))
-		);
-	
-	const auto mountDirection = normalized(mountPosition);
-	const auto mountOrientationAxis = cross(vec<double, 3> { 0, 0, -1 }, mountDirection);
-	const auto mountOrientationDot = dot(vec<double, 3> { 0, 0, -1 }, mountDirection);
-	const auto mountOrientationAngle = acos(clamp(mountOrientationDot, -1.0, 1.0));
-
-	Z(mountPosition) += mRadius;
-
-	if (mag_sqr(mountOrientationAxis) != 0)
-		mMount->SetPose(mountPosition, rot_quat(mountOrientationAxis, mountOrientationAngle));
-	else
-		mMount->SetPose(mountPosition);
 }
 
 void OrbitHandle::UpdateOrientation()
@@ -319,7 +292,13 @@ void OrbitHandle::HandleGrabMoved(const shared_ptr<Grab> &grab, const optional<P
 	vec<Length, 3> position;
 
 	if (newPose)
+	{
 		position = newPose->Position;
+
+		const auto oldRadius = mag(position);
+		const auto newRadius = clamp(oldRadius, mRadiusMin, mRadiusMax);
+		position = (newRadius/oldRadius)*position;
+	}
 	else
 		position = zero_vec<Length, 3>();
 

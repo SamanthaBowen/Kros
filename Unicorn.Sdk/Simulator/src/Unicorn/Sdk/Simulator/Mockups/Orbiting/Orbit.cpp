@@ -46,13 +46,16 @@ Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
 		(
 			make_unique<OrbitHandle>
 			(
-				this, radius, (tau/32)*radius, 2,
-				vec<Length, 2> { 0, 20*cm }
+				this,
+				radius/2, 2*radius,
+				radius,
+				(tau/32)*radius,
+				2
 			),
 			mHandleAnchor
 		)
 	),
-	mMount(mHandle->mMount.get())
+	mMount(AddChildUnowned(make_unique<OrbitMount>(mHandle, vec<Length, 2> { 0, 20*cm })))
 {
 	mHandle->SetPose(Length::from_value(0), Length::from_value(0), -radius);
 	mHandle->SnapToTrack(mTrackWorldXz);
@@ -61,6 +64,8 @@ Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
 	mTrackWorldXz->SetSpecifiedVisible(false);
 	mTrackViewerXz->SetSpecifiedVisible(false);
 	mTrackViewerYz->SetSpecifiedVisible(false);
+
+	mMount->UpdatePose();
 }
 
 Orbit::~Orbit()
@@ -83,6 +88,7 @@ void Orbit::SetRadius(Length radius)
 	mTrackWorldXz->SetRadius(radius);
 	mTrackViewerXz->SetRadius(radius);
 	mTrackViewerYz->SetRadius(radius);
+	mMount->UpdatePose();
 }
 
 void Orbit::AddHandleGrab()

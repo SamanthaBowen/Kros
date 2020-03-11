@@ -4,6 +4,7 @@
 #include <optional>
 
 #include "../BoxThicknessSpec.hpp"
+#include "../BoxFrameVisibilitySpec.hpp"
 #include "../MaterialSpec.hpp"
 #include "../PhongMaterial.hpp"
 
@@ -13,7 +14,7 @@ namespace Unicorn::Xr::Styling
 	class ModelStyle;
 	class Flow;
 	class FlowStyleSpec;
-	
+
 	struct BoxingStyle
 	{
 		/*!
@@ -22,23 +23,27 @@ namespace Unicorn::Xr::Styling
 		BoxThickness Margin;
 		
 		BoxThickness Padding;
+		
+		// TODO: Rename Frame to Border
 		Utils::poly_any<Material> FrameMaterial;
+		bool FrameIsVisible;
 		// TODO: other Frame stuff
 		
 		BoxingStyle();
-		BoxingStyle(const BoxThickness &margin, const BoxThickness &padding, Utils::poly_any<Material> frameMaterial);
+		BoxingStyle(const BoxThickness &margin, const BoxThickness &padding, Utils::poly_any<Material> frameMaterial, bool frameIsVisible);
 	};
-	
+
 	struct BoxingStyleSpec
 	{
 		BoxThicknessSpec Margin;
 		BoxThicknessSpec Padding;
 		MaterialSpec FrameMaterial;
+		BoxFrameVisibilitySpec FrameIsVisible;
 		// TODO: other Frame stuff
 		
 		BoxingStyleSpec() = default;
 		BoxingStyleSpec(BoxThicknessSpec margin, BoxThicknessSpec padding);
-		BoxingStyleSpec(BoxThicknessSpec margin, BoxThicknessSpec padding, MaterialSpec frameMaterial);
+		BoxingStyleSpec(BoxThicknessSpec margin, BoxThicknessSpec padding, MaterialSpec frameMaterial, BoxFrameVisibilitySpec frameIsVisible);
 		BoxingStyleSpec(const BoxingStyle &other);
 		BoxingStyleSpec(BoxingStyle &&other);
 		
@@ -64,14 +69,16 @@ namespace Unicorn::Xr::Styling
 	};
 	
 	inline BoxingStyle::BoxingStyle() :
-		FrameMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
+		FrameMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 })),
+		FrameIsVisible(false)
 	{
 	}
 	
-	inline BoxingStyle::BoxingStyle(const BoxThickness &margin, const BoxThickness &padding, Utils::poly_any<Material> frameMaterial) :
+	inline BoxingStyle::BoxingStyle(const BoxThickness &margin, const BoxThickness &padding, Utils::poly_any<Material> frameMaterial, bool frameIsVisible) :
 		Margin(margin),
 		Padding(padding),
-		FrameMaterial(std::move(frameMaterial))
+		FrameMaterial(std::move(frameMaterial)),
+		FrameIsVisible(frameIsVisible)
 	{
 	}
 	
@@ -81,24 +88,27 @@ namespace Unicorn::Xr::Styling
 	{
 	}
 	
-	inline BoxingStyleSpec::BoxingStyleSpec(BoxThicknessSpec margin, BoxThicknessSpec padding, MaterialSpec frameMaterial) :
+	inline BoxingStyleSpec::BoxingStyleSpec(BoxThicknessSpec margin, BoxThicknessSpec padding, MaterialSpec frameMaterial, BoxFrameVisibilitySpec frameIsVisible) :
 		Margin(margin),
 		Padding(padding),
-		FrameMaterial(frameMaterial)
+		FrameMaterial(frameMaterial),
+		FrameIsVisible(frameIsVisible)
 	{
 	}
 	
 	inline BoxingStyleSpec::BoxingStyleSpec(const BoxingStyle &other) :
 		Margin(other.Margin),
 		Padding(other.Padding),
-		FrameMaterial(other.FrameMaterial)
+		FrameMaterial(other.FrameMaterial),
+		FrameIsVisible(other.FrameIsVisible)
 	{
 	}
 	
 	inline BoxingStyleSpec::BoxingStyleSpec(BoxingStyle &&other) :
 		Margin(std::move(other.Margin)),
 		Padding(std::move(other.Padding)),
-		FrameMaterial(std::move(other.FrameMaterial))
+		FrameMaterial(std::move(other.FrameMaterial)),
+		FrameIsVisible(std::move(other.FrameIsVisible))
 	{
 	}
 	
@@ -107,7 +117,7 @@ namespace Unicorn::Xr::Styling
 		return
 			BoxingStyle
 			{
-				BoxThickness(Margin), BoxThickness(Padding), (const Material &)(FrameMaterial)
+				BoxThickness(Margin), BoxThickness(Padding), (const Material &)(FrameMaterial), bool(FrameIsVisible)
 			};
 	}
 	
@@ -117,7 +127,8 @@ namespace Unicorn::Xr::Styling
 		return
 			(Margin == rhs.Margin) and
 			(Padding == rhs.Padding) and
-			(FrameMaterial == rhs.FrameMaterial);
+			(FrameMaterial == rhs.FrameMaterial) and
+			(FrameIsVisible == rhs.FrameIsVisible)
 	}
 	
 	inline bool BoxingStyleSpec::operator !=(const BoxingStyleSpec &rhs) const
@@ -125,7 +136,8 @@ namespace Unicorn::Xr::Styling
 		return
 			(Margin != rhs.Margin) or
 			(Padding != rhs.Padding) or
-			(FrameMaterial != rhs.FrameMaterial);
+			(FrameMaterial != rhs.FrameMaterial) or
+			(FrameIsVisible != rhs.FrameIsVisible)
 	}
 	*/
 	
@@ -134,7 +146,8 @@ namespace Unicorn::Xr::Styling
 		return
 			(Margin == BoxThicknessSpec::Unspecified) and
 			(Padding == BoxThicknessSpec::Unspecified) and
-			(FrameMaterial == MaterialSpec::Unspecified);
+			(FrameMaterial == MaterialSpec::Unspecified) and
+			(FrameIsVisible == BoxFrameVisibilitySpec::Unspecified);
 	}
 	
 	inline bool BoxingStyleSpec::GetIsFullySpecified() const
@@ -142,7 +155,8 @@ namespace Unicorn::Xr::Styling
 		return
 			Margin.GetIsFullySpecified() and
 			Padding.GetIsFullySpecified() and
-			FrameMaterial.GetIsFullySpecified();
+			FrameMaterial.GetIsFullySpecified() and
+			FrameIsVisible.GetIsFullySpecified();
 	}
 	
 	inline bool BoxingStyleSpec::GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model, const FlowStyleSpec &flows) const
@@ -150,7 +164,8 @@ namespace Unicorn::Xr::Styling
 		return
 			Margin.GetIsFullySpecified(flows) and
 			Padding.GetIsFullySpecified(flows) and
-			FrameMaterial.GetIsFullySpecified(colors, model);
+			FrameMaterial.GetIsFullySpecified(colors, model) and
+			FrameIsVisible.GetIsFullySpecified();
 	}
 	
 	inline BoxingStyleSpec BoxingStyleSpec::Cascade(const BoxingStyleSpec &upper) const
@@ -160,7 +175,8 @@ namespace Unicorn::Xr::Styling
 			{
 				Margin.Cascade(upper.Margin),
 				Padding.Cascade(upper.Padding),
-				FrameMaterial.Cascade(upper.FrameMaterial)
+				FrameMaterial.Cascade(upper.FrameMaterial),
+				FrameIsVisible.Cascade(upper.FrameIsVisible)
 			};
 	}
 	
@@ -177,7 +193,8 @@ namespace Unicorn::Xr::Styling
 			{
 				Margin.Compute(flow, parent ? parent->get().Margin : std::optional<BoxThickness>(std::nullopt)),
 				Padding.Compute(flow, parent ? parent->get().Padding : std::optional<BoxThickness>(std::nullopt)),
-				FrameMaterial.Compute(colors, model, parent ? (const Material &)(parent->get().FrameMaterial) : std::optional<std::reference_wrapper<const Material>>(std::nullopt))
+				FrameMaterial.Compute(colors, model, parent ? (const Material &)(parent->get().FrameMaterial) : std::optional<std::reference_wrapper<const Material>>(std::nullopt)),
+				FrameIsVisible.Compute(parent ? parent->get().FrameIsVisible : std::optional<bool>(std::nullopt))
 			};
 	}
 }

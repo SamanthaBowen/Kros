@@ -120,9 +120,6 @@ bool Compartment::GetAllowUserMovement() const
 void Compartment::SetAllowUserMovement(bool allowUserMovement)
 {
 	mAllowUserMovement = allowUserMovement;
-	
-	// TODO: Move to HandleInnerEffectiveStyleChanged
-	SetFrameIsVisible(mAllowUserMovement);
 }
 
 boost::qvm::vec<bool, 3> Compartment::GetUserResizableDimensions() const
@@ -231,7 +228,7 @@ void Compartment::HandleEffectiveStyleChanged(const Style &oldStyle, const Style
 
 void Compartment::HandleInnerEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
-	// TODO: SetFrameIsVisible();
+	SetFrameIsVisible(newStyle.Boxing.FrameIsVisible);
 	UpdateMarginAndPadding();
 	
 	mFrame->SetSpecifiedStyle(StyleBlock { newStyle.Boxing });

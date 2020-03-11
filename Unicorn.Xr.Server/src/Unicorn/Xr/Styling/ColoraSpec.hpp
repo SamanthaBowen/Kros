@@ -74,7 +74,6 @@ namespace Unicorn::Xr::Styling
 			constexpr bool operator !=(const ColoraSpec &rhs) const;
 
 			constexpr bool GetIsFullySpecified() const;
-			
 			ColoraSpec Cascade(const ColoraSpec &upper) const;
 			
 			Aux::Graphics::Colors::Colora Compute

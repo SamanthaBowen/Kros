@@ -233,7 +233,13 @@ namespace
 					ColoraSpec::Unspecified,	// Background
 					Colora(accent)				// Accent
 				},
-				BoxingStyleSpec { BoxThicknessSpec::Unspecified, Styling::BoxThickness(0*cm) }
+				BoxingStyleSpec
+				{
+					BoxThicknessSpec::Unspecified,
+					Styling::BoxThickness(0*cm),
+					MaterialSpec::Unspecified,
+					true
+				}
 			}
 		);
 		
@@ -314,7 +320,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	auto station = make_shared<FreeformContainer>();
 	station->SetSize(inf*m, inf*m, inf*m);
-	station->SetAllowUserArrangement(true);
+	station->SetAllowUserArrangement(false);
 	orbit->SetMountedEntity(station);
 
 	//auto welcomeSign = yield_shared(new WelcomeSign());

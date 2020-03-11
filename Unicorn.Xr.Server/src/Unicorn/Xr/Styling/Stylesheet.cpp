@@ -429,7 +429,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BoxThickness { { tinyLen, tinyLen }, { tinyLen, tinyLen }, { tinyLen, 0*cm } },	// Margin
 							BoxThickness { 0*cm },															// Padding
-							MaterialSpec::Background														// Frame Material
+							MaterialSpec::Background,														// Frame Material
+							false																			// Frame Is Visible
 						},
 						TextStyleSpec
 						{
@@ -465,6 +466,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BoxThicknessSpec::Unspecified,												// Margin
 							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
+							MaterialSpec::Unspecified,													// Frame Material
+							true																		// Frame Is Visible
 						}
 					}
 				)
@@ -490,6 +493,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BoxThicknessSpec::Unspecified,												// Margin
 							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
+							MaterialSpec::Unspecified,													// Frame Material
+							true																		// Frame Is Visible
 						}
 					}
 				)
@@ -503,6 +508,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BoxThicknessSpec::Unspecified,												// Margin
 							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
+							MaterialSpec::Unspecified,													// Frame Material
+							true																		// Frame Is Visible
 						}
 					}
 				)
@@ -515,6 +522,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BoxThicknessSpec::Unspecified,												// Margin
 							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
+							MaterialSpec::Unspecified,													// Frame Material
+							true																		// Frame Is Visible
 						}
 					}
 				)
@@ -528,6 +537,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BoxThicknessSpec::Unspecified,												// Margin
 							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
+							MaterialSpec::Unspecified,													// Frame Material
+							true																		// Frame Is Visible
 						}
 					}
 				)
@@ -540,6 +551,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							BoxThicknessSpec::Unspecified,												// Margin
 							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
+							MaterialSpec::Unspecified,													// Frame Material
+							true																		// Frame Is Visible
 						}
 					}
 				)

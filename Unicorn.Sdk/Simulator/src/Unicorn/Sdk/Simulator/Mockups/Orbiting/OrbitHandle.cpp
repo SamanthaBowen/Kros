@@ -48,19 +48,6 @@ namespace
 	{
 		return GetQuatTowards(vec<double, 3>(direction / si::meters));
 	}
-
-	vec<Length, 3> GetTrackOffset(AxisPlane plane, Length offset, Length radius)
-	{
-		const auto angle = asin(offset/radius);
-
-		switch (plane)
-		{
-			case AxisPlane::XZ:
-				return { 0, sin(angle)*radius, (1 - cos(angle))*radius };
-			case AxisPlane::YZ:
-				return { sin(angle)*radius, 0, (1 - cos(angle))*radius };
-		}
-	}
 }
 
 OrbitHandle::OrbitHandle
@@ -203,12 +190,23 @@ void OrbitHandle::SnapToTrack(OrbitTrack *track)
 	const auto trackNormal = trackOrientation * normal;
 
 	const auto oldPosition = GetPosition();
-	const auto distance = dot(trackNormal, oldPosition) - track->mOffset;
-	const auto trackOffset = trackOrientation * GetTrackOffset(track->mPlane, track->mOffset, mRadius);
 
-	vec<Length, 3> newPosition = oldPosition - dot(trackNormal, oldPosition)*trackNormal;
+	const vec<double, 3> trackZ =
+		normalized
+		(
+			cross
+			(
+				cross(trackNormal, normalized(oldPosition)),
+				trackNormal
+			)
+		);
+
+	const auto nDistance = dot(trackNormal, oldPosition) - track->mOffset;
+	const auto zDistance = dot(trackZ, oldPosition) - cos(asin(track->mOffset/mRadius)) * mRadius;
+	const auto positionAdjustment = nDistance*trackNormal + zDistance*trackZ;
+
+	vec<Length, 3> newPosition = oldPosition - positionAdjustment;
 	newPosition = normalized(newPosition) * mRadius;
-	newPosition += trackOffset;
 
 	SetPosition(newPosition);
 	UpdateOrientation();

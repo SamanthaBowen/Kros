@@ -98,7 +98,18 @@ void LinearContainer::AddWidgetImpl
 	AcrossSizeMode acrossSizeMode
 )
 {
-	AddWidgetImpl(widget, mWidgetsIndexed.size(), Layout::Alignment::CenterBack, alongSizeMode, acrossSizeMode);
+	AddWidgetImpl(widget, mWidgetsIndexed.size(), alongSizeMode, acrossSizeMode);
+}
+
+void LinearContainer::AddWidgetImpl
+(
+	Widget *widget,
+	size_t index,
+	AlongSizeMode alongSizeMode,
+	AcrossSizeMode acrossSizeMode
+)
+{
+	AddWidgetImpl(widget, index, Layout::Alignment::CenterBack, alongSizeMode, acrossSizeMode);
 }
 
 void LinearContainer::AddWidgetImpl

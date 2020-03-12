@@ -67,6 +67,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			Widget *AddWidget(Widget *widget, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
 			Widget *AddWidget(Widget *widget, AlongSizeMode alongSizeMode);
 			Widget *AddWidget(Widget *widget, AcrossSizeMode acrossSizeMode);
+			Widget *AddWidget(Widget *widget, size_t index, AcrossSizeMode acrossSizeMode);
 
 			Widget *AddWidget
 			(
@@ -90,6 +91,9 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			template <typename W, typename... Args>
 			void AddWidget(std::unique_ptr<W> &&widget, Args&&... args);
+
+			template <typename W, typename... Args>
+			const std::unique_ptr<W> &AddWidgetUnowned(const std::unique_ptr<W> &widget, Args&&... args);
 
 			template <typename W, typename... Args>
 			std::unique_ptr<W> &&AddWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args);
@@ -158,6 +162,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			void AddWidgetImpl(Widget *widget, const Layout::Alignment &alignment);
 			void AddWidgetImpl(Widget *widget, size_t index, const Layout::Alignment &alignment);
 			void AddWidgetImpl(Widget *widget, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
+			void AddWidgetImpl(Widget *widget, size_t index, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
 
 			void AddWidgetImpl
 			(
@@ -242,6 +247,17 @@ namespace Unicorn::Xr::Widgets::Containers
 	inline Widget *LinearContainer::AddWidget
 	(
 		Widget *widget,
+		size_t index,
+		AcrossSizeMode acrossSizeMode
+	)
+	{
+		AddWidgetImpl(widget, index, AlongSizeMode::Preferred, acrossSizeMode);
+		return widget;
+	}
+
+	inline Widget *LinearContainer::AddWidget
+	(
+		Widget *widget,
 		const Layout::Alignment &alignment,
 		AlongSizeMode alongSizeMode,
 		AcrossSizeMode acrossSizeMode
@@ -276,6 +292,13 @@ namespace Unicorn::Xr::Widgets::Containers
 	{
 		AddWidget(widget.get(), std::forward<Args>(args)...);
 		AddChild(std::move(widget));
+	}
+
+	template <typename W, typename... Args>
+	inline const std::unique_ptr<W> &LinearContainer::AddWidgetUnowned(const std::unique_ptr<W> &widget, Args&&... args)
+	{
+		AddWidget(widget.get(), std::forward<Args>(args)...);
+		return widget;
 	}
 
 	template <typename W, typename... Args>

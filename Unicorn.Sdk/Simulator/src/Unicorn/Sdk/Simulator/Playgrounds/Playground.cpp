@@ -57,6 +57,7 @@
 
 #include "Unicorn/Sdk/Simulator/Mockups/BookPanel.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/EmailPanel.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/Window.hpp"
 
 #include "Unicorn/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
 
@@ -222,69 +223,7 @@ namespace
 	
 	shared_ptr<Widget> MakeSharedWindow(utf8 title, Color accent, unique_ptr<Widget> inner)
 	{
-		auto result = make_shared<LinearContainer>(DirectionSpec::NextLine);
-		result->SetSpecifiedStyle
-		(
-			StyleBlock
-			{
-				ColorStyleSpec
-				{
-					ColoraSpec::Unspecified,	// Foreground
-					ColoraSpec::Unspecified,	// Background
-					Colora(accent)				// Accent
-				},
-				BoxingStyleSpec
-				{
-					BoxThicknessSpec::Unspecified,
-					Styling::BoxThickness(0*cm),
-					MaterialSpec::Unspecified,
-					true
-				}
-			}
-		);
-		
-		{
-			auto titleLabel = make_unique<Label>("Window Title Label", title);
-			titleLabel->SetSpecifiedStyle
-			(
-				StyleBlock
-				{
-					BoxingStyleSpec
-					{
-						BoxThicknessSpec::Unspecified,											// Margin
-						LogicalBoxThickness { { 2*cm, 2*cm }, { 1*cm, 1*cm }, { 0*cm, 0*cm } },	// Padding
-					}
-				}
-			);
-			
-			auto titleSection = make_unique<Section>("Window Title Section", unique_ptr<Widget>(move(titleLabel)));
-			titleSection->SetSpecifiedStyle
-			(
-				StyleSpec
-				{
-					{ StyleTag::Accent },
-					StyleBlock { TextStyleSpec { 4*cm } }
-				}
-			);
-			
-			result->AddWidget(move(titleSection), LinearContainer::AcrossSizeMode::Max);
-		}
-		
-		inner->SetSpecifiedStyle
-		(
-			StyleBlock
-			{
-				BoxingStyleSpec
-				{
-					BoxThicknessSpec::Unspecified,													// Margin
-					LogicalBoxThickness { { 2*cm, 2*cm }, { 0*cm, 2*cm }, { (1/32.0)*cm, 0*cm } },	// Padding
-				}
-			}
-		);
-		
-		result->AddWidget(move(inner), LinearContainer::AlongSizeMode::Max);
-		
-		return result;
+		return make_shared<Window>(move(title), accent, move(inner));
 	}
 }
 

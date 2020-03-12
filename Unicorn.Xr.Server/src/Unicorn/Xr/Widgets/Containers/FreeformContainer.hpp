@@ -37,6 +37,9 @@ namespace Unicorn::Xr::Widgets::Containers
 			void AddWidget(std::unique_ptr<W> &&widget, Args&&... args);
 
 			template <typename W, typename... Args>
+			const std::unique_ptr<W> &AddWidgetUnowned(const std::unique_ptr<W> &widget, Args&&... args);
+
+			template <typename W, typename... Args>
 			std::unique_ptr<W> &&AddWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args);
 
 			virtual void RemoveWidget(Widget *widget) override;
@@ -120,6 +123,13 @@ namespace Unicorn::Xr::Widgets::Containers
 	{
 		AddWidget(widget.get(), std::forward<Args>(args)...);
 		AddChild(std::move(widget));
+	}
+
+	template <typename W, typename... Args>
+	inline const std::unique_ptr<W> &FreeformContainer::AddWidgetUnowned(const std::unique_ptr<W> &widget, Args&&... args)
+	{
+		AddWidget(widget.get(), std::forward<Args>(args)...);
+		return widget;
 	}
 
 	template <typename W, typename... Args>

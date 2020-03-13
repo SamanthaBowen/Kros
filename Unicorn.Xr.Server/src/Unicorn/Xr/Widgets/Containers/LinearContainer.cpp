@@ -319,7 +319,7 @@ void LinearContainer::HandleArrangementBoxChanged(Widget *widget, const Box &old
 	else
 		UpdateWidgetReleasedSize(widget, newBox.Size);
 
-	if (oldBox.Pose != newBox.Pose)
+	if (oldBox != newBox)
 		UpdatePlacement();
 
 	/*

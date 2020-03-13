@@ -41,6 +41,9 @@ namespace Unicorn::Xr::Geometry
 		{
 		}
 
+		bool operator ==(const Box &rhs) const;
+		bool operator !=(const Box &rhs) const;
+
 		Volume GetVolume() const;
 
 		/*!
@@ -86,6 +89,20 @@ namespace Unicorn::Xr::Geometry
 
 		boost::qvm::vec<Length, 3> GetContainmentOffsetFrom(const Box &other) const;
 	};
+
+	inline bool Box::operator ==(const Box &rhs) const
+	{
+		return
+			Pose == rhs.Pose and
+			Size == rhs.Size;
+	}
+
+	inline bool Box::operator !=(const Box &rhs) const
+	{
+		return
+			Pose != rhs.Pose or
+			Size != rhs.Size;
+	}
 
 	inline Box Box::RelativeTo(const Xr::Pose &pose) const
 	{

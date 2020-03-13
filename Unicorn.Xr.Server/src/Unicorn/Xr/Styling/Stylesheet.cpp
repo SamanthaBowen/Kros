@@ -434,7 +434,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						},
 						TextStyleSpec
 						{
-							1.75*cm	// Font Size
+							FontSizeSpec::Unspecified	// Font Size	// TODO: Unspecified or Inherit?
 						},
 						ButtonStyleSpec
 						{
@@ -454,7 +454,10 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 							BackgroundColor,				// Background Color
 							Colora(FromRgb(DogerBlue))		// Accent Color
 						},
-						
+						TextStyleSpec
+						{
+							1.75*cm	// Font Size
+						},
 					}
 				)
 				.AddBlock

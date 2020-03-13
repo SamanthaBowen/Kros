@@ -1,0 +1,79 @@
+#include "ActivityWindow.hpp"
+
+#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
+#include <Unicorn/Xr/Reference/Metric.hpp>
+
+using namespace std;
+using namespace Unicorn::Utils::Text;
+using namespace Unicorn::Aux::Graphics::Colors;
+
+using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Styling;
+using namespace Unicorn::Xr::Widgets::Containers;
+using namespace Unicorn::Xr::Widgets::Features;
+
+using namespace Unicorn::Sdk::Simulator::Mockups;
+
+namespace
+{
+	constexpr Color FromRgb(Rgb<float> relative)
+	{
+		return
+			{
+				relative.R,
+				relative.G,
+				relative.B
+			};
+	}
+
+	constexpr auto Grey = FromRgb(Rgb<uint8_t>(0x80, 0x80, 0x80));
+}
+
+ActivityWindow::ActivityWindow() :
+	ActivityWindow("Unnamed Activity Window", Grey, nullptr)
+{
+}
+
+ActivityWindow::ActivityWindow(utf8 title, Color accentColor, unique_ptr<Widget> innerWidget) :
+	Window(accentColor, move(innerWidget))
+{
+	mTitleMainRow = make_unique<LinearContainer>("Title Main Row", DirectionSpec::Next);
+
+	mBackButton = make_unique<ProcedureButton>("Back Button");
+	mBackButton->SetFaceWidget(make_unique<Label>("bbl", "<"));
+	mForwardButton = make_unique<ProcedureButton>("Forward Button");
+	mForwardButton->SetFaceWidget(make_unique<Label>("fbl", ">"));
+	mTitleLabel = make_unique<Label>("Window Title Label", move(title));
+	mCloseButton = make_unique<ProcedureButton>("Close Button");
+	mCloseButton->SetFaceWidget(make_unique<Label>("cbl", "X"));
+
+	mTitleMainRow->SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			BoxingStyleSpec
+			{
+				BoxThicknessSpec::Unspecified,											// Margin
+				LogicalBoxThickness { { 2*cm, 2*cm }, { 1*cm, 1*cm }, { 0*cm, 0*cm } },	// Padding
+			},
+			TextStyleSpec { 1.75*cm }
+		}
+	);
+
+	mTitleMainRow->AddWidget(mBackButton.get());
+	mTitleMainRow->AddWidget(mForwardButton.get());
+	mTitleMainRow->AddWidget(mTitleLabel.get(), LinearContainer::AlongSizeMode::Max);
+	mTitleMainRow->AddWidget(mCloseButton.get());
+
+	GetTitleSection()->SetInnerWidget(mTitleMainRow.get());
+}
+
+utf8 ActivityWindow::GetTitle() const
+{
+	return mTitleLabel->GetValue();
+}
+
+void ActivityWindow::SetTitle(utf8 title)
+{
+	mTitleLabel->SetValue(move(title));
+}

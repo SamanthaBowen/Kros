@@ -14,26 +14,28 @@ namespace Unicorn::Xr::Styling
 		constexpr TextStyle();
 		constexpr TextStyle(Geometry::Length fontSize);
 	};
-	
+
 	inline constexpr TextStyle::TextStyle() :
 		FontSize(Geometry::Length::from_value(0.015625)) // Just an arbitrary value that should fit nicely within a float.
 	{
 	}
-	
+
 	inline constexpr TextStyle::TextStyle(Geometry::Length fontSize) :
 		FontSize(fontSize)
 	{
 	}
-	
+
 	enum class FontSizeSpecOption
 	{
 		Unspecified,
+		Inherit,
 	};
-	
+
 	struct FontSizeSpec
 	{
 		public:
 			static constexpr const FontSizeSpecOption Unspecified = FontSizeSpecOption::Unspecified;
+			static constexpr const FontSizeSpecOption Inherit = FontSizeSpecOption::Inherit;
 			
 			constexpr FontSizeSpec();
 			constexpr FontSizeSpec(const FontSizeSpec &other);
@@ -56,48 +58,48 @@ namespace Unicorn::Xr::Styling
 			>
 			mValue;
 	};
-	
+
 	inline constexpr FontSizeSpec::FontSizeSpec(const FontSizeSpec &other) :
 		FontSizeSpec()
 	{
 		mValue = other.mValue;
 	}
-	
+
 	inline constexpr FontSizeSpec::FontSizeSpec(FontSizeSpecOption value) :
 		mValue(value)
 	{
 	}
-	
+
 	inline constexpr FontSizeSpec::FontSizeSpec(Geometry::Length value) :
 		mValue(value)
 	{
 	}
-	
+
 	inline constexpr FontSizeSpec::FontSizeSpec() :
 		FontSizeSpec(Unspecified)
 	{
 	}
-	
+
 	inline constexpr FontSizeSpec::operator Geometry::Length() const
 	{
 		return std::get<Geometry::Length>(mValue);
 	}
-	
+
 	inline constexpr bool FontSizeSpec::operator ==(const FontSizeSpec &rhs) const
 	{
 		return mValue == rhs.mValue;
 	}
-	
+
 	inline constexpr bool FontSizeSpec::operator !=(const FontSizeSpec &rhs) const
 	{
 		return mValue != rhs.mValue;
 	}
-	
+
 	inline constexpr bool FontSizeSpec::GetIsFullySpecified() const
 	{
 		return std::holds_alternative<Geometry::Length>(mValue);
 	}
-	
+
 	inline constexpr FontSizeSpec FontSizeSpec::Cascade(const FontSizeSpec &upper) const
 	{
 		if (*this == Unspecified)
@@ -105,7 +107,7 @@ namespace Unicorn::Xr::Styling
 		else
 			return *this;
 	}
-	
+
 	inline Geometry::Length FontSizeSpec::Compute(std::optional<std::reference_wrapper<const Geometry::Length>> parent) const
 	{
 		if (const auto option = std::get_if<FontSizeSpecOption>(&mValue))
@@ -114,6 +116,8 @@ namespace Unicorn::Xr::Styling
 			{
 				case Unspecified:
 					return parent.value();
+				case Inherit:
+					return parent.value();
 			}
 		}
 		else if (const auto fontSize = std::get_if<Geometry::Length>(&mValue))
@@ -121,7 +125,7 @@ namespace Unicorn::Xr::Styling
 		else
 			throw std::bad_variant_access();
 	}
-	
+
 	struct TextStyleSpec
 	{
 		FontSizeSpec FontSize;
@@ -141,12 +145,12 @@ namespace Unicorn::Xr::Styling
 		constexpr TextStyleSpec Cascade(const TextStyleSpec &upper) const;
 		TextStyle Compute(std::optional<std::reference_wrapper<const TextStyle>> parent) const;
 	};
-	
+
 	inline constexpr TextStyleSpec::TextStyleSpec(FontSizeSpec fontSize) :
 		FontSize(fontSize)
 	{
 	}
-	
+
 	inline constexpr TextStyleSpec::operator TextStyle() const
 	{
 		return
@@ -155,33 +159,33 @@ namespace Unicorn::Xr::Styling
 				Geometry::Length(FontSize)
 			};
 	}
-	
+
 	/* TODO: 
 	inline constexpr bool TextStyleSpec::operator ==(const TextStyleSpec &rhs) const
 	{
 		return
 			(FontSize == rhs.FontSize);
 	}
-	
+
 	inline constexpr bool TextStyleSpec::operator !=(const TextStyleSpec &rhs) const
 	{
 		return
 			(FontSize != rhs.FontSize);
 	}
 	*/
-	
+
 	inline constexpr bool TextStyleSpec::GetIsDefault() const
 	{
 		return
 			(FontSize == FontSizeSpec::Unspecified);
 	}
-	
+
 	inline constexpr bool TextStyleSpec::GetIsFullySpecified() const
 	{
 		return
 			(FontSize.GetIsFullySpecified());
 	}
-	
+
 	inline constexpr TextStyleSpec TextStyleSpec::Cascade(const TextStyleSpec &upper) const
 	{
 		return
@@ -190,7 +194,7 @@ namespace Unicorn::Xr::Styling
 				FontSize.Cascade(upper.FontSize)
 			};
 	}
-	
+
 	inline TextStyle TextStyleSpec::Compute(std::optional<std::reference_wrapper<const TextStyle>> parent) const
 	{
 		return

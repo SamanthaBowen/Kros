@@ -4,7 +4,6 @@
 #include <Unicorn/Aux/Graphics/Colors/Color.hpp>
 
 #include <Unicorn/Xr/Widgets/Section.hpp>
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
 #include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
 
 namespace Unicorn::Sdk::Simulator::Mockups
@@ -14,18 +13,16 @@ namespace Unicorn::Sdk::Simulator::Mockups
 	{
 		public:
 			Window();
-			Window(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor, std::unique_ptr<Widget> innerWidget);
-
-			Utils::Text::utf8 GetTitle() const;
-			void SetTitle(Utils::Text::utf8);
+			Window(Aux::Graphics::Colors::Color accentColor, std::unique_ptr<Widget> innerWidget);
 
 			Aux::Graphics::Colors::Color GetAccentColor() const;
 			void SetAccentColor(Aux::Graphics::Colors::Color accentColor);
 
 			void SetInnerWidget(std::unique_ptr<Widget> innerWidget);
+		protected:
+			Xr::Widgets::Section *GetTitleSection();
 		private:
 			std::unique_ptr<Xr::Widgets::Section> mTitleSection;
-			Xr::Widgets::Features::Label *mTitleLabel;
 			std::unique_ptr<Xr::Widgets::Widget> mInnerWidget;
 	};
 }

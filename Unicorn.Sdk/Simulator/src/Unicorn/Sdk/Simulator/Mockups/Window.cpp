@@ -11,12 +11,43 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Features;
 
 using namespace Unicorn::Sdk::Simulator::Mockups;
 
 namespace
 {
+	const shared_ptr<Stylesheet> gWindowStylesheet =
+		make_shared<Stylesheet>
+		(
+			Stylesheet::Builder()
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<Window>(),
+					StyleBlock
+					{
+						BoxingStyleSpec
+						{
+							BoxThicknessSpec::Unspecified,
+							Styling::BoxThickness(0*cm),
+							MaterialSpec::Unspecified,
+							true
+						}
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<Window>().GetAsDirectParentSelector(),
+					StyleBlock
+					{
+						BoxingStyleSpec
+						{
+							BoxThicknessSpec::Unspecified,													// Margin
+							LogicalBoxThickness { { 2*cm, 2*cm }, { 0*cm, 2*cm }, { (1/32.0)*cm, 0*cm } },	// Padding
+						}
+					}
+				)
+		);
+
 	constexpr Color FromRgb(Rgb<float> relative)
 	{
 		return
@@ -28,16 +59,19 @@ namespace
 	}
 	
 	constexpr auto Grey = FromRgb(Rgb<uint8_t>(0x80, 0x80, 0x80));
+	constexpr auto tinyLen = (1/32.0)*cm;
 }
 
 Window::Window() :
-	Window("Unnamed Window", Grey, nullptr)
+	Window(Grey, nullptr)
 {
 }
 
-Window::Window(utf8 title, Color accentColor, unique_ptr<Widget> innerWidget) :
+Window::Window(Color accentColor, unique_ptr<Widget> innerWidget) :
 	LinearContainer(DirectionSpec::NextLine)
 {
+	SetSpecifiedStylesheet(gWindowStylesheet);
+
 	SetSpecifiedStyle
 	(
 		StyleBlock
@@ -57,36 +91,32 @@ Window::Window(utf8 title, Color accentColor, unique_ptr<Widget> innerWidget) :
 			}
 		}
 	);
-	
-	{
-		auto titleLabel = make_unique<Label>("Window Title Label", title);
-		mTitleLabel = titleLabel.get();
-		mTitleSection = make_unique<Section>("Window Title Section", unique_ptr<Widget>(move(titleLabel)));
-	}
 
-	mTitleLabel->SetSpecifiedStyle
-	(
-		StyleBlock
-		{
-			BoxingStyleSpec
-			{
-				BoxThicknessSpec::Unspecified,											// Margin
-				LogicalBoxThickness { { 2*cm, 2*cm }, { 1*cm, 1*cm }, { 0*cm, 0*cm } },	// Padding
-			}
-		}
-	);
+	mTitleSection = make_unique<Section>("Window Title Section");
 
 	mTitleSection->SetSpecifiedStyle
 	(
 		StyleSpec
 		{
 			{ StyleTag::Accent },
-			StyleBlock { TextStyleSpec { 4*cm } }
+			StyleBlock
+			{
+				BoxingStyleSpec
+				{
+					BoxThickness { { tinyLen, tinyLen }, { tinyLen, tinyLen }, { tinyLen, 0*cm } },	// Margin
+					BoxThickness { 0*cm }															// Padding
+				},
+			}
 		}
 	);
 
-	AddWidgetUnowned(mTitleSection, 0, LinearContainer::AcrossSizeMode::Max);
+	AddWidgetUnowned(mTitleSection, 0, LinearContainer::AlongSizeMode::Preferred, LinearContainer::AcrossSizeMode::Max);
 	SetInnerWidget(move(innerWidget));
+}
+
+Section *Window::GetTitleSection()
+{
+	return mTitleSection.get();
 }
 
 void Window::SetInnerWidget(unique_ptr<Widget> innerWidget)
@@ -94,20 +124,5 @@ void Window::SetInnerWidget(unique_ptr<Widget> innerWidget)
 	mInnerWidget = move(innerWidget);
 
 	if (mInnerWidget)
-	{
-		// TODO: Have Window use internal Stylesheet instead of overwriting inner widget's Specified Style.
-		mInnerWidget->SetSpecifiedStyle
-		(
-			StyleBlock
-			{
-				BoxingStyleSpec
-				{
-					BoxThicknessSpec::Unspecified,													// Margin
-					LogicalBoxThickness { { 2*cm, 2*cm }, { 0*cm, 2*cm }, { (1/32.0)*cm, 0*cm } },	// Padding
-				}
-			}
-		);
-
 		AddWidgetUnowned(mInnerWidget, LinearContainer::AlongSizeMode::Max);
-	}
 }

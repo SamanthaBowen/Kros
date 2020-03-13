@@ -25,6 +25,7 @@ FilledContainer::FilledContainer() :
 FilledContainer::FilledContainer(utf8 name) :
 	Container(move(name))
 {
+	UpdateSizeConstraints();
 }
 
 FilledContainer::~FilledContainer()
@@ -96,6 +97,7 @@ namespace
 	{
 		switch (obj)
 		{
+			case FilledContainer::SizeMode::Preferred:
 			case FilledContainer::SizeMode::Maximized:
 			case FilledContainer::SizeMode::Manual:
 				return true;
@@ -130,6 +132,7 @@ void FilledContainer::HandleArrangementBoxChanged(Widget *widget, const Box &old
 
 void FilledContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangementSizeConstraints)
 {
+	UpdateSizeConstraints();
 	UpdateWidgetSize(widget);
 }
 
@@ -159,6 +162,7 @@ void FilledContainer::UpdateSizeConstraints()
 
 		switch (widgetSizeMode)
 		{
+			case SizeMode::Preferred:
 			case SizeMode::Maximized:
 			{
 				const auto &widgetMinSize = GetMinimumArrangementSize(widget);
@@ -200,6 +204,7 @@ void FilledContainer::UpdateWidgetRules(Widget *widget)
 
 	switch (GetWidgetSizeMode(widget))
 	{
+		case SizeMode::Preferred:
 		case SizeMode::Maximized:
 			SetWidgetProgrammerResizableDimensions(widget, false, false, false);
 			return;
@@ -215,6 +220,9 @@ void FilledContainer::UpdateWidgetSize(Widget *widget)
 {
 	switch (GetWidgetSizeMode(widget))
 	{
+		case SizeMode::Preferred:
+			SetArrangementSize(widget, GetPreferredArrangementSize(widget));
+			return;
 		case SizeMode::Maximized:
 			SetArrangementSize(widget, GetSize());
 			return;

@@ -234,7 +234,7 @@ void Widget::SetSizeConstraints(const SizeConstraints &sizeConstraints)
 	SizeConstraints oldSizeConstraints = exchange(mSizeConstraints, newSizeConstraints);
 	
 	//if (mDebugSizeBox)
-	//	mDebugSizeBox->SetSize(GetPreferredSize());
+	//	mDebugSizeBox->SetSize(GetMinimumSize());
 
 	// Update size.
 	if (mIsAutoSized && !GetContainer())

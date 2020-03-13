@@ -15,6 +15,8 @@ namespace Unicorn::Xr::Widgets
 		public Widget
 	{
 		public:
+			Section();
+			Section(Utils::Text::utf8 name);
 			Section(Widget *inner);
 			Section(std::shared_ptr<Widget> inner);
 			Section(std::unique_ptr<Widget> inner);
@@ -23,9 +25,13 @@ namespace Unicorn::Xr::Widgets
 			Section(Utils::Text::utf8 name, std::unique_ptr<Widget> inner);
 
 			virtual ~Section();
+
+			void SetInnerWidget(Widget *innerWidget);
+			void SetInnerWidget(std::shared_ptr<Widget> innerWidget);
+			void SetInnerWidget(std::unique_ptr<Widget> innerWidget);
 		protected:
-			Widget *mInnerWidget;
 			std::unique_ptr<Containers::FilledContainer> mContainer;
+			Widget *mInnerWidget;
 			std::unique_ptr<Xr::detail::Parts::Plane> mBack;
 			boost::signals2::scoped_connection mContainerSizeConstraintsChangedConnection;
 

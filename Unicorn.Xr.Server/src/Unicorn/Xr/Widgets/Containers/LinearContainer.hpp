@@ -31,14 +31,14 @@ namespace Unicorn::Xr::Widgets::Containers
 			enum class AcrossSizeMode
 			{
 				Preferred,
-				Max,
+				Max, // TODO: Rename to Maximize
 				Manual
 			};
 
 			enum class AlongSizeMode
 			{
 				Preferred,
-				Max,
+				Max, // TODO: Rename to Maximize
 				MaximizedManual,
 				Manual
 			};
@@ -67,6 +67,7 @@ namespace Unicorn::Xr::Widgets::Containers
 			Widget *AddWidget(Widget *widget, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
 			Widget *AddWidget(Widget *widget, AlongSizeMode alongSizeMode);
 			Widget *AddWidget(Widget *widget, AcrossSizeMode acrossSizeMode);
+			Widget *AddWidget(Widget *widget, size_t index, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
 			Widget *AddWidget(Widget *widget, size_t index, AcrossSizeMode acrossSizeMode);
 
 			Widget *AddWidget
@@ -244,6 +245,12 @@ namespace Unicorn::Xr::Widgets::Containers
 		return AddWidget(widget, AlongSizeMode::Preferred, acrossSizeMode);
 	}
 
+	inline Widget *LinearContainer::AddWidget(Widget *widget, size_t index, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode)
+	{
+		AddWidgetImpl(widget, index, alongSizeMode, acrossSizeMode);
+		return widget;
+	}
+
 	inline Widget *LinearContainer::AddWidget
 	(
 		Widget *widget,
@@ -251,8 +258,7 @@ namespace Unicorn::Xr::Widgets::Containers
 		AcrossSizeMode acrossSizeMode
 	)
 	{
-		AddWidgetImpl(widget, index, AlongSizeMode::Preferred, acrossSizeMode);
-		return widget;
+		return AddWidget(widget, index, AlongSizeMode::Preferred, acrossSizeMode);
 	}
 
 	inline Widget *LinearContainer::AddWidget

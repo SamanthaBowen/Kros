@@ -57,7 +57,8 @@
 
 #include "Unicorn/Sdk/Simulator/Mockups/BookPanel.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/EmailPanel.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/Window.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/ActivityWindow.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/MinimalWindow.hpp"
 
 #include "Unicorn/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
 
@@ -220,10 +221,15 @@ namespace
 	constexpr auto WebOrange		= FromRgb(Rgb<uint8_t>(0xFF, 0xA5, 0x00));
 	constexpr auto WebViolet		= FromRgb(Rgb<uint8_t>(0xEE, 0x82, 0xEE));
 	constexpr auto Grey				= FromRgb(Rgb<uint8_t>(0x80, 0x80, 0x80));
-	
-	shared_ptr<Widget> MakeSharedWindow(utf8 title, Color accent, unique_ptr<Widget> inner)
+
+	shared_ptr<ActivityWindow> MakeActivityWindow(utf8 title, Color accent, unique_ptr<Widget> inner)
 	{
-		return make_shared<Window>(move(title), accent, move(inner));
+		return make_shared<ActivityWindow>(move(title), accent, move(inner));
+	}
+
+	shared_ptr<MinimalWindow> MakeMinimalWindow(utf8 title, Color accent, unique_ptr<Widget> inner)
+	{
+		return make_shared<MinimalWindow>(move(title), accent, move(inner));
 	}
 }
 
@@ -396,13 +402,13 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 			scrollableContainer->SetWidget(move(label));
 		}
 		
-		auto scrollableContainerWindow = MakeSharedWindow("Scrollable Container Test", DogerBlue, move(scrollableContainer));
+		auto scrollableContainerWindow = MakeActivityWindow("Scrollable Container Test", DogerBlue, move(scrollableContainer));
 		
-		//superspace->AddWidget(scrollableContainerWindow, FreeformContainer::SizeMode::Manual);
-		//scrollableContainerWindow->SetPose(Pose(0.0*m, 0.0*m, -0.75*m));
+		superspace->AddWidget(scrollableContainerWindow, FreeformContainer::SizeMode::Manual);
+		scrollableContainerWindow->SetPose(Pose(0.0*m, 0.0*m, -0.75*m));
 
-		station->AddWidget(scrollableContainerWindow, FreeformContainer::SizeMode::Manual);
-		scrollableContainerWindow->SetPose(Pose(0.0*m, 0.0*m, 0.0*m));
+		//station->AddWidget(scrollableContainerWindow, FreeformContainer::SizeMode::Manual);
+		//scrollableContainerWindow->SetPose(Pose(0.0*m, 0.0*m, 0.0*m));
 
 		scrollableContainerWindow->SetSize(20*cm, 15*cm, 4*cm);
 		// TODO: When resizable along the Z-axis, have Frame piece to resize along Z become visible.
@@ -463,9 +469,9 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	shared_ptr<Widget> poseSign;
 
 	if (geoMeasurer)
-		poseSign = MakeSharedWindow("Geolocation", MediumSeaGreen, make_unique<GeolocationSign>(geoMeasurer));
+		poseSign = MakeMinimalWindow("Geolocation", MediumSeaGreen, make_unique<GeolocationSign>(geoMeasurer));
 	else
-		poseSign = MakeSharedWindow("Space Pose", MediumSeaGreen, make_unique<PoseSign>());
+		poseSign = MakeMinimalWindow("Space Pose", MediumSeaGreen, make_unique<PoseSign>());
 
 	//superspace->AddWidget(poseSign);
 	//poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(quarter_tau*(0.75)));
@@ -505,7 +511,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	}
 	*/
 
-	auto fpsSign = MakeSharedWindow("XR Performance", Grey, make_unique<FpsSign>(viewer));
+	auto fpsSign = MakeMinimalWindow("XR Performance", Grey, make_unique<FpsSign>(viewer));
 	//superspace->AddWidget(fpsSign);
 	//fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(quarter_tau/2));
 	station->AddWidget(fpsSign);

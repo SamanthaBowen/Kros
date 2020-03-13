@@ -14,7 +14,8 @@ using namespace Unicorn::Sdk::Simulator::Mockups::Orbiting;
 OrbitMount::OrbitMount(OrbitHandle *handle, vec<Length, 2> offset) :
 	MovableEntity("Orbit Mount"),
 	mHandle(handle),
-	mOffset(offset)
+	mOffset(offset),
+	mInner(nullptr)
 {
 	SetSpecifiedVisible(false);
 }

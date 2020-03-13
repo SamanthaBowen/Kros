@@ -15,6 +15,21 @@ using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 
+Section::Section() :
+	Section("Section")
+{
+}
+
+Section::Section(utf8 name) :
+	Widget(move(name)),
+	mContainer(AddChildUnowned(make_unique<FilledContainer>())),
+	mInnerWidget(nullptr),
+	mBack(AddChildUnowned(make_unique<Plane>(false))),
+	mContainerSizeConstraintsChangedConnection(mContainer->AddSizeConstraintsChangedHandler(bind(&Section::SetSizeConstraints, this, _2)))
+{
+	SetSizeConstraints(mContainer->GetSizeConstraints());
+}
+
 Section::Section(Widget *inner) :
 	Section("Section", inner)
 {
@@ -32,39 +47,72 @@ Section::Section(unique_ptr<Widget> inner) :
 
 Section::Section(utf8 name, Widget *inner) :
 	Widget(move(name)),
-	mInnerWidget(inner),
 	mContainer(AddChildUnowned(make_unique<FilledContainer>())),
+	mInnerWidget(nullptr),
 	mBack(AddChildUnowned(make_unique<Plane>(false))),
 	mContainerSizeConstraintsChangedConnection(mContainer->AddSizeConstraintsChangedHandler(bind(&Section::SetSizeConstraints, this, _2)))
 {
-	mContainer->AddWidget(inner);
+	SetInnerWidget(inner);
 	SetSizeConstraints(mContainer->GetSizeConstraints());
 }
 
 Section::Section(utf8 name, shared_ptr<Widget> inner) :
 	Widget(move(name)),
-	mInnerWidget(inner.get()),
 	mContainer(AddChildUnowned(make_unique<FilledContainer>())),
+	mInnerWidget(nullptr),
 	mBack(AddChildUnowned(make_unique<Plane>(false))),
 	mContainerSizeConstraintsChangedConnection(mContainer->AddSizeConstraintsChangedHandler(bind(&Section::SetSizeConstraints, this, _2)))
 {
-	mContainer->AddWidget(move(inner));
+	SetInnerWidget(move(inner));
 	SetSizeConstraints(mContainer->GetSizeConstraints());
 }
 
 Section::Section(utf8 name, unique_ptr<Widget> inner) :
 	Widget(move(name)),
-	mInnerWidget(inner.get()),
 	mContainer(AddChildUnowned(make_unique<FilledContainer>())),
+	mInnerWidget(nullptr),
 	mBack(AddChildUnowned(make_unique<Plane>(false))),
 	mContainerSizeConstraintsChangedConnection(mContainer->AddSizeConstraintsChangedHandler(bind(&Section::SetSizeConstraints, this, _2)))
 {
-	mContainer->AddWidget(move(inner));
+	SetInnerWidget(move(inner));
 	SetSizeConstraints(mContainer->GetSizeConstraints());
 }
 
 Section::~Section()
 {
+}
+
+void Section::SetInnerWidget(Widget *innerWidget)
+{
+	if (mInnerWidget)
+		mContainer->RemoveWidget(mInnerWidget);
+
+	mInnerWidget = innerWidget;
+
+	if (innerWidget)
+		mContainer->AddWidget(innerWidget);
+}
+
+void Section::SetInnerWidget(shared_ptr<Widget> innerWidget)
+{
+	if (mInnerWidget)
+		mContainer->RemoveWidget(mInnerWidget);
+
+	mInnerWidget = innerWidget.get();
+
+	if (innerWidget)
+		mContainer->AddWidget(move(innerWidget));
+}
+
+void Section::SetInnerWidget(unique_ptr<Widget> innerWidget)
+{
+	if (mInnerWidget)
+		mContainer->RemoveWidget(mInnerWidget);
+
+	mInnerWidget = innerWidget.get();
+
+	if (innerWidget)
+		mContainer->AddWidget(move(innerWidget));
 }
 
 void Section::HandleSizeChanged(const vec<Length, 3> &oldSize, const vec<Length, 3> &newSize)

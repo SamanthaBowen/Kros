@@ -17,6 +17,7 @@ namespace Unicorn::Xr::Widgets::Containers
 		public:
 			enum class SizeMode
 			{
+				Preferred,
 				Maximized,
 				Manual
 			};

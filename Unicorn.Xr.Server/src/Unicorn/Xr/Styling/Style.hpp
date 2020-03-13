@@ -22,12 +22,12 @@ namespace Unicorn::Xr::Styling
 		Style() = default;
 		Style(const ColorStyle &colors, const ModelStyle &model, const FlowStyle &flows, const BoxingStyle &boxing, const TextStyle &texts, const ButtonStyle &buttons);
 	};
-	
+
 	inline Style::Style(const ColorStyle &colors, const ModelStyle &model, const FlowStyle &flows, const BoxingStyle &boxing, const TextStyle &texts, const ButtonStyle &buttons) :
 		Colors(colors), Model(model), Flows(flows), Boxing(boxing), Texts(texts), Buttons(buttons)
 	{
 	}
-	
+
 	struct StyleBlock
 	{
 		ColorStyleSpec Colors;
@@ -54,6 +54,18 @@ namespace Unicorn::Xr::Styling
 			const ColorStyleSpec &colors,
 			const BoxingStyleSpec &boxing
 		);
+
+		StyleBlock
+		(
+			const ColorStyleSpec &colors,
+			const TextStyleSpec &texts
+		);
+		
+		StyleBlock
+		(
+			const BoxingStyleSpec &boxing,
+			const TextStyleSpec &texts
+		);
 		
 		StyleBlock
 		(
@@ -77,31 +89,31 @@ namespace Unicorn::Xr::Styling
 		StyleBlock Cascade(const StyleBlock &upper) const;
 		Style Compute(std::optional<std::reference_wrapper<const Style>> parent) const;
 	};
-	
+
 	inline StyleBlock::StyleBlock()
 	{
 	}
-	
+
 	inline StyleBlock::StyleBlock(const ColorStyleSpec &colors) :
 		Colors(colors)
 	{
 	}
-	
+
 	inline StyleBlock::StyleBlock(const ModelStyleSpec &model) :
 		Model(model)
 	{
 	}
-	
+
 	inline StyleBlock::StyleBlock(const BoxingStyleSpec &boxing) :
 		Boxing(boxing)
 	{
 	}
-	
+
 	inline StyleBlock::StyleBlock(const TextStyleSpec &texts) :
 		Texts(texts)
 	{
 	}
-	
+
 	inline StyleBlock::StyleBlock
 	(
 		const ColorStyleSpec &colors,
@@ -111,7 +123,7 @@ namespace Unicorn::Xr::Styling
 		Model(model)
 	{
 	}
-	
+
 	inline StyleBlock::StyleBlock
 	(
 		const ColorStyleSpec &colors,
@@ -121,7 +133,27 @@ namespace Unicorn::Xr::Styling
 		Boxing(boxing)
 	{
 	}
-	
+
+	inline StyleBlock::StyleBlock
+	(
+		const ColorStyleSpec &colors,
+		const TextStyleSpec &texts
+	) :
+		Colors(colors),
+		Texts(texts)
+	{
+	}
+
+	inline StyleBlock::StyleBlock
+	(
+		const BoxingStyleSpec &boxing,
+		const TextStyleSpec &texts
+	) :
+		Boxing(boxing),
+		Texts(texts)
+	{
+	}
+
 	inline StyleBlock::StyleBlock
 	(
 		const ColorStyleSpec &colors,
@@ -139,12 +171,12 @@ namespace Unicorn::Xr::Styling
 		Buttons(buttons)
 	{
 	}
-	
+
 	inline StyleBlock::operator Style() const
 	{
 		return Compute(std::nullopt);
 	}
-	
+
 	inline bool StyleBlock::GetIsDefault() const
 	{
 		return
@@ -155,7 +187,7 @@ namespace Unicorn::Xr::Styling
 			Texts.GetIsDefault() and
 			Buttons.GetIsDefault();
 	}
-	
+
 	inline bool StyleBlock::GetIsFullySpecified() const
 	{
 		return
@@ -166,7 +198,7 @@ namespace Unicorn::Xr::Styling
 			Texts.GetIsFullySpecified() and
 			Buttons.GetIsFullySpecified(Colors, Model);
 	}
-	
+
 	/* TODO: 
 	inline bool StyleBlock::operator ==(const StyleBlock &rhs) const
 	{
@@ -178,13 +210,13 @@ namespace Unicorn::Xr::Styling
 			(Texts == rhs.Texts) and
 			(Buttons == rhs.Buttons);
 	}
-	
+
 	inline bool StyleBlock::operator !=(const StyleBlock &rhs) const
 	{
 		return !(*this == rhs);
 	}
 	*/
-	
+
 	inline StyleBlock StyleBlock::Cascade(const StyleBlock &upper) const
 	{
 		return

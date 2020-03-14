@@ -35,7 +35,7 @@ ActivityWindow::ActivityWindow() :
 }
 
 ActivityWindow::ActivityWindow(utf8 title, Color accentColor, unique_ptr<Widget> innerWidget) :
-	Window(accentColor, move(innerWidget))
+	Window(title, accentColor, move(innerWidget))
 {
 	mTitleMainRow = make_unique<LinearContainer>("Title Main Row", DirectionSpec::Next);
 
@@ -43,10 +43,22 @@ ActivityWindow::ActivityWindow(utf8 title, Color accentColor, unique_ptr<Widget>
 	mBackButton->SetFaceWidget(make_unique<Label>("bbl", "<"));
 	mForwardButton = make_unique<ProcedureButton>("Forward Button");
 	mForwardButton->SetFaceWidget(make_unique<Label>("fbl", ">"));
-	mTitleLabel = make_unique<Label>("Window Title Label", move(title));
 	mCloseButton = make_unique<ProcedureButton>("Close Button");
 	mCloseButton->SetFaceWidget(make_unique<Label>("cbl", "X"));
 
+	mTitleLabel = make_unique<Label>("Window Title Label", move(title));
+	mTitleLabel->SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			BoxingStyleSpec
+			{
+				BoxThicknessSpec::Unspecified,											// Margin
+				LogicalBoxThickness { { 1*cm, 1*cm }, { 0*cm, 0*cm }, { 0*cm, 0*cm } },	// Padding
+			},
+		}
+	);
+	
 	mTitleMainRow->SetSpecifiedStyle
 	(
 		StyleBlock

@@ -228,13 +228,13 @@ namespace
 void Widget::SetSizeConstraints(const SizeConstraints &sizeConstraints)
 {
 	SizeConstraints newSizeConstraints = sizeConstraints;
-	
+
 	newSizeConstraints.Preferred = Clamp(newSizeConstraints.Preferred, newSizeConstraints.Minimum, newSizeConstraints.Maximum);
-	
+
 	SizeConstraints oldSizeConstraints = exchange(mSizeConstraints, newSizeConstraints);
-	
-	//if (mDebugSizeBox)
-	//	mDebugSizeBox->SetSize(GetMinimumSize());
+
+	if (mDebugSizeMinimumBox)
+		mDebugSizeMinimumBox->SetSize(GetMinimumSize());
 
 	// Update size.
 	if (mIsAutoSized && !GetContainer())
@@ -258,6 +258,9 @@ void Widget::SetSizeConstraints(const SizeConstraints &sizeConstraints)
 void Widget::SetMinimumSize(const vec<Length, 3> &minimumSize)
 {
 	const auto oldSizeMinimum = exchange(mSizeConstraints.Minimum, minimumSize);
+
+	if (mDebugSizeMinimumBox)
+		mDebugSizeMinimumBox->SetSize(GetMinimumSize());
 
 	// Update size.
 	if (!IsClamped(mSize, GetMinimumSize(), GetMaximumSize()))
@@ -293,8 +296,8 @@ void Widget::SetPreferredSize(const vec<Length, 3> &preferredSize)
 {
 	const auto oldSizePreferred = exchange(mSizeConstraints.Preferred, preferredSize);
 
-	//if (mDebugSizeBox)
-	//	mDebugSizeBox->SetSize(GetPreferredSize());
+	//if (mDebugSizePreferredBox)
+	//	mDebugSizePreferredBox->SetSize(GetPreferredSize());
 
 	UpdateAutoSize();
 
@@ -541,9 +544,9 @@ void Widget::HandlePushEnded(const shared_ptr<Push> &push)
 {
 }
 
-void Widget::SetIsDebugSizeBoxVisible(bool debugSizeBoxVisible)
+void Widget::SetDebugSizeBoxIsVisible(bool isVisible)
 {
-	if (debugSizeBoxVisible)
+	if (isVisible)
 	{
 		if (!mDebugSizeBox)
 		{
@@ -561,6 +564,30 @@ void Widget::SetIsDebugSizeBoxVisible(bool debugSizeBoxVisible)
 		{
 			RemoveChild(mDebugSizeBox);
 			mDebugSizeBox = nullptr;
+		}
+	}
+}
+
+void Widget::SetDebugMinimumSizeBoxIsVisible(bool isVisible)
+{
+	if (isVisible)
+	{
+		if (!mDebugSizeMinimumBox)
+		{
+			mDebugSizeMinimumBox = make_unique<WireCube>();
+			// TODO: Styling debug-sizebox-material property
+			mDebugSizeMinimumBox->SetMaterial(SolidColorMaterial(0.0, 1.0, 1.0));
+			mDebugSizeMinimumBox->SetSize(mSize);
+
+			AddChildUnowned(mDebugSizeMinimumBox);
+		}
+	}
+	else
+	{
+		if (mDebugSizeMinimumBox)
+		{
+			RemoveChild(mDebugSizeMinimumBox);
+			mDebugSizeMinimumBox = nullptr;
 		}
 	}
 }

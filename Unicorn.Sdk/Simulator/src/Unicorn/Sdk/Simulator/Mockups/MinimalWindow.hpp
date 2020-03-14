@@ -11,6 +11,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 	{
 		public:
 			MinimalWindow();
+			MinimalWindow(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor);
 			MinimalWindow(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor, std::unique_ptr<Widget> innerWidget);
 
 			Utils::Text::utf8 GetTitle() const;

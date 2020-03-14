@@ -418,13 +418,13 @@ void BasicTextFeature::UpdateSizeConstraints()
 	constexpr auto zeroLength = Length::from_value(0);
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 	const auto caretDepth = GetTheme()->GetCaretDepth();
-	
+
 	const auto &textStyle = GetEffectiveStyle().Texts;
-	
+
 	SizeConstraints sizeConstraints;
-	
+
 	sizeConstraints.Minimum = { zeroLength, zeroLength, caretDepth };
-	
+
 	sizeConstraints.Preferred =
 		{
 			// TODO: GlyphFont aware to do X(mFont->GetGlyphByCodepoint(U' ').Size)
@@ -439,7 +439,7 @@ void BasicTextFeature::UpdateSizeConstraints()
 		};
 	
 	sizeConstraints.Maximum = { infLength, infLength, caretDepth };
-	
+
 	SetSizeConstraints(sizeConstraints);
 }
 

@@ -148,7 +148,8 @@ namespace Unicorn::Xr
 				template <typename Func>
 				void RemoveUntargetedByGestureHandler(Func &&func) { mUntargetedByGesture.disconnect(func); }
 
-				void SetIsDebugSizeBoxVisible(bool debugSizeBoxVisible);
+				void SetDebugSizeBoxIsVisible(bool isVisible);
+				void SetDebugMinimumSizeBoxIsVisible(bool isVisible);
 			protected:
 				void SetSizeConstraints(const SizeConstraints &sizeConstraints);
 				void SetMinimumSize(const boost::qvm::vec<Geometry::Length, 3> &minimumSize);
@@ -232,6 +233,7 @@ namespace Unicorn::Xr
 				int mGrabCount;
 
 				std::unique_ptr<Xr::detail::Parts::WireCube> mDebugSizeBox;
+				std::unique_ptr<Xr::detail::Parts::WireCube> mDebugSizeMinimumBox;
 
 				using Entity::SetGestureBoundingBox;
 

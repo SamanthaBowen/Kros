@@ -63,12 +63,13 @@ namespace
 }
 
 Window::Window() :
-	Window(Grey, nullptr)
+	Window("Unnamed Window", Grey, nullptr)
 {
 }
 
-Window::Window(Color accentColor, unique_ptr<Widget> innerWidget) :
-	LinearContainer(DirectionSpec::NextLine)
+Window::Window(utf8 name, Color accentColor, unique_ptr<Widget> innerWidget) :
+	LinearContainer(move(name), DirectionSpec::NextLine),
+	mInnerWidget(nullptr)
 {
 	SetSpecifiedStylesheet(gWindowStylesheet);
 
@@ -119,10 +120,24 @@ Section *Window::GetTitleSection()
 	return mTitleSection.get();
 }
 
+void Window::SetInnerWidget(Widget *innerWidget)
+{
+	if (mInnerWidget)
+		RemoveWidget(mInnerWidget);
+
+	mInnerWidget = innerWidget;
+
+	if (innerWidget)
+		AddWidget(innerWidget, LinearContainer::AlongSizeMode::Max);
+}
+
 void Window::SetInnerWidget(unique_ptr<Widget> innerWidget)
 {
-	mInnerWidget = move(innerWidget);
-
 	if (mInnerWidget)
-		AddWidgetUnowned(mInnerWidget, LinearContainer::AlongSizeMode::Max);
+		RemoveWidget(mInnerWidget);
+
+	mInnerWidget = innerWidget.get();
+
+	if (innerWidget)
+		AddWidget(move(innerWidget), LinearContainer::AlongSizeMode::Max);
 }

@@ -57,7 +57,7 @@
 
 #include "Unicorn/Sdk/Simulator/Mockups/BookPanel.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/EmailPanel.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/ActivityWindow.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/Station.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/MinimalWindow.hpp"
 
 #include "Unicorn/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
@@ -222,11 +222,6 @@ namespace
 	constexpr auto WebViolet		= FromRgb(Rgb<uint8_t>(0xEE, 0x82, 0xEE));
 	constexpr auto Grey				= FromRgb(Rgb<uint8_t>(0x80, 0x80, 0x80));
 
-	shared_ptr<ActivityWindow> MakeActivityWindow(utf8 title, Color accent, unique_ptr<Widget> inner)
-	{
-		return make_shared<ActivityWindow>(move(title), accent, move(inner));
-	}
-
 	shared_ptr<MinimalWindow> MakeMinimalWindow(utf8 title, Color accent, unique_ptr<Widget> inner)
 	{
 		return make_shared<MinimalWindow>(move(title), accent, move(inner));
@@ -263,10 +258,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		AddChild(move(orbitAnchor));
 	}
 
-	auto station = make_shared<FreeformContainer>();
-	station->SetSize(inf*m, inf*m, inf*m);
-	station->SetAllowUserArrangement(false);
-	orbit->SetMountedEntity(station);
+	orbit->SetMountedEntity(make_unique<Station>());
 
 	//auto welcomeSign = yield_shared(new WelcomeSign());
 	//superspace->AddWidget(welcomeSign);
@@ -285,134 +277,6 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		);
 	}
 	*/
-
-	/*
-	utf8 text =
-		"0123456789ABCDEF" "\n"
-		"1              E" "\n"
-		"2 +----------+ D" "\n"
-		"3 | MUSIC 07 | C" "\n"
-		"4 | -------- | B" "\n"
-		"5 | 0 Do 000 | A" "\n"
-		"6 | 1 Re 001 | 9" "\n"
-		"7 | 2 Me 010 | 8" "\n"
-		"8 | 3 Fa 011 | 7" "\n"
-		"9 | 4 So 100 | 6" "\n"
-		"A | 5 La 101 | 5" "\n"
-		"B | 6 Te 110 | 4" "\n"
-		"C | 7 Xx 111 | 3" "\n"
-		"D +----------+ 2" "\n"
-		"E              1" "\n"
-		"FEDCBA9876543210";
-	*/
-
-	/*
-	utf8 text =
-		"  # Interesting Unimportant Text #   " "\n"
-		"" "\n"
-		"    This text is very unimportant but" "\n"
-		"interesting. It's so interesting, in " "\n"
-		"fact, that you should pretend that   " "\n"
-		"it's very important. So important,   " "\n"
-		"that you would take the time to read " "\n"
-		"it when you should be doing thing    " "\n"
-		"that are actually important.         " "\n"
-		"    I briefly considered using a     " "\n"
-		"Lorem Ipsum generator. But actual    " "\n"
-		"English text gives a better idea of  " "\n"
-		"how things will be displayed, but I  " "\n"
-		"think you've got the idea at this    " "\n"
-		"point.                               " "\n"
-		"" "\n"
-		"    \"In publishing and graphic       " "\n"
-		"design, lorem ipsum is a placeholder " "\n"
-		"text used to demonstrate the visual  " "\n"
-		"form of a document without relying on" "\n"
-		"meaningful content (also called      " "\n"
-		"greeking).\" - Wikipedia              " "\n"
-		"    This text is very unimportant but" "\n"
-		"interesting. It's so interesting, in " "\n"
-		"fact, that you should pretend that   " "\n"
-		"it's very important. So important,   " "\n"
-		"that you would take the time to read " "\n"
-		"it when you should be doing thing    " "\n"
-		"that are actually important.         ";
-	*/
-
-	utf8 text =
-		"# Welcome to Unicorn SDK Simulator #" "\n"
-		"" "\n"
-		"## Credits ##" "\n"
-		"" "\n"
-		"The Milky Way panorama" "\n"
-		"  ESO/S. Brunier" "\n"
-		"" "\n"
-		"# Interesting Unimportant Text #" "\n"
-		"" "\n"
-		"    This text is very unimportant but" "\n"
-		"interesting. It's so interesting, in " "\n"
-		"fact, that you should pretend that   " "\n"
-		"it's very important. So important,   " "\n"
-		"that you would take the time to read " "\n"
-		"it when you should be doing thing    " "\n"
-		"that are actually important.         " "\n"
-		"    I briefly considered using a     " "\n"
-		"Lorem Ipsum generator. But actual    " "\n"
-		"English text gives a better idea of  " "\n"
-		"how things will be displayed, but I  " "\n"
-		"think you've got the idea at this    " "\n"
-		"point.                               " "\n"
-		"" "\n"
-		"    \"In publishing and graphic       " "\n"
-		"design, lorem ipsum is a placeholder " "\n"
-		"text used to demonstrate the visual  " "\n"
-		"form of a document without relying on" "\n"
-		"meaningful content (also called      " "\n"
-		"greeking).\" - Wikipedia              " "\n"
-		"    This text is very unimportant but" "\n"
-		"interesting. It's so interesting, in " "\n"
-		"fact, that you should pretend that   " "\n"
-		"it's very important. So important,   " "\n"
-		"that you would take the time to read " "\n"
-		"it when you should be doing thing    " "\n"
-		"that are actually important.         ";
-
-	{
-		auto scrollableContainer = make_unique<ScrollableContainer>();
-		scrollableContainer->SetSecondaryScrollBarVisibility(ScrollableContainer::ScrollBarVisibility::Always);
-		//scrollableContainer->SetTertiaryScrollBarVisibility(ScrollableContainer::ScrollBarVisibility::Never);
-		
-		//auto textStack = make_shared<LinearContainer>(DirectionSpec::Back);
-		/*
-		textStack->AddWidget(make_shared<Label>("l0", text));
-		textStack->AddWidget(make_shared<Label>("l1", text));
-		textStack->AddWidget(make_shared<Label>("l2", text));
-		textStack->AddWidget(make_shared<Label>("l3", text));
-		textStack->AddWidget(make_shared<Label>("l4", text));
-		textStack->AddWidget(make_shared<Label>("l5", text));
-		textStack->AddWidget(make_shared<Label>("l6", text));
-		textStack->AddWidget(make_shared<Label>("l7", text));
-		scrollableContainer->SetWidget(textStack);
-		*/
-		
-		{
-			auto label = make_unique<Label>("l", move(text));
-			label->SetAlignment(Xr::Layout::Alignment::TextStartCenter);
-			
-			scrollableContainer->SetWidget(move(label));
-		}
-		
-		auto scrollableContainerWindow = MakeActivityWindow("Scrollable Container Test", DogerBlue, move(scrollableContainer));
-		
-		superspace->AddWidget(scrollableContainerWindow, FreeformContainer::SizeMode::Manual);
-		scrollableContainerWindow->SetPose(Pose(0.0*m, 0.0*m, -0.75*m));
-
-		//station->AddWidget(scrollableContainerWindow, FreeformContainer::SizeMode::Manual);
-		//scrollableContainerWindow->SetPose(Pose(0.0*m, 0.0*m, 0.0*m));
-
-		scrollableContainerWindow->SetSize(20*cm, 15*cm, 4*cm);
-		// TODO: When resizable along the Z-axis, have Frame piece to resize along Z become visible.
-	}
 
 	/*
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();
@@ -473,10 +337,8 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	else
 		poseSign = MakeMinimalWindow("Space Pose", MediumSeaGreen, make_unique<PoseSign>());
 
-	//superspace->AddWidget(poseSign);
-	//poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(quarter_tau*(0.75)));
-	station->AddWidget(poseSign);
-	poseSign->SetPose({ -0.4*m, 0*m, 0.25*m }, roty_quat(quarter_tau*(0.75)));
+	superspace->AddWidget(poseSign);
+	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(quarter_tau*(0.75)));
 
 	/*
 	auto picture = make_shared<Graphics::detail::OpencvPicture>("data/Unicorn-Minimap-Test.png", 38.0/cm);
@@ -512,10 +374,10 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	*/
 
 	auto fpsSign = MakeMinimalWindow("XR Performance", Grey, make_unique<FpsSign>(viewer));
-	//superspace->AddWidget(fpsSign);
-	//fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(quarter_tau/2));
-	station->AddWidget(fpsSign);
-	fpsSign->SetPose({ 0.0*m, 0.25*m, 0.05*m }, rotx_quat(quarter_tau/2));
+	superspace->AddWidget(fpsSign);
+	fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(quarter_tau/2));
+	//station->AddWidget(fpsSign);
+	//fpsSign->SetPose({ 0.0*m, 0.25*m, 0.05*m }, rotx_quat(quarter_tau/2));
 
 	/*
 	auto testWidget = AddChild(make_shared<TestWidget>());

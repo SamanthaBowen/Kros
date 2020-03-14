@@ -30,12 +30,17 @@ namespace
 }
 
 MinimalWindow::MinimalWindow() :
-	MinimalWindow("Unnamed Minimal Window", Grey, nullptr)
+	MinimalWindow("Unnamed Minimal Window", Grey)
+{
+}
+
+MinimalWindow::MinimalWindow(utf8 title, Color accentColor) :
+	MinimalWindow(move(title), accentColor, nullptr)
 {
 }
 
 MinimalWindow::MinimalWindow(utf8 title, Color accentColor, unique_ptr<Widget> innerWidget) :
-	Window(accentColor, move(innerWidget)),
+	Window(title, accentColor, move(innerWidget)),
 	mTitle(move(title))
 {
 	mTitleLabel = make_unique<Label>("Window Title Label", mTitle);

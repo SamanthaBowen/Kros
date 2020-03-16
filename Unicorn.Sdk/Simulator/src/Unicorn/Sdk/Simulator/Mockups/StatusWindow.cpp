@@ -25,7 +25,7 @@ namespace
 }
 
 StatusWindow::StatusWindow() :
-	MinimalWindow("Unnamed Minimal Window", Grey),
+	MinimalWindow("Status Window", Grey),
 	mStatusesContainer(make_unique<LinearContainer>(DirectionSpec::NextLine)),
 	mTimeofdayLabel(make_unique<Label>("Time of Day Label")),
 	mDateLabel(make_unique<Label>("Date Label"))

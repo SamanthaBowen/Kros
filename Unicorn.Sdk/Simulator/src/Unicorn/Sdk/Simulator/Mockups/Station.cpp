@@ -13,6 +13,7 @@ using namespace std;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::Containers;
@@ -42,9 +43,13 @@ namespace
 Station::Station() :
 	Entity("Station"),
 	mActivityWindowsContainer(AddChildUnowned(make_unique<LinearContainer>("Activity Windows Container", DirectionSpec::Next))),
-	mStatusWindow(AddChildUnowned(make_unique<StatusWindow>()))
+	mMiscWindowsContainer(AddChildUnowned(make_unique<FreeformContainer>("Misc Windows Container"))),
+	mStatusWindow(mMiscWindowsContainer->AddWidgetUnowned(make_unique<StatusWindow>()))
 {
+	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
+
 	mActivityWindowsContainer->SetPose(0*m, 0*m, 0*m);
+	mMiscWindowsContainer->SetSize(infLength, infLength, infLength);
 	mStatusWindow->SetPose({ 0.4*m, 0*m, 0*m }, roty_quat(-quarter_tau*(0.75)));
 
 	{

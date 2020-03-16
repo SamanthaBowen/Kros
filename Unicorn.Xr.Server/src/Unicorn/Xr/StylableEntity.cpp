@@ -62,15 +62,15 @@ void StylableEntity::OnEffectiveStyleChanged()
 	if (!mStyleEffectiveOldCache)
 		throw logic_error("Internal Unicorn Error: Unicorn.Xr's fragile implementation of the EffectiveStyleChanged event doesn't support Style changes occuring during a EffectiveStyleChanged event.");
 	*/
-	
+
 	const auto oldStylePtr = pointer_or_default_value(this, exchange(mStyleEffectiveOldCache, nullptr));
-	
+
 	const Styling::Style &oldStyle = *oldStylePtr;
 	const Styling::Style &newStyle = GetEffectiveStyle();
-	
+
 	HandleEffectiveStyleChanged(oldStyle, newStyle);
 	mStyleEffectiveChanged(oldStyle, newStyle);
-	
+
 	Entity::OnEffectiveStyleChanged();
 }
 

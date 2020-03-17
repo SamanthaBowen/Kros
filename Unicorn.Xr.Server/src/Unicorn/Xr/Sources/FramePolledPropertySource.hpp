@@ -24,6 +24,14 @@ namespace Unicorn::Xr::Sources
 			std::function<void(const T &value)> mSet;
 			typename Source<T>::ValueChangedEvent mValueChanged;
 		public:
+			template <typename TGet>
+			FramePolledPropertySource(TGet &&get) :
+				mGet(get),
+				mSet(nullptr)
+			{
+				detail::MasterOgreFrameListener::Instance.AddListener(this);
+			}
+
 			template <typename TGet, typename TSet>
 			FramePolledPropertySource(TGet &&get, TSet &&set) :
 				mGet(get),

@@ -4,6 +4,8 @@
 #include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
 #include <Unicorn/Xr/Widgets/Features/Label.hpp>
 #include <Unicorn/Xr/Widgets/Features/ProcedureButton.hpp>
+
+#include "ActivityIntentBar.hpp"
 #include "Window.hpp"
 
 namespace Unicorn::Sdk::Simulator::Mockups
@@ -18,11 +20,13 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			Utils::Text::utf8 GetTitle() const;
 			void SetTitle(Utils::Text::utf8 title);
 		private:
+			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleContainer;
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleMainRow;
 			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mBackButton;
 			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mForwardButton;
 			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mCloseButton;
 			std::unique_ptr<Xr::Widgets::Features::Label> mTitleLabel;
+			std::unique_ptr<ActivityIntentBar> mIntentBar;
 	};
 }
 

@@ -37,6 +37,7 @@ ActivityWindow::ActivityWindow() :
 ActivityWindow::ActivityWindow(utf8 title, Color accentColor, unique_ptr<Widget> innerWidget) :
 	Window(title, accentColor, move(innerWidget))
 {
+	mTitleContainer = make_unique<LinearContainer>("Title Container", DirectionSpec::NextLine);
 	mTitleMainRow = make_unique<LinearContainer>("Title Main Row", DirectionSpec::Next);
 
 	mBackButton = make_unique<ProcedureButton>("Back Button");
@@ -58,7 +59,7 @@ ActivityWindow::ActivityWindow(utf8 title, Color accentColor, unique_ptr<Widget>
 			},
 		}
 	);
-	
+
 	mTitleMainRow->SetSpecifiedStyle
 	(
 		StyleBlock
@@ -77,7 +78,12 @@ ActivityWindow::ActivityWindow(utf8 title, Color accentColor, unique_ptr<Widget>
 	mTitleMainRow->AddWidget(mTitleLabel.get(), LinearContainer::AlongSizeMode::Max);
 	mTitleMainRow->AddWidget(mCloseButton.get());
 
-	GetTitleSection()->SetInnerWidget(mTitleMainRow.get());
+	mIntentBar = make_unique<ActivityIntentBar>();
+	mIntentBar->SetValue(ActivityIntent({ "Mockups", "Scrollable Test" }));
+
+	mTitleContainer->AddWidget(mTitleMainRow.get());
+	mTitleContainer->AddWidget(mIntentBar.get());
+	GetTitleSection()->SetInnerWidget(mTitleContainer.get());
 }
 
 utf8 ActivityWindow::GetTitle() const

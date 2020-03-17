@@ -1,0 +1,37 @@
+#ifndef Unicorn_Sdk_Simulator_Mockups_ActivityIntent_hpp
+#define Unicorn_Sdk_Simulator_Mockups_ActivityIntent_hpp
+
+#include <vector>
+#include <Unicorn/Utils/Text/utf.hpp>
+
+namespace Unicorn::Sdk::Simulator::Mockups
+{
+	class ActivityIntent
+	{
+		public:
+			ActivityIntent();
+			ActivityIntent(std::vector<Utils::Text::utf8> resource);
+
+			const std::vector<Utils::Text::utf8> &GetResource() const;
+			void SetResource(std::vector<Utils::Text::utf8> resource);
+		private:
+			std::vector<Utils::Text::utf8> mResource;
+	};
+
+	inline ActivityIntent::ActivityIntent(std::vector<Utils::Text::utf8> resource) :
+		mResource(move(resource))
+	{
+	}
+
+	inline const std::vector<Utils::Text::utf8> &ActivityIntent::GetResource() const
+	{
+		return mResource;
+	}
+
+	inline void ActivityIntent::SetResource(std::vector<Utils::Text::utf8> resource)
+	{
+		mResource = std::move(resource);
+	}
+}
+
+#endif

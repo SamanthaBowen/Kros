@@ -95,3 +95,39 @@ void ActivityWindow::SetTitle(utf8 title)
 {
 	mTitleLabel->SetValue(move(title));
 }
+
+void ActivityWindow::SetActivity(unique_ptr<Activity> activity)
+{
+	mTitleChangedConnection.disconnect();
+	mColorChangedConnection.disconnect();
+	mIntentChangedConnection.disconnect();
+
+	mActivity = move(activity);
+
+	mTitleChangedConnection =
+		mActivity->AddTitleChangedHandler
+		(
+			[this](auto &&oldTitle, auto &&newTitle)
+			{
+				mTitleLabel->SetValue(newTitle);
+			}
+		);
+
+	mColorChangedConnection =
+		mActivity->AddAccentColorChangedHandler
+		(
+			[this](auto &&oldColor, auto &&newColor)
+			{
+				SetAccentColor(newColor);
+			}
+		);
+
+	mIntentChangedConnection =
+		mActivity->AddIntentChangedHandler
+		(
+			[this](auto &&oldIntent, auto &&newIntent)
+			{
+				mIntentBar->SetValue(newIntent);
+			}
+		);
+}

@@ -15,7 +15,6 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			Window();
 			Window(Utils::Text::utf8 name, Aux::Graphics::Colors::Color accentColor, std::unique_ptr<Widget> innerWidget);
 
-			Aux::Graphics::Colors::Color GetAccentColor() const;
 			void SetAccentColor(Aux::Graphics::Colors::Color accentColor);
 
 			void SetInnerWidget(Widget *innerWidget);

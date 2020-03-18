@@ -72,26 +72,7 @@ Window::Window(utf8 name, Color accentColor, unique_ptr<Widget> innerWidget) :
 	mInnerWidget(nullptr)
 {
 	SetSpecifiedStylesheet(gWindowStylesheet);
-
-	SetSpecifiedStyle
-	(
-		StyleBlock
-		{
-			ColorStyleSpec
-			{
-				ColoraSpec::Unspecified,	// Foreground
-				ColoraSpec::Unspecified,	// Background
-				Colora(accentColor)			// Accent
-			},
-			BoxingStyleSpec
-			{
-				BoxThicknessSpec::Unspecified,
-				Styling::BoxThickness(0*cm),
-				MaterialSpec::Unspecified,
-				true
-			}
-		}
-	);
+	SetAccentColor(accentColor);
 
 	mTitleSection = make_unique<Section>("Window Title Section");
 
@@ -118,6 +99,29 @@ Window::Window(utf8 name, Color accentColor, unique_ptr<Widget> innerWidget) :
 Section *Window::GetTitleSection()
 {
 	return mTitleSection.get();
+}
+
+void Window::SetAccentColor(Color accentColor)
+{
+	SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			ColorStyleSpec
+			{
+				ColoraSpec::Unspecified,	// Foreground
+				ColoraSpec::Unspecified,	// Background
+				Colora(accentColor)			// Accent
+			},
+			BoxingStyleSpec
+			{
+				BoxThicknessSpec::Unspecified,
+				Styling::BoxThickness(0*cm),
+				MaterialSpec::Unspecified,
+				true
+			}
+		}
+	);
 }
 
 void Window::SetInnerWidget(Widget *innerWidget)

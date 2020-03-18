@@ -8,6 +8,7 @@
 #include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
 #include <Unicorn/Xr/Widgets/Features/Label.hpp>
 #include <Unicorn/Xr/Widgets/Containers/ScrollableContainer.hpp>
+#include "EmailPanel.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -38,6 +39,7 @@ namespace
 	}
 
 	constexpr auto DogerBlue		= FromRgb(Rgb<uint8_t>(0x1E, 0x90, 0xFF));
+	constexpr auto Tomato			= FromRgb(Rgb<uint8_t>(0xFF, 0x63, 0x47));
 }
 
 Station::Station() :
@@ -48,6 +50,7 @@ Station::Station() :
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
+	mActivityWindowsContainer->SetAllowUserArrangement(true);
 	mActivityWindowsContainer->SetPose(0*m, 0*m, 0*m);
 	mMiscWindowsContainer->SetSize(infLength, infLength, infLength);
 	mStatusWindow->SetPose({ 0.4*m, 0*m, 0*m }, roty_quat(-quarter_tau*(0.75)));
@@ -115,7 +118,11 @@ Station::Station() :
 			scrollableContainer->SetWidget(move(label));
 		}
 
-		mActivityWindowsContainer->AddWidget(make_unique<ActivityWindow>("Welcome", DogerBlue, move(scrollableContainer)));
+		auto welcomeActivity = make_unique<Activity>("Welcome", DogerBlue, ActivityIntent({ "Mockups", "Welcome" }), move(scrollableContainer));
+		mActivityWindowsContainer->AddWidget(make_unique<ActivityWindow>(move(welcomeActivity)));
+
+		auto emailActivity = make_unique<Activity>("New Email Draft", Tomato, ActivityIntent({ "Mockups", "New", "Email Draft" }), make_unique<EmailPanel>());
+		mActivityWindowsContainer->AddWidget(make_unique<ActivityWindow>(move(emailActivity)));
 	}
 }
 

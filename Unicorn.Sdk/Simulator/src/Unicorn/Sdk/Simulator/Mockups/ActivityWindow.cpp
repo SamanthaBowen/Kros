@@ -30,12 +30,7 @@ namespace
 }
 
 ActivityWindow::ActivityWindow() :
-	ActivityWindow("Unnamed Activity Window", Grey, nullptr)
-{
-}
-
-ActivityWindow::ActivityWindow(utf8 title, Color accentColor, unique_ptr<Widget> innerWidget) :
-	Window(title, accentColor, move(innerWidget))
+	Window("Activity Window", Grey, nullptr)
 {
 	mTitleContainer = make_unique<LinearContainer>("Title Container", DirectionSpec::NextLine);
 	mTitleMainRow = make_unique<LinearContainer>("Title Main Row", DirectionSpec::Next);
@@ -47,7 +42,7 @@ ActivityWindow::ActivityWindow(utf8 title, Color accentColor, unique_ptr<Widget>
 	mCloseButton = make_unique<ProcedureButton>("Close Button");
 	mCloseButton->SetFaceWidget(make_unique<Label>("cbl", "X"));
 
-	mTitleLabel = make_unique<Label>("Window Title Label", move(title));
+	mTitleLabel = make_unique<Label>("Window Title Label", "");
 	mTitleLabel->SetSpecifiedStyle
 	(
 		StyleBlock
@@ -86,14 +81,15 @@ ActivityWindow::ActivityWindow(utf8 title, Color accentColor, unique_ptr<Widget>
 	GetTitleSection()->SetInnerWidget(mTitleContainer.get());
 }
 
+ActivityWindow::ActivityWindow(unique_ptr<Activity> activity) :
+	ActivityWindow()
+{
+	SetActivity(move(activity));
+}
+
 utf8 ActivityWindow::GetTitle() const
 {
 	return mTitleLabel->GetValue();
-}
-
-void ActivityWindow::SetTitle(utf8 title)
-{
-	mTitleLabel->SetValue(move(title));
 }
 
 void ActivityWindow::SetActivity(unique_ptr<Activity> activity)
@@ -104,30 +100,43 @@ void ActivityWindow::SetActivity(unique_ptr<Activity> activity)
 
 	mActivity = move(activity);
 
-	mTitleChangedConnection =
-		mActivity->AddTitleChangedHandler
-		(
-			[this](auto &&oldTitle, auto &&newTitle)
-			{
-				mTitleLabel->SetValue(newTitle);
-			}
-		);
+	if (mActivity)
+	{
+		mTitleChangedConnection =
+			mActivity->AddTitleChangedHandler
+			(
+				[this](auto &&oldTitle, auto &&newTitle)
+				{
+					mTitleLabel->SetValue(newTitle);
+				}
+			);
+		mTitleLabel->SetValue(mActivity->GetTitle());
 
-	mColorChangedConnection =
-		mActivity->AddAccentColorChangedHandler
-		(
-			[this](auto &&oldColor, auto &&newColor)
-			{
-				SetAccentColor(newColor);
-			}
-		);
+		mColorChangedConnection =
+			mActivity->AddAccentColorChangedHandler
+			(
+				[this](auto &&oldColor, auto &&newColor)
+				{
+					SetAccentColor(newColor);
+				}
+			);
+		SetAccentColor(mActivity->GetAccentColor());
 
-	mIntentChangedConnection =
-		mActivity->AddIntentChangedHandler
-		(
-			[this](auto &&oldIntent, auto &&newIntent)
-			{
-				mIntentBar->SetValue(newIntent);
-			}
-		);
+		mIntentChangedConnection =
+			mActivity->AddIntentChangedHandler
+			(
+				[this](auto &&oldIntent, auto &&newIntent)
+				{
+					mIntentBar->SetValue(newIntent);
+				}
+			);
+		mIntentBar->SetValue(mActivity->GetIntent());
+
+		SetInnerWidget(mActivity->GetWidget());
+	}
+	else
+	{
+		mTitleLabel->SetValue("null activity");
+		SetInnerWidget(nullptr);
+	}
 }

@@ -17,6 +17,9 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			Utils::Text::utf8 GetTitle() const;
 			void SetTitle(Utils::Text::utf8 title);
 			void SetTitleIsVisible(bool titleIsVisible);
+
+			using Window::SetAccentColor;
+			using Window::SetInnerWidget;
 		private:
 			std::unique_ptr<Xr::Widgets::Features::Label> mTitleLabel;
 

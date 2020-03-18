@@ -16,10 +16,9 @@ namespace Unicorn::Sdk::Simulator::Mockups
 	{
 		public:
 			ActivityWindow();
-			ActivityWindow(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor, std::unique_ptr<Widget> innerWidget);
+			ActivityWindow(std::unique_ptr<Activity> activity);
 
 			Utils::Text::utf8 GetTitle() const;
-			void SetTitle(Utils::Text::utf8 title);
 
 			void SetActivity(std::unique_ptr<Activity> activity);
 		private:

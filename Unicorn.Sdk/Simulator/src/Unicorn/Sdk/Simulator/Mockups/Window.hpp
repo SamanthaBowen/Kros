@@ -14,13 +14,12 @@ namespace Unicorn::Sdk::Simulator::Mockups
 		public:
 			Window();
 			Window(Utils::Text::utf8 name, Aux::Graphics::Colors::Color accentColor, std::unique_ptr<Widget> innerWidget);
-
-			void SetAccentColor(Aux::Graphics::Colors::Color accentColor);
-
-			void SetInnerWidget(Widget *innerWidget);
-			void SetInnerWidget(std::unique_ptr<Widget> innerWidget);
 		protected:
 			Xr::Widgets::Section *GetTitleSection();
+
+			void SetAccentColor(Aux::Graphics::Colors::Color accentColor);
+			void SetInnerWidget(Widget *innerWidget);
+			void SetInnerWidget(std::unique_ptr<Widget> innerWidget);
 		private:
 			std::unique_ptr<Xr::Widgets::Section> mTitleSection;
 			Xr::Widgets::Widget *mInnerWidget;

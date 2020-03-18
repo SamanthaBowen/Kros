@@ -32,6 +32,14 @@ Activity::Activity(unique_ptr<Widget> widget) :
 {
 }
 
+Activity::Activity(utf8 title, Color accentColor, ActivityIntent intent, unique_ptr<Widget> widget) :
+	mTitle(move(title)),
+	mColor(accentColor),
+	mIntent(move(intent)),
+	mWidget(move(widget))
+{
+}
+
 utf8 Activity::GetTitle() const
 {
 	return mTitle;

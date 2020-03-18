@@ -52,6 +52,14 @@ void ActivityIntentBar::HandleValueChanged(const optional<ActivityIntent> &oldVa
 
 			if (segmentWidget)
 				segmentsContainer->RemoveWidget(segmentWidget);
+
+			if (i - 1 < mPathSeparatorsBySegmentIndex.size())
+			{
+				const auto separator = mPathSeparatorsBySegmentIndex[i - 1];
+
+				if (separator)
+					segmentsContainer->RemoveWidget(separator);
+			}
 		}
 
 		mPathSegmentWidgetsBySegmentIndex.erase(mPathSegmentWidgetsBySegmentIndex.begin() + firstChangeIndex, mPathSegmentWidgetsBySegmentIndex.end());

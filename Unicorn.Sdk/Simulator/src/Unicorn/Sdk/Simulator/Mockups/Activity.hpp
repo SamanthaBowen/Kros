@@ -10,6 +10,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 	{
 		public:
 			Activity(std::unique_ptr<Xr::Widgets::Widget> widget);
+			Activity(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor, ActivityIntent intent, std::unique_ptr<Xr::Widgets::Widget> widget);
 
 			Utils::Text::utf8 GetTitle() const;
 			void SetTitle(Utils::Text::utf8 title);

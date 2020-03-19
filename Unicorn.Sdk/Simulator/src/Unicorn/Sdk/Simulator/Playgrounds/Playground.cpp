@@ -9,8 +9,6 @@
 #include <Unicorn/Utils/Text/utf.hpp>
 #include <Unicorn/Aux/Geolocation/Measurer.hpp>
 #include <Unicorn/Aux/Geolocation/Wgs.hpp>
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
-#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
 
 #include <Unicorn/Xr/SpatialAnchor.hpp>
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
@@ -51,6 +49,8 @@
 #include <Unicorn/Xr/Widgets/Features/ToggleButton.hpp>
 
 #include <Unicorn/Xr/Tests/TestEntity.hpp>
+
+#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
 
 #include "Unicorn/Sdk/Simulator/Viewers/DesktopViewer.hpp"
 #include "Unicorn/Sdk/Simulator/Viewers/OpenvrViewer.hpp"
@@ -108,6 +108,7 @@ using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::Mockups;
 using namespace Unicorn::Sdk::Simulator::Mockups::Orbiting;
 using namespace Unicorn::Sdk::Simulator::Playgrounds;
+using namespace Unicorn::Sdk::Simulator::Reference;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
 using GeoOrientation = Unicorn::Aux::Geolocation::Orientation;
@@ -204,23 +205,6 @@ namespace
 
 		earth->AddLandmark(make_shared<Navigator::TurnArrow>(), midStatus.OffsetBy(offset));
 	}
-	
-	constexpr Color FromRgb(Rgb<float> relative)
-	{
-		return
-			{
-				relative.R,
-				relative.G,
-				relative.B
-			};
-	}
-	
-	constexpr auto DogerBlue		= FromRgb(Rgb<uint8_t>(0x1E, 0x90, 0xFF));
-	constexpr auto MediumSeaGreen	= FromRgb(Rgb<uint8_t>(0x3C, 0xB3, 0x71));
-	constexpr auto Tomato			= FromRgb(Rgb<uint8_t>(0xFF, 0x63, 0x47));
-	constexpr auto WebOrange		= FromRgb(Rgb<uint8_t>(0xFF, 0xA5, 0x00));
-	constexpr auto WebViolet		= FromRgb(Rgb<uint8_t>(0xEE, 0x82, 0xEE));
-	constexpr auto Grey				= FromRgb(Rgb<uint8_t>(0x80, 0x80, 0x80));
 
 	shared_ptr<MinimalWindow> MakeMinimalWindow(utf8 title, Color accent, unique_ptr<Widget> inner)
 	{

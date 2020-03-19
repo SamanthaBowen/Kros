@@ -1,7 +1,8 @@
 #include "ActivityWindow.hpp"
 
-#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
+
+#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
 using namespace Unicorn::Utils::Text;
@@ -13,21 +14,7 @@ using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
 
 using namespace Unicorn::Sdk::Simulator::Mockups;
-
-namespace
-{
-	constexpr Color FromRgb(Rgb<float> relative)
-	{
-		return
-			{
-				relative.R,
-				relative.G,
-				relative.B
-			};
-	}
-
-	constexpr auto Grey = FromRgb(Rgb<uint8_t>(0x80, 0x80, 0x80));
-}
+using namespace Unicorn::Sdk::Simulator::Reference;
 
 ActivityWindow::ActivityWindow() :
 	Window("Activity Window", Grey, nullptr)

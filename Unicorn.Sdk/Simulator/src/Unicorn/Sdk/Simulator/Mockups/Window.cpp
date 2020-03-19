@@ -1,7 +1,8 @@
 #include "Window.hpp"
 
-#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
+
+#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
 using namespace Unicorn::Utils::Text;
@@ -13,6 +14,7 @@ using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 
 using namespace Unicorn::Sdk::Simulator::Mockups;
+using namespace Unicorn::Sdk::Simulator::Reference;
 
 namespace
 {
@@ -48,17 +50,6 @@ namespace
 				)
 		);
 
-	constexpr Color FromRgb(Rgb<float> relative)
-	{
-		return
-			{
-				relative.R,
-				relative.G,
-				relative.B
-			};
-	}
-	
-	constexpr auto Grey = FromRgb(Rgb<uint8_t>(0x80, 0x80, 0x80));
 	constexpr auto tinyLen = (1/32.0)*cm;
 }
 

@@ -1,9 +1,9 @@
 #include "ClockStatus.hpp"
 
 #include <sstream>
-
-#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
 #include <Unicorn/Xr/Sources/FramePolledPropertySource.hpp>
+
+#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
 using namespace std::chrono;
@@ -20,22 +20,7 @@ using namespace Unicorn::Xr::Widgets::Features;
 
 using namespace Unicorn::Sdk::Simulator::Mockups;
 using namespace Unicorn::Sdk::Simulator::Mockups::Statuses;
-
-namespace
-{
-	constexpr Color FromRgb(Rgb<float> relative)
-	{
-		return
-			{
-				relative.R,
-				relative.G,
-				relative.B
-			};
-	}
-
-	constexpr auto Grey 		= FromRgb(Rgb<uint8_t>(0x80, 0x80, 0x80));
-	constexpr auto DogerBlue	= FromRgb(Rgb<uint8_t>(0x1E, 0x90, 0xFF));
-}
+using namespace Unicorn::Sdk::Simulator::Reference;
 
 ClockStatus::ClockStatus()  :
 	mContainer(make_unique<LinearContainer>(DirectionSpec::NextLine)),

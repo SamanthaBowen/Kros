@@ -5,6 +5,7 @@
 #include <Unicorn/Xr/Widgets/Containers/FreeformContainer.hpp>
 #include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
 
+#include "ActivityManagementWindow.hpp"
 #include "StatusWindow.hpp"
 
 namespace Unicorn::Sdk::Simulator::Mockups
@@ -23,6 +24,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 				they are in a container so they are given a compartment.
 			*/
 			std::unique_ptr<Xr::Widgets::Containers::FreeformContainer> mMiscWindowsContainer;
+			std::unique_ptr<ActivityManagementWindow> mActivityManagementWindow;
 			std::unique_ptr<StatusWindow> mStatusWindow;
 	};
 }

@@ -46,6 +46,7 @@ Station::Station() :
 	Entity("Station"),
 	mActivityWindowsContainer(AddChildUnowned(make_unique<LinearContainer>("Activity Windows Container", DirectionSpec::Next))),
 	mMiscWindowsContainer(AddChildUnowned(make_unique<FreeformContainer>("Misc Windows Container"))),
+	mActivityManagementWindow(mMiscWindowsContainer->AddWidgetUnowned(make_unique<ActivityManagementWindow>())),
 	mStatusWindow(mMiscWindowsContainer->AddWidgetUnowned(make_unique<StatusWindow>()))
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
@@ -53,6 +54,7 @@ Station::Station() :
 	mActivityWindowsContainer->SetAllowUserArrangement(true);
 	mActivityWindowsContainer->SetPose(0*m, 0*m, 0*m);
 	mMiscWindowsContainer->SetSize(infLength, infLength, infLength);
+	mActivityManagementWindow->SetPose({ -0.4*m, 0*m, 0*m }, roty_quat(quarter_tau*(0.75)));
 	mStatusWindow->SetPose({ 0.4*m, 0*m, 0*m }, roty_quat(-quarter_tau*(0.75)));
 
 	{
@@ -118,10 +120,10 @@ Station::Station() :
 			scrollableContainer->SetWidget(move(label));
 		}
 
-		auto welcomeActivity = make_unique<Activity>("Welcome", DogerBlue, ActivityIntent({ "Mockups", "Welcome" }), move(scrollableContainer));
+		auto welcomeActivity = make_unique<Activity>("Welcome", DogerBlue, ActivityIntent({ "Welcome" }), move(scrollableContainer));
 		mActivityWindowsContainer->AddWidget(make_unique<ActivityWindow>(move(welcomeActivity)));
 
-		auto emailActivity = make_unique<Activity>("New Email Draft", Tomato, ActivityIntent({ "Mockups", "New", "Email Draft" }), make_unique<EmailPanel>());
+		auto emailActivity = make_unique<Activity>("New Email Draft", Tomato, ActivityIntent({ "New", "Email Draft" }), make_unique<EmailPanel>());
 		mActivityWindowsContainer->AddWidget(make_unique<ActivityWindow>(move(emailActivity)));
 	}
 }

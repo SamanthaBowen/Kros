@@ -1,10 +1,8 @@
 #ifndef Unicorn_Sdk_Simulator_Mockups_StatusWindow_hpp
 #define Unicorn_Sdk_Simulator_Mockups_StatusWindow_hpp
 
-#include <chrono>
-#include <Unicorn/Xr/Sources/Source.hpp>
-
 #include "MinimalWindow.hpp"
+#include "Statuses/ClockStatus.hpp"
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
@@ -14,13 +12,8 @@ namespace Unicorn::Sdk::Simulator::Mockups
 		public:
 			StatusWindow();
 		private:
-			std::shared_ptr<Xr::Sources::Source<std::chrono::system_clock::time_point>> mDatetimeSource;
-
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mStatusesContainer;
-			std::unique_ptr<Xr::Widgets::Features::Label> mTimeofdayLabel;
-			std::unique_ptr<Xr::Widgets::Features::Label> mDateLabel;
-
-			boost::signals2::scoped_connection mDatetimeChangedConnection;
+			std::unique_ptr<Statuses::ClockStatus> mClock;
 	};
 }
 

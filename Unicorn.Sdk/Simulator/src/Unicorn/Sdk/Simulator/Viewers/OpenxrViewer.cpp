@@ -591,28 +591,28 @@ void OpenxrViewer::Update()
 		mHandGestures->InjectInto(GetRoot());
 }
 
-double OpenxrViewer::GetAverageFps()
+OpenxrViewer::Frequency OpenxrViewer::GetAverageFramerate()
 {
 	// Lock Ogre
 	const auto sceneNode = GetSceneNode();
 
-	return mImpl->Views.at(0).RenderTarget->getStatistics().avgFPS;
+	return mImpl->Views.at(0).RenderTarget->getStatistics().avgFPS / si::seconds;
 }
 
-double OpenxrViewer::GetArPossibleFps()
+OpenxrViewer::Frequency OpenxrViewer::GetArPossibleFramerate()
 {
 	if (mArCameraSet)
-		return mArCameraSet->GetPossibleFramerate()/si::hertz;
+		return mArCameraSet->GetPossibleFramerate();
 	else
-		return 0.0;
+		return Frequency::from_value(0);
 }
 
-double OpenxrViewer::GetArActualFps()
+OpenxrViewer::Frequency OpenxrViewer::GetArActualFramerate()
 {
 	if (mArCameraSet)
-		return mArCameraSet->GetActualFramerate()/si::hertz;
+		return mArCameraSet->GetActualFramerate();
 	else
-		return 0.0;
+		return Frequency::from_value(0);
 }
 
 OpenxrViewer::Duration OpenxrViewer::GetArLatency()

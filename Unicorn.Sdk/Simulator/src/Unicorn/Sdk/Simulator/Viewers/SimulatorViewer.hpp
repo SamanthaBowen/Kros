@@ -4,6 +4,7 @@
 #include <unordered_map>
 
 #include <boost/units/quantity.hpp>
+#include <boost/units/systems/si/frequency.hpp>
 #include <boost/units/systems/si/time.hpp>
 
 #include <Unicorn/Aux/Geolocation/Measurer.hpp>
@@ -23,6 +24,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		public Xr::Viewer
 	{
 		public:
+			using Frequency = boost::units::quantity<boost::units::si::frequency>;
 			using Duration = boost::units::quantity<boost::units::si::time>;
 
 			SimulatorViewer(Xr::Geolocation::Earth *earth);
@@ -30,10 +32,9 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			virtual ~SimulatorViewer();
 
-			// TODO: Use boost::units::quantity
-			virtual double GetAverageFps() = 0;
-			virtual double GetArPossibleFps() = 0;
-			virtual double GetArActualFps() = 0;
+			virtual Frequency GetAverageFramerate() = 0;
+			virtual Frequency GetArPossibleFramerate() = 0;
+			virtual Frequency GetArActualFramerate() = 0;
 			virtual Duration GetArLatency() = 0;
 
 			virtual std::shared_ptr<Xr::Widgets::TextCaret> ConsiderCaret

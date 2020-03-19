@@ -191,28 +191,28 @@ void DesktopViewer::Update()
 	mWindow->update(true);
 }
 
-double DesktopViewer::GetAverageFps()
+DesktopViewer::Frequency DesktopViewer::GetAverageFramerate()
 {
 	// Lock Ogre.
 	const auto sceneNode = GetSceneNode();
 
-	return mWindow->getStatistics().avgFPS;
+	return mWindow->getStatistics().avgFPS / si::seconds;
 }
 
-double DesktopViewer::GetArPossibleFps()
+DesktopViewer::Frequency DesktopViewer::GetArPossibleFramerate()
 {
 	if (mArCameraSet)
-		return mArCameraSet->GetPossibleFramerate()/si::hertz;
+		return mArCameraSet->GetPossibleFramerate();
 	else
-		return 0.0;
+		return Frequency::from_value(0);
 }
 
-double DesktopViewer::GetArActualFps()
+DesktopViewer::Frequency DesktopViewer::GetArActualFramerate()
 {
 	if (mArCameraSet)
-		return mArCameraSet->GetActualFramerate()/si::hertz;
+		return mArCameraSet->GetActualFramerate();
 	else
-		return 0.0;
+		return Frequency::from_value(0);
 }
 
 DesktopViewer::Duration DesktopViewer::GetArLatency()

@@ -359,28 +359,28 @@ void OpenvrViewer::Update()
 		mHandGestures->InjectInto(GetRoot());
 }
 
-double OpenvrViewer::GetAverageFps()
+OpenvrViewer::Frequency OpenvrViewer::GetAverageFramerate()
 {
 	// Lock Ogre
 	const auto sceneNode = GetSceneNode();
 
-	return mRenderTargetRight->getStatistics().avgFPS;
+	return mRenderTargetRight->getStatistics().avgFPS / si::seconds;
 }
 
-double OpenvrViewer::GetArPossibleFps()
+OpenvrViewer::Frequency OpenvrViewer::GetArPossibleFramerate()
 {
 	if (mArCameraSet)
-		return mArCameraSet->GetPossibleFramerate()/si::hertz;
+		return mArCameraSet->GetPossibleFramerate();
 	else
-		return 0.0;
+		return Frequency::from_value(0);
 }
 
-double OpenvrViewer::GetArActualFps()
+OpenvrViewer::Frequency OpenvrViewer::GetArActualFramerate()
 {
 	if (mArCameraSet)
-		return mArCameraSet->GetActualFramerate()/si::hertz;
+		return mArCameraSet->GetActualFramerate();
 	else
-		return 0.0;
+		return Frequency::from_value(0);
 }
 
 OpenvrViewer::Duration OpenvrViewer::GetArLatency()

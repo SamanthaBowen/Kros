@@ -17,6 +17,7 @@ using namespace std::filesystem;
 using namespace std::placeholders;
 
 using namespace boost::qvm;
+using namespace boost::units;
 
 using namespace Unicorn::Aux::Media::Video;
 
@@ -192,12 +193,12 @@ void CalibrationTool::Update()
 	mWindow->swapBuffers();
 }
 
-double CalibrationTool::GetAverageFps()
+quantity<si::frequency> CalibrationTool::GetAverageFramerate()
 {
 	// Lock Ogre.
 	const auto sceneNode = GetSceneNode();
 
-	return mWindow->getStatistics().avgFPS;
+	return mWindow->getStatistics().avgFPS / si::seconds;
 }
 
 shared_ptr<TextCaret> CalibrationTool::ConsiderCaret

@@ -27,7 +27,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			virtual ~CalibrationTool();
 
 			virtual void Update() override;
-			double GetAverageFps(); // TODO: Should be Framerate : frequency, not Fps : raw float.
+			boost::units::quantity<boost::units::si::frequency> GetAverageFramerate();
 
 			virtual std::shared_ptr<Xr::Widgets::TextCaret> ConsiderCaret
 			(

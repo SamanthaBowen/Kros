@@ -36,9 +36,9 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			virtual ~OpenxrViewer() override;
 
 			virtual void Update() override;
-			virtual double GetAverageFps() override;
-			virtual double GetArPossibleFps() override;
-			virtual double GetArActualFps() override;
+			virtual Frequency GetAverageFramerate() override;
+			virtual Frequency GetArPossibleFramerate() override;
+			virtual Frequency GetArActualFramerate() override;
 			virtual Duration GetArLatency() override;
 		private:
 			struct Impl;

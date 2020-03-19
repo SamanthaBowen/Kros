@@ -20,6 +20,7 @@ using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::Containers;
 
 using namespace Unicorn::Sdk::Simulator::Mockups;
+using namespace Unicorn::Sdk::Simulator::Viewers;
 
 using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Utils::Text;
@@ -42,12 +43,12 @@ namespace
 	constexpr auto Tomato			= FromRgb(Rgb<uint8_t>(0xFF, 0x63, 0x47));
 }
 
-Station::Station() :
+Station::Station(SimulatorViewer *viewer) :
 	Entity("Station"),
 	mActivityWindowsContainer(AddChildUnowned(make_unique<LinearContainer>("Activity Windows Container", DirectionSpec::Next))),
 	mMiscWindowsContainer(AddChildUnowned(make_unique<FreeformContainer>("Misc Windows Container"))),
 	mActivityManagementWindow(mMiscWindowsContainer->AddWidgetUnowned(make_unique<ActivityManagementWindow>())),
-	mStatusWindow(mMiscWindowsContainer->AddWidgetUnowned(make_unique<StatusWindow>()))
+	mStatusWindow(mMiscWindowsContainer->AddWidgetUnowned(make_unique<StatusWindow>(viewer)))
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
@@ -121,10 +122,14 @@ Station::Station() :
 		}
 
 		auto welcomeActivity = make_unique<Activity>("Welcome", DogerBlue, ActivityIntent({ "Welcome" }), move(scrollableContainer));
-		mActivityWindowsContainer->AddWidget(make_unique<ActivityWindow>(move(welcomeActivity)));
+		auto welcomeWindow = make_unique<ActivityWindow>(move(welcomeActivity));
+		mActivityManagementWindow->AddActivityWindow(welcomeWindow.get());
+		mActivityWindowsContainer->AddWidget(move(welcomeWindow));
 
 		auto emailActivity = make_unique<Activity>("New Email Draft", Tomato, ActivityIntent({ "New", "Email Draft" }), make_unique<EmailPanel>());
-		mActivityWindowsContainer->AddWidget(make_unique<ActivityWindow>(move(emailActivity)));
+		auto emailWindow = make_unique<ActivityWindow>(move(emailActivity));
+		mActivityManagementWindow->AddActivityWindow(emailWindow.get());
+		mActivityWindowsContainer->AddWidget(move(emailWindow));
 	}
 }
 

@@ -8,13 +8,18 @@
 #include "ActivityManagementWindow.hpp"
 #include "StatusWindow.hpp"
 
+namespace Unicorn::Sdk::Simulator::Viewers
+{
+	class SimulatorViewer;
+}
+
 namespace Unicorn::Sdk::Simulator::Mockups
 {
 	class Station :
 		public Xr::Entity
 	{
 		public:
-			Station();
+			Station(Viewers::SimulatorViewer *viewer);
 			virtual ~Station();
 		private:
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mActivityWindowsContainer;

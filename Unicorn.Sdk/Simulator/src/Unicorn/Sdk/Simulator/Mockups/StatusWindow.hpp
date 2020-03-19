@@ -3,6 +3,12 @@
 
 #include "MinimalWindow.hpp"
 #include "Statuses/ClockStatus.hpp"
+#include "Statuses/FramerateStatus.hpp"
+
+namespace Unicorn::Sdk::Simulator::Viewers
+{
+	class SimulatorViewer;
+}
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
@@ -10,10 +16,11 @@ namespace Unicorn::Sdk::Simulator::Mockups
 		public MinimalWindow
 	{
 		public:
-			StatusWindow();
+			StatusWindow(Viewers::SimulatorViewer *viewer);
 		private:
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mStatusesContainer;
 			std::unique_ptr<Statuses::ClockStatus> mClock;
+			std::unique_ptr<Statuses::FramerateStatus> mFramerate;
 	};
 }
 

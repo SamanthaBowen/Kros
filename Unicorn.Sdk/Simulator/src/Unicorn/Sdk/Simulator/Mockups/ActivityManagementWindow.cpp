@@ -2,6 +2,8 @@
 
 #include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
 
+#include "ActivityWindowStub.hpp"
+
 using namespace std;
 using namespace std::chrono;
 using namespace Unicorn::Utils::Text;
@@ -19,4 +21,9 @@ ActivityManagementWindow::ActivityManagementWindow() :
 	mCreateWindowButton(AddWidgetUnowned(make_unique<ProcedureButton>("Create Window Button")))
 {
 	mCreateWindowButton->SetFaceWidget(make_unique<Label>("l", "Create Window"));
+}
+
+void ActivityManagementWindow::AddActivityWindow(ActivityWindow *window)
+{
+	mWindowStubsContainer->AddWidget(make_unique<ActivityWindowStub>(window));
 }

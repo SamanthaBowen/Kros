@@ -1,3 +1,5 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include "ActivityWindow.hpp"
 
 #include <Unicorn/Xr/Reference/Metric.hpp>
@@ -5,6 +7,7 @@
 #include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
+using namespace std::placeholders;
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Graphics::Colors;
 
@@ -66,6 +69,8 @@ ActivityWindow::ActivityWindow() :
 	mTitleContainer->AddWidget(mTitleMainRow.get());
 	mTitleContainer->AddWidget(mIntentBar.get());
 	GetTitleSection()->SetInnerWidget(mTitleContainer.get());
+
+	SetActivity(nullptr);
 }
 
 ActivityWindow::ActivityWindow(unique_ptr<Activity> activity) :
@@ -76,7 +81,28 @@ ActivityWindow::ActivityWindow(unique_ptr<Activity> activity) :
 
 utf8 ActivityWindow::GetTitle() const
 {
-	return mTitleLabel->GetValue();
+	return mTitle;
+}
+
+void ActivityWindow::SetTitle(utf8 title)
+{
+	auto oldTitle = exchange(mTitle, move(title));
+
+	mTitleLabel->SetValue(mTitle);
+	mTitleChanged(oldTitle, mTitle);
+}
+
+Color ActivityWindow::GetAccentColor() const
+{
+	return mColor;
+}
+
+void ActivityWindow::SetAccentColor(Color accentColor)
+{
+	auto oldColor = exchange(mColor, accentColor);
+
+	Window::SetAccentColor(mColor);
+	mColorChanged(oldColor, accentColor);
 }
 
 void ActivityWindow::SetActivity(unique_ptr<Activity> activity)
@@ -89,24 +115,10 @@ void ActivityWindow::SetActivity(unique_ptr<Activity> activity)
 
 	if (mActivity)
 	{
-		mTitleChangedConnection =
-			mActivity->AddTitleChangedHandler
-			(
-				[this](auto &&oldTitle, auto &&newTitle)
-				{
-					mTitleLabel->SetValue(newTitle);
-				}
-			);
-		mTitleLabel->SetValue(mActivity->GetTitle());
+		mTitleChangedConnection = mActivity->AddTitleChangedHandler(bind(&ActivityWindow::SetTitle, this, _2));
+		SetTitle(mActivity->GetTitle());
 
-		mColorChangedConnection =
-			mActivity->AddAccentColorChangedHandler
-			(
-				[this](auto &&oldColor, auto &&newColor)
-				{
-					SetAccentColor(newColor);
-				}
-			);
+		mColorChangedConnection = mActivity->AddAccentColorChangedHandler(bind(&ActivityWindow::SetAccentColor, this, _2));
 		SetAccentColor(mActivity->GetAccentColor());
 
 		mIntentChangedConnection =
@@ -123,7 +135,7 @@ void ActivityWindow::SetActivity(unique_ptr<Activity> activity)
 	}
 	else
 	{
-		mTitleLabel->SetValue("null activity");
+		SetTitle("null activity");
 		SetInnerWidget(nullptr);
 	}
 }

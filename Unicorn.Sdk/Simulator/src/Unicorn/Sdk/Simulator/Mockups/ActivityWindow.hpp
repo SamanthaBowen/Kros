@@ -20,8 +20,19 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			Utils::Text::utf8 GetTitle() const;
 
+			template <typename Handler>
+			boost::signals2::connection AddTitleChangedHandler(Handler &&handler);
+
+			Aux::Graphics::Colors::Color GetAccentColor() const;
+
+			template <typename Handler>
+			boost::signals2::connection AddAccentColorChangedHandler(Handler &&handler);
+
 			void SetActivity(std::unique_ptr<Activity> activity);
 		private:
+			Utils::Text::utf8 mTitle;
+			Aux::Graphics::Colors::Color mColor;
+
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleContainer;
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleMainRow;
 			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mBackButton;
@@ -30,11 +41,29 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			std::unique_ptr<Xr::Widgets::Features::Label> mTitleLabel;
 			std::unique_ptr<ActivityIntentBar> mIntentBar;
 
+			boost::signals2::signal<void (const Utils::Text::utf8 &oldTitle, const Utils::Text::utf8 &newTitle)> mTitleChanged;
+			boost::signals2::signal<void (const Aux::Graphics::Colors::Color &oldColor, const Aux::Graphics::Colors::Color &newColor)> mColorChanged;
+
 			std::unique_ptr<Activity> mActivity;
 			boost::signals2::scoped_connection mTitleChangedConnection;
 			boost::signals2::scoped_connection mColorChangedConnection;
 			boost::signals2::scoped_connection mIntentChangedConnection;
+
+			void SetTitle(Utils::Text::utf8 title);
+			void SetAccentColor(Aux::Graphics::Colors::Color accentColor);
 	};
+	
+	template <typename Handler>
+	inline boost::signals2::connection ActivityWindow::AddTitleChangedHandler(Handler &&handler)
+	{
+		return mTitleChanged.connect(std::forward<Handler>(handler));
+	}
+
+	template <typename Handler>
+	inline boost::signals2::connection ActivityWindow::AddAccentColorChangedHandler(Handler &&handler)
+	{
+		return mColorChanged.connect(std::forward<Handler>(handler));
+	}
 }
 
 #endif

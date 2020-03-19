@@ -67,6 +67,7 @@ namespace Unicorn::Xr::Styling
 			constexpr ColoraSpec(ColoraSpecReference other);
 			constexpr ColoraSpec(ColoraSpecReferenceComputation other);
 			constexpr ColoraSpec(Aux::Graphics::Colors::Colora other);
+			constexpr ColoraSpec(Aux::Graphics::Colors::Color other);
 
 			constexpr explicit operator Aux::Graphics::Colors::Colora() const;
 			
@@ -169,6 +170,11 @@ namespace Unicorn::Xr::Styling
 	
 	inline constexpr ColoraSpec::ColoraSpec(Aux::Graphics::Colors::Colora other) :
 		mValue(other)
+	{
+	}
+	
+	inline constexpr ColoraSpec::ColoraSpec(Aux::Graphics::Colors::Color other) :
+		mValue(Aux::Graphics::Colors::Colora(other))
 	{
 	}
 	

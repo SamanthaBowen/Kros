@@ -9,11 +9,13 @@ using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Sdk::Simulator::Mockups;
 using namespace Unicorn::Sdk::Simulator::Mockups::Statuses;
 using namespace Unicorn::Sdk::Simulator::Reference;
+using namespace Unicorn::Sdk::Simulator::Viewers;
 
-StatusWindow::StatusWindow() :
+StatusWindow::StatusWindow(SimulatorViewer *viewer) :
 	MinimalWindow("Status Window", Grey),
 	mStatusesContainer(make_unique<LinearContainer>(DirectionSpec::NextLine)),
-	mClock(mStatusesContainer->AddWidgetUnowned(make_unique<ClockStatus>()))
+	mClock(mStatusesContainer->AddWidgetUnowned(make_unique<ClockStatus>())),
+	mFramerate(mStatusesContainer->AddWidgetUnowned(make_unique<FramerateStatus>(viewer)))
 {
 	SetInnerWidget(mStatusesContainer.get());
 }

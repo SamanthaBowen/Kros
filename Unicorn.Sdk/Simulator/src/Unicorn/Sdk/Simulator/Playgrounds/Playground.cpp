@@ -242,7 +242,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		AddChild(move(orbitAnchor));
 	}
 
-	orbit->SetMountedEntity(make_unique<Station>());
+	orbit->SetMountedEntity(make_unique<Station>(viewer));
 
 	//auto welcomeSign = yield_shared(new WelcomeSign());
 	//superspace->AddWidget(welcomeSign);
@@ -357,11 +357,9 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	}
 	*/
 
-	auto fpsSign = MakeMinimalWindow("XR Performance", Grey, make_unique<FpsSign>(viewer));
-	superspace->AddWidget(fpsSign);
-	fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(quarter_tau/2));
-	//station->AddWidget(fpsSign);
-	//fpsSign->SetPose({ 0.0*m, 0.25*m, 0.05*m }, rotx_quat(quarter_tau/2));
+	//auto fpsSign = MakeMinimalWindow("XR Performance", Grey, make_unique<FpsSign>(viewer));
+	//superspace->AddWidget(fpsSign);
+	//fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(quarter_tau/2));
 
 	/*
 	auto testWidget = AddChild(make_shared<TestWidget>());

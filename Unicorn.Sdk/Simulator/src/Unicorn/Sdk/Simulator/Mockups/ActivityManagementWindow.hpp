@@ -7,14 +7,21 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
+	class ActivityWindow;
+	class Station;
+	
 	class ActivityManagementWindow :
 		public MinimalWindow
 	{
+		friend Station;
+
 		public:
 			ActivityManagementWindow();
 		private:
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mWindowStubsContainer;
 			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mCreateWindowButton;
+
+			void AddActivityWindow(ActivityWindow *window);
 	};
 }
 

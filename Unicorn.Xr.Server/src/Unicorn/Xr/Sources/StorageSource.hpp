@@ -21,8 +21,13 @@ namespace Unicorn::Xr::Sources
 			public:
 				StorageSourceBase() = default;
 
-				StorageSourceBase(const T &value) :
+				StorageSourceBase(const typename std::remove_const<T>::type &value) :
 					mValue(value)
+				{
+				}
+
+				StorageSourceBase(typename std::remove_const<T>::type &&value) :
+					mValue(std::move(value))
 				{
 				}
 
@@ -70,6 +75,11 @@ namespace Unicorn::Xr::Sources
 			{
 			}
 
+			StorageSource(T &&value) :
+				detail::StorageSourceBase<T>(std::move(value))
+			{
+			}
+
 			virtual ~StorageSource() override = default;
 
 			virtual void SetValue(const T &value) override
@@ -97,6 +107,11 @@ namespace Unicorn::Xr::Sources
 		public:
 			StorageSource(const T &value) :
 				detail::StorageSourceBase<T const>(value)
+			{
+			}
+
+			StorageSource(T &&value) :
+				detail::StorageSourceBase<T const>(std::move(value))
 			{
 			}
 

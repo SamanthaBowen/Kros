@@ -67,6 +67,12 @@ namespace Unicorn::Xr
 				template <typename W, typename... Args>
 				void SetWidget(std::unique_ptr<W> &&widget, Args&&... args);
 
+				template <typename W, typename... Args>
+				std::unique_ptr<W> &SetWidgetUnowned(std::unique_ptr<W> &widget, Args&&... args);
+
+				template <typename W, typename... Args>
+				std::unique_ptr<W> &&SetWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args);
+
 				virtual void RemoveWidget(Widget *widget) override;
 				using Container::RemoveWidget;
 
@@ -234,6 +240,19 @@ namespace Unicorn::Xr
 			AddChild(std::move(widget));
 		}
 
+		template <typename W, typename... Args>
+		std::unique_ptr<W> &ScrollableContainer::SetWidgetUnowned(std::unique_ptr<W> &widget, Args&&... args)
+		{
+			SetWidget(widget.get(), std::forward<Args>(args)...);
+			return widget;
+		}
+
+		template <typename W, typename... Args>
+		std::unique_ptr<W> &&ScrollableContainer::SetWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args)
+		{
+			SetWidget(widget.get(), std::forward<Args>(args)...);
+			return move(widget);
+		}
 	}
 }
 

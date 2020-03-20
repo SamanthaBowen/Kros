@@ -5,6 +5,8 @@
 #include <Unicorn/Xr/Widgets/Containers/FreeformContainer.hpp>
 #include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
 
+#include "Activity.hpp"
+#include "ActivityIntent.hpp"
 #include "ActivityManagementWindow.hpp"
 #include "StatusWindow.hpp"
 
@@ -21,6 +23,10 @@ namespace Unicorn::Sdk::Simulator::Mockups
 		public:
 			Station(Viewers::SimulatorViewer *viewer);
 			virtual ~Station();
+
+			void CreateActivityWindow();
+			void CreateActivityWindow(ActivityIntent intent);
+			void CloseActivityWindow(ActivityWindow *window);
 		private:
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mActivityWindowsContainer;
 
@@ -31,6 +37,8 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			std::unique_ptr<Xr::Widgets::Containers::FreeformContainer> mMiscWindowsContainer;
 			std::unique_ptr<ActivityManagementWindow> mActivityManagementWindow;
 			std::unique_ptr<StatusWindow> mStatusWindow;
+
+			std::unique_ptr<Activity> AcquireActivity(ActivityIntent intent);
 	};
 }
 

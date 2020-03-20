@@ -11,12 +11,17 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
+	class ActivityWindowStub;
+	class Station;
+
 	class ActivityWindow :
 		public Window
 	{
+		friend ActivityWindowStub;
+
 		public:
-			ActivityWindow();
-			ActivityWindow(std::unique_ptr<Activity> activity);
+			ActivityWindow(Station *station);
+			ActivityWindow(Station *station, std::unique_ptr<Activity> activity);
 
 			Utils::Text::utf8 GetTitle() const;
 
@@ -30,6 +35,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			void SetActivity(std::unique_ptr<Activity> activity);
 		private:
+			Station *mStation;
 			Utils::Text::utf8 mTitle;
 			Aux::Graphics::Colors::Color mColor;
 

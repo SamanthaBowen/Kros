@@ -6,6 +6,8 @@
 
 #include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
 
+#include "Station.hpp"
+
 using namespace std;
 using namespace std::placeholders;
 using namespace Unicorn::Utils::Text;
@@ -19,8 +21,9 @@ using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Sdk::Simulator::Mockups;
 using namespace Unicorn::Sdk::Simulator::Reference;
 
-ActivityWindow::ActivityWindow() :
-	Window("Activity Window", Grey, nullptr)
+ActivityWindow::ActivityWindow(Station *station) :
+	Window("Activity Window", Grey, nullptr),
+	mStation(station)
 {
 	mTitleContainer = make_unique<LinearContainer>("Title Container", DirectionSpec::NextLine);
 	mTitleMainRow = make_unique<LinearContainer>("Title Main Row", DirectionSpec::Next);
@@ -29,7 +32,7 @@ ActivityWindow::ActivityWindow() :
 	mBackButton->SetFaceWidget(make_unique<Label>("bbl", "<"));
 	mForwardButton = make_unique<ProcedureButton>("Forward Button");
 	mForwardButton->SetFaceWidget(make_unique<Label>("fbl", ">"));
-	mCloseButton = make_unique<ProcedureButton>("Close Button");
+	mCloseButton = make_unique<ProcedureButton>("Close Button", bind(&Station::CloseActivityWindow, station, this));
 	mCloseButton->SetFaceWidget(make_unique<Label>("cbl", "X"));
 
 	mTitleLabel = make_unique<Label>("Window Title Label", "");
@@ -73,8 +76,8 @@ ActivityWindow::ActivityWindow() :
 	SetActivity(nullptr);
 }
 
-ActivityWindow::ActivityWindow(unique_ptr<Activity> activity) :
-	ActivityWindow()
+ActivityWindow::ActivityWindow(Station *station, unique_ptr<Activity> activity) :
+	ActivityWindow(station)
 {
 	SetActivity(move(activity));
 }

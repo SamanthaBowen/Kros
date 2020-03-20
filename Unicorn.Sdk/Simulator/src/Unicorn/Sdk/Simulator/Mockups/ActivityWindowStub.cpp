@@ -5,6 +5,7 @@
 #include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
 
 #include "ActivityWindow.hpp"
+#include "Station.hpp"
 
 using namespace std;
 using namespace Unicorn::Utils::Text;
@@ -21,11 +22,27 @@ using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Sdk::Simulator::Mockups;
 using namespace Unicorn::Sdk::Simulator::Reference;
 
-ActivityWindowStub::ActivityWindowStub(ActivityWindow *activity) :
-	WrapperFeature("Activity Window Stub", make_shared<StorageSource<ActivityWindow *const>>(activity)),
+ActivityWindowStub::ActivityWindowStub(ActivityWindow *value) :
+	WrapperFeature("Activity Window Stub", make_shared<StorageSource<ActivityWindow *const>>(value)),
 	mContainer(make_unique<LinearContainer>(DirectionSpec::Next)),
 	mTitleLabel(mContainer->AddWidgetUnowned(make_unique<Label>(), LinearContainer::AlongSizeMode::Max)),
-	mCloseButton(mContainer->AddWidgetUnowned(make_unique<ProcedureButton>()))
+	mCloseButton
+	(
+		mContainer->AddWidgetUnowned
+		(
+			make_unique<ProcedureButton>
+			(
+				"Close Button",
+				[this]()
+				{
+					if (auto valueOpt = TryGetValue())
+					{
+						(*valueOpt)->mStation->CloseActivityWindow(*valueOpt);
+					}
+				}
+			)
+		)
+	)
 {
 	mCloseButton->SetFaceWidget(make_unique<Label>("cbl", "X"));
 	mInnerWidget->SetInnerWidget(mContainer.get());

@@ -47,13 +47,13 @@ ProcedureButton::ProcedureButton(const utf8 &name, const shared_ptr<Source<funct
 		);
 }
 
-ProcedureButton::ProcedureButton(const utf8 &name, const function<void ()> &value) :
+ProcedureButton::ProcedureButton(const utf8 &name, function<void ()> value) :
 	ProcedureButton
 	(
 		name,
 		static_pointer_cast<Source<function<void ()>>>
 		(
-			make_shared<StorageSource<function<void ()>>>(value)
+			make_shared<StorageSource<function<void ()>>>(move(value))
 		)
 	)
 {

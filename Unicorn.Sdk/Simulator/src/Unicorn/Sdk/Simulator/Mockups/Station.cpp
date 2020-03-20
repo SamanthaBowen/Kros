@@ -1,5 +1,6 @@
 #include "Station.hpp"
 
+#include <algorithm>
 #include <Unicorn/Utils/Math/Constants.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
 
@@ -9,6 +10,7 @@
 #include <Unicorn/Xr/Widgets/Features/Label.hpp>
 #include <Unicorn/Xr/Widgets/Containers/ScrollableContainer.hpp>
 #include "EmailPanel.hpp"
+#include "Activities/WelcomeActivity.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -20,6 +22,7 @@ using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::Containers;
 
 using namespace Unicorn::Sdk::Simulator::Mockups;
+using namespace Unicorn::Sdk::Simulator::Mockups::Activities;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
 using namespace Unicorn::Utils::Math;
@@ -47,7 +50,7 @@ Station::Station(SimulatorViewer *viewer) :
 	Entity("Station"),
 	mActivityWindowsContainer(AddChildUnowned(make_unique<LinearContainer>("Activity Windows Container", DirectionSpec::Next))),
 	mMiscWindowsContainer(AddChildUnowned(make_unique<FreeformContainer>("Misc Windows Container"))),
-	mActivityManagementWindow(mMiscWindowsContainer->AddWidgetUnowned(make_unique<ActivityManagementWindow>())),
+	mActivityManagementWindow(mMiscWindowsContainer->AddWidgetUnowned(make_unique<ActivityManagementWindow>(this))),
 	mStatusWindow(mMiscWindowsContainer->AddWidgetUnowned(make_unique<StatusWindow>(viewer)))
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
@@ -58,81 +61,71 @@ Station::Station(SimulatorViewer *viewer) :
 	mActivityManagementWindow->SetPose({ -0.4*m, 0*m, 0*m }, roty_quat(quarter_tau*(0.75)));
 	mStatusWindow->SetPose({ 0.4*m, 0*m, 0*m }, roty_quat(-quarter_tau*(0.75)));
 
-	{
-		utf8 text =
-			"# Welcome to Unicorn SDK Simulator #" "\n"
-			"" "\n"
-			"## Credits ##" "\n"
-			"" "\n"
-			"The Milky Way panorama" "\n"
-			"  ESO/S. Brunier" "\n"
-			"" "\n"
-			"# Interesting Unimportant Text #" "\n"
-			"" "\n"
-			"    This text is very unimportant but" "\n"
-			"interesting. It's so interesting, in " "\n"
-			"fact, that you should pretend that   " "\n"
-			"it's very important. So important,   " "\n"
-			"that you would take the time to read " "\n"
-			"it when you should be doing thing    " "\n"
-			"that are actually important.         " "\n"
-			"    I briefly considered using a     " "\n"
-			"Lorem Ipsum generator. But actual    " "\n"
-			"English text gives a better idea of  " "\n"
-			"how things will be displayed, but I  " "\n"
-			"think you've got the idea at this    " "\n"
-			"point.                               " "\n"
-			"" "\n"
-			"    \"In publishing and graphic       " "\n"
-			"design, lorem ipsum is a placeholder " "\n"
-			"text used to demonstrate the visual  " "\n"
-			"form of a document without relying on" "\n"
-			"meaningful content (also called      " "\n"
-			"greeking).\" - Wikipedia              " "\n"
-			"    This text is very unimportant but" "\n"
-			"interesting. It's so interesting, in " "\n"
-			"fact, that you should pretend that   " "\n"
-			"it's very important. So important,   " "\n"
-			"that you would take the time to read " "\n"
-			"it when you should be doing thing    " "\n"
-			"that are actually important.         ";
-
-		auto scrollableContainer = make_unique<ScrollableContainer>();
-		scrollableContainer->SetSecondaryScrollBarVisibility(ScrollableContainer::ScrollBarVisibility::Always);
-		//scrollableContainer->SetTertiaryScrollBarVisibility(ScrollableContainer::ScrollBarVisibility::Never);
-
-		//auto textStack = make_shared<LinearContainer>(DirectionSpec::Back);
-		/*
-		textStack->AddWidget(make_shared<Label>("l0", text));
-		textStack->AddWidget(make_shared<Label>("l1", text));
-		textStack->AddWidget(make_shared<Label>("l2", text));
-		textStack->AddWidget(make_shared<Label>("l3", text));
-		textStack->AddWidget(make_shared<Label>("l4", text));
-		textStack->AddWidget(make_shared<Label>("l5", text));
-		textStack->AddWidget(make_shared<Label>("l6", text));
-		textStack->AddWidget(make_shared<Label>("l7", text));
-		scrollableContainer->SetWidget(textStack);
-		*/
-
-		{
-			auto label = make_unique<Label>("l", move(text));
-			label->SetAlignment(Xr::Layout::Alignment::TextStartCenter);
-			
-			scrollableContainer->SetWidget(move(label));
-		}
-
-		auto welcomeActivity = make_unique<Activity>("Welcome", DogerBlue, ActivityIntent({ "Welcome" }), move(scrollableContainer));
-		auto welcomeWindow = make_unique<ActivityWindow>(move(welcomeActivity));
-		mActivityManagementWindow->AddActivityWindow(welcomeWindow.get());
-		mActivityWindowsContainer->AddWidget(move(welcomeWindow));
-
-		auto emailActivity = make_unique<Activity>("New Email Draft", Tomato, ActivityIntent({ "New", "Email Draft" }), make_unique<EmailPanel>());
-		auto emailWindow = make_unique<ActivityWindow>(move(emailActivity));
-		mActivityManagementWindow->AddActivityWindow(emailWindow.get());
-		mActivityWindowsContainer->AddWidget(move(emailWindow));
-	}
+	CreateActivityWindow(ActivityIntent({ "Welcome" }));
+	CreateActivityWindow(ActivityIntent({ "New", "Email Draft" }));
 }
 
 Station::~Station()
 {
+}
+
+void Station::CreateActivityWindow()
+{
+	CreateActivityWindow(ActivityIntent({ "Welcome" }));
+}
+
+void Station::CreateActivityWindow(ActivityIntent intent)
+{
+	if (auto activity = AcquireActivity(move(intent)))
+	{
+		auto window = make_unique<ActivityWindow>(this, move(activity));
+		mActivityManagementWindow->AddActivityWindow(window.get());
+		mActivityWindowsContainer->AddWidget(move(window));
+	}
+}
+
+void Station::CloseActivityWindow(ActivityWindow *window)
+{
+	mActivityManagementWindow->RemoveActivityWindow(window);
+	mActivityWindowsContainer->RemoveWidget(window);
+}
+
+namespace
+{
+	constexpr bool PathMatches(vector<utf8>::const_iterator begin, vector<utf8>::const_iterator end)
+	{
+		return (begin == end);
+	}
+
+	template <typename... SegmentsRemaining>
+	constexpr bool PathMatches(vector<utf8>::const_iterator begin, vector<utf8>::const_iterator end, std::string_view segment0, SegmentsRemaining &&... segmentsRemaining)
+	{
+		if (begin != end)
+		{
+			if (*begin == segment0)
+				return PathMatches(begin + 1, end, forward<SegmentsRemaining>(segmentsRemaining)...);
+			else
+				return false;
+		}
+		else
+			return false;
+	}
+
+	template <typename... Segments>
+	constexpr bool PathMatches(const vector<utf8> &path, Segments &&... segments)
+	{
+		return PathMatches(cbegin(path), cend(path), forward<Segments>(segments)...);
+	}
+}
+
+unique_ptr<Activity> Station::AcquireActivity(ActivityIntent intent)
+{
+	const auto &path = intent.GetResource();
+
+	if (PathMatches(path, "Welcome"))
+		return make_unique<WelcomeActivity>(move(intent));
+	else if (PathMatches(path, "New", "Email Draft"))
+		return make_unique<Activity>("New Email Draft", Tomato, move(intent), make_unique<EmailPanel>());
+	else
+		return nullptr;
 }

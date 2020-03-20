@@ -1,28 +1,13 @@
 #include "Activity.hpp"
 
-#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
+#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Sdk::Simulator::Mockups;
-
-namespace
-{
-	constexpr Color FromRgb(Rgb<float> relative)
-	{
-		return
-			{
-				relative.R,
-				relative.G,
-				relative.B
-			};
-	}
-
-	// TODO: Move stuff like this to <Unicorn/Xr/Reference/Colors.hpp>
-	constexpr auto Grey = FromRgb(Rgb<uint8_t>(0x80, 0x80, 0x80));
-}
+using namespace Unicorn::Sdk::Simulator::Reference;
 
 Activity::Activity(unique_ptr<Widget> widget) :
 	mTitle("Untitled Activity"),

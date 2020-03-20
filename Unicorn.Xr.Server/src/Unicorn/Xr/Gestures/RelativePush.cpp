@@ -30,6 +30,10 @@ RelativePush::RelativePush(const shared_ptr<Push> &absolute, Entity *origin) :
 		(
 			[this]()
 			{
+				// HACK: This is to prevent a crash. We should switch Push to a Space Relations based gesture.
+				mAbsoluteBoxChangedConnection.disconnect();
+				mOriginAbsolutePoseChangedConnection.disconnect();
+
 				mOrigin = nullptr;
 			}
 		);

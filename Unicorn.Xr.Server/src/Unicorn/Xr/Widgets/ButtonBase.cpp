@@ -187,6 +187,11 @@ void ButtonBase::HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose
 	const double oldRatio = (maxZ - Z(oldPose.Position))/maxTravel;
 	const double newRatio = (maxZ - Z(newPose.Position))/maxTravel;
 
+	UpdateFaceWidgetPose();
+
+	// Becasue an event handler could destroy this button, we invoke the events last.
+	// TODO: What if mTravelRatioChanged destroys this button and mIsPressed occurs?
+
 	HandleTravelRatioChanged(oldRatio, newRatio);
 	mTravelRatioChanged(oldRatio, newRatio);
 
@@ -202,8 +207,6 @@ void ButtonBase::HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose
 		HandlePressed();
 		mPressed();
 	}
-
-	UpdateFaceWidgetPose();
 }
 
 void ButtonBase::UpdateFaceWidgetPose()

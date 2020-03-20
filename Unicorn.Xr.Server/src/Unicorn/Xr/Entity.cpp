@@ -338,7 +338,18 @@ void Entity::SetPose(const Pose &pose)
 	InvalidateAbsolutePoseCache();
 	UpdateSpace();
 
+	// TODO: Since an event handler may destroy this Entity, the events should be unified via GetSpace.
+	// HACK: For now though, we're going to check and see if the Entity got destroyed in between events.
+
+	bool thisIsDestroyed = false;
+	boost::signals2::scoped_connection thisDestroyedConnection = AddDestroyedHandler([&thisIsDestroyed]() { thisIsDestroyed = true; });
+
 	mPoseChanged(oldPose, newPose);
+
+	thisDestroyedConnection.disconnect();
+	if (thisIsDestroyed)
+		return;
+
 
 	if (mParent)
 	{

@@ -18,6 +18,11 @@ ProcedureButton::ProcedureButton() :
 {
 }
 
+ProcedureButton::ProcedureButton(function<void ()> value) :
+	ProcedureButton("Procedure Button", move(value))
+{
+}
+
 ProcedureButton::ProcedureButton(const utf8 &name) :
 	ProcedureButton(name, [](){})
 {

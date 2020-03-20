@@ -3,10 +3,13 @@
 #include <Unicorn/Xr/Sources/StorageSource.hpp>
 
 using namespace std;
+using namespace Unicorn::Utils::Text;
+
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
+
 using namespace Unicorn::Sdk::Simulator::Mockups;
 
 ActivityIntentBar::ActivityIntentBar() :
@@ -23,9 +26,10 @@ void ActivityIntentBar::HandleValueChanged(const optional<ActivityIntent> &oldVa
 {
 	const auto &segmentsContainer = mInnerWidget;
 
+	size_t firstChangeIndex;
+
 	if (newValue)
 	{
-		size_t firstChangeIndex;
 		const auto &newPathSegments = newValue->GetResource();
 
 		if (oldValue)
@@ -45,22 +49,36 @@ void ActivityIntentBar::HandleValueChanged(const optional<ActivityIntent> &oldVa
 		}
 		else
 			firstChangeIndex = 0;
+	}
+	else
+		firstChangeIndex = 0;
 
-		for (size_t i = firstChangeIndex; i < mPathSegmentWidgetsBySegmentIndex.size(); ++i)
+	// Remove out-of-date segment widgets.
+	for (size_t i = firstChangeIndex; i < mPathSegmentWidgetsBySegmentIndex.size(); ++i)
+	{
+		const auto segmentWidget = mPathSegmentWidgetsBySegmentIndex[i];
+
+		if (segmentWidget)
+			segmentsContainer->RemoveWidget(segmentWidget);
+
+		if (0 < i and i - 1 < mPathSeparatorsBySegmentIndex.size())
 		{
-			const auto segmentWidget = mPathSegmentWidgetsBySegmentIndex[i];
+			const auto separator = mPathSeparatorsBySegmentIndex[i - 1];
 
-			if (segmentWidget)
-				segmentsContainer->RemoveWidget(segmentWidget);
-
-			if (i - 1 < mPathSeparatorsBySegmentIndex.size())
-			{
-				const auto separator = mPathSeparatorsBySegmentIndex[i - 1];
-
-				if (separator)
-					segmentsContainer->RemoveWidget(separator);
-			}
+			if (separator)
+				segmentsContainer->RemoveWidget(separator);
 		}
+	}
+	mPathSeparatorsBySegmentIndex.erase(mPathSeparatorsBySegmentIndex.begin() + firstChangeIndex, mPathSeparatorsBySegmentIndex.end());
+	if (0 < firstChangeIndex)
+		mPathSegmentWidgetsBySegmentIndex.erase(mPathSegmentWidgetsBySegmentIndex.begin() + firstChangeIndex - 1, mPathSegmentWidgetsBySegmentIndex.end());
+	else
+		mPathSegmentWidgetsBySegmentIndex.clear();
+
+	// Add new segment widgets.
+	if (newValue)
+	{
+		const auto &newPathSegments = newValue->GetResource();
 
 		mPathSegmentWidgetsBySegmentIndex.erase(mPathSegmentWidgetsBySegmentIndex.begin() + firstChangeIndex, mPathSegmentWidgetsBySegmentIndex.end());
 
@@ -74,32 +92,25 @@ void ActivityIntentBar::HandleValueChanged(const optional<ActivityIntent> &oldVa
 				segmentsContainer->AddWidget(move(preSeparator));
 			}
 
-			auto segmentWidget = make_unique<ProcedureButton>();
+			auto segmentWidget =
+				make_unique<ProcedureButton>
+				(
+					bind
+					(
+						&ActivityIntentBar::OnIntentRequested,
+						this,
+						ActivityIntent(vector<utf8>(newPathSegments.begin(), newPathSegments.begin() + i + 1))
+					)
+				);
 			segmentWidget->SetFaceWidget(make_unique<Label>("l", newPathSegments[i]));
 
 			mPathSegmentWidgetsBySegmentIndex.push_back(segmentWidget.get());
 			segmentsContainer->AddWidget(move(segmentWidget));
 		}
 	}
-	else
-	{
-		for (size_t i = 0; i < mPathSegmentWidgetsBySegmentIndex.size(); ++i)
-		{
-			const auto segmentWidget = mPathSegmentWidgetsBySegmentIndex[i];
+}
 
-			if (segmentWidget)
-				segmentsContainer->RemoveWidget(segmentWidget);
-
-			if (i - 1 < mPathSeparatorsBySegmentIndex.size())
-			{
-				const auto separator = mPathSeparatorsBySegmentIndex[i - 1];
-
-				if (separator)
-					segmentsContainer->RemoveWidget(separator);
-			}
-		}
-
-		mPathSeparatorsBySegmentIndex.clear();
-		mPathSegmentWidgetsBySegmentIndex.clear();
-	}
+void ActivityIntentBar::OnIntentRequested(const ActivityIntent &intent)
+{
+	mIntentRequested(intent);
 }

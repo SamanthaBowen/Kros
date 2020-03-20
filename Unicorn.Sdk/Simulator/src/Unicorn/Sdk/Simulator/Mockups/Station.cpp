@@ -10,6 +10,7 @@
 #include <Unicorn/Xr/Widgets/Features/Label.hpp>
 #include <Unicorn/Xr/Widgets/Containers/ScrollableContainer.hpp>
 #include "EmailPanel.hpp"
+#include "Activities/DefaultActivity.hpp"
 #include "Activities/WelcomeActivity.hpp"
 
 using namespace std;
@@ -69,19 +70,25 @@ Station::~Station()
 {
 }
 
-void Station::CreateActivityWindow()
+ActivityWindow *Station::CreateActivityWindow()
 {
-	CreateActivityWindow(ActivityIntent({ "Welcome" }));
+	return CreateActivityWindow(ActivityIntent({ "Welcome" }));
 }
 
-void Station::CreateActivityWindow(ActivityIntent intent)
+ActivityWindow *Station::CreateActivityWindow(ActivityIntent intent)
 {
 	if (auto activity = AcquireActivity(move(intent)))
 	{
-		auto window = make_unique<ActivityWindow>(this, move(activity));
-		mActivityManagementWindow->AddActivityWindow(window.get());
-		mActivityWindowsContainer->AddWidget(move(window));
+		auto windowUp = make_unique<ActivityWindow>(this, move(activity));
+		auto window = windowUp.get();
+
+		mActivityManagementWindow->AddActivityWindow(window);
+		mActivityWindowsContainer->AddWidget(move(windowUp));
+
+		return window;
 	}
+	else
+		return nullptr;
 }
 
 void Station::CloseActivityWindow(ActivityWindow *window)
@@ -127,5 +134,5 @@ unique_ptr<Activity> Station::AcquireActivity(ActivityIntent intent)
 	else if (PathMatches(path, "New", "Email Draft"))
 		return make_unique<Activity>("New Email Draft", Tomato, move(intent), make_unique<EmailPanel>());
 	else
-		return nullptr;
+		return make_unique<DefaultActivity>(move(intent));
 }

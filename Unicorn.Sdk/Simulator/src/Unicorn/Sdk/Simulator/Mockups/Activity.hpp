@@ -6,20 +6,23 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
+	class ActivityWindow;
+
 	class Activity
 	{
+		friend ActivityWindow;
+
 		public:
-			Activity(std::unique_ptr<Xr::Widgets::Widget> widget);
+			Activity();
+			Activity(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor, ActivityIntent intent);
 			Activity(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor, ActivityIntent intent, std::unique_ptr<Xr::Widgets::Widget> widget);
 
 			Utils::Text::utf8 GetTitle() const;
-			void SetTitle(Utils::Text::utf8 title);
 
 			template <typename Handler>
 			boost::signals2::connection AddTitleChangedHandler(Handler &&handler);
 
 			Aux::Graphics::Colors::Color GetAccentColor() const;
-			void SetAccentColor(Aux::Graphics::Colors::Color accentColor);
 
 			template <typename Handler>
 			boost::signals2::connection AddAccentColorChangedHandler(Handler &&handler);
@@ -31,15 +34,29 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			boost::signals2::connection AddIntentChangedHandler(Handler &&handler);
 
 			Xr::Widgets::Widget *GetWidget() const;
+
+			template <typename Handler>
+			boost::signals2::connection AddWidgetChangedHandler(Handler &&handler);
+		protected:
+			ActivityWindow *GetWindow();
+
+			void SetTitle(Utils::Text::utf8 title);
+			void SetAccentColor(Aux::Graphics::Colors::Color accentColor);
+			void SetWidget(Xr::Widgets::Widget *widget);
+			void SetWidget(std::shared_ptr<Xr::Widgets::Widget> widget);
+			void SetWidget(std::unique_ptr<Xr::Widgets::Widget> widget);
 		private:
+			ActivityWindow *mWindow;
 			Utils::Text::utf8 mTitle;
 			Aux::Graphics::Colors::Color mColor;
 			ActivityIntent mIntent;
-			std::unique_ptr<Xr::Widgets::Widget> mWidget;
+			Xr::Widgets::Widget *mWidget;
+			std::shared_ptr<Xr::Widgets::Widget> mWidgetShared;
 
 			boost::signals2::signal<void (const Utils::Text::utf8 &oldTitle, const Utils::Text::utf8 &newTitle)> mTitleChanged;
 			boost::signals2::signal<void (const Aux::Graphics::Colors::Color &oldAccentColor, const Aux::Graphics::Colors::Color &newAccentColor)> mColorChanged;
 			boost::signals2::signal<void (const ActivityIntent &oldIntent, const ActivityIntent &newIntent)> mIntentChanged;
+			boost::signals2::signal<void (Xr::Widgets::Widget *oldWidget, Xr::Widgets::Widget *newWidget)> mWidgetChanged;
 	};
 
 	template <typename Handler>
@@ -59,6 +76,14 @@ namespace Unicorn::Sdk::Simulator::Mockups
 	{
 		return mIntentChanged.connect(std::forward<Handler>(handler));
 	}
+
+	template <typename Handler>
+	inline boost::signals2::connection Activity::AddWidgetChangedHandler(Handler &&handler)
+	{
+		return mWidgetChanged.connect(std::forward<Handler>(handler));
+	}
 }
+
+#include "ActivityWindow.hpp"
 
 #endif

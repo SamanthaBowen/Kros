@@ -16,12 +16,25 @@ namespace Unicorn::Sdk::Simulator::Mockups
 		public:
 			ActivityIntentBar();
 			ActivityIntentBar(std::shared_ptr<Xr::Sources::Source<ActivityIntent>> source);
+
+			template <typename Handler>
+			boost::signals2::connection AddIntentRequestedHandler(Handler &&handler);
 		private:
+			boost::signals2::signal<void (const ActivityIntent &intent)> mIntentRequested;
+
 			std::vector<Xr::Widgets::Widget*> mPathSegmentWidgetsBySegmentIndex;
 			std::vector<Xr::Widgets::Features::Label*> mPathSeparatorsBySegmentIndex;
 
 			virtual void HandleValueChanged(const std::optional<ActivityIntent> &oldValue, const std::optional<ActivityIntent> &newValue) override;
+
+			void OnIntentRequested(const ActivityIntent &intent);
 	};
+
+	template <typename Handler>
+	inline boost::signals2::connection ActivityIntentBar::AddIntentRequestedHandler(Handler &&handler)
+	{
+		return mIntentRequested.connect(std::forward<Handler>(handler));
+	}
 }
 
 #endif

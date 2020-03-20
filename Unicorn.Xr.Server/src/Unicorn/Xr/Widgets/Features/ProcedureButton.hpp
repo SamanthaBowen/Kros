@@ -17,6 +17,7 @@ namespace Unicorn::Xr::Widgets::Features
 	{
 		public:
 			ProcedureButton();
+			ProcedureButton(std::function<void ()> value);
 			ProcedureButton(const Utils::Text::utf8 &name);
 			ProcedureButton(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<std::function<void ()>>> &source);
 			ProcedureButton(const Utils::Text::utf8 &name, std::function<void ()> value);

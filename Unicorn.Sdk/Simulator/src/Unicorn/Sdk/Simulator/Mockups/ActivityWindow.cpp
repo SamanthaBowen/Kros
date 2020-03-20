@@ -69,6 +69,9 @@ ActivityWindow::ActivityWindow(Station *station) :
 	mIntentBar = make_unique<ActivityIntentBar>();
 	mIntentBar->SetValue(ActivityIntent({ "Mockups", "Scrollable Test" }));
 
+	mIntentBarIntentRequestedConnection =
+		mIntentBar->AddIntentRequestedHandler(bind(&ActivityWindow::RequestActivity, this, _1));
+
 	mTitleContainer->AddWidget(mTitleMainRow.get());
 	mTitleContainer->AddWidget(mIntentBar.get());
 	GetTitleSection()->SetInnerWidget(mTitleContainer.get());
@@ -110,14 +113,19 @@ void ActivityWindow::SetAccentColor(Color accentColor)
 
 void ActivityWindow::SetActivity(unique_ptr<Activity> activity)
 {
+	if (activity and activity->mWindow)
+		throw logic_error("Activity already has a window.");
+
 	mTitleChangedConnection.disconnect();
 	mColorChangedConnection.disconnect();
 	mIntentChangedConnection.disconnect();
+	mWidgetChangedConnection.disconnect();
 
 	mActivity = move(activity);
 
 	if (mActivity)
 	{
+		mActivity->mWindow = this;
 		mTitleChangedConnection = mActivity->AddTitleChangedHandler(bind(&ActivityWindow::SetTitle, this, _2));
 		SetTitle(mActivity->GetTitle());
 
@@ -134,6 +142,7 @@ void ActivityWindow::SetActivity(unique_ptr<Activity> activity)
 			);
 		mIntentBar->SetValue(mActivity->GetIntent());
 
+		mWidgetChangedConnection = mActivity->AddWidgetChangedHandler(bind((void (ActivityWindow::*)(Widget *))(&ActivityWindow::SetInnerWidget), this, _2));
 		SetInnerWidget(mActivity->GetWidget());
 	}
 	else
@@ -141,4 +150,9 @@ void ActivityWindow::SetActivity(unique_ptr<Activity> activity)
 		SetTitle("null activity");
 		SetInnerWidget(nullptr);
 	}
+}
+
+void ActivityWindow::RequestActivity(ActivityIntent intent)
+{
+	SetActivity(mStation->AcquireActivity(move(intent)));
 }

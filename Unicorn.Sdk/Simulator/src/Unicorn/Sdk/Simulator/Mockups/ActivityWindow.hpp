@@ -5,12 +5,12 @@
 #include <Unicorn/Xr/Widgets/Features/Label.hpp>
 #include <Unicorn/Xr/Widgets/Features/ProcedureButton.hpp>
 
-#include "Activity.hpp"
 #include "ActivityIntentBar.hpp"
 #include "Window.hpp"
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
+	class Activity;
 	class ActivityWindowStub;
 	class Station;
 
@@ -34,6 +34,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			boost::signals2::connection AddAccentColorChangedHandler(Handler &&handler);
 
 			void SetActivity(std::unique_ptr<Activity> activity);
+			void RequestActivity(ActivityIntent intent);
 		private:
 			Station *mStation;
 			Utils::Text::utf8 mTitle;
@@ -50,10 +51,13 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			boost::signals2::signal<void (const Utils::Text::utf8 &oldTitle, const Utils::Text::utf8 &newTitle)> mTitleChanged;
 			boost::signals2::signal<void (const Aux::Graphics::Colors::Color &oldColor, const Aux::Graphics::Colors::Color &newColor)> mColorChanged;
 
+			boost::signals2::scoped_connection mIntentBarIntentRequestedConnection;
+
 			std::unique_ptr<Activity> mActivity;
 			boost::signals2::scoped_connection mTitleChangedConnection;
 			boost::signals2::scoped_connection mColorChangedConnection;
 			boost::signals2::scoped_connection mIntentChangedConnection;
+			boost::signals2::scoped_connection mWidgetChangedConnection;
 
 			void SetTitle(Utils::Text::utf8 title);
 			void SetAccentColor(Aux::Graphics::Colors::Color accentColor);
@@ -71,5 +75,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 		return mColorChanged.connect(std::forward<Handler>(handler));
 	}
 }
+
+#include "Activity.hpp"
 
 #endif

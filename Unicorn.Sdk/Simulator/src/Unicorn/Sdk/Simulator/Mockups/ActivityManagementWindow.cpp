@@ -27,7 +27,7 @@ ActivityManagementWindow::ActivityManagementWindow(Station *station) :
 			make_unique<ProcedureButton>
 			(
 				"Create Window Button",
-				bind((void (Station::*)())(&Station::CreateActivityWindow), mStation)
+				bind((ActivityWindow* (Station::*)())(&Station::CreateActivityWindow), mStation)
 			)
 		)
 	)

@@ -6,6 +6,7 @@
 #include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
 
 #include "Activity.hpp"
+#include "ActivityWindow.hpp"
 #include "ActivityIntent.hpp"
 #include "ActivityManagementWindow.hpp"
 #include "StatusWindow.hpp"
@@ -20,12 +21,14 @@ namespace Unicorn::Sdk::Simulator::Mockups
 	class Station :
 		public Xr::Entity
 	{
+		friend ActivityWindow;
+
 		public:
 			Station(Viewers::SimulatorViewer *viewer);
 			virtual ~Station();
 
-			void CreateActivityWindow();
-			void CreateActivityWindow(ActivityIntent intent);
+			ActivityWindow *CreateActivityWindow();
+			ActivityWindow *CreateActivityWindow(ActivityIntent intent);
 			void CloseActivityWindow(ActivityWindow *window);
 		private:
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mActivityWindowsContainer;

@@ -7,8 +7,8 @@ namespace Unicorn::Xr::Styling
 	enum class LinearDirection :
 		int8_t
 	{
-		Negative	= -1,	//! \brief The X/Y/Z position increases as logical position increases.
-		Positive	=  1,	//! \brief The X/Y/Z position decreases as logical position increases.
+		Negative	= -1,	//! \brief The X/Y/Z position decreases as logical position increases.
+		Positive	=  1,	//! \brief The X/Y/Z position increases as logical position increases.
 	};
 }
 

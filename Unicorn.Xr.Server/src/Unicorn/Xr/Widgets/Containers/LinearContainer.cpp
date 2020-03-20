@@ -425,7 +425,8 @@ void LinearContainer::UpdatePlacement()
 
 	// TODO: Same code for isAnyWidgetGrabbed and NOT isAnyWidgetGrabbed.
 
-	const auto dir = GetEffectiveDirection().GetUnitVec();
+	const auto direction = GetEffectiveDirection();
+	const auto dir = direction.GetUnitVec();
 	multimap<Length, Widget*> widgetsByL;
 	bool isAnyWidgetGrabbed = false;
 
@@ -443,10 +444,11 @@ void LinearContainer::UpdatePlacement()
 
 	const auto &containerSizeHalf = GetSize()/2;
 
-	const auto gravity = GetEffectiveGravity();
+	const auto gravity = Gravity(direction.Axis, GetEffectiveGravity());
+	const auto gravityVec = gravity.GetVector();
 	
 	// Calculate unoffset position of starting point.
-	vec<Length, 3> xyz = double(int8_t(gravity)) * cwise_product(dir, containerSizeHalf) - (occupiedLength * double(int8_t(gravity) + 1)/2) * dir;
+	vec<Length, 3> xyz = cwise_product(gravityVec, containerSizeHalf) - (gravityVec + dir) * occupiedLength/2;
 
 	if (isAnyWidgetGrabbed)
 	{

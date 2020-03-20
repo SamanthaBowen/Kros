@@ -17,7 +17,7 @@ WelcomeActivity::WelcomeActivity(ActivityIntent intent) :
 	Activity("Welcome", DogerBlue, move(intent)),
 	//mScrollableContainer(make_unique<ScrollableContainer>()),
 	//mLinearContainer(mScrollableContainer->SetWidgetUnowned(make_unique<LinearContainer>())),
-	mLinearContainer(make_unique<LinearContainer>(DirectionSpec::NextLine)),
+	mLinearContainer(make_unique<LinearContainer>("Gravity Test", DirectionSpec::NextLine)),
 	mLabel(mLinearContainer->AddWidgetUnowned(make_unique<Label>())),
 	mNewEmailButton(mLinearContainer->AddWidgetUnowned(make_unique<ProcedureButton>([this]() { GetWindow()->RequestActivity(ActivityIntent({ "New", "Email Draft" })); })))
 {
@@ -44,6 +44,4 @@ WelcomeActivity::WelcomeActivity(ActivityIntent intent) :
 
 	//SetWidget(mScrollableContainer.get());
 	SetWidget(mLinearContainer.get());
-	mLabel->SetDebugSizeBoxIsVisible(true);
-	mNewEmailButton->SetDebugSizeBoxIsVisible(true);
 }

@@ -17,6 +17,8 @@ namespace Unicorn::Xr::Styling
 			LinearGravity Y;
 			LinearGravity Z;
 
+			constexpr Gravity(LinearGravity x, LinearGravity y, LinearGravity z);
+			constexpr Gravity(Axis axis, LinearGravity linearGravity);
 			boost::qvm::vec<double, 3> GetVector() const;
 	};
 	
@@ -52,6 +54,18 @@ namespace Unicorn::Xr::Styling
 			LinearGravitySpec Secondary;
 			LinearGravitySpec Tertiary;
 	};
+	
+	constexpr Gravity::Gravity(LinearGravity x, LinearGravity y, LinearGravity z) :
+		X(x), Y(y), Z(z)
+	{
+	}
+
+	inline constexpr Gravity::Gravity(Axis axis, LinearGravity linearGravity) :
+		X(axis == Axis::X ? linearGravity : LinearGravity::Center),
+		Y(axis == Axis::Y ? linearGravity : LinearGravity::Center),
+		Z(axis == Axis::Z ? linearGravity : LinearGravity::Center)
+	{
+	}
 	
 	inline boost::qvm::vec<double, 3> Gravity::GetVector() const
 	{

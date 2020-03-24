@@ -18,87 +18,84 @@ namespace Unicorn::Xr
 		class Theme;
 	}
 
-	namespace Widgets
+	namespace Widgets::Features
 	{
-		namespace Features
+		class BasicTextFeature :
+			public TextFeature<Utils::Text::utf8>
 		{
-			class BasicTextFeature :
-				public TextFeature<Utils::Text::utf8>
-			{
-				public:
-					enum class OverflowMode
-					{
-						Scale,
-						// TODO: Ellipsis,
-					};
+			public:
+				enum class OverflowMode
+				{
+					Scale,
+					// TODO: Ellipsis,
+				};
 
-					BasicTextFeature(const Utils::Text::utf8 &name);
-					BasicTextFeature(const Utils::Text::utf8 &name, const Utils::Text::utf8 &value);
-					BasicTextFeature(const Utils::Text::utf8 &name, const Utils::Text::utf32 &value);
-					BasicTextFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<Utils::Text::utf8>> &source);
+				BasicTextFeature(const Utils::Text::utf8 &name);
+				BasicTextFeature(const Utils::Text::utf8 &name, const Utils::Text::utf8 &value);
+				BasicTextFeature(const Utils::Text::utf8 &name, const Utils::Text::utf32 &value);
+				BasicTextFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<Utils::Text::utf8>> &source);
 
-					template <typename U>
-					BasicTextFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<U>> &source) :
-						BasicTextFeature(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(source))
-					{
-					}
+				template <typename U>
+				BasicTextFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<U>> &source) :
+					BasicTextFeature(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(source))
+				{
+				}
 
-					virtual ~BasicTextFeature() = default;
+				virtual ~BasicTextFeature() = default;
 
-					virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<Geometry::Length, 3> &spacePosition) override;
-					virtual boost::qvm::vec<Geometry::Length, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const override;
+				virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<Geometry::Length, 3> &spacePosition) override;
+				virtual boost::qvm::vec<Geometry::Length, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const override;
 
-					virtual Utils::Text::any_text_iterator GetOffsetTextPosition
-					(
-						const Utils::Text::any_text_iterator &textPosition,
-						Layout::Direction direction, Input::TextUnit unit
-					) override;
+				virtual Utils::Text::any_text_iterator GetOffsetTextPosition
+				(
+					const Utils::Text::any_text_iterator &textPosition,
+					Layout::Direction direction, Input::TextUnit unit
+				) override;
 
-					virtual Geometry::Length GetFontSize(const Utils::Text::any_text_iterator &textPosition) const override;
-					virtual Layout::Flow GetTextDirectionAt(const Utils::Text::any_text_iterator &textPosition) const override;
+				virtual Geometry::Length GetFontSize(const Utils::Text::any_text_iterator &textPosition) const override;
+				virtual Layout::Flow GetTextDirectionAt(const Utils::Text::any_text_iterator &textPosition) const override;
 
-					Layout::Alignment GetAlignment() const;
-					void SetAlignment(const Layout::Alignment &alignment);
+				Layout::Alignment GetAlignment() const;
+				void SetAlignment(const Layout::Alignment &alignment);
 
-					Styling::FlowSpec GetSpecifiedTextFlow() const;
-					void SetSpecifiedTextFlow(const Styling::FlowSpec &textFlow);
-					Styling::Flow GetEffectiveTextFlow() const;
+				Styling::FlowSpec GetSpecifiedTextFlow() const;
+				void SetSpecifiedTextFlow(const Styling::FlowSpec &textFlow);
+				Styling::Flow GetEffectiveTextFlow() const;
 
-					OverflowMode GetOverflowMode() const;
-					void SetOverflowMode(OverflowMode overflowMode);
-				protected:
-					virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
-					virtual void HandleThemeChanged() override;
-					virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
-					
-					virtual void HandleEffectiveTextFlowChanged(const Styling::Flow &oldTextFlow, const Styling::Flow &newTextFlow) {}
+				OverflowMode GetOverflowMode() const;
+				void SetOverflowMode(OverflowMode overflowMode);
+			protected:
+				virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
+				virtual void HandleThemeChanged() override;
+				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
+				
+				virtual void HandleEffectiveTextFlowChanged(const Styling::Flow &oldTextFlow, const Styling::Flow &newTextFlow) {}
 
-					// TODO: Add protected IsMultiline so this function can be private.
-					Utils::locked_ptr<Xr::detail::MovableText> GetOgreText();
-				private:
-					std::shared_ptr<Sources::Source<Geometry::Length>> CreateDefaultCharacterHeightSource();
+				// TODO: Add protected IsMultiline so this function can be private.
+				Utils::locked_ptr<Xr::detail::MovableText> GetOgreText();
+			private:
+				std::shared_ptr<Sources::Source<Geometry::Length>> CreateDefaultCharacterHeightSource();
 
-					Ogre::SceneNode *mOgreInner;
-					std::unique_ptr<Xr::detail::MovableText> mOgreText;
+				Ogre::SceneNode *mOgreInner;
+				std::unique_ptr<Xr::detail::MovableText> mOgreText;
 
-					Sources::WrapperSource<Layout::Alignment> mAlignmentSource;
-					Sources::WrapperSource<Styling::FlowSpec> mTextFlowSpecifiedSource;
-					Sources::WrapperSource<OverflowMode> mOverflowModeSource;
+				Sources::WrapperSource<Layout::Alignment> mAlignmentSource;
+				Sources::WrapperSource<Styling::FlowSpec> mTextFlowSpecifiedSource;
+				Sources::WrapperSource<OverflowMode> mOverflowModeSource;
 
-					void InitializeOgre();
-					Utils::locked_ptr<Ogre::SceneNode> GetOgreInnerSceneNode() const;
+				void InitializeOgre();
+				Utils::locked_ptr<Ogre::SceneNode> GetOgreInnerSceneNode() const;
 
-					virtual void HandleValueChanged(const std::optional<Utils::Text::utf8> &oldValue, const std::optional<Utils::Text::utf8> &newValue) override;
+				virtual void HandleValueChanged(const std::optional<Utils::Text::utf8> &oldValue, const std::optional<Utils::Text::utf8> &newValue) override;
 
-					void UpdateAlignmentAll();
-					void UpdateAlignmentExternalOnly();
-					void UpdateOverflow();
-					void UpdateSizeConstraints();
-					
-					void OnSpecifiedTextFlowChanged(const Styling::FlowSpec &oldTextFlow, const Styling::FlowSpec &newTextFlow);
-					void OnEffectiveTextFlowChanged(const Styling::Flow &oldTextFlow, const Styling::Flow &newTextFlow);
-			};
-		}
+				void UpdateAlignmentAll();
+				void UpdateAlignmentExternalOnly();
+				void UpdateOverflow();
+				void UpdateSizeConstraints();
+				
+				void OnSpecifiedTextFlowChanged(const Styling::FlowSpec &oldTextFlow, const Styling::FlowSpec &newTextFlow);
+				void OnEffectiveTextFlowChanged(const Styling::Flow &oldTextFlow, const Styling::Flow &newTextFlow);
+		};
 	}
 }
 

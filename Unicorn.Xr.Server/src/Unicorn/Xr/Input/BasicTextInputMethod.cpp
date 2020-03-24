@@ -178,7 +178,7 @@ BasicTextInputMethod::BasicTextInputMethod
 
 	mPrimaryCaretCreatedConnection =
 		Access<shared_ptr<SimpleSignal<shared_ptr<const TextCaret>>>>(Actions::Text::PrimaryCaretCreated)->
-		AddSignaledHandler([this](const auto &caret) { SetCaret(caret); });
+		AddSignaledHandler(bind(&BasicTextInputMethod::SetCaret, this, _1));
 
 	mUiTickHandler = bind(&BasicTextInputMethod::HandleUiTick, this);
 	XrUiSession::GetInstance().BeginInvokeOnUiThread(mUiTickHandler);
@@ -259,10 +259,14 @@ shared_ptr<const TextCaret> BasicTextInputMethod::GetCaret()
 
 void BasicTextInputMethod::SetCaret(shared_ptr<const TextCaret> caret)
 {
+	mCaretRemovedConnection.disconnect();
 	mCaret = move(caret);
 
 	if (mCaret)
+	{
+		mCaretRemovedConnection = mCaret->AddRemovedHandler(bind(&BasicTextInputMethod::SetCaret, this, nullptr));
 		UpdateKeyboardOutputs();
+	}
 	else
 		ResetKeyboardOutputs();
 }

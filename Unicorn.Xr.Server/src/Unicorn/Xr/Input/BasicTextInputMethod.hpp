@@ -97,6 +97,7 @@ namespace Unicorn::Xr::Input
 			std::chrono::steady_clock::time_point mKeyHoldNextRepeat;
 
 			std::shared_ptr<const Widgets::TextCaret> mCaret;
+			boost::signals2::scoped_connection mCaretRemovedConnection;
 
 			Aux::Input::OutSignal<CaretOperation<Utils::Text::any_text_iterator>> *mCaretMove;
 			Aux::Input::OutSignal<CaretOperation<Utils::Text::any_text>> *mCaretInsert;

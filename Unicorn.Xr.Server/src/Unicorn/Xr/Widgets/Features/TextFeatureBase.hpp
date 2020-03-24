@@ -27,7 +27,7 @@ namespace Unicorn::Xr::Widgets
 			friend class TextFeature;
 
 			public:
-				virtual ~TextFeatureBase() = default;
+				virtual ~TextFeatureBase();
 
 				virtual Utils::Text::any_text_iterator GetBeginTextPosition() = 0;
 				virtual Utils::Text::any_text_iterator GetEndTextPosition() = 0;
@@ -55,9 +55,9 @@ namespace Unicorn::Xr::Widgets
 				std::unordered_set<TextCaret*> mCarets;
 
 				virtual void AddCaret(TextCaret *caret) = 0;
-				virtual void RemoveCaret(TextCaret *caret) = 0;
+				virtual void RemoveCaret(TextCaret *caret);
 				virtual void AddSelection(TextSelection *selection) = 0;
-				virtual void RemoveSelection(TextSelection *selection) = 0;
+				virtual void RemoveSelection(TextSelection *selection);
 		};
 	}
 }

@@ -47,8 +47,7 @@ TextCaret::TextCaret
 
 TextCaret::~TextCaret()
 {
-	StopAttachedSelection();
-	mText->RemoveCaret(this);
+	RemoveSelf();
 }
 
 bool TextCaret::GetGrabTargetable() const
@@ -73,9 +72,15 @@ any_text_iterator TextCaret::GetOffsetTextPosition(Layout::Direction direction, 
 
 void TextCaret::RemoveSelf()
 {
-	mText->RemoveCaret(this);
-	// TODO: Remove from Viewer, somehow.
-	throw logic_error("Internal Unicorn Error: Arbitrary caret removal not yet supported.");
+	StopAttachedSelection();
+
+	if (mText and mText->mCarets.count(this))
+		mText->RemoveCaret(this);
+
+	mText = nullptr;
+	mTextPosition = utf8_view().begin();
+
+	mRemoved();
 }
 
 void TextCaret::MoveTo(const boost::qvm::vec<Length, 3> &spacePosition)
@@ -149,12 +154,16 @@ void TextCaret::StopAttachedSelection()
 		// Remove Attached Caret
 		const auto carets = mSelection->GetAttachedCarets();
 
-		if (carets[0] != this)
-			mText->RemoveCaret(carets[0]);
-		else
-			mText->RemoveCaret(carets[1]);
+		if (mText)
+		{
+			if (carets[0] != this)
+				mText->RemoveCaret(carets[0]);
+			else
+				mText->RemoveCaret(carets[1]);
 
-		mText->RemoveSelection(mSelection.get());
+			mText->RemoveSelection(mSelection.get());
+		}
+
 		mSelection = nullptr;
 		mSecondaryCaret = nullptr;
 	}
@@ -255,10 +264,13 @@ void TextCaret::OnGrabMoved(const Pose &oldPose, const Pose &newPose)
 
 void TextCaret::UpdateSize()
 {
-	const auto theme = GetTheme();
+	if (mText)
+	{
+		const auto theme = GetTheme();
 
-	if (mText->GetTextDirectionAt(mTextPosition).Orientation == Layout::Orientation::Vertical)
-		SetSize(mText->GetFontSize(mTextPosition), theme->GetCaretThickness(), theme->GetCaretDepth());
-	else
-		SetSize(theme->GetCaretThickness(), mText->GetFontSize(mTextPosition), theme->GetCaretDepth());
+		if (mText->GetTextDirectionAt(mTextPosition).Orientation == Layout::Orientation::Vertical)
+			SetSize(mText->GetFontSize(mTextPosition), theme->GetCaretThickness(), theme->GetCaretDepth());
+		else
+			SetSize(theme->GetCaretThickness(), mText->GetFontSize(mTextPosition), theme->GetCaretDepth());
+	}
 }

@@ -9,6 +9,14 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
+TextFeatureBase::~TextFeatureBase()
+{
+	const auto carets = move(mCarets);
+
+	for (auto &&caret : carets)
+		caret->RemoveSelf();
+}
+
 void TextFeatureBase::UpdateCarets()
 {
 	for (auto &&caret : mCarets)
@@ -40,9 +48,27 @@ void TextFeatureBase::FixCaretsFromValueChange(size_t oldCodeunitLength, size_t 
 			else
 			{
 				// TODO: Readjust, don't discard.
-				caret->StopAttachedSelection();
 				caret->RemoveSelf();
 			}
 		}
 	}
+}
+
+void TextFeatureBase::AddCaret(TextCaret *caret)
+{
+	mCarets.insert(caret);
+}
+
+void TextFeatureBase::RemoveCaret(TextCaret *caret)
+{
+	mCarets.erase(caret);
+	caret->RemoveSelf();
+}
+
+void TextFeatureBase::AddSelection(TextSelection *selection)
+{
+}
+
+void TextFeatureBase::RemoveSelection(TextSelection *selection)
+{
 }

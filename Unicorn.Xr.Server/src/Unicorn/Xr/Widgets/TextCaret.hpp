@@ -74,9 +74,10 @@ namespace Unicorn::Xr
 				) const;
 
 				template <typename Func>
+				boost::signals2::connection AddRemovedHandler(Func &&func) const { return mRemoved.connect(func); }
+
+				template <typename Func>
 				boost::signals2::connection AddTextPositionChangedHandler(Func &&func) { return mTextPositionChanged.connect(func); }
-				
-				void RemoveSelf();
 
 				void MoveTo(const boost::qvm::vec<Geometry::Length, 3> &spacePosition);
 				void MoveTo(const Utils::Text::any_text_iterator &textPosition);
@@ -95,6 +96,8 @@ namespace Unicorn::Xr
 				virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 				virtual void HandleThemeChanged() override;
 			private:
+				mutable boost::signals2::signal<void()> mRemoved;
+
 				boost::signals2::signal
 				<
 					void(const Utils::Text::any_text_iterator &newIter)
@@ -115,6 +118,7 @@ namespace Unicorn::Xr
 				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
 
+				void RemoveSelf();
 				void AttachGrab(const std::shared_ptr<Gestures::Grab> &grab);
 				void OnTextPositionChanged();
 				void UpdateSelectedAll();

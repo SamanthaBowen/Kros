@@ -47,17 +47,6 @@ namespace Unicorn::Xr::Widgets
 				bool GetSuggestsCaret() const;
 				void SetSuggestsCaret(bool suggestsCaret);
 
-				virtual void AddCaret(TextCaret *caret) override
-				{
-					mCarets.insert(Feature<Text>::AddChild(caret));
-				}
-
-				virtual void RemoveCaret(TextCaret *caret) override
-				{
-					Feature<Text>::RemoveChild(caret);
-					mCarets.erase(caret);
-				}
-
 				virtual Utils::Text::any_text Substring(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) const override
 				{
 					// HACK: If this works, it's only because substr isn't picky about which string the iterator points to.
@@ -182,15 +171,10 @@ namespace Unicorn::Xr::Widgets
 
 				std::unordered_map<std::shared_ptr<Gestures::Touch>, TouchInfo> mCaretsByTouch;
 
-				virtual void AddSelection(TextSelection *selection) override
-				{
-					Feature<Text>::AddChild(selection);
-				}
-
-				virtual void RemoveSelection(TextSelection *selection) override
-				{
-					Feature<Text>::RemoveChild(selection);
-				}
+				virtual void AddCaret(TextCaret *caret) override;
+				virtual void RemoveCaret(TextCaret *caret) override;
+				virtual void AddSelection(TextSelection *selection) override;
+				virtual void RemoveSelection(TextSelection *selection) override;
 
 				void HandleTouchMoved(const std::shared_ptr<Gestures::Touch> &touch);
 				void HandleTouchUnmade(const std::shared_ptr<Gestures::Touch> &touch);
@@ -222,7 +206,34 @@ namespace Unicorn::Xr::Widgets
 		{
 			mSuggestsCaret = suggestsCaret;
 		}
-		
+
+		template <typename Text>
+		inline void TextFeature<Text>::AddCaret(TextCaret *caret)
+		{
+			TextFeatureBase::AddCaret(Feature<Text>::AddChild(caret));
+		}
+
+		template <typename Text>
+		inline void TextFeature<Text>::RemoveCaret(TextCaret *caret)
+		{
+			Feature<Text>::RemoveChild(caret);
+			TextFeatureBase::RemoveCaret(caret);
+		}
+
+		template <typename Text>
+		inline void TextFeature<Text>::AddSelection(TextSelection *selection)
+		{
+			Feature<Text>::AddChild(selection);
+			TextFeatureBase::AddSelection(selection);
+		}
+
+		template <typename Text>
+		inline void TextFeature<Text>::RemoveSelection(TextSelection *selection)
+		{
+			Feature<Text>::RemoveChild(selection);
+			TextFeatureBase::RemoveSelection(selection);
+		}
+
 		template <typename Text>
 		inline TextFeature<Text>::TouchInfo::TouchInfo
 		(

@@ -69,18 +69,16 @@ void ActivityIntentBar::HandleValueChanged(const optional<ActivityIntent> &oldVa
 				segmentsContainer->RemoveWidget(separator);
 		}
 	}
-	mPathSeparatorsBySegmentIndex.erase(mPathSeparatorsBySegmentIndex.begin() + firstChangeIndex, mPathSeparatorsBySegmentIndex.end());
+	mPathSegmentWidgetsBySegmentIndex.erase(mPathSegmentWidgetsBySegmentIndex.begin() + firstChangeIndex, mPathSegmentWidgetsBySegmentIndex.end());
 	if (0 < firstChangeIndex)
-		mPathSegmentWidgetsBySegmentIndex.erase(mPathSegmentWidgetsBySegmentIndex.begin() + firstChangeIndex - 1, mPathSegmentWidgetsBySegmentIndex.end());
+		mPathSeparatorsBySegmentIndex.erase(mPathSeparatorsBySegmentIndex.begin() + firstChangeIndex - 1, mPathSeparatorsBySegmentIndex.end());
 	else
-		mPathSegmentWidgetsBySegmentIndex.clear();
+		mPathSeparatorsBySegmentIndex.clear();
 
 	// Add new segment widgets.
 	if (newValue)
 	{
 		const auto &newPathSegments = newValue->GetResource();
-
-		mPathSegmentWidgetsBySegmentIndex.erase(mPathSegmentWidgetsBySegmentIndex.begin() + firstChangeIndex, mPathSegmentWidgetsBySegmentIndex.end());
 
 		for (size_t i = firstChangeIndex; i < newPathSegments.size(); ++i)
 		{

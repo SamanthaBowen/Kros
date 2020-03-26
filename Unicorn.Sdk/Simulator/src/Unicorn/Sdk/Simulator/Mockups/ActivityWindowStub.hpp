@@ -5,6 +5,7 @@
 #include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
 #include <Unicorn/Xr/Widgets/Features/WrapperFeature.hpp>
 #include <Unicorn/Xr/Widgets/Features/Label.hpp>
+#include <Unicorn/Xr/Widgets/Features/ToggleButton.hpp>
 #include <Unicorn/Xr/Widgets/Features/ProcedureButton.hpp>
 
 namespace Unicorn::Sdk::Simulator::Mockups
@@ -22,8 +23,10 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mContainer;
 			std::unique_ptr<Xr::Widgets::Features::Label> mTitleLabel;
+			std::unique_ptr<Xr::Widgets::Features::ToggleButton> mHideShowButton;
+			std::unique_ptr<Xr::Widgets::Features::Label> mHideShowButtonLabel;
 			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mCloseButton;
-			
+
 			boost::signals2::scoped_connection mTitleChangedConnection;
 			boost::signals2::scoped_connection mColorChangedConnection;
 

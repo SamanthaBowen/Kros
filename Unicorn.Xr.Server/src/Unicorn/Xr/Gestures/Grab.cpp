@@ -46,6 +46,8 @@ void Grab::InjectInto(Root *root)
 		if (!PropagateImpl(root))
 			Unmake();
 	}
+	else if (root != mGrabbedEntity->GetRoot())
+		Unmake();
 }
 
 Entity *Grab::GetTarget() const

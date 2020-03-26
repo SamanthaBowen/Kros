@@ -74,13 +74,16 @@ void TextCaret::RemoveSelf()
 {
 	StopAttachedSelection();
 
-	if (mText and mText->mCarets.count(this))
-		mText->RemoveCaret(this);
+	if (mText)
+	{
+		const auto oldText = exchange(mText, nullptr);
+		mTextPosition = utf8_view().begin();
+		
+		if (oldText->mCarets.count(this))
+			oldText->RemoveCaret(this);
 
-	mText = nullptr;
-	mTextPosition = utf8_view().begin();
-
-	mRemoved();
+		mRemoved();
+	}
 }
 
 void TextCaret::MoveTo(const boost::qvm::vec<Length, 3> &spacePosition)

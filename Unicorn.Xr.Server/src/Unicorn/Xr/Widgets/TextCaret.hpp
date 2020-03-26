@@ -73,6 +73,8 @@ namespace Unicorn::Xr
 					Input::TextUnit unit = Input::TextUnit::Character
 				) const;
 
+				void RemoveSelf();
+
 				template <typename Func>
 				boost::signals2::connection AddRemovedHandler(Func &&func) const { return mRemoved.connect(func); }
 
@@ -118,7 +120,6 @@ namespace Unicorn::Xr
 				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
 
-				void RemoveSelf();
 				void AttachGrab(const std::shared_ptr<Gestures::Grab> &grab);
 				void OnTextPositionChanged();
 				void UpdateSelectedAll();

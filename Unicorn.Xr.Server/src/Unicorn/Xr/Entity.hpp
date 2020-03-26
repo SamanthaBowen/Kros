@@ -144,6 +144,9 @@ namespace Unicorn::Xr
 
 			Root *GetRoot();			//!< \return The Root this entity is a direct or indirect child of.
 
+			template <typename Handler>
+			boost::signals2::connection AddRootChangedHandler(Handler &&handler);
+
 			/*!
 				\brief Get this entity's parent entity.
 
@@ -346,6 +349,7 @@ namespace Unicorn::Xr
 			boost::signals2::signal<void ()> mDestroyed;
 
 			boost::signals2::signal<void (Entity*, Entity*)> mParentChanged;
+			boost::signals2::signal<void (Root*, Root*)> mRootChanged;
 			boost::signals2::signal<void (Entity*)> mChildAdded;
 			boost::signals2::signal<void (Entity*)> mChildRemoved;
 			boost::signals2::signal<void (const Utils::Text::utf8 &, const Utils::Text::utf8 &)> mNameChanged;
@@ -360,6 +364,7 @@ namespace Unicorn::Xr
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxClipChanged;
 
 			Entity *mParent;
+			boost::signals2::scoped_connection mParentRootChangedConnection;
 			boost::signals2::scoped_connection mParentAbsolutePoseChangedConnection;
 			boost::signals2::scoped_connection mParentThemeChangedConnection;
 			std::unordered_set<Entity*> mChildren;
@@ -404,6 +409,7 @@ namespace Unicorn::Xr
 			virtual void CacheEffectiveStyle();
 			void CacheEffectiveStyleTree();
 
+			void OnRootChanged(Root *oldRoot, Root *newRoot);
 			void OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newAbsolutePose);
 
 			virtual void OnEffectiveStyleChanged();
@@ -428,6 +434,12 @@ namespace Unicorn::Xr
 			Utils::locked_ptr<Ogre::SceneNode> GetSceneNode();
 			Utils::locked_ptr<const Ogre::SceneNode> GetSceneNode() const;
 	};
+
+	template <typename Handler>
+	inline boost::signals2::connection Entity::AddRootChangedHandler(Handler &&handler)
+	{
+		return mRootChanged.connect(std::forward<Handler>(handler));
+	}
 
 	inline const std::unordered_set<Entity*> &Entity::GetChildren() const
 	{

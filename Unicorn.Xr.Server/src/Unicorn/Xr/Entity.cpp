@@ -165,6 +165,7 @@ void Entity::SetParent(Entity *newParent)
 	if (oldParent)
 	{
 		mVisibleGlobal = mVisibleSpecified;
+		mParentRootChangedConnection.disconnect();
 		mParentAbsolutePoseChangedConnection.disconnect();
 		mParentThemeChangedConnection.disconnect();
 		oldParent->RemoveChild(this);
@@ -174,7 +175,8 @@ void Entity::SetParent(Entity *newParent)
 	{
 		mVisibleGlobal = newParent->mVisibleGlobal && mVisibleSpecified;
 		newParent->AddChild(this);
-		mParentThemeChangedConnection = newParent->AddThemeChangedHandler([this]() { OnThemeChanged(); });
+		mParentRootChangedConnection = newParent->AddRootChangedHandler(bind(&Entity::OnRootChanged, this, _1, _2));
+		mParentThemeChangedConnection = newParent->AddThemeChangedHandler(bind(&Entity::OnThemeChanged, this));
 
 		mParentAbsolutePoseChangedConnection =
 			newParent->AddAbsolutePoseChangedHandler
@@ -210,6 +212,13 @@ void Entity::SetParent(Entity *newParent)
 	OnEffectiveStyleChanged();
 
 	OnParentChanged(oldParent, newParent);
+
+	const auto oldRoot = oldParent ? oldParent->GetRoot() : nullptr;
+	const auto newRoot = newParent ? newParent->GetRoot() : nullptr;
+
+	if (oldRoot != newRoot)
+		OnRootChanged(oldRoot, newRoot);
+
 	OnAbsolutePoseChanged(oldAbsolutePose, GetAbsolutePose());
 	OnThemeChanged();
 }
@@ -218,6 +227,11 @@ void Entity::OnParentChanged(Entity *oldParent, Entity *newParent)
 {
 	HandleParentChanged(oldParent, newParent);
 	mParentChanged(oldParent, newParent);
+}
+
+void Entity::OnRootChanged(Root *oldRoot, Root *newRoot)
+{
+	mRootChanged(oldRoot, newRoot);
 }
 
 void Entity::AddChild(unique_ptr<Entity> &&child)

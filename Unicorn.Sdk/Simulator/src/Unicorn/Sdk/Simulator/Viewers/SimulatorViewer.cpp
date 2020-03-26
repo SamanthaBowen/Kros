@@ -29,11 +29,13 @@ using namespace Unicorn::Sdk::Simulator::Viewers;
 struct SimulatorViewer::PrimaryCaretInfo
 {
 	TextCaret *Caret;
-	boost::signals2::scoped_connection DestroyedConnection;
+	boost::signals2::scoped_connection RootChangedConnection;
+	boost::signals2::scoped_connection RemovedConnection;
 
-	inline PrimaryCaretInfo(TextCaret *caret, boost::signals2::scoped_connection destroyedConnection) :
+	inline PrimaryCaretInfo(TextCaret *caret, boost::signals2::scoped_connection rootChangedConnection, boost::signals2::scoped_connection removedConnection) :
 		Caret(caret),
-		DestroyedConnection(move(destroyedConnection))
+		RootChangedConnection(move(rootChangedConnection)),
+		RemovedConnection(move(removedConnection))
 	{
 	}
 };
@@ -170,7 +172,15 @@ shared_ptr<TextCaret> SimulatorViewer::ConsiderCaret
 		make_tuple
 		(
 			caretRaw,
-			caretRaw->AddDestroyedHandler([this, caretRaw]() { mPrimaryCaretInfos.erase(caretRaw); })
+			caretRaw->AddRootChangedHandler
+			(
+				[this, caretRaw] (auto oldRoot, auto newRoot)
+				{
+					if (newRoot != GetRoot())
+						caretRaw->RemoveSelf();
+				}
+			),
+			caretRaw->AddRemovedHandler([this, caretRaw] () { mPrimaryCaretInfos.erase(caretRaw); })
 		)
 	);
 

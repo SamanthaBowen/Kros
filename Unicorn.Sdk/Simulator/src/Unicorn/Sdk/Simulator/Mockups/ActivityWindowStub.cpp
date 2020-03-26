@@ -26,6 +26,14 @@ ActivityWindowStub::ActivityWindowStub(ActivityWindow *value) :
 	WrapperFeature("Activity Window Stub", make_shared<StorageSource<ActivityWindow *const>>(value)),
 	mContainer(make_unique<LinearContainer>(DirectionSpec::Next)),
 	mTitleLabel(mContainer->AddWidgetUnowned(make_unique<Label>(), LinearContainer::AlongSizeMode::Max)),
+	mHideShowButton
+	(
+		mContainer->AddWidgetUnowned
+		(
+			make_unique<ToggleButton>("Hide/Show Button")
+		)
+	),
+	mHideShowButtonLabel(make_unique<Label>("hdl", "-")),
 	mCloseButton
 	(
 		mContainer->AddWidgetUnowned
@@ -44,6 +52,7 @@ ActivityWindowStub::ActivityWindowStub(ActivityWindow *value) :
 		)
 	)
 {
+	mHideShowButton->SetFaceWidget(mHideShowButtonLabel.get());
 	mCloseButton->SetFaceWidget(make_unique<Label>("cbl", "X"));
 	mInnerWidget->SetInnerWidget(mContainer.get());
 

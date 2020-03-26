@@ -40,6 +40,17 @@ namespace
 
 void Touch::InjectInto(Root *root)
 {
+	vector<Entity *> entitiesToCheck;
+	entitiesToCheck.reserve(mPropagatedEntities.size());
+	for (const auto &entityConnectionPair : mPropagatedEntities)
+		entitiesToCheck.push_back(entityConnectionPair.first);
+
+	for (const auto entity : entitiesToCheck)
+	{
+		if (entity->GetRoot() != root)
+			Unpropagate(entity);
+	}
+
 	Propagate(root);
 }
 

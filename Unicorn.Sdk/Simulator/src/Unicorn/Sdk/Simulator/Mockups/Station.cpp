@@ -59,8 +59,8 @@ Station::Station(SimulatorViewer *viewer) :
 	mActivityWindowsContainer->SetAllowUserArrangement(true);
 	mActivityWindowsContainer->SetPose(0*m, 0*m, 0*m);
 	mMiscWindowsContainer->SetSize(infLength, infLength, infLength);
-	mActivityManagementWindow->SetPose({ -40*cm, 0*m, 20*cm }, roty_quat(quarter_tau*(0.75)));
-	mStatusWindow->SetPose({ 40*cm, 0*m, 20*cm }, roty_quat(-quarter_tau*(0.75)));
+	mActivityManagementWindow->SetPose({ -30*cm, 0*m, 30*cm }, roty_quat(quarter_tau*(0.75)));
+	mStatusWindow->SetPose({ 40*cm, 0*m, 30*cm }, roty_quat(-quarter_tau*(0.75)));
 
 	CreateActivityWindow(ActivityIntent({ "Welcome" }));
 	CreateActivityWindow(ActivityIntent({ "New", "Email Draft" }));

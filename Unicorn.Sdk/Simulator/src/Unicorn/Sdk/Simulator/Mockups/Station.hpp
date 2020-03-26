@@ -29,8 +29,9 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			ActivityWindow *CreateActivityWindow();
 			ActivityWindow *CreateActivityWindow(ActivityIntent intent);
-			void CloseActivityWindow(ActivityWindow *window);
 		private:
+			std::unordered_map<ActivityWindow *, std::unique_ptr<ActivityWindow>> mActivityWindows;
+
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mActivityWindowsContainer;
 
 			/*
@@ -41,6 +42,9 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			std::unique_ptr<ActivityManagementWindow> mActivityManagementWindow;
 			std::unique_ptr<StatusWindow> mStatusWindow;
 
+			void ShowActivityWindow(ActivityWindow *window);
+			void HideActivityWindow(ActivityWindow *window);
+			void CloseActivityWindow(ActivityWindow *window);
 			std::unique_ptr<Activity> AcquireActivity(ActivityIntent intent);
 	};
 }

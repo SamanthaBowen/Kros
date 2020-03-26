@@ -3,6 +3,7 @@
 
 #include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
 #include <Unicorn/Xr/Widgets/Features/Label.hpp>
+#include <Unicorn/Xr/Widgets/Features/ToggleButton.hpp>
 #include <Unicorn/Xr/Widgets/Features/ProcedureButton.hpp>
 
 #include "ActivityIntentBar.hpp"
@@ -23,6 +24,14 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			ActivityWindow(Station *station);
 			ActivityWindow(Station *station, std::unique_ptr<Activity> activity);
 
+			bool GetIsHidden() const;
+			void SetIsHidden(bool isHidden);
+
+			template <typename Handler>
+			boost::signals2::connection AddIsHiddenChangedHandler(Handler &&handler);
+
+			void Close();
+
 			Utils::Text::utf8 GetTitle() const;
 
 			template <typename Handler>
@@ -37,17 +46,21 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			void RequestActivity(ActivityIntent intent);
 		private:
 			Station *mStation;
+			bool mIsHidden;
 			Utils::Text::utf8 mTitle;
 			Aux::Graphics::Colors::Color mColor;
 
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleContainer;
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleMainRow;
+			std::unique_ptr<Xr::Widgets::Features::Label> mTitleLabel;
+			std::unique_ptr<Xr::Widgets::Features::ToggleButton> mIsHiddenButton;
+			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mCloseButton;
+			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleNavigationRow;
 			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mBackButton;
 			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mForwardButton;
-			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mCloseButton;
-			std::unique_ptr<Xr::Widgets::Features::Label> mTitleLabel;
 			std::unique_ptr<ActivityIntentBar> mIntentBar;
 
+			boost::signals2::signal<void (bool oldIsHidden, bool newIsHidden)> mIsHiddenChanged;
 			boost::signals2::signal<void (const Utils::Text::utf8 &oldTitle, const Utils::Text::utf8 &newTitle)> mTitleChanged;
 			boost::signals2::signal<void (const Aux::Graphics::Colors::Color &oldColor, const Aux::Graphics::Colors::Color &newColor)> mColorChanged;
 
@@ -62,7 +75,13 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			void SetTitle(Utils::Text::utf8 title);
 			void SetAccentColor(Aux::Graphics::Colors::Color accentColor);
 	};
-	
+
+	template <typename Handler>
+	inline boost::signals2::connection ActivityWindow::AddIsHiddenChangedHandler(Handler &&handler)
+	{
+		return mIsHiddenChanged.connect(std::forward<Handler>(handler));
+	}
+
 	template <typename Handler>
 	inline boost::signals2::connection ActivityWindow::AddTitleChangedHandler(Handler &&handler)
 	{

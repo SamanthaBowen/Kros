@@ -1,5 +1,7 @@
 #include "ActivityWindowStub.hpp"
 
+#include <Unicorn/Xr/Sources/AdapterSource.hpp>
+#include <Unicorn/Xr/Sources/SubpropertySource.hpp>
 #include <Unicorn/Xr/Sources/StorageSource.hpp>
 
 #include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
@@ -26,14 +28,44 @@ ActivityWindowStub::ActivityWindowStub(ActivityWindow *value) :
 	WrapperFeature("Activity Window Stub", make_shared<StorageSource<ActivityWindow *const>>(value)),
 	mContainer(make_unique<LinearContainer>(DirectionSpec::Next)),
 	mTitleLabel(mContainer->AddWidgetUnowned(make_unique<Label>(), LinearContainer::AlongSizeMode::Max)),
-	mHideShowButton
+	mWindowIsHiddenSource
+	(
+		MakeSubpropertySource
+		(
+			GetSource(),
+			bind(&ActivityWindow::GetIsHidden, _1), bind(&ActivityWindow::SetIsHidden, _1, _2),
+			[this] (auto window, auto &&handler) { return window->AddIsHiddenChangedHandler(handler); }
+		)
+	),
+	mIsHiddenButton
 	(
 		mContainer->AddWidgetUnowned
 		(
-			make_unique<ToggleButton>("Hide/Show Button")
+			make_unique<ToggleButton>
+			(
+				"Is Hidden Button",
+				mWindowIsHiddenSource
+			)
 		)
 	),
-	mHideShowButtonLabel(make_unique<Label>("hdl", "-")),
+	mIsHiddenButtonLabel
+	(
+		make_unique<Label>
+		(
+			"Is Hidden Button Label",
+			make_shared<AdapterSource<utf8>>
+			(
+				mWindowIsHiddenSource,
+				[](bool isHidden)
+				{
+					if (isHidden)
+						return "[]";
+					else
+						return "-";
+				}
+			)
+		)
+	),
 	mCloseButton
 	(
 		mContainer->AddWidgetUnowned
@@ -45,14 +77,14 @@ ActivityWindowStub::ActivityWindowStub(ActivityWindow *value) :
 				{
 					if (auto valueOpt = TryGetValue())
 					{
-						(*valueOpt)->mStation->CloseActivityWindow(*valueOpt);
+						(*valueOpt)->Close();
 					}
 				}
 			)
 		)
 	)
 {
-	mHideShowButton->SetFaceWidget(mHideShowButtonLabel.get());
+	mIsHiddenButton->SetFaceWidget(mIsHiddenButtonLabel.get());
 	mCloseButton->SetFaceWidget(make_unique<Label>("cbl", "X"));
 	mInnerWidget->SetInnerWidget(mContainer.get());
 

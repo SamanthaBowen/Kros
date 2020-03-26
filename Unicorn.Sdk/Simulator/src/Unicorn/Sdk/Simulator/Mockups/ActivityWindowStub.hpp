@@ -23,8 +23,9 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mContainer;
 			std::unique_ptr<Xr::Widgets::Features::Label> mTitleLabel;
-			std::unique_ptr<Xr::Widgets::Features::ToggleButton> mHideShowButton;
-			std::unique_ptr<Xr::Widgets::Features::Label> mHideShowButtonLabel;
+			std::shared_ptr<Xr::Sources::Source<bool>> mWindowIsHiddenSource;
+			std::unique_ptr<Xr::Widgets::Features::ToggleButton> mIsHiddenButton;
+			std::unique_ptr<Xr::Widgets::Features::Label> mIsHiddenButtonLabel;
 			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mCloseButton;
 
 			boost::signals2::scoped_connection mTitleChangedConnection;

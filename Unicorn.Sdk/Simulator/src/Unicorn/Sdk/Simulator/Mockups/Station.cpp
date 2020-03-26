@@ -59,7 +59,10 @@ Station::Station(SimulatorViewer *viewer) :
 	mActivityWindowsContainer->SetAllowUserArrangement(true);
 	mActivityWindowsContainer->SetPose(0*m, 0*m, 0*m);
 	mMiscWindowsContainer->SetSize(infLength, infLength, infLength);
+
 	mActivityManagementWindow->SetPose({ -30*cm, 0*m, 30*cm }, roty_quat(quarter_tau*(0.75)));
+	mActivityManagementWindow->SetTitleIsVisible(true);
+
 	mStatusWindow->SetPose({ 40*cm, 0*m, 30*cm }, roty_quat(-quarter_tau*(0.75)));
 
 	CreateActivityWindow(ActivityIntent({ "Welcome" }));
@@ -82,8 +85,9 @@ ActivityWindow *Station::CreateActivityWindow(ActivityIntent intent)
 		auto windowUp = make_unique<ActivityWindow>(this, move(activity));
 		auto window = windowUp.get();
 
+		mActivityWindows.emplace(window, move(windowUp));
 		mActivityManagementWindow->AddActivityWindow(window);
-		mActivityWindowsContainer->AddWidget(move(windowUp));
+		mActivityWindowsContainer->AddWidget(window);
 
 		return window;
 	}
@@ -91,10 +95,21 @@ ActivityWindow *Station::CreateActivityWindow(ActivityIntent intent)
 		return nullptr;
 }
 
+void Station::ShowActivityWindow(ActivityWindow *window)
+{
+	mActivityWindowsContainer->AddWidget(window);
+}
+
+void Station::HideActivityWindow(ActivityWindow *window)
+{
+	mActivityWindowsContainer->RemoveWidget(window);
+}
+
 void Station::CloseActivityWindow(ActivityWindow *window)
 {
 	mActivityManagementWindow->RemoveActivityWindow(window);
-	mActivityWindowsContainer->RemoveWidget(window);
+	HideActivityWindow(window);
+	mActivityWindows.erase(window);
 }
 
 namespace

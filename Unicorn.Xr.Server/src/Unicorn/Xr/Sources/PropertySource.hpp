@@ -17,75 +17,98 @@ namespace Unicorn::Xr::Sources
 		private:
 			using PropertyValueChangedEvent = typename boost::signals2::signal<void (const T &oldValue, const T &newValue)>;
 			using PropertyValueChangedHandler = typename PropertyValueChangedEvent::slot_type;
-
-			std::function<T()> mGet;
-			std::function<void(const T &value)> mSet;
-			typename std::function<boost::signals2::connection(const PropertyValueChangedHandler &handler)> mAddValueChangedHandler;
 		public:
 			using ValueChangedHandler = PropertyValueChangedHandler;
 
 			template <typename TGet, typename TSet, typename TAddValueHandler>
-			PropertySource(TGet &&get, TSet &&set, TAddValueHandler &&addValueHandler) :
-				mGet(get),
-				mSet(set),
-				mAddValueChangedHandler(addValueHandler)
-			{
-			}
+			PropertySource(TGet &&get, TSet &&set, TAddValueHandler &&addValueHandler);
 
 			template <typename TGet, typename TSet>
-			PropertySource(TGet &&get, TSet &&set, std::nullptr_t addValueHandler) :
-				mGet(get),
-				mSet(set),
-				mAddValueChangedHandler([](const PropertyValueChangedHandler &h) { return boost::signals2::connection(); })
-			{
-			}
+			PropertySource(TGet &&get, TSet &&set, std::nullptr_t addValueHandler);
 
 			virtual ~PropertySource() override = default;
 
-			virtual bool CanGetValue() const override
-			{
-				return bool(mGet);
-			}
-
-			virtual const T GetValue() const override
-			{
-				return mGet();
-			}
-
-			virtual const std::optional<T> TryGetValue() const override
-			{
-				if (mGet)
-					return mGet();
-				else
-					return std::nullopt;
-			}
-
-			virtual bool CanSetValue() const override
-			{
-				return bool(mSet);
-			}
-
-			virtual void SetValue(const T &value) override
-			{
-				mSet(value);
-			}
-
-			virtual bool TrySetValue(const T &value) override
-			{
-				if (mSet)
-				{
-					mSet(value);
-					return true;
-				}
-				else
-					return false;
-			}
-
-			virtual boost::signals2::connection AddValueChangedHandler(const typename Source<T>::ValueChangedHandler &handler) override
-			{
-				return mAddValueChangedHandler([handler](const T &o, const T &n) { handler(o, n); });
-			}
+			virtual bool CanGetValue() const override;
+			virtual const T GetValue() const override;
+			virtual const std::optional<T> TryGetValue() const override;
+			virtual bool CanSetValue() const override;
+			virtual void SetValue(const T &value) override;
+			virtual bool TrySetValue(const T &value) override;
+			virtual boost::signals2::connection AddValueChangedHandler(const typename Source<T>::ValueChangedHandler &handler) override;
+		private:
+			std::function<T()> mGet;
+			std::function<void(const T &value)> mSet;
+			typename std::function<boost::signals2::connection(const PropertyValueChangedHandler &handler)> mAddValueChangedHandler;
 	};
+
+	template <typename T>
+	template <typename TGet, typename TSet, typename TAddValueHandler>
+	inline PropertySource<T>::PropertySource(TGet &&get, TSet &&set, TAddValueHandler &&addValueHandler) :
+		mGet(get),
+		mSet(set),
+		mAddValueChangedHandler(addValueHandler)
+	{
+	}
+
+	template <typename T>
+	template <typename TGet, typename TSet>
+	inline PropertySource<T>::PropertySource(TGet &&get, TSet &&set, std::nullptr_t addValueHandler) :
+		mGet(get),
+		mSet(set),
+		mAddValueChangedHandler([](const PropertyValueChangedHandler &h) { return boost::signals2::connection(); })
+	{
+	}
+
+	template <typename T>
+	inline bool PropertySource<T>::CanGetValue() const
+	{
+		return bool(mGet);
+	}
+
+	template <typename T>
+	inline const T PropertySource<T>::GetValue() const
+	{
+		return mGet();
+	}
+
+	template <typename T>
+	inline const std::optional<T> PropertySource<T>::TryGetValue() const
+	{
+		if (mGet)
+			return mGet();
+		else
+			return std::nullopt;
+	}
+
+	template <typename T>
+	inline bool PropertySource<T>::CanSetValue() const
+	{
+		return bool(mSet);
+	}
+
+	template <typename T>
+	inline void PropertySource<T>::SetValue(const T &value)
+	{
+		mSet(value);
+	}
+
+	template <typename T>
+	inline bool PropertySource<T>::TrySetValue(const T &value)
+	{
+		if (mSet)
+		{
+			mSet(value);
+			return true;
+		}
+		else
+			return false;
+	}
+
+	template <typename T>
+	inline boost::signals2::connection PropertySource<T>::AddValueChangedHandler(const typename Source<T>::ValueChangedHandler &handler)
+	{
+		return mAddValueChangedHandler([handler](const T &o, const T &n) { handler(o, n); });
+	}
 }
 
 #endif

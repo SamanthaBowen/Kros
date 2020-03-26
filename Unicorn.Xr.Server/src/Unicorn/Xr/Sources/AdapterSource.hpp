@@ -145,6 +145,12 @@ namespace Unicorn::Xr::Sources
 				ConfigureSets(inner, std::forward<Set&&>(convertSet));
 			}
 
+			template <typename U, typename Get>
+			AdapterSource(std::shared_ptr<Source<U>> inner, Get &&convertGet) :
+				AdapterSource(std::move(inner), std::forward<Get>(convertGet), nullptr)
+			{
+			}
+
 			virtual ~AdapterSource() override = default;
 
 			virtual bool CanGetValue() const override

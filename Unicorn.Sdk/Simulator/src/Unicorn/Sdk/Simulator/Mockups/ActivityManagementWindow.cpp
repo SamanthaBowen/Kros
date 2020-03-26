@@ -17,7 +17,7 @@ using namespace Unicorn::Sdk::Simulator::Mockups;
 using namespace Unicorn::Sdk::Simulator::Reference;
 
 ActivityManagementWindow::ActivityManagementWindow(Station *station) :
-	MinimalWindow("Activity Management Window", Grey),
+	MinimalWindow("Activities", Grey),
 	mStation(station),
 	mWindowStubsContainer(AddWidgetUnowned(make_unique<LinearContainer>(DirectionSpec::NextLine))),
 	mCreateWindowButton
@@ -32,7 +32,7 @@ ActivityManagementWindow::ActivityManagementWindow(Station *station) :
 		)
 	)
 {
-	mCreateWindowButton->SetFaceWidget(make_unique<Label>("l", "Create Window"));
+	mCreateWindowButton->SetFaceWidget(make_unique<Label>("l", "Launch New Activity"));
 }
 
 void ActivityManagementWindow::AddActivityWindow(ActivityWindow *window)

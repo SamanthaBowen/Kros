@@ -2,6 +2,7 @@
 #define Unicorn_Sdk_Simulator_Mockups_Station_hpp
 
 #include <Unicorn/Xr/Entity.hpp>
+#include <Unicorn/Xr/Input/VirtualKeyboard.hpp>
 #include <Unicorn/Xr/Widgets/Containers/FreeformContainer.hpp>
 #include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
 
@@ -38,9 +39,10 @@ namespace Unicorn::Sdk::Simulator::Mockups
 				HACK: The only way the windows will have visible panels/plane borders is if
 				they are in a container so they are given a compartment.
 			*/
-			std::unique_ptr<Xr::Widgets::Containers::FreeformContainer> mMiscWindowsContainer;
+			std::unique_ptr<Xr::Widgets::Containers::FreeformContainer> mMiscWidgetsContainer;
 			std::unique_ptr<ActivityManagementWindow> mActivityManagementWindow;
 			std::unique_ptr<StatusWindow> mStatusWindow;
+			std::shared_ptr<Xr::Input::VirtualKeyboard> mKeyboard;
 
 			void ShowActivityWindow(ActivityWindow *window);
 			void HideActivityWindow(ActivityWindow *window);

@@ -14,8 +14,6 @@
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 #include <Unicorn/Xr/Graphics/detail/FreeImagePicture.hpp>
 #include <Unicorn/Xr/Graphics/detail/OpencvPicture.hpp>
-#include <Unicorn/Xr/Input/VirtualKeyboard.hpp>
-#include <Unicorn/Xr/Input/TestKeyboardBehavior.hpp>
 
 #include <Unicorn/Xr/Reference/HumanScale.hpp>
 #include <Unicorn/Xr/Reference/HumanDummy.hpp>
@@ -92,7 +90,6 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Graphics;
 using namespace Unicorn::Xr::Graphics::detail;
-using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Styling;
@@ -228,20 +225,6 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	//auto welcomeSign = yield_shared(new WelcomeSign());
 	//superspace->AddWidget(welcomeSign);
 	//welcomeSign->SetPose(0.0, 0.0, -0.75);
-
-	/*
-	auto keyboard = make_shared<VirtualKeyboard>();
-	superspace->AddWidget(keyboard);
-	keyboard->SetPose(Pose(0.0*m, -0.25*m, -0.75*m, rotx_quat(-(1/8.0)*tau)));
-
-	if (auto viewerS = dynamic_cast<SimulatorViewer*>(viewer))
-	{
-		viewerS->AddTextInputMethod
-		(
-			make_shared<BasicTextInputMethod>(keyboard, make_shared<TestKeyboardBehavior>())
-		);
-	}
-	*/
 
 	/*
 	shared_ptr<MediaPlayer::Player> player = make_shared<MediaPlayer::Player>();

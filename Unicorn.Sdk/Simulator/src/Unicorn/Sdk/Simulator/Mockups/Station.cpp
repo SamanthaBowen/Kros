@@ -7,8 +7,12 @@
 #include "ActivityWindow.hpp"
 
 #include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
+#include <Unicorn/Xr/Input/BasicTextInputMethod.hpp>
+#include <Unicorn/Xr/Input/TestKeyboardBehavior.hpp>
 #include <Unicorn/Xr/Widgets/Features/Label.hpp>
 #include <Unicorn/Xr/Widgets/Containers/ScrollableContainer.hpp>
+
+#include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 #include "EmailPanel.hpp"
 #include "Activities/DefaultActivity.hpp"
 #include "Activities/WelcomeActivity.hpp"
@@ -18,6 +22,7 @@ using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets::Containers;
@@ -50,20 +55,32 @@ namespace
 Station::Station(SimulatorViewer *viewer) :
 	Entity("Station"),
 	mActivityWindowsContainer(AddChildUnowned(make_unique<LinearContainer>("Activity Windows Container", DirectionSpec::Next))),
-	mMiscWindowsContainer(AddChildUnowned(make_unique<FreeformContainer>("Misc Windows Container"))),
-	mActivityManagementWindow(mMiscWindowsContainer->AddWidgetUnowned(make_unique<ActivityManagementWindow>(this))),
-	mStatusWindow(mMiscWindowsContainer->AddWidgetUnowned(make_unique<StatusWindow>(viewer)))
+	mMiscWidgetsContainer(AddChildUnowned(make_unique<FreeformContainer>("Misc Widgets Container"))),
+	mActivityManagementWindow(mMiscWidgetsContainer->AddWidgetUnowned(make_unique<ActivityManagementWindow>(this))),
+	mStatusWindow(mMiscWidgetsContainer->AddWidgetUnowned(make_unique<StatusWindow>(viewer))),
+	mKeyboard(mMiscWidgetsContainer->AddWidget(make_shared<VirtualKeyboard>()))
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
 	mActivityWindowsContainer->SetAllowUserArrangement(true);
 	mActivityWindowsContainer->SetPose(0*m, 0*m, 0*m);
-	mMiscWindowsContainer->SetSize(infLength, infLength, infLength);
+	mMiscWidgetsContainer->SetAllowUserArrangement(true);
+	mMiscWidgetsContainer->SetSize(infLength, infLength, infLength);
 
 	mActivityManagementWindow->SetPose({ -30*cm, 0*m, 30*cm }, roty_quat(quarter_tau*(0.75)));
 	mActivityManagementWindow->SetTitleIsVisible(true);
 
 	mStatusWindow->SetPose({ 40*cm, 0*m, 30*cm }, roty_quat(-quarter_tau*(0.75)));
+
+	mKeyboard->SetPose(Pose(0.0*m, -0.25*m, 0*m, rotx_quat(-(1/8.0)*tau)));
+
+	if (viewer)
+	{
+		viewer->AddTextInputMethod
+		(
+			make_shared<BasicTextInputMethod>(mKeyboard, make_shared<TestKeyboardBehavior>())
+		);
+	}
 
 	CreateActivityWindow(ActivityIntent({ "Welcome" }));
 	CreateActivityWindow(ActivityIntent({ "New", "Email Draft" }));

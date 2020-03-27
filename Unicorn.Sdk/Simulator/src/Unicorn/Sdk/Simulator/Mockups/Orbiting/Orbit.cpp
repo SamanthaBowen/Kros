@@ -1,6 +1,7 @@
 #include "Orbit.hpp"
 
 #include <Unicorn/Utils/Math/Constants.hpp>
+#include <Unicorn/Xr/Reference/HumanScale.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
 
 #include "OrbitHandle.hpp"
@@ -26,6 +27,11 @@ namespace
 		anchor->SetInnerEntity(move(entity));
 		return entityPtr;
 	}
+}
+
+Orbit::Orbit(Space worldSpace, Space viewerSpace) :
+	Orbit(move(worldSpace), move(viewerSpace), Human::ThumbTipReach::cRoughAvg/2)
+{
 }
 
 Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
@@ -70,6 +76,18 @@ Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
 
 Orbit::~Orbit()
 {
+}
+
+void Orbit::SetWorldSpace(Space worldSpace)
+{
+	mTrackWorldXzAnchor->SetOrientationSpace(worldSpace);
+	mHandleAnchor->SetOrientationSpace(worldSpace);
+}
+
+void Orbit::SetViewerSpace(Space viewerSpace)
+{
+	mTrackViewerXzAnchor->SetOrientationSpace(viewerSpace);
+	mTrackViewerYzAnchor->SetOrientationSpace(viewerSpace);
 }
 
 void Orbit::SetMountedEntity(Entity *entity)

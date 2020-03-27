@@ -24,6 +24,8 @@
 #include <OgreGLTextureCommon.h>
 #include <OgreGL3PlusTexture.h>
 
+#include "Unicorn/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
+
 #include "ArCameraSet.hpp"
 #include "detail/HandGestureController.hpp"
 #include "detail/OgreConvert.hpp"
@@ -44,11 +46,14 @@ using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Aux::Media;
 
 using Unicorn::Xr::Light;
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Input::SkeletonOverlays;
 using namespace Unicorn::Xr::Reference;
 
 using namespace Unicorn::Sdk::Simulator;
+using namespace Unicorn::Sdk::Simulator::Mockups;
+using namespace Unicorn::Sdk::Simulator::Mockups::Orbiting;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 using namespace Unicorn::Sdk::Simulator::Viewers::detail;
 
@@ -186,7 +191,10 @@ OpenxrViewer::OpenxrViewer
 ) :
 	SimulatorViewer("OpenXR Simulator Viewer", earth),
 	mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
-	mImpl(make_unique<Impl>())
+	mImpl(make_unique<Impl>()),
+	mStationOrbitAnchor(nullptr),
+	mStationOrbit(nullptr),
+	mStation(make_unique<Station>(this))
 {
 	AddChild(make_unique<Light>());
 	
@@ -216,6 +224,8 @@ OpenxrViewer::OpenxrViewer
 		AddChild(make_unique<SkeletonOverlay>(&mSkeletonController->GetSkeleton()));
 		mHandGestures = make_unique<HandGestureController>(this, &mSkeletonController->GetSkeleton());
 	}
+
+	mStationOrbit->SetMountedEntity(mStation.get());
 }
 
 OpenxrViewer::~OpenxrViewer()
@@ -621,4 +631,30 @@ OpenxrViewer::Duration OpenxrViewer::GetArLatency()
 		return mArCameraSet->GetLatency();
 	else
 		return Duration::from_value(numeric_limits<double>::infinity());
+}
+
+Station *OpenxrViewer::GetStation()
+{
+	return mStation.get();
+}
+
+void OpenxrViewer::HandleParentChanged(Entity *oldParent, Entity *newParent)
+{
+	if (newParent)
+	{
+		auto viewerSpace = GetSpace();
+		auto worldSpace = newParent->GetSpace();
+
+		mStationOrbitAnchor = make_unique<SpatialAnchor>(viewerSpace, worldSpace);
+		mStationOrbit = make_unique<Orbit>(worldSpace, viewerSpace);
+
+		mStationOrbitAnchor->SetInnerEntity(mStationOrbit.get());
+		mStationOrbit->SetMountedEntity(mStation.get());
+		AddChild(mStationOrbitAnchor.get());
+	}
+	else
+	{
+		mStationOrbitAnchor = nullptr;
+		mStationOrbit = nullptr;
+	}
 }

@@ -24,6 +24,7 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
 using namespace Unicorn::Sdk::Simulator::Controllers;
+using namespace Unicorn::Sdk::Simulator::Mockups;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
 struct SimulatorViewer::PrimaryCaretInfo
@@ -154,6 +155,11 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 
 SimulatorViewer::~SimulatorViewer()
 {
+}
+
+Station *SimulatorViewer::GetStation()
+{
+	return nullptr;
 }
 
 shared_ptr<TextCaret> SimulatorViewer::ConsiderCaret

@@ -21,28 +21,53 @@ SpatialAnchor::SpatialAnchor(Space position, Space orientation) :
 {
 }
 
-void SpatialAnchor::SetInnerEntity(unique_ptr<Entity> innerEntity)
+void SpatialAnchor::SetPositionSpace(Geometry::Space positionSpace)
+{
+	mPositionAnchor = move(positionSpace);
+	UpdateAnchoring();
+}
+
+void SpatialAnchor::SetOrientationSpace(Geometry::Space orientationSpace)
+{
+	mPitchAnchor = orientationSpace;
+	mYawAnchor = orientationSpace;
+	mRollAnchor = orientationSpace;
+	UpdateAnchoring();
+}
+
+void SpatialAnchor::SetInnerEntity(Entity *innerEntity)
 {
 	if (mInnerEntity)
 		RemoveChild(mInnerEntity);
 
 	if (innerEntity)
-		mInnerEntity = AddChildUnowned(move(innerEntity));
+		mInnerEntity = AddChild(innerEntity);
 	else
-		mInnerEntity = move(innerEntity);
+		mInnerEntity = innerEntity;
+}
+
+void SpatialAnchor::SetInnerEntity(unique_ptr<Entity> innerEntity)
+{
+	SetInnerEntity(innerEntity.get());
+	AddChild(move(innerEntity));
 }
 
 void SpatialAnchor::HandleParentChanged(Entity *oldParent, Entity *newParent)
 {
-	if (newParent)
+	UpdateAnchoring();
+}
+
+void SpatialAnchor::UpdateAnchoring()
+{
+	if (const auto parent = GetParent())
 	{
 		mPositionAnchorRelationChanged =
-			mPositionAnchor.AddRelationChangedHandler(newParent->GetSpace(), bind(&SpatialAnchor::UpdatePose, this));
+			mPositionAnchor.AddRelationChangedHandler(parent->GetSpace(), bind(&SpatialAnchor::UpdatePose, this));
 
 		if (mPitchAnchor != mPositionAnchor)
 		{
 			mPitchAnchorRelationChanged =
-				mPitchAnchor.AddRelationChangedHandler(newParent->GetSpace(), bind(&SpatialAnchor::UpdatePose, this));
+				mPitchAnchor.AddRelationChangedHandler(parent->GetSpace(), bind(&SpatialAnchor::UpdatePose, this));
 		}
 		else
 			mPitchAnchorRelationChanged.disconnect();
@@ -54,7 +79,7 @@ void SpatialAnchor::HandleParentChanged(Entity *oldParent, Entity *newParent)
 		)
 		{
 			mYawAnchorRelationChanged =
-				mYawAnchor.AddRelationChangedHandler(newParent->GetSpace(), bind(&SpatialAnchor::UpdatePose, this));
+				mYawAnchor.AddRelationChangedHandler(parent->GetSpace(), bind(&SpatialAnchor::UpdatePose, this));
 		}
 		else
 			mYawAnchorRelationChanged.disconnect();
@@ -67,12 +92,12 @@ void SpatialAnchor::HandleParentChanged(Entity *oldParent, Entity *newParent)
 		)
 		{
 			mRollAnchorRelationChanged =
-				mRollAnchor.AddRelationChangedHandler(newParent->GetSpace(), bind(&SpatialAnchor::UpdatePose, this));
+				mRollAnchor.AddRelationChangedHandler(parent->GetSpace(), bind(&SpatialAnchor::UpdatePose, this));
 		}
 		else
 			mRollAnchorRelationChanged.disconnect();
 
-		mParentSpace = newParent->GetSpace();
+		mParentSpace = parent->GetSpace();
 
 		UpdatePose();
 	}

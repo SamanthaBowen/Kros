@@ -57,10 +57,7 @@
 
 #include "Unicorn/Sdk/Simulator/Mockups/BookPanel.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/EmailPanel.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/Station.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/MinimalWindow.hpp"
-
-#include "Unicorn/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
 
 #include "Unicorn/Sdk/Simulator/Mockups/MediaPlayer/PlaylistTable.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/MediaPlayer/PlayerPanel.hpp"
@@ -106,7 +103,6 @@ using namespace Unicorn::Xr::Tests;
 
 using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Mockups::Orbiting;
 using namespace Unicorn::Sdk::Simulator::Playgrounds;
 using namespace Unicorn::Sdk::Simulator::Reference;
 using namespace Unicorn::Sdk::Simulator::Viewers;
@@ -228,21 +224,6 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	superspace->SetAllowUserArrangement(true);
 
 	AddChild(superspace);
-
-	auto viewerSpace = viewer->GetSpace();
-	auto space = GetSpace();
-	Orbit *orbit;
-
-	{
-		auto orbitAnchor = make_unique<SpatialAnchor>(viewerSpace, space);
-		auto orbitUp = make_unique<Orbit>(space, viewerSpace, Human::ThumbTipReach::cRoughAvg/2);
-
-		orbit = orbitUp.get();
-		orbitAnchor->SetInnerEntity(move(orbitUp));
-		AddChild(move(orbitAnchor));
-	}
-
-	orbit->SetMountedEntity(make_unique<Station>(viewer));
 
 	//auto welcomeSign = yield_shared(new WelcomeSign());
 	//superspace->AddWidget(welcomeSign);

@@ -1,16 +1,14 @@
 #ifndef Unicorn_Sdk_Simulator_Viewers_OpenxrViewer_hpp
 #define Unicorn_Sdk_Simulator_Viewers_OpenxrViewer_hpp
 
-#include "SimulatorViewer.hpp"
+#include <Unicorn/Xr/SpatialAnchor.hpp>
 
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
+#include "SimulatorViewer.hpp"
 
-namespace vr
+namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 {
-	class IVRSystem;
-	class IVRCompositor;
-	struct Texture_t;
-	struct VREvent_t;
+	class Orbit;
 }
 
 namespace Unicorn::Sdk::Simulator::Viewers
@@ -40,6 +38,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			virtual Frequency GetArPossibleFramerate() override;
 			virtual Frequency GetArActualFramerate() override;
 			virtual Duration GetArLatency() override;
+		protected:
+			virtual Mockups::Station *GetStation() override;
 		private:
 			struct Impl;
 
@@ -51,8 +51,14 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			std::unique_ptr<Impl> mImpl;
 
+			std::unique_ptr<Xr::SpatialAnchor> mStationOrbitAnchor;
+			std::unique_ptr<Mockups::Orbiting::Orbit> mStationOrbit;
+			std::unique_ptr<Mockups::Station> mStation;
+
 			void InitializeOpenxr(Ogre::RenderWindow *monoWindow);
 			void InitializeOgre();
+
+			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) override;
 	};
 }
 

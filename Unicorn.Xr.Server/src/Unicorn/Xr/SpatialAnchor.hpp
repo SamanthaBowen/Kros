@@ -17,9 +17,12 @@ namespace Unicorn::Xr
 
 			virtual ~SpatialAnchor() = default;
 
+			void SetPositionSpace(Geometry::Space positionSpace);
+			void SetOrientationSpace(Geometry::Space orientationSpace);
+			void SetInnerEntity(Entity *innerEntity);
 			void SetInnerEntity(std::unique_ptr<Entity> innerEntity);
 		private:
-			std::unique_ptr<Entity> mInnerEntity;
+			Entity *mInnerEntity;
 
 			Geometry::Space mPositionAnchor;
 			Geometry::Space mPitchAnchor;
@@ -35,6 +38,7 @@ namespace Unicorn::Xr
 
 			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) override;
 
+			void UpdateAnchoring();
 			void UpdatePose();
 	};
 }

@@ -16,8 +16,12 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 		friend OrbitHandle;
 
 		public:
+			Orbit(Xr::Geometry::Space worldSpace, Xr::Geometry::Space viewerSpace);
 			Orbit(Xr::Geometry::Space worldSpace, Xr::Geometry::Space viewerSpace, Xr::Geometry::Length radius);
 			virtual ~Orbit();
+
+			void SetWorldSpace(Xr::Geometry::Space worldSpace);
+			void SetViewerSpace(Xr::Geometry::Space viewerSpace);
 
 			void SetMountedEntity(Entity *entity);
 			void SetMountedEntity(std::shared_ptr<Entity> entity);

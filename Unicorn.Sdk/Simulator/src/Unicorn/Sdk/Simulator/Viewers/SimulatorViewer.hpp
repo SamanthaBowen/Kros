@@ -15,6 +15,7 @@
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/Station.hpp"
 
 #include <Unicorn/Xr/Input/OisKeyboard.hpp>
 
@@ -57,11 +58,12 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::shared_ptr<Aux::Geolocation::Measurer> mGeolocationMeasurer;
 			std::shared_ptr<Xr::Input::OisKeyboard> mKeyboard;
 			std::shared_ptr<Aux::Input::MultiInputMethod> mTextInputMethod;
+
+			virtual Mockups::Station *GetStation();
 		private:
 			struct PrimaryCaretInfo;
 
 			std::unordered_map<Xr::Widgets::TextCaret *, PrimaryCaretInfo> mPrimaryCaretInfos;
-
 			Aux::Input::OutSignal<std::shared_ptr<const Xr::Widgets::TextCaret>> *mPrimaryCaretCreated;
 	};
 }

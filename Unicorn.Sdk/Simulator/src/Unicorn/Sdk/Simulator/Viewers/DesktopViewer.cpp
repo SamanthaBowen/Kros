@@ -39,6 +39,7 @@
 #include <Unicorn/Xr/Widgets/TextCaret.hpp>
 
 #include "Unicorn/Sdk/Simulator/Cursor.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
 #include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
 #include "Unicorn/Sdk/Simulator/Viewers/detail/HandGestureController.hpp"
 
@@ -72,6 +73,8 @@ using namespace Unicorn::Xr::Widgets::Features;
 
 using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::Controllers;
+using namespace Unicorn::Sdk::Simulator::Mockups;
+using namespace Unicorn::Sdk::Simulator::Mockups::Orbiting;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 using namespace Unicorn::Sdk::Simulator::Viewers::detail;
 
@@ -108,7 +111,10 @@ DesktopViewer::DesktopViewer
 	mXrMouseZ(Reference::Human::ThumbTipReach::cFemale5p),
 	mTopSpeed(0.5 * si::meters_per_second),
 	//mTopSpeed(10 * si::meters_per_second),
-	mTopTwistSpeed(tau * si::radians_per_second)
+	mTopTwistSpeed(tau * si::radians_per_second),
+	mStationOrbitAnchor(nullptr),
+	mStationOrbit(nullptr),
+	mStation(make_unique<Station>(this))
 {
 	mKeyboard->AddKeyClickChangedHandler
 	(
@@ -243,6 +249,27 @@ void DesktopViewer::SetMouseMode(MouseMode mouseMode)
 			mMouse->setGrab(false);
 			mMouse->setHide(false);
 			break;
+	}
+}
+
+void DesktopViewer::HandleParentChanged(Entity *oldParent, Entity *newParent)
+{
+	if (newParent)
+	{
+		auto viewerSpace = GetSpace();
+		auto worldSpace = newParent->GetSpace();
+
+		mStationOrbitAnchor = make_unique<SpatialAnchor>(viewerSpace, worldSpace);
+		mStationOrbit = make_unique<Orbit>(worldSpace, viewerSpace);
+
+		mStationOrbitAnchor->SetInnerEntity(mStationOrbit.get());
+		mStationOrbit->SetMountedEntity(mStation.get());
+		AddChild(mStationOrbitAnchor.get());
+	}
+	else
+	{
+		mStationOrbitAnchor = nullptr;
+		mStationOrbit = nullptr;
 	}
 }
 

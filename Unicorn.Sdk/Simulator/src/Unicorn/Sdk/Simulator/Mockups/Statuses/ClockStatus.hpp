@@ -3,14 +3,15 @@
 
 #include <Unicorn/Aux/Graphics/Colors/Color.hpp>
 
-#include <Unicorn/Xr/Widgets/Section.hpp>
 #include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
 #include <Unicorn/Xr/Widgets/Features/Label.hpp>
+
+#include "StatusSection.hpp"
 
 namespace Unicorn::Sdk::Simulator::Mockups::Statuses
 {
 	class ClockStatus :
-		public Xr::Widgets::Section
+		public StatusSection
 	{
 		public:
 			ClockStatus();

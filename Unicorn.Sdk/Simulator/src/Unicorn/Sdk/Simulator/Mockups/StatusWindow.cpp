@@ -1,6 +1,9 @@
 #include "StatusWindow.hpp"
 
 #include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
+#include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
+
+#include "Statuses/GeolocationStatus.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::Colors;
@@ -18,4 +21,7 @@ StatusWindow::StatusWindow(SimulatorViewer *viewer) :
 	mFramerate(mStatusesContainer->AddWidgetUnowned(make_unique<FramerateStatus>(viewer)))
 {
 	SetInnerWidget(mStatusesContainer.get());
+
+	if (auto geoMeasurer = viewer->GetGeolocationMeasurer())
+		mStatusesContainer->AddWidget(make_unique<GeolocationStatus>(move(geoMeasurer)));
 }

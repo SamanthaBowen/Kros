@@ -23,27 +23,9 @@ using namespace Unicorn::Sdk::Simulator::Reference;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
 FramerateStatus::FramerateStatus(SimulatorViewer *viewer) :
-	Section("Framerate Status"),
+	StatusSection("Framerate Status", WebOrange),
 	mLabel(make_unique<Label>())
 {
-	SetSpecifiedStyle
-	(
-		StyleSpec
-		{
-			{ StyleTag::Accent },
-			StyleBlock
-			{
-				ColorStyleSpec
-				{
-					ColoraSpec::Unspecified,	// Foreground
-					//ColoraSpec::Unspecified,	// Background
-					WebOrange,					// Background	// HACK: For some reason, it won't correctly use accent color, probably because it's using the parent's accent color.
-					WebOrange					// Accent
-				}
-			}
-		}
-	);
-
 	mLabel->SetSource
 	(
 		make_shared<FramePolledPropertySource<utf8>>

@@ -23,28 +23,11 @@ using namespace Unicorn::Sdk::Simulator::Mockups::Statuses;
 using namespace Unicorn::Sdk::Simulator::Reference;
 
 ClockStatus::ClockStatus() :
+	StatusSection("Clock Status", DogerBlue),
 	mContainer(make_unique<LinearContainer>(DirectionSpec::NextLine)),
 	mTimeofdayLabel(make_unique<Label>("Time of Day Label")),
 	mDateLabel(make_unique<Label>("Date Label"))
 {
-	SetSpecifiedStyle
-	(
-		StyleSpec
-		{
-			{ StyleTag::Accent },
-			StyleBlock
-			{
-				ColorStyleSpec
-				{
-					ColoraSpec::Unspecified,	// Foreground
-					//ColoraSpec::Unspecified,	// Background
-					Colora(DogerBlue),			// Background	// HACK: For some reason, it won't correctly use accent color, probably because it's using the parent's accent color.
-					Colora(DogerBlue)			// Accent
-				}
-			}
-		}
-	);
-
 	mDatetimeSource = make_shared<FramePolledPropertySource<system_clock::time_point>>(system_clock::now);
 
 	mDatetimeChangedConnection =

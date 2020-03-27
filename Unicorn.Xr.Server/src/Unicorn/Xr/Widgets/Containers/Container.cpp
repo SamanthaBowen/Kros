@@ -71,6 +71,11 @@ auto Container::GetWidgets() -> decltype(mWidgetInfos | map_keys)
 	return mWidgetInfos | map_keys;
 }
 
+size_t Container::GetWidgetCount()
+{
+	return mWidgetInfos.size();
+}
+
 bool Container::ContainsWidget(Widget *widget)
 {
 	return (mWidgetInfos.count(widget) > 0);

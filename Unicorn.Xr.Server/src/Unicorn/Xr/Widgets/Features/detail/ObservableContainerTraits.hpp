@@ -4,15 +4,7 @@
 #include <Unicorn/Utils/ObservableContainers/observable_associative_container.hpp>
 #include <Unicorn/Utils/ObservableContainers/observable_sequence_container.hpp>
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Features
-{
-namespace detail
+namespace Unicorn::Xr::Widgets::Features::detail
 {
 	template <typename Container, typename Enable = void>
 	struct ObservableContainerTraits
@@ -52,10 +44,6 @@ namespace detail
 			return container.connect_changed(handler);
 		}
 	};
-}
-}
-}
-}
 }
 
 #endif

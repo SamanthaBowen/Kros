@@ -47,11 +47,6 @@ ActivityWindow::ActivityWindow(Station *station) :
 	mCloseButton = make_unique<ProcedureButton>("Close Button", bind(&ActivityWindow::Close, this));
 	mCloseButton->SetFaceWidget(make_unique<Label>("cbl", "X"));
 
-	mBackButton = make_unique<ProcedureButton>("Back Button");
-	mBackButton->SetFaceWidget(make_unique<Label>("bbl", "<"));
-	mForwardButton = make_unique<ProcedureButton>("Forward Button");
-	mForwardButton->SetFaceWidget(make_unique<Label>("fbl", ">"));
-
 	mTitleLabel = make_unique<Label>("Window Title Label", "");
 	mTitleLabel->SetSpecifiedStyle
 	(
@@ -82,14 +77,43 @@ ActivityWindow::ActivityWindow(Station *station) :
 	mTitleMainRow->AddWidget(mIsHiddenButton.get());
 	mTitleMainRow->AddWidget(mCloseButton.get());
 
+	mHistoryBar = make_unique<ActivityHistoryBar>();
+	mHistoryBarBackRequestedConnection =
+		mHistoryBar->AddBackRequestedHandler(bind(&ActivityWindow::RequestBack, this));
+	mHistoryBarForwardRequestedConnection =
+		mHistoryBar->AddForwardRequestedHandler(bind(&ActivityWindow::RequestForward, this));
+
+	mHistoryBar->SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			BoxingStyleSpec
+			{
+				BoxThicknessSpec::Unspecified,											// Margin
+				LogicalBoxThickness { { 0*cm, 1*cm }, { 0*cm, 0*cm }, { 0*cm, 0*cm } },	// Padding
+			}
+		}
+	);
+
 	mIntentBar = make_unique<ActivityIntentBar>();
 	mIntentBar->SetValue(ActivityIntent({ "Mockups", "Scrollable Test" }));
 
 	mIntentBarIntentRequestedConnection =
 		mIntentBar->AddIntentRequestedHandler(bind(&ActivityWindow::RequestActivity, this, _1));
 
-	mTitleNavigationRow->AddWidget(mBackButton.get());
-	mTitleNavigationRow->AddWidget(mForwardButton.get());
+	mIntentBar->SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			BoxingStyleSpec
+			{
+				BoxThicknessSpec::Unspecified,											// Margin
+				LogicalBoxThickness { { 1*cm, 0*cm }, { 0*cm, 0*cm }, { 0*cm, 0*cm } },	// Padding
+			}
+		}
+	);
+
+	mTitleNavigationRow->AddWidget(mHistoryBar.get());
 	mTitleNavigationRow->AddWidget(mIntentBar.get());
 	
 	mTitleContainer->AddWidget(mTitleMainRow.get());
@@ -157,7 +181,7 @@ void ActivityWindow::SetAccentColor(Color accentColor)
 	mColorChanged(oldColor, accentColor);
 }
 
-void ActivityWindow::SetActivity(unique_ptr<Activity> activity)
+void ActivityWindow::SetActivityImpl(unique_ptr<Activity> activity)
 {
 	if (activity and activity->mWindow)
 		throw logic_error("Activity already has a window.");
@@ -198,7 +222,68 @@ void ActivityWindow::SetActivity(unique_ptr<Activity> activity)
 	}
 }
 
+void ActivityWindow::RequestActivityImpl(ActivityIntent intent)
+{
+	SetActivityImpl(mStation->AcquireActivity(move(intent)));
+}
+
+void ActivityWindow::SetActivity(std::unique_ptr<Activity> activity)
+{
+	mHistoryForward.clear();
+	SetActivityImpl(move(activity));
+
+	if (mActivity)
+	{
+		if (auto historyCurrent = exchange(mHistoryCurrent, mActivity->GetIntent()))
+			mHistoryBackward.push_front(move(*historyCurrent));
+	}
+
+	UpdateHistoryBar();
+}
+
 void ActivityWindow::RequestActivity(ActivityIntent intent)
 {
-	SetActivity(mStation->AcquireActivity(move(intent)));
+	mHistoryForward.clear();
+	RequestActivityImpl(intent);
+
+	if (mActivity)
+	{
+		if (auto historyCurrent = exchange(mHistoryCurrent, mActivity->GetIntent()))
+			mHistoryBackward.push_front(move(*historyCurrent));
+	}
+
+	UpdateHistoryBar();
+}
+
+void ActivityWindow::RequestBack()
+{
+	if (!mHistoryBackward.empty())
+	{
+		if (auto historyCurrent = exchange(mHistoryCurrent, mHistoryBackward.front()))
+			mHistoryForward.push_front(move(*historyCurrent));
+		mHistoryBackward.pop_front();
+
+		RequestActivityImpl(*mHistoryCurrent);
+	}
+
+	UpdateHistoryBar();
+}
+
+void ActivityWindow::RequestForward()
+{
+	if (!mHistoryForward.empty())
+	{
+		if (auto historyCurrent = exchange(mHistoryCurrent, mHistoryForward.front()))
+			mHistoryBackward.push_front(move(*historyCurrent));
+		mHistoryForward.pop_front();
+
+		RequestActivityImpl(*mHistoryCurrent);
+	}
+
+	UpdateHistoryBar();
+}
+
+void ActivityWindow::UpdateHistoryBar()
+{
+	mHistoryBar->Update(!mHistoryBackward.empty(), !mHistoryForward.empty());
 }

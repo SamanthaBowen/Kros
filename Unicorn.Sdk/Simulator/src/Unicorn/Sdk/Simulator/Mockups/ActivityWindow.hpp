@@ -1,11 +1,14 @@
 #ifndef Unicorn_Sdk_Simulator_Mockups_ActivityWindow_hpp
 #define Unicorn_Sdk_Simulator_Mockups_ActivityWindow_hpp
 
+#include <deque>
+
 #include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
 #include <Unicorn/Xr/Widgets/Features/Label.hpp>
 #include <Unicorn/Xr/Widgets/Features/ToggleButton.hpp>
 #include <Unicorn/Xr/Widgets/Features/ProcedureButton.hpp>
 
+#include "ActivityHistoryBar.hpp"
 #include "ActivityIntentBar.hpp"
 #include "Window.hpp"
 
@@ -44,11 +47,18 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			void SetActivity(std::unique_ptr<Activity> activity);
 			void RequestActivity(ActivityIntent intent);
+			void RequestBack();
+			void RequestForward();
 		private:
 			Station *mStation;
 			bool mIsHidden;
 			Utils::Text::utf8 mTitle;
 			Aux::Graphics::Colors::Color mColor;
+
+			// HACK: We would use std::stack, except we need clear(), so we treat the front of the deque as the top of the stack.
+			std::deque<ActivityIntent> mHistoryBackward;
+			std::optional<ActivityIntent> mHistoryCurrent;
+			std::deque<ActivityIntent> mHistoryForward;
 
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleContainer;
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleMainRow;
@@ -56,14 +66,15 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			std::unique_ptr<Xr::Widgets::Features::ToggleButton> mIsHiddenButton;
 			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mCloseButton;
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleNavigationRow;
-			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mBackButton;
-			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mForwardButton;
+			std::unique_ptr<ActivityHistoryBar> mHistoryBar;
 			std::unique_ptr<ActivityIntentBar> mIntentBar;
 
 			boost::signals2::signal<void (bool oldIsHidden, bool newIsHidden)> mIsHiddenChanged;
 			boost::signals2::signal<void (const Utils::Text::utf8 &oldTitle, const Utils::Text::utf8 &newTitle)> mTitleChanged;
 			boost::signals2::signal<void (const Aux::Graphics::Colors::Color &oldColor, const Aux::Graphics::Colors::Color &newColor)> mColorChanged;
 
+			boost::signals2::scoped_connection mHistoryBarBackRequestedConnection;
+			boost::signals2::scoped_connection mHistoryBarForwardRequestedConnection;
 			boost::signals2::scoped_connection mIntentBarIntentRequestedConnection;
 
 			std::unique_ptr<Activity> mActivity;
@@ -74,6 +85,11 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			void SetTitle(Utils::Text::utf8 title);
 			void SetAccentColor(Aux::Graphics::Colors::Color accentColor);
+
+			void SetActivityImpl(std::unique_ptr<Activity> activity);
+			void RequestActivityImpl(ActivityIntent intent);
+
+			void UpdateHistoryBar();
 	};
 
 	template <typename Handler>

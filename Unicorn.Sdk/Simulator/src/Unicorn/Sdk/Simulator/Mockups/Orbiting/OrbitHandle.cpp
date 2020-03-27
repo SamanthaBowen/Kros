@@ -80,7 +80,12 @@ OrbitHandle::~OrbitHandle()
 
 Length OrbitHandle::GetThickness() const
 {
-	return 1*cm;
+	return 2*cm;
+}
+
+Length OrbitHandle::GetDepth() const
+{
+	return 3*cm;
 }
 
 void OrbitHandle::SetRadius(Length radius)
@@ -100,6 +105,7 @@ void OrbitHandle::SetRadius(Length radius)
 	nextAngle += segmentAngle;
 
 	const auto thickness = GetThickness();
+	const auto depth = GetDepth();
 
 	for (size_t i = 0; i < segmentCount; ++i)
 	{
@@ -110,7 +116,7 @@ void OrbitHandle::SetRadius(Length radius)
 			const vec<Length, 3> midPos = (previousPosXZ + nextPosXZ) / 2;
 			const auto displacement = nextPosXZ - previousPosXZ;
 			const auto len = mag(displacement);
-			mSegmentsXZ[i]->SetSize(len, thickness, thickness);
+			mSegmentsXZ[i]->SetSize(len, thickness, depth);
 			mSegmentsXZ[i]->SetPose(midPos + centeringOffset, GetQuatTowards(displacement));
 		}
 
@@ -118,7 +124,7 @@ void OrbitHandle::SetRadius(Length radius)
 			const vec<Length, 3> midPos = (previousPosYZ + nextPosYZ) / 2;
 			const auto displacement = nextPosYZ - previousPosYZ;
 			const auto len = mag(displacement);
-			mSegmentsYZ[i]->SetSize(len, thickness, thickness);
+			mSegmentsYZ[i]->SetSize(len, thickness, depth);
 			mSegmentsYZ[i]->SetPose(midPos + centeringOffset, GetQuatTowards(displacement));
 		}
 
@@ -127,7 +133,7 @@ void OrbitHandle::SetRadius(Length radius)
 		nextAngle += segmentAngle;
 	}
 
-	SetSize(mArcLength, mArcLength, thickness);
+	SetSize(mArcLength, mArcLength, depth);
 }
 
 void OrbitHandle::UpdateOrientation()

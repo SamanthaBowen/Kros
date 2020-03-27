@@ -33,6 +33,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 			virtual ~OrbitHandle();
 
 			Xr::Geometry::Length GetThickness() const;
+			Xr::Geometry::Length GetDepth() const;
 			void SetRadius(Xr::Geometry::Length radius);
 		private:
 			Orbit *mOrbit;

@@ -30,12 +30,14 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			boost::signals2::scoped_connection mTitleChangedConnection;
 			boost::signals2::scoped_connection mColorChangedConnection;
+			boost::signals2::scoped_connection mIsHiddenChangedConnection;
 
 			virtual void HandleValueChanged(const std::optional<ActivityWindow *> &oldValue, const std::optional<ActivityWindow *> &newValue) override final;
 
 			void HandleValueChanged(const std::optional<ActivityWindow *> &newValue);
 			void SetTitle(const Utils::Text::utf8 &title);
 			void SetAccentColor(const Aux::Graphics::Colors::Color &accentColor);
+			void UpdateEffectiveAccentColor();
 	};
 }
 

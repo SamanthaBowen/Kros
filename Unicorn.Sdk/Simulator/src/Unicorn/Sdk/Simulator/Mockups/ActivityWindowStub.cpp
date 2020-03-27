@@ -1,5 +1,7 @@
 #include "ActivityWindowStub.hpp"
 
+#include <Unicorn/Aux/Graphics/Colors/Hsv.hpp>
+
 #include <Unicorn/Xr/Sources/AdapterSource.hpp>
 #include <Unicorn/Xr/Sources/SubpropertySource.hpp>
 #include <Unicorn/Xr/Sources/StorageSource.hpp>
@@ -98,6 +100,40 @@ void ActivityWindowStub::SetTitle(const utf8 &title)
 
 void ActivityWindowStub::SetAccentColor(const Color &accentColor)
 {
+	mColor = accentColor;
+	UpdateEffectiveAccentColor();
+}
+
+void ActivityWindowStub::UpdateEffectiveAccentColor()
+{
+	const auto window = GetValue();
+	const auto isHidden = window ? window->GetIsHidden() : false;
+
+	Color color;
+
+	if (isHidden)
+	{
+		// HACK: Write HSV<->RGB conversion code and use that instead of being hacky.
+		/*
+		auto color = mColor;
+		Hsv<float> hsv = Rgb<float>(mColor.Red, mColor.Green, mColor.Blue);
+		hsv.S /= 2;
+		const auto rgb = Rgb<float>(hsv);
+		color = Color(rgb.R, rgb.G, rgb.B);
+		*/
+		constexpr auto desaturation = 0.5;
+		const auto avg = (mColor.Red + mColor.Green + mColor.Blue)/3;
+		color =
+			Color
+			(
+				desaturation * avg + (1 - desaturation)*mColor.Red,
+				desaturation * avg + (1 - desaturation)*mColor.Green,
+				desaturation * avg + (1 - desaturation)*mColor.Blue
+			);
+	}
+	else
+		color = mColor;
+
 	SetSpecifiedStyle
 	(
 		StyleSpec
@@ -108,10 +144,10 @@ void ActivityWindowStub::SetAccentColor(const Color &accentColor)
 				ColorStyleSpec
 				{
 					//ColoraSpec::Unspecified,	// Foreground
-					accentColor,			// Foreground	// HACK: For some reason, it won't correctly use accent color, probably because it's using the parent's accent color.
+					color,			// Foreground	// HACK: For some reason, it won't correctly use accent color, probably because it's using the parent's accent color.
 					//ColoraSpec::Unspecified,	// Background
-					accentColor,			// Background	// HACK: For some reason, it won't correctly use accent color, probably because it's using the parent's accent color.
-					accentColor			// Accent
+					color,			// Background	// HACK: For some reason, it won't correctly use accent color, probably because it's using the parent's accent color.
+					color			// Accent
 				}
 			}
 		}
@@ -127,6 +163,7 @@ void ActivityWindowStub::HandleValueChanged(const optional<ActivityWindow *> &ne
 {
 	mTitleChangedConnection.disconnect();
 	mColorChangedConnection.disconnect();
+	mIsHiddenChangedConnection.disconnect();
 
 	if (newValue and *newValue)
 	{
@@ -137,6 +174,8 @@ void ActivityWindowStub::HandleValueChanged(const optional<ActivityWindow *> &ne
 
 		mColorChangedConnection = window->AddAccentColorChangedHandler(bind(&ActivityWindowStub::SetAccentColor, this, _2));
 		SetAccentColor(window->GetAccentColor());
+
+		mIsHiddenChangedConnection = window->AddIsHiddenChangedHandler(bind(&ActivityWindowStub::UpdateEffectiveAccentColor, this));
 	}
 	else
 	{

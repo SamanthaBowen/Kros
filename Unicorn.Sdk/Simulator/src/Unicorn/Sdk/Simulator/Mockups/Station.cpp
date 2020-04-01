@@ -58,7 +58,7 @@ Station::Station(SimulatorViewer *viewer) :
 	mMiscWidgetsContainer(AddChildUnowned(make_unique<FreeformContainer>("Misc Widgets Container"))),
 	mActivityManagementWindow(mMiscWidgetsContainer->AddWidgetUnowned(make_unique<ActivityManagementWindow>(this))),
 	mStatusWindow(mMiscWidgetsContainer->AddWidgetUnowned(make_unique<StatusWindow>(viewer))),
-	mKeyboard(mMiscWidgetsContainer->AddWidget(make_shared<VirtualKeyboard>()))
+	mKeyboard(make_shared<VirtualKeyboard>())
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
@@ -71,8 +71,6 @@ Station::Station(SimulatorViewer *viewer) :
 	mActivityManagementWindow->SetTitleIsVisible(true);
 
 	mStatusWindow->SetPose({ 40*cm, 0*m, 30*cm }, roty_quat(-quarter_tau*(0.75)));
-
-	mKeyboard->SetPose(Pose(0.0*m, -0.25*m, 0*m, rotx_quat(-(1/8.0)*tau)));
 
 	if (viewer)
 	{
@@ -167,4 +165,15 @@ unique_ptr<Activity> Station::AcquireActivity(ActivityIntent intent)
 		return make_unique<Activity>("New Email Draft", Tomato, move(intent), make_unique<EmailPanel>());
 	else
 		return make_unique<DefaultActivity>(move(intent));
+}
+
+void Station::SetKeyboardIsEnabled(bool isEnabled)
+{
+	if (!mMiscWidgetsContainer->ContainsWidget(mKeyboard.get()) and isEnabled)
+	{
+		mMiscWidgetsContainer->AddWidget(mKeyboard.get());
+		mKeyboard->SetPose(Pose(0.0*m, -0.25*m, 0*m, rotx_quat(-(1/8.0)*tau)));
+	}
+	else if (mMiscWidgetsContainer->ContainsWidget(mKeyboard.get()) and !isEnabled)
+		mMiscWidgetsContainer->RemoveWidget(mKeyboard.get());
 }

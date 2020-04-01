@@ -65,6 +65,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			std::unordered_map<Xr::Widgets::TextCaret *, PrimaryCaretInfo> mPrimaryCaretInfos;
 			Aux::Input::OutSignal<std::shared_ptr<const Xr::Widgets::TextCaret>> *mPrimaryCaretCreated;
+			
+			void RemovePrimaryCaret(Xr::Widgets::TextCaret *caret);
 	};
 }
 

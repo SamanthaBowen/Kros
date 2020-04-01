@@ -93,6 +93,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			virtual Duration GetArLatency() override;
 
 			std::shared_ptr<Xr::Widgets::TextCaret> GetCaret();
+		protected:
+			virtual Mockups::Station *GetStation() override;
 		private:
 			enum class MouseMode
 			{

@@ -186,14 +186,28 @@ shared_ptr<TextCaret> SimulatorViewer::ConsiderCaret
 						caretRaw->RemoveSelf();
 				}
 			),
-			caretRaw->AddRemovedHandler([this, caretRaw] () { mPrimaryCaretInfos.erase(caretRaw); })
+			caretRaw->AddRemovedHandler(bind(&SimulatorViewer::RemovePrimaryCaret, this, caretRaw))
 		)
 	);
 
 	if (mPrimaryCaretCreated)
 		mPrimaryCaretCreated->Signal(caret);
 
+	if (const auto station = GetStation())
+		station->SetKeyboardIsEnabled(true);
+
 	return caret;
+}
+
+void SimulatorViewer::RemovePrimaryCaret(TextCaret *caret)
+{
+	mPrimaryCaretInfos.erase(caret);
+
+	if (mPrimaryCaretInfos.empty())
+	{
+		if (const auto station = GetStation())
+			station->SetKeyboardIsEnabled(false);
+	}
 }
 
 shared_ptr<Measurer> SimulatorViewer::GetGeolocationMeasurer()

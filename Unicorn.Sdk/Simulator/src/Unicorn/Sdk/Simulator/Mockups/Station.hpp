@@ -30,6 +30,8 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			ActivityWindow *CreateActivityWindow();
 			ActivityWindow *CreateActivityWindow(ActivityIntent intent);
+
+			void SetKeyboardIsEnabled(bool isEnabled);
 		private:
 			std::unordered_map<ActivityWindow *, std::unique_ptr<ActivityWindow>> mActivityWindows;
 

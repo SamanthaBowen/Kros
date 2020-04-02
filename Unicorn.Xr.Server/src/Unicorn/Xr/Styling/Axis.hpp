@@ -1,6 +1,8 @@
 #ifndef Unicorn_Xr_Styling_Axis_hpp
 #define Unicorn_Xr_Styling_Axis_hpp
 
+#include <cstdint>
+#include <stdexcept>
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 

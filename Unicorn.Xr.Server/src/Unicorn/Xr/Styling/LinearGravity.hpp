@@ -15,7 +15,7 @@ namespace Unicorn::Xr::Styling
 		Center = 0,		//!< At the center.
 		Positive = 1,	//!< At the positive end.
 	};
-	
+
 	enum class LogicalLinearGravity :
 		int8_t
 	{
@@ -23,7 +23,7 @@ namespace Unicorn::Xr::Styling
 		Center = 0,		//!< At the center.
 		End = 1,		//!< At the end.
 	};
-	
+
 	class LinearGravitySpec
 	{
 		public:
@@ -53,37 +53,37 @@ namespace Unicorn::Xr::Styling
 			>
 			mValue;
 	};
-	
+
 	inline constexpr const LinearGravitySpec LinearGravitySpec::Unspecified;
-	
+
 	inline constexpr LinearGravitySpec::LinearGravitySpec(LinearGravity other) :
 		mValue(other)
 	{
 	}
-	
+
 	inline constexpr LinearGravitySpec::LinearGravitySpec(LogicalLinearGravity other)
 	{
 		if (other == LogicalLinearGravity::Center)
-			mValue = LinearGravity::Center;
+			mValue = decltype(mValue)(LinearGravity::Center);
 		else
-			mValue = other;
+			mValue = decltype(mValue)(other);
 	}
-	
+
 	inline constexpr LinearGravitySpec::operator LinearGravity() const
 	{
 		return std::get<LinearGravity>(mValue);
 	}
-	
+
 	inline constexpr bool LinearGravitySpec::operator ==(const LinearGravitySpec &rhs) const
 	{
 		return mValue == rhs.mValue;
 	}
-	
+
 	inline constexpr bool LinearGravitySpec::operator !=(const LinearGravitySpec &rhs) const
 	{
 		return mValue == rhs.mValue;
 	}
-	
+
 	inline constexpr LinearGravity LinearGravitySpec::Compute(LinearDirection baseDirection) const
 	{
 		if (std::holds_alternative<std::monostate>(mValue))

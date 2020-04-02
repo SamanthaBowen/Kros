@@ -1,6 +1,8 @@
 #ifndef Unicorn_Xr_Styling_FlowSpec_hpp
 #define Unicorn_Xr_Styling_FlowSpec_hpp
 
+#include <variant>
+
 #include "Flow.hpp"
 #include "Groups/FlowStyle.hpp"
 

@@ -1,0 +1,147 @@
+#ifndef Unicorn_Xr_Widgets_Containers_FlowContainer_hpp
+#define Unicorn_Xr_Widgets_Containers_FlowContainer_hpp
+
+#include "Unicorn/Xr/Styling/FlowSpec.hpp"
+#include "Unicorn/Xr/Styling/GravitySpec.hpp"
+
+#include "Container.hpp"
+
+namespace Unicorn::Xr::Widgets::Containers
+{
+	class FlowContainer :
+		public Container
+	{
+		public:
+			FlowContainer
+			(
+				Utils::Text::utf8 name,
+				Styling::GravitySpec gravity = Styling::GravitySpec::StartBack
+			);
+
+			FlowContainer
+			(
+				Styling::GravitySpec gravity = Styling::GravitySpec::StartBack
+			);
+
+			virtual ~FlowContainer();
+
+			Styling::GravitySpec GetSpecifiedGravity() const;
+			void SetSpecifiedGravity(Styling::GravitySpec gravity);
+			Styling::Gravity GetEffectiveGravity() const;
+
+			Widget *AddWidget(Widget *widget);
+			Widget *AddWidget(Widget *widget, size_t index);
+			Widget *AddWidget(Widget *widget, const Styling::GravitySpec &gravity);
+			Widget *AddWidget(Widget *widget, size_t index, const Styling::GravitySpec &gravity);
+
+			template <typename W, typename... Args>
+			std::shared_ptr<W> AddWidget(const std::shared_ptr<W> &widget, Args&&... args);
+
+			template <typename W, typename... Args>
+			void AddWidget(std::unique_ptr<W> &&widget, Args&&... args);
+
+			template <typename W, typename... Args>
+			const std::unique_ptr<W> &AddWidgetUnowned(const std::unique_ptr<W> &widget, Args&&... args);
+
+			template <typename W, typename... Args>
+			std::unique_ptr<W> &&AddWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args);
+
+			virtual void RemoveWidget(Widget *widget) override;
+			void RemoveWidget(size_t index);
+			using Container::RemoveWidget;
+
+			Widget *GetWidgetByIndex(size_t index) const;
+
+			size_t GetIndexOfWidget(Widget *widget) const;
+			void SetIndexOfWidget(Widget *widget, size_t index);
+
+			void SetWidgetSpecifiedGravity(Widget *widget, const Styling::GravitySpec &gravity);
+		protected:
+			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
+		private:
+			struct WidgetInfo
+			{
+				size_t Index;
+				Styling::GravitySpec Gravity;
+				// TODO: boost::qvm::vec<Geometry::Length, 3> ReleasedSize;
+
+				explicit WidgetInfo
+				(
+					size_t index,
+					const Styling::GravitySpec &gravity
+				);
+			};
+
+			std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
+
+			// No container is good for arbitrary inserts, so might as well get blazing fast traversal.
+			std::vector<Widget*> mWidgetsIndexed;
+
+			Styling::GravitySpec mGravitySpecified;
+
+			void AddWidgetImpl(Widget *widget, const Styling::GravitySpec &gravity);
+			void AddWidgetImpl(Widget *widget, size_t index, const Styling::GravitySpec &gravity);
+
+			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
+			virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints) override;
+			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
+			
+			virtual void HandleWidgetReleased(Widget *widget) override;
+
+			void UpdatePlacement();
+			void UpdateSizeConstraints();
+	};
+
+	inline Widget *FlowContainer::AddWidget(Widget *widget)
+	{
+		return AddWidget(widget, Styling::GravitySpec::CenterBack);
+	}
+
+	inline Widget *FlowContainer::AddWidget(Widget *widget, size_t index)
+	{
+		return AddWidget(widget, index, Styling::GravitySpec::CenterBack);
+	}
+
+	inline Widget *FlowContainer::AddWidget(Widget *widget, const Styling::GravitySpec &gravity)
+	{
+		AddWidgetImpl(widget, gravity);
+		return widget;
+	}
+
+	inline Widget *FlowContainer::AddWidget(Widget *widget, size_t index, const Styling::GravitySpec &gravity)
+	{
+		AddWidgetImpl(widget, index, gravity);
+		return widget;
+	}
+
+	template <typename W, typename... Args>
+	inline std::shared_ptr<W> FlowContainer::AddWidget(const std::shared_ptr<W> &widget, Args&&... args)
+	{
+		AddWidget(widget.get(), std::forward<Args>(args)...);
+		return AddChild(widget);
+	}
+
+	template <typename W, typename... Args>
+	inline void FlowContainer::AddWidget(std::unique_ptr<W> &&widget, Args&&... args)
+	{
+		AddWidget(widget.get(), std::forward<Args>(args)...);
+		AddChild(std::move(widget));
+	}
+
+	template <typename W, typename... Args>
+	inline const std::unique_ptr<W> &FlowContainer::AddWidgetUnowned(const std::unique_ptr<W> &widget, Args&&... args)
+	{
+		AddWidget(widget.get(), std::forward<Args>(args)...);
+		return widget;
+	}
+
+	template <typename W, typename... Args>
+	inline std::unique_ptr<W> &&FlowContainer::AddWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args)
+	{
+		AddWidget(widget.get(), std::forward<Args>(args)...);
+		return AddChildUnowned(std::move(widget));
+	}
+}
+
+#endif

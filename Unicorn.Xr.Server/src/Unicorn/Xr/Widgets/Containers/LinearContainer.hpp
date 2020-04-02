@@ -58,8 +58,6 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			virtual ~LinearContainer();
 
-			// TODO: Split into Inline version and void-returning Impl Versions.
-
 			Widget *AddWidget(Widget *widget);
 			Widget *AddWidget(Widget *widget, size_t index);
 			Widget *AddWidget(Widget *widget, const Layout::Alignment &alignment);

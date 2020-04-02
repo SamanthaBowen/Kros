@@ -213,6 +213,8 @@ void LinearContainer::SetIndexOfWidget(Widget *widget, size_t index)
 
 	for (size_t i = min(index0, index1); i <= max(index0, index1); ++i)
 		mWidgetInfos.at(mWidgetsIndexed[i]).Index = i;
+
+	// TODO: UpdatePlacement();?
 }
 
 void LinearContainer::SetWidgetAlignment(Widget *widget, const Layout::Alignment &alignment)

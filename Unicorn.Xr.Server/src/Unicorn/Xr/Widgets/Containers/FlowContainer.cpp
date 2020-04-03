@@ -143,8 +143,13 @@ void FlowContainer::HandleEffectiveStyleChanged(const Style &oldStyle, const Sty
 
 void FlowContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldBox, const Box &newBox)
 {
-	if (oldBox != newBox)
+	// TODO: if widget is grabbed UpdatePlacement();
+
+	if (oldBox.Size != newBox.Size)
+	{
+		UpdateSizeConstraints();
 		UpdatePlacement();
+	}
 }
 
 void FlowContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)
@@ -199,7 +204,13 @@ void FlowContainer::UpdatePlacement()
 			const auto &widgetArrangementSize = GetArrangementSize(widget);
 
 			// TODO: Use epsilon?
-			if (rowPrimary + primaryAxis(widgetArrangementSize) <= sizePrimary)
+
+			// We have to place widgets somewhere, so make sure that the first widget of a row is always placed.
+			if
+			(
+				rowBegin == rowEnd or
+				rowPrimary + primaryAxis(widgetArrangementSize) <= sizePrimary
+			)
 			{
 				rowPrimary += primaryAxis(widgetArrangementSize);
 				rowSecondary = max(rowSecondary, secondaryAxis(widgetArrangementSize));
@@ -220,9 +231,8 @@ void FlowContainer::UpdatePlacement()
 		const auto gravityPrimary = primaryAxis(gravity.GetVector());
 		const auto gravitySecondary = secondaryAxis(gravity.GetVector());
 
-		Length s = gravitySecondary * (occupiedSecondary - secondaryAxis(size))/2;
-		s -= gravitySecondary * rowSecondaries[0]/2;
-		s -= rowSecondaries[0]/2;
+		Length s = gravitySecondary * (secondaryAxis(size) - occupiedSecondary)/2;
+		s -= occupiedSecondary/2;
 
 		for (size_t r = 0; r < rows.size(); ++r)
 		{
@@ -232,8 +242,8 @@ void FlowContainer::UpdatePlacement()
 			if (rows[r].second - rows[r].first > 0)
 			{
 				Length p = gravityPrimary * (sizePrimary - rowPrimaries[r])/2;
-				p -= gravityPrimary * primaryAxis(GetArrangementSize(mWidgetsIndexed[rows[r].first]))/2;
-				p -= primaryAxis(GetArrangementSize(mWidgetsIndexed[rows[r].first]))/2;
+				const auto firstWidgetPrimary = primaryAxis(GetArrangementSize(mWidgetsIndexed[rows[r].first]));
+				p -= rowPrimaries[r]/2;
 
 				for (size_t i = rows[r].first; i < rows[r].second; ++i)
 				{
@@ -304,6 +314,7 @@ void FlowContainer::UpdateSizeConstraints()
 		rowPrimary += primaryAxis(widgetArrangementSize);
 		rowSecondary = max(rowSecondary, secondaryAxis(widgetArrangementSize));
 	}
+	totalSecondary += rowSecondary;
 
 	SizeConstraints sizeConstraints;
 
@@ -312,4 +323,6 @@ void FlowContainer::UpdateSizeConstraints()
 	sizeConstraints.Preferred =
 		primaryAxis.GetPositiveUnitVec()*maxPrimary + secondaryAxis.GetPositiveUnitVec()*totalSecondary + tertiaryAxis.GetPositiveUnitVec()*maxTertiary;
 	sizeConstraints.Maximum = { infLength, infLength, infLength };
+
+	SetSizeConstraints(sizeConstraints);
 }

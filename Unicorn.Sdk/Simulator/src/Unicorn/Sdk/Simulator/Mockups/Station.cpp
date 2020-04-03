@@ -15,6 +15,7 @@
 #include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 #include "EmailPanel.hpp"
 #include "Activities/DefaultActivity.hpp"
+#include "Activities/LaunchMenuActivity.hpp"
 #include "Activities/WelcomeActivity.hpp"
 
 using namespace std;
@@ -81,6 +82,7 @@ Station::Station(SimulatorViewer *viewer) :
 	}
 
 	CreateActivityWindow(ActivityIntent({ "Welcome" }));
+	CreateActivityWindow(ActivityIntent({ "Launch Menu" }));
 	CreateActivityWindow(ActivityIntent({ "New", "Email Draft" }));
 }
 
@@ -90,7 +92,7 @@ Station::~Station()
 
 ActivityWindow *Station::CreateActivityWindow()
 {
-	return CreateActivityWindow(ActivityIntent({ "Welcome" }));
+	return CreateActivityWindow(ActivityIntent({ "Launch Menu" }));
 }
 
 ActivityWindow *Station::CreateActivityWindow(ActivityIntent intent)
@@ -159,7 +161,9 @@ unique_ptr<Activity> Station::AcquireActivity(ActivityIntent intent)
 {
 	const auto &path = intent.GetResource();
 
-	if (PathMatches(path, "Welcome"))
+	if (PathMatches(path, "Launch Menu"))
+		return make_unique<LaunchMenuActivity>(move(intent));
+	else if (PathMatches(path, "Welcome"))
 		return make_unique<WelcomeActivity>(move(intent));
 	else if (PathMatches(path, "New", "Email Draft"))
 		return make_unique<Activity>("New Email Draft", Tomato, move(intent), make_unique<EmailPanel>());

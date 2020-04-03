@@ -19,7 +19,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Activities
 			std::unique_ptr<Xr::Widgets::Containers::ScrollableContainer> mScrollableContainer;
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mLinearContainer;
 			std::unique_ptr<Xr::Widgets::Features::Label> mLabel;
-			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mNewEmailButton;
+			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mLaunchMenuButton;
 	};
 }
 

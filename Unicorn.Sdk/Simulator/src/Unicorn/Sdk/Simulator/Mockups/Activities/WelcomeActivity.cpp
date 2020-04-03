@@ -19,7 +19,7 @@ WelcomeActivity::WelcomeActivity(ActivityIntent intent) :
 	//mLinearContainer(mScrollableContainer->SetWidgetUnowned(make_unique<LinearContainer>())),
 	mLinearContainer(make_unique<LinearContainer>("Gravity Test", DirectionSpec::NextLine)),
 	mLabel(mLinearContainer->AddWidgetUnowned(make_unique<Label>())),
-	mNewEmailButton(mLinearContainer->AddWidgetUnowned(make_unique<ProcedureButton>([this]() { GetWindow()->RequestActivity(ActivityIntent({ "New", "Email Draft" })); })))
+	mLaunchMenuButton(mLinearContainer->AddWidgetUnowned(make_unique<ProcedureButton>([this]() { GetWindow()->RequestActivity(ActivityIntent({ "Launch Menu" })); })))
 {
 	//mScrollableContainer->SetSecondaryScrollBarVisibility(ScrollableContainer::ScrollBarVisibility::Always);
 
@@ -40,7 +40,7 @@ WelcomeActivity::WelcomeActivity(ActivityIntent intent) :
 
 	mLabel->SetAlignment(Xr::Layout::Alignment::TextStartCenter);
 
-	mNewEmailButton->SetFaceWidget(make_unique<Label>("l", "New Email Draft"));
+	mLaunchMenuButton->SetFaceWidget(make_unique<Label>("l", "Launch Menu"));
 
 	//SetWidget(mScrollableContainer.get());
 	SetWidget(mLinearContainer.get());

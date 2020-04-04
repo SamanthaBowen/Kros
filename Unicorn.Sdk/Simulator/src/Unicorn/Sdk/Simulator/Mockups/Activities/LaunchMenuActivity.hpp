@@ -14,6 +14,9 @@ namespace Unicorn::Sdk::Simulator::Mockups::Activities
 		public:
 			LaunchMenuActivity(ActivityIntent intent);
 		private:
+			class LaunchMenuItem;
+			class LaunchMenuCategory;
+
 			//std::unique_ptr<Xr::Widgets::Containers::ScrollableContainer> mScrollableContainer;
 			std::unique_ptr<Xr::Widgets::Containers::FlowContainer> mCategoriesContainer;
 	};

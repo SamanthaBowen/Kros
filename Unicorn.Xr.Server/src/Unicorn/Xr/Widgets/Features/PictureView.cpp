@@ -14,9 +14,11 @@
 #include <Unicorn/Aux/Graphics/Colors/Color.hpp>
 #include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
 
+#include "Unicorn/Xr/Graphics/detail/FreeImagePicture.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 
 using namespace std;
+using namespace std::filesystem;
 using namespace boost::qvm;
 using namespace boost::units;
 
@@ -29,6 +31,7 @@ using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::detail::Parts;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Graphics;
+using namespace Unicorn::Xr::Graphics::detail;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -45,6 +48,17 @@ PictureView::PictureView(const PicturePtr &value) :
 
 PictureView::PictureView(const shared_ptr<Source<PicturePtr>> &source) :
 	PictureView("Unnamed Picture View", source)
+{
+}
+
+PictureView::PictureView(path picturePath) :
+	PictureView
+	(
+		make_shared<StorageSource<PicturePtr>>
+		(
+			make_shared<FreeImagePicture>(make_unique<ifstream>(move(picturePath)))
+		)
+	)
 {
 }
 

@@ -1,6 +1,8 @@
 #ifndef Unicorn_Xr_Widgets_Features_PictureView_hpp
 #define Unicorn_Xr_Widgets_Features_PictureView_hpp
 
+#include <filesystem>
+
 #include "Unicorn/Xr/detail/Parts/Proxy.hpp"
 #include "Unicorn/Xr/Graphics/Picture.hpp"
 #include "Unicorn/Xr/Layout/Alignment.hpp"
@@ -31,6 +33,7 @@ namespace Unicorn::Xr::Widgets::Features
 				Fill	= 3, //!< Scale down or up until it fills, maintaining aspect ratio.
 			};
 
+			PictureView(std::filesystem::path picturePath);
 			PictureView(const std::shared_ptr<const Graphics::Picture> &value);
 			PictureView(const std::shared_ptr<Sources::Source<std::shared_ptr<const Graphics::Picture>>> &source);
 			PictureView(const Utils::Text::utf8 &name);

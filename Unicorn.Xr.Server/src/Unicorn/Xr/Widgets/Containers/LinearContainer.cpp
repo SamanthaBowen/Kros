@@ -51,7 +51,8 @@ LinearContainer::LinearContainer
 			StylePseudoTag::DirectionHorizontal,
 			StylePseudoTag::DirectionVertical
 		)
-	)
+	),
+	mPlacementInvalidated(false)
 {
 	UpdateEffectiveDirection();
 }
@@ -166,7 +167,7 @@ void LinearContainer::AddWidgetImpl
 	UpdateWidgetSize(widget);
 	UpdateSizeConstraints();
 	UpdateAlongMaximizedWidgets();
-	UpdatePlacement();
+	InvalidatePlacement();
 }
 
 void LinearContainer::RemoveWidget(Widget *widget)
@@ -184,7 +185,7 @@ void LinearContainer::RemoveWidget(Widget *widget)
 
 		UpdateSizeConstraints();
 		UpdateAlongMaximizedWidgets();
-		UpdatePlacement();
+		InvalidatePlacement();
 	}
 }
 
@@ -214,13 +215,13 @@ void LinearContainer::SetIndexOfWidget(Widget *widget, size_t index)
 	for (size_t i = min(index0, index1); i <= max(index0, index1); ++i)
 		mWidgetInfos.at(mWidgetsIndexed[i]).Index = i;
 
-	// TODO: UpdatePlacement();?
+	// TODO: InvalidatePlacement();?
 }
 
 void LinearContainer::SetWidgetAlignment(Widget *widget, const Layout::Alignment &alignment)
 {
 	mWidgetInfos.at(widget).Alignment = alignment;
-	UpdatePlacement();
+	InvalidatePlacement();
 }
 
 typename LinearContainer::AlongSizeMode LinearContainer::GetWidgetAlongSizeMode(Widget *widget) const
@@ -283,7 +284,7 @@ void LinearContainer::SetSpecifiedGravity(LinearGravitySpec gravity)
 	mGravitySpecified = gravity;
 	
 	// TODO: OnEffectiveGravityChanged
-	UpdatePlacement();
+	InvalidatePlacement();
 }
 
 LinearGravity LinearContainer::GetEffectiveGravity() const
@@ -299,7 +300,7 @@ void LinearContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize
 			UpdateWidgetSize(widgetInfoPair.first);
 
 		UpdateAlongMaximizedWidgets();
-		UpdatePlacement();
+		InvalidatePlacement();
 	}
 }
 
@@ -322,7 +323,7 @@ void LinearContainer::HandleArrangementBoxChanged(Widget *widget, const Box &old
 		UpdateWidgetReleasedSize(widget, newBox.Size);
 
 	if (oldBox != newBox)
-		UpdatePlacement();
+		InvalidatePlacement();
 
 	/*
 	if (GetCompartment(widget)->GetGrabbed())
@@ -330,12 +331,12 @@ void LinearContainer::HandleArrangementBoxChanged(Widget *widget, const Box &old
 		if (oldBox.Size != newBox.Size)
 			UpdateAlongMaximizedWidgets();
 
-		UpdatePlacement();
+		InvalidatePlacement();
 	}
 	else
 	{
 		UpdateWidgetReleasedSize(widget, newBox.Size);
-		UpdatePlacement();
+		InvalidatePlacement();
 	}
 	*/
 }
@@ -418,7 +419,19 @@ void LinearContainer::HandleWidgetReleased(Widget *widget)
 	}
 
 	UpdateWidgetReleasedSize(widget, GetArrangementSize(widget));
-	UpdatePlacement();
+	InvalidatePlacement();
+}
+
+void LinearContainer::UpdateLayoutImpl()
+{
+	if (mPlacementInvalidated)
+		UpdatePlacement();
+}
+
+void LinearContainer::InvalidatePlacement()
+{
+	mPlacementInvalidated = true;
+	InvalidateLayout();
 }
 
 void LinearContainer::UpdatePlacement()
@@ -536,6 +549,8 @@ void LinearContainer::UpdatePlacement()
 			xyz += cwise_product(dir, widgetArSizeHalf);
 		}
 	}
+
+	mPlacementInvalidated = false;
 }
 
 void LinearContainer::OnEffectiveDirectionChanged(Direction oldDirection, Direction newDirection)
@@ -562,7 +577,7 @@ void LinearContainer::UpdateEffectiveDirection()
 
 	UpdateSizeConstraints();
 	UpdateAlongMaximizedWidgets();
-	UpdatePlacement();
+	InvalidatePlacement();
 }
 
 void LinearContainer::UpdateWidgetReleasedSize(Widget *widget, const Size &widgetSize)
@@ -587,7 +602,7 @@ void LinearContainer::UpdateWidgetReleasedSize(Widget *widget, const Size &widge
 		if (cwise_product(alongVec, widgetSizeDelta) != zero_vec<Length, 3>())
 		{
 			UpdateAlongMaximizedWidgets();
-			UpdatePlacement();
+			InvalidatePlacement();
 		}
 	}
 }

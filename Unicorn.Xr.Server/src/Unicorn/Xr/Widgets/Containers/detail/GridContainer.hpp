@@ -126,6 +126,8 @@ namespace Unicorn::Xr::Widgets::Containers::detail
 			void SetWidgetPlacement(Widget *widget, const Placement &placement, bool updateLayout = true);
 			void RemoveWidgetImpl(Widget *widget, bool updateLayout);
 
+			virtual void UpdateLayoutImpl() override;
+
 			void InvalidateSlices();
 			void InvalidateSliceSizes();
 			void InvalidatePlacement();

@@ -641,28 +641,35 @@ void GridContainer::RemoveWidgetImpl(Widget *widget, bool updateLayout)
 	}
 }
 
+void GridContainer::UpdateLayoutImpl()
+{
+	if (mSlicesInvalidated)
+		UpdateSlices();
+	if (mSliceSizesInvalidated)
+		UpdateSliceSizes();
+	if (mPlacementInvalidated)
+		UpdatePlacement();
+}
+
 void GridContainer::InvalidateSlices()
 {
 	mPlacementInvalidated = true;
 	mSliceSizesInvalidated = true;
 	mSlicesInvalidated = true;
-	UpdateSlices();
-	UpdateSliceSizes();
-	UpdatePlacement();
+	InvalidateLayout();
 }
 
 void GridContainer::InvalidateSliceSizes()
 {
 	mPlacementInvalidated = true;
 	mSliceSizesInvalidated = true;
-	UpdateSliceSizes();
-	UpdatePlacement();
+	InvalidateLayout();
 }
 
 void GridContainer::InvalidatePlacement()
 {
 	mPlacementInvalidated = true;
-	UpdatePlacement();
+	InvalidateLayout();
 }
 
 void GridContainer::UpdateSlices()

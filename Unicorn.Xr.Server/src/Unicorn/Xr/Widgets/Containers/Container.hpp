@@ -129,6 +129,8 @@ namespace Unicorn::Xr::Widgets
 				void SetWidgetUserMovable(Widget *widget, bool userMovable);
 				void SetWidgetUserResizableDimensions(Widget *widget, const boost::qvm::vec<bool, 3> &userResiszableDimensions);
 				void SetWidgetUserResizableDimensions(Widget *widget, bool x, bool y, bool z);
+
+				void InvalidateLayout();
 			private:
 				std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>> CreateDefaultDefaultPaddingSource();
 				std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>> CreateDefaultDefaultMarginSource();
@@ -166,7 +168,6 @@ namespace Unicorn::Xr::Widgets
 				// These functions are used to optimize away redundant layout changes.
 				virtual void FreezeLayoutImpl() override;
 				virtual void ThawLayoutImpl() override;
-				void InvalidateLayout();
 				void UpdateLayout();
 				virtual void UpdateLayoutImpl() {}
 		};

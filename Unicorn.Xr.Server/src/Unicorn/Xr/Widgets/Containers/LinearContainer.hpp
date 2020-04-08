@@ -158,6 +158,8 @@ namespace Unicorn::Xr::Widgets::Containers
 			Styling::LinearGravitySpec mGravitySpecified;
 			Styling::StylePseudoTagSwitch<2> mStyleDirectionSwitch;
 
+			bool mPlacementInvalidated;
+
 			void AddWidgetImpl(Widget *widget, const Layout::Alignment &alignment);
 			void AddWidgetImpl(Widget *widget, size_t index, const Layout::Alignment &alignment);
 			void AddWidgetImpl(Widget *widget, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
@@ -186,6 +188,9 @@ namespace Unicorn::Xr::Widgets::Containers
 			
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
+			virtual void UpdateLayoutImpl() override;
+
+			void InvalidatePlacement();
 			void UpdatePlacement();
 
 			void OnEffectiveDirectionChanged(Styling::Direction oldDirection, Styling::Direction newDirection);

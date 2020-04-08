@@ -758,3 +758,17 @@ void Entity::UpdateClipBoxes()
 		}
 	}
 }
+
+void Entity::FreezeLayout()
+{
+	// TODO: Fix a potential bug where if the tree changes between a freeze and thaw, old children will remain frozen and new children will be incorrectly thawed.
+
+	for (const auto child : mChildren)
+		child->FreezeLayout();
+}
+
+void Entity::ThawLayout()
+{
+	for (const auto child : mChildren)
+		child->ThawLayout();
+}

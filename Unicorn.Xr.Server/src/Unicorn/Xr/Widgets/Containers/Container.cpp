@@ -48,7 +48,9 @@ Container::WidgetInfo::WidgetInfo
 
 Container::Container(utf8 name) :
 	Widget(move(name)),
-	mAllowUserArrangement(false)
+	mAllowUserArrangement(false),
+	mLayoutFreezeCount(0),
+	mLayoutInvalidated(false)
 {
 }
 
@@ -339,4 +341,37 @@ void Container::OnCompartmentGrabbedChanged(Widget *widget, bool grabbed)
 		HandleWidgetGrabbed(widget);
 	else
 		HandleWidgetReleased(widget);
+}
+
+void Container::FreezeLayoutImpl()
+{
+	++mLayoutFreezeCount;
+}
+
+void Container::ThawLayoutImpl()
+{
+	if (mLayoutFreezeCount <= 0)
+		throw logic_error("Can not call ThawLayout when layout is not frozen.");
+	else
+	{
+		if (--mLayoutFreezeCount <= 0)
+			UpdateLayout();
+	}
+}
+
+void Container::InvalidateLayout()
+{
+	mLayoutInvalidated = true;
+
+	if (mLayoutFreezeCount <= 0)
+		UpdateLayout();
+}
+
+void Container::UpdateLayout()
+{
+	if (mLayoutInvalidated)
+	{
+		UpdateLayoutImpl();
+		mLayoutInvalidated = false;
+	}
 }

@@ -139,6 +139,9 @@ namespace Unicorn::Xr::Widgets
 				boost::signals2::signal<void (Widget *)> mWidgetAdded;
 				boost::signals2::signal<void (Widget *)> mWidgetRemoved;
 
+				size_t mLayoutFreezeCount;
+				bool mLayoutInvalidated;
+
 				bool GetWidgetProgrammerMovable(Widget *widget) const;
 				boost::qvm::vec<bool, 3> GetWidgetProgrammerResizableDimensions(Widget *widget) const;
 				bool GetWidgetUserMovable(Widget *widget) const;
@@ -159,6 +162,13 @@ namespace Unicorn::Xr::Widgets
 				void OnCompartmentSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints);
 				void OnCompartmentIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized);
 				void OnCompartmentGrabbedChanged(Widget *widget, bool grabbed);
+
+				// These functions are used to optimize away redundant layout changes.
+				virtual void FreezeLayoutImpl() override;
+				virtual void ThawLayoutImpl() override;
+				void InvalidateLayout();
+				void UpdateLayout();
+				virtual void UpdateLayoutImpl() {}
 		};
 		
 		inline void Container::RemoveWidget(const std::shared_ptr<Widget> &widget)

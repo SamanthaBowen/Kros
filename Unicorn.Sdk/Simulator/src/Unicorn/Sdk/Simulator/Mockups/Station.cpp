@@ -81,7 +81,8 @@ Station::Station(SimulatorViewer *viewer) :
 		);
 	}
 
-	CreateActivityWindow(ActivityIntent({ "Welcome" }));
+	//CreateActivityWindow(ActivityIntent({ "Welcome" }));
+	CreateActivityWindow(ActivityIntent({ "New", "Email Draft" }));
 }
 
 Station::~Station()

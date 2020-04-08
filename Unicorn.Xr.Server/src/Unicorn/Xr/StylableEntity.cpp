@@ -68,10 +68,15 @@ void StylableEntity::OnEffectiveStyleChanged()
 	const Styling::Style &oldStyle = *oldStylePtr;
 	const Styling::Style &newStyle = GetEffectiveStyle();
 
+	// TODO: This should probably be by RAII, otherwise a thrown exception could cause the thawing to be skipped.
+	FreezeLayout();
+
 	HandleEffectiveStyleChanged(oldStyle, newStyle);
 	mStyleEffectiveChanged(oldStyle, newStyle);
 
 	Entity::OnEffectiveStyleChanged();
+
+	ThawLayout();
 }
 
 void StylableEntity::CacheEffectiveStyle()

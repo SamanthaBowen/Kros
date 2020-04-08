@@ -108,9 +108,13 @@ namespace Unicorn::Xr::Widgets::Containers::detail
 
 			Layout::Alignment mGravity;
 
+			bool mSlicesInvalidated;
+			bool mSliceSizesInvalidated;
+			bool mPlacementInvalidated;
+
 			// HACK: To prevent reentrance in UpdateSlices, UpdateExistingSlices, and UpdatePlacement.
 			bool mAlteringSlices;
-			bool mAlteringExistingSlices;
+			bool mAlteringSliceSizes;
 			bool mAlteringPlacement;
 
 			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
@@ -122,8 +126,12 @@ namespace Unicorn::Xr::Widgets::Containers::detail
 			void SetWidgetPlacement(Widget *widget, const Placement &placement, bool updateLayout = true);
 			void RemoveWidgetImpl(Widget *widget, bool updateLayout);
 
+			void InvalidateSlices();
+			void InvalidateSliceSizes();
+			void InvalidatePlacement();
+
 			void UpdateSlices();
-			void UpdateExistingSlices();
+			void UpdateSliceSizes();
 			void UpdatePlacement();
 
 			void UpdateWidgetRules(Widget *widget);

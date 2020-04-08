@@ -433,6 +433,12 @@ namespace Unicorn::Xr
 
 			Utils::locked_ptr<Ogre::SceneNode> GetSceneNode();
 			Utils::locked_ptr<const Ogre::SceneNode> GetSceneNode() const;
+
+			// These functions are used to optimize away redundant layout changes.
+			void FreezeLayout();
+			void ThawLayout();
+			virtual void FreezeLayoutImpl() {}
+			virtual void ThawLayoutImpl() {}
 	};
 
 	template <typename Handler>

@@ -56,8 +56,11 @@ inline void GridContainer::SliceInfo::UpdateThickness
 GridContainer::GridContainer(utf8 name) :
 	Container(move(name)),
 	mGravity(Layout::Alignment::CenterCenter),
+	mSlicesInvalidated(false),
+	mSliceSizesInvalidated(false),
+	mPlacementInvalidated(false),
 	mAlteringSlices(false),
-	mAlteringExistingSlices(false),
+	mAlteringSliceSizes(false),
 	mAlteringPlacement(false)
 {
 }
@@ -74,7 +77,7 @@ Layout::Alignment GridContainer::GetGravity() const
 void GridContainer::SetGravity(Layout::Alignment gravity)
 {
 	mGravity = gravity;
-	UpdatePlacement();
+	InvalidatePlacement();
 }
 
 Widget *GridContainer::GetWidget(const array<size_t, 3> &index)
@@ -111,7 +114,7 @@ void GridContainer::AddWidgetImpl(Widget *widget, const Placement &placement, La
 
 	SetWidgetPlacement(widget, placement, false);
 
-	UpdateSlices();
+	InvalidateSlices();
 }
 
 void GridContainer::RemoveWidget(Widget *widget)
@@ -224,7 +227,7 @@ void GridContainer::InsertGap(Axis axis, ssize_t i)
 		}
 	}
 
-	UpdateSlices();
+	InvalidateSlices();
 }
 
 void GridContainer::InsertGap(Axis axis0, size_t i0, Axis axis1, ssize_t i1)
@@ -298,7 +301,7 @@ void GridContainer::InsertGap(Axis axis0, size_t i0, Axis axis1, ssize_t i1)
 		}
 	}
 
-	UpdateSlices();
+	InvalidateSlices();
 }
 
 void GridContainer::InsertGap(Axis axis0, size_t i0, Axis axis1, size_t i1, Axis axis2, ssize_t i2)
@@ -375,7 +378,7 @@ void GridContainer::InsertGap(Axis axis0, size_t i0, Axis axis1, size_t i1, Axis
 		}
 	}
 
-	UpdateSlices();
+	InvalidateSlices();
 }
 
 void GridContainer::RemoveSlice(Axis axis, size_t i)
@@ -437,7 +440,7 @@ void GridContainer::RemoveSlice(Axis axis, size_t i)
 		}
 	}
 
-	UpdateSlices();
+	InvalidateSlices();
 }
 
 void GridContainer::RemoveAisle(Axis sliceAxis, size_t sliceI, Axis aisleAxis, size_t aisleI)
@@ -519,7 +522,7 @@ void GridContainer::RemoveAisle(Axis sliceAxis, size_t sliceI, Axis aisleAxis, s
 		}
 	}
 
-	UpdateSlices();
+	InvalidateSlices();
 }
 
 void GridContainer::RemoveCell(Axis sliceAxis, size_t sliceI, Axis aisleAxis, size_t aisleI, Axis cellAxis, size_t cellI)
@@ -604,7 +607,7 @@ void GridContainer::RemoveCell(Axis sliceAxis, size_t sliceI, Axis aisleAxis, si
 		}
 	}
 
-	UpdateSlices();
+	InvalidateSlices();
 }
 
 void GridContainer::RemoveWidgetImpl(Widget *widget, bool updateLayout)
@@ -632,9 +635,34 @@ void GridContainer::RemoveWidgetImpl(Widget *widget, bool updateLayout)
 		mInfosByWidget.erase(widget);
 		RemoveWidgetInternal(widget);
 
+		// TODO: Maybe we can remove the "updateLayout" parameter and just have the caller FreezeLayout and UnfreezeLayout.
 		if (updateLayout)
-			UpdateSlices();
+			InvalidateSlices();
 	}
+}
+
+void GridContainer::InvalidateSlices()
+{
+	mPlacementInvalidated = true;
+	mSliceSizesInvalidated = true;
+	mSlicesInvalidated = true;
+	UpdateSlices();
+	UpdateSliceSizes();
+	UpdatePlacement();
+}
+
+void GridContainer::InvalidateSliceSizes()
+{
+	mPlacementInvalidated = true;
+	mSliceSizesInvalidated = true;
+	UpdateSliceSizes();
+	UpdatePlacement();
+}
+
+void GridContainer::InvalidatePlacement()
+{
+	mPlacementInvalidated = true;
+	UpdatePlacement();
 }
 
 void GridContainer::UpdateSlices()
@@ -662,7 +690,8 @@ void GridContainer::UpdateSlices()
 	mSlicesSecondary.resize(sCount);
 	mSlicesTertiary.resize(tCount);
 
-	UpdateExistingSlices();
+	mSlicesInvalidated = false;
+	//InvalidateSliceSizes();
 }
 
 namespace
@@ -674,13 +703,13 @@ namespace
 	}
 }
 
-void GridContainer::UpdateExistingSlices()
+void GridContainer::UpdateSliceSizes()
 {
-	if (mAlteringExistingSlices)
+	if (mAlteringSliceSizes)
 		return;
 
-	mAlteringExistingSlices = true;
-	finally f([this](){ mAlteringExistingSlices = false; });
+	mAlteringSliceSizes = true;
+	finally f([this](){ mAlteringSliceSizes = false; });
 
 	const auto flow = GetEffectiveFlow();
 	const auto dirPs = flow.GetPrimaryAxis().GetPositiveUnitVec();
@@ -803,7 +832,8 @@ void GridContainer::UpdateExistingSlices()
 	SetMinimumSize(dirPs*X(sizeMinLogical) + dirSs*Y(sizeMinLogical) + dirTs*Z(sizeMinLogical));
 	SetPreferredSize(dirPs*X(sizePrfLogical) + dirSs*Y(sizePrfLogical) + dirTs*Z(sizePrfLogical));
 
-	UpdatePlacement();
+	mSliceSizesInvalidated = false;
+	//InvalidatePlacement();
 }
 
 void GridContainer::UpdatePlacement()
@@ -895,18 +925,19 @@ void GridContainer::UpdatePlacement()
 		SetArrangementPose(widget, Pose(widgetOffset));
 	}
 
+	mPlacementInvalidated = false;
 	mAlteringPlacement = false;
 }
 
 void GridContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	if (oldSize != newSize)
-		UpdatePlacement();
+		InvalidatePlacement();
 }
 
 void GridContainer::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
-	UpdateExistingSlices();
+	InvalidateSliceSizes();
 }
 
 void GridContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldBox, const Box &newBox)
@@ -914,11 +945,11 @@ void GridContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldBo
 	if (oldBox.Pose != newBox.Pose)
 	{
 		if (GetCompartment(widget)->GetGrabbed())
-			UpdatePlacement();
+			InvalidatePlacement();
 	}
 
 	if (oldBox.Size != newBox.Size)
-		UpdateExistingSlices();
+		InvalidateSliceSizes();
 }
 
 void GridContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangementSizeConstraints)
@@ -936,7 +967,7 @@ void GridContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAut
 
 void GridContainer::HandleWidgetReleased(Widget *widget)
 {
-	UpdatePlacement();
+	InvalidatePlacement();
 }
 
 void GridContainer::UpdateWidgetRules(Widget *widget)

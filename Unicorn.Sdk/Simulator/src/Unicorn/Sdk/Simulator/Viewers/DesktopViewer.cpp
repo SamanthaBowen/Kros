@@ -264,8 +264,8 @@ void DesktopViewer::HandleParentChanged(Entity *oldParent, Entity *newParent)
 		auto viewerSpace = GetSpace();
 		auto worldSpace = newParent->GetSpace();
 
-		//mStationOrbitAnchor = make_unique<SpatialAnchor>(viewerSpace, worldSpace);
-		mStationOrbitAnchor = make_unique<SpatialAnchor>(worldSpace, worldSpace);
+		mStationOrbitAnchor = make_unique<SpatialAnchor>(viewerSpace, worldSpace);
+		//mStationOrbitAnchor = make_unique<SpatialAnchor>(worldSpace, worldSpace);
 		mStationOrbit = make_unique<Orbit>(worldSpace, viewerSpace);
 
 		mStationOrbitAnchor->SetInnerEntity(mStationOrbit.get());

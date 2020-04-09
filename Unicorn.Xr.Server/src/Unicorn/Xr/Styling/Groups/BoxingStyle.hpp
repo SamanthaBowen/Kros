@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Styling_Groups_BoxingStyle_hpp
 
 #include <optional>
+#include <Unicorn/Utils/Hash/hash.hpp>
 
 #include "../BoxThicknessSpec.hpp"
 #include "../BoxFrameVisibilitySpec.hpp"
@@ -21,16 +22,18 @@ namespace Unicorn::Xr::Styling
 			\brief The spacing between Widget border and frame border.
 		*/
 		BoxThickness Margin;
-		
+
 		BoxThickness Padding;
-		
+
 		// TODO: Rename Frame to Border
 		Utils::poly_any<Material> FrameMaterial;
 		bool FrameIsVisible;
 		// TODO: other Frame stuff
-		
+
 		BoxingStyle();
 		BoxingStyle(const BoxThickness &margin, const BoxThickness &padding, Utils::poly_any<Material> frameMaterial, bool frameIsVisible);
+
+		size_t hash_code() const;
 	};
 
 	struct BoxingStyleSpec
@@ -67,13 +70,13 @@ namespace Unicorn::Xr::Styling
 			std::optional<std::reference_wrapper<const BoxingStyle>> parent
 		) const;
 	};
-	
+
 	inline BoxingStyle::BoxingStyle() :
 		FrameMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 })),
 		FrameIsVisible(false)
 	{
 	}
-	
+
 	inline BoxingStyle::BoxingStyle(const BoxThickness &margin, const BoxThickness &padding, Utils::poly_any<Material> frameMaterial, bool frameIsVisible) :
 		Margin(margin),
 		Padding(padding),
@@ -81,7 +84,12 @@ namespace Unicorn::Xr::Styling
 		FrameIsVisible(frameIsVisible)
 	{
 	}
-	
+
+	inline size_t BoxingStyle::hash_code() const
+	{
+		return Utils::combined_hash(Margin, Padding, FrameMaterial, FrameIsVisible);
+	}
+
 	inline BoxingStyleSpec::BoxingStyleSpec(BoxThicknessSpec margin, BoxThicknessSpec padding) :
 		Margin(margin),
 		Padding(padding)
@@ -197,6 +205,18 @@ namespace Unicorn::Xr::Styling
 				FrameIsVisible.Compute(parent ? parent->get().FrameIsVisible : std::optional<bool>(std::nullopt))
 			};
 	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Unicorn::Xr::Styling::BoxingStyle>
+	{
+		inline size_t operator ()(const Unicorn::Xr::Styling::BoxingStyle &obj)
+		{
+			return obj.hash_code();
+		}
+	};
 }
 
 #endif

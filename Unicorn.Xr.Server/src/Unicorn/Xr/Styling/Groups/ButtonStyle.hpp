@@ -2,44 +2,47 @@
 #define Unicorn_Xr_Styling_Groups_ButtonStyle_hpp
 
 #include <optional>
+#include <Unicorn/Utils/Hash/hash.hpp>
 
 #include "../MaterialSpec.hpp"
 
 namespace Unicorn::Xr::Styling
 {
 	class ColorStyle;
-	
+
 	struct ButtonStyle
 	{
 		Utils::poly_any<class Material> SlotMaterial;
-		
+
 		ButtonStyle();
 		ButtonStyle(Utils::poly_any<class Material> slotMaterial);
+
+		size_t hash_code() const;
 	};
-	
+
 	struct ButtonStyleSpec
 	{
 		MaterialSpec SlotMaterial;
-		
+
 		explicit operator ButtonStyle() const;
-		
+
 		/* TODO: 
 		bool operator ==(const ButtonStyleSpec &rhs) const;
 		bool operator !=(const ButtonStyleSpec &rhs) const;
 		*/
-		
+
 		bool GetIsDefault() const;
 		bool GetIsFullySpecified() const;
 		bool GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model) const;
 		ButtonStyleSpec Cascade(const ButtonStyleSpec &upper) const;
 		ButtonStyle Compute(const ColorStyle &colors, std::optional<std::reference_wrapper<const ButtonStyle>> parent) const;
 	};
-	
+
 	inline ButtonStyle::ButtonStyle() :
 		SlotMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
 	{
 	}
-	
+
 	inline ButtonStyle::ButtonStyle
 	(
 		Utils::poly_any<class Material> slotMaterial
@@ -47,7 +50,12 @@ namespace Unicorn::Xr::Styling
 		SlotMaterial(std::move(slotMaterial))
 	{
 	}
-	
+
+	inline size_t ButtonStyle::hash_code() const
+	{
+		return Utils::combined_hash(SlotMaterial);
+	}
+
 	inline ButtonStyleSpec::operator ButtonStyle() const
 	{
 		return
@@ -56,39 +64,39 @@ namespace Unicorn::Xr::Styling
 				(const class Material &)(SlotMaterial)
 			};
 	}
-	
+
 	/* TODO: 
 	inline bool ButtonStyleSpec::operator ==(const ButtonStyleSpec &rhs) const
 	{
 		return
 			(SlotMaterial == rhs.SlotMaterial);
 	}
-	
+
 	inline bool ButtonStyleSpec::operator !=(const ButtonStyleSpec &rhs) const
 	{
 		return
 			(SlotMaterial != rhs.SlotMaterial);
 	}
 	*/
-	
+
 	inline bool ButtonStyleSpec::GetIsDefault() const
 	{
 		return
 			(SlotMaterial == MaterialSpec::Unspecified);
 	}
-	
+
 	inline bool ButtonStyleSpec::GetIsFullySpecified() const
 	{
 		return
 			SlotMaterial.GetIsFullySpecified();
 	}
-	
+
 	inline bool ButtonStyleSpec::GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model) const
 	{
 		return
 			SlotMaterial.GetIsFullySpecified(colors, model);
 	}
-	
+
 	inline ButtonStyleSpec ButtonStyleSpec::Cascade(const ButtonStyleSpec &upper) const
 	{
 		return
@@ -97,12 +105,7 @@ namespace Unicorn::Xr::Styling
 				SlotMaterial.Cascade(upper.SlotMaterial)
 			};
 	}
-	
-	
-}
 
-namespace Unicorn::Xr::Styling
-{
 	inline ButtonStyle ButtonStyleSpec::Compute(const ColorStyle &colors, std::optional<std::reference_wrapper<const ButtonStyle>> parent) const
 	{
 		return
@@ -116,6 +119,18 @@ namespace Unicorn::Xr::Styling
 				)
 			};
 	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Unicorn::Xr::Styling::ButtonStyle>
+	{
+		inline size_t operator ()(const Unicorn::Xr::Styling::ButtonStyle &obj)
+		{
+			return obj.hash_code();
+		}
+	};
 }
 
 #endif

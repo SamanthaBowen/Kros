@@ -1,6 +1,8 @@
 #ifndef Unicorn_Xr_Styling_Flow_hpp
 #define Unicorn_Xr_Styling_Flow_hpp
 
+#include <Unicorn/Utils/Hash/hash.hpp>
+
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/swizzle.hpp>
 
@@ -16,87 +18,101 @@ namespace Unicorn::Xr::Styling
 		static const HorizontalFlow LtrTtb;
 		static const HorizontalFlow LtrBtt;
 		static const HorizontalFlow RtlTtb;
-		
+
 		static constexpr Orientation Orientation = Orientation::Horizontal;
-		
+
 		LinearDirection PrimaryLinearDirection;
 		LinearDirection SecondaryLinearDirection;
-		
+
 		constexpr HorizontalFlow(LinearDirection primaryLinearDirection, LinearDirection secondaryLinearDirection);
-		
+
 		constexpr bool operator ==(HorizontalFlow rhs) const;
 		constexpr bool operator !=(HorizontalFlow rhs) const;
-		
+
+		size_t hash_code() const;
+
 		constexpr Direction GetPrimaryDirection() const;
 		constexpr Direction GetSecondaryDirection() const;
 	};
-	
+
 	struct VerticalFlow
 	{
 		static const VerticalFlow TtbLtr;
 		static const VerticalFlow TtbRtl;
-		
+
 		static constexpr Orientation Orientation = Orientation::Vertical;
-		
+
 		LinearDirection PrimaryLinearDirection;
 		LinearDirection SecondaryLinearDirection;
-		
+
 		constexpr VerticalFlow(LinearDirection primaryLinearDirection, LinearDirection secondaryLinearDirection);
-		
+
 		constexpr bool operator ==(VerticalFlow rhs) const;
 		constexpr bool operator !=(VerticalFlow rhs) const;
-		
+
+		size_t hash_code() const;
+
 		constexpr Direction GetPrimaryDirection() const;
 		constexpr Direction GetSecondaryDirection() const;
 	};
-	
+
 	inline constexpr HorizontalFlow::HorizontalFlow(LinearDirection primaryLinearDirection, LinearDirection secondaryLinearDirection) :
 		PrimaryLinearDirection(primaryLinearDirection),
 		SecondaryLinearDirection(secondaryLinearDirection)
 	{
 	}
-	
+
 	inline constexpr VerticalFlow::VerticalFlow(LinearDirection primaryLinearDirection, LinearDirection secondaryLinearDirection) :
 		PrimaryLinearDirection(primaryLinearDirection),
 		SecondaryLinearDirection(secondaryLinearDirection)
 	{
 	}
-	
+
 	inline constexpr const HorizontalFlow HorizontalFlow::LtrTtb(LinearDirection::Positive, LinearDirection::Negative);
 	inline constexpr const HorizontalFlow HorizontalFlow::LtrBtt(LinearDirection::Positive, LinearDirection::Positive);
 	inline constexpr const HorizontalFlow HorizontalFlow::RtlTtb(LinearDirection::Negative, LinearDirection::Negative);
-	
+
 	inline constexpr const VerticalFlow VerticalFlow::TtbLtr(LinearDirection::Negative, LinearDirection::Positive);
 	inline constexpr const VerticalFlow VerticalFlow::TtbRtl(LinearDirection::Negative, LinearDirection::Negative);
-	
+
 	inline constexpr bool HorizontalFlow::operator ==(HorizontalFlow rhs) const
 	{
 		return
 			(PrimaryLinearDirection == rhs.PrimaryLinearDirection) and
 			(SecondaryLinearDirection == rhs.SecondaryLinearDirection);
 	}
-	
+
 	inline constexpr bool HorizontalFlow::operator !=(HorizontalFlow rhs) const
 	{
 		return
 			(PrimaryLinearDirection != rhs.PrimaryLinearDirection) or
 			(SecondaryLinearDirection != rhs.SecondaryLinearDirection);
 	}
-	
+
 	inline constexpr bool VerticalFlow::operator ==(VerticalFlow rhs) const
 	{
 		return
 			(PrimaryLinearDirection == rhs.PrimaryLinearDirection) and
 			(SecondaryLinearDirection == rhs.SecondaryLinearDirection);
 	}
-	
+
 	inline constexpr bool VerticalFlow::operator !=(VerticalFlow rhs) const
 	{
 		return
 			(PrimaryLinearDirection != rhs.PrimaryLinearDirection) or
 			(SecondaryLinearDirection != rhs.SecondaryLinearDirection);
 	}
-	
+
+	inline size_t HorizontalFlow::hash_code() const
+	{
+		return Utils::combined_hash(PrimaryLinearDirection, SecondaryLinearDirection);
+	}
+
+	inline size_t VerticalFlow::hash_code() const
+	{
+		return Utils::combined_hash(PrimaryLinearDirection, SecondaryLinearDirection);
+	}
+
 	//! \brief The directions along which content (such as text) is layed out.
 	struct Flow
 	{
@@ -304,6 +320,27 @@ namespace Unicorn::Xr::Styling
 				return YXZ(sizeVec);
 		}
 	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Unicorn::Xr::Styling::HorizontalFlow>
+	{
+		inline size_t operator ()(const Unicorn::Xr::Styling::HorizontalFlow &obj)
+		{
+			return obj.hash_code();
+		}
+	};
+
+	template <>
+	struct hash<Unicorn::Xr::Styling::VerticalFlow>
+	{
+		inline size_t operator ()(const Unicorn::Xr::Styling::VerticalFlow &obj)
+		{
+			return obj.hash_code();
+		}
+	};
 }
 
 #endif

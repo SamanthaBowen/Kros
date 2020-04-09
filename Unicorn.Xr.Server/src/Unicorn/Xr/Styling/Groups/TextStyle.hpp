@@ -2,6 +2,7 @@
 #define Unicorn_Xr_Styling_Groups_TextStyle_hpp
 
 #include <variant>
+#include <Unicorn/Utils/Hash/hash.hpp>
 
 #include "Unicorn/Xr/Geometry/Quantities.hpp"
 
@@ -10,9 +11,11 @@ namespace Unicorn::Xr::Styling
 	struct TextStyle
 	{
 		Geometry::Length FontSize;
-		
+
 		constexpr TextStyle();
 		constexpr TextStyle(Geometry::Length fontSize);
+
+		size_t hash_code() const;
 	};
 
 	inline constexpr TextStyle::TextStyle() :
@@ -23,6 +26,11 @@ namespace Unicorn::Xr::Styling
 	inline constexpr TextStyle::TextStyle(Geometry::Length fontSize) :
 		FontSize(fontSize)
 	{
+	}
+
+	inline size_t TextStyle::hash_code() const
+	{
+		return Utils::combined_hash(FontSize.value());
 	}
 
 	enum class FontSizeSpecOption
@@ -36,17 +44,17 @@ namespace Unicorn::Xr::Styling
 		public:
 			static constexpr const FontSizeSpecOption Unspecified = FontSizeSpecOption::Unspecified;
 			static constexpr const FontSizeSpecOption Inherit = FontSizeSpecOption::Inherit;
-			
+
 			constexpr FontSizeSpec();
 			constexpr FontSizeSpec(const FontSizeSpec &other);
 			constexpr FontSizeSpec(FontSizeSpecOption value);
 			constexpr FontSizeSpec(Geometry::Length value);
-			
+
 			constexpr explicit operator Geometry::Length() const;
-			
+
 			constexpr bool operator ==(const FontSizeSpec &rhs) const;
 			constexpr bool operator !=(const FontSizeSpec &rhs) const;
-			
+
 			constexpr bool GetIsFullySpecified() const;
 			constexpr FontSizeSpec Cascade(const FontSizeSpec &upper) const;
 			Geometry::Length Compute(std::optional<std::reference_wrapper<const Geometry::Length>> parent) const;
@@ -203,6 +211,18 @@ namespace Unicorn::Xr::Styling
 				FontSize.Compute(parent ? parent->get().FontSize : std::optional<Geometry::Length>(std::nullopt))
 			};
 	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Unicorn::Xr::Styling::TextStyle>
+	{
+		inline size_t operator ()(const Unicorn::Xr::Styling::TextStyle &obj)
+		{
+			return obj.hash_code();
+		}
+	};
 }
 
 #endif

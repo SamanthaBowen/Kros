@@ -45,4 +45,16 @@ namespace Unicorn::Xr::Styling
 	};
 }
 
+namespace std
+{
+	template<>
+	struct hash<Unicorn::Xr::Styling::Material>
+	{
+		std::size_t operator()(const Unicorn::Xr::Styling::Material &obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+}
+
 #endif

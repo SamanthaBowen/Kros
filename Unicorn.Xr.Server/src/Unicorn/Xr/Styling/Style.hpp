@@ -1,6 +1,8 @@
 #ifndef Unicorn_Xr_Styling_Style_hpp
 #define Unicorn_Xr_Styling_Style_hpp
 
+#include <Unicorn/Utils/Hash/hash.hpp>
+
 #include "Groups/ColorStyle.hpp"
 #include "Groups/ModelStyle.hpp"
 #include "Groups/FlowStyleSpec.hpp"
@@ -18,14 +20,30 @@ namespace Unicorn::Xr::Styling
 		BoxingStyle Boxing;
 		TextStyle Texts;
 		ButtonStyle Buttons;
-		
+
 		Style() = default;
 		Style(const ColorStyle &colors, const ModelStyle &model, const FlowStyle &flows, const BoxingStyle &boxing, const TextStyle &texts, const ButtonStyle &buttons);
+
+		size_t hash_code() const;
 	};
 
 	inline Style::Style(const ColorStyle &colors, const ModelStyle &model, const FlowStyle &flows, const BoxingStyle &boxing, const TextStyle &texts, const ButtonStyle &buttons) :
 		Colors(colors), Model(model), Flows(flows), Boxing(boxing), Texts(texts), Buttons(buttons)
 	{
+	}
+
+	inline size_t Style::hash_code() const
+	{
+		return
+			Utils::combined_hash
+			(
+				Colors,
+				Model,
+				Flows,
+				Boxing,
+				Texts,
+				Buttons
+			);
 	}
 
 	struct StyleBlock
@@ -36,19 +54,19 @@ namespace Unicorn::Xr::Styling
 		BoxingStyleSpec Boxing;
 		TextStyleSpec Texts;
 		ButtonStyleSpec Buttons;
-		
+
 		StyleBlock();
 		StyleBlock(const ColorStyleSpec &colors);
 		StyleBlock(const ModelStyleSpec &model);
 		StyleBlock(const BoxingStyleSpec &boxing);
 		StyleBlock(const TextStyleSpec &texts);
-		
+
 		StyleBlock
 		(
 			const ColorStyleSpec &colors,
 			const ModelStyleSpec &model
 		);
-		
+
 		StyleBlock
 		(
 			const ColorStyleSpec &colors,
@@ -60,13 +78,13 @@ namespace Unicorn::Xr::Styling
 			const ColorStyleSpec &colors,
 			const TextStyleSpec &texts
 		);
-		
+
 		StyleBlock
 		(
 			const BoxingStyleSpec &boxing,
 			const TextStyleSpec &texts
 		);
-		
+
 		StyleBlock
 		(
 			const ColorStyleSpec &colors,
@@ -76,14 +94,14 @@ namespace Unicorn::Xr::Styling
 			const TextStyleSpec &texts,
 			const ButtonStyleSpec &buttons
 		);
-		
+
 		explicit operator Style() const;
-		
+
 		/* TODO: 
 		bool operator ==(const StyleBlock &rhs) const;
 		bool operator !=(const StyleBlock &rhs) const;
 		*/
-		
+
 		bool GetIsDefault() const;
 		bool GetIsFullySpecified() const;
 		StyleBlock Cascade(const StyleBlock &upper) const;
@@ -230,6 +248,18 @@ namespace Unicorn::Xr::Styling
 				Buttons.Cascade(upper.Buttons)
 			};
 	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Unicorn::Xr::Styling::Style>
+	{
+		inline size_t operator ()(const Unicorn::Xr::Styling::Style &obj)
+		{
+			return obj.hash_code();
+		}
+	};
 }
 
 #endif

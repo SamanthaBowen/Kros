@@ -4,6 +4,7 @@
 #include <utility>
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
+#include <Unicorn/Utils/Hash/hash.hpp>
 
 #include "Unicorn/Xr/Geometry/Quantities.hpp"
 
@@ -20,16 +21,18 @@ namespace Unicorn::Xr::Styling
 		BoxThickness(Length value);
 		BoxThickness(std::pair<Length, Length> xValues, std::pair<Length, Length> yValues, std::pair<Length, Length> zValues);
 		BoxThickness(Length xNegative, Length xPositive, Length yNegative, Length yPosition, Length zNegative, Length zPosition);
-		
+
 		bool operator ==(const BoxThickness &rhs) const;
 		bool operator !=(const BoxThickness &rhs) const;
 		BoxThickness &operator +=(const BoxThickness &rhs);
 		BoxThickness operator +(const BoxThickness &rhs) const;
-		
+
+		size_t hash_code() const;
+
 		boost::qvm::vec<Length, 3> GetCenterDelta() const;
 		boost::qvm::vec<Length, 3> GetSizeDelta() const;
 	};
-	
+
 	inline BoxThickness::BoxThickness() :
 		BoxThickness
 		(
@@ -42,22 +45,22 @@ namespace Unicorn::Xr::Styling
 		)
 	{
 	}
-	
+
 	inline BoxThickness::BoxThickness(const boost::qvm::vec<std::pair<Length, Length>, 3> &values) :
 		Values(values)
 	{
 	}
-	
+
 	inline BoxThickness::BoxThickness(Length value) :
 		BoxThickness(value, value, value, value, value, value)
 	{
 	}
-	
+
 	inline BoxThickness::BoxThickness(std::pair<Length, Length> xValues, std::pair<Length, Length> yValues, std::pair<Length, Length> zValues) :
 		BoxThickness(boost::qvm::vec<std::pair<Length, Length>, 3> { xValues, yValues, zValues })
 	{
 	}
-	
+
 	inline BoxThickness::BoxThickness(Length xNegative, Length xPositive, Length yNegative, Length yPosition, Length zNegative, Length zPosition) :
 		BoxThickness
 		(
@@ -67,7 +70,7 @@ namespace Unicorn::Xr::Styling
 		)
 	{
 	}
-	
+
 	inline bool BoxThickness::operator ==(const BoxThickness &rhs) const
 	{
 		return
@@ -75,7 +78,7 @@ namespace Unicorn::Xr::Styling
 			(Y(Values) == Y(rhs.Values)) and
 			(Z(Values) == Z(rhs.Values));
 	}
-	
+
 	inline bool BoxThickness::operator !=(const BoxThickness &rhs) const
 	{
 		return
@@ -83,7 +86,7 @@ namespace Unicorn::Xr::Styling
 			(Y(Values) != Y(rhs.Values)) or
 			(Z(Values) != Z(rhs.Values));
 	}
-	
+
 	inline BoxThickness &BoxThickness::operator +=(const BoxThickness &rhs)
 	{
 		X(Values).first += X(rhs.Values).first;
@@ -95,7 +98,7 @@ namespace Unicorn::Xr::Styling
 		
 		return *this;
 	}
-	
+
 	inline BoxThickness BoxThickness::operator +(const BoxThickness &rhs) const
 	{
 		return
@@ -109,7 +112,18 @@ namespace Unicorn::Xr::Styling
 				}
 			);
 	}
-	
+
+	inline size_t BoxThickness::hash_code() const
+	{
+		return
+			Utils::combined_hash
+			(
+				X(Values).first.value(), X(Values).second.value(),
+				Y(Values).first.value(), Y(Values).second.value(),
+				Z(Values).first.value(), Z(Values).second.value()
+			);
+	}
+
 	inline boost::qvm::vec<BoxThickness::Length, 3> BoxThickness::GetCenterDelta() const
 	{
 		return
@@ -119,7 +133,7 @@ namespace Unicorn::Xr::Styling
 				(Z(Values).first - Z(Values).second)/2
 			};
 	}
-	
+
 	inline boost::qvm::vec<BoxThickness::Length, 3> BoxThickness::GetSizeDelta() const
 	{
 		return
@@ -129,6 +143,18 @@ namespace Unicorn::Xr::Styling
 				Z(Values).first + Z(Values).second
 			};
 	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Unicorn::Xr::Styling::BoxThickness>
+	{
+		inline size_t operator ()(const Unicorn::Xr::Styling::BoxThickness &obj)
+		{
+			return obj.hash_code();
+		}
+	};
 }
 
 #endif

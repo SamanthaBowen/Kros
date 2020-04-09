@@ -53,7 +53,7 @@ namespace Unicorn::Utils
 			}
 		};
 	}
-	
+
 	/*!
 		\brief Calculate a combined hash of a sequence of objects.
 
@@ -82,7 +82,7 @@ namespace Unicorn::Utils
 
 		return seed;
 	}
-	
+
 	template <typename T, class ItemHasher = Utils::hasher<std::remove_cv_t< std::remove_reference_t<decltype(*std::declval<T>().begin())> >>>
 	detail::identity_hash wrap_collection_to_hash(T &&arg)
 	{

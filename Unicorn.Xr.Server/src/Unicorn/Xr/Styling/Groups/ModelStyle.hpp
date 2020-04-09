@@ -2,13 +2,14 @@
 #define Unicorn_Xr_Styling_Groups_ModelStyle_hpp
 
 #include <optional>
+#include <Unicorn/Utils/Hash/hash.hpp>
 
 #include "../MaterialSpec.hpp"
 
 namespace Unicorn::Xr::Styling
 {
 	class ColorStyle;
-	
+
 	struct ModelStyle
 	{
 		Utils::poly_any<class Material> Material;
@@ -17,8 +18,10 @@ namespace Unicorn::Xr::Styling
 		
 		ModelStyle();
 		ModelStyle(Utils::poly_any<class Material> material, Utils::poly_any<class Material> backgroundMaterial, Utils::poly_any<class Material> accentMaterial);
+
+		size_t hash_code() const;
 	};
-	
+
 	struct ModelStyleSpec
 	{
 		MaterialSpec Material;
@@ -44,14 +47,14 @@ namespace Unicorn::Xr::Styling
 		ModelStyleSpec Cascade(const ModelStyleSpec &upper) const;
 		ModelStyle Compute(const ColorStyle &colors, std::optional<std::reference_wrapper<const ModelStyle>> parent) const;
 	};
-	
+
 	inline ModelStyle::ModelStyle() :
 		Material(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 })),
 		BackgroundMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 })),
 		AccentMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
 	{
 	}
-	
+
 	inline ModelStyle::ModelStyle
 	(
 		Utils::poly_any<class Material> material,
@@ -63,7 +66,12 @@ namespace Unicorn::Xr::Styling
 		AccentMaterial(std::move(accentMaterial))
 	{
 	}
-	
+
+	inline size_t ModelStyle::hash_code() const
+	{
+		return Utils::combined_hash(Material, BackgroundMaterial, AccentMaterial);
+	}
+
 	inline ModelStyleSpec::operator ModelStyle() const
 	{
 		return
@@ -74,36 +82,36 @@ namespace Unicorn::Xr::Styling
 				(const class Material &)(AccentMaterial)
 			};
 	}
-	
+
 	inline ModelStyleSpec::ModelStyleSpec()
 	{
 	}
-	
+
 	inline ModelStyleSpec::ModelStyleSpec(const MaterialSpec &material) :
 		Material(material)
 	{
 	}
-	
+
 	inline ModelStyleSpec::ModelStyleSpec(const MaterialSpec &material, const MaterialSpec &backgroundMaterial) :
 		Material(material),
 		BackgroundMaterial(backgroundMaterial)
 	{
 	}
-	
+
 	inline ModelStyleSpec::ModelStyleSpec(const MaterialSpec &material, const MaterialSpec &backgroundMaterial, const MaterialSpec &accentMaterial) :
 		Material(material),
 		BackgroundMaterial(backgroundMaterial),
 		AccentMaterial(accentMaterial)
 	{
 	}
-	
+
 	inline ModelStyleSpec::ModelStyleSpec(const ModelStyle &other) :
 		Material(other.Material),
 		BackgroundMaterial(other.BackgroundMaterial),
 		AccentMaterial(other.AccentMaterial)
 	{
 	}
-	
+
 	/* TODO: 
 	inline bool ModelStyleSpec::operator ==(const ModelStyleSpec &rhs) const
 	{
@@ -112,7 +120,7 @@ namespace Unicorn::Xr::Styling
 			(BackgroundMaterial == rhs.BackgroundMaterial) and
 			(AccentMaterial == rhs.AccentMaterial);
 	}
-	
+
 	inline bool ModelStyleSpec::operator !=(const ModelStyleSpec &rhs) const
 	{
 		return
@@ -121,7 +129,7 @@ namespace Unicorn::Xr::Styling
 			(AccentMaterial != rhs.AccentMaterial);
 	}
 	*/
-	
+
 	inline bool ModelStyleSpec::GetIsDefault() const
 	{
 		return
@@ -129,7 +137,7 @@ namespace Unicorn::Xr::Styling
 			(BackgroundMaterial == MaterialSpec::Unspecified) and
 			(AccentMaterial == MaterialSpec::Unspecified);
 	}
-	
+
 	inline bool ModelStyleSpec::GetIsFullySpecified() const
 	{
 		return
@@ -137,7 +145,7 @@ namespace Unicorn::Xr::Styling
 			BackgroundMaterial.GetIsFullySpecified() and
 			AccentMaterial.GetIsFullySpecified();
 	}
-	
+
 	inline bool ModelStyleSpec::GetIsFullySpecified(const ColorStyleSpec &colors) const
 	{
 		return
@@ -145,7 +153,7 @@ namespace Unicorn::Xr::Styling
 			BackgroundMaterial.GetIsFullySpecified(colors) and
 			AccentMaterial.GetIsFullySpecified(colors);
 	}
-	
+
 	inline ModelStyleSpec ModelStyleSpec::Cascade(const ModelStyleSpec &upper) const
 	{
 		return
@@ -156,7 +164,7 @@ namespace Unicorn::Xr::Styling
 				AccentMaterial.Cascade(upper.AccentMaterial)
 			};
 	}
-	
+
 	inline ModelStyle ModelStyleSpec::Compute(const ColorStyle &colors, std::optional<std::reference_wrapper<const ModelStyle>> parent) const
 	{
 		return
@@ -182,6 +190,18 @@ namespace Unicorn::Xr::Styling
 				)
 			};
 	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Unicorn::Xr::Styling::ModelStyle>
+	{
+		inline size_t operator ()(const Unicorn::Xr::Styling::ModelStyle &obj)
+		{
+			return obj.hash_code();
+		}
+	};
 }
 
 #endif

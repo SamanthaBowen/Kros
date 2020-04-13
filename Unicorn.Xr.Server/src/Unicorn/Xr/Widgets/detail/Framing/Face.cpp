@@ -138,13 +138,13 @@ void Face::UpdateParts()
 void Face::UpdateMaterial()
 {
 	const auto &style = GetEffectiveStyle();
-	
+
 	// TODO: Use Pseudotags instead.
-	
+
 	if (mIsHighlightedSpecified or (mMode == Mode::Solid and GetIsBeingGrabbed()))
 	{
 		const auto material = GetTheme()->GetMaterial(Xr::detail::Material::Highlighted);
-		
+
 		//mPlane->SetMaterial(material);
 		mInner->SetMaterial(material);
 		mOuter->SetMaterial(material);
@@ -152,7 +152,7 @@ void Face::UpdateMaterial()
 	else if (mMode == Mode::Solid)
 	{
 		const auto material = style.Boxing.FrameMaterial;
-		
+
 		//mPlane->SetMaterial(material);
 		mInner->SetMaterial(material);
 		mOuter->SetMaterial(material);
@@ -160,7 +160,7 @@ void Face::UpdateMaterial()
 	else
 	{
 		const auto material = GetTheme()->GetMaterial(Xr::detail::Material::Translucent);
-		
+
 		//mPlane->SetMaterial(material);
 		mInner->SetMaterial(material);
 	}

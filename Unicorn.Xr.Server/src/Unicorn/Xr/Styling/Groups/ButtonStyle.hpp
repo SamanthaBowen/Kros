@@ -17,8 +17,41 @@ namespace Unicorn::Xr::Styling
 		ButtonStyle();
 		ButtonStyle(Utils::poly_any<class Material> slotMaterial);
 
+		bool operator ==(const ButtonStyle &rhs) const;
+		bool operator !=(const ButtonStyle &rhs) const;
+
 		size_t hash_code() const;
 	};
+
+	inline ButtonStyle::ButtonStyle() :
+		SlotMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
+	{
+	}
+
+	inline ButtonStyle::ButtonStyle
+	(
+		Utils::poly_any<class Material> slotMaterial
+	) :
+		SlotMaterial(std::move(slotMaterial))
+	{
+	}
+
+	inline bool ButtonStyle::operator ==(const ButtonStyle &rhs) const
+	{
+		return
+			SlotMaterial == rhs.SlotMaterial;
+	}
+
+	inline bool ButtonStyle::operator !=(const ButtonStyle &rhs) const
+	{
+		return
+			SlotMaterial != rhs.SlotMaterial;
+	}
+
+	inline size_t ButtonStyle::hash_code() const
+	{
+		return Utils::combined_hash(SlotMaterial);
+	}
 
 	struct ButtonStyleSpec
 	{
@@ -37,24 +70,6 @@ namespace Unicorn::Xr::Styling
 		ButtonStyleSpec Cascade(const ButtonStyleSpec &upper) const;
 		ButtonStyle Compute(const ColorStyle &colors, std::optional<std::reference_wrapper<const ButtonStyle>> parent) const;
 	};
-
-	inline ButtonStyle::ButtonStyle() :
-		SlotMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
-	{
-	}
-
-	inline ButtonStyle::ButtonStyle
-	(
-		Utils::poly_any<class Material> slotMaterial
-	) :
-		SlotMaterial(std::move(slotMaterial))
-	{
-	}
-
-	inline size_t ButtonStyle::hash_code() const
-	{
-		return Utils::combined_hash(SlotMaterial);
-	}
 
 	inline ButtonStyleSpec::operator ButtonStyle() const
 	{

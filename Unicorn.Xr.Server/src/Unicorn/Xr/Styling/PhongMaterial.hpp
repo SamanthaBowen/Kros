@@ -57,7 +57,7 @@ namespace Unicorn::Xr::Styling
 			
 			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const override;
 	};
-	
+
 	inline constexpr PhongMaterial::PhongMaterial
 	(
 		Aux::Graphics::Colors::Colora emissiveColor,
@@ -74,7 +74,7 @@ namespace Unicorn::Xr::Styling
 		)
 	{
 	}
-	
+
 	inline constexpr PhongMaterial::PhongMaterial
 	(
 		Aux::Graphics::Colors::Colora emissiveColor,
@@ -90,7 +90,7 @@ namespace Unicorn::Xr::Styling
 		mSpecularShininess(specularShininess)
 	{
 	}
-	
+
 	inline constexpr bool PhongMaterial::operator ==(const PhongMaterial &rhs) const
 	{
 		return
@@ -100,7 +100,7 @@ namespace Unicorn::Xr::Styling
 			(mSpecularColor == rhs.mSpecularColor) and
 			(mSpecularShininess == rhs.mSpecularShininess);
 	}
-	
+
 	inline constexpr bool PhongMaterial::operator !=(const PhongMaterial &rhs) const
 	{
 		return
@@ -110,7 +110,7 @@ namespace Unicorn::Xr::Styling
 			(mSpecularColor != rhs.mSpecularColor) or
 			(mSpecularShininess != rhs.mSpecularShininess);
 	}
-	
+
 	inline bool PhongMaterial::equals(const Material &rhs) const
 	{
 		if (const auto rhsPhong = dynamic_cast<const PhongMaterial *>(&rhs))
@@ -118,7 +118,7 @@ namespace Unicorn::Xr::Styling
 		else
 			return false;
 	}
-	
+
 	inline bool PhongMaterial::not_equals(const Material &rhs) const
 	{
 		if (const auto rhsPhong = dynamic_cast<const PhongMaterial *>(&rhs))
@@ -126,17 +126,17 @@ namespace Unicorn::Xr::Styling
 		else
 			return true;
 	}
-	
+
 	inline Material *PhongMaterial::clone() const&
 	{
 		return new PhongMaterial(*this);
 	}
-	
+
 	inline Material *PhongMaterial::clone() &&
 	{
 		return new PhongMaterial(std::move(*this));
 	}
-	
+
 	inline size_t PhongMaterial::hash_code() const
 	{
 		return
@@ -145,27 +145,27 @@ namespace Unicorn::Xr::Styling
 				mEmissiveColor, mAmbientColor, mDiffuseColor, mSpecularColor, mSpecularShininess
 			);
 	}
-	
+
 	inline constexpr Aux::Graphics::Colors::Colora PhongMaterial::GetEmissiveColor() const
 	{
 		return mEmissiveColor;
 	}
-	
+
 	inline constexpr Aux::Graphics::Colors::Colora PhongMaterial::GetAmbientColor() const
 	{
 		return mAmbientColor;
 	}
-	
+
 	inline constexpr Aux::Graphics::Colors::Colora PhongMaterial::GetDiffuseColor() const
 	{
 		return mDiffuseColor;
 	}
-	
+
 	inline constexpr Aux::Graphics::Colors::Colora PhongMaterial::GetSpecularColor() const
 	{
 		return mSpecularColor;
 	}
-	
+
 	inline constexpr double PhongMaterial::GetSpecularShininess() const
 	{
 		return mSpecularShininess;

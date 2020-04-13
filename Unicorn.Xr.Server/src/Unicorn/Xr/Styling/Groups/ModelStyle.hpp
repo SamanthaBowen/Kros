@@ -19,8 +19,51 @@ namespace Unicorn::Xr::Styling
 		ModelStyle();
 		ModelStyle(Utils::poly_any<class Material> material, Utils::poly_any<class Material> backgroundMaterial, Utils::poly_any<class Material> accentMaterial);
 
+		bool operator ==(const ModelStyle &rhs) const;
+		bool operator !=(const ModelStyle &rhs) const;
+
 		size_t hash_code() const;
 	};
+
+	inline ModelStyle::ModelStyle() :
+		Material(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 })),
+		BackgroundMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 })),
+		AccentMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
+	{
+	}
+
+	inline ModelStyle::ModelStyle
+	(
+		Utils::poly_any<class Material> material,
+		Utils::poly_any<class Material> backgroundMaterial,
+		Utils::poly_any<class Material> accentMaterial
+	) :
+		Material(std::move(material)),
+		BackgroundMaterial(std::move(backgroundMaterial)),
+		AccentMaterial(std::move(accentMaterial))
+	{
+	}
+
+	inline bool ModelStyle::operator ==(const ModelStyle &rhs) const
+	{
+		return
+			Material == rhs.Material and
+			BackgroundMaterial == rhs.BackgroundMaterial and
+			AccentMaterial == rhs.AccentMaterial;
+	}
+
+	inline bool ModelStyle::operator !=(const ModelStyle &rhs) const
+	{
+		return
+			Material != rhs.Material or
+			BackgroundMaterial != rhs.BackgroundMaterial or
+			AccentMaterial != rhs.AccentMaterial;
+	}
+
+	inline size_t ModelStyle::hash_code() const
+	{
+		return Utils::combined_hash(Material, BackgroundMaterial, AccentMaterial);
+	}
 
 	struct ModelStyleSpec
 	{
@@ -47,30 +90,6 @@ namespace Unicorn::Xr::Styling
 		ModelStyleSpec Cascade(const ModelStyleSpec &upper) const;
 		ModelStyle Compute(const ColorStyle &colors, std::optional<std::reference_wrapper<const ModelStyle>> parent) const;
 	};
-
-	inline ModelStyle::ModelStyle() :
-		Material(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 })),
-		BackgroundMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 })),
-		AccentMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
-	{
-	}
-
-	inline ModelStyle::ModelStyle
-	(
-		Utils::poly_any<class Material> material,
-		Utils::poly_any<class Material> backgroundMaterial,
-		Utils::poly_any<class Material> accentMaterial
-	) :
-		Material(std::move(material)),
-		BackgroundMaterial(std::move(backgroundMaterial)),
-		AccentMaterial(std::move(accentMaterial))
-	{
-	}
-
-	inline size_t ModelStyle::hash_code() const
-	{
-		return Utils::combined_hash(Material, BackgroundMaterial, AccentMaterial);
-	}
 
 	inline ModelStyleSpec::operator ModelStyle() const
 	{

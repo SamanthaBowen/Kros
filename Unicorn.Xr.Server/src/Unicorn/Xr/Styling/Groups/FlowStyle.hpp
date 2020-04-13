@@ -16,6 +16,9 @@ namespace Unicorn::Xr::Styling
 		constexpr FlowStyle();
 		constexpr FlowStyle(Orientation preferredOrientation, HorizontalFlow preferredHorizontalFlow, VerticalFlow preferredVerticalFlow);
 
+		bool operator ==(const FlowStyle &rhs) const;
+		bool operator !=(const FlowStyle &rhs) const;
+
 		size_t hash_code() const;
 
 		constexpr Flow GetPreferredFlow() const;
@@ -33,6 +36,22 @@ namespace Unicorn::Xr::Styling
 		PreferredHorizontalFlow(preferredHorizontalFlow),
 		PreferredVerticalFlow(preferredVerticalFlow)
 	{
+	}
+
+	inline bool FlowStyle::operator ==(const FlowStyle &rhs) const
+	{
+		return
+			PreferredOrientation == rhs.PreferredOrientation and
+			PreferredHorizontalFlow == rhs.PreferredHorizontalFlow and
+			PreferredVerticalFlow == rhs.PreferredVerticalFlow;
+	}
+
+	inline bool FlowStyle::operator !=(const FlowStyle &rhs) const
+	{
+		return
+			PreferredOrientation != rhs.PreferredOrientation or
+			PreferredHorizontalFlow != rhs.PreferredHorizontalFlow or
+			PreferredVerticalFlow != rhs.PreferredVerticalFlow;
 	}
 
 	inline size_t FlowStyle::hash_code() const

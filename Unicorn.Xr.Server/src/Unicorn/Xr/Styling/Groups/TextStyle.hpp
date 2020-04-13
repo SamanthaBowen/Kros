@@ -15,6 +15,9 @@ namespace Unicorn::Xr::Styling
 		constexpr TextStyle();
 		constexpr TextStyle(Geometry::Length fontSize);
 
+		bool operator ==(const TextStyle &rhs) const;
+		bool operator !=(const TextStyle &rhs) const;
+
 		size_t hash_code() const;
 	};
 
@@ -26,6 +29,18 @@ namespace Unicorn::Xr::Styling
 	inline constexpr TextStyle::TextStyle(Geometry::Length fontSize) :
 		FontSize(fontSize)
 	{
+	}
+
+	inline bool TextStyle::operator ==(const TextStyle &rhs) const
+	{
+		return
+			FontSize == rhs.FontSize;
+	}
+
+	inline bool TextStyle::operator !=(const TextStyle &rhs) const
+	{
+		return
+			FontSize != rhs.FontSize;
 	}
 
 	inline size_t TextStyle::hash_code() const

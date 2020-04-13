@@ -13,7 +13,7 @@ Colora ColoraSpecReferenceComputation::Compute
 ) const
 {
 	Colora colora;
-	
+
 	switch (mReference)
 	{
 		case Inherit:
@@ -38,11 +38,11 @@ Colora ColoraSpecReferenceComputation::Compute
 				throw logic_error("Accent Color can not be referenced before ColorStyle is fully defined.");
 			break;
 	}
-	
+
 	colora.Red *= mColorMultiplier;
 	colora.Green *= mColorMultiplier;
 	colora.Blue *= mColorMultiplier;
 	colora.Alpha *= mAlphaMultiplier;
-	
+
 	return colora.Blend(mBlendOver);
 }

@@ -24,12 +24,37 @@ namespace Unicorn::Xr::Styling
 		Style() = default;
 		Style(const ColorStyle &colors, const ModelStyle &model, const FlowStyle &flows, const BoxingStyle &boxing, const TextStyle &texts, const ButtonStyle &buttons);
 
+		bool operator ==(const Style &rhs) const;
+		bool operator !=(const Style &rhs) const;
+
 		size_t hash_code() const;
 	};
 
 	inline Style::Style(const ColorStyle &colors, const ModelStyle &model, const FlowStyle &flows, const BoxingStyle &boxing, const TextStyle &texts, const ButtonStyle &buttons) :
 		Colors(colors), Model(model), Flows(flows), Boxing(boxing), Texts(texts), Buttons(buttons)
 	{
+	}
+
+	inline bool Style::operator ==(const Style &rhs) const
+	{
+		return
+			Colors == rhs.Colors and
+			Model == rhs.Model and
+			Flows == rhs.Flows and
+			Boxing == rhs.Boxing and
+			Texts == rhs.Texts and
+			Buttons == rhs.Buttons;
+	}
+
+	inline bool Style::operator !=(const Style &rhs) const
+	{
+		return
+			Colors != rhs.Colors or
+			Model != rhs.Model or
+			Flows != rhs.Flows or
+			Boxing != rhs.Boxing or
+			Texts != rhs.Texts or
+			Buttons != rhs.Buttons;
 	}
 
 	inline size_t Style::hash_code() const
@@ -44,6 +69,11 @@ namespace Unicorn::Xr::Styling
 				Texts,
 				Buttons
 			);
+	}
+
+	inline size_t hash_value(const Style &obj)
+	{
+		return obj.hash_code();
 	}
 
 	struct StyleBlock

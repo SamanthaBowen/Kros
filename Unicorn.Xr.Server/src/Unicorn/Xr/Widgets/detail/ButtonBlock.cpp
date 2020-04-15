@@ -39,8 +39,7 @@ ButtonBlock::GrabInfo::GrabInfo(const shared_ptr<RelativeGrab> &relative, connec
 {
 }
 
-ButtonBlock::PushInfo::PushInfo(const shared_ptr<RelativePush> &relative, connection &&boxChangedConnection, connection &&unmadeConnection) :
-	Relative(relative),
+ButtonBlock::PushInfo::PushInfo(connection &&boxChangedConnection, connection &&unmadeConnection) :
 	BoxChangedConnection(move(boxChangedConnection)),
 	UnmadeConnection(move(unmadeConnection))
 {
@@ -142,38 +141,39 @@ void ButtonBlock::HandlePushStarted(const shared_ptr<Push> &push)
 {
 	if (!mPushes.count(push))
 	{
-		shared_ptr<RelativePush> relative = make_shared<RelativePush>(push, GetParent());
-
-		auto pv = relative->GetBox().RelativeTo(GetPose()).Penetrates(GetGestureBoundingBox());
-
-		// Check if the push direction is forward and we are pushing on the front.
-		if (pv and (Z(relative->GetDirection()) < 0.0) and (Z(*pv) < zeroLength))
+		if (const auto pushInfo = push->GetInfoRelativeTo(GetSpace()))
 		{
-			mPushes.emplace
-			(
-				piecewise_construct,
-				make_tuple(push),
-				make_tuple
+			auto pv = pushInfo->GetBox().Penetrates(GetGestureBoundingBox());
+
+			// Check if the push direction is forward and we are pushing on the front.
+			if (pv and (Z(pushInfo->GetDirection()) < 0.0) and (Z(*pv) < zeroLength))
+			{
+				mPushes.emplace
 				(
-					relative,
-					relative->AddBoxChangedHandler
+					piecewise_construct,
+					make_tuple(push),
+					make_tuple
 					(
-						[this, relative](auto &&o, auto &&n)
-						{
-							HandlePushBoxChanged(relative, o, n);
-						}
-					),
-					push->AddUnmadeHandler
-					(
-						[this, push]()
-						{
-							mPushes.erase(push);
-							const auto &positionOld = GetPosition();
-							SetPosition(X(positionOld), Y(positionOld), mMaxZ);
-						}
+						push->AddBoxChangedHandler
+						(
+							GetParent()->GetSpace(),
+							[this, push](auto &&o, auto &&n)
+							{
+								HandlePushBoxChanged(push, o, n);
+							}
+						),
+						push->AddUnmadeHandler
+						(
+							[this, push]()
+							{
+								mPushes.erase(push);
+								const auto &positionOld = GetPosition();
+								SetPosition(X(positionOld), Y(positionOld), mMaxZ);
+							}
+						)
 					)
-				)
-			);
+				);
+			}
 		}
 	}
 }
@@ -231,7 +231,11 @@ void ButtonBlock::HandleGrabMoved
 	SetPosition(X(positionOld), Y(positionOld), clamp(mMaxZ + travel, mMinZ, mMaxZ));
 }
 
-void ButtonBlock::HandlePushBoxChanged(const shared_ptr<RelativePush> &push, const Box &pushBoxOld, const Box &pushBoxNew)
+void ButtonBlock::HandlePushBoxChanged
+(
+	const shared_ptr<Push> &push,
+	const optional<Box> &pushBoxOld, const optional<Box> &pushBoxNew
+)
 {
 	// Prioritize grabs and drop all pushes.
 	if (mGrabs.size())
@@ -239,49 +243,59 @@ void ButtonBlock::HandlePushBoxChanged(const shared_ptr<RelativePush> &push, con
 	else
 	{
 		const auto &poseOld = GetPose();
-		const auto &pushBoxNewR = pushBoxNew.RelativeTo(poseOld);
-		const auto &gestureBoundingBox = GetGestureBoundingBox();
+		bool release = false;
 
-		//const auto pv = pushBoxNewR.GetContactOffsetFrom(gestureBoundingBox, vec<double, 3>{ 0, 0, -1 });
-		//const auto pvz = Z(pv);
-
-		Length pvz = Length::from_value(numeric_limits<double>::infinity());
-
-		for (const auto corner : pushBoxNewR.GetCorners())
+		if (pushBoxNew)
 		{
-			const auto delta = Z(corner) - Z(gestureBoundingBox.Size)/2;
+			const auto &pushBoxNewR = pushBoxNew->RelativeTo(poseOld);
+			const auto &gestureBoundingBox = GetGestureBoundingBox();
 
-			if (delta < pvz)
-				pvz = delta;
-		}
+			//const auto pv = pushBoxNewR.GetContactOffsetFrom(gestureBoundingBox, vec<double, 3>{ 0, 0, -1 });
+			//const auto pvz = Z(pv);
 
-		// Make sure there's still XY containment.
-		if
-		(
-			!pushBoxNewR.Penetrates
+			Length pvz = Length::from_value(numeric_limits<double>::infinity());
+
+			for (const auto corner : pushBoxNewR.GetCorners())
+			{
+				const auto delta = Z(corner) - Z(gestureBoundingBox.Size)/2;
+
+				if (delta < pvz)
+					pvz = delta;
+			}
+
+			// Make sure there's still XY containment.
+			if
 			(
-				Box
+				!pushBoxNewR.Penetrates
 				(
-					gestureBoundingBox.Pose,
-					{ X(gestureBoundingBox.Size), Y(gestureBoundingBox.Size), Length::from_value(numeric_limits<double>::infinity()) }
+					Box
+					(
+						gestureBoundingBox.Pose,
+						{ X(gestureBoundingBox.Size), Y(gestureBoundingBox.Size), Length::from_value(numeric_limits<double>::infinity()) }
+					)
 				)
 			)
-		)
-		{
-			mPushes.erase(push->GetAbsolute());
-			SetPosition(X(poseOld.Position), Y(poseOld.Position), mMaxZ);
-		}
-		else
-		{
-			auto newZ = Z(poseOld.Position) + pvz;
-
-			if (newZ > mMaxZ)
 			{
-				mPushes.erase(push->GetAbsolute());
+				mPushes.erase(push);
 				SetPosition(X(poseOld.Position), Y(poseOld.Position), mMaxZ);
 			}
 			else
-				SetPosition(X(poseOld.Position), Y(poseOld.Position), clamp(newZ, mMinZ, mMaxZ));
+			{
+				auto newZ = Z(poseOld.Position) + pvz;
+
+				if (newZ > mMaxZ)
+					release = true;
+				else
+					SetPosition(X(poseOld.Position), Y(poseOld.Position), clamp(newZ, mMinZ, mMaxZ));
+			}
+		}
+		else
+			release = true;
+
+		if (release)
+		{
+			mPushes.erase(push);
+				SetPosition(X(poseOld.Position), Y(poseOld.Position), mMaxZ);
 		}
 	}
 }

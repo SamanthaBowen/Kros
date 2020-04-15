@@ -8,35 +8,59 @@
 #include "Unicorn/Xr/Pose.hpp"
 #include "Unicorn/Xr/Geometry/Sphere.hpp"
 
-#include "Push.hpp"
+#include "PushInfo.hpp"
 
 namespace Unicorn::Xr::Gestures
 {
+	class Push;
+
 	class RelativePush :
 		public std::enable_shared_from_this<RelativePush>
 	{
 		public:
-			RelativePush(const std::shared_ptr<Push> &absolute, Entity *origin);
+			RelativePush(const std::shared_ptr<Push> &absolute, Geometry::Space base);
 
-			Geometry::Box GetBox() const;
-			boost::qvm::vec<double, 3> GetDirection() const;
+			std::optional<Geometry::Box> GetBox() const;
+			std::optional<boost::qvm::vec<double, 3>> GetDirection() const;
+
 			std::shared_ptr<Push> GetAbsolute() const;
 
 			template <typename Func>
-			boost::signals2::connection AddBoxChangedHandler(Func &&func) { return mBoxChanged.connect(func); }
-			template <typename Func>
-			void RemoveBoxChangedHandler(Func &&func) { mBoxChanged.disconnect(func); }
+			boost::signals2::connection AddInfoChangedHandler(Func &&func);
 		private:
-			boost::signals2::signal<void ()> mUpdated;
-			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoxChanged;
+			boost::signals2::signal
+			<
+				void
+				(
+					const std::optional<PushInfo> &,
+					const std::optional<PushInfo> &
+				)
+			>
+			mInfoChanged;
 
 			std::shared_ptr<Push> mAbsolute;
-			Entity *mOrigin;
+			Geometry::Space mBase;
+			std::optional<PushInfo> mCurrentInfo;
 
-			boost::signals2::scoped_connection mAbsoluteBoxChangedConnection;
-			boost::signals2::scoped_connection mOriginDestroyed;
-			boost::signals2::scoped_connection mOriginAbsolutePoseChangedConnection;
+			boost::signals2::scoped_connection mSpaceRelationChangedConnection;
+			boost::signals2::scoped_connection mAbsoluteInfoChangedConnection;
+
+			void Update();
 	};
+
+	template <typename Handler>
+	inline boost::signals2::connection RelativePush::AddInfoChangedHandler(Handler &&handler)
+	{
+		return
+			mInfoChanged.connect
+			(
+				[thisSp { shared_from_this() }, handler { std::forward<Handler>(handler) }]
+				(const auto &os, const auto &ns)
+				{
+					handler(os, ns);
+				}
+			);
+	}
 }
 
 #endif

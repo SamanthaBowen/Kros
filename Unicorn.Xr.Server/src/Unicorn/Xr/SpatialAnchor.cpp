@@ -9,6 +9,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 
 SpatialAnchor::SpatialAnchor(Space position, Space pitch, Space yaw, Space roll) :
+	mInnerEntity(nullptr),
 	mPositionAnchor(move(position)),
 	mPitchAnchor(move(pitch)),
 	mYawAnchor(move(yaw)),

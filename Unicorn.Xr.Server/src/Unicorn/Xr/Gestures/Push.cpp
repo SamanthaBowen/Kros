@@ -19,26 +19,31 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
-Push::Push(Viewer *viewer) :
-	Gesture(viewer)
+Push::Push(Viewer *viewer, Space space) :
+	Push(viewer, move(space), Box(), { 0, 0, 0 })
 {
 }
 
-Push::Push(Viewer *viewer, const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction) :
+Push::Push(Viewer *viewer, Space space, const Box &box, const vec<double, 3> &direction) :
 	Gesture(viewer),
-	mBox(box),
-	mDirection(direction)
+	mSpace(move(space)),
+	mInfo(box, direction)
 {
 }
 
 namespace
 {
-	bool Intersects(Entity *entity, const Box &box)
+	bool Intersects(Entity *entity, const Push &push)
 	{
-		const Box &entityBox = entity->GetGestureBoundingBox();
-		const Box &boxLocal = box.RelativeTo(entity->GetAbsolutePose());
+		if (const auto pushBox = push.GetBoxRelativeTo(entity->GetSpace()))
+		{
+			const Box &entityBox = entity->GetGestureBoundingBox();
 
-		return bool(entityBox.Penetrates(boxLocal));
+			// TODO: Can `Penetrates` be replaced with `Intersects`? Maybe Box should have a `Intersects` in addition to `Penetrates`.
+			return bool(entityBox.Penetrates(*pushBox));
+		}
+		else
+			return false;
 	}
 }
 
@@ -58,24 +63,41 @@ void Push::InjectInto(Root *root)
 	Propagate(root);
 }
 
-Box Push::GetBox() const
+optional<PushInfo> Push::GetInfoRelativeTo(Space space) const
 {
-	return mBox;
+	if (const auto relationPose = space.GetRelationPose(mSpace))
+		return mInfo.RelativeTo(*relationPose);
+	else
+		return nullopt;
 }
 
-vec<double, 3> Push::GetDirection() const
+optional<Box> Push::GetBoxRelativeTo(Space space) const
 {
-	return mDirection;
+	if (const auto relationPose = space.GetRelationPose(mSpace))
+		return mInfo.GetBox().RelativeTo(*relationPose);
+	else
+		return nullopt;
 }
 
-Pose Push::GetPose() const
+optional<vec<double, 3>> Push::GetDirectionRelativeTo(Space space) const
 {
-	return mBox.Pose;
+	if (const auto relationPose = space.GetRelationPose(mSpace))
+		return inverse(relationPose->Orientation) * mInfo.GetDirection();
+	else
+		return nullopt;
+}
+
+optional<Pose> Push::GetPoseRelativeTo(Space space) const
+{
+	if (const auto relationPose = space.GetRelationPose(mSpace))
+		return mInfo.GetBox().Pose.RelativeTo(*relationPose);
+	else
+		return nullopt;
 }
 
 bool Push::Propagate(Entity *entity)
 {
-	if (Intersects(entity, mBox))
+	if (Intersects(entity, *this))
 	{
 		bool foundTarget = false;
 
@@ -125,34 +147,35 @@ void Push::Unpropagate(Entity *entity)
 	}
 }
 
-AbsolutePush::AbsolutePush(Viewer *viewer) :
-	Push(viewer)
+AbsolutePush::AbsolutePush(Viewer *viewer, Space space) :
+	Push(viewer, move(space))
 {
 }
 
-AbsolutePush::AbsolutePush(Viewer *viewer, const Box &box, const vec<double, 3> &direction) :
-	Push(viewer, box, direction)
+AbsolutePush::AbsolutePush(Viewer *viewer, Space space, const Box &box, const vec<double, 3> &direction) :
+	Push(viewer, move(space), box, direction)
 {
+}
+
+void AbsolutePush::SetInfo(const PushInfo &info)
+{
+	const auto &oldInfo = exchange(mInfo, info);
+
+	mUpdated();
+	mInfoChanged(oldInfo, mInfo);
 }
 
 void AbsolutePush::SetPose(const Pose &pose)
 {
-	auto oldPose = exchange(mBox.Pose, pose);
-
-	mBoxChanged(Box(oldPose, mBox.Size), Box(pose, mBox.Size));
-	mUpdated();
+	SetInfo(PushInfo(Box(pose, mInfo.GetBox().Size), mInfo.GetDirection()));
 }
 
 void AbsolutePush::SetBox(const Box &box)
 {
-	auto oldBox = exchange(mBox, box);
-
-	mBoxChanged(oldBox, box);
-	mUpdated();
+	SetInfo(PushInfo(box, mInfo.GetDirection()));
 }
 
 void AbsolutePush::SetDirection(const vec<double, 3> &direction)
 {
-	exchange(mDirection, direction);
-	mUpdated();
+	SetInfo(PushInfo(mInfo.GetBox(), direction));
 }

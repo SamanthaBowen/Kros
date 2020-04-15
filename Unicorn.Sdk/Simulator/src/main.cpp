@@ -366,7 +366,7 @@ int main(int argc, char **argv)
 	XrUiSession session;
 
 	// TODO: Utils should have a `move_only_function`.
-	session.InvokeOnUiThread
+	session.BeginInvokeOnUiThread
 	(
 		[
 			&session,
@@ -486,6 +486,6 @@ int main(int argc, char **argv)
 		}
 	);
 
-	session.WaitForStop();
+	session.StartAndWaitForStop();
 	return EXIT_SUCCESS;
 }

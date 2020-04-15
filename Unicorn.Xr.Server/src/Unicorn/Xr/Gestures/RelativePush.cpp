@@ -1,5 +1,7 @@
 #include "RelativePush.hpp"
 
+#include "Push.hpp"
+
 using namespace std;
 using namespace boost::qvm;
 
@@ -7,66 +9,56 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
-RelativePush::RelativePush(const shared_ptr<Push> &absolute, Entity *origin) :
+RelativePush::RelativePush(const shared_ptr<Push> &absolute, Space base) :
 	mAbsolute(absolute),
-	mOrigin(origin)
+	mBase(base)
 {
-	mAbsoluteBoxChangedConnection =
-		mAbsolute->AddBoxChangedHandler
+	mSpaceRelationChangedConnection =
+		base.AddRelationChangedHandler
+		(
+			mAbsolute->mSpace,
+			[this](const auto &oldRelation, const auto &newRelation)
+			{
+				Update();
+			}
+		);
+
+	mAbsoluteInfoChangedConnection =
+		mAbsolute->mInfoChanged.connect
 		(
 			[this](auto &&o, auto &&n)
 			{
-				auto keepAlive = shared_from_this();
-
-				const Pose &originAbsPose = mOrigin->GetAbsolutePose();
-
-				mBoxChanged(o.RelativeTo(originAbsPose), n.RelativeTo(originAbsPose));
-				mUpdated();
+				Update();
 			}
 		);
 
-	mOriginDestroyed =
-		mOrigin->AddDestroyedHandler
-		(
-			[this]()
-			{
-				// HACK: This is to prevent a crash. We should switch Push to a Space Relations based gesture.
-				mAbsoluteBoxChangedConnection.disconnect();
-				mOriginAbsolutePoseChangedConnection.disconnect();
-
-				mOrigin = nullptr;
-			}
-		);
-
-	mOriginAbsolutePoseChangedConnection =
-		mOrigin->AddAbsolutePoseChangedHandler
-		(
-			[this](auto &&oldOrigin, auto &&newOrigin)
-			{
-				auto keepAlive = shared_from_this();
-				const Box &abs = mAbsolute->GetBox();
-
-				mBoxChanged(abs.RelativeTo(oldOrigin), abs.RelativeTo(newOrigin));
-				mUpdated();
-			}
-		);
+	mCurrentInfo = mAbsolute->GetInfoRelativeTo(mBase);
 }
 
-Box RelativePush::GetBox() const
+optional<Box> RelativePush::GetBox() const
 {
-	// TODO: Throw exception if origin is null.
-
-	return mAbsolute->GetBox().RelativeTo(mOrigin->GetAbsolutePose());
+	if (mCurrentInfo)
+		return mCurrentInfo->GetBox();
+	else
+		return nullopt;
 }
 
-vec<double, 3> RelativePush::GetDirection() const
+optional<vec<double, 3>> RelativePush::GetDirection() const
 {
-	// TODO: Throw exception if origin is null.
-
-	return inverse(mOrigin->GetAbsoluteOrientation()) * mAbsolute->GetDirection();
+	if (mCurrentInfo)
+		return mCurrentInfo->GetDirection();
+	else
+		return nullopt;
 }
 
 shared_ptr<Push> RelativePush::GetAbsolute() const
 {
 	return mAbsolute;
+}
+
+void RelativePush::Update()
+{
+	const auto oldInfo = exchange(mCurrentInfo, mAbsolute->GetInfoRelativeTo(mBase));
+
+	mInfoChanged(oldInfo, mCurrentInfo);
 }

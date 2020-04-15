@@ -33,6 +33,8 @@ RulerEdge::RulerEdge(unique_ptr<RulerEnd> &&end0, unique_ptr<RulerEnd> &&end1) :
 {
 	SetSize(0.5*cm, 0.5*cm, 0.5*cm);
 
+	// TODO: Switch to Space based from Absolute Pose based.
+
 	mEnd0->AddAbsolutePoseChangedHandler
 	(
 		[this](auto &&o, auto &&n)

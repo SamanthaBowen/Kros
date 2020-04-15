@@ -65,6 +65,9 @@ namespace Unicorn::Xr
 			XrUiSession();
 			~XrUiSession();
 
+			void Start();
+			void StartAndWaitForStop();
+
 			void WaitForStop();
 
 			/*!
@@ -89,6 +92,8 @@ namespace Unicorn::Xr
 		private:
 			static XrUiSession *sInstance;
 
+			std::promise<void> mRunPromise;
+			std::shared_future<void> mRunFuture;
 			std::thread mThreadUi;
 			Utils::Threadsafe::threadsafe_queue<Utils::move_only_function<void()>> mUiInvokes;
 

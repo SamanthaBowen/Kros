@@ -27,15 +27,15 @@ namespace
 	shared_ptr<AbsoluteTouch> &Make(shared_ptr<AbsoluteTouch> &gesture, Viewer *viewer, Space space)
 	{
 		if (!gesture)
-			gesture = make_shared<AbsoluteTouch>(viewer, space);
+			gesture = make_shared<AbsoluteTouch>(viewer, move(space));
 
 		return gesture;
 	}
 
-	shared_ptr<AbsolutePush> &Make(shared_ptr<AbsolutePush> &gesture, Viewer *viewer)
+	shared_ptr<AbsolutePush> &Make(shared_ptr<AbsolutePush> &gesture, Viewer *viewer, Space space)
 	{
 		if (!gesture)
-			gesture = make_shared<AbsolutePush>(viewer);
+			gesture = make_shared<AbsolutePush>(viewer, move(space));
 
 		return gesture;
 	}
@@ -399,7 +399,7 @@ void HandGestureController::InjectThumbInto(Root *root, const Hand &hand, DigitG
 
 		if (!knucklePinch)
 		{
-			const auto &push = Make(gestures.Push, mViewer);
+			const auto &push = Make(gestures.Push, mViewer, root->GetSpace());
 			push->SetBox(Box(*tipPose, {diameter, diameter, diameter}));
 			push->SetDirection(tipPose->Orientation * vec<double, 3> { 0.0, 1.0, 0.0 });
 			root->InjectGesture(push);
@@ -440,7 +440,7 @@ void HandGestureController::InjectInto(Root *root, const Finger &digit, DigitGes
 		touch->SetSphere(Sphere(tipPose->Position, radius));
 		root->InjectGesture(touch);
 
-		const auto &push = Make(gestures.Push, mViewer);
+		const auto &push = Make(gestures.Push, mViewer, root->GetSpace());
 		push->SetBox(Box(*tipPose, {diameter, diameter, diameter}));
 		push->SetDirection(tipPose->Orientation * vec<double, 3> { 0.0, 1.0, 0.0 });
 		root->InjectGesture(push);

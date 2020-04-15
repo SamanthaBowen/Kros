@@ -62,6 +62,7 @@ XrUiSession &XrUiSession::GetInstance()
 }
 
 XrUiSession::XrUiSession() :
+	mRunFuture(mRunPromise.get_future()),
 	mShutdown(false)
 {
 	if (sInstance)
@@ -69,7 +70,7 @@ XrUiSession::XrUiSession() :
 	else
 		sInstance = this;
 
-	mThreadUi = thread(&XrUiSession::RunUi, this);
+	//Start();
 }
 
 XrUiSession::~XrUiSession()
@@ -84,6 +85,16 @@ XrUiSession::~XrUiSession()
 	mXrRoot = nullptr;
 
 	sInstance = nullptr;
+}
+
+void XrUiSession::Start()
+{
+	mThreadUi = thread(&XrUiSession::RunUi, this);
+}
+
+void XrUiSession::StartAndWaitForStop()
+{
+	XrUiSession::RunUi();
 }
 
 bool XrUiSession::SetupOgreAndOis()
@@ -196,43 +207,53 @@ bool XrUiSession::SetupXr()
 
 bool XrUiSession::RunUi()
 {
-	if (!SetupOgreAndOis())
-		throw runtime_error("Failed to setup Ogre or OIS.");
-	if (!SetupOpencv())
-		throw runtime_error("Failed to setup OpenCV.");
-	if (!SetupXr())
-		throw runtime_error("Failed to setup XR.");
-
-	while (!mShutdown)
+	try
 	{
+		if (!SetupOgreAndOis())
+			throw runtime_error("Failed to setup Ogre or OIS.");
+		if (!SetupOpencv())
+			throw runtime_error("Failed to setup OpenCV.");
+		if (!SetupXr())
+			throw runtime_error("Failed to setup XR.");
+
+		while (!mShutdown)
 		{
-			queue<move_only_function<void()>> uiInvokes;
-			mUiInvokes.swap(uiInvokes);
-
-			while (!uiInvokes.empty())
 			{
-				auto uiInvoke = move(uiInvokes.front());
-				uiInvokes.pop();
+				queue<move_only_function<void()>> uiInvokes;
+				mUiInvokes.swap(uiInvokes);
 
-				uiInvoke();
+				while (!uiInvokes.empty())
+				{
+					auto uiInvoke = move(uiInvokes.front());
+					uiInvokes.pop();
+
+					uiInvoke();
+				}
 			}
+
+			// TODO: Remove dependency on Ogre::WindowEventUtilities?
+			Ogre::WindowEventUtilities::messagePump();
+
+			if (!mOgreRoot->_fireFrameStarted())
+				return false;
+
+			if (!mOgreRoot->_fireFrameRenderingQueued())
+				return false;
+
+			for (const auto &viewer : mViewers)
+				viewer->Update();
+
+			if (!mOgreRoot->_fireFrameEnded())
+				return false;
 		}
-
-		// TODO: Remove dependency on Ogre::WindowEventUtilities?
-		Ogre::WindowEventUtilities::messagePump();
-
-		if (!mOgreRoot->_fireFrameStarted())
-			return false;
-
-		if (!mOgreRoot->_fireFrameRenderingQueued())
-			return false;
-
-		for (const auto &viewer : mViewers)
-			viewer->Update();
-
-		if (!mOgreRoot->_fireFrameEnded())
-			return false;
 	}
+	catch (...)
+	{
+		mRunPromise.set_exception_at_thread_exit(current_exception());
+		return false;
+	}
+
+	mRunPromise.set_value_at_thread_exit();
 
 	return true;
 }
@@ -277,6 +298,8 @@ bool XrUiSession::RunOgre()
 
 void XrUiSession::WaitForStop()
 {
+	mRunFuture.get();
+
 	if (mThreadUi.joinable())
 		mThreadUi.join();
 }

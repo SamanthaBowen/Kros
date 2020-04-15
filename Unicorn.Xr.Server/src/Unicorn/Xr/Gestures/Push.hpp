@@ -4,30 +4,36 @@
 #include <boost/signals2/signal.hpp>
 
 #include "Gesture.hpp"
-#include "Unicorn/Xr/Geometry/Ray.hpp"
+#include "PushInfo.hpp"
 
 namespace Unicorn::Xr::Gestures
 {
+	class RelativePush;
+
 	class Push :
 		public Gesture
 	{
+		friend RelativePush;
+
 		public:
-			Geometry::Box GetBox() const;
-			boost::qvm::vec<double, 3> GetDirection() const;
-			Pose GetPose() const;
+			std::optional<PushInfo> GetInfoRelativeTo(Geometry::Space space) const;
+			std::optional<Geometry::Box> GetBoxRelativeTo(Geometry::Space space) const;
+			std::optional<boost::qvm::vec<double, 3>> GetDirectionRelativeTo(Geometry::Space space) const;
+			std::optional<Pose> GetPoseRelativeTo(Geometry::Space space) const;
 
 			template <typename Func>
-			boost::signals2::connection AddBoxChangedHandler(Func &&func) { return mBoxChanged.connect(func); }
+			boost::signals2::connection AddInfoChangedHandler(const Geometry::Space &base, Func &&func);
+
 			template <typename Func>
-			void RemoveBoxChangedHandler(Func &&func) { mBoxChanged.disconnect(func); }
+			boost::signals2::connection AddBoxChangedHandler(const Geometry::Space &base, Func &&func);
 		protected:
-			boost::signals2::signal<void (const Geometry::Box &oldBox, const Geometry::Box &newBox)> mBoxChanged;
+			Geometry::Space mSpace;
+			PushInfo mInfo;
 
-			Geometry::Box mBox;
-			boost::qvm::vec<double, 3> mDirection;
+			boost::signals2::signal<void (const PushInfo &, const PushInfo &)> mInfoChanged;
 
-			Push(Viewer *viewer);
-			Push(Viewer *viewer, const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction);
+			Push(Viewer *viewer, Geometry::Space space);
+			Push(Viewer *viewer, Geometry::Space space, const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction);
 		private:
 			std::unordered_map<Entity*, boost::signals2::scoped_connection> mPropagatedEntities;
 
@@ -41,15 +47,57 @@ namespace Unicorn::Xr::Gestures
 		public Push
 	{
 		public:
-			AbsolutePush(Viewer *viewer);
-			AbsolutePush(Viewer *viewer, const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction);
+			AbsolutePush(Viewer *viewer, Geometry::Space space);
+			AbsolutePush(Viewer *viewer, Geometry::Space space, const Geometry::Box &box, const boost::qvm::vec<double, 3> &direction);
 
 			using Gesture::Unmake;
 
+			void SetInfo(const PushInfo &info);
 			void SetPose(const Pose &pose);
 			void SetBox(const Geometry::Box &box);
 			void SetDirection(const boost::qvm::vec<double, 3> &direction);
 	};
+}
+
+#include "RelativePush.hpp"
+
+namespace Unicorn::Xr::Gestures
+{
+	template <typename Handler>
+	boost::signals2::connection Push::AddInfoChangedHandler(const Geometry::Space &base, Handler &&handler)
+	{
+		return
+			std::make_shared<Gestures::RelativePush>
+			(
+				std::static_pointer_cast<Push>(shared_from_this()),
+				base
+			)
+				->AddInfoChangedHandler(std::forward<Handler>(handler));
+	}
+
+	template <typename Handler>
+	inline boost::signals2::connection Push::AddBoxChangedHandler(const Geometry::Space &base, Handler &&handler)
+	{
+		return
+			AddInfoChangedHandler
+			(
+				base,
+				[handler { std::forward<Handler>(handler) }]
+				(const auto &oi, const auto &ni)
+				{
+					std::optional<Geometry::Box> ob;
+					std::optional<Geometry::Box> nb;
+
+					if (ob)
+						ob = oi->GetBox();
+					if (ni)
+						nb = ni->GetBox();
+
+					if (ob != nb)
+						handler(ob, nb);
+				}
+			);
+	}
 }
 
 #endif

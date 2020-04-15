@@ -373,11 +373,11 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 	if (mXrGesturePush)
 	{
 		vec<double, 3> delta =
-			(cursorAbsPose.Position - mXrGesturePush->GetPose().Position) / si::meters +
-			GetAbsoluteOrientation() * vec<double, 3>{ 0, 0, -2 };
+			(cursorPose.Position - mXrGesturePush->GetPoseRelativeTo(GetSpace()).value().Position) / si::meters +
+			vec<double, 3>{ 0, 0, -2 };
 		normalize(delta);
 
-		mXrGesturePush->SetPose(cursorAbsPose);
+		mXrGesturePush->SetPose(cursorPose);
 		mXrGesturePush->SetDirection(delta);
 	}
 
@@ -576,8 +576,9 @@ bool DesktopViewer::mousePressed(const OIS::MouseEvent &arg, OIS::MouseButtonID 
 					make_shared<AbsolutePush>
 					(
 						this,
-						Box(mXrCursor->GetAbsolutePose(), { 1*cm, 1*cm, 1*cm }),
-						GetAbsoluteOrientation() * vec<double, 3>{ 0, 0, -1 }
+						GetSpace(),
+						Box(mXrCursor->GetPose(), { 1*cm, 1*cm, 1*cm }),
+						vec<double, 3>{ 0, 0, -1 }
 					);
 			}
 			break;

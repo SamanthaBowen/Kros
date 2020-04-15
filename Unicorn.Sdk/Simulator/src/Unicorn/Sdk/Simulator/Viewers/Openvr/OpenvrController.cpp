@@ -101,7 +101,7 @@ OpenvrController::OpenvrController(OpenvrViewer *viewer, uint32_t index) :
 	mRulerEnd1(nullptr),
 	mXrGesturePointing(make_shared<Gestures::AbsolutePointing>(viewer)),
 	mXrGestureTouch(make_shared<Gestures::AbsoluteTouch>(viewer, GetSpace())),
-	mXrGesturePush(make_shared<Gestures::AbsolutePush>(viewer))
+	mXrGesturePush(make_shared<Gestures::AbsolutePush>(viewer, GetSpace()))
 {
 	// Add grip handler.
 	Access(gGripClickPath)->AddValueChangedHandler
@@ -382,6 +382,7 @@ void OpenvrController::Update()
 		CastVariable(Access(gTriggerPressPath))->SetValue({state.rAxis[1].x});
 	}
 
+	const auto pose = GetPose();
 	auto absPose = GetAbsolutePose();
 
 	if (mXrGesturePointing)
@@ -398,10 +399,12 @@ void OpenvrController::Update()
 
 	if (mXrGesturePush)
 	{
-		auto delta = absPose.Position - mXrGesturePush->GetPose().Position;
+		// TODO: get Velocity to use for push direction.
+		// TODO: auto delta = absPose.Position - mXrGesturePush->GetPose().Position;
 
-		mXrGesturePush->SetPose(absPose);
-		mXrGesturePush->SetDirection(normalized(delta + absPose.Orientation * vec<Length, 3>{ 0, 0, -2*m }));
+		mXrGesturePush->SetPose(Pose());
+		//mXrGesturePush->SetDirection(normalized(delta + absPose.Orientation * vec<Length, 3>{ 0, 0, -2*m }));
+		mXrGesturePush->SetDirection(normalized(vec<Length, 3>{ 0, 0, -2*m }));
 	}
 
 	// HACK: This is a hack. Use events instead.

@@ -12,13 +12,13 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
 Grab::Grab(Viewer *viewer, Space space) :
-	Grab(viewer, space, Sphere(), identity_quat<double>())
+	Grab(viewer, move(space), Sphere(), identity_quat<double>())
 {
 }
 
 Grab::Grab(Viewer *viewer, Space space, const Sphere &sphere, const quat<double> &orientation) :
 	Gesture(viewer),
-	mSpace(space),
+	mSpace(move(space)),
 	mInfo(sphere, orientation),
 	mGrabbedEntity(nullptr)
 {

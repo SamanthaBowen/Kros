@@ -141,6 +141,8 @@ namespace Unicorn::Xr::Geometry
 		// Do both spaces have an origin?
 		if (mOrigin and base.mOrigin)
 		{
+			// Recursive Implementation
+			/*
 			// Are they directly the same origin?
 			if (mOrigin == base.mOrigin)
 				return SpaceRelation::GetStaticRelation(mOffset.RelativeTo(base.mOffset));
@@ -152,23 +154,63 @@ namespace Unicorn::Xr::Geometry
 
 				const auto originSpace =
 					mOrigin->GetIsRoot() ? Space(mOrigin) : Space(mOrigin->mOrigin);
+				const auto baseOriginSpace =
+					base.mOrigin->GetIsRoot() ? Space(base.mOrigin) : Space(base.mOrigin->mOrigin);
+
+				const auto originsRelation = originSpace.RelativeTo(baseOriginSpace);
+
 				const auto relation =
 					mOrigin->GetIsRoot() ?
 						SpaceRelation::GetStaticRelation(mOffset) :
 						SpaceRelation::GetStaticRelation(mOffset).OffsetBy(mOrigin->mLastRelationReport.Value);
-
-				const auto baseOriginSpace =
-					base.mOrigin->GetIsRoot() ? Space(base.mOrigin) : Space(base.mOrigin->mOrigin);
 				const auto baseRelation =
 					base.mOrigin->GetIsRoot() ?
 						SpaceRelation::GetStaticRelation(base.mOffset) :
 						SpaceRelation::GetStaticRelation(base.mOffset).OffsetBy(base.mOrigin->mLastRelationReport.Value);
 
-				const auto originsRelation = originSpace.RelativeTo(baseOriginSpace);
-
 				// (BY)^-1 AX = Y^-1 B^-1 A X = Y^-1 ( (B^-1 A) X )
 				return originsRelation.OffsetBy(relation).RelativeTo(baseRelation);
 			}
+			*/
+			
+			// Iterative Implementation
+			auto nextOrigin = mOrigin;
+			auto nextBaseOrigin = base.mOrigin;
+			auto relation = SpaceRelation::GetStaticRelation(mOffset);
+			auto baseRelation = SpaceRelation::GetStaticRelation(base.mOffset);
+
+			if (!nextOrigin->GetIsRoot())
+			{
+				relation = relation.OffsetBy(nextOrigin->mLastRelationReport.Value);
+				nextOrigin = nextOrigin->mOrigin;
+			}
+
+			if (!nextBaseOrigin->GetIsRoot())
+			{
+				baseRelation = baseRelation.OffsetBy(nextBaseOrigin->mLastRelationReport.Value);
+				nextBaseOrigin = nextBaseOrigin->mOrigin;
+			}
+
+			while (!nextOrigin->GetIsRoot() or !nextBaseOrigin->GetIsRoot())
+			{
+				if (!nextOrigin->GetIsRoot())
+				{
+					relation = nextOrigin->mLastRelationReport.Value.OffsetBy(relation);
+					nextOrigin = nextOrigin->mOrigin;
+				}
+
+				if (!nextBaseOrigin->GetIsRoot())
+				{
+					baseRelation = nextBaseOrigin->mLastRelationReport.Value.OffsetBy(baseRelation);
+					nextBaseOrigin = nextBaseOrigin->mOrigin;
+				}
+			}
+
+			// Is the root shared? Or are the spaces unrelated?
+			if (nextOrigin == nextBaseOrigin)
+				return relation.RelativeTo(baseRelation);
+			else
+				return SpaceRelation::GetNoRelation();
 		}
 		else
 			return SpaceRelation::GetNoRelation();

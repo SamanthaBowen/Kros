@@ -47,13 +47,11 @@ namespace Unicorn::Xr
 
 				struct PushInfo
 				{
-					std::shared_ptr<Gestures::RelativePush> Relative;
 					boost::signals2::scoped_connection BoxChangedConnection;
 					boost::signals2::scoped_connection UnmadeConnection;
 
 					PushInfo
 					(
-						const std::shared_ptr<Gestures::RelativePush> &relative,
 						boost::signals2::connection &&boxChangedConnection,
 						boost::signals2::connection &&unmadeConnection
 					);
@@ -80,9 +78,9 @@ namespace Unicorn::Xr
 
 				void HandlePushBoxChanged
 				(
-					const std::shared_ptr<Gestures::RelativePush> &push,
-					const Geometry::Box &pushBoxOld,
-					const Geometry::Box &pushBoxNew
+					const std::shared_ptr<Gestures::Push> &push,
+					const std::optional<Geometry::Box> &pushBoxOld,
+					const std::optional<Geometry::Box> &pushBoxNew
 				);
 		};
 	}

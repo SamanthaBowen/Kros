@@ -18,24 +18,26 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 
-Pointing::Pointing(Viewer *viewer) :
+Pointing::Pointing(Viewer *viewer, Space space) :
 	Gesture(viewer)
 {
 }
 
-Pointing::Pointing(Viewer *viewer, const Ray &ray) :
+Pointing::Pointing(Viewer *viewer, Space space, const Ray &ray) :
 	Gesture(viewer),
+	mSpace(move(space)),
 	mRay(ray)
 {
 }
 
 namespace
 {
-	optional<double> Distance(Entity *entity, const Ray &ray)
+	optional<double> Distance(Entity *entity, const Pointing &pointing)
 	{
-		const Box &boxAbsolute = entity->GetAbsoluteGestureBoundingBox();
-
-		return ray.Intersects(boxAbsolute);
+		if (const auto ray = pointing.GetRayRelativeTo(entity->GetSpace()))
+			return ray->Intersects(entity->GetGestureBoundingBox());
+		else
+			return nullopt;
 	}
 }
 
@@ -55,14 +57,17 @@ void Pointing::InjectInto(Root *root)
 	Propagate(root);
 }
 
-Ray Pointing::GetRay() const
+optional<Ray> Pointing::GetRayRelativeTo(Space space) const
 {
-	return mRay;
+	if (const auto relationPose = space.GetRelationPose(mSpace))
+		return mRay.RelativeTo(*relationPose);
+	else
+		return nullopt;
 }
 
 bool Pointing::Propagate(Entity *entity)
 {
-	if (Distance(entity, mRay))
+	if (Distance(entity, *this))
 		return PropagateImpl(entity);
 	else
 	{
@@ -81,7 +86,7 @@ bool Pointing::PropagateImpl(Entity *entity)
 	multimap<double, Entity*> cannidates;
 	for (auto &&child : entity->GetChildren())
 	{
-		optional<double> distance = Distance(child, mRay);
+		optional<double> distance = Distance(child, *this);
 
 		if (distance)
 			cannidates.insert(make_pair(*distance, child));
@@ -133,13 +138,13 @@ void Pointing::Unpropagate(Entity *entity)
 	}
 }
 
-AbsolutePointing::AbsolutePointing(Viewer *viewer) :
-	Pointing(viewer)
+AbsolutePointing::AbsolutePointing(Viewer *viewer, Space space) :
+	Pointing(viewer, move(space))
 {
 }
 
-AbsolutePointing::AbsolutePointing(Viewer *viewer, const Ray &ray) :
-	Pointing(viewer, move(ray))
+AbsolutePointing::AbsolutePointing(Viewer *viewer, Space space, const Ray &ray) :
+	Pointing(viewer, move(space), move(ray))
 {
 }
 

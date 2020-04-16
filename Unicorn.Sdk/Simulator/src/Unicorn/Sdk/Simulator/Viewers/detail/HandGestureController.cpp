@@ -40,10 +40,10 @@ namespace
 		return gesture;
 	}
 
-	shared_ptr<AbsolutePointing> &Make(shared_ptr<AbsolutePointing> &gesture, Viewer *viewer)
+	shared_ptr<AbsolutePointing> &Make(shared_ptr<AbsolutePointing> &gesture, Viewer *viewer, Space space)
 	{
 		if (!gesture)
-			gesture = make_shared<AbsolutePointing>(viewer);
+			gesture = make_shared<AbsolutePointing>(viewer, move(space));
 
 		return gesture;
 	}
@@ -205,7 +205,7 @@ void HandGestureController::InjectIndexPointingInto
 				FingerPointingAway(indexOveralDir, pinkyTipPose, pinkyDipPose)
 			)
 			{
-				const auto &indexPointing = Make(gesture, mViewer);
+				const auto &indexPointing = Make(gesture, mViewer, root->GetSpace());
 
 				indexPointing->SetRay(Ray(indexTipPos, indexOveralDir));
 				root->InjectGesture(indexPointing);

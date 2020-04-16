@@ -9,8 +9,8 @@ namespace Unicorn::Xr::Tests
 		public Xr::Widgets::Features::Label
 	{
 		public:
-			PoseSign();
-			PoseSign(const std::shared_ptr<Xr::Entity> &trackedEntity);
+			PoseSign(Xr::Geometry::Space space);
+			PoseSign(Xr::Geometry::Space space, const std::shared_ptr<Xr::Entity> &trackedEntity);
 
 			~PoseSign();
 		private:

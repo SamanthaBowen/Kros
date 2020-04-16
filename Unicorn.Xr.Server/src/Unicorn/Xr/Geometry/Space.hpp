@@ -42,7 +42,7 @@ namespace Unicorn::Xr::Geometry
 
 			Space OffsetBy(const Pose &offset) const;
 
-			SpaceRelation RelativeTo(const Space &base) const;
+			SpaceRelation RelativeTo(const Space &base) const;	// TODO: Rename to GetRelation?
 			std::optional<Pose> GetRelationPose(const Space &base) const;
 			std::optional<boost::qvm::quat<double>> GetRelationOrientation(const Space &base) const;
 

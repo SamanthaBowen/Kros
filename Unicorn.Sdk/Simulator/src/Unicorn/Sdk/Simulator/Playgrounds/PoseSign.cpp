@@ -1,3 +1,5 @@
+#define BOOST_NO_BIND
+
 #include "PoseSign.hpp"
 
 #include <string>
@@ -10,17 +12,18 @@ using namespace std;
 using namespace Unicorn::Utils::Text;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Tests;
 
-PoseSign::PoseSign() :
-	PoseSign(nullptr)
+PoseSign::PoseSign(Space space) :
+	PoseSign(move(space), nullptr)
 {
 }
 
-PoseSign::PoseSign(const shared_ptr<Entity> &trackedEntity) :
+PoseSign::PoseSign(Space space, const shared_ptr<Entity> &trackedEntity) :
 	Label
 	(
 		"Pose Sign",
@@ -35,31 +38,36 @@ PoseSign::PoseSign(const shared_ptr<Entity> &trackedEntity) :
 	(
 		make_shared<AdapterSource<utf8>>
 		(
-			static_pointer_cast<Source<Pose>>
+			static_pointer_cast<Source<optional<Pose>>>
 			(
-				make_shared<PropertySource<Pose>>
+				make_shared<PropertySource<optional<Pose>>>
 				(
-					bind(&Entity::GetAbsolutePose, trackedEntityRaw),
+					bind(&Space::GetRelationPose, trackedEntityRaw->GetSpace(), space),
 					nullptr,
-					bind(&Entity::AddAbsolutePoseChangedHandler<const PropertySource<Pose>::ValueChangedHandler &>, trackedEntityRaw, _1)
+					bind(&Space::AddRelativePoseChangedHandler<const PropertySource<optional<Pose>>::ValueChangedHandler &>, trackedEntityRaw->GetSpace(), space, _1)
 				)
 			),
 			[](auto &&pose) -> utf8
 			{
-				const auto positionInMeters = pose.GetPositionInMeters();
+				if (pose)
+				{
+					const auto positionInMeters = pose->GetPositionInMeters();
 
-				return
-					"("
-					"x=" + std::to_string(X(positionInMeters)) + "m" ", "
-					"y=" + std::to_string(Y(positionInMeters)) + "m" ", "
-					"z=" + std::to_string(Z(positionInMeters)) + "m"
-					")\n"
-					"("
-					"qs=" + std::to_string(S(pose.Orientation)) + ", "
-					"qx=" + std::to_string(X(pose.Orientation)) + ", "
-					"qy=" + std::to_string(Y(pose.Orientation)) + ", "
-					"qz=" + std::to_string(Z(pose.Orientation)) +
-					")";
+					return
+						"("
+						"x=" + std::to_string(X(positionInMeters)) + "m" ", "
+						"y=" + std::to_string(Y(positionInMeters)) + "m" ", "
+						"z=" + std::to_string(Z(positionInMeters)) + "m"
+						")\n"
+						"("
+						"qs=" + std::to_string(S(pose->Orientation)) + ", "
+						"qx=" + std::to_string(X(pose->Orientation)) + ", "
+						"qy=" + std::to_string(Y(pose->Orientation)) + ", "
+						"qz=" + std::to_string(Z(pose->Orientation)) +
+						")";
+				}
+				else
+					return "No Spatial Relation";
 			},
 			nullptr
 		)

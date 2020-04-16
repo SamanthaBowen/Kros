@@ -28,7 +28,12 @@ namespace Unicorn::Xr::Widgets
 			std::unique_ptr<RulerEnd> mEnd0;
 			std::unique_ptr<RulerEnd> mEnd1;
 
+			boost::signals2::scoped_connection mEnd0MovedConnection;
+			boost::signals2::scoped_connection mEnd1MovedConnection;
+
 			RulerEdge(std::unique_ptr<RulerEnd> &&end0, std::unique_ptr<RulerEnd> &&end1);
+
+			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) override;
 
 			void Update();
 	};

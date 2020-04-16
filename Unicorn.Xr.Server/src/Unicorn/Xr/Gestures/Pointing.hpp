@@ -12,12 +12,13 @@ namespace Unicorn::Xr::Gestures
 		public Gesture
 	{
 		public:
-			Geometry::Ray GetRay() const;
+			std::optional<Geometry::Ray> GetRayRelativeTo(Geometry::Space space) const;
 		protected:
+			Geometry::Space mSpace;
 			Geometry::Ray mRay;
 
-			Pointing(Viewer *viewer);
-			Pointing(Viewer *viewer, const Geometry::Ray &ray);
+			Pointing(Viewer *viewer, Geometry::Space space);
+			Pointing(Viewer *viewer, Geometry::Space space, const Geometry::Ray &ray);
 		private:
 			std::unordered_map<Entity*, boost::signals2::scoped_connection> mPropagatedEntities;
 
@@ -32,8 +33,8 @@ namespace Unicorn::Xr::Gestures
 		public Pointing
 	{
 		public:
-			AbsolutePointing(Viewer *viewer);
-			AbsolutePointing(Viewer *viewer, const Geometry::Ray &ray);
+			AbsolutePointing(Viewer *viewer, Geometry::Space space);
+			AbsolutePointing(Viewer *viewer, Geometry::Space space, const Geometry::Ray &ray);
 
 			using Gesture::Unmake;
 

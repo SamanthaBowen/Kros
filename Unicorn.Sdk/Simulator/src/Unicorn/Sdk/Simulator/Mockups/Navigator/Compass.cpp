@@ -33,21 +33,21 @@ using namespace Unicorn::Xr::Widgets::Features;
 
 using namespace Unicorn::Sdk::Simulator::Mockups::Navigator;
 
-Compass::Compass(const shared_ptr<Earth> &earth) :
+Compass::Compass(Earth *earth) :
 	Compass(earth, make_shared<Label>("Needle", "↑"))
 {
 }
 
-Compass::Compass(const shared_ptr<Earth> &earth, shared_ptr<Widget> affixedWidget) :
+Compass::Compass(Earth *earth, shared_ptr<Widget> affixedWidget) :
 	Compass(earth, Wgs(90 * degree::degrees, 0 * degree::degrees, 0 * si::meters), affixedWidget)
 {
 }
 
-Compass::Compass(const shared_ptr<Earth> &earth, const Location &target, shared_ptr<Widget> affixedWidget) :
+Compass::Compass(Earth *earth, const Location &target, shared_ptr<Widget> affixedWidget) :
 	Widget("Compass"),
 	mEarth(earth),
 	mTarget(target),
-	mAffixedEntity(AddChild(affixedWidget))
+	mAffixedEntity(affixedWidget ? AddChild(affixedWidget) : nullptr)
 {
 	//mAffixedEntity =
 	//	AddChild(make_shared<IsoscelesTriangularPrism>(Material::Blue, { 1*cm, 3*cm, 1*cm }));
@@ -58,8 +58,9 @@ Compass::Compass(const shared_ptr<Earth> &earth, const Location &target, shared_
 	SetSize(8*cm, 8*cm, 1*cm);
 
 	mEarthMovedConnection =
-		mEarth->AddAbsolutePoseChangedHandler
+		mEarth->GetSpace().AddRelativePoseChangedHandler
 		(
+			GetSpace(),
 			bind(&Compass::HandleEarthMoved, this, _2)
 		);
 }
@@ -77,12 +78,24 @@ void Compass::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::S
 	SetClipBoundingBox(Box(Pose(), newSize));
 }
 
-void Compass::HandleEarthMoved(const Pose &newPose)
+void Compass::HandleEarthMoved(const optional<Pose> &newPose)
 {
-	const Pose targetPose = newPose.OffsetBy(GetTargetPose());
+	if (newPose)
+	{
+		const Pose targetPose = newPose->OffsetBy(GetTargetPose());
 
-	const auto offset = targetPose.RelativeTo(GetAbsolutePose()).Position;
-	const double angle = atan2(double(-X(offset) / si::meters), double(-Z(offset) / si::meters));
+		const auto offset = targetPose.Position;
+		const double angle = atan2(double(-X(offset) / si::meters), double(-Z(offset) / si::meters));
 
-	mAffixedEntity->SetOrientation(rotz_quat(angle));
+		if (mAffixedEntity)
+		{
+			mAffixedEntity->SetOrientation(rotz_quat(angle));
+			mAffixedEntity->SetSpecifiedVisible(true);
+		}
+	}
+	else
+	{
+		if (mAffixedEntity)
+			mAffixedEntity->SetSpecifiedVisible(false);
+	}
 }

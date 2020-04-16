@@ -95,6 +95,7 @@ void XrUiSession::Start()
 void XrUiSession::StartAndWaitForStop()
 {
 	XrUiSession::RunUi();
+	mRunFuture.get();
 }
 
 bool XrUiSession::SetupOgreAndOis()
@@ -249,11 +250,11 @@ bool XrUiSession::RunUi()
 	}
 	catch (...)
 	{
-		mRunPromise.set_exception_at_thread_exit(current_exception());
+		mRunPromise.set_exception(current_exception());
 		return false;
 	}
 
-	mRunPromise.set_value_at_thread_exit();
+	mRunPromise.set_value();
 
 	return true;
 }

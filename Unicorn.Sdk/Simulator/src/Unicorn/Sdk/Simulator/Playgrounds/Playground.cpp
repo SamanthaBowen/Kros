@@ -167,7 +167,9 @@ namespace
 		}
 		else
 		{
-			minimap->AddPath(start, end);
+			if (minimap)
+				minimap->AddPath(start, end);
+
 			AddStraightPathLandmarkSegment(earth, start, end);
 		}
 	}
@@ -278,13 +280,15 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		geoMeasurer = viewerS->GetGeolocationMeasurer();
 	else if (auto viewerS = dynamic_cast<DesktopViewer*>(viewer))
 		geoMeasurer = viewerS->GetGeolocationMeasurer();
+	*/
 
+	/*
 	shared_ptr<Widget> poseSign;
 
 	if (geoMeasurer)
 		poseSign = MakeMinimalWindow("Geolocation", MediumSeaGreen, make_unique<GeolocationSign>(geoMeasurer));
 	else
-		poseSign = MakeMinimalWindow("Space Pose", MediumSeaGreen, make_unique<PoseSign>());
+		poseSign = MakeMinimalWindow("Space Pose", MediumSeaGreen, make_unique<PoseSign>(GetSpace()));
 
 	superspace->AddWidget(poseSign);
 	poseSign->SetPose({ -0.4*m, 0*m, -0.5*m }, roty_quat(quarter_tau*(0.75)));
@@ -301,9 +305,9 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	/*
 	if (geoMeasurer)
 	{
-		const auto minimap = yield_shared(new Navigator::Minimap(geoMeasurer));
+		const auto minimap = make_shared<Navigator::Minimap>(geoMeasurer);
 
-		const auto compass = superspace->AddWidget(yield_shared(new Navigator::Compass(earth, minimap)));
+		const auto compass = superspace->AddWidget(make_shared<Navigator::Compass>(earth, minimap));
 		compass->SetPose({ -0.4*m, 20*cm, -0.5*m }, roty_quat(quarter_tau*(0.75)));
 
 		// Nintendo NY (10 Rockefeller Plaza, New York, NY 10020)
@@ -314,8 +318,8 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		// Starbucks across from Nintendo NY (28 W 48th St, New York, NY 10036)
 		const auto geoNyStarbucks = Wgs(40.757696*degree::degrees, -73.979684*degree::degrees);
 
-		//earth->AddLandmark(yield_shared(new TestEntity()), geoNyNintendo);
-		earth->AddLandmark(yield_shared(new TestEntity()), geoNyStarbucks);
+		//earth->AddLandmark(make_shared<TestEntity>(),, geoNyNintendo);
+		earth->AddLandmark(make_shared<TestEntity>(), geoNyStarbucks);
 
 		AddStraightPath(earth, minimap, geoNyNintendo, geoNyPronto);
 		AddStraightPath(earth, minimap, geoNyPronto, geoNyStarbucks);

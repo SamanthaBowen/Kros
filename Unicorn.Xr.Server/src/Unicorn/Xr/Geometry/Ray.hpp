@@ -31,8 +31,19 @@ namespace Unicorn::Xr::Geometry
 		{
 		}
 
+		Ray RelativeTo(const Pose &pose) const;
 		std::optional<double> Intersects(const Box &box) const;
 	};
+
+	inline Ray Ray::RelativeTo(const Pose &pose) const
+	{
+		return
+			Ray
+			(
+				boost::qvm::inverse(pose.Orientation) * (Start - pose.Position),
+				boost::qvm::inverse(pose.Orientation) * Direction
+			);
+	}
 
 	inline Ray operator*(const boost::qvm::mat<double, 4, 4> &left, const Ray &right)
 	{

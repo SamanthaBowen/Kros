@@ -99,7 +99,7 @@ OpenvrController::OpenvrController(OpenvrViewer *viewer, uint32_t index) :
 	mStatusLabel(nullptr),
 	mRulerEnd0(nullptr),
 	mRulerEnd1(nullptr),
-	mXrGesturePointing(make_shared<Gestures::AbsolutePointing>(viewer)),
+	mXrGesturePointing(make_shared<Gestures::AbsolutePointing>(viewer, GetSpace())),
 	mXrGestureTouch(make_shared<Gestures::AbsoluteTouch>(viewer, GetSpace())),
 	mXrGesturePush(make_shared<Gestures::AbsolutePush>(viewer, GetSpace()))
 {
@@ -383,13 +383,12 @@ void OpenvrController::Update()
 	}
 
 	const auto pose = GetPose();
-	auto absPose = GetAbsolutePose();
 
 	if (mXrGesturePointing)
 	{
 		Unicorn::Xr::Geometry::Ray ray;
-		ray.Start = absPose.Position;
-		ray.Direction = absPose.Orientation * vec<double, 3>{ 0, 0, -1 };
+		ray.Start = pose.Position;
+		ray.Direction = pose.Orientation * vec<double, 3>{ 0, 0, -1 };
 
 		mXrGesturePointing->SetRay(ray);
 	}

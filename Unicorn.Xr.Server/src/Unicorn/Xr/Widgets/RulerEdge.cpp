@@ -32,31 +32,56 @@ RulerEdge::RulerEdge(unique_ptr<RulerEnd> &&end0, unique_ptr<RulerEnd> &&end1) :
 	mEnd1(move(end1))
 {
 	SetSize(0.5*cm, 0.5*cm, 0.5*cm);
-
-	// TODO: Switch to Space based from Absolute Pose based.
-
-	mEnd0->AddAbsolutePoseChangedHandler
-	(
-		[this](auto &&o, auto &&n)
-		{
-			if (o.Position != n.Position)
-				Update();
-		}
-	);
-
-	mEnd1->AddAbsolutePoseChangedHandler
-	(
-		[this](auto &&o, auto &&n)
-		{
-			if (o.Position != n.Position)
-				Update();
-		}
-	);
 }
 
 pair<RulerEnd*, RulerEnd*> RulerEdge::GetEnds()
 {
 	return { mEnd0.get(), mEnd1.get() };
+}
+
+void RulerEdge::HandleParentChanged(Entity *oldParent, Entity *newParent)
+{
+	if (newParent)
+	{
+		mEnd0MovedConnection =
+			mEnd0->GetSpace().AddRelativePoseChangedHandler
+			(
+				newParent->GetSpace(),
+				[this](auto &&o, auto &&n)
+				{
+					if
+					(
+						(!o and n) or
+						(o and !n) or
+						((o and n) and o->Position != n->Position)
+					)
+						Update();
+				}
+			);
+
+		mEnd1MovedConnection =
+			mEnd1->GetSpace().AddRelativePoseChangedHandler
+			(
+				newParent->GetSpace(),
+				[this](auto &&o, auto &&n)
+				{
+					if
+					(
+						(!o and n) or
+						(o and !n) or
+						((o and n) and o->Position != n->Position)
+					)
+						Update();
+				}
+			);
+
+		Update();
+	}
+	else
+	{
+		mEnd0MovedConnection.disconnect();
+		mEnd1MovedConnection.disconnect();
+	}
 }
 
 void RulerEdge::HandleSizeChanged(const Size &oldSize, const Size &newSize)
@@ -73,34 +98,44 @@ void RulerEdge::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &
 
 void RulerEdge::Update()
 {
-	auto v0 = mEnd0->GetAbsolutePosition();
-	auto v1 = mEnd1->GetAbsolutePosition();
+	auto parentSpace = GetParent()->GetSpace();
+	auto r0 = mEnd0->GetSpace().RelativeTo(parentSpace);
+	auto r1 = mEnd1->GetSpace().RelativeTo(parentSpace);
 
-	auto delta = v1 - v0;
+	auto p0 = r0.GetPose();
+	auto p1 = r1.GetPose();
 
-	SetSize(mag(delta) - 1*cm, 0.5*cm, 0.5*cm);
-
-	vec<double, 3> deltaUnitless = delta / si::meters;
-
-	if (mag_sqr(deltaUnitless) == 0)
-		SetOrientation(boost::qvm::identity_quat<double>());
-	else
+	if (p0 and p1)
 	{
-		normalize(deltaUnitless);
+		auto delta = p1->Position - p0->Position;
 
-		quat<double> orientation;
+		SetSize(mag(delta) - 1*cm, 0.5*cm, 0.5*cm);
 
-		const auto &crossed = cross(vec<double, 3>{ 1, 0, 0 }, deltaUnitless);
-		X(orientation) = X(crossed);
-		Y(orientation) = Y(crossed);
-		Z(orientation) = Z(crossed);
-		S(orientation) = sqrt(mag_sqr(deltaUnitless)) + X(deltaUnitless);
+		vec<double, 3> deltaUnitless = delta / si::meters;
 
-		SetOrientation(normalized(orientation));
+		if (mag_sqr(deltaUnitless) == 0)
+			SetOrientation(boost::qvm::identity_quat<double>());
+		else
+		{
+			normalize(deltaUnitless);
+
+			quat<double> orientation;
+
+			const auto &crossed = cross(vec<double, 3>{ 1, 0, 0 }, deltaUnitless);
+			X(orientation) = X(crossed);
+			Y(orientation) = Y(crossed);
+			Z(orientation) = Z(crossed);
+			S(orientation) = sqrt(mag_sqr(deltaUnitless)) + X(deltaUnitless);
+
+			SetOrientation(normalized(orientation));
+		}
+
+		SetPosition((p1->Position + p0->Position)/2);
+		SetSpecifiedVisible(true);
+
+		mEnd0->SetOrientation(p0->Orientation * GetOrientation());
+		mEnd1->SetOrientation(p1->Orientation * GetOrientation());
 	}
-
-	SetPosition((v1 + v0)/2);
-
-	mEnd0->SetAbsoluteOrientation(GetOrientation());
-	mEnd1->SetAbsoluteOrientation(GetOrientation());
+	else
+		SetSpecifiedVisible(false);
 }

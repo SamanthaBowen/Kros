@@ -101,7 +101,7 @@ DesktopViewer::DesktopViewer
 	mXrDummy(make_unique<Reference::HumanDummy>()),
 	mXrGesturePointing
 	(
-		make_shared<Gestures::AbsolutePointing>(this)
+		make_shared<Gestures::AbsolutePointing>(this, GetSpace())
 	),
 	mXrGestureTouch
 	(
@@ -360,10 +360,9 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 	mXrCursor->SetPosition(cursorPosition);
 
 	auto cursorPose = mXrCursor->GetPose();
-	auto cursorAbsPose = mXrCursor->GetAbsolutePose();
 
-	ray.Start = cursorAbsPose.Position;
-	ray.Direction = cursorAbsPose.Orientation * ray.Direction;
+	ray.Start = cursorPose.Position;
+	ray.Direction = cursorPose.Orientation * ray.Direction;
 
 	mXrGesturePointing->SetRay(ray);
 	

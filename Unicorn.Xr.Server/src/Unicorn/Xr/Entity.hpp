@@ -83,7 +83,7 @@ namespace Unicorn::Xr
 	namespace Widgets
 	{
 		class Widget;
-		
+
 		// TODO: Don't require friending ScrollableContainer to let it clip.
 		namespace Containers
 		{
@@ -212,9 +212,7 @@ namespace Unicorn::Xr
 			Pose GetAbsolutePose() const;
 
 			template <typename Func>
-			boost::signals2::connection AddAbsolutePoseChangedHandler(Func &&func) { return mAbsolutePoseChanged.connect(func); }
-			template <typename Func>
-			void RemoveAbsolutePoseChangedHandler(Func &&func) { mAbsolutePoseChanged.disconnect(func); }
+			boost::signals2::connection AddAbsolutePoseChangedHandler(Func &&func);
 
 			boost::qvm::vec<Pose::Length, 3> GetAbsolutePosition() const;
 			boost::qvm::quat<double> GetAbsoluteOrientation() const;
@@ -235,8 +233,6 @@ namespace Unicorn::Xr
 			boost::signals2::connection AddGestureBoundingBoxChangedHandler(Func &&func) { return mBoundingBoxGestureChanged.connect(func); }
 			template <typename Func>
 			void RemoveGestureBoundingBoxChangedHandler(Func &&func) { mBoundingBoxGestureChanged.disconnect(func); }
-
-			Geometry::Box GetAbsoluteGestureBoundingBox() const;
 
 			virtual bool GetPointingTargetable() const;
 			virtual bool GetTouchTargetable() const;
@@ -354,7 +350,7 @@ namespace Unicorn::Xr
 			boost::signals2::signal<void (Entity*)> mChildRemoved;
 			boost::signals2::signal<void (const Utils::Text::utf8 &, const Utils::Text::utf8 &)> mNameChanged;
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
-			boost::signals2::signal<void (const Pose &, const Pose &)> mAbsolutePoseChanged;
+			std::weak_ptr<boost::signals2::signal<void (const Pose &, const Pose &)>> mAbsolutePoseChanged;
 
 			boost::signals2::signal<void (bool, bool)> mVisibleSpecifiedChanged;
 			boost::signals2::signal<void (bool, bool)> mVisibleEffectiveChanged;
@@ -364,9 +360,6 @@ namespace Unicorn::Xr
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxClipChanged;
 
 			Entity *mParent;
-			boost::signals2::scoped_connection mParentRootChangedConnection;
-			boost::signals2::scoped_connection mParentAbsolutePoseChangedConnection;
-			boost::signals2::scoped_connection mParentThemeChangedConnection;
 			std::unordered_set<Entity*> mChildren;
 			std::unordered_map<Entity*, std::shared_ptr<Entity>> mChildrenShared;
 			Utils::Text::utf8 mName;
@@ -383,13 +376,16 @@ namespace Unicorn::Xr
 			Pose mPose;
 			mutable std::optional<Pose> mAbsolutePoseCache;
 
+			boost::signals2::scoped_connection mParentRootChangedConnection;
+			boost::signals2::scoped_connection mParentThemeChangedConnection;
+
 			bool mVisibleSpecified;
 			bool mVisibleGlobal;
 			bool mIsClipped;
 			Geometry::Box mBoundingBoxGesture;
-			mutable std::optional<Geometry::Box> mAbsoluteBoundingBoxGestureCache;
 			Geometry::Box mBoundingBoxClip;
 			detail::ClipNode *mClipNode;
+			boost::signals2::scoped_connection mClipAbsolutePoseChangedConnection;
 
 			boost::signals2::signal<void ()> mThemeChanged;
 
@@ -410,7 +406,7 @@ namespace Unicorn::Xr
 			void CacheEffectiveStyleTree();
 
 			void OnRootChanged(Root *oldRoot, Root *newRoot);
-			void OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newAbsolutePose);
+			std::shared_ptr<boost::signals2::signal<void (const Pose &, const Pose &)>> GetAbsolutePoseChangedEvent();
 
 			virtual void OnEffectiveStyleChanged();
 
@@ -427,10 +423,6 @@ namespace Unicorn::Xr
 			void SetClipBoundingBox(const Geometry::Box &box);
 			void UpdateClipBoxes();
 		private:
-			void InvalidateAbsolutePoseCache();
-			const Pose &UpdateAbsolutePoseCache(const Pose &absolutePose);
-			void InvalidateAbsoluteGestureBoundingBoxCache();
-
 			Utils::locked_ptr<Ogre::SceneNode> GetSceneNode();
 			Utils::locked_ptr<const Ogre::SceneNode> GetSceneNode() const;
 
@@ -509,6 +501,20 @@ namespace Unicorn::Xr
 	inline void Entity::SetOrientation(const boost::qvm::quat<double> &orientation)
 	{
 		SetPose(Pose(mPose.Position, orientation));
+	}
+
+	template <typename Func>
+	inline boost::signals2::connection Entity::AddAbsolutePoseChangedHandler(Func &&func)
+	{
+		auto eventSp = GetAbsolutePoseChangedEvent();
+		const auto event = eventSp.get();
+
+		return
+			event->connect
+			(
+				[func { std::move(func) }, eventSp { std::move(eventSp) }](const auto &o, const auto &n)
+				{ func(o, n); }
+			);
 	}
 
 	inline bool Entity::RemoveChild(std::shared_ptr<Entity> child)

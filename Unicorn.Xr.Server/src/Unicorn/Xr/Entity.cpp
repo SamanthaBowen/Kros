@@ -137,8 +137,6 @@ const Root *Entity::GetRoot() const
 
 void Entity::SetParent(Entity *newParent)
 {
-	CacheEffectiveStyleTree();
-	
 	const auto oldAbsolutePose = GetAbsolutePose();
 	const auto oldParent = exchange(mParent, newParent);
 
@@ -179,7 +177,7 @@ void Entity::SetParent(Entity *newParent)
 		mParentThemeChangedConnection = newParent->AddThemeChangedHandler(bind(&Entity::OnThemeChanged, this));
 
 		mParentAbsolutePoseChangedConnection =
-			newParent->AddAbsolutePoseChangedHandler
+			newParent->mAbsolutePoseChanged.connect
 			(
 				[this](auto &&po, auto &&pn)
 				{
@@ -209,7 +207,7 @@ void Entity::SetParent(Entity *newParent)
 	UpdateVisibile();
 
 	// TODO: Public events related to UpdateSpace are triggered before EffectiveStyle is updated. This might cause a bug.
-	OnEffectiveStyleChanged();
+	UpdateEffectiveStyle();
 
 	OnParentChanged(oldParent, newParent);
 
@@ -349,8 +347,11 @@ void Entity::SetPose(const Pose &pose)
 		sceneNode->setOrientation(Ogre::Quaternion(S(pose.Orientation), X(pose.Orientation), Y(pose.Orientation), Z(pose.Orientation)));
 	}
 
-	InvalidateAbsolutePoseCache();
-	UpdateSpace();
+	if (oldPose != newPose)
+	{
+		InvalidateAbsolutePoseCache();
+		UpdateSpace();
+	}
 
 	// TODO: Since an event handler may destroy this Entity, the events should be unified via GetSpace.
 	// HACK: For now though, we're going to check and see if the Entity got destroyed in between events.
@@ -363,7 +364,6 @@ void Entity::SetPose(const Pose &pose)
 	thisDestroyedConnection.disconnect();
 	if (thisIsDestroyed)
 		return;
-
 
 	if (mParent)
 	{
@@ -520,22 +520,10 @@ Style Entity::GetEffectiveStyle() const
 		return Style();
 }
 
-void Entity::CacheEffectiveStyle()
-{
-}
-
-void Entity::CacheEffectiveStyleTree()
-{
-	CacheEffectiveStyle();
-	
-	for (const auto child : mChildren)
-		child->CacheEffectiveStyleTree();
-}
-
-void Entity::OnEffectiveStyleChanged()
+void Entity::UpdateEffectiveStyle()
 {
 	for (const auto child : mChildren)
-		child->OnEffectiveStyleChanged();
+		child->UpdateEffectiveStyle();
 }
 
 bool Entity::GetIsClipped() const
@@ -591,6 +579,7 @@ void Entity::InvalidateAbsoluteGestureBoundingBoxCache()
 	mAbsoluteBoundingBoxGestureCache = nullopt;
 }
 
+/*
 Geometry::Box Entity::GetAbsoluteGestureBoundingBox() const
 {
 	if (!mAbsoluteBoundingBoxGestureCache)
@@ -598,6 +587,7 @@ Geometry::Box Entity::GetAbsoluteGestureBoundingBox() const
 
 	return *mAbsoluteBoundingBoxGestureCache;
 }
+*/
 
 Box Entity::GetClipBoundingBox() const
 {

@@ -15,9 +15,9 @@ using namespace Unicorn::Sdk::Simulator::Reference;
 
 WelcomeActivity::WelcomeActivity(ActivityIntent intent) :
 	Activity("Welcome", DogerBlue, move(intent)),
-	//mScrollableContainer(make_unique<ScrollableContainer>()),
-	//mLinearContainer(mScrollableContainer->SetWidgetUnowned(make_unique<LinearContainer>())),
-	mLinearContainer(make_unique<LinearContainer>("Gravity Test", DirectionSpec::NextLine)),
+	mScrollableContainer(make_unique<ScrollableContainer>()),
+	mLinearContainer(mScrollableContainer->SetWidgetUnowned(make_unique<LinearContainer>())),
+	//mLinearContainer(make_unique<LinearContainer>("Gravity Test", DirectionSpec::NextLine)),
 	mLabel(mLinearContainer->AddWidgetUnowned(make_unique<Label>())),
 	mLaunchMenuButton(mLinearContainer->AddWidgetUnowned(make_unique<ProcedureButton>([this]() { GetWindow()->RequestActivity(ActivityIntent({ "Launch Menu" })); })))
 {
@@ -42,6 +42,6 @@ WelcomeActivity::WelcomeActivity(ActivityIntent intent) :
 
 	mLaunchMenuButton->SetFaceWidget(make_unique<Label>("l", "Launch Menu"));
 
-	//SetWidget(mScrollableContainer.get());
-	SetWidget(mLinearContainer.get());
+	SetWidget(mScrollableContainer.get());
+	//SetWidget(mLinearContainer.get());
 }

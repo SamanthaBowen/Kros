@@ -211,10 +211,12 @@ namespace Unicorn::Xr
 
 			Pose GetAbsolutePose() const;
 
+			/*
 			template <typename Func>
 			boost::signals2::connection AddAbsolutePoseChangedHandler(Func &&func) { return mAbsolutePoseChanged.connect(func); }
 			template <typename Func>
 			void RemoveAbsolutePoseChangedHandler(Func &&func) { mAbsolutePoseChanged.disconnect(func); }
+			*/
 
 			boost::qvm::vec<Pose::Length, 3> GetAbsolutePosition() const;
 			boost::qvm::quat<double> GetAbsoluteOrientation() const;
@@ -236,7 +238,7 @@ namespace Unicorn::Xr
 			template <typename Func>
 			void RemoveGestureBoundingBoxChangedHandler(Func &&func) { mBoundingBoxGestureChanged.disconnect(func); }
 
-			Geometry::Box GetAbsoluteGestureBoundingBox() const;
+			//Geometry::Box GetAbsoluteGestureBoundingBox() const;
 
 			virtual bool GetPointingTargetable() const;
 			virtual bool GetTouchTargetable() const;
@@ -406,13 +408,10 @@ namespace Unicorn::Xr
 
 			void UpdateSpace();
 
-			virtual void CacheEffectiveStyle();
-			void CacheEffectiveStyleTree();
+			virtual void UpdateEffectiveStyle();
 
 			void OnRootChanged(Root *oldRoot, Root *newRoot);
 			void OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newAbsolutePose);
-
-			virtual void OnEffectiveStyleChanged();
 
 			virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);
 			virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);

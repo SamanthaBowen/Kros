@@ -22,6 +22,8 @@ Root::Root() :
 {
 	XrUiSession::GetInstance().GetOgreSceneManager()->getRootSceneNode()->addChild(mSceneNode);
 
+	UpdateEffectiveStyle();
+
 	AddParentChangedHandler
 	(
 		[](auto &&o, auto &&n)
@@ -40,7 +42,9 @@ shared_ptr<Stylesheet> Root::GetSpecifiedStylesheet() const
 void Root::SetSpecifiedStylesheet(shared_ptr<Stylesheet> stylesheet)
 {
 	const auto oldStylesheet = exchange(mStylesheetSpecified, move(stylesheet));
-	
+
+	UpdateEffectiveStyle();
+
 	OnStylesheetChanged(oldStylesheet, mStylesheetSpecified);
 }
 

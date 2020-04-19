@@ -348,11 +348,9 @@ shared_ptr<Stylesheet> Widget::GetSpecifiedStylesheet() const
 
 void Widget::SetSpecifiedStylesheet(shared_ptr<Stylesheet> stylesheet)
 {
-	CacheEffectiveStyleTree();
-	
 	const auto oldStylesheet = exchange(mStylesheetSpecified, move(stylesheet));
 	
-	OnEffectiveStyleChanged();
+	UpdateEffectiveStyle();
 	
 	OnStylesheetChanged(oldStylesheet, mStylesheetSpecified);
 }
@@ -369,8 +367,6 @@ bool Widget::GetHasStylePseudoTag(Styling::StylePseudoTag tag) const
 
 void Widget::SetHasStylePseudoTag(Styling::StylePseudoTag tag, bool hasTag)
 {
-	CacheEffectiveStyleTree();
-	
 	const auto end = mStylePseudoTagsActive.end();
 	const auto iter = find(mStylePseudoTagsActive.begin(), end, tag);
 	
@@ -385,7 +381,7 @@ void Widget::SetHasStylePseudoTag(Styling::StylePseudoTag tag, bool hasTag)
 			mStylePseudoTagsActive.erase(iter);
 	}
 	
-	OnEffectiveStyleChanged();
+	UpdateEffectiveStyle();
 }
 
 void Widget::SetHasStylePseudoTags(array_view<const StylePseudoTag> tags, unsigned long flags)
@@ -398,31 +394,31 @@ void Widget::SetHasStylePseudoTags(array_view<const StylePseudoTag> tags, unsign
 		const auto end = mStylePseudoTagsActive.end();
 		const auto &tag = tags[i];
 		const auto iter = find(mStylePseudoTagsActive.begin(), end, tag);
-		
+
 		if (flagsBitset.test(i))
 		{
+			// If the flag is not already active.
 			if (iter == end)
 			{
-				if (!exchange(tagsChanged, true))
-					CacheEffectiveStyleTree();
-				
+				tagsChanged = true;
+
 				mStylePseudoTagsActive.push_back(tag);
 			}
 		}
 		else
 		{
+			// If the flag is not already inactive.
 			if (iter != end)
 			{
-				if (!exchange(tagsChanged, true))
-					CacheEffectiveStyleTree();
-				
+				tagsChanged = true;
+
 				mStylePseudoTagsActive.erase(iter);
 			}
 		}
 	}
-	
+
 	if (tagsChanged)
-		OnEffectiveStyleChanged();
+		UpdateEffectiveStyle();
 }
 
 void Widget::GrabStylePseudoTagSwitch(StylePseudoTag tag)

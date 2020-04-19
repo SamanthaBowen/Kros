@@ -1,21 +1,26 @@
 #ifndef Unicorn_Xr_StylableEntity_hpp
 #define Unicorn_Xr_StylableEntity_hpp
 
+#include <boost/flyweight.hpp>
+
 #include "Entity.hpp"
 #include "Styling/StyleSpec.hpp"
 
 namespace Unicorn::Xr
 {
+	class Root;
+
 	namespace Widgets
 	{
 		class Widget;
 	}
-	
+
 	class StylableEntity :
 		public Entity
 	{
+		friend Root;
 		friend Widgets::Widget;
-		
+
 		public:
 			StylableEntity(const Utils::Text::utf8 &name);
 			StylableEntity(Utils::Text::utf8 &&name);
@@ -36,10 +41,10 @@ namespace Unicorn::Xr
 			boost::signals2::signal<void (const Styling::Style &, const Styling::Style &)> mStyleEffectiveChanged;
 
 			Styling::StyleSpec mStyleSpecified;
-			std::unique_ptr<Styling::Style> mStyleEffectiveOldCache;
+			//boost::flyweight<Styling::Style> mStyleEffective;
+			Styling::Style mStyleEffective;
 
-			virtual void OnEffectiveStyleChanged() override final;
-			virtual void CacheEffectiveStyle() override final;
+			virtual void UpdateEffectiveStyle() override final;
 	};
 }
 

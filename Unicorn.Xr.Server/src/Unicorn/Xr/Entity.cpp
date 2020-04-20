@@ -19,6 +19,7 @@
 using namespace std;
 
 using namespace boost::qvm;
+using namespace boost::signals2;
 
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
@@ -137,7 +138,6 @@ const Root *Entity::GetRoot() const
 
 void Entity::SetParent(Entity *newParent)
 {
-	const auto oldAbsolutePose = GetAbsolutePose();
 	const auto oldParent = exchange(mParent, newParent);
 
 	// TODO: Support keep alive with unique_ptr.
@@ -146,7 +146,6 @@ void Entity::SetParent(Entity *newParent)
 			(oldParent->mChildrenShared.count(this) ? oldParent->mChildrenShared.at(this) : nullptr) :
 			nullptr;
 
-	InvalidateAbsolutePoseCache();
 	UpdateSpace();
 
 	// Set Clip Node before any events have a chance to trigger.
@@ -164,7 +163,6 @@ void Entity::SetParent(Entity *newParent)
 	{
 		mVisibleGlobal = mVisibleSpecified;
 		mParentRootChangedConnection.disconnect();
-		mParentAbsolutePoseChangedConnection.disconnect();
 		mParentThemeChangedConnection.disconnect();
 		oldParent->RemoveChild(this);
 	}
@@ -175,16 +173,6 @@ void Entity::SetParent(Entity *newParent)
 		newParent->AddChild(this);
 		mParentRootChangedConnection = newParent->AddRootChangedHandler(bind(&Entity::OnRootChanged, this, _1, _2));
 		mParentThemeChangedConnection = newParent->AddThemeChangedHandler(bind(&Entity::OnThemeChanged, this));
-
-		mParentAbsolutePoseChangedConnection =
-			newParent->mAbsolutePoseChanged.connect
-			(
-				[this](auto &&po, auto &&pn)
-				{
-					InvalidateAbsolutePoseCache();
-					OnAbsolutePoseChanged(po.OffsetBy(mPose), UpdateAbsolutePoseCache(pn.OffsetBy(mPose)));
-				}
-			);
 	}
 
 	// Reparent Ogre scene node.
@@ -217,7 +205,6 @@ void Entity::SetParent(Entity *newParent)
 	if (oldRoot != newRoot)
 		OnRootChanged(oldRoot, newRoot);
 
-	OnAbsolutePoseChanged(oldAbsolutePose, GetAbsolutePose());
 	OnThemeChanged();
 }
 
@@ -347,11 +334,7 @@ void Entity::SetPose(const Pose &pose)
 		sceneNode->setOrientation(Ogre::Quaternion(S(pose.Orientation), X(pose.Orientation), Y(pose.Orientation), Z(pose.Orientation)));
 	}
 
-	if (oldPose != newPose)
-	{
-		InvalidateAbsolutePoseCache();
-		UpdateSpace();
-	}
+	UpdateSpace();
 
 	// TODO: Since an event handler may destroy this Entity, the events should be unified via GetSpace.
 	// HACK: For now though, we're going to check and see if the Entity got destroyed in between events.
@@ -364,32 +347,14 @@ void Entity::SetPose(const Pose &pose)
 	thisDestroyedConnection.disconnect();
 	if (thisIsDestroyed)
 		return;
-
-	if (mParent)
-	{
-		auto parentAbsPose = mParent->GetAbsolutePose();
-
-		OnAbsolutePoseChanged(parentAbsPose.OffsetBy(oldPose), UpdateAbsolutePoseCache(parentAbsPose.OffsetBy(newPose)));
-	}
-	else
-		OnAbsolutePoseChanged(oldPose, UpdateAbsolutePoseCache(newPose));
-}
-
-void Entity::InvalidateAbsolutePoseCache()
-{
-	mAbsolutePoseCache = nullopt;
-	InvalidateAbsoluteGestureBoundingBoxCache();
-}
-
-const Pose &Entity::UpdateAbsolutePoseCache(const Pose &absolutePose)
-{
-	mAbsolutePoseCache = absolutePose;
-	return absolutePose;
 }
 
 Pose Entity::GetAbsolutePose() const
 {
-	if (!mAbsolutePoseCache)
+	// We just check absolutePoseChanged to see if mAbsolutePoseCache is valid.
+	const auto absolutePoseChanged = mAbsolutePoseChanged.lock();
+
+	if (!mAbsolutePoseCache or !absolutePoseChanged)
 	{
 		if (mParent)
 			mAbsolutePoseCache = mParent->GetAbsolutePose().OffsetBy(mPose);
@@ -400,16 +365,89 @@ Pose Entity::GetAbsolutePose() const
 	return *mAbsolutePoseCache;
 }
 
-void Entity::OnAbsolutePoseChanged(const Pose &oldAbsolutePose, const Pose &newAbsolutePose)
+shared_ptr<signal<void (const Pose &, const Pose &)>> Entity::GetAbsolutePoseChangedEvent()
 {
-	if (mIsClipped)
-	{
-		const auto &clipBox = GetClipBoundingBox();
+	if (auto absolutePoseChanged = mAbsolutePoseChanged.lock())
+		return absolutePoseChanged;
 
-		mClipNode->SetBox(Box(newAbsolutePose.OffsetBy(clipBox.Pose), clipBox.Size));
+	struct EventInfo
+	{
+		signal<void (const Pose &, const Pose &)> Event;
+		scoped_connection ParentChangedConnection;
+		scoped_connection ParentAbsPoseChangedConnection;
+		scoped_connection PoseConnection;
+	};
+
+	auto eventInfoSp = make_shared<EventInfo>();
+	const auto eventInfo = eventInfoSp.get();
+	eventInfo->ParentChangedConnection =
+		AddParentChangedHandler
+		(
+			[this, eventInfo](const auto oldParent, const auto newParent)
+			{
+				if (newParent)
+				{
+					eventInfo->ParentAbsPoseChangedConnection =
+						newParent->AddAbsolutePoseChangedHandler
+						(
+							[this, eventInfo](const auto &oldParentAbsPose, const auto &newParentAbsPose)
+							{
+								const auto pose = GetPose();
+
+								mAbsolutePoseCache = newParentAbsPose.OffsetBy(pose);
+								return eventInfo->Event(oldParentAbsPose.OffsetBy(pose), *mAbsolutePoseCache);
+							}
+						);
+				}
+				else
+					eventInfo->ParentAbsPoseChangedConnection.disconnect();
+
+				const auto oldParentAbsPose = oldParent ? oldParent->GetAbsolutePose() : Pose();
+				const auto newParentAbsPose = newParent ? newParent->GetAbsolutePose() : Pose();
+				const auto pose = GetPose();
+
+				mAbsolutePoseCache = newParentAbsPose.OffsetBy(pose);
+				return eventInfo->Event(oldParentAbsPose.OffsetBy(pose), *mAbsolutePoseCache);
+			}
+		);
+	eventInfo->PoseConnection =
+		AddPoseChangedHandler
+		(
+			[this, eventInfo](const auto &oldPose, const auto &newPose)
+			{
+				const auto parent = GetParent();
+				const auto parentAbsPose = parent ? parent->GetAbsolutePose() : Pose();
+
+				mAbsolutePoseCache = parentAbsPose.OffsetBy(newPose);
+				return eventInfo->Event(parentAbsPose.OffsetBy(oldPose), *mAbsolutePoseCache);
+			}
+		);
+
+	if (const auto parent = GetParent())
+	{
+		eventInfo->ParentAbsPoseChangedConnection =
+			parent->AddAbsolutePoseChangedHandler
+			(
+				[this, eventInfo](const auto &oldParentAbsPose, const auto &newParentAbsPose)
+				{
+					const auto pose = GetPose();
+
+					mAbsolutePoseCache = newParentAbsPose.OffsetBy(pose);
+					return eventInfo->Event(oldParentAbsPose.OffsetBy(pose), *mAbsolutePoseCache);
+				}
+			);
+
+		mAbsolutePoseCache = parent->GetAbsolutePose().OffsetBy(GetPose());
+	}
+	else
+	{
+		eventInfo->ParentAbsPoseChangedConnection.disconnect();
+		mAbsolutePoseCache = GetPose();
 	}
 
-	mAbsolutePoseChanged(oldAbsolutePose, newAbsolutePose);
+	auto absolutePoseChanged = shared_ptr<signal<void (const Pose &, const Pose &)>>(move(eventInfoSp), &eventInfo->Event);
+	mAbsolutePoseChanged = absolutePoseChanged;
+	return absolutePoseChanged;
 }
 
 vec<Length, 3> Entity::GetAbsolutePosition() const
@@ -544,9 +582,23 @@ void Entity::SetIsClipped(bool isClipped)
 			const auto &clipBox = GetClipBoundingBox();
 
 			mClipNode = new ClipNode(mClipNode, Box(GetAbsolutePose().OffsetBy(clipBox.Pose), clipBox.Size));
+
+			mClipAbsolutePoseChangedConnection =
+				AddAbsolutePoseChangedHandler
+				(
+					[this](const auto &oldAbsolutePose, const auto &newAbsolutePose)
+					{
+						const auto &clipBox = GetClipBoundingBox();
+
+						mClipNode->SetBox(Box(newAbsolutePose.OffsetBy(clipBox.Pose), clipBox.Size));
+					}
+				);
 		}
 		else
+		{
 			delete exchange(mClipNode, mClipNode->GetParent());
+			mClipAbsolutePoseChangedConnection.disconnect();
+		}
 
 		UpdateClipBoxes();
 
@@ -563,8 +615,6 @@ void Entity::SetGestureBoundingBox(const Box &box)
 {
 	Box oldBox = exchange(mBoundingBoxGesture, box);
 
-	InvalidateAbsoluteGestureBoundingBoxCache();
-
 	if (mDebugGestureBox)
 	{
 		mDebugGestureBox->SetPose(mBoundingBoxGesture.Pose);
@@ -573,21 +623,6 @@ void Entity::SetGestureBoundingBox(const Box &box)
 
 	mBoundingBoxGestureChanged(oldBox, mBoundingBoxGesture);
 }
-
-void Entity::InvalidateAbsoluteGestureBoundingBoxCache()
-{
-	mAbsoluteBoundingBoxGestureCache = nullopt;
-}
-
-/*
-Geometry::Box Entity::GetAbsoluteGestureBoundingBox() const
-{
-	if (!mAbsoluteBoundingBoxGestureCache)
-		mAbsoluteBoundingBoxGestureCache = Box(GetAbsolutePose().OffsetBy(mBoundingBoxGesture.Pose), mBoundingBoxGesture.Size);
-
-	return *mAbsoluteBoundingBoxGestureCache;
-}
-*/
 
 Box Entity::GetClipBoundingBox() const
 {

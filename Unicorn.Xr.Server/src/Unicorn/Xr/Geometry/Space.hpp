@@ -47,10 +47,10 @@ namespace Unicorn::Xr::Geometry
 			std::optional<boost::qvm::quat<double>> GetRelationOrientation(const Space &base) const;
 
 			template <typename Handler>
-			boost::signals2::connection AddRelationChangedHandler(const Space &base, Handler &&handler);
+			boost::signals2::connection AddRelationChangedHandler(const Space &base, Handler &&handler) const;
 
 			template <typename Handler>
-			boost::signals2::connection AddRelativePoseChangedHandler(const Space &base, Handler &&handler);
+			boost::signals2::connection AddRelativePoseChangedHandler(const Space &base, Handler &&handler) const;
 		private:
 			std::shared_ptr<const SpaceOrigin> mOrigin;
 			Pose mOffset;
@@ -227,7 +227,7 @@ namespace Unicorn::Xr::Geometry
 	}
 
 	template <typename Handler>
-	inline boost::signals2::connection Space::AddRelationChangedHandler(const Space &base, Handler &&handler)
+	inline boost::signals2::connection Space::AddRelationChangedHandler(const Space &base, Handler &&handler) const
 	{
 		auto relationUniquePtr =
 			std::unique_ptr<detail::SpaceRelationVariable>(new detail::SpaceRelationVariable(*this, base));
@@ -245,7 +245,7 @@ namespace Unicorn::Xr::Geometry
 	}
 
 	template <typename Handler>
-	inline boost::signals2::connection Space::AddRelativePoseChangedHandler(const Space &base, Handler &&handler)
+	inline boost::signals2::connection Space::AddRelativePoseChangedHandler(const Space &base, Handler &&handler) const
 	{
 		return
 			AddRelationChangedHandler

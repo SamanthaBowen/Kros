@@ -224,8 +224,6 @@ OpenxrViewer::OpenxrViewer
 		AddChild(make_unique<SkeletonOverlay>(&mSkeletonController->GetSkeleton()));
 		mHandGestures = make_unique<HandGestureController>(this, &mSkeletonController->GetSkeleton());
 	}
-
-	mStationOrbit->SetMountedEntity(mStation.get());
 }
 
 OpenxrViewer::~OpenxrViewer()
@@ -606,7 +604,10 @@ OpenxrViewer::Frequency OpenxrViewer::GetAverageFramerate()
 	// Lock Ogre
 	const auto sceneNode = GetSceneNode();
 
-	return mImpl->Views.at(0).RenderTarget->getStatistics().avgFPS / si::seconds;
+	if (mImpl->Views.size() > 0)
+		return mImpl->Views.at(0).RenderTarget->getStatistics().avgFPS / si::seconds;
+	else
+		return 0.0 / si::seconds;
 }
 
 OpenxrViewer::Frequency OpenxrViewer::GetArPossibleFramerate()

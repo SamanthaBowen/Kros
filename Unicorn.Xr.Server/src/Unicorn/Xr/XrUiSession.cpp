@@ -208,7 +208,7 @@ bool XrUiSession::SetupXr()
 
 bool XrUiSession::RunUi()
 {
-	try
+	//try
 	{
 		if (!SetupOgreAndOis())
 			throw runtime_error("Failed to setup Ogre or OIS.");
@@ -248,11 +248,11 @@ bool XrUiSession::RunUi()
 				return false;
 		}
 	}
-	catch (...)
-	{
-		mRunPromise.set_exception(current_exception());
-		return false;
-	}
+	//catch (...)
+	//{
+	//	mRunPromise.set_exception(current_exception());
+	//	return false;
+	//}
 
 	mRunPromise.set_value();
 

@@ -1,3 +1,5 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include "Station.hpp"
 
 #include <algorithm>
@@ -19,6 +21,7 @@
 #include "Activities/WelcomeActivity.hpp"
 
 using namespace std;
+using namespace std::placeholders;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr;
@@ -64,7 +67,8 @@ Station::Station(SimulatorViewer *viewer) :
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
 	mActivityWindowsContainer->SetAllowUserArrangement(true);
-	mActivityWindowsContainer->SetPose(0*m, 0*m, 0*m);
+	mActivityWindowsContainer->AddSizeChangedHandler(bind(&Station::HandleActivityWindowsContainerSizeChanged, this, _2));
+	HandleActivityWindowsContainerSizeChanged(mActivityWindowsContainer->GetSize());
 	mMiscWidgetsContainer->SetAllowUserArrangement(true);
 	mMiscWidgetsContainer->SetSize(infLength, infLength, infLength);
 
@@ -175,8 +179,13 @@ void Station::SetKeyboardIsEnabled(bool isEnabled)
 	if (!mMiscWidgetsContainer->ContainsWidget(mKeyboard.get()) and isEnabled)
 	{
 		mMiscWidgetsContainer->AddWidget(mKeyboard.get());
-		mKeyboard->SetPose(Pose(0.0*m, -0.25*m, 0*m, rotx_quat(-(1/8.0)*tau)));
+		mKeyboard->SetPose(Pose(8*cm, -31*cm, 13*cm, rotx_quat(-(3/16.0)*tau)));
 	}
 	else if (mMiscWidgetsContainer->ContainsWidget(mKeyboard.get()) and !isEnabled)
 		mMiscWidgetsContainer->RemoveWidget(mKeyboard.get());
+}
+
+void Station::HandleActivityWindowsContainerSizeChanged(const vec<Xr::Geometry::Length, 3> &newSize)
+{
+	mActivityWindowsContainer->SetPose(0*m, 0*m, Z(newSize)/2);
 }

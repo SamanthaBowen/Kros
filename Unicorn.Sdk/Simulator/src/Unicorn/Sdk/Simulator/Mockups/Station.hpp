@@ -50,6 +50,8 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			void HideActivityWindow(ActivityWindow *window);
 			void CloseActivityWindow(ActivityWindow *window);
 			std::unique_ptr<Activity> AcquireActivity(ActivityIntent intent);
+
+			void HandleActivityWindowsContainerSizeChanged(const boost::qvm::vec<Xr::Geometry::Length, 3> &newSize);
 	};
 }
 

@@ -6,7 +6,7 @@
 #include "Material.hpp"
 #include "SolidColorMaterialSpec.hpp"
 #include "PhongMaterialSpec.hpp"
-#include "Groups/ColorStyle.hpp"
+#include "Groups/ColorStyleSpec.hpp"
 
 namespace Unicorn::Xr::Styling
 {

@@ -5,11 +5,12 @@
 
 #include "Unicorn/Xr/Root.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
-#include "Unicorn/Xr/Widgets/Widget.hpp"
+#include "Unicorn/Xr/Widgets/Section.hpp"
 #include "Unicorn/Xr/Widgets/SliderHandle.hpp"
 #include "Unicorn/Xr/Widgets/SliderFilling.hpp"
 #include "Unicorn/Xr/Widgets/TextCaret.hpp"
 #include "Unicorn/Xr/Widgets/TextSelectionSpan.hpp"
+#include "Unicorn/Xr/Widgets/Widget.hpp"
 #include "Unicorn/Xr/Widgets/Containers/FreeformContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/LinearContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/Grid2dContainer.hpp"
@@ -29,208 +30,6 @@ using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
-
-unordered_map<type_index, bool (*)(const StylableEntity *)> StyleSelector::sIsFunctions;
-
-StyleSelector::StyleSelector(StyleTag tag) :
-	mTags({ tag })
-{
-}
-
-StyleSelector::StyleSelector(StylePseudoTag tag) :
-	mPseudoTags({ tag })
-{
-}
-
-StyleSelector::StyleSelector(type_index type) :
-	mTypes({ type })
-{
-}
-
-namespace
-{
-	template <typename T>
-	unordered_set<T> Merge(const unordered_set<T> &lhs, const unordered_set<T> &rhs)
-	{
-		unordered_set<T> result = lhs;
-		
-		result.insert(rhs.begin(), rhs.end());
-		return result;
-	}
-	
-	template <typename T>
-	unordered_set<T> Merge(unordered_set<T> &&lhs, unordered_set<T> &&rhs)
-	{
-		unordered_set<T> result = move(lhs);
-		
-		result.insert(rhs.begin(), rhs.end());
-		rhs.clear();
-		
-		return result;
-	}
-}
-
-StyleSelector StyleSelector::operator &(const StyleSelector &rhs) const&
-{
-	StyleSelector result;
-	
-	result.mTags = Merge(mTags, rhs.mTags);
-	result.mPseudoTags = Merge(mPseudoTags, rhs.mPseudoTags);
-	result.mTypes = Merge(mTypes, rhs.mTypes);
-	
-	result.mDirectParentSelector = mDirectParentSelector ? (rhs.mDirectParentSelector ? (*mDirectParentSelector & *rhs.mDirectParentSelector) : mDirectParentSelector) : rhs.mDirectParentSelector;
-	result.mIndirectParentSelector = mIndirectParentSelector ? (rhs.mIndirectParentSelector ? (*mIndirectParentSelector & *rhs.mIndirectParentSelector) : mIndirectParentSelector) : rhs.mIndirectParentSelector;
-	
-	return result;
-}
-
-StyleSelector StyleSelector::operator &(StyleSelector &&rhs) &&
-{
-	StyleSelector result;
-	
-	result.mTags = Merge(move(mTags), move(rhs.mTags));
-	result.mPseudoTags = Merge(move(mPseudoTags), move(rhs.mPseudoTags));
-	result.mTypes = Merge(move(mTypes), move(rhs.mTypes));
-	
-	if (mDirectParentSelector and rhs.mDirectParentSelector)
-	{
-		result.mDirectParentSelector = *move(mDirectParentSelector) & *move(rhs.mDirectParentSelector);
-		mDirectParentSelector = nullptr;
-		rhs.mDirectParentSelector = nullptr;
-	}
-	else if (mDirectParentSelector)
-		result.mDirectParentSelector = move(mDirectParentSelector);
-	else if (rhs.mDirectParentSelector)
-		result.mDirectParentSelector = move(rhs.mDirectParentSelector);
-	
-	if (mIndirectParentSelector and rhs.mIndirectParentSelector)
-	{
-		result.mIndirectParentSelector = *move(mIndirectParentSelector) & *move(rhs.mIndirectParentSelector);
-		mIndirectParentSelector = nullptr;
-		rhs.mIndirectParentSelector = nullptr;
-	}
-	else if (mIndirectParentSelector)
-		result.mIndirectParentSelector = move(mIndirectParentSelector);
-	else if (rhs.mIndirectParentSelector)
-		result.mIndirectParentSelector = move(rhs.mIndirectParentSelector);
-	
-	return result;
-}
-
-bool StyleSelector::Selects(const StylableEntity *entity) const
-{
-	if (entity)
-	{
-		for (const auto tag : mTags)
-		{
-			if (!entity->GetHasStyleTag(tag))
-				return false;
-		}
-	}
-	else if (!mTags.empty())
-		return false;
-	
-	if (const auto widget = dynamic_cast<const Widget *>(entity))
-	{
-		for (const auto tag : mPseudoTags)
-		{
-			if (!widget->GetHasStylePseudoTag(tag))
-				return false;
-		}
-	}
-	else if (!mPseudoTags.empty())
-		return false;
-	
-	for (const auto type : mTypes)
-	{
-		if (!sIsFunctions.at(type)(entity))
-			return false;
-	}
-	
-	if (mDirectParentSelector)
-	{
-		if (!entity)
-			return false;
-		
-		if (const auto parent = dynamic_cast<const StylableEntity *>(entity->GetParent()))
-		{
-			if (!mDirectParentSelector->Selects(parent))
-				return false;
-		}
-		else
-			return false;
-	}
-	
-	if (mIndirectParentSelector)
-	{
-		if (!entity)
-			return false;
-		
-		bool foundSelectedIndirectParent = false;
-		
-		for (auto indirectParent = entity->GetParent(); indirectParent != nullptr; indirectParent = indirectParent->GetParent())
-		{
-			if (const auto indirectParentStylable = dynamic_cast<const StylableEntity *>(indirectParent))
-			{
-				if (mIndirectParentSelector->Selects(indirectParentStylable))
-				{
-					foundSelectedIndirectParent = true;
-					break;
-				}
-			}
-		}
-		
-		if (!foundSelectedIndirectParent)
-			return false;
-	}
-	
-	return true;
-}
-
-string StyleSelector::to_string() const
-{
-	if (*this == GetUniversalSelector())
-		return "*";
-	
-	stringstream builder;
-	
-	// TODO: This will be wrong if there is both an IndirectParentSelector and a DirectParentSelector
-	
-	if (mIndirectParentSelector)
-		builder << mIndirectParentSelector->to_string() << " ";
-	
-	if (mDirectParentSelector)
-		builder << mDirectParentSelector->to_string() << " > ";
-	
-	if (mTypes.size() > 1)
-	{
-		builder << "(";
-		
-		bool firstType = true;
-		
-		for (const auto &type : mTypes)
-		{
-			if (firstType)
-				firstType = false;
-			else
-				builder << ", ";
-			
-			builder << type.name(); // TODO: ABI parse
-		}
-		
-		builder << ")";
-	}
-	else if (mTypes.size() == 1)
-		builder << mTypes.begin()->name(); // TODO: ABI parse
-	
-	for (const auto &tag : mTags)
-		builder << "." << Styling::to_string(tag);
-	
-	for (const auto &tag : mPseudoTags)
-		builder << ":" << Styling::to_string(tag);
-	
-	return builder.str();
-}
 
 Stylesheet::Builder::Builder()
 {
@@ -446,6 +245,23 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				.AddBlock
 				(
 					StyleSelector::GetTypeSelector<Root>(),
+					StyleBlock
+					{
+						ColorStyleSpec
+						{
+							Colora(FromRgb(WhiteSmoke)),	// Foreground Color
+							BackgroundColor,				// Background Color
+							Colora(FromRgb(DogerBlue))		// Accent Color
+						},
+						TextStyleSpec
+						{
+							1.75*cm	// Font Size
+						},
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<Section>(),
 					StyleBlock
 					{
 						ColorStyleSpec

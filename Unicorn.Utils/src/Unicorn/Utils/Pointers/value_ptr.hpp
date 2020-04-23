@@ -144,7 +144,7 @@ namespace Unicorn::Utils
 		return
 			mPtr ?
 				(rhs.mPtr ? (*mPtr == *rhs.mPtr) : false) :
-				!rhs.mPtr;
+				!bool(rhs.mPtr);
 	}
 
 	template <typename T>
@@ -153,7 +153,7 @@ namespace Unicorn::Utils
 		return
 			mPtr ?
 				(rhs.mPtr ? (*mPtr != *rhs.mPtr) : true) :
-				rhs.mPtr;
+				bool(rhs.mPtr);
 	}
 
 	template <typename T>

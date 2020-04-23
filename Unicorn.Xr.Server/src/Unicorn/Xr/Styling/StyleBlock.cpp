@@ -1,4 +1,4 @@
-#include "Style.hpp"
+#include "StyleBlock.hpp"
 
 using namespace std;
 using namespace Unicorn::Xr::Styling;

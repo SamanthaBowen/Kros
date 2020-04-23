@@ -37,6 +37,12 @@ Colora ColoraSpecReferenceComputation::Compute
 			else
 				throw logic_error("Accent Color can not be referenced before ColorStyle is fully defined.");
 			break;
+		case Text:
+			if (colorStyle)
+				colora = colorStyle.value().get().TextColor;
+			else
+				throw logic_error("Text Color can not be referenced before ColorStyle is fully defined.");
+			break;
 	}
 
 	colora.Red *= mColorMultiplier;

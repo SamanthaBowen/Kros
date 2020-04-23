@@ -11,12 +11,28 @@ namespace Unicorn::Xr::Styling
 		ColoraSpec Color;
 		ColoraSpec BackgroundColor;
 		ColoraSpec AccentColor;
+		ColoraSpec TextColor;
 
 		constexpr ColorStyleSpec();
+		constexpr ColorStyleSpec(const ColorStyle &other);
+
 		constexpr ColorStyleSpec(const ColoraSpec &color);
 		constexpr ColorStyleSpec(const ColoraSpec &color, const ColoraSpec &backgroundColor);
-		constexpr ColorStyleSpec(const ColoraSpec &color, const ColoraSpec &backgroundColor, const ColoraSpec &accentColor);
-		constexpr ColorStyleSpec(const ColorStyle &other);
+
+		constexpr ColorStyleSpec
+		(
+			const ColoraSpec &color,
+			const ColoraSpec &backgroundColor,
+			const ColoraSpec &accentColor
+		);
+
+		constexpr ColorStyleSpec
+		(
+			const ColoraSpec &color,
+			const ColoraSpec &backgroundColor,
+			const ColoraSpec &accentColor,
+			const ColoraSpec &textColor
+		);
 
 		constexpr explicit operator ColorStyle() const;
 
@@ -46,17 +62,37 @@ namespace Unicorn::Xr::Styling
 	{
 	}
 
-	inline constexpr ColorStyleSpec::ColorStyleSpec(const ColoraSpec &color, const ColoraSpec &backgroundColor, const ColoraSpec &accentColor) :
+	inline constexpr ColorStyleSpec::ColorStyleSpec
+	(
+		const ColoraSpec &color,
+		const ColoraSpec &backgroundColor,
+		const ColoraSpec &accentColor
+	) :
 		Color(color),
 		BackgroundColor(backgroundColor),
 		AccentColor(accentColor)
 	{
 	}
 
+	inline constexpr ColorStyleSpec::ColorStyleSpec
+	(
+		const ColoraSpec &color,
+		const ColoraSpec &backgroundColor,
+		const ColoraSpec &accentColor,
+		const ColoraSpec &textColor
+	) :
+		Color(color),
+		BackgroundColor(backgroundColor),
+		AccentColor(accentColor),
+		TextColor(textColor)
+	{
+	}
+
 	inline constexpr ColorStyleSpec::ColorStyleSpec(const ColorStyle &other) :
 		Color(other.Color),
 		BackgroundColor(other.BackgroundColor),
-		AccentColor(other.AccentColor)
+		AccentColor(other.AccentColor),
+		TextColor(other.TextColor)
 	{
 	}
 
@@ -67,7 +103,8 @@ namespace Unicorn::Xr::Styling
 			{
 				Aux::Graphics::Colors::Colora(Color),
 				Aux::Graphics::Colors::Colora(BackgroundColor),
-				Aux::Graphics::Colors::Colora(AccentColor)
+				Aux::Graphics::Colors::Colora(AccentColor),
+				Aux::Graphics::Colors::Colora(TextColor)
 			};
 	}
 
@@ -76,7 +113,8 @@ namespace Unicorn::Xr::Styling
 		return
 			(Color == ColoraSpec::Unspecified) and
 			(BackgroundColor == ColoraSpec::Unspecified) and
-			(AccentColor == ColoraSpec::Unspecified);
+			(AccentColor == ColoraSpec::Unspecified) and
+			(TextColor == ColoraSpec::Unspecified);
 	}
 
 	inline constexpr bool ColorStyleSpec::GetIsFullySpecified() const
@@ -84,7 +122,8 @@ namespace Unicorn::Xr::Styling
 		return
 			Color.GetIsFullySpecified() and
 			BackgroundColor.GetIsFullySpecified() and
-			AccentColor.GetIsFullySpecified();
+			AccentColor.GetIsFullySpecified() and
+			TextColor.GetIsFullySpecified();
 	}
 
 	inline constexpr ColorStyleSpec ColorStyleSpec::Cascade(const ColorStyleSpec &upper) const
@@ -94,7 +133,8 @@ namespace Unicorn::Xr::Styling
 			{
 				Color.Cascade(upper.Color),
 				BackgroundColor.Cascade(upper.BackgroundColor),
-				AccentColor.Cascade(upper.AccentColor)
+				AccentColor.Cascade(upper.AccentColor),
+				TextColor.Cascade(upper.TextColor)
 			};
 	}
 
@@ -105,7 +145,8 @@ namespace Unicorn::Xr::Styling
 			{
 				Color.Compute(parent, parent ? parent->get().Color : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt)),
 				BackgroundColor.Compute(parent, parent ? parent->get().BackgroundColor : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt)),
-				AccentColor.Compute(parent, parent ? parent->get().AccentColor : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt))
+				AccentColor.Compute(parent, parent ? parent->get().AccentColor : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt)),
+				TextColor.Compute(parent, parent ? parent->get().TextColor : std::optional<std::reference_wrapper<const Aux::Graphics::Colors::Colora>>(std::nullopt))
 			};
 	}
 }

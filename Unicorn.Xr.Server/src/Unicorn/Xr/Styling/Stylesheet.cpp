@@ -51,6 +51,7 @@ namespace
 	constexpr auto WebOrange		= Rgb<uint8_t>(0xFF, 0xA5, 0x00);
 	constexpr auto WebViolet		= Rgb<uint8_t>(0xEE, 0x82, 0xEE);
 	constexpr auto LightGray		= Rgb<uint8_t>(0xD3, 0xD3, 0xD3);
+	constexpr auto White			= Rgb<uint8_t>(0xFF, 0xFF, 0xFF);
 	constexpr auto WhiteSmoke		= Rgb<uint8_t>(0xF5, 0xF5, 0xF5);
 	constexpr auto JetBlack			= Rgb<uint8_t>(0x34, 0x34, 0x34);
 	
@@ -210,7 +211,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							ColoraSpec::Unspecified,	// Foreground Color
 							ColoraSpec::Unspecified,	// Background Color
-							ColoraSpec::Unspecified		// Accent Color
+							ColoraSpec::Unspecified,	// Accent Color
+							ColoraSpec::Unspecified		// Text Color
 						},
 						ModelStyleSpec
 						{
@@ -251,7 +253,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							Colora(FromRgb(WhiteSmoke)),	// Foreground Color
 							BackgroundColor,				// Background Color
-							Colora(FromRgb(DogerBlue))		// Accent Color
+							Colora(FromRgb(DogerBlue)),		// Accent Color
+							Colora(FromRgb(JetBlack))		// Text Color
 						},
 						TextStyleSpec
 						{
@@ -268,7 +271,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							Colora(FromRgb(WhiteSmoke)),	// Foreground Color
 							BackgroundColor,				// Background Color
-							Colora(FromRgb(DogerBlue))		// Accent Color
+							Colora(FromRgb(DogerBlue)),		// Accent Color
+							Colora(FromRgb(JetBlack))		// Text Color
 						},
 						TextStyleSpec
 						{
@@ -382,7 +386,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						ColorStyleSpec
 						{
-							Colora(FromRgb(JetBlack)),	// Foreground
+							//Colora(FromRgb(JetBlack)),	// Foreground
+							ColoraSpecReference::Text	// Foreground
 						}
 					}
 				)
@@ -523,30 +528,9 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						ColorStyleSpec
 						{
 							ColoraSpecReference::Accent,	// Foreground Color
-							ColoraSpecReference::Accent		// Background Color
-						}
-					}
-				)
-				// TODO: operator |
-				.AddBlock
-				(
-					StyleTag::Accent & StyleSelector::GetTypeSelector<Label>(),
-					StyleBlock
-					{
-						ColorStyleSpec
-						{
-							Colora(1.0, 1.0, 1.0, 1.0),	// Foreground Color
-						}
-					}
-				)
-				.AddBlock
-				(
-					StyleSelector(StyleTag::Accent).GetAsIndirectParentSelector() & StyleSelector::GetTypeSelector<Label>(),
-					StyleBlock
-					{
-						ColorStyleSpec
-						{
-							Colora(1.0, 1.0, 1.0, 1.0),	// Foreground Color
+							ColoraSpecReference::Accent,	// Background Color
+							ColoraSpec::Unspecified,		// Accent Material
+							Colora(FromRgb(White))			// Text Color
 						}
 					}
 				)

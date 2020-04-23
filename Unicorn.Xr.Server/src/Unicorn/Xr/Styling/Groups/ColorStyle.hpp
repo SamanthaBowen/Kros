@@ -11,6 +11,7 @@ namespace Unicorn::Xr::Styling
 		Aux::Graphics::Colors::Colora Color;			//!< The foreground color.
 		Aux::Graphics::Colors::Colora BackgroundColor;
 		Aux::Graphics::Colors::Colora AccentColor;
+		Aux::Graphics::Colors::Colora TextColor;
 
 		constexpr ColorStyle();
 
@@ -18,7 +19,8 @@ namespace Unicorn::Xr::Styling
 		(
 			Aux::Graphics::Colors::Colora color,
 			Aux::Graphics::Colors::Colora backgroundColor,
-			Aux::Graphics::Colors::Colora accentColor
+			Aux::Graphics::Colors::Colora accentColor,
+			Aux::Graphics::Colors::Colora textColor
 		);
 
 		bool operator ==(const ColorStyle &rhs) const;
@@ -30,7 +32,8 @@ namespace Unicorn::Xr::Styling
 	inline constexpr ColorStyle::ColorStyle() :
 		Color({ 0.5, 0.5, 0.5, 1.0 }),
 		BackgroundColor({ 0.5, 0.5, 0.5, 1.0 }),
-		AccentColor({ 0.5, 0.5, 0.5, 1.0 })
+		AccentColor({ 0.5, 0.5, 0.5, 1.0 }),
+		TextColor({ 0.0, 0.0, 0.0, 1.0 })
 	{
 	}
 
@@ -38,11 +41,13 @@ namespace Unicorn::Xr::Styling
 	(
 		Aux::Graphics::Colors::Colora color,
 		Aux::Graphics::Colors::Colora backgroundColor,
-		Aux::Graphics::Colors::Colora accentColor
+		Aux::Graphics::Colors::Colora accentColor,
+		Aux::Graphics::Colors::Colora textColor
 	) :
 		Color(color),
 		BackgroundColor(backgroundColor),
-		AccentColor(accentColor)
+		AccentColor(accentColor),
+		TextColor(textColor)
 	{
 	}
 
@@ -51,7 +56,8 @@ namespace Unicorn::Xr::Styling
 		return
 			Color == rhs.Color and
 			BackgroundColor == rhs.BackgroundColor and
-			AccentColor == rhs.AccentColor;
+			AccentColor == rhs.AccentColor and
+			TextColor == rhs.TextColor;
 	}
 
 	inline bool ColorStyle::operator !=(const ColorStyle &rhs) const
@@ -59,12 +65,13 @@ namespace Unicorn::Xr::Styling
 		return
 			Color != rhs.Color or
 			BackgroundColor != rhs.BackgroundColor or
-			AccentColor != rhs.AccentColor;
+			AccentColor != rhs.AccentColor or
+			TextColor != rhs.TextColor;
 	}
 
 	inline size_t ColorStyle::hash_code() const
 	{
-		return Utils::combined_hash(Color, BackgroundColor, AccentColor);
+		return Utils::combined_hash(Color, BackgroundColor, AccentColor, TextColor);
 	}
 }
 

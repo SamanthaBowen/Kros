@@ -10,31 +10,34 @@ namespace Unicorn::Xr::Widgets
 		public Widget
 	{
 		public:
-			WrapperWidget(const Utils::Text::utf8 &name, std::shared_ptr<W> innerWidget);
+			WrapperWidget(Utils::Text::utf8 name, std::shared_ptr<W> innerWidget);
 
 			template <typename... Args>
-			WrapperWidget(const Utils::Text::utf8 &name, Args... innerWidgetArgs);
+			WrapperWidget(Utils::Text::utf8 name, Args... innerWidgetArgs);
 
 			virtual ~WrapperWidget() = default;
 		protected:
 			std::shared_ptr<W> mInnerWidget;
+			boost::signals2::scoped_connection mInnerWidgetSizeContraintsChangedConnection;
 
 			virtual void HandleSizeChanged(const boost::qvm::vec<Geometry::Length, 3> &oldSize, const boost::qvm::vec<Geometry::Length, 3> &newSize) override;
 	};
 
 	template <typename W>
-	WrapperWidget<W>::WrapperWidget(const Utils::Text::utf8 &name, std::shared_ptr<W> innerWidget) :
-		Widget(name),
+	WrapperWidget<W>::WrapperWidget(Utils::Text::utf8 name, std::shared_ptr<W> innerWidget) :
+		Widget(std::move(name)),
 		mInnerWidget(Widget::AddChild(innerWidget))
 	{
+		mInnerWidgetSizeContraintsChangedConnection =
+			mInnerWidget->AddSizeConstraintsChangedHandler([this](auto &&o, auto &&n) { Widget::SetSizeConstraints(n); });
+
 		Widget::SetSizeConstraints(mInnerWidget->GetSizeConstraints());
-		mInnerWidget->AddSizeConstraintsChangedHandler([this](auto &&o, auto &&n) { Widget::SetSizeConstraints(n); });
 	}
 
 	template <typename W>
 	template <typename... Args>
-	WrapperWidget<W>::WrapperWidget(const Utils::Text::utf8 &name, Args... innerWidgetArgs) :
-		WrapperWidget(name, std::make_shared<W>(std::forward<Args>(innerWidgetArgs)...))
+	WrapperWidget<W>::WrapperWidget(Utils::Text::utf8 name, Args... innerWidgetArgs) :
+		WrapperWidget(std::move(name), std::make_shared<W>(std::forward<Args>(innerWidgetArgs)...))
 	{
 	}
 

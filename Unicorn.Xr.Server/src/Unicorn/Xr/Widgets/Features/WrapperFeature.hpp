@@ -21,6 +21,7 @@ namespace Unicorn::Xr::Widgets::Features
 			virtual ~WrapperFeature() = default;
 		protected:
 			std::unique_ptr<W> mInnerWidget;
+			boost::signals2::scoped_connection mInnerWidgetSizeContraintsChangedConnection;
 
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 	};
@@ -30,8 +31,10 @@ namespace Unicorn::Xr::Widgets::Features
 		Feature<T>(std::move(name), std::move(source)),
 		mInnerWidget(Feature<T>::AddChildUnowned(std::move(innerWidget)))
 	{
+		mInnerWidgetSizeContraintsChangedConnection =
+			mInnerWidget->AddSizeConstraintsChangedHandler([this](auto &&o, auto &&n) { Feature<T>::SetSizeConstraints(n); });
+
 		Feature<T>::SetSizeConstraints(mInnerWidget->GetSizeConstraints());
-		mInnerWidget->AddSizeConstraintsChangedHandler([this](auto &&o, auto &&n) { Feature<T>::SetSizeConstraints(n); });
 	}
 
 	template <typename T, typename W>

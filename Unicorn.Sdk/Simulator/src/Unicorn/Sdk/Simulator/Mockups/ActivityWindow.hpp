@@ -8,6 +8,7 @@
 #include <Unicorn/Xr/Widgets/Features/ToggleButton.hpp>
 #include <Unicorn/Xr/Widgets/Features/ProcedureButton.hpp>
 
+#include "ActivityActionBar.hpp"
 #include "ActivityHistoryBar.hpp"
 #include "ActivityIntentBar.hpp"
 #include "Window.hpp"
@@ -68,6 +69,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleNavigationRow;
 			std::unique_ptr<ActivityHistoryBar> mHistoryBar;
 			std::unique_ptr<ActivityIntentBar> mIntentBar;
+			std::unique_ptr<ActivityActionBar> mActionBar;
 
 			boost::signals2::signal<void (bool oldIsHidden, bool newIsHidden)> mIsHiddenChanged;
 			boost::signals2::signal<void (const Utils::Text::utf8 &oldTitle, const Utils::Text::utf8 &newTitle)> mTitleChanged;
@@ -85,6 +87,8 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			void SetTitle(Utils::Text::utf8 title);
 			void SetAccentColor(Aux::Graphics::Colors::Color accentColor);
+
+			void SetActionBarIsVisible(bool actionBarIsVisible);
 
 			void SetActivityImpl(std::unique_ptr<Activity> activity);
 			void RequestActivityImpl(ActivityIntent intent);

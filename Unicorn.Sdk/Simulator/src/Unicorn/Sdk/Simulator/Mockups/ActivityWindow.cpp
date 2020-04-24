@@ -17,6 +17,7 @@ using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Styling;
+using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -113,14 +114,17 @@ ActivityWindow::ActivityWindow(Station *station) :
 		}
 	);
 
+	mActionBar = make_unique<ActivityActionBar>();
+
 	mTitleNavigationRow->AddWidget(mHistoryBar.get());
 	mTitleNavigationRow->AddWidget(mIntentBar.get());
-	
+
 	mTitleContainer->AddWidget(mTitleMainRow.get());
 	mTitleContainer->AddWidget(mTitleNavigationRow.get());
 	GetTitleSection()->SetInnerWidget(mTitleContainer.get());
 
 	SetActivity(nullptr);
+	SetActionBarIsVisible(false);
 }
 
 ActivityWindow::ActivityWindow(Station *station, unique_ptr<Activity> activity) :
@@ -179,6 +183,14 @@ void ActivityWindow::SetAccentColor(Color accentColor)
 
 	Window::SetAccentColor(mColor);
 	mColorChanged(oldColor, accentColor);
+}
+
+void ActivityWindow::SetActionBarIsVisible(bool actionBarIsVisible)
+{
+	if (actionBarIsVisible)
+		mTitleContainer->AddWidget(mActionBar.get());
+	else
+		mTitleContainer->RemoveWidget(mActionBar.get());
 }
 
 void ActivityWindow::SetActivityImpl(unique_ptr<Activity> activity)

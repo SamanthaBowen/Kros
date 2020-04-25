@@ -17,9 +17,6 @@
 #include "Geometry/Box.hpp"
 #include "Geometry/SpaceOrigin.hpp"
 
-#include "Styling/Style.hpp"
-#include "Styling/Stylesheet.hpp"
-
 namespace Ogre
 {
 	class SceneManager;
@@ -77,7 +74,9 @@ namespace Unicorn::Xr
 	
 	namespace Styling
 	{
+		class Style;
 		class StyleSpec;
+		class Stylesheet;
 	}
 
 	namespace Widgets
@@ -405,6 +404,7 @@ namespace Unicorn::Xr
 			virtual void UpdateEffectiveStyle();
 
 			void OnRootChanged(Root *oldRoot, Root *newRoot);
+			virtual void HandleRootChanged(Root *oldRoot, Root *newRoot) {}
 			std::shared_ptr<boost::signals2::signal<void (const Pose &, const Pose &)>> GetAbsolutePoseChangedEvent();
 
 			virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);
@@ -525,5 +525,9 @@ namespace Unicorn::Xr
 		return RemoveChild(child.get());
 	}
 }
+
+#include "Root.hpp"
+#include "Styling/Style.hpp"
+#include "Styling/Stylesheet.hpp"
 
 #endif

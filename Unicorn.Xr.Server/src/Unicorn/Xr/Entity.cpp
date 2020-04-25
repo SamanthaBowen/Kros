@@ -216,6 +216,7 @@ void Entity::OnParentChanged(Entity *oldParent, Entity *newParent)
 
 void Entity::OnRootChanged(Root *oldRoot, Root *newRoot)
 {
+	HandleRootChanged(oldRoot, newRoot);
 	mRootChanged(oldRoot, newRoot);
 }
 

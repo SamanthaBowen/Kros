@@ -80,7 +80,6 @@ ToggleButton::ToggleButton(utf8 name, shared_ptr<Source<bool>> source) :
 	(
 		[this](auto o, auto n)
 		{
-			mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
 			UpdateMaxTravel();
 		}
 	);
@@ -89,12 +88,10 @@ ToggleButton::ToggleButton(utf8 name, shared_ptr<Source<bool>> source) :
 	(
 		[this](auto o, auto n)
 		{
-			mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
 			UpdateMaxTravel();
 		}
 	);
 
-	mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
 	UpdateMaxTravel();
 
 	mStylePressedSwitch.Set(false);
@@ -183,6 +180,8 @@ void ToggleButton::HandleValueChanged(const optional<bool> &oldValue, const opti
 
 void ToggleButton::UpdateMaxTravel()
 {
+	mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
+
 	if (auto valueOpt = TryGetValue())
 	{
 		if (*valueOpt)

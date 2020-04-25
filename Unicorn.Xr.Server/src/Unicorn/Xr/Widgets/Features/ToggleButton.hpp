@@ -30,8 +30,15 @@ namespace Unicorn::Xr::Widgets::Features
 			// TODO: GetSource, SetSource, and ResetSource UntoggledMaxTravel and ToggledMaxTravel
 			Geometry::Length GetUntoggledMaxTravel() const;
 			void SetUntoggledMaxTravel(Geometry::Length untoggledMaxTravel);
+
+			template <typename Handler>
+			boost::signals2::connection AddUntoggledMaxTravelChangedHandler(Handler &&handler);
+
 			Geometry::Length GetToggledMaxTravel() const;
 			void SetToggledMaxTravel(Geometry::Length toggledMaxTravel);
+
+			template <typename Handler>
+			boost::signals2::connection AddToggledMaxTravelChangedHandler(Handler &&handler);
 		protected:
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
@@ -55,6 +62,18 @@ namespace Unicorn::Xr::Widgets::Features
 			Geometry::Length GetMaxMaxTravel() const;
 			void UpdateMaxTravel();
 	};
+
+	template <typename Handler>
+	inline boost::signals2::connection ToggleButton::AddUntoggledMaxTravelChangedHandler(Handler &&handler)
+	{
+		return mUntoggledMaxTravelSource.AddValueChangedHandler(std::forward<Handler>(handler));
+	}
+
+	template <typename Handler>
+	inline boost::signals2::connection ToggleButton::AddToggledMaxTravelChangedHandler(Handler &&handler)
+	{
+		return mToggledMaxTravelSource.AddValueChangedHandler(std::forward<Handler>(handler));
+	}
 }
 
 #endif

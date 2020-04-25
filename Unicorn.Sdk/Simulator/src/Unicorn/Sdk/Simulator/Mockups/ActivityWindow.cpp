@@ -124,7 +124,7 @@ ActivityWindow::ActivityWindow(Station *station) :
 	GetTitleSection()->SetInnerWidget(mTitleContainer.get());
 
 	SetActivity(nullptr);
-	SetActionBarIsVisible(false);
+	SetActionBarIsVisible(true);
 }
 
 ActivityWindow::ActivityWindow(Station *station, unique_ptr<Activity> activity) :

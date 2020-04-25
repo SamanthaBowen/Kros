@@ -5,6 +5,7 @@
 
 #include "Unicorn/Xr/Root.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
+#include "Unicorn/Xr/Widgets/Popup.hpp"
 #include "Unicorn/Xr/Widgets/Section.hpp"
 #include "Unicorn/Xr/Widgets/SliderHandle.hpp"
 #include "Unicorn/Xr/Widgets/SliderFilling.hpp"
@@ -278,6 +279,20 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							1.75*cm	// Font Size
 						},
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<Popup>(),
+					StyleBlock
+					{
+						BoxingStyleSpec
+						{
+							BoxThicknessSpec::Unspecified,
+							Styling::BoxThickness(0*cm),
+							MaterialSpec::Unspecified,
+							true
+						}
 					}
 				)
 				.AddBlock

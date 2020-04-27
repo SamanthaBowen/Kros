@@ -23,6 +23,12 @@ namespace Unicorn::Xr::Widgets
 			void SetPopupWidget(Widget *popupWidget);
 			void SetPopupWidget(std::unique_ptr<Widget> popupWidget);
 
+			bool GetIsToggled() const;
+			void SetIsToggled(bool isToggled);
+
+			template <typename Handler>
+			boost::signals2::connection AddIsToggledChangedHandler(Handler &&handler);
+
 			template <typename Handler>
 			boost::signals2::connection AddUntoggledMaxTravelChangedHandler(Handler &&handler);
 
@@ -35,11 +41,32 @@ namespace Unicorn::Xr::Widgets
 		private:
 			boost::signals2::scoped_connection mIsToggledChangedConnection;
 
-			bool GetIsToggled() const;
-
 			virtual void HandleRootChanged(Root *oldRoot, Root *newRoot) override;
 			void HandleIsToggledChanged(std::optional<bool> newIsToggled);
 	};
+
+	inline bool PopupButton::GetIsToggled() const
+	{
+		return mInnerWidget->GetValue();
+	}
+
+	inline void PopupButton::SetIsToggled(bool isToggled)
+	{
+		mInnerWidget->SetValue(isToggled);
+	}
+
+	template <typename Handler>
+	inline boost::signals2::connection PopupButton::AddIsToggledChangedHandler(Handler &&handler)
+	{
+		return
+			mInnerWidget->AddValueChangedHandler
+			(
+				[handler { std::forward<Handler>(handler) }](const auto o, const auto n)
+				{
+					handler(o.value_or(false), n.value_or(false));
+				}
+			);
+	}
 
 	template <typename Handler>
 	inline boost::signals2::connection PopupButton::AddUntoggledMaxTravelChangedHandler(Handler &&handler)

@@ -1,6 +1,7 @@
 #ifndef Unicorn_Xr_Styling_Groups_ButtonStyle_hpp
 #define Unicorn_Xr_Styling_Groups_ButtonStyle_hpp
 
+#include <boost/qvm/vec.hpp>
 #include <Unicorn/Utils/Hash/hash.hpp>
 
 #include "../Material.hpp"
@@ -11,10 +12,18 @@ namespace Unicorn::Xr::Styling
 
 	struct ButtonStyle
 	{
+		Geometry::Length SlotDepth;
+		boost::qvm::vec<Geometry::Length, 2> SlotPadding;
 		Utils::poly_any<class Material> SlotMaterial;
 
 		ButtonStyle();
-		ButtonStyle(Utils::poly_any<class Material> slotMaterial);
+
+		ButtonStyle
+		(
+			Geometry::Length slotDepth,
+			boost::qvm::vec<Geometry::Length, 2> slotPadding,
+			Utils::poly_any<class Material> slotMaterial
+		);
 
 		bool operator ==(const ButtonStyle &rhs) const;
 		bool operator !=(const ButtonStyle &rhs) const;
@@ -23,14 +32,20 @@ namespace Unicorn::Xr::Styling
 	};
 
 	inline ButtonStyle::ButtonStyle() :
+		SlotDepth(0.01*boost::units::si::meters),
+		SlotPadding({ 0.00125*boost::units::si::meters, 0.00125*boost::units::si::meters }),
 		SlotMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
 	{
 	}
 
 	inline ButtonStyle::ButtonStyle
 	(
+		Geometry::Length slotDepth,
+		boost::qvm::vec<Geometry::Length, 2> slotPadding,
 		Utils::poly_any<class Material> slotMaterial
 	) :
+		SlotDepth(slotDepth),
+		SlotPadding(slotPadding),
 		SlotMaterial(std::move(slotMaterial))
 	{
 	}
@@ -38,18 +53,24 @@ namespace Unicorn::Xr::Styling
 	inline bool ButtonStyle::operator ==(const ButtonStyle &rhs) const
 	{
 		return
-			SlotMaterial == rhs.SlotMaterial;
+			(SlotDepth == rhs.SlotDepth) and
+			(X(SlotPadding) == X(rhs.SlotPadding)) and
+			(Y(SlotPadding) == Y(rhs.SlotPadding)) and
+			(SlotMaterial == rhs.SlotMaterial);
 	}
 
 	inline bool ButtonStyle::operator !=(const ButtonStyle &rhs) const
 	{
 		return
-			SlotMaterial != rhs.SlotMaterial;
+			(SlotDepth != rhs.SlotDepth) or
+			(X(SlotPadding) != X(rhs.SlotPadding)) or
+			(Y(SlotPadding) != Y(rhs.SlotPadding)) or
+			(SlotMaterial != rhs.SlotMaterial);
 	}
 
 	inline size_t ButtonStyle::hash_code() const
 	{
-		return Utils::combined_hash(SlotMaterial);
+		return Utils::combined_hash(X(SlotPadding).value(), Y(SlotPadding).value(), SlotMaterial);
 	}
 }
 

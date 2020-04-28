@@ -66,8 +66,8 @@ namespace Unicorn::Xr
 
 				Geometry::Length GetButtonMinimumThickness() const;
 				Geometry::Length GetButtonBlockDepth() const;
-				Geometry::Length GetButtonSlotDepth() const;
-				Geometry::Length GetButtonSlotInnerPadding() const;
+				//Geometry::Length GetButtonSlotDepth() const;
+				//Geometry::Length GetButtonSlotInnerPadding() const;
 				Geometry::Length GetButtonMaxTravel() const;
 				Geometry::Length GetButtonToggledMaxTravel() const;
 

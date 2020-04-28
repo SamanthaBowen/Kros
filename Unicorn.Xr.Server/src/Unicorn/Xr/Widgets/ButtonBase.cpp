@@ -144,11 +144,12 @@ void ButtonBase::HandleEffectiveStyleChanged(const Style &oldStyle, const Style 
 			newStyle.Model
 		}
 	);
-	
+
+	UpdateParts(true);
 	UpdateSizeConstraints();
-	
+
 	const auto slotMaterial = newStyle.Buttons.SlotMaterial;
-	
+
 	mPlaneTop->SetMaterial(slotMaterial);
 	mPlaneLeft->SetMaterial(slotMaterial);
 	mPlaneRight->SetMaterial(slotMaterial);
@@ -228,11 +229,12 @@ void ButtonBase::UpdateParts(bool cancelPush)
 		mBlock->CancelAllGestures();
 
 	auto &&theme = *GetTheme();
-	const auto innerPadding2 = 2 * theme.GetButtonSlotInnerPadding();
+	const auto &style = GetEffectiveStyle();
+	const auto slotPadding2 = 2 * style.Buttons.SlotPadding;
 
 	const auto &size = GetSize();
-	const vec<Length, 3> slotSize = { X(size), Y(size), theme.GetButtonSlotDepth() };
-	const vec<Length, 3> blockSize = { X(slotSize) - innerPadding2, Y(slotSize) - innerPadding2, theme.GetButtonBlockDepth() };
+	const vec<Length, 3> slotSize = { X(size), Y(size), style.Buttons.SlotDepth };
+	const vec<Length, 3> blockSize = { X(slotSize) - X(slotPadding2), Y(slotSize) - Y(slotPadding2), theme.GetButtonBlockDepth() };
 	const auto &slotSizeHalf = slotSize/2;
 
 	auto slotZ = -Z(size)/2 + Z(slotSizeHalf);
@@ -279,9 +281,10 @@ void ButtonBase::UpdateSizeConstraints()
 		numeric_limits<double>::infinity() * si::meters;
 
 	auto &&theme = GetTheme();
+	const auto &style = GetEffectiveStyle();
 	auto preferredDepth = theme->GetButtonBlockDepth() + mMaxMaxTravel;
 	const auto preferredThickness = theme->GetButtonMinimumThickness();
-	const auto buttonSlotPadding = theme->GetButtonSlotInnerPadding();
+	const auto slotPadding2 = 2 * style.Buttons.SlotPadding;
 
 	SizeConstraints sizeConstraints;
 
@@ -292,24 +295,27 @@ void ButtonBase::UpdateSizeConstraints()
 		const auto faceWidgetContainerPrfSize = mFaceWidgetContainer->GetPreferredSize();
 
 		preferredDepth += Z(faceWidgetContainerPrfSize);
+		preferredDepth = max(style.Buttons.SlotDepth, preferredDepth);
 
 		sizeConstraints.Minimum =
 			{
-				X(faceWidgetContainerMinSize) + buttonSlotPadding,
-				Y(faceWidgetContainerMinSize) + buttonSlotPadding,
+				X(faceWidgetContainerMinSize) + X(slotPadding2),
+				Y(faceWidgetContainerMinSize) + Y(slotPadding2),
 				preferredDepth
 			};
 		sizeConstraints.Maximum = { infLength, infLength, preferredDepth };
 		sizeConstraints.Preferred =
 			{
-				max(X(faceWidgetContainerPrfSize) + buttonSlotPadding, preferredThickness),
-				max(Y(faceWidgetContainerPrfSize) + buttonSlotPadding, preferredThickness),
+				max(X(faceWidgetContainerPrfSize) + X(slotPadding2), preferredThickness),
+				max(Y(faceWidgetContainerPrfSize) + Y(slotPadding2), preferredThickness),
 				preferredDepth
 			};
 	}
 	else
 	{
-		sizeConstraints.Minimum = { buttonSlotPadding, buttonSlotPadding, preferredDepth };
+		preferredDepth = max(style.Buttons.SlotDepth, preferredDepth);
+
+		sizeConstraints.Minimum = { X(slotPadding2), Y(slotPadding2), preferredDepth };
 		sizeConstraints.Maximum = { infLength, infLength, preferredDepth };
 
 		sizeConstraints.Preferred =

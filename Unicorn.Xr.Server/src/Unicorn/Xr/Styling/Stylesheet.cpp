@@ -240,6 +240,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						},
 						ButtonStyleSpec
 						{
+							1.0*cm,									// Slot Depth
+							{ 0.125*cm, 0.125*cm },					// Slot Padding
 							//BackgroundTranslucentPhongMaterial	// Slot Material
 							HighlightedBackgroundPhongMaterial		// Slot Material
 						}

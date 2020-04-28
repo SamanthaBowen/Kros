@@ -1,3 +1,5 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include "ActivityWindowStub.hpp"
 
 #include <Unicorn/Aux/Graphics/Colors/Hsv.hpp>
@@ -12,6 +14,7 @@
 #include "Station.hpp"
 
 using namespace std;
+using namespace std::placeholders;
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Graphics::Colors;
 

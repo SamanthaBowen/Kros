@@ -1,3 +1,5 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include "GeolocationStatus.hpp"
 
 #include <Unicorn/Xr/Sources/AdapterSource.hpp>
@@ -6,6 +8,7 @@
 #include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
+using namespace std::placeholders;
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Geolocation;
 

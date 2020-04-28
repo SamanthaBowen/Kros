@@ -1,3 +1,5 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include "Entity.hpp"
 
 #include <limits>
@@ -17,6 +19,7 @@
 #include "Gestures/Gesture.hpp"
 
 using namespace std;
+using namespace std::placeholders;
 
 using namespace boost::qvm;
 using namespace boost::signals2;

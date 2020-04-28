@@ -1,3 +1,5 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include "GeolocationSign.hpp"
 
 #include <string>
@@ -6,6 +8,7 @@
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
 
 using namespace std;
+using namespace std::placeholders;
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Geolocation;
 

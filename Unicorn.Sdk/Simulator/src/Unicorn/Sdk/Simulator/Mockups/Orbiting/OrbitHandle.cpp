@@ -1,3 +1,5 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include "OrbitHandle.hpp"
 
 #include <Unicorn/Utils/Math/Constants.hpp>
@@ -9,9 +11,12 @@
 #include "OrbitTrack.hpp"
 
 using namespace std;
+using namespace std::placeholders;
+
 using namespace boost::qvm;
 using namespace boost::units;
 using namespace boost::units::si;
+
 using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail::Parts;

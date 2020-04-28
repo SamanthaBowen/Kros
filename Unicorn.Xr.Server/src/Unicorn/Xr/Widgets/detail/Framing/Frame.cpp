@@ -1,3 +1,5 @@
+#define BOOST_BIND_NO_PLACEHOLDERS
+
 #include "Frame.hpp"
 
 #include <cmath>
@@ -9,6 +11,7 @@
 #include "Face.hpp"
 
 using namespace std;
+using namespace std::placeholders;
 using namespace boost::qvm;
 
 using namespace Unicorn::Xr::Geometry;

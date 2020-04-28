@@ -1,4 +1,4 @@
-#define BOOST_NO_BIND
+#define BOOST_BIND_NO_PLACEHOLDERS
 
 #include "PoseSign.hpp"
 
@@ -8,6 +8,7 @@
 #include "Unicorn/Xr/Sources/PropertySource.hpp"
 
 using namespace std;
+using namespace std::placeholders;
 
 using namespace Unicorn::Utils::Text;
 

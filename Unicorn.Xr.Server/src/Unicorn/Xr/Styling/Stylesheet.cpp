@@ -106,17 +106,6 @@ namespace
 	constexpr double TranslucentAlpha = 0.25;
 	constexpr auto BackgroundTranslucentColorRef =	ColoraSpecReferenceComputation(ColoraSpecReference::Background, 1.0, TranslucentAlpha);
 	constexpr auto AccentTranslucentColorRef =		ColoraSpecReferenceComputation(ColoraSpecReference::Accent, 1.0, TranslucentAlpha);
-	constexpr auto BackgroundColor =		Colora { FromRgb(LightGray),	1.0 };
-	
-	constexpr auto FramePhongMaterial =
-		PhongMaterialSpec
-		(
-			Colora(0, 0, 0, 1),					// Emmissive Color
-			Multiply(BackgroundColor, 0.75),	// Ambient Color
-			Multiply(BackgroundColor, 0.25),	// Diffuse Color
-			Colora(1, 1, 1, 1),					// Specular Color
-			64.0								// Specular Shininess
-		);
 	
 	constexpr auto BackgroundPhongMaterial =
 		PhongMaterialSpec
@@ -240,6 +229,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						},
 						ButtonStyleSpec
 						{
+							0.75 * ButtonLengthSpec::SlotDepth,		// Block Depth
 							1.0*cm,									// Slot Depth
 							{ 0.125*cm, 0.125*cm },					// Slot Padding
 							//BackgroundTranslucentPhongMaterial	// Slot Material
@@ -255,7 +245,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						ColorStyleSpec
 						{
 							Colora(FromRgb(WhiteSmoke)),	// Foreground Color
-							BackgroundColor,				// Background Color
+							Colora(FromRgb(LightGray)),		// Background Color
 							Colora(FromRgb(DogerBlue)),		// Accent Color
 							Colora(FromRgb(JetBlack))		// Text Color
 						},
@@ -273,7 +263,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						ColorStyleSpec
 						{
 							Colora(FromRgb(WhiteSmoke)),	// Foreground Color
-							BackgroundColor,				// Background Color
+							Colora(FromRgb(LightGray)),		// Background Color
 							Colora(FromRgb(DogerBlue)),		// Accent Color
 							Colora(FromRgb(JetBlack))		// Text Color
 						},

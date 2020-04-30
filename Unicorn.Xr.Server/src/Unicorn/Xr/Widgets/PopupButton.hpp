@@ -30,12 +30,12 @@ namespace Unicorn::Xr::Widgets
 			boost::signals2::connection AddIsToggledChangedHandler(Handler &&handler);
 
 			template <typename Handler>
-			boost::signals2::connection AddUntoggledMaxTravelChangedHandler(Handler &&handler);
+			boost::signals2::connection AddUntoggledTravelChangedHandler(Handler &&handler);
 
-			Geometry::Length GetToggledMaxTravel() const;
+			Geometry::Length GetToggledTravel() const;
 
 			template <typename Handler>
-			boost::signals2::connection AddToggledMaxTravelChangedHandler(Handler &&handler);
+			boost::signals2::connection AddToggledTravelChangedHandler(Handler &&handler);
 		protected:
 			std::unique_ptr<Popup> mPopup;
 		private:
@@ -69,15 +69,15 @@ namespace Unicorn::Xr::Widgets
 	}
 
 	template <typename Handler>
-	inline boost::signals2::connection PopupButton::AddUntoggledMaxTravelChangedHandler(Handler &&handler)
+	inline boost::signals2::connection PopupButton::AddUntoggledTravelChangedHandler(Handler &&handler)
 	{
-		return mInnerWidget->AddValueChangedHandler(std::forward<Handler>(handler));
+		return mInnerWidget->AddUntoggledTravelChangedHandler(std::forward<Handler>(handler));
 	}
 
 	template <typename Handler>
-	inline boost::signals2::connection PopupButton::AddToggledMaxTravelChangedHandler(Handler &&handler)
+	inline boost::signals2::connection PopupButton::AddToggledTravelChangedHandler(Handler &&handler)
 	{
-		return mInnerWidget->AddValueChangedHandler(std::forward<Handler>(handler));
+		return mInnerWidget->AddToggledTravelChangedHandler(std::forward<Handler>(handler));
 	}
 }
 

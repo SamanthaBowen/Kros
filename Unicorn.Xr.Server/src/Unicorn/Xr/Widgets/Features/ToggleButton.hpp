@@ -27,26 +27,26 @@ namespace Unicorn::Xr::Widgets::Features
 			void SetFaceWidget(Widget *faceWidget);
 			void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
 
-			// TODO: GetSource, SetSource, and ResetSource UntoggledMaxTravel and ToggledMaxTravel
-			Geometry::Length GetUntoggledMaxTravel() const;
-			void SetUntoggledMaxTravel(Geometry::Length untoggledMaxTravel);
+			// TODO: GetSource, SetSource, and ResetSource UntoggledTravel and ToggledTravel
+			Geometry::Length GetUntoggledTravel() const;
+			void SetUntoggledTravel(Geometry::Length untoggledTravel);
 
 			template <typename Handler>
-			boost::signals2::connection AddUntoggledMaxTravelChangedHandler(Handler &&handler);
+			boost::signals2::connection AddUntoggledTravelChangedHandler(Handler &&handler);
 
-			Geometry::Length GetToggledMaxTravel() const;
-			void SetToggledMaxTravel(Geometry::Length toggledMaxTravel);
+			Geometry::Length GetToggledTravel() const;
+			void SetToggledTravel(Geometry::Length toggledTravel);
 
 			template <typename Handler>
-			boost::signals2::connection AddToggledMaxTravelChangedHandler(Handler &&handler);
+			boost::signals2::connection AddToggledTravelChangedHandler(Handler &&handler);
 		protected:
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
 			std::shared_ptr<Sources::Source<Geometry::Length>>
-			CreateDefaultUntoggledMaxTravelSource();
+			CreateDefaultUntoggledTravelSource();
 
 			std::shared_ptr<Sources::Source<Geometry::Length>>
-			CreateDefaultToggledMaxTravelSource();
+			CreateDefaultToggledTravelSource();
 
 			Styling::StylePseudoTagSwitch<1> mStylePressedSwitch;
 			Styling::StylePseudoTagSwitch<2> mStyleToggledSwitch;
@@ -54,25 +54,25 @@ namespace Unicorn::Xr::Widgets::Features
 			boost::signals2::scoped_connection mPressedConnection;
 			boost::signals2::scoped_connection mReleasedConnection;
 
-			Sources::WrapperSource<Geometry::Length> mUntoggledMaxTravelSource;
-			Sources::WrapperSource<Geometry::Length> mToggledMaxTravelSource;
+			Sources::WrapperSource<Geometry::Length> mUntoggledTravelSource;
+			Sources::WrapperSource<Geometry::Length> mToggledTravelSource;
 
 			virtual void HandleValueChanged(const std::optional<bool> &oldValue, const std::optional<bool> &newValue) override;
 
 			Geometry::Length GetMaxMaxTravel() const;
-			void UpdateMaxTravel();
+			void UpdateTravel();
 	};
 
 	template <typename Handler>
-	inline boost::signals2::connection ToggleButton::AddUntoggledMaxTravelChangedHandler(Handler &&handler)
+	inline boost::signals2::connection ToggleButton::AddUntoggledTravelChangedHandler(Handler &&handler)
 	{
-		return mUntoggledMaxTravelSource.AddValueChangedHandler(std::forward<Handler>(handler));
+		return mUntoggledTravelSource.AddValueChangedHandler(std::forward<Handler>(handler));
 	}
 
 	template <typename Handler>
-	inline boost::signals2::connection ToggleButton::AddToggledMaxTravelChangedHandler(Handler &&handler)
+	inline boost::signals2::connection ToggleButton::AddToggledTravelChangedHandler(Handler &&handler)
 	{
-		return mToggledMaxTravelSource.AddValueChangedHandler(std::forward<Handler>(handler));
+		return mToggledTravelSource.AddValueChangedHandler(std::forward<Handler>(handler));
 	}
 }
 

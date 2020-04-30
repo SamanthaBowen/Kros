@@ -33,8 +33,6 @@ namespace Unicorn::Xr::Widgets::Features
 			Widget *GetFaceWidget() const;
 			void SetFaceWidget(Widget *faceWidget);
 			void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
-
-			// TODO: MaxTravelSource
 		protected:
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:

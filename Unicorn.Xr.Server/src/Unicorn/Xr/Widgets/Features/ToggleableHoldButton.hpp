@@ -29,19 +29,18 @@ namespace Unicorn::Xr::Widgets::Features
 			std::shared_ptr<Sources::Source<bool>> GetIsToggledSource();
 			void SetIsToggledSource(std::shared_ptr<Sources::Source<bool>> source);
 
-			// TODO: GetSource, SetSource, and ResetSource UntoggledMaxTravel and ToggledMaxTravel
-			Geometry::Length GetUntoggledMaxTravel() const;
-			void SetUntoggledMaxTravel(Geometry::Length untoggledMaxTravel);
-			Geometry::Length GetToggledMaxTravel() const;
-			void SetToggledMaxTravel(Geometry::Length toggledMaxTravel);
+			Geometry::Length GetUntoggledTravel() const;
+			void SetUntoggledTravel(Geometry::Length untoggledTravel);
+			Geometry::Length GetToggledTravel() const;
+			void SetToggledTravel(Geometry::Length toggledTravel);
 		protected:
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
 			std::shared_ptr<Sources::Source<Geometry::Length>>
-			CreateDefaultUntoggledMaxTravelSource();
+			CreateDefaultUntoggledTravelSource();
 
 			std::shared_ptr<Sources::Source<Geometry::Length>>
-			CreateDefaultToggledMaxTravelSource();
+			CreateDefaultToggledTravelSource();
 
 			Styling::StylePseudoTagSwitch<1> mStylePressedSwitch;
 			Styling::StylePseudoTagSwitch<2> mStyleToggledSwitch;
@@ -50,13 +49,13 @@ namespace Unicorn::Xr::Widgets::Features
 			boost::signals2::scoped_connection mReleasedConnection;
 
 			Sources::WrapperSource<bool> mIsToggledSource;
-			Sources::WrapperSource<Geometry::Length> mUntoggledMaxTravelSource;
-			Sources::WrapperSource<Geometry::Length> mToggledMaxTravelSource;
+			Sources::WrapperSource<Geometry::Length> mUntoggledTravelSource;
+			Sources::WrapperSource<Geometry::Length> mToggledTravelSource;
 
 			void HandleIsToggledChanged(std::optional<bool> oldValue, std::optional<bool> newValue);
 
 			Geometry::Length GetMaxMaxTravel() const;
-			void UpdateMaxTravel();
+			void UpdateTravel();
 	};
 }
 

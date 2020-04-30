@@ -15,7 +15,7 @@ using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
-shared_ptr<Source<Length>> ToggleableHoldButton::CreateDefaultUntoggledMaxTravelSource()
+shared_ptr<Source<Length>> ToggleableHoldButton::CreateDefaultUntoggledTravelSource()
 {
 	return
 		make_shared<ThemeDefaultSource<Length>>
@@ -25,7 +25,7 @@ shared_ptr<Source<Length>> ToggleableHoldButton::CreateDefaultUntoggledMaxTravel
 		);
 }
 
-shared_ptr<Source<Length>> ToggleableHoldButton::CreateDefaultToggledMaxTravelSource()
+shared_ptr<Source<Length>> ToggleableHoldButton::CreateDefaultToggledTravelSource()
 {
 	return
 		make_shared<ThemeDefaultSource<Length>>
@@ -50,8 +50,8 @@ ToggleableHoldButton::ToggleableHoldButton(utf8 name, shared_ptr<Source<bool>> s
 	mStylePressedSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Pressed)),
 	mStyleToggledSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Untoggled, StylePseudoTag::Toggled)),
 	mIsToggledSource(make_shared<StorageSource<bool>>(false)),
-	mUntoggledMaxTravelSource(CreateDefaultUntoggledMaxTravelSource()),
-	mToggledMaxTravelSource(CreateDefaultToggledMaxTravelSource())
+	mUntoggledTravelSource(CreateDefaultUntoggledTravelSource()),
+	mToggledTravelSource(CreateDefaultToggledTravelSource())
 {
 	SetValue(false);
 
@@ -83,26 +83,26 @@ ToggleableHoldButton::ToggleableHoldButton(utf8 name, shared_ptr<Source<bool>> s
 		}
 	);
 
-	mUntoggledMaxTravelSource.AddValueChangedHandler
+	mUntoggledTravelSource.AddValueChangedHandler
 	(
 		[this](auto o, auto n)
 		{
 			mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
-			UpdateMaxTravel();
+			UpdateTravel();
 		}
 	);
 
-	mToggledMaxTravelSource.AddValueChangedHandler
+	mToggledTravelSource.AddValueChangedHandler
 	(
 		[this](auto o, auto n)
 		{
 			mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
-			UpdateMaxTravel();
+			UpdateTravel();
 		}
 	);
 
 	mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
-	UpdateMaxTravel();
+	UpdateTravel();
 	
 	mStylePressedSwitch.Set(false);
 	mStyleToggledSwitch.Set(TryGetIsToggled().value_or(false) ? 0b10 : 0b01);
@@ -148,29 +148,29 @@ void ToggleableHoldButton::SetIsToggledSource(shared_ptr<Source<bool>> source)
 	mIsToggledSource.SetInnerSource(move(source));
 }
 
-Length ToggleableHoldButton::GetUntoggledMaxTravel() const
+Length ToggleableHoldButton::GetUntoggledTravel() const
 {
-	return mUntoggledMaxTravelSource.GetValue();
+	return mUntoggledTravelSource.GetValue();
 }
 
-void ToggleableHoldButton::SetUntoggledMaxTravel(Length untoggledMaxTravel)
+void ToggleableHoldButton::SetUntoggledTravel(Length untoggledTravel)
 {
-	mUntoggledMaxTravelSource.SetValue(untoggledMaxTravel);
+	mUntoggledTravelSource.SetValue(untoggledTravel);
 }
 
-Length ToggleableHoldButton::GetToggledMaxTravel() const
+Length ToggleableHoldButton::GetToggledTravel() const
 {
-	return mToggledMaxTravelSource.GetValue();
+	return mToggledTravelSource.GetValue();
 }
 
-void ToggleableHoldButton::SetToggledMaxTravel(Length toggledMaxTravel)
+void ToggleableHoldButton::SetToggledTravel(Length toggledTravel)
 {
-	mToggledMaxTravelSource.SetValue(toggledMaxTravel);
+	mToggledTravelSource.SetValue(toggledTravel);
 }
 
 Length ToggleableHoldButton::GetMaxMaxTravel() const
 {
-	return max(GetUntoggledMaxTravel(), GetToggledMaxTravel());
+	return max(GetUntoggledTravel(), GetToggledTravel());
 }
 
 void ToggleableHoldButton::HandleIsToggledChanged(optional<bool> oldValue, optional<bool> newValue)
@@ -180,28 +180,28 @@ void ToggleableHoldButton::HandleIsToggledChanged(optional<bool> oldValue, optio
 		// Toggled
 
 		mStyleToggledSwitch.Set(0b10);
-		mInnerWidget->SetCurrentMaxTravel(GetToggledMaxTravel());
+		mInnerWidget->SetTravel(GetToggledTravel());
 	}
 	else
 	{
 		// Untoggled or Noread
 
 		mStyleToggledSwitch.Set(0b01);
-		mInnerWidget->SetCurrentMaxTravel(GetUntoggledMaxTravel());
+		mInnerWidget->SetTravel(GetUntoggledTravel());
 	}
 }
 
-void ToggleableHoldButton::UpdateMaxTravel()
+void ToggleableHoldButton::UpdateTravel()
 {
 	if (TryGetIsToggled().value_or(false))
 	{
 		// Toggled
-		mInnerWidget->SetCurrentMaxTravel(GetToggledMaxTravel());
+		mInnerWidget->SetTravel(GetToggledTravel());
 	}
 	else
 	{
 		// Untoggled or Noread
-		mInnerWidget->SetCurrentMaxTravel(GetUntoggledMaxTravel());
+		mInnerWidget->SetTravel(GetUntoggledTravel());
 	}
 }
 

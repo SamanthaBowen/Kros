@@ -46,9 +46,9 @@ void PopupButton::SetPopupWidget(unique_ptr<Widget> popupWidget)
 	mPopup->AddWidget(move(popupWidget));
 }
 
-Length PopupButton::GetToggledMaxTravel() const
+Length PopupButton::GetToggledTravel() const
 {
-	return mInnerWidget->GetToggledMaxTravel();
+	return mInnerWidget->GetToggledTravel();
 }
 
 void PopupButton::HandleRootChanged(Root *oldRoot, Root *newRoot)

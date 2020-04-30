@@ -1197,10 +1197,12 @@ namespace
 	}
 }
 
+/*
 Length Theme::GetButtonBlockDepth() const
 {
 	return 0.75 * GetButtonSlotDepth();
 }
+*/
 
 /*
 Length Theme::GetButtonSlotDepth() const

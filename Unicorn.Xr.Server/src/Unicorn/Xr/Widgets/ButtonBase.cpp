@@ -30,7 +30,7 @@ using namespace Unicorn::Xr::Widgets::Containers;
 ButtonBase::ButtonBase() :
 	Widget("Button Base"),
 	mIsPressed(false),
-	mCurrentMaxTravel(GetTheme()->GetButtonMaxTravel()),
+	mTravel(GetTheme()->GetButtonMaxTravel()),
 	mMaxMaxTravel(GetTheme()->GetButtonMaxTravel()),
 	mBlock(AddChildUnowned(make_unique<ButtonBlock>())),
 	mPlaneTop(AddChildUnowned(make_unique<Plane>(true))),
@@ -107,16 +107,16 @@ void ButtonBase::SetFaceWidget(shared_ptr<Widget> faceWidget)
 	UpdateSizeConstraints();
 }
 
-Length ButtonBase::GetCurrentMaxTravel() const
+Length ButtonBase::GetTravel() const
 {
-	return mCurrentMaxTravel;
+	return mTravel;
 }
 
-void ButtonBase::SetCurrentMaxTravel(Length currentMaxTravel)
+void ButtonBase::SetTravel(Length travel)
 {
-	// TODO: Constrain with mMaxMaxTravel.
-	mCurrentMaxTravel = currentMaxTravel;
-	mBlock->SetMaxZ(mBlock->GetMinZ() + mCurrentMaxTravel);
+	// TODO: Constrain with mMaxTravel.
+	mTravel = travel;
+	mBlock->SetMaxZ(mBlock->GetMinZ() + mTravel);
 }
 
 Length ButtonBase::GetMaxMaxTravel() const
@@ -128,8 +128,8 @@ void ButtonBase::SetMaxMaxTravel(Length maxMaxTravel)
 {
 	mMaxMaxTravel = maxMaxTravel;
 
-	if (mMaxMaxTravel < mCurrentMaxTravel)
-		SetCurrentMaxTravel(mMaxMaxTravel);
+	if (mMaxMaxTravel < mTravel)
+		SetTravel(mMaxMaxTravel);
 
 	UpdateParts(true);
 	UpdateSizeConstraints();
@@ -157,7 +157,7 @@ void ButtonBase::HandleEffectiveStyleChanged(const Style &oldStyle, const Style 
 	mPlaneBack->SetMaterial(slotMaterial);
 }
 
-void ButtonBase::HandleTravelRatioChanged(double oldTravelRatio, double newTravelRatio)
+void ButtonBase::HandleTraveledRatioChanged(double oldTraveledRatio, double newTraveledRatio)
 {
 }
 
@@ -184,17 +184,17 @@ void ButtonBase::HandleBlockPoseChanged(const Pose &oldPose, const Pose &newPose
 {
 	const auto minZ = mBlock->GetMinZ();
 	const auto maxZ = mBlock->GetMaxZ();
-	const auto maxTravel = maxZ - minZ;
-	const double oldRatio = (maxZ - Z(oldPose.Position))/maxTravel;
-	const double newRatio = (maxZ - Z(newPose.Position))/maxTravel;
+	const auto travel = maxZ - minZ;
+	const double oldRatio = (maxZ - Z(oldPose.Position))/travel;
+	const double newRatio = (maxZ - Z(newPose.Position))/travel;
 
 	UpdateFaceWidgetPose();
 
 	// Becasue an event handler could destroy this button, we invoke the events last.
-	// TODO: What if mTravelRatioChanged destroys this button and mIsPressed occurs?
+	// TODO: What if mTraveledRatioChanged destroys this button and mIsPressed occurs?
 
-	HandleTravelRatioChanged(oldRatio, newRatio);
-	mTravelRatioChanged(oldRatio, newRatio);
+	HandleTraveledRatioChanged(oldRatio, newRatio);
+	mTraveledRatioChanged(oldRatio, newRatio);
 
 	if (mIsPressed && newRatio <= 0)
 	{
@@ -229,12 +229,12 @@ void ButtonBase::UpdateParts(bool cancelPush)
 		mBlock->CancelAllGestures();
 
 	auto &&theme = *GetTheme();
-	const auto &style = GetEffectiveStyle();
-	const auto slotPadding2 = 2 * style.Buttons.SlotPadding;
+	const auto &buttonStyle = GetEffectiveStyle().Buttons;
+	const auto slotPadding2 = 2 * buttonStyle.SlotPadding;
 
 	const auto &size = GetSize();
-	const vec<Length, 3> slotSize = { X(size), Y(size), style.Buttons.SlotDepth };
-	const vec<Length, 3> blockSize = { X(slotSize) - X(slotPadding2), Y(slotSize) - Y(slotPadding2), theme.GetButtonBlockDepth() };
+	const vec<Length, 3> slotSize = { X(size), Y(size), buttonStyle.SlotDepth };
+	const vec<Length, 3> blockSize = { X(slotSize) - X(slotPadding2), Y(slotSize) - Y(slotPadding2), buttonStyle.BlockDepth };
 	const auto &slotSizeHalf = slotSize/2;
 
 	auto slotZ = -Z(size)/2 + Z(slotSizeHalf);
@@ -271,7 +271,7 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	{
 		// Reenable Block
 		mBlock->SetMinZ(blockZ - mMaxMaxTravel);
-		mBlock->SetMaxZ(blockZ + (mCurrentMaxTravel - mMaxMaxTravel));
+		mBlock->SetMaxZ(blockZ + (mTravel - mMaxMaxTravel));
 	}
 }
 
@@ -281,10 +281,10 @@ void ButtonBase::UpdateSizeConstraints()
 		numeric_limits<double>::infinity() * si::meters;
 
 	auto &&theme = GetTheme();
-	const auto &style = GetEffectiveStyle();
-	auto preferredDepth = theme->GetButtonBlockDepth() + mMaxMaxTravel;
+	const auto &buttonStyle = GetEffectiveStyle().Buttons;
+	auto preferredDepth = buttonStyle.BlockDepth + mMaxMaxTravel;
 	const auto preferredThickness = theme->GetButtonMinimumThickness();
-	const auto slotPadding2 = 2 * style.Buttons.SlotPadding;
+	const auto slotPadding2 = 2 * buttonStyle.SlotPadding;
 
 	SizeConstraints sizeConstraints;
 
@@ -295,7 +295,7 @@ void ButtonBase::UpdateSizeConstraints()
 		const auto faceWidgetContainerPrfSize = mFaceWidgetContainer->GetPreferredSize();
 
 		preferredDepth += Z(faceWidgetContainerPrfSize);
-		preferredDepth = max(style.Buttons.SlotDepth, preferredDepth);
+		preferredDepth = max(buttonStyle.SlotDepth, preferredDepth);
 
 		sizeConstraints.Minimum =
 			{
@@ -313,7 +313,7 @@ void ButtonBase::UpdateSizeConstraints()
 	}
 	else
 	{
-		preferredDepth = max(style.Buttons.SlotDepth, preferredDepth);
+		preferredDepth = max(buttonStyle.SlotDepth, preferredDepth);
 
 		sizeConstraints.Minimum = { X(slotPadding2), Y(slotPadding2), preferredDepth };
 		sizeConstraints.Maximum = { infLength, infLength, preferredDepth };

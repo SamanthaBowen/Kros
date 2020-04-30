@@ -12,6 +12,7 @@ namespace Unicorn::Xr::Styling
 
 	struct ButtonStyle
 	{
+		Geometry::Length BlockDepth;
 		Geometry::Length SlotDepth;
 		boost::qvm::vec<Geometry::Length, 2> SlotPadding;
 		Utils::poly_any<class Material> SlotMaterial;
@@ -20,6 +21,7 @@ namespace Unicorn::Xr::Styling
 
 		ButtonStyle
 		(
+			Geometry::Length blockDepth,
 			Geometry::Length slotDepth,
 			boost::qvm::vec<Geometry::Length, 2> slotPadding,
 			Utils::poly_any<class Material> slotMaterial
@@ -32,6 +34,7 @@ namespace Unicorn::Xr::Styling
 	};
 
 	inline ButtonStyle::ButtonStyle() :
+		BlockDepth(0.01*boost::units::si::meters),
 		SlotDepth(0.01*boost::units::si::meters),
 		SlotPadding({ 0.00125*boost::units::si::meters, 0.00125*boost::units::si::meters }),
 		SlotMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
@@ -40,10 +43,12 @@ namespace Unicorn::Xr::Styling
 
 	inline ButtonStyle::ButtonStyle
 	(
+		Geometry::Length blockDepth,
 		Geometry::Length slotDepth,
 		boost::qvm::vec<Geometry::Length, 2> slotPadding,
 		Utils::poly_any<class Material> slotMaterial
 	) :
+		BlockDepth(blockDepth),
 		SlotDepth(slotDepth),
 		SlotPadding(slotPadding),
 		SlotMaterial(std::move(slotMaterial))
@@ -53,6 +58,7 @@ namespace Unicorn::Xr::Styling
 	inline bool ButtonStyle::operator ==(const ButtonStyle &rhs) const
 	{
 		return
+			(BlockDepth == rhs.BlockDepth) and
 			(SlotDepth == rhs.SlotDepth) and
 			(X(SlotPadding) == X(rhs.SlotPadding)) and
 			(Y(SlotPadding) == Y(rhs.SlotPadding)) and
@@ -62,6 +68,7 @@ namespace Unicorn::Xr::Styling
 	inline bool ButtonStyle::operator !=(const ButtonStyle &rhs) const
 	{
 		return
+			(BlockDepth != rhs.BlockDepth) or
 			(SlotDepth != rhs.SlotDepth) or
 			(X(SlotPadding) != X(rhs.SlotPadding)) or
 			(Y(SlotPadding) != Y(rhs.SlotPadding)) or
@@ -70,7 +77,15 @@ namespace Unicorn::Xr::Styling
 
 	inline size_t ButtonStyle::hash_code() const
 	{
-		return Utils::combined_hash(X(SlotPadding).value(), Y(SlotPadding).value(), SlotMaterial);
+		return
+			Utils::combined_hash
+			(
+				BlockDepth.value(),
+				SlotDepth.value(),
+				X(SlotPadding).value(),
+				Y(SlotPadding).value(),
+				SlotMaterial
+			);
 	}
 }
 

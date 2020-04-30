@@ -7,12 +7,12 @@
 namespace Unicorn::Xr::Styling
 {
 	class ColorStyle;
-	
+
 	enum class ColoraSpecOption
 	{
 		Unspecified,
 	};
-	
+
 	enum class ColoraSpecReference
 	{
 		Inherit,
@@ -21,7 +21,7 @@ namespace Unicorn::Xr::Styling
 		Accent,
 		Text,
 	};
-	
+
 	class ColoraSpecReferenceComputation
 	{
 		public:
@@ -30,19 +30,19 @@ namespace Unicorn::Xr::Styling
 			static constexpr ColoraSpecReference Background = ColoraSpecReference::Background;
 			static constexpr ColoraSpecReference Accent = ColoraSpecReference::Accent;
 			static constexpr ColoraSpecReference Text = ColoraSpecReference::Text;
-			
+
 			constexpr ColoraSpecReferenceComputation(ColoraSpecReference reference);
 			explicit constexpr ColoraSpecReferenceComputation(ColoraSpecReference reference, double multiplier);
 			explicit constexpr ColoraSpecReferenceComputation(ColoraSpecReference reference, double colorMultiplier, double alphaMultiplier);
-			
+
 			explicit constexpr ColoraSpecReferenceComputation(ColoraSpecReferenceComputation base, double multiplier);
 			explicit constexpr ColoraSpecReferenceComputation(ColoraSpecReferenceComputation base, double colorMultiplier, double alphaMultiplier);
-			
+
 			constexpr bool operator ==(const ColoraSpecReferenceComputation &rhs) const;
 			constexpr bool operator !=(const ColoraSpecReferenceComputation &rhs) const;
-			
+
 			constexpr ColoraSpecReferenceComputation Blend(Aux::Graphics::Colors::Colora over) const;
-			
+
 			Aux::Graphics::Colors::Colora Compute
 			(
 				std::optional<std::reference_wrapper<const ColorStyle>> colorStyle,

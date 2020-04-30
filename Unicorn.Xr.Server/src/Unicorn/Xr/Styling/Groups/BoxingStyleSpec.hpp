@@ -53,7 +53,7 @@ namespace Unicorn::Xr::Styling
 		Padding(padding)
 	{
 	}
-	
+
 	inline BoxingStyleSpec::BoxingStyleSpec(BoxThicknessSpec margin, BoxThicknessSpec padding, MaterialSpec frameMaterial, BoxFrameVisibilitySpec frameIsVisible) :
 		Margin(margin),
 		Padding(padding),
@@ -61,7 +61,7 @@ namespace Unicorn::Xr::Styling
 		FrameIsVisible(frameIsVisible)
 	{
 	}
-	
+
 	inline BoxingStyleSpec::BoxingStyleSpec(const BoxingStyle &other) :
 		Margin(other.Margin),
 		Padding(other.Padding),
@@ -69,7 +69,7 @@ namespace Unicorn::Xr::Styling
 		FrameIsVisible(other.FrameIsVisible)
 	{
 	}
-	
+
 	inline BoxingStyleSpec::BoxingStyleSpec(BoxingStyle &&other) :
 		Margin(std::move(other.Margin)),
 		Padding(std::move(other.Padding)),
@@ -77,7 +77,7 @@ namespace Unicorn::Xr::Styling
 		FrameIsVisible(std::move(other.FrameIsVisible))
 	{
 	}
-	
+
 	inline BoxingStyleSpec::operator BoxingStyle() const
 	{
 		return
@@ -86,7 +86,7 @@ namespace Unicorn::Xr::Styling
 				BoxThickness(Margin), BoxThickness(Padding), (const Material &)(FrameMaterial), bool(FrameIsVisible)
 			};
 	}
-	
+
 	/* TODO: 
 	inline bool BoxingStyleSpec::operator ==(const BoxingStyleSpec &rhs) const
 	{
@@ -96,7 +96,7 @@ namespace Unicorn::Xr::Styling
 			(FrameMaterial == rhs.FrameMaterial) and
 			(FrameIsVisible == rhs.FrameIsVisible)
 	}
-	
+
 	inline bool BoxingStyleSpec::operator !=(const BoxingStyleSpec &rhs) const
 	{
 		return
@@ -106,7 +106,7 @@ namespace Unicorn::Xr::Styling
 			(FrameIsVisible != rhs.FrameIsVisible)
 	}
 	*/
-	
+
 	inline bool BoxingStyleSpec::GetIsDefault() const
 	{
 		return
@@ -115,7 +115,7 @@ namespace Unicorn::Xr::Styling
 			(FrameMaterial == MaterialSpec::Unspecified) and
 			(FrameIsVisible == BoxFrameVisibilitySpec::Unspecified);
 	}
-	
+
 	inline bool BoxingStyleSpec::GetIsFullySpecified() const
 	{
 		return
@@ -124,7 +124,7 @@ namespace Unicorn::Xr::Styling
 			FrameMaterial.GetIsFullySpecified() and
 			FrameIsVisible.GetIsFullySpecified();
 	}
-	
+
 	inline bool BoxingStyleSpec::GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model, const FlowStyleSpec &flows) const
 	{
 		return
@@ -133,7 +133,7 @@ namespace Unicorn::Xr::Styling
 			FrameMaterial.GetIsFullySpecified(colors, model) and
 			FrameIsVisible.GetIsFullySpecified();
 	}
-	
+
 	inline BoxingStyleSpec BoxingStyleSpec::Cascade(const BoxingStyleSpec &upper) const
 	{
 		return
@@ -145,7 +145,7 @@ namespace Unicorn::Xr::Styling
 				FrameIsVisible.Cascade(upper.FrameIsVisible)
 			};
 	}
-	
+
 	inline BoxingStyle BoxingStyleSpec::Compute
 	(
 		const ColorStyle &colors,

@@ -24,13 +24,13 @@ namespace Unicorn::Xr::Widgets
 			void SetFaceWidget(Widget *faceWidget);
 			void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
 
-			Geometry::Length GetCurrentMaxTravel() const;
-			void SetCurrentMaxTravel(Geometry::Length currentMaxTravel);
+			Geometry::Length GetTravel() const;
+			void SetTravel(Geometry::Length travel);
 			Geometry::Length GetMaxMaxTravel() const;
 			void SetMaxMaxTravel(Geometry::Length maxMaxTravel);
 
 			template <typename Func>
-			boost::signals2::connection AddTravelRatioChangedHandler(Func &&func) { return mTravelRatioChanged.connect(func); }
+			boost::signals2::connection AddTraveledRatioChangedHandler(Func &&func) { return mTraveledRatioChanged.connect(func); }
 
 			template <typename Func>
 			boost::signals2::connection AddPressedHandler(Func &&func) { return mPressed.connect(func); }
@@ -39,17 +39,17 @@ namespace Unicorn::Xr::Widgets
 			boost::signals2::connection AddReleasedHandler(Func &&func) { return mReleased.connect(func); }
 		protected:
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
-			virtual void HandleTravelRatioChanged(double oldTravelRatio, double newTravelRatio);
+			virtual void HandleTraveledRatioChanged(double oldTraveledRatio, double newTraveledRatio);
 			virtual void HandlePressed();
 			virtual void HandleReleased();
 		private:
 			bool mIsPressed;
 
-			boost::signals2::signal<void (double oldTravelRatio, double newTravelRatio)> mTravelRatioChanged;
+			boost::signals2::signal<void (double oldTraveledRatio, double newTraveledRatio)> mTraveledRatioChanged;
 			boost::signals2::signal<void ()> mPressed;
 			boost::signals2::signal<void ()> mReleased;
 
-			Geometry::Length mCurrentMaxTravel;
+			Geometry::Length mTravel;
 			Geometry::Length mMaxMaxTravel;
 
 			std::unique_ptr<detail::ButtonBlock> mBlock;

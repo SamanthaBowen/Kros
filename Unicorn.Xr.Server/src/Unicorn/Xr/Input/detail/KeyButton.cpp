@@ -38,8 +38,9 @@ KeyButton::KeyButton
 
 	//mInner->SetIsAutoSized(false);
 	mInner->SetFaceWidget(mFace.get());
-	mInner->SetUntoggledMaxTravel(4*mm);
-	mInner->SetToggledMaxTravel(3*mm); // TODO: Change this back to 4*mm.
+	// TODO: Switch to SetSpecifiedStyle
+	mInner->SetUntoggledTravel(4*mm);
+	mInner->SetToggledTravel(3*mm); // TODO: Change this back to 4*mm.
 	mInner->AddSizeConstraintsChangedHandler
 	(
 		[this](auto &&o, auto &&n)

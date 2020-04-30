@@ -14,7 +14,7 @@ using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
-shared_ptr<Source<Length>> HoldButton::CreateDefaultMaxTravelSource()
+shared_ptr<Source<Length>> HoldButton::CreateDefaultTravelSource()
 {
 	return
 		make_shared<ThemeDefaultSource<Length>>
@@ -37,19 +37,19 @@ HoldButton::HoldButton(utf8 name) :
 HoldButton::HoldButton(utf8 name, shared_ptr<Source<bool>> source) :
 	WrapperFeature(move(name), move(source)),
 	mStylePressedSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Pressed)),
-	mMaxTravelSource(CreateDefaultMaxTravelSource())
+	mTravelSource(CreateDefaultTravelSource())
 {
-	mMaxTravelChangedConnection =
-		mMaxTravelSource.AddValueChangedHandler
+	mTravelChangedConnection =
+		mTravelSource.AddValueChangedHandler
 		(
-			[this](const auto, const auto newMaxTravel)
+			[this](const auto, const auto newTravel)
 			{
-				mInnerWidget->SetCurrentMaxTravel(*newMaxTravel);
-				mInnerWidget->SetMaxMaxTravel(*newMaxTravel);
+				mInnerWidget->SetTravel(*newTravel);
+				mInnerWidget->SetMaxMaxTravel(*newTravel);
 			}
 		);
-	mInnerWidget->SetMaxMaxTravel(mMaxTravelSource.GetValue());
-	mInnerWidget->SetCurrentMaxTravel(mMaxTravelSource.GetValue());
+	mInnerWidget->SetMaxMaxTravel(mTravelSource.GetValue());
+	mInnerWidget->SetTravel(mTravelSource.GetValue());
 
 	SetValue(false);
 
@@ -91,29 +91,29 @@ void HoldButton::SetFaceWidget(shared_ptr<Widget> faceWidget)
 	mInnerWidget->SetFaceWidget(move(faceWidget));
 }
 
-shared_ptr<Source<Length>> HoldButton::GetMaxTravelSource() const
+shared_ptr<Source<Length>> HoldButton::GetTravelSource() const
 {
-	return mMaxTravelSource.GetInnerSource();
+	return mTravelSource.GetInnerSource();
 }
 
-void HoldButton::SetMaxTravelSource(shared_ptr<Source<Length>> source)
+void HoldButton::SetTravelSource(shared_ptr<Source<Length>> source)
 {
-	mMaxTravelSource.SetInnerSource(move(source));
+	mTravelSource.SetInnerSource(move(source));
 }
 
-void HoldButton::ResetMaxTravelSource()
+void HoldButton::ResetTravelSource()
 {
-	SetMaxTravelSource(CreateDefaultMaxTravelSource());
+	SetTravelSource(CreateDefaultTravelSource());
 }
 
-Length HoldButton::GetMaxTravel() const
+Length HoldButton::GetTravel() const
 {
-	return mMaxTravelSource.GetValue();
+	return mTravelSource.GetValue();
 }
 
-void HoldButton::SetMaxTravel(Length maxTravel)
+void HoldButton::SetTravel(Length maxTravel)
 {
-	mMaxTravelSource.SetValue(maxTravel);
+	mTravelSource.SetValue(maxTravel);
 }
 
 void HoldButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)

@@ -87,5 +87,5 @@ void ProcedureButton::HandleEffectiveStyleChanged(const Styling::Style &oldStyle
 void ProcedureButton::HandleThemeChanged()
 {
 	mInnerWidget->SetTravel(GetTheme()->GetButtonMaxTravel());
-	mInnerWidget->SetMaxMaxTravel(GetTheme()->GetButtonMaxTravel());
+	mInnerWidget->SetMaxTravel(GetTheme()->GetButtonMaxTravel());
 }

@@ -87,7 +87,6 @@ ToggleableHoldButton::ToggleableHoldButton(utf8 name, shared_ptr<Source<bool>> s
 	(
 		[this](auto o, auto n)
 		{
-			mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
 			UpdateTravel();
 		}
 	);
@@ -96,12 +95,10 @@ ToggleableHoldButton::ToggleableHoldButton(utf8 name, shared_ptr<Source<bool>> s
 	(
 		[this](auto o, auto n)
 		{
-			mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
 			UpdateTravel();
 		}
 	);
 
-	mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
 	UpdateTravel();
 	
 	mStylePressedSwitch.Set(false);
@@ -168,7 +165,7 @@ void ToggleableHoldButton::SetToggledTravel(Length toggledTravel)
 	mToggledTravelSource.SetValue(toggledTravel);
 }
 
-Length ToggleableHoldButton::GetMaxMaxTravel() const
+Length ToggleableHoldButton::GetMaxTravel() const
 {
 	return max(GetUntoggledTravel(), GetToggledTravel());
 }
@@ -193,6 +190,8 @@ void ToggleableHoldButton::HandleIsToggledChanged(optional<bool> oldValue, optio
 
 void ToggleableHoldButton::UpdateTravel()
 {
+	mInnerWidget->SetMaxTravel(GetMaxTravel());
+
 	if (TryGetIsToggled().value_or(false))
 	{
 		// Toggled

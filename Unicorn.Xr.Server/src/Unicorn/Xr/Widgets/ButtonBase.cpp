@@ -31,7 +31,7 @@ ButtonBase::ButtonBase() :
 	Widget("Button Base"),
 	mIsPressed(false),
 	mTravel(GetTheme()->GetButtonMaxTravel()),
-	mMaxMaxTravel(GetTheme()->GetButtonMaxTravel()),
+	mMaxTravel(GetTheme()->GetButtonMaxTravel()),
 	mBlock(AddChildUnowned(make_unique<ButtonBlock>())),
 	mPlaneTop(AddChildUnowned(make_unique<Plane>(true))),
 	mPlaneLeft(AddChildUnowned(make_unique<Plane>(true))),
@@ -119,17 +119,17 @@ void ButtonBase::SetTravel(Length travel)
 	mBlock->SetMaxZ(mBlock->GetMinZ() + mTravel);
 }
 
-Length ButtonBase::GetMaxMaxTravel() const
+Length ButtonBase::GetMaxTravel() const
 {
-	return mMaxMaxTravel;
+	return mMaxTravel;
 }
 
-void ButtonBase::SetMaxMaxTravel(Length maxMaxTravel)
+void ButtonBase::SetMaxTravel(Length maxTravel)
 {
-	mMaxMaxTravel = maxMaxTravel;
+	mMaxTravel = maxTravel;
 
-	if (mMaxMaxTravel < mTravel)
-		SetTravel(mMaxMaxTravel);
+	if (mMaxTravel < mTravel)
+		SetTravel(mMaxTravel);
 
 	UpdateParts(true);
 	UpdateSizeConstraints();
@@ -254,7 +254,7 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	mPlaneBack->SetPosition(0, 0, slotZ - Z(slotSizeHalf));
 	mPlaneBack->SetSize(XY(slotSize));
 
-	auto blockZ = slotZ - Z(slotSizeHalf) + Z(blockSize)/2 + mMaxMaxTravel;
+	auto blockZ = slotZ - Z(slotSizeHalf) + Z(blockSize)/2 + mMaxTravel;
 
 	// HACK: Temporarily make block unusable while we mutate it's position and size.
 	if (cancelPush)
@@ -270,8 +270,8 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	if (cancelPush)
 	{
 		// Reenable Block
-		mBlock->SetMinZ(blockZ - mMaxMaxTravel);
-		mBlock->SetMaxZ(blockZ + (mTravel - mMaxMaxTravel));
+		mBlock->SetMinZ(blockZ - mMaxTravel);
+		mBlock->SetMaxZ(blockZ + (mTravel - mMaxTravel));
 	}
 }
 
@@ -282,7 +282,7 @@ void ButtonBase::UpdateSizeConstraints()
 
 	auto &&theme = GetTheme();
 	const auto &buttonStyle = GetEffectiveStyle().Buttons;
-	auto preferredDepth = buttonStyle.BlockDepth + mMaxMaxTravel;
+	auto preferredDepth = buttonStyle.BlockDepth + mMaxTravel;
 	const auto preferredThickness = theme->GetButtonMinimumThickness();
 	const auto slotPadding2 = 2 * buttonStyle.SlotPadding;
 

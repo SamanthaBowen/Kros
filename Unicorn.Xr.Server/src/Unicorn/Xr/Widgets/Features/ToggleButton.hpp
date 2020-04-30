@@ -27,15 +27,14 @@ namespace Unicorn::Xr::Widgets::Features
 			void SetFaceWidget(Widget *faceWidget);
 			void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
 
-			// TODO: GetSource, SetSource, and ResetSource UntoggledTravel and ToggledTravel
 			Geometry::Length GetUntoggledTravel() const;
-			void SetUntoggledTravel(Geometry::Length untoggledTravel);
+			//void SetUntoggledTravel(Geometry::Length untoggledTravel);
 
 			template <typename Handler>
 			boost::signals2::connection AddUntoggledTravelChangedHandler(Handler &&handler);
 
 			Geometry::Length GetToggledTravel() const;
-			void SetToggledTravel(Geometry::Length toggledTravel);
+			//void SetToggledTravel(Geometry::Length toggledTravel);
 
 			template <typename Handler>
 			boost::signals2::connection AddToggledTravelChangedHandler(Handler &&handler);
@@ -59,7 +58,7 @@ namespace Unicorn::Xr::Widgets::Features
 
 			virtual void HandleValueChanged(const std::optional<bool> &oldValue, const std::optional<bool> &newValue) override;
 
-			Geometry::Length GetMaxMaxTravel() const;
+			Geometry::Length GetMaxTravel() const;
 			void UpdateTravel();
 	};
 

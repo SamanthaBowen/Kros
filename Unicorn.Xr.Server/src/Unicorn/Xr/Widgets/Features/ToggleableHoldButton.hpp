@@ -54,7 +54,7 @@ namespace Unicorn::Xr::Widgets::Features
 
 			void HandleIsToggledChanged(std::optional<bool> oldValue, std::optional<bool> newValue);
 
-			Geometry::Length GetMaxMaxTravel() const;
+			Geometry::Length GetMaxTravel() const;
 			void UpdateTravel();
 	};
 }

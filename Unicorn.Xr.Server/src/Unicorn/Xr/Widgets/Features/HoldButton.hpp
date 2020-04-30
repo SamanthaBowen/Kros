@@ -22,12 +22,6 @@ namespace Unicorn::Xr::Widgets::Features
 			Widget *GetFaceWidget() const;
 			void SetFaceWidget(Widget *faceWidget);
 			void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
-			
-			std::shared_ptr<Sources::Source<Geometry::Length>> GetTravelSource() const;
-			void SetTravelSource(std::shared_ptr<Sources::Source<Geometry::Length>> source);
-			void ResetTravelSource();
-			Geometry::Length GetTravel() const;
-			void SetTravel(Geometry::Length travel);
 		protected:
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:

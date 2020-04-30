@@ -130,22 +130,26 @@ Length ToggleButton::GetUntoggledTravel() const
 	return mUntoggledTravelSource.GetValue();
 }
 
+/*
 void ToggleButton::SetUntoggledTravel(Length untoggledTravel)
 {
 	mUntoggledTravelSource.SetValue(untoggledTravel);
 }
+*/
 
 Length ToggleButton::GetToggledTravel() const
 {
 	return mToggledTravelSource.GetValue();
 }
 
+/*
 void ToggleButton::SetToggledTravel(Length toggledTravel)
 {
 	mToggledTravelSource.SetValue(toggledTravel);
 }
+*/
 
-Length ToggleButton::GetMaxMaxTravel() const
+Length ToggleButton::GetMaxTravel() const
 {
 	return max(GetUntoggledTravel(), GetToggledTravel());
 }
@@ -180,7 +184,7 @@ void ToggleButton::HandleValueChanged(const optional<bool> &oldValue, const opti
 
 void ToggleButton::UpdateTravel()
 {
-	mInnerWidget->SetMaxMaxTravel(GetMaxMaxTravel());
+	mInnerWidget->SetMaxTravel(GetMaxTravel());
 
 	if (auto valueOpt = TryGetValue())
 	{

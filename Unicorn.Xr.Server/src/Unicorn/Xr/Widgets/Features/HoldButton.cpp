@@ -45,10 +45,10 @@ HoldButton::HoldButton(utf8 name, shared_ptr<Source<bool>> source) :
 			[this](const auto, const auto newTravel)
 			{
 				mInnerWidget->SetTravel(*newTravel);
-				mInnerWidget->SetMaxMaxTravel(*newTravel);
+				mInnerWidget->SetMaxTravel(*newTravel);
 			}
 		);
-	mInnerWidget->SetMaxMaxTravel(mTravelSource.GetValue());
+	mInnerWidget->SetMaxTravel(mTravelSource.GetValue());
 	mInnerWidget->SetTravel(mTravelSource.GetValue());
 
 	SetValue(false);
@@ -91,6 +91,7 @@ void HoldButton::SetFaceWidget(shared_ptr<Widget> faceWidget)
 	mInnerWidget->SetFaceWidget(move(faceWidget));
 }
 
+/*
 shared_ptr<Source<Length>> HoldButton::GetTravelSource() const
 {
 	return mTravelSource.GetInnerSource();
@@ -111,12 +112,20 @@ Length HoldButton::GetTravel() const
 	return mTravelSource.GetValue();
 }
 
-void HoldButton::SetTravel(Length maxTravel)
+void HoldButton::SetTravel(Length travel)
 {
-	mTravelSource.SetValue(maxTravel);
+	mTravelSource.SetValue(travel);
 }
+*/
 
 void HoldButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
-	mInnerWidget->SetSpecifiedStyle(StyleBlock { ColorStyleSpec(newStyle.Colors), ModelStyleSpec(newStyle.Model) });
+	mInnerWidget->SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			ColorStyleSpec(newStyle.Colors),
+			ModelStyleSpec(newStyle.Model)
+		}
+	);
 }

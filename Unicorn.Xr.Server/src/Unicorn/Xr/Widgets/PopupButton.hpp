@@ -28,20 +28,13 @@ namespace Unicorn::Xr::Widgets
 
 			template <typename Handler>
 			boost::signals2::connection AddIsToggledChangedHandler(Handler &&handler);
-
-			template <typename Handler>
-			boost::signals2::connection AddUntoggledTravelChangedHandler(Handler &&handler);
-
-			Geometry::Length GetToggledTravel() const;
-
-			template <typename Handler>
-			boost::signals2::connection AddToggledTravelChangedHandler(Handler &&handler);
 		protected:
 			std::unique_ptr<Popup> mPopup;
 		private:
 			boost::signals2::scoped_connection mIsToggledChangedConnection;
 
 			virtual void HandleRootChanged(Root *oldRoot, Root *newRoot) override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 			void HandleIsToggledChanged(std::optional<bool> newIsToggled);
 	};
 
@@ -66,18 +59,6 @@ namespace Unicorn::Xr::Widgets
 					handler(o.value_or(false), n.value_or(false));
 				}
 			);
-	}
-
-	template <typename Handler>
-	inline boost::signals2::connection PopupButton::AddUntoggledTravelChangedHandler(Handler &&handler)
-	{
-		return mInnerWidget->AddUntoggledTravelChangedHandler(std::forward<Handler>(handler));
-	}
-
-	template <typename Handler>
-	inline boost::signals2::connection PopupButton::AddToggledTravelChangedHandler(Handler &&handler)
-	{
-		return mInnerWidget->AddToggledTravelChangedHandler(std::forward<Handler>(handler));
 	}
 }
 

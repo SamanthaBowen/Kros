@@ -4,6 +4,7 @@
 #include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
 
 #include "Unicorn/Xr/Root.hpp"
+#include "Unicorn/Xr/Input/detail/KeyButton.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 #include "Unicorn/Xr/Widgets/Popup.hpp"
 #include "Unicorn/Xr/Widgets/Section.hpp"
@@ -187,7 +188,7 @@ namespace
 shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 {
 	constexpr auto tinyLen = (1/32.0)*cm;
-	
+
 	return
 		make_shared<Stylesheet>
 		(
@@ -229,6 +230,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						},
 						ButtonStyleSpec
 						{
+							ButtonLengthSpec::MaxTravel,			// Travel
+							0.75 * ButtonLengthSpec::SlotDepth,		// Max Travel
 							0.75 * ButtonLengthSpec::SlotDepth,		// Block Depth
 							1.0*cm,									// Slot Depth
 							{ 0.125*cm, 0.125*cm },					// Slot Padding
@@ -431,7 +434,38 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						AccentTranslucentSolidMaterial,	// Foreground Material
 					}
 				)
-				// TODO: operator |
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<Input::detail::KeyButton>(),
+					StyleBlock
+					{
+						ButtonStyleSpec
+						{
+							4*mm,	// Travel
+							4*mm,	// Max Travel
+							ButtonLengthSpec::Unspecified,		// Block Depth
+							ButtonLengthSpec::Unspecified,		// Slot Depth
+							ButtonSlotPaddingSpec::Unspecified,	// Slot Padding
+							MaterialSpec::Unspecified			// Slot Material
+						}
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<Input::detail::KeyButton>() & StylePseudoTag::Toggled,
+					StyleBlock
+					{
+						ButtonStyleSpec
+						{
+							3*mm,								// Travel
+							ButtonLengthSpec::Unspecified,		// Max Travel
+							ButtonLengthSpec::Unspecified,		// Block Depth
+							ButtonLengthSpec::Unspecified,		// Slot Depth
+							ButtonSlotPaddingSpec::Unspecified,	// Slot Padding
+							MaterialSpec::Unspecified			// Slot Material
+						}
+					}
+				)
 				.AddBlock
 				(
 					StylePseudoTag::Pressed,
@@ -467,6 +501,15 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 							HighlightedForegroundPhongMaterial,	// Foreground Material
 							HighlightedBackgroundPhongMaterial,	// Background Material
 							HighlightedAccentPhongMaterial		// Accent Material
+						},
+						ButtonStyleSpec
+						{
+							0.5 * ButtonLengthSpec::MaxTravel,	// Travel
+							ButtonLengthSpec::Unspecified,		// Max Travel
+							ButtonLengthSpec::Unspecified,		// Block Depth
+							ButtonLengthSpec::Unspecified,		// Slot Depth
+							ButtonSlotPaddingSpec::Unspecified,	// Slot Padding
+							MaterialSpec::Unspecified			// Slot Material
 						}
 					}
 				)

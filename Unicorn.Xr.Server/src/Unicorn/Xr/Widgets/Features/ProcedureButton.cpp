@@ -81,11 +81,13 @@ void ProcedureButton::SetFaceWidget(shared_ptr<Widget> faceWidget)
 
 void ProcedureButton::HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle)
 {
-	mInnerWidget->SetSpecifiedStyle(StyleBlock { ColorStyleSpec(newStyle.Colors), ModelStyleSpec(newStyle.Model) });
-}
-
-void ProcedureButton::HandleThemeChanged()
-{
-	mInnerWidget->SetTravel(GetTheme()->GetButtonMaxTravel());
-	mInnerWidget->SetMaxTravel(GetTheme()->GetButtonMaxTravel());
+	mInnerWidget->SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			ColorStyleSpec(newStyle.Colors),
+			ModelStyleSpec(newStyle.Model),
+			ButtonStyleSpec(newStyle.Buttons)
+		}
+	);
 }

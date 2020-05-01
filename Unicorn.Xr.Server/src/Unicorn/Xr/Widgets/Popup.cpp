@@ -18,8 +18,8 @@ Popup::Popup(PopupButton *button) :
 	FilledContainer(button->GetName() + " Popup"),
 	mButton(button)
 {
-	mButtonToggledTravelChangedConnection =
-		mButton->AddToggledTravelChangedHandler(bind(&Popup::UpdatePose, this));
+	mButtonEffectiveStyleChangedConnection =
+		mButton->AddEffectiveStyleChangedHandler(bind(&Popup::UpdatePose, this));
 }
 
 void Popup::HandleParentChanged(Entity *oldParent, Entity *newParent)
@@ -56,7 +56,7 @@ void Popup::UpdatePose()
 			const auto flow = GetEffectiveStyle().Flows.GetPreferredFlow();
 			const auto &size = GetSize();
 			const auto &buttonSize = mButton->GetSize();
-			const auto toggledTravel = mButton->GetToggledTravel();
+			const auto travel = mButton->GetEffectiveStyle().Buttons.Travel;
 			vec<Length, 3> offset;
 
 			switch (flow.Orientation)
@@ -71,7 +71,7 @@ void Popup::UpdatePose()
 					break;
 			}
 
-			Z(offset) = (Z(size) - Z(buttonSize))/2 + toggledTravel;
+			Z(offset) = (Z(size) - Z(buttonSize))/2 + travel;
 
 			SetPose(buttonRelativePose->OffsetBy(Pose(offset)));
 			SetSpecifiedVisible(true);

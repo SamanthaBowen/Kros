@@ -40,8 +40,6 @@ namespace Unicorn::Xr::Widgets::Features
 
 			boost::signals2::scoped_connection mPressedConnection;
 			boost::signals2::scoped_connection mReleasedConnection;
-
-			virtual void HandleThemeChanged() override;
 	};
 }
 

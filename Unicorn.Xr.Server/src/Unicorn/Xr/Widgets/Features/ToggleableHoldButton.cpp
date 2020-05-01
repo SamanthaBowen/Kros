@@ -15,26 +15,6 @@ using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
-shared_ptr<Source<Length>> ToggleableHoldButton::CreateDefaultUntoggledTravelSource()
-{
-	return
-		make_shared<ThemeDefaultSource<Length>>
-		(
-			this,
-			&Theme::GetButtonMaxTravel
-		);
-}
-
-shared_ptr<Source<Length>> ToggleableHoldButton::CreateDefaultToggledTravelSource()
-{
-	return
-		make_shared<ThemeDefaultSource<Length>>
-		(
-			this,
-			&Theme::GetButtonToggledMaxTravel
-		);
-}
-
 ToggleableHoldButton::ToggleableHoldButton() :
 	ToggleableHoldButton("Toggleable Hold Button")
 {
@@ -49,9 +29,7 @@ ToggleableHoldButton::ToggleableHoldButton(utf8 name, shared_ptr<Source<bool>> s
 	WrapperFeature(move(name), move(source)),
 	mStylePressedSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Pressed)),
 	mStyleToggledSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Untoggled, StylePseudoTag::Toggled)),
-	mIsToggledSource(make_shared<StorageSource<bool>>(false)),
-	mUntoggledTravelSource(CreateDefaultUntoggledTravelSource()),
-	mToggledTravelSource(CreateDefaultToggledTravelSource())
+	mIsToggledSource(make_shared<StorageSource<bool>>(false))
 {
 	SetValue(false);
 
@@ -82,24 +60,6 @@ ToggleableHoldButton::ToggleableHoldButton(utf8 name, shared_ptr<Source<bool>> s
 			HandleIsToggledChanged(o, n);
 		}
 	);
-
-	mUntoggledTravelSource.AddValueChangedHandler
-	(
-		[this](auto o, auto n)
-		{
-			UpdateTravel();
-		}
-	);
-
-	mToggledTravelSource.AddValueChangedHandler
-	(
-		[this](auto o, auto n)
-		{
-			UpdateTravel();
-		}
-	);
-
-	UpdateTravel();
 	
 	mStylePressedSwitch.Set(false);
 	mStyleToggledSwitch.Set(TryGetIsToggled().value_or(false) ? 0b10 : 0b01);
@@ -145,31 +105,6 @@ void ToggleableHoldButton::SetIsToggledSource(shared_ptr<Source<bool>> source)
 	mIsToggledSource.SetInnerSource(move(source));
 }
 
-Length ToggleableHoldButton::GetUntoggledTravel() const
-{
-	return mUntoggledTravelSource.GetValue();
-}
-
-void ToggleableHoldButton::SetUntoggledTravel(Length untoggledTravel)
-{
-	mUntoggledTravelSource.SetValue(untoggledTravel);
-}
-
-Length ToggleableHoldButton::GetToggledTravel() const
-{
-	return mToggledTravelSource.GetValue();
-}
-
-void ToggleableHoldButton::SetToggledTravel(Length toggledTravel)
-{
-	mToggledTravelSource.SetValue(toggledTravel);
-}
-
-Length ToggleableHoldButton::GetMaxTravel() const
-{
-	return max(GetUntoggledTravel(), GetToggledTravel());
-}
-
 void ToggleableHoldButton::HandleIsToggledChanged(optional<bool> oldValue, optional<bool> newValue)
 {
 	if (newValue.value_or(false))
@@ -177,34 +112,24 @@ void ToggleableHoldButton::HandleIsToggledChanged(optional<bool> oldValue, optio
 		// Toggled
 
 		mStyleToggledSwitch.Set(0b10);
-		mInnerWidget->SetTravel(GetToggledTravel());
 	}
 	else
 	{
 		// Untoggled or Noread
 
 		mStyleToggledSwitch.Set(0b01);
-		mInnerWidget->SetTravel(GetUntoggledTravel());
-	}
-}
-
-void ToggleableHoldButton::UpdateTravel()
-{
-	mInnerWidget->SetMaxTravel(GetMaxTravel());
-
-	if (TryGetIsToggled().value_or(false))
-	{
-		// Toggled
-		mInnerWidget->SetTravel(GetToggledTravel());
-	}
-	else
-	{
-		// Untoggled or Noread
-		mInnerWidget->SetTravel(GetUntoggledTravel());
 	}
 }
 
 void ToggleableHoldButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
-	mInnerWidget->SetSpecifiedStyle(StyleBlock { ColorStyleSpec(newStyle.Colors), ModelStyleSpec(newStyle.Model) });
+	mInnerWidget->SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			ColorStyleSpec(newStyle.Colors),
+			ModelStyleSpec(newStyle.Model),
+			ButtonStyleSpec(newStyle.Buttons)
+		}
+	);
 }

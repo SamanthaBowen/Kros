@@ -12,6 +12,8 @@ namespace Unicorn::Xr::Styling
 
 	struct ButtonStyle
 	{
+		Geometry::Length Travel;
+		Geometry::Length MaxTravel;
 		Geometry::Length BlockDepth;
 		Geometry::Length SlotDepth;
 		boost::qvm::vec<Geometry::Length, 2> SlotPadding;
@@ -21,6 +23,8 @@ namespace Unicorn::Xr::Styling
 
 		ButtonStyle
 		(
+			Geometry::Length travel,
+			Geometry::Length maxTravel,
 			Geometry::Length blockDepth,
 			Geometry::Length slotDepth,
 			boost::qvm::vec<Geometry::Length, 2> slotPadding,
@@ -34,6 +38,8 @@ namespace Unicorn::Xr::Styling
 	};
 
 	inline ButtonStyle::ButtonStyle() :
+		Travel(0.0075*boost::units::si::meters),
+		MaxTravel(0.0075*boost::units::si::meters),
 		BlockDepth(0.01*boost::units::si::meters),
 		SlotDepth(0.01*boost::units::si::meters),
 		SlotPadding({ 0.00125*boost::units::si::meters, 0.00125*boost::units::si::meters }),
@@ -43,11 +49,15 @@ namespace Unicorn::Xr::Styling
 
 	inline ButtonStyle::ButtonStyle
 	(
+		Geometry::Length travel,
+		Geometry::Length maxTravel,
 		Geometry::Length blockDepth,
 		Geometry::Length slotDepth,
 		boost::qvm::vec<Geometry::Length, 2> slotPadding,
 		Utils::poly_any<class Material> slotMaterial
 	) :
+		Travel(travel),
+		MaxTravel(maxTravel),
 		BlockDepth(blockDepth),
 		SlotDepth(slotDepth),
 		SlotPadding(slotPadding),
@@ -58,6 +68,8 @@ namespace Unicorn::Xr::Styling
 	inline bool ButtonStyle::operator ==(const ButtonStyle &rhs) const
 	{
 		return
+			(Travel == rhs.Travel) and
+			(MaxTravel == rhs.MaxTravel) and
 			(BlockDepth == rhs.BlockDepth) and
 			(SlotDepth == rhs.SlotDepth) and
 			(X(SlotPadding) == X(rhs.SlotPadding)) and
@@ -68,6 +80,8 @@ namespace Unicorn::Xr::Styling
 	inline bool ButtonStyle::operator !=(const ButtonStyle &rhs) const
 	{
 		return
+			(Travel != rhs.Travel) or
+			(MaxTravel != rhs.MaxTravel) or
 			(BlockDepth != rhs.BlockDepth) or
 			(SlotDepth != rhs.SlotDepth) or
 			(X(SlotPadding) != X(rhs.SlotPadding)) or
@@ -80,6 +94,8 @@ namespace Unicorn::Xr::Styling
 		return
 			Utils::combined_hash
 			(
+				Travel.value(),
+				MaxTravel.value(),
 				BlockDepth.value(),
 				SlotDepth.value(),
 				X(SlotPadding).value(),

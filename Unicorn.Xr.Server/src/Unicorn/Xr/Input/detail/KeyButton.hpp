@@ -57,6 +57,8 @@ namespace Unicorn::Xr::Input::detail
 			std::shared_ptr<Sources::StorageSource<std::optional<Utils::Text::utf8>>> mTextOverrideSource;
 			boost::signals2::scoped_connection mTextOverrideChangedConnection;
 
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
+
 			virtual void HandleSizeChanged
 			(
 				const Geometry::Size &oldSize,

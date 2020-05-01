@@ -11,6 +11,7 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::detail;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -38,9 +39,7 @@ KeyButton::KeyButton
 
 	//mInner->SetIsAutoSized(false);
 	mInner->SetFaceWidget(mFace.get());
-	// TODO: Switch to SetSpecifiedStyle
-	mInner->SetUntoggledTravel(4*mm);
-	mInner->SetToggledTravel(3*mm); // TODO: Change this back to 4*mm.
+
 	mInner->AddSizeConstraintsChangedHandler
 	(
 		[this](auto &&o, auto &&n)
@@ -81,6 +80,19 @@ shared_ptr<Source<optional<utf8>>> KeyButton::GetOverrideLabelSource()
 void KeyButton::SetOverrideLabel(optional<utf8> overrideLabel)
 {
 	mTextOverrideSource->SetValue(move(overrideLabel));
+}
+
+void KeyButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
+{
+	mInner->SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			ColorStyleSpec(newStyle.Colors),
+			ModelStyleSpec(newStyle.Model),
+			ButtonStyleSpec(newStyle.Buttons)
+		}
+	);
 }
 
 void KeyButton::HandleSizeChanged(const Size &oldSize, const Size &newSize)

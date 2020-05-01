@@ -30,8 +30,8 @@ using namespace Unicorn::Xr::Widgets::Containers;
 ButtonBase::ButtonBase() :
 	Widget("Button Base"),
 	mIsPressed(false),
-	mTravel(GetTheme()->GetButtonMaxTravel()),
-	mMaxTravel(GetTheme()->GetButtonMaxTravel()),
+	mTravel(GetEffectiveStyle().Buttons.Travel),
+	mMaxTravel(GetEffectiveStyle().Buttons.MaxTravel),
 	mBlock(AddChildUnowned(make_unique<ButtonBlock>())),
 	mPlaneTop(AddChildUnowned(make_unique<Plane>(true))),
 	mPlaneLeft(AddChildUnowned(make_unique<Plane>(true))),
@@ -69,6 +69,8 @@ ButtonBase::ButtonBase() :
 			}
 		);
 
+	mBlock->SetMaxZ(mBlock->GetMinZ() + mTravel);
+	UpdateParts(false);
 }
 
 void ButtonBase::SetFaceWidget(Widget *faceWidget)
@@ -107,34 +109,6 @@ void ButtonBase::SetFaceWidget(shared_ptr<Widget> faceWidget)
 	UpdateSizeConstraints();
 }
 
-Length ButtonBase::GetTravel() const
-{
-	return mTravel;
-}
-
-void ButtonBase::SetTravel(Length travel)
-{
-	// TODO: Constrain with mMaxTravel.
-	mTravel = travel;
-	mBlock->SetMaxZ(mBlock->GetMinZ() + mTravel);
-}
-
-Length ButtonBase::GetMaxTravel() const
-{
-	return mMaxTravel;
-}
-
-void ButtonBase::SetMaxTravel(Length maxTravel)
-{
-	mMaxTravel = maxTravel;
-
-	if (mMaxTravel < mTravel)
-		SetTravel(mMaxTravel);
-
-	UpdateParts(true);
-	UpdateSizeConstraints();
-}
-
 void ButtonBase::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	mBlock->SetSpecifiedStyle
@@ -144,6 +118,18 @@ void ButtonBase::HandleEffectiveStyleChanged(const Style &oldStyle, const Style 
 			newStyle.Model
 		}
 	);
+
+	if (mTravel != newStyle.Buttons.Travel)
+	{
+		mTravel = newStyle.Buttons.Travel;
+		mBlock->SetMaxZ(mBlock->GetMinZ() + mTravel);
+	}
+
+	if (mMaxTravel != newStyle.Buttons.MaxTravel)
+		mMaxTravel = newStyle.Buttons.Travel;
+
+	if (mMaxTravel < mTravel)
+		throw logic_error("Travel can not be greater than Max Travel.");
 
 	UpdateParts(true);
 	UpdateSizeConstraints();
@@ -176,7 +162,6 @@ void ButtonBase::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 
 void ButtonBase::HandleThemeChanged()
 {
-	UpdateParts(true);
 	UpdateSizeConstraints();
 }
 
@@ -228,7 +213,6 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	if (cancelPush)
 		mBlock->CancelAllGestures();
 
-	auto &&theme = *GetTheme();
 	const auto &buttonStyle = GetEffectiveStyle().Buttons;
 	const auto slotPadding2 = 2 * buttonStyle.SlotPadding;
 

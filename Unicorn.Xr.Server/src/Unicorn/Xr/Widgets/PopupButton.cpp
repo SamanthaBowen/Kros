@@ -6,6 +6,7 @@ using namespace std;
 using namespace std::placeholders;
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 
 PopupButton::PopupButton() :
@@ -46,15 +47,23 @@ void PopupButton::SetPopupWidget(unique_ptr<Widget> popupWidget)
 	mPopup->AddWidget(move(popupWidget));
 }
 
-Length PopupButton::GetToggledTravel() const
-{
-	return mInnerWidget->GetToggledTravel();
-}
-
 void PopupButton::HandleRootChanged(Root *oldRoot, Root *newRoot)
 {
 	if (GetIsToggled())
 		mPopup->SetParent(newRoot);
+}
+
+void PopupButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
+{
+	mInnerWidget->SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			ColorStyleSpec(newStyle.Colors),
+			ModelStyleSpec(newStyle.Model),
+			ButtonStyleSpec(newStyle.Buttons)
+		}
+	);
 }
 
 void PopupButton::HandleIsToggledChanged(optional<bool> newIsToggled)

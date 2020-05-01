@@ -21,7 +21,7 @@ namespace Unicorn::Xr::Widgets
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 		private:
 			PopupButton *mButton;
-			boost::signals2::scoped_connection mButtonToggledTravelChangedConnection;
+			boost::signals2::scoped_connection mButtonEffectiveStyleChangedConnection;
 			boost::signals2::scoped_connection mButtonRelativePoseChanged;
 
 			Popup(PopupButton *button);

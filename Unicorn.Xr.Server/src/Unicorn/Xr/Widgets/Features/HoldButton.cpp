@@ -14,16 +14,6 @@ using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
-shared_ptr<Source<Length>> HoldButton::CreateDefaultTravelSource()
-{
-	return
-		make_shared<ThemeDefaultSource<Length>>
-		(
-			this,
-			&Theme::GetButtonMaxTravel
-		);
-}
-
 HoldButton::HoldButton() :
 	HoldButton("Unnamed Hold Button")
 {
@@ -36,21 +26,8 @@ HoldButton::HoldButton(utf8 name) :
 
 HoldButton::HoldButton(utf8 name, shared_ptr<Source<bool>> source) :
 	WrapperFeature(move(name), move(source)),
-	mStylePressedSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Pressed)),
-	mTravelSource(CreateDefaultTravelSource())
+	mStylePressedSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Pressed))
 {
-	mTravelChangedConnection =
-		mTravelSource.AddValueChangedHandler
-		(
-			[this](const auto, const auto newTravel)
-			{
-				mInnerWidget->SetTravel(*newTravel);
-				mInnerWidget->SetMaxTravel(*newTravel);
-			}
-		);
-	mInnerWidget->SetMaxTravel(mTravelSource.GetValue());
-	mInnerWidget->SetTravel(mTravelSource.GetValue());
-
 	SetValue(false);
 
 	mPressedConnection =
@@ -91,33 +68,6 @@ void HoldButton::SetFaceWidget(shared_ptr<Widget> faceWidget)
 	mInnerWidget->SetFaceWidget(move(faceWidget));
 }
 
-/*
-shared_ptr<Source<Length>> HoldButton::GetTravelSource() const
-{
-	return mTravelSource.GetInnerSource();
-}
-
-void HoldButton::SetTravelSource(shared_ptr<Source<Length>> source)
-{
-	mTravelSource.SetInnerSource(move(source));
-}
-
-void HoldButton::ResetTravelSource()
-{
-	SetTravelSource(CreateDefaultTravelSource());
-}
-
-Length HoldButton::GetTravel() const
-{
-	return mTravelSource.GetValue();
-}
-
-void HoldButton::SetTravel(Length travel)
-{
-	mTravelSource.SetValue(travel);
-}
-*/
-
 void HoldButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	mInnerWidget->SetSpecifiedStyle
@@ -125,7 +75,8 @@ void HoldButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style 
 		StyleBlock
 		{
 			ColorStyleSpec(newStyle.Colors),
-			ModelStyleSpec(newStyle.Model)
+			ModelStyleSpec(newStyle.Model),
+			ButtonStyleSpec(newStyle.Buttons)
 		}
 	);
 }

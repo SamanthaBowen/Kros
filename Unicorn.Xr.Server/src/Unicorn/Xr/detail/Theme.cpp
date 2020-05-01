@@ -1186,42 +1186,6 @@ Length Theme::GetButtonMinimumThickness() const
 	return 3*cm;
 }
 
-// TODO: Move BlockDepth, Travel, and MaxTravel.
-
-namespace
-{
-	Length GetButtonSlotDepth()
-	{
-		//return 2.5*cm;
-		return 1.0*cm;
-	}
-}
-
-/*
-Length Theme::GetButtonBlockDepth() const
-{
-	return 0.75 * GetButtonSlotDepth();
-}
-*/
-
-/*
-Length Theme::GetButtonSlotDepth() const
-{
-	//return 2.5*cm;
-	return 1.0*cm;
-}
-*/
-
-Length Theme::GetButtonMaxTravel() const
-{
-	return 0.75 * GetButtonSlotDepth();
-}
-
-Length Theme::GetButtonToggledMaxTravel() const
-{
-	return 0.375 * GetButtonSlotDepth();
-}
-
 Length Theme::GetCaretThickness() const
 {
 	return 0.5*cm;

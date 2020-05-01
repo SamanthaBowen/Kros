@@ -13,10 +13,25 @@ namespace Unicorn::Xr::Styling
 {
 	struct ButtonStyleSpec
 	{
+		ButtonLengthSpec Travel;
+		ButtonLengthSpec MaxTravel;
 		ButtonLengthSpec BlockDepth;
 		ButtonLengthSpec SlotDepth;
 		ButtonSlotPaddingSpec SlotPadding;
 		MaterialSpec SlotMaterial;
+
+		constexpr ButtonStyleSpec() = default;
+		ButtonStyleSpec(const ButtonStyle &other);
+
+		ButtonStyleSpec
+		(
+			ButtonLengthSpec travel,
+			ButtonLengthSpec maxTravel,
+			ButtonLengthSpec blockDepth,
+			ButtonLengthSpec slotDepth,
+			ButtonSlotPaddingSpec slotPadding,
+			MaterialSpec slotMaterial
+		);
 
 		explicit operator ButtonStyle() const;
 
@@ -32,11 +47,41 @@ namespace Unicorn::Xr::Styling
 		ButtonStyle Compute(const ColorStyle &colors, std::optional<std::reference_wrapper<const ButtonStyle>> parent) const;
 	};
 
+	inline ButtonStyleSpec::ButtonStyleSpec(const ButtonStyle &other) :
+		Travel(other.Travel),
+		MaxTravel(other.MaxTravel),
+		BlockDepth(other.BlockDepth),
+		SlotDepth(other.SlotDepth),
+		SlotPadding(other.SlotPadding),
+		SlotMaterial(other.SlotMaterial)
+	{
+	}
+
+	inline ButtonStyleSpec::ButtonStyleSpec
+	(
+		ButtonLengthSpec travel,
+		ButtonLengthSpec maxTravel,
+		ButtonLengthSpec blockDepth,
+		ButtonLengthSpec slotDepth,
+		ButtonSlotPaddingSpec slotPadding,
+		MaterialSpec slotMaterial
+	) :
+		Travel(travel),
+		MaxTravel(maxTravel),
+		BlockDepth(blockDepth),
+		SlotDepth(slotDepth),
+		SlotPadding(slotPadding),
+		SlotMaterial(slotMaterial)
+	{
+	}
+
 	inline ButtonStyleSpec::operator ButtonStyle() const
 	{
 		return
 			ButtonStyle
 			{
+				Geometry::Length(Travel),
+				Geometry::Length(MaxTravel),
 				Geometry::Length(BlockDepth),
 				Geometry::Length(SlotDepth),
 				boost::qvm::vec<Geometry::Length, 2>(SlotPadding),
@@ -48,6 +93,8 @@ namespace Unicorn::Xr::Styling
 	inline bool ButtonStyleSpec::operator ==(const ButtonStyleSpec &rhs) const
 	{
 		return
+			(Travel == rhs.Travel) and
+			(MaxTravel == rhs.MaxTravel) and
 			(BlockDepth == rhs.BlockDepth) and
 			(SlotDepth == rhs.SlotDepth) and
 			(SlotPadding == rhs.SlotPadding) and
@@ -57,6 +104,8 @@ namespace Unicorn::Xr::Styling
 	inline bool ButtonStyleSpec::operator !=(const ButtonStyleSpec &rhs) const
 	{
 		return
+			(Travel != rhs.Travel) or
+			(MaxTravel != rhs.MaxTravel) or
 			(BlockDepth != rhs.BlockDepth) or
 			(SlotDepth != rhs.SlotDepth) or
 			(SlotPadding != rhs.SlotPadding) or
@@ -67,6 +116,8 @@ namespace Unicorn::Xr::Styling
 	inline bool ButtonStyleSpec::GetIsDefault() const
 	{
 		return
+			(Travel == ButtonLengthSpec::Unspecified) and
+			(MaxTravel == ButtonLengthSpec::Unspecified) and
 			(BlockDepth == ButtonLengthSpec::Unspecified) and
 			(SlotDepth == ButtonLengthSpec::Unspecified) and
 			(SlotPadding == ButtonSlotPaddingSpec::Unspecified) and
@@ -76,6 +127,8 @@ namespace Unicorn::Xr::Styling
 	inline bool ButtonStyleSpec::GetIsFullySpecified() const
 	{
 		return
+			Travel.GetIsFullySpecified() and
+			MaxTravel.GetIsFullySpecified() and
 			BlockDepth.GetIsFullySpecified() and
 			SlotDepth.GetIsFullySpecified() and
 			SlotPadding.GetIsFullySpecified() and
@@ -84,12 +137,18 @@ namespace Unicorn::Xr::Styling
 
 	inline bool ButtonStyleSpec::GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model) const
 	{
-		if (!SlotDepth.GetIsFullySpecified())
-			return false;
+		// Precompute
+		auto maxTravel = MaxTravel.TryCompute(std::nullopt, std::nullopt, std::nullopt);
+		auto slotDepth = SlotDepth.TryCompute(std::nullopt, std::nullopt, std::nullopt);
+
+		maxTravel = MaxTravel.TryCompute(std::nullopt, std::nullopt, slotDepth);
+		slotDepth = SlotDepth.TryCompute(std::nullopt, maxTravel, std::nullopt);
 
 		return
-			BlockDepth.GetIsFullySpecified(Geometry::Length(SlotDepth)) and
-			//SlotDepth.GetIsFullySpecified() and	// Already Checked
+			Travel.GetIsFullySpecified(maxTravel, slotDepth) and
+			maxTravel.has_value() and
+			BlockDepth.GetIsFullySpecified(maxTravel, slotDepth) and
+			slotDepth.has_value() and
 			SlotPadding.GetIsFullySpecified() and
 			SlotMaterial.GetIsFullySpecified(colors, model);
 	}
@@ -99,6 +158,8 @@ namespace Unicorn::Xr::Styling
 		return
 			ButtonStyleSpec
 			{
+				Travel.Cascade(upper.Travel),
+				MaxTravel.Cascade(upper.MaxTravel),
 				BlockDepth.Cascade(upper.BlockDepth),
 				SlotDepth.Cascade(upper.SlotDepth),
 				SlotPadding.Cascade(upper.SlotPadding),
@@ -108,13 +169,24 @@ namespace Unicorn::Xr::Styling
 
 	inline ButtonStyle ButtonStyleSpec::Compute(const ColorStyle &colors, std::optional<std::reference_wrapper<const ButtonStyle>> parent) const
 	{
-		const auto slotDepth = SlotDepth.Compute(parent ? Geometry::Length(parent->get().SlotDepth) : std::optional<Geometry::Length>(std::nullopt), std::nullopt);
+		const auto parentMaxTravel = parent ? Geometry::Length(parent->get().MaxTravel) : std::optional<Geometry::Length>(std::nullopt);
+		const auto parentSlotDepth = parent ? Geometry::Length(parent->get().SlotDepth) : std::optional<Geometry::Length>(std::nullopt);
+
+		// Precompute.
+		auto maxTravel = MaxTravel.TryCompute(parentMaxTravel, std::nullopt, std::nullopt);
+		auto slotDepth = SlotDepth.TryCompute(parentSlotDepth, std::nullopt, std::nullopt);
+
+		// Compute.
+		maxTravel = MaxTravel.Compute(parentMaxTravel, std::nullopt, slotDepth);
+		slotDepth = SlotDepth.Compute(parentSlotDepth, maxTravel, std::nullopt);
 
 		return
 			ButtonStyle
 			{
-				BlockDepth.Compute(parent ? Geometry::Length(parent->get().BlockDepth) : std::optional<Geometry::Length>(std::nullopt), slotDepth),
-				slotDepth,
+				Travel.Compute(parent ? Geometry::Length(parent->get().Travel) : std::optional<Geometry::Length>(std::nullopt), maxTravel, slotDepth),
+				*maxTravel,
+				BlockDepth.Compute(parent ? Geometry::Length(parent->get().BlockDepth) : std::optional<Geometry::Length>(std::nullopt), maxTravel, slotDepth),
+				*slotDepth,
 				SlotPadding.Compute(parent ? boost::qvm::vec<Geometry::Length, 2>(parent->get().SlotPadding) : std::optional<boost::qvm::vec<Geometry::Length, 2>>(std::nullopt)),
 				SlotMaterial.Compute
 				(

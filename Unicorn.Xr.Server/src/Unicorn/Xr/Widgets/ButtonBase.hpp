@@ -24,11 +24,6 @@ namespace Unicorn::Xr::Widgets
 			void SetFaceWidget(Widget *faceWidget);
 			void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
 
-			Geometry::Length GetTravel() const;
-			void SetTravel(Geometry::Length travel);
-			Geometry::Length GetMaxTravel() const;
-			void SetMaxTravel(Geometry::Length maxTravel);
-
 			template <typename Func>
 			boost::signals2::connection AddTraveledRatioChangedHandler(Func &&func) { return mTraveledRatioChanged.connect(func); }
 

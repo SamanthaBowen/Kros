@@ -23,6 +23,7 @@ namespace Unicorn::Xr::Styling
 		StyleBlock(const ModelStyleSpec &model);
 		StyleBlock(const BoxingStyleSpec &boxing);
 		StyleBlock(const TextStyleSpec &texts);
+		StyleBlock(const ButtonStyleSpec &buttons);
 
 		StyleBlock
 		(
@@ -46,6 +47,13 @@ namespace Unicorn::Xr::Styling
 		(
 			const BoxingStyleSpec &boxing,
 			const TextStyleSpec &texts
+		);
+
+		StyleBlock
+		(
+			const ColorStyleSpec &colors,
+			const ModelStyleSpec &model,
+			const ButtonStyleSpec &buttons
 		);
 
 		StyleBlock
@@ -95,6 +103,11 @@ namespace Unicorn::Xr::Styling
 	{
 	}
 
+	inline StyleBlock::StyleBlock(const ButtonStyleSpec &buttons) :
+		Buttons(buttons)
+	{
+	}
+
 	inline StyleBlock::StyleBlock
 	(
 		const ColorStyleSpec &colors,
@@ -132,6 +145,18 @@ namespace Unicorn::Xr::Styling
 	) :
 		Boxing(boxing),
 		Texts(texts)
+	{
+	}
+
+	inline StyleBlock::StyleBlock
+	(
+		const ColorStyleSpec &colors,
+		const ModelStyleSpec &model,
+		const ButtonStyleSpec &buttons
+	) :
+		Colors(colors),
+		Model(model),
+		Buttons(buttons)
 	{
 	}
 

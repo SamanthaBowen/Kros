@@ -26,42 +26,19 @@ namespace Unicorn::Xr::Widgets::Features
 			Widget *GetFaceWidget() const;
 			void SetFaceWidget(Widget *faceWidget);
 			void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
-
-			Geometry::Length GetUntoggledTravel() const;
-			//void SetUntoggledTravel(Geometry::Length untoggledTravel);
-
-			template <typename Handler>
-			boost::signals2::connection AddUntoggledTravelChangedHandler(Handler &&handler);
-
-			Geometry::Length GetToggledTravel() const;
-			//void SetToggledTravel(Geometry::Length toggledTravel);
-
-			template <typename Handler>
-			boost::signals2::connection AddToggledTravelChangedHandler(Handler &&handler);
 		protected:
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
-			std::shared_ptr<Sources::Source<Geometry::Length>>
-			CreateDefaultUntoggledTravelSource();
-
-			std::shared_ptr<Sources::Source<Geometry::Length>>
-			CreateDefaultToggledTravelSource();
-
 			Styling::StylePseudoTagSwitch<1> mStylePressedSwitch;
 			Styling::StylePseudoTagSwitch<2> mStyleToggledSwitch;
 
 			boost::signals2::scoped_connection mPressedConnection;
 			boost::signals2::scoped_connection mReleasedConnection;
 
-			Sources::WrapperSource<Geometry::Length> mUntoggledTravelSource;
-			Sources::WrapperSource<Geometry::Length> mToggledTravelSource;
-
 			virtual void HandleValueChanged(const std::optional<bool> &oldValue, const std::optional<bool> &newValue) override;
-
-			Geometry::Length GetMaxTravel() const;
-			void UpdateTravel();
 	};
 
+	/*
 	template <typename Handler>
 	inline boost::signals2::connection ToggleButton::AddUntoggledTravelChangedHandler(Handler &&handler)
 	{
@@ -73,6 +50,7 @@ namespace Unicorn::Xr::Widgets::Features
 	{
 		return mToggledTravelSource.AddValueChangedHandler(std::forward<Handler>(handler));
 	}
+	*/
 }
 
 #endif

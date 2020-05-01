@@ -16,10 +16,13 @@ PopupButton::PopupButton() :
 
 PopupButton::PopupButton(utf8 name) :
 	WrapperWidget(move(name)),
-	mPopup(unique_ptr<Popup>(new Popup(this)))
+	mPopup(unique_ptr<Popup>(new Popup(this))),
+	mStyleToggledSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Untoggled, StylePseudoTag::Toggled))
 {
 	mIsToggledChangedConnection =
 		mInnerWidget->AddValueChangedHandler(bind(&PopupButton::HandleIsToggledChanged, this, _2));
+
+	mStyleToggledSwitch.Set(mInnerWidget->TryGetValue().value_or(false) ? 0b10 : 0b01);
 }
 
 Widget *PopupButton::GetFaceWidget() const
@@ -72,7 +75,12 @@ void PopupButton::HandleIsToggledChanged(optional<bool> newIsToggled)
 	{
 		if (const auto root = GetRoot())
 			mPopup->SetParent(root);
+
+		mStyleToggledSwitch.Set(0b10);
 	}
 	else
+	{
 		mPopup->SetParent(nullptr);
+		mStyleToggledSwitch.Set(0b01);
+	}
 }

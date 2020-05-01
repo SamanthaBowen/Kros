@@ -7,6 +7,7 @@
 #include "Unicorn/Xr/Input/detail/KeyButton.hpp"
 #include "Unicorn/Xr/Reference/Metric.hpp"
 #include "Unicorn/Xr/Widgets/Popup.hpp"
+#include "Unicorn/Xr/Widgets/PopupButton.hpp"
 #include "Unicorn/Xr/Widgets/Section.hpp"
 #include "Unicorn/Xr/Widgets/SliderHandle.hpp"
 #include "Unicorn/Xr/Widgets/SliderFilling.hpp"
@@ -567,6 +568,38 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 							HighlightedForegroundPhongMaterial,	// Foreground Material
 							HighlightedBackgroundPhongMaterial,	// Background Material
 							HighlightedAccentPhongMaterial		// Accent Material
+						}
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<PopupButton>(),
+					StyleBlock
+					{
+						ButtonStyleSpec
+						{
+							0.75*cm,							// Travel
+							1.25*cm,							// Max Travel
+							1*cm,								// Block Depth
+							1.50*cm,							// Slot Depth
+							ButtonSlotPaddingSpec::Unspecified,	// Slot Padding
+							MaterialSpec::Unspecified			// Slot Material
+						}
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<PopupButton>() & StylePseudoTag::Toggled,
+					StyleBlock
+					{
+						ButtonStyleSpec
+						{
+							1.25*cm,							// Travel
+							ButtonLengthSpec::Unspecified,		// Max Travel
+							ButtonLengthSpec::Unspecified,		// Block Depth
+							ButtonLengthSpec::Unspecified,		// Slot Depth
+							ButtonSlotPaddingSpec::Unspecified,	// Slot Padding
+							MaterialSpec::Unspecified			// Slot Material
 						}
 					}
 				)

@@ -110,7 +110,10 @@ namespace Unicorn::Xr
 				virtual std::shared_ptr<Styling::Stylesheet> GetSpecifiedStylesheet() const override final;
 				void SetSpecifiedStylesheet(std::shared_ptr<Styling::Stylesheet> stylesheet);
 				bool GetHasStylePseudoTag(Styling::StylePseudoTag tag) const;
-				
+
+				template <typename Handler>
+				boost::signals2::connection AddStylePseudoTagHasTagChangedHandler(Handler &&handler);
+
 				const Styling::Flow &GetEffectiveFlow() const;
 
 				template <typename Func>
@@ -221,6 +224,7 @@ namespace Unicorn::Xr
 				std::shared_ptr<Styling::Stylesheet> mStylesheetSpecified;
 				std::vector<Styling::StylePseudoTag> mStylePseudoTagsReserved;
 				std::vector<Styling::StylePseudoTag> mStylePseudoTagsActive;
+				boost::signals2::signal<void (Styling::StylePseudoTag tag, bool hasTag)> mStylePseudoTagHasTagChanged;
 
 				Styling::Flow mStyleEffectiveFlow;
 
@@ -342,7 +346,7 @@ namespace Unicorn::Xr
 		{
 			SetPreferredSize({ preferredWidth, preferredHeight, preferredDepth });
 		}
-		
+
 		template <typename... Tags>
 		inline Styling::StylePseudoTagSwitch<sizeof...(Tags)> Widget::CreateStylePseudoTagSwitch(Tags &&... tags)
 		{
@@ -350,19 +354,18 @@ namespace Unicorn::Xr
 			
 			return Styling::StylePseudoTagSwitch<sizeof...(Tags)>(this, std::forward<Tags>(tags)...);
 		}
-		
-		
+
 		inline void Widget::GrabStylePseudoTagSwitches()
 		{
 		}
-		
+
 		template <typename Arg0, typename... ArgsR>
 		inline void Widget::GrabStylePseudoTagSwitches(Arg0 && arg0, ArgsR &&... argsR)
 		{
 			GrabStylePseudoTagSwitch(std::forward<Arg0>(arg0));
 			GrabStylePseudoTagSwitches(std::forward<ArgsR>(argsR)...);
 		}
-		
+
 		inline void Widget::SetGestureBoundingBox
 		(
 			const Pose &pose,
@@ -370,6 +373,12 @@ namespace Unicorn::Xr
 		)
 		{
 			SetGestureBoundingBox(Geometry::Box(pose, size));
+		}
+
+		template <typename Handler>
+		inline boost::signals2::connection Widget::AddStylePseudoTagHasTagChangedHandler(Handler &&handler)
+		{
+			return mStylePseudoTagHasTagChanged.connect(std::forward<Handler>(handler));
 		}
 	}
 }

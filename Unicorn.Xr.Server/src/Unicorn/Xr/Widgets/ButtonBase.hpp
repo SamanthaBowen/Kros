@@ -44,9 +44,6 @@ namespace Unicorn::Xr::Widgets
 			boost::signals2::signal<void ()> mPressed;
 			boost::signals2::signal<void ()> mReleased;
 
-			Geometry::Length mTravel;
-			Geometry::Length mMaxTravel;
-
 			std::unique_ptr<detail::ButtonBlock> mBlock;
 			std::unique_ptr<Xr::detail::Parts::Plane> mPlaneTop;
 			std::unique_ptr<Xr::detail::Parts::Plane> mPlaneLeft;

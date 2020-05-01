@@ -31,6 +31,7 @@ namespace Unicorn::Xr::Widgets
 		protected:
 			std::unique_ptr<Popup> mPopup;
 		private:
+			Styling::StylePseudoTagSwitch<2> mStyleToggledSwitch;
 			boost::signals2::scoped_connection mIsToggledChangedConnection;
 
 			virtual void HandleRootChanged(Root *oldRoot, Root *newRoot) override;

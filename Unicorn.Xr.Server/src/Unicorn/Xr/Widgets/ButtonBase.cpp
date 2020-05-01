@@ -30,8 +30,6 @@ using namespace Unicorn::Xr::Widgets::Containers;
 ButtonBase::ButtonBase() :
 	Widget("Button Base"),
 	mIsPressed(false),
-	mTravel(GetEffectiveStyle().Buttons.Travel),
-	mMaxTravel(GetEffectiveStyle().Buttons.MaxTravel),
 	mBlock(AddChildUnowned(make_unique<ButtonBlock>())),
 	mPlaneTop(AddChildUnowned(make_unique<Plane>(true))),
 	mPlaneLeft(AddChildUnowned(make_unique<Plane>(true))),
@@ -69,7 +67,7 @@ ButtonBase::ButtonBase() :
 			}
 		);
 
-	mBlock->SetMaxZ(mBlock->GetMinZ() + mTravel);
+	mBlock->SetMaxZ(mBlock->GetMinZ() + GetEffectiveStyle().Buttons.Travel);
 	UpdateParts(false);
 }
 
@@ -119,22 +117,26 @@ void ButtonBase::HandleEffectiveStyleChanged(const Style &oldStyle, const Style 
 		}
 	);
 
-	if (mTravel != newStyle.Buttons.Travel)
+	const auto &newButtonStyle = newStyle.Buttons;
+
+	bool zChanged = false;
+
+	if (oldStyle.Buttons.Travel != newButtonStyle.Travel)
 	{
-		mTravel = newStyle.Buttons.Travel;
-		mBlock->SetMaxZ(mBlock->GetMinZ() + mTravel);
+		mBlock->SetMaxZ(mBlock->GetMinZ() + newButtonStyle.Travel);
 	}
 
-	if (mMaxTravel != newStyle.Buttons.MaxTravel)
-		mMaxTravel = newStyle.Buttons.Travel;
+	zChanged |= (oldStyle.Buttons.MaxTravel != newButtonStyle.MaxTravel);
 
-	if (mMaxTravel < mTravel)
+	if (newButtonStyle.MaxTravel < newButtonStyle.Travel)
 		throw logic_error("Travel can not be greater than Max Travel.");
 
-	UpdateParts(true);
+	zChanged |= (oldStyle.Buttons.BlockDepth != newButtonStyle.BlockDepth);
+
+	UpdateParts(zChanged);
 	UpdateSizeConstraints();
 
-	const auto slotMaterial = newStyle.Buttons.SlotMaterial;
+	const auto slotMaterial = newButtonStyle.SlotMaterial;
 
 	mPlaneTop->SetMaterial(slotMaterial);
 	mPlaneLeft->SetMaterial(slotMaterial);
@@ -221,6 +223,8 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	const vec<Length, 3> blockSize = { X(slotSize) - X(slotPadding2), Y(slotSize) - Y(slotPadding2), buttonStyle.BlockDepth };
 	const auto &slotSizeHalf = slotSize/2;
 
+	const auto maxTravel = buttonStyle.MaxTravel;
+
 	auto slotZ = -Z(size)/2 + Z(slotSizeHalf);
 
 	mPlaneTop->SetPosition(0, Y(slotSizeHalf), slotZ);
@@ -238,7 +242,7 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	mPlaneBack->SetPosition(0, 0, slotZ - Z(slotSizeHalf));
 	mPlaneBack->SetSize(XY(slotSize));
 
-	auto blockZ = slotZ - Z(slotSizeHalf) + Z(blockSize)/2 + mMaxTravel;
+	auto blockZ = slotZ - Z(slotSizeHalf) + Z(blockSize)/2 + maxTravel;
 
 	// HACK: Temporarily make block unusable while we mutate it's position and size.
 	if (cancelPush)
@@ -254,8 +258,8 @@ void ButtonBase::UpdateParts(bool cancelPush)
 	if (cancelPush)
 	{
 		// Reenable Block
-		mBlock->SetMinZ(blockZ - mMaxTravel);
-		mBlock->SetMaxZ(blockZ + (mTravel - mMaxTravel));
+		mBlock->SetMinZ(blockZ - maxTravel);
+		mBlock->SetMaxZ(blockZ + (buttonStyle.Travel - maxTravel));
 	}
 }
 
@@ -266,7 +270,7 @@ void ButtonBase::UpdateSizeConstraints()
 
 	auto &&theme = GetTheme();
 	const auto &buttonStyle = GetEffectiveStyle().Buttons;
-	auto preferredDepth = buttonStyle.BlockDepth + mMaxTravel;
+	auto preferredDepth = buttonStyle.BlockDepth + buttonStyle.MaxTravel;
 	const auto preferredThickness = theme->GetButtonMinimumThickness();
 	const auto slotPadding2 = 2 * buttonStyle.SlotPadding;
 

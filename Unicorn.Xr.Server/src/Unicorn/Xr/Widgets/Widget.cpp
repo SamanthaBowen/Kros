@@ -369,56 +369,69 @@ void Widget::SetHasStylePseudoTag(Styling::StylePseudoTag tag, bool hasTag)
 {
 	const auto end = mStylePseudoTagsActive.end();
 	const auto iter = find(mStylePseudoTagsActive.begin(), end, tag);
-	
+	const bool oldHasTag = (iter != end);
+
 	if (hasTag)
 	{
-		if (iter == end)
+		if (!oldHasTag)
 			mStylePseudoTagsActive.push_back(tag);
 	}
 	else
 	{
-		if (iter != end)
+		if (oldHasTag)
 			mStylePseudoTagsActive.erase(iter);
 	}
-	
-	UpdateEffectiveStyle();
+
+	if (oldHasTag != hasTag)
+	{
+		UpdateEffectiveStyle();
+		mStylePseudoTagHasTagChanged(tag, hasTag);
+	}
 }
 
 void Widget::SetHasStylePseudoTags(array_view<const StylePseudoTag> tags, unsigned long flags)
 {
-	bool tagsChanged = false;
+	dynamic_bitset<unsigned long> flagsChangedBitset(tags.size(), 0);
 	dynamic_bitset<unsigned long> flagsBitset(tags.size(), flags);
-	
+
 	for (size_t i = 0; i < tags.size(); ++i)
 	{
 		const auto end = mStylePseudoTagsActive.end();
 		const auto &tag = tags[i];
 		const auto iter = find(mStylePseudoTagsActive.begin(), end, tag);
+		const bool oldHasTag = (iter != end);
 
 		if (flagsBitset.test(i))
 		{
 			// If the flag is not already active.
-			if (iter == end)
+			if (!oldHasTag)
 			{
-				tagsChanged = true;
-
+				flagsChangedBitset.set(i, true);
 				mStylePseudoTagsActive.push_back(tag);
 			}
 		}
 		else
 		{
 			// If the flag is not already inactive.
-			if (iter != end)
+			if (oldHasTag)
 			{
-				tagsChanged = true;
-
+				flagsChangedBitset.set(i, true);
 				mStylePseudoTagsActive.erase(iter);
 			}
 		}
 	}
 
-	if (tagsChanged)
+	if (flagsChangedBitset.any())
+	{
 		UpdateEffectiveStyle();
+
+		// Trigger tag changed event.
+		for (size_t i = 0; i < tags.size(); ++i)
+		{
+			if (flagsChangedBitset.test(i))
+				mStylePseudoTagHasTagChanged(tags[i], flagsBitset.test(i));
+		}
+	}
 }
 
 void Widget::GrabStylePseudoTagSwitch(StylePseudoTag tag)

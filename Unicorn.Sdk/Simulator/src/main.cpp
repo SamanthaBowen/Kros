@@ -126,8 +126,6 @@ namespace
 		if (!TrySetSupportedFormats(*videoSourceV4l))
 			throw runtime_error("Could not use any supported video format.");
 
-		// TODO: Set control after media stream started.
-
 		auto autoExposureControl = videoSourceV4l->GetAutoExposureControl();
 		auto exposureControl = videoSourceV4l->GetExposureControl();
 		auto gainControl = videoSourceV4l->GetGainControl();
@@ -138,6 +136,8 @@ namespace
 			exposureControl->SetValue((1/60.0) * si::seconds);
 			gainControl->SetValue(1);
 		}
+		else if (!autoExposureControl and !exposureControl and gainControl)
+			gainControl->SetValue(4);
 
 		return make_shared<OpencvCodec>()->Connect(videoSourceV4l);
 	}

@@ -7,9 +7,35 @@ using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Input;
 
+ActionSet::const_iterator::const_iterator(internal_iterator obj) :
+	mInternal(std::move(obj))
+{
+}
+
+Action<void> ActionSet::const_iterator::operator *() const
+{
+	return mInternal->second.get();
+}
+
+ActionSet::const_iterator &ActionSet::const_iterator::operator ++()
+{
+	++mInternal;
+	return *this;
+}
+
 ActionSet::ActionSet(detail::ActionSetImpl *impl) :
 	mImpl(impl)
 {
+}
+
+ActionSet::const_iterator ActionSet::begin() const
+{
+	return mImpl->mActions.cbegin();
+}
+
+ActionSet::const_iterator ActionSet::end() const
+{
+	return mImpl->mActions.cend();
 }
 
 const Id &ActionSet::GetId() const

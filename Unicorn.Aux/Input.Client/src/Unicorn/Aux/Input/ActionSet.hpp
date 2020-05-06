@@ -1,6 +1,7 @@
 #ifndef Unicorn_Aux_Input_ActionSet_hpp
 #define Unicorn_Aux_Input_ActionSet_hpp
 
+#include <unordered_map>
 #include <Unicorn/Utils/Id.hpp>
 
 namespace Unicorn::Aux::Input
@@ -15,6 +16,7 @@ namespace Unicorn::Aux::Input
 	namespace detail
 	{
 		class ActionSetImpl;
+		class ActionImpl;
 	}
 
 	struct ActionSetInfo
@@ -29,9 +31,30 @@ namespace Unicorn::Aux::Input
 		friend detail::ActionSetImpl;
 
 		public:
+			class const_iterator
+			{
+				friend ActionSet;
+
+				public:
+					bool operator !=(const const_iterator &rhs) const;
+
+					Action<void> operator *() const;
+					const_iterator &operator ++();
+				private:
+					using internal_iterator =
+						std::unordered_map<Utils::Text::utf8, std::unique_ptr<detail::ActionImpl>>::const_iterator;
+
+					internal_iterator mInternal;
+
+					const_iterator(internal_iterator obj);
+			};
+
 			bool operator==(const ActionSet &rhs) const;
 			bool operator!=(const ActionSet &rhs) const;
 			size_t hash_code() const;
+
+			const_iterator begin() const;
+			const_iterator end() const;
 
 			const Utils::Id &GetId() const;
 			const ActionSetInfo &GetInfo() const;
@@ -55,6 +78,11 @@ namespace Unicorn::Aux::Input
 
 namespace Unicorn::Aux::Input
 {
+	inline bool ActionSet::const_iterator::operator !=(const ActionSet::const_iterator &rhs) const
+	{
+		return mInternal != rhs.mInternal;
+	}
+
 	inline std::string to_string(ActionSet obj)
 	{
 		return obj.GetId().ReverseDomainName;

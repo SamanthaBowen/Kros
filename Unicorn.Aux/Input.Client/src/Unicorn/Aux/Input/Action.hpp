@@ -30,6 +30,7 @@ namespace Unicorn::Aux::Input
 	template <>
 	class Action<void>
 	{
+		friend ActionSet;
 		friend detail::ActionSetImpl;
 
 		template <typename U>

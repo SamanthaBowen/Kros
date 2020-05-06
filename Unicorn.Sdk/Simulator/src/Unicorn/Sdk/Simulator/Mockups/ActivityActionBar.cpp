@@ -5,15 +5,20 @@
 #include <Unicorn/Xr/Widgets/Features/Label.hpp>
 #include <Unicorn/Xr/Widgets/Features/ProcedureButton.hpp>
 
+#include "Unicorn/Sdk/Simulator/Actions/Edit.hpp"
+#include "Unicorn/Sdk/Simulator/Actions/Misc.hpp"
+
 using namespace std;
 using namespace std::placeholders;
 using namespace Unicorn::Utils::Text;
+using namespace Unicorn::Aux::Input;
 
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
 
+using namespace Unicorn::Sdk::Simulator;
 using namespace Unicorn::Sdk::Simulator::Mockups;
 
 ActivityActionBar::ActionCategoryInfo::ActionCategoryInfo
@@ -46,40 +51,89 @@ ActivityActionBar::ActivityActionBar() :
 	Section("Activity Action Bar"),
 	mContainer(SetInnerWidgetUnowned(make_unique<LinearContainer>(DirectionSpec::Next)))
 {
-	AddActionCategory("File").AddActions("Save", "Save As");
-	AddActionCategory("View").AddActions("Reset Zoom", "Zoom In", "Zoom Out");
-	AddActionCategory("Edit").AddActions("Cut", "Copy", "Paste");
 }
 
-ActivityActionBar::ActionCategoryInfo &ActivityActionBar::AddActionCategory(utf8 name)
+bool ActivityActionBar::GetIsEmpty() const
+{
+	return mCategoriesByName.empty();
+}
+
+void ActivityActionBar::Add(ActionSet actionSet)
+{
+	bool oldIsEmpty = GetIsEmpty();
+
+	if (actionSet == Actions::File::ActionSet)
+		AddActionCategory("File", actionSet, 0);
+	else if (actionSet == Actions::View::ActionSet)
+		AddActionCategory("View", actionSet, 1);
+	else if (actionSet == Actions::Edit::ActionSet)
+		AddActionCategory("Edit", actionSet, 2);
+	else if (actionSet == Actions::Connect::ActionSet)
+		AddActionCategory("Connect", actionSet, 3);
+	else
+		AddActionCategory(actionSet.GetInfo().Name, actionSet, -1);
+
+	if (oldIsEmpty)
+		mIsEmptyChanged(false);
+}
+
+void ActivityActionBar::Clear()
+{
+	bool oldIsEmpty = GetIsEmpty();
+
+	mContainer->RemoveAllWidgets();
+	mCategoriesByName.clear();
+
+	if (!oldIsEmpty)
+		mIsEmptyChanged(true);
+}
+
+ActivityActionBar::ActionCategoryInfo &ActivityActionBar::AddActionCategory(utf8 name, ActionSet actions, size_t index)
 {
 	auto popupButton = make_unique<PopupButton>();
-	popupButton->SetFaceWidget(make_unique<Label>("l", move(name)));
+	popupButton->SetFaceWidget(make_unique<Label>("l", name));
 	auto popupMenu = make_unique<LinearContainer>();
 	popupButton->SetPopupWidget(popupMenu.get());
 
-	mContainer->AddWidget(popupButton.get());
+	if (index > mContainer->GetWidgetCount() or index < 0)
+		index = mContainer->GetWidgetCount();
 
-	size_t categoryIndex = mCategories.size();
-	auto isToggledChangedConnection = popupButton->AddIsToggledChangedHandler(bind(&ActivityActionBar::HandleCategoryToggled, this, categoryIndex, _2));
+	mContainer->AddWidget(popupButton.get(), index);
 
-	return
-		mCategories.emplace_back
+	auto isToggledChangedConnection = popupButton->AddIsToggledChangedHandler(bind(&ActivityActionBar::HandleCategoryToggled, this, name, _2));
+
+	auto &category =
+		mCategoriesByName.emplace
 		(
-			move(popupMenu),
-			move(popupButton),
-			move(isToggledChangedConnection)
-		);
+			piecewise_construct,
+			make_tuple(move(name)),
+			make_tuple
+			(
+				move(popupMenu),
+				move(popupButton),
+				move(isToggledChangedConnection)
+			)
+		).first->second;
+
+	for (auto action : actions)
+		category.AddActions(action.GetInfo().Name);
+
+	return category;
 }
 
-void ActivityActionBar::HandleCategoryToggled(size_t categoryIndex, bool newIsToggled)
+ActivityActionBar::ActionCategoryInfo &ActivityActionBar::GetActionCategory(utf8_view name)
+{
+	return mCategoriesByName.at(name);
+}
+
+void ActivityActionBar::HandleCategoryToggled(utf8_view name, bool newIsToggled)
 {
 	if (newIsToggled)
 	{
-		for (size_t i = 0; i < mCategories.size(); ++i)
+		for (auto &category : mCategoriesByName)
 		{
-			if (i != categoryIndex)
-				mCategories[i].Button->SetIsToggled(false);
+			if (utf8_view(category.first) != name)
+				category.second.Button->SetIsToggled(false);
 		}
 	}
 }

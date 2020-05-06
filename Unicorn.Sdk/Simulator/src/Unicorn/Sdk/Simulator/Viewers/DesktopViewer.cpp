@@ -524,7 +524,7 @@ bool DesktopViewer::mouseMoved(const OIS::MouseEvent &arg)
 	auto &&mouseZ = arg.state.Z.rel;
 
 	if (mouseZ != 0)
-		mXrMouseZ = clamp(mXrMouseZ + mouseZ * 1*cm/120, 0.0*m, Reference::Human::ThumbTipReach::cMale95p);
+		mXrMouseZ = clamp(mXrMouseZ + mouseZ * 0.5*cm/120, 0.0*m, Reference::Human::ThumbTipReach::cMale95p);
 
 	return true;
 }

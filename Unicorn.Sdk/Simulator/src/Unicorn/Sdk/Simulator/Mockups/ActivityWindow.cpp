@@ -116,6 +116,9 @@ ActivityWindow::ActivityWindow(Station *station) :
 
 	mActionBar = make_unique<ActivityActionBar>();
 
+	mActionBar->AddIsEmptyChangedHandler([this] (auto isEmpty) { SetActionBarIsVisible(!isEmpty); });
+	SetActionBarIsVisible(!mActionBar->GetIsEmpty());
+
 	mTitleNavigationRow->AddWidget(mHistoryBar.get());
 	mTitleNavigationRow->AddWidget(mIntentBar.get());
 
@@ -124,7 +127,6 @@ ActivityWindow::ActivityWindow(Station *station) :
 	GetTitleSection()->SetInnerWidget(mTitleContainer.get());
 
 	SetActivity(nullptr);
-	SetActionBarIsVisible(true);
 }
 
 ActivityWindow::ActivityWindow(Station *station, unique_ptr<Activity> activity) :
@@ -202,6 +204,9 @@ void ActivityWindow::SetActivityImpl(unique_ptr<Activity> activity)
 	mColorChangedConnection.disconnect();
 	mIntentChangedConnection.disconnect();
 	mWidgetChangedConnection.disconnect();
+	mActionSetAddedConnection.disconnect();
+
+	mActionBar->Clear();
 
 	mActivity = move(activity);
 
@@ -226,6 +231,17 @@ void ActivityWindow::SetActivityImpl(unique_ptr<Activity> activity)
 
 		mWidgetChangedConnection = mActivity->AddWidgetChangedHandler(bind((void (ActivityWindow::*)(Widget *))(&ActivityWindow::SetInnerWidget), this, _2));
 		SetInnerWidget(mActivity->GetWidget());
+
+		mActionSetAddedConnection = mActivity->AddActionSetAddedHandler
+		(
+			[this](auto actionSet)
+			{
+				mActionBar->Add(actionSet);
+			}
+		);
+
+		for (auto actionSet : mActivity->mActionSets)
+			mActionBar->Add(actionSet);
 	}
 	else
 	{

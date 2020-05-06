@@ -1,6 +1,8 @@
 #ifndef Unicorn_Sdk_Simulator_Mockups_Activity_hpp
 #define Unicorn_Sdk_Simulator_Mockups_Activity_hpp
 
+#include <unordered_set>
+#include <Unicorn/Aux/Input/ActionSet.hpp>
 #include <Unicorn/Xr/Widgets/Widget.hpp>
 #include "ActivityIntent.hpp"
 
@@ -37,6 +39,9 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			template <typename Handler>
 			boost::signals2::connection AddWidgetChangedHandler(Handler &&handler);
+
+			template <typename Handler>
+			boost::signals2::connection AddActionSetAddedHandler(Handler &&handler);
 		protected:
 			ActivityWindow *GetWindow();
 
@@ -45,6 +50,8 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			void SetWidget(Xr::Widgets::Widget *widget);
 			void SetWidget(std::shared_ptr<Xr::Widgets::Widget> widget);
 			void SetWidget(std::unique_ptr<Xr::Widgets::Widget> widget);
+
+			void AddActionSet(Aux::Input::ActionSet actionSet);
 		private:
 			ActivityWindow *mWindow;
 			Utils::Text::utf8 mTitle;
@@ -52,11 +59,13 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			ActivityIntent mIntent;
 			Xr::Widgets::Widget *mWidget;
 			std::shared_ptr<Xr::Widgets::Widget> mWidgetShared;
+			std::unordered_set<Aux::Input::ActionSet> mActionSets;
 
 			boost::signals2::signal<void (const Utils::Text::utf8 &oldTitle, const Utils::Text::utf8 &newTitle)> mTitleChanged;
 			boost::signals2::signal<void (const Aux::Graphics::Colors::Color &oldAccentColor, const Aux::Graphics::Colors::Color &newAccentColor)> mColorChanged;
 			boost::signals2::signal<void (const ActivityIntent &oldIntent, const ActivityIntent &newIntent)> mIntentChanged;
 			boost::signals2::signal<void (Xr::Widgets::Widget *oldWidget, Xr::Widgets::Widget *newWidget)> mWidgetChanged;
+			boost::signals2::signal<void (Aux::Input::ActionSet actionSet)> mActionSetAdded;
 	};
 
 	template <typename Handler>
@@ -81,6 +90,12 @@ namespace Unicorn::Sdk::Simulator::Mockups
 	inline boost::signals2::connection Activity::AddWidgetChangedHandler(Handler &&handler)
 	{
 		return mWidgetChanged.connect(std::forward<Handler>(handler));
+	}
+
+	template <typename Handler>
+	inline boost::signals2::connection Activity::AddActionSetAddedHandler(Handler &&handler)
+	{
+		return mActionSetAdded.connect(std::forward<Handler>(handler));
 	}
 }
 

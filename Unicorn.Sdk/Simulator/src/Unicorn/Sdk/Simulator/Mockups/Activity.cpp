@@ -5,6 +5,7 @@
 using namespace std;
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Unicorn::Aux::Input;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Sdk::Simulator::Mockups;
 using namespace Unicorn::Sdk::Simulator::Reference;
@@ -106,4 +107,10 @@ void Activity::SetWidget(shared_ptr<Widget> widget)
 void Activity::SetWidget(unique_ptr<Widget> widget)
 {
 	SetWidget(shared_ptr<Widget>(widget.release()));
+}
+
+void Activity::AddActionSet(ActionSet actionSet)
+{
+	if (mActionSets.insert(actionSet).second)
+		mActionSetAdded(actionSet);
 }

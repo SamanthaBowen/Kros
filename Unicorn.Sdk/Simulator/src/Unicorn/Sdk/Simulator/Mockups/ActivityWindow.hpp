@@ -84,6 +84,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			boost::signals2::scoped_connection mColorChangedConnection;
 			boost::signals2::scoped_connection mIntentChangedConnection;
 			boost::signals2::scoped_connection mWidgetChangedConnection;
+			boost::signals2::scoped_connection mActionSetAddedConnection;
 
 			void SetTitle(Utils::Text::utf8 title);
 			void SetAccentColor(Aux::Graphics::Colors::Color accentColor);

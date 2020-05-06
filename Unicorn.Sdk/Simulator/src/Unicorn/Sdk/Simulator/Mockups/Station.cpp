@@ -17,6 +17,7 @@
 #include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 #include "EmailPanel.hpp"
 #include "Activities/DefaultActivity.hpp"
+#include "Activities/EmailActivity.hpp"
 #include "Activities/LaunchMenuActivity.hpp"
 #include "Activities/WelcomeActivity.hpp"
 
@@ -169,7 +170,7 @@ unique_ptr<Activity> Station::AcquireActivity(ActivityIntent intent)
 	else if (PathMatches(path, "Welcome"))
 		return make_unique<WelcomeActivity>(move(intent));
 	else if (PathMatches(path, "New", "Email Draft"))
-		return make_unique<Activity>("New Email Draft", Tomato, move(intent), make_unique<EmailPanel>());
+		return make_unique<EmailActivity>(move(intent));
 	else
 		return make_unique<DefaultActivity>(move(intent));
 }

@@ -1,7 +1,9 @@
 #ifndef Unicorn_Sdk_Simulator_Mockups_ActivityActionBar_hpp
 #define Unicorn_Sdk_Simulator_Mockups_ActivityActionBar_hpp
 
-#include <vector>
+#include <unordered_map>
+
+#include <Unicorn/Aux/Input/ActionSet.hpp>
 
 #include <Unicorn/Xr/Widgets/PopupButton.hpp>
 #include <Unicorn/Xr/Widgets/Section.hpp>
@@ -14,6 +16,13 @@ namespace Unicorn::Sdk::Simulator::Mockups
 	{
 		public:
 			ActivityActionBar();
+
+			bool GetIsEmpty() const;
+			void Add(Aux::Input::ActionSet actionSet);
+			void Clear();
+
+			template <typename Handler>
+			boost::signals2::connection AddIsEmptyChangedHandler(Handler &&handler);
 		private:
 			struct ActionCategoryInfo
 			{
@@ -35,11 +44,19 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			};
 
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mContainer;
-			std::vector<ActionCategoryInfo> mCategories;
+			std::unordered_map<Utils::Text::utf8, ActionCategoryInfo> mCategoriesByName;
+			boost::signals2::signal<void (bool isEmpty)> mIsEmptyChanged;
 
-			ActionCategoryInfo &AddActionCategory(Utils::Text::utf8 name);
-			void HandleCategoryToggled(size_t categoryIndex, bool newIsToggled);
+			ActionCategoryInfo &AddActionCategory(Utils::Text::utf8 name, Aux::Input::ActionSet actions, size_t index);
+			ActionCategoryInfo &GetActionCategory(Utils::Text::utf8_view name);
+			void HandleCategoryToggled(Utils::Text::utf8_view name, bool newIsToggled);
 	};
+
+	template <typename Handler>
+	boost::signals2::connection ActivityActionBar::AddIsEmptyChangedHandler(Handler &&handler)
+	{
+		return mIsEmptyChanged.connect(std::forward<Handler>(handler));
+	}
 }
 
 #endif

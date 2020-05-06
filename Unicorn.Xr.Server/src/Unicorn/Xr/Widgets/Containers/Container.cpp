@@ -229,6 +229,17 @@ void Container::RemoveWidgetInternal(const shared_ptr<Widget> &widget)
 	RemoveWidgetInternal(widget.get());
 }
 
+void Container::RemoveAllWidgets()
+{
+	vector<Widget *> widgets;
+
+	for (const auto &widgetInfoPair : mWidgetInfos)
+		widgets.push_back(widgetInfoPair.first);
+
+	for (const auto widget : widgets)
+		RemoveWidget(widget);
+}
+
 bool Container::GetWidgetProgrammerMovable(Widget *widget) const
 {
 	return mWidgetInfos.at(widget).ProgrammerMovable;

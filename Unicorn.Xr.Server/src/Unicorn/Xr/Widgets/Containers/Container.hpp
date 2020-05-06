@@ -67,6 +67,8 @@ namespace Unicorn::Xr::Widgets
 				virtual void RemoveWidget(Widget *widget) = 0;
 				void RemoveWidget(const std::shared_ptr<Widget> &widget);
 
+				void RemoveAllWidgets();
+
 				/*!
 					\brief Get whether the user can rearrange the layout of the Widgets.
 

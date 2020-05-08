@@ -70,6 +70,9 @@
 #include "PoseSign.hpp"
 #include "WelcomeSign.hpp"
 
+#include <OgreSceneNode.h>
+#include "Unicorn/Sdk/Simulator/detail/VoxelGrid.hpp"
+
 using namespace std;
 using namespace std::placeholders;
 
@@ -223,6 +226,14 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	superspace->SetAllowUserArrangement(true);
 
 	AddChild(superspace);
+
+	/*
+	auto voxelGrid = new detail::VoxelGrid(make_shared<Utils::Geometry::grid3d<size_t>>(2, 2, 1), 1);
+
+	viewer->AddEffectiveStyleChangedHandler([voxelGrid](const auto &, const auto &newStyle) { voxelGrid->SetMaterial(newStyle.Model.BackgroundMaterial.GetOgreMaterial()); });
+
+	GetSceneNode()->attachObject(voxelGrid);
+	*/
 
 	//auto welcomeSign = yield_shared(new WelcomeSign());
 	//superspace->AddWidget(welcomeSign);

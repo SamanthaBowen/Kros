@@ -24,15 +24,23 @@ namespace Ogre
 }
 
 // TODO: Isolate from Ogre... somehow.
-namespace Unicorn::Sdk::Simulator::Viewers
+namespace Unicorn::Sdk::Simulator
 {
-	class ArCamera;
-	class SimulatorViewer;
-	class CalibrationTool;
-
-	namespace Openvr
+	namespace Playgrounds
 	{
-		class OpenvrRenderModel;
+		class Playground;
+	}
+
+	namespace Viewers
+	{
+		class ArCamera;
+		class SimulatorViewer;
+		class CalibrationTool;
+
+		namespace Openvr
+		{
+			class OpenvrRenderModel;
+		}
 	}
 }
 
@@ -123,6 +131,7 @@ namespace Unicorn::Xr
 		friend Widgets::Features::BasicTextFeature;
 
 		// TODO: Unfriend
+		friend Unicorn::Sdk::Simulator::Playgrounds::Playground;
 		friend Unicorn::Sdk::Simulator::Viewers::ArCamera;
 		friend Unicorn::Sdk::Simulator::Viewers::SimulatorViewer;
 		friend Unicorn::Sdk::Simulator::Viewers::CalibrationTool;

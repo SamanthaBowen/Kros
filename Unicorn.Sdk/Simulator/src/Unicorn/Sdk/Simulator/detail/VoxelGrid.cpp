@@ -10,6 +10,7 @@ using namespace Unicorn::Sdk::Simulator::detail;
 
 VoxelGrid::VoxelGrid(shared_ptr<const grid3d<size_t>> grid, size_t pallete) :
 	mGrid(move(grid)),
+	mPallete(pallete),
 	mRenderOpInvalidated(true)
 {
 	setBoundingBox(Ogre::AxisAlignedBox(Ogre::Vector3(-0.5, -0.5, -0.5), Ogre::Vector3(0.5, 0.5, 0.5)));
@@ -86,28 +87,30 @@ namespace
 	)
 	{
 		// First Triangle
-		*Ve<Ogre::Real>(next)++ = X(corner0);
-		*Ve<Ogre::Real>(next)++ = Y(corner0);
-		*Ve<Ogre::Real>(next)++ = Z(corner0);
-		*Ve<Ogre::Real>(next)++ = X(corner1);
-		*Ve<Ogre::Real>(next)++ = Y(corner1);
-		*Ve<Ogre::Real>(next)++ = Z(corner1);
-		*Ve<Ogre::Real>(next)++ = X(corner2);
-		*Ve<Ogre::Real>(next)++ = Y(corner2);
-		*Ve<Ogre::Real>(next)++ = Z(corner2);
+		*Ve<float>(next)++ = X(corner0);
+		*Ve<float>(next)++ = Y(corner0);
+		*Ve<float>(next)++ = Z(corner0);
+		*Ve<float>(next)++ = X(corner1);
+		*Ve<float>(next)++ = Y(corner1);
+		*Ve<float>(next)++ = Z(corner1);
+		*Ve<float>(next)++ = X(corner2);
+		*Ve<float>(next)++ = Y(corner2);
+		*Ve<float>(next)++ = Z(corner2);
 
 		// Second Triangle
-		*Ve<Ogre::Real>(next)++ = X(corner2);
-		*Ve<Ogre::Real>(next)++ = Y(corner2);
-		*Ve<Ogre::Real>(next)++ = Z(corner2);
-		*Ve<Ogre::Real>(next)++ = X(corner3);
-		*Ve<Ogre::Real>(next)++ = Y(corner3);
-		*Ve<Ogre::Real>(next)++ = Z(corner3);
-		*Ve<Ogre::Real>(next)++ = X(corner0);
-		*Ve<Ogre::Real>(next)++ = Y(corner0);
-		*Ve<Ogre::Real>(next)++ = Z(corner0);
+		*Ve<float>(next)++ = X(corner2);
+		*Ve<float>(next)++ = Y(corner2);
+		*Ve<float>(next)++ = Z(corner2);
+		*Ve<float>(next)++ = X(corner3);
+		*Ve<float>(next)++ = Y(corner3);
+		*Ve<float>(next)++ = Z(corner3);
+		*Ve<float>(next)++ = X(corner0);
+		*Ve<float>(next)++ = Y(corner0);
+		*Ve<float>(next)++ = Z(corner0);
 	}
 }
+
+#include <iostream>
 
 void VoxelGrid::UpdateRenderOp()
 {
@@ -128,11 +131,9 @@ void VoxelGrid::UpdateRenderOp()
 	const auto &grid = *mGrid;
 	const auto gridSize = grid.size();
 
-	Ogre::Real voxelWidth = 1.0/X(gridSize);
-	Ogre::Real voxelHeight = 1.0/Y(gridSize);
-	Ogre::Real voxelDepth = 1.0/Z(gridSize);
+	size_t voxelFaceCount = 0;
 
-	size_t voxelFaceCount;
+	//cout << "{ " << X(gridSize) << ", " << Y(gridSize) << ", " << Z(gridSize) << " }" << endl;
 
 	for (size_t k = 0; k < Z(gridSize); ++k)
 	{
@@ -140,6 +141,9 @@ void VoxelGrid::UpdateRenderOp()
 		{
 			for (size_t i = 0; i < X(gridSize); ++i)
 			{
+				//cout << "{ " << i << ", " << j << ", " << k << " }" << endl;
+				//cout << "[] = " << grid[{ i, j, k }] << endl;
+
 				if (grid[{ i, j, k }] == mPallete)
 				{
 					if (!GetIsVoxelOpaque(i - 1, j, k))
@@ -159,6 +163,8 @@ void VoxelGrid::UpdateRenderOp()
 		}
 	}
 
+	//cout << "voxelFaceCount: " << voxelFaceCount << endl;
+
 	// TODO: Make this more efficent and reuse vertexes.
 	mRenderOp.vertexData->vertexCount = 6 * voxelFaceCount;
 
@@ -172,6 +178,10 @@ void VoxelGrid::UpdateRenderOp()
 	bind->setBinding(0, buffer);
 
 	void *next = static_cast<void*>(buffer->lock(Ogre::HardwareBuffer::HBL_DISCARD));
+
+	const Ogre::Real voxelWidth = 1.0/X(gridSize);
+	const Ogre::Real voxelHeight = 1.0/Y(gridSize);
+	const Ogre::Real voxelDepth = 1.0/Z(gridSize);
 
 	Ogre::Real z = -0.5;
 
@@ -233,9 +243,9 @@ void VoxelGrid::UpdateRenderOp()
 						(
 							next, 
 							{ x, y + voxelHeight, z },
-							{ x, y, z + voxelDepth },
-							{ x + voxelWidth, y, z + voxelDepth },
-							{ x + voxelWidth, y, z }
+							{ x, y + voxelHeight, z + voxelDepth },
+							{ x + voxelWidth, y + voxelHeight, z + voxelDepth },
+							{ x + voxelWidth, y + voxelHeight, z }
 						);
 					}
 

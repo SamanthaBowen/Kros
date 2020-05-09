@@ -64,9 +64,7 @@ namespace Unicorn::Aux::Graphics::Colors
 		{
 		}
 
-		// TODO: Should be implicit?
-		explicit constexpr Colora(const Color &color);
-		
+		constexpr Colora(const Color &color);
 		constexpr Colora(const Color &color, float alpha);
 		
 		constexpr bool operator ==(const Colora &rhs) const;

@@ -163,8 +163,6 @@ void VoxelGrid::UpdateRenderOp()
 		}
 	}
 
-	//cout << "voxelFaceCount: " << voxelFaceCount << endl;
-
 	// TODO: Make this more efficent and reuse vertexes.
 	mRenderOp.vertexData->vertexCount = 6 * voxelFaceCount;
 
@@ -176,6 +174,9 @@ void VoxelGrid::UpdateRenderOp()
 			Ogre::HardwareBuffer::HBU_DYNAMIC_WRITE_ONLY
 		);
 	bind->setBinding(0, buffer);
+
+	if (voxelFaceCount <= 0)
+		return;
 
 	void *next = static_cast<void*>(buffer->lock(Ogre::HardwareBuffer::HBL_DISCARD));
 

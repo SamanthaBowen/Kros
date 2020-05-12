@@ -26,9 +26,9 @@ namespace Ogre
 // TODO: Isolate from Ogre... somehow.
 namespace Unicorn::Sdk::Simulator
 {
-	namespace Playgrounds
+	namespace Mockups::VoxelCanvas
 	{
-		class Playground;
+		class Canvas;
 	}
 
 	namespace Viewers
@@ -131,7 +131,7 @@ namespace Unicorn::Xr
 		friend Widgets::Features::BasicTextFeature;
 
 		// TODO: Unfriend
-		friend Unicorn::Sdk::Simulator::Playgrounds::Playground;
+		friend Unicorn::Sdk::Simulator::Mockups::VoxelCanvas::Canvas;
 		friend Unicorn::Sdk::Simulator::Viewers::ArCamera;
 		friend Unicorn::Sdk::Simulator::Viewers::SimulatorViewer;
 		friend Unicorn::Sdk::Simulator::Viewers::CalibrationTool;

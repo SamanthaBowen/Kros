@@ -70,8 +70,7 @@
 #include "PoseSign.hpp"
 #include "WelcomeSign.hpp"
 
-#include <OgreSceneNode.h>
-#include "Unicorn/Sdk/Simulator/detail/VoxelGrid.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/VoxelCanvas/Canvas.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -227,17 +226,9 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	AddChild(superspace);
 
-	auto grid = make_shared<Utils::Geometry::grid3d<size_t>>(2, 2, 2, 0);
-	(*grid)[{ 0, 0, 0 }] = 1;
-	(*grid)[{ 1, 1, 1 }] = 1;
-	auto voxelGrid = new detail::VoxelGrid(grid, 1);
-
-	auto material = PhongMaterial(Color(1.0, 0.0, 1.0), Color(1.0, 0.0, 1.0), Color(1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0), 1.0);
-	voxelGrid->SetMaterial(material.GetOgreMaterial());
-
-	auto voxelGridNode = GetSceneNode()->createChildSceneNode();
-	voxelGridNode->attachObject(voxelGrid);
-	voxelGridNode->setScale(0.02, 0.02, 0.02);
+	auto voxelCanvas = make_unique<VoxelCanvas::Canvas>();
+	voxelCanvas->SetSize(4*cm, 4*cm, 4*cm);
+	AddChild(move(voxelCanvas));
 
 	//auto welcomeSign = yield_shared(new WelcomeSign());
 	//superspace->AddWidget(welcomeSign);

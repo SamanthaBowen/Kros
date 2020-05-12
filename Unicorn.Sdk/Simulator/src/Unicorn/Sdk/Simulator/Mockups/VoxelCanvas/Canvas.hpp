@@ -1,0 +1,42 @@
+#ifndef Unicorn_Sdk_Simulator_Mockups_VoxelCanvas_Canvas_hpp
+#define Unicorn_Sdk_Simulator_Mockups_VoxelCanvas_Canvas_hpp
+
+#include <unordered_map>
+
+#include <Unicorn/Utils/Poly/poly_any.hpp>
+#include <Unicorn/Utils/Geometry/grid3d.hpp>
+#include <Unicorn/Xr/Styling/Material.hpp>
+#include <Unicorn/Xr/Widgets/Widget.hpp>
+#include "Unicorn/Sdk/Simulator/detail/VoxelGrid.hpp"
+
+namespace Unicorn::Sdk::Simulator::Mockups::VoxelCanvas
+{
+	class Canvas :
+		public Xr::Widgets::Widget
+	{
+		public:
+			Canvas();
+			Canvas(boost::qvm::vec<size_t, 3> gridSize);
+
+			virtual ~Canvas();
+
+			size_t AddPallete(Utils::poly_any<Xr::Styling::Material> material);
+
+			virtual bool GetGrabTargetable() const override;
+		private:
+			struct GrabInfo;
+
+			std::shared_ptr<Utils::Geometry::grid3d<size_t>> mGrid;
+			std::vector<Utils::poly_any<Xr::Styling::Material>> mPalleteMaterials;
+			Ogre::SceneNode *mGridsNode;
+			std::vector<detail::VoxelGrid *> mGrids;
+
+			std::unordered_map<std::shared_ptr<Xr::Gestures::Grab>, GrabInfo> mGrabInfos;
+
+			virtual void HandleSizeChanged(const boost::qvm::vec<Xr::Geometry::Length, 3> &oldSize, const boost::qvm::vec<Xr::Geometry::Length, 3> &newSize) override;
+			virtual void HandleGrabStarted(const std::shared_ptr<Xr::Gestures::Grab> &grab) override;
+			virtual void HandleGrabEnded(const std::shared_ptr<Xr::Gestures::Grab> &grab) override;
+	};
+}
+
+#endif

@@ -1,6 +1,9 @@
 #include "Canvas.hpp"
 
+#include <cmath>
 #include <OgreSceneNode.h>
+
+#include <Unicorn/Xr/Reference/Metric.hpp>
 
 #include <Unicorn/Xr/Styling/SolidColorMaterial.hpp>
 #include <Unicorn/Xr/Styling/PhongMaterial.hpp>
@@ -15,6 +18,7 @@ using namespace Unicorn::Aux::Graphics::Colors;
 
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Styling;
 
 using namespace Unicorn::Sdk::Simulator::detail;
@@ -22,10 +26,16 @@ using namespace Unicorn::Sdk::Simulator::Mockups::VoxelCanvas;
 
 struct Canvas::GrabInfo
 {
+	boost::signals2::scoped_connection MovedConnection;
+
+	inline GrabInfo(boost::signals2::connection movedConnection) :
+		MovedConnection(move(movedConnection))
+	{
+	}
 };
 
 Canvas::Canvas() :
-	Canvas({ 4, 4, 4 })
+	Canvas({ 16, 16, 16 })
 {
 	auto &grid = *mGrid;
 
@@ -43,6 +53,8 @@ Canvas::Canvas() :
 	grid[{ 1, 2, 0 }] = 10;
 	grid[{ 2, 2, 0 }] = 11;
 	grid[{ 3, 2, 0 }] = 12;
+
+	SetPreferredSize(20*cm, 20*cm, 20*cm);
 }
 
 Canvas::Canvas(vec<size_t, 3> gridSize) :
@@ -152,10 +164,44 @@ void Canvas::HandleSizeChanged(const vec<Length, 3> &oldSize, const vec<Length, 
 
 void Canvas::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
-	mGrabInfos.emplace(grab, GrabInfo());
+	mGrabInfos.emplace
+	(
+		grab,
+		GrabInfo
+		(
+			grab->AddInfoChangedHandler
+			(
+				GetSpace(),
+				bind(&Canvas::HandleGrabStartedOrMoved, this, grab.get())
+			)
+		)
+	);
+	HandleGrabStartedOrMoved(grab.get());
 }
 
 void Canvas::HandleGrabEnded(const shared_ptr<Grab> &grab)
 {
 	mGrabInfos.erase(grab);
+}
+
+void Canvas::HandleGrabStartedOrMoved(Grab *grab)
+{
+	auto &grid = *mGrid;
+
+	const auto lengthPos = grab->GetPoseRelativeTo(GetSpace()).value().Position;
+	const auto lengthSize = GetSize();
+	const auto size = grid.size();
+
+	vec<ssize_t, 3> index;
+	X(index) = round((X(lengthPos) / X(lengthSize) + 0.5) * X(size));
+	Y(index) = round((Y(lengthPos) / Y(lengthSize) + 0.5) * Y(size));
+	Z(index) = round((Z(lengthPos) / Z(lengthSize) + 0.5) * Z(size));
+
+	if
+	(
+		(0 <= X(index) and X(index) < X(size)) and
+		(0 <= Y(index) and Y(index) < Y(size)) and
+		(0 <= Z(index) and Z(index) < Z(size))
+	)
+		grid.at(index) = 9;
 }

@@ -19,6 +19,7 @@
 #include "Activities/DefaultActivity.hpp"
 #include "Activities/EmailActivity.hpp"
 #include "Activities/LaunchMenuActivity.hpp"
+#include "Activities/VoxelDrawingActivity.hpp"
 #include "Activities/WelcomeActivity.hpp"
 
 using namespace std;
@@ -86,8 +87,8 @@ Station::Station(SimulatorViewer *viewer) :
 		);
 	}
 
-	//CreateActivityWindow(ActivityIntent({ "Welcome" }));
-	CreateActivityWindow(ActivityIntent({ "New", "Email Draft" }));
+	CreateActivityWindow(ActivityIntent({ "Welcome" }));
+	//CreateActivityWindow(ActivityIntent({ "New", "Email Draft" }));
 }
 
 Station::~Station()
@@ -171,6 +172,8 @@ unique_ptr<Activity> Station::AcquireActivity(ActivityIntent intent)
 		return make_unique<WelcomeActivity>(move(intent));
 	else if (PathMatches(path, "New", "Email Draft"))
 		return make_unique<EmailActivity>(move(intent));
+	else if (PathMatches(path, "New", "Voxel Drawing"))
+		return make_unique<VoxelDrawingActivity>(move(intent));
 	else
 		return make_unique<DefaultActivity>(move(intent));
 }

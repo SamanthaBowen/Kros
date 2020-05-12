@@ -36,6 +36,8 @@ namespace Unicorn::Sdk::Simulator::Mockups::VoxelCanvas
 			virtual void HandleSizeChanged(const boost::qvm::vec<Xr::Geometry::Length, 3> &oldSize, const boost::qvm::vec<Xr::Geometry::Length, 3> &newSize) override;
 			virtual void HandleGrabStarted(const std::shared_ptr<Xr::Gestures::Grab> &grab) override;
 			virtual void HandleGrabEnded(const std::shared_ptr<Xr::Gestures::Grab> &grab) override;
+
+			void HandleGrabStartedOrMoved(Xr::Gestures::Grab *grab);
 	};
 }
 

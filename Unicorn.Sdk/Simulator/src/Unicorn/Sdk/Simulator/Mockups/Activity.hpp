@@ -51,6 +51,9 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			void SetWidget(std::shared_ptr<Xr::Widgets::Widget> widget);
 			void SetWidget(std::unique_ptr<Xr::Widgets::Widget> widget);
 
+			template <typename T>
+			void SetWidget(std::unique_ptr<T> widget);
+
 			void AddActionSet(Aux::Input::ActionSet actionSet);
 		private:
 			ActivityWindow *mWindow;
@@ -96,6 +99,12 @@ namespace Unicorn::Sdk::Simulator::Mockups
 	inline boost::signals2::connection Activity::AddActionSetAddedHandler(Handler &&handler)
 	{
 		return mActionSetAdded.connect(std::forward<Handler>(handler));
+	}
+
+	template <typename T>
+	void Activity::SetWidget(std::unique_ptr<T> widget)
+	{
+		SetWidget(std::unique_ptr<Xr::Widgets::Widget>(move(widget)));
 	}
 }
 

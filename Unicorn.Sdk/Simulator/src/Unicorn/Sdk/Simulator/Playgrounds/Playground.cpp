@@ -226,10 +226,6 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	AddChild(superspace);
 
-	auto voxelCanvas = make_unique<VoxelCanvas::Canvas>();
-	voxelCanvas->SetSize(4*cm, 4*cm, 4*cm);
-	AddChild(move(voxelCanvas));
-
 	//auto welcomeSign = yield_shared(new WelcomeSign());
 	//superspace->AddWidget(welcomeSign);
 	//welcomeSign->SetPose(0.0, 0.0, -0.75);

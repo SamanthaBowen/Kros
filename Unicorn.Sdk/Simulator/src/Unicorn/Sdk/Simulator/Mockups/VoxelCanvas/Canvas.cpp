@@ -19,6 +19,7 @@ using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Styling;
 
 using namespace Unicorn::Sdk::Simulator::detail;
@@ -34,8 +35,8 @@ struct Canvas::GrabInfo
 	}
 };
 
-Canvas::Canvas() :
-	Canvas({ 16, 16, 16 })
+Canvas::Canvas(shared_ptr<Source<size_t>> materialIndexSource, const vector<poly_any<Material>> &materials) :
+	Canvas(move(materialIndexSource), { 16, 16, 16 }, materials)
 {
 	auto &grid = *mGrid;
 
@@ -53,11 +54,10 @@ Canvas::Canvas() :
 	grid[{ 1, 2, 0 }] = 10;
 	grid[{ 2, 2, 0 }] = 11;
 	grid[{ 3, 2, 0 }] = 12;
-
-	SetPreferredSize(20*cm, 20*cm, 20*cm);
 }
 
-Canvas::Canvas(vec<size_t, 3> gridSize) :
+Canvas::Canvas(shared_ptr<Source<size_t>> materialIndexSource, vec<size_t, 3> gridSize, const vector<poly_any<Material>> &materials) :
+	mMaterialIndexSource(move(materialIndexSource)),
 	mGrid(make_shared<grid3d<size_t>>(gridSize, 0))
 {
 	mGridsNode = GetSceneNode()->createChildSceneNode();
@@ -70,70 +70,17 @@ Canvas::Canvas(vec<size_t, 3> gridSize) :
 		Z(size)/si::meters
 	);
 
-	AddPallete(SolidColorMaterial(0.0, 0.0, 0.0));
-	AddPallete(SolidColorMaterial(1.0, 0.0, 0.0));
-	AddPallete(SolidColorMaterial(0.0, 1.0, 0.0));
-	AddPallete(SolidColorMaterial(0.0, 0.0, 1.0));
+	for (const auto &material : materials)
+		AddMaterial(material);
 
-	AddPallete(SolidColorMaterial(1.0, 1.0, 1.0));
-	AddPallete(SolidColorMaterial(1.0, 1.0, 0.0));
-	AddPallete(SolidColorMaterial(1.0, 0.0, 1.0));
-	AddPallete(SolidColorMaterial(0.0, 1.0, 1.0));
-
-	AddPallete
-	(
-		PhongMaterial
-		(
-			Color(0.0, 0.0, 0.0),		// Emissive
-			Color(0.125, 0.125, 0.125),	// Ambient
-			Color(0.125, 0.125, 0.125),	// Diffuse
-			Color(1.0, 1.0, 1.0),		// Specular
-			1.0							// Shininess
-		)
-	);
-
-	AddPallete
-	(
-		PhongMaterial
-		(
-			Color(0.0, 0.0, 0.0),		// Emissive
-			Color(0.5, 0.125, 0.125),	// Ambient
-			Color(1.0, 0.125, 0.125),	// Diffuse
-			Color(1.0, 1.0, 1.0),		// Specular
-			1.0							// Shininess
-		)
-	);
-
-	AddPallete
-	(
-		PhongMaterial
-		(
-			Color(0.0, 0.0, 0.0),		// Emissive
-			Color(0.125, 0.5, 0.125),	// Ambient
-			Color(0.125, 1.0, 0.125),	// Diffuse
-			Color(1.0, 1.0, 1.0),		// Specular
-			1.0							// Shininess
-		)
-	);
-
-	AddPallete
-	(
-		PhongMaterial
-		(
-			Color(0.0, 0.0, 0.0),		// Emissive
-			Color(0.125, 0.125, 0.5),	// Ambient
-			Color(0.125, 0.125, 1.0),	// Diffuse
-			Color(1.0, 1.0, 1.0),		// Specular
-			1.0							// Shininess
-		)
-	);
+	SetPreferredSize(20*cm, 20*cm, 20*cm);
 }
 
 Canvas::~Canvas()
 {
 }
 
-size_t Canvas::AddPallete(poly_any<Material> material)
+size_t Canvas::AddMaterial(poly_any<Material> material)
 {
 	const auto index = mPalleteMaterials.size();
 	mPalleteMaterials.push_back(move(material));
@@ -203,5 +150,5 @@ void Canvas::HandleGrabStartedOrMoved(Grab *grab)
 		(0 <= Y(index) and Y(index) < Y(size)) and
 		(0 <= Z(index) and Z(index) < Z(size))
 	)
-		grid.at(index) = 9;
+		grid.at(index) = mMaterialIndexSource->GetValue();
 }

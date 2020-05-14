@@ -5,8 +5,11 @@
 
 #include <Unicorn/Utils/Poly/poly_any.hpp>
 #include <Unicorn/Utils/Geometry/grid3d.hpp>
+
+#include <Unicorn/Xr/Sources/Source.hpp>
 #include <Unicorn/Xr/Styling/Material.hpp>
 #include <Unicorn/Xr/Widgets/Widget.hpp>
+
 #include "Unicorn/Sdk/Simulator/detail/VoxelGrid.hpp"
 
 namespace Unicorn::Sdk::Simulator::Mockups::VoxelCanvas
@@ -15,16 +18,24 @@ namespace Unicorn::Sdk::Simulator::Mockups::VoxelCanvas
 		public Xr::Widgets::Widget
 	{
 		public:
-			Canvas();
-			Canvas(boost::qvm::vec<size_t, 3> gridSize);
+			Canvas(std::shared_ptr<Xr::Sources::Source<size_t>> materialIndexSource, const std::vector<Utils::poly_any<Xr::Styling::Material>> &materials);
+
+			Canvas
+			(
+				std::shared_ptr<Xr::Sources::Source<size_t>> materialIndexSource,
+				boost::qvm::vec<size_t, 3> gridSize,
+				const std::vector<Utils::poly_any<Xr::Styling::Material>> &materials
+			);
 
 			virtual ~Canvas();
 
-			size_t AddPallete(Utils::poly_any<Xr::Styling::Material> material);
+			size_t AddMaterial(Utils::poly_any<Xr::Styling::Material> material);
 
 			virtual bool GetGrabTargetable() const override;
 		private:
 			struct GrabInfo;
+
+			std::shared_ptr<Xr::Sources::Source<size_t>> mMaterialIndexSource;
 
 			std::shared_ptr<Utils::Geometry::grid3d<size_t>> mGrid;
 			std::vector<Utils::poly_any<Xr::Styling::Material>> mPalleteMaterials;

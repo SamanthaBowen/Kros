@@ -182,6 +182,8 @@ void FlowContainer::UpdatePlacement()
 	const Axis primaryAxis = flow.GetPrimaryAxis();
 	const Axis secondaryAxis = flow.GetSecondaryAxis();
 	const Axis tertiaryAxis = flow.GetTertiaryAxis();
+	const LinearDirection primaryLinDir = flow.PrimaryLinearDirection;
+	const LinearDirection secondaryLinDir = flow.SecondaryLinearDirection;
 
 	const auto sizePrimary = primaryAxis(size);
 	const auto sizeTertiary = tertiaryAxis(size);
@@ -232,18 +234,18 @@ void FlowContainer::UpdatePlacement()
 		const auto gravitySecondary = secondaryAxis(gravity.GetVector());
 
 		Length s = gravitySecondary * (secondaryAxis(size) - occupiedSecondary)/2;
-		s -= occupiedSecondary/2;
+		s -= int_fast8_t(secondaryLinDir) * occupiedSecondary/2;
 
 		for (size_t r = 0; r < rows.size(); ++r)
 		{
 			const auto rowSecondary = rowSecondaries[r];
-			s += rowSecondary/2;
+			s += int_fast8_t(secondaryLinDir) * rowSecondary/2;
 
 			if (rows[r].second - rows[r].first > 0)
 			{
 				Length p = gravityPrimary * (sizePrimary - rowPrimaries[r])/2;
 				const auto firstWidgetPrimary = primaryAxis(GetArrangementSize(mWidgetsIndexed[rows[r].first]));
-				p -= rowPrimaries[r]/2;
+				p -= int_fast8_t(primaryLinDir) * rowPrimaries[r]/2;
 
 				for (size_t i = rows[r].first; i < rows[r].second; ++i)
 				{
@@ -252,7 +254,7 @@ void FlowContainer::UpdatePlacement()
 					const auto widgetSizePrimary = primaryAxis(widgetSize);
 					const auto widgetGravity = mWidgetInfos.at(widget).Gravity.Compute(flow);
 
-					p += widgetSizePrimary/2;
+					p += int_fast8_t(primaryLinDir) * widgetSizePrimary/2;
 
 					vec<Length, 3> position;
 					primaryAxis(position) = p;
@@ -266,11 +268,11 @@ void FlowContainer::UpdatePlacement()
 
 					SetArrangementPose(widget, Pose(position));
 
-					p += widgetSizePrimary/2;
+					p += int_fast8_t(primaryLinDir) * widgetSizePrimary/2;
 				}
 			}
 
-			s += rowSecondary/2;
+			s += int_fast8_t(secondaryLinDir) * rowSecondary/2;
 		}
 	}
 }

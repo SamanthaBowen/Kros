@@ -279,7 +279,7 @@ namespace Unicorn::Xr
 
 				\param child A unique pointer to the enity to add.
 			*/
-			void AddChild(std::unique_ptr<Entity> &&child);
+			void AddChild(std::unique_ptr<Entity> child);
 
 			template <typename T>
 			T *AddChildOwned(std::unique_ptr<T> &&child)

@@ -223,7 +223,7 @@ void Entity::OnRootChanged(Root *oldRoot, Root *newRoot)
 	mRootChanged(oldRoot, newRoot);
 }
 
-void Entity::AddChild(unique_ptr<Entity> &&child)
+void Entity::AddChild(unique_ptr<Entity> child)
 {
 	AddChildImpl(move(child));
 }

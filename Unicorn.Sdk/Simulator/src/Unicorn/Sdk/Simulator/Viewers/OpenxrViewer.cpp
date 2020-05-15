@@ -160,7 +160,7 @@ namespace
 			Camera->setProjectionType(Ogre::ProjectionType::PT_PERSPECTIVE);
 			Camera->setNearClipDistance(NearClipDistance);
 			Camera->setAspectRatio(Ogre::Real(Viewport->getActualWidth()) / Ogre::Real(Viewport->getActualHeight()));
-			Camera->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
+			//Camera->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
 		}
 	}
 }
@@ -422,7 +422,8 @@ namespace
 			NearClipDistance * tan(fov.GetDown())
 		);
 		
-		const auto mirror = Ogre::Affine3::getScale(1, -1, 1);
+		//const auto mirror = Ogre::Affine3::getScale(1, -1, 1);
+		const auto mirror = Ogre::Affine3::getScale(1, 1, 1);
 		
 		if (const auto poseOpt = view.GetPose())
 		{

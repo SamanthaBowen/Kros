@@ -268,9 +268,9 @@ any_text_iterator BasicTextFeature::GetOffsetTextPosition
 Length BasicTextFeature::GetFontSize(const any_text_iterator &textPosition) const
 {
 	const auto &textStyle = GetEffectiveStyle().Texts;
-	
-	// TODO: Record scale so we don't have to get a locked pointer to Ogre object.
-	return textStyle.FontSize * GetOgreInnerSceneNode()->getScale().y;
+
+	// TODO: This shouldn't be scaled based on visual scale.
+	return textStyle.FontSize * Y(GetSize())/Y(GetPreferredSize());
 }
 
 Layout::Flow BasicTextFeature::GetTextDirectionAt(const any_text_iterator &textPosition) const
@@ -393,6 +393,28 @@ void BasicTextFeature::UpdateAlignmentExternalOnly()
 	GetOgreInnerSceneNode()->setPosition(X(innerPosition), Y(innerPosition), Z(innerPosition));
 }
 
+vec<Length, 3> BasicTextFeature::CalculatePreferredSize() const
+{
+	const auto textStyle = GetEffectiveStyle().Texts;
+
+	// TODO: Custom Line Height Ratio
+	const auto characterHeight = textStyle.FontSize;
+	const auto preferredHeight = characterHeight + (mOgreText->GetLineCount() - 1)*(characterHeight * 1.0);
+
+	return
+		{
+			// TODO: GlyphFont aware to do X(mFont->GetGlyphByCodepoint(U' ').Size)
+			// TODO: max(mOgreText->GetCharacterWidth(' ')/2, mOgreText->GetMaxWidth()) * si::meters,
+			max<Length>
+			(
+				textStyle.FontSize/2,
+				mOgreText->GetMaxWidth() * si::meters
+			),
+			preferredHeight,
+			GetTheme()->GetCaretDepth()
+		};
+}
+
 void BasicTextFeature::UpdateOverflow()
 {
 	if (mOverflowModeSource.GetValue() == OverflowMode::Scale)
@@ -401,11 +423,12 @@ void BasicTextFeature::UpdateOverflow()
 		const auto ogreInner = GetOgreInnerSceneNode();
 
 		auto size = GetSize();
+		const auto preferredSize = CalculatePreferredSize();
 
 		ogreInner->setScale
 		(
-			min<double>(1.0, X(size)/mOgreText->GetMaxWidth() / si::meters),
-			min<double>(1.0, Y(size)/mOgreText->GetMaxHeight() / si::meters),
+			min<double>(1.0, X(size)/X(preferredSize)),
+			min<double>(1.0, Y(size)/Y(preferredSize)),
 			1
 		);
 
@@ -419,25 +442,10 @@ void BasicTextFeature::UpdateSizeConstraints()
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 	const auto caretDepth = GetTheme()->GetCaretDepth();
 
-	const auto &textStyle = GetEffectiveStyle().Texts;
-
 	SizeConstraints sizeConstraints;
 
 	sizeConstraints.Minimum = { zeroLength, zeroLength, caretDepth };
-
-	sizeConstraints.Preferred =
-		{
-			// TODO: GlyphFont aware to do X(mFont->GetGlyphByCodepoint(U' ').Size)
-			// TODO: max(mOgreText->GetCharacterWidth(' ')/2, mOgreText->GetMaxWidth()) * si::meters,
-			max
-			(
-				textStyle.FontSize/2,
-				mOgreText->GetMaxWidth() * si::meters
-			),
-			mOgreText->GetMaxHeight() * si::meters,
-			caretDepth
-		};
-	
+	sizeConstraints.Preferred = CalculatePreferredSize();
 	sizeConstraints.Maximum = { infLength, infLength, caretDepth };
 
 	SetSizeConstraints(sizeConstraints);

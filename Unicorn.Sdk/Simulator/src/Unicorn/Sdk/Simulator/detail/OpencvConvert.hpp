@@ -29,19 +29,32 @@ namespace Unicorn::Sdk::Simulator::detail
 			);
 	}
 
-	inline Xr::Pose ToXrPose(const Ogre::Affine3 &ogre)
+	inline boost::qvm::mat<double, 4, 4> ToBoostQvm(const cv::Matx44d &opencv)
 	{
-		return Viewers::Openvr::ToXrPose(ogre);
+		return
+			boost::qvm::mat<double, 4, 4>
+			{
+				opencv(0, 0), opencv(0, 1), opencv(0, 2), opencv(0, 3),
+				opencv(1, 0), opencv(1, 1), opencv(1, 2), opencv(1, 3),
+				opencv(2, 0), opencv(2, 1), opencv(2, 2), opencv(2, 3),
+				opencv(3, 0), opencv(3, 1), opencv(3, 2), opencv(3, 3)
+			};
+	}
+
+	inline boost::qvm::mat<double, 3, 4> ToBoostQvm(const cv::Matx31d &translation, const cv::Matx33d &rotation)
+	{
+		return
+			boost::qvm::mat<double, 3, 4>
+			{
+				rotation(0, 0), rotation(0, 1), rotation(0, 2), translation(0),
+				rotation(1, 0), rotation(1, 1), rotation(1, 2), translation(1),
+				rotation(2, 0), rotation(2, 1), rotation(2, 2), translation(2)
+			};
 	}
 
 	inline Xr::Pose ToXrPose(const cv::Matx31d &translation, const cv::Matx33d &rotation)
 	{
-		return Viewers::Openvr::ToXrPose(ToOgre(translation, rotation));
-	}
-
-	inline Xr::Pose ToXrPose(const cv::Matx44d &opencv)
-	{
-		return Viewers::Openvr::ToXrPose(ToOgre(opencv));
+		return ToXrPose(ToBoostQvm(translation, rotation));
 	}
 }
 

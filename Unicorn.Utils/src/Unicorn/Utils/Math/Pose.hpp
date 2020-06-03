@@ -51,6 +51,12 @@ namespace Unicorn::Utils::Math
 		{
 		}
 
+		explicit Pose(const boost::qvm::quat<double> &orientation) :
+			Position(boost::qvm::zero_vec<Length, 3>()),
+			Orientation(orientation)
+		{
+		}
+
 		explicit Pose(Length x, Length y, Length z) :
 			Pose({ x, y, z }, boost::qvm::identity_quat<double>())
 		{

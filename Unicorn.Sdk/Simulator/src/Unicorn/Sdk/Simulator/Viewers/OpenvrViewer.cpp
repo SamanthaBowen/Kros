@@ -201,8 +201,6 @@ void OpenvrViewer::InitializeOgre()
 	mCameraRight->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
 }
 
-
-
 void OpenvrViewer::Render(StereoChannel stereoChannel)
 {
 	if (mArCameraSet)
@@ -243,19 +241,14 @@ void OpenvrViewer::Update()
 					// Not a real device.
 					break;
 				case vr::TrackedDeviceClass_HMD:
-				{
-					auto ogrePose = ToOgre(pose.mDeviceToAbsoluteTracking);
-					viewMono = ogrePose.inverse();
-
-					SetPose(ToXrPose(ogrePose));
-				}
+					viewMono = ToOgre(pose.mDeviceToAbsoluteTracking).inverse();
+					SetPose(ToXrPose(pose.mDeviceToAbsoluteTracking));
 					break;
 				case vr::TrackedDeviceClass_Controller:
 				case vr::TrackedDeviceClass_GenericTracker:
 				case vr::TrackedDeviceClass_TrackingReference:
 					if (const auto trackedEntity = mTrackedEntities[deviceIndex].get())
 						trackedEntity->SetPose(ToXrPose(pose.mDeviceToAbsoluteTracking).RelativeTo(GetPose()));
-					break;
 					break;
 				case vr::TrackedDeviceClass_DisplayRedirect:
 					break;

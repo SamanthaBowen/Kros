@@ -139,6 +139,11 @@ bool MovableText::GetMutliline() const
 	return mMultiline;
 }
 
+size_t MovableText::GetLineCount() const
+{
+	return mLineCount;
+}
+
 void MovableText::SetFontAndMaterial(const FontPtr &font, const MaterialPtr &material)
 {
 	mFont = font;

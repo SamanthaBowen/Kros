@@ -30,6 +30,7 @@ namespace Unicorn::Xr::detail
 			std::pair<size_t, size_t> GetCaretLineAndLineChar(const Ogre::Vector3 &position) const;
 
 			bool GetMutliline() const;
+			size_t GetLineCount() const;
 
 			void SetFontAndMaterial(const Ogre::FontPtr &font, const Ogre::MaterialPtr &material);
 			void SetCharacterHeight(Ogre::Real characterHeight);

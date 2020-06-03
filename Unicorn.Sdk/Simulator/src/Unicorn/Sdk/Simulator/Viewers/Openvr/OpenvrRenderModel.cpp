@@ -1,5 +1,7 @@
 #include "OpenvrRenderModel.hpp"
 
+#include <Unicorn/Utils/Math/Constants.hpp>
+
 #include <openvr.h>
 
 #include <OgreEntity.h>
@@ -28,6 +30,7 @@
 using namespace std;
 using namespace boost::qvm;
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Math;
 
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Widgets::Features;
@@ -344,8 +347,9 @@ void OpenvrRenderModel::Update()
 		if (mIsAutoVisibility)
 			SetSpecifiedVisible(componentState.uProperties & vr::EVRComponentProperty::VRComponentProperty_IsVisible);
 
-		Ogre::Matrix4 ogreLocalMatrix = ToOgre(componentState.mTrackingToComponentLocal) * Ogre::Quaternion(Ogre::Degree(180), Ogre::Vector3::UNIT_Y);
-		SetPose(ToXrPose(ogreLocalMatrix));
+		const mat<double, 3, 4> localMatrix = ToBoostQvm(componentState.mTrackingToComponentLocal) * convert_to<mat<double, 4, 4>>(roty_quat<double>(pi));
+		SetPose(ToXrPose(localMatrix));
+		const auto ogreLocalMatrix = ToOgre(localMatrix);
 
 		const auto ogreInner = GetOgreInnerSceneNode();
 

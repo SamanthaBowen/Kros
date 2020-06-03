@@ -12,6 +12,7 @@
 
 namespace Unicorn::Sdk::Simulator::Controllers::detail
 {
+	/*
 	inline Ogre::Matrix4 ToOgre(const Leap::Matrix &leap)
 	{
 		Ogre::Real a[4][4];
@@ -19,6 +20,7 @@ namespace Unicorn::Sdk::Simulator::Controllers::detail
 
 		return Ogre::Matrix4((const Ogre::Real *)(a));
 	}
+	*/
 
 	inline boost::qvm::mat<double, 4, 4> ToBoostQvm(const Leap::Matrix &leap)
 	{

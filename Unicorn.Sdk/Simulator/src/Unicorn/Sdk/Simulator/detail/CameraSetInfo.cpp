@@ -243,7 +243,7 @@ CameraSetInfo::CameraSetInfo
 	else
 		throw invalid_argument("Missing Rotation Matrix");
 
-	Pose rightPose2 = ToXrPose(ToOgre(mStereoTranslation, mStereoRotation).inverse());
+	Pose rightPose2 = ToXrPose(homogeneous_inverse(ToBoostQvm(mStereoTranslation, mStereoRotation)));
 	normalize(rightPose2.Orientation);
 
 	MakeCameraPlacement(move(monoInfo), Pose(), mMono);

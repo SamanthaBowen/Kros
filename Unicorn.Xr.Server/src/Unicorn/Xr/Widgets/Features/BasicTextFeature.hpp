@@ -88,6 +88,8 @@ namespace Unicorn::Xr
 
 				virtual void HandleValueChanged(const std::optional<Utils::Text::utf8> &oldValue, const std::optional<Utils::Text::utf8> &newValue) override;
 
+				boost::qvm::vec<Geometry::Length, 3> CalculatePreferredSize() const;
+
 				void UpdateAlignmentAll();
 				void UpdateAlignmentExternalOnly();
 				void UpdateOverflow();

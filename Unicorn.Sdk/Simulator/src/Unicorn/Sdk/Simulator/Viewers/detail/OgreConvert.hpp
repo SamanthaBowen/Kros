@@ -1,6 +1,7 @@
 #ifndef Unicorn_Sdk_Simulator_Viewers_detail_OgreConvert_hpp
 #define Unicorn_Sdk_Simulator_Viewers_detail_OgreConvert_hpp
 
+#include <boost/qvm/mat_access.hpp>
 #include <OgreMatrix4.h>
 #include <Unicorn/Xr/Pose.hpp>
 
@@ -10,22 +11,38 @@ namespace Unicorn::Sdk::Simulator::Viewers::detail
 	{
 		return
 			{
-				X(v) / boost::units::si::meters,
-				Y(v) / boost::units::si::meters,
-				Z(v) / boost::units::si::meters
+				Ogre::Real(X(v) / boost::units::si::meters),
+				Ogre::Real(Y(v) / boost::units::si::meters),
+				Ogre::Real(Z(v) / boost::units::si::meters)
 			};
 	}
 	
 	inline Ogre::Quaternion ToOgre(const boost::qvm::quat<double> &q)
 	{
-		return { S(q), X(q), Y(q), Z(q) };
+		return { Ogre::Real(S(q)), Ogre::Real(X(q)), Ogre::Real(Y(q)), Ogre::Real(Z(q)) };
 	}
 	
 	inline Ogre::Affine3 ToOgreAffine(const Xr::Pose &pose)
 	{
 		return Ogre::Affine3(ToOgre(pose.Position), ToOgre(pose.Orientation));
 	}
+
+	inline Ogre::Affine3 ToOgre(const boost::qvm::mat<double, 3, 4> &boostQvm)
+	{
+		return
+			Ogre::Affine3
+			(
+				A00(boostQvm), A01(boostQvm), A02(boostQvm), A03(boostQvm),
+				A10(boostQvm), A11(boostQvm), A12(boostQvm), A13(boostQvm),
+				A20(boostQvm), A21(boostQvm), A22(boostQvm), A23(boostQvm)
+			);
+	}
 	
+	inline boost::qvm::quat<double> ToBoostQvm(const Ogre::Quaternion &orientation)
+	{
+		return { orientation.w, orientation.x, orientation.y, orientation.z };
+	}
+
 	inline Xr::Pose ToXrPose(const Ogre::Vector3 &position, const Ogre::Quaternion &orientation)
 	{
 		auto pose =
@@ -36,7 +53,7 @@ namespace Unicorn::Sdk::Simulator::Viewers::detail
 					position.y * boost::units::si::meters,
 					position.z * boost::units::si::meters
 				},
-				{ orientation.w, orientation.x, orientation.y, orientation.z }
+				ToBoostQvm(orientation)
 			);
 
 		normalize(pose.Orientation);

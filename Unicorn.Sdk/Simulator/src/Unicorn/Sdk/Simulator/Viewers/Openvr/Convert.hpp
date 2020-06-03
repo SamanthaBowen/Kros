@@ -1,17 +1,22 @@
 #ifndef Unicorn_Sdk_Simulator_Viewers_Openvr_Convert_hpp
 #define Unicorn_Sdk_Simulator_Viewers_Openvr_Convert_hpp
 
+#include <boost/qvm/mat_operations.hpp>
 #include <openvr.h>
 #include <OgreMatrix4.h>
 
 #include <Unicorn/Xr/Pose.hpp>
 
+#include "Unicorn/Sdk/Simulator/detail/BoostQvmConvert.hpp"
 #include "../detail/OgreConvert.hpp"
 
 namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 {
+	using Unicorn::Sdk::Simulator::detail::ToXrPose;
+	using Unicorn::Sdk::Simulator::Viewers::detail::ToBoostQvm;
+	using Unicorn::Sdk::Simulator::Viewers::detail::ToOgre;
 	using Unicorn::Sdk::Simulator::Viewers::detail::ToXrPose;
-	
+
 	inline Ogre::Affine3 ToOgre(const vr::HmdMatrix34_t &openvr)
 	{
 		return
@@ -35,9 +40,14 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 			);
 	}
 
+	inline boost::qvm::mat<double, 3, 4> ToBoostQvm(const vr::HmdMatrix34_t &openvr)
+	{
+		return boost::qvm::mref(openvr.m);
+	}
+
 	inline Xr::Pose ToXrPose(const vr::HmdMatrix34_t &openvr)
 	{
-		return ToXrPose(ToOgre(openvr));
+		return ToXrPose(ToBoostQvm(openvr));
 	}
 }
 

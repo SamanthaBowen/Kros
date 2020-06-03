@@ -47,7 +47,10 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 
 	inline Xr::Pose ToXrPose(const vr::HmdMatrix34_t &openvr)
 	{
-		return ToXrPose(ToBoostQvm(openvr));
+		auto pose = ToXrPose(ToBoostQvm(openvr));
+		normalize(pose.Orientation);
+
+		return pose;
 	}
 }
 

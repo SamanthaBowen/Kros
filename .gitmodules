@@ -10,9 +10,6 @@
 [submodule "external/ois"]
 	path = external/ois
 	url = https://bitbucket.org/SamBowen/ois.git
-[submodule "external/ogre"]
-	path = external/ogre
-	url = https://bitbucket.org/SamBowen/ogre.git
 [submodule "external/libancillary"]
 	path = external/libancillary
 	url = https://github.com/mhaberler/libancillary.git
@@ -25,3 +22,6 @@
 [submodule "external/boost"]
 	path = external/boost
 	url = https://github.com/boostorg/boost.git
+[submodule "external/ogre"]
+	path = external/ogre
+	url = https://github.com/OGRECave/ogre.git

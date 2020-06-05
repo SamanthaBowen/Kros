@@ -275,10 +275,12 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	expandable->SetPose(0.0*m, 0.0*m, -1.0*m);
 	expandable->SetSize(40*cm, 40*cm, 10*cm);*/
 
+	/*
 	shared_ptr<Measurer> geoMeasurer = nullptr;
 
 	if (auto viewerS = dynamic_cast<SimulatorViewer*>(viewer))
 		geoMeasurer = viewerS->GetGeolocationMeasurer();
+	*/
 
 	/*
 	shared_ptr<Widget> poseSign;
@@ -300,6 +302,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	pictureView->SetSize(8*cm, 8*cm, 1*cm);
 	*/
 
+	/*
 	if (geoMeasurer)
 	{
 		const auto minimap = make_shared<Navigator::Minimap>(geoMeasurer);
@@ -322,6 +325,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		AddStraightPath(earth, minimap, geoNyPronto, geoNyStarbucks);
 		AddTurn(earth, geoNyNintendo, geoNyPronto, geoNyStarbucks);
 	}
+	*/
 
 	//auto fpsSign = MakeMinimalWindow("XR Performance", Grey, make_unique<FpsSign>(viewer));
 	//superspace->AddWidget(fpsSign);

@@ -134,11 +134,12 @@ bool XrUiSession::SetupOgreAndOis()
 	}
 
 	mWindow = mOgreRoot->initialise(true, "Unicorn XR Server Simulator");
+	OgreBites::WindowEventUtilities::_addRenderWindow(mWindow);
 	//mOgreRoot->initialise(false);
 	//mWindow = mOgreRoot->getRenderSystem()->_createRenderWindow("Unicorn XR Server Simulator", 800, 600, false);
 
 	mSceneManager = mOgreRoot->createSceneManager();
-	
+
 	Ogre::TextureManager::getSingleton().setDefaultNumMipmaps(5);
 	Ogre::ResourceGroupManager::getSingleton().initialiseAllResourceGroups();
 	mFontManager = make_unique<Ogre::FontManager>();
@@ -232,8 +233,8 @@ bool XrUiSession::RunUi()
 				}
 			}
 
-			// TODO: Remove dependency on Ogre::WindowEventUtilities?
-			Ogre::WindowEventUtilities::messagePump();
+			// TODO: Remove dependency on OgreBites::WindowEventUtilities?
+			OgreBites::WindowEventUtilities::messagePump();
 
 			if (!mOgreRoot->_fireFrameStarted())
 				return false;

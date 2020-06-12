@@ -68,7 +68,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 	class DesktopViewer :
 		public SimulatorViewer,
-		private Ogre::FrameListener, private Ogre::WindowEventListener,
+		private Ogre::FrameListener, private OgreBites::WindowEventListener,
 		private OIS::MouseListener
 	{
 		public:
@@ -105,8 +105,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::unique_ptr<ArCameraSet> mArCameraSet;
 
 			Ogre::RenderWindow *mWindow;
-			Ogre::Camera *mCameraMono;
-			std::unique_ptr<Ogre::Viewport> mViewportMono;
+			Xr::View *mViewMono;
 
 			OIS::InputManager* mInputManager;
 			OIS::Mouse* mMouse;
@@ -137,8 +136,6 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			boost::units::quantity<boost::units::si::velocity> mTopSpeed;
 			boost::units::quantity<boost::units::si::angular_velocity> mTopTwistSpeed;
-
-			void InitializeOgre();
 
 			void SetMouseMode(MouseMode mouseMode);
 

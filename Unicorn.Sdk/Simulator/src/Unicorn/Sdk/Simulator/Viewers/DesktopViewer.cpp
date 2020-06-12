@@ -57,7 +57,7 @@ using namespace Unicorn::Aux::Clipboards;
 using namespace Unicorn::Aux::Geolocation;
 using namespace Unicorn::Aux::Input;
 using namespace Unicorn::Aux::Input::Components;
-using namespace Unicorn::Aux::Media::Video;
+using namespace Unicorn::Aux::Media;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
@@ -94,7 +94,6 @@ DesktopViewer::DesktopViewer
 	SimulatorViewer("Desktop Simulator Viewer", earth),
 	mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mWindow(window),
-	mCameraMono(nullptr),
 	mInputManager(inputManager),
 	mXrCursor(AddChildUnowned(make_unique<Cursor>())),
 	mXrCursorSecondaryGrab(make_unique<Cursor>()),
@@ -135,15 +134,15 @@ DesktopViewer::DesktopViewer
 	mMouse->capture();
 	mMouse->setEventCallback(this);
 
+	mViewMono = AddView(Video::StereoChannel::Center, GetSpace(), mWindow);
+
 	// Lock Ogre.
 	const auto sceneNode = GetSceneNode();
 
 	windowResized(mWindow);
-	Ogre::WindowEventUtilities::addWindowEventListener(mWindow, this);
+	OgreBites::WindowEventUtilities::addWindowEventListener(mWindow, this);
 
 	Ogre::Root::getSingleton().addFrameListener(this);
-
-	InitializeOgre();
 
 	if (remoteSkeletonAuthority)
 		mSkeletonController = CreateSkeletonController(*remoteSkeletonAuthority);
@@ -165,36 +164,16 @@ DesktopViewer::~DesktopViewer()
 	}
 }
 
-void DesktopViewer::InitializeOgre()
-{
-	auto sceneNode = GetSceneNode();
-
-	mCameraMono = sceneNode->getCreator()->createCamera("Camera");
-	mCameraMono->setNearClipDistance(0.001);
-
-	auto cameraNode = sceneNode->createChildSceneNode();
-	cameraNode->lookAt(Ogre::Vector3(0, 0, -256), Ogre::Node::TransformSpace::TS_PARENT);
-	cameraNode->attachObject(mCameraMono);
-
-	mWindow->removeAllViewports();
-	mViewportMono = unique_ptr<Ogre::Viewport>(mWindow->addViewport(mCameraMono));
-	mViewportMono->setBackgroundColour(Ogre::ColourValue::Black);
-
-	mCameraMono->setAspectRatio
-	(
-		Ogre::Real(mViewportMono->getActualWidth()) / Ogre::Real(mViewportMono->getActualHeight())
-	);
-}
-
 void DesktopViewer::Update()
 {
 	if (mArCameraSet)
-		mArCameraSet->PrepareForRendering(StereoChannel::Center);
+		mArCameraSet->PrepareForRendering(Video::StereoChannel::Center);
 
 	if (mSkeletonController)
 		mSkeletonController->Update();
 
-	mWindow->update(true);
+	Render();
+	//mWindow->update(true);
 }
 
 DesktopViewer::Frequency DesktopViewer::GetAverageFramerate()
@@ -324,10 +303,14 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 	{
 		auto dx = double(mouseState.X.rel) / mouseState.width;
 		auto dy = double(mouseState.Y.rel) / mouseState.height;
-		auto fovY = mCameraMono->getFOVy();
 
-		double dYaw = -(fovY * mCameraMono->getAspectRatio() * dx).valueRadians();
-		double dPitch = -(fovY * dy).valueRadians();
+		//auto fovY = mCameraMono->getFOVy();
+		//double dYaw = -(fovY * mCameraMono->getAspectRatio() * dx).valueRadians();
+		//double dPitch = -(fovY * dy).valueRadians();
+
+		const auto fov = mViewMono->GetFov();
+		const double dYaw = -dx * (fov.Right - fov.Left) / si::radians;
+		const double dPitch = -dy * (fov.Up - fov.Down) / si::radians;
 
 		SetOrientation(roty_quat(dYaw) * oldPose.Orientation * rotx_quat(dPitch));
 		orientationDelta = inverse(oldPose.Orientation) * roty_quat(dYaw) * oldPose.Orientation * rotx_quat(dPitch);
@@ -342,27 +325,30 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 
 	mXrCursor->SetOrientation(rotz_quat((timeDelta * mTopTwistSpeed * twist).value()) * mXrCursor->GetOrientation());
 
-	Ogre::Ray oRay = mCameraMono->getCameraToViewportRay(double(X(mXrMouseXYi))  / mouseState.width, double(Y(mXrMouseXYi))  / mouseState.height);
+	//Ogre::Ray oRay = mCameraMono->getCameraToViewportRay(double(X(mXrMouseXYi))  / mouseState.width, double(Y(mXrMouseXYi))  / mouseState.height);
+	//ray.Start = vec<double, 3>{ oRay.getOrigin().x, oRay.getOrigin().y, oRay.getOrigin().z } * si::meters + positionDelta;
+	//ray.Direction = vec<double, 3>{ oRay.getDirection().x, oRay.getDirection().y, oRay.getDirection().z };
+	//ray = orientationDelta*(this->GetWorldToSelfTransformationMatrix() * ray);
 
-	Unicorn::Xr::Geometry::Ray ray;
+	const auto fov = mViewMono->GetFov();
+	const auto dx = double(X(mXrMouseXYi))/mouseState.width - 0.5;
+	const auto dy = double(Y(mXrMouseXYi))/mouseState.height - 0.5;
 
-	// HACK: Apply deltas to avoid cursor lagging behind.
+	// TODO: Support asymeteric FOVs.
+	const auto fovX = fov.Right - fov.Left;
+	const auto fovY = fov.Up - fov.Down;
 
-	ray.Start = vec<double, 3>{ oRay.getOrigin().x, oRay.getOrigin().y, oRay.getOrigin().z } * si::meters + positionDelta;
-	ray.Direction = vec<double, 3>{ oRay.getDirection().x, oRay.getDirection().y, oRay.getDirection().z };
-
-	ray = orientationDelta*(this->GetWorldToSelfTransformationMatrix() * ray);
-
-	auto cursorPosition = ray.Start + (normalized(ray.Direction) * mXrMouseZ);
-
-	cursorPosition *= double(-mXrMouseZ/Z(cursorPosition));
-
+	const auto cursorPlaneWidth = 2*tan(fovX/2)*mXrMouseZ;
+	const auto cursorPlaneHeight = 2*tan(fovY/2)*mXrMouseZ;
+	const vec<quantity<si::length>, 3> cursorPosition = {dx * cursorPlaneWidth, -dy * cursorPlaneHeight, -mXrMouseZ};
+	
 	mXrCursor->SetPosition(cursorPosition);
 
 	auto cursorPose = mXrCursor->GetPose();
 
+	Unicorn::Xr::Geometry::Ray ray;
 	ray.Start = cursorPose.Position;
-	ray.Direction = cursorPose.Orientation * ray.Direction;
+	ray.Direction = cursorPose.Orientation * vec<double, 3> { 0, 0, -1 };
 
 	mXrGesturePointing->SetRay(ray);
 	
@@ -421,6 +407,12 @@ void DesktopViewer::windowResized(Ogre::RenderWindow* rw)
 	int left, top;
 	rw->getMetrics(width, height, depth, left, top);
 
+	const double aspectRatio = double(width)/double(height);
+	const quantity<si::plane_angle> fovY(45 * degree::degrees);
+
+	// https://en.wikipedia.org/wiki/Field_of_view_in_video_games
+	mViewMono->SetFov(Fov(2 * atan(tan(fovY/2) * aspectRatio), fovY));
+
 	const OIS::MouseState &ms = mMouse->getMouseState();
 	ms.width = width;
 	ms.height = height;
@@ -430,7 +422,7 @@ void DesktopViewer::windowClosed(Ogre::RenderWindow* rw)
 {
 	if (rw == mWindow)
 	{
-		Ogre::WindowEventUtilities::removeWindowEventListener(mWindow, this);
+		OgreBites::WindowEventUtilities::removeWindowEventListener(mWindow, this);
 
 		if (mInputManager)
 		{

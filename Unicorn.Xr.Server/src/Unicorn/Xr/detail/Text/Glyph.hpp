@@ -3,7 +3,7 @@
 
 #include <cstdint>
 #include <OgreCommon.h>
-#include <OgreVector2.h>
+#include <OgreVector.h>
 
 namespace Unicorn::Xr::detail::Text
 {

@@ -1,7 +1,7 @@
 #ifndef Unicorn_Xr_detail_Text_GlyphPlacement_hpp
 #define Unicorn_Xr_detail_Text_GlyphPlacement_hpp
 
-#include <OgreVector2.h>
+#include <OgreVector.h>
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "Glyph.hpp"

@@ -1,0 +1,40 @@
+#ifndef Unicorn_Xr_Geometry_Fov_hpp
+#define Unicorn_Xr_Geometry_Fov_hpp
+
+#include <boost/units/quantity.hpp>
+#include <boost/units/systems/si/plane_angle.hpp>
+
+namespace Unicorn::Xr::Geometry
+{
+	struct Fov
+	{
+		public:
+			using Angle = boost::units::quantity<boost::units::si::plane_angle>;
+			
+			Angle Left;
+			Angle Right;
+			Angle Up;
+			Angle Down;
+
+			constexpr Fov(Angle x, Angle y);
+			constexpr Fov(Angle left, Angle right, Angle up, Angle down);
+	};
+
+	inline constexpr Fov::Fov(Angle x, Angle y) :
+		Left(-x/2),
+		Right(x/2),
+		Up(y/2),
+		Down(-y/2)
+	{
+	}
+	
+	inline constexpr Fov::Fov(Angle left, Angle right, Angle up, Angle down) :
+		Left(left),
+		Right(right),
+		Up(up),
+		Down(down)
+	{
+	}
+}
+
+#endif

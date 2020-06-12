@@ -1,7 +1,9 @@
 #ifndef Unicorn_Xr_Viewers_Viewer_hpp
 #define Unicorn_Xr_Viewers_Viewer_hpp
 
-#include "Unicorn/Xr/Entity.hpp"
+#include "Entity.hpp"
+#include "View.hpp"
+#include "detail/RenderSurface.hpp"
 
 namespace Unicorn::Xr
 {
@@ -30,14 +32,26 @@ namespace Unicorn::Xr
 
 			virtual ~Viewer();
 
+			const std::vector<const View *> &GetViews() const;
+
 			virtual void Update() = 0;
 			void LookAt(const boost::qvm::vec<Geometry::Length, 3> &absoluteTarget);
 		protected:
+			View *AddView(std::optional<Aux::Media::Video::StereoChannel> channel, Geometry::Space space, detail::RenderSurface surface);
+			void Render();
+
 			virtual std::shared_ptr<Widgets::TextCaret> ConsiderCaret
 			(
 				Widgets::Features::TextFeatureBase *target,
 				const boost::qvm::vec<Pose::Length, 3> &relativePosition
 			) = 0;
+		private:
+			struct ViewInfo;
+
+			std::vector<const View *> mViews;
+			std::vector<ViewInfo> mViewInfos;
+			std::map<Aux::Media::Video::StereoChannel, size_t> mViewIndexesByChannel;
+			Ogre::SceneNode *mCameraNode;
 	};
 }
 

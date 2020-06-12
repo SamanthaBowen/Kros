@@ -265,6 +265,8 @@ void OpenvrViewer::Update()
 	mCameraLeft->setCustomViewMatrix(true, viewLeft);
 	mCameraRight->setCustomViewMatrix(true, viewRight);
 
+	// TODO: Use GetProjectionRaw instead of GetProjectionMatrix.
+
 	//auto projectionMono = Ogre::Matrix4::IDENTITY;
 	auto projectionLeft =
 		ToOgre

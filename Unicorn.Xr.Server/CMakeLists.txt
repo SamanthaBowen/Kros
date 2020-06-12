@@ -17,6 +17,7 @@ target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Un
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Geolocation.Server/src")
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Graphics/Colors.Client/src")
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Input.Client/src")
+target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Unicorn.Aux/Media.Client/src")
 
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/boost")
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/FreeImage/Dist")

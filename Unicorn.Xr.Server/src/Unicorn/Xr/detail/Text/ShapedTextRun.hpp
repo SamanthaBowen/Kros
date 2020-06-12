@@ -7,7 +7,7 @@
 #include <vector>
 
 #include <OgreFont.h>
-#include <OgreVector2.h>
+#include <OgreVector.h>
 #include <Unicorn/Utils/Text/utf.hpp>
 
 #include "GlyphPlacement.hpp"

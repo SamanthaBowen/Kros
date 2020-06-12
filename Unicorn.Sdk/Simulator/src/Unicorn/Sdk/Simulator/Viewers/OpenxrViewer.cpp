@@ -59,7 +59,7 @@ using namespace Unicorn::Sdk::Simulator::Viewers::detail;
 
 namespace
 {
-	class View
+	class ViewDetails
 	{
 		public:
 			Oxr::Swapchain Swapchain;
@@ -71,7 +71,7 @@ namespace
 			vector<Oxr::OpenglImage> Images;
 			optional<Video::StereoChannel> StereoChannel;
 			
-			View
+			ViewDetails
 			(
 				Oxr::Swapchain swapchain,
 				const Oxr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode,
@@ -87,7 +87,7 @@ namespace
 	
 	constexpr Ogre::Real NearClipDistance = 1.0/1024;
 	
-	inline View::View
+	inline ViewDetails::ViewDetails
 	(
 		Oxr::Swapchain swapchainMoved, const Oxr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode,
 		Ogre::RenderWindow *ogreWindow,
@@ -173,7 +173,7 @@ struct OpenxrViewer::Impl
 	Oxr::SessionState SessionState;
 	Oxr::Space ViewSpace;
 	std::optional<Oxr::Space> StageSpace;
-	vector<View> Views;
+	vector<ViewDetails> Views;
 	Oxr::EnvironmentBlendMode EnvironmentBlendMode;
 	
 	inline Impl() :
@@ -413,7 +413,6 @@ namespace
 		
 		const auto fov = view.GetFov();
 		
-		// TODO: Flip up and down so that Ogre renders correctly, similar fix to the one in OpenvrViewer?
 		camera->setFrustumExtents
 		(
 			NearClipDistance * tan(fov.GetLeft()),
@@ -421,9 +420,6 @@ namespace
 			NearClipDistance * tan(fov.GetUp()),
 			NearClipDistance * tan(fov.GetDown())
 		);
-		
-		//const auto mirror = Ogre::Affine3::getScale(1, -1, 1);
-		const auto mirror = Ogre::Affine3::getScale(1, 1, 1);
 		
 		if (const auto poseOpt = view.GetPose())
 		{
@@ -433,7 +429,7 @@ namespace
 			
 			//camera->setPosition(ToOgre(pose.Position));
 			//camera->setOrientation(ToOgre(pose.Orientation));
-			camera->setCustomViewMatrix(true, mirror * ToOgreAffine(viewerPose.OffsetBy(pose)).inverse());
+			camera->setCustomViewMatrix(true, ToOgreAffine(viewerPose.OffsetBy(pose)).inverse());
 			
 			return true;
 		}
@@ -443,7 +439,7 @@ namespace
 			
 			//camera->setPosition(ToOgre(pose.Position));
 			//camera->setOrientation(ToOgre(pose.Orientation));
-			camera->setCustomViewMatrix(true, mirror * ToOgreAffine(viewerPose).inverse());
+			camera->setCustomViewMatrix(true, ToOgreAffine(viewerPose).inverse());
 			
 			//return false;
 			return true;

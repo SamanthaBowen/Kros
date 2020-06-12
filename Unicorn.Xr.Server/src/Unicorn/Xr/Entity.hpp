@@ -49,7 +49,7 @@ namespace Unicorn::Xr
 	class Root;
 	class Light;
 	class StylableEntity;
-	class XrSession;
+	class Viewer;
 
 	namespace detail
 	{
@@ -117,7 +117,7 @@ namespace Unicorn::Xr
 		friend Root;
 		friend Light;
 		friend StylableEntity;
-		friend XrSession;
+		friend Viewer;
 
 		friend Gestures::Gesture;
 		friend Styling::StyleSpec;

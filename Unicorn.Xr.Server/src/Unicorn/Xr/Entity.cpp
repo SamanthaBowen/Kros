@@ -761,8 +761,8 @@ namespace
 	{
 		if (auto sceneNode = dynamic_cast<Ogre::SceneNode*>(node))
 		{
-			for (auto objItr = sceneNode->getAttachedObjectIterator(); objItr.hasMoreElements(); objItr.moveNext())
-				UpdateClipBoxesImpl(*objItr.current(), clip);
+			for (const auto &obj : sceneNode->getAttachedObjects())
+				UpdateClipBoxesImpl(obj, clip);
 		}
 
 		for (auto nodeItr = node->getChildIterator(); nodeItr.hasMoreElements(); nodeItr.moveNext())

@@ -10,7 +10,7 @@ namespace Unicorn::Xr::detail
 		public:
 			RenderSurface(Ogre::RenderTarget *ogre);
 
-			Ogre::RenderTarget *GetOgre();
+			Ogre::RenderTarget *GetOgre() const;
 		private:
 			Ogre::RenderTarget *mOgre;
 	};
@@ -20,7 +20,7 @@ namespace Unicorn::Xr::detail
 	{
 	}
 
-	inline Ogre::RenderTarget *RenderSurface::GetOgre()
+	inline Ogre::RenderTarget *RenderSurface::GetOgre() const
 	{
 		return mOgre;
 	}

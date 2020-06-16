@@ -3,6 +3,7 @@
 
 #include <Unicorn/Aux/Media/Video/StereoChannel.hpp>
 
+#include "detail/RenderSurface.hpp"
 #include "Geometry/Fov.hpp"
 #include "Geometry/Space.hpp"
 
@@ -21,6 +22,7 @@ namespace Unicorn::Xr
 			std::optional<Aux::Media::Video::StereoChannel> GetChannel() const;
 			const Geometry::Space &GetSpace() const;
 			Geometry::Fov GetFov() const;
+			const detail::RenderSurface &GetSurface() const;
 
 			void SetFov(const Geometry::Fov &fov);
 		private:
@@ -28,11 +30,12 @@ namespace Unicorn::Xr
 			std::optional<Aux::Media::Video::StereoChannel> mChannel;
 			Geometry::Space mSpace;
 			Geometry::Fov mFov;
+			detail::RenderSurface mSurface;
 
-			View(Viewer *viewer, std::optional<Aux::Media::Video::StereoChannel> channel, Geometry::Space space);
+			View(Viewer *viewer, std::optional<Aux::Media::Video::StereoChannel> channel, Geometry::Space space, detail::RenderSurface surface);
 	};
 
-	inline View::View(Viewer *viewer, std::optional<Aux::Media::Video::StereoChannel> channel, Geometry::Space space) :
+	inline View::View(Viewer *viewer, std::optional<Aux::Media::Video::StereoChannel> channel, Geometry::Space space, detail::RenderSurface surface) :
 		mViewer(viewer),
 		mChannel(channel),
 		mSpace(std::move(space)),
@@ -40,7 +43,8 @@ namespace Unicorn::Xr
 		(
 			Geometry::Fov::Angle::from_value(0),
 			Geometry::Fov::Angle::from_value(0)
-		)
+		),
+		mSurface(std::move(surface))
 	{
 	}
 
@@ -67,6 +71,11 @@ namespace Unicorn::Xr
 	inline void View::SetFov(const Geometry::Fov &fov)
 	{
 		mFov = fov;
+	}
+
+	inline const detail::RenderSurface &View::GetSurface() const
+	{
+		return mSurface;
 	}
 }
 

@@ -21,10 +21,10 @@ namespace Unicorn::Xr::Geometry
 	};
 
 	inline constexpr Fov::Fov(Angle x, Angle y) :
-		Left(-x/2),
-		Right(x/2),
-		Up(y/2),
-		Down(-y/2)
+		Left(-x/2.0),
+		Right(x/2.0),
+		Up(y/2.0),
+		Down(-y/2.0)
 	{
 	}
 	

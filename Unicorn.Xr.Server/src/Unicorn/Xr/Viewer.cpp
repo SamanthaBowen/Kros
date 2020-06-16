@@ -6,8 +6,10 @@
 #include <OgreSceneNode.h>
 #include <OgreViewport.h>
 
+#include "Layer.hpp"
 #include "XrUiSession.hpp"
 #include "detail/OgreConvert.hpp"
+#include "Layers/UiLayer.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -19,15 +21,14 @@ using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Layers;
 
 struct Viewer::ViewInfo
 {
-	detail::RenderSurface Surface;
 	Ogre::Camera *Camera;
 	Ogre::Viewport *Viewport;
 
-	explicit ViewInfo(detail::RenderSurface surface, Ogre::Camera *camera, Ogre::Viewport *viewport) :
-		Surface(move(surface)),
+	explicit ViewInfo(Ogre::Camera *camera, Ogre::Viewport *viewport) :
 		Camera(camera),
 		Viewport(viewport)
 	{
@@ -47,6 +48,9 @@ Viewer::Viewer(const utf8 &name) :
 	mCameraNode->lookAt(Ogre::Vector3(0, 0, -256), Ogre::Node::TransformSpace::TS_PARENT);
 
 	XrUiSession::GetInstance().mViewers.push_back(this);
+
+	shared_ptr<Layer> layer = make_shared<UiLayer>();
+	AddLayer(move(layer));
 }
 
 Viewer::~Viewer()
@@ -90,66 +94,37 @@ namespace
 	constexpr Ogre::Real NearClipDistance = 1.0/1024;
 }
 
+void Viewer::AddLayer(shared_ptr<Layer> layer)
+{
+	const auto layerPtr = layer.get();
+
+	mLayers.push_back(move(layer));
+	layerPtr->HandleViewerAdded(this);
+}
+
 View *Viewer::AddView(optional<Video::StereoChannel> channel, Space space, detail::RenderSurface surface)
 {
 	size_t index = mViews.size();
 
-	Ogre::RenderTarget *renderTarget = surface.GetOgre();
-	renderTarget->setAutoUpdated(false);
-	renderTarget->removeAllViewports();
-
-	Ogre::Camera *camera = mCameraNode->getCreator()->createCamera("Camera"s + to_string(uintptr_t(this)) + "-" + to_string(index));
-	mCameraNode->attachObject(camera);
-
-	auto viewport = renderTarget->addViewport(camera);
-	viewport->setClearEveryFrame(true);
-	viewport->setBackgroundColour(Ogre::ColourValue::Black);
-	viewport->setOverlaysEnabled(false);
-
-	camera->setProjectionType(Ogre::ProjectionType::PT_PERSPECTIVE);
-	camera->setNearClipDistance(NearClipDistance);
-	camera->setAspectRatio(Ogre::Real(viewport->getActualWidth()) / Ogre::Real(viewport->getActualHeight()));
-
-	auto view = new View(this, channel, move(space));
+	auto view = new View(this, channel, move(space), move(surface));
 	mViews.push_back(view);
-	mViewInfos.emplace_back(move(surface), camera, viewport);
 
 	if (channel)
 		mViewIndexesByChannel.emplace(*channel, index);
+
+	mViewAdded(view);
 
 	return view;
 }
 
 void Viewer::Render()
 {
-	for (size_t i = 0; i < mViews.size(); ++i)
+	for (const auto &layer : mLayers)
 	{
-		auto &view = *mViews[i];
-		Ogre::RenderTarget *renderTarget = mViewInfos[i].Surface.GetOgre();
-		Ogre::Camera *camera = mViewInfos[i].Camera;
-		Ogre::Viewport *viewport = mViewInfos[i].Viewport;
-
-		const auto fov = view.GetFov();
-		
-		camera->setFrustumExtents
-		(
-			NearClipDistance * tan(fov.Left),
-			NearClipDistance * tan(fov.Right),
-			NearClipDistance * tan(fov.Up),
-			NearClipDistance * tan(fov.Down)
-		);
-
-		if (const auto viewPoseOpt = view.GetSpace().GetRelationPose(GetSpace()))
-		{
-			const auto viewPose = *viewPoseOpt;
-			
-			//camera->setPosition(ToOgre(pose.Position));
-			//camera->setOrientation(ToOgre(pose.Orientation));
-			camera->setCustomViewMatrix(true, ToOgreAffine(GetPose().OffsetBy(viewPose)).inverse());
-
-			renderTarget->update(true);
-		}
-		else
-			viewport->clear();
+		for (size_t i = 0; i < mViews.size(); ++i)
+			layer->Render(mViews[i]);
 	}
+
+	for (const auto &view : mViews)
+		view->GetSurface().GetOgre()->swapBuffers();
 }

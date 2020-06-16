@@ -1,12 +1,20 @@
 #ifndef Unicorn_Xr_Viewers_Viewer_hpp
 #define Unicorn_Xr_Viewers_Viewer_hpp
 
+#include <unordered_map>
+
 #include "Entity.hpp"
 #include "View.hpp"
-#include "detail/RenderSurface.hpp"
 
 namespace Unicorn::Xr
 {
+	class Layer;
+
+	namespace Layers
+	{
+		class UiLayer;
+	}
+
 	namespace Widgets
 	{
 		class TextCaret;
@@ -23,6 +31,8 @@ namespace Unicorn::Xr
 	class Viewer :
 		public Entity
 	{
+		friend Layers::UiLayer;
+
 		template <typename Text>
 		friend class Widgets::Features::TextFeature;
 
@@ -33,6 +43,9 @@ namespace Unicorn::Xr
 			virtual ~Viewer();
 
 			const std::vector<const View *> &GetViews() const;
+
+			template <typename Handler>
+			boost::signals2::connection AddViewAddedHandler(Handler &&handler);
 
 			virtual void Update() = 0;
 			void LookAt(const boost::qvm::vec<Geometry::Length, 3> &absoluteTarget);
@@ -48,11 +61,22 @@ namespace Unicorn::Xr
 		private:
 			struct ViewInfo;
 
+			std::vector<std::shared_ptr<Layer>> mLayers;
 			std::vector<const View *> mViews;
-			std::vector<ViewInfo> mViewInfos;
+			std::unordered_map<const View *, ViewInfo> mViewInfos;
 			std::map<Aux::Media::Video::StereoChannel, size_t> mViewIndexesByChannel;
 			Ogre::SceneNode *mCameraNode;
+
+			boost::signals2::signal<void (const View *)> mViewAdded;
+
+			void AddLayer(std::shared_ptr<Layer> layer);
 	};
+
+	template <typename Handler>
+	boost::signals2::connection Viewer::AddViewAddedHandler(Handler &&handler)
+	{
+		return mViewAdded.connect(std::forward<Handler>(handler));
+	}
 }
 
 #include "Unicorn/Xr/Widgets/TextCaret.hpp"

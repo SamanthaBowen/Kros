@@ -87,7 +87,6 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			using Entity::SetOrientation;
 
 			virtual void Update() override;
-			virtual Frequency GetAverageFramerate() override;
 			virtual Frequency GetArPossibleFramerate() override;
 			virtual Frequency GetArActualFramerate() override;
 			virtual Duration GetArLatency() override;

@@ -100,9 +100,8 @@ Entity::~Entity()
 		const auto sceneManager = sceneNode->getCreator();
 
 		// Destroy and remove all attached Ogre objects.
-		auto objectIter = sceneNode->getAttachedObjectIterator();
-		while (objectIter.hasMoreElements())
-			sceneManager->destroyMovableObject(objectIter.getNext());
+		for (const auto &obj : sceneNode->getAttachedObjects())
+			sceneManager->destroyMovableObject(obj);
 		sceneNode->detachAllObjects();
 
 		// Remove, but don't destory all children, since the child Unicorn Entities still assume that their OGRE scene nodes are valid.
@@ -765,8 +764,8 @@ namespace
 				UpdateClipBoxesImpl(obj, clip);
 		}
 
-		for (auto nodeItr = node->getChildIterator(); nodeItr.hasMoreElements(); nodeItr.moveNext())
-			UpdateClipBoxesImpl(*nodeItr.current(), clip);
+		for (const auto &child : node->getChildren())
+			UpdateClipBoxesImpl(child, clip);
 	}
 }
 

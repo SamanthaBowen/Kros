@@ -176,14 +176,6 @@ void DesktopViewer::Update()
 	//mWindow->update(true);
 }
 
-DesktopViewer::Frequency DesktopViewer::GetAverageFramerate()
-{
-	// Lock Ogre.
-	const auto sceneNode = GetSceneNode();
-
-	return mWindow->getStatistics().avgFPS / si::seconds;
-}
-
 DesktopViewer::Frequency DesktopViewer::GetArPossibleFramerate()
 {
 	if (mArCameraSet)

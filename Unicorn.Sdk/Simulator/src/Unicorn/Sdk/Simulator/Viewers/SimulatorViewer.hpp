@@ -33,7 +33,6 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			virtual ~SimulatorViewer();
 
-			virtual Frequency GetAverageFramerate() = 0;
 			virtual Frequency GetArPossibleFramerate() = 0;
 			virtual Frequency GetArActualFramerate() = 0;
 			virtual Duration GetArLatency() = 0;

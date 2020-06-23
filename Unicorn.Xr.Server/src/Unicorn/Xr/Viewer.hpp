@@ -1,7 +1,9 @@
 #ifndef Unicorn_Xr_Viewers_Viewer_hpp
 #define Unicorn_Xr_Viewers_Viewer_hpp
 
+#include <deque>
 #include <unordered_map>
+#include <boost/units/systems/si/frequency.hpp>
 
 #include "Entity.hpp"
 #include "View.hpp"
@@ -49,6 +51,9 @@ namespace Unicorn::Xr
 
 			virtual void Update() = 0;
 			void LookAt(const boost::qvm::vec<Geometry::Length, 3> &absoluteTarget);
+
+			boost::units::quantity<boost::units::si::frequency> GetCurrentFramerate();
+			virtual boost::units::quantity<boost::units::si::frequency> GetAverageFramerate();
 		protected:
 			View *AddView(std::optional<Aux::Media::Video::StereoChannel> channel, Geometry::Space space, detail::RenderSurface surface);
 			void Render();
@@ -63,9 +68,9 @@ namespace Unicorn::Xr
 
 			std::vector<std::shared_ptr<Layer>> mLayers;
 			std::vector<const View *> mViews;
-			std::unordered_map<const View *, ViewInfo> mViewInfos;
 			std::map<Aux::Media::Video::StereoChannel, size_t> mViewIndexesByChannel;
 			Ogre::SceneNode *mCameraNode;
+			std::deque<std::chrono::steady_clock::time_point> mLastFrameTimes;
 
 			boost::signals2::signal<void (const View *)> mViewAdded;
 

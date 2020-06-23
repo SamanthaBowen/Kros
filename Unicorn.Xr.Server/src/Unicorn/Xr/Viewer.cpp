@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <boost/qvm/quat_operations.hpp>
+#include <boost/units/systems/si/time.hpp>
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 #include <OgreViewport.h>
@@ -12,6 +13,7 @@
 #include "Layers/UiLayer.hpp"
 
 using namespace std;
+using namespace std::chrono;
 using namespace boost::qvm;
 using namespace boost::units;
 
@@ -22,18 +24,6 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Layers;
-
-struct Viewer::ViewInfo
-{
-	Ogre::Camera *Camera;
-	Ogre::Viewport *Viewport;
-
-	explicit ViewInfo(Ogre::Camera *camera, Ogre::Viewport *viewport) :
-		Camera(camera),
-		Viewport(viewport)
-	{
-	}
-};
 
 Viewer::Viewer() :
 	Viewer("Viewer")
@@ -127,4 +117,58 @@ void Viewer::Render()
 
 	for (const auto &view : mViews)
 		view->GetSurface().GetOgre()->swapBuffers();
+
+	const auto frameTime = steady_clock::now();
+
+	if (mLastFrameTimes.size() >= 3)
+		mLastFrameTimes.pop_back();
+
+	mLastFrameTimes.push_front(frameTime);
+}
+
+quantity<si::frequency> Viewer::GetCurrentFramerate()
+{
+	const auto now = steady_clock::now();
+
+	if (mLastFrameTimes.size() > 1)
+	{
+		const quantity<si::time> current = duration_cast<duration<double>>(now - mLastFrameTimes[0]).count() * si::seconds;
+		const quantity<si::time> last = duration_cast<duration<double>>(mLastFrameTimes[0] - mLastFrameTimes[1]).count() * si::seconds;
+
+		return 1.0 / max(current, last);
+	}
+	else if (mLastFrameTimes.size() > 0)
+	{
+		const quantity<si::time> current = duration_cast<duration<double>>(now - mLastFrameTimes[0]).count() * si::seconds;
+
+		return 1.0 / current;
+	}
+	else
+		return 0.0 / si::seconds;
+}
+
+quantity<si::frequency> Viewer::GetAverageFramerate()
+{
+	optional<steady_clock::time_point> moreRecentFrameTime;
+	optional<duration<double>> averageDuration;
+
+	for (const auto frameTime : mLastFrameTimes)
+	{
+		if (moreRecentFrameTime)
+		{
+			const auto duration = *moreRecentFrameTime - frameTime;
+
+			if (averageDuration)
+				averageDuration = (*averageDuration + 0.5 * duration) / 1.5;
+			else
+				averageDuration = duration;
+		}
+
+		moreRecentFrameTime = frameTime;
+	}
+
+	if (averageDuration)
+		return 1.0 / (duration_cast<duration<double>>(*averageDuration).count() * si::seconds);
+	else
+		return 0.0 / si::seconds;
 }

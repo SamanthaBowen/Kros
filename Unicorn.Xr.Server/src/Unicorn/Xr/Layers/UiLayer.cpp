@@ -1,5 +1,6 @@
 #include "UiLayer.hpp"
 
+#include <OgreCamera.h>
 #include <OgreSceneManager.h>
 #include <OgreViewport.h>
 
@@ -10,7 +11,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Layers;
 
-struct Viewer::ViewInfo
+struct UiLayer::ViewInfo
 {
 	Ogre::Camera *Camera;
 	Ogre::Viewport *Viewport;
@@ -20,11 +21,25 @@ struct Viewer::ViewInfo
 		Viewport(viewport)
 	{
 	}
+
+	~ViewInfo()
+	{
+		delete Viewport;
+		delete Camera;
+	}
 };
 
 namespace
 {
 	constexpr Ogre::Real NearClipDistance = 1.0/1024;
+}
+
+UiLayer::UiLayer()
+{
+}
+
+UiLayer::~UiLayer()
+{
 }
 
 void UiLayer::HandleViewAdded(const View *view)
@@ -47,19 +62,20 @@ void UiLayer::HandleViewAdded(const View *view)
 	camera->setNearClipDistance(NearClipDistance);
 	camera->setAspectRatio(Ogre::Real(viewport->getActualWidth()) / Ogre::Real(viewport->getActualHeight()));
 
-	viewer->mViewInfos.emplace(std::piecewise_construct, make_tuple(view), make_tuple(camera, viewport));
+	mViewInfos.emplace(std::piecewise_construct, make_tuple(view), make_tuple(camera, viewport));
 }
 
 void UiLayer::HandleViewRemoved(const View *view)
 {
+	mViewInfos.erase(view);
 }
 
 void UiLayer::Render(const View *view)
 {
 	Ogre::RenderTarget *renderTarget = view->GetSurface().GetOgre();
 	const auto viewer = view->GetViewer();
-	Ogre::Camera *camera = viewer->mViewInfos.at(view).Camera;
-	Ogre::Viewport *viewport = viewer->mViewInfos.at(view).Viewport;
+	Ogre::Camera *camera = mViewInfos.at(view).Camera;
+	Ogre::Viewport *viewport = mViewInfos.at(view).Viewport;
 
 	const auto fov = view->GetFov();
 	
@@ -83,7 +99,5 @@ void UiLayer::Render(const View *view)
 		viewport->update();
 	}
 	else
-	{
 		viewport->clear();
-	}
 }

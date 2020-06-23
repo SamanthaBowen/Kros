@@ -33,7 +33,7 @@ FramerateStatus::FramerateStatus(SimulatorViewer *viewer) :
 			[viewer]() -> utf8
 			{
 				return
-					"            Framerate: " + std::to_string(viewer->GetAverageFramerate()/si::hertz) + " fps" "\n"
+					"    Current Framerate: " + std::to_string(viewer->GetCurrentFramerate()/si::hertz) + " fps" "\n"
 					"AR Possible Framerate: " + std::to_string(viewer->GetArPossibleFramerate()/si::hertz) + " fps" "\n"
 					"  AR Actual Framerate: " + std::to_string(viewer->GetArActualFramerate()/si::hertz) + " fps" "\n"
 					"           AR Latency: " + std::to_string(viewer->GetArLatency()/si::seconds) + " s";

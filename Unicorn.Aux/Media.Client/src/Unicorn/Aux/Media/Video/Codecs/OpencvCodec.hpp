@@ -14,6 +14,8 @@ namespace Unicorn::Aux::Media::Video::Codecs
 		public SimpleCodec<Frame, Frame>
 	{
 		public:
+			// TODO: Constructor that accepts destination ImageEncoding (defaults to BGR though)?
+
 			virtual ~OpencvCodec() = default;
 
 			virtual Utils::poly_flyweight<StreamFormat> GetConvertedFormat

@@ -69,21 +69,6 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const CameraInfo &info) :
 	mUndistortMap2(cv::USAGE_ALLOCATE_DEVICE_MEMORY),
 	mFramerateActualInHz(0)
 {
-	mColorEncoding = ImageEncoding::B8G8R8;
-
-	switch (mColorEncoding)
-	{
-		case ImageEncoding::UYVY:
-		case ImageEncoding::YUYV:
-			//mVideo->set(cv::CAP_PROP_CONVERT_RGB, false);
-			//mFrameBgrDistorted = make_unique<cv::UMat>(cv::USAGE_ALLOCATE_DEVICE_MEMORY);
-			break;
-		case ImageEncoding::Mjpeg:
-		case ImageEncoding::Jpeg:
-		case ImageEncoding::B8G8R8:
-			//mFrameBgrDistorted = mFrameRaw;
-			break;
-	}
 }
 
 ArCamera::Duration ArCamera::GetLatency() const
@@ -97,8 +82,12 @@ void ArCamera::HandleFormatChange(const StreamFormat &format)
 		throw std::logic_error("Additional format changes in AR video stream not supported by Unicorn.");
 
 	const auto &formatIf = dynamic_cast<const IntraframeFormat &>(format);
+	const auto &imageFormat = formatIf.GetFrameFormat().GetImageFormat();
 
-	mFrameRawSize = formatIf.GetFrameFormat().GetImageFormat().GetResolution();
+	if (imageFormat.GetEncoding() != Video::ImageEncoding::B8G8R8)
+		throw std::logic_error("AR video stream must have an output image format of B8 G8 R8.");
+
+	mFrameRawSize = imageFormat.GetResolution();
 
 	if ((uint8_t(mInfo->GetOrientation()) % 2) == 0)
 		mFrameSize = mFrameRawSize;
@@ -267,25 +256,6 @@ bool ArCamera::Retrieve()
 	if (mVideo->retrieve(*mFrameBgrDistorted))
 	{
 	*/
-		switch (mColorEncoding)
-		{
-			case ImageEncoding::UYVY:
-				cv::cvtColor(*mFrameBgrDistorted, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_UYVY);
-				break;
-			case ImageEncoding::YUYV:
-				cv::cvtColor(*mFrameBgrDistorted, *mFrameBgrDistorted, cv::COLOR_YUV2BGR_YUYV);
-				break;
-			case ImageEncoding::B8G8R8:
-			case ImageEncoding::Mjpeg:
-			case ImageEncoding::Jpeg:
-				//if (mFrameRaw != mFrameBgrDistorted)
-				//	mFrameRaw->copyTo(*mFrameBgrDistorted);
-				break;
-			default:
-				throw logic_error("The given color encoding is not yet supported.");
-				break;
-		}
-
 		switch (mInfo->GetOrientation())
 		{
 			case Orientation::Identity:

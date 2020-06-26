@@ -32,6 +32,7 @@ poly_flyweight<Frame::Format> OpencvCodec::GetConvertedFormat(const poly_flyweig
 	if
 	(
 		(
+			inputImageEncoding == Video::ImageEncoding::R8G8B8 or
 			inputImageEncoding == Video::ImageEncoding::UYVY or
 			inputImageEncoding == Video::ImageEncoding::YUYV or
 			inputImageEncoding == Video::ImageEncoding::Mjpeg
@@ -66,6 +67,9 @@ void OpencvCodec::ConvertImpl(Frame &&in, Frame &out)
 		
 		switch (inImage.GetFormat().GetEncoding())
 		{
+			case ImageEncoding::R8G8B8:
+				Convert(move(inImage), outImage, COLOR_RGB2BGR);
+				break;
 			case ImageEncoding::UYVY:
 				Convert(move(inImage), outImage, COLOR_YUV2BGR_UYVY);
 				break;

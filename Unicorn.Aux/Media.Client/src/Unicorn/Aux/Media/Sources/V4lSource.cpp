@@ -91,12 +91,16 @@ namespace
 	{
 		switch (encoding)
 		{
+			case ImageEncoding::B8G8R8:
+				return V4L2_PIX_FMT_BGR24;
+			case ImageEncoding::R8G8B8:
+				return V4L2_PIX_FMT_RGB24;
+			case ImageEncoding::R8G8B8A8:
+				return V4L2_PIX_FMT_RGBA32;
 			case ImageEncoding::UYVY:
 				return V4L2_PIX_FMT_UYVY;
 			case ImageEncoding::YUYV:
 				return V4L2_PIX_FMT_YUYV;
-			case ImageEncoding::B8G8R8:
-				return V4L2_PIX_FMT_BGR24;
 			case ImageEncoding::Jpeg:
 				return V4L2_PIX_FMT_JPEG;
 			case ImageEncoding::Mjpeg:
@@ -110,12 +114,14 @@ namespace
 	{
 		switch (pixFmt)
 		{
+			case V4L2_PIX_FMT_BGR24:
+				return ImageEncoding::B8G8R8;
+			case V4L2_PIX_FMT_RGB24:
+				return ImageEncoding::R8G8B8;
 			case V4L2_PIX_FMT_UYVY:
 				return ImageEncoding::UYVY;
 			case V4L2_PIX_FMT_YUYV:
 				return ImageEncoding::YUYV;
-			case V4L2_PIX_FMT_BGR24:
-				return ImageEncoding::B8G8R8;
 			case V4L2_PIX_FMT_MJPEG:
 				return ImageEncoding::Mjpeg;
 		}

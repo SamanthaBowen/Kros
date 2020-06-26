@@ -5,10 +5,11 @@
 
 namespace Unicorn::Aux::Media::Video
 {
-	enum class PixelImageEncoding :
-		uint32_t
+	enum class PixelImageEncoding
 	{
-		B8G8R8	= uint32_t(ImageEncoding::B8G8R8),
+		B8G8R8		= std::underlying_type_t<ImageEncoding>(ImageEncoding::B8G8R8),
+		R8G8B8		= std::underlying_type_t<ImageEncoding>(ImageEncoding::R8G8B8),
+		R8G8B8A8	= std::underlying_type_t<ImageEncoding>(ImageEncoding::R8G8B8A8),
 	};
 
 	class PixelImageEncodingInfo
@@ -32,6 +33,8 @@ namespace Unicorn::Aux::Media::Video
 		switch (encoding)
 		{
 			case ImageEncoding::B8G8R8:
+			case ImageEncoding::R8G8B8:
+			case ImageEncoding::R8G8B8A8:
 				return PixelImageEncodingInfo(PixelImageEncoding(encoding));
 				break;
 			case ImageEncoding::UYVY:
@@ -49,8 +52,15 @@ namespace Unicorn::Aux::Media::Video
 	{
 		switch (mEncoding)
 		{
+			// Red, Green, and Blue bytes
 			case PixelImageEncoding::B8G8R8:
+			case PixelImageEncoding::R8G8B8:
 				mPixelSize = 3;
+				break;
+
+			// Red, Green, Blue, and Alpha bytes
+			case PixelImageEncoding::R8G8B8A8:
+				mPixelSize = 4;
 				break;
 		}
 	}

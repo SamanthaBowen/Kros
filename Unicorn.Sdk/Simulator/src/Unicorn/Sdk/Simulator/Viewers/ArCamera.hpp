@@ -73,7 +73,6 @@ namespace Unicorn::Sdk::Simulator
 				Aux::Media::Filters::Gauge mVideoPreFilterGauge;
 				Aux::Media::Filters::Gauge mVideoPostFilterGauge;
 				std::unique_ptr<Aux::Media::InStream> mVideoInput;
-				Aux::Media::Video::ImageEncoding mColorEncoding;
 
 				std::atomic_bool mIsFrameSizeValid;
 				std::atomic_bool mWasFrameSizeChanged;

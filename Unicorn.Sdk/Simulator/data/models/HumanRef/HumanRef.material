@@ -6,10 +6,10 @@ material humanref_0_base
     {
         pass
         {
-			vertex_program_ref Ads_v
+			vertex_program_ref Textured_v
 			{
 			}
-			fragment_program_ref Ads_f
+			fragment_program_ref Textured_f
 			{
 			}
 			
@@ -39,10 +39,10 @@ material humanref_1_ponytail01
     {
         pass
         {
-			vertex_program_ref Ads_v
+			vertex_program_ref Textured_v
 			{
 			}
-			fragment_program_ref Ads_f
+			fragment_program_ref Textured_f
 			{
 			}
 			
@@ -78,10 +78,10 @@ material humanref_2_low_poly
     {
         pass
         {
-			vertex_program_ref Ads_v
+			vertex_program_ref Textured_v
 			{
 			}
-			fragment_program_ref Ads_f
+			fragment_program_ref Textured_f
 			{
 			}
 			
@@ -117,10 +117,10 @@ material humanref_3_eyebrow001
     {
         pass
         {
-			vertex_program_ref Ads_v
+			vertex_program_ref Textured_v
 			{
 			}
-			fragment_program_ref Ads_f
+			fragment_program_ref Textured_f
 			{
 			}
 			
@@ -151,10 +151,10 @@ material humanref_4_eyelashes01
     {
         pass
         {
-			vertex_program_ref Ads_v
+			vertex_program_ref Textured_v
 			{
 			}
-			fragment_program_ref Ads_f
+			fragment_program_ref Textured_f
 			{
 			}
 			
@@ -185,10 +185,10 @@ material humanref_5_female_casualsuit01
     {
         pass
         {
-			vertex_program_ref Ads_v
+			vertex_program_ref Textured_v
 			{
 			}
-			fragment_program_ref Ads_f
+			fragment_program_ref Textured_f
 			{
 			}
 			
@@ -233,10 +233,10 @@ material humanref_6_shoes04
     {
         pass
         {
-			vertex_program_ref Ads_v
+			vertex_program_ref Textured_v
 			{
 			}
-			fragment_program_ref Ads_f
+			fragment_program_ref Textured_f
 			{
 			}
 			

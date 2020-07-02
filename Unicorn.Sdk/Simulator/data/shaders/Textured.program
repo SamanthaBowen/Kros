@@ -1,0 +1,42 @@
+vertex_program Textured_Clip_v_glsl glsl
+{
+	source Clip.vert.glsl
+}
+
+fragment_program Textured_Clip_f_glsl glsl
+{
+	source Clip.frag.glsl
+}
+
+vertex_program Textured_v unified
+{
+	delegate Textured_v_glsl
+}
+
+vertex_program Textured_v_glsl glsl
+{
+	source Textured.vert.glsl
+	attach Textured_Clip_v_glsl
+	
+	default_params
+	{
+		param_named_auto wvp worldviewproj_matrix
+		param_named_auto tex0mat texture_matrix 0
+	}
+}
+
+fragment_program Textured_f unified
+{
+	delegate Textured_f_glsl
+}
+
+fragment_program Textured_f_glsl glsl
+{
+	source Textured.frag.glsl
+	attach Textured_Clip_f_glsl
+	
+	default_params
+	{
+		param_named tex0 int 0
+	}
+}

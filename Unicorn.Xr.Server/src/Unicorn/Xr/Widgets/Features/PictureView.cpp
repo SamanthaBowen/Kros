@@ -284,8 +284,8 @@ void PictureView::UpdateRasterization()
 			mOgreTus->setTextureFiltering(Ogre::TFO_NONE);
 			p0->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA);
 			p0->setDepthWriteEnabled(false);
-			p0->setVertexProgram("Ads_v");
-			p0->setFragmentProgram("Ads_f");
+			p0->setVertexProgram("Textured_v");
+			p0->setFragmentProgram("Textured_f");
 		}
 
 		mOgreTus->setTexture(mOgreTexture);

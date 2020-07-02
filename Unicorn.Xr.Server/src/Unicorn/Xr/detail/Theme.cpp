@@ -267,8 +267,8 @@ namespace
 		Pass *p0 = t0->getPass(0);
 
 		p0->setIlluminationStage(Ogre::IS_AMBIENT);
-		p0->setVertexProgram("Ads_v");
-		p0->setFragmentProgram("Ads_f");
+		p0->setVertexProgram("Textured_v");
+		p0->setFragmentProgram("Textured_f");
 
 		auto texUnitState0 = p0->createTextureUnitState();
 		texUnitState0->setTexture(texture);
@@ -294,8 +294,8 @@ namespace
 		Pass *p0 = t0->getPass(0);
 
 		p0->setIlluminationStage(Ogre::IS_AMBIENT);
-		p0->setVertexProgram("Ads_v");
-		p0->setFragmentProgram("Ads_f");
+		p0->setVertexProgram("Textured_v");
+		p0->setFragmentProgram("Textured_f");
 
 		auto texUnitState0 = p0->createTextureUnitState();
 		texUnitState0->setTexture(texture);
@@ -400,8 +400,8 @@ namespace
 		Pass *p0 = t0->getPass(0);
 
 		p0->setIlluminationStage(Ogre::IS_AMBIENT);
-		p0->setVertexProgram("Ads_v");
-		p0->setFragmentProgram("Ads_f");
+		p0->setVertexProgram("Textured_v");
+		p0->setFragmentProgram("Textured_f");
 
 		auto texState = p0->createTextureUnitState("Unicorn_Xr_Tex_Danger");
 		texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
@@ -430,8 +430,8 @@ namespace
 		Pass *p0 = t0->getPass(0);
 
 		p0->setIlluminationStage(Ogre::IS_AMBIENT);
-		p0->setVertexProgram("Ads_v");
-		p0->setFragmentProgram("Ads_f");
+		p0->setVertexProgram("Textured_v");
+		p0->setFragmentProgram("Textured_f");
 
 		auto texUnitState0 = p0->createTextureUnitState("Unicorn_Xr_Tex_" + name);
 		texUnitState0->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);

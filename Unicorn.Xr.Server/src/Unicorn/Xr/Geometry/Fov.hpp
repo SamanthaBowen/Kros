@@ -1,6 +1,7 @@
 #ifndef Unicorn_Xr_Geometry_Fov_hpp
 #define Unicorn_Xr_Geometry_Fov_hpp
 
+#include <boost/units/cmath.hpp>
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/plane_angle.hpp>
 
@@ -18,6 +19,8 @@ namespace Unicorn::Xr::Geometry
 
 			constexpr Fov(Angle x, Angle y);
 			constexpr Fov(Angle left, Angle right, Angle up, Angle down);
+
+			double GetAspectRatio() const;
 	};
 
 	inline constexpr Fov::Fov(Angle x, Angle y) :
@@ -34,6 +37,11 @@ namespace Unicorn::Xr::Geometry
 		Up(up),
 		Down(down)
 	{
+	}
+
+	inline double Fov::GetAspectRatio() const
+	{
+		return (tan(-Left)+tan(Right))/(tan(Up)+tan(-Down));
 	}
 }
 

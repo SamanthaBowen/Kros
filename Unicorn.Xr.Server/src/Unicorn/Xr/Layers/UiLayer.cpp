@@ -1,31 +1,96 @@
 #include "UiLayer.hpp"
 
+#include <algorithm>
+#include <Unicorn/Utils/Casts.hpp>
+#include <Unicorn/Utils/Memory/object_pool.hpp>
+
 #include <OgreCamera.h>
+#include <OgreHardwarePixelBuffer.h>
+#include <OgreRenderTexture.h>
 #include <OgreSceneManager.h>
+#include <OgreTextureManager.h>
 #include <OgreViewport.h>
 
 #include "../detail/OgreConvert.hpp"
+#include "../detail/OgreMediaConvert.hpp"
 
 using namespace std;
+using namespace boost::qvm;
+using namespace Unicorn::Utils;
+using namespace Unicorn::Aux::Media;
+
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Layers;
 
-struct UiLayer::ViewInfo
+struct ViewImageInfo
 {
+	const View *View;
 	Ogre::Camera *Camera;
+	Video::PixelImageEncoding ImageEncoding;
+	vec<size_t, 2> TextureResolution;
+	shared_ptr<Ogre::GL3PlusTexture> Texture;
+	Ogre::RenderTarget *RenderTarget;
 	Ogre::Viewport *Viewport;
 
-	explicit ViewInfo(Ogre::Camera *camera, Ogre::Viewport *viewport) :
+	ViewImageInfo(const class View *view, Video::PixelImageEncoding imageEncoding, Ogre::Camera *camera) :
+		View(view),
 		Camera(camera),
-		Viewport(viewport)
+		ImageEncoding(imageEncoding),
+		TextureResolution({ 1920, 1080 }),
+		//TextureResolution({ 1, 1 }),
+		RenderTarget(nullptr),
+		Viewport(nullptr)
 	{
+		Update(view->GetRecommendedImageResolution());
 	}
 
-	~ViewInfo()
+	void Update(vec<size_t, 2> imageResolution)
 	{
-		delete Viewport;
-		delete Camera;
+		X(TextureResolution) = max<size_t>(X(TextureResolution), X(imageResolution));
+		Y(TextureResolution) = max<size_t>(Y(TextureResolution), Y(imageResolution));
+
+		const auto depth = View->GetImageArraySize();
+		const auto mipmapCount = View->GetImageMipmapCount();
+
+		if (!Texture or Texture->getWidth() < X(TextureResolution) or Texture->getHeight() < Y(TextureResolution))
+		{
+			// HACK: This should also be done in ~ViewImageInfo.
+			if (Texture)
+				Ogre::TextureManager::getSingleton().remove(Texture);
+
+			Texture = nullptr;
+
+			Texture =
+				checked_dynamic_pointer_cast<Ogre::GL3PlusTexture>
+				(
+					Ogre::TextureManager::getSingleton()
+						.createManual
+						(
+							"Texture_" + to_string(uintptr_t(this)) + "_" + to_string(0),
+							Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
+							Ogre::TEX_TYPE_2D,
+							X(TextureResolution), Y(TextureResolution), depth, mipmapCount,
+							ToOgre(ImageEncoding),
+							Ogre::TU_RENDERTARGET
+						)
+				);
+
+			RenderTarget = Texture->getBuffer()->getRenderTarget();
+			RenderTarget->setAutoUpdated(false);
+			RenderTarget->removeAllViewports();
+
+			Viewport = RenderTarget->addViewport(Camera);
+			Viewport->setClearEveryFrame(true);
+			Viewport->setBackgroundColour(Ogre::ColourValue::Black);
+			Viewport->setOverlaysEnabled(false);
+		}
+		else
+			Viewport->clear();
+
+		// TODO: This does not result in Ogre giving the correct actual dimensions since it truncates instead of rounds.
+		Viewport->setDimensions(0, 0, double(X(imageResolution))/RenderTarget->getWidth(), double(Y(imageResolution))/RenderTarget->getHeight());
+		//Viewport->setDimensions(0, 0, 1.0, 1.0);
 	}
 };
 
@@ -34,7 +99,119 @@ namespace
 	constexpr Ogre::Real NearClipDistance = 1.0/1024;
 }
 
-UiLayer::UiLayer()
+struct UiLayer::ViewInfo
+{
+	const View *View;
+	Ogre::Camera *Camera;
+	vec<size_t, 2> Resolution;
+	object_pool<ViewImageInfo, 2> Images;
+
+	explicit ViewInfo(const class View *view, Video::PixelImageEncoding imageEncoding, Ogre::Camera *camera) :
+		View(view),
+		Camera(camera),
+		Images
+		(
+			[view, imageEncoding, camera]() { return new ViewImageInfo(view, imageEncoding, camera); }
+		)
+	{
+	}
+
+	~ViewInfo()
+	{
+		delete Camera;
+	}
+
+	LayerViewImage Render()
+	{
+		Resolution = View->GetRecommendedImageResolution();
+
+		auto imageInfoPtr = Images.allocate();
+		auto &imageInfo = *imageInfoPtr;
+
+		imageInfo.Update(Resolution);
+
+		const auto viewer = View->GetViewer();
+		Ogre::Camera *camera = imageInfo.Camera;
+		Ogre::Viewport *viewport = imageInfo.Viewport;
+
+		const auto fov = View->GetFov();
+		
+		camera->setFrustumExtents
+		(
+			NearClipDistance * tan(fov.Left),
+			NearClipDistance * tan(fov.Right),
+			NearClipDistance * tan(fov.Up),
+			NearClipDistance * tan(fov.Down)
+		);
+
+		camera->setAspectRatio(View->GetAspectRatio());
+
+		/**/
+		if (const auto viewPoseOpt = View->GetSpace().GetRelationPose(viewer->GetSpace()))
+		{
+			const auto viewPose = *viewPoseOpt;
+
+			// TODO: The choice to use the Viewer pose relative to its parent is questionable.
+			//camera->setPosition(ToOgre(pose.Position));
+			//camera->setOrientation(ToOgre(pose.Orientation));
+			camera->setCustomViewMatrix(true, ToOgreAffine(viewer->GetPose().OffsetBy(viewPose)).inverse());
+
+			viewport->update();
+		}
+		else
+			viewport->clear();
+		/**/
+
+		/*
+		auto texBuf = imageInfo.Texture->getBuffer();
+		texBuf->lock(Ogre::HardwareBuffer::HBL_DISCARD);
+		const auto &pixelBox = texBuf->getCurrentLock();
+
+		uint8_t *data = static_cast<uint8_t*>(pixelBox.data);
+		size_t delta = Ogre::PixelUtil::getNumElemBytes(imageInfo.Texture->getFormat());
+
+		for (int y = 0; y < Y(Resolution); ++y)
+		{
+			for (int x = 0; x < X(Resolution); ++x)
+			{
+				auto colour = Ogre::ColourValue(double(x)/X(Resolution), double(y)/Y(Resolution), 0.0, 1.0);
+
+				if ((x <= 1) or (y <= 1) or (X(Resolution) - 2 <= x) or (Y(Resolution) - 2 <= y))
+					colour = Ogre::ColourValue::Blue;
+
+				Ogre::PixelUtil::packColour(colour, imageInfo.Texture->getFormat(), data);
+				data += delta;
+			}
+
+			for (int x = X(Resolution); x < imageInfo.Texture->getWidth(); ++x)
+			{
+				Ogre::PixelUtil::packColour(Ogre::ColourValue::White, imageInfo.Texture->getFormat(), data);
+				data += delta;
+			}
+
+			data += pixelBox.getRowSkip() * delta;
+		}
+
+		for (int y = Y(Resolution); y < imageInfo.Texture->getHeight(); ++y)
+		{
+			for (int x = 0; x < imageInfo.Texture->getWidth(); ++x)
+			{
+				Ogre::PixelUtil::packColour(Ogre::ColourValue::White, imageInfo.Texture->getFormat(), data);
+				data += delta;
+			}
+
+			data += pixelBox.getRowSkip() * delta;
+		}
+
+		texBuf->unlock();
+		*/
+
+		return LayerViewImage(fov, Resolution, managed_unique_ptr<Ogre::GL3PlusTexture>(move(imageInfoPtr), imageInfo.Texture.get()));
+	}
+};
+
+UiLayer::UiLayer(Video::PixelImageEncoding imageEncoding) :
+	mImageEncoding(imageEncoding)
 {
 }
 
@@ -46,23 +223,12 @@ void UiLayer::HandleViewAdded(const View *view)
 {
 	auto viewer = view->GetViewer();
 
-	Ogre::RenderTarget *renderTarget = view->GetSurface().GetOgre();
-	renderTarget->setAutoUpdated(false);
-	renderTarget->removeAllViewports();
-
 	Ogre::Camera *camera = viewer->mCameraNode->getCreator()->createCamera("Camera"s + to_string(uintptr_t(view)));
-	viewer->mCameraNode->attachObject(camera);
-
-	auto viewport = renderTarget->addViewport(camera);
-	viewport->setClearEveryFrame(true);
-	viewport->setBackgroundColour(Ogre::ColourValue::Black);
-	viewport->setOverlaysEnabled(false);
-
 	camera->setProjectionType(Ogre::ProjectionType::PT_PERSPECTIVE);
 	camera->setNearClipDistance(NearClipDistance);
-	camera->setAspectRatio(Ogre::Real(viewport->getActualWidth()) / Ogre::Real(viewport->getActualHeight()));
+	viewer->mCameraNode->attachObject(camera);
 
-	mViewInfos.emplace(std::piecewise_construct, make_tuple(view), make_tuple(camera, viewport));
+	mViewInfos.emplace(std::piecewise_construct, make_tuple(view), make_tuple(view, mImageEncoding, camera));
 }
 
 void UiLayer::HandleViewRemoved(const View *view)
@@ -70,34 +236,7 @@ void UiLayer::HandleViewRemoved(const View *view)
 	mViewInfos.erase(view);
 }
 
-void UiLayer::Render(const View *view)
+LayerViewImage UiLayer::Render(const View *view)
 {
-	Ogre::RenderTarget *renderTarget = view->GetSurface().GetOgre();
-	const auto viewer = view->GetViewer();
-	Ogre::Camera *camera = mViewInfos.at(view).Camera;
-	Ogre::Viewport *viewport = mViewInfos.at(view).Viewport;
-
-	const auto fov = view->GetFov();
-	
-	camera->setFrustumExtents
-	(
-		NearClipDistance * tan(fov.Left),
-		NearClipDistance * tan(fov.Right),
-		NearClipDistance * tan(fov.Up),
-		NearClipDistance * tan(fov.Down)
-	);
-
-	if (const auto viewPoseOpt = view->GetSpace().GetRelationPose(viewer->GetSpace()))
-	{
-		const auto viewPose = *viewPoseOpt;
-
-		// TODO: The choice to use the Viewer pose relative to its parent is questionable.
-		//camera->setPosition(ToOgre(pose.Position));
-		//camera->setOrientation(ToOgre(pose.Orientation));
-		camera->setCustomViewMatrix(true, ToOgreAffine(viewer->GetPose().OffsetBy(viewPose)).inverse());
-
-		viewport->update();
-	}
-	else
-		viewport->clear();
+	return mViewInfos.at(view).Render();
 }

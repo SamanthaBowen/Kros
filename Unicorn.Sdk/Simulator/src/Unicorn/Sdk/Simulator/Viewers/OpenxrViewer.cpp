@@ -21,7 +21,6 @@
 #include <OgreSceneNode.h>
 #include <OgreTextureManager.h>
 #include <OgreViewport.h>
-#include <OgreGLTextureCommon.h>
 #include <OgreGL3PlusTexture.h>
 
 #include "Unicorn/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
@@ -102,10 +101,7 @@ namespace
 			
 			const auto width = X(ImageSize);
 			const auto height = Y(ImageSize);
-			
-			if (swapchainInfo.GetSampleCount() != 1)
-				throw logic_error("Internal Unicorn Error: Confusion over sample count vs texture depth?");
-			const auto depth = swapchainInfo.GetSampleCount();
+			const auto depth = swapchainInfo.GetArraySize();
 			
 			const auto numMipmaps = swapchainInfo.GetMipCount();
 			const auto formatOxr = Oxr::OpenglImageFormat(swapchainInfo.GetFormat());

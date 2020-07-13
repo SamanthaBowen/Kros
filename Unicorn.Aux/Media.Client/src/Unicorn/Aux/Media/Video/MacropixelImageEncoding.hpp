@@ -13,6 +13,7 @@ namespace Unicorn::Aux::Media::Video
 		B8G8R8		= std::underlying_type_t<ImageEncoding>(ImageEncoding::B8G8R8),
 		R8G8B8		= std::underlying_type_t<ImageEncoding>(ImageEncoding::R8G8B8),
 		R8G8B8A8	= std::underlying_type_t<ImageEncoding>(ImageEncoding::R8G8B8A8),
+		A8R8G8B8	= std::underlying_type_t<ImageEncoding>(ImageEncoding::A8R8G8B8),
 		UYVY		= std::underlying_type_t<ImageEncoding>(ImageEncoding::UYVY),
 		YUYV		= std::underlying_type_t<ImageEncoding>(ImageEncoding::YUYV)
 	};
@@ -43,6 +44,7 @@ namespace Unicorn::Aux::Media::Video
 			case ImageEncoding::B8G8R8:
 			case ImageEncoding::R8G8B8:
 			case ImageEncoding::R8G8B8A8:
+			case ImageEncoding::A8R8G8B8:
 			case ImageEncoding::UYVY:
 			case ImageEncoding::YUYV:
 				return MacropixelImageEncodingInfo(MacropixelImageEncoding(encoding));
@@ -65,6 +67,7 @@ namespace Unicorn::Aux::Media::Video
 				mMacropixelResolution = { 1, 1 };
 				break;
 			case MacropixelImageEncoding::R8G8B8A8:
+			case MacropixelImageEncoding::A8R8G8B8:
 				mMacropixelSize = 4,
 				mMacropixelResolution = { 1, 1 };
 

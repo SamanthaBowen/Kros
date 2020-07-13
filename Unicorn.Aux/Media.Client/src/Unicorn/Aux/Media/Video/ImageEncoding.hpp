@@ -18,7 +18,8 @@ namespace Unicorn::Aux::Media::Video
 
 		// RGBA Pixel Formats
 		R8G8B8A8,	//!< \brief 1 Pixel = 4 Bytes = R G B A
-		// TODO: ARGB32, BGRA32, ABGR32
+		A8R8G8B8,	//!< \brief 1 Pixel = 4 Bytes = A R G B
+		// TODO: BGRA32, ABGR32
 
 		// YUV Macropixel Formats
 		UYVY,	//!< \brief 2 Pixels = 4 Bytes =  U Y0  V Y1

@@ -9,6 +9,8 @@
 
 namespace Unicorn::Aux::Media::detail
 {
+	// TODO: Use Utils::object_pool.
+
 	class BufferPoolImpl
 	{
 		public:

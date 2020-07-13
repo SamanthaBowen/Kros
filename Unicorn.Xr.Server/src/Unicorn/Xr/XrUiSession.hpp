@@ -12,6 +12,7 @@
 #include <OgreString.h>
 #include <OgreFrameListener.h>
 #include <OgreRenderObjectListener.h>
+#include <OgreRoot.h>
 
 #include <Unicorn/Utils/move_only_function.hpp>
 #include <Unicorn/Utils/locked_ptr.hpp>
@@ -87,6 +88,7 @@ namespace Unicorn::Xr
 			Xr::Geolocation::Earth *GetEarth();
 
 			// TODO: Move Window and InputManager from XrUiSession to Sdk Simulator.
+			Ogre::Root *GetOgreRoot();
 			Ogre::RenderWindow *GetWindow();
 			OIS::InputManager *GetInputManager();
 		private:
@@ -192,6 +194,11 @@ namespace Unicorn::Xr
 	inline Xr::Geolocation::Earth *XrUiSession::GetEarth()
 	{
 		return mEarth.get();
+	}
+
+	inline Ogre::Root *XrUiSession::GetOgreRoot()
+	{
+		return mOgreRoot.get();
 	}
 
 	inline Ogre::RenderWindow *XrUiSession::GetWindow()

@@ -5,12 +5,10 @@
 #include <boost/units/systems/si/time.hpp>
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
-#include <OgreViewport.h>
 
 #include "Layer.hpp"
 #include "XrUiSession.hpp"
 #include "detail/OgreConvert.hpp"
-#include "Layers/UiLayer.hpp"
 
 using namespace std;
 using namespace std::chrono;
@@ -38,9 +36,6 @@ Viewer::Viewer(const utf8 &name) :
 	mCameraNode->lookAt(Ogre::Vector3(0, 0, -256), Ogre::Node::TransformSpace::TS_PARENT);
 
 	XrUiSession::GetInstance().mViewers.push_back(this);
-
-	shared_ptr<Layer> layer = make_shared<UiLayer>();
-	AddLayer(move(layer));
 }
 
 Viewer::~Viewer()
@@ -90,13 +85,15 @@ void Viewer::AddLayer(shared_ptr<Layer> layer)
 
 	mLayers.push_back(move(layer));
 	layerPtr->HandleViewerAdded(this);
+
+	HandleLayerAdded(layer);
 }
 
-View *Viewer::AddView(optional<Video::StereoChannel> channel, Space space, detail::RenderSurface surface)
+View *Viewer::AddView(optional<Video::StereoChannel> channel, Space space)
 {
 	size_t index = mViews.size();
 
-	auto view = new View(this, channel, move(space), move(surface));
+	auto view = new View(this, channel, move(space));
 	mViews.push_back(view);
 
 	if (channel)
@@ -107,16 +104,18 @@ View *Viewer::AddView(optional<Video::StereoChannel> channel, Space space, detai
 	return view;
 }
 
-void Viewer::Render()
+std::vector<LayerFrame> Viewer::Render()
 {
-	for (const auto &layer : mLayers)
-	{
-		for (size_t i = 0; i < mViews.size(); ++i)
-			layer->Render(mViews[i]);
-	}
+	std::vector<LayerFrame> layerFrames;
+	layerFrames.reserve(mLayers.size());
 
+	for (const auto &layer : mLayers)
+		layerFrames.push_back(layer->Render(this));
+
+	/*
 	for (const auto &view : mViews)
 		view->GetSurface().GetOgre()->swapBuffers();
+	*/
 
 	const auto frameTime = steady_clock::now();
 
@@ -124,6 +123,8 @@ void Viewer::Render()
 		mLastFrameTimes.pop_back();
 
 	mLastFrameTimes.push_front(frameTime);
+
+	return layerFrames;
 }
 
 quantity<si::frequency> Viewer::GetCurrentFramerate()

@@ -43,6 +43,15 @@ namespace Unicorn::Utils
 	}
 
 	template <typename T, typename U>
+	inline std::shared_ptr<T> checked_dynamic_pointer_cast(std::shared_ptr<U> ptr)
+	{
+		if (auto result = std::dynamic_pointer_cast<T>(ptr))
+			return result;
+		else
+			throw std::bad_cast();
+	}
+
+	template <typename T, typename U>
 	inline T smart_explicit_cast(U &&obj)
 	{
 		return detail::SmartExplicitCaster<T>()(std::forward<U>(obj));

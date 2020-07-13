@@ -16,7 +16,7 @@ namespace Unicorn::Utils
 		class object_pool_impl
 		{
 			template <typename U, size_t Capacity>
-			friend class object_pool;
+			friend class Utils::object_pool;
 
 			public:
 				boost::lockfree::queue<T*> Queue;
@@ -27,14 +27,25 @@ namespace Unicorn::Utils
 			private:
 				Deleter Delete;
 
-				object_pool_impl() = default;
+				object_pool_impl();
 		};
+
+		template <typename T, typename Deleter>
+		inline object_pool_impl<T, Deleter>::object_pool_impl() :
+			Queue(1)
+		{
+		}
 	}
 
 	template <typename T, typename Deleter = std::default_delete<T>>
 	class object_pool_releaser
 	{
+		template <typename U, size_t Capacity>
+		friend class Utils::object_pool;
+
 		public:
+			constexpr object_pool_releaser();
+
 			void operator()(T *ptr) const;
 		private:
 			object_pool_releaser(const std::shared_ptr<detail::object_pool_impl<T, Deleter>> &poolImpl);
@@ -42,17 +53,21 @@ namespace Unicorn::Utils
 			std::shared_ptr<detail::object_pool_impl<T, Deleter>> mPoolImpl;
 	};
 
+	template <typename T, typename Deleter = std::default_delete<T>>
+	using object_pool_ptr = std::unique_ptr<T, object_pool_releaser<T, Deleter>>;
+
 	template <typename T, size_t Capacity>
 	class object_pool
 	{
 		public:
-			using releaser = object_pool_releaser<T>;
+			using pointer = object_pool_ptr<T>;
+			using releaser_type = typename pointer::deleter_type;
 
 			template <typename Factory>
 			object_pool(Factory &&factory);
 
-			std::unique_ptr<T, releaser> try_allocate();
-			std::unique_ptr<T, releaser> allocate();
+			pointer try_allocate();
+			pointer allocate();
 		private:
 			std::shared_ptr<detail::object_pool_impl<T>> mImpl;
 	};
@@ -61,13 +76,14 @@ namespace Unicorn::Utils
 	class object_pool<T, dynamic_capacity>
 	{
 		public:
-			using releaser = object_pool_releaser<T>;
+			using pointer = object_pool_ptr<T>;
+			using releaser_type = typename pointer::deleter_type;
 
 			template <typename Factory>
 			object_pool(Factory &&factory);
 
-			std::unique_ptr<T, releaser> try_allocate();
-			std::unique_ptr<T, releaser> allocate();
+			pointer try_allocate();
+			pointer allocate();
 		private:
 			std::shared_ptr<detail::object_pool_impl<T>> mImpl;
 			std::function<T *()> mFactory;
@@ -89,6 +105,12 @@ namespace Unicorn::Utils
 	}
 
 	template <typename T, typename Deleter>
+	inline constexpr object_pool_releaser<T, Deleter>::object_pool_releaser() :
+		mPoolImpl(nullptr)
+	{
+	}
+
+	template <typename T, typename Deleter>
 	inline object_pool_releaser<T, Deleter>::object_pool_releaser(const std::shared_ptr<detail::object_pool_impl<T, Deleter>> &poolImpl) :
 		mPoolImpl(poolImpl)
 	{
@@ -103,7 +125,7 @@ namespace Unicorn::Utils
 	template <typename T, size_t Capacity>
 	template <typename Factory>
 	inline object_pool<T, Capacity>::object_pool(Factory &&factory) :
-		mImpl(std::make_shared<detail::object_pool_impl<T>>())
+		mImpl(std::shared_ptr<detail::object_pool_impl<T>>(new detail::object_pool_impl<T>()))
 	{
 		mImpl->Queue.reserve(Capacity);
 
@@ -115,23 +137,23 @@ namespace Unicorn::Utils
 	}
 
 	template <typename T, size_t Capacity>
-	std::unique_ptr<T, typename object_pool<T, Capacity>::releaser> object_pool<T, Capacity>::try_allocate()
+	typename object_pool<T, Capacity>::pointer object_pool<T, Capacity>::try_allocate()
 	{
 		T *obj;
 
 		if (mImpl->Queue.pop(obj))
-			return std::unique_ptr<T, releaser>(obj, releaser(this));
+			return pointer(obj, releaser_type(mImpl));
 		else
 			return nullptr;
 	}
 
 	template <typename T, size_t Capacity>
-	std::unique_ptr<T, typename object_pool<T, Capacity>::releaser> object_pool<T, Capacity>::allocate()
+	typename object_pool<T, Capacity>::pointer object_pool<T, Capacity>::allocate()
 	{
 		// TODO: Use something better than a spinlock.
 
-		std::unique_ptr<T, releaser> ptr;
-		while ((ptr = try_allocate()) != nullptr)
+		pointer ptr;
+		while ((ptr = try_allocate()) == nullptr)
 			;
 
 		return ptr;
@@ -146,18 +168,18 @@ namespace Unicorn::Utils
 	}
 
 	template <typename T>
-	std::unique_ptr<T, typename object_pool<T, dynamic_capacity>::releaser> object_pool<T, dynamic_capacity>::try_allocate()
+	typename object_pool<T, dynamic_capacity>::pointer object_pool<T, dynamic_capacity>::try_allocate()
 	{
 		T *obj;
 
 		if (mImpl->Queue.pop(obj))
-			return std::unique_ptr<T, releaser>(obj, releaser(this));
+			return pointer(obj, releaser_type(this));
 		else
 			return mFactory();
 	}
 
 	template <typename T>
-	std::unique_ptr<T, typename object_pool<T, dynamic_capacity>::releaser> object_pool<T, dynamic_capacity>::allocate()
+	typename object_pool<T, dynamic_capacity>::pointer object_pool<T, dynamic_capacity>::allocate()
 	{
 		return try_allocate();
 	}

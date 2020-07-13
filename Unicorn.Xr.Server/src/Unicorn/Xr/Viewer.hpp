@@ -6,6 +6,7 @@
 #include <boost/units/systems/si/frequency.hpp>
 
 #include "Entity.hpp"
+#include "LayerFrame.hpp"
 #include "View.hpp"
 
 namespace Unicorn::Xr
@@ -54,27 +55,31 @@ namespace Unicorn::Xr
 
 			boost::units::quantity<boost::units::si::frequency> GetCurrentFramerate();
 			virtual boost::units::quantity<boost::units::si::frequency> GetAverageFramerate();
+
+			void AddLayer(std::shared_ptr<Layer> layer);
 		protected:
-			View *AddView(std::optional<Aux::Media::Video::StereoChannel> channel, Geometry::Space space, detail::RenderSurface surface);
-			void Render();
+			View *AddView(std::optional<Aux::Media::Video::StereoChannel> channel, Geometry::Space space);
+			std::vector<LayerFrame> Render();
 
 			virtual std::shared_ptr<Widgets::TextCaret> ConsiderCaret
 			(
 				Widgets::Features::TextFeatureBase *target,
 				const boost::qvm::vec<Pose::Length, 3> &relativePosition
 			) = 0;
+
+			virtual void HandleLayerAdded(const std::shared_ptr<Layer> &layer) {}
 		private:
 			struct ViewInfo;
 
 			std::vector<std::shared_ptr<Layer>> mLayers;
 			std::vector<const View *> mViews;
 			std::map<Aux::Media::Video::StereoChannel, size_t> mViewIndexesByChannel;
+		protected:
 			Ogre::SceneNode *mCameraNode;
+		private:
 			std::deque<std::chrono::steady_clock::time_point> mLastFrameTimes;
 
 			boost::signals2::signal<void (const View *)> mViewAdded;
-
-			void AddLayer(std::shared_ptr<Layer> layer);
 	};
 
 	template <typename Handler>

@@ -27,6 +27,7 @@ target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/ex
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/Components/Bites/include")
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/Components/Overlay/include")
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/RenderSystems/GLSupport/include")
+target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/RenderSystems/GL3Plus/include")
 
 target_include_directories("Unicorn.Xr.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/ois/includes")
 
@@ -44,5 +45,6 @@ target_link_libraries("Unicorn.Xr.Server" "freeimageplus")
 target_link_libraries("Unicorn.Xr.Server" "OgreMain")
 target_link_libraries("Unicorn.Xr.Server" "OgreBites")
 target_link_libraries("Unicorn.Xr.Server" "OgreOverlay")
+target_link_libraries("Unicorn.Xr.Server" "OgreRenderSystem_GL3Plus")
 target_link_libraries("Unicorn.Xr.Server" "OIS")
 target_link_libraries("Unicorn.Xr.Server" "opencv_core")

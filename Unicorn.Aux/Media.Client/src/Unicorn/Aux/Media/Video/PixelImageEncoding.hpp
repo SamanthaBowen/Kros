@@ -2,14 +2,16 @@
 #define Unicorn_Aux_Media_Video_PixelImageEncoding_hpp
 
 #include "ImageEncoding.hpp"
+#include "MacropixelImageEncoding.hpp"
 
 namespace Unicorn::Aux::Media::Video
 {
 	enum class PixelImageEncoding
 	{
-		B8G8R8		= std::underlying_type_t<ImageEncoding>(ImageEncoding::B8G8R8),
-		R8G8B8		= std::underlying_type_t<ImageEncoding>(ImageEncoding::R8G8B8),
-		R8G8B8A8	= std::underlying_type_t<ImageEncoding>(ImageEncoding::R8G8B8A8),
+		B8G8R8		= std::underlying_type_t<MacropixelImageEncoding>(MacropixelImageEncoding::B8G8R8),
+		R8G8B8		= std::underlying_type_t<MacropixelImageEncoding>(MacropixelImageEncoding::R8G8B8),
+		R8G8B8A8	= std::underlying_type_t<MacropixelImageEncoding>(MacropixelImageEncoding::R8G8B8A8),
+		A8R8G8B8	= std::underlying_type_t<MacropixelImageEncoding>(MacropixelImageEncoding::A8R8G8B8),
 	};
 
 	class PixelImageEncodingInfo
@@ -20,6 +22,7 @@ namespace Unicorn::Aux::Media::Video
 			constexpr PixelImageEncodingInfo(PixelImageEncoding encoding);
 
 			constexpr operator PixelImageEncoding() const;
+			constexpr operator MacropixelImageEncoding() const;
 			constexpr operator ImageEncoding() const;
 
 			constexpr size_t GetPixelDataSize() const;
@@ -35,6 +38,7 @@ namespace Unicorn::Aux::Media::Video
 			case ImageEncoding::B8G8R8:
 			case ImageEncoding::R8G8B8:
 			case ImageEncoding::R8G8B8A8:
+			case ImageEncoding::A8R8G8B8:
 				return PixelImageEncodingInfo(PixelImageEncoding(encoding));
 				break;
 			case ImageEncoding::UYVY:
@@ -60,6 +64,7 @@ namespace Unicorn::Aux::Media::Video
 
 			// Red, Green, Blue, and Alpha bytes
 			case PixelImageEncoding::R8G8B8A8:
+			case PixelImageEncoding::A8R8G8B8:
 				mPixelSize = 4;
 				break;
 		}
@@ -68,6 +73,11 @@ namespace Unicorn::Aux::Media::Video
 	inline constexpr PixelImageEncodingInfo::operator PixelImageEncoding() const
 	{
 		return mEncoding;
+	}
+
+	inline constexpr PixelImageEncodingInfo::operator MacropixelImageEncoding() const
+	{
+		return MacropixelImageEncoding(mEncoding);
 	}
 
 	inline constexpr PixelImageEncodingInfo::operator ImageEncoding() const

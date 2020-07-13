@@ -60,6 +60,7 @@ namespace Unicorn::Aux::Media::Video
 
 			const boost::qvm::vec<uint32_t, 2> &GetResolution() const;
 			size_t GetPixelCount() const;
+			// TODO: size_t GetMipmapCount() const; Mipmap count will be 1 in virtually all 3D-rendering contexts.
 			ImageEncoding GetEncoding() const;
 			const std::shared_ptr<const Graphics::Colors::IccProfile> &GetColorspace() const;
 			const size_t GetPlanesCount() const;

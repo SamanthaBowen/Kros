@@ -97,6 +97,8 @@ namespace
 				return V4L2_PIX_FMT_RGB24;
 			case ImageEncoding::R8G8B8A8:
 				return V4L2_PIX_FMT_RGBA32;
+			case ImageEncoding::A8R8G8B8:
+				return V4L2_PIX_FMT_ARGB32;
 			case ImageEncoding::UYVY:
 				return V4L2_PIX_FMT_UYVY;
 			case ImageEncoding::YUYV:
@@ -118,6 +120,10 @@ namespace
 				return ImageEncoding::B8G8R8;
 			case V4L2_PIX_FMT_RGB24:
 				return ImageEncoding::R8G8B8;
+			case V4L2_PIX_FMT_RGBA32:
+				return ImageEncoding::R8G8B8A8;
+			case V4L2_PIX_FMT_ARGB32:
+				return ImageEncoding::A8R8G8B8;
 			case V4L2_PIX_FMT_UYVY:
 				return ImageEncoding::UYVY;
 			case V4L2_PIX_FMT_YUYV:

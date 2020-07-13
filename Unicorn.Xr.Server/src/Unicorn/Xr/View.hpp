@@ -22,20 +22,29 @@ namespace Unicorn::Xr
 			std::optional<Aux::Media::Video::StereoChannel> GetChannel() const;
 			const Geometry::Space &GetSpace() const;
 			Geometry::Fov GetFov() const;
-			const detail::RenderSurface &GetSurface() const;
+			double GetAspectRatio() const;
+			boost::qvm::vec<size_t, 2> GetRecommendedImageResolution() const;
+			size_t GetImageArraySize() const;
+			size_t GetImageMipmapCount() const;
 
 			void SetFov(const Geometry::Fov &fov);
+			void SetRecommendedImageResolution(boost::qvm::vec<size_t, 2> recommendedImageResolution);
+			void SetRecommendedImageResolution(size_t width, size_t height);
+			void SetImageArraySize(size_t arraySize);
+			void SetImageMipmapCount(size_t mipmapCount);
 		private:
 			Viewer *mViewer;
 			std::optional<Aux::Media::Video::StereoChannel> mChannel;
 			Geometry::Space mSpace;
 			Geometry::Fov mFov;
-			detail::RenderSurface mSurface;
+			boost::qvm::vec<size_t, 2> mImageResolutionRecommended;
+			size_t mImageArraySize;
+			size_t mImageMipmapCount;
 
-			View(Viewer *viewer, std::optional<Aux::Media::Video::StereoChannel> channel, Geometry::Space space, detail::RenderSurface surface);
+			View(Viewer *viewer, std::optional<Aux::Media::Video::StereoChannel> channel, Geometry::Space space);
 	};
 
-	inline View::View(Viewer *viewer, std::optional<Aux::Media::Video::StereoChannel> channel, Geometry::Space space, detail::RenderSurface surface) :
+	inline View::View(Viewer *viewer, std::optional<Aux::Media::Video::StereoChannel> channel, Geometry::Space space) :
 		mViewer(viewer),
 		mChannel(channel),
 		mSpace(std::move(space)),
@@ -44,7 +53,9 @@ namespace Unicorn::Xr
 			Geometry::Fov::Angle::from_value(0),
 			Geometry::Fov::Angle::from_value(0)
 		),
-		mSurface(std::move(surface))
+		mImageResolutionRecommended({ 0, 0 }),
+		mImageArraySize(1),
+		mImageMipmapCount(1)
 	{
 	}
 
@@ -73,9 +84,44 @@ namespace Unicorn::Xr
 		mFov = fov;
 	}
 
-	inline const detail::RenderSurface &View::GetSurface() const
+	inline double View::GetAspectRatio() const
 	{
-		return mSurface;
+		return mFov.GetAspectRatio();
+	}
+
+	inline boost::qvm::vec<size_t, 2> View::GetRecommendedImageResolution() const
+	{
+		return mImageResolutionRecommended;
+	}
+
+	inline void View::SetRecommendedImageResolution(boost::qvm::vec<size_t, 2> recommendedImageResolution)
+	{
+		mImageResolutionRecommended = recommendedImageResolution;
+	}
+
+	inline void View::SetRecommendedImageResolution(size_t width, size_t height)
+	{
+		SetRecommendedImageResolution(boost::qvm::vec<size_t, 2> { width, height });
+	}
+
+	inline size_t View::GetImageArraySize() const
+	{
+		return mImageArraySize;
+	}
+
+	inline void View::SetImageArraySize(size_t arraySize)
+	{
+		mImageArraySize = arraySize;
+	}
+
+	inline size_t View::GetImageMipmapCount() const
+	{
+		return mImageMipmapCount;
+	}
+
+	inline void View::SetImageMipmapCount(size_t mipmapCount)
+	{
+		mImageMipmapCount = mipmapCount;
 	}
 }
 

@@ -93,67 +93,6 @@ namespace
 	constexpr auto cTouchRadius = 0.0*cm;
 }
 
-struct DesktopViewer::CompositorLayer
-{
-	Video::PixelImageEncoding ImageEncoding;
-	Ogre::Pass *Pass;
-	Ogre::TextureUnitState *TextureUnitState;
-
-	CompositorLayer(View *view, Video::PixelImageEncoding imageEncoding, Ogre::Technique *technique)
-	{
-		ImageEncoding = imageEncoding;
-
-		Pass = technique->createPass();
-		Pass->setIlluminationStage(Ogre::IS_AMBIENT);
-		Pass->setVertexProgram("Textured_v");
-		Pass->setFragmentProgram("Textured_f");
-		Pass->setDepthCheckEnabled(false);
-		Pass->setDepthWriteEnabled(true);
-
-		TextureUnitState = Pass->createTextureUnitState();
-		TextureUnitState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
-
-		// Have area outside of texture be totally transparent.
-		TextureUnitState->setTextureAddressingMode(Ogre::TextureAddressingMode::TAM_BORDER);
-		TextureUnitState->setTextureBorderColour(Ogre::ColourValue(0, 0, 0, 0));
-	}
-
-	void Update(View *view, LayerViewImage &image)
-	{
-		const auto texture = image.GetTexture();
-		const auto textureResolution = vec<size_t, 2> { texture->getWidth(), texture->getHeight() };
-		const auto imageResolution = image.GetResolution();
-		const auto viewResolution = view->GetRecommendedImageResolution();
-
-		TextureUnitState->setTexture(texture);
-
-		const vec<double, 2> imageInTextureScale = { double(X(imageResolution))/X(textureResolution), double(Y(imageResolution))/Y(textureResolution) };
-		const vec<double, 2> imageInViewScale = { double(X(imageResolution))/X(viewResolution), double(Y(imageResolution))/Y(viewResolution) };
-
-
-		// TODO: Take FOV into account when scaling and placing texture.
-		/*
-		// TODO: This is broken if either FOV is inverted (e.g. Left angle is positive and right angle is negative).
-		const auto viewFov = view->GetFov();
-		const auto imageFov = image.GetFov();
-		vec<double, 2> imageOffsetInView;
-		X(imageOffsetInView) = (tan(imageFov.Left) - tan(viewFov.Left))/tan(viewFov.Left);
-		Y(imageOffsetInView) = (tan(viewFov.Up) - tan(imageFov.Up))/tan(viewFov.Up);
-
-		TextureUnitState->setTextureScroll(X(imageOffsetInView)/X(viewInTextureScale), Y(imageOffsetInView)/Y(viewInTextureScale));
-		*/
-
-		vec<double, 2> textureInViewScale;
-		//X(textureInViewScale) = 1.0/(X(imageInViewScale)*X(imageInTextureScale));
-		//Y(textureInViewScale) = 1.0/(Y(imageInViewScale)*Y(imageInTextureScale));
-		X(textureInViewScale) = 1.0/(X(imageInTextureScale));
-		Y(textureInViewScale) = 1.0/(Y(imageInTextureScale));
-
-		TextureUnitState->setTextureScroll(0.5/X(textureInViewScale) - 0.5, 0.5/Y(textureInViewScale) - 0.5);
-		TextureUnitState->setTextureScale(X(textureInViewScale), Y(textureInViewScale));
-	}
-};
-
 DesktopViewer::DesktopViewer
 (
 	Ogre::RenderWindow *window,
@@ -186,29 +125,8 @@ DesktopViewer::DesktopViewer
 	mStationOrbit(nullptr),
 	mStation(make_unique<Station>(this))
 {
-	mCompositorScene = unique_ptr<Ogre::SceneManager>(XrUiSession::GetInstance().GetOgreRoot()->createSceneManager());
-
-	mCompositorRectangle = make_unique<Ogre::Rectangle2D>(true);
-	mCompositorRectangle->setCorners(-1, 1, 1, -1);
-	mCompositorRectangle->setBoundingBox(Ogre::AxisAlignedBox::BOX_INFINITE);
-	mCompositorMaterial = Ogre::MaterialManager::getSingleton().create("Unicorn_Xr_Mat_" + to_string(uintptr_t(this)), Theme::ResourceGroupName);
-	mCompositorMaterial->getTechnique(0)->removeAllPasses();
-	mCompositorRectangle->setMaterial(mCompositorMaterial);
-	mCompositorScene->getRootSceneNode()->attachObject(mCompositorRectangle.get());
-
-	mCompositorCamera = mCompositorScene->createCamera("Unicorn_Xr_" + to_string(uintptr_t(this)) + "_Camera");
-	//mCompositorCamera = mCameraNode->getCreator()->createCamera("Unicorn_Xr_" + to_string(uintptr_t(this)) + "_Camera");
-	mCompositorCamera->setProjectionType(Ogre::ProjectionType::PT_PERSPECTIVE);
-	mCompositorCamera->setNearClipDistance(0.01);
-	mCompositorScene->getRootSceneNode()->attachObject(mCompositorCamera);
-	//mCameraNode->attachObject(mCompositorCamera);
-
 	mWindow->setAutoUpdated(false);
 	mWindow->removeAllViewports();
-	mViewport = mWindow->addViewport(mCompositorCamera);
-	mViewport->setClearEveryFrame(true);
-	mViewport->setBackgroundColour(Ogre::ColourValue::Black);
-	mViewport->setOverlaysEnabled(false);
 
 	mKeyboard->AddKeyClickChangedHandler
 	(
@@ -230,6 +148,7 @@ DesktopViewer::DesktopViewer
 	mMouse->setEventCallback(this);
 
 	mViewMono = AddView(Video::StereoChannel::Center, GetSpace());
+	mCompositor.AddView(mViewMono, mWindow);
 
 	// Lock Ogre.
 	const auto sceneNode = GetSceneNode();
@@ -270,14 +189,7 @@ void DesktopViewer::Update()
 	if (mSkeletonController)
 		mSkeletonController->Update();
 
-	auto layerFrames = Render();
-
-	for (size_t i = 0; i < layerFrames.size(); ++i)
-	{
-		auto &compositorLayer = mCompositorLayers.at(i);
-		compositorLayer.Update(mViewMono, layerFrames[i].GetViewImage(mViewMono));
-	}
-
+	mCompositor.Render(Render());
 	mWindow->update(true);
 }
 
@@ -353,11 +265,6 @@ void DesktopViewer::HandleParentChanged(Entity *oldParent, Entity *newParent)
 		mStationOrbitAnchor = nullptr;
 		mStationOrbit = nullptr;
 	}
-}
-
-void DesktopViewer::HandleLayerAdded(const shared_ptr<Layer> &layer)
-{
-	mCompositorLayers.emplace_back(mViewMono, Video::PixelImageEncoding::R8G8B8A8, mCompositorMaterial->getTechnique(0));
 }
 
 bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
@@ -519,16 +426,6 @@ void DesktopViewer::windowResized(Ogre::RenderWindow* rw)
 	const OIS::MouseState &ms = mMouse->getMouseState();
 	ms.width = width;
 	ms.height = height;
-
-	mCompositorCamera->setFrustumExtents
-	(
-		0.01 * tan(mViewMono->GetFov().Left),
-		0.01 * tan(mViewMono->GetFov().Right),
-		0.01 * tan(mViewMono->GetFov().Up),
-		0.01 * tan(mViewMono->GetFov().Down)
-	);
-
-	mCompositorCamera->setAspectRatio(mViewMono->GetAspectRatio());
 }
 
 void DesktopViewer::windowClosed(Ogre::RenderWindow* rw)

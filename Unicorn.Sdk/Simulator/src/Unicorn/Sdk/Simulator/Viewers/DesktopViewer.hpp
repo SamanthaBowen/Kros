@@ -7,7 +7,6 @@
 #include <boost/units/systems/si/velocity.hpp>
 
 #include <OgreFrameListener.h>
-#include <OgreRectangle2D.h>
 #include <OgreString.h>
 #include <OgreWindowEventUtilities.h>
 
@@ -17,6 +16,7 @@
 
 #include <Unicorn/Aux/Clipboards/Clipboard.hpp>
 
+#include <Unicorn/Xr/Compositor.hpp>
 #include <Unicorn/Xr/SpatialAnchor.hpp>
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 #include <Unicorn/Xr/Input/OisKeyboard.hpp>
@@ -25,6 +25,9 @@
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "SimulatorViewer.hpp"
 #include "ArCameraSet.hpp"
+
+// TODO: Move to Xr::Compositor.
+#include <OgreRectangle2D.h>
 
 namespace Ogre
 {
@@ -96,8 +99,6 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		protected:
 			virtual Mockups::Station *GetStation() override;
 		private:
-			struct CompositorLayer;
-			
 			enum class MouseMode
 			{
 				Freelook = 0,
@@ -108,14 +109,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			Ogre::RenderWindow *mWindow;
 			Xr::View *mViewMono;
-
-			// TODO: Move to Xr::Compositor.
-			Ogre::Viewport *mViewport;
-			std::unique_ptr<Ogre::SceneManager> mCompositorScene;
-			std::unique_ptr<Ogre::Rectangle2D> mCompositorRectangle;
-			std::shared_ptr<Ogre::Material> mCompositorMaterial;
-			Ogre::Camera *mCompositorCamera;
-			std::vector<CompositorLayer> mCompositorLayers;
+			Xr::Compositor mCompositor;
 
 			OIS::InputManager* mInputManager;
 			OIS::Mouse* mMouse;
@@ -150,7 +144,6 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			void SetMouseMode(MouseMode mouseMode);
 
 			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) override;
-			virtual void HandleLayerAdded(const std::shared_ptr<Xr::Layer> &layer) override;
 
 			virtual bool frameStarted(const Ogre::FrameEvent& evt) override;
 			virtual bool frameRenderingQueued(const Ogre::FrameEvent& evt) override;

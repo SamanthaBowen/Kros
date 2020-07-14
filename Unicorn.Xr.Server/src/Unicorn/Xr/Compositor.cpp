@@ -1,0 +1,180 @@
+#include "Compositor.hpp"
+
+#include <OgreSceneManager.h>
+#include <OgreMaterialManager.h>
+#include <OgreTechnique.h>
+#include <OgreViewport.h>
+
+#include "XrUiSession.hpp"
+
+using namespace std;
+using namespace boost::qvm;
+using namespace Unicorn::Xr;
+
+struct Compositor::ViewCompositor
+{
+	struct CompositorLayer;
+
+	const class View *View;
+	Ogre::RenderTarget *RenderTarget;
+	Ogre::Viewport *Viewport;
+	std::shared_ptr<Ogre::Material> Material;
+	std::vector<std::unique_ptr<CompositorLayer>> Layers;
+
+	ViewCompositor(const class View *view, Ogre::Camera *camera, Ogre::RenderTarget *renderTarget) :
+		View(view),
+		RenderTarget(renderTarget)
+	{
+		Viewport = RenderTarget->addViewport(camera);
+		Viewport->setClearEveryFrame(true);
+		Viewport->setBackgroundColour(Ogre::ColourValue::Black);
+		Viewport->setOverlaysEnabled(false);
+		Viewport->setAutoUpdated(false);
+
+		auto &materialManager = Ogre::MaterialManager::getSingleton();
+
+		Material = materialManager.create("Unicorn_Xr_Mat_" + to_string(uintptr_t(this)), Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
+		Material->getTechnique(0)->removeAllPasses();
+	}
+
+	void Render(Ogre::Rectangle2D *rectangle, Ogre::Camera *camera, const std::vector<LayerFrame> &layerFrames);
+};
+
+struct Compositor::ViewCompositor::CompositorLayer
+{
+	const class View *View;
+	Ogre::Pass *Pass;
+	Ogre::TextureUnitState *TextureUnitState;
+
+	CompositorLayer(const class View *view, Ogre::Technique *technique)
+	{
+		View = view;
+		Pass = technique->createPass();
+		Pass->setIlluminationStage(Ogre::IS_AMBIENT);
+		Pass->setVertexProgram("Textured_v");
+		Pass->setFragmentProgram("Textured_f");
+		Pass->setDepthCheckEnabled(false);
+		Pass->setDepthWriteEnabled(true);
+
+		TextureUnitState = Pass->createTextureUnitState();
+		TextureUnitState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
+
+		// Have area outside of texture be totally transparent.
+		TextureUnitState->setTextureAddressingMode(Ogre::TextureAddressingMode::TAM_BORDER);
+		TextureUnitState->setTextureBorderColour(Ogre::ColourValue(0, 0, 0, 0));
+	}
+
+	~CompositorLayer()
+	{
+		Pass->getParent()->removePass(Pass->getIndex());
+	}
+
+	void Update(const LayerViewImage &image);
+};
+
+void Compositor::ViewCompositor::Render(Ogre::Rectangle2D *rectangle, Ogre::Camera *camera, const vector<LayerFrame> &layerFrames)
+{
+	rectangle->setMaterial(Material);
+
+	camera->setFrustumExtents
+	(
+		0.01 * tan(View->GetFov().Left),
+		0.01 * tan(View->GetFov().Right),
+		0.01 * tan(View->GetFov().Up),
+		0.01 * tan(View->GetFov().Down)
+	);
+
+	camera->setAspectRatio(View->GetAspectRatio());
+
+	// Resizing the Composition Layer list.
+	if (Layers.size() < layerFrames.size())
+	{
+		while (Layers.size() < layerFrames.size())
+			Layers.push_back(make_unique<CompositorLayer>(View, Material->getTechnique(0)));
+	}
+	else if (Layers.size() > layerFrames.size())
+		Layers.resize(layerFrames.size());
+
+	for (size_t i = 0; i < layerFrames.size(); ++i)
+	{
+		auto &layer = Layers.at(i);
+		auto &layerFrame = layerFrames.at(i);
+		auto &image = layerFrame.GetViewImage(View);
+
+		layer->Update(image);
+	}
+
+	Viewport->update();
+}
+
+void Compositor::ViewCompositor::CompositorLayer::Update(const LayerViewImage &image)
+{
+	const auto texture = image.GetTexture();
+	const auto textureResolution = vec<size_t, 2> { texture->getWidth(), texture->getHeight() };
+	const auto imageResolution = image.GetResolution();
+	const auto viewResolution = View->GetRecommendedImageResolution();
+
+	TextureUnitState->setTexture(texture);
+
+	const vec<double, 2> imageInTextureScale = { double(X(imageResolution))/X(textureResolution), double(Y(imageResolution))/Y(textureResolution) };
+	const vec<double, 2> imageInViewScale = { double(X(imageResolution))/X(viewResolution), double(Y(imageResolution))/Y(viewResolution) };
+
+	// TODO: Take FOV into account when scaling and placing texture.
+	/*
+	// TODO: This is broken if either FOV is inverted (e.g. Left angle is positive and right angle is negative).
+	const auto viewFov = view->GetFov();
+	const auto imageFov = image.GetFov();
+	vec<double, 2> imageOffsetInView;
+	X(imageOffsetInView) = (tan(imageFov.Left) - tan(viewFov.Left))/tan(viewFov.Left);
+	Y(imageOffsetInView) = (tan(viewFov.Up) - tan(imageFov.Up))/tan(viewFov.Up);
+
+	TextureUnitState->setTextureScroll(X(imageOffsetInView)/X(viewInTextureScale), Y(imageOffsetInView)/Y(viewInTextureScale));
+	*/
+
+	vec<double, 2> textureInViewScale;
+	//X(textureInViewScale) = 1.0/(X(imageInViewScale)*X(imageInTextureScale));
+	//Y(textureInViewScale) = 1.0/(Y(imageInViewScale)*Y(imageInTextureScale));
+	X(textureInViewScale) = 1.0/(X(imageInTextureScale));
+	Y(textureInViewScale) = 1.0/(Y(imageInTextureScale));
+
+	TextureUnitState->setTextureScroll(0.5/X(textureInViewScale) - 0.5, 0.5/Y(textureInViewScale) - 0.5);
+	TextureUnitState->setTextureScale(X(textureInViewScale), Y(textureInViewScale));
+}
+
+Compositor::Compositor()
+{
+	mScene = unique_ptr<Ogre::SceneManager>(XrUiSession::GetInstance().GetOgreRoot()->createSceneManager());
+	mRectangle = make_unique<Ogre::Rectangle2D>(true);
+	mRectangle->setCorners(-1, 1, 1, -1);
+	mRectangle->setBoundingBox(Ogre::AxisAlignedBox::BOX_INFINITE);
+	mScene->getRootSceneNode()->attachObject(mRectangle.get());
+
+	mCamera = mScene->createCamera("Unicorn_Xr_" + to_string(uintptr_t(this)) + "_Camera");
+	mCamera->setProjectionType(Ogre::ProjectionType::PT_PERSPECTIVE);
+	mCamera->setNearClipDistance(0.01);
+	mScene->getRootSceneNode()->attachObject(mCamera);
+}
+
+Compositor::~Compositor()
+{
+}
+
+void Compositor::AddView(const View *view, Ogre::RenderTarget *renderTarget)
+{
+	if (!mViewCompositors.count(view))
+		mViewCompositors.emplace(view, make_unique<ViewCompositor>(view, mCamera, renderTarget));
+}
+
+void Compositor::Render(const vector<LayerFrame> &layerFrames)
+{
+	for (const auto &viewCompositorPair : mViewCompositors)
+		viewCompositorPair.second->Render(mRectangle.get(), mCamera, layerFrames);
+}
+
+void Compositor::Render(vector<LayerFrame> &&layerFrames)
+{
+	// TODO: Optimize by moving images. For now, we just pass frames as ref-to-const.
+
+	for (const auto &viewCompositorPair : mViewCompositors)
+		viewCompositorPair.second->Render(mRectangle.get(), mCamera, (const vector<LayerFrame> &)layerFrames);
+}

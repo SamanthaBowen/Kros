@@ -13,7 +13,7 @@ namespace Ogre
 
 namespace Unicorn::Xr
 {
-	class XrSession;
+	class XrUiSession;
 	
 	namespace detail::Parts
 	{
@@ -31,7 +31,7 @@ namespace Unicorn::Xr::Styling
 		public Utils::equatable<Material>,
 		public Utils::cloneable<Material>
 	{
-		friend Xr::XrSession;
+		friend Xr::XrUiSession;
 		friend Xr::detail::Parts::Cube;
 		friend Xr::detail::Parts::InsideOutCube;
 		friend Xr::detail::Parts::IsoscelesTriangularPrism;

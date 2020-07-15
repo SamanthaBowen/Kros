@@ -123,7 +123,14 @@ struct UiLayer::ViewInfo
 
 	LayerViewImage Render()
 	{
+		const auto fov = View->GetFov();
+
 		Resolution = View->GetRecommendedImageResolution();
+
+		if (fov.GetAspectRatio() > X(Resolution)/Y(Resolution))
+			Y(Resolution) = X(Resolution)/fov.GetAspectRatio();
+		else
+			X(Resolution) = Y(Resolution)*fov.GetAspectRatio();
 
 		auto imageInfoPtr = Images.allocate();
 		auto &imageInfo = *imageInfoPtr;
@@ -133,8 +140,6 @@ struct UiLayer::ViewInfo
 		const auto viewer = View->GetViewer();
 		Ogre::Camera *camera = imageInfo.Camera;
 		Ogre::Viewport *viewport = imageInfo.Viewport;
-
-		const auto fov = View->GetFov();
 		
 		camera->setFrustumExtents
 		(

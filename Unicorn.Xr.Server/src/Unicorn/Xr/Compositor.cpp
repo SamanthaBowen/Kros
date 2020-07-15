@@ -117,27 +117,29 @@ void Compositor::ViewCompositor::CompositorLayer::Update(const LayerViewImage &i
 	TextureUnitState->setTexture(texture);
 
 	const vec<double, 2> imageInTextureScale = { double(X(imageResolution))/X(textureResolution), double(Y(imageResolution))/Y(textureResolution) };
-	const vec<double, 2> imageInViewScale = { double(X(imageResolution))/X(viewResolution), double(Y(imageResolution))/Y(viewResolution) };
 
-	// TODO: Take FOV into account when scaling and placing texture.
-	/*
 	// TODO: This is broken if either FOV is inverted (e.g. Left angle is positive and right angle is negative).
-	const auto viewFov = view->GetFov();
 	const auto imageFov = image.GetFov();
-	vec<double, 2> imageOffsetInView;
-	X(imageOffsetInView) = (tan(imageFov.Left) - tan(viewFov.Left))/tan(viewFov.Left);
-	Y(imageOffsetInView) = (tan(viewFov.Up) - tan(imageFov.Up))/tan(viewFov.Up);
+	const auto viewFov = View->GetFov();
 
-	TextureUnitState->setTextureScroll(X(imageOffsetInView)/X(viewInTextureScale), Y(imageOffsetInView)/Y(viewInTextureScale));
-	*/
+	const auto viewFovWidth = tan(viewFov.Right) - tan(viewFov.Left);
+	const auto viewFovHeight = tan(viewFov.Up) - tan(viewFov.Down);
+
+	const vec<double, 2> imageInViewScale =
+		{
+			(tan(imageFov.Right) - tan(imageFov.Left))/viewFovWidth,
+			(tan(imageFov.Up) - tan(imageFov.Down))/viewFovHeight
+		};
+	
+	vec<double, 2> imageOffsetInView;
+	X(imageOffsetInView) = ( (tan(viewFov.Right) + tan(viewFov.Left)) - (tan(imageFov.Right) + tan(imageFov.Left)) )/(2*viewFovWidth);
+	Y(imageOffsetInView) = ( (tan(viewFov.Up) + tan(viewFov.Down)) - (tan(imageFov.Up) + tan(imageFov.Down)) )/(2*viewFovHeight);
 
 	vec<double, 2> textureInViewScale;
-	//X(textureInViewScale) = 1.0/(X(imageInViewScale)*X(imageInTextureScale));
-	//Y(textureInViewScale) = 1.0/(Y(imageInViewScale)*Y(imageInTextureScale));
-	X(textureInViewScale) = 1.0/(X(imageInTextureScale));
-	Y(textureInViewScale) = 1.0/(Y(imageInTextureScale));
+	X(textureInViewScale) = X(imageInViewScale)/(X(imageInTextureScale));
+	Y(textureInViewScale) = Y(imageInViewScale)/(Y(imageInTextureScale));
 
-	TextureUnitState->setTextureScroll(0.5/X(textureInViewScale) - 0.5, 0.5/Y(textureInViewScale) - 0.5);
+	TextureUnitState->setTextureScroll(X(imageOffsetInView)/X(textureInViewScale) + 0.5*X(imageInTextureScale) - 0.5, Y(imageOffsetInView)/Y(textureInViewScale) + 0.5*Y(imageInTextureScale) - 0.5);
 	TextureUnitState->setTextureScale(X(textureInViewScale), Y(textureInViewScale));
 }
 

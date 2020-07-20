@@ -22,7 +22,7 @@ namespace Unicorn::Utils::Math
 		// X = Right
 		// Y = Up
 		// Z = Backward
-		euler_angle(const boost::qvm::quat<double> &q);
+		euler_angle(boost::qvm::quat<double> q);
 
 		operator boost::qvm::quat<double>() const;
 	};

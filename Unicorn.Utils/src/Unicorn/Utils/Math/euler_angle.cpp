@@ -15,7 +15,7 @@ using namespace Unicorn::Utils::Math;
 	https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles
 */
 
-euler_angle::euler_angle(const quat<double> &q)
+euler_angle::euler_angle(quat<double> q)
 {
 	const auto s = S(q);
 	const auto x = X(q);

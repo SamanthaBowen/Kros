@@ -132,15 +132,24 @@ void Compositor::ViewCompositor::CompositorLayer::Update(const LayerViewImage &i
 		};
 	
 	vec<double, 2> imageOffsetInView;
-	X(imageOffsetInView) = ( (tan(viewFov.Right) + tan(viewFov.Left)) - (tan(imageFov.Right) + tan(imageFov.Left)) )/(2*viewFovWidth);
-	Y(imageOffsetInView) = ( (tan(viewFov.Up) + tan(viewFov.Down)) - (tan(imageFov.Up) + tan(imageFov.Down)) )/(2*viewFovHeight);
+	X(imageOffsetInView) = ( (tan(imageFov.Right) + tan(imageFov.Left)) - (tan(viewFov.Right) + tan(viewFov.Left)) )/(2*viewFovWidth);
+	Y(imageOffsetInView) = ( (tan(imageFov.Up) + tan(imageFov.Down) - (tan(viewFov.Up) + tan(viewFov.Down)) ) )/(2*viewFovHeight);
 
 	vec<double, 2> textureInViewScale;
 	X(textureInViewScale) = X(imageInViewScale)/(X(imageInTextureScale));
 	Y(textureInViewScale) = Y(imageInViewScale)/(Y(imageInTextureScale));
 
-	TextureUnitState->setTextureScroll(X(imageOffsetInView)/X(textureInViewScale) + 0.5*X(imageInTextureScale) - 0.5, Y(imageOffsetInView)/Y(textureInViewScale) + 0.5*Y(imageInTextureScale) - 0.5);
-	TextureUnitState->setTextureScale(X(textureInViewScale), Y(textureInViewScale));
+	// It's easier to figure out the inverse transformation (imagining transforming the image itself) rather than the coordinate transform.
+	const auto inverseTransform =
+		Ogre::Affine3::getTrans(0.5, 0.5, 0) *
+		/* TODO: Pose Orientation Yaw * */
+		/* TODO: Pose Orientation Pitch * */
+		/* TODO: Pose Orientation Roll * */
+		Ogre::Affine3::getTrans(X(imageOffsetInView), -Y(imageOffsetInView), 0) *
+		Ogre::Affine3::getTrans(-0.5*X(imageInViewScale), -0.5*Y(imageInViewScale), 0) *
+		Ogre::Affine3::getScale(X(imageInViewScale)/X(imageInTextureScale), Y(imageInViewScale)/Y(imageInTextureScale), 1);
+
+	TextureUnitState->setTextureTransform(inverseTransform.inverse());
 }
 
 Compositor::Compositor()

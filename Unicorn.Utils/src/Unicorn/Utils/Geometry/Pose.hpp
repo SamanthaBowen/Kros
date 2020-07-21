@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Math_Pose_hpp
-#define Unicorn_Utils_Math_Pose_hpp
+#ifndef Unicorn_Utils_Geometry_Pose_hpp
+#define Unicorn_Utils_Geometry_Pose_hpp
 
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/mat_operations.hpp>
@@ -23,7 +23,7 @@
 
 #include "BoostExtension/qvm_units.hpp"
 
-namespace Unicorn::Utils::Math
+namespace Unicorn::Utils::Geometry
 {
 	/*!
 		\brief Represents a position and orientation.

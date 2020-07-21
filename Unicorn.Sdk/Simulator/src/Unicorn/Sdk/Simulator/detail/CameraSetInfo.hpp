@@ -5,7 +5,7 @@
 #include <optional>
 
 #include <Unicorn/Utils/Text/utf.hpp>
-#include <Unicorn/Utils/Math/Pose.hpp>
+#include <Unicorn/Utils/Geometry/Pose.hpp>
 
 #include <opencv2/core.hpp>
 
@@ -18,15 +18,15 @@ namespace Unicorn::Sdk::Simulator::detail
 		public:
 			CameraPlacement(const CameraPlacement &obj);
 			CameraPlacement(CameraPlacement &&obj);
-			CameraPlacement(std::unique_ptr<CameraInfo> &&cameraInfo, const Utils::Math::Pose &pose);
+			CameraPlacement(std::unique_ptr<CameraInfo> &&cameraInfo, const Utils::Geometry::Pose &pose);
 
 			const CameraInfo &GetCameraInfo() const;
-			const Utils::Math::Pose &GetPose() const;
+			const Utils::Geometry::Pose &GetPose() const;
 		private:
 			std::unique_ptr<CameraInfo> mCameraInfo;
 
 			// TODO: Extrinsic Matrix?
-			Utils::Math::Pose mPose;
+			Utils::Geometry::Pose mPose;
 	};
 
 	inline const CameraInfo &CameraPlacement::GetCameraInfo() const
@@ -34,7 +34,7 @@ namespace Unicorn::Sdk::Simulator::detail
 		return *mCameraInfo;
 	}
 
-	inline const Utils::Math::Pose &CameraPlacement::GetPose() const
+	inline const Utils::Geometry::Pose &CameraPlacement::GetPose() const
 	{
 		return mPose;
 	}
@@ -45,23 +45,23 @@ namespace Unicorn::Sdk::Simulator::detail
 		public:
 			CameraSetProfile
 			(
-				std::unique_ptr<Utils::Math::Pose> &&monoPlacement,
-				std::unique_ptr<Utils::Math::Pose> &&leftPlacement,
-				std::unique_ptr<Utils::Math::Pose> &&rightPlacement
+				std::unique_ptr<Utils::Geometry::Pose> &&monoPlacement,
+				std::unique_ptr<Utils::Geometry::Pose> &&leftPlacement,
+				std::unique_ptr<Utils::Geometry::Pose> &&rightPlacement
 			);
 
 			CameraSetProfile(const std::filesystem::path &file);
 
-			const std::optional<Utils::Math::Pose> &GetMonoPlacement() const;
-			const std::optional<Utils::Math::Pose> &GetLeftPlacement() const;
-			const std::optional<Utils::Math::Pose> &GetRightPlacement() const;
+			const std::optional<Utils::Geometry::Pose> &GetMonoPlacement() const;
+			const std::optional<Utils::Geometry::Pose> &GetLeftPlacement() const;
+			const std::optional<Utils::Geometry::Pose> &GetRightPlacement() const;
 
 			const cv::Vec3d &GetCvStereoTranslation() const;
 			const cv::Matx33d &GetCvStereoRotation() const;
 		private:
-			std::optional<Utils::Math::Pose> mMono;
-			std::optional<Utils::Math::Pose> mLeft;
-			std::optional<Utils::Math::Pose> mRight;
+			std::optional<Utils::Geometry::Pose> mMono;
+			std::optional<Utils::Geometry::Pose> mLeft;
+			std::optional<Utils::Geometry::Pose> mRight;
 
 			cv::Vec3d mStereoTranslation;
 			cv::Matx33d mStereoRotation;

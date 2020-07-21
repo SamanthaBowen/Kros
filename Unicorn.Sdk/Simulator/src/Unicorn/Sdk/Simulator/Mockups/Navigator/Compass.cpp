@@ -73,7 +73,7 @@ Pose Compass::GetTargetPose() const
 	return *mTargetPoseCache;
 }
 
-void Compass::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize)
+void Compass::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	SetClipBoundingBox(Box(Pose(), newSize));
 }

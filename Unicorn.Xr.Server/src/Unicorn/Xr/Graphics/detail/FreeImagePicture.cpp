@@ -4,7 +4,7 @@
 #include <FreeImagePlus.h>
 
 #include <Unicorn/Utils/array_view.hpp>
-#include <Unicorn/Utils/Math/BoostExtension/qvm_units.hpp>
+#include <Unicorn/Utils/Geometry/BoostExtension/qvm_units.hpp>
 
 #include <Unicorn/Aux/Graphics/Colors/IccTransform.hpp>
 

@@ -11,7 +11,7 @@
 #include <boost/units/systems/si/angular_acceleration.hpp>
 #include <boost/units/systems/si/volume.hpp>
 
-#include <Unicorn/Utils/Math/BoostExtension/units.hpp>
+#include <Unicorn/Utils/Geometry/BoostExtension/units.hpp>
 
 namespace Unicorn::Xr::Geometry
 {

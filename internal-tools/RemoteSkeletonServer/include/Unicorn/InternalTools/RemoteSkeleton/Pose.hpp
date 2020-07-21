@@ -2,7 +2,7 @@
 #define Unicorn_InternalTools_RemoteSkeleton_Pose_hpp
 
 #ifndef NO_UNICORN
-#include <Unicorn/Utils/Math/Pose.hpp>
+#include <Unicorn/Utils/Geometry/Pose.hpp>
 #else
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_operations.hpp>
@@ -13,7 +13,7 @@
 namespace Unicorn::InternalTools::RemoteSkeleton
 {
 	#ifndef NO_UNICORN
-	using Pose = Unicorn::Utils::Math::Pose;
+	using Pose = Unicorn::Utils::Geometry::Pose;
 	#else
 	struct Pose
 	{

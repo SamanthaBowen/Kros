@@ -42,8 +42,8 @@ Entity::Entity() :
 
 namespace
 {
-	constexpr auto zeroLength = Geometry::Length::from_value(0);
-	constexpr auto infLength = Geometry::Length::from_value(numeric_limits<double>::infinity());
+	constexpr auto zeroLength = Length::from_value(0);
+	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 }
 
 Entity::Entity(const utf8 &name) :

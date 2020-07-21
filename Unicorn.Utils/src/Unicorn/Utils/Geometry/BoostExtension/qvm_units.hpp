@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Math_BoostExtension_qvm_units_hpp
-#define Unicorn_Utils_Math_BoostExtension_qvm_units_hpp
+#ifndef Unicorn_Utils_Geometry_BoostExtension_qvm_units_hpp
+#define Unicorn_Utils_Geometry_BoostExtension_qvm_units_hpp
 
 // TODO: Document that is allows boost::qvm to work with boost::units::quantities.
 

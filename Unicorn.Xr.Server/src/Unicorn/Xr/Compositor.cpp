@@ -114,7 +114,7 @@ void Compositor::ViewCompositor::Render(Ogre::Rectangle2D *rectangle, Ogre::Came
 
 void Compositor::ViewCompositor::CompositorLayer::Update(const Space &frameSpace, const LayerViewImage &image)
 {
-	const euler_angle orientation = frameSpace.GetRelationOrientation(View->GetSpace()).value() * image.GetOrientation();
+	const euler_angle orientation = frameSpace.GetRelationOrientation(View->GetSpace()).value() * image.GetPose().Orientation;
 
 	const auto texture = image.GetTexture();
 	const auto textureResolution = vec<size_t, 2> { texture->getWidth(), texture->getHeight() };

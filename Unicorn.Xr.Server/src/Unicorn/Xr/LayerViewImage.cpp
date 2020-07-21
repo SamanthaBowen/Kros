@@ -1,5 +1,7 @@
 #include "LayerViewImage.hpp"
 
+#include <boost/qvm/quat_operations.hpp>
+
 #include "detail/OgreMediaConvert.hpp"
 
 using namespace std;
@@ -14,11 +16,13 @@ using namespace Unicorn::Xr::Geometry;
 struct LayerViewImage::Impl
 {
 	shared_ptr<Ogre::GL3PlusTexture> Texture;
+	quat<double> Orientation;
 	Fov Fov;
 	vec<size_t, 2> Resolution;
 
-	Impl(managed_unique_ptr<Ogre::GL3PlusTexture> texture, const struct Fov &fov, vec<size_t, 2> resolution) :
+	Impl(managed_unique_ptr<Ogre::GL3PlusTexture> texture, quat<double> orientation, const struct Fov &fov, vec<size_t, 2> resolution) :
 		Texture(move(texture)),
+		Orientation(orientation),
 		Fov(fov),
 		Resolution(resolution)
 	{
@@ -30,8 +34,13 @@ LayerViewImage::LayerViewImage(LayerViewImage &&other) :
 {
 }
 
-LayerViewImage::LayerViewImage(const Fov &fov, boost::qvm::vec<size_t, 2> resolution, managed_unique_ptr<Ogre::GL3PlusTexture> texture) :
-	mImpl(make_unique<Impl>(move(texture), fov, resolution))
+LayerViewImage::LayerViewImage(quat<double> orientation, const Fov &fov, vec<size_t, 2> resolution, managed_unique_ptr<Ogre::GL3PlusTexture> texture) :
+	mImpl(make_unique<Impl>(move(texture), orientation, fov, resolution))
+{
+}
+
+LayerViewImage::LayerViewImage(const Fov &fov, vec<size_t, 2> resolution, managed_unique_ptr<Ogre::GL3PlusTexture> texture) :
+	LayerViewImage(identity_quat<double>(), fov, resolution, move(texture))
 {
 }
 
@@ -46,12 +55,17 @@ LayerViewImage &LayerViewImage::operator =(LayerViewImage &&rhs)
 	return *this;
 }
 
+quat<double> LayerViewImage::GetOrientation() const
+{
+	return mImpl->Orientation;
+}
+
 const Geometry::Fov &LayerViewImage::GetFov() const
 {
 	return mImpl->Fov;
 }
 
-boost::qvm::vec<size_t, 2> LayerViewImage::GetResolution() const
+vec<size_t, 2> LayerViewImage::GetResolution() const
 {
 	return mImpl->Resolution;
 }

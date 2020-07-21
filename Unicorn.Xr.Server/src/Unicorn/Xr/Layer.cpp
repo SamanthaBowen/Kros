@@ -10,7 +10,7 @@ using namespace Unicorn::Xr;
 
 LayerFrame Layer::Render(const Viewer *viewer)
 {
-	LayerFrame frame;
+	LayerFrame frame(viewer->GetSpace());
 
 	for (const auto view : viewer->GetViews())
 		frame.SetViewImage(view, Render(view));

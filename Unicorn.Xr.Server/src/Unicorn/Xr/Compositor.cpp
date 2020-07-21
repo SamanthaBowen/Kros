@@ -1,5 +1,7 @@
 #include "Compositor.hpp"
 
+#include <Unicorn/Utils/Math/euler_angle.hpp>
+
 #include <OgreSceneManager.h>
 #include <OgreMaterialManager.h>
 #include <OgreTechnique.h>
@@ -9,7 +11,10 @@
 
 using namespace std;
 using namespace boost::qvm;
+using namespace boost::units;
+using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
 
 struct Compositor::ViewCompositor
 {
@@ -69,7 +74,7 @@ struct Compositor::ViewCompositor::CompositorLayer
 		Pass->getParent()->removePass(Pass->getIndex());
 	}
 
-	void Update(const LayerViewImage &image);
+	void Update(const Space &frameSpace, const LayerViewImage &image);
 };
 
 void Compositor::ViewCompositor::Render(Ogre::Rectangle2D *rectangle, Ogre::Camera *camera, const vector<LayerFrame> &layerFrames)
@@ -101,14 +106,16 @@ void Compositor::ViewCompositor::Render(Ogre::Rectangle2D *rectangle, Ogre::Came
 		auto &layerFrame = layerFrames.at(i);
 		auto &image = layerFrame.GetViewImage(View);
 
-		layer->Update(image);
+		layer->Update(layerFrame.GetSpace(), image);
 	}
 
 	Viewport->update();
 }
 
-void Compositor::ViewCompositor::CompositorLayer::Update(const LayerViewImage &image)
+void Compositor::ViewCompositor::CompositorLayer::Update(const Space &frameSpace, const LayerViewImage &image)
 {
+	const euler_angle orientation = frameSpace.GetRelationOrientation(View->GetSpace()).value() * image.GetOrientation();
+
 	const auto texture = image.GetTexture();
 	const auto textureResolution = vec<size_t, 2> { texture->getWidth(), texture->getHeight() };
 	const auto imageResolution = image.GetResolution();
@@ -118,36 +125,35 @@ void Compositor::ViewCompositor::CompositorLayer::Update(const LayerViewImage &i
 
 	const vec<double, 2> imageInTextureScale = { double(X(imageResolution))/X(textureResolution), double(Y(imageResolution))/Y(textureResolution) };
 
-	// TODO: This is broken if either FOV is inverted (e.g. Left angle is positive and right angle is negative).
+	// TODO: This may be broken if either FOV is inverted (e.g. Left angle is positive and right angle is negative).
 	const auto imageFov = image.GetFov();
 	const auto viewFov = View->GetFov();
 
+	const auto imageFovWidth = tan(imageFov.Right) - tan(imageFov.Left);
+	const auto imageFovHeight = tan(imageFov.Up) - tan(imageFov.Down);
+
+	vec<double, 2> imageFovOffset;
+	X(imageFovOffset) = (tan(imageFov.Right) + tan(imageFov.Left))/2;
+	Y(imageFovOffset) = (tan(imageFov.Up) + tan(imageFov.Down))/2;
+
+	vec<double, 2> viewFovOffset;
+	X(viewFovOffset) = (tan(viewFov.Right) + tan(viewFov.Left))/2;
+	Y(viewFovOffset) = (tan(viewFov.Up) + tan(viewFov.Down))/2;
+
 	const auto viewFovWidth = tan(viewFov.Right) - tan(viewFov.Left);
 	const auto viewFovHeight = tan(viewFov.Up) - tan(viewFov.Down);
-
-	const vec<double, 2> imageInViewScale =
-		{
-			(tan(imageFov.Right) - tan(imageFov.Left))/viewFovWidth,
-			(tan(imageFov.Up) - tan(imageFov.Down))/viewFovHeight
-		};
 	
-	vec<double, 2> imageOffsetInView;
-	X(imageOffsetInView) = ( (tan(imageFov.Right) + tan(imageFov.Left)) - (tan(viewFov.Right) + tan(viewFov.Left)) )/(2*viewFovWidth);
-	Y(imageOffsetInView) = ( (tan(imageFov.Up) + tan(imageFov.Down) - (tan(viewFov.Up) + tan(viewFov.Down)) ) )/(2*viewFovHeight);
-
-	vec<double, 2> textureInViewScale;
-	X(textureInViewScale) = X(imageInViewScale)/(X(imageInTextureScale));
-	Y(textureInViewScale) = Y(imageInViewScale)/(Y(imageInTextureScale));
-
 	// It's easier to figure out the inverse transformation (imagining transforming the image itself) rather than the coordinate transform.
 	const auto inverseTransform =
 		Ogre::Affine3::getTrans(0.5, 0.5, 0) *
-		/* TODO: Pose Orientation Yaw * */
-		/* TODO: Pose Orientation Pitch * */
-		/* TODO: Pose Orientation Roll * */
-		Ogre::Affine3::getTrans(X(imageOffsetInView), -Y(imageOffsetInView), 0) *
-		Ogre::Affine3::getTrans(-0.5*X(imageInViewScale), -0.5*Y(imageInViewScale), 0) *
-		Ogre::Affine3::getScale(X(imageInViewScale)/X(imageInTextureScale), Y(imageInViewScale)/Y(imageInTextureScale), 1);
+		Ogre::Affine3::getScale(1.0/viewFovWidth, 1.0/viewFovHeight, 1) *
+		Ogre::Affine3::getTrans(-X(viewFovOffset), Y(viewFovOffset), 1) *
+		Ogre::Affine3::getTrans(-tan(orientation.Yaw), -tan(orientation.Pitch), 0) *
+		Ogre::Affine3(Ogre::Vector3::ZERO, Ogre::Quaternion(Ogre::Radian(orientation.Roll / si::radians), Ogre::Vector3::UNIT_Z)) *
+		Ogre::Affine3::getTrans(X(imageFovOffset), -Y(imageFovOffset), 0) *
+		Ogre::Affine3::getScale(imageFovWidth, imageFovHeight, 1) *
+		Ogre::Affine3::getTrans(-0.5, -0.5, 0) *
+		Ogre::Affine3::getScale(1.0/X(imageInTextureScale), 1.0/Y(imageInTextureScale), 1);
 
 	TextureUnitState->setTextureTransform(inverseTransform.inverse());
 }

@@ -86,11 +86,12 @@ namespace Unicorn::Sdk::Simulator
 		private:
 			boost::qvm::vec<double, 2> mFocalLengths;				// Focal Length / Sensor Size (along corresponding dimensions)
 			boost::qvm::vec<double, 2> mPrincipalOffset;			// Principal Offset / Sensor Size (along corresponding dimensions)
-			std::vector<double> mRadialDistortionCoefs;				// _[i] = k_(i+1)
+			std::vector<double> mRadialDistortionCoefs;				// _[i] = k_(i+1) // TODO: Opencv has coefs for numerator AND denominator.
 			boost::qvm::vec<double, 2> mTangentalDistortionCoefs;	// _[i] = p_(i+1)
 			std::vector<boost::qvm::vec<double, 2>> mThinPrismDistortionCoefs;	// X(_[0]) = s_1; Y(_[0]) = s_3
 			boost::qvm::vec<double, 2> mTiltDistortionCoefs;		// Y(_) = τ_y (τ = tau)
 
+			// TODO: Does a non-zero principal offset result in an asymmetric FOV?
 			boost::qvm::vec<Angle, 2> mFov;	// 2*atan( (Sensor Size/Focal Length) / 2 )
 
 			void Initialize

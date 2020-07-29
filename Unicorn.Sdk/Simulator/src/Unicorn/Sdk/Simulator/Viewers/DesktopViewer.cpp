@@ -59,6 +59,7 @@ using namespace boost::algorithm;
 using namespace boost::qvm;
 using namespace boost::units;
 
+using namespace Unicorn::Utils::Geometry;
 using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Utils::Text;
 

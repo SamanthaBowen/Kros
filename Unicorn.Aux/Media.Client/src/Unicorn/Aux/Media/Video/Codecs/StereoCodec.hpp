@@ -5,14 +5,14 @@
 #include <thread>
 
 #include "Unicorn/Aux/Media/BufferPool.hpp"
-#include "Unicorn/Aux/Media/SimpleCodec.hpp"
+#include "Unicorn/Aux/Media/SimpleConverter.hpp"
 #include "Unicorn/Aux/Media/Video/Frame.hpp"
 #include "Unicorn/Aux/Media/Video/StereoEncoding.hpp"
 
 namespace Unicorn::Aux::Media::Video::Codecs
 {
 	class StereoCodec final :
-		public SimpleCodec<Frame, Frame>
+		public SimpleConverter<Frame, Frame>
 	{
 		public:
 			StereoCodec(StereoEncoding encoding);

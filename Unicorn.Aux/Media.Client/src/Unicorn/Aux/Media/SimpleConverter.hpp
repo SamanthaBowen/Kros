@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Media_SimpleCodec_hpp
-#define Unicorn_Aux_Media_SimpleCodec_hpp
+#ifndef Unicorn_Aux_Media_SimpleConverter_hpp
+#define Unicorn_Aux_Media_SimpleConverter_hpp
 
 #include <atomic>
 #include <functional>
@@ -13,11 +13,11 @@
 namespace Unicorn::Aux::Media
 {
 	template <typename TInputMessage, typename TOutputMessage>
-	class SimpleCodec :
+	class SimpleConverter :
 		public Filter
 	{
 		public:
-			virtual ~SimpleCodec();
+			virtual ~SimpleConverter();
 
 			virtual Utils::poly_flyweight<StreamFormat> GetConvertedFormat
 			(
@@ -29,7 +29,8 @@ namespace Unicorn::Aux::Media
 				const Utils::poly_flyweight<typename TInputMessage::Format> &inputFormat
 			) const = 0;
 		protected:
-			virtual void ConvertImpl(TInputMessage &&in, TOutputMessage &out) = 0;
+			virtual void HandleFormatChange(const Control::FormatChange &formatChange) {}
+			virtual void ConvertImpl(TInputMessage &&in, TOutputMessage &out) = 0; // TODO: Rename to just Convert?
 		private:
 			std::atomic_bool mContinueStreaming;
 			std::thread mThread;
@@ -41,7 +42,7 @@ namespace Unicorn::Aux::Media
 	};
 
 	template <typename TInputMessage, typename TOutputMessage>
-	SimpleCodec<TInputMessage, TOutputMessage>::~SimpleCodec()
+	SimpleConverter<TInputMessage, TOutputMessage>::~SimpleConverter()
 	{
 		mContinueStreaming = false;
 
@@ -50,7 +51,7 @@ namespace Unicorn::Aux::Media
 	}
 
 	template <typename TInputMessage, typename TOutputMessage>
-	void SimpleCodec<TInputMessage, TOutputMessage>::HandleOpen(std::unique_ptr<InStream> input, std::unique_ptr<OutStream> output)
+	void SimpleConverter<TInputMessage, TOutputMessage>::HandleOpen(std::unique_ptr<InStream> input, std::unique_ptr<OutStream> output)
 	{
 		mContinueStreaming = true;
 
@@ -63,18 +64,18 @@ namespace Unicorn::Aux::Media
 			}
 		);
 
-		//mThread = std::thread(&SimpleCodec::HandleThread, this, std::move(input), std::move(output));
+		//mThread = std::thread(&SimpleConverter::HandleThread, this, std::move(input), std::move(output));
 	}
 
 	template <typename TInputMessage, typename TOutputMessage>
-	void SimpleCodec<TInputMessage, TOutputMessage>::HandleThread(std::unique_ptr<InStream> input, std::unique_ptr<OutStream> output)
+	void SimpleConverter<TInputMessage, TOutputMessage>::HandleThread(std::unique_ptr<InStream> input, std::unique_ptr<OutStream> output)
 	{
 		while (mContinueStreaming)
 			Consume(input->Read(), *output);
 	}
 
 	template <typename TInputMessage, typename TOutputMessage>
-	void SimpleCodec<TInputMessage, TOutputMessage>::Consume(Utils::poly_any<Message> in, OutStream &output)
+	void SimpleConverter<TInputMessage, TOutputMessage>::Consume(Utils::poly_any<Message> in, OutStream &output)
 	{
 		if (auto inConvertable = dynamic_cast<TInputMessage *>(&*in))
 		{

@@ -5,13 +5,13 @@
 #include <thread>
 
 #include "Unicorn/Aux/Media/BufferPool.hpp"
-#include "Unicorn/Aux/Media/SimpleCodec.hpp"
+#include "Unicorn/Aux/Media/SimpleConverter.hpp"
 #include "Unicorn/Aux/Media/Video/Frame.hpp"
 
 namespace Unicorn::Aux::Media::Video::Codecs
 {
 	class OpencvCodec final :
-		public SimpleCodec<Frame, Frame>
+		public SimpleConverter<Frame, Frame>
 	{
 		public:
 			// TODO: Constructor that accepts destination ImageEncoding (defaults to BGR though)?

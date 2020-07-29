@@ -1,10 +1,10 @@
 #ifndef Unicorn_Xr_View_hpp
 #define Unicorn_Xr_View_hpp
 
+#include <Unicorn/Utils/Geometry/Fov.hpp>
 #include <Unicorn/Aux/Media/Video/StereoChannel.hpp>
 
 #include "detail/RenderSurface.hpp"
-#include "Geometry/Fov.hpp"
 #include "Geometry/Space.hpp"
 
 namespace Unicorn::Xr
@@ -21,13 +21,13 @@ namespace Unicorn::Xr
 			Viewer *GetViewer() const;
 			std::optional<Aux::Media::Video::StereoChannel> GetChannel() const;
 			const Geometry::Space &GetSpace() const;
-			Geometry::Fov GetFov() const;
+			Utils::Geometry::Fov GetFov() const;
 			double GetAspectRatio() const;
 			boost::qvm::vec<size_t, 2> GetRecommendedImageResolution() const;
 			size_t GetImageArraySize() const;
 			size_t GetImageMipmapCount() const;
 
-			void SetFov(const Geometry::Fov &fov);
+			void SetFov(const Utils::Geometry::Fov &fov);
 			void SetRecommendedImageResolution(boost::qvm::vec<size_t, 2> recommendedImageResolution);
 			void SetRecommendedImageResolution(size_t width, size_t height);
 			void SetImageArraySize(size_t arraySize);
@@ -36,7 +36,7 @@ namespace Unicorn::Xr
 			Viewer *mViewer;
 			std::optional<Aux::Media::Video::StereoChannel> mChannel;
 			Geometry::Space mSpace;
-			Geometry::Fov mFov;
+			Utils::Geometry::Fov mFov;
 			boost::qvm::vec<size_t, 2> mImageResolutionRecommended;
 			size_t mImageArraySize;
 			size_t mImageMipmapCount;
@@ -50,8 +50,8 @@ namespace Unicorn::Xr
 		mSpace(std::move(space)),
 		mFov
 		(
-			Geometry::Fov::Angle::from_value(0),
-			Geometry::Fov::Angle::from_value(0)
+			Utils::Geometry::Fov::Angle::from_value(0),
+			Utils::Geometry::Fov::Angle::from_value(0)
 		),
 		mImageResolutionRecommended({ 0, 0 }),
 		mImageArraySize(1),
@@ -74,12 +74,12 @@ namespace Unicorn::Xr
 		return mSpace;
 	}
 
-	inline Geometry::Fov View::GetFov() const
+	inline Utils::Geometry::Fov View::GetFov() const
 	{
 		return mFov;
 	}
 
-	inline void View::SetFov(const Geometry::Fov &fov)
+	inline void View::SetFov(const Utils::Geometry::Fov &fov)
 	{
 		mFov = fov;
 	}

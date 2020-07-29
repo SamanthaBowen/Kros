@@ -72,10 +72,13 @@ namespace Unicorn::Utils
 			);
 
 			public:
+				constexpr explicit operator T *() const;
+
 				constexpr bool operator ==(const sliced_array_proxy_iterator &rhs) const;
 				constexpr bool operator !=(const sliced_array_proxy_iterator &rhs) const;
 
 				constexpr T &operator *() const;
+				constexpr T *operator ->() const;
 				constexpr sliced_array_proxy_iterator &operator ++();
 				constexpr sliced_array_proxy_iterator &operator +=(size_t i);
 			private:
@@ -103,10 +106,13 @@ namespace Unicorn::Utils
 			public:
 				constexpr sliced_array_proxy_const_iterator(const sliced_array_proxy_iterator<T> &other);
 
+				constexpr explicit operator const T *() const;
+
 				constexpr bool operator ==(const sliced_array_proxy_const_iterator &rhs) const;
 				constexpr bool operator !=(const sliced_array_proxy_const_iterator &rhs) const;
 
 				constexpr const T &operator *() const;
+				constexpr const T *operator ->() const;
 				constexpr sliced_array_proxy_const_iterator &operator ++();
 				constexpr sliced_array_proxy_const_iterator &operator +=(size_t i);
 			private:
@@ -136,6 +142,18 @@ namespace Unicorn::Utils
 			mSegmentLeft(segmentLeft),
 			mSegment(segment)
 		{
+		}
+
+		template <typename T>
+		constexpr sliced_array_proxy_iterator<T>::operator T *() const
+		{
+			return mPtr;
+		}
+
+		template <typename T>
+		constexpr sliced_array_proxy_const_iterator<T>::operator const T *() const
+		{
+			return mPtr;
 		}
 
 		template <typename T>
@@ -188,6 +206,18 @@ namespace Unicorn::Utils
 		inline constexpr const T &sliced_array_proxy_const_iterator<T>::operator *() const
 		{
 			return *mPtr;
+		}
+
+		template <typename T>
+		inline constexpr T *sliced_array_proxy_iterator<T>::operator ->() const
+		{
+			return mPtr;
+		}
+
+		template <typename T>
+		inline constexpr const T *sliced_array_proxy_const_iterator<T>::operator ->() const
+		{
+			return mPtr;
 		}
 
 		template <typename T>

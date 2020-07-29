@@ -25,6 +25,8 @@ namespace Unicorn::Aux::Media::Video
 			constexpr operator MacropixelImageEncoding() const;
 			constexpr operator ImageEncoding() const;
 
+			int GetOpencvMatType() const;
+
 			constexpr size_t GetPixelDataSize() const;
 		private:
 			PixelImageEncoding mEncoding;

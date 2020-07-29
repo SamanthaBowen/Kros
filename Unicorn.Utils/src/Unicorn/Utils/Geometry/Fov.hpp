@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Geometry_Fov_hpp
-#define Unicorn_Xr_Geometry_Fov_hpp
+#ifndef Unicorn_Utils_Geometry_Fov_hpp
+#define Unicorn_Utils_Geometry_Fov_hpp
 
 #include <boost/units/cmath.hpp>
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/plane_angle.hpp>
 
-namespace Unicorn::Xr::Geometry
+namespace Unicorn::Utils::Geometry
 {
 	struct Fov
 	{

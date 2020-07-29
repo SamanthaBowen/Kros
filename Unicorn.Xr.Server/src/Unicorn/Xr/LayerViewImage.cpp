@@ -5,11 +5,11 @@
 using namespace std;
 using namespace boost::qvm;
 using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Geometry;
 using namespace Unicorn::Aux::Media;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Geometry;
 
 struct LayerViewImage::Impl
 {

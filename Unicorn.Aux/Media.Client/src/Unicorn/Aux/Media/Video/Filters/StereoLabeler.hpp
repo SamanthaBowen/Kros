@@ -4,14 +4,14 @@
 #include <atomic>
 #include <thread>
 
-#include "Unicorn/Aux/Media/SimpleCodec.hpp"
+#include "Unicorn/Aux/Media/SimpleConverter.hpp"
 #include "Unicorn/Aux/Media/Video/Frame.hpp"
 #include "Unicorn/Aux/Media/Video/StereoEncoding.hpp"
 
 namespace Unicorn::Aux::Media::Video::Filters
 {
 	class StereoLabeler final :
-		public SimpleCodec<Frame, Frame>	// TODO: This is not a codec, but it's easy to use. Maybe rename SimpleCodec to SimpleConverter?
+		public SimpleConverter<Frame, Frame>
 	{
 		public:
 			StereoLabeler(StereoEncoding encoding);

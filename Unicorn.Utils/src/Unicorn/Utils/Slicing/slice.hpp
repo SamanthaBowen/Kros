@@ -28,11 +28,11 @@ namespace Unicorn::Utils
 			constexpr bool operator !=(const slice &rhs) const;
 			constexpr slice operator *(size_t rhs) const;
 
-			constexpr size_t begin() const;
-			constexpr size_t end() const;
-			constexpr size_t stride() const;
-			constexpr size_t segment() const;
-			constexpr bool is_contiguous() const;
+			constexpr size_t begin() const;			//!< The index of the first element of the slice.
+			constexpr size_t end() const;			//!< The index immediately after the last element of the slice.
+			constexpr size_t stride() const;		//!< The number of elements in between each segment.
+			constexpr size_t segment() const;		//!< The number of elements within each segment.
+			constexpr bool is_contiguous() const;	//!< There are no gaps.
 
 			template <typename T>
 			constexpr T *begin(T *ptr) const;

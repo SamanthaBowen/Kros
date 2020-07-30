@@ -241,6 +241,16 @@ void UiLayer::HandleViewRemoved(const View *view)
 	mViewInfos.erase(view);
 }
 
+LayerFrame UiLayer::Render(const Viewer *viewer)
+{
+	LayerFrame frame(viewer->GetSpace());
+
+	for (const auto view : viewer->GetViews())
+		frame.SetViewImage(view, Render(view));
+
+	return frame;
+}
+
 LayerViewImage UiLayer::Render(const View *view)
 {
 	return mViewInfos.at(view).Render();

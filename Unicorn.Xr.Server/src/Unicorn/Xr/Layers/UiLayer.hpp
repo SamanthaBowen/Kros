@@ -16,12 +16,14 @@ namespace Unicorn::Xr::Layers
 			virtual void HandleViewAdded(const View *view) override;
 			virtual void HandleViewRemoved(const View *view) override;
 
-			virtual LayerViewImage Render(const View *view) override;
+			virtual LayerFrame Render(const Viewer *viewer) override;
 		private:
 			struct ViewInfo;
 
 			Aux::Media::Video::PixelImageEncoding mImageEncoding;
 			std::unordered_map<const View *, ViewInfo> mViewInfos;
+
+			LayerViewImage Render(const View *view);
 	};
 }
 

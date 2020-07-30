@@ -20,11 +20,9 @@ namespace Unicorn::Xr
 			virtual void HandleViewAdded(const View *view) = 0;
 			virtual void HandleViewRemoved(const View *view) = 0;
 
-			virtual LayerViewImage Render(const View *view) = 0;
+			virtual LayerFrame Render(const Viewer *viewer) = 0;
 		private:
 			std::unordered_map<Viewer *, boost::signals2::scoped_connection> mViewAddedConnections;
-
-			LayerFrame Render(const Viewer *viewer);
 
 			void HandleViewerAdded(Viewer *viewer);
 			void HandleViewerRemoved(Viewer *viewer);

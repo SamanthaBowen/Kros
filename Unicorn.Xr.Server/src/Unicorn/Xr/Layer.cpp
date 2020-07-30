@@ -8,16 +8,6 @@ using namespace std;
 using namespace std::placeholders;
 using namespace Unicorn::Xr;
 
-LayerFrame Layer::Render(const Viewer *viewer)
-{
-	LayerFrame frame(viewer->GetSpace());
-
-	for (const auto view : viewer->GetViews())
-		frame.SetViewImage(view, Render(view));
-
-	return frame;
-}
-
 void Layer::HandleViewerAdded(Viewer *viewer)
 {
 	mViewAddedConnections.emplace(viewer, viewer->AddViewAddedHandler(bind(&Layer::HandleViewAdded, this, _1)));

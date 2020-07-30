@@ -3,6 +3,7 @@
 
 #include <optional>
 #include <boost/qvm/vec.hpp>
+#include <Unicorn/Utils/Geometry/Fov.hpp>
 
 #include "Projection.hpp"
 #include "LensDistortion.hpp"
@@ -15,6 +16,7 @@ namespace Unicorn::Aux::Media::Video::Optics
 			boost::qvm::vec<double, 2> GetFocalLengthsBySensorSize() const;
 			boost::qvm::vec<double, 2> GetPrincipalOffsetBySensorSize() const;
 			Projection GetProjection() const;
+			Utils::Geometry::Fov GetFov() const;
 			const std::optional<LensDistortion> &GetLensDistortion() const;
 		private:
 			boost::qvm::vec<double, 2> mFocalLengthsBySensorSize;

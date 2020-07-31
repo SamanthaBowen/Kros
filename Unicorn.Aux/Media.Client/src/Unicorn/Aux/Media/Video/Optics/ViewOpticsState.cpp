@@ -1,7 +1,10 @@
 #include "ViewOpticsState.hpp"
 
+#include <boost/qvm/vec_access.hpp>
+
 using namespace std;
 using namespace boost::qvm;
+using namespace boost::units;
 using namespace Unicorn::Utils::Geometry;
 using namespace Unicorn::Aux::Media::Video::Optics;
 
@@ -20,16 +23,33 @@ Fov ViewOpticsState::GetFov() const
 		case Projection::Rectilinear:
 			// r = f * tan(θ)
 			// θ = atan(r/f)
-			return Fov(atan(leftBySensorSize), atan(rightBySensorSize), atan(topBySensorSize), atan(bottomBySensorSize));
+			return
+				Fov
+				(
+					atan(leftBySensorSize) * si::radians,
+					atan(rightBySensorSize) * si::radians,
+					atan(topBySensorSize) * si::radians,
+					atan(bottomBySensorSize) * si::radians
+				);
+			break;
 		case Projection::Equidistance:
 			// r = f * θ
 			// θ = r/f
-			return Fov(leftBySensorSize, rightBySensorSize, topBySensorSize, bottomBySensorSize);
+			return
+				Fov
+				(
+					leftBySensorSize * si::radians,
+					rightBySensorSize * si::radians,
+					topBySensorSize * si::radians,
+					bottomBySensorSize * si::radians
+				);
+			break;
 		case Projection::Stereographic:
 		case Projection::Equisolid:
 		case Projection::Orthographic:
 			// TODO: Implement.
 			throw logic_error("Internal Unicorn Error: Projection not yet supported.");
+			break;
 	}
 
 	throw logic_error("Invalid projection.");

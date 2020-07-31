@@ -12,7 +12,7 @@
 namespace Unicorn::Aux::Media::Video::Filters
 {
 	class OpticsCorrector final :
-		SimpleConverter<Frame, Frame>
+		public SimpleConverter<Frame, Frame>
 	{
 		public:
 			OpticsCorrector(const Optics::FrameOpticsState &inputState);

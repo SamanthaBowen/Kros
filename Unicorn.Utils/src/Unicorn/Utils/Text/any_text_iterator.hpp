@@ -60,6 +60,7 @@ namespace Unicorn::Utils::Text
 			bool operator ==(const any_text_iterator &rhs) const;
 			bool operator !=(const any_text_iterator &rhs) const;
 
+			// TODO: Replace with <=>
 			bool operator <(const any_text_iterator &rhs) const;
 			bool operator <=(const any_text_iterator &rhs) const;
 

@@ -3,18 +3,29 @@
 
 #include <memory>
 
+#include "Unicorn/Utils/Casts.hpp"
+#include "detail/poly_any_impl.hpp"
+
 namespace Unicorn::Utils
 {
+	namespace detail
+	{
+		template <typename T>
+		struct dummy_wrapper
+		{
+			T Value;
+
+			inline constexpr dummy_wrapper(T value) :
+				Value(value)
+			{
+			}
+		};
+	}
+
 	// TODO: Allow empty constructor (either as default constructor or nullptr arg).
 
 	template <typename T>
 	class poly_any;
-
-	template <typename T, typename Base>
-	const T *any_cast(const poly_any<Base> *obj) noexcept;
-
-	template <typename T, typename Base>
-	T *any_cast(poly_any<Base> *obj) noexcept;
 
 	/*!
 		\brief A container for polymorphic types with value semantics.
@@ -22,62 +33,42 @@ namespace Unicorn::Utils
 		\tparam T The base type of objects to be contained.
 	*/
 	template <typename T>
-	class poly_any
+	class poly_any :
+		public detail::poly_any_impl<T>
 	{
-		template <typename X, typename Y>
-		friend const X *Utils::any_cast(const poly_any<Y> *obj) noexcept;
-
-		template <typename X, typename Y>
-		friend X *Utils::any_cast(poly_any<Y> *obj) noexcept;
-
 		template<typename U>
 		friend class poly_any;
 
 		public:
-			poly_any() = delete;
-
-			// TODO: Use `clone_unique` instead of `clone`.
-			// TODO: For clonable, have free function `T *clone(T ?)` and use that.
+			constexpr poly_any();
 
 			/*!
 				\brief Copy Construtor
 
 				\param other The initial value.
 			*/
-			poly_any(const poly_any<T> &other) :
-				mValue((T*)other.mValue->clone())
-			{
-			}
+			poly_any(const poly_any<T> &other);
 
 			/*!
 				\brief Move Construtor
 
 				\param other The initial value.
 			*/
-			poly_any(poly_any<T> &&other) :
-				mValue(std::move(other.mValue))
-			{
-			}
+			poly_any(poly_any<T> &&other);
 
 			/*!
 				\brief Construct/Implicit Cast
 
 				\param value The initial value.
 			*/
-			poly_any(const T &value) :
-				mValue((T*)value.clone())
-			{
-			}
+			poly_any(const T &value);
 
 			/*!
 				\brief Construct/Implicit Cast
 
 				\param value The initial value.
 			*/
-			poly_any(T &&value) :
-				mValue((T*)std::move(value).clone())
-			{
-			}
+			poly_any(T &&value);
 
 			/*!
 				\brief Construct
@@ -85,10 +76,9 @@ namespace Unicorn::Utils
 				\param value A unique pointer to the initial value.
 			*/
 			template <typename U>
-			explicit poly_any(std::unique_ptr<U> &&value) :
-				mValue(std::move(value))
-			{
-			}
+			explicit poly_any(std::unique_ptr<U> &&value);
+
+			// TODO: Merge implicit and explicit casts using C++20 explicit(!std::is_convertible_v<U*, T*>).
 
 			/*!
 				\brief Construct/Implicit Cast
@@ -96,10 +86,7 @@ namespace Unicorn::Utils
 				\param other The initial value.
 			*/
 			template <typename U>
-			poly_any(const poly_any<U> &other) :
-				mValue(other.mValue->clone())
-			{
-			}
+			poly_any(detail::dummy_wrapper<const poly_any<U> &> other);
 
 			/*!
 				\brief Construct/Implicit Cast
@@ -107,190 +94,30 @@ namespace Unicorn::Utils
 				\param other The initial value.
 			*/
 			template <typename U>
-			poly_any(poly_any<U> &&other) :
-				mValue(std::move(other.mValue))
-			{
-			}
+			poly_any(detail::dummy_wrapper<poly_any<U> &&> other);
+
+			template <typename U>
+			explicit poly_any(const poly_any<U> &other);
+
+			template <typename U>
+			explicit poly_any(poly_any<U> &&other);
 			
 			template <typename U, typename... Args>
-			poly_any(std::in_place_type_t<U>, Args &&... args);
+			poly_any(std::in_place_type_t<U> tag, Args &&... args);
 
-			//! Implicit Cast
-			operator const T &() const&
-			{
-				return *mValue;
-			}
+			operator const T &() const&;	//!< Implicit Cast
+			explicit operator const T &() &;
+			explicit operator const T &() &&;
+			operator T &() &;				//!< Implicit Cast
+			explicit operator T &() &&;
+			operator T &&() &&;				//!< Implicit Cast
 
-			explicit operator const T &() &
-			{
-				return *mValue;
-			}
+			poly_any &operator =(const poly_any &other);	//!< Copy Assign (makes a deep copy of polymorphic value)
+			poly_any &operator =(poly_any &&other);			//!< Move Assign
+			poly_any &operator =(const T &value);			//!< Copy Assign (makes a deep copy of polymorphic value)
+			poly_any &operator =(T &&value);				//!< Move Assign
 
-			explicit operator const T &() &&
-			{
-				return *mValue;
-			}
-
-			//! Implicit Cast
-			operator T &() &
-			{
-				return *mValue;
-			}
-
-			explicit operator T &() &&
-			{
-				return *mValue;
-			}
-
-			//! Implicit Cast
-			operator T &&() &&
-			{
-				return std::move(*mValue);
-			}
-
-			//! Explicitly access polymorphic value.
-			const T &operator*() const
-			{
-				return *mValue;
-			}
-
-			//! Explicitly access polymorphic value.
-			T &operator*()
-			{
-				return *mValue;
-			}
-
-			//! Explicitly access member of polymorphic value.
-			const T *operator->() const
-			{
-				return &*mValue;
-			}
-
-			//! Explicitly access member of polymorphic value.
-			T *operator->()
-			{
-				return &*mValue;
-			}
-
-			//! Compare for equality of polymorphic values.
-			template <typename U>
-			bool operator==(const poly_any<U> &other) const
-			{
-				return **this == *other;
-			}
-
-			//! Compare for inequality of polymorphic values.
-			template <typename U>
-			bool operator!=(const poly_any<U> &other) const
-			{
-				return **this != *other;
-			}
-
-			//! Compare for less than of polymorphic values.
-			template <typename U>
-			bool operator<(const poly_any<U> &other) const
-			{
-				return **this < *other;
-			}
-
-			//! Compare for greater than of polymorphic values.
-			template <typename U>
-			bool operator>(const poly_any<U> &other) const
-			{
-				return **this > *other;
-			}
-
-			//! Compare for less than or equality of polymorphic values.
-			template <typename U>
-			bool operator<=(const poly_any<U> &other) const
-			{
-				return **this <= *other;
-			}
-
-			//! Compare for greater than or equality of polymorphic values.
-			template <typename U>
-			bool operator>=(const poly_any<U> &other) const
-			{
-				return **this >= *other;
-			}
-
-			//! Compare for equality of polymorphic values.
-			template <typename U>
-			bool operator==(const U &otherValue) const
-			{
-				return **this == otherValue;
-			}
-
-			//! Compare for inequality of polymorphic values.
-			template <typename U>
-			bool operator!=(const U &otherValue) const
-			{
-				return **this != otherValue;
-			}
-
-			//! Compare for less than of polymorphic values.
-			template <typename U>
-			bool operator<(const U &otherValue) const
-			{
-				return **this < otherValue;
-			}
-
-			//! Compare for greater than of polymorphic values.
-			template <typename U>
-			bool operator>(const U &otherValue) const
-			{
-				return **this > otherValue;
-			}
-
-			//! Compare for less than or equality of polymorphic values.
-			template <typename U>
-			bool operator<=(const U &otherValue) const
-			{
-				return **this <= otherValue;
-			}
-
-			//! Compare for greater than or equality of polymorphic values.
-			template <typename U>
-			bool operator>=(const U &otherValue) const
-			{
-				return **this >= otherValue;
-			}
-
-			//! Copy Assign (makes a deep copy of polymorphic value)
-			poly_any &operator =(const poly_any &other)
-			{
-				mValue = std::unique_ptr<T>(other.mValue->clone());
-				return *this;
-			}
-
-			//! Move Assign
-			poly_any &operator =(poly_any &&other)
-			{
-				mValue = std::move(other.mValue);
-				return *this;
-			}
-
-			//! Copy Assign (makes a deep copy of polymorphic value)
-			poly_any &operator =(const T &value)
-			{
-				mValue = std::unique_ptr<T>((T*)value.clone());
-				return *this;
-			}
-
-			//! Move Assign
-			poly_any &operator =(T &&value)
-			{
-				mValue = std::unique_ptr<T>((T*)std::move(value).clone());
-				return *this;
-			}
-
-			// TODO: get
-
-			//! Swap polymorphic values.
-			void swap(poly_any<T> &other)
-			{
-				std::swap(mValue, other.mValue);
-			}
+			void swap(poly_any<T> &other);					//!< Swap polymorphic values.
 		private:
 			std::unique_ptr<T> mValue;
 	};
@@ -308,40 +135,178 @@ namespace Unicorn::Utils
 	}
 
 	template <typename T, typename Base>
-	T any_cast(const poly_any<Base> &obj)
+	T any_cast(const detail::poly_any_impl<Base> &obj)
 	{
-		return dynamic_cast<T>((const Base &)(obj));
+		// TODO: Throw bad_poly_any_cast on failure.
+		return dynamic_cast<T>(obj.value());
 	}
 
 	template <typename T, typename Base>
-	T any_cast(poly_any<Base> &obj)
+	T any_cast(detail::poly_any_impl<Base> &obj)
 	{
-		return dynamic_cast<T>((Base &)(obj));
+		// TODO: Throw bad_poly_any_cast on failure.
+		return dynamic_cast<T>(obj.value());
 	}
 
 	template <typename T, typename Base>
-	T any_cast(poly_any<Base> &&obj)
+	T any_cast(detail::poly_any_impl<Base> &&obj)
 	{
-		return dynamic_cast<T>((Base &&)(std::move(obj)));
+		// TODO: Throw bad_poly_any_cast on failure.
+		return dynamic_cast<T>(std::move(obj).value());
 	}
 
 	template <typename T, typename Base>
-	const T *any_cast(const poly_any<Base> *obj) noexcept
+	const T *any_cast(const detail::poly_any_impl<Base> *obj) noexcept
 	{
-		return dynamic_cast<const T *>(obj->mValue.get());
+		return dynamic_cast<const T *>(obj->value_ptr());
 	}
 
 	template <typename T, typename Base>
-	T *any_cast(poly_any<Base> *obj) noexcept
+	T *any_cast(detail::poly_any_impl<Base> *obj) noexcept
 	{
-		return dynamic_cast<T *>(obj->mValue.get());
+		return dynamic_cast<T *>(obj->value_ptr());
+	}
+
+	template <typename T>
+	inline constexpr poly_any<T>::poly_any() :
+		detail::poly_any_impl<T>()
+	{
+	}
+
+	template <typename T>
+	inline poly_any<T>::poly_any(const poly_any<T> &other) :
+		detail::poly_any_impl<T>(other.has_value() ? std::unique_ptr<T>(other.value().clone()) : nullptr)
+	{
+	}
+
+	template <typename T>
+	inline poly_any<T>::poly_any(poly_any<T> &&other) :
+		detail::poly_any_impl<T>(std::move(other.mValue))
+	{
+	}
+
+	template <typename T>
+	inline poly_any<T>::poly_any(const T &value) :
+		detail::poly_any_impl<T>(value)
+	{
+	}
+
+	template <typename T>
+	inline poly_any<T>::poly_any(T &&value) :
+		detail::poly_any_impl<T>(std::move(value))
+	{
+	}
+
+	template <typename T>
+	template <typename U>
+	inline poly_any<T>::poly_any(std::unique_ptr<U> &&value) :
+		detail::poly_any_impl<T>(nullable_checked_dynamic_pointer_cast<T>(std::move(value)))
+	{
+	}
+
+	template <typename T>
+	template <typename U>
+	inline poly_any<T>::poly_any(detail::dummy_wrapper<const poly_any<U> &> other) :
+		detail::poly_any_impl<T>(other.has_value() ? std::unique_ptr<T>(other.Value.value().clone()) : nullptr)
+	{
+	}
+
+	template <typename T>
+	template <typename U>
+	inline poly_any<T>::poly_any(detail::dummy_wrapper<poly_any<U> &&> other) :
+		detail::poly_any_impl<T>(std::move(other.Value.mValue))
+	{
+	}
+
+	template <typename T>
+	template <typename U>
+	inline poly_any<T>::poly_any(const poly_any<U> &other) :
+		detail::poly_any_impl<T>(other.has_value() ? std::unique_ptr<T>(nullable_checked_dynamic_cast<T*>(other.value().clone())) : nullptr)
+	{
+	}
+
+	template <typename T>
+	template <typename U>
+	inline poly_any<T>::poly_any(poly_any<U> &&other) :
+		detail::poly_any_impl<T>(nullable_checked_dynamic_pointer_cast<T>(std::move(other.mValue)))
+	{
 	}
 
 	template <typename T>
 	template <typename U, typename... Args>
-	inline poly_any<T>::poly_any(std::in_place_type_t<U>, Args &&... args) :
-		mValue(std::make_unique<U>(std::forward<Args>(args)...))
+	inline poly_any<T>::poly_any(std::in_place_type_t<U> tag, Args &&... args) :
+		detail::poly_any_impl<T>(tag, std::forward<Args>(args)...)
 	{
+	}
+
+	template <typename T>
+	inline poly_any<T>::operator const T &() const&
+	{
+		return detail::poly_any_impl<T>::value();
+	}
+
+	template <typename T>
+	inline poly_any<T>::operator const T &() &
+	{
+		return detail::poly_any_impl<T>::value();
+	}
+
+	template <typename T>
+	inline poly_any<T>::operator const T &() &&
+	{
+		return detail::poly_any_impl<T>::value();
+	}
+
+	template <typename T>
+	inline poly_any<T>::operator T &() &
+	{
+		return detail::poly_any_impl<T>::value();
+	}
+
+	template <typename T>
+	inline poly_any<T>::operator T &() &&
+	{
+		return detail::poly_any_impl<T>::value();
+	}
+
+	template <typename T>
+	inline poly_any<T>::operator T &&() &&
+	{
+		return std::move(*this).value();
+	}
+
+	template <typename T>
+	inline poly_any<T> &poly_any<T>::operator =(const poly_any &other)
+	{
+		mValue = other.has_value() ? std::unique_ptr<T>(other.value().clone()) : nullptr;
+		return *this;
+	}
+
+	template <typename T>
+	inline poly_any<T> &poly_any<T>::operator =(poly_any &&other)
+	{
+		swap(other);
+		return *this;
+	}
+
+	template <typename T>
+	inline poly_any<T> &poly_any<T>::operator =(const T &value)
+	{
+		assign(value);
+		return *this;
+	}
+
+	template <typename T>
+	inline poly_any<T> &poly_any<T>::operator =(T &&value)
+	{
+		assign(std::move(value));
+		return *this;
+	}
+
+	template <typename T>
+	inline void poly_any<T>::swap(poly_any<T> &other)
+	{
+		std::swap(mValue, other.mValue);
 	}
 }
 

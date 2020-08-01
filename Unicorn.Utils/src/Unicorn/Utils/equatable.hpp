@@ -13,7 +13,7 @@ namespace Unicorn::Utils
 	{
 		public:
 			//! \brief Short hand for equals.
-			bool operator ==(const T & other) const
+			bool operator ==(const T &other) const
 			{
 				return equals(other);
 			}

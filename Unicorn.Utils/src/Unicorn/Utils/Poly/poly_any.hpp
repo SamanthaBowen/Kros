@@ -15,8 +15,9 @@ namespace Unicorn::Utils
 		{
 			T Value;
 
-			inline constexpr dummy_wrapper(T value) :
-				Value(value)
+			template <typename U>
+			inline constexpr dummy_wrapper(U &&value) :
+				Value(std::forward<U>(value))
 			{
 			}
 		};
@@ -118,14 +119,12 @@ namespace Unicorn::Utils
 			poly_any &operator =(T &&value);				//!< Move Assign
 
 			void swap(poly_any<T> &other);					//!< Swap polymorphic values.
-		private:
-			std::unique_ptr<T> mValue;
 	};
 
 	template <typename T>
 	inline size_t hash_value(const poly_any<T> &obj)
 	{
-		return std::hash<poly_any<T>>()(obj);
+		return obj.hash_code();
 	}
 
 	template<typename T>
@@ -169,7 +168,7 @@ namespace Unicorn::Utils
 
 	template <typename T>
 	inline constexpr poly_any<T>::poly_any() :
-		detail::poly_any_impl<T>()
+		detail::poly_any_impl<T>(nullptr)
 	{
 	}
 
@@ -278,7 +277,7 @@ namespace Unicorn::Utils
 	template <typename T>
 	inline poly_any<T> &poly_any<T>::operator =(const poly_any &other)
 	{
-		mValue = other.has_value() ? std::unique_ptr<T>(other.value().clone()) : nullptr;
+		detail::poly_any_impl<T>::assign(other.has_value() ? std::unique_ptr<T>(other.value().clone()) : nullptr);
 		return *this;
 	}
 
@@ -292,21 +291,21 @@ namespace Unicorn::Utils
 	template <typename T>
 	inline poly_any<T> &poly_any<T>::operator =(const T &value)
 	{
-		assign(value);
+		detail::poly_any_impl<T>::assign(value);
 		return *this;
 	}
 
 	template <typename T>
 	inline poly_any<T> &poly_any<T>::operator =(T &&value)
 	{
-		assign(std::move(value));
+		detail::poly_any_impl<T>::assign(std::move(value));
 		return *this;
 	}
 
 	template <typename T>
 	inline void poly_any<T>::swap(poly_any<T> &other)
 	{
-		std::swap(mValue, other.mValue);
+		std::swap(detail::poly_any_impl<T>::mValue, other.mValue);
 	}
 }
 
@@ -317,7 +316,7 @@ namespace std
 	{
 		std::size_t operator()(const Unicorn::Utils::poly_any<T> &obj) const
 		{
-			return std::hash<T>()(obj);
+			return obj.hash_code();
 		}
 	};
 }

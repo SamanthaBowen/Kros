@@ -17,6 +17,8 @@ namespace Unicorn::Utils
 	class poly_flyweight
 	{
 		public:
+			poly_flyweight() = delete;
+
 			template <typename U>
 			poly_flyweight(const poly_flyweight<U> &other);
 
@@ -81,7 +83,7 @@ namespace Unicorn::Utils
 	template <typename T>
 	const T &poly_flyweight<T>::get() const
 	{
-		return static_cast<const T &>(*(mInternal.get()));
+		return static_cast<const T &>(mInternal.get().value());
 	}
 }
 

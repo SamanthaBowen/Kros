@@ -16,7 +16,8 @@ namespace Unicorn::Utils::detail
 	template <typename T>
 	class poly_any_impl
 	{
-		friend class Utils::poly_any<T>;
+		template <typename U>
+		friend class Utils::poly_any;
 
 		public:
 			const T &operator*() const&;	//!< Explicitly access polymorphic value.
@@ -130,6 +131,7 @@ namespace Unicorn::Utils::detail
 					return false;
 			}
 
+			constexpr size_t hash_code() const;
 			constexpr bool has_value() const;
 			const T &value() const&;
 			T &value() &;
@@ -139,11 +141,10 @@ namespace Unicorn::Utils::detail
 		private:
 			std::unique_ptr<T> mValue;
 
-			constexpr poly_any_impl();
-
 			explicit poly_any_impl(const T &value);
 			explicit poly_any_impl(T &&value);
 
+			constexpr explicit poly_any_impl(std::nullptr_t value);
 			constexpr explicit poly_any_impl(std::unique_ptr<T> value);
 			
 			template <typename U, typename... Args>
@@ -163,12 +164,6 @@ namespace Unicorn::Utils::detail
 	};
 
 	template <typename T>
-	inline constexpr poly_any_impl<T>::poly_any_impl() :
-		mValue(nullptr)
-	{
-	}
-
-	template <typename T>
 	inline poly_any_impl<T>::poly_any_impl(const T &value) :
 		mValue((T*)value.clone())
 	{
@@ -177,6 +172,12 @@ namespace Unicorn::Utils::detail
 	template <typename T>
 	inline poly_any_impl<T>::poly_any_impl(T &&value) :
 		mValue((T*)std::move(value).clone())
+	{
+	}
+
+	template <typename T>
+	inline constexpr poly_any_impl<T>::poly_any_impl(std::nullptr_t value) :
+		mValue(value)
 	{
 	}
 
@@ -268,6 +269,15 @@ namespace Unicorn::Utils::detail
 	}
 
 	template <typename T>
+	constexpr size_t poly_any_impl<T>::hash_code() const
+	{
+		if (has_value())
+			return std::hash<T>()(value());
+		else
+			return std::hash<std::nullptr_t>()(nullptr);
+	}
+
+	template <typename T>
 	inline constexpr bool poly_any_impl<T>::has_value() const
 	{
 		return mValue != nullptr;
@@ -276,7 +286,7 @@ namespace Unicorn::Utils::detail
 	template <typename T>
 	inline const T &poly_any_impl<T>::value() const&
 	{
-		if (mValue)
+		if (has_value())
 			return *mValue;
 		else
 			throw bad_poly_any_cast("Empty poly_any cast");
@@ -285,7 +295,7 @@ namespace Unicorn::Utils::detail
 	template <typename T>
 	inline T &poly_any_impl<T>::value() &
 	{
-		if (mValue)
+		if (has_value())
 			return *mValue;
 		else
 			throw bad_poly_any_cast("Empty poly_any cast");
@@ -294,7 +304,7 @@ namespace Unicorn::Utils::detail
 	template <typename T>
 	inline T &&poly_any_impl<T>::value() &&
 	{
-		if (mValue)
+		if (has_value())
 			return std::move(*mValue);
 		else
 			throw bad_poly_any_cast("Empty poly_any.");

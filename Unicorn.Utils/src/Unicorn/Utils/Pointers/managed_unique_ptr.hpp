@@ -136,7 +136,7 @@ namespace Unicorn::Utils
 	template <typename T>
 	inline constexpr managed_unique_ptr<T>::operator std::shared_ptr<T>() &&
 	{
-		return std::shared_ptr<T>(std::move(*std::exchange(mControlBlock, nullptr)).get_pointer(), std::exchange(mPtr, nullptr));
+		return std::shared_ptr<T>(mControlBlock ? std::move(*std::exchange(mControlBlock, nullptr)).get_pointer() : nullptr, std::exchange(mPtr, nullptr));
 	}
 
 	template <typename T>

@@ -65,8 +65,7 @@ ArCamera::ArCamera(ArCameraSet *cameraSet, const CameraInfo &info) :
 	mTextureDepthState(nullptr),
 	mOverlay(nullptr),
 	mRectifyMatrix(cv::Matx33d::eye()),
-	mUndistortMap1(cv::USAGE_ALLOCATE_DEVICE_MEMORY),
-	mUndistortMap2(cv::USAGE_ALLOCATE_DEVICE_MEMORY),
+	mUndistortMap(cv::USAGE_ALLOCATE_DEVICE_MEMORY),
 	mFramerateActualInHz(0)
 {
 }
@@ -197,8 +196,8 @@ void ArCamera::UpdateUndistortRectifyMap()
 			newCameraMatrix,
 			cv::Size(X(mFrameSize), Y(mFrameSize)),
 			CV_32FC2,
-			mUndistortMap1,
-			mUndistortMap2
+			mUndistortMap,
+			cv::noArray()
 		);
 	}
 	catch (const exception &ex)
@@ -274,7 +273,7 @@ bool ArCamera::Retrieve()
 		cv::remap
 		(
 			*mFrameBgrDistorted, *mFrameBgrUndistorted,
-			mUndistortMap1, mUndistortMap2,
+			mUndistortMap, cv::noArray(),
 			cv::INTER_LINEAR
 		);
 

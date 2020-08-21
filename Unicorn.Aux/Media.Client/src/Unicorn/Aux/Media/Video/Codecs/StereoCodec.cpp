@@ -147,6 +147,8 @@ void StereoCodec::ConvertImpl(Frame &&in, Frame &out)
 			auto outPlaneBufferSliced = outDataSlice(outImage.GetPlane(p).Buffer.ToArrayProxy());
 
 			copy(inPlaneBufferSliced.begin(), inPlaneBufferSliced.end(), outPlaneBufferSliced.begin());
+
+			// TODO: Even after this is complete, some values in the buffer are still uninitialized according to Valgrind Memcheck. Fix this.
 		}
 	}
 }

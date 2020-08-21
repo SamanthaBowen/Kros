@@ -12,10 +12,14 @@
 #include <Unicorn/Aux/Media/Video/Codecs/StereoCodec.hpp>
 #include <Unicorn/Aux/Media/Video/Filters/StereoLabeler.hpp>
 #include <Unicorn/Aux/Media/Video/Nodes/StereoSplitter.hpp>
+
 #include <Unicorn/Xr/XrUiSession.hpp>
+#include <Unicorn/Xr/Layers/RlLayer.hpp>
+#include <Unicorn/Xr/Layers/UiLayer.hpp>
 #include <Unicorn/Xr/Reference/HumanScale.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
 
+#include "Unicorn/Sdk/Simulator/RlCameraSet.hpp"
 #include "Unicorn/Sdk/Simulator/VirtualRoom.hpp"
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "Unicorn/Sdk/Simulator/Playgrounds/Playground.hpp"
@@ -47,6 +51,7 @@ using namespace Unicorn::Aux::Media::Video::Nodes;
 
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Layers;
 using namespace Unicorn::Xr::Reference;
 
 using namespace Unicorn::Sdk::Simulator;
@@ -281,6 +286,9 @@ int main(int argc, char **argv)
 		("help,?", "Print Help Message")
 		("viewer,v", bp::value<string>()->default_value("desktop"), "Which viewer type to use (\"desktop\", \"openxr\", \"openvr\", or \"tool\").")
 		("room,r", "Have a virtual room.")
+		("rl-optics", bp::value<string>()->default_value("fallback"), "Which type of optics configuration to use (\"opencv\", \"stereolabs\", \"fallback\").")
+		("rl-stereo", bp::value<string>(), "Device path to Stereo (side-by-side) RL (real life) camera.")
+		("rl-mono", "Device path to Mono RL (real life) camera.")
 		("ar-defaultprofiles,adp", "Use default camera and camera set profiles for AR Cameras.")
 		("ar-mono,arm", bp::value<string>(), "Path to Mono AR Camera device.")
 		("ar-left,arl", bp::value<string>(), "Path to Left AR Camera device.")
@@ -307,6 +315,28 @@ int main(int argc, char **argv)
 
 	utf8 viewerType = argVars["viewer"].as<string>();
 	bool hasVirtualRoom = argVars.count("room");
+
+	RlCameraSet::OpticsConfigType rlCameraOpticsType;
+
+	{
+		const auto rlCameraOpticsTypeStr = argVars["rl-optics"].as<string>();
+
+		if (rlCameraOpticsTypeStr == "opencv")
+			rlCameraOpticsType = RlCameraSet::OpticsConfigType::Opencv;
+		else if (rlCameraOpticsTypeStr == "stereolabs")
+			rlCameraOpticsType = RlCameraSet::OpticsConfigType::Stereolabs;
+		else if (rlCameraOpticsTypeStr == "fallback")
+			rlCameraOpticsType = RlCameraSet::OpticsConfigType::Fallback;
+		else
+		{
+			cerr << "Invalid Optics Type" << endl;
+			return EXIT_FAILURE;
+		}
+	}
+
+	optional<string> rlCameraStereo = try_get_as<string>(argVars, "rl-stereo");
+	optional<string> rlCameraCenter = try_get_as<string>(argVars, "rl-mono");
+
 	optional<utf8> arCameraMonoPath = try_get_as<string>(argVars, "ar-mono");
 	optional<utf8> arCameraLeftPath = try_get_as<string>(argVars, "ar-left");
 	optional<utf8> arCameraRightPath = try_get_as<string>(argVars, "ar-right");
@@ -314,9 +344,26 @@ int main(int argc, char **argv)
 	int arCameraMonoAngle = argVars["ar-mono-angle"].as<int>();
 	int arCameraLeftAngle = argVars["ar-left-angle"].as<int>();
 	int arCameraRightAngle = argVars["ar-right-angle"].as<int>();
+
 	utf8 skeletonType = argVars["skeleton"].as<string>();
 	optional<utf8> remoteSkeletonHost = try_get_as<string>(argVars, "rs-host");
 	optional<utf8> remoteSkeletonPassphrase = try_get_as<string>(argVars, "rs-passphrase");
+
+	optional<RlCameraSet> rlCameraSet;
+
+	if (rlCameraStereo)
+	{
+		if (rlCameraCenter)
+		{
+			cerr << "Can't have both a stereo camera device path and a mono camera device path." << endl;
+			return EXIT_FAILURE;
+		}
+		else
+			rlCameraSet = RlCameraSet::FromStereo(*rlCameraStereo, rlCameraOpticsType);
+		
+	}
+	else if (rlCameraCenter)
+		rlCameraSet = RlCameraSet::FromMono(*rlCameraStereo, rlCameraOpticsType);
 
 	const auto isTool = (viewerType == "tool");
 	bool arUseDefaultProfiles = argVars.count("ar-defaultprofiles") or (isTool and !(arCameraLeftPath and arCameraRightPath));
@@ -365,20 +412,20 @@ int main(int argc, char **argv)
 
 	XrUiSession session;
 
-	// TODO: Utils should have a `move_only_function`.
 	session.BeginInvokeOnUiThread
 	(
 		[
 			&session,
 			viewerType { move(viewerType) },
 			hasVirtualRoom,
+			rlCameraSet { move(rlCameraSet) },
 			arCameraSetInfo { move(arCameraSetInfo) },
 			skeletonType,
 			remoteSkeletonHost,
 			remoteSkeletonPassphrase,
 			arUseDefaultProfiles
 		]
-		() -> void
+		() mutable -> void
 		{
 			const auto &root = session.GetRoot();
 			const auto &earth = session.GetEarth();
@@ -435,6 +482,11 @@ int main(int argc, char **argv)
 					);
 				viewerDesktop->SetPosition(0*m, Human::Height::cFemale5p, 0*m);
 				viewer = viewerDesktop;
+
+				if (rlCameraSet)
+					viewer->AddLayer(make_shared<RlLayer>(viewer->GetSpace(), move(*rlCameraSet).GetSource(), move(*rlCameraSet).GetOptics()));
+
+				viewer->AddLayer(make_shared<UiLayer>(Video::PixelImageEncoding::R8G8B8A8));
 			}
 			else if (viewerType == "openxr")
 			{

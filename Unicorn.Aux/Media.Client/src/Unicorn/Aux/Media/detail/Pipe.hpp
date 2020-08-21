@@ -36,7 +36,7 @@ namespace Unicorn::Aux::Media::detail
 			std::mutex mMutex;
 			std::condition_variable mReadMonitor;
 			std::condition_variable mWriteMonitor;
-			std::optional<Utils::poly_any<Message>> mObject;
+			std::optional<Utils::poly_any<Message>> mMessage;
 
 			Utils::move_only_function<void (Utils::poly_any<Message>)> mConsumerForAll;
 

@@ -10,14 +10,14 @@ poly_any<Message> Pipe::Read()
 {
 	auto lock = unique_lock(mMutex);
 
-	mReadMonitor.wait(lock, [this]() { return mObject.has_value(); });
-	poly_any<Message> obj = move(*exchange(mObject, nullopt));
+	mReadMonitor.wait(lock, [this]() { return mMessage.has_value(); });
+	poly_any<Message> message = move(*exchange(mMessage, nullopt));
 	lock.unlock();
 
 	mWriteMonitor.notify_one();
 
-	obj->SetOutputTimestamp(steady_clock::now());
-	return obj;
+	message->SetOutputTimestamp(steady_clock::now());
+	return message;
 }
 
 void Pipe::Write(poly_any<Message> message)
@@ -31,19 +31,19 @@ void Pipe::Write(poly_any<Message> message)
 			return;
 		}
 		else
-			mObject = move(message);
+			mMessage = move(message);
 	}
 
 	mReadMonitor.notify_one();
 
 	{
 		auto lock = unique_lock(mMutex);
-		mWriteMonitor.wait(lock, [this]() { return !mObject.has_value() or mConsumerForAll; });
+		mWriteMonitor.wait(lock, [this]() { return !mMessage.has_value() or mConsumerForAll; });
 
-		if (mObject.has_value())
+		if (mMessage.has_value())
 		{
 			if (mConsumerForAll)
-				ConsumeFromWrite(*exchange(mObject, nullopt));
+				ConsumeFromWrite(*exchange(mMessage, nullopt));
 			else
 				throw logic_error("Internal Unicorn Error: Bad Media Pipe Logic");
 		}

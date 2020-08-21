@@ -1,0 +1,181 @@
+#include "FrameOpticalState.hpp"
+
+#include <stdexcept>
+#include <string_view>
+
+#include <INIReader.h>
+
+using namespace std;
+using namespace std::filesystem;
+using namespace boost::qvm;
+using namespace boost::units;
+using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Geometry;
+using namespace Unicorn::Aux::Media::Video;
+using namespace Unicorn::Aux::Media::Video::Optics;
+
+FrameOpticalState FrameOpticalState::GetEmpty()
+{
+	return FrameOpticalState();
+}
+
+namespace
+{
+	enum class StereolabsResolutionId
+	{
+		_2K,	// 2K:							Probably 2208x1242 according to the Zed M datasheet.
+		Fhd,	// FHD (Full High Definition):	1920x1080
+		Hd,		// HD (High Definition):		1280x720
+		Vga,	// VGA (Video Graphics Array):	640x480
+	};
+
+	constexpr vec<size_t, 2> GetResolution(StereolabsResolutionId id)
+	{
+		switch (id)
+		{
+			case StereolabsResolutionId::_2K:
+				return vec<size_t, 2> { 2208, 1242 };
+			case StereolabsResolutionId::Fhd:
+				return vec<size_t, 2> { 1920, 1080 };
+			case StereolabsResolutionId::Hd:
+				return vec<size_t, 2> { 1280, 720 };
+			case StereolabsResolutionId::Vga:
+				return vec<size_t, 2> { 640, 480 };
+		}
+	}
+
+	string ToString(StereolabsResolutionId id)
+	{
+		switch (id)
+		{
+			case StereolabsResolutionId::_2K:
+				return "2K";
+			case StereolabsResolutionId::Fhd:
+				return "FHD";
+			case StereolabsResolutionId::Hd:
+				return "HD";
+			case StereolabsResolutionId::Vga:
+				return "VGA";
+		}
+	}
+
+	ViewOpticalState StereolabsViewOpticalState(const INIReader &configReader, StereoChannel channel, StereolabsResolutionId resolutionId)
+	{
+		const auto resolution = GetResolution(resolutionId);
+
+		string cameraName;
+
+		switch (channel)
+		{
+			case StereoChannel::Center:
+				throw invalid_argument("This function does not support Stereolab cameras with center channel.");
+			case StereoChannel::Left:
+				cameraName = "LEFT_CAM_"s + ToString(resolutionId);
+			case StereoChannel::Right:
+				cameraName = "RIGHT_CAM_"s + ToString(resolutionId);
+		}
+
+		const auto fx = configReader.GetReal(cameraName, "fx", 1.0) / X(resolution);
+		const auto fy = configReader.GetReal(cameraName, "fy", 1.0) / Y(resolution);
+		const auto cx = configReader.GetReal(cameraName, "cx", 0.0) / X(resolution);
+		const auto cy = configReader.GetReal(cameraName, "cy", 0.0) / Y(resolution);
+		const auto k1 = configReader.GetReal(cameraName, "k1", 0.0);
+		const auto k2 = configReader.GetReal(cameraName, "k2", 0.0);
+		const auto k3 = configReader.GetReal(cameraName, "k3", 0.0);
+		const auto p1 = configReader.GetReal(cameraName, "p1", 0.0);
+		const auto p2 = configReader.GetReal(cameraName, "p2", 0.0);
+
+		return
+			ViewOpticalState::GetRectilinearState
+			(
+				vec<double, 2> { fx, fy },
+				vec<double, 2> { cx - 0.5, -cy + 0.5 },
+				LensDistortion
+				(
+					LensRadialDistortion({ k1, k2, k3 }, {}),
+					vec<double, 2> { p1, p2 }
+				)
+			);
+	}
+}
+
+FrameOpticalState FrameOpticalState::FromStereolabsConfigFile(const path &filePath)
+{
+	constexpr auto mm = 0.001 * si::meter;
+	constexpr auto resolutionId = StereolabsResolutionId::Fhd;
+
+	const auto configReader = INIReader(string(filePath));
+
+	// At least Baseline is in millimeters according to https://support.stereolabs.com/hc/en-us/articles/360007497173-What-is-the-calibration-file- .
+	vec<quantity<si::length>, 3> translation;
+	X(translation) = configReader.GetReal("STEREO", "Baseline", 0.0) * mm;
+	Y(translation) = configReader.GetReal("STEREO", "TY", 0.0) * mm;
+	Z(translation) = configReader.GetReal("STEREO", "TZ", 0.0) * mm;
+
+	// Rodrigues
+	vec<double, 3> r;
+	X(r) = configReader.GetReal("STEREO", "RX_"s + ToString(resolutionId), 0.0);
+	Y(r) = configReader.GetReal("STEREO", "CV_"s + ToString(resolutionId), 0.0);
+	Z(r) = configReader.GetReal("STEREO", "RZ_"s + ToString(resolutionId), 0.0);
+	const quat<double> rotation = rot_quat(normalized(r), mag(r));
+
+	const vec<quantity<si::length>, 3> rightPosition = translation/2;
+	const quat<double> rightOrientation = slerp(identity_quat<double>(), rotation, 0.5);
+
+	Video::Optics::OpticalView leftView
+	(
+		Pose(-rightPosition, normalized(inverse(rightOrientation))),
+		StereolabsViewOpticalState(configReader, StereoChannel::Left, resolutionId)
+	);
+
+	Video::Optics::OpticalView rightView
+	(
+		Pose(rightPosition, normalized(rightOrientation)),
+		StereolabsViewOpticalState(configReader, StereoChannel::Right, resolutionId)
+	);
+
+	unordered_map<Video::StereoChannel, Video::Optics::OpticalView> views;
+	views.emplace(Video::StereoChannel::Left, move(leftView));
+	views.emplace(Video::StereoChannel::Right, move(rightView));
+
+	return Video::Optics::FrameOpticalState(move(views));
+}
+
+FrameOpticalState::FrameOpticalState(const unordered_map<StereoChannel, OpticalView> &views)
+{
+	for (const auto &view : views)
+		mChannels.insert(view.first);
+
+	for (const auto channel : mChannels)
+		mViews.push_back(views.at(channel));
+}
+
+FrameOpticalState::FrameOpticalState(unordered_map<StereoChannel, OpticalView> &&views)
+{
+	for (const auto &view : views)
+		mChannels.insert(view.first);
+
+	for (const auto channel : mChannels)
+		mViews.push_back(move(views.at(channel)));
+
+	views.clear();
+}
+
+enum_set<StereoChannel> FrameOpticalState::GetChannels() const
+{
+	return mChannels;
+}
+
+const OpticalView &FrameOpticalState::GetView(StereoChannel channel) const
+{
+	size_t i = 0;
+	for (const auto candidate : mChannels)
+	{
+		if (candidate == channel)
+			return mViews[i];
+
+		++i;
+	}
+
+	throw invalid_argument("No view for specified channel.");
+}

@@ -103,8 +103,7 @@ namespace Unicorn::Sdk::Simulator
 
 				cv::Matx33d mRectifyMatrix;
 
-				cv::UMat mUndistortMap1;
-				cv::UMat mUndistortMap2;
+				cv::UMat mUndistortMap;
 
 				std::chrono::steady_clock::time_point mLastFrameTargetOutputTimestamp;
 				double mFramerateActualInHz;

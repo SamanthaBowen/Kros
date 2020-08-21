@@ -1,6 +1,7 @@
 #ifndef Unicorn_Utils_Slicing_slice_hpp
 #define Unicorn_Utils_Slicing_slice_hpp
 
+#include <algorithm>
 #include <limits>
 
 #include "Unicorn/Utils/array_proxy.hpp"
@@ -33,6 +34,7 @@ namespace Unicorn::Utils
 			constexpr size_t stride() const;		//!< The number of elements in between each segment.
 			constexpr size_t segment() const;		//!< The number of elements within each segment.
 			constexpr bool is_contiguous() const;	//!< There are no gaps.
+			constexpr size_t size() const;			//!< The total number of elements in the slice.
 
 			template <typename T>
 			constexpr T *begin(T *ptr) const;
@@ -160,6 +162,16 @@ namespace Unicorn::Utils
 	inline constexpr bool slice::is_contiguous() const
 	{
 		return mStride == 0;
+	}
+
+	inline constexpr size_t slice::size() const
+	{
+		const auto unslicedLength = mEnd - mBegin;
+
+		const auto stridedSegments = unslicedLength / (mSegment + mStride);
+		const auto excess = std::min(unslicedLength % (mSegment + mStride), mSegment);
+
+		return (stridedSegments * mSegment) + excess;
 	}
 }
 

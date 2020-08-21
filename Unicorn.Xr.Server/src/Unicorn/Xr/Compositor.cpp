@@ -5,6 +5,7 @@
 #include <OgreSceneManager.h>
 #include <OgreMaterialManager.h>
 #include <OgreTechnique.h>
+#include <OgreTextureManager.h>
 #include <OgreViewport.h>
 
 #include "XrUiSession.hpp"
@@ -15,6 +16,42 @@ using namespace boost::units;
 using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
+
+namespace
+{
+	shared_ptr<Ogre::Texture> GeneratePlaceholderTexture()
+	{
+		auto instance =
+			Ogre::TextureManager::getSingleton()
+				.createManual
+				(
+					"Texture_" + to_string(uintptr_t(&GeneratePlaceholderTexture)),
+					Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
+					Ogre::TEX_TYPE_2D,
+					1, 1, 1, 0,
+					Ogre::PixelFormat::PF_R8G8B8A8,
+					Ogre::TextureUsage::TU_STATIC_WRITE_ONLY
+				);
+
+		Ogre::HardwarePixelBufferSharedPtr buffer = instance->getBuffer();
+
+		buffer->lock(Ogre::HardwareBuffer::HBL_WRITE_ONLY);
+		const auto &pixelBox = buffer->getCurrentLock();
+
+		Ogre::PixelUtil::packColour(Ogre::ColourValue(0, 0, 0, 9), instance->getFormat(), pixelBox.data);
+
+		buffer->unlock();
+
+		return instance;
+	}
+
+	shared_ptr<Ogre::Texture> GetPlaceholderTexture()
+	{
+		static auto instance = GeneratePlaceholderTexture();
+
+		return instance;
+	}
+}
 
 struct Compositor::ViewCompositor
 {
@@ -60,6 +97,7 @@ struct Compositor::ViewCompositor::CompositorLayer
 		Pass->setFragmentProgram("Textured_f");
 		Pass->setDepthCheckEnabled(false);
 		Pass->setDepthWriteEnabled(true);
+		Pass->setSceneBlending(Ogre::SceneBlendType::SBT_TRANSPARENT_ALPHA);
 
 		TextureUnitState = Pass->createTextureUnitState();
 		TextureUnitState->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
@@ -116,9 +154,18 @@ void Compositor::ViewCompositor::CompositorLayer::Update(const Space &frameSpace
 {
 	const euler_angle orientation = frameSpace.GetRelationOrientation(View->GetSpace()).value() * image.GetPose().Orientation;
 
-	const auto texture = image.GetTexture();
-	const auto textureResolution = vec<size_t, 2> { texture->getWidth(), texture->getHeight() };
+	shared_ptr<Ogre::Texture> texture = image.GetTexture();
 	const auto imageResolution = image.GetResolution();
+
+	if (!texture)
+	{
+		if (X(imageResolution) != 0 or Y(imageResolution) != 0)
+			throw invalid_argument("Non-zero image size with null texture.");
+
+		texture = GetPlaceholderTexture();
+	}
+
+	const auto textureResolution = vec<size_t, 2> { texture->getWidth(), texture->getHeight() };
 	const auto viewResolution = View->GetRecommendedImageResolution();
 
 	TextureUnitState->setTexture(texture);

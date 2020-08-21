@@ -19,9 +19,9 @@
 [submodule "external/inih"]
 	path = external/inih
 	url = https://github.com/jtilly/inih.git
-[submodule "external/boost"]
-	path = external/boost
-	url = https://github.com/boostorg/boost.git
 [submodule "external/ogre"]
 	path = external/ogre
 	url = https://github.com/OGRECave/ogre.git
+[submodule "external/boost"]
+	path = external/boost
+	url = https://github.com/boostorg/boost.git

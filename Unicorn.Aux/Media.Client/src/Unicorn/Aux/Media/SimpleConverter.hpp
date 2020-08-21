@@ -94,6 +94,7 @@ namespace Unicorn::Aux::Media
 			out.SetMediaTimestampInfo(inFormatChange->GetMediaTimestampInfo());
 			out.SetTargetOutputTimestamp(inFormatChange->GetTargetOutputTimestamp());
 			out.SetStreamFormat(GetConvertedFormat(inFormatChange->GetStreamFormat()));
+			HandleFormatChange(out);
 
 			output.Write(std::move(out));
 		}

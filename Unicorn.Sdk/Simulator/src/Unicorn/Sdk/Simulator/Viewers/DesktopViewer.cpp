@@ -32,8 +32,6 @@
 #include <Unicorn/Xr/Input/Components/Ois.hpp>
 #include <Unicorn/Xr/Input/SkeletonOverlays/SkeletonOverlay.hpp>
 
-#include <Unicorn/Xr/Layers/UiLayer.hpp>
-
 #include <Unicorn/Xr/Reference/HumanScale.hpp>
 #include <Unicorn/Xr/Reference/HumanDummy.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
@@ -168,9 +166,6 @@ DesktopViewer::DesktopViewer
 		AddChild(make_unique<SkeletonOverlay>(&mSkeletonController->GetSkeleton()));
 		mHandGestures = make_unique<HandGestureController>(this, &mSkeletonController->GetSkeleton());
 	}
-
-	// TODO: This will not call overrides of virtual HandleLayerAdded because we are still constructing! Fix this!
-	AddLayer(make_shared<UiLayer>(Video::PixelImageEncoding::R8G8B8A8));
 }
 
 DesktopViewer::~DesktopViewer()

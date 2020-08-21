@@ -3,9 +3,11 @@
 
 #include <vector>
 #include <boost/qvm/vec.hpp>
+#include <boost/qvm/vec_operations.hpp>
 #include <boost/units/systems/si/plane_angle.hpp>
 
 #include "LensRadialDistortion.hpp"
+#include "LensThinPrismDistortion.hpp"
 
 namespace Unicorn::Aux::Media::Video::Optics
 {
@@ -14,16 +16,67 @@ namespace Unicorn::Aux::Media::Video::Optics
 		public:
 			using Angle = boost::units::quantity<boost::units::si::plane_angle>;
 
+			LensDistortion(LensRadialDistortion &&radial);
+			LensDistortion(LensRadialDistortion &&radial, boost::qvm::vec<double, 2> tangential);
+			LensDistortion(LensRadialDistortion &&radial, boost::qvm::vec<double, 2> tangential, LensThinPrismDistortion &&thinPrism);
+
+			LensDistortion
+			(
+				LensRadialDistortion &&radial,
+				boost::qvm::vec<double, 2> tangential,
+				LensThinPrismDistortion &&thinPrism,
+				boost::qvm::vec<Angle, 2> tilt
+			);
+
 			const LensRadialDistortion &GetRadial() const;
 			boost::qvm::vec<double, 2> GetTangential() const;
-			const std::vector<boost::qvm::vec<double, 2>> &GetThinPrism() const;
+			const LensThinPrismDistortion &GetThinPrism() const;
 			boost::qvm::vec<Angle, 2> GetTilt() const;
 		private:
 			LensRadialDistortion mRadial;
 			boost::qvm::vec<double, 2> mTangential;
-			std::vector<boost::qvm::vec<double, 2>> mThinPrism;
+			LensThinPrismDistortion mThinPrism;
 			boost::qvm::vec<Angle, 2> mTilt;
 	};
+
+	inline LensDistortion::LensDistortion(LensRadialDistortion &&radial) :
+		LensDistortion(std::move(radial), boost::qvm::zero_vec<double, 2>())
+	{
+	}
+
+	inline LensDistortion::LensDistortion(LensRadialDistortion &&radial, boost::qvm::vec<double, 2> tangential) :
+		mRadial(std::move(radial)),
+		mTangential(tangential),
+		mThinPrism(),
+		mTilt(boost::qvm::vec<Angle, 2> { Angle::from_value(0), Angle::from_value(0) })
+	{
+	}
+
+	inline LensDistortion::LensDistortion
+	(
+		LensRadialDistortion &&radial, boost::qvm::vec<double, 2> tangential, LensThinPrismDistortion &&thinPrism
+	) :
+		LensDistortion
+		(
+			std::move(radial), tangential, std::move(thinPrism),
+			boost::qvm::vec<Angle, 2> { Angle::from_value(0), Angle::from_value(0) }
+		)
+	{
+	}
+
+	inline LensDistortion::LensDistortion
+	(
+		LensRadialDistortion &&radial,
+		boost::qvm::vec<double, 2> tangential,
+		LensThinPrismDistortion &&thinPrism,
+		boost::qvm::vec<Angle, 2> tilt
+	) :
+		mRadial(std::move(radial)),
+		mTangential(tangential),
+		mThinPrism(std::move(thinPrism)),
+		mTilt(tilt)
+	{
+	}
 
 	inline const LensRadialDistortion &LensDistortion::GetRadial() const
 	{
@@ -35,7 +88,7 @@ namespace Unicorn::Aux::Media::Video::Optics
 		return mTangential;
 	}
 
-	inline const std::vector<boost::qvm::vec<double, 2>> &LensDistortion::GetThinPrism() const
+	inline const LensThinPrismDistortion &LensDistortion::GetThinPrism() const
 	{
 		return mThinPrism;
 	}

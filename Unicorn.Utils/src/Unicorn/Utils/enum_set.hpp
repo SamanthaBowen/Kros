@@ -83,6 +83,9 @@ namespace Unicorn::Utils
 			constexpr const_iterator find(key_type key) const;
 			constexpr bool contains(key_type key) const;
 			constexpr std::pair<const_iterator, const_iterator> equal_range(key_type key) const;
+
+			constexpr bool subset_of(enum_set<T> rhs) const;
+			constexpr bool superset_of(enum_set<T> rhs) const;
 		private:
 			std::bitset<std::underlying_type_t<T>(enum_traits<T>::max()) + 1> mFlags;
 	};
@@ -299,6 +302,20 @@ namespace Unicorn::Utils
 		}
 		else
 			return { begin, begin };
+	}
+
+	template <typename T>
+	inline constexpr bool enum_set<T>::subset_of(enum_set<T> rhs) const
+	{
+		// If this has a flag that rhs doesn't have, this will be false.
+		return (mFlags | rhs.mFlags) == rhs.mFlags;
+	}
+
+	template <typename T>
+	inline constexpr bool enum_set<T>::superset_of(enum_set<T> rhs) const
+	{
+		// If this doesn't have a flag that rhs does, this will be false.
+		return (mFlags & rhs.mFlags) == rhs.mFlags;
 	}
 }
 

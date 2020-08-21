@@ -13,8 +13,15 @@ namespace Unicorn::Xr
 	class LayerViewImage
 	{
 		public:
+			LayerViewImage();
 			LayerViewImage(LayerViewImage &&other);
 			LayerViewImage(const Utils::Geometry::Fov &fov, boost::qvm::vec<size_t, 2> resolution, Utils::managed_unique_ptr<Ogre::GL3PlusTexture> texture);
+
+			LayerViewImage
+			(
+				const Pose &pose, const Utils::Geometry::Fov &fov,
+				Utils::managed_unique_ptr<Ogre::GL3PlusTexture> texture
+			);
 
 			LayerViewImage
 			(

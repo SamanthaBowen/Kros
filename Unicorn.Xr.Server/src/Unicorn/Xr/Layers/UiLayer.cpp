@@ -82,7 +82,7 @@ struct ViewImageInfo
 
 			Viewport = RenderTarget->addViewport(Camera);
 			Viewport->setClearEveryFrame(true);
-			Viewport->setBackgroundColour(Ogre::ColourValue::Black);
+			Viewport->setBackgroundColour(Ogre::ColourValue(0, 0, 0, 0));
 			Viewport->setOverlaysEnabled(false);
 		}
 		else
@@ -151,7 +151,6 @@ struct UiLayer::ViewInfo
 
 		camera->setAspectRatio(View->GetAspectRatio());
 
-		/**/
 		if (const auto viewPoseOpt = View->GetSpace().GetRelationPose(viewer->GetSpace()))
 		{
 			const auto viewPose = *viewPoseOpt;
@@ -165,7 +164,6 @@ struct UiLayer::ViewInfo
 		}
 		else
 			viewport->clear();
-		/**/
 
 		/*
 		auto texBuf = imageInfo.Texture->getBuffer();

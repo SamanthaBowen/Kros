@@ -16,6 +16,7 @@
 #include "Unicorn/Aux/Media/Video/Codecs/OpencvCodec.hpp"
 #include "Unicorn/Aux/Media/Video/Codecs/StereoCodec.hpp"
 #include "Unicorn/Aux/Media/Video/Codecs/UnicornCodec.hpp"
+#include "Unicorn/Aux/Media/Video/Filters/OpticsCorrector.hpp"
 #include "Unicorn/Aux/Media/Video/Filters/StereoLabeler.hpp"
 #include "Unicorn/Aux/Media/Video/Nodes/StereoSplitter.hpp"
 
@@ -132,11 +133,16 @@ namespace
 
 		return true;
 	}
+
+	Video::Optics::FrameOpticalState GetTestOpticalState()
+	{
+		return Video::Optics::FrameOpticalState::FromStereolabsConfigFile("RlCamera-Stereolabs.conf");
+	}
 }
 
 int main()
 {
-	const auto source = make_shared<V4lSource>("/dev/video0");
+	const auto source = make_shared<V4lSource>("/dev/video2");
 	const auto queue0 = make_shared<Queue>(4);
 	const auto stereoLabler = make_shared<Video::Filters::StereoLabeler>(Video::ImageStereoEncoding::SideBySideLeftRight);
 	const auto ocvCodec = make_shared<Video::Codecs::OpencvCodec>();
@@ -145,6 +151,7 @@ int main()
 		(
 			Video::StereoEncoding { Video::ImageStereoEncoding::WholeLeft, Video::ImageStereoEncoding::WholeRight }
 		);
+	const auto opticsCorrector = make_shared<Video::Filters::OpticsCorrector>(GetTestOpticalState(), false);
 	const auto gauage = make_shared<Gauge>();
 	const auto queue1 = make_shared<Queue>(4);
 	const auto splitter = make_shared<Video::Nodes::StereoSplitter>(Video::StereoChannelSet::Stereo);
@@ -172,18 +179,23 @@ int main()
 		(
 			gauage->Connect
 			(
-				stereoCodec->Connect(ocvCodec->Connect(stereoLabler->Connect(queue0->Connect(source))))
+				//stereoCodec->Connect(ocvCodec->Connect(stereoLabler->Connect(queue0->Connect(source))))
+				//stereoCodec->Connect(opticsCorrector->Connect(ocvCodec->Connect(stereoLabler->Connect(source))))
+				opticsCorrector->Connect(stereoCodec->Connect(ocvCodec->Connect(stereoLabler->Connect(queue0->Connect(source)))))
 			)
 		);
 	const auto &splitSources = splitter->Connect(stereoSourcePin);
 
+	//auto centerStream = splitSources.at(Video::StereoChannel::Center)->Open();
 	auto leftStream = splitSources.at(Video::StereoChannel::Left)->Open();
 	auto rightStream = splitSources.at(Video::StereoChannel::Right)->Open();
 	//nullSink.Connect(splitSources.at(Video::StereoChannel::Left));
 	//nullSink.Connect(splitSources.at(Video::StereoChannel::Right));
 
-	const string leftWindowName = "Unicorn Aux Media Test: Left";
-	const string rightWindowName = "Unicorn Aux Media Test: Right";
+	constexpr auto centerWindowName = "Unicorn Aux Media Test: Center";
+	constexpr auto leftWindowName = "Unicorn Aux Media Test: Left";
+	constexpr auto rightWindowName = "Unicorn Aux Media Test: Right";
+	//namedWindow(centerWindowName);
 	namedWindow(leftWindowName);
 	namedWindow(rightWindowName);
 	startWindowThread();
@@ -193,6 +205,7 @@ int main()
 
 	while (streaming)
 	{
+		//streaming &= ProcessMessage(centerWindowName, centerStream);
 		streaming &= ProcessMessage(leftWindowName, leftStream);
 		streaming &= ProcessMessage(rightWindowName, rightStream);
 	}

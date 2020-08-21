@@ -1,0 +1,233 @@
+#include "RlCameraSet.hpp"
+
+#include <Unicorn/Aux/Media/Filters/Queue.hpp>
+#include <Unicorn/Aux/Media/Sources/V4lSource.hpp>
+#include <Unicorn/Aux/Media/Video/IntraframeFormat.hpp>
+#include <Unicorn/Aux/Media/Video/Codecs/OpencvCodec.hpp>
+#include <Unicorn/Aux/Media/Video/Codecs/StereoCodec.hpp>
+#include <Unicorn/Aux/Media/Video/Filters/StereoLabeler.hpp>
+
+using namespace std;
+using namespace boost::units;
+using namespace Unicorn::Utils::Geometry;
+using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Unicorn::Aux::Media;
+using namespace Unicorn::Aux::Media::Filters;
+using namespace Unicorn::Aux::Media::Sources;
+using namespace Unicorn::Aux::Media::Video;
+using namespace Unicorn::Aux::Media::Video::Codecs;
+using namespace Unicorn::Aux::Media::Video::Filters;
+using namespace Unicorn::Aux::Media::Video::Optics;
+using namespace Unicorn::Sdk::Simulator;
+
+namespace
+{
+	bool TrySetFormats(V4lSource &source)
+	{
+		return false;
+	}
+
+	template <typename T0, typename... TR>
+	bool TrySetFormats(V4lSource &source, const T0& format0, const TR&... formatsR)
+	{
+		if (source.TrySetFormat(format0))
+			return true;
+		else
+			return TrySetFormats(source, formatsR...);
+	}
+
+	constexpr IntraframeFormat::Frequency Fps(int32_t fps)
+	{
+		return IntraframeFormat::Frequency::from_value(fps);
+	}
+
+	bool TrySetSupportedFormats(V4lSource &source, uint32_t width, uint32_t height, optional<IntraframeFormat::Frequency> framerate)
+	{
+		if (framerate)
+		{
+			return
+				TrySetFormats
+				(
+					source,
+					IntraframeFormat(FrameFormat::GetFormat(ImageEncoding::YUYV, { width, height }, IccProfile::GetSrgbProfile()), *framerate),
+					IntraframeFormat(FrameFormat::GetFormat(ImageEncoding::UYVY, { width, height }, IccProfile::GetSrgbProfile()), *framerate),
+					IntraframeFormat(FrameFormat::GetFormat(ImageEncoding::Mjpeg, { width, height }, IccProfile::GetSrgbProfile()), *framerate)
+				);
+		}
+		else
+		{
+			return
+				TrySetFormats
+				(
+					source,
+					IntraframeFormat(FrameFormat::GetFormat(ImageEncoding::YUYV, { width, height }, IccProfile::GetSrgbProfile())),
+					IntraframeFormat(FrameFormat::GetFormat(ImageEncoding::UYVY, { width, height }, IccProfile::GetSrgbProfile())),
+					IntraframeFormat(FrameFormat::GetFormat(ImageEncoding::Mjpeg, { width, height }, IccProfile::GetSrgbProfile()))
+				);
+		}
+	}
+
+	bool TrySetSupportedFormats(V4lSource &source, optional<IntraframeFormat::Frequency> framerate)
+	{
+		return
+			TrySetSupportedFormats(source, 2560, 720, *framerate) or
+			TrySetSupportedFormats(source, 1920, 1080, *framerate) or
+			TrySetSupportedFormats(source, 1280, 720, *framerate) or
+			TrySetSupportedFormats(source, 612, 460, *framerate);
+	}
+
+	bool TrySetSupportedFormats(V4lSource &source)
+	{
+		return
+			TrySetSupportedFormats(source, Fps(60)) or
+			TrySetSupportedFormats(source, Fps(30)) or
+			TrySetSupportedFormats(source, nullopt);
+	}
+
+	shared_ptr<SourcePin> OpenSource(const string &devicePath)
+	{
+		auto videoSourceV4l = make_shared<V4lSource>(devicePath);
+
+		if (!TrySetSupportedFormats(*videoSourceV4l))
+			throw runtime_error("Could not use any supported video format.");
+
+		auto autoExposureControl = videoSourceV4l->GetAutoExposureControl();
+		auto exposureControl = videoSourceV4l->GetExposureControl();
+		auto gainControl = videoSourceV4l->GetGainControl();
+
+		if (autoExposureControl and exposureControl and gainControl)
+		{
+			autoExposureControl->SetValue(false);
+			exposureControl->SetValue((1/60.0) * si::seconds);
+			gainControl->SetValue(1);
+		}
+		else if (!autoExposureControl and !exposureControl and gainControl)
+			gainControl->SetValue(4);
+
+		return make_shared<OpencvCodec>()->Connect(make_shared<Queue>(4)->Connect(videoSourceV4l));
+	}
+
+	shared_ptr<SourcePin> MakeStereo(shared_ptr<SourcePin> &&source)
+	{
+		return
+			make_shared<StereoCodec>(StereoEncoding::GetSeparateImageEncoding(StereoChannelSet::Stereo))->Connect
+			(
+				make_shared<StereoLabeler>(ImageStereoEncoding::SideBySideLeftRight)->Connect
+				(
+					move(source)
+				)
+			);
+	}
+}
+
+RlCameraSet RlCameraSet::FromSeparate
+(
+	optional<string> centerDevicePath, optional<string> leftDevicePath, optional<string> rightDevicePath, OpticsConfigType opticsConfigType
+)
+{
+	shared_ptr<SourcePin> centerSource;
+	shared_ptr<SourcePin> leftSource;
+	shared_ptr<SourcePin> rightSource;
+
+	if (centerDevicePath)
+		centerSource = OpenSource(*centerDevicePath);
+	if (leftDevicePath)
+		leftSource = OpenSource(*leftDevicePath);
+	if (rightDevicePath)
+		rightSource = OpenSource(*rightDevicePath);
+
+	optional<FrameOpticalState> optics;
+
+	switch (opticsConfigType)
+	{
+		case OpticsConfigType::Fallback:
+		{
+			unordered_map<StereoChannel, OpticalView> views;
+
+			if (centerSource)
+			{
+				views.emplace
+				(
+					piecewise_construct,
+					forward_as_tuple(StereoChannel::Center),
+					forward_as_tuple(ViewOpticalState::GetFallbackRectilinearState())
+				);
+			}
+			if (leftSource or rightSource)
+				throw logic_error("Fallback Optics can not be used with Stereo.");
+
+			optics = FrameOpticalState(move(views));
+		}
+			break;
+		case OpticsConfigType::Opencv:
+		{
+			unordered_map<StereoChannel, OpticalView> views;
+
+			if (centerSource)
+			{
+				views.emplace
+				(
+					piecewise_construct,
+					forward_as_tuple(StereoChannel::Center),
+					forward_as_tuple(ViewOpticalState::FromOpencvCalibrationFile("RlCamera-Opencv-Center.xml"))
+				);
+			}
+			if (leftSource or rightSource)
+				throw logic_error("Internal Unicorn Error: OpenCV Stereo Calibration file not yet supported.");
+
+			optics = FrameOpticalState(move(views));
+		}
+			break;
+		case OpticsConfigType::Stereolabs:
+			if (!centerSource and leftSource and rightSource)
+				optics = FrameOpticalState::FromStereolabsConfigFile("RlCamera-Stereolabs.conf");
+			else
+				throw logic_error("When using a Stereolabs calibration file, there must be and must only be a Left and Right camera.");
+			break;
+	}
+
+	if (!optics)
+		throw logic_error("Invalid Optics Config Type.");
+
+	if (centerSource and !leftSource and !rightSource)
+		return RlCameraSet(move(centerSource), move(*optics));
+	else
+	{
+		// TODO: Combine separate stereo sources into a single stereo source.
+		throw logic_error("Internal Unicorn Error: Combining video streams into one stereo stream is not yet supported.");
+	}
+}
+
+RlCameraSet RlCameraSet::FromMono(std::string centerDevicePath, OpticsConfigType opticsConfigType)
+{
+	return FromSeparate(move(centerDevicePath), nullopt, nullopt, opticsConfigType);
+}
+
+RlCameraSet RlCameraSet::FromStereo(string stereoDevicePath, OpticsConfigType opticsConfigType)
+{
+	optional<FrameOpticalState> optics;
+
+	switch (opticsConfigType)
+	{
+		case OpticsConfigType::Fallback:
+			throw logic_error("Fallback Optics can not be used with Stereo.");
+			break;
+		case OpticsConfigType::Opencv:
+			throw logic_error("Internal Unicorn Error: OpenCV Stereo Calibration file not yet supported.");
+			break;
+		case OpticsConfigType::Stereolabs:
+			optics = FrameOpticalState::FromStereolabsConfigFile("RlCamera-Stereolabs.conf");
+			break;
+	}
+
+	if (!optics)
+		throw logic_error("Invalid Optics Config Type.");
+
+	return RlCameraSet(MakeStereo(OpenSource(stereoDevicePath)), move(*optics));
+}
+
+RlCameraSet::RlCameraSet(shared_ptr<SourcePin> &&source, FrameOpticalState &&optics) :
+	mSource(move(source)),
+	mOptics(move(optics))
+{
+}

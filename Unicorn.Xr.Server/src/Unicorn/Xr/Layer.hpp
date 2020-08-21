@@ -17,8 +17,8 @@ namespace Unicorn::Xr
 		friend class Viewer;
 
 		protected:
-			virtual void HandleViewAdded(const View *view) = 0;
-			virtual void HandleViewRemoved(const View *view) = 0;
+			virtual void HandleViewAdded(const View *view) {};
+			virtual void HandleViewRemoved(const View *view) {};
 
 			virtual LayerFrame Render(const Viewer *viewer) = 0;
 		private:

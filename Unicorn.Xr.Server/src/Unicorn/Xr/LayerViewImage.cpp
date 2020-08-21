@@ -25,7 +25,20 @@ struct LayerViewImage::Impl
 		Resolution(resolution)
 	{
 	}
+
+	Impl(managed_unique_ptr<Ogre::GL3PlusTexture> texture, Xr::Pose pose, const struct Fov &fov) :
+		Texture(move(texture)),
+		Pose(pose),
+		Fov(fov),
+		Resolution({ Texture->getWidth(), Texture->getHeight() })
+	{
+	}
 };
+
+LayerViewImage::LayerViewImage() :
+	LayerViewImage(Pose(), Fov::Zero, { 0, 0 }, nullptr)
+{
+}
 
 LayerViewImage::LayerViewImage(LayerViewImage &&other) :
 	mImpl(move(other.mImpl))
@@ -34,6 +47,11 @@ LayerViewImage::LayerViewImage(LayerViewImage &&other) :
 
 LayerViewImage::LayerViewImage(const Pose &pose, const Fov &fov, vec<size_t, 2> resolution, managed_unique_ptr<Ogre::GL3PlusTexture> texture) :
 	mImpl(make_unique<Impl>(move(texture), pose, fov, resolution))
+{
+}
+
+LayerViewImage::LayerViewImage(const Pose &pose, const Fov &fov, managed_unique_ptr<Ogre::GL3PlusTexture> texture) :
+	mImpl(make_unique<Impl>(move(texture), pose, fov))
 {
 }
 

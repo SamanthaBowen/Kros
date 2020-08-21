@@ -50,6 +50,7 @@ namespace Unicorn::Utils
 
 			constexpr iterator begin();
 			constexpr iterator end();
+			constexpr size_t size() const;
 		private:
 			array_proxy<T> mArray;
 			slice mSlice;
@@ -405,6 +406,12 @@ namespace Unicorn::Utils
 		}
 
 		return iterator(mArray.data() + distance, stride, segmentLeft, segment);
+	}
+
+	template <typename T>
+	inline constexpr size_t sliced_array_proxy<T>::size() const
+	{
+		return mSlice.size();
 	}
 }
 

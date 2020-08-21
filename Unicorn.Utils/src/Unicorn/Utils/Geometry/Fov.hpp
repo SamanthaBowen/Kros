@@ -11,6 +11,8 @@ namespace Unicorn::Utils::Geometry
 	{
 		public:
 			using Angle = boost::units::quantity<boost::units::si::plane_angle>;
+
+			static const Fov Zero;
 			
 			Angle Left;
 			Angle Right;
@@ -38,6 +40,8 @@ namespace Unicorn::Utils::Geometry
 		Down(down)
 	{
 	}
+
+	inline constexpr const Fov Fov::Zero = Fov(Fov::Angle::from_value(0), Fov::Angle::from_value(0));
 
 	inline double Fov::GetAspectRatio() const
 	{

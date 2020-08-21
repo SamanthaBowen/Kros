@@ -7,7 +7,7 @@
 #include "Unicorn/Aux/Media/BufferPool.hpp"
 #include "Unicorn/Aux/Media/SimpleConverter.hpp"
 #include "Unicorn/Aux/Media/Video/Frame.hpp"
-#include "Unicorn/Aux/Media/Video/Optics/FrameOpticsState.hpp"
+#include "Unicorn/Aux/Media/Video/Optics/FrameOpticalState.hpp"
 
 namespace Unicorn::Aux::Media::Video::Filters
 {
@@ -15,8 +15,8 @@ namespace Unicorn::Aux::Media::Video::Filters
 		public SimpleConverter<Frame, Frame>
 	{
 		public:
-			OpticsCorrector(const Optics::FrameOpticsState &inputState);
-			OpticsCorrector(Optics::FrameOpticsState &&inputState);
+			OpticsCorrector(const Optics::FrameOpticalState &inputState, bool stereoRectifies = false);
+			OpticsCorrector(Optics::FrameOpticalState &&inputState, bool stereoRectifies = false);
 
 			virtual Utils::poly_flyweight<StreamFormat> GetConvertedFormat
 			(
@@ -27,11 +27,14 @@ namespace Unicorn::Aux::Media::Video::Filters
 			(
 				const Utils::poly_flyweight<Frame::Format> &inputFormat
 			) const override final;
+
+			const Optics::FrameOpticalState &GetInputState() const;
 		protected:
 			virtual void HandleFormatChange(const Control::FormatChange &formatChange) override;
 			virtual void ConvertImpl(Frame &&in, Frame &out) override final;
 		private:
-			Optics::FrameOpticsState mInputState;
+			Optics::FrameOpticalState mInputState;
+			bool mStereoRectifies;
 			BufferPool mBufferPool;
 			std::vector<cv::Mat> mUndistortRectifyMaps;
 	};

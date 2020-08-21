@@ -10,14 +10,18 @@ namespace Unicorn::Xr::detail
 	{
 		switch (obj)
 		{
-			case Ogre::PixelFormat::PF_R8G8B8:
+			//case Ogre::PixelFormat::PF_R8G8B8:
+			case Ogre::PixelFormat::PF_BYTE_RGB:
 				return Aux::Media::Video::PixelImageEncoding::R8G8B8;
-			case Ogre::PixelFormat::PF_B8G8R8:
+			//case Ogre::PixelFormat::PF_B8G8R8:
+			case Ogre::PixelFormat::PF_BYTE_BGR:
 				return Aux::Media::Video::PixelImageEncoding::B8G8R8;
-			case Ogre::PixelFormat::PF_R8G8B8A8:
+			//case Ogre::PixelFormat::PF_R8G8B8A8:
+			case Ogre::PixelFormat::PF_BYTE_RGBA:
 				return Aux::Media::Video::PixelImageEncoding::R8G8B8A8;
-			case Ogre::PixelFormat::PF_A8R8G8B8:
-				return Aux::Media::Video::PixelImageEncoding::A8R8G8B8;
+			//case Ogre::PixelFormat::PF_A8R8G8B8:
+			//case Ogre::PixelFormat::PF_BYTE_ARGB:
+				//return Aux::Media::Video::PixelImageEncoding::A8R8G8B8;
 			default:
 				throw std::logic_error("Internal Unicorn Error: Specified Image Encoding not Yet Supported");
 		}
@@ -25,16 +29,25 @@ namespace Unicorn::Xr::detail
 
 	inline constexpr Ogre::PixelFormat ToOgre(Aux::Media::Video::PixelImageEncoding obj)
 	{
+		// NOTE: This throws.
+		//if (Ogre::PixelUtil::getFlags(Ogre::PixelFormat::PF_B8G8R8) & Ogre::PFF_NATIVEENDIAN)
+		//	throw std::logic_error("Native Dankness");
+
 		switch (obj)
 		{
 			case Aux::Media::Video::PixelImageEncoding::R8G8B8:
-				return Ogre::PixelFormat::PF_R8G8B8;
+				//return Ogre::PixelFormat::PF_R8G8B8;
+				return Ogre::PixelFormat::PF_BYTE_RGB;
 			case Aux::Media::Video::PixelImageEncoding::B8G8R8:
-				return Ogre::PixelFormat::PF_B8G8R8;
+				//return Ogre::PixelFormat::PF_B8G8R8;
+				return Ogre::PixelFormat::PF_BYTE_BGR;
 			case Aux::Media::Video::PixelImageEncoding::R8G8B8A8:
-				return Ogre::PixelFormat::PF_R8G8B8A8;
+				//return Ogre::PixelFormat::PF_R8G8B8A8;
+				return Ogre::PixelFormat::PF_BYTE_RGBA;
 			case Aux::Media::Video::PixelImageEncoding::A8R8G8B8:
-				return Ogre::PixelFormat::PF_A8R8G8B8;
+				//return Ogre::PixelFormat::PF_A8R8G8B8;
+				//return Ogre::PixelFormat::PF_ARGB;
+				throw std::logic_error("Internal Unicorn Error: Not yet supported.");
 		}
 
 		throw std::invalid_argument("Invalid Enum Value");

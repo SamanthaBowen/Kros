@@ -4,15 +4,22 @@
 #include <Unicorn/Aux/Media/Video/PixelImageEncoding.hpp>
 #include "Unicorn/Xr/Layer.hpp"
 
+namespace Unicorn::Xr::Widgets
+{
+	class LayerPreview;
+}
+
 namespace Unicorn::Xr::Layers
 {
 	class UiLayer :
 		public Layer
 	{
 		public:
-			UiLayer(Aux::Media::Video::PixelImageEncoding imageEncoding);
+			UiLayer(Root *root, Aux::Media::Video::PixelImageEncoding imageEncoding);
 			~UiLayer();
 		protected:
+			virtual void HandleViewerAdded(Viewer *viewer) override;
+			virtual void HandleViewerRemoved(Viewer *viewer) override;
 			virtual void HandleViewAdded(const View *view) override;
 			virtual void HandleViewRemoved(const View *view) override;
 
@@ -20,7 +27,20 @@ namespace Unicorn::Xr::Layers
 		private:
 			struct ViewInfo;
 
+			Root *mRoot;
 			Aux::Media::Video::PixelImageEncoding mImageEncoding;
+			boost::signals2::scoped_connection mRootLayerPreviewAddedConnection;
+			boost::signals2::scoped_connection mRootLayerPreviewRemovedConnection;
+
+			std::unordered_map
+			<
+				std::pair<Widgets::LayerPreview *, Viewer *>,
+				Utils::registration<Viewer *>,
+				boost::hash<std::pair<Widgets::LayerPreview *, Viewer *>>
+			>
+			mLayerPreviewViewerRegistrations;
+
+			std::unordered_set<Viewer *> mViewers;
 			std::unordered_map<const View *, ViewInfo> mViewInfos;
 
 			LayerViewImage Render(const View *view);

@@ -1,0 +1,42 @@
+vertex_program LayerPreview_Clip_v_glsl glsl
+{
+	source Clip.vert.glsl
+}
+
+fragment_program LayerPreview_Clip_f_glsl glsl
+{
+	source Clip.frag.glsl
+}
+
+vertex_program LayerPreview_v unified
+{
+	delegate LayerPreview_v_glsl
+}
+
+vertex_program LayerPreview_v_glsl glsl
+{
+	source LayerPreview.vert.glsl
+	attach LayerPreview_Clip_v_glsl
+	
+	default_params
+	{
+		param_named_auto wvp worldviewproj_matrix
+		param_named_auto tex0mat texture_matrix 0
+	}
+}
+
+fragment_program LayerPreview_f unified
+{
+	delegate LayerPreview_f_glsl
+}
+
+fragment_program LayerPreview_f_glsl glsl
+{
+	source LayerPreview.frag.glsl
+	attach LayerPreview_Clip_f_glsl
+	
+	default_params
+	{
+		param_named tex0 int 0
+	}
+}

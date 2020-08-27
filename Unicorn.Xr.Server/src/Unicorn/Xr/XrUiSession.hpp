@@ -86,6 +86,7 @@ namespace Unicorn::Xr
 
 			Root *GetRoot();
 			Xr::Geolocation::Earth *GetEarth();
+			const std::vector<Viewer *> &GetViewers();
 
 			// TODO: Move Window and InputManager from XrUiSession to Sdk Simulator.
 			Ogre::Root *GetOgreRoot();
@@ -194,6 +195,11 @@ namespace Unicorn::Xr
 	inline Xr::Geolocation::Earth *XrUiSession::GetEarth()
 	{
 		return mEarth.get();
+	}
+
+	inline const std::vector<Viewer *> &XrUiSession::GetViewers()
+	{
+		return mViewers;
 	}
 
 	inline Ogre::Root *XrUiSession::GetOgreRoot()

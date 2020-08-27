@@ -6,19 +6,36 @@
 
 using namespace std;
 using namespace std::placeholders;
+using namespace Unicorn::Utils;
 using namespace Unicorn::Xr;
 
-void Layer::HandleViewerAdded(Viewer *viewer)
+Layer::Layer()
+{
+	mViewers.connect_added(bind(&Layer::OnViewerAdded, this, _1));
+	mViewers.connect_removed(bind(&Layer::OnViewerRemoved, this, _1));
+}
+
+registration<Viewer *> Layer::RegisterViewer(Viewer *viewer)
+{
+	return mViewers.insert(viewer);
+}
+
+void Layer::OnViewerAdded(Viewer *viewer)
 {
 	mViewAddedConnections.emplace(viewer, viewer->AddViewAddedHandler(bind(&Layer::HandleViewAdded, this, _1)));
-	//mViewAddedConnections.emplace(viewer, viewer->AddViewAddedHandler([this] (const View *view) { HandleViewAdded(view); }));
+
+	HandleViewerAdded(viewer);
 
 	for (const auto view : viewer->GetViews())
 		HandleViewAdded(view);
 }
 
-void Layer::HandleViewerRemoved(Viewer *viewer)
-{	
+void Layer::OnViewerRemoved(Viewer *viewer)
+{
+	mViewAddedConnections.erase(viewer);
+
 	for (const auto view : viewer->GetViews())
 		HandleViewRemoved(view);
+
+	HandleViewerRemoved(viewer);
 }

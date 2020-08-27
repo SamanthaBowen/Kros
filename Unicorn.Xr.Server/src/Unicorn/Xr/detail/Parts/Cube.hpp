@@ -16,6 +16,7 @@ namespace Unicorn::Xr::detail::Parts
 		public:
 			explicit Cube(bool hasFront = true);
 			explicit Cube(const Geometry::Size &size, bool hasFront = true);
+			explicit Cube(const Geometry::Size &size, const Styling::Material &material);
 			
 			explicit Cube
 			(

@@ -18,7 +18,7 @@ struct LayerViewImage::Impl
 	Fov Fov;
 	vec<size_t, 2> Resolution;
 
-	Impl(managed_unique_ptr<Ogre::GL3PlusTexture> texture, Xr::Pose pose, const struct Fov &fov, vec<size_t, 2> resolution) :
+	Impl(shared_ptr<Ogre::GL3PlusTexture> texture, Xr::Pose pose, const struct Fov &fov, vec<size_t, 2> resolution) :
 		Texture(move(texture)),
 		Pose(pose),
 		Fov(fov),
@@ -26,7 +26,7 @@ struct LayerViewImage::Impl
 	{
 	}
 
-	Impl(managed_unique_ptr<Ogre::GL3PlusTexture> texture, Xr::Pose pose, const struct Fov &fov) :
+	Impl(shared_ptr<Ogre::GL3PlusTexture> texture, Xr::Pose pose, const struct Fov &fov) :
 		Texture(move(texture)),
 		Pose(pose),
 		Fov(fov),
@@ -45,17 +45,17 @@ LayerViewImage::LayerViewImage(LayerViewImage &&other) :
 {
 }
 
-LayerViewImage::LayerViewImage(const Pose &pose, const Fov &fov, vec<size_t, 2> resolution, managed_unique_ptr<Ogre::GL3PlusTexture> texture) :
+LayerViewImage::LayerViewImage(const Pose &pose, const Fov &fov, vec<size_t, 2> resolution, shared_ptr<Ogre::GL3PlusTexture> texture) :
 	mImpl(make_unique<Impl>(move(texture), pose, fov, resolution))
 {
 }
 
-LayerViewImage::LayerViewImage(const Pose &pose, const Fov &fov, managed_unique_ptr<Ogre::GL3PlusTexture> texture) :
+LayerViewImage::LayerViewImage(const Pose &pose, const Fov &fov, shared_ptr<Ogre::GL3PlusTexture> texture) :
 	mImpl(make_unique<Impl>(move(texture), pose, fov))
 {
 }
 
-LayerViewImage::LayerViewImage(const Fov &fov, vec<size_t, 2> resolution, managed_unique_ptr<Ogre::GL3PlusTexture> texture) :
+LayerViewImage::LayerViewImage(const Fov &fov, vec<size_t, 2> resolution, shared_ptr<Ogre::GL3PlusTexture> texture) :
 	LayerViewImage(Pose(), fov, resolution, move(texture))
 {
 }

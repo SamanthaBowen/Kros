@@ -13,6 +13,7 @@ using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
 using namespace Unicorn::Xr::Styling;
+using namespace Unicorn::Xr::Widgets;
 
 Root::Root() :
 	StylableEntity("Root"),
@@ -69,4 +70,22 @@ void Root::InjectGesture(shared_ptr<Gesture> gesture)
 void Root::OnStylesheetChanged(const shared_ptr<Stylesheet> &oldStylesheet, const shared_ptr<Stylesheet> &newStylesheet)
 {
 	// TODO: Invoke events.
+}
+
+void Root::AddLayerPreview(LayerPreview *layerPreview)
+{
+	if (!mLayerPreviews.count(layerPreview))
+	{
+		mLayerPreviews.insert(layerPreview);
+		mLayerPreviewAdded(layerPreview);
+	}
+}
+
+void Root::RemoveLayerPreview(LayerPreview *layerPreview)
+{
+	if (mLayerPreviews.count(layerPreview))
+	{
+		mLayerPreviews.erase(layerPreview);
+		mLayerPreviewRemoved(layerPreview);
+	}
 }

@@ -11,12 +11,25 @@ namespace Ogre
 
 namespace Unicorn::Xr
 {
+	namespace Layers
+	{
+		class UiLayer;
+	}
+
+	namespace Widgets
+	{
+		class LayerPreview;
+	}
+
 	/*!
 		\brief A root Entity of which all entities are children of.
 	*/
 	class Root :
 		public StylableEntity
 	{
+		friend Layers::UiLayer;
+		friend Widgets::LayerPreview;
+
 		public:
 			Root();
 
@@ -40,9 +53,16 @@ namespace Unicorn::Xr
 			std::shared_ptr<Styling::Stylesheet> mStylesheetSpecified;
 			detail::Theme mTheme;
 
+			std::unordered_set<Widgets::LayerPreview *> mLayerPreviews;
+			boost::signals2::signal<void (Widgets::LayerPreview *)> mLayerPreviewAdded;
+			boost::signals2::signal<void (Widgets::LayerPreview *)> mLayerPreviewRemoved;
+
 			using Entity::SetParent;
 			
 			void OnStylesheetChanged(const std::shared_ptr<Styling::Stylesheet> &oldStylesheet, const std::shared_ptr<Styling::Stylesheet> &newStylesheet);
+
+			void AddLayerPreview(Widgets::LayerPreview *layerPreview);
+			void RemoveLayerPreview(Widgets::LayerPreview *layerPreview);
 	};
 }
 

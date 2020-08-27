@@ -13,6 +13,7 @@
 
 #include "../detail/OgreConvert.hpp"
 #include "../detail/OgreMediaConvert.hpp"
+#include "Unicorn/Xr/Widgets/LayerPreview.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -213,13 +214,49 @@ struct UiLayer::ViewInfo
 	}
 };
 
-UiLayer::UiLayer(Video::PixelImageEncoding imageEncoding) :
+UiLayer::UiLayer(Root *root, Video::PixelImageEncoding imageEncoding) :
+	mRoot(root),
 	mImageEncoding(imageEncoding)
 {
+	mRootLayerPreviewAddedConnection =
+		mRoot->mLayerPreviewAdded.connect
+		(
+			[this](auto layerPreview)
+			{
+				for (const auto &viewer : mViewers)
+					mLayerPreviewViewerRegistrations.emplace(pair(layerPreview, viewer), layerPreview->RegisterViewer(viewer));
+			}
+		);
+
+	mRootLayerPreviewRemovedConnection =
+		mRoot->mLayerPreviewRemoved.connect
+		(
+			[this](auto layerPreview)
+			{
+				for (const auto &viewer : mViewers)
+					mLayerPreviewViewerRegistrations.erase(pair(layerPreview, viewer));
+			}
+		);
 }
 
 UiLayer::~UiLayer()
 {
+}
+
+void UiLayer::HandleViewerAdded(Viewer *viewer)
+{
+	mViewers.insert(viewer);
+
+	for (const auto layerPreview : mRoot->mLayerPreviews)
+		mLayerPreviewViewerRegistrations.emplace(pair(layerPreview, viewer), layerPreview->RegisterViewer(viewer));
+}
+
+void UiLayer::HandleViewerRemoved(Viewer *viewer)
+{
+	mViewers.erase(viewer);
+
+	for (const auto layerPreview : mRoot->mLayerPreviews)
+		mLayerPreviewViewerRegistrations.erase(pair(layerPreview, viewer));
 }
 
 void UiLayer::HandleViewAdded(const View *view)
@@ -246,10 +283,16 @@ LayerFrame UiLayer::Render(const Viewer *viewer)
 	for (const auto view : viewer->GetViews())
 		frame.SetViewImage(view, Render(view));
 
+	for (const auto &layerPreview : mRoot->mLayerPreviews)
+		layerPreview->Prerender(nullptr);
+
 	return frame;
 }
 
 LayerViewImage UiLayer::Render(const View *view)
 {
+	for (const auto &layerPreview : mRoot->mLayerPreviews)
+		layerPreview->Prerender(view);
+
 	return mViewInfos.at(view).Render();
 }

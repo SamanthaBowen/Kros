@@ -15,6 +15,7 @@ using namespace std::chrono;
 using namespace boost::qvm;
 using namespace boost::units;
 
+using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Media;
 
@@ -22,6 +23,18 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Layers;
+
+struct Viewer::LayerInfo
+{
+	shared_ptr<Layer> Layer;
+	registration<Viewer *> Registration;
+
+	LayerInfo(shared_ptr<class Layer> layer, registration<Viewer *> registration) :
+		Layer(move(layer)),
+		Registration(move(registration))
+	{
+	}
+};
 
 Viewer::Viewer() :
 	Viewer("Viewer")
@@ -82,11 +95,9 @@ namespace
 void Viewer::AddLayer(shared_ptr<Layer> layer)
 {
 	const auto layerPtr = layer.get();
+	const auto layerInfo = mLayerInfos.emplace_back(move(layer), layerPtr->RegisterViewer(this));
 
-	mLayers.push_back(move(layer));
-	layerPtr->HandleViewerAdded(this);
-
-	HandleLayerAdded(layer);
+	HandleLayerAdded(layerInfo.Layer);
 }
 
 View *Viewer::AddView(optional<Video::StereoChannel> channel, Space space)
@@ -107,10 +118,10 @@ View *Viewer::AddView(optional<Video::StereoChannel> channel, Space space)
 std::vector<LayerFrame> Viewer::Render()
 {
 	std::vector<LayerFrame> layerFrames;
-	layerFrames.reserve(mLayers.size());
+	layerFrames.reserve(mLayerInfos.size());
 
-	for (const auto &layer : mLayers)
-		layerFrames.push_back(layer->Render(this));
+	for (const auto &layerInfo : mLayerInfos)
+		layerFrames.push_back(layerInfo.Layer->Render(this));
 
 	/*
 	for (const auto &view : mViews)

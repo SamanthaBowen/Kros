@@ -3,6 +3,8 @@
 
 #include <unordered_map>
 
+#include <Unicorn/Utils/registry.hpp>
+
 #include "LayerFrame.hpp"
 #include "LayerViewImage.hpp"
 #include "View.hpp"
@@ -12,20 +14,33 @@ namespace Unicorn::Xr
 {
 	class Viewer;
 
+	namespace Widgets
+	{
+		class LayerPreview;
+	}
+
 	class Layer
 	{
-		friend class Viewer;
+		friend Xr::Viewer;
+		friend Xr::Widgets::LayerPreview;
 
 		protected:
+			Layer();
+
+			virtual void HandleViewerAdded(Viewer *viewer) {};
+			virtual void HandleViewerRemoved(Viewer *viewer) {};
 			virtual void HandleViewAdded(const View *view) {};
 			virtual void HandleViewRemoved(const View *view) {};
 
 			virtual LayerFrame Render(const Viewer *viewer) = 0;
 		private:
+			Utils::registry<Viewer *> mViewers;
 			std::unordered_map<Viewer *, boost::signals2::scoped_connection> mViewAddedConnections;
 
-			void HandleViewerAdded(Viewer *viewer);
-			void HandleViewerRemoved(Viewer *viewer);
+			Utils::registration<Viewer *> RegisterViewer(Viewer *viewer);
+
+			void OnViewerAdded(Viewer *viewer);
+			void OnViewerRemoved(Viewer *viewer);
 	};
 }
 

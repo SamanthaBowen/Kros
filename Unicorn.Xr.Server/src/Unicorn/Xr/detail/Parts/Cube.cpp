@@ -35,6 +35,12 @@ Cube::Cube(const vec<Length, 3> &size, bool hasFront) :
 	mProxy->SetScale(mSize / si::meters);
 }
 
+Cube::Cube(const Size &size, const Styling::Material &material) :
+	Cube(size)
+{
+	SetMaterial(material);
+}
+
 void Cube::SetSize(const vec<Length, 3> &size)
 {
 	mSize = size;

@@ -69,9 +69,9 @@ namespace Unicorn::Xr
 
 			virtual void HandleLayerAdded(const std::shared_ptr<Layer> &layer) {}
 		private:
-			struct ViewInfo;
+			struct LayerInfo;
 
-			std::vector<std::shared_ptr<Layer>> mLayers;
+			std::vector<LayerInfo> mLayerInfos;
 			std::vector<const View *> mViews;
 			std::map<Aux::Media::Video::StereoChannel, size_t> mViewIndexesByChannel;
 		protected:

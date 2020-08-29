@@ -14,17 +14,17 @@ namespace Unicorn::Xr
 			Compositor();
 			~Compositor();
 
-			void AddView(const View *view, Ogre::RenderTarget *renderTarget);
+			void SetViewRenderTarget(const View *view, Ogre::RenderTarget *renderTarget);
 
 			void Render(const std::vector<LayerFrame> &layerFrames);
 			void Render(std::vector<LayerFrame> &&layerFrames);
 		private:
 			struct ViewCompositor;
 
-			std::unordered_map<const View *, std::unique_ptr<ViewCompositor>> mViewCompositors;
-			std::unique_ptr<Ogre::SceneManager> mScene;
-			std::unique_ptr<Ogre::Rectangle2D> mRectangle;
+			Ogre::SceneManager *mScene;
 			Ogre::Camera *mCamera;
+			std::unordered_map<const View *, std::unique_ptr<ViewCompositor>> mViewCompositors;
+			std::unique_ptr<Ogre::Rectangle2D> mRectangle;
 	};
 }
 

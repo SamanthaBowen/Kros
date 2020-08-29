@@ -24,79 +24,82 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Layers;
 
-struct ViewImageInfo
-{
-	const View *View;
-	Ogre::Camera *Camera;
-	Video::PixelImageEncoding ImageEncoding;
-	vec<size_t, 2> TextureResolution;
-	shared_ptr<Ogre::GL3PlusTexture> Texture;
-	Ogre::RenderTarget *RenderTarget;
-	Ogre::Viewport *Viewport;
-
-	ViewImageInfo(const class View *view, Video::PixelImageEncoding imageEncoding, Ogre::Camera *camera) :
-		View(view),
-		Camera(camera),
-		ImageEncoding(imageEncoding),
-		TextureResolution({ 1920, 1080 }),
-		//TextureResolution({ 1, 1 }),
-		RenderTarget(nullptr),
-		Viewport(nullptr)
-	{
-		Update(view->GetRecommendedImageResolution());
-	}
-
-	void Update(vec<size_t, 2> imageResolution)
-	{
-		X(TextureResolution) = max<size_t>(X(TextureResolution), X(imageResolution));
-		Y(TextureResolution) = max<size_t>(Y(TextureResolution), Y(imageResolution));
-
-		const auto depth = View->GetImageArraySize();
-		const auto mipmapCount = View->GetImageMipmapCount();
-
-		if (!Texture or Texture->getWidth() < X(TextureResolution) or Texture->getHeight() < Y(TextureResolution))
-		{
-			// HACK: This should also be done in ~ViewImageInfo.
-			if (Texture)
-				Ogre::TextureManager::getSingleton().remove(Texture);
-
-			Texture = nullptr;
-
-			Texture =
-				checked_dynamic_pointer_cast<Ogre::GL3PlusTexture>
-				(
-					Ogre::TextureManager::getSingleton()
-						.createManual
-						(
-							"Texture_" + to_string(uintptr_t(this)) + "_" + to_string(0),
-							Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-							Ogre::TEX_TYPE_2D,
-							X(TextureResolution), Y(TextureResolution), depth, mipmapCount,
-							ToOgre(ImageEncoding),
-							Ogre::TU_RENDERTARGET
-						)
-				);
-
-			RenderTarget = Texture->getBuffer()->getRenderTarget();
-			RenderTarget->setAutoUpdated(false);
-			RenderTarget->removeAllViewports();
-
-			Viewport = RenderTarget->addViewport(Camera);
-			Viewport->setClearEveryFrame(true);
-			Viewport->setBackgroundColour(Ogre::ColourValue(0, 0, 0, 0));
-			Viewport->setOverlaysEnabled(false);
-		}
-		else
-			Viewport->clear();
-
-		// TODO: This does not result in Ogre giving the correct actual dimensions since it truncates instead of rounds.
-		Viewport->setDimensions(0, 0, double(X(imageResolution))/RenderTarget->getWidth(), double(Y(imageResolution))/RenderTarget->getHeight());
-		//Viewport->setDimensions(0, 0, 1.0, 1.0);
-	}
-};
-
 namespace
 {
+	struct ViewImageInfo
+	{
+		const View *View;
+		Ogre::Camera *Camera;
+		Video::PixelImageEncoding ImageEncoding;
+		vec<size_t, 2> TextureResolution;
+		shared_ptr<Ogre::GL3PlusTexture> Texture;
+		Ogre::RenderTarget *RenderTarget;
+		Ogre::Viewport *Viewport;
+
+		ViewImageInfo(const class View *view, Video::PixelImageEncoding imageEncoding, Ogre::Camera *camera) :
+			View(view),
+			Camera(camera),
+			ImageEncoding(imageEncoding),
+			TextureResolution({ 1920, 1080 }),
+			//TextureResolution({ 1, 1 }),
+			RenderTarget(nullptr),
+			Viewport(nullptr)
+		{
+			Update(view->GetRecommendedImageResolution());
+		}
+
+		void Update(vec<size_t, 2> imageResolution)
+		{
+			X(TextureResolution) = max<size_t>(X(TextureResolution), X(imageResolution));
+			Y(TextureResolution) = max<size_t>(Y(TextureResolution), Y(imageResolution));
+
+			const auto depth = View->GetImageArraySize();
+			const auto mipmapCount = View->GetImageMipmapCount();
+
+			if (!Texture or Texture->getWidth() < X(TextureResolution) or Texture->getHeight() < Y(TextureResolution))
+			{
+				// HACK: This should also be done in ~ViewImageInfo.
+				if (Texture)
+					Ogre::TextureManager::getSingleton().remove(Texture);
+
+				Texture = nullptr;
+
+				Texture =
+					checked_dynamic_pointer_cast<Ogre::GL3PlusTexture>
+					(
+						Ogre::TextureManager::getSingleton()
+							.createManual
+							(
+								"Texture_" + to_string(uintptr_t(this)) + "_" + to_string(0),
+								Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
+								Ogre::TEX_TYPE_2D,
+								X(TextureResolution), Y(TextureResolution), depth, mipmapCount,
+								ToOgre(ImageEncoding),
+								Ogre::TU_RENDERTARGET
+							)
+					);
+
+				RenderTarget = Texture->getBuffer()->getRenderTarget();
+				RenderTarget->setAutoUpdated(false);
+				RenderTarget->removeAllViewports();
+
+				if (Viewport)
+					delete Viewport;
+
+				Viewport = RenderTarget->addViewport(Camera);
+				Viewport->setClearEveryFrame(true);
+				Viewport->setBackgroundColour(Ogre::ColourValue(0, 0, 0, 0));
+				Viewport->setOverlaysEnabled(false);
+			}
+			else
+				Viewport->clear();
+
+			// TODO: This does not result in Ogre giving the correct actual dimensions since it truncates instead of rounds.
+			Viewport->setDimensions(0, 0, double(X(imageResolution))/RenderTarget->getWidth(), double(Y(imageResolution))/RenderTarget->getHeight());
+			//Viewport->setDimensions(0, 0, 1.0, 1.0);
+		}
+	};
+
 	constexpr Ogre::Real NearClipDistance = 1.0/1024;
 }
 
@@ -279,6 +282,9 @@ void UiLayer::HandleViewRemoved(const View *view)
 LayerFrame UiLayer::Render(const Viewer *viewer)
 {
 	LayerFrame frame(viewer->GetSpace());
+
+	for (const auto &layerPreview : mRoot->mLayerPreviews)
+		layerPreview->Prerender(viewer);
 
 	for (const auto view : viewer->GetViews())
 		frame.SetViewImage(view, Render(view));

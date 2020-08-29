@@ -5,6 +5,7 @@
 
 #include "Unicorn/Xr/Layer.hpp"
 #include "Unicorn/Xr/detail/Parts/Cube.hpp"
+#include "Unicorn/Xr/Styling/detail/OgreMaterial.hpp"
 #include "Widget.hpp"
 
 namespace Unicorn::Xr::Layers
@@ -20,20 +21,25 @@ namespace Unicorn::Xr::Widgets
 		friend Layers::UiLayer;
 
 		public:
-			LayerPreview();
+			LayerPreview(Aux::Media::Video::PixelImageEncoding imageEncoding = Aux::Media::Video::PixelImageEncoding::R8G8B8A8);
 			virtual ~LayerPreview();
 
 			std::shared_ptr<Layer> GetLayer() const;
 			void SetLayer(std::shared_ptr<Layer> layer);
 		private:
-			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
+			class ViewerInfo;
 
-			// TODO: Compositor
+			Aux::Media::Video::PixelImageEncoding mImageEncoding;
+			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
 			std::shared_ptr<Layer> mLayer;
 			Utils::registry<Viewer *> mViewers;
-			std::unordered_map<Viewer *, Utils::registration<Viewer *>> mLayerViewerRegistrations;
+			std::unordered_map<const Viewer *, ViewerInfo> mViewerInfos;
+			Styling::detail::OgreMaterial mPreviewMaterial;
+			Ogre::TextureUnitState *mPreviewTextureUnitState;
 
 			Utils::registration<Viewer *> RegisterViewer(Viewer *viewer);
+			void Prerender(std::nullptr_t np);
+			void Prerender(const Viewer *viewer);
 			void Prerender(const View *view);
 
 			virtual void HandleRootChanged(Root *oldRoot, Root *newRoot) override;

@@ -37,6 +37,8 @@ fragment_program LayerPreview_f_glsl glsl
 	
 	default_params
 	{
+		param_named_auto viewportWidth viewport_width
+		param_named_auto viewportHeight viewport_height
 		param_named tex0 int 0
 	}
 }

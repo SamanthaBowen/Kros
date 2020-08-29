@@ -58,6 +58,7 @@ struct Compositor::ViewCompositor
 	struct CompositorLayer;
 
 	const class View *View;
+	Ogre::Camera *Camera;
 	Ogre::RenderTarget *RenderTarget;
 	Ogre::Viewport *Viewport;
 	std::shared_ptr<Ogre::Material> Material;
@@ -65,13 +66,10 @@ struct Compositor::ViewCompositor
 
 	ViewCompositor(const class View *view, Ogre::Camera *camera, Ogre::RenderTarget *renderTarget) :
 		View(view),
-		RenderTarget(renderTarget)
+		Camera(camera),
+		Viewport(nullptr)
 	{
-		Viewport = RenderTarget->addViewport(camera);
-		Viewport->setClearEveryFrame(true);
-		Viewport->setBackgroundColour(Ogre::ColourValue::Black);
-		Viewport->setOverlaysEnabled(false);
-		Viewport->setAutoUpdated(false);
+		SetRenderTarget(renderTarget);
 
 		auto &materialManager = Ogre::MaterialManager::getSingleton();
 
@@ -79,6 +77,7 @@ struct Compositor::ViewCompositor
 		Material->getTechnique(0)->removeAllPasses();
 	}
 
+	void SetRenderTarget(Ogre::RenderTarget *renderTarget);
 	void Render(Ogre::Rectangle2D *rectangle, Ogre::Camera *camera, const std::vector<LayerFrame> &layerFrames);
 };
 
@@ -114,6 +113,19 @@ struct Compositor::ViewCompositor::CompositorLayer
 
 	void Update(const Space &frameSpace, const LayerViewImage &image);
 };
+
+void Compositor::ViewCompositor::SetRenderTarget(Ogre::RenderTarget *renderTarget)
+{
+	if (Viewport)
+		delete Viewport;
+
+	RenderTarget = renderTarget;
+	Viewport = RenderTarget->addViewport(Camera);
+	Viewport->setClearEveryFrame(true);
+	Viewport->setBackgroundColour(Ogre::ColourValue::Black);
+	Viewport->setOverlaysEnabled(false);
+	Viewport->setAutoUpdated(false);
+}
 
 void Compositor::ViewCompositor::Render(Ogre::Rectangle2D *rectangle, Ogre::Camera *camera, const vector<LayerFrame> &layerFrames)
 {
@@ -207,7 +219,7 @@ void Compositor::ViewCompositor::CompositorLayer::Update(const Space &frameSpace
 
 Compositor::Compositor()
 {
-	mScene = unique_ptr<Ogre::SceneManager>(XrUiSession::GetInstance().GetOgreRoot()->createSceneManager());
+	mScene = XrUiSession::GetInstance().GetOgreRoot()->createSceneManager();
 	mRectangle = make_unique<Ogre::Rectangle2D>(true);
 	mRectangle->setCorners(-1, 1, 1, -1);
 	mRectangle->setBoundingBox(Ogre::AxisAlignedBox::BOX_INFINITE);
@@ -221,11 +233,15 @@ Compositor::Compositor()
 
 Compositor::~Compositor()
 {
+	mRectangle.reset();
+	XrUiSession::GetInstance().GetOgreRoot()->destroySceneManager(mScene);
 }
 
-void Compositor::AddView(const View *view, Ogre::RenderTarget *renderTarget)
+void Compositor::SetViewRenderTarget(const View *view, Ogre::RenderTarget *renderTarget)
 {
-	if (!mViewCompositors.count(view))
+	if (mViewCompositors.count(view))
+		mViewCompositors.at(view)->SetRenderTarget(renderTarget);
+	else
 		mViewCompositors.emplace(view, make_unique<ViewCompositor>(view, mCamera, renderTarget));
 }
 

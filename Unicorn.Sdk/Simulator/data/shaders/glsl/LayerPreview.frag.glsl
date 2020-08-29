@@ -1,8 +1,8 @@
 #version 150
 
+uniform float viewportWidth;
+uniform float viewportHeight;
 uniform sampler2D tex0;
-
-in vec2 tex0uv;
 
 out vec4 color;
 
@@ -14,5 +14,5 @@ void main()
 	if (GetIsClipped())
 		discard;
 	
-	color = texture(tex0, tex0uv).rgba;
+	color = texture(tex0, vec2(gl_FragCoord.x / viewportWidth, gl_FragCoord.y / viewportHeight)).rgba;
 }

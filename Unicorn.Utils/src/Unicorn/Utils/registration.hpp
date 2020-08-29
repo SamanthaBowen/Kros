@@ -30,11 +30,21 @@ namespace Unicorn::Utils
 		friend class detail::registry_impl<Key>;
 
 		public:
+			constexpr registration() noexcept = default;
 			registration(const registration &other);
 			registration(registration &&other);
 			~registration();
+
+			registration &operator =(const registration &rhs);
+			registration &operator =(registration &&rhs);
+
+			void reset() noexcept;
 		private:
-			Key mKey;
+			/*
+				TODO: We could make registration slightly more efficient by
+				using aligned_storage and using !mRegistry.expired() to indicate if mKey is valid.
+			*/
+			std::optional<Key> mKey;
 
 			// TODO: weak_ptr like type to unique_ptr owned object?
 			std::weak_ptr<detail::registry_impl<Key>> mRegistry;
@@ -55,7 +65,7 @@ namespace Unicorn::Utils
 		mRegistry(other.mRegistry)
 	{
 		if (const auto registry = mRegistry.lock())
-			registry->increment(mKey);
+			registry->increment(*mKey);
 	}
 
 	template <typename Key>
@@ -63,6 +73,7 @@ namespace Unicorn::Utils
 		mKey(std::move(other.mKey)),
 		mRegistry(std::exchange(other.mRegistry, std::weak_ptr<detail::registry_impl<Key>>()))
 	{
+		other.mKey.reset();
 	}
 
 	template <typename Key>
@@ -76,7 +87,46 @@ namespace Unicorn::Utils
 	registration<Key>::~registration()
 	{
 		if (auto registry = mRegistry.lock())
-			registry->decrement(mKey);
+			registry->decrement(*mKey);
+	}
+
+	template <typename Key>
+	registration<Key> &registration<Key>::operator =(const registration &rhs)
+	{
+		if (auto registry = mRegistry.lock())
+			registry->decrement(*mKey);
+
+		mKey = rhs.mKey;
+		mRegistry = rhs.mRegistry;
+
+		if (const auto registry = mRegistry.lock())
+			registry->increment(*mKey);
+
+		return *this;
+	}
+
+	template <typename Key>
+	registration<Key> &registration<Key>::operator =(registration &&rhs)
+	{
+		if (auto registry = mRegistry.lock())
+			registry->decrement(*mKey);
+
+		mKey = std::move(rhs.mKey);
+		mRegistry = std::move(rhs.mRegistry);
+
+		rhs.mKey.reset();
+
+		return *this;
+	}
+
+	template <typename Key>
+	void registration<Key>::reset() noexcept
+	{
+		if (auto registry = mRegistry.lock())
+			registry->decrement(*mKey);
+
+		mKey.reset();
+		mRegistry.reset();
 	}
 }
 

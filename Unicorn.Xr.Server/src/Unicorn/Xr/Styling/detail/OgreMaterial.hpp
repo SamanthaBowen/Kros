@@ -25,10 +25,10 @@ namespace Unicorn::Xr::Styling::detail
 			virtual Material *clone() && override final;
 			
 			virtual size_t hash_code() const override final;
+
+			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const override;
 		private:
 			std::shared_ptr<Ogre::Material> mInternal;
-			
-			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const override;
 	};
 	
 	inline bool OgreMaterial::equals(const Material &rhs) const

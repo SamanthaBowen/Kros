@@ -56,7 +56,13 @@ namespace Unicorn::Xr
 			boost::units::quantity<boost::units::si::frequency> GetCurrentFramerate();
 			virtual boost::units::quantity<boost::units::si::frequency> GetAverageFramerate();
 
+			size_t GetLayersCount() const;
+			std::optional<size_t> GetLayerIndex(const Layer *layer) const;
+			std::optional<size_t> GetLayerIndex(const std::shared_ptr<Layer> &layer) const;
 			void AddLayer(std::shared_ptr<Layer> layer);
+			void AddLayer(std::shared_ptr<Layer> layer, size_t index);
+			void RemoveLayer(Layer *layer);
+			void RemoveLayer(const std::shared_ptr<Layer> &layer);
 		protected:
 			View *AddView(std::optional<Aux::Media::Video::StereoChannel> channel, Geometry::Space space);
 			std::vector<LayerFrame> Render();
@@ -66,14 +72,13 @@ namespace Unicorn::Xr
 				Widgets::Features::TextFeatureBase *target,
 				const boost::qvm::vec<Pose::Length, 3> &relativePosition
 			) = 0;
-
-			virtual void HandleLayerAdded(const std::shared_ptr<Layer> &layer) {}
 		private:
 			struct LayerInfo;
 
-			std::vector<LayerInfo> mLayerInfos;
 			std::vector<const View *> mViews;
-			std::map<Aux::Media::Video::StereoChannel, size_t> mViewIndexesByChannel;
+			std::unordered_map<Aux::Media::Video::StereoChannel, size_t> mViewIndexesByChannel;
+			std::vector<LayerInfo> mLayerInfos;
+			std::unordered_map<const Layer *, size_t> mLayerIndexesByLayer;
 		protected:
 			Ogre::SceneNode *mCameraNode;
 		private:
@@ -83,9 +88,19 @@ namespace Unicorn::Xr
 	};
 
 	template <typename Handler>
-	boost::signals2::connection Viewer::AddViewAddedHandler(Handler &&handler)
+	inline boost::signals2::connection Viewer::AddViewAddedHandler(Handler &&handler)
 	{
 		return mViewAdded.connect(std::forward<Handler>(handler));
+	}
+
+	inline std::optional<size_t> Viewer::GetLayerIndex(const std::shared_ptr<Layer> &layer) const
+	{
+		return GetLayerIndex(layer.get());
+	}
+
+	inline void Viewer::RemoveLayer(const std::shared_ptr<Layer> &layer)
+	{
+		return RemoveLayer(layer.get());
 	}
 }
 

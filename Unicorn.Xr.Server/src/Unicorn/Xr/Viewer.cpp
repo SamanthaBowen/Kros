@@ -87,19 +87,6 @@ const vector<const View *> &Viewer::GetViews() const
 	return mViews;
 }
 
-namespace
-{
-	constexpr Ogre::Real NearClipDistance = 1.0/1024;
-}
-
-void Viewer::AddLayer(shared_ptr<Layer> layer)
-{
-	const auto layerPtr = layer.get();
-	const auto layerInfo = mLayerInfos.emplace_back(move(layer), layerPtr->RegisterViewer(this));
-
-	HandleLayerAdded(layerInfo.Layer);
-}
-
 View *Viewer::AddView(optional<Video::StereoChannel> channel, Space space)
 {
 	size_t index = mViews.size();
@@ -113,6 +100,44 @@ View *Viewer::AddView(optional<Video::StereoChannel> channel, Space space)
 	mViewAdded(view);
 
 	return view;
+}
+
+size_t Viewer::GetLayersCount() const
+{
+	return mLayerInfos.size();
+}
+
+optional<size_t> Viewer::GetLayerIndex(const Layer *layer) const
+{
+	if (mLayerIndexesByLayer.count(layer))
+		return mLayerIndexesByLayer.at(layer);
+	else
+		return nullopt;
+}
+
+void Viewer::AddLayer(shared_ptr<Layer> layer)
+{
+	AddLayer(move(layer), mLayerInfos.size());
+}
+
+void Viewer::AddLayer(shared_ptr<Layer> layer, size_t index)
+{
+	const auto layerPtr = layer.get();
+	mLayerIndexesByLayer.emplace(layer.get(), index);
+	const auto layerInfo = mLayerInfos.emplace(mLayerInfos.begin() + index, move(layer), layerPtr->RegisterViewer(this));
+
+	//HandleLayerAdded(layerInfo.Layer);
+}
+
+void Viewer::RemoveLayer(Layer *layer)
+{
+	size_t index = mLayerIndexesByLayer.at(layer);
+
+	mLayerIndexesByLayer.erase(layer);
+	const auto layerSp = move(mLayerInfos[index].Layer);
+	mLayerInfos.erase(mLayerInfos.begin() + index);
+
+	// TODO: HandleLayerRemove(layerSp);
 }
 
 std::vector<LayerFrame> Viewer::Render()

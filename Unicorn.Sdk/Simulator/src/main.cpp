@@ -15,7 +15,6 @@
 
 #include <Unicorn/Xr/XrUiSession.hpp>
 #include <Unicorn/Xr/Layers/RlLayer.hpp>
-#include <Unicorn/Xr/Layers/SolidColorLayer.hpp>
 #include <Unicorn/Xr/Layers/UiLayer.hpp>
 #include <Unicorn/Xr/Reference/HumanScale.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
@@ -39,7 +38,6 @@ using namespace boost::units;
 namespace bp = boost::program_options;
 
 using namespace Unicorn::Utils::Text;
-
 using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Aux::Media::Nodes;
@@ -486,8 +484,6 @@ int main(int argc, char **argv)
 
 				if (rlCameraSet)
 					viewer->AddLayer(make_shared<RlLayer>(viewer->GetSpace(), move(*rlCameraSet).GetSource(), move(*rlCameraSet).GetOptics()));
-
-				viewer->AddLayer(make_shared<SolidColorLayer>(Colora(0, 0, 1, 0.5), Video::PixelImageEncoding::R8G8B8A8));
 
 				viewer->AddLayer(make_shared<UiLayer>(root, Video::PixelImageEncoding::R8G8B8A8));
 			}

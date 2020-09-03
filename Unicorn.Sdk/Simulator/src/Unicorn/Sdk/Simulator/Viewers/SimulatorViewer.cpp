@@ -157,6 +157,11 @@ SimulatorViewer::~SimulatorViewer()
 {
 }
 
+Space SimulatorViewer::GetStageSpace() const
+{
+	return GetRoot()->GetSpace();
+}
+
 Station *SimulatorViewer::GetStation()
 {
 	return nullptr;

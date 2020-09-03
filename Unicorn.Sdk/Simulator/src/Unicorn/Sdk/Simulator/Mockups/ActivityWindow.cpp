@@ -135,6 +135,11 @@ ActivityWindow::ActivityWindow(Station *station, unique_ptr<Activity> activity) 
 	SetActivity(move(activity));
 }
 
+Station *ActivityWindow::GetStation()
+{
+	return mStation;
+}
+
 bool ActivityWindow::GetIsHidden() const
 {
 	return mIsHidden;
@@ -197,7 +202,7 @@ void ActivityWindow::SetActionBarIsVisible(bool actionBarIsVisible)
 
 void ActivityWindow::SetActivityImpl(unique_ptr<Activity> activity)
 {
-	if (activity and activity->mWindow)
+	if (activity and activity->GetWindow())
 		throw logic_error("Activity already has a window.");
 
 	mTitleChangedConnection.disconnect();
@@ -212,7 +217,7 @@ void ActivityWindow::SetActivityImpl(unique_ptr<Activity> activity)
 
 	if (mActivity)
 	{
-		mActivity->mWindow = this;
+		mActivity->SetWindow(this);
 		mTitleChangedConnection = mActivity->AddTitleChangedHandler(bind(&ActivityWindow::SetTitle, this, _2));
 		SetTitle(mActivity->GetTitle());
 

@@ -13,6 +13,7 @@
 
 #include <Unicorn/Xr/Viewer.hpp>
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
+#include <Unicorn/Xr/Geometry/Space.hpp>
 
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/Station.hpp"
@@ -32,6 +33,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			SimulatorViewer(const Utils::Text::utf8 &name, Xr::Geolocation::Earth *earth);
 
 			virtual ~SimulatorViewer();
+
+			virtual Xr::Geometry::Space GetStageSpace() const;
 
 			virtual Frequency GetArPossibleFramerate() = 0;
 			virtual Frequency GetArActualFramerate() = 0;

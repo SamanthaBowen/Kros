@@ -28,11 +28,14 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			Station(Viewers::SimulatorViewer *viewer);
 			virtual ~Station();
 
+			Viewers::SimulatorViewer *GetViewer();
+
 			ActivityWindow *CreateActivityWindow();
 			ActivityWindow *CreateActivityWindow(ActivityIntent intent);
 
 			void SetKeyboardIsEnabled(bool isEnabled);
 		private:
+			Viewers::SimulatorViewer *mViewer;
 			std::unordered_map<ActivityWindow *, std::unique_ptr<ActivityWindow>> mActivityWindows;
 
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mActivityWindowsContainer;
@@ -54,5 +57,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			void HandleActivityWindowsContainerSizeChanged(const boost::qvm::vec<Xr::Geometry::Length, 3> &newSize);
 	};
 }
+
+#include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 
 #endif

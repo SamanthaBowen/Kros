@@ -28,6 +28,8 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			ActivityWindow(Station *station);
 			ActivityWindow(Station *station, std::unique_ptr<Activity> activity);
 
+			Station *GetStation();
+
 			bool GetIsHidden() const;
 			void SetIsHidden(bool isHidden);
 
@@ -117,5 +119,6 @@ namespace Unicorn::Sdk::Simulator::Mockups
 }
 
 #include "Activity.hpp"
+#include "Station.hpp"
 
 #endif

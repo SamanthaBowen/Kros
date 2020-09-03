@@ -61,10 +61,11 @@ namespace
 
 Station::Station(SimulatorViewer *viewer) :
 	Entity("Station"),
+	mViewer(viewer),
 	mActivityWindowsContainer(AddChildUnowned(make_unique<LinearContainer>("Activity Windows Container", DirectionSpec::Next))),
 	mMiscWidgetsContainer(AddChildUnowned(make_unique<FreeformContainer>("Misc Widgets Container"))),
 	mActivityManagementWindow(mMiscWidgetsContainer->AddWidgetUnowned(make_unique<ActivityManagementWindow>(this))),
-	mStatusWindow(mMiscWidgetsContainer->AddWidgetUnowned(make_unique<StatusWindow>(viewer))),
+	mStatusWindow(mMiscWidgetsContainer->AddWidgetUnowned(make_unique<StatusWindow>(mViewer))),
 	mKeyboard(make_shared<VirtualKeyboard>())
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
@@ -80,9 +81,9 @@ Station::Station(SimulatorViewer *viewer) :
 
 	mStatusWindow->SetPose({ 40*cm, 0*m, 30*cm }, roty_quat(-quarter_tau*(0.75)));
 
-	if (viewer)
+	if (mViewer)
 	{
-		viewer->AddTextInputMethod
+		mViewer->AddTextInputMethod
 		(
 			make_shared<BasicTextInputMethod>(mKeyboard, make_shared<TestKeyboardBehavior>())
 		);
@@ -95,6 +96,11 @@ Station::Station(SimulatorViewer *viewer) :
 
 Station::~Station()
 {
+}
+
+SimulatorViewer *Station::GetViewer()
+{
+	return mViewer;
 }
 
 ActivityWindow *Station::CreateActivityWindow()

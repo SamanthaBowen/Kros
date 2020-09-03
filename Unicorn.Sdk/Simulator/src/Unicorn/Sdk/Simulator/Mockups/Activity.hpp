@@ -69,6 +69,10 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			boost::signals2::signal<void (const ActivityIntent &oldIntent, const ActivityIntent &newIntent)> mIntentChanged;
 			boost::signals2::signal<void (Xr::Widgets::Widget *oldWidget, Xr::Widgets::Widget *newWidget)> mWidgetChanged;
 			boost::signals2::signal<void (Aux::Input::ActionSet actionSet)> mActionSetAdded;
+
+			void SetWindow(ActivityWindow *window);
+
+			virtual void HandleWindowChanged(ActivityWindow *oldWindow, ActivityWindow *newWindow) {}
 	};
 
 	template <typename Handler>

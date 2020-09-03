@@ -14,6 +14,8 @@ namespace Unicorn::Sdk::Simulator::Mockups::Activities
 			VrActivity(ActivityIntent intent);
 		private:
 			std::unique_ptr<Xr::Widgets::LayerPreview> mLayerPreview;
+
+			virtual void HandleWindowChanged(ActivityWindow *oldWindow, ActivityWindow *newWindow) override;
 	};
 }
 

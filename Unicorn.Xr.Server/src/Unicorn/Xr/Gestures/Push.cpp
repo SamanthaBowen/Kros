@@ -112,7 +112,7 @@ bool Push::Propagate(Entity *entity)
 				Unpropagate(child);
 		}
 
-		if (!foundTarget && entity->GetPushTargetable())
+		if (!foundTarget and entity->GetPushTargetable())
 		{
 			Target(entity);
 			foundTarget = true;

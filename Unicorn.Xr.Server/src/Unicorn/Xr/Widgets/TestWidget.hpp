@@ -13,15 +13,14 @@ namespace Unicorn::Xr::Widgets
 	{
 		public:
 			TestWidget();
-
-			virtual bool GetPointingTargetable() const override;
-			virtual bool GetGrabTargetable() const override;
 		protected:
 			virtual void HandleThemeChanged() override;
 		private:
 			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
 			bool mIsHighlighted;
 
+			virtual bool GetPointingTargetableImpl() const override;
+			virtual bool GetGrabTargetableImpl() const override;
 			virtual void HandlePointingStarted() override;
 			virtual void HandlePointingEnded() override;
 			virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;

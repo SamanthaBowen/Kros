@@ -23,6 +23,9 @@ Root::Root() :
 {
 	XrUiSession::GetInstance().GetOgreSceneManager()->getRootSceneNode()->addChild(mSceneNode);
 
+	// This call is necessary, otherwise, the cached EffectiveIsPresented, would remain false as if this were a root-less entity.
+	UpdateEffectiveIsPresented();
+
 	UpdateEffectiveStyle();
 
 	AddParentChangedHandler

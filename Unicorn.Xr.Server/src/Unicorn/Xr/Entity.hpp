@@ -150,6 +150,7 @@ namespace Unicorn::Xr
 			template <typename Func>
 			boost::signals2::connection AddDestroyedHandler(Func &&func) { return mDestroyed.connect(func); }
 
+			bool GetIsRoot() const;
 			Root *GetRoot();			//!< \return The Root this entity is a direct or indirect child of.
 
 			template <typename Handler>
@@ -228,10 +229,12 @@ namespace Unicorn::Xr
 			boost::qvm::mat<double, 4, 4> GetSelfToWorldTransformationMatrix() const;
 			boost::qvm::mat<double, 4, 4> GetWorldToSelfTransformationMatrix() const;
 
-			// TODO: Rename to Get/Set*IsVisible.
-			bool GetEffectiveVisible() const;
-			bool GetSpecifiedVisible() const;
-			void SetSpecifiedVisible(bool visible);
+			bool GetEffectiveIsPresented() const;
+			bool GetSpecifiedIsPresented() const;
+			void SetSpecifiedIsPresented(bool isPresented);
+
+			template <typename Handler>
+			boost::signals2::connection AddEffectiveIsPresentedChangedHandler(Handler &&handler) { return mIsPresentedEffectiveChanged.connect(std::forward<Handler>(handler)); }
 
 			virtual std::shared_ptr<Styling::Stylesheet> GetSpecifiedStylesheet() const;
 
@@ -242,10 +245,10 @@ namespace Unicorn::Xr
 			template <typename Func>
 			void RemoveGestureBoundingBoxChangedHandler(Func &&func) { mBoundingBoxGestureChanged.disconnect(func); }
 
-			virtual bool GetPointingTargetable() const;
-			virtual bool GetTouchTargetable() const;
-			virtual bool GetGrabTargetable() const;
-			virtual bool GetPushTargetable() const;
+			bool GetPointingTargetable() const;
+			bool GetTouchTargetable() const;
+			bool GetGrabTargetable() const;
+			bool GetPushTargetable() const;
 			
 			void SetIsDebugGestureBoxVisible(bool isDebugGestureBoxVisible);
 		protected:
@@ -340,6 +343,11 @@ namespace Unicorn::Xr
 
 			void SetGestureBoundingBox(const Geometry::Box &box);
 
+			virtual bool GetPointingTargetableImpl() const { return false; }
+			virtual bool GetTouchTargetableImpl() const { return false; }
+			virtual bool GetGrabTargetableImpl() const { return false; }
+			virtual bool GetPushTargetableImpl() const { return false; }
+
 			virtual Styling::Style GetEffectiveStyle() const;
 			
 			const detail::Theme *GetTheme() const;
@@ -360,8 +368,8 @@ namespace Unicorn::Xr
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
 			std::weak_ptr<boost::signals2::signal<void (const Pose &, const Pose &)>> mAbsolutePoseChanged;
 
-			boost::signals2::signal<void (bool, bool)> mVisibleSpecifiedChanged;
-			boost::signals2::signal<void (bool, bool)> mVisibleEffectiveChanged;
+			boost::signals2::signal<void (bool, bool)> mIsPresentedSpecifiedChanged;
+			boost::signals2::signal<void (bool, bool)> mIsPresentedEffectiveChanged;
 
 			boost::signals2::signal<void (bool, bool)> mIsClippedChanged;
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxGestureChanged;
@@ -387,8 +395,8 @@ namespace Unicorn::Xr
 			boost::signals2::scoped_connection mParentRootChangedConnection;
 			boost::signals2::scoped_connection mParentThemeChangedConnection;
 
-			bool mVisibleSpecified;
-			bool mVisibleGlobal;
+			bool mIsPresentedSpecified;
+			bool mIsPresentedEffective;
 			bool mIsClipped;
 			Geometry::Box mBoundingBoxGesture;
 			Geometry::Box mBoundingBoxClip;
@@ -406,15 +414,16 @@ namespace Unicorn::Xr
 			void AddChildImpl(Entity *child);
 			void AddChildImpl(std::shared_ptr<Entity> child);
 			void AddChildImpl(std::unique_ptr<Entity> &&child);
-			void UpdateVisibile();
 
 			void UpdateSpace();
-
+			void UpdateEffectiveIsPresented();
 			virtual void UpdateEffectiveStyle();
 
 			void OnRootChanged(Root *oldRoot, Root *newRoot);
 			virtual void HandleRootChanged(Root *oldRoot, Root *newRoot) {}
 			std::shared_ptr<boost::signals2::signal<void (const Pose &, const Pose &)>> GetAbsolutePoseChangedEvent();
+
+			virtual void HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented) {}
 
 			virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);
 			virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);

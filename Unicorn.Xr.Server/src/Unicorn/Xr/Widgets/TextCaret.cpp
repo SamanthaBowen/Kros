@@ -50,7 +50,7 @@ TextCaret::~TextCaret()
 	RemoveSelf();
 }
 
-bool TextCaret::GetGrabTargetable() const
+bool TextCaret::GetGrabTargetableImpl() const
 {
 	return true;
 }

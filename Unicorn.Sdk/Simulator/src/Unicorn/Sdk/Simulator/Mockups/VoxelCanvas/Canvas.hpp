@@ -30,8 +30,6 @@ namespace Unicorn::Sdk::Simulator::Mockups::VoxelCanvas
 			virtual ~Canvas();
 
 			size_t AddMaterial(Utils::poly_any<Xr::Styling::Material> material);
-
-			virtual bool GetGrabTargetable() const override;
 		private:
 			struct GrabInfo;
 
@@ -45,6 +43,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::VoxelCanvas
 			std::unordered_map<std::shared_ptr<Xr::Gestures::Grab>, GrabInfo> mGrabInfos;
 
 			virtual void HandleSizeChanged(const boost::qvm::vec<Xr::Geometry::Length, 3> &oldSize, const boost::qvm::vec<Xr::Geometry::Length, 3> &newSize) override;
+			virtual bool GetGrabTargetableImpl() const override;
 			virtual void HandleGrabStarted(const std::shared_ptr<Xr::Gestures::Grab> &grab) override;
 			virtual void HandleGrabEnded(const std::shared_ptr<Xr::Gestures::Grab> &grab) override;
 

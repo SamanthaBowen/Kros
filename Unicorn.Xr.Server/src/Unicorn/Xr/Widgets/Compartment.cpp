@@ -44,6 +44,8 @@ Compartment::Compartment(Container *container, Widget *inner) :
 {
 	SetAllowUserMovement(false);
 	
+	mInnerStyleEffectiveIsPresentedChangedConnection =
+		mInner->AddEffectiveIsPresentedChangedHandler(bind(&Compartment::HandleInnerEffectiveIsPresentedChanged, this, _1, _2));
 	mInnerStyleEffectiveChangedConnection = mInner->AddEffectiveStyleChangedHandler(bind(&Compartment::HandleInnerEffectiveStyleChanged, this, _1, _2));
 	mInnerPoseChangedConnection = mInner->AddPoseChangedHandler(bind(&Compartment::HandleInnerPoseChanged, this, _2));
 	mInnerSizeChangedConnection = mInner->AddSizeChangedHandler(bind(&Compartment::HandleInnerSizeChanged, this));
@@ -58,6 +60,7 @@ Compartment::Compartment(Container *container, Widget *inner) :
 	(
 		[this](const auto)
 		{
+			// TODO: This function call order seems like it could lose some size information.
 			UpdateSize();
 			UpdateSizeConstraints();
 		}
@@ -87,17 +90,17 @@ Compartment::~Compartment()
 {
 }
 
-bool Compartment::GetTouchTargetable() const
+bool Compartment::GetTouchTargetableImpl() const
 {
 	return true;
 }
 
-bool Compartment::GetGrabTargetable() const
+bool Compartment::GetGrabTargetableImpl() const
 {
 	return
-		mAllowUserMovement ||
-		X(mUserResizableDimensions) ||
-		Y(mUserResizableDimensions) ||
+		mAllowUserMovement or
+		X(mUserResizableDimensions) or
+		Y(mUserResizableDimensions) or
 		Z(mUserResizableDimensions);
 }
 
@@ -108,7 +111,7 @@ Widget *Compartment::GetInnerWidget() const
 
 void Compartment::SetFrameIsVisible(bool frameIsVisible)
 {
-	mFrame->SetSpecifiedVisible(frameIsVisible);
+	mFrame->SetSpecifiedIsPresented(frameIsVisible);
 	UpdateMarginAndPadding();
 }
 
@@ -149,6 +152,7 @@ vec<Length, 3> Compartment::GetSizeDelta() const
 
 void Compartment::HandleThemeChanged()
 {
+	// TODO: This function call order seems like it could lose some size information.
 	UpdateSize();
 	UpdateSizeConstraints();
 }
@@ -226,12 +230,18 @@ void Compartment::HandleEffectiveStyleChanged(const Style &oldStyle, const Style
 	UpdateMarginAndPadding();
 }
 
+void Compartment::HandleInnerEffectiveIsPresentedChanged(bool oldEffectiveIsPresented, bool newEffectiveIsPresented)
+{
+	UpdateBoxing();
+
+	// TODO: This function call order seems like it could lose some size information.
+	UpdateSize();
+	UpdateSizeConstraints();
+}
+
 void Compartment::HandleInnerEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
-	SetFrameIsVisible(newStyle.Boxing.FrameIsVisible);
-	UpdateMarginAndPadding();
-	
-	mFrame->SetSpecifiedStyle(StyleBlock { newStyle.Boxing });
+	UpdateBoxing();
 }
 
 void Compartment::HandleInnerPoseChanged(const Pose &newInnerPose)
@@ -498,12 +508,36 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 
 void Compartment::UpdateSize()
 {
-	SetSize(mInner->GetSize() + GetSizeDelta());
+	constexpr auto zeroLength = Length::from_value(0);
+
+	if (mInner->GetEffectiveIsPresented())
+		SetSize(mInner->GetSize() + GetSizeDelta());
+	else
+		SetSize(zeroLength, zeroLength, zeroLength);
 }
 
 void Compartment::UpdateSizeConstraints()
 {
-	SetSizeConstraints(mInner->GetSizeConstraints() + GetSizeDelta());
+	if (mInner->GetEffectiveIsPresented())
+		SetSizeConstraints(mInner->GetSizeConstraints() + GetSizeDelta());
+	else
+		SetSizeConstraints(SizeConstraints());
+}
+
+void Compartment::UpdateBoxing()
+{
+	if (mInner->GetEffectiveIsPresented())
+	{
+		const auto innerBoxingStyle = mInner->GetEffectiveStyle().Boxing;
+		SetFrameIsVisible(innerBoxingStyle.FrameIsVisible);
+		UpdateMarginAndPadding();
+		mFrame->SetSpecifiedStyle(StyleBlock { innerBoxingStyle });
+	}
+	else
+	{
+		SetFrameIsVisible(false);
+		UpdateMarginAndPadding();
+	}
 }
 
 void Compartment::UpdateMarginAndPadding()
@@ -522,14 +556,15 @@ void Compartment::UpdateMarginAndPadding()
 		mPaddingSizeDelta = boxingStyle.Padding.GetSizeDelta();
 		mSizeDelta = mPaddingSizeDelta + boxingStyle.Margin.GetSizeDelta();
 		
-		if (mFrame->GetSpecifiedVisible())
+		if (mFrame->GetSpecifiedIsPresented())
 			mSizeDelta += mFrame->GetSizeDelta();
 	}
 	
 	const auto pose = GetPose();
 	
 	mInner->SetPoseInternal(Pose(pose.Position + GetInnerPositionDelta(), pose.Orientation));
-	
+
+	// TODO: This function call order seems like it could lose some size information.
 	UpdateSize();
 	UpdateSizeConstraints();
 }

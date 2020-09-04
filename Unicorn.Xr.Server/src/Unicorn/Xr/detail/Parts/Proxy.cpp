@@ -54,7 +54,7 @@ void Proxy::InitializeOgre()
 			mOgreEntity->setMaterial(defaultMaterial);
 
 		mOgreInner->attachObject(mOgreEntity);
-		mOgreEntity->setVisible(GetEffectiveVisible());
+		mOgreEntity->setVisible(GetEffectiveIsPresented());
 	}
 }
 
@@ -97,7 +97,7 @@ void Proxy::SetMesh(const shared_ptr<Ogre::Mesh> &mesh)
 				mOgreEntity->setMaterial(defaultMaterial);
 
 			mOgreInner->attachObject(mOgreEntity);
-			mOgreEntity->setVisible(GetEffectiveVisible());
+			mOgreEntity->setVisible(GetEffectiveIsPresented());
 		}
 
 		UpdateClipBoxes();
@@ -140,4 +140,10 @@ locked_ptr<Ogre::SceneNode> Proxy::GetOgreInnerSceneNode()
 locked_ptr<Ogre::Entity> Proxy::GetOgreEntity()
 {
 	return locked_ptr(GetSceneNode(), mOgreEntity);
+}
+
+void Proxy::HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented)
+{
+	if (mOgreEntity)
+		mOgreEntity->setVisible(newIsPresented);
 }

@@ -73,7 +73,7 @@ void Face::UpdateModel()
 	switch (mMode)
 	{
 		case Mode::Invisible:
-			SetSpecifiedVisible(false);
+			SetSpecifiedIsPresented(false);
             //mPlane->SetIsDoubleSided(false);
 			SetSize(X(widghtAndHeight), Y(widghtAndHeight), zeroLength);
 			break;
@@ -81,19 +81,19 @@ void Face::UpdateModel()
             //mPlane->SetIsDoubleSided(true);
             SetSize(X(widghtAndHeight), Y(widghtAndHeight), thickness);
 			UpdateParts();
-			//mInner->SetSpecifiedVisible(true);
-			mInner->SetSpecifiedVisible(false);
-			mOuter->SetSpecifiedVisible(true);
-			SetSpecifiedVisible(true);
+			//mInner->SetSpecifiedIsPresented(true);
+			mInner->SetSpecifiedIsPresented(false);
+			mOuter->SetSpecifiedIsPresented(true);
+			SetSpecifiedIsPresented(true);
             break;
 		case Mode::Wisp:
             //mPlane->SetIsDoubleSided(false);
 			SetSize(X(widghtAndHeight), Y(widghtAndHeight), thickness);
 			UpdateParts();
-			//mInner->SetSpecifiedVisible(true);
-			mInner->SetSpecifiedVisible(false);
-			mOuter->SetSpecifiedVisible(false);
-			SetSpecifiedVisible(true);
+			//mInner->SetSpecifiedIsPresented(true);
+			mInner->SetSpecifiedIsPresented(false);
+			mOuter->SetSpecifiedIsPresented(false);
+			SetSpecifiedIsPresented(true);
 			break;
 	}
 

@@ -7,6 +7,7 @@
 
 using namespace std;
 using namespace Unicorn::Utils;
+using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Styling;
@@ -79,13 +80,12 @@ void BrushSelector::AddMaterialButton(size_t materialIndex)
 
 void BrushSelector::SetMaterial(size_t materialIndex)
 {
+	constexpr auto Clear = SolidColorMaterialSpec(Colora(0, 0, 0, 0));
+
 	mMaterialIndexSource->SetValue(materialIndex);
 
 	if (materialIndex == 0)
-		mMaterialDisplay->SetSpecifiedVisible(false);
+		mMaterialDisplay->SetSpecifiedStyle(StyleBlock { ModelStyleSpec { MaterialSpec::Unspecified, SolidColorMaterial(Clear) } });
 	else
-	{
 		mMaterialDisplay->SetSpecifiedStyle(StyleBlock { ModelStyleSpec { MaterialSpec::Unspecified, mMaterials[materialIndex - 1] } });
-		mMaterialDisplay->SetSpecifiedVisible(true);
-	}
 }

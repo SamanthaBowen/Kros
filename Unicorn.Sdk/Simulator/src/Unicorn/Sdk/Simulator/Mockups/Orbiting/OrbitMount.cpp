@@ -17,7 +17,7 @@ OrbitMount::OrbitMount(OrbitHandle *handle, vec<Length, 2> offset) :
 	mOffset(offset),
 	mInner(nullptr)
 {
-	SetSpecifiedVisible(false);
+	SetSpecifiedIsPresented(false);
 }
 
 OrbitMount::~OrbitMount()
@@ -34,7 +34,7 @@ void OrbitMount::HandleParentChanged(Entity *oldParent, Entity *newParent)
 	else
 	{
 		mHandlePoseInParentChangedConnection.disconnect();
-		SetSpecifiedVisible(false);
+		SetSpecifiedIsPresented(false);
 	}
 }
 
@@ -74,8 +74,8 @@ void OrbitMount::UpdatePose()
 			mountPose = Pose(mountPosition);
 
 		SetPose(handlePoseInParent->OffsetBy(mountPose));
-		SetSpecifiedVisible(true);
+		SetSpecifiedIsPresented(true);
 	}
 	else
-		SetSpecifiedVisible(false);
+		SetSpecifiedIsPresented(false);
 }

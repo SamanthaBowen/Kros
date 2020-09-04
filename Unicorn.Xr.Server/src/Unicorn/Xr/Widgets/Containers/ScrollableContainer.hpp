@@ -52,8 +52,6 @@ namespace Unicorn::Xr
 				ScrollableContainer(Utils::Text::utf8 name);
 				virtual ~ScrollableContainer() = default;
 
-				virtual bool GetGrabTargetable() const override;
-
 				Widget *GetWidget();
 
 				template <typename W>
@@ -179,6 +177,8 @@ namespace Unicorn::Xr
 
 				virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
+
+				virtual bool GetGrabTargetableImpl() const override;
 
 				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
 				virtual void HandleGrabEnded(const std::shared_ptr<Gestures::Grab> &grab) override;

@@ -204,7 +204,7 @@ ScrollableContainer::ScrollableContainer(utf8 name) :
 	UpdateScrollWindowAndScrollBars();
 }
 
-bool ScrollableContainer::GetGrabTargetable() const
+bool ScrollableContainer::GetGrabTargetableImpl() const
 {
 	// TODO: ScrollableContainer should only snatch grab if the grab started within the Scroll Window.
 	return true;

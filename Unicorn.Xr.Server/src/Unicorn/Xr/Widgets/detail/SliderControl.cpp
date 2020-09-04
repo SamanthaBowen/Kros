@@ -35,7 +35,7 @@ SliderControl::SliderControl(shared_ptr<Source<pair<double, double>>> boundsSour
 {
 }
 
-bool SliderControl::GetGrabTargetable() const
+bool SliderControl::GetGrabTargetableImpl() const
 {
 	return mIsEnabled;
 }

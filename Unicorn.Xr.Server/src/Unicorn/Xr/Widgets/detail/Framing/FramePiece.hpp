@@ -21,9 +21,6 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 			virtual Mode GetMode() const = 0;
 			virtual void SetMode(Mode mode) = 0;
 
-			virtual bool GetTouchTargetable() const override;
-			virtual bool GetGrabTargetable() const override;
-
 			template <typename Func>
 			boost::signals2::connection AddIsBeingTouchedChangedHandler(Func &&func) { return mIsTouchedChanged.connect(func); }
 
@@ -36,6 +33,9 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 		private:
 			boost::signals2::signal<void(bool oldIsTouched, bool newIsTouched)> mIsTouchedChanged;
 			boost::signals2::signal<void(std::shared_ptr<Gestures::Grab>, bool grabbed)> mGrabChanged;
+
+			virtual bool GetTouchTargetableImpl() const override;
+			virtual bool GetGrabTargetableImpl() const override;
 	};
 }
 

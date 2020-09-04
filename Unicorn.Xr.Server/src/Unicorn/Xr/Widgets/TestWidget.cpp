@@ -34,12 +34,12 @@ void TestWidget::HandleThemeChanged()
 		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Regular));
 }
 
-bool TestWidget::GetPointingTargetable() const
+bool TestWidget::GetPointingTargetableImpl() const
 {
 	return true;
 }
 
-bool TestWidget::GetGrabTargetable() const
+bool TestWidget::GetGrabTargetableImpl() const
 {
 	return false;
 }

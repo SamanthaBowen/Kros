@@ -67,9 +67,9 @@ Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
 	mHandle->SnapToTrack(mTrackWorldXz);
 	mHandle->SnapToTrack(mTrackViewerYz);
 	
-	mTrackWorldXz->SetSpecifiedVisible(false);
-	mTrackViewerXz->SetSpecifiedVisible(false);
-	mTrackViewerYz->SetSpecifiedVisible(false);
+	mTrackWorldXz->SetSpecifiedIsPresented(false);
+	mTrackViewerXz->SetSpecifiedIsPresented(false);
+	mTrackViewerYz->SetSpecifiedIsPresented(false);
 
 	mMount->UpdatePose();
 }
@@ -113,9 +113,9 @@ void Orbit::AddHandleGrab()
 {
 	if (++mHandleGrabCount > 0)
 	{
-		mTrackWorldXz->SetSpecifiedVisible(true);
-		mTrackViewerXz->SetSpecifiedVisible(true);
-		mTrackViewerYz->SetSpecifiedVisible(true);
+		mTrackWorldXz->SetSpecifiedIsPresented(true);
+		mTrackViewerXz->SetSpecifiedIsPresented(true);
+		mTrackViewerYz->SetSpecifiedIsPresented(true);
 	}
 }
 
@@ -123,8 +123,8 @@ void Orbit::RemoveHandleGrab()
 {
 	if (--mHandleGrabCount <= 0)
 	{
-		mTrackWorldXz->SetSpecifiedVisible(false);
-		mTrackViewerXz->SetSpecifiedVisible(false);
-		mTrackViewerYz->SetSpecifiedVisible(false);
+		mTrackWorldXz->SetSpecifiedIsPresented(false);
+		mTrackViewerXz->SetSpecifiedIsPresented(false);
+		mTrackViewerYz->SetSpecifiedIsPresented(false);
 	}
 }

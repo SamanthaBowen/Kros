@@ -243,7 +243,7 @@ void OrbitHandle::SnapToTrack(OrbitTrack *track)
 	}
 }
 
-bool OrbitHandle::GetGrabTargetable() const
+bool OrbitHandle::GetGrabTargetableImpl() const
 {
 	return true;
 }

@@ -74,11 +74,11 @@ void Popup::UpdatePose()
 			Z(offset) = (Z(size) - Z(buttonSize))/2 + travel;
 
 			SetPose(buttonRelativePose->OffsetBy(Pose(offset)));
-			SetSpecifiedVisible(true);
+			SetSpecifiedIsPresented(true);
 		}
 		else
-			SetSpecifiedVisible(false); // TODO: We need to not just make it invisible, we need to disable it.
+			SetSpecifiedIsPresented(false);
 	}
 	else
-		SetSpecifiedVisible(false);
+		SetSpecifiedIsPresented(false);
 }

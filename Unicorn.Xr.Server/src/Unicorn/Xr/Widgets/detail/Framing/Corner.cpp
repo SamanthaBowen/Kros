@@ -56,7 +56,7 @@ void Corner::UpdateModel()
 	switch (mMode)
 	{
 		case Mode::Invisible:
-			SetSpecifiedVisible(false);
+			SetSpecifiedIsPresented(false);
 			SetSize(zeroLength, zeroLength, zeroLength);
 			break;
 		case Mode::Solid:
@@ -67,7 +67,7 @@ void Corner::UpdateModel()
 			
 			SetSize(width, width, width);
 			UpdateParts();
-			SetSpecifiedVisible(true);
+			SetSpecifiedIsPresented(true);
 		}
 			break;
 		case Mode::Wisp:
@@ -78,7 +78,7 @@ void Corner::UpdateModel()
 			
 			SetSize(width, width, width);
 			UpdateParts();
-			SetSpecifiedVisible(true);
+			SetSpecifiedIsPresented(true);
 		}
 			break;
 	}

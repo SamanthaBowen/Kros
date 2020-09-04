@@ -32,7 +32,7 @@ namespace Unicorn::Xr
 				boost::signals2::signal<void ()> mUpdated;
 
 				Gesture(Viewer *viewer);
-				virtual ~Gesture() = default;
+				virtual ~Gesture();
 
 				void Target(Entity *entity);
 				void Untarget(Entity *entity);
@@ -41,11 +41,13 @@ namespace Unicorn::Xr
 				template <typename Func>
 				boost::signals2::connection AddUpdatedHandler(Func &&func) { return mUpdated.connect(func); }
 			private:
+				struct TargetInfo;
+
 				Viewer *mViewer;
 				bool mIsMade;
 				boost::signals2::signal<void ()> mUnmade;
 				std::unordered_set<Entity*> mTargets;
-				std::unordered_map<Entity*, boost::signals2::scoped_connection> mTargetsDestroyedConnections;
+				std::unordered_map<Entity*, TargetInfo> mTargetInfos;
 
 				virtual void InjectInto(Root *root) = 0;
 		};

@@ -131,11 +131,11 @@ void RulerEdge::Update()
 		}
 
 		SetPosition((p1->Position + p0->Position)/2);
-		SetSpecifiedVisible(true);
+		SetSpecifiedIsPresented(true);
 
 		mEnd0->SetOrientation(p0->Orientation * GetOrientation());
 		mEnd1->SetOrientation(p1->Orientation * GetOrientation());
 	}
 	else
-		SetSpecifiedVisible(false);
+		SetSpecifiedIsPresented(false);
 }

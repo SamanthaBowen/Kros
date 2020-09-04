@@ -345,7 +345,7 @@ void OpenvrRenderModel::Update()
 		);
 
 		if (mIsAutoVisibility)
-			SetSpecifiedVisible(componentState.uProperties & vr::EVRComponentProperty::VRComponentProperty_IsVisible);
+			SetSpecifiedIsPresented(componentState.uProperties & vr::EVRComponentProperty::VRComponentProperty_IsVisible);
 
 		const mat<double, 3, 4> localMatrix = ToBoostQvm(componentState.mTrackingToComponentLocal) * convert_to<mat<double, 4, 4>>(roty_quat<double>(pi));
 		SetPose(ToXrPose(localMatrix));

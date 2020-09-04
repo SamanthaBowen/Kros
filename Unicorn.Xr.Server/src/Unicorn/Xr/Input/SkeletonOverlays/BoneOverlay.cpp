@@ -58,10 +58,10 @@ void BoneOverlay::HandleMidpointSpaceRelationChanged
 	if (const auto newPose = newRelation.GetPose())
 	{
 		SetPose(*newPose);
-		SetSpecifiedVisible(true);
+		SetSpecifiedIsPresented(true);
 	}
 	else
-		SetSpecifiedVisible(false);
+		SetSpecifiedIsPresented(false);
 }
 
 void BoneOverlay::SetLength(Length length)

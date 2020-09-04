@@ -291,10 +291,10 @@ void PictureView::UpdateRasterization()
 		mOgreTus->setTexture(mOgreTexture);
 
 		mCanvas->SetMaterial(mOgreMaterial);
-		mCanvas->SetSpecifiedVisible(true);
+		mCanvas->SetSpecifiedIsPresented(true);
 	}
 	else
-		mCanvas->SetSpecifiedVisible(false);
+		mCanvas->SetSpecifiedIsPresented(false);
 }
 
 namespace

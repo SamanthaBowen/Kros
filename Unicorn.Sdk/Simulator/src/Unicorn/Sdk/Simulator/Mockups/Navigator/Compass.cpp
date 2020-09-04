@@ -90,12 +90,12 @@ void Compass::HandleEarthMoved(const optional<Pose> &newPose)
 		if (mAffixedEntity)
 		{
 			mAffixedEntity->SetOrientation(rotz_quat(angle));
-			mAffixedEntity->SetSpecifiedVisible(true);
+			mAffixedEntity->SetSpecifiedIsPresented(true);
 		}
 	}
 	else
 	{
 		if (mAffixedEntity)
-			mAffixedEntity->SetSpecifiedVisible(false);
+			mAffixedEntity->SetSpecifiedIsPresented(false);
 	}
 }

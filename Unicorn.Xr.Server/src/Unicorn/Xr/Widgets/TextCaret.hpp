@@ -62,8 +62,6 @@ namespace Unicorn::Xr
 				
 				virtual ~TextCaret();
 
-				virtual bool GetGrabTargetable() const override;
-
 				Viewer *GetViewer() const;
 				Utils::Text::any_text_iterator GetTextPosition() const;
 
@@ -119,6 +117,8 @@ namespace Unicorn::Xr
 
 				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
+
+				virtual bool GetGrabTargetableImpl() const override;
 
 				void AttachGrab(const std::shared_ptr<Gestures::Grab> &grab);
 				void OnTextPositionChanged();

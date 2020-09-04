@@ -94,7 +94,7 @@ size_t Canvas::AddMaterial(poly_any<Material> material)
 	return index + 1;
 }
 
-bool Canvas::GetGrabTargetable() const
+bool Canvas::GetGrabTargetableImpl() const
 {
 	return true;
 }

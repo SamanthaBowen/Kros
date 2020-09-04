@@ -23,134 +23,24 @@ namespace Unicorn::Xr::Widgets
 		class TextFeature :
 			public Feature<Text>, public TextFeatureBase
 		{
-			private:
-				bool mSuggestsCaret;
-				bool mTextChangeWarrented;
 			public:
 				template <typename Source>
 				TextFeature(const Utils::Text::utf8 &name, Source &&source);
 
-				virtual bool GetTouchTargetable() const override;
-
-				virtual Utils::Text::any_text_iterator GetBeginTextPosition() override
-				{
-					return detail::SourceTextIterator<Text>::begin(Feature<Text>::GetWrapperSource());
-				}
-
-				virtual Utils::Text::any_text_iterator GetEndTextPosition() override
-				{
-					// TODO: text_iterator should have a offset(segment_type::Document, +-1).
-
-					return detail::SourceTextIterator<Text>::end(Feature<Text>::GetWrapperSource());
-				}
+				virtual Utils::Text::any_text_iterator GetBeginTextPosition() override;
+				virtual Utils::Text::any_text_iterator GetEndTextPosition() override;
 
 				bool GetSuggestsCaret() const;
 				void SetSuggestsCaret(bool suggestsCaret);
 
-				virtual Utils::Text::any_text Substring(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) const override
-				{
-					// HACK: If this works, it's only because substr isn't picky about which string the iterator points to.
-					//       As long as the strings are the same value.
-
-					return
-						Feature<Text>::GetValue().substr
-						(
-							typename Text::text_iterator(begin.any_cast<detail::SourceTextIterator<Text>>()),
-							typename Text::text_iterator(end.any_cast<detail::SourceTextIterator<Text>>())
-						);
-				}
-
-				virtual void Insert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) override final
-				{
-					if (IsWritable())
-					{
-						Text value = Feature<Text>::GetValue();
-						Text textToInsert = text;
-
-						// HACK: If this works, it's only because insert isn't picky about which string the iterator points to.
-						//       As long as the strings are the same value.
-
-						value.insert(typename Text::text_iterator(itr.any_cast<detail::SourceTextIterator<Text>>()), textToInsert);
-
-						if (!Utils::Text::is_mutable_text_v<const Text>)
-						{
-							mTextChangeWarrented = true;
-							Feature<Text>::SetValue(value);
-						}
-
-						for (auto &&caret : mCarets)
-						{
-							if (itr <= caret->GetTextPosition())
-								caret->Offset(Utils::Text::segment_type::CodeUnit, textToInsert.length(Utils::Text::segment_type::CodeUnit));
-						}
-
-						HandleInsert(itr, text);
-					}
-				}
-
-				virtual void Delete(Utils::Text::any_text_iterator begin, Utils::Text::any_text_iterator end) override final
-				{
-					if (IsWritable())
-					{
-						Text value = Feature<Text>::GetValue();
-
-						// HACK: If this works, it's only because erase isn't picky about which string the iterator points to.
-						//       As long as the strings are the same value.
-
-						for (auto &&caret : mCarets)
-						{
-							auto caretTextPosition = caret->GetTextPosition();
-
-							if (end <= caretTextPosition)
-								caret->Offset(Utils::Text::segment_type::CodeUnit, begin.get_codeunit_index() - end.get_codeunit_index());
-							else if (begin <= caretTextPosition)
-								caret->MoveTo(begin);
-						}
-
-						value.erase
-						(
-							typename Text::text_iterator(begin.any_cast<detail::SourceTextIterator<Text>>()),
-							typename Text::text_iterator(end.any_cast<detail::SourceTextIterator<Text>>())
-						);
-
-						if (!Utils::Text::is_mutable_text_v<const Text>)
-						{
-							mTextChangeWarrented = true;
-							Feature<Text>::SetValue(value);
-						}
-
-						HandleDelete(begin, end);
-
-						// TODO: Move to appropriate implementations of HandleDelete?
-						UpdateCarets();
-					}
-				}
+				virtual Utils::Text::any_text Substring(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) const override;
+				virtual void Insert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) override final;
+				virtual void Delete(Utils::Text::any_text_iterator begin, Utils::Text::any_text_iterator end) override final;
 			protected:
-				virtual bool IsWritable() const
-				{
-					return
-						Utils::Text::is_mutable_text_v<const Text> ||
-						Feature<Text>::GetSource()->CanSetValue();
-				}
+				virtual bool IsWritable() const;
 
 				virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override;
-
-				virtual void HandleValueChanged(const std::optional<Text> &oldValue, const std::optional<Text> &newValue) override
-				{
-					if (mTextChangeWarrented)
-						mTextChangeWarrented = false;
-					else
-					{
-						for (auto &&caret : mCarets)
-							caret->mTextPosition.template any_cast<detail::SourceTextIterator<Text>>().Recache();
-
-						FixCaretsFromValueChange
-						(
-							oldValue ? oldValue->length(Utils::Text::segment_type::CodeUnit) : std::string::npos,
-							newValue ? newValue->length(Utils::Text::segment_type::CodeUnit) : 0
-						);
-					}
-				}
+				virtual void HandleValueChanged(const std::optional<Text> &oldValue, const std::optional<Text> &newValue) override;
 
 				virtual void HandleInsert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text) {}
 				virtual void HandleDelete(const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end) {}
@@ -169,7 +59,11 @@ namespace Unicorn::Xr::Widgets
 					);
 				};
 
+				bool mSuggestsCaret;
+				bool mTextChangeWarrented;
 				std::unordered_map<std::shared_ptr<Gestures::Touch>, TouchInfo> mCaretsByTouch;
+
+				virtual bool GetTouchTargetableImpl() const override;
 
 				virtual void AddCaret(TextCaret *caret) override;
 				virtual void RemoveCaret(TextCaret *caret) override;
@@ -188,11 +82,25 @@ namespace Unicorn::Xr::Widgets
 			mTextChangeWarrented(false)
 		{
 		}
-		
+
 		template <typename Text>
-		inline bool TextFeature<Text>::GetTouchTargetable() const
+		inline bool TextFeature<Text>::GetTouchTargetableImpl() const
 		{
 			return true;
+		}
+
+		template <typename Text>
+		inline Utils::Text::any_text_iterator TextFeature<Text>::GetBeginTextPosition()
+		{
+			return detail::SourceTextIterator<Text>::begin(Feature<Text>::GetWrapperSource());
+		}
+
+		template <typename Text>
+		inline Utils::Text::any_text_iterator TextFeature<Text>::GetEndTextPosition()
+		{
+			// TODO: text_iterator should have a offset(segment_type::Document, +-1).
+
+			return detail::SourceTextIterator<Text>::end(Feature<Text>::GetWrapperSource());
 		}
 
 		template <typename Text>
@@ -205,6 +113,99 @@ namespace Unicorn::Xr::Widgets
 		inline void TextFeature<Text>::SetSuggestsCaret(bool suggestsCaret)
 		{
 			mSuggestsCaret = suggestsCaret;
+		}
+
+		template <typename Text>
+		inline Utils::Text::any_text TextFeature<Text>::Substring
+		(
+			const Utils::Text::any_text_iterator &begin, const Utils::Text::any_text_iterator &end
+		) const
+		{
+			// HACK: If this works, it's only because substr isn't picky about which string the iterator points to.
+			//       As long as the strings are the same value.
+
+			return
+				Feature<Text>::GetValue().substr
+				(
+					typename Text::text_iterator(begin.any_cast<detail::SourceTextIterator<Text>>()),
+					typename Text::text_iterator(end.any_cast<detail::SourceTextIterator<Text>>())
+				);
+		}
+
+		template <typename Text>
+		inline void TextFeature<Text>::Insert(const Utils::Text::any_text_iterator &itr, const Utils::Text::any_text &text)
+		{
+			if (IsWritable())
+			{
+				Text value = Feature<Text>::GetValue();
+				Text textToInsert = text;
+
+				// HACK: If this works, it's only because insert isn't picky about which string the iterator points to.
+				//       As long as the strings are the same value.
+
+				value.insert(typename Text::text_iterator(itr.any_cast<detail::SourceTextIterator<Text>>()), textToInsert);
+
+				if (!Utils::Text::is_mutable_text_v<const Text>)
+				{
+					mTextChangeWarrented = true;
+					Feature<Text>::SetValue(value);
+				}
+
+				for (auto &&caret : mCarets)
+				{
+					if (itr <= caret->GetTextPosition())
+						caret->Offset(Utils::Text::segment_type::CodeUnit, textToInsert.length(Utils::Text::segment_type::CodeUnit));
+				}
+
+				HandleInsert(itr, text);
+			}
+		}
+
+		template <typename Text>
+		inline void TextFeature<Text>::Delete(Utils::Text::any_text_iterator begin, Utils::Text::any_text_iterator end)
+		{
+			if (IsWritable())
+			{
+				Text value = Feature<Text>::GetValue();
+
+				// HACK: If this works, it's only because erase isn't picky about which string the iterator points to.
+				//       As long as the strings are the same value.
+
+				for (auto &&caret : mCarets)
+				{
+					auto caretTextPosition = caret->GetTextPosition();
+
+					if (end <= caretTextPosition)
+						caret->Offset(Utils::Text::segment_type::CodeUnit, begin.get_codeunit_index() - end.get_codeunit_index());
+					else if (begin <= caretTextPosition)
+						caret->MoveTo(begin);
+				}
+
+				value.erase
+				(
+					typename Text::text_iterator(begin.any_cast<detail::SourceTextIterator<Text>>()),
+					typename Text::text_iterator(end.any_cast<detail::SourceTextIterator<Text>>())
+				);
+
+				if (!Utils::Text::is_mutable_text_v<const Text>)
+				{
+					mTextChangeWarrented = true;
+					Feature<Text>::SetValue(value);
+				}
+
+				HandleDelete(begin, end);
+
+				// TODO: Move to appropriate implementations of HandleDelete?
+				UpdateCarets();
+			}
+		}
+
+		template <typename Text>
+		inline bool TextFeature<Text>::IsWritable() const
+		{
+			return
+				Utils::Text::is_mutable_text_v<const Text> ||
+				Feature<Text>::GetSource()->CanSetValue();
 		}
 
 		template <typename Text>
@@ -336,6 +337,24 @@ namespace Unicorn::Xr::Widgets
 			mCaretsByTouch.erase(touch);
 		}
 		*/
+
+		template <typename Text>
+		inline void TextFeature<Text>::HandleValueChanged(const std::optional<Text> &oldValue, const std::optional<Text> &newValue)
+		{
+			if (mTextChangeWarrented)
+				mTextChangeWarrented = false;
+			else
+			{
+				for (auto &&caret : mCarets)
+					caret->mTextPosition.template any_cast<detail::SourceTextIterator<Text>>().Recache();
+
+				FixCaretsFromValueChange
+				(
+					oldValue ? oldValue->length(Utils::Text::segment_type::CodeUnit) : std::string::npos,
+					newValue ? newValue->length(Utils::Text::segment_type::CodeUnit) : 0
+				);
+			}
+		}
 	}
 }
 

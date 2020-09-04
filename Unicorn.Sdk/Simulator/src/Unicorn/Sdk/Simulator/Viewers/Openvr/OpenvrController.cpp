@@ -179,7 +179,7 @@ OpenvrController::OpenvrController(OpenvrViewer *viewer, uint32_t index) :
 		auto statusRenderModel = renderModels.at("status");
 
 		statusRenderModel->SetIsAutoVisibility(false);
-		statusRenderModel->SetSpecifiedVisible(true);
+		statusRenderModel->SetSpecifiedIsPresented(true);
 		mStatusLabel = statusRenderModel->AddChildUnowned(make_unique<Label>("Status Label", "N 00%"));
 		mStatusLabel->SetPosition(0*m, 0*m, 0.01*m);
 		mStatusLabel->SetOrientation(rotz_quat(2 * quarter_tau));

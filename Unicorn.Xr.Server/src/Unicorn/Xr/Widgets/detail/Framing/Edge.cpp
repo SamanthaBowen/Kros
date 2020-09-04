@@ -69,7 +69,7 @@ void Edge::UpdateModel()
 	switch (mMode)
 	{
 		case Mode::Invisible:
-			SetSpecifiedVisible(false);
+			SetSpecifiedIsPresented(false);
 			SetSize(length, zeroLength, zeroLength);
 			break;
 		case Mode::Solid:
@@ -80,7 +80,7 @@ void Edge::UpdateModel()
 			
 			SetSize(length, thickness, thickness);
 			UpdateParts();
-			SetSpecifiedVisible(true);
+			SetSpecifiedIsPresented(true);
 		}
 			break;
 		case Mode::Wisp:
@@ -91,7 +91,7 @@ void Edge::UpdateModel()
 			
 			SetSize(length, thickness, thickness);
 			UpdateParts();
-			SetSpecifiedVisible(true);
+			SetSpecifiedIsPresented(true);
 		}
 			break;
 	}

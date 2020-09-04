@@ -19,9 +19,6 @@ Light::Light(utf8 name) :
 	mIsLightAttached(false)
 {
 	InitializeOgre();
-	
-	mParentChangedConnection = AddParentChangedHandler(bind(&Light::UpdateAttachment, this));
-	mVisibleEffectiveChangedConnection = mVisibleEffectiveChanged.connect(bind(&Light::UpdateAttachment, this));
 }
 
 void Light::InitializeOgre()
@@ -37,11 +34,11 @@ void Light::InitializeOgre()
 	mLight->setSpecularColour(1.0, 1.0, 1.0);
 }
 
-void Light::UpdateAttachment()
+void Light::HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented)
 {
 	const auto sceneNode = GetSceneNode();
 	
-	if ((GetRoot() != nullptr) and GetEffectiveVisible())
+	if (newIsPresented)
 	{
 		if (!mIsLightAttached)
 		{

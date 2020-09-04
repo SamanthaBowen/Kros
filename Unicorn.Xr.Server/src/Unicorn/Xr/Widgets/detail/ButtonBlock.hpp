@@ -23,9 +23,6 @@ namespace Unicorn::Xr
 			public:
 				ButtonBlock();
 
-				virtual bool GetGrabTargetable() const override;
-				virtual bool GetPushTargetable() const override;
-
 				Geometry::Length GetMinZ() const;
 				void SetMinZ(Geometry::Length minZ);
 
@@ -68,6 +65,9 @@ namespace Unicorn::Xr
 
 				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 				void UpdateParts();
+
+				virtual bool GetGrabTargetableImpl() const override;
+				virtual bool GetPushTargetableImpl() const override;
 
 				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
 				virtual void HandleGrabEnded(const std::shared_ptr<Gestures::Grab> &grab) override;

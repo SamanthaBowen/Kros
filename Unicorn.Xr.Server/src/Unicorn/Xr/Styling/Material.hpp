@@ -40,9 +40,11 @@ namespace Unicorn::Xr::Styling
 		
 		public:
 			virtual ~Material() = default;
-
+		protected:
+			constexpr Material() = default;
 		// TODO: Make GetOgreMaterial private?
 		//private:
+		public:
 			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const = 0;
 	};
 }

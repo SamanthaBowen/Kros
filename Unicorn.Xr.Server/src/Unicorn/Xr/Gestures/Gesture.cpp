@@ -3,13 +3,29 @@
 #include "Unicorn/Xr/Entity.hpp"
 
 using namespace std;
-
+using namespace boost::signals2;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Gestures;
+
+struct Gesture::TargetInfo
+{
+	scoped_connection EffectiveIsPresentedChangedConnection;
+	scoped_connection DestroyedConnection;
+
+	TargetInfo(scoped_connection effectiveIsPresentedChangedConnection, scoped_connection destroyedConnection) :
+		EffectiveIsPresentedChangedConnection(move(effectiveIsPresentedChangedConnection)),
+		DestroyedConnection(move(destroyedConnection))
+	{
+	}
+};
 
 Gesture::Gesture(Viewer *viewer) :
 	mViewer(viewer),
 	mIsMade(true)
+{
+}
+
+Gesture::~Gesture()
 {
 }
 
@@ -28,18 +44,31 @@ void Gesture::Target(Entity *entity)
 	if (!mTargets.count(entity))
 	{
 		mTargets.insert(entity);
-		mTargetsDestroyedConnections.emplace
+
+		mTargetInfos.emplace
 		(
-			entity,
-			entity->AddDestroyedHandler
+			piecewise_construct,
+			forward_as_tuple(entity),
+			forward_as_tuple
 			(
-				[this, entity]()
-				{
-					mTargets.erase(entity);
-					mTargetsDestroyedConnections.erase(entity);
-				}
+				entity->AddEffectiveIsPresentedChangedHandler
+				(
+					[this, entity](bool o, bool n)
+					{
+						Untarget(entity);
+					}
+				),
+				entity->AddDestroyedHandler
+				(
+					[this, entity]()
+					{
+						mTargets.erase(entity);
+						mTargetInfos.erase(entity);
+					}
+				)
 			)
 		);
+
 		entity->OnTargetedByGesture(shared_from_this());
 	}
 }
@@ -48,7 +77,7 @@ void Gesture::Untarget(Entity *entity)
 {
 	if (mTargets.count(entity))
 	{
-		mTargetsDestroyedConnections.erase(entity);
+		mTargetInfos.erase(entity);
 		mTargets.erase(entity);
 		entity->OnUntargetedByGesture(shared_from_this());
 	}
@@ -66,14 +95,14 @@ void Gesture::Unmake()
 			HACK:
 			In case an target entity gets destroyed while untargeting another entity, we need to check if it's still in our list.
 		*/
-		if (mTargetsDestroyedConnections.count(target))
+		if (mTargetInfos.count(target))
 		{
 			target->OnUntargetedByGesture(shared_from_this());
-			mTargetsDestroyedConnections.erase(target);
+			mTargetInfos.erase(target);
 		}
 	}
 
-	// TODO: Assert mTargetsDestroyedConnections is empty.
+	// TODO: Assert mTargetInfos is empty.
 
 	shared_ptr<Gesture> keepAlive = shared_from_this();
 

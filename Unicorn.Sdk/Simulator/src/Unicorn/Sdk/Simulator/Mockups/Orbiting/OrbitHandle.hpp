@@ -52,7 +52,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 			boost::qvm::quat<double> mGrabInitialOrientation;
 			std::optional<boost::qvm::quat<double>> mGrabInitialGrabOrientation;
 
-			virtual bool GetGrabTargetable() const override final;
+			virtual bool GetGrabTargetableImpl() const override final;
 			virtual void HandleEffectiveStyleChanged(const Xr::Styling::Style &oldStyle, const Xr::Styling::Style &newStyle) override final;
 			virtual void HandleGrabStarted(const std::shared_ptr<Xr::Gestures::Grab> &grab) override final;
 			virtual void HandleGrabEnded(const std::shared_ptr<Xr::Gestures::Grab> &grab) override final;

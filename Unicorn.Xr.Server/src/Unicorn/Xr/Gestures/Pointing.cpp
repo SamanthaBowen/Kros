@@ -108,7 +108,7 @@ bool Pointing::PropagateImpl(Entity *entity)
 	}
 
 	// If we have not found a target child, check if current entity can be the target.
-	if (!foundTarget && entity->GetPointingTargetable())
+	if (!foundTarget and entity->GetPointingTargetable())
 	{
 		Target(entity);
 		foundTarget = true;

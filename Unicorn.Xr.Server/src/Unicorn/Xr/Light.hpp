@@ -24,12 +24,11 @@ namespace Unicorn::Xr
 		private:
 			Ogre::Light *mLight;
 			bool mIsLightAttached;
-			
-			boost::signals2::scoped_connection mParentChangedConnection;
-			boost::signals2::scoped_connection mVisibleEffectiveChangedConnection;
-			
+
 			void InitializeOgre();
 			void UpdateAttachment();
+
+			virtual void HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented) override;
 	};
 }
 

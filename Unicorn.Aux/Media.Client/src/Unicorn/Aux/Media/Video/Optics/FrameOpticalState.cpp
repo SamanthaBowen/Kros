@@ -106,6 +106,8 @@ FrameOpticalState FrameOpticalState::FromStereolabsConfigFile(const path &filePa
 
 	const auto configReader = INIReader(string(filePath));
 
+	// TODO: Extrinic Matrix is inverse of Camera Pose! Fix this both here and in Optics Corrector.
+
 	// At least Baseline is in millimeters according to https://support.stereolabs.com/hc/en-us/articles/360007497173-What-is-the-calibration-file- .
 	vec<quantity<si::length>, 3> translation;
 	X(translation) = configReader.GetReal("STEREO", "Baseline", 0.0) * mm;

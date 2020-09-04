@@ -54,12 +54,12 @@ ButtonBlock::ButtonBlock() :
 {
 }
 
-bool ButtonBlock::GetGrabTargetable() const
+bool ButtonBlock::GetGrabTargetableImpl() const
 {
 	return true;
 }
 
-bool ButtonBlock::GetPushTargetable() const
+bool ButtonBlock::GetPushTargetableImpl() const
 {
 	return true;
 }

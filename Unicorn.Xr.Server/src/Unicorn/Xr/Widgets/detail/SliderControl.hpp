@@ -33,8 +33,6 @@ namespace Unicorn::Xr::Widgets
 					std::shared_ptr<Sources::Source<std::pair<double, double>>> boundsSource
 				);
 
-				virtual bool GetGrabTargetable() const override;
-
 				bool GetIsGrabbed() const;
 
 				bool GetIsEnabled() const;
@@ -71,6 +69,8 @@ namespace Unicorn::Xr::Widgets
 				double GetMaximumNocrash() const;
 
 				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
+
+				virtual bool GetGrabTargetableImpl() const override;
 
 				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
 				void AttachGrab(const std::shared_ptr<Gestures::Grab> &grab);

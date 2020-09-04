@@ -36,9 +36,6 @@ namespace Unicorn::Xr::Widgets
 		public:
 			virtual ~Compartment();
 
-			virtual bool GetTouchTargetable() const override;
-			virtual bool GetGrabTargetable() const override;
-
 			Widget *GetInnerWidget() const;
 
 			void SetFenceHighlighted(bool highlighted);
@@ -78,6 +75,7 @@ namespace Unicorn::Xr::Widgets
 
 			Widget *mInner;
 			boost::signals2::signal<void (bool oldIsAutoSized, bool newIsAutoSized)> mInnerIsAutoSizedChanged;
+			boost::signals2::scoped_connection mInnerStyleEffectiveIsPresentedChangedConnection;
 			boost::signals2::scoped_connection mInnerStyleEffectiveChangedConnection;
 			boost::signals2::scoped_connection mInnerPoseChangedConnection;
 			boost::signals2::scoped_connection mInnerSizeChangedConnection;
@@ -106,7 +104,10 @@ namespace Unicorn::Xr::Widgets
 			
 			bool GetAllowUserMovement() const;
 			void SetAllowUserMovement(bool allowUserMovement);
-			
+
+			virtual bool GetTouchTargetableImpl() const override;
+			virtual bool GetGrabTargetableImpl() const override;
+
 			void HandleGrabStartedImpl(const std::shared_ptr<Gestures::Grab> &grab);
 			void HandleGrabEndedImpl(const std::shared_ptr<Gestures::Grab> &grab);
 
@@ -114,6 +115,7 @@ namespace Unicorn::Xr::Widgets
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 
+			void HandleInnerEffectiveIsPresentedChanged(const bool oldEffectiveIsPresented, bool newEffectiveIsPresented);
 			void HandleInnerEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle);
 			void HandleInnerPoseChanged(const Pose &newInnerPose);
 			void HandleInnerSizeChanged();
@@ -121,6 +123,7 @@ namespace Unicorn::Xr::Widgets
 			void HandleInnerIsAutoSizedChanged(bool oldIsAutoSized, bool newIsAutoSized);
 			void HandleGrabMove(std::shared_ptr<Gestures::Grab> grab, const Pose &oldPose, const Pose &newPose);
 
+			void UpdateBoxing();
 			void UpdateMarginAndPadding();
 			void UpdateSize();
 			void UpdateSizeConstraints();

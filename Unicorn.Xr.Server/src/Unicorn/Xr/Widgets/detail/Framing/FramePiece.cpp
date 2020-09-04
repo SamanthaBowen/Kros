@@ -13,12 +13,12 @@ FramePiece::FramePiece(utf8 name) :
 {
 }
 
-bool FramePiece::GetTouchTargetable() const
+bool FramePiece::GetTouchTargetableImpl() const
 {
 	return GetMode() != Mode::Invisible;
 }
 
-bool FramePiece::GetGrabTargetable() const
+bool FramePiece::GetGrabTargetableImpl() const
 {
 	return GetMode() == Mode::Solid;
 }

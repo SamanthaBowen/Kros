@@ -202,6 +202,8 @@ void OpticsCorrector::HandleFormatChange(const Control::FormatChange &formatChan
 				cv::Matx34d projectionRight;
 				cv::Matx44d disparityToDepth;
 
+				// TODO: Extrinic Matrix is inverse of Camera Pose! Fix this both here and loading optic view poses from config files.
+
 				cv::stereoRectify
 				(
 					leftIntrinsic.CameraMatrix,

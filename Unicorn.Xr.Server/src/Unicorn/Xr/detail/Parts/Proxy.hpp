@@ -45,6 +45,8 @@ namespace Unicorn::Xr::detail
 
 				Utils::locked_ptr<Ogre::SceneNode> GetOgreInnerSceneNode();
 				Utils::locked_ptr<Ogre::Entity> GetOgreEntity();
+
+				virtual void HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented) override;
 		};
 
 		inline const boost::qvm::vec<double, 3> &Proxy::GetScale() const

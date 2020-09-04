@@ -54,8 +54,8 @@ Entity::Entity(const utf8 &name) :
 Entity::Entity(utf8 &&name) :
 	mParent(nullptr),
 	mName(move(name)),
-	mVisibleSpecified(true),
-	mVisibleGlobal(true),
+	mIsPresentedSpecified(true),
+	mIsPresentedEffective(false),
 	mIsClipped(false),
 	mBoundingBoxGesture
 	(
@@ -118,6 +118,11 @@ Entity *Entity::GetParent() const
 	return mParent;
 }
 
+bool Entity::GetIsRoot() const
+{
+	return this == GetRoot();
+}
+
 Root *Entity::GetRoot()
 {
 	if (const auto root = dynamic_cast<Root*>(this))
@@ -163,7 +168,6 @@ void Entity::SetParent(Entity *newParent)
 
 	if (oldParent)
 	{
-		mVisibleGlobal = mVisibleSpecified;
 		mParentRootChangedConnection.disconnect();
 		mParentThemeChangedConnection.disconnect();
 		oldParent->RemoveChild(this);
@@ -171,7 +175,6 @@ void Entity::SetParent(Entity *newParent)
 
 	if (newParent)
 	{
-		mVisibleGlobal = newParent->mVisibleGlobal && mVisibleSpecified;
 		newParent->AddChild(this);
 		mParentRootChangedConnection = newParent->AddRootChangedHandler(bind(&Entity::OnRootChanged, this, _1, _2));
 		mParentThemeChangedConnection = newParent->AddThemeChangedHandler(bind(&Entity::OnThemeChanged, this));
@@ -193,8 +196,7 @@ void Entity::SetParent(Entity *newParent)
 	if (clipUpdateNeeded)
 		UpdateClipBoxes();
 
-	// TODO: Part of this function might have code redundant with the visibility calculation code earlier in this function.
-	UpdateVisibile();
+	UpdateEffectiveIsPresented();
 
 	// TODO: Public events related to UpdateSpace are triggered before EffectiveStyle is updated. This might cause a bug.
 	UpdateEffectiveStyle();
@@ -505,47 +507,48 @@ mat<double, 4, 4> Entity::GetWorldToSelfTransformationMatrix() const
 		return mPose.GetParentToSelfTransformationMatrix();
 }
 
-bool Entity::GetEffectiveVisible() const
+bool Entity::GetEffectiveIsPresented() const
 {
-	// TODO: mVisibleGlobal should be false if Entity is Rootless.
-	return mVisibleGlobal;
+	return mIsPresentedEffective;
 }
 
-bool Entity::GetSpecifiedVisible() const
+bool Entity::GetSpecifiedIsPresented() const
 {
-	return mVisibleSpecified;
+	return mIsPresentedSpecified;
 }
 
-void Entity::SetSpecifiedVisible(bool visible)
+void Entity::SetSpecifiedIsPresented(bool isPresented)
 {
-	if (mVisibleSpecified != visible)
+	if (mIsPresentedSpecified != isPresented)
 	{
-		bool old = exchange(mVisibleSpecified, visible);
+		bool oldIsPresentedSpecified = exchange(mIsPresentedSpecified, isPresented);
 
-		UpdateVisibile();
-		mVisibleSpecifiedChanged(old, mVisibleSpecified);
+		UpdateEffectiveIsPresented();
+		mIsPresentedSpecifiedChanged(oldIsPresentedSpecified, mIsPresentedSpecified);
 	}
 }
 
-void Entity::UpdateVisibile()
+void Entity::UpdateEffectiveIsPresented()
 {
-	bool oldVisibleEffective;
+	bool oldIsPresentedEffective;
 	
-	if (auto &&parentSp = GetParent())
-		oldVisibleEffective = exchange(mVisibleGlobal, parentSp->mVisibleGlobal && mVisibleSpecified);
+	if (const auto parent = GetParent())
+		oldIsPresentedEffective = exchange(mIsPresentedEffective, parent->GetEffectiveIsPresented() and mIsPresentedSpecified);
 	else
-		oldVisibleEffective = exchange(mVisibleGlobal, mVisibleSpecified);
+		oldIsPresentedEffective = exchange(mIsPresentedEffective, GetIsRoot() and mIsPresentedSpecified);
 
 	{
 		const auto sceneNode = GetSceneNode();
 
-		sceneNode->setVisible(mVisibleGlobal);
+		sceneNode->setVisible(mIsPresentedSpecified);
 
 		for (auto &&child : mChildren)
-			child->UpdateVisibile();
+			child->UpdateEffectiveIsPresented();
 	}
 	
-	mVisibleEffectiveChanged(oldVisibleEffective, mVisibleGlobal);
+	const auto newIsPresentedEffective = mIsPresentedEffective;
+	HandleEffectiveIsPresentedChanged(oldIsPresentedEffective, newIsPresentedEffective);
+	mIsPresentedEffectiveChanged(oldIsPresentedEffective, newIsPresentedEffective);
 }
 
 shared_ptr<Stylesheet> Entity::GetSpecifiedStylesheet() const
@@ -644,22 +647,22 @@ void Entity::SetClipBoundingBox(const Box &box)
 
 bool Entity::GetPointingTargetable() const
 {
-	return false;
+	return GetPointingTargetableImpl();
 }
 
 bool Entity::GetTouchTargetable() const
 {
-	return false;
+	return GetPointingTargetableImpl();
 }
 
 bool Entity::GetGrabTargetable() const
 {
-	return false;
+	return GetGrabTargetableImpl();
 }
 
 bool Entity::GetPushTargetable() const
 {
-	return false;
+	return GetPushTargetableImpl();
 }
 
 void Entity::SetIsDebugGestureBoxVisible(bool isDebugGestureBoxVisible)

@@ -27,6 +27,28 @@ namespace Unicorn::Xr::detail
 		return Ogre::Affine3(ToOgre(pose.Position), ToOgre(pose.Orientation));
 	}
 
+	inline Ogre::Vector2 ToOgre(boost::qvm::vec<double, 2> boostQvm)
+	{
+		return Ogre::Vector2(X(boostQvm), Y(boostQvm));
+	}
+
+	inline Ogre::Vector3 ToOgre(boost::qvm::vec<double, 3> boostQvm)
+	{
+		return Ogre::Vector3(X(boostQvm), Y(boostQvm), Z(boostQvm));
+	}
+
+	inline Ogre::Matrix4 ToOgre(const boost::qvm::mat<double, 4, 4> &boostQvm)
+	{
+		return
+			Ogre::Matrix4
+			(
+				A00(boostQvm), A01(boostQvm), A02(boostQvm), A03(boostQvm),
+				A10(boostQvm), A11(boostQvm), A12(boostQvm), A13(boostQvm),
+				A20(boostQvm), A21(boostQvm), A22(boostQvm), A23(boostQvm),
+				A30(boostQvm), A31(boostQvm), A32(boostQvm), A33(boostQvm)
+			);
+	}
+
 	inline Ogre::Affine3 ToOgre(const boost::qvm::mat<double, 3, 4> &boostQvm)
 	{
 		return

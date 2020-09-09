@@ -149,8 +149,8 @@ struct UiLayer::ViewInfo
 		(
 			NearClipDistance * tan(fov.Left),
 			NearClipDistance * tan(fov.Right),
-			NearClipDistance * tan(fov.Up),
-			NearClipDistance * tan(fov.Down)
+			NearClipDistance * tan(fov.Top),
+			NearClipDistance * tan(fov.Bottom)
 		);
 
 		camera->setAspectRatio(View->GetAspectRatio());

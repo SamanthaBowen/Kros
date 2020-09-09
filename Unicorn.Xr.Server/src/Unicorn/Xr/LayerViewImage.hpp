@@ -28,6 +28,20 @@ namespace Unicorn::Xr
 				const Pose &pose, const Utils::Geometry::Fov &fov,
 				boost::qvm::vec<size_t, 2> resolution, std::shared_ptr<Ogre::GL3PlusTexture> texture
 			);
+
+			LayerViewImage
+			(
+				const Pose &pose, const Utils::Geometry::Fov &fov,
+				boost::units::quantity<boost::units::si::length> approximateDepth,
+				std::shared_ptr<Ogre::GL3PlusTexture> texture
+			);
+
+			LayerViewImage
+			(
+				const Pose &pose, const Utils::Geometry::Fov &fov,
+				boost::units::quantity<boost::units::si::length> approximateDepth,
+				boost::qvm::vec<size_t, 2> resolution, std::shared_ptr<Ogre::GL3PlusTexture> texture
+			);
 			
 			~LayerViewImage();
 
@@ -35,6 +49,7 @@ namespace Unicorn::Xr
 
 			const Pose &GetPose() const;
 			const Utils::Geometry::Fov &GetFov() const;
+			boost::units::quantity<boost::units::si::length> GetApproximateDepth() const;
 			boost::qvm::vec<size_t, 2> GetResolution() const;
 			Aux::Media::Video::PixelImageEncoding GetEncoding() const;
 			std::shared_ptr<Ogre::GL3PlusTexture> GetTexture() const;

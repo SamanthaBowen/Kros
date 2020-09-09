@@ -315,7 +315,7 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 
 		const auto fov = mViewMono->GetFov();
 		const double dYaw = -dx * (fov.Right - fov.Left) / si::radians;
-		const double dPitch = -dy * (fov.Up - fov.Down) / si::radians;
+		const double dPitch = -dy * (fov.Top - fov.Bottom) / si::radians;
 
 		SetOrientation(roty_quat(dYaw) * oldPose.Orientation * rotx_quat(dPitch));
 		orientationDelta = inverse(oldPose.Orientation) * roty_quat(dYaw) * oldPose.Orientation * rotx_quat(dPitch);
@@ -341,7 +341,7 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 
 	// TODO: Support asymeteric FOVs.
 	const auto fovX = fov.Right - fov.Left;
-	const auto fovY = fov.Up - fov.Down;
+	const auto fovY = fov.Top - fov.Bottom;
 
 	const auto cursorPlaneWidth = 2*tan(fovX/2)*mXrMouseZ;
 	const auto cursorPlaneHeight = 2*tan(fovY/2)*mXrMouseZ;

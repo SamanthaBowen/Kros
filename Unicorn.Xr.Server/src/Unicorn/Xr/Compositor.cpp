@@ -1,5 +1,6 @@
 #include "Compositor.hpp"
 
+#include <boost/qvm/map_mat_mat.hpp>
 #include <Unicorn/Utils/Math/euler_angle.hpp>
 
 #include <OgreSceneManager.h>
@@ -9,12 +10,14 @@
 #include <OgreViewport.h>
 
 #include "XrUiSession.hpp"
+#include "detail/OgreConvert.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
 using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::detail;
 using namespace Unicorn::Xr::Geometry;
 
 namespace
@@ -92,8 +95,8 @@ struct Compositor::ViewCompositor::CompositorLayer
 		View = view;
 		Pass = technique->createPass();
 		Pass->setIlluminationStage(Ogre::IS_AMBIENT);
-		Pass->setVertexProgram("Textured_v");
-		Pass->setFragmentProgram("Textured_f");
+		Pass->setVertexProgram("CompositorLayer_v");
+		Pass->setFragmentProgram("CompositorLayer_f");
 		Pass->setDepthCheckEnabled(false);
 		Pass->setDepthWriteEnabled(true);
 		Pass->setSceneBlending(Ogre::SceneBlendType::SBT_TRANSPARENT_ALPHA);
@@ -135,8 +138,8 @@ void Compositor::ViewCompositor::Render(Ogre::Rectangle2D *rectangle, Ogre::Came
 	(
 		0.01 * tan(View->GetFov().Left),
 		0.01 * tan(View->GetFov().Right),
-		0.01 * tan(View->GetFov().Up),
-		0.01 * tan(View->GetFov().Down)
+		0.01 * tan(View->GetFov().Top),
+		0.01 * tan(View->GetFov().Bottom)
 	);
 
 	camera->setAspectRatio(View->GetAspectRatio());
@@ -162,10 +165,54 @@ void Compositor::ViewCompositor::Render(Ogre::Rectangle2D *rectangle, Ogre::Came
 	Viewport->update();
 }
 
+namespace
+{
+	mat<double, 4, 4> GetCameraMatrix(const Space &frameSpace, const View *view)
+	{
+		const auto intrinsic = view->GetFov().GetIntrinsicCameraMatrix();
+		const auto extrinsic = view->GetSpace().GetRelationPose(frameSpace).value().GetParentToSelfTransformationMatrix();
+
+		return intrinsic * extrinsic;
+	}
+
+	mat<double, 4, 4> GetCameraMatrix(const LayerViewImage &image)
+	{
+		const auto intrinsic = image.GetFov().GetIntrinsicCameraMatrix();
+		const auto extrinsic = image.GetPose().GetParentToSelfTransformationMatrix();
+
+		return intrinsic * extrinsic;
+	}
+
+	mat<double, 4, 4> GetHomographyMatrix(const Space &frameSpace, const View *view, const LayerViewImage &image)
+	{
+		const auto imagePose = image.GetPose();
+		const vec<double, 3> imagePlaneNormal = normalized(inverse(imagePose.Orientation) * vec<double, 3> { 0, 0, -1 });
+		const quantity<si::length> imagePlaneDistance = image.GetApproximateDepth() + dot(imagePlaneNormal, imagePose.Position);
+
+		const auto imageExtrinsic = imagePose.GetParentToSelfTransformationMatrix();
+		const auto &imageR = del_row_col<2, 2>(imageExtrinsic);
+		const auto &imageT = XYZ(row<2>(imageExtrinsic));
+
+		const auto viewPose = view->GetSpace().GetRelationPose(frameSpace).value();
+		const auto viewExtrinsic = viewPose.GetParentToSelfTransformationMatrix();
+		const auto &viewR = del_row<2>(del_col<2>(viewExtrinsic));
+		const auto &viewT = XYZ(row<2>(viewExtrinsic));
+
+		mat<double, 4, 4> result;
+
+		del_row_col<3, 3>(result) =
+			imageR * transposed(viewR) -
+			mat<double, 3, 3>(col_mat(imageT - imageR * transposed(viewR) * viewT) * row_mat(imagePlaneNormal) / imagePlaneDistance.value());
+
+		row<3>(result) = vec<double, 4> { 0, 0, 0, 1 };
+		col<3>(result) = vec<double, 4> { 0, 0, 0, 1 };
+
+		return result;
+	}
+}
+
 void Compositor::ViewCompositor::CompositorLayer::Update(const Space &frameSpace, const LayerViewImage &image)
 {
-	const euler_angle orientation = frameSpace.GetRelationOrientation(View->GetSpace()).value() * image.GetPose().Orientation;
-
 	shared_ptr<Ogre::Texture> texture = image.GetTexture();
 	const auto imageResolution = image.GetResolution();
 
@@ -177,44 +224,24 @@ void Compositor::ViewCompositor::CompositorLayer::Update(const Space &frameSpace
 		texture = GetPlaceholderTexture();
 	}
 
-	const auto textureResolution = vec<size_t, 2> { texture->getWidth(), texture->getHeight() };
-	const auto viewResolution = View->GetRecommendedImageResolution();
-
 	TextureUnitState->setTexture(texture);
 
+	const auto textureResolution = vec<size_t, 2> { texture->getWidth(), texture->getHeight() };
+
+	// Hopefully this usages of a Homography Matrix is correct and not completely wrong.
+	const auto transform =
+		Ogre::Affine3::getScale(1, -1, 1) *
+		ToOgre
+		(
+			image.GetFov().GetIntrinsicCameraMatrix() *
+			GetHomographyMatrix(frameSpace, View, image) *
+			inverse(View->GetFov().GetIntrinsicCameraMatrix())
+		);
+
 	const vec<double, 2> imageInTextureScale = { double(X(imageResolution))/X(textureResolution), double(Y(imageResolution))/Y(textureResolution) };
+	Pass->getVertexProgramParameters()->setNamedConstant("imageInTextureScale", ToOgre(imageInTextureScale));
 
-	// TODO: This may be broken if either FOV is inverted (e.g. Left angle is positive and right angle is negative).
-	const auto imageFov = image.GetFov();
-	const auto viewFov = View->GetFov();
-
-	const auto imageFovWidth = tan(imageFov.Right) - tan(imageFov.Left);
-	const auto imageFovHeight = tan(imageFov.Up) - tan(imageFov.Down);
-
-	vec<double, 2> imageFovOffset;
-	X(imageFovOffset) = (tan(imageFov.Right) + tan(imageFov.Left))/2;
-	Y(imageFovOffset) = (tan(imageFov.Up) + tan(imageFov.Down))/2;
-
-	vec<double, 2> viewFovOffset;
-	X(viewFovOffset) = (tan(viewFov.Right) + tan(viewFov.Left))/2;
-	Y(viewFovOffset) = (tan(viewFov.Up) + tan(viewFov.Down))/2;
-
-	const auto viewFovWidth = tan(viewFov.Right) - tan(viewFov.Left);
-	const auto viewFovHeight = tan(viewFov.Up) - tan(viewFov.Down);
-	
-	// It's easier to figure out the inverse transformation (imagining transforming the image itself) rather than the coordinate transform.
-	const auto inverseTransform =
-		Ogre::Affine3::getTrans(0.5, 0.5, 0) *
-		Ogre::Affine3::getScale(1.0/viewFovWidth, 1.0/viewFovHeight, 1) *
-		Ogre::Affine3::getTrans(-X(viewFovOffset), Y(viewFovOffset), 1) *
-		Ogre::Affine3::getTrans(-tan(orientation.Yaw), -tan(orientation.Pitch), 0) *
-		Ogre::Affine3(Ogre::Vector3::ZERO, Ogre::Quaternion(Ogre::Radian(orientation.Roll / si::radians), Ogre::Vector3::UNIT_Z)) *
-		Ogre::Affine3::getTrans(X(imageFovOffset), -Y(imageFovOffset), 0) *
-		Ogre::Affine3::getScale(imageFovWidth, imageFovHeight, 1) *
-		Ogre::Affine3::getTrans(-0.5, -0.5, 0) *
-		Ogre::Affine3::getScale(1.0/X(imageInTextureScale), 1.0/Y(imageInTextureScale), 1);
-
-	TextureUnitState->setTextureTransform(inverseTransform.inverse());
+	TextureUnitState->setTextureTransform(transform);
 }
 
 Compositor::Compositor()
@@ -222,6 +249,7 @@ Compositor::Compositor()
 	mScene = XrUiSession::GetInstance().GetOgreRoot()->createSceneManager();
 	mRectangle = make_unique<Ogre::Rectangle2D>(true);
 	mRectangle->setCorners(-1, 1, 1, -1);
+	mRectangle->setUVs(Ogre::Vector2(-0.5, 0.5), Ogre::Vector2(-0.5, -0.5), Ogre::Vector2(0.5, 0.5), Ogre::Vector2(0.5, -0.5));
 	mRectangle->setBoundingBox(Ogre::AxisAlignedBox::BOX_INFINITE);
 	mScene->getRootSceneNode()->attachObject(mRectangle.get());
 

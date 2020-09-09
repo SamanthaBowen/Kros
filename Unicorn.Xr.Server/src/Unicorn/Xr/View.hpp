@@ -21,6 +21,7 @@ namespace Unicorn::Xr
 			Viewer *GetViewer() const;
 			std::optional<Aux::Media::Video::StereoChannel> GetChannel() const;
 			const Geometry::Space &GetSpace() const;
+
 			Utils::Geometry::Fov GetFov() const;
 			double GetAspectRatio() const;
 			boost::qvm::vec<size_t, 2> GetRecommendedImageResolution() const;

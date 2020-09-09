@@ -15,7 +15,13 @@ namespace Unicorn::Xr::Layers
 		public Layer
 	{
 		public:
-			RlLayer(Geometry::Space space, std::shared_ptr<Aux::Media::SourcePin> passthroughVideo, Aux::Media::Video::Optics::FrameOpticalState optics);
+			RlLayer
+			(
+				Geometry::Space space,
+				std::shared_ptr<Aux::Media::SourcePin> passthroughVideo, Aux::Media::Video::Optics::FrameOpticalState optics,
+				Geometry::Length approximateDepth = Geometry::Length::from_value(std::numeric_limits<double>::infinity())
+			);
+
 			~RlLayer();
 		protected:
 			virtual LayerFrame Render(const Viewer *viewer) override;
@@ -26,7 +32,8 @@ namespace Unicorn::Xr::Layers
 			std::shared_ptr<Aux::Media::SourcePin> mPassthroughVideo;
 			Aux::Media::Video::Filters::OpticsCorrector mOpticsCorrector;
 			std::unique_ptr<Aux::Media::InStream> mVideoInput;
-			
+			Geometry::Length mApproximateDepth;
+
 			std::mutex mMutex;
 			Utils::poly_any<Aux::Media::Video::Frame> mCurrentFrame;
 			std::unordered_map<Aux::Media::Video::StereoChannel, std::unique_ptr<ViewInfo>> mViewInfos;

@@ -77,16 +77,19 @@ namespace
 class RlLayer::ViewInfo
 {
 	public:
-		ViewInfo(vec<size_t, 2> resolution, PixelImageEncoding imageEncoding);
+		ViewInfo(vec<size_t, 2> resolution, PixelImageEncoding imageEncoding, Length approximateDepth);
 
 		void Update(const Subimage &subimage);
 		LayerViewImage Render(const Space &viewerSpace, const Space &rlLayerSpace, const OpticalView &opticalView);
 	private:
+		Length mApproximateDepth;
+
 		object_pool<ViewImageInfo, 2> mTextureUnrendered;
 		managed_unique_ptr<Ogre::GL3PlusTexture> mTextureRendered;
 };
 
-RlLayer::ViewInfo::ViewInfo(vec<size_t, 2> resolution, PixelImageEncoding imageEncoding) :
+RlLayer::ViewInfo::ViewInfo(vec<size_t, 2> resolution, PixelImageEncoding imageEncoding, Length approximateDepth) :
+	mApproximateDepth(approximateDepth),
 	mTextureUnrendered
 	(
 		[resolution, imageEncoding] ()
@@ -127,15 +130,22 @@ LayerViewImage RlLayer::ViewInfo::Render(const Space &viewerSpace, const Space &
 		(
 			rlLayerSpace.OffsetBy(opticalView.GetCenter().value()).GetRelationPose(viewerSpace).value(),
 			opticalView.GetIntrinsic().GetFov(),
+			mApproximateDepth,
 			move(mTextureRendered)
 		);
 }
 
-RlLayer::RlLayer(Space space, shared_ptr<SourcePin> passthroughVideo, FrameOpticalState optics) :
+RlLayer::RlLayer
+(
+	Space space,
+	shared_ptr<SourcePin> passthroughVideo, FrameOpticalState optics,
+	Length approximateDepth
+) :
 	mSpace(space),
 	mPassthroughVideo(move(passthroughVideo)),
 	mOpticsCorrector(move(optics)),
 	mVideoInput(mOpticsCorrector.Connect(mPassthroughVideo)->Open()),
+	mApproximateDepth(approximateDepth),
 	mCurrentFrame(unique_ptr<Frame>(nullptr))
 {
 	mVideoInput->SetConsumerForAll(bind(( void (RlLayer::*)(poly_any<Message>) )&RlLayer::HandleMessage, this, _1));
@@ -172,7 +182,7 @@ void RlLayer::HandleMessage(poly_any<FormatChange> formatChange)
 		{
 			const auto resolution = stereoFormat.GetResolution(channel);
 
-			mViewInfos.emplace(channel, make_unique<ViewInfo>(resolution, imageEncoding));
+			mViewInfos.emplace(channel, make_unique<ViewInfo>(resolution, imageEncoding, mApproximateDepth));
 		}
 	}
 }

@@ -4,6 +4,7 @@
 
 using namespace std;
 using namespace boost::qvm;
+using namespace boost::units;
 using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Geometry;
 using namespace Unicorn::Aux::Media;
@@ -16,24 +17,36 @@ struct LayerViewImage::Impl
 	shared_ptr<Ogre::GL3PlusTexture> Texture;
 	Xr::Pose Pose;
 	Fov Fov;
+	quantity<si::length> ApproximateDepth;
 	vec<size_t, 2> Resolution;
 
-	Impl(shared_ptr<Ogre::GL3PlusTexture> texture, Xr::Pose pose, const struct Fov &fov, vec<size_t, 2> resolution) :
+	Impl
+	(
+		shared_ptr<Ogre::GL3PlusTexture> texture,
+		Xr::Pose pose, const struct Fov &fov, quantity<si::length> approximateDepth, vec<size_t, 2> resolution
+	) :
 		Texture(move(texture)),
 		Pose(pose),
 		Fov(fov),
+		ApproximateDepth(approximateDepth),
 		Resolution(resolution)
 	{
 	}
 
-	Impl(shared_ptr<Ogre::GL3PlusTexture> texture, Xr::Pose pose, const struct Fov &fov) :
+	Impl(shared_ptr<Ogre::GL3PlusTexture> texture, Xr::Pose pose, const struct Fov &fov, quantity<si::length> approximateDepth) :
 		Texture(move(texture)),
 		Pose(pose),
 		Fov(fov),
+		ApproximateDepth(approximateDepth),
 		Resolution({ Texture->getWidth(), Texture->getHeight() })
 	{
 	}
 };
+
+namespace
+{
+	constexpr quantity<si::length> InfiniteLength = quantity<si::length>::from_value(numeric_limits<double>::infinity());
+}
 
 LayerViewImage::LayerViewImage() :
 	LayerViewImage(Pose(), Fov::Zero, { 0, 0 }, nullptr)
@@ -45,13 +58,26 @@ LayerViewImage::LayerViewImage(LayerViewImage &&other) :
 {
 }
 
+LayerViewImage::LayerViewImage
+(
+	const Pose &pose, const Fov &fov, quantity<si::length> approximateDepth, vec<size_t, 2> resolution, shared_ptr<Ogre::GL3PlusTexture> texture
+) :
+	mImpl(make_unique<Impl>(move(texture), pose, fov, approximateDepth, resolution))
+{
+}
+
+LayerViewImage::LayerViewImage(const Pose &pose, const Fov &fov, quantity<si::length> approximateDepth, shared_ptr<Ogre::GL3PlusTexture> texture) :
+	mImpl(make_unique<Impl>(move(texture), pose, fov, approximateDepth))
+{
+}
+
 LayerViewImage::LayerViewImage(const Pose &pose, const Fov &fov, vec<size_t, 2> resolution, shared_ptr<Ogre::GL3PlusTexture> texture) :
-	mImpl(make_unique<Impl>(move(texture), pose, fov, resolution))
+	LayerViewImage(pose, fov, InfiniteLength, resolution, move(texture))
 {
 }
 
 LayerViewImage::LayerViewImage(const Pose &pose, const Fov &fov, shared_ptr<Ogre::GL3PlusTexture> texture) :
-	mImpl(make_unique<Impl>(move(texture), pose, fov))
+	LayerViewImage(pose, fov, InfiniteLength, move(texture))
 {
 }
 
@@ -79,6 +105,11 @@ const Pose &LayerViewImage::GetPose() const
 const Fov &LayerViewImage::GetFov() const
 {
 	return mImpl->Fov;
+}
+
+quantity<si::length> LayerViewImage::GetApproximateDepth() const
+{
+	return mImpl->ApproximateDepth;
 }
 
 vec<size_t, 2> LayerViewImage::GetResolution() const

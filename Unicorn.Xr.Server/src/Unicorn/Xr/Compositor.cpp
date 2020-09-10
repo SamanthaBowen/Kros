@@ -265,6 +265,11 @@ Compositor::~Compositor()
 	XrUiSession::GetInstance().GetOgreRoot()->destroySceneManager(mScene);
 }
 
+void Compositor::ClearViews()
+{
+	mViewCompositors.clear();
+}
+
 void Compositor::SetViewRenderTarget(const View *view, Ogre::RenderTarget *renderTarget)
 {
 	if (mViewCompositors.count(view))

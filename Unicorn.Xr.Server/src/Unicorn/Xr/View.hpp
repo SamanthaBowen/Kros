@@ -16,7 +16,7 @@ namespace Unicorn::Xr
 		friend Viewer;
 
 		public:
-			~View() = default;
+			~View();
 
 			Viewer *GetViewer() const;
 			std::optional<Aux::Media::Video::StereoChannel> GetChannel() const;

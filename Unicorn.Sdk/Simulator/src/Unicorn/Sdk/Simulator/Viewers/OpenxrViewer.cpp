@@ -47,6 +47,7 @@ using namespace Unicorn::Aux::Media;
 using Unicorn::Xr::Light;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::SkeletonOverlays;
 using namespace Unicorn::Xr::Reference;
 
@@ -65,35 +66,41 @@ namespace
 			vec<uint32_t, 2> ImageSize;
 			shared_ptr<Ogre::GL3PlusTexture> Texture;
 			Ogre::RenderTarget *RenderTarget;
-			Ogre::Camera *Camera;
-			Ogre::Viewport *Viewport;
 			vector<Oxr::OpenglImage> Images;
-			optional<Video::StereoChannel> StereoChannel;
 			
 			ViewDetails
 			(
+				unique_ptr<View> viewerView,
+				shared_ptr<SpaceOrigin> spaceOrigin,
 				Oxr::Swapchain swapchain,
 				const Oxr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode,
-				Ogre::RenderWindow *ogreWindow,
-				optional<Video::StereoChannel> stereoChannel
+				Ogre::RenderWindow *ogreWindow
 			);
+
+			const View *GetViewerView() const;
+			optional<Video::StereoChannel> GetStereoChannel() const;
+
+			void Update(Space viewerSpace, const Oxr::View &view);
 		private:
+			unique_ptr<View> mViewerView;
+			shared_ptr<SpaceOrigin> mSpaceOrigin;
+
 			inline uint64_t GetId()
 			{
 				return uint64_t((XrSwapchain)(Swapchain));
 			}
 	};
-	
-	constexpr Ogre::Real NearClipDistance = 1.0/1024;
-	
+
 	inline ViewDetails::ViewDetails
 	(
+		unique_ptr<View> viewerView,
+		shared_ptr<SpaceOrigin> spaceOrigin,
 		Oxr::Swapchain swapchainMoved, const Oxr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode,
-		Ogre::RenderWindow *ogreWindow,
-		optional<Video::StereoChannel> stereoChannel
+		Ogre::RenderWindow *ogreWindow
 	) :
 		Swapchain(move(swapchainMoved)),
-		StereoChannel(stereoChannel)
+		mViewerView(move(viewerView)),
+		mSpaceOrigin(move(spaceOrigin))
 	{
 		// Setup Ogre Render Texture
 		{
@@ -140,24 +147,22 @@ namespace
 		//RenderTarget = ogreWindow;
 		RenderTarget->setAutoUpdated(false);
 		RenderTarget->removeAllViewports();
-		
-		// Setup Ogre Camera and Viewport
-		{
-			Camera = cameraNode->getCreator()->createCamera("Camera"s + to_string(GetId()));
-			cameraNode->attachObject(Camera);
+	}
 
-			RenderTarget->removeAllViewports();
+	inline const View *ViewDetails::GetViewerView() const
+	{
+		return mViewerView.get();
+	}
 
-			Viewport = RenderTarget->addViewport(Camera);
-			Viewport->setClearEveryFrame(true);
-			Viewport->setBackgroundColour(Ogre::ColourValue::Black);
-			Viewport->setOverlaysEnabled(false);
-			
-			Camera->setProjectionType(Ogre::ProjectionType::PT_PERSPECTIVE);
-			Camera->setNearClipDistance(NearClipDistance);
-			Camera->setAspectRatio(Ogre::Real(Viewport->getActualWidth()) / Ogre::Real(Viewport->getActualHeight()));
-			//Camera->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
-		}
+	inline optional<Video::StereoChannel> ViewDetails::GetStereoChannel() const
+	{
+		return mViewerView->GetChannel();
+	}
+
+	inline void ViewDetails::Update(Space viewerSpace, const Oxr::View &view)
+	{
+		mSpaceOrigin->Update(viewerSpace, SpaceRelation::GetStaticRelation(view.GetPosition(), view.GetOrientation()));
+		mViewerView->SetFov(view.GetFov());
 	}
 }
 
@@ -188,6 +193,7 @@ OpenxrViewer::OpenxrViewer
 	SimulatorViewer("OpenXR Simulator Viewer", earth),
 	mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mImpl(make_unique<Impl>()),
+	mCompositor(make_unique<Compositor>()),
 	mStationOrbitAnchor(nullptr),
 	mStationOrbit(nullptr),
 	mStation(make_unique<Station>(this))
@@ -368,10 +374,19 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 		
 		auto swapchain = mImpl->Session.CreateSwapchain(swapchainCreateInfo);
 		
+		auto viewSpaceOrigin = make_shared<SpaceOrigin>();
+		auto viewerView = AddView(stereoChannel, viewSpaceOrigin);
+		viewerView->SetRecommendedImageResolution(view.GetRecommendedImageSize());
+		// TODO: SetMaxImageResolution
+		// TODO: SwapchainSampleCount?
+
 		auto &implView =
-			mImpl->Views.emplace_back(move(swapchain), swapchainCreateInfo, cameraNode, monoWindow, stereoChannel);
-		
+			mImpl->Views.emplace_back(move(viewerView), move(viewSpaceOrigin), move(swapchain), swapchainCreateInfo, cameraNode, monoWindow);
+
 		implView.Images = implView.Swapchain.GetImages<Oxr::OpenglImage>();
+
+		if (mCompositor)
+			mCompositor->SetViewRenderTarget(implView.GetViewerView(), implView.RenderTarget);
 	}
 	
 	optional<Oxr::EnvironmentBlendMode> environmentBlendMode;
@@ -397,50 +412,6 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 
 void OpenxrViewer::InitializeOgre()
 {
-}
-
-namespace
-{
-	bool PrepareCamera(Ogre::Camera *camera, const Unicorn::Xr::Pose &viewerPose, const Oxr::View &view)
-	{
-		// Projection
-		
-		// Formula for perspective extents for symmetric FOV can be found at https://solarianprogrammer.com/2013/05/22/opengl-101-matrices-projection-view-model/.
-		
-		const auto fov = view.GetFov();
-		
-		camera->setFrustumExtents
-		(
-			NearClipDistance * tan(fov.GetLeft()),
-			NearClipDistance * tan(fov.GetRight()),
-			NearClipDistance * tan(fov.GetUp()),
-			NearClipDistance * tan(fov.GetDown())
-		);
-		
-		if (const auto poseOpt = view.GetPose())
-		{
-			// View
-			
-			const auto pose = Unicorn::Xr::Pose(*poseOpt);
-			
-			//camera->setPosition(ToOgre(pose.Position));
-			//camera->setOrientation(ToOgre(pose.Orientation));
-			camera->setCustomViewMatrix(true, ToOgreAffine(viewerPose.OffsetBy(pose)).inverse());
-			
-			return true;
-		}
-		else
-		{
-			//const auto pose = Unicorn::Xr::Pose();
-			
-			//camera->setPosition(ToOgre(pose.Position));
-			//camera->setOrientation(ToOgre(pose.Orientation));
-			camera->setCustomViewMatrix(true, ToOgreAffine(viewerPose).inverse());
-			
-			//return false;
-			return true;
-		}
-	}
 }
 
 void OpenxrViewer::Update()
@@ -538,29 +509,29 @@ void OpenxrViewer::Update()
 				mSkeletonController->Update();
 			
 			for (size_t v = 0; v < views.size(); ++v)
+				views[v].Update(GetSpace(), viewsLocated[v]);
+
+			if (mCompositor)
+				mCompositor->Render(Render());
+
+			for (size_t v = 0; v < views.size(); ++v)
 			{
 				auto &view = views[v];
-				
-				if (PrepareCamera(view.Camera, GetPose(), viewsLocated[v]))
+
+				view.RenderTarget->update(true);
+
+				const auto &texture = view.Texture;
+
+				for (decltype(texture->getNumMipmaps()) i = 0; i < texture->getNumMipmaps(); ++i)
 				{
-					if (mArCameraSet)
-						mArCameraSet->PrepareForRendering(view.StereoChannel);
-
-					view.RenderTarget->update(true);
-
-					const auto &texture = view.Texture;
-
-					for (decltype(texture->getNumMipmaps()) i = 0; i < texture->getNumMipmaps(); ++i)
-					{
-						glCopyImageSubData
-						(
-							texture->getGLID(), texture->getGL3PlusTextureTarget(), i,
-							0, 0, 0,
-							view.Images[imageIndexes[v]].GetTexture(), texture->getGL3PlusTextureTarget(), i,
-							0, 0, 0,
-							texture->getWidth(), texture->getHeight(), texture->getDepth()
-						);
-					}
+					glCopyImageSubData
+					(
+						texture->getGLID(), texture->getGL3PlusTextureTarget(), i,
+						0, 0, 0,
+						view.Images[imageIndexes[v]].GetTexture(), texture->getGL3PlusTextureTarget(), i,
+						0, 0, 0,
+						texture->getWidth(), texture->getHeight(), texture->getDepth()
+					);
 				}
 			}
 			

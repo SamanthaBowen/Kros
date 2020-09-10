@@ -22,6 +22,7 @@ registration<Viewer *> Layer::RegisterViewer(Viewer *viewer)
 
 void Layer::OnViewerAdded(Viewer *viewer)
 {
+	mViewRemovedConnections.emplace(viewer, viewer->AddViewRemovedHandler(bind(&Layer::HandleViewRemoved, this, _1)));
 	mViewAddedConnections.emplace(viewer, viewer->AddViewAddedHandler(bind(&Layer::HandleViewAdded, this, _1)));
 
 	HandleViewerAdded(viewer);

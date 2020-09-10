@@ -147,7 +147,7 @@ DesktopViewer::DesktopViewer
 	mMouse->setEventCallback(this);
 
 	mViewMono = AddView(Video::StereoChannel::Center, GetSpace());
-	mCompositor.SetViewRenderTarget(mViewMono, mWindow);
+	mCompositor.SetViewRenderTarget(mViewMono.get(), mWindow);
 
 	// Lock Ogre.
 	const auto sceneNode = GetSceneNode();

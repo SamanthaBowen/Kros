@@ -20,12 +20,18 @@ namespace Unicorn::Utils::Geometry
 			Angle Top;
 			Angle Bottom;
 
+			constexpr Fov();
 			constexpr Fov(Angle x, Angle y);
 			constexpr Fov(Angle left, Angle right, Angle top, Angle bottom);
 
 			double GetAspectRatio() const;
 			boost::qvm::mat<double, 4, 4> GetIntrinsicCameraMatrix() const;
 	};
+
+	inline constexpr Fov::Fov() :
+		Fov(Angle::from_value(0), Angle::from_value(0))
+	{
+	}
 
 	inline constexpr Fov::Fov(Angle x, Angle y) :
 		Left(-x/2.0),

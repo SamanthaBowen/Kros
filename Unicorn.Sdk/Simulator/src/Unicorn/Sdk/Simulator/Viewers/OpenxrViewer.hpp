@@ -1,6 +1,7 @@
 #ifndef Unicorn_Sdk_Simulator_Viewers_OpenxrViewer_hpp
 #define Unicorn_Sdk_Simulator_Viewers_OpenxrViewer_hpp
 
+#include <Unicorn/Xr/Compositor.hpp>
 #include <Unicorn/Xr/SpatialAnchor.hpp>
 
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
@@ -50,6 +51,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::unique_ptr<detail::HandGestureController> mHandGestures;
 
 			std::unique_ptr<Impl> mImpl;
+			std::unique_ptr<Xr::Compositor> mCompositor;
 
 			std::unique_ptr<Xr::SpatialAnchor> mStationOrbitAnchor;
 			std::unique_ptr<Mockups::Orbiting::Orbit> mStationOrbit;

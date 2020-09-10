@@ -87,19 +87,35 @@ const vector<const View *> &Viewer::GetViews() const
 	return mViews;
 }
 
-View *Viewer::AddView(optional<Video::StereoChannel> channel, Space space)
+unique_ptr<View> Viewer::AddView(optional<Video::StereoChannel> channel, Space space)
 {
-	size_t index = mViews.size();
+	auto view = unique_ptr<View>(new View(this, channel, move(space)));
 
-	auto view = new View(this, channel, move(space));
-	mViews.push_back(view);
+	mViews.push_back(view.get());
 
 	if (channel)
-		mViewIndexesByChannel.emplace(*channel, index);
+		mViewsByChannel.emplace(*channel, view.get());
 
-	mViewAdded(view);
+	mViewAdded(view.get());
 
 	return view;
+}
+
+void Viewer::RemoveView(View *view)
+{
+	// TODO: Got to update 
+
+	for (auto itr = mViews.begin(); itr != mViews.end(); ++itr)
+	{
+		if (*itr == view)
+		{
+			if (const auto channel = view->GetChannel())
+				mViewsByChannel.erase(*channel);
+
+			mViews.erase(itr);
+			mViewRemoved(view);
+		}
+	}
 }
 
 size_t Viewer::GetLayersCount() const

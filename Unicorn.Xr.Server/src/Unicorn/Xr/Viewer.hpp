@@ -34,6 +34,7 @@ namespace Unicorn::Xr
 	class Viewer :
 		public Entity
 	{
+		friend Xr::View;
 		friend Layers::UiLayer;
 
 		template <typename Text>
@@ -50,6 +51,9 @@ namespace Unicorn::Xr
 			template <typename Handler>
 			boost::signals2::connection AddViewAddedHandler(Handler &&handler);
 
+			template <typename Handler>
+			boost::signals2::connection AddViewRemovedHandler(Handler &&handler);
+
 			virtual void Update() = 0;
 			void LookAt(const boost::qvm::vec<Geometry::Length, 3> &absoluteTarget);
 
@@ -64,7 +68,7 @@ namespace Unicorn::Xr
 			void RemoveLayer(Layer *layer);
 			void RemoveLayer(const std::shared_ptr<Layer> &layer);
 		protected:
-			View *AddView(std::optional<Aux::Media::Video::StereoChannel> channel, Geometry::Space space);
+			std::unique_ptr<View> AddView(std::optional<Aux::Media::Video::StereoChannel> channel, Geometry::Space space);
 			std::vector<LayerFrame> Render();
 
 			virtual std::shared_ptr<Widgets::TextCaret> ConsiderCaret
@@ -76,7 +80,7 @@ namespace Unicorn::Xr
 			struct LayerInfo;
 
 			std::vector<const View *> mViews;
-			std::unordered_map<Aux::Media::Video::StereoChannel, size_t> mViewIndexesByChannel;
+			std::unordered_map<Aux::Media::Video::StereoChannel, const View *> mViewsByChannel;
 			std::vector<LayerInfo> mLayerInfos;
 			std::unordered_map<const Layer *, size_t> mLayerIndexesByLayer;
 		protected:
@@ -85,12 +89,21 @@ namespace Unicorn::Xr
 			std::deque<std::chrono::steady_clock::time_point> mLastFrameTimes;
 
 			boost::signals2::signal<void (const View *)> mViewAdded;
+			boost::signals2::signal<void (const View *)> mViewRemoved;
+
+			void RemoveView(View *view);
 	};
 
 	template <typename Handler>
 	inline boost::signals2::connection Viewer::AddViewAddedHandler(Handler &&handler)
 	{
 		return mViewAdded.connect(std::forward<Handler>(handler));
+	}
+
+	template <typename Handler>
+	inline boost::signals2::connection Viewer::AddViewRemovedHandler(Handler &&handler)
+	{
+		return mViewRemoved.connect(std::forward<Handler>(handler));
 	}
 
 	inline std::optional<size_t> Viewer::GetLayerIndex(const std::shared_ptr<Layer> &layer) const

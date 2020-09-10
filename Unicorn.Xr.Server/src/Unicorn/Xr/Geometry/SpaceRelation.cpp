@@ -79,7 +79,7 @@ namespace
 	vec<AngularAcceleration, 3> ZeroAngularAcceleration3d() { return ZeroVec3<AngularAcceleration>(); }
 }
 
-SpaceRelation SpaceRelation::GetStaticRelation(const Pose &pose)
+SpaceRelation SpaceRelation::GetStaticRelation(Pose pose)
 {
 	SpaceRelation result = GetIdentity();
 
@@ -87,7 +87,17 @@ SpaceRelation SpaceRelation::GetStaticRelation(const Pose &pose)
 	return result;
 }
 
-SpaceRelation SpaceRelation::GetDynamicRelation(const Pose &pose)
+SpaceRelation SpaceRelation::GetStaticRelation(optional<vec<Length, 3>> position, optional<quat<double>> orientation)
+{
+	SpaceRelation result = GetIdentity();
+
+	result.Position = position;
+	result.Orientation = orientation;
+
+	return result;
+}
+
+SpaceRelation SpaceRelation::GetDynamicRelation(Pose pose)
 {
 	SpaceRelation result = GetNoRelation();
 

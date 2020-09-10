@@ -35,6 +35,7 @@ namespace Unicorn::Xr
 			virtual LayerFrame Render(const Viewer *viewer) = 0;
 		private:
 			Utils::registry<Viewer *> mViewers;
+			std::unordered_map<Viewer *, boost::signals2::scoped_connection> mViewRemovedConnections;
 			std::unordered_map<Viewer *, boost::signals2::scoped_connection> mViewAddedConnections;
 
 			Utils::registration<Viewer *> RegisterViewer(Viewer *viewer);

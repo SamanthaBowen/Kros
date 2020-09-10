@@ -108,7 +108,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::unique_ptr<ArCameraSet> mArCameraSet;
 
 			Ogre::RenderWindow *mWindow;
-			Xr::View *mViewMono;
+			std::unique_ptr<Xr::View> mViewMono;
 			Xr::Compositor mCompositor;
 
 			OIS::InputManager* mInputManager;

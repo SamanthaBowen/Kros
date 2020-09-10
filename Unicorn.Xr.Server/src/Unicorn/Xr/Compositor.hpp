@@ -14,6 +14,7 @@ namespace Unicorn::Xr
 			Compositor();
 			~Compositor();
 
+			void ClearViews();
 			void SetViewRenderTarget(const View *view, Ogre::RenderTarget *renderTarget);
 
 			void Render(const std::vector<LayerFrame> &layerFrames);

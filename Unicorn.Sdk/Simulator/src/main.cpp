@@ -496,6 +496,11 @@ int main(int argc, char **argv)
 						move(arCameraSet),
 						remoteSkeletonAuthority
 					);
+
+				if (rlCameraSet)
+					viewer->AddLayer(make_shared<RlLayer>(viewer->GetSpace(), move(*rlCameraSet).GetSource(), move(*rlCameraSet).GetOptics()));
+
+				viewer->AddLayer(make_shared<UiLayer>(root, Video::PixelImageEncoding::R8G8B8A8));
 			}
 			else if (viewerType == "openvr")
 			{

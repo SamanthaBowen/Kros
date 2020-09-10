@@ -168,7 +168,7 @@ namespace
 			return
 				make_unique<CameraSetInfo>
 				(
-					path("ArCameraSet.xml"),
+					path("config/ArCameraSet.xml"),
 					move(monoInfo),
 					move(leftInfo),
 					move(rightInfo)
@@ -249,7 +249,7 @@ namespace
 		if (useSetCalibrationFile)
 		{
 			return
-				make_unique<CameraSetInfo>(CameraSetInfo::CreateFromZedConfig("Ar-Zed.conf", leftSourcePin, rightSourcePin));
+				make_unique<CameraSetInfo>(CameraSetInfo::CreateFromZedConfig("config/Ar-Zed.conf", leftSourcePin, rightSourcePin));
 		}
 		else
 		{
@@ -287,7 +287,7 @@ int main(int argc, char **argv)
 		("room,r", "Have a virtual room.")
 		("rl-optics", bp::value<string>()->default_value("fallback"), "Which type of optics configuration to use (\"opencv\", \"stereolabs\", \"fallback\").")
 		("rl-stereo", bp::value<string>(), "Device path to Stereo (side-by-side) RL (real life) camera.")
-		("rl-mono", "Device path to Mono RL (real life) camera.")
+		("rl-mono", bp::value<string>(), "Device path to Mono RL (real life) camera.")
 		("ar-defaultprofiles,adp", "Use default camera and camera set profiles for AR Cameras.")
 		("ar-mono,arm", bp::value<string>(), "Path to Mono AR Camera device.")
 		("ar-left,arl", bp::value<string>(), "Path to Left AR Camera device.")
@@ -362,7 +362,7 @@ int main(int argc, char **argv)
 		
 	}
 	else if (rlCameraCenter)
-		rlCameraSet = RlCameraSet::FromMono(*rlCameraStereo, rlCameraOpticsType);
+		rlCameraSet = RlCameraSet::FromMono(*rlCameraCenter, rlCameraOpticsType);
 
 	const auto isTool = (viewerType == "tool");
 	bool arUseDefaultProfiles = argVars.count("ar-defaultprofiles") or (isTool and !(arCameraLeftPath and arCameraRightPath));
@@ -374,7 +374,7 @@ int main(int argc, char **argv)
 		if (arUseDefaultProfiles)
 			arCameraSetInfo = MakeStereoCameraSetInfo(*arCameraStereoPath, nullopt, nullopt, !arUseDefaultProfiles);
 		else
-			arCameraSetInfo = MakeStereoCameraSetInfo(*arCameraStereoPath, "ArCamera-Left.xml", "ArCamera-Right.xml", !arUseDefaultProfiles);
+			arCameraSetInfo = MakeStereoCameraSetInfo(*arCameraStereoPath, "config/ArCamera-Left.xml", "config/ArCamera-Right.xml", !arUseDefaultProfiles);
 	}
 	else
 	{
@@ -390,9 +390,9 @@ int main(int argc, char **argv)
 		}
 		else
 		{
-			arMonoInfo = MakeCameraInfo(arCameraMonoPath, arCameraMonoAngle, "ArCamera-Mono.xml");
-			arLeftInfo = MakeCameraInfo(arCameraLeftPath, arCameraLeftAngle, "ArCamera-Left.xml");
-			arRightInfo = MakeCameraInfo(arCameraRightPath, arCameraRightAngle, "ArCamera-Right.xml");
+			arMonoInfo = MakeCameraInfo(arCameraMonoPath, arCameraMonoAngle, "config/ArCamera-Mono.xml");
+			arLeftInfo = MakeCameraInfo(arCameraLeftPath, arCameraLeftAngle, "config/ArCamera-Left.xml");
+			arRightInfo = MakeCameraInfo(arCameraRightPath, arCameraRightAngle, "config/ArCamera-Right.xml");
 		}
 
 		// Only bother reading a config file and creating a camera set if there are any cameras.

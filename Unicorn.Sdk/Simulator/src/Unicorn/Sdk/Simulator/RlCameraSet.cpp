@@ -150,7 +150,7 @@ RlCameraSet RlCameraSet::FromSeparate
 				(
 					piecewise_construct,
 					forward_as_tuple(StereoChannel::Center),
-					forward_as_tuple(ViewOpticalState::GetFallbackRectilinearState())
+					forward_as_tuple(Pose(), ViewOpticalState::GetFallbackRectilinearState())
 				);
 			}
 			if (leftSource or rightSource)
@@ -169,7 +169,7 @@ RlCameraSet RlCameraSet::FromSeparate
 				(
 					piecewise_construct,
 					forward_as_tuple(StereoChannel::Center),
-					forward_as_tuple(ViewOpticalState::FromOpencvCalibrationFile("RlCamera-Opencv-Center.xml"))
+					forward_as_tuple(Pose(), ViewOpticalState::FromOpencvCalibrationFile("config/RlCamera-Opencv-Center.xml"))
 				);
 			}
 			if (leftSource or rightSource)
@@ -180,7 +180,7 @@ RlCameraSet RlCameraSet::FromSeparate
 			break;
 		case OpticsConfigType::Stereolabs:
 			if (!centerSource and leftSource and rightSource)
-				optics = FrameOpticalState::FromStereolabsConfigFile("RlCamera-Stereolabs.conf");
+				optics = FrameOpticalState::FromStereolabsConfigFile("config/RlCamera-Stereolabs.conf");
 			else
 				throw logic_error("When using a Stereolabs calibration file, there must be and must only be a Left and Right camera.");
 			break;
@@ -216,7 +216,7 @@ RlCameraSet RlCameraSet::FromStereo(string stereoDevicePath, OpticsConfigType op
 			throw logic_error("Internal Unicorn Error: OpenCV Stereo Calibration file not yet supported.");
 			break;
 		case OpticsConfigType::Stereolabs:
-			optics = FrameOpticalState::FromStereolabsConfigFile("RlCamera-Stereolabs.conf");
+			optics = FrameOpticalState::FromStereolabsConfigFile("config/RlCamera-Stereolabs.conf");
 			break;
 	}
 

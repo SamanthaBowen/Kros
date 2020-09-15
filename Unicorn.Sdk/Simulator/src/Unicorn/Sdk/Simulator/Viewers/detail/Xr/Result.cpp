@@ -41,6 +41,9 @@ namespace
 					case XR_ERROR_API_LAYER_NOT_PRESENT:
 						return "XR_ERROR_API_LAYER_NOT_PRESENT";
 					// TODO: ...
+					case XR_ERROR_GRAPHICS_REQUIREMENTS_CALL_MISSING:
+						return "XR_ERROR_GRAPHICS_REQUIREMENTS_CALL_MISSING";
+					// TODO: ...
 				}
 				
 				if (condition > 0)

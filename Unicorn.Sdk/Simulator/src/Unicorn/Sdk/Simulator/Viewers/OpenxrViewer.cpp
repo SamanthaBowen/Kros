@@ -22,6 +22,9 @@
 #include <OgreTextureManager.h>
 #include <OgreViewport.h>
 #include <OgreGL3PlusTexture.h>
+#include <OgreGLContext.h>
+#include <GLX/OgreGLXContext.h>
+#include <GLX/OgreGLXWindow.h>
 
 #include "Unicorn/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
 
@@ -41,6 +44,7 @@ using namespace boost::units;
 
 namespace Oxr = ::Xr;
 
+using namespace Unicorn::Utils;
 using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Aux::Media;
 
@@ -238,31 +242,33 @@ namespace
 	XrGraphicsBindingOpenGLXlibKHR GetOpenglXlibGraphicsBinding(Ogre::RenderWindow *ogreWindow)
 	{
 		GLXDrawable glxWindow;
-		Display *xDisplay;
-		GLXContext glxContext;
-		
+		Display *xDisplay;//Display *xXDisplay;
+		Ogre::GLContext *ogreGlContext;
+
 		ogreWindow->getCustomAttribute("WINDOW", &glxWindow);
-		//ogreWindow->getCustomAttribute("XDISPLAY", &xDisplay);
 		ogreWindow->getCustomAttribute("DISPLAY", &xDisplay);
-		ogreWindow->getCustomAttribute("GLXCONTEXT", &glxContext);
-		
+		//ogreWindow->getCustomAttribute("XDISPLAY", &xXDisplay);
+		ogreWindow->getCustomAttribute("GLCONTEXT", &ogreGlContext);
+
+		GLXContext glxContext = static_cast<Ogre::GLXContext*>(ogreGlContext)->mContext;
+
 		XWindowAttributes xWindowAttrs;
 		XGetWindowAttributes(xDisplay, glxWindow, &xWindowAttrs);
-		
+
 		uint32_t xVisualId = XVisualIDFromVisual(xWindowAttrs.visual);
 		uint32_t glxFbConfigId;
 		glXQueryDrawable(xDisplay, glxWindow, GLX_FBCONFIG_ID, &glxFbConfigId);
-		
+
 		const int glxAttrs[] = { GLX_FBCONFIG_ID, int(glxFbConfigId), None };
 		int glxChosenFbConfigCount;
-		
+
 		GLXFBConfig *glxFbConfigs = glXChooseFBConfig(xDisplay, XScreenNumberOfScreen(xWindowAttrs.screen), glxAttrs, &glxChosenFbConfigCount);
-		
+
 		if (glxChosenFbConfigCount != 1)
 			throw logic_error("Internal Unicorn Error: Either GLX is not cooperating, or Unicorn screwed up.");
-		
+
 		GLXFBConfig glxFbConfig = glxFbConfigs[0];
-		
+
 		return
 			XrGraphicsBindingOpenGLXlibKHR
 			{
@@ -287,7 +293,7 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	Oxr::InstanceCreateInfo instanceCreateInfo;
 	instanceCreateInfo.SetApplicationName("Unicorn SDK Simulator");
 	instanceCreateInfo.SetApplicationVersion(1);
-	instanceCreateInfo.SetApiVersion(Oxr::Version(1, 0, 0));
+	instanceCreateInfo.SetApiVersion(Oxr::Version::OpenxrCurrentApiVersion);
 	
 	instanceCreateInfo.AddEnabledExtension("XR_EXT_debug_utils");
 	instanceCreateInfo.AddEnabledExtension("XR_KHR_convert_timespec_time");
@@ -299,6 +305,38 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	auto system = mImpl->Instance.GetSystem(XR_FORM_FACTOR_HEAD_MOUNTED_DISPLAY);
 	
 	const auto graphicsBinding = GetOpenglXlibGraphicsBinding(monoWindow);
+	
+	// TODO: Add Graphics Requirement stuff to wrapper API.
+	
+	PFN_xrGetOpenGLGraphicsRequirementsKHR getGraphicsRequirements;
+	{
+		PFN_xrVoidFunction getGraphicsRequirementsV;
+		Oxr::Result r =
+			xrGetInstanceProcAddr(mImpl->Instance, "xrGetOpenGLGraphicsRequirementsKHR", &getGraphicsRequirementsV);
+		
+		if (!r.GetIsSuccess())
+			throw system_error(make_error_code(r));
+		
+		getGraphicsRequirements = PFN_xrGetOpenGLGraphicsRequirementsKHR(getGraphicsRequirementsV);
+	}
+	
+	XrGraphicsRequirementsOpenGLKHR graphicsRequirements = {};
+	graphicsRequirements.type = XR_TYPE_GRAPHICS_REQUIREMENTS_OPENGL_KHR;
+	graphicsRequirements.next = nullptr;
+	{
+		Oxr::Result r = getGraphicsRequirements(mImpl->Instance, system.GetId(), &graphicsRequirements);
+		
+		if (!r.GetIsSuccess())
+			throw system_error(make_error_code(r));
+	}
+	GLint currentOpenglMajor;
+	GLint currentOpenglMinor;
+	glGetIntegerv(GL_MAJOR_VERSION, &currentOpenglMajor);
+	glGetIntegerv(GL_MINOR_VERSION, &currentOpenglMinor);
+	Oxr::Version currentOpengl = Oxr::Version(currentOpenglMajor, currentOpenglMinor);
+
+	if (currentOpengl < Oxr::Version(graphicsRequirements.minApiVersionSupported))
+		throw runtime_error("OpenXR runtime requires a newer version of OpenGL.");
 	
 	Oxr::SessionCreateInfo sessionCreateInfo(system.GetId());
 	// TODO: SessionCreateInfo Extension mechanism

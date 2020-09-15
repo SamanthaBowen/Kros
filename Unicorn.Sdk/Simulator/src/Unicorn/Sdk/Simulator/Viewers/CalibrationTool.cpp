@@ -160,6 +160,11 @@ CalibrationTool::~CalibrationTool()
 	mKeyboard->setEventCallback(nullptr);
 }
 
+Space CalibrationTool::GetStageSpace() const
+{
+	return GetRoot()->GetSpace();
+}
+
 void CalibrationTool::Update()
 {
 	mKeyboard->capture();

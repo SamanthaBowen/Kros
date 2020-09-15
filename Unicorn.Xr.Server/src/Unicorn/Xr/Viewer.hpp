@@ -46,6 +46,8 @@ namespace Unicorn::Xr
 
 			virtual ~Viewer();
 
+			virtual Geometry::Space GetStageSpace() const = 0;
+
 			const std::vector<const View *> &GetViews() const;
 
 			template <typename Handler>

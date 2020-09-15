@@ -26,6 +26,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			virtual ~CalibrationTool();
 
+			virtual Xr::Geometry::Space GetStageSpace() const override;
+
 			virtual void Update() override;
 			boost::units::quantity<boost::units::si::frequency> GetAverageFramerate();
 

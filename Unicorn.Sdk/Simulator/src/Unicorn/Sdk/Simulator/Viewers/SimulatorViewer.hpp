@@ -34,7 +34,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			virtual ~SimulatorViewer();
 
-			virtual Xr::Geometry::Space GetStageSpace() const;
+			virtual Xr::Geometry::Space GetStageSpace() const override;
 
 			virtual Frequency GetArPossibleFramerate() = 0;
 			virtual Frequency GetArActualFramerate() = 0;

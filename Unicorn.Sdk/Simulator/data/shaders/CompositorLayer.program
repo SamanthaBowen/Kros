@@ -1,0 +1,30 @@
+vertex_program CompositorLayer_v unified
+{
+	delegate CompositorLayer_v_glsl
+}
+
+vertex_program CompositorLayer_v_glsl glsl
+{
+	source CompositorLayer.vert.glsl
+	
+	default_params
+	{
+		param_named_auto wvp worldviewproj_matrix
+		param_named_auto tex0mat texture_matrix 0
+	}
+}
+
+fragment_program CompositorLayer_f unified
+{
+	delegate CompositorLayer_f_glsl
+}
+
+fragment_program CompositorLayer_f_glsl glsl
+{
+	source CompositorLayer.frag.glsl
+	
+	default_params
+	{
+		param_named tex0 int 0
+	}
+}

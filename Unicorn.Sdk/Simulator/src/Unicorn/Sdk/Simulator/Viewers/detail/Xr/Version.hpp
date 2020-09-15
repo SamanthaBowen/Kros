@@ -8,11 +8,17 @@ namespace Xr
 	class Version
 	{
 		public:
+			static const Version OpenxrCurrentApiVersion;
+			
 			Version() = default;
 			constexpr Version(XrVersion internal);
-			constexpr Version(uint16_t major, uint16_t minor, uint32_t patch);
+			constexpr Version(uint16_t major, uint16_t minor, uint32_t patch = 0);
 			
 			constexpr operator XrVersion() const;
+			
+			constexpr bool operator <(Version rhs);
+			constexpr bool operator <=(Version rhs);
+			constexpr bool operator >=(Version rhs);
 			
 			constexpr uint16_t GetMajor() const;
 			constexpr uint16_t GetMinor() const;
@@ -26,6 +32,8 @@ namespace Xr
 	{
 	}
 	
+	inline constexpr const Version Version::OpenxrCurrentApiVersion = Version(XR_CURRENT_API_VERSION);
+	
 	inline constexpr Version::Version(uint16_t major, uint16_t minor, uint32_t patch) :
 		mInternal(XR_MAKE_VERSION(major, minor, patch))
 	{
@@ -34,6 +42,22 @@ namespace Xr
 	inline constexpr Version::operator XrVersion() const
 	{
 		return mInternal;
+	}
+	
+	inline constexpr bool Version::operator <(Version rhs)
+	{
+		// Because of how major and minor are laid out, we can just compare the whole value.
+		return mInternal < rhs.mInternal;
+	}
+	
+	inline constexpr bool Version::operator <=(Version rhs)
+	{
+		return mInternal <= rhs.mInternal;
+	}
+	
+	inline constexpr bool Version::operator >=(Version rhs)
+	{
+		return mInternal >= rhs.mInternal;
 	}
 	
 	inline constexpr uint16_t Version::GetMajor() const

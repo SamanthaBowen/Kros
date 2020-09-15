@@ -56,7 +56,7 @@ namespace Xr
 		SetApplicationVersion(1);
 		SetEngineName("");
 		SetEngineVersion(0);
-		SetApiVersion({ 1, 0, 0 });
+		SetApiVersion(Version::OpenxrCurrentApiVersion);
 		
 		mInternal.enabledApiLayerCount = 0;
 		mInternal.enabledApiLayerNames = nullptr;

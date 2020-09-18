@@ -234,7 +234,7 @@ void Compositor::ViewCompositor::CompositorLayer::Update(const Space &frameSpace
 		ToOgre
 		(
 			image.GetFov().GetIntrinsicCameraMatrix() *
-			GetHomographyMatrix(frameSpace, View, image) *
+		//	GetHomographyMatrix(frameSpace, View, image) *
 			inverse(View->GetFov().GetIntrinsicCameraMatrix())
 		);
 
@@ -244,12 +244,14 @@ void Compositor::ViewCompositor::CompositorLayer::Update(const Space &frameSpace
 	TextureUnitState->setTextureTransform(transform);
 }
 
-Compositor::Compositor()
+Compositor::Compositor(bool mirrorsY)
 {
+	const auto mirrorY = mirrorsY ? -1.0 : 1.0;
+
 	mScene = XrUiSession::GetInstance().GetOgreRoot()->createSceneManager();
 	mRectangle = make_unique<Ogre::Rectangle2D>(true);
 	mRectangle->setCorners(-1, 1, 1, -1);
-	mRectangle->setUVs(Ogre::Vector2(-0.5, 0.5), Ogre::Vector2(-0.5, -0.5), Ogre::Vector2(0.5, 0.5), Ogre::Vector2(0.5, -0.5));
+	mRectangle->setUVs(Ogre::Vector2(-0.5, mirrorY * 0.5), Ogre::Vector2(-0.5, mirrorY * -0.5), Ogre::Vector2(0.5, mirrorY * 0.5), Ogre::Vector2(0.5, mirrorY * -0.5));
 	mRectangle->setBoundingBox(Ogre::AxisAlignedBox::BOX_INFINITE);
 	mScene->getRootSceneNode()->attachObject(mRectangle.get());
 

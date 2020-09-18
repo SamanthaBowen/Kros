@@ -198,11 +198,9 @@ LayerViewImage OgreVrLayer::ViewInfo::Render()
 
 	mCamera->setAspectRatio(mView->GetAspectRatio());
 
-	if (const auto viewPoseOpt = mView->GetSpace().GetRelationPose(mSpace))
+	if (const auto viewPose = mView->GetSpace().GetRelationPose(mSpace))
 	{
-		const auto viewPose = *viewPoseOpt;
-
-		mCamera->setCustomViewMatrix(true, ToOgreAffine(viewer->GetPose().OffsetBy(viewPose)).inverse());
+		mCamera->setCustomViewMatrix(true, ToOgreAffine(*viewPose).inverse());
 		viewport->update();
 	}
 	else

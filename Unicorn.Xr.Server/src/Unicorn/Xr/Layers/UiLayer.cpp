@@ -105,12 +105,14 @@ namespace
 
 struct UiLayer::ViewInfo
 {
+	const Root *Root;
 	const View *View;
 	Ogre::Camera *Camera;
 	vec<size_t, 2> Resolution;
 	object_pool<ViewImageInfo, 2> Images;
 
-	explicit ViewInfo(const class View *view, Video::PixelImageEncoding imageEncoding, Ogre::Camera *camera) :
+	explicit ViewInfo(const class Root *root, const class View *view, Video::PixelImageEncoding imageEncoding, Ogre::Camera *camera) :
+		Root(root),
 		View(view),
 		Camera(camera),
 		Images
@@ -155,14 +157,14 @@ struct UiLayer::ViewInfo
 
 		camera->setAspectRatio(View->GetAspectRatio());
 
-		if (const auto viewPoseOpt = View->GetSpace().GetRelationPose(viewer->GetSpace()))
+		if (const auto viewPoseOpt = View->GetSpace().GetRelationPose(Root->GetSpace()))
 		{
 			const auto viewPose = *viewPoseOpt;
 
 			// TODO: The choice to use the Viewer pose relative to its parent is questionable.
 			//camera->setPosition(ToOgre(pose.Position));
 			//camera->setOrientation(ToOgre(pose.Orientation));
-			camera->setCustomViewMatrix(true, ToOgreAffine(viewer->GetPose().OffsetBy(viewPose)).inverse());
+			camera->setCustomViewMatrix(true, ToOgreAffine(viewPose).inverse());
 
 			viewport->update();
 		}
@@ -271,7 +273,7 @@ void UiLayer::HandleViewAdded(const View *view)
 	camera->setNearClipDistance(NearClipDistance);
 	viewer->mCameraNode->attachObject(camera);
 
-	mViewInfos.emplace(std::piecewise_construct, make_tuple(view), make_tuple(view, mImageEncoding, camera));
+	mViewInfos.emplace(std::piecewise_construct, make_tuple(view), make_tuple(mRoot, view, mImageEncoding, camera));
 }
 
 void UiLayer::HandleViewRemoved(const View *view)

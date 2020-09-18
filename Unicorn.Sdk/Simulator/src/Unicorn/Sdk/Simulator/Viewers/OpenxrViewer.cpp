@@ -197,7 +197,7 @@ OpenxrViewer::OpenxrViewer
 	SimulatorViewer("OpenXR Simulator Viewer", earth),
 	mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mImpl(make_unique<Impl>()),
-	mCompositor(make_unique<Compositor>()),
+	mCompositor(make_unique<Compositor>(true)),
 	mStationOrbitAnchor(nullptr),
 	mStationOrbit(nullptr),
 	mStation(make_unique<Station>(this))

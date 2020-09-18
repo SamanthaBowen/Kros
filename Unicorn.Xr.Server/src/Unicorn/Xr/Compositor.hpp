@@ -11,7 +11,7 @@ namespace Unicorn::Xr
 	class Compositor
 	{
 		public:
-			Compositor();
+			Compositor(bool mirrorsY = false);
 			~Compositor();
 
 			void ClearViews();

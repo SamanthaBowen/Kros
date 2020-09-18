@@ -4,22 +4,35 @@
 #include <openxr/openxr.h>
 #include <Unicorn/Xr/Pose.hpp>
 
+#include "Quaternion.hpp"
+#include "Vector.hpp"
+
 namespace Xr
 {
 	class Pose
 	{
 		public:
 			static const Pose Identity;
-			
-			Pose(const Unicorn::Xr::Pose &other);
+
 			constexpr Pose(const XrPosef &other);
-			
-			operator Unicorn::Xr::Pose() const;
+			Pose(const Unicorn::Xr::Pose &other);
+
 			constexpr operator const XrPosef &() const;
+			operator Unicorn::Xr::Pose() const;
+
+			constexpr Quaternion GetOrientation() const;
+			constexpr Vector3 GetPosition() const;
 		private:
 			XrPosef mInternal;
 	};
-	
+
+	inline constexpr Pose::Pose(const XrPosef &other) :
+		mInternal(other)
+	{
+	}
+
+	inline constexpr const Pose Pose::Identity(XrPosef { { 0, 0, 0, 1}, { 0, 0, 0 } });
+
 	inline Pose::Pose(const Unicorn::Xr::Pose &other)
 	{
 		mInternal.orientation.x = X(other.Orientation);
@@ -31,14 +44,12 @@ namespace Xr
 		mInternal.position.y = Y(other.Position) / boost::units::si::meters;
 		mInternal.position.z = Z(other.Position) / boost::units::si::meters;
 	}
-	
-	inline constexpr Pose::Pose(const XrPosef &other) :
-		mInternal(other)
+
+	inline constexpr Pose::operator const XrPosef &() const
 	{
+		return mInternal;
 	}
-	
-	inline constexpr const Pose Pose::Identity(XrPosef { { 0, 0, 0, 1}, { 0, 0, 0 } });
-	
+
 	inline Pose::operator Unicorn::Xr::Pose() const
 	{
 		Unicorn::Xr::Pose pose;
@@ -65,10 +76,15 @@ namespace Xr
 		
 		return pose;
 	}
-	
-	inline constexpr Pose::operator const XrPosef &() const
+
+	inline constexpr Quaternion Pose::GetOrientation() const
 	{
-		return mInternal;
+		return mInternal.orientation;
+	}
+
+	inline constexpr Vector3 Pose::GetPosition() const
+	{
+		return mInternal.position;
 	}
 }
 

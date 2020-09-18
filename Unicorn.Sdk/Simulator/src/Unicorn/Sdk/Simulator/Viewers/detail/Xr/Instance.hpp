@@ -19,24 +19,30 @@ namespace Xr
 	{
 		public:
 			Instance(const Instance &) = delete;
-			
+
 			constexpr Instance();
 			Instance(Instance &&other);
 			constexpr Instance(std::nullptr_t np);
 			constexpr explicit Instance(XrInstance internal);
-			
+
 			Instance(const InstanceCreateInfo &createInfo);
 			Instance(const InstanceCreateInfo &createInfo, Result &result);
-			
+
 			~Instance();
-			
+
 			constexpr operator XrInstance();
-			
+
 			Instance &operator =(Instance &&rhs);
-			
+
+			template <typename FunctionPointer>
+			FunctionPointer GetProcedure(const char *name, Result &result);
+
+			template <typename FunctionPointer>
+			FunctionPointer GetProcedure(const char *name);
+
 			InstanceProperties GetProperties();
 			InstanceProperties GetProperties(Result &result);
-			
+
 			SystemId GetSystemId(const SystemRequest &request);
 			SystemId GetSystemId(const SystemRequest &request, Result &result);
 			SystemId GetSystemId(FormFactor formFactor);
@@ -108,6 +114,27 @@ namespace Xr
 	{
 		std::swap(mInternal, rhs.mInternal);
 		return *this;
+	}
+	
+	template <typename FunctionPointer>
+	FunctionPointer Instance::GetProcedure(const char *name, Result &result)
+	{
+		PFN_xrVoidFunction function;
+
+		result = xrGetInstanceProcAddr(*this, name, &function);
+		return FunctionPointer(function);
+	}
+
+	template <typename FunctionPointer>
+	FunctionPointer Instance::GetProcedure(const char *name)
+	{
+		Result result;
+		auto function = GetProcedure<FunctionPointer>(name, result);
+
+		if (!result.GetIsSuccess())
+			throw std::system_error(make_error_code(result));
+
+		return function;
 	}
 	
 	inline InstanceProperties Instance::GetProperties(Result &result)
@@ -237,21 +264,24 @@ namespace Xr
 		
 		return path;
 	}
-	
+
 	inline std::string Instance::GetString(Path path, Result &result)
 	{
 		uint32_t strBufferSize;
-		
-		xrPathToString(mInternal, path, 0, &strBufferSize, nullptr);
-		
+
+		result = xrPathToString(mInternal, path, 0, &strBufferSize, nullptr);
+
+		if (!result.GetIsSuccess())
+			return "";
+
 		std::string str;
 		str.resize(strBufferSize - 1);
-		
-		xrPathToString(mInternal, path, str.size() + 1, &strBufferSize, str.data());
-		
+
+		result = xrPathToString(mInternal, path, str.size() + 1, &strBufferSize, str.data());
+
 		return str;
 	}
-	
+
 	inline std::string Instance::GetString(Path path)
 	{
 		Result result;

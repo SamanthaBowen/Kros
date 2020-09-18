@@ -2,8 +2,8 @@
 #define Xr_Space_hpp
 
 #include <openxr/openxr.h>
-#include <Unicorn/Xr/Geometry/SpaceRelation.hpp>
 
+#include "SpaceRelation.hpp"
 #include "Time.hpp"
 
 namespace Xr
@@ -26,9 +26,9 @@ namespace Xr
 			Space &operator =(Space &&rhs);
 			constexpr Space &operator =(std::nullptr_t np);
 			
-			Unicorn::Xr::Geometry::SpaceRelation Locate(XrSpace base, Time time, void *next, Result &result);
-			Unicorn::Xr::Geometry::SpaceRelation Locate(XrSpace base, Time time, Result &result);
-			Unicorn::Xr::Geometry::SpaceRelation Locate(XrSpace base, Time time);
+			SpaceRelation Locate(XrSpace base, Time time, void *next, Result &result);
+			SpaceRelation Locate(XrSpace base, Time time, Result &result);
+			SpaceRelation Locate(XrSpace base, Time time);
 		private:
 			std::shared_ptr<XrSpace> mInternal;
 			
@@ -82,72 +82,22 @@ namespace Xr
 		return *this;
 	}
 	
-	inline Unicorn::Xr::Geometry::SpaceRelation Space::Locate(XrSpace base, Time time, void *next, Result &result)
+	inline SpaceRelation Space::Locate(XrSpace base, Time time, void *next, Result &result)
 	{
 		XrSpaceVelocity velocity { XR_TYPE_SPACE_VELOCITY, next, 0 };
 		XrSpaceLocation location { XR_TYPE_SPACE_LOCATION, &velocity, 0 };
-		
+
 		result = xrLocateSpace(GetInternal(), base, time, &location);
-		
-		Unicorn::Xr::Geometry::SpaceRelation relation;
-		
-		// TODO: Provide Tracked bits, somehow.
-		
-		if (location.locationFlags & XR_SPACE_LOCATION_ORIENTATION_VALID_BIT)
-		{
-			relation.Orientation =
-				normalized
-				(
-					boost::qvm::quat<double>
-					{
-						location.pose.orientation.w,
-						location.pose.orientation.x,
-						location.pose.orientation.y,
-						location.pose.orientation.z
-					}
-				);
-		}
-		if (location.locationFlags & XR_SPACE_LOCATION_POSITION_VALID_BIT)
-		{
-			relation.Position =
-				boost::qvm::vec<Unicorn::Xr::Geometry::Length, 3>
-				{
-					location.pose.position.x * boost::units::si::meters,
-					location.pose.position.y * boost::units::si::meters,
-					location.pose.position.z * boost::units::si::meters
-				};
-		}
-		
-		if (velocity.velocityFlags & XR_SPACE_VELOCITY_LINEAR_VALID_BIT)
-		{
-			relation.LinearVelocity =
-				boost::qvm::vec<boost::units::quantity<boost::units::si::velocity>, 3>
-				{
-					velocity.linearVelocity.x * boost::units::si::meters / boost::units::si::second,
-					velocity.linearVelocity.y * boost::units::si::meters / boost::units::si::second,
-					velocity.linearVelocity.z * boost::units::si::meters / boost::units::si::second
-				};
-		}
-		if (velocity.velocityFlags & XR_SPACE_VELOCITY_ANGULAR_VALID_BIT)
-		{
-			relation.AngularVelocity =
-				boost::qvm::vec<boost::units::quantity<boost::units::si::angular_velocity>, 3>
-				{
-					velocity.angularVelocity.x * boost::units::si::radians / boost::units::si::second,
-					velocity.angularVelocity.y * boost::units::si::radians / boost::units::si::second,
-					velocity.angularVelocity.z * boost::units::si::radians / boost::units::si::second
-				};
-		}
-		
-		return relation;
+
+		return SpaceRelation(location, velocity);
 	}
 	
-	inline Unicorn::Xr::Geometry::SpaceRelation Space::Locate(XrSpace base, Time time, Result &result)
+	inline SpaceRelation Space::Locate(XrSpace base, Time time, Result &result)
 	{
 		return Locate(base, time, nullptr, result);
 	}
 	
-	inline Unicorn::Xr::Geometry::SpaceRelation Space::Locate(XrSpace base, Time time)
+	inline SpaceRelation Space::Locate(XrSpace base, Time time)
 	{
 		Result result;
 		auto relation = Locate(base, time, result);

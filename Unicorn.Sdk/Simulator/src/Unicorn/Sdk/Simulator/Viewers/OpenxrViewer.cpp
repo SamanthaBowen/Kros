@@ -299,7 +299,7 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	instanceCreateInfo.AddEnabledExtension("XR_KHR_convert_timespec_time");
 	instanceCreateInfo.AddEnabledExtension("XR_KHR_opengl_enable");
 	instanceCreateInfo.AddEnabledExtension("XR_KHR_vulkan_enable");
-	instanceCreateInfo.AddEnabledExtension("XR_MND_headless");
+	//instanceCreateInfo.AddEnabledExtension("XR_MND_headless");
 	
 	mImpl->Instance = Oxr::Instance(instanceCreateInfo);
 	auto system = mImpl->Instance.GetSystem(XR_FORM_FACTOR_HEAD_MOUNTED_DISPLAY);
@@ -308,17 +308,8 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	
 	// TODO: Add Graphics Requirement stuff to wrapper API.
 	
-	PFN_xrGetOpenGLGraphicsRequirementsKHR getGraphicsRequirements;
-	{
-		PFN_xrVoidFunction getGraphicsRequirementsV;
-		Oxr::Result r =
-			xrGetInstanceProcAddr(mImpl->Instance, "xrGetOpenGLGraphicsRequirementsKHR", &getGraphicsRequirementsV);
-		
-		if (!r.GetIsSuccess())
-			throw system_error(make_error_code(r));
-		
-		getGraphicsRequirements = PFN_xrGetOpenGLGraphicsRequirementsKHR(getGraphicsRequirementsV);
-	}
+	const auto getGraphicsRequirements =
+		mImpl->Instance.GetProcedure<PFN_xrGetOpenGLGraphicsRequirementsKHR>("xrGetOpenGLGraphicsRequirementsKHR");
 	
 	XrGraphicsRequirementsOpenGLKHR graphicsRequirements = {};
 	graphicsRequirements.type = XR_TYPE_GRAPHICS_REQUIREMENTS_OPENGL_KHR;
@@ -444,8 +435,6 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 		}
 	}
 	mImpl->EnvironmentBlendMode = environmentBlendMode.value();
-	
-	mImpl->Session.Begin(viewConfig.GetType());
 }
 
 void OpenxrViewer::InitializeOgre()
@@ -488,7 +477,18 @@ void OpenxrViewer::Update()
 		}
 	}
 	
-	if (mImpl->SessionState == Oxr::SessionState::Stopping)
+	if (mImpl->SessionState == Oxr::SessionState::Ready)
+	{
+		Oxr::Result r;
+
+		mImpl->Session.Begin(mImpl->ViewConfigurationType, r);
+
+		if (r.GetIsSuccess())
+			mImpl->SessionState = Oxr::SessionState::Synchronized;
+		else if (r != XR_ERROR_SESSION_RUNNING)
+			throw system_error(make_error_code(r));
+	}
+	else if (mImpl->SessionState == Oxr::SessionState::Stopping)
 		mImpl->Session.End();
 	
 	if (!mImpl->SessionState.GetIsRunning())

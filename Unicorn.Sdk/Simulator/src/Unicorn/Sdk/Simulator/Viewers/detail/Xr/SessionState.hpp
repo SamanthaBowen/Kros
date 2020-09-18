@@ -8,7 +8,12 @@ namespace Xr
 	class SessionState
 	{
 		public:
+			// TODO: ...
+			static constexpr XrSessionState Ready = XR_SESSION_STATE_READY;
+			static constexpr XrSessionState Synchronized = XR_SESSION_STATE_SYNCHRONIZED;
+			// TODO: ...
 			static constexpr XrSessionState Stopping = XR_SESSION_STATE_STOPPING;
+			// TODO: ...
 			
 			constexpr SessionState(XrSessionState other);
 			

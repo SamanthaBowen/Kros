@@ -13,13 +13,13 @@ namespace Xr
 	{
 		public:
 			using Angle = boost::units::quantity<boost::units::si::plane_angle, float>;
-			
+
 			Fov() = default;
 			constexpr Fov(XrFovf internal);
-			
+
 			constexpr operator XrFovf() const;
 			constexpr operator Unicorn::Utils::Geometry::Fov() const;
-			
+
 			constexpr Angle GetLeft() const;
 			constexpr Angle GetRight() const;
 			constexpr Angle GetUp() const;
@@ -27,17 +27,17 @@ namespace Xr
 		private:
 			XrFovf mInternal;
 	};
-	
+
 	inline constexpr Fov::Fov(XrFovf internal) :
 		mInternal(internal)
 	{
 	}
-	
+
 	inline constexpr Fov::operator XrFovf() const
 	{
 		return mInternal;
 	}
-	
+
 	inline constexpr Fov::operator Unicorn::Utils::Geometry::Fov() const
 	{
 		Unicorn::Utils::Geometry::Fov result;

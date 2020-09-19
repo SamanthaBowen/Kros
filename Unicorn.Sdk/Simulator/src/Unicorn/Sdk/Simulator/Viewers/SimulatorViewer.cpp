@@ -20,6 +20,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input;
+using namespace Unicorn::Xr::Layers;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 
@@ -151,6 +152,9 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 				caret->StopAttachedSelection();
 		}
 	);
+
+	mVrLayerSlot = make_shared<WrapperLayer>();
+	AddLayer(mVrLayerSlot);
 }
 
 SimulatorViewer::~SimulatorViewer()
@@ -160,6 +164,11 @@ SimulatorViewer::~SimulatorViewer()
 Space SimulatorViewer::GetStageSpace() const
 {
 	return GetRoot()->GetSpace();
+}
+
+void SimulatorViewer::SetVrLayer(shared_ptr<Layer> layer)
+{
+	mVrLayerSlot->SetInnerLayer(move(layer));
 }
 
 Station *SimulatorViewer::GetStation()

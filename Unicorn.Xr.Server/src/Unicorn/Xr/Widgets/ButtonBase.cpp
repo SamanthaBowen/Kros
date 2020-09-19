@@ -107,6 +107,11 @@ void ButtonBase::SetFaceWidget(shared_ptr<Widget> faceWidget)
 	UpdateSizeConstraints();
 }
 
+void ButtonBase::SetFaceWidget(unique_ptr<Widget> faceWidget)
+{
+	SetFaceWidget(shared_ptr<Widget>(move(faceWidget)));
+}
+
 void ButtonBase::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	mBlock->SetSpecifiedStyle

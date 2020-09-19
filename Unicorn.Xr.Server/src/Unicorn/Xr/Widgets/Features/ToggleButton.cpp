@@ -85,6 +85,11 @@ void ToggleButton::SetFaceWidget(shared_ptr<Widget> faceWidget)
 	mInnerWidget->SetFaceWidget(move(faceWidget));
 }
 
+void ToggleButton::SetFaceWidgetImpl(unique_ptr<Widget> faceWidget)
+{
+	mInnerWidget->SetFaceWidget(move(faceWidget));
+}
+
 void ToggleButton::HandleValueChanged(const optional<bool> &oldValue, const optional<bool> &newValue)
 {
 	if (auto valueOpt = TryGetValue())

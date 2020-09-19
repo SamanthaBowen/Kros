@@ -14,6 +14,11 @@ namespace Unicorn::Xr
 {
 	class Viewer;
 
+	namespace Layers
+	{
+		class WrapperLayer;
+	}
+
 	namespace Widgets
 	{
 		class LayerPreview;
@@ -22,10 +27,13 @@ namespace Unicorn::Xr
 	class Layer
 	{
 		friend Xr::Viewer;
+		friend Xr::Layers::WrapperLayer;
 		friend Xr::Widgets::LayerPreview;
 
 		protected:
 			Layer();
+
+			const Utils::registry<Viewer *> &GetViewers();
 
 			virtual void HandleViewerAdded(Viewer *viewer) {};
 			virtual void HandleViewerRemoved(Viewer *viewer) {};

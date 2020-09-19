@@ -23,6 +23,7 @@ namespace Unicorn::Xr::Widgets
 			Widget *GetFaceWidget() const;
 			void SetFaceWidget(Widget *faceWidget);
 			void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
+			void SetFaceWidget(std::unique_ptr<Widget> faceWidget);
 
 			template <typename Func>
 			boost::signals2::connection AddTraveledRatioChangedHandler(Func &&func) { return mTraveledRatioChanged.connect(func); }

@@ -41,7 +41,7 @@ namespace
 		buffer->lock(Ogre::HardwareBuffer::HBL_WRITE_ONLY);
 		const auto &pixelBox = buffer->getCurrentLock();
 
-		Ogre::PixelUtil::packColour(Ogre::ColourValue(0, 0, 0, 9), instance->getFormat(), pixelBox.data);
+		Ogre::PixelUtil::packColour(Ogre::ColourValue(0, 0, 0, 0), instance->getFormat(), pixelBox.data);
 
 		buffer->unlock();
 
@@ -234,7 +234,7 @@ void Compositor::ViewCompositor::CompositorLayer::Update(const Space &frameSpace
 		ToOgre
 		(
 			image.GetFov().GetIntrinsicCameraMatrix() *
-		//	GetHomographyMatrix(frameSpace, View, image) *
+			//GetHomographyMatrix(frameSpace, View, image) *
 			inverse(View->GetFov().GetIntrinsicCameraMatrix())
 		);
 

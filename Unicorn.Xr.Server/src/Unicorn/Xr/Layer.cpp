@@ -15,6 +15,11 @@ Layer::Layer()
 	mViewers.connect_removed(bind(&Layer::OnViewerRemoved, this, _1));
 }
 
+const registry<Viewer *> &Layer::GetViewers()
+{
+	return mViewers;
+}
+
 registration<Viewer *> Layer::RegisterViewer(Viewer *viewer)
 {
 	return mViewers.insert(viewer);

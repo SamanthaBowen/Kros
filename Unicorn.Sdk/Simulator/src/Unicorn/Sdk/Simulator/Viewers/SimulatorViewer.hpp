@@ -14,6 +14,7 @@
 #include <Unicorn/Xr/Viewer.hpp>
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 #include <Unicorn/Xr/Geometry/Space.hpp>
+#include <Unicorn/Xr/Layers/WrapperLayer.hpp>
 
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/Station.hpp"
@@ -40,6 +41,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			virtual Frequency GetArActualFramerate() = 0;
 			virtual Duration GetArLatency() = 0;
 
+			void SetVrLayer(std::shared_ptr<Xr::Layer> layer);
+
 			virtual std::shared_ptr<Xr::Widgets::TextCaret> ConsiderCaret
 			(
 				Xr::Widgets::Features::TextFeatureBase *target,
@@ -65,6 +68,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		private:
 			struct PrimaryCaretInfo;
 
+			std::shared_ptr<Xr::Layers::WrapperLayer> mVrLayerSlot;
 			std::unordered_map<Xr::Widgets::TextCaret *, PrimaryCaretInfo> mPrimaryCaretInfos;
 			Aux::Input::OutSignal<std::shared_ptr<const Xr::Widgets::TextCaret>> *mPrimaryCaretCreated;
 			

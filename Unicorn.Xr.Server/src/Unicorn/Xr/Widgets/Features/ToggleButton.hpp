@@ -26,6 +26,9 @@ namespace Unicorn::Xr::Widgets::Features
 			Widget *GetFaceWidget() const;
 			void SetFaceWidget(Widget *faceWidget);
 			void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
+
+			template <typename W>
+			void SetFaceWidget(std::unique_ptr<W> faceWidget);
 		protected:
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
@@ -35,8 +38,16 @@ namespace Unicorn::Xr::Widgets::Features
 			boost::signals2::scoped_connection mPressedConnection;
 			boost::signals2::scoped_connection mReleasedConnection;
 
+			void SetFaceWidgetImpl(std::unique_ptr<Widget> faceWidget);
+
 			virtual void HandleValueChanged(const std::optional<bool> &oldValue, const std::optional<bool> &newValue) override;
 	};
+
+	template <typename W>
+	void ToggleButton::SetFaceWidget(std::unique_ptr<W> faceWidget)
+	{
+		SetFaceWidgetImpl(std::unique_ptr<Widget>(move(faceWidget)));
+	}
 
 	/*
 	template <typename Handler>

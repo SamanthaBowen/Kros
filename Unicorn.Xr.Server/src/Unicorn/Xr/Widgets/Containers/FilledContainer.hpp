@@ -24,12 +24,16 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			FilledContainer();
 			FilledContainer(Utils::Text::utf8 name);
+			FilledContainer(Widget *widget);
+			FilledContainer(std::unique_ptr<Widget> widget);
 			virtual ~FilledContainer();
 
 			Widget *AddWidget(Widget *widget);
 			Widget *AddWidget(Widget *widget, SizeMode sizeMode);
 			const std::shared_ptr<Widget> &AddWidget(const std::shared_ptr<Widget> &widget);
 			const std::shared_ptr<Widget> &AddWidget(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
+			void AddWidget(std::unique_ptr<Widget> widget);
+			void AddWidget(std::unique_ptr<Widget> widget, SizeMode sizeMode);
 
 			virtual void RemoveWidget(Widget *widget) override;
 
@@ -85,6 +89,18 @@ namespace Unicorn::Xr::Widgets::Containers
 	{
 		AddWidgetImpl(widget, sizeMode);
 		return widget;
+	}
+
+	inline void FilledContainer::AddWidget(std::unique_ptr<Widget> widget)
+	{
+		// TODO: Use AddEntity(unique_ptr).
+		AddWidget(std::shared_ptr<Widget>(move(widget)));
+	}
+
+	inline void FilledContainer::AddWidget(std::unique_ptr<Widget> widget, SizeMode sizeMode)
+	{
+		// TODO: Use AddEntity(unique_ptr).
+		AddWidget(std::shared_ptr<Widget>(move(widget)), sizeMode);
 	}
 }
 

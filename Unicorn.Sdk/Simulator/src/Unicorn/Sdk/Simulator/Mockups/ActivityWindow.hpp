@@ -66,6 +66,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleContainer;
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleMainRow;
 			std::unique_ptr<Xr::Widgets::Features::Label> mTitleLabel;
+			std::unique_ptr<Xr::Widgets::Features::ToggleButton> mIsFullspaceButton;
 			std::unique_ptr<Xr::Widgets::Features::ToggleButton> mIsHiddenButton;
 			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mCloseButton;
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleNavigationRow;
@@ -90,6 +91,9 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			void SetTitle(Utils::Text::utf8 title);
 			void SetAccentColor(Aux::Graphics::Colors::Color accentColor);
+
+			bool GetIsFullspace() const;
+			void SetIsFullspace(bool isFullspace);
 
 			void SetActionBarIsVisible(bool actionBarIsVisible);
 

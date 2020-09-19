@@ -20,8 +20,9 @@
 #include "Activities/EmailActivity.hpp"
 #include "Activities/LaunchMenuActivity.hpp"
 #include "Activities/VoxelDrawingActivity.hpp"
-#include "Activities/VrActivity.hpp"
 #include "Activities/WelcomeActivity.hpp"
+
+#include "VrActivity.hpp"
 
 using namespace std;
 using namespace std::placeholders;

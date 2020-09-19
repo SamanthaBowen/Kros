@@ -28,6 +28,18 @@ FilledContainer::FilledContainer(utf8 name) :
 	UpdateSizeConstraints();
 }
 
+FilledContainer::FilledContainer(Widget *widget) :
+	FilledContainer("Filled Container of " + widget->GetName())
+{
+	AddWidget(widget);
+}
+
+FilledContainer::FilledContainer(unique_ptr<Widget> widget) :
+	FilledContainer("Filled Container of " + widget->GetName())
+{
+	AddWidget(move(widget));
+}
+
 FilledContainer::~FilledContainer()
 {
 }

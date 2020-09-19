@@ -2,18 +2,22 @@
 
 #include "ActivityWindow.hpp"
 
+#include <Unicorn/Xr/Graphics/detail/FreeImagePicture.hpp>
 #include <Unicorn/Xr/Reference/Metric.hpp>
 #include <Unicorn/Xr/Sources/PropertySource.hpp>
+#include <Unicorn/Xr/Widgets/Features/PictureView.hpp>
 
 #include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
 
 #include "Station.hpp"
+#include "VrActivity.hpp"
 
 using namespace std;
 using namespace std::placeholders;
 using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Graphics::Colors;
 
+using namespace Unicorn::Xr::Graphics::detail;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Styling;
@@ -32,6 +36,24 @@ ActivityWindow::ActivityWindow(Station *station) :
 	mTitleContainer = make_unique<LinearContainer>("Title Container", DirectionSpec::NextLine);
 	mTitleMainRow = make_unique<LinearContainer>("Title Main Row", DirectionSpec::Next);
 	mTitleNavigationRow = make_unique<LinearContainer>("Title Navigation Row", DirectionSpec::Next);
+
+	mIsFullspaceButton =
+		make_unique<ToggleButton>
+		(
+			"Is Fullspace Button",
+			make_shared<PropertySource<bool>>
+			(
+				bind(&ActivityWindow::GetIsFullspace, this), bind(&ActivityWindow::SetIsFullspace, this, _1),
+				nullptr
+			)
+		);
+
+	{
+		auto picture = make_shared<FreeImagePicture>("data/icons/Material/open_in_full-white.png");
+		mIsFullspaceButton->SetFaceWidget(make_unique<PictureView>(move(picture)));
+	}
+
+	mIsFullspaceButton->SetSpecifiedIsPresented(false);
 
 	mIsHiddenButton =
 		make_unique<ToggleButton>
@@ -75,6 +97,7 @@ ActivityWindow::ActivityWindow(Station *station) :
 	);
 
 	mTitleMainRow->AddWidget(mTitleLabel.get(), LinearContainer::AlongSizeMode::Max);
+	mTitleMainRow->AddWidget(mIsFullspaceButton.get());
 	mTitleMainRow->AddWidget(mIsHiddenButton.get());
 	mTitleMainRow->AddWidget(mCloseButton.get());
 
@@ -138,6 +161,20 @@ ActivityWindow::ActivityWindow(Station *station, unique_ptr<Activity> activity) 
 Station *ActivityWindow::GetStation()
 {
 	return mStation;
+}
+
+bool ActivityWindow::GetIsFullspace() const
+{
+	if (const VrActivity *activityVr = dynamic_cast<const VrActivity *>(mActivity.get()))
+		return activityVr->GetIsFullspace();
+	else
+		return false;
+}
+
+void ActivityWindow::SetIsFullspace(bool isFullspace)
+{
+	if (VrActivity *activityVr = dynamic_cast<VrActivity *>(mActivity.get()))
+		activityVr->SetIsFullspace(isFullspace);
 }
 
 bool ActivityWindow::GetIsHidden() const
@@ -224,6 +261,8 @@ void ActivityWindow::SetActivityImpl(unique_ptr<Activity> activity)
 		mColorChangedConnection = mActivity->AddAccentColorChangedHandler(bind(&ActivityWindow::SetAccentColor, this, _2));
 		SetAccentColor(mActivity->GetAccentColor());
 
+		mIsFullspaceButton->SetSpecifiedIsPresented(dynamic_cast<const VrActivity *>(mActivity.get()));
+
 		mIntentChangedConnection =
 			mActivity->AddIntentChangedHandler
 			(
@@ -251,6 +290,7 @@ void ActivityWindow::SetActivityImpl(unique_ptr<Activity> activity)
 	else
 	{
 		SetTitle("null activity");
+		mIsFullspaceButton->SetSpecifiedIsPresented(false);
 		SetInnerWidget(nullptr);
 	}
 }

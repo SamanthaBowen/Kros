@@ -74,6 +74,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			std::unique_ptr<ActivityIntentBar> mIntentBar;
 			std::unique_ptr<ActivityActionBar> mActionBar;
 
+			boost::signals2::signal<void (bool oldIsHidden, bool newIsHidden)> mIsFullspaceChanged;
 			boost::signals2::signal<void (bool oldIsHidden, bool newIsHidden)> mIsHiddenChanged;
 			boost::signals2::signal<void (const Utils::Text::utf8 &oldTitle, const Utils::Text::utf8 &newTitle)> mTitleChanged;
 			boost::signals2::signal<void (const Aux::Graphics::Colors::Color &oldColor, const Aux::Graphics::Colors::Color &newColor)> mColorChanged;
@@ -95,6 +96,9 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			bool GetIsFullspace() const;
 			void SetIsFullspace(bool isFullspace);
 
+			template <typename Handler>
+			boost::signals2::connection AddIsFullspaceChangedHandler(Handler &&handler);
+
 			void SetActionBarIsVisible(bool actionBarIsVisible);
 
 			void SetActivityImpl(std::unique_ptr<Activity> activity);
@@ -102,6 +106,12 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			void UpdateHistoryBar();
 	};
+
+	template <typename Handler>
+	inline boost::signals2::connection ActivityWindow::AddIsFullspaceChangedHandler(Handler &&handler)
+	{
+		return mIsFullspaceChanged.connect(std::forward<Handler>(handler));
+	}
 
 	template <typename Handler>
 	inline boost::signals2::connection ActivityWindow::AddIsHiddenChangedHandler(Handler &&handler)

@@ -126,6 +126,8 @@ namespace
 		p0->setIlluminationStage(Ogre::IS_AMBIENT);
 		p0->setVertexProgram("LayerPreview_v");
 		p0->setFragmentProgram("LayerPreview_f");
+		p0->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA);
+		p0->setDepthWriteEnabled(false);
 
 		return material;
 	}

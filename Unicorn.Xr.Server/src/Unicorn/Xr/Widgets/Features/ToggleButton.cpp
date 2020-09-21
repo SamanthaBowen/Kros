@@ -35,6 +35,11 @@ ToggleButton::ToggleButton(utf8 name, shared_ptr<Source<bool>> source) :
 	mStylePressedSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Pressed)),
 	mStyleToggledSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Untoggled, StylePseudoTag::Toggled))
 {
+	/*
+		TODO: This should be able to update "toggle" state even if the Source does not provie a value changed event.
+		Since if we SetValue, the value has probably changed and can be verified with GetValue.
+	*/
+
 	mPressedConnection =
 		mInnerWidget->AddPressedHandler
 		(

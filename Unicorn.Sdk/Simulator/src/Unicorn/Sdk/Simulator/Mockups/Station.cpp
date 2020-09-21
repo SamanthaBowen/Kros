@@ -20,9 +20,8 @@
 #include "Activities/EmailActivity.hpp"
 #include "Activities/LaunchMenuActivity.hpp"
 #include "Activities/VoxelDrawingActivity.hpp"
+#include "Activities/VrGameActivity.hpp"
 #include "Activities/WelcomeActivity.hpp"
-
-#include "VrActivity.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -183,8 +182,8 @@ unique_ptr<Activity> Station::AcquireActivity(ActivityIntent intent)
 		return make_unique<EmailActivity>(move(intent));
 	else if (PathMatches(path, "New", "Voxel Drawing"))
 		return make_unique<VoxelDrawingActivity>(move(intent));
-	else if (PathMatches(path, "VR"))
-		return make_unique<VrActivity>(move(intent));
+	else if (PathMatches(path, "New", "VR Game"))
+		return make_unique<VrGameActivity>(move(intent));
 	else
 		return make_unique<DefaultActivity>(move(intent));
 }

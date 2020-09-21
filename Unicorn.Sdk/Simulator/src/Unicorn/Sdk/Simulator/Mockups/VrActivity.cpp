@@ -3,27 +3,22 @@
 #include <Unicorn/Xr/Reference/Metric.hpp>
 #include <Unicorn/Xr/Widgets/Containers/FilledContainer.hpp>
 
-#include <Unicorn/Xr/Layers/SolidColorLayer.hpp>
-#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
-
-#include <Unicorn/Xr/Layers/RlLayer.hpp>
-#include "Unicorn/Sdk/Simulator/RlCameraSet.hpp"
-
 using namespace std;
 
+using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Xr::Layers;
+
+using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 
 using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Reference;
 
-VrActivity::VrActivity(ActivityIntent intent) :
-	Activity("VR", LimeGreen, move(intent)),
-	mLayer(make_shared<SolidColorLayer>(Colora(0, 0, 1, 0.5), Video::PixelImageEncoding::R8G8B8A8)),
+VrActivity::VrActivity(utf8 title, Color accentColor, ActivityIntent intent, shared_ptr<Layer> layer) :
+	Activity(move(title), accentColor, move(intent)),
+	mLayer(move(layer)),
 	mLayerPreview(make_unique<LayerPreview>()),
 	mIsFullspace(false)
 {
@@ -33,6 +28,11 @@ VrActivity::VrActivity(ActivityIntent intent) :
 	SetWidget(make_unique<FilledContainer>(mLayerPreview.get()));
 
 	mLayerPreview->SetLayer(mLayer);
+}
+
+VrActivity::~VrActivity()
+{
+	SetIsFullspace(false);
 }
 
 bool VrActivity::GetIsFullspace() const
@@ -50,6 +50,7 @@ void VrActivity::SetIsFullspace(bool isFullspace)
 		{
 			if (mIsFullspace)
 			{
+				mLayerPreview->SetSpecifiedIsPresented(false);
 				mLayerPreview->SetLayer(nullptr);
 
 				if (const auto viewer = window->GetStation()->GetViewer())
@@ -61,6 +62,7 @@ void VrActivity::SetIsFullspace(bool isFullspace)
 					viewer->SetVrLayer(nullptr);
 
 				mLayerPreview->SetLayer(mLayer);
+				mLayerPreview->SetSpecifiedIsPresented(true);
 			}
 		}
 	}
@@ -79,13 +81,4 @@ void VrActivity::HandleWindowChanged(ActivityWindow *oldWindow, ActivityWindow *
 		if (newViewer)
 			newViewer->SetVrLayer(mLayer);
 	}
-
-	/*
-	const auto viewer = newWindow->GetStation()->GetViewer();
-
-	auto rlCameraSet = RlCameraSet::FromStereo("/dev/video2", RlCameraSet::OpticsConfigType::Stereolabs);
-	auto rlLayer = make_shared<RlLayer>(viewer->GetSpace(), move(rlCameraSet).GetSource(), move(rlCameraSet).GetOptics());
-
-	mLayerPreview->SetLayer(move(rlLayer));
-	*/
 }

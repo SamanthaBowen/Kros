@@ -102,7 +102,7 @@ LaunchMenuActivity::LaunchMenuActivity(ActivityIntent intent) :
 		auto mockupsCategory = make_unique<LaunchMenuCategory>("Mockup Apps");
 		mockupsCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "New", "Email Draft" }), "New Email Draft", "data/icons/Material/mail-black.png"));
 		mockupsCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "New", "Voxel Drawing" }), "New Voxel Drawing", "data/icons/Material/brush-black.png"));
-		mockupsCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "VR" }), "VR", "data/icons/Material/games-black.png"));
+		mockupsCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "New", "VR Game" }), "New VR Game", "data/icons/Material/games-black.png"));
 		mCategoriesContainer->AddWidget(move(mockupsCategory));
 	}
 

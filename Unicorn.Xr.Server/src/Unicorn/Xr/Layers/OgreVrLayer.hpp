@@ -6,7 +6,7 @@
 #include "Unicorn/Xr/Layer.hpp"
 #include "Unicorn/Xr/View.hpp"
 
-namespace Unicorn::Xr
+namespace Unicorn::Xr::Layers
 {
 	class OgreVrLayer :
 		public Layer
@@ -37,12 +37,23 @@ namespace Unicorn::Xr
 					> mValue;
 			};
 
-			OgreVrLayer(SpaceSpec specifiedSpace, Ogre::SceneManager *scene, Aux::Media::Video::PixelImageEncoding imageEncoding);
+			OgreVrLayer(SpaceSpec specifiedSpace, Ogre::SceneManager *scene, Aux::Graphics::Colors::Colora backgroundColor);
+
+			OgreVrLayer
+			(
+				SpaceSpec specifiedSpace, Ogre::SceneManager *scene,
+				Aux::Graphics::Colors::Colora backgroundColor, Aux::Media::Video::PixelImageEncoding imageEncoding
+			);
+
+			~OgreVrLayer();
+
+			virtual LayerFrame Render(const Viewer *viewer) override;
 		private:
 			class ViewInfo;
 
 			SpaceSpec mSpaceSpecified;
 			Ogre::SceneManager *mScene;
+			Aux::Graphics::Colors::Colora mBackgroundColor;
 			Aux::Media::Video::PixelImageEncoding mImageEncoding;
 			std::unordered_map<const View *, ViewInfo> mViewInfos;
 			boost::units::quantity<boost::units::si::length> mNearClipDistance;

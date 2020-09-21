@@ -1,11 +1,19 @@
 #ifndef Unicorn_Xr_detail_OgreMediaConvert_hpp
 #define Unicorn_Xr_detail_OgreMediaConvert_hpp
 
+#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
 #include <Unicorn/Aux/Media/Video/PixelImageEncoding.hpp>
+#include <OgreColourValue.h>
 #include <OgrePixelFormat.h>
 
 namespace Unicorn::Xr::detail
 {
+	inline Ogre::ColourValue ToOgre(Unicorn::Aux::Graphics::Colors::Colora obj)
+	{
+		// TODO: Make sure that Ogre is using the correct color space.
+		return Ogre::ColourValue(obj.Red, obj.Green, obj.Blue, obj.Alpha);
+	}
+
 	inline constexpr Aux::Media::Video::PixelImageEncoding ToUnicorn(Ogre::PixelFormat obj)
 	{
 		switch (obj)

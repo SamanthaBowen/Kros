@@ -11,10 +11,14 @@ namespace Unicorn::Sdk::Simulator::Mockups
 		public Activity
 	{
 		public:
-			VrActivity(ActivityIntent intent);
+			VrActivity(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor, ActivityIntent intent, std::shared_ptr<Xr::Layer> layer);
+			~VrActivity();
 
 			bool GetIsFullspace() const;
 			void SetIsFullspace(bool isFullspace);
+
+			template <typename Handler>
+			boost::signals2::connection AddIsFullspaceChangedHandler(Handler &&handler);
 		private:
 			std::shared_ptr<Xr::Layer> mLayer;
 			std::unique_ptr<Xr::Widgets::LayerPreview> mLayerPreview;

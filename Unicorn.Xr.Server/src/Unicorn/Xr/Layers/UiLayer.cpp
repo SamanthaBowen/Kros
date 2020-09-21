@@ -124,7 +124,7 @@ struct UiLayer::ViewInfo
 
 	~ViewInfo()
 	{
-		delete Camera;
+		Camera->getSceneManager()->destroyCamera(Camera);
 	}
 
 	LayerViewImage Render()
@@ -268,7 +268,7 @@ void UiLayer::HandleViewAdded(const View *view)
 {
 	auto viewer = view->GetViewer();
 
-	Ogre::Camera *camera = viewer->mCameraNode->getCreator()->createCamera("Camera"s + to_string(uintptr_t(view)));
+	Ogre::Camera *camera = viewer->mCameraNode->getCreator()->createCamera("Unicorn_Xr_"s + to_string(uintptr_t(this)) + "_" + to_string(uintptr_t(view)));
 	camera->setProjectionType(Ogre::ProjectionType::PT_PERSPECTIVE);
 	camera->setNearClipDistance(NearClipDistance);
 	viewer->mCameraNode->attachObject(camera);

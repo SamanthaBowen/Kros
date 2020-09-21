@@ -15,6 +15,7 @@ using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
 using namespace Unicorn::Utils;
+using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
@@ -26,13 +27,14 @@ namespace
 	class ViewImageInfo
 	{
 		public:
-			ViewImageInfo(const View *view, Video::PixelImageEncoding imageEncoding, Ogre::Camera *camera);
+			ViewImageInfo(const View *view, Colora backgroundColor, Video::PixelImageEncoding imageEncoding, Ogre::Camera *camera);
 			~ViewImageInfo();
 
 			Ogre::GL3PlusTexture *GetTexture();
 			Ogre::Viewport *GetViewport();
 		private:
 			const View *mView;
+			Colora mBackgroundColor;
 			Video::PixelImageEncoding mImageEncoding;
 			Ogre::Camera *mCamera;
 			shared_ptr<Ogre::GL3PlusTexture> mTexture;
@@ -40,8 +42,9 @@ namespace
 			Ogre::Viewport *mViewport;
 	};
 
-	ViewImageInfo::ViewImageInfo(const View *view, Video::PixelImageEncoding imageEncoding, Ogre::Camera *camera) :
+	ViewImageInfo::ViewImageInfo(const View *view, Colora backgroundColor, Video::PixelImageEncoding imageEncoding, Ogre::Camera *camera) :
 		mView(view),
+		mBackgroundColor(backgroundColor),
 		mImageEncoding(imageEncoding),
 		mCamera(camera),
 		mRenderTarget(nullptr),
@@ -104,7 +107,7 @@ namespace
 
 			mViewport = mRenderTarget->addViewport(mCamera);
 			mViewport->setClearEveryFrame(true);
-			mViewport->setBackgroundColour(Ogre::ColourValue(0, 0, 0, 0));
+			mViewport->setBackgroundColour(ToOgre(mBackgroundColor));
 			mViewport->setOverlaysEnabled(false);
 		}
 		else
@@ -125,8 +128,19 @@ namespace
 class OgreVrLayer::ViewInfo
 {
 	public:
-		ViewInfo(Space space, Ogre::SceneNode *ogreNode, const View *view, Video::PixelImageEncoding imageEncoding, double nearClipDistance);
+		ViewInfo
+		(
+			Space space,
+			Ogre::SceneNode *ogreNode,
+			const View *view,
+			Colora backgroundColor,
+			Video::PixelImageEncoding imageEncoding,
+			double nearClipDistance
+		);
+
 		ViewInfo(ViewInfo &&other);
+
+		~ViewInfo();
 
 		void SetNearClipDistance(double nearClipDistance);
 
@@ -140,14 +154,20 @@ class OgreVrLayer::ViewInfo
 		object_pool<ViewImageInfo, 2> mImages;
 };
 
-OgreVrLayer::ViewInfo::ViewInfo(Space space, Ogre::SceneNode *ogreNode, const View *view, Video::PixelImageEncoding imageEncoding, double nearClipDistance) :
+OgreVrLayer::ViewInfo::ViewInfo
+(
+	Space space,
+	Ogre::SceneNode *ogreNode,
+	const View *view, Colora backgroundColor, Video::PixelImageEncoding imageEncoding,
+	double nearClipDistance
+) :
 	mSpace(move(space)),
 	mView(view),
-	mCamera(ogreNode->getCreator()->createCamera("Unicorn_Xr_" + to_string(uintptr_t(view)))),
+	mCamera(ogreNode->getCreator()->createCamera("Unicorn_Xr_" + to_string(uintptr_t(ogreNode)) + "_" + to_string(uintptr_t(view)))),
 	mNearClipDistance(nearClipDistance),
 	mImages
 	(
-		[this, view, imageEncoding]() { return new ViewImageInfo(view, imageEncoding, mCamera); }
+		[this, view, backgroundColor, imageEncoding]() { return new ViewImageInfo(view, backgroundColor, imageEncoding, mCamera); }
 	)
 {
 	mCamera->setProjectionType(Ogre::ProjectionType::PT_PERSPECTIVE);
@@ -163,6 +183,11 @@ OgreVrLayer::ViewInfo::ViewInfo(ViewInfo &&other) :
 	mNearClipDistance(exchange(other.mNearClipDistance, 0)),
 	mImages(move(other.mImages))
 {
+}
+
+OgreVrLayer::ViewInfo::~ViewInfo()
+{
+	mCamera->getSceneManager()->destroyCamera(mCamera);
 }
 
 void OgreVrLayer::ViewInfo::SetNearClipDistance(double nearClipDistance)
@@ -209,12 +234,32 @@ LayerViewImage OgreVrLayer::ViewInfo::Render()
 	return LayerViewImage(fov, resolution, move(texture));
 }
 
-OgreVrLayer::OgreVrLayer(SpaceSpec specifiedSpace, Ogre::SceneManager *scene, Video::PixelImageEncoding imageEncoding) :
+OgreVrLayer::OgreVrLayer(SpaceSpec specifiedSpace, Ogre::SceneManager *scene, Colora backgroundColor) :
+	OgreVrLayer(move(specifiedSpace), scene, backgroundColor, Video::PixelImageEncoding::R8G8B8A8)
+{
+}
+
+OgreVrLayer::OgreVrLayer(SpaceSpec specifiedSpace, Ogre::SceneManager *scene, Colora backgroundColor, Video::PixelImageEncoding imageEncoding) :
 	mSpaceSpecified(move(specifiedSpace)),
 	mScene(scene),
+	mBackgroundColor(backgroundColor),
 	mImageEncoding(imageEncoding),
 	mNearClipDistance(1.0/1024 * si::meters)
 {
+}
+
+OgreVrLayer::~OgreVrLayer()
+{
+}
+
+LayerFrame OgreVrLayer::Render(const Viewer *viewer)
+{
+	LayerFrame frame(viewer->GetSpace());
+
+	for (const auto view : viewer->GetViews())
+		frame.SetViewImage(view, mViewInfos.at(view).Render());
+
+	return frame;
 }
 
 void OgreVrLayer::HandleViewAdded(const View *view)
@@ -226,7 +271,7 @@ void OgreVrLayer::HandleViewAdded(const View *view)
 		forward_as_tuple
 		(
 			mSpaceSpecified.Compute(view->GetViewer()),
-			mScene->getRootSceneNode(), view, mImageEncoding, mNearClipDistance / si::meters
+			mScene->getRootSceneNode(), view, mBackgroundColor, mImageEncoding, mNearClipDistance / si::meters
 		)
 	);
 }

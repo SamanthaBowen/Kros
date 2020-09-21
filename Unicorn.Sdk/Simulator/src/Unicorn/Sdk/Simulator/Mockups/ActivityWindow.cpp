@@ -44,7 +44,7 @@ ActivityWindow::ActivityWindow(Station *station) :
 			make_shared<PropertySource<bool>>
 			(
 				bind(&ActivityWindow::GetIsFullspace, this), bind(&ActivityWindow::SetIsFullspace, this, _1),
-				nullptr
+				[this] (auto &&handler) { return AddIsFullspaceChangedHandler(handler); }
 			)
 		);
 
@@ -174,7 +174,13 @@ bool ActivityWindow::GetIsFullspace() const
 void ActivityWindow::SetIsFullspace(bool isFullspace)
 {
 	if (VrActivity *activityVr = dynamic_cast<VrActivity *>(mActivity.get()))
+	{
+		const auto oldIsFullspace = activityVr->GetIsFullspace();
 		activityVr->SetIsFullspace(isFullspace);
+
+		if (oldIsFullspace != isFullspace)
+			mIsFullspaceChanged(oldIsFullspace, isFullspace);
+	}
 }
 
 bool ActivityWindow::GetIsHidden() const
@@ -250,6 +256,7 @@ void ActivityWindow::SetActivityImpl(unique_ptr<Activity> activity)
 
 	mActionBar->Clear();
 
+	SetIsFullspace(false);
 	mActivity = move(activity);
 
 	if (mActivity)

@@ -483,7 +483,7 @@ int main(int argc, char **argv)
 				viewer = viewerDesktop;
 
 				if (rlCameraSet)
-					viewer->AddLayer(make_shared<RlLayer>(viewer->GetSpace(), move(*rlCameraSet).GetSource(), move(*rlCameraSet).GetOptics()));
+					viewer->AddLayer(make_shared<RlLayer>(viewer->GetSpace(), move(*rlCameraSet).GetSource(), move(*rlCameraSet).GetOptics()), 0);
 
 				viewer->AddLayer(make_shared<UiLayer>(root, Video::PixelImageEncoding::R8G8B8A8));
 			}
@@ -498,7 +498,7 @@ int main(int argc, char **argv)
 					);
 
 				if (rlCameraSet)
-					viewer->AddLayer(make_shared<RlLayer>(viewer->GetSpace(), move(*rlCameraSet).GetSource(), move(*rlCameraSet).GetOptics()));
+					viewer->AddLayer(make_shared<RlLayer>(viewer->GetSpace(), move(*rlCameraSet).GetSource(), move(*rlCameraSet).GetOptics()), 0);
 
 				viewer->AddLayer(make_shared<UiLayer>(root, Video::PixelImageEncoding::R8G8B8A8));
 			}

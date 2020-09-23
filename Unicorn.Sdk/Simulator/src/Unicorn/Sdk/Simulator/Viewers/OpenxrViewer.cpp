@@ -688,7 +688,7 @@ void OpenxrViewer::HandleHandsMoved()
 {
 	if (mSkeletonController)
 	{
-		constexpr Length escapeGestureDistance = 8*cm;
+		constexpr Length escapeGestureDistance = 12*cm;
 
 		const auto viewerSpace = GetSpace();
 

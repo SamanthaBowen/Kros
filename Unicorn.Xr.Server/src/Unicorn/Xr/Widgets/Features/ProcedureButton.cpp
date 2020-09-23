@@ -28,8 +28,8 @@ ProcedureButton::ProcedureButton(const utf8 &name) :
 {
 }
 
-ProcedureButton::ProcedureButton(const utf8 &name, const shared_ptr<Source<function<void ()>>> &source) :
-	WrapperFeature(name, source),
+ProcedureButton::ProcedureButton(utf8 name, shared_ptr<Source<function<void ()>>> source) :
+	WrapperFeature(move(name), move(source)),
 	mStylePressedSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Pressed))
 {
 	mPressedConnection =
@@ -52,16 +52,34 @@ ProcedureButton::ProcedureButton(const utf8 &name, const shared_ptr<Source<funct
 		);
 }
 
-ProcedureButton::ProcedureButton(const utf8 &name, function<void ()> value) :
+ProcedureButton::ProcedureButton(utf8 name, function<void ()> value) :
 	ProcedureButton
 	(
-		name,
+		move(name),
 		static_pointer_cast<Source<function<void ()>>>
 		(
 			make_shared<StorageSource<function<void ()>>>(move(value))
 		)
 	)
 {
+}
+
+ProcedureButton::ProcedureButton(utf8 name, shared_ptr<Source<function<void ()>>> source, shared_ptr<Widget> faceWidget) :
+	ProcedureButton(move(name), move(source))
+{
+	SetFaceWidget(move(faceWidget));
+}
+
+ProcedureButton::ProcedureButton(utf8 name, shared_ptr<Source<function<void ()>>> source, unique_ptr<Widget> faceWidget) :
+	ProcedureButton(move(name), move(source))
+{
+	SetFaceWidget(move(faceWidget));
+}
+
+ProcedureButton::ProcedureButton(utf8 name, function<void ()> value, unique_ptr<Widget> faceWidget) :
+	ProcedureButton(move(name), move(value))
+{
+	SetFaceWidget(move(faceWidget));
 }
 
 Widget *ProcedureButton::GetFaceWidget() const

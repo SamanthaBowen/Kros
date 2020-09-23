@@ -30,6 +30,12 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			Station *GetStation();
 
+			bool GetIsFullspace() const;
+			void SetIsFullspace(bool isFullspace);
+
+			template <typename Handler>
+			boost::signals2::connection AddIsFullspaceChangedHandler(Handler &&handler);
+
 			bool GetIsHidden() const;
 			void SetIsHidden(bool isHidden);
 
@@ -92,12 +98,6 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			void SetTitle(Utils::Text::utf8 title);
 			void SetAccentColor(Aux::Graphics::Colors::Color accentColor);
-
-			bool GetIsFullspace() const;
-			void SetIsFullspace(bool isFullspace);
-
-			template <typename Handler>
-			boost::signals2::connection AddIsFullspaceChangedHandler(Handler &&handler);
 
 			void SetActionBarIsVisible(bool actionBarIsVisible);
 

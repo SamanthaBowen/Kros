@@ -41,6 +41,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			virtual Duration GetArLatency() override;
 		protected:
 			virtual Mockups::Station *GetStation() override;
+			virtual Mockups::Orbiting::Orbit *GetStationOrbit() override;
 		private:
 			struct Impl;
 
@@ -49,6 +50,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			std::unique_ptr<Controllers::RemoteSkeletonController> mSkeletonController;
 			std::unique_ptr<detail::HandGestureController> mHandGestures;
+			boost::signals2::scoped_connection mHandLeftPalmMovedConnection;
+			boost::signals2::scoped_connection mHandRightPalmMovedConnection;
 
 			std::unique_ptr<Impl> mImpl;
 			std::unique_ptr<Xr::Compositor> mCompositor;
@@ -61,6 +64,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			void InitializeOgre();
 
 			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) override;
+
+			void HandleHandsMoved();
 	};
 }
 

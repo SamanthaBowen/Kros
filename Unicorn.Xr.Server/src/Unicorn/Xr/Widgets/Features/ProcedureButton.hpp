@@ -19,14 +19,59 @@ namespace Unicorn::Xr::Widgets::Features
 			ProcedureButton();
 			ProcedureButton(std::function<void ()> value);
 			ProcedureButton(const Utils::Text::utf8 &name);
-			ProcedureButton(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<std::function<void ()>>> &source);
-			ProcedureButton(const Utils::Text::utf8 &name, std::function<void ()> value);
+			ProcedureButton(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<std::function<void ()>>> source);
+			ProcedureButton(Utils::Text::utf8 name, std::function<void ()> value);
 
 			template <typename U>
 			ProcedureButton(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<U>> &source) :
 				ProcedureButton(name, std::make_shared<Sources::AdapterSource<std::function<void ()>>>(source))
 			{
 			}
+
+			ProcedureButton
+			(
+				Utils::Text::utf8 name,
+				std::shared_ptr<Sources::Source<std::function<void ()>>> source,
+				std::shared_ptr<Widget> faceWidget
+			);
+
+			ProcedureButton
+			(
+				Utils::Text::utf8 name,
+				std::shared_ptr<Sources::Source<std::function<void ()>>> source,
+				std::unique_ptr<Widget> faceWidget
+			);
+
+			template <typename W>
+			ProcedureButton
+			(
+				Utils::Text::utf8 name,
+				std::shared_ptr<Sources::Source<std::function<void ()>>> source,
+				std::shared_ptr<W> faceWidget
+			);
+
+			template <typename W>
+			ProcedureButton
+			(
+				Utils::Text::utf8 name,
+				std::shared_ptr<Sources::Source<std::function<void ()>>> source,
+				std::unique_ptr<W> faceWidget
+			);
+
+			ProcedureButton
+			(
+				Utils::Text::utf8 name,
+				std::function<void ()> value,
+				std::unique_ptr<Widget> faceWidget
+			);
+
+			template <typename W>
+			ProcedureButton
+			(
+				Utils::Text::utf8 name,
+				std::function<void ()> value,
+				std::unique_ptr<W> faceWidget
+			);
 
 			virtual ~ProcedureButton() = default;
 
@@ -41,6 +86,39 @@ namespace Unicorn::Xr::Widgets::Features
 			boost::signals2::scoped_connection mPressedConnection;
 			boost::signals2::scoped_connection mReleasedConnection;
 	};
+
+	template <typename W>
+	inline ProcedureButton::ProcedureButton
+	(
+		Utils::Text::utf8 name,
+		std::shared_ptr<Sources::Source<std::function<void ()>>> source,
+		std::shared_ptr<W> faceWidget
+	) :
+		ProcedureButton(std::move(name), std::move(source), std::shared_ptr<Widget>(std::move(faceWidget)))
+	{
+	}
+
+	template <typename W>
+	inline ProcedureButton::ProcedureButton
+	(
+		Utils::Text::utf8 name,
+		std::shared_ptr<Sources::Source<std::function<void ()>>> source,
+		std::unique_ptr<W> faceWidget
+	) :
+		ProcedureButton(std::move(name), std::move(source), std::unique_ptr<Widget>(std::move(faceWidget)))
+	{
+	}
+
+	template <typename W>
+	inline ProcedureButton::ProcedureButton
+	(
+		Utils::Text::utf8 name,
+		std::function<void ()> value,
+		std::unique_ptr<W> faceWidget
+	) :
+		ProcedureButton(std::move(name), std::move(value), std::unique_ptr<Widget>(std::move(faceWidget)))
+	{
+	}
 }
 
 #endif

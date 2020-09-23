@@ -1,5 +1,7 @@
 #include "OpenxrViewer.hpp"
 
+#include <boost/qvm/vec_operations.hpp>
+
 #include <openxr/openxr.h>
 #include <OgreRenderWindow.h>
 
@@ -214,9 +216,12 @@ OpenxrViewer::OpenxrViewer
 	{
 		//constexpr auto zeroLength = Pose::Length::from_value(0);
 
+		const auto &skeleton = mSkeletonController->GetSkeleton();
+		const auto viewerSpace = GetSpace();
+
 		mSkeletonController->SetOrigin
 		(
-			GetSpace().OffsetBy
+			viewerSpace.OffsetBy
 			(
 				Pose
 				(
@@ -225,10 +230,22 @@ OpenxrViewer::OpenxrViewer
 				)
 			)
 		);
-		//mSkeletonController->SetOrigin(GetSpace().OffsetBy(Pose(zeroLength, zeroLength, zeroLength, rotx_quat(-quarter_tau) * roty_quat(half_tau))));
-		//mSkeletonController->SetOrigin(GetSpace().OffsetBy(Pose(0.0*m, 0.0*m, -0.5*Human::ThumbTipReach::cRoughAvg, rotx_quat(-quarter_tau) * roty_quat(half_tau))));
-		AddChild(make_unique<SkeletonOverlay>(&mSkeletonController->GetSkeleton()));
-		mHandGestures = make_unique<HandGestureController>(this, &mSkeletonController->GetSkeleton());
+		//mSkeletonController->SetOrigin(viewerSpace.OffsetBy(Pose(zeroLength, zeroLength, zeroLength, rotx_quat(-quarter_tau) * roty_quat(half_tau))));
+		//mSkeletonController->SetOrigin(viewerSpace.OffsetBy(Pose(0.0*m, 0.0*m, -0.5*Human::ThumbTipReach::cRoughAvg, rotx_quat(-quarter_tau) * roty_quat(half_tau))));
+		AddChild(make_unique<SkeletonOverlay>(&skeleton));
+		mHandGestures = make_unique<HandGestureController>(this, &skeleton);
+
+		mHandLeftPalmMovedConnection =
+			skeleton.LeftArm.Hand.Palm.Center.GetSpace().AddRelationChangedHandler
+			(
+				viewerSpace, bind(&OpenxrViewer::HandleHandsMoved, this)
+			);
+
+		mHandRightPalmMovedConnection =
+			skeleton.RightArm.Hand.Palm.Center.GetSpace().AddRelationChangedHandler
+			(
+				viewerSpace, bind(&OpenxrViewer::HandleHandsMoved, this)
+			);
 	}
 }
 
@@ -641,6 +658,11 @@ Station *OpenxrViewer::GetStation()
 	return mStation.get();
 }
 
+Orbit *OpenxrViewer::GetStationOrbit()
+{
+	return mStationOrbit.get();
+}
+
 void OpenxrViewer::HandleParentChanged(Entity *oldParent, Entity *newParent)
 {
 	if (newParent)
@@ -659,5 +681,28 @@ void OpenxrViewer::HandleParentChanged(Entity *oldParent, Entity *newParent)
 	{
 		mStationOrbitAnchor = nullptr;
 		mStationOrbit = nullptr;
+	}
+}
+
+void OpenxrViewer::HandleHandsMoved()
+{
+	if (mSkeletonController)
+	{
+		constexpr Length escapeGestureDistance = 8*cm;
+
+		const auto viewerSpace = GetSpace();
+
+		const auto &skeleton = mSkeletonController->GetSkeleton();
+		const auto leftPalmPos = skeleton.LeftArm.Hand.Palm.Center.GetSpace().GetRelationPosition(viewerSpace);
+		const auto rightPalmPos = skeleton.RightArm.Hand.Palm.Center.GetSpace().GetRelationPosition(viewerSpace);
+
+		if
+		(
+			(leftPalmPos and (mag(*leftPalmPos) < escapeGestureDistance)) or
+			(rightPalmPos and (mag(*rightPalmPos) < escapeGestureDistance))
+		)
+			SetIsVrActivityWindowStubPresented(true);
+		else
+			SetIsVrActivityWindowStubPresented(false);
 	}
 }

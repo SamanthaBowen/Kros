@@ -20,6 +20,14 @@ namespace Unicorn::Xr::Widgets::Features
 			ToggleButton(Utils::Text::utf8 name);
 			ToggleButton(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<bool>> source);
 			ToggleButton(Utils::Text::utf8 name, bool value);
+			ToggleButton(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<bool>> source, std::shared_ptr<Widget> faceWidget);
+			ToggleButton(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<bool>> source, std::unique_ptr<Widget> faceWidget);
+
+			template <typename W>
+			ToggleButton(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<bool>> source, std::shared_ptr<W> faceWidget);
+
+			template <typename W>
+			ToggleButton(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<bool>> source, std::unique_ptr<W> faceWidget);
 
 			virtual ~ToggleButton() = default;
 
@@ -44,7 +52,19 @@ namespace Unicorn::Xr::Widgets::Features
 	};
 
 	template <typename W>
-	void ToggleButton::SetFaceWidget(std::unique_ptr<W> faceWidget)
+	inline ToggleButton::ToggleButton(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<bool>> source, std::shared_ptr<W> faceWidget) :
+		ToggleButton(std::move(name), std::move(source), std::shared_ptr<Widget>(std::move(faceWidget)))
+	{
+	}
+
+	template <typename W>
+	inline ToggleButton::ToggleButton(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<bool>> source, std::unique_ptr<W> faceWidget) :
+		ToggleButton(std::move(name), std::move(source), std::unique_ptr<Widget>(std::move(faceWidget)))
+	{
+	}
+
+	template <typename W>
+	inline void ToggleButton::SetFaceWidget(std::unique_ptr<W> faceWidget)
 	{
 		SetFaceWidgetImpl(std::unique_ptr<Widget>(move(faceWidget)));
 	}

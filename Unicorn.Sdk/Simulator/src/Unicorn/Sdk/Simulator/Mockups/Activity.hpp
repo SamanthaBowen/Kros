@@ -19,6 +19,8 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			Activity(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor, ActivityIntent intent);
 			Activity(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor, ActivityIntent intent, std::unique_ptr<Xr::Widgets::Widget> widget);
 
+			ActivityWindow *GetWindow();
+
 			Utils::Text::utf8 GetTitle() const;
 
 			template <typename Handler>
@@ -43,8 +45,6 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			template <typename Handler>
 			boost::signals2::connection AddActionSetAddedHandler(Handler &&handler);
 		protected:
-			ActivityWindow *GetWindow();
-
 			void SetTitle(Utils::Text::utf8 title);
 			void SetAccentColor(Aux::Graphics::Colors::Color accentColor);
 			void SetWidget(Xr::Widgets::Widget *widget);

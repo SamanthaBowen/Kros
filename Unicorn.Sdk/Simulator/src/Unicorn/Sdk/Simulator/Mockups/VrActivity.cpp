@@ -35,6 +35,11 @@ VrActivity::~VrActivity()
 	SetIsFullspace(false);
 }
 
+shared_ptr<Layer> VrActivity::GetLayer()
+{
+	return mLayer;
+}
+
 bool VrActivity::GetIsFullspace() const
 {
 	return mIsFullspace;
@@ -54,12 +59,12 @@ void VrActivity::SetIsFullspace(bool isFullspace)
 				mLayerPreview->SetLayer(nullptr);
 
 				if (const auto viewer = window->GetStation()->GetViewer())
-					viewer->SetVrLayer(mLayer);
+					viewer->SetVrFullspaceActivity(this);
 			}
 			else
 			{
 				if (const auto viewer = window->GetStation()->GetViewer())
-					viewer->SetVrLayer(nullptr);
+					viewer->SetVrFullspaceActivity(nullptr);
 
 				mLayerPreview->SetLayer(mLayer);
 				mLayerPreview->SetSpecifiedIsPresented(true);
@@ -76,9 +81,9 @@ void VrActivity::HandleWindowChanged(ActivityWindow *oldWindow, ActivityWindow *
 	if (mIsFullspace)
 	{
 		if (oldViewer)
-			oldViewer->SetVrLayer(nullptr);
+			oldViewer->SetVrFullspaceActivity(nullptr);
 
 		if (newViewer)
-			newViewer->SetVrLayer(mLayer);
+			newViewer->SetVrFullspaceActivity(this);
 	}
 }

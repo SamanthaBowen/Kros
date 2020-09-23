@@ -15,11 +15,28 @@
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 #include <Unicorn/Xr/Geometry/Space.hpp>
 #include <Unicorn/Xr/Layers/WrapperLayer.hpp>
+#include <Unicorn/Xr/Widgets/Containers/FilledContainer.hpp>
 
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/Station.hpp"
 
 #include <Unicorn/Xr/Input/OisKeyboard.hpp>
+
+namespace Unicorn::Sdk::Simulator
+{
+	class Cursor;
+
+	namespace Mockups
+	{
+		class VrActivity;
+		class VrActivityWindowStubWindow;
+
+		namespace Orbiting
+		{
+			class Orbit;
+		}
+	}
+}
 
 namespace Unicorn::Sdk::Simulator::Viewers
 {
@@ -41,7 +58,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			virtual Frequency GetArActualFramerate() = 0;
 			virtual Duration GetArLatency() = 0;
 
-			void SetVrLayer(std::shared_ptr<Xr::Layer> layer);
+			void SetVrFullspaceActivity(Mockups::VrActivity *vrActivity);
 
 			virtual std::shared_ptr<Xr::Widgets::TextCaret> ConsiderCaret
 			(
@@ -65,15 +82,26 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::shared_ptr<Aux::Input::MultiInputMethod> mTextInputMethod;
 
 			virtual Mockups::Station *GetStation();
+			virtual Mockups::Orbiting::Orbit *GetStationOrbit();
+
+			bool GetHasFullspaceVrActivity() const;
+			bool GetIsVrActivityWindowStubPresented() const;
+			void SetIsVrActivityWindowStubPresented(bool isPresented);
 		private:
 			struct PrimaryCaretInfo;
 
 			std::shared_ptr<Xr::Layers::WrapperLayer> mVrLayerSlot;
+			std::unique_ptr<Xr::Widgets::Containers::FilledContainer> mVrActivityWindowStubContainer;
+			std::unique_ptr<Mockups::VrActivityWindowStubWindow> mVrActivityWindowStub;
+
 			std::unordered_map<Xr::Widgets::TextCaret *, PrimaryCaretInfo> mPrimaryCaretInfos;
 			Aux::Input::OutSignal<std::shared_ptr<const Xr::Widgets::TextCaret>> *mPrimaryCaretCreated;
 			
 			void RemovePrimaryCaret(Xr::Widgets::TextCaret *caret);
 	};
 }
+
+#include "Unicorn/Sdk/Simulator/Mockups/VrActivity.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/VrActivityWindowStubWindow.hpp"
 
 #endif

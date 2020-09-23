@@ -44,6 +44,7 @@ namespace Unicorn::Xr::Geometry
 
 			SpaceRelation RelativeTo(const Space &base) const;	// TODO: Rename to GetRelation?
 			std::optional<Pose> GetRelationPose(const Space &base) const;
+			std::optional<boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3>> GetRelationPosition(const Space &base) const;
 			std::optional<boost::qvm::quat<double>> GetRelationOrientation(const Space &base) const;
 
 			template <typename Handler>
@@ -219,6 +220,11 @@ namespace Unicorn::Xr::Geometry
 	inline std::optional<Pose> Space::GetRelationPose(const Space &base) const
 	{
 		return RelativeTo(base).GetPose();
+	}
+
+	inline std::optional<boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3>> Space::GetRelationPosition(const Space &base) const
+	{
+		return RelativeTo(base).Position;
 	}
 
 	inline std::optional<boost::qvm::quat<double>> Space::GetRelationOrientation(const Space &base) const

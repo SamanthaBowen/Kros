@@ -9,6 +9,8 @@
 #include <Unicorn/Xr/Input/TestKeyboardBehavior.hpp>
 #include <Unicorn/Xr/Input/Actions/Text.hpp>
 
+#include "Unicorn/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
+
 using namespace std;
 using namespace std::chrono_literals;
 using namespace boost::qvm;
@@ -22,10 +24,12 @@ using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input;
 using namespace Unicorn::Xr::Layers;
 using namespace Unicorn::Xr::Widgets;
+using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
 
 using namespace Unicorn::Sdk::Simulator::Controllers;
 using namespace Unicorn::Sdk::Simulator::Mockups;
+using namespace Unicorn::Sdk::Simulator::Mockups::Orbiting;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
 struct SimulatorViewer::PrimaryCaretInfo
@@ -62,7 +66,7 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 			Actions::Text::Caret::StopSelection
 		)
 	),
-	mPrimaryCaretInfos()
+	mVrActivityWindowStubContainer(AddChildUnowned(make_unique<FilledContainer>()))
 {
 	// Nintendo NY (10 Rockefeller Plaza, New York, NY 10020)
 	const auto geoNyNintendo = Wgs(40.758077*degree::degrees, -73.979443*degree::degrees);
@@ -155,6 +159,7 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 
 	mVrLayerSlot = make_shared<WrapperLayer>();
 	AddLayer(mVrLayerSlot);
+	SetIsVrActivityWindowStubPresented(false);
 }
 
 SimulatorViewer::~SimulatorViewer()
@@ -166,12 +171,61 @@ Space SimulatorViewer::GetStageSpace() const
 	return GetRoot()->GetSpace();
 }
 
-void SimulatorViewer::SetVrLayer(shared_ptr<Layer> layer)
+bool SimulatorViewer::GetHasFullspaceVrActivity() const
 {
-	mVrLayerSlot->SetInnerLayer(move(layer));
+	return mVrLayerSlot->GetInnerLayer() != nullptr;
+}
+
+void SimulatorViewer::SetVrFullspaceActivity(Mockups::VrActivity *vrActivity)
+{
+	if (vrActivity)
+	{
+		constexpr auto zeroLength = Length::from_value(0);
+
+		if (const auto orbit = GetStationOrbit())
+			orbit->SetSpecifiedIsPresented(false);
+		if (const auto station = GetStation())
+			station->SetSpecifiedIsPresented(false);
+
+		mVrActivityWindowStubContainer->SetPose(zeroLength, zeroLength, -GetStationOrbit()->GetRadius());
+		mVrActivityWindowStub = make_unique<VrActivityWindowStubWindow>(vrActivity->GetWindow());
+
+		// TODO: use AddWidgetUnowned(mVrActivityWindowStub) instead
+		mVrActivityWindowStubContainer->AddWidget(mVrActivityWindowStub.get());
+
+		mVrLayerSlot->SetInnerLayer(vrActivity->GetLayer());
+	}
+	else
+	{
+		mVrActivityWindowStub = nullptr;
+		mVrLayerSlot->SetInnerLayer(nullptr);
+
+		SetIsVrActivityWindowStubPresented(false);
+
+		if (const auto orbit = GetStationOrbit())
+			orbit->SetSpecifiedIsPresented(true);
+		if (const auto station = GetStation())
+			station->SetSpecifiedIsPresented(true);
+	}
+}
+
+bool SimulatorViewer::GetIsVrActivityWindowStubPresented() const
+{
+	return mVrActivityWindowStubContainer->GetSpecifiedIsPresented();
+}
+
+void SimulatorViewer::SetIsVrActivityWindowStubPresented(bool isPresented)
+{
+	if (GetHasFullspaceVrActivity())
+		mVrActivityWindowStubContainer->SetSpecifiedIsPresented(isPresented);
 }
 
 Station *SimulatorViewer::GetStation()
+{
+	return nullptr;
+}
+
+Orbit *SimulatorViewer::GetStationOrbit()
 {
 	return nullptr;
 }

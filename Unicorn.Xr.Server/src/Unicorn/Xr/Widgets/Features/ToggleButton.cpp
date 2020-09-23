@@ -75,6 +75,18 @@ ToggleButton::ToggleButton(utf8 name, bool value) :
 {
 }
 
+ToggleButton::ToggleButton(utf8 name, shared_ptr<Sources::Source<bool>> source, shared_ptr<Widget> faceWidget) :
+	ToggleButton(move(name), move(source))
+{
+	SetFaceWidget(move(faceWidget));
+}
+
+ToggleButton::ToggleButton(utf8 name, shared_ptr<Sources::Source<bool>> source, unique_ptr<Widget> faceWidget) :
+	ToggleButton(move(name), move(source))
+{
+	SetFaceWidget(move(faceWidget));
+}
+
 Widget *ToggleButton::GetFaceWidget() const
 {
 	return mInnerWidget->GetFaceWidget();

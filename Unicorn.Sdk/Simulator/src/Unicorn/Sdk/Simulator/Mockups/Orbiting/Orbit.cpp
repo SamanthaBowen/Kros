@@ -36,15 +36,16 @@ Orbit::Orbit(Space worldSpace, Space viewerSpace) :
 
 Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
 	Entity("Orbit"),
+	mRadius(radius),
 	mHandleGrabCount(0),
 	mTrackWorldXzAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), worldSpace))),
-	mTrackWorldXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, -20*cm, 16), mTrackWorldXzAnchor)),
-	//mTrackWorldXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, 8), mTrackWorldXzAnchor)),
+	mTrackWorldXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, mRadius, -20*cm, 16), mTrackWorldXzAnchor)),
+	//mTrackWorldXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, mRadius, 8), mTrackWorldXzAnchor)),
 	mTrackViewerXzAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), viewerSpace))),
-	mTrackViewerXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, -20*cm, 16), mTrackViewerXzAnchor)),
-	//mTrackViewerXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, radius, 8), mTrackViewerXzAnchor)),
+	mTrackViewerXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, mRadius, -20*cm, 16), mTrackViewerXzAnchor)),
+	//mTrackViewerXz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::XZ, mRadius, 8), mTrackViewerXzAnchor)),
 	mTrackViewerYzAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), viewerSpace))),
-	mTrackViewerYz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::YZ, radius, 8), mTrackViewerYzAnchor)),
+	mTrackViewerYz(AnchorEntity(make_unique<OrbitTrack>(AxisPlane::YZ, mRadius, 8), mTrackViewerYzAnchor)),
 	mHandleAnchor(AddChildUnowned(make_unique<SpatialAnchor>(GetSpace(), worldSpace))),
 	mHandle
 	(
@@ -53,9 +54,9 @@ Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
 			make_unique<OrbitHandle>
 			(
 				this,
-				radius/2, 2*radius,
-				radius,
-				(tau/32)*radius,
+				mRadius/2, 2*mRadius,
+				mRadius,
+				(tau/32)*mRadius,
 				2
 			),
 			mHandleAnchor
@@ -63,7 +64,7 @@ Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
 	),
 	mMount(AddChildUnowned(make_unique<OrbitMount>(mHandle, vec<Length, 2> { 0, 20*cm })))
 {
-	mHandle->SetPose(Length::from_value(0), Length::from_value(0), -radius);
+	mHandle->SetPose(Length::from_value(0), Length::from_value(0), -mRadius);
 	mHandle->SnapToTrack(mTrackWorldXz);
 	mHandle->SnapToTrack(mTrackViewerYz);
 	
@@ -76,6 +77,11 @@ Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
 
 Orbit::~Orbit()
 {
+}
+
+Length Orbit::GetRadius() const
+{
+	return mRadius;
 }
 
 void Orbit::SetWorldSpace(Space worldSpace)
@@ -102,11 +108,17 @@ void Orbit::SetMountedEntity(shared_ptr<Entity> entity)
 
 void Orbit::SetRadius(Length radius)
 {
+	mRadius = radius;
 	mHandle->SetRadius(radius);
 	mTrackWorldXz->SetRadius(radius);
 	mTrackViewerXz->SetRadius(radius);
 	mTrackViewerYz->SetRadius(radius);
 	mMount->UpdatePose();
+}
+
+void Orbit::SetIsHandleEnabled(bool isHandleEnabled)
+{
+	mHandle->SetSpecifiedIsPresented(isHandleEnabled);
 }
 
 void Orbit::AddHandleGrab()

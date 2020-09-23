@@ -218,6 +218,11 @@ Station *DesktopViewer::GetStation()
 	return mStation.get();
 }
 
+Orbit *DesktopViewer::GetStationOrbit()
+{
+	return mStationOrbit.get();
+}
+
 shared_ptr<TextCaret> DesktopViewer::GetCaret()
 {
 	return mXrCaret;
@@ -448,7 +453,12 @@ bool DesktopViewer::keyPressed(Component<void> key)
 		mKeyboard->Access(Keyboard::RightControl / Generic::Click)->GetValue();
 
 	if (key == Keyboard::Escape)
-		XrUiSession::GetInstance().InvokeStop();
+	{
+		if (!GetHasFullspaceVrActivity())
+			XrUiSession::GetInstance().InvokeStop();
+		else
+			SetIsVrActivityWindowStubPresented(!GetIsVrActivityWindowStubPresented());
+	}
 	else if (key == Keyboard::NumDot)
 		SetMouseMode(MouseMode::Freelook);
 	else if (key == Keyboard::NumPlus)

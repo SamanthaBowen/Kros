@@ -81,13 +81,13 @@ World::World() :
 	const auto groundNode = mScene->createSceneNode();
 	groundNode->attachObject(mGround);
 	groundNode->setOrientation(Ogre::Quaternion(Ogre::Degree(-90), Ogre::Vector3::UNIT_X));
-	groundNode->setScale(16 / 100.0, 16 / 100.0, 1);
+	groundNode->setScale(32 / 100.0, 32 / 100.0, 1);
 	rootNode->addChild(groundNode);
 
 	mArena->setMaterial(materialArena);
 	const auto arenaNode = mScene->createSceneNode();
 	arenaNode->attachObject(mArena);
-	arenaNode->setScale(2 / 100.0, 0.04 / 100.0, 2 / 100.0);
+	arenaNode->setScale(3 / 100.0, 0.04 / 100.0, 3 / 100.0);
 	rootNode->addChild(arenaNode);
 
 	mCastle0->setMaterial(materialCastle);

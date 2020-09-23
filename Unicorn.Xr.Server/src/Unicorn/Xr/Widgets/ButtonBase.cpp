@@ -71,6 +71,18 @@ ButtonBase::ButtonBase() :
 	UpdateParts(false);
 }
 
+ButtonBase::ButtonBase(shared_ptr<Widget> faceWidget) :
+	ButtonBase()
+{
+	SetFaceWidget(move(faceWidget));
+}
+
+ButtonBase::ButtonBase(unique_ptr<Widget> faceWidget) :
+	ButtonBase()
+{
+	SetFaceWidget(move(faceWidget));
+}
+
 void ButtonBase::SetFaceWidget(Widget *faceWidget)
 {
 	if (mFaceWidget)

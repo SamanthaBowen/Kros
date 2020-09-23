@@ -20,11 +20,15 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 			Orbit(Xr::Geometry::Space worldSpace, Xr::Geometry::Space viewerSpace, Xr::Geometry::Length radius);
 			virtual ~Orbit();
 
+			Xr::Geometry::Length GetRadius() const;
+
 			void SetWorldSpace(Xr::Geometry::Space worldSpace);
 			void SetViewerSpace(Xr::Geometry::Space viewerSpace);
 
 			void SetMountedEntity(Entity *entity);
 			void SetMountedEntity(std::shared_ptr<Entity> entity);
+
+			void SetIsHandleEnabled(bool isHandleEnabled);
 		private:
 			Xr::Geometry::Length mRadius;
 

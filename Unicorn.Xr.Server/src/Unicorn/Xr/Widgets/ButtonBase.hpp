@@ -19,6 +19,8 @@ namespace Unicorn::Xr::Widgets
 	{
 		public:
 			ButtonBase();
+			ButtonBase(std::shared_ptr<Widget> faceWidget);
+			ButtonBase(std::unique_ptr<Widget> faceWidget);
 
 			Widget *GetFaceWidget() const;
 			void SetFaceWidget(Widget *faceWidget);

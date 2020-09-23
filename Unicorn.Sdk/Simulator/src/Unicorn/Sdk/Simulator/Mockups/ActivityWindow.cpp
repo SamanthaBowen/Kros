@@ -199,6 +199,7 @@ void ActivityWindow::SetIsHidden(bool isHidden)
 	}
 	else if (!oldIsHidden and mIsHidden)
 	{
+		SetIsFullspace(false);
 		mStation->HideActivityWindow(this);
 		mIsHiddenChanged(oldIsHidden, mIsHidden);
 	}
@@ -206,6 +207,7 @@ void ActivityWindow::SetIsHidden(bool isHidden)
 
 void ActivityWindow::Close()
 {
+	SetIsFullspace(false);
 	mStation->CloseActivityWindow(this);
 }
 

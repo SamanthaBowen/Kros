@@ -14,6 +14,8 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			VrActivity(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor, ActivityIntent intent, std::shared_ptr<Xr::Layer> layer);
 			~VrActivity();
 
+			std::shared_ptr<Xr::Layer> GetLayer();
+
 			bool GetIsFullspace() const;
 			void SetIsFullspace(bool isFullspace);
 

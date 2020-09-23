@@ -51,16 +51,6 @@ namespace Unicorn::Xr
 	}
 }
 
-namespace Unicorn::Sdk::Simulator
-{
-	class Cursor;
-
-	namespace Mockups::Orbiting
-	{
-		class Orbit;
-	}
-}
-
 namespace Unicorn::Sdk::Simulator::Viewers
 {
 	class ArCamera;
@@ -98,6 +88,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::shared_ptr<Xr::Widgets::TextCaret> GetCaret();
 		protected:
 			virtual Mockups::Station *GetStation() override;
+			virtual Mockups::Orbiting::Orbit *GetStationOrbit() override;
 		private:
 			enum class MouseMode
 			{

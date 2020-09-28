@@ -89,8 +89,8 @@ Station::Station(SimulatorViewer *viewer) :
 		);
 	}
 
-	CreateActivityWindow(ActivityIntent({ "Welcome" }));
-	//CreateActivityWindow(ActivityIntent({ "VR" }));
+	//CreateActivityWindow(ActivityIntent({ "Welcome" }));
+	CreateActivityWindow(ActivityIntent({ "New", "VR Game" }));
 	//CreateActivityWindow(ActivityIntent({ "New", "Email Draft" }));
 }
 

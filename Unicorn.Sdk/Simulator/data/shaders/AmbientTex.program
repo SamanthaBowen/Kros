@@ -1,0 +1,43 @@
+vertex_program AmbientTex_Clip_v_glsl glsl
+{
+	source Clip.vert.glsl
+}
+
+fragment_program AmbientTex_Clip_f_glsl glsl
+{
+	source Clip.frag.glsl
+}
+
+vertex_program AmbientTex_v unified
+{
+	delegate AmbientTex_v_glsl
+}
+
+vertex_program AmbientTex_v_glsl glsl
+{
+	source AmbientTex.vert.glsl
+	attach AmbientTex_Clip_v_glsl
+	
+	default_params
+	{
+		param_named_auto wvp			worldviewproj_matrix
+		param_named_auto texAmbientMat	texture_matrix 0
+	}
+}
+
+fragment_program AmbientTex_f unified
+{
+	delegate AmbientTex_f_glsl
+}
+
+fragment_program AmbientTex_f_glsl glsl
+{
+	source AmbientTex.frag.glsl
+	attach AmbientTex_Clip_f_glsl
+	
+	default_params
+	{
+		param_named texAmbient	int 0
+		param_named_auto lightAmbient		ambient_light_colour
+	}
+}

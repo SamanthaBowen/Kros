@@ -1,0 +1,61 @@
+material CC0TexturesGround037_Small
+{
+	technique
+	{
+		pass
+		{
+			// Ambient Occlusion
+			texture_unit
+			{
+				texture Ground037_8K_AmbientOcclusion.png
+				scale 1 1
+			}
+
+			// Color
+			texture_unit
+			{
+				texture Ground037_8K_Color.png
+				scale 1 1
+			}
+
+			vertex_program_ref FakePbrAmbient_v
+			{
+			}
+
+			fragment_program_ref FakePbrAmbient_f
+			{
+			}
+		}
+	}
+}
+
+material CC0TexturesGround037_Big
+{
+	technique
+	{
+		pass
+		{
+			// Ambient Occlusion
+			texture_unit
+			{
+				texture Ground037_8K_AmbientOcclusion.png
+				scale 0.0625 0.0625
+			}
+
+			// Color
+			texture_unit
+			{
+				texture Ground037_8K_Color.png
+				scale 0.0625 0.0625
+			}
+
+			vertex_program_ref FakePbrAmbient_v
+			{
+			}
+
+			fragment_program_ref FakePbrAmbient_f
+			{
+			}
+		}
+	}
+}

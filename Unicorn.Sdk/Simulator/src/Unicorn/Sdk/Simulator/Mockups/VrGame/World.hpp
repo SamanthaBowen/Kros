@@ -19,6 +19,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 			Ogre::Entity *mGround;
 			Ogre::Entity *mSky;
 			Ogre::Entity *mArena;
+			Ogre::Entity *mArenaFence;
 			Ogre::Entity *mCastle0;
 			Ogre::Entity *mCastle1;
 	};

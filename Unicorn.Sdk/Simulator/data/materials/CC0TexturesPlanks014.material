@@ -1,0 +1,28 @@
+material CC0TexturesPlanks014
+{
+	technique
+	{
+		pass
+		{
+			// Ambient Occlusion
+			texture_unit
+			{
+				texture Planks014_8K_AmbientOcclusion.png
+			}
+
+			// Color
+			texture_unit
+			{
+				texture Planks014_8K_Color.png
+			}
+
+			vertex_program_ref FakePbrAmbient_v
+			{
+			}
+
+			fragment_program_ref FakePbrAmbient_f
+			{
+			}
+		}
+	}
+}

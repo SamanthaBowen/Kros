@@ -159,7 +159,7 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 
 	mVrLayerSlot = make_shared<WrapperLayer>();
 	AddLayer(mVrLayerSlot);
-	SetIsVrActivityWindowStubPresented(false);
+	mVrActivityWindowStubContainer->SetSpecifiedIsPresented(false);
 }
 
 SimulatorViewer::~SimulatorViewer()

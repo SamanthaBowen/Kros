@@ -1,0 +1,33 @@
+vertex_program FakePbrAmbient_v unified
+{
+	delegate FakePbrAmbient_v_glsl
+}
+
+vertex_program FakePbrAmbient_v_glsl glsl
+{
+	source FakePbrAmbient.vert.glsl
+	
+	default_params
+	{
+		param_named_auto wvp		worldviewproj_matrix
+		param_named_auto tex0Mat	texture_matrix 0
+		param_named_auto tex1Mat	texture_matrix 1
+	}
+}
+
+fragment_program FakePbrAmbient_f unified
+{
+	delegate FakePbrAmbient_f_glsl
+}
+
+fragment_program FakePbrAmbient_f_glsl glsl
+{
+	source FakePbrAmbient.frag.glsl
+	
+	default_params
+	{
+		param_named texAmbientOcclusion		int 0
+		param_named texColor				int 1
+		param_named_auto lightAmbient		ambient_light_colour
+	}
+}

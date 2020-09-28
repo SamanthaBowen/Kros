@@ -1,0 +1,41 @@
+material Castle
+{
+	technique
+	{
+		pass
+		{
+			illumination_stage ambient
+
+			// Color
+			texture_unit
+			{
+				texture wildtextures_big-stone-wall-4k.jpg
+			}
+
+			vertex_program_ref AmbientTex_v
+			{
+			}
+
+			fragment_program_ref AmbientTex_f
+			{
+			}
+		}
+		pass
+		{
+			illumination_stage per_light
+			iteration once_per_light point
+			scene_blend add
+
+			diffuse 1 1 1
+			specular 1 1 1 1
+
+			vertex_program_ref Phong_v
+			{
+			}
+
+			fragment_program_ref Phong_f
+			{
+			}
+		}
+	}
+}

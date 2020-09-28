@@ -148,24 +148,26 @@ World::World() :
 	mArena->setMaterial(materialArena);
 	const auto arenaNode = mScene->createSceneNode();
 	arenaNode->attachObject(mArena);
-	arenaNode->setScale(3 / 100.0, 0.04 / 100.0, 3 / 100.0);
+	arenaNode->setScale(6 / 100.0, 0.04 / 100.0, 6 / 100.0);
 	rootNode->addChild(arenaNode);
 
 	mArenaFence->setMaterial(materialArenaFence);
 	const auto arenaFenceNode = mScene->createSceneNode();
 	arenaFenceNode->attachObject(mArenaFence);
-	arenaFenceNode->setScale(0.5, 1, 0.5);
+	//arenaFenceNode->setScale(0.5, 1, 0.5);
 	rootNode->addChild(arenaFenceNode);
 
 	mCastle0->setMaterial(materialCastle);
 	const auto castle0Node = mScene->createSceneNode();
 	castle0Node->attachObject(mCastle0);
-	castle0Node->setPosition(28, 0, 28);
+	castle0Node->setPosition(25, 0, 25);
+	castle0Node->setScale(2, 2, 2);
 	rootNode->addChild(castle0Node);
 
 	mCastle1->setMaterial(materialCastle);
 	const auto castle1Node = mScene->createSceneNode();
 	castle1Node->attachObject(mCastle1);
-	castle1Node->setPosition(-28, 0, -28);
+	castle1Node->setPosition(-25, 0, -25);
+	castle1Node->setScale(2, 2, 2);
 	rootNode->addChild(castle1Node);
 }

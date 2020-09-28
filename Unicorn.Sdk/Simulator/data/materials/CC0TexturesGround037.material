@@ -8,14 +8,14 @@ material CC0TexturesGround037_Small
 			texture_unit
 			{
 				texture Ground037_8K_AmbientOcclusion.png
-				scale 1 1
+				scale 0.5 0.5
 			}
 
 			// Color
 			texture_unit
 			{
 				texture Ground037_8K_Color.png
-				scale 1 1
+				scale 0.5 0.5
 			}
 
 			vertex_program_ref FakePbrAmbient_v

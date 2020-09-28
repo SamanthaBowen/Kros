@@ -10,6 +10,7 @@ material Castle
 			texture_unit
 			{
 				texture wildtextures_big-stone-wall-4k.jpg
+				scale 2 2
 			}
 
 			vertex_program_ref AmbientTex_v

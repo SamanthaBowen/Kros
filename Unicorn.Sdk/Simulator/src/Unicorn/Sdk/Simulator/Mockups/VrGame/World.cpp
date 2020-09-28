@@ -132,7 +132,7 @@ World::World() :
 	fakeSunNode->attachObject(fakeSun);
 	rootNode->addChild(fakeSunNode);
 
-	const auto materialGround = Ogre::MaterialManager::getSingleton().getByName("CC0TexturesGround037_Small");
+	const auto materialGround = Ogre::MaterialManager::getSingleton().getByName("CC0TexturesGround037_Big");
 	const auto materialSky = GetMaterial(SolidColorMaterial(Color(0, 1, 1)));
 	const auto materialArena = Ogre::MaterialManager::getSingleton().getByName("CC0TexturesGround037_Small");
 	const auto materialArenaFence = Ogre::MaterialManager::getSingleton().getByName("CC0TexturesPlanks014");

@@ -7,14 +7,14 @@ material CC0TexturesGround037_Small
 			// Ambient Occlusion
 			texture_unit
 			{
-				texture Ground037_8K_AmbientOcclusion.png
+				texture Ground037_2K_AmbientOcclusion.png
 				scale 0.5 0.5
 			}
 
 			// Color
 			texture_unit
 			{
-				texture Ground037_8K_Color.png
+				texture Ground037_2K_Color.png
 				scale 0.5 0.5
 			}
 
@@ -38,14 +38,14 @@ material CC0TexturesGround037_Big
 			// Ambient Occlusion
 			texture_unit
 			{
-				texture Ground037_8K_AmbientOcclusion.png
+				texture Ground037_2K_AmbientOcclusion.png
 				scale 0.125 0.125
 			}
 
 			// Color
 			texture_unit
 			{
-				texture Ground037_8K_Color.png
+				texture Ground037_2K_Color.png
 				scale 0.125 0.125
 			}
 

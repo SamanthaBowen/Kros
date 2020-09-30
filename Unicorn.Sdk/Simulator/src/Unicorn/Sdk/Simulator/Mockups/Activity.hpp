@@ -21,6 +21,9 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			ActivityWindow *GetWindow();
 
+			template <typename Handler>
+			boost::signals2::connection AddWindowChangedHandler(Handler &&handler);
+
 			Utils::Text::utf8 GetTitle() const;
 
 			template <typename Handler>
@@ -64,6 +67,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			std::shared_ptr<Xr::Widgets::Widget> mWidgetShared;
 			std::unordered_set<Aux::Input::ActionSet> mActionSets;
 
+			boost::signals2::signal<void (ActivityWindow *oldWindow, ActivityWindow *newWindow)> mWindowChanged;
 			boost::signals2::signal<void (const Utils::Text::utf8 &oldTitle, const Utils::Text::utf8 &newTitle)> mTitleChanged;
 			boost::signals2::signal<void (const Aux::Graphics::Colors::Color &oldAccentColor, const Aux::Graphics::Colors::Color &newAccentColor)> mColorChanged;
 			boost::signals2::signal<void (const ActivityIntent &oldIntent, const ActivityIntent &newIntent)> mIntentChanged;
@@ -74,6 +78,12 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			virtual void HandleWindowChanged(ActivityWindow *oldWindow, ActivityWindow *newWindow) {}
 	};
+
+	template <typename Handler>
+	boost::signals2::connection Activity::AddWindowChangedHandler(Handler &&handler)
+	{
+		return mWindowChanged.connect(std::forward<Handler>(handler));
+	}
 
 	template <typename Handler>
 	inline boost::signals2::connection Activity::AddTitleChangedHandler(Handler &&handler)

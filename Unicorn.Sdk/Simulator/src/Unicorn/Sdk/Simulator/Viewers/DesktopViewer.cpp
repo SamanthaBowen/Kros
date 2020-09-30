@@ -213,6 +213,14 @@ DesktopViewer::Duration DesktopViewer::GetArLatency()
 		return Duration::from_value(numeric_limits<double>::infinity());
 }
 
+const Skeleton *DesktopViewer::GetSkeleton() const
+{
+	if (mSkeletonController)
+		return &mSkeletonController->GetSkeleton();
+	else
+		return nullptr;
+}
+
 Station *DesktopViewer::GetStation()
 {
 	return mStation.get();

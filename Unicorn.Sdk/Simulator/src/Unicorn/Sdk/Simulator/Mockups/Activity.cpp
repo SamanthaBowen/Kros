@@ -44,6 +44,7 @@ void Activity::SetWindow(ActivityWindow *window)
 {
 	const auto oldWindow = exchange(mWindow, window);
 	HandleWindowChanged(oldWindow, mWindow);
+	mWindowChanged(oldWindow, mWindow);
 }
 
 utf8 Activity::GetTitle() const

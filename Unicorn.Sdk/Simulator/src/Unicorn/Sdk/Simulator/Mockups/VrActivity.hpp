@@ -26,7 +26,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			std::unique_ptr<Xr::Widgets::LayerPreview> mLayerPreview;
 			bool mIsFullspace;
 
-			virtual void HandleWindowChanged(ActivityWindow *oldWindow, ActivityWindow *newWindow) override;
+			boost::signals2::connection mWindowChangedConnection;
 	};
 }
 

@@ -54,6 +54,9 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			virtual Xr::Geometry::Space GetStageSpace() const override;
 
+			// TODO: Replace with Aux.Input system.
+			virtual const Xr::Input::Skeletons::Skeleton *GetSkeleton() const;
+
 			virtual Frequency GetArPossibleFramerate() = 0;
 			virtual Frequency GetArActualFramerate() = 0;
 			virtual Duration GetArLatency() = 0;

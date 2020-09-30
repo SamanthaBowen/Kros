@@ -22,6 +22,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input;
+using namespace Unicorn::Xr::Input::Skeletons;
 using namespace Unicorn::Xr::Layers;
 using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
@@ -169,6 +170,11 @@ SimulatorViewer::~SimulatorViewer()
 Space SimulatorViewer::GetStageSpace() const
 {
 	return GetRoot()->GetSpace();
+}
+
+const Skeleton *SimulatorViewer::GetSkeleton() const
+{
+	return nullptr;
 }
 
 bool SimulatorViewer::GetHasFullspaceVrActivity() const

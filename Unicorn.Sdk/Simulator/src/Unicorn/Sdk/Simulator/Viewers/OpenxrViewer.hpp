@@ -39,6 +39,9 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			virtual Frequency GetArPossibleFramerate() override;
 			virtual Frequency GetArActualFramerate() override;
 			virtual Duration GetArLatency() override;
+
+			// TODO: Replace with Aux.Input system.
+			virtual const Xr::Input::Skeletons::Skeleton *GetSkeleton() const override;
 		protected:
 			virtual Mockups::Station *GetStation() override;
 			virtual Mockups::Orbiting::Orbit *GetStationOrbit() override;

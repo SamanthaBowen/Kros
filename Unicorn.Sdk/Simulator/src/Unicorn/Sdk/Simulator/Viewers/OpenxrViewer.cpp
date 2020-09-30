@@ -54,6 +54,7 @@ using Unicorn::Xr::Light;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Geometry;
+using namespace Unicorn::Xr::Input::Skeletons;
 using namespace Unicorn::Xr::Input::SkeletonOverlays;
 using namespace Unicorn::Xr::Reference;
 
@@ -651,6 +652,14 @@ OpenxrViewer::Duration OpenxrViewer::GetArLatency()
 		return mArCameraSet->GetLatency();
 	else
 		return Duration::from_value(numeric_limits<double>::infinity());
+}
+
+const Skeleton *OpenxrViewer::GetSkeleton() const
+{
+	if (mSkeletonController)
+		return &mSkeletonController->GetSkeleton();
+	else
+		return nullptr;
 }
 
 Station *OpenxrViewer::GetStation()

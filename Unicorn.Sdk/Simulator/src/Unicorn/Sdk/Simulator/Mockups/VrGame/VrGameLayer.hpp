@@ -11,11 +11,9 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 		public Xr::Layers::OgreVrLayer
 	{
 		public:
-			VrGameLayer();
+			VrGameLayer(std::shared_ptr<World> world);
 		private:
-			std::unique_ptr<World> mWorld;
-
-			VrGameLayer(std::unique_ptr<World> world);
+			std::shared_ptr<World> mWorld;
 	};
 }
 

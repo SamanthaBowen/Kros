@@ -6,14 +6,21 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 {
+	class Sword;
+	class PlayerSword;
 	class VrGameLayer;
 
 	class World
 	{
-		friend VrGame::VrGameLayer;
+		friend VrGameLayer;
+		friend Sword;
+		friend PlayerSword;
 
 		public:
 			World();
+			~World();
+
+			PlayerSword *GetPlayerSword();
 		private:
 			std::unique_ptr<Ogre::SceneManager> mScene;
 			Ogre::Entity *mGround;
@@ -22,7 +29,16 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 			Ogre::Entity *mArenaFence;
 			Ogre::Entity *mCastle0;
 			Ogre::Entity *mCastle1;
+
+			std::unique_ptr<PlayerSword> mPlayerSword;
 	};
+
+	inline PlayerSword *World::GetPlayerSword()
+	{
+		return mPlayerSword.get();
+	}
 }
+
+#include "PlayerSword.hpp"
 
 #endif

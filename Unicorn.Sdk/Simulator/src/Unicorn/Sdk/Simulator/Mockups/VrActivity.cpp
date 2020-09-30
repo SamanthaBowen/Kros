@@ -28,6 +28,25 @@ VrActivity::VrActivity(utf8 title, Color accentColor, ActivityIntent intent, sha
 	SetWidget(make_unique<FilledContainer>(mLayerPreview.get()));
 
 	mLayerPreview->SetLayer(mLayer);
+
+	mWindowChangedConnection =
+		AddWindowChangedHandler
+		(
+			[this](ActivityWindow *oldWindow, ActivityWindow *newWindow)
+			{
+				const auto oldViewer = oldWindow ? oldWindow->GetStation()->GetViewer() : nullptr;
+				const auto newViewer = newWindow ? newWindow->GetStation()->GetViewer() : nullptr;
+
+				if (mIsFullspace)
+				{
+					if (oldViewer)
+						oldViewer->SetVrFullspaceActivity(nullptr);
+
+					if (newViewer)
+						newViewer->SetVrFullspaceActivity(this);
+				}
+			}
+		);
 }
 
 VrActivity::~VrActivity()
@@ -70,20 +89,5 @@ void VrActivity::SetIsFullspace(bool isFullspace)
 				mLayerPreview->SetSpecifiedIsPresented(true);
 			}
 		}
-	}
-}
-
-void VrActivity::HandleWindowChanged(ActivityWindow *oldWindow, ActivityWindow *newWindow)
-{
-	const auto oldViewer = oldWindow ? oldWindow->GetStation()->GetViewer() : nullptr;
-	const auto newViewer = newWindow ? newWindow->GetStation()->GetViewer() : nullptr;
-
-	if (mIsFullspace)
-	{
-		if (oldViewer)
-			oldViewer->SetVrFullspaceActivity(nullptr);
-
-		if (newViewer)
-			newViewer->SetVrFullspaceActivity(this);
 	}
 }

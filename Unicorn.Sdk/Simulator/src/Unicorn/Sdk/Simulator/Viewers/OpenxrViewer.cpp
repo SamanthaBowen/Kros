@@ -203,7 +203,7 @@ OpenxrViewer::OpenxrViewer
 	mCompositor(make_unique<Compositor>(true)),
 	mStationOrbitAnchor(nullptr),
 	mStationOrbit(nullptr),
-	mStation(make_unique<Station>(this))
+	mStation(nullptr)
 {
 	AddChild(make_unique<Light>());
 	
@@ -248,6 +248,8 @@ OpenxrViewer::OpenxrViewer
 				viewerSpace, bind(&OpenxrViewer::HandleHandsMoved, this)
 			);
 	}
+
+	mStation = make_unique<Station>(this);
 }
 
 OpenxrViewer::~OpenxrViewer()

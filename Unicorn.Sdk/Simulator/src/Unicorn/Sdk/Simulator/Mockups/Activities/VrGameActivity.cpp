@@ -1,9 +1,15 @@
 #include "VrGameActivity.hpp"
 
+#include <Unicorn/Utils/Math/Constants.hpp>
+
 #include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/VrGame/VrGameLayer.hpp"
 
 using namespace std;
+using namespace boost::qvm;
+using namespace Unicorn::Utils::Math;
+using namespace Unicorn::Utils::Geometry;
+
 using namespace Unicorn::Sdk::Simulator::Mockups;
 using namespace Unicorn::Sdk::Simulator::Mockups::Activities;
 using namespace Unicorn::Sdk::Simulator::Mockups::VrGame;
@@ -33,7 +39,7 @@ void VrGameActivity::HandleWindowChanged(ActivityWindow *oldWindow, ActivityWind
 				[this](const auto o, const auto n)
 				{
 					if (const auto pose = n.GetPose())
-						mWorld->GetPlayerSword()->SetPose(*pose);
+						mWorld->GetPlayerSword()->SetPose(Pose(pose->Position, pose->Orientation * rotz_quat(quarter_tau) * rotx_quat(-tau * 20.0 / 360.0)));
 				}
 			);
 	}

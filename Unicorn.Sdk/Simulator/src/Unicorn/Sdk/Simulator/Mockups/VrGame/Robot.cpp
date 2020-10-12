@@ -1,0 +1,477 @@
+#include "Robot.hpp"
+
+#include <OgreBone.h>
+#include <OgreKeyFrame.h>
+#include <OgreSceneManager.h>
+#include <OgreSkeletonInstance.h>
+#include <OgreSubEntity.h>
+#include <OgreTechnique.h>
+
+#include <Unicorn/Utils/Math/Constants.hpp>
+
+#include <Unicorn/Xr/detail/OgreConvert.hpp>
+#include <Unicorn/Xr/Reference/Metric.hpp>
+#include <Unicorn/Xr/Styling/SolidColorMaterial.hpp>
+#include <Unicorn/Xr/Styling/PhongMaterial.hpp>
+
+#include "Unicorn/Sdk/Simulator/detail/MaterialConverter.hpp"
+#include "World.hpp"
+
+using namespace std;
+using namespace boost::qvm;
+using namespace boost::units;
+using namespace Unicorn::Utils::Geometry;
+using namespace Unicorn::Utils::Math;
+using namespace Unicorn::Aux::Graphics::Colors;
+
+using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::Reference;
+using namespace Unicorn::Xr::Styling;
+
+using namespace Unicorn::Sdk::Simulator::detail;
+using namespace Unicorn::Sdk::Simulator::Mockups::VrGame;
+
+Robot::Robot(World *world) :
+	mWorld(world),
+	mNode(mWorld->mScene->createSceneNode()),
+	mSword(new RobotSword(world)),
+	mState(State::Initial),
+	mStateDuration(quantity<si::time>::from_value(0)),
+	mStateDurationElapsed(quantity<si::time>::from_value(0)),
+	mEntity(mWorld->mScene->createEntity("Robot.mesh")),
+	mSkeleton(mEntity->getSkeleton()),
+	mRightArmUpper(mSkeleton->getBone("Right Upper Arm")),
+	mRightArmLower(mSkeleton->getBone("Right Lower Arm")),
+	mRightArmHand(mSkeleton->getBone("Right Hand")),
+	mAnimationStateTest(mEntity->getAnimationState("Test")),
+	mAnimationStateIdle(mEntity->getAnimationState("Idle")),
+	mAnimationStateBow(mEntity->getAnimationState("Bow")),
+	mAnimationStateReady(mEntity->getAnimationState("Ready")),
+	mAnimationStateAttackFromLeft(mEntity->getAnimationState("Attack from Left")),
+	mAnimationStateAttackFromRight(mEntity->getAnimationState("Attack from Right")),
+	mAnimationStateAttackFromBottom(mEntity->getAnimationState("Attack from Bottom")),
+	mAnimationStateAttackFromTop(mEntity->getAnimationState("Attack from Top"))
+{
+	mNode->attachObject(mEntity);
+
+	const auto robotMetalMaterial =
+		PhongMaterial
+		(
+			Color(0, 0, 0),				// Emmisive
+			Color(0.25, 0.25, 0.25),	// Ambient
+			Color(0.5, 0.5, 0.5),		// Diffuse
+			Color(1, 1, 1),				// Specular Color
+			64							// Shininess
+		);
+
+	const auto armorMaterial =
+		PhongMaterial
+		(
+			Color(0, 0, 0),			// Emmisive
+			Color(0.5, 0.5, 0.5),	// Ambient
+			Color(1, 1, 1),			// Diffuse
+			Color(1, 1, 1),			// Specular Color
+			64						// Shininess
+		);
+
+	mEntity->getSubEntity("Robot_Metal")->setMaterial(MaterialConverter::GetMaterial(robotMetalMaterial));
+	mEntity->getSubEntity("Armor")->setMaterial(MaterialConverter::GetMaterial(armorMaterial));
+
+	SetScreenFace(ScreenFace::EyesOpen, Color(1, 1, 1), Color(0, 0, 0));
+
+	world->mScene->getRootSceneNode()->addChild(mSword->mNode);
+}
+
+Robot::~Robot()
+{
+	mNode->detachObject(mEntity);
+	mWorld->mScene->destroyEntity(mEntity);
+	mWorld->mScene->destroySceneNode(mNode);
+}
+
+Pose Robot::GetPose() const
+{
+	return ToXrPose(mNode->getPosition(), mNode->getOrientation());
+}
+
+void Robot::SetPose(const Pose &pose)
+{
+	mNode->setPosition(ToOgre(pose.Position));
+	mNode->setOrientation(ToOgre(pose.Orientation));
+
+	const auto rightHand = mSkeleton->getBone("Right Hand");
+	const auto handPose = ToXrPose(rightHand->_getDerivedPosition(), rightHand->_getDerivedOrientation());
+	mSword->SetPose(GetPose().OffsetBy(handPose).OffsetBy(Pose(0*cm, 4*cm, 0*cm, rotz_quat(-quarter_tau)*roty_quat(quarter_tau))));
+}
+
+void Robot::SetScreenFace(ScreenFace face, Color foregroundColor, Color backgroundColor)
+{
+	const auto materialForeground = MaterialConverter::GetMaterial(SolidColorMaterial(foregroundColor));
+	const auto materialBackground = MaterialConverter::GetMaterial(SolidColorMaterial(backgroundColor));
+
+	mEntity->getSubEntity("Screen_0")->setMaterial(materialBackground);
+
+	switch (face)
+	{
+		case ScreenFace::_0:
+		case ScreenFace::_1:
+		case ScreenFace::_2:
+		case ScreenFace::_3:
+		case ScreenFace::_4:
+		case ScreenFace::_5:
+		case ScreenFace::_6:
+		case ScreenFace::_7:
+		case ScreenFace::_8:
+		case ScreenFace::_9:
+		{
+			bool sixSegmentTop			= false;
+			bool sixSegmentLeftTop		= false;
+			bool sixSegmentRightTop		= false;
+			bool sixSegmentMiddle		= false;
+			bool sixSegmentLeftBottom	= false;
+			bool sixSegmentRightBottom	= false;
+			bool sixSegmentBottom		= false;
+
+			switch (face)
+			{
+				case ScreenFace::_0:
+					sixSegmentTop			= true;
+					sixSegmentLeftTop		= true;
+					sixSegmentRightTop		= true;
+					sixSegmentLeftBottom	= true;
+					sixSegmentRightBottom	= true;
+					sixSegmentBottom		= true;
+					break;
+				case ScreenFace::_1:
+					sixSegmentRightTop		= true;
+					sixSegmentRightBottom	= true;
+					break;
+				case ScreenFace::_2:
+					sixSegmentTop			= true;
+					sixSegmentRightTop		= true;
+					sixSegmentMiddle		= true;
+					sixSegmentLeftBottom	= true;
+					sixSegmentBottom		= true;
+					break;
+				case ScreenFace::_3:
+					sixSegmentTop			= true;
+					sixSegmentRightTop		= true;
+					sixSegmentMiddle		= true;
+					sixSegmentRightBottom	= true;
+					sixSegmentBottom		= true;
+					break;
+				case ScreenFace::_4:
+					sixSegmentLeftTop		= true;
+					sixSegmentRightTop		= true;
+					sixSegmentMiddle		= true;
+					sixSegmentRightBottom	= true;
+					break;
+				case ScreenFace::_5:
+					sixSegmentTop			= true;
+					sixSegmentLeftTop		= true;
+					sixSegmentMiddle		= true;
+					sixSegmentRightBottom	= true;
+					sixSegmentBottom		= true;
+					break;
+				case ScreenFace::_6:
+					sixSegmentTop			= true;
+					sixSegmentLeftTop		= true;
+					sixSegmentMiddle		= true;
+					sixSegmentLeftBottom	= true;
+					sixSegmentRightBottom	= true;
+					sixSegmentBottom		= true;
+					break;
+				case ScreenFace::_7:
+					sixSegmentTop			= true;
+					sixSegmentRightTop		= true;
+					sixSegmentRightBottom	= true;
+					break;
+				case ScreenFace::_8:
+					sixSegmentTop			= true;
+					sixSegmentLeftTop		= true;
+					sixSegmentRightTop		= true;
+					sixSegmentMiddle		= true;
+					sixSegmentLeftBottom	= true;
+					sixSegmentRightBottom	= true;
+					sixSegmentBottom		= true;
+					break;
+				case ScreenFace::_9:
+					sixSegmentTop			= true;
+					sixSegmentLeftTop		= true;
+					sixSegmentRightTop		= true;
+					sixSegmentMiddle		= true;
+					sixSegmentRightBottom	= true;
+					sixSegmentBottom		= true;
+					break;
+				default:
+					throw logic_error("Internal Unicorn Error");
+					break;
+			}
+
+			mEntity->getSubEntity("Screen_01")->setMaterial((sixSegmentTop or sixSegmentLeftTop) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_02")->setMaterial((sixSegmentTop) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_03")->setMaterial((sixSegmentTop or sixSegmentRightTop) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_04")->setMaterial((sixSegmentLeftTop) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_05")->setMaterial((sixSegmentLeftTop) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_06")->setMaterial((sixSegmentRightTop) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_07")->setMaterial((sixSegmentRightTop) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_08")->setMaterial((sixSegmentLeftTop or sixSegmentMiddle or sixSegmentLeftBottom) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_09")->setMaterial((sixSegmentMiddle) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_0A")->setMaterial((sixSegmentMiddle) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_0B")->setMaterial((sixSegmentRightTop or sixSegmentMiddle or sixSegmentRightBottom) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_0C")->setMaterial((sixSegmentLeftBottom) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_0D")->setMaterial((sixSegmentLeftBottom) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_0E")->setMaterial((sixSegmentRightBottom) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_0F")->setMaterial((sixSegmentRightBottom) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_10")->setMaterial((sixSegmentBottom or sixSegmentLeftBottom) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_11")->setMaterial((sixSegmentBottom) ? materialForeground : materialBackground);
+			mEntity->getSubEntity("Screen_12")->setMaterial((sixSegmentBottom or sixSegmentRightBottom) ? materialForeground : materialBackground);
+
+			mEntity->getSubEntity("Screen_13")->setMaterial(materialBackground);
+		}
+			break;
+		case ScreenFace::EyesOpen:
+			mEntity->getSubEntity("Screen_01")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_02")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_03")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_04")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_05")->setMaterial(materialForeground);
+			mEntity->getSubEntity("Screen_06")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_07")->setMaterial(materialForeground);
+			mEntity->getSubEntity("Screen_08")->setMaterial(materialForeground);
+			mEntity->getSubEntity("Screen_09")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_0A")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_0B")->setMaterial(materialForeground);
+			mEntity->getSubEntity("Screen_0C")->setMaterial(materialForeground);
+			mEntity->getSubEntity("Screen_0D")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_0E")->setMaterial(materialForeground);
+			mEntity->getSubEntity("Screen_0F")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_10")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_11")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_12")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_13")->setMaterial(materialBackground);
+			break;
+		case ScreenFace::EyesBlink:
+			mEntity->getSubEntity("Screen_01")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_02")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_03")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_04")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_05")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_06")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_07")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_08")->setMaterial(materialForeground);
+			mEntity->getSubEntity("Screen_09")->setMaterial(materialForeground);
+			mEntity->getSubEntity("Screen_0A")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_0B")->setMaterial(materialForeground);
+			mEntity->getSubEntity("Screen_0C")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_0D")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_0E")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_0F")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_10")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_11")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_12")->setMaterial(materialBackground);
+			mEntity->getSubEntity("Screen_13")->setMaterial(materialForeground);
+			break;
+	}
+}
+
+void Robot::SetScreenFace(ScreenFace face, Color foregroundColor)
+{
+	SetScreenFace(face, foregroundColor, Color(0, 0, 0));
+}
+
+void Robot::SetScreenFace(ScreenFace face)
+{
+	SetScreenFace(face, Color(1, 1, 1));
+}
+
+void Robot::SetState(State state, quantity<si::time> duration)
+{
+	mState = state;
+	mStateDuration = duration;
+	mStateDurationElapsed = quantity<si::time>::from_value(0);
+}
+
+void Robot::Update(quantity<si::time> timeDelta)
+{
+	mStateDurationElapsed += timeDelta;
+
+	switch (mState)
+	{
+		case State::Initial:
+			SetState(State::WaitingForBow, quantity<si::time>::from_value(numeric_limits<double>::infinity()));
+			break;
+		case State::Test:
+		{
+			mAnimationStateIdle->setEnabled(false);
+			mAnimationStateBow->setEnabled(false);
+			mAnimationStateReady->setEnabled(false);
+
+			mAnimationStateTest->setLoop(true);
+			mAnimationStateTest->setEnabled(true);
+			mAnimationStateTest->setTimePosition(mStateDurationElapsed / si::seconds);
+		}
+			break;
+		case State::WaitingForBow:
+		{
+			constexpr auto blinkPeriod		= 4 * si::seconds;
+			constexpr auto blinkDuration	= 0.125 * si::seconds;
+
+			if (fmod(mStateDurationElapsed.value(), blinkPeriod.value()) < (blinkPeriod - blinkDuration).value())
+				SetScreenFace(ScreenFace::EyesOpen);
+			else
+				SetScreenFace(ScreenFace::EyesBlink);
+
+			mAnimationStateTest->setEnabled(false);
+			mAnimationStateBow->setEnabled(false);
+			mAnimationStateReady->setEnabled(false);
+
+			mAnimationStateIdle->setLoop(false);
+			mAnimationStateIdle->setEnabled(true);
+			mAnimationStateIdle->setTimePosition(mStateDurationElapsed / si::seconds);
+
+			if (mAnimationStateIdle->hasEnded())
+				SetState(State::Bow, mAnimationStateBow->getLength() * si::seconds);
+		}
+			break;
+		case State::Bow:
+		{
+			mAnimationStateTest->setEnabled(false);
+			mAnimationStateIdle->setEnabled(false);
+			mAnimationStateReady->setEnabled(false);
+
+			mAnimationStateBow->setLoop(false);
+			mAnimationStateBow->setEnabled(true);
+			mAnimationStateBow->setTimePosition(mStateDurationElapsed / si::seconds);
+
+			if (mAnimationStateBow->hasEnded())
+				SetState(State::CountdownToFight, 5 * si::seconds);
+		}
+			break;
+		case State::CountdownToFight:
+		{
+			mAnimationStateTest->setEnabled(false);
+			mAnimationStateIdle->setEnabled(false);
+			mAnimationStateBow->setEnabled(false);
+
+			mAnimationStateReady->setLoop(false);
+			mAnimationStateReady->setEnabled(true);
+			mAnimationStateReady->setTimePosition(mStateDurationElapsed / si::seconds);
+
+			if (isinf(mStateDuration.value()))
+			{
+				int digit = int(mStateDurationElapsed / si::seconds) % 10;
+
+				SetScreenFace(ScreenFace(digit));
+			}
+			else
+			{
+				if (mStateDuration <= mStateDurationElapsed)
+					SetState(State::AttackInitial, quantity<si::time>::from_value(numeric_limits<double>::infinity()));
+				else
+				{
+					int digit = int(ceil(double((mStateDuration - mStateDurationElapsed) / si::seconds))) % 10;
+
+					SetScreenFace(ScreenFace(digit));
+				}
+			}
+		}
+			break;
+		case State::AttackInitial:
+		{
+			mAnimationStateIdle->setEnabled(false);
+			mAnimationStateBow->setEnabled(false);
+			mAnimationStateReady->setEnabled(false);
+
+			SetState(State::AttackFromRight, 2 * si::seconds);
+		}
+			break;
+		case State::AttackFromLeft:
+		case State::AttackFromRight:
+		case State::AttackFromBottom:
+		case State::AttackFromTop:
+		{
+			Ogre::AnimationState *animationState;
+
+			switch (mState)
+			{
+				case State::AttackFromLeft:
+					animationState = mAnimationStateAttackFromLeft;
+					break;
+				case State::AttackFromRight:
+					animationState = mAnimationStateAttackFromRight;
+					break;
+				case State::AttackFromBottom:
+					animationState = mAnimationStateAttackFromBottom;
+					break;
+				case State::AttackFromTop:
+					animationState = mAnimationStateAttackFromTop;
+					break;
+				default:
+					throw logic_error("Internal Unicorn Error");
+			}
+
+			animationState->setLoop(false);
+
+			mAnimationStateAttackFromLeft->setEnabled(animationState == mAnimationStateAttackFromLeft);
+			mAnimationStateAttackFromRight->setEnabled(animationState == mAnimationStateAttackFromRight);
+			mAnimationStateAttackFromBottom->setEnabled(animationState == mAnimationStateAttackFromBottom);
+			mAnimationStateAttackFromTop->setEnabled(animationState == mAnimationStateAttackFromTop);
+			
+			constexpr auto minimumSwingDuration = 0.25 * si::seconds;
+			constexpr auto maximumWindupDuration = 1 * si::second;
+
+			const auto windupDuration = min<quantity<si::time>>(mStateDuration - minimumSwingDuration, maximumWindupDuration);
+			const auto swingDuration = mStateDuration - windupDuration;
+
+			if (mStateDurationElapsed < windupDuration)
+			{
+				SetScreenFace(ScreenFace::EyesOpen, Color(1, 0, 0));
+				animationState->setTimePosition(0.5 * (mStateDurationElapsed / windupDuration));
+			}
+			else
+			{
+				SetScreenFace(ScreenFace::EyesBlink, Color(1, 0, 0));
+				animationState->setTimePosition(0.5 + 0.5 * ((mStateDurationElapsed - windupDuration) / swingDuration));
+			}
+
+			if (animationState->hasEnded())
+			{
+				constexpr uint8_t minAttackStateValue =
+					min
+					(
+						{
+							uint8_t(State::AttackFromLeft),
+							uint8_t(State::AttackFromRight),
+							uint8_t(State::AttackFromBottom),
+							uint8_t(State::AttackFromTop)
+						}
+					);
+				constexpr uint8_t maxAttackStateValue =
+					max
+					(
+						{
+							uint8_t(State::AttackFromLeft),
+							uint8_t(State::AttackFromRight),
+							uint8_t(State::AttackFromBottom),
+							uint8_t(State::AttackFromTop)
+						}
+					);
+
+				SetState
+				(
+					State(uniform_int_distribution(minAttackStateValue, maxAttackStateValue)(mPrng)),
+					max<quantity<si::time>>(0.5 * si::seconds, mStateDuration - ((1.0 / 8.0) * si::seconds))
+				);
+			}
+		}
+			break;
+		default:
+			SetState(State::WaitingForBow, quantity<si::time>::from_value(numeric_limits<double>::infinity()));
+			break;
+	}
+
+	// TODO: Use attachObjectToBone instead?
+	const auto handPose = ToXrPose(mRightArmHand->_getDerivedPosition(), mRightArmHand->_getDerivedOrientation());
+	mSword->SetPose(GetPose().OffsetBy(handPose).OffsetBy(Pose(0*cm, 4*cm, 0*cm, rotz_quat(-quarter_tau)*roty_quat(quarter_tau))));
+}

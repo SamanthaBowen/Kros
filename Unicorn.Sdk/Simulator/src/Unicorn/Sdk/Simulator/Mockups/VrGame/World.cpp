@@ -5,14 +5,23 @@
 #include <OgreMeshManager.h>
 #include <OgreTechnique.h>
 
+#include <Unicorn/Utils/Math/Constants.hpp>
+#include <Unicorn/Xr/Reference/Metric.hpp>
 #include <Unicorn/Xr/Styling/SolidColorMaterial.hpp>
 #include <Unicorn/Xr/Styling/PhongMaterial.hpp>
 
 #include "Unicorn/Sdk/Simulator/detail/MaterialConverter.hpp"
+
 #include "PlayerSword.hpp"
+#include "Robot.hpp"
 
 using namespace std;
+using namespace boost::qvm;
+using namespace boost::units;
+using namespace Unicorn::Utils::Geometry;
+using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Sdk::Simulator::detail;
 using namespace Unicorn::Sdk::Simulator::Mockups::VrGame;
@@ -25,7 +34,8 @@ World::World() :
 	mArenaFence(mScene->createEntity("Fence.mesh")),
 	mCastle0(mScene->createEntity("Castle.mesh")),
 	mCastle1(mScene->createEntity("Castle.mesh")),
-	mPlayerSword(new PlayerSword(this))
+	mPlayerSword(new PlayerSword(this)),
+	mRobot(new Robot(this))
 {
 	// According to OGRE, prefab diameter is 100 units.
 
@@ -68,20 +78,37 @@ World::World() :
 	mCastle0->setMaterial(materialCastle);
 	const auto castle0Node = mScene->createSceneNode();
 	castle0Node->attachObject(mCastle0);
-	castle0Node->setPosition(25, 0, 25);
+	castle0Node->setPosition(-25, 0, 25);
 	castle0Node->setScale(2, 2, 2);
 	rootNode->addChild(castle0Node);
 
 	mCastle1->setMaterial(materialCastle);
 	const auto castle1Node = mScene->createSceneNode();
 	castle1Node->attachObject(mCastle1);
-	castle1Node->setPosition(-25, 0, -25);
+	castle1Node->setPosition(25, 0, -25);
 	castle1Node->setScale(2, 2, 2);
 	rootNode->addChild(castle1Node);
 
 	rootNode->addChild(mPlayerSword->mNode);
+	rootNode->addChild(mRobot->mNode);
+
+	mRobot->SetPose(Pose(0*m, 0*m, -1.00*m, roty_quat(half_tau)));
+
+	Ogre::Root::getSingleton().addFrameListener(this);
 }
 
 World::~World()
 {
+}
+
+void World::Update(quantity<si::time> timeDelta)
+{
+	mRobot->Update(timeDelta);
+}
+
+bool World::frameStarted(const Ogre::FrameEvent& evt)
+{
+	Update(evt.timeSinceLastFrame  * si::seconds);
+
+	return true;
 }

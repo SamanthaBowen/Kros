@@ -1,20 +1,25 @@
 #ifndef Unicorn_Sdk_Simulator_Mockups_VrGame_World_hpp
 #define Unicorn_Sdk_Simulator_Mockups_VrGame_World_hpp
 
+#include <boost/units/systems/si/time.hpp>
+
 #include <OgreEntity.h>
+#include <OgreFrameListener.h>
 #include <OgreSceneManager.h>
 
 namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 {
+	class VrGameLayer;
 	class Sword;
 	class PlayerSword;
-	class VrGameLayer;
+	class Robot;
 
-	class World
+	class World :
+		private Ogre::FrameListener
 	{
 		friend VrGameLayer;
 		friend Sword;
-		friend PlayerSword;
+		friend Robot;
 
 		public:
 			World();
@@ -31,6 +36,10 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 			Ogre::Entity *mCastle1;
 
 			std::unique_ptr<PlayerSword> mPlayerSword;
+			std::unique_ptr<Robot> mRobot;
+
+			void Update(boost::units::quantity<boost::units::si::time> timeDelta);
+			virtual bool frameStarted(const Ogre::FrameEvent& evt) override;
 	};
 
 	inline PlayerSword *World::GetPlayerSword()

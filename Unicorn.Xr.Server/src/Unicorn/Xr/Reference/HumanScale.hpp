@@ -40,10 +40,12 @@ namespace Unicorn::Xr::Reference
 		{
 			namespace Breadth
 			{
-				constexpr auto cFemale50p = 15.6*cm;
-				constexpr auto cFemale95p = 16.8*cm;
-				constexpr auto cMale5p = 14.8*cm;
-				constexpr auto cMale50p = 15.7*cm;
+				constexpr auto cFemale5p	= 14.4*cm;
+				constexpr auto cFemale50p	= 15.6*cm;
+				constexpr auto cFemale95p	= 16.8*cm;
+				constexpr auto cMale5p		= 14.8*cm;
+				constexpr auto cMale50p		= 15.7*cm;
+				constexpr auto cMale95p		= 16.5*cm;
 				constexpr auto cRoughAvg = (cFemale50p + cMale50p)/2;
 			}
 
@@ -82,10 +84,12 @@ namespace Unicorn::Xr::Reference
 		// NOTE: My understanding is that this is the length from the neck to the waist.
 		namespace BackWaistLength
 		{
-			constexpr auto cFemale50p = 38.1*cm;
-			constexpr auto cFemale95p = 41.0*cm;
-			constexpr auto cMale5p = 43.7*cm;
-			constexpr auto cMale50p = 47.6*cm;
+			constexpr auto cFemale5p	= 35.2*cm;
+			constexpr auto cFemale50p	= 38.1*cm;
+			constexpr auto cFemale95p	= 41.0*cm;
+			constexpr auto cMale5p		= 43.7*cm;
+			constexpr auto cMale50p		= 47.6*cm;
+			constexpr auto cMale95p		= 51.6*cm;
 			constexpr auto cRoughAvg = (cFemale95p + cMale5p)/2;
 		}
 

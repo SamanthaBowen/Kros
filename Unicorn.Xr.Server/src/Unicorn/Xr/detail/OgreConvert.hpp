@@ -17,7 +17,7 @@ namespace Unicorn::Xr::detail
 			};
 	}
 	
-	inline Ogre::Quaternion ToOgre(const boost::qvm::quat<double> &q)
+	inline Ogre::Quaternion ToOgre(boost::qvm::quat<double> q)
 	{
 		return { Ogre::Real(S(q)), Ogre::Real(X(q)), Ogre::Real(Y(q)), Ogre::Real(Z(q)) };
 	}

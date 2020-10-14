@@ -1,6 +1,7 @@
 #include "Compositor.hpp"
 
 #include <boost/qvm/map_mat_mat.hpp>
+#include <boost/units/systems/angle/degrees.hpp>
 #include <Unicorn/Utils/Math/euler_angle.hpp>
 
 #include <OgreSceneManager.h>
@@ -15,6 +16,7 @@
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
+using namespace Unicorn::Utils::Geometry;
 using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::detail;
@@ -183,31 +185,180 @@ namespace
 		return intrinsic * extrinsic;
 	}
 
-	mat<double, 4, 4> GetHomographyMatrix(const Space &frameSpace, const View *view, const LayerViewImage &image)
+	mat<double, 4, 4> GetHomographyMatrix(const Pose &imagePoseInView, quantity<si::length> imageApproximateDepth)
 	{
-		const auto imagePose = image.GetPose();
-		const vec<double, 3> imagePlaneNormal = normalized(inverse(imagePose.Orientation) * vec<double, 3> { 0, 0, -1 });
-		const quantity<si::length> imagePlaneDistance = image.GetApproximateDepth() + dot(imagePlaneNormal, imagePose.Position);
+		const auto viewPoseInImage = Pose().RelativeTo(imagePoseInView);
 
-		const auto imageExtrinsic = imagePose.GetParentToSelfTransformationMatrix();
-		const auto &imageR = del_row_col<2, 2>(imageExtrinsic);
-		const auto &imageT = XYZ(row<2>(imageExtrinsic));
+		const vec<double, 3> imagePlaneNormal = normalized(imagePoseInView.Orientation * vec<double, 3> { 0, 0, 1 });
+		const quantity<si::length> imagePlaneDistance = imageApproximateDepth + dot(-imagePlaneNormal, imagePoseInView.Position);
 
-		const auto viewPose = view->GetSpace().GetRelationPose(frameSpace).value();
-		const auto viewExtrinsic = viewPose.GetParentToSelfTransformationMatrix();
-		const auto &viewR = del_row<2>(del_col<2>(viewExtrinsic));
-		const auto &viewT = XYZ(row<2>(viewExtrinsic));
+		const auto &imageR = convert_to<mat<double, 3, 3>>(viewPoseInImage.Orientation);
+		const auto &imageT = viewPoseInImage.GetPositionInMeters();
 
 		mat<double, 4, 4> result;
 
+		/*
 		del_row_col<3, 3>(result) =
 			imageR * transposed(viewR) -
 			mat<double, 3, 3>(col_mat(imageT - imageR * transposed(viewR) * viewT) * row_mat(imagePlaneNormal) / imagePlaneDistance.value());
+		*/
+
+		del_row_col<3, 3>(result) = imageR - mat<double, 3, 3>(col_mat(imageT) * row_mat(imagePlaneNormal)) / imagePlaneDistance.value();
+
+		del_row_col<3, 3>(result) = diag_mat(vec<double, 3> { 1, 1, -1 }) * del_row_col<3, 3>(result) * diag_mat(vec<double, 3> { 1, 1, -1 });
 
 		row<3>(result) = vec<double, 4> { 0, 0, 0, 1 };
 		col<3>(result) = vec<double, 4> { 0, 0, 0, 1 };
 
 		return result;
+	}
+
+	mat<double, 4, 4> GetHomographyMatrix(const Space &frameSpace, const View *view, const LayerViewImage &image)
+	{
+		return
+			GetHomographyMatrix
+			(
+				frameSpace.OffsetBy(image.GetPose()).GetRelationPose(view->GetSpace()).value(),
+				image.GetApproximateDepth()
+			);
+	}
+
+	double InMeters(quantity<si::length> length)
+	{
+		return length.value();
+	}
+
+	double InDegrees(quantity<si::plane_angle> radians)
+	{
+		return quantity<degree::plane_angle>(radians).value();
+	}
+
+	mat<double, 4, 4> GetMatrix
+	(
+		const Pose &imagePose,
+		const Fov &imageFov,
+		quantity<si::length> imageApproximateDepth,
+		const Pose &viewPose,
+		const Fov &viewFov
+	)
+	{
+		const auto imageIntrinsic = imageFov.GetIntrinsicCameraMatrix();
+		const auto viewIntrinsic = viewFov.GetIntrinsicCameraMatrix();
+		const auto homography = GetHomographyMatrix(imagePose.RelativeTo(viewPose), imageApproximateDepth);
+
+		// Hopefully this usage of a Homography Matrix is correct and not completely wrong.
+		const auto transform =
+			imageIntrinsic *
+			homography *
+			inverse(viewIntrinsic);
+
+		/*
+		cout << "Camera with Input Image" << endl;
+		cout << "    X =                        " << InMeters(X(imagePose.Position)) << "m" << endl;
+		cout << "    Y =                        " << InMeters(Y(imagePose.Position)) << "m" << endl;
+		cout << "    Z =                        " << InMeters(Z(imagePose.Position)) << "m" << endl;
+		cout << "    Roll =                     " << InDegrees(euler_angle(imagePose.Orientation).Roll) << "°" << endl;
+		cout << "    Pitch =                    " << InDegrees(euler_angle(imagePose.Orientation).Pitch) << "°" << endl;
+		cout << "    Yaw =                      " << InDegrees(euler_angle(imagePose.Orientation).Yaw) << "°" << endl;
+		cout << "    FOV Left =                 " << InDegrees(imageFov.Left) << "°" << endl;
+		cout << "    FOV Right =                " << InDegrees(imageFov.Right) << "°" << endl;
+		cout << "    FOV Bottom =               " << InDegrees(imageFov.Bottom) << "°" << endl;
+		cout << "    FOV Top =                  " << InDegrees(imageFov.Top) << "°" << endl;
+		cout << "    Approximate Object Depth = " << double(imageApproximateDepth / si::meters) << "m" << endl;
+		cout << "Camera with Generated Image" << endl;
+		cout << "    X =                        " << InMeters(X(viewPose.Position)) << "m" << endl;
+		cout << "    Y =                        " << InMeters(Y(viewPose.Position)) << "m" << endl;
+		cout << "    Z =                        " << InMeters(Z(viewPose.Position)) << "m" << endl;
+		cout << "    Roll =                     " << InDegrees(euler_angle(viewPose.Orientation).Roll) << "°" << endl;
+		cout << "    Pitch =                    " << InDegrees(euler_angle(viewPose.Orientation).Pitch) << "°" << endl;
+		cout << "    Yaw =                      " << InDegrees(euler_angle(viewPose.Orientation).Yaw) << "°" << endl;
+		cout << "    FOV Left =                 " << InDegrees(viewFov.Left) << "°" << endl;
+		cout << "    FOV Right =                " << InDegrees(viewFov.Right) << "°" << endl;
+		cout << "    FOV Bottom =               " << InDegrees(viewFov.Bottom) << "°" << endl;
+		cout << "    FOV Top =                  " << InDegrees(viewFov.Top) << "°" << endl;
+		*/
+		/*
+		cout << "Camera with Input Image Intrinic Matrix = " << endl
+			<< "⎡ " << A00(imageIntrinsic) << " " << A01(imageIntrinsic) << " " << A02(imageIntrinsic) << " " << A03(imageIntrinsic) << " ⎤" << endl
+			<< "⎢ " << A10(imageIntrinsic) << " " << A11(imageIntrinsic) << " " << A12(imageIntrinsic) << " " << A13(imageIntrinsic) << " ⎥" << endl
+			<< "⎢ " << A20(imageIntrinsic) << " " << A21(imageIntrinsic) << " " << A22(imageIntrinsic) << " " << A23(imageIntrinsic) << " ⎥" << endl
+			<< "⎣ " << A30(imageIntrinsic) << " " << A31(imageIntrinsic) << " " << A32(imageIntrinsic) << " " << A33(imageIntrinsic) << " ⎦" << endl;
+		cout << "Camera with Generated Image Intrinic Matrix = " << endl
+			<< "⎡ " << A00(viewIntrinsic) << " " << A01(viewIntrinsic) << " " << A02(viewIntrinsic) << " " << A03(viewIntrinsic) << " ⎤" << endl
+			<< "⎢ " << A10(viewIntrinsic) << " " << A11(viewIntrinsic) << " " << A12(viewIntrinsic) << " " << A13(viewIntrinsic) << " ⎥" << endl
+			<< "⎢ " << A20(viewIntrinsic) << " " << A21(viewIntrinsic) << " " << A22(viewIntrinsic) << " " << A23(viewIntrinsic) << " ⎥" << endl
+			<< "⎣ " << A30(viewIntrinsic) << " " << A31(viewIntrinsic) << " " << A32(viewIntrinsic) << " " << A33(viewIntrinsic) << " ⎦" << endl;
+		*/
+		/*
+		cout << "Homography Matrix = " << endl
+			<< "⎡ " << A00(homography) << " " << A01(homography) << " " << A02(homography) << " " << A03(homography) << " ⎤" << endl
+			<< "⎢ " << A10(homography) << " " << A11(homography) << " " << A12(homography) << " " << A13(homography) << " ⎥" << endl
+			<< "⎢ " << A20(homography) << " " << A21(homography) << " " << A22(homography) << " " << A23(homography) << " ⎥" << endl
+			<< "⎣ " << A30(homography) << " " << A31(homography) << " " << A32(homography) << " " << A33(homography) << " ⎦" << endl;
+		cout << "Complete Matrix = " << endl
+			<< "⎡ " << A00(transform) << " " << A01(transform) << " " << A02(transform) << " " << A03(transform) << " ⎤" << endl
+			<< "⎢ " << A10(transform) << " " << A11(transform) << " " << A12(transform) << " " << A13(transform) << " ⎥" << endl
+			<< "⎢ " << A20(transform) << " " << A21(transform) << " " << A22(transform) << " " << A23(transform) << " ⎥" << endl
+			<< "⎣ " << A30(transform) << " " << A31(transform) << " " << A32(transform) << " " << A33(transform) << " ⎦" << endl;
+
+		vec<double, 4> uvIn = { 0.25, 0.25, 1, 1 };
+		vec<double, 4> uvOut = transform*uvIn;
+		
+		cout
+			<< "  ⎡ " << X(uvIn) << " ⎤   ⎡ " << X(uvOut) << " ⎤" << endl
+			<< "M ⎢ " << Y(uvIn) << " ⎥ = ⎢ " << Y(uvOut) << " ⎥" << endl
+			<< "  ⎢ " << Z(uvIn) << " ⎥   ⎢ " << Z(uvOut) << " ⎥" << endl
+			<< "  ⎣ " << W(uvIn) << " ⎦   ⎣ " << W(uvOut) << " ⎦" << endl;
+		cout
+			<< "            ⎡ " << X(uvOut)/Z(uvOut) << " ⎤" << endl
+			<< "projected = ⎢ " << Y(uvOut)/Z(uvOut) << " ⎥" << endl
+			<< "            ⎢ " << Z(uvOut)/Z(uvOut) << " ⎥" << endl
+			<< "            ⎣ " << W(uvOut) << " ⎦" << endl;
+		cout << endl;
+		*/
+
+		return transform;
+	}
+
+	mat<double, 4, 4> GetMatrix(const Space &frameSpace, const View *view, const LayerViewImage &image)
+	{
+		const auto imagePose = image.GetPose();
+		const auto imageFov = image.GetFov();
+		const auto imageApproximateDepth = image.GetApproximateDepth();
+		const auto viewPose = view->GetSpace().GetRelationPose(frameSpace).value();
+		const auto viewFov = view->GetFov();
+
+		/*
+		imageFov.Left = quantity<si::plane_angle>(-10 * degree::degrees);
+		imageFov.Right = quantity<si::plane_angle>(20 * degree::degrees);
+		imageFov.Bottom = quantity<si::plane_angle>(-45 * degree::degrees);
+		imageFov.Top = quantity<si::plane_angle>(30 * degree::degrees);
+		imageApproximateDepth = 3 * si::meters;
+		X(viewPose.Position) = 1 * si::meters;
+		Y(viewPose.Position) = -2 * si::meters;
+		Z(viewPose.Position) = 0.5 * si::meters;
+
+		euler_angle viewOrientation;
+		viewOrientation.Roll = quantity<si::plane_angle>(10 * degree::degrees);
+		viewOrientation.Pitch = quantity<si::plane_angle>(-20 * degree::degrees);
+		viewOrientation.Yaw = quantity<si::plane_angle>(30 * degree::degrees);
+		viewPose.Orientation = viewOrientation;
+
+		viewFov.Left = quantity<si::plane_angle>(-30 * degree::degrees);
+		viewFov.Right = quantity<si::plane_angle>(45 * degree::degrees);
+		viewFov.Bottom = quantity<si::plane_angle>(-20 * degree::degrees);
+		viewFov.Top = quantity<si::plane_angle>(10 * degree::degrees);
+		*/
+
+		return
+			GetMatrix
+			(
+				imagePose,
+				imageFov,
+				imageApproximateDepth,
+				viewPose,
+				viewFov
+			);
 	}
 }
 
@@ -227,8 +378,8 @@ void Compositor::ViewCompositor::CompositorLayer::Update(const Space &frameSpace
 	TextureUnitState->setTexture(texture);
 
 	const auto textureResolution = vec<size_t, 2> { texture->getWidth(), texture->getHeight() };
-
-	// Hopefully this usages of a Homography Matrix is correct and not completely wrong.
+	
+	/*
 	const auto transform =
 		Ogre::Affine3::getScale(1, -1, 1) *
 		ToOgre
@@ -237,6 +388,11 @@ void Compositor::ViewCompositor::CompositorLayer::Update(const Space &frameSpace
 			//GetHomographyMatrix(frameSpace, View, image) *
 			inverse(View->GetFov().GetIntrinsicCameraMatrix())
 		);
+	*/
+
+	const auto transform =
+		Ogre::Affine3::getScale(1, -1, 1) *
+		ToOgre(GetMatrix(frameSpace, View, image));
 
 	const vec<double, 2> imageInTextureScale = { double(X(imageResolution))/X(textureResolution), double(Y(imageResolution))/Y(textureResolution) };
 	Pass->getVertexProgramParameters()->setNamedConstant("imageInTextureScale", ToOgre(imageInTextureScale));

@@ -38,6 +38,7 @@ Robot::Robot(World *world) :
 	mState(State::Initial),
 	mStateDuration(quantity<si::time>::from_value(0)),
 	mStateDurationElapsed(quantity<si::time>::from_value(0)),
+	mSubstatePlayerHasBowed(false),
 	mEntity(mWorld->mScene->createEntity("Robot.mesh")),
 	mSkeleton(mEntity->getSkeleton()),
 	mRightArmUpper(mSkeleton->getBone("Right Upper Arm")),
@@ -290,6 +291,12 @@ void Robot::SetState(State state, quantity<si::time> duration)
 	mState = state;
 	mStateDuration = duration;
 	mStateDurationElapsed = quantity<si::time>::from_value(0);
+	mSubstatePlayerHasBowed = false;
+}
+
+void Robot::AcceptPlayerBow()
+{
+	mSubstatePlayerHasBowed = true;
 }
 
 void Robot::Update(quantity<si::time> timeDelta)
@@ -326,15 +333,15 @@ void Robot::Update(quantity<si::time> timeDelta)
 			mAnimationStateBow->setEnabled(false);
 			mAnimationStateReady->setEnabled(false);
 
-			mAnimationStateIdle->setLoop(false);
+			mAnimationStateIdle->setLoop(true);
 			mAnimationStateIdle->setEnabled(true);
 			mAnimationStateIdle->setTimePosition(mStateDurationElapsed / si::seconds);
 
-			if (mAnimationStateIdle->hasEnded())
-				SetState(State::Bow, mAnimationStateBow->getLength() * si::seconds);
+			if ((mStateDuration <= mStateDurationElapsed) or mSubstatePlayerHasBowed)
+				SetState(State::BowBeforeFight, mAnimationStateBow->getLength() * si::seconds);
 		}
 			break;
-		case State::Bow:
+		case State::BowBeforeFight:
 		{
 			mAnimationStateTest->setEnabled(false);
 			mAnimationStateIdle->setEnabled(false);
@@ -346,6 +353,42 @@ void Robot::Update(quantity<si::time> timeDelta)
 
 			if (mAnimationStateBow->hasEnded())
 				SetState(State::CountdownToFight, 5 * si::seconds);
+		}
+			break;
+		case State::BowAfterFight:
+		{
+			const auto blendDuration = 0.5*mStateDuration;
+			SetScreenFace(ScreenFace::EyesBlink);
+
+			mAnimationStateBow->setLoop(false);
+			mAnimationStateBow->setEnabled(true);
+			mAnimationStateBow->setTimePosition(mStateDurationElapsed / si::seconds);
+
+			if (mStateDurationElapsed < blendDuration)
+			{
+				const auto weight = min<double>(mStateDurationElapsed/blendDuration, 1.0);
+
+				mAnimationStateAttackFromLeft->setWeight(1.0 - weight);
+				mAnimationStateAttackFromRight->setWeight(1.0 - weight);
+				mAnimationStateAttackFromBottom->setWeight(1.0 - weight);
+				mAnimationStateAttackFromTop->setWeight(1.0 - weight);
+				mAnimationStateBow->setWeight(weight);
+			}
+			else
+			{
+				mAnimationStateAttackFromLeft->setWeight(1);
+				mAnimationStateAttackFromRight->setWeight(1);
+				mAnimationStateAttackFromBottom->setWeight(1);
+				mAnimationStateAttackFromTop->setWeight(1);
+				mAnimationStateAttackFromLeft->setEnabled(false);
+				mAnimationStateAttackFromRight->setEnabled(false);
+				mAnimationStateAttackFromBottom->setEnabled(false);
+				mAnimationStateAttackFromTop->setEnabled(false);
+				mAnimationStateBow->setWeight(1);
+
+				if (mStateDuration <= mStateDurationElapsed)
+					SetState(State::WaitingForBow, quantity<si::time>::from_value(numeric_limits<double>::infinity()));
+			}
 		}
 			break;
 		case State::CountdownToFight:
@@ -429,13 +472,69 @@ void Robot::Update(quantity<si::time> timeDelta)
 				SetScreenFace(ScreenFace::EyesOpen, Color(1, 0, 0));
 				animationState->setTimePosition(0.5 * (mStateDurationElapsed / windupDuration));
 			}
-			else
+			else if (mStateDurationElapsed < mStateDuration)
 			{
 				SetScreenFace(ScreenFace::EyesBlink, Color(1, 0, 0));
 				animationState->setTimePosition(0.5 + 0.5 * ((mStateDurationElapsed - windupDuration) / swingDuration));
+
+				bool swordBlocked = false;
+
+				if (swordBlocked)
+				{
+					switch (mState)
+					{
+						case State::AttackFromLeft:
+							SetState(State::AttackBlockedFromLeft, mStateDuration);
+							break;
+						case State::AttackFromRight:
+							SetState(State::AttackBlockedFromRight, mStateDuration);
+							break;
+						case State::AttackFromBottom:
+							SetState(State::AttackBlockedFromBottom, mStateDuration);
+							break;
+						case State::AttackFromTop:
+							SetState(State::AttackBlockedFromTop, mStateDuration);
+							break;
+						default:
+							throw logic_error("Internal Unicorn Error");
+					}
+				}
+			}
+			else
+				SetState(State::BowAfterFight, mAnimationStateBow->getLength() * si::seconds);
+		}
+			break;
+		case State::AttackBlockedFromLeft:
+		case State::AttackBlockedFromRight:
+		case State::AttackBlockedFromBottom:
+		case State::AttackBlockedFromTop:
+		{
+			Ogre::AnimationState *animationState;
+
+			switch (mState)
+			{
+				case State::AttackBlockedFromLeft:
+					animationState = mAnimationStateAttackFromLeft;
+					break;
+				case State::AttackBlockedFromRight:
+					animationState = mAnimationStateAttackFromRight;
+					break;
+				case State::AttackBlockedFromBottom:
+					animationState = mAnimationStateAttackFromBottom;
+					break;
+				case State::AttackBlockedFromTop:
+					animationState = mAnimationStateAttackFromTop;
+					break;
+				default:
+					throw logic_error("Internal Unicorn Error");
 			}
 
-			if (animationState->hasEnded())
+			const auto stateDurationRemaining = mStateDuration - mStateDurationElapsed;
+			const auto animationTimePositionOld = animationState->getTimePosition();
+
+			animationState->setTimePosition(animationTimePositionOld * (1.0 - timeDelta/(stateDurationRemaining + timeDelta)));
+
+			if (mStateDuration <= mStateDurationElapsed)
 			{
 				constexpr uint8_t minAttackStateValue =
 					min
@@ -470,6 +569,8 @@ void Robot::Update(quantity<si::time> timeDelta)
 			SetState(State::WaitingForBow, quantity<si::time>::from_value(numeric_limits<double>::infinity()));
 			break;
 	}
+
+	mSubstatePlayerHasBowed = false;
 
 	// TODO: Use attachObjectToBone instead?
 	const auto handPose = ToXrPose(mRightArmHand->_getDerivedPosition(), mRightArmHand->_getDerivedOrientation());

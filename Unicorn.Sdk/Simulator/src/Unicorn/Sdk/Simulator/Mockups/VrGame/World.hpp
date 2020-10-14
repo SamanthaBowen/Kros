@@ -26,6 +26,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 			~World();
 
 			PlayerSword *GetPlayerSword();
+			Robot *GetRobot();
 		private:
 			std::unique_ptr<Ogre::SceneManager> mScene;
 			Ogre::Entity *mGround;
@@ -46,8 +47,14 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 	{
 		return mPlayerSword.get();
 	}
+
+	inline Robot *World::GetRobot()
+	{
+		return mRobot.get();
+	}
 }
 
 #include "PlayerSword.hpp"
+#include "Robot.hpp"
 
 #endif

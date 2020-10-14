@@ -25,16 +25,21 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 			enum class State :
 				uint8_t
 			{
-				Initial				= 0x0,
-				Test				= 0x1,
-				WaitingForBow		= 0x2,
-				Bow					= 0x3,
-				CountdownToFight	= 0x4,
-				AttackInitial		= 0x5,
-				AttackFromLeft		= 0x6,
-				AttackFromRight		= 0x7,
-				AttackFromBottom	= 0x8,
-				AttackFromTop		= 0x9,
+				Initial					= 0x0,
+				Test					= 0x1,
+				WaitingForBow			= 0x2,
+				BowBeforeFight			= 0x3,
+				BowAfterFight			= 0x4,
+				CountdownToFight		= 0x5,
+				AttackInitial			= 0x6,
+				AttackFromLeft			= 0x7,
+				AttackFromRight			= 0x8,
+				AttackFromBottom		= 0x9,
+				AttackFromTop			= 0xA,
+				AttackBlockedFromLeft	= 0xB,
+				AttackBlockedFromRight	= 0xC,
+				AttackBlockedFromBottom	= 0xD,
+				AttackBlockedFromTop	= 0xE,
 			};
 
 			enum class ScreenFace
@@ -61,6 +66,8 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 			void SetScreenFace(ScreenFace face, Aux::Graphics::Colors::Color foregroundColor, Aux::Graphics::Colors::Color backgroundColor);
 			void SetScreenFace(ScreenFace face, Aux::Graphics::Colors::Color foregroundColor);
 			void SetScreenFace(ScreenFace face);
+
+			void AcceptPlayerBow();
 		protected:
 			World *mWorld;
 			Ogre::SceneNode *mNode;
@@ -74,6 +81,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 			State mState;
 			boost::units::quantity<boost::units::si::time> mStateDuration;
 			boost::units::quantity<boost::units::si::time> mStateDurationElapsed;
+			bool mSubstatePlayerHasBowed;
 
 			Ogre::Entity *mEntity;
 			// TODO: Subentities

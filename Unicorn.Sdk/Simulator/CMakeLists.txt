@@ -27,6 +27,8 @@ target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR
 
 target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/ois/includes")
 
+target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/bullet3/src")
+
 target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/build")
 target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/modules/core/include")
 target_include_directories("Unicorn.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/modules/calib3d/include")
@@ -58,6 +60,8 @@ target_link_libraries("Unicorn.Sdk.Simulator" "OgreBites")
 target_link_libraries("Unicorn.Sdk.Simulator" "OgreOverlay")
 target_link_libraries("Unicorn.Sdk.Simulator" "OgreRenderSystem_GL3Plus")
 target_link_libraries("Unicorn.Sdk.Simulator" "OIS")
+target_link_libraries("Unicorn.Sdk.Simulator" "BulletCollision")
+target_link_libraries("Unicorn.Sdk.Simulator" "BulletLinearMath")
 target_link_libraries("Unicorn.Sdk.Simulator" "opencv_core")
 target_link_libraries("Unicorn.Sdk.Simulator" "opencv_calib3d")
 target_link_libraries("Unicorn.Sdk.Simulator" "opencv_imgproc")

@@ -8,6 +8,7 @@ include("${CMAKE_ROOT}/Modules/ExternalProject.cmake")
 project("Unicorn" CXX)
 
 include("external/boost.cmake")
+include("external/bullet3.cmake")
 include("external/freeimage.cmake")
 include("external/glslang.cmake")
 include("external/icu4c.cmake")
@@ -17,6 +18,7 @@ include("external/opencv.cmake")
 include("external/openvr.cmake")
 
 add_compile_options(-std=c++17)
+add_compile_options(-Wno-inconsistent-missing-override)
 
 # Debug Options
 if (CMAKE_BUILD_TYPE EQUAL "Debug")

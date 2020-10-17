@@ -130,5 +130,5 @@ void VrGameActivity::HandleViewerMoved(const SpaceRelation &oldRelation, const S
 void VrGameActivity::HandleViewerPalmMoved(const SpaceRelation &oldRelation, const SpaceRelation &newRelation)
 {
 	if (const auto pose = newRelation.GetPose())
-		mWorld->GetPlayerSword()->SetPose(Pose(pose->Position, pose->Orientation * rotz_quat(quarter_tau) * rotx_quat(-tau * 20.0 / 360.0)));
+		mWorld->GetPlayer()->GetSword()->SetPose(Pose(pose->Position, pose->Orientation * rotz_quat(quarter_tau) * rotx_quat(-tau * 20.0 / 360.0)));
 }

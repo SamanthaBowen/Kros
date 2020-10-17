@@ -5,10 +5,12 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 {
+	class Player;
+
 	class PlayerSword :
 		public Sword
 	{
-		friend World;
+		friend Player;
 
 		private:
 			PlayerSword(World *world);

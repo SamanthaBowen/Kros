@@ -25,12 +25,17 @@ Sword::Sword(World *world, const char *meshName) :
 	mNode(mWorld->mScene->createSceneNode()),
 	mEntity(mWorld->mScene->createEntity(meshName)),
 	mHandle(mEntity->getSubEntity("Handle")),
-	mBlade(mEntity->getSubEntity("Blade"))
+	mBlade(mEntity->getSubEntity("Blade")),
+	mPhysicsShape(make_unique<btCapsuleShape>(0.02, 0.58)),
+	mPhysicsObject(make_unique<btCollisionObject>())
 {
 	mNode->attachObject(mEntity);
 
 	mHandle->setMaterial(MaterialConverter::GetMaterial(SolidColorMaterial(1, 0, 0)));
 	mBlade->setMaterial(MaterialConverter::GetMaterial(SolidColorMaterial(1, 1, 1)));
+
+	mPhysicsObject->setCollisionShape(mPhysicsShape.get());
+	mWorld->mPhysicsWorld->addCollisionObject(mPhysicsObject.get());
 }
 
 Sword::~Sword()
@@ -38,6 +43,7 @@ Sword::~Sword()
 	mNode->detachObject(mEntity);
 	mWorld->mScene->destroyEntity(mEntity);
 	mWorld->mScene->destroySceneNode(mNode);
+	mWorld->mPhysicsWorld->removeCollisionObject(mPhysicsObject.get());
 }
 
 Pose Sword::GetPose() const
@@ -45,8 +51,29 @@ Pose Sword::GetPose() const
 	return ToXrPose(mNode->getPosition(), mNode->getOrientation());
 }
 
+namespace
+{
+	btTransform ToBullet(const Pose &pose)
+	{
+		const auto &orientation = pose.Orientation;
+		const auto &positionInMeters = pose.GetPositionInMeters();
+
+		return
+			btTransform
+			(
+				btQuaternion(X(orientation), Y(orientation), Z(orientation), S(orientation)),
+				btVector3(X(positionInMeters), Y(positionInMeters), Z(positionInMeters))
+			);
+	}
+}
+
 void Sword::SetPose(const Pose &pose)
 {
+	const auto &orientation = pose.Orientation;
+
 	mNode->setPosition(ToOgre(pose.Position));
 	mNode->setOrientation(ToOgre(pose.Orientation));
+
+	// TODO: How to offset shape?
+	mPhysicsObject->setWorldTransform(ToBullet(pose));
 }

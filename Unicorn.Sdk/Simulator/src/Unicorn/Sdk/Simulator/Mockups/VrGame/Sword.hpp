@@ -7,6 +7,8 @@
 #include <OgreSubEntity.h>
 #include <OgreSceneNode.h>
 
+#include <btBulletCollisionCommon.h>
+
 namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 {
 	class World;
@@ -26,6 +28,8 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 			Ogre::Entity *mEntity;
 			Ogre::SubEntity *mHandle;
 			Ogre::SubEntity *mBlade;
+			std::unique_ptr<btCollisionShape> mPhysicsShape;
+			std::unique_ptr<btCollisionObject> mPhysicsObject;
 
 			Sword(World *world, const char *meshName);
 	};

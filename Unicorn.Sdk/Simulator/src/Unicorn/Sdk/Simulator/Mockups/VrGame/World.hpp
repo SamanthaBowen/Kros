@@ -7,11 +7,13 @@
 #include <OgreFrameListener.h>
 #include <OgreSceneManager.h>
 
+#include <btBulletCollisionCommon.h>
+
 namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 {
 	class VrGameLayer;
 	class Sword;
-	class PlayerSword;
+	class Player;
 	class Robot;
 
 	class World :
@@ -19,16 +21,21 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 	{
 		friend VrGameLayer;
 		friend Sword;
+		friend Player;
 		friend Robot;
 
 		public:
 			World();
 			~World();
 
-			PlayerSword *GetPlayerSword();
+			Player *GetPlayer();
 			Robot *GetRobot();
 		private:
 			std::unique_ptr<Ogre::SceneManager> mScene;
+			std::unique_ptr<btCollisionConfiguration> mPhysicsConfiguration;
+			std::unique_ptr<btDispatcher> mPhysicsDispatcher;
+			std::unique_ptr<btBroadphaseInterface> mPhysicsBroadphaseInterface;
+			std::unique_ptr<btCollisionWorld> mPhysicsWorld;
 			Ogre::Entity *mGround;
 			Ogre::Entity *mSky;
 			Ogre::Entity *mArena;
@@ -36,16 +43,16 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 			Ogre::Entity *mCastle0;
 			Ogre::Entity *mCastle1;
 
-			std::unique_ptr<PlayerSword> mPlayerSword;
+			std::unique_ptr<Player> mPlayer;
 			std::unique_ptr<Robot> mRobot;
 
 			void Update(boost::units::quantity<boost::units::si::time> timeDelta);
 			virtual bool frameStarted(const Ogre::FrameEvent& evt) override;
 	};
 
-	inline PlayerSword *World::GetPlayerSword()
+	inline Player *World::GetPlayer()
 	{
-		return mPlayerSword.get();
+		return mPlayer.get();
 	}
 
 	inline Robot *World::GetRobot()
@@ -54,7 +61,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 	}
 }
 
-#include "PlayerSword.hpp"
+#include "Player.hpp"
 #include "Robot.hpp"
 
 #endif

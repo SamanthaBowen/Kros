@@ -28,13 +28,17 @@ using namespace Unicorn::Sdk::Simulator::Mockups::VrGame;
 
 World::World() :
 	mScene(Ogre::Root::getSingleton().createSceneManager()),
+	mPhysicsConfiguration(make_unique<btDefaultCollisionConfiguration>()),
+	mPhysicsDispatcher(make_unique<btCollisionDispatcher>(mPhysicsConfiguration.get())),
+	mPhysicsBroadphaseInterface(make_unique<btDbvtBroadphase>()),
+	mPhysicsWorld(make_unique<btCollisionWorld>(mPhysicsDispatcher.get(), mPhysicsBroadphaseInterface.get(), mPhysicsConfiguration.get())),
 	mGround(mScene->createEntity(Ogre::SceneManager::PrefabType::PT_PLANE)),
 	mSky(mScene->createEntity(Ogre::SceneManager::PrefabType::PT_CUBE)),
 	mArena(mScene->createEntity(Ogre::SceneManager::PrefabType::PT_CUBE)),
 	mArenaFence(mScene->createEntity("Fence.mesh")),
 	mCastle0(mScene->createEntity("Castle.mesh")),
 	mCastle1(mScene->createEntity("Castle.mesh")),
-	mPlayerSword(new PlayerSword(this)),
+	mPlayer(new Player(this)),
 	mRobot(new Robot(this))
 {
 	// According to OGRE, prefab diameter is 100 units.
@@ -89,7 +93,6 @@ World::World() :
 	castle1Node->setScale(2, 2, 2);
 	rootNode->addChild(castle1Node);
 
-	rootNode->addChild(mPlayerSword->mNode);
 	rootNode->addChild(mRobot->mNode);
 
 	mRobot->SetPose(Pose(0*m, 0*m, -1.00*m, roty_quat(half_tau)));

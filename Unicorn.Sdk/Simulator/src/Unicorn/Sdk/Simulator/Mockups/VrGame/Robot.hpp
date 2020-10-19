@@ -76,12 +76,14 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 			Robot(World *world);
 
 			void SetState(State state, boost::units::quantity<boost::units::si::time> duration);
+			void SetRandomAttackState(boost::units::quantity<boost::units::si::time> duration);
 			void Update(boost::units::quantity<boost::units::si::time> timeDelta);
 		private:
 			State mState;
 			boost::units::quantity<boost::units::si::time> mStateDuration;
 			boost::units::quantity<boost::units::si::time> mStateDurationElapsed;
 			bool mSubstatePlayerHasBowed;
+			bool mSubstateHasAttackHit;
 
 			Ogre::Entity *mEntity;
 			// TODO: Subentities

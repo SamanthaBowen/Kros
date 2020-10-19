@@ -22,6 +22,8 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 
 			Utils::Geometry::Pose GetPose() const;
 			void SetPose(const Utils::Geometry::Pose &pose);
+
+			btCollisionObject *GetPhysicsObject();
 		protected:
 			World *mWorld;
 			Ogre::SceneNode *mNode;
@@ -31,8 +33,18 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 			std::unique_ptr<btCollisionShape> mPhysicsShape;
 			std::unique_ptr<btCollisionObject> mPhysicsObject;
 
+			Utils::Geometry::Pose mPose;
+			Utils::Geometry::Pose mCollisionOffset;
+
 			Sword(World *world, const char *meshName);
+
+			void UpdatePhysicsObjectPose();
 	};
+
+	inline btCollisionObject *Sword::GetPhysicsObject()
+	{
+		return mPhysicsObject.get();
+	}
 }
 
 #endif

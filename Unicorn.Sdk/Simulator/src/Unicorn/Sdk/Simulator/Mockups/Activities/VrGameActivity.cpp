@@ -58,6 +58,8 @@ void VrGameActivity::HandleViewerMoved(const SpaceRelation &oldRelation, const S
 {
 	if (const auto pose = newRelation.GetPose())
 	{
+		mWorld->GetPlayer()->SetPose(*pose);
+
 		constexpr auto degree = quantity<si::plane_angle>::from_value(tau/360.0);
 
 		constexpr auto rollTolerance = 7.5 * degree;

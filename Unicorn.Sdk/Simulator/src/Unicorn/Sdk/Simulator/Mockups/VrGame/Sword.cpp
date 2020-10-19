@@ -6,6 +6,7 @@
 #include <OgreTechnique.h>
 
 #include <Unicorn/Xr/detail/OgreConvert.hpp>
+#include <Unicorn/Xr/Reference/Metric.hpp>
 #include <Unicorn/Xr/Styling/SolidColorMaterial.hpp>
 #include <Unicorn/Xr/Styling/PhongMaterial.hpp>
 
@@ -16,6 +17,7 @@ using namespace std;
 using namespace Unicorn::Utils::Geometry;
 using namespace Unicorn::Aux::Graphics::Colors;
 using namespace Unicorn::Xr::detail;
+using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Sdk::Simulator::detail;
 using namespace Unicorn::Sdk::Simulator::Mockups::VrGame;
@@ -27,7 +29,8 @@ Sword::Sword(World *world, const char *meshName) :
 	mHandle(mEntity->getSubEntity("Handle")),
 	mBlade(mEntity->getSubEntity("Blade")),
 	mPhysicsShape(make_unique<btCapsuleShape>(0.02, 0.58)),
-	mPhysicsObject(make_unique<btCollisionObject>())
+	mPhysicsObject(make_unique<btCollisionObject>()),
+	mCollisionOffset(0*m, 0.33*m, 0*m)
 {
 	mNode->attachObject(mEntity);
 
@@ -36,6 +39,8 @@ Sword::Sword(World *world, const char *meshName) :
 
 	mPhysicsObject->setCollisionShape(mPhysicsShape.get());
 	mWorld->mPhysicsWorld->addCollisionObject(mPhysicsObject.get());
+
+	SetPose(mPose);
 }
 
 Sword::~Sword()
@@ -48,7 +53,19 @@ Sword::~Sword()
 
 Pose Sword::GetPose() const
 {
-	return ToXrPose(mNode->getPosition(), mNode->getOrientation());
+	return mPose;
+}
+
+void Sword::SetPose(const Pose &pose)
+{
+	mPose = pose;
+
+	const auto &orientation = pose.Orientation;
+
+	mNode->setPosition(ToOgre(pose.Position));
+	mNode->setOrientation(ToOgre(pose.Orientation));
+
+	UpdatePhysicsObjectPose();
 }
 
 namespace
@@ -67,13 +84,7 @@ namespace
 	}
 }
 
-void Sword::SetPose(const Pose &pose)
+void Sword::UpdatePhysicsObjectPose()
 {
-	const auto &orientation = pose.Orientation;
-
-	mNode->setPosition(ToOgre(pose.Position));
-	mNode->setOrientation(ToOgre(pose.Orientation));
-
-	// TODO: How to offset shape?
-	mPhysicsObject->setWorldTransform(ToBullet(pose));
+	mPhysicsObject->setWorldTransform(ToBullet(mPose.OffsetBy(mCollisionOffset)));
 }

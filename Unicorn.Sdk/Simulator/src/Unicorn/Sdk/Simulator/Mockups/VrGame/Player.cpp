@@ -64,7 +64,3 @@ void Player::SetPose(const Pose &pose)
 {
 	mPhysicsObject->setWorldTransform(ToBullet(pose));
 }
-
-void Player::Update(quantity<si::time> timeDelta)
-{
-}

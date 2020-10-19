@@ -39,6 +39,7 @@ Robot::Robot(World *world) :
 	mStateDuration(quantity<si::time>::from_value(0)),
 	mStateDurationElapsed(quantity<si::time>::from_value(0)),
 	mSubstatePlayerHasBowed(false),
+	mSubstateHasAttackHit(false),
 	mEntity(mWorld->mScene->createEntity("Robot.mesh")),
 	mSkeleton(mEntity->getSkeleton()),
 	mRightArmUpper(mSkeleton->getBone("Right Upper Arm")),
@@ -292,11 +293,68 @@ void Robot::SetState(State state, quantity<si::time> duration)
 	mStateDuration = duration;
 	mStateDurationElapsed = quantity<si::time>::from_value(0);
 	mSubstatePlayerHasBowed = false;
+	mSubstateHasAttackHit = false;
+}
+
+void Robot::SetRandomAttackState(quantity<si::time> duration)
+{
+	constexpr uint8_t minAttackStateValue =
+		min
+		(
+			{
+				uint8_t(State::AttackFromLeft),
+				uint8_t(State::AttackFromRight),
+				uint8_t(State::AttackFromBottom),
+				uint8_t(State::AttackFromTop)
+			}
+		);
+	constexpr uint8_t maxAttackStateValue =
+		max
+		(
+			{
+				uint8_t(State::AttackFromLeft),
+				uint8_t(State::AttackFromRight),
+				uint8_t(State::AttackFromBottom),
+				uint8_t(State::AttackFromTop)
+			}
+		);
+
+	SetState
+	(
+		State(uniform_int_distribution(minAttackStateValue, maxAttackStateValue)(mPrng)),
+		duration
+	);
 }
 
 void Robot::AcceptPlayerBow()
 {
 	mSubstatePlayerHasBowed = true;
+}
+
+namespace
+{
+	class CollisionCallback :
+		public btCollisionWorld::ContactResultCallback
+	{
+		private:
+			bool *mCollided;
+		public:
+			CollisionCallback(bool *collided) :
+				mCollided(collided)
+			{
+			}
+
+			virtual btScalar addSingleResult
+			(
+				btManifoldPoint &,
+				const btCollisionObjectWrapper *colObj0Wrap, int partId0, int index0,
+				const btCollisionObjectWrapper *colObj1Wrap, int partId1, int index1
+			) override
+			{
+				*mCollided = true;
+				return 0;
+			}
+	};
 }
 
 void Robot::Update(quantity<si::time> timeDelta)
@@ -477,9 +535,26 @@ void Robot::Update(quantity<si::time> timeDelta)
 				SetScreenFace(ScreenFace::EyesBlink, Color(1, 0, 0));
 				animationState->setTimePosition(0.5 + 0.5 * ((mStateDurationElapsed - windupDuration) / swingDuration));
 
+				auto robotSwordPhysicsObject = mSword->GetPhysicsObject();
+
+				auto collisionWorld = mWorld->mPhysicsWorld.get();
+
+				bool swordHits = false;
 				bool swordBlocked = false;
 
-				if (swordBlocked)
+				{
+					CollisionCallback callback(&swordHits);
+					collisionWorld->contactPairTest(robotSwordPhysicsObject, mWorld->GetPlayer()->GetPhysicsObject(), callback);
+				}
+
+				{
+					CollisionCallback callback(&swordBlocked);
+					collisionWorld->contactPairTest(robotSwordPhysicsObject, mWorld->GetPlayer()->GetSword()->GetPhysicsObject(), callback);
+				}
+
+				mSubstateHasAttackHit = mSubstateHasAttackHit or swordHits;
+
+				if (!mSubstateHasAttackHit and swordBlocked)
 				{
 					switch (mState)
 					{
@@ -501,7 +576,12 @@ void Robot::Update(quantity<si::time> timeDelta)
 				}
 			}
 			else
-				SetState(State::BowAfterFight, mAnimationStateBow->getLength() * si::seconds);
+			{
+				if (mSubstateHasAttackHit)
+					SetState(State::BowAfterFight, mAnimationStateBow->getLength() * si::seconds);
+				else
+					SetRandomAttackState(max<quantity<si::time>>(0.5 * si::seconds, mStateDuration - ((1.0 / 8.0) * si::seconds)));
+			}
 		}
 			break;
 		case State::AttackBlockedFromLeft:
@@ -535,34 +615,7 @@ void Robot::Update(quantity<si::time> timeDelta)
 			animationState->setTimePosition(animationTimePositionOld * (1.0 - timeDelta/(stateDurationRemaining + timeDelta)));
 
 			if (mStateDuration <= mStateDurationElapsed)
-			{
-				constexpr uint8_t minAttackStateValue =
-					min
-					(
-						{
-							uint8_t(State::AttackFromLeft),
-							uint8_t(State::AttackFromRight),
-							uint8_t(State::AttackFromBottom),
-							uint8_t(State::AttackFromTop)
-						}
-					);
-				constexpr uint8_t maxAttackStateValue =
-					max
-					(
-						{
-							uint8_t(State::AttackFromLeft),
-							uint8_t(State::AttackFromRight),
-							uint8_t(State::AttackFromBottom),
-							uint8_t(State::AttackFromTop)
-						}
-					);
-
-				SetState
-				(
-					State(uniform_int_distribution(minAttackStateValue, maxAttackStateValue)(mPrng)),
-					max<quantity<si::time>>(0.5 * si::seconds, mStateDuration - ((1.0 / 8.0) * si::seconds))
-				);
-			}
+				SetRandomAttackState(max<quantity<si::time>>(0.5 * si::seconds, mStateDuration - ((1.0 / 8.0) * si::seconds)));
 		}
 			break;
 		default:

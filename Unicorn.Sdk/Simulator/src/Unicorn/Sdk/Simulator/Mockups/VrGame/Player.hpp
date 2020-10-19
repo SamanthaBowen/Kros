@@ -24,6 +24,8 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 			Utils::Geometry::Pose GetPose() const;
 			void SetPose(const Utils::Geometry::Pose &pose);
 
+			btCollisionObject *GetPhysicsObject();
+
 			PlayerSword *GetSword();
 		private:
 			World *mWorld;
@@ -32,9 +34,12 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 			std::unique_ptr<btCollisionObject> mPhysicsObject;
 
 			Player(World *world);
-
-			void Update(boost::units::quantity<boost::units::si::time> timeDelta);
 	};
+
+	inline btCollisionObject *Player::GetPhysicsObject()
+	{
+		return mPhysicsObject.get();
+	}
 
 	inline PlayerSword *Player::GetSword()
 	{

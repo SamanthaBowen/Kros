@@ -95,7 +95,7 @@ World::World() :
 
 	rootNode->addChild(mRobot->mNode);
 
-	mRobot->SetPose(Pose(0*m, 0*m, -1.00*m, roty_quat(half_tau)));
+	mRobot->SetPose(Pose(0*m, 0*m, -1.12*m, roty_quat(half_tau)));
 
 	Ogre::Root::getSingleton().addFrameListener(this);
 }

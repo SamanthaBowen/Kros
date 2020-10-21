@@ -6,11 +6,15 @@
 #include <boost/qvm/map_mat_mat.hpp>
 #include <boost/qvm/vec_operations.hpp>
 
+#include <OgreRay.h>
+#include <OgreAxisAlignedBox.h>
+
 using namespace std;
 
 using namespace boost::qvm;
 using namespace boost::units;
 
+using namespace Unicorn::Utils::Geometry;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 
@@ -224,4 +228,41 @@ vec<Length, 3> Box::GetContainmentOffsetFrom(const Box &other) const
 				return depth;
 			}
 		);
+}
+
+optional<double> Box::Intersects(const Ray &ray) const
+{
+	Ray rayLocal = Pose.GetParentToSelfTransformationMatrix() * ray;
+
+	// TODO: Don't rely on OGRE for intersection check.
+
+	const auto rayStart = rayLocal.GetStart() / si::meters;
+	const auto rayDirection = rayLocal.GetDirection();
+
+	Ogre::Ray oRay =
+		Ogre::Ray
+		(
+			Ogre::Vector3(X(rayStart), Y(rayStart), Z(rayStart)),
+			Ogre::Vector3(X(rayDirection), Y(rayDirection), Z(rayDirection))
+		);
+
+	// Because one small floating point error can cause a negative size.
+	boost::qvm::vec<double, 3> size = Size / si::meters;
+	X(size) = max(0.0, X(size));
+	Y(size) = max(0.0, Y(size));
+	Z(size) = max(0.0, Z(size));
+
+	Ogre::AxisAlignedBox oBox =
+		Ogre::AxisAlignedBox
+		(
+			Ogre::Vector3(-X(size)/2, -Y(size)/2, -Z(size)/2),
+			Ogre::Vector3(X(size)/2, Y(size)/2, Z(size)/2)
+		);
+
+	auto pair = oRay.intersects(oBox);
+
+	if (pair.first)
+		return pair.second;
+	else
+		return nullopt;
 }

@@ -14,6 +14,7 @@
 using namespace std;
 using namespace boost::qvm;
 
+using namespace Unicorn::Utils::Geometry;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Gestures;
@@ -35,7 +36,10 @@ namespace
 	optional<double> Distance(Entity *entity, const Pointing &pointing)
 	{
 		if (const auto ray = pointing.GetRayRelativeTo(entity->GetSpace()))
-			return ray->Intersects(entity->GetGestureBoundingBox());
+		{
+			// TODO: return ray->Intersects(entity->GetGestureBoundingBox());
+			return entity->GetGestureBoundingBox().Intersects(*ray);
+		}
 		else
 			return nullopt;
 	}

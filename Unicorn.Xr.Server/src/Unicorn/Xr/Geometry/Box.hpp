@@ -12,6 +12,8 @@
 
 #include <boost/units/cmath.hpp>
 
+#include <Unicorn/Utils/Geometry/Ray.hpp>
+
 #include "Unicorn/Xr/Pose.hpp"
 
 #include "Quantities.hpp"
@@ -69,6 +71,8 @@ namespace Unicorn::Xr::Geometry
 		}
 
 		Box RelativeTo(const Xr::Pose &pose) const;
+
+		std::optional<double> Intersects(const Utils::Geometry::Ray &box) const;
 
 		bool Contains(const Sphere &sphere) const;
 		bool Intersects(const Sphere &sphere) const;

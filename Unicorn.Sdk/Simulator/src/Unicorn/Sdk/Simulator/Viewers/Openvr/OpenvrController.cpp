@@ -386,9 +386,7 @@ void OpenvrController::Update()
 
 	if (mXrGesturePointing)
 	{
-		Unicorn::Xr::Geometry::Ray ray;
-		ray.Start = pose.Position;
-		ray.Direction = pose.Orientation * vec<double, 3>{ 0, 0, -1 };
+		Unicorn::Utils::Geometry::Ray ray(pose.Position, pose.Orientation * vec<double, 3>{ 0, 0, -1 });
 
 		mXrGesturePointing->SetRay(ray);
 	}

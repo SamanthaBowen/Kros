@@ -364,9 +364,7 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 
 	auto cursorPose = mXrCursor->GetPose();
 
-	Unicorn::Xr::Geometry::Ray ray;
-	ray.Start = cursorPose.Position;
-	ray.Direction = cursorPose.Orientation * vec<double, 3> { 0, 0, -1 };
+	const Unicorn::Utils::Geometry::Ray ray(cursorPose.Position, cursorPose.Orientation * vec<double, 3> { 0, 0, -1 });
 
 	mXrGesturePointing->SetRay(ray);
 	

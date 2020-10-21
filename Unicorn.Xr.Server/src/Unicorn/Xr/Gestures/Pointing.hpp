@@ -2,9 +2,9 @@
 #define Unicorn_Xr_Gestures_Pointing_hpp
 
 #include <boost/signals2/signal.hpp>
+#include <Unicorn/Utils/Geometry/Ray.hpp>
 
 #include "Gesture.hpp"
-#include "Unicorn/Xr/Geometry/Ray.hpp"
 
 namespace Unicorn::Xr::Gestures
 {
@@ -12,13 +12,13 @@ namespace Unicorn::Xr::Gestures
 		public Gesture
 	{
 		public:
-			std::optional<Geometry::Ray> GetRayRelativeTo(Geometry::Space space) const;
+			std::optional<Utils::Geometry::Ray> GetRayRelativeTo(Geometry::Space space) const;
 		protected:
 			Geometry::Space mSpace;
-			Geometry::Ray mRay;
+			Utils::Geometry::Ray mRay;
 
 			Pointing(Viewer *viewer, Geometry::Space space);
-			Pointing(Viewer *viewer, Geometry::Space space, const Geometry::Ray &ray);
+			Pointing(Viewer *viewer, Geometry::Space space, const Utils::Geometry::Ray &ray);
 		private:
 			std::unordered_map<Entity*, boost::signals2::scoped_connection> mPropagatedEntities;
 
@@ -34,11 +34,11 @@ namespace Unicorn::Xr::Gestures
 	{
 		public:
 			AbsolutePointing(Viewer *viewer, Geometry::Space space);
-			AbsolutePointing(Viewer *viewer, Geometry::Space space, const Geometry::Ray &ray);
+			AbsolutePointing(Viewer *viewer, Geometry::Space space, const Utils::Geometry::Ray &ray);
 
 			using Gesture::Unmake;
 
-			void SetRay(const Geometry::Ray &ray);
+			void SetRay(const Utils::Geometry::Ray &ray);
 	};
 }
 

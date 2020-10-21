@@ -6,6 +6,7 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/units/systems/si/length.hpp>
 #include <Unicorn/Utils/Geometry/Fov.hpp>
+#include <Unicorn/Utils/Geometry/Ray.hpp>
 
 #include "Projection.hpp"
 #include "LensDistortion.hpp"
@@ -57,6 +58,24 @@ namespace Unicorn::Aux::Media::Video::Optics
 			const std::optional<LensDistortion> &GetLensDistortion() const;
 
 			std::optional<boost::qvm::vec<Length, 2>> GetSensorSize() const;
+
+			/*!
+				\brief Get the ray from the camera to the space points projected at the given image coordinates.
+
+				\param normalizedImageCoordinates The image coordinates normalized within the range of [-0.5, 0.5].
+				\return The projection ray.
+			*/
+			Utils::Geometry::Ray GetProjectionRay(boost::qvm::vec<double, 2> normalizedImageCoordinates);
+
+			/*!
+				\brief Get the projected image coordinates of the point in space.
+
+				\return The image coordinates normalized within the range of [-0.5, 0.5].
+			*/
+			boost::qvm::vec<double, 2> GetProjectedImageCoordinates
+			(
+				boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> point
+			);
 		private:
 			std::optional<boost::qvm::vec<Length, 2>> mSensorSize;
 			boost::qvm::vec<double, 2> mFocalLengthsBySensorSize;

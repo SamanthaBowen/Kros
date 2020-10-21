@@ -1,6 +1,10 @@
 #include "ViewOpticalState.hpp"
 
+#include <boost/qvm/swizzle.hpp>
+#include <boost/qvm/mat_operations.hpp>
 #include <boost/qvm/vec_access.hpp>
+#include <boost/qvm/vec_mat_operations.hpp>
+
 #include <opencv2/core.hpp>
 
 using namespace std;
@@ -251,6 +255,67 @@ Fov ViewOpticalState::GetFov() const
 			break;
 		case Projection::Stereographic:
 		case Projection::Equisolid:
+		case Projection::Orthographic:
+			// TODO: Implement.
+			throw logic_error("Internal Unicorn Error: Projection not yet supported.");
+			break;
+	}
+
+	throw logic_error("Invalid projection.");
+}
+
+Ray ViewOpticalState::GetProjectionRay(vec<double, 2> normalizedImageCoordinates)
+{
+	switch (GetProjection())
+	{
+		case Projection::Rectilinear:
+			// r = f * tan(θ)
+			// θ = atan(r/f)
+			return
+				Ray(vec<double, 3>(XYZ(inverse(GetFov().GetIntrinsicCameraMatrix()) * XY11(normalizedImageCoordinates))));
+			break;
+		case Projection::Equidistance:
+			// r = f * θ
+			// θ = r/f
+			throw logic_error("Internal Unicorn Error: Projection not yet supported.");
+			break;
+		case Projection::Stereographic:
+		case Projection::Equisolid:
+			// TODO: Implement.
+			throw logic_error("Internal Unicorn Error: Projection not yet supported.");
+			break;
+		case Projection::Orthographic:
+			// TODO: Is ray direction always (0, 0, -1) for Orthographic?
+			throw logic_error("Internal Unicorn Error: Projection not yet supported.");
+			break;
+	}
+
+	throw logic_error("Invalid projection.");
+}
+
+vec<double, 2> ViewOpticalState::GetProjectedImageCoordinates(vec<quantity<si::length>, 3> point)
+{
+	switch (GetProjection())
+	{
+		case Projection::Rectilinear:
+			{
+				// r = f * tan(θ)
+				// θ = atan(r/f)
+				const vec<double, 4> pointProjected = XY11(point / Z(point));
+				vec<double, 3> imageCoordinates = XYZ(GetFov().GetIntrinsicCameraMatrix() * pointProjected);
+				return XY(imageCoordinates) / Z(imageCoordinates);
+			}
+			break;
+		case Projection::Equidistance:
+			// r = f * θ
+			// θ = r/f
+			throw logic_error("Internal Unicorn Error: Projection not yet supported.");
+			break;
+		case Projection::Stereographic:
+		case Projection::Equisolid:
+			// TODO: Implement.
+			throw logic_error("Internal Unicorn Error: Projection not yet supported.");
+			break;
 		case Projection::Orthographic:
 			// TODO: Implement.
 			throw logic_error("Internal Unicorn Error: Projection not yet supported.");

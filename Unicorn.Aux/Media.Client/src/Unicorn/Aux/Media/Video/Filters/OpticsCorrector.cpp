@@ -8,6 +8,7 @@
 
 #include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
 #include "Unicorn/Aux/Media/Video/PixelImageEncoding.hpp"
+#include "Unicorn/Aux/Media/Video/OpencvInterop.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -35,6 +36,25 @@ OpticsCorrector::OpticsCorrector(Optics::FrameOpticalState &&inputState, bool st
 const Optics::FrameOpticalState &OpticsCorrector::GetInputState() const
 {
 	return mInputState;
+}
+
+Optics::FrameOpticalState OpticsCorrector::GetOutputState() const
+{
+	unordered_map<StereoChannel, OpticalView> views;
+
+	for (const auto channel : mInputState.GetChannels())
+	{
+		const auto &viewInput = mInputState.GetView(channel);
+
+		views.emplace
+		(
+			piecewise_construct,
+			forward_as_tuple(channel),
+			forward_as_tuple(viewInput.GetCenter(), viewInput.GetIntrinsic().GetWithoutDistortion())
+		);
+	}
+
+	return Optics::FrameOpticalState(move(views));
 }
 
 poly_flyweight<StreamFormat> OpticsCorrector::GetConvertedFormat(const poly_flyweight<StreamFormat> &inputFormat) const
@@ -130,7 +150,7 @@ namespace
 		return cv::Vec3d(X(bq), Y(bq), Z(bq));
 	}
 
-	cv::Matx33d ToOpencvMat(const mat<double, 3, 3> &bq)
+	cv::Matx33d ToOpencvMatx33d(const mat<double, 3, 3> &bq)
 	{
 		cv::Matx33d ocv;
 
@@ -211,7 +231,7 @@ void OpticsCorrector::HandleFormatChange(const Control::FormatChange &formatChan
 					rightIntrinsic.CameraMatrix,
 					rightIntrinsic.DistortCoeffs,
 					cv::Size2i(X(inResolution), Y(inResolution)),
-					ToOpencvMat(convert_to<mat<double, 3, 3>>(stereoOffset.Orientation)),
+					ToOpencvMatx33d(convert_to<mat<double, 3, 3>>(stereoOffset.Orientation)),
 					ToOpencvVec(stereoOffset.Position / si::meters), // TODO: Does this need to be negated and rotated by inverse of orientation?
 					leftRectify,
 					rightRectify,
@@ -271,39 +291,6 @@ void OpticsCorrector::HandleFormatChange(const Control::FormatChange &formatChan
 		throw logic_error("Format not support.");
 }
 
-namespace
-{
-	cv::Mat MakeCvInputMat(ConstSubimage subimage, size_t planeIndex)
-	{
-		const auto &image = subimage.GetWholeImage();
-		const auto &plane = image.GetPlane(planeIndex);
-		const auto dataSlice = subimage.GetPlaneDataSlice(planeIndex);
-		auto bufferSliced = dataSlice(plane.Buffer.ToArrayProxy());
-		const auto &imageFormat = image.GetFormat();
-		const auto imageResolution = imageFormat.GetResolution();
-		const auto imageEncoding = PixelImageEncodingInfo::TryGet(imageFormat.GetEncoding()).value();
-
-		const auto step = dataSlice.is_contiguous() ? cv::Mat::AUTO_STEP : dataSlice.segment() + dataSlice.stride();
-
-		return cv::Mat(Y(imageResolution), X(imageResolution), imageEncoding.GetOpencvMatType(), const_cast<std::byte *>((const std::byte *)(bufferSliced.begin())), step);
-	}
-
-	cv::Mat MakeCvOutputMat(Subimage subimage, size_t planeIndex)
-	{
-		auto &image = subimage.GetWholeImage();
-		auto &plane = image.GetPlane(planeIndex);
-		const auto dataSlice = subimage.GetPlaneDataSlice(planeIndex);
-		auto bufferSliced = dataSlice(plane.Buffer.ToArrayProxy());
-		const auto &imageFormat = image.GetFormat();
-		const auto imageResolution = imageFormat.GetResolution();
-		const auto imageEncoding = PixelImageEncodingInfo::TryGet(imageFormat.GetEncoding()).value();
-
-		const auto step = dataSlice.is_contiguous() ? cv::Mat::AUTO_STEP : dataSlice.segment() + dataSlice.stride();
-
-		return cv::Mat(Y(imageResolution), X(imageResolution), imageEncoding.GetOpencvMatType(), (std::byte *)(bufferSliced.begin()), step);
-	}
-}
-
 void OpticsCorrector::ConvertImpl(Frame &&in, Frame &out)
 {
 	const auto &outputFormat = out.GetFormat().get();
@@ -324,8 +311,8 @@ void OpticsCorrector::ConvertImpl(Frame &&in, Frame &out)
 		const auto &inSubimage = in.GetSubimage(channel);
 		const auto &outSubimage = out.GetSubimage(channel);
 		
-		auto inMat = MakeCvInputMat(inSubimage, 0);
-		auto outMat = MakeCvOutputMat(outSubimage, 0);
+		auto inMat = ToOpencvInputArray(inSubimage, 0);
+		auto outMat = ToOpencvMat(outSubimage, 0);
 
 		// TODO: Selectable interpolation mode.
 		cv::remap(inMat, outMat, mUndistortRectifyMaps.at(channelIndex), cv::noArray(), cv::InterpolationFlags::INTER_LINEAR);

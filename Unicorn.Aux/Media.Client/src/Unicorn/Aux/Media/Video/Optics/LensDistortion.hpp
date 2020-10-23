@@ -32,6 +32,22 @@ namespace Unicorn::Aux::Media::Video::Optics
 			boost::qvm::vec<double, 2> GetTangential() const;
 			const LensThinPrismDistortion &GetThinPrism() const;
 			boost::qvm::vec<Angle, 2> GetTilt() const;
+
+			/*!
+				\brief Get the distorted image coordinates from undistorted coordinates.
+
+				\param undistorted The undistorted image coordinates normalized within the range of [-0.5, 0.5].
+				\return The distorted image coordinates normalized within the range of [-0.5, 0.5].
+			*/
+			// TODO: boost::qvm::vec<double, 2> DistortImageCoordinates(boost::qvm::vec<double, 2> undistorted, ImageCenter?) const;
+
+			/*!
+				\brief Get the undistorted image coordinates from distorted coordinates.
+
+				\param undistorted The distorted image coordinates normalized within the range of [-0.5, 0.5].
+				\return The undistorted image coordinates normalized within the range of [-0.5, 0.5].
+			*/
+			// TODO: boost::qvm::vec<double, 2> UndistortImageCoordinates(boost::qvm::vec<double, 2> undistorted, ImageCenter?) const;
 		private:
 			LensRadialDistortion mRadial;
 			boost::qvm::vec<double, 2> mTangential;

@@ -1,9 +1,6 @@
 #ifndef Unicorn_Aux_Media_Video_Nodes_Tee_hpp
 #define Unicorn_Aux_Media_Video_Nodes_Tee_hpp
 
-#include <map>
-#include <Unicorn/Utils/enum_set.hpp>
-
 #include "Unicorn/Aux/Media/Node.hpp"
 #include "Unicorn/Aux/Media/Sink.hpp"
 #include "Unicorn/Aux/Media/Source.hpp"

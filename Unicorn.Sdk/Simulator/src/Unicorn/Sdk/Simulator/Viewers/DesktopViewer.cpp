@@ -97,11 +97,12 @@ DesktopViewer::DesktopViewer
 	Ogre::RenderWindow *window,
 	OIS::InputManager* inputManager,
 	Earth *earth,
-	unique_ptr<ArCameraSet> arCameraSet,
+	optional<RlCameraSet> &&rlCameraSet,
 	const optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority
 ) :
-	SimulatorViewer("Desktop Simulator Viewer", earth),
-	mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
+	SimulatorViewer("Desktop Simulator Viewer", earth, move(rlCameraSet)),
+	// TODO: Remove all old-style mArCamera* stuff.
+	//mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mWindow(window),
 	mInputManager(inputManager),
 	mXrCursor(AddChildUnowned(make_unique<Cursor>())),
@@ -179,6 +180,8 @@ DesktopViewer::~DesktopViewer()
 
 void DesktopViewer::Update()
 {
+	UpdateRlTracking();
+
 	if (mArCameraSet)
 		mArCameraSet->PrepareForRendering(Video::StereoChannel::Center);
 

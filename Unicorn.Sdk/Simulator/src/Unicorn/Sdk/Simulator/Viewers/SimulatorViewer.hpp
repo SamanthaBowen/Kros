@@ -3,6 +3,8 @@
 
 #include <unordered_map>
 
+#include <opencv2/objdetect.hpp>
+
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/frequency.hpp>
 #include <boost/units/systems/si/time.hpp>
@@ -14,9 +16,12 @@
 #include <Unicorn/Xr/Viewer.hpp>
 #include <Unicorn/Xr/Geolocation/Earth.hpp>
 #include <Unicorn/Xr/Geometry/Space.hpp>
+#include <Unicorn/Xr/Layers/RlLayer.hpp>
 #include <Unicorn/Xr/Layers/WrapperLayer.hpp>
+#include <Unicorn/Xr/Tests/TestRay.hpp>
 #include <Unicorn/Xr/Widgets/Containers/FilledContainer.hpp>
 
+#include "Unicorn/Sdk/Simulator/RlCameraSet.hpp"
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/Station.hpp"
 
@@ -47,8 +52,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			using Frequency = boost::units::quantity<boost::units::si::frequency>;
 			using Duration = boost::units::quantity<boost::units::si::time>;
 
-			SimulatorViewer(Xr::Geolocation::Earth *earth);
-			SimulatorViewer(const Utils::Text::utf8 &name, Xr::Geolocation::Earth *earth);
+			SimulatorViewer(Xr::Geolocation::Earth *earth, std::optional<RlCameraSet> &&rlCameraSet);
+			SimulatorViewer(const Utils::Text::utf8 &name, Xr::Geolocation::Earth *earth, std::optional<RlCameraSet> &&rlCameraSet);
 
 			virtual ~SimulatorViewer();
 
@@ -84,6 +89,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::shared_ptr<Xr::Input::OisKeyboard> mKeyboard;
 			std::shared_ptr<Aux::Input::MultiInputMethod> mTextInputMethod;
 
+			void UpdateRlTracking();
+
 			virtual Mockups::Station *GetStation();
 			virtual Mockups::Orbiting::Orbit *GetStationOrbit();
 
@@ -92,6 +99,11 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			void SetIsVrActivityWindowStubPresented(bool isPresented);
 		private:
 			struct PrimaryCaretInfo;
+
+			std::shared_ptr<Xr::Layers::RlLayer> mRlLayer;
+			std::unique_ptr<Aux::Media::InStream> mRlVideoStream;
+			cv::QRCodeDetector mRlQrCodeDetector;
+			std::unordered_map<Aux::Media::Video::StereoChannel, std::unique_ptr<Xr::Tests::TestRay>> mRlTestRays;
 
 			std::shared_ptr<Xr::Layers::WrapperLayer> mVrLayerSlot;
 			std::unique_ptr<Xr::Widgets::Containers::FilledContainer> mVrActivityWindowStubContainer;

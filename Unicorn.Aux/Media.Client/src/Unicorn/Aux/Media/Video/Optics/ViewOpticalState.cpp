@@ -264,8 +264,11 @@ Fov ViewOpticalState::GetFov() const
 	throw logic_error("Invalid projection.");
 }
 
-Ray ViewOpticalState::GetProjectionRay(vec<double, 2> normalizedImageCoordinates)
+Ray ViewOpticalState::GetProjectionRay(vec<double, 2> normalizedImageCoordinates) const
 {
+	if (GetLensDistortion())
+		throw logic_error("Internal Unicorn Error: Lens distortion correction not yet supported.");
+
 	switch (GetProjection())
 	{
 		case Projection::Rectilinear:
@@ -293,15 +296,18 @@ Ray ViewOpticalState::GetProjectionRay(vec<double, 2> normalizedImageCoordinates
 	throw logic_error("Invalid projection.");
 }
 
-vec<double, 2> ViewOpticalState::GetProjectedImageCoordinates(vec<quantity<si::length>, 3> point)
+vec<double, 2> ViewOpticalState::GetProjectedImageCoordinates(vec<quantity<si::length>, 3> point) const
 {
+	if (GetLensDistortion())
+		throw logic_error("Internal Unicorn Error: Lens distortion correction not yet supported.");
+
 	switch (GetProjection())
 	{
 		case Projection::Rectilinear:
 			{
 				// r = f * tan(θ)
 				// θ = atan(r/f)
-				const vec<double, 4> pointProjected = XY11(point / Z(point));
+				const vec<double, 4> pointProjected = XY11(point / -Z(point));
 				vec<double, 3> imageCoordinates = XYZ(GetFov().GetIntrinsicCameraMatrix() * pointProjected);
 				return XY(imageCoordinates) / Z(imageCoordinates);
 			}

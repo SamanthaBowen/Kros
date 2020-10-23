@@ -18,6 +18,9 @@
 #define XR_USE_PLATFORM_XLIB
 #include <openxr/openxr_platform.h>
 
+// HACK: Prevent compile error in OpenCV caused by macro definition in X11.
+#undef Complex
+
 #include <OgreCamera.h>
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
@@ -56,6 +59,7 @@ using namespace Unicorn::Xr::Geolocation;
 using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Input::Skeletons;
 using namespace Unicorn::Xr::Input::SkeletonOverlays;
+using namespace Unicorn::Xr::Layers;
 using namespace Unicorn::Xr::Reference;
 
 using namespace Unicorn::Sdk::Simulator;
@@ -194,11 +198,11 @@ OpenxrViewer::OpenxrViewer
 (
 	Ogre::RenderWindow *monoWindow,
 	Earth *earth,
-	unique_ptr<ArCameraSet> arCameraSet,
+	optional<RlCameraSet> &&rlCameraSet,
 	const optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority
 ) :
-	SimulatorViewer("OpenXR Simulator Viewer", earth),
-	mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
+	SimulatorViewer("OpenXR Simulator Viewer", earth, move(rlCameraSet)),
+	//mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mImpl(make_unique<Impl>()),
 	mCompositor(make_unique<Compositor>(true)),
 	mStationOrbitAnchor(nullptr),

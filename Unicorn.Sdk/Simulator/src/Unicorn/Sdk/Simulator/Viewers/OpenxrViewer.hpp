@@ -29,7 +29,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			(
 				Ogre::RenderWindow *monoWindow,
 				Xr::Geolocation::Earth *earth,
-				std::unique_ptr<ArCameraSet> arCameraSet,
+				std::optional<RlCameraSet> &&rlCameraSet,
 				const std::optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority = std::nullopt
 			);
 			virtual ~OpenxrViewer() override;

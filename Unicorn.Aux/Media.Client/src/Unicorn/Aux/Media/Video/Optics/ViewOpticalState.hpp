@@ -51,6 +51,8 @@ namespace Unicorn::Aux::Media::Video::Optics
 				std::optional<LensDistortion> lensDistortion
 			);
 
+			ViewOpticalState GetWithoutDistortion() const;
+
 			boost::qvm::vec<double, 2> GetFocalLengthsBySensorSize() const;
 			boost::qvm::vec<double, 2> GetPrincipalOffsetBySensorSize() const;
 			Projection GetProjection() const;
@@ -65,7 +67,7 @@ namespace Unicorn::Aux::Media::Video::Optics
 				\param normalizedImageCoordinates The image coordinates normalized within the range of [-0.5, 0.5].
 				\return The projection ray.
 			*/
-			Utils::Geometry::Ray GetProjectionRay(boost::qvm::vec<double, 2> normalizedImageCoordinates);
+			Utils::Geometry::Ray GetProjectionRay(boost::qvm::vec<double, 2> normalizedImageCoordinates) const;
 
 			/*!
 				\brief Get the projected image coordinates of the point in space.
@@ -75,7 +77,7 @@ namespace Unicorn::Aux::Media::Video::Optics
 			boost::qvm::vec<double, 2> GetProjectedImageCoordinates
 			(
 				boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> point
-			);
+			) const;
 		private:
 			std::optional<boost::qvm::vec<Length, 2>> mSensorSize;
 			boost::qvm::vec<double, 2> mFocalLengthsBySensorSize;
@@ -83,6 +85,19 @@ namespace Unicorn::Aux::Media::Video::Optics
 			Projection mProjection;
 			std::optional<LensDistortion> mLensDistortion;
 	};
+
+	inline ViewOpticalState ViewOpticalState::GetWithoutDistortion() const
+	{
+		// TODO: What if mSensorSize is filled?
+
+		return
+			ViewOpticalState
+			(
+				mFocalLengthsBySensorSize,
+				mPrincipalOffsetBySensorSize,
+				mProjection
+			);
+	}
 
 	inline boost::qvm::vec<double, 2> ViewOpticalState::GetFocalLengthsBySensorSize() const
 	{

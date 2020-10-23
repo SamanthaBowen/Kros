@@ -476,14 +476,11 @@ int main(int argc, char **argv)
 					make_shared<DesktopViewer>
 					(
 						session.GetWindow(), session.GetInputManager(), earth,
-						move(arCameraSet),
+						move(rlCameraSet),
 						remoteSkeletonAuthority
 					);
 				viewerDesktop->SetPosition(0*m, Human::Height::cFemale5p, 0*m);
 				viewer = viewerDesktop;
-
-				if (rlCameraSet)
-					viewer->AddLayer(make_shared<RlLayer>(viewer->GetSpace(), move(*rlCameraSet).GetSource(), move(*rlCameraSet).GetOptics()), 0);
 
 				viewer->AddLayer(make_shared<UiLayer>(root, Video::PixelImageEncoding::R8G8B8A8));
 			}
@@ -493,17 +490,16 @@ int main(int argc, char **argv)
 					make_shared<OpenxrViewer>
 					(
 						session.GetWindow(), earth,
-						move(arCameraSet),
+						move(rlCameraSet),
 						remoteSkeletonAuthority
 					);
-
-				if (rlCameraSet)
-					viewer->AddLayer(make_shared<RlLayer>(viewer->GetSpace(), move(*rlCameraSet).GetSource(), move(*rlCameraSet).GetOptics()), 0);
 
 				viewer->AddLayer(make_shared<UiLayer>(root, Video::PixelImageEncoding::R8G8B8A8));
 			}
 			else if (viewerType == "openvr")
 			{
+				// TODO: Layer-based Rendering for OpenVR.
+
 				viewer =
 					make_shared<OpenvrViewer>
 					(
@@ -514,6 +510,8 @@ int main(int argc, char **argv)
 			}
 			else if (viewerType == "tool")
 			{
+				// TODO: Layer-based Rendering for Calibration Tool... or deprecate it in favor of a Calibration App.
+
 				viewer =
 					make_shared<CalibrationTool>
 					(

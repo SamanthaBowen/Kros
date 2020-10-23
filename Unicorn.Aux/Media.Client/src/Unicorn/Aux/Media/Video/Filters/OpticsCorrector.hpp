@@ -29,6 +29,7 @@ namespace Unicorn::Aux::Media::Video::Filters
 			) const override final;
 
 			const Optics::FrameOpticalState &GetInputState() const;
+			Optics::FrameOpticalState GetOutputState() const;
 		protected:
 			virtual void HandleFormatChange(const Control::FormatChange &formatChange) override;
 			virtual void ConvertImpl(Frame &&in, Frame &out) override final;

@@ -1,8 +1,11 @@
 #include "Viewer.hpp"
 
 #include <cmath>
+
 #include <boost/qvm/quat_operations.hpp>
+#include <boost/range/adaptor/transformed.hpp>
 #include <boost/units/systems/si/time.hpp>
+
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 
@@ -121,6 +124,11 @@ void Viewer::RemoveView(View *view)
 size_t Viewer::GetLayersCount() const
 {
 	return mLayerInfos.size();
+}
+
+opaque_const_collection<shared_ptr<Layer>> Viewer::GetLayers()
+{
+	return mLayerInfos | boost::adaptors::transformed([] (const auto &info) { return info.Layer; });
 }
 
 optional<size_t> Viewer::GetLayerIndex(const Layer *layer) const

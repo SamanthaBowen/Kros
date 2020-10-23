@@ -4,6 +4,7 @@
 #include <mutex>
 
 #include <Unicorn/Aux/Media/SourcePin.hpp>
+#include <Unicorn/Aux/Media/Nodes/DynamicTee.hpp>
 #include <Unicorn/Aux/Media/Video/Filters/OpticsCorrector.hpp>
 #include <Unicorn/Aux/Media/Video/Optics/FrameOpticalState.hpp>
 
@@ -23,6 +24,10 @@ namespace Unicorn::Xr::Layers
 			);
 
 			~RlLayer();
+
+			Geometry::Space GetSpace() const;
+			const Aux::Media::Video::Optics::FrameOpticalState &GetCorrectedOptics() const;
+			std::unique_ptr<Aux::Media::InStream> OpenVideo();
 		protected:
 			virtual LayerFrame Render(const Viewer *viewer) override;
 		private:
@@ -30,7 +35,10 @@ namespace Unicorn::Xr::Layers
 
 			Geometry::Space mSpace;
 			std::shared_ptr<Aux::Media::SourcePin> mPassthroughVideo;
+			Aux::Media::Video::Optics::FrameOpticalState mOpticsUncorrected;
 			Aux::Media::Video::Filters::OpticsCorrector mOpticsCorrector;
+			Aux::Media::Video::Optics::FrameOpticalState mOpticsCorrected;
+			Aux::Media::Nodes::DynamicTee mVideoTee;
 			std::unique_ptr<Aux::Media::InStream> mVideoInput;
 			Geometry::Length mApproximateDepth;
 

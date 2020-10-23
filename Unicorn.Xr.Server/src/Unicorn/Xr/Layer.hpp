@@ -41,6 +41,8 @@ namespace Unicorn::Xr
 			virtual void HandleViewRemoved(const View *view) {};
 
 			virtual LayerFrame Render(const Viewer *viewer) = 0;
+
+			// TODO: GetLatency? Or time from Render start to Render end?
 		private:
 			Utils::registry<Viewer *> mViewers;
 			std::unordered_map<Viewer *, boost::signals2::scoped_connection> mViewRemovedConnections;

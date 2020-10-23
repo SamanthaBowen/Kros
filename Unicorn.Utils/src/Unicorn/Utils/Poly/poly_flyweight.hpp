@@ -29,6 +29,9 @@ namespace Unicorn::Utils
 			bool operator !=(const poly_flyweight<T> &other) const;
 			operator const T &() const;
 
+			const T &operator *() const;
+			const T *operator ->() const;
+
 			size_t hash_code() const;
 			const T &get() const;
 		private:
@@ -72,6 +75,18 @@ namespace Unicorn::Utils
 	poly_flyweight<T>::operator const T &() const
 	{
 		return get();
+	}
+
+	template <typename T>
+	const T &poly_flyweight<T>::operator *() const
+	{
+		return get();
+	}
+
+	template <typename T>
+	const T *poly_flyweight<T>::operator ->() const
+	{
+		return &get();
 	}
 
 	template <typename T>

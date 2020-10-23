@@ -115,7 +115,8 @@ OpenvrViewer::OpenvrViewer
 	unique_ptr<ArCameraSet> arCameraSet,
 	const optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority
 ) :
-	SimulatorViewer("Openvr Simulator Viewer", earth),
+	// TODO: Switch OpenVR Viewer to layer-based rendering and remove mArCamera* stuff.
+	SimulatorViewer("Openvr Simulator Viewer", earth, nullopt),
 	mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mOpenvrTextureLeft(new vr::Texture_t()),
 	mOpenvrTextureRight(new vr::Texture_t()),

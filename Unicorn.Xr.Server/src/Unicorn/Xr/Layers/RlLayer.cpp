@@ -4,6 +4,7 @@
 
 #include <functional>
 #include <Unicorn/Utils/Memory/object_pool.hpp>
+#include <Unicorn/Aux/Media/Filters/Queue.hpp>
 #include <Unicorn/Aux/Media/Video/IntraframeFormat.hpp>
 #include <Unicorn/Aux/Media/Video/Codecs/OpencvCodec.hpp>
 #include <OgreTextureManager.h>
@@ -13,6 +14,7 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace Unicorn::Utils;
 
+using namespace Unicorn::Aux;
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Aux::Media::Control;
 using namespace Unicorn::Aux::Media::Video;
@@ -143,16 +145,35 @@ RlLayer::RlLayer
 ) :
 	mSpace(space),
 	mPassthroughVideo(move(passthroughVideo)),
-	mOpticsCorrector(move(optics)),
-	mVideoInput(mOpticsCorrector.Connect(mPassthroughVideo)->Open()),
+	mOpticsUncorrected(move(optics)),
+	mOpticsCorrector(mOpticsUncorrected),
+	mOpticsCorrected(mOpticsCorrector.GetOutputState()),
+	mVideoInput(mVideoTee.CreateSourcePin()->Open()),
 	mApproximateDepth(approximateDepth),
 	mCurrentFrame(unique_ptr<Frame>(nullptr))
 {
+	mVideoTee.Connect(mOpticsCorrector.Connect(mPassthroughVideo));
+
 	mVideoInput->SetConsumerForAll(bind(( void (RlLayer::*)(poly_any<Message>) )&RlLayer::HandleMessage, this, _1));
 }
 
 RlLayer::~RlLayer()
 {
+}
+
+Space RlLayer::GetSpace() const
+{
+	return mSpace;
+}
+
+const FrameOpticalState &RlLayer::GetCorrectedOptics() const
+{
+	return mOpticsCorrected;
+}
+
+unique_ptr<Media::InStream> RlLayer::OpenVideo()
+{
+	return make_shared<Media::Filters::Queue>(2)->Open(mVideoTee.CreateSourcePin());
 }
 
 void RlLayer::HandleMessage(poly_any<Message> message)

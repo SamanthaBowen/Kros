@@ -4,6 +4,7 @@
 #include <deque>
 #include <unordered_map>
 #include <boost/units/systems/si/frequency.hpp>
+#include <Unicorn/Utils/opaque_const_collection.hpp>
 
 #include "Entity.hpp"
 #include "LayerFrame.hpp"
@@ -63,6 +64,7 @@ namespace Unicorn::Xr
 			virtual boost::units::quantity<boost::units::si::frequency> GetAverageFramerate();
 
 			size_t GetLayersCount() const;
+			Utils::opaque_const_collection<std::shared_ptr<Layer>> GetLayers();
 			std::optional<size_t> GetLayerIndex(const Layer *layer) const;
 			std::optional<size_t> GetLayerIndex(const std::shared_ptr<Layer> &layer) const;
 			void AddLayer(std::shared_ptr<Layer> layer);

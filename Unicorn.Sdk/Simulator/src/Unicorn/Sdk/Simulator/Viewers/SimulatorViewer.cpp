@@ -1,6 +1,7 @@
 #include "SimulatorViewer.hpp"
 
 #include <Unicorn/Aux/Geolocation/Measurers/FixedMeasurer.hpp>
+#include <Unicorn/Aux/Media/Video/OpencvInterop.hpp>
 
 #include <Unicorn/Xr/Geolocation/EarthView.hpp>
 #include <Unicorn/Xr/Geolocation/TrackedEntityMeasurer.hpp>
@@ -16,6 +17,8 @@ using namespace std::chrono_literals;
 using namespace boost::qvm;
 using namespace boost::units;
 using namespace Unicorn::Aux::Geolocation;
+using namespace Unicorn::Aux::Media;
+using namespace Unicorn::Aux::Media::Video;
 using namespace Unicorn::Aux::Input;
 
 using namespace Unicorn::Xr;
@@ -47,12 +50,12 @@ struct SimulatorViewer::PrimaryCaretInfo
 	}
 };
 
-SimulatorViewer::SimulatorViewer(Earth *earth) :
-	SimulatorViewer("Simulator Viewer", earth)
+SimulatorViewer::SimulatorViewer(Earth *earth, optional<RlCameraSet> &&rlCameraSet) :
+	SimulatorViewer("Simulator Viewer", earth, move(rlCameraSet))
 {
 }
 
-SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
+SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth, optional<RlCameraSet> &&rlCameraSet) :
 	Viewer(name),
 	mTextInputMethod
 	(
@@ -67,7 +70,8 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 			Actions::Text::Caret::StopSelection
 		)
 	),
-	mVrActivityWindowStubContainer(AddChildUnowned(make_unique<FilledContainer>()))
+	mVrActivityWindowStubContainer(AddChildUnowned(make_unique<FilledContainer>())),
+	mRlLayer(make_shared<RlLayer>(GetSpace(), move(*rlCameraSet).GetSource(), move(*rlCameraSet).GetOptics()))
 {
 	// Nintendo NY (10 Rockefeller Plaza, New York, NY 10020)
 	const auto geoNyNintendo = Wgs(40.758077*degree::degrees, -73.979443*degree::degrees);
@@ -158,6 +162,12 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth) :
 		}
 	);
 
+	if (mRlLayer)
+	{
+		AddLayer(mRlLayer);
+		mRlVideoStream = mRlLayer->OpenVideo();
+	}
+
 	mVrLayerSlot = make_shared<WrapperLayer>();
 	AddLayer(mVrLayerSlot);
 	mVrActivityWindowStubContainer->SetSpecifiedIsPresented(false);
@@ -224,6 +234,63 @@ void SimulatorViewer::SetIsVrActivityWindowStubPresented(bool isPresented)
 {
 	if (GetHasFullspaceVrActivity())
 		mVrActivityWindowStubContainer->SetSpecifiedIsPresented(isPresented);
+}
+
+void SimulatorViewer::UpdateRlTracking()
+{
+	if (mRlLayer)
+	{
+		const auto &optics = mRlLayer->GetCorrectedOptics();
+		const auto message = mRlVideoStream->Read();
+
+		if (const auto *frame = any_cast<Video::Frame>(&message))
+		{
+			const auto opticalSpace = mRlLayer->GetSpace();
+			const auto stereoFormat = frame->GetFormat()->GetStereoFormat();
+
+			for (const auto channel : optics.GetChannels())
+			{
+				const auto subimage = frame->GetSubimage(channel);
+				array<double, 2*4> points;
+
+				if (subimage.GetWholeImage().GetPlaneCount() != 1)
+					throw logic_error("Internal Unicorn Error: Real Life video formats with more than one plane are not supported yet.");
+
+				if (mRlQrCodeDetector.detect(ToOpencvInputArray(subimage, 0), points))
+				{
+					if (mRlTestRays.count(channel))
+						mRlTestRays.at(channel)->SetSpecifiedIsPresented(true);
+					else
+						mRlTestRays.emplace(channel, AddChildUnowned(make_unique<Xr::Tests::TestRay>()));
+
+					const double avgXOpencv = (get<0+0>(points) + get<2+0>(points) + get<4+0>(points) + get<6+0>(points))/4;
+					const double avgYOpencv = (get<0+1>(points) + get<2+1>(points) + get<4+1>(points) + get<6+1>(points))/4;
+
+					const auto resolution = stereoFormat.GetResolution(channel);
+					const double avgX = (avgXOpencv / X(resolution)) - 0.5;
+					const double avgY = 0.5 - (avgYOpencv / Y(resolution));
+
+					const auto &view = optics.GetView(channel);
+					const auto viewerOpticalPose = GetSpace().GetRelationPose(opticalSpace).value();
+					const auto projectionRay = view.GetProjectionRay(avgX, avgY).RelativeTo(viewerOpticalPose);
+
+					const auto &ray = mRlTestRays.at(channel);
+					ray->SetPosition(projectionRay.GetStart());
+					ray->SetDirection(projectionRay.GetDirection());
+				}
+				else
+				{
+					for (const auto &rayPair : mRlTestRays)
+						rayPair.second->SetSpecifiedIsPresented(false);
+				}
+			}
+		}
+		else
+		{
+			for (const auto &rayPair : mRlTestRays)
+				rayPair.second->SetSpecifiedIsPresented(false);
+		}
+	}
 }
 
 Station *SimulatorViewer::GetStation()

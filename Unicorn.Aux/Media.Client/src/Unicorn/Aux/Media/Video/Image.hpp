@@ -29,6 +29,7 @@ namespace Unicorn::Aux::Media::Video
 			Image(const ImageFormat &format);
 
 			const ImageFormat &GetFormat() const;
+			size_t GetPlaneCount() const;
 			Utils::array_proxy<Plane> GetPlanes();
 			Utils::array_view<Plane> GetPlanes() const;
 			Plane &GetPlane(size_t index);
@@ -41,6 +42,11 @@ namespace Unicorn::Aux::Media::Video
 	inline const ImageFormat &Image::GetFormat() const
 	{
 		return mFormat;
+	}
+
+	inline size_t Image::GetPlaneCount() const
+	{
+		return mPlanes.size();
 	}
 
 	inline Utils::array_proxy<Image::Plane> Image::GetPlanes()

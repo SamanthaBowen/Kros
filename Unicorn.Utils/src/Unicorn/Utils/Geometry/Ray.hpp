@@ -18,6 +18,7 @@ namespace Unicorn::Utils::Geometry
 			Ray(boost::qvm::vec<double, 3> direction);
 			Ray(const boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> &start, const boost::qvm::vec<double, 3> &direction);
 
+			Ray Transformed(const Pose &pose) const;
 			Ray RelativeTo(const Pose &pose) const;
 
 			const boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> &GetStart() const;
@@ -43,6 +44,16 @@ namespace Unicorn::Utils::Geometry
 		mStart(start),
 		mDirection(normalized(direction))
 	{
+	}
+
+	inline Ray Ray::Transformed(const Pose &pose) const
+	{
+		return
+			Ray
+			(
+				pose.Position + pose.Orientation * mStart,
+				pose.Orientation * mDirection
+			);
 	}
 
 	inline Ray Ray::RelativeTo(const Pose &pose) const

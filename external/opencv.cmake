@@ -15,6 +15,7 @@ ExternalProject_Add(
 	CMAKE_ARGS "-DCMAKE_INSTALL_PREFIX=${CMAKE_SOURCE_DIR}/external/opencv/install"
 	CMAKE_ARGS "-DCMAKE_EXE_LINKER_FLAGS=-lcblas"
 	CMAKE_CACHE_ARGS "-DBUILD_EXAMPLES:BOOL=ON"
+	CMAKE_CACHE_ARGS "-DWITH_OPENCL:BOOL=ON"
 	CMAKE_CACHE_ARGS "-DWITH_OPENGL:BOOL=ON"
 	CMAKE_CACHE_ARGS "-DWITH_VULKAN:BOOL=ON"
 	CMAKE_CACHE_ARGS "-DWITH_QT:BOOL=ON"
@@ -23,10 +24,12 @@ ExternalProject_Add(
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/opencv/build"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_core.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_calib3d.so"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_features2d.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_flann.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_highgui.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_imgcodecs.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_imgproc.so"
+	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_objdetect.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_videoio.so"
 	
 	# Install (or rather, don't install)
@@ -41,6 +44,10 @@ set_property(TARGET opencv_core PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR
 add_library(opencv_calib3d SHARED IMPORTED)
 add_dependencies(opencv_calib3d Project_opencv)
 set_property(TARGET opencv_calib3d PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_calib3d.so")
+
+add_library(opencv_features2d SHARED IMPORTED)
+add_dependencies(opencv_features2d Project_opencv)
+set_property(TARGET opencv_features2d PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_features2d.so")
 
 add_library(opencv_flann SHARED IMPORTED)
 add_dependencies(opencv_flann Project_opencv)
@@ -57,6 +64,10 @@ set_property(TARGET opencv_imgcodecs PROPERTY IMPORTED_LOCATION "${PROJECT_SOURC
 add_library(opencv_imgproc SHARED IMPORTED)
 add_dependencies(opencv_imgproc Project_opencv)
 set_property(TARGET opencv_imgproc PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_imgproc.so")
+
+add_library(opencv_objdetect SHARED IMPORTED)
+add_dependencies(opencv_objdetect Project_opencv)
+set_property(TARGET opencv_objdetect PROPERTY IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/external/opencv/build/lib/libopencv_objdetect.so")
 
 add_library(opencv_videoio SHARED IMPORTED)
 add_dependencies(opencv_videoio Project_opencv)

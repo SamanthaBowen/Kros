@@ -102,6 +102,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			std::shared_ptr<Xr::Layers::RlLayer> mRlLayer;
 			std::unique_ptr<Aux::Media::InStream> mRlVideoStream;
+			int mRlTrackingSkipFramesLeft;
 			cv::QRCodeDetector mRlQrCodeDetector;
 			std::unordered_map<Aux::Media::Video::StereoChannel, std::unique_ptr<Xr::Tests::TestRay>> mRlTestRays;
 

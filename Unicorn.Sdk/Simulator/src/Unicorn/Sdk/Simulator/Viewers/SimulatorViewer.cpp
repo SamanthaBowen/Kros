@@ -71,7 +71,8 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth, op
 		)
 	),
 	mVrActivityWindowStubContainer(AddChildUnowned(make_unique<FilledContainer>())),
-	mRlLayer(make_shared<RlLayer>(GetSpace(), move(*rlCameraSet).GetSource(), move(*rlCameraSet).GetOptics()))
+	mRlLayer(rlCameraSet ? make_shared<RlLayer>(GetSpace(), move(*rlCameraSet).GetSource(), move(*rlCameraSet).GetOptics()) : nullptr),
+	mRlTrackingSkipFramesLeft(0)
 {
 	// Nintendo NY (10 Rockefeller Plaza, New York, NY 10020)
 	const auto geoNyNintendo = Wgs(40.758077*degree::degrees, -73.979443*degree::degrees);
@@ -238,6 +239,13 @@ void SimulatorViewer::SetIsVrActivityWindowStubPresented(bool isPresented)
 
 void SimulatorViewer::UpdateRlTracking()
 {
+	constexpr int FramesToSkip = 60*4 - 1;
+
+	if (mRlTrackingSkipFramesLeft-- > 0)
+		return;
+	else
+		mRlTrackingSkipFramesLeft = FramesToSkip;
+
 	if (mRlLayer)
 	{
 		const auto &optics = mRlLayer->GetCorrectedOptics();
@@ -251,7 +259,8 @@ void SimulatorViewer::UpdateRlTracking()
 			for (const auto channel : optics.GetChannels())
 			{
 				const auto subimage = frame->GetSubimage(channel);
-				array<double, 2*4> points;
+				array<cv::Point2d, 4> points;
+				const auto resolution = stereoFormat.GetResolution(channel);
 
 				if (subimage.GetWholeImage().GetPlaneCount() != 1)
 					throw logic_error("Internal Unicorn Error: Real Life video formats with more than one plane are not supported yet.");
@@ -263,10 +272,9 @@ void SimulatorViewer::UpdateRlTracking()
 					else
 						mRlTestRays.emplace(channel, AddChildUnowned(make_unique<Xr::Tests::TestRay>()));
 
-					const double avgXOpencv = (get<0+0>(points) + get<2+0>(points) + get<4+0>(points) + get<6+0>(points))/4;
-					const double avgYOpencv = (get<0+1>(points) + get<2+1>(points) + get<4+1>(points) + get<6+1>(points))/4;
+					const double avgXOpencv = (get<0>(points).x + get<1>(points).x + get<2>(points).x + get<3>(points).x)/4;
+					const double avgYOpencv = (get<0>(points).y + get<1>(points).y + get<2>(points).y + get<3>(points).y)/4;
 
-					const auto resolution = stereoFormat.GetResolution(channel);
 					const double avgX = (avgXOpencv / X(resolution)) - 0.5;
 					const double avgY = 0.5 - (avgYOpencv / Y(resolution));
 
@@ -277,6 +285,8 @@ void SimulatorViewer::UpdateRlTracking()
 					const auto &ray = mRlTestRays.at(channel);
 					ray->SetPosition(projectionRay.GetStart());
 					ray->SetDirection(projectionRay.GetDirection());
+
+					mRlTrackingSkipFramesLeft = 0;
 				}
 				else
 				{

@@ -284,7 +284,7 @@ namespace
 		crossed /= crossedMag;
 
 		const auto flatX = normalized(cross(ray0.GetDirection(), crossed));
-		const auto flatY = normalized(cross(flatX, crossed));
+		const auto flatY = normalized(cross(crossed, flatX));
 
 		const auto ray0Flat = Ray2d::Flatten(ray0, flatX, flatY);
 		const auto ray1Flat = Ray2d::Flatten(ray1, flatX, flatY);
@@ -293,10 +293,25 @@ namespace
 			dot(ray1Flat.Start, ray0Flat.Direction) * ray0Flat.Direction +
 			dot(ray0Flat.Start, ray1Flat.Direction) * ray1Flat.Direction;
 
-		const auto intersection0 = ray0.GetPointAtLength(dot(intersectionFlat, ray0Flat.Direction) - dot(ray0Flat.Start, ray0Flat.Direction));
+		const auto u = dot(intersectionFlat, ray0Flat.Direction) - dot(ray0Flat.Start, ray0Flat.Direction);
+		cout << "u = " << u / si::meters << "m" << endl;
+
+		const auto intersection0 = ray0.GetPointAtLength(u);
 		const auto intersection1 = ray1.GetPointAtLength(dot(intersectionFlat, ray1Flat.Direction) - dot(ray1Flat.Start, ray1Flat.Direction));
 
+		cout << "intersection0.Z = " << Z(intersection0) / si::meters << "m" << endl;
+
 		return (intersection0 + intersection1) / 2;
+	}
+
+	Ray GetAverageRay(const Ray &ray0, const Ray &ray1)
+	{
+		return
+			Ray
+			(
+				(ray0.GetStart() + ray1.GetStart()) / 2,
+				normalized(ray0.GetDirection() + ray1.GetDirection())
+			);
 	}
 }
 
@@ -388,10 +403,13 @@ void SimulatorViewer::UpdateRlTracking()
 
 			if (rayLeft and rayRight)
 			{
+				/*
 				const auto point = GetRoughIntersection(*rayLeft, *rayRight);
 
 				if (point)
 					positioning = *point;
+				*/
+				positioning = GetAverageRay(*rayLeft, *rayRight);
 			}
 			else if (rayCenter)
 				positioning = *rayCenter;

@@ -79,7 +79,8 @@ void RlMarker::UpdatePose()
 
 		const vec<double, 3> crossed = cross(vec<double, 3> { 0, 0, -1 }, pointDirection);
 		const auto crossedMag = mag(crossed);
-		SetPose(pointDirection * pointDepth, rot_quat(crossed/crossedMag, asin(crossedMag)));
+		const quat<double> orientation = rot_quat(crossed/crossedMag, asin(crossedMag));
+		SetPose(pointDirection * pointDepth, orientation);
 
 		SetSpecifiedIsPresented(true);
 	}

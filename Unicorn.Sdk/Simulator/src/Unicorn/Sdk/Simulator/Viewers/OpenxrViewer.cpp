@@ -563,7 +563,9 @@ void OpenxrViewer::Update()
 				if (viewerPose)
 					SetPose(*viewerPose);
 			}
-			
+
+			UpdateRlTracking();
+
 			if (mArCameraSet)
 				mArCameraSet->Update();
 			

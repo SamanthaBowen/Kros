@@ -24,6 +24,7 @@ namespace Unicorn::Sdk::Simulator::Reference
 		}
 	}
 
+	constexpr auto Black			= detail::FromR8G8B8(0x00, 0x00, 0x00);
 	constexpr auto DogerBlue		= detail::FromR8G8B8(0x1E, 0x90, 0xFF);
 	constexpr auto MediumSeaGreen	= detail::FromR8G8B8(0x3C, 0xB3, 0x71);
 	constexpr auto LimeGreen		= detail::FromR8G8B8(0x32, 0xCD, 0x32);

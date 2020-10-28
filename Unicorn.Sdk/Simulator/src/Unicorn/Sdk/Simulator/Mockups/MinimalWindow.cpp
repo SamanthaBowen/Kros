@@ -52,6 +52,11 @@ void MinimalWindow::SetTitle(utf8 title)
 		mTitleLabel->SetValue(mTitle);
 }
 
+bool MinimalWindow::GetTitleIsVisible()
+{
+	return mTitleIsVisible;
+}
+
 void MinimalWindow::SetTitleIsVisible(bool titleIsVisible)
 {
 	// HACK: Rather than removing or collapsing the label, we blank the text and shrink it so that the title Section will not be of zero size.

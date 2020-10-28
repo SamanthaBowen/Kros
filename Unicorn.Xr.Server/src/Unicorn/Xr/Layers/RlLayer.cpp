@@ -176,6 +176,11 @@ unique_ptr<Media::InStream> RlLayer::OpenVideo()
 	return make_shared<Media::Filters::Queue>(2)->Open(mVideoTee.CreateSourcePin());
 }
 
+Length RlLayer::GetApproximateDepth() const
+{
+	return mApproximateDepth;
+}
+
 void RlLayer::HandleMessage(poly_any<Message> message)
 {
 	if (any_cast<FormatChange>(&message))

@@ -269,13 +269,15 @@ Ray ViewOpticalState::GetProjectionRay(vec<double, 2> normalizedImageCoordinates
 	if (GetLensDistortion())
 		throw logic_error("Internal Unicorn Error: Lens distortion correction not yet supported.");
 
+	const vec<double, 3> normalizedImageCoordinates3d = { X(normalizedImageCoordinates), Y(normalizedImageCoordinates), -1 };
+
 	switch (GetProjection())
 	{
 		case Projection::Rectilinear:
 			// r = f * tan(θ)
 			// θ = atan(r/f)
 			return
-				Ray(vec<double, 3>(XYZ(inverse(GetFov().GetIntrinsicCameraMatrix()) * XY11(normalizedImageCoordinates))));
+				Ray(vec<double, 3>(XYZ(inverse(GetFov().GetIntrinsicCameraMatrix()) * XYZ1(normalizedImageCoordinates3d))));
 			break;
 		case Projection::Equidistance:
 			// r = f * θ

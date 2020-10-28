@@ -66,6 +66,7 @@ Station::Station(SimulatorViewer *viewer) :
 	mMiscWidgetsContainer(AddChildUnowned(make_unique<FreeformContainer>("Misc Widgets Container"))),
 	mActivityManagementWindow(mMiscWidgetsContainer->AddWidgetUnowned(make_unique<ActivityManagementWindow>(this))),
 	mStatusWindow(mMiscWidgetsContainer->AddWidgetUnowned(make_unique<StatusWindow>(mViewer))),
+	mRlMarkersContainer(AddChildUnowned(make_unique<FreeformContainer>("RL Markers Container"))),
 	mKeyboard(make_shared<VirtualKeyboard>())
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
@@ -88,6 +89,9 @@ Station::Station(SimulatorViewer *viewer) :
 			make_shared<BasicTextInputMethod>(mKeyboard, make_shared<TestKeyboardBehavior>())
 		);
 	}
+
+	mRlMarkersContainer->SetAllowUserArrangement(false);
+	mRlMarkersContainer->SetSize(infLength, infLength, infLength);
 
 	//CreateActivityWindow(ActivityIntent({ "Welcome" }));
 	CreateActivityWindow(ActivityIntent({ "Launch Menu" }));
@@ -124,6 +128,16 @@ ActivityWindow *Station::CreateActivityWindow(ActivityIntent intent)
 	}
 	else
 		return nullptr;
+}
+
+unique_ptr<RlMarker> Station::CreateRlMarker(shared_ptr<RlPoint> point)
+{
+	unique_ptr<RlMarker> marker(new RlMarker(this, move(point)));
+
+	mRlMarkersContainer->AddWidgetUnowned(marker);
+	marker->UpdatePose();
+
+	return marker;
 }
 
 void Station::ShowActivityWindow(ActivityWindow *window)

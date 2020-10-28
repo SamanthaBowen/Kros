@@ -16,6 +16,9 @@ using namespace std;
 using namespace std::chrono_literals;
 using namespace boost::qvm;
 using namespace boost::units;
+using namespace Unicorn::Utils::Geometry;
+using namespace Unicorn::Utils::Text;
+
 using namespace Unicorn::Aux::Geolocation;
 using namespace Unicorn::Aux::Media;
 using namespace Unicorn::Aux::Media::Video;
@@ -183,6 +186,11 @@ Space SimulatorViewer::GetStageSpace() const
 	return GetRoot()->GetSpace();
 }
 
+shared_ptr<RlLayer> SimulatorViewer::GetRlLayer() const
+{
+	return mRlLayer;
+}
+
 const Skeleton *SimulatorViewer::GetSkeleton() const
 {
 	return nullptr;
@@ -237,6 +245,61 @@ void SimulatorViewer::SetIsVrActivityWindowStubPresented(bool isPresented)
 		mVrActivityWindowStubContainer->SetSpecifiedIsPresented(isPresented);
 }
 
+namespace
+{
+	struct Ray2d
+	{
+		static Ray2d Flatten(const Ray &ray, vec<double, 3> newX, vec<double, 3> newY);
+
+		vec<quantity<si::length>, 2> Start;
+		vec<double, 2> Direction;
+
+		Ray2d(vec<quantity<si::length>, 2> start, vec<double, 2> direction);
+	};
+
+	inline Ray2d Ray2d::Flatten(const Ray &ray, vec<double, 3> newX, vec<double, 3> newY)
+	{
+		return
+			Ray2d
+			(
+				{ dot(ray.GetStart(), newX), dot(ray.GetStart(), newY) },
+				{ dot(ray.GetDirection(), newX), dot(ray.GetDirection(), newY) }
+			);
+	}
+
+	inline Ray2d::Ray2d(vec<quantity<si::length>, 2> start, vec<double, 2> direction) :
+		Start(start),
+		Direction(normalized(direction))
+	{
+	}
+
+	std::optional<vec<quantity<si::length>, 3>> GetRoughIntersection(const Ray &ray0, const Ray &ray1)
+	{
+		auto crossed = cross(ray0.GetDirection(), ray1.GetDirection());
+		const auto crossedMag = mag(crossed);
+
+		if (crossedMag == 0)
+			return nullopt;
+		
+		crossed /= crossedMag;
+
+		const auto flatX = normalized(cross(ray0.GetDirection(), crossed));
+		const auto flatY = normalized(cross(flatX, crossed));
+
+		const auto ray0Flat = Ray2d::Flatten(ray0, flatX, flatY);
+		const auto ray1Flat = Ray2d::Flatten(ray1, flatX, flatY);
+
+		const auto intersectionFlat =
+			dot(ray1Flat.Start, ray0Flat.Direction) * ray0Flat.Direction +
+			dot(ray0Flat.Start, ray1Flat.Direction) * ray1Flat.Direction;
+
+		const auto intersection0 = ray0.GetPointAtLength(dot(intersectionFlat, ray0Flat.Direction) - dot(ray0Flat.Start, ray0Flat.Direction));
+		const auto intersection1 = ray1.GetPointAtLength(dot(intersectionFlat, ray1Flat.Direction) - dot(ray1Flat.Start, ray1Flat.Direction));
+
+		return (intersection0 + intersection1) / 2;
+	}
+}
+
 void SimulatorViewer::UpdateRlTracking()
 {
 	constexpr int FramesToSkip = 60*4 - 1;
@@ -265,8 +328,19 @@ void SimulatorViewer::UpdateRlTracking()
 				if (subimage.GetWholeImage().GetPlaneCount() != 1)
 					throw logic_error("Internal Unicorn Error: Real Life video formats with more than one plane are not supported yet.");
 
-				if (mRlQrCodeDetector.detect(ToOpencvInputArray(subimage, 0), points))
+				const auto subimageOpencv = ToOpencvInputArray(subimage, 0);
+
+				if (mRlQrCodeDetector.detect(subimageOpencv, points))
 				{
+					{
+						utf8 text = mRlQrCodeDetector.decode(subimageOpencv, points);
+
+						if (mRlTexts.count(channel))
+							mRlTexts.at(channel) = move(text);
+						else
+							mRlTexts.emplace(channel, move(text));
+					}
+
 					if (mRlTestRays.count(channel))
 						mRlTestRays.at(channel)->SetSpecifiedIsPresented(true);
 					else
@@ -282,6 +356,11 @@ void SimulatorViewer::UpdateRlTracking()
 					const auto viewerOpticalPose = GetSpace().GetRelationPose(opticalSpace).value();
 					const auto projectionRay = view.GetProjectionRay(avgX, avgY).RelativeTo(viewerOpticalPose);
 
+					if (mRlRays.count(channel))
+						mRlRays.at(channel) = projectionRay;
+					else
+						mRlRays.emplace(channel, projectionRay);
+
 					const auto &ray = mRlTestRays.at(channel);
 					ray->SetPosition(projectionRay.GetStart());
 					ray->SetDirection(projectionRay.GetDirection());
@@ -290,13 +369,91 @@ void SimulatorViewer::UpdateRlTracking()
 				}
 				else
 				{
-					for (const auto &rayPair : mRlTestRays)
-						rayPair.second->SetSpecifiedIsPresented(false);
+					if (mRlTexts.count(channel))
+						mRlTexts.at(channel) = nullopt;
+
+					if (mRlRays.count(channel))
+						mRlRays.at(channel) = nullopt;
+
+					if (mRlTestRays.count(channel))
+						mRlTestRays.at(channel)->SetSpecifiedIsPresented(false);
 				}
+			}
+
+			RlPositioning positioning;
+
+			const auto rayCenter = mRlRays[StereoChannel::Center];
+			const auto rayLeft = mRlRays[StereoChannel::Left];
+			const auto rayRight = mRlRays[StereoChannel::Right];
+
+			if (rayLeft and rayRight)
+			{
+				const auto point = GetRoughIntersection(*rayLeft, *rayRight);
+
+				if (point)
+					positioning = *point;
+			}
+			else if (rayCenter)
+				positioning = *rayCenter;
+			else if (rayRight)
+				positioning = *rayRight;
+			else if (rayLeft)
+				positioning = *rayLeft;
+			else
+				positioning = nullopt;
+
+			if (const auto n = get_if<nullopt_t>(&positioning))
+			{
+				if (mRlPoint)
+					mRlPoint->SetPositioning(*n);
+
+				mRlPoint = nullptr;
+				mRlMarker = nullptr;
+				mRlMarkerLabel = nullptr;
+			}
+			else
+			{
+				if (!mRlPoint)
+					mRlPoint = make_shared<RlPoint>(GetSpace());
+				
+				mRlPoint->SetPositioning(positioning);
+
+				if (!mRlMarker)
+				{
+					if (const auto station = GetStation())
+					{
+						mRlMarker = station->CreateRlMarker(mRlPoint);
+						mRlMarker->SetTitle("QR Code");
+						mRlMarker->SetTitleIsVisible(true);
+
+						auto rlMarkerLabel = make_unique<Label>("l", "<QR Code>");
+						mRlMarkerLabel = rlMarkerLabel.get();
+						mRlMarker->SetInnerWidget(move(rlMarkerLabel));
+					}
+				}
+
+				if (const auto centerText = mRlTexts[StereoChannel::Center])
+					mRlMarkerLabel->SetValue(*centerText);
+				else if (const auto rightText = mRlTexts[StereoChannel::Right])
+					mRlMarkerLabel->SetValue(*rightText);
+				else if (const auto leftText = mRlTexts[StereoChannel::Left])
+					mRlMarkerLabel->SetValue(*leftText);
+				else
+					mRlMarkerLabel->SetValue("<unknown>");
 			}
 		}
 		else
 		{
+			if (mRlPoint)
+				mRlPoint->SetPositioning(nullopt);
+
+			mRlPoint = nullptr;
+			mRlMarker = nullptr;
+			mRlMarkerLabel = nullptr;
+
+			for (auto &rayPair : mRlRays)
+				rayPair.second = nullopt;
+
 			for (const auto &rayPair : mRlTestRays)
 				rayPair.second->SetSpecifiedIsPresented(false);
 		}

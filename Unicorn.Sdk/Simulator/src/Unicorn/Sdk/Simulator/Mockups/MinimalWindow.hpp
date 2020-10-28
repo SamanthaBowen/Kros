@@ -16,6 +16,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			Utils::Text::utf8 GetTitle() const;
 			void SetTitle(Utils::Text::utf8 title);
+			bool GetTitleIsVisible();
 			void SetTitleIsVisible(bool titleIsVisible);
 
 			using Window::SetAccentColor;

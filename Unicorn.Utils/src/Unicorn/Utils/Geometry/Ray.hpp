@@ -23,6 +23,8 @@ namespace Unicorn::Utils::Geometry
 
 			const boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> &GetStart() const;
 			const boost::qvm::vec<double, 3> &GetDirection() const;
+
+			boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> GetPointAtLength(boost::units::quantity<boost::units::si::length> length) const;
 		private:
 			boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> mStart;
 			boost::qvm::vec<double, 3> mDirection;
@@ -74,6 +76,14 @@ namespace Unicorn::Utils::Geometry
 	inline const boost::qvm::vec<double, 3> &Ray::GetDirection() const
 	{
 		return mDirection;
+	}
+
+	inline boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> Ray::GetPointAtLength
+	(
+		boost::units::quantity<boost::units::si::length> length
+	) const
+	{
+		return mStart + mDirection * length;
 	}
 
 	inline Ray operator*(const boost::qvm::mat<double, 4, 4> &left, const Ray &right)

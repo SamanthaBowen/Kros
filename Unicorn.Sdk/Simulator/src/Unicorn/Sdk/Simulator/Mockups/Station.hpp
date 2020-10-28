@@ -10,6 +10,7 @@
 #include "ActivityWindow.hpp"
 #include "ActivityIntent.hpp"
 #include "ActivityManagementWindow.hpp"
+#include "RlMarker.hpp"
 #include "StatusWindow.hpp"
 
 namespace Unicorn::Sdk::Simulator::Viewers
@@ -19,6 +20,8 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
+	class RlMarker;
+
 	class Station :
 		public Xr::Entity
 	{
@@ -32,6 +35,8 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			ActivityWindow *CreateActivityWindow();
 			ActivityWindow *CreateActivityWindow(ActivityIntent intent);
+
+			std::unique_ptr<RlMarker> CreateRlMarker(std::shared_ptr<RlPoint> point);
 
 			void SetKeyboardIsEnabled(bool isEnabled);
 		private:
@@ -47,6 +52,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			std::unique_ptr<Xr::Widgets::Containers::FreeformContainer> mMiscWidgetsContainer;
 			std::unique_ptr<ActivityManagementWindow> mActivityManagementWindow;
 			std::unique_ptr<StatusWindow> mStatusWindow;
+			std::unique_ptr<Xr::Widgets::Containers::FreeformContainer> mRlMarkersContainer;
 			std::shared_ptr<Xr::Input::VirtualKeyboard> mKeyboard;
 
 			void ShowActivityWindow(ActivityWindow *window);

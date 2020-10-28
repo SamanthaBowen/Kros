@@ -24,6 +24,7 @@
 #include "Unicorn/Sdk/Simulator/RlCameraSet.hpp"
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/Station.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
 
 #include <Unicorn/Xr/Input/OisKeyboard.hpp>
 
@@ -35,11 +36,6 @@ namespace Unicorn::Sdk::Simulator
 	{
 		class VrActivity;
 		class VrActivityWindowStubWindow;
-
-		namespace Orbiting
-		{
-			class Orbit;
-		}
 	}
 }
 
@@ -58,6 +54,10 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			virtual ~SimulatorViewer();
 
 			virtual Xr::Geometry::Space GetStageSpace() const override;
+
+			std::shared_ptr<Xr::Layers::RlLayer> GetRlLayer() const;
+			virtual Mockups::Station *GetStation();
+			virtual Mockups::Orbiting::Orbit *GetStationOrbit();
 
 			// TODO: Replace with Aux.Input system.
 			virtual const Xr::Input::Skeletons::Skeleton *GetSkeleton() const;
@@ -91,9 +91,6 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			void UpdateRlTracking();
 
-			virtual Mockups::Station *GetStation();
-			virtual Mockups::Orbiting::Orbit *GetStationOrbit();
-
 			bool GetHasFullspaceVrActivity() const;
 			bool GetIsVrActivityWindowStubPresented() const;
 			void SetIsVrActivityWindowStubPresented(bool isPresented);
@@ -104,6 +101,11 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::unique_ptr<Aux::Media::InStream> mRlVideoStream;
 			int mRlTrackingSkipFramesLeft;
 			cv::QRCodeDetector mRlQrCodeDetector;
+			std::shared_ptr<RlPoint> mRlPoint;
+			std::unique_ptr<Mockups::RlMarker> mRlMarker;
+			Xr::Widgets::Features::Label *mRlMarkerLabel;
+			std::unordered_map<Aux::Media::Video::StereoChannel, std::optional<Utils::Geometry::Ray>> mRlRays;
+			std::unordered_map<Aux::Media::Video::StereoChannel, std::optional<Utils::Text::utf8>> mRlTexts;
 			std::unordered_map<Aux::Media::Video::StereoChannel, std::unique_ptr<Xr::Tests::TestRay>> mRlTestRays;
 
 			std::shared_ptr<Xr::Layers::WrapperLayer> mVrLayerSlot;

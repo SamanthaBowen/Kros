@@ -323,6 +323,11 @@ void Widget::SetIsAutoSized(bool isAutoSized)
 	}
 }
 
+bool Widget::GetIsBeingPointedAt() const
+{
+	return mPointingCount > 0;
+}
+
 bool Widget::GetIsBeingTouched() const
 {
 	return mTouchCount > 0;

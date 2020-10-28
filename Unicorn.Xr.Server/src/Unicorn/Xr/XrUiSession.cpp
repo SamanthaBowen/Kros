@@ -213,8 +213,10 @@ bool XrUiSession::RunUi()
 	{
 		if (!SetupOgreAndOis())
 			throw runtime_error("Failed to setup Ogre or OIS.");
+
 		if (!SetupOpencv())
 			throw runtime_error("Failed to setup OpenCV.");
+
 		if (!SetupXr())
 			throw runtime_error("Failed to setup XR.");
 

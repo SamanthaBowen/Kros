@@ -28,6 +28,7 @@ namespace Unicorn::Xr::Layers
 			Geometry::Space GetSpace() const;
 			const Aux::Media::Video::Optics::FrameOpticalState &GetCorrectedOptics() const;
 			std::unique_ptr<Aux::Media::InStream> OpenVideo();
+			Geometry::Length GetApproximateDepth() const;
 		protected:
 			virtual LayerFrame Render(const Viewer *viewer) override;
 		private:

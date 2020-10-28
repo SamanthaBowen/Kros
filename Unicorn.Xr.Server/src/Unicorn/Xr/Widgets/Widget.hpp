@@ -165,6 +165,7 @@ namespace Unicorn::Xr
 				template <typename... Tags>
 				Styling::StylePseudoTagSwitch<sizeof...(Tags)> CreateStylePseudoTagSwitch(Tags &&... tags);
 
+				bool GetIsBeingPointedAt() const;
 				bool GetIsBeingTouched() const;
 				bool GetIsBeingGrabbed() const;
 				void SetGestureBoundingBox(const Geometry::Box &gestureBoundingBox);

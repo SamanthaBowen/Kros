@@ -313,8 +313,6 @@ void Entity::SetPose(const Pose &pose)
 {
 	// TODO: Consider only triggering event if newPose != oldPose.
 
-	// HACK: Allow NaN pose components to avoid unsolved crashes.
-	/*
 	if
 	(
 		isnan(X(pose.Position).value()) or
@@ -326,7 +324,6 @@ void Entity::SetPose(const Pose &pose)
 		isnan(Z(pose.Orientation))
 	)
 		throw invalid_argument("Pose can not have a nonnumber (i.e. NaN) component.");
-	*/
 
 	Pose oldPose = exchange(mPose, pose);
 	const Pose &newPose = mPose;

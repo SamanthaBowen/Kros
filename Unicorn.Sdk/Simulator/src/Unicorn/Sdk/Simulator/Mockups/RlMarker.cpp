@@ -104,7 +104,8 @@ void RlMarker::UpdatePose()
 			throw logic_error("Internal Unicorn Error: Unexpected variant value.");
 
 		const auto stationRadius = mStationOrbit ? mStationOrbit->GetRadius() : 0.5*m;
-		const auto maximumDepth = GetIsBeingPointedAt() ? stationRadius : stationRadius + 0.5*m;
+		//const auto maximumDepth = GetIsBeingPointedAt() ? stationRadius : stationRadius + 0.5*m;
+		const auto maximumDepth = stationRadius;
 		pointDepth = min(pointDepth, maximumDepth);
 
 		// TODO: look_at_quat

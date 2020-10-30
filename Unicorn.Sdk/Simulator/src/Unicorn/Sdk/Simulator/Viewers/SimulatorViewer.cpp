@@ -317,7 +317,9 @@ namespace
 
 void SimulatorViewer::UpdateRlTracking()
 {
-	constexpr int FramesToSkip = 60*4 - 1;
+	//constexpr int FramesToSkip = 60*4 - 1;
+	//constexpr int FramesToSkip = 15 - 1;
+	constexpr int FramesToSkip = 0;
 
 	if (mRlTrackingSkipFramesLeft-- > 0)
 		return;
@@ -347,40 +349,62 @@ void SimulatorViewer::UpdateRlTracking()
 
 				if (mRlQrCodeDetector.detect(subimageOpencv, points))
 				{
+					bool textDecoded;
+
 					{
 						utf8 text = mRlQrCodeDetector.decode(subimageOpencv, points);
+						textDecoded = (text != "");
 
-						if (mRlTexts.count(channel))
-							mRlTexts.at(channel) = move(text);
-						else
-							mRlTexts.emplace(channel, move(text));
+						if (textDecoded)
+						{
+							if (mRlTexts.count(channel))
+								mRlTexts.at(channel) = move(text);
+							else
+								mRlTexts.emplace(channel, move(text));
+						}
 					}
 
-					if (mRlTestRays.count(channel))
-						mRlTestRays.at(channel)->SetSpecifiedIsPresented(true);
+					if (textDecoded)
+					{
+						const double avgXOpencv = (get<0>(points).x + get<1>(points).x + get<2>(points).x + get<3>(points).x)/4;
+						const double avgYOpencv = (get<0>(points).y + get<1>(points).y + get<2>(points).y + get<3>(points).y)/4;
+
+						const double avgX = (avgXOpencv / X(resolution)) - 0.5;
+						const double avgY = 0.5 - (avgYOpencv / Y(resolution));
+
+						const auto &view = optics.GetView(channel);
+						const auto viewerOpticalPose = GetSpace().GetRelationPose(opticalSpace).value();
+						const auto projectionRay = view.GetProjectionRay(avgX, avgY).RelativeTo(viewerOpticalPose);
+
+						if (mRlRays.count(channel))
+							mRlRays.at(channel) = projectionRay;
+						else
+							mRlRays.emplace(channel, projectionRay);
+
+						/*
+						if (mRlTestRays.count(channel))
+							mRlTestRays.at(channel)->SetSpecifiedIsPresented(true);
+						else
+							mRlTestRays.emplace(channel, AddChildUnowned(make_unique<Xr::Tests::TestRay>()));
+						
+						const auto &ray = mRlTestRays.at(channel);
+						ray->SetPosition(projectionRay.GetStart());
+						ray->SetDirection(projectionRay.GetDirection());
+						*/
+
+						mRlTrackingSkipFramesLeft = 0;
+					}
 					else
-						mRlTestRays.emplace(channel, AddChildUnowned(make_unique<Xr::Tests::TestRay>()));
+					{
+						if (mRlTexts.count(channel))
+							mRlTexts.at(channel) = nullopt;
 
-					const double avgXOpencv = (get<0>(points).x + get<1>(points).x + get<2>(points).x + get<3>(points).x)/4;
-					const double avgYOpencv = (get<0>(points).y + get<1>(points).y + get<2>(points).y + get<3>(points).y)/4;
+						if (mRlRays.count(channel))
+							mRlRays.at(channel) = nullopt;
 
-					const double avgX = (avgXOpencv / X(resolution)) - 0.5;
-					const double avgY = 0.5 - (avgYOpencv / Y(resolution));
-
-					const auto &view = optics.GetView(channel);
-					const auto viewerOpticalPose = GetSpace().GetRelationPose(opticalSpace).value();
-					const auto projectionRay = view.GetProjectionRay(avgX, avgY).RelativeTo(viewerOpticalPose);
-
-					if (mRlRays.count(channel))
-						mRlRays.at(channel) = projectionRay;
-					else
-						mRlRays.emplace(channel, projectionRay);
-
-					const auto &ray = mRlTestRays.at(channel);
-					ray->SetPosition(projectionRay.GetStart());
-					ray->SetDirection(projectionRay.GetDirection());
-
-					mRlTrackingSkipFramesLeft = 0;
+						if (mRlTestRays.count(channel))
+							mRlTestRays.at(channel)->SetSpecifiedIsPresented(false);
+					}
 				}
 				else
 				{

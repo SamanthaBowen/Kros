@@ -21,8 +21,12 @@ RlMarker::RlMarker(Station *station, shared_ptr<const RlPoint> point) :
 	MinimalWindow("RL Marker", Black),
 	mStation(station),
 	mViewer(mStation->GetViewer()),
+	mStationOrbit(mViewer->GetStationOrbit()),
 	mPoint(move(point))
 {
+	if (!mStationOrbit)
+		throw invalid_argument("Station's Viewer does not have a Station Orbit.");
+
 	mPointPositioningChangedConnection =
 		mPoint->AddPositioningChangedHandler(mStation->GetSpace(), bind(&RlMarker::HandlePointPositioningChanged, this, _1, _2));
 }
@@ -32,19 +36,46 @@ bool RlMarker::GetPointingTargetableImpl() const
 	return true;
 }
 
+namespace
+{
+	std::optional<quat<double>> LookAt(vec<double, 3> fwd, vec<double, 3> near_up)
+	{
+		if (!(mag_sqr(fwd) > 0)) return std::nullopt;
+		normalize(fwd);
+		auto right = cross(fwd, near_up);
+		if (!(mag_sqr(right) > 0))
+		{
+			right = cross(fwd, vec<double, 3> { 1, 0, 0 });
+
+			if (!(mag_sqr(right) > 0))
+				right = cross(fwd, vec<double, 3> { 0, 1, 0 });
+		}
+		normalize(right);
+		const auto up = cross(right, fwd);
+		mat<double, 3, 3> m;
+		col<0>(m) = right;
+		col<1>(m) = up;
+		col<2>(m) = -fwd;
+		return normalized(convert_to<quat<double>>(m));
+	}
+
+	std::optional<quat<double>> LookAt(vec<double, 3> from, vec<double, 3> at, vec<double, 3> near_up)
+	{
+		return LookAt(at - from, near_up);
+	}
+}
+
 void RlMarker::UpdatePose()
 {
 	constexpr auto infLength = quantity<si::length>::from_value(numeric_limits<double>::infinity());
 
-	const auto positioning = mPoint->GetPositioning(mStation->GetSpace());
+	const auto positioning = mPoint->GetPositioning(mStationOrbit->GetSpace());
 
 	vec<double, 3> pointDirection;
 	quantity<si::length> pointDepth;
 
 	if (get_if<nullopt_t>(&positioning))
-	{
 		SetSpecifiedIsPresented(false);
-	}
 	else
 	{
 		if (const auto ray = get_if<Ray>(&positioning))
@@ -72,15 +103,29 @@ void RlMarker::UpdatePose()
 		else
 			throw logic_error("Internal Unicorn Error: Unexpected variant value.");
 
-		const auto stationOrbit = mViewer->GetStationOrbit();
-		const auto stationRadius = stationOrbit ? stationOrbit->GetRadius() : 0.5*m;
+		const auto stationRadius = mStationOrbit ? mStationOrbit->GetRadius() : 0.5*m;
 		const auto maximumDepth = GetIsBeingPointedAt() ? stationRadius : stationRadius + 0.5*m;
 		pointDepth = min(pointDepth, maximumDepth);
 
+		// TODO: look_at_quat
+
+		quat<double> orientation = LookAt(pointDirection, vec<double, 3> { 0, 1, 0 }).value_or(identity_quat<double>());
+		/*
 		const vec<double, 3> crossed = cross(vec<double, 3> { 0, 0, -1 }, pointDirection);
 		const auto crossedMag = mag(crossed);
-		const quat<double> orientation = rot_quat(crossed/crossedMag, asin(crossedMag));
-		SetPose(pointDirection * pointDepth, orientation);
+		
+		if (crossedMag != 0)
+			orientation = rot_quat(crossed/crossedMag, asin(crossedMag));
+		else
+			orientation = identity_quat<double>();
+		*/
+
+		const auto pose = Pose(pointDirection * pointDepth, orientation);
+
+		if (mStationOrbit)
+			SetPose(mStationOrbit->GetSpace().OffsetBy(pose).GetRelationPose(mStation->GetSpace()).value());
+		else
+			SetPose(pose);
 
 		SetSpecifiedIsPresented(true);
 	}

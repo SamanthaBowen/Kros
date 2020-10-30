@@ -9,6 +9,11 @@ namespace Unicorn::Sdk::Simulator::Mockups
 {
 	class Station;
 
+	namespace Orbiting
+	{
+		class Orbit;
+	}
+
 	class RlMarker :
 		public MinimalWindow
 	{
@@ -17,6 +22,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 		private:
 			Station *mStation;
 			Viewers::SimulatorViewer *mViewer;
+			Orbiting::Orbit *mStationOrbit;
 			std::shared_ptr<const RlPoint> mPoint;
 
 			boost::signals2::scoped_connection mPointPositioningChangedConnection;

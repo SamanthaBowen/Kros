@@ -4,6 +4,7 @@
 #include "MinimalWindow.hpp"
 #include "Statuses/ClockStatus.hpp"
 #include "Statuses/FramerateStatus.hpp"
+#include "Statuses/RlPointTrackingStatus.hpp"
 
 namespace Unicorn::Sdk::Simulator::Viewers
 {
@@ -21,6 +22,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mStatusesContainer;
 			std::unique_ptr<Statuses::ClockStatus> mClock;
 			std::unique_ptr<Statuses::FramerateStatus> mFramerate;
+			std::unique_ptr<Statuses::RlPointTrackingStatus> mRlTrackingStatus;
 	};
 }
 

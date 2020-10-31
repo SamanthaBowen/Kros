@@ -18,10 +18,11 @@ StatusWindow::StatusWindow(SimulatorViewer *viewer) :
 	MinimalWindow("Status Window", Grey),
 	mStatusesContainer(make_unique<LinearContainer>(DirectionSpec::NextLine)),
 	mClock(mStatusesContainer->AddWidgetUnowned(make_unique<ClockStatus>())),
-	mFramerate(mStatusesContainer->AddWidgetUnowned(make_unique<FramerateStatus>(viewer)))
+	mFramerate(mStatusesContainer->AddWidgetUnowned(make_unique<FramerateStatus>(viewer))),
+	mRlTrackingStatus(mStatusesContainer->AddWidgetUnowned(make_unique<RlPointTrackingStatus>(viewer)))
 {
 	SetInnerWidget(mStatusesContainer.get());
 
 	if (auto geoMeasurer = viewer->GetGeolocationMeasurer())
-		mStatusesContainer->AddWidget(make_unique<GeolocationStatus>(move(geoMeasurer)));
+		mStatusesContainer->AddWidget(make_unique<GeolocationStatus>(move(geoMeasurer)), 2);
 }

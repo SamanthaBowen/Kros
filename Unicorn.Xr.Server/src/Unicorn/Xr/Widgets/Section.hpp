@@ -30,6 +30,9 @@ namespace Unicorn::Xr::Widgets
 			void SetInnerWidget(std::shared_ptr<Widget> innerWidget);
 			void SetInnerWidget(std::unique_ptr<Widget> innerWidget);
 
+			template <typename W>
+			void SetInnerWidget(std::unique_ptr<W> innerWidget);
+
 			template<typename W>
 			std::unique_ptr<W> &&SetInnerWidgetUnowned(std::unique_ptr<W> &&innerWidget);
 		protected:
@@ -41,6 +44,12 @@ namespace Unicorn::Xr::Widgets
 			virtual void HandleSizeChanged(const boost::qvm::vec<Geometry::Length, 3> &oldSize, const boost::qvm::vec<Geometry::Length, 3> &newSize) override;
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 	};
+
+	template <typename W>
+	void Section::SetInnerWidget(std::unique_ptr<W> innerWidget)
+	{
+		return SetInnerWidget(std::unique_ptr<Widget>(std::move(innerWidget)));
+	}
 
 	template<typename W>
 	inline std::unique_ptr<W> &&Section::SetInnerWidgetUnowned(std::unique_ptr<W> &&innerWidget)

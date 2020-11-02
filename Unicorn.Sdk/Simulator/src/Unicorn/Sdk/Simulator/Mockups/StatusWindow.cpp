@@ -4,6 +4,7 @@
 #include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 
 #include "Statuses/GeolocationStatus.hpp"
+#include "Statuses/RlPointTrackingStatus.hpp"
 
 using namespace std;
 using namespace Unicorn::Aux::Graphics::Colors;
@@ -18,11 +19,13 @@ StatusWindow::StatusWindow(SimulatorViewer *viewer) :
 	MinimalWindow("Status Window", Grey),
 	mStatusesContainer(make_unique<LinearContainer>(DirectionSpec::NextLine)),
 	mClock(mStatusesContainer->AddWidgetUnowned(make_unique<ClockStatus>())),
-	mFramerate(mStatusesContainer->AddWidgetUnowned(make_unique<FramerateStatus>(viewer))),
-	mRlTrackingStatus(mStatusesContainer->AddWidgetUnowned(make_unique<RlPointTrackingStatus>(viewer)))
+	mFramerate(mStatusesContainer->AddWidgetUnowned(make_unique<FramerateStatus>(viewer)))
 {
 	SetInnerWidget(mStatusesContainer.get());
 
 	if (auto geoMeasurer = viewer->GetGeolocationMeasurer())
-		mStatusesContainer->AddWidget(make_unique<GeolocationStatus>(move(geoMeasurer)), 2);
+		mStatusesContainer->AddWidget(make_unique<GeolocationStatus>(move(geoMeasurer)));
+
+	if (const auto rlPointTrackingService = viewer->GetRlPointTrackingService())
+		mStatusesContainer->AddWidget(make_unique<RlPointTrackingStatus>(viewer));
 }

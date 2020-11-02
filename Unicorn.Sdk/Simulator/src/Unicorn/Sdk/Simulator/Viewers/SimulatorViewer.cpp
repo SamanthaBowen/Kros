@@ -250,7 +250,8 @@ void SimulatorViewer::SetIsVrActivityWindowStubPresented(bool isPresented)
 
 void SimulatorViewer::UpdateRlTracking()
 {
-	mRlPointTracking->HandleTick();
+	if (mRlPointTracking)
+		mRlPointTracking->HandleTick();
 }
 
 Station *SimulatorViewer::GetStation()

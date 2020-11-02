@@ -20,6 +20,7 @@
 #include "Unicorn/Xr/Widgets/Containers/Grid3dContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/BookContainer.hpp"
 #include "Unicorn/Xr/Widgets/Containers/ScrollableContainer.hpp"
+#include "Unicorn/Xr/Widgets/Features/CheckBoxButton.hpp"
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextField.hpp"
 #include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
@@ -517,6 +518,25 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				.AddBlock
 				(
 					StyleSelector::GetTypeSelector<ToggleButton>() & StylePseudoTag::Untoggled,
+					StyleBlock
+					{
+						ColorStyleSpec
+						{
+							ColoraSpec::Foreground,		// Foreground Color
+							ColoraSpec::Background,		// Background Color
+							ColoraSpec::Accent			// Accent Color
+						},
+						ModelStyleSpec
+						{
+							ForegroundPhongMaterial,	// Foreground Material
+							BackgroundPhongMaterial,	// Background Material
+							AccentPhongMaterial			// Accent Material
+						}
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<CheckBoxButton>() & StylePseudoTag::Untoggled,
 					StyleBlock
 					{
 						ColorStyleSpec

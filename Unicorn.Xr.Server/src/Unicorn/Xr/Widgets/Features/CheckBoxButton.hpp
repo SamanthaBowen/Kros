@@ -22,6 +22,8 @@ namespace Unicorn::Xr::Widgets::Features
 			CheckBoxButton(Utils::Text::utf8 name);
 			CheckBoxButton(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<bool>> source);
 			CheckBoxButton(Utils::Text::utf8 name, bool value);
+			CheckBoxButton(std::shared_ptr<Sources::Source<bool>> source);
+			CheckBoxButton(bool value);
 
 			virtual ~CheckBoxButton() = default;
 		protected:

@@ -23,6 +23,7 @@
 
 #include "Unicorn/Sdk/Simulator/RlCameraSet.hpp"
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/RlPointTrackingService.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/Station.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
 
@@ -58,6 +59,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::shared_ptr<Xr::Layers::RlLayer> GetRlLayer() const;
 			virtual Mockups::Station *GetStation();
 			virtual Mockups::Orbiting::Orbit *GetStationOrbit();
+			std::shared_ptr<Mockups::RlPointTrackingService> GetRlPointTrackingService();
 
 			// TODO: Replace with Aux.Input system.
 			virtual const Xr::Input::Skeletons::Skeleton *GetSkeleton() const;
@@ -98,15 +100,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			struct PrimaryCaretInfo;
 
 			std::shared_ptr<Xr::Layers::RlLayer> mRlLayer;
-			std::unique_ptr<Aux::Media::InStream> mRlVideoStream;
-			int mRlTrackingSkipFramesLeft;
-			cv::QRCodeDetector mRlQrCodeDetector;
-			std::shared_ptr<RlPoint> mRlPoint;
-			std::unique_ptr<Mockups::RlMarker> mRlMarker;
-			Xr::Widgets::Features::Label *mRlMarkerLabel;
-			std::unordered_map<Aux::Media::Video::StereoChannel, std::optional<Utils::Geometry::Ray>> mRlRays;
-			std::unordered_map<Aux::Media::Video::StereoChannel, std::optional<Utils::Text::utf8>> mRlTexts;
-			std::unordered_map<Aux::Media::Video::StereoChannel, std::unique_ptr<Xr::Tests::TestRay>> mRlTestRays;
+			std::shared_ptr<Mockups::RlPointTrackingService> mRlPointTracking;
 
 			std::shared_ptr<Xr::Layers::WrapperLayer> mVrLayerSlot;
 			std::unique_ptr<Xr::Widgets::Containers::FilledContainer> mVrActivityWindowStubContainer;

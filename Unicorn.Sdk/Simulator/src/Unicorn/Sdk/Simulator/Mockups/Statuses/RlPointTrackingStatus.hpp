@@ -10,6 +10,11 @@ namespace Unicorn::Sdk::Simulator::Viewers
 	class SimulatorViewer;
 }
 
+namespace Unicorn::Sdk::Simulator::Mockups
+{
+	class RlPointTrackingService;
+}
+
 namespace Unicorn::Sdk::Simulator::Mockups::Statuses
 {
 	class RlPointTrackingStatus :
@@ -17,6 +22,9 @@ namespace Unicorn::Sdk::Simulator::Mockups::Statuses
 	{
 		public:
 			RlPointTrackingStatus(Viewers::SimulatorViewer *viewer);
+			~RlPointTrackingStatus();
+		private:
+			std::shared_ptr<RlPointTrackingService> mService;
 	};
 }
 

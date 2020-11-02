@@ -25,6 +25,16 @@ CheckBoxButton::CheckBoxButton() :
 {
 }
 
+CheckBoxButton::CheckBoxButton(shared_ptr<Source<bool>> source) :
+	CheckBoxButton("Check Box Button", move(source))
+{
+}
+
+CheckBoxButton::CheckBoxButton(bool value) :
+	CheckBoxButton("Check Box Button", value)
+{
+}
+
 CheckBoxButton::CheckBoxButton(utf8 name) :
 	CheckBoxButton(move(name), false)
 {
@@ -86,6 +96,8 @@ void CheckBoxButton::HandleValueChanged(const optional<bool> &oldValue, const op
 		{
 			// Toggled
 			mStyleToggledSwitch.Set(0b10);
+
+			// TODO: Use "✓" instead of "X".
 			mLabel->SetValue("X");
 		}
 		else

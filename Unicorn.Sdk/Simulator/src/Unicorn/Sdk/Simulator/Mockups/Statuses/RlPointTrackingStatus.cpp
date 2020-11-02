@@ -6,6 +6,7 @@
 #include <Unicorn/Xr/Widgets/Features/Label.hpp>
 
 #include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
+#include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -24,17 +25,35 @@ using namespace Unicorn::Sdk::Simulator::Reference;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
 RlPointTrackingStatus::RlPointTrackingStatus(SimulatorViewer *viewer) :
-	StatusSection("RL Point Tracking Status", Black)
+	StatusSection("RL Point Tracking Status", Black),
+	mService(viewer->GetRlPointTrackingService())
 {
 	auto container = make_unique<LinearContainer>(DirectionSpec::Next);
 
 	{
 		auto label = make_unique<Label>("l", "Tracking QR Codes");
-		auto button = make_unique<CheckBoxButton>();
+
+		auto button =
+			make_unique<CheckBoxButton>
+			(
+				make_shared<PropertySource<bool>>
+				(
+					bind(&RlPointTrackingService::GetIsEnabled, mService.get()),
+					bind(&RlPointTrackingService::SetIsEnabled, mService.get(), _1),
+					[service { mService.get() }](auto &&handler)
+					{
+						return service->AddIsEnabledChangedHandler(std::move(handler));
+					}
+				)
+			);
 
 		container->AddWidget(move(label));
 		container->AddWidget(move(button));
 	}
 
 	SetInnerWidget(move(container));
+}
+
+RlPointTrackingStatus::~RlPointTrackingStatus()
+{
 }

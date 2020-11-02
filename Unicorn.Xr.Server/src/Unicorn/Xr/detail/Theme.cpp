@@ -88,6 +88,7 @@ namespace
 		font->addCodePointRange(make_pair(0x0000, 0x00FF));
 		font->addCodePointRange(make_pair(0x2100, 0x21FF));
 		font->addCodePointRange(make_pair(0x2300, 0x23FF));
+		font->addCodePointRange(make_pair(0x2700, 0x27FF));
 		//font->addCodePointRange(make_pair(0x1F5B0, 0x1F5B1));
 
 		font->load();

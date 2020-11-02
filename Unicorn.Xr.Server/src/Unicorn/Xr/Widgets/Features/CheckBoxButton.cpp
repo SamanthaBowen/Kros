@@ -96,9 +96,7 @@ void CheckBoxButton::HandleValueChanged(const optional<bool> &oldValue, const op
 		{
 			// Toggled
 			mStyleToggledSwitch.Set(0b10);
-
-			// TODO: Use "✓" instead of "X".
-			mLabel->SetValue("X");
+			mLabel->SetValue("✓");
 		}
 		else
 		{

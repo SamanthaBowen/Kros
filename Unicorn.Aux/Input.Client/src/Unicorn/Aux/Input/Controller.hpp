@@ -38,11 +38,6 @@ namespace Unicorn::Aux::Input
 				friend Controller;
 
 				public:
-					template <typename T>
-					ControllerBuilder &AddFieldUnchecked(const Path<void> &path, T field) &;
-					template <typename T>
-					ControllerBuilder &&AddFieldUnchecked(const Path<void> &path, T field) &&;
-
 					template <typename P, typename F>
 					ControllerBuilder &AddField(const Path<P> &path, F field) &;
 					template <typename P, typename F>
@@ -118,29 +113,13 @@ namespace Unicorn::Aux::Input
 		return Access<T>(Path<P>(path));
 	}
 
-	template <typename T>
-	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddFieldUnchecked(const Path<void> &path, T field) &
-	{
-		// TODO: Can this call AddFieldImpl(const Path<void> &, std::any field)?
-		mFields.emplace(path, field);
-		return *this;
-	}
-
-	template <typename T>
-	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddFieldUnchecked(const Path<void> &path, T field) &&
-	{
-		// TODO: Can this call AddFieldImpl(const Path<void> &, std::any field)?
-		mFields.emplace(path, field);
-		return std::move(*this);
-	}
-
 	template <typename P, typename F>
 	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddField
 	(
 		const Path<P> &path, F field
 	) &
 	{
-		// TODO: Can this call AddFieldUnchecked?
+		// TODO: Can this call AddFieldImpl?
 		mFields.emplace(path, Utils::implicit_cast<P>(field));
 		return *this;
 	}
@@ -151,7 +130,7 @@ namespace Unicorn::Aux::Input
 		const Path<P> &path, F field
 	) &&
 	{
-		// TODO: Can this call AddFieldUnchecked?
+		// TODO: Can this call AddFieldImpl?
 		mFields.emplace(path, Utils::implicit_cast<P>(field));
 		return std::move(*this);
 	}

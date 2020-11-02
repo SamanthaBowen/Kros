@@ -17,8 +17,13 @@ namespace Unicorn::Aux::Geolocation
 
 			const Ecef &mean() const;
 
-			// TODO: Document that this is also called the Covariance Matrix.
-			// TODO: Document that each element is in meters^2.
+			/*!
+				Get the covariance matrix.
+
+				Each element is in meters^2.
+
+				\return The covariance matrix.
+			*/
 			const boost::qvm::mat<double, 3, 3> &variance() const;
 		private:
 			Ecef mMean;

@@ -66,6 +66,7 @@ namespace Unicorn::Aux::Graphics::Colors
 		public:
 			static std::shared_ptr<const IccProfile> GetSrgbProfile();
 
+			// TODO: This should take a std::filesystem::path instead.
 			IccProfile(const Utils::Text::utf8 &filepath);
 			IccProfile(const Utils::array_view<std::byte> &data);
 			~IccProfile();

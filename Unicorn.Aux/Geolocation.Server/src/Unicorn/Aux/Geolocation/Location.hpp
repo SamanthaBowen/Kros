@@ -15,7 +15,7 @@ namespace Unicorn::Aux::Geolocation
 			using Angle = boost::units::quantity<boost::units::degree::plane_angle>;
 			using Length = boost::units::quantity<boost::units::si::length>;
 
-			// TODO: constexpr Location() = Meridian and Stuff. Though we don't want to contribute to the Null Island problem.
+			// TODO: constexpr Location() = Center of Earth or Null Island? Though we don't want to contribute to the Null Island problem.
 
 			explicit Location(const boost::qvm::vec<Length, 3> &ecef);
 			Location(const Ecef &ecef);

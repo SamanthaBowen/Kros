@@ -11,6 +11,7 @@
 
 namespace Unicorn::Aux::Geolocation
 {
+	// TODO: Rename to CompassOrientation?
 	class Orientation
 	{
 		public:
@@ -25,7 +26,8 @@ namespace Unicorn::Aux::Geolocation
 
 			const boost::qvm::quat<double> &GetQuaternion() const;
 
-			// TODO: Document forward=0°, right=90°, range=[0°, 360°)
+			// TODO: Document forward=0°, right=90°, range=[0°, 360°); forward or north?
+
 			Angle GetHeading() const;
 
 			Angle GetPitch() const;

@@ -76,14 +76,16 @@ IccProfile::IccProfile(const utf8 &filepath)
 {
 	mLcmsHandle = cmsOpenProfileFromFile(filepath.c_str(), "r");
 
-	// TODO: Throw exception if mLcmsHandle is null.
+	if (!mLcmsHandle)
+		throw runtime_error("Failed to open ICC Color Profile.");
 }
 
 IccProfile::IccProfile(const array_view<byte> &data)
 {
 	mLcmsHandle = cmsOpenProfileFromMem(data.data(), data.size());
 
-	// TODO: Throw exception if mLcmsHandle is null.
+	if (!mLcmsHandle)
+		throw runtime_error("Failed to open ICC Color Profile.");
 }
 
 IccProfile::IccProfile(void *lcmsHandle) :

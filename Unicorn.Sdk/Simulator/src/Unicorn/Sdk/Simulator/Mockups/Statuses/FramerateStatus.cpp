@@ -15,6 +15,7 @@ using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Sources;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
+using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
 
 using namespace Unicorn::Sdk::Simulator::Mockups;
@@ -24,24 +25,30 @@ using namespace Unicorn::Sdk::Simulator::Viewers;
 
 FramerateStatus::FramerateStatus(SimulatorViewer *viewer) :
 	StatusSection("Framerate Status", WebOrange),
-	mLabel(make_unique<Label>())
+	mGrid(make_unique<Grid2dContainer>())
 {
-	mLabel->SetSource
-	(
-		make_shared<FramePolledPropertySource<utf8>>
-		(
-			[viewer]() -> utf8
-			{
-				return
-					"    Current Framerate: " + std::to_string(viewer->GetCurrentFramerate()/si::hertz) + " fps" "\n"
-					"AR Possible Framerate: " + std::to_string(viewer->GetArPossibleFramerate()/si::hertz) + " fps" "\n"
-					"  AR Actual Framerate: " + std::to_string(viewer->GetArActualFramerate()/si::hertz) + " fps" "\n"
-					"           AR Latency: " + std::to_string(viewer->GetArLatency()/si::seconds) + " s";
-			},
-			nullptr
-		)
-	);
+	// TODO: Have Features that accept measurement sources like frequency.
 
-	mLabel->SetAlignment(Layout::Alignment::TextStartCenter);
-	SetInnerWidget(mLabel.get());
+	{
+		auto currentFramerateSource =
+			make_shared<FramePolledPropertySource<utf8>>([viewer]() { return std::to_string(viewer->GetCurrentFramerate()/si::hertz) + " fps"; });
+		auto arPossibleFramerateSource =
+			make_shared<FramePolledPropertySource<utf8>>([viewer]() { return std::to_string(viewer->GetArPossibleFramerate()/si::hertz) + " fps"; });
+		auto arActualFramerateSource =
+			make_shared<FramePolledPropertySource<utf8>>([viewer]() { return std::to_string(viewer->GetArActualFramerate()/si::hertz) + " fps"; });
+		auto arLatencySource =
+			make_shared<FramePolledPropertySource<utf8>>([viewer]() { return std::to_string(viewer->GetArLatency()/si::seconds) + " s"; });
+
+		// TODO: Have GridContainers use Styling::Gravity/GravitySpec instead of Layout::Alignment.
+		mGrid->AddWidget(make_unique<Label>("cfl", "Current Framerate: "), { 0, 0 }, Layout::Alignment::TextStartCenter);
+		mGrid->AddWidget(make_unique<Label>(move(currentFramerateSource)), { 1, 0 }, Layout::Alignment::TextEndCenter);
+		mGrid->AddWidget(make_unique<Label>("apl", "AR Possible Framerate: "), { 0, 1 }, Layout::Alignment::TextStartCenter);
+		mGrid->AddWidget(make_unique<Label>(move(arPossibleFramerateSource)), { 1, 1 }, Layout::Alignment::TextEndCenter);
+		mGrid->AddWidget(make_unique<Label>("aal", "AR Actual Framerate: "), { 0, 2 }, Layout::Alignment::TextStartCenter);
+		mGrid->AddWidget(make_unique<Label>(move(arActualFramerateSource)), { 1, 2 }, Layout::Alignment::TextEndCenter);
+		mGrid->AddWidget(make_unique<Label>("all", "AR Latency: "), { 0, 3 }, Layout::Alignment::TextStartCenter);
+		mGrid->AddWidget(make_unique<Label>(move(arLatencySource)), { 1, 3 }, Layout::Alignment::TextEndCenter);
+	}
+
+	SetInnerWidget(mGrid.get());
 }

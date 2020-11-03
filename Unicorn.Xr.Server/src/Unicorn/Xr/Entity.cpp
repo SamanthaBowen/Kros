@@ -649,7 +649,7 @@ bool Entity::GetPointingTargetable() const
 
 bool Entity::GetTouchTargetable() const
 {
-	return GetPointingTargetableImpl();
+	return GetTouchTargetableImpl();
 }
 
 bool Entity::GetGrabTargetable() const

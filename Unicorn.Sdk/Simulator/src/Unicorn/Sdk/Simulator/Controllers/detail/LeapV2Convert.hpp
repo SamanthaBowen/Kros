@@ -27,7 +27,7 @@ namespace Unicorn::Sdk::Simulator::Controllers::detail
 		double a[4][4];
 		leap.toArray4x4((double *)(a));
 
-		// TODO: Use mref?
+		// TODO: Use mref.
 		return
 			boost::qvm::mat<double, 4, 4>
 			{

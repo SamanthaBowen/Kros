@@ -52,7 +52,7 @@ ClockStatus::ClockStatus() :
 						timeofdayS << ":";
 						timeofdayS << setw(2) << lt.tm_sec;
 
- 						// TODO: DST
+ 						// TODO: DST, but only if ambiguous.
 						mTimeofdayLabel->SetValue(timeofdayS.str());
 
 						ostringstream dateS;

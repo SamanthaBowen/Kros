@@ -1,8 +1,10 @@
 #ifndef Unicorn_Sdk_Simulator_detail_OpencvConvert_hpp
 #define Unicorn_Sdk_Simulator_detail_OpencvConvert_hpp
 
-// TODO: Include Ogre Convert instead of Openvr convert.
-#include "Unicorn/Sdk/Simulator/Viewers/Openvr/Convert.hpp"
+#include <OgreMatrix4.h>
+#include <Unicorn/Xr/Pose.hpp>
+
+#include "BoostQvmConvert.hpp"
 
 namespace Unicorn::Sdk::Simulator::detail
 {

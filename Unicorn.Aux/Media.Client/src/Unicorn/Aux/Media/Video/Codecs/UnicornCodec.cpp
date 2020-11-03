@@ -52,7 +52,7 @@ poly_flyweight<Frame::Format> UnicornCodec::GetConvertedFormat(const poly_flywei
 		throw invalid_argument("Input frame format not supported by this codec.");
 }
 
-void UnicornCodec::ConvertImpl(Frame &&in, Frame &out)
+void UnicornCodec::Convert(Frame &&in, Frame &out)
 {
 	const auto imageCount = in.GetImages().size();
 

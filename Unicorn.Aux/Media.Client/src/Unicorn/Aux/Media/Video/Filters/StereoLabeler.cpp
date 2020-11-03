@@ -34,7 +34,7 @@ poly_flyweight<Frame::Format> StereoLabeler::GetConvertedFormat(const poly_flywe
 		throw invalid_argument("Input frame format not supported by this codec.");
 }
 
-void StereoLabeler::ConvertImpl(Frame &&in, Frame &out)
+void StereoLabeler::Convert(Frame &&in, Frame &out)
 {
 	const auto imageCount = in.GetImages().size();
 

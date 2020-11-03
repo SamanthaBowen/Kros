@@ -27,7 +27,7 @@ namespace Unicorn::Aux::Media::Video::Filters
 				const Utils::poly_flyweight<Frame::Format> &inputFormat
 			) const override final;
 		protected:
-			virtual void ConvertImpl(Frame &&in, Frame &out) override final;
+			virtual void Convert(Frame &&in, Frame &out) override final;
 		private:
 			StereoEncoding mEncoding;
 	};

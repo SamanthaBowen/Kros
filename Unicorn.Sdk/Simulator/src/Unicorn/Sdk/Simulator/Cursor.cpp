@@ -20,14 +20,7 @@ Cursor::Cursor() :
 	mCube(AddChildUnowned(make_unique<Cube>(vec<Length, 3>{ 0.01*m, 0.01*m, 0.01*m }))),
 	mLight(AddChildUnowned(make_unique<Light>()))
 {
-	/*
-		TODO: Configure Light
-		
-		mLight->setType(Ogre::Light::LT_POINT);
-		mLight->setAttenuation(8.0, 1.0, 0.0, 1.0);
-		mLight->setDiffuseColour(1.0, 1.0, 1.0);
-		mLight->setSpecularColour(1.0, 1.0, 1.0);
-	*/
+	// TODO: Configure Light
 }
 
 Cursor::Mode Cursor::GetMode() const

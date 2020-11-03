@@ -38,6 +38,8 @@ bool RlMarker::GetPointingTargetableImpl() const
 
 namespace
 {
+	// TODO: Move to Utils::Geometry::look_at_quat
+
 	std::optional<quat<double>> LookAt(vec<double, 3> fwd, vec<double, 3> near_up)
 	{
 		if (!(mag_sqr(fwd) > 0)) return std::nullopt;
@@ -107,8 +109,6 @@ void RlMarker::UpdatePose()
 		//const auto maximumDepth = GetIsBeingPointedAt() ? stationRadius : stationRadius + 0.5*m;
 		const auto maximumDepth = stationRadius;
 		pointDepth = min(pointDepth, maximumDepth);
-
-		// TODO: look_at_quat
 
 		quat<double> orientation = LookAt(pointDirection, vec<double, 3> { 0, 1, 0 }).value_or(identity_quat<double>());
 		/*

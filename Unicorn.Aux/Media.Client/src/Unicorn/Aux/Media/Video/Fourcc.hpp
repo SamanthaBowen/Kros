@@ -10,7 +10,6 @@ namespace Unicorn::Aux::Media::Video
 		if (name[4] != '\0')
 			throw std::invalid_argument("FourCC name must be a 4-codeunit string.");
 
-		// TODO: Are the result going to be wrong in big-endian mode?
 		return
 			(uint8_t(name[0]) << 0) |
 			(uint8_t(name[1]) << 8) |

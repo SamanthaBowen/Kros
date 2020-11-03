@@ -28,14 +28,14 @@ namespace Unicorn::Aux::Media::Video::Optics
 		mNumerator(numeratorCoefficients),
 		mDenominator(denominatorCoefficients)
 	{
-		// TODO: Omit trailing zero coefficients?
+		// TODO: Omit trailing zero coefficients? Or do we want to keep indication of how well calibrated this supposedly is?
 	}
 
 	inline LensRadialDistortion::LensRadialDistortion(std::vector<double> numeratorCoefficients, std::vector<double> denominatorCoefficients) :
 		mNumerator(std::move(numeratorCoefficients)),
 		mDenominator(std::move(denominatorCoefficients))
 	{
-		// TODO: Omit trailing zero coefficients?
+		// TODO: Omit trailing zero coefficients? Or do we want to keep indication of how well calibrated this supposedly is?
 	}
 
 	inline const std::vector<double> &LensRadialDistortion::GetNumeratorCoefficients() const

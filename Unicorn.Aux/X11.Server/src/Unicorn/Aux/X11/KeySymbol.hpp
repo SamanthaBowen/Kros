@@ -66,6 +66,8 @@ namespace Unicorn::Aux::X11
 
 			constexpr explicit KeySymbol(uint32_t value);
 
+			// TODO: Conversion to Aux.Input.Component/Aux.Input.Path.
+
 			constexpr explicit operator uint32_t() const;
 			constexpr explicit operator uint32_t &();
 

@@ -38,11 +38,6 @@ namespace Unicorn::Aux::Input
 				public:
 					// TODO: AddFields(ActionSet);
 
-					template <typename T>
-					InputMethodBuilder &AddFieldUnchecked(Action<void> path, T field) &;
-					template <typename T>
-					InputMethodBuilder &&AddFieldUnchecked(Action<void> path, T field) &&;
-
 					template <typename A, typename F>
 					InputMethodBuilder &AddField(Action<A> action, F field) &;
 					template <typename A, typename F>
@@ -91,29 +86,12 @@ namespace Unicorn::Aux::Input
 		//return T(Access(action));
 	}
 
-	template <typename T>
-	inline InputMethod::InputMethodBuilder &InputMethod::InputMethodBuilder::AddFieldUnchecked(Action<void> action, T field) &
-	{
-		// TODO: Can this call AddFieldImpl(Action<void>, std::any field)?
-		mFields.emplace(action, field);
-		return *this;
-	}
-
-	template <typename T>
-	inline InputMethod::InputMethodBuilder &&InputMethod::InputMethodBuilder::AddFieldUnchecked(Action<void> action, T field) &&
-	{
-		// TODO: Can this call AddFieldImpl(Action<void>, std::any field)?
-		mFields.emplace(action, field);
-		return std::move(*this);
-	}
-
 	template <typename A, typename F>
 	inline InputMethod::InputMethodBuilder &InputMethod::InputMethodBuilder::AddField
 	(
 		Action<A> action, F field
 	) &
 	{
-		// TODO: Can this call AddFieldUnchecked?
 		mFields.emplace(action, Utils::implicit_cast<A>(field));
 		return *this;
 	}
@@ -124,7 +102,6 @@ namespace Unicorn::Aux::Input
 		Action<A> action, F field
 	) &&
 	{
-		// TODO: Can this call AddFieldUnchecked?
 		mFields.emplace(action, Utils::implicit_cast<A>(field));
 		return std::move(*this);
 	}

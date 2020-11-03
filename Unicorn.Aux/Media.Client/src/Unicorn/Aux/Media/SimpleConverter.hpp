@@ -30,7 +30,7 @@ namespace Unicorn::Aux::Media
 			) const = 0;
 		protected:
 			virtual void HandleFormatChange(const Control::FormatChange &formatChange) {}
-			virtual void ConvertImpl(TInputMessage &&in, TOutputMessage &out) = 0; // TODO: Rename to just Convert?
+			virtual void Convert(TInputMessage &&in, TOutputMessage &out) = 0;
 		private:
 			std::atomic_bool mContinueStreaming;
 			std::thread mThread;
@@ -83,7 +83,7 @@ namespace Unicorn::Aux::Media
 
 			out.SetMediaTimestampInfo(inConvertable->GetMediaTimestampInfo());
 			out.SetTargetOutputTimestamp(inConvertable->GetTargetOutputTimestamp());
-			ConvertImpl(std::move(*inConvertable), out);
+			Convert(std::move(*inConvertable), out);
 
 			output.Write(std::move(out));
 		}

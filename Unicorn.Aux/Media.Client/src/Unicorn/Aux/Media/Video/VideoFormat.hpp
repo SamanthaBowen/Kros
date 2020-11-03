@@ -37,10 +37,7 @@ namespace Unicorn::Aux::Media::Video
 		if (element == Element::Video)
 			return *this;
 		else
-		{
-			// TODO: Return null?
 			return InitialStreamFormat();
-		}
 	}
 
 	inline Utils::poly_flyweight<StreamEncoding> VideoFormat::GetEncodingStreamImpl() const

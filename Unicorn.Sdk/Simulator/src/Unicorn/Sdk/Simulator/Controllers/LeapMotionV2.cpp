@@ -103,6 +103,7 @@ namespace
 		const auto centerPosition = ToXrPosition(leap.center());
 		// TODO: const auto length = FromLeapToXrLength(leap.length());
 		// TODO: leap.direction, leap.isValid, leap.width
+		// TODO: if !leap.isValid, then space relations should not exist.
 
 		const auto nextSitePosition = ToXrPosition(leap.nextJoint());
 

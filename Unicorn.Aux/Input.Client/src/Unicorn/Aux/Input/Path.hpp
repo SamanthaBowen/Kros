@@ -98,9 +98,16 @@ namespace Unicorn::Aux::Input
 		public:
 			using iterator = detail::PathIterator<T>;
 
-			// TODO: Implement this Constructor
-			//template <typename U>
-			//explicit Path(const Path<U> &other);
+			Path(const Path<T> &other) = default;
+			Path(Path<T> &&other) = default;
+
+			explicit Path(const Path<void> &other);
+
+			template <typename U>
+			explicit Path(const Path<U> &other);
+
+			template <typename U>
+			explicit Path(Path<U> &&other);
 
 			Path(Component<T> other);
 
@@ -208,6 +215,37 @@ namespace Unicorn::Aux::Input
 	inline Path<void>::Path(const Path<U> &other)
 	{
 		mSegments.insert(mSegments.begin(), other.begin(), other.end());
+	}
+
+	template <typename T>
+	inline Path<T>::Path(const Path<void> &other)
+	{
+		const auto otherBegin = other.begin();
+		const auto otherEnd = other.end();
+
+		if (otherBegin < otherEnd)
+		{
+			mSegmentsFirst = std::vector<Component<void>>(otherBegin, otherEnd - 1);
+			mSegmentLast = *(otherEnd - 1);
+		}
+		else
+			throw std::invalid_argument("Empty path can't be cast to a path to a specific type.");
+	}
+
+	template <typename T>
+	template <typename U>
+	inline Path<T>::Path(const Path<U> &other) :
+		mSegmentsFirst(other.mSegmentsFirst),
+		mSegmentLast(other.mSegmentLast)
+	{
+	}
+
+	template <typename T>
+	template <typename U>
+	inline Path<T>::Path(Path<U> &&other) :
+		mSegmentsFirst(std::move(other.mSegmentsFirst)),
+		mSegmentLast(std::move(other.mSegmentLast))
+	{
 	}
 
 	template <typename T>

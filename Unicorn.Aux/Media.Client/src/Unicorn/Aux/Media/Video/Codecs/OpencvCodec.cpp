@@ -56,7 +56,7 @@ poly_flyweight<Frame::Format> OpencvCodec::GetConvertedFormat(const poly_flyweig
 		throw invalid_argument("Input frame format not supported by this codec.");
 }
 
-void OpencvCodec::ConvertImpl(Frame &&in, Frame &out)
+void OpencvCodec::Convert(Frame &&in, Frame &out)
 {
 	const auto imageCount = in.GetImages().size();
 

@@ -110,7 +110,7 @@ poly_flyweight<Frame::Format> StereoCodec::GetConvertedFormat(const poly_flyweig
 		throw invalid_argument("Input frame format not supported by this codec.");
 }
 
-void StereoCodec::ConvertImpl(Frame &&in, Frame &out)
+void StereoCodec::Convert(Frame &&in, Frame &out)
 {
 	const auto &inputFormat = in.GetFormat().get();
 	const auto &outputFormat = out.GetFormat().get();

@@ -291,7 +291,7 @@ void OpticsCorrector::HandleFormatChange(const Control::FormatChange &formatChan
 		throw logic_error("Format not support.");
 }
 
-void OpticsCorrector::ConvertImpl(Frame &&in, Frame &out)
+void OpticsCorrector::Convert(Frame &&in, Frame &out)
 {
 	const auto &outputFormat = out.GetFormat().get();
 	const auto &outImageFormat = outputFormat.GetImageFormat();

@@ -3,9 +3,7 @@
 
 #include <Unicorn/Aux/Geolocation/Measurer.hpp>
 #include <Unicorn/Aux/Graphics/Colors/Color.hpp>
-
-#include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
+#include <Unicorn/Xr/Widgets/Containers/Grid2dContainer.hpp>
 
 #include "StatusSection.hpp"
 
@@ -18,9 +16,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Statuses
 			GeolocationStatus(std::shared_ptr<Aux::Geolocation::Measurer> geolocationMeasurer);
 		private:
 			std::shared_ptr<Aux::Geolocation::Measurer> mGeolocationMeasurer;
-
-			// TODO: Use table instead.
-			std::unique_ptr<Xr::Widgets::Features::Label> mLabel;
+			std::unique_ptr<Xr::Widgets::Containers::Grid2dContainer> mGrid;
 	};
 }
 

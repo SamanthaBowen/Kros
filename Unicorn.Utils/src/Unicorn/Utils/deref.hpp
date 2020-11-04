@@ -12,25 +12,11 @@ namespace Unicorn::Utils
 		template <typename T, typename Enabled = void>
 		struct dereferencer
 		{
-			static constexpr inline T &deref(T &ref)
-			{
-				return ref;
-			}
+			static constexpr inline T &deref(T &ref)	{ return ref; }
+			static constexpr inline T &&deref(T &&ref)	{ return std::forward<T>(ref); }
 
-			static constexpr inline T &&deref(T &&ref)
-			{
-				return std::forward<T>(ref);
-			}
-
-			static constexpr inline bool is_notnull(T &ref)
-			{
-				return true;
-			}
-
-			static constexpr inline bool is_notnull(T &&ref)
-			{
-				return true;
-			}
+			static constexpr inline bool is_notnull(T &ref)		{ return true; }
+			static constexpr inline bool is_notnull(T &&ref)	{ return true; }
 		};
 
 		template <typename T>
@@ -143,7 +129,7 @@ namespace Unicorn::Utils
 	}
 
 	template <typename T>
-	constexpr inline auto &deref(T &&obj)
+	constexpr inline auto &&deref(T &&obj)
 	{
 		return detail::dereferencer<T>::deref(std::forward<T>(obj));
 	}
@@ -155,7 +141,7 @@ namespace Unicorn::Utils
 	}
 
 	template <typename T, typename U>
-	constexpr inline U &try_deref(T &&ref, U &fallback)
+	constexpr inline U &&try_deref(T &&ref, U &&fallback)
 	{
 		return is_notnull(ref) ? U(deref(ref)) : fallback;
 	}

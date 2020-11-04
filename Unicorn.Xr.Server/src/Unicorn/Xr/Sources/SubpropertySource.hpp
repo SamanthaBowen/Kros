@@ -146,40 +146,15 @@ namespace Unicorn::Xr::Sources
 				TSet &&set,
 				TAddValueChangedHandler &&addValueChangedHandler,
 				TIsObjectValid &&isObjectValid
-			) :
-				mObjectSource(std::move(objectSource)),
-				mCanGet(isObjectValid),
-				mCanSet(isObjectValid),
-				mGet(MakeGetter(std::forward<TGet>(get))),
-				mSet(MakeSetter(std::forward<TSet>(set))),
-				mAddValueChangedHandler(MakeValueChangedHandlerAdder(std::forward<TAddValueChangedHandler>(addValueChangedHandler)))
-			{
-				if (mAddValueChangedHandler)
-				{
-					ConnectMemberValueChanged(mObjectSource->TryGetValue());
+			);
 
-					mObjectValueChangedConnection =
-						mObjectSource->AddValueChangedHandler
-						(
-							[this](const std::optional<Object> &o, const std::optional<Object> &n)
-							{
-								ConnectMemberValueChanged(n);
-								mValueChanged(TryGetValueImpl(o), TryGetValueImpl(n));
-							}
-						);
-				}
-				else
-				{
-					mObjectValueChangedConnection =
-						mObjectSource->AddValueChangedHandler
-						(
-							[this](const std::optional<Object> &o, const std::optional<Object> &n)
-							{
-								mValueChanged(TryGetValueImpl(o), TryGetValueImpl(n));
-							}
-						);
-				}
-			}
+			template <typename TGet, typename TSet>
+			SubpropertySource
+			(
+				std::shared_ptr<Source<Object>> objectSource,
+				TGet &&get,
+				TSet &&set
+			);
 
 			virtual ~SubpropertySource() override = default;
 
@@ -448,6 +423,69 @@ namespace Unicorn::Xr::Sources
 				addValueChangedHandler,
 				isValid
 			);
+	}
+
+	template <typename Object, typename Member>
+	template <typename TGet, typename TSet, typename TAddValueChangedHandler, typename TIsObjectValid>
+	inline SubpropertySource<Object, Member>::SubpropertySource
+	(
+		std::shared_ptr<Source<Object>> objectSource,
+		TGet &&get,
+		TSet &&set,
+		TAddValueChangedHandler &&addValueChangedHandler,
+		TIsObjectValid &&isObjectValid
+	) :
+		mObjectSource(std::move(objectSource)),
+		mCanGet(isObjectValid),
+		mCanSet(isObjectValid),
+		mGet(SubpropertySource<Object, Member>::MakeGetter(std::forward<TGet>(get))),
+		mSet(SubpropertySource<Object, Member>::MakeSetter(std::forward<TSet>(set))),
+		mAddValueChangedHandler(MakeValueChangedHandlerAdder(std::forward<TAddValueChangedHandler>(addValueChangedHandler)))
+	{
+		if (mAddValueChangedHandler)
+		{
+			ConnectMemberValueChanged(mObjectSource->TryGetValue());
+
+			mObjectValueChangedConnection =
+				mObjectSource->AddValueChangedHandler
+				(
+					[this](const std::optional<Object> &o, const std::optional<Object> &n)
+					{
+						ConnectMemberValueChanged(n);
+						mValueChanged(TryGetValueImpl(o), TryGetValueImpl(n));
+					}
+				);
+		}
+		else
+		{
+			mObjectValueChangedConnection =
+				mObjectSource->AddValueChangedHandler
+				(
+					[this](const std::optional<Object> &o, const std::optional<Object> &n)
+					{
+						mValueChanged(TryGetValueImpl(o), TryGetValueImpl(n));
+					}
+				);
+		}
+	}
+
+	template <typename Object, typename Member>
+	template <typename TGet, typename TSet>
+	inline SubpropertySource<Object, Member>::SubpropertySource
+	(
+		std::shared_ptr<Source<Object>> objectSource,
+		TGet &&get,
+		TSet &&set
+	) :
+		SubpropertySource
+		(
+			std::move(objectSource),
+			std::forward<TGet>(get),
+			std::forward<TSet>(set),
+			nullptr,
+			[](auto &&obj) { return Utils::is_notnull(obj); }
+		)
+	{
 	}
 }
 

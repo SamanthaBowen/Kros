@@ -2,9 +2,7 @@
 #define Unicorn_Sdk_Simulator_Mockups_Statuses_FramerateStatus_hpp
 
 #include <Unicorn/Aux/Graphics/Colors/Color.hpp>
-
 #include <Unicorn/Xr/Widgets/Containers/Grid2dContainer.hpp>
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
 
 #include "StatusSection.hpp"
 

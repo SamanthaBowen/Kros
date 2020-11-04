@@ -108,7 +108,7 @@ ClockStatus::ClockStatus() :
 						}
 
 						dateS << " ";
-						dateS << lt.tm_year;
+						dateS << lt.tm_year + 1900;
 
 						mDateLabel->SetValue(dateS.str());
 					}

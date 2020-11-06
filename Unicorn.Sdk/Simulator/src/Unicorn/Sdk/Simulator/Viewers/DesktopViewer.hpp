@@ -26,9 +26,6 @@
 #include "SimulatorViewer.hpp"
 #include "ArCameraSet.hpp"
 
-// TODO: Move to Xr::Compositor.
-#include <OgreRectangle2D.h>
-
 namespace Ogre
 {
 	class Camera;

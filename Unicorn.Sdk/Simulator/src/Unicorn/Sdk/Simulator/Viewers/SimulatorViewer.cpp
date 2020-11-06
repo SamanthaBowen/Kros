@@ -217,9 +217,7 @@ void SimulatorViewer::SetVrFullspaceActivity(Mockups::VrActivity *vrActivity)
 
 		mVrActivityWindowStubContainer->SetPose(zeroLength, zeroLength, -GetStationOrbit()->GetRadius());
 		mVrActivityWindowStub = make_unique<VrActivityWindowStubWindow>(vrActivity->GetWindow());
-
-		// TODO: use AddWidgetUnowned(mVrActivityWindowStub) instead
-		mVrActivityWindowStubContainer->AddWidget(mVrActivityWindowStub.get());
+		mVrActivityWindowStubContainer->AddWidgetUnowned(mVrActivityWindowStub);
 
 		mVrLayerSlot->SetInnerLayer(vrActivity->GetLayer());
 	}

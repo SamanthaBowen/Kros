@@ -50,8 +50,11 @@ namespace Unicorn::Xr
 			const Pose &GetPose() const;
 			const Utils::Geometry::Fov &GetFov() const;
 			boost::units::quantity<boost::units::si::length> GetApproximateDepth() const;
+
+			// TODO: Replace these with Aux::Media::Video::ImageFormat which includes Colorspace/ICC Profile.
 			boost::qvm::vec<size_t, 2> GetResolution() const;
 			Aux::Media::Video::PixelImageEncoding GetEncoding() const;
+
 			std::shared_ptr<Ogre::GL3PlusTexture> GetTexture() const;
 		private:
 			struct Impl;

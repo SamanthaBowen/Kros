@@ -43,13 +43,6 @@
 #include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
 #include "Unicorn/Sdk/Simulator/Viewers/detail/HandGestureController.hpp"
 
-// TODO: Move to Unicorn::Xr::Compositor.
-#include <OgreTechnique.h>
-#include <OgreTextureManager.h>
-#include <OgreMaterialManager.h>
-#include <Unicorn/Xr/detail/OgreMediaConvert.hpp>
-using namespace Unicorn::Xr::detail;
-
 using namespace std;
 using namespace std::placeholders;
 

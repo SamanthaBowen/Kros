@@ -48,7 +48,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		private:
 			struct Impl;
 
-			// TODO: Switch to using OpenXR's projection layers for AR.
+			// TODO: Remove old ArCameraSet-related code.
 			std::unique_ptr<ArCameraSet> mArCameraSet;
 
 			std::unique_ptr<Controllers::RemoteSkeletonController> mSkeletonController;
@@ -57,6 +57,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			boost::signals2::scoped_connection mHandRightPalmMovedConnection;
 
 			std::unique_ptr<Impl> mImpl;
+			// TODO: Use OpenXR's projection layers instead of Compositor.
 			std::unique_ptr<Xr::Compositor> mCompositor;
 
 			std::unique_ptr<Xr::SpatialAnchor> mStationOrbitAnchor;

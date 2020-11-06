@@ -35,6 +35,9 @@ namespace Unicorn::Xr::Widgets::Containers
 			void AddWidget(std::unique_ptr<Widget> widget);
 			void AddWidget(std::unique_ptr<Widget> widget, SizeMode sizeMode);
 
+			template <typename W, typename... Args>
+			void AddWidgetUnowned(const std::unique_ptr<W> &widget, Args &&... args);
+
 			virtual void RemoveWidget(Widget *widget) override;
 
 			SizeMode GetWidgetSizeMode(Widget *widget) const;
@@ -101,6 +104,12 @@ namespace Unicorn::Xr::Widgets::Containers
 	{
 		// TODO: Use AddEntity(unique_ptr).
 		AddWidget(std::shared_ptr<Widget>(move(widget)), sizeMode);
+	}
+
+	template <typename W, typename... Args>
+	inline void FilledContainer::AddWidgetUnowned(const std::unique_ptr<W> &widget, Args &&... args)
+	{
+		AddWidget(widget.get(), std::forward<Args>(args)...);
 	}
 }
 

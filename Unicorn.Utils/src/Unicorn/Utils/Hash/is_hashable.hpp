@@ -6,6 +6,11 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief A type trait to determine if objects of type T can be hashed by std::hash.
+
+		\tparam T The type of the hashed object.
+	*/
 	template <typename T, typename Enable = void>
 	struct is_std_hashable :
 		public std::false_type
@@ -18,6 +23,11 @@ namespace Unicorn::Utils
 	{
 	};
 
+	/*!
+		\brief A type trait to determine if objects of type T can be hashed by a Boost-style argument-dependent lookup hash_value function.
+
+		\tparam T The type of the hashed object.
+	*/
 	template <typename T, typename Enable = void>
 	struct is_boost_hashable :
 		public std::false_type

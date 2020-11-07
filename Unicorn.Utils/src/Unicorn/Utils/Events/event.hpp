@@ -8,11 +8,7 @@
 
 #include <boost/thread/shared_mutex.hpp>
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Events
+namespace Unicorn::Utils::Events
 {
 	class subscription;
 
@@ -103,8 +99,6 @@ namespace Events
 			boost::shared_mutex mMutex;
 			std::unordered_map<subscription *, std::function<void(TArgs...)>> mSubscribers;
 	};
-}
-}
 }
 
 #endif

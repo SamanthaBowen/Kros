@@ -41,10 +41,16 @@ namespace Unicorn::Utils
 		};
 	}
 
+	/*!
+		\brief A type modifier for function results that are either returned by-reference or by-value depending on what's optimal.
+	*/
 	template <typename T>
 	using fast_var_return_t =
 		typename detail::fast_var_return<T>::type;
 
+	/*!
+		\brief A type modifier for arguments that are either passed by-reference or by-value depending on what's optimal.
+	*/
 	template <typename T>
 	using fast_const_arg_t =
 		typename detail::fast_const_arg<T>::type;

@@ -9,6 +9,9 @@ namespace Unicorn::Utils::Threadsafe
 	// TODO: Fix: If lock is called by a thread that already owns the mutex in any mode (shared or exclusive), the behavior is undefined.
 	// TODO: Implement remaining functions.
 
+	/*!
+		\brief Similar to std::unordered_map, but with added thread-safety.
+	*/
 	template <typename Key, typename T, typename Hash = std::hash<Key>, typename KeyEqual = std::equal_to<Key>>
 	class threadsafe_unordered_map
 	{

@@ -49,6 +49,12 @@ namespace Unicorn::Utils
 			bool operator>=(const Id &rhs) const;
 
 			size_t hash_code() const;
+
+			/*!
+				\brief Convert to string.
+
+				\returns A string of the format `"{`UUID`, "`Reverse Domain Name`"}"`.
+			*/
 			Text::utf8 to_string() const;
 	};
 

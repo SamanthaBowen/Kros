@@ -33,10 +33,28 @@ namespace Unicorn::Utils
 			runtime_enum(const runtime_enum &other) = delete;
 			runtime_enum(runtime_enum &&other) = delete;
 
+			/*!
+				\brief Construct a runtype enum with the named values in values.
+			*/
 			explicit runtime_enum(std::initializer_list<std::pair<std::string_view, T>> values);
+
+			/*!
+				\brief Construct a runtype enum with the named values in values.
+			*/
 			explicit runtime_enum(const std::vector<std::pair<std::string, T>> &values);
 
+			/*!
+				\brief Get the enum value based on the value name.
+
+				\returns A runtime_enum_value with the name name.
+			*/
 			value_type operator[](std::string_view name) const;
+
+			/*!
+				\brief Cast value to the enum value of this enum.
+
+				\returns A runtime_enum_value with the underlying value value.
+			*/
 			value_type operator()(underlying_type value) const;
 		private:
 			struct value_impl;
@@ -46,7 +64,7 @@ namespace Unicorn::Utils
 	};
 
 	/*!
-		\brief Represents a possible value of an enum type created at runtime.
+		\brief Represents a value of a runtime_enum.
 
 		\tparam T The underlying value type (similar to how a real enum has an underlying value type).
 	*/
@@ -59,13 +77,40 @@ namespace Unicorn::Utils
 			using underlying_type = T;
 			using enum_type = runtime_enum<T>;
 
+			/*!
+				\brief Compare for equality.
+
+				\returns Whether this and rhs are of the same runtime_enum and the same underlying value.
+			*/
 			bool operator ==(const runtime_enum_value<T> &rhs) const;
+
+			/*!
+				\brief Compare for inequality.
+
+				\returns Whether this and rhs are of different runtime_enum or different underlying value.
+			*/
 			bool operator !=(const runtime_enum_value<T> &rhs) const;
 
+			/*!
+				\brief Cast to the underlying type.
+
+				Same as get_value.
+			*/
 			explicit operator underlying_type() const;
 
+			/*!
+				\brief Gets the runtime_enum this belongs to.
+			*/
 			const enum_type &get_enum() const;
+
+			/*!
+				\brief Gets the name of this named value within the enum.
+			*/
 			const std::string &get_name() const;
+
+			/*!
+				\brief Gets the underlying value of this named value within the enum.
+			*/
 			underlying_type get_value() const;
 		private:
 			const typename enum_type::value_impl *mImpl;

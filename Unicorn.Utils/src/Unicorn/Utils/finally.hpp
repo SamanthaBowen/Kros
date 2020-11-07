@@ -5,21 +5,51 @@ namespace Unicorn::Utils
 {
 	// Thanks Chris!
 
+	/*!
+		\brief A class for objects that invokes a function when the object is destructed.
+
+		This class is useful for running cleanup code when execution leaves a certain scope,
+		regardless of whether it was mostly skipped by a return or a thrown exception.
+
+		This is similar to C#'s finally feature.
+
+		\tparam F The function type.
+	*/
 	template <typename F>
 	class finally
 	{
 
 		public:
+			/*!
+				\brief Construct
+
+				\param destruct The function to call when this is destructed.
+			*/
 			finally(F destruct);
 
 			finally(const finally &) = delete;
+
+			/*!
+				\brief Move Construct
+
+				This will cancel other so that it will not run its destruction function when destructed.
+			*/
 			finally(finally &&other);
 
 			~finally() noexcept(noexcept(std::declval<F>()()));
 
 			finally &operator =(const finally &) = delete;
+
+			/*!
+				\brief Move Assign
+
+				This will cancel other so that it will not run its destruction function when destructed.
+			*/
 			finally &operator =(finally &&other);
 
+			/*!
+				\brief Deactivate this so that it will not run its destruction function when destructed.
+			*/
 			void cancel();
 		private:
 			F mDestruct;

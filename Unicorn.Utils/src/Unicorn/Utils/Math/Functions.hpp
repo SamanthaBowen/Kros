@@ -14,6 +14,11 @@ namespace Unicorn::Utils::Math
 		return (val > 0) - (val < 0);
 	}
 
+	/*!
+		\brief Calculate the square of a value.
+
+		\return val multiplied by itself.
+	*/
 	template <typename T>
 	constexpr auto square(const T &val)
 	{

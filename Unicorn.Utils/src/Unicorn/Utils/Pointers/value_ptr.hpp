@@ -17,13 +17,26 @@ namespace Unicorn::Utils
 	class value_ptr
 	{
 		public:
+			/*!
+				\brief Construct an empty value_ptr.
+			*/
 			value_ptr();
+
+			/*!
+				\brief Construct an empty value_ptr.
+			*/
 			value_ptr(std::nullptr_t other);
+
 			value_ptr(const T &other);
 			value_ptr(T &&other);
 			value_ptr(const value_ptr<T> &other);
 			value_ptr(value_ptr<T> &&other);
 
+			/*!
+				\brief Gets whether this pointer is value.
+
+				\returns If this pointer is empty.
+			*/
 			explicit operator bool() const noexcept;
 
 			value_ptr &operator =(std::nullptr_t rhs);
@@ -32,9 +45,32 @@ namespace Unicorn::Utils
 			value_ptr &operator =(const value_ptr<T> &rhs);
 			value_ptr &operator =(value_ptr<T> &&rhs);
 
+			/*!
+				\brief Compares this and rhs for equality.
+
+				\returns Whether the value held by this is equal to rhs.
+			*/
 			bool operator==(const T &rhs) const;
+
+			/*!
+				\brief Compares this and rhs for inequality.
+
+				\returns Whether this is empty or the value held by this is not equal to rhs.
+			*/
 			bool operator!=(const T &rhs) const;
+
+			/*!
+				\brief Compares the values of this and rhs for equality
+
+				\returns Whether the values held by this and rhs are equal or both this and rhs are empty.
+			*/
 			bool operator==(const value_ptr<T> &rhs) const;
+
+			/*!
+				\brief Compares the values of this and rhs for inequality
+
+				\returns Whether the values held by this and rhs are inequal.
+			*/
 			bool operator!=(const value_ptr<T> &rhs) const;
 
 			const T &operator *() const&;
@@ -43,6 +79,9 @@ namespace Unicorn::Utils
 			const T *operator ->() const;
 			T *operator ->();
 
+			/*!
+				\brief Get the hash code of the value.
+			*/
 			size_t hash_code() const;
 		private:
 			std::unique_ptr<T> mPtr;

@@ -14,6 +14,11 @@ namespace Unicorn::Utils
 		class opaque_const_collection_impl;
 	}
 
+	/*!
+		\brief A read-only view of a collection of unspecified type.
+
+		\tparam T The element type.
+	*/
 	template <typename T>
 	class opaque_const_collection
 	{
@@ -43,7 +48,7 @@ namespace Unicorn::Utils
 
 			using const_iterator = iterator;
 
-			// TODO: Accept pointers and smart pointers too?
+			// TODO: Accept pointers and smart pointers too? Maybe we can use deref.
 			template <typename Impl>
 			opaque_const_collection(Impl &&impl);
 

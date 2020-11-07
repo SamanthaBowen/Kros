@@ -37,7 +37,7 @@ namespace Unicorn::Utils
 	}
 
 	/*!
-		\brief An alternative to unique_ptr that has shared_ptr-like features.
+		\brief Similar to std::unique_ptr, but has shared_ptr-like features such as a type erased destructor.
 
 		\tparam T The element type.
 	*/

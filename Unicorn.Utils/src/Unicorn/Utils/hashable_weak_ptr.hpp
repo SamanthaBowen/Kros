@@ -20,6 +20,9 @@ namespace Unicorn::Utils
 			bool operator==(const hashable_weak_ptr &rhs) const;
 			size_t hash_code() const;
 
+			/*!
+				\brief Try to get pointer using weak_ptr<T>::lock.
+			*/
 			std::shared_ptr<T> lock() const noexcept;
 		private:
 			std::weak_ptr<T> mWeak;

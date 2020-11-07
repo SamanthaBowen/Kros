@@ -23,6 +23,9 @@ namespace Unicorn::Utils::ObservableContainers
 		};
 	}
 
+	/*!
+		\brief A base class of observable versions of associative containers like set and unordered_set.
+	*/
 	template <typename Container>
 	class observable_associative_container :
 		public detail::const_reverse_iterator_provider<Container>
@@ -84,6 +87,11 @@ namespace Unicorn::Utils::ObservableContainers
 			template <typename K>
 			const_iterator upper_bound(const K &key);
 
+			/*!
+				\brief Add a handler to handle the changed event.
+
+				\param handler A handler with the same signiture as changed_handler.
+			*/
 			template <typename F>
 			boost::signals2::connection connect_changed(F &&handler);
 		protected:

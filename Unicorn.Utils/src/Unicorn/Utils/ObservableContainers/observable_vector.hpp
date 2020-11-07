@@ -7,6 +7,9 @@
 
 namespace Unicorn::Utils::ObservableContainers
 {
+	/*!
+		\brief Similar to std::vector, but has a changed event that can be handled.
+	*/
 	template <typename T, typename Allocator = std::allocator<T>>
 	class observable_vector :
 		public observable_sequence_container<std::vector<T, Allocator>>

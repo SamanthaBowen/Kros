@@ -7,11 +7,33 @@ namespace Unicorn::Utils::Math
 {
 	// TODO: Could make a cool type that only casts as needed (e.g. double x = pi * 2.0f does not lose precision of pi).
 
+	/*!
+		\brief The mathematical constant π, the ratio of a circle's circumference to its diameter.
+
+		This is also the angle of half a rotation.
+	*/
 	constexpr double pi = boost::math::constants::pi<double>();
 
-	// TODO: Document that tau is an alternative to pi. tau = 2pi.
+	/*!
+		\brief The mathematical constant τ, the ratio of a circle's circumference to its radius, as an alternative to π.
+
+		This is the same as 2π.
+		This is also the angle for a full rotation.
+	*/
 	constexpr double tau = boost::math::constants::two_pi<double>();
+
+	/*!
+		\brief τ/2 or tau/2
+
+		This is the same as π.
+	*/
 	constexpr double half_tau = boost::math::constants::pi<double>();
+
+	/*!
+		\brief τ/4 or tau/4
+
+		This is the same as π/2.
+	*/
 	constexpr double quarter_tau = boost::math::constants::half_pi<double>();
 }
 

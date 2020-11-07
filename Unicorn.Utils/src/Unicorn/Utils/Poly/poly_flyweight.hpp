@@ -8,8 +8,12 @@
 
 namespace Unicorn::Utils
 {
+	// TODO: clone should not be required?
 	/*!
 		\brief A flyweight for objects of polymorphic types.
+
+		T must be equality comparable and have a hash_code member function.
+		Since this internally uses poly_any, T must also have a clone member functions.
 
 		\tparam T The base type of objects to be represented.
 	*/

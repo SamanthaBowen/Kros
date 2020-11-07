@@ -6,6 +6,12 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief A smart pointer type that holds an internal pointer and a concurrency lock.
+
+		\tparam Pointer The type of the internal pointer
+		\tparam Lock The type of the concurrency lock.
+	*/
 	template <typename Pointer, typename Lock>
 	class basic_locked_ptr
 	{
@@ -37,6 +43,11 @@ namespace Unicorn::Utils
 			Lock &&release_lock() &&;
 	};
 
+	/*!
+		\brief A smart pointer type that holds an internal raw pointer and a unique_lock on a recursive_mutex.
+
+		\tparam T The element type of the pointer.
+	*/
 	template <typename T, typename Lock=std::unique_lock<std::recursive_mutex>>
 	class locked_ptr :
 		public basic_locked_ptr<T*, Lock>

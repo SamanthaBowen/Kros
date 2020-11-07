@@ -39,6 +39,9 @@ namespace Unicorn::Utils
 		);
 	}
 	
+	/*!
+		\brief Represents a slice of an array created using a slice.
+	*/
 	template <typename T>
 	class sliced_array_proxy
 	{

@@ -7,6 +7,9 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief An exception type thrown when a bad cast with poly_any occurs.
+	*/
 	class bad_poly_any_cast :
 		public std::bad_cast
 	{

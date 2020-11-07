@@ -3,11 +3,7 @@
 
 #include "event.hpp"
 
-namespace Unicorn
-{
-namespace Utils
-{
-namespace Events
+namespace Unicorn::Utils::Events
 {
 	template <typename F>
 	class provider;
@@ -24,8 +20,6 @@ namespace Events
 				return event<TReturn(TArgs...)>::invoke(args...);
 			}
 	};
-}
-}
 }
 
 #endif

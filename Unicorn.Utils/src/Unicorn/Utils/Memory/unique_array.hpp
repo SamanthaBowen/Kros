@@ -20,9 +20,15 @@ namespace Unicorn::Utils
 			constexpr unique_array(std::nullptr_t ptr);
 			constexpr unique_array(unique_array<T> &&other);
 
+			/*!
+				\brief Construct or implicitly cast from a unique_ptr to an array of known size.
+			*/
 			template <size_t Size>
 			constexpr unique_array(std::unique_ptr<T[Size]> &&ptr);
 
+			/*!
+				\brief Construct or implicitly cast from a pointer to an array of known size.
+			*/
 			template <size_t Size>
 			explicit unique_array(T (*ptr)[Size]);
 

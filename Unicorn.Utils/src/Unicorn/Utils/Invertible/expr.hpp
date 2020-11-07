@@ -6,6 +6,13 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief An expression that can be modified, which indirectly modifies the wrapped reference.
+
+		This holds a reference and an invertible operation. This allows assigning values to an expression.
+
+		For example, the code `expr(x) + 5 = 15` will set `x` to `10`.
+	*/
 	template <typename T, typename Operator = identity>
 	struct expr
 	{
@@ -14,17 +21,26 @@ namespace Unicorn::Utils
 
 		using result_type = decltype(op(reference));
 
+		/*!
+			\brief Construct an expression of the form `op(reference)`.
+		*/
 		inline constexpr expr(T &reference, const Operator &op = Operator()) :
 			reference(reference),
 			op(op)
 		{
 		}
 
+		/*!
+			\brief Implicit cast to the result type, which evaluates the result of the expression.
+		*/
 		inline constexpr operator result_type() const
 		{
 			return op(reference);
 		}
 
+		/*!
+			\brief Modify the referred value such that this expression equals rhs.
+		*/
 		template <typename R>
 		inline constexpr expr &operator =(R &&rhs)
 		{
@@ -64,6 +80,9 @@ namespace Unicorn::Utils
 	template <typename T>
 	expr(T &reference) -> expr<T, identity>;
 
+	/*!
+		\brief Produce expression from adding an expression and a constant.
+	*/
 	template <typename T, typename Op, typename R>
 	inline constexpr auto operator +(const expr<T, Op> &e, R &&rhs)
 	{
@@ -75,6 +94,9 @@ namespace Unicorn::Utils
 			);
 	}
 
+	/*!
+		\brief Produce expression from adding a constant and an expression.
+	*/
 	template <typename T, typename Op, typename L>
 	inline constexpr auto operator +(L &&lhs, const expr<T, Op> &e)
 	{
@@ -86,6 +108,9 @@ namespace Unicorn::Utils
 			);
 	}
 
+	/*!
+		\brief Produce expression from subtracting a constant from an expression.
+	*/
 	template <typename T, typename Op, typename R>
 	inline constexpr auto operator -(const expr<T, Op> &e, R &&rhs)
 	{
@@ -97,6 +122,9 @@ namespace Unicorn::Utils
 			);
 	}
 
+	/*!
+		\brief Produce expression from subtracting an expression from a constant.
+	*/
 	template <typename T, typename Op, typename L>
 	inline constexpr auto operator -(L &&lhs, const expr<T, Op> &e)
 	{
@@ -108,6 +136,9 @@ namespace Unicorn::Utils
 			);
 	}
 
+	/*!
+		\brief Produce expression from negating an expression.
+	*/
 	template <typename T, typename Op>
 	inline constexpr auto operator -(const expr<T, Op> &e)
 	{
@@ -119,6 +150,9 @@ namespace Unicorn::Utils
 			);
 	}
 
+	/*!
+		\brief Produce expression from multiplying an expression and a constant.
+	*/
 	template <typename T, typename Op, typename R>
 	inline constexpr auto operator *(const expr<T, Op> &e, R &&rhs)
 	{
@@ -130,6 +164,9 @@ namespace Unicorn::Utils
 			);
 	}
 
+	/*!
+		\brief Produce expression from multiplying a constant and an expression.
+	*/
 	template <typename T, typename Op, typename L>
 	inline constexpr auto operator *(L &&lhs, const expr<T, Op> &e)
 	{
@@ -141,6 +178,9 @@ namespace Unicorn::Utils
 			);
 	}
 
+	/*!
+		\brief Produce expression from dividing an expression by a constant.
+	*/
 	template <typename T, typename Op, typename R>
 	inline constexpr auto operator /(const expr<T, Op> &e, R &&rhs)
 	{

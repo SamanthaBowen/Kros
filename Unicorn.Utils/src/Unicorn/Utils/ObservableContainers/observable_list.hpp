@@ -7,6 +7,9 @@
 
 namespace Unicorn::Utils::ObservableContainers
 {
+	/*!
+		\brief Similar to std::list, but has a changed event that can be handled.
+	*/
 	template <typename T, typename Allocator = std::allocator<T>>
 	class observable_list :
 		public observable_sequence_container<std::list<T, Allocator>>

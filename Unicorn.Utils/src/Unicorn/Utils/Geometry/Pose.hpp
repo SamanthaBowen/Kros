@@ -27,14 +27,19 @@ namespace Unicorn::Utils::Geometry
 {
 	/*!
 		\brief Represents a position and orientation.
+
+		This uses the right-hand convention where positive X is rightwards, positive Y is upwards, and positive Z is backwards.
 	*/
 	struct Pose
 	{
 		using Length = boost::units::quantity<boost::units::si::length>;
 
-		boost::qvm::vec<Length, 3> Position;
-		boost::qvm::quat<double> Orientation;
+		boost::qvm::vec<Length, 3> Position;	//!< The point in the parent space.
+		boost::qvm::quat<double> Orientation;	//!< The orientation in the parent space.
 
+		/*!
+			\brief Construct a pose at the center of the parent space with no rotation in the parent space
+		*/
 		Pose() :
 			Pose(boost::qvm::zero_vec<Length, 3>(), boost::qvm::identity_quat<double>())
 		{
@@ -46,17 +51,26 @@ namespace Unicorn::Utils::Geometry
 		{
 		}
 
+		/*!
+			\brief Construct a pose with the given position and with no rotation in the parent space.
+		*/
 		explicit Pose(boost::qvm::vec<Length, 3> position) :
 			Pose(position, boost::qvm::identity_quat<double>())
 		{
 		}
 
+		/*!
+			\brief Construct a pose with the given orientation at the center of the parent space.
+		*/
 		explicit Pose(boost::qvm::quat<double> orientation) :
 			Position(boost::qvm::zero_vec<Length, 3>()),
 			Orientation(orientation)
 		{
 		}
 
+		/*!
+			\brief Construct a pose with the given position and with no rotation in the parent space.
+		*/
 		explicit Pose(Length x, Length y, Length z) :
 			Pose({ x, y, z }, boost::qvm::identity_quat<double>())
 		{
@@ -70,6 +84,11 @@ namespace Unicorn::Utils::Geometry
 		bool operator==(const Pose &rhs) const;
 		bool operator!=(const Pose &rhs) const;
 
+		/*!
+			\brief Gets the position in meters.
+
+			\returns The position with each element divided by 1 meter.
+		*/
 		inline boost::qvm::vec<double, 3> GetPositionInMeters() const
 		{
 			return Position / boost::units::si::meters;

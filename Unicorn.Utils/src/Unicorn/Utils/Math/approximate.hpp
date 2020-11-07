@@ -7,6 +7,11 @@
 
 namespace Unicorn::Utils::Math
 {
+	/*!
+		\brief Represents an approximate scalar, with a mean and an error.
+
+		\param T The element type.
+	*/
 	template <typename T>
 	class approximate
 	{
@@ -15,22 +20,71 @@ namespace Unicorn::Utils::Math
 			using Product = decltype(std::declval<T>() * std::declval<T>());
 
 			constexpr approximate(const T &mean, const Delta &error);
+
+			/*!
+				\brief Construct or implicitly cast from an exactValue.
+
+				\param exactValue The value, which is assumed to be an exact measurement with no error.
+			*/
 			constexpr approximate(const T &exactValue);
 
+			/*!
+				\brief Explicit cast to exact value type.
+
+				This is the same as mean.
+			*/
 			constexpr explicit operator T() const;
 
+			/*!
+				\brief Calculate the addition of this and rhs.
+
+				This does not change the error.
+
+				\param rhs An exact value.
+			*/
 			constexpr approximate<T> operator +(const T &rhs) const;
+
+			/*!
+				\brief Calculate the addition of this and rhs.
+			*/
 			constexpr approximate<T> operator +(const approximate<T> &rhs) const;
+
+			/*!
+				\brief Calculate the subtraction of this and rhs.
+
+				This does not change the error.
+
+				\param rhs An exact value.
+			*/
 			constexpr approximate<Delta> operator -(const T &rhs) const;
+
+			/*!
+				\brief Calculate the subtraction of this and rhs.
+			*/
 			constexpr approximate<Delta> operator -(const approximate<T> &rhs) const;
 
 			template <typename S>
 			constexpr approximate<T> operator *(const S &rhs) const;
 
+			/*!
+				\brief Calculate the product of lhs and this.
+
+				This function is essentially the same as lhs*(*this), which will ideally have the same result as
+				(*this)*lhs, but this is only guaranteed to be true for primitive integer type.
+			*/
 			template <typename S>
 			constexpr approximate<T> right_hand_product(const S &lhs) const;
 
+			/*!
+				\brief Get the mean of this approximate value.
+			*/
 			constexpr T mean() const;
+
+			/*!
+				\brief Get the error (which is a standard deviation) of this approximate value.
+
+				If the error is zero, then this is an exact value.
+			*/
 			constexpr Delta error() const;
 		private:
 			T mMean;

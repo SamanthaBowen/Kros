@@ -8,6 +8,11 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief A hasher that utilizes std::hash, argument-dependent lookup hash_value, collection_hash, and its own implementations for std::pair.
+
+		\tparam T The type of the hashed object.
+	*/
 	template <typename T, typename Enable = void>
 	struct hasher;
 

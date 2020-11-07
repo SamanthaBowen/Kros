@@ -8,6 +8,15 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief A collection type similar to unordered_set, but where registration objects must be kept to maintain key membership.
+
+		This uses RAII, where the key is removed when the last registration of the key is destructed.
+
+		This also has an added and a removed event that can be handled.
+
+		\tparam Key The key type.
+	*/
 	template <typename Key>
 	class registry
 	{
@@ -41,11 +50,32 @@ namespace Unicorn::Utils
 			bool empty() const;
 			size_t size() const;
 
-			registration<key_type> insert(const key_type &key);
+			/*!
+				\brief Insert key into this set.
 
+				This returns a registration that represents the keys membership within the set.
+				This function will still work even if the key already exists in the set, but it will produce a new registration.
+				Multiple registrations of the same key can exist, and they must all be destructed for the key to be removed.
+
+				\returns A registration that must be kept for as long as the key should remain.
+			*/
+			[[nodiscard]] registration<key_type> insert(const key_type &key);
+
+			/*!
+				\brief Add an event handler for when a key is added.
+
+				\param handler The event handler.
+				\returns A boost::signals2::connection.
+			*/
 			template <typename Handler>
 			boost::signals2::connection connect_added(Handler &&handler);
 
+			/*!
+				\brief Add an event handler for when a key is removed.
+
+				\param handler The event handler.
+				\returns A boost::signals2::connection.
+			*/
 			template <typename Handler>
 			boost::signals2::connection connect_removed(Handler &&handler);
 		private:

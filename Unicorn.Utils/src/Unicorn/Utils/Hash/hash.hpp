@@ -66,6 +66,12 @@ namespace Unicorn::Utils
 		return detail::hash_accumulator<TArgs...>()(0, std::forward<TArgs&&>(args)...);
 	}
 
+	/*!
+		\brief Calculate a combined hash of the elements of a collection.
+
+		\param arg The collection.
+		\return The combined hash.
+	*/
 	template <typename T, class ItemHasher>
 	std::size_t collection_hash(T &&arg)
 	{
@@ -83,6 +89,9 @@ namespace Unicorn::Utils
 		return seed;
 	}
 
+	/*!
+		\brief Hash a collection and return an object that will result in the same hash.
+	*/
 	template <typename T, class ItemHasher = Utils::hasher<std::remove_cv_t< std::remove_reference_t<decltype(*std::declval<T>().begin())> >>>
 	detail::identity_hash wrap_collection_to_hash(T &&arg)
 	{

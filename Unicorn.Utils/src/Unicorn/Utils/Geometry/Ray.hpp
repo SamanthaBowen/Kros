@@ -11,19 +11,43 @@
 
 namespace Unicorn::Utils::Geometry
 {
+	/*!
+		\brief Represents a ray, which has a start position and a direction.
+
+		This uses the right-hand convention where positive X is rightwards, positive Y is upwards, and positive Z is backwards.
+	*/
 	class Ray
 	{
 		public:
+			/*!
+				\brief Construct a ray at the center of the parent space pointing forward.
+			*/
 			Ray();
+
+			/*!
+				\brief Construct a ray at the center of the parent space with specified direction.
+			*/
 			Ray(boost::qvm::vec<double, 3> direction);
 			Ray(const boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> &start, const boost::qvm::vec<double, 3> &direction);
 
+			/*!
+				\brief Get this ray in a new space given the pose of the parent space relative to the new space.
+			*/
 			Ray Transformed(const Pose &pose) const;
+
+			/*!
+				\brief Get this ray in a new space given the pose of the new space relative to the parent space.
+			*/
 			Ray RelativeTo(const Pose &pose) const;
 
 			const boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> &GetStart() const;
 			const boost::qvm::vec<double, 3> &GetDirection() const;
 
+			/*!
+				\brief Get the point along the ray at length from the start point towards the direction of the ray.
+
+				\returns The start point with an offset of length along the direction.
+			*/
 			boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> GetPointAtLength(boost::units::quantity<boost::units::si::length> length) const;
 		private:
 			boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> mStart;

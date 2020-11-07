@@ -12,21 +12,41 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief Get the inverse of the function object.
+
+		\returns The inverse of the identity operator, which is also the identity operator.
+	*/
 	inline constexpr identity inverse(identity op)
 	{
 		return op;
 	}
 
+	/*!
+		\brief Get the inverse of the function object.
+
+		\returns The inverse of the negate operator, which is also the negate operator.
+	*/
 	inline constexpr std::negate<void> inverse(std::negate<void> op)
 	{
 		return op;
 	}
 
+	/*!
+		\brief Get the inverse of the function object.
+
+		\returns The inverse of the logical not operator, which is also the logical not operator.
+	*/
 	inline constexpr std::logical_not<void> inverse(std::logical_not<void> op)
 	{
 		return op;
 	}
 
+	/*!
+		\brief Get the inverse of the function object.
+
+		\returns The inverse of the operator.
+	*/
 	template <typename Op0, typename Op1>
 	inline constexpr auto inverse(detail::mutliop_impl<Op0, Op1> op)
 	{
@@ -34,24 +54,44 @@ namespace Unicorn::Utils
 			detail::mutliop_impl(inverse(op.op1), inverse(op.op0));
 	}
 
+	/*!
+		\brief Get the inverse of the function object.
+
+		\returns The inverse of the add with a term, which is subtract with a subtrahend equal to the term.
+	*/
 	template <typename T>
 	inline constexpr subtract<T> inverse(add<T> op)
 	{
 		return subtract(op.term);
 	}
 
+	/*!
+		\brief Get the inverse of the function object.
+
+		\returns The inverse of the subtract with a subtrahend, which is add with a term equal to the subtrahend.
+	*/
 	template <typename T>
 	inline constexpr add<T> inverse(subtract<T> op)
 	{
 		return add(op.subtrahend);
 	}
 
+	/*!
+		\brief Get the inverse of the function object.
+
+		\returns The inverse of the multiply with a factor, which is divide with a divisor equal to the factor.
+	*/
 	template <typename T>
 	inline constexpr auto inverse(multiply<T> op)
 	{
 		return divide(op.factor);
 	}
 
+	/*!
+		\brief Get the inverse of the function object.
+
+		\returns The inverse of the divide with a divisor, which is multiply with a factor equal to the divisor.
+	*/
 	template <typename T>
 	inline constexpr auto inverse(divide<T> op)
 	{

@@ -5,6 +5,11 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief A wrapper for a value that is accessed like a pointer.
+
+		\param T The element type.
+	*/
 	template <typename T>
 	class fake_ptr
 	{
@@ -17,6 +22,11 @@ namespace Unicorn::Utils
 			explicit fake_ptr(const T &value);
 			explicit fake_ptr(T &&value);
 
+			/*!
+				\brief Whether this pointer-like structure is valid, which is always true.
+
+				\returns true
+			*/
 			explicit operator bool() const noexcept;
 
 			fake_ptr &operator =(const fake_ptr<T> &rhs);

@@ -6,7 +6,7 @@
 namespace Unicorn::Utils
 {
 	/*!
-		\brief A base class for less than and greater than comparable and polymorphic types.
+		\brief A base class for polymorphic types that support less-than and greater-than comparisons.
 
 		\tparam T The derived type.
 	*/

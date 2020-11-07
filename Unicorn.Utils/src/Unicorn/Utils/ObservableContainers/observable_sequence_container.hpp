@@ -7,6 +7,9 @@
 
 namespace Unicorn::Utils::ObservableContainers
 {
+	/*!
+		\brief A base class of observable versions of sequence containers like list and vector.
+	*/
 	template <typename Container>
 	class observable_sequence_container
 	{
@@ -59,6 +62,11 @@ namespace Unicorn::Utils::ObservableContainers
 
 			size_type capacity() const noexcept;
 
+			/*!
+				\brief Add a handler to handle the changed event.
+
+				\param handler A handler with the same signiture as changed_handler.
+			*/
 			template <typename F>
 			boost::signals2::connection connect_changed(F &&handler);
 		protected:

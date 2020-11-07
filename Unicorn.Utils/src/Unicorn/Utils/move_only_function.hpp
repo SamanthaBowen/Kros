@@ -37,25 +37,60 @@ namespace Unicorn::Utils
 		};
 	}
 
+	/*!
+		\brief Similar to std::function<F>, but does not require that the function object be copyable.
+
+		\tparam F The function signiture.
+	*/
 	template <typename F>
 	class move_only_function;
-	
+
+	/*!
+		\brief Similar to std::function<F>, but does not require that the function object be copyable
+
+		\tparam R The function return type.
+		\tparam Args The function argument types.
+	*/
 	template <typename R, typename... Args>
 	class move_only_function<R (Args...)>
 	{
 		public:
+			/*!
+				\brief Construct an empty move_only_function with no valid stored function object.
+			*/
 			move_only_function();
+
+			/*!
+				\brief Construct an empty move_only_function with no valid stored function object.
+			*/
 			move_only_function(std::nullptr_t np);
 
 			move_only_function(const move_only_function &obj) = delete;
+
+			/*!
+				\brief Move Construct
+
+				This will make obj have no valid stored function object.
+			*/
 			move_only_function(move_only_function &&obj);
 
 			template <typename F>
 			move_only_function(F &&func);
 
+			/*!
+				\brief Returns whether a valid function object is stored.
+
+				\returns Whether a valid function object is stored.
+			*/
 			explicit operator bool() const noexcept;
 
 			move_only_function &operator =(std::nullptr_t rhs);
+
+			/*!
+				\brief Move Assign
+
+				This will make rhs have no valid stored function object.
+			*/
 			move_only_function &operator =(move_only_function &&rhs);
 
 			R operator ()(Args... args);

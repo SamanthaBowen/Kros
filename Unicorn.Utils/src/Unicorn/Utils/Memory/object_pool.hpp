@@ -56,6 +56,16 @@ namespace Unicorn::Utils
 	template <typename T, typename Deleter = std::default_delete<T>>
 	using object_pool_ptr = std::unique_ptr<T, object_pool_releaser<T, Deleter>>;
 
+	/*!
+		\brief Represents an pool of objects to allocate from.
+
+		This usually reuses objects rather than destroys them.
+
+		Allocation and deallocation can occur across different threads.
+
+		\tparam T The element type.
+		\tparam Capacity The number of objects to pool, or dynamic_capacity to dynamically allocate any amount.
+	*/
 	template <typename T, size_t Capacity>
 	class object_pool
 	{
@@ -63,10 +73,24 @@ namespace Unicorn::Utils
 			using pointer = object_pool_ptr<T>;
 			using releaser_type = typename pointer::deleter_type;
 
+			/*!
+				\brief Construct with the given function for creating each object.
+			*/
 			template <typename Factory>
 			object_pool(Factory &&factory);
 
+			/*!
+				\brief Try to allocate an object.
+
+				\returns A pointer to the allocated object if successful, nullptr if not.
+			*/
 			pointer try_allocate();
+
+			/*!
+				\brief Allocate an object, waiting as long as needed.
+
+				\returns A pointer to the allocated object.
+			*/
 			pointer allocate();
 		private:
 			std::shared_ptr<detail::object_pool_impl<T>> mImpl;
@@ -82,7 +106,22 @@ namespace Unicorn::Utils
 			template <typename Factory>
 			object_pool(Factory &&factory);
 
+			/*!
+				\brief Try to allocate an object.
+
+				For object pools with dynamic capacity, this assumes allocation will always be successful.
+
+				\returns A pointer to the allocated object.
+			*/
 			pointer try_allocate();
+
+			/*!
+				\brief Allocate an object.
+
+				For object pools with dynamic capacity, this is the same as try_allocate.
+
+				\returns A pointer to the allocated object.
+			*/
 			pointer allocate();
 		private:
 			std::shared_ptr<detail::object_pool_impl<T>> mImpl;

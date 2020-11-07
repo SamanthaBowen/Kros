@@ -93,24 +93,49 @@ namespace Unicorn::Utils
 		};
 	}
 
+	/*!
+		\brief Cast the argument to a type using only implicit cast operators.
+
+		\tparam T The type to cast the object to.
+	*/
 	template <typename T>
 	inline T implicit_cast(T obj)
 	{
 		return obj;
 	}
 
+	/*!
+		\brief Cast the argument to a type using dynamic_cast, throwing an exception if the cast fails.
+
+		Unlike dynamic_cast, this throws an exception even if casting between pointer types, not just reference types.
+
+		\tparam T The type to cast the object to.
+	*/
 	template <typename T, typename U>
 	inline T checked_dynamic_cast(U obj)
 	{
 		return detail::CheckedDynamicCaster<T>()(obj);
 	}
 
+	/*!
+		\brief Cast the argument to a type using dynamic_cast, throwing an exception if the cast fails and the argument is not null.
+
+		Unlike dynamic_cast, this throws an exception even if casting between pointer types, not just reference types.
+		Unlike checked_dynamic_cast, this will not throw an exception if casting between pointer types and the argument is nullptr.
+
+		\tparam T The type to cast the object to.
+	*/
 	template <typename T, typename U>
 	inline T nullable_checked_dynamic_cast(U obj)
 	{
 		return detail::NullableCheckedDynamicCaster<T>()(obj);
 	}
 
+	/*!
+		\brief Cast the argument to a type using dynamic_pointer_cast, throwing an exception if the cast fails.
+
+		\tparam T The type to cast the object to.
+	*/
 	template <typename T, typename U>
 	inline std::shared_ptr<T> checked_dynamic_pointer_cast(std::shared_ptr<U> ptr)
 	{
@@ -120,18 +145,33 @@ namespace Unicorn::Utils
 			throw std::bad_cast();
 	}
 
+	/*!
+		\brief Cast the argument to a type similarly to dynamic_pointer_cast, throwing an exception if the cast fails.
+
+		\tparam T The type to cast the object to.
+	*/
 	template <typename T, typename U>
 	inline std::unique_ptr<T> checked_dynamic_pointer_cast(std::unique_ptr<U> &&ptr)
 	{
 		return std::unique_ptr<T>(checked_dynamic_cast<T*>(ptr.release()));
 	}
 
+	/*!
+		\brief Cast the argument to a type similarly to dynamic_pointer_cast, throwing an exception if the cast fails and the argument is not null.
+
+		\tparam T The type to cast the object to.
+	*/
 	template <typename T, typename U>
 	inline std::unique_ptr<T> nullable_checked_dynamic_pointer_cast(std::unique_ptr<U> &&ptr)
 	{
 		return std::unique_ptr<T>(nullable_checked_dynamic_cast<T*>(ptr.release()));
 	}
 
+	/*!
+		\brief Cast the argument to a type using dynamic_pointer_cast between smart pointer types, and explicit casts between all other types.
+
+		\tparam T The type to cast the object to.
+	*/
 	template <typename T, typename U>
 	inline T smart_explicit_cast(U &&obj)
 	{

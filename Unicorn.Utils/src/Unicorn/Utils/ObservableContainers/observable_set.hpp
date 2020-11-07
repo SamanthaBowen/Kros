@@ -7,6 +7,9 @@
 
 namespace Unicorn::Utils::ObservableContainers
 {
+	/*!
+		\brief Similar to std::set, but has a changed event that can be handled.
+	*/
 	template
 	<
 		typename Key,

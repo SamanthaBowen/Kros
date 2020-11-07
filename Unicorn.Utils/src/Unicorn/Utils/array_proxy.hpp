@@ -7,9 +7,19 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief A reference to contiguous placed elements.
+
+		\tparam T The element type.
+	*/
 	template <typename T>
 	class array_proxy;
 
+	/*!
+		\brief A read-only view of contiguous placed elements.
+
+		\tparam T The element type.
+	*/
 	template <typename T>
 	using array_view = array_proxy<const T>;
 

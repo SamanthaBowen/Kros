@@ -3,6 +3,9 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief An identity function object that just returns the argument.
+	*/
 	struct identity
 	{
 		inline constexpr identity()
@@ -16,6 +19,13 @@ namespace Unicorn::Utils
 		}
 	};
 
+	/*!
+		\brief A function object that adds a captured term to the argument.
+
+		Unlike std::plus, this is a unary operation that has the second term captured in the function object.
+
+		\tparam T The term's type.
+	*/
 	template <typename T>
 	struct add
 	{
@@ -33,6 +43,13 @@ namespace Unicorn::Utils
 		}
 	};
 
+	/*!
+		\brief A function object that subtracts a captured subtrahend from the argument.
+
+		Unlike std::minus, this is a unary operation that has the subtrahend captured in the function object.
+
+		\tparam T The subtrahend's type.
+	*/
 	template <typename T>
 	struct subtract
 	{
@@ -50,6 +67,13 @@ namespace Unicorn::Utils
 		}
 	};
 
+	/*!
+		\brief A function object that multiplies the argument by a captured factor.
+
+		Unlike std::multiplies, this is a unary operation that has the second factor captured in the function object.
+
+		\tparam T The factor's type.
+	*/
 	template <typename T>
 	struct multiply
 	{
@@ -67,6 +91,13 @@ namespace Unicorn::Utils
 		}
 	};
 
+	/*!
+		\brief A function object that divides the argument by a captured divisor.
+
+		Unlike std::divides, this is a unary operation that has the factor captured in the function object.
+
+		\tparam T The factor's type.
+	*/
 	template <typename T>
 	struct divide
 	{
@@ -84,6 +115,16 @@ namespace Unicorn::Utils
 		}
 	};
 
+
+	/*!
+		\brief A function object that adds the argument to the captured term.
+
+		Unlike std::plus, this is a unary operation that has the first term captured in the function object.
+
+		For simple types like integers, this will have identical behaviour to add's.
+
+		\tparam T The term's type.
+	*/
 	template <typename T>
 	struct reverse_add
 	{
@@ -101,6 +142,13 @@ namespace Unicorn::Utils
 		}
 	};
 
+	/*!
+		\brief A function object that subtracts the argument from a captured minuend.
+
+		Unlike std::minus, this is a unary operation that has the subtrahend minuend in the function object.
+
+		\tparam T The minuend's type.
+	*/
 	template <typename T>
 	struct reverse_subtract
 	{
@@ -118,6 +166,15 @@ namespace Unicorn::Utils
 		}
 	};
 
+	/*!
+		\brief A function object that multiplies a captured factor by the argument.
+
+		Unlike std::multiplies, this is a unary operation that has the first factor captured in the function object.
+
+		For simple types like integers, this will have identical behaviour to multiply's.
+
+		\tparam T The factor's type.
+	*/
 	template <typename T>
 	struct reverse_multiply
 	{

@@ -128,24 +128,50 @@ namespace Unicorn::Utils
 		};
 	}
 
+	/*!
+		\brief Dereference an object, but only if necessary.
+
+		If the argument is a raw pointer or smart pointer, the result will be a reference to the pointed object.
+		Otherwise, the argument will be returned as is.
+
+		\return The dereferenced object when obj is a pointer, the object itself when obj is not a pointer.
+	*/
 	template <typename T>
 	constexpr inline auto &&deref(T &&obj)
 	{
 		return detail::dereferencer<T>::deref(std::forward<T>(obj));
 	}
 
+	/*!
+		\brief If obj either not a pointer or not null.
+
+		If the argument is a raw pointer or smart pointer, the result will be if the pointer is not null.
+		Otherwise, true will be returned.
+
+		\return If obj is not nullptr when obj is a pointer, true when obj is not a pointer.
+	*/
 	template <typename T>
 	constexpr inline bool is_notnull(T &&obj)
 	{
 		return detail::dereferencer<T>::is_notnull(std::forward<T>(obj));
 	}
 
+	/*!
+		\brief Dereference using deref if is_notnull returns true, but use fallback if is_notnull returns false.
+
+		\return deref(ref) if ref is not null; fallback if it is.
+	*/
 	template <typename T, typename U>
 	constexpr inline U &&try_deref(T &&ref, U &&fallback)
 	{
 		return is_notnull(ref) ? U(deref(ref)) : fallback;
 	}
 
+	/*!
+		\brief The value type of the result of deref on an object of type T.
+
+		\tparam T The type of object to deref.
+	*/
 	template <typename T>
 	using derefed_t = std::remove_reference_t<decltype(deref(std::declval<T>()))>;
 }

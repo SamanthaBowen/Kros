@@ -13,6 +13,9 @@ namespace Unicorn::Utils::Text
 		using void_t = void;
 	}
 
+	/*!
+		\brief Type trait of whether Text has a text iterator and has insert and erase member functions.
+	*/
 	template <class Text, class I = typename std::decay_t<Text>::text_iterator, class T = typename std::decay_t<Text>, class = void>
 	struct is_mutable_text : std::false_type {};
 

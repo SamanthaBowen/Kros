@@ -53,18 +53,18 @@ namespace Unicorn::Utils::Text
 
 					size_t hash_code() const;
 
-					char32_t get_codepoint() const;
-					utf8_view get_character() const;
-					utf8_view get_line() const;
+					char32_t get_codepoint() const;		//!< The current codepoint at this text iterator.
+					utf8_view get_character() const;	//!< The current character at this text iterator.
+					utf8_view get_line() const;			//!< The current line of text at this text iterator.
 
 					text_iterator &offset(segment_type type, ssize_t amount);
 					text_iterator &align(segment_type type);
 
-					size_t get_codeunit_index() const;
-					size_t get_codepoint_index() const;
-					size_t get_character_index() const;
-					size_t get_line_index() const;
-					size_t get_linechar_index() const;
+					size_t get_codeunit_index() const;	//!< The codeunit index of this text iterator.
+					size_t get_codepoint_index() const;	//!< The codepoint index of this text iterator.
+					size_t get_character_index() const;	//!< The character index of this text iterator.
+					size_t get_line_index() const;		//!< The line index of this text iterator.
+					size_t get_linechar_index() const;	//!< The character index within the current line of this text iterator.
 				private:
 					const std::string *mStr;
 					std::string::size_type mCodeUnitIndex;
@@ -142,18 +142,18 @@ namespace Unicorn::Utils::Text
 
 					size_t hash_code() const;
 
-					char32_t get_codepoint() const;
-					utf16_view get_character() const;
-					utf16_view get_line() const;
+					char32_t get_codepoint() const;		//!< The current codepoint at this text iterator.
+					utf16_view get_character() const;	//!< The current character at this text iterator.
+					utf16_view get_line() const;		//!< The current line of text at this text iterator.
 
 					text_iterator &offset(segment_type type, ssize_t amount);
 					text_iterator &align(segment_type type);
 
-					size_t get_codeunit_index() const;
-					size_t get_codepoint_index() const;
-					size_t get_character_index() const;
-					size_t get_line_index() const;
-					size_t get_linechar_index() const;
+					size_t get_codeunit_index() const;	//!< The codeunit index of this text iterator.
+					size_t get_codepoint_index() const;	//!< The codepoint index of this text iterator.
+					size_t get_character_index() const;	//!< The character index of this text iterator.
+					size_t get_line_index() const;		//!< The line index of this text iterator.
+					size_t get_linechar_index() const;	//!< The character index within the current line of this text iterator.
 				private:
 					const std::u16string *mStr;
 					std::u16string::size_type mCodeUnitIndex;
@@ -235,18 +235,22 @@ namespace Unicorn::Utils::Text
 					// TODO: text_distance type? utf*_view.get_count(segment_type)?
 					size_t get_distance(const text_iterator &rhs, segment_type type) const;
 					bool is_aligned(segment_type type) const;
-					char32_t get_codepoint() const;
-					utf32_view get_character() const;
-					utf32_view get_line() const;
+					char32_t get_codepoint() const;		//!< The current codepoint at this text iterator.
+					utf32_view get_character() const;	//!< The current character at this text iterator.
+					utf32_view get_line() const;		//!< The current line of text at this text iterator.
 
 					text_iterator &offset(segment_type type, ssize_t amount = 1);
 					text_iterator &align(segment_type type);
 
+					/*!
+						\brief The codeunit index of this text iterator, which for UTF-32 is the same as the codepoint index.
+					*/
 					size_t get_codeunit_index() const;
-					size_t get_codepoint_index() const;
-					size_t get_character_index() const;
-					size_t get_line_index() const;
-					size_t get_linechar_index() const;
+
+					size_t get_codepoint_index() const;	//!< The codepoint index of this text iterator.
+					size_t get_character_index() const;	//!< The character index of this text iterator.
+					size_t get_line_index() const;		//!< The line index of this text iterator.
+					size_t get_linechar_index() const;	//!< The character index within the current line of this text iterator.
 				private:
 					const std::u32string *mStr;
 					std::u32string::size_type mCodeUnitIndex;

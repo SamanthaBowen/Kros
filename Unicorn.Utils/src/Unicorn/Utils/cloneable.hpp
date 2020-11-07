@@ -28,6 +28,8 @@ namespace Unicorn::Utils
 			/*!
 				\brief Create a copy, potentially making this object invalid in the process.
 
+				This is the move variant of clone.
+
 				\return The copy.
 			*/
 			virtual T *clone() &&
@@ -50,6 +52,8 @@ namespace Unicorn::Utils
 			/*!
 				\brief Create a copy, potentially making this object invalid in the process.
 
+				This is the move variant of clone_shared.
+
 				\return A shared pointer to the copy.
 			*/
 			virtual std::shared_ptr<T> clone_shared() &&
@@ -69,6 +73,8 @@ namespace Unicorn::Utils
 
 			/*!
 				\brief Create a copy, potentially making this object invalid in the process.
+
+				This is the move variant of clone_unique.
 
 				\return A unique pointer to the copy.
 			*/

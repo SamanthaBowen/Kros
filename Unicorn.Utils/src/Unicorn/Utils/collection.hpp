@@ -43,16 +43,27 @@ namespace Unicorn::Utils
 		}
 	}
 
+	/*!
+		\brief Hint that collection could hold up to newCapacity elements.
+
+		If collection has a reserve member function, this will call that function.
+	*/
 	template <typename C>
-	void reserve(C &c, size_t newCapacity)
+	void reserve(C &collection, size_t newCapacity)
 	{
-		detail::reserve(c, newCapacity, detail::Dummy());
+		detail::reserve(collection, newCapacity, detail::Dummy());
 	}
 
+	/*!
+		\brief Add item to collection using either push_back or insert.
+
+		If collection has a push_back member function, this will call that function.
+		If collection has a insert member function, this will call that function.
+	*/
 	template <typename C, typename I>
-	void push_back_or_insert(C &c, const I &i)
+	void push_back_or_insert(C &collection, const I &item)
 	{
-		detail::push_back_or_insert(c, i, detail::Dummy());
+		detail::push_back_or_insert(collection, item, detail::Dummy());
 	}
 }
 

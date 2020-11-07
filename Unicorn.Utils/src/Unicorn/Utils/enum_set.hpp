@@ -9,6 +9,13 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief A collection type similar to set, but optimized for elements of an enum type.
+
+		Internally, enum_set is implemented using a bitset where for each index I, the Ith bit specifies whether the set contains the value (T)I.
+
+		\tparam T The element type.
+	*/
 	template <typename T>
 	class enum_set
 	{
@@ -84,7 +91,18 @@ namespace Unicorn::Utils
 			constexpr bool contains(key_type key) const;
 			constexpr std::pair<const_iterator, const_iterator> equal_range(key_type key) const;
 
+			/*!
+				\brief Calcuate whether this set is equivalent to or a proper subset of rhs.
+
+				\returns whether this set is equivalent to or a proper subset of rhs.
+			*/
 			constexpr bool subset_of(enum_set<T> rhs) const;
+
+			/*!
+				\brief Calcuate whether this set is equivalent to or a proper superset of rhs.
+
+				\returns whether this set is equivalent to or a proper superset of rhs.
+			*/
 			constexpr bool superset_of(enum_set<T> rhs) const;
 		private:
 			std::bitset<std::underlying_type_t<T>(enum_traits<T>::max()) + 1> mFlags;

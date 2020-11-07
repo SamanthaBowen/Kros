@@ -16,6 +16,11 @@ namespace Unicorn::Utils::Text
 
 	utf8 operator +(const utf8 &lhs, utf8_view rhs);
 
+	/*!
+		\brief Similar to std::u8string_view and std::string_view, but explicitly views UTF-8 text.
+
+		Unlike std::u8string_view, this has advanced text iterations features.
+	*/
 	class utf8_view :
 		public detail::text_base_view<char>
 	{
@@ -34,18 +39,25 @@ namespace Unicorn::Utils::Text
 
 					size_t hash_code() const;
 
-					char32_t get_codepoint() const;
-					utf8_view get_character() const;
-					utf8_view get_line() const;
+					char32_t get_codepoint() const;		//!< The current codepoint at this text iterator.
+					utf8_view get_character() const;	//!< The current character at this text iterator.
+					utf8_view get_line() const;			//!< The current line of text at this text iterator.
 
+					/*!
+						\brief Offset this iterator by the specified number of segments of the specified segment type.
+					*/
 					text_iterator &offset(segment_type type, ssize_t amount);
+
+					/*!
+						\brief If not aligned to be begining of a segment of the specified segment type, move the iterator back until it is aligned.
+					*/
 					text_iterator &align(segment_type type);
 
-					size_t get_codeunit_index() const;
-					size_t get_codepoint_index() const;
-					size_t get_character_index() const;
-					size_t get_line_index() const;
-					size_t get_linechar_index() const;
+					size_t get_codeunit_index() const;		//!< The codeunit index of this text iterator.
+					size_t get_codepoint_index() const;		//!< The codepoint index of this text iterator.
+					size_t get_character_index() const;		//!< The character index of this text iterator.
+					size_t get_line_index() const;			//!< The line index of this text iterator.
+					size_t get_linechar_index() const;		//!< The character index within the current line of this text iterator.
 				private:
 					std::string_view mStr;
 					std::string::size_type mCodeUnitIndex;
@@ -67,10 +79,15 @@ namespace Unicorn::Utils::Text
 			constexpr text_iterator end() const;
 	};
 
+	/*!
+		\brief Similar to std::u16string_view, but explicitly views UTF-16 text.
+	*/
 	class utf16_view :
 		public detail::text_base_view<char16_t>
 	{
 		public:
+			// TODO: text_iterator
+
 			constexpr utf16_view() = default;
 			constexpr utf16_view(const utf16_view &obj) = default;
 			constexpr utf16_view(const std::u16string_view &other);
@@ -82,10 +99,15 @@ namespace Unicorn::Utils::Text
 			constexpr utf16_view(const char16_t *data, size_type count);
 	};
 
+	/*!
+		\brief Similar to std::u32string_view, but explicitly views UTF-32 text.
+	*/
 	class utf32_view :
 		public detail::text_base_view<char32_t>
 	{
 		public:
+			// TODO: text_iterator
+
 			constexpr utf32_view() = default;
 			constexpr utf32_view(const utf32_view &obj) = default;
 			constexpr utf32_view(const std::u32string_view &other);

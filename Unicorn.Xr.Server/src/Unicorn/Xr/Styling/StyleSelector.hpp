@@ -132,6 +132,7 @@ namespace Unicorn::Xr::Styling
 
 		inline size_t SimpleStyleSelector::hash_code() const
 		{
+			// TODO: Can't combined_hash just use hasher, which will use collection_hash when needed?
 			return
 				Utils::combined_hash
 				(

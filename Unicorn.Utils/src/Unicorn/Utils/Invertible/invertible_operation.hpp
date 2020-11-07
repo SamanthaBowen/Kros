@@ -20,9 +20,20 @@ namespace Unicorn::Utils
 		}
 	}
 
+	/*!
+		\brief Similar to std::function<F>, but it can be inverted.
+
+		\tparam F The function signiture.
+	*/
 	template <typename F>
 	class invertible_operation;
 
+	/*!
+		\brief Similar to std::function<F>, but it can be inverted.
+
+		\tparam Out The function return type.
+		\tparam In The type of the function's only argument.
+	*/
 	template <typename Out, typename In>
 	class invertible_operation<Out(In)>
 	{
@@ -30,12 +41,25 @@ namespace Unicorn::Utils
 		friend class Utils::invertible_operation;
 
 		public:
+			/*!
+				\brief Construct with the function object op.
+
+				inverse(op) must be a valid expression resulting in a function object with an effective signiture of In(Out).
+			*/
 			template <typename Op>
 			invertible_operation(Op &&op);
 
 			template <typename Arg>
 			Out operator()(Arg &&arg) const;
 
+			/*!
+				\brief Gets the inverse of this function object.
+
+				Ideally, applying the inverse of this could undo this function. For example, `arg == func.inverse()(func(arg))` should always be true.
+				We write "ideally", because floating-point math does not have perfect precision.
+
+				\returns An invertible_operation holding a function object that is the inverse of the function object held by this.
+			*/
 			invertible_operation<In(Out)> inverse() const;
 		private:
 			std::function<Out(In)> mOp;

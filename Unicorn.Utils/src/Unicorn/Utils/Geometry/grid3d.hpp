@@ -7,6 +7,13 @@
 
 namespace Unicorn::Utils::Geometry
 {
+	/*!
+		\brief A 3D array where elements are assumed to be laid out in 3D space.
+
+		It is recommended to use the right-hand convention where positive X is rightwards, positive Y is upwards, and positive Z is backwards.
+
+		\tparam T The element type.
+	*/
 	template <typename T>
 	class grid3d
 	{
@@ -14,22 +21,131 @@ namespace Unicorn::Utils::Geometry
 			grid3d(const grid3d &other);
 			grid3d(grid3d &&other);
 
+			/*!
+				\brief Construct with a specified size.
+			*/
 			grid3d(size_t width, size_t height, size_t depth);
+
+			/*!
+				\brief Construct with a specified size and filled value.
+
+				\param value The value to fill the entire grid with.
+			*/
 			grid3d(size_t width, size_t height, size_t depth, const T &value);
+
+			/*!
+				\brief Construct with a specified size.
+			*/
 			grid3d(boost::qvm::vec<size_t, 3> size);
+
+			/*!
+				\brief Construct with a specified size and filled value.
+
+				\param size The size of the grid.
+				\param value The value to fill the entire grid with.
+			*/
 			grid3d(boost::qvm::vec<size_t, 3> size, const T &value);
 
+			/*!
+				\brief Access the element at the given position or index.
+
+				The X of the index must be within the range of [0, width).
+				The Y of the index must be within the range of [0, height).
+				The Z of the index must be within the range of [0, depth).
+
+				Undefined behaviour occurs if the index is out of range.
+			*/
 			T &operator [](boost::qvm::vec<size_t, 3> index) &;
+
+			/*!
+				\brief Access the element at the given position or index.
+
+				The X of the index must be within the range of [0, width).
+				The Y of the index must be within the range of [0, height).
+				The Z of the index must be within the range of [0, depth).
+
+				Undefined behaviour occurs if the index is out of range.
+			*/
 			const T &operator [](boost::qvm::vec<size_t, 3> index) const&;
+
+			/*!
+				\brief Access the element at the given position or index.
+
+				The X of the index must be within the range of [0, width).
+				The Y of the index must be within the range of [0, height).
+				The Z of the index must be within the range of [0, depth).
+
+				Undefined behaviour occurs if the index is out of range.
+			*/
 			T &&operator [](boost::qvm::vec<size_t, 3> index) &&;
 
+			/*!
+				\brief Access the element at the given position or index.
+
+				An exception is thrown if the index is out of range.
+
+				\param x The X of the index, which must be within the range of [0, width).
+				\param y The Y of the index, which must be within the range of [0, width).
+				\param z The Z of the index, which must be within the range of [0, width).
+			*/
 			T &at(size_t x, size_t y, size_t z) &;
+
+			/*!
+				\brief Access the element at the given position or index.
+
+				An exception is thrown if the index is out of range.
+
+				\param x The X of the index, which must be within the range of [0, width).
+				\param y The Y of the index, which must be within the range of [0, width).
+				\param z The Z of the index, which must be within the range of [0, width).
+			*/
 			const T &at(size_t x, size_t y, size_t z) const&;
+
+			/*!
+				\brief Access the element at the given position or index.
+
+				An exception is thrown if the index is out of range.
+
+				\param x The X of the index, which must be within the range of [0, width).
+				\param y The Y of the index, which must be within the range of [0, width).
+				\param z The Z of the index, which must be within the range of [0, width).
+			*/
 			T &&at(size_t x, size_t y, size_t z) &&;
+
+			/*!
+				\brief Access the element at the given position or index.
+
+				The X of the index must be within the range of [0, width).
+				The Y of the index must be within the range of [0, height).
+				The Z of the index must be within the range of [0, depth).
+
+				An exception is thrown if the index is out of range.
+			*/
 			T &at(boost::qvm::vec<size_t, 3> index) &;
+
+			/*!
+				\brief Access the element at the given position or index.
+
+				The X of the index must be within the range of [0, width).
+				The Y of the index must be within the range of [0, height).
+				The Z of the index must be within the range of [0, depth).
+
+				An exception is thrown if the index is out of range.
+			*/
 			const T &at(boost::qvm::vec<size_t, 3> index) const&;
+
+			/*!
+				\brief Access the element at the given position or index.
+
+				The X of the index must be within the range of [0, width).
+				The Y of the index must be within the range of [0, height).
+				The Z of the index must be within the range of [0, depth).
+
+				An exception is thrown if the index is out of range.
+			*/
 			T &&at(boost::qvm::vec<size_t, 3> index) &&;
 
+			// TODO: Should size function return total size_t and have a sizes functions that is vec<size_t, 3>?
 			boost::qvm::vec<size_t, 3> size() const;
 		private:
 			std::vector<T> mElements;

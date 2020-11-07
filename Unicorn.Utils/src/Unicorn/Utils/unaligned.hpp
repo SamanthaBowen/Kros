@@ -18,9 +18,20 @@ namespace Unicorn::Utils
 
 		public:
 			constexpr unaligned() = default;
+
+			/*!
+				\brief Construct and implicit cast from the normal element type.
+			*/
 			constexpr unaligned(T value);
 
+			/*!
+				\brief Implicit cast to the normal element type.
+			*/
 			constexpr operator T() const;
+
+			/*!
+				\brief Assign to value of normal element type.
+			*/
 			constexpr unaligned<T> &operator =(T value);
 		private:
 			char mData[sizeof(T)];

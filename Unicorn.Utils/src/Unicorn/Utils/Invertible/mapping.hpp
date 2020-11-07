@@ -78,12 +78,22 @@ namespace Unicorn::Utils
 		};
 	}
 
+	/*!
+		\brief Get an invertible function object that maps from one set of values to another.
+
+		Each argument should be an std::pair with the input as the first element and the output as the second element.
+	*/
 	inline constexpr auto mapping()
 	{
 		return
 			detail::mapping_impl<void, void, 0>();
 	}
 
+	/*!
+		\brief Get an invertible function object that maps from one set of values to another.
+
+		Each argument should be an std::pair with the input as the first element and the output as the second element.
+	*/
 	template <typename Case0, typename... CasesRemaining>
 	inline constexpr auto mapping(Case0&& case0, CasesRemaining&&... casesRemainings)
 	{

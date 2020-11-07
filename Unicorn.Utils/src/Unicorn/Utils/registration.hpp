@@ -24,20 +24,53 @@ namespace Unicorn::Utils
 		};
 	}
 
+	/*!
+		\brief An object that maintains a key's membership within a registry.
+
+		This uses RAII, where the key is removed when the last registration of the key is destructed.
+
+		\tparam Key The key type.
+	*/
 	template <typename Key>
 	class registration
 	{
 		friend class detail::registry_impl<Key>;
 
 		public:
+			/*!
+				\brief Construct an empty registration of no key and no registry.
+			*/
 			constexpr registration() noexcept = default;
+
 			registration(const registration &other);
+
+			/*!
+				\brief Move Construct
+
+				This will reset other.
+			*/
 			registration(registration &&other);
+
+			/*!
+				\brief Destruct
+
+				If this is not an empty registration, and this is the last registration of its key with its registry,
+				the key will be removed from the registry.
+			*/
 			~registration();
 
 			registration &operator =(const registration &rhs);
+
+			/*!
+				\brief Move Assign
+
+				This will reset rhs.
+			*/
 			registration &operator =(registration &&rhs);
 
+			/*!
+				\brief Reset this registration so that it is empty with no key and no registry.
+			*/
 			void reset() noexcept;
 		private:
 			/*

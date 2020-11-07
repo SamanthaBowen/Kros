@@ -6,6 +6,13 @@
 
 namespace Unicorn::Utils
 {
+	/*!
+		\brief Enum type traits containing the min and max values of enum type T.
+		
+		This is intended to be specialized.
+
+		\tparam T The enum type.
+	*/
 	template <typename T>
 	class enum_traits
 	{

@@ -8,6 +8,9 @@ namespace Unicorn::Utils::Threadsafe
 {
 	// TODO: Implement remaining functions.
 
+	/*!
+		\brief Similar to std::queue, but with added thread-safety.
+	*/
 	template <typename T, typename Container = std::deque<T>>
 	class threadsafe_queue
 	{

@@ -31,7 +31,7 @@ namespace Unicorn::Utils
 	/*!
 		\brief A container for polymorphic types with value semantics.
 
-		\tparam T The base type of objects to be contained.
+		\tparam T The base type of objects to be contained, which must have a clone and hash_code member functions.
 	*/
 	template <typename T>
 	class poly_any :
@@ -41,6 +41,9 @@ namespace Unicorn::Utils
 		friend class poly_any;
 
 		public:
+			/*!
+				\brief Construct an empty poly_any.
+			*/
 			constexpr poly_any();
 
 			/*!
@@ -103,6 +106,12 @@ namespace Unicorn::Utils
 			template <typename U>
 			explicit poly_any(poly_any<U> &&other);
 			
+			/*!
+				\brief In place construct.
+
+				\param tag The tag to specify what type of value to construct.
+				\param args The arguments to pass to the value constructor.
+			*/
 			template <typename U, typename... Args>
 			poly_any(std::in_place_type_t<U> tag, Args &&... args);
 

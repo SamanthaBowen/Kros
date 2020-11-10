@@ -91,7 +91,7 @@ void Minimap::AddPath(const Location &start, const Location &end)
 
 void Minimap::HandleStatusChanged(const Status &newStatus)
 {
-	mYou->SetOrientation(rotz_quat(-newStatus.GetOrientation().GetHeadingInRadians()));
+	mYou->SetOrientation(rotz_quat(-newStatus.GetCompassOrientation().GetHeadingInRadians()));
 
 	const Length x = (newStatus.GetLocation().GetLongitudeInDegrees() - mMapOrigin.GetLongitudeInDegrees()) * scalePerDegree;
 	const Length y = (newStatus.GetLocation().GetLatitudeInDegrees() - mMapOrigin.GetLatitudeInDegrees()) * scalePerDegree;

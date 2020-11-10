@@ -7,6 +7,11 @@
 
 namespace Unicorn::Aux::Geolocation
 {
+	/*!
+		\brief A Measurer that returns a manually set Geolocation mesurement.
+
+		This is the coordinate system used by the United States' GPS (Global Positioning System).
+	*/
 	class FixedMeasurer :
 		public Measurer
 	{

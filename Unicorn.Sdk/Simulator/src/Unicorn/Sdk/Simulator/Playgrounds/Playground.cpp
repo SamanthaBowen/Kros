@@ -106,8 +106,6 @@ using namespace Unicorn::Sdk::Simulator::Playgrounds;
 using namespace Unicorn::Sdk::Simulator::Reference;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
-using GeoOrientation = Unicorn::Aux::Geolocation::Orientation;
-
 namespace
 {
 	double GetHeadingAngle(const vec<Length, 3> &delta)
@@ -122,9 +120,9 @@ namespace
 
 	void AddStraightPathLandmarkSegment(Earth *earth, Location start, Location end)
 	{
-		const auto startStatus = Status(start, GeoOrientation());
+		const auto startStatus = Status(start);
 
-		auto delta = Pose(Status(end, GeoOrientation())).RelativeTo(Pose(startStatus));
+		auto delta = Pose(Status(end)).RelativeTo(Pose(startStatus));
 		const auto deltaMag = mag(delta.Position);
 
 		if (deltaMag > 2*m)
@@ -151,9 +149,9 @@ namespace
 
 	void AddStraightPath(Earth *earth, const shared_ptr<Navigator::Minimap> &minimap, Location start, Location end)
 	{
-		const auto startStatus = Status(start, GeoOrientation());
+		const auto startStatus = Status(start);
 
-		auto delta = Pose(Status(end, GeoOrientation())).RelativeTo(Pose(startStatus));
+		auto delta = Pose(Status(end)).RelativeTo(Pose(startStatus));
 		const auto deltaMag = mag(delta.Position);
 
 		if (deltaMag > 16*m)
@@ -181,15 +179,15 @@ namespace
 		const double headingStartToMid =
 			GetHeadingAngle
 			(
-				Pose(Status(mid, GeoOrientation())).RelativeTo(Pose(Status(start, GeoOrientation()))).Position
+				Pose(Status(mid)).RelativeTo(Pose(Status(start))).Position
 			);
 		const double headingMidToEnd =
 			GetHeadingAngle
 			(
-				Pose(Status(end, GeoOrientation())).RelativeTo(Pose(Status(mid, GeoOrientation()))).Position
+				Pose(Status(end)).RelativeTo(Pose(Status(mid))).Position
 			);
 
-		const auto midStatus = Status(mid, GeoOrientation());
+		const auto midStatus = Status(mid);
 
 		const auto offset =
 			Pose

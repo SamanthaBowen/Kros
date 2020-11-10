@@ -24,7 +24,7 @@ namespace Unicorn::Aux::Clipboards
 
 			const std::multiset<std::unique_ptr<Clip>, TimeCreatedLess> &GetClips();	//!< \return The set of Clips available from this Clipboard.
 			Clip *GetPrimaryClip();														//!< \return The Clip that the user will most likely want to access.
-			Clip *MakeClip(const Utils::Text::any_text &obj);							//!< \brief Store an object as a newly created Clip.
+			Clip *CreateClip(const Utils::Text::any_text &obj);							//!< \brief Store an object as a newly created Clip.
 		private:
 			std::multiset<std::unique_ptr<Clip>, TimeCreatedLess> mClips;
 	};

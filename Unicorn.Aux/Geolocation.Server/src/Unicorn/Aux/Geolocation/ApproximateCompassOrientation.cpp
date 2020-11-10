@@ -1,4 +1,4 @@
-#include "ApproximateOrientation.hpp"
+#include "ApproximateCompassOrientation.hpp"
 
 #include <boost/qvm/mat_access.hpp>
 
@@ -11,7 +11,7 @@ using namespace boost::units::si;
 using namespace Unicorn::Utils::Math;
 using namespace Unicorn::Aux::Geolocation;
 
-const euler_angle &ApproximateOrientation::GetMeanEuler() const
+const euler_angle &ApproximateCompassOrientation::GetMeanEuler() const
 {
 	if (!mMeanEuler)
 		mMeanEuler = euler_angle(mMean);
@@ -19,32 +19,32 @@ const euler_angle &ApproximateOrientation::GetMeanEuler() const
 	return *mMeanEuler;
 }
 
-quantity<degree::plane_angle> ApproximateOrientation::GetHeading() const
+quantity<degree::plane_angle> ApproximateCompassOrientation::GetHeading() const
 {
 	return quantity<degree::plane_angle>(GetMeanEuler().Yaw);
 }
 
-quantity<degree::plane_angle> ApproximateOrientation::GetPitch() const
+quantity<degree::plane_angle> ApproximateCompassOrientation::GetPitch() const
 {
 	return quantity<degree::plane_angle>(GetMeanEuler().Pitch);
 }
 
-quantity<degree::plane_angle> ApproximateOrientation::GetRoll() const
+quantity<degree::plane_angle> ApproximateCompassOrientation::GetRoll() const
 {
 	return quantity<degree::plane_angle>(GetMeanEuler().Roll);
 }
 
-quantity<degree::plane_angle> ApproximateOrientation::GetHeadingError() const
+quantity<degree::plane_angle> ApproximateCompassOrientation::GetHeadingError() const
 {
 	return quantity<degree::plane_angle>(A00(mVarianceInRadiansSq) * radians);
 }
 
-quantity<degree::plane_angle> ApproximateOrientation::GetPitchError() const
+quantity<degree::plane_angle> ApproximateCompassOrientation::GetPitchError() const
 {
 	return quantity<degree::plane_angle>(A11(mVarianceInRadiansSq) * radians);
 }
 
-quantity<degree::plane_angle> ApproximateOrientation::GetRollError() const
+quantity<degree::plane_angle> ApproximateCompassOrientation::GetRollError() const
 {
 	return quantity<degree::plane_angle>(A22(mVarianceInRadiansSq) * radians);
 }

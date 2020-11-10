@@ -56,17 +56,17 @@ GeolocationStatus::GeolocationStatus(shared_ptr<Measurer> geolocationMeasurer) :
 		auto headingSource =
 			make_shared<SubpropertySource<Status, utf8>>
 			(
-				statusSource, [](const auto &obj) { return std::to_string(obj.GetOrientation().GetHeadingInDegrees()) + "°"; }, nullptr
+				statusSource, [](const auto &obj) { return std::to_string(obj.GetCompassOrientation().GetHeadingInDegrees()) + "°"; }, nullptr
 			);
 		auto pitchSource =
 			make_shared<SubpropertySource<Status, utf8>>
 			(
-				statusSource, [](const auto &obj) { return std::to_string(obj.GetOrientation().GetPitchInDegrees()) + "°"; }, nullptr
+				statusSource, [](const auto &obj) { return std::to_string(obj.GetCompassOrientation().GetPitchInDegrees()) + "°"; }, nullptr
 			);
 		auto rollSource =
 			make_shared<SubpropertySource<Status, utf8>>
 			(
-				statusSource, [](const auto &obj) { return std::to_string(obj.GetOrientation().GetRollInDegrees()) + "°"; }, nullptr
+				statusSource, [](const auto &obj) { return std::to_string(obj.GetCompassOrientation().GetRollInDegrees()) + "°"; }, nullptr
 			);
 
 		// TODO: Have GridContainers use Styling::Gravity/GravitySpec instead of Layout::Alignment.

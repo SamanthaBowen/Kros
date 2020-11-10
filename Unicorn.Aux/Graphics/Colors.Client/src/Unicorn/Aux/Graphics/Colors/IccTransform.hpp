@@ -15,6 +15,12 @@ namespace Unicorn::Aux::Graphics::Colors
 {
 	class IccProfile;
 
+	/*!
+		\brief Transformer of colors between color spaces.
+
+		\tparam Src Source color type.
+		\tparam Dst Destination color type.
+	*/
 	template <typename Src, typename Dst>
 	class IccTransform
 	{

@@ -19,12 +19,20 @@ namespace Unicorn::Aux::Input
 		class ActionImpl;
 	}
 
+	/*!
+		\brief ActionSet metadata.
+	*/
 	struct ActionSetInfo
 	{
 		Utils::Text::utf8 Name;
 		uint32_t OpenxrPriority;
 	};
 
+	/*!
+		\brief Represents a set of action that are provided at once.
+
+		This is similar to OpenXR's XrActionSet.
+	*/
 	class ActionSet
 	{
 		friend Session;
@@ -53,15 +61,28 @@ namespace Unicorn::Aux::Input
 			bool operator!=(const ActionSet &rhs) const;
 			size_t hash_code() const;
 
-			const_iterator begin() const;
-			const_iterator end() const;
+			const_iterator begin() const;	//!< Get the begin iterator of Actions within this set.
+			const_iterator end() const;		//!< Get the end (after-the-last) iterator of Actions within this set.
 
 			const Utils::Id &GetId() const;
 			const ActionSetInfo &GetInfo() const;
 
+			/*!
+				\brief Get the Action within this set that has the given ID.
+
+				\tparam T The action's value type (or void for any action).
+				\param id The ID of the Action to look for.
+			*/
 			template <typename T = void>
 			Action<T> GetAction(Utils::Text::utf8_view id) const;
 
+			/*!
+				\brief Create and export a new Action with the given ID, info, and value type.
+
+				\tparam T The action's value type.
+				\param id The ID of the Action to create and export.
+				\param info The info the Action to create and export.
+			*/
 			template <typename T>
 			Action<T> ExportAction(Utils::Text::utf8 id, ActionInfo &&info) const;
 		private:

@@ -2,11 +2,18 @@
 #define Unicorn_Aux_Graphics_Colors_Bgr_hpp
 
 #include "detail/channel_traits.hpp"
-
 #include "Rgb.hpp"
 
 namespace Unicorn::Aux::Graphics::Colors
 {
+	/*!
+		\brief Represents a color space dependent color encoded as Blue, Green, and Red.
+
+		For unsigned integer types, channel values range from the minimum value (0) to the maximum value.
+		For floating-point types, channel values fit the range [0, 1].
+
+		\tparam T The color channel scalar type.
+	*/
 	template <typename T = float>
 	struct Bgr
 	{
@@ -17,13 +24,24 @@ namespace Unicorn::Aux::Graphics::Colors
 			T BGR[3];
 			struct
 			{
-				T B;
-				T G;
-				T R;
+				T B;	//!< Blue
+				T G;	//!< Green
+				T R;	//!< Red
 			};
 		};
 
+		/*!
+			\brief Construct with uninitialized values.
+		*/
 		constexpr Bgr();
+
+		/*!
+			\brief Construct with given Blue, Green, and Red values.
+
+			\param b Blue
+			\param g Green
+			\param r Red
+		*/
 		constexpr Bgr(T b, T g, T r);
 
 		template <typename U>
@@ -49,11 +67,25 @@ namespace Unicorn::Aux::Graphics::Colors
 			return Rgb<T>(R, G, B);
 		}
 
+		/*!
+			\brief Access channel value.
+
+			[0] = Blue
+			[1] = Green
+			[2] = Red
+		*/
 		constexpr T &operator[](size_t index)
 		{
 			return BGR[index];
 		}
 
+		/*!
+			\brief Access channel value.
+
+			[0] = Blue
+			[1] = Green
+			[2] = Red
+		*/
 		constexpr const T &operator[](size_t index) const
 		{
 			return BGR[index];
@@ -98,6 +130,13 @@ namespace Unicorn::Aux::Graphics::Colors
 		static_assert(alignof(Bgr<T>) == alignof(T));
 	}
 
+	/*!
+		\brief Represents a color space dependent color encoded as Blue, Green, Red, and Alpha.
+
+		Similar to Bgr, but with an Opacity (Alpha) channel.
+
+		\tparam T The color channel scalar type.
+	*/
 	template <typename T = float>
 	struct Bgra
 	{
@@ -113,17 +152,27 @@ namespace Unicorn::Aux::Graphics::Colors
 					Bgr<T> BGR;
 					struct
 					{
-						T B;
-						T G;
-						T R;
+						T B;	//!< Blue
+						T G;	//!< Green
+						T R;	//!< Red
 					};
 				};
-				T A;
+				T A;	//!< Alpha
 			};
 		};
 
+		/*!
+			\brief Construct with uninitialized values.
+		*/
 		constexpr Bgra();
+
+		/*!
+			\brief Construct or explicit cast from BGR color.
+
+			Alpha is set to full opacity.
+		*/
 		constexpr explicit Bgra(const Bgr<T> &bgr);
+
 		constexpr Bgra(const Bgr<T> &bgr, T a);
 		constexpr Bgra(T b, T g, T r, T a);
 

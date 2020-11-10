@@ -1,4 +1,4 @@
-#include "Orientation.hpp"
+#include "CompassOrientation.hpp"
 
 #include <Unicorn/Utils/Math/Constants.hpp>
 
@@ -22,7 +22,7 @@ namespace
 	}
 }
 
-Orientation::Orientation
+CompassOrientation::CompassOrientation
 (
 	quantity<degree::plane_angle> heading,
 	quantity<degree::plane_angle> pitch,
@@ -36,7 +36,7 @@ Orientation::Orientation
 	mQuat = *mEuler;
 }
 
-const euler_angle &Orientation::GetEuler() const
+const euler_angle &CompassOrientation::GetEuler() const
 {
 	if (!mEuler)
 		mEuler = euler_angle(mQuat);
@@ -44,17 +44,17 @@ const euler_angle &Orientation::GetEuler() const
 	return *mEuler;
 }
 
-quantity<degree::plane_angle> Orientation::GetHeading() const
+quantity<degree::plane_angle> CompassOrientation::GetHeading() const
 {
 	return quantity<degree::plane_angle>(AdjustHeading(-GetEuler().Yaw));
 }
 
-quantity<degree::plane_angle> Orientation::GetPitch() const
+quantity<degree::plane_angle> CompassOrientation::GetPitch() const
 {
 	return quantity<degree::plane_angle>(GetEuler().Pitch);
 }
 
-quantity<degree::plane_angle> Orientation::GetRoll() const
+quantity<degree::plane_angle> CompassOrientation::GetRoll() const
 {
 	return quantity<degree::plane_angle>(-GetEuler().Roll);
 }

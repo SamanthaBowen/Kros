@@ -47,16 +47,16 @@ namespace
 	}
 }
 
-Status::Status(const Location &location, const Orientation &orientation) :
-	mPose(location.GetXYZ(), GetLocalQuat(location) * GetZeroNorthQuat() * orientation.GetQuaternion())
+Status::Status(const Location &location, const CompassOrientation &compassOrientation) :
+	mPose(location.GetXYZ(), GetLocalQuat(location) * GetZeroNorthQuat() * compassOrientation.GetQuaternion())
 {
 }
 
-Orientation Status::GetOrientation() const
+CompassOrientation Status::GetCompassOrientation() const
 {
 	// TODO: Confirm math.
 	return
-		Orientation
+		CompassOrientation
 		(
 			inverse(GetLocalQuat(GetLocation()) * GetZeroNorthQuat()) *
 			mPose.Orientation

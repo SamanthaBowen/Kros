@@ -334,7 +334,7 @@ namespace
 		const auto &caret = context.GetCaret();
 
 		if (const auto selection = caret->GetAttachedSelection())
-			context.GetClipboard().MakeClip(selection->GetSelected());
+			context.GetClipboard().CreateClip(selection->GetSelected());
 	}
 
 	void Cut(BasicTextInputMethod::Context &context)
@@ -343,7 +343,7 @@ namespace
 
 		if (const auto selection = caret->GetAttachedSelection())
 		{
-			context.GetClipboard().MakeClip(selection->GetSelected());
+			context.GetClipboard().CreateClip(selection->GetSelected());
 			context.CaretErase(selection->GetOppositeCaret(caret.get())->GetTextPosition());
 			context.CaretStopSelection();
 		}

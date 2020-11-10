@@ -8,6 +8,9 @@
 
 namespace Unicorn::Aux::Geolocation
 {
+	/*!
+		\brief Represents a Measurer that combines a relative pose sensor with a Measurer for the origin.
+	*/
 	class RelativeMeasurer :
 		public Measurer
 	{

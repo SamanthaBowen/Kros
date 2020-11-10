@@ -8,17 +8,27 @@ namespace Unicorn::Aux::Geolocation
 {
 	struct Wgs;
 
+	/*!
+		\brief Represents a position in Earth's frame of reference in ECEF (Earth-Centered, Earth-Fixed) coordinates.
+	*/
 	struct Ecef
 	{
 		using Length = boost::units::quantity<boost::units::si::length>;
 
-		Length X;
-		Length Y;
-		Length Z;
+		Length X;	//!< Length along axis from center towards intersection between Equator and Prime Meridian.
+		Length Y;	//!< Length along axis from center towards intersection between Equator and 90° east meridian.
+		Length Z;	//!< Length along axis from center towards North Pole.
 
+		/*!
+			\brief Construct with uninitialized values.
+		*/
 		constexpr Ecef();
+
 		constexpr Ecef(Length x, Length y, Length z);
 
+		/*!
+			\brief Implicit cast to WGS coordinates.
+		*/
 		operator Wgs() const;
 
 		constexpr double GetXInMeters() const

@@ -2,27 +2,36 @@
 #define Unicorn_Aux_Geolocation_Status_hpp
 
 #include "Location.hpp"
-#include "Orientation.hpp"
+#include "CompassOrientation.hpp"
 #include "Pose.hpp"
 
 namespace Unicorn::Aux::Geolocation
 {
+	/*!
+		\brief Represents a pose measurement in Earth's reference frame.
+	*/
 	class Status
 	{
 		public:
+			/*!
+				\brief Construct with default pose.
+			*/
 			Status() = default;
 			// TODO: ApproximateLocation and ApproximateOrientation.
 			explicit Status(const Pose &pose);
 			explicit Status(const Location &location);
-			Status(const Location &location, const Orientation &orientation);
+			Status(const Location &location, const CompassOrientation &compassOrientation);
 
+			/*!
+				\brief Explicit cast to Pose with ECEF coordinates relative to Earth's reference frame.
+			*/
 			explicit operator const Pose &() const;
 
 			// TODO: ApproximatePose
 			Status OffsetBy(const Pose &offset) const;
 
 			Location GetLocation() const;
-			Orientation GetOrientation() const;
+			CompassOrientation GetCompassOrientation() const;
 		private:
 			Pose mPose;
 	};
@@ -33,7 +42,7 @@ namespace Unicorn::Aux::Geolocation
 	}
 
 	inline Status::Status(const Location &location) :
-		Status(location, Orientation())
+		Status(location, CompassOrientation())
 	{
 	}
 

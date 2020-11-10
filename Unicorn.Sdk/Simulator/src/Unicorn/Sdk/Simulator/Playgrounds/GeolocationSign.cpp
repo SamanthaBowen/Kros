@@ -42,7 +42,7 @@ GeolocationSign::GeolocationSign(const shared_ptr<Measurer> &geolocationMeasurer
 			[](auto &&status) -> utf8
 			{
 				const auto &location = status.GetLocation();
-				const auto &orientation = status.GetOrientation();
+				const auto &compassOrientation = status.GetCompassOrientation();
 
 				return
 					"("
@@ -58,9 +58,9 @@ GeolocationSign::GeolocationSign(const shared_ptr<Measurer> &geolocationMeasurer
 					")\n"
 					*/
 					"("
-					"head=" + std::to_string(orientation.GetHeadingInDegrees()) + "°" ", "
-					"ptch=" + std::to_string(orientation.GetPitchInDegrees()) + "°" ", "
-					"roll=" + std::to_string(orientation.GetRollInDegrees()) + "°"
+					"head=" + std::to_string(compassOrientation.GetHeadingInDegrees()) + "°" ", "
+					"ptch=" + std::to_string(compassOrientation.GetPitchInDegrees()) + "°" ", "
+					"roll=" + std::to_string(compassOrientation.GetRollInDegrees()) + "°"
 					")";
 			},
 			nullptr

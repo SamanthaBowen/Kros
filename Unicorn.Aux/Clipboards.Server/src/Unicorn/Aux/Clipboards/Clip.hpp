@@ -21,7 +21,7 @@ namespace Unicorn::Aux::Clipboards
 		public:
 			// TODO: constexpr std::shared_ptr<Core::Domain> GetOrigin() const;
 			std::chrono::steady_clock::time_point GetTimeCreated() const;	//!< \return The date and time the Clip was created.
-			std::optional<Utils::Text::utf8> GetValue();		//!< \return The object that was copied or stored.
+			std::optional<Utils::Text::utf8> GetValue();					//!< \return The object that was copied or stored.
 		private:
 			std::chrono::steady_clock::time_point mTimeCreated;
 			Utils::Text::utf8 mValue;

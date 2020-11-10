@@ -6,6 +6,14 @@
 
 namespace Unicorn::Aux::Graphics::Colors
 {
+	/*!
+		\brief Represents a color space dependent color encoded as Cyan, Magenta, Yellow, and Key.
+
+		For unsigned integer types, channel values range from the minimum value (0) to the maximum value.
+		For floating-point types, channel values fit the range [0, 1].
+
+		\tparam T The color channel scalar type.
+	*/
 	template <typename T = float>
 	struct Cmyk
 	{
@@ -16,18 +24,29 @@ namespace Unicorn::Aux::Graphics::Colors
 			T CMYK[4];
 			struct
 			{
-				T C;
-				T M;
-				T Y;
-				T K;
+				T C;	//!< Cyan
+				T M;	//!< Magent
+				T Y;	//!< Yellow
+				T K;	//!< Key
 			};
 		};
 
+		/*!
+			\brief Construct with uninitialized values.
+		*/
 		constexpr Cmyk() :
 			C(), M(), Y(), K()
 		{
 		}
 
+		/*!
+			\brief Construct with given Cyan, Magenta, Yellow, and Key values.
+
+			\param c Cyan
+			\param m Magent
+			\param y Yellow
+			\param k Key
+		*/
 		constexpr Cmyk(T c, T m, T y, T k) :
 			C(c), M(m), Y(y), K(k)
 		{
@@ -70,17 +89,40 @@ namespace Unicorn::Aux::Graphics::Colors
 			return Rgb<float>(*this);
 		}
 
+		/*!
+			\brief Access channel value.
+
+			[0] = Cyan
+			[1] = Magenta
+			[2] = Yellow
+			[3] = Key
+		*/
 		constexpr T &operator[](size_t index)
 		{
 			return CMYK[index];
 		}
 
+		/*!
+			\brief Access channel value.
+
+			[0] = Cyan
+			[1] = Magenta
+			[2] = Yellow
+			[3] = Key
+		*/
 		constexpr const T &operator[](size_t index) const
 		{
 			return CMYK[index];
 		}
 	};
 
+	/*!
+		\brief Represents a color space dependent color encoded as Cyan, Magenta, Yellow, Key, and Alpha.
+
+		Similar to Cmyk, but with an Opacity (Alpha) channel.
+
+		\tparam T The color channel scalar type.
+	*/
 	template <typename T = float>
 	struct Cmyka
 	{
@@ -96,21 +138,29 @@ namespace Unicorn::Aux::Graphics::Colors
 					Cmyk<T> CMYK;
 					struct
 					{
-						T C;
-						T M;
-						T Y;
-						T K;
+						T C;	//!< Cyan
+						T M;	//!< Magenta
+						T Y;	//!< Yellow
+						T K;	//!< Key
 					};
 				};
-				T A;
+				T A;	//!< Alpha
 			};
 		};
 
+		/*!
+			\brief Construct with uninitialized values.
+		*/
 		constexpr Cmyka() :
 			CMYK(), A()
 		{
 		}
 
+		/*!
+			\brief Construct or explicit cast from CMYK color.
+
+			Alpha is set to full opacity.
+		*/
 		constexpr explicit Cmyka(const Cmyk<T> &cmyk) :
 			CMYK(cmyk), A(detail::channel_traits<T>::max)
 		{
@@ -121,6 +171,15 @@ namespace Unicorn::Aux::Graphics::Colors
 		{
 		}
 
+		/*!
+			\brief Construct with given Cyan, Magenta, Yellow, Key, and Alpha values.
+
+			\param c Cyan
+			\param m Magent
+			\param y Yellow
+			\param k Key
+			\param a Alpha
+		*/
 		constexpr Cmyka(T c, T m, T y, T k, T a) :
 			C(c), M(m), Y(y), K(k), A(a)
 		{

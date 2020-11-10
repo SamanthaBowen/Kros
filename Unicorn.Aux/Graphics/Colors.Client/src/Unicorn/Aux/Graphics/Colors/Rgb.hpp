@@ -5,6 +5,14 @@
 
 namespace Unicorn::Aux::Graphics::Colors
 {
+	/*!
+		\brief Represents a color space dependent color encoded as Red, Green, and Blue.
+
+		For unsigned integer types, channel values range from the minimum value (0) to the maximum value.
+		For floating-point types, channel values fit the range [0, 1].
+
+		\tparam T The color channel scalar type.
+	*/
 	template <typename T = float>
 	struct Rgb
 	{
@@ -15,23 +23,48 @@ namespace Unicorn::Aux::Graphics::Colors
 			T RGB[3];
 			struct
 			{
-				T R;
-				T G;
-				T B;
+				T R;	//!< Red
+				T G;	//!< Green
+				T B;	//!< Blue
 			};
 		};
 
+		/*!
+			\brief Construct with uninitialized value.
+		*/
 		constexpr Rgb();
+
+		/*!
+			\brief Construct with given Red, Green, and Blue values.
+
+			\param r Red
+			\param g Green
+			\param b Blue
+		*/
 		constexpr Rgb(T r, T g, T b);
 
 		template <typename U>
 		constexpr Rgb(const Rgb<U> &obj);
 
+		/*!
+			\brief Access channel value.
+
+			[0] = Red
+			[1] = Green
+			[2] = Blue
+		*/
 		constexpr T &operator[](size_t index)
 		{
 			return RGB[index];
 		}
 
+		/*!
+			\brief Access channel value.
+
+			[0] = Red
+			[1] = Green
+			[2] = Blue
+		*/
 		constexpr const T &operator[](size_t index) const
 		{
 			return RGB[index];
@@ -62,6 +95,13 @@ namespace Unicorn::Aux::Graphics::Colors
 		static_assert(sizeof(Rgb<T>) == 3*sizeof(T));
 	}
 
+	/*!
+		\brief Represents a color space dependent color encoded as Red, Green, Blue, and Alpha.
+
+		Similar to Rgb, but with an Opacity (Alpha) channel.
+
+		\tparam T The color channel scalar type.
+	*/
 	template <typename T = float>
 	struct Rgba
 	{
@@ -77,18 +117,31 @@ namespace Unicorn::Aux::Graphics::Colors
 					Rgb<T> RGB;
 					struct
 					{
-						T R;
-						T G;
-						T B;
+						T R;	//!< Red
+						T G;	//!< Green
+						T B;	//!< Blue
 					};
 				};
-				T A;
+				T A;	//!< Alpha
 			};
 		};
 
+		/*!
+			\brief Construct with uninitialized value.
+		*/
 		constexpr Rgba();
+
 		constexpr explicit Rgba(const Rgb<T> &rgb);
 		constexpr Rgba(const Rgb<T> &rgb, T a);
+
+		/*!
+			\brief Construct with given Red, Green, Blue, and Alpha values.
+
+			\param r Red
+			\param g Green
+			\param b Blue
+			\param a Alpha
+		*/
 		constexpr Rgba(T r, T g, T b, T a);
 
 		template <typename U>

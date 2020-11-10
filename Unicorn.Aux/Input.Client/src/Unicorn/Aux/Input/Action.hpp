@@ -19,11 +19,21 @@ namespace Unicorn::Aux::Input
 		class ActionSetImpl;
 	}
 
+	/*!
+		\brief Action metadata.
+	*/
 	struct ActionInfo
 	{
 		Utils::Text::utf8 Name;
 	};
 
+	/*!
+		\brief Represents an intended action by the user.
+
+		This is similar to OpenXR's XrAction.
+
+		\tparam T The action value type (or void to include all value types).
+	*/
 	template <typename T = void>
 	class Action;
 
@@ -44,7 +54,11 @@ namespace Unicorn::Aux::Input
 			ActionSet GetActionSet() const;
 			const Utils::Text::utf8 &GetId() const;
 
+			/*!
+				\brief Get the action value type.
+			*/
 			std::type_index GetType() const;
+
 			const ActionInfo &GetInfo() const;
 		private:
 			const detail::ActionImpl *mImpl;
@@ -63,12 +77,21 @@ namespace Unicorn::Aux::Input
 			Action(const detail::ActionImpl *impl);
 	};
 
+	/*!
+		\brief Action that is performed through a variable.
+	*/
 	template <typename T>
 	using VariableAction = Action<std::shared_ptr<Variable<T>>>;
 
+	/*!
+		\brief Action that is presented to the user through an event provider (e.g. caps lock indicator).
+	*/
 	template <typename T>
 	using OutSignalAction = Action<std::shared_ptr<OutSignal<T>>>;
 
+	/*!
+		\brief Action that is performed by the user through an event (e.g. input text action).
+	*/
 	template <typename T>
 	using InSignalAction = Action<std::shared_ptr<InSignal<T>>>;
 

@@ -7,9 +7,16 @@
 
 namespace Unicorn::Aux::Geolocation
 {
+	/*!
+		\brief Represents a sensor or measurement device that provides position and orientation information in Earth's reference frame.
+	*/
 	class Measurer
 	{
 		public:
+			// TODO: This should be Space instead of Status?
+			/*!
+				\brief Gets the measured position and orientation.
+			*/
 			Status GetStatus() const;
 
 			template <typename H>

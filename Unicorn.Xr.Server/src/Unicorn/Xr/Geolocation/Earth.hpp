@@ -52,7 +52,7 @@ namespace Unicorn::Xr
 
 		inline void Earth::MoveLandmark(const std::shared_ptr<MovableEntity> &entity, const Aux::Geolocation::Location &location)
 		{
-			MoveLandmark(entity, Aux::Geolocation::Status(location, Aux::Geolocation::Orientation()));
+			MoveLandmark(entity, Aux::Geolocation::Status(location));
 		}
 	}
 }

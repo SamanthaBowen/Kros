@@ -16,6 +16,12 @@ namespace Unicorn::Aux::Graphics::Colors
 {
 	class IccProfile;
 
+	/*!
+		\brief Converter between color space independent color and color space dependent color.
+
+		\tparam Src Source color type.
+		\tparam Dst Destination color type.
+	*/
 	template <typename Src, typename Dst>
 	class IccConverter;
 

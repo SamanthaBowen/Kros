@@ -1,19 +1,19 @@
-#ifndef Unicorn_Aux_Geolocation_ApproximateOrientation_hpp
-#define Unicorn_Aux_Geolocation_ApproximateOrientation_hpp
+#ifndef Unicorn_Aux_Geolocation_ApproximateCompassOrientation_hpp
+#define Unicorn_Aux_Geolocation_ApproximateCompassOrientation_hpp
 
-#include "Orientation.hpp"
+#include "CompassOrientation.hpp"
 
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/mat_operations.hpp>
 
 namespace Unicorn::Aux::Geolocation
 {
-	class ApproximateOrientation
+	class ApproximateCompassOrientation
 	{
 		public:
 			using Angle = boost::units::quantity<boost::units::degree::plane_angle>;
 
-			explicit ApproximateOrientation(const Orientation &exactValue);
+			explicit ApproximateCompassOrientation(const CompassOrientation &exactValue);
 
 			Angle GetHeading() const;
 			Angle GetPitch() const;
@@ -36,23 +36,23 @@ namespace Unicorn::Aux::Geolocation
 			const Utils::Math::euler_angle &GetMeanEuler() const;
 	};
 
-	inline ApproximateOrientation::ApproximateOrientation(const Orientation &exactValue) :
+	inline ApproximateCompassOrientation::ApproximateCompassOrientation(const CompassOrientation &exactValue) :
 		mMean(exactValue.GetQuaternion()),
 		mVarianceInRadiansSq(boost::qvm::zero_mat<double, 3, 3>())
 	{
 	}
 
-	inline double ApproximateOrientation::GetHeadingInDegrees() const
+	inline double ApproximateCompassOrientation::GetHeadingInDegrees() const
 	{
 		return GetHeading() / boost::units::degree::degrees;
 	}
 
-	inline double ApproximateOrientation::GetPitchInDegrees() const
+	inline double ApproximateCompassOrientation::GetPitchInDegrees() const
 	{
 		return GetPitch() / boost::units::degree::degrees;
 	}
 
-	inline double ApproximateOrientation::GetRollInDegrees() const
+	inline double ApproximateCompassOrientation::GetRollInDegrees() const
 	{
 		return GetRoll() / boost::units::degree::degrees;
 	}

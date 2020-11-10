@@ -3,13 +3,7 @@
 
 #include "CiexyY.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Graphics
-{
-namespace Colors
+namespace Unicorn::Aux::Graphics::Colors
 {
 	/*
 		Uses standards from
@@ -19,12 +13,16 @@ namespace Colors
 
 	namespace Illuminants
 	{
+		/*!
+			\brief CIE Standard Illuminant D50
+		*/
 		constexpr CieXYZ D50 {0.9642, 1.0, 0.8249};
+
+		/*!
+			\brief CIE Standard Illuminant D65
+		*/
 		constexpr CieXYZ D65 {0.9505, 1.0, 1.0890};
 	};
-}
-}
-}
 }
 
 #endif

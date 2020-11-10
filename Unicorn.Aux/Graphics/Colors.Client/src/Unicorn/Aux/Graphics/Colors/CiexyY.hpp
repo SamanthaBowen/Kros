@@ -1,16 +1,13 @@
 #ifndef Unicorn_Aux_Graphics_Colors_CiexyY_hpp
 #define Unicorn_Aux_Graphics_Colors_CiexyY_hpp
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Graphics
-{
-namespace Colors
+namespace Unicorn::Aux::Graphics::Colors
 {
 	struct CieXYZ;
 
+	/*!
+		\brief Represents a color space independent color encoded as CIE 1931 xyY.
+	*/
 	struct CiexyY
 	{
 		union
@@ -35,9 +32,6 @@ namespace Colors
 
 		constexpr operator CieXYZ() const;
 	};
-}
-}
-}
 }
 
 #include "CieXYZ.hpp"

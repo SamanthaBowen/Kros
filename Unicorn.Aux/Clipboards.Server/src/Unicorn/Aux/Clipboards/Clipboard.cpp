@@ -22,7 +22,7 @@ Clip *Clipboard::GetPrimaryClip()
 		return nullptr;
 }
 
-Clip *Clipboard::MakeClip(const any_text &obj)
+Clip *Clipboard::CreateClip(const any_text &obj)
 {
 	// TODO: Keep history, but clean out old ones.
 	mClips.clear();

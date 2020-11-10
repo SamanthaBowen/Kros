@@ -7,16 +7,13 @@
 #include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/vec_mat_operations.hpp>
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Graphics
-{
-namespace Colors
+namespace Unicorn::Aux::Graphics::Colors
 {
 	struct CieXYZ;
 
+	/*!
+		\brief Represents a color space independent color encoded as Long, Medium, and Short (wavelengths).
+	*/
 	struct Lms
 	{
 		static inline Lms Bradford(const CieXYZ &obj);
@@ -26,9 +23,9 @@ namespace Colors
 			float LMS[3];
 			struct
 			{
-				float L;
-				float M;
-				float S;
+				float L;	//!< Long wavelength
+				float M;	//!< Medium wavelength
+				float S;	//!< Short wavelength
 			};
 		};
 
@@ -54,19 +51,10 @@ namespace Colors
 		inline CieXYZ Bradford() const;
 	};
 }
-}
-}
-}
 
 #include "CieXYZ.hpp"
 
-namespace Unicorn
-{
-namespace Aux
-{
-namespace Graphics
-{
-namespace Colors
+namespace Unicorn::Aux::Graphics::Colors
 {
 	inline Lms Lms::Bradford(const CieXYZ &obj)
 	{
@@ -91,9 +79,6 @@ namespace Colors
 
 		return CieXYZ(inverse(bradford) * boost::qvm::vec<float, 3>(*this));
 	}
-}
-}
-}
 }
 
 #endif

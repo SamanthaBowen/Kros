@@ -18,6 +18,11 @@ namespace Unicorn::Aux::Input
 		class ComponentImpl;
 	}
 
+	/*!
+		\brief Identifies a component of an input object.
+
+		\tparam T The Component value type (or void if unknown or not applicable).
+	*/
 	template <typename T = void>
 	class Component;
 
@@ -41,7 +46,12 @@ namespace Unicorn::Aux::Input
 			size_t hash_code() const;
 
 			const Utils::Id &GetId() const;
+
+			/*!
+				\brief Get the Component value type (or void if not applicable).
+			*/
 			std::type_index GetType() const;
+
 			const ComponentInfo &GetInfo() const;
 		private:
 			const detail::ComponentImpl *mImpl;
@@ -63,9 +73,15 @@ namespace Unicorn::Aux::Input
 			Component(const detail::ComponentImpl *impl);
 	};
 
+	/*!
+		\brief Input component that identifies a stored variable input (e.g. clicked).
+	*/
 	template <typename T>
 	using VariableComponent = Component<std::shared_ptr<Variable<T>>>;
 
+	/*!
+		\brief Input component that identifies an event input (e.g. scroll up).
+	*/
 	template <typename T>
 	using InSignalComponent = Component<std::shared_ptr<InSignal<T>>>;
 

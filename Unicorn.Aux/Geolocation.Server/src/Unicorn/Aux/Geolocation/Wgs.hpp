@@ -9,7 +9,11 @@ namespace Unicorn::Aux::Geolocation
 {
 	struct Ecef;
 
-	// WGS 84
+	/*!
+		\brief Represents a position in Earth's frame of reference in WGS 84 (World Geodetic System ) coordinates.
+
+		This is the coordinate system used by the United States' GPS (Global Positioning System).
+	*/
 	struct Wgs
 	{
 		using Angle = boost::units::quantity<boost::units::degree::plane_angle>;
@@ -19,9 +23,20 @@ namespace Unicorn::Aux::Geolocation
 		Angle Longitude;
 		Length Altitude;
 
+		/*!
+			\brief Construct with uninitialized values.
+		*/
 		constexpr Wgs();
+
 		constexpr Wgs(const Wgs &obj);
+
+		/*!
+			\brief Construct with given latitude and longitude with zero altitude.
+
+			Zero altitude is roughly sea level.
+		*/
 		constexpr Wgs(Angle latitude, Angle longitude);
+
 		constexpr Wgs(Angle latitude, Angle longitude, Length altitude);
 
 		operator Ecef() const;

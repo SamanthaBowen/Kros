@@ -25,8 +25,18 @@ namespace Unicorn::Aux::Graphics::Colors
 		float Green;
 		float Blue;
 
+		/*!
+			\brief Construct with Red, Green, and Blue equal to 0.
+		*/
 		constexpr Color();
+
 		constexpr Color(float red, float green, float blue);
+
+		/*!
+			\brief Construct or explicit cast from Color with Alpha.
+
+			This omits the Alpha channel.
+		*/
 		constexpr explicit Color(const Colora &color);
 
 		inline Color(const boost::qvm::vec<float, 3> &obj) :
@@ -44,6 +54,9 @@ namespace Unicorn::Aux::Graphics::Colors
 		size_t hash_code() const;
 	};
 
+	/*!
+		\brief Similar to Color, but with an Opacity (Alpha) channel.
+	*/
 	struct Colora
 	{
 		float Red;
@@ -51,6 +64,9 @@ namespace Unicorn::Aux::Graphics::Colors
 		float Blue;
 		float Alpha;
 
+		/*!
+			\brief Construct with Red, Green, Blue, and Alpha equal to 0.
+		*/
 		constexpr Colora() :
 			Red(0), Green(0), Blue(0), Alpha(0)
 		{
@@ -64,7 +80,13 @@ namespace Unicorn::Aux::Graphics::Colors
 		{
 		}
 
+		/*!
+			\brief Construct or implicit cast from BGR color.
+
+			Alpha is set to full opacity.
+		*/
 		constexpr Colora(const Color &color);
+
 		constexpr Colora(const Color &color, float alpha);
 		
 		constexpr bool operator ==(const Colora &rhs) const;
@@ -72,6 +94,9 @@ namespace Unicorn::Aux::Graphics::Colors
 		
 		size_t hash_code() const;
 		
+		/*!
+			\brief Alpha blend the given color over this color.
+		*/
 		constexpr Colora Blend(Colora over) const;
 	};
 

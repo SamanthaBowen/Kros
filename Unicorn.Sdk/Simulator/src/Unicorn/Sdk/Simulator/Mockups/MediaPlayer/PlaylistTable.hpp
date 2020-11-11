@@ -8,6 +8,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer
 {
+	//! \brief Feature bound to Playlist.
 	class PlaylistTable :
 		public Xr::Widgets::Features::Table<std::shared_ptr<Playlist>>
 	{

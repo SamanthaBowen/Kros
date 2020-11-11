@@ -13,11 +13,12 @@
 
 namespace Unicorn::Xr::Styling
 {
+	//! \brief The directions along which content (such as text) is layed out horizontally.
 	struct HorizontalFlow
 	{
-		static const HorizontalFlow LtrTtb;
-		static const HorizontalFlow LtrBtt;
-		static const HorizontalFlow RtlTtb;
+		static const HorizontalFlow LtrTtb;	//!< Left-to-Right, then Top-to-Bottom
+		static const HorizontalFlow LtrBtt;	//!< Left-to-Right, then Bottom-to-Top
+		static const HorizontalFlow RtlTtb;	//!< Right-to-Left, then Top-to-Bottom
 
 		static constexpr Orientation Orientation = Orientation::Horizontal;
 
@@ -35,10 +36,11 @@ namespace Unicorn::Xr::Styling
 		constexpr Direction GetSecondaryDirection() const;
 	};
 
+	//! \brief The directions along which content (such as text) is layed out vertically.
 	struct VerticalFlow
 	{
-		static const VerticalFlow TtbLtr;
-		static const VerticalFlow TtbRtl;
+		static const VerticalFlow TtbLtr;	//!< Top-to-Bottom, then Left-to-Right
+		static const VerticalFlow TtbRtl;	//!< Top-to-Bottom, then Right-to-Left
 
 		static constexpr Orientation Orientation = Orientation::Vertical;
 

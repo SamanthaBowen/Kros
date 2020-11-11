@@ -13,6 +13,7 @@
 
 namespace Unicorn::Aux::Media
 {
+	//! \brief Provides a limited set of MessageFormats to expect in a media stream.
 	class StreamFormat :
 		public Utils::cloneable<StreamFormat>,
 		public Utils::equatable<StreamFormat>

@@ -12,6 +12,7 @@
 
 namespace Unicorn::Aux::Media::Video
 {
+	//! \brief Mappings from image slices to subimages for each stereo channel.
 	class ImageStereoFormat
 	{
 		public:

@@ -8,6 +8,7 @@
 
 namespace Unicorn::Aux::Media::Video
 {
+	//! \brief An encoding scheme for Images where pixels or contigious groups of pixels (called macropixels) are encoded independently.
 	enum class MacropixelImageEncoding
 	{
 		B8G8R8		= std::underlying_type_t<ImageEncoding>(ImageEncoding::B8G8R8),

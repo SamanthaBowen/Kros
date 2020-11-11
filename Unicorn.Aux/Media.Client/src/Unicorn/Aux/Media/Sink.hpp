@@ -7,6 +7,7 @@
 
 namespace Unicorn::Aux::Media
 {
+	//! A Node with only one SinkPin.
 	class Sink :
 		public Node
 	{

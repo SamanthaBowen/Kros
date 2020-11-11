@@ -7,6 +7,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::Statuses
 {
+	//! \brief Section in StatusWindow for monitoring system status or controlling a service.
 	class StatusSection :
 		public Xr::Widgets::Section
 	{

@@ -7,9 +7,7 @@
 
 namespace Unicorn::Xr::Widgets
 {
-	/*!
-		\brief A widget that shows a small preview widget, but can be expanded.
-	*/
+	//! \brief A widget that shows a small preview widget, but can be expanded.
 	class Expandable :
 		public Widget
 	{

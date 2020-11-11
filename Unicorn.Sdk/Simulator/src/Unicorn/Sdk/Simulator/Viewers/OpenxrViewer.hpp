@@ -21,6 +21,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		class HandGestureController;
 	}
 
+	//! \brief VR Viewer implemented using Khronos' OpenXR API.
 	class OpenxrViewer :
 		public SimulatorViewer
 	{

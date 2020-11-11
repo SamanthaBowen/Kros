@@ -34,6 +34,7 @@ extern "C"
 
 namespace Unicorn::Aux::Media::Sources
 {
+	//! \brief A Source implemented using V4L2 (Video for Linux 2).
 	class V4lSource :
 		public Source
 	{

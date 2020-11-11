@@ -14,6 +14,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 		class Orbit;
 	}
 
+	//! \brief A Window that serves as a virtual reality marker for a RlPoint.
 	class RlMarker :
 		public MinimalWindow
 	{

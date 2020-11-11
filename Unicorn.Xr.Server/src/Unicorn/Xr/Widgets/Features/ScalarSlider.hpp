@@ -9,9 +9,7 @@
 
 namespace Unicorn::Xr::Widgets::Features
 {
-	/*!
-		\brief A slider bar that binds to a single number value, given a minimum and a maximum.
-	*/
+	//! \brief A slider bar that binds to a single number value, given a minimum and a maximum.
 	class ScalarSlider :
 		public WrapperFeature<double, SliderBase>
 	{

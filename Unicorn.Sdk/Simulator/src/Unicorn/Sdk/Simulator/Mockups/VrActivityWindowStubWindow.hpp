@@ -15,6 +15,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 	class ActivityWindowStub;
 	class Station;
 
+	//! \brief A reduced stub of an ActivityWindow to be presented when fully immersed in a VrActivity.
 	class VrActivityWindowStubWindow :
 		public Window
 	{

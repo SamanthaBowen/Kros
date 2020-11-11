@@ -6,6 +6,7 @@
 namespace Unicorn::Aux::Media
 {
 	// TODO: Rename to BlankStream, UninitializedStream, EmptyStream, or something else?
+	//! \brief StreamFormat for streams with no content except for basic Control messages.
 	class InitialStreamFormat final :
 		public StreamFormat
 	{

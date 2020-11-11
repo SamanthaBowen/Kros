@@ -3,6 +3,7 @@
 
 namespace Unicorn::Aux::Media::Video
 {
+	//! \brief An encoding scheme for storing stereo channels as an image or images.
 	enum class ImageStereoEncoding
 	{
 		WholeCenter,

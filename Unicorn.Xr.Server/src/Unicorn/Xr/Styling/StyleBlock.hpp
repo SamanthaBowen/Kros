@@ -9,6 +9,7 @@
 
 namespace Unicorn::Xr::Styling
 {
+	//! \brief A set of property specifications that affect the appearance of StylableEntities.
 	struct StyleBlock
 	{
 		ColorStyleSpec Colors;

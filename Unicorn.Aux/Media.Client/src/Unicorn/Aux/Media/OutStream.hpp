@@ -15,6 +15,7 @@ namespace Unicorn::Aux::Media
 		class Pipe;
 	}
 
+	//! \brief Output media stream to write to.
 	class OutStream
 	{
 		friend SinkPin;

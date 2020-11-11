@@ -27,6 +27,7 @@ namespace Unicorn::Xr
 
 namespace Unicorn::Xr::Styling
 {
+	//! \brief Base class of all materials used for rendering.
 	class Material :
 		public Utils::equatable<Material>,
 		public Utils::cloneable<Material>

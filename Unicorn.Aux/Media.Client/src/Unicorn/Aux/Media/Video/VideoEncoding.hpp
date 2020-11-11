@@ -5,6 +5,7 @@
 
 namespace Unicorn::Aux::Media::Video
 {
+	//! \brief Base class of StreamEncodings for video.
 	class VideoEncoding :
 		public StreamEncoding
 	{

@@ -11,9 +11,7 @@
 
 namespace Unicorn::Xr::Widgets::Features
 {
-	/*!
-		\brief A button that toggles a binded boolean when pressed.
-	*/
+	//! \brief A button that toggles a binded boolean when pressed.
 	class CheckBoxButton :
 		public WrapperFeature<bool, ButtonBase>
 	{

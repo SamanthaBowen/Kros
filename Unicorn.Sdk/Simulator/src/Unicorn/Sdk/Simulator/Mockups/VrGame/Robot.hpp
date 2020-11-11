@@ -17,6 +17,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 {
 	class World;
 
+	//! \brief Represents the robot that duels the player.
 	class Robot
 	{
 		friend World;

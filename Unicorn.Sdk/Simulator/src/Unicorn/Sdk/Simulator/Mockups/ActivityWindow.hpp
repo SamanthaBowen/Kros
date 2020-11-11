@@ -19,6 +19,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 	class ActivityWindowStub;
 	class Station;
 
+	//! \brief A Window that presents an Activity.
 	class ActivityWindow :
 		public Window
 	{

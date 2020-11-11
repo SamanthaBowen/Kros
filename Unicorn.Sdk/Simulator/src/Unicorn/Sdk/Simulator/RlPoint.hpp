@@ -7,6 +7,7 @@
 
 namespace Unicorn::Sdk::Simulator
 {
+	//! \brief Represents a point of interest in Real Life (RL).
 	class RlPoint :
 		public std::enable_shared_from_this<RlPoint>
 	{

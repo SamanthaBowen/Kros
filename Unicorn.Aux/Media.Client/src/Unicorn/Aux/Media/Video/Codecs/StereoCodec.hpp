@@ -11,6 +11,7 @@
 
 namespace Unicorn::Aux::Media::Video::Codecs
 {
+	//! Converts Frames between StereoEncodings.
 	class StereoCodec final :
 		public SimpleConverter<Frame, Frame>
 	{

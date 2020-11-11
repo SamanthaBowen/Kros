@@ -8,6 +8,7 @@
 
 namespace Unicorn::Sdk::Simulator::Controllers
 {
+	//! \brief Provides a partial Skeleton using the Leap Motion V2 API.
 	class LeapMotionV2
 	{
 		public:

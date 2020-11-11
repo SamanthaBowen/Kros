@@ -8,6 +8,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer
 {
+	//! \brief Feature bound to a Player.
 	class PlayerPanel :
 		public Xr::Widgets::Features::Feature<std::shared_ptr<Player>>
 	{

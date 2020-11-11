@@ -7,6 +7,7 @@
 
 namespace Unicorn::Xr::Widgets
 {
+	//! \brief A toggle button that opens and closes a Popup.
 	class PopupButton :
 		public WrapperWidget<Features::ToggleButton>
 	{

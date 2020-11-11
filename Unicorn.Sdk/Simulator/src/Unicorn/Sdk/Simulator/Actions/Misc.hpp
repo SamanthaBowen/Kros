@@ -7,14 +7,16 @@ namespace Unicorn::Sdk::Simulator::Actions
 {
 	namespace File
 	{
+		//! \brief Actions available when working with a file resource.
 		extern Aux::Input::ActionSet ActionSet;
 
-		extern Aux::Input::InSignalAction<void> Save;
-		extern Aux::Input::InSignalAction<void> SaveAs;
+		extern Aux::Input::InSignalAction<void> Save;	//!< Action taken to save the changed resource at the original resource.
+		extern Aux::Input::InSignalAction<void> SaveAs;	//!< Action taken to save the changed resource at a resource to be specified later.
 	}
 
 	namespace View
 	{
+		//! \brief Actions available when viewing a resource or data.
 		extern Aux::Input::ActionSet ActionSet;
 
 		extern Aux::Input::InSignalAction<void> ResetZoom;
@@ -24,6 +26,7 @@ namespace Unicorn::Sdk::Simulator::Actions
 
 	namespace Connect
 	{
+		//! \brief Actions available when working with a communications resource or a sharable resource.
 		extern Aux::Input::ActionSet ActionSet;
 
 		extern Aux::Input::InSignalAction<void> ShareWith;

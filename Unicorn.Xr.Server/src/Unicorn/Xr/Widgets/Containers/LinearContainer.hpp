@@ -24,6 +24,7 @@ namespace Unicorn::Xr::Widgets::Containers
 		class DefaultFramePaddingSource;
 	}
 	
+	//! \brief A linear container where the Widgets are arranged in a line.
 	class LinearContainer :
 		public Container
 	{

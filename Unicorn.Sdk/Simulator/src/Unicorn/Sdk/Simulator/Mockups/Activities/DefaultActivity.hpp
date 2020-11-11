@@ -7,6 +7,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::Activities
 {
+	//! \brief Fallback Activity when no Activity type is available to handle an intent.
 	class DefaultActivity :
 		public Activity
 	{

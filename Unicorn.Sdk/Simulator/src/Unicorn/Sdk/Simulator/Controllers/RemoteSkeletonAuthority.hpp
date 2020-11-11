@@ -8,6 +8,7 @@
 namespace Unicorn::Sdk::Simulator::Controllers
 {
 	// TODO: Replace with UrlAuthority?
+	//! \brief Represents the authority of a remote skeleton server location.
 	struct RemoteSkeletonAuthority
 	{
 		// TODO: Make this an IP address or Host instead of string.

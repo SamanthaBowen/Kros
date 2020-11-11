@@ -39,9 +39,9 @@ namespace Unicorn::Xr::Styling
 	class Axis
 	{
 		public:
-			static const Axis X;
-			static const Axis Y;
-			static const Axis Z;
+			static const Axis X;	//!< The physical/visual X axis.
+			static const Axis Y;	//!< The physical/visual Y axis.
+			static const Axis Z;	//!< The physical/visual Z axis.
 			
 			template <typename T>
 			auto operator ()(T &&obj) const -> decltype(detail::A(std::declval<detail::AxisValue>(), std::forward<T>(obj)))

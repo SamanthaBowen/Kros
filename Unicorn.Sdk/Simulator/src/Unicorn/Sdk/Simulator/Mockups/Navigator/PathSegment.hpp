@@ -8,6 +8,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 {
+	//! \brief Mockup geolocation navigation path segment visible in VR overlay.
 	class PathSegment :
 		public Xr::MovableEntity
 	{

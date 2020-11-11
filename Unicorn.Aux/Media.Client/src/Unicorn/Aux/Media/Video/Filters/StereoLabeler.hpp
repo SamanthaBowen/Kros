@@ -10,6 +10,11 @@
 
 namespace Unicorn::Aux::Media::Video::Filters
 {
+	/*!
+		\brief Relabels stereoscopic information about a Frame without affecting stored Images.
+
+		This is usefully for manually interpreting mono video as side-by-side stereo video.
+	*/
 	class StereoLabeler final :
 		public SimpleConverter<Frame, Frame>
 	{

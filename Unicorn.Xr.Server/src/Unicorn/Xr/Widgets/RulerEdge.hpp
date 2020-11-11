@@ -12,6 +12,7 @@ namespace Unicorn::Xr::Widgets
 	// TODO: Movable Ruler
 	// TODO: Movable Ruler Ends
 
+	//! \brief Edge of debug ruler.
 	class RulerEdge :
 		public Widget
 	{

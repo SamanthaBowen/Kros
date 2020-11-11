@@ -8,6 +8,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
+	//! \brief A Widget that serves a similar role as the traditional desktop's window.
 	class Window :
 		public Xr::Widgets::Containers::LinearContainer
 	{

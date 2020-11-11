@@ -11,6 +11,11 @@ namespace Unicorn::Xr::Widgets
 
 namespace Unicorn::Xr::Styling
 {
+	/*!
+		\brief A tag attached to and removed from a StylableEntity based on its state.
+
+		This is similar to CSS's pseudo-class.
+	*/
 	enum class StylePseudoTag
 	{
 		// Containment

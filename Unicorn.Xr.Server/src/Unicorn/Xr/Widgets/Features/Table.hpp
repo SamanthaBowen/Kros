@@ -14,6 +14,11 @@
 
 namespace Unicorn::Xr::Widgets::Features
 {
+	/*!
+		\brief A table Feature that binds to a immutable or mutable collection.
+		
+		\tparam Collection The collection type.
+	*/
 	template <typename Collection>
 	class Table :
 		public Feature<Collection>

@@ -7,6 +7,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 {
 	class Robot;
 
+	//! \brief Represents the robot's sword.
 	class RobotSword :
 		public Sword
 	{

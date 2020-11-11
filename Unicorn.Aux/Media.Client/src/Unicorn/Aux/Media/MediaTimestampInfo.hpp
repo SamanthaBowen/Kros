@@ -3,9 +3,7 @@
 
 namespace Unicorn::Aux::Media
 {
-	/*!
-		\brief Represents message timestamp information relative to the start of the observable portion of the media.
-	*/
+	//! \brief Represents Message timestamp information relative to the start of the observable portion of the media.
 	class MediaTimestampInfo
 	{
 		public:

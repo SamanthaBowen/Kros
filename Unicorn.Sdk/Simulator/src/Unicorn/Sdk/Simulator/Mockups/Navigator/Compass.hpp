@@ -12,6 +12,7 @@ namespace Unicorn::Xr::Geolocation
 
 namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 {
+	//! \brief Widget that serves as a geolocation compass.
 	class Compass :
 		public Xr::Widgets::Widget
 	{

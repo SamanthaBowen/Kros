@@ -9,6 +9,7 @@ namespace Unicorn::Aux::Media::Video
 {
 	class ConstSubimage;
 
+	//! \brief A sliced proxy of an Image.
 	class Subimage
 	{
 		public:
@@ -22,6 +23,7 @@ namespace Unicorn::Aux::Media::Video
 			Utils::slice mSlice;
 	};
 
+	//! \brief A sliced readonly view of an Image.
 	class ConstSubimage
 	{
 		public:

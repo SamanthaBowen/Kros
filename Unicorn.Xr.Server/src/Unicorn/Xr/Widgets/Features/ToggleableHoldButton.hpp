@@ -9,6 +9,7 @@
 
 namespace Unicorn::Xr::Widgets::Features
 {
+	//! \brief Button Feature that primarily acts like a HoldButton, but also has a Source that reflects if this is toggled.
 	class ToggleableHoldButton :
 		public WrapperFeature<bool, ButtonBase>
 	{

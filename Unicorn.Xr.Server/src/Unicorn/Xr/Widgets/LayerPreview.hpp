@@ -15,6 +15,7 @@ namespace Unicorn::Xr::Layers
 
 namespace Unicorn::Xr::Widgets
 {
+	//! \brief A Widget that shows a preview of a Layer, confined to the bounds of the Widget.
 	class LayerPreview :
 		public Widget
 	{

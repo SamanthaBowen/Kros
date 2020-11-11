@@ -14,6 +14,7 @@ namespace Unicorn::Xr
 
 namespace Unicorn::Xr::Styling
 {
+	//! \brief Specification of a StylableEntity's Style.
 	class StyleSpec
 	{
 		public:

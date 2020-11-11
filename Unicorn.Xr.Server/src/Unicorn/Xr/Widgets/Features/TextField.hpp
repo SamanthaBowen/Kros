@@ -8,9 +8,7 @@
 
 namespace Unicorn::Xr::Widgets::Features
 {
-	/*!
-		\brief A text box that binds to text that can write to the text if permitted.
-	*/
+	//! \brief A text box that binds to text that can write to the text if permitted.
 	class TextField :
 		public BasicTextFeature
 	{

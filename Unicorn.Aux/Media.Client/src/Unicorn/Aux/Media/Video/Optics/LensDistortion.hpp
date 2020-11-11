@@ -11,6 +11,11 @@
 
 namespace Unicorn::Aux::Media::Video::Optics
 {
+	/*!
+		\brief Represents the distortion of a lens due to imperfections.
+
+		This should not be confused with intentional non-rectilinear projections (such as what fisheye lenses use).
+	*/
 	class LensDistortion
 	{
 		public:

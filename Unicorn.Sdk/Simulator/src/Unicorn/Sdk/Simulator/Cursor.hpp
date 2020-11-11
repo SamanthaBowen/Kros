@@ -11,6 +11,7 @@ namespace Unicorn::Xr::detail::Parts
 
 namespace Unicorn::Sdk::Simulator
 {
+	//! \brief A 3D cursor Entity used by DesktopViewer.
 	class Cursor :
 		public Xr::MovableEntity
 	{

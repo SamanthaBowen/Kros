@@ -29,6 +29,7 @@ namespace Unicorn::Xr
 
 	namespace Widgets::Containers
 	{
+		//! \brief Container that only contains one Widget which can be scrolled around if bigger than the container.
 		class ScrollableContainer :
 			public Container
 		{

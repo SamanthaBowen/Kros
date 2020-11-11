@@ -18,6 +18,7 @@ namespace Unicorn::Xr::Widgets
 
 	namespace Features
 	{
+		//! \brief Base class of all Features that bind to text.
 		class TextFeatureBase
 		{
 			friend class Widgets::TextCaret;

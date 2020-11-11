@@ -5,6 +5,7 @@
 
 namespace Unicorn::Sdk::Simulator
 {
+	//! \brief Represents a virtual environment as a background for the virtual environment.
 	class VirtualRoom :
 		public Xr::MovableEntity
 	{

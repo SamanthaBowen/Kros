@@ -5,6 +5,7 @@
 
 namespace Unicorn::Aux::Media::Video::Optics
 {
+	//! \brief Represents the thin prism components of a LensDistortion.
 	class LensThinPrismDistortion
 	{
 		public:

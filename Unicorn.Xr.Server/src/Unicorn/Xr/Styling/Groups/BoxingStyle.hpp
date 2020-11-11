@@ -18,11 +18,10 @@ namespace Unicorn::Xr::Styling
 
 	struct BoxingStyle
 	{
-		/*!
-			\brief The spacing between Widget border and frame border.
-		*/
+		//! \brief The spacing between frame border and surroundings.
 		BoxThickness Margin;
 
+		//! \brief The spacing between Widget border and frame border.
 		BoxThickness Padding;
 
 		// TODO: Rename Frame to Border

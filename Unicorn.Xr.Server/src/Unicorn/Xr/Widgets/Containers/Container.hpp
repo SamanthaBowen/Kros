@@ -15,9 +15,7 @@ namespace Unicorn::Xr::Widgets
 
 	namespace Containers
 	{
-		/*!
-			\brief Base class of Widget containers with public access.
-		*/
+		//! \brief Base class of Widget containers with public access.
 		class Container :
 			public Widget
 		{

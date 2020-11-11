@@ -9,9 +9,9 @@ namespace Unicorn::Xr::Styling
 {
 	struct FlowStyle
 	{
-		Orientation PreferredOrientation;
-		HorizontalFlow PreferredHorizontalFlow;
-		VerticalFlow PreferredVerticalFlow;
+		Orientation PreferredOrientation;		//!< The preferred flow orientation.
+		HorizontalFlow PreferredHorizontalFlow;	//!< The preferred flow when content is oriented horizontally.
+		VerticalFlow PreferredVerticalFlow;		//!< The preferred flow when content is oriented vertically.
 
 		constexpr FlowStyle();
 		constexpr FlowStyle(Orientation preferredOrientation, HorizontalFlow preferredHorizontalFlow, VerticalFlow preferredVerticalFlow);

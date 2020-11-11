@@ -10,6 +10,7 @@
 
 namespace Unicorn::Aux::Media::Video::Optics
 {
+	//! \brief Represents the overall optical state of a Frame.
 	class FrameOpticalState
 	{
 		public:

@@ -57,6 +57,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		class HandGestureController;
 	}
 
+	//! \brief Viewer usable by traditional desktop input environments.
 	class DesktopViewer :
 		public SimulatorViewer,
 		private Ogre::FrameListener, private OgreBites::WindowEventListener,

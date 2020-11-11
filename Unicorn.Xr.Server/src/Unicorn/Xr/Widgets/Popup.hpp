@@ -10,6 +10,7 @@ namespace Unicorn::Xr::Widgets
 {
 	class PopupButton;
 
+	//! \brief A FilledContainer that is opend and closed by a PopupButton.
 	class Popup :
 		public Containers::FilledContainer
 	{

@@ -19,9 +19,7 @@ namespace Unicorn::Xr
 	{
 		namespace Features
 		{
-			/*!
-				\brief A readonly label that binds to text.
-			*/
+			//! \brief A readonly label that binds to text.
 			class Label :
 				public BasicTextFeature
 			{

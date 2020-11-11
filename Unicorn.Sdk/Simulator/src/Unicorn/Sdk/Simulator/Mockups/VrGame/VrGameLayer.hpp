@@ -7,6 +7,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 {
+	//! \brief A Layer where the mockup sword duel game environment is.
 	class VrGameLayer :
 		public Xr::Layers::OgreVrLayer
 	{

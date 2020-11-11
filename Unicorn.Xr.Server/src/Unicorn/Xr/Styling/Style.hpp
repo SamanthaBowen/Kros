@@ -11,6 +11,7 @@
 
 namespace Unicorn::Xr::Styling
 {
+	//! \brief A set of properties that affect the appearance of StylableEntities.
 	struct Style
 	{
 		ColorStyle Colors;

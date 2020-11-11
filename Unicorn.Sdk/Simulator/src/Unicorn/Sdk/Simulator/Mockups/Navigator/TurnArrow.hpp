@@ -8,6 +8,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 {
+	//! \brief Mockup geolocation navigation turn indicator visible in VR overlay.
 	class TurnArrow :
 		public Xr::MovableEntity
 	{

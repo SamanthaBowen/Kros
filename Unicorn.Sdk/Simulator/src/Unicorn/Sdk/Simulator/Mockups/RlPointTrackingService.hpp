@@ -19,6 +19,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
+	//! \brief Service for tracking a single QR Code.
 	class RlPointTrackingService
 	{
 		friend Viewers::SimulatorViewer;

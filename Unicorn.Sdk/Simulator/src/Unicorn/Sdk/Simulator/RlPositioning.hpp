@@ -13,6 +13,11 @@ namespace Unicorn::Sdk::Simulator
 	template <typename T>
 	const T *get_if(const RlPositioning *obj);
 
+	/*!
+		\brief Represents the known constraints on the position of an RlPoint.
+
+		It may either be an single position, a ray along which the point may be, or completely unknown or nonexistent.
+	*/
 	class RlPositioning
 	{
 		template <typename T>

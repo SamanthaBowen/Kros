@@ -7,6 +7,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
+	//! \brief Represents an Activity intended to be experienced as an immersive VR environment.
 	class VrActivity :
 		public Activity
 	{

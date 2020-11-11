@@ -17,6 +17,7 @@ namespace Unicorn::Aux::Media::Video
 			(uint8_t(name[3]) << 24);
 	}
 
+	//! \brief Represents a FourCC (Four Character Code) that is used by some systems to identify video encodings.
 	enum class Fourcc :
 		uint32_t
 	{

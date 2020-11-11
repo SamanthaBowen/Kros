@@ -11,6 +11,7 @@
 
 namespace Unicorn::Aux::Media::Video::Filters
 {
+	//! \brief Converts Frames to a FrameOpticalState without distortion.
 	class OpticsCorrector final :
 		public SimpleConverter<Frame, Frame>
 	{

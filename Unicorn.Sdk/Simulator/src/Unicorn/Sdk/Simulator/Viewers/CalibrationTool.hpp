@@ -13,6 +13,7 @@
 
 namespace Unicorn::Sdk::Simulator::Viewers
 {
+	//! \brief Pseudo-Viewer designed to calibrate AR cameras.
 	class CalibrationTool :
 		public Xr::Viewer, private OIS::KeyListener
 	{

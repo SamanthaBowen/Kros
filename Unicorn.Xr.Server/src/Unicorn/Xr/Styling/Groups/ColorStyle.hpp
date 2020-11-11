@@ -8,10 +8,10 @@ namespace Unicorn::Xr::Styling
 {
 	struct ColorStyle
 	{
-		Aux::Graphics::Colors::Colora Color;			//!< The foreground color.
-		Aux::Graphics::Colors::Colora BackgroundColor;
-		Aux::Graphics::Colors::Colora AccentColor;
-		Aux::Graphics::Colors::Colora TextColor;
+		Aux::Graphics::Colors::Colora Color;			//!< Foreground Color
+		Aux::Graphics::Colors::Colora BackgroundColor;	//!< Background Color
+		Aux::Graphics::Colors::Colora AccentColor;		//!< Accent Color
+		Aux::Graphics::Colors::Colora TextColor;		//!< Text Color
 
 		constexpr ColorStyle();
 

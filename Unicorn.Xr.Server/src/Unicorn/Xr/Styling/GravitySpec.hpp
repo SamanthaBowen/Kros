@@ -11,6 +11,7 @@ namespace Unicorn::Xr::Styling
 		Logical,
 	};
 
+	//! \brief A specification of Gravity.
 	class GravitySpec
 	{
 		public:

@@ -9,6 +9,7 @@
 namespace Unicorn::Sdk::Simulator::Mockups
 {
 	// TODO: Make this a Feature of ActivityHistory or whatever.
+	//! \brief The section of the ActivityWindow where the Intent history can be navigated.
 	class ActivityHistoryBar :
 		public Xr::Widgets::Containers::LinearContainer
 	{

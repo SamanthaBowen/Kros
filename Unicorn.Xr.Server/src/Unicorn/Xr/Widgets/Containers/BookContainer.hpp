@@ -7,6 +7,7 @@
 
 namespace Unicorn::Xr::Widgets::Containers
 {
+	//! \brief Container that presents its Widgets like pages of a book.
 	class BookContainer :
 		public Container
 	{

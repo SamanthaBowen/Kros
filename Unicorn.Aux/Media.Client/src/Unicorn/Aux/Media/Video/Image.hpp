@@ -8,6 +8,7 @@
 
 namespace Unicorn::Aux::Media::Video
 {
+	//! \brief Holds video data where each stored pixel within the Image is complete.
 	class Image
 	{
 		public:

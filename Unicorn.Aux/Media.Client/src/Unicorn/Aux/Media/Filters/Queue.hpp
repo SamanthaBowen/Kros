@@ -26,6 +26,7 @@ namespace Unicorn::Aux::Media::Filters
 		// TODO: Pause
 	};
 
+	//! \brief A intermediate Node that uses threading and queues to isolate the source and sink.
 	class Queue :
 		public Filter
 	{

@@ -36,6 +36,9 @@ namespace Unicorn::Xr::Styling
 		static constexpr T make_proxy(double factor, T reference);
 	}
 	
+	/*!
+		\brief Represents an axis-aligned physical direction.
+	*/
 	struct Direction
 	{
 		static const Direction Left;

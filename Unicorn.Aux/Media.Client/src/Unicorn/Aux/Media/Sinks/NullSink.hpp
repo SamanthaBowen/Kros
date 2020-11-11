@@ -5,6 +5,7 @@
 
 namespace Unicorn::Aux::Media::Sinks
 {
+	//! \brief A Sink that discards all received Messages.
 	class NullSink final :
 		public Sink
 	{

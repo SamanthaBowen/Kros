@@ -6,6 +6,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
+	//! \brief Represents an Activity's intent, specifically including the resource to target.
 	class ActivityIntent
 	{
 		public:

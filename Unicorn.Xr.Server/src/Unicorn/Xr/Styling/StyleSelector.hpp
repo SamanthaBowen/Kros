@@ -158,6 +158,11 @@ namespace std
 
 namespace Unicorn::Xr::Styling
 {
+	/*!
+		\brief A condition that a StylableEntity must meet for the associated StyleBlock to apply.
+
+		This is similar to CSS's selector.
+	*/
 	class StyleSelector
 	{
 		public:

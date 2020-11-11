@@ -9,6 +9,7 @@ namespace Unicorn::Xr::Widgets
 {
 	class RulerEdge;
 
+	//! \brief End point of debug ruler.
 	class RulerEnd :
 		public Widget
 	{

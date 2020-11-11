@@ -14,7 +14,7 @@ using namespace Unicorn::Sdk::Simulator::Mockups::Activities;
 using namespace Unicorn::Sdk::Simulator::Reference;
 
 WelcomeActivity::WelcomeActivity(ActivityIntent intent) :
-	Activity("Welcome", DogerBlue, move(intent)),
+	Activity("Welcome", DodgerBlue, move(intent)),
 	//mScrollableContainer(make_unique<ScrollableContainer>()),
 	//mLinearContainer(mScrollableContainer->SetWidgetUnowned(make_unique<LinearContainer>())),
 	mLinearContainer(make_unique<LinearContainer>("Gravity Test", DirectionSpec::NextLine)),

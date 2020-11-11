@@ -17,6 +17,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 namespace Unicorn::Sdk::Simulator::Mockups::Statuses
 {
+	//! \brief Status section for controlling RlPointTrackingService.
 	class RlPointTrackingStatus :
 		public StatusSection
 	{

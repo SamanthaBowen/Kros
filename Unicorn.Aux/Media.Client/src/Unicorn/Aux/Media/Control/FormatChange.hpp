@@ -10,6 +10,7 @@
 
 namespace Unicorn::Aux::Media::Control
 {
+	//! \brief Message that indicates that Messages in the media after the given timestamp adhere to a new StreamFormat.
 	class FormatChange :
 		public Message
 	{

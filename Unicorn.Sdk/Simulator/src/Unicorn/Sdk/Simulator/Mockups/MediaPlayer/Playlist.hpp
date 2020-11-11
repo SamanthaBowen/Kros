@@ -7,6 +7,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer
 {
+	//! \brief Mutable media track playlist.
 	class Playlist :
 		public Utils::ObservableContainers::observable_list<Track>
 	{

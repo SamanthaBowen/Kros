@@ -85,7 +85,7 @@ void LaunchMenuActivity::LaunchMenuCategory::AddItem(unique_ptr<LaunchMenuItem> 
 }
 
 LaunchMenuActivity::LaunchMenuActivity(ActivityIntent intent) :
-	Activity("Launch Menu", DogerBlue, move(intent)),
+	Activity("Launch Menu", DodgerBlue, move(intent)),
 	//mScrollableContainer(make_unique<ScrollableContainer>()),
 	//mCategoriesContainer(mScrollableContainer->SetWidgetUnowned(make_unique<FlowContainer>()))
 	mCategoriesContainer(make_unique<FlowContainer>())

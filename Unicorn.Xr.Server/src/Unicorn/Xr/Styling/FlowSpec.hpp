@@ -10,6 +10,7 @@ namespace Unicorn::Xr::Styling
 {
 	class FlowStyle;
 	
+	//! \brief The specification of directions along which content (such as text) is layed out horizontally.
 	struct HorizontalFlowSpec
 	{
 		public:
@@ -37,6 +38,7 @@ namespace Unicorn::Xr::Styling
 			constexpr HorizontalFlowSpec(std::nullopt_t value);
 	};
 	
+	//! \brief The specification of directions along which content (such as text) is layed out vertically.
 	struct VerticalFlowSpec
 	{
 		public:
@@ -169,6 +171,7 @@ namespace Unicorn::Xr::Styling
 			return parent.value();
 	}
 	
+	//! \brief The specification of directions along which content (such as text) is layed out.
 	struct FlowSpec
 	{
 		public:

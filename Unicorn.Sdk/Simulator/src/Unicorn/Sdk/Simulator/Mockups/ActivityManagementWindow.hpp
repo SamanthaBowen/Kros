@@ -12,6 +12,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 	class ActivityWindowStub;
 	class Station;
 	
+	//! \brief The Window that serves a similar role as the traditional desktop's "taskbar".
 	class ActivityManagementWindow :
 		public MinimalWindow
 	{

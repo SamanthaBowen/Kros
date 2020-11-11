@@ -7,6 +7,7 @@
 
 namespace Unicorn::Aux::Media::Video
 {
+	//! \brief Base class of StreamFormats for video.
 	class VideoFormat :
 		public StreamFormat
 	{

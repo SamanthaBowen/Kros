@@ -55,7 +55,7 @@ namespace
 			};
 	}
 
-	constexpr auto DogerBlue		= FromRgb(Rgb<uint8_t>(0x1E, 0x90, 0xFF));
+	constexpr auto DodgerBlue		= FromRgb(Rgb<uint8_t>(0x1E, 0x90, 0xFF));
 	constexpr auto Tomato			= FromRgb(Rgb<uint8_t>(0xFF, 0x63, 0x47));
 }
 

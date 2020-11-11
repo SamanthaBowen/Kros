@@ -5,6 +5,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer
 {
+	//! \brief Mockup track object.
 	class Track
 	{
 		public:

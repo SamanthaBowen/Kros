@@ -14,6 +14,7 @@ namespace Unicorn::Aux::Media::Video
 {
 	class Frame;
 
+	//! \brief Represents a format of a Frame.
 	class FrameFormat :
 		public detail::MessageFormat_<Frame>
 	{

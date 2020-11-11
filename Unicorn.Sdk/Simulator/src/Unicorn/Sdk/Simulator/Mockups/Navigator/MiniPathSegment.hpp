@@ -8,6 +8,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 {
+	//! \brief Mockup geolocation navigation path segment on a Minimap.
 	class MiniPathSegment :
 		public Xr::MovableEntity
 	{

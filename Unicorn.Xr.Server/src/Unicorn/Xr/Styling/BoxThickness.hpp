@@ -10,6 +10,11 @@
 
 namespace Unicorn::Xr::Styling
 {
+	/*!
+		\brief Describes a thickness length for each side of a 3D box.
+
+		Similar to Geometry::BoxThickness, but more feature-complete.
+	*/
 	struct BoxThickness
 	{
 		using Length = Geometry::Length;

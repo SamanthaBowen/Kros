@@ -10,8 +10,8 @@ namespace Unicorn::Xr::Styling
 	enum class LogicalAxis :
 		uint8_t
 	{
-		Primary,
-		Secondary,
+		Primary,	//!< The axis along which content is first placed (left to right for English text).
+		Secondary,	//!< The axis along which content arrays are placed (top to bottom for English text).
 		// TODO: Tertiary, ?
 	};
 	

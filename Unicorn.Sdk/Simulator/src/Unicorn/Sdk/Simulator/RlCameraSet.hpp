@@ -6,6 +6,7 @@
 
 namespace Unicorn::Sdk::Simulator
 {
+	//! \brief Represents a set of Real Life (RL) camera video streams for displaying real life.
 	class RlCameraSet
 	{
 		public:

@@ -8,6 +8,7 @@
 
 namespace Unicorn::Aux::Media::Video
 {
+	//! \brief VideoEncoding where all information about each frame is carried in a single Frame message.
 	class IntraframeEncoding :
 		public VideoEncoding
 	{

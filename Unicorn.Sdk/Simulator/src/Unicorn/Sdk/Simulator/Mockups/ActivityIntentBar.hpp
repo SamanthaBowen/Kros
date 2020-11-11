@@ -10,6 +10,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
+	//! \brief The section of the ActivityWindow where the current Intent is presented.
 	class ActivityIntentBar :
 		public Xr::Widgets::Features::WrapperFeature<ActivityIntent, Xr::Widgets::Containers::LinearContainer>
 	{

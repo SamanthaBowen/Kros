@@ -7,6 +7,7 @@
 
 namespace Unicorn::Aux::Media::Video
 {
+	//! \brief Identifies a stereo video view.
 	enum class StereoChannel :
 		uint8_t
 	{

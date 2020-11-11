@@ -10,6 +10,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 	class Orbit;
 	class OrbitHandle;
 
+	//! \brief Place within the Orbit to mount an Entity.
 	class OrbitMount :
 		public Xr::MovableEntity
 	{

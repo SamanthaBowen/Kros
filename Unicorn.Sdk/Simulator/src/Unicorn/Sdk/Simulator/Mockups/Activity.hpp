@@ -10,6 +10,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 {
 	class ActivityWindow;
 
+	//! \brief Represents an interaction between the user and a resource.
 	class Activity
 	{
 		friend ActivityWindow;

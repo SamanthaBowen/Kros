@@ -13,6 +13,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 namespace Unicorn::Sdk::Simulator::Mockups::Statuses
 {
+	//! \brief Status section for displaying framerate metrics.
 	class FramerateStatus :
 		public StatusSection
 	{

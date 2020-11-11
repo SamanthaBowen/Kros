@@ -7,6 +7,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 {
 	class Player;
 
+	//! \brief Represents the player's virtual sword.
 	class PlayerSword :
 		public Sword
 	{

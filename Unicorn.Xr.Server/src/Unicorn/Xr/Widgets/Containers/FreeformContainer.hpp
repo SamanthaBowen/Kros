@@ -12,6 +12,7 @@
 
 namespace Unicorn::Xr::Widgets::Containers
 {
+	//! \brief Container with Widgets that can be placed arbitrarily by the programmer or, optionally, the user.
 	class FreeformContainer :
 		public Container
 	{

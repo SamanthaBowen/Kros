@@ -11,6 +11,7 @@
 
 namespace Unicorn::Aux::Media::Video
 {
+	//! \brief A video Message that holds a complete video frame.
 	class Frame :
 		public Media::Message
 	{

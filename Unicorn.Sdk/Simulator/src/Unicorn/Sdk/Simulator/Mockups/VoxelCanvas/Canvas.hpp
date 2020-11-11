@@ -14,6 +14,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::VoxelCanvas
 {
+	//! \brief Canvas for the user to paint the voxel drawing.
 	class Canvas :
 		public Xr::Widgets::Widget
 	{

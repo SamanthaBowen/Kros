@@ -14,6 +14,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 {
 	class World;
 
+	//! \brief Represents the player user in the mockup game.
 	class Player
 	{
 		friend World;

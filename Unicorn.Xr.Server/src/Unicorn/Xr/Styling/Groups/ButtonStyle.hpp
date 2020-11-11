@@ -12,11 +12,23 @@ namespace Unicorn::Xr::Styling
 
 	struct ButtonStyle
 	{
+		/*!
+			\brief The current distance that a button must be pressed to activate.
+
+			If less than MaxTravel, this will not affect the size of the Widget.
+		*/
 		Geometry::Length Travel;
+
+		/*!
+			\brief The maximum distance that a button must be pressed to activate.
+
+			This may affect the size of the Widget.
+		*/
 		Geometry::Length MaxTravel;
-		Geometry::Length BlockDepth;
-		Geometry::Length SlotDepth;
-		boost::qvm::vec<Geometry::Length, 2> SlotPadding;
+
+		Geometry::Length BlockDepth;						//!< The depth of the pushed block.
+		Geometry::Length SlotDepth;							//!< The depth of the slot that holds a fully pushed-in block.
+		boost::qvm::vec<Geometry::Length, 2> SlotPadding;	//!< The padding between the inside of the slot and the outside of the block.
 		Utils::poly_any<class Material> SlotMaterial;
 
 		ButtonStyle();

@@ -6,6 +6,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
+	//! \brief A minimal Window class for easy implementation of windows.
 	class MinimalWindow :
 		public Window
 	{

@@ -9,6 +9,7 @@
 
 namespace Unicorn::Xr::Widgets::Features
 {
+	//! \brief Button Feature where the binded boolean reflects whether the button is being fully pressed.
 	class HoldButton :
 		public WrapperFeature<bool, ButtonBase>
 	{

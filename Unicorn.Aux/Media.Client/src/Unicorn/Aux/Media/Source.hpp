@@ -7,6 +7,7 @@
 
 namespace Unicorn::Aux::Media
 {
+	//! A Node with only one SourcePin.
 	class Source :
 		public Node
 	{

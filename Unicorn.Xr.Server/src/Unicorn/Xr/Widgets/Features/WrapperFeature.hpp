@@ -5,9 +5,7 @@
 
 namespace Unicorn::Xr::Widgets::Features
 {
-	/*!
-		\brief A feature that conveniently wraps a single Widget.
-	*/
+	//! \brief A Feature that conveniently wraps a single Widget.
 	template <typename T, typename W>
 	class WrapperFeature :
 		public Feature<T>

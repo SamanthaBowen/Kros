@@ -35,6 +35,11 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		class OpenvrRenderModel;
 	}
 
+	/*!
+		\brief VR Viewer implemented using the OpenVR API, which is the API of SteamVR.
+
+		Although this still works with simple UI elements, this does not currently support any Layers.
+	*/
 	class OpenvrViewer :
 		public SimulatorViewer
 	{

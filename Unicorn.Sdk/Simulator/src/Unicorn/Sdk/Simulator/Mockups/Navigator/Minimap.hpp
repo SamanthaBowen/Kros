@@ -9,6 +9,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::Navigator
 {
+	//! \brief Widget that serves as a geolocation minimap.
 	class Minimap :
 		public Xr::Widgets::Widget
 	{

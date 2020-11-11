@@ -42,6 +42,7 @@ namespace Unicorn::Sdk::Simulator
 
 namespace Unicorn::Sdk::Simulator::Viewers
 {
+	//! \brief Base class of practical Viewers in the Simulator.
 	class SimulatorViewer :
 		public Xr::Viewer
 	{

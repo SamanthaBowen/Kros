@@ -6,6 +6,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::Activities
 {
+	//! \brief Activity for playing the mockup sword duel game.
 	class VrGameActivity :
 		public VrActivity
 	{

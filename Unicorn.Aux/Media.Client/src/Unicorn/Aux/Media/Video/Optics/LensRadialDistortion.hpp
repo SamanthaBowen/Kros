@@ -5,6 +5,7 @@
 
 namespace Unicorn::Aux::Media::Video::Optics
 {
+	//! \brief Represents the radial components of a LensDistortion.
 	class LensRadialDistortion
 	{
 		public:

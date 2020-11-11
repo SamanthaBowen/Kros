@@ -13,6 +13,7 @@
 
 namespace Unicorn::Aux::Media::Video::Nodes
 {
+	//! \brief Split stereo channels into separate outputs.
 	class StereoSplitter :
 		public Node
 	{

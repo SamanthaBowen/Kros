@@ -21,6 +21,7 @@ namespace Unicorn::Xr::Styling
 		Background,
 	};
 	
+	//! \brief Specification of Material.
 	struct MaterialSpec
 	{
 		public:

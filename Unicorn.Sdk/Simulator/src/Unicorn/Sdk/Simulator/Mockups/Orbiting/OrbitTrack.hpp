@@ -20,6 +20,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 		YZ,
 	};
 
+	//! \brief Track within Orbit along which OrbitMounts can snap to.
 	class OrbitTrack :
 		public Xr::Entity
 	{

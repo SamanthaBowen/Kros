@@ -22,6 +22,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 {
 	class RlMarker;
 
+	//! \brief The user interface that serves a similar role as the traditional desktop's window manager.
 	class Station :
 		public Xr::Entity
 	{

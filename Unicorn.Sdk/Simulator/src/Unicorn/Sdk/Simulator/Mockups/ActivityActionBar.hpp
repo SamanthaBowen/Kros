@@ -11,6 +11,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
+	//! \brief The section of the ActivityWindow where ActionSets are presented as popups.
 	class ActivityActionBar :
 		public Xr::Widgets::Section
 	{

@@ -19,6 +19,7 @@ namespace Unicorn::Xr::Widgets
 
 	namespace Features
 	{
+		//! \brief Base class of Features that bind to given text type.
 		template <typename Text>
 		class TextFeature :
 			public Feature<Text>, public TextFeatureBase

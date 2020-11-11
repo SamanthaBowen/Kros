@@ -17,6 +17,11 @@ namespace Unicorn::Xr::Styling
 
 	// TODO: Stylesheet Priority
 
+	/*!
+		\brief A set of StyleBlocks paired with StyleSelectors.
+
+		This is similar to CSS's stylesheet.
+	*/
 	class Stylesheet
 	{
 		public:

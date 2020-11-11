@@ -6,6 +6,7 @@
 
 namespace Unicorn::Xr::Styling
 {
+	//! \brief Describes a thickness length for each side of a 3D box, but each side is specified logically rather than physically.
 	struct LogicalBoxThickness
 	{
 		Geometry::Length PrimaryPrevious;

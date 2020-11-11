@@ -8,6 +8,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::Activities
 {
+	//! \brief Activity for viewing the Launch Menu.
 	class LaunchMenuActivity :
 		public Activity
 	{

@@ -13,6 +13,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 {
 	class World;
 
+	//! \brief Represents a movable sword.
 	class Sword
 	{
 		friend World;

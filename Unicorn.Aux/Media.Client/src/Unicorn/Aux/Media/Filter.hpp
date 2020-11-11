@@ -7,6 +7,7 @@
 
 namespace Unicorn::Aux::Media
 {
+	//! \brief A Node that filters content from a single input to a single output.
 	class Filter :
 		public Node
 	{

@@ -9,6 +9,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::Statuses
 {
+	//! \brief Status section for displaying geolocation.
 	class GeolocationStatus :
 		public StatusSection
 	{

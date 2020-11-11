@@ -9,6 +9,7 @@
 
 namespace Unicorn::Aux::Media::Video::Optics
 {
+	//! \brief Represents an optical view relative to the FrameOpticalState.
 	class OpticalView
 	{
 		public:

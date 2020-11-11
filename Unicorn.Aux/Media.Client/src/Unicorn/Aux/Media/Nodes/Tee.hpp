@@ -8,6 +8,11 @@
 
 namespace Unicorn::Aux::Media::Nodes
 {
+	/*!
+		\brief A Node that duplicates the Messages it receives across multiple outputs.
+
+		Unlike DynamicTee, all outputs must be defined before the Tee can process Messages.
+	*/
 	class Tee :
 		public Node
 	{

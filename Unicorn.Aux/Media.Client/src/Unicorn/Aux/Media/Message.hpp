@@ -15,6 +15,7 @@ namespace Unicorn::Aux::Media
 		class Pipe;
 	}
 
+	//! \brief Base class of all units of communication within a media stream.
 	class Message :
 		public Utils::cloneable<Message>
 	{

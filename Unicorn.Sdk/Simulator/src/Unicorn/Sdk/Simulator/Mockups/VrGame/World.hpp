@@ -16,6 +16,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::VrGame
 	class Player;
 	class Robot;
 
+	//! \brief The logic of the mockup sword duel game.
 	class World :
 		private Ogre::FrameListener
 	{

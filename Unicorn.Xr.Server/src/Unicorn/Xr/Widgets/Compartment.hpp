@@ -28,6 +28,9 @@ namespace Unicorn::Xr::Widgets
 		class LinearSpace;
 	}
 
+	/*!
+		\brief Visual cell of Widget of Container that is provided by the Container.
+	*/
 	class Compartment :
 		public Widget
 	{

@@ -12,6 +12,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 {
 	class ActivityWindow;
 
+	//! \brief A stub in the ActivityManagementWindow to represent an ActivityWindow.
 	class ActivityWindowStub :
 		public Xr::Widgets::Features::WrapperFeature<ActivityWindow*, Xr::Widgets::Section>
 	{

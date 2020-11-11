@@ -8,6 +8,7 @@
 
 namespace Unicorn::Xr::Styling
 {
+	//! \brief A Material that is a solid color and not affected by lighting.
 	class SolidColorMaterial final :
 		public Material
 	{

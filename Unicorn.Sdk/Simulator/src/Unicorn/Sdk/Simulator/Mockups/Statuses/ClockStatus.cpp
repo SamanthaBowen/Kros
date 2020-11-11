@@ -23,7 +23,7 @@ using namespace Unicorn::Sdk::Simulator::Mockups::Statuses;
 using namespace Unicorn::Sdk::Simulator::Reference;
 
 ClockStatus::ClockStatus() :
-	StatusSection("Clock Status", DogerBlue),
+	StatusSection("Clock Status", DodgerBlue),
 	mContainer(make_unique<LinearContainer>(DirectionSpec::NextLine)),
 	mTimeofdayLabel(make_unique<Label>("Time of Day Label")),
 	mDateLabel(make_unique<Label>("Date Label"))

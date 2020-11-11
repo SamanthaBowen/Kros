@@ -10,6 +10,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::Statuses
 {
+	//! \brief Status section for displaying date and time.
 	class ClockStatus :
 		public StatusSection
 	{

@@ -8,6 +8,7 @@
 
 namespace Unicorn::Xr::Styling
 {
+	//! \brief A Material that uses the Phong lighting model.
 	class PhongMaterial final :
 		public Material
 	{

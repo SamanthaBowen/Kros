@@ -17,6 +17,9 @@ namespace Unicorn::Xr::Styling
 		Inherit,
 	};
 	
+	/*!
+		\brief Represents a specification of a BoxThickness.
+	*/
 	class BoxThicknessSpec
 	{
 		public:

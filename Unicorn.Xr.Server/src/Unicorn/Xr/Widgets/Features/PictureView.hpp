@@ -17,6 +17,7 @@ namespace Ogre
 
 namespace Unicorn::Xr::Widgets::Features
 {
+	//! \brief A Feature that binds to a Picture.
 	class PictureView :
 		public Feature<std::shared_ptr<const Graphics::Picture>>
 	{

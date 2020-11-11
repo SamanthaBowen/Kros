@@ -5,6 +5,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::Activities
 {
+	//! \brief Activity for editing email drafts.
 	class EmailActivity :
 		public Activity
 	{

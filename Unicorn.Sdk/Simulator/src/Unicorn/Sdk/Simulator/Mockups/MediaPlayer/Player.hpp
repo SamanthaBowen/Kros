@@ -7,6 +7,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer
 {
+	//! \brief Mockup media player object.
 	class Player
 	{
 		public:

@@ -3,7 +3,7 @@
 
 namespace Unicorn::Xr::Styling
 {
-	//! \brief The direction that content is placed.
+	//! \brief The direction on the axis that content is placed.
 	enum class LinearDirection :
 		int8_t
 	{

@@ -12,6 +12,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
+	//! \brief The Window that serves a similar role as the traditional desktop's "notification bar" or status bar.
 	class StatusWindow :
 		public MinimalWindow
 	{

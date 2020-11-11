@@ -20,6 +20,7 @@ namespace Unicorn::Xr
 
 	namespace Widgets::Features
 	{
+		//! \brief Basic class of simple UTF-8 text features.
 		class BasicTextFeature :
 			public TextFeature<Utils::Text::utf8>
 		{

@@ -12,6 +12,12 @@
 
 namespace Unicorn::Aux::Media
 {
+	/*!
+		\brief A simple implementation of Filter to convert messages from one message type to another.
+
+		\tparam TInputMessage Source message type.
+		\tparam TOutputMesage Destination message type.
+	*/
 	template <typename TInputMessage, typename TOutputMessage>
 	class SimpleConverter :
 		public Filter

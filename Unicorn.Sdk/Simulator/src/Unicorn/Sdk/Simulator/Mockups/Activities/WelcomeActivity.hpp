@@ -10,6 +10,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::Activities
 {
+	//! \brief Activity for viewing the Welcome page.
 	class WelcomeActivity :
 		public Activity
 	{

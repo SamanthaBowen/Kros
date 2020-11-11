@@ -24,14 +24,14 @@ namespace Unicorn::Sdk::Simulator::Reference
 		}
 	}
 
-	constexpr auto Black			= detail::FromR8G8B8(0x00, 0x00, 0x00);
-	constexpr auto DogerBlue		= detail::FromR8G8B8(0x1E, 0x90, 0xFF);
-	constexpr auto MediumSeaGreen	= detail::FromR8G8B8(0x3C, 0xB3, 0x71);
-	constexpr auto LimeGreen		= detail::FromR8G8B8(0x32, 0xCD, 0x32);
-	constexpr auto Tomato			= detail::FromR8G8B8(0xFF, 0x63, 0x47);
-	constexpr auto WebOrange		= detail::FromR8G8B8(0xFF, 0xA5, 0x00);
-	constexpr auto WebViolet		= detail::FromR8G8B8(0xEE, 0x82, 0xEE);
-	constexpr auto Grey				= detail::FromR8G8B8(0x80, 0x80, 0x80);
+	constexpr auto Black			= detail::FromR8G8B8(0x00, 0x00, 0x00);	//!< \brief Same as standard HTML color Black.
+	constexpr auto DodgerBlue		= detail::FromR8G8B8(0x1E, 0x90, 0xFF);	//!< \brief Same as standard HTML color Dodger Blue.
+	constexpr auto MediumSeaGreen	= detail::FromR8G8B8(0x3C, 0xB3, 0x71);	//!< \brief Same as standard HTML color Medium Sea Green.
+	constexpr auto LimeGreen		= detail::FromR8G8B8(0x32, 0xCD, 0x32);	//!< \brief Same as standard HTML color Lime Green.
+	constexpr auto Tomato			= detail::FromR8G8B8(0xFF, 0x63, 0x47);	//!< \brief Same as standard HTML color Tomato.
+	constexpr auto WebOrange		= detail::FromR8G8B8(0xFF, 0xA5, 0x00);	//!< \brief Same as standard HTML color Orange.
+	constexpr auto WebViolet		= detail::FromR8G8B8(0xEE, 0x82, 0xEE);	//!< \brief Same as standard HTML color Violet.
+	constexpr auto Grey				= detail::FromR8G8B8(0x80, 0x80, 0x80);	//!< \brief Same as standard HTML color Grey.
 }
 
 #endif

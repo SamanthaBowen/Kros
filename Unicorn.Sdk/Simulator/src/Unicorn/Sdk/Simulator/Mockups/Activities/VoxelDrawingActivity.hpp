@@ -5,6 +5,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::Activities
 {
+	//! \brief Activity for editing voxel drawings.
 	class VoxelDrawingActivity :
 		public Activity
 	{

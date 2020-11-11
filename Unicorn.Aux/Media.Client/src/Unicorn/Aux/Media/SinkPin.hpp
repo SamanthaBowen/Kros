@@ -17,6 +17,7 @@ namespace Unicorn::Aux::Media
 		class Pipe;
 	}
 
+	//! \brief A pin of a Node that receives Messages from a connected SourcePin.
 	class SinkPin
 	{
 		friend Node;

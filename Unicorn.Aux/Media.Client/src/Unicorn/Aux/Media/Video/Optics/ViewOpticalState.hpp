@@ -14,6 +14,7 @@
 namespace Unicorn::Aux::Media::Video::Optics
 {
 	// TODO: Rename to ViewIntrinsicOpticState?
+	//! \brief Represents the intrinsic optical state of the OpticalView.
 	class ViewOpticalState
 	{
 		public:

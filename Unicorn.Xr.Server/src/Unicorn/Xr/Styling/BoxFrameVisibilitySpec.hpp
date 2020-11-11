@@ -6,9 +6,12 @@ namespace Unicorn::Xr::Styling
 	enum class BoxFrameVisibilityOption
 	{
 		Unspecified,
-		Inherit
+		Inherit			//!< Inherit effective value from parent.
 	};
 
+	/*!
+		\return Represents a specification of a Widget's box frame's visibility within a Container.
+	*/
 	class BoxFrameVisibilitySpec
 	{
 		public:

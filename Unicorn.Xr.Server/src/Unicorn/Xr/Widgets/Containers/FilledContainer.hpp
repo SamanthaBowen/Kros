@@ -11,6 +11,7 @@
 
 namespace Unicorn::Xr::Widgets::Containers
 {
+	//! \brief Container that only contains one Widget which fills the container.
 	class FilledContainer :
 		public Container
 	{

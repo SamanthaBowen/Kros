@@ -8,6 +8,7 @@
 
 namespace Unicorn::Aux::Media
 {
+	//! \brief Base class of description of Message contents.
 	class MessageFormat :
 		public Utils::cloneable<MessageFormat>,
 		public Utils::equatable<MessageFormat>

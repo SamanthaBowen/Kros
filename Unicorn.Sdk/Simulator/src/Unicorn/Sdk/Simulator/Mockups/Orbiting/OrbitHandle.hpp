@@ -16,6 +16,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 	class OrbitTrack;
 	class OrbitMount;
 
+	//! \brief Widget for moving the Orbit's mounted Entity around.
 	class OrbitHandle :
 		public Xr::Widgets::Widget
 	{

@@ -9,6 +9,7 @@
 
 namespace Unicorn::Sdk::Simulator::Controllers
 {
+	//! \brief Provides a Skeleton using a remote skeleton server.
 	class RemoteSkeletonController
 	{
 		public:

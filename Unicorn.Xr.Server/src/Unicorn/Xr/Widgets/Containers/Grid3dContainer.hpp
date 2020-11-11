@@ -14,9 +14,7 @@ namespace Unicorn::Xr::Widgets::Containers
 		class GridContainer;
 	}
 
-	/*!
-		\brief A 3D spatial container where the Widgets are arranged in a grid.
-	*/
+	//! \brief A 3D spatial container where the Widgets are arranged in a grid.
 	class Grid3dContainer :
 		public detail::GridContainer
 	{

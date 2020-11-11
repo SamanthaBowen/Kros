@@ -10,6 +10,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 	class OrbitTrack;
 	class OrbitMount;
 
+	//! \brief Orbit system intended for mounting a Station in a way that it can orbit around the user.
 	class Orbit :
 		public Xr::Entity
 	{

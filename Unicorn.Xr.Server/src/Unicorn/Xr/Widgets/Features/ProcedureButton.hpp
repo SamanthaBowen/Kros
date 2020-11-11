@@ -9,9 +9,7 @@
 
 namespace Unicorn::Xr::Widgets::Features
 {
-	/*!
-		\brief A button that invokes a binded procedure when pressed.
-	*/
+	//! \brief A button that invokes a binded procedure when pressed.
 	class ProcedureButton :
 		public WrapperFeature<std::function<void ()>, ButtonBase>
 	{

@@ -14,9 +14,7 @@
 
 namespace Unicorn::Aux::Media::Video
 {
-	/*!
-		\brief An image format for frames and fields.
-	*/
+	//! \brief An image format for frames and fields.
 	class ImageFormat
 	{
 		public:

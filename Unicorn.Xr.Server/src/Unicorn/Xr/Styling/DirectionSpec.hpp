@@ -8,6 +8,9 @@
 
 namespace Unicorn::Xr::Styling
 {
+	/*!
+		\brief Represents a specification of an axis-aligned direction.
+	*/
 	class DirectionSpec
 	{
 		public:

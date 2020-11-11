@@ -17,6 +17,7 @@ namespace Unicorn::Aux::Media
 		class Pipe;
 	}
 
+	//! \brief Input media stream to read from.
 	class InStream
 	{
 		friend SinkPin;

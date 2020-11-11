@@ -11,6 +11,11 @@ namespace Unicorn::Xr::detail::Parts
 
 namespace Unicorn::Xr::Widgets
 {
+	/*!
+		\brief Holds a Widget in front of a panel.
+
+		Using Styles with this is a good way to visually distinguish different sections of an interface.
+	*/
 	class Section :
 		public Widget
 	{

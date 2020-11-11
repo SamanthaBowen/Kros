@@ -6,9 +6,7 @@
 
 namespace Unicorn::Aux::Media::Video
 {
-	/*!
-		\brief An image encoding scheme that can either be used for whole frame images or interlaced fields.
-	*/
+	//! \brief An image encoding scheme that can either be used for whole frame images or interlaced fields.
 	enum class ImageEncoding
 	{
 		// RGB Pixel Formats
@@ -22,12 +20,12 @@ namespace Unicorn::Aux::Media::Video
 		// TODO: BGRA32, ABGR32
 
 		// YUV Macropixel Formats
-		UYVY,	//!< \brief 2 Pixels = 4 Bytes =  U Y0  V Y1
-		YUYV,	//!< \brief 2 Pixels = 4 Bytes = Y0  U Y1  V
+		UYVY,		//!< \brief 2 Pixels = 4 Bytes =  U Y0  V Y1
+		YUYV,		//!< \brief 2 Pixels = 4 Bytes = Y0  U Y1  V
 
 		// Compressed Formats
-		Jpeg,	//!< \brief JPEG
-		Mjpeg,	//!< \brief Motion JPEG
+		Jpeg,		//!< \brief JPEG
+		Mjpeg,		//!< \brief Motion JPEG
 	};
 
 	class PixelImageEncodingInfo;

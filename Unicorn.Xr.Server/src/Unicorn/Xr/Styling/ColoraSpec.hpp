@@ -15,13 +15,16 @@ namespace Unicorn::Xr::Styling
 
 	enum class ColoraSpecReference
 	{
-		Inherit,
-		Foreground,
-		Background,
-		Accent,
-		Text,
+		Inherit,	//!< Inherit effective value from parent.
+		Foreground,	//!< Use Color from ColorStyle.
+		Background,	//!< Use BackgroundColor from ColorStyle.
+		Accent,		//!< Use AccentColor from ColorStyle.
+		Text,		//!< Use TextColor from ColorStyle.
 	};
 
+	/*!
+		\brief Pairs a ColoraSpecReference with some computation operations.
+	*/
 	class ColoraSpecReferenceComputation
 	{
 		public:
@@ -55,6 +58,9 @@ namespace Unicorn::Xr::Styling
 			Aux::Graphics::Colors::Colora mBlendOver;
 	};
 	
+	/*!
+		\brief Represents a specification of a color with alpha channel.
+	*/
 	class ColoraSpec
 	{
 		public:

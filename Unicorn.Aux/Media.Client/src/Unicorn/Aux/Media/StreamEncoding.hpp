@@ -6,6 +6,7 @@
 
 namespace Unicorn::Aux::Media
 {
+	//! \brief Represents a general protocol of encoding Messages in a Stream.
 	class StreamEncoding :
 		public Utils::cloneable<StreamEncoding>,
 		public Utils::equatable<StreamEncoding>

@@ -9,6 +9,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups::VoxelCanvas
 {
+	//! \brief Pallete from which user can select the active brush material.
 	class BrushSelector :
 		public Xr::Widgets::WrapperWidget<Xr::Widgets::Containers::LinearContainer>
 	{

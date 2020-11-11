@@ -13,6 +13,7 @@
 
 namespace Unicorn::Aux::Media::Filters
 {
+	//! \brief A passthrough Node that measures frame rate and latency.
 	class Gauge :
 		public Filter
 	{

@@ -9,9 +9,7 @@
 
 namespace Unicorn::Xr::Widgets::Features
 {
-	/*!
-		\brief A slider bar with two end handles that binds to a number range, given a minimum and a maximum.
-	*/
+	//! \brief A slider bar with two end handles that binds to a number range, given a minimum and a maximum.
 	class RangeSlider :
 		public WrapperFeature<std::pair<double, double>, SliderBase>
 	{

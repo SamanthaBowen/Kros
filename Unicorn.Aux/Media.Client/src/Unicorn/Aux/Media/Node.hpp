@@ -9,6 +9,7 @@
 
 namespace Unicorn::Aux::Media
 {
+	//! \brief Represents a piece of the media stream pipeline with some number of SinkPins and SourcePins.
 	class Node :
 		public std::enable_shared_from_this<Node>
 	{

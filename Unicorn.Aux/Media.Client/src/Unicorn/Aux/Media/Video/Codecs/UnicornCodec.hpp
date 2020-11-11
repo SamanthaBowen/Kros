@@ -10,6 +10,7 @@
 
 namespace Unicorn::Aux::Media::Video::Codecs
 {
+	//! SimpleConverter to B8G8R8.
 	class UnicornCodec final :
 		public SimpleConverter<Frame, Frame>
 	{

@@ -22,8 +22,16 @@ namespace Unicorn::Xr::Widgets
 			ButtonBase(std::shared_ptr<Widget> faceWidget);
 			ButtonBase(std::unique_ptr<Widget> faceWidget);
 
+			//! \brief Get the Widget that is affixed to the front face of the button.
 			Widget *GetFaceWidget() const;
+
+			/*!
+				\brief Set the Widget that is affixed to the front face of the button.
+
+				This allows the programmer to add text and picture labels to the button.
+			*/
 			void SetFaceWidget(Widget *faceWidget);
+			
 			void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
 			void SetFaceWidget(std::unique_ptr<Widget> faceWidget);
 

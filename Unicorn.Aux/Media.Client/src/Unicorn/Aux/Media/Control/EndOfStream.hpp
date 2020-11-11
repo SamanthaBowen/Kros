@@ -9,6 +9,7 @@
 
 namespace Unicorn::Aux::Media::Control
 {
+	//! \brief Message that indicates that no more Messages exist in the media after the given timestamp.
 	class EndOfStream :
 		public Message
 	{

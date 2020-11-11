@@ -17,6 +17,7 @@ namespace Features
 	template <typename T>
 	class Feature;
 
+	//! \brief Base class of all Features.
 	class FeatureBase :
 		public Widget
 	{

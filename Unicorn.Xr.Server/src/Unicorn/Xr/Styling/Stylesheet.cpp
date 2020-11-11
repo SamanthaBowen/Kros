@@ -49,7 +49,7 @@ void Stylesheet::Builder::AddBlockImpl(StyleSelector selector, const StyleBlock 
 
 namespace
 {
-	constexpr auto DogerBlue		= Rgb<uint8_t>(0x1E, 0x90, 0xFF);
+	constexpr auto DodgerBlue		= Rgb<uint8_t>(0x1E, 0x90, 0xFF);
 	constexpr auto MediumSeaGreen	= Rgb<uint8_t>(0x3C, 0xB3, 0x71);
 	constexpr auto Tomato			= Rgb<uint8_t>(0xFF, 0x63, 0x47);
 	constexpr auto WebOrange		= Rgb<uint8_t>(0xFF, 0xA5, 0x00);
@@ -251,7 +251,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							Colora(FromRgb(WhiteSmoke)),	// Foreground Color
 							Colora(FromRgb(LightGray)),		// Background Color
-							Colora(FromRgb(DogerBlue)),		// Accent Color
+							Colora(FromRgb(DodgerBlue)),		// Accent Color
 							Colora(FromRgb(JetBlack))		// Text Color
 						},
 						TextStyleSpec
@@ -269,7 +269,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							Colora(FromRgb(WhiteSmoke)),	// Foreground Color
 							Colora(FromRgb(LightGray)),		// Background Color
-							Colora(FromRgb(DogerBlue)),		// Accent Color
+							Colora(FromRgb(DodgerBlue)),		// Accent Color
 							Colora(FromRgb(JetBlack))		// Text Color
 						},
 						TextStyleSpec

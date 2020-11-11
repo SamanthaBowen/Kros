@@ -12,9 +12,9 @@ namespace Unicorn::Xr::Styling
 
 	struct ModelStyle
 	{
-		Utils::poly_any<class Material> Material;
-		Utils::poly_any<class Material> BackgroundMaterial;
-		Utils::poly_any<class Material> AccentMaterial;
+		Utils::poly_any<class Material> Material;			//!< Foreground Material
+		Utils::poly_any<class Material> BackgroundMaterial;	//!< Background Material
+		Utils::poly_any<class Material> AccentMaterial;		//!< Accent Material
 		
 		ModelStyle();
 		ModelStyle(Utils::poly_any<class Material> material, Utils::poly_any<class Material> backgroundMaterial, Utils::poly_any<class Material> accentMaterial);

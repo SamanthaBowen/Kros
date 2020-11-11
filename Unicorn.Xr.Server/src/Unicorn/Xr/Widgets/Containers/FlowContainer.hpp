@@ -8,6 +8,7 @@
 
 namespace Unicorn::Xr::Widgets::Containers
 {
+	//! \brief Container that lays out its Widgets along the effective Flow.
 	class FlowContainer :
 		public Container
 	{

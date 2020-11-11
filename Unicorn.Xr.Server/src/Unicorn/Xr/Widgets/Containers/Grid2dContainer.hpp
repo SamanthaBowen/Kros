@@ -14,9 +14,7 @@ namespace Unicorn::Xr::Widgets::Containers
 		class GridContainer;
 	}
 
-	/*!
-		\brief A roughly-flat planar container where the Widgets are arranged in a grid.
-	*/
+	//! \brief A roughly-flat planar container where the Widgets are arranged in a grid.
 	class Grid2dContainer :
 		public detail::GridContainer
 	{

@@ -22,10 +22,13 @@ namespace Unicorn::Xr::Geometry
 {
 	struct Sphere;
 
+	/*!
+		\brief Describes a box with a given center and size in 3D space.
+	*/
 	struct Box
 	{
-		Xr::Pose Pose;
-		boost::qvm::vec<Length, 3> Size;
+		Xr::Pose Pose;						//!< The center of this box.
+		boost::qvm::vec<Length, 3> Size;	//!< The size of this box.
 
 		Box() :
 			Box(Xr::Pose(), boost::qvm::zero_vec<Length, 3>())

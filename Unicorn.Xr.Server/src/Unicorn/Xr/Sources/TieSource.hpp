@@ -7,9 +7,13 @@
 
 namespace Unicorn::Xr::Sources
 {
+
 	template <typename T>
 	class TieSource;
 
+	/*!
+		\return A Source which adapts the values of two sources into a single std::pair value.
+	*/
 	template <typename T0, typename T1>
 	class TieSource<std::pair<T0, T1>> :
 		public Source<std::pair<T0, T1>>

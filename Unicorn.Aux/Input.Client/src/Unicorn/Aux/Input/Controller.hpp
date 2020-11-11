@@ -13,26 +13,51 @@
 
 namespace Unicorn::Aux::Input
 {
+	/*!
+		\brief Represents a user device with inputs and output that can be addressed with input Paths.
+	*/
 	class Controller
 	{
 		public:
+			/*!
+				\brief Try to access the value within Controller at the given Path address.
+			*/
 			std::optional<std::reference_wrapper<const std::any>> TryAccess(const Path<void> &path) const;
+
+			/*!
+				\brief Access the value within Controller at the given Path address.
+			*/
 			const std::any &Access(const Path<void> &path) const;
 
+			/*!
+				\brief Try to access the value within Controller at the given Path address.
+			*/
 			template <typename T>
 			std::optional<std::reference_wrapper<const T>> TryAccess(const Path<T> &path) const;
 
+			/*!
+				\brief Access the value within Controller at the given Path address.
+			*/
 			template <typename T>
 			const T &Access(const Path<T> &path) const;
 
 			// To avoid the std::any overloads getting used.
 
+			/*!
+				\brief Try to access the value within Controller at the given Component as a Path.
+			*/
 			template <typename T>
 			std::optional<std::reference_wrapper<const T>> TryAccess(Component<T> path) const;
 
+			/*!
+				\brief Access the value within Controller at the given Component as a Path.
+			*/
 			template <typename T>
 			const T &Access(Component<T> path) const;
 		protected:
+			/*!
+				\brief A mutable set of fields that will be used to build a Controller.
+			*/
 			class ControllerBuilder
 			{
 				friend Controller;

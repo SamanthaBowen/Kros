@@ -6,9 +6,9 @@
 
 namespace Unicorn::Xr::Reference
 {
-	constexpr auto m = 1.0 * boost::units::si::meter;
-	constexpr auto cm = 0.01*m;
-	constexpr auto mm = 0.001*m;
+	constexpr auto m = 1.0 * boost::units::si::meter;	//!< 1 Meter
+	constexpr auto cm = 0.01*m;							//!< 1 Centimeter
+	constexpr auto mm = 0.001*m;						//!< 1 Millimeter
 }
 
 #endif

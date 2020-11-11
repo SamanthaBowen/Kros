@@ -10,6 +10,9 @@ namespace Unicorn::Xr::Gestures
 {
 	class RelativePush;
 
+	/*!
+		\brief Represents a push gesture.
+	*/
 	class Push :
 		public Gesture
 	{

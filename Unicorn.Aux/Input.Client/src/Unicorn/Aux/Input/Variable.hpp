@@ -7,6 +7,11 @@
 
 namespace Unicorn::Aux::Input
 {
+	/*!
+		\brief Represents a input and/or output variable of a Controller or InputMethod.
+
+		\tparam T The variable's value type.
+	*/
 	template <typename T>
 	class Variable;
 

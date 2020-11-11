@@ -11,6 +11,9 @@
 
 namespace Unicorn::Xr::Geometry
 {
+	/*!
+		\brief Describes a thickness length for each side of a 3D box.
+	*/
 	struct BoxThickness
 	{
 		boost::qvm::vec<std::pair<Length, Length>, 3> Values;

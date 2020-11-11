@@ -16,6 +16,9 @@ namespace Unicorn::Xr::Geometry
 
 	Plane operator*(const boost::qvm::mat<double, 4, 4> &lhs, const Plane &rhs);
 
+	/*!
+		\brief Describes a one-sided plane with a normal direction and a shortest distance from the origin.
+	*/
 	class Plane
 	{
 		friend Plane Geometry::operator*(const boost::qvm::mat<double, 4, 4> &lhs, const Plane &rhs);

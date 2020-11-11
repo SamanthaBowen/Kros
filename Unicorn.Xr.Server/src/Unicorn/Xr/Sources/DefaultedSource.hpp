@@ -8,6 +8,9 @@
 
 namespace Unicorn::Xr::Sources
 {
+	/*!
+		\return Holds a Source that provides the default value, but can be overriden by setting a value.
+	*/
 	template <typename T>
 	class DefaultedSource :
 		public Source<T>

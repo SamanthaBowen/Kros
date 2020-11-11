@@ -5,6 +5,11 @@
 
 namespace Unicorn::Aux::Input
 {
+	/*!
+		\brief A Variable that is implemented by a stored variable.
+
+		\tparam T The variable's value type.
+	*/
 	template <typename T>
 	class StorageVariable;
 

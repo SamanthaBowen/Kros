@@ -14,6 +14,9 @@ namespace Unicorn::Xr
 	{
 		class EarthView;
 
+		/*!
+			\brief Represents the Earth, to which Entites may be added by geolocation positions.
+		*/
 		class Earth :
 			public Entity
 		{
@@ -21,14 +24,29 @@ namespace Unicorn::Xr
 			friend Xr::Geolocation::EarthView;
 
 			public:
+				/*!
+					\brief Add an Entity at the given geolocation position and orientation.
+
+					\param status The geolocation position and orientation.
+				*/
 				template <typename E>
 				const std::shared_ptr<E> &AddLandmark(const std::shared_ptr<E> &entity, const Aux::Geolocation::Status &status);
 
+				/*!
+					\brief Add an Entity at the given geolocation position.
+
+					\param location The geolocation position.
+				*/
 				template <typename E>
 				const std::shared_ptr<E> &AddLandmark(const std::shared_ptr<E> &entity, const Aux::Geolocation::Location &location);
 
 				void RemoveLandmark(const std::shared_ptr<MovableEntity> &entity);
+
+				/*!
+					\brief Get the child's geolocation position and orientation.
+				*/
 				Aux::Geolocation::Status GetLandmarkStatus(const std::shared_ptr<MovableEntity> &entity) const;
+
 				void MoveLandmark(const std::shared_ptr<MovableEntity> &entity, const Aux::Geolocation::Status &status);
 				void MoveLandmark(const std::shared_ptr<MovableEntity> &entity, const Aux::Geolocation::Location &location);
 			private:

@@ -51,7 +51,7 @@ namespace Unicorn::Xr
 	}
 
 	/*!
-		\brief A Unicorn Session where an XR interface is provided.
+		\brief A Unicorn Session where an XR user interface is provided.
 	*/
 	class XrUiSession :
 		private Ogre::FrameListener, private Ogre::RenderObjectListener
@@ -61,26 +61,57 @@ namespace Unicorn::Xr
 		friend Xr::Viewer;
 
 		public:
+			/*!
+				\brief Get the singleton instance.
+
+				Initially null.
+			*/
 			static XrUiSession &GetInstance();
 
+			/*!
+				\brief Construct as set as singleton instance.
+
+				Throws an exception if an instance already exists.
+			*/
 			XrUiSession();
+
 			~XrUiSession();
 
+			/*!
+				\brief Start the execution loop on a separate thread.
+			*/
 			void Start();
+
+			/*!
+				\brief Start the execution loop and wait until it stops.
+			*/
 			void StartAndWaitForStop();
 
 			void WaitForStop();
 
 			/*!
-				\brief Stop the session's execution loop.
+				\brief Signal the execution loop to stop and wait until it stops.
 			*/
 			void Stop();
 
+			/*!
+				\brief Signal the execution loop to stop.
+			*/
 			void InvokeStop();
 
+			/*!
+				\brief Add a function object to be executed once by the execution loop.
+
+				\returns A future that will provide the result of the function object's execution.
+			*/
 			template <typename Func, typename... Args>
 			std::future<std::invoke_result_t<Func, Args...>> BeginInvokeOnUiThread(Func &&func, Args&&... args);
 
+			/*!
+				\brief Add a function object to be executed once by the execution loop and wait for the result.
+
+				\returns The result of the function object's execution.
+			*/
 			template <typename Func, typename... Args>
 			std::invoke_result_t<Func, Args...> InvokeOnUiThread(Func &&func, Args&&... args);
 

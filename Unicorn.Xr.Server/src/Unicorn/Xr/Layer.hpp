@@ -24,6 +24,9 @@ namespace Unicorn::Xr
 		class LayerPreview;
 	}
 
+	/*!
+		\brief Represents a reality, or layer of reality, that can be seen by Viewers.
+	*/
 	class Layer
 	{
 		friend Xr::Viewer;

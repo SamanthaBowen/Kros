@@ -13,6 +13,9 @@ namespace Unicorn::Xr::Gestures
 	}
 
 	// TODO: Have Pointing, Touch, Push, and maybe others inherit from PropagatingGesture.
+	/*!
+		\brief Represents a touch gesture.
+	*/
 	class Touch :
 		public Gesture
 	{

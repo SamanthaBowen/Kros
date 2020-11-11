@@ -32,6 +32,9 @@ namespace Unicorn::Xr
 		}
 	}
 
+	/*!
+		\brief Represents a participant of the user interface environment, capable of viewing Layers.
+	*/
 	class Viewer :
 		public Entity
 	{
@@ -47,6 +50,9 @@ namespace Unicorn::Xr
 
 			virtual ~Viewer();
 
+			/*!
+				\brief Similar to OpenXR's "Stage" reference space type.
+			*/
 			virtual Geometry::Space GetStageSpace() const = 0;
 
 			const std::vector<const View *> &GetViews() const;

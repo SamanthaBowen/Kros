@@ -8,6 +8,9 @@
 
 namespace Unicorn::Xr::Layers
 {
+	/*!
+		\brief A virtual reality (VR) Layer implemented using OGRE.
+	*/
 	class OgreVrLayer :
 		public Layer
 	{
@@ -19,6 +22,9 @@ namespace Unicorn::Xr::Layers
 				StageSpace,
 			};
 
+			/*!
+				\brief Represents a specified Space for this OgreVrLayer to be rendered at.
+			*/
 			class SpaceSpec
 			{
 				public:
@@ -37,8 +43,23 @@ namespace Unicorn::Xr::Layers
 					> mValue;
 			};
 
+			/*!
+				\brief Construct
+
+				\param specifiedSpace The specified space of the virtual world's origin.
+				\param scene The OGRE scene to render.
+				\param backgroundColor The background color to render behind the scene.
+			*/
 			OgreVrLayer(SpaceSpec specifiedSpace, Ogre::SceneManager *scene, Aux::Graphics::Colors::Colora backgroundColor);
 
+			/*!
+				\brief Construct
+
+				\param specifiedSpace The specified space of the virtual world's origin.
+				\param scene The OGRE scene to render.
+				\param backgroundColor The background color to render behind the scene.
+				\param imageEncoding The image encoding of the rendered images.
+			*/
 			OgreVrLayer
 			(
 				SpaceSpec specifiedSpace, Ogre::SceneManager *scene,

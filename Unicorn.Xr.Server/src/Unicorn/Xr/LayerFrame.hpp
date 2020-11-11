@@ -10,6 +10,9 @@ namespace Unicorn::Xr
 {
 	class View;
 
+	/*!
+		\brief Holds a rendered image of a Layer for each View of a Viewer.
+	*/
 	class LayerFrame
 	{
 		public:

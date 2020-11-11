@@ -9,6 +9,9 @@
 
 namespace Unicorn::Xr::Input::Skeletons
 {
+	/*!
+		\brief Represents an arm of the Skeleton.
+	*/
 	class Arm
 	{
 		public:

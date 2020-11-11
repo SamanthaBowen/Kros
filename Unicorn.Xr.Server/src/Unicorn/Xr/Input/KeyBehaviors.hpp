@@ -8,6 +8,9 @@
 
 namespace Unicorn::Xr::Input
 {
+	/*!
+		\brief Represents the behavior of a keyboard key for the BasicTextInputMethod.
+	*/
 	class KeyBehavior
 	{
 		public:
@@ -24,6 +27,9 @@ namespace Unicorn::Xr::Input
 			bool mIsModifier;
 	};
 
+	/*!
+		\brief Represents the behavior of a normal keyboard key with different modifiers (such as Shift).
+	*/
 	class NormalKeyBehavior :
 		public KeyBehavior
 	{
@@ -98,6 +104,9 @@ namespace Unicorn::Xr::Input
 			);
 	};
 
+	/*!
+		\brief Represents the behavior of a level modifier keyboard key (e.g. Shift and AltGr).
+	*/
 	class LevelModifierKeyBehavior :
 		public KeyBehavior
 	{
@@ -114,6 +123,9 @@ namespace Unicorn::Xr::Input
 			uint8_t mLevel;
 	};
 
+	/*!
+		\brief Represents the behavior of a level lock keyboard key (e.g. Caps Lock).
+	*/
 	class LevelLockKeyBehavior :
 		public KeyBehavior
 	{
@@ -137,6 +149,9 @@ namespace Unicorn::Xr::Input
 	};
 
 	// TODO: Switch to SpecialModifier and have command sequences be stored in KeyboardBehavior.
+	/*!
+		\brief Represents the behavior of a special modifier keyboard key (e.g. Ctrl).
+	*/
 	class CustomModifierKeyBehavior :
 		public KeyBehavior
 	{
@@ -161,6 +176,9 @@ namespace Unicorn::Xr::Input
 			std::unordered_map<Aux::Input::Component<void>, NormalKeyBehavior> mKeys;
 	};
 
+	/*!
+		\brief Represents the behavior of a keyboard key with no function.
+	*/
 	class NullKeyBehavior :
 		public KeyBehavior
 	{

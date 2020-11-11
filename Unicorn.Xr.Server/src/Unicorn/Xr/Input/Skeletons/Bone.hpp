@@ -12,6 +12,9 @@ namespace Unicorn::Xr::Input::Skeletons
 {
 	class Skeleton;
 
+	/*!
+		\brief Represents a bone of the Skeleton.
+	*/
 	class Bone
 	{
 		friend Skeleton;

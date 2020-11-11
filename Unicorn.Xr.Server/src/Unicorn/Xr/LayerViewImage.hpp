@@ -10,6 +10,9 @@
 
 namespace Unicorn::Xr
 {
+	/*!
+		\brief Holds a rendered image of a Layer for a View of a Viewer, within a LayerFrame.
+	*/
 	class LayerViewImage
 	{
 		public:
@@ -47,8 +50,16 @@ namespace Unicorn::Xr
 
 			LayerViewImage &operator =(LayerViewImage &&rhs);
 
+			/*!
+				\brief Get the pose of the theoretical camera that took this image, relative to the LayerFrame's Space.
+			*/
 			const Pose &GetPose() const;
+
 			const Utils::Geometry::Fov &GetFov() const;
+
+			/*!
+				\brief Get the approximate depth from this image's space to the object that each pixel projects.
+			*/
 			boost::units::quantity<boost::units::si::length> GetApproximateDepth() const;
 
 			// TODO: Replace these with Aux::Media::Video::ImageFormat which includes Colorspace/ICC Profile.

@@ -12,6 +12,9 @@ namespace Unicorn::Xr::detail::Parts
 
 namespace Unicorn::Xr::Input::SkeletonOverlays
 {
+	/*!
+		\brief Entity to represent a skeleton Site.
+	*/
 	class SiteOverlay :
 		public StylableEntity
 	{

@@ -13,17 +13,30 @@ namespace Unicorn::Aux::Input::Components::Generic
 	// TODO: extern InSignalComponent<StateTraits_ElementType_v<_1>> ValueChanged;
 
 	// Device Parts
-	extern Component<void> Trackpad;
-	extern Component<void> Trigger;
-	extern Component<void> System;
-	extern Component<void> Menu;
-	extern Component<void> Grip;
+	extern Component<void> Trackpad;	//!< Similar to OpenXR's "trackpad" subpath.
+	extern Component<void> Trigger;		//!< Similar to OpenXR's "trigger" subpath.
+	extern Component<void> System;		//!< Similar to OpenXR's "system" subpath.
+	extern Component<void> Menu;		//!< Similar to OpenXR's "menu" subpath.
+	extern Component<void> Grip;	// TODO: Grip or "squeeze"?
 
 	// Device Part Variable
-	extern VariableComponent<const bool> Touch;
+	extern VariableComponent<const bool> Touch;	//!< Similar to OpenXR's "touch" subpath.
+
+	/*!
+		\brief Addresses where on a touch sensor the touch is occuring.
+
+		Similar to OpenXR's "x" and "y" for Trackpad.
+	*/
 	extern VariableComponent<const std::optional<boost::qvm::vec<double, 2>>> TouchTrack;
+
+	/*!
+		\brief Addresses the pressure on a pressure or touch sensor.
+
+		Similar to OpenXR's "value" for Trigger.
+	*/
 	extern VariableComponent<const double> Press;
-	extern VariableComponent<const bool> Click;
+
+	extern VariableComponent<const bool> Click;	//!< Similar to OpenXR's "click" subpath.
 }
 
 #endif

@@ -48,6 +48,10 @@ namespace Unicorn::Xr
 			//virtual Styling::Style GetEffectiveStyle() const override final;
 			
 			const detail::Theme &GetTheme() const;
+
+			/*!
+				\brief Process a gesture and check for propogation and targeting for this and all its children.
+			*/
 			void InjectGesture(std::shared_ptr<Gestures::Gesture> gesture);
 		private:
 			std::shared_ptr<Styling::Stylesheet> mStylesheetSpecified;

@@ -3,6 +3,9 @@
 
 namespace Unicorn::Aux::Input
 {
+	/*!
+		\brief A base class of non-constant values.
+	*/
 	class Source
 	{
 		public:

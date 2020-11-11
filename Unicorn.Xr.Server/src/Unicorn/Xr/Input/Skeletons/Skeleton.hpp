@@ -18,6 +18,9 @@ namespace Unicorn::Xr::Input::Skeletons
 	class Thumb;
 	class Finger;
 
+	/*!
+		\brief Represents a human skeleton as an input.
+	*/
 	class Skeleton
 	{
 		friend Arm;

@@ -12,6 +12,9 @@
 
 namespace Unicorn::Xr::Layers
 {
+	/*!
+		\brief A real life (RL) Layer implemented using input video streams from real life cameras.
+	*/
 	class RlLayer :
 		public Layer
 	{

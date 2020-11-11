@@ -14,6 +14,9 @@ namespace Unicorn::Xr::Input::Skeletons
 {
 	class Skeleton;
 
+	/*!
+		\brief Represents a joint of a Skeleton.
+	*/
 	class Joint final :
 		public Site
 	{

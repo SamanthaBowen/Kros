@@ -5,6 +5,9 @@
 
 namespace Unicorn::Xr::Input
 {
+	/*!
+		\brief Default keyboard behavior.
+	*/
 	class TestKeyboardBehavior :
 		public KeyboardBehavior
 	{

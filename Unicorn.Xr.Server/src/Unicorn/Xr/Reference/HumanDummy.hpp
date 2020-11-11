@@ -5,6 +5,9 @@
 
 namespace Unicorn::Xr::Reference
 {
+	/*!
+		\brief A movable Entity with a human model for testing purpose.
+	*/
 	class HumanDummy :
 		public MovableEntity
 	{

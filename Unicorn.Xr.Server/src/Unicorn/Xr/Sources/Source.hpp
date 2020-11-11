@@ -7,7 +7,9 @@
 namespace Unicorn::Xr::Sources
 {
 	/*!
-		\return Represents an object location to read or write.
+		\return Represents an variable value to read or write.
+
+		\tparam T The value type.
 	*/
 	template <typename T>
 	class Source
@@ -40,6 +42,11 @@ namespace Unicorn::Xr::Sources
 			*/
 			virtual bool TrySetValue(const T &value) = 0;
 
+			/*!
+				\brief Add handler for the value changed event.
+
+				\param handler A function object with the signiture `void (const std::optional<T> &oldValue, const std::optional<T> &newValue)`.
+			*/
 			virtual boost::signals2::connection AddValueChangedHandler(const ValueChangedHandler &handler) = 0;
 	};
 }

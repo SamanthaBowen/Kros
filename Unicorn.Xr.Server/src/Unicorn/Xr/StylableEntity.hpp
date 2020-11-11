@@ -17,6 +17,9 @@ namespace Unicorn::Xr
 		class Widget;
 	}
 
+	/*!
+		\brief Base class of Entities that can be styled by the programmer.
+	*/
 	class StylableEntity :
 		public Entity
 	{

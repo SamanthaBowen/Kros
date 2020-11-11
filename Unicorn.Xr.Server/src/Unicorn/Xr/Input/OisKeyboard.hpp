@@ -10,6 +10,9 @@
 
 namespace Unicorn::Xr::Input
 {
+	/*!
+		\brief Keyboard controller implemented using OIS (Object oriented Input System).
+	*/
 	class OisKeyboard :
 		public SimpleKeyboard,
 		private Ogre::FrameListener,

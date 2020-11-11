@@ -15,13 +15,23 @@ namespace Unicorn::Xr
 
 	namespace Gestures
 	{
+		/*!
+			\brief Base class of all gestures.
+		*/
 		class Gesture :
 			public std::enable_shared_from_this<Gesture>
 		{
 			friend class Unicorn::Xr::Root;
 
 			public:
+				/*!
+					\brief Get the Viewer that is making this gesture.
+				*/
 				Viewer *GetViewer() const;
+
+				/*!
+					\brief Get whether this gesture is still being made.
+				*/
 				bool GetIsMade() const;
 
 				template <typename Func>
@@ -36,6 +46,10 @@ namespace Unicorn::Xr
 
 				void Target(Entity *entity);
 				void Untarget(Entity *entity);
+
+				/*!
+					\brief Stop making this gesture.
+				*/
 				void Unmake();
 
 				template <typename Func>

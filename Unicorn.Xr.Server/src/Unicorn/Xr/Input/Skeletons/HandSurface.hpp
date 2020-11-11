@@ -9,6 +9,9 @@
 
 namespace Unicorn::Xr::Input::Skeletons
 {
+	/*!
+		\brief Represents a surface of a Hand.
+	*/
 	class HandSurface
 	{
 		public:

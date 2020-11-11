@@ -7,10 +7,16 @@
 
 namespace Unicorn::Aux::Input
 {
+	/*!
+		\brief Represents an InputMethod that aggregates multiple InputMethods.
+	*/
 	class MultiInputMethod :
 		public InputMethod
 	{
 		public:
+			/*!
+				\brief Construct with a set of Actions to receive from inner InputMethods.
+			*/
 			template <typename... Ts>
 			MultiInputMethod(Action<Ts>... actions);
 

@@ -11,6 +11,9 @@
 
 namespace Unicorn::Xr::Input
 {
+	/*!
+		\brief Stores the behavior of each keyboard key for BasicTextInputMethods.
+	*/
 	class KeyboardBehavior
 	{
 		public:

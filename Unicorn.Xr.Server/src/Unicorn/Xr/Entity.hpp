@@ -205,8 +205,14 @@ namespace Unicorn::Xr
 			template <typename Func>
 			void RemoveNameChangedHandler(Func &&func) { mNameChanged.disconnect(func); }
 
+			/*!
+				\brief Get the Space that serves as this Entity's origin.
+			*/
 			Geometry::Space GetSpace() const;
 
+			/*!
+				\brief Get this Entity's Pose within the parent's Space.
+			*/
 			const Pose &GetPose() const;
 
 			template <typename Func>
@@ -229,8 +235,22 @@ namespace Unicorn::Xr
 			boost::qvm::mat<double, 4, 4> GetSelfToWorldTransformationMatrix() const;
 			boost::qvm::mat<double, 4, 4> GetWorldToSelfTransformationMatrix() const;
 
+			/*!
+				\brief Get whether this Entity is effectively presented.
+
+				Even if whether this is presented is specified to be true by SetSpecifiedIsPresented,
+				if the parent is not effectively presented, then this will not be either.
+			*/
 			bool GetEffectiveIsPresented() const;
+
+			/*!
+				\brief Get whether this Entity is specified to be presented.
+			*/
 			bool GetSpecifiedIsPresented() const;
+
+			/*!
+				\brief Set whether this Entity is specified to be presented.
+			*/
 			void SetSpecifiedIsPresented(bool isPresented);
 
 			template <typename Handler>
@@ -238,6 +258,9 @@ namespace Unicorn::Xr
 
 			virtual std::shared_ptr<Styling::Stylesheet> GetSpecifiedStylesheet() const;
 
+			/*!
+				\brief Get the local bounding box within which Gestures must intersect in order to propogate within this Entity.
+			*/
 			Geometry::Box GetGestureBoundingBox() const;
 
 			template <typename Func>
@@ -245,11 +268,14 @@ namespace Unicorn::Xr
 			template <typename Func>
 			void RemoveGestureBoundingBoxChangedHandler(Func &&func) { mBoundingBoxGestureChanged.disconnect(func); }
 
-			bool GetPointingTargetable() const;
-			bool GetTouchTargetable() const;
-			bool GetGrabTargetable() const;
-			bool GetPushTargetable() const;
+			bool GetPointingTargetable() const;	//!< Get if this can be targeted by a Pointing gesture.
+			bool GetTouchTargetable() const;	//!< Get if this can be targeted by a Touch gesture.
+			bool GetGrabTargetable() const;		//!< Get if this can be targeted by a Grab gesture.
+			bool GetPushTargetable() const;		//!< Get if this can be targeted by a Push gesture.
 			
+			/*!
+				\brief Set the visibility of a wireframe indicating the Gesture Bounding Box for the purpose of debugging.
+			*/
 			void SetIsDebugGestureBoxVisible(bool isDebugGestureBoxVisible);
 		protected:
 			template <typename E>
@@ -284,6 +310,11 @@ namespace Unicorn::Xr
 			*/
 			void AddChild(std::unique_ptr<Entity> child);
 
+			/*!
+				\brief Add a child to this entity and take ownership of it.
+
+				\param child A raw pointer to the enity to add.
+			*/
 			template <typename T>
 			T *AddChildOwned(std::unique_ptr<T> &&child)
 			{
@@ -292,6 +323,13 @@ namespace Unicorn::Xr
 				return childRaw;
 			}
 
+			/*!
+				\brief Add a child to this entity without taking ownership of it.
+
+				This overload accepts a unique pointer, but does not keep it.
+
+				\param child A unique pointer to the enity to add.
+			*/
 			template <typename T>
 			const std::unique_ptr<T> &AddChildUnowned(const std::unique_ptr<T> &child)
 			{
@@ -299,6 +337,13 @@ namespace Unicorn::Xr
 				return child;
 			}
 
+			/*!
+				\brief Add a child to this entity without taking ownership of it.
+
+				This overload accepts a unique pointer, but does not keep it.
+
+				\param child A unique pointer to the enity to add.
+			*/
 			template <typename T>
 			std::unique_ptr<T> &&AddChildUnowned(std::unique_ptr<T> &&child)
 			{
@@ -322,6 +367,9 @@ namespace Unicorn::Xr
 			template <typename Func>
 			void RemoveChildRemovedHandler(Func &&func) { mChildRemoved.disconnect(func); }
 
+			/*!
+				\brief Set the Pose within the parent's Space.
+			*/
 			void SetPose(const Pose &pose);
 
 			void SetPose
@@ -348,6 +396,9 @@ namespace Unicorn::Xr
 			virtual bool GetGrabTargetableImpl() const { return false; }
 			virtual bool GetPushTargetableImpl() const { return false; }
 
+			/*!
+				\brief Get this Entity's effective Style, computed from applicable Stylesheets and specified Styles.
+			*/
 			virtual Styling::Style GetEffectiveStyle() const;
 			
 			const detail::Theme *GetTheme() const;

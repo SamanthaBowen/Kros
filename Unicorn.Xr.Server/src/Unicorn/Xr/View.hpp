@@ -11,6 +11,9 @@ namespace Unicorn::Xr
 {
 	class Viewer;
 
+	/*!
+		\brief Represents a View of a Viewer (such as the right eye of a headset display).
+	*/
 	class View
 	{
 		friend Viewer;
@@ -19,7 +22,15 @@ namespace Unicorn::Xr
 			~View();
 
 			Viewer *GetViewer() const;
+
+			/*!
+				\brief Get the stereoscopic video channel identifier (if one is specified) of this view.
+			*/
 			std::optional<Aux::Media::Video::StereoChannel> GetChannel() const;
+
+			/*!
+				\brief Get the Space of the theoretical camera that layer images should be taken from.
+			*/
 			const Geometry::Space &GetSpace() const;
 
 			Utils::Geometry::Fov GetFov() const;

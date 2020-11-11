@@ -9,6 +9,11 @@
 
 namespace Unicorn::Aux::Input
 {
+	/*!
+		\brief A chain of Components used to access values within a Controller.
+
+		\tparam T The value type (or void if unknown).
+	*/
 	template <typename T = void>
 	class Path;
 
@@ -40,9 +45,21 @@ namespace Unicorn::Aux::Input
 		};
 	}
 
+	/*!
+		\brief Append two paths.
+
+		\param lhs The path to be appeneded before.
+		\param rhs The path to append after.
+	*/
 	template <typename L>
 	Path<void> operator /(const Path<L> &lhs, const Path<void> &rhs);
 
+	/*!
+		\brief Append two paths.
+
+		\param lhs The path to be appeneded before.
+		\param rhs The path to append after.
+	*/
 	template <typename L, typename R>
 	Path<R> operator /(const Path<L> &lhs, const Path<R> &rhs);
 
@@ -58,13 +75,22 @@ namespace Unicorn::Aux::Input
 		public:
 			using iterator = std::vector<Component<void>>::const_iterator;
 
+			/*!
+				\brief Construct an empty path.
+			*/
 			Path() = default;
 
 			template <typename U>
 			Path(const Path<U> &other);
 
+			/*!
+				\brief Construct with a single Component.
+			*/
 			Path(Component<void> other);
 
+			/*!
+				\brief Construct by appending.
+			*/
 			Path(const Path<void> &lhs, const Path<void> &rhs);
 			// TODO: Move Reference Versions
 
@@ -72,10 +98,24 @@ namespace Unicorn::Aux::Input
 			bool operator==(const Path<U> &rhs) const;
 
 			size_t hash_code() const;
+
+			/*!
+				\brief Get the begin iterator of Components.
+			*/
 			iterator begin() const;
+
+			/*!
+				\brief Get the end (after-the-last) iterator of Components.
+			*/
 			iterator end() const;
 
 			bool empty() const;
+
+			/*!
+				\brief Get the parent Path of this Path.
+
+				\returns This without the last component, or an empty Path if this is already empty.
+			*/
 			Path<void> parent_path() const;
 		private:
 			std::vector<Component<void>> mSegments;
@@ -115,10 +155,24 @@ namespace Unicorn::Aux::Input
 			bool operator==(const Path<U> &rhs) const;
 
 			size_t hash_code() const;
+
+			/*!
+				\brief Get the begin iterator of Components.
+			*/
 			iterator begin() const;
+
+			/*!
+				\brief Get the end (after-the-last) iterator of Components.
+			*/
 			iterator end() const;
 
 			bool empty() const;
+
+			/*!
+				\brief Get the parent Path of this Path.
+
+				\returns This without the last component, or an empty Path if this is already empty.
+			*/
 			Path<void> parent_path() const;
 		private:
 			std::vector<Component<void>> mSegmentsFirst;

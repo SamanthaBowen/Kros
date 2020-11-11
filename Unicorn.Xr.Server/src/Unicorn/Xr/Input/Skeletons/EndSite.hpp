@@ -5,6 +5,9 @@
 
 namespace Unicorn::Xr::Input::Skeletons
 {
+	/*!
+		\brief Represents a end site (such as a finger tip) of the Skeleton.
+	*/
 	class EndSite final :
 		public Site
 	{

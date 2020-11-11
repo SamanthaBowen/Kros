@@ -15,6 +15,9 @@ namespace Unicorn::Xr::Input
 {
 	class NormalKeyBehavior;
 
+	/*!
+		\brief Represents the behavior of a normal keyboard key for a given level (e.g. unshifted, Shifted).
+	*/
 	class KeyLevelBehavior
 	{
 		friend class Input::NormalKeyBehavior;

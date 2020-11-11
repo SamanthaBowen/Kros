@@ -7,6 +7,9 @@
 
 namespace Unicorn::Xr::Layers
 {
+	/*!
+		\brief A wrapper for an inner Layer that can be changed at runtime.
+	*/
 	class WrapperLayer :
 		public Layer
 	{

@@ -12,6 +12,9 @@ namespace Unicorn::Xr::Input::Skeletons
 {
 	class Joint;
 
+	/*!
+		\brief Represents a hand of an Arm.
+	*/
 	class Hand
 	{
 		public:

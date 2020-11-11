@@ -17,6 +17,9 @@ namespace Unicorn::Xr::Input
 	class NormalKeyBehavior;
 	class CustomModifierKeyBehavior;
 
+	/*!
+		\brief Input Method for text input.
+	*/
 	class BasicTextInputMethod :
 		public Aux::Input::InputMethod
 	{

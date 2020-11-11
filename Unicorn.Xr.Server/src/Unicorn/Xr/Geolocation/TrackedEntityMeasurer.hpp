@@ -7,6 +7,9 @@
 
 namespace Unicorn::Xr::Geolocation
 {
+	/*!
+		\brief A Geolocation::RelativeMeasurer that uses the given Entity's Pose relative to its parent as the relative pose.
+	*/
 	class TrackedEntityMeasurer :
 		public Aux::Geolocation::RelativeMeasurer
 	{

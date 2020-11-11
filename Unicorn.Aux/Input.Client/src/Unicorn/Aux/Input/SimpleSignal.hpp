@@ -7,6 +7,11 @@
 
 namespace Unicorn::Aux::Input
 {
+	/*!
+		\brief An OutSignal and InSignal that is signaled by itself.
+
+		\tparam T The type of data sent with each event occurence.
+	*/
 	template <typename T>
 	class SimpleSignal :
 		public InSignal<T>, public OutSignal<T>

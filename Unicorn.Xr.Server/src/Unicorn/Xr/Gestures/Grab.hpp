@@ -15,6 +15,9 @@ namespace Unicorn::Xr::Gestures
 {
 	class RelativeGrab;
 
+	/*!
+		\brief Represents a grab gesture.
+	*/
 	class Grab :
 		public Gesture
 	{

@@ -8,6 +8,9 @@
 
 namespace Unicorn::Xr::Gestures
 {
+	/*!
+		\brief Describes a grab state with a sphere and orientation.
+	*/
 	class GrabInfo
 	{
 		public:

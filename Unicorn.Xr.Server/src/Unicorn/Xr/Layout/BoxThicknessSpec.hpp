@@ -14,6 +14,9 @@ namespace Unicorn::Xr::Layout
 		Physical
 	};
 	
+	/*!
+		\brief Represents a specification of thicknesses of each side of the box.
+	*/
 	struct BoxThicknessSpec
 	{
 		AxisMode AxisMode;

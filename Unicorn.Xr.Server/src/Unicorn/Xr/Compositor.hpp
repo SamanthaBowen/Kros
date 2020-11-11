@@ -8,16 +8,33 @@
 
 namespace Unicorn::Xr
 {
+	/*!
+		\brief Composites renderered LayerFrames onto OGRE Render Targets.
+	*/
 	class Compositor
 	{
 		public:
 			Compositor(bool mirrorsY = false);
 			~Compositor();
 
+			/*!
+				\brief Remove all view render targets.
+			*/
 			void ClearViews();
+
+			/*!
+				\brief Set the render target for the given View.
+			*/
 			void SetViewRenderTarget(const View *view, Ogre::RenderTarget *renderTarget);
 
+			/*!
+				\brief Render composite of the given LayerFrames.
+			*/
 			void Render(const std::vector<LayerFrame> &layerFrames);
+
+			/*!
+				\brief Render composite of the given LayerFrames.
+			*/
 			void Render(std::vector<LayerFrame> &&layerFrames);
 		private:
 			struct ViewCompositor;

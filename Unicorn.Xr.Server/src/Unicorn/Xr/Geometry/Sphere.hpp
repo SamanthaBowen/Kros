@@ -18,6 +18,9 @@ namespace Unicorn::Xr::Geometry
 {
 	struct Box;
 
+	/*!
+		\brief Describes a sphere with a given center and radius in 3D space.
+	*/
 	struct Sphere
 	{
 		boost::qvm::vec<Length, 3> Center;

@@ -8,6 +8,9 @@
 
 namespace Unicorn::Xr::Gestures
 {
+	/*!
+		\brief Represents a pointing gesture.
+	*/
 	class Pointing :
 		public Gesture
 	{

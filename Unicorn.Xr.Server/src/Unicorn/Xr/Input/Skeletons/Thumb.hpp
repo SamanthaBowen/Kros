@@ -7,16 +7,19 @@
 
 namespace Unicorn::Xr::Input::Skeletons
 {
+	/*!
+		\brief Represents a thumb of a Hand.
+	*/
 	class Thumb
 	{
 		public:
-			Joint Cmc;
-			Bone Metacarpal;
-			Joint Mcp;
-			Bone ProximalPhalanx;
-			Joint Ip;
-			Bone DistalPhalanx;
-			EndSite Tip;
+			Joint Cmc;				//!< Carpometacarpal (CMC) joint
+			Bone Metacarpal;		//!< Metacarpal bone
+			Joint Mcp;				//!< Metacarpophalangeal (MCP) joint
+			Bone ProximalPhalanx;	//!< Proximal Phalanx bone
+			Joint Ip;				//!< Interphalangeal (IP) joint
+			Bone DistalPhalanx;		//!< Distal Phalanx bone
+			EndSite Tip;			//!< Tip of this Thumb
 
 			Thumb();
 	};

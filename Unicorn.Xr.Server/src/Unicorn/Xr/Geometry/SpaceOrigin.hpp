@@ -16,6 +16,9 @@ namespace Unicorn::Xr::Geometry
 		class SpaceRelationVariable;
 	}
 
+	/*!
+		\brief A mutable origin for Spaces.
+	*/
 	class SpaceOrigin :
 		public std::enable_shared_from_this<SpaceOrigin>
 	{
@@ -25,12 +28,29 @@ namespace Unicorn::Xr::Geometry
 		public:
 			SpaceOrigin();
 
+			/*!
+				\brief Implicitly cast to a Space that always has no offset from this.
+			*/
 			operator Space() const;
 
+			/*!
+				\brief Get whether this is not the child of any other SpaceOrigin.
+			*/
 			bool GetIsRoot() const;
 
+			/*!
+				\brief Post a report with the SpaceRelation between this and the given origin Space at a certain time.
+			*/
 			void Update(Space origin, SpaceRelationReport relationReport);
+
+			/*!
+				\brief Generate and post a report with the SpaceRelation between this and the given origin Space at the current time.
+			*/
 			void Update(Space origin, SpaceRelation relation);
+
+			/*!
+				\brief Generate and post a report with no relation with any Space.
+			*/
 			void UpdateNull();
 		private:
 			static std::shared_ptr<const SpaceOrigin> GetCommonOrigin

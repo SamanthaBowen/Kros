@@ -7,16 +7,57 @@
 
 namespace Unicorn::Xr::Geometry
 {
+	/*!
+		\brief Describes a relation between two Spaces at some time point.
+	*/
 	struct SpaceRelation
 	{
+		/*!
+			\brief Get the SpaceRelation that represents the static relation between spaces with no offset from each other.
+
+			Position is at origin.
+			Orientation is the identity rotation quaternion.
+			Same as GetStaticRelation(Pose()).
+		*/
 		static SpaceRelation GetIdentity();
+
+		/*!
+			\brief Get the SpaceRelation that represents the static relation between spaces with the given offset.
+
+			Linear Velocity, Linear Acceleration, Angular Velocity, and Angular Acceleration are all zero.
+		*/
 		static SpaceRelation GetStaticRelation(Pose pose);
+
+		/*!
+			\brief Get the SpaceRelation that represents the static relation between spaces with the given offset position and orientation.
+
+			Linear Velocity, Linear Acceleration, Angular Velocity, and Angular Acceleration are all zero.
+		*/
 		static SpaceRelation GetStaticRelation(std::optional<boost::qvm::vec<Length, 3>> position, std::optional<boost::qvm::quat<double>> orientation);
+
+		/*!
+			\brief Get the SpaceRelation that represents a dyanmic relation between spaces.
+
+			Linear Velocity, Linear Acceleration, Angular Velocity, and Angular Acceleration are all unavailable.
+		*/
 		static SpaceRelation GetDynamicRelation(Pose pose);
+
+		/*!
+			\brief Get the SpaceRelation that represents a dyanmic relation between spaces.
+
+			Linear Acceleration, Angular Velocity, and Angular Acceleration are all unavailable.
+		*/
 		static SpaceRelation GetDynamicRelation
 		(
 			const Pose &pose, const boost::qvm::vec<Geometry::Velocity, 3> &linearVelocity
 		);
+
+		/*!
+			\brief Get the SpaceRelation that represents a complete disconnect or unknown relation between spaces.
+
+			Position and Orientation are both unavailable.
+			Linear Velocity, Linear Acceleration, Angular Velocity, and Angular Acceleration are all unavailable.
+		*/
 		static SpaceRelation GetNoRelation();
 
 		std::optional<boost::qvm::vec<Length, 3>> Position;
@@ -35,7 +76,13 @@ namespace Unicorn::Xr::Geometry
 		SpaceRelation RelativeTo(const SpaceRelation &base) const;
 		SpaceRelation RelativeToStatic(const Pose &base) const;
 
+		/*!
+			\brief Get the relative Pose, if available.
+
+			Pose is only available if both Position and Orientation are available.
+		*/
 		std::optional<Pose> GetPose() const;
+
 		void SetPose(const Pose &pose);
 	};
 

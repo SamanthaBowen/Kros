@@ -12,6 +12,11 @@
 
 namespace Unicorn::Xr::Sources
 {
+	/*!
+		\return Holds a Source that provides the default value, but can be overriden by setting a value.
+
+		Seems to be practically identical to DefaultedSource.
+	*/
 	template <typename T>
 	class WrapperDefaultSource :
 		public Source<T>

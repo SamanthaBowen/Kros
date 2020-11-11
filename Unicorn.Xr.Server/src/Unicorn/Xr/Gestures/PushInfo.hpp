@@ -8,6 +8,9 @@
 
 namespace Unicorn::Xr::Gestures
 {
+	/*!
+		\brief Describes a push state with a box and direction.
+	*/
 	class PushInfo
 	{
 		public:

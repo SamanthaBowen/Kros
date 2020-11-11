@@ -5,6 +5,11 @@
 
 namespace Unicorn::Xr::Input
 {
+	/*!
+		\brief Holds the data needed to peform a text caret action.
+
+		\tparam T The type of the additional data.
+	*/
 	template <typename T>
 	struct CaretOperation
 	{

@@ -12,6 +12,9 @@
 
 namespace Unicorn::Xr::Sources
 {
+	/*!
+		\return A Source that uses detail::Theme properties.
+	*/
 	template <typename T>
 	class ThemeSource :
 		public Source<T>

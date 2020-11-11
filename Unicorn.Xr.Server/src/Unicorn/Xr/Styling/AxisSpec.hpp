@@ -15,6 +15,9 @@ namespace Unicorn::Xr::Styling
 		// TODO: Tertiary, ?
 	};
 	
+	/*!
+		\return Represents a specification of an axis.
+	*/
 	class AxisSpec
 	{
 		public:

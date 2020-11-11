@@ -9,6 +9,9 @@ namespace Unicorn::Xr::Input::Skeletons
 	class Bone;
 	class Skeleton;
 
+	/*!
+		\brief Represents a site, which can either be a Joint or an EndSite, of a Skeleton.
+	*/
 	class Site
 	{
 		friend Bone;

@@ -8,6 +8,11 @@
 
 namespace Unicorn::Aux::Input
 {
+	/*!
+		\brief Represents a input event sent from the Controller or InputMethod.
+
+		\tparam T The type of data sent with each event occurence.
+	*/
 	template <typename T>
 	class InSignal :
 		public virtual Source
@@ -28,6 +33,11 @@ namespace Unicorn::Aux::Input
 			virtual boost::signals2::connection AddSignaledHandler(std::function<void ()> handler) = 0;
 	};
 
+	/*!
+		\brief Represents a output event provider that sends to the Controller or InputMethod.
+
+		\tparam T The type of data sent with each event occurence.
+	*/
 	template <typename T>
 	class OutSignal :
 		public virtual Source

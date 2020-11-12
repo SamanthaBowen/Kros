@@ -10,6 +10,8 @@
 
 namespace Unicorn::Xr::Layout
 {
+	// TODO: Obsolete, merge with Styling.
+
 	class Flow;
 
 	//! \brief A culture-neutral direction.

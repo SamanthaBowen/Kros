@@ -1,3 +1,6 @@
+# Doxygen Output
+/doc/doxygen
+
 # Eclipse Project Files
 /.metadata/
 .settings/

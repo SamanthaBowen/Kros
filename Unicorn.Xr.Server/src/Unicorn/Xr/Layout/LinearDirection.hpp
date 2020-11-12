@@ -3,6 +3,8 @@
 
 namespace Unicorn::Xr::Layout
 {
+	// TODO: Obsolete, merge with Styling.
+
 	//! \brief The direction that content is placed.
 	enum class LinearDirection :
 		int8_t

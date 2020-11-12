@@ -3,6 +3,8 @@
 
 namespace Unicorn::Xr::Layout
 {
+	// TODO: Obsolete, merge with Styling.
+
 	//! \brief The position to align along a given axis.
 	enum class LinearAlignment :
 		int8_t

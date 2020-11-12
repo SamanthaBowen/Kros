@@ -9,6 +9,8 @@
 
 namespace Unicorn::Xr::Layout
 {
+	// TODO: Obsolete, merge with Styling.
+
 	class Direction;
 
 	// TODO: Split into FlowSpec and flow.

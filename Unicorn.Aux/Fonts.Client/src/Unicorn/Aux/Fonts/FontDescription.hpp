@@ -11,6 +11,8 @@ namespace Unicorn::Aux::Fonts
 	struct FontDescription
 	{
 		FontFaceDescription Face;
+
+		//! \brief Font height for horizontal text (this is not the same as line height).
 		boost::units::quantity<boost::units::si::length> Size;
 	};
 }

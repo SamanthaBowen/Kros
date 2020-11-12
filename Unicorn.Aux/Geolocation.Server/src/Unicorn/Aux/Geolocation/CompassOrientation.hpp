@@ -53,7 +53,7 @@ namespace Unicorn::Aux::Geolocation
 			const boost::qvm::quat<double> &GetQuaternion() const;
 
 			/*!
-				\brief Gets the heading in the range of [0°, 360°) where 0° is due north and 90° is due east.
+				\brief Gets the heading in the range [0°, 360°) where 0° is due north and 90° is due east.
 
 				The range and direction differs from euler_angle.GetHeading.
 			*/

@@ -17,9 +17,9 @@ namespace Unicorn::Utils::Math
 	{
 		using Angle = boost::units::quantity<boost::units::si::plane_angle>;
 
-		Angle Roll;		//<! The rotation around the local Z axis.
-		Angle Pitch;	//<! The rotation around the pre-Roll local X axis.
-		Angle Yaw;		//<! The rotation around the parent space's Y axis.
+		Angle Roll;		//!< The rotation around the local Z axis.
+		Angle Pitch;	//!< The rotation around the pre-Roll local X axis.
+		Angle Yaw;		//!< The rotation around the parent space's Y axis.
 
 		/*!
 			\brief Construct a euler angle with 0 roll, pitch, and yaw.

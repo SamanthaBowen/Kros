@@ -68,17 +68,17 @@ namespace Unicorn::Aux::Geolocation
 			*/
 			boost::qvm::vec<double, 3> GetXYZInMeters() const;
 
-			const Length &GetX() const;	//<! Get the ECEF X coordinate.
-			const Length &GetY() const;	//<! Get the ECEF Y coordinate.
-			const Length &GetZ() const;	//<! Get the ECEF Z coordinate.
+			const Length &GetX() const;	//!< Get the ECEF X coordinate.
+			const Length &GetY() const;	//!< Get the ECEF Y coordinate.
+			const Length &GetZ() const;	//!< Get the ECEF Z coordinate.
 
-			double GetLatitudeInDegrees() const;	//<! Get the WGS Latitude, divided by 1°.
-			double GetLongitudeInDegrees() const;	//<! Get the WGS Longitude, divided by 1°.
-			double GetAltitudeInMeters() const;		//<! Get the WGS Altitude, divided by 1 meter.
+			double GetLatitudeInDegrees() const;	//!< Get the WGS Latitude, divided by 1°.
+			double GetLongitudeInDegrees() const;	//!< Get the WGS Longitude, divided by 1°.
+			double GetAltitudeInMeters() const;		//!< Get the WGS Altitude, divided by 1 meter.
 
-			double GetXInMeters() const;	//<! Get the ECEF X coordinate, divided by 1 meter.
-			double GetYInMeters() const;	//<! Get the ECEF Y coordinate, divided by 1 meter.
-			double GetZInMeters() const;	//<! Get the ECEF Z coordinate, divided by 1 meter.
+			double GetXInMeters() const;	//!< Get the ECEF X coordinate, divided by 1 meter.
+			double GetYInMeters() const;	//!< Get the ECEF Y coordinate, divided by 1 meter.
+			double GetZInMeters() const;	//!< Get the ECEF Z coordinate, divided by 1 meter.
 		private:
 			Ecef mEcef;
 			mutable std::optional<Wgs> mWgsCache;

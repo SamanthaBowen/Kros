@@ -14,7 +14,11 @@ namespace Unicorn::Xr
 	class Compositor
 	{
 		public:
+			/*!
+				\param mirrorsY Whether the Y coordinate should be the opposite of what is conventional for OGRE.
+			*/
 			Compositor(bool mirrorsY = false);
+
 			~Compositor();
 
 			/*!

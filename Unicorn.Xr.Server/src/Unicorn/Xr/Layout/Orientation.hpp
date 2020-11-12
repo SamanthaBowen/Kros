@@ -5,6 +5,8 @@
 
 namespace Unicorn::Xr::Layout
 {
+	// TODO: Obsolete, merge with Styling.
+
 	//! \brief The orientation along which content flow mostly occurs.
 	enum class Orientation
 	{

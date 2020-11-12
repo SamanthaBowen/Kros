@@ -11,6 +11,8 @@
 
 namespace Unicorn::Xr::Layout
 {
+	// TODO: Obsolete, merge with Styling.
+
 	// ** TODO: AxisMode?
 	//! \brief The coordinate system used by Alignment.
 	enum class AlignmentMode

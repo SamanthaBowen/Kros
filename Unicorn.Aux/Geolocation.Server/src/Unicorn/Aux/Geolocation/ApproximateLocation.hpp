@@ -21,9 +21,9 @@ namespace Unicorn::Aux::Geolocation
 			operator ApproximateEcef() const;
 			explicit operator Location() const;
 
-			const Angle &GetLatitude() const;
-			const Angle &GetLongitude() const;
-			const Length &GetAltitude() const;
+			const Angle &GetLatitude() const;	//!< \brief Latitude of Mean
+			const Angle &GetLongitude() const;	//!< \brief Longitude of Mean
+			const Length &GetAltitude() const;	//!< \brief Altitude of Mean
 
 			const Length &GetX() const;
 			const Length &GetY() const;

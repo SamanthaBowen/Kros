@@ -5,6 +5,8 @@
 
 namespace Unicorn::Xr::Layout
 {
+	// TODO: Obsolete, merge with Styling.
+
 	//! \brief The axis used by Direction.
 	enum class Axis :
 		uint8_t

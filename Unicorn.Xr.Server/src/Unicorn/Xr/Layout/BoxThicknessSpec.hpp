@@ -8,6 +8,8 @@
 
 namespace Unicorn::Xr::Layout
 {
+	// TODO: Obsolete, merge with Geometry/Styling.
+
 	enum class AxisMode
 	{
 		Logical,

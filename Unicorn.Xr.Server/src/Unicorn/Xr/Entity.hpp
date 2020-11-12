@@ -147,12 +147,14 @@ namespace Unicorn::Xr
 
 			virtual ~Entity();
 
+			//! \param handler Function object with signiture `void ()`.
 			template <typename Func>
 			boost::signals2::connection AddDestroyedHandler(Func &&func) { return mDestroyed.connect(func); }
 
 			bool GetIsRoot() const;
 			Root *GetRoot();			//!< \return The Root this entity is a direct or indirect child of.
 
+			//! \param handler Function object with signiture `void (Root* oldRoot, Root* newRoot)`.
 			template <typename Handler>
 			boost::signals2::connection AddRootChangedHandler(Handler &&handler);
 
@@ -175,8 +177,10 @@ namespace Unicorn::Xr
 			*/
 			void SetParent(Entity *parent);
 
+			//! \param handler Function object with signiture `void (Entity* oldParent, Entity* newParent)`.
 			template <typename Func>
 			boost::signals2::connection AddParentChangedHandler(Func &&func) { return mParentChanged.connect(func); }
+
 			template <typename Func>
 			void RemoveParentChangedHandler(Func &&func) { mParentChanged.disconnect(func); }
 
@@ -185,7 +189,7 @@ namespace Unicorn::Xr
 			/*!
 				\brief Get this entity's name.
 
-				Get this entity's name, which is a user-friendly tag for this entity.
+				The entity's name is just a programmer-friendly tag.
 
 				\return The name.
 			*/
@@ -194,14 +198,16 @@ namespace Unicorn::Xr
 			/*!
 				\brief Set this entity's name.
 
-				Sets this entity's name, which is a user-friendly tag for this entity.
+				The entity's name is just a programmer-friendly tag.
 
 				\param name The new name.
 			*/
 			void SetName(const Utils::Text::utf8 &name);
 
+			//! \param handler Function object with signiture `void (const Utils::Text::utf8 &, const Utils::Text::utf8 &)`.
 			template <typename Func>
 			boost::signals2::connection AddNameChangedHandler(Func &&func) { return mNameChanged.connect(func); }
+
 			template <typename Func>
 			void RemoveNameChangedHandler(Func &&func) { mNameChanged.disconnect(func); }
 

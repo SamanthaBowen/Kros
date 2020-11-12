@@ -64,7 +64,7 @@ namespace Unicorn::Utils
 			/*!
 				\brief Add an event handler for when a key is added.
 
-				\param handler The event handler.
+				\param handler A function object with signiture `void (const key_type &)`.
 				\returns A boost::signals2::connection.
 			*/
 			template <typename Handler>
@@ -73,7 +73,7 @@ namespace Unicorn::Utils
 			/*!
 				\brief Add an event handler for when a key is removed.
 
-				\param handler The event handler.
+				\param handler A function object with signiture `void (const key_type &)`.
 				\returns A boost::signals2::connection.
 			*/
 			template <typename Handler>

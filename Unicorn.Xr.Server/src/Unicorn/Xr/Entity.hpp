@@ -109,9 +109,7 @@ namespace Unicorn::Xr
 		}
 	}
 
-	/*!
-		\brief Base class of all visible objects in an XR session.
-	*/
+	//! \brief Base class of all visible objects in an XR session.
 	class Entity
 	{
 		friend Root;
@@ -142,26 +140,37 @@ namespace Unicorn::Xr
 
 		public:
 			Entity();
+
+			//! \param name The entity's name, which is just a programmer-friendly tag.
 			Entity(const Utils::Text::utf8 &name);
+
+			//! \param name The entity's name, which is just a programmer-friendly tag.
 			Entity(Utils::Text::utf8 &&name);
 
 			virtual ~Entity();
 
-			//! \param handler Function object with signiture `void ()`.
+			//! \param handler A function object with signiture `void ()`.
 			template <typename Func>
 			boost::signals2::connection AddDestroyedHandler(Func &&func) { return mDestroyed.connect(func); }
 
-			bool GetIsRoot() const;
-			Root *GetRoot();			//!< \return The Root this entity is a direct or indirect child of.
+			/*!
+				\brief Get if this is a Root with no parent.
 
-			//! \param handler Function object with signiture `void (Root* oldRoot, Root* newRoot)`.
+				Even if this has no parent, GetIsRoot only returns true if this is of type Root.
+			*/
+			bool GetIsRoot() const;
+
+			//! \brief Get the Root this entity is a direct or indirect child of.
+			Root *GetRoot();
+
+			//! \param handler A function object with signiture `void (Root* oldRoot, Root* newRoot)`.
 			template <typename Handler>
 			boost::signals2::connection AddRootChangedHandler(Handler &&handler);
 
 			/*!
 				\brief Get this entity's parent entity.
 
-				Get this entity's parent entity, which serves as the owner and origin of this entity.
+				The parent serves as the owner and origin of this entity.
 
 				\return The parent entity.
 			*/
@@ -171,19 +180,20 @@ namespace Unicorn::Xr
 			/*!
 				\brief Set this entity's parent entity.
 
-				Sets this entity's parent entity, which serves as the owner and origin of this entity.
+				The parent serves as the owner and origin of this entity.
 
 				\param parent The new parent entity.
 			*/
 			void SetParent(Entity *parent);
 
-			//! \param handler Function object with signiture `void (Entity* oldParent, Entity* newParent)`.
+			//! \param handler A function object with signiture `void (Entity* oldParent, Entity* newParent)`.
 			template <typename Func>
 			boost::signals2::connection AddParentChangedHandler(Func &&func) { return mParentChanged.connect(func); }
 
 			template <typename Func>
 			void RemoveParentChangedHandler(Func &&func) { mParentChanged.disconnect(func); }
 
+			//! \brief Get the set of Entities that have this as their parent.
 			const std::unordered_set<Entity*> &GetChildren() const;
 
 			/*!
@@ -204,41 +214,64 @@ namespace Unicorn::Xr
 			*/
 			void SetName(const Utils::Text::utf8 &name);
 
-			//! \param handler Function object with signiture `void (const Utils::Text::utf8 &, const Utils::Text::utf8 &)`.
+			//! \param handler A function object with signiture `void (const Utils::Text::utf8& oldName, const Utils::Text::utf8& newName)`.
 			template <typename Func>
 			boost::signals2::connection AddNameChangedHandler(Func &&func) { return mNameChanged.connect(func); }
 
 			template <typename Func>
 			void RemoveNameChangedHandler(Func &&func) { mNameChanged.disconnect(func); }
 
-			/*!
-				\brief Get the Space that serves as this Entity's origin.
-			*/
+			//! \brief Get the Space that serves as this Entity's origin.
 			Geometry::Space GetSpace() const;
 
-			/*!
-				\brief Get this Entity's Pose within the parent's Space.
-			*/
+			//! \brief Get this Entity's Pose within the parent's Space.
 			const Pose &GetPose() const;
 
+			//! \param handler A function object with signiture `void (const Pose& oldPose, const Pose& newPose)`.
 			template <typename Func>
 			boost::signals2::connection AddPoseChangedHandler(Func &&func) { return mPoseChanged.connect(func); }
+
 			template <typename Func>
 			void RemovePoseChangedHandler(Func &&func) { mPoseChanged.disconnect(func); }
 
+			//! \brief Get this Entity's position within the parent's Space.
 			const boost::qvm::vec<Pose::Length, 3> &GetPosition() const;
+
+			//! \brief Get this Entity's position within the parent's Space, divided by 1 meter.
 			boost::qvm::vec<double, 3> GetPositionInMeters() const;
+
+			//! \brief Get this Entity's orientation within the parent's Space.
 			boost::qvm::quat<double> GetOrientation() const;
 
+			/*!
+				\brief Get this Entity's absolute Pose.
+
+				If this Entity has a Root, this should be the Pose within the Root Space, assuming Root does not have an offset.
+			*/
 			Pose GetAbsolutePose() const;
 
+			//! \param handler A function object with signiture `void (const Pose& oldAbsolutePose, const Pose& newAbsolutePose)`.
 			template <typename Func>
 			boost::signals2::connection AddAbsolutePoseChangedHandler(Func &&func);
 
+			//! \brief Get this Entity's absolute position.
 			boost::qvm::vec<Pose::Length, 3> GetAbsolutePosition() const;
+
+			//! \brief Get this Entity's absolute orientation.
 			boost::qvm::quat<double> GetAbsoluteOrientation() const;
 
+			/*!
+				\brief Get the coordinate transformation matrix from coordinates within this Entity to absolute coordinates.
+
+				Should be same as GetAbsolutePose().GetSelfToParentTransformationMatrix().
+			*/
 			boost::qvm::mat<double, 4, 4> GetSelfToWorldTransformationMatrix() const;
+
+			/*!
+				\brief Get the coordinate transformation matrix from absolute coordinates to coordinates within this Entity.
+
+				Should be same as GetAbsolutePose().GetParentToSelfTransformationMatrix().
+			*/
 			boost::qvm::mat<double, 4, 4> GetWorldToSelfTransformationMatrix() const;
 
 			/*!
@@ -259,9 +292,15 @@ namespace Unicorn::Xr
 			*/
 			void SetSpecifiedIsPresented(bool isPresented);
 
+			//! \brief A function object with the signiture `void (bool, bool)`.
 			template <typename Handler>
-			boost::signals2::connection AddEffectiveIsPresentedChangedHandler(Handler &&handler) { return mIsPresentedEffectiveChanged.connect(std::forward<Handler>(handler)); }
+			boost::signals2::connection AddEffectiveIsPresentedChangedHandler(Handler &&handler);
 
+			/*!
+				\brief Get the specified Stylesheet, if available.
+
+				\returns A pointer to the specified Stylesheet if specified, or nullptr if none is specified.
+			*/
 			virtual std::shared_ptr<Styling::Stylesheet> GetSpecifiedStylesheet() const;
 
 			/*!
@@ -269,10 +308,11 @@ namespace Unicorn::Xr
 			*/
 			Geometry::Box GetGestureBoundingBox() const;
 
-			template <typename Func>
-			boost::signals2::connection AddGestureBoundingBoxChangedHandler(Func &&func) { return mBoundingBoxGestureChanged.connect(func); }
-			template <typename Func>
-			void RemoveGestureBoundingBoxChangedHandler(Func &&func) { mBoundingBoxGestureChanged.disconnect(func); }
+			//! \param handler A function object with the signiture `void (const Geometry::Box &, const Geometry::Box &)`.
+			template <typename Handler>
+			boost::signals2::connection AddGestureBoundingBoxChangedHandler(Handler &&handler) { return mBoundingBoxGestureChanged.connect(handler); }
+			template <typename Handler>
+			void RemoveGestureBoundingBoxChangedHandler(Handler &&handler) { mBoundingBoxGestureChanged.disconnect(handler); }
 
 			bool GetPointingTargetable() const;	//!< Get if this can be targeted by a Pointing gesture.
 			bool GetTouchTargetable() const;	//!< Get if this can be targeted by a Touch gesture.
@@ -284,30 +324,27 @@ namespace Unicorn::Xr
 			*/
 			void SetIsDebugGestureBoxVisible(bool isDebugGestureBoxVisible);
 		protected:
+			/*!
+				\brief Add a child Entity to this entity, such that this becomes that Entity's parent.
+
+				\param child A pointer to the Entity to add.
+			*/
 			template <typename E>
-			E *AddChild(E *child)
-			{
-				AddChildImpl(child);
-				return child;
-			}
+			E *AddChild(E *child);
 
 			/*!
-				\brief Add a child to this entity.
+				\brief Add a child Entity to this entity, such that this becomes that Entity's parent.
 
 				This overload accepts a shared pointer. You may call this overload to share ownership, even if the
 				child has already been added.
 
-				\param child A shared pointer to the enity to add.
+				\param child A shared pointer to the Entity to add.
 			*/
 			template <typename E>
-			const std::shared_ptr<E> &AddChild(const std::shared_ptr<E> &child)
-			{
-				AddChildImpl(child);
-				return child;
-			}
+			const std::shared_ptr<E> &AddChild(const std::shared_ptr<E> &child);
 
 			/*!
-				\brief Add a child to this entity.
+				\brief Add a child Entity to this entity, such that this becomes that Entity's parent.
 
 				This overload accepts a unique pointer. You may call this overload to pass ownership, even if the
 				child has already been added.
@@ -322,12 +359,7 @@ namespace Unicorn::Xr
 				\param child A raw pointer to the enity to add.
 			*/
 			template <typename T>
-			T *AddChildOwned(std::unique_ptr<T> &&child)
-			{
-				T *childRaw = child.get();
-				AddChildImpl(std::move(child));
-				return childRaw;
-			}
+			T *AddChildOwned(std::unique_ptr<T> &&child);
 
 			/*!
 				\brief Add a child to this entity without taking ownership of it.
@@ -357,61 +389,97 @@ namespace Unicorn::Xr
 				return std::forward<std::unique_ptr<T>>(child);
 			}
 
+			//! \brief Remove a child Entity from this entity, such that the child no longer has a parent.
 			bool RemoveChild(Entity *child);
+
+			//! \brief Remove a child Entity from this entity, such that the child no longer has a parent.
 			bool RemoveChild(std::shared_ptr<Entity> child);
 
+			//! \brief Remove a child Entity from this entity, such that the child no longer has a parent.
 			template <typename W>
 			bool RemoveChild(const std::unique_ptr<W> &child);
 
-			template <typename Func>
-			boost::signals2::connection AddChildAddedHandler(Func &&func) { return mChildAdded.connect(func); }
+			//! \param handler A function object with the signiture `void (Entity* child)`.
+			template <typename Handler>
+			boost::signals2::connection AddChildAddedHandler(Handler &&handler);
+
 			template <typename Func>
 			void RemoveChildAddedHandler(Func &&func) { mChildAdded.disconnect(func); }
 
-			template <typename Func>
-			boost::signals2::connection AddChildRemovedHandler(Func &&func) { return mChildRemoved.connect(func); }
+			//! \param handler A function object with the signiture `void (Entity* child)`.
+			template <typename Handler>
+			boost::signals2::connection AddChildRemovedHandler(Handler &&handler);
+
 			template <typename Func>
 			void RemoveChildRemovedHandler(Func &&func) { mChildRemoved.disconnect(func); }
 
-			/*!
-				\brief Set the Pose within the parent's Space.
-			*/
+			//! \brief Set the Pose within the parent's Space.
 			void SetPose(const Pose &pose);
 
+			//! \brief Set the Pose within the parent's Space.
 			void SetPose
 			(
 				const boost::qvm::vec<Geometry::Length, 3> position,
 				const boost::qvm::quat<double> orientation
 			);
 
+			/*!
+				\brief Set the Pose within the parent's Space.
+
+				The orientation will be set to the identity roation quaternion.
+			*/
 			void SetPose(const boost::qvm::vec<Geometry::Length, 3> position);
-			void SetPose(Geometry::Length x, Geometry::Length y, Geometry::Length z);
-
-			void SetPosition(const boost::qvm::vec<Geometry::Length, 3> &position);
-			void SetPosition(Geometry::Length x, Geometry::Length y, Geometry::Length z);
-			void SetOrientation(const boost::qvm::quat<double> &orientation);
-			void SetAbsoluteOrientation(const boost::qvm::quat<double> &orientation);
-
-			void OnParentChanged(Entity *oldParent, Entity *newParent);
-			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) {}
-
-			void SetGestureBoundingBox(const Geometry::Box &box);
-
-			virtual bool GetPointingTargetableImpl() const { return false; }
-			virtual bool GetTouchTargetableImpl() const { return false; }
-			virtual bool GetGrabTargetableImpl() const { return false; }
-			virtual bool GetPushTargetableImpl() const { return false; }
 
 			/*!
-				\brief Get this Entity's effective Style, computed from applicable Stylesheets and specified Styles.
+				\brief Set the Pose within the parent's Space.
+
+				The orientation will be set to the identity roation quaternion.
 			*/
+			void SetPose(Geometry::Length x, Geometry::Length y, Geometry::Length z);
+
+			//! \brief Set the position within the parent's Space without changing the orientation.
+			void SetPosition(const boost::qvm::vec<Geometry::Length, 3> &position);
+
+			//! \brief Set the position within the parent's Space without changing the orientation.
+			void SetPosition(Geometry::Length x, Geometry::Length y, Geometry::Length z);
+
+			//! \brief Set the orientation within the parent's Space without changing the position.
+			void SetOrientation(const boost::qvm::quat<double> &orientation);
+
+			//! \brief Set the absolute orientation without changing the position.
+			void SetAbsoluteOrientation(const boost::qvm::quat<double> &orientation);
+
+			//! \brief Called when the parent has changed.
+			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) {}
+
+			//! \brief Set the local bounding box within which Gestures must intersect in order to propogate within this Entity.
+			void SetGestureBoundingBox(const Geometry::Box &box);
+
+			//! \brief Get if this can be targeted by a Pointing gesture.
+			virtual bool GetPointingTargetableImpl() const { return false; }
+
+			//! \brief Get if this can be targeted by a Touch gesture.
+			virtual bool GetTouchTargetableImpl() const { return false; }
+
+			//! \brief Get if this can be targeted by a Grab gesture.
+			virtual bool GetGrabTargetableImpl() const { return false; }
+
+			//! \brief Get if this can be targeted by a Push gesture.
+			virtual bool GetPushTargetableImpl() const { return false; }
+
+			//! \brief Get this Entity's effective Style, computed from applicable Stylesheets and specified Styles.
 			virtual Styling::Style GetEffectiveStyle() const;
 			
+			//! \brief Get the detail::Theme associated with this entity.
 			const detail::Theme *GetTheme() const;
+
+			//! \brief Called when the detail::Theme associated with this entity has changed.
 			virtual void HandleThemeChanged() {}
 
-			template <typename Func>
-			boost::signals2::connection AddThemeChangedHandler(Func &&func) { return mThemeChanged.connect(func); }
+			//! \param handler A function object with the signiture `void ()`.
+			template <typename Handler>
+			boost::signals2::connection AddThemeChangedHandler(Handler &&handler) { return mThemeChanged.connect(handler); }
+
 			template <typename Func>
 			void RemoveThemeChangedHandler(Func &&func) { mThemeChanged.disconnect(func); }
 		private:
@@ -479,6 +547,8 @@ namespace Unicorn::Xr
 			void OnRootChanged(Root *oldRoot, Root *newRoot);
 			virtual void HandleRootChanged(Root *oldRoot, Root *newRoot) {}
 			std::shared_ptr<boost::signals2::signal<void (const Pose &, const Pose &)>> GetAbsolutePoseChangedEvent();
+
+			void OnParentChanged(Entity *oldParent, Entity *newParent);
 
 			virtual void HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented) {}
 
@@ -589,6 +659,34 @@ namespace Unicorn::Xr
 			);
 	}
 
+	template <typename Handler>
+	inline boost::signals2::connection Entity::AddEffectiveIsPresentedChangedHandler(Handler &&handler)
+	{
+		return mIsPresentedEffectiveChanged.connect(std::forward<Handler>(handler));
+	}
+
+	template <typename E>
+	inline E *Entity::AddChild(E *child)
+	{
+		AddChildImpl(child);
+		return child;
+	}
+
+	template <typename E>
+	inline const std::shared_ptr<E> &Entity::AddChild(const std::shared_ptr<E> &child)
+	{
+		AddChildImpl(child);
+		return child;
+	}
+
+	template <typename T>
+	inline T *Entity::AddChildOwned(std::unique_ptr<T> &&child)
+	{
+		T *childRaw = child.get();
+		AddChildImpl(std::move(child));
+		return childRaw;
+	}
+
 	inline bool Entity::RemoveChild(std::shared_ptr<Entity> child)
 	{
 		return RemoveChild(child.get());
@@ -598,6 +696,18 @@ namespace Unicorn::Xr
 	inline bool Entity::RemoveChild(const std::unique_ptr<W> &child)
 	{
 		return RemoveChild(child.get());
+	}
+
+	template <typename Handler>
+	inline boost::signals2::connection Entity::AddChildAddedHandler(Handler &&handler)
+	{
+		return mChildAdded.connect(std::forward<Handler>(handler));
+	}
+
+	template <typename Handler>
+	inline boost::signals2::connection Entity::AddChildRemovedHandler(Handler &&handler)
+	{
+		return mChildRemoved.connect(std::forward<Handler>(handler));
 	}
 }
 

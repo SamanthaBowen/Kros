@@ -1,0 +1,41 @@
+//! \defgroup Unicorn_Aux Auxiliary Services
+/*!
+	\namespace Unicorn::Aux
+	\ingroup Unicorn_Aux
+	\brief Auxiliary Services
+*/
+
+	//! \defgroup Unicorn_Aux_Clipboards Clipboard Service
+	/*!
+		\namespace Unicorn::Aux::Clipboards
+		\ingroup Unicorn_Aux Unicorn_Aux_Clipboards
+		\brief Clipboard Service
+	*/
+
+	//! \defgroup Unicorn_Aux_Geolocation Geolocation Service
+	/*!
+		\namespace Unicorn::Aux::Geolocation
+		\ingroup Unicorn_Aux Unicorn_Aux_Geolocation
+		\brief Geolocation Service
+	*/
+
+	//! \defgroup Unicorn_Aux_Input User Input Service
+	/*!
+		\namespace Unicorn::Aux::Input
+		\ingroup Unicorn_Aux Unicorn_Aux_Input
+		\brief User Input Service
+	*/
+
+	//! \defgroup Unicorn_Aux_Media Media Streaming Service
+	/*!
+		\namespace Unicorn::Aux::Media
+		\ingroup Unicorn_Aux Unicorn_Aux_Media
+		\brief Media Streaming Service
+	*/
+
+//! \defgroup Unicorn_Xr XR User Interface Service
+/*!
+	\namespace Unicorn::Xr
+	\ingroup Unicorn_Xr
+	\brief XR User Interface Service
+*/

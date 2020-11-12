@@ -50,9 +50,7 @@ namespace Unicorn::Xr
 		class AbsoluteGrab;
 	}
 
-	/*!
-		\brief A Unicorn Session where an XR user interface is provided.
-	*/
+	//! \brief A Unicorn Session where an XR user interface is provided.
 	class XrUiSession :
 		private Ogre::FrameListener, private Ogre::RenderObjectListener
 	{

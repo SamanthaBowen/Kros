@@ -1,0 +1,67 @@
+/*!
+	\namespace Unicorn
+	\brief Unicorn Operating System Libraries
+*/
+	/*!
+		\namespace Unicorn::Utils
+		\brief C++ Utilities
+	*/
+		/*!
+			\namespace Unicorn::Utils::Text
+			\brief UTF %Text and Advanced %Text Iteration
+		*/
+	/*!
+		\namespace Unicorn::Aux
+		\ingroup Unicorn_Aux
+		\brief Auxiliary Services
+	*/
+		/*!
+			\namespace Unicorn::Aux::Clipboards
+			\ingroup Unicorn_Aux Unicorn_Aux_Clipboards
+			\brief %Clipboard Service
+		*/
+		/*!
+			\namespace Unicorn::Aux::Geolocation
+			\ingroup Unicorn_Aux Unicorn_Aux_Geolocation
+			\brief %Geolocation Service
+		*/
+		/*!
+			\namespace Unicorn::Aux::Input
+			\ingroup Unicorn_Aux Unicorn_Aux_Input
+			\brief User %Input Service
+		*/
+		/*!
+			\namespace Unicorn::Aux::Media
+			\ingroup Unicorn_Aux Unicorn_Aux_Media
+			\brief %Media Streaming Service
+		*/
+	/*!
+		\namespace Unicorn::Xr
+		\ingroup Unicorn_Xr
+		\brief XR User Interface Service
+	*/
+		/*!
+			\namespace Unicorn::Xr::Geometry
+			\ingroup Unicorn_Xr
+			\brief %Geometry Types
+		*/
+		/*!
+			\namespace Unicorn::Xr::Styling
+			\ingroup Unicorn_Xr
+			\brief CSS-Inspired %Style System
+		*/
+		/*!
+			\namespace Unicorn::Xr::Widgets
+			\ingroup Unicorn_Xr
+			\brief \ref Widget Types
+		*/
+			/*!
+				\namespace Unicorn::Xr::Widgets::Containers
+				\ingroup Unicorn_Xr
+				\brief \ref Container Types
+			*/
+			/*!
+				\namespace Unicorn::Xr::Widgets::Features
+				\ingroup Unicorn_Xr
+				\brief \ref Feature Types
+			*/
